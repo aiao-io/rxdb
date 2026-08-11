@@ -1,0 +1,25 @@
+name: main
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 全量跑（run-many），不走 affected —— main 上的绿必须代表整仓都过。
+  ci:
+    uses: ./.github/workflows/ci-template.yml
+    with:
+      run_mode: run-many
+      is_pr: false
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

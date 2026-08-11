@@ -1,0 +1,26 @@
+name: PR
+
+on:
+  pull_request:
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # lint / typecheck / build / test / coverage / e2e，全部按 affected 铺开成并行 job。
+  # 分支保护的 required status check 只需要挂一个：`ci / gate`。
+  # 它在 ci-template.yml 里 needs 了所有其它 job，任何一个红就红。
+  ci:
+    uses: ./.github/workflows/ci-template.yml
+    with:
+      run_mode: affected
+      is_pr: true
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
