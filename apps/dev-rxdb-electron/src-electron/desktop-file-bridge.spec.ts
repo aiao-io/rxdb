@@ -98,6 +98,29 @@ describe('createDesktopFileBridge', () => {
     expect(response).toMatchObject({ kind: 'error', code: 'protocol_violation' });
   });
 
+  // 会话 id 不是凭证。文件侧尤其危险：一把跨窗口的 `lockRelease` 能放掉别人正持有的独占锁，
+  // 而 `file.close` 会把别人未提交的写入连同临时文件一起丢掉。
+  it('拒绝另一个窗口的会话，且不动它持有的任何东西', async () => {
+    const owner = createTarget();
+    const intruder = createTarget();
+    const sessionId = await openSession(owner);
+    await openSession(intruder);
+
+    for (const request of [
+      { kind: 'file.mkdir', sessionId, path: 'notes' },
+      { kind: 'file.lockAcquire', sessionId, name: '/a', mode: 'exclusive' },
+      { kind: 'file.close', sessionId }
+    ]) {
+      const response = await bridge.handle(intruder, request);
+      expect(response, `for ${request.kind}`).toMatchObject({ kind: 'error', code: 'permission_denied' });
+    }
+
+    expect(bridge.openSessionCount).toBe(2);
+    expect(await bridge.handle(owner, { kind: 'file.mkdir', sessionId, path: 'notes' })).toMatchObject({
+      kind: 'file.mkdir'
+    });
+  });
+
   it('窗口销毁时回收该窗口名下的会话', async () => {
     const alive = createTarget();
     const doomed = createTarget();
@@ -157,6 +180,20 @@ describe('createDesktopFileBridge', () => {
     await bridge.closeAll();
 
     expect(readdirSync(join(workspace, DESKTOP_STORAGE_DIRECTORY))).toEqual([]);
+  });
+
+  // 窗口可能恰好在 host 建会话的那一拍里销毁：那次 releaseTarget 扫到的归属表里还没有这条
+  // 记录，等 open 应答回来再登记，会话就挂在一个不会再有回收时机的窗口名下 ——
+  // 它一直占着 host 的 fd 与锁，直到整个应用退出。
+  it('窗口在 open 途中销毁时不登记会话，并当场把它关掉', async () => {
+    const target = { alive: true, isDestroyed: (): boolean => !target.alive, send: (): void => undefined };
+
+    const opening = bridge.handle(target, { kind: 'file.open' });
+    target.alive = false;
+
+    expect(await opening).toMatchObject({ kind: 'error', code: 'session_closed' });
+    expect(bridge.releaseTarget(target)).toBe(0);
+    expect(bridge.openSessionCount).toBe(0);
   });
 
   it('会话正常关闭后窗口释放不再计数', async () => {

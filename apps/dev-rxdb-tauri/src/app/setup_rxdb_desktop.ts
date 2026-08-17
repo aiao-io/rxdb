@@ -1,20 +1,18 @@
 import { RxDB, SyncType } from '@aiao/rxdb';
 import {
   createTauriHostTransport,
-  DESKTOP_ADAPTER_NAME,
-  type DesktopHostTransport,
-  RxDBAdapterDesktop
-} from '@aiao/rxdb-adapter-desktop';
+  RxDBAdapterTauri,
+  TAURI_ADAPTER_NAME,
+  type DesktopHostTransport
+} from '@aiao/rxdb-adapter-tauri';
 import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
 import { rxDBPluginStorage, type RxDBStoragePluginOptions } from '@aiao/rxdb-plugin-storage';
 import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Todo } from '@aiao/rxdb-test/entities';
-import { isPlatformBrowser } from '@angular/common';
-import { inject, PLATFORM_ID } from '@angular/core';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-
-let rxdb: RxDB | null | undefined;
+import { DESKTOP_DEMO_DB_NAME } from './db-names';
+import { DesktopLaunch } from './desktop-launch.entity';
 
 /**
  * 文件内容在存储根下的子目录名（US-505）。
@@ -47,29 +45,36 @@ export const createDesktopStorageOptions = (transport: DesktopHostTransport): Rx
  * 构建本 app 的 RxDB 单例（Tauri 宿主持有的应用作用域 SQLite 文件，无远端同步）。
  *
  * @returns 已 `init()` 但**尚未 `connect()`** 的 RxDB 实例；连接由 `connectRxDB` 负责
- * @throws 运行在非浏览器运行时（SSR）时抛出
  *
  * @remarks
- * US-210：与 `setup_rxdb_wa-sqlite.ts` 同构 —— 相同实体集、相同 `dbName`、同样纯本地。
- * 唯一的差别是数据落在哪：wa-sqlite 落在 WebView 的 OPFS/IDB 里，这里落在
- * `<AppData>/io.aiao.dev-rxdb-tauri/rxdb-data/test_6@0_1.sqlite3`，一个可备份、可迁移的真实文件（AC#1）。
+ * US-210：与 `setup_rxdb_wa-sqlite.ts` 同构 —— 相同实体集、同样纯本地。数据落在
+ * `<AppData>/io.aiao.dev-rxdb-tauri/rxdb-data/desktop_demo@0_1.sqlite3`，
+ * 一个可备份、可迁移的真实文件（AC#1）；wa-sqlite 那份落在 WebView 的 OPFS/IDB 里。
  *
- * 选路由 `setup_rxdb.ts` 的 `selectLocalBackend` 负责，本模块只在 Tauri 窗口里被调用。
+ * `dbName` **刻意与浏览器预览那份不同**（US-207 E9）：两个后端对着两份永不互通的数据，
+ * 同名会让「现在连的是哪个库」无从回答。
  *
- * 必须在注入上下文中调用（读 `PLATFORM_ID`）。实例按模块作用域缓存，重复调用返回同一个。
+ * 选路由 `setup_rxdb.ts` 的候选表 + `local-backend.ts` 的 `selectLocalBackend` 负责，
+ * 本模块只在 Tauri 窗口里被调用。
+ *
+ * **本模块不调用 `inject()`。** 它经由动态 `import()` 加载（US-207 E11），调用点已经在
+ * 至少一个 `await` 之后 —— 注入上下文那时已经离开，`inject()` 会以 NG0203 失败。
+ * 浏览器运行时那道闸因此上移到 `app.config.ts` 的 `provideRxDB` 工厂里，在 `await` 之前执行；
+ * 连接与拆卸则分别归 `startLocalDatabase` 与 `provideRxDB` 自己（工厂产出的实例由它负责销毁）。
+ *
+ * 模块级单例也一并去掉了：唯一的调用点是 `setup_rxdb.ts` 的 `localDatabase()`，
+ * 那里已经把建库 Promise 记住了。两层缓存等于两个「哪个才是本 app 的实例」的答案。
  */
 export default () => {
-  const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  if (!isBrowser) throw new Error('dev-rxdb-tauri requires a browser runtime');
-
-  if (rxdb) return rxdb;
-  rxdb = new RxDB({
-    dbName: 'test_6',
+  const rxdb = new RxDB({
+    dbName: DESKTOP_DEMO_DB_NAME,
     context: { userId: 'userId' },
-    entities: [Todo, MenuLarge, MenuSimple, FileNode, FileLarge],
+    // `DesktopLaunch` 两个后端都要注册：AC#1 的判据是跨进程累计计数，而计数只有在
+    // 表存在时才写得进去。浏览器预览那份也留着，否则同一份代码在两条路径上行为不同。
+    entities: [Todo, MenuLarge, MenuSimple, FileNode, FileLarge, DesktopLaunch],
     sync: {
       local: {
-        adapter: DESKTOP_ADAPTER_NAME
+        adapter: TAURI_ADAPTER_NAME
       },
       type: SyncType.None
     }
@@ -95,7 +100,7 @@ export default () => {
   rxdb
     .use(rxDBPluginGraph)
     .use(rxDBPluginStorage, createDesktopStorageOptions(transport))
-    .adapter(DESKTOP_ADAPTER_NAME, async db => new RxDBAdapterDesktop(db, { transport, runtime: 'tauri' }));
+    .adapter(TAURI_ADAPTER_NAME, async db => new RxDBAdapterTauri(db, { transport }));
 
   rxdb.init();
   return rxdb;

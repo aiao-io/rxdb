@@ -1,5 +1,11 @@
-pub mod rxdb;
+// 私有：只有 `run()` 用得到。自检模式没有第二个消费者，导出它等于凭空多一片公开表面。
+//
+// 桌面宿主本身已经不在这里了——它是 `aiao_rxdb_tauri`（`packages/rxdb-adapter-tauri/rust`），
+// 由 `[dependencies]` 的 path 依赖引入。本文件从此只剩「宿主应用要写的接线」，
+// 也就是文档里给用户抄的那一份。
+mod selfcheck;
 
+use aiao_rxdb_tauri::commands::DesktopHost;
 use tauri::Manager;
 
 #[derive(serde::Serialize)]
@@ -45,15 +51,31 @@ fn check_runtime() -> RuntimeHealth {
 /// [`tauri::WindowEvent::Destroyed`]。
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // 环境变量的校验发生在 `tauri::Builder` 之前：配错了就地退出，而不是带着一个「合理的
+    // 默认值」把测试数据写进用户真实的应用数据目录。放这里而不是放进 `setup`，是因为
+    // 配置里声明的窗口与 `setup` 钩子谁先跑不是可以下注的事，而「配错了绝不建窗」没有例外。
+    let plan = selfcheck::plan_or_exit();
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             get_platform,
             get_versions,
             check_runtime,
-            rxdb::commands::rxdb_desktop_request
+            aiao_rxdb_tauri::commands::rxdb_desktop_request,
+            selfcheck::rxdb_selfcheck_report
         ])
-        .setup(|app| {
-            app.manage(rxdb::commands::DesktopHost::new(app.handle())?);
+        .setup(move |app| {
+            // 全程唯一一处根目录分支，且**不是** `unwrap_or`：两边都是被显式选出来的，
+            // 没有哪一个是另一个的兜底。自检模式下根目录必须来自测试，来不了就该报错退出，
+            // 而不是安静地回落到真实目录——那正是这套 e2e 要抓的逃逸。
+            let app_data_dir = match &plan {
+                Some(plan) => plan.app_data_dir.clone(),
+                None => app.path().app_data_dir()?,
+            };
+            app.manage(DesktopHost::new(app.handle(), app_data_dir));
+            // host 先托管再挂看门狗：看门狗到期时要读 host 的根目录写进报告。
+            if let Some(plan) = plan {
+                selfcheck::arm(app.handle(), plan);
+            }
             Ok(())
         })
         // 单个窗口没了就回收它的会话，不等整个应用退出。
@@ -64,7 +86,7 @@ pub fn run() {
         .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::Destroyed) {
                 window
-                    .state::<rxdb::commands::DesktopHost>()
+                    .state::<DesktopHost>()
                     .close_window(window.label());
             }
         })
@@ -72,7 +94,7 @@ pub fn run() {
         .expect("error while building tauri application")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) {
-                app.state::<rxdb::commands::DesktopHost>().close_all();
+                app.state::<DesktopHost>().close_all();
             }
         });
 }

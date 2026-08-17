@@ -8,8 +8,8 @@
 
 | 状态           | 数量 |
 | :------------- | :--- |
-| ✅ Done        | 36   |
-| 🚧 In Progress | 4    |
+| ✅ Done        | 38   |
+| 🚧 In Progress | 2    |
 | 👀 In Review   | 0    |
 | 📝 Backlog     | 13   |
 | 🚫 Blocked     | 0    |
@@ -18,31 +18,64 @@
 三条口径，读表前必知：
 
 1. 数字由 `grep -h "^status:" requirements/stories/*/US-*.md | sort | uniq -c` 推导，**请勿手写维护**；合计等于 `stories/*/US-*.md` 的文件数，epic 文件不计入。
-2. 其中 **5 条是多阶段故事**（[US-012](stories/core/US-012-field-semantic-metadata.md)、[US-015](stories/core/US-015-plugin-inject-dependency.md)、[US-211](stories/adapter/US-211-multi-miniprogram-platforms.md)、[US-306](stories/collaboration/US-306-working-tree-index.md)、[US-904](stories/future/US-904-devtools-native-storage-contract.md)）：一个编号一个文件一条状态，正文用「交付阶段」表分批交付，**全部阶段关闭后才置 `Done`**。阶段不单独计数，见 [README](README.md#大故事用交付阶段不用子故事文件)。
+2. 其中 **7 条是多阶段故事**（[US-012](stories/core/US-012-field-semantic-metadata.md)、[US-015](stories/core/US-015-plugin-inject-dependency.md)、[US-207](stories/adapter/US-207-desktop-local-database.md)、[US-210](stories/adapter/US-210-tauri-sqlite-local-database.md)、[US-211](stories/adapter/US-211-multi-miniprogram-platforms.md)、[US-306](stories/collaboration/US-306-working-tree-index.md)、[US-904](stories/future/US-904-devtools-native-storage-contract.md)）：一个编号一个文件一条状态，正文用「交付阶段」表分批交付，**全部阶段关闭后才置 `Done`**。阶段不单独计数，见 [README](README.md#大故事用交付阶段不用子故事文件)。
 3. `🚫 Blocked = 0` 统计的是**故事 YAML 里显式写成 `status: Blocked`** 的数量，**不代表没有前置阻塞**——见下方[前置阻塞](#前置阻塞不体现在-blocked-计数里)。两者不要互相推断。
 
 图例：✅ Done · 🚧 In Progress · 👀 In Review · ⬜ Backlog · 🅰️ 多阶段故事 · 🚫 Blocked
 
-## 进行中（4 条）
+## 进行中（2 条）
 
-| Story                                                                                            | 卡在哪                                                                       |
-| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [US-207 Electron 连接本地 SQLite 文件](stories/adapter/US-207-desktop-local-database.md)         | AC#8 三平台打包矩阵；另有「包边界重整」E1～E7 未开工                         |
-| [US-210 Tauri 连接应用作用域 SQLite 文件](stories/adapter/US-210-tauri-sqlite-local-database.md) | AC#1 缺跨进程重启 e2e、AC#9 三平台打包矩阵；另有「Tauri 包化」T1～T7 未开工  |
-| [US-505 Tauri 本地文件存储](stories/plugin/US-505-tauri-local-file-storage.md)                   | AC#6 / #7 待 `apps/dev-rxdb-tauri-e2e` 与三平台打包矩阵；AC#1/#3/#5/#8 仍 ⚠️ |
-| [US-904 DevTools 原生本地存储调试](stories/future/US-904-devtools-native-storage-contract.md)    | 阶段 B 已交付（5 条 fake 关不掉的 AC 保留）；阶段 A / C / D 未开始           |
+| Story                                                                                         | 卡在哪                                                                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [US-505 Tauri 本地文件存储](stories/plugin/US-505-tauri-local-file-storage.md)                | AC#6 / #7 的两个前置（`apps/dev-rxdb-tauri-e2e` project、三平台打包矩阵）已由 US-210 建好，缺的只剩 US-505 自己的 specs；AC#1/#3/#5/#8 仍 ⚠️。随包化搬迁的 S1～S5 已于 2026-08-18 全部关闭，但搬迁**不解**上述任何一条缺口 |
+| [US-904 DevTools 原生本地存储调试](stories/future/US-904-devtools-native-storage-contract.md) | 阶段 B 已交付（5 条 fake 关不掉的 AC 保留）；阶段 A / C / D 未开始                                                                                                                                                         |
 
-> US-207 / US-210 / US-505 的三条尾巴是**同一个下游缺口**：真实打包应用的重启与三平台矩阵。
+> US-207 / US-210 / US-505 的三条尾巴曾是**同一个下游缺口**：真实打包应用的重启与三平台矩阵。
+> 该缺口已于 2026-08-17 补上（`release-desktop.yml` + 两个 e2e project），US-505 只剩自己的 specs。
 >
-> **桌面包边界重整（未开工，横跨 US-207 / US-210 / US-505 / US-504）**：
+> **桌面包边界重整（已全部收口；横跨 US-207 / US-210 / US-505 / US-504）**：
 > `@aiao/rxdb-adapter-desktop` 拆成 `@aiao/rxdb-adapter-electron` 与 `@aiao/rxdb-adapter-tauri`，
-> 共享协议与 renderer client 下沉 `rxdb-adapter-sqlite-core` 子路径，`desktop` 这个包名消失；
-> Tauri 的 Rust 宿主与 585 条一致性用例从 `apps/dev-rxdb-tauri/` 搬进新包，demo 反向依赖。
-> 任务表在 US-207「包边界重整」（E1～E7）+「Web 回落」（E8～E11）与 US-210「Tauri 包化」（T1～T7），US-505 有 S1～S5 跟进项，
-> US-504 只需事后同步路径。两条**开工前必须落定**的决策：`ADAPTER_NAME` 是否从 `desktop`
-> 分裂成 `electron` / `tauri`（US-207 E3），以及 Rust 宿主做成 Tauri 插件还是普通 crate
-> —— 后者会决定 US-210 AC#1 与 US-505「`capabilities/` 零改动」的论证是否需要重写。
-> 拖延成本随时间上涨：`@aiao/rxdb-adapter-desktop@0.0.25` 已在 registry 上。
+> 共享协议与 renderer client 下沉 `rxdb-adapter-sqlite-core/desktop-host` 子路径，`desktop` 这个包名消失。
+> **JS 侧于 2026-08-18 全部关闭**（US-207 E1～E11 与 US-210 T3、US-505 S3+S4）：拆包本体、
+> `ADAPTER_NAME` 分裂、api-baseline 拆分、`pnpm pack` 产物上的三条发布性质、迁移文档、
+> 两个 demo 同构的 `selectLocalBackend()` 与页面展示、以及 E11 那道**产物**门禁
+> （`scripts/audit/desktop-lazy-backend.mjs`，实测 electron 首屏 9 / 惰性 39，tauri 首屏 4 / 惰性 41）。
+> **Rust 侧同日关闭**（US-210 T1/T2/T4～T7 与 US-505 S1+S2）：Tauri 的 Rust 宿主搬到
+> `packages/rxdb-adapter-tauri/rust/`（普通 crate，`publish = false`，本轮不发 crates.io），
+> 一致性套件搬到该包 `conformance/`，`apps/dev-rxdb-tauri/src-tauri/` 只剩
+> `main.rs` / `lib.rs` / `selfcheck.rs` 并**反过来 path 依赖这个 crate**——demo 依赖包，
+> 正是包化的验收方式本身。实测 `test-conformance` 10 文件 605 条 0 skipped、
+> `cargo test` 147 条（迁包前后一条不差）、`tauri-build` 六道 cargo 门禁全绿。
+> US-504 只需事后同步路径。
+>
+> **后续项（无人认领，从 US-207 溢出）**：`rxdb-adapter-sqlite-core` / `rxdb-plugin-storage` /
+> `utils` 三个包的 `package.json` 缺 `sideEffects` 声明。E11 已用「主 chunk 里只抄字面量、
+> 一个符号都不从 barrel 取」把桌面 demo 这条路堵住，但那是**在调用方**兜的；补上声明才是
+> 在包这一侧收紧。改动很小，风险在于误标 `false` 会让真有副作用的模块被摇掉，
+> 因此要逐包确认后再改，见
+> [US-207「barrel 会把实现一起带进主 chunk」](stories/adapter/US-207-desktop-local-database.md#barrel-会把实现一起带进主-chunk)。
+>
+> `ADAPTER_NAME` 的分裂已于 2026-08-17 落定：`desktop` → `sqlite-electron` / `sqlite-tauri` / `pglite-electron`
+> （PGlite 单列，归 US-208），依据与 7 项连带改动见
+> [US-207「已落定的决策」](stories/adapter/US-207-desktop-local-database.md#已落定的决策adapter_name-分裂2026-08-17)。
+> **Rust 宿主形态**已于 2026-08-18 落定：做成**普通 crate**，宿主应用自己 `generate_handler!` 注册命令——
+> 应用命令不过 capability 闸门（只有 `core:` / `plugin:` 前缀才过），因此 US-210 AC#1 与
+> US-505「`capabilities/` 零改动」的论证原样成立，不需要重写。
+> `@aiao/rxdb-adapter-desktop@0.0.25` 保留在 registry 上、未来仍可更新，**不打 `deprecated` 标记**
+> （2026-08-18 判定，见 US-207 E6）；迁移路径由 `website/docs/migration/desktop-split.md` 指路。
+>
+> **三端 provider 统一异步契约（2026-08-18）**：Angular / React / Vue 的 provider 现在收同一个
+> `RxDBSource = RxDB | Promise<RxDB> | (() => RxDB | Promise<RxDB>)`，读取统一为
+> `useRxDB()`（未就绪抛错、创建失败原样抛出创建异常）+ `useRxDBOptional()`（返回 `undefined`），
+> 三端共用一条所有权规则：**provider 只销毁自己造的东西**。对称性由三个同名同结构的
+> `tri-framework-provider.spec.ts` 在编译期锁住（`@ts-expect-error` + `nx typecheck`）。
+> 连带解除两处：E11 的「`provideRxDB` 只收同步工厂」前置没了（动态 `import()` 可直接交给 provider）；
+> ELEC-11 在 `dev-rxdb-electron` 里手写的「bootstrap 强制实例化」补丁删除 ——
+> Angular 的 `provideRxDB` 自带 app initializer，且该 initializer 永不 reject（reject 会中止
+> bootstrap，窗口全白，诊断界面反被失败本身挡在门外）。
+> 详见 [US-101](stories/framework/US-101-angular-integration.md) /
+> [US-102](stories/framework/US-102-react-integration.md) /
+> [US-103](stories/framework/US-103-vue-integration.md)。
 
 ## 已取消
 
@@ -122,8 +155,8 @@
   - ⬜ 阶段 B 第一个非微信 host — 默认候选支付宝，以阶段 A 矩阵为准
   - ⬜ 阶段 C 抖音 / 百度 / QQ — 每平台独立 `supported` 才实现
 - ✅ [US-504 Electron 本地文件存储](stories/plugin/US-504-electron-local-file-storage.md) — 文件落 `userData/rxdb-files`，与 US-207 的 SQLite 同一备份域
-- 🚧 [US-207 Electron 连接本地 SQLite 文件](stories/adapter/US-207-desktop-local-database.md) — 见上方[进行中](#进行中4-条)
-- 🚧 [US-210 Tauri 连接应用作用域 SQLite 文件](stories/adapter/US-210-tauri-sqlite-local-database.md) — 从 US-207 二次拆出；自写 Rust command 持有 `rusqlite::Connection`
+- 🅰️ ✅ [US-207 Electron 连接本地 SQLite 文件](stories/adapter/US-207-desktop-local-database.md) — 四阶段单文件故事，2026-08-18 四阶段全关；桌面包边界重整的 JS 侧收在这里
+- 🅰️ ✅ [US-210 Tauri 连接应用作用域 SQLite 文件](stories/adapter/US-210-tauri-sqlite-local-database.md) — 四阶段单文件故事，2026-08-18 四阶段全关；从 US-207 二次拆出，自写 Rust command 持有 `rusqlite::Connection`；桌面包边界重整的 Rust 侧收在这里
 - 🚧 [US-505 Tauri 本地文件存储](stories/plugin/US-505-tauri-local-file-storage.md) — US-504 的 Tauri 半边
 - ⬜ [US-208 Electron PGlite 数据目录与事务宿主](stories/adapter/US-208-electron-pglite-data-directory.md) — PGlite callback transaction 不能跨 IPC 序列化
 - ⬜ [US-703 PGlite 全文搜索](stories/future/US-703-pglite-full-text-search.md)
@@ -194,3 +227,16 @@
 | epic-006 整条链（链首 [US-305](stories/collaboration/US-305-commit-graph-head.md)，不是 US-306） | 首个真实 system schema 迁移发布，其 FR-030 要求 `migration-release.json` 指向一个位于发布主线祖先上的有效 bridge tag。该文件当前 `bridge.tag` / `bridge.version` 均为 `null`，历史 `v0.0.25` 又已被 squash 移出主线——**必须先从主线发布一个新的非迁移 bridge 版本**，见 [release-plan.md](release-plan.md)。这一条不随代码进度自动解除，需单独排期 |
 | epic-008 中 US-014 之后的一切                                                                    | [US-013](stories/core/US-013-lifecycle-scope-primitive.md) → [US-014](stories/core/US-014-plugin-scope-contract.md) 是硬序；[US-015](stories/core/US-015-plugin-inject-dependency.md) 阶段 A 消费 US-014 的 `install(scope)` 签名，阶段 B 另需先证明用户价值                                                                                       |
 | [US-904](stories/future/US-904-devtools-native-storage-contract.md) 阶段 D                       | 同一文件的阶段 A 必须先给出 `decision: supported`                                                                                                                                                                                                                                                                                                  |
+
+> **US-210 AC#9 已于 2026-08-17 解除阻塞**，从本表移除。原判定「macOS 没有官方 WKWebView WebDriver，
+> 该 AC 按字面无法满足」只对**用 WebDriver 驱 UI**这一种实现方式成立。改成
+> 「环境变量触发自检模式 → 启动两次 → 断言计数器 1→2」后，三平台统一不使用 WebDriver，
+> macOS 例外自然消失，比原方案更整齐。理由与代价见
+> [US-210 AC#9 一节](stories/adapter/US-210-tauri-sqlite-local-database.md)。
+>
+> 真正的缺口从来不是技术性的：**仓库至今没有任何 macOS runner**。这不是阻塞，是没排期——
+> 仓库是 public，标准 runner 免费，`ci-windows.yml` 里那句「2 倍计费」的成本理由不成立。
+> **2026-08-17 已排上**：`.github/workflows/release-desktop.yml` 一条 release 触发的 workflow，
+> 同时服务 US-207 AC#8、US-210 AC#9 与三条发布性质；决策与代价见
+> [US-207「三平台打包 CI（阶段 2）」](stories/adapter/US-207-desktop-local-database.md#三平台打包-ci阶段-2)。
+> **三平台的首轮结果尚未产生**——本机只跑得动 macOS，另两个平台要等 workflow 真被触发一次。
