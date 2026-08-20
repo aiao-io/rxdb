@@ -5,7 +5,6 @@
  * `listInstallMigrationsForTable` 的地方，mock 掉就等于什么都没测。
  */
 import { Entity, EntityBase, PropertyType, type RxDB } from '@aiao/rxdb';
-import { BehaviorSubject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../core/search-engine.js', async () => {
@@ -17,6 +16,7 @@ vi.mock('../core/search-engine.js', async () => {
 });
 
 import { rxDBPluginSearch, type RxDBPluginSearch } from '../plugin.js';
+import { disposeScopes, installScoped } from './scoped-install.js';
 
 @Entity({
   name: 'Article',
@@ -47,10 +47,8 @@ const buildFakeRxdb = (migrationRecords: { name: string }[] = []) => {
   };
   const rxdb = {
     config: { sync: { local: { adapter: 'sqlite-wasm' } }, entities: [FakeArticle] },
-    localAdapter$: new BehaviorSubject(adapter),
-    connected$: new BehaviorSubject(true),
-    adapterConnected$: () => new BehaviorSubject(true),
-    connect: vi.fn(async () => adapter),
+    // 插件按 `inject: ['adapter:local']` 拿实例：不再自己 connect / 等 adapterConnected$
+    localAdapterSync: adapter,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn()
   };
@@ -58,7 +56,8 @@ const buildFakeRxdb = (migrationRecords: { name: string }[] = []) => {
 };
 
 describe('search plugin migration store', () => {
-  afterEach(() => {
+  afterEach(async () => {
+    await disposeScopes();
     vi.clearAllMocks();
   });
 
@@ -68,7 +67,7 @@ describe('search plugin migration store', () => {
     const fake = buildFakeRxdb();
     const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
 
-    plugin.install();
+    installScoped(plugin);
     await plugin.ready;
 
     expect(fake.find).toHaveBeenCalledWith({
@@ -77,7 +76,6 @@ describe('search plugin migration store', () => {
         rules: [{ field: 'name', operator: 'startsWith', value: INSTALL_PREFIX }]
       }
     });
-    plugin.destroy();
   });
 
   // 下推后仍要在 JS 侧做精确前缀复核：SQLite/PG 都把 `startsWith` 编译成不带 ESCAPE 的
@@ -89,9 +87,8 @@ describe('search plugin migration store', () => {
     const fake = buildFakeRxdb([{ name: 'fts5!!public$article!!v1!!install!!deadbeef' }]);
     const plugin = rxDBPluginSearch(fake.rxdb, { debounce: 0 }) as RxDBPluginSearch;
 
-    plugin.install();
+    installScoped(plugin);
 
     await expect(plugin.ready).resolves.toBeUndefined();
-    plugin.destroy();
   });
 });

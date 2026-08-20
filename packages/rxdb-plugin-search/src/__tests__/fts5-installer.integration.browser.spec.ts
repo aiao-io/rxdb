@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { extractFtsPlanFromMetadata, ftsMigrationName } from '../core/fts5-installer.js';
 import { RxDBPluginSearch, rxDBPluginSearch } from '../plugin.js';
 import { Article } from './fixtures/article.entity.js';
+import { disposeScopes, installScoped } from './scoped-install.js';
 
 interface Harness {
   readonly rxdb: RxDB;
@@ -129,6 +130,7 @@ describe('fts5 installer browser integration', () => {
     while (cleanups.length > 0) {
       await cleanups.pop()?.();
     }
+    await disposeScopes();
   });
 
   it('T024 installs the FTS table, triggers, and install migration on first mount', async () => {
@@ -161,8 +163,9 @@ describe('fts5 installer browser integration', () => {
     await createArticle(harness.rxdb);
 
     const plugin = rxDBPluginSearch(harness.rxdb, { debounce: 0 }) as RxDBPluginSearch;
-    plugin.install();
-    cleanups.push(async () => plugin.destroy());
+    const { scope: pluginScope } = installScoped(plugin);
+    // `lifecycle: 'scoped'` 之后释放作用域就是全部拆卸，没有第二步 `destroy()`
+    cleanups.push(() => pluginScope.dispose());
     await plugin.ready;
 
     const plan = extractFtsPlanFromMetadata(getEntityMetadata(Article))!;
@@ -181,8 +184,9 @@ describe('fts5 installer browser integration', () => {
     expect(await queryMatchCount(harness.adapter, ftsTable, 'alpha')).toBe(1);
 
     const secondPlugin = rxDBPluginSearch(harness.rxdb, { debounce: 0 }) as RxDBPluginSearch;
-    secondPlugin.install();
-    cleanups.push(async () => secondPlugin.destroy());
+    const { scope: secondPluginScope } = installScoped(secondPlugin);
+    // `lifecycle: 'scoped'` 之后释放作用域就是全部拆卸，没有第二步 `destroy()`
+    cleanups.push(() => secondPluginScope.dispose());
     await secondPlugin.ready;
 
     expect(await queryFtsRowCount(harness.adapter, ftsTable)).toBe(1);
@@ -205,9 +209,13 @@ describe('fts5 installer browser integration', () => {
     await createArticle(harness.rxdb);
 
     const plugin = rxDBPluginSearch(harness.rxdb, { debounce: 0 }) as RxDBPluginSearch;
-    plugin.install();
-    cleanups.push(async () => plugin.destroy());
+    const { scope: pluginScope, installing } = installScoped(plugin);
+    // `lifecycle: 'scoped'` 之后释放作用域就是全部拆卸，没有第二步 `destroy()`
+    cleanups.push(() => pluginScope.dispose());
 
+    // `installing` 与 `ready` 同成同败，两个都要断言：只等 `ready` 会把宿主那一路
+    // 的 rejection 漏成 unhandledrejection，把整个 vitest 进程拖成非零退出
+    await expect(installing).rejects.toThrow('forced backfill failure');
     await expect(plugin.ready).rejects.toThrow('forced backfill failure');
     const migrationNames = await listMigrationNames(harness.rxdb);
     expect(migrationNames.filter(name => name.startsWith('fts5__'))).toEqual([]);
@@ -254,8 +262,9 @@ describe('fts5 installer browser integration', () => {
     await createArticle(harness.rxdb);
 
     const plugin = rxDBPluginSearch(harness.rxdb, { debounce: 0 }) as RxDBPluginSearch;
-    plugin.install();
-    cleanups.push(async () => plugin.destroy());
+    const { scope: pluginScope } = installScoped(plugin);
+    // `lifecycle: 'scoped'` 之后释放作用域就是全部拆卸，没有第二步 `destroy()`
+    cleanups.push(() => pluginScope.dispose());
     await plugin.ready;
 
     expect(windows).toBeGreaterThanOrEqual(2);

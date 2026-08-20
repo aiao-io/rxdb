@@ -7,6 +7,7 @@ import { RxDBPluginSearch, rxDBPluginSearch } from '../plugin.js';
 import type { SearchHandle, SearchResult, SearchState } from '../types.js';
 import { Article } from './fixtures/article.entity.js';
 import { Comment } from './fixtures/comment.entity.js';
+import { disposeScopes, installScoped } from './scoped-install.js';
 
 const mk = async (titles: string[]) => {
   const rxdb = new RxDB({
@@ -31,13 +32,14 @@ const mk = async (titles: string[]) => {
     );
   }
   const plugin = rxDBPluginSearch(rxdb, { debounce: 0, pageSize: 10 }) as RxDBPluginSearch;
-  plugin.install();
+  const { scope } = installScoped(plugin);
   await plugin.ready;
   return {
     rxdb,
     adapter,
     async cleanup() {
-      plugin.destroy();
+      // `lifecycle: 'scoped'` 之后释放作用域就是全部拆卸，没有第二步 `destroy()`
+      await scope.dispose();
       await rxdb.disconnectAll();
     }
   };
@@ -71,6 +73,7 @@ describe('probe', () => {
     while (cleanups.length > 0) {
       await cleanups.pop()?.();
     }
+    await disposeScopes();
   });
 
   it('CJK: mid-token recall depends on unrelated docs', async () => {
