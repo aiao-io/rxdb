@@ -1,11 +1,11 @@
 ---
 id: US-905
 title: Tauri DevTools 调试窗口、transport 与原生存储集成
-status: Backlog
+status: In Progress
 priority: Medium
 epic: epic-003-ui-developer-tools
 created: 2026-08-15
-updated: 2026-08-16
+updated: 2026-09-01
 tags: [tooling, devtools, desktop, tauri, transport, sqlite, filesystem, security]
 ---
 
@@ -117,14 +117,14 @@ US-210 SQLite host / US-505 native file host
 
 | #   | 前置条件                                                                  | 操作                                                             | 预期结果                                                                                                                                     | 状态 |
 | --- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 分别构建显式 dev 与 release 配置                                          | 检查产物并启动                                                   | dev 只创建一个 `rxdb-devtools` 窗口并握手；release 无入口、bootstrap、专用 command 和只服务该 label 的 capability                            | ⬜   |
-| 2   | 真实主窗口与调试窗口已打开                                                | 用共享 fake providers 执行查询、事件、授权、transfer 和 snapshot | US-904 阶段 B conformance 全部通过；Tauri 只适配 transport，不复制 panel、provider 类型、fixture、错误码或状态机                             | ⬜   |
-| 3   | 非调试窗口、错误 sender/label，或合法 sender 伪造越权操作                 | 通过 transport 发送                                              | 错误身份在 WebView/transport/Rust 均拒绝；合法 sender 仍受 capability/descriptor/mutation policy 限制，session/label 不能充当授权            | ⬜   |
-| 4   | session A 有订阅、请求和未完成传输                                        | 关闭窗口，以同 label 重开 B 并投递 A 消息                        | A 的资源释放，B 获得新 UUID v4 session 并拒绝全部旧身份、事件、响应与 chunk                                                                  | ⬜   |
-| 5   | 主窗口刷新、transport 断开或应用退出                                      | 观察 connector/provider 生命周期                                 | 订阅、计时器、snapshot、请求、传输和临时文件均取消；provider owner 释放，不留下可复用 host session                                           | ⬜   |
-| 6   | wa-sqlite 分别实际选择 OPFS、IDB、unavailable                             | 打开调试窗口查看 provider                                        | 分别声明 `files: opfs`、`settings: idb` 或结构化 unavailable；均带 `runtime: tauri`，但行为只由 kind/operations 决定                         | ⬜   |
-| 7   | 版本、权限、非法数值/base64、传输乱序/取消、snapshot busy/expired fixture | 通过 Tauri transport 执行                                        | safe-integer guard、decoded-byte 限额、穷举错误和资源释放与 US-904 阶段 B 一致，不增加平台错误码、编码或 fallback                            | ⬜   |
-| 8   | `apps/dev-rxdb-tauri-e2e` 已由 US-210 或本故事创建                        | 检查项目与 specs                                                 | workspace 中只有一个 generator 创建的 E2E project；本故事只拥有 DevTools window/transport/release-isolation specs，不接管 US-210 数据库 spec | ⬜   |
+| 1   | 分别构建显式 dev 与 release 配置                                          | 检查产物并启动                                                   | dev 只创建一个 `rxdb-devtools` 窗口并握手；release 无入口、bootstrap、专用 command 和只服务该 label 的 capability                            | ⚠️   |
+| 2   | 真实主窗口与调试窗口已打开                                                | 用共享 fake providers 执行查询、事件、授权、transfer 和 snapshot | US-904 阶段 B conformance 全部通过；Tauri 只适配 transport，不复制 panel、provider 类型、fixture、错误码或状态机                             | ⚠️   |
+| 3   | 非调试窗口、错误 sender/label，或合法 sender 伪造越权操作                 | 通过 transport 发送                                              | 错误身份在 WebView/transport/Rust 均拒绝；合法 sender 仍受 capability/descriptor/mutation policy 限制，session/label 不能充当授权            | ⚠️   |
+| 4   | session A 有订阅、请求和未完成传输                                        | 关闭窗口，以同 label 重开 B 并投递 A 消息                        | A 的资源释放，B 获得新 UUID v4 session 并拒绝全部旧身份、事件、响应与 chunk                                                                  | ⚠️   |
+| 5   | 主窗口刷新、transport 断开或应用退出                                      | 观察 connector/provider 生命周期                                 | 订阅、计时器、snapshot、请求、传输和临时文件均取消；provider owner 释放，不留下可复用 host session                                           | ⚠️   |
+| 6   | wa-sqlite 分别实际选择 OPFS、IDB、unavailable                             | 打开调试窗口查看 provider                                        | 分别声明 `files: opfs`、`settings: idb` 或结构化 unavailable；均带 `runtime: tauri`，但行为只由 kind/operations 决定                         | ⚠️   |
+| 7   | 版本、权限、非法数值/base64、传输乱序/取消、snapshot busy/expired fixture | 通过 Tauri transport 执行                                        | safe-integer guard、decoded-byte 限额、穷举错误和资源释放与 US-904 阶段 B 一致，不增加平台错误码、编码或 fallback                            | ✅   |
+| 8   | `apps/dev-rxdb-tauri-e2e` 已由 US-210 或本故事创建                        | 检查项目与 specs                                                 | workspace 中只有一个 generator 创建的 E2E project；本故事只拥有 DevTools window/transport/release-isolation specs，不接管 US-210 数据库 spec | ✅   |
 
 ### 阶段 2：真实原生 provider（AC#9～#17）
 
@@ -142,6 +142,45 @@ US-210 SQLite host / US-505 native file host
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
+## 交付状态
+
+**阶段 1 已开工并基本落地**（2026-08-30 ～ 08-31，三次提交 `d0a6315` / `563639d` / `198439d`）：
+两个启动硬阻塞都已破——`rxdb-devtools` 窗口的独立 capability、`devtools_message` 的
+`#[cfg(dev)]` 隔离。8 条 AC 中 **2 条 ✅、6 条 ⚠️**，阶段 2（AC#9～#17）未开工。
+
+⚠️ 的 6 条**不是没写**，而是判据里都含「真实 Tauri 窗口 / 真实构建产物」那一半。
+**缺口不在构建环境**：本机 cargo 1.97.1 + tauri-cli 2.11.4 齐全，
+`nx run dev-rxdb-tauri-e2e:desktop-smoke` 会先 `tauri build --ci --no-bundle` 出真 release
+二进制再驱动它，热 target 下全程约 59s（2026-09-01 实测 4 files / 13 tests 全绿，
+含 `devtools-release-isolation` 的 5 条 release 隔离断言 —— 这一跑同时确认了阶段 1 收尾
+新增的 `@aiao/rxdb-devtools` 依赖没有把调试入口漏进 release 产物）。
+**缺口在 harness**：`desktop-smoke` 按 [US-210](../adapter/US-210-tauri-sqlite-local-database.md)
+AC#9 刻意只做进程级驱动、不上 WebDriver，验得了「进程整个退出再拉起、数据还在」，
+验不了双 WebView 握手（AC#2）、同 label 重开拒旧身份（AC#4）、退出时的 session 释放（AC#5）。
+已落地的那一半是 transport、路由、映射与结构隔离，全部有断言守着。
+
+门禁（本机实测）：`dev-rxdb-tauri` 单测 **21 文件 217 条**（含 `tauri-conformance.spec.ts`
+的 **80 条** conformance 断言）、`src-tauri` 的 `#[test]` **25 条**（`lib.rs` 5 + `selfcheck.rs` 20）。
+
+面板版本不再硬编码：`src/devtools/main.ts` 直接 import `src-tauri/tauri.conf.json` 取 `version`
+（本 app 没有 `package.json`，那份配置就是它的版本单一来源）。刻意**不**走 `@tauri-apps/api`
+的 `getVersion()`——那要给 `rxdb-devtools` 窗口多授一条 `core:app:default`，而 AC#1 的判据正是
+这个窗口的 `permissions` 恰为 `['core:event:default']`；版本本来就是构建期常量，没有理由
+拿一次运行期 IPC 去换。`tsconfig.app.json` 的 `include` 因此多列了这份 JSON（composite 工程
+的 TS6307）。
+
+### 证据落点
+
+| AC    | 已落地的证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | ⚠️ 差的那一半                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #1    | `apps/dev-rxdb-tauri-e2e/src/devtools-release-isolation.spec.ts`（5 例）：`default.json` 的 `windows` 恰为 `['main']`、`devtools.json` 恰为 `['rxdb-devtools']` 且 `permissions` 只有 `['core:event:default']`（不继承 `core:default` ⇒ 拿不到 window 控制 / SQL / filesystem）、`devtools_message` 与 `open_devtools_window` 两侧的 `#[cfg(dev)]` 都在（含 `generate_handler!` 那一臂）                                                                                                                                                                                                                                                                                                                                                                                                                   | release 隔离是**源码结构证据**（理由见 spec 头注：拿 `strings` 翻二进制会被 renderer 侧的命令名字符串误命中）；「dev 构建真的只起一个窗口并握手」需真实构建                                                                                                                                                                                                                                                |
+| #2 #7 | `apps/dev-rxdb-tauri/src/devtools/tauri-conformance.spec.ts` —— 与 `packages/rxdb-devtools/src/__tests__/testing/conformance.spec.ts` 的差别**只有一个 `createNodes`**（`tauri-relay-nodes.ts` 把 Tauri transport 装进四段 relay 的中间两段）。判据、fixture、状态机断言、错误码表一行没复制，这正是 US-904 AC#44 要的结构。80 条断言覆盖 safe-integer guard、decoded-byte 限额、穷举错误、transfer/snapshot 状态机、session 轮换与资源释放                                                                                                                                                                                                                                                                                                                                                                | AC#7 的判据全在 transport 语义上，已足 ✅；AC#2 的判据含「真实主窗口与调试窗口已打开」，JSON 定向中继替不了                                                                                                                                                                                                                                                                                                |
+| #3    | Rust 侧 `lib.rs` 的 `devtools_routing::target_label_of()` 白名单两枚已知 label + 2 条 `#[test]`（`routes_between_the_two_known_labels` / `rejects_an_unknown_sender_label`，空串与 `settings` 都拒）。**未知 label 拒绝而不是默认转发到 main**——默认转发会让任何忘了排除的窗口静默拿到这条通道                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 三层里只证到 Rust 这一层 + conformance 的授权断言；真窗口伪造未验                                                                                                                                                                                                                                                                                                                                          |
+| #4    | conformance 的 session 轮换断言；Tauri 没有 `MessageChannel`，隔离由 Rust 按窗口 label 路由提供（`tauri-connector-transport.spec.ts` 的 `createSessionPort` 恒返 `undefined`、`closeSessionPort` 空操作即此决策的固化）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 真实关窗 → 同 label 重开 → 拒旧身份，需真窗口                                                                                                                                                                                                                                                                                                                                                              |
+| #5    | `tauri-transport.service.spec.ts` 的 `ngOnDestroy 摘除监听并置 disconnected`、`断开后 postFrame 静默丢弃`（不抛错）                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 主窗口刷新与应用退出两条路径未在真实环境跑                                                                                                                                                                                                                                                                                                                                                                 |
+| #6    | `tauri-vfs-providers.spec.ts`（10 例）：OPFS / IDB / unavailable 三分支的 kind 映射 + 「相同 kind 在不同后端下产出相同的操作与限额，runtime 不参与分叉」，外加 `createWaSqliteDevToolsPorts` 的 5 例装配断言。`runtime` 由调用方传入并**逐领域透传**（`assertRuntimePassesThrough` + 「runtime 不影响 kind / operations / limits」两例守住）：早先映射里恒填 `'tauri'`，而它唯一的运行时调用点只在非 Tauri 下被选中，于是浏览器预览宣告 `tauri`、真窗口宣告 `browser`，两端恰好反了。映射已接进运行时：`setup_rxdb_wa-sqlite.ts` 把**同一次**后端判定（memo 化，适配器与 devtools 共用一个结论）交给 `createWaSqliteDevToolsPorts(backend, opfsRoot, 'browser')` → `getDevToolsConnector({ providers })`；IDB 后端撤掉 `getRootDirectory` 以致 `files` 领域整个不宣告，后端 `unavailable` 则不建 connector | 判据里的「打开调试窗口查看 provider」仍需真实 Tauri 窗口。另外打包后的 Tauri 窗口里桌面候选恒胜出（见 `setup_rxdb.ts` 候选表顺序），这条 wa-sqlite 路径只在 `nx serve` 的浏览器预览里跑——AC#6 的现场核对因此要等阶段 2 的真实 native provider。AC#10「两领域都显示 `tauri`」另有阻塞：`native-files` provider 的 runtime 写死 `'electron'` 且没有覆盖端口（见 `connector-providers.ts` 的 `runtime` 说明） |
+| #8    | `apps/dev-rxdb-tauri-e2e` 是 US-210 用 generator 建的唯一 E2E project，本故事只往里加 `devtools-release-isolation.spec.ts`，`desktop-persistence` / `desktop-file-storage` / `desktop-webview-capability` 三份仍归 US-210 / US-505。`desktop-smoke` 的 metadata 已记本故事的 AC#1/AC#8，并注明那份 spec 是纯静态检查、挂在这个 target 下只是搭 `include` 的车，不是真依赖 release 产物                                                                                                                                                                                                                                                                                                                                                                                                                     | —                                                                                                                                                                                                                                                                                                                                                                                                          |
+
 ## 技术约束
 
 - **两阶段必须是独立的 PR / commit 序列**：阶段 1 的证据只用共享 fake provider，不得夹带真实 host 接线。
@@ -158,8 +197,8 @@ US-210 SQLite host / US-505 native file host
 - 主 WebView 是唯一 RxDB connector 与 provider owner；调试窗口不持有数据库连接与文件根句柄
   或业务 service 实例。provider 只通过 US-210 / US-505 的窄 host 接缝工作，不暴露通用 SQL/filesystem command。
 - session 只做关联，不做授权；capability、descriptor 和 mutation policy 在 connector 与 Rust/host 两侧重复校验。
-- 共享面板固定通过正式 workspace dependency 消费 US-904 阶段 C 的 private `packages/rxdb-devtools-panel/`，
-  不复制源码或用 tsconfig path 绕过依赖。
+- 共享面板固定消费 US-904 阶段 C 的 `modules/rxdb-devtools-panel/`：同 `modules/` 其余成员，经 tsconfig paths
+  以源码嵌入接入（该 library 不进 pnpm workspace），依赖关系由 Nx 项目图记录，**不复制源码**。
 - v2 的 ID、在途/总预算、transfer 时限、session 轮换、base64、safe integer、分页上限、snapshot deadline
   与穷举错误全部继承 US-904 阶段 B；Tauri 不放宽限制，也不在本文件复述这些数值。
 - Chrome / Electron / Tauri 各用薄 transport driver 运行同一 conformance suite；原生启动与打包 smoke 可按

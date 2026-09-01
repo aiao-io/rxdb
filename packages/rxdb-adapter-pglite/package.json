@@ -37,6 +37,12 @@
       "types": "./dist/testing.d.ts",
       "import": "./dist/testing.js",
       "default": "./dist/testing.js"
+    },
+    "./fts": {
+      "@aiao/source": "./src/fts/index.ts",
+      "types": "./dist/fts/index.d.ts",
+      "import": "./dist/fts/index.js",
+      "default": "./dist/fts/index.js"
     }
   },
   "files": [
@@ -67,7 +73,7 @@
     "@aiao/utils": "workspace:*",
     "@electric-sql/pglite": "^0.5.8",
     "rxjs": "^7.8.2",
-    "type-fest": "^5.8.0"
+    "type-fest": "^5.9.0"
   },
   "devDependencies": {
     "@aiao/rxdb-test": "workspace:*"
