@@ -22,6 +22,10 @@ wa-sqlite 的 Emscripten glue 与 wasm 二进制都取自
 本包把它列为**精确版本**依赖：glue 只经 `./dist/*` 暴露、文件名带内容哈希，用 `^` 放宽会让
 `loadSubframeModuleFactory()` 指向不存在的文件。
 
+当前锁在 1.3.1。1.4.0 的 glue 把 `_sqlite3_version` 改成读 wasm 导出的 Global，而 iOS 微信的 `WXWebAssembly`
+不导出 Global，真机初始化即报 `undefined is not an object`；开发者工具模拟器用的是标准 WebAssembly，测不出来。
+升级前先过 `src/__tests__/subframe-glue-exported-globals.spec.ts`：glue 里出现读导出 Global 的代码就红。
+
 宿主应用只需把 wasm 复制进小程序代码包，glue 由 `loadSubframeModuleFactory()` 自行定位：
 
 ```text
@@ -29,7 +33,8 @@ wa-sqlite 的 Emscripten glue 与 wasm 二进制都取自
 ```
 
 源子路径导出为 `SUBFRAME_WASM_SUBPATH`，代码包内的目标路径导出为 `DEFAULT_WASM_PATH`。
-glue 与 wasm 是一对，跨构建混用会 `LinkError`。
+glue 与 wasm 是一对，跨构建混用会 `LinkError`。Taro（Vite）项目不用手抄构建配置，装
+[`@aiao/rxdb-taro`](../rxdb-taro/README.md) 即可（见[打包器注意事项](#打包器注意事项)）。
 
 ```typescript
 async function createDatabase() {
@@ -79,7 +84,9 @@ wa-sqlite glue。它会通过 `wx.getRandomValues` 预取同步安全随机池�
 
 ## 抖音
 
-抖音没有 `wechat` 那样的便利形状，一律经 `createDouyinMiniProgramHost(tt, options)` 注入 host：
+抖音没有 `wechat` 那样的便利形状，一律经 `createDouyinMiniProgramHost(tt, options)` 注入 host。Taro 项目可以直接用
+[`@aiao/rxdb-taro/runtime`](../rxdb-taro/README.md#运行时入口) 的 `taroMiniProgramRuntime()` 按构建平台取微信或抖音的 host 与
+WASM 运行时；不用 Taro 时这样写：
 
 ```typescript
 // 必须写在非严格模式的代码里（如打包产物的入口文件）：抖音页面模块里 globalThis 是 undefined，
@@ -120,9 +127,9 @@ async function createDatabase() {
 `runtimeGlobal` 只管得到 adapter。打进同一份产物的其他代码照样读自由的 `globalThis`：sqlite-core 依赖的 comlink
 在模块顶层执行 `'FinalizationRegistry' in globalThis`，所在 chunk 一加载就抛 TypeError；RxDB 核心的选主与
 `BroadcastChannel` 也读它。所以整份产物要在构建期把 `globalThis` 改指入口取到的真实全局对象，做到这一步后 adapter
-读到的 `globalThis` 就是它，不必再传 `runtimeGlobal`。Taro（Vite）的做法见 `apps/dev-rxdb-miniprogram` 的
-`config/realm-vite-plugin.ts`（`realmVitePlugin`，抖音与支付宝共用）与 `build-tt` / `build-alipay` target。两者都拿不到真实全局对象时引导直接报
-「请经 host.runtimeGlobal 注入」，不会猜。
+读到的 `globalThis` 就是它，不必再传 `runtimeGlobal`。Taro（Vite）项目装 [`@aiao/rxdb-taro`](../rxdb-taro/README.md)，
+它在抖音构建里做这一步（入口登记真实全局对象到 `rxdb-realm.js`，其余 chunk 从那里取）；其他打包器照它的做法实现。
+两者都拿不到真实全局对象时引导直接报「请经 host.runtimeGlobal 注入」，不会猜。
 
 iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要到 `prepareMiniProgramHostRuntime` 才装。
 所以打进产物的代码**不能在模块顶层构造编码器**，要等第一次用到再建：iOS 真机实测，模块顶层的 `new TextEncoder()`
@@ -133,12 +140,14 @@ iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要�
 
 ## 支付宝（实验性）
 
-支付宝依赖三处**未文档化**能力：逻辑层的标准 `WebAssembly`、Worker 里的 `crypto.getRandomValues`、找回真实全局对象。
+支付宝依赖四项**未文档化**能力：逻辑层的标准 `WebAssembly`、逻辑层的原生 `BigInt`（模拟器的全局上没有，经 wasm i64 返回值的构造器取回）、Worker 里的 `crypto.getRandomValues`、找回真实全局对象。
 开发者工具与 iOS 真机验证过（US-211 支付宝探针 v7），**Android 真机未验证**，配额也没撞到过（`quota-unobserved`），
 平台改掉任一项未文档化行为时引导直接报 `AlipayUndocumentedCapabilityError`，不降级。
 
-代码包要放三样东西（esbuild 参考 `apps/dev-rxdb-miniprogram-alipay-probe/scripts/build.mjs`，Taro（Vite）参考
-`apps/dev-rxdb-miniprogram` 的 `config/assets-vite-plugin.ts`）：
+代码包要放三样东西。Taro（Vite）项目首选 [`@aiao/rxdb-taro/vite`](../rxdb-taro/README.md#支付宝实验性) 的
+`miniProgramVitePlugins('alipay', appRoot)` 发出，它同时负责模拟器里的真实全局对象登记。其他打包器按下表自行拷贝；
+仓库里的 esbuild 写法 [`apps/dev-rxdb-miniprogram-alipay-probe/scripts/build.mjs`](../../apps/dev-rxdb-miniprogram-alipay-probe/scripts/build.mjs)
+只是参考实现，不随任何包发布：
 
 ```text
 @aiao/rxdb-adapter-miniprogram/alipay-random-worker.js  →  workers/index.js（预编译 ES5，原样拷贝）
@@ -154,12 +163,12 @@ iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要�
 模拟器逻辑层没有 `BigInt`，要等 `prepareMiniProgramHostRuntime` 补上。所以 RxDB 栈（`@aiao/rxdb`、adapter 主入口、rxjs）
 必须留在动态 `import()` 的 chunk 里，在引导之后才求值：es2018 产物里模块顶层的 `BigInt("…")` 一求值就抛错。
 打包器按引用数把它们拆进页面静态 `require` 的公共 chunk 时就会出这个问题，Taro 的 `manualChunks` 正是如此；
-Taro 示例用 `config/lazy-chunk-vite-plugin.ts` 把只经动态 `import()` 可达的模块并进单独的懒加载 chunk。
+Taro 示例用 [`config/lazy-chunk-vite-plugin.ts`](../../apps/dev-rxdb-miniprogram/config/lazy-chunk-vite-plugin.ts)（demo 自带，不随包发布）把只经动态 `import()` 可达的模块并进单独的懒加载 chunk。
 
 开发者工具的「真机调试」不用原生引擎，而是用 Boatman（一个 JS 写的 JS 解释器）跑逻辑层。它提升 `var` 时不看标签语句（`label: {…}`）内部：
 这类 `var` 只有真执行到才登记进函数作用域。没执行到的那次调用里，对同名变量的赋值会写进外层闭包。React 18 的
 reconciler 正好踩中（`beginWork` 在 `e:{…}` 里 `var o`，把工厂闭包里的 `Symbol.for("react.element")` 写成元素对象），
-页面渲染时就抛 React #31。预览、体验版与模拟器都是原生引擎，不受影响。Taro 示例用 `config/labeled-var-hoist-vite-plugin.ts`
+页面渲染时就抛 React #31。预览、体验版与模拟器都是原生引擎，不受影响。Taro 示例用 [`config/labeled-var-hoist-vite-plugin.ts`](../../apps/dev-rxdb-miniprogram/config/labeled-var-hoist-vite-plugin.ts)（demo 自带，不随包发布）
 在产物定稿时把这类 `var` 补声明到函数开头（ES 语义不变），其他应用要在真机调试里跑，同样需要这一步。
 
 Boatman 还有一处偏差：成员赋值 `o.x = v` 调完 setter 会再调一次 getter，拿 getter 的返回值当赋值表达式的值。
@@ -245,12 +254,13 @@ wasm 加载对应 `loadWaSqliteMiniProgramModule(options, host)`（`host` 必传
 
 glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 `new URL('wa-sqlite.wasm', import.meta.url)`。两处都有麻烦：小程序运行时没有 `import.meta`，
-而后者会被 vite 识别成资产引用，把 727 KB 的 wasm 以 base64 内联进产物（代码包凭空多出约 1 MB）。
+而后者会被 vite 识别成资产引用，把约 0.7 MB 的 wasm 以 base64 内联进产物（代码包凭空多出约 1 MB）。
 
 这两处分支在显式传 `locateFile` + `instantiateWasm` 时永远走不到，所以宿主构建把 glue 里的
-`import.meta.url` 替换成空串即可。Taro 示例的 `subframeSqliteWasmVitePlugin()`
-（见 [config/rxdb-packages-vite-plugin.ts](../../apps/dev-rxdb-miniprogram/config/rxdb-packages-vite-plugin.ts)）就做这件事，
-wasm 等运行时文件由同目录的 [config/assets-vite-plugin.ts](../../apps/dev-rxdb-miniprogram/config/assets-vite-plugin.ts) 发进产物。
+`import.meta.url` 替换成空串即可。Taro（Vite）项目在 `config/index.ts` 的 `plugins` 里加一行
+[`'@aiao/rxdb-taro'`](../rxdb-taro/README.md)（微信、抖音），这一步、wasm 发进代码包、抖音的真实全局对象绑定，以及把 Taro 写死的 `es6` 构建目标抬到 es2020
+（Taro 4.3 模板带的 vite 4 在 es6 下改写不了 RxDB 的 BigInt 字面量）都由它完成；
+其他 vite 项目用 `@aiao/rxdb-taro/vite` 的 `miniProgramVitePlugins()` 自行组装。
 
 本包自身的构建把 `@subframe7536/sqlite-wasm` 保持在 external，不打进 `dist`——同理，
 一旦打进来 wasm 就会被内联。

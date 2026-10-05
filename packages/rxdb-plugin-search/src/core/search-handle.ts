@@ -170,6 +170,17 @@ export const createSearchHandle = (opts: CreateSearchHandleOptions): SearchHandl
     });
   };
 
+  // 取消/销毁时丢弃尚未进入 pumpQueries 执行窗口的 pendingQuery 前，必须先结算其 waiters；
+  // 否则同步重入（success 订阅内 loadMore 紧接着 clear/destroy）会让调用方 Promise 永久 pending。
+  // 与已运行请求一致：pumpQueries 不论 runQuery 成功/失败/被取代都无条件 resolve waiters
+  // （结果/错误走 state$/error$，Promise<void> 只表示"已结算"），这里同样只 resolve、不 reject。
+  const settlePendingQuery = (): void => {
+    const request = pendingQuery;
+    pendingQuery = undefined;
+    if (!request) return;
+    for (const resolve of request.waiters) resolve();
+  };
+
   // 主通道：setQuery → debounce → runQuery(page=0)
   // skip(1) 跳过 BehaviorSubject 的初始 seed：initialQuery 由下方 trigger$ 直通执行一次，
   // 不再经防抖通道重复跑（否则 initialQuery 会被执行两遍）。
@@ -210,9 +221,11 @@ export const createSearchHandle = (opts: CreateSearchHandleOptions): SearchHandl
     );
   }
 
-  // 初始查询：若提供非空 initialQuery，立即触发一次（不等防抖）
+  // 初始查询：若提供非空 initialQuery，立即触发一次。
+  // 直接进执行闸门：既不等输入防抖，也不走 trigger$——后者的 refreshAuditMs 合并窗口是给数据变更用的，
+  // 借道它会让每个新句柄（含三端绑定重建时的播种查询）的首个结果白等一个窗口。
   if (opts.initialQuery && opts.initialQuery.trim().length > 0) {
-    trigger$.next(opts.initialQuery);
+    void enqueueQuery(opts.initialQuery, 0);
   }
 
   if (opts.querySource) {
@@ -245,7 +258,7 @@ export const createSearchHandle = (opts: CreateSearchHandleOptions): SearchHandl
     clear(): void {
       ++generation;
       activeAbortController?.abort();
-      pendingQuery = undefined;
+      settlePendingQuery();
       query$.next('');
       currentResults = [];
       currentPage = 0;
@@ -262,7 +275,7 @@ export const createSearchHandle = (opts: CreateSearchHandleOptions): SearchHandl
       destroyed = true;
       ++generation;
       activeAbortController?.abort();
-      pendingQuery = undefined;
+      settlePendingQuery();
       subs.unsubscribe();
       query$.complete();
       trigger$.complete();

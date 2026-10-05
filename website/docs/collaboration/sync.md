@@ -121,14 +121,14 @@ await sync.syncRepository('public', 'Todo', { direction: 'push' });
 如果自定义 resolver 返回 `MERGE` 或 `DEFER`，运行时会抛出错误并发出冲突待处理事件，避免在没有持久化冲突状态的情况下静默丢失远端变更。
 
 ```ts
-import { IConflictResolver, ConflictContext, ConflictResult } from '@aiao/rxdb';
+import type { ConflictResolver, Conflict, ConflictResolution } from '@aiao/rxdb';
 
-class MyConflictResolver implements IConflictResolver {
-  resolve(context: ConflictContext): ConflictResult {
+class MyConflictResolver implements ConflictResolver {
+  async resolve(context: Conflict): Promise<ConflictResolution> {
     // 自定义冲突解决逻辑：本地修改时间更新则保留本地
     const localTime = context.local?.updatedAt?.getTime() ?? 0;
     const remoteTime = context.remote?.updatedAt?.getTime() ?? 0;
-    return localTime >= remoteTime ? ConflictResult.KEEP_LOCAL : ConflictResult.KEEP_REMOTE;
+    return localTime >= remoteTime ? { type: 'KEEP_LOCAL' } : { type: 'KEEP_REMOTE' };
   }
 }
 
@@ -142,14 +142,16 @@ const result = await rxdb.syncManager.syncRepository('public', 'Todo', {
 ### 监听同步事件
 
 ```ts
+import { SYNC_COMPLETE_EVENT, SYNC_ERROR_EVENT } from '@aiao/rxdb';
+
 // 监听同步完成
-rxdb.addEventListener('repository-sync-complete', event => {
-  console.log(`${event.entity} 同步完成:`, event.result);
+rxdb.addEventListener(SYNC_COMPLETE_EVENT, event => {
+  console.log(`${event.direction} 同步完成:`, event.result);
 });
 
 // 监听同步错误
-rxdb.addEventListener('repository-sync-error', event => {
-  console.error(`${event.entity} 同步失败:`, event.error);
+rxdb.addEventListener(SYNC_ERROR_EVENT, event => {
+  console.error(`${event.direction} 同步失败:`, event.error);
 });
 
 // 监听冲突检测
@@ -177,9 +179,9 @@ import { subDays } from 'date-fns';
   ],
   sync: {
     type: SyncType.Filter,
-    local: { enabled: true },
+    local: { adapter: 'wa-sqlite' },
     remote: {
-      enabled: true,
+      adapter: 'supabase',
       // 动态过滤：只同步最近 30 天的数据
       filter: () => ({
         combinator: 'and',
@@ -235,9 +237,9 @@ console.log(`将清理 ${preview.removed} 条记录:`, preview.removedIds);
 // 多条件组合：最近 30 天 且 未归档
 sync: {
   type: SyncType.Filter,
-  local: { enabled: true },
+  local: { adapter: 'wa-sqlite' },
   remote: {
-    enabled: true,
+    adapter: 'supabase',
     filter: () => ({
       combinator: 'and',
       rules: [
@@ -278,7 +280,7 @@ const rxdb = new RxDB({
   }
 });
 
-const repo = rxdb.getRepository(Product);
+const repo = rxdb.entityManager.getRepository(Product);
 
 // 与其他策略完全相同的调用面：Promise / 实体实例 / limit / offset / orderBy
 const rows = await repo.find({
@@ -298,13 +300,13 @@ const rows = await repo.find({
 
 ### 与其他策略的行为差异
 
-| 行为           | Full / Filter                    | QueryCache                                         |
-| :------------- | :------------------------------- | :------------------------------------------------- |
-| 事实源         | 本地（可离线写）                 | 远端                                               |
-| 写路径         | 写本地，随同步推送               | 先写远端，成功后才更新本地缓存；远端失败则本地不动 |
-| 本地 changelog | 记录（支持 undo/redo、冲突解决） | **不记录**，也没有冲突解决                         |
-| 远端删除       | 经变更流下发                     | 同步时按孤儿从本地清除                             |
-| 本地数据完整性 | 完整数据集 / 子集                | 仅「查过的 `where`」的并集                         |
+| 行为           | Full / Filter                    | QueryCache                                                                                                                  |
+| :------------- | :------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
+| 事实源         | 本地（可离线写）                 | 远端（离线时本地可写，联网后重放）                                                                                          |
+| 写路径         | 写本地，随同步推送               | 先写远端，成功后才更新本地缓存；远端返回业务错误（401、校验等）则本地不动；网络不可达时落本地并排队，联网后按 REST 动词重放 |
+| 本地 changelog | 记录（支持 undo/redo、冲突解决） | 远端可达时**不记录**；离线排队走独立的出站队列（复用 `rxdb_change`，由 `@aiao/rxdb-plugin-sync` 重放）                      |
+| 远端删除       | 经变更流下发                     | 同步时按孤儿从本地清除                                                                                                      |
+| 本地数据完整性 | 完整数据集 / 子集                | 仅「查过的 `where`」的并集                                                                                                  |
 
 :::warning 同步粒度是 `where`，不是 `limit`
 `fetchMetadata` 的粒度就是整个 `where`：`limit: 20` 不会让同步只处理 20 条。
