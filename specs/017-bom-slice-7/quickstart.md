@@ -4,12 +4,12 @@
 
 ## 交付物
 
-| 项 | 落点 |
-| --- | --- |
-| US-524 阶段 B/C（费率与工时） | `BomActivityType`（(workCenterId, code) 唯一）+ `BomActivityRate`（(workCenterId, activityTypeId, validFrom) 生效段排他唯一索引）；费率按费率日取生效区间最大者、缺费率报缺失不以 0 兜底（AC#3/#4）；`BomWorkCenter` 补 `overheadRate`/`overheadCurrency`；`BomRoutingOperation` 补 `setupTime`/`runTime`/`fixedTime`/`timeUom`（AC#5 一批一次 vs 每件）；时间单位换算走 60 进制 `TIME_UNITS`（s/min/h），量纲不兼容拒绝 |
-| US-514 成本卷算（19 个 AC 全关） | `quantity/cost.ts` 卷算引擎：递归后序 memo + 环检出；材料/加工/制费/副产抵减四项构成与逐层明细树 `CostNodeDetail`；节点键 = 已解析头 + 上下文（precise/imprecise 缓存不串 AC#8）；`unit_cost` 独立 memo 键含 costLotQty（AC#9 变动/固定项）；替代组加权（AC#2）、副产抵减（AC#5）、工时三量 × W_op（AC#15/#16/#18/#19）、十进制 34 位有效 half-even 全程 BigInt（AC#12~#14 换算）、缺成本/缺费率/币种不符报缺失（AC#6/#10）、unresolved/truncated 拒绝（AC#11）；全部读取走事务执行器 query（裸 rawQuery 与事务死锁的教训） |
-| US-516 EBOM↔MBOM 映射（22 个 AC 全关） | `resolve/bom-map.ts`：`BomMapScope` + `BomMap`（六态 relation；NULL 规则下沉存储层触发器——check 引用列会让引擎 undefined.type 崩溃）；`saveMapping` 保存校验（两侧类型/组织、范围成员资格头链一跳 BFS、路径相邻与末元素、AC#15 修订边界）；`mappingCoverage` 路径级优先行级兜底、未覆盖报出、失效标记；`mappingGaps` 解析步骤集合比对（祖先变/解析修订变/unresolved/truncated 都点名）；`confirmMapping` 基线整体推进 |
-| US-525 阶段 D | 种子 D 层（SHEET-ASSY 双图 + scope + split 1:3、MCU-V2/MCU-DIE 下钻、COST-DEMO 故意缺成本、价格/抵减/路线/费率补丁、外壳换版 ECN-2026-016 给 SC-100 追加 HOUSING 行）+ `SCOOTER_GOLDEN_D`（根层子件贡献 39.1204… + HOUSING 节点逐项）+ demo 双图并排 + 覆盖率/缺口面板 + 卷算面板（明细拍平逐层 + 缺成本整体报缺失）+ e2e 第 14~17 条 |
+| 项                                     | 落点                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| US-524 阶段 B/C（费率与工时）          | `BomActivityType`（(workCenterId, code) 唯一）+ `BomActivityRate`（(workCenterId, activityTypeId, validFrom) 生效段排他唯一索引）；费率按费率日取生效区间最大者、缺费率报缺失不以 0 兜底（AC#3/#4）；`BomWorkCenter` 补 `overheadRate`/`overheadCurrency`；`BomRoutingOperation` 补 `setupTime`/`runTime`/`fixedTime`/`timeUom`（AC#5 一批一次 vs 每件）；时间单位换算走 60 进制 `TIME_UNITS`（s/min/h），量纲不兼容拒绝                                                                                                    |
+| US-514 成本卷算（19 个 AC 全关）       | `quantity/cost.ts` 卷算引擎：递归后序 memo + 环检出；材料/加工/制费/副产抵减四项构成与逐层明细树 `CostNodeDetail`；节点键 = 已解析头 + 上下文（precise/imprecise 缓存不串 AC#8）；`unit_cost` 独立 memo 键含 costLotQty（AC#9 变动/固定项）；替代组加权（AC#2）、副产抵减（AC#5）、工时三量 × W_op（AC#15/#16/#18/#19）、十进制 34 位有效 half-even 全程 BigInt（AC#12~#14 换算）、缺成本/缺费率/币种不符报缺失（AC#6/#10）、unresolved/truncated 拒绝（AC#11）；全部读取走事务执行器 query（裸 rawQuery 与事务死锁的教训） |
+| US-516 EBOM↔MBOM 映射（22 个 AC 全关） | `resolve/bom-map.ts`：`BomMapScope` + `BomMap`（六态 relation；NULL 规则下沉存储层触发器——check 引用列会让引擎 undefined.type 崩溃）；`saveMapping` 保存校验（两侧类型/组织、范围成员资格头链一跳 BFS、路径相邻与末元素、AC#15 修订边界）；`mappingCoverage` 路径级优先行级兜底、未覆盖报出、失效标记；`mappingGaps` 解析步骤集合比对（祖先变/解析修订变/unresolved/truncated 都点名）；`confirmMapping` 基线整体推进                                                                                                       |
+| US-525 阶段 D                          | 种子 D 层（SHEET-ASSY 双图 + scope + split 1:3、MCU-V2/MCU-DIE 下钻、COST-DEMO 故意缺成本、价格/抵减/路线/费率补丁、外壳换版 ECN-2026-016 给 SC-100 追加 HOUSING 行）+ `SCOOTER_GOLDEN_D`（根层子件贡献 39.1204… + HOUSING 节点逐项）+ demo 双图并排 + 覆盖率/缺口面板 + 卷算面板（明细拍平逐层 + 缺成本整体报缺失）+ e2e 第 14~17 条                                                                                                                                                                                       |
 
 ## 测试与门禁（截至当日）
 
@@ -18,6 +18,15 @@
 - `dev-rxdb-bom` + `dev-rxdb-bom-e2e` 的 lint/typecheck/test/build — 34 任务全绿（AC#16 门禁）
 - 插件主入口补 bom-map 导出、testing 入口补 D 层装载；`nx sync` 刷新 tsconfig 引用
 - affected full — 后台运行中（88 项目，nx reset 后全量）
+
+## CI 收尾（setup lane 检查清单，本地等价复现）
+
+- `pnpm nx format:check`（**无 --base，全仓**——benchmarks 计时归档必须对齐 main 的格式化版本）
+- `pnpm audit:api-surface`（新导出先 `:update` 再提交基线）
+- `pnpm audit:package-graph`（改依赖/新增子路径后 `:update`）
+- `pnpm audit:requirements`（README 交付数与故事标题不得带日期；数字类跑 `:update`）
+- `pnpm audit:build-entries`（exports 声明的子路径必须有构建产出——vite `rolldownOptions.input` 加 `'testing/index'` 入口）
+- CodeQL：正则入口不得有多项式回溯（入口解析改手写状态机最稳）
 
 ## 排障记录（第 7 步踩过的坑）
 

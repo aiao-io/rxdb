@@ -52,7 +52,7 @@ const splitStatements = (blob: string): string[] =>
  * 按**阶段**排序，而不是按传入顺序边建表边建 trigger：
  * 1. `CREATE SCHEMA`（所有非 public namespace）
  * 2. 全部 `CREATE TABLE` 与 `ADD COLUMN`
- * 3. 全部外键约束与索引（必须等所有表建完）
+ * 3. 全部索引与 `ADD CONSTRAINT`（外键、区间排他：必须等所有表与关系列建完）
  * 4. 全部触发器（仅对 log !== false 的实体）
  * 5. 初始数据 INSERT（可选）
  *
@@ -84,7 +84,6 @@ export async function create_tables_statements<T extends EntityType>(
   const triggerStatements: string[] = [];
   const insertStatements: string[] = [];
   const namespaces = new Set<string>();
-  let needsBtreeGist = false;
 
   for (const EntityType of EntityTypes) {
     const metadata = getEntityMetadata(EntityType);
@@ -93,10 +92,6 @@ export async function create_tables_statements<T extends EntityType>(
     // 有这一步，公开 helper 没有 —— 于是它的输出在干净库上必然报 `schema "shop" does not exist`。
     if (metadata.namespace && metadata.namespace !== 'public') {
       namespaces.add(metadata.namespace);
-    }
-    // EXCLUDE USING gist 的 `=` 运算符类来自 btree_gist，必须先于建表装载
-    if (metadata.exclusions.length > 0) {
-      needsBtreeGist = true;
     }
 
     // 1./2. CREATE TABLE 与外键/索引分开：后者必须等所有表建完
@@ -155,9 +150,6 @@ export async function create_tables_statements<T extends EntityType>(
 
   for (const namespace of namespaces) {
     appendStatement(schemaStatements, `CREATE SCHEMA IF NOT EXISTS "${namespace}"`);
-  }
-  if (needsBtreeGist) {
-    appendStatement(schemaStatements, 'CREATE EXTENSION IF NOT EXISTS btree_gist');
   }
 
   return [

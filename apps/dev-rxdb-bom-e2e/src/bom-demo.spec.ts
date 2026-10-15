@@ -6,8 +6,8 @@
  * where-used 全部路径（含虚拟件路径）。
  */
 
-import { expect, Page, test } from '@playwright/test';
 import { deterministicId } from '@aiao/rxdb-plugin-bom/testing';
+import { expect, Page, test } from '@playwright/test';
 
 const BASE = '/';
 
@@ -18,8 +18,8 @@ const clickButton = async (page: Page, text: string): Promise<void> => {
 const resetAndSeed = async (page: Page): Promise<void> => {
   await clickButton(page, '重置并装载种子');
   // 种子装载（wa-sqlite 启动 + 装载）需要数秒
-  // 阶段 D：A/B 层、C 层与 D 层各一个历史批次
-  await expect(page.getByTestId('row-counts')).toContainText('bom_history_batch=3', { timeout: 30000 });
+  // 阶段 E：A/B 层、C 层、D 层与 E 层各一个历史批次
+  await expect(page.getByTestId('row-counts')).toContainText('bom_history_batch=4', { timeout: 30000 });
 };
 
 const explode = async (page: Page): Promise<void> => {
@@ -39,9 +39,9 @@ test.describe('BOM demo（US-525 阶段 A）', () => {
     await resetAndSeed(page);
     const second = await page.getByTestId('row-counts').textContent();
     expect(second).toBe(first);
-    // 阶段 D：D 层种子再追加 8 个物料（双图/成本演示）、8 段发生项、1 张外壳换版 ECN
-    expect(second).toContain('item=35');
-    expect(second).toContain('bom_line_occurrence=36');
+    // 阶段 E：E 层种子再追加 5 个物料（扩展属性/序列/配置演示）、3 段发生项、2 张演示头
+    expect(second).toContain('item=40');
+    expect(second).toContain('bom_line_occurrence=39');
     expect(second).toContain('ecn=3');
     await expect(page.getByTestId('seed-info')).toContainText('scooter-seed-a');
     await expect(page.getByTestId('seed-info')).toContainText('2026-01-01T00:00:00.000Z');
@@ -55,11 +55,7 @@ test.describe('BOM demo（US-525 阶段 A）', () => {
     const qtyValues = await r10kRows.locator('.qty').allTextContents();
     expect(qtyValues.map(text => text.trim())).toEqual(['2 pcs', '3 pcs', '1 pcs']);
     const designatorTexts = (await r10kRows.locator('.designators').allTextContents()).map(text => text.trim());
-    expect(designatorTexts).toEqual([
-      '位号：R1, R2',
-      '位号：R3, R4, R5',
-      '位号：R6'
-    ]);
+    expect(designatorTexts).toEqual(['位号：R1, R2', '位号：R3, R4, R5', '位号：R6']);
   });
 
   test('AC#3 位号 39/qty 100：草稿可存、发布拒绝且错误同时给两个数', async ({ page }) => {
@@ -101,7 +97,9 @@ test.describe('BOM demo（US-525 阶段 A）', () => {
     expect(formPath).toBe(rawPath);
   });
 
-  test('US-525 AC#7 替代组 proportional：COVER-ASSY 展开三件分摊 50/60/10；0.5/0.3 发布拒绝给 0.8', async ({ page }) => {
+  test('US-525 AC#7 替代组 proportional：COVER-ASSY 展开三件分摊 50/60/10；0.5/0.3 发布拒绝给 0.8', async ({
+    page
+  }) => {
     await resetAndSeed(page);
     // 根物料选 COVER-ASSY
     await page.getByTestId('root-select').selectOption({ label: 'COVER-ASSY' });
@@ -280,10 +278,15 @@ test.describe('BOM demo（US-525 阶段 A）', () => {
     await resetAndSeed(page);
     await page.getByTestId('as-of-date').fill('2026-10-15');
     await clickButton(page, '卷算');
-    await expect(page.locator('.cost-row[data-kind="head"]').first().locator('[data-amount]')).toHaveText('39.12040816326530612244897959183674', { timeout: 30000 });
+    await expect(page.locator('.cost-row[data-kind="head"]').first().locator('[data-amount]')).toHaveText(
+      '39.12040816326530612244897959183674',
+      { timeout: 30000 }
+    );
     // 重载后连接的是已有库：连接期安装全部触发器（幂等 DDL），映射与成本输入原样可用
     await page.reload();
     await clickButton(page, '双图并排展开');
-    await expect(page.getByTestId('mbom-tree').locator('.requirement-row[data-item="WIP-BEND"]')).toHaveCount(1, { timeout: 30000 });
+    await expect(page.getByTestId('mbom-tree').locator('.requirement-row[data-item="WIP-BEND"]')).toHaveCount(1, {
+      timeout: 30000
+    });
   });
 });

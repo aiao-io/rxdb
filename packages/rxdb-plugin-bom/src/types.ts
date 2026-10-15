@@ -8,10 +8,7 @@
 
 /** BOM 插件错误基类。 */
 export class BomError extends Error {
-  constructor(
-    message: string,
-    name: string = 'BomError'
-  ) {
+  constructor(message: string, name: string = 'BomError') {
     super(`[rxdb-plugin-bom] ${message}`);
     this.name = name;
     Object.setPrototypeOf(this, new.target.prototype);
@@ -114,7 +111,10 @@ export class BomSyncUnsupportedError extends BomError {
     /** 实体名。 */
     readonly entity: string
   ) {
-    super(`实体 ${entity} 声明了同步配置：BOM 实体首轮不参与同步（多写入端的环约束由 US-509 的本地触发器保证）`, 'BomSyncUnsupportedError');
+    super(
+      `实体 ${entity} 声明了同步配置：BOM 实体首轮不参与同步（多写入端的环约束由 US-509 的本地触发器保证）`,
+      'BomSyncUnsupportedError'
+    );
   }
 }
 
@@ -168,6 +168,9 @@ export const BOM_PUBLISH_VALIDATION_PREFIX = 'rxdb:bom_publish_validation:';
 /** SQLite 触发器消息前缀：十进制格式。 */
 export const BOM_DECIMAL_FORMAT_PREFIX = 'rxdb:bom_decimal_format:';
 /** SQLite 触发器消息前缀：判环（路径以 `>` 串起物料 id；深度上限消息无路径段）。 */
+/** 序列 / 批次有效域三维重叠的存储层消息前缀（US-518，触发器 RAISE 归一入口）。 */
+export const BOM_EFFECTIVITY_OVERLAP_PREFIX = 'rxdb:bom_effectivity_overlap:';
+
 export const BOM_CYCLE_PREFIX = 'rxdb:bom_cycle:';
 
 /**
@@ -209,6 +212,10 @@ export const normalizeBomError = (cause: unknown): BomError | undefined => {
   if (message.includes(BOM_WRITE_PROTOCOL_PREFIX)) {
     const detail = message.split(BOM_WRITE_PROTOCOL_PREFIX)[1]?.trim() ?? '';
     return new BomWriteProtocolError('bom', detail);
+  }
+  if (message.includes(BOM_EFFECTIVITY_OVERLAP_PREFIX)) {
+    const detail = message.split(BOM_EFFECTIVITY_OVERLAP_PREFIX)[1]?.trim() ?? '';
+    return new BomWriteProtocolError('bom_line_occurrence', `有效域三维重叠：${detail}`);
   }
   return undefined;
 };

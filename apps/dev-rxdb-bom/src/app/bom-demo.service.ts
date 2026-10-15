@@ -1,9 +1,39 @@
-import { computed, Injectable, signal } from '@angular/core';
 import { RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterWaSqlite } from '@aiao/rxdb-adapter-wa-sqlite';
+import { RxDBAdapterWaSqlite, SqliteRepository, type WaSqliteOptions } from '@aiao/rxdb-adapter-wa-sqlite';
+import {
+  BOM_ENTITIES,
+  BomEcn,
+  BomHeader,
+  BomItem,
+  BomItemRevision,
+  BomLine,
+  BomLineDesignator,
+  BomLineOccurrence,
+  BomSubstituteGroup,
+  mappingCoverage,
+  mappingGaps,
+  rollupCost,
+  rxDBPluginBom,
+  type CostRollupResult,
+  type EcnDiffResult,
+  type EcnImpactResult,
+  type ExpansionResult,
+  type ExplosionResult,
+  type MappingCoverageResult,
+  type MappingGapsResult
+} from '@aiao/rxdb-plugin-bom';
+import {
+  deterministicId,
+  goldenItemId,
+  loadScooterDataset,
+  loadScooterDatasetC,
+  loadScooterDatasetD,
+  loadScooterDatasetE,
+  SCOOTER_SEED_BATCH_NO,
+  SCOOTER_SEED_TIMESTAMP
+} from '@aiao/rxdb-plugin-bom/testing';
+import { computed, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { BOM_ENTITIES, BomEcn, BomHeader, BomItem, BomItemRevision, BomLine, BomLineDesignator, BomLineOccurrence, BomSubstituteGroup, mappingCoverage, mappingGaps, rollupCost, rxDBPluginBom, type CostRollupResult, type ExpansionResult, type ExplosionResult, type EcnDiffResult, type EcnImpactResult, type MappingCoverageResult, type MappingGapsResult } from '@aiao/rxdb-plugin-bom';
-import { deterministicId, goldenItemId, loadScooterDataset, loadScooterDatasetC, loadScooterDatasetD, SCOOTER_SEED_BATCH_NO, SCOOTER_SEED_TIMESTAMP } from '@aiao/rxdb-plugin-bom/testing';
 
 /** demo 库名（reset 删除的 IndexedDB 库）。 */
 export const BOM_DEMO_DB_NAME = 'dev-rxdb-bom';
@@ -59,6 +89,8 @@ export class BomDemoService {
     await loadScooterDatasetC(this.adapter!, itemIds);
     // 阶段 D：双图与卷算输入（SHEET-ASSY 双图 + split 映射 + 成本/费率/工时 + 故意缺成本件）
     await loadScooterDatasetD(this.adapter!, itemIds);
+    // 阶段 E：扩展属性 / 序列批次 / 配置选择演示输入
+    await loadScooterDatasetE(this.adapter!, itemIds);
     await this.#hydrate();
   }
 
@@ -71,13 +103,40 @@ export class BomDemoService {
   }
 
   /** 按评估日与计划量展开（父修订按时点取最新；根物料可选，默认整机 SC-100）。 */
-  async explode(asOfDate: string, plannedQty: string, rootKey = 'SC-100'): Promise<ExplosionResult> {
+  async explode(
+    asOfDate: string,
+    plannedQty: string,
+    rootKey = 'SC-100',
+    effectivity: { unit?: number; lot?: string; configSelection?: Record<string, string[]> } = {}
+  ): Promise<ExplosionResult> {
     if (!this.rxdb) throw new Error('demo 未就绪');
     return this.rxdb.bom.explodeBom(
-      { bomType: 'ebom', orgId: 'org-x', asOfDate: new Date(`${asOfDate}T00:00:00.000Z`) },
+      {
+        bomType: 'ebom',
+        orgId: 'org-x',
+        asOfDate: new Date(`${asOfDate}T00:00:00.000Z`),
+        unit: effectivity.unit,
+        lot: effectivity.lot,
+        configSelection: effectivity.configSelection
+      },
       { parentItemId: goldenItemId(rootKey) },
       { plannedQty: { value: plannedQty, uom: 'pcs' } }
     );
+  }
+
+  /** 扩展属性演示（US-525 AC#17）：ext 写入（非法值 / 缺必填报错）与过滤由页面面板消费。 */
+  async extWrite(itemKey: string, ext: Record<string, unknown>): Promise<string> {
+    if (!this.adapter) throw new Error('demo 未就绪');
+    const itemTable = '"bom$item"';
+    try {
+      await this.adapter.rawQuery(
+        `UPDATE ${itemTable} SET "ext" = '${JSON.stringify(ext).replace(/'/g, "''")}' WHERE "id" = '${goldenItemId(itemKey)}'`
+      );
+      await this.#hydrate();
+      return '';
+    } catch (error) {
+      return String(error);
+    }
   }
 
   /** EBOM / MBOM 双图展开（US-525 AC#13：SHEET-ASSY 钣金外壳两张图）。 */
@@ -85,8 +144,16 @@ export class BomDemoService {
     if (!this.rxdb) throw new Error('demo 未就绪');
     const ebomContext = { bomType: 'ebom' as const, orgId: 'org-x', asOfDate: new Date(`${asOfDate}T00:00:00.000Z`) };
     const [ebom, mbom] = await Promise.all([
-      this.rxdb.bom.explodeBom(ebomContext, { parentItemId: goldenItemId('SHEET-ASSY') }, { plannedQty: { value: '1', uom: 'pcs' } }),
-      this.rxdb.bom.explodeBom({ ...ebomContext, bomType: 'mbom' }, { parentItemId: goldenItemId('SHEET-ASSY-M') }, { plannedQty: { value: '1', uom: 'pcs' } })
+      this.rxdb.bom.explodeBom(
+        ebomContext,
+        { parentItemId: goldenItemId('SHEET-ASSY') },
+        { plannedQty: { value: '1', uom: 'pcs' } }
+      ),
+      this.rxdb.bom.explodeBom(
+        { ...ebomContext, bomType: 'mbom' },
+        { parentItemId: goldenItemId('SHEET-ASSY-M') },
+        { plannedQty: { value: '1', uom: 'pcs' } }
+      )
     ]);
     return { ebom, mbom };
   }
@@ -142,7 +209,11 @@ export class BomDemoService {
       group.code = 'G-DEMO';
       group.strategy = 'proportional';
       await group.save();
-      const addMember = async (childKey: string, role: 'primary' | 'substitute', probability: string): Promise<void> => {
+      const addMember = async (
+        childKey: string,
+        role: 'primary' | 'substitute',
+        probability: string
+      ): Promise<void> => {
         const line = new BomLine();
         line.headerId = draftHeader.id;
         line.lineNo = 10 + Math.floor(Math.random() * 100000);
@@ -206,7 +277,12 @@ export class BomDemoService {
     // 发布转移：存储层校验位号数 39 ≠ qty 100（经实体 API，走发布触发器）
     try {
       const headers = await firstValueFrom(
-        BomHeader.find({ where: { combinator: 'and', rules: [{ field: 'parentRevisionId', operator: '=', value: this.demoRevisionId ?? '' }] } })
+        BomHeader.find({
+          where: {
+            combinator: 'and',
+            rules: [{ field: 'parentRevisionId', operator: '=', value: this.demoRevisionId ?? '' }]
+          }
+        })
       );
       const header = headers[0];
       if (!header) return '演示头未找到';
@@ -221,10 +297,20 @@ export class BomDemoService {
   /** 行数统计（AC#1 的页面可见面：两遍 seed 后行数一致）。 */
   async dumpRowCounts(): Promise<string> {
     if (!this.adapter) return '';
-    const tables = ['item', 'item_revision', 'bom_header', 'bom_line', 'bom_line_occurrence', 'bom_line_designator', 'bom_history_batch', 'ecn'];
+    const tables = [
+      'item',
+      'item_revision',
+      'bom_header',
+      'bom_line',
+      'bom_line_occurrence',
+      'bom_line_designator',
+      'bom_history_batch',
+      'ecn'
+    ];
     const lines: string[] = [];
     for (const name of tables) {
-      const result = (await this.adapter.rawQuery(`SELECT COUNT(*) AS c FROM "bom$${name}"`)) as unknown as { results: { rows: unknown[][] }[] } | { rows: unknown[][] };
+      const result = (await this.adapter.rawQuery(`SELECT COUNT(*) AS c FROM "bom$${name}"`)) as unknown as
+        { results: { rows: unknown[][] }[] } | { rows: unknown[][] };
       const rows = 'results' in result ? result.results[0].rows : result.rows;
       lines.push(`${name}=${String(rows[0][0])}`);
     }
@@ -320,9 +406,9 @@ export class BomDemoService {
       seat2.itemNo = 'SEAT-LIVE';
       await seat2.save();
       const table = (name: string): string => `"bom$${name}"`;
-      const scHeader = (await this.adapter!.rawQuery(`SELECT h."id" FROM ${table('bom_header')} h JOIN ${table('item_revision')} r ON r."id" = h."parentRevisionId" WHERE r."itemId" = '${sc100}'`)) as unknown as
-        | { results: { rows: unknown[][] }[] }
-        | { rows: unknown[][] };
+      const scHeader = (await this.adapter!.rawQuery(
+        `SELECT h."id" FROM ${table('bom_header')} h JOIN ${table('item_revision')} r ON r."id" = h."parentRevisionId" WHERE r."itemId" = '${sc100}'`
+      )) as unknown as { results: { rows: unknown[][] }[] } | { rows: unknown[][] };
       const scHeaderRows = 'results' in scHeader ? scHeader.results[0].rows : scHeader.rows;
       const scHeaderId = String(scHeaderRows[0][0]);
       // ① SC-100：截止 WH-01 行（index 2）+ 新增 SEAT-LIVE 行
@@ -433,7 +519,8 @@ export class BomDemoService {
         async: true,
         worker: false,
         wasmPath: '/wa-sqlite/wa-sqlite-async.wasm',
-        batchTimeout: 1
+        batchTimeout: 1,
+        repositories: { BomRepository: SqliteRepository } as unknown as WaSqliteOptions['repositories']
       });
       return adapter;
     });
@@ -452,15 +539,19 @@ export class BomDemoService {
 
   async #loadEcns(): Promise<void> {
     if (!this.adapter) return;
-    const result = (await this.adapter.rawQuery(`SELECT "id", "ecnNo", "state", "effectiveDate" FROM "bom$ecn" ORDER BY "effectiveDate"`)) as unknown as
-      | { results: { rows: unknown[][] }[] }
-      | { rows: unknown[][] };
+    const result = (await this.adapter.rawQuery(
+      `SELECT "id", "ecnNo", "state", "effectiveDate" FROM "bom$ecn" ORDER BY "effectiveDate"`
+    )) as unknown as { results: { rows: unknown[][] }[] } | { rows: unknown[][] };
     const rows = 'results' in result ? result.results[0].rows : result.rows;
     this.ecns.set(
       new Map(
         rows.map(row => [
           String(row[0]),
-          { ecnNo: String(row[1]), state: String(row[2]), effectiveDate: new Date(String(row[3])).toISOString().slice(0, 10) }
+          {
+            ecnNo: String(row[1]),
+            state: String(row[2]),
+            effectiveDate: new Date(String(row[3])).toISOString().slice(0, 10)
+          }
         ])
       )
     );
@@ -468,14 +559,17 @@ export class BomDemoService {
 
   async #loadItemNos(): Promise<void> {
     if (!this.adapter) return;
-    const result = (await this.adapter.rawQuery(`SELECT "id", "itemNo" FROM "bom$item"`)) as unknown as { results: { rows: unknown[][] }[] } | { rows: unknown[][] };
+    const result = (await this.adapter.rawQuery(`SELECT "id", "itemNo" FROM "bom$item"`)) as unknown as
+      { results: { rows: unknown[][] }[] } | { rows: unknown[][] };
     const rows = 'results' in result ? result.results[0].rows : result.rows;
     this.itemNos.set(new Map(rows.map(row => [String(row[0]), String(row[1])])));
   }
 
   async #loadDesignators(): Promise<void> {
     if (!this.adapter) return;
-    const result = (await this.adapter.rawQuery(`SELECT "occurrenceId", "designator" FROM "bom$bom_line_designator" ORDER BY "designator"`)) as unknown as { results: { rows: unknown[][] }[] } | { rows: unknown[][] };
+    const result = (await this.adapter.rawQuery(
+      `SELECT "occurrenceId", "designator" FROM "bom$bom_line_designator" ORDER BY "designator"`
+    )) as unknown as { results: { rows: unknown[][] }[] } | { rows: unknown[][] };
     const rows = 'results' in result ? result.results[0].rows : result.rows;
     const map = new Map<string, string[]>();
     for (const row of rows) {
@@ -494,26 +588,38 @@ export class BomDemoService {
     // 种子的已发布头占着 (revision, type, org, alternative) 唯一键——演示头挂独立的 draft 修订
     const existing = await firstValueFrom(
       BomItemRevision.find({
-        where: { combinator: 'and', rules: [{ field: 'itemId', operator: '=', value: pcbaId }, { field: 'revisionNo', operator: '=', value: 'E' }] }
+        where: {
+          combinator: 'and',
+          rules: [
+            { field: 'itemId', operator: '=', value: pcbaId },
+            { field: 'revisionNo', operator: '=', value: 'E' }
+          ]
+        }
       })
     );
-    const revision = existing[0] ?? (() => {
-      const created = new BomItemRevision();
-      created.revisionNo = 'E';
-      created.itemId = pcbaId;
-      return created;
-    })();
+    const revision =
+      existing[0] ??
+      (() => {
+        const created = new BomItemRevision();
+        created.revisionNo = 'E';
+        created.itemId = pcbaId;
+        return created;
+      })();
     if (!existing[0]) await revision.save();
     const headers = await firstValueFrom(
-      BomHeader.find({ where: { combinator: 'and', rules: [{ field: 'parentRevisionId', operator: '=', value: revision.id }] } })
+      BomHeader.find({
+        where: { combinator: 'and', rules: [{ field: 'parentRevisionId', operator: '=', value: revision.id }] }
+      })
     );
-    const header = headers[0] ?? (() => {
-      const created = new BomHeader();
-      created.parentRevisionId = revision.id;
-      created.bomType = 'ebom';
-      created.orgId = 'org-x';
-      return created;
-    })();
+    const header =
+      headers[0] ??
+      (() => {
+        const created = new BomHeader();
+        created.parentRevisionId = revision.id;
+        created.bomType = 'ebom';
+        created.orgId = 'org-x';
+        return created;
+      })();
     if (!headers[0]) await header.save();
     this.demoHeaderId = header.id;
     this.demoRevisionId = revision.id;

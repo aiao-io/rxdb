@@ -18,6 +18,10 @@
         "kind": "value"
       },
       {
+        "name": "BOM_EFFECTIVITY_OVERLAP_PREFIX",
+        "kind": "value"
+      },
+      {
         "name": "BOM_ENTITIES",
         "kind": "value"
       },
@@ -30,7 +34,47 @@
         "kind": "value"
       },
       {
+        "name": "BomActivityRate",
+        "kind": "both"
+      },
+      {
+        "name": "BomActivityType",
+        "kind": "both"
+      },
+      {
+        "name": "BomAttrDef",
+        "kind": "both"
+      },
+      {
         "name": "BomBackendCapabilityError",
+        "kind": "both"
+      },
+      {
+        "name": "BomConfigChar",
+        "kind": "both"
+      },
+      {
+        "name": "BomConfigCharValue",
+        "kind": "both"
+      },
+      {
+        "name": "BomConfigCondition",
+        "kind": "both"
+      },
+      {
+        "name": "BomConfigConstraint",
+        "kind": "both"
+      },
+      {
+        "name": "BomConfigError",
+        "kind": "both"
+      },
+      {
+        "name": "BomConfigSyntaxError",
+        "kind": "both"
+      },
+      {
+        "name": "BomCostError",
         "kind": "both"
       },
       {
@@ -50,11 +94,27 @@
         "kind": "both"
       },
       {
+        "name": "BomExportPayload",
+        "kind": "type"
+      },
+      {
+        "name": "BomExportRejectedError",
+        "kind": "both"
+      },
+      {
+        "name": "BomExtAttrError",
+        "kind": "both"
+      },
+      {
         "name": "BomHeader",
         "kind": "both"
       },
       {
         "name": "BomHistoryBatch",
+        "kind": "both"
+      },
+      {
+        "name": "BomImportContractError",
         "kind": "both"
       },
       {
@@ -79,6 +139,10 @@
       },
       {
         "name": "BomLineOperationSplit",
+        "kind": "both"
+      },
+      {
+        "name": "BomMapError",
         "kind": "both"
       },
       {
@@ -138,12 +202,68 @@
         "kind": "both"
       },
       {
+        "name": "buildExtFilterSql",
+        "kind": "value"
+      },
+      {
+        "name": "buildUnitLotOverlapGuardPg",
+        "kind": "value"
+      },
+      {
+        "name": "buildUnitLotOverlapGuardSqlite",
+        "kind": "value"
+      },
+      {
         "name": "ceilToDecimalPlaces",
+        "kind": "value"
+      },
+      {
+        "name": "checkConfigCompleteness",
+        "kind": "value"
+      },
+      {
+        "name": "checkConfigConflicts",
+        "kind": "value"
+      },
+      {
+        "name": "CONDITION_GRAMMAR_VERSION",
+        "kind": "value"
+      },
+      {
+        "name": "ConditionAst",
+        "kind": "type"
+      },
+      {
+        "name": "confirmMapping",
         "kind": "value"
       },
       {
         "name": "convertUom",
         "kind": "value"
+      },
+      {
+        "name": "CostCreditLine",
+        "kind": "type"
+      },
+      {
+        "name": "CostMaterialLine",
+        "kind": "type"
+      },
+      {
+        "name": "CostNodeDetail",
+        "kind": "type"
+      },
+      {
+        "name": "CostProcessingLine",
+        "kind": "type"
+      },
+      {
+        "name": "CostRollupContext",
+        "kind": "type"
+      },
+      {
+        "name": "CostRollupResult",
+        "kind": "type"
       },
       {
         "name": "cycleConstraintDdlForRemotePg",
@@ -155,6 +275,10 @@
       },
       {
         "name": "DECIMAL_CANONICAL_RE",
+        "kind": "value"
+      },
+      {
+        "name": "DECIMAL_FIELDS",
         "kind": "value"
       },
       {
@@ -198,6 +322,10 @@
         "kind": "value"
       },
       {
+        "name": "describeCandidates",
+        "kind": "value"
+      },
+      {
         "name": "ecnDiff",
         "kind": "value"
       },
@@ -218,8 +346,24 @@
         "kind": "type"
       },
       {
+        "name": "EffectiveDomain",
+        "kind": "type"
+      },
+      {
+        "name": "effectiveDomainsOverlap",
+        "kind": "value"
+      },
+      {
+        "name": "evaluateCondition",
+        "kind": "value"
+      },
+      {
         "name": "evaluateFormula",
         "kind": "value"
+      },
+      {
+        "name": "ExistingBomKeySets",
+        "kind": "type"
       },
       {
         "name": "expandBom",
@@ -270,6 +414,46 @@
         "kind": "type"
       },
       {
+        "name": "EXPORT_CONTRACT_VERSION",
+        "kind": "value"
+      },
+      {
+        "name": "EXPORT_TABLE_COLUMNS",
+        "kind": "value"
+      },
+      {
+        "name": "ExportRowBatch",
+        "kind": "type"
+      },
+      {
+        "name": "ExportSerializeMeta",
+        "kind": "type"
+      },
+      {
+        "name": "ExportTable",
+        "kind": "type"
+      },
+      {
+        "name": "ExtAttrDefShape",
+        "kind": "type"
+      },
+      {
+        "name": "ExtFilter",
+        "kind": "type"
+      },
+      {
+        "name": "ExtFilterDialect",
+        "kind": "type"
+      },
+      {
+        "name": "ExtFilterOp",
+        "kind": "type"
+      },
+      {
+        "name": "ExtWriteMode",
+        "kind": "type"
+      },
+      {
         "name": "FORMULA_GRAMMAR_VERSION",
         "kind": "value"
       },
@@ -290,7 +474,75 @@
         "kind": "type"
       },
       {
+        "name": "IMPORT_KINDS",
+        "kind": "value"
+      },
+      {
+        "name": "ImportDiagnostic",
+        "kind": "type"
+      },
+      {
+        "name": "ImportKind",
+        "kind": "type"
+      },
+      {
+        "name": "ImportRecord",
+        "kind": "type"
+      },
+      {
+        "name": "ImportValidationResult",
+        "kind": "type"
+      },
+      {
+        "name": "isDecimalString",
+        "kind": "value"
+      },
+      {
         "name": "loadHistory",
+        "kind": "value"
+      },
+      {
+        "name": "lotMatches",
+        "kind": "value"
+      },
+      {
+        "name": "lotSetsOverlap",
+        "kind": "value"
+      },
+      {
+        "name": "mappingCoverage",
+        "kind": "value"
+      },
+      {
+        "name": "MappingCoverageResult",
+        "kind": "type"
+      },
+      {
+        "name": "MappingGap",
+        "kind": "type"
+      },
+      {
+        "name": "mappingGaps",
+        "kind": "value"
+      },
+      {
+        "name": "MappingGapsResult",
+        "kind": "type"
+      },
+      {
+        "name": "MappingSaveInput",
+        "kind": "type"
+      },
+      {
+        "name": "MappingStep",
+        "kind": "type"
+      },
+      {
+        "name": "MapScopeInfo",
+        "kind": "type"
+      },
+      {
+        "name": "naturalKeyFor",
         "kind": "value"
       },
       {
@@ -302,8 +554,28 @@
         "kind": "value"
       },
       {
+        "name": "normalizeExtValue",
+        "kind": "value"
+      },
+      {
         "name": "OutputLine",
         "kind": "type"
+      },
+      {
+        "name": "parseCondition",
+        "kind": "value"
+      },
+      {
+        "name": "parseImportPayload",
+        "kind": "value"
+      },
+      {
+        "name": "parseLotCodes",
+        "kind": "value"
+      },
+      {
+        "name": "parseNaturalKey",
+        "kind": "value"
       },
       {
         "name": "PenetrationRecord",
@@ -316,6 +588,10 @@
       {
         "name": "PlannedQuantity",
         "kind": "type"
+      },
+      {
+        "name": "positionText",
+        "kind": "value"
       },
       {
         "name": "RequirementLine",
@@ -346,6 +622,10 @@
         "kind": "type"
       },
       {
+        "name": "rollupCost",
+        "kind": "value"
+      },
+      {
         "name": "roundToSignificant",
         "kind": "value"
       },
@@ -358,6 +638,18 @@
         "kind": "both"
       },
       {
+        "name": "saveMapping",
+        "kind": "value"
+      },
+      {
+        "name": "selectCandidatesByUnit",
+        "kind": "value"
+      },
+      {
+        "name": "serializeExportRows",
+        "kind": "value"
+      },
+      {
         "name": "sqliteBomDialect",
         "kind": "value"
       },
@@ -366,12 +658,40 @@
         "kind": "type"
       },
       {
+        "name": "unitFromGtUnitToCheck",
+        "kind": "value"
+      },
+      {
+        "name": "unitIntervalMatches",
+        "kind": "value"
+      },
+      {
+        "name": "unitIntervalOverlaps",
+        "kind": "value"
+      },
+      {
         "name": "UnresolvedAlternative",
         "kind": "type"
       },
       {
         "name": "UomConversionRates",
         "kind": "type"
+      },
+      {
+        "name": "validateConditionReferences",
+        "kind": "value"
+      },
+      {
+        "name": "validateExportReady",
+        "kind": "value"
+      },
+      {
+        "name": "validateExtWrite",
+        "kind": "value"
+      },
+      {
+        "name": "validateImportRecords",
+        "kind": "value"
       },
       {
         "name": "whereUsed",
@@ -416,7 +736,15 @@
         "kind": "value"
       },
       {
+        "name": "loadScooterDatasetD",
+        "kind": "value"
+      },
+      {
         "name": "SCOOTER_DATASET",
+        "kind": "value"
+      },
+      {
+        "name": "SCOOTER_DATASET_D",
         "kind": "value"
       },
       {

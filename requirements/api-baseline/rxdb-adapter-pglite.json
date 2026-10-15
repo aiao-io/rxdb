@@ -230,6 +230,10 @@
         "kind": "type"
       },
       {
+        "name": "PGliteRepository",
+        "kind": "both"
+      },
+      {
         "name": "PGliteRestoredDatabase",
         "kind": "both"
       },
@@ -248,6 +252,14 @@
       {
         "name": "PGliteRestoreTarget",
         "kind": "type"
+      },
+      {
+        "name": "PGliteServerExtensionRequirements",
+        "kind": "type"
+      },
+      {
+        "name": "pgliteServerExtensionRequirementsOf",
+        "kind": "value"
       },
       {
         "name": "PgliteTableColumn",
