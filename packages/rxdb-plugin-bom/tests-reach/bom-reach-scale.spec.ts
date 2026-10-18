@@ -4,7 +4,7 @@ import { BomLineOccurrence } from '../src/entities.js';
 import { bomSqlDialectFor } from '../src/resolve/bom-sql.js';
 import { assertCompleteResolution } from '../src/resolve/expansion.js';
 import { BomCycleError, normalizeBomError } from '../src/types.js';
-import { newReachLine, reachChain, reachDiamonds, seedReachGraph } from './graph-test-utils.js';
+import { newReachLine, reachChain, reachDiamonds, seedDraftReachGraph, seedReachGraph } from './graph-test-utils.js';
 import { expectReachMatches, readReachPairs, readReachRows } from './reach-test-utils.js';
 
 for (const backend of ['wa-sqlite', 'pglite'] as const) {
@@ -65,6 +65,65 @@ for (const backend of ['wa-sqlite', 'pglite'] as const) {
         expect(normalized.path.at(-1)).toBe(ids.get('bottom-19'));
         expect(elapsedMs).toBeLessThan(100);
         console.info(`reach点查和单见证 [${backend}] ${elapsedMs.toFixed(3)}ms`);
+        await expectReachMatches(adapter);
+      } finally {
+        await disposeBomTestAdapter(adapter);
+      }
+    }, 60_000);
+
+    it('24串菱形（1677万条路径）上挂新父与闭环插入都在有界时间内判定，不枚举路径', async () => {
+      const adapter = await createBomTestAdapter(backend);
+      try {
+        const shape = reachDiamonds(24);
+        const { ids, revisions } = await seedReachGraph(adapter, { ...shape, items: [...shape.items, 'new-parent'] });
+        const insertEdge = async (parent: string, child: string) => {
+          const line = await newReachLine(adapter, revisions.get(parent)!);
+          const occurrence = adapter.rxdb.entityManager.instantiate(BomLineOccurrence, {
+            lineId: line.id,
+            childItemId: ids.get(child)!,
+            qty: '1',
+            effectiveFrom: new Date('2026-01-01T00:00:00.000Z')
+          });
+          const start = performance.now();
+          const failure = await occurrence.save().then(
+            () => null,
+            (error: unknown) => error
+          );
+          return { failure, elapsedMs: performance.now() - start };
+        };
+        const attached = await insertEdge('new-parent', 'root');
+        expect(attached.failure).toBeNull();
+        expect(attached.elapsedMs).toBeLessThan(2000);
+        const closing = await insertEdge('bottom-23', 'root');
+        expect(closing.failure).toBeInstanceOf(BomCycleError);
+        expect((closing.failure as BomCycleError).path).toHaveLength(49);
+        expect(closing.elapsedMs).toBeLessThan(2000);
+        console.info(
+          `24串菱形 [${backend}] 挂新父 ${attached.elapsedMs.toFixed(1)}ms，闭环拒绝 ${closing.elapsedMs.toFixed(1)}ms`
+        );
+        await expectReachMatches(adapter);
+      } finally {
+        await disposeBomTestAdapter(adapter);
+      }
+    }, 120_000);
+
+    it('120层链删中间一条边：否定证明不随目标对×visited线性放大，有界时间内删净3600对且与oracle一致', async () => {
+      const adapter = await createBomTestAdapter(backend);
+      try {
+        const { occurrences } = await seedDraftReachGraph(adapter, reachChain(120));
+        expect(await readReachPairs(adapter)).toHaveLength(7140);
+        const dialect = bomSqlDialectFor(backend);
+        const start = performance.now();
+        await adapter.transaction(executor =>
+          executor.query(`DELETE FROM ${dialect.table('bom_line_occurrence')} WHERE "id" = ${dialect.placeholder(0)}`, [
+            occurrences[59]
+          ])
+        );
+        const elapsedMs = performance.now() - start;
+        console.info(`120层链删中间边 [${backend}] ${elapsedMs.toFixed(1)}ms`);
+        // 60 个祖先 × 60 个后代全部失去支持；visited 有 1830 行，逐对线性扫描约 660 万次比较
+        expect(await readReachPairs(adapter)).toHaveLength(7140 - 3600);
+        expect(elapsedMs).toBeLessThan(400);
         await expectReachMatches(adapter);
       } finally {
         await disposeBomTestAdapter(adapter);

@@ -8,35 +8,47 @@
  * 另加十进制值合同的格式触发器（US-511 AC#23 的存储段）。
  *
  * 消息前缀 `rxdb:<kind>:`（与 US-030 的归一约定同构），错误类归插件（见 `types.ts`）。
- * 触发器 DDL 幂等：SQLite `CREATE TRIGGER IF NOT EXISTS`，PG 函数 `CREATE OR REPLACE` +
- * `DROP TRIGGER IF EXISTS`。声明只覆盖**状态转移与直连 SQL** 的判定面，跨行聚合
+ * 触发器 DDL 幂等且升级即替换：SQLite `DROP TRIGGER IF EXISTS` + `CREATE TRIGGER`，PG 函数
+ * `CREATE OR REPLACE` + `DROP TRIGGER IF EXISTS`。声明只覆盖**状态转移与直连 SQL** 的判定面，跨行聚合
  * （位号计数等）随 US-507 阶段 C 接进发布转移。
  */
 
-import { EntityMetadata, getEntityColumnName, quoteSqlIdentifier } from '@aiao/rxdb';
-import { BOM_CYCLE_DEPTH_LIMIT } from './constants.js';
+import { EntityMetadata, getEntityColumnName, quoteSqlIdentifier, type EntityType } from '@aiao/rxdb';
+import { DECIMAL_COLUMNS } from '../decimal-columns.js';
+import { DECIMAL_CANONICAL_PATTERN } from '../decimal.utils.js';
+import {
+  BomEcn,
+  BomHeader,
+  BomHistoryBatch,
+  BomItemRevision,
+  BomLine,
+  BomLineDesignator,
+  BomLineOccurrence,
+  BomLineOperationSplit,
+  BomMap,
+  BomRoutingOperation,
+  BomSubstituteGroup
+} from '../entities.js';
 import {
   buildPgCoproductDdl,
   buildPgCoproductProjectionChecks,
   buildSqliteCoproductDdl,
   buildSqliteCoproductProjectionChecks
 } from './coproduct-trigger-ddl.js';
+import {
+  column,
+  isEntity,
+  pgCreateTrigger,
+  pgTableOf,
+  pgTableRef,
+  pgTriggerFunction,
+  sqliteTableOf,
+  sqliteTableRef,
+  sqliteTrigger
+} from './ddl-kit.js';
 import { buildPgInstanceNodeDdl, buildSqliteInstanceNodeDdl } from './instance-node-ddl.js';
 import { buildPgInstanceSourceDdl, buildSqliteInstanceSourceDdl } from './instance-source-ddl.js';
 import { buildUnitLotOverlapGuardPg, buildUnitLotOverlapGuardSqlite } from './unit-lot-trigger-ddl.js';
-
-export { BOM_CYCLE_DEPTH_LIMIT } from './constants.js';
-
-/** SQLite 物理表名：`namespace$tableName`（与 sqlite-core 的表名约定一致）。 */
-const sqliteTableRef = (metadata: EntityMetadata): string =>
-  quoteSqlIdentifier(`${metadata.namespace}$${metadata.tableName}`);
-
-/** PG 表引用：`"schema"."table"`。 */
-const pgTableRef = (metadata: EntityMetadata): string =>
-  `${quoteSqlIdentifier(metadata.namespace)}.${quoteSqlIdentifier(metadata.tableName)}`;
-
-const column = (metadata: EntityMetadata, field: string): string =>
-  quoteSqlIdentifier(getEntityColumnName(metadata, field) as string);
 
 // -----------------------------------------------------[ 消息文本 ]
 
@@ -46,279 +58,99 @@ const PUBLISH_VALIDATION = (subject: string, detail: string): string =>
 const DECIMAL_FORMAT = (field: string, detail?: string): string =>
   `rxdb:bom_decimal_format:${field}${detail ? `:${detail}` : ''}`;
 
-/** 环错误消息前缀（US-509「环错误码」：归一为 BomCycleError，携带路径）。 */
-const CYCLE = (path: string): string => `rxdb:bom_cycle:${path}`;
+// 头未挂路线时投料工序 / 分摊行无从解析（爆炸与卷算会静默按无工序损耗计）：发布门、已发布头的
+// 成员写入与历史通道的 routing_id 补丁三处同口径拒绝；草稿头可暂缺路线（历史装载先建行后挂路线）
+const UNROUTED_PUBLISH = PUBLISH_VALIDATION('bom_header', '头未挂工艺路线却有投料工序 / 分摊行（挂了必须可解析）');
+const UNROUTED_OCCURRENCE = WRITE_PROTOCOL(
+  'bom_line_occurrence',
+  '已发布头未挂工艺路线，不得挂投料工序（挂了必须可解析）'
+);
+const UNROUTED_SPLIT = WRITE_PROTOCOL(
+  'bom_line_operation_split',
+  '已发布头未挂工艺路线，不得新增分摊行（挂了必须可解析）'
+);
+const UNROUTED_DETACH = WRITE_PROTOCOL(
+  'bom_header',
+  '已发布头有投料工序 / 分摊行，routing_id 不可置空（未挂工艺路线即无从解析）'
+);
+const REROUTE_UNCOVERED = WRITE_PROTOCOL(
+  'bom_header',
+  '已发布头改挂的路线不含投料工序 / 分摊行的工序（不在路由工序序集内）'
+);
+// 已发布头的投料工序 / 分摊行按 (routing_id, operation_seq) 解析：被引用的工序删除、改号或移出路线
+// 都让发布时校验过的引用事后悬空；只被草稿头引用时放行（发布门重验）
+const OPERATION_REFERENCED = WRITE_PROTOCOL(
+  'routing_operation',
+  '工序被已发布头的投料工序 / 分摊行引用，不可删除、改号或移出路线（挂了必须可解析）'
+);
 
-/** 深度上限错误（同一前缀，路径段为空——归一为 BomCycleError 且 path 为空）。 */
-const CYCLE_DEPTH_LIMIT_MESSAGE = 'rxdb:bom_cycle:depth_limit';
+/** 另一实体的表引用（按方言）。 */
+type TableOf = (Entity: EntityType) => string;
+
+/**
+ * 头的路线可解析谓词（`NEW` 为头行；发布门与已发布头改挂路线共用）：头下的投料工序与分摊行
+ * 要求头挂了路线（`unrouted` 的反）、且工序在该路线的序集内（`seqUncovered` / `splitUncovered` 的反）。
+ */
+const headerRoutingViolations = (
+  table: TableOf
+): { unrouted: string; seqUncovered: string; splitUncovered: string } => {
+  const occurrence = table(BomLineOccurrence);
+  const line = table(BomLine);
+  const seqMembers = `SELECT 1 FROM ${occurrence} occ JOIN ${line} l ON l."id" = occ."lineId" WHERE l."headerId" = NEW."id" AND occ."operationSeq" IS NOT NULL`;
+  const splitMembers =
+    `SELECT 1 FROM ${table(BomLineOperationSplit)} s JOIN ${occurrence} occ ON occ."id" = s."occurrenceId" JOIN ${line} l ON l."id" = occ."lineId"` +
+    ` WHERE l."headerId" = NEW."id"`;
+  const inRouting = (seq: string): string =>
+    `EXISTS (SELECT 1 FROM ${table(BomRoutingOperation)} op WHERE op."routingId" = NEW."routingId" AND op."operationSeq" = ${seq})`;
+  return {
+    unrouted: `NEW."routingId" IS NULL AND (EXISTS (${seqMembers}) OR EXISTS (${splitMembers}))`,
+    seqUncovered: `NEW."routingId" IS NOT NULL AND EXISTS (${seqMembers} AND NOT ${inRouting('occ."operationSeq"')})`,
+    splitUncovered: `NEW."routingId" IS NOT NULL AND EXISTS (${splitMembers} AND NOT ${inRouting('s."operationSeq"')})`
+  };
+};
+
+/** 发生项 / 分摊行所属的头已发布且未挂路线（`owner` 给出从行到头的连接与过滤）。 */
+const releasedUnroutedHeader = (table: TableOf, owner: 'occurrence' | 'split'): string => {
+  const line = table(BomLine);
+  const header = table(BomHeader);
+  const scope =
+    owner === 'occurrence' ?
+      `FROM ${line} l JOIN ${header} h ON h."id" = l."headerId" WHERE l."id" = NEW."lineId"`
+    : `FROM ${table(BomLineOccurrence)} occ JOIN ${line} l ON l."id" = occ."lineId" JOIN ${header} h ON h."id" = l."headerId" WHERE occ."id" = NEW."occurrenceId"`;
+  return `EXISTS (SELECT 1 ${scope} AND h."state" = 'released' AND h."routingId" IS NULL)`;
+};
+
+/**
+ * 工序键 `(routingId, operationSeq)` 被已发布头引用（`OLD` 为工序行）：挂该路线的已发布头下有发生项
+ * 以它为投料工序、或有分摊行分摊到它。不分生效期——截止的发生项在历史时点照样要解析。
+ */
+const releasedOperationReferenced = (table: TableOf): string => {
+  const members = `FROM ${table(BomHeader)} h JOIN ${table(BomLine)} l ON l."headerId" = h."id" JOIN ${table(BomLineOccurrence)} occ ON occ."lineId" = l."id"`;
+  const released = `h."routingId" = OLD."routingId" AND h."state" = 'released'`;
+  return (
+    `EXISTS (SELECT 1 ${members} WHERE ${released} AND occ."operationSeq" = OLD."operationSeq") OR ` +
+    `EXISTS (SELECT 1 ${members} JOIN ${table(BomLineOperationSplit)} s ON s."occurrenceId" = occ."id" WHERE ${released} AND s."operationSeq" = OLD."operationSeq")`
+  );
+};
 
 /** 结构归属列的不可改判据（SQLite：`IS NOT`，PG：`IS DISTINCT FROM` 的反）。 */
-const STRUCTURAL_COLUMNS: ReadonlyMap<string, readonly string[]> = new Map([
-  ['BomItemRevision', ['itemId']],
-  ['BomHeader', ['parentRevisionId', 'bomType', 'orgId']],
-  ['BomLineDesignator', ['occurrenceId']],
-  ['BomLineOperationSplit', ['occurrenceId']],
-  ['BomLine', ['headerId']],
-  ['BomLineOccurrence', ['lineId']]
-]);
+const STRUCTURAL_COLUMNS: readonly (readonly [EntityType, readonly string[]])[] = [
+  [BomItemRevision, ['itemId']],
+  [BomHeader, ['parentRevisionId', 'bomType', 'orgId']],
+  [BomLineDesignator, ['occurrenceId']],
+  [BomLineOperationSplit, ['occurrenceId']],
+  [BomLine, ['headerId']],
+  [BomLineOccurrence, ['lineId']]
+];
 
-// -----------------------------------------------------[ SQLite ]
-
-/** 一条 `SELECT RAISE(ABORT, …) WHERE …` 触发体（多个条件逐个点名）。 */
-const raiseWhen = (message: string, condition: string): string =>
-  `  SELECT RAISE(ABORT, '${message}') WHERE ${condition};`;
-
-const sqliteTrigger = (tableRef: string, name: string, timing: string, body: string, when?: string): string =>
-  [
-    `CREATE TRIGGER IF NOT EXISTS ${quoteSqlIdentifier(name)}`,
-    `${timing} ON ${tableRef}`,
-    ...(when ? [`WHEN ${when}`] : []),
-    `BEGIN`,
-    body,
-    `END;`
-  ].join('\n');
-
-const sqliteStructuralTrigger = (metadata: EntityMetadata): string[] => {
-  const columns = STRUCTURAL_COLUMNS.get(metadata.name) ?? [];
-  if (columns.length === 0) return [];
-  const tableRef = sqliteTableRef(metadata);
-  const body = columns
-    .map(field =>
-      raiseWhen(
-        WRITE_PROTOCOL(getEntityColumnName(metadata, field) as string, '结构归属列创建后不可改（草稿里也不可改）'),
-        `NEW.${column(metadata, field)} IS NOT OLD.${column(metadata, field)}`
-      )
-    )
-    .join('\n');
-  return [sqliteTrigger(tableRef, `${metadata.tableName}_structural`, 'BEFORE UPDATE', body)];
-};
-
-const sqlitePublishedRevisionTrigger = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomItemRevision') return [];
-  const state = column(metadata, 'state');
-  const fields = ['revisionNo', 'defaultPhantom', 'effectiveFrom'].map(field => column(metadata, field));
-  const changed = fields.map(field => `NEW.${field} IS NOT OLD.${field}`).join(' OR ');
-  const when = `OLD.${state} = 'released' AND (NEW.${state} = 'draft' OR ${changed})`;
-  const body = raiseWhen(
-    WRITE_PROTOCOL('item_revision', '已发布修订除状态转移外不可改（改虚拟件标记须发布新修订）'),
-    '1'
-  );
-  return [sqliteTrigger(sqliteTableRef(metadata), 'item_revision_published', 'BEFORE UPDATE', body, when)];
-};
-
-const sqlitePublishTransitionTrigger = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomItemRevision') return [];
-  const state = column(metadata, 'state');
-  const effectiveFrom = column(metadata, 'effectiveFrom');
-  const historyBatchNo = column(metadata, 'historyBatchNo');
-  const batchTable = quoteSqlIdentifier('bom$bom_history_batch');
-  const when = `OLD.${state} = 'draft' AND NEW.${state} = 'released'`;
-  // 追溯生效（US-508 AC#9）：发布当日是存储层取的 UTC 日期；指向开启态历史批次的行跳过
-  const body = [
-    raiseWhen(PUBLISH_VALIDATION('item_revision', '发布要求 effective_from 非空'), `NEW.${effectiveFrom} IS NULL`),
-    raiseWhen(
-      PUBLISH_VALIDATION('item_revision', '追溯生效被拒绝（effective_from 早于发布当日）'),
-      `NEW.${effectiveFrom} IS NOT NULL AND NEW.${effectiveFrom} < date('now') AND NOT EXISTS (SELECT 1 FROM ${batchTable} b WHERE b."batchNo" = NEW.${historyBatchNo} AND b."state" = 'open')`
-    )
-  ].join('\n');
-  return [sqliteTrigger(sqliteTableRef(metadata), 'item_revision_publish', 'BEFORE UPDATE', body, when)];
-};
-
-/** 批次表 append-only（US-508 AC#14）：拒绝删除，UPDATE 只允许 open → closed。 */
-const sqliteHistoryBatchTriggers = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHistoryBatch') return [];
-  const tableRef = sqliteTableRef(metadata);
-  const state = column(metadata, 'state');
-  return [
-    sqliteTrigger(
-      tableRef,
-      'bom_history_batch_append_only_d',
-      'BEFORE DELETE',
-      raiseWhen(WRITE_PROTOCOL('bom_history_batch', '批次表只追加，不允许删除'), '1')
-    ),
-    sqliteTrigger(
-      tableRef,
-      'bom_history_batch_transition_u',
-      'BEFORE UPDATE',
-      raiseWhen(
-        WRITE_PROTOCOL('bom_history_batch', '批次行不可改写，只允许 open → closed 转移'),
-        `NOT (OLD.${state} = 'open' AND NEW.${state} = 'closed')`
-      )
-    )
-  ];
-};
+const structuralColumnsOf = (metadata: EntityMetadata): readonly string[] =>
+  STRUCTURAL_COLUMNS.find(([Entity]) => isEntity(metadata, Entity))?.[1] ?? [];
 
 /**
- * 判环触发器（US-509）：同一 `(bom_type, org_id)` 内全部已存 consume 行发生项按物料级并集
- * 判环。入口只有发生项的 INSERT 与 `child_item_id` 变化（UPDATE 按行自身排除旧边、补新边）；
- * 自环是路径长度 0 的退化环，由同一递归命中。并集边不过滤头状态与日期——草稿头与
- * 未生效发生项同样计入（解析不可见 ≠ 判环不可见）。
+ * 已发布头发生项的协议外列（打标记 / 清标记 / 区间级联之外的一切改动都拒绝）：两后端同一清单，
+ * 只有「列值改动」谓词按方言生成（SQLite `IS NOT`，PG `IS DISTINCT FROM`）。
  */
-const sqliteCycleTriggers = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLineOccurrence') return [];
-  const tableRef = sqliteTableRef(metadata);
-  const occurrence = tableRef;
-  const line = quoteSqlIdentifier('bom$bom_line');
-  const header = quoteSqlIdentifier('bom$bom_header');
-  const revision = quoteSqlIdentifier('bom$item_revision');
-
-  // NEW 行的作用域（bom_type / org_id）与父物料——内联标量子查询：
-  // SQLite 不允许递归 CTE 的递归项子查询引用外层 CTE（`no such column: s.x`）
-  const scopeType = (row: string): string =>
-    `(SELECT h."bomType" FROM ${line} l JOIN ${header} h ON h."id" = l."headerId" WHERE l."id" = ${row}."lineId")`;
-  const scopeOrg = (row: string): string =>
-    `(SELECT h."orgId" FROM ${line} l JOIN ${header} h ON h."id" = l."headerId" WHERE l."id" = ${row}."lineId")`;
-  const parentItem = (row: string): string =>
-    `(SELECT r."itemId" FROM ${line} l JOIN ${header} h ON h."id" = l."headerId" JOIN ${revision} r ON r."id" = h."parentRevisionId" WHERE l."id" = ${row}."lineId")`;
-
-  // 并集边（物料级）：表内边排除被更新的行自身，再补 NEW 边
-  const edgesSql = (row: string): string =>
-    `SELECT r."itemId" AS parent_item_id, occ."childItemId" AS child_item_id` +
-    ` FROM ${occurrence} occ JOIN ${line} l ON l."id" = occ."lineId"` +
-    ` JOIN ${header} h ON h."id" = l."headerId" JOIN ${revision} r ON r."id" = h."parentRevisionId"` +
-    ` WHERE h."bomType" = ${scopeType(row)} AND h."orgId" = ${scopeOrg(row)} AND occ."id" IS NOT ${row}."id"` +
-    // US-513：只有 consume 边进入并集图（by_product / scrap_out 是反向物料流）
-    ` AND occ."flowDirection" = 'consume'` +
-    ` UNION ALL SELECT ${parentItem(row)}, ${row}."childItemId" WHERE ${row}."flowDirection" = 'consume'`;
-
-  // WITH 必须在语句顶层（SQLite 不接受 `FROM (WITH ...)` 的括号形态），
-  // 末段 SELECT RAISE 在触发器体内对 verdict 行触发。
-  // 递归项到达父物料即停止延伸：路径终止于父（正是错误消息要的环路径），
-  // 多重边成环时递归不会沿环重复枚举（UNION ALL 不去重，会指数爆炸）
-  const cycleCheck = (row: string): string => {
-    const edges = edgesSql(row);
-    return [
-      `WITH reach(item_id, path, depth) AS (`,
-      `  SELECT ${row}."childItemId", CAST(${row}."childItemId" AS TEXT), 0`,
-      `  UNION ALL`,
-      `  SELECT e.child_item_id, reach.path || '>' || e.child_item_id, reach.depth + 1`,
-      `  FROM reach JOIN (${edges}) e ON e.parent_item_id = reach.item_id`,
-      `  WHERE reach.depth < ${BOM_CYCLE_DEPTH_LIMIT} AND reach.item_id <> ${parentItem(row)}`,
-      `),`,
-      `found AS (SELECT reach.path FROM reach WHERE reach.item_id = ${parentItem(row)} LIMIT 1),`,
-      `truncated AS (`,
-      `  SELECT 1 AS hit FROM reach JOIN (${edges}) e ON e.parent_item_id = reach.item_id`,
-      `  WHERE reach.depth >= ${BOM_CYCLE_DEPTH_LIMIT} LIMIT 1`,
-      `),`,
-      `verdict AS (`,
-      `  SELECT CASE WHEN EXISTS (SELECT 1 FROM found)` +
-        ` THEN (SELECT '${CYCLE('')}' || path FROM found)` +
-        ` WHEN EXISTS (SELECT 1 FROM truncated) THEN '${CYCLE_DEPTH_LIMIT_MESSAGE}' END AS msg`,
-      `)`,
-      `SELECT RAISE(ABORT, verdict.msg) FROM verdict WHERE verdict.msg IS NOT NULL`
-    ].join('\n');
-  };
-
-  const body = (row: string): string => `  ${cycleCheck(row)};`;
-
-  // US-513：非 consume 边（by_product / scrap_out）是反向物料流，整体不进入判环
-  return [
-    sqliteTrigger(
-      tableRef,
-      'bom_line_occurrence_cycle_i',
-      'BEFORE INSERT',
-      body('NEW'),
-      `NEW."flowDirection" = 'consume'`
-    ),
-    sqliteTrigger(
-      tableRef,
-      'bom_line_occurrence_cycle_u',
-      'BEFORE UPDATE',
-      body('NEW'),
-      `NEW."flowDirection" = 'consume' AND NEW."childItemId" IS NOT OLD."childItemId"`
-    )
-  ];
-};
-
-/** ECN 表引用（本步新增守卫共用）。 */
-const sqliteEcnRef = quoteSqlIdentifier('bom$ecn');
-
-/** 目标 ECN 处于某状态集的谓词（id 列名由调用方给出）。 */
-const ecnStateIs = (idExpr: string, states: string): string =>
-  `EXISTS (SELECT 1 FROM ${sqliteEcnRef} e WHERE e."id" = ${idExpr} AND e."state" IN (${states}))`;
-
-/** 目标 ECN 是「运行时可挂」状态：draft，或 released 且属于开启态历史批次（历史装载通道）。 */
-const ecnAttachable = (idExpr: string): string =>
-  `(${ecnStateIs(idExpr, "'draft'")} OR EXISTS (SELECT 1 FROM ${sqliteEcnRef} e JOIN ${quoteSqlIdentifier('bom$bom_history_batch')} b ON b."batchNo" = e."historyBatchNo" WHERE e."id" = ${idExpr} AND e."state" = 'released' AND b."state" = 'open'))`;
-
-/**
- * 发生项区间由 ECN 派生的保存期守卫（US-515 AC#5/#15/#16，**任何头**都生效）：
- * 挂 `ecn_in` 的行 `effective_from` 必须恰等于该 ECN 生效日、`ecn_out` 的截止标记
- * 同语句把 `effective_to` 收窄为 ECN 生效日；同一发生项只能一个截止方、只能截止
- * 无 ECN 或已发布的发生项。INSERT 不打截止标记。
- */
-const sqliteEcnOccurrenceGuards = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLineOccurrence') return [];
-  const tableRef = sqliteTableRef(metadata);
-  const ecnRef = sqliteEcnRef;
-  const derivedFrom = (row: string): string =>
-    `(SELECT e."effectiveDate" FROM ${ecnRef} e WHERE e."id" = ${row}."ecnInId")`;
-  const derivedTo = (row: string): string =>
-    `(SELECT e."effectiveDate" FROM ${ecnRef} e WHERE e."id" = ${row}."ecnOutId")`;
-  const guards: string[] = [];
-
-  // INSERT：挂 ECN 时状态可挂 + 区间派生；ecnOutId 只能经 UPDATE 打标记
-  // 三值逻辑：violation 每一项都写成二元谓词（IS NOT / IS NULL），NULL 不吞拒绝
-  // 历史装载豁免：行所属头挂开启态批次（loadHistory 通道）时 INSERT 可直接带截止标记
-  const historicalInsert =
-    `EXISTS (SELECT 1 FROM ${quoteSqlIdentifier('bom$bom_line')} l JOIN ${quoteSqlIdentifier('bom$bom_header')} h ON h."id" = l."headerId"` +
-    ` JOIN ${quoteSqlIdentifier('bom$bom_history_batch')} b ON b."batchNo" = h."historyBatchNo"` +
-    ` WHERE l."id" = NEW."lineId" AND b."state" = 'open')`;
-  const insertViolation =
-    `NEW."ecnInId" IS NOT NULL AND (` +
-    `NOT ${ecnAttachable('NEW."ecnInId"')} OR NEW."effectiveFrom" IS NOT ${derivedFrom('NEW')} OR ` +
-    `(NEW."ecnOutId" IS NOT NULL AND NOT ${historicalInsert}) OR NEW."effectiveTo" IS NOT NULL) OR ` +
-    `(NEW."ecnInId" IS NULL AND NEW."ecnOutId" IS NOT NULL AND NOT ${historicalInsert})`;
-  guards.push(
-    sqliteTrigger(
-      tableRef,
-      'bom_line_occurrence_ecn_derive_i',
-      'BEFORE INSERT',
-      raiseWhen(WRITE_PROTOCOL(metadata.tableName, '发生项区间必须由 ECN 派生（真相源唯一，AC#5）'), insertViolation)
-    )
-  );
-
-  // UPDATE：打标记 / 清标记 / 挂 ECN 行的区间改动，三种形态各自校验
-  const markViolation =
-    `OLD."ecnOutId" IS NULL AND NEW."ecnOutId" IS NOT NULL AND (` +
-    `NOT ${ecnAttachable('NEW."ecnOutId"')} OR ` +
-    `(OLD."ecnInId" IS NOT NULL AND NOT ${ecnStateIs('OLD."ecnInId"', "'released'")}) OR ` +
-    `OLD."effectiveTo" IS NOT NULL OR ` +
-    `NEW."effectiveTo" IS NOT ${derivedTo('NEW')})`;
-  const unmarkViolation = `OLD."ecnOutId" IS NOT NULL AND NEW."ecnOutId" IS NULL AND NEW."effectiveTo" IS NOT NULL`;
-  // 已有截止方的发生项不得再挂第二个截止方（AC#15，任何头）
-  const secondMarkViolation = `OLD."ecnOutId" IS NOT NULL AND NEW."ecnOutId" IS NOT NULL AND NEW."ecnOutId" IS NOT OLD."ecnOutId"`;
-  const pinnedViolation =
-    `NEW."ecnInId" IS NOT OLD."ecnInId" OR ` +
-    `(NEW."ecnInId" IS NOT NULL AND NEW."effectiveFrom" IS NOT ${derivedFrom('NEW')}) OR ` +
-    `(NEW."ecnOutId" IS NOT NULL AND NEW."ecnOutId" IS OLD."ecnOutId" AND NEW."effectiveTo" IS NOT ${derivedTo('NEW')})`;
-  guards.push(
-    sqliteTrigger(
-      tableRef,
-      'bom_line_occurrence_ecn_derive_u',
-      'BEFORE UPDATE',
-      [
-        raiseWhen(
-          WRITE_PROTOCOL(
-            metadata.tableName,
-            '截止标记违约（单截止方 / 只能截止已发布或普通发生项 / 区间由 ECN 派生，AC#15/#16）'
-          ),
-          markViolation
-        ),
-        raiseWhen(WRITE_PROTOCOL(metadata.tableName, '清截止标记必须同步恢复 effective_to 为空'), unmarkViolation),
-        raiseWhen(WRITE_PROTOCOL(metadata.tableName, '同一发生项只能有一个截止方（AC#15）'), secondMarkViolation),
-        raiseWhen(
-          WRITE_PROTOCOL(metadata.tableName, '挂 ECN 的发生项区间改动必须等于派生值（ecn 列不可改指）'),
-          pinnedViolation
-        )
-      ].join('\n')
-    )
-  );
-  return guards;
-};
-
-/** 发生项协议外列（打标记 / 清标记 / 区间级联之外的一切改动都拒绝）。 */
-const SQLITE_OCCURRENCE_PROTOCOL_COLUMNS = [
+const OCCURRENCE_PROTOCOL_COLUMNS = [
   'childItemId',
   'childRevisionId',
   'qty',
@@ -352,6 +184,193 @@ const SQLITE_OCCURRENCE_PROTOCOL_COLUMNS = [
   'ecnInId'
 ] as const;
 
+/** 草稿 ECN 引入的发生项在已发布头下仍可改的协议列（US-515 草稿编辑形态）。 */
+const OCCURRENCE_DRAFT_EDITABLE_COLUMNS: ReadonlySet<string> = new Set([
+  'qty',
+  'componentScrap',
+  'operationSeq',
+  'jointCostShare'
+]);
+
+/** 「列值改动」谓词（NEW 对 OLD，三值安全）。 */
+type ColumnChanged = (column: string) => string;
+const sqliteColumnChanged: ColumnChanged = field => `NEW.${field} IS NOT OLD.${field}`;
+const pgColumnChanged: ColumnChanged = field => `NEW.${field} IS DISTINCT FROM OLD.${field}`;
+
+/**
+ * 发生项协议列任一改动的谓词。
+ *
+ * @param scope - `protocol` 取全部协议列；`draftEdit` 排除草稿 ECN 成员可改的列
+ */
+const occurrenceColumnsChanged = (
+  metadata: EntityMetadata,
+  changed: ColumnChanged,
+  scope: 'protocol' | 'draftEdit'
+): string =>
+  OCCURRENCE_PROTOCOL_COLUMNS.filter(field => scope === 'protocol' || !OCCURRENCE_DRAFT_EDITABLE_COLUMNS.has(field))
+    .map(field => changed(column(metadata, field)))
+    .join(' OR ');
+
+// -----------------------------------------------------[ SQLite ]
+
+/** 一条 `SELECT RAISE(ABORT, …) WHERE …` 触发体（多个条件逐个点名）。 */
+const raiseWhen = (message: string, condition: string): string =>
+  `  SELECT RAISE(ABORT, '${message}') WHERE ${condition};`;
+
+const sqliteStructuralTrigger = (metadata: EntityMetadata): string[] => {
+  const columns = structuralColumnsOf(metadata);
+  if (columns.length === 0) return [];
+  const tableRef = sqliteTableRef(metadata);
+  const body = columns
+    .map(field =>
+      raiseWhen(
+        WRITE_PROTOCOL(getEntityColumnName(metadata, field) as string, '结构归属列创建后不可改（草稿里也不可改）'),
+        `NEW.${column(metadata, field)} IS NOT OLD.${column(metadata, field)}`
+      )
+    )
+    .join('\n');
+  return sqliteTrigger(tableRef, `${metadata.tableName}_structural`, 'BEFORE UPDATE', body);
+};
+
+const sqlitePublishedRevisionTrigger = (metadata: EntityMetadata): string[] => {
+  if (!isEntity(metadata, BomItemRevision)) return [];
+  const state = column(metadata, 'state');
+  const fields = ['revisionNo', 'defaultPhantom', 'effectiveFrom'].map(field => column(metadata, field));
+  const changed = fields.map(field => `NEW.${field} IS NOT OLD.${field}`).join(' OR ');
+  const when = `OLD.${state} = 'released' AND (NEW.${state} = 'draft' OR ${changed})`;
+  const body = raiseWhen(
+    WRITE_PROTOCOL('item_revision', '已发布修订除状态转移外不可改（改虚拟件标记须发布新修订）'),
+    '1'
+  );
+  return sqliteTrigger(sqliteTableRef(metadata), 'item_revision_published', 'BEFORE UPDATE', body, when);
+};
+
+const sqlitePublishTransitionTrigger = (metadata: EntityMetadata): string[] => {
+  if (!isEntity(metadata, BomItemRevision)) return [];
+  const state = column(metadata, 'state');
+  const effectiveFrom = column(metadata, 'effectiveFrom');
+  const historyBatchNo = column(metadata, 'historyBatchNo');
+  const batchTable = sqliteTableOf(BomHistoryBatch);
+  const when = `OLD.${state} = 'draft' AND NEW.${state} = 'released'`;
+  // 追溯生效（US-508 AC#9）：发布当日是存储层取的 UTC 日期；指向开启态历史批次的行跳过
+  const body = [
+    raiseWhen(PUBLISH_VALIDATION('item_revision', '发布要求 effective_from 非空'), `NEW.${effectiveFrom} IS NULL`),
+    raiseWhen(
+      PUBLISH_VALIDATION('item_revision', '追溯生效被拒绝（effective_from 早于发布当日）'),
+      `NEW.${effectiveFrom} IS NOT NULL AND NEW.${effectiveFrom} < date('now') AND NOT EXISTS (SELECT 1 FROM ${batchTable} b WHERE b."batchNo" = NEW.${historyBatchNo} AND b."state" = 'open')`
+    )
+  ].join('\n');
+  return sqliteTrigger(sqliteTableRef(metadata), 'item_revision_publish', 'BEFORE UPDATE', body, when);
+};
+
+/** 批次表 append-only（US-508 AC#14）：拒绝删除，UPDATE 只允许 open → closed。 */
+const sqliteHistoryBatchTriggers = (metadata: EntityMetadata): string[] => {
+  if (!isEntity(metadata, BomHistoryBatch)) return [];
+  const tableRef = sqliteTableRef(metadata);
+  const state = column(metadata, 'state');
+  return [
+    ...sqliteTrigger(
+      tableRef,
+      'bom_history_batch_append_only_d',
+      'BEFORE DELETE',
+      raiseWhen(WRITE_PROTOCOL('bom_history_batch', '批次表只追加，不允许删除'), '1')
+    ),
+    ...sqliteTrigger(
+      tableRef,
+      'bom_history_batch_transition_u',
+      'BEFORE UPDATE',
+      raiseWhen(
+        WRITE_PROTOCOL('bom_history_batch', '批次行不可改写，只允许 open → closed 转移'),
+        `NOT (OLD.${state} = 'open' AND NEW.${state} = 'closed')`
+      )
+    )
+  ];
+};
+
+/** 目标 ECN 处于某状态集的谓词（id 列名由调用方给出）。 */
+const ecnStateIs = (idExpr: string, states: string): string =>
+  `EXISTS (SELECT 1 FROM ${sqliteTableOf(BomEcn)} e WHERE e."id" = ${idExpr} AND e."state" IN (${states}))`;
+
+/** 目标 ECN 是「运行时可挂」状态：draft，或 released 且属于开启态历史批次（历史装载通道）。 */
+const ecnAttachable = (idExpr: string): string =>
+  `(${ecnStateIs(idExpr, "'draft'")} OR EXISTS (SELECT 1 FROM ${sqliteTableOf(BomEcn)} e JOIN ${sqliteTableOf(BomHistoryBatch)} b ON b."batchNo" = e."historyBatchNo" WHERE e."id" = ${idExpr} AND e."state" = 'released' AND b."state" = 'open'))`;
+
+/**
+ * 发生项区间由 ECN 派生的保存期守卫（US-515 AC#5/#15/#16，**任何头**都生效）：
+ * 挂 `ecn_in` 的行 `effective_from` 必须恰等于该 ECN 生效日、`ecn_out` 的截止标记
+ * 同语句把 `effective_to` 收窄为 ECN 生效日；同一发生项只能一个截止方、只能截止
+ * 无 ECN 或已发布的发生项。INSERT 不打截止标记。
+ */
+const sqliteEcnOccurrenceGuards = (metadata: EntityMetadata): string[] => {
+  if (!isEntity(metadata, BomLineOccurrence)) return [];
+  const tableRef = sqliteTableRef(metadata);
+  const ecnRef = sqliteTableOf(BomEcn);
+  const derivedFrom = (row: string): string =>
+    `(SELECT e."effectiveDate" FROM ${ecnRef} e WHERE e."id" = ${row}."ecnInId")`;
+  const derivedTo = (row: string): string =>
+    `(SELECT e."effectiveDate" FROM ${ecnRef} e WHERE e."id" = ${row}."ecnOutId")`;
+  const guards: string[] = [];
+
+  // INSERT：挂 ECN 时状态可挂 + 区间派生；ecnOutId 只能经 UPDATE 打标记
+  // 三值逻辑：violation 每一项都写成二元谓词（IS NOT / IS NULL），NULL 不吞拒绝
+  // 历史装载豁免：行所属头挂开启态批次（loadHistory 通道）时 INSERT 可直接带截止标记
+  const historicalInsert =
+    `EXISTS (SELECT 1 FROM ${sqliteTableOf(BomLine)} l JOIN ${sqliteTableOf(BomHeader)} h ON h."id" = l."headerId"` +
+    ` JOIN ${sqliteTableOf(BomHistoryBatch)} b ON b."batchNo" = h."historyBatchNo"` +
+    ` WHERE l."id" = NEW."lineId" AND b."state" = 'open')`;
+  const insertViolation =
+    `NEW."ecnInId" IS NOT NULL AND (` +
+    `NOT ${ecnAttachable('NEW."ecnInId"')} OR NEW."effectiveFrom" IS NOT ${derivedFrom('NEW')} OR ` +
+    `(NEW."ecnOutId" IS NOT NULL AND NOT ${historicalInsert}) OR NEW."effectiveTo" IS NOT NULL) OR ` +
+    `(NEW."ecnInId" IS NULL AND NEW."ecnOutId" IS NOT NULL AND NOT ${historicalInsert})`;
+  guards.push(
+    ...sqliteTrigger(
+      tableRef,
+      'bom_line_occurrence_ecn_derive_i',
+      'BEFORE INSERT',
+      raiseWhen(WRITE_PROTOCOL(metadata.tableName, '发生项区间必须由 ECN 派生（真相源唯一，AC#5）'), insertViolation)
+    )
+  );
+
+  // UPDATE：打标记 / 清标记 / 挂 ECN 行的区间改动，三种形态各自校验
+  const markViolation =
+    `OLD."ecnOutId" IS NULL AND NEW."ecnOutId" IS NOT NULL AND (` +
+    `NOT ${ecnAttachable('NEW."ecnOutId"')} OR ` +
+    `(OLD."ecnInId" IS NOT NULL AND NOT ${ecnStateIs('OLD."ecnInId"', "'released'")}) OR ` +
+    `OLD."effectiveTo" IS NOT NULL OR ` +
+    `NEW."effectiveTo" IS NOT ${derivedTo('NEW')})`;
+  const unmarkViolation = `OLD."ecnOutId" IS NOT NULL AND NEW."ecnOutId" IS NULL AND NEW."effectiveTo" IS NOT NULL`;
+  // 已有截止方的发生项不得再挂第二个截止方（AC#15，任何头）
+  const secondMarkViolation = `OLD."ecnOutId" IS NOT NULL AND NEW."ecnOutId" IS NOT NULL AND NEW."ecnOutId" IS NOT OLD."ecnOutId"`;
+  const pinnedViolation =
+    `NEW."ecnInId" IS NOT OLD."ecnInId" OR ` +
+    `(NEW."ecnInId" IS NOT NULL AND NEW."effectiveFrom" IS NOT ${derivedFrom('NEW')}) OR ` +
+    `(NEW."ecnOutId" IS NOT NULL AND NEW."ecnOutId" IS OLD."ecnOutId" AND NEW."effectiveTo" IS NOT ${derivedTo('NEW')})`;
+  guards.push(
+    ...sqliteTrigger(
+      tableRef,
+      'bom_line_occurrence_ecn_derive_u',
+      'BEFORE UPDATE',
+      [
+        raiseWhen(
+          WRITE_PROTOCOL(
+            metadata.tableName,
+            '截止标记违约（单截止方 / 只能截止已发布或普通发生项 / 区间由 ECN 派生，AC#15/#16）'
+          ),
+          markViolation
+        ),
+        raiseWhen(WRITE_PROTOCOL(metadata.tableName, '清截止标记必须同步恢复 effective_to 为空'), unmarkViolation),
+        raiseWhen(WRITE_PROTOCOL(metadata.tableName, '同一发生项只能有一个截止方（AC#15）'), secondMarkViolation),
+        raiseWhen(
+          WRITE_PROTOCOL(metadata.tableName, '挂 ECN 的发生项区间改动必须等于派生值（ecn 列不可改指）'),
+          pinnedViolation
+        )
+      ].join('\n')
+    )
+  );
+  return guards;
+};
+
 /**
  * 已发布头的行 / 发生项写入协议（US-515 矩阵，US-507 AC#10 的追加放行）：
  * 行 INSERT 挂 draft ECN；行 DELETE 挂 draft/cancelled ECN 且发生项已先删；行 UPDATE 全拒。
@@ -360,38 +379,38 @@ const SQLITE_OCCURRENCE_PROTOCOL_COLUMNS = [
  * effective_to 同步恢复）；区间级联（新值恰等于派生值）；其余 UPDATE 全拒。
  */
 const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLine' && metadata.name !== 'BomLineOccurrence') return [];
+  if (!isEntity(metadata, BomLine, BomLineOccurrence)) return [];
   const tableRef = sqliteTableRef(metadata);
-  const headerRef = quoteSqlIdentifier('bom$bom_header');
-  const lineRef = quoteSqlIdentifier('bom$bom_line');
+  const headerRef = sqliteTableOf(BomHeader);
+  const lineRef = sqliteTableOf(BomLine);
   // 发生项经逻辑行找头；逻辑行直接找头
-  const ownerColumn = column(metadata, metadata.name === 'BomLine' ? 'headerId' : 'lineId');
+  const ownerColumn = column(metadata, isEntity(metadata, BomLine) ? 'headerId' : 'lineId');
   const releasedJoin =
-    metadata.name === 'BomLine' ?
+    isEntity(metadata, BomLine) ?
       (row: string): string => `SELECT 1 FROM ${headerRef} WHERE "id" = ${row}.${ownerColumn} AND "state" = 'released'`
     : (row: string): string =>
         `SELECT 1 FROM ${headerRef} h JOIN ${lineRef} l ON l."headerId" = h."id" WHERE l."id" = ${row}.${ownerColumn} AND h."state" = 'released'`;
   const guards: string[] = [];
 
-  if (metadata.name === 'BomLine') {
+  if (isEntity(metadata, BomLine)) {
     const message = WRITE_PROTOCOL(
       metadata.tableName,
       '已发布头的逻辑行：仅放行挂 draft ECN 的插入与挂 draft/cancelled ECN 的删除'
     );
     guards.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         `${metadata.tableName}_released_header_i`,
         'BEFORE INSERT',
         raiseWhen(message, `EXISTS (${releasedJoin('NEW')}) AND NOT (${ecnAttachable('NEW."ecnInId"')})`)
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         `${metadata.tableName}_released_header_u`,
         'BEFORE UPDATE',
         raiseWhen(message, `EXISTS (${releasedJoin('NEW')})`)
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         `${metadata.tableName}_released_header_d`,
         'BEFORE DELETE',
@@ -399,7 +418,7 @@ const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] =>
           message,
           `EXISTS (${releasedJoin('OLD')}) AND NOT (` +
             `${ecnStateIs('OLD."ecnInId"', "'draft', 'cancelled'")} AND ` +
-            `NOT EXISTS (SELECT 1 FROM ${quoteSqlIdentifier('bom$bom_line_occurrence')} occ WHERE occ."lineId" = OLD."id"))`
+            `NOT EXISTS (SELECT 1 FROM ${sqliteTableOf(BomLineOccurrence)} occ WHERE occ."lineId" = OLD."id"))`
         )
       )
     );
@@ -407,8 +426,7 @@ const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] =>
   }
 
   // BomLineOccurrence
-  void tableRef;
-  const ecnRef = sqliteEcnRef;
+  const ecnRef = sqliteTableOf(BomEcn);
   const derivedFrom = (row: string): string =>
     `(SELECT e."effectiveDate" FROM ${ecnRef} e WHERE e."id" = ${row}."ecnInId")`;
   const derivedTo = (row: string): string =>
@@ -419,11 +437,9 @@ const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] =>
     `l."ecnInId" IS NOT ${row}."ecnInId" AND NOT ${ecnStateIs('l."ecnInId"', "'released'")})`;
   // 成员组归属（AC#26 ① 替代组分支）——violation 形式
   const groupOwnerViolation = (row: string): string =>
-    `EXISTS (SELECT 1 FROM ${quoteSqlIdentifier('bom$bom_substitute_group')} g WHERE g."id" = ${row}."substituteGroupId" AND ` +
+    `EXISTS (SELECT 1 FROM ${sqliteTableOf(BomSubstituteGroup)} g WHERE g."id" = ${row}."substituteGroupId" AND ` +
     `g."ecnInId" IS NOT NULL AND g."ecnInId" IS NOT ${row}."ecnInId" AND NOT ${ecnStateIs('g."ecnInId"', "'released'")})`;
-  const untouchedColumns = SQLITE_OCCURRENCE_PROTOCOL_COLUMNS.map(
-    field => `NEW.${column(metadata, field)} IS NOT OLD.${column(metadata, field)}`
-  ).join(' OR ');
+  const untouchedColumns = occurrenceColumnsChanged(metadata, sqliteColumnChanged, 'protocol');
   const message = WRITE_PROTOCOL(metadata.tableName, '已发布头的发生项写入超出写入协议矩阵（US-515）');
 
   // INSERT：挂 draft ECN + 行归属 + 成员组归属 + 区间由 ECN 派生（violation 组合，三值安全）
@@ -431,7 +447,7 @@ const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] =>
     `NEW."ecnInId" IS NULL OR NOT ${ecnAttachable('NEW."ecnInId"')} OR ${lineOwnerViolation('NEW')} OR ${groupOwnerViolation('NEW')} OR ` +
     `NEW."effectiveFrom" IS NOT ${derivedFrom('NEW')} OR NEW."ecnOutId" IS NOT NULL OR NEW."effectiveTo" IS NOT NULL`;
   guards.push(
-    sqliteTrigger(
+    ...sqliteTrigger(
       tableRef,
       `${metadata.tableName}_released_header_i`,
       'BEFORE INSERT',
@@ -449,11 +465,7 @@ const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] =>
     `OLD."ecnOutId" IS NULL OR NEW."ecnOutId" IS NOT NULL OR ` +
     `NOT ${ecnStateIs('OLD."ecnOutId"', "'draft', 'cancelled'")} OR ` +
     `NEW."effectiveTo" IS NOT NULL OR (${untouchedColumns})`;
-  const draftEditColumns = SQLITE_OCCURRENCE_PROTOCOL_COLUMNS.filter(
-    field => !['qty', 'componentScrap', 'operationSeq', 'jointCostShare'].includes(field)
-  )
-    .map(field => `NEW."${field}" IS NOT OLD."${field}"`)
-    .join(' OR ');
+  const draftEditColumns = occurrenceColumnsChanged(metadata, sqliteColumnChanged, 'draftEdit');
   const draftEditViolation =
     `OLD."ecnInId" IS NULL OR NOT ${ecnStateIs('OLD."ecnInId"', "'draft'")} OR ` +
     `OLD."ecnOutId" IS NOT NULL OR NEW."ecnOutId" IS NOT NULL OR ` +
@@ -464,8 +476,7 @@ const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] =>
     `(NEW."ecnOutId" IS NULL OR NEW."ecnOutId" IS NOT OLD."ecnOutId" OR ` +
     `NEW."effectiveTo" IS NOT ${derivedTo('NEW')} OR NEW."effectiveFrom" IS NOT OLD."effectiveFrom" OR (${untouchedColumns}))`;
   guards.push(
-    `DROP TRIGGER IF EXISTS ${quoteSqlIdentifier(`${metadata.tableName}_released_header_u`)}`,
-    sqliteTrigger(
+    ...sqliteTrigger(
       tableRef,
       `${metadata.tableName}_released_header_u`,
       'BEFORE UPDATE',
@@ -478,7 +489,7 @@ const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] =>
 
   // DELETE：挂 draft/cancelled ECN（取消 / 撤回级联）
   guards.push(
-    sqliteTrigger(
+    ...sqliteTrigger(
       tableRef,
       `${metadata.tableName}_released_header_d`,
       'BEFORE DELETE',
@@ -492,39 +503,42 @@ const sqliteReleasedHeaderMembersGuard = (metadata: EntityMetadata): string[] =>
 };
 
 /**
- * 规范十进制串的逐字节谓词（与 DECIMAL_CANONICAL_RE 同定义；GLOB 的 `X*` 是「X 一次 + 通配」，
+ * 规范十进制串的逐字节谓词（与 DECIMAL_CANONICAL_PATTERN 同定义；GLOB 的 `X*` 是「X 一次 + 通配」，
  * 表达不了「零个或多个数字」，改用反类 + substr/instr/replace 的逐字节判定）：
  * 1. 全串只含数字与至多一个小数点（`[^0-9.]` 反类一次判全串）；
  * 2. 以数字开头（顺带保证非空、无符号）；
  * 3. 无前导零（单个 `0` 或 `0.` 开头除外）；
- * 4. 含小数点时末位不是 `0`（无尾随零）。
+ * 4. 含小数点时末位是 `1`～`9`（小数部分非空且无尾随零：`1.` / `0.` 与 `1.50` 同样拒绝）。
  */
 const canonicalGlob = (field: string): string => `(
   NEW."${field}" NOT GLOB '*[^0-9.]*' AND
   length(replace(NEW."${field}", '.', '')) >= length(NEW."${field}") - 1 AND
   substr(NEW."${field}", 1, 1) BETWEEN '0' AND '9' AND
   (substr(NEW."${field}", 1, 1) <> '0' OR NEW."${field}" = '0' OR substr(NEW."${field}", 1, 2) = '0.') AND
-  (instr(NEW."${field}", '.') = 0 OR substr(NEW."${field}", -1, 1) <> '0')
+  (instr(NEW."${field}", '.') = 0 OR substr(NEW."${field}", -1, 1) BETWEEN '1' AND '9')
 )`;
 
-/** 需要格式触发器兜底的十进制列（qty 可空：公式行的 qty 为空，跳过检查）。 */
-const SQLITE_DECIMAL_FORMAT_COLUMNS: { entity: string; field: string; nullable: boolean }[] = [
-  { entity: 'BomLineOccurrence', field: 'qty', nullable: true },
-  { entity: 'BomLineOccurrence', field: 'componentScrap', nullable: false },
-  { entity: 'BomLineOccurrence', field: 'componentScrapFixed', nullable: false },
-  { entity: 'BomLineOccurrence', field: 'lotsizeFrom', nullable: true },
-  { entity: 'BomLineOccurrence', field: 'lotsizeTo', nullable: true },
-  { entity: 'BomLineOccurrence', field: 'uomConversion', nullable: true },
-  { entity: 'BomHeader', field: 'baseQty', nullable: false },
-  { entity: 'BomHeader', field: 'assemblyScrap', nullable: false },
-  { entity: 'BomRoutingOperation', field: 'setupTime', nullable: false },
-  { entity: 'BomRoutingOperation', field: 'runTime', nullable: false },
-  { entity: 'BomRoutingOperation', field: 'fixedTime', nullable: false },
-  { entity: 'BomWorkCenter', field: 'overheadRate', nullable: true },
-  { entity: 'BomHeader', field: 'costLotQty', nullable: true },
-  { entity: 'BomItem', field: 'unitPrice', nullable: true },
-  { entity: 'BomItem', field: 'creditPrice', nullable: true }
-];
+/**
+ * 实体上由规范串格式触发器判定的十进制列（两后端同源：取自十进制列登记 decimal-columns，登记序即安装序）。
+ * 可空列的 NULL 跳过检查（如公式行的 qty），可空性取自实体元数据；`jointCostShare` 例外，由联产守卫的
+ * 份额谓词判定（规范串 ∩ [0,1] ∩ 小数至多 9 位，见 coproduct-trigger-ddl）。值域守卫（良率制、阶梯边界、
+ * [0,1] 九位小数、正数）另装触发器叠加在格式检查之上。
+ */
+const decimalFormatColumns = (metadata: EntityMetadata): { field: string; nullable: boolean }[] =>
+  DECIMAL_COLUMNS.filter(({ storage, entities }) => storage === 'canonical' && isEntity(metadata, ...entities)).map(
+    ({ field }) => ({ field, nullable: metadata.propertyMap.get(field)?.nullable === true })
+  );
+
+/**
+ * 实体上的正数域列与其违约消息（取自十进制列登记，两后端同源）。规范串里零只有 `'0'` 一种写法，
+ * 「> 0」即 `s = '0'` 的反（格式触发器先保证规范串；NULL 比较为 NULL，可空列的空值不触发）。
+ */
+const positiveColumns = (metadata: EntityMetadata): { field: string; message: string }[] =>
+  DECIMAL_COLUMNS.flatMap(({ field, domain, entities }) =>
+    domain.kind === 'positive' && isEntity(metadata, ...entities) ?
+      [{ field, message: DECIMAL_FORMAT(field, `${domain.label}必须大于 0`) }]
+    : []
+  );
 
 /**
  * 良率制损耗域（US-511 AC#12）：`0 ≤ s < 1` ⇔ `s = '0' OR substr(s, 1, 2) = '0.'`，
@@ -548,23 +562,20 @@ const sqliteLotsizeBoundGuard = (field: string): string => {
 };
 
 const sqliteDecimalFormatTriggers = (metadata: EntityMetadata): string[] => {
-  if (!['BomLineOccurrence', 'BomHeader', 'BomRoutingOperation', 'BomWorkCenter', 'BomItem'].includes(metadata.name))
-    return [];
   const tableRef = sqliteTableRef(metadata);
   const statements: string[] = [];
-  for (const { entity, field, nullable } of SQLITE_DECIMAL_FORMAT_COLUMNS) {
-    if (entity !== metadata.name) continue;
+  for (const { field, nullable } of decimalFormatColumns(metadata)) {
     const violation =
       nullable ? `NEW."${field}" IS NOT NULL AND NOT ${canonicalGlob(field)}` : `NOT ${canonicalGlob(field)}`;
     const message = DECIMAL_FORMAT(field);
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         `${metadata.tableName}_${field}_decimal_i`,
         'BEFORE INSERT',
         raiseWhen(message, violation)
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         `${metadata.tableName}_${field}_decimal_u`,
         'BEFORE UPDATE',
@@ -572,17 +583,34 @@ const sqliteDecimalFormatTriggers = (metadata: EntityMetadata): string[] => {
       )
     );
   }
+  // 正数域（换算率、头基准量、标准成本批量）
+  for (const { field, message } of positiveColumns(metadata)) {
+    statements.push(
+      ...sqliteTrigger(
+        tableRef,
+        `${metadata.tableName}_${field}_positive_i`,
+        'BEFORE INSERT',
+        raiseWhen(message, `NEW."${field}" = '0'`)
+      ),
+      ...sqliteTrigger(
+        tableRef,
+        `${metadata.tableName}_${field}_positive_u`,
+        'BEFORE UPDATE',
+        raiseWhen(message, `NEW."${field}" = '0'`)
+      )
+    );
+  }
   // 良率制损耗域（AC#12）
-  if (metadata.name === 'BomHeader') {
+  if (isEntity(metadata, BomHeader)) {
     const message = DECIMAL_FORMAT('assemblyScrap', '良率制损耗必须在 [0,1)（s = 1 拒绝）');
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_header_assembly_scrap_yield_i',
         'BEFORE INSERT',
         raiseWhen(message, sqliteYieldScrapGuard('assemblyScrap', 'assemblyScrapConvention'))
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_header_assembly_scrap_yield_u',
         'BEFORE UPDATE',
@@ -590,16 +618,16 @@ const sqliteDecimalFormatTriggers = (metadata: EntityMetadata): string[] => {
       )
     );
   }
-  if (metadata.name === 'BomLineOccurrence') {
+  if (isEntity(metadata, BomLineOccurrence)) {
     const message = DECIMAL_FORMAT('componentScrap', '良率制损耗必须在 [0,1)（s = 1 拒绝）');
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_occurrence_component_scrap_yield_i',
         'BEFORE INSERT',
         raiseWhen(message, sqliteYieldScrapGuard('componentScrap', 'componentScrapConvention'))
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_occurrence_component_scrap_yield_u',
         'BEFORE UPDATE',
@@ -610,13 +638,13 @@ const sqliteDecimalFormatTriggers = (metadata: EntityMetadata): string[] => {
     for (const field of ['lotsizeFrom', 'lotsizeTo'] as const) {
       const boundMessage = DECIMAL_FORMAT(field, '阶梯边界限 15 位有效数字、整数与小数部分各 ≤ 15 位');
       statements.push(
-        sqliteTrigger(
+        ...sqliteTrigger(
           tableRef,
           `bom_line_occurrence_${field}_bound_i`,
           'BEFORE INSERT',
           raiseWhen(boundMessage, `NEW."${field}" IS NOT NULL AND ${sqliteLotsizeBoundGuard(field)}`)
         ),
-        sqliteTrigger(
+        ...sqliteTrigger(
           tableRef,
           `bom_line_occurrence_${field}_bound_u`,
           'BEFORE UPDATE',
@@ -635,10 +663,10 @@ const sqliteDecimalFormatTriggers = (metadata: EntityMetadata): string[] => {
  * 结论一致；区间一律半开 `[from, to)`。
  */
 const sqliteTierPublishGuard = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
+  if (!isEntity(metadata, BomHeader)) return [];
   const tableRef = sqliteTableRef(metadata);
-  const occurrence = quoteSqlIdentifier('bom$bom_line_occurrence');
-  const line = quoteSqlIdentifier('bom$bom_line');
+  const occurrence = sqliteTableOf(BomLineOccurrence);
+  const line = sqliteTableOf(BomLine);
   const overlap = (a: string, b: string, suffix: string): string =>
     `(${a}."${suffix}To" IS NULL OR CAST(${b}."${suffix}From" AS REAL) < CAST(${a}."${suffix}To" AS REAL)) AND ` +
     `(${b}."${suffix}To" IS NULL OR CAST(${a}."${suffix}From" AS REAL) < CAST(${b}."${suffix}To" AS REAL))`;
@@ -662,15 +690,13 @@ const sqliteTierPublishGuard = (metadata: EntityMetadata): string[] => {
     `  AND ${overlap('a', 'b', 'lotsize')}`,
     `LIMIT 1;`
   ].join('\n');
-  return [
-    sqliteTrigger(
-      tableRef,
-      'bom_header_tier_publish_trg',
-      'BEFORE UPDATE OF "state"',
-      sql,
-      `OLD."state" = 'draft' AND NEW."state" = 'released'`
-    )
-  ];
+  return sqliteTrigger(
+    tableRef,
+    'bom_header_tier_publish_trg',
+    'BEFORE UPDATE OF "state"',
+    sql,
+    `OLD."state" = 'draft' AND NEW."state" = 'released'`
+  );
 };
 /**
  * 位号的已发布头协议（US-507 阶段 C + US-515 矩阵）：位号的增删经 occurrence → line → header
@@ -678,11 +704,11 @@ const sqliteTierPublishGuard = (metadata: EntityMetadata): string[] => {
  * UPDATE 全拒（改位号 = 截止 + 引入，协议外）。
  */
 const sqliteDesignatorReleasedGuard = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLineDesignator') return [];
+  if (!isEntity(metadata, BomLineDesignator)) return [];
   const tableRef = sqliteTableRef(metadata);
-  const occurrence = quoteSqlIdentifier('bom$bom_line_occurrence');
-  const line = quoteSqlIdentifier('bom$bom_line');
-  const header = quoteSqlIdentifier('bom$bom_header');
+  const occurrence = sqliteTableOf(BomLineOccurrence);
+  const line = sqliteTableOf(BomLine);
+  const header = sqliteTableOf(BomHeader);
   const message = WRITE_PROTOCOL(metadata.tableName, '已发布头的位号仅放行所属发生项挂 draft/cancelled ECN 的增删');
   const releasedJoin = (row: string): string =>
     `EXISTS (SELECT 1 FROM ${occurrence} occ JOIN ${line} l ON l."id" = occ."lineId" JOIN ${header} h ON h."id" = l."headerId" WHERE occ."id" = ${row}."occurrenceId" AND h."state" = 'released')`;
@@ -691,14 +717,19 @@ const sqliteDesignatorReleasedGuard = (metadata: EntityMetadata): string[] => {
   const ownerAttachable = (row: string): string =>
     `EXISTS (SELECT 1 FROM ${occurrence} occ WHERE occ."id" = ${row}."occurrenceId" AND ${ecnAttachable('occ."ecnInId"')})`;
   return [
-    sqliteTrigger(
+    ...sqliteTrigger(
       tableRef,
       'bom_line_designator_released_i',
       'BEFORE INSERT',
       raiseWhen(message, `${releasedJoin('NEW')} AND NOT (${ownerAttachable('NEW')})`)
     ),
-    sqliteTrigger(tableRef, 'bom_line_designator_released_u', 'BEFORE UPDATE', raiseWhen(message, releasedJoin('NEW'))),
-    sqliteTrigger(
+    ...sqliteTrigger(
+      tableRef,
+      'bom_line_designator_released_u',
+      'BEFORE UPDATE',
+      raiseWhen(message, releasedJoin('NEW'))
+    ),
+    ...sqliteTrigger(
       tableRef,
       'bom_line_designator_released_d',
       'BEFORE DELETE',
@@ -715,11 +746,11 @@ const sqliteDesignatorReleasedGuard = (metadata: EntityMetadata): string[] => {
  * 位号数必须等于名义 qty；错误同时给出位号数与 qty。草稿下可暂不合法（只在发布转移校验）。
  */
 const sqliteDesignatorCountGuard = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
+  if (!isEntity(metadata, BomHeader)) return [];
   const tableRef = sqliteTableRef(metadata);
-  const occurrence = quoteSqlIdentifier('bom$bom_line_occurrence');
-  const designator = quoteSqlIdentifier('bom$bom_line_designator');
-  const line = quoteSqlIdentifier('bom$bom_line');
+  const occurrence = sqliteTableOf(BomLineOccurrence);
+  const designator = sqliteTableOf(BomLineDesignator);
+  const line = sqliteTableOf(BomLine);
   const count = (row: string): string => `(SELECT COUNT(*) FROM ${designator} d WHERE d."occurrenceId" = ${row}."id")`;
   // 非整数 qty（含 NULL）不参与比较；整数性由逐字节判定（无小数点）
   const expected = (row: string): string =>
@@ -735,45 +766,25 @@ const sqliteDesignatorCountGuard = (metadata: EntityMetadata): string[] => {
     `  AND ${count('occ')} <> ${expected('occ')}`,
     `LIMIT 1;`
   ].join('\n');
-  return [
-    sqliteTrigger(
-      tableRef,
-      'bom_header_designator_publish_trg',
-      'BEFORE UPDATE OF "state"',
-      sql,
-      `OLD."state" = 'draft' AND NEW."state" = 'released'`
-    )
-  ];
-};
-/**
- * 位号级联删除（US-507 阶段 C）：发生项删除时先删其位号。PGlite 0.5.8 的
- * DEFERRABLE FK CASCADE 不生效（探针：FK 声明 confdeltype 'c' 但删除父行后子行仍在），
- * SQLite 侧 FK 级联正常、重复删除无碍——两后端都用触发器兜底，直连删除也自洽。
- */
-const sqliteDesignatorCascadeTrigger = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLineOccurrence') return [];
-  const tableRef = sqliteTableRef(metadata);
-  const designator = quoteSqlIdentifier('bom$bom_line_designator');
-  return [
-    sqliteTrigger(
-      tableRef,
-      'bom_line_occurrence_designator_cascade_trg',
-      'BEFORE DELETE',
-      `DELETE FROM ${designator} WHERE "occurrenceId" = OLD."id";`
-    )
-  ];
+  return sqliteTrigger(
+    tableRef,
+    'bom_header_designator_publish_trg',
+    'BEFORE UPDATE OF "state"',
+    sql,
+    `OLD."state" = 'draft' AND NEW."state" = 'released'`
+  );
 };
 /**
  * by_product 子件不得是头父件（US-513 AC#11）：主产物就是头父件，副产自己的头父件
  * 没有意义；发布转移校验（与位号计数同入口形态）。
  */
 const sqliteByProductGuard = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
+  if (!isEntity(metadata, BomHeader)) return [];
   const tableRef = sqliteTableRef(metadata);
-  const occurrence = quoteSqlIdentifier('bom$bom_line_occurrence');
-  const line = quoteSqlIdentifier('bom$bom_line');
-  const header = quoteSqlIdentifier('bom$bom_header');
-  const revision = quoteSqlIdentifier('bom$item_revision');
+  const occurrence = sqliteTableOf(BomLineOccurrence);
+  const line = sqliteTableOf(BomLine);
+  const header = sqliteTableOf(BomHeader);
+  const revision = sqliteTableOf(BomItemRevision);
   const message = PUBLISH_VALIDATION('bom_header', 'by_product 行的子件不得是头父件本身（主产物就是头父件）');
   const sql = [
     `SELECT RAISE(ABORT, '${message}')`,
@@ -784,15 +795,13 @@ const sqliteByProductGuard = (metadata: EntityMetadata): string[] => {
     `WHERE l."headerId" = NEW."id" AND occ."flowDirection" = 'by_product' AND occ."childItemId" = r."itemId"`,
     `LIMIT 1;`
   ].join('\n');
-  return [
-    sqliteTrigger(
-      tableRef,
-      'bom_header_by_product_guard_trg',
-      'BEFORE UPDATE OF "state"',
-      sql,
-      `OLD."state" = 'draft' AND NEW."state" = 'released'`
-    )
-  ];
+  return sqliteTrigger(
+    tableRef,
+    'bom_header_by_product_guard_trg',
+    'BEFORE UPDATE OF "state"',
+    sql,
+    `OLD."state" = 'draft' AND NEW."state" = 'released'`
+  );
 };
 /**
  * 替代组的保存期守卫（US-512）：
@@ -803,23 +812,23 @@ const sqliteByProductGuard = (metadata: EntityMetadata): string[] => {
  */
 const sqliteSubstituteGuards = (metadata: EntityMetadata): string[] => {
   const statements: string[] = [];
-  if (metadata.name === 'BomLineOccurrence') {
+  if (isEntity(metadata, BomLineOccurrence)) {
     const tableRef = sqliteTableRef(metadata);
-    const group = quoteSqlIdentifier('bom$bom_substitute_group');
-    const line = quoteSqlIdentifier('bom$bom_line');
+    const group = sqliteTableOf(BomSubstituteGroup);
+    const line = sqliteTableOf(BomLine);
     const probabilityMessage = DECIMAL_FORMAT('usageProbability', '替代概率限 [0,1]、小数至多 9 位');
     const probabilityViolation =
       `NEW."usageProbability" IS NOT NULL AND NOT (` +
       `NEW."usageProbability" = '0' OR NEW."usageProbability" = '1' OR ` +
       `(substr(NEW."usageProbability", 1, 2) = '0.' AND length(NEW."usageProbability") <= 11))`;
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_occurrence_probability_domain_i',
         'BEFORE INSERT',
         raiseWhen(probabilityMessage, probabilityViolation)
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_occurrence_probability_domain_u',
         'BEFORE UPDATE',
@@ -830,13 +839,13 @@ const sqliteSubstituteGuards = (metadata: EntityMetadata): string[] => {
     const crossViolation = (row: string): string =>
       `EXISTS (SELECT 1 FROM ${group} g JOIN ${line} l ON l."id" = ${row}."lineId" WHERE g."id" = ${row}."substituteGroupId" AND g."headerId" <> l."headerId")`;
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_occurrence_substitute_cross_i',
         'BEFORE INSERT',
         raiseWhen(crossMessage, crossViolation('NEW'))
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_occurrence_substitute_cross_u',
         'BEFORE UPDATE',
@@ -844,9 +853,9 @@ const sqliteSubstituteGuards = (metadata: EntityMetadata): string[] => {
       )
     );
   }
-  if (metadata.name === 'BomSubstituteGroup') {
+  if (isEntity(metadata, BomSubstituteGroup)) {
     const tableRef = sqliteTableRef(metadata);
-    const header = quoteSqlIdentifier('bom$bom_header');
+    const header = sqliteTableOf(BomHeader);
     const message = WRITE_PROTOCOL(
       metadata.tableName,
       '已发布头的替代组仅放行挂 draft ECN 的插入与挂 draft/cancelled ECN 的删除（组属性不可改，改策略即由 ECN 新建一组）'
@@ -854,19 +863,19 @@ const sqliteSubstituteGuards = (metadata: EntityMetadata): string[] => {
     const releasedJoin = (row: string): string =>
       `EXISTS (SELECT 1 FROM ${header} h WHERE h."id" = ${row}."headerId" AND h."state" = 'released')`;
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_substitute_group_released_i',
         'BEFORE INSERT',
         raiseWhen(message, `${releasedJoin('NEW')} AND NOT (${ecnAttachable('NEW."ecnInId"')})`)
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_substitute_group_released_u',
         'BEFORE UPDATE',
         raiseWhen(message, releasedJoin('NEW'))
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_substitute_group_released_d',
         'BEFORE DELETE',
@@ -877,111 +886,199 @@ const sqliteSubstituteGuards = (metadata: EntityMetadata): string[] => {
   return statements;
 };
 
+/** 定点整数（10⁹ 为 1）还原规范串：整数段（长度 > 9 时取前缀）+ '.' + 右 9 位小数段（SQLite）。 */
+const sqliteFixedText = (total: string): string =>
+  `CASE WHEN length(CAST(${total} AS TEXT)) > 9` +
+  ` THEN substr(CAST(${total} AS TEXT), 1, length(CAST(${total} AS TEXT)) - 9) || '.' || substr('000000000' || CAST(${total} AS TEXT), -9)` +
+  ` ELSE '0.' || substr('000000000' || CAST(${total} AS TEXT), -9) END`;
+
+/** 替代组切片聚合的方言差异：CTE 列名引用、文本转整数、消息里非文本列的拼接、定点合计还原。 */
+interface SliceDialect {
+  name(column: string): string;
+  integer(expression: string): string;
+  text(expression: string): string;
+  fixedText(total: string): string;
+}
+
+const SQLITE_SLICE: SliceDialect = {
+  name: column => `"${column}"`,
+  integer: expression => `CAST(${expression} AS INTEGER)`,
+  text: expression => expression,
+  fixedText: total => sqliteFixedText(total)
+};
+
+/** 一条切片违约查询：消息细节、消息尾（违约值）与按切片分组的 HAVING 查询。 */
+interface SliceCheck {
+  detail: string;
+  suffix: string;
+  violations: string;
+}
+
 /**
- * 替代组发布转移聚合校验（US-512 AC#5/#7/#11/#12/#15）：按生效域桶——
- * 恰好一个 primary（两 primary 相交即违约）、priority 不并列（两非空相等 priority 相交即违约）、
- * proportional 合计恒 1（定点整数 10⁹ 比较，substitute 成员概率不计 primary）。
+ * 替代组切片聚合（US-512 技术笔记「切片」）：头发布与 ECN 投影、两后端共用同一份切片与 HAVING 体——
+ * 检查点 = 校验起点 ∪ 其后的成员区间端点（无起点取全时间轴的全部端点），每个**非空**切片
+ * 恰好一个 primary、priority 不并列（NULL 优先级彼此不算并列）、proportional 定点合计恒 1
+ * （NULL 概率按 0、`1` 按 10⁹ 计，与运行期 `usageProbability ?? '0'` 同口径）。
+ *
+ * @param dialect - 方言差异
+ * @param group - 替代组表引用
+ * @param members - 成员行查询（列 `gid` / `f` / `t` / `role` / `prio` / `prob`）
+ * @param startDate - 校验起点表达式；`null` 取全时间轴（头发布）
+ * @returns 公共 CTE 与三条违约查询，依次校验 primary / priority / proportional
+ */
+const substituteSliceQueries = (
+  dialect: SliceDialect,
+  group: string,
+  members: string,
+  startDate: string | null
+): { cte: string; checks: SliceCheck[] } => {
+  const n = dialect.name;
+  const points =
+    startDate === null ?
+      `SELECT m.${n('f')} AS ${n('p')} FROM members m UNION SELECT m.${n('t')} FROM members m WHERE m.${n('t')} IS NOT NULL`
+    : `SELECT ${startDate} AS ${n('p')} UNION SELECT m.${n('f')} FROM members m WHERE m.${n('f')} > ${startDate}` +
+      ` UNION SELECT m.${n('t')} FROM members m WHERE m.${n('t')} > ${startDate}`;
+  const cte =
+    `WITH members AS (${members}), points AS (${points}), active AS (` +
+    `SELECT a.${n('gid')}, po.${n('p')}, a.${n('role')}, a.${n('prio')}, a.${n('prob')} FROM members a JOIN points po` +
+    ` ON a.${n('f')} <= po.${n('p')} AND (a.${n('t')} IS NULL OR a.${n('t')} > po.${n('p')}))`;
+  const strategyIs = (strategy: string): string =>
+    `(SELECT g."strategy" FROM ${group} g WHERE g."id" = a.${n('gid')}) = '${strategy}'`;
+  const fixedProb =
+    `CASE WHEN a.${n('prob')} IS NULL THEN 0 WHEN a.${n('prob')} = '1' THEN 1000000000` +
+    ` ELSE ${dialect.integer(`substr(a.${n('prob')} || '000000000', 3, 9)`)} END`;
+  const slice = `a.${n('gid')}, a.${n('p')}`;
+  const prio = `a.${n('prio')}`;
+  return {
+    cte,
+    checks: [
+      {
+        detail: '替代组切片缺 primary 或不止一个 primary：',
+        suffix: '',
+        violations: `SELECT ${slice} FROM active a GROUP BY ${slice} HAVING SUM(CASE WHEN a.${n('role')} = 'primary' THEN 1 ELSE 0 END) <> 1`
+      },
+      {
+        detail: 'priority 组切片优先级并列：',
+        suffix: ` || ':并列' || ${dialect.text(`bad.${n('dup')}`)}`,
+        violations:
+          `SELECT ${slice}, COUNT(${prio}) - COUNT(DISTINCT ${prio}) AS ${n('dup')} FROM active a` +
+          ` WHERE ${strategyIs('priority')} GROUP BY ${slice} HAVING COUNT(${prio}) <> COUNT(DISTINCT ${prio})`
+      },
+      {
+        detail: '替代组概率合计 ≠ 1：',
+        suffix: ` || ':' || ${dialect.fixedText(`bad.${n('total')}`)}`,
+        violations:
+          `SELECT ${slice}, SUM(${fixedProb}) AS ${n('total')} FROM active a` +
+          ` WHERE ${strategyIs('proportional')} GROUP BY ${slice} HAVING SUM(${fixedProb}) <> 1000000000`
+      }
+    ]
+  };
+};
+
+/**
+ * 替代组切片校验的 SQLite 组装（{@link substituteSliceQueries}）：RAISE 必须是触发体顶层语句，
+ * 消息表达式内联在 SELECT 里（点名组编码与切片点）。
+ *
+ * @param skip - 整体跳过条件（历史装载；无则 `'0'`）
+ * @returns 三条触发器体顶层语句
+ */
+const sqliteSubstituteSliceChecks = (
+  members: string,
+  startDate: string | null,
+  subject: string,
+  skip: string
+): string[] => {
+  const group = sqliteTableOf(BomSubstituteGroup);
+  const { cte, checks } = substituteSliceQueries(SQLITE_SLICE, group, members, startDate);
+  const code = `(SELECT g."code" FROM ${group} g WHERE g."id" = bad."gid")`;
+  return checks.map(
+    ({ detail, suffix, violations }) =>
+      `${cte} SELECT RAISE(ABORT, '${PUBLISH_VALIDATION(subject, detail)}' || ${code} || ':' || bad."p"${suffix})` +
+      ` FROM (${violations} LIMIT 1) bad WHERE NOT (${skip});`
+  );
+};
+
+/**
+ * 替代组发布转移聚合校验（US-512 AC#5/#7/#9/#11/#12/#14/#15）：零成员或从无 primary 的组拒绝，
+ * 其余按原子切片校验（{@link sqliteSubstituteSliceChecks}，与 ECN 投影同一口径）。单个触发器内
+ * 逐条校验，先违约者报错（与 PG 侧函数同序）。
  */
 const sqliteSubstitutePublishGuard = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
-  const tableRef = sqliteTableRef(metadata);
-  const group = quoteSqlIdentifier('bom$bom_substitute_group');
-  const member = quoteSqlIdentifier('bom$bom_line_occurrence');
-  const dateOverlap = (a: string, b: string): string =>
-    `(${a}."effectiveTo" IS NULL OR ${b}."effectiveFrom" < ${a}."effectiveTo") AND ` +
-    `(${b}."effectiveTo" IS NULL OR ${a}."effectiveFrom" < ${b}."effectiveTo")`;
-  const groupIds = `SELECT g."id" FROM ${group} g WHERE g."headerId" = NEW."id"`;
-  const messages: [string, string][] = [
-    [
-      `${PUBLISH_VALIDATION('bom_header', '替代组零成员或缺 primary')}`,
-      `EXISTS (SELECT 1 FROM ${group} g WHERE g."headerId" = NEW."id" AND (` +
-        `NOT EXISTS (SELECT 1 FROM ${member} m WHERE m."substituteGroupId" = g."id") OR ` +
-        `NOT EXISTS (SELECT 1 FROM ${member} m WHERE m."substituteGroupId" = g."id" AND m."substituteRole" = 'primary')))`
-    ],
-    [
-      `${PUBLISH_VALIDATION('bom_header', '替代组同一切片出现两个 primary')}`,
-      `EXISTS (SELECT 1 FROM ${member} a JOIN ${member} b ON b."id" <> a."id" AND b."substituteGroupId" = a."substituteGroupId" AND b."substituteRole" = 'primary'` +
-        ` WHERE a."substituteRole" = 'primary' AND a."substituteGroupId" IN (${groupIds}) AND ${dateOverlap('a', 'b')})`
-    ],
-    [
-      `${PUBLISH_VALIDATION('bom_header', 'priority 组优先级并列')}`,
-      `EXISTS (SELECT 1 FROM ${member} a JOIN ${member} b ON b."id" <> a."id" AND b."substituteGroupId" = a."substituteGroupId" AND b."substitutePriority" = a."substitutePriority"` +
-        ` JOIN ${group} g ON g."id" = a."substituteGroupId"` +
-        ` WHERE g."headerId" = NEW."id" AND g."strategy" = 'priority'` +
-        ` AND a."substitutePriority" IS NOT NULL AND ${dateOverlap('a', 'b')})`
-    ]
+  if (!isEntity(metadata, BomHeader)) return [];
+  const group = sqliteTableOf(BomSubstituteGroup);
+  const member = sqliteTableOf(BomLineOccurrence);
+  const hasMember = (condition: string): string =>
+    `EXISTS (SELECT 1 FROM ${member} m WHERE m."substituteGroupId" = g."id"${condition})`;
+  const members =
+    `SELECT m."substituteGroupId" AS "gid", m."effectiveFrom" AS "f", m."effectiveTo" AS "t",` +
+    ` m."substituteRole" AS "role", m."substitutePriority" AS "prio", m."usageProbability" AS "prob"` +
+    ` FROM ${member} m JOIN ${group} g ON g."id" = m."substituteGroupId" WHERE g."headerId" = NEW."id"`;
+  const body = [
+    raiseWhen(
+      PUBLISH_VALIDATION('bom_header', '替代组零成员或缺 primary'),
+      `EXISTS (SELECT 1 FROM ${group} g WHERE g."headerId" = NEW."id" AND ` +
+        `(NOT ${hasMember('')} OR NOT ${hasMember(` AND m."substituteRole" = 'primary'`)}))`
+    ),
+    ...sqliteSubstituteSliceChecks(members, null, 'bom_header', '0')
+  ].join('\n');
+  // 旧版拆成四个触发器（逆创建序执行，与 PG 校验序相反）：合并后旧名一并删除
+  const retired = ['trg_0', 'trg_1', 'trg_2', 'total_trg'].map(
+    suffix => `DROP TRIGGER IF EXISTS ${quoteSqlIdentifier(`bom_header_substitute_publish_${suffix}`)};`
+  );
+  return [
+    ...retired,
+    ...sqliteTrigger(
+      sqliteTableRef(metadata),
+      'bom_header_substitute_publish_trg',
+      'BEFORE UPDATE OF "state"',
+      body,
+      `OLD."state" = 'draft' AND NEW."state" = 'released'`
+    )
   ];
-  const statements = messages.map(([message, violation], index) =>
-    sqliteTrigger(
-      tableRef,
-      `bom_header_substitute_publish_trg_${index}`,
-      'BEFORE UPDATE OF "state"',
-      raiseWhen(message, violation),
-      `OLD."state" = 'draft' AND NEW."state" = 'released'`
-    )
-  );
-  // proportional 合计（按生效域桶分组；定点整数比较；报错还原合计值）
-  // 定点整数还原规范串：整数段（长度 > 9 时取前缀）+ '.' + 右 9 位小数段
-  const totalSql =
-    `SELECT g."code" || ':' || CASE WHEN length(CAST(t."total" AS TEXT)) > 9` +
-    ` THEN substr(CAST(t."total" AS TEXT), 1, length(CAST(t."total" AS TEXT)) - 9) || '.' || substr('000000000' || CAST(t."total" AS TEXT), -9)` +
-    ` ELSE '0.' || substr('000000000' || CAST(t."total" AS TEXT), -9) END AS "msg"` +
-    ` FROM (SELECT m."substituteGroupId", m."effectiveFrom", m."effectiveTo",` +
-    ` SUM(CASE WHEN m."usageProbability" IS NULL THEN 0 ELSE CAST(substr(m."usageProbability" || '000000000', 3, 9) AS INTEGER) END) AS "total"` +
-    ` FROM ${member} m JOIN ${group} g ON g."id" = m."substituteGroupId"` +
-    ` WHERE g."headerId" = NEW."id" AND g."strategy" = 'proportional'` +
-    ` GROUP BY m."substituteGroupId", m."effectiveFrom", m."effectiveTo"` +
-    ` HAVING SUM(CASE WHEN m."usageProbability" IS NULL THEN 0 ELSE CAST(substr(m."usageProbability" || '000000000', 3, 9) AS INTEGER) END) <> 1000000000` +
-    ` LIMIT 1) t JOIN ${group} g ON g."id" = t."substituteGroupId"`;
-  const totalMessage = `'${PUBLISH_VALIDATION('bom_header', '替代组概率合计 ≠ 1：')}' || (${totalSql})`;
-  statements.push(
-    sqliteTrigger(
-      tableRef,
-      'bom_header_substitute_publish_total_trg',
-      'BEFORE UPDATE OF "state"',
-      `SELECT RAISE(ABORT, ${totalMessage}) WHERE EXISTS (${totalSql});`,
-      `OLD."state" = 'draft' AND NEW."state" = 'released'`
-    )
-  );
-  return statements;
 };
 /**
  * 工艺路线的存储守卫（US-524/520）：
  * 1. 分摊比例域 `[0,1]`、小数至多 9 位（与 usage_probability 同域，保存期拒绝）；
  * 2. 工序损耗良率制 `[0,1)`（US-511 记法同域）；
  * 3. 发布转移：头挂路由时投料工序与分摊行必须在路由序集内（挂了必须可解析）；
- *    分摊合计恒 1（按发生项分组，随发生项生效域不跨期相加）。
+ *    分摊合计恒 1（按发生项分组，随发生项生效域不跨期相加）；
+ * 4. 发布之后：已发布头引用的工序键 `(routing_id, operation_seq)` 不可删除、改号或移出路线（US-520 AC#13）。
  */
 const sqliteRoutingGuards = (metadata: EntityMetadata): string[] => {
   const statements: string[] = [];
-  if (metadata.name === 'BomLineOperationSplit') {
+  if (isEntity(metadata, BomLineOperationSplit)) {
     const tableRef = sqliteTableRef(metadata);
     const message = DECIMAL_FORMAT('ratio', '分摊比例限 [0,1]、小数至多 9 位');
     const violation = `NOT (NEW."ratio" = '0' OR NEW."ratio" = '1' OR (substr(NEW."ratio", 1, 2) = '0.' AND length(NEW."ratio") <= 11))`;
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_operation_split_ratio_domain_i',
         'BEFORE INSERT',
         raiseWhen(message, violation)
       ),
-      sqliteTrigger(tableRef, 'bom_line_operation_split_ratio_domain_u', 'BEFORE UPDATE', raiseWhen(message, violation))
+      ...sqliteTrigger(
+        tableRef,
+        'bom_line_operation_split_ratio_domain_u',
+        'BEFORE UPDATE',
+        raiseWhen(message, violation)
+      )
     );
     // US-520 AC#6：行既有 operation_seq 又有分摊行——两种表达互斥
-    const occurrence = quoteSqlIdentifier('bom$bom_line_occurrence');
+    const occurrence = sqliteTableOf(BomLineOccurrence);
     const exclusiveMessage = WRITE_PROTOCOL(
       'bom_line_operation_split',
       '行既有 operation_seq 又有分摊行（两种表达互斥）'
     );
     const exclusiveViolation = `EXISTS (SELECT 1 FROM ${occurrence} occ WHERE occ."id" = NEW."occurrenceId" AND occ."operationSeq" IS NOT NULL)`;
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_operation_split_exclusive_i',
         'BEFORE INSERT',
         raiseWhen(exclusiveMessage, exclusiveViolation)
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_operation_split_exclusive_u',
         'BEFORE UPDATE',
@@ -989,8 +1086,8 @@ const sqliteRoutingGuards = (metadata: EntityMetadata): string[] => {
       )
     );
     // US-515 矩阵：已发布头的分摊行仅放行所属发生项挂 draft（DELETE 另含 cancelled）ECN 的增删
-    const line = quoteSqlIdentifier('bom$bom_line');
-    const header = quoteSqlIdentifier('bom$bom_header');
+    const line = sqliteTableOf(BomLine);
+    const header = sqliteTableOf(BomHeader);
     const protocolMessage = WRITE_PROTOCOL(
       'bom_line_operation_split',
       '已发布头的分摊行仅放行所属发生项挂 draft/cancelled ECN 的增删'
@@ -1002,19 +1099,22 @@ const sqliteRoutingGuards = (metadata: EntityMetadata): string[] => {
     const ownerAttachable = (row: string): string =>
       `EXISTS (SELECT 1 FROM ${occurrence} occ WHERE occ."id" = ${row}."occurrenceId" AND ${ecnAttachable('occ."ecnInId"')})`;
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_operation_split_released_i',
         'BEFORE INSERT',
-        raiseWhen(protocolMessage, `${releasedJoin('NEW')} AND NOT (${ownerAttachable('NEW')})`)
+        [
+          raiseWhen(protocolMessage, `${releasedJoin('NEW')} AND NOT (${ownerAttachable('NEW')})`),
+          raiseWhen(UNROUTED_SPLIT, releasedUnroutedHeader(sqliteTableOf, 'split'))
+        ].join('\n')
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_operation_split_released_u',
         'BEFORE UPDATE',
         raiseWhen(protocolMessage, releasedJoin('NEW'))
       ),
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_line_operation_split_released_d',
         'BEFORE DELETE',
@@ -1025,69 +1125,95 @@ const sqliteRoutingGuards = (metadata: EntityMetadata): string[] => {
       )
     );
   }
-  // US-520 AC#5/#7：行的 operation_seq 在保存期即校验（头已挂路由时必须在工序序集内）
-  if (metadata.name === 'BomLineOccurrence') {
+  // US-520 AC#5/#7：行的 operation_seq 在保存期即校验（头已挂路由时必须在工序序集内）；
+  // AC#6 互斥的发生项一侧：已有分摊行时不得再挂 operation_seq（分摊行一侧见上）
+  if (isEntity(metadata, BomLineOccurrence)) {
     const tableRef = sqliteTableRef(metadata);
-    const line = quoteSqlIdentifier('bom$bom_line');
-    const header = quoteSqlIdentifier('bom$bom_header');
-    const operation = quoteSqlIdentifier('bom$routing_operation');
-    const message = WRITE_PROTOCOL('bom_line_occurrence', '投料工序不属于头选定的路线');
-    const violation =
+    const line = sqliteTableOf(BomLine);
+    const header = sqliteTableOf(BomHeader);
+    const operation = sqliteTableOf(BomRoutingOperation);
+    const split = sqliteTableOf(BomLineOperationSplit);
+    const routingViolation =
       `NEW."operationSeq" IS NOT NULL AND EXISTS (` +
       `SELECT 1 FROM ${line} l JOIN ${header} h ON h."id" = l."headerId"` +
       ` WHERE l."id" = NEW."lineId" AND h."routingId" IS NOT NULL` +
       ` AND NOT EXISTS (SELECT 1 FROM ${operation} op WHERE op."routingId" = h."routingId" AND op."operationSeq" = NEW."operationSeq"))`;
+    // 未挂路线的已发布头：INSERT 带工序即拒，UPDATE 只在改挂工序时拒（存量行的其余写入不被追溯拒绝）
+    const body = (attachesSeq: string): string =>
+      [
+        raiseWhen(WRITE_PROTOCOL('bom_line_occurrence', '投料工序不属于头选定的路线'), routingViolation),
+        raiseWhen(UNROUTED_OCCURRENCE, `${attachesSeq} AND ${releasedUnroutedHeader(sqliteTableOf, 'occurrence')}`),
+        raiseWhen(
+          WRITE_PROTOCOL('bom_line_occurrence', '行既有 operation_seq 又有分摊行（两种表达互斥）'),
+          `NEW."operationSeq" IS NOT NULL AND EXISTS (SELECT 1 FROM ${split} s WHERE s."occurrenceId" = NEW."id")`
+        )
+      ].join('\n');
     statements.push(
-      sqliteTrigger(tableRef, 'bom_line_occurrence_operation_seq_i', 'BEFORE INSERT', raiseWhen(message, violation)),
-      sqliteTrigger(tableRef, 'bom_line_occurrence_operation_seq_u', 'BEFORE UPDATE', raiseWhen(message, violation))
+      ...sqliteTrigger(
+        tableRef,
+        'bom_line_occurrence_operation_seq_i',
+        'BEFORE INSERT',
+        body(`NEW."operationSeq" IS NOT NULL`)
+      ),
+      ...sqliteTrigger(
+        tableRef,
+        'bom_line_occurrence_operation_seq_u',
+        'BEFORE UPDATE',
+        body(`NEW."operationSeq" IS NOT NULL AND NEW."operationSeq" IS NOT OLD."operationSeq"`)
+      )
     );
   }
-  if (metadata.name === 'BomRoutingOperation') {
+  if (isEntity(metadata, BomRoutingOperation)) {
     const tableRef = sqliteTableRef(metadata);
     const message = DECIMAL_FORMAT('operationScrap', '良率制损耗必须在 [0,1)（s = 1 拒绝）');
     const violation = `NEW."scrapConvention" = 'yield' AND NEW."operationScrap" <> '0' AND substr(NEW."operationScrap", 1, 2) <> '0.'`;
+    const referenced = raiseWhen(OPERATION_REFERENCED, releasedOperationReferenced(sqliteTableOf));
     statements.push(
-      sqliteTrigger(tableRef, 'bom_routing_operation_scrap_yield_i', 'BEFORE INSERT', raiseWhen(message, violation)),
-      sqliteTrigger(tableRef, 'bom_routing_operation_scrap_yield_u', 'BEFORE UPDATE', raiseWhen(message, violation))
+      ...sqliteTrigger(tableRef, 'bom_routing_operation_scrap_yield_i', 'BEFORE INSERT', raiseWhen(message, violation)),
+      ...sqliteTrigger(tableRef, 'bom_routing_operation_scrap_yield_u', 'BEFORE UPDATE', raiseWhen(message, violation)),
+      // 已发布头引用的工序键不可改号、移出路线或删除；非键列（损耗、工时等）照常可改
+      ...sqliteTrigger(
+        tableRef,
+        'bom_routing_operation_referenced_u',
+        'BEFORE UPDATE',
+        referenced,
+        `NEW."routingId" IS NOT OLD."routingId" OR NEW."operationSeq" IS NOT OLD."operationSeq"`
+      ),
+      ...sqliteTrigger(tableRef, 'bom_routing_operation_referenced_d', 'BEFORE DELETE', referenced)
     );
   }
-  if (metadata.name === 'BomHeader') {
+  if (isEntity(metadata, BomHeader)) {
     const tableRef = sqliteTableRef(metadata);
-    const occurrence = quoteSqlIdentifier('bom$bom_line_occurrence');
-    const split = quoteSqlIdentifier('bom$bom_line_operation_split');
-    const line = quoteSqlIdentifier('bom$bom_line');
-    const operation = quoteSqlIdentifier('bom$routing_operation');
-    // 投料工序与分摊行必须在路由序集内
+    const occurrence = sqliteTableOf(BomLineOccurrence);
+    const split = sqliteTableOf(BomLineOperationSplit);
+    const line = sqliteTableOf(BomLine);
+    // 投料工序与分摊行必须在路由序集内；头未挂路线却有二者同样拒绝
     const seqMessage = PUBLISH_VALIDATION('bom_header', '投料工序 / 分摊行不在路由工序序集内（挂了必须可解析）');
-    const seqViolation =
-      `NEW."routingId" IS NOT NULL AND EXISTS (` +
-      `SELECT 1 FROM ${occurrence} occ JOIN ${line} l ON l."id" = occ."lineId"` +
-      ` WHERE l."headerId" = NEW."id" AND occ."operationSeq" IS NOT NULL` +
-      ` AND NOT EXISTS (SELECT 1 FROM ${operation} op WHERE op."routingId" = NEW."routingId" AND op."operationSeq" = occ."operationSeq"))` +
-      ` OR NEW."routingId" IS NOT NULL AND EXISTS (` +
-      `SELECT 1 FROM ${split} s JOIN ${occurrence} occ ON occ."id" = s."occurrenceId" JOIN ${line} l ON l."id" = occ."lineId"` +
-      ` WHERE l."headerId" = NEW."id"` +
-      ` AND NOT EXISTS (SELECT 1 FROM ${operation} op WHERE op."routingId" = NEW."routingId" AND op."operationSeq" = s."operationSeq"))`;
+    const routing = headerRoutingViolations(sqliteTableOf);
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_header_routing_seqs_trg',
         'BEFORE UPDATE OF "state"',
-        raiseWhen(seqMessage, seqViolation),
+        [
+          raiseWhen(seqMessage, `${routing.seqUncovered} OR ${routing.splitUncovered}`),
+          raiseWhen(UNROUTED_PUBLISH, routing.unrouted)
+        ].join('\n'),
         `OLD."state" = 'draft' AND NEW."state" = 'released'`
       )
     );
-    // 分摊合计 = 1（按发生项分组；定点整数 10⁹）
+    // 分摊合计 = 1（按发生项分组；定点整数 10⁹，报错按统一定点格式还原合计）
+    const splitTotal = `SUM(CAST(substr(replace(s."ratio", '.', '') || '000000000', 1, 10) AS INTEGER))`;
     const totalSql =
-      `SELECT occ."id" || ':' || '0.' || substr('000000000' || CAST(SUM(CAST(substr(replace(s."ratio", '.', '') || '000000000', 1, 10) AS INTEGER)) AS TEXT), -9) AS "msg"` +
+      `SELECT occ."id" || ':' || ${sqliteFixedText(splitTotal)} AS "msg"` +
       ` FROM ${split} s JOIN ${occurrence} occ ON occ."id" = s."occurrenceId" JOIN ${line} l ON l."id" = occ."lineId"` +
       ` WHERE l."headerId" = NEW."id"` +
       ` GROUP BY s."occurrenceId"` +
-      ` HAVING SUM(CAST(substr(replace(s."ratio", '.', '') || '000000000', 1, 10) AS INTEGER)) <> 1000000000` +
+      ` HAVING ${splitTotal} <> 1000000000` +
       ` LIMIT 1`;
     const totalMessage = `'${PUBLISH_VALIDATION('bom_header', '投料分摊合计 ≠ 1：')}' || (${totalSql})`;
     statements.push(
-      sqliteTrigger(
+      ...sqliteTrigger(
         tableRef,
         'bom_header_split_total_trg',
         'BEFORE UPDATE OF "state"',
@@ -1098,25 +1224,44 @@ const sqliteRoutingGuards = (metadata: EntityMetadata): string[] => {
   }
   return statements;
 };
+/** 历史装载覆盖补丁（loadHistory 的 headerOverlays）对已发布头可写的列，及随任何写入刷新的审计列。 */
+const HEADER_HISTORY_PATCH_FIELDS: ReadonlySet<string> = new Set(['costLotQty', 'routingId', 'updatedAt', 'updatedBy']);
+
+/** 已发布头在开启态批次下仍锁定的列：除补丁列外的全部列（新增列默认锁定）。 */
+const headerLockedColumns = (metadata: EntityMetadata): string[] =>
+  [...metadata.propertyMap.keys(), ...metadata.foreignKeyRelationMap.keys()]
+    .filter(field => !HEADER_HISTORY_PATCH_FIELDS.has(field))
+    .map(field => column(metadata, field));
+
 /**
  * 已发布头的字段全拒守卫（US-515 AC#22）：`bom_header` 一旦 released，任何列改动
  * （base_qty / base_uom / 装配损耗 / cost_lot_qty / routing_id 等）都拒绝——头字段要改
  * 须发布新修订；ECN 状态机的级联不碰头表，无放行形态。
  */
 const sqliteReleasedHeaderGuard = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
-  // 历史装载通道豁免：存在开启态批次即豁免（loadHistory 补 cost_lot_qty / routing_id；
-  // 补丁不改头的批次号，故按「通道开放」判定而非行级批次）
-  const historical = `EXISTS (SELECT 1 FROM ${quoteSqlIdentifier('bom$bom_history_batch')} b WHERE b."state" = 'open')`;
-  return [
-    sqliteTrigger(
-      sqliteTableRef(metadata),
-      'bom_header_released_fields_u',
-      'BEFORE UPDATE',
-      raiseWhen(WRITE_PROTOCOL(metadata.tableName, '已发布头字段不可改（改头字段须发布新修订）'), '1'),
-      `OLD."state" = 'released' AND NOT (${historical})`
-    )
-  ];
+  if (!isEntity(metadata, BomHeader)) return [];
+  // 历史装载通道：存在开启态批次时只放行覆盖补丁列（loadHistory 补 cost_lot_qty / routing_id；
+  // 补丁不改头的批次号，只能按「通道开放」判定而非行级批次）——其余列与状态照旧锁定，
+  // 悬空的开启态批次借不到整张已发布头的写权限
+  const historical = `EXISTS (SELECT 1 FROM ${sqliteTableOf(BomHistoryBatch)} b WHERE b."state" = 'open')`;
+  const lockedChanged = headerLockedColumns(metadata).map(sqliteColumnChanged).join(' OR ');
+  // routing_id 补丁与发布门同一谓词重验：置空或改挂不含工序的路线都让已发布的投料工序无从解析
+  const routing = headerRoutingViolations(sqliteTableOf);
+  const rerouted = `NEW."routingId" IS NOT OLD."routingId"`;
+  return sqliteTrigger(
+    sqliteTableRef(metadata),
+    'bom_header_released_fields_u',
+    'BEFORE UPDATE',
+    [
+      raiseWhen(
+        WRITE_PROTOCOL(metadata.tableName, '已发布头字段不可改（改头字段须发布新修订）'),
+        `NOT (${historical}) OR ${lockedChanged}`
+      ),
+      raiseWhen(UNROUTED_DETACH, `${rerouted} AND ${routing.unrouted}`),
+      raiseWhen(REROUTE_UNCOVERED, `${rerouted} AND (${routing.seqUncovered} OR ${routing.splitUncovered})`)
+    ].join('\n'),
+    `OLD."state" = 'released'`
+  );
 };
 
 /**
@@ -1124,26 +1269,26 @@ const sqliteReleasedHeaderGuard = (metadata: EntityMetadata): string[] => {
  * 改期（released 且生效日变，未生效才可、不得越过同一逻辑行后继 ECN、级联先收窄后放宽）、
  * 取消 / 撤回（released → cancelled 未生效才可、draft → cancelled 即撤回；级联删除该 ECN
  * 引入的位号 / 分摊 / 发生项 / 逻辑行 / 替代组并清截止标记）。级联在触发器里执行
- * （recursive_triggers 默认关，不递归触发成员表守卫——级联是真相源派生的权威写入）；
+ * （级联 DML 照常触发成员表守卫——recursive_triggers 只禁同一触发器自递归——级联形态
+ * 落在守卫放行面内：派生区间、draft / cancelled ECN 的删除）；
  * 任一校验失败 RAISE，级联随语句整体回滚（AC#4 不留半生效状态）。
  * 「当日」= 存储层 UTC：`date('now')`。投影校验见 {@link sqliteEcnProjectionChecks}。
  */
 const sqliteEcnStateMachineTriggers = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomEcn') return [];
+  if (!isEntity(metadata, BomEcn)) return [];
   const tableRef = sqliteTableRef(metadata);
-  const occurrence = quoteSqlIdentifier('bom$bom_line_occurrence');
-  const line = quoteSqlIdentifier('bom$bom_line');
-  const designator = quoteSqlIdentifier('bom$bom_line_designator');
-  const split = quoteSqlIdentifier('bom$bom_line_operation_split');
-  const group = quoteSqlIdentifier('bom$bom_substitute_group');
-  const batch = quoteSqlIdentifier('bom$bom_history_batch');
+  const occurrence = sqliteTableOf(BomLineOccurrence);
+  const line = sqliteTableOf(BomLine);
+  const designator = sqliteTableOf(BomLineDesignator);
+  const split = sqliteTableOf(BomLineOperationSplit);
+  const group = sqliteTableOf(BomSubstituteGroup);
+  const batch = sqliteTableOf(BomHistoryBatch);
   const ecn = tableRef;
   const dateOf = (row: string): string => `date(${row}."effectiveDate")`;
 
   // 发布：禁止追溯生效（指向开启态历史批次的行跳过——历史装载通道）
   const publish = [
-    `DROP TRIGGER IF EXISTS ${quoteSqlIdentifier('ecn_publish_trg')};`,
-    sqliteTrigger(
+    ...sqliteTrigger(
       tableRef,
       'ecn_publish_trg',
       'AFTER UPDATE',
@@ -1164,8 +1309,7 @@ const sqliteEcnStateMachineTriggers = (metadata: EntityMetadata): string[] => {
     ` WHERE o."ecnInId" = OLD."id" AND o."ecnOutId" IS NOT NULL AND o."ecnOutId" <> OLD."id"` +
     ` AND ${dateOf('e')} < ${dateOf('NEW')})`;
   const reschedule = [
-    `DROP TRIGGER IF EXISTS ${quoteSqlIdentifier('ecn_reschedule_trg')};`,
-    sqliteTrigger(
+    ...sqliteTrigger(
       tableRef,
       'ecn_reschedule_trg',
       'AFTER UPDATE',
@@ -1191,7 +1335,7 @@ const sqliteEcnStateMachineTriggers = (metadata: EntityMetadata): string[] => {
           metadata,
           'OLD."id"',
           `CASE WHEN NEW."effectiveDate" < OLD."effectiveDate" THEN NEW."effectiveDate" ELSE OLD."effectiveDate" END`,
-          'NULL'
+          'OLD."historyBatchNo"'
         )
       ].join('\n'),
       `OLD."state" = 'released' AND NEW."state" = 'released' AND ${dateOf('OLD')} <> ${dateOf('NEW')}`
@@ -1208,8 +1352,7 @@ const sqliteEcnStateMachineTriggers = (metadata: EntityMetadata): string[] => {
     `EXISTS (SELECT 1 FROM ${occurrence} o WHERE o."substituteGroupId" IN (SELECT g."id" FROM ${group} g WHERE g."ecnInId" = OLD."id")` +
     ` AND o."ecnInId" IS NOT NULL AND o."ecnInId" <> OLD."id")`;
   const cancel = [
-    `DROP TRIGGER IF EXISTS ${quoteSqlIdentifier('ecn_cancel_trg')};`,
-    sqliteTrigger(
+    ...sqliteTrigger(
       tableRef,
       'ecn_cancel_trg',
       'AFTER UPDATE',
@@ -1238,7 +1381,8 @@ const sqliteEcnStateMachineTriggers = (metadata: EntityMetadata): string[] => {
         `DELETE FROM ${group} WHERE "ecnInId" = OLD."id";`,
         // 清截止标记并恢复区间
         `UPDATE ${occurrence} SET "ecnOutId" = NULL, "effectiveTo" = NULL WHERE "ecnOutId" = OLD."id";`,
-        ...sqliteEcnProjectionChecks(metadata, 'OLD."id"', 'OLD."effectiveDate"', 'NULL')
+        // 历史装载豁免与发布同口径：按目标 ECN 装载时的批次号判定（取消可能顺带改写批次号，取 OLD）
+        ...sqliteEcnProjectionChecks(metadata, 'OLD."id"', 'OLD."effectiveDate"', 'OLD."historyBatchNo"')
       ].join('\n'),
       `(OLD."state" = 'released' OR OLD."state" = 'draft') AND NEW."state" = 'cancelled'`
     )
@@ -1246,7 +1390,7 @@ const sqliteEcnStateMachineTriggers = (metadata: EntityMetadata): string[] => {
 
   // 其余转移拒绝：released → draft、cancelled → *、released 改其他列、任何状态改 ecnNo
   const guard = [
-    sqliteTrigger(
+    ...sqliteTrigger(
       tableRef,
       'ecn_state_guard_trg',
       'BEFORE UPDATE',
@@ -1275,10 +1419,10 @@ const sqliteEcnStateMachineTriggers = (metadata: EntityMetadata): string[] => {
  * 转换后运行投影校验（US-515 AC#9/#23/#24/#25 + US-512 AC#6/#9/#14 + 阶梯 / 位号 / 分摊，
  * SQLite 侧）：ECN 的发布 / 改期 / 取消三种转换在「转换后运行投影」上对全部已发布头做
  * 跨行聚合校验——投影成员排除未发布 ECN 引入的发生项、未发布 ECN 的截止不采信（视为 +∞）；
- * 替代组按「检查点切片」聚合（检查点 = 校验起点 ∪ 成员区间端点，空切片不校验）；
+ * 替代组按「检查点切片」聚合（与头发布同一口径，见 {@link sqliteSubstituteSliceChecks}）；
  * 位号计数与分摊合计对目标 ECN 引入的行逐行校验；阶梯按投影成员两两相交校验。
- * 历史装载（目标 ECN 指向开启态批次）跳过全部投影校验——历史结构是既成事实，装载时
- * 已按当时的头发布校验通过。
+ * 历史装载（目标 ECN 指向开启态批次）的三种转换都跳过全部投影校验——历史结构是既成事实，
+ * 装载时已按当时的头发布校验通过。
  *
  * @param metadata - BomEcn 的实体元数据
  * @param target - 目标 ECN 的 id 表达式（触发器行引用）
@@ -1291,15 +1435,13 @@ const sqliteEcnProjectionChecks = (
   startDate: string,
   historyBatchNo: string
 ): string[] => {
-  void metadata;
-  const occurrence = quoteSqlIdentifier('bom$bom_line_occurrence');
-  const line = quoteSqlIdentifier('bom$bom_line');
-  const header = quoteSqlIdentifier('bom$bom_header');
-  const ecn = quoteSqlIdentifier('bom$ecn');
-  const group = quoteSqlIdentifier('bom$bom_substitute_group');
-  const designator = quoteSqlIdentifier('bom$bom_line_designator');
-  const split = quoteSqlIdentifier('bom$bom_line_operation_split');
-  const batch = quoteSqlIdentifier('bom$bom_history_batch');
+  const occurrence = sqliteTableOf(BomLineOccurrence);
+  const line = sqliteTableOf(BomLine);
+  const header = sqliteTableOf(BomHeader);
+  const ecn = sqliteTableOf(BomEcn);
+  const designator = sqliteTableOf(BomLineDesignator);
+  const split = sqliteTableOf(BomLineOperationSplit);
+  const batch = sqliteTableOf(BomHistoryBatch);
 
   // 历史装载跳过：目标 ECN 的批次号指向开启态批次
   const historical =
@@ -1316,29 +1458,11 @@ const sqliteEcnProjectionChecks = (
     `THEN ${alias}."effectiveTo" ELSE NULL END`;
 
   // 替代组成员（投影 + 采信区间 + 已发布头）
-  const membersCte = [
-    `WITH members AS (`,
-    `  SELECT m."id" AS "mid", m."substituteGroupId" AS "gid", m."effectiveFrom" AS "f",`,
-    `    ${trustedTo('m')} AS "t", m."substituteRole" AS "role", m."substitutePriority" AS "prio", m."usageProbability" AS "prob"`,
-    `  FROM ${occurrence} m JOIN ${line} l ON l."id" = m."lineId" JOIN ${header} h ON h."id" = l."headerId"`,
-    `  WHERE h."state" = 'released' AND m."substituteGroupId" IS NOT NULL AND ${visible('m')}`,
-    `),`,
-    `points AS (`,
-    `  SELECT ${startDate} AS "p"`,
-    `  UNION SELECT DISTINCT m."f" FROM members m WHERE m."f" > ${startDate}`,
-    `  UNION SELECT DISTINCT m."t" FROM members m WHERE m."t" > ${startDate}`,
-    `),`,
-    `active AS (`,
-    `  SELECT a."gid", po."p", a."role", a."prio", a."prob" FROM members a JOIN points po ON a."f" <= po."p" AND (a."t" IS NULL OR a."t" > po."p")`,
-    `)`
-  ].join('\n');
-
-  // 定点整数合计还原规范串（与头发布校验同口径）
-  const totalText = (total: string): string =>
-    `CASE WHEN length(CAST(${total} AS TEXT)) > 9` +
-    ` THEN substr(CAST(${total} AS TEXT), 1, length(CAST(${total} AS TEXT)) - 9) || '.' || substr('000000000' || CAST(${total} AS TEXT), -9)` +
-    ` ELSE '0.' || substr('000000000' || CAST(${total} AS TEXT), -9) END`;
-  const fixedProb = `CAST(substr(a."prob" || '000000000', 3, 9) AS INTEGER)`;
+  const members =
+    `SELECT m."substituteGroupId" AS "gid", m."effectiveFrom" AS "f", ${trustedTo('m')} AS "t",` +
+    ` m."substituteRole" AS "role", m."substitutePriority" AS "prio", m."usageProbability" AS "prob"` +
+    ` FROM ${occurrence} m JOIN ${line} l ON l."id" = m."lineId" JOIN ${header} h ON h."id" = l."headerId"` +
+    ` WHERE h."state" = 'released' AND m."substituteGroupId" IS NOT NULL AND ${visible('m')}`;
 
   const guards: string[] = buildSqliteCoproductProjectionChecks(metadata, target, startDate, historyBatchNo);
 
@@ -1359,53 +1483,16 @@ const sqliteEcnProjectionChecks = (
   );
 
   // 分摊合计（目标 ECN 引入的发生项，逐发生项定点合计 = 1）
-  const splitMessage = `'${PUBLISH_VALIDATION('ecn', '投料分摊合计 ≠ 1：')}' || s."occurrenceId" || ':' || '0.' || substr('000000000' || CAST(SUM(CAST(substr(replace(s."ratio", '.', '') || '000000000', 1, 10) AS INTEGER)) AS TEXT), -9)`;
+  const splitTotal = `SUM(CAST(substr(replace(s."ratio", '.', '') || '000000000', 1, 10) AS INTEGER))`;
+  const splitMessage = `'${PUBLISH_VALIDATION('ecn', '投料分摊合计 ≠ 1：')}' || s."occurrenceId" || ':' || ${sqliteFixedText(splitTotal)}`;
   guards.push(
     `SELECT RAISE(ABORT, ${splitMessage}) FROM ${split} s JOIN ${occurrence} o ON o."id" = s."occurrenceId"` +
       ` WHERE o."ecnInId" = ${target} AND NOT (${historical})` +
-      ` GROUP BY s."occurrenceId" HAVING SUM(CAST(substr(replace(s."ratio", '.', '') || '000000000', 1, 10) AS INTEGER)) <> 1000000000 LIMIT 1;`
+      ` GROUP BY s."occurrenceId" HAVING ${splitTotal} <> 1000000000 LIMIT 1;`
   );
 
-  // 替代组：每检查点活动成员非空时恰好一个 primary（空切片不校验，US-512 AC#14）
-  const primaryMessage =
-    `'${PUBLISH_VALIDATION('ecn', '替代组切片缺 primary 或不止一个 primary：')}'` +
-    ` || (SELECT g."code" FROM ${group} g WHERE g."id" = bad."gid") || ':' || bad."p"`;
-  guards.push(
-    `${membersCte}` +
-      ` SELECT RAISE(ABORT, ${primaryMessage}) FROM (` +
-      `SELECT a."gid", a."p" FROM active a` +
-      ` GROUP BY a."gid", a."p" HAVING COUNT(*) > 0 AND SUM(CASE WHEN a."role" = 'primary' THEN 1 ELSE 0 END) <> 1 LIMIT 1) bad` +
-      ` WHERE NOT (${historical});`
-  );
-
-  // priority 组：每检查点优先级不并列（NULL 优先级成员彼此不去重）
-  const priorityMessage =
-    `'${PUBLISH_VALIDATION('ecn', 'priority 组切片优先级并列：')}'` +
-    ` || (SELECT g."code" FROM ${group} g WHERE g."id" = bad."gid") || ':' || bad."p" || ':并列' || bad."dup"`;
-  guards.push(
-    `${membersCte}` +
-      ` SELECT RAISE(ABORT, ${priorityMessage}) FROM (` +
-      `SELECT a."gid", a."p", (SELECT g."strategy" FROM ${group} g WHERE g."id" = a."gid") AS "strategy",` +
-      ` COUNT(*) - COUNT(DISTINCT a."prio") - SUM(CASE WHEN a."prio" IS NULL THEN 1 ELSE 0 END) AS "dup"` +
-      ` FROM active a GROUP BY a."gid", a."p"` +
-      ` HAVING COUNT(*) > 0 AND (SELECT g."strategy" FROM ${group} g WHERE g."id" = a."gid") = 'priority'` +
-      ` AND COUNT(*) <> COUNT(DISTINCT a."prio") + SUM(CASE WHEN a."prio" IS NULL THEN 1 ELSE 0 END) LIMIT 1) bad` +
-      ` WHERE NOT (${historical});`
-  );
-
-  // proportional 组：每检查点定点合计 = 1（错误给出切片与实际合计）
-  const totalMessage =
-    `'${PUBLISH_VALIDATION('ecn', '替代组概率合计 ≠ 1：')}'` +
-    ` || (SELECT g."code" FROM ${group} g WHERE g."id" = bad."gid") || ':' || bad."p" || ':' || ${totalText('bad."total"')}`;
-  guards.push(
-    `${membersCte}` +
-      ` SELECT RAISE(ABORT, ${totalMessage}) FROM (` +
-      `SELECT a."gid", a."p", SUM(${fixedProb}) AS "total" FROM active a` +
-      ` GROUP BY a."gid", a."p"` +
-      ` HAVING COUNT(*) > 0 AND (SELECT g."strategy" FROM ${group} g WHERE g."id" = a."gid") = 'proportional'` +
-      ` AND SUM(${fixedProb}) <> 1000000000 LIMIT 1) bad` +
-      ` WHERE NOT (${historical});`
-  );
+  // 替代组：检查点切片聚合（与头发布同一口径，空切片不校验，US-512 AC#6/#9/#14）
+  guards.push(...sqliteSubstituteSliceChecks(members, startDate, 'ecn', historical));
 
   // 阶梯：投影成员两两「日期段与批量段同时相交」（同头同组；与头发布校验同谓词形态）
   const tierMessage =
@@ -1435,7 +1522,7 @@ const sqliteEcnProjectionChecks = (
  * 其余四态两侧必填、不允许双 NULL。
  */
 const sqliteMapNullRuleTriggers = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomMap') return [];
+  if (!isEntity(metadata, BomMap)) return [];
   const tableRef = sqliteTableRef(metadata);
   const message = WRITE_PROTOCOL(
     metadata.tableName,
@@ -1446,8 +1533,8 @@ const sqliteMapNullRuleTriggers = (metadata: EntityMetadata): string[] => {
     `(${row}."relation" = 'removed' AND (${row}."targetLineId" IS NOT NULL OR ${row}."sourceLineId" IS NULL)) OR ` +
     `(${row}."relation" NOT IN ('added', 'removed') AND (${row}."sourceLineId" IS NULL OR ${row}."targetLineId" IS NULL))`;
   return [
-    sqliteTrigger(tableRef, 'bom_map_null_rule_i', 'BEFORE INSERT', raiseWhen(message, violation('NEW'))),
-    sqliteTrigger(tableRef, 'bom_map_null_rule_u', 'BEFORE UPDATE', raiseWhen(message, violation('NEW')))
+    ...sqliteTrigger(tableRef, 'bom_map_null_rule_i', 'BEFORE INSERT', raiseWhen(message, violation('NEW'))),
+    ...sqliteTrigger(tableRef, 'bom_map_null_rule_u', 'BEFORE UPDATE', raiseWhen(message, violation('NEW')))
   ];
 };
 
@@ -1473,44 +1560,16 @@ export const buildSqliteBomTriggerDdl = (metadata: EntityMetadata): string[] => 
   ...sqliteTierPublishGuard(metadata),
   ...sqliteDesignatorCountGuard(metadata),
   ...sqliteDesignatorReleasedGuard(metadata),
-  ...sqliteDesignatorCascadeTrigger(metadata),
   ...sqliteByProductGuard(metadata),
   ...sqliteSubstituteGuards(metadata),
   ...sqliteSubstitutePublishGuard(metadata),
-  ...sqliteRoutingGuards(metadata),
-  ...sqliteCycleTriggers(metadata)
+  ...sqliteRoutingGuards(metadata)
 ];
 
 // -----------------------------------------------------[ PGlite ]
 
-const pgFunctionHeader = (metadata: EntityMetadata, name: string): string =>
-  `CREATE OR REPLACE FUNCTION ${quoteSqlIdentifier(metadata.namespace)}.${quoteSqlIdentifier(name)}() RETURNS trigger AS $$\nBEGIN`;
-
-// DELETE 触发器返回 NEW 会把删除吞掉（PG 语义：BEFORE DELETE 返回 NEW = 取消删除）——
-// 守卫函数统一按 TG_OP 返回：DELETE 放行时 RETURN OLD，INSERT / UPDATE 时 RETURN NEW
-const pgFunctionFooter = `\n  IF TG_OP = 'DELETE' THEN\n    RETURN OLD;\n  END IF;\n  RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;`;
-
-/**
- * 触发器创建语句：包进 `DO $$` 块——PGlite 0.5.8 的扩展协议解析不了裸 `CREATE TRIGGER`，
- * 仓库既有先例（notify 触发器）正是 DO 块形态。DROP IF EXISTS 一并收进块内。
- * `EXECUTE FUNCTION` 的目标**不得加引号**（探针：`"bom"."t__guard"` 让解析器报
- * `at end of input`）；schema 与函数名都由本插件生成、落在安全标识符集内，裸写安全。
- */
-const pgCreateTrigger = (
-  metadata: EntityMetadata,
-  tableRef: string,
-  name: string,
-  events: string,
-  functionName: string
-): string =>
-  `DO $$\nBEGIN\n  DROP TRIGGER IF EXISTS ${quoteSqlIdentifier(name)} ON ${tableRef};\n  CREATE TRIGGER ${quoteSqlIdentifier(name)} ${events} ON ${tableRef} FOR EACH ROW EXECUTE FUNCTION ${metadata.namespace}.${functionName}();\nEND $$;`;
-
-/** 同命名空间下的另一张 BOM 表引用（BOM 实体共享 `bom` 命名空间）。 */
-const pgNamedTable = (metadata: EntityMetadata, tableName: string): string =>
-  `${quoteSqlIdentifier(metadata.namespace)}.${quoteSqlIdentifier(tableName)}`;
-
 const pgStructuralFunction = (metadata: EntityMetadata): string[] => {
-  const columns = STRUCTURAL_COLUMNS.get(metadata.name) ?? [];
+  const columns = structuralColumnsOf(metadata);
   if (columns.length === 0) return [];
   const checks = columns
     .map(
@@ -1522,7 +1581,7 @@ const pgStructuralFunction = (metadata: EntityMetadata): string[] => {
   const functionName = `${metadata.tableName}__structural_guard`;
   const tableRef = pgTableRef(metadata);
   return [
-    `${pgFunctionHeader(metadata, functionName)}\n${checks}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, functionName, checks),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -1534,7 +1593,7 @@ const pgStructuralFunction = (metadata: EntityMetadata): string[] => {
 };
 
 const pgPublishedRevisionFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomItemRevision') return [];
+  if (!isEntity(metadata, BomItemRevision)) return [];
   const state = column(metadata, 'state');
   const changed = ['revisionNo', 'defaultPhantom', 'effectiveFrom']
     .map(field => `OLD.${column(metadata, field)} IS DISTINCT FROM NEW.${column(metadata, field)}`)
@@ -1544,7 +1603,7 @@ const pgPublishedRevisionFunction = (metadata: EntityMetadata): string[] => {
     `    RAISE EXCEPTION '${WRITE_PROTOCOL('item_revision', '已发布修订除状态转移外不可改（改虚拟件标记须发布新修订）')}';\n  END IF;`;
   const tableRef = pgTableRef(metadata);
   return [
-    `${pgFunctionHeader(metadata, 'item_revision__published_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'item_revision__published_guard', body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -1556,11 +1615,11 @@ const pgPublishedRevisionFunction = (metadata: EntityMetadata): string[] => {
 };
 
 const pgPublishTransitionFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomItemRevision') return [];
+  if (!isEntity(metadata, BomItemRevision)) return [];
   const state = column(metadata, 'state');
   const effectiveFrom = column(metadata, 'effectiveFrom');
   const historyBatchNo = column(metadata, 'historyBatchNo');
-  const batchTable = pgNamedTable(metadata, 'bom_history_batch');
+  const batchTable = pgTableOf(BomHistoryBatch);
   const body =
     `  IF OLD.${state} = 'draft' AND NEW.${state} = 'released' THEN\n` +
     `    IF NEW.${effectiveFrom} IS NULL THEN\n` +
@@ -1573,13 +1632,13 @@ const pgPublishTransitionFunction = (metadata: EntityMetadata): string[] => {
     `  END IF;`;
   const tableRef = pgTableRef(metadata);
   return [
-    `${pgFunctionHeader(metadata, 'item_revision__publish_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'item_revision__publish_guard', body),
     pgCreateTrigger(metadata, tableRef, 'item_revision__publish_trg', 'BEFORE UPDATE', 'item_revision__publish_guard')
   ];
 };
 
 const pgHistoryBatchFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHistoryBatch') return [];
+  if (!isEntity(metadata, BomHistoryBatch)) return [];
   const state = column(metadata, 'state');
   const body =
     `  IF TG_OP = 'DELETE' THEN\n` +
@@ -1590,7 +1649,7 @@ const pgHistoryBatchFunction = (metadata: EntityMetadata): string[] => {
     `  END IF;`;
   const tableRef = pgTableRef(metadata);
   return [
-    `${pgFunctionHeader(metadata, 'bom_history_batch__append_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_history_batch__append_guard', body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -1601,136 +1660,32 @@ const pgHistoryBatchFunction = (metadata: EntityMetadata): string[] => {
   ];
 };
 
-/**
- * PG 判环触发器函数（US-509）：与 SQLite 同口径——同一 `(bom_type, org_id)` 物料级并集、
- * 行自身排除 + NEW 边补充、深度硬上限、三态判定。
- */
-const pgCycleFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLineOccurrence') return [];
-  const tableRef = pgTableRef(metadata);
-  const occurrence = tableRef;
-  const line = pgNamedTable(metadata, 'bom_line');
-  const header = pgNamedTable(metadata, 'bom_header');
-  const revision = pgNamedTable(metadata, 'item_revision');
-  const limit = BOM_CYCLE_DEPTH_LIMIT;
-
-  // 递归 CTE 的递归项子查询里引用不了兄弟 CTE（PG 报 missing FROM-clause，SQLite 报
-  // no such column）——作用域三元组（bomType / orgId / parentItemId）一律内联成标量子查询，
-  // 与 SQLite 触发器同口径；PG 递归 CTE 还必须写 RECURSIVE 关键字，裸 WITH 的自引用会被
-  // 当成普通表查找（relation "reach" does not exist）
-  const scopeType = `(SELECT h."bomType" FROM ${line} l JOIN ${header} h ON h."id" = l."headerId" WHERE l."id" = NEW."lineId")`;
-  const scopeOrg = `(SELECT h."orgId" FROM ${line} l JOIN ${header} h ON h."id" = l."headerId" WHERE l."id" = NEW."lineId")`;
-  const parentItem = `(SELECT r."itemId" FROM ${line} l JOIN ${header} h ON h."id" = l."headerId" JOIN ${revision} r ON r."id" = h."parentRevisionId" WHERE l."id" = NEW."lineId")`;
-
-  // 并集边（物料级）：表内边排除被更新的行自身，再补 NEW 边
-  const edgesSql =
-    `SELECT r."itemId" AS parent_item_id, occ."childItemId" AS child_item_id` +
-    ` FROM ${occurrence} occ JOIN ${line} l ON l."id" = occ."lineId"` +
-    ` JOIN ${header} h ON h."id" = l."headerId" JOIN ${revision} r ON r."id" = h."parentRevisionId"` +
-    ` WHERE h."bomType" = ${scopeType} AND h."orgId" = ${scopeOrg} AND occ."id" IS DISTINCT FROM NEW."id"` +
-    ` AND occ."flowDirection" = 'consume'` +
-    ` UNION ALL SELECT ${parentItem}, NEW."childItemId" WHERE NEW."flowDirection" = 'consume'`;
-
-  const body =
-    `  IF NEW."flowDirection" <> 'consume' THEN\n` +
-    `    RETURN NEW;\n` +
-    `  END IF;\n` +
-    `  IF TG_OP = 'UPDATE' AND OLD."childItemId" IS NOT DISTINCT FROM NEW."childItemId" THEN\n` +
-    `    RETURN NEW;\n` +
-    `  END IF;\n` +
-    `  WITH RECURSIVE reach(item_id, path, depth) AS (\n` +
-    `    SELECT NEW."childItemId", NEW."childItemId"::text, 0\n` +
-    `    UNION ALL\n` +
-    `    SELECT e.child_item_id, reach.path || '>' || e.child_item_id, reach.depth + 1\n` +
-    `    FROM reach JOIN (${edgesSql}) e ON e.parent_item_id = reach.item_id\n` +
-    `    WHERE reach.depth < ${limit} AND reach.item_id <> ${parentItem}\n` +
-    `  ),\n` +
-    `  found AS (SELECT reach.path FROM reach WHERE reach.item_id = ${parentItem} LIMIT 1),\n` +
-    `  truncated AS (SELECT 1 AS hit FROM reach JOIN (${edgesSql}) e ON e.parent_item_id = reach.item_id WHERE reach.depth >= ${limit} LIMIT 1)\n` +
-    `  SELECT CASE\n` +
-    `    WHEN EXISTS (SELECT 1 FROM found) THEN '${CYCLE('')}' || (SELECT path FROM found)\n` +
-    `    WHEN EXISTS (SELECT 1 FROM truncated) THEN '${CYCLE_DEPTH_LIMIT_MESSAGE}'\n` +
-    `  END INTO msg FROM (SELECT 1) AS seed;\n` +
-    `  IF msg IS NOT NULL THEN\n` +
-    `    RAISE EXCEPTION '%', msg;\n` +
-    `  END IF;`;
-
-  // DECLARE 必须在 BEGIN 之前（plpgsql 块结构），函数头单独拼
-  const functionHeader = `CREATE OR REPLACE FUNCTION ${quoteSqlIdentifier(metadata.namespace)}.${quoteSqlIdentifier('bom_line_occurrence__cycle_guard')}() RETURNS trigger AS $$\nDECLARE msg text;\nBEGIN`;
-  const functionFooter = `\n  RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;`;
-  return [
-    `${functionHeader}\n${body}${functionFooter}`,
-    pgCreateTrigger(
-      metadata,
-      tableRef,
-      'bom_line_occurrence__cycle_trg',
-      'BEFORE INSERT OR UPDATE',
-      'bom_line_occurrence__cycle_guard'
-    )
-  ];
-};
-
 /** PG 侧 ECN 状态谓词（与 SQLite 侧同口径）。 */
 const pgEcnStateIs = (idExpr: string, states: string): string =>
-  `EXISTS (SELECT 1 FROM bom.ecn e WHERE e."id" = ${idExpr} AND e."state" IN (${states}))`;
+  `EXISTS (SELECT 1 FROM ${pgTableOf(BomEcn)} e WHERE e."id" = ${idExpr} AND e."state" IN (${states}))`;
 
 /** PG 侧「运行时可挂」谓词：draft，或 released 且属于开启态历史批次。 */
 const pgEcnAttachable = (idExpr: string): string =>
-  `(${pgEcnStateIs(idExpr, "'draft'")} OR EXISTS (SELECT 1 FROM bom.ecn e JOIN bom.bom_history_batch b ON b."batchNo" = e."historyBatchNo" WHERE e."id" = ${idExpr} AND e."state" = 'released' AND b."state" = 'open'))`;
-
-/** PG 侧发生项协议外列清单（与 SQLite 侧同）。 */
-const PG_OCCURRENCE_PROTOCOL_COLUMNS = [
-  'childItemId',
-  'childRevisionId',
-  'qty',
-  'qtyFormula',
-  'formulaGrammarVersion',
-  'isFixedQty',
-  'tierGroupNo',
-  'lotsizeFrom',
-  'lotsizeTo',
-  'componentScrap',
-  'componentScrapConvention',
-  'componentScrapFixed',
-  'uom',
-  'uomConversion',
-  'phantomOverride',
-  'designatorManaged',
-  'flowDirection',
-  'jointCostShare',
-  'substituteGroupId',
-  'substituteRole',
-  'substitutePriority',
-  'usageProbability',
-  'equivQty',
-  'operationSeq',
-  'supplyToVendor',
-  'unitFrom',
-  'unitTo',
-  'lotCodes',
-  'selectionConditionId',
-  'ext',
-  'ecnInId'
-] as const;
+  `(${pgEcnStateIs(idExpr, "'draft'")} OR EXISTS (SELECT 1 FROM ${pgTableOf(BomEcn)} e JOIN ${pgTableOf(BomHistoryBatch)} b ON b."batchNo" = e."historyBatchNo" WHERE e."id" = ${idExpr} AND e."state" = 'released' AND b."state" = 'open'))`;
 
 /**
  * 已发布头的行 / 发生项写入协议（PG 侧，与 SQLite 同口径的矩阵形态）。
  */
 const pgReleasedHeaderMembersFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLine' && metadata.name !== 'BomLineOccurrence') return [];
+  if (!isEntity(metadata, BomLine, BomLineOccurrence)) return [];
   const tableRef = pgTableRef(metadata);
-  const headerRef = pgNamedTable(metadata, 'bom_header');
-  const lineRef = pgNamedTable(metadata, 'bom_line');
-  const ownerColumn = column(metadata, metadata.name === 'BomLine' ? 'headerId' : 'lineId');
+  const headerRef = pgTableOf(BomHeader);
+  const lineRef = pgTableOf(BomLine);
+  const ownerColumn = column(metadata, isEntity(metadata, BomLine) ? 'headerId' : 'lineId');
   // plpgsql 不会给裸列名补行前缀：DELETE 触发器里 NEW 未赋值，按 TG_OP 选行
   const ownerRef = `CASE WHEN TG_OP = 'DELETE' THEN OLD.${ownerColumn} ELSE NEW.${ownerColumn} END`;
   const releasedJoin =
-    metadata.name === 'BomLine' ?
+    isEntity(metadata, BomLine) ?
       `SELECT 1 FROM ${headerRef} WHERE "id" = ${ownerRef} AND "state" = 'released'`
     : `SELECT 1 FROM ${headerRef} h JOIN ${lineRef} l ON l."headerId" = h."id" WHERE l."id" = ${ownerRef} AND h."state" = 'released'`;
   const message = WRITE_PROTOCOL(metadata.tableName, '已发布头的成员写入超出写入协议矩阵（US-515）');
 
-  if (metadata.name === 'BomLine') {
+  if (isEntity(metadata, BomLine)) {
     const body =
       `  IF TG_OP = 'INSERT' AND EXISTS (${releasedJoin}) AND NOT (${pgEcnAttachable('NEW."ecnInId"')}) THEN\n` +
       `    RAISE EXCEPTION '${message}';\n` +
@@ -1740,12 +1695,12 @@ const pgReleasedHeaderMembersFunction = (metadata: EntityMetadata): string[] => 
       `  END IF;\n` +
       `  IF TG_OP = 'DELETE' AND EXISTS (${releasedJoin}) AND NOT (` +
       `${pgEcnStateIs('OLD."ecnInId"', "'draft', 'cancelled'")} AND ` +
-      `NOT EXISTS (SELECT 1 FROM bom.bom_line_occurrence occ WHERE occ."lineId" = OLD."id")) THEN\n` +
+      `NOT EXISTS (SELECT 1 FROM ${pgTableOf(BomLineOccurrence)} occ WHERE occ."lineId" = OLD."id")) THEN\n` +
       `    RAISE EXCEPTION '${message}';\n` +
       `  END IF;`;
     const functionName = `${metadata.tableName}__released_header_guard`;
     return [
-      `${pgFunctionHeader(metadata, functionName)}\n${body}${pgFunctionFooter}`,
+      pgTriggerFunction(metadata, functionName, body),
       pgCreateTrigger(
         metadata,
         tableRef,
@@ -1757,18 +1712,16 @@ const pgReleasedHeaderMembersFunction = (metadata: EntityMetadata): string[] => 
   }
 
   // BomLineOccurrence
-  const derivedFrom = `(SELECT e."effectiveDate" FROM bom.ecn e WHERE e."id" = NEW."ecnInId")`;
-  const derivedTo = `(SELECT e."effectiveDate" FROM bom.ecn e WHERE e."id" = NEW."ecnOutId")`;
+  const derivedFrom = `(SELECT e."effectiveDate" FROM ${pgTableOf(BomEcn)} e WHERE e."id" = NEW."ecnInId")`;
+  const derivedTo = `(SELECT e."effectiveDate" FROM ${pgTableOf(BomEcn)} e WHERE e."id" = NEW."ecnOutId")`;
   // 三值逻辑：IF 条件里的 `=` 在 NULL 比较下得到 NULL（不执行），violation 一律二元谓词
   const lineOwnerViolation =
     `EXISTS (SELECT 1 FROM ${lineRef} l WHERE l."id" = NEW."lineId" AND l."ecnInId" IS NOT NULL AND ` +
     `l."ecnInId" IS DISTINCT FROM NEW."ecnInId" AND NOT ${pgEcnStateIs('l."ecnInId"', "'released'")})`;
   const groupOwnerViolation =
-    `EXISTS (SELECT 1 FROM bom.bom_substitute_group g WHERE g."id" = NEW."substituteGroupId" AND ` +
+    `EXISTS (SELECT 1 FROM ${pgTableOf(BomSubstituteGroup)} g WHERE g."id" = NEW."substituteGroupId" AND ` +
     `g."ecnInId" IS NOT NULL AND g."ecnInId" IS DISTINCT FROM NEW."ecnInId" AND NOT ${pgEcnStateIs('g."ecnInId"', "'released'")})`;
-  const untouchedColumns = PG_OCCURRENCE_PROTOCOL_COLUMNS.map(
-    field => `NEW."${field}" IS DISTINCT FROM OLD."${field}"`
-  ).join(' OR ');
+  const untouchedColumns = occurrenceColumnsChanged(metadata, pgColumnChanged, 'protocol');
   const insertViolation =
     `NEW."ecnInId" IS NULL OR NOT ${pgEcnAttachable('NEW."ecnInId"')} OR ${lineOwnerViolation} OR ${groupOwnerViolation} OR ` +
     `NEW."effectiveFrom" IS DISTINCT FROM ${derivedFrom} OR NEW."ecnOutId" IS NOT NULL OR NEW."effectiveTo" IS NOT NULL`;
@@ -1781,11 +1734,7 @@ const pgReleasedHeaderMembersFunction = (metadata: EntityMetadata): string[] => 
     `OLD."ecnOutId" IS NULL OR NEW."ecnOutId" IS NOT NULL OR ` +
     `NOT ${pgEcnStateIs('OLD."ecnOutId"', "'draft', 'cancelled'")} OR ` +
     `NEW."effectiveTo" IS NOT NULL OR (${untouchedColumns})`;
-  const draftEditColumns = PG_OCCURRENCE_PROTOCOL_COLUMNS.filter(
-    field => !['qty', 'componentScrap', 'operationSeq', 'jointCostShare'].includes(field)
-  )
-    .map(field => `NEW."${field}" IS DISTINCT FROM OLD."${field}"`)
-    .join(' OR ');
+  const draftEditColumns = occurrenceColumnsChanged(metadata, pgColumnChanged, 'draftEdit');
   const draftEditViolation =
     `OLD."ecnInId" IS NULL OR NOT ${pgEcnStateIs('OLD."ecnInId"', "'draft'")} OR ` +
     `OLD."ecnOutId" IS NOT NULL OR NEW."ecnOutId" IS NOT NULL OR ` +
@@ -1807,7 +1756,7 @@ const pgReleasedHeaderMembersFunction = (metadata: EntityMetadata): string[] => 
     `  END IF;`;
   const functionName = `${metadata.tableName}__released_header_guard`;
   return [
-    `${pgFunctionHeader(metadata, functionName)}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, functionName, body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -1822,15 +1771,15 @@ const pgReleasedHeaderMembersFunction = (metadata: EntityMetadata): string[] => 
  * 发生项区间由 ECN 派生的保存期守卫（PG 侧，与 SQLite 同口径；任何头都生效，AC#5/#15/#16）。
  */
 const pgEcnOccurrenceFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLineOccurrence') return [];
+  if (!isEntity(metadata, BomLineOccurrence)) return [];
   const tableRef = pgTableRef(metadata);
-  const derivedFrom = `(SELECT e."effectiveDate" FROM bom.ecn e WHERE e."id" = NEW."ecnInId")`;
-  const derivedTo = `(SELECT e."effectiveDate" FROM bom.ecn e WHERE e."id" = NEW."ecnOutId")`;
+  const derivedFrom = `(SELECT e."effectiveDate" FROM ${pgTableOf(BomEcn)} e WHERE e."id" = NEW."ecnInId")`;
+  const derivedTo = `(SELECT e."effectiveDate" FROM ${pgTableOf(BomEcn)} e WHERE e."id" = NEW."ecnOutId")`;
   const body =
     `  IF TG_OP = 'INSERT' AND (` +
     `(NEW."ecnInId" IS NOT NULL AND (NOT ${pgEcnAttachable('NEW."ecnInId"')} OR NEW."effectiveFrom" IS DISTINCT FROM ${derivedFrom} OR ` +
-    `(NEW."ecnOutId" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bom.bom_line l JOIN bom.bom_header h ON h."id" = l."headerId" JOIN bom.bom_history_batch b ON b."batchNo" = h."historyBatchNo" WHERE l."id" = NEW."lineId" AND b."state" = 'open')) OR NEW."effectiveTo" IS NOT NULL)) OR ` +
-    `(NEW."ecnInId" IS NULL AND NEW."ecnOutId" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bom.bom_line l JOIN bom.bom_header h ON h."id" = l."headerId" JOIN bom.bom_history_batch b ON b."batchNo" = h."historyBatchNo" WHERE l."id" = NEW."lineId" AND b."state" = 'open'))) THEN\n` +
+    `(NEW."ecnOutId" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ${pgTableOf(BomLine)} l JOIN ${pgTableOf(BomHeader)} h ON h."id" = l."headerId" JOIN ${pgTableOf(BomHistoryBatch)} b ON b."batchNo" = h."historyBatchNo" WHERE l."id" = NEW."lineId" AND b."state" = 'open')) OR NEW."effectiveTo" IS NOT NULL)) OR ` +
+    `(NEW."ecnInId" IS NULL AND NEW."ecnOutId" IS NOT NULL AND NOT EXISTS (SELECT 1 FROM ${pgTableOf(BomLine)} l JOIN ${pgTableOf(BomHeader)} h ON h."id" = l."headerId" JOIN ${pgTableOf(BomHistoryBatch)} b ON b."batchNo" = h."historyBatchNo" WHERE l."id" = NEW."lineId" AND b."state" = 'open'))) THEN\n` +
     `    RAISE EXCEPTION '${WRITE_PROTOCOL('bom_line_occurrence', '发生项区间必须由 ECN 派生（真相源唯一，AC#5）')}';\n` +
     `  END IF;\n` +
     `  IF TG_OP = 'UPDATE' THEN\n` +
@@ -1854,7 +1803,7 @@ const pgEcnOccurrenceFunction = (metadata: EntityMetadata): string[] => {
     `    END IF;\n` +
     `  END IF;`;
   return [
-    `${pgFunctionHeader(metadata, 'bom_line_occurrence__ecn_derive_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_line_occurrence__ecn_derive_guard', body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -1866,18 +1815,29 @@ const pgEcnOccurrenceFunction = (metadata: EntityMetadata): string[] => {
 };
 
 /**
- * 已发布头的字段全拒守卫（PG 侧，US-515 AC#22）。
+ * 已发布头的字段全拒守卫（PG 侧，US-515 AC#22；开启态批次只放行覆盖补丁列，与 SQLite 同口径）。
  */
 const pgReleasedHeaderFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
+  if (!isEntity(metadata, BomHeader)) return [];
   const state = column(metadata, 'state');
+  const lockedChanged = headerLockedColumns(metadata).map(pgColumnChanged).join(' OR ');
+  // routing_id 补丁与发布门同一谓词重验（与 SQLite 同口径、同序）
+  const routing = headerRoutingViolations(pgTableOf);
   const body =
-    `  IF TG_OP = 'UPDATE' AND OLD.${state} = 'released' AND NOT EXISTS (` +
-    `SELECT 1 FROM ${pgNamedTable(metadata, 'bom_history_batch')} b WHERE b."state" = 'open') THEN\n` +
+    `  IF TG_OP = 'UPDATE' AND OLD.${state} = 'released' AND (NOT EXISTS (` +
+    `SELECT 1 FROM ${pgTableOf(BomHistoryBatch)} b WHERE b."state" = 'open') OR ${lockedChanged}) THEN\n` +
     `    RAISE EXCEPTION '${WRITE_PROTOCOL('bom_header', '已发布头字段不可改（改头字段须发布新修订）')}';\n` +
+    `  END IF;\n` +
+    `  IF TG_OP = 'UPDATE' AND OLD.${state} = 'released' AND NEW."routingId" IS DISTINCT FROM OLD."routingId" THEN\n` +
+    `    IF ${routing.unrouted} THEN\n` +
+    `      RAISE EXCEPTION '${UNROUTED_DETACH}';\n` +
+    `    END IF;\n` +
+    `    IF ${routing.seqUncovered} OR ${routing.splitUncovered} THEN\n` +
+    `      RAISE EXCEPTION '${REROUTE_UNCOVERED}';\n` +
+    `    END IF;\n` +
     `  END IF;`;
   return [
-    `${pgFunctionHeader(metadata, 'bom_header__released_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_header__released_guard', body),
     pgCreateTrigger(
       metadata,
       pgTableRef(metadata),
@@ -1890,18 +1850,18 @@ const pgReleasedHeaderFunction = (metadata: EntityMetadata): string[] => {
 
 /**
  * ECN 状态机（US-515 存储层，PG 侧，与 SQLite 同口径）：发布 / 改期 / 取消三种转换，
- * 级联在触发器函数里执行（PGlite 0.5.8 行级触发器内 DML 不触发其他触发器，探针实证；
+ * 级联在触发器函数里执行（级联 DML 照常触发成员表守卫，PGlite 0.5.10 探针实证；
  * RAISE 后级联随语句回滚）。「当日」= `(now() AT TIME ZONE 'UTC')::date`。
  */
 const pgEcnStateMachineFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomEcn') return [];
+  if (!isEntity(metadata, BomEcn)) return [];
   const tableRef = pgTableRef(metadata);
-  const occurrence = pgNamedTable(metadata, 'bom_line_occurrence');
-  const line = pgNamedTable(metadata, 'bom_line');
-  const designator = pgNamedTable(metadata, 'bom_line_designator');
-  const split = pgNamedTable(metadata, 'bom_line_operation_split');
-  const group = pgNamedTable(metadata, 'bom_substitute_group');
-  const batch = pgNamedTable(metadata, 'bom_history_batch');
+  const occurrence = pgTableOf(BomLineOccurrence);
+  const line = pgTableOf(BomLine);
+  const designator = pgTableOf(BomLineDesignator);
+  const split = pgTableOf(BomLineOperationSplit);
+  const group = pgTableOf(BomSubstituteGroup);
+  const batch = pgTableOf(BomHistoryBatch);
   const ecn = tableRef;
   const body = [
     `  IF OLD."state" = 'draft' AND NEW."state" = 'released' THEN`,
@@ -1945,7 +1905,7 @@ const pgEcnStateMachineFunction = (metadata: EntityMetadata): string[] => {
       metadata,
       'OLD',
       'CASE WHEN NEW."effectiveDate" < OLD."effectiveDate" THEN NEW."effectiveDate" ELSE OLD."effectiveDate" END',
-      'NULL'
+      'OLD."historyBatchNo"'
     ),
     `    RETURN NEW;`,
     `  END IF;`,
@@ -1980,7 +1940,8 @@ const pgEcnStateMachineFunction = (metadata: EntityMetadata): string[] => {
     `    DELETE FROM ${line} WHERE "ecnInId" = OLD."id";`,
     `    DELETE FROM ${group} WHERE "ecnInId" = OLD."id";`,
     `    UPDATE ${occurrence} SET "ecnOutId" = NULL, "effectiveTo" = NULL WHERE "ecnOutId" = OLD."id";`,
-    ...pgEcnProjectionChecks(metadata, 'OLD', 'OLD."effectiveDate"', 'NULL'),
+    // 历史装载豁免与发布同口径：按目标 ECN 装载时的批次号判定
+    ...pgEcnProjectionChecks(metadata, 'OLD', 'OLD."effectiveDate"', 'OLD."historyBatchNo"'),
     `    RETURN NEW;`,
     `  END IF;`,
     `  IF (OLD."state" = 'released' AND NEW."state" = 'draft') OR OLD."state" = 'cancelled' THEN`,
@@ -1995,8 +1956,54 @@ const pgEcnStateMachineFunction = (metadata: EntityMetadata): string[] => {
     `  END IF;`
   ].join('\n');
   return [
-    `${pgFunctionHeader(metadata, 'ecn__state_machine')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'ecn__state_machine', body),
     pgCreateTrigger(metadata, tableRef, 'ecn__state_machine_trg', 'AFTER UPDATE', 'ecn__state_machine')
+  ];
+};
+
+/** 定点整数（10⁹ 为 1）还原规范串（PG 侧，与 {@link sqliteFixedText} 同口径）。 */
+const pgFixedText = (total: string): string =>
+  `CASE WHEN length(${total}::text) > 9` +
+  ` THEN left(${total}::text, length(${total}::text) - 9) || '.' || right(${total}::text, 9)` +
+  ` ELSE '0.' || right('000000000' || ${total}::text, 9) END`;
+
+/** 一个校验一个 DECLARE 块：`SELECT ... INTO msg` 命中即 `RAISE EXCEPTION '%', msg`。 */
+const pgRaiseBlock = (violation: string): string =>
+  `    DECLARE msg text;\n    BEGIN\n      ${violation} INTO msg;\n      IF msg IS NOT NULL THEN\n        RAISE EXCEPTION '%', msg;\n      END IF;\n    END;`;
+
+const PG_SLICE: SliceDialect = {
+  name: column => column,
+  integer: expression => `(${expression})::bigint`,
+  text: expression => `${expression}::text`,
+  fixedText: total => pgFixedText(total)
+};
+
+/**
+ * 替代组切片校验的 PG 组装（{@link substituteSliceQueries}，与 SQLite 同一份切片与 HAVING 体）：
+ * 违约行查进变量后 RAISE。
+ *
+ * @param metadata - 任一 BOM 实体元数据（取命名空间）
+ * @param skip - 整体跳过条件（历史装载；无则 `'FALSE'`）
+ * @returns plpgsql 语句，依次校验 primary / priority / proportional
+ */
+const pgSubstituteSliceChecks = (
+  metadata: EntityMetadata,
+  members: string,
+  startDate: string | null,
+  subject: string,
+  skip: string
+): string[] => {
+  const group = pgTableOf(BomSubstituteGroup);
+  const { cte, checks } = substituteSliceQueries(PG_SLICE, group, members, startDate);
+  return [
+    `    IF NOT (${skip}) THEN`,
+    ...checks.map(({ detail, suffix, violations }) =>
+      pgRaiseBlock(
+        `${cte} SELECT '${PUBLISH_VALIDATION(subject, detail)}' || g."code" || ':' || bad.p::text${suffix}` +
+          ` FROM (${violations} LIMIT 1) bad JOIN ${group} g ON g."id" = bad.gid`
+      )
+    ),
+    `    END IF;`
   ];
 };
 
@@ -2014,15 +2021,13 @@ const pgEcnProjectionChecks = (
   startDate: string,
   historyBatchNo: string
 ): string[] => {
-  void metadata;
-  const occurrence = pgNamedTable(metadata, 'bom_line_occurrence');
-  const line = pgNamedTable(metadata, 'bom_line');
-  const header = pgNamedTable(metadata, 'bom_header');
-  const ecn = pgNamedTable(metadata, 'ecn');
-  const group = pgNamedTable(metadata, 'bom_substitute_group');
-  const designator = pgNamedTable(metadata, 'bom_line_designator');
-  const split = pgNamedTable(metadata, 'bom_line_operation_split');
-  const batch = pgNamedTable(metadata, 'bom_history_batch');
+  const occurrence = pgTableOf(BomLineOccurrence);
+  const line = pgTableOf(BomLine);
+  const header = pgTableOf(BomHeader);
+  const ecn = pgTableOf(BomEcn);
+  const designator = pgTableOf(BomLineDesignator);
+  const split = pgTableOf(BomLineOperationSplit);
+  const batch = pgTableOf(BomHistoryBatch);
 
   const historical =
     historyBatchNo !== 'NULL' ?
@@ -2035,36 +2040,19 @@ const pgEcnProjectionChecks = (
     `CASE WHEN ${alias}."ecnOutId" IS NULL OR ${alias}."ecnOutId" = ${target}."id" OR ` +
     `EXISTS (SELECT 1 FROM ${ecn} e WHERE e."id" = ${alias}."ecnOutId" AND e."state" = 'released') ` +
     `THEN ${alias}."effectiveTo" ELSE NULL END`;
-  const fixedProb = `(substr(a."prob" || '000000000', 3, 9))::bigint`;
-  const totalText = (total: string): string =>
-    `CASE WHEN length(${total}::text) > 9` +
-    ` THEN left(${total}::text, length(${total}::text) - 9) || '.' || right('000000000' || ${total}::text, 9)` +
-    ` ELSE '0.' || right('000000000' || ${total}::text, 9) END`;
-
-  const membersCte = (start: string): string =>
-    `WITH members AS (` +
-    `SELECT m."id" AS mid, m."substituteGroupId" AS gid, m."effectiveFrom" AS f,` +
-    ` ${trustedTo('m')} AS t, m."substituteRole" AS role, m."substitutePriority" AS prio, m."usageProbability" AS prob` +
+  // 替代组成员（投影 + 采信区间 + 已发布头）
+  const members =
+    `SELECT m."substituteGroupId" AS gid, m."effectiveFrom" AS f, ${trustedTo('m')} AS t,` +
+    ` m."substituteRole" AS role, m."substitutePriority" AS prio, m."usageProbability" AS prob` +
     ` FROM ${occurrence} m JOIN ${line} l ON l."id" = m."lineId" JOIN ${header} h ON h."id" = l."headerId"` +
-    ` WHERE h."state" = 'released' AND m."substituteGroupId" IS NOT NULL AND ${visible('m')}` +
-    `), points AS (` +
-    `SELECT ${start} AS p` +
-    ` UNION SELECT DISTINCT m.f FROM members m WHERE m.f > ${start}` +
-    ` UNION SELECT DISTINCT m.t FROM members m WHERE m.t > ${start}` +
-    `), active AS (` +
-    `SELECT a.gid, po.p, a.role, a.prio, a.prob FROM members a JOIN points po ON a.f <= po.p AND (a.t IS NULL OR a.t > po.p)` +
-    `)`;
-
-  // 每个校验一个 DECLARE 块：SELECT ... INTO msg → RAISE EXCEPTION '%', msg
-  const checkBlock = (violation: string): string =>
-    `    DECLARE msg text;\n    BEGIN\n      ${violation} INTO msg;\n      IF msg IS NOT NULL THEN\n        RAISE EXCEPTION '%', msg;\n      END IF;\n    END;`;
+    ` WHERE h."state" = 'released' AND m."substituteGroupId" IS NOT NULL AND ${visible('m')}`;
 
   const checks: string[] = buildPgCoproductProjectionChecks(metadata, target, startDate, historyBatchNo);
 
   // 位号计数（目标 ECN 引入的 managed 行）
   checks.push(
     `    IF NOT (${historical}) THEN`,
-    checkBlock(
+    pgRaiseBlock(
       `SELECT '${PUBLISH_VALIDATION('ecn', '位号计数违约：')}' || occ."id" || ':位号数' || ` +
         `(SELECT COUNT(*) FROM ${designator} d WHERE d."occurrenceId" = occ."id") || ':qty' || occ."qty"` +
         ` FROM ${occurrence} occ JOIN ${line} l ON l."id" = occ."lineId"` +
@@ -2075,60 +2063,26 @@ const pgEcnProjectionChecks = (
     `    END IF;`
   );
 
-  // 分摊合计（目标 ECN 引入的发生项）
+  // 分摊合计（目标 ECN 引入的发生项；合计还原走统一定点格式）
+  const splitTotal = `SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::bigint)`;
   checks.push(
     `    IF NOT (${historical}) THEN`,
-    checkBlock(
-      `SELECT '${PUBLISH_VALIDATION('ecn', '投料分摊合计 ≠ 1：')}' || s."occurrenceId" || ':' || ` +
-        `CASE WHEN length(SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::bigint)::text) > 9` +
-        ` THEN left(SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::bigint)::text, length(SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::bigint)::text) - 9) || '.' || right(SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::bigint)::text, 9)` +
-        ` ELSE '0.' || right(SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::bigint)::text, 9) END` +
+    pgRaiseBlock(
+      `SELECT '${PUBLISH_VALIDATION('ecn', '投料分摊合计 ≠ 1：')}' || s."occurrenceId" || ':' || ${pgFixedText(splitTotal)}` +
         ` FROM ${split} s JOIN ${occurrence} o ON o."id" = s."occurrenceId"` +
         ` WHERE o."ecnInId" = ${target}."id"` +
-        ` GROUP BY s."occurrenceId" HAVING SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::bigint) <> 1000000000 LIMIT 1`
+        ` GROUP BY s."occurrenceId" HAVING ${splitTotal} <> 1000000000 LIMIT 1`
     ),
     `    END IF;`
   );
 
-  // 替代组：primary / priority / proportional（检查点切片）
-  checks.push(
-    `    IF NOT (${historical}) THEN`,
-    checkBlock(
-      `${membersCte(startDate)}` +
-        ` SELECT '${PUBLISH_VALIDATION('ecn', '替代组切片缺 primary 或不止一个 primary：')}' || g."code" || ':' || bad.p::text` +
-        ` FROM (SELECT a.gid, a.p FROM active a` +
-        ` GROUP BY a.gid, a.p HAVING COUNT(*) > 0 AND SUM(CASE WHEN a.role = 'primary' THEN 1 ELSE 0 END) <> 1 LIMIT 1) bad` +
-        ` JOIN ${group} g ON g."id" = bad.gid`
-    ),
-    `    END IF;`,
-    `    IF NOT (${historical}) THEN`,
-    checkBlock(
-      `${membersCte(startDate)}` +
-        ` SELECT '${PUBLISH_VALIDATION('ecn', 'priority 组切片优先级并列：')}' || g."code" || ':' || bad.p::text || ':并列' || bad.dup::text` +
-        ` FROM (SELECT a.gid, a.p, COUNT(*) - COUNT(DISTINCT a.prio) - SUM(CASE WHEN a.prio IS NULL THEN 1 ELSE 0 END) AS dup` +
-        ` FROM active a GROUP BY a.gid, a.p` +
-        ` HAVING COUNT(*) > 0 AND (SELECT g."strategy" FROM ${group} g WHERE g."id" = a.gid) = 'priority'` +
-        ` AND COUNT(*) <> COUNT(DISTINCT a.prio) + SUM(CASE WHEN a.prio IS NULL THEN 1 ELSE 0 END) LIMIT 1) bad` +
-        ` JOIN ${group} g ON g."id" = bad.gid`
-    ),
-    `    END IF;`,
-    `    IF NOT (${historical}) THEN`,
-    checkBlock(
-      `${membersCte(startDate)}` +
-        ` SELECT '${PUBLISH_VALIDATION('ecn', '替代组概率合计 ≠ 1：')}' || g."code" || ':' || bad.p::text || ':' || ${totalText('bad.total')}` +
-        ` FROM (SELECT a.gid, a.p, SUM(${fixedProb}) AS total FROM active a` +
-        ` GROUP BY a.gid, a.p` +
-        ` HAVING COUNT(*) > 0 AND (SELECT g."strategy" FROM ${group} g WHERE g."id" = a.gid) = 'proportional'` +
-        ` AND SUM(${fixedProb}) <> 1000000000 LIMIT 1) bad` +
-        ` JOIN ${group} g ON g."id" = bad.gid`
-    ),
-    `    END IF;`
-  );
+  // 替代组：检查点切片聚合（与头发布同一口径）
+  checks.push(...pgSubstituteSliceChecks(metadata, members, startDate, 'ecn', historical));
 
   // 阶梯：投影成员两两相交
   checks.push(
     `    IF NOT (${historical}) THEN`,
-    checkBlock(
+    pgRaiseBlock(
       `SELECT '${PUBLISH_VALIDATION('ecn', '阶梯切片重叠：')}' || a."tierGroupNo" || ':' || a."id" || ':' || b."id" || ':日期段与批量段同时相交'` +
         ` FROM ${occurrence} a JOIN ${line} la ON la."id" = a."lineId" JOIN ${header} ha ON ha."id" = la."headerId"` +
         ` JOIN ${occurrence} b ON b."id" <> a."id" AND b."tierGroupNo" = a."tierGroupNo"` +
@@ -2145,41 +2099,22 @@ const pgEcnProjectionChecks = (
   return checks;
 };
 
-const PG_CANONICAL_RE = `'^(0|[1-9][0-9]*)(\\.[0-9]*[1-9])?$'`;
-
-/** PG 侧格式触发器兜底的十进制列（与 SQLite 侧同清单）。 */
-const PG_DECIMAL_FORMAT_COLUMNS: { entity: string; field: string; nullable: boolean }[] = [
-  { entity: 'BomLineOccurrence', field: 'qty', nullable: true },
-  { entity: 'BomLineOccurrence', field: 'componentScrap', nullable: false },
-  { entity: 'BomLineOccurrence', field: 'componentScrapFixed', nullable: false },
-  { entity: 'BomLineOccurrence', field: 'lotsizeFrom', nullable: true },
-  { entity: 'BomLineOccurrence', field: 'lotsizeTo', nullable: true },
-  { entity: 'BomLineOccurrence', field: 'uomConversion', nullable: true },
-  { entity: 'BomHeader', field: 'baseQty', nullable: false },
-  { entity: 'BomHeader', field: 'assemblyScrap', nullable: false },
-  { entity: 'BomRoutingOperation', field: 'setupTime', nullable: false },
-  { entity: 'BomRoutingOperation', field: 'runTime', nullable: false },
-  { entity: 'BomRoutingOperation', field: 'fixedTime', nullable: false },
-  { entity: 'BomWorkCenter', field: 'overheadRate', nullable: true },
-  { entity: 'BomHeader', field: 'costLotQty', nullable: true },
-  { entity: 'BomItem', field: 'unitPrice', nullable: true },
-  { entity: 'BomItem', field: 'creditPrice', nullable: true }
-];
+const PG_CANONICAL_RE = `'${DECIMAL_CANONICAL_PATTERN}'`;
 
 const pgDecimalFormatFunction = (metadata: EntityMetadata): string[] => {
-  if (!['BomLineOccurrence', 'BomHeader', 'BomRoutingOperation', 'BomWorkCenter', 'BomItem'].includes(metadata.name))
-    return [];
   const tableRef = pgTableRef(metadata);
   const guards: string[] = [];
-  for (const { entity, field, nullable } of PG_DECIMAL_FORMAT_COLUMNS) {
-    if (entity !== metadata.name) continue;
+  for (const { field, nullable } of decimalFormatColumns(metadata)) {
     const violation =
       nullable ?
         `NEW."${field}" IS NOT NULL AND NEW."${field}" !~ ${PG_CANONICAL_RE}`
       : `NEW."${field}" !~ ${PG_CANONICAL_RE}`;
     guards.push(`  IF ${violation} THEN\n    RAISE EXCEPTION '${DECIMAL_FORMAT(field)}';\n  END IF;`);
   }
-  if (metadata.name === 'BomHeader') {
+  for (const { field, message } of positiveColumns(metadata)) {
+    guards.push(`  IF NEW."${field}" = '0' THEN\n    RAISE EXCEPTION '${message}';\n  END IF;`);
+  }
+  if (isEntity(metadata, BomHeader)) {
     guards.push(
       `  IF NEW."assemblyScrapConvention" = 'yield' AND NEW."assemblyScrap" <> '0' AND left(NEW."assemblyScrap", 2) <> '0.' THEN`
     );
@@ -2187,7 +2122,7 @@ const pgDecimalFormatFunction = (metadata: EntityMetadata): string[] => {
       `    RAISE EXCEPTION '${DECIMAL_FORMAT('assemblyScrap', '良率制损耗必须在 [0,1)（s = 1 拒绝）')}';\n  END IF;`
     );
   }
-  if (metadata.name === 'BomLineOccurrence') {
+  if (isEntity(metadata, BomLineOccurrence)) {
     guards.push(
       `  IF NEW."componentScrapConvention" = 'yield' AND NEW."componentScrap" <> '0' AND left(NEW."componentScrap", 2) <> '0.' THEN`
     );
@@ -2213,7 +2148,7 @@ const pgDecimalFormatFunction = (metadata: EntityMetadata): string[] => {
   if (guards.length === 0) return [];
   const body = guards.join('\n');
   return [
-    `${pgFunctionHeader(metadata, `${metadata.tableName}__decimal_guard`)}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, `${metadata.tableName}__decimal_guard`, body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -2228,10 +2163,10 @@ const pgDecimalFormatFunction = (metadata: EntityMetadata): string[] => {
  * 头发布转移的阶梯切片校验（PG 侧，与 SQLite 同口径；批量比较 `::numeric`）。
  */
 const pgTierPublishFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
+  if (!isEntity(metadata, BomHeader)) return [];
   const tableRef = pgTableRef(metadata);
-  const occurrence = pgNamedTable(metadata, 'bom_line_occurrence');
-  const line = pgNamedTable(metadata, 'bom_line');
+  const occurrence = pgTableOf(BomLineOccurrence);
+  const line = pgTableOf(BomLine);
   const overlap = (a: string, b: string, suffix: string): string =>
     `(${a}."${suffix}To" IS NULL OR CAST(${b}."${suffix}From" AS numeric) < CAST(${a}."${suffix}To" AS numeric)) AND ` +
     `(${b}."${suffix}To" IS NULL OR CAST(${a}."${suffix}From" AS numeric) < CAST(${b}."${suffix}To" AS numeric))`;
@@ -2257,7 +2192,7 @@ const pgTierPublishFunction = (metadata: EntityMetadata): string[] => {
     `      IF violation IS NOT NULL THEN\n        RAISE EXCEPTION '%', violation;\n      END IF;\n` +
     `    END;\n  END IF;`;
   return [
-    `${pgFunctionHeader(metadata, 'bom_header__tier_publish_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_header__tier_publish_guard', body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -2271,11 +2206,11 @@ const pgTierPublishFunction = (metadata: EntityMetadata): string[] => {
  * 位号的已发布头协议（PG 侧，US-515 矩阵形态：增删仅放行所属发生项挂 draft/cancelled ECN）。
  */
 const pgDesignatorReleasedFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomLineDesignator') return [];
+  if (!isEntity(metadata, BomLineDesignator)) return [];
   const tableRef = pgTableRef(metadata);
-  const occurrence = pgNamedTable(metadata, 'bom_line_occurrence');
-  const line = pgNamedTable(metadata, 'bom_line');
-  const header = pgNamedTable(metadata, 'bom_header');
+  const occurrence = pgTableOf(BomLineOccurrence);
+  const line = pgTableOf(BomLine);
+  const header = pgTableOf(BomHeader);
   const message = WRITE_PROTOCOL(metadata.tableName, '已发布头的位号仅放行所属发生项挂 draft/cancelled ECN 的增删');
   // DELETE 触发器里 NEW 未赋值：按 TG_OP 选行（行/发生项守卫的同款先例）
   const owner = `CASE WHEN TG_OP = 'DELETE' THEN OLD."occurrenceId" ELSE NEW."occurrenceId" END`;
@@ -2292,7 +2227,7 @@ const pgDesignatorReleasedFunction = (metadata: EntityMetadata): string[] => {
     `    RAISE EXCEPTION '${message}';\n` +
     `  END IF;`;
   return [
-    `${pgFunctionHeader(metadata, 'bom_line_designator__released_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_line_designator__released_guard', body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -2307,11 +2242,11 @@ const pgDesignatorReleasedFunction = (metadata: EntityMetadata): string[] => {
  * 位号计数发布校验（PG 侧，与 SQLite 同口径；整数性由逐字节判定保证 `::integer` 安全）。
  */
 const pgDesignatorCountFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
+  if (!isEntity(metadata, BomHeader)) return [];
   const tableRef = pgTableRef(metadata);
-  const occurrence = pgNamedTable(metadata, 'bom_line_occurrence');
-  const designator = pgNamedTable(metadata, 'bom_line_designator');
-  const line = pgNamedTable(metadata, 'bom_line');
+  const occurrence = pgTableOf(BomLineOccurrence);
+  const designator = pgTableOf(BomLineDesignator);
+  const line = pgTableOf(BomLine);
   const count = `(SELECT COUNT(*) FROM ${designator} d WHERE d."occurrenceId" = occ."id")`;
   const expected = `CASE WHEN occ."qty" IS NULL OR strpos(occ."qty", '.') > 0 THEN -1 ELSE occ."qty"::integer END`;
   const violation =
@@ -2326,7 +2261,7 @@ const pgDesignatorCountFunction = (metadata: EntityMetadata): string[] => {
     `      IF violation IS NOT NULL THEN\n        RAISE EXCEPTION '%', violation;\n      END IF;\n` +
     `    END;\n  END IF;`;
   return [
-    `${pgFunctionHeader(metadata, 'bom_header__designator_publish_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_header__designator_publish_guard', body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -2336,18 +2271,18 @@ const pgDesignatorCountFunction = (metadata: EntityMetadata): string[] => {
     )
   ];
 };
-// 位号级联不落 PG 触发器：PGlite 0.5.8 行级触发器内 DML 不触发（探针实证），
-// 级联由 BomRepository.remove 应用层完成（两后端一致）
+// 位号 / 分摊行随发生项删除：两后端都由实体声明的外键 ON DELETE CASCADE 完成（PGlite 0.5.10
+// 探针实证生效；SQLite 各适配器连接即 foreign_keys = ON），不另装级联触发器
 /**
  * by_product 子件不得是头父件（PG 侧，同 SQLite 口径）。
  */
 const pgByProductFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
+  if (!isEntity(metadata, BomHeader)) return [];
   const tableRef = pgTableRef(metadata);
-  const occurrence = pgNamedTable(metadata, 'bom_line_occurrence');
-  const line = pgNamedTable(metadata, 'bom_line');
-  const header = pgNamedTable(metadata, 'bom_header');
-  const revision = pgNamedTable(metadata, 'item_revision');
+  const occurrence = pgTableOf(BomLineOccurrence);
+  const line = pgTableOf(BomLine);
+  const header = pgTableOf(BomHeader);
+  const revision = pgTableOf(BomItemRevision);
   const message = PUBLISH_VALIDATION('bom_header', 'by_product 行的子件不得是头父件本身（主产物就是头父件）');
   const body =
     `  IF OLD."state" = 'draft' AND NEW."state" = 'released' AND EXISTS (` +
@@ -2358,7 +2293,7 @@ const pgByProductFunction = (metadata: EntityMetadata): string[] => {
     ` WHERE l."headerId" = NEW."id" AND occ."flowDirection" = 'by_product' AND occ."childItemId" = r."itemId"` +
     `) THEN\n    RAISE EXCEPTION '${message}';\n  END IF;`;
   return [
-    `${pgFunctionHeader(metadata, 'bom_header__by_product_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_header__by_product_guard', body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -2373,10 +2308,10 @@ const pgByProductFunction = (metadata: EntityMetadata): string[] => {
  */
 const pgSubstituteGuards = (metadata: EntityMetadata): string[] => {
   const statements: string[] = [];
-  if (metadata.name === 'BomLineOccurrence') {
+  if (isEntity(metadata, BomLineOccurrence)) {
     const tableRef = pgTableRef(metadata);
-    const group = pgNamedTable(metadata, 'bom_substitute_group');
-    const line = pgNamedTable(metadata, 'bom_line');
+    const group = pgTableOf(BomSubstituteGroup);
+    const line = pgTableOf(BomLine);
     const probabilityMessage = DECIMAL_FORMAT('usageProbability', '替代概率限 [0,1]、小数至多 9 位');
     const body =
       `  IF NEW."usageProbability" IS NOT NULL AND NOT (` +
@@ -2386,7 +2321,7 @@ const pgSubstituteGuards = (metadata: EntityMetadata): string[] => {
       `  IF EXISTS (SELECT 1 FROM ${group} g JOIN ${line} l ON l."id" = NEW."lineId" WHERE g."id" = NEW."substituteGroupId" AND g."headerId" <> l."headerId") THEN\n` +
       `    RAISE EXCEPTION '${WRITE_PROTOCOL('bom_line_occurrence', '替代组成员必须与组同属一张头')}';\n  END IF;`;
     statements.push(
-      `${pgFunctionHeader(metadata, 'bom_line_occurrence__substitute_guard')}\n${body}${pgFunctionFooter}`,
+      pgTriggerFunction(metadata, 'bom_line_occurrence__substitute_guard', body),
       pgCreateTrigger(
         metadata,
         tableRef,
@@ -2396,9 +2331,9 @@ const pgSubstituteGuards = (metadata: EntityMetadata): string[] => {
       )
     );
   }
-  if (metadata.name === 'BomSubstituteGroup') {
+  if (isEntity(metadata, BomSubstituteGroup)) {
     const tableRef = pgTableRef(metadata);
-    const header = pgNamedTable(metadata, 'bom_header');
+    const header = pgTableOf(BomHeader);
     const message = WRITE_PROTOCOL(
       metadata.tableName,
       '已发布头的替代组仅放行挂 draft ECN 的插入与挂 draft/cancelled ECN 的删除（组属性不可改，改策略即由 ECN 新建一组）'
@@ -2415,7 +2350,7 @@ const pgSubstituteGuards = (metadata: EntityMetadata): string[] => {
       `    RAISE EXCEPTION '${message}';\n` +
       `  END IF;`;
     statements.push(
-      `${pgFunctionHeader(metadata, 'bom_substitute_group__released_guard')}\n${body}${pgFunctionFooter}`,
+      pgTriggerFunction(metadata, 'bom_substitute_group__released_guard', body),
       pgCreateTrigger(
         metadata,
         tableRef,
@@ -2429,54 +2364,31 @@ const pgSubstituteGuards = (metadata: EntityMetadata): string[] => {
 };
 
 /**
- * 替代组发布转移聚合校验（PG 侧，与 SQLite 同口径；定点整数 10⁹ 比较）。
+ * 替代组发布转移聚合校验（PG 侧，与 SQLite 同口径）：零成员或从无 primary 的组拒绝，
+ * 其余按原子切片校验（{@link pgSubstituteSliceChecks}，与 ECN 投影同一口径）。
  */
 const pgSubstitutePublishFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomHeader') return [];
+  if (!isEntity(metadata, BomHeader)) return [];
   const tableRef = pgTableRef(metadata);
-  const group = pgNamedTable(metadata, 'bom_substitute_group');
-  const member = pgNamedTable(metadata, 'bom_line_occurrence');
-  const dateOverlap = (a: string, b: string): string =>
-    `(${a}."effectiveTo" IS NULL OR ${b}."effectiveFrom" < ${a}."effectiveTo") AND ` +
-    `(${b}."effectiveTo" IS NULL OR ${a}."effectiveFrom" < ${b}."effectiveTo")`;
-  const groupIds = `SELECT g."id" FROM ${group} g WHERE g."headerId" = NEW."id"`;
-  // 定点整数还原规范串（与 SQLite 同口径）
-  const totalExpr =
-    `(SELECT CASE WHEN length(t."total"::text) > 9` +
-    ` THEN left(t."total"::text, length(t."total"::text) - 9) || '.' || right('000000000' || t."total"::text, 9)` +
-    ` ELSE '0.' || right('000000000' || t."total"::text, 9) END` +
-    ` FROM (SELECT m."substituteGroupId", m."effectiveFrom", m."effectiveTo",` +
-    ` SUM(CASE WHEN m."usageProbability" IS NULL THEN 0 ELSE (substr(m."usageProbability" || '000000000', 3, 9))::integer END) AS "total"` +
-    ` FROM ${member} m JOIN ${group} g ON g."id" = m."substituteGroupId"` +
-    ` WHERE g."headerId" = NEW."id" AND g."strategy" = 'proportional'` +
-    ` GROUP BY m."substituteGroupId", m."effectiveFrom", m."effectiveTo"` +
-    ` HAVING SUM(CASE WHEN m."usageProbability" IS NULL THEN 0 ELSE (substr(m."usageProbability" || '000000000', 3, 9))::integer END) <> 1000000000` +
-    ` LIMIT 1) t)`;
-  const body =
-    `  IF OLD."state" = 'draft' AND NEW."state" = 'released' THEN\n` +
-    `    DECLARE violation text;\n    BEGIN\n` +
-    `      SELECT '${PUBLISH_VALIDATION('bom_header', '替代组零成员或缺 primary')}' INTO violation` +
-    `        WHERE EXISTS (SELECT 1 FROM ${group} g WHERE g."headerId" = NEW."id" AND (` +
-    `          NOT EXISTS (SELECT 1 FROM ${member} m WHERE m."substituteGroupId" = g."id") OR ` +
-    `          NOT EXISTS (SELECT 1 FROM ${member} m WHERE m."substituteGroupId" = g."id" AND m."substituteRole" = 'primary')));\n` +
-    `      IF violation IS NULL THEN\n` +
-    `        SELECT '${PUBLISH_VALIDATION('bom_header', '替代组同一切片出现两个 primary')}' INTO violation` +
-    `          WHERE EXISTS (SELECT 1 FROM ${member} a JOIN ${member} b ON b."id" <> a."id" AND b."substituteGroupId" = a."substituteGroupId" AND b."substituteRole" = 'primary'` +
-    `            WHERE a."substituteRole" = 'primary' AND a."substituteGroupId" IN (${groupIds}) AND ${dateOverlap('a', 'b')});\n` +
-    `      END IF;\n` +
-    `      IF violation IS NULL THEN\n` +
-    `        SELECT '${PUBLISH_VALIDATION('bom_header', 'priority 组优先级并列')}' INTO violation` +
-    `          WHERE EXISTS (SELECT 1 FROM ${member} a JOIN ${member} b ON b."id" <> a."id" AND b."substituteGroupId" = a."substituteGroupId" AND b."substitutePriority" = a."substitutePriority"` +
-    `            JOIN ${group} g ON g."id" = a."substituteGroupId"` +
-    `            WHERE g."headerId" = NEW."id" AND g."strategy" = 'priority' AND a."substitutePriority" IS NOT NULL AND ${dateOverlap('a', 'b')});\n` +
-    `      END IF;\n` +
-    `      IF violation IS NULL THEN\n` +
-    `        SELECT '${PUBLISH_VALIDATION('bom_header', '替代组概率合计 ≠ 1：')}' || ${totalExpr} INTO violation;\n` +
-    `      END IF;\n` +
-    `      IF violation IS NOT NULL THEN\n        RAISE EXCEPTION '%', violation;\n      END IF;\n` +
-    `    END;\n  END IF;`;
+  const group = pgTableOf(BomSubstituteGroup);
+  const member = pgTableOf(BomLineOccurrence);
+  const hasMember = (condition: string): string =>
+    `EXISTS (SELECT 1 FROM ${member} m WHERE m."substituteGroupId" = g."id"${condition})`;
+  const members =
+    `SELECT m."substituteGroupId" AS gid, m."effectiveFrom" AS f, m."effectiveTo" AS t,` +
+    ` m."substituteRole" AS role, m."substitutePriority" AS prio, m."usageProbability" AS prob` +
+    ` FROM ${member} m JOIN ${group} g ON g."id" = m."substituteGroupId" WHERE g."headerId" = NEW."id"`;
+  const body = [
+    `  IF OLD."state" = 'draft' AND NEW."state" = 'released' THEN`,
+    `    IF EXISTS (SELECT 1 FROM ${group} g WHERE g."headerId" = NEW."id" AND ` +
+      `(NOT ${hasMember('')} OR NOT ${hasMember(` AND m."substituteRole" = 'primary'`)})) THEN`,
+    `      RAISE EXCEPTION '${PUBLISH_VALIDATION('bom_header', '替代组零成员或缺 primary')}';`,
+    `    END IF;`,
+    ...pgSubstituteSliceChecks(metadata, members, null, 'bom_header', 'FALSE'),
+    `  END IF;`
+  ].join('\n');
   return [
-    `${pgFunctionHeader(metadata, 'bom_header__substitute_publish_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_header__substitute_publish_guard', body),
     pgCreateTrigger(
       metadata,
       tableRef,
@@ -2491,10 +2403,10 @@ const pgSubstitutePublishFunction = (metadata: EntityMetadata): string[] => {
  */
 const pgRoutingGuards = (metadata: EntityMetadata): string[] => {
   const statements: string[] = [];
-  if (metadata.name === 'BomLineOperationSplit') {
+  if (isEntity(metadata, BomLineOperationSplit)) {
     const tableRef = pgTableRef(metadata);
     const message = DECIMAL_FORMAT('ratio', '分摊比例限 [0,1]、小数至多 9 位');
-    const occurrence = pgNamedTable(metadata, 'bom_line_occurrence');
+    const occurrence = pgTableOf(BomLineOccurrence);
     const body =
       `  IF NOT (NEW."ratio" = '0' OR NEW."ratio" = '1' OR (left(NEW."ratio", 2) = '0.' AND length(NEW."ratio") <= 11)) THEN\n` +
       `    RAISE EXCEPTION '${message}';\n  END IF;\n` +
@@ -2502,7 +2414,7 @@ const pgRoutingGuards = (metadata: EntityMetadata): string[] => {
       `  IF EXISTS (SELECT 1 FROM ${occurrence} occ WHERE occ."id" = NEW."occurrenceId" AND occ."operationSeq" IS NOT NULL) THEN\n` +
       `    RAISE EXCEPTION '${WRITE_PROTOCOL('bom_line_operation_split', '行既有 operation_seq 又有分摊行（两种表达互斥）')}';\n  END IF;`;
     statements.push(
-      `${pgFunctionHeader(metadata, 'bom_line_operation_split__ratio_guard')}\n${body}${pgFunctionFooter}`,
+      pgTriggerFunction(metadata, 'bom_line_operation_split__ratio_guard', body),
       pgCreateTrigger(
         metadata,
         tableRef,
@@ -2512,8 +2424,8 @@ const pgRoutingGuards = (metadata: EntityMetadata): string[] => {
       )
     );
     // US-515 矩阵：已发布头的分摊行仅放行所属发生项挂 draft（DELETE 另含 cancelled）ECN 的增删
-    const line = pgNamedTable(metadata, 'bom_line');
-    const header = pgNamedTable(metadata, 'bom_header');
+    const line = pgTableOf(BomLine);
+    const header = pgTableOf(BomHeader);
     const protocolMessage = WRITE_PROTOCOL(
       'bom_line_operation_split',
       '已发布头的分摊行仅放行所属发生项挂 draft/cancelled ECN 的增删'
@@ -2524,6 +2436,9 @@ const pgRoutingGuards = (metadata: EntityMetadata): string[] => {
       `  IF TG_OP = 'INSERT' AND ${releasedJoin} AND NOT (EXISTS (SELECT 1 FROM ${occurrence} occ WHERE occ."id" = NEW."occurrenceId" AND ${pgEcnAttachable('occ."ecnInId"')})) THEN\n` +
       `    RAISE EXCEPTION '${protocolMessage}';\n` +
       `  END IF;\n` +
+      `  IF TG_OP = 'INSERT' AND ${releasedUnroutedHeader(pgTableOf, 'split')} THEN\n` +
+      `    RAISE EXCEPTION '${UNROUTED_SPLIT}';\n` +
+      `  END IF;\n` +
       `  IF TG_OP = 'UPDATE' AND ${releasedJoin} THEN\n` +
       `    RAISE EXCEPTION '${protocolMessage}';\n` +
       `  END IF;\n` +
@@ -2532,7 +2447,7 @@ const pgRoutingGuards = (metadata: EntityMetadata): string[] => {
       `    RAISE EXCEPTION '${protocolMessage}';\n` +
       `  END IF;`;
     statements.push(
-      `${pgFunctionHeader(metadata, 'bom_line_operation_split__released_guard')}\n${protocolBody}${pgFunctionFooter}`,
+      pgTriggerFunction(metadata, 'bom_line_operation_split__released_guard', protocolBody),
       pgCreateTrigger(
         metadata,
         tableRef,
@@ -2543,20 +2458,28 @@ const pgRoutingGuards = (metadata: EntityMetadata): string[] => {
     );
   }
   // US-520 AC#5/#7：行的 operation_seq 保存期校验
-  if (metadata.name === 'BomLineOccurrence') {
+  if (isEntity(metadata, BomLineOccurrence)) {
     const tableRef = pgTableRef(metadata);
-    const line = pgNamedTable(metadata, 'bom_line');
-    const header = pgNamedTable(metadata, 'bom_header');
-    const operation = pgNamedTable(metadata, 'routing_operation');
+    const line = pgTableOf(BomLine);
+    const header = pgTableOf(BomHeader);
+    const operation = pgTableOf(BomRoutingOperation);
+    const split = pgTableOf(BomLineOperationSplit);
     const message = WRITE_PROTOCOL('bom_line_occurrence', '投料工序不属于头选定的路线');
+    // 未挂路线的已发布头：INSERT 带工序即拒，UPDATE 只在改挂工序时拒（与 SQLite 同口径）；
+    // AC#6 互斥的发生项一侧：已有分摊行时不得再挂 operation_seq（与 SQLite 同口径）
+    const attachesSeq = `NEW."operationSeq" IS NOT NULL AND (CASE WHEN TG_OP = 'INSERT' THEN TRUE ELSE NEW."operationSeq" IS DISTINCT FROM OLD."operationSeq" END)`;
     const body =
       `  IF NEW."operationSeq" IS NOT NULL AND EXISTS (` +
       `SELECT 1 FROM ${line} l JOIN ${header} h ON h."id" = l."headerId"` +
       ` WHERE l."id" = NEW."lineId" AND h."routingId" IS NOT NULL` +
       ` AND NOT EXISTS (SELECT 1 FROM ${operation} op WHERE op."routingId" = h."routingId" AND op."operationSeq" = NEW."operationSeq")) THEN\n` +
-      `    RAISE EXCEPTION '${message}';\n  END IF;`;
+      `    RAISE EXCEPTION '${message}';\n  END IF;\n` +
+      `  IF ${attachesSeq} AND ${releasedUnroutedHeader(pgTableOf, 'occurrence')} THEN\n` +
+      `    RAISE EXCEPTION '${UNROUTED_OCCURRENCE}';\n  END IF;\n` +
+      `  IF NEW."operationSeq" IS NOT NULL AND EXISTS (SELECT 1 FROM ${split} s WHERE s."occurrenceId" = NEW."id") THEN\n` +
+      `    RAISE EXCEPTION '${WRITE_PROTOCOL('bom_line_occurrence', '行既有 operation_seq 又有分摊行（两种表达互斥）')}';\n  END IF;`;
     statements.push(
-      `${pgFunctionHeader(metadata, 'bom_line_occurrence__operation_seq_guard')}\n${body}${pgFunctionFooter}`,
+      pgTriggerFunction(metadata, 'bom_line_occurrence__operation_seq_guard', body),
       pgCreateTrigger(
         metadata,
         tableRef,
@@ -2566,59 +2489,71 @@ const pgRoutingGuards = (metadata: EntityMetadata): string[] => {
       )
     );
   }
-  if (metadata.name === 'BomRoutingOperation') {
+  if (isEntity(metadata, BomRoutingOperation)) {
     const tableRef = pgTableRef(metadata);
     const message = DECIMAL_FORMAT('operationScrap', '良率制损耗必须在 [0,1)（s = 1 拒绝）');
     const body =
       `  IF NEW."scrapConvention" = 'yield' AND NEW."operationScrap" <> '0' AND left(NEW."operationScrap", 2) <> '0.' THEN\n` +
       `    RAISE EXCEPTION '${message}';\n  END IF;`;
+    // 已发布头引用的工序键不可改号、移出路线或删除（与 SQLite 同口径）
+    const keyChanged = `(CASE WHEN TG_OP = 'DELETE' THEN TRUE ELSE NEW."routingId" IS DISTINCT FROM OLD."routingId" OR NEW."operationSeq" IS DISTINCT FROM OLD."operationSeq" END)`;
+    const referencedBody =
+      `  IF ${keyChanged} AND (${releasedOperationReferenced(pgTableOf)}) THEN\n` +
+      `    RAISE EXCEPTION '${OPERATION_REFERENCED}';\n  END IF;`;
     statements.push(
-      `${pgFunctionHeader(metadata, 'bom_routing_operation__scrap_guard')}\n${body}${pgFunctionFooter}`,
+      pgTriggerFunction(metadata, 'bom_routing_operation__scrap_guard', body),
       pgCreateTrigger(
         metadata,
         tableRef,
         'bom_routing_operation__scrap_trg',
         'BEFORE INSERT OR UPDATE',
         'bom_routing_operation__scrap_guard'
+      ),
+      pgTriggerFunction(metadata, 'bom_routing_operation__referenced_guard', referencedBody),
+      pgCreateTrigger(
+        metadata,
+        tableRef,
+        'bom_routing_operation__referenced_trg',
+        'BEFORE UPDATE OR DELETE',
+        'bom_routing_operation__referenced_guard'
       )
     );
   }
-  if (metadata.name === 'BomHeader') {
+  if (isEntity(metadata, BomHeader)) {
     const tableRef = pgTableRef(metadata);
-    const occurrence = pgNamedTable(metadata, 'bom_line_occurrence');
-    const split = pgNamedTable(metadata, 'bom_line_operation_split');
-    const line = pgNamedTable(metadata, 'bom_line');
-    const operation = pgNamedTable(metadata, 'routing_operation');
+    const occurrence = pgTableOf(BomLineOccurrence);
+    const split = pgTableOf(BomLineOperationSplit);
+    const line = pgTableOf(BomLine);
+    const routing = headerRoutingViolations(pgTableOf);
     const seqMessage = PUBLISH_VALIDATION('bom_header', '投料工序 / 分摊行不在路由工序序集内（挂了必须可解析）');
+    // 违约消息点名发生项并按统一定点格式还原合计（与 SQLite 同口径）
+    const splitTotal = `SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::bigint)`;
     const totalExpr =
-      `(SELECT '0.' || right('000000000' || (SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::integer))::text, 9)` +
+      `(SELECT s."occurrenceId" || ':' || ${pgFixedText(splitTotal)}` +
       ` FROM ${split} s JOIN ${occurrence} occ ON occ."id" = s."occurrenceId" JOIN ${line} l ON l."id" = occ."lineId"` +
       ` WHERE l."headerId" = NEW."id"` +
       ` GROUP BY s."occurrenceId"` +
-      ` HAVING SUM((substr(replace(s."ratio", '.', '') || '000000000', 1, 10))::integer) <> 1000000000` +
+      ` HAVING ${splitTotal} <> 1000000000` +
       ` LIMIT 1)`;
+    // 校验序：序集覆盖 → 分摊合计 → 未挂路线（SQLite 侧合计触发器先于序集触发器执行，
+    // 未挂路线排在合计之后两后端报同一条）
     const body =
       `  IF OLD."state" = 'draft' AND NEW."state" = 'released' THEN\n` +
       `    DECLARE violation text;\n    BEGIN\n` +
-      `      SELECT '${seqMessage}' INTO violation` +
-      `        WHERE NEW."routingId" IS NOT NULL AND EXISTS (` +
-      `          SELECT 1 FROM ${occurrence} occ JOIN ${line} l ON l."id" = occ."lineId"` +
-      `          WHERE l."headerId" = NEW."id" AND occ."operationSeq" IS NOT NULL` +
-      `          AND NOT EXISTS (SELECT 1 FROM ${operation} op WHERE op."routingId" = NEW."routingId" AND op."operationSeq" = occ."operationSeq"));\n` +
+      `      SELECT '${seqMessage}' INTO violation WHERE ${routing.seqUncovered};\n` +
       `      IF violation IS NULL THEN\n` +
-      `        SELECT '${seqMessage}' INTO violation` +
-      `          WHERE NEW."routingId" IS NOT NULL AND EXISTS (` +
-      `          SELECT 1 FROM ${split} s JOIN ${occurrence} occ ON occ."id" = s."occurrenceId" JOIN ${line} l ON l."id" = occ."lineId"` +
-      `          WHERE l."headerId" = NEW."id"` +
-      `          AND NOT EXISTS (SELECT 1 FROM ${operation} op WHERE op."routingId" = NEW."routingId" AND op."operationSeq" = s."operationSeq"));\n` +
+      `        SELECT '${seqMessage}' INTO violation WHERE ${routing.splitUncovered};\n` +
       `      END IF;\n` +
       `      IF violation IS NULL THEN\n` +
       `        SELECT '${PUBLISH_VALIDATION('bom_header', '投料分摊合计 ≠ 1：')}' || ${totalExpr} INTO violation;\n` +
       `      END IF;\n` +
+      `      IF violation IS NULL THEN\n` +
+      `        SELECT '${UNROUTED_PUBLISH}' INTO violation WHERE ${routing.unrouted};\n` +
+      `      END IF;\n` +
       `      IF violation IS NOT NULL THEN\n        RAISE EXCEPTION '%', violation;\n      END IF;\n` +
       `    END;\n  END IF;`;
     statements.push(
-      `${pgFunctionHeader(metadata, 'bom_header__routing_guard')}\n${body}${pgFunctionFooter}`,
+      pgTriggerFunction(metadata, 'bom_header__routing_guard', body),
       pgCreateTrigger(
         metadata,
         tableRef,
@@ -2632,14 +2567,14 @@ const pgRoutingGuards = (metadata: EntityMetadata): string[] => {
 };
 /** 行映射的 NULL 规则（PG 侧，与 SQLite 同口径，US-516 AC#9）。 */
 const pgMapNullRuleFunction = (metadata: EntityMetadata): string[] => {
-  if (metadata.name !== 'BomMap') return [];
+  if (!isEntity(metadata, BomMap)) return [];
   const body =
     `  IF (NEW."relation" = 'added' AND (NEW."sourceLineId" IS NOT NULL OR NEW."targetLineId" IS NULL)) OR ` +
     `(NEW."relation" = 'removed' AND (NEW."targetLineId" IS NOT NULL OR NEW."sourceLineId" IS NULL)) OR ` +
     `(NEW."relation" NOT IN ('added', 'removed') AND (NEW."sourceLineId" IS NULL OR NEW."targetLineId" IS NULL)) THEN\n` +
     `    RAISE EXCEPTION '${WRITE_PROTOCOL('bom_map', 'NULL 规则违约：added 只 source 空、removed 只 target 空、其余四态两侧必填、不允许双 NULL')}';\n  END IF;`;
   return [
-    `${pgFunctionHeader(metadata, 'bom_map__null_rule_guard')}\n${body}${pgFunctionFooter}`,
+    pgTriggerFunction(metadata, 'bom_map__null_rule_guard', body),
     pgCreateTrigger(
       metadata,
       pgTableRef(metadata),
@@ -2673,6 +2608,5 @@ export const buildPgBomTriggerDdl = (metadata: EntityMetadata): string[] => [
   ...pgByProductFunction(metadata),
   ...pgSubstituteGuards(metadata),
   ...pgSubstitutePublishFunction(metadata),
-  ...pgRoutingGuards(metadata),
-  ...pgCycleFunction(metadata)
+  ...pgRoutingGuards(metadata)
 ];

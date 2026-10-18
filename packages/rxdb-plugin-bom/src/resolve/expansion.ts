@@ -18,6 +18,7 @@ import {
   buildChildrenOfRevisionsSql,
   buildParentRevisionSql,
   buildParentsOfItemsSql,
+  buildRevisionHeadersSql,
   type BomSqlDialect
 } from './bom-sql.js';
 import { filterResolutionRows } from './config-validate.js';
@@ -27,15 +28,25 @@ import {
   type ResolutionResult,
   type UnresolvedAlternative
 } from './resolution.js';
-import { assertContext, columnIndexOf, normalizeDate, type BomQueryExecutor, type ResolveTarget } from './resolver.js';
+import {
+  assertContext,
+  columnIndexOf,
+  normalizeDate,
+  selectRootAlternatives,
+  type BomQueryExecutor,
+  type ResolveTarget
+} from './resolver.js';
 
-/** 展开 / 反查预算（US-510 AC#1/#10）：深度、展开数、返回路径数，任一触顶即截断。 */
+/**
+ * 展开 / 反查预算（US-510 AC#1/#10）：深度、展开数、返回路径数，任一触顶即截断。
+ * 数量展开（`explodeBom`）复用同一结算，节点即它生成的路径节点（需求行与虚拟件穿透）。
+ */
 export interface ExpansionBudgets {
   /** 结果节点距根的最大边数（根 = 0），默认 128。 */
   depth?: number;
-  /** 展开次数（每生成一个非根节点计一次），默认 100,000。 */
+  /** 展开次数（每生成一个非根节点计一次，根不计），默认 100,000。 */
   expansions?: number;
-  /** 返回节点数（含根），默认 100,000。 */
+  /** 返回节点数：结果里的全部节点（下钻含根；反查没有根节点），默认 100,000。 */
   paths?: number;
 }
 
@@ -82,17 +93,17 @@ export interface WhereUsedTarget {
   childItemId: string;
 }
 
-/** 预算默认值：深度 128（与判环硬上限同阶），展开数与路径数沿用 graph 插件的 100,000 先例。 */
-const DEFAULT_BUDGETS: Required<ExpansionBudgets> = { depth: 128, expansions: 100_000, paths: 100_000 };
+/** 预算默认值：深度 128（与判环硬上限同阶），展开数与路径数沿用 graph 插件的 100,000 先例（ECN 影响面同口径）。 */
+export const DEFAULT_EXPANSION_BUDGETS: Readonly<Required<ExpansionBudgets>> = {
+  depth: 128,
+  expansions: 100_000,
+  paths: 100_000
+};
 
 /** 前沿集合 IN 列表的分块大小（避开两后端的绑定变量上限）。 */
 const CHUNK_SIZE = 200;
 
-interface ResolvedBudgets {
-  depth: number;
-  expansions: number;
-  paths: number;
-}
+type ResolvedBudgets = Readonly<Required<ExpansionBudgets>>;
 
 /** 一层下钻的结果：本层新节点 + 下一层前沿 + 触顶标记。 */
 interface ExpandLevelStep {
@@ -120,6 +131,14 @@ interface ChildRow {
   effectiveTo: Date | null;
 }
 
+/** 前沿修订的一张已发布头（备选裁决的输入）。 */
+interface RevisionHeader {
+  headerId: string;
+  parentRevisionId: string;
+  parentItemId: string;
+  alternativeNo: number;
+}
+
 /** 反查层的一行使用方发生项。 */
 interface UsageRow {
   parentItemId: string;
@@ -127,33 +146,35 @@ interface UsageRow {
   lineNo: number;
   occurrenceId: string;
   childItemId: string;
-  qty: string;
+  /** 公式行为 null（与下钻同口径）。 */
+  qty: string | null;
   effectiveFrom: Date;
   effectiveTo: Date | null;
 }
 
-const resolveBudgets = (budgets?: ExpansionBudgets): ResolvedBudgets => ({ ...DEFAULT_BUDGETS, ...budgets });
+const resolveBudgets = (budgets?: ExpansionBudgets): ResolvedBudgets => ({ ...DEFAULT_EXPANSION_BUDGETS, ...budgets });
 
 /**
- * 生成新节点前的预算结算（顺序：取消 → 深度 → 返回路径数 → 展开数）。
+ * 生成新节点前的预算结算（顺序：取消 → 深度 → 返回路径数 → 展开数），下钻、反查与数量展开（US-511）共用：
+ * 展开数只数生成的非根节点（根不是一次展开），返回路径数是结果里的全部节点——下钻与数量展开的结果含根，
+ * 反查没有根节点。三处按同一口径截断，触顶即停，不静默超预算。
  *
- * @param baseNodes - 已提交节点数（含根；本层内不变）
- * @param added - 本层已生成但未提交的节点数
+ * @param usage - 已生成的非根节点数（含本层已生成未提交的）与结果是否含根节点
  * @param parentDepth - 生成该节点的父节点深度
  * @returns 触顶原因；null = 放行
  */
-const checkBudgets = (
-  baseNodes: number,
-  added: number,
+export const checkBudgets = (
+  usage: { generated: number; withRoot: boolean },
   parentDepth: number,
   budget: ResolvedBudgets,
   signal?: AbortSignal
 ): TruncationReason | null => {
   if (signal?.aborted) return 'cancelled';
   if (parentDepth + 1 > budget.depth) return 'depth';
-  if (baseNodes + added + 1 > budget.paths) return 'paths';
-  // 展开数 = 已生成的非根节点数；本节点是第 (baseNodes - 1 + added + 1) 次展开
-  if (baseNodes - 1 + added + 1 > budget.expansions) return 'expansions';
+  // 计入本节点后的展开数；返回节点数再加上结果里的根
+  const generated = usage.generated + 1;
+  if (generated + (usage.withRoot ? 1 : 0) > budget.paths) return 'paths';
+  if (generated > budget.expansions) return 'expansions';
   return null;
 };
 
@@ -192,12 +213,72 @@ const filteredQueryRows = async (
   return filtered.map(row => row.row);
 };
 
-/** 按前沿修订集取一层子件发生项（分块 IN）。 */
+/** 按前沿修订集取已发布头（分块 IN），按修订分组。 */
+const fetchRevisionHeaders = async (
+  query: BomQueryExecutor['query'],
+  dialect: BomSqlDialect,
+  context: ResolutionContext,
+  revisionIds: string[]
+): Promise<Map<string, RevisionHeader[]>> => {
+  const byRevision = new Map<string, RevisionHeader[]>();
+  for (let offset = 0; offset < revisionIds.length; offset += CHUNK_SIZE) {
+    const built = buildRevisionHeadersSql(dialect, {
+      bomType: context.bomType,
+      orgId: context.orgId,
+      revisionIds: revisionIds.slice(offset, offset + CHUNK_SIZE)
+    });
+    const result = await query(built.sql, built.params);
+    const read = (row: unknown[], name: string): unknown => row[columnIndexOf(result.columns, name)];
+    for (const row of result.rows) {
+      const header: RevisionHeader = {
+        headerId: String(read(row, 'headerId')),
+        parentRevisionId: String(read(row, 'parentRevisionId')),
+        parentItemId: String(read(row, 'parentItemId')),
+        alternativeNo: Number(read(row, 'alternativeNo'))
+      };
+      const list = byRevision.get(header.parentRevisionId) ?? [];
+      list.push(header);
+      byRevision.set(header.parentRevisionId, list);
+    }
+  }
+  return byRevision;
+};
+
+/**
+ * 每个前沿修订可下钻的头（`alternativeNo` 只裁决根头，与解析 / 数量 / 成本同口径）：
+ * 根按 {@link selectRootAlternatives} 裁决，子装配只认唯一已发布头；仍有多个候选的修订标
+ * unresolved（列候选，同一修订只记一次），不下钻、也不合并任何备选的发生项。
+ */
+const selectExpandableHeaders = (
+  revisionIds: readonly string[],
+  byRevision: ReadonlyMap<string, RevisionHeader[]>,
+  context: ResolutionContext,
+  rootRevisionId: string,
+  unresolved: UnresolvedAlternative[]
+): Set<string> => {
+  const allowed = new Set<string>();
+  for (const revisionId of revisionIds) {
+    const headers = byRevision.get(revisionId) ?? [];
+    const candidates = revisionId === rootRevisionId ? selectRootAlternatives(headers, context, revisionId) : headers;
+    if (candidates.length === 1) allowed.add(candidates[0].headerId);
+    if (candidates.length < 2) continue;
+    if (unresolved.some(group => group.reason === undefined && group.parentRevisionId === revisionId)) continue;
+    unresolved.push({
+      parentItemId: candidates[0].parentItemId,
+      parentRevisionId: revisionId,
+      candidates: candidates.map(header => ({ headerId: header.headerId, alternativeNo: header.alternativeNo }))
+    });
+  }
+  return allowed;
+};
+
+/** 按前沿修订集取一层子件发生项（分块 IN）；只保留可下钻头的发生项，再过序列 / 批次 / 配置。 */
 const fetchChildren = async (
   query: BomQueryExecutor['query'],
   dialect: BomSqlDialect,
   context: ResolutionContext,
   revisionIds: string[],
+  allowedHeaders: ReadonlySet<string>,
   unresolved: UnresolvedAlternative[]
 ): Promise<ChildRow[]> => {
   const rows: ChildRow[] = [];
@@ -209,7 +290,12 @@ const fetchChildren = async (
       orgId: context.orgId,
       revisionIds: chunk
     });
-    const result = await query(built.sql, built.params);
+    const fetched = await query(built.sql, built.params);
+    const headerIndex = columnIndexOf(fetched.columns, 'headerId');
+    const result = {
+      columns: fetched.columns,
+      rows: fetched.rows.filter(row => allowedHeaders.has(String(row[headerIndex])))
+    };
     for (const row of await filteredQueryRows(query, dialect, context, result, unresolved)) {
       rows.push({
         parentRevisionId: String(row[columnIndexOf(result.columns, 'parentRevisionId')]),
@@ -255,7 +341,8 @@ const fetchParents = async (
         lineNo: Number(row[columnIndexOf(result.columns, 'lineNo')]),
         occurrenceId: String(row[columnIndexOf(result.columns, 'occurrenceId')]),
         childItemId: String(row[columnIndexOf(result.columns, 'childItemId')]),
-        qty: String(row[columnIndexOf(result.columns, 'qty')]),
+        qty:
+          row[columnIndexOf(result.columns, 'qty')] === null ? null : String(row[columnIndexOf(result.columns, 'qty')]),
         effectiveFrom: normalizeDate(row[columnIndexOf(result.columns, 'effectiveFrom')]) as Date,
         effectiveTo: normalizeDate(row[columnIndexOf(result.columns, 'effectiveTo')])
       });
@@ -286,11 +373,12 @@ const groupUsageByChild = (rows: UsageRow[]): Map<string, UsageRow[]> => {
   return byChild;
 };
 
-/** 下钻一层：把前沿里每个父修订的已解析子件生成新节点。 */
+/** 下钻一层：先按修订裁决备选头，再把前沿里每个父修订的已解析子件生成新节点。 */
 const expandLevel = async (
   query: BomQueryExecutor['query'],
   dialect: BomSqlDialect,
   context: ResolutionContext,
+  rootRevisionId: string,
   frontier: { nodeIndex: number; revisionId: string }[],
   nodes: readonly ExpansionNode[],
   budget: ResolvedBudgets,
@@ -298,13 +386,22 @@ const expandLevel = async (
   unresolved: UnresolvedAlternative[]
 ): Promise<ExpandLevelStep> => {
   const revisionIds = [...new Set(frontier.map(entry => entry.revisionId))];
-  const byParent = groupChildrenByParent(await fetchChildren(query, dialect, context, revisionIds, unresolved));
+  const byRevision = await fetchRevisionHeaders(query, dialect, context, revisionIds);
+  const allowedHeaders = selectExpandableHeaders(revisionIds, byRevision, context, rootRevisionId, unresolved);
+  const expandable = revisionIds.filter(revisionId =>
+    (byRevision.get(revisionId) ?? []).some(header => allowedHeaders.has(header.headerId))
+  );
+  const byParent = groupChildrenByParent(
+    await fetchChildren(query, dialect, context, expandable, allowedHeaders, unresolved)
+  );
   const added: ExpansionNode[] = [];
   const next: ExpandLevelStep['next'] = [];
   for (const entry of frontier) {
     for (const child of byParent.get(entry.revisionId) ?? []) {
       const parent = nodes[entry.nodeIndex];
-      const reason = checkBudgets(nodes.length, added.length, parent.depth, budget, signal);
+      // 下钻结果以根开头：已生成的非根节点 = 已提交节点去掉根 + 本层已生成
+      const generated = nodes.length - 1 + added.length;
+      const reason = checkBudgets({ generated, withRoot: true }, parent.depth, budget, signal);
       if (reason !== null) return { added, next, truncated: { reason } };
       added.push({
         path: [...parent.path, child.occurrenceId],
@@ -343,7 +440,9 @@ const usageLevel = async (
   for (const entry of frontier) {
     for (const usage of byChild.get(entry.itemId) ?? []) {
       const parentDepth = entry.nodeIndex === null ? 0 : nodes[entry.nodeIndex].depth;
-      const reason = checkBudgets(nodes.length, added.length, parentDepth, budget, signal);
+      // 反查结果没有根节点：已提交与本层已生成的都是使用方节点
+      const generated = nodes.length + added.length;
+      const reason = checkBudgets({ generated, withRoot: false }, parentDepth, budget, signal);
       if (reason !== null) return { added, next, truncated: { reason } };
       const parentPath = entry.nodeIndex === null ? [] : nodes[entry.nodeIndex].path;
       added.push({
@@ -367,10 +466,12 @@ const usageLevel = async (
  * 多级展开（下钻）：从父修订出发，返回各级子件、层级与路径（行发生项 id 序列）。
  *
  * @param adapter - 本地适配器（全部读取在一个读事务里）
- * @param context - 解析上下文（`asOfDate` 生效窗口、`bomType` / `orgId` 作用域；首轮不裁决备选，`alternativeNo` 不参与）
+ * @param context - 解析上下文（`asOfDate` 生效窗口、`bomType` / `orgId` 作用域；`alternativeNo` 只裁决根头，
+ *   多备选未裁决的根 / 子装配标 `unresolved` 且不下钻，见 {@link ResolutionContext.alternativeNo}）
  * @param target - 展开目标（按时点选父修订，或显式修订）
  * @param options - 预算与取消信号
- * @returns BFS 序节点（根节点在首位）+ 截断标记
+ * @returns BFS 序节点（根节点在首位）+ 截断标记 + 未裁决备选
+ * @throws {@link BomResolutionError} 指定的 `alternativeNo` 在根修订上不存在
  */
 export const expandBom = async (
   adapter: BomLocalAdapter,
@@ -421,7 +522,17 @@ export const expandBom = async (
     const unresolved: UnresolvedAlternative[] = [];
     let frontier: { nodeIndex: number; revisionId: string }[] = [{ nodeIndex: 0, revisionId: parentRevisionId }];
     while (frontier.length > 0) {
-      const step = await expandLevel(query, dialect, context, frontier, nodes, budget, options.signal, unresolved);
+      const step = await expandLevel(
+        query,
+        dialect,
+        context,
+        parentRevisionId,
+        frontier,
+        nodes,
+        budget,
+        options.signal,
+        unresolved
+      );
       nodes.push(...step.added);
       if (step.truncated !== null) {
         truncated = step.truncated;
@@ -487,7 +598,7 @@ export const assertCompleteResolution = (result: ResolutionResult | ExpansionRes
     if (reason !== undefined) throw new BomResolutionError(reason, `存在未解析的序列 / 批次候选：请先指定 ${reason}`);
     throw new BomResolutionError(
       'alternativeNo',
-      '存在未裁决的备选：先选 alternativeNo 再交给数量 / 成本 / 导出消费方'
+      '存在未裁决的备选：根头先指定 alternativeNo（只裁决根头），子装配多备选先消除歧义，再交给数量 / 成本 / 导出消费方'
     );
   }
 };

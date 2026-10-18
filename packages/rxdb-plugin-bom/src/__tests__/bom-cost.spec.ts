@@ -22,6 +22,8 @@ import {
 } from '../entities.js';
 import { BomCostError, rollupCost, type CostRollupContext } from '../quantity/cost.js';
 import { loadHistory } from '../resolve/history-loader.js';
+import { BomQuantityError } from '../types.js';
+import { writeBypassingGuards } from './guard-bypass.js';
 import { createBomTestAdapter, disposeBomTestAdapter, type BomTestAdapter, type BomTestBackend } from './test-utils.js';
 
 const BACKENDS: BomTestBackend[] = ['wa-sqlite', 'pglite'];
@@ -269,6 +271,200 @@ for (const backend of BACKENDS) {
       expect(result.root.material[0].amount).toBe('15');
     });
 
+    it('二次换算：子头基准只用物料级率（行级率已服务行 → 库存），10 m → 5 kg → 10 件', async () => {
+      const leaf = await makeItem('hop-c', { unitPrice: '1' });
+      const sub = await makeItem('hop-b', { stockUom: 'kg', uomConversion: '0.5' });
+      const root = await makeItem('hop-a');
+      await makeHeader(sub, [{ child: leaf, qty: '1' }], { baseUom: 'pcs', costLotQty: '1' });
+      const { header } = await makeHeader(root, [{ child: sub, qty: '10', uom: 'm', uomConversion: '2' }]);
+      const result = await rollupCost(adapter, COST_CTX, { parentRevisionId: header.parentRevisionId });
+      expect(result.root.material[0]).toMatchObject({ demand: '10', demandUom: 'pcs', amount: '10' });
+      expect(result.root.children[0].batchQty).toBe('10');
+    });
+
+    it('二次换算：物料级率已被行 → 库存消耗时，计价单位换算缺率即拒绝（不复用同一个率）', async () => {
+      const leaf = await makeItem('hop-p', { stockUom: 'kg', uomConversion: '2', unitPrice: '1', priceUom: 'pcs' });
+      const root = await makeItem('hop-q');
+      const { header } = await makeHeader(root, [{ child: leaf, qty: '10', uom: 'm' }]);
+      await expect(rollupCost(adapter, COST_CTX, { parentRevisionId: header.parentRevisionId })).rejects.toThrow(
+        /从 kg 换算到 pcs 缺换算率/
+      );
+    });
+
+    it('卷算拒绝统一为 BomCostError：数量违约（缺换算率）经 cause 保留 BomQuantityError', async () => {
+      const leaf = await makeItem('wrap-c', { stockUom: 'kg', unitPrice: '1', priceUom: 'kg' });
+      const root = await makeItem('wrap-a');
+      const { header } = await makeHeader(root, [{ child: leaf, qty: '2', uom: 'm' }]);
+      const error = await rollupCost(adapter, COST_CTX, { parentRevisionId: header.parentRevisionId }).then(
+        () => null,
+        (cause: unknown) => cause
+      );
+      expect(error).toBeInstanceOf(BomCostError);
+      expect((error as Error).cause).toBeInstanceOf(BomQuantityError);
+      expect(String((error as Error).message)).toContain('缺换算率');
+    });
+
+    it('卷算拒绝统一为 BomCostError：换算率为 0 写入期拒绝；守卫上线前写入的存量 0 经 cause 保留 BomQuantityError（不以裸除零错误透出）', async () => {
+      await expect(makeItem('zero-rate-new', { stockUom: 'kg', uomConversion: '0' })).rejects.toThrow(
+        /uomConversion 换算率必须大于 0/
+      );
+      const leaf = await makeItem('zero-rate-c', {
+        stockUom: 'kg',
+        uomConversion: '2',
+        unitPrice: '1',
+        priceUom: 'kg'
+      });
+      const root = await makeItem('zero-rate-a');
+      const { header } = await makeHeader(root, [{ child: leaf, qty: '2', uom: 'm' }]);
+      await writeBypassingGuards(
+        adapter,
+        'item',
+        `UPDATE ${backend === 'wa-sqlite' ? '"bom$item"' : '"bom"."item"'} SET "uomConversion" = '0' WHERE "id" = '${leaf.id}'`
+      );
+      const error = await rollupCost(adapter, COST_CTX, { parentRevisionId: header.parentRevisionId }).then(
+        () => null,
+        (cause: unknown) => cause
+      );
+      expect(error).toBeInstanceOf(BomCostError);
+      expect((error as Error).cause).toBeInstanceOf(BomQuantityError);
+      expect(String((error as Error).message)).toContain('从 m 换算到 kg 的物料级换算率为 0');
+    });
+
+    it('卷算拒绝统一为 BomCostError：阶梯组无命中点名头与组号（不以裸 Error 透出）', async () => {
+      const part = await makeItem('tier-c', { unitPrice: '1' });
+      const root = await makeItem('tier-a');
+      const headerId = crypto.randomUUID();
+      await loadHistory(adapter, {
+        batchNo: `batch-${Math.random().toString(36).slice(2, 10)}`,
+        revisions: [{ itemId: root.id, revisionNo: 'A', effectiveFrom: day('2020-01-01') }],
+        headers: [
+          {
+            id: headerId,
+            revisionIndex: 0,
+            bomType: 'ebom',
+            orgId: 'org-x',
+            costLotQty: '150',
+            lines: [
+              {
+                lineNo: 10,
+                occurrences: [
+                  {
+                    childItemId: part.id,
+                    qty: '1',
+                    tierGroupNo: 'g9',
+                    lotsizeFrom: '0',
+                    lotsizeTo: '100',
+                    effectiveFrom: day('2026-01-01')
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      });
+      const error = await rollupCost(adapter, COST_CTX, { parentItemId: root.id }).then(
+        () => null,
+        (cause: unknown) => cause
+      );
+      expect(error).toBeInstanceOf(BomCostError);
+      expect(String((error as Error).message)).toContain(headerId);
+      expect(String((error as Error).message)).toContain('g9');
+    });
+
+    it('根头缺 cost_lot_qty：显式 batchQty 也替代不了（它是 unit_cost 的分母），卷算拒绝', async () => {
+      const part = await makeItem('lot-c', { unitPrice: '1' });
+      const root = await makeItem('lot-a');
+      await loadHistory(adapter, {
+        batchNo: `batch-${Math.random().toString(36).slice(2, 10)}`,
+        revisions: [{ itemId: root.id, revisionNo: 'A', effectiveFrom: day('2020-01-01') }],
+        headers: [
+          {
+            revisionIndex: 0,
+            bomType: 'ebom',
+            orgId: 'org-x',
+            lines: [{ lineNo: 10, occurrences: [{ childItemId: part.id, qty: '1', effectiveFrom: day('2026-01-01') }] }]
+          }
+        ]
+      });
+      for (const batchQty of [undefined, { value: '5', uom: 'pcs' }]) {
+        const error = await rollupCost(adapter, COST_CTX, { parentItemId: root.id }, batchQty).then(
+          () => null,
+          (cause: unknown) => cause
+        );
+        expect(error).toBeInstanceOf(BomCostError);
+        expect(String((error as Error).message)).toContain('cost_lot_qty');
+      }
+    });
+
+    it('cost_lot_qty 为 0：写入期拒绝；守卫上线前写入的存量 0 是 unit_cost 的分母，根头与子装配都拒绝为 BomCostError，不以裸除零错误透出', async () => {
+      const leaf = await makeItem('zero-lot-c', { unitPrice: '1' });
+      await expect(
+        makeHeader(await makeItem('zero-lot-new'), [{ child: leaf, qty: '1' }], { costLotQty: '0' })
+      ).rejects.toThrow(/costLotQty 标准成本批量必须大于 0/);
+      const sub = await makeItem('zero-lot-b');
+      const root = await makeItem('zero-lot-a');
+      const { header: subHeader } = await makeHeader(sub, [{ child: leaf, qty: '1' }]);
+      const { header: rootHeader } = await makeHeader(root, [{ child: sub, qty: '1' }]);
+      await writeBypassingGuards(
+        adapter,
+        'bom_header',
+        `UPDATE ${backend === 'wa-sqlite' ? '"bom$bom_header"' : '"bom"."bom_header"'} SET "costLotQty" = '0' WHERE "id" = '${subHeader.id}'`
+      );
+      for (const header of [subHeader, rootHeader]) {
+        const error = await rollupCost(adapter, COST_CTX, { parentRevisionId: header.parentRevisionId }).then(
+          () => null,
+          (cause: unknown) => cause
+        );
+        expect(error).toBeInstanceOf(BomCostError);
+        expect(String((error as Error).message)).toContain(`头 ${subHeader.id} 的 cost_lot_qty`);
+        expect(String((error as Error).message)).toContain('为 0');
+      }
+    });
+
+    it('副产公式行（qty 为空、只有 qty_formula）按语法版本求值后抵减，不以 0 兜底', async () => {
+      const r = await makeItem('bpf-r', { unitPrice: '1' });
+      const s = await makeItem('bpf-s', { creditPrice: '0.5' });
+      const m = await makeItem('bpf-m');
+      await loadHistory(adapter, {
+        batchNo: `batch-${Math.random().toString(36).slice(2, 10)}`,
+        revisions: [{ itemId: m.id, revisionNo: 'A', effectiveFrom: day('2020-01-01') }],
+        headers: [
+          {
+            revisionIndex: 0,
+            bomType: 'ebom',
+            orgId: 'org-x',
+            costLotQty: '1',
+            lines: [
+              { lineNo: 10, occurrences: [{ childItemId: r.id, qty: '10', effectiveFrom: day('2026-01-01') }] },
+              {
+                lineNo: 20,
+                occurrences: [
+                  {
+                    childItemId: s.id,
+                    qty: null,
+                    qtyFormula: '长*宽',
+                    formulaGrammarVersion: '1',
+                    flowDirection: 'by_product',
+                    effectiveFrom: day('2026-01-01')
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      });
+      const result = await rollupCost(
+        adapter,
+        { ...COST_CTX, formulaParams: { 长: '3', 宽: '4' } },
+        { parentItemId: m.id }
+      );
+      // 材料 10×1 = 10；副产 3×4 = 12 件 × 0.5 = 6 → 批成本 4
+      expect(result.root.credits.map(credit => [credit.childItemId, credit.outQty, credit.amount])).toEqual([
+        [s.id, '12', '6']
+      ]);
+      expect(result.root.batchCost).toBe('4');
+    });
+
     it('AC#17 副产抵减：M 批 100kg（R 110×2 + S 10×0.5）→ 215、unit 2.15/kg', async () => {
       const r = await makeItem('r17', { stockUom: 'kg', unitPrice: '2', priceUom: 'kg' });
       const s = await makeItem('s17', { stockUom: 'kg', creditPrice: '0.5' });
@@ -468,61 +664,6 @@ describe('成本卷算扩展（AC#2/#8/#11/#16）', () => {
         return item;
       };
 
-      const makeReleasedHeader = async (
-        parent: BomItem,
-        lines: {
-          child: BomItem;
-          qty: string;
-          groupId?: string;
-          role?: 'primary' | 'substitute';
-          probability?: string;
-          equivQty?: string;
-        }[]
-      ): Promise<BomHeader> => {
-        await loadHistory(adapter, {
-          batchNo: `batch-${Math.random().toString(36).slice(2, 10)}`,
-          revisions: [{ itemId: parent.id, revisionNo: 'A', effectiveFrom: day('2020-01-01') }],
-          headers: []
-        });
-        const header = new BomHeader();
-        header.parentRevisionId = String(
-          shapeRows(
-            await adapter.rawQuery(
-              `SELECT "id" FROM ${backend === 'wa-sqlite' ? '"bom$item_revision"' : '"bom"."item_revision"'} WHERE "itemId" = '${parent.id}'`
-            )
-          )[0][0]
-        );
-        header.bomType = 'ebom';
-        header.orgId = 'org-x';
-        header.costLotQty = '1';
-        await header.save();
-        let lineNo = 10;
-        for (const line of lines) {
-          const { BomLine, BomLineOccurrence } = await import('../entities.js');
-          const bomLine = new BomLine();
-          bomLine.headerId = header.id;
-          bomLine.lineNo = lineNo;
-          await bomLine.save();
-          const occ = new BomLineOccurrence();
-          occ.lineId = bomLine.id;
-          occ.childItemId = line.child.id;
-          occ.qty = line.qty;
-          occ.uom = 'pcs';
-          occ.effectiveFrom = day('2026-01-01');
-          if (line.groupId) {
-            occ.substituteGroupId = line.groupId;
-            occ.substituteRole = line.role ?? null;
-            occ.usageProbability = line.probability ?? null;
-            occ.equivQty = line.equivQty ?? null;
-          }
-          await occ.save();
-          lineNo += 10;
-        }
-        header.state = 'released';
-        await header.save();
-        return header;
-      };
-
       it('AC#2 proportional 替代组：按 usage_probability × equiv_qty 加权', async () => {
         const { BomSubstituteGroup } = await import('../entities.js');
         const primary = await makeItem('s2p', { unitPrice: '10' });
@@ -591,20 +732,85 @@ describe('成本卷算扩展（AC#2/#8/#11/#16）', () => {
       });
 
       it('AC#8 precise/imprecise 两版不串：D、E 两个节点各算各的', async () => {
-        // A 同时用 X 的 D 版（precise）与 E 版（imprecise→E），两版 BOM 成本不同
-        const x = await makeItem('x8', { unitPrice: '1' });
+        // X 的 D 版（2026-01-01 生效）每件用 2 L、E 版（2026-06-01 生效）每件用 5 L，L 单价 1：
+        // unit_cost(D) = 2、unit_cost(E) = 5。A 的 precise 行锁 D，imprecise 行按评估日 2026-09-22 解析到 E
+        const leaf = await makeItem('x8-leaf', { unitPrice: '1' });
+        const x = await makeItem('x8');
         const a = await makeItem('a8');
-        const { header: headerA } = await (async () => {
-          const header = await makeReleasedHeader(a, [
-            { child: x, qty: '1' },
-            { child: x, qty: '1' }
-          ]);
-          return { header };
-        })();
-        void headerA;
-        // 简化断言：卷算成功且两个材料行各自算（D/E 各一个节点）——构造 D/E 修订的头成本不同需要两个头
-        const result = await rollupCost(adapter, COST_CTX, { parentRevisionId: headerA.parentRevisionId });
-        expect(result.root.material).toHaveLength(2);
+        const ids = {
+          revisionD: crypto.randomUUID(),
+          revisionE: crypto.randomUUID(),
+          headerD: crypto.randomUUID(),
+          headerE: crypto.randomUUID(),
+          precise: crypto.randomUUID(),
+          imprecise: crypto.randomUUID()
+        };
+        const leafLines = (qty: string) => [
+          { lineNo: 10, occurrences: [{ childItemId: leaf.id, qty, effectiveFrom: day('2026-01-01') }] }
+        ];
+        await loadHistory(adapter, {
+          batchNo: `batch-${Math.random().toString(36).slice(2, 10)}`,
+          revisions: [
+            { id: ids.revisionD, itemId: x.id, revisionNo: 'D', effectiveFrom: day('2026-01-01') },
+            { id: ids.revisionE, itemId: x.id, revisionNo: 'E', effectiveFrom: day('2026-06-01') },
+            { itemId: a.id, revisionNo: 'A', effectiveFrom: day('2020-01-01') }
+          ],
+          headers: [
+            {
+              id: ids.headerD,
+              revisionIndex: 0,
+              bomType: 'ebom',
+              orgId: 'org-x',
+              costLotQty: '1',
+              lines: leafLines('2')
+            },
+            {
+              id: ids.headerE,
+              revisionIndex: 1,
+              bomType: 'ebom',
+              orgId: 'org-x',
+              costLotQty: '1',
+              lines: leafLines('5')
+            },
+            {
+              revisionIndex: 2,
+              bomType: 'ebom',
+              orgId: 'org-x',
+              costLotQty: '1',
+              lines: [
+                {
+                  lineNo: 10,
+                  occurrences: [
+                    {
+                      id: ids.precise,
+                      childItemId: x.id,
+                      childRevisionId: ids.revisionD,
+                      qty: '1',
+                      effectiveFrom: day('2026-01-01')
+                    }
+                  ]
+                },
+                {
+                  lineNo: 20,
+                  occurrences: [{ id: ids.imprecise, childItemId: x.id, qty: '1', effectiveFrom: day('2026-01-01') }]
+                }
+              ]
+            }
+          ]
+        });
+        const result = await rollupCost(adapter, COST_CTX, { parentItemId: a.id });
+        // 节点是已解析头：同一物料 X 的两个修订各自成节点、各取各的 unit_cost，缓存不按物料串用
+        expect(
+          result.root.material.map(line => [line.occurrenceId, line.childItemId, line.unitCost, line.amount])
+        ).toEqual([
+          [ids.precise, x.id, '2', '2'],
+          [ids.imprecise, x.id, '5', '5']
+        ]);
+        expect(result.root.children.map(child => [child.headerId, child.itemId, child.unitCost])).toEqual([
+          [ids.headerD, x.id, '2'],
+          [ids.headerE, x.id, '5']
+        ]);
+        expect(result.root.batchCost).toBe('7');
       });
 
       it('AC#16 工序 10/20/30 各 run 1h、20 损耗 3%：加工量 103/103/100 → 306', async () => {
