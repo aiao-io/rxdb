@@ -12,15 +12,20 @@ import {
   generatedColumnsOf,
   getEntityMetadata,
   PropertyType,
+  RxDB,
   RxDBConstraintDriftError,
+  SyncType,
+  WorktreeTableSet,
   type EntityType
 } from '@aiao/rxdb';
 import type { SQLInputValue } from 'node:sqlite';
 import { describe, expect, it, vi } from 'vitest';
 import { assertOo1Static, type Oo1Static } from '../oo1-types.js';
+import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SQLiteCompatibleType, SqliteSuccessResult } from '../sqlite-core.interface.js';
-import { get_table_name_by_metadata } from '../sqlite-core.utils.js';
+import { get_table_name_by_metadata } from '../table-name-resolver.js';
 import { check_entity_constraints_sqlite } from './check-entity-constraints.js';
+import { create_table_sql } from './create_table_sql.js';
 
 @Entity({
   name: 'DriftPlainRow',
@@ -63,6 +68,31 @@ class DriftHotRow extends EntityBase {
 })
 class DriftOwnColumnRow extends EntityBase {}
 
+@Entity({
+  name: 'DriftIndexedRow',
+  namespace: 'drift_fx',
+  tableName: 'indexed_row',
+  properties: [
+    { name: 'title', type: PropertyType.string },
+    { name: 'ext', type: PropertyType.string, nullable: true }
+  ],
+  generatedColumns: [
+    {
+      name: 'hot',
+      expression: { kind: 'jsonScalar', property: 'ext', key: 'code', dataType: 'string', jsonText: true }
+    }
+  ],
+  indexes: [
+    { name: 'title_lookup', properties: ['title'], method: 'btree' },
+    { name: 'hot_lookup', properties: ['hot'], unique: true },
+    {
+      name: 'active_expression',
+      expression: { kind: 'jsonScalar', property: 'ext', key: 'active', dataType: 'boolean', jsonText: true }
+    }
+  ]
+})
+class DriftIndexedRow extends EntityBase {}
+
 type CatalogRow = readonly SQLiteCompatibleType[];
 
 const result = (columns: string[], rows: readonly CatalogRow[]): SqliteSuccessResult => ({
@@ -90,7 +120,7 @@ const xinfo = (cid: number, name: string, type: string, hidden: number): Catalog
 
 /** 单表目录：建表 SQL 文本 + `PRAGMA table_xinfo` 的列；没有索引与触发器。 */
 const catalog = (entity: EntityType, definitions: readonly string[], columns: readonly CatalogRow[]) => {
-  const tableName = get_table_name_by_metadata(getEntityMetadata(entity));
+  const tableName = get_table_name_by_metadata(getEntityMetadata(entity), WorktreeTableSet.MAIN);
   const tableSql = `CREATE TABLE "${tableName}" (${['"id" TEXT PRIMARY KEY', '"ext" TEXT', ...definitions].join(', ')})`;
   const rows: readonly CatalogRow[] = [xinfo(0, 'id', 'TEXT', 0), xinfo(1, 'ext', 'TEXT', 0), ...columns];
   return {
@@ -112,7 +142,7 @@ const generatedDefinition = (): string => {
 type CatalogExecutor = { execute(sql: string, bindings?: unknown[]): Promise<SqliteSuccessResult> };
 
 const driftOf = async (executor: CatalogExecutor, entity: EntityType): Promise<RxDBConstraintDriftError> => {
-  const error = await check_entity_constraints_sqlite(executor as never, [entity]).then(
+  const error = await check_entity_constraints_sqlite(executor, WorktreeTableSet.MAIN, [entity]).then(
     () => undefined,
     (reason: unknown) => reason
   );
@@ -124,7 +154,9 @@ describe('SQLite 生成列漂移：gc_ 前缀列全部纳入比对', () => {
   it('声明的生成列与库一致时不抛错', async () => {
     const column = hotColumn();
     const executor = catalog(DriftHotRow, [generatedDefinition()], [xinfo(2, column.columnName, column.sqlType, 2)]);
-    await expect(check_entity_constraints_sqlite(executor as never, [DriftHotRow])).resolves.toBeUndefined();
+    await expect(
+      check_entity_constraints_sqlite(executor, WorktreeTableSet.MAIN, [DriftHotRow])
+    ).resolves.toBeUndefined();
   });
 
   it('与声明的生成列并存的用户普通 gc_ 列判多余', async () => {
@@ -163,12 +195,16 @@ describe('SQLite 生成列漂移：gc_ 前缀列全部纳入比对', () => {
 
   it('实体自己声明的同前缀普通属性列不算多余', async () => {
     const executor = catalog(DriftOwnColumnRow, ['"gc_flag" TEXT'], [xinfo(2, 'gc_flag', 'TEXT', 0)]);
-    await expect(check_entity_constraints_sqlite(executor as never, [DriftOwnColumnRow])).resolves.toBeUndefined();
+    await expect(
+      check_entity_constraints_sqlite(executor, WorktreeTableSet.MAIN, [DriftOwnColumnRow])
+    ).resolves.toBeUndefined();
   });
 
   it('建表文本里没有 gc_ 且未声明生成列时不查 PRAGMA table_xinfo', async () => {
     const executor = catalog(DriftPlainRow, [], []);
-    await expect(check_entity_constraints_sqlite(executor as never, [DriftPlainRow])).resolves.toBeUndefined();
+    await expect(
+      check_entity_constraints_sqlite(executor, WorktreeTableSet.MAIN, [DriftPlainRow])
+    ).resolves.toBeUndefined();
     expect(executor.execute.mock.calls.some(([sql]) => String(sql).startsWith('PRAGMA'))).toBe(false);
   });
 });
@@ -218,15 +254,66 @@ const openEngine = async (): Promise<CatalogEngine> => {
 };
 
 describe('SQLite 生成列漂移：真实引擎目录', () => {
+  it('主表与两个检出位各自建立高级索引，重复目录检查并隔离缺失及定义漂移', async () => {
+    const engine = await openEngine();
+    const rxdb = new RxDB({
+      dbName: 'storage-index-worktree',
+      entities: [DriftIndexedRow],
+      sync: { type: SyncType.None, local: { adapter: 'noop' } }
+    });
+    rxdb.schemaManager.init();
+    const adapter = { rxdb } as unknown as RxDBAdapterSqliteBase;
+    const metadata = getEntityMetadata(DriftIndexedRow);
+    const tableSets = [
+      WorktreeTableSet.MAIN,
+      WorktreeTableSet.of('wt_first', [DriftIndexedRow]),
+      WorktreeTableSet.of('wt_second', [DriftIndexedRow])
+    ];
+    const executor: CatalogExecutor = {
+      execute: async (sql, bindings) => result([], engine.rows(sql, bindings))
+    };
+    try {
+      for (const tableSet of tableSets) engine.exec(create_table_sql(adapter, metadata, tableSet));
+      const indexes = engine.rows("SELECT name FROM sqlite_master WHERE type = 'index' AND name GLOB 'sx_*'");
+      expect(indexes).toHaveLength(9);
+      expect(new Set(indexes.map(row => row[0])).size).toBe(9);
+      for (const tableSet of [...tableSets, ...tableSets]) {
+        await expect(check_entity_constraints_sqlite(executor, tableSet, [DriftIndexedRow])).resolves.toBeUndefined();
+      }
+      const shadowName = get_table_name_by_metadata(metadata, tableSets[1]);
+      const [[indexName]] = engine.rows(
+        "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND name GLOB 'sx_*_title_lookup_*'",
+        [shadowName]
+      );
+      expect(typeof indexName).toBe('string');
+      engine.exec(`DROP INDEX "${indexName}"`);
+      await expect(check_entity_constraints_sqlite(executor, tableSets[1], [DriftIndexedRow])).rejects.toMatchObject({
+        missing: [indexName]
+      });
+      await expect(check_entity_constraints_sqlite(executor, tableSets[0], [DriftIndexedRow])).resolves.toBeUndefined();
+      await expect(check_entity_constraints_sqlite(executor, tableSets[2], [DriftIndexedRow])).resolves.toBeUndefined();
+      engine.exec(`CREATE INDEX "${indexName}" ON "${shadowName}" ("title" DESC)`);
+      await expect(check_entity_constraints_sqlite(executor, tableSets[1], [DriftIndexedRow])).rejects.toMatchObject({
+        missing: [],
+        changed: [indexName]
+      });
+    } finally {
+      engine.close();
+      await rxdb.destroy();
+    }
+  });
+
   it('ALTER TABLE 补出的普通 gc_ 列在真实目录上判多余，声明的生成列照常一致', async () => {
     const engine = await openEngine();
     try {
-      const tableName = get_table_name_by_metadata(getEntityMetadata(DriftHotRow));
+      const tableName = get_table_name_by_metadata(getEntityMetadata(DriftHotRow), WorktreeTableSet.MAIN);
       engine.exec(`CREATE TABLE "${tableName}" ("id" TEXT PRIMARY KEY, "ext" TEXT, ${generatedDefinition()})`);
       const executor: CatalogExecutor = {
         execute: async (sql, bindings) => result([], engine.rows(sql, bindings))
       };
-      await expect(check_entity_constraints_sqlite(executor as never, [DriftHotRow])).resolves.toBeUndefined();
+      await expect(
+        check_entity_constraints_sqlite(executor, WorktreeTableSet.MAIN, [DriftHotRow])
+      ).resolves.toBeUndefined();
 
       engine.exec(`ALTER TABLE "${tableName}" ADD COLUMN "gc_note" TEXT`);
       const drift = await driftOf(executor, DriftHotRow);

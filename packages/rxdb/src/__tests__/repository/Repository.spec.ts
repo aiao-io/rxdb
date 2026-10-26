@@ -74,8 +74,17 @@ const createEntity = (id: string, extra: Partial<TestEntity> = {}): TestEntity =
   entity.value = extra.value;
   // 这份替身要覆盖 Repository 实际读到的槽位：_setLocal 除了写 local 还会看 patch
   // （只有「无未保存改动」才把 modified 归零），缺 patch 就是替身比真实 EntityStatus 少一块；
-  // 写之前还要核对建出它时挂的那套表（US-314 B2.4）。
-  Object.assign(entity, { [STATUS]: { local: false, modified: false, patch: {}, tableSet: WorktreeTableSet.MAIN } });
+  // 写之前还要核对建出它时挂的那套表（US-314 B2.4）；当游标时取的是已持久化的基线 origin。
+  Object.assign(entity, {
+    [STATUS]: {
+      local: false,
+      modified: false,
+      patch: {},
+      origin: { ...entity },
+      tableSet: WorktreeTableSet.MAIN,
+      prepareUpdate: vi.fn(() => ({ release: vi.fn() }))
+    }
+  });
   return entity;
 };
 
@@ -468,6 +477,38 @@ describe('Repository', () => {
     expect(result[1]).toBe(second);
   });
 
+  // 实体游标按已持久化的基线切窗口（见 review-repository-repro.spec.ts）；没有实体状态的普通对象没有基线可读
+  it('findByCursor 的游标是不带实体状态的普通对象时，按它自身的取值切窗口', async () => {
+    const { repository, localRepo } = setupRepository();
+    localRepo.find.mockResolvedValue([]);
+    const createdAt = new Date('2024-02-01T00:00:00Z');
+
+    await firstValueFrom(
+      repository.findByCursor({
+        where: baseWhere(),
+        orderBy: [
+          { field: 'createdAt', sort: 'asc' },
+          { field: 'id', sort: 'asc' }
+        ],
+        after: { id: 'entity-2', createdAt }
+      } as unknown as FindByCursorOptions<TestEntityCtor>)
+    );
+
+    expect(localRepo.find.mock.calls[0][0].where.rules[0]).toEqual({
+      combinator: 'or',
+      rules: [
+        { combinator: 'and', rules: [{ field: 'createdAt', operator: '>', value: createdAt }] },
+        {
+          combinator: 'and',
+          rules: [
+            { field: 'createdAt', operator: '=', value: createdAt },
+            { field: 'id', operator: '>', value: 'entity-2' }
+          ]
+        }
+      ]
+    });
+  });
+
   // 游标谓词对 NULL 的展开。排序约定 NULL 是最小值（与 `compareOrderValues` 一致：asc 靠前、desc 靠后）。
   // 原实现按「排序列非空」生成 `{ field, '>', null }`：SQLite 对 null 配合非等值操作符直接抛错，
   // PGlite 下 `> NULL` 恒假、后续页为空——行被静默丢掉。
@@ -687,12 +728,29 @@ describe('Repository', () => {
   it('update 转发补丁并标记实体为本地', async () => {
     const { repository, localRepo } = setupRepository();
     const entity = createEntity('entity-update', { value: 1 });
+    const patch = { value: 2 };
 
-    const result = await repository.update(entity, { value: 2 });
+    const result = await repository.update(entity, patch);
 
     expect(result.value).toBe(2);
     expect(getEntityStatus(entity).local).toBe(true);
     expect(localRepo.update).toHaveBeenCalledWith(entity, { value: 2 });
+    const prepare = vi.mocked(getEntityStatus(entity).prepareUpdate);
+    expect(prepare).toHaveBeenCalledWith(patch);
+    expect(prepare.mock.results[0].value.release).toHaveBeenCalledOnce();
+  });
+
+  it('update 失败时释放编辑起点并保留原始错误', async () => {
+    const { repository, localRepo } = setupRepository();
+    const entity = createEntity('entity-update', { value: 1 });
+    const error = new Error('写入失败');
+    localRepo.update.mockRejectedValue(error);
+
+    await expect(repository.update(entity, { value: 2 })).rejects.toBe(error);
+
+    const prepare = vi.mocked(getEntityStatus(entity).prepareUpdate);
+    expect(prepare.mock.results[0].value.release).toHaveBeenCalledOnce();
+    expect(getEntityStatus(entity).local).toBe(false);
   });
 
   it('remove 委托给本地仓储', async () => {
