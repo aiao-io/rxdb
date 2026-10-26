@@ -1,11 +1,11 @@
 ---
 id: US-313
 title: 只读检出位：不切换分支就打开另一条分支或一个可达提交的完整数据
-status: In Review
+status: Done
 priority: Medium
 epic: epic-006-working-tree-commits
 created: 2026-10-16
-updated: 2026-10-17
+updated: 2026-10-28
 tags: [collaboration, branch, checkout, history, tri-framework]
 ---
 
@@ -13,7 +13,7 @@ tags: [collaboration, branch, checkout, history, tri-framework]
 INVEST 检查清单:
 - [x] Independent (独立): 只依赖阶段 2（US-312）放开起点的增量计算；不依赖可写检出位与隔离写入方
 - [x] Negotiable (可协商): 快照库存储、API 落点、第二实例的实体类、首批后端由 owner 2026-10-16 确认（见「设计决定」）
-- [x] Valuable (有价值): 看另一条线的完整数据，今天只能切分支或 restore，两条路都要先清空工作树
+- [ ] Valuable (有价值): 价值待证，见「价值待证」
 - [x] Estimable (可估算): 按交付阶段 A～D 估
 - [x] Small (小): 只读、不实时；可写检出位与往非 active 线写不在本故事
 - [x] Testable (可测试): 快照与「切过去读到的数据」逐行比对
@@ -54,7 +54,7 @@ epic-006 多检出位[场景二](../../epics/epic-006-working-tree-commits.md#�
 - **加密与权限照旧**：加密字段按 envelope 原样复制、不解密，建快照不调用密钥环；快照实例与主实例共用同一个密钥环
   （信封的 AAD 绑定库名，快照库自己的库名解不开）；系统实体权限不放宽（设计指点 11）
 - **生命周期与回收**：显式关闭即删快照库与登记；标签页会话归属的检出位在会话消失后可回收；启动时清理孤儿（设计指点 8，对应 `git worktree prune`）。
-  删库能力（`dropStorage`）在首批六个后端都新增：仓库里今天没有任何删库 API
+  首批六个后端提供 `dropStorage`，用于关闭与回收快照库
 - **三端绑定**：Angular / React / Vue 同名同 API（设计指点 13）
 
 ### Out of Scope
@@ -80,20 +80,20 @@ epic-006 多检出位[场景二](../../epics/epic-006-working-tree-commits.md#�
 
 ## 验收标准
 
-| #   | 阶段 | 前置条件                                       | 操作                                               | 预期结果                                                                                         | 状态 |
-| --- | ---- | ---------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---- |
-| 1   | A    | 两条分支各有提交与未提交变更                   | 打开另一条分支的只读检出位                         | 每张业务表与「切过去读到的数据」逐行一致；当前 active 分支、工作树、业务表都不变                 | ✅   |
-| 2   | A    | 只读检出位已打开                               | 在它上面 save / remove / reorder / 批量写 / raw 写 | 公开写入口抛 `RxDBReadOnlyError`；适配器层的写被只读钩子与引擎封印拒绝；快照库与主库都不变       | ✅   |
-| 3   | A    | 主实例装了 workspace 插件                      | 在只读实例上查询并实例化实体                       | 主实例实体缓存里没有这些实体；草稿缓存不新增条目                                                 | ✅   |
-| 4   | A    | 有加密字段的实体                               | 打开只读检出位                                     | 快照库里每个密文都是主库已有信封的逐字节拷贝；建快照不调用密钥环                                 | ✅   |
-| 5   | A    | 只读检出位已打开，主库随后又写入               | 读只读检出位；再 `refresh()`                       | 先读到的仍是建立时刻的数据；`refresh()` 后与新状态一致                                           | ✅   |
-| 6   | B    | 当前分支上一个可达的历史提交                   | 打开提交视图                                       | 已跟踪实体的数据与「那次 `commit()` 刚完成时读到的数据」逐行一致                                 | ✅   |
-| 7   | B    | 不可达的提交                                   | 打开提交视图                                       | 拒绝，原因与 restore 的 `unreachable_target` 同口径                                              | ✅   |
-| 8   | C    | 只读检出位已打开                               | `close()`                                          | 快照库与登记都删除                                                                               | ✅   |
-| 9   | C    | 标签页会话归属的检出位，所在标签页已关闭或崩溃 | 任一标签页启动，或调 `prune()`                     | 该检出位被回收；其它标签页仍在用的不受影响                                                       | ✅   |
-| 10  | C    | 持久归属的检出位                               | 刷新页面                                           | 仍在登记里，可直接打开                                                                           | ✅   |
-| 11  | D    | 三端绑定                                       | 对照三端 API                                       | 同名同 API（`tri-framework-check`）                                                              | ✅   |
-| 12  | —    | 门禁                                           | 收尾                                               | 首批后端的真库比对、三端单测与 e2e、`audit:api-surface`（基线随提交）、`audit:requirements` 全绿 | ⬜   |
+| #   | 阶段 | 前置条件                                       | 操作                                               | 预期结果                                                                                                                                                   | 状态 |
+| --- | ---- | ---------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | A    | 两条分支各有提交与未提交变更                   | 打开另一条分支的只读检出位                         | 每张业务表与「切过去读到的数据」逐行一致；当前 active 分支、工作树、业务表都不变                                                                           | ✅   |
+| 2   | A    | 只读检出位已打开                               | 在它上面 save / remove / reorder / 批量写 / raw 写 | 公开写入口抛 `RxDBReadOnlyError`；适配器层的写被只读钩子与引擎封印拒绝；快照库与主库都不变                                                                 | ✅   |
+| 3   | A    | 主实例装了 workspace 插件                      | 在只读实例上查询并实例化实体                       | 主实例实体缓存里没有这些实体；草稿缓存不新增条目                                                                                                           | ✅   |
+| 4   | A    | 有加密字段的实体                               | 打开只读检出位                                     | 快照库里每个密文都是主库已有信封的逐字节拷贝；建快照不调用密钥环                                                                                           | ✅   |
+| 5   | A    | 只读检出位已打开，主库随后又写入               | 读只读检出位；再 `refresh()`                       | 先读到的仍是建立时刻的数据；`refresh()` 后与新状态一致                                                                                                     | ✅   |
+| 6   | B    | 当前分支上一个可达的历史提交                   | 打开提交视图                                       | 已跟踪实体的数据与「那次 `commit()` 刚完成时读到的数据」逐行一致                                                                                           | ✅   |
+| 7   | B    | 不可达的提交                                   | 打开提交视图                                       | 拒绝，原因与 restore 的 `unreachable_target` 同口径                                                                                                        | ✅   |
+| 8   | C    | 只读检出位已打开                               | `close()`                                          | 快照库与登记都删除                                                                                                                                         | ✅   |
+| 9   | C    | 标签页会话归属的检出位，所在标签页已关闭或崩溃 | 任一标签页启动，或调 `prune()`                     | 该检出位被回收；其它标签页仍在用的不受影响                                                                                                                 | ✅   |
+| 10  | C    | 持久归属的检出位                               | 刷新页面                                           | 仍在登记里，可直接打开                                                                                                                                     | ✅   |
+| 11  | D    | 三端绑定                                       | 对照三端 API                                       | 同名同 API（`tri-framework-check`）                                                                                                                        | ✅   |
+| 12  | —    | 门禁                                           | 收尾                                               | 首批后端的真库比对、三端单测与 e2e、`audit:api-surface`（基线随提交）、`audit:requirements` 全绿（PR #122 合入时的 `ci / setup`、各 test lane 与三端 e2e） | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -183,10 +183,9 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
   （快照实例的实体全是 `log: false` 的克隆，否则封印后 SQLite 带日志的事务要重建它的触发器，会被拒）。
   一致性套件接多对多时还暴露了一个既有缺陷，已一并修掉：解绑后保存，中间行留在根实体的待删集合里，切走再切回来
   那一行被切换插回，下一次哪怕只改一个标量的 `save()` 都会把它再删一遍。
-- **登记表**：`Worktree`（命名空间 `rxdb`，表 `rxdb_worktree`，`log: false`，系统权限，无外键）。字段：`id`、`kind`、`branchId`、
-  `commitId`、`sourceBranchId`、`sourceChangeId`、`targetChangeId`、`dbName`、`owner`（`session` / `persistent`）、
-  `state`（`building` / `ready`）、`schemaFingerprint`、`createdAt`、`lastAccessedAt`。既有库连接时由 `RxDB.#ensureSystemTables`
-  补建缺的贡献表，不需要迁移、不动 `RXDB_SYSTEM_SCHEMA_VERSION`。顺序不变量：先写登记行再建库，先删库再删登记行。
+- **登记表**：[`Worktree`](../../../packages/rxdb-plugin-working-tree/src/checkout/worktree.entity.ts) 定义当前字段、模式与表集标识，
+  命名空间为 `rxdb`，使用系统权限与 `log: false`。缺失的贡献表由 `RxDB.#ensureSystemTables` 补建。
+  顺序不变量：先写登记行再建库，先删库再删登记行；不在本文复制容易随可写检出位演进而过期的字段清单。
 - **提交视图**：`selectRestoreReplayPath()` 取可达路径（取不到即 `unreachable_target`，与 restore 同口径），
   `findFirstReplayIncompatibility(path)` 预检，`assertCommitGraphIntact`。算法：先把 active 分支的 `WorkingTreeEntry` 反向，
   回到 HEAD 的投影；再从 HEAD 沿路径往回，逐个提交反向应用它的变更单元；用 `get_switch_version_actions` 折叠后叠到当前分支的
@@ -248,8 +247,24 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 - 三端 demo 不提供只读入口（见设计决定 8），worktree 界面随 [US-314](US-314-writable-worktrees.md)
 - `website/docs/plugins/rxdb-plugin-working-tree/README.md`、`website/docs/collaboration/branch.md` — 只读检出位文档
 
+## 价值待证
+
+本故事已交付，但价值待证（判据见 [CONVENTIONS](../../CONVENTIONS.md#价值待证)）：
+
+- 库内没有消费方：`apps/`、`packages/`、`modules/` 里除测试与工作树插件自身之外，没有任何地方调用 `checkouts.open()` / `checkouts.attach()`
+  （`git grep -nE "checkouts\.(open|attach)\("` 复验）；三端 demo 也不提供只读入口（设计决定 8）。
+- 库本来就按分支保存未提交改动（[epic-006](../../epics/epic-006-working-tree-commits.md) 现状 3），切分支不必先清空工作树；
+  [US-314](US-314-writable-worktrees.md) 的可写检出位又覆盖了「同时停在另一条线上」的大部分用途。只读检出位独有的只剩三项：
+  同一页面开第二个实例并排看、不占用分支、不建分支就看某个可达提交。
+- 快照库这条路径（只读三层防线、四个快照原语、六个后端的 `dropStorage()`、登记 / 锁 / 回收）还没有发布：
+  npm 上的 `@aiao/rxdb-plugin-working-tree@0.0.28` 不含 `checkouts`。撤掉它不涉及迁移，也不破坏已发布的 API。
+
+**处置（owner，2026-10-27）**：保留现状、不再扩展；1.0 首发前评估是否撤掉快照库路径。
+**解锁条件**：出现具名消费方，或 1.0 前的评估认定三项独有能力值得做公开 API 承诺。
+
 ## References
 
+- [PR #122](https://github.com/aiao-io/rxdb/pull/122)（squash `b109ba33`）— 交付
 - [epic-006 场景二：不切换就预览或对比](../../epics/epic-006-working-tree-commits.md#场景二不切换就预览或对比)
 - [epic-006 共同前提：不切换也能读到另一条线](../../epics/epic-006-working-tree-commits.md#共同前提不切换也能读到另一条线)
 - [epic-006 设计指点](../../epics/epic-006-working-tree-commits.md#设计指点)
