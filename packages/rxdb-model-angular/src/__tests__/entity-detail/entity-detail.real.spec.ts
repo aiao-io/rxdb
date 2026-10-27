@@ -8,7 +8,7 @@ import {
 import { Account, Contract, Invoice, Todo } from '@aiao/rxdb-test/entities';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { provideZonelessChangeDetection } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntityDetailComponent, type EntityDetailDialogData } from '../../entity-detail/entity-detail';
@@ -215,6 +215,29 @@ describe('EntityDetailComponent（真实组件）', () => {
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
+  it('校验失败与保存失败写入错误面板状态，修改字段后清空（US-104）', () => {
+    const { component } = createWithDialog(dialogData());
+
+    component.onSave();
+    expect(component.formErrors()?.errors[0]?.message).toContain('是必填项');
+    expect(component.saveError()).toBeNull();
+
+    component.onFieldChanged({ field: 'title', type: 'string', value: '第一组', previousValue: '' });
+    expect(component.formErrors()).toBeNull();
+    expect(component.saveError()).toBeNull();
+  });
+
+  it('保存失败写入 saveError 状态且对话框不关闭（US-104）', async () => {
+    const { component } = createWithDialog(dialogData());
+
+    component.onFieldChanged({ field: 'title', type: 'string', value: '落不进去', previousValue: '' });
+    vi.spyOn(repoOf(), 'create').mockRejectedValueOnce(new Error('写入被拒'));
+    component.onSave();
+    await FLUSH();
+    expect(component.saveError()).toContain('保存失败：写入被拒');
+    expect(closeSpy).not.toHaveBeenCalled();
+  });
+
   it('补齐必填后保存才落库：dialogRef.close(saved)、草稿清空', async () => {
     const { component, submitted } = createWithDialog(dialogData());
 
@@ -415,6 +438,13 @@ describe('EntityDetailComponent（真实组件）', () => {
     expect(component.activeRelationName()).toBe('children');
   });
 
+  it('tab 可见文字随 radio 渲染（input 伪元素不渲染文字回归）', () => {
+    const { fixture } = createWithDialog(dialogData());
+
+    const tabs = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')];
+    expect(tabs.map(t => t.closest('label')?.textContent?.trim())).toEqual(['基本信息', '子项']);
+  });
+
   it('buildFixedQuery 覆盖 MANY_TO_MANY 与不支持的关系类型', () => {
     const { component } = createWithDialog(dialogData());
     const draftId = component.draftEntitySignal()!.id as string;
@@ -558,6 +588,52 @@ describe('EntityDetailComponent（真实组件）', () => {
     });
     expect(closeSpy).toHaveBeenCalledWith('saved');
     expect(submitted).toEqual([{ title: '已编辑', count: 2 }]);
+  });
+
+  /** 把表单里当前显示为 `from` 的文本框改成 `to`：EntityForm 的文本框按 change 收值。 */
+  const changeTextInput = (fixture: ComponentFixture<EntityDetailComponent>, from: string, to: string): void => {
+    const input = fixture.debugElement
+      .queryAll(By.css('input'))
+      .map(d => d.nativeElement as HTMLInputElement)
+      .find(el => el.value === from);
+    if (!input) throw new Error(`找不到显示为「${from}」的文本框`);
+    input.value = to;
+    input.dispatchEvent(new Event('change'));
+  };
+
+  it('edit 模式输入之后再跑变更检测，表单不被已加载实例重置：提交并落库的是用户输入', async () => {
+    const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题', count: 1 });
+    await inst.save();
+
+    const { fixture, component } = createWithRouteInputs('test', 'DetailGroup', inst.id);
+    const submitted: EntityFormData[] = [];
+    component.formSubmitted.subscribe(e => submitted.push(e));
+    await FLUSH();
+    fixture.detectChanges();
+
+    changeTextInput(fixture, '旧标题', '用户输入');
+    // 输入事件之后的任意一轮变更检测（失焦、别处信号变化）都会重算模板绑定
+    fixture.detectChanges();
+
+    fixture.debugElement.query(By.css('form')).nativeElement.dispatchEvent(new Event('submit'));
+    await vi.waitFor(async () => {
+      expect(((await findAll())[0] as Record<string, unknown>)['title']).toBe('用户输入');
+    });
+    expect(submitted.map(data => data['title'])).toEqual(['用户输入']);
+  });
+
+  it('edit 模式无实例且带 fixedFormData 时，输入之后再跑变更检测，透传的仍是用户输入', async () => {
+    const { fixture, submitted } = createWithDialog(
+      dialogData({ formMode: 'edit', formData: { title: '原值', count: 0 }, fixedFormData: { count: 9 } })
+    );
+
+    changeTextInput(fixture, '原值', '用户输入');
+    fixture.detectChanges();
+
+    fixture.debugElement.query(By.css('form')).nativeElement.dispatchEvent(new Event('submit'));
+    await FLUSH();
+
+    expect(submitted.map(data => [data['title'], data['count']])).toEqual([['用户输入', 9]]);
   });
 
   it('edit 模式无实例（无 entityId）时 formSubmitted 直接透传，不落库', async () => {
