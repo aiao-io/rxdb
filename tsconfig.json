@@ -214,6 +214,9 @@
       "path": "./packages/rxdb-plugin-history"
     },
     {
+      "path": "./packages/rxdb-plugin-p2p-files"
+    },
+    {
       "path": "./packages/rxdb-plugin-sync"
     },
     {
@@ -239,6 +242,18 @@
     },
     {
       "path": "./packages/rxdb-plugin-tree-vue"
+    },
+    {
+      "path": "./apps/dev-rxdb-admin-e2e"
+    },
+    {
+      "path": "./apps/dev-rxdb-admin"
+    },
+    {
+      "path": "./apps/dev-rxdb-admin-consumer-e2e"
+    },
+    {
+      "path": "./apps/dev-rxdb-admin-consumer"
     }
   ]
 }
