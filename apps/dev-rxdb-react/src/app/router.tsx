@@ -55,6 +55,10 @@ export const routes: RouteObject[] = [
         element: <TodoPage />
       },
       {
+        path: 'board',
+        lazy: lazyRoute(() => import('./pages/board/board.page'))
+      },
+      {
         path: 'todo-cursor',
         lazy: lazyRoute(() => import('./pages/todo-cursor'))
       },
@@ -118,6 +122,10 @@ export const routes: RouteObject[] = [
       {
         path: 'entities/:namespace/:name/:entityId',
         lazy: lazyRoute(() => import('./pages/entities/entity-detail-page'))
+      },
+      {
+        path: 'headless',
+        lazy: lazyRoute(() => import('./pages/headless/headless.page'))
       },
       {
         path: 'generator',
