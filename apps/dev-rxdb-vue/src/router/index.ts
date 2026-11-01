@@ -32,6 +32,11 @@ const router = createRouter({
       component: () => import('../pages/TodoPage.vue')
     },
     {
+      path: '/board',
+      name: 'board',
+      component: () => import('../pages/BoardPage.vue')
+    },
+    {
       path: '/todo-cursor',
       name: 'todo-cursor',
       component: () => import('../pages/TodoCursorPage.vue')
@@ -116,6 +121,11 @@ const router = createRouter({
       path: '/entities/:namespace/:name/:entityId',
       name: 'entity-detail',
       component: () => import('../pages/entities/EntityDetailPage.vue')
+    },
+    {
+      path: '/headless',
+      name: 'headless',
+      component: () => import('../pages/headless/HeadlessPage.vue')
     },
     {
       path: '/generator',
