@@ -174,6 +174,12 @@ export class AppMenu {
     },
     {
       type: 'link',
+      title: 'nav.headless',
+      path: '/headless',
+      icon: Layers
+    },
+    {
+      type: 'link',
       title: 'nav.codeEditor',
       path: '/code-editor',
       icon: Code
@@ -192,6 +198,12 @@ export class AppMenu {
       type: 'link',
       title: 'nav.globalSearch',
       path: '/search',
+      icon: Search
+    },
+    {
+      type: 'link',
+      title: 'Board',
+      path: '/board',
       icon: Search
     },
     {
