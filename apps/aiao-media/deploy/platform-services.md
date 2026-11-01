@@ -4,13 +4,13 @@
 
 ## 必需配置
 
-1. 独立 Supabase 产品项目：由所有者审阅 `pnpm nx run aiao-media:production-bundle` 的 SQL，再在空项目初始化。已有产品项目逐个审阅前向迁移，禁止重复运行空库初始化包。
+1. 独立 Supabase 产品项目：由所有者审阅 `pnpm nx run aiao-media:production-bundle` 的 SQL，再在空项目初始化。已有产品项目逐个审阅前向迁移，禁止重复运行空库初始化包。初始化包只写私有 bucket 行和 `storage.objects` 策略，不在 `storage` schema 建表或改表（托管项目自带 Storage 表，自 2025-04-21 起不允许用户建表）；本地 Compose 没有 Storage 服务，其替身只在 `001-local-storage-standin.sql`，不进初始化包。
 2. Worker secrets：`MEDIA_SUPABASE_URL`、`MEDIA_SUPABASE_ANON_KEY`、`MEDIA_SUPABASE_SERVICE_ROLE_KEY`。公开配置只包含 URL 和 publishable/anon Key；生产启用必须显式构建和审查。
 3. Wrangler 的 `MEDIA_PLATFORM` Durable Object 绑定与 `media-platform-v1` SQLite migration 已配置。平台原图需要额外配置私有 R2 bucket 的 `MEDIA_RESULTS` 绑定，禁止公开 bucket 读权限。
 4. `MEDIA_PLATFORM_MODELS` 为 JSON 数组，每项含 `id`、`name`、HTTPS `baseUrl`、上游 `model`、凭据环境变量名 `secret`、单张 `credits` 和单张预算 `costMicros`。上游路径固定，拒绝 IP、非 HTTPS、端口、凭据和重定向。模型原图使用 base64，不能以临时 URL 作为持久结果。
 5. 每个 `secret` 对应单独 Worker secret。设置 `MEDIA_PLATFORM_FREE_DAILY` 与 `MEDIA_PLATFORM_DAILY_BUDGET_MICROS`；缺省均零，禁止意外开放免费模型。`costMicros` 是运营配置的成本上界，预算统计包含预占和已结算，不能冒充供应商账单。
 6. Stripe secrets：`MEDIA_STRIPE_SECRET_KEY`、`MEDIA_STRIPE_WEBHOOK_SECRET`。配置 `MEDIA_CREDIT_PACK`，如 `{"credits":20,"amount":500,"currency":"usd"}`；随后管理员可发布新价格，旧订单价格不变。通知入口为 `/api/platform/webhook`，订阅 Checkout 完成、异步支付成功和 refund.created/refund.updated。
-7. Supabase 自动接入 secrets：`SUPABASE_OAUTH_CLIENT_ID`、`SUPABASE_OAUTH_CLIENT_SECRET`、`SUPABASE_OAUTH_COOKIE_SECRET`。OAuth App scopes 至少启用 `Projects Read`（`projects:read`）、`Database Write`（`database:write`）和 `Secrets Read`（`secrets:read`）；修改 scopes 后必须重新走 OAuth 授权，旧 access token 不会自动获得新权限。回调固定为 `SUPABASE_OAUTH_REDIRECT_URI`。`MEDIA_SUPABASE_AUTOINIT_SQL` 或 base64 版本由 `pnpm nx run aiao-media:supabase-autoinit` 生成后，经人工审阅作为受保护部署配置注入，不能由用户请求携带 SQL。
+7. Supabase 自动接入 secrets：`SUPABASE_OAUTH_CLIENT_ID`、`SUPABASE_OAUTH_CLIENT_SECRET`、`SUPABASE_OAUTH_COOKIE_SECRET`。OAuth App scopes 至少启用 `Projects Read`（`projects:read`）、`Database Write`（`database:write`）和 `Secrets Read`（`secrets:read`）；修改 scopes 后必须重新走 OAuth 授权，旧 access token 不会自动获得新权限。回调固定为 `SUPABASE_OAUTH_REDIRECT_URI`。`MEDIA_SUPABASE_AUTOINIT_SQL` 或 base64 版本由 `pnpm nx run aiao-media:supabase-autoinit` 生成后，经人工审阅作为受保护部署配置注入，不能由用户请求携带 SQL。生成的包开头带专用项目守卫（共享项目、同名对象或更高版本在写入前整体回滚）；迁移或守卫变化后须重新生成并替换这项配置，旧配置不带守卫。
 
 本地 OAuth 配置：
 

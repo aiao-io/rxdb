@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { webcrypto } from 'node:crypto';
 import type { EventEmitter } from 'node:events';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -242,6 +243,7 @@ describe('Supabase OAuth transport', () => {
 
   it('turns an HTML project initialization response into an actionable local Worker message', async () => {
     const r = rig();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
     vi.mocked(fetch).mockResolvedValue(new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }));
 
     await r.component.initializeOAuthProject('abcdefghijklmnopqrst');
@@ -249,41 +251,197 @@ describe('Supabase OAuth transport', () => {
     expect(r.component.targetMessage()).toContain('本地 Worker');
   });
 
-  it('asks for the Supabase account email once when Management OAuth cannot return it', async () => {
+  it('does not initialize a Supabase project until the user confirms that project', async () => {
     const r = rig();
-    vi.spyOn(SupabaseAuthClient.prototype, 'adoptSession').mockResolvedValue(undefined);
-    vi.stubGlobal(
-      'prompt',
-      vi.fn(() => 'owner@example.com')
-    );
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ error: 'Supabase 管理 API 未返回账号邮箱。请输入刚才授权的 Supabase 账号邮箱后重试。' }),
-          {
-            status: 409,
-            headers: { 'content-type': 'application/json' }
-          }
-        )
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            config: { url: 'https://owner.supabase.co', anonKey: 'sb_publishable_fixture' },
-            session: { access_token: 'access', refresh_token: 'refresh' }
-          }),
-          { headers: { 'content-type': 'application/json' } }
-        )
-      );
+    r.component.oauthProjects.set([
+      { ref: 'abcdefghijklmnopqrst', name: '创作同步', organizationId: 'org', status: 'ACTIVE_HEALTHY' }
+    ]);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
     await r.component.initializeOAuthProject('abcdefghijklmnopqrst');
 
-    expect(fetch).toHaveBeenCalledTimes(2);
-    expect(JSON.parse(vi.mocked(fetch).mock.calls[1][1]?.body as string)).toEqual({
-      projectRef: 'abcdefghijklmnopqrst',
-      email: 'owner@example.com'
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('创作同步'));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('connects an initialized project without asking for an email and leaves sign-in to the project account', async () => {
+    const r = rig();
+    const adopt = vi.spyOn(SupabaseAuthClient.prototype, 'adoptSession').mockResolvedValue(undefined);
+    const prompt = vi.fn(() => 'victim@example.com');
+    vi.stubGlobal('prompt', prompt);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.mocked(fetch).mockResolvedValue(
+      Response.json({
+        config: { url: 'https://owner.supabase.co', anonKey: 'sb_publishable_fixture' },
+        session: null,
+        initialized: true
+      })
+    );
+
+    await r.component.initializeOAuthProject('abcdefghijklmnopqrst');
+
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string)).toEqual({
+      projectRef: 'abcdefghijklmnopqrst'
     });
+    expect(prompt).not.toHaveBeenCalled();
+    expect(adopt).not.toHaveBeenCalled();
+    expect(r.component.targetKind()).toBe('custom');
+    expect(r.component.targetMessage()).toContain('登录或注册此项目的账号');
+  });
+
+  it('adopts a project session only when the server verified the Supabase account itself', async () => {
+    const r = rig();
+    const adopt = vi.spyOn(SupabaseAuthClient.prototype, 'adoptSession').mockResolvedValue(undefined);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.mocked(fetch).mockResolvedValue(
+      Response.json({
+        config: { url: 'https://owner.supabase.co', anonKey: 'sb_publishable_fixture' },
+        session: { access_token: 'access', refresh_token: 'refresh' }
+      })
+    );
+
+    await r.component.initializeOAuthProject('abcdefghijklmnopqrst');
+
+    expect(adopt).toHaveBeenCalledWith({ access_token: 'access', refresh_token: 'refresh' });
     expect(r.component.targetMessage()).toContain('已授权并初始化');
+  });
+});
+
+describe('own Supabase image sync isolation', () => {
+  const userId = '20000000-0000-4000-8000-000000000001';
+  const projects = {
+    a: {
+      url: 'https://aaaaaaaaaaaaaaaaaaaa.supabase.co',
+      token: 'token-a',
+      workspace: '20000000-0000-4000-8000-00000000000a'
+    },
+    b: {
+      url: 'https://bbbbbbbbbbbbbbbbbbbb.supabase.co',
+      token: 'token-b',
+      workspace: '20000000-0000-4000-8000-00000000000b'
+    }
+  };
+  const png = Uint8Array.from(
+    atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1kAAAAASUVORK5CYII='),
+    char => char.charCodeAt(0)
+  );
+  // 直接给字节：jsdom 的 Blob 交给 Node 的 Response 会被当成字符串。
+  const original = () => new Response(png.slice(), { headers: { 'content-type': 'image/png' } });
+  // jsdom 的 crypto 没有 subtle，摘要校验用 Node 的 WebCrypto。
+  beforeEach(() => vi.stubGlobal('crypto', webcrypto));
+  async function remoteWork() {
+    const sha256 = [...new Uint8Array(await crypto.subtle.digest('SHA-256', png))]
+      .map(value => value.toString(16).padStart(2, '0'))
+      .join('');
+    return {
+      version: 1 as const,
+      jobId: '20000000-0000-4000-8000-000000000003',
+      prompt: '远端作品',
+      modelId: provider.model,
+      providerInstanceId: provider.id,
+      mimeType: 'image/png' as const,
+      width: 1,
+      height: 1,
+      bytes: png.byteLength,
+      sha256,
+      createdAt: '2026-10-30T00:00:00Z'
+    };
+  }
+  /** 接上一个已登录、已绑定工作区的自有项目，略过真实登录与工作区选择。 */
+  function connect(component: LocalImageMvp, project: (typeof projects)['a']) {
+    const config = { url: project.url, anonKey: 'sb_publishable_fixture' };
+    component.targetKind.set('custom');
+    Object.assign(component, {
+      auth: {
+        config,
+        authorizeProduct: vi.fn(async () => ({ config, session: { access_token: project.token }, userId })),
+        dispose: vi.fn()
+      },
+      registryState: {
+        version: 1,
+        generation: 0,
+        selectedId: profileId,
+        profiles: [
+          {
+            id: profileId,
+            account: { userId, projectOrigin: project.url },
+            binding: { initialized: true, remoteWorkspaceId: project.workspace }
+          }
+        ]
+      }
+    });
+  }
+  /** 文件记录按请求所属项目的工作区应答；原图字节可由用例推迟。 */
+  function serve(
+    work: Awaited<ReturnType<typeof remoteWork>>,
+    object: () => Promise<Response> = async () => original()
+  ) {
+    vi.mocked(fetch).mockImplementation(async input => {
+      const url = String(input);
+      const project = Object.values(projects).find(item => url.startsWith(item.url));
+      if (!project) return object();
+      return Response.json([
+        {
+          id: '20000000-0000-4000-8000-000000000004',
+          workspaceId: project.workspace,
+          sourceId: work.jobId,
+          version: work.sha256,
+          path: `${userId}/${project.workspace}/${work.jobId}/${work.sha256}.png`,
+          mimeType: 'image/png',
+          width: 1,
+          height: 1,
+          bytes: work.bytes,
+          sha256: work.sha256,
+          status: 'uploaded',
+          deleted: false,
+          revision: 2,
+          baseRevision: 1
+        }
+      ]);
+    });
+  }
+
+  it('drops a remote original that arrives after the user switched away from its project', async () => {
+    const r = rig();
+    const work = await remoteWork();
+    const object = deferred<Response>();
+    serve(work, () => object.promise);
+    connect(r.component, projects.a);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    const restoring = r.component.restoreRemoteWork(work);
+    await vi.waitFor(() =>
+      expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes('.storage.supabase.co'))).toBe(true)
+    );
+    await r.component.changeSyncTarget('disconnected');
+    object.resolve(original());
+    await restoring;
+
+    expect(r.store.saveResult).not.toHaveBeenCalled();
+    expect(r.component.imageSyncMessage()).toContain('已变化');
+  });
+
+  it('transfers with the newly selected project instead of reusing the previous project controller', async () => {
+    const r = rig();
+    const work = await remoteWork();
+    serve(work);
+    connect(r.component, projects.a);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await r.component.restoreRemoteWork(work);
+    await r.component.changeSyncTarget('disconnected');
+    connect(r.component, projects.b);
+    vi.mocked(fetch).mockClear();
+
+    await r.component.restoreRemoteWork(work);
+
+    const requests = vi.mocked(fetch).mock.calls;
+    expect(requests.length).toBeGreaterThan(1);
+    for (const [url, init] of requests) {
+      expect(String(url)).toContain('bbbbbbbbbbbbbbbbbbbb');
+      expect(new Headers(init?.headers).get('authorization')).toBe('Bearer token-b');
+    }
+    expect(r.store.saveResult).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -398,6 +556,7 @@ describe('workspace initialization and isolation', () => {
     expect(r.component.serialized().text).toBe('');
     r.component.editProvider(provider);
     expect(r.component.apiKey()).toBe('');
+    expect(r.component.keyIds().size).toBe(0);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:previous');
   });
 
@@ -544,12 +703,13 @@ describe('provider credentials', () => {
 });
 
 describe('generation and uncertain requests', () => {
-  it('asks for a session key without sending a generation request', async () => {
+  it('asks for a session key in place without sending a generation request', async () => {
     const r = rig();
     const generate = vi.spyOn(providerApi, 'generateLocalImage');
     await r.component.generate();
-    expect(r.component.view()).toBe('providers');
-    expect(r.component.providerMessage()).toContain('API Key');
+    expect(r.component.view()).toBe('discover');
+    expect(r.component.keyPrompt()).toEqual(provider);
+    expect(r.component.providerHasKey()).toBe(false);
     expect(generate).not.toHaveBeenCalled();
   });
 
@@ -680,8 +840,11 @@ describe('drafts and browsing', () => {
     component.search.set(template.title);
     expect(component.filtered()).toContain(template);
     component.search.set('nonexistent fixture');
+    component.category.set('人像头像');
     expect(component.filtered()).toEqual([]);
     expect(component.serialized().text).toBe('测试图片');
+    component.resetGallery();
+    expect(component.filtered()).toEqual(component.templates());
   });
 
   it('requires confirmation before a template replaces edited text and blocks it during generation', () => {
@@ -1534,5 +1697,250 @@ describe('explicit remote mutations', () => {
       expect(preview).toContain(mode === 'direct' ? '直连' : '代理');
       expect(preview).toContain(provider.model);
     }
+  });
+});
+
+describe('interface interactions', () => {
+  const png = () => new Blob(['png'], { type: 'image/png' });
+  const info = {
+    mimeType: 'image/png' as const,
+    width: 64,
+    height: 64,
+    bytes: 10,
+    sha256: 'fixture',
+    providerInstanceId: provider.id
+  };
+
+  it('keeps a prompted key in this session only and continues the requested generation', async () => {
+    const r = rig();
+    const generate = vi.spyOn(providerApi, 'generateLocalImage').mockResolvedValue(png());
+    await r.component.generate();
+    r.component.keyDraft.set(' fixture-key ');
+    await r.component.submitKey();
+    expect(r.component.keyPrompt()).toBeNull();
+    expect(r.component.keyDraft()).toBe('');
+    expect(generate).toHaveBeenCalledWith(provider, 'fixture-key', '测试图片', 'square', expect.any(AbortSignal));
+    expect(r.component.saved()).toBe(true);
+    expect(r.component.keyLabel(r.component.providers()[0])).toBe('Key 仅本次会话');
+    expect(r.preferences.get('provider-keys-v1')?.payload ?? '').not.toContain('fixture-key');
+  });
+
+  it('rejects an invalid prompted key and remembers a valid one only after opt-in', async () => {
+    const r = rig();
+    await r.component.generate();
+    r.component.keyDraft.set('含 空格');
+    await r.component.submitKey();
+    expect(r.component.keyPromptMessage()).toContain('API Key');
+    expect(r.store.savePreferences).not.toHaveBeenCalled();
+    vi.spyOn(providerApi, 'generateLocalImage').mockResolvedValue(png());
+    r.component.keyDraft.set('fixture-key');
+    r.component.keyRemember.set(true);
+    await r.component.submitKey();
+    expect(JSON.parse(r.preferences.get('provider-keys-v1')!.payload)).toEqual({ [provider.id]: 'fixture-key' });
+    expect(r.component.providers()[0].rememberKey).toBe(true);
+    expect(r.component.keyLabel(r.component.providers()[0])).toBe('Key 已保存在本机');
+  });
+
+  it('keeps the key prompt open with the storage error and sends nothing when saving fails', async () => {
+    const r = rig();
+    await r.component.generate();
+    r.store.savePreferences.mockRejectedValueOnce(new Error('写入失败'));
+    const generate = vi.spyOn(providerApi, 'generateLocalImage');
+    r.component.keyDraft.set('fixture-key');
+    await r.component.submitKey();
+    expect(r.component.keyPrompt()).toEqual(provider);
+    expect(r.component.keyPromptMessage()).toBe('写入失败');
+    expect(r.component.providerBusy()).toBe(false);
+    expect(r.component.providerHasKey()).toBe(false);
+    expect(generate).not.toHaveBeenCalled();
+    r.component.onEscape();
+    expect(r.component.keyPrompt()).toBeNull();
+    expect(r.component.keyDraft()).toBe('');
+  });
+
+  it('hands the prompted provider to the settings form', async () => {
+    const r = rig();
+    await r.component.generate();
+    r.component.manageKeyInSettings();
+    expect(r.component.keyPrompt()).toBeNull();
+    expect(r.component.view()).toBe('providers');
+    expect(r.component.settingsTab()).toBe('providers');
+    expect(r.component.editingId()).toBe(provider.id);
+    expect(location.pathname).toBe('/providers');
+  });
+
+  it('tracks which providers have a usable key without exposing key values', async () => {
+    const r = rig();
+    expect(r.component.keyLabel(provider)).toBe('未填写 Key');
+    await authorizeGeneration(r);
+    expect(r.component.providerHasKey()).toBe(true);
+    expect([...r.component.keyIds()]).toEqual([provider.id]);
+    await r.component.removeKey(provider);
+    expect(r.component.providerHasKey()).toBe(false);
+  });
+
+  it('deep-links settings tabs through the hash and moves between them from the keyboard', () => {
+    const r = rig();
+    const press = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, cancelable: true });
+      r.component.moveSettingsTab(event);
+      return event.defaultPrevented;
+    };
+    r.component.openSettings('data');
+    expect(r.component.view()).toBe('providers');
+    expect(r.component.settingsTab()).toBe('data');
+    expect(location.pathname + location.hash).toBe('/providers#data');
+    expect(press('ArrowRight')).toBe(true);
+    expect(r.component.settingsTab()).toBe('providers');
+    expect(location.hash).toBe('');
+    press('ArrowLeft');
+    expect(r.component.settingsTab()).toBe('data');
+    press('Home');
+    expect(r.component.settingsTab()).toBe('providers');
+    press('End');
+    expect(r.component.settingsTab()).toBe('data');
+    expect(press('a')).toBe(false);
+    history.pushState(null, '', '/providers#sync');
+    r.component.onPopState();
+    expect(r.component.settingsTab()).toBe('sync');
+    r.component.navigate('library');
+    r.component.navigate('providers');
+    expect(r.component.settingsTab()).toBe('providers');
+  });
+
+  it('opens the tab named by the hash and the sync tab after Supabase OAuth returns', async () => {
+    history.replaceState(null, '', '/providers#data');
+    expect((await boot()).component.settingsTab()).toBe('data');
+    TestBed.resetTestingModule();
+    TestBed.overrideComponent(LocalImageMvp, { set: { template: '', imports: [] } });
+    history.replaceState(null, '', '/providers?supabase_oauth=complete');
+    const r = await boot();
+    expect(r.component.settingsTab()).toBe('sync');
+    expect(location.search).toBe('');
+    expect(location.hash).toBe('#sync');
+  });
+
+  it('opens originals in the viewer, steps within the page and releases each loaded image', async () => {
+    const r = rig();
+    const second = { ...work, jobId: 'fixture-job-2', viewKey: 'fixture-file-2', prompt: '第二张' };
+    r.component.libraryPage.update(page => ({ ...page, works: [work, second] }));
+    r.store.previewImage
+      .mockResolvedValueOnce({ url: 'blob:first', mimeType: 'image/png' })
+      .mockResolvedValueOnce({ url: 'blob:second', mimeType: 'image/png' });
+    r.store.imageInfo.mockResolvedValue(info);
+    r.component.openViewer(work, { currentTarget: document.createElement('button') } as unknown as Event);
+    await vi.waitFor(() => expect(r.component.viewer()?.image?.url).toBe('blob:first'));
+    await vi.waitFor(() => expect(r.component.viewerWork()?.info).toEqual(info));
+    expect(r.component.viewerIndex()).toBe(0);
+    r.component.stepViewer(-1);
+    expect(r.component.viewer()?.work).toBe(work);
+    r.component.stepViewer(1);
+    expect(r.store.release).toHaveBeenCalledWith('blob:first');
+    await vi.waitFor(() => expect(r.component.viewer()?.image?.url).toBe('blob:second'));
+    expect(r.component.viewerWork()?.prompt).toBe('第二张');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    r.component.reuseWork(second);
+    expect(r.component.view()).toBe('studio');
+    expect(r.component.viewer()).toBeNull();
+    expect(r.store.release).toHaveBeenCalledWith('blob:second');
+  });
+
+  it('releases a viewer image that loads after the viewer closed', async () => {
+    const r = rig();
+    const pending = deferred<{ url: string; mimeType: 'image/png' }>();
+    r.store.previewImage.mockReturnValueOnce(pending.promise);
+    r.component.libraryPage.update(page => ({ ...page, works: [work] }));
+    r.component.openViewer(work, new Event('click'));
+    r.component.closeViewer();
+    pending.resolve({ url: 'blob:late', mimeType: 'image/png' });
+    await vi.waitFor(() => expect(r.store.release).toHaveBeenCalledWith('blob:late'));
+    expect(r.component.viewer()).toBeNull();
+  });
+
+  it('retries an unreadable original and closes the viewer only after a confirmed deletion', async () => {
+    const r = rig();
+    r.component.libraryPage.update(page => ({ ...page, works: [work] }));
+    r.store.previewImage.mockRejectedValueOnce(new Error('unreadable'));
+    r.component.openViewer(work, new Event('click'));
+    await vi.waitFor(() => expect(r.component.viewer()?.failed).toBe(true));
+    r.component.retryViewer();
+    await vi.waitFor(() => expect(r.component.viewer()?.image?.url).toBe('blob:preview'));
+    vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    await r.component.deleteViewed();
+    expect(r.component.viewer()).not.toBeNull();
+    await r.component.deleteViewed();
+    expect(r.store.delete).toHaveBeenCalledWith(work.jobId);
+    expect(r.component.viewer()).toBeNull();
+    expect(r.store.release).toHaveBeenCalledWith('blob:preview');
+  });
+
+  it('shows filter state while a filter is typed or applied', async () => {
+    const r = await boot();
+    expect(r.component.filtersActive()).toBe(false);
+    r.component.libraryModel.set('fixture');
+    r.component.libraryFrom.set('2026-01-01');
+    expect(r.component.advancedFilterCount()).toBe(2);
+    r.component.filterLibrary(new Event('submit', { cancelable: true }));
+    r.component.libraryModel.set('');
+    r.component.libraryFrom.set('');
+    expect(r.component.advancedFilterCount()).toBe(0);
+    expect(r.component.filtersActive()).toBe(true);
+    r.component.clearLibraryFilters();
+    expect(r.component.filtersActive()).toBe(false);
+  });
+
+  it('labels each result state, times the provider wait and stops the timer afterwards', async () => {
+    const r = rig();
+    expect(r.component.resultLabel()).toBe('等待你的想法');
+    await authorizeGeneration(r);
+    const pending = deferred<Blob>();
+    const generate = vi.spyOn(providerApi, 'generateLocalImage').mockReturnValue(pending.promise);
+    const generating = r.component.generate();
+    await vi.waitFor(() => expect(generate).toHaveBeenCalled());
+    expect(r.component.resultState()).toBe('working');
+    expect(r.component['elapsedTimer']).toBeDefined();
+    r.component.elapsedSeconds.set(5);
+    expect(r.component.elapsedLabel()).toBe('5 秒');
+    r.component.elapsedSeconds.set(65);
+    expect(r.component.elapsedLabel()).toBe('1 分 05 秒');
+    pending.resolve(png());
+    await generating;
+    expect(r.component.resultLabel()).toBe('已保存到本机');
+    expect(r.component.resultSize()).toBe('1024 × 1024 · PNG');
+    expect(r.component['elapsedTimer']).toBeUndefined();
+  });
+
+  it('explains rejected and uncertain requests in the result panel instead of the form', async () => {
+    const rejected = rig();
+    await authorizeGeneration(rejected);
+    vi.spyOn(providerApi, 'generateLocalImage').mockRejectedValueOnce(
+      new providerApi.ProviderFailure('HTTP 401', true)
+    );
+    await rejected.component.generate();
+    expect(rejected.component.resultState()).toBe('failed');
+    expect(rejected.component.panelError()).toBe(true);
+    const uncertain = rig();
+    await authorizeGeneration(uncertain);
+    vi.spyOn(providerApi, 'generateLocalImage').mockRejectedValueOnce(new Error('network failed'));
+    await uncertain.component.generate();
+    expect(uncertain.component.resultLabel()).toBe('待核对供应商记录');
+    expect(uncertain.component.panelError()).toBe(true);
+    const locked = rig();
+    await authorizeGeneration(locked);
+    vi.mocked(navigator.locks.request).mockImplementation(async (_name, options, callback) =>
+      (typeof options === 'function' ? options : callback!)(null)
+    );
+    await locked.component.generate();
+    expect(locked.component.error()).toContain('另一标签页');
+    expect(locked.component.panelError()).toBe(false);
+  });
+
+  it('formats file sizes and stored times for display without throwing on unexpected values', () => {
+    const { component } = rig();
+    expect(component.formatBytes(10)).toBe('1 KB');
+    expect(component.formatBytes(1536 * 1024)).toBe('1.5 MB');
+    expect(component.formatDate('2026-10-25T00:00:00Z')).toMatch(/^2026\/10\/2[45]$/);
+    expect(component.formatDateTime('not-a-date')).toBe('not-a-date');
+    expect(component.formatDateTime(undefined)).toBe('');
   });
 });

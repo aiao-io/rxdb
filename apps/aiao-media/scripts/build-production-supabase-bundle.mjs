@@ -8,7 +8,7 @@ const outputDefault = resolve(applicationRoot, 'tmp/production-supabase-bundle.s
 
 /**
  * 生产包只消费已经评审过的 RxDB core 和产品迁移。
- * 001-local-account-checks.sql 是本地开发探针，故意不在清单中。
+ * 001-local-account-checks.sql 是本地开发探针，001-local-storage-standin.sql 是本地 Storage 替身，故意不在清单中。
  */
 export const productionSources = [
   'docker/sql/01-rxdb-system-tables.sql',
@@ -27,6 +27,12 @@ export const productionSources = [
 ];
 
 const transactionBoundary = /^\s*(?:BEGIN|COMMIT)\s*;\s*$/gm;
+
+/** 应用 schema 版本取最后一个产品迁移的编号；两种初始化包都在提交前写入，自动接入据此判定兼容或更高版本。 */
+export const schemaVersion = Math.max(
+  ...productionSources.map(path => Number(/\/(\d{3})-[^/]+\.sql$/.exec(path)?.[1] ?? 0))
+);
+export const schemaMarker = `COMMENT ON SCHEMA media_private IS 'aiao-media schema ${schemaVersion}';`;
 
 /** 允许全新 Supabase 项目中由 PostGIS 等扩展预先创建的只读 public 关系。 */
 const publicExtensionRelations = [
@@ -123,7 +129,7 @@ export async function buildProductionBundle(output = outputDefault) {
   const header = [
     '-- Aiao Media production Supabase bootstrap bundle.',
     '-- Generated locally; review the source digests and target project guard before execution.',
-    '-- This file intentionally excludes apps/aiao-media/infra/supabase/migrations/001-local-account-checks.sql.',
+    '-- This file intentionally excludes the local-only migrations 001-local-account-checks.sql and 001-local-storage-standin.sql.',
     ...sources.map(source => `-- SOURCE ${source.relativePath} sha256=${source.digest}`),
     ''
   ].join('\n');
@@ -134,6 +140,7 @@ export async function buildProductionBundle(output = outputDefault) {
     ...sources.map(
       source => `\n-- BEGIN SOURCE ${source.relativePath}\n${source.sql}\n-- END SOURCE ${source.relativePath}`
     ),
+    schemaMarker,
     'COMMIT;',
     ''
   ].join('\n');

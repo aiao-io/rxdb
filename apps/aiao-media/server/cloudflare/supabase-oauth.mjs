@@ -138,11 +138,24 @@ export async function management(request, token, path, init = {}) {
     if (result.status === 403) reject(403, managementPermissionMessage(path));
     if (result.status === 404) reject(404, 'Supabase 管理接口找不到目标项目或操作。');
     if (result.status === 429) reject(429, 'Supabase 管理接口请求过于频繁，请稍后重试。');
-    if (path.includes('/database/query'))
+    if (path.includes('/database/query')) {
+      // 自动初始化包开头的专用项目守卫拒绝时整个事务回滚（见 build-supabase-autoinit.mjs）。
+      const refusal = JSON.stringify(detail);
+      if (refusal.includes('Refusing automatic onboarding: project schema is newer'))
+        reject(
+          409,
+          '目标项目由更新版本的本应用初始化，当前版本不能覆盖；初始化已拒绝，项目没有任何写入。请先更新应用。'
+        );
+      if (refusal.includes('Refusing automatic onboarding'))
+        reject(
+          409,
+          '目标项目已有不属于本应用的表、函数或类型（共享项目或同名对象）；初始化已拒绝，项目没有任何写入。请选择独立空项目。'
+        );
       reject(
         502,
         'Supabase 项目数据库初始化失败，目标项目可能已有冲突对象或 SQL 与项目状态不兼容。请使用独立空项目并审阅初始化 SQL。'
       );
+    }
     if (path.includes('/api-keys')) reject(502, 'Supabase 项目 Key 读取失败，请确认项目状态正常后重试。');
     reject(502, 'Supabase 管理接口暂时不可用，请稍后重试。');
   }
@@ -291,11 +304,9 @@ export async function listSupabaseProjects(request, env, suppliedConnection) {
 }
 export async function initializeSupabaseProject(request, env, suppliedConnection) {
   const connection = suppliedConnection ?? (await managementConnection(request, env));
-  const value = fields(await body(request, 8192), ['projectRef', 'email']);
+  const value = fields(await body(request, 8192), ['projectRef']);
   if (typeof value.projectRef !== 'string' || !/^[a-z]{20}$/.test(value.projectRef))
     reject(400, 'Supabase 项目标识无效。');
-  const requestedEmail = value.email === undefined ? null : profileEmail({ email: value.email });
-  if (value.email !== undefined && !requestedEmail) reject(400, '项目身份邮箱格式无效。');
   const projects = await managementForConnection(request, env, connection, '/projects');
   const project = projects.find(item => (item.ref ?? item.id) === value.projectRef);
   if (!project) reject(404, '该项目不在当前授权范围内。');
@@ -321,18 +332,28 @@ export async function initializeSupabaseProject(request, env, suppliedConnection
     reject(502, '项目初始化完成，但未能读取公开项目 Key；没有返回管理密钥。');
   let profile;
   try {
-    profile = await managementForConnection(request, env, connection, '/profile');
+    // /profile 对 OAuth 令牌恒为 401，并不表示令牌过期；走刷新只会让一次性的刷新令牌作废。
+    profile = await management(request, connection.accessToken, '/profile');
   } catch (error) {
     if (error?.status !== 401) throw error;
     profile = { primary_email: connection.email ?? accessTokenEmail(connection.accessToken) };
   }
-  const email = profileEmail(profile) ?? requestedEmail ?? connection.email ?? accessTokenEmail(connection.accessToken);
-  if (!email) reject(409, 'Supabase 管理 API 未返回账号邮箱。请输入刚才授权的 Supabase 账号邮箱后重试。');
+  // 项目会话只按 Supabase 自己返回的账号邮箱签发。浏览器提交的邮箱未经验证，拿它走 generate_link + verify
+  // 等于替任意邮箱完成验证，任一项目管理成员都能取得别人的同步身份（MEDIA-US-304 AC#7）。
+  const email = profileEmail(profile) ?? connection.email ?? accessTokenEmail(connection.accessToken);
   await managementForConnection(request, env, connection, `/projects/${value.projectRef}/database/query`, {
     method: 'POST',
     body: JSON.stringify({ query: initSql, read_only: false })
   });
   const config = { url: `https://${value.projectRef}.supabase.co`, anonKey: publicKey };
+  const initialized = {
+    project: { ref: value.projectRef, name: project.name ?? '', organizationId: project.organization_id ?? null },
+    config,
+    initialized: true,
+    imageSyncRequiresConfirmation: true
+  };
+  // 拿不到可验证的账号身份时只完成初始化，由用户登录或注册这个项目的账号，不代签会话。
+  if (!email) return { ...initialized, session: null };
   const link = await projectRequest(config, '/auth/v1/admin/generate_link', serviceKey, {
     method: 'POST',
     body: JSON.stringify({
@@ -341,21 +362,18 @@ export async function initializeSupabaseProject(request, env, suppliedConnection
       options: { redirectTo: new URL(request.url).origin }
     })
   });
-  const tokenHash = link?.properties?.hashed_token;
-  if (typeof tokenHash !== 'string') reject(502, '项目身份引导未返回一次性链接。');
+  // GoTrue 的响应是平铺字段；项目里还没有该账号时 magiclink 按注册处理，验证类型必须取响应里的 verification_type。
+  const tokenHash = link?.hashed_token;
+  const verificationType = link?.verification_type;
+  if (typeof tokenHash !== 'string' || typeof verificationType !== 'string')
+    reject(502, '项目身份引导未返回一次性链接。');
   const session = await projectRequest(config, '/auth/v1/verify', publicKey, {
     method: 'POST',
-    body: JSON.stringify({ token_hash: tokenHash, type: 'magiclink' })
+    body: JSON.stringify({ token_hash: tokenHash, type: verificationType })
   });
   if (typeof session?.access_token !== 'string' || typeof session?.refresh_token !== 'string')
     reject(502, '项目身份引导未返回会话。');
-  return {
-    project: { ref: value.projectRef, name: project.name ?? '', organizationId: project.organization_id ?? null },
-    config,
-    session,
-    initialized: true,
-    imageSyncRequiresConfirmation: true
-  };
+  return { ...initialized, session };
 }
 export async function revokeSupabaseOAuth(request, env) {
   const connection = await managementConnection(request, env);
@@ -370,6 +388,13 @@ export async function revokeSupabaseOAuth(request, env) {
     headers: { 'set-cookie': clearCookie(connectionCookie), 'cache-control': 'no-store' }
   });
 }
+/** 刷新令牌一次性有效：本次请求刷新过，无论成功还是失败都要写回 cookie，否则重试会拿着已作废的旧令牌。 */
+async function withConnection(env, connection, operation) {
+  const result = await endpoint(operation);
+  if (connection.refreshed)
+    result.headers.set('set-cookie', cookie(connectionCookie, await sealedConnection(env, connection), 3600));
+  return result;
+}
 export function handleSupabaseOAuth(request, env) {
   return (async () => {
     try {
@@ -378,19 +403,11 @@ export function handleSupabaseOAuth(request, env) {
       if (path === '/callback' && request.method === 'GET') return await finishSupabaseOAuth(request, env);
       if (path === '/projects' && request.method === 'GET') {
         const connection = await managementConnection(request, env);
-        const result = await listSupabaseProjects(request, env, connection);
-        const headers = new Headers({ 'cache-control': 'no-store' });
-        if (connection.refreshed)
-          headers.set('set-cookie', cookie(connectionCookie, await sealedConnection(env, connection), 3600));
-        return Response.json(result, { headers });
+        return await withConnection(env, connection, () => listSupabaseProjects(request, env, connection));
       }
       if (path === '/initialize' && request.method === 'POST') {
         const connection = await managementConnection(request, env);
-        const result = await initializeSupabaseProject(request, env, connection);
-        const headers = new Headers({ 'cache-control': 'no-store' });
-        if (connection.refreshed)
-          headers.set('set-cookie', cookie(connectionCookie, await sealedConnection(env, connection), 3600));
-        return Response.json(result, { headers });
+        return await withConnection(env, connection, () => initializeSupabaseProject(request, env, connection));
       }
       if (path === '/revoke' && request.method === 'POST') return await revokeSupabaseOAuth(request, env);
       reject(404, 'Supabase 授权接口不存在。');
