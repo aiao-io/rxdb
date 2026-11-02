@@ -7,12 +7,14 @@ import type { GenerationJobSummary } from '../contracts/index';
 import { LocalMediaStore, type LocalWorkSummary } from '../local-data/index';
 import type { WorkspaceRegistryState } from '../local-data/workspace-registry';
 import { WorkspaceRegistryStore } from '../local-data/workspace-registry-store';
+import { readBackupSelection, readBackupWorkspaces, rememberBackupSelection } from './backup-workspaces';
 import { defaultFreeProvider } from './default-provider';
 import { LocalImageMvp } from './local-image-mvp';
 import type { LocalProvider } from './local-provider';
 import * as providerApi from './local-provider';
 import { ProductClient } from './product-client';
 import { plainPrompt } from './prompts/prompt-state';
+import * as relayApi from './relay-task-client';
 import { SupabaseAuthClient } from './supabase-auth';
 import type { LibraryWork } from './work-library-session';
 
@@ -129,6 +131,7 @@ function memoryStore() {
     delete: vi.fn<() => Promise<void>>(async () => undefined),
     imageInfo: vi.fn<LocalMediaStore['imageInfo']>(),
     close: vi.fn(async () => undefined),
+    activateDevTools: vi.fn(),
     release: vi.fn(),
     previewImage: vi.fn(async () => ({ url: 'blob:preview', mimeType: 'image/png' as const }))
   };
@@ -148,6 +151,74 @@ function rig() {
   component.promptState.set(plainPrompt('测试图片'));
   return { fixture, component, ...memory };
 }
+
+describe('sync interaction boundaries', () => {
+  it('defers manual image writes while metadata is syncing', async () => {
+    const r = rig();
+    Object.assign(r.component, { resultBlob: new Blob(['image'], { type: 'image/png' }) });
+    r.component.job.set(job);
+    r.component.sync.update(state => ({ ...state, busy: true }));
+
+    await r.component.saveResult();
+
+    expect(r.store.saveResult).not.toHaveBeenCalled();
+    r.component.sync.update(state => ({ ...state, busy: false }));
+    await r.component.saveResult();
+    expect(r.store.saveResult).toHaveBeenCalledOnce();
+  });
+
+  it('preserves draft conflict choices until syncing stops', async () => {
+    const r = rig();
+    const studio = { reload: vi.fn(), keepCurrent: vi.fn(), close: vi.fn() };
+    Object.assign(r.component, { studio });
+    r.component.sync.update(state => ({ ...state, busy: true }));
+
+    await r.component.reloadDraft();
+    await r.component.overwriteDraft();
+
+    expect(studio.reload).not.toHaveBeenCalled();
+    expect(studio.keepCurrent).not.toHaveBeenCalled();
+  });
+
+  it('keeps an uncertain task locked while syncing its metadata', async () => {
+    const r = rig();
+    r.component.job.set({ ...job, status: 'needs_review' });
+    r.component.uncertain.set(true);
+    r.component.sync.update(state => ({ ...state, busy: true }));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    await r.component.acknowledgeUnknown();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(r.component.uncertain()).toBe(true);
+    expect(r.store.savePreferences).not.toHaveBeenCalled();
+  });
+
+  it('defers remote original retrieval until syncing stops', async () => {
+    const r = rig();
+    r.component.targetKind.set('custom');
+    r.component.sync.update(state => ({ ...state, busy: true }));
+    const controller = vi.fn();
+    Object.assign(r.component, { imageSyncController: controller });
+
+    await r.component.restoreRemoteWork({
+      version: 1,
+      jobId: job.id,
+      providerInstanceId: provider.id,
+      modelId: provider.model,
+      prompt: job.request.prompt,
+      width: 1,
+      height: 1,
+      bytes: 10,
+      sha256: 'fixture-sha',
+      mimeType: 'image/png',
+      createdAt: job.createdAt
+    });
+
+    expect(controller).not.toHaveBeenCalled();
+    expect(r.component.imageSyncBusy()).toBe(false);
+  });
+});
 
 async function boot(
   prepare: (r: ReturnType<typeof rig>) => void = () => undefined,
@@ -189,6 +260,7 @@ beforeEach(() => {
   TestBed.overrideComponent(LocalImageMvp, { set: { template: '', imports: [] } });
   vi.spyOn(LocalImageMvp.prototype, 'ngOnInit').mockImplementation(() => undefined);
   localStorage.clear();
+  sessionStorage.clear();
   backupApi.createLocalBackup.mockReset();
   backupApi.readLocalBackup.mockReset();
   history.replaceState(null, '', '/');
@@ -546,6 +618,7 @@ describe('workspace initialization and isolation', () => {
 
   it('switches between registered workspaces and clears the previous session key and result', async () => {
     const r = await boot();
+    expect(r.store.activateDevTools).toHaveBeenCalledOnce();
     await authorizeGeneration(r);
     r.component.job.set(job);
     r.component.resultUrl.set('blob:previous');
@@ -558,6 +631,7 @@ describe('workspace initialization and isolation', () => {
     expect(r.component.apiKey()).toBe('');
     expect(r.component.keyIds().size).toBe(0);
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:previous');
+    expect(r.store.activateDevTools).toHaveBeenCalledTimes(2);
   });
 
   it('preserves data and reports incompatible schema failures when opening a workspace', async () => {
@@ -589,6 +663,39 @@ describe('workspace initialization and isolation', () => {
 });
 
 describe('provider credentials', () => {
+  it('blocks generation until a provider selection has been persisted', async () => {
+    const r = rig();
+    const other = { ...provider, id: nextProfileId, name: '另一个供应商' };
+    r.component.providers.set([provider, other]);
+    const pending = deferred<number[]>();
+    r.store.savePreferences.mockReturnValueOnce(pending.promise);
+    const change = r.component.chooseProvider(other.id);
+    try {
+      expect(r.component.providerBusy()).toBe(true);
+      expect(r.component.canGenerate()).toBe(false);
+      await r.component.generate();
+      expect(r.component.keyPrompt()).toBeNull();
+    } finally {
+      pending.resolve([2]);
+      await change;
+    }
+    expect(r.component.providerId()).toBe(other.id);
+    expect(r.component.canGenerate()).toBe(true);
+  });
+
+  it('clears the add form after saving instead of retaining a duplicate candidate', async () => {
+    const r = rig();
+    r.component.editProvider(provider);
+    await r.component.saveProvider();
+    expect(r.component.editingId()).toBeNull();
+    expect(r.component.providerName()).toBe('');
+    expect(r.component.baseUrl()).toBe('');
+    expect(r.component.model()).toBe('');
+    await r.component.saveProvider();
+    expect(r.component.providers()).toHaveLength(1);
+    expect(r.store.savePreferences).toHaveBeenCalledTimes(1);
+  });
+
   it('stores public settings separately and keeps an unremembered key only in the current session', async () => {
     const r = rig();
     await authorizeGeneration(r);
@@ -830,6 +937,160 @@ describe('generation and uncertain requests', () => {
     expect(r.component.uncertain()).toBe(false);
     expect(r.component.job()).toBeNull();
     expect(JSON.parse(r.preferences.get('tasks-v1')!.payload)[0].acknowledged).toBe(true);
+  });
+});
+
+const proxyProvider: LocalProvider = { ...provider, mode: 'proxy' };
+const relayToken = 'A'.repeat(43);
+const relayJob = { ...job, id: '10000000-0000-4000-8000-000000000031', channel: 'proxy', status: 'processing' };
+function proxyRig() {
+  const r = rig();
+  r.preferences.set('providers-v1', {
+    payload: JSON.stringify({ providers: [proxyProvider], defaultId: proxyProvider.id }),
+    revision: 1
+  });
+  r.component.providers.set([proxyProvider]);
+  return r;
+}
+async function authorizeProxy(r: ReturnType<typeof rig>) {
+  r.component.editProvider(proxyProvider);
+  r.component.apiKey.set('fixture-key');
+  await r.component.saveProvider();
+}
+function pendingRelay(r: ReturnType<typeof rig>, accepted = true) {
+  r.preferences.set('tasks-v1', { payload: JSON.stringify([relayJob]), revision: 1 });
+  r.preferences.set('relay-tasks-v1', {
+    payload: JSON.stringify({ [relayJob.id]: { token: relayToken, accepted, baseUrl: proxyProvider.baseUrl } }),
+    revision: 1
+  });
+}
+type LocalTaskRow = GenerationJobSummary & { channel?: string };
+const tickets = (r: ReturnType<typeof rig>) => JSON.parse(r.preferences.get('relay-tasks-v1')?.payload ?? '{}');
+const journal = (r: ReturnType<typeof rig>) => JSON.parse(r.preferences.get('tasks-v1')!.payload) as LocalTaskRow[];
+/** Reading the journal is what a reload, another tab's write or a new generation does first. */
+const readTasks = (r: ReturnType<typeof rig>) => (r.component as unknown as { readTasks(): Promise<void> }).readTasks();
+
+describe('relay tasks', () => {
+  it('journals the task with a device-only ticket before dispatch and releases the relay copy after saving', async () => {
+    const r = proxyRig();
+    await authorizeProxy(r);
+    const release = vi.spyOn(relayApi, 'deleteRelayTask').mockResolvedValue();
+    const generate = vi.spyOn(providerApi, 'generateLocalImage');
+    const run = vi.spyOn(relayApi, 'runRelayTask').mockImplementation(async options => {
+      expect(journal(r)[0]).toMatchObject({ id: options.id, status: 'processing', channel: 'proxy' });
+      expect(tickets(r)[options.id]).toEqual({ ...options.ticket, accepted: false });
+      expect(options.dispatch).toMatchObject({ key: 'fixture-key', prompt: '测试图片' });
+      await options.accepted();
+      expect(tickets(r)[options.id].accepted).toBe(true);
+      return new Blob(['png'], { type: 'image/png' });
+    });
+    await r.component.generate();
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(generate).not.toHaveBeenCalled();
+    expect(r.component.saved()).toBe(true);
+    await vi.waitFor(() => expect(tickets(r)).toEqual({}));
+    expect(release).toHaveBeenCalledTimes(1);
+    const { token } = run.mock.calls[0][0].ticket;
+    expect(r.preferences.get('tasks-v1')!.payload).not.toContain(token);
+    expect(r.preferences.get('tasks-v1')!.payload).not.toContain('fixture-key');
+  });
+
+  it('resumes an unsettled relay task after reopening instead of locking it for review', async () => {
+    const r = proxyRig();
+    pendingRelay(r);
+    vi.spyOn(relayApi, 'deleteRelayTask').mockResolvedValue();
+    const run = vi.spyOn(relayApi, 'runRelayTask').mockResolvedValue(new Blob(['png'], { type: 'image/png' }));
+    await readTasks(r);
+    await vi.waitFor(() => expect(r.component.saved()).toBe(true));
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(run.mock.calls[0][0]).toMatchObject({
+      id: relayJob.id,
+      dispatch: null,
+      ticket: { token: relayToken, accepted: true }
+    });
+    expect(r.component.uncertain()).toBe(false);
+    expect(journal(r)[0]).toMatchObject({ id: relayJob.id, status: 'completed' });
+    await vi.waitFor(() => expect(tickets(r)).toEqual({}));
+  });
+
+  it('blocks a new generation while a relay task is unsettled and waits for the tab that holds it', async () => {
+    const r = proxyRig();
+    await authorizeProxy(r);
+    pendingRelay(r);
+    const held = deferred<void>();
+    vi.mocked(navigator.locks.request).mockImplementation(async (name, options, callback) => {
+      await held.promise;
+      return (typeof options === 'function' ? options : callback!)({ name, mode: 'exclusive' });
+    });
+    const run = vi.spyOn(relayApi, 'runRelayTask').mockResolvedValue(new Blob(['png'], { type: 'image/png' }));
+    vi.spyOn(relayApi, 'deleteRelayTask').mockResolvedValue();
+    await readTasks(r);
+    expect(r.component.job()).toMatchObject({ id: relayJob.id, status: 'processing' });
+    expect(r.component.canGenerate()).toBe(false);
+    expect(run).not.toHaveBeenCalled();
+    held.resolve();
+    await vi.waitFor(() => expect(r.component.saved()).toBe(true));
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [new providerApi.ProviderFailure('请求没有送达本站', true), 'failed', false],
+    [new providerApi.ProviderFailure('代理没有拿到确定结果', false), 'needs_review', true]
+  ] as const)('settles a resumed task as %s', async (failure, status, uncertain) => {
+    const r = proxyRig();
+    pendingRelay(r, false);
+    vi.spyOn(relayApi, 'deleteRelayTask').mockResolvedValue();
+    vi.spyOn(relayApi, 'runRelayTask').mockRejectedValue(failure);
+    await readTasks(r);
+    await vi.waitFor(() => expect(r.component.job()?.status).toBe(status));
+    expect(r.component.uncertain()).toBe(uncertain);
+    expect(r.component.error()).toBe(failure.message);
+    await vi.waitFor(() => expect(tickets(r)).toEqual({}));
+  });
+
+  it('keeps the ticket when the relay copy cannot be removed yet and retries on the next journal read', async () => {
+    const r = proxyRig();
+    r.preferences.set('tasks-v1', { payload: JSON.stringify([{ ...relayJob, status: 'completed' }]), revision: 1 });
+    r.preferences.set('relay-tasks-v1', {
+      payload: JSON.stringify({ [relayJob.id]: { token: relayToken, accepted: true, baseUrl: proxyProvider.baseUrl } }),
+      revision: 1
+    });
+    const release = vi.spyOn(relayApi, 'deleteRelayTask').mockRejectedValueOnce(new Error('offline'));
+    await readTasks(r);
+    await vi.waitFor(() => expect(release).toHaveBeenCalledTimes(1));
+    expect(Object.keys(tickets(r))).toEqual([relayJob.id]);
+    release.mockResolvedValue();
+    await readTasks(r);
+    await vi.waitFor(() => expect(tickets(r)).toEqual({}));
+  });
+
+  it('stops waiting when the page closes but keeps the task and its ticket for the next visit', async () => {
+    const r = proxyRig();
+    await authorizeProxy(r);
+    const pending = deferred<Blob>();
+    const release = vi.spyOn(relayApi, 'deleteRelayTask');
+    const run = vi.spyOn(relayApi, 'runRelayTask').mockReturnValue(pending.promise);
+    const operation = r.component.generate();
+    await vi.waitFor(() => expect(run).toHaveBeenCalled());
+    r.component.ngOnDestroy();
+    expect(run.mock.calls[0][0].signal.aborted).toBe(true);
+    pending.reject(new DOMException('aborted', 'AbortError'));
+    await operation;
+    expect(journal(r)[0]).toMatchObject({ status: 'processing', channel: 'proxy' });
+    expect(Object.keys(tickets(r))).toHaveLength(1);
+    expect(release).not.toHaveBeenCalled();
+  });
+
+  it('rejects a malformed ticket record instead of guessing which task it belongs to', async () => {
+    const r = proxyRig();
+    pendingRelay(r);
+    r.preferences.set('relay-tasks-v1', {
+      payload: JSON.stringify({ [relayJob.id]: { token: 'short' } }),
+      revision: 2
+    });
+    const run = vi.spyOn(relayApi, 'runRelayTask');
+    await expect(readTasks(r)).rejects.toThrow('本机代理任务记录无效');
+    expect(run).not.toHaveBeenCalled();
   });
 });
 
@@ -1505,6 +1766,7 @@ function backupFile() {
   return { event, input };
 }
 function verifiedBackup() {
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
   const backup = {
     format: 'aiao-local-backup' as const,
     version: 1 as const,
@@ -1536,6 +1798,138 @@ function verifiedBackup() {
 }
 
 describe('backup workspace handoff', () => {
+  it('shows retained workspaces and the successful handoff after reload', async () => {
+    localStorage.setItem('aiao-local-previous-profile-v1', nextProfileId);
+    rememberBackupSelection(sessionStorage, profileId, 'signed-out::', '备份已导入当前工作区。');
+    const r = await boot();
+    expect(r.component.backupWorkspaces().map(workspace => workspace.id)).toEqual([nextProfileId]);
+    expect(r.component.dataMessage()).toContain('已导入');
+    expect(readBackupSelection(sessionStorage)).toBeNull();
+  });
+
+  it('allows cancelling a verified import before opening or switching workspaces', async () => {
+    const r = rig();
+    const verified = verifiedBackup();
+    vi.mocked(window.confirm).mockReturnValue(false);
+    await r.component.importBackup(backupFile().event);
+    expect(verified.open).not.toHaveBeenCalled();
+    expect(localStorage.getItem('aiao-local-profile-v1')).toBe(profileId);
+    expect(r.component.dataMessage()).toContain('已取消导入');
+    expect(verified.reload).not.toHaveBeenCalled();
+  });
+
+  it('returns to a known local workspace without requiring an account', async () => {
+    const r = rig();
+    const verified = verifiedBackup();
+    localStorage.setItem('aiao-local-previous-profile-v1', nextProfileId);
+    const state: WorkspaceRegistryState = {
+      version: 1,
+      generation: 0,
+      selectedId: nextProfileId,
+      profiles: [{ id: nextProfileId, account: null, binding: null }]
+    };
+    Object.assign(r.component, {
+      registryStore: {
+        rootOf: vi.fn(async () => nextProfileId),
+        read: vi.fn(async () => ({ payload: JSON.stringify(state), revision: 1 })),
+        close: vi.fn(async () => undefined)
+      }
+    });
+    await r.component.restoreBackupWorkspace(nextProfileId);
+    expect(localStorage.getItem('aiao-local-profile-v1')).toBe(nextProfileId);
+    expect(readBackupWorkspaces(localStorage).map(workspace => workspace.id)).toEqual([nextProfileId, profileId]);
+    expect(readBackupSelection(sessionStorage)?.profileId).toBe(nextProfileId);
+    expect(location.hash).toBe('#data');
+    expect(verified.reload).toHaveBeenCalledOnce();
+  });
+
+  it('refuses a recorded workspace bound to a different signed-in account', async () => {
+    const r = rig();
+    const verified = verifiedBackup();
+    localStorage.setItem('aiao-local-previous-profile-v1', nextProfileId);
+    r.component.authStatus.set('signed-in');
+    r.component.authUser.set({ id: profileId, email: 'current@example.test' });
+    Object.assign(r.component, {
+      auth: { config: { url: 'https://account.example' }, dispose: vi.fn() },
+      registryStore: {
+        rootOf: vi.fn(async () => nextProfileId),
+        close: vi.fn(async () => undefined),
+        read: vi.fn(async () => ({
+          payload: JSON.stringify({
+            version: 1,
+            generation: 0,
+            selectedId: nextProfileId,
+            profiles: [
+              {
+                id: nextProfileId,
+                account: { userId: nextProfileId, projectOrigin: 'https://account.example' },
+                binding: null
+              }
+            ]
+          }),
+          revision: 1
+        }))
+      }
+    });
+    await r.component.restoreBackupWorkspace(nextProfileId);
+    expect(localStorage.getItem('aiao-local-profile-v1')).toBe(profileId);
+    expect(r.component.dataMessage()).toContain('账号');
+    expect(verified.open).not.toHaveBeenCalled();
+    expect(verified.reload).not.toHaveBeenCalled();
+  });
+
+  it('does not return to another workspace while generation is active', async () => {
+    const r = rig();
+    const verified = verifiedBackup();
+    localStorage.setItem('aiao-local-previous-profile-v1', nextProfileId);
+    r.component.sending.set(true);
+    await r.component.restoreBackupWorkspace(nextProfileId);
+    expect(localStorage.getItem('aiao-local-profile-v1')).toBe(profileId);
+    expect(verified.open).not.toHaveBeenCalled();
+    expect(window.confirm).not.toHaveBeenCalled();
+  });
+
+  it('allows cancelling a return without changing either workspace', async () => {
+    const r = rig();
+    const verified = verifiedBackup();
+    localStorage.setItem('aiao-local-previous-profile-v1', nextProfileId);
+    vi.mocked(window.confirm).mockReturnValue(false);
+    await r.component.restoreBackupWorkspace(nextProfileId);
+    expect(localStorage.getItem('aiao-local-profile-v1')).toBe(profileId);
+    expect(verified.open).not.toHaveBeenCalled();
+    expect(verified.reload).not.toHaveBeenCalled();
+  });
+
+  it('preserves an explicitly restored unbound copy once instead of selecting the signed-in account copy', async () => {
+    const r = rig();
+    const identity = `signed-in:https://account.example:${profileId}`;
+    rememberBackupSelection(sessionStorage, profileId, identity, '已切回所选本机工作区。');
+    const select = vi.fn(async () => undefined),
+      follow = vi.fn(async () => undefined);
+    Object.assign(r.component, {
+      workspaceSession: { select, follow, close: vi.fn() },
+      auth: { config: { url: 'https://account.example' }, dispose: vi.fn() },
+      registryState: {
+        version: 1,
+        generation: 0,
+        selectedId: profileId,
+        profiles: [
+          { id: profileId, account: null, binding: null },
+          { id: nextProfileId, account: { userId: profileId, projectOrigin: 'https://account.example' }, binding: null }
+        ]
+      }
+    });
+    r.component.authStatus.set('signed-in');
+    r.component.authUser.set({ id: profileId, email: 'current@example.test' });
+    const reconcile = Reflect.get(r.component, 'reconcileIdentity') as () => Promise<void>;
+    await reconcile.call(r.component);
+    expect(follow).toHaveBeenCalledOnce();
+    expect(select).not.toHaveBeenCalled();
+    expect(readBackupSelection(sessionStorage)).toBeNull();
+    r.component.authUser.set({ id: nextProfileId, email: 'other@example.test' });
+    await reconcile.call(r.component);
+    expect(select).toHaveBeenCalledWith({ userId: nextProfileId, projectOrigin: 'https://account.example' });
+  });
   it('exports a verified backup under the generation lock and eventually releases the download URL', async () => {
     vi.useFakeTimers();
     const r = rig();
@@ -1586,12 +1980,16 @@ describe('backup workspace handoff', () => {
     await r.component.importBackup(backupFile().event);
     expect(verified.next.store.saveResult).toHaveBeenCalledWith(job, verified.files[0]);
     expect(verified.next.store.saveStudioDraft).toHaveBeenCalledWith(verified.backup.draft, null);
+    expect(verified.next.store.activateDevTools).not.toHaveBeenCalled();
     expect(JSON.parse(verified.next.preferences.get('tasks-v1')!.payload)[0].saved).toBe(true);
     expect(localStorage.getItem('aiao-local-previous-profile-v1')).toBe(profileId);
     expect(localStorage.getItem('aiao-local-profile-v1')).toBe(verified.open.mock.calls[0][0]);
     expect(localStorage.getItem('aiao-local-import-staging-v1')).toBeNull();
     expect(verified.reload).toHaveBeenCalledTimes(1);
     expect(r.store.saveResult).not.toHaveBeenCalled();
+    expect(readBackupWorkspaces(localStorage).map(workspace => workspace.id)).toContain(profileId);
+    expect(readBackupSelection(sessionStorage)?.message).toContain('已导入');
+    expect(location.hash).toBe('#data');
   });
 
   it('keeps the original selected workspace and resumes the same staging copy after a file write failure', async () => {
