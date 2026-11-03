@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: epic-011-p2p-file-share
 created: 2026-10-26
-updated: 2026-11-03
+updated: 2026-11-04
 tags: [p2p, sync, discovery, manifest]
 ---
 
@@ -19,11 +19,21 @@ tags: [p2p, sync, discovery, manifest]
 
 ## 开工前置
 
-epic-011 已由 owner 解锁（见[解锁记录](../../epics/epic-011-p2p-file-share.md#价值待证)）。发现与信令的参考认证宿主尚未选定：
-须明确可验证 token 的签发者、服务端校验位置、用户与设备标识的关系，以及清单读写/信令授权。
+epic-011 已由 owner 解锁（见[解锁记录](../../epics/epic-011-p2p-file-share.md#价值待证)）。
 现有 HTTP 示例只检查可选 Bearer header 的格式，不提供身份校验；不能把客户端 auth hook 当成服务端认证。
-可复用 Supabase 身份作为候选，选择与必要服务端改动须先登记、评审，再启动依赖身份的验收。
-认证合同还须明确凭据有效期与离线校验：断服务器的局域网验收以双方持有有效、可离线验证的凭据为前置；无效凭据必须拒绝，不能因服务器失联跳过认证。
+
+**认证宿主选型（owner 决定，2026-11-04）**：Supabase Auth 负责身份，Cloudflare Worker 负责信令与连接凭据。
+参考宿主是独立 demo 项目 `apps/dev-rxdb-p2p`（见 [US-707](US-707-p2p-cross-runtime-e2e.md#交付形态)）。
+合同如下，随 PR #172 评审：
+
+| 项                   | 合同                                                                                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| token 签发者         | Supabase Auth（GoTrue）签发的 access token；认证主体 `principal` 取 `auth.uid()`                                                                                                                       |
+| 服务端校验位置       | 信令 Durable Object 收到 WebSocket 第一条消息时，带该 token 调 Supabase `/auth/v1/user` 取用户；不采信客户端自报的用户                                                                                 |
+| 用户与设备           | 设备登记在 Supabase 表 `p2p.devices`，RLS 只许本人登记、读取、删除，`deviceId` 即其主键；信令 DO 以该用户身份经 PostgREST 查设备归属，查不到即拒绝（冒用他人设备）                                     |
+| 清单读写授权         | `p2p.p2p_file_manifest` 开 RLS：已认证用户可读（读范围同部署，见 In Scope）；写、删只许 `holderId` 等于由 `auth.uid()` 与本人登记的某台设备派生的值，派生算法与 `deriveHolderId` 相同，由 SQL 函数实现 |
+| 信令授权             | 信令 DO 只在已认证的连接之间转发 offer / answer / ice；建连时为双方各签一张绑定 `connectionId` 的连接票据（Ed25519，私钥只在 Worker），会话的 `authenticate` 用公钥验签                                |
+| 凭据有效期与离线校验 | 连接票据只用于 hello，短期有效；公钥可缓存，验签不依赖服务器在线。桌面离线凭据（AC#8）沿用同一公钥体系，有效期随 US-707 阶段 B 确定。无效凭据一律拒绝，服务器失联不跳过认证                            |
 
 ## 范围边界
 
@@ -49,15 +59,23 @@ epic-011 已由 owner 解锁（见[解锁记录](../../epics/epic-011-p2p-file-s
 
 | #   | 前置条件                                                                    | 操作                          | 预期结果                                                                                     | 状态 |
 | --- | --------------------------------------------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------- | ---- |
-| 1   | 两台设备各持有同一 `contentHash` 的文件，清单已同步                         | 任一端查询持有者列表          | 两端互见，条目含对方 `holderId`                                                              | ⬜   |
+| 1   | 两台设备各持有同一 `contentHash` 的文件，清单已同步                         | 任一端查询持有者列表          | 两端互见，条目含对方 `holderId`                                                              | ✅   |
 | 2   | 服务器不可达（断外网）                                                      | 查询持有者列表                | 返回本地库持有声明，不误标为已确认在线；不报错                                               | ⬜   |
-| 3   | 两个浏览器对等方在同一内网                                                  | 发起连接                      | 经服务器信令完成 WebRTC 握手                                                                 | ⬜   |
+| 3   | 两个浏览器对等方在同一内网                                                  | 发起连接                      | 经服务器信令完成 WebRTC 握手                                                                 | ✅   |
 | 4   | 两个桌面对等方在同一内网                                                    | 发起连接                      | 经 mDNS 发现完成 TCP 握手                                                                    | ⬜   |
 | 5   | 对端宣称持有 `contentHash=X` 但对端本地无此文件                             | 在已建立的会话上请求 X        | 该请求被拒，给出可诊断错误；会话保留，可继续请求对端确实持有的内容                           | ⬜   |
-| 6   | 清单行写入                                                                  | 观察同步                      | 走 `rxdb-plugin-sync` 上行，不新开通道                                                       | ⬜   |
+| 6   | 清单行写入                                                                  | 观察同步                      | 走 `rxdb-plugin-sync` 上行，不新开通道                                                       | ✅   |
 | 7   | 持有者显式删除文件；另有 presence TTL 到期                                  | 查询持有者列表                | 显式删除撤回声明；TTL 到期仅使在线信息未知，持有声明保留，可经局域网探测重新确认             | ⬜   |
 | 8   | 同步服务器不可达已超过 presence TTL，两个桌面 peer 持有效离线凭据且文件仍在 | 查询并通过局域网发现/探测连接 | 持有声明保留、局域网可用 peer 仍能连接；不依赖服务端心跳续期，不触发同步心跳写入             | ⬜   |
-| 9   | 选定的认证宿主、合法用户的两台设备与伪造 token/设备标识                     | 写持有声明、请求信令与握手    | 两设备可分别撤回自己的持有声明；未认证及冒用设备均被服务端拒绝；记录认证入口与服务端交付归属 | ⬜   |
+| 9   | 选定的认证宿主、合法用户的两台设备与伪造 token/设备标识                     | 写持有声明、请求信令与握手    | 两设备可分别撤回自己的持有声明；未认证及冒用设备均被服务端拒绝；记录认证入口与服务端交付归属 | ✅   |
+
+## 验收证据
+
+浏览器半边在参考宿主 `apps/dev-rxdb-p2p` 上验收，运行方式与环境见 [US-707 验收证据](US-707-p2p-cross-runtime-e2e.md#验收证据)。
+
+- **AC#1 / AC#3 / AC#6**：[transfer.spec.ts](../../../apps/dev-rxdb-p2p-e2e/src/demo/transfer.spec.ts)「AC#1」。清单行写进本地库后经 `rxdb-plugin-sync` 与 Supabase 适配器上行，对端经 Realtime 通知拉取；两台设备经信令 Durable Object 完成 WebRTC 握手；下载方登记为持有者后两端互见。
+- **AC#9**：[server-contract.spec.ts](../../../apps/dev-rxdb-p2p-e2e/src/demo/server-contract.spec.ts)。伪造 token 与冒用他人设备在信令 hello 阶段得到通用的 `unauthorized`；只能撤回自己设备的持有声明。认证入口与服务端交付归属见「开工前置」。
+- AC#4、#7、#8（桌面 mDNS、presence TTL、离线凭据）归 US-707 阶段 B；AC#2、#5 尚无宿主级用例。
 
 ## 技术笔记
 
@@ -68,7 +86,7 @@ epic-011 已由 owner 解锁（见[解锁记录](../../epics/epic-011-p2p-file-s
 
 ## 实现文件
 
-- `packages/rxdb-plugin-p2p-files/src/manifest.ts` — 持有声明、由认证主体与设备派生 `holderId`、撤回与单调墓碑
-- `packages/rxdb-plugin-p2p-files/src/p2p-file-manifest.entity.ts` / `src/plugin.ts` — 经同步复制的清单实体与插件登记
-- `packages/rxdb-plugin-p2p-files/src/discovery.ts` — 本地清单发现与信令接口（宿主接入待做）
-- `packages/rxdb-plugin-p2p-files/src/files-protocol.ts` — 请求时的持有断言（`not_holder`），会话层见 [US-708](US-708-p2p-peer-session.md)
+- `packages/rxdb-plugin-p2p/src/manifest.ts` — 持有声明、由认证主体与设备派生 `holderId`、撤回与单调墓碑
+- `packages/rxdb-plugin-p2p/src/p2p-file-manifest.entity.ts` / `src/plugin.ts` — 经同步复制的清单实体与插件登记
+- `packages/rxdb-plugin-p2p/src/discovery.ts` — 本地清单发现与信令接口（宿主接入待做）
+- `packages/rxdb-plugin-p2p/src/files-protocol.ts` — 请求时的持有断言（`not_holder`），会话层见 [US-708](US-708-p2p-peer-session.md)
