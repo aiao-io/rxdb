@@ -73,7 +73,7 @@
         }
       },
       "defaultConfiguration": "production",
-      "dependsOn": ["^build", "prompt-assets", "prepare-assets", "auth-config", "sync-setup"],
+      "dependsOn": ["^build", "prompt-assets", "prepare-assets", "auth-config"],
       "inputs": [
         "production",
         "^production",
@@ -212,7 +212,7 @@
     "deploy": {
       "executor": "nx:run-commands",
       "cache": false,
-      "dependsOn": ["release-check", "supabase-autoinit"],
+      "dependsOn": ["release-check"],
       "options": {
         "command": "node scripts/deploy-local-first.mjs",
         "cwd": "apps/aiao-media"
@@ -329,7 +329,7 @@
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/aiao-media",
-        "command": "node --test scripts/build-supabase-config.test.mjs scripts/build-production-supabase-bundle.test.mjs scripts/local-first-worker.test.mjs scripts/relay-task.test.mjs scripts/dev-relay.test.mjs scripts/product-api.test.mjs scripts/product-sync-contract.test.mjs scripts/migration.test.mjs scripts/configure-supabase-oauth-local.test.mjs"
+        "command": "node --test scripts/build-supabase-config.test.mjs scripts/build-production-supabase-bundle.test.mjs scripts/local-first-worker.test.mjs scripts/relay-task.test.mjs scripts/dev-relay.test.mjs scripts/product-api.test.mjs scripts/product-sync-contract.test.mjs scripts/migration.test.mjs"
       }
     },
     "production-bundle": {
@@ -347,24 +347,6 @@
       "options": {
         "cwd": "apps/aiao-media",
         "command": "node --test scripts/build-production-supabase-bundle.test.mjs"
-      }
-    },
-    "supabase-autoinit": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "outputs": ["{projectRoot}/tmp/supabase-autoinit.sql"],
-      "options": {
-        "cwd": "apps/aiao-media",
-        "command": "node scripts/build-supabase-autoinit.mjs"
-      }
-    },
-    "supabase-oauth-local-config": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "dependsOn": ["supabase-autoinit"],
-      "options": {
-        "cwd": "apps/aiao-media",
-        "command": "node scripts/configure-supabase-oauth-local.mjs"
       }
     },
     "supabase-init": {
@@ -526,16 +508,8 @@
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/aiao-media",
-        "command": "vitest run --config vite.config.mts --project=aiao-media-ui src/app/platform-submission.spec.ts src/app/sync-target.spec.ts src/app/platform-client.spec.ts src/app/desktop-files.spec.ts"
+        "command": "vitest run --config vite.config.mts --project=aiao-media-ui src/app/sync-target.spec.ts src/app/desktop-files.spec.ts"
       }
-    },
-    "sync-setup": {
-      "executor": "nx:run-commands",
-      "options": {
-        "cwd": "apps/aiao-media",
-        "command": "node scripts/build-production-supabase-bundle.mjs public/sync-setup.sql"
-      },
-      "outputs": ["{projectRoot}/public/sync-setup.sql"]
     },
     "desktop-icons": {
       "executor": "nx:run-commands",

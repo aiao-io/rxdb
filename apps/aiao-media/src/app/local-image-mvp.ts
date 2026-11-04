@@ -14,9 +14,8 @@ import {
   ViewEncapsulation
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import type { Session } from '@supabase/supabase-js';
 import { concatMap, EMPTY, merge, Subscription } from 'rxjs';
-import { imageExtension, validateImageBlob, type ImageMimeType } from '../contracts/image-format';
+import { imageExtension, type ImageMimeType } from '../contracts/image-format';
 import type { GenerationJobSummary, ImageAspectRatio } from '../contracts/index';
 import {
   productRecordId,
@@ -57,7 +56,25 @@ import {
   type BackupWorkspace
 } from './backup-workspaces';
 import { DEFAULT_FREE_PROVIDER, DEFAULT_FREE_PROVIDER_ID, defaultFreeProvider } from './default-provider';
+import {
+  cardSizeOptions,
+  clearDisplayPreferences,
+  contentAlignOptions,
+  defaultDisplayPreferences,
+  displayStorageKey,
+  feedColumnMin,
+  isDefaultDisplay,
+  libraryCardMin,
+  maxColumns,
+  pageMaxWidth,
+  pageWidthOptions,
+  readDisplayPreferences,
+  saveDisplayPreferences,
+  type DisplayPreferences
+} from './display-preferences';
+import { ElementWidthDirective } from './element-width.directive';
 import { imageMvpCatalog } from './image-mvp-catalog';
+import { authorInitial, columnCount, coverRatio, distribute } from './inspiration-feed';
 import {
   generateLocalImage,
   providerBase,
@@ -65,8 +82,6 @@ import {
   publicProvider,
   type LocalProvider
 } from './local-provider';
-import type { PlatformJob } from './platform-client';
-import { PlatformStudio } from './platform-studio';
 import { ProductClient } from './product-client';
 import { ProductWorkspaceController, type ProductWorkspaceState } from './product-workspace';
 import { applyIssue, templateState, type PromptTemplate } from './prompts/prompt-catalog';
@@ -81,7 +96,6 @@ import {
   type SupabaseAuthState,
   type SupabaseAuthUser
 } from './supabase-auth';
-import type { SupabaseAuthConfig } from './supabase-auth-config';
 import {
   readSyncTarget,
   saveSyncTarget,
@@ -95,10 +109,13 @@ import { WorkVisibleDirective } from './work-visible.directive';
 import { WorkspaceSession } from './workspace-session';
 
 type View = 'discover' | 'studio' | 'library' | 'providers' | 'admin';
-type SettingsTab = 'providers' | 'sync' | 'data';
+type SettingsTab = 'providers' | 'sync' | 'data' | 'display';
 type Work = LibraryWork;
 type WorkViewer = { work: Work; image: { url: string; mimeType: ImageMimeType } | null; failed: boolean };
-type OAuthProject = { ref: string; name: string; organizationId: string | null; status: string | null };
+interface ImageDownloadState {
+  status: 'loading' | 'saved' | 'failed';
+  message: string;
+}
 type LocalTask = GenerationJobSummary & {
   channel?: 'direct' | 'proxy' | 'platform';
   saved?: boolean;
@@ -121,12 +138,15 @@ const routeView = (path: string): View =>
 const settingsTabs: { id: SettingsTab; label: string }[] = [
   { id: 'providers', label: '供应商' },
   { id: 'sync', label: '同步' },
-  { id: 'data', label: '本机数据' }
+  { id: 'data', label: '本机数据' },
+  { id: 'display', label: '显示' }
 ];
 const hashTab = (hash: string): SettingsTab =>
   hash === '#sync' ? 'sync'
   : hash === '#data' ? 'data'
+  : hash === '#display' ? 'display'
   : 'providers';
+const displaySessionOnly = '无法写入当前浏览器的存储，显示设置仅在本次打开期间生效。';
 const ratioSizes: Record<ImageAspectRatio, string> = {
   square: '1024 × 1024',
   landscape: '1536 × 1024',
@@ -142,16 +162,6 @@ function formatTime(value: string | undefined, format: Intl.DateTimeFormat): str
 function formatBytes(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
-const oauthWorkerUnavailable =
-  '当前页面没有连接 Supabase OAuth 后端，请打开 http://localhost:4398/providers 的本地 Worker 预览，或部署最新 Worker。';
-async function readJson<T>(response: Response, fallback: string): Promise<T> {
-  try {
-    return (await response.json()) as T;
-  } catch {
-    const contentType = response.headers.get('content-type')?.toLowerCase() ?? '';
-    throw new Error(contentType.includes('text/html') ? oauthWorkerUnavailable : fallback);
-  }
-}
 const emptyLibrary = (): LibraryState => ({
   works: [],
   total: null,
@@ -162,9 +172,24 @@ const emptyLibrary = (): LibraryState => ({
 });
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, PromptInput, AdminConsole, WorkVisibleDirective, PlatformStudio, SyncTargetSettings],
+  imports: [
+    FormsModule,
+    PromptInput,
+    AdminConsole,
+    WorkVisibleDirective,
+    ElementWidthDirective,
+    SyncTargetSettings
+  ],
   templateUrl: './local-image-mvp.html',
-  host: { class: 'image-mvp' },
+  host: {
+    class: 'image-mvp',
+    '[attr.data-page-width]': 'display().pageWidth',
+    '[attr.data-align]': 'display().align',
+    '[style.--page-max]': 'pageMaxStyle()',
+    '[style.--library-card-min]': 'libraryCardMinStyle()',
+    '[style.--library-columns]': 'libraryColumnsStyle()',
+    '(window:storage)': 'onStorage($event); onWorkspaceChanged($event)'
+  },
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -176,6 +201,7 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   private product?: ProductWorkspaceController;
   /** 图片传输的作用域：同步目标、项目账号或本机工作区一变就中止，旧传输的迟到结果不进入新目标。 */
   private imageSyncScope = new AbortController();
+  private readonly imageDownloads = signal<ReadonlyMap<string, ImageDownloadState>>(new Map());
   private registryState?: WorkspaceRegistryState;
   private rootId = '';
   private transitionCount = 0;
@@ -220,6 +246,8 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   readonly resultMimeType = signal<ImageMimeType | null>(null);
   readonly imageExtension = imageExtension;
   readonly formatBytes = formatBytes;
+  readonly coverRatio = coverRatio;
+  readonly authorInitial = authorInitial;
   readonly workspaceSwitching = signal(false);
   readonly identityBlocked = signal(false);
   readonly sync = signal<ProductWorkspaceState>({
@@ -273,6 +301,31 @@ export class LocalImageMvp implements OnInit, OnDestroy {
         words.every(w => `${t.title} ${t.prompt} ${t.tags.join(' ')}`.toLocaleLowerCase().includes(w))
     );
   });
+  /** 这台设备的排版偏好；先于首屏读取，页面一开始就按用户选的宽度和卡片大小排版。 */
+  readonly display = signal<DisplayPreferences>(readDisplayPreferences(localStorage));
+  readonly displayMessage = signal('');
+  readonly displayIsDefault = computed(() => isDefaultDisplay(this.display()));
+  readonly defaults = defaultDisplayPreferences;
+  readonly pageWidthOptions = pageWidthOptions;
+  readonly cardSizeOptions = cardSizeOptions;
+  readonly contentAlignOptions = contentAlignOptions;
+  /** 内容区最大宽度；「铺满窗口」不设上限，返回 null 让样式移除该变量。 */
+  readonly pageMaxStyle = computed(() => {
+    const max = pageMaxWidth(this.display().pageWidth);
+    return max === null ? null : `${max}px`;
+  });
+  readonly libraryCardMinStyle = computed(() => `${libraryCardMin(this.display().cardSize)}px`);
+  readonly libraryColumnsStyle = computed(() => String(maxColumns(this.display().cardSize)));
+  /** 瀑布流容器的内容宽度；量到之前为 0，不渲染任何列。 */
+  readonly feedWidth = signal(0);
+  readonly feedColumns = computed(() =>
+    this.feedWidth() ?
+      distribute(
+        this.filtered(),
+        columnCount(this.feedWidth(), feedColumnMin(this.display().cardSize), maxColumns(this.display().cardSize))
+      )
+    : []
+  );
   readonly detail = signal<PromptTemplate | null>(null);
   readonly failedTemplateImages = signal(new Set<string>());
   readonly selected = signal<PromptTemplate | null>(null);
@@ -369,18 +422,15 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   readonly toast = signal('');
   readonly feedbackOpen = signal(false);
   readonly targetKind = signal<SyncTarget['kind']>('disconnected');
-  readonly targetUrl = signal('');
-  readonly targetKey = signal('');
   readonly targetMessage = signal('');
   readonly targetBusy = signal(false);
-  readonly oauthBusy = signal(false);
-  readonly oauthAvailable = signal(true);
-  readonly oauthProjects = signal<OAuthProject[]>([]);
   readonly syncPaused = signal(false);
   readonly lastSyncedAt = signal('');
   readonly remoteQuota = signal('');
   readonly imageSyncEnabled = signal(false);
   readonly imageSyncBusy = signal(false);
+  readonly imageUploads = signal(0);
+  readonly syncActive = computed(() => this.sync().busy || this.imageSyncBusy() || this.imageUploads() > 0);
   readonly imageSyncMessage = signal('');
   readonly imageSyncProgress = signal('');
   readonly platformAvailable = signal(false);
@@ -493,12 +543,6 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   ngOnInit() {
     this.view.set(routeView(location.pathname));
     this.settingsTab.set(hashTab(location.hash));
-    if (new URL(location.href).searchParams.get('supabase_oauth') === 'complete') {
-      // The authorized project list lives in the sync tab.
-      this.settingsTab.set('sync');
-      history.replaceState(null, '', `${location.pathname}#sync`);
-      queueMicrotask(() => void this.loadOAuthProjects());
-    }
     try {
       const platform = readSupabaseAuthConfig();
       this.platformAvailable.set(platform !== null);
@@ -567,6 +611,11 @@ export class LocalImageMvp implements OnInit, OnDestroy {
   @HostListener('document:visibilitychange') onVisibility() {
     if (document.visibilityState === 'hidden') void this.studio?.flush();
   }
+  /** 其他标签页改了排版偏好（或清空了站点数据）时，本页跟着更新。 */
+  onStorage(event: StorageEvent) {
+    if (event.storageArea === localStorage && (event.key === null || event.key === displayStorageKey))
+      this.display.set(readDisplayPreferences(localStorage));
+  }
   navigate(view: View, event?: Event) {
     if (
       event instanceof MouseEvent &&
@@ -621,6 +670,31 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     this.dialogTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     this.detail.set(template);
   }
+  /** 容器被隐藏时宽度为 0，保持原有分列，恢复显示后再按真实宽度重排。 */
+  feedWidthChange(width: number) {
+    if (width > 0) this.feedWidth.set(width);
+  }
+  /** 调整排版偏好：立即生效并保存在此浏览器；保存失败时本次打开期间仍按新选择排版。 */
+  setDisplay(change: Partial<DisplayPreferences>) {
+    const next = { ...this.display(), ...change };
+    this.display.set(next);
+    try {
+      saveDisplayPreferences(localStorage, next);
+      this.displayMessage.set('');
+    } catch {
+      this.displayMessage.set(displaySessionOnly);
+    }
+  }
+  resetDisplay() {
+    this.display.set({ ...defaultDisplayPreferences });
+    try {
+      clearDisplayPreferences(localStorage);
+      this.displayMessage.set('');
+    } catch {
+      this.displayMessage.set(displaySessionOnly);
+    }
+    this.notify('已恢复默认显示设置');
+  }
   resetGallery() {
     this.search.set('');
     this.category.set('全部灵感');
@@ -630,26 +704,21 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     this.targetBusy.set(true);
     this.targetMessage.set('');
     try {
-      const config =
-        kind === 'platform' ? readSupabaseAuthConfig()
-        : kind === 'custom' ? { url: this.targetUrl(), anonKey: this.targetKey() }
-        : null;
-      if (kind !== 'disconnected' && !config) throw new Error('平台账号服务尚未启用。');
-      const target = kind === 'disconnected' ? ({ kind, config: null } as const) : { kind, config: config! };
-      if (kind === 'custom' && new URL(config!.url).origin === readSupabaseAuthConfig()?.url)
-        throw new Error('此项目是平台同步目标，请选择平台账号。');
-      if (!window.confirm('切换同步目标并停止当前复制？本机数据和远端数据保留；新目标须重新登录和确认上传。')) return;
+      const config = kind === 'platform' ? readSupabaseAuthConfig() : null;
+      if (kind === 'platform' && !config) throw new Error('平台账号服务尚未启用，请稍后重试。');
+      if (kind === 'disconnected' && !window.confirm('断开平台同步？本机和云端内容保留，之后可重新登录并开启同步。'))
+        return;
       await this.checkpoint();
+      const target: SyncTarget = config ? { kind: 'platform', config } : { kind: 'disconnected', config: null };
       saveSyncTarget(localStorage, target);
       this.configureTarget(target);
       await this.reconcileIdentity();
       this.targetMessage.set(
-        kind === 'disconnected' ? '已断开同步；本机和远端数据保留。' : (
-          '目标已选择，请登录此项目并检查兼容性，再确认同步。'
-        )
+        kind === 'disconnected' ? '已断开同步；本机和云端数据保留。' : '注册或登录平台账号后即可开启跨设备同步。'
       );
+      if (kind === 'platform') this.openAuth();
     } catch (error) {
-      this.targetMessage.set(error instanceof Error ? error.message : '同步目标切换失败，原数据保留。');
+      this.targetMessage.set(error instanceof Error ? error.message : '平台同步连接失败，本机数据保留。');
     } finally {
       this.targetBusy.set(false);
     }
@@ -992,54 +1061,6 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       this.error.set('无法保存核对记录，请重试。');
     }
   }
-  async receivePlatformResult(event: { job: PlatformJob; blob: Blob; ownerId: string; scope: string }) {
-    if (
-      this.settingsBusy() ||
-      !this.store ||
-      event.scope !== this.profileId ||
-      event.ownerId !== this.authUser()?.id ||
-      this.targetKind() !== 'platform'
-    )
-      return;
-    this.sending.set(true);
-    try {
-      await validateImageBlob(event.blob);
-      const now = new Date().toISOString();
-      const task: LocalTask = {
-        id: event.job.id,
-        channel: 'platform',
-        request: {
-          kind: 'image',
-          operation: 'text-to-image',
-          providerInstanceId: '00000000-0000-4000-8000-000000000001',
-          providerRevision: 1,
-          modelId: event.job.model,
-          prompt: event.job.prompt,
-          aspectRatio:
-            event.job.size === '1536x1024' ? 'landscape'
-            : event.job.size === '1024x1536' ? 'portrait'
-            : 'square'
-        },
-        status: 'completed',
-        createdAt: event.job.createdAt,
-        updatedAt: now,
-        delivery: { status: 'available', expiresAt: null, acknowledgedAt: null },
-        failure: null
-      };
-      this.revokeResult();
-      this.resultBlob = event.blob;
-      this.resultMimeType.set(event.blob.type as ImageMimeType);
-      this.resultUrl.set(URL.createObjectURL(event.blob));
-      this.job.set(task);
-      this.saved.set(false);
-      await this.writeTask(task);
-      await this.saveResult();
-    } catch (error) {
-      this.storageMessage.set(error instanceof Error ? error.message : '平台图片本机保存未完成，请重试读取原图。');
-    } finally {
-      this.sending.set(false);
-    }
-  }
   async saveResult() {
     const job = this.job(),
       blob = this.resultBlob,
@@ -1143,6 +1164,9 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     try {
       await store.delete(work.jobId);
       if (epoch !== this.epoch) return false;
+      this.imageDownloads.update(
+        current => new Map([...current].filter(([key]) => !key.startsWith(`${work.jobId}:`)))
+      );
       if (this.resultUrl() && !this.resultBlob) this.revokeResult();
       if (this.job()?.id === work.jobId) {
         this.revokeResult();
@@ -1426,9 +1450,16 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       this.dataMessage.set('此浏览器不支持申请持久存储，请定期导出备份。');
     }
   }
-  @HostListener('window:storage', ['$event']) onWorkspaceChanged(event: StorageEvent) {
+  onWorkspaceChanged(event: StorageEvent) {
+    if (event.key === this.imageSyncKey() && event.newValue === null) {
+      this.resetImageSync();
+      this.imageSyncEnabled.set(false);
+      return;
+    }
     if (event.key === this.syncPauseKey() && event.newValue === '1') {
       this.product?.pause();
+      this.resetImageSync();
+      this.imageSyncEnabled.set(false);
       this.syncPaused.set(true);
       return;
     }
@@ -1437,126 +1468,28 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       this.storageMessage.set('工作区已变化；当前输入尚未保存，请处理后刷新。')
     );
   }
-  @HostListener('window:message', ['$event']) onSupabaseOAuthMessage(event: MessageEvent) {
-    if (event.origin !== location.origin || event.data?.type !== 'aiao-supabase-oauth-complete') return;
-    void this.loadOAuthProjects();
-  }
-  async startSupabaseOAuth() {
-    if (this.oauthBusy()) return;
-    this.oauthBusy.set(true);
-    try {
-      const response = await fetch(apiEndpoint('/api/supabase/oauth/start'), {
-        credentials: 'include',
-        cache: 'no-store',
-        redirect: 'error'
-      });
-      const value = await readJson<{ error?: string; url?: string }>(response, 'Supabase OAuth 尚未配置。');
-      if (!response.ok) throw new Error(value.error ?? 'Supabase OAuth 尚未配置。');
-      if (typeof value.url !== 'string' || !value.url) throw new Error('Supabase OAuth 未返回授权地址。');
-      const popup = window.open(value.url, 'aiao-supabase-oauth', 'popup,width=640,height=760');
-      if (!popup) throw new Error('浏览器阻止了授权窗口，请允许当前站点打开弹窗后重试。');
-      await new Promise<void>((resolve, reject) => {
-        const started = Date.now();
-        const timer = window.setInterval(() => {
-          if (popup.closed) {
-            window.clearInterval(timer);
-            resolve();
-          } else if (Date.now() - started > 180000) {
-            window.clearInterval(timer);
-            reject(new Error('Supabase 授权等待超时。'));
-          }
-        }, 500);
-      });
-      await this.loadOAuthProjects();
-    } catch (error) {
-      this.targetMessage.set(
-        error instanceof Error && error.message !== 'Load failed' ?
-          error.message
-        : '当前 App 无法连接 Supabase OAuth 服务。请先部署最新 Worker 或启动本地 Worker（OAuth 未配置时会显示明确配置提示）。'
-      );
-    } finally {
-      this.oauthBusy.set(false);
-    }
-  }
-  async loadOAuthProjects() {
-    try {
-      const response = await fetch(apiEndpoint('/api/supabase/oauth/projects'), {
-        credentials: 'include',
-        cache: 'no-store',
-        redirect: 'error'
-      });
-      const value = await readJson<{ error?: string; projects?: OAuthProject[] }>(
-        response,
-        'Supabase 项目列表不可读。'
-      );
-      if (!response.ok) throw new Error(value.error ?? 'Supabase 项目列表不可读。');
-      if (!Array.isArray(value.projects)) throw new Error('Supabase 项目列表不可读。');
-      this.oauthProjects.set(value.projects);
-    } catch (error) {
-      this.targetMessage.set(error instanceof Error ? error.message : 'Supabase 项目列表不可读。');
-    }
-  }
-  async initializeOAuthProject(projectRef: string) {
-    if (!projectRef || this.oauthBusy()) return;
-    const name = this.oauthProjects().find(project => project.ref === projectRef)?.name || projectRef;
-    if (
-      !window.confirm(
-        `初始化 Supabase 项目「${name}」？将创建同步数据表、私有图片 bucket 和访问策略。只接受独立空项目或已由本应用初始化的项目；发现其他业务对象、同名对象或更高版本时整体拒绝，不做任何写入。`
-      )
-    )
-      return;
-    this.oauthBusy.set(true);
-    this.targetMessage.set('正在初始化选定 Supabase 项目…');
-    try {
-      const response = await fetch(apiEndpoint('/api/supabase/oauth/initialize'), {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        credentials: 'include',
-        cache: 'no-store',
-        redirect: 'error',
-        body: JSON.stringify({ projectRef })
-      });
-      const value = await readJson<{ error?: string; config?: SupabaseAuthConfig; session?: Session | null }>(
-        response,
-        'Supabase 自动初始化未完成。'
-      );
-      if (!response.ok || !value.config) throw new Error(value.error ?? 'Supabase 自动初始化未完成。');
-      const target = { kind: 'custom' as const, config: value.config };
-      saveSyncTarget(localStorage, target);
-      this.configureTarget(target);
-      // 服务端只为 Supabase 自己返回的账号邮箱签发项目会话；拿不到时由用户登录或注册这个项目的账号。
-      if (value.session) await this.auth?.adoptSession(value.session);
-      this.oauthProjects.set([]);
-      this.targetMessage.set(
-        value.session ?
-          'Supabase 已授权并初始化。请单独确认图片同步范围；本机图片尚未上传。'
-        : 'Supabase 项目已初始化并连接。Supabase 没有返回可验证的账号身份，请登录或注册此项目的账号后再启用同步；本机图片尚未上传。'
-      );
-    } catch (error) {
-      this.targetMessage.set(error instanceof Error ? error.message : 'Supabase 自动初始化未完成。');
-    } finally {
-      this.oauthBusy.set(false);
-    }
-  }
   async enableSync() {
-    const product = this.product;
+    const product = this.product,
+      version = this.identityVersion;
     if (!product || !this.syncReady()) {
       this.authMessage.set('本机工作区尚未就绪，请稍后启用同步。');
       return;
     }
     this.authMessage.set('');
     try {
-      if (this.targetKind() === 'custom') await verifySyncTarget(await this.adminApi.authorization());
+      await verifySyncTarget(await this.adminApi.authorization());
+      if (version !== this.identityVersion || product !== this.product || this.targetKind() !== 'platform') return;
       this.syncPaused.set(false);
       await product.requestEnable();
     } catch (error) {
-      this.authMessage.set(error instanceof Error ? error.message : '同步项目检查失败。');
+      this.authMessage.set(error instanceof Error ? error.message : '平台同步服务检查失败。');
     }
   }
   async confirmSync() {
     localStorage.removeItem(this.syncPauseKey());
     this.syncPaused.set(false);
     await this.product?.confirmEnable();
+    this.restoreImageSyncPreference();
   }
   cancelSync() {
     this.product?.cancelEnable();
@@ -1565,15 +1498,16 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     localStorage.removeItem(this.syncPauseKey());
     this.syncPaused.set(false);
     await this.product?.synchronize();
+    this.restoreImageSyncPreference();
   }
 
   async enableImageSync(scope: 'future' | 'existing') {
-    if (this.imageSyncBusy() || this.settingsBusy() || this.targetKind() !== 'custom' || !this.syncInitialized())
+    if (this.imageSyncBusy() || this.settingsBusy() || this.targetKind() !== 'platform' || !this.syncInitialized())
       return;
     const text =
       scope === 'existing' ?
-        '这会上传当前工作区已保存的 PNG/JPEG 原图，之后保存的新图也会自动上传。原图会进入你的 Supabase 私有 Storage；Key、管理 token 和本机路径不会上传。继续吗？'
-      : '之后保存的新 PNG/JPEG 会自动上传到你的 Supabase 私有 Storage；已有图片不会补传。继续吗？';
+        '这会上传当前工作区已保存的 PNG/JPEG 原图，之后保存的新图也会自动上传。原图会保存到平台账号的私有云存储；API Key 和本机路径不会上传。继续吗？'
+      : '之后保存的新 PNG/JPEG 会自动上传到平台账号的私有云存储；已有图片不会补传。继续吗？';
     if (!window.confirm(text)) return;
     this.imageSyncBusy.set(true);
     this.imageSyncMessage.set('正在确认图片同步范围…');
@@ -1585,35 +1519,39 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       localStorage.setItem(this.imageSyncKey(), scope);
       this.imageSyncEnabled.set(true);
       const controller = await this.imageSyncController(signal);
-      const tasks =
-        scope === 'existing' ?
-          this.history().filter(task => task.status === 'completed' && this.hasLocalCopy(task))
-        : [];
-      for (let index = 0; index < tasks.length; index++) {
-        this.imageSyncProgress.set(`${index}/${tasks.length}`);
-        await controller.upload(tasks[index]);
+      const images =
+        scope === 'existing' ? (await this.requireStore().list()).filter(image => image.status === 'saved') : [];
+      for (let index = 0; index < images.length; index++) {
+        signal.throwIfAborted();
+        this.imageSyncProgress.set(`${index}/${images.length}`);
+        await controller.upload(images[index].jobId);
       }
-      this.imageSyncProgress.set(tasks.length ? `${tasks.length}/${tasks.length}` : '');
+      signal.throwIfAborted();
+      this.imageSyncProgress.set(images.length ? `${images.length}/${images.length}` : '');
       this.imageSyncMessage.set(
         scope === 'existing' ?
-          `已确认并处理 ${tasks.length} 张本机图片；失败项可重试。`
+          images.length ?
+            `已同步 ${images.length} 张原图。`
+          : '当前没有可上传的本机原图，已开启以后保存图片的自动同步。'
         : '已确认以后保存的图片自动同步；已有图片未上传。'
       );
     } catch (error) {
-      this.imageSyncMessage.set(error instanceof Error ? error.message : '图片同步未完成，本机原图保留。');
+      if (this.currentImageSync(signal))
+        this.imageSyncMessage.set(error instanceof Error ? error.message : '图片同步未完成，本机原图保留。');
     } finally {
-      this.imageSyncBusy.set(false);
+      if (this.currentImageSync(signal)) this.imageSyncBusy.set(false);
     }
   }
   async stopImageSync() {
-    if (!window.confirm('停止以后图片自动上传？已上传到 Supabase 的原图和本机原图都保留。')) return;
+    if (!window.confirm('停止以后图片自动上传？平台账号里的原图和本机原图都保留。')) return;
     this.resetImageSync();
     localStorage.removeItem(this.imageSyncKey());
     this.imageSyncEnabled.set(false);
     this.imageSyncMessage.set('图片自动同步已停止；远端原图未删除。');
   }
   async restoreRemoteWork(work: PublicWorkPayload) {
-    if (this.imageSyncBusy() || this.settingsBusy() || this.targetKind() !== 'custom') return;
+    if (this.imageSyncBusy() || this.settingsBusy() || this.targetKind() !== 'platform') return;
+    const signal = this.imageSyncScope.signal;
     const task =
       this.history().find(item => item.id === work.jobId) ??
       ({
@@ -1637,17 +1575,27 @@ export class LocalImageMvp implements OnInit, OnDestroy {
         failure: null
       } as LocalTask);
     this.imageSyncBusy.set(true);
-    this.imageSyncMessage.set('正在从你的 Supabase 取回原图…');
+    this.setImageDownloadState(work, { status: 'loading', message: '正在从平台账号取回原图…' });
     try {
-      await (await this.imageSyncController()).download(work.jobId, work.sha256, task);
+      await (await this.imageSyncController(signal)).download(work.jobId, work.sha256, task);
+      if (!this.currentImageSync(signal)) return;
       await this.readTasks();
+      if (!this.currentImageSync(signal)) return;
       this.retryLibrary();
-      this.imageSyncMessage.set('原图已校验并保存到本机。');
+      this.setImageDownloadState(work, { status: 'saved', message: '原图已校验并保存到本机。' });
+      this.notify('原图已校验并保存到本机。');
     } catch (error) {
-      this.imageSyncMessage.set(error instanceof Error ? error.message : '原图取回失败，本机数据保留。');
+      if (this.currentImageSync(signal))
+        this.setImageDownloadState(work, {
+          status: 'failed',
+          message: error instanceof Error ? error.message : '原图取回失败，本机数据保留。'
+        });
     } finally {
-      this.imageSyncBusy.set(false);
+      if (this.currentImageSync(signal)) this.imageSyncBusy.set(false);
     }
+  }
+  imageDownloadState(work: Pick<PublicWorkPayload, 'jobId' | 'sha256'>): ImageDownloadState | null {
+    return this.imageDownloads().get(`${work.jobId}:${work.sha256}`) ?? null;
   }
   async rescanSync() {
     if (
@@ -1669,10 +1617,10 @@ export class LocalImageMvp implements OnInit, OnDestroy {
         byteLimit: number;
       };
       this.remoteQuota.set(
-        `远端当前记录 ${data.records}/${data.recordLimit}（有效 ${data.active}），正文 ${Math.ceil(data.bytes / 1024)} KiB / ${data.byteLimit / 1024 / 1024} MiB。历史、冲突和删除标记持续保留；原图未上传。`
+        `远端当前记录 ${data.records}/${data.recordLimit}（有效 ${data.active}），正文 ${Math.ceil(data.bytes / 1024)} KiB / ${data.byteLimit / 1024 / 1024} MiB。历史、冲突和删除标记持续保留；此配额仅统计元数据，原图存储单独计算。`
       );
     } catch {
-      this.authMessage.set('同步配额暂不可读，请确认项目已执行最新迁移。');
+      this.authMessage.set('平台同步配额暂不可读，请稍后重试或联系服务方。');
     }
   }
   async exportRemoteMetadata() {
@@ -1787,6 +1735,15 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       location.reload();
     });
   }
+  private restoreImageSyncPreference() {
+    this.imageSyncEnabled.set(
+      this.targetKind() === 'platform' &&
+        this.authStatus() === 'signed-in' &&
+        this.syncInitialized() &&
+        !this.syncPaused() &&
+        localStorage.getItem(this.imageSyncKey()) !== null
+    );
+  }
   private imageSyncKey(): string {
     return `aiao-media-image-sync-v1:${encodeURIComponent(this.auth?.config.url ?? '')}:${this.authUser()?.id ?? ''}:${this.profileId}`;
   }
@@ -1801,23 +1758,38 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       !profile?.binding?.initialized ||
       !profile.binding.remoteWorkspaceId ||
       !access ||
-      this.targetKind() !== 'custom'
+      profile.account?.userId !== access.userId ||
+      profile.account.projectOrigin !== access.config.url ||
+      this.targetKind() !== 'platform'
     )
-      throw new Error('请先连接自己的 Supabase 并确认元数据同步工作区。');
+      throw new Error('请先登录平台账号并开启工作区同步。');
     return new ImageSyncController(store, access, profile.binding.remoteWorkspaceId, undefined, signal);
   }
   private resetImageSync() {
     this.imageSyncScope.abort(new Error('同步目标、账号或工作区已变化，旧的图片传输已停止；本机原图保留。'));
     this.imageSyncScope = new AbortController();
+    this.imageSyncBusy.set(false);
+    this.imageUploads.set(0);
+    this.imageDownloads.set(new Map());
+  }
+  private setImageDownloadState(work: PublicWorkPayload, state: ImageDownloadState) {
+    this.imageDownloads.update(current => new Map(current).set(`${work.jobId}:${work.sha256}`, state));
+  }
+  private currentImageSync(signal: AbortSignal): boolean {
+    return !this.disposed && signal === this.imageSyncScope.signal && !signal.aborted;
   }
   private async syncSavedImage(task: LocalTask) {
-    if (!this.imageSyncEnabled() || this.targetKind() !== 'custom' || task.status !== 'completed') return;
+    if (!this.imageSyncEnabled() || this.targetKind() !== 'platform' || task.status !== 'completed') return;
+    const signal = this.imageSyncScope.signal;
+    this.imageUploads.update(count => count + 1);
     try {
-      await (await this.imageSyncController()).upload(task);
-      if (!this.disposed) this.imageSyncMessage.set('新作品已同步到你的 Supabase 私有 Storage。');
+      await (await this.imageSyncController(signal)).upload(task.id);
+      if (this.currentImageSync(signal)) this.imageSyncMessage.set('新作品原图已同步到平台账号。');
     } catch (error) {
-      if (!this.disposed)
+      if (this.currentImageSync(signal))
         this.imageSyncMessage.set(error instanceof Error ? error.message : '新作品图片同步失败，本机原图保留。');
+    } finally {
+      if (this.currentImageSync(signal)) this.imageUploads.update(count => count - 1);
     }
   }
   private releaseLibraryPreviews() {
@@ -1908,14 +1880,18 @@ export class LocalImageMvp implements OnInit, OnDestroy {
     this.authUser.set(null);
     this.authConfigured.set(target.config !== null);
     this.targetKind.set(target.kind);
-    this.targetUrl.set(target.kind === 'custom' ? target.config.url : '');
-    this.targetKey.set('');
+    this.imageSyncEnabled.set(false);
+    this.imageSyncMessage.set('');
+    this.imageSyncProgress.set('');
     this.syncReady.set(false);
     if (!target.config) return;
     this.auth = new SupabaseAuthClient(target.config);
     this.unsubscribeAuth = this.auth.subscribe(state => {
       // 令牌轮换会以同一账号重新发布 signed-in，不打断传输；退出或换账号才让旧传输失效。
-      if (state.status !== 'signed-in' || state.user?.id !== this.authUser()?.id) this.resetImageSync();
+      if (state.status !== 'signed-in' || state.user?.id !== this.authUser()?.id) {
+        this.resetImageSync();
+        this.imageSyncEnabled.set(false);
+      }
       this.syncReady.set(false);
       this.authUser.set(state.user);
       this.authStatus.set(state.status);
@@ -2337,9 +2313,9 @@ export class LocalImageMvp implements OnInit, OnDestroy {
       this.refreshProfiles();
       this.syncReady.set(this.product !== undefined);
       this.syncPaused.set(localStorage.getItem(this.syncPauseKey()) === '1');
-      this.imageSyncEnabled.set(this.targetKind() === 'custom' && localStorage.getItem(this.imageSyncKey()) !== null);
+      this.restoreImageSyncPreference();
       if (!this.syncPaused() && this.authStatus() === 'signed-in' && this.currentProfile()?.binding?.initialized)
-        await this.product?.resume();
+        void this.product?.resume();
     } catch (error) {
       if (version === this.identityVersion)
         this.storageMessage.set(error instanceof Error ? error.message : '账号工作区切换未完成，本机输入保留。');
