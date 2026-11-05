@@ -23,16 +23,34 @@ import {
   type P2PServerFallback
 } from '@aiao/rxdb-plugin-p2p';
 import { computed, inject, Injectable, signal } from '@angular/core';
+import type { ReportCategory } from '../../../shared/reporting-protocol';
 import type { SignalingPeer } from '../../../shared/signaling-protocol';
 import { AuthService } from '../auth/auth.service';
 import { groupSharedFiles, recordOf, type SharedFile } from '../db/manifest-records';
 import { ManifestSync, type ManifestSyncTarget, type SyncStatus } from '../db/manifest-sync';
 import { createP2PDatabase, LOCAL_ADAPTER, REMOTE_ADAPTER } from '../db/p2p-database';
+import { ensureDeviceKeyPair } from '../device/device-keys';
 import { defaultDeviceName, ensureDevice, type RegisteredDevice } from '../device/device-registration';
+import { envelopeFor, writeEnvelopes } from '../device/fallback-envelopes';
 import { supabaseDeviceApi } from '../device/supabase-device-api';
+import { teamDeviceKeys } from '../device/team-device-keys';
+import {
+  decodeEncryptedStream,
+  encodeEncryptedBlob,
+  FALLBACK_ENCODING_HEADER,
+  FALLBACK_ENCODING_VERSION,
+  fallbackEncUrl,
+  generateContentKey,
+  importDevicePrivateKey,
+  isEncryptedFallbackUrl,
+  openContentKey,
+  sealContentKey,
+  sha256Hex,
+  type DeviceKeyPair
+} from './fallback-crypto';
 import { HeldFiles, readRange } from './held-files';
 import { PeerLinks, type LinkView } from './peer-links';
-import { SignalingClient, type SignalingState } from './signaling-client';
+import { SignalingClient, type SignalingProblem, type SignalingState } from './signaling-client';
 import { TransferProgress, type TransferView } from './transfer-progress';
 
 /** 共享文件的一个持有者。 */
@@ -40,7 +58,7 @@ export interface HolderView {
   readonly holderId: string;
   /** 本设备。 */
   readonly mine: boolean;
-  /** 设备名；没在线见过的设备只显示 holderId 前缀。 */
+  /** 设备名；没在线见过的设备显示“其他设备”。 */
   readonly label: string;
   /** 这台设备当前可直连的实例：信令在线，或已有就绪会话。 */
   readonly online: readonly SignalingPeer[];
@@ -106,18 +124,21 @@ export class P2PWorkspace {
   >();
   readonly #serverFallback: P2PServerFallback = {
     download: async ({ manifest, signal, token }) => {
-      const response = await fetch(fileUrl(manifest.contentHash), {
-        headers: { authorization: `Bearer ${token}` },
-        signal
-      });
+      const url = manifest.sourceUrl ?? fileUrl(manifest.contentHash);
+      const headers: HeadersInit = { authorization: `Bearer ${token}` };
+      const encrypted = isEncryptedFallbackUrl(url);
+      if (encrypted) headers[FALLBACK_ENCODING_HEADER] = FALLBACK_ENCODING_VERSION;
+      const response = await fetch(url, { headers, signal });
       if (!response.ok || !response.body) throw new Error(`server fallback responded ${response.status}`);
-      return response.body;
+      return encrypted ? await this.#decryptFallbackStream(manifest, response.body) : response.body;
     }
   };
   #starting: Promise<void> | null = null;
   #sync: ManifestSync | null = null;
   #links: PeerLinks | null = null;
+  #signalingClient: SignalingClient | null = null;
   #transferTimer: ReturnType<typeof setTimeout> | undefined;
+  #deviceKeys: DeviceKeyPair | null = null;
 
   /** 本页面这个运行实例的标识。 */
   readonly instanceId = crypto.randomUUID();
@@ -125,11 +146,16 @@ export class P2PWorkspace {
   readonly startError = signal<string | null>(null);
   readonly device = signal<RegisteredDevice | null>(null);
   readonly signalingState = signal<SignalingState>('offline');
+  /** 信令最近报告的问题；重新上线、或信令又给本机分配了连接时清掉。 */
+  readonly signalingError = signal<SignalingProblem | null>(null);
   readonly peers = signal<readonly SignalingPeer[]>([]);
   readonly links = signal<readonly LinkView[]>([]);
   readonly sync = signal<SyncStatus>({ phase: 'idle', error: null, lastSyncedAt: null });
   readonly transfers = signal<readonly TransferView[]>([]);
+  readonly downloadingHashes = signal<ReadonlySet<string>>(new Set());
   readonly faults = signal<DemoFaults>({ deny: false, corrupt: false, delayMs: 0 });
+  /** 邀请制激活状态（POOL-US-102）：checking / activated / needs-invite。 */
+  readonly activation = signal<'checking' | 'activated' | 'needs-invite'>('checking');
 
   /** 本设备的 holderId。 */
   readonly myHolderId = computed(() => {
@@ -164,7 +190,7 @@ export class P2PWorkspace {
     return this.#starting;
   }
 
-  /** 共享一个本地文件；`upload` 时同时传到服务器作为回退。 */
+  /** 共享一个本地文件；`upload` 时加密传到服务器作为回退（POOL-US-101），并给每台设备寄信封。 */
   async share(file: File, upload: boolean): Promise<void> {
     const manifest = await createAuthenticatedP2PFileManifest({
       principal: this.#requirePrincipal(),
@@ -173,7 +199,7 @@ export class P2PWorkspace {
       readChunk: (offset, size) => readRange(file, offset, size)
     });
     await this.#held.store(manifest.contentHash, file);
-    const sourceUrl = upload ? await this.#upload(manifest.contentHash, file) : undefined;
+    const sourceUrl = upload ? await this.#uploadEncrypted(file, manifest) : undefined;
     await this.#claim(manifest, sourceUrl);
   }
 
@@ -189,26 +215,50 @@ export class P2PWorkspace {
 
   /** 下载一个共享文件：从全部在线持有者多源拉取，没有可用来源时回退服务器。 */
   async download(contentHash: string): Promise<void> {
+    if (this.downloadingHashes().has(contentHash)) return;
     const file = this.files().find(item => item.contentHash === contentHash);
     if (!file) throw new Error(`unknown file ${contentHash}`);
+    this.downloadingHashes.update(hashes => new Set([...hashes, contentHash]));
     const peers = file.holderViews.filter(holder => !holder.mine).flatMap(holder => holder.online);
-    const connected = await Promise.allSettled(peers.map(peer => this.#requireLinks().connect(peer.key)));
     const id = crypto.randomUUID();
     const labels = peers.map(peer => peer.deviceName);
     const progress = new TransferProgress(id, file.manifest, labels, Date.now, () => this.#emitTransfersSoon());
     const controller = new AbortController();
     this.#transfers.set(id, { progress, controller });
     this.#emitTransfersSoon();
-    const sources = connected.flatMap((result, index) =>
-      result.status === 'fulfilled' ?
-        [progress.attribute(createP2PFilesSource(result.value, labels[index] as string))]
-      : []
-    );
-    if (sources.length === 0 && !file.serverCopy) {
-      const reasons = connected.flatMap(result => (result.status === 'rejected' ? [messageOf(result.reason)] : []));
-      return progress.finish('failed', reasons.join('; ') || '没有在线的持有者，也没有服务器副本');
+    let abortConnectionWait: (() => void) | undefined;
+    try {
+      const connected = await Promise.race([
+        Promise.allSettled(peers.map(peer => this.#requireLinks().connect(peer.key))),
+        new Promise<never>((_resolve, reject) => {
+          abortConnectionWait = () => reject(controller.signal.reason);
+          controller.signal.addEventListener('abort', abortConnectionWait, { once: true });
+        })
+      ]);
+      controller.signal.throwIfAborted();
+      const sources = connected.flatMap((result, index) =>
+        result.status === 'fulfilled' ?
+          [progress.attribute(createP2PFilesSource(result.value, labels[index] as string))]
+        : []
+      );
+      if (sources.length === 0 && !file.serverCopy) {
+        const reasons = connected.flatMap(result => (result.status === 'rejected' ? [messageOf(result.reason)] : []));
+        throw new Error(reasons.join('; ') || '没有在线的持有者，也没有服务器副本');
+      }
+      await this.#runDownload(file, progress, controller, sources);
+    } catch (error) {
+      progress.finish(controller.signal.aborted ? 'cancelled' : 'failed', messageOf(error));
+    } finally {
+      if (abortConnectionWait) controller.signal.removeEventListener('abort', abortConnectionWait);
+      this.downloadingHashes.update(hashes => new Set([...hashes].filter(hash => hash !== contentHash)));
     }
-    await this.#runDownload(file, progress, controller, sources);
+  }
+
+  /** 清除已结束的传输记录，保留文件与正在进行的下载。 */
+  clearFinishedTransfers(): void {
+    for (const [id, { progress }] of this.#transfers)
+      if (progress.view().state !== 'running') this.#transfers.delete(id);
+    this.transfers.set([...this.#transfers.values()].map(({ progress }) => progress.view()).reverse());
   }
 
   /** 取消一次下载。 */
@@ -248,6 +298,55 @@ export class P2PWorkspace {
     this.#requireLinks().disconnect(connectionId);
   }
 
+  /** 查询激活状态（启动后调用一次）；未激活时页面只给邀请码入口。 */
+  async checkActivation(): Promise<void> {
+    const response = await fetch('/api/me', {
+      headers: { authorization: `Bearer ${await this.#auth.accessToken()}` }
+    });
+    if (!response.ok) throw new Error(`activation check responded ${response.status}`);
+    const state = (await response.json()) as { activated: boolean; activationRequired: boolean };
+    this.activation.set(state.activationRequired && !state.activated ? 'needs-invite' : 'activated');
+  }
+
+  /** 用邀请码激活本账号；码无效、已用或已作废时为 false。 */
+  async activateInvite(code: string): Promise<boolean> {
+    const response = await fetch('/api/invite', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${await this.#auth.accessToken()}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({ code })
+    });
+    if (!response.ok && response.status !== 409) {
+      throw new Error(`invite activation responded ${response.status}`);
+    }
+    const result = (await response.json()) as { activated: boolean };
+    if (result.activated) {
+      this.activation.set('activated');
+      // 未激活时信令 hello 被拒且不自动重连：激活后主动重连（start() 对已拒绝的连接安全）
+      if (this.signalingState() === 'rejected') this.#signalingClient?.start();
+    }
+    return result.activated;
+  }
+
+  /** 举报一个文件（按内容哈希，附服务器副本地址）或账号；同一举报人重复举报同一目标时 created 为 false。 */
+  async report(
+    target: { contentHash: string; sourceUrl?: string } | { accountId: string },
+    category: ReportCategory
+  ): Promise<{ created: boolean }> {
+    const response = await fetch('/api/reports', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${await this.#auth.accessToken()}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({ target, category })
+    });
+    if (!response.ok) throw new Error(`report responded ${response.status}: ${await response.text()}`);
+    return (await response.json()) as { created: boolean };
+  }
+
   /** 修改故障注入。 */
   setFaults(patch: Partial<DemoFaults>): void {
     this.faults.update(current => ({ ...current, ...patch }));
@@ -268,11 +367,19 @@ export class P2PWorkspace {
     const userId = session.user.id;
     const deviceApi = supabaseDeviceApi(this.#auth.client);
     const name = `${defaultDeviceName(navigator.userAgent)} #${crypto.randomUUID().slice(0, 4)}`;
-    const device = await ensureDevice(userId, localStorage, deviceApi, name);
-    this.device.set(device);
-    this.#principal.set({ principal: userId, deviceId: device.id });
+    const deviceKeys = await ensureDeviceKeyPair(userId, localStorage);
+    this.#deviceKeys = deviceKeys;
+    // 设备登记与本地库连接并行：本地库引导（wa-sqlite 迁移/索引收敛）是启动的大头，
+    // 登记的 Supabase 验证往返藏在它里面，不额外占用启动时间。
     const rxdb = createP2PDatabase(userId, this.#auth.client);
-    await rxdb.connect(LOCAL_ADAPTER);
+    const [device] = await Promise.all([
+      ensureDevice(userId, localStorage, deviceApi, name, deviceKeys.publicKeyBase64).then(registered => {
+        this.device.set(registered);
+        this.#principal.set({ principal: userId, deviceId: registered.id });
+        return registered;
+      }),
+      rxdb.connect(LOCAL_ADAPTER)
+    ]);
     await rxdb.connect(REMOTE_ADAPTER);
     this.#watchRecords();
     this.#startSync({
@@ -283,6 +390,8 @@ export class P2PWorkspace {
     });
     this.#startSignaling(device);
     this.phase.set('ready');
+    // 激活状态查不到时保持 checking：不把「查不到」当「已激活」；服务端门禁会在传输时给出明确拒绝
+    void this.checkActivation().catch(() => undefined);
   }
 
   #watchRecords(): void {
@@ -316,8 +425,11 @@ export class P2PWorkspace {
       createSocket: url => new WebSocket(url),
       reconnectDelayMs: 2000
     });
-    signaling.state$.subscribe(state => this.signalingState.set(state));
+    signaling.state$.subscribe(state => this.#onSignalingState(state));
     signaling.peers$.subscribe(peers => this.#onPresence(peers));
+    // 服务端的错误（认证宿主不可达、要连的设备已离线）没有别的出口：不显示就只剩「连接中」转圈到超时
+    signaling.errors$.subscribe(problem => this.signalingError.set(problem));
+    signaling.connections$.subscribe(() => this.signalingError.set(null));
     const links = new PeerLinks({
       signaling,
       local: { principal: this.#requirePrincipal(), instanceId: this.instanceId },
@@ -331,6 +443,12 @@ export class P2PWorkspace {
     links.start();
     signaling.start();
     this.#links = links;
+    this.#signalingClient = signaling;
+  }
+
+  #onSignalingState(state: SignalingState): void {
+    this.signalingState.set(state);
+    if (state === 'online') this.signalingError.set(null);
   }
 
   #onPresence(peers: readonly SignalingPeer[]): void {
@@ -351,10 +469,7 @@ export class P2PWorkspace {
     const holderViews = file.holders.map(record => {
       const online = peers.filter(peer => this.#holderIdOf(peer) === record.holderId);
       const isMine = record.holderId === mine;
-      const label =
-        isMine ?
-          (this.device()?.name ?? '本设备')
-        : (this.#knownLabels.get(record.holderId) ?? `${record.holderId.slice(7, 15)}…`);
+      const label = isMine ? (this.device()?.name ?? '本设备') : (this.#knownLabels.get(record.holderId) ?? '其他设备');
       return { holderId: record.holderId, mine: isMine, label, online };
     });
     return {
@@ -405,7 +520,7 @@ export class P2PWorkspace {
       await downloadP2PFile({
         manifest: file.manifest,
         sources,
-        fallback: file.serverCopy ? this.#serverFallback : undefined,
+        fallback: file.serverCopy ? this.#fallbackTracking(progress) : undefined,
         token: await this.#auth.accessToken(),
         signal: controller.signal,
         writeChunk: async (index, bytes) => {
@@ -415,22 +530,78 @@ export class P2PWorkspace {
         onProgress: ({ route }) => progress.switchRoute(route)
       });
       await writer.commit();
-      await this.#claim(file.manifest, file.serverCopy ? fileUrl(file.contentHash) : undefined);
-      progress.finish('done');
     } catch (error) {
       await writer.discard();
       progress.finish(controller.signal.aborted ? 'cancelled' : 'failed', messageOf(error));
+      return;
     }
+    // 字节已完整落盘并通过校验：登记失败不能再当成下载失败去丢弃已提交的文件；没登记上的副本不算持有，下次下载覆盖它
+    await this.#claim(
+      file.manifest,
+      file.serverCopy ? (file.manifest.sourceUrl ?? fileUrl(file.contentHash)) : undefined
+    ).then(
+      () => progress.finish('done'),
+      (error: unknown) => progress.finish('failed', `文件已下载并通过校验，但登记本机持有失败：${messageOf(error)}`)
+    );
   }
 
-  async #upload(contentHash: string, file: File): Promise<string> {
-    const response = await fetch(fileUrl(contentHash), {
+  /** 回退开始拉流时就切到服务器路线：回退从 0 号块起重写，第一块落盘早于第一条 server 进度事件。 */
+  #fallbackTracking(progress: TransferProgress): P2PServerFallback {
+    return {
+      download: options => {
+        progress.switchRoute('server');
+        return this.#serverFallback.download(options);
+      }
+    };
+  }
+
+  /** 加密上传服务器回退副本（POOL-US-101）：R2 只见密文，信封经同步盲传。 */
+  async #uploadEncrypted(file: File, manifest: P2PFileManifest): Promise<string> {
+    const contentKey = await generateContentKey();
+    const blob = await encodeEncryptedBlob(contentKey, manifest, (offset, size) => readRange(file, offset, size));
+    const encHash = await sha256Hex(await blob.arrayBuffer());
+    const response = await fetch(fallbackEncUrl(encHash), {
       method: 'PUT',
-      body: file,
-      headers: { authorization: `Bearer ${await this.#auth.accessToken()}`, 'content-type': 'application/octet-stream' }
+      body: blob,
+      headers: {
+        authorization: `Bearer ${await this.#auth.accessToken()}`,
+        'content-type': 'application/octet-stream'
+      }
     });
-    if (!response.ok) throw new Error(`upload failed (${response.status}): ${await response.text()}`);
-    return fileUrl(contentHash);
+    if (!response.ok) throw new Error(`encrypted upload failed (${response.status}): ${await response.text()}`);
+    await this.#sealEnvelopes(manifest.contentHash, contentKey);
+    return fallbackEncUrl(encHash);
+  }
+
+  /** 给每台已登记公钥的设备封装信封并直写 Supabase；同一（内容哈希, 设备）重复写时覆盖。 */
+  async #sealEnvelopes(contentHash: string, contentKey: CryptoKey): Promise<void> {
+    const teamKeys = await teamDeviceKeys(this.#auth.client);
+    const rows = [];
+    for (const entry of teamKeys) {
+      if (entry.publicKeyBase64 === null) continue;
+      rows.push({
+        contentHash,
+        recipientDeviceId: entry.deviceId,
+        ...(await sealContentKey(contentKey, entry.publicKeyBase64))
+      });
+    }
+    await writeEnvelopes(this.#auth.client, rows);
+  }
+
+  /** 把密文回退流解成明文流：本设备信封 → 内容密钥 → 按块解密，交给 `downloadP2PFile` 逐块复核。 */
+  async #decryptFallbackStream(
+    manifest: P2PFileManifest,
+    body: ReadableStream<Uint8Array>
+  ): Promise<ReadableStream<Uint8Array>> {
+    const device = this.device();
+    const keys = this.#deviceKeys;
+    if (!device || !keys) throw new Error('workspace has not started');
+    const envelope = await envelopeFor(this.#auth.client, manifest.contentHash, device.id);
+    if (!envelope) {
+      throw new Error('此服务器副本已加密，但本设备没有解密信封：请让上传者重新共享这个文件');
+    }
+    const contentKey = await openContentKey(envelope, await importDevicePrivateKey(keys.privateKeyJwk));
+    return decodeEncryptedStream(contentKey, manifest, body);
   }
 
   /** 登记本设备持有某内容；已登记过就只推送。 */
