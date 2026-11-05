@@ -7,7 +7,7 @@ import type { WorkbenchEditorMount } from './editor.js';
 import type { GitHubApi } from './git/github/github-api.js';
 import type { GitHubAuth } from './git/github/github-auth.js';
 import { mountWorkbench, type WorkbenchHandle } from './mount.js';
-import type { WorkbenchBackend, WorkbenchDiff, WorkbenchFiles } from './session.js';
+import type { WorkbenchBackend, WorkbenchDiff, WorkbenchFiles, WorkbenchSnapshot } from './session.js';
 
 const instances: WorkbenchHandle[] = [];
 afterEach(() => {
@@ -108,7 +108,9 @@ function fixture(
     }),
     put: vi.fn(async () => undefined),
     getState: vi.fn<WorkbenchCatalog['getState']>(async () => null),
-    putState: vi.fn(async () => undefined)
+    putState: vi.fn(async () => undefined),
+    getLayout: vi.fn(async () => null),
+    putLayout: vi.fn(async () => undefined)
   };
   const host = document.createElement('div');
   document.body.append(host);
@@ -130,10 +132,58 @@ function fixture(
 }
 
 const click = async (host: HTMLElement, selector: string): Promise<void> => {
-  const element = host.querySelector<HTMLButtonElement>(selector);
-  if (!element) throw new Error(`Missing test control: ${selector}`);
-  await vi.waitFor(() => expect(element instanceof HTMLButtonElement ? element.disabled : false).toBe(false));
+  const element = await vi.waitFor(() => {
+    const control = host.querySelector<HTMLButtonElement>(selector);
+    if (!control) throw new Error(`Missing test control: ${selector}`);
+    expect(control instanceof HTMLButtonElement ? control.disabled : false).toBe(false);
+    return control;
+  });
   element.click();
+};
+
+/** 打开顶栏汉堡菜单；文件类动作（新建/导入/导出/保存）都在菜单里。 */
+const openTitleMenu = async (host: HTMLElement): Promise<HTMLElement> => {
+  await click(host, '[data-action="title-menu"]');
+  await vi.waitFor(() => expect(host.querySelector('.wb-context-menu')).not.toBeNull());
+  const menu = host.querySelector<HTMLElement>('.wb-context-menu');
+  if (!menu) throw new Error('应用程序菜单未打开');
+  return menu;
+};
+
+const menuItem = (menu: HTMLElement, id: string): HTMLButtonElement => {
+  const item = menu.querySelector<HTMLButtonElement>(`[data-menu-id="${id}"]`);
+  if (!item) throw new Error(`菜单项缺失：${id}`);
+  return item;
+};
+
+/** 打开顶栏汉堡菜单并点击指定文件类动作。 */
+const clickTitleMenu = async (host: HTMLElement, id: string): Promise<void> => {
+  const item = menuItem(await openTitleMenu(host), id);
+  await vi.waitFor(() => expect(item.disabled).toBe(false));
+  item.click();
+};
+
+/** 打开顶栏「工作区」菜单；项目切换与工作区动作都在这里。 */
+const openWorkspaceMenu = async (host: HTMLElement): Promise<HTMLElement> => {
+  await click(host, '[data-action="workspace"]');
+  await vi.waitFor(() => expect(host.querySelector('.wb-context-menu')).not.toBeNull());
+  const menu = host.querySelector<HTMLElement>('.wb-context-menu');
+  if (!menu) throw new Error('工作区菜单未打开');
+  return menu;
+};
+
+/** 经工作区菜单切换项目。 */
+const switchProject = async (host: HTMLElement, id: string): Promise<void> => {
+  const menu = await openWorkspaceMenu(host);
+  const item = menuItem(menu, `project:${id}`);
+  await vi.waitFor(() => expect(item.disabled).toBe(false));
+  item.click();
+};
+
+const showOpenEditors = async (host: HTMLElement): Promise<void> => {
+  await click(host, '.wb-side-actions[data-view="explorer"] [data-action="more-actions"]');
+  await vi.waitFor(() => expect(host.querySelector('.wb-context-menu')).not.toBeNull());
+  await click(host, '.wb-context-menu [data-menu-id="toggle-open-editors"]');
 };
 
 /** 派发一次带 dataTransfer 桩的拖放事件；happy-dom 没有 DragEvent 构造器。 */
@@ -150,6 +200,13 @@ const treeRow = (host: HTMLElement, path: string): HTMLButtonElement => {
   const row = host.querySelector<HTMLButtonElement>(`button[data-tree-path="${path}"]`);
   if (!row) throw new Error(`树行缺失：${path}`);
   return row;
+};
+
+const openTreeMenu = async (host: HTMLElement, path: string): Promise<void> => {
+  treeRow(host, path).dispatchEvent(
+    new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 100, clientY: 100 })
+  );
+  await vi.waitFor(() => expect(host.querySelector('.wb-context-menu')).not.toBeNull());
 };
 
 async function answer(host: HTMLElement, value: string | null): Promise<void> {
@@ -219,6 +276,129 @@ function fakeDirectory(
 }
 
 describe('VS Code 风格工作台', () => {
+  it('面板发起拉取时标题栏和状态栏同步置忙，命令面板隐藏Git写入动作，结束后恢复', async () => {
+    const { host, handle, backend } = fixture();
+    let finish!: (snapshot: WorkbenchSnapshot) => void;
+    backend.pull = vi.fn(
+      () =>
+        new Promise<WorkbenchSnapshot>(resolve => {
+          finish = resolve;
+        })
+    );
+    vi.mocked(backend.status).mockResolvedValue({
+      branch: 'main',
+      head: 'head-1',
+      entries: [],
+      remote: { name: 'origin', url: 'https://github.com/octo/repo' }
+    });
+    await handle.ready;
+    await click(host, '[data-scm-action="pull"]');
+    expect(backend.pull).toHaveBeenCalledExactlyOnceWith('one');
+    const header = host.querySelector<HTMLButtonElement>('[data-action="git-pull"]');
+    const footer = host.querySelector<HTMLButtonElement>('[data-slot="remote-sync"]');
+    expect(header?.disabled).toBe(true);
+    expect(footer?.disabled).toBe(true);
+    await click(host, '[data-action="commands"]');
+    const input = host.querySelector<HTMLInputElement>('.wb-quick-input input');
+    if (!input) throw new Error('命令面板未打开');
+    input.value = '>Git:';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(host.querySelectorAll('.wb-quick-input-list button')).toHaveLength(0);
+    finish({ projectId: 'one', revision: 'remote-2', files });
+    await vi.waitFor(() => expect(header?.disabled).toBe(false));
+    expect(footer?.disabled).toBe(false);
+    expect(backend.pull).toHaveBeenCalledOnce();
+  });
+
+  it('有未保存编辑时面板、标题栏和状态栏统一禁用拉取同步', async () => {
+    const { host, handle, backend } = fixture();
+    backend.pull = vi.fn(async projectId => ({ projectId, revision: 'remote-2', files }));
+    vi.mocked(backend.status).mockResolvedValue({
+      branch: 'main',
+      head: 'head-1',
+      entries: [],
+      remote: { name: 'origin', url: 'https://github.com/octo/repo' }
+    });
+    await handle.ready;
+    handle.session.edit('src/main.ts', 'unsaved');
+    expect(host.querySelector<HTMLButtonElement>('[data-scm-action="pull"]')?.disabled).toBe(true);
+    expect(host.querySelector<HTMLButtonElement>('[data-action="git-pull"]')?.disabled).toBe(true);
+    expect(host.querySelector<HTMLButtonElement>('[data-slot="remote-sync"]')?.disabled).toBe(true);
+    expect(backend.pull).not.toHaveBeenCalled();
+    expect(backend.save).not.toHaveBeenCalled();
+  });
+
+  it('本地项目隐藏远端动作，GitHub 项目提供拉取、同步与明确的推送说明', async () => {
+    const { host, handle, backend } = fixture();
+    await handle.ready;
+    expect(host.querySelector<HTMLButtonElement>('[data-action="git-pull"]')?.hidden).toBe(true);
+    expect(host.querySelector<HTMLButtonElement>('[data-slot="remote-sync"]')?.hidden).toBe(true);
+    expect(host.querySelector('[data-action="commit"]')?.getAttribute('aria-label')).toBe('提交');
+
+    vi.mocked(backend.status).mockResolvedValue({
+      branch: 'feature/work',
+      head: 'head-1',
+      entries: [],
+      remote: { name: 'origin', url: 'https://github.com/octo/repo' }
+    });
+    await click(host, '[data-action="refresh-tree"]');
+    await vi.waitFor(() =>
+      expect(host.querySelector<HTMLButtonElement>('[data-action="git-pull"]')?.hidden).toBe(false)
+    );
+    expect(host.querySelector<HTMLButtonElement>('[data-slot="remote-sync"]')?.hidden).toBe(false);
+    expect(host.querySelector('[data-action="commit"]')?.getAttribute('aria-label')).toBe('提交并推送');
+    expect(host.querySelector('[data-slot="branch-name"]')?.textContent).toBe('feature/work');
+  });
+
+  it('远端拉取入口将快照应用到文件树和编辑器，保留当前标签', async () => {
+    const { host, handle, backend, editorHandle } = fixture();
+    backend.pull = vi.fn(async projectId => ({
+      projectId,
+      revision: 'remote-2',
+      files: { ...files, 'src/main.ts': 'remote update', 'remote.ts': 'new remote file' }
+    }));
+    vi.mocked(backend.status).mockResolvedValue({
+      branch: 'main',
+      head: 'head-2',
+      entries: [],
+      remote: { name: 'origin', url: 'https://github.com/octo/repo' }
+    });
+    await handle.ready;
+    handle.session.select('src/main.ts');
+    await click(host, '[data-action="git-pull"]');
+    await vi.waitFor(() => expect(handle.session.state.revision).toBe('remote-2'));
+    expect(backend.pull).toHaveBeenCalledExactlyOnceWith('one');
+    expect(handle.session.state.files['remote.ts']).toBe('new remote file');
+    expect(handle.session.state.activePath).toBe('src/main.ts');
+    expect(editorHandle.update).toHaveBeenCalledWith('remote update', 'typescript');
+  });
+
+  it('GitHub 命令面板注册真实推送、拉取和同步动作', async () => {
+    const { host, handle, backend } = fixture();
+    backend.pull = vi.fn(async projectId => ({ projectId, revision: 'remote-2', files }));
+    vi.mocked(backend.status).mockResolvedValue({
+      branch: 'main',
+      head: 'head-1',
+      entries: [],
+      remote: { name: 'origin', url: 'https://github.com/octo/repo' }
+    });
+    await handle.ready;
+    await click(host, '[data-action="commands"]');
+    const input = host.querySelector<HTMLInputElement>('.wb-quick-input input');
+    if (!input) throw new Error('命令面板未打开');
+    input.value = '>Git:';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const items = [...host.querySelectorAll<HTMLButtonElement>('.wb-quick-input-list button')];
+    expect(items.some(item => item.textContent?.includes('Git: 推送'))).toBe(true);
+    expect(items.some(item => item.textContent?.includes('Git: 同步更改'))).toBe(true);
+    const pull = items.find(item => item.textContent?.includes('Git: 拉取'));
+    expect(pull).toBeDefined();
+    await vi.waitFor(() =>
+      expect(host.querySelector<HTMLButtonElement>('[data-action="git-pull"]')?.disabled).toBe(false)
+    );
+    pull?.click();
+    await vi.waitFor(() => expect(backend.pull).toHaveBeenCalledExactlyOnceWith('one'));
+  });
   beforeEach(() => {
     Object.defineProperty(HTMLIFrameElement.prototype, 'credentialless', {
       configurable: true,
@@ -233,16 +413,18 @@ describe('VS Code 风格工作台', () => {
       release = resolve;
     });
     const { host, handle } = fixture(true, '/browser-workbench-assets/', gate);
-    const create = host.querySelector<HTMLButtonElement>('[data-action="new-project"]');
-    const upload = host.querySelector<HTMLButtonElement>('[data-action="import"]');
-    const project = host.querySelector<HTMLSelectElement>('.wb-projects');
+    const menu = await openTitleMenu(host);
+    const create = menuItem(menu, 'new-project');
+    const upload = menuItem(menu, 'import');
+    const project = host.querySelector<HTMLButtonElement>('[data-action="workspace"]');
     expect(create?.disabled).toBe(true);
     expect(upload?.disabled).toBe(true);
     expect(project?.disabled).toBe(true);
     release();
     await handle.ready;
-    expect(create?.disabled).toBe(false);
-    expect(upload?.disabled).toBe(false);
+    const readyMenu = await openTitleMenu(host);
+    expect(menuItem(readyMenu, 'new-project')?.disabled).toBe(false);
+    expect(menuItem(readyMenu, 'import')?.disabled).toBe(false);
     expect(project?.disabled).toBe(false);
     expect(handle.session.state.projectId).toBe('one');
   });
@@ -252,13 +434,14 @@ describe('VS Code 风格工作台', () => {
     await handle.ready;
     expect(backend.create).not.toHaveBeenCalled();
     expect(handle.session.state.projectId).toBeNull();
-    expect(host.querySelector('.wb-empty-view-hint')?.textContent).toBe('尚未打开项目');
+    expect(host.querySelector('.wb-empty-view-hint')?.textContent).toBe('尚未打开文件夹。');
     expect(host.querySelector('[data-welcome-action="open-folder"]')?.textContent).toBe('打开文件夹');
     expect(host.querySelector('[data-welcome-action="init-demo"]')?.textContent).toBe('初始化 Demo 项目');
     expect(host.querySelector('.wb-empty-view-recent')).toBeNull();
-    expect(host.querySelector<HTMLButtonElement>('[data-action="save"]')?.disabled).toBe(true);
+    const menu = await openTitleMenu(host);
+    expect(menuItem(menu, 'save').disabled).toBe(true);
+    expect(menuItem(menu, 'new-project').disabled).toBe(false);
     expect(host.querySelector<HTMLButtonElement>('[data-action="run"]')?.disabled).toBe(true);
-    expect(host.querySelector<HTMLButtonElement>('[data-action="new-project"]')?.disabled).toBe(false);
   });
 
   it('欢迎视图初始化 Demo 项目：选择模板创建并打开', async () => {
@@ -393,7 +576,7 @@ describe('VS Code 风格工作台', () => {
         })
     );
     const calls = vi.mocked(backend.history).mock.calls.length;
-    await click(host, '[data-action="new-project"]');
+    await clickTitleMenu(host, 'new-project');
     await answer(host, 'slow initial preview');
     await answer(host, 'vanilla');
     await vi.waitFor(() => expect(backend.history).toHaveBeenCalledTimes(calls + 1));
@@ -427,7 +610,7 @@ describe('VS Code 风格工作台', () => {
     mountEditor.mock.calls[0][1].onChange('explicit save while loading history');
     try {
       await vi.waitFor(() =>
-        expect(host.querySelector<HTMLButtonElement>('[data-action="save"]')?.disabled).toBe(false)
+        expect(host.querySelector<HTMLButtonElement>('[data-action="run"]')?.disabled).toBe(false)
       );
       host
         .querySelector<HTMLElement>('.ao-workbench')!
@@ -578,19 +761,19 @@ describe('VS Code 风格工作台', () => {
     await inlineInput(host, 'src/created.ts');
     await vi.waitFor(() => expect(handle.session.state.activePath).toBe('src/created.ts'));
     expect(handle.session.state.dirty).toBe(true);
-    await click(host, '[data-action="save"]');
+    await clickTitleMenu(host, 'save');
     await vi.waitFor(() => expect(handle.session.state.dirty).toBe(false));
-    await click(host, '[data-action="more-actions"]');
+    await openTreeMenu(host, 'src/created.ts');
     await click(host, '.wb-context-menu [data-menu-id="rename"]');
     await inlineInput(host, 'renamed.ts');
     await vi.waitFor(() => expect(backend.rename).toHaveBeenCalledWith('one', 'src/created.ts', 'src/renamed.ts'));
     await vi.waitFor(() => expect(handle.session.state.files['src/renamed.ts']).toBeDefined());
     handle.session.select('src/renamed.ts');
-    await click(host, '[data-action="more-actions"]');
+    await openTreeMenu(host, 'src/renamed.ts');
     await click(host, '.wb-context-menu [data-menu-id="delete"]');
     await confirmAction(host, false);
     expect(backend.remove).not.toHaveBeenCalled();
-    await click(host, '[data-action="more-actions"]');
+    await openTreeMenu(host, 'src/renamed.ts');
     await click(host, '.wb-context-menu [data-menu-id="delete"]');
     await confirmAction(host, true);
     await vi.waitFor(() => expect(backend.remove).toHaveBeenCalledWith('one', 'src/renamed.ts'));
@@ -605,6 +788,7 @@ describe('VS Code 风格工作台', () => {
     await handle.ready;
     const tree = host.querySelector<HTMLElement>('[data-slot="files"]');
     if (!tree) throw new Error('文件树缺失');
+    treeRow(host, 'src/main.ts').click();
     tree.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true, cancelable: true }));
     await inlineInput(host, null);
     expect(backend.rename).not.toHaveBeenCalled();
@@ -696,6 +880,7 @@ describe('VS Code 风格工作台', () => {
   it('从打开的编辑器行拖出文件同样生效', async () => {
     const { host, handle, backend } = fixture(true, '/browser-workbench-assets/', undefined, [], dragFiles);
     await handle.ready;
+    await showOpenEditors(host);
     await vi.waitFor(() => expect(host.querySelector('.wb-editor-open')).not.toBeNull());
     const editorRow = host.querySelector<HTMLButtonElement>('button[data-tree-path="editor:src/main.ts"]');
     if (!editorRow) throw new Error('打开的编辑器行缺失');
@@ -730,6 +915,7 @@ describe('VS Code 风格工作台', () => {
   it('资源管理器支持方向键导航：上下移动并打开文件，到达边界时停留', async () => {
     const { host, handle } = fixture();
     await handle.ready;
+    await showOpenEditors(host);
     await vi.waitFor(() => expect(handle.session.state.activePath).toBe('src/main.ts'));
     const tree = host.querySelector<HTMLElement>('[data-slot="files"]');
     if (!tree) throw new Error('文件树缺失');
@@ -763,6 +949,7 @@ describe('VS Code 风格工作台', () => {
   it('节头支持点击与方向键折叠展开，打开的编辑器行可切换与关闭', async () => {
     const { host, handle } = fixture();
     await handle.ready;
+    await showOpenEditors(host);
     await vi.waitFor(() => expect(handle.session.state.tabs).toContain('src/main.ts'));
     const tree = host.querySelector<HTMLElement>('[data-slot="files"]');
     if (!tree) throw new Error('文件树缺失');
@@ -803,10 +990,29 @@ describe('VS Code 风格工作台', () => {
     expect((host.querySelector('.wb-side-actions[data-view="git"]') as HTMLElement).hidden).toBe(false);
     expect((host.querySelector('.wb-side-actions[data-view="explorer"]') as HTMLElement).hidden).toBe(true);
     await click(host, '[data-action="more-actions"]');
-    expect([...host.querySelectorAll<HTMLElement>('.wb-context-menu button')].map(item => item.textContent)).toEqual([
-      '刷新',
-      '始终显示操作'
-    ]);
+    const scmMenu = host.querySelector<HTMLElement>('.wb-context-menu');
+    if (!scmMenu) throw new Error('源代码管理菜单缺失');
+    expect([...scmMenu.querySelectorAll<HTMLElement>('button')].map(item => item.dataset['menuId'])).toEqual(
+      expect.arrayContaining([
+        'scm-stage-all',
+        'scm-unstage-all',
+        'scm-discard-all',
+        'scm-refresh',
+        'scm-collapse-all',
+        'always-show-actions'
+      ])
+    );
+    for (const [id, checked] of [
+      ['scm-view-list', 'true'],
+      ['scm-view-tree', 'false'],
+      ['scm-sort-path', 'true'],
+      ['scm-sort-name', 'false'],
+      ['scm-sort-status', 'false']
+    ]) {
+      const item = menuItem(scmMenu, id);
+      expect(item.getAttribute('role')).toBe('menuitemcheckbox');
+      expect(item.getAttribute('aria-checked')).toBe(checked);
+    }
     host
       .querySelector<HTMLElement>('.wb-context-menu [data-menu-id="always-show-actions"]')
       ?.dispatchEvent(new Event('click', { bubbles: true }));
@@ -815,10 +1021,8 @@ describe('VS Code 风格工作台', () => {
     expect(host.querySelector('[data-slot="side-title"]')?.textContent).toBe('资源管理器');
     await click(host, '[data-action="more-actions"]');
     expect([...host.querySelectorAll<HTMLElement>('.wb-context-menu button')].map(item => item.textContent)).toEqual([
-      '重命名',
-      '删除',
-      '刷新资源管理器',
-      '折叠资源管理器中的文件夹'
+      '打开的编辑器',
+      '文件夹'
     ]);
     handle.dispose();
   });
@@ -863,8 +1067,8 @@ describe('VS Code 风格工作台', () => {
     );
     await vi.waitFor(() => expect(host.querySelector('.wb-context-menu')).not.toBeNull());
     const items = () =>
-      [...host.querySelectorAll<HTMLElement>('.wb-context-menu button')].map(item => item.textContent);
-    expect(items()).toEqual(['重命名', '删除']);
+      [...host.querySelectorAll<HTMLElement>('.wb-context-menu .wb-menu-label')].map(item => item.textContent);
+    expect(items()).toEqual(['复制路径', '复制相对路径', '重命名...', '删除']);
     host
       .querySelector<HTMLElement>('.wb-context-menu')
       ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
@@ -926,7 +1130,7 @@ describe('VS Code 风格工作台', () => {
       new CompilationError('Build failed', [{ file: 'src/main.ts', line: 3, column: 7, message: 'Unexpected "const"' }])
     );
     handle.session.edit('src/main.ts', 'broken');
-    await click(host, '[data-action="save"]');
+    await clickTitleMenu(host, 'save');
     await vi.waitFor(() => expect(host.querySelector('.wb-log-problem')).not.toBeNull());
     const problem = host.querySelector<HTMLButtonElement>('.wb-log-problem');
     expect(problem?.textContent).toContain('src/main.ts:3:7');
@@ -936,7 +1140,7 @@ describe('VS Code 风格工作台', () => {
       expect(editorHandle.setDiagnostics).toHaveBeenCalledWith([{ line: 3, column: 7, message: 'Unexpected "const"' }])
     );
     handle.session.edit('src/main.ts', 'fixed');
-    await click(host, '[data-action="save"]');
+    await clickTitleMenu(host, 'save');
     await vi.waitFor(() => expect(editorHandle.setDiagnostics).toHaveBeenCalledWith([]));
     handle.dispose();
   });
@@ -958,6 +1162,42 @@ describe('VS Code 风格工作台', () => {
     const before = vi.mocked(backend.status).mock.calls.length;
     await click(host, '[data-action="refresh-tree"]');
     await vi.waitFor(() => expect(vi.mocked(backend.status).mock.calls.length).toBeGreaterThan(before));
+    handle.dispose();
+  });
+
+  it('SCM 文件右键菜单通过宿主打开差异、打开文件和暂存更改', async () => {
+    const { host, handle, backend } = fixture();
+    await handle.ready;
+    vi.mocked(backend.status).mockResolvedValue({
+      branch: 'main',
+      head: 'a'.repeat(40),
+      entries: [{ path: 'src/label.ts', index: ' ', worktree: 'M' }]
+    });
+    await click(host, '[data-action="git"]');
+    const openMenu = async (): Promise<HTMLElement> => {
+      const file = await vi.waitFor(() => {
+        const row = host.querySelector<HTMLElement>('[data-scm-path="src/label.ts"]');
+        if (!row) throw new Error('源代码管理文件行缺失');
+        return row;
+      });
+      file.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 80, clientY: 120 }));
+      const menu = host.querySelector<HTMLElement>('.wb-context-menu');
+      if (!menu) throw new Error('源代码管理文件菜单缺失');
+      return menu;
+    };
+    const choose = async (label: string): Promise<void> => {
+      const menu = await openMenu();
+      const item = [...menu.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent === label);
+      if (!item) throw new Error(`源代码管理操作缺失：${label}`);
+      expect(item.disabled).toBe(false);
+      item.click();
+    };
+    await choose('打开更改');
+    await vi.waitFor(() => expect(backend.readDiff).toHaveBeenCalledWith('one', 'src/label.ts', 'working'));
+    await choose('打开文件 src/label.ts');
+    await vi.waitFor(() => expect(handle.session.state.activePath).toBe('src/label.ts'));
+    await choose('暂存更改 src/label.ts');
+    await vi.waitFor(() => expect(backend.stage).toHaveBeenCalledWith('one', ['src/label.ts']));
     handle.dispose();
   });
 
@@ -1023,12 +1263,6 @@ describe('VS Code 风格工作台', () => {
     ]);
     await handle.ready;
     handle.session.edit('src/main.ts', 'draft');
-    const select = host.querySelector<HTMLSelectElement>('.wb-projects');
-    if (!select) throw new Error('项目选择器缺失');
-    const switchTo = (value: string): void => {
-      select.value = value;
-      select.dispatchEvent(new Event('change'));
-    };
     const choose = async (label: string): Promise<void> => {
       await vi.waitFor(() => expect(host.querySelector('dialog')).not.toBeNull());
       const dialog = host.querySelector<HTMLDialogElement>('dialog');
@@ -1037,23 +1271,23 @@ describe('VS Code 风格工作台', () => {
       button.click();
       await vi.waitFor(() => expect(host.querySelector('dialog')).toBeNull());
     };
-    switchTo('two');
+    await switchProject(host, 'two');
     await choose('取消');
     expect(handle.session.state.projectId).toBe('one');
     expect(handle.session.state.dirty).toBe(true);
-    switchTo('two');
+    await switchProject(host, 'two');
     await choose('放弃更改');
     await vi.waitFor(() => expect(handle.session.state.projectId).toBe('two'));
     expect(handle.session.state.dirty).toBe(false);
     handle.session.edit('src/main.ts', 'keep me');
-    switchTo('one');
+    await switchProject(host, 'one');
     await choose('保存并切换');
     await vi.waitFor(() => expect(handle.session.state.projectId).toBe('one'));
     expect(backend.save).toHaveBeenCalled();
     handle.dispose();
   });
 
-  it('侧栏重命名与删除作用于树选中项而非活动编辑器', async () => {
+  it('树右键重命名作用于选中项而非活动编辑器', async () => {
     const { host, handle, backend } = fixture();
     await handle.ready;
     const tree = host.querySelector<HTMLElement>('[data-slot="files"]');
@@ -1063,7 +1297,7 @@ describe('VS Code 风格工作台', () => {
     await vi.waitFor(() => expect(handle.session.state.activePath).toBe('src/label.ts'));
     handle.session.select('src/main.ts');
     await vi.waitFor(() => expect(handle.session.state.activePath).toBe('src/main.ts'));
-    await click(host, '[data-action="more-actions"]');
+    await openTreeMenu(host, 'src/label.ts');
     await click(host, '.wb-context-menu [data-menu-id="rename"]');
     await inlineInput(host, 'moved.ts');
     await vi.waitFor(() => expect(backend.rename).toHaveBeenCalledWith('one', 'src/label.ts', 'src/moved.ts'));
@@ -1231,14 +1465,14 @@ describe('VS Code 风格工作台', () => {
     const bridge = vi.mocked(mountEditor.mock.results[0].value);
     vi.mocked(bridge.replace).mockImplementation((value: string) => mountEditor.mock.calls[0][1].onChange(value));
     const editorHost = host.querySelector<HTMLElement>('[data-editor-path="src/main.ts"]')!;
-    const save = host.querySelector<HTMLButtonElement>('[data-action="save"]')!;
+    const idle = host.querySelector<HTMLButtonElement>('[data-action="run"]')!;
     const format = () =>
       editorHost.dispatchEvent(new KeyboardEvent('keydown', { key: 'F', shiftKey: true, altKey: true, bubbles: true }));
     format();
     await vi.waitFor(() => expect(bridge.replace).toHaveBeenCalledOnce());
-    await vi.waitFor(() => expect(save.disabled).toBe(false));
+    await vi.waitFor(() => expect(idle.disabled).toBe(false));
     format();
-    await vi.waitFor(() => expect(save.disabled).toBe(false));
+    await vi.waitFor(() => expect(idle.disabled).toBe(false));
     expect(bridge.replace).toHaveBeenCalledOnce();
     expect(handle.session.isModified('src/main.ts')).toBe(true);
   });
@@ -1276,7 +1510,7 @@ describe('VS Code 风格工作台', () => {
     const root = host.querySelector<HTMLElement>('.ao-workbench')!;
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(handle.session.isModified('src/main.ts')).toBe(false));
-    await vi.waitFor(() => expect(host.querySelector<HTMLButtonElement>('[data-action="save"]')?.disabled).toBe(false));
+    await vi.waitFor(() => expect(host.querySelector<HTMLButtonElement>('[data-action="run"]')?.disabled).toBe(false));
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', ctrlKey: true, bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(handle.session.state.tabs).not.toContain('src/main.ts'));
     expect(host.querySelector('.wb-preview')).not.toBeNull();
@@ -1293,7 +1527,7 @@ describe('VS Code 风格工作台', () => {
     content.focus();
     await click(host, '[data-action="panel"]');
     await click(host, '[data-action="panel"]');
-    await vi.waitFor(() => expect(host.querySelector<HTMLButtonElement>('[data-action="save"]')?.disabled).toBe(false));
+    await vi.waitFor(() => expect(host.querySelector<HTMLButtonElement>('[data-action="run"]')?.disabled).toBe(false));
     expect(document.activeElement).toBe(content);
     content.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', ctrlKey: true, bubbles: true, cancelable: true }));
     await vi.waitFor(() => expect(handle.session.state.tabs).not.toContain('src/main.ts'));
@@ -1318,7 +1552,7 @@ describe('VS Code 风格工作台', () => {
       head: 'a'.repeat(40),
       entries: [{ path: 'src/main.ts', index: ' ', worktree: 'M' }]
     });
-    await click(host, '[data-action="save"]');
+    await clickTitleMenu(host, 'save');
     await vi.waitFor(() => expect(compiler.compile).toHaveBeenCalledTimes(calls + 1));
     await click(host, '[data-action="git"]');
     await click(host, '[data-scm-action="stage"]');
@@ -1416,10 +1650,9 @@ describe('VS Code 风格工作台', () => {
     const reads = vi.mocked(backend.readDiff).mock.calls.length;
     await click(host, '[data-action="git"]');
     await vi.waitFor(() => expect(backend.readDiff).toHaveBeenCalledTimes(reads + 1));
-    const select = host.querySelector<HTMLSelectElement>('.wb-projects')!;
-    expect(select.disabled).toBe(false);
-    select.value = 'two';
-    select.dispatchEvent(new Event('change'));
+    const workspace = host.querySelector<HTMLButtonElement>('[data-action="workspace"]')!;
+    expect(workspace.disabled).toBe(false);
+    await switchProject(host, 'two');
     await vi.waitFor(() =>
       expect(host.querySelector('[data-slot="history"]')?.textContent).toContain('two current commit')
     );
@@ -1430,9 +1663,7 @@ describe('VS Code 风格工作台', () => {
       base: { exists: true, binary: false, text: '', byteLength: 0 },
       modified: { exists: true, binary: false, text: 'old', byteLength: 3 }
     });
-    await vi.waitFor(() =>
-      expect(host.querySelector<HTMLButtonElement>('[data-action="new-project"]')?.disabled).toBe(false)
-    );
+    await vi.waitFor(() => expect(host.querySelector<HTMLButtonElement>('[data-action="run"]')?.disabled).toBe(false));
     expect(host.querySelector('[data-slot="history"]')?.textContent).toContain('two current commit');
     expect(host.querySelector('[data-slot="history"]')?.textContent).not.toContain('one old commit');
     expect(handle.session.state.projectId).toBe('two');
@@ -1472,7 +1703,7 @@ describe('VS Code 风格工作台', () => {
     const { host, handle, backend, catalog } = fixture();
     await handle.ready;
     catalog.put.mockClear();
-    await click(host, '[data-action="new-project"]');
+    await clickTitleMenu(host, 'new-project');
     await answer(host, 'New project');
     await answer(host, 'vue');
     await vi.waitFor(() => expect(catalog.put).toHaveBeenCalled());
@@ -1515,7 +1746,7 @@ describe('VS Code 风格工作台', () => {
     const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     const createURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:archive');
     handle.session.edit('src/main.ts', 'saved before export');
-    await click(host, '[data-action="export"]');
+    await clickTitleMenu(host, 'export');
     await vi.waitFor(() => expect(backend.exportArchive).toHaveBeenCalledWith('one'));
     expect(backend.save).toHaveBeenCalled();
     expect(download).toHaveBeenCalled();
@@ -1531,7 +1762,7 @@ describe('VS Code 风格工作台', () => {
       revision: '1',
       files: { ...files, 'workbench.project.json': JSON.stringify({ template: 'vanilla', entry: 'src/main.ts' }) }
     }));
-    await click(host, '[data-action="import"]');
+    await clickTitleMenu(host, 'import');
     await vi.waitFor(() =>
       expect(backend.importArchive).toHaveBeenCalledWith(expect.any(String), new Uint8Array([1, 2, 3]))
     );
@@ -1546,12 +1777,14 @@ describe('VS Code 风格工作台', () => {
   });
 
   it('取消与非法模板不会创建项目，脏缓冲阻止切项目并触发离开确认', async () => {
-    const { host, handle, backend } = fixture();
+    const { host, handle, backend } = fixture(true, '/browser-workbench-assets/', undefined, [
+      { id: 'two', name: '第二个项目', template: 'vanilla', entry: 'src/main.ts', updatedAt: 0 }
+    ]);
     await handle.ready;
-    await click(host, '[data-action="new-project"]');
+    await clickTitleMenu(host, 'new-project');
     await answer(host, null);
     expect(backend.create).not.toHaveBeenCalled();
-    await click(host, '[data-action="new-project"]');
+    await clickTitleMenu(host, 'new-project');
     await answer(host, 'Invalid');
     await answer(host, 'node');
     await vi.waitFor(() => expect(host.querySelector('.wb-panel-content')?.textContent).toContain('请选择'));
@@ -1560,10 +1793,7 @@ describe('VS Code 风格工作台', () => {
     const event = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
-    const select = host.querySelector<HTMLSelectElement>('.wb-projects');
-    if (!select) throw new Error('Project select missing');
-    select.value = 'one';
-    select.dispatchEvent(new Event('change'));
+    await switchProject(host, 'two');
     await vi.waitFor(() => expect(host.querySelector('dialog')).not.toBeNull());
     const dialog = host.querySelector<HTMLDialogElement>('dialog');
     [...(dialog?.querySelectorAll('button') ?? [])].find(item => item.textContent === '取消')?.click();
@@ -1594,7 +1824,7 @@ describe('VS Code 风格工作台', () => {
     const imported: WorkbenchFiles =
       source === undefined ? { ...files } : { ...files, 'workbench.project.json': source };
     vi.mocked(backend.open).mockImplementation(async projectId => ({ projectId, revision: '1', files: imported }));
-    await click(host, '[data-action="import"]');
+    await clickTitleMenu(host, 'import');
     await vi.waitFor(() => expect(host.querySelector('.wb-panel-content')?.textContent).toContain(message));
     expect(catalog.put).not.toHaveBeenCalled();
     expect(handle.session.state.projectId).toBe('one');
@@ -1609,7 +1839,7 @@ describe('VS Code 风格工作台', () => {
     host.querySelector('.wb-scm-commit-form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     expect(backend.commit).not.toHaveBeenCalled();
     handle.session.edit('src/main.ts', 'unsaved');
-    await click(host, '[data-action="import"]');
+    await clickTitleMenu(host, 'import');
     await vi.waitFor(() => expect(host.querySelector('.wb-panel-content')?.textContent).toContain('存在未保存'));
     handle.session.discard();
     const file = new File([], 'oversized.zip');
@@ -1619,7 +1849,7 @@ describe('VS Code 风格工作台', () => {
       Object.defineProperty(this, 'files', { value: [file] });
       this.dispatchEvent(new Event('change'));
     });
-    await click(host, '[data-action="import"]');
+    await clickTitleMenu(host, 'import');
     await vi.waitFor(() => expect(host.querySelector('.wb-panel-content')?.textContent).toContain('24 MiB'));
     expect(backend.importArchive).not.toHaveBeenCalled();
     handle.dispose();
@@ -1736,8 +1966,8 @@ describe('移动端界面', () => {
     vi.advanceTimersByTime(500);
     const menu = host.querySelector<HTMLElement>('.wb-context-menu');
     expect(menu).not.toBeNull();
-    const labels = [...(menu?.querySelectorAll('button') ?? [])].map(item => item.textContent);
-    expect(labels).toEqual(['重命名', '删除']);
+    const labels = [...(menu?.querySelectorAll('.wb-menu-label') ?? [])].map(item => item.textContent);
+    expect(labels).toEqual(['复制路径', '复制相对路径', '重命名...', '删除']);
     row.click();
     expect(handle.session.state.activePath).toBe('src/label.ts');
   });
@@ -1782,19 +2012,137 @@ describe('vscode.dev 起始页对齐', () => {
     expect(sidebar?.getAttribute('aria-pressed')).toBe('true');
     expect(panel?.getAttribute('aria-pressed')).toBe('true');
     expect(preview?.getAttribute('aria-pressed')).toBe('true');
+    expect(sidebar?.querySelector('.codicon')?.classList.contains('codicon-layout-sidebar-left')).toBe(true);
+    expect(panel?.querySelector('.codicon')?.classList.contains('codicon-layout-panel')).toBe(true);
     sidebar?.click();
     await Promise.resolve();
     expect(sidebar?.getAttribute('aria-pressed')).toBe('false');
+    expect(sidebar?.querySelector('.codicon')?.classList.contains('codicon-layout-sidebar-left-off')).toBe(true);
     panel?.click();
     await Promise.resolve();
     expect(panel?.getAttribute('aria-pressed')).toBe('false');
+    expect(panel?.querySelector('.codicon')?.classList.contains('codicon-layout-panel-off')).toBe(true);
     expect(preview?.getAttribute('aria-pressed')).toBe('true');
     panel?.click();
     await Promise.resolve();
     expect(panel?.getAttribute('aria-pressed')).toBe('true');
+    expect(panel?.querySelector('.codicon')?.classList.contains('codicon-layout-panel')).toBe(true);
     preview?.click();
     await Promise.resolve();
     expect(preview?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('顶栏汉堡菜单收纳文件类动作，按项目状态禁用条目', async () => {
+    const { host, handle } = fixture(false);
+    await handle.ready;
+    const menu = await openTitleMenu(host);
+    for (const id of ['new-project', 'import', 'export', 'save', 'save-all']) expect(menuItem(menu, id)).not.toBeNull();
+    expect(menu.querySelectorAll('[role="separator"]')).toHaveLength(1);
+    expect(menuItem(menu, 'new-project').disabled).toBe(false);
+    expect(menuItem(menu, 'import').disabled).toBe(false);
+    expect(menuItem(menu, 'export').disabled).toBe(true);
+    expect(menuItem(menu, 'save').disabled).toBe(true);
+    expect(menuItem(menu, 'save-all').disabled).toBe(true);
+  });
+
+  it('顶部项目名打开命令中心，项目切换使用独立下拉按钮', async () => {
+    const { host, handle } = fixture();
+    await handle.ready;
+    const center = host.querySelector<HTMLButtonElement>('[data-action="command-center"]');
+    expect(center?.textContent).toContain('本地项目');
+    center?.click();
+    await vi.waitFor(() => expect(host.querySelector('.wb-quick-input')).not.toBeNull());
+    expect(host.querySelector('.wb-quick-input')?.textContent).toContain('打开最近项目');
+    expect(host.querySelector('.wb-context-menu')).toBeNull();
+    expect(host.querySelector('[data-action="workspace"] [data-slot="workspace-label"]')).toBeNull();
+  });
+
+  it('最近项目可搜索后回车切换，当前项目重复选择不重开也不提示丢弃缓冲', async () => {
+    const { host, handle, backend } = fixture(true, '/browser-workbench-assets/', undefined, [
+      { id: 'two', name: '第二个项目', template: 'vanilla', entry: 'src/main.ts', updatedAt: 0 }
+    ]);
+    await handle.ready;
+    const menu = await openWorkspaceMenu(host);
+    menuItem(menu, 'open-recent').click();
+    await vi.waitFor(() => expect(host.querySelector('.wb-quick-input input')).not.toBeNull());
+    const input = host.querySelector<HTMLInputElement>('.wb-quick-input input');
+    expect(input?.getAttribute('aria-label')).toBe('打开最近项目');
+    if (!input) throw new Error('最近项目输入框缺失');
+    input.value = '第二';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(host.querySelectorAll('.wb-quick-input [role="option"]')).toHaveLength(1);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await vi.waitFor(() => expect(handle.session.state.projectId).toBe('two'));
+    await vi.waitFor(() =>
+      expect(host.querySelector<HTMLButtonElement>('[data-action="workspace"]')?.disabled).toBe(false)
+    );
+    const next = await openWorkspaceMenu(host);
+    expect(next.querySelector('[data-menu-id^="project:"]')?.getAttribute('data-menu-id')).toBe('project:two');
+    handle.session.edit('src/main.ts', '未保存内容');
+    const calls = vi.mocked(backend.open).mock.calls.length;
+    menuItem(next, 'project:two').click();
+    await Promise.resolve();
+    expect(backend.open).toHaveBeenCalledTimes(calls);
+    expect(host.querySelector('dialog')).toBeNull();
+    expect(handle.session.state.dirty).toBe(true);
+  });
+
+  it('前进后退恢复文件导航，新文件导航截断前进历史且切换项目重置历史', async () => {
+    const { host, handle } = fixture(true, '/browser-workbench-assets/', undefined, [
+      { id: 'two', name: '第二个项目', template: 'vanilla', entry: 'src/main.ts', updatedAt: 0 }
+    ]);
+    await handle.ready;
+    handle.session.select('src/main.ts');
+    const back = host.querySelector<HTMLButtonElement>('[data-action="navigate-back"]');
+    const forward = host.querySelector<HTMLButtonElement>('[data-action="navigate-forward"]');
+    expect(back?.disabled).toBe(true);
+    handle.session.select('src/label.ts');
+    expect(back?.disabled).toBe(false);
+    back?.click();
+    await vi.waitFor(() => expect(handle.session.state.activePath).toBe('src/main.ts'));
+    await vi.waitFor(() => expect(forward?.disabled).toBe(false));
+    forward?.click();
+    await vi.waitFor(() => expect(handle.session.state.activePath).toBe('src/label.ts'));
+    await vi.waitFor(() => expect(back?.disabled).toBe(false));
+    back?.click();
+    await vi.waitFor(() => expect(handle.session.state.activePath).toBe('src/main.ts'));
+    handle.session.select('src/label.ts');
+    expect(forward?.disabled).toBe(true);
+    await switchProject(host, 'two');
+    await vi.waitFor(() => expect(handle.session.state.projectId).toBe('two'));
+    await vi.waitFor(() => expect(back?.disabled).toBe(true));
+    expect(forward?.disabled).toBe(true);
+  });
+
+  it('顶栏工作区按钮展示当前项目名，菜单列出最近项目与新建导入入口', async () => {
+    const { host, handle } = fixture(true, '/browser-workbench-assets/', undefined, [
+      { id: 'two', name: '第二个项目', template: 'vanilla' as const, entry: 'src/main.ts', updatedAt: 1 }
+    ]);
+    await handle.ready;
+    expect(host.querySelector('[data-slot="workspace-label"]')?.textContent).toBe('本地项目');
+    const workspace = host.querySelector<HTMLButtonElement>('[data-action="workspace"]');
+    expect(workspace?.dataset['projectId']).toBe('one');
+    const menu = await openWorkspaceMenu(host);
+    expect(menuItem(menu, 'project:one').textContent).toBe('本地项目');
+    expect(menuItem(menu, 'project:one').getAttribute('aria-checked')).toBe('true');
+    expect(menuItem(menu, 'project:two').textContent).toBe('第二个项目');
+    expect(menuItem(menu, 'new-project')).not.toBeNull();
+    expect(menuItem(menu, 'import')).not.toBeNull();
+    expect(menu.querySelectorAll('[role="separator"]')).toHaveLength(1);
+    menuItem(menu, 'project:two').click();
+    await vi.waitFor(() => expect(handle.session.state.projectId).toBe('two'));
+    expect(host.querySelector('[data-slot="workspace-label"]')?.textContent).toBe('第二个项目');
+  });
+
+  it('工作区菜单在无项目时只列新建与导入，不出现孤立分隔线', async () => {
+    const { host, handle } = fixture(false);
+    await handle.ready;
+    expect(host.querySelector('[data-slot="workspace-label"]')?.textContent).toBe('工作区');
+    const menu = await openWorkspaceMenu(host);
+    expect(menu.querySelectorAll('[role="separator"]')).toHaveLength(0);
+    expect(menuItem(menu, 'new-project')).not.toBeNull();
+    expect(menuItem(menu, 'import')).not.toBeNull();
+    expect(menu.querySelectorAll('[data-menu-id^="project:"]')).toHaveLength(0);
   });
 
   it('活动栏底部提供设置入口，未配置认证时隐藏帐户按钮', () => {
@@ -1838,9 +2186,10 @@ describe('vscode.dev 起始页对齐', () => {
       if (!candidate) throw new Error('设置对话框缺失');
       return candidate;
     });
-    const radios = [...dialog.querySelectorAll<HTMLInputElement>('input[name="indent-unit"]')];
-    expect(radios.map(radio => radio.value)).toEqual(['  ', '    ', '        ']);
-    radios.find(radio => radio.value === '    ')?.click();
+    const indent = dialog.querySelector<HTMLSelectElement>('select[name="indent-unit"]');
+    expect(indent).not.toBeNull();
+    expect(Array.from(indent!.options).map(option => option.value)).toEqual(['  ', '    ', '        ']);
+    indent!.value = '    ';
     const always = dialog.querySelector<HTMLInputElement>('input[type="checkbox"]');
     expect(always).not.toBeNull();
     always?.click();

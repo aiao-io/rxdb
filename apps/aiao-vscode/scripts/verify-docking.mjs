@@ -74,15 +74,13 @@ async function openFile(root, path) {
 }
 
 async function createProject(root) {
-  await root.getByRole('button', { name: '新建项目', exact: true }).click();
+  await root.getByRole('button', { name: '应用程序菜单', exact: true }).click();
+  await root.getByRole('menuitem', { name: '新建项目', exact: true }).click();
   await page.getByRole('textbox', { name: '项目名称', exact: true }).fill(`Dockview ${host}`);
   await page.getByRole('dialog').getByRole('button', { name: '确定', exact: true }).click();
   await page.getByRole('textbox', { name: '模板：vanilla / react / vue / angular', exact: true }).fill('react');
   await page.getByRole('dialog').getByRole('button', { name: '确定', exact: true }).click();
-  await expect(root.getByRole('combobox', { name: '当前项目' }).locator('option:checked')).toHaveText(
-    `Dockview ${host}`,
-    { timeout: 30000 }
-  );
+  await expect(root.locator('[data-slot="workspace-label"]')).toHaveText(`Dockview ${host}`, { timeout: 30000 });
   await expect(root.locator('[data-slot="save-status"]')).toContainText('已保存');
 }
 

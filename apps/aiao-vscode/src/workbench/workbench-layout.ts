@@ -9,16 +9,24 @@ export function createWorkbenchLayout(host: HTMLElement, assetBaseURL: string): 
   root.setAttribute('aria-label', '浏览器开发工作台');
   const shortcutKey = /mac/i.test(host.ownerDocument.defaultView?.navigator.platform ?? '') ? '⌘' : 'Ctrl';
   const shortcutShift = shortcutKey === '⌘' ? '⌘ ⇧' : 'Ctrl + Shift';
-  root.innerHTML = `<style>${workbenchStyle}</style>
+  const setiFont = new URL('fonts/seti.woff', assetBaseURL).href;
+  root.innerHTML = `<style>@font-face{font-family:seti;font-weight:normal;font-style:normal;src:url("${setiFont}") format("woff")}${workbenchStyle}</style>
     <header class="wb-title">
+      <button class="wb-menu-button" data-action="title-menu" aria-label="应用程序菜单" title="应用程序菜单">${iconMarkup('menu')}</button>
       <div class="wb-brand">${iconMarkup('code')}<span>Aiao Code</span></div>
-      <div class="wb-command-center"><button data-action="quick-open" aria-label="快速打开文件" title="快速打开文件 · Ctrl / ⌘ + P">${iconMarkup('search')}</button><select class="wb-projects" aria-label="当前项目"><option value="">选择项目</option></select>${iconMarkup('chevron-down')}</div>
+      <div class="wb-command-center">
+        <div class="wb-navigation" role="group" aria-label="编辑历史">
+          <button data-action="navigate-back" aria-label="后退" title="后退" disabled>${iconMarkup('arrow-left')}</button>
+          <button data-action="navigate-forward" aria-label="前进" title="前进" disabled>${iconMarkup('arrow-right')}</button>
+        </div>
+        <div class="wb-command-search">
+          <button class="wb-command-search-main" data-action="command-center" aria-label="搜索文件和命令" aria-haspopup="dialog" title="搜索文件和命令 · ${shortcutKey} P">${iconMarkup('search')}<span data-slot="workspace-label">工作区</span></button>
+          <button class="wb-workspace" data-action="workspace" aria-label="工作区" aria-haspopup="menu" title="切换工作区">${iconMarkup('chevron-down')}</button>
+        </div>
+      </div>
       <div class="wb-title-actions">
-        <button data-action="new-project" title="新建项目">${iconMarkup('add')}<span>新建项目</span></button>
-        <button data-action="import" title="导入项目">${iconMarkup('cloud-download')}<span>导入</span></button>
-        <button data-action="export" title="导出项目">${iconMarkup('cloud-upload')}<span>导出</span></button>
-        <button data-action="save" title="保存当前文件并预览 · Ctrl / ⌘ + S">${iconMarkup('save')}<span>保存</span></button>
         <button class="wb-run-button" data-action="run" title="保存全部文件并运行项目">${iconMarkup('play')}<span>运行</span></button>
+        <button data-action="terminal" aria-label="打开终端" title="打开终端 · Ctrl + 反引号">${iconMarkup('terminal')}</button>
         <button data-action="commands" aria-label="命令面板" title="命令面板 · Ctrl / ⌘ + Shift + P">${iconMarkup('more')}</button>
         <span class="wb-title-divider" aria-hidden="true"></span>
         <button data-action="toggle-sidebar" aria-label="切换侧栏" aria-pressed="true" title="切换侧栏 · ${shortcutKey} B">${iconMarkup('layout-sidebar-left')}</button>
@@ -41,6 +49,7 @@ export function createWorkbenchLayout(host: HTMLElement, assetBaseURL: string): 
     <footer class="wb-status" aria-label="状态栏">
       <span class="wb-remote-indicator">${iconMarkup('remote')}</span>
       <button data-action="show-scm" data-slot="branch" title="源代码管理 · ⌘ / Ctrl + Shift + G">${iconMarkup('git-branch')}<span data-slot="branch-name">main</span></button>
+      <button data-action="git-sync" data-slot="remote-sync" data-remote-action aria-label="同步远端更改" title="先拉取远端更改，再提交并推送暂存内容" hidden>${iconMarkup('refresh')}<span>同步更改</span></button>
       <button data-action="panel" aria-label="打开问题面板">${iconMarkup('error')}<span data-slot="problem-count">0</span>${iconMarkup('warning')}<span>0</span></button>
       <span data-slot="save-status">尚未打开项目</span><span class="wb-spacer"></span>
       <button data-action="goto-line" data-slot="cursor" title="转到行 · ⌘ / Ctrl + G">行 1，列 1</button><button data-action="indent-picker" data-slot="indent" title="选择缩进大小">空格: 2</button><span data-slot="encoding">UTF-8</span><span data-slot="language">纯文本</span>
@@ -50,12 +59,12 @@ export function createWorkbenchLayout(host: HTMLElement, assetBaseURL: string): 
       <aside class="wb-side" aria-label="资源管理器">
         <div class="wb-side-header"><h2 data-slot="side-title">资源管理器</h2>
         <div class="wb-side-actions" data-view="explorer">
-          <button data-action="new-file" aria-label="新建文件" title="新建文件">${iconMarkup('new-file')}</button>
-          <button data-action="refresh-tree" aria-label="刷新资源管理器" title="刷新资源管理器">${iconMarkup('refresh')}</button>
-          <button data-action="collapse-tree" aria-label="折叠资源管理器中的文件夹" title="折叠资源管理器中的文件夹">${iconMarkup('collapse-all')}</button>
           <button data-action="more-actions" aria-label="视图和更多操作…" title="视图和更多操作…">${iconMarkup('ellipsis')}</button>
         </div>
         <div class="wb-side-actions" data-view="git" hidden>
+          <button data-action="commit" aria-label="提交" title="提交">${iconMarkup('check')}</button>
+          <button data-action="git-pull" data-remote-action aria-label="拉取远端更改" title="拉取远端更改" hidden>${iconMarkup('cloud-download')}</button>
+          <button data-action="git-sync" data-remote-action aria-label="同步远端更改" title="同步远端更改" hidden>${iconMarkup('refresh')}</button>
           <button data-action="refresh-tree" aria-label="刷新" title="刷新">${iconMarkup('refresh')}</button>
           <button data-action="more-actions" aria-label="视图和更多操作…" title="视图和更多操作…">${iconMarkup('ellipsis')}</button>
         </div>
@@ -79,6 +88,7 @@ export function createWorkbenchLayout(host: HTMLElement, assetBaseURL: string): 
       <section class="wb-panel" data-log="problems" aria-label="底部面板"><div class="wb-panel-toolbar"><span>问题</span><span class="wb-spacer"></span><button data-action="clear-logs" aria-label="清空问题" title="清空">${iconMarkup('clear-all')}</button></div><div class="wb-panel-content" role="log" aria-live="polite"></div></section>
       <section class="wb-panel" data-log="output" aria-label="输出"><div class="wb-panel-toolbar"><span>工作台</span><span class="wb-spacer"></span><button data-action="clear-logs" aria-label="清空输出" title="清空">${iconMarkup('clear-all')}</button></div><div class="wb-panel-content" role="log"></div></section>
       <section class="wb-panel" data-log="console" aria-label="Console"><div class="wb-panel-toolbar"><span>预览控制台</span><span class="wb-spacer"></span><button data-action="clear-logs" aria-label="清空控制台" title="清空">${iconMarkup('clear-all')}</button></div><div class="wb-panel-content" role="log"></div></section>
+      <section class="wb-panel" data-log="terminal" aria-label="终端"></section>
     </div>`;
   for (const name of ['dockview', 'codicon']) {
     const link = document.createElement('link');
