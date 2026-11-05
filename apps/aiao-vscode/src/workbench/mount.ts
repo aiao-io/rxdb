@@ -15,6 +15,7 @@ import type { GitHubApi } from './git/github/github-api.js';
 import type { GitHubAuth } from './git/github/github-auth.js';
 import { requestGitHubLogin } from './git/github/github-login.js';
 import { requestGitHubRepository } from './git/github/github-picker.js';
+import type { GitHubSession } from './git/github/github-types.js';
 import { mountPreview, type PreviewEvent } from './preview/preview-sandbox.js';
 import { createSavePreviewController, type SavePreviewPhase } from './save-preview.js';
 import { WorkbenchSession, type WorkbenchBackend, type WorkbenchState, type WorkbenchStatus } from './session.js';
@@ -26,8 +27,10 @@ import { createWorkbenchDiff, type WorkbenchDiffHandle } from './workbench-diff.
 import { createWorkbenchDockview } from './workbench-dockview.js';
 import { createCodicon, createFileIcon, folderCodicon, type CodiconName } from './workbench-icons.js';
 import { createWorkbenchLayout, workbenchElement } from './workbench-layout.js';
+import { attachWorkbenchLongPress } from './workbench-longpress.js';
 import { createWorkbenchScm, type WorkbenchDiffRequest } from './workbench-scm.js';
 import { createWorkbenchSearch } from './workbench-search.js';
+import { openWorkbenchSettings } from './workbench-settings.js';
 import { resolveTreeMove, treePathParent, type TreeMoveDecision } from './workbench-tree-drag.js';
 
 /** 工作台的可注入服务与静态资源位置。 */
@@ -47,6 +50,8 @@ export interface BrowserWorkbenchOptions {
 export interface WorkbenchHandle {
   readonly ready: Promise<void>;
   readonly session: WorkbenchSession;
+  /** 强制按容器当前尺寸重布局；容器无尺寸时静默跳过。 */
+  refreshLayout(): void;
   dispose(): void;
 }
 
@@ -201,10 +206,12 @@ export function mountWorkbench(
   const collapsedFolders = new Set<string>();
   const collapsedSections = new Set<string>();
   let alwaysShowScmActions = false;
+  let githubSession: GitHubSession | null = null;
   const docking = createWorkbenchDockview(root, {
     onSelectEditor(path) {
       if (disposed || !session.state.tabs.includes(path)) return;
       if (session.state.activePath !== path) session.select(path);
+      closeNarrowSidebar();
       if (!treeNavigation) focusEditor(path);
     },
     onCloseEditor(path) {
@@ -217,6 +224,11 @@ export function mountWorkbench(
     onCloseAuxiliary(id) {
       diffs.get(id)?.view?.dispose();
       diffs.delete(id);
+    },
+    onCloseSidebar() {
+      if (disposed) return;
+      docking.setSidebarVisible(false);
+      renderActionState();
     },
     onCloseOthers(path) {
       for (const tab of [...session.state.tabs]) if (tab !== path) closeEditorTab(tab);
@@ -231,6 +243,55 @@ export function mountWorkbench(
       previewId = 0;
     }
   });
+  const narrowQuery = '(max-width: 768px)';
+  const narrowMedia = window.matchMedia(narrowQuery);
+  /** 窄屏抽屉模式下，选择文件后收起侧栏回到编辑器。 */
+  const closeNarrowSidebar = (): void => {
+    if (!narrowMedia.matches || !docking.isSidebarVisible()) return;
+    docking.setSidebarVisible(false);
+    renderActionState();
+  };
+  const applyNarrow = (matches: boolean): void => {
+    docking.setSidebarOverlay(matches);
+    renderActionState();
+  };
+  applyNarrow(narrowMedia.matches);
+  const onNarrowChange = (event: MediaQueryListEvent): void => applyNarrow(event.matches);
+  narrowMedia.addEventListener('change', onNarrowChange);
+
+  // 首访时 dockview 的边缘组可能在挂载窗口内按 0 尺寸布局（上游竞态），布局事件与
+  // ready 流程都可能延迟；refreshLayout 幂等且健康时开销极小，分档重试直到修复。
+  const layoutRetries = [500, 1500, 4000].map(delay => setTimeout(() => docking.refreshLayout(), delay));
+
+  /** 活动栏底部 GitHub 帐户入口：无认证能力时隐藏，登录后显示徽标与用户名。 */
+  function renderAccountState(): void {
+    const button = element<HTMLButtonElement>('[data-action="github-account"]');
+    button.hidden = !options.githubAuth;
+    const badge = element<HTMLElement>('[data-slot="account-badge"]');
+    if (githubSession) {
+      button.setAttribute('aria-pressed', 'true');
+      button.title = `已登录 ${githubSession.login}`;
+      badge.textContent = githubSession.login.slice(0, 1).toUpperCase();
+      badge.hidden = false;
+    } else {
+      button.removeAttribute('aria-pressed');
+      button.title = '登录 GitHub';
+      badge.hidden = true;
+    }
+  }
+  renderAccountState();
+  if (options.githubAuth) {
+    options.githubAuth.subscribe(session => {
+      if (disposed) return;
+      githubSession = session;
+      renderAccountState();
+    });
+    void options.githubAuth.getSession().then(session => {
+      if (disposed) return;
+      githubSession = session;
+      renderAccountState();
+    });
+  }
   const layoutChanges = docking.api.onDidLayoutChange(() => {
     queueMicrotask(() => {
       if (!disposed) {
@@ -248,6 +309,7 @@ export function mountWorkbench(
     onOpenFile(path) {
       session.select(path);
       docking.selectEditor(path);
+      closeNarrowSidebar();
       focusEditor(path);
     },
     onRefresh: () => action(refreshGit),
@@ -269,6 +331,7 @@ export function mountWorkbench(
       session.select(path);
       docking.selectEditor(path);
       editorCommand('gotoLineAt', line);
+      closeNarrowSidebar();
       focusEditor(path);
     },
     onReplaceFiles(next, scope) {
@@ -576,6 +639,7 @@ export function mountWorkbench(
     session.select(target.file);
     docking.selectEditor(target.file);
     if (target.line !== undefined) editorCommand('gotoLineAt', target.line);
+    closeNarrowSidebar();
     focusEditor(target.file);
   }
   function action(operation: () => Promise<unknown> | void): void {
@@ -932,6 +996,17 @@ export function mountWorkbench(
   /** 给树行挂上 HTML5 拖放：文件、文件夹与打开的编辑器行共用同一套判定。 */
   function attachDragRow(button: HTMLButtonElement, path: string): void {
     button.draggable = true;
+    attachWorkbenchLongPress(button, {
+      onLongPress: event =>
+        button.dispatchEvent(
+          new MouseEvent('contextmenu', {
+            bubbles: true,
+            cancelable: true,
+            clientX: event.clientX,
+            clientY: event.clientY
+          })
+        )
+    });
     button.addEventListener('dragstart', event => {
       if (creatingFile || creatingFolder || renamingPath) {
         event.preventDefault();
@@ -1069,6 +1144,7 @@ export function mountWorkbench(
             try {
               session.select(path);
               docking.selectEditor(path);
+              closeNarrowSidebar();
             } finally {
               queueMicrotask(() => {
                 treeNavigation = false;
@@ -1254,6 +1330,7 @@ export function mountWorkbench(
         try {
           session.select(path);
           docking.selectEditor(path);
+          closeNarrowSidebar();
         } finally {
           queueMicrotask(() => {
             treeNavigation = false;
@@ -1318,6 +1395,8 @@ export function mountWorkbench(
     anchor?: HTMLElement
   ): void {
     closeContextMenu();
+    // 编辑器标签菜单由 Dockview 管理，弹出前清掉避免叠层
+    for (const menu of root.querySelectorAll('.wb-context-menu')) menu.remove();
     const menu = document.createElement('div');
     menu.className = 'wb-context-menu';
     menu.setAttribute('role', 'menu');
@@ -1616,6 +1695,15 @@ export function mountWorkbench(
     for (const button of root.querySelectorAll<HTMLElement>('[data-action="explorer"],[data-action="git"]')) {
       button.setAttribute('aria-pressed', String(docking.isSidebarVisible() && button.dataset['action'] === sideView));
     }
+    const toolsVisible = docking.isToolsVisible();
+    for (const button of root.querySelectorAll<HTMLElement>('.wb-title-actions [data-action="panel"]'))
+      button.setAttribute('aria-pressed', String(toolsVisible));
+    root
+      .querySelector<HTMLElement>('[data-action="toggle-sidebar"]')
+      ?.setAttribute('aria-pressed', String(docking.isSidebarVisible()));
+    const previewVisible = docking.isPreviewOpen();
+    for (const button of root.querySelectorAll<HTMLElement>('.wb-title-actions [data-action="preview"]'))
+      button.setAttribute('aria-pressed', String(previewVisible));
     const busy = initializing || (session.state.busy && previewPhase !== 'compiling') || pendingOperations > 0;
     for (const button of root.querySelectorAll<HTMLButtonElement>('[data-welcome-action],[data-welcome-recent]'))
       button.disabled = initializing || pendingOperations > 0;
@@ -1801,13 +1889,45 @@ export function mountWorkbench(
     'close-all-editors': () => {
       for (const tab of [...session.state.tabs]) closeEditorTab(tab);
     },
-    panel: () => docking.toggleTools(),
+    panel: () => {
+      docking.toggleTools();
+      renderActionState();
+    },
     preview: () => {
       docking.showPreview();
       render(session.state);
     },
     'quick-open': () => commands.showQuickOpen(),
     commands: () => commands.showCommandPalette(),
+    'toggle-sidebar': () => switchSide(sideView),
+    settings: () =>
+      openWorkbenchSettings(root, {
+        indentUnit,
+        alwaysShowScmActions,
+        onApply(settings) {
+          applyIndentUnit(settings.indentUnit);
+          alwaysShowScmActions = settings.alwaysShowScmActions;
+          scm.setAlwaysShowActions(alwaysShowScmActions);
+          log('output', '设置已更新');
+        }
+      }),
+    'github-account': () => {
+      if (!options.githubAuth) return;
+      if (githubSession) {
+        const rectangle = element('[data-action="github-account"]').getBoundingClientRect();
+        showContextMenu({ x: rectangle.left, y: rectangle.bottom }, [
+          {
+            label: `登出 GitHub（${githubSession.login}）`,
+            action: async () => {
+              await options.githubAuth!.logout();
+              log('output', '已登出 GitHub');
+            }
+          }
+        ]);
+        return;
+      }
+      void requestGitHubLogin(root, { auth: options.githubAuth }).catch(report);
+    },
     'reset-layout': () => {
       docking.resetLayout();
       render(session.state);
@@ -1864,6 +1984,7 @@ export function mountWorkbench(
       '[data-action="explorer"],[data-action="search"],[data-action="git"]'
     ))
       button.setAttribute('aria-pressed', String(visible && button.dataset['action'] === view));
+    root.querySelector<HTMLElement>('[data-action="toggle-sidebar"]')?.setAttribute('aria-pressed', String(visible));
     if (view === 'git') action(refreshGit);
     // 快捷键强制显示时把焦点送进对应视图（对齐 VS Code 的 Ctrl/⌘+Shift+E / F / G）
     if (force && visible) {
@@ -1921,6 +2042,7 @@ export function mountWorkbench(
       treeFocusPath = path;
       session.select(path);
       docking.selectEditor(path);
+      closeNarrowSidebar();
       focusEditor(path);
     },
     onError: report,
@@ -1995,11 +2117,16 @@ export function mountWorkbench(
         renderFiles(session.state);
         renderStatus();
         renderActionState();
+        // 挂载链全部落地后强制重布局，兜住 dockview 边缘组 overlay 首帧测量竞态
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => docking.refreshLayout());
+        });
       }
     });
   return {
     ready,
     session,
+    refreshLayout: () => docking.refreshLayout(),
     dispose() {
       if (disposed) return;
       disposed = true;
@@ -2019,6 +2146,8 @@ export function mountWorkbench(
       docking.dispose();
       for (const dialog of root.querySelectorAll<HTMLDialogElement>('dialog')) dialog.close();
       window.removeEventListener('beforeunload', beforeUnload);
+      narrowMedia.removeEventListener('change', onNarrowChange);
+      for (const timer of layoutRetries) clearTimeout(timer);
       root.removeEventListener('click', click);
       root.remove();
     }
