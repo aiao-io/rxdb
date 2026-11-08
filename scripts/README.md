@@ -21,7 +21,7 @@ CI 的 `setup` job 每轮都会执行。表格里各 spec 那一行写的 `node 
 | [check-workspace.mjs](#check-workspacemjs)                                  | `pnpm install` 后                            | 复制 `.env.example` → `.env`，预构建依赖库                                                                    | `postinstall` → `check-workspace`                                             |
 | [clean.mjs](#cleanmjs)                                                      | 想彻底清盘                                   | 递归删除 `dist` / `tmp` / `coverage` / 构建产物                                                               | `pnpm clean`                                                                  |
 | [commitizen.mjs](#commitizenmjs)                                            | 交互式写 commit                              | 定义 czg 的 scope/type 选项                                                                                   | `pnpm commit`（czg）                                                          |
-| [commit-lint.mjs](#commit-lintmjs)                                          | `commit-msg` / `pre-push`，全部分支          | 校验最新 commit 是否符合 `<type>(<scope>): subject`                                                           | `pre-commit` / `pre-push` / `pnpm check-commit`                               |
+| [commit-lint.mjs](#commit-lintmjs)                                          | `commit-msg` / `pre-push`，仅配置列出的分支  | 校验最新 commit 是否符合 `<type>(<scope>): subject`                                                           | `pre-commit` / `pre-push` / `pnpm check-commit`                               |
 | [check-doc-code.mjs](#check-doc-codemjs)                                    | 改 `website/docs/**` 后                      | 抽取文档代码块里的 `@aiao/*` import，验证指向真实包                                                           | `node scripts/check-doc-code.mjs [--strict]`                                  |
 | [check-externals.mjs](#check-externalsmjs)                                  | 新增/删除包依赖后                            | 检查 `vite.config.mts` 的 `external` 是否覆盖 `dependencies + peerDependencies`                               | `node scripts/check-externals.mjs`                                            |
 | [check-migration-release-gate.mjs](#check-migration-release-gatemjs)        | 发 bridge / migration release 前             | 校验 `requirements/migration-release.json` 字段语义                                                           | `pnpm check-migration-release-gate` / `check-migration-release-gate.spec.mjs` |
@@ -69,6 +69,8 @@ CI 的 `setup` job 每轮都会执行。表格里各 spec 那一行写的 `node 
 | `audit/ai-entry-docs.mjs`                                                   | 改核心入口 TSDoc 后                          | 入口 TSDoc 按符号与重载检查；适配器 `transaction` 覆写不得自带 TSDoc                                          | 由 `ai-example.mjs` import（`ai-entry-docs.spec.mjs`）                        |
 | `audit/ai-example.mjs`                                                      | 改核心 / PGlite / history / 样例后           | 真实 pack 核心查入口说明，再严格编译并执行 `examples/ai-local` 离线样例                                       | `pnpm verify:ai-example`（CI extras job）                                     |
 | `examples/ai-local/`                                                        | 改样例后                                     | 离线 AI 样例源、安装清单与编译选项：知识生成物与 `llms.txt` 样例的唯一输入                                    | 由 `package-graph.mjs` / `ai-example.mjs` 读取                                |
+| [ai-review/ai-review.mjs](#ai-reviewai-reviewmjs)                           | 执行 ai-code-review skill 时                 | 评审快照、项目归属、必审清单与覆盖登记（按内容寻址），问题 ID 与记录查找                                      | `node scripts/ai-review/ai-review.mjs <命令>`                                 |
+| `ai-review/ai-review.spec.mjs`                                              | 改评审记账后                                 | Node test runner，临时仓库覆盖快照、归属、覆盖失效规则、range=branch 与 CLI                                   | `pnpm nx run @aiao/source:test-scripts`                                       |
 
 ---
 
@@ -130,7 +132,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 
 - **触发**：`husky#pre-commit` / `husky#pre-push` / `pnpm check-commit`。
 - **做什么**：
-  1. 本地路径（`commit-msg` 文件 / 无参）在**全部分支**上执行（`NEED_CHECK_BRANCHES` = `workspace.mjs#NEED_CHECK_COMMIT_BRANCH_NAMES` = `['*']`，见 §10）；
+  1. 本地路径（`commit-msg` 文件 / 无参）只在 `NEED_CHECK_BRANCHES`（= `workspace.mjs#NEED_CHECK_COMMIT_BRANCH_NAMES`，按分支名精确匹配、不支持通配符，见 §10）列出的分支上执行；当前为空，本地钩子不校验任何分支，落 main 的文案由 CI 校验 PR 标题；
   2. 读最新 commit（或 commit msg 文件）正则匹配 `type(scope)!?: subject`，类型来自 `commitizen.types`，scope 来自 `commitizen.scopes`，同时放行 `Revert` / `Release` / `wip`；
   3. 失败时把首行的不可见空白（空格/Tab/换行）用 `·` `→` `↵` 可视化输出，便于排查 CJK 输入法的隐形空格。
 - **何时手动跑**：想在 push 前手动确认 commit 文案合规。
@@ -291,7 +293,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
      - `--style=stream|static|buffer`（Nx 输出样式，默认 `stream`）；
      - `--log=<path>` 自定义日志路径（默认 `./logs/test-all/YYYY-MM-DD/HHMMSS.log`）；
      - `--parallel=<n>`、`--max-line=<n>`（日志单行字节上限）、`--no-bail`、`--all`、`--dry-run`、`-v`、`--` 后透传额外 nx 参数（如 `-- --base=develop`）。
-  2. `buildNxArgs` 拼出 `pnpm exec nx affected -t <targets> --output-style=<style> --skipRemoteCache --parallel=<n> [--nxBail] [--untracked|--uncommitted|--base=main]`；用 `git status --porcelain` 选默认 base flag（有 `??` 用 `--untracked`，否则有改动用 `--uncommitted`，干净用 `--base=main`）。
+  2. `buildNxArgs` 拼出 `pnpm exec nx affected -t <targets> --output-style=<style> --skipRemoteCache --parallel=<n> [--nxBail] --base=main`；默认范围固定为 `--base=main`，与 `pnpm test-all` 同口径：Nx 只在单给 `--base` 时合并分支上已提交的改动、未提交修改与未跟踪文件，`--untracked` / `--uncommitted` 各只看其中一类，按 `git status` 挑一个会漏测（`--` 后可显式覆盖）。
   3. `runNx`：
      - 同时 `stdout` 透传到终端 + 写到 `logPath` 流；
      - 收尾后 `formatNxLog` 清掉 ANSI / `\r`、压缩连续空行、超过 `--max-line` 截成 `前 75% ... 省略 N 字符 ... 后 20%`；
@@ -438,7 +440,20 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
      CONVENTIONS 禁止进正文的过程叙述词（`已于 X 日`、删除线、`落地偏差`……）只告警。
 - **`--update` 只改数字**：状态符号、epic status、死链是判断不是派生，必须手改。
 
-## 10. 内部依赖（不可直接执行）
+## 10. AI 代码评审
+
+### `ai-review/ai-review.mjs`
+
+- **触发**：执行 [ai-code-review skill](../.agents/skills/ai-code-review/SKILL.md) 时由 AI 会话调用，人也可以直接跑来看进度；不在 CI 里跑。
+- **做什么**：评审的确定性部分，输出都是 JSON：
+  - `snapshot [--rev <ref>] [--worktree]`：冻结快照，工作区视图用临时 index 捕获树，真实 index 不动；
+  - `projects` / `affected`：按快照里的 `project.json` 列出项目与记录目录名，以及相对默认分支改到的项目；
+  - `status` / `cover`：必审单元与覆盖登记。覆盖按内容寻址（评审标准摘要 + range + 路径 + 两侧 blob），上下文变了或引用的记录不见了就失效；
+  - `new-id` / `find-issue`：生成 `RV-` / `EV-` 加 UUIDv7 的 ID，按完整 ID 或前缀找记录。
+- **状态**：只追加写进 `<git common dir>/ai-review/v1/coverage.jsonl`，同一仓库的所有 worktree 共享，不提交。
+- **测试**：`ai-review.spec.mjs` 在临时仓库里覆盖快照、归属、失效规则、range=branch（含整个删掉与改名的项目）、日志半行封存与并发登记、`--since` 时刻比较与 CLI。
+
+## 11. 内部依赖（不可直接执行）
 
 这些不是工具脚本，而是被其他脚本 `import` 的小工具。
 
@@ -452,12 +467,12 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 - **做什么**：导出 3 个共享常量：
   - `NPM_SCOPE = 'aiao'`；
   - `NEED_BUILDS = ['rxdb-test']`（`check-workspace` 在 install 后预构建哪些库）；
-  - `NEED_CHECK_COMMIT_BRANCH_NAMES = ['*']`（`commit-lint` 在哪些分支强制校验；`'*'` = 全部）。
+  - `NEED_CHECK_COMMIT_BRANCH_NAMES = []`（`commit-lint` 本地钩子在哪些分支强制校验，按分支名精确匹配、不支持通配符；当前为空）。
 - **调用方**：`check-workspace.mjs`、`commit-lint.mjs` 等需要跨文件共享配置的脚本。
 
 ---
 
-## 11. 通用调用约定
+## 12. 通用调用约定
 
 - 所有脚本统一用 **Node ESM**（`import ... from`，无构建产物），最低 Node 26（由 `preinstall.mjs` 强制）；
 - 工作目录默认是仓库根（用 `process.cwd()` 或 `import.meta.dirname` 解析相对路径），所以从根目录直接 `node scripts/<x>.mjs` 即可；
@@ -469,7 +484,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 
 ---
 
-## 12. 给新成员的一段话
+## 13. 给新成员的一段话
 
 如果你只是想 **跑起来**仓库，路径只有一条：
 
@@ -478,7 +493,7 @@ pnpm install          # 触发 preinstall（wa-sqlite integrity + 版本校验�
 pnpm test-packages    # 跑 packages/* 的 lint/typecheck/test/test-memory/test-browser/build/e2e
 ```
 
-如果你想 **提交**，按 `pnpm commit` 走 czg 交互式流程，husky 会在 `pre-commit` / `pre-push` 自动过 `commit-lint.mjs`。
+如果你想 **提交**，按 `pnpm commit` 走 czg 交互式流程，husky 的 `commit-msg` / `pre-push` 会调 `commit-lint.mjs`，但只在 `NEED_CHECK_COMMIT_BRANCH_NAMES` 列出的分支上校验（当前为空）；落 main 的文案由 CI 校验 PR 标题。
 
 如果你要 **发版**，按顺序跑：
 
