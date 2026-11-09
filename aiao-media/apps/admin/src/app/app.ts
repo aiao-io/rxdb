@@ -1,8 +1,20 @@
 import type { InstallationStatus } from '@aiao-media/api-contracts';
-import { Component, OnInit, signal } from '@angular/core';
+import { AdminLayoutComponent, AdminPageDirective } from '@aiao/rxdb-admin-angular';
+import { LucideClapperboard as Clapperboard, LucideDynamicIcon } from '@lucide/angular';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router
+} from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AdminConsole } from './admin-console';
 import { ProductClient } from './product-client';
+import { ADMIN_MENU, bindAdminNavigator, tabFromUrl } from './admin-shell';
 
 interface Session {
   accessToken: string;
@@ -10,17 +22,98 @@ interface Session {
   user: { id: string; email?: string };
 }
 
+const sessionStorageKey = 'aiao-media-admin-session-v1';
+
+function storage(): Storage | null {
+  try {
+    return globalThis.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+function clearStoredSession(): void {
+  try {
+    storage()?.removeItem(sessionStorageKey);
+  } catch {
+    return;
+  }
+}
+
+function readSession(): Session | null {
+  let value: string | null;
+  try {
+    value = storage()?.getItem(sessionStorageKey) ?? null;
+  } catch {
+    return null;
+  }
+  if (!value) return null;
+  try {
+    const candidate = JSON.parse(value) as Partial<Session>;
+    if (
+      typeof candidate.accessToken !== 'string' ||
+      !candidate.accessToken ||
+      typeof candidate.expiresAt !== 'number' ||
+      !Number.isFinite(candidate.expiresAt) ||
+      candidate.expiresAt <= Date.now() ||
+      !candidate.user ||
+      typeof candidate.user.id !== 'string' ||
+      !candidate.user.id
+    )
+      throw new Error('Invalid session');
+    return candidate as Session;
+  } catch {
+    clearStoredSession();
+    return null;
+  }
+}
+
+function writeSession(value: Session | null): void {
+  const target = storage();
+  if (!target) return;
+  try {
+    if (value) target.setItem(sessionStorageKey, JSON.stringify(value));
+    else target.removeItem(sessionStorageKey);
+  } catch {
+    return;
+  }
+}
+
 @Component({
-  imports: [AdminConsole, FormsModule],
+  imports: [AdminConsole, AdminLayoutComponent, AdminPageDirective, FormsModule, LucideDynamicIcon],
   selector: 'aiao-media-admin-root',
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App implements OnInit {
+  private readonly router = inject(Router);
   readonly installation = signal<InstallationStatus | null>(null);
   readonly busy = signal(false);
   readonly message = signal('');
   readonly session = signal<Session | null>(null);
+  readonly menu = ADMIN_MENU;
+  readonly Clapperboard = Clapperboard;
+  readonly url = toSignal(
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects)
+    ),
+    { initialValue: this.router.url }
+  );
+  readonly routeTab = computed(() => tabFromUrl(this.url()));
+  readonly navigating = toSignal(
+    this.router.events.pipe(
+      filter(
+        event =>
+          event instanceof NavigationStart ||
+          event instanceof NavigationEnd ||
+          event instanceof NavigationCancel ||
+          event instanceof NavigationError
+      ),
+      map(event => event instanceof NavigationStart)
+    ),
+    { initialValue: false }
+  );
   readonly form = {
     email: '',
     password: '',
@@ -43,6 +136,9 @@ export class App implements OnInit {
     };
   });
   ngOnInit(): void {
+    bindAdminNavigator(url => void this.router.navigateByUrl(url));
+    const saved = readSession();
+    if (saved) this.session.set(saved);
     void this.load();
   }
   async load(): Promise<void> {
@@ -69,14 +165,22 @@ export class App implements OnInit {
   }
   async login(): Promise<void> {
     await this.run(async () => {
-      this.session.set(
-        await this.request('/api/admin/login', { email: this.form.email, password: this.form.password })
-      );
+      const session = await this.request<Session>('/api/admin/login', {
+        email: this.form.email,
+        password: this.form.password
+      });
+      this.session.set(session);
+      writeSession(session);
       this.form.password = '';
+      await this.router.navigateByUrl('/users');
     });
+  }
+  navigateToTab(tab: string): void {
+    void this.router.navigateByUrl(`/${tab}`);
   }
   logout(): void {
     this.session.set(null);
+    writeSession(null);
     this.form.password = '';
   }
   private async run(operation: () => Promise<void>): Promise<void> {
