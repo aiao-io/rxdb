@@ -1,8 +1,8 @@
-import { existsSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join, normalize, resolve } from 'node:path';
 import { chromium } from 'playwright';
 
-import { contentTypes, startDesktopServer } from './desktop-server.mjs';
+import { contentTypes, outputRoot, startDesktopServer } from './desktop-server.mjs';
 
 /** 替身应用用 Orbit 客户端的正式构建握手（e2e 目标先构建 orbit）。 */
 const orbitDist = resolve(import.meta.dirname, '../../../../packages/orbit/dist');
@@ -28,6 +28,7 @@ const APPS = [
   ['music', 'Music'],
   ['tv', 'TV'],
   ['books', 'Books'],
+  ['saltline', '几猫3A大作'],
   ['stocks', 'Stocks'],
   ['weather', 'Weather'],
   ['clock', 'Clock'],
@@ -40,6 +41,12 @@ const APPS = [
   ['preview', 'Preview'],
   ['settings', 'System Settings']
 ];
+
+const productionScripts = globSync('**/*.js', { cwd: outputRoot });
+const devtoolsBundled = productionScripts.filter(file =>
+  /@aiao\/rxdb-devtools|__AIAO_RXDB_DEVTOOLS__/.test(readFileSync(join(outputRoot, file), 'utf8'))
+);
+if (devtoolsBundled.length > 0) throw new Error(`生产构建包含 RxDB DevTools：${devtoolsBundled.join(', ')}`);
 
 const desktop = await startDesktopServer();
 const origin = desktop.origin;
@@ -54,22 +61,37 @@ await context.route(
 
 /**
  * 替身应用（ADESK-US-202）：顶替集成应用 Aiao Code 的入口 https://vscode.aiao.io/，按真实的接入契约
- * 返回 COEP 与 CORP，并用 Orbit 客户端握手。`standinMode` 切换就绪、自报失败与离线三种情形。
+ * 返回 COEP 与 CORP，并用 Orbit 客户端握手。`standinMode`：standard 保留桌面的标题栏；transparent 隐藏桌面的
+ * 标题栏、自己画红黄绿与拖动区（ADESK-US-204）；fail 启动时自报失败；offline 入口请求失败。
  */
-let standinMode = 'ready';
+let standinMode = 'standard';
 const standinPage = mode => `<!doctype html>
 <html lang="en">
   <head><meta charset="utf-8" /><title>Aiao Code stand-in</title></head>
   <body style="margin: 0; font: 14px system-ui">
+    <header data-standin-bar data-orbit-drag-region style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px">
+      <button data-standin-window="close">×</button>
+      <button data-standin-window="minimize">−</button>
+      <button data-standin-window="maximize">+</button>
+      <span style="margin-left: 24px">Stand-in</span>
+      <button data-standin-noop style="margin-left: 16px">noop</button>
+    </header>
     <textarea data-standin-input style="width: 90%; height: 120px"></textarea>
     <script type="module">
       import { connectOrbitClient } from './__standin/orbit/client.js';
+      import { getCurrentWindow } from './__standin/orbit/window.js';
       const client = await connectOrbitClient();
-      const state = { id: crypto.randomUUID(), visibility: [] };
+      const appWindow = getCurrentWindow(client);
+      const state = { id: crypto.randomUUID(), visibility: [], window: [] };
       window.standin = state;
       client.onVisibilityChange(visible => state.visibility.push(visible));
+      appWindow.onStateChange(next => state.window.push(next));
+      const actions = { close: () => appWindow.close(), minimize: () => appWindow.minimize(), maximize: () => appWindow.toggleMaximize() };
+      for (const button of document.querySelectorAll('[data-standin-window]'))
+        button.addEventListener('click', () => actions[button.dataset.standinWindow]());
       /* 跨源 iframe 没有用户激活时不能自己抢焦点；等桌面把焦点交过来再落到输入框。 */
       addEventListener('focus', () => document.querySelector('[data-standin-input]').focus());
+      ${mode === 'transparent' ? 'appWindow.trackDragRegions(document); await appWindow.setDecorations(false);' : ''}
       ${mode === 'fail' ? "client.fail('stand-in failed on purpose');" : 'setTimeout(() => client.ready(), 600);'}
     </script>
   </body>
@@ -169,7 +191,8 @@ try {
     noRuntimeGlobals: ['WM', 'APPS', 'Pop', 'SYS', 'Bus', '__aiaoRuntimeBridge', '__aiaoTerminalBridge'].every(
       name => !(name in window)
     ),
-    noInlineScripts: [...document.scripts].every(script => script.src !== '')
+    noInlineScripts: [...document.scripts].every(script => script.src !== ''),
+    noDevtools: !('__AIAO_RXDB_DEVTOOLS__' in window)
   }));
 
   /* Finder：双击文件夹进入，标题与路径栏跟着变。 */
@@ -351,6 +374,8 @@ try {
   await page.locator('#dock .di[data-app="vscode"]').click();
   integratedApp.showsLoading = await shows(webappIn('loading'));
   integratedApp.becomesReady = await appears(webappIn('ready'), 15_000);
+  /* 应用没有隐藏装饰（标准窗口、不支持透明窗口的旧版本）：就绪后仍是桌面的标题栏。 */
+  integratedApp.standardKeepsChrome = await shows(vscodeWin.locator('.tb .tl'));
   const opened = await standin();
   integratedApp.standinRendered = typeof opened.id === 'string';
   integratedApp.crossOriginIsolated = opened.isolated === true;
@@ -426,7 +451,7 @@ try {
   integratedApp.desktopUnaffected = await shows(win('calculator'));
   await win('calculator').locator('.tl .c').click();
   await page.waitForTimeout(400);
-  standinMode = 'ready';
+  standinMode = 'standard';
   await vscodeWin.locator('[data-webapp-retry]').click();
   integratedApp.retryRecovers = await appears(webappIn('ready'), 15_000);
 
@@ -437,7 +462,7 @@ try {
   integratedApp.appFailureShowsReason =
     (await appears(webappIn('failed'), 10_000)) &&
     ((await vscodeWin.locator('[data-webapp-reason]').textContent()) ?? '').includes('stand-in failed on purpose');
-  standinMode = 'ready';
+  standinMode = 'standard';
 
   /* 入口一致（ADESK-US-201）：启动台与聚焦搜索找得到，菜单栏显示应用名，退出关闭全部窗口。 */
   await closeAll();
@@ -477,6 +502,241 @@ try {
         () => true,
         () => false
       ));
+
+  /* 透明窗口（ADESK-US-204）：替身隐藏桌面的标题栏，自己画红黄绿与拖动区，按钮调用桌面的窗口接口。 */
+  await closeAll();
+  standinMode = 'transparent';
+  const standinWindow = async () => (await standinFrame()?.evaluate(() => window.standin?.window.at(-1))) ?? {};
+  const zoomed = () => vscodeWin.evaluate(node => node.classList.contains('zoomed'));
+  const barPoint = async () => {
+    const bar = await standinFrame().locator('[data-standin-bar]').boundingBox();
+    return { x: bar.x + bar.width - 80, y: bar.y + bar.height / 2 };
+  };
+  await page.locator('#dock .di[data-app="vscode"]').click();
+  const transparentWindow = { chromeWhileLoading: await shows(vscodeWin.locator('.tb .tl')) };
+  await appears(webappIn('ready'), 15_000);
+  transparentWindow.chromeHiddenWhenReady =
+    (await disappears(vscodeWin.locator('.tb'), 3_000)) &&
+    (await appears(vscodeWin.locator('[data-webapp-drag]'), 3_000)) &&
+    (await standinFrame().locator('[data-standin-bar]').boundingBox()).y - (await vscodeWin.boundingBox()).y < 2;
+  transparentWindow.appKnowsDecorations = await standinFrame()
+    .waitForFunction(() => window.standin?.window.at(-1)?.decorations === false, undefined, { timeout: 3_000 })
+    .then(
+      () => true,
+      () => false
+    );
+
+  /* 按住替身标题栏空白处拖动：窗口跟着走；最后一步放慢，松手不滑行。 */
+  const beforeDrag = await vscodeWin.boundingBox();
+  const grab = await barPoint();
+  await page.mouse.move(grab.x, grab.y);
+  await page.mouse.down();
+  await page.mouse.move(grab.x - 120, grab.y + 80, { steps: 10 });
+  await page.waitForTimeout(200);
+  await page.mouse.move(grab.x - 119, grab.y + 80);
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const afterDrag = await vscodeWin.boundingBox();
+  transparentWindow.dragMovesWindow =
+    Math.abs(beforeDrag.x - 119 - afterDrag.x) <= 3 && Math.abs(beforeDrag.y + 80 - afterDrag.y) <= 3;
+
+  /* 按住标题栏里的按钮拖：挖空处归应用，窗口不动。 */
+  const noop = await standinFrame().locator('[data-standin-noop]').boundingBox();
+  await page.mouse.move(noop.x + noop.width / 2, noop.y + noop.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(noop.x - 100, noop.y + 60, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const afterHole = await vscodeWin.boundingBox();
+  transparentWindow.buttonsAreNotDragArea = afterHole.x === afterDrag.x && afterHole.y === afterDrag.y;
+
+  /* 双击空白处缩放；替身的绿色按钮还原。 */
+  const doubleClickAt = await barPoint();
+  await page.mouse.dblclick(doubleClickAt.x, doubleClickAt.y);
+  await page.waitForTimeout(500);
+  transparentWindow.doubleClickZooms = await zoomed();
+  await standinFrame().locator('[data-standin-window="maximize"]').click();
+  await page.waitForTimeout(500);
+  transparentWindow.maximizeButtonToggles = !(await zoomed()) && (await standinWindow()).maximized === false;
+
+  /* 切到别的窗口再点回来：替身收到失去与回到前台。 */
+  await page.locator('#dock .di[data-app="calculator"]').click();
+  await win('calculator').waitFor();
+  await page.waitForTimeout(300);
+  const blurred = (await standinWindow()).focused === false;
+  const back = await barPoint();
+  await page.mouse.click(back.x, back.y);
+  await page.waitForTimeout(300);
+  transparentWindow.focusStateReachesApp = blurred && (await standinWindow()).focused === true;
+  await win('calculator').locator('.tl .c').click();
+  await page.waitForTimeout(300);
+
+  /* 替身的黄色按钮最小化，从 Dock 还原；红色按钮关闭。 */
+  await standinFrame().locator('[data-standin-window="minimize"]').click();
+  await page.waitForTimeout(700);
+  transparentWindow.minimizeButtonMinimizes = await vscodeWin.evaluate(node => node.style.visibility === 'hidden');
+  await page.locator('#dock .di[data-app="vscode"]').click();
+  await page.waitForTimeout(900);
+  await standinFrame().locator('[data-standin-window="close"]').click();
+  transparentWindow.closeButtonCloses = await disappears(vscodeWin, 3_000);
+  standinMode = 'standard';
+
+  /*
+   * 几猫3A大作（ADESK-US-103）：随桌面发布的单文件游戏，在同源 iframe 里运行。无头 Chromium 只有软件 WebGL，
+   * 真游戏开着时整页每秒约一帧，所以窗口这一侧用替身页顶替 /saltline.html，最后单独启动一次真游戏。
+   */
+  await closeAll();
+  const gameUrl = `${origin}/saltline.html`;
+  let gameStandin = true;
+  await context.route(
+    url => url.href === gameUrl,
+    route =>
+      gameStandin ?
+        route.fulfill({
+          status: 200,
+          headers: { 'Content-Type': contentTypes['.html'], 'Cross-Origin-Embedder-Policy': 'require-corp' },
+          body: `<!doctype html>
+<html lang="zh-CN">
+  <head><meta charset="utf-8" /><title>Saltline stand-in</title></head>
+  <body style="margin: 0; height: 100vh; background: #0b0d0f">
+    <script>
+      window.standin = { id: crypto.randomUUID(), keys: '', presses: 0 };
+      addEventListener('keydown', event => (window.standin.keys += event.key));
+      addEventListener('pointerdown', () => (window.standin.presses += 1));
+    </script>
+  </body>
+</html>`
+        })
+      : route.continue()
+  );
+  const gameWin = win('saltline');
+  const gameElement = gameWin.locator('[data-saltline-frame]');
+  const gameFrame = () => page.frames().find(frame => frame.url() === gameUrl);
+  const gameState = async () => (await gameFrame()?.evaluate(() => window.standin)) ?? {};
+  const gameLoaded = (previous = null) =>
+    page
+      .waitForFunction(
+        id => {
+          const standin = document.querySelector('[data-saltline-frame]')?.contentWindow?.standin;
+          return Boolean(standin) && standin.id !== id;
+        },
+        previous,
+        { timeout: 10_000 }
+      )
+      .then(
+        () => true,
+        () => false
+      );
+  const game = {};
+
+  await launch('几猫3A大作');
+  game.launchpadOpens = (await appears(gameElement)) && (await gameLoaded());
+  game.titleBar =
+    (await shows(gameWin.locator('.tb .tl'))) &&
+    (await gameWin.locator('.tb .title').textContent())?.trim() === '几猫3A大作' &&
+    (await page.locator('#menubar .mb-item.app').textContent())?.trim() === '几猫3A大作';
+  game.sameOriginFrame = await gameElement.evaluate(
+    (frame, url) =>
+      frame.src === url &&
+      frame.contentWindow?.location.origin === location.origin &&
+      !frame.hasAttribute('sandbox') &&
+      frame.getAttribute('allow') === 'fullscreen; gamepad',
+    gameUrl
+  );
+  /* 授予的权限在游戏文档里生效（无头 Chromium 不支持指针锁定，那一项在真 Chrome 上验收）。 */
+  game.fullscreenAllowed = await gameElement.evaluate(frame => frame.contentDocument?.fullscreenEnabled === true);
+
+  /* 打开即可用键盘：游戏文档加载完就拿到键盘焦点。 */
+  const focusedOnOpen = await page
+    .waitForFunction(() => document.activeElement?.matches('[data-saltline-frame]'), undefined, { timeout: 3_000 })
+    .then(
+      () => true,
+      () => false
+    );
+  await page.keyboard.type('wasd');
+  game.keyboardOnOpen = focusedOnOpen && (await gameState()).keys === 'wasd';
+
+  /* 后台窗口：盖激活层，点一下只激活窗口、不送进游戏；之后的按键与点击都送到游戏。 */
+  await page.locator('#dock .di[data-app="calculator"]').click();
+  await win('calculator').waitFor();
+  await page.waitForTimeout(300);
+  game.shieldWhenBehind = (await gameWin.locator('[data-saltline-shield]').count()) === 1;
+  const gameBox = await gameElement.boundingBox();
+  await page.mouse.click(gameBox.x + 40, gameBox.y + gameBox.height - 40);
+  await page.waitForTimeout(300);
+  game.clickActivates =
+    (await gameWin.evaluate(node => node.classList.contains('front'))) &&
+    (await page.locator('#menubar .mb-item.app').textContent())?.trim() === '几猫3A大作' &&
+    (await gameState()).presses === 0;
+  await page.keyboard.type('x');
+  await page.mouse.click(gameBox.x + 80, gameBox.y + gameBox.height - 80);
+  await page.waitForTimeout(200);
+  const afterActivate = await gameState();
+  game.inputReachesGame = afterActivate.keys === 'wasdx' && afterActivate.presses === 1;
+
+  /* 缩放：按住右下角把手，经过游戏画面往里拖，窗口尺寸跟着指针走。 */
+  const beforeGameResize = await gameWin.boundingBox();
+  const gameCorner = await gameWin.locator('.rz-se').boundingBox();
+  await page.mouse.move(gameCorner.x + gameCorner.width / 2, gameCorner.y + gameCorner.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(gameCorner.x + gameCorner.width / 2 - 200, gameCorner.y + gameCorner.height / 2 - 150, {
+    steps: 12
+  });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  const afterGameResize = await gameWin.boundingBox();
+  game.resizeTracksPointer =
+    Math.abs(beforeGameResize.width - 200 - afterGameResize.width) <= 4 &&
+    Math.abs(beforeGameResize.height - 150 - afterGameResize.height) <= 4;
+
+  /* 关闭即销毁游戏文档；再打开是新文档。 */
+  const openedGame = afterActivate.id;
+  await gameWin.locator('.tl .c').click();
+  await page.waitForTimeout(400);
+  game.closeRemovesFrame = (await page.locator('[data-saltline-frame]').count()) === 0;
+  await launch('几猫3A大作');
+  game.reopensFresh = await gameLoaded(openedGame);
+
+  /* 聚焦搜索按名称找得到。游戏拿着键盘焦点时桌面快捷键不生效，先关掉窗口。 */
+  await closeAll();
+  await page.keyboard.press('Meta+Space');
+  await page.waitForFunction(() => document.activeElement?.matches('#spot [data-sq]'));
+  await page.keyboard.type('3A');
+  game.spotlightLists = await shows(page.locator('#spot .r', { hasText: '几猫3A大作' }));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+
+  /* 真游戏：随桌面发布的入口在桌面的跨源隔离下启动到标题画面，没有启动错误。 */
+  gameStandin = false;
+  await launch('几猫3A大作');
+  const realGame = await page
+    .waitForFunction(
+      () => {
+        const view = document.querySelector('[data-saltline-frame]')?.contentWindow;
+        return view?.__ready === true || Boolean(view?.__fatal);
+      },
+      undefined,
+      { timeout: 120_000, polling: 1_000 }
+    )
+    .then(
+      () =>
+        gameFrame().evaluate(() => ({
+          ready: window.__ready,
+          fatal: window.__fatal,
+          errors: window.__errors.length,
+          isolated: window.crossOriginIsolated,
+          screen: document.querySelector('.menu')?.dataset.screen
+        })),
+      () => ({})
+    );
+  game.realGameBoots =
+    realGame.ready === true &&
+    realGame.fatal === null &&
+    realGame.errors === 0 &&
+    realGame.isolated === true &&
+    realGame.screen === 'title';
+  await closeAll();
+  gameStandin = true;
 
   /* 每个应用都能从启动台打开，且不产生错误。 */
   const unopened = [];
@@ -576,6 +836,8 @@ try {
     notificationsClose,
     notesWorks,
     integratedApp,
+    transparentWindow,
+    game,
     everyAppOpens,
     unopened,
     persistence
@@ -588,6 +850,8 @@ try {
     Object.values(finalChecks.diskState).some(check => !check) ||
     Object.values(finalChecks.persistence).some(check => !check) ||
     Object.values(finalChecks.integratedApp).some(check => !check) ||
+    Object.values(finalChecks.transparentWindow).some(check => !check) ||
+    Object.values(finalChecks.game).some(check => !check) ||
     Object.values(finalChecks).some(check => check === false);
   if (failed) throw new Error(`Smoke checks failed: ${JSON.stringify(finalChecks)}`);
   console.log(JSON.stringify(finalChecks));

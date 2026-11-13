@@ -26,6 +26,7 @@ import type { GitHubAuth } from './git/github/github-auth.js';
 import { requestGitHubLogin } from './git/github/github-login.js';
 import { requestGitHubRepository } from './git/github/github-picker.js';
 import type { GitHubSession } from './git/github/github-types.js';
+import { attachHostWindow, type WorkbenchHostWindow } from './host-window.js';
 import { mountPreview, type PreviewEvent } from './preview/preview-sandbox.js';
 import { createSavePreviewController, type SavePreviewPhase } from './save-preview.js';
 import { WorkbenchSession, type WorkbenchBackend, type WorkbenchState, type WorkbenchStatus } from './session.js';
@@ -79,6 +80,8 @@ import { resolveTreeMove, treePathBase, treePathParent, type TreeMoveDecision } 
 /** 工作台的可注入服务与静态资源位置。 */
 export interface BrowserWorkbenchOptions {
   readonly assetBaseURL?: string;
+  /** Aiao Desktop 的透明窗口：标题栏自绘红黄绿按钮并成为拖动区（US-411）。 */
+  readonly hostWindow?: WorkbenchHostWindow;
   /** 可注入正式扩展宿主加载器，默认运行独立同源页面。 */
   readonly markdownRuntime?: MarkdownExtensionOptions['mount'];
   readonly initialProjectId?: string;
@@ -171,6 +174,7 @@ export function mountWorkbench(
   const assetBase = options.assetBaseURL ?? '/browser-workbench-assets/';
   const base = new URL(assetBase.endsWith('/') ? assetBase : `${assetBase}/`, location.href).href;
   const root = createWorkbenchLayout(host, base);
+  const detachHostWindow = options.hostWindow && attachHostWindow(root, options.hostWindow);
   const element = <T extends HTMLElement = HTMLElement>(selector: string) => workbenchElement<T>(root, selector);
   const backend = options.backend ?? createGitBackend(base);
   const compiler = options.compiler ?? createCompiler(base);
@@ -378,11 +382,14 @@ export function mountWorkbench(
     }
   }
   renderAccountState();
-  const releaseGitHubAuth = options.githubAuth ? options.githubAuth.subscribe(session => {
-    if (disposed) return;
-    githubSession = session;
-    renderAccountState();
-  }) : undefined;
+  const releaseGitHubAuth =
+    options.githubAuth ?
+      options.githubAuth.subscribe(session => {
+        if (disposed) return;
+        githubSession = session;
+        renderAccountState();
+      })
+    : undefined;
   if (options.githubAuth) {
     void options.githubAuth.getSession().then(session => {
       if (disposed) return;
@@ -2740,6 +2747,7 @@ export function mountWorkbench(
     session,
     refreshLayout: () => docking.refreshLayout(),
     dispose() {
+      detachHostWindow?.();
       if (disposed) return;
       disposed = true;
       releaseGitHubAuth?.();

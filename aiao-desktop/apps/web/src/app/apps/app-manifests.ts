@@ -43,7 +43,8 @@ export const DESKTOP_APP_MANIFESTS = {
       url: 'https://vscode.aiao.io/',
       version: 'online',
       allow: ['cross-origin-isolated', 'clipboard-read', 'clipboard-write'],
-      readyTimeout: 60_000
+      readyTimeout: 60_000,
+      frame: 'transparent'
     }
   },
   calculator: {
@@ -238,6 +239,16 @@ export const DESKTOP_APP_MANIFESTS = {
     h: 500,
     minW: 460,
     minH: 320
+  },
+  saltline: {
+    id: 'saltline',
+    name: '几猫3A大作',
+    icon: 'app-saltline',
+    kind: 'builtin',
+    w: 1120,
+    h: 700,
+    minW: 640,
+    minH: 400
   },
   launchpad: { id: 'launchpad', name: 'Launchpad', icon: 'app-launchpad', kind: 'system' },
   trash: { id: 'trash', name: 'Trash', icon: 'app-trash', kind: 'system' }
