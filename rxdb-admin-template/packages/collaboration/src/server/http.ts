@@ -1,9 +1,22 @@
 import { createHash } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { CollaborationError, demand, type Identity } from '../model.js';
-import { parseCommand } from './input.js';
+import { parseAuditQuery, parseCommand, parseHistoryQuery, parseSchemaVersion } from './input.js';
 import type { CollaborationRepository } from './repository.js';
-export type RepositoryApi = Pick<CollaborationRepository, 'list' | 'read' | 'receipt' | 'operation'>;
+/** HTTP 层用到的仓储接口：命令写入，以及摘要、共享记录、提交、候选、提交历史、数据模式、审计与回执的只读查询。 */
+export type RepositoryApi = Pick<
+  CollaborationRepository,
+  | 'list'
+  | 'read'
+  | 'readRecords'
+  | 'readCommit'
+  | 'readCandidate'
+  | 'readHistory'
+  | 'readSchema'
+  | 'readAudit'
+  | 'receipt'
+  | 'operation'
+>;
 interface ServerOptions {
   repository: RepositoryApi;
   authenticate: (token: string) => Promise<Identity>;
@@ -85,15 +98,38 @@ async function route(request: IncomingMessage, path: string[], user: Identity, r
   if (request.method === 'GET' && path.join('/') === 'workspaces') return repository.list(user);
   demand(path[0] === 'workspaces' && path[1] && path[2], 'not_found', '接口不存在');
   const [, teamId, appId] = path;
-  if (request.method === 'GET' && path.length === 3) return repository.read(user, teamId, appId);
-  if (request.method === 'GET' && path[3] === 'receipts' && path.length === 5)
-    return repository.receipt(user, teamId, appId, path[4]);
+  if (request.method === 'GET') return readRoute(request, path, user, repository);
   demand(request.method === 'POST' && path[3] === 'commands' && path.length === 4, 'not_found', '接口不存在');
   demand(request.headers['content-type']?.split(';')[0] === 'application/json', 'invalid', '需要 JSON 请求');
   const command = parseCommand(await body(request));
   if (command.type === 'invite' || command.type === 'accept_invite')
     command.tokenHash = createHash('sha256').update(command.tokenHash).digest('hex');
   return repository.operation(user, teamId, appId, command);
+}
+/**
+ * 只读接口：工作区摘要，以及按需读取的共享记录、提交、候选、数据模式（按版本）、提交历史分页、审计分页与回执。
+ * 全部不加锁、不写库，授权由仓储按读权限裁决。
+ */
+function readRoute(
+  request: IncomingMessage,
+  path: string[],
+  user: Identity,
+  repository: RepositoryApi
+): Promise<unknown> {
+  const [, teamId, appId, resource, id] = path;
+  const search = () => new URL(request.url ?? '/', 'http://localhost').searchParams;
+  if (path.length === 3) return repository.read(user, teamId, appId);
+  if (path.length === 4 && resource === 'records') return repository.readRecords(user, teamId, appId);
+  if (path.length === 4 && resource === 'audit')
+    return repository.readAudit(user, teamId, appId, parseAuditQuery(search()));
+  if (path.length === 4 && resource === 'history')
+    return repository.readHistory(user, teamId, appId, parseHistoryQuery(search()));
+  if (path.length === 5 && resource === 'commits') return repository.readCommit(user, teamId, appId, id);
+  if (path.length === 5 && resource === 'candidates') return repository.readCandidate(user, teamId, appId, id);
+  if (path.length === 5 && resource === 'schemas')
+    return repository.readSchema(user, teamId, appId, parseSchemaVersion(id));
+  if (path.length === 5 && resource === 'receipts') return repository.receipt(user, teamId, appId, id);
+  throw new CollaborationError('not_found', '接口不存在');
 }
 async function body(request: IncomingMessage): Promise<unknown> {
   const chunks: Buffer[] = [];

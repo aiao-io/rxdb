@@ -1,13 +1,48 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
-import { CollaborationError, demand, type Command, type Identity, type Records } from '../model.js';
-import type { WorkspaceSnapshot } from '../server/engine.js';
+import {
+  auditPageSize,
+  CollaborationError,
+  demand,
+  type Audit,
+  type Candidate,
+  type Command,
+  type CommitContent,
+  type CommitPage,
+  type Identity,
+  type Records,
+  type SchemaManifest,
+  type SharedRecords,
+  type WorkspaceSummary
+} from '../model.js';
 import { CollaborationApi, type WorkspaceEntry } from './api.js';
-import { IndexedDraftStorage, LocalTasks, type Draft, type DraftStorage } from './local.js';
+import { AuditTimeline } from './audit-timeline.js';
+import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
+import { ContentCache } from './content-cache.js';
+import {
+  IndexedDraftStorage,
+  LocalTasks,
+  retryWindowPassed,
+  uploadCommand,
+  type Context,
+  type Draft,
+  type DraftStorage,
+  type PendingUpload
+} from './local.js';
 import { WorkspaceFeed, type WorkspacePresenceChange } from './workspace-feed.js';
 
+/** 尚未得到确认的云端请求：所属团队、原请求（含幂等键）与首次发出的时间。 */
+export interface PendingRequest {
+  workspace: WorkspaceEntry;
+  command: Command;
+  createdAt: number;
+}
+
 /**
- * 协作界面的状态与动作中枢：持有认证会话、团队与服务端快照、本机任务草稿，界面监听 `change` 事件重绘。
+ * 协作界面的状态与动作中枢：持有认证会话、团队与服务端摘要、本机任务草稿，界面监听 `change` 事件重绘。
+ * 摘要不含提交元数据，也不含提交、候选与共享数据的记录和完整审计；这些内容按需读取并缓存（提交历史按分支分页），
+ * 同步读取入口未命中时返回 undefined 并在后台加载，加载完成后触发 `change`。
  * 所有云端变更都以带幂等键的命令按队列串行提交；账号、团队或任务上下文切换后，在途请求的结果会被丢弃。
+ * 超过自动重试期限（比服务端回执保留期早一天）仍未确认的请求不再自动重发，交给用户确认或放弃。
  */
 export class CollaborationController extends EventTarget {
   private generation = 0;
@@ -18,6 +53,43 @@ export class CollaborationController extends EventTarget {
   private unsubscribe?: () => void;
   private checkpoint?: () => Promise<void>;
   private readonly channel = new BroadcastChannel('admin-collaboration-session');
+  /** 提交不可变，按 ID 缓存；只在切换团队或锁定时丢弃。 */
+  private readonly commits = new ContentCache<CommitContent>(
+    async id => this.api.commit(this.activeWorkspace(), id),
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
+  /** 候选不可变，按 ID 缓存；只在切换团队或锁定时丢弃。 */
+  private readonly candidates = new ContentCache<Candidate>(
+    async id => this.api.candidate(this.activeWorkspace(), id),
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
+  /** 共享数据按摘要的头提交缓存，头变化即丢弃。 */
+  private readonly shared = new ContentCache<SharedRecords>(
+    head => this.fetchShared(head),
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
+  /** 数据模式清单按版本只追加、不可修改，按版本缓存；只在切换团队或锁定时丢弃（版本号只在一个工作区内有意义）。 */
+  private readonly schemas = new ContentCache<SchemaManifest>(
+    async version => this.api.schema(this.activeWorkspace(), Number(version)),
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
+  /** 讨论线程的处理历史，工作区修订号变化即丢弃。 */
+  private readonly threads = new ContentCache<Audit[]>(
+    threadId => this.fetchThreadEvents(threadId),
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
+  /** 提交历史按分支与头提交分页缓存：头变化即从第一页重读。 */
+  private readonly history = new CommitHistory(
+    (branch, before) => this.fetchHistory(branch, before),
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
+  private readonly timeline = new AuditTimeline();
   /** 本机任务草稿：按账号与团队隔离，退出或会话失效时锁定。 */
   readonly local: LocalTasks;
   /** 携带当前会话令牌的 HTTP 客户端。 */
@@ -30,8 +102,8 @@ export class CollaborationController extends EventTarget {
   workspaces: WorkspaceEntry[] = [];
   /** 当前选中的团队与应用。 */
   workspace: WorkspaceEntry | null = null;
-  /** 当前工作区的服务端快照；尚未选择团队或处于离线任务模式时为 null。 */
-  snapshot: WorkspaceSnapshot | null = null;
+  /** 当前工作区的服务端摘要；尚未选择团队或处于离线任务模式时为 null。 */
+  snapshot: WorkspaceSummary | null = null;
   /** 当前打开的本机任务草稿。 */
   draft: Draft | null = null;
   /** 离线冷启动时按缓存授权恢复出的可解锁草稿。 */
@@ -157,14 +229,15 @@ export class CollaborationController extends EventTarget {
     if (error) throw error;
     await this.acceptSession(data.session);
   }
-  /** 切换到指定团队：拉取快照并启动实时订阅。 */
+  /** 切换到指定团队：拉取摘要并启动实时订阅，丢弃上一个团队的已加载内容。 */
   async selectWorkspace(workspace: WorkspaceEntry): Promise<void> {
     const epoch = ++this.generation;
     this.feed?.stop();
     const data = await this.current(this.api.snapshot(workspace), epoch);
     if (epoch !== this.generation) return;
     this.workspace = workspace;
-    this.snapshot = data;
+    this.resetContents();
+    this.adopt(data);
     this.draft = null;
     this.feed?.start(workspace);
     this.changed();
@@ -181,7 +254,7 @@ export class CollaborationController extends EventTarget {
     await this.acceptSession(data.session);
     await this.refresh();
   }
-  /** 重新拉取当前快照；较旧的快照被丢弃，已打开任务的编辑权限被撤销时抛出 forbidden。 */
+  /** 重新拉取当前摘要；较旧的摘要被丢弃，已打开任务的编辑权限被撤销时抛出 forbidden。 */
   async refresh(): Promise<void> {
     if (!navigator.onLine) {
       this.online = false;
@@ -194,7 +267,7 @@ export class CollaborationController extends EventTarget {
     const data = await this.current(this.api.snapshot(workspace), epoch);
     if (epoch !== this.generation || workspace !== this.workspace) return;
     if (this.snapshot && data.revision < this.snapshot.revision) return;
-    this.snapshot = data;
+    this.adopt(data);
     this.online = true;
     if (this.draft) {
       const task = data.tasks.find(t => t.id === this.draft?.context.taskId);
@@ -207,14 +280,17 @@ export class CollaborationController extends EventTarget {
     }
     this.changed();
   }
-  /** 读取尚未得到确认的云端请求（刷新页面后仍保留在 sessionStorage）；记录损坏时清理并返回 null。 */
-  pending(): { workspace: WorkspaceEntry; command: Command } | null {
+  /**
+   * 读取尚未得到确认的云端请求（刷新页面后仍保留在 sessionStorage），含首次发出的时间；
+   * 记录损坏（含没有有效的首次发出时间）时清理并返回 null。
+   */
+  pending(): PendingRequest | null {
     if (!this.user) return null;
     const key = `admin-collaboration-pending:${this.user.id}`;
     const value = sessionStorage.getItem(key);
     if (!value) return null;
     try {
-      const pending = JSON.parse(value) as { workspace?: unknown; command?: unknown };
+      const pending = JSON.parse(value) as { workspace?: unknown; command?: unknown; createdAt?: unknown };
       const workspace = pending.workspace as Partial<WorkspaceEntry> | undefined;
       const command = pending.command as Partial<Command> | undefined;
       demand(
@@ -224,29 +300,39 @@ export class CollaborationController extends EventTarget {
           typeof workspace.name === 'string' &&
           !!command &&
           typeof command.type === 'string' &&
-          typeof command.operationId === 'string',
+          typeof command.operationId === 'string' &&
+          typeof pending.createdAt === 'number' &&
+          Number.isFinite(pending.createdAt),
         'invalid',
         '上次请求记录损坏，已清理'
       );
-      return { workspace: workspace as WorkspaceEntry, command: command as Command };
+      return { workspace: workspace as WorkspaceEntry, command: command as Command, createdAt: pending.createdAt };
     } catch {
       sessionStorage.removeItem(key);
       return null;
     }
   }
-  /** 用原幂等键确认或重试上次未得到确认的请求。 */
-  async retryPending(): Promise<void> {
+  /**
+   * 上次未确认的请求是否已超过自动重试期限（比服务端回执保留期早一天）：服务端可能已清理它的回执，
+   * 回执查不到时无法再判断它是否生效，不再自动重发，由用户选择重新发送或放弃。
+   */
+  pendingExpired(): boolean {
     const pending = this.pending();
-    demand(pending && this.user, 'missing', '没有待确认请求');
-    if (pending.command.type === 'accept_invite') {
-      await this.executeCommand(pending.command, pending.command.operationId, pending.workspace);
-      this.workspaces = await this.current(this.api.workspaces());
-      await this.selectWorkspace(pending.workspace);
-      return;
-    }
-    await this.selectWorkspace(pending.workspace);
-    await this.run(pending.command, pending.command.operationId);
-    if (pending.command.type === 'fork') await this.openTask(pending.command.id);
+    return !!pending && retryWindowPassed(pending.createdAt);
+  }
+  /** 用原幂等键确认或重试上次未得到确认的请求；已超过自动重试期限且查不到回执时不重发，抛出 `expired`。 */
+  async retryPending(): Promise<void> {
+    await this.replayPending(false);
+  }
+  /** 用户核对后确认重新发送上次请求：同 {@link CollaborationController.retryPending}，但不再检查自动重试期限。 */
+  async resendPending(): Promise<void> {
+    await this.replayPending(true);
+  }
+  /** 放弃上次未确认的请求：只清掉本机记录，不向服务端发送任何内容。 */
+  discardPending(): void {
+    demand(this.user, 'locked', '先登录并选择团队');
+    sessionStorage.removeItem(`admin-collaboration-pending:${this.user.id}`);
+    this.changed();
   }
   /**
    * 提交一条云端命令并返回结果。变更类命令按队列串行，先查回执再执行，同一幂等键不会重复生效；presence、read_notice、subscribe 不排队。
@@ -257,23 +343,7 @@ export class CollaborationController extends EventTarget {
     command: Omit<Command, 'operationId'> | Record<string, unknown>,
     operationId: string = crypto.randomUUID()
   ): Promise<Record<string, unknown>> {
-    if (['presence', 'read_notice', 'subscribe'].includes(String(command.type)))
-      return this.executeCommand(command, operationId);
-    const epoch = this.generation;
-    const previous = this.mutations?.epoch === epoch ? this.mutations.settled : Promise.resolve();
-    const queued = structuredClone(command);
-    const next = previous.then(() => {
-      demand(epoch === this.generation, 'cancelled', '上下文已切换');
-      return this.executeCommand(queued, operationId);
-    });
-    this.mutations = {
-      epoch,
-      settled: next.then(
-        () => undefined,
-        () => undefined
-      )
-    };
-    return next;
+    return this.enqueue(command, operationId, false);
   }
   /** 用邀请令牌加入团队并选中它。 */
   async acceptInvitation(teamId: string, appId: string, id: string, token: string): Promise<void> {
@@ -306,14 +376,10 @@ export class CollaborationController extends EventTarget {
       appId: this.workspace.appId,
       taskId: task.id
     };
+    const records = await this.current(this.recordsAt(task.head));
+    const schema = await this.current(this.loadSchema());
     const epoch = ++this.generation;
-    const draft = await this.local.openVerified(
-      context,
-      task.name,
-      task.base,
-      task.head,
-      task.head ? this.snapshot.commits[task.head].records : {}
-    );
+    const draft = await this.local.openVerified(context, task.name, task.base, task.head, records, schema);
     demand(epoch === this.generation, 'cancelled', '上下文已切换');
     this.draft = draft;
     this.changed();
@@ -326,6 +392,7 @@ export class CollaborationController extends EventTarget {
     const restored = await this.current(this.local.read(draft.context), epoch);
     this.draft = restored ?? null;
     this.snapshot = null;
+    this.resetContents();
     this.workspace = { ...draft.context, name: draft.context.teamId };
     this.changed();
   }
@@ -339,16 +406,28 @@ export class CollaborationController extends EventTarget {
     this.message = '已保存到本机，尚未同步';
     this.changed();
   }
-  /** 把本机改动形成提交并上传；`unsaved` 为 true（仍有未保存输入）时拒绝，离线时只排队。 */
-  async sync(unsaved: boolean): Promise<void> {
+  /**
+   * 把本机改动形成提交并上传；`unsaved` 为 true（仍有未保存输入）时拒绝，离线时只排队。
+   * 队首待上传提交已超过自动重试期限时不再自动发送（见 {@link CollaborationController.uploadExpired}），
+   * 用户核对远端版本后以 `confirmExpired` 为 true 再同步，才按原幂等键与原提交发送。
+   */
+  async sync(unsaved: boolean, confirmExpired = false): Promise<void> {
     if (this.syncing) return;
     this.syncing = true;
     try {
-      await this.current(this.upload(unsaved));
+      await this.current(this.upload(unsaved, confirmExpired));
     } finally {
       this.syncing = false;
       this.changed();
     }
+  }
+  /**
+   * 当前草稿的队首待上传提交是否已超过自动重试期限（比服务端回执保留期早一天）：服务端可能已清理回执，
+   * 同步时先核对远端任务头，确认不了就交给用户确认后再发送。
+   */
+  uploadExpired(): boolean {
+    const first = this.draft?.queue[0];
+    return !!first && retryWindowPassed(first.createdAt);
   }
   /** 把本机提交另存为新任务并打开；原任务与 PR 保持原远端版本。 */
   async fork(name: string, unsaved: boolean): Promise<void> {
@@ -391,6 +470,7 @@ export class CollaborationController extends EventTarget {
     localStorage.removeItem(`admin-collaboration-grant:${this.base}`);
     this.user = null;
     this.snapshot = null;
+    this.resetContents();
     this.draft = null;
     this.workspace = null;
     this.offlineDrafts = [];
@@ -413,8 +493,8 @@ export class CollaborationController extends EventTarget {
     const epoch = this.generation;
     await this.current(this.refresh(), epoch);
     const task = this.snapshot?.tasks.find(value => value.id === context.taskId);
-    demand(task && this.snapshot, 'missing', '任务不存在');
-    const records = task.head ? this.snapshot.commits[task.head].records : {};
+    demand(task, 'missing', '任务不存在');
+    const records = await this.current(this.recordsAt(task.head), epoch);
     const draft = await this.current(this.local.fastForward(context, task.head, records, unsaved), epoch);
     this.draft = draft;
     this.changed();
@@ -425,20 +505,221 @@ export class CollaborationController extends EventTarget {
     this.generation++;
     this.authGeneration++;
     this.feed?.stop();
+    this.resetContents();
     this.local.dispose();
     this.unsubscribe?.();
     this.channel.close();
   }
+  /** 读取提交内容（同步）：命中返回；未命中返回 undefined 并在后台加载，加载完成后触发 `change`。 */
+  commitContent(id: string): CommitContent | undefined {
+    return this.commits.peek(id);
+  }
+  /** 读取合并候选的内容（同步），语义同 {@link CollaborationController.commitContent}。 */
+  candidateContent(id: string): Candidate | undefined {
+    return this.candidates.peek(id);
+  }
+  /**
+   * 读取共享分支的记录（同步）：按摘要的头缓存，头变化后重新读取；空分支没有记录，直接返回空记录。
+   * 未命中时返回 undefined 并在后台加载。
+   */
+  sharedRecords(): Records | undefined {
+    const head = this.snapshot?.head;
+    if (head === undefined) return undefined;
+    return head === null ? {} : this.shared.peek(head)?.records;
+  }
+  /**
+   * 读取当前要用的数据模式清单（同步）：联网时取摘要里的当前版本（按版本缓存，未命中返回 undefined 并在后台加载）；
+   * 离线打开任务时没有摘要，取草稿里存着的清单。
+   */
+  schema(): SchemaManifest | undefined {
+    if (!this.snapshot) return this.draft?.schema;
+    return this.schemas.peek(String(this.snapshot.schemaVersion));
+  }
+  /** 等待当前工作区的数据模式清单加载完成（摘要里的当前版本）。 */
+  loadSchema(): Promise<SchemaManifest> {
+    demand(this.snapshot, 'missing', '先选择团队');
+    return this.schemas.load(String(this.snapshot.schemaVersion));
+  }
+  /** 读取讨论线程的处理历史（同步，时间正序）；工作区修订号变化后重新读取。 */
+  threadEvents(threadId: string): Audit[] | undefined {
+    return this.threads.peek(threadId);
+  }
+  /**
+   * 读取一条分支的提交历史（同步，从新到旧）：共享分支以摘要的 `head` 为头，PR 以其来源任务在摘要里的头为头；
+   * 头变化后从第一页重新读取。空分支或任务在起点之后还没有提交时直接返回空列表；
+   * 未命中返回 undefined 并在后台读第一页，读完触发 `change`。还没有摘要或 PR 不在摘要里时返回 undefined。
+   */
+  commitHistory(branch: HistoryBranch): HistoryView | undefined {
+    const head = this.historyHead(branch);
+    return head === undefined ? undefined : this.history.peek(branch, head);
+  }
+  /** 读取分支历史的下一页并接在已加载的提交后面；读取期间头变化或团队切换时丢弃这一页。失败时抛出，由用户操作再试。 */
+  async loadEarlierCommits(branch: HistoryBranch): Promise<void> {
+    const head = this.historyHead(branch);
+    if (head) await this.history.loadEarlier(branch, head);
+  }
+  /** 等待提交内容加载完成；失败时抛出，用户操作可以再试。 */
+  loadCommit(id: string): Promise<CommitContent> {
+    return this.commits.load(id);
+  }
+  /** 等待合并候选内容加载完成；失败时抛出，用户操作可以再试。 */
+  loadCandidate(id: string): Promise<Candidate> {
+    return this.candidates.load(id);
+  }
+  /** 等待共享分支的记录加载完成；空分支没有记录，直接返回空记录。 */
+  async loadSharedRecords(): Promise<Records> {
+    demand(this.snapshot, 'missing', '先选择团队');
+    const head = this.snapshot.head;
+    return head === null ? {} : (await this.shared.load(head)).records;
+  }
+  /** 审计时间线：摘要里最近的事件加上已加载的更早事件，时间正序。 */
+  auditEvents(): readonly Audit[] {
+    return this.timeline.events;
+  }
+  /** 还有更早的审计事件没有加载。 */
+  hasEarlierAudit(): boolean {
+    return this.timeline.hasEarlier;
+  }
+  /** 加载更早的一页审计事件并接到时间线最前面；期间时间线已被重置或重新开始则丢弃这一页。 */
+  async loadEarlierAudit(): Promise<void> {
+    const cursor = this.timeline.cursor;
+    demand(cursor !== undefined, 'missing', '先选择团队');
+    const page = await this.current(this.api.audit(this.activeWorkspace(), { before: cursor }));
+    if (this.timeline.prepend(cursor, page.events)) this.changed();
+  }
+  /** 接受一份新摘要：头提交变化则丢弃共享数据，修订号变化则丢弃讨论历史，并让失败过的内容在下次读取时重试。 */
+  private adopt(data: WorkspaceSummary): void {
+    const previous = this.snapshot;
+    if (previous?.head !== data.head) this.shared.reset();
+    if (previous?.revision !== data.revision) this.threads.reset();
+    for (const cache of [this.commits, this.candidates, this.shared, this.threads, this.history, this.schemas])
+      cache.retry();
+    this.snapshot = data;
+    this.timeline.accept(data.audit, data.auditCount);
+  }
+  /** 丢弃全部已加载内容并使进行中的加载失效，用于切换团队、离线任务、锁定与释放。 */
+  private resetContents(): void {
+    this.commits.reset();
+    this.candidates.reset();
+    this.shared.reset();
+    this.schemas.reset();
+    this.threads.reset();
+    this.history.reset();
+    this.timeline.reset();
+  }
+  /**
+   * 分支历史的头：共享分支取摘要的 `head`；PR 取其来源任务的头，任务在起点之后还没有提交（头就是起点）时为 null。
+   * 还没有摘要、或 PR 与任务不在摘要里时为 undefined。
+   */
+  private historyHead(branch: HistoryBranch): string | null | undefined {
+    const data = this.snapshot;
+    if (!data) return undefined;
+    if (!('prId' in branch)) return data.head;
+    const pr = data.prs.find(item => item.id === branch.prId);
+    const task = pr && data.tasks.find(item => item.id === pr.taskId);
+    if (!task) return undefined;
+    return task.head === task.base ? null : task.head;
+  }
+  /** 重放上次未确认的请求；`confirmed` 表示用户已核对并确认重发，不再检查自动重试期限。 */
+  private async replayPending(confirmed: boolean): Promise<void> {
+    const pending = this.pending();
+    demand(pending && this.user, 'missing', '没有待确认请求');
+    if (pending.command.type === 'accept_invite') {
+      await this.executeCommand(pending.command, pending.command.operationId, pending.workspace, confirmed);
+      this.workspaces = await this.current(this.api.workspaces());
+      await this.selectWorkspace(pending.workspace);
+      return;
+    }
+    await this.selectWorkspace(pending.workspace);
+    await this.enqueue(pending.command, pending.command.operationId, confirmed);
+    if (pending.command.type === 'fork') await this.openTask(pending.command.id);
+  }
+  /** 变更类命令进入串行队列，presence、read_notice、subscribe 直接执行；`confirmed` 的含义同 executeCommand。 */
+  private enqueue(
+    command: Omit<Command, 'operationId'> | Record<string, unknown>,
+    operationId: string,
+    confirmed: boolean
+  ): Promise<Record<string, unknown>> {
+    if (['presence', 'read_notice', 'subscribe'].includes(String(command.type)))
+      return this.executeCommand(command, operationId);
+    const epoch = this.generation;
+    const previous = this.mutations?.epoch === epoch ? this.mutations.settled : Promise.resolve();
+    const queued = structuredClone(command);
+    const next = previous.then(() => {
+      demand(epoch === this.generation, 'cancelled', '上下文已切换');
+      return this.executeCommand(queued, operationId, undefined, confirmed);
+    });
+    this.mutations = {
+      epoch,
+      settled: next.then(
+        () => undefined,
+        () => undefined
+      )
+    };
+    return next;
+  }
+  private activeWorkspace(): WorkspaceEntry {
+    demand(this.workspace, 'missing', '先选择团队');
+    return this.workspace;
+  }
+  /** 提交头对应的记录：还没有提交时是空记录，否则等待提交内容加载完成。 */
+  private async recordsAt(head: string | null): Promise<Records> {
+    return head === null ? {} : (await this.loadCommit(head)).records;
+  }
+  /**
+   * 读取分支历史的一页。第一页必须从摘要里的头开始：读摘要之后分支又前进了，服务端给的就是更新的历史，
+   * 与缓存键（摘要的头）对不上，按「版本已变化」处理，不显示也不提示，等下一次刷新换到新头后再读。
+   */
+  private async fetchHistory(branch: HistoryBranch, before: string | undefined): Promise<CommitPage> {
+    const head = this.historyHead(branch);
+    const page = await this.api.history(
+      this.activeWorkspace(),
+      before === undefined ? { ...branch } : { ...branch, before }
+    );
+    demand(before !== undefined || page.commits[0]?.id === head, 'stale', '版本已变化，请刷新后重试');
+    return page;
+  }
+  /** 读取共享记录；服务端返回的头已不是摘要的头时按「版本已变化」处理，等下一次刷新后再读。 */
+  private async fetchShared(head: string): Promise<SharedRecords> {
+    const content = await this.api.records(this.activeWorkspace());
+    demand(content.head === head, 'stale', '版本已变化，请刷新后重试');
+    return content;
+  }
+  /** 读取讨论线程的全部处理事件：逐页向前读到头，再翻成时间正序。 */
+  private async fetchThreadEvents(threadId: string): Promise<Audit[]> {
+    const workspace = this.activeWorkspace();
+    const limit = auditPageSize.maximum;
+    let page = await this.api.audit(workspace, { threadId, limit });
+    const newestFirst = [...page.events];
+    while (page.nextBefore) {
+      page = await this.api.audit(workspace, { threadId, limit, before: page.nextBefore });
+      newestFirst.push(...page.events);
+    }
+    return newestFirst.reverse();
+  }
+  /** 后台加载内容失败：版本已变化会随下一次刷新自动恢复，不提示；其余按统一的失败路径处理。 */
+  private contentFailed(error: unknown): void {
+    if (error instanceof CollaborationError && error.code === 'stale') return;
+    void this.failure(error);
+  }
+  /**
+   * 执行一条命令：变更类命令先把原请求与首次发出时间记进 sessionStorage，查回执，已接受就用回执结果，否则发送。
+   * 回执查不到、且这个请求已超过自动重试期限时，服务端可能已清理回执，重发可能让它生效两次（例如重复评论），
+   * 所以不再自动发送，保留记录并抛出 `expired`，由用户核对后选择重新发送（`confirmed` 为 true）或放弃。
+   */
   private async executeCommand(
     command: Omit<Command, 'operationId'> | Record<string, unknown>,
     operationId: string,
-    workspaceOverride?: WorkspaceEntry
+    workspaceOverride?: WorkspaceEntry,
+    confirmed = false
   ): Promise<Record<string, unknown>> {
     demand((workspaceOverride ?? this.workspace) && this.user, 'locked', '先登录并选择团队');
     const workspace = workspaceOverride ?? this.workspace!;
     const epoch = this.generation;
     const request = { ...command, operationId } as Command;
     const durable = !['presence', 'read_notice', 'subscribe'].includes(request.type);
+    // 回执接口要求成员读权限；接受邀请时用户还不是成员，只能直接重发，由服务端按 operationId 幂等返回原结果
+    const readsReceipt = durable && request.type !== 'accept_invite';
     const key = `admin-collaboration-pending:${this.user.id}`;
     const previous = this.pending();
     demand(
@@ -446,16 +727,23 @@ export class CollaborationController extends EventTarget {
       'pending',
       '先确认或重试上次请求，再执行新的云端变更'
     );
-    if (durable) sessionStorage.setItem(key, JSON.stringify({ workspace, command: request }));
+    // 重试同一请求时沿用首次发出的时间，自动重试期限从第一次发出算起
+    const createdAt = previous?.command.operationId === operationId ? previous.createdAt : Date.now();
+    if (durable) sessionStorage.setItem(key, JSON.stringify({ workspace, command: request, createdAt }));
     let acknowledged = false;
     try {
-      const receipt = durable ? await this.api.receipt(workspace, operationId) : { status: 'unknown' };
+      const receipt = readsReceipt ? await this.api.receipt(workspace, operationId) : { status: 'unknown' };
       demand(epoch === this.generation, 'cancelled', '上下文已切换');
       let result: Record<string, unknown>;
       if (receipt.status === 'accepted' && 'value' in receipt) {
         acknowledged = true;
         result = receipt.value!;
       } else {
+        demand(
+          confirmed || !retryWindowPassed(createdAt),
+          'expired',
+          '上次请求已超过回执保留期，无法确认是否已生效，请核对团队状态后重新发送或放弃'
+        );
         result = await this.api.command(workspace, request);
         acknowledged = true;
       }
@@ -467,10 +755,11 @@ export class CollaborationController extends EventTarget {
       return result;
     } catch (error) {
       demand(epoch === this.generation, 'cancelled', '上下文已切换');
+      // 结果不确定、已取消或因超过自动重试期限而没有发送的请求保留记录，留给用户确认
       if (
         durable &&
         error instanceof CollaborationError &&
-        !['internal', 'uncertain', 'cancelled'].includes(error.code) &&
+        !['internal', 'uncertain', 'cancelled', 'expired'].includes(error.code) &&
         !acknowledged
       )
         sessionStorage.removeItem(key);
@@ -579,18 +868,12 @@ export class CollaborationController extends EventTarget {
     };
     const head = command.commits.at(-1)?.id;
     demand(head, 'invalid', '分叉回执缺少版本');
-    await this.current(
-      this.local.openVerified(
-        context,
-        task.name,
-        task.base,
-        task.head,
-        task.head ? this.snapshot.commits[task.head].records : {}
-      )
-    );
+    const records = await this.current(this.recordsAt(task.head));
+    const schema = await this.current(this.loadSchema());
+    await this.current(this.local.openVerified(context, task.name, task.base, task.head, records, schema));
     await this.current(this.local.archiveFork(context, command.id, head));
   }
-  private async upload(unsaved: boolean): Promise<void> {
+  private async upload(unsaved: boolean, confirmExpired: boolean): Promise<void> {
     demand(this.draft && this.workspace, 'missing', '先打开任务');
     const context = this.draft.context;
     const workspace = this.workspace;
@@ -614,7 +897,7 @@ export class CollaborationController extends EventTarget {
       const result =
         receipt.status === 'accepted' ?
           receipt.value!
-        : await this.api.command(workspace, { type: 'upload', taskId: context.taskId, ...pending });
+        : await this.sendUpload(workspace, context, uploading.queue, confirmExpired);
       demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
       demand(typeof result['head'] === 'string', 'invalid', '同步回执缺少版本');
       const acknowledged = await this.current(
@@ -628,5 +911,27 @@ export class CollaborationController extends EventTarget {
     await this.current(this.refresh(), viewEpoch);
     this.message = '当前提交已同步；后续编辑仍需另行同步';
     this.changed();
+  }
+  /**
+   * 发送队首的上传（回执已查不到）。条目未超过自动重试期限、或用户已确认时，按原幂等键与原提交发送。
+   * 已超过期限且未确认时不再自动发送：刚刷新的摘要里任务头已是队列中某个条目（含队首）的最后一个提交，
+   * 说明队首早已被接受（提交按 ID 去重，不会重复建提交），直接按已接受处理；否则抛出 `expired` 交给用户确认。
+   */
+  private async sendUpload(
+    workspace: WorkspaceEntry,
+    context: Context,
+    queue: readonly PendingUpload[],
+    confirmed: boolean
+  ): Promise<Record<string, unknown>> {
+    const [first] = queue;
+    if (confirmed || !retryWindowPassed(first.createdAt))
+      return this.api.command(workspace, uploadCommand(context.taskId, first));
+    const remote = this.snapshot?.tasks.find(task => task.id === context.taskId)?.head;
+    demand(
+      typeof remote === 'string' && queue.some(item => item.commits.at(-1)?.id === remote),
+      'expired',
+      '待上传提交已超过回执保留期，请核对远端版本后确认同步'
+    );
+    return { taskId: context.taskId, head: first.commits.at(-1)?.id };
   }
 }

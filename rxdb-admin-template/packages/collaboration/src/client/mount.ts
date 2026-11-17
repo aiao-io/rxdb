@@ -1,11 +1,14 @@
-import type { Records } from '../model.js';
-import { checkRecords } from '../records.js';
+import { checkRecords } from '../checks.js';
+import type { Records, SchemaManifest } from '../model.js';
 import { adminView } from './admin-view.js';
 import { CollaborationController } from './controller.js';
+import type { Disclosures } from './disclosure.js';
 import { TaskEditor, readOnlyRecords } from './editor.js';
-import { button, element, input, row, section } from './elements.js';
+import { button, element, input, loading, row, section } from './elements.js';
 import { FormDrafts } from './form-drafts.js';
+import { historyView } from './history-view.js';
 import { carriesInvitation, parseInvitationLink } from './invitation-link.js';
+import { useLabels, type CollaborationLabels } from './labels.js';
 import { prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { tx, useTranslation, type Translate } from './translate.js';
@@ -17,8 +20,13 @@ export interface CollaborationOptions {
   translate?: Translate;
   /** 订阅应用的语言切换，收到通知后重新渲染；返回取消订阅函数，卸载界面时调用。 */
   subscribeLanguage?: (listener: () => void) => () => void;
-  /** 读取匿名本机库里的全部资产记录，供「预览匿名数据导入」使用；不传则不显示该入口。只读取，不修改匿名库。 */
-  importAnonymous?: () => Promise<Records>;
+  /**
+   * 读取匿名本机库里属于工作区数据模式清单的全部记录，供「预览匿名数据导入」使用；不传则不显示该入口。
+   * `schema` 是当前工作区的清单（决定读哪些实体与字段）。只读取，不修改匿名库。
+   */
+  importAnonymous?: (schema: SchemaManifest) => Promise<Records>;
+  /** 实体与字段在协作界面上的标签（中文原文，经词条表翻译）；不传则实体显示实体名、字段显示清单里声明的显示名。 */
+  labels?: CollaborationLabels;
 }
 
 /**
@@ -29,6 +37,7 @@ export interface CollaborationOptions {
  */
 export function mountCollaboration(host: HTMLElement, options: CollaborationOptions = {}): () => void {
   useTranslation(options.translate);
+  useLabels(options.labels);
   const controller = new CollaborationController(options.apiBase);
   const formDrafts = new FormDrafts(host);
   host.addEventListener('input', formDrafts.remember);
@@ -55,7 +64,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   };
   const editor = new TaskEditor(controller, perform, render);
   const unregisterCheckpoint = controller.registerCheckpoint(() => editor.checkpoint());
-  const prs = new PullRequestView(controller, perform, render);
+  const disclosures: Disclosures = { isOpen: key => formDrafts.isOpen(key), reveal: render };
+  const prs = new PullRequestView(controller, perform, render, disclosures);
   const change = () => {
     if (!controller.user) editor.clear();
     if (
@@ -122,6 +132,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }, 15000);
   function renderPage() {
     formDrafts.rememberDisclosures();
+    const disclosure = formDrafts.focusedDisclosure();
     const active = document.activeElement instanceof HTMLInputElement ? document.activeElement : null;
     const focusLabel = active?.getAttribute('aria-label');
     const recordId = active?.dataset['recordId'];
@@ -159,11 +170,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     host.append(workspacesView(), invitationView());
     if (controller.workspace && controller.online)
       host.append(button('刷新团队状态', () => perform(() => controller.refresh())));
-    if (controller.pending()) host.append(button('确认或重试上次请求', () => perform(() => controller.retryPending())));
+    if (controller.pending()) host.append(pendingView());
     if (controller.snapshot) host.append(workspaceView());
     if (controller.draft) host.append(editor.view());
     if (controller.snapshot) {
-      host.append(prs.view(), historyView(), notificationsView());
+      host.append(prs.view(), historyView(controller, perform, editor, disclosures), notificationsView());
       if (controller.snapshot.members.find(m => m.id === controller.user?.id)?.permissions.includes('manage'))
         host.append(adminView(controller, perform));
     }
@@ -182,6 +193,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId])
     );
     if (focusLabel) restoreFocus(focusLabel, recordId, selection ?? null);
+    if (disclosure) formDrafts.focusDisclosure(disclosure);
   }
   function restoreFocus(label: string, recordId: string | undefined, selection: number | null) {
     const candidates = host.querySelectorAll<HTMLInputElement>('input[aria-label]');
@@ -244,6 +256,21 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       view.append(element('p', '暂无可访问团队，请接受邀请。登录不会自动成为管理员。'));
     return view;
   }
+  /**
+   * 上次未确认的请求：还在自动重试期限内时按原幂等键确认或重试；超过期限后回执可能已被服务端清理，
+   * 无法再确认它是否生效，说明原因并由用户选择重新发送或放弃。
+   */
+  function pendingView() {
+    if (!controller.pendingExpired())
+      return button('确认或重试上次请求', () => perform(() => controller.retryPending()));
+    const view = row();
+    view.append(
+      element('p', '上次请求已超过回执保留期，无法确认是否已生效，请核对团队状态后重新发送或放弃', 'text-sm'),
+      button('重新发送上次请求', () => perform(() => controller.resendPending())),
+      button('放弃上次请求', () => perform(async () => controller.discardPending()))
+    );
+    return view;
+  }
   function invitationView() {
     const view = element('details');
     view.dataset['disclosureKey'] = 'invitation';
@@ -265,9 +292,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function workspaceView() {
     const data = controller.snapshot!;
     const view = section(tx('共享数据 · {v0}', { v0: data.name }));
+    const shared = controller.sharedRecords();
+    const schema = controller.schema();
     view.append(
       element('p', tx('共享版本：{v0} · 默认只读', { v0: data.head ?? tx('空分支') }), 'text-sm break-all'),
-      readOnlyRecords(data.records)
+      shared && schema ? readOnlyRecords(shared, schema) : loading()
     );
     const member = data.members.find(m => m.id === controller.user?.id);
     if (!member?.permissions.includes('edit')) return view;
@@ -300,13 +329,15 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     return view;
   }
   async function importPreview() {
-    const records = await options.importAnonymous!();
+    const schema = await controller.loadSchema();
+    const records = await options.importAnonymous!(schema);
+    const shared = await controller.loadSharedRecords();
     const data = controller.snapshot!;
     const dialog = element('dialog', '', 'modal');
     const content = element('div', '', 'modal-box max-w-4xl space-y-4');
     const name = input('导入任务名称', '导入本机资产');
-    const collisions = Object.keys(records).filter(id => Object.hasOwn(data.records, id));
-    const checks = checkRecords({ ...data.records, ...records });
+    const collisions = Object.keys(records).filter(id => Object.hasOwn(shared, id));
+    const checks = checkRecords(schema, { ...shared, ...records });
     content.append(
       element('p', tx('同 ID 记录：{v0}；完整性或唯一性冲突：{v1}', { v0: collisions.length, v1: checks.length }))
     );
@@ -319,7 +350,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         'font-semibold'
       ),
       element('p', '原匿名库保持原样；导入不会直接同步或修改共享数据。'),
-      readOnlyRecords(records),
+      readOnlyRecords(records, schema),
       name.wrapper
     );
     content.append(
@@ -341,45 +372,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     dialog.append(content);
     document.body.append(dialog);
     dialog.showModal();
-  }
-  function historyView() {
-    const data = controller.snapshot!;
-    const view = section('历史与审计');
-    const timeline = element('details');
-    timeline.dataset['disclosureKey'] = 'audit';
-    timeline.append(element('summary', tx('{v0} 条审计事件', { v0: data.audit.length })));
-    data.audit.forEach(event =>
-      timeline.append(
-        element(
-          'p',
-          `${new Date(event.at).toLocaleString()} · ${event.actorId} · ${event.action} · ${JSON.stringify(event.details)}`,
-          'text-xs break-all'
-        )
-      )
-    );
-    view.append(timeline);
-    for (const commit of Object.values(data.commits)) {
-      const item = element('details');
-      item.dataset['disclosureKey'] = `shared-commit:${commit.id}`;
-      item.append(
-        element('summary', `${commit.message} · ${commit.authorId} · ${commit.id}`),
-        element('p', tx('父提交：{v0}', { v0: commit.parent ?? tx('空') }), 'text-xs'),
-        readOnlyRecords(commit.records)
-      );
-      if (data.members.find(m => m.id === controller.user?.id)?.permissions.includes('edit'))
-        item.append(
-          button('从此版本创建恢复草稿', () =>
-            perform(async () => {
-              if (editor.dirty) throw new Error('先保存当前输入');
-              await controller.createTask(tx('恢复 {v0}', { v0: commit.message }));
-              await controller.save(commit.records);
-              editor.clear();
-            })
-          )
-        );
-      view.append(item);
-    }
-    return view;
   }
   function notificationsView() {
     const data = controller.snapshot!;

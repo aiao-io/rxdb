@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { diffRecords } from '../src/changes.js';
+import { sealCommit } from '../src/commit.js';
+import type { CommitContent, Records } from '../src/model.js';
 import type { WorkspaceSnapshot } from '../src/server/engine.js';
 interface Account {
   id: string;
@@ -51,6 +54,22 @@ async function state(page: Page, workspace: { teamId: string; appId: string }) {
   expect(response.status).toBe(200);
   return response.body as unknown as WorkspaceSnapshot;
 }
+/** 读取一个提交的元数据与内容：提交元数据已不在摘要里，经 `GET .../commits/:id` 读取。 */
+async function commitOf(page: Page, workspace: { teamId: string; appId: string }, id: string) {
+  const body = await page.evaluate(
+    async ({ workspace, id }) => {
+      const key = Object.keys(localStorage).find(key => key.startsWith('admin-collaboration-auth:'));
+      if (!key) throw new Error('Missing authenticated test session');
+      const session = JSON.parse(localStorage.getItem(key)!) as { access_token: string };
+      const path = `/collaboration-api/workspaces/${workspace.teamId}/${workspace.appId}/commits/${encodeURIComponent(id)}`;
+      const response = await fetch(path, { headers: { Authorization: `Bearer ${session.access_token}` } });
+      if (!response.ok) throw new Error(`Reading commit ${id} failed with ${response.status}`);
+      return (await response.json()) as Record<string, unknown>;
+    },
+    { workspace, id }
+  );
+  return body as unknown as CommitContent;
+}
 /** 邀请令牌只放在 URL fragment（`#join=<转义后的 JSON>`），不进查询参数，避免落入代理日志与 Referer。 */
 function invitationLink(baseURL: string | undefined, fixture: Fixture, id = fixture.invitation, token = fixture.token) {
   const link = new URL('/collaboration', baseURL);
@@ -68,6 +87,8 @@ async function accept(
   await page.getByText('接受团队邀请', { exact: true }).click();
   await page.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture, id, token));
   await page.getByRole('button', { name: '接受邀请', exact: true }).click();
+  // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员
+  await expect(page.getByText('邀请已接受', { exact: true })).toBeVisible();
 }
 test('真实身份、任务保存、离线同步、非作者审批和原子合并', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get('http://127.0.0.1:8309/__fixture')).json()) as Fixture;
@@ -222,7 +243,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   expect(otherHistory.head).toBe(finalHistory.head);
   expect(otherHistory.audit).toEqual(finalHistory.audit);
   expect(finalHistory.head).not.toBe(firstHistory.head);
-  expect(finalHistory.commits[finalHistory.head!].parent).toBe(firstHistory.head);
+  expect((await commitOf(page, fixture, finalHistory.head!)).parent).toBe(firstHistory.head);
   const merges = finalHistory.audit.filter(event => event.action === 'merge');
   expect(merges).toHaveLength(2);
   expect(
@@ -232,7 +253,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
     const candidate = finalHistory.candidates[pr.candidateId!];
     expect(candidate.actorId).toBe(fixture.admin.id);
     expect(candidate.policyVersion).toBe(finalHistory.policy.version);
-    expect(finalHistory.commits[candidate.source].authorId).toBe(fixture.admin.id);
+    expect((await commitOf(page, fixture, candidate.source)).authorId).toBe(fixture.admin.id);
     expect(
       merges.some(event => event.actorId === fixture.admin.id && JSON.stringify(event.details).includes(candidate.id))
     ).toBe(true);
@@ -446,7 +467,7 @@ test('跨设备分叉另存后可恢复原任务远端，两个版本均保留',
   const originalTask = forked.tasks.find(task => task.name === '双设备任务')!;
   expect(forkTask.originTaskId).toBe(originalTask.id);
   expect(forked.prs.find(pr => pr.title === '保留设备甲')?.taskId).toBe(forkTask.id);
-  expect(forked.commits[forkTask.head!].authorId).toBe(fixture.admin.id);
+  expect((await commitOf(page, fixture, forkTask.head!)).authorId).toBe(fixture.admin.id);
   expect(forkTask.head).not.toBe(originalTask.head);
   await otherContext.close();
 });
@@ -563,27 +584,28 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   const fixture = (await (await request.get('http://127.0.0.1:8309/__fixture')).json()) as Fixture;
   await login(page, fixture.admin);
   await page.getByRole('button', { name: fixture.name, exact: true }).click();
-  const prepare = async (id: string, head: string | null) => {
+  /** 以 `current`（共享头 `head` 时的记录）为起点，提交一份把分类改名为 `id` 的字段级变更，并带上内容指纹。 */
+  const prepare = async (id: string, head: string | null, current: Records) => {
     await act(page, fixture, { type: 'task', id, name: id, expectedHead: head });
     await act(page, fixture, {
       type: 'upload',
       taskId: id,
       expectedHead: head,
       commits: [
-        {
+        await sealCommit({
           id: `commit-${id}`,
           parent: head,
           authorId: fixture.admin.id,
           message: id,
-          records: { category: { entity: 'AssetCategory', fields: { name: id } } }
-        }
+          changes: diffRecords(current, { category: { entity: 'AssetCategory', fields: { name: id } } }, () => 'assets')
+        })
       ]
     });
     await act(page, fixture, { type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
     await act(page, fixture, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
     return act(page, fixture, { type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] });
   };
-  const candidate = await prepare('permission', null);
+  const candidate = await prepare('permission', null, {});
   await act(page, fixture, {
     type: 'thread',
     id: 'thread',
@@ -728,7 +750,9 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     ]
   });
   const before = await state(page, fixture);
-  const parallel = await prepare('parallel', before.head);
+  const parallel = await prepare('parallel', before.head, {
+    category: { entity: 'AssetCategory', fields: { name: 'permission' } }
+  });
   await other.getByRole('button', { name: '刷新团队状态', exact: true }).click();
   await other.getByRole('button', { name: 'parallel · review', exact: true }).click();
   await expect(other.getByLabel('审批阶段', { exact: true }).locator('option')).toHaveText(['两人会签']);
@@ -772,8 +796,12 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     active: false,
     expectedGeneration: generation++
   });
-  await other.getByRole('button', { name: '刷新团队状态', exact: true }).click();
-  await expect(other.getByRole('button', { name: '退出账号', exact: true })).toHaveCount(0);
+  // 撤权会写入版本通知，被撤权方经 Realtime 自动刷新后先一步锁定，刷新按钮随之消失；尚未锁定时再手动刷新
+  await expect(async () => {
+    const refresh = other.getByRole('button', { name: '刷新团队状态', exact: true });
+    if (await refresh.isVisible()) await refresh.click({ timeout: 1000 });
+    await expect(other.getByRole('button', { name: '退出账号', exact: true })).toHaveCount(0, { timeout: 1000 });
+  }).toPass({ timeout: 15000 });
   await expect(other.getByRole('heading', { name: '数据 PR', exact: true })).toHaveCount(0);
   expect((await api(other, fixture)).status).toBe(403);
   await context.close();

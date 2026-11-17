@@ -7,7 +7,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import pg from 'pg';
+import { parseSchemaManifest } from '../dist/server/schema.js';
 import { collaborationServer } from '../dist/server/server/http.js';
+import { applyMigrations, readMigrations } from '../dist/server/server/migrate.js';
 import { CollaborationRepository } from '../dist/server/server/repository.js';
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -32,9 +34,11 @@ const teams = [];
 const stackId =
   process.env['SUPABASE_CI_ID'] ?? createHash('sha256').update(path.resolve(root)).digest('hex').slice(0, 10);
 const stackDatabase = `rxdb-supabase-db-${stackId}`;
-const migration = await readFile(
-  path.join(root, 'rxdb-admin-template/supabase/migrations/202611160001_collaboration.sql'),
-  'utf8'
+// supabase/migrations 下的全部迁移，按文件名顺序；与迁移命令、集成测试、基准共用同一个读取函数
+const migrations = await readMigrations();
+// 产品的数据模式清单：每个测试工作区初始化时登记为第一个数据模式版本，与正式初始化相同
+const schema = parseSchemaManifest(
+  JSON.parse(await readFile(path.join(root, 'rxdb-admin-template/schema/collaboration-schema.json'), 'utf8'))
 );
 function liveSql(sql) {
   return new Promise((resolve, reject) => {
@@ -52,21 +56,38 @@ function liveSql(sql) {
     child.stdin.end(sql);
   });
 }
+/**
+ * 把临时库里这个工作区的治理行、成员读取权限与版本行同步到隔离 Supabase CI 数据库，
+ * 让 Realtime 按 RLS 向可读成员推送版本通知；业务数据不同步。
+ */
 async function publishVersion(teamId, appId) {
-  const { rows } = await pool.query('SELECT state FROM admin_private.workspaces WHERE team_id = $1 AND app_id = $2', [
-    teamId,
-    appId
-  ]);
-  const state = rows[0].state;
+  const { rows } = await pool.query(
+    `SELECT w.name,
+       (SELECT json_agg(json_build_object('id', m.user_id, 'email', m.email, 'permissions', m.permissions,
+          'generation', m.generation, 'active', m.active) ORDER BY m.seq)
+        FROM admin_private.memberships m WHERE m.team_id = w.team_id AND m.app_id = w.app_id) AS members,
+       v.revision, v.audit_count
+     FROM admin_private.workspaces w
+     JOIN public.admin_workspace_versions v ON v.team_id = w.team_id AND v.app_id = w.app_id
+     WHERE w.team_id = $1 AND w.app_id = $2`,
+    [teamId, appId]
+  );
   const marker = `$fixture_${randomUUID().replaceAll('-', '')}$`;
-  const data = `${marker}${JSON.stringify(state)}${marker}::jsonb`;
+  const data = `${marker}${JSON.stringify({ teamId, appId, ...rows[0] })}${marker}::jsonb`;
   await liveSql(`BEGIN;
-    INSERT INTO admin_private.workspaces(team_id, app_id, state) SELECT value->>'teamId', value->>'appId', '{}'::jsonb FROM (SELECT ${data} AS value) input ON CONFLICT DO NOTHING;
-    INSERT INTO admin_private.memberships(team_id, app_id, user_id, can_read)
-    SELECT state->>'teamId', state->>'appId', value->>'id', (value->>'active')::boolean AND (value->'permissions' ? 'read') FROM (SELECT ${data} AS state) input, jsonb_each(state->'members')
-    ON CONFLICT (team_id, app_id, user_id) DO UPDATE SET can_read = EXCLUDED.can_read;
-    INSERT INTO public.admin_workspace_versions(team_id, app_id, revision) SELECT value->>'teamId', value->>'appId', (value->>'revision')::bigint FROM (SELECT ${data} AS value) input
-    ON CONFLICT (team_id, app_id) DO UPDATE SET revision = EXCLUDED.revision;
+    INSERT INTO admin_private.workspaces(team_id, app_id, name)
+    SELECT value->>'teamId', value->>'appId', value->>'name' FROM (SELECT ${data} AS value) input ON CONFLICT DO NOTHING;
+    INSERT INTO admin_private.memberships(team_id, app_id, user_id, email, permissions, generation, active)
+    SELECT state->>'teamId', state->>'appId', member->>'id', member->>'email',
+      ARRAY(SELECT jsonb_array_elements_text(member->'permissions')), (member->>'generation')::integer,
+      (member->>'active')::boolean
+    FROM (SELECT ${data} AS state) input, jsonb_array_elements(state->'members') member
+    ON CONFLICT (team_id, app_id, user_id) DO UPDATE SET email = EXCLUDED.email, permissions = EXCLUDED.permissions,
+      generation = EXCLUDED.generation, active = EXCLUDED.active;
+    INSERT INTO public.admin_workspace_versions(team_id, app_id, revision, audit_count)
+    SELECT value->>'teamId', value->>'appId', (value->>'revision')::bigint, (value->>'audit_count')::bigint
+    FROM (SELECT ${data} AS value) input
+    ON CONFLICT (team_id, app_id) DO UPDATE SET revision = EXCLUDED.revision, audit_count = EXCLUDED.audit_count;
     COMMIT;`);
 }
 const servers = [];
@@ -98,7 +119,7 @@ process.once('SIGINT', () => {
   void stop().finally(() => process.exit());
 });
 try {
-  await liveSql(migration);
+  for (const migration of migrations) await liveSql(migration.sql);
   await exec('docker', [
     'run',
     '--rm',
@@ -123,9 +144,7 @@ try {
       await new Promise(resolve => setTimeout(resolve, 250));
     }
   }
-  await pool.query(
-    await readFile(path.join(root, 'rxdb-admin-template/supabase/migrations/202611160001_collaboration.sql'), 'utf8')
-  );
+  await applyMigrations(pool);
   const repository = new CollaborationRepository(pool);
   const operation = repository.operation.bind(repository);
   repository.operation = async (user, teamId, appId, command) => {
@@ -203,7 +222,7 @@ async function fixture(repository) {
   teams.push(teamId);
   const appId = 'assets';
   const name = `团队-${suffix.slice(0, 8)}`;
-  await repository.initialize({ teamId, appId, name, bootstrapKey: randomUUID(), admin });
+  await repository.initialize({ teamId, appId, name, bootstrapKey: randomUUID(), admin, schema });
   const invitation = randomUUID();
   const token = randomUUID();
   const tokenHash = createHash('sha256').update(token).digest('hex');
@@ -219,7 +238,7 @@ async function fixture(repository) {
   });
   const secondary = { teamId: randomUUID(), appId, name: `隔离团队-${suffix.slice(0, 8)}` };
   teams.push(secondary.teamId);
-  await repository.initialize({ ...secondary, bootstrapKey: randomUUID(), admin });
+  await repository.initialize({ ...secondary, bootstrapKey: randomUUID(), admin, schema });
   return { teamId, appId, name, admin, reviewer, secondReviewer, secondary, invitation, token };
 }
 async function serve(request, response, directory) {

@@ -1,5 +1,6 @@
-import { demand, permissions, type Command } from '../model.js';
-import { assertRecords } from '../records.js';
+import { demand, permissions, type AuditQuery, type Command, type HistoryQuery } from '../model.js';
+import { assertChanges } from '../records.js';
+import { parseSchemaManifest } from '../schema.js';
 type Rule = (value: unknown) => boolean;
 const text: Rule = value => typeof value === 'string' && value.length <= 10000;
 const label: Rule = value => text(value) && (value as string).trim().length > 0;
@@ -28,15 +29,18 @@ const object =
       Object.entries(rules).every(([key, rule]) => rule(record[key]))
     );
   };
+const fingerprint: Rule = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+/** 上传的提交：字段级变更与客户端计算的内容指纹；合并关联只由服务端在合并时写入，不接受客户端提供。 */
 const commit: Rule = object({
   id,
   parent: nullableId,
   authorId: id,
   message: label,
-  records: value => {
-    assertRecords(value);
+  changes: value => {
+    assertChanges(value);
     return true;
-  }
+  },
+  fingerprint
 });
 const stage = object({ id, name: label, minimum: integer, reviewers: list(id), after: list(id) });
 const resolution: Rule = value => {
@@ -62,6 +66,14 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   accept_invite: { id, tokenHash: label },
   member: { userId: id, permissions: list(oneOf(...permissions), 6), active: boolean, expectedGeneration: integer },
   policy: { stages: list(stage, 20), expectedVersion: integer },
+  // 新的数据模式清单按格式严格解析（不合法即 invalid）；版本是否递增、共享记录能否通过由引擎裁决
+  schema: {
+    schema: value => {
+      parseSchemaManifest(value);
+      return true;
+    },
+    expectedVersion: integer
+  },
   task: { id, name: label, expectedHead: nullableId },
   upload: { taskId: id, expectedHead: nullableId, commits: list(commit) },
   fork: { id, name: label, taskId: id, expectedHead: nullableId, commits: list(commit) },
@@ -104,4 +116,49 @@ export function parseCommand(value: unknown): Command {
   const shape = shapes[command['type'] as Command['type']];
   demand(object({ type: oneOf(command['type']), operationId: id, ...shape })(command), 'invalid', '请求字段不合法');
   return command as unknown as Command;
+}
+
+/**
+ * 分页查询参数的通用解析：只接受 `keys` 与 `limit`，每个至多出现一次；标识须符合命令里的标识格式，
+ * `limit` 须是不超过三位的非负整数（取值范围由引擎裁决）。
+ */
+function parsePageQuery(params: URLSearchParams, keys: readonly string[]) {
+  const names = [...params.keys()];
+  const known: readonly string[] = [...keys, 'limit'];
+  demand(new Set(names).size === names.length && names.every(key => known.includes(key)), 'invalid', '请求字段不合法');
+  const values: Record<string, string> = {};
+  for (const key of keys) {
+    const value = params.get(key);
+    if (value === null) continue;
+    demand(id(value), 'invalid', '请求字段不合法');
+    values[key] = value;
+  }
+  const limit = params.get('limit');
+  if (limit === null) return { values };
+  demand(/^\d{1,3}$/.test(limit), 'invalid', '请求字段不合法');
+  return { values, limit: Number(limit) };
+}
+/** 审计分页的查询参数：before、limit、prId、threadId，规则见 {@link parsePageQuery}。 */
+export function parseAuditQuery(params: URLSearchParams): AuditQuery {
+  const { values, limit } = parsePageQuery(params, ['before', 'prId', 'threadId']);
+  return { ...values, ...(limit === undefined ? {} : { limit }) };
+}
+/** 数据模式版本的路径参数：1 起的十进制整数，不超过 9 位。 */
+export function parseSchemaVersion(value: string | undefined): number {
+  demand(value !== undefined && /^[1-9]\d{0,8}$/.test(value), 'invalid', '请求字段不合法');
+  return Number(value);
+}
+/**
+ * 提交历史分页的查询参数：branch（只能是 shared）、taskId、prId 三者恰好取一，外加 before、limit，规则见 {@link parsePageQuery}。
+ */
+export function parseHistoryQuery(params: URLSearchParams): HistoryQuery {
+  const { values, limit } = parsePageQuery(params, ['branch', 'taskId', 'prId', 'before']);
+  const { branch, ...rest } = values;
+  demand(branch === undefined || branch === 'shared', 'invalid', '请求字段不合法');
+  demand(
+    [branch, rest['taskId'], rest['prId']].filter(value => value !== undefined).length === 1,
+    'invalid',
+    '请求字段不合法'
+  );
+  return { ...rest, ...(branch === undefined ? {} : { branch }), ...(limit === undefined ? {} : { limit }) };
 }
