@@ -1,10 +1,17 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GitHubAuth, GitHubSession } from './github-auth.js';
+import type { GitHubDesktopOAuth } from './github-desktop-oauth.js';
 import { requestGitHubLogin } from './github-login.js';
 import { oauthDoneKey } from './github-oauth-bridge.js';
 
 const SESSION: GitHubSession = { token: 'ghp_abc', login: 'octo', avatarUrl: null, provider: 'pat' };
+const DESKTOP = 'https://desktop.aiao.io';
+const OAUTH = {
+  authorizeUrl: 'https://github.com/login/oauth/authorize?client_id=x',
+  state: 'https://ide.example/github-callback?nonce=abcd1234abcd1234',
+  verifier: 'verifier-1'
+};
 
 const pendingStorage = vi.hoisted(() => ({ save: vi.fn(async () => undefined) }));
 vi.mock('./github-session-store.js', () => ({ createIndexedDbSecretStore: () => pendingStorage }));
@@ -36,6 +43,7 @@ describe('requestGitHubLogin', () => {
   afterEach(() => {
     host.remove();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   const dialog = (): HTMLDialogElement => host.querySelector('dialog')!;
@@ -60,22 +68,68 @@ describe('requestGitHubLogin', () => {
     await expect(pending).resolves.toBeUndefined();
   });
 
-  it('嵌入环境说明 OAuth 限制，同时保留 PAT 登录', async () => {
-    const pending = requestGitHubLogin(host, { auth, oauthUnavailable: '桌面窗口暂不支持 OAuth，请使用 PAT' });
+  it('没有授权桥的 iframe 不尝试打开弹窗，同时保留 PAT 登录', async () => {
+    const openAuthorize = vi.fn();
+    const frameWindow = Object.create(window) as Window;
+    Object.defineProperties(frameWindow, {
+      parent: { configurable: true, value: {} },
+      addEventListener: { value: window.addEventListener.bind(window) },
+      removeEventListener: { value: window.removeEventListener.bind(window) },
+      open: { value: window.open.bind(window) }
+    });
+    vi.stubGlobal('window', frameWindow);
+    const pending = requestGitHubLogin(host, { auth, openAuthorize });
     await flush();
-    expect(dialog().textContent).toContain('桌面窗口暂不支持 OAuth');
+    expect(dialog().textContent).toContain('刷新桌面');
     const oauth = [...dialog().querySelectorAll('button')].find(
       button => button.textContent === '使用 GitHub 账号登录'
     )!;
     expect(oauth.disabled).toBe(true);
     oauth.click();
     expect(auth.beginOAuth).not.toHaveBeenCalled();
+    expect(openAuthorize).not.toHaveBeenCalled();
     dialog().querySelector<HTMLInputElement>('input')!.value = 'ghp_abc';
     [...dialog().querySelectorAll('button')].find(button => button.textContent === '登录')!.click();
     await flush();
     expect(auth.loginWithPat).toHaveBeenCalledWith('ghp_abc');
     [...dialog().querySelectorAll('button')].find(button => button.textContent === '关闭')!.click();
     await pending;
+  });
+
+  it('桌面 OAuth 在授权按钮的点击中请宿主打开，并在原窗口交换授权码', async () => {
+    const authorize = vi.fn(async () => 'returned-code');
+    const open = vi.spyOn(window, 'open');
+    auth.beginOAuth.mockResolvedValue(OAUTH);
+    auth.completeOAuth.mockResolvedValue({ ...SESSION, provider: 'oauth' });
+    const pending = requestGitHubLogin(host, { auth, desktopOAuth: { origin: DESKTOP, authorize } });
+    const button = () => [...dialog().querySelectorAll('button')].find(b => b.textContent === '使用 GitHub 账号登录');
+    await vi.waitFor(() => expect(button()?.disabled).toBe(false));
+    expect(auth.beginOAuth).toHaveBeenCalledWith(DESKTOP);
+    button()!.click();
+    expect(authorize).toHaveBeenCalledWith(OAUTH.authorizeUrl, expect.any(AbortSignal));
+    await vi.waitFor(() => expect(dialog().textContent).toContain('已连接 GitHub（OAuth）'));
+    expect(auth.completeOAuth).toHaveBeenCalledWith('returned-code', OAUTH.verifier, expect.any(AbortSignal));
+    expect(pendingStorage.save).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
+    dialog().querySelector<HTMLButtonElement>('.wb-dialog-actions button:last-child')!.click();
+    await pending;
+    open.mockRestore();
+  });
+
+  it('关闭登录框取消宿主请求，迟到的授权码不建立会话', async () => {
+    const result = Promise.withResolvers<string>();
+    const authorize = vi.fn<GitHubDesktopOAuth['authorize']>(() => result.promise);
+    auth.beginOAuth.mockResolvedValue(OAUTH);
+    const pending = requestGitHubLogin(host, { auth, desktopOAuth: { origin: DESKTOP, authorize } });
+    const button = () => [...dialog().querySelectorAll('button')].find(b => b.textContent === '使用 GitHub 账号登录');
+    await vi.waitFor(() => expect(button()?.disabled).toBe(false));
+    button()!.click();
+    dialog().querySelector<HTMLButtonElement>('.wb-dialog-actions button')!.click();
+    await pending;
+    expect(authorize.mock.calls[0][1].aborted).toBe(true);
+    result.resolve('late-code');
+    await flush();
+    expect(auth.completeOAuth).not.toHaveBeenCalled();
   });
 
   it('shows login failures inside the dialog', async () => {
