@@ -66,7 +66,14 @@ async function setup() {
     { teamId: 'team', appId: 'assets', name: 'Team', bootstrapKey: 'seed', admin: alice, schema: assetSchema },
     { now: 1, id: () => 'id' }
   );
-  space.state.tasks['task'] = { id: 'task', name: 'Task', ownerId: 'alice', base: root, head: root, originTaskId: null };
+  space.state.tasks['task'] = {
+    id: 'task',
+    name: 'Task',
+    ownerId: 'alice',
+    base: root,
+    head: root,
+    originTaskId: null
+  };
   controller.user = alice;
   controller.workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
   controller.snapshot = teamSummary(space.state, alice);
@@ -110,10 +117,14 @@ async function uploadFromAnotherDevice(space: MemoryWorkspace, taskId = 'task', 
     message: name,
     changes: diffAssets({}, { [`category-${serial}`]: { entity: 'AssetCategory', fields: { name } } })
   });
-  await space.run(alice, { type: 'upload', taskId, expectedHead: parent, commits: [commit], operationId: `op-${serial}` } as Command, {
-    now: Date.now(),
-    id: () => `server-${++serial}`
-  });
+  await space.run(
+    alice,
+    { type: 'upload', taskId, expectedHead: parent, commits: [commit], operationId: `op-${serial}` } as Command,
+    {
+      now: Date.now(),
+      id: () => `server-${++serial}`
+    }
+  );
   return commit.commitId;
 }
 function authFixture(userId = 'alice') {
@@ -172,6 +183,29 @@ async function initialized(userId = 'alice') {
   await setupValue.controller.initialize();
   return { ...setupValue, ...fixture };
 }
+/**
+ * 刷新页面：释放原控制器，以同一批团队库与给定账本新建控制器——新会话里任务都还没解锁、团队库也没打开；
+ * 团队页、数据模式与下发接口照常走内存服务端，回执由用例自己给。
+ */
+async function reload(
+  previous: CollaborationController,
+  space: MemoryWorkspace,
+  open: (scope: TeamScope) => Promise<MemoryTeamDatabase>,
+  ledger: TaskLedger
+) {
+  previous.dispose();
+  const controller = new CollaborationController('/test', open, ledger);
+  controllers.push(controller);
+  controller.user = alice;
+  await controller.tasks.login('alice');
+  vi.spyOn(controller.reader, 'team').mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
+  vi.spyOn(controller.reader, 'schema').mockResolvedValue(assetSchema);
+  const download = memoryDownload(space);
+  vi.spyOn(controller.reader, 'exchange').mockImplementation(async (_workspace, branch, known) =>
+    download(branch, known)
+  );
+  return controller;
+}
 /** 待确认的上传（账本里任务 `task` 的那一条）。 */
 const pendingUpload = (ledger: TaskLedger) => ledger.read(aliceTask)!.uploads[0];
 
@@ -209,12 +243,43 @@ describe('session verification and access recovery', () => {
     const { controller, auth } = await initialized();
     await controller.lock();
     auth.verifyOtp.mockResolvedValueOnce({ data: { session: null }, error: new Error('invalid code') });
-    await expect(controller.verify('alice@example.test', 'bad')).rejects.toThrow('invalid code');
+    await expect(controller.verify('alice@example.test', 'bad')).rejects.toThrow('登录失败，请稍后重试');
     auth.signInWithOtp.mockResolvedValueOnce({ error: new Error('rate limited') });
-    await expect(controller.sendCode('alice@example.test')).rejects.toThrow('rate limited');
+    await expect(controller.sendCode('alice@example.test')).rejects.toThrow('登录失败，请稍后重试');
     auth.getUser.mockResolvedValueOnce({ data: { user: { id: 'alice', email: 'alice@example.test' } }, error: null });
     await expect(controller.verify('alice@example.test', '123456')).rejects.toMatchObject({ code: 'unauthenticated' });
     expect(controller.user).toBeNull();
+  });
+  it('把 Supabase Auth 的错误换成产品词条：GoTrue 的英文原文不直接显示给用户，也不锁会话', async () => {
+    const { controller, auth } = await initialized();
+    await controller.lock();
+    const authError = (message: string, code: string, status: number) =>
+      Object.assign(new Error(message), { code, status });
+    auth.verifyOtp.mockResolvedValueOnce({
+      data: { session: null },
+      error: authError('Token has expired or is invalid', 'otp_expired', 403)
+    });
+    await expect(controller.verify('alice@example.test', '000000')).rejects.toMatchObject({
+      code: 'invalid',
+      message: '验证码已过期或无效，请重新获取',
+      details: { authCode: 'otp_expired', status: 403 }
+    });
+    auth.signInWithOtp.mockResolvedValueOnce({
+      error: authError('email rate limit exceeded', 'over_email_send_rate_limit', 429)
+    });
+    await expect(controller.sendCode('alice@example.test')).rejects.toMatchObject({
+      code: 'limit',
+      message: '发送过于频繁，请稍后再试'
+    });
+    auth.verifyOtp.mockResolvedValueOnce({
+      data: { session: null },
+      error: authError('brand new', 'brand_new_code', 400)
+    });
+    await expect(controller.verify('alice@example.test', '000000')).rejects.toMatchObject({
+      code: 'unavailable',
+      message: '登录失败，请稍后重试',
+      details: { authCode: 'brand_new_code', status: 400 }
+    });
   });
   it('keeps a verified warm task editable when the provider expires its offline session, but explicit logout locks it', async () => {
     const { controller, emit, database } = await initialized();
@@ -528,18 +593,88 @@ describe('client concurrency and recovery', () => {
     expect(command.commits[0].contentFingerprint).toBe(computeCommitExchangeRecordFingerprint(command.commits[0]));
     const head = command.commits.at(-1)!.commitId;
     // 服务端其实已经接受了这次另存：回执查得到，新任务在团队页里
-    space.state.tasks[command.id] = { id: command.id, name: command.name, ownerId: 'alice', base: root, head, originTaskId: 'task' };
+    space.state.tasks[command.id] = {
+      id: command.id,
+      name: command.name,
+      ownerId: 'alice',
+      base: root,
+      head,
+      originTaskId: 'task'
+    };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     vi.mocked(controller.reader.receipt).mockResolvedValue({ status: 'accepted', value: { taskId: command.id, head } });
     await controller.retryPending();
     expect(send).toHaveBeenCalledTimes(1);
-    expect(controller.task).toMatchObject({ context: { taskId: command.id }, localHead: head, remoteHead: head, unpushed: 0 });
+    expect(controller.task).toMatchObject({
+      context: { taskId: command.id },
+      localHead: head,
+      remoteHead: head,
+      unpushed: 0
+    });
     expect(controller.task!.branchId).not.toBe(ledger.read(aliceTask)!.branchId);
     expect(ledger.read(aliceTask)?.forkArchive).toEqual({ taskId: command.id, head });
     await controller.openTask('task');
     await controller.fetchRemote();
     expect(controller.task).toMatchObject({ localHead: root, remoteHead: root, unpushed: 0, uploads: [] });
     expect(controller.task!.forkArchive).toBeUndefined();
+  });
+  it('recovers an accepted fork receipt after a page reload: the original task is reopened and unlocked before the fork lands', async () => {
+    const { controller, storage, space, database, databases } = await setup();
+    database.edit('preserved');
+    vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.fork('Saved fork')).rejects.toThrow('network');
+    const command = controller.pending()!.command;
+    if (command.type !== 'fork') throw new Error('expected fork');
+    const head = command.commits.at(-1)!.commitId;
+    space.state.tasks[command.id] = {
+      id: command.id,
+      name: command.name,
+      ownerId: 'alice',
+      base: root,
+      head,
+      originTaskId: 'task'
+    };
+    // 刷新页面：账本、团队库与待确认请求都还在
+    const ledger = new TaskLedger(storage);
+    const reloaded = await reload(controller, space, databases.open, ledger);
+    vi.spyOn(reloaded.reader, 'receipt').mockResolvedValue({ status: 'accepted', value: { taskId: command.id, head } });
+    const send = vi.spyOn(reloaded.api, 'command');
+    await reloaded.retryPending();
+    expect(send).not.toHaveBeenCalled();
+    expect(reloaded.pending()).toBeNull();
+    expect(reloaded.task).toMatchObject({ context: { taskId: command.id }, localHead: head, remoteHead: head });
+    expect(ledger.read(aliceTask)?.forkArchive).toEqual({ taskId: command.id, head });
+  });
+  it('lands an accepted fork from the server after a reload whose ledger no longer has the original task', async () => {
+    const { controller, space, database, databases } = await setup();
+    database.edit('preserved');
+    vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.fork('Saved fork')).rejects.toThrow('network');
+    const command = controller.pending()!.command;
+    if (command.type !== 'fork') throw new Error('expected fork');
+    const head = command.commits.at(-1)!.commitId;
+    // 服务端其实已经接受了这次另存：提交原样存下，新任务在团队页里（桩的编辑不属于资产模式，所以直接放进服务端，不经引擎校验）
+    command.commits.forEach(record => space.store.add({ record, candidateId: null }));
+    space.state.tasks[command.id] = {
+      id: command.id,
+      name: command.name,
+      ownerId: 'alice',
+      base: root,
+      head,
+      originTaskId: 'task'
+    };
+    // 刷新页面且本机账本已清除：没有可带走的本机提交，新任务打开时按服务端的提交导入（与本机已有的同一个提交）
+    const ledger = new TaskLedger(memoryStorage());
+    const reloaded = await reload(controller, space, databases.open, ledger);
+    vi.spyOn(reloaded.reader, 'receipt').mockResolvedValue({ status: 'accepted', value: { taskId: command.id, head } });
+    await reloaded.retryPending();
+    expect(reloaded.task).toMatchObject({
+      context: { taskId: command.id },
+      localHead: head,
+      remoteHead: head,
+      unpushed: 0
+    });
+    expect(ledger.read(aliceTask)).toBeUndefined();
   });
   it('keeps the original operation when the transport result is uncertain', async () => {
     const { controller } = await setup();
@@ -777,7 +912,14 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
   it('新设备打开任务：镜像共享分支、从共同起点建分支，再导入任务已有的提交，提交 ID、父链与作者与服务端一致（AC#1）', async () => {
     const { controller, space, exchange, databases } = await setup();
     const remote = await uploadFromAnotherDevice(space);
-    space.state.tasks['task2'] = { id: 'task2', name: 'Second', ownerId: 'alice', base: root, head: root, originTaskId: null };
+    space.state.tasks['task2'] = {
+      id: 'task2',
+      name: 'Second',
+      ownerId: 'alice',
+      base: root,
+      head: root,
+      originTaskId: null
+    };
     const second = await uploadFromAnotherDevice(space, 'task2', '第二个任务');
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     exchange.mockClear();
@@ -791,7 +933,11 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       [{ taskId: 'task2' }, [root]]
     ]);
     const log = databases.of().log;
-    expect(log.slice(-3)).toEqual([`branch:${controller.task!.branchId}@${root}`, `switch:${controller.task!.branchId}`, `import:${second}`]);
+    expect(log.slice(-3)).toEqual([
+      `branch:${controller.task!.branchId}@${root}`,
+      `switch:${controller.task!.branchId}`,
+      `import:${second}`
+    ]);
     expect(remote).not.toBe(second);
   });
   it('已有本机分支的任务只切过去，内容原样保留，不下发也不覆盖', async () => {
@@ -807,7 +953,14 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
   });
   it('下发失败时任务不打开，账本里没有它', async () => {
     const { controller, space, exchange, ledger } = await setup();
-    space.state.tasks['task2'] = { id: 'task2', name: 'Second', ownerId: 'alice', base: root, head: root, originTaskId: null };
+    space.state.tasks['task2'] = {
+      id: 'task2',
+      name: 'Second',
+      ownerId: 'alice',
+      base: root,
+      head: root,
+      originTaskId: null
+    };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     exchange.mockRejectedValue(new CollaborationError('unavailable', '读取团队数据失败，请稍后重试'));
     await expect(controller.openTask('task2')).rejects.toMatchObject({ message: '读取团队数据失败，请稍后重试' });
@@ -858,7 +1011,13 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     const merged = await mergedShared(space);
     await controller.refresh();
     await controller.restoreVersion(root, '恢复 起点');
-    expect(controller.task).toMatchObject({ name: '恢复 起点', base: merged, localHead: merged, saved: 1, restoring: true });
+    expect(controller.task).toMatchObject({
+      name: '恢复 起点',
+      base: merged,
+      localHead: merged,
+      saved: 1,
+      restoring: true
+    });
     expect(controller.message).toBe('已从历史版本形成未提交改动，同步后进入审核');
     expect(space.state.head).toBe(merged);
     expect(send.mock.calls.map(([, command]) => command.type)).toEqual(['task']);
@@ -906,10 +1065,69 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
   });
 });
 
+describe('编辑界面里有未保存的输入时，会卸载编辑界面或改写任务的动作一律拦下（ADMIN-US-205 AC#5）', () => {
+  const unsaved = { code: 'unsaved', message: '先在编辑界面里保存或取消未保存的输入' };
+  it('同步、另存为新任务、拉取远端版本与放弃草稿被拒：不形成提交、不发请求，工作树原样保留', async () => {
+    const { controller, space, database } = await setup();
+    const send = live(controller, space);
+    database.edit();
+    await controller.refreshTask();
+    controller.unsavedInput = true;
+    await expect(controller.sync()).rejects.toMatchObject(unsaved);
+    await expect(controller.sync(true)).rejects.toMatchObject(unsaved);
+    await expect(controller.fork('保留本机')).rejects.toMatchObject(unsaved);
+    await expect(controller.fetchRemote()).rejects.toMatchObject(unsaved);
+    await expect(controller.discardDraft()).rejects.toMatchObject(unsaved);
+    expect(controller.syncing).toBe(false);
+    expect(send).not.toHaveBeenCalled();
+    expect(database.log).not.toContain('discard');
+    expect(controller.task).toMatchObject({ context: aliceTask, saved: 1, unpushed: 0 });
+  });
+  it('切换团队、打开或新建任务、导入、恢复、重放上次请求与退出被拒：任务保持打开，编辑界面不卸载', async () => {
+    const { controller, space, databases, ledger } = await setup();
+    const send = live(controller, space);
+    controller.unsavedInput = true;
+    const other = { teamId: 'other', appId: 'assets', name: 'Other' };
+    await expect(controller.selectWorkspace(other)).rejects.toMatchObject(unsaved);
+    await expect(controller.acceptInvitation('other', 'assets', 'invite', 'token')).rejects.toMatchObject(unsaved);
+    await expect(controller.createTask('新任务')).rejects.toMatchObject(unsaved);
+    await expect(controller.openTask('task')).rejects.toMatchObject(unsaved);
+    await expect(controller.importRecords('导入', {}, assetSchema)).rejects.toMatchObject(unsaved);
+    await expect(controller.restoreVersion(root, '恢复')).rejects.toMatchObject(unsaved);
+    await expect(controller.retryPending()).rejects.toMatchObject(unsaved);
+    await expect(controller.resendPending()).rejects.toMatchObject(unsaved);
+    await expect(controller.openOffline(ledger.read(aliceTask)!)).rejects.toMatchObject(unsaved);
+    await expect(controller.logout()).rejects.toMatchObject(unsaved);
+    expect(send).not.toHaveBeenCalled();
+    expect(controller.user).toEqual(alice);
+    expect(controller.workspace).toMatchObject({ teamId: 'team' });
+    expect(controller.task).toMatchObject({ context: aliceTask });
+    expect(databases.of().closed).toBe(false);
+  });
+  it('会话失效引起的锁定不受它拦：照常锁定并关闭任务（安全优先，输入随编辑界面一起丢弃）', async () => {
+    const { controller } = await setup();
+    controller.unsavedInput = true;
+    await controller.lock();
+    expect(controller.user).toBeNull();
+    expect(controller.task).toBeNull();
+  });
+  it('输入保存或取消之后照常执行', async () => {
+    const { controller, database } = await setup();
+    database.edit();
+    await controller.refreshTask();
+    controller.unsavedInput = true;
+    await expect(controller.discardDraft()).rejects.toMatchObject(unsaved);
+    controller.unsavedInput = false;
+    await controller.discardDraft();
+    expect(controller.task).toMatchObject({ saved: 0 });
+  });
+});
+
 /** 服务端合并一个任务（免审批）：任务从当前共享头起步、上传一个新增分类的提交、建 PR、生成候选并合并；返回新的共享头。 */
 async function mergedShared(space: MemoryWorkspace) {
   const env = () => ({ now: Date.now(), id: () => `server-${++serial}` });
-  const run = (command: Record<string, unknown>) => space.run(alice, { operationId: `op-${++serial}`, ...command } as Command, env());
+  const run = (command: Record<string, unknown>) =>
+    space.run(alice, { operationId: `op-${++serial}`, ...command } as Command, env());
   await run({ type: 'policy', stages: [], expectedVersion: 1 });
   const base = space.state.head;
   await run({ type: 'task', id: 'merged', name: 'merged', expectedHead: base });

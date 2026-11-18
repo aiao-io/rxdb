@@ -81,6 +81,14 @@
       },
       "dependsOn": ["build-server"]
     },
+    "audit-archive": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "rxdb-admin-template/packages/collaboration",
+        "command": "node dist/server/server/bootstrap.js --archive-audit"
+      },
+      "dependsOn": ["build-server"]
+    },
     "test-integration": {
       "executor": "nx:run-commands",
       "cache": false,
@@ -141,6 +149,18 @@
           "env": {
             "ADMIN_E2E_COMMANDS": "edge"
           }
+        }
+      }
+    },
+    "e2e-deployed": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build-server"],
+      "options": {
+        "cwd": "rxdb-admin-template/packages/collaboration",
+        "command": "playwright test --config playwright.config.ts",
+        "env": {
+          "ADMIN_E2E_TARGET": "deployed"
         }
       }
     }

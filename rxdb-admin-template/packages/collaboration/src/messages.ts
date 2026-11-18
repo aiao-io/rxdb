@@ -377,6 +377,11 @@ export const collaborationEnglish: Record<string, string> = {
   '已形成提交，联网验证后可同步': 'Commit queued; reconnect and verify your session to sync',
   '当前提交已同步；后续编辑仍需另行同步': 'Current commits synced; later edits still need syncing',
   '验证码已发送，请检查邮箱': 'Code sent. Check your email.',
+  '验证码已过期或无效，请重新获取': 'The code has expired or is invalid. Request a new one.',
+  邮箱地址无效: 'The email address is invalid',
+  '发送过于频繁，请稍后再试': 'Codes are being sent too often. Try again later.',
+  '请求过于频繁，请稍后再试': 'Too many requests. Try again later.',
+  '登录失败，请稍后重试': 'Sign-in failed. Try again later.',
   '已另存为新任务，原任务与 PR 保持原远端版本':
     'Saved as a new task. The original task and PR retain their remote version.',
   '会话已过期，请联网登录': 'Session expired. Connect to sign in.',
@@ -399,10 +404,13 @@ export const collaborationEnglish: Record<string, string> = {
   身份校验必须且只能配置一种签名密钥: 'Configure exactly one token signing key source',
   签名密钥地址格式错误: 'The signing key URL is invalid',
   '使用 JWKS 校验令牌时必须配置签发者': 'Configure the token issuer when verifying with JWKS',
+  审计归档策略至少要按天数或按条数之一: 'An audit archive policy needs an age in days, a per-workspace count, or both',
+  审计归档策略的取值不合法: 'An audit archive policy setting is invalid',
   '读取团队数据失败，请稍后重试': 'Could not read team data. Try again later',
-  '先提交或放弃当前改动再恢复': 'Commit or discard your current changes before restoring',
+  先提交或放弃当前改动再恢复: 'Commit or discard your current changes before restoring',
   团队库配置不正确: 'The team database is not configured correctly',
-  '工作树来自历史版本的恢复，同步后形成新的提交': 'The working tree comes from restoring a past version; syncing creates a new commit',
+  '工作树来自历史版本的恢复，同步后形成新的提交':
+    'The working tree comes from restoring a past version; syncing creates a new commit',
   '已从历史版本形成未提交改动，同步后进入审核':
     'The past version is now uncommitted changes; sync them to start a review',
   '已保存未提交的改动会全部撤回，列表与表单回到任务上次提交的版本；已形成的提交不受影响。':
@@ -417,10 +425,15 @@ export const collaborationEnglish: Record<string, string> = {
     'The selected version matches the current shared version; there is nothing to restore',
   '所选版本只在合并带进来的侧枝上，无法直接恢复':
     'The selected version only exists on a branch brought in by a merge and cannot be restored directly',
-  '所选版本含有本应用不认识的数据，无法恢复': 'The selected version contains data this app does not recognize and cannot be restored',
+  '所选版本含有本应用不认识的数据，无法恢复':
+    'The selected version contains data this app does not recognize and cannot be restored',
   放弃草稿: 'Discard draft',
   无法在本机建立任务分支: 'Could not create the task branch on this device',
   '有已保存未提交的改动（{v0} 项）': 'Saved but uncommitted changes ({v0})',
+  '有未保存的输入：先在编辑界面里保存或取消，才能同步或切换任务':
+    'Unsaved input: save or cancel it in the editor before syncing or switching tasks',
+  先在编辑界面里保存或取消未保存的输入: 'Save or cancel the unsaved input in the editor first',
+  '编辑界面已关闭，其中还没保存的输入已丢弃': 'The editor was closed and its unsaved input was discarded',
   '有已提交未同步的提交（{v0} 个）': 'Committed but unsynced commits ({v0})',
   '本机历史与服务端不一致，无法导入远端提交':
     'The local history does not match the server, so remote commits cannot be imported',

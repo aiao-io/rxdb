@@ -75,6 +75,34 @@ const restoreRejections: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Supabase Auth（GoTrue）的错误码到协作词条与错误类别。
+ *
+ * @remarks
+ * GoTrue 的 `message` 是英文、随版本变化，直接显示会让中文界面冒出一句英文原文；错误码才是稳定的契约。
+ * 类别刻意不用 `unauthenticated`：{@link CollaborationController.failure} 遇到它会锁定会话，而这里是登录之前的输入错误。
+ */
+const authFailures: Readonly<Record<string, { code: string; message: string }>> = {
+  otp_expired: { code: 'invalid', message: '验证码已过期或无效，请重新获取' },
+  email_address_invalid: { code: 'invalid', message: '邮箱地址无效' },
+  over_email_send_rate_limit: { code: 'limit', message: '发送过于频繁，请稍后再试' },
+  over_request_rate_limit: { code: 'limit', message: '请求过于频繁，请稍后再试' }
+};
+
+/**
+ * 把 Supabase Auth 返回的错误换成带协作词条的 {@link CollaborationError}；不认识的错误码统一提示「登录失败」，
+ * 原始错误码与 HTTP 状态留在 `details` 里，供运维排查。
+ */
+function authFailure(error: Error & { code?: unknown; status?: unknown }): CollaborationError {
+  const authCode = typeof error.code === 'string' ? error.code : null;
+  const known = authCode !== null && Object.hasOwn(authFailures, authCode) ? authFailures[authCode] : undefined;
+  const { code, message } = known ?? { code: 'unavailable', message: '登录失败，请稍后重试' };
+  return new CollaborationError(code, message, {
+    authCode,
+    status: typeof error.status === 'number' ? error.status : null
+  });
+}
+
+/**
  * 协作界面的状态与动作中枢：持有认证会话、团队页、团队库（团队任务落在平台 working-tree 上）与实时频道，界面监听 `change` 事件重绘。
  * 读取全部经 Supabase 的只读投影（{@link CollaborationReader}，PostgREST + RLS）：团队页只含成员、策略、引用与 PR 列表元数据
  * 与本人的通知窗口；PR 详情、提交历史、提交与候选内容、共享数据、审计都按需读取并缓存，同步读取入口未命中时返回 undefined
@@ -187,6 +215,13 @@ export class CollaborationController extends EventTarget {
   /** 是否正在上传任务提交。 */
   syncing = false;
   /**
+   * 编辑界面里有没有未保存的输入（ADMIN-US-205 AC#5），挂载方按应用的报告更新：对话框里还没点保存的表单取值不在任务工作树里，
+   * 同步带不上它，编辑界面一卸载它就丢了，而协作包没法替用户保存它。为 true 时，会卸载编辑界面或改写任务的动作一律拒绝并说明
+   * （`unsaved`）：切换团队、接受邀请、重放上次请求、打开或新建任务、离线任务、导入、恢复、同步、另存、拉取远端、放弃草稿与退出。
+   * 会话失效引起的锁定不受它拦（安全优先），挂载方另外说明输入已随编辑界面丢弃。
+   */
+  unsavedInput = false;
+  /**
    * 创建控制器；此时尚未联网，需继续调用 {@link CollaborationController.initialize}。
    * @param base 协作 HTTP 接口的路径前缀。
    * @param open 打开团队库（`scope => openTeamDatabase(应用的工厂, scope)`）。
@@ -288,7 +323,7 @@ export class CollaborationController extends EventTarget {
   async sendCode(email: string): Promise<void> {
     demand(this.auth, 'configuration', '认证未配置');
     const { error } = await this.current(this.auth.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }));
-    if (error) throw error;
+    if (error) throw authFailure(error);
     this.message = '验证码已发送，请检查邮箱';
     this.changed();
   }
@@ -296,7 +331,7 @@ export class CollaborationController extends EventTarget {
   async verify(email: string, token: string): Promise<void> {
     demand(this.auth, 'configuration', '认证未配置');
     const { data, error } = await this.current(this.auth.auth.verifyOtp({ email, token, type: 'email' }));
-    if (error) throw error;
+    if (error) throw authFailure(error);
     await this.acceptSession(data.session);
   }
   /**
@@ -304,6 +339,7 @@ export class CollaborationController extends EventTarget {
    * 换了团队或应用时关闭上一个团队库（编辑界面先卸载，之后才关库）。
    */
   async selectWorkspace(workspace: WorkspaceEntry): Promise<void> {
+    this.assertSaved();
     demand(this.user, 'locked', '先登录并选择团队');
     const user = this.user;
     const epoch = ++this.generation;
@@ -443,6 +479,8 @@ export class CollaborationController extends EventTarget {
   }
   /** 用邀请令牌加入团队并选中它。 */
   async acceptInvitation(teamId: string, appId: string, id: string, token: string): Promise<void> {
+    // 接受之后会切到新团队：先拦下，不能邀请已经消费了才发现切不过去
+    this.assertSaved();
     const workspace = { teamId, appId, name: teamId };
     const epoch = this.generation;
     await this.current(
@@ -455,6 +493,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 基于当前共享版本新建任务并打开。 */
   async createTask(name: string): Promise<void> {
+    this.assertSaved();
     demand(this.snapshot, 'locked', '先选择团队');
     const id = crypto.randomUUID();
     await this.run({ type: 'task', id, name, expectedHead: this.snapshot.head });
@@ -465,6 +504,7 @@ export class CollaborationController extends EventTarget {
    * 再导入任务在服务端已有的提交（跨设备续作，提交 ID、父链与作者与服务端一致）。编辑界面先卸载，切好分支之后再渲染。
    */
   async openTask(id: string): Promise<void> {
+    this.assertSaved();
     demand(this.user && this.workspace && this.snapshot, 'locked', '先选择团队');
     await this.current(this.refresh());
     const task = this.snapshot.tasks.find(t => t.id === id);
@@ -480,6 +520,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 离线时打开一个已解锁的本机任务：团队库切到它的分支，不读服务端内容。 */
   async openOffline(entry: TaskEntry) {
+    this.assertSaved();
     this.feed?.stop();
     this.closeTask();
     this.changed();
@@ -507,6 +548,7 @@ export class CollaborationController extends EventTarget {
    * 用户核对远端版本后以 `confirmExpired` 为 true 再同步，才按原幂等键与原提交发送。表单里尚未保存的输入不在工作树里，不会被提交。
    */
   async sync(confirmExpired = false): Promise<void> {
+    this.assertSaved();
     if (this.syncing) return;
     this.syncing = true;
     try {
@@ -529,6 +571,7 @@ export class CollaborationController extends EventTarget {
    * 新任务在本机从原任务分支的头另起一条分支。原任务与 PR 保持原远端版本，之后可以拉取远端版本跟随它。
    */
   async fork(name: string): Promise<void> {
+    this.assertSaved();
     demand(this.task, 'missing', '先打开任务');
     const original = this.task;
     await this.current(this.tasks.commit(original.context, original.name));
@@ -541,6 +584,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 放弃草稿（ADMIN-US-221 AC#3）：工作树退回任务头，业务表一起退回，列表与表单随即读到任务头的数据。 */
   async discardDraft(): Promise<void> {
+    this.assertSaved();
     demand(this.task, 'missing', '先打开任务');
     const context = this.task.context;
     await this.current(this.tasks.discard(context));
@@ -557,8 +601,12 @@ export class CollaborationController extends EventTarget {
     demand(this.task, 'missing', '先打开任务');
     const result = await this.current(this.tasks.restore(this.task.context, commitId));
     await this.refreshTask();
-    if (!result.ok) throw new CollaborationError('restore', restoreRejections[result.reason], { reason: result.reason });
-    this.message = result.restoredCount ? '已从历史版本形成未提交改动，同步后进入审核' : '所选版本与当前共享版本相同，没有需要恢复的改动';
+    if (!result.ok)
+      throw new CollaborationError('restore', restoreRejections[result.reason], { reason: result.reason });
+    this.message =
+      result.restoredCount ? '已从历史版本形成未提交改动，同步后进入审核' : (
+        '所选版本与当前共享版本相同，没有需要恢复的改动'
+      );
     this.changed();
   }
   /**
@@ -575,6 +623,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 退出账号：先锁定本机草稿，再通知其他页面并清除本机会话。 */
   async logout(): Promise<void> {
+    this.assertSaved();
     const auth = this.auth;
     const userId = this.user?.id;
     await this.lock();
@@ -616,12 +665,17 @@ export class CollaborationController extends EventTarget {
    * 除非这些提交已另存为新任务；那时原任务从远端头另起一条分支跟随远端。
    */
   async fetchRemote(): Promise<void> {
+    this.assertSaved();
     demand(this.task && this.workspace, 'missing', '先打开任务');
     const context = this.task.context;
     const workspace = this.workspace;
     const epoch = this.generation;
     await this.current(this.refresh(), epoch);
-    demand(this.snapshot?.tasks.some(value => value.id === context.taskId), 'missing', '任务不存在');
+    demand(
+      this.snapshot?.tasks.some(value => value.id === context.taskId),
+      'missing',
+      '任务不存在'
+    );
     const view = await this.current(this.tasks.fastForward(context, this.download(workspace)), epoch);
     this.task = view;
     this.changed();
@@ -943,6 +997,8 @@ export class CollaborationController extends EventTarget {
   }
   /** 重放上次未确认的请求；`confirmed` 表示用户已核对并确认重发，不再检查自动重试期限。 */
   private async replayPending(confirmed: boolean): Promise<void> {
+    // 重放会切到请求所属的团队（关闭打开着的任务）：编辑界面里有未保存的输入时先拦下，不能接受邀请之后才发现切不过去
+    this.assertSaved();
     const pending = this.pending();
     demand(pending && this.user, 'missing', '没有待确认请求');
     if (pending.command.type === 'accept_invite') {
@@ -1139,16 +1195,24 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 服务端接受了另存分叉（含按原幂等键重放的那一次）之后在本机落地：新任务从原任务分支的头另起分支，原任务记下被带走的头。
+   * 本机账本里没有原任务时没有可带走的本机提交，什么都不做，新任务打开时按服务端的提交导入。
    */
   private async archiveFork(command: Extract<Command, { type: 'fork' }>): Promise<void> {
     demand(this.user && this.workspace && this.snapshot, 'locked', '先选择团队');
     const task = this.snapshot.tasks.find(value => value.id === command.taskId);
-    demand(task?.ownerId === this.user.id, 'forbidden', '没有此任务编辑权限');
+    const member = this.snapshot.members.find(value => value.id === this.user?.id);
+    demand(task?.ownerId === this.user.id && member?.permissions.includes('edit'), 'forbidden', '没有此任务编辑权限');
     const head = command.commits.at(-1)?.commitId;
     demand(head, 'invalid', '分叉回执缺少版本');
-    const context = { userId: this.user.id, teamId: this.workspace.teamId, appId: this.workspace.appId, taskId: task.id };
-    if (!this.tasks.ledger.read(context))
-      await this.current(this.tasks.prepare(context, task, this.download(this.workspace)));
+    const context = {
+      userId: this.user.id,
+      teamId: this.workspace.teamId,
+      appId: this.workspace.appId,
+      taskId: task.id
+    };
+    if (!this.tasks.ledger.read(context)) return;
+    // 刷新页面之后重放时，原任务还没在本会话解锁、团队库也可能没打开：先按联网验证打开它（切到它的分支），再落地新任务
+    await this.current(this.tasks.prepare(context, task, this.download(this.workspace)));
     await this.current(this.tasks.adoptFork(context, { id: command.id, name: command.name }, head));
   }
   private async upload(confirmExpired: boolean): Promise<void> {
@@ -1209,6 +1273,10 @@ export class CollaborationController extends EventTarget {
   /** 下发接口绑定到一个团队：读这个团队的共享分支或某个任务分支。 */
   private download(workspace: WorkspaceEntry): ExchangeDownload {
     return (branch, known) => this.reader.exchange(workspace, branch, known);
+  }
+  /** 编辑界面里还有未保存的输入时拒绝（见 {@link CollaborationController.unsavedInput}）。 */
+  private assertSaved(): void {
+    demand(!this.unsavedInput, 'unsaved', '先在编辑界面里保存或取消未保存的输入');
   }
   /** 显示打开着的任务，并订阅团队库的本地写入：实体列表每次保存之后重读任务状态（工作树没有变更流）。 */
   private showTask(view: TaskView): void {

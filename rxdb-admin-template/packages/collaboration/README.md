@@ -26,10 +26,12 @@
 | `ADMIN_DATABASE_URL`                       | 协作专用数据库角色的连接，指向**同一个 Supabase 项目的 PostgreSQL**（广播写在它的 `realtime.messages`，读取投影也在这里）；用户名不是 `admin_collaboration`（经 Supavisor 时为 `admin_collaboration.<项目 ref>`）时启动即失败 |
 | `ADMIN_ALLOWED_ORIGINS`                    | 允许的工作台来源，逗号分隔，含协议与端口                                                                                                                                                                                      |
 | `ADMIN_API_PORT` / `ADMIN_API_HOST`        | 只用于 Node 服务：默认 `8088` / `127.0.0.1`                                                                                                                                                                                   |
+| `ADMIN_RELEASE`                            | 可选：发布标识（不是密钥），出现在健康检查与错误报告里，发布流水线据此确认在线的是哪一次发布                                                                                                                                  |
+| `ADMIN_ERROR_REPORT_URL`                   | 可选：错误收集器地址，未处理错误脱敏后另以 JSON POST 给它（控制台日志总是写）；地址可能带收集器自己的密钥，按服务端密钥对待                                                                                                   |
 
 Edge Function 的三个身份校验变量用 `ADMIN_` 前缀：Supabase 不接受 `SUPABASE_` 开头的函数密钥（CLI 设置时直接跳过），平台还会自行注入这个前缀的变量；函数只读自己的三个变量，平台注入的 `SUPABASE_SERVICE_ROLE_KEY` 与 `SUPABASE_DB_URL`（以 postgres 角色连库）一概不读（`runtime.spec.ts` 以环境访问记录证明）。
 
-邮箱登录需要在 Supabase 配置邮件发送服务，并将 passwordless 邮件模板配置为显示 `{{ .Token }}` 验证码。允许创建认证账号不等于授予团队成员关系；新用户必须接受匹配其已验证邮箱的邀请。邀请链接把团队、应用、邀请标识与一次性令牌放在 URL fragment（`#join=…`）里，浏览器不会把它发给服务器，也不会写进代理日志或 Referer；服务端只保存令牌摘要，审计详情不含受邀邮箱。团队与应用标识不能含冒号（私有频道名以冒号分隔，迁移与初始化都会拒绝）。
+邮箱登录需要在 Supabase 配置邮件发送服务，并将 passwordless 邮件模板配置为显示 `{{ .Token }}` 验证码。页面打开后先取公开配置（`GET /config`）建出认证客户端，取到之前「发送验证码」与「登录」不可用（`src/client/login-view.ts`）。允许创建认证账号不等于授予团队成员关系；新用户必须接受匹配其已验证邮箱的邀请。邀请链接把团队、应用、邀请标识与一次性令牌放在 URL fragment（`#join=…`）里，浏览器不会把它发给服务器，也不会写进代理日志或 Referer；服务端只保存令牌摘要，审计详情不含受邀邮箱。团队与应用标识不能含冒号（私有频道名以冒号分隔，迁移与初始化都会拒绝）。
 
 ### 身份校验与运维须知
 
@@ -66,7 +68,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 命令入口打包成 Supabase Edge Function，与 Node 服务共用同一个处理函数、领域引擎与仓储（ADMIN-US-220）。`src/server/edge.ts` 是 Deno 入口，`nx run admin-collaboration:build-edge` 用 esbuild 把它连同所需的 `@aiao/rxdb`、`@aiao/rxdb-plugin-working-tree/exchange`（交换格式的纯函数，见「提交协议与存储」）与 `pg` 打成自包含的 ESM 产物 `rxdb-admin-template/supabase/functions/admin-collaboration/dist/collaboration.js`（约 430 KiB），两个平台包都按包的 `exports` 解析到各自的 dist（不读 tsconfig 的 paths），函数目录的 `index.ts` 只导入它。产物不进仓库：随时可由构建重现，部署与本地起函数的 Nx 目标都先依赖构建，避免仓库里留一份与源码不一致的生成物。
 
-部署步骤（在 `rxdb-admin-template/` 目录执行 Supabase CLI；真实项目上的发布流水线与证据由 ADMIN-US-217 承接）：
+部署步骤（在 `rxdb-admin-template/` 目录执行 Supabase CLI；按这个顺序编排的发布流水线、失败即停、回滚与本地预演栈见 [部署与运维手册](../../deploy/README.md)，真实项目上的证据由 ADMIN-US-217 承接）：
 
 1. **迁移**：`supabase db push`（或上文的 `admin-collaboration:migrate`）。
 2. **专用角色口令**：`ADMIN_OWNER_DATABASE_URL=… ADMIN_SERVICE_PASSWORD=<随机长口令> pnpm nx run admin-collaboration:service-role`。
@@ -101,11 +103,11 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 ## 状态与事务
 
-本地数据库名和索引均包含用户、团队、应用、任务；库名带格式版本（`rxdb-admin-collaboration-v2`：待上传提交是平台交换记录，此前 v1 格式的本机草稿不再读取——服务端的协作数据在同一次改造里清空，旧草稿的远端头已不存在）。编辑器输入先保存到任务工作树；点击同步时，不可变提交与 outbox 在同一 IndexedDB 事务里写入。提交是平台 working-tree 的交换记录（见「提交协议与存储」）：单元只含「上次提交的内容」到「当前已保存内容」之间逐字段的差异，带 UUIDv7 提交 ID 与平台函数算的内容指纹；上传期间的后续保存留在下一份工作树中。任务同步保留提交 ID、父链与作者，不把通用实体推拉当成提交图复制，失败与超时重试复用同一个提交 ID 与内容。
+团队任务的本机数据在团队库里（平台 working-tree，见下文「团队任务：团队库与 working-tree」）：每个「用户 × 团队 × 应用」一个库，任务是其中的分支；记录经模型驱动的实体列表与表单保存，每次保存都进入任务工作树；点击同步时 `commit()` 把整棵工作树形成一个普通提交（作者是当前用户），再用 `exportCommits()` 取远端头之后的本机提交上传。提交是平台 working-tree 的交换记录（见「提交协议与存储」），带 UUIDv7 提交 ID 与平台算的内容指纹；上传期间的后续保存留在下一份工作树中。任务同步保留提交 ID、父链与作者，不把通用实体推拉当成提交图复制，失败与超时重试复用同一个幂等键与同一批提交。
 
 服务端按固定顺序只锁命令涉及的行（见「提交协议与存储」的锁顺序），先校验当前身份与权限，再执行命令。提交、候选、审批、阻塞讨论、成员与策略变更共享这一裁决顺序：成员、邀请与策略命令对治理行加排他锁，其余命令加共享锁，撤权因此要等在途的批准、合并与评论提交，撤权提交之后的命令一律按撤权后的成员关系裁决。只有 `merge` 能更新共享业务数据；共享头、数据、逐记录变更日志、PR、合并提交、候选关联、策略快照和审计在同一个 PostgreSQL 事务中落地。所有普通客户端角色都只能按 RLS 读取公开投影，不能直接写入。
 
-每次业务命令有稳定幂等键。回执保留 30 天（`receiptRetentionMs`）：期内用原操作 ID 重试返回原结果；过期回执由之后的写事务顺手清理（每个写事务最多 20 条，最旧的先清），过期后同一 ID 按新请求裁决，提交仍按提交 ID 去重，不会重复建提交。上传 outbox 持久化原请求；其他尚未确认的请求保留在当前用户的会话存储中，并提供回执查询与原请求重试入口；两者都记下首次发出的时间，超过自动重试期限（比回执保留期早一天，留出时钟偏差）仍未确认时不再自动重发：查不到回执的普通请求交给用户选择「重新发送上次请求」或「放弃上次请求」，待上传提交先核对远端任务头，已是它的提交就直接确认，否则提示核对后点「确认同步过期提交」。分叉恢复通过另存为新任务完成，原任务与 PR 的远端头不被覆盖。同一页面上下文中的云端变更顺序执行，避免 Realtime 更新先于请求确认时阻挡下一操作；账号或团队切换会取消尚未发送的旧上下文操作。
+每次业务命令有稳定幂等键。回执保留 30 天（`receiptRetentionMs`）：期内用原操作 ID 重试返回原结果；过期回执由之后的写事务顺手清理（每个写事务最多 20 条，最旧的先清），过期后同一 ID 按新请求裁决，提交仍按提交 ID 去重，不会重复建提交。待确认的上传记在本机任务账本里（幂等键、发出时的远端头与这次上传的最后一个提交，提交本身在团队库的提交图里）；其他尚未确认的请求保留在当前用户的会话存储中，并提供回执查询与原请求重试入口；两者都记下首次发出的时间，超过自动重试期限（比回执保留期早一天，留出时钟偏差）仍未确认时不再自动重发：查不到回执的普通请求交给用户选择「重新发送上次请求」或「放弃上次请求」，待上传提交先核对远端任务头，已是它的提交就直接确认，否则提示核对后点「确认同步过期提交」。分叉恢复通过另存为新任务完成，原任务与 PR 的远端头不被覆盖。同一页面上下文中的云端变更顺序执行，避免 Realtime 更新先于请求确认时阻挡下一操作；账号或团队切换会取消尚未发送的旧上下文操作。
 
 候选包含 B/S/T 的版本、冲突选择、冲突、规则版本和检查，最终结果以相对目标版本 T 的字段级变更保存（浏览器读 `admin_candidates` 的变更，由 T 加变更推导出整份记录）。审批只绑定检查通过的当前候选；撤销审核权后再授权不会复活旧批准。未解除的要求修改与必须处理线程不会被新候选或免审批策略清除。多阶段审批支持人数、阶段审核人和前置阶段。候选尚未生成时，审核者也可对当前来源提交提出要求修改；批准始终要求当前候选及其完整检查通过。
 
@@ -150,12 +152,12 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 代码位置：列类型与写入转换在 `packages/rxdb-adapter-sqlite-core/src/sqlite-core.utils.ts`，变更日志触发器在 `packages/rxdb-adapter-sqlite-core/src/table/trigger_sql.ts`（补丁取列的原值，布尔与 JSON 列另有表达式，主键不进补丁、单元的 `entityId` 就是它；插入的 `patch` 是整行，含为 NULL 的列；修改只带变化了的列；删除的 `inversePatch` 是整行），日期解析在 `packages/rxdb-model/src/entity-value.utils.ts`；working-tree 的捕获把变更日志的补丁原样放进单元，不剔除簿记字段（`ENTITY_BOOKKEEPING_FIELDS`，`packages/rxdb/src/entity/entity-bookkeeping.ts`），导入时修改不回写簿记字段（`packages/rxdb-plugin-working-tree/src/working-tree/projection-actions.ts`）。协作据此这样解读：
 
-- 日期：检查接受以真实存在的 `YYYY-MM-DD` 开头、能解析的串（`decodeDate`），平台的 ISO 串与此前的纯日期都通过；IndexedDB 客户端此后也写平台的形态——日期输入框的 `YYYY-MM-DD` 写成 `YYYY-MM-DDT00:00:00.000Z`（`client/editor.ts`），显示时取日期部分（`client/labels.ts`），匿名数据导入里的 `Date` 同样写成 `toISOString()`，两种客户端写下的同一个日期因此是同一个取值。
+- 日期：检查接受以真实存在的 `YYYY-MM-DD` 开头、能解析的串（`decodeDate`），平台的 ISO 串与此前的纯日期都通过；模型驱动表单的日期输入框写成 `YYYY-MM-DDT00:00:00.000Z`，只读面板显示时取日期部分（`client/labels.ts`），匿名数据导入里的 `Date` 同样写成 `toISOString()`。
 - 布尔：检查把 `0` / `1` 解码成假 / 真（`decodeBoolean`，`src/checks.ts`），`true` / `false` 照常通过；取值原样保存。
-- 缺失与 NULL：设备上每一列都在，没写过的可空列就是 NULL；服务端记录里没有这个键（IndexedDB 客户端没写过它、清单后来才加了它）与 NULL 是同一个值，前像核对按此比较（`storedValue`）。
+- 缺失与 NULL：设备上每一列都在，没写过的可空列就是 NULL；服务端记录里没有这个键（经命令直接写入的提交没带它、清单后来才加了它）与 NULL 是同一个值，前像核对按此比较（`storedValue`）。
 - 系统字段（清单里 `source: 'system'` 的非主键字段，资产实体是 `createdAt`、`updatedAt`、`createdBy`、`updatedBy`）：允许出现在单元与记录里，原样保存与下发；不检查、不进键索引、不参与前像核对，三方合并里从不冲突——来源改过就取来源的，否则取目标的（`mergeRecords`）。记录级的「两边相同」也只看业务字段。
 
-存储（迁移 `202611170001_commit_store.sql`、`202611170002_workspace_tables.sql`、`202611170003_schema_manifests.sql`；只读投影、读取函数与频道策略在 `202611170004_supabase_native.sql`；专用角色在 `202611180001_service_role.sql`；提交表与变更表改成交换格式、提交相关的投影与读取函数、下发接口在 `202611180002_exchange_commits.sql`）。迁移全部幂等，可在新结构上整套重跑；`202611180002` 遇到旧结构（提交表还有 `parent_id`）时先清空全部协作数据再改表——产品尚未部署，旧结构的工作区没有根，在新结构下无法继续。工作区不再是一行 JSONB，各集合分表存放，命令只读写它涉及的行：
+存储（迁移 `202611170001_commit_store.sql`、`202611170002_workspace_tables.sql`、`202611170003_schema_manifests.sql`；只读投影、读取函数与频道策略在 `202611170004_supabase_native.sql`；专用角色在 `202611180001_service_role.sql`；提交表与变更表改成交换格式、提交相关的投影与读取函数、下发接口在 `202611180002_exchange_commits.sql`；审计归档表、合并冷热两表的审计投影与归档函数在 `202611180003_audit_archive.sql`）。迁移全部幂等，可在新结构上整套重跑；`202611180002` 遇到旧结构（提交表还有 `parent_id`）时先清空全部协作数据再改表——产品尚未部署，旧结构的工作区没有根，在新结构下无法继续。工作区不再是一行 JSONB，各集合分表存放，命令只读写它涉及的行：
 
 | 表                                                     | 内容                                                                                                                                                                                                                                                                                                     | 写入方式                       |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -171,7 +173,8 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `admin_private.schemas`                                | 数据模式清单，按版本只追加；治理行的 `schema_version` 指向当前版本                                                                                                                                                                                                                                       | 初始化与 `schema` 命令         |
 | `admin_private.record_keys`                            | 共享记录的键索引：唯一字段的取值与单值关联指向的记录，唯一与关联检查按键查询                                                                                                                                                                                                                             | 与共享记录同一合并事务         |
 | `public.admin_shared` / `admin_changes`                | 共享头投影；逐记录变更日志（合并前后的整行），合并改动只由它承载                                                                                                                                                                                                                                         | 合并事务                       |
-| `public.admin_audit`                                   | 审计事件：只追加，`seq` 给出写入顺序，`pr_id` / `thread_id` 供分页筛选，均有索引                                                                                                                                                                                                                         | 命令事务                       |
+| `public.admin_audit`                                   | 审计事件的热表：只追加，`seq` 给出写入顺序，`pr_id` / `thread_id` 供分页筛选，`created_at` 供按时间选归档对象，均有索引                                                                                                                                                                                  | 命令事务；归档只把旧事件移出   |
+| `admin_private.audit_archive`                          | 归档的审计事件：与热表同列（原 `seq` 原样保留）另记归档时间，分页索引相同；客户端与专用角色都不能直接读，经 `admin_audit_events` 读取                                                                                                                                                                    | 只经归档函数（迁移所有者）     |
 | `public.admin_workspace_versions`                      | 版本行：全局修订号与审计条数；加一与失效通知广播在同一条语句里                                                                                                                                                                                                                                           | 每个写事务的最后一步           |
 
 锁顺序（`server/scope.ts`）：治理行（普通命令 `FOR SHARE`，成员、邀请、策略与数据模式命令 `FOR UPDATE`）→ PR 行（PR 相关命令 `FOR UPDATE`，按 ID 升序；上传锁住任务名下的全部 PR，因为上传要让它们的候选过期）→ 引用行（上传、建 PR、改 PR 状态锁任务引用；合并先锁共享引用再对任务引用加共享锁；上传、另存分叉、生成候选与带记录的评论对共享引用加共享锁，读共享内容期间合并不能推进）→ 版本行（与广播同一条语句）。所有读取都在取得治理行锁之后发出（读已提交隔离下每条语句取新快照），因此必然看到在此之前提交的撤权。修订号不放在治理行上：普通命令都持治理行共享锁，若再在治理行上加一，两个共享锁持有者都要升级为排他锁，互相等待成死锁；它放在版本行，作为每个写事务提交前的最后一条语句，写事务之间只在这一步排队，持锁时间只覆盖提交本身，其余步骤按各自涉及的行并行（不同任务的上传、不同 PR 的评论互不等待，同一 PR 上的命令按 PR 行串行）。版本行的修订号按提交顺序递增，随失效通知广播（见「实时」）。上传锁定任务名下的 PR 之后、取得任务引用之前若有人在这个任务上建了 PR，上传会发现 PR 集合变了，整体回滚重试；死锁、序列化失败与并发插入同一主键同样整体重试（最多 4 次），第二次就按对方已提交的结果裁决。引用推进按期望头比较交换，比较交换失败时任务引用报 `diverged`（附 `remoteHead`，与客户端已有的「任务已分叉」处理一致），共享引用报 `stale`。
@@ -183,6 +186,20 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - 候选与合并只读合并基以来任一侧改动过的记录（`server/merge-inputs.ts`）：共享分支在合并基之后各合并提交的变更、任务分支在合并基之后各提交的变更，涉及的记录就是改动过的记录；T 只读这些记录，B 由 T 反向应用共享分支上的变更得到，S 由 B 加上任务的变更得到，其余记录三方相同、合并结果就是 T。三方合并（`mergeRecords`）只在改动过的记录上进行，检查按清单定向进行（`checks.ts` 的 `checkMerged`），结果与在整份合并结果上检查（`checkRecords`）完全一致，见下文「数据模式清单」。合并把候选的变更应用到共享头，生成以 T 为第一父、S 为第二父的合并提交，同一事务里推进共享引用、更新 `shared_records`、键索引与 `admin_shared.head`，并把改动记录的前后值写进 `admin_changes`。命令结果、回执与审计详情不再带这些前后值（`result.changes` 已移除），审计因此不随单次合并的改动量增长。合并基是根（第一次合并之前起步的任务）时 B 没有记录，T 的每条记录都算改动过。
 - 返回的记录表按记录标识排序，冲突按记录与字段标识排序，结果只取决于内容。
 
+## 团队任务：团队库与 working-tree
+
+团队任务的草稿落在平台 working-tree 上（ADMIN-US-221）：编辑、保存、提交、放弃、恢复、另存与跨设备续作都用平台的 API，协作包只负责与服务端交换提交和界面状态。代码在 `src/client/team-database.ts`（团队库的打开与约定）、`team-tasks.ts`（本机动作）、`task-ledger.ts`（本机任务账本）与 `task-view.ts`（任务状态与动作）。
+
+- **团队库**：应用经 `mountCollaboration` 的 `createTeamDatabase` 提供工厂，按「用户 × 团队 × 应用」返回一个尚未初始化的 RxDB（应用实体的克隆、与匿名工作台相同的 sqlite-wasm `vfs: 'idb'`、history 插件、`context.userId` 是真实用户、`SyncType.None`），库名用 `teamDatabaseName(前缀, 作用域)`：前缀加作用域的 80 位散列。不把三项原样拼进库名，是因为 sqlite-wasm 的 IndexedDB 文件系统路径上限 64 字节（`mxPathname`，回滚日志文件名 `<库名>@0_1.sqlite.db-journal` 要放得下，库名至多 41 个字符），而且带冒号的库名会被当成 URL 协议。协作包在连接前装上 working-tree 插件并 `enableIfEmpty()`（`enable()` 是库级、不可逆的开关，所以团队库与匿名工作台分库）；第一次打开任务时打开团队库，切换团队、退出、锁定时先卸载编辑界面再关库，库里的数据保留。
+- **分支**：`main` 是共享分支的镜像，只经 `importCommits()` 推进，用户不在上面编辑；每个任务是一条分支（`task/<任务>/<随机后缀>`），从任务的共同起点（`main` 上的共享提交）`createBranchFromCommit()` 建出，再导入任务在服务端已有的提交——第二台设备上的提交 ID、父链与作者因此与服务端一致（ADMIN-US-206 AC#2），工作树是干净的，导入的提交不会被记成拉取者的提交。打开任务就是切到它的分支；同一个团队库同一时刻只编辑一个任务。
+- **下发**：`CollaborationReader.exchange()` 一页一页读（`known` 是本机当前头，`more` 时把这一页的头加进去接着读），每一页原样交给 `importCommits()`；第一次导入从服务端的根开始，换掉本机启用时写下的基线。
+- **状态**：未保存是表单里还没点「保存」的输入，属于应用的编辑界面；已保存未提交是工作树里的条目（`status().entryCount`）；已提交未同步是远端头之后的本机提交；三者都没有即已同步。任务视图把后三种分开显示，并列出共同起点之后的本机提交（ID、作者、第一父、是否已同步）。团队库的每次本地写入都会触发一次任务状态重读（工作树没有变更流）。
+- **未保存的输入**（ADMIN-US-205 AC#5）：应用把模型驱动 `EntityList` 交出的未保存状态（React `onDirtyChange`、Angular `dirtyChange`、Vue `dirty-change`）转给 `renderEditor` 上下文里的 `reportDirty`。有的时候任务视图在三种状态之外另起一行「有未保存的输入」；窗口上注册 `beforeunload`，关闭、刷新或跳走之前浏览器先问一句，没有了就撤下（`src/client/unsaved-input.ts`）；控制器拦下会卸载编辑界面或改写任务的动作——同步、另存、拉取远端、放弃草稿、切换团队、打开或新建任务、导入、恢复、重放上次请求与退出——提示先在编辑界面里保存或取消（输入在应用的对话框里，协作包没法替用户保存）。会话失效引起的锁定拦不住（安全优先）：编辑界面随之卸载，面板说明其中还没保存的输入已丢弃。只认当前打开着的编辑界面的报告，卸载时列表补报的 `false` 与迟到的报告都不再算数。
+- **同步**：工作树有条目时先 `commit()`（作者是当前用户，消息是任务名），再按批上传远端头之后的本机提交（每批至多 100 个、请求不超过 4 MiB，与服务端的上限是同一个常量）。待确认的上传记进本机任务账本（`localStorage` 里每个用户一个键，只有幂等键、远端头与这批的最后一个提交等元数据，没有任何记录取值），重试交出同一个幂等键与同一批提交；离线时只形成提交、排队等联网。服务端报分叉时提示另存为新任务：`fork` 命令带上远端头之后的本机提交，新任务在本机从原任务分支的头另起分支；原任务之后「拉取远端版本」时从远端头另起一条分支再导入（平台不改写历史，原分支留作新任务的来源）。刷新页面之后才确认的另存（按原幂等键重放、回执已接受）同样落地：先按联网验证打开原任务（新会话里它还没解锁），再从它的分支头另起新任务的分支；本机账本里已经没有原任务时不在本机落地，新任务打开时按服务端的提交导入。
+- **放弃与恢复**：放弃草稿是 `discard()`，业务表逐行退回任务头（US-317），列表与表单随即读到任务头的数据。从历史版本创建恢复草稿是从当前共享头新建任务，在它的分支上 `restore()` 到所选的共享提交，差异成为未提交改动，之后照常同步、审核与合并；共享头与历史都不动。平台的拒绝成因（侧枝上的提交 `side_branch_target`、不可达、工作树不干净等）映射到协作词条。
+- **匿名数据导入**：预览确认之后新建任务，把匿名记录按引用顺序（被引用的实体在前，`importOrder()`）作为普通编辑写进任务分支，经捕获进入工作树；不提交、不上传。一次导入至多 10000 条记录（单个提交的变更上限），超过的在预览时就不能确认。
+- **离线**：团队库与本机提交都在 IndexedDB 里，刷新后仍在；退出账号锁定账本里该用户的全部任务（团队库保留），离线冷启动只解锁联网验证过、未锁定的任务。打开任务（团队库懒加载 sqlite-wasm）之后，离线外壳把新加载的资源再缓存一次。
+
 ## 数据模式清单
 
 协作包不含任何实体特定的代码：记录的实体与字段白名单、必填、类型、枚举、数值范围、日期、唯一与关联约束都来自工作区的数据模式清单（`SchemaManifest`）。
@@ -191,7 +208,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - **记录字段**：每个实体的普通属性，加上单值关联（1:1、m:1）写在记录里的外键字段（`writeField`，即关联名加 `Id`），按清单顺序；系统字段、计算属性与 1:m / m:n 关联不进记录。
 - **存放**：产品的清单在 `rxdb-admin-template/schema/collaboration-schema.json`，三端应用各有一条一致性用例（`src/app/entities/schema-manifest.spec.ts`）断言它就是本端实体定义的 `describeEntityFields()` 输出。改了实体定义就重新生成这份文件并提高 `schemaVersion`。
 - **登记**：初始化登记第一个版本；之后由有成员管理权限的成员发 `schema` 命令（`{ type: 'schema', schema, expectedVersion }`）登记更高的版本，版本按 `admin_private.schemas` 只追加。新版本必须让共享分支当前的全部记录通过检查，否则以 `checks` 拒绝，`details.checks` 是前 100 条违规明细（实体不在清单里报在 `$record` 上），`details.total` 是总数；登记成功后已有候选随之过期，键索引按新清单重建。审计详情不收录清单全文。
-- **读取**：只读投影 `admin_schemas` 按版本返回登记过的清单；客户端按团队页里的 `schemaVersion` 读取并按版本缓存，打开任务时把清单存进本机草稿，离线时编辑器与形成提交都用草稿里的清单。
+- **读取**：只读投影 `admin_schemas` 按版本返回登记过的清单；客户端按团队页里的 `schemaVersion` 读取并按版本缓存，用于只读面板与匿名数据导入。团队任务的编辑界面与形成提交不读清单：实体与字段来自应用注册在团队库里的实体元数据。
 - **检查**（`src/checks.ts`）：每条记录依次查必填 → 唯一 → 关联 → 取值，同一阶段按清单的字段顺序，记录按标识排序。取值交给平台的 `validateFieldValue()`；记录里的日期是 JSON 文本，先按 `YYYY-MM-DD` 开头、能解析、且是真实存在的日子严格解码成 `Date`，其余取值一律判为无效日期。平台规则标识映射到协作词条（中英两份都在 `messages.ts`），平台的中文固定文案不直接显示：
 
   | 规则                                   | 文案                                                                                                      |
@@ -206,23 +223,24 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 - **定向检查**：共享分支 T 总是通过检查（合并只接受检查通过的候选，登记新清单也要求全部通过），所以只有改动过的记录与受它们牵连的未改动记录可能出错：与改动记录共用唯一键的记录，以及引用了可能消失或换了实体的记录的记录。这些按键索引 `admin_private.record_keys` 查询（`kind` 为 `unique` 时 `value` 是规范化取值，为 `reference` 时是目标记录标识，`(team_id, app_id, kind, value)` 有索引），由合并事务与共享记录同步维护，不扫全表。仓储按候选取值的超集预读这些键与记录，检查用到没有预读的键或记录按内部错误处理。
 - **扩展检查**：特殊业务检查由部署入口注入：`new CollaborationRepository(pool, { checks })`（`server/main.ts` 里标出了位置），`checks` 是 `RecordCheck`（`checks.ts`）——拿到这次合并改动过的记录（相对 T 的前后整行）与当前清单，返回追加的检查；候选与合并重新核对时都会执行，结果进候选，任一条都让候选不能批准与合并。默认没有。它不参与登记新清单时的全量校验。
-- **界面**：任务编辑器按草稿的清单逐个实体渲染记录表，字段、输入框类型与关联下拉都来自清单；实体与字段的标签由宿主应用经 `mountCollaboration` 的 `labels` 提供（中文原文，经协作词条表翻译），不提供时实体显示实体名、字段显示清单里声明的显示名。匿名数据导入（`readAnonymousRecords`）只读清单里的实体与记录字段。
+- **界面**：团队任务的编辑界面由应用渲染（`mountCollaboration` 的 `renderEditor`）：三端用各自的模型驱动组件（rxdb-model 的 `EntityList` 与表单）渲染团队库的实体列表，实体与字段的标签来自实体元数据，协作包不认识任何具体实体（ADMIN-US-221 AC#4）。只读面板（共享数据、提交与候选的内容、导入预览）按清单渲染，标签由宿主应用经 `labels` 提供（中文原文，经协作词条表翻译），不提供时实体显示实体名、字段显示清单里声明的显示名。匿名数据导入（`readAnonymousRecords`）只读清单里的实体与记录字段。
 
 ## 读取：public 下的只读投影
 
 浏览器不经协作服务读取。迁移 `202611170004_supabase_native.sql` 与 `202611180002_exchange_commits.sql` 在 public 下建只读投影（视图以所有者身份读私有表，可见条件写在视图里：`admin_private.can_read()` 成员资格，通知与回执另限本人，邀请另限管理者；`security_barrier` 防止调用方的筛选先于这些条件求值），浏览器经 PostgREST 按团队与应用筛选、按写入顺序分页读取（`src/reader.ts`、`src/read-source.ts`）。只授予 authenticated 的 SELECT；anon 无权，任何写入都被拒；不暴露邀请令牌摘要、请求指纹与初始化密钥；提交的内容指纹不在投影里，只随下发接口交出（导入方要复算核对）。跨团队、跨应用、被撤权的读取返回空。
 
-| 投影 / 函数                                                                                                                   | 内容                                                                                                                     |
-| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `admin_workspaces`                                                                                                            | 本人可读的工作区：名称、数据模式版本、当前策略（版本与阶段）、共享头、修订号、审计总数、共享分支的根                     |
-| `admin_members` / `admin_invitations`                                                                                         | 有效成员；邀请（只对管理者，无令牌摘要）                                                                                 |
-| `admin_tasks` / `admin_prs`                                                                                                   | 任务与任务头；PR 列表元数据                                                                                              |
-| `admin_candidates` / `admin_reviews` / `admin_threads` / `admin_comments`                                                     | PR 详情：候选（摘要与相对目标版本的变更）、审核、讨论与评论                                                              |
-| `admin_notifications` / `admin_receipts`                                                                                      | 本人的通知；本人的、保留期内的幂等回执（只有操作 ID 与结果）                                                             |
-| `admin_commits` / `admin_schemas`                                                                                             | 提交元数据（交换记录去掉单元与内容指纹：父、种类、作者、消息、时间，合并提交另带候选）；登记过的数据模式清单             |
-| `shared_records`、`admin_shared`、`admin_audit`、`admin_changes`、`admin_workspace_versions`                                  | 此前已有的 RLS 公开表                                                                                                    |
-| `admin_shared_records()`、`admin_commit_path()`、`admin_commit_lineage()`、`admin_commit_history()`、`admin_commit_changes()` | 读取函数：同一条语句读出共享头与共享记录、沿第一父走提交图、按提交读单元；返回 JSON，不受行数上限截断，不可读时返回 NULL |
-| `admin_commit_exchange()`                                                                                                     | 下发接口：已知提交之后到分支头的交换记录（见下），可见范围与其余读取函数相同                                             |
+| 投影 / 函数                                                                                                                   | 内容                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `admin_workspaces`                                                                                                            | 本人可读的工作区：名称、数据模式版本、当前策略（版本与阶段）、共享头、修订号、审计总数、共享分支的根                                                                                                                                |
+| `admin_members` / `admin_invitations`                                                                                         | 有效成员；邀请（只对管理者，无令牌摘要）                                                                                                                                                                                            |
+| `admin_tasks` / `admin_prs`                                                                                                   | 任务与任务头；PR 列表元数据                                                                                                                                                                                                         |
+| `admin_candidates` / `admin_reviews` / `admin_threads` / `admin_comments`                                                     | PR 详情：候选（摘要与相对目标版本的变更）、审核、讨论与评论                                                                                                                                                                         |
+| `admin_notifications` / `admin_receipts`                                                                                      | 本人的通知；本人的、保留期内的幂等回执（只有操作 ID 与结果）                                                                                                                                                                        |
+| `admin_commits` / `admin_schemas`                                                                                             | 提交元数据（交换记录去掉单元与内容指纹：父、种类、作者、消息、时间，合并提交另带候选）；登记过的数据模式清单                                                                                                                        |
+| `admin_audit_events`、`admin_audit_page()`                                                                                    | 审计事件：投影把热表 `admin_audit` 与归档表合在一起（两支各按成员资格判定），审计游标按它查；分页与最近一窗经读取函数 `admin_audit_page()`（两张表各自带上限地按 `seq` 倒序取再合并，每页读的行数只与页大小有关），归档前后结果相同 |
+| `shared_records`、`admin_shared`、`admin_audit`、`admin_changes`、`admin_workspace_versions`                                  | 此前已有的 RLS 公开表（`admin_audit` 只有热表里的审计，归档之后的完整审计读 `admin_audit_events`）                                                                                                                                  |
+| `admin_shared_records()`、`admin_commit_path()`、`admin_commit_lineage()`、`admin_commit_history()`、`admin_commit_changes()` | 读取函数：同一条语句读出共享头与共享记录、沿第一父走提交图、按提交读单元；返回 JSON，不受行数上限截断，不可读时返回 NULL                                                                                                            |
+| `admin_commit_exchange()`                                                                                                     | 下发接口：已知提交之后到分支头的交换记录（见下），可见范围与其余读取函数相同                                                                                                                                                        |
 
 - **团队页**只读工作区行、成员、邀请、最近 50 个 PR、本人最近 50 个任务（另带这些 PR 的来源任务与当前草稿的任务）与本人最近 50 条通知（另读未读总数），体积不随讨论、审核、通知与提交的条数增长，更早的 PR、任务与通知各有「加载更早的…」入口。读取先发工作区行，其余部分都不早于其中的修订号。
 - **PR 详情**（候选、冲突、检查、审核、讨论与评论，阻塞意见与阶段进度按 `src/approval.ts` 的同一份规则推导）在打开 PR 时才读，失效通知点到它时重读；**审计时间线**在展开时才读最近 50 条，更早的按游标分页；**提交与候选内容**由提交图在浏览器里推导（与服务端同一份 `src/derive.ts`），推导时核对共享头，已变化即按「版本已变化」等下一次刷新。
@@ -230,9 +248,15 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - PostgREST 的 `max-rows` 不得小于 500（Supabase 默认 1000）：读取按 500 行一页，不足一页即认为读完。
 - 读取全部不加锁、不写库：投影与读取函数都是 STABLE 的只读查询。PostgREST 或 Realtime 暂不可用时，已解锁的任务照常本地编辑与排队，同步在读取失败时停止并提示，不伪报成功；恢复后按修订号补齐。
 
-协作服务只保留两个接口：`GET /config`（公开配置）与 `POST /workspaces/:teamId/:appId/commands`（命令）；此前的摘要、记录、提交、候选、历史、审计、数据模式与回执读接口都已删除。
+协作服务只保留三个接口：`GET /config`（公开配置）、`GET /health`（健康检查，见下文「健康检查与错误监控」）与 `POST /workspaces/:teamId/:appId/commands`（命令）；此前的摘要、记录、提交、候选、历史、审计、数据模式与回执读接口都已删除。
 
-浏览器端的 `CollaborationController` 按需读取并缓存这些内容：提交与候选不可变，按 ID 缓存；共享数据按团队页的 `head` 缓存，`head` 变化即失效；提交历史（`commitHistory`，共享分支或 PR 的来源任务）按分支与头缓存已读的页，头变化即从第一页重读，`loadEarlierCommits` 读更早的一页；讨论线程的处理历史随工作区修订号失效；同一 ID 的并发读取只发一次请求。同步读取（`commitContent`、`candidateContent`、`prDetail`、`sharedRecords`、`commitHistory`、`threadEvents`、`auditEvents`）未命中时返回 `undefined` 并在后台加载，加载完成后派发 `change`，界面先显示「正在加载」占位；需要内容才能执行的操作（打开任务、拉取远端版本、另存分叉、从历史版本创建恢复草稿、预览匿名数据导入）用 `loadCommit`、`loadSharedRecords` 等异步入口先等内容加载完成。失败会提示一次，之后不自动重试，下一次刷新或用户操作再试。「历史与审计」按时间正序分页列出共享分支的合并提交（每页 50 个，最前面可加载更早的提交），PR「提交」页签从新到旧分页列出来源任务的提交；每个提交、候选和审计时间线都只在 `<details>` 展开时才生成并加载内容，共享提交展开后另显示它的字段级变更表；尚未打开过的内容离线时不可用。
+### 健康检查与错误监控
+
+两个入口都有 `GET /health`（不要求令牌，`server/health.ts`）：并行探测数据库（以命令入口自己的连接池、专用角色读一行治理表，连通、认证与授权都在其中）与 Auth（带公开 key 访问 `<SUPABASE_URL>/auth/v1/health`），每项 3 秒时限；全部可用回 200，任一不可用回 503。响应是 `{ status, entry, release, checks: { database, auth } }`，每项只有状态、耗时与可公开的原因（`timeout` / `error` / `status`，以及 SQLSTATE、系统错误码或 HTTP 状态），不带连接串、密钥、令牌或错误原文。
+
+未处理错误（请求处理中抛出的非业务错误，回 500 `internal`）与连接池里空闲连接的错误交给可插拔的上报器（`server/monitor.ts`，装配时可经 `collaborationRuntime(env, entry, { reporter })` 注入）：默认总是写一行 `ADMIN_ERROR <JSON>` 到函数日志 / 标准错误，配置了 `ADMIN_ERROR_REPORT_URL` 时另 POST 给收集器（2 秒超时，投递失败只记一行原因）。报告只带时刻、入口、发布标识、来源、请求的方法与路径（不含查询串、请求头与请求体）、错误名、消息、SQLSTATE、详情与堆栈，全部先脱敏：去掉 JWT、`Bearer` / `Basic` 凭据、Supabase API key、URL 里的口令、`token` / `password` / `secret` / `apikey` / `otp` 等键值、邮箱（含受邀邮箱）、32 位以上的十六进制串与 6～10 位数字（验证码），保留 UUID 标识、SQLSTATE 与堆栈行列号；SQL 文本与绑定参数从不进入报告（`monitor.spec.ts`）。部署、监控接入与演练见 [部署与运维手册](../../deploy/README.md)。
+
+浏览器端的 `CollaborationController` 按需读取并缓存这些内容：提交与候选不可变，按 ID 缓存；共享数据按团队页的 `head` 缓存，`head` 变化即失效；提交历史（`commitHistory`，共享分支或 PR 的来源任务）按分支与头缓存已读的页，头变化即从第一页重读，`loadEarlierCommits` 读更早的一页；讨论线程的处理历史随工作区修订号失效；同一 ID 的并发读取只发一次请求。同步读取（`commitContent`、`candidateContent`、`prDetail`、`sharedRecords`、`commitHistory`、`threadEvents`、`auditEvents`）未命中时返回 `undefined` 并在后台加载，加载完成后派发 `change`，界面先显示「正在加载」占位；预览匿名数据导入用 `loadSharedRecords` 与 `loadSchema` 先等内容加载完成；打开任务、拉取远端版本、另存分叉与恢复历史版本不读提交内容，而是经下发接口把提交导入团队库（见「团队任务：团队库与 working-tree」）。失败会提示一次，之后不自动重试，下一次刷新或用户操作再试。「历史与审计」按时间正序分页列出共享分支的合并提交（每页 50 个，最前面可加载更早的提交），PR「提交」页签从新到旧分页列出来源任务的提交；每个提交、候选和审计时间线都只在 `<details>` 展开时才生成并加载内容，共享提交展开后另显示它的字段级变更表；尚未打开过的内容离线时不可用。
 
 ## 验证
 
@@ -244,6 +268,8 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:e2e -c edge
 NX_NO_CLOUD=true DENO_BIN=~/.deno/bin/deno pnpm nx run admin-collaboration:test-deno
 NX_NO_CLOUD=true pnpm nx run-many -t typecheck,lint -p admin-collaboration
 ```
+
+**已部署目标**（ADMIN-US-217 AC#5）：`ADMIN_E2E_TARGET=deployed` 时（Nx 目标 `admin-collaboration:e2e-deployed`），三端都打部署出的前端地址（`ADMIN_E2E_WEB_URLS`），不起 `browser-server.mjs`，只起 `scripts/deployed-fixtures.mjs`：账号与验证码经部署栈的 Auth 管理接口（service key），工作区经初始化步骤（迁移所有者连接），邀请经部署出的命令入口、令牌来自真实的验证码登录；两种目标的夹具是同一份实现（`scripts/e2e-fixtures.mjs`）。这个目标下另有 `rls`（PostgREST 与 Realtime 层的 RLS 矩阵，`e2e/deployed-rls.spec.ts`）、`otp-<端>`（真实发信的验证码登录与过期）与 `smoke-<端>`（回滚后的冒烟）几个项目。对本地预演栈跑用 `pnpm nx run rxdb-admin-template:e2e-local`（见 [部署与运维手册](../../deploy/README.md)）。
 
 `test-integration` 里的命令契约测试（`contract.integration.spec.ts`）对 Node 入口与 Edge Function 入口各跑一遍同一套用例并要求结果逐项一致：两个入口都以专用角色经 transaction 模式的 PgBouncer 连一个干净的临时库，Edge Function 跑在按线上限额起的 `supabase/edge-runtime` 容器里。`e2e -c edge`（即 `ADMIN_E2E_COMMANDS=edge`）让三端的命令改打本机 Edge Function，不起任何 Node 协作服务。`test-deno` 把 `identity.spec.ts` 原样打包，先用 `deno test`、再在 Edge Runtime 的 worker 里各跑一遍。
 
@@ -257,6 +283,6 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:benchmark-growth
 
 每次请求最多 4 MiB、单任务最多 10000 条记录、单次最多 100 个提交、单个提交最多 10000 个单元。超限明确拒绝；资产体量的记录改动一万条约 2.3 MiB，更宽的记录可能先撞到字节上限。Node 服务收完请求头最多等 10 秒、收完整个请求最多等 120 秒，超时返回 408 并断开连接；连接数上限、限流与 TLS 由部署环境的反向代理负责（Edge Function 由 Supabase 平台负责）。
 
-命令只加载、锁定并写回它涉及的行，单条命令的耗时与 WAL 不随工作区的历史长度增长；回执保留 30 天并在写事务中按批清理。审计只追加、不删除，按 `seq` 分页读取，归档另行设计；通知不修剪，按用户分页读取（团队页只带最近 50 条与未读总数）；审计归档与运维护栏由 [ADMIN-US-217](../../requirements/stories/collaboration/ADMIN-US-217-production-deployment-operations.md) 承接。
+命令只加载、锁定并写回它涉及的行，单条命令的耗时与 WAL 不随工作区的历史长度增长；回执保留 30 天并在写事务中按批清理。审计只追加、不改写，热表 `public.admin_audit` 按策略归档（ADMIN-US-217 AC#6）：迁移所有者执行 `nx run admin-collaboration:audit-archive`（读 `ADMIN_OWNER_DATABASE_URL`），`ADMIN_AUDIT_ARCHIVE_AFTER_DAYS`（正整数天数）与 `ADMIN_AUDIT_KEEP_LATEST`（每个工作区热表保留的最新条数，0 为一条不留）至少给一个，满足任一条件的事件按 `seq` 从旧到新、每批至多 `ADMIN_AUDIT_ARCHIVE_BATCH`（默认 5000）行移入 `admin_private.audit_archive`，直到一批不满。每批是一次 `admin_private.archive_audit()` 调用：同一条语句里删除再插入，每一列（含原 `seq`）原样保留，跳过被其他事务锁住的行，重跑幂等，可定期执行（例如 pg_cron 每天一次）；归档函数只授予迁移所有者，客户端与专用角色都不能调用。只读投影 `admin_audit_events` 合并两张表，游标按它查；分页与最近一窗经读取函数 `admin_audit_page()`：投影是 security_barrier 视图，排序与上限推不进 UNION ALL 的两支，经它分页每页都要读出游标之前的全部事件（部署预演在 5 万条审计上测得每页约 0.2 秒，随总量线性增长），读取函数让两张表各自按 `seq` 倒序、带上限地取再合并，每页读的行数只与页大小有关（`audit-archive.integration.spec.ts` 以 auto_explain 数出每页扫描的行数）。审计分页（含按 PR、按线程筛选与游标）与最近一窗在归档前后读到相同的结果，审计总数（`audit_count`）不变。旧版前端只读热表，归档要在读这个投影的前端上线之后才启用。通知不修剪，按用户分页读取（团队页只带最近 50 条与未读总数）；其余运维护栏由 [ADMIN-US-217](../../requirements/stories/collaboration/ADMIN-US-217-production-deployment-operations.md) 承接。
 
 产品故事与未完成验收以 `../../requirements/plans/collaboration-implementation.md` 为准；本包存在并不意味着所有 AC 已通过或功能已合入。

@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSummary } from '../model.js';
 import type { Disclosures } from './disclosure.js';
 import type { Perform } from './elements.js';
-import type { TaskView } from './team-tasks.js';
 import { taskView, type TaskViewController } from './task-view.js';
+import type { TaskView } from './team-tasks.js';
 import { useTranslation } from './translate.js';
 
 let window: Window;
@@ -36,15 +36,28 @@ function open(overrides: Partial<TaskView> = {}): TaskView {
     ...overrides
   };
 }
-function setup(task: TaskView, options: { expired?: boolean; online?: boolean; remoteHead?: string; open?: boolean } = {}) {
+function setup(
+  task: TaskView,
+  options: { expired?: boolean; online?: boolean; remoteHead?: string; open?: boolean; unsaved?: boolean } = {}
+) {
   const controller = {
     task,
     snapshot: {
       root,
-      tasks: [{ id: 'task', name: task.name, ownerId: 'alice', base: root, head: options.remoteHead ?? task.remoteHead, originTaskId: null }]
+      tasks: [
+        {
+          id: 'task',
+          name: task.name,
+          ownerId: 'alice',
+          base: root,
+          head: options.remoteHead ?? task.remoteHead,
+          originTaskId: null
+        }
+      ]
     } as unknown as WorkspaceSummary,
     syncing: false,
     online: options.online ?? true,
+    unsavedInput: options.unsaved ?? false,
     uploadExpired: () => options.expired ?? false,
     sync: vi.fn(async () => undefined),
     discardDraft: vi.fn(async () => undefined),
@@ -65,6 +78,7 @@ describe('任务视图把已保存未提交、已提交未同步与已同步分�
   it('工作树有条目：已保存未提交，详情行标「有」，可以放弃草稿', () => {
     const { view, texts, buttons } = setup(open({ saved: 2 }));
     expect(view.querySelector('[role="status"]')?.textContent).toBe('有已保存未提交的改动（2 项）');
+    expect(view.querySelector<HTMLElement>('[data-task-state]')?.dataset['taskState']).toBe('saved');
     expect(texts()).toContain('本地版本：空 · 远端确认：空 · 待上传提交：0 · 已保存未提交：有');
     expect(texts()).toContain('表单里的输入点「保存」之后才进入任务工作树；同步只提交已保存的改动');
     expect(buttons('放弃草稿')).toHaveLength(1);
@@ -72,17 +86,34 @@ describe('任务视图把已保存未提交、已提交未同步与已同步分�
   it('工作树干净、远端头之后还有本机提交：已提交未同步，没有可放弃的草稿', () => {
     const { view, texts, buttons } = setup(open({ localHead: 'c1', unpushed: 1 }));
     expect(view.querySelector('[role="status"]')?.textContent).toBe('有已提交未同步的提交（1 个）');
+    expect(view.querySelector<HTMLElement>('[data-task-state]')?.dataset['taskState']).toBe('committed');
     expect(texts()).toContain('本地版本：c1 · 远端确认：空 · 待上传提交：1 · 已保存未提交：无');
     expect(buttons('放弃草稿')).toHaveLength(0);
   });
   it('工作树干净、没有未同步提交：已同步', () => {
     const { view } = setup(open({ localHead: 'c1', remoteHead: 'c1' }));
     expect(view.querySelector('[role="status"]')?.textContent).toBe('已同步：本机与远端确认的版本一致');
+    expect(view.querySelector<HTMLElement>('[data-task-state]')?.dataset['taskState']).toBe('synced');
   });
   it('来自历史恢复的工作树单独标出，恢复会话期间也能放弃', () => {
     const { texts, buttons } = setup(open({ saved: 1, restoring: true }));
     expect(texts()).toContain('工作树来自历史版本的恢复，同步后形成新的提交');
     expect(buttons('放弃草稿')).toHaveLength(1);
+  });
+  it('编辑界面里有未保存的输入时另起一行标出，三种状态照常显示：未保存的输入与已保存的工作树分开（AC#5）', () => {
+    const { view } = setup(open({ saved: 2 }), { unsaved: true });
+    const unsaved = view.querySelector<HTMLElement>('[data-unsaved-input]');
+    expect(unsaved?.textContent).toBe('有未保存的输入：先在编辑界面里保存或取消，才能同步或切换任务');
+    expect(unsaved?.getAttribute('role')).toBe('status');
+    expect(view.querySelector<HTMLElement>('[data-task-state]')?.textContent).toBe('有已保存未提交的改动（2 项）');
+    expect(view.querySelector<HTMLElement>('[data-task-state]')?.dataset['taskState']).toBe('saved');
+
+    const synced = setup(open({ localHead: 'c1', remoteHead: 'c1' }), { unsaved: true });
+    expect(synced.view.querySelector('[data-unsaved-input]')).not.toBeNull();
+    expect(synced.view.querySelector<HTMLElement>('[data-task-state]')?.dataset['taskState']).toBe('synced');
+  });
+  it('没有未保存的输入时不显示那一行', () => {
+    expect(setup(open({ saved: 1 })).view.querySelector('[data-unsaved-input]')).toBeNull();
   });
   it('产品文案经词条表翻译，任务名与提交 ID 原样显示', () => {
     useTranslation(key => `<${key.replace('collaboration.', '')}>`);
