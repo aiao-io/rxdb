@@ -109,9 +109,9 @@ PR 描述：
 
 Epic：
 
-- [epic-001 核心 MVP](epics/epic-001-core-mvp.md)
+- [epic-001 核心 MVP 功能](epics/epic-001-core-mvp.md)
 - [epic-002 数据同步与协作](epics/epic-002-data-sync.md)
-- [epic-003 UI 与开发者工具](epics/epic-003-ui-developer-tools.md)
+- [epic-003 UI 组件与开发者工具](epics/epic-003-ui-developer-tools.md)
 - [epic-004 未来功能](epics/epic-004-future-features.md)
 - [epic-005 类型系统演进](epics/epic-005-type-system-evolution.md)
 - [epic-006 本地工作树与提交历史](epics/epic-006-working-tree-commits.md)
@@ -122,6 +122,7 @@ Epic：
 - [epic-011 任务看板领域模型](epics/epic-011-task-board-domain-model.md)
 - [epic-012 P2P 会话与局域网协作](epics/epic-012-p2p-lan-collaboration.md)
 - [epic-013 局域网 P2P 大文件共享](epics/epic-013-p2p-file-share.md)
+- [epic-014 提交图远端交换与草稿回写](epics/epic-014-commit-graph-remote-exchange.md)
 
 视图：
 

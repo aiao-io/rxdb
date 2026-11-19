@@ -41,7 +41,7 @@ RxDB 是面向 Local-first 应用的 TypeScript 全栈数据层，提供 SQL 存
 | 运行时 | 浏览器 (OPFS/IDB) + Node 26+ + Electron + Tauri               |
 
 > [!NOTE]
-> ⚠️ API 仍在演进中，生产使用前请锁定版本并关注 [迁移指南](https://rxdb.aiao.io/docs/migration/)。当前交付状态 [95/142 已交付](requirements/status-overview.md)；需求交付状态以状态概览与各 story 的 YAML 为准。
+> ⚠️ API 仍在演进中，生产使用前请锁定版本并关注 [迁移指南](https://rxdb.aiao.io/docs/migration/)。当前交付状态 [98/142 已交付](requirements/status-overview.md)；需求交付状态以状态概览与各 story 的 YAML 为准。
 
 支持与反馈：可复现的 bug 请提交 [Bug Issue](https://github.com/aiao-io/rxdb/issues/new?template=bug_report.yml)，功能建议提交 [Feature Issue](https://github.com/aiao-io/rxdb/issues/new?template=feature_request.yml)，使用问题请提交 [Question Issue](https://github.com/aiao-io/rxdb/issues/new?template=question.yml)。
 
@@ -155,18 +155,19 @@ rxdb/
 
 公共包按能力拆分，`{angular,react,vue}` 表示三端分别提供的绑定包：
 
-| 能力                       | 包族 / 目录                                                           |
-| -------------------------- | --------------------------------------------------------------------- |
-| 核心与框架绑定             | `rxdb`、`rxdb-{angular,react,vue}`                                    |
-| 存储与加密                 | `rxdb-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md) |
-| 实体 UI 与 Headless        | `rxdb-model`、`rxdb-model-{angular,react,vue}`                        |
-| 后台外壳                   | `rxdb-admin`、`rxdb-admin-{angular,react,vue}`                        |
-| 客户端国际化               | `rxdb-i18n`、`rxdb-i18n-{angular,react,vue}`                          |
-| 任务看板                   | `rxdb-plugin-board`、`rxdb-plugin-board-{angular,react,vue}`          |
-| P2P 会话与文件共享         | `rxdb-plugin-p2p`                                                     |
-| 历史、同步、搜索与其他插件 | `rxdb-plugin-*`，入口见[插件文档](website/docs/plugins/README.md)     |
-| 编辑器                     | `code-editor`、`code-editor-{angular,react,vue}`                      |
-| 开发与测试工具             | `rxdb-client-generator`、`rxdb-devtools`、`rxdb-test`                 |
+| 能力                       | 包族 / 目录                                                            |
+| -------------------------- | ---------------------------------------------------------------------- |
+| Web 应用隔离运行           | [`@aiao/orbit`](packages/orbit/README.md)，含 Angular、React、Vue 适配 |
+| 核心与框架绑定             | `rxdb`、`rxdb-{angular,react,vue}`                                     |
+| 存储与加密                 | `rxdb-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)  |
+| 实体 UI 与 Headless        | `rxdb-model`、`rxdb-model-{angular,react,vue}`                         |
+| 后台外壳                   | `rxdb-admin`、`rxdb-admin-{angular,react,vue}`                         |
+| 客户端国际化               | `rxdb-i18n`、`rxdb-i18n-{angular,react,vue}`                           |
+| 任务看板                   | `rxdb-plugin-board`、`rxdb-plugin-board-{angular,react,vue}`           |
+| P2P 会话与文件共享         | `rxdb-plugin-p2p`                                                      |
+| 历史、同步、搜索与其他插件 | `rxdb-plugin-*`，入口见[插件文档](website/docs/plugins/README.md)      |
+| 编辑器                     | `code-editor`、`code-editor-{angular,react,vue}`                       |
+| 开发与测试工具             | `rxdb-client-generator`、`rxdb-devtools`、`rxdb-test`                  |
 
 完整包清单见 [packages/](packages/)，发布组合见[包关系登记](requirements/package-graph.json)。
 
