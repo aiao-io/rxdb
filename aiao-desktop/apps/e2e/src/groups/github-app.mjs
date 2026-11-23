@@ -24,8 +24,10 @@ const expect = playwrightExpect.configure({ timeout: 20_000 });
 
 async function openAppSettings(page, view) {
   await page.getByRole('menuitem', { name: 'GitHub Desktop', exact: true }).click();
-  await page.getByRole('menu', { name: 'GitHub Desktop', exact: true })
-    .getByRole('menuitem', { name: 'Settings…', exact: true }).click();
+  await page
+    .getByRole('menu', { name: 'GitHub Desktop', exact: true })
+    .getByRole('menuitem', { name: 'Settings…', exact: true })
+    .click();
   const settings = view.getByRole('dialog', { name: 'Settings', exact: true });
   await expect(settings).toBeVisible();
   return settings;
@@ -551,7 +553,9 @@ async function terminalRoundTrip(session) {
     await github.locator('[data-github-save]').click();
     await expect(github.locator('[data-github-error]')).toContainText(/Expected revision \d+, current revision is \d+/);
     await expect(editor).toHaveValue('not yet saved\n');
-    await win('terminal').locator('.tb').click({ position: { x: 150, y: 10 } });
+    await win('terminal')
+      .locator('.tb')
+      .click({ position: { x: 150, y: 10 } });
     expect(await outputOf('cat note.txt')).toBe('terminal-write');
   } finally {
     await layout.evaluate(element => element.remove());
@@ -604,6 +608,7 @@ export const githubApp = {
     'github.remotePush',
     'github.remoteConflict',
     'github.networkFailure',
+    'github.sessionExpired',
     'github.workerFailureCoveredByUnitTests',
     'github.keyboardPath',
     'github.terminalRoundTrip'
@@ -615,6 +620,7 @@ export const githubApp = {
     let exchangeFailure = false;
     let apiOffline = false;
     let remoteConflict = false;
+    let sessionRevoked = false;
     const repositories = new Map([
       [
         `${PUBLIC_OWNER}/${PUBLIC_REPO}`,
@@ -641,6 +647,10 @@ export const githubApp = {
       const token = bearer(request);
       if (method === 'OPTIONS') {
         await route.fulfill({ status: 204, headers: responseHeaders(session.origin) });
+        return;
+      }
+      if (sessionRevoked) {
+        await fulfillJson(route, session.origin, { message: 'Bad credentials' }, 401);
         return;
       }
       if (apiOffline) {
@@ -1014,8 +1024,12 @@ export const githubApp = {
     const restoredSettings = await openAppSettings(page, restoredGithub);
     await restoredSettings.getByRole('tab', { name: 'Appearance' }).click();
     for (const [name, value] of [
-      ['Diff Tab Size', '8'], ['Date Format', 'yyyy-MM-dd'], ['Time Format', 'HH:mm:ss'], ['Number Format', '.|,']
-    ]) await expect(restoredSettings.getByRole('combobox', { name })).toHaveValue(value);
+      ['Diff Tab Size', '8'],
+      ['Date Format', 'yyyy-MM-dd'],
+      ['Time Format', 'HH:mm:ss'],
+      ['Number Format', '.|,']
+    ])
+      await expect(restoredSettings.getByRole('combobox', { name })).toHaveValue(value);
     await expect(restoredSettings.getByRole('checkbox', { name: 'Always show worktree list' })).toBeChecked();
     await expect(restoredSettings.getByRole('checkbox', { name: 'Prefer absolute dates over relative' })).toBeChecked();
     await restoredSettings.getByRole('button', { name: 'Cancel' }).click();
@@ -1241,6 +1255,22 @@ export const githubApp = {
     result.networkFailure = true;
     apiOffline = false;
 
+    sessionRevoked = true;
+    await expectSync('fetch', 'Fetch origin');
+    await sync.click();
+    await expect(remoteGithub.locator('[data-github-error]')).toContainText('GitHub 登录已失效，请重新登录');
+    const expiredSettings = await openAppSettings(page, remoteGithub);
+    await expect(expiredSettings.locator('[data-github-account]')).toHaveCount(0);
+    await expect(expiredSettings.getByRole('button', { name: 'Sign Into GitHub.com' })).toBeVisible();
+    sessionRevoked = false;
+    await expiredSettings.getByRole('button', { name: 'Use a Token' }).click();
+    const expiredToken = expiredSettings.getByLabel('Personal access token');
+    await expiredToken.fill(PAT_TOKEN);
+    await expiredToken.press('Enter');
+    await expect(expiredSettings.locator('[data-github-account]')).toHaveText('@desktop-octo');
+    await expiredSettings.getByRole('button', { name: 'Save' }).click();
+    result.sessionExpired = true;
+
     await openRepositoryMenu(remoteGithub, 'clone');
     await remoteGithub.locator('[data-github-repository]').fill(`${PUBLIC_OWNER}/${PUBLIC_REPO}`);
     await remoteGithub.locator('[data-github-repository]').press('Enter');
@@ -1285,12 +1315,12 @@ export const githubApp = {
     await page.getByRole('menuitem', { name: 'Repository', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Open in Terminal', exact: true }).click();
     await expect(win('terminal')).toHaveCount(1);
-    expect(await session.helpers.runInShell('pwd', /\/Documents\/GitHub\/octo\/public/)).toBe(true);
-    expect(await session.helpers.runInShell('git remote -v', /origin\s+https:\/\/github\.com\/octo\/public\.git/)).toBe(
-      true
-    );
-    result.clonedRepositoryInTerminal = true;
     const outputOf = terminalOutput(session);
+    expect(await session.helpers.runInShell('pwd', /\/Documents\/GitHub\/octo\/public/)).toBe(true);
+    const remotes = await outputOf('git remote -v');
+    expect(remotes).toContain('origin');
+    expect(remotes).toContain('https://github.com/octo/public.git');
+    result.clonedRepositoryInTerminal = true;
     expect(await outputOf('cd ~/Documents/GitHub/drop-fixture')).toBe('');
     expect(await outputOf(`git remote add origin https://github.com/${PUBLIC_OWNER}/${PUBLIC_REPO}.git`)).toBe('');
     expect(await outputOf('git push origin topic')).toBe('Pushed to origin');

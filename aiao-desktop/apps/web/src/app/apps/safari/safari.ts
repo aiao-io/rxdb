@@ -15,6 +15,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
+import { FileSystem, describeDiskError } from '../../services/file-system';
 import { MenuEntry, MenuSection } from '../../services/menu';
 import { PopoverService } from '../../services/popover';
 import { SystemState } from '../../services/system-state';
@@ -29,9 +30,12 @@ import { SafariOverview } from './safari-overview';
 import { SafariHit, SafariPage, SafariProgress, SafariTile } from './safari-page';
 import {
   LOCAL_SITES,
+  decodeHtmlFile,
   externalUrl,
   favColor,
   faviconOf,
+  filePathOf,
+  fileUrlOf,
   hostOf,
   isSameOrigin,
   kindOf,
@@ -97,6 +101,7 @@ const OFFLINE_HITS: readonly SafariHit[] = [
 export class SafariApp {
   private readonly win = inject(DesktopWindow);
   private readonly wm = inject(WindowManager);
+  private readonly fs = inject(FileSystem);
   private readonly toast = inject(Toast);
   private readonly popover = inject(PopoverService);
   private readonly menus = inject(DesktopMenus);
@@ -169,6 +174,13 @@ export class SafariApp {
       this.closed = true;
     });
 
+    /* 带着磁盘文件打开的窗口（D-28）：首个标签直接指向它，不记入浏览历史。 */
+    const openedFile = this.win.options.node;
+    if (openedFile?.kind === 'file' && openedFile.path) {
+      const url = fileUrlOf(openedFile.path);
+      this.tabs.set([{ url, history: [url], index: 0 }]);
+    }
+
     afterRenderEffect(() => {
       this.revision();
       this.urlField().nativeElement.value = this.address();
@@ -210,7 +222,9 @@ export class SafariApp {
 
   protected share(): void {
     const url = this.tab().url;
-    if (navigator.clipboard && url) void navigator.clipboard.writeText(externalUrl(url)).catch(() => undefined);
+    /* 本地文件的地址本身就是 file:// 链接，照原样复制，不补 https 前缀。 */
+    const target = kindOf(url) === 'file' ? url : externalUrl(url);
+    if (navigator.clipboard && url) void navigator.clipboard.writeText(target).catch(() => undefined);
     this.toast.show(url ? 'Copied link to clipboard' : 'Nothing to share');
   }
 
@@ -267,6 +281,13 @@ export class SafariApp {
     this.go(field.value.trim());
   }
 
+  /** ⌘L：聚焦地址栏并全选当前地址（macOS 的 Open Location）。 */
+  protected focusAddress(): void {
+    const field = this.urlField().nativeElement;
+    field.focus();
+    field.select();
+  }
+
   protected cancel(field: HTMLInputElement): void {
     field.blur();
     this.render();
@@ -304,6 +325,7 @@ export class SafariApp {
         File: [
           { id: 't', label: 'New Tab', key: '⌘T', run: () => this.newTab() },
           { id: 'w', label: 'New Window', key: '⌘N', run: () => this.wm.open('safari', { force: true }) },
+          { id: 'l', label: 'Open Location…', key: '⌘L', run: () => this.focusAddress() },
           '-',
           { id: 'c', label: 'Close Tab', key: '⌘W', run: () => this.closeTab() }
         ],
@@ -397,11 +419,38 @@ export class SafariApp {
     const site = localKey(url);
     const video = kind === 'video' ? videoId(url) : undefined;
     if (kind === 'start') this.show(token, { type: 'start' });
+    else if (kind === 'file') await this.paintFile(url, token);
     else if (site) this.show(token, { type: 'local', site });
     else if (kind === 'wiki') await this.paintWiki(wikiTitle(url) || 'MacOS', token);
     else if (kind === 'search') await this.paintSearch(url, token);
     else if (video) this.paintVideo(video, token);
     else this.show(token, this.frame(url));
+  }
+
+  /** 磁盘文件：按文件声明的字符集解码，读出内容放进沙盒框渲染（脚本可以运行，但与桌面隔离，碰不到桌面数据）。 */
+  private async paintFile(url: string, token: number): Promise<void> {
+    const path = filePathOf(url);
+    if (!path) {
+      this.show(token, { type: 'file-error', reason: 'That address is not a file on Macintosh HD.' });
+      return;
+    }
+    const name = path.at(-1) ?? 'Untitled';
+    try {
+      const html = decodeHtmlFile(await this.fs.read(path));
+      /* 相对地址钉到 about:blank：文件里的相对资源没有磁盘来源可解析，不能落到桌面自己的 origin 上。 */
+      const withBase =
+        /<head[^>]*>/i.test(html) ?
+          html.replace(/<head[^>]*>/i, match => `${match}<base href="about:blank">`)
+        : `<base href="about:blank">${html}`;
+      this.show(token, {
+        type: 'file',
+        title: name,
+        path: `/${path.join('/')}`,
+        html: this.sanitizer.bypassSecurityTrustHtml(withBase)
+      });
+    } catch (error) {
+      this.show(token, { type: 'file-error', reason: describeDiskError(error) });
+    }
   }
 
   /** YouTube 拒绝没有来源的嵌入方，而从磁盘直接打开的页面就是没有来源，所以如实说明处境。 */

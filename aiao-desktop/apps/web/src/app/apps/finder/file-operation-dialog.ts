@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 
 import { DESKTOP, DiskPath, HOME, TRASH, isWithin } from '../../disk/disk-path';
 import { FileOpener } from '../../services/file-opener';
@@ -15,17 +15,6 @@ import type { FileOperationRequest } from './finder-model';
       <form (submit)="submit($event)">
         <h2>{{ title() }}</h2>
         @switch (request().kind) {
-          @case ('rename') {
-            <label
-              >New name<input
-                #nameInput
-                [disabled]="busy()"
-                [value]="name()"
-                (input)="name.set(nameInput.value)"
-                data-autofocus
-                maxlength="255"
-            /></label>
-          }
           @case ('restore') {
             <p>Restore “{{ request().node.name }}” to a folder in your home directory. Existing files will be kept.</p>
             <label
@@ -50,6 +39,10 @@ import type { FileOperationRequest } from './finder-model';
                   }
                 </select></label
               >
+              <label class="chk">
+                <input #always [checked]="alwaysOpen()" (change)="alwaysOpen.set(always.checked)" type="checkbox" />
+                Always Open With
+              </label>
             } @else {
               <p>No installed application supports this file.</p>
             }
@@ -101,6 +94,16 @@ import type { FileOperationRequest } from './finder-model';
       display: grid;
       gap: 8px;
     }
+    .chk {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .chk input {
+      width: auto;
+    }
     input,
     select {
       box-sizing: border-box;
@@ -133,15 +136,19 @@ import type { FileOperationRequest } from './finder-model';
 export class FileOperationDialog {
   private readonly fs = inject(FileSystem);
   private readonly opener = inject(FileOpener);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly name = linkedSignal(() => this.request().node.name);
   protected readonly destination = signal(JSON.stringify(DESKTOP));
+  protected readonly alwaysOpen = signal(false);
   protected readonly applications = computed(() => this.opener.choices(this.request().node));
-  protected readonly application = linkedSignal<string>(() => this.applications()[0]?.id ?? '');
-  protected readonly action = computed(
-    () => ({ rename: 'Rename', restore: 'Restore', 'open-with': 'Open' })[this.request().kind]
-  );
+  /** 下拉当前值：候选重算时若当前选择仍是候选就保留，否则回到第一个（linkedSignal 简写会无条件覆盖）。 */
+  protected readonly application = linkedSignal({
+    source: this.applications,
+    computation: (applications, previous) =>
+      previous && applications.some(app => app.id === previous.value) ? previous.value : (applications[0]?.id ?? '')
+  });
+  protected readonly action = computed(() => ({ restore: 'Restore', 'open-with': 'Open' })[this.request().kind]);
   protected readonly title = computed(
     () => `${this.request().kind === 'open-with' ? 'Open With' : this.action()} “${this.request().node.name}”`
   );
@@ -183,14 +190,17 @@ export class FileOperationDialog {
   }
 
   private async execute(request: FileOperationRequest, path: DiskPath): Promise<DiskPath> {
-    if (request.kind === 'rename') return this.fs.rename(path, this.name());
     if (request.kind === 'restore') {
       const destination = this.folders().find(folder => folder.value === this.destination());
       if (!destination) throw new Error('Choose an existing destination folder.');
       return this.fs.restore(path, destination.path);
     }
-    const app = this.applications().find(app => app.id === this.application());
-    if (!app || !this.opener.openApp(app.id, request.node)) throw new Error('Choose an available application.');
+    /* 下拉当前值取提交时刻的 DOM，不依赖信号的更新时序。 */
+    const value = this.host.querySelector<HTMLSelectElement>('select')?.value;
+    const app = this.applications().find(app => app.id === value);
+    if (!app) throw new Error('Choose an available application.');
+    if (this.alwaysOpen()) await this.opener.setDefaultApp(request.node, app.id);
+    if (!this.opener.openApp(app.id, request.node)) throw new Error('Choose an available application.');
     return path;
   }
 }

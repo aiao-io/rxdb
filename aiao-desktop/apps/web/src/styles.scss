@@ -516,6 +516,8 @@ svg {
   cursor: var(--cur-hand);
 }
 .dicon .art {
+  position: relative;
+  isolation: isolate;
   width: 60px;
   height: 60px;
   display: grid;
@@ -547,10 +549,30 @@ svg {
   word-break: break-word;
   pointer-events: none;
 }
-.dicon.sel .art {
-  background: rgba(255, 255, 255, 0.22);
+/* 选中色块比图标宽一些，左右留出边距（Finder 的桌面图标选中效果）。 */
+.dicon.sel .art::before {
+  content: '';
+  position: absolute;
+  inset: 0 -9px;
+  z-index: -1;
   border-radius: 11px;
+  background: rgba(255, 255, 255, 0.22);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+}
+.desktop-rename {
+  position: absolute;
+  z-index: 6;
+  height: 17px;
+  padding: 0 3px;
+  color: var(--txt);
+  background: var(--field);
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+  outline: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 .dicon.sel .lbl {
   background: var(--blue);
@@ -793,6 +815,32 @@ svg {
 .pop.wide {
   min-width: 230px;
 }
+/* 根菜单的行包一层，只为把根菜单和子菜单放进同一份模板；布局上与直接挂在面板里一样。 */
+.mroot {
+  display: contents;
+}
+/* 带子菜单的面板不能裁掉展开的那一层；子菜单在面板内部绝对定位。 */
+.pop.has-sub {
+  overflow: visible;
+}
+.mfly {
+  position: absolute;
+  z-index: 2;
+  min-width: 180px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--menu);
+  -webkit-backdrop-filter: blur(42px) var(--vib);
+  backdrop-filter: blur(42px) var(--vib);
+  border: 0.5px solid var(--menu-border);
+  border-radius: 9px;
+  box-shadow: var(--shadow-pop);
+  color: var(--txt);
+  font-size: 13.5px;
+  transform-origin: top left;
+  animation: popIn 0.1s var(--e-out) both;
+}
 @keyframes popIn {
   from {
     opacity: 0;
@@ -829,6 +877,18 @@ svg {
   color: var(--txt-2);
   font-size: 13px;
   letter-spacing: 0.02em;
+}
+/* 子菜单展开标记；和快捷键一样靠右，展开后随 hover 变成白色。 */
+.mi .subarr {
+  margin-left: auto;
+  padding-left: 22px;
+  color: var(--txt-2);
+  font-size: 15px;
+  line-height: 1;
+}
+.mi:not(.dis):hover .subarr,
+.mi:not(.dis):focus-visible .subarr {
+  color: #fff;
 }
 .mi .ck {
   width: 13px;
@@ -2163,6 +2223,8 @@ svg {
   border-radius: 8px;
 }
 .fitem .art {
+  position: relative;
+  isolation: isolate;
   width: 52px;
   height: 52px;
 }
@@ -2202,7 +2264,12 @@ svg {
 .fitem:hover .nm {
   background: var(--hover);
 }
-.fitem.sel .art {
+/* 选中色块比图标宽一些，左右留出边距（Finder 的图标选中效果）。 */
+.fitem.sel .art::before {
+  content: '';
+  position: absolute;
+  inset: 0 -8px;
+  z-index: -1;
   background: var(--sel-soft);
   border-radius: 9px;
 }
@@ -2225,6 +2292,21 @@ svg {
 .si:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: -2px;
+}
+
+/* 就地改名：输入框浮在条目标签的位置上，和 Finder 一样。 */
+.finder-rename {
+  position: absolute;
+  z-index: 6;
+  height: 18px;
+  padding: 0 3px;
+  color: var(--txt);
+  background: var(--field);
+  border: 1px solid var(--blue);
+  border-radius: 4px;
+  font-family: inherit;
+  outline: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
 }
 
 /* list view */

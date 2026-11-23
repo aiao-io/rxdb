@@ -19,9 +19,9 @@ import {
   type GithubRepositoryMenu,
   type GithubTab
 } from './desktop-menus';
-import { HOME_PATH, PLACES } from './file-system';
+import { FileSystem, HOME_PATH, PLACES } from './file-system';
 import { FinderPreferences } from './finder-preferences';
-import { MenuEntry, MenuSection, isMenuCommand } from './menu';
+import { MenuCommand, MenuEntry, MenuSection, isMenuCommand } from './menu';
 import { PopoverService } from './popover';
 import { Session } from './session';
 import { SystemState } from './system-state';
@@ -35,6 +35,7 @@ function setup() {
   const session = { sleepNow: vi.fn(), restart: vi.fn(), shutDown: vi.fn(), lock: vi.fn() };
   const popover = { openComponent: vi.fn() };
   const desktopItems = { newFolder: vi.fn(), canUndoTrash: vi.fn(() => false), undoTrash: vi.fn() };
+  const fs = { get: vi.fn(() => null) };
   configureServices([
     DesktopMenus,
     SystemState,
@@ -46,7 +47,8 @@ function setup() {
     { provide: Toast, useValue: toast },
     { provide: Session, useValue: session },
     { provide: PopoverService, useValue: popover },
-    { provide: DesktopItems, useValue: desktopItems }
+    { provide: DesktopItems, useValue: desktopItems },
+    { provide: FileSystem, useValue: fs }
   ]);
   return { menus: TestBed.inject(DesktopMenus), wm, toast, session, popover, desktopItems };
 }
@@ -67,6 +69,7 @@ const sectionOf = (sections: readonly MenuSection[], label: string): readonly Me
 const finderTarget = (): FinderCommands => ({
   newFolder: vi.fn(),
   openSelected: vi.fn(),
+  getInfo: vi.fn(),
   trashSelected: vi.fn(),
   copySelected: vi.fn(),
   cutSelected: vi.fn(),
@@ -153,11 +156,16 @@ describe('DesktopMenus 苹果菜单', () => {
     expect(options).toEqual({ x: 360, y: 160, origin: 'center' });
   });
 
-  it('「最近项目」只是占位，点它什么也不发生', () => {
-    const { menus, wm, toast } = setup();
-    click(menus.apple(), 'recent');
-    expect(wm.open).not.toHaveBeenCalled();
-    expect(toast.show).not.toHaveBeenCalled();
+  it('「最近项目」按最近打开的应用生成子菜单；没有记录时置灰', () => {
+    const { menus, wm } = setup();
+    const recent = () => menus.apple().find((item): item is MenuCommand => isMenuCommand(item) && item.id === 'recent');
+    expect(recent()?.submenu).toEqual([{ id: 'recent-none', label: 'No Recent Items', disabled: true }]);
+
+    wm.recentApps.set(['notes', 'calculator']);
+    const items = recent()?.submenu ?? [];
+    expect(items.filter(isMenuCommand).map(item => item.label)).toEqual(['Notes', 'Calculator']);
+    click(items, 'recent-notes');
+    expect(wm.open).toHaveBeenCalledWith('notes');
   });
 });
 
@@ -175,7 +183,7 @@ describe('DesktopMenus 应用菜单与窗口菜单', () => {
     ]);
     for (const id of ['a', 'p', 'h', 'o', 's', 'q']) click(about, id);
     expect(wm.open.mock.calls).toEqual([['about'], ['settings']]);
-    expect(wm.minimizeFront).toHaveBeenCalledTimes(1);
+    expect(wm.hideFront).toHaveBeenCalledTimes(1);
     expect(wm.hideOthers).toHaveBeenCalledTimes(1);
     expect(wm.showAll).toHaveBeenCalledTimes(1);
     expect(wm.quitFront).toHaveBeenCalledTimes(1);
@@ -209,7 +217,7 @@ describe('DesktopMenus 应用菜单与窗口菜单', () => {
     click(about, 'q');
     expect(target.openSettings).toHaveBeenCalledOnce();
     expect(wm.open.mock.calls).toEqual([['about']]);
-    expect(wm.minimizeFront).toHaveBeenCalledTimes(1);
+    expect(wm.hideFront).toHaveBeenCalledTimes(1);
     expect(wm.hideOthers).toHaveBeenCalledTimes(1);
     expect(wm.showAll).toHaveBeenCalledTimes(1);
     expect(wm.quitFront).toHaveBeenCalledTimes(1);
@@ -240,16 +248,16 @@ describe('DesktopMenus Finder 菜单', () => {
   });
 
   it('File：新建窗口交给窗口管理器，其余命令作用于传入的 Finder 目标', () => {
-    const { menus, wm, toast } = setup();
+    const { menus, wm } = setup();
     const target = finderTarget();
     const file = sectionOf(menus.finder(target), 'File');
     for (const id of ['nw', 'nf', 'op', 'cl', 'gi', 'tr']) click(file, id);
     expect(wm.open).toHaveBeenCalledExactlyOnceWith('finder');
     expect(target.newFolder).toHaveBeenCalledTimes(1);
     expect(target.openSelected).toHaveBeenCalledTimes(1);
+    expect(target.getInfo).toHaveBeenCalledTimes(1);
     expect(target.trashSelected).toHaveBeenCalledTimes(1);
     expect(wm.closeFront).toHaveBeenCalledTimes(1);
-    expect(toast.show).toHaveBeenCalledExactlyOnceWith('Get Info');
   });
 
   it('Edit：有移入废纸篓记录才启用撤销，重做仍不可用', () => {

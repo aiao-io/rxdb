@@ -79,7 +79,12 @@ export const shellInteraction = {
     'shellInteraction.focusCycle.windowsOverlap',
     'shellInteraction.focusCycle.clickRaisesWindow',
     'shellInteraction.focusCycle.stackFollowsClicks',
-    'shellInteraction.focusCycle.cycleRaisesBottom'
+    'shellInteraction.focusCycle.cycleRaisesBottom',
+    'shellInteraction.shortcutRouting.hideMenuHidesAllWindows',
+    'shellInteraction.shortcutRouting.safariCloseTab',
+    'shellInteraction.shortcutRouting.lockShortcut',
+    'shellInteraction.shortcutRouting.recentItemsSubmenu',
+    'shellInteraction.shortcutRouting.recentItemsKeyboard'
   ],
   async run(session) {
     const { page, origin } = session;
@@ -358,8 +363,120 @@ export const shellInteraction = {
     await page.waitForTimeout(500);
     focusCycle.cycleRaisesBottom = (await isFront('finder')) && (await stack()).at(-1) === 'finder';
 
+    /*
+     * 菜单与快捷键分发：应用菜单的 Hide 收起整个应用（不是只最小化前台窗口）；
+     * Safari 的 ⌘W 先交给应用的 Close Tab，不关窗口；Apple 菜单的 ⌃⌘Q 锁屏，
+     * 不会因为硬编码的 q → quitFront 退出前台应用。
+     */
+    await closeAll();
+    const shortcutRouting = {};
+
+    await page.locator('#dock .di[data-app="finder"]').click();
+    await win('finder').waitFor();
+    await page.waitForTimeout(350);
+    await page.keyboard.press('Meta+N');
+    await page.waitForTimeout(450);
+    const finders = page.locator('.win[data-app="finder"]:not(.closing)');
+    const finderCount = await finders.count();
+    await page.locator('#menubar .mb-item.app').click();
+    await page.locator('.pop .mi', { hasText: 'Hide Finder' }).click();
+    await page.waitForTimeout(900);
+    const allFinderWindowsHidden = await finders.evaluateAll(nodes =>
+      nodes.every(node => node.classList.contains('mini') && getComputedStyle(node).visibility === 'hidden')
+    );
+    shortcutRouting.hideMenuHidesAllWindows = finderCount === 2 && allFinderWindowsHidden;
+
+    await page.locator('#dock .di[data-app="safari"]').click();
+    await win('safari').waitFor();
+    await page.waitForTimeout(450);
+    await win('safari').locator('.sf-top').click();
+    await page.keyboard.press('Meta+T');
+    await page.waitForTimeout(250);
+    const tabsAfterNew = await win('safari').locator('.sf-tab').count();
+    await page.keyboard.press('Meta+W');
+    await page.waitForTimeout(400);
+    shortcutRouting.safariCloseTab =
+      tabsAfterNew === 2 && (await win('safari').locator('.sf-tab').count()) === 0 && (await win('safari').isVisible());
+
+    await page.locator('#dock .di[data-app="calculator"]').click();
+    await win('calculator').waitFor();
+    await page.waitForTimeout(350);
+    await page.keyboard.press('Control+Meta+Q');
+    const lockedByShortcut = await appears(page.locator('#lock'), 3_000);
+    const calculatorStillOpen = (await win('calculator').count()) === 1;
+    await page.locator('#lock').click();
+    const unlockedAfterShortcut = await page
+      .waitForFunction(() => document.querySelector('#lock')?.hasAttribute('hidden'), undefined, { timeout: 3_000 })
+      .then(
+        () => true,
+        () => false
+      );
+    shortcutRouting.lockShortcut = lockedByShortcut && calculatorStillOpen && unlockedAfterShortcut;
+
+    /* Apple 菜单「最近项目」是真正的子菜单：展开后能看到刚打开过的 Calculator，点它回到该应用。 */
+    await page.locator('#menubar .mb-item.apple').click();
+    await page.locator('#layer-menu .pop .mroot > .mi[data-act="recent"]').click();
+    const recentFlyout = page.locator('#layer-menu .mfly[role="menu"]');
+    const recentCalculator = recentFlyout.locator('.mi[data-act="recent-calculator"]');
+    await recentFlyout.waitFor({ state: 'visible', timeout: 3_000 }).catch(() => undefined);
+    shortcutRouting.recentItemsSubmenu = (await recentFlyout.isVisible()) && (await recentCalculator.isVisible());
+    await recentCalculator.click();
+    await page.waitForTimeout(350);
+    shortcutRouting.recentItemsSubmenu &&= await win('calculator').evaluate(node => node.classList.contains('front'));
+
+    /*
+     * 键盘路径：Apple 菜单向下到 Recent Items，右方向键展开并把焦点交给第一项；
+     * Esc 只关闭子菜单并回到父项，再按一次 Esc 才关掉整份菜单。
+     */
+    await page.locator('#menubar .mb-item.apple').focus();
+    await page.keyboard.press('ArrowDown');
+    /* 展开菜单的焦点在第一帧之后才进入菜单；等它进去了再按方向键，否则每次都会重开菜单。 */
+    await page.waitForFunction(() => Boolean(document.activeElement?.closest('#layer-menu .pop')), undefined, {
+      timeout: 3_000
+    });
+    /* 焦点可能先落在菜单第一项，也可能还在标题上：按到 Recent Items 为止，不数步数。 */
+    for (let step = 0; step < 10; step++) {
+      const act = await page.evaluate(() => document.activeElement?.dataset?.act ?? null);
+      if (act === 'recent') break;
+      await page.keyboard.press('ArrowDown');
+    }
+    await page.keyboard.press('ArrowRight');
+    const keyboardFlyout = page.locator('#layer-menu .mfly[role="menu"]');
+    const keyboardOpened = await keyboardFlyout.waitFor({ state: 'visible', timeout: 3_000 }).then(
+      () => true,
+      () => false
+    );
+    await page.waitForTimeout(100);
+    const focusInFlyout = await page.evaluate(() => Boolean(document.activeElement?.closest('.mfly')));
+    await page.keyboard.press('Escape');
+    const submenuClosed = await keyboardFlyout.waitFor({ state: 'detached', timeout: 2_000 }).then(
+      () => true,
+      () => false
+    );
+    const rootStillOpen = await page.locator('#layer-menu .pop').isVisible();
+    await page.keyboard.press('Escape');
+    const rootClosed = await page
+      .locator('#layer-menu .pop')
+      .waitFor({ state: 'detached', timeout: 2_000 })
+      .then(
+        () => true,
+        () => false
+      );
+    shortcutRouting.recentItemsKeyboard =
+      keyboardOpened && focusInFlyout && submenuClosed && rootStillOpen && rootClosed;
+
     return {
-      shellInteraction: { boot, lock, sleep, statusPanels, controlCentre, account, dragResizeZoom, focusCycle }
+      shellInteraction: {
+        boot,
+        lock,
+        sleep,
+        statusPanels,
+        controlCentre,
+        account,
+        dragResizeZoom,
+        focusCycle,
+        shortcutRouting
+      }
     };
   }
 };

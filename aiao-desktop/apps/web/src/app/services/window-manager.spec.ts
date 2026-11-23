@@ -122,6 +122,16 @@ describe('WindowManager 打开窗口', () => {
     expect(wm.get('nope')).toBeUndefined();
   });
 
+  it('记住最近打开的应用：新的在前、去重、最多五个', () => {
+    const { wm } = setup();
+    const apps: readonly DesktopAppId[] = ['notes', 'calculator', 'terminal', 'finder', 'textedit', 'preview'];
+    apps.forEach(appId => open(wm, appId));
+    expect(wm.recentApps()).toEqual(['preview', 'textedit', 'finder', 'terminal', 'calculator']);
+
+    open(wm, 'notes');
+    expect(wm.recentApps()).toEqual(['notes', 'preview', 'textedit', 'finder', 'terminal']);
+  });
+
   it('没有组件的系统入口打不开：提示 Unknown app，不新增窗口也不让 Dock 弹跳', () => {
     const { wm, toast, dock } = setup();
     expect(wm.open('launchpad')).toBeNull();
@@ -548,6 +558,87 @@ describe('WindowManager 针对最前窗口的命令', () => {
     wm.hideOthers();
     expect(hidden.frame.minimize).toHaveBeenCalledTimes(1);
     expect(leaving.frame.minimize).not.toHaveBeenCalled();
+  });
+
+  it('hideFront 收起前台应用的全部窗口并保留运行态；unhideApp 只还原它收起的窗口', () => {
+    const { wm } = setup();
+    const first = openFramed(wm, 'finder');
+    const second = openFramed(wm, 'finder', { force: true });
+    const notes = openFramed(wm, 'notes');
+    wm.focus(first.win.id);
+
+    wm.hideFront();
+    expect([first, second].map(item => item.win.minimized())).toEqual([true, true]);
+    expect(wm.hiddenApps().has('finder')).toBe(true);
+    expect(wm.runningApps().has('finder')).toBe(true);
+    expect(notes.win.minimized()).toBe(false);
+
+    wm.unhideApp('finder');
+    expect([first, second].map(item => item.win.minimized())).toEqual([false, false]);
+    expect(wm.hiddenApps().has('finder')).toBe(false);
+  });
+
+  it('隐藏的应用被再次打开时整组恢复，不在隐藏状态里继续开新窗口', () => {
+    const { wm } = setup();
+    const first = openFramed(wm, 'finder');
+    const second = openFramed(wm, 'finder', { force: true });
+    wm.hideApp('finder');
+
+    open(wm, 'finder');
+    expect([first, second].map(item => item.win.minimized())).toEqual([false, false]);
+    expect(wm.hiddenApps().has('finder')).toBe(false);
+  });
+
+  it('还原隐藏应用里的任一窗口等于把整个应用显示出来', () => {
+    const { wm } = setup();
+    const first = openFramed(wm, 'finder');
+    const second = openFramed(wm, 'finder', { force: true });
+    wm.hideApp('finder');
+
+    wm.unminimize(first.win.id);
+    expect([first, second].map(item => item.win.minimized())).toEqual([false, false]);
+    expect(wm.hiddenApps().has('finder')).toBe(false);
+  });
+
+  it('keepHidden 打开新窗口：不还原同应用被 Hide 收起的窗口，只清掉隐藏标记', () => {
+    const { wm } = setup();
+    const first = openFramed(wm, 'finder');
+    wm.hideApp('finder');
+
+    const trash = open(wm, 'finder', { path: ['Trash'], keepHidden: true });
+    expect(first.win.minimized()).toBe(true);
+    expect(trash.minimized()).toBe(false);
+    expect(wm.hiddenApps().has('finder')).toBe(false);
+  });
+
+  it('keepHidden 还原单个窗口：只还原它，其他最小化窗口保持最小化', () => {
+    const { wm } = setup();
+    const first = openFramed(wm, 'finder');
+    const second = openFramed(wm, 'finder', { force: true });
+    wm.hideApp('finder');
+
+    wm.unminimize(second.win.id, { keepHidden: true });
+    expect(second.win.minimized()).toBe(false);
+    expect(first.win.minimized()).toBe(true);
+    expect(wm.hiddenApps().has('finder')).toBe(false);
+  });
+
+  it('Hide Others 不接管用户自己最小化的窗口：Show All 只还原隐藏时收起的那些', () => {
+    const { wm } = setup();
+    const manually = openFramed(wm, 'notes');
+    const hidden = openFramed(wm, 'calculator');
+    const front = openFramed(wm, 'terminal');
+    wm.minimize(manually.win.id);
+
+    wm.hideOthers();
+    expect(wm.hiddenApps().has('notes')).toBe(true);
+    expect(wm.hiddenApps().has('calculator')).toBe(true);
+    expect(front.win.minimized()).toBe(false);
+
+    wm.showAll();
+    expect(manually.win.minimized()).toBe(true);
+    expect(hidden.win.minimized()).toBe(false);
+    expect(wm.hiddenApps()).toEqual(new Set());
   });
 });
 

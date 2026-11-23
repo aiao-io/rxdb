@@ -142,11 +142,11 @@ export const approvedCatalog = {
       await modal().getByRole('button', { name: 'Cancel', exact: true }).click();
       await helpers.launch('Finder');
       await finder.locator(`[role="option"][data-name="${name}.app"]`).click({ button: 'right' });
-      await page.getByRole('menuitem', { name: 'Rename…', exact: true }).click();
-      const rename = page.locator('app-file-operation-dialog');
-      await rename.getByRole('textbox', { name: 'New name' }).fill('catalog-conflict-kept.txt');
-      await rename.getByRole('button', { name: 'Rename', exact: true }).click();
-      await expect(rename).toHaveCount(0);
+      await page.getByRole('menuitem', { name: 'Rename', exact: true }).click();
+      const renameInput = finder.locator('[data-rename-input]');
+      await renameInput.fill('catalog-conflict-kept.txt');
+      await renameInput.press('Enter');
+      await expect(finder.locator('[data-name="catalog-conflict-kept.txt"]')).toBeVisible();
       await showStore();
       result.packageConflictKeepsFiles = true;
 
@@ -174,7 +174,8 @@ export const approvedCatalog = {
       await expect(page.locator(`#dock .di[data-app="${id}"]`)).toBeVisible();
       await showStore();
       await page.locator(`#dock .di[data-app="${id}"]`).click({ button: 'right' });
-      await page.locator('#layer-menu [data-act="add-to-dock"]').click();
+      await page.locator('#layer-menu .pop .mroot > .mi[data-act="options"]').click();
+      await page.locator('#layer-menu .mfly .mi[data-act="add-to-dock"]').click();
       await helpers.spotlight(name);
       await expect(page.locator('#spot')).toContainText(name);
       await page.keyboard.press('Escape');

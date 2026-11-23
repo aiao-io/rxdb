@@ -45,6 +45,15 @@ export class WindowManager {
 
   private readonly windowsState = signal<readonly DesktopWindow[]>([]);
   private readonly focusedState = signal<DesktopWindow | null>(null);
+  /**
+   * 被「隐藏」的应用：Hide 是隐藏整个应用（窗口全部收起）而不是最小化一个窗口；这些应用仍在运行，
+   * 点击 Dock 图标或 Show All 时整组恢复。手动最小化的窗口不在恢复范围内。
+   */
+  private readonly hiddenAppsState = signal<ReadonlySet<DesktopAppId>>(new Set());
+  /** Hide / Hide Others 亲自收起的窗口 id；只还原这些，不碰用户自己最小化的窗口。 */
+  private readonly hiddenWindows = new Map<DesktopAppId, Set<string>>();
+  /** 本次会话最近打开过的应用（新的在前，应用去重，最多五个）；Apple 菜单的「最近项目」用它。 */
+  private readonly recentAppsState = signal<readonly DesktopAppId[]>([]);
   private z = 10;
   private seq = 0;
   private cascade = 0;
@@ -77,6 +86,12 @@ export class WindowManager {
   );
 
   readonly runningApps = computed(() => new Set(this.windowsState().map(win => win.appId)));
+
+  /** 被隐藏的应用；Hide / Hide Others 维护，Show All 与 Dock 激活据此整组恢复。 */
+  readonly hiddenApps = this.hiddenAppsState.asReadonly();
+
+  /** 本次会话最近打开的应用，新的在前；Apple 菜单的「最近项目」据此生成子菜单。 */
+  readonly recentApps = this.recentAppsState.asReadonly();
 
   constructor() {
     effect(() => {
@@ -130,6 +145,14 @@ export class WindowManager {
       this.toast.show(`Unknown app: ${appId}`);
       return null;
     }
+    /* 打开请求本身算一次「最近使用」，即使应用已经在运行、只是被调到前台。 */
+    this.rememberApp(appId);
+    /*
+     * 隐藏的应用被再次打开时先整组恢复，再按单实例 / 多实例规则处理。
+     * 系统入口（废纸篓）只要自己的窗口：清掉隐藏标记但不还原其他窗口。
+     */
+    if (options.keepHidden) this.forgetHiddenApp(appId);
+    else this.unhideApp(appId);
     const candidates = this.byApp(appId);
     const existing =
       options.force ? undefined
@@ -264,13 +287,25 @@ export class WindowManager {
     this.get(id)?.frame?.minimize();
   }
 
-  /** 从 Dock 还原；刷新后恢复成最小化的窗口，第一次还原时才装载内容。 */
-  unminimize(id: string): void {
+  /**
+   * 从 Dock 还原；刷新后恢复成最小化的窗口，第一次还原时才装载内容。
+   * `keepHidden` 只还原这一个窗口，不把同一个应用里其他被 Hide 收起的窗口一起显示出来。
+   */
+  unminimize(id: string, { keepHidden = false }: { readonly keepHidden?: boolean } = {}): void {
     const win = this.get(id);
     if (!win?.frame) return;
+    /* 还原隐藏应用里的任一窗口通常等于把整个应用显示出来（macOS 的 Dock / 活动监视器入口）。 */
+    if (this.hiddenAppsState().has(win.appId)) {
+      if (!keepHidden) {
+        this.unhideApp(win.appId);
+        return;
+      }
+      this.forgetHiddenApp(win.appId);
+    }
     const wasMinimized = win.minimized();
     win.frame.restore();
     if (wasMinimized && !win.minimized()) this.runtime.activate(win);
+    this.forgetHiddenWindow(id);
   }
 
   zoom(id: string): void {
@@ -298,17 +333,54 @@ export class WindowManager {
     this.withFront(win => this.quitApp(win.appId));
   }
 
-  hideOthers(): void {
+  /** 隐藏前台应用的全部窗口（macOS 的 Hide）：应用仍在运行，Dock 图标保留运行态。 */
+  hideFront(): void {
     const front = this.front();
-    this.windowsState()
-      .filter(win => win !== front && !win.minimized() && !win.closing())
-      .forEach(win => this.minimize(win.id));
+    if (front) this.hideApp(front.appId);
   }
 
-  showAll(): void {
+  /** 隐藏一个应用的全部窗口；已经最小化的窗口保持原样，也不计入「隐藏时收起的窗口」。 */
+  hideApp(appId: DesktopAppId): void {
+    this.hiddenAppsState.update(hidden => (hidden.has(appId) ? hidden : new Set(hidden).add(appId)));
+    const ids = this.hiddenWindows.get(appId) ?? new Set<string>();
     this.windowsState()
-      .filter(win => win.minimized())
-      .forEach(win => this.unminimize(win.id));
+      .filter(win => win.appId === appId && !win.minimized() && !win.closing())
+      .forEach(win => {
+        ids.add(win.id);
+        this.minimize(win.id);
+      });
+    this.hiddenWindows.set(appId, ids);
+  }
+
+  /** 显示被隐藏的应用：只还原 Hide / Hide Others 收起的窗口；不在隐藏集合里时什么也不做。 */
+  unhideApp(appId: DesktopAppId): void {
+    if (!this.hiddenAppsState().has(appId)) return;
+    this.hiddenAppsState.update(hidden => {
+      const next = new Set(hidden);
+      next.delete(appId);
+      return next;
+    });
+    const ids = this.hiddenWindows.get(appId);
+    this.hiddenWindows.delete(appId);
+    for (const id of ids ?? []) {
+      const win = this.get(id);
+      if (win?.minimized()) this.unminimize(id);
+    }
+  }
+
+  hideOthers(): void {
+    const keep = this.front()?.appId;
+    const others = new Set(
+      this.windowsState()
+        .filter(win => win.appId !== keep && !win.closing())
+        .map(win => win.appId)
+    );
+    others.forEach(appId => this.hideApp(appId));
+  }
+
+  /** 显示全部被隐藏的应用；用户自己最小化的窗口不在其中，保持最小化。 */
+  showAll(): void {
+    for (const appId of this.hiddenAppsState()) this.unhideApp(appId);
   }
 
   quitApp(appId: DesktopAppId): void {
@@ -323,6 +395,30 @@ export class WindowManager {
     if (visible.length > 1) this.focus(visible[0].id);
   }
 
+  /** 清掉应用的隐藏标记与「Hide 收起的窗口」记录，但不还原窗口（系统入口只开自己的窗口时用）。 */
+  private forgetHiddenApp(appId: DesktopAppId): void {
+    this.hiddenWindows.delete(appId);
+    this.hiddenAppsState.update(hidden => {
+      if (!hidden.has(appId)) return hidden;
+      const next = new Set(hidden);
+      next.delete(appId);
+      return next;
+    });
+  }
+
+  /** 窗口关了或已经被单独还原：不再算作「隐藏时收起的窗口」。 */
+  private forgetHiddenWindow(id: string): void {
+    for (const [appId, ids] of this.hiddenWindows) {
+      if (!ids.delete(id)) continue;
+      if (!ids.size) this.hiddenWindows.delete(appId);
+    }
+  }
+
+  /** 记下最近打开的应用：同一个应用只保留一条，最多五条。 */
+  private rememberApp(appId: DesktopAppId): void {
+    this.recentAppsState.update(list => [appId, ...list.filter(id => id !== appId)].slice(0, 5));
+  }
+
   private closeApproved(win: DesktopWindow): void {
     if (win.closing() || this.get(win.id) !== win) return;
     /* 关窗口的瞬间记下焦点在不在里面：窗口移除之后焦点就丢了。 */
@@ -335,6 +431,16 @@ export class WindowManager {
     setTimeout(() => {
       this.windowsState.update(list => list.filter(item => item !== win));
       this.runtime.closed(win);
+      this.forgetHiddenWindow(win.id);
+      if (!this.windowsState().some(item => item.appId === win.appId)) {
+        this.hiddenWindows.delete(win.appId);
+        this.hiddenAppsState.update(hidden => {
+          if (!hidden.has(win.appId)) return hidden;
+          const next = new Set(hidden);
+          next.delete(win.appId);
+          return next;
+        });
+      }
     }, 200);
   }
 

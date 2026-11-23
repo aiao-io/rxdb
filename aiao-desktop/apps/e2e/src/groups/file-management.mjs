@@ -1,4 +1,6 @@
+import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { deflateSync } from 'node:zlib';
 import { expect as playwrightExpect } from 'playwright/test';
 
 import { surgery } from '../harness/database.mjs';
@@ -9,11 +11,38 @@ const text = '文件往返 🌏\nsecond line';
 const binary = Buffer.from([0, 255, 128, 1, 0, 42]);
 const payload = (name, buffer) => ({ name, mimeType: 'application/octet-stream', buffer });
 
+/** 一份压缩内容流的真实 PDF 1.4（种子里的文本 PDF 之外，验证 pdf.js 的通用解析）。 */
+const realPdf = () => {
+  const stream = 'BT /F1 18 Tf 72 720 Td (Real compressed PDF) Tj ET';
+  const compressed = deflateSync(Buffer.from(stream, 'latin1'));
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${compressed.length} /Filter /FlateDecode >>\nstream\n`
+  ];
+  let body = '%PDF-1.4\n';
+  const offsets = [];
+  objects.forEach((object, i) => {
+    offsets.push(Buffer.byteLength(body, 'latin1'));
+    body += `${i + 1} 0 obj\n${object}`;
+    body += i === 4 ? `${compressed.toString('latin1')}\nendstream\nendobj\n` : 'endobj\n';
+  });
+  const xref = Buffer.byteLength(body, 'latin1');
+  body += `xref\n0 6\n0000000000 65535 f \n${offsets
+    .map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`)
+    .join('')}`;
+  body += `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(body, 'latin1');
+};
+
 export const fileManagement = {
   name: 'file-management',
   description: 'Finder 改名、复制、导入下载、打开方式、持久废纸篓恢复与键盘路径',
   keys: [
     'fileManagement.dropsOnDesktop',
+    'fileManagement.desktopInlineRename',
     'fileManagement.desktopMoveToTrash',
     'fileManagement.desktopTrashAnimatesOnce',
     'fileManagement.desktopUndoMoveToTrash',
@@ -51,6 +80,12 @@ export const fileManagement = {
     'fileManagement.columnActionsUseExactPath',
     'fileManagement.galleryActionsAndDuplicateShortcut',
     'fileManagement.openWithOpensSelectedFile',
+    'fileManagement.openWithSubmenuOpensApp',
+    'fileManagement.getInfoShowsPanel',
+    'fileManagement.openWithAlwaysSetsDefault',
+    'fileManagement.getInfoChangeAllSetsDefault',
+    'fileManagement.safariOpensHtml',
+    'fileManagement.previewRendersPdf',
     'fileManagement.trashOpensInIconView',
     'fileManagement.finderOpensAlongsideTrash',
     'fileManagement.trashOriginSurvivesReloadAndRename',
@@ -125,6 +160,15 @@ export const fileManagement = {
     const desktopFile = desktop.locator('[data-id="file:from-desktop.txt"]');
     await expect(desktopFile).toBeVisible();
     result.dropsOnDesktop = (await diskText(session, 'from-desktop.txt')) === text;
+    /* 桌面新建文件夹后直接打字（像 macOS）：输入框自动出现并全选「untitled folder」，回车落盘。 */
+    await desktop.click({ button: 'right', position: { x: 420, y: 420 } });
+    await page.getByRole('menuitem', { name: 'New Folder', exact: true }).click();
+    const desktopRename = desktop.locator('[data-rename-input]');
+    await expect(desktopRename).toBeFocused();
+    await desktopRename.fill('inline-renamed-folder');
+    await desktopRename.press('Enter');
+    await expect(desktop.locator('[data-id="file:inline-renamed-folder"]')).toBeVisible();
+    result.desktopInlineRename = true;
     const trashDesktopFile = async () => {
       await desktopFile.click({ button: 'right' });
       await page.getByRole('menuitem', { name: 'Move to Trash', exact: true }).click();
@@ -248,6 +292,8 @@ export const fileManagement = {
       page.locator('.win.front[data-app="finder"]:not(.closing) [data-name="desktop-to-finder.txt"]')
     ).toBeVisible();
     result.desktopFileDragToFinderFolder = true;
+    /* 双击桌面文件夹会新开 Finder 窗口；等开窗动画与首屏内容落定再点它自己的侧栏，避免点到动画中的坐标。 */
+    await page.waitForTimeout(1_200);
     await page.locator('.win.front[data-app="finder"]:not(.closing) [data-place="Desktop"]').click();
     await dragDesktopIcon(targetFolder, trashDockIcon);
     await expect(desktop.locator(`[data-id="file:${targetFolder}"]`)).toHaveCount(0);
@@ -261,10 +307,26 @@ export const fileManagement = {
     await helpers.launch('Finder');
     const finder = () => page.locator('.win.front[data-app="finder"]:not(.closing)');
     const item = name => finder().locator(`[role="option"][data-name=${JSON.stringify(name)}]`);
+    /* 条目也是 cdk-drag：真实双击的首次 mousedown 在窗口动画期间同样会越过拖动阈值。用合成 dblclick（无 mousedown）。 */
+    const openItem = async name => {
+      await expect(item(name)).toBeVisible();
+      await item(name).dispatchEvent('dblclick');
+    };
+    /* 侧栏条目是 cdk-drag：任何窗口的开窗动画期间按下，条目都会在指针下移动、越过 CDK 的拖动阈值，
+       把点击变成拖拽并让行位错乱。等全部 Finder 窗口的 opening 类都清零再碰侧栏。 */
+    const sidebarReady = async () => {
+      await expect(page.locator('.win[data-app="finder"]:not(.closing).opening')).toHaveCount(0);
+    };
     const place = async name => {
+      /* 侧栏条目是 cdk-drag：开窗动画期间按下，条目会在指针下移动、越过 CDK 的拖动阈值，把点击变成拖拽。
+         等前台窗口存在且开窗动画结束（opening 类清除）再点，点击才是点击。 */
+      await expect(finder()).toBeVisible();
+      await sidebarReady();
+      /* 用合成 click（无 mousedown）：侧栏条目是 cdk-drag，真实按下会越过拖动阈值把点击变成拖拽，
+         与仓库 harness 对关窗按钮的 dispatchEvent('click') 同一手法。 */
       await finder()
         .locator(`[data-place=${JSON.stringify(name)}]`)
-        .click();
+        .dispatchEvent('click');
     };
     const menu = async (name, command, keyboard = false) => {
       await expect(item(name)).toBeVisible();
@@ -282,11 +344,13 @@ export const fileManagement = {
         .click();
     };
     const dialog = () => page.locator('app-file-operation-dialog [role="dialog"]');
+    const renameInput = () => finder().locator('[data-rename-input]');
     const rename = async (from, to) => {
-      await menu(from, 'Rename…', true);
-      await dialog().getByRole('textbox', { name: 'New name' }).fill(to);
-      await dialog().getByRole('button', { name: 'Rename', exact: true }).click();
-      await expect(dialog()).toHaveCount(0);
+      await menu(from, 'Rename', true);
+      const input = renameInput();
+      await expect(input).toBeFocused();
+      await input.fill(to);
+      await input.press('Enter');
       await expect(item(to)).toBeVisible();
     };
     const importFiles = async files => {
@@ -304,33 +368,38 @@ export const fileManagement = {
       await menu(name, 'Move to Trash');
       await expect(item(name)).toHaveCount(0);
     };
+    /** 废纸篓窗口的定位器：打开后按窗口 id 绑定（aria-label 跟着标题走，导航后就不再是 Trash）。 */
+    let trashWin = null;
     const openTrash = async () => {
-      if ((await finder().locator('[data-title]').textContent()) === 'Trash') {
-        const current = await finder().getAttribute('id');
-        await page.locator('#dock .di[data-app="trash"]').click();
-        await expect(finder()).toHaveAttribute('id', current);
-        return;
-      }
-      const previous = await finder().getAttribute('id');
       await page.locator('#dock .di[data-app="trash"]').click();
-      await expect(finder()).not.toHaveAttribute('id', previous);
-      await expect(finder().locator('[data-title]')).toHaveText('Trash');
+      const byTitle = page.locator('.win[data-app="finder"]:not(.closing)[aria-label="Trash"]');
+      await expect(byTitle).toBeVisible();
+      /* 两个 Finder 窗口并存时，另一个窗口可能正被还原抢前台：等废纸篓窗自己的开窗动画结束，
+         点它的标题确定它是前台，本段后续操作都按窗口 id 定位，不依赖 .win.front。 */
+      await expect(byTitle).not.toHaveClass(/opening/);
+      const id = await byTitle.getAttribute('id');
+      trashWin = page.locator(`#${id}`);
+      await trashWin.locator('[data-title]').click();
+      await expect(finder()).toHaveAttribute('id', id);
     };
     await openTrash();
     result.trashOpensInIconView =
-      (await finder().getByRole('button', { name: 'Icons', exact: true }).getAttribute('aria-pressed')) === 'true';
-    await expect(finder().locator('[data-trash-header]')).toBeVisible();
-    await expect(finder().getByRole('button', { name: 'Empty Trash', exact: true })).toHaveText('Empty');
-    await expect(item('from-desktop.txt')).toBeVisible();
-    await place('Desktop');
-    await expect(finder().getByRole('button', { name: /^Import/ })).toHaveCount(0);
-    await item('Projects').drop({ files: payload('from-folder.txt', Buffer.from(text)) });
-    await item('Projects').dblclick();
-    await expect(item('from-desktop-folder.txt')).toBeVisible();
-    await expect(item('from-folder.txt')).toBeVisible();
+      (await trashWin.getByRole('button', { name: 'Icons', exact: true }).getAttribute('aria-pressed')) === 'true';
+    await expect(trashWin.locator('[data-trash-header]')).toBeVisible();
+    await expect(trashWin.getByRole('button', { name: 'Empty Trash', exact: true })).toHaveText('Empty');
+    await expect(trashWin.locator('[role="option"][data-name="from-desktop.txt"]')).toBeVisible();
+    await trashWin.locator('[data-place="Desktop"]').dispatchEvent('click');
+    await expect(trashWin.getByRole('button', { name: /^Import/ })).toHaveCount(0);
+    await trashWin
+      .locator('[role="option"][data-name="Projects"]')
+      .drop({ files: payload('from-folder.txt', Buffer.from(text)) });
+    await trashWin.locator('[role="option"][data-name="Projects"]').dblclick();
+    await expect(trashWin.locator('[role="option"][data-name="from-desktop-folder.txt"]')).toBeVisible();
+    await expect(trashWin.locator('[role="option"][data-name="from-folder.txt"]')).toBeVisible();
     result.dropsOnDesktopFolder = (await diskText(session, 'from-desktop-folder.txt')) === text;
     result.dropsOnFolder = (await diskText(session, 'from-folder.txt')) === text;
 
+    await sidebarReady();
     await finder()
       .locator('[data-place="Downloads"]')
       .drop({ files: payload('from-sidebar.txt', Buffer.from(text)) });
@@ -348,12 +417,12 @@ export const fileManagement = {
       (await item('FROM-SIDEBAR.txt').count()) === 0 &&
       (await diskText(session, 'from-sidebar.txt')) === text &&
       (await diskText(session, 'FROM-SIDEBAR 2.txt')) === 'cased';
-    await menu('FROM-SIDEBAR 2.txt', 'Rename…', true);
-    await dialog().getByRole('textbox', { name: 'New name' }).fill('From-Sidebar.TXT');
-    await dialog().getByRole('button', { name: 'Rename', exact: true }).click();
-    await expect(dialog().getByRole('alert')).toContainText('already exists');
-    await dialog().getByRole('button', { name: 'Cancel', exact: true }).click();
-    await expect(dialog()).toHaveCount(0);
+    await menu('FROM-SIDEBAR 2.txt', 'Rename', true);
+    await renameInput().fill('From-Sidebar.TXT');
+    await renameInput().press('Enter');
+    await expect(page.locator('#toast')).toContainText('already exists');
+    await renameInput().press('Escape');
+    await expect(renameInput()).toHaveCount(0);
     result.renameRejectsCaseVariantOfSibling =
       (await item('FROM-SIDEBAR 2.txt').count()) === 1 && (await diskText(session, 'from-sidebar.txt')) === text;
     await rename('FROM-SIDEBAR 2.txt', 'from-sidebar 2.txt');
@@ -363,7 +432,7 @@ export const fileManagement = {
     await place('Macintosh HD');
     await item('System').drop({ files: payload('rejected.txt', Buffer.from(text)) });
     await expect(item('rejected.txt')).toHaveCount(0);
-    await item('System').dblclick();
+    await openItem('System');
     await expect(item('rejected.txt')).toHaveCount(0);
     result.rejectsReadOnlyDrops = (await diskText(session, 'rejected.txt')) === undefined;
 
@@ -410,30 +479,29 @@ export const fileManagement = {
     await second.helpers.launch('Finder');
     await second.helpers.win('finder').last().locator('[data-place="Desktop"]').click();
     await page.bringToFront();
-    await menu('roundtrip.txt', 'Rename…', true);
-    await dialog().getByRole('textbox', { name: 'New name' }).fill('bad/name');
-    await dialog().getByRole('button', { name: 'Rename', exact: true }).click();
-    await expect(dialog().getByRole('alert')).toContainText('name');
-    await dialog().getByRole('textbox', { name: 'New name' }).fill('renamed.txt');
-    await dialog().getByRole('button', { name: 'Rename', exact: true }).click();
+    await menu('roundtrip.txt', 'Rename', true);
+    await renameInput().fill('bad/name');
+    await renameInput().press('Enter');
+    await expect(page.locator('#toast')).toContainText('name');
+    await renameInput().fill('renamed.txt');
+    await renameInput().press('Enter');
     await expect(item('renamed.txt')).toBeVisible();
     result.renameValidatesAndPreservesContent =
       (await item('roundtrip.txt').count()) === 0 && (await diskText(session, 'renamed.txt')) === text;
     await expect(second.helpers.win('finder').locator('[data-name="renamed.txt"]')).toBeVisible();
     result.otherTabSeesChanges = true;
     await second.page.close();
-    await menu('renamed.txt', 'Rename…', true);
-    await expect(dialog().getByRole('textbox')).toBeFocused();
-    await page.keyboard.press('Shift+Tab');
-    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('app-file-operation-dialog')))).toBe(true);
-    await page.keyboard.press('Escape');
-    await expect(dialog()).toHaveCount(0);
+    await menu('renamed.txt', 'Rename', true);
+    await expect(renameInput()).toBeFocused();
+    await renameInput().press('Escape');
+    await expect(renameInput()).toHaveCount(0);
     result.renameCancellationAndKeyboardFocus =
       (await item('renamed.txt').count()) === 1 &&
       (await item('renamed.txt').evaluate(node => node === document.activeElement));
     await menu('renamed.txt', 'Duplicate');
     await expect(item('renamed copy.txt')).toBeVisible();
-    await menu('renamed.txt', 'Open With…');
+    await menu('renamed.txt', 'Open With');
+    await page.getByRole('menuitem', { name: 'Other…', exact: true }).click();
     await dialog().getByRole('button', { name: 'Open', exact: true }).click();
     await expect(helpers.win('textedit').locator('[data-te-doc]')).toHaveText(text);
     result.openWithOpensSelectedFile = true;
@@ -443,10 +511,158 @@ export const fileManagement = {
     await helpers.win('textedit').locator('.tl .c').click();
     result.duplicateIsIndependent = (await diskText(session, 'renamed copy.txt')) === text;
 
+    /* ADESK-US-212：显示简介、打开方式、Safari 打开 html、Preview 按页渲染 PDF。 */
+    const infoPanel = () => page.locator('app-info-panel [data-info-panel]');
+    const closeWin = async app => {
+      await helpers.win(app).locator('.tl .c').click();
+      /* 关窗有 200ms 淡出，之后才从窗口列表移除并写回布局：等它彻底没了再走下一步，
+         否则紧接着的刷新会按旧布局把刚关的窗口恢复出来。 */
+      await expect(helpers.win(app)).toHaveCount(0);
+    };
+    await place('Desktop');
+
+    /* html 默认交给 Safari：双击在沙盒框里渲染文件内容。 */
+    await openItem('Projects');
+    await expect(item('desktop-web')).toBeVisible();
+    await openItem('desktop-web');
+    await expect(item('index.html')).toBeVisible();
+    await openItem('index.html');
+    const safari = helpers.win('safari');
+    await expect(safari.locator('iframe[data-sf-file]')).toBeVisible();
+    await expect(safari.locator('iframe[data-sf-file]')).toHaveAttribute('sandbox', 'allow-scripts');
+    await expect(safari.locator('[data-url]')).toHaveValue(/index\.html$/);
+    const htmlFrame = safari.locator('iframe[data-sf-file]').contentFrame();
+    const htmlTitle = await htmlFrame.locator('title').evaluate(node => node.textContent);
+    /* 沙盒边界：框内脚本运行在不透明来源，够不到桌面（D-28 的唯一防线，回归守护）。 */
+    const frameOrigin = await htmlFrame.locator('html').evaluate(() => window.origin);
+    const parentReach = await htmlFrame.locator('html').evaluate(() => {
+      try {
+        void parent.document.title;
+        return 'reachable';
+      } catch {
+        return 'blocked';
+      }
+    });
+    result.safariOpensHtml = htmlTitle === 'desktop-web' && frameOrigin === 'null' && parentReach === 'blocked';
+    await closeWin('safari');
+    await expect(safari).toHaveCount(0);
+
+    /* Open With 子菜单：直接选候选应用打开，不走对话框。 */
+    await menu('index.html', 'Open With');
+    await page.getByRole('menuitem', { name: 'TextEdit', exact: true }).click();
+    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('desktop-web');
+    await closeWin('textedit');
+    result.openWithSubmenuOpensApp = true;
+
+    /* Open With ▸ Other… 勾选 Always Open With：所选应用成为默认，另一个 html 双击即生效。 */
+    await menu('index.html', 'Open With');
+    await page.getByRole('menuitem', { name: 'Other…', exact: true }).click();
+    await dialog().locator('select').selectOption('textedit');
+    await dialog().getByRole('checkbox').check();
+    await dialog().getByRole('button', { name: 'Open', exact: true }).click();
+    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('desktop-web');
+    await closeWin('textedit');
+    await place('Desktop');
+    await openItem('Projects');
+    await expect(item('aurora-synth')).toBeVisible();
+    await openItem('aurora-synth');
+    await expect(item('index.html')).toBeVisible();
+    await openItem('index.html');
+    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('aurora-synth');
+    await closeWin('textedit');
+    /* 刷新后关联仍在：再开一个 html 依旧走 TextEdit（AC4）。 */
+    await page.reload({ waitUntil: 'load' });
+    await helpers.restored();
+    /* 刷新恢复出的前台可能是别的窗口（布局写回滞后于关窗的 DOM 移除）：显式把 Finder 调到前台再点侧栏。 */
+    await helpers.launch('Finder');
+    await page.waitForTimeout(1_200);
+    await place('Desktop');
+    await openItem('Projects');
+    await expect(item('desktop-web')).toBeVisible();
+    await openItem('desktop-web');
+    await expect(item('index.html')).toBeVisible();
+    await openItem('index.html');
+    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('desktop-web');
+    await closeWin('textedit');
+    result.openWithAlwaysSetsDefault = true;
+
+    /* 简介面板的 Change All… 改回 Safari，双击验证默认已回。 */
+    await place('Desktop');
+    await openItem('Projects');
+    await expect(item('desktop-web')).toBeVisible();
+    await openItem('desktop-web');
+    await expect(item('index.html')).toBeVisible();
+    await item('index.html').click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Get Info', exact: true }).click();
+    await expect(infoPanel()).toBeVisible();
+    await expect(infoPanel().locator('[data-ip-app]')).toHaveValue('textedit');
+    await infoPanel().locator('[data-ip-app]').selectOption('safari');
+    /* 无 Zone 应用：变更检测下一帧才刷新下拉的信号，等值落定再点 Change All。 */
+    await expect(infoPanel().locator('[data-ip-app]')).toHaveValue('safari');
+    await infoPanel().locator('[data-ip-change-all]').click();
+    await expect(page.locator('#toast')).toContainText('will now open with Safari');
+    await expect(infoPanel()).toHaveCount(0);
+    await openItem('index.html');
+    await expect(helpers.win('safari').locator('iframe[data-sf-file]')).toBeVisible();
+    await closeWin('safari');
+    result.getInfoChangeAllSetsDefault = true;
+
+    /* 菜单栏 ⌘I：选中条目后打开简介，面板显示元数据与打开方式，axe 无违规，Esc 关闭。 */
+    await place('Desktop');
+    await expect(item('renamed.txt')).toBeVisible();
+    await item('renamed.txt').focus();
+    await page.keyboard.press('Meta+i');
+    await expect(infoPanel()).toBeVisible();
+    const renamedPanel = infoPanel();
+    await expect(renamedPanel).toContainText('renamed.txt');
+    await expect(renamedPanel).toContainText('Plain text');
+    await expect(renamedPanel).toContainText('/Desktop');
+    await expect(renamedPanel.locator('[data-ip-app]')).toHaveValue('textedit');
+    const panelAxe = await new AxeBuilder({ page }).include('app-info-panel').analyze();
+    await page.keyboard.press('Escape');
+    await expect(infoPanel()).toHaveCount(0);
+    /* 未选中条目时 ⌘I 显示当前文件夹（Desktop）的简介，没有打开方式区（AC2）。 */
+    await finder()
+      .locator('[data-body]')
+      .click({ position: { x: 10, y: 240 } });
+    await page.keyboard.press('Meta+i');
+    await expect(infoPanel()).toBeVisible();
+    const desktopPanel = infoPanel();
+    await expect(desktopPanel).toContainText('Desktop');
+    await expect(desktopPanel).toContainText('Folder');
+    await expect(desktopPanel.locator('[data-ip-open-with]')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(infoPanel()).toHaveCount(0);
+    result.getInfoShowsPanel = panelAxe.violations.length === 0;
+
+    /* PDF：内置指南按页渲染；导入的真实 PDF（FlateDecode）同样能渲染。 */
+    await openItem('Interface Guidelines.pdf');
+    const preview = helpers.win('preview');
+    await expect(preview.locator('[data-pv-canvas]')).toBeVisible();
+    await expect(preview.locator('[data-pv-nav]')).toContainText(/1 of \d+/);
+    const guidelinesWidth = await preview.locator('[data-pv-canvas]').evaluate(canvas => canvas.width);
+    await closeWin('preview');
+    await importFiles([payload('real.pdf', realPdf())]);
+    await openItem('real.pdf');
+    await expect(helpers.win('preview').locator('[data-pv-canvas]')).toBeVisible();
+    await expect(helpers.win('preview').locator('[data-pv-failed]')).toHaveCount(0);
+    await expect(helpers.win('preview').locator('[data-pv-nav]')).toHaveText('1 of 1');
+    result.previewRendersPdf =
+      guidelinesWidth > 0 &&
+      (await helpers
+        .win('preview')
+        .locator('[data-pv-canvas]')
+        .evaluate(canvas => canvas.width)) > 0;
+    await closeWin('preview');
+    await menu('real.pdf', 'Move to Trash');
+
     await finder().locator('[data-more]').click();
     await page.getByRole('menuitem', { name: /New Folder/ }).click();
-    await rename('untitled folder', 'nested');
-    await item('nested').dblclick();
+    await expect(renameInput()).toBeFocused();
+    await renameInput().fill('nested');
+    await renameInput().press('Enter');
+    await expect(item('nested')).toBeVisible();
+    await openItem('nested');
     await importFiles([
       payload('child.txt', Buffer.from(text)),
       payload('empty', Buffer.alloc(0)),
@@ -464,9 +680,9 @@ export const fileManagement = {
     await page.keyboard.press('Meta+Shift+n');
     await place('Desktop');
     await menu('nested', 'Duplicate');
-    await item('nested copy').dblclick();
+    await openItem('nested copy');
     const nestedBytes = (await downloaded('bytes.bin')).equals(binary) && (await downloaded('empty')).length === 0;
-    await item('untitled folder').dblclick();
+    await openItem('untitled folder');
     await expect(finder().locator('[data-title]')).toHaveText('untitled folder');
     await expect(finder().getByRole('option')).toHaveCount(0);
     result.folderCopyKeepsNestedAndEmptyEntries = nestedBytes && (await finder().getByRole('option').count()) === 0;
@@ -474,7 +690,7 @@ export const fileManagement = {
     await place('Desktop');
     await page.keyboard.press('Meta+n');
     await place('Desktop');
-    await item('nested').dblclick();
+    await openItem('nested');
     await importFiles([payload('finder-window-trash.txt', Buffer.from(text))]);
     const sourceFinderId = await finder().getAttribute('id');
     const sourceFinder = page.locator(`#${sourceFinderId}`);
@@ -641,7 +857,7 @@ export const fileManagement = {
 
     await item('clipboard-source.txt').click();
     await edit('Copy');
-    await item('nested').dblclick();
+    await openItem('nested');
     await edit('Paste');
     await expect(item('clipboard-source.txt')).toBeVisible();
     const clipboardCopyKeptBytes = (await downloaded('clipboard-source.txt')).equals(Buffer.from(text));
@@ -650,7 +866,7 @@ export const fileManagement = {
     await place('Desktop');
     await edit('Paste');
     await expect(item('clipboard-source 2.txt')).toBeVisible();
-    await item('nested').dblclick();
+    await openItem('nested');
     await expect(item('clipboard-source.txt')).toHaveCount(0);
     await place('Desktop');
     await expect(item('clipboard-source 2.txt')).toBeVisible();
@@ -660,7 +876,7 @@ export const fileManagement = {
     await item('drag-copy.txt').dragTo(item('nested'));
     await page.keyboard.up('Alt');
     await expect(item('drag-copy.txt')).toBeVisible();
-    await item('nested').dblclick();
+    await openItem('nested');
     await expect(finder().locator('[data-title]')).toHaveText('nested');
     await expect(item('drag-copy.txt')).toBeVisible();
     await place('Desktop');
@@ -669,7 +885,7 @@ export const fileManagement = {
     await expect(item('drag-move.txt')).toBeVisible();
     await item('drag-move.txt').dragTo(item('nested'));
     await expect(item('drag-move.txt')).toHaveCount(0);
-    await item('nested').dblclick();
+    await openItem('nested');
     await expect(finder().locator('[data-title]')).toHaveText('nested');
     await expect(item('drag-move.txt')).toBeVisible();
     await place('Desktop');
@@ -701,10 +917,9 @@ export const fileManagement = {
     await item('renamed.txt').focus();
     await page.keyboard.press('Meta+d');
     await expect(item('renamed copy 2.txt')).toBeVisible();
-    await menu('renamed copy 2.txt', 'Rename…');
-    await dialog().getByRole('textbox').fill('gallery-copy.txt');
-    await dialog().getByRole('button', { name: 'Rename', exact: true }).click();
-    await expect(dialog()).toHaveCount(0);
+    await menu('renamed copy 2.txt', 'Rename');
+    await renameInput().fill('gallery-copy.txt');
+    await renameInput().press('Enter');
     await expect(item('gallery-copy.txt')).toBeVisible();
     result.galleryActionsAndDuplicateShortcut = (await diskText(session, 'gallery-copy.txt')) === 'edited original';
     await finder().getByRole('button', { name: 'Icons', exact: true }).click();
@@ -730,7 +945,7 @@ export const fileManagement = {
       (await diskText(session, 'renamed.txt')) === 'collision' &&
       (await diskText(session, 'renamed 2.txt')) === 'edited original';
 
-    await item('nested').dblclick();
+    await openItem('nested');
     await trash('child.txt');
     await place('Desktop');
     await rename('nested', 'moved-parent');

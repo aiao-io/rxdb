@@ -1,9 +1,11 @@
 import { Service, inject } from '@angular/core';
 import { ApplicationRegistry } from './application-registry';
 
+import { showInfoPanel } from '../components/overlays/info-panel';
+import { DESKTOP, finderPathOf } from '../disk/disk-path';
 import { DesktopAppId } from './desktop-apps';
 import { DesktopItems } from './desktop-items';
-import { HOME_PATH, PLACES } from './file-system';
+import { FileSystem, HOME_PATH, PLACES } from './file-system';
 import { FinderPreferences } from './finder-preferences';
 import { MenuEntry, MenuSection, section } from './menu';
 import { PopoverService } from './popover';
@@ -18,6 +20,7 @@ export type FinderView = 'icon' | 'list' | 'column' | 'gallery';
 export interface FinderCommands {
   newFolder(): void;
   openSelected(): void;
+  getInfo(): void;
   trashSelected(): void;
   copySelected(): void;
   cutSelected(): void;
@@ -74,6 +77,7 @@ export class DesktopMenus {
   private readonly system = inject(SystemState);
   private readonly finderPreferences = inject(FinderPreferences);
   private readonly popover = inject(PopoverService);
+  private readonly fs = inject(FileSystem);
   private readonly desktopItems = inject(DesktopItems);
 
   apple(): MenuEntry[] {
@@ -88,7 +92,7 @@ export class DesktopMenus {
         run: () => this.toast.show('App Store is not part of this build')
       },
       '-',
-      { id: 'recent', label: 'Recent Items', key: '▸' },
+      { id: 'recent', label: 'Recent Items', submenu: this.recentItems() },
       '-',
       { id: 'force', label: 'Force Quit…', key: '⌥⌘⎋', run: () => this.forceQuitPanel() },
       '-',
@@ -108,7 +112,7 @@ export class DesktopMenus {
       '-',
       { id: 'p', label: 'Settings…', key: '⌘,', run: () => this.wm.open('settings') },
       '-',
-      { id: 'h', label: `Hide ${name}`, key: '⌘H', run: () => this.wm.minimizeFront() },
+      { id: 'h', label: `Hide ${name}`, key: '⌘H', run: () => this.wm.hideFront() },
       { id: 'o', label: 'Hide Others', key: '⌥⌘H', run: () => this.wm.hideOthers() },
       { id: 's', label: 'Show All', run: () => this.wm.showAll() },
       '-',
@@ -125,7 +129,7 @@ export class DesktopMenus {
       { id: 'cli', label: 'Install Command Line Tool', disabled: true },
       { id: 'services', label: 'Services', key: '▸', disabled: true },
       '-',
-      { id: 'h', label: 'Hide GitHub Desktop', key: '⌘H', run: () => this.wm.minimizeFront() },
+      { id: 'h', label: 'Hide GitHub Desktop', key: '⌘H', run: () => this.wm.hideFront() },
       { id: 'o', label: 'Hide Others', key: '⌥⌘H', run: () => this.wm.hideOthers() },
       { id: 's', label: 'Show All', run: () => this.wm.showAll() },
       '-',
@@ -153,7 +157,7 @@ export class DesktopMenus {
         { id: 'op', label: 'Open', key: '⌘O', run: () => target.openSelected() },
         { id: 'cl', label: 'Close Window', key: '⌘W', run: () => this.wm.closeFront() },
         '-',
-        { id: 'gi', label: 'Get Info', key: '⌘I', run: () => this.toast.show('Get Info') },
+        { id: 'gi', label: 'Get Info', key: '⌘I', run: () => target.getInfo() },
         { id: 'tr', label: 'Move to Trash', key: '⌘⌫', run: () => target.trashSelected() }
       ]),
       section('Edit', [
@@ -221,6 +225,11 @@ export class DesktopMenus {
     return this.finder({
       newFolder: () => this.desktopItems.newFolder(),
       openSelected: none,
+      getInfo: () => {
+        /* 没有 Finder 窗口时的 ⌘I：显示桌面（Desktop 文件夹）的简介，与桌面空白处右键一致。 */
+        const node = this.fs.get(finderPathOf(DESKTOP));
+        if (node) showInfoPanel(this.popover, node);
+      },
       trashSelected: none,
       copySelected: none,
       cutSelected: none,
@@ -469,5 +478,16 @@ export class DesktopMenus {
       { load: () => import('../components/menubar/force-quit-panel').then(module => module.ForceQuitPanel) },
       { x: innerWidth / 2 - 140, y: innerHeight / 2 - 140, origin: 'center' }
     );
+  }
+
+  /** 「最近项目」子菜单：本次会话打开过的应用，新的在前；没有记录时给一个置灰项。 */
+  private recentItems(): readonly MenuEntry[] {
+    const items = this.wm.recentApps().flatMap(appId => {
+      const app = this.apps()[appId];
+      return app ?
+          [{ id: `recent-${appId}`, label: app.name, icon: app.icon, run: () => void this.wm.open(appId) }]
+        : [];
+    });
+    return items.length ? items : [{ id: 'recent-none', label: 'No Recent Items', disabled: true }];
   }
 }

@@ -43,8 +43,8 @@ import {
   LucideUsersRound as UsersRound
 } from '@lucide/angular';
 
-import { finderPathOf, HOME, isWithin, resolveVmPath, samePath, toVmPath } from '../../disk/disk-path';
 import { Preferences } from '../../data/preferences';
+import { finderPathOf, HOME, isWithin, resolveVmPath, samePath, toVmPath } from '../../disk/disk-path';
 import { DesktopAppServices } from '../../services/desktop-app-services';
 import {
   DesktopMenus,
@@ -56,6 +56,7 @@ import { DesktopWindow } from '../../services/desktop-window';
 import { FileSystem } from '../../services/file-system';
 import { archiveOfDirectory, archiveOfUploadedDirectory, type SourceDirectory } from '../../services/git/git-directory';
 import type { GitHistoryComparison } from '../../services/git/git-protocol';
+import { GITHUB_SESSION_UPDATED_KEY } from '../../services/github-connection';
 import {
   type GitBranch,
   type GitCommit,
@@ -65,7 +66,12 @@ import {
   type GitStatus,
   type GitStatusEntry
 } from '../../services/github-git-backend';
-import { branchBaseOf, parseGithubRemote, type GithubRepositoryRecord } from '../../services/github-repository';
+import {
+  branchBaseOf,
+  GITHUB_SESSION_EXPIRED_MESSAGE,
+  parseGithubRemote,
+  type GithubRepositoryRecord
+} from '../../services/github-repository';
 import { GithubWorkspace } from '../../services/github-workspace';
 import type { GitHubOAuthRequest } from '../../services/github/github-auth';
 import type { GitHubBranch, GitHubRepoSummary, GitHubSession } from '../../services/github/github-types';
@@ -75,8 +81,13 @@ import { WindowManager } from '../../services/window-manager';
 import { FocusTrap } from '../../shared/focus-trap';
 import { TrafficLights } from '../../shared/traffic-lights';
 import {
-  APPEARANCE_KEY, DEFAULT_APPEARANCE, formatGithubDate, formatGithubNumber, formatGithubTime,
-  isGithubAppearance, type GithubAppearance
+  APPEARANCE_KEY,
+  DEFAULT_APPEARANCE,
+  formatGithubDate,
+  formatGithubNumber,
+  formatGithubTime,
+  isGithubAppearance,
+  type GithubAppearance
 } from './github-appearance';
 import { IMPORT_ARCHIVE_ERROR, importedRepositoryName } from './github-archive';
 import { diffHunksOf, diffLinesOf } from './github-diff';
@@ -177,7 +188,8 @@ async function waitForOAuthCode(popup: Window, request: GitHubOAuthRequest, sign
       channel.onmessage = ({ data }: MessageEvent<unknown>) => {
         if (!data || typeof data !== 'object') return;
         if ('code' in data && typeof data.code === 'string' && data.code) resolve(data.code);
-        else if ('error' in data) reject(new Error(data.error === 'access_denied' ? '已取消 GitHub 授权' : 'GitHub 授权失败'));
+        else if ('error' in data)
+          reject(new Error(data.error === 'access_denied' ? '已取消 GitHub 授权' : 'GitHub 授权失败'));
       };
       // COOP 会断开跨域窗口引用；导航后不能用 popup.closed 判断用户是否关闭了窗口。
       popup.location.replace(request.authorizeUrl);
@@ -208,7 +220,9 @@ export class GithubApp {
   private readonly wm = inject(WindowManager);
   private readonly menus = inject(DesktopMenus);
   private readonly preferences = inject(Preferences);
-  private readonly savedAppearance = computed(() => this.preferences.get(APPEARANCE_KEY, isGithubAppearance) ?? DEFAULT_APPEARANCE);
+  private readonly savedAppearance = computed(
+    () => this.preferences.get(APPEARANCE_KEY, isGithubAppearance) ?? DEFAULT_APPEARANCE
+  );
   private readonly system = inject(SystemState);
   private readonly applicationRef = inject(ApplicationRef);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
@@ -296,7 +310,9 @@ export class GithubApp {
     return theme === 'system' ? this.system.theme() : theme;
   });
   protected readonly diffTabSize = computed(() => (this.settingsDraft() ?? this.savedAppearance()).tabSize);
-  protected readonly showWorktree = computed(() => this.activeRecord() !== null && this.savedAppearance().alwaysShowWorktree);
+  protected readonly showWorktree = computed(
+    () => this.activeRecord() !== null && this.savedAppearance().alwaysShowWorktree
+  );
   protected readonly error = signal<string | null>(null);
   protected readonly errorCode = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
@@ -319,7 +335,9 @@ export class GithubApp {
     null
   );
   protected readonly remoteDraft = signal<string | null>('');
-  protected readonly repositoryModalOpen = computed(() => !!this.settingsDraft() || this.localRepositoryOpen() || !!this.repositorySettings());
+  protected readonly repositoryModalOpen = computed(
+    () => !!this.settingsDraft() || this.localRepositoryOpen() || !!this.repositorySettings()
+  );
   protected readonly repositorySettingsTitleId = `github-settings-title-${this.win.id}`;
   protected readonly remoteUrlId = `github-settings-remote-${this.win.id}`;
   protected readonly remoteErrorId = `github-settings-error-${this.win.id}`;
@@ -507,7 +525,7 @@ export class GithubApp {
       }
     });
     this.storageListener = event => {
-      if (event.key === 'aiao-desktop-github-session-updated') void this.auth.refresh();
+      if (event.key === GITHUB_SESSION_UPDATED_KEY) void this.auth.refresh();
     };
     this.unsubscribeAuth = this.auth.subscribe(session => this.session.set(session));
     addEventListener('storage', this.storageListener);
@@ -516,6 +534,7 @@ export class GithubApp {
       removeEventListener('storage', this.storageListener);
       this.cancelOAuth();
     });
+    void this.validateStoredSession();
     void this.restoreLastRepository().catch(error => this.fail(error));
   }
 
@@ -1656,7 +1675,7 @@ export class GithubApp {
     this.fail(null);
     try {
       await action();
-      localStorage.setItem('aiao-desktop-github-session-updated', String(Date.now()));
+      localStorage.setItem(GITHUB_SESSION_UPDATED_KEY, String(Date.now()));
       this.notice.set(notice);
     } catch (error) {
       this.authError.set(messageOf(error));
@@ -1860,6 +1879,21 @@ export class GithubApp {
       await pending;
     } finally {
       if (this.restorePromise === pending) this.restorePromise = null;
+    }
+  }
+
+  /**
+   * 启动时校验持久化会话：token 被 GitHub 拒绝（过期、撤销或因同一 OAuth App 的令牌数上限被清掉）时，
+   * API 层已清除失效会话，这里只补一条明确提示，避免界面继续显示已登录却无法访问私有仓库。
+   */
+  private async validateStoredSession(): Promise<void> {
+    const stored = await this.auth.getSession();
+    if (!stored || this.destroyRef.destroyed) return;
+    try {
+      await this.api.getAuthenticatedUser();
+    } catch (error) {
+      if (this.destroyRef.destroyed || errorCodeOf(error) !== 'auth_required') return;
+      if (!(await this.auth.getSession())) this.authError.set(GITHUB_SESSION_EXPIRED_MESSAGE);
     }
   }
 
