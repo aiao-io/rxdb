@@ -5,9 +5,8 @@ export type DiskPath = readonly string[];
 
 /** 启动盘的名字，也是 Finder 路径的第一段。 */
 export const VOLUME_NAME = 'Macintosh HD';
-export const USER_NAME = 'prasenjit';
 
-export const HOME: DiskPath = ['Users', USER_NAME];
+export const HOME: DiskPath = ['Users', USER_PROFILE.shortName];
 export const DESKTOP: DiskPath = [...HOME, 'Desktop'];
 /** 和 macOS 一样，废纸篓是主目录里的隐藏文件夹。 */
 export const TRASH: DiskPath = [...HOME, '.Trash'];
@@ -21,6 +20,16 @@ export const DISK_ROOTS: readonly string[] = ['Applications', 'Library', 'System
 export const toVmPath = (path: DiskPath): string => `/${path.join('/')}`;
 
 export const fromVmPath = (vmPath: string): DiskPath => vmPath.split('/').filter(Boolean);
+
+/** 以虚拟机的当前目录解析 POSIX 路径。 */
+export function resolveVmPath(base: DiskPath, path: string): DiskPath {
+  const result = path.startsWith('/') ? [] : [...base];
+  for (const part of path.split('/')) {
+    if (part === '..') result.pop();
+    else if (part && part !== '.') result.push(part);
+  }
+  return result;
+}
 
 export const parentOf = (path: DiskPath): DiskPath => path.slice(0, -1);
 

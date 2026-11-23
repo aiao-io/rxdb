@@ -1,4 +1,4 @@
-import { fromVmPath, isWithin, toVmPath, type DiskPath } from '../disk/disk-path';
+import { fromVmPath, isWithin, resolveVmPath, toVmPath } from '../disk/disk-path';
 import type { GithubRepositoryRecord } from '../services/github-repository';
 import type { GithubWorkspace } from '../services/github-workspace';
 
@@ -10,15 +10,6 @@ export interface GithubTerminalResult {
   readonly code: number;
   readonly stdout: string;
   readonly stderr: string;
-}
-
-function resolve(base: DiskPath, arg: string): DiskPath {
-  const result = arg.startsWith('/') ? [] : [...base];
-  for (const part of arg.split('/')) {
-    if (part === '..') result.pop();
-    else if (part && part !== '.') result.push(part);
-  }
-  return result;
 }
 
 function usage(valid: unknown, syntax: string): asserts valid {
@@ -53,7 +44,7 @@ export function resolveTerminalRequest(request: GithubTerminalRequest): GithubTe
     argv.shift();
     const path = argv.shift();
     usage(path, '-C <directory> <command>');
-    cwd = resolve(cwd, path);
+    cwd = resolveVmPath(cwd, path);
   }
   return { cwd: toVmPath(cwd), args: argv };
 }
@@ -68,9 +59,9 @@ async function execute(workspace: GithubWorkspace, request: GithubTerminalReques
     return 'usage: git [-C <directory>] <command>\nCommands: init, status, diff, add, commit, branch, switch, checkout, log, rev-parse, remote, fetch, pull, push';
   if (command === 'init') {
     usage(argv.length < 2 && !argv[0]?.startsWith('-'), 'init [directory]');
-    const root = resolve(cwd, argv[0] ?? '.');
+    const root = resolveVmPath(cwd, argv[0] ?? '.');
     const existing = await workspace.repositoryAt(root);
-    await workspace.openDirectory(root, true);
+    await workspace.openDirectory(root, { initialize: true });
     return `${existing?.rootPath?.length === root.length ? 'Reinitialized existing' : 'Initialized empty'} Git repository in ${toVmPath(root)}/`;
   }
   const record = await workspace.repositoryAt(cwd);
@@ -94,7 +85,7 @@ async function execute(workspace: GithubWorkspace, request: GithubTerminalReques
         'add <pathspec>...'
       );
       const all = argv.includes('-A') || argv.includes('--all');
-      const paths = argv.filter(arg => !arg.startsWith('-')).map(arg => resolve(cwd, arg));
+      const paths = argv.filter(arg => !arg.startsWith('-')).map(arg => resolveVmPath(cwd, arg));
       const entries = (await workspace.status(id)).entries;
       const staged = new Set<string>();
       for (const path of paths) {
@@ -141,7 +132,8 @@ async function execute(workspace: GithubWorkspace, request: GithubTerminalReques
       return `Switched to branch '${name}'`;
     }
     case 'log':
-      if (argv.length === 1 && first === '--oneline') return (await workspace.history(id)).map(commit => `${commit.oid.slice(0, 7)} ${commit.message}`).join('\n');
+      if (argv.length === 1 && first === '--oneline')
+        return (await workspace.history(id)).map(commit => `${commit.oid.slice(0, 7)} ${commit.message}`).join('\n');
       return workspace.localCommand(id, cwd.slice(record.rootPath.length).join('/'), [command, ...argv]);
     case 'rev-parse':
       if (first === 'HEAD') {
@@ -163,7 +155,7 @@ async function execute(workspace: GithubWorkspace, request: GithubTerminalReques
       );
       if (command === 'fetch') {
         const remote = await workspace.fetch(id);
-        return `From ${remote.record.name}\n${remote.record.remoteHead}`;
+        return `From ${remote.name}\n${remote.head ?? `No remote branch ${remote.branch}`}`;
       }
       if (command === 'pull') {
         await workspace.pull(id);
@@ -174,9 +166,10 @@ async function execute(workspace: GithubWorkspace, request: GithubTerminalReques
     }
     case 'config':
       usage(argsForConfig(argv), 'config [--get] user.name|user.email [value]');
-      return workspace.localCommand(id,'',[command,...argv]);
+      return workspace.localCommand(id, '', [command, ...argv]);
     default:
-      if (command.startsWith('-') || ['clone','init'].includes(command)) throw new Error(`unsupported command: ${command}`);
+      if (command.startsWith('-') || ['clone', 'init'].includes(command))
+        throw new Error(`unsupported command: ${command}`);
       return workspace.localCommand(id, cwd.slice(record.rootPath.length).join('/'), [command, ...argv]);
   }
 }
@@ -184,7 +177,7 @@ async function execute(workspace: GithubWorkspace, request: GithubTerminalReques
 function argsForConfig(args: readonly string[]): boolean {
   const [key, value, ...rest] = args[0] === '--get' ? args.slice(1) : args;
   if (rest.length || !key) return false;
-  return value === undefined ? !key.startsWith('-') : ['user.name','user.email'].includes(key);
+  return value === undefined ? !key.startsWith('-') : ['user.name', 'user.email'].includes(key);
 }
 
 export async function runWorkspaceGit(
@@ -193,7 +186,7 @@ export async function runWorkspaceGit(
 ): Promise<GithubTerminalResult> {
   try {
     const value = await execute(workspace, request);
-    if (typeof value !== 'string') return {code:value.exitCode,stdout:value.stdout,stderr:value.stderr};
+    if (typeof value !== 'string') return { code: value.exitCode, stdout: value.stdout, stderr: value.stderr };
     return { code: 0, stdout: value ? `${value.trimEnd()}\n` : '', stderr: '' };
   } catch (error) {
     return { code: 1, stdout: '', stderr: `git: ${error instanceof Error ? error.message : String(error)}\n` };

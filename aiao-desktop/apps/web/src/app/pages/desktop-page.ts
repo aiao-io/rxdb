@@ -9,17 +9,17 @@ import { DesktopShell } from '../components/desktop-shell';
 import { DesktopData } from '../data/desktop-data';
 import { Preferences } from '../data/preferences';
 import { AppLauncher } from '../services/app-launcher';
+import { AppNotifications } from '../services/app-notifications';
 import { ApplicationCatalog } from '../services/application-catalog';
 import { ApplicationRegistry } from '../services/application-registry';
 import { ApplicationRuntime } from '../services/application-runtime';
 import { ApplicationTransitions } from '../services/application-transitions';
-import { ariaShortcut } from '../services/aria';
+import { menuShortcuts } from '../services/aria';
 import { BrowserSessionRestore } from '../services/browser-session-restore';
 import { CalendarStore } from '../services/calendar-store';
 import { Clock } from '../services/clock';
-import { DESKTOP_APPS } from '../services/desktop-apps';
-import { AppNotifications } from '../services/app-notifications';
 import { DesktopAppServices } from '../services/desktop-app-services';
+import { DESKTOP_APPS } from '../services/desktop-apps';
 import { DesktopBackup } from '../services/desktop-backup';
 import { DesktopItems } from '../services/desktop-items';
 import { DesktopMenus } from '../services/desktop-menus';
@@ -30,6 +30,7 @@ import { FileImport } from '../services/file-import';
 import { FileOpener } from '../services/file-opener';
 import { FilePanels } from '../services/file-panels';
 import { FileSystem, HOME_PATH } from '../services/file-system';
+import { FinderPreferences } from '../services/finder-preferences';
 import { ImageThumbnailCache } from '../services/image-thumbnail-cache';
 import { InstalledApplications } from '../services/installed-applications';
 import { isMenuCommand } from '../services/menu';
@@ -91,6 +92,7 @@ const NATIVE_MENU = 'input,textarea,[contenteditable="true"],.tm-body';
     FinderClipboard,
     FileOpener,
     FilePanels,
+    FinderPreferences,
     FinderSidebarOrder,
     DesktopItems,
     CalendarStore,
@@ -122,6 +124,8 @@ export class DesktopPage {
   private readonly wallpaper = inject(WallpaperService);
   private readonly backup = inject(DesktopBackup);
   private readonly toast = inject(Toast);
+  private readonly desktopItems = inject(DesktopItems);
+  private readonly session = inject(Session);
 
   protected readonly wm = inject(WindowManager);
   protected readonly layout = inject(WindowLayoutStore);
@@ -205,6 +209,7 @@ export class DesktopPage {
       return;
     }
     const front = this.wm.front();
+    if (this.undoTrashShortcut(event, front?.appId)) return;
     if (front && this.runMenuShortcut(event, front)) return;
     if (key === 'n' && front) {
       event.preventDefault();
@@ -212,10 +217,28 @@ export class DesktopPage {
     }
   }
 
+  private undoTrashShortcut(event: KeyboardEvent, frontApp: string | undefined): boolean {
+    if (event.key.toLowerCase() !== 'z' || event.shiftKey || event.altKey || event.metaKey === event.ctrlKey)
+      return false;
+    const onDesktop = event.target instanceof Element && event.target.closest('#desktop');
+    if (!onDesktop && frontApp && frontApp !== 'finder') return false;
+    if (event.defaultPrevented || this.session.locked() || this.session.boot() || this.session.sleep() !== 'awake')
+      return true;
+    if (this.popover.isOpen() || this.overlays.spotlight() !== 'closed' || this.overlays.launchpad() !== 'closed')
+      return true;
+    if (!this.desktopItems.canUndoTrash()) return true;
+    event.preventDefault();
+    if (!event.repeat) this.desktopItems.undoTrash();
+    return true;
+  }
+
   private runMenuShortcut(event: KeyboardEvent, front: ReturnType<WindowManager['front']>): boolean {
     if (!front) return false;
+    // Shift 会把句点的 event.key 变成 >，但菜单快捷键仍写成句点。
+    const shiftedPeriod = event.shiftKey && event.code === 'Period';
     const key =
-      event.key === ' ' ? 'Space'
+      shiftedPeriod ? '.'
+      : event.key === ' ' ? 'Space'
       : event.key.length === 1 ? event.key.toUpperCase()
       : event.key;
     const shortcut = [
@@ -230,10 +253,10 @@ export class DesktopPage {
     const command = front
       .menus()?.()
       .flatMap(section => section.items)
-      .find(item => isMenuCommand(item) && !item.disabled && item.run && ariaShortcut(item.key ?? '') === shortcut);
+      .find(item => isMenuCommand(item) && !item.disabled && item.run && menuShortcuts(item).includes(shortcut));
     if (!command || !isMenuCommand(command) || !command.run) return false;
     event.preventDefault();
-    command.run();
+    if (!shiftedPeriod || !event.repeat) command.run();
     return true;
   }
 

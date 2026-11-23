@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { DesktopData } from '../data/desktop-data';
+import { Preferences } from '../data/preferences';
 import type { ProtectedOperation } from '../disk/application-projection';
 import { DESKTOP, DiskPath, HOME, finderPathOf, toVmPath } from '../disk/disk-path';
 import { DiskStore } from '../disk/disk-store';
@@ -11,6 +13,7 @@ import { DesktopAppServices } from '../services/desktop-app-services';
 import { DESKTOP_APPS } from '../services/desktop-apps';
 import { FileOpener } from '../services/file-opener';
 import { FileSystem, type DiskChange } from '../services/file-system';
+import { FinderPreferences } from '../services/finder-preferences';
 import {
   GIT_TERMINAL_VERSION,
   GitWorkbenchRuntime,
@@ -21,9 +24,11 @@ import { Toast } from '../services/toast';
 import { WindowManager } from '../services/window-manager';
 import { configureServices } from '../testing/angular';
 import { testApps } from '../testing/desktop-apps';
+import { FakeDesktopData } from '../testing/fake-desktop-data';
 import { FakeVm } from '../testing/fake-vm';
 import { createWindowManagerStub } from '../testing/stubs';
-import { OPEN_OSC, type GitResponse } from './coreutils';
+import { OPEN_OSC } from './coreutils';
+import type { TerminalCommandResponse } from './terminal-command';
 import { SHELL_ENV, SHELL_HOME, VirtualMachine } from './virtual-machine';
 import type { GithubTerminalRequest, GithubTerminalResult } from './workspace-git';
 
@@ -78,6 +83,10 @@ async function setup() {
   const opener = { open: vi.fn(), openApp: vi.fn(() => true) };
   const toast = { show: vi.fn() };
   const workspace = {
+    openDirectory: vi.fn<(path: DiskPath) => Promise<{ projectId: string; name: string }>>(async () => ({
+      projectId: 'existing-repository',
+      name: 'repo'
+    })),
     runTerminal: vi.fn<(request: GithubTerminalRequest) => Promise<GithubTerminalResult>>(async () => ({
       code: 0,
       stdout: 'workspace status\n',
@@ -87,6 +96,9 @@ async function setup() {
   const catalog = { violation: vi.fn<(operation: ProtectedOperation) => string | null>(() => null) };
   configureServices([
     VirtualMachine,
+    FinderPreferences,
+    Preferences,
+    { provide: DesktopData, useValue: new FakeDesktopData() },
     { provide: FileSystem, useValue: disk },
     { provide: DesktopAppServices, useValue: { get: () => workspace } },
     { provide: FileOpener, useValue: opener },
@@ -97,6 +109,7 @@ async function setup() {
   ]);
   return {
     machine: TestBed.inject(VirtualMachine),
+    finderPreferences: TestBed.inject(FinderPreferences),
     store,
     vm,
     vivari,
@@ -139,16 +152,16 @@ afterEach(() => {
 
 describe('VirtualMachine 开机与关机', () => {
   it('终端里的用户与主目录和 Finder 的 Macintosh HD 是同一块磁盘', () => {
-    expect(SHELL_HOME).toBe('/Users/prasenjit');
+    expect(SHELL_HOME).toBe('/Users/stevejobs');
     expect(SHELL_ENV).toMatchObject({
       HOME: SHELL_HOME,
-      USER: 'prasenjit',
-      LOGNAME: 'prasenjit',
+      USER: 'stevejobs',
+      LOGNAME: 'stevejobs',
       TERM: 'xterm-256color'
     });
   });
 
-  it('第一次 acquire 开机：给 shell 打补丁、装上 touch/mv/cp/open/git，并把磁盘复制进虚拟机', async () => {
+  it('第一次 acquire 开机：给 shell 打补丁、装上补充命令，并把磁盘复制进虚拟机', async () => {
     const { machine, vm, vivari } = await setup();
     expect(await machine.acquire()).toBe(vivari);
     expect(mocks.boot).toHaveBeenCalledExactlyOnceWith({ serviceWorkerUrl: false });
@@ -156,7 +169,9 @@ describe('VirtualMachine 开机与关机', () => {
     const written = new Map(vivari.fs.writeFile.mock.calls.map(([path, data]) => [path, data]));
     expect(written.get('/bin/sh.js')).toBe('patched:SHELL-SOURCE');
     expect([...written.keys()].sort()).toEqual([
+      '/bin/code.js',
       '/bin/cp.js',
+      '/bin/defaults.js',
       '/bin/git.js',
       '/bin/mv.js',
       '/bin/open.js',
@@ -164,7 +179,8 @@ describe('VirtualMachine 开机与关机', () => {
       '/bin/touch.js'
     ]);
     expect(written.get('/bin/open.js')).toContain(`openOsc: ${OPEN_OSC}`);
-    expect(written.get('/bin/git.js')).toContain('AIAO_GIT_CHANNEL');
+    expect(written.get('/bin/git.js')).toContain('(process, "git")');
+    expect(written.get('/bin/defaults.js')).toContain('(process, "defaults")');
     expect(written.get('/bin/open.js')).toContain('{"id":"finder","bundleId":"io.test.finder","name":"Finder"}');
     expect(written.get('/bin/open.js')).not.toContain('Launchpad');
     expect(decode(await vm.read(toVmPath(NOTE)))).toBe('hello');
@@ -393,24 +409,138 @@ describe('VirtualMachine 预装应用保护', () => {
   });
 });
 
+function terminalChannel(name: string) {
+  const channel = new BroadcastChannel(name);
+  let pid = 0;
+  const run = (args: readonly string[], cwd = SHELL_HOME): Promise<TerminalCommandResponse> => {
+    const id = ++pid;
+    return new Promise(resolve => {
+      const receive = ({ data }: MessageEvent<TerminalCommandResponse & { pid: number }>) => {
+        if (data.pid !== id) return;
+        channel.removeEventListener('message', receive);
+        resolve(data);
+      };
+      channel.addEventListener('message', receive);
+      channel.postMessage({ pid: id, args, cwd });
+    });
+  };
+  return { channel, run };
+}
+
+describe('VirtualMachine 终端里的 code', () => {
+  it('先同步终端文件，再打开当前 Git 目录，不启动未绑定的编辑器', async () => {
+    const { machine, vm, store, wm, opener, workspace } = await setup();
+    wm.open.mockReturnValue({});
+    await machine.acquire();
+    const { run } = terminalChannel(machine.shellEnv.AIAO_CODE_CHANNEL);
+    const root = [...DESKTOP, 'repo'];
+    await vm.mkdir(toVmPath(root));
+    await vm.write(toVmPath([...root, '.git']), text('git metadata'));
+    await vm.write(toVmPath([...root, 'from-shell.txt']), text('unsynced'));
+
+    await expect(run(['.'], toVmPath(root))).resolves.toMatchObject({ exitCode: 0, stdout: '', stderr: '' });
+    expect(await store.read([...root, 'from-shell.txt'])).toEqual(text('unsynced'));
+    expect(workspace.openDirectory).toHaveBeenCalledExactlyOnceWith(root);
+    expect(wm.open).toHaveBeenCalledExactlyOnceWith('vscode', {
+      projectId: 'existing-repository',
+      workspaceName: 'repo'
+    });
+    expect(opener.openApp).not.toHaveBeenCalled();
+  });
+
+  it('普通目录原地打开，不构造 Git 仓库；不接受文件、缺失目录或 VM 临时路径', async () => {
+    const { machine, store, wm, workspace } = await setup();
+    const root = [...DESKTOP, 'plain folder'];
+    await store.mkdir(root);
+    wm.open.mockReturnValue({});
+    await machine.acquire();
+    const { run } = terminalChannel(machine.shellEnv.AIAO_CODE_CHANNEL);
+    await expect(run(['Desktop/plain folder'])).resolves.toMatchObject({ exitCode: 0 });
+    expect(wm.open).toHaveBeenCalledExactlyOnceWith(
+      'vscode',
+      expect.objectContaining({
+        projectId: expect.stringMatching(/^folder-/),
+        workspacePath: root,
+        workspaceName: 'plain folder'
+      })
+    );
+    expect(await store.kindOf([...root, '.git'])).toBeNull();
+    expect(workspace.openDirectory).not.toHaveBeenCalled();
+    for (const path of ['Desktop/note.txt', 'Desktop/missing', '/tmp'])
+      await expect(run([path])).resolves.toMatchObject({ exitCode: 1, stderr: expect.stringContaining('code:') });
+    await expect(run(['--wait'])).resolves.toMatchObject({ exitCode: 64, stderr: expect.stringContaining('usage:') });
+    expect(wm.open).toHaveBeenCalledTimes(1);
+  });
+
+  it('Git 子目录只打开所选目录，open -a 指定目录也不会落回最近项目', async () => {
+    const { machine, store, wm, opener, workspace } = await setup();
+    const root = [...DESKTOP, 'repo'];
+    const nested = [...root, 'src'];
+    await store.write([...root, '.git'], text('git metadata'));
+    await store.mkdir(nested);
+    wm.open.mockReturnValue({});
+    await machine.open(request('vscode', false, [toVmPath(nested)]));
+    expect(wm.open).toHaveBeenCalledWith(
+      'vscode',
+      expect.objectContaining({ workspacePath: nested, workspaceName: 'src' })
+    );
+    await machine.open(request('vscode', false, [toVmPath([...DESKTOP, 'not-here'])]));
+    expect(wm.open).toHaveBeenCalledTimes(1);
+    expect(opener.openApp).not.toHaveBeenCalled();
+    expect(workspace.openDirectory).not.toHaveBeenCalled();
+  });
+});
+
+describe('VirtualMachine 终端里的 defaults', () => {
+  const operands = ['write', 'com.apple.finder', 'AppleShowAllFiles'];
+
+  it('命令与 Finder 使用同一项布尔偏好，写完才报告成功', async () => {
+    const { machine, finderPreferences } = await setup();
+    await machine.acquire();
+    const { run } = terminalChannel(machine.shellEnv.AIAO_DEFAULTS_CHANNEL);
+
+    expect(finderPreferences.showHiddenFiles()).toBe(false);
+    await expect(run([...operands, '-bool', 'true'])).resolves.toMatchObject({ exitCode: 0, stderr: '' });
+    expect(finderPreferences.showHiddenFiles()).toBe(true);
+
+    await expect(run([...operands, '-bool', 'false'])).resolves.toMatchObject({ exitCode: 0, stderr: '' });
+    expect(finderPreferences.showHiddenFiles()).toBe(false);
+    await expect(run([...operands, '-boolean', 'YES'])).resolves.toMatchObject({ exitCode: 0 });
+    expect(finderPreferences.showHiddenFiles()).toBe(true);
+    await expect(run([...operands, '-boolean', 'NO'])).resolves.toMatchObject({ exitCode: 0 });
+    expect(finderPreferences.showHiddenFiles()).toBe(false);
+  });
+
+  it('拒绝其他偏好和非法布尔值，写入失败后仍可重试', async () => {
+    const { machine, finderPreferences } = await setup();
+    await machine.acquire();
+    const { run } = terminalChannel(machine.shellEnv.AIAO_DEFAULTS_CHANNEL);
+    const write = vi.spyOn(finderPreferences, 'setShowHiddenFiles').mockRejectedValueOnce(new Error('disk full'));
+
+    for (const args of [
+      [...operands, '-bool', 'maybe'],
+      [...operands, '-string', 'true'],
+      ['write', 'other.domain', 'AppleShowAllFiles', '-bool', 'true'],
+      ['write', 'com.apple.finder', 'OtherKey', '-bool', 'true']
+    ])
+      await expect(run(args)).resolves.toMatchObject({ exitCode: 64, stderr: expect.stringContaining('usage:') });
+    expect(write).not.toHaveBeenCalled();
+
+    await expect(run([...operands, '-bool', 'true'])).resolves.toMatchObject({
+      exitCode: 1,
+      stderr: 'defaults: disk full'
+    });
+    expect(finderPreferences.showHiddenFiles()).toBe(false);
+    await expect(run([...operands, '-bool', 'true'])).resolves.toMatchObject({ exitCode: 0 });
+    expect(finderPreferences.showHiddenFiles()).toBe(true);
+  });
+});
+
 describe('VirtualMachine 终端里的 git', () => {
   async function terminal() {
     const context = await setup();
     await context.machine.acquire();
-    const channel = new BroadcastChannel(context.machine.shellEnv.AIAO_GIT_CHANNEL);
-    let pid = 0;
-    const git = (args: string[], cwd = SHELL_HOME): Promise<GitResponse> => {
-      const id = ++pid;
-      return new Promise(resolve => {
-        const receive = ({ data }: MessageEvent<GitResponse & { pid: number }>) => {
-          if (data.pid !== id) return;
-          channel.removeEventListener('message', receive);
-          resolve(data);
-        };
-        channel.addEventListener('message', receive);
-        channel.postMessage({ pid: id, args, cwd });
-      });
-    };
+    const { channel, run: git } = terminalChannel(context.machine.shellEnv.AIAO_GIT_CHANNEL);
     return { ...context, channel, git };
   }
 

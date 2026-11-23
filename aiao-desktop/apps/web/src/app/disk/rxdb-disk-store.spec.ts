@@ -55,7 +55,7 @@ describe('RxdbDiskStore 写入与读取', () => {
     await store.write(['Users', 'me', 'note.txt'], text('hello'));
 
     expect(await names(store, [])).toEqual(['Users']);
-    expect(await store.list(['Users', 'me'])).toEqual([{ name: 'note.txt', kind: 'file' }]);
+    expect(await store.list(['Users', 'me'])).toMatchObject([{ name: 'note.txt', kind: 'file' }]);
     expect(decode(await store.read(['Users', 'me', 'note.txt']))).toBe('hello');
     expect(await store.info(['Users', 'me', 'note.txt'])).toEqual({ size: 5, modified: 1002 });
 
@@ -448,8 +448,8 @@ describe('文件版本单调递增', () => {
 });
 
 describe('废纸篓原位置持久化', () => {
-  const origin = ['Users', 'prasenjit', 'Desktop', 'folder'];
-  const trash = ['Users', 'prasenjit', '.Trash'];
+  const origin = ['Users', 'stevejobs', 'Desktop', 'folder'];
+  const trash = ['Users', 'stevejobs', '.Trash'];
 
   it('移动和原位置在同一行更新；刷新存储实例仍能读到，改名保留，移出清除', async () => {
     const { store, otherTab } = setup();

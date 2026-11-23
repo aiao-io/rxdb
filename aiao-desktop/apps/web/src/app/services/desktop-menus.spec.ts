@@ -2,9 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
 import { ForceQuitPanel } from '../components/menubar/force-quit-panel';
+import { DesktopData } from '../data/desktop-data';
+import { Preferences } from '../data/preferences';
 import { configureServices } from '../testing/angular';
 import { stubViewport } from '../testing/browser';
 import { testApps } from '../testing/desktop-apps';
+import { FakeDesktopData } from '../testing/fake-desktop-data';
 import { createWindowManagerStub } from '../testing/stubs';
 import { DESKTOP_APPS } from './desktop-apps';
 import { DesktopItems } from './desktop-items';
@@ -17,6 +20,7 @@ import {
   type GithubTab
 } from './desktop-menus';
 import { HOME_PATH, PLACES } from './file-system';
+import { FinderPreferences } from './finder-preferences';
 import { MenuEntry, MenuSection, isMenuCommand } from './menu';
 import { PopoverService } from './popover';
 import { Session } from './session';
@@ -30,10 +34,13 @@ function setup() {
   const toast = { show: vi.fn() };
   const session = { sleepNow: vi.fn(), restart: vi.fn(), shutDown: vi.fn(), lock: vi.fn() };
   const popover = { openComponent: vi.fn() };
-  const desktopItems = { newFolder: vi.fn() };
+  const desktopItems = { newFolder: vi.fn(), canUndoTrash: vi.fn(() => false), undoTrash: vi.fn() };
   configureServices([
     DesktopMenus,
     SystemState,
+    FinderPreferences,
+    Preferences,
+    { provide: DesktopData, useValue: new FakeDesktopData() },
     { provide: DESKTOP_APPS, useValue: testApps() },
     { provide: WindowManager, useValue: wm },
     { provide: Toast, useValue: toast },
@@ -93,6 +100,8 @@ const githubTarget = (
     openInEditor: vi.fn(),
     openInTerminal: vi.fn(),
     openLocalRepository: vi.fn((): void => undefined),
+    openSettings: vi.fn(),
+    openRepositorySettings: vi.fn(),
     openBranchMenu: vi.fn((): void => undefined),
     focusChangesFilter: vi.fn((): void => undefined),
     setTab: vi.fn((tab: GithubTab): void => {
@@ -174,7 +183,8 @@ describe('DesktopMenus 应用菜单与窗口菜单', () => {
 
   it('GitHub Desktop 应用菜单包含应用命令，未提供平台能力的项目明确置灰', () => {
     const { menus, wm } = setup();
-    const about = menus.githubApplication();
+    const target = githubTarget();
+    const about = sectionOf(menus.github(target), 'GitHub Desktop');
     expect(about.filter(isMenuCommand).map(item => item.label)).toEqual([
       'About GitHub Desktop',
       'Settings…',
@@ -197,7 +207,8 @@ describe('DesktopMenus 应用菜单与窗口菜单', () => {
     click(about, 'o');
     click(about, 's');
     click(about, 'q');
-    expect(wm.open.mock.calls).toEqual([['about'], ['settings']]);
+    expect(target.openSettings).toHaveBeenCalledOnce();
+    expect(wm.open.mock.calls).toEqual([['about']]);
     expect(wm.minimizeFront).toHaveBeenCalledTimes(1);
     expect(wm.hideOthers).toHaveBeenCalledTimes(1);
     expect(wm.showAll).toHaveBeenCalledTimes(1);
@@ -241,10 +252,18 @@ describe('DesktopMenus Finder 菜单', () => {
     expect(toast.show).toHaveBeenCalledExactlyOnceWith('Get Info');
   });
 
-  it('Edit：撤销与重做不可用', () => {
-    const { menus } = setup();
+  it('Edit：有移入废纸篓记录才启用撤销，重做仍不可用', () => {
+    const { menus, desktopItems } = setup();
     const edit = sectionOf(menus.finder(finderTarget()), 'Edit').filter(isMenuCommand);
     expect(edit.filter(item => item.disabled).map(item => item.label)).toEqual(['Undo', 'Redo']);
+    desktopItems.canUndoTrash.mockReturnValue(true);
+    const undoEdit = sectionOf(menus.finderFallback(), 'Edit');
+    expect(undoEdit.filter(isMenuCommand).find(item => item.id === 'u')).toMatchObject({
+      label: 'Undo Move to Trash',
+      disabled: false
+    });
+    click(undoEdit, 'u');
+    expect(desktopItems.undoTrash).toHaveBeenCalledOnce();
   });
 
   it('View：切换四种视图，显示或隐藏侧栏与路径栏', () => {
@@ -259,6 +278,27 @@ describe('DesktopMenus Finder 菜单', () => {
     const updated = sectionOf(menus.finder(target), 'View');
     expect(updated.filter(isMenuCommand).find(item => item.id === 'sb')?.label).toBe('Show Sidebar');
     expect(target.togglePathBar).toHaveBeenCalledTimes(1);
+  });
+
+  it('View：隐藏文件开关由所有 Finder 窗口共用，默认关闭', async () => {
+    const { menus } = setup();
+    const firstView = sectionOf(menus.finder(finderTarget()), 'View');
+    const hiddenFiles = (entries: readonly MenuEntry[]) =>
+      entries.filter(isMenuCommand).find(item => item.id === 'hidden-files');
+    expect(hiddenFiles(firstView)).toMatchObject({
+      label: 'Show Hidden Files',
+      key: '⌃⇧.',
+      alternateKey: '⇧⌘.',
+      checked: false
+    });
+
+    click(firstView, 'hidden-files');
+    await vi.waitFor(() => expect(TestBed.inject(FinderPreferences).showHiddenFiles()).toBe(true));
+    const otherView = sectionOf(menus.finder(finderTarget()), 'View');
+    expect(hiddenFiles(otherView)?.checked).toBe(true);
+
+    click(otherView, 'hidden-files');
+    await vi.waitFor(() => expect(hiddenFiles(sectionOf(menus.finderFallback(), 'View'))?.checked).toBe(false));
   });
 
   it('Go：前往最近使用、文稿、桌面、下载与应用程序', () => {
@@ -317,6 +357,7 @@ describe('DesktopMenus GitHub Desktop 菜单', () => {
   it('按 macOS 应用菜单顺序提供 File、Edit、View、Repository、Branch、Window、Help', () => {
     const { menus } = setup();
     expect(menus.github(githubTarget()).map(item => item.label)).toEqual([
+      'GitHub Desktop',
       'File',
       'Edit',
       'View',
@@ -343,11 +384,13 @@ describe('DesktopMenus GitHub Desktop 菜单', () => {
     click(sectionOf(sections, 'Repository'), 'fetch');
     click(sectionOf(sections, 'Repository'), 'pull');
     click(sectionOf(sections, 'Repository'), 'view-repository-on-github');
+    click(sectionOf(sections, 'Repository'), 'show-repository-settings');
     click(sectionOf(sections, 'Branch'), 'create-branch');
     click(sectionOf(sections, 'Branch'), 'discard-all-changes');
     click(sectionOf(sections, 'Help'), 'keyboard-shortcuts');
     expect(target.openRepositoryMenu.mock.calls).toEqual([['new'], ['clone'], ['list']]);
     expect(target.openLocalRepository).toHaveBeenCalledTimes(1);
+    expect(target.openRepositorySettings).toHaveBeenCalledOnce();
     expect(target.setTab).toHaveBeenCalledExactlyOnceWith('history');
     expect(target.focusChangesFilter).toHaveBeenCalledTimes(2);
     expect(target.openBranchMenu).toHaveBeenCalledTimes(2);
@@ -357,6 +400,14 @@ describe('DesktopMenus GitHub Desktop 菜单', () => {
     expect(target.openExternal).toHaveBeenCalledWith('repository');
     expect(target.discardAllChanges).toHaveBeenCalledTimes(1);
     expect(target.openExternal).toHaveBeenCalledWith('shortcuts');
+  });
+
+  it('未设置远端的本地仓库也可打开仓库设置', () => {
+    const { menus } = setup();
+    const target = githubTarget({ hasRemote: false });
+    expect(sectionOf(menus.github(target), 'Repository')).toContainEqual(
+      expect.objectContaining({ id: 'show-repository-settings', label: 'Repository Settings…', disabled: false })
+    );
   });
 
   it('没有仓库或正在执行任务时置灰依赖当前状态的命令', () => {
@@ -371,6 +422,7 @@ describe('DesktopMenus GitHub Desktop 菜单', () => {
       ['Repository', 'push'],
       ['Repository', 'pull'],
       ['Repository', 'fetch'],
+      ['Repository', 'show-repository-settings'],
       ['Branch', 'create-branch'],
       ['Branch', 'discard-all-changes'],
       ['Branch', 'create-pull-request']

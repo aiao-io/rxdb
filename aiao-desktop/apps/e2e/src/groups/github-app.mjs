@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect as playwrightExpect } from 'playwright/test';
@@ -21,6 +21,48 @@ const PRIVATE_TREE = 'd'.repeat(40);
 
 const bytes = value => Buffer.from(value);
 const expect = playwrightExpect.configure({ timeout: 20_000 });
+
+async function openAppSettings(page, view) {
+  await page.getByRole('menuitem', { name: 'GitHub Desktop', exact: true }).click();
+  await page.getByRole('menu', { name: 'GitHub Desktop', exact: true })
+    .getByRole('menuitem', { name: 'Settings…', exact: true }).click();
+  const settings = view.getByRole('dialog', { name: 'Settings', exact: true });
+  await expect(settings).toBeVisible();
+  return settings;
+}
+
+async function verifyAppearance(page, view) {
+  const app = view.locator('[data-github-app]');
+  const systemTheme = await page.locator('html').getAttribute('data-theme');
+  const chosenTheme = systemTheme === 'dark' ? 'light' : 'dark';
+  const settings = await openAppSettings(page, view);
+  await expect(settings.getByRole('button', { name: 'Sign Into GitHub.com' })).toBeFocused();
+  await settings.getByRole('tab', { name: 'Appearance' }).click();
+  await settings.getByRole('radio', { name: chosenTheme, exact: true }).check();
+  await settings.getByRole('combobox', { name: 'Diff Tab Size' }).selectOption('8');
+  await expect(app).toHaveAttribute('data-github-theme', chosenTheme);
+  await expect(app).toHaveCSS('--gh-diff-tab-size', '8');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', systemTheme);
+  await settings.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(app).toHaveAttribute('data-github-theme', systemTheme);
+  await expect(app).toHaveCSS('--gh-diff-tab-size', '4');
+
+  await page.keyboard.press('Meta+,');
+  await expect(settings).toBeVisible();
+  await settings.getByRole('tab', { name: 'Appearance' }).click();
+  await settings.getByRole('radio', { name: chosenTheme, exact: true }).check();
+  await settings.getByRole('combobox', { name: 'Diff Tab Size' }).selectOption('8');
+  await settings.getByRole('combobox', { name: 'Date Format' }).selectOption('yyyy-MM-dd');
+  await settings.getByRole('combobox', { name: 'Time Format' }).selectOption('HH:mm:ss');
+  await settings.getByRole('combobox', { name: 'Number Format' }).selectOption('.|,');
+  await settings.getByRole('checkbox', { name: 'Prefer absolute dates over relative' }).check();
+  await settings.getByRole('checkbox', { name: 'Always show worktree list' }).check();
+  await settings.getByRole('button', { name: 'Save' }).click();
+  await expect(settings).toHaveCount(0);
+  await expect(app).toHaveAttribute('data-github-theme', chosenTheme);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', systemTheme);
+  await expect(page.locator('[data-app="settings"].win')).toHaveCount(0);
+}
 
 function repositoryFixture({ privateRepository, head, tree }) {
   const files = new Map([
@@ -116,7 +158,7 @@ async function openRepositoryMenu(view, panel = 'list') {
   const dialog = view.locator('[data-github-repository-dialog]');
   const labels = { clone: 'Clone a Repository', new: 'Create a New Repository', local: 'Add Local Repository' };
   if (panel !== 'list' && (await dialog.getByRole('heading', { name: labels[panel], exact: true }).count())) return;
-  if (await dialog.count()) await view.getByRole('button', { name: 'Close repository dialog' }).click();
+  if (await dialog.count()) await dialog.getByRole('button', { name: /^(Close repository dialog|Cancel)$/ }).click();
   if (!(await popup.count())) await view.locator('[data-github-repository-menu]').click();
   await expect(popup).toBeVisible();
   if (panel === 'list') return;
@@ -142,7 +184,7 @@ async function verifyToolbar(view) {
   expect(boxes[0].x).toBeLessThan(boxes[1].x);
   expect(boxes[1].x).toBeLessThan(boxes[2].x);
   expect(boxes[0].y).toBe(boxes[2].y);
-  const refresh = view.locator('[data-github-fetch-origin]');
+  const refresh = view.locator('[data-github-sync-action]');
   const [icon, label] = await Promise.all([
     refresh.locator('svg').boundingBox(),
     refresh.locator('small').boundingBox()
@@ -167,6 +209,10 @@ async function verifyToolbar(view) {
   }
 }
 
+function openedNotice(view) {
+  return view.locator('[data-github-notice]').filter({ hasText: /^Opened / });
+}
+
 async function showRepositoryFiles(view) {
   const button = view.getByRole('button', {
     name: 'Open in Aiao Code',
@@ -175,6 +221,7 @@ async function showRepositoryFiles(view) {
   if ((await button.count()) > 0) {
     await button.click();
     await view.locator('[data-file-path]').first().waitFor();
+    await expect(openedNotice(view)).toHaveCount(0);
     const windowLayer = view.locator('xpath=..');
     const externalWindow = windowLayer.locator('.win[data-app="vscode"]:not(.closing)').last();
     const closeButton = externalWindow.locator('.tl .c');
@@ -228,10 +275,68 @@ function terminalOutput(session) {
   };
 }
 
+async function verifyRepositorySettings(session, view) {
+  const { page } = session;
+  const menu = page.getByRole('menuitem', { name: 'Repository', exact: true });
+  const dialog = view.getByRole('dialog', { name: 'Repository Settings', exact: true });
+  const input = dialog.getByRole('textbox', { name: 'Primary Remote Repository (origin) URL' });
+  const save = dialog.getByRole('button', { name: 'Save', exact: true });
+  const first = 'https://github.com/octo/settings-first.git';
+  const second = 'https://github.com/octo/settings-second.git';
+  const open = async () => {
+    await menu.click();
+    await page.getByRole('menuitem', { name: 'Repository Settings…', exact: true }).click();
+    await expect(input).toBeFocused();
+  };
+
+  await open();
+  await expect(input).toHaveValue('');
+  await expect(save).toBeDisabled();
+  await input.fill('https://example.invalid/octo/repo.git');
+  await save.click();
+  await expect(dialog.getByRole('alert')).toContainText('GitHub HTTPS');
+  await input.fill(first);
+  await input.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(view.locator('[data-github-sync-action]')).toContainText('Fetch origin');
+
+  await open();
+  await expect(input).toHaveValue(first);
+  await input.fill('octo/unsaved');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await open();
+  await expect(input).toHaveValue(first);
+  await input.fill(`  ${second}  `);
+  await save.click();
+  await expect(dialog).toHaveCount(0);
+
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Open in Terminal', exact: true }).click();
+  const terminal = session.helpers.win('terminal').last();
+  const output = terminalOutput(session);
+  expect(await output('git config remote.origin.url')).toBe(second);
+  expect(await output('git remote -v')).toContain(second);
+  await terminal.locator('.tl .c').click();
+
+  await open();
+  await expect(input).toHaveValue(second);
+  await dialog.getByRole('button', { name: 'Remove origin', exact: true }).click();
+  await expect(input).toHaveValue('');
+  await save.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(view.locator('[data-github-sync-action]')).toContainText('Refresh status');
+  await open();
+  await expect(input).toHaveValue('');
+  await input.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  return true;
+}
+
 async function droppedRepository(session, view) {
   const temporary = await mkdtemp(join(tmpdir(), 'aiao-github-drop-'));
   const folder = join(temporary, 'drop-fixture');
   const plain = join(temporary, 'plain-folder');
+  const bulk = join(temporary, 'bulk-fixture');
   const client = await session.page.context().newCDPSession(session.page);
   try {
     await mkdir(folder);
@@ -262,6 +367,7 @@ async function droppedRepository(session, view) {
     git('add', 'tracked.txt');
     await writeFile(join(folder, 'tracked.txt'), 'working\n');
     const head = git('rev-parse', 'HEAD');
+    await cp(folder, bulk, { recursive: true });
     const bounds = await view.locator('[data-github-app]').boundingBox();
     const drop = async files => {
       const event = {
@@ -272,12 +378,40 @@ async function droppedRepository(session, view) {
       for (const type of ['dragEnter', 'dragOver', 'drop'])
         await client.send('Input.dispatchDragEvent', { ...event, type });
     };
-    await drop([plain, folder]);
-    await expect(view.locator('[data-github-notice]')).toContainText('/Documents/GitHub/drop-fixture');
-    await expect(view.locator('[data-github-error]')).toContainText('plain-folder');
-    await expect(view.locator('[data-github-branch-select]')).toHaveValue('topic');
+    const dialog = view.getByRole('dialog', { name: 'Add Local Repository', exact: true });
+    const path = dialog.getByRole('textbox', { name: 'Local Path', exact: true });
+    const add = dialog.getByRole('button', { name: 'Add Repository', exact: true });
+    const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+    const current = view.locator('[data-github-repository-name]');
+    const previous = await current.textContent();
     await drop([folder]);
-    await expect(view.locator('[data-github-error]')).toContainText('目标目录已存在');
+    await expect(path).toHaveValue('drop-fixture');
+    await expect(dialog).toContainText('~/Documents/GitHub/drop-fixture');
+    await expect(path).toBeFocused();
+    await expect(current).toHaveText(previous);
+    await session.page.keyboard.press('Shift+Tab');
+    await expect(add).toBeFocused();
+    await session.page.keyboard.press('Tab');
+    await expect(path).toBeFocused();
+    await drop([bulk]);
+    await expect(path).toHaveValue('drop-fixture');
+    await session.page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(current).toHaveText(previous);
+
+    await drop([folder]);
+    await add.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(view.locator('[data-github-notice]')).toContainText('/Documents/GitHub/drop-fixture');
+    await expect(view.locator('[data-github-branch-select]')).toHaveValue('topic');
+    await drop([plain, bulk]);
+    await expect(view.locator('[data-github-notice]')).toContainText('/Documents/GitHub/bulk-fixture');
+    await expect(view.locator('[data-github-error]')).toContainText('plain-folder');
+    await expect(dialog).toHaveCount(0);
+    await drop([folder]);
+    await add.click();
+    await expect(dialog.getByRole('alert')).toContainText('目标目录已存在');
+    await cancel.click();
     await session.helpers.openTerminal();
     const outputOf = terminalOutput(session);
     expect(await outputOf('cd ~/Documents/GitHub/drop-fixture && git rev-parse HEAD')).toBe(head);
@@ -288,38 +422,49 @@ async function droppedRepository(session, view) {
     expect(await outputOf('git remote -v')).toContain('https://github.com/octo/drop-fixture.git');
     await outputOf('git remote remove origin');
     expect(await outputOf('git remote -v')).toBe('');
+    expect(await outputOf('mkdir -p ../finder-candidate && echo keep > ../finder-candidate/note.txt')).toBe('');
     expect(await outputOf('open -R .')).toBe('');
-    const finder = session.helpers.win('finder').filter({ has: session.page.locator('[data-name="drop-fixture"]') });
-    const source = finder.locator('[data-name="drop-fixture"]').last();
-    try {
-      await expect(source).toBeVisible();
-    } catch (error) {
-      const titles = await session.page
-        .locator('.win:not(.closing)')
-        .evaluateAll(windows =>
-          windows.map(window => [window.getAttribute('data-app'), window.getAttribute('aria-label')])
-        );
-      throw new Error(`open -R . did not reveal the repository in Finder: ${JSON.stringify(titles)}`, { cause: error });
-    }
+    const finder = session.helpers.win('finder').and(session.page.locator('[aria-label="GitHub"]'));
+    const source = finder.locator('[data-name="drop-fixture"]');
+    await expect(source, 'open -R . should select the repository in Finder').toHaveAttribute('aria-selected', 'true');
     const layout = await session.page.addStyleTag({
       content: `.win[data-app="github"] {left: 5px!important; top: 45px!important; width: 48vw!important;} .win[data-app="finder"] {left: 50vw!important; top: 45px!important; width: 47vw!important;} .win[data-app="terminal"]{visibility:hidden}`
     });
     try {
       const target = view.locator('[data-github-app]');
-      await source.dragTo(target, { targetPosition: { x: 80, y: 150 } });
-      await expect(view.locator('[data-github-notice]')).toHaveText('Opened drop-fixture');
+      const drag = folder => folder.dragTo(target, { targetPosition: { x: 80, y: 150 } });
+      await drag(source);
+      await expect(current).toHaveText('drop-fixture');
+      await expect(view.locator('[data-github-sync-action]')).toBeEnabled();
+      await expect(openedNotice(view)).toHaveCount(0);
+      await expect(dialog).toHaveCount(0);
       await openRepositoryMenu(view);
       await expect(view.locator('[data-project-id]').filter({ hasText: 'drop-fixture' })).toHaveCount(1);
       await openRepositoryMenu(view, 'local');
-      await expect(view.getByRole('button', { name: 'Add origin', exact: true })).toBeEnabled();
-      const volumePath = view.getByRole('textbox', { name: 'Macintosh HD folder' });
-      await volumePath.fill('~/Documents/GitHub/drop-fixture');
-      await volumePath.press('Enter');
+      await expect(dialog.getByRole('textbox', { name: /Remote Repository/ })).toHaveCount(0);
+      await path.fill('~/Documents/GitHub/drop-fixture');
+      await path.press('Enter');
       await expect(view.locator('[data-github-repository-dialog]')).toHaveCount(0);
       await expect(view.locator('[data-github-branch-select]')).toHaveValue('topic');
+      await expect(openedNotice(view)).toHaveCount(0);
+
+      const candidate = finder.locator('[data-name="finder-candidate"]');
+      await drag(candidate);
+      await expect(path).toHaveValue(/\/Documents\/GitHub\/finder-candidate$/);
+      await cancel.click();
+      await expect(dialog).toHaveCount(0);
+      await expect(current).toHaveText('drop-fixture');
+      await drag(candidate);
+      await add.click();
+      await expect(dialog.getByRole('alert')).toContainText('目录尚未初始化');
+      await dialog.getByRole('button', { name: 'Create Repository Here', exact: true }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(current).toHaveText('finder-candidate');
     } finally {
       await layout.evaluate(element => element.remove());
     }
+    expect(await outputOf('cd ../finder-candidate && git status --short')).toBe('?? note.txt');
+    expect(await outputOf('cat note.txt')).toBe('keep');
   } finally {
     await client.detach();
     await rm(temporary, { recursive: true, force: true });
@@ -337,7 +482,7 @@ async function terminalRoundTrip(session) {
   expect(await runInShell(setup, /\[main [0-9a-f]+\] initial/)).toBe(true);
   const github = win('github');
   await expect(github.locator('[data-github-repository-name]')).toHaveText('Git Demo');
-  await expect(github.locator('[data-github-fetch-origin]')).toBeEnabled();
+  await expect(github.locator('[data-github-sync-action]')).toBeEnabled();
   await page.getByRole('menuitem', { name: 'Repository', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Open in Terminal', exact: true }).click();
   await expect(win('terminal')).toHaveCount(2);
@@ -387,10 +532,11 @@ async function terminalRoundTrip(session) {
     await expect(github.locator('.gh-commit-row').first()).toContainText('Terminal commit');
 
     const outputOf = terminalOutput(session);
-    expect(await outputOf('echo before-draft > note.txt')).toBe('');
+    expect(await outputOf('echo before-draft > note.txt && git status --short')).toMatch(/M\s+note\.txt/);
     await activateGithub();
     await github.getByRole('tab', { name: 'Changes' }).click();
-    await github.locator('[data-file-path="note.txt"]').click({ button: 'right' });
+    await expect(changedFileCheckbox(github, 'note.txt')).toBeVisible();
+    await changedFileRow(github, 'note.txt').locator('[data-file-path]').click({ button: 'right' });
     await github.getByRole('button', { name: 'Open note.txt', exact: true }).click();
     const editor = github.locator('[data-github-editor]');
     await expect(editor).toHaveValue('before-draft\n');
@@ -398,13 +544,14 @@ async function terminalRoundTrip(session) {
     expect(await runInShell('echo terminal-write > note.txt && git status --short', /M\s+note\.txt/)).toBe(true);
     await expect(changedFileCheckbox(github, 'note.txt')).toBeVisible();
     await activateGithub();
-    const refresh = github.locator('[data-github-fetch-origin]');
+    const refresh = github.locator('[data-github-sync-action]');
     await refresh.click();
     await expect(refresh).toBeEnabled();
     await expect(editor).toHaveValue('not yet saved\n');
     await github.locator('[data-github-save]').click();
     await expect(github.locator('[data-github-error]')).toContainText(/Expected revision \d+, current revision is \d+/);
     await expect(editor).toHaveValue('not yet saved\n');
+    await win('terminal').locator('.tb').click({ position: { x: 150, y: 10 } });
     expect(await outputOf('cat note.txt')).toBe('terminal-write');
   } finally {
     await layout.evaluate(element => element.remove());
@@ -421,11 +568,14 @@ export const githubApp = {
     'github.spotlightOpens',
     'github.applicationMenu',
     'github.applicationAppMenu',
+    'github.applicationSettingsAppearance',
+    'github.applicationSettingsAccounts',
     'github.repositoryMenu',
     'github.branchMenu',
     'github.menuActions',
     'github.emptyState',
     'github.localRepositoryCreated',
+    'github.repositorySettings',
     'github.editorSaveAndStage',
     'github.diffPanel',
     'github.unstageAndDiscard',
@@ -440,12 +590,13 @@ export const githubApp = {
     'github.archiveRoundTrip',
     'github.droppedRepository',
     'github.publicRepositoryOpens',
+    'github.syncToolbar',
     'github.remotePullClean',
     'github.repositorySearch',
     'github.remoteBranchSelection',
     'github.privateRepositoryRequiresAuth',
     'github.oauthCancel',
-    'github.oauthPopupClose',
+    'github.oauthCancelFromSettings',
     'github.oauthSuccess',
     'github.oauthExchangeFailure',
     'github.patInvalid',
@@ -501,7 +652,7 @@ export const githubApp = {
           await fulfillJson(route, session.origin, { message: 'Bad credentials' }, 401);
           return;
         }
-        await fulfillJson(route, session.origin, { login: 'desktop-octo', avatar_url: null });
+        await fulfillJson(route, session.origin, { login: 'desktop-octo', name: 'Desktop Octo', avatar_url: null });
         return;
       }
       if (url.pathname === '/search/repositories' && method === 'GET') {
@@ -695,6 +846,7 @@ export const githubApp = {
       (await applicationMenu.getByRole('menuitem', { name: 'Services', exact: true }).getAttribute('aria-disabled')) ===
         'true';
     await page.keyboard.press('Escape');
+    await verifyAppearance(page, githubWindow);
 
     await page.getByRole('menuitem', { name: 'Repository', exact: true }).click();
     const repositoryMenu = page.getByRole('menu', { name: 'Repository', exact: true });
@@ -717,8 +869,10 @@ export const githubApp = {
       .getByRole('menu', { name: 'File', exact: true })
       .getByRole('menuitem', { name: 'Add Local Repository…', exact: true })
       .press('Enter');
-    const addLocal = githubWindow.getByRole('button', { name: 'Add local repository', exact: true });
-    await expect(addLocal).toBeFocused();
+    const localDialog = githubWindow.getByRole('dialog', { name: 'Add Local Repository', exact: true });
+    const localPath = localDialog.getByRole('textbox', { name: 'Local Path', exact: true });
+    const choose = localDialog.getByRole('button', { name: 'Choose…', exact: true });
+    await expect(localPath).toBeFocused();
     await page.evaluate(() => {
       const original = window.showDirectoryPicker;
       window.showDirectoryPicker = async () => {
@@ -726,7 +880,9 @@ export const githubApp = {
         throw new DOMException('Selection cancelled', 'AbortError');
       };
     });
-    await addLocal.press('Enter');
+    await localPath.press('Tab');
+    await expect(choose).toBeFocused();
+    await choose.press('Enter');
     await expect(githubWindow.locator('[data-github-error]')).toHaveCount(0);
     result.menuActions = true;
 
@@ -737,12 +893,18 @@ export const githubApp = {
     await expect(githubWindow.locator('[data-github-repository-dialog]')).toHaveCount(0);
     await verifyToolbar(githubWindow);
     result.toolbarLayout = true;
+    await githubWindow.getByRole('button', { name: 'Show in Finder', exact: true }).click();
+    await expect(finder.locator('[data-name="README.md"]')).toBeVisible();
+    await expect(openedNotice(githubWindow)).toHaveCount(0);
+    await finder.locator('.tl .c').click();
+    await expect(githubWindow.getByRole('button', { name: 'Open in Aiao Code', exact: true })).toBeEnabled();
     await showRepositoryFiles(githubWindow);
     result.localRepositoryCreated =
       (await githubWindow.locator('[data-file-path="README.md"]').count()) === 1 &&
       (await githubWindow.locator('.gh-empty').count()) === 0;
     await expect(githubWindow.locator('.gh-sidebar')).toBeVisible();
     await expect(githubWindow.locator('.gh-workspace')).toHaveCSS('grid-template-columns', /^250px [\d.]+px$/);
+    result.repositorySettings = await verifyRepositorySettings(session, githubWindow);
 
     await page.getByRole('menuitem', { name: 'View', exact: true }).click();
     const viewMenu = page.getByRole('menu', { name: 'View', exact: true });
@@ -769,7 +931,7 @@ export const githubApp = {
     result.unstageAndDiscard = (await changedFileCheckbox(githubWindow, 'README.md').count()) === 0;
     await showRepositoryFiles(githubWindow);
 
-    await githubWindow.locator('[data-github-editor]').fill('# committed\\n');
+    await githubWindow.locator('[data-github-editor]').fill('# committed\n');
     await githubWindow.locator('[data-github-save]').click();
     await githubWindow.getByRole('status').filter({ hasText: 'Saved to OPFS' }).waitFor();
     await stageChangedFile(githubWindow, 'README.md');
@@ -791,11 +953,14 @@ export const githubApp = {
     await expect(githubWindow.locator('[data-github-commit-sha]')).toHaveText(/^[a-f0-9]{7}$/);
     await expect(githubWindow.locator('.gh-detail-header')).toContainText('Browser Workbench');
     await expect(githubWindow.locator('.gh-commit-body')).toHaveText('First release notes');
-    await expect(githubWindow.locator('[data-history-unified]').first()).toBeVisible();
+    const unified = githubWindow.locator('[data-history-unified]');
+    await expect(unified.locator('mark')).toHaveText(['Local Fixture', 'committed']);
     const settings = githubWindow.getByRole('button', { name: 'Diff Settings' });
     await settings.click();
     await githubWindow.getByRole('button', { name: 'Split Diff', exact: true }).click();
-    await expect(githubWindow.locator('[data-history-split]').first()).toBeVisible();
+    const paired = githubWindow.locator('[data-history-split]').filter({ hasText: '# Local Fixture' });
+    await expect(paired.locator('code')).toHaveText(['# Local Fixture', '# committed']);
+    await expect(paired.locator('mark')).toHaveText(['Local Fixture', 'committed']);
     await settings.click();
     await githubWindow.getByRole('button', { name: 'Unified Diff', exact: true }).click();
     result.diffModes = true;
@@ -803,12 +968,24 @@ export const githubApp = {
       (await githubWindow.locator('.gh-history-detail').count()) === 1 &&
       (await githubWindow.locator('[data-github-history-diff]').count()) === 1;
     await expect(historyRows.first().locator('.gh-context-trigger')).toHaveCount(0);
-    await historyRows.first().click({ button: 'right' });
-    await githubWindow.locator('.gh-context-menu').waitFor();
-    result.historyContextMenu =
-      (await githubWindow.getByRole('button', { name: 'Copy SHA', exact: true }).count()) === 1;
-    await githubWindow.getByRole('button', { name: 'Copy SHA', exact: true }).click();
-    await githubWindow.locator('.gh-context-menu').waitFor({ state: 'detached' });
+    const commitRow = historyRows.first().locator('.gh-history-select');
+    const commitMenu = page.getByRole('menu', { name: 'Commit actions', exact: true });
+    const copyCommit = commitMenu.getByRole('menuitem', { name: 'Copy SHA', exact: true });
+    await commitRow.click({ button: 'right' });
+    await expect(copyCommit).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(commitMenu).toHaveCount(0);
+    await expect(commitRow).toBeFocused();
+    await commitRow.press('Shift+F10');
+    await expect(copyCommit).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(commitMenu.getByRole('menuitem', { name: 'Restore this commit', exact: true })).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(copyCommit).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(commitMenu).toHaveCount(0);
+    await expect(commitRow).toBeFocused();
+    result.historyContextMenu = true;
     await githubWindow.locator('[data-github-tab="changes"]').click();
 
     await githubWindow.locator('[data-github-branch-menu]').click();
@@ -834,6 +1011,15 @@ export const githubApp = {
     await launch('GitHub Desktop');
     const restoredGithub = win('github');
     await restoredGithub.waitFor();
+    const restoredSettings = await openAppSettings(page, restoredGithub);
+    await restoredSettings.getByRole('tab', { name: 'Appearance' }).click();
+    for (const [name, value] of [
+      ['Diff Tab Size', '8'], ['Date Format', 'yyyy-MM-dd'], ['Time Format', 'HH:mm:ss'], ['Number Format', '.|,']
+    ]) await expect(restoredSettings.getByRole('combobox', { name })).toHaveValue(value);
+    await expect(restoredSettings.getByRole('checkbox', { name: 'Always show worktree list' })).toBeChecked();
+    await expect(restoredSettings.getByRole('checkbox', { name: 'Prefer absolute dates over relative' })).toBeChecked();
+    await restoredSettings.getByRole('button', { name: 'Cancel' }).click();
+    result.applicationSettingsAppearance = true;
     await openRepositoryMenu(restoredGithub);
     result.repositorySurvivesReload = await appears(restoredGithub.locator('[data-project-id^="local-"]'));
 
@@ -875,7 +1061,24 @@ export const githubApp = {
     await expect(remoteGithub.locator('[data-file-path="src/main.ts"]')).toHaveCount(1);
     result.publicRepositoryOpens = true;
 
+    const sync = remoteGithub.locator('[data-github-sync-action]');
+    const syncOptions = remoteGithub.locator('[data-github-sync-options]');
+    const expectSync = async (action, label, hasOptions = false) => {
+      await expect(sync).toHaveAttribute('data-github-sync-action', action);
+      await expect(sync).toHaveAccessibleName(label);
+      await expect(sync).toBeEnabled();
+      await expect(syncOptions).toHaveCount(hasOptions ? 1 : 0);
+    };
+    const fetchOption = page
+      .getByRole('menu', { name: 'Sync options' })
+      .getByRole('menuitem', { name: 'Fetch origin' });
+    await expectSync('fetch', 'Fetch origin');
     const publicFixture = repositories.get(`${PUBLIC_OWNER}/${PUBLIC_REPO}`);
+    const originalMain = publicFixture.blobs.get('blob-main').toString('utf8');
+    const pulledFile = remoteGithub.locator('[data-file-path="src/main.ts"]');
+    await pulledFile.click();
+    await expect(remoteGithub.locator('[data-github-editor]')).toHaveValue(originalMain);
+
     const pulledMain = bytes('export const value = 2;\n');
     publicFixture.blobs.set('blob-main-pulled', pulledMain);
     publicFixture.entries.splice(
@@ -887,14 +1090,26 @@ export const githubApp = {
     );
     publicFixture.head = 'f'.repeat(40);
     publicFixture.tree = 'pull-tree';
-    await remoteGithub.locator('[data-github-pull]').click();
+    await sync.click();
+    await expectSync('pull', 'Pull origin', true);
+    await expect(remoteGithub.locator('[data-github-editor]')).toHaveValue(originalMain);
+    await syncOptions.press('ArrowDown');
+    await expect(syncOptions).toHaveAttribute('aria-expanded', 'true');
+    await expect(fetchOption).toBeFocused();
+    await fetchOption.press('Escape');
+    await expect(syncOptions).toBeFocused();
+    await expect(syncOptions).toHaveAttribute('aria-expanded', 'false');
+    await syncOptions.click();
+    await fetchOption.click();
+    await expectSync('pull', 'Pull origin', true);
+    await sync.click();
     await remoteGithub
       .locator('[data-github-notice]')
       .filter({ hasText: `Pulled ${PUBLIC_OWNER}/${PUBLIC_REPO}` })
       .waitFor();
+    await expectSync('fetch', 'Fetch origin');
     await showRepositoryFiles(remoteGithub);
     await expect(remoteGithub.locator('[data-github-push]')).toBeEnabled();
-    const pulledFile = remoteGithub.locator('[data-file-path="src/main.ts"]');
     await pulledFile.click();
     await expect(pulledFile).toHaveClass(/selected/);
     const pulledValue = await remoteGithub.locator('[data-github-editor]').inputValue();
@@ -907,9 +1122,9 @@ export const githubApp = {
     result.privateRepositoryRequiresAuth =
       (await remoteGithub.locator('[data-github-error]').textContent())?.includes('仓库不存在') === true;
 
-    await openRepositoryMenu(remoteGithub, 'clone');
+    const accountSettings = await openAppSettings(page, remoteGithub);
     const startOAuth = async () => {
-      const button = remoteGithub.locator('[data-github-oauth-login]');
+      const button = accountSettings.getByRole('button', { name: 'Sign Into GitHub.com' });
       await expect(button).toBeEnabled();
       await button.focus();
       const [popup] = await Promise.all([context.waitForEvent('page'), button.press('Enter')]);
@@ -918,23 +1133,38 @@ export const githubApp = {
     };
     const cancelled = await startOAuth();
     await cancelled.getByRole('link', { name: 'Deny' }).click();
-    await remoteGithub.locator('[data-github-error]').filter({ hasText: '已取消 GitHub 授权' }).waitFor();
-    result.oauthCancel = (await remoteGithub.locator('[data-github-account]').count()) === 0;
+    await expect(accountSettings.getByRole('alert')).toContainText('已取消 GitHub 授权');
+    result.oauthCancel = (await accountSettings.locator('[data-github-account]').count()) === 0;
 
     const closed = await startOAuth();
     await closed.close();
-    await remoteGithub.locator('[data-github-error]').filter({ hasText: '窗口已关闭' }).waitFor();
-    result.oauthPopupClose = true;
+    await accountSettings.getByRole('button', { name: 'Cancel Sign In' }).click();
+    await expect(accountSettings.getByRole('button', { name: 'Sign Into GitHub.com' })).toBeEnabled();
+    result.oauthCancelFromSettings = true;
 
-    const successPopupPromise = context.waitForEvent('page');
-    await remoteGithub.locator('[data-github-oauth-login]').click();
-    const successPopup = await successPopupPromise;
+    const successPopup = await startOAuth();
     await successPopup.getByRole('link', { name: 'Authorize' }).click();
+    await expect(accountSettings.locator('[data-github-account]')).toHaveText('@desktop-octo');
+    await expect(accountSettings.getByText('Desktop Octo', { exact: true })).toBeVisible();
+    await accountSettings.getByRole('button', { name: 'Save' }).click();
+    await openRepositoryMenu(remoteGithub, 'clone');
     await remoteGithub.locator('[data-github-account]').waitFor();
     result.oauthSuccess =
       (await remoteGithub.locator('[data-github-account]').textContent())?.trim() === 'desktop-octo';
 
-    await remoteGithub.getByRole('button', { name: 'Sign out' }).click();
+    await openAppSettings(page, remoteGithub);
+    await accountSettings.getByRole('button', { name: 'Sign Out' }).click();
+    await expect(accountSettings.getByRole('button', { name: 'Sign Into GitHub.com' })).toBeEnabled();
+    await accountSettings.getByRole('button', { name: 'Use a Token' }).click();
+    const settingsToken = accountSettings.getByLabel('Personal access token');
+    await settingsToken.fill(PAT_TOKEN);
+    await settingsToken.press('Enter');
+    await expect(accountSettings.locator('[data-github-account]')).toHaveText('@desktop-octo');
+    await accountSettings.getByRole('button', { name: 'Sign Out' }).click();
+    await expect(accountSettings.locator('[data-github-account]')).toHaveCount(0);
+    await accountSettings.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await openRepositoryMenu(remoteGithub, 'clone');
+    result.applicationSettingsAccounts = true;
     await remoteGithub.locator('[data-github-oauth-login]').waitFor();
     exchangeFailure = true;
     const failedExchangePromise = context.waitForEvent('page');
@@ -957,20 +1187,21 @@ export const githubApp = {
     await openRepositoryMenu(remoteGithub, 'clone');
     await remoteGithub.locator('[data-github-repository]').fill(`${PUBLIC_OWNER}/${PUBLIC_REPO}`);
     await remoteGithub.locator('[data-github-open-remote]').click();
-    await remoteGithub
-      .locator('[data-github-notice]')
-      .filter({ hasText: `Opened ${PUBLIC_OWNER}/${PUBLIC_REPO}` })
-      .waitFor();
+    await expect(remoteGithub.getByRole('button', { name: 'Open in Aiao Code', exact: true })).toBeEnabled();
+    await expect(openedNotice(remoteGithub)).toHaveCount(0);
     await showRepositoryFiles(remoteGithub);
     await remoteGithub.locator('[data-file-path="README.md"]').click();
     await remoteGithub.locator('[data-github-editor]').fill('# remote change\n');
     await remoteGithub.locator('[data-github-save]').click();
     await remoteGithub.getByRole('status').filter({ hasText: 'Saved to OPFS' }).waitFor();
+    await expectSync('fetch', 'Fetch origin');
     await stageChangedFile(remoteGithub, 'README.md');
     await remoteGithub.locator('[data-github-commit-message]').fill('Remote fixture change');
     await remoteGithub.locator('[data-github-commit]').click();
-    await remoteGithub.locator('[data-github-push]').click();
+    await expectSync('push', 'Push origin', true);
+    await sync.click();
     await remoteGithub.locator('[data-github-notice]').filter({ hasText: 'Pushed' }).waitFor();
+    await expectSync('fetch', 'Fetch origin');
     const pushed = await readRemoteFiles(session.page, `${PUBLIC_OWNER}/${PUBLIC_REPO}`);
     expect(Buffer.from(pushed['README.md'], 'base64').toString('utf8')).toBe('# remote change\n');
     expect(Buffer.from(pushed['asset.bin'], 'base64')).toEqual(Buffer.from([0, 255, 1, 2]));
@@ -980,6 +1211,27 @@ export const githubApp = {
     await remoteGithub.locator('[data-github-error]').filter({ hasText: '远端分支已变化' }).waitFor();
     result.remoteConflict = true;
     remoteConflict = false;
+
+    await remoteGithub.locator('[data-github-branch-menu]').click();
+    await remoteGithub.getByRole('button', { name: 'New Branch', exact: true }).click();
+    await remoteGithub.locator('[data-github-new-branch]').fill('toolbar-topic');
+    await remoteGithub.locator('[data-github-create-branch]').click();
+    await expect(remoteGithub.locator('[data-github-notice]')).toHaveText('Created branch toolbar-topic');
+    const branchSelect = remoteGithub.locator('[data-github-branch-select]');
+    await branchSelect.selectOption('toolbar-topic');
+    await expectSync('publish', 'Publish branch', true);
+    await syncOptions.click();
+    await fetchOption.click();
+    await expect(remoteGithub.locator('[data-github-notice]')).toHaveText('No remote branch toolbar-topic');
+    await expectSync('publish', 'Publish branch', true);
+    await sync.click();
+    await expect(remoteGithub.locator('[data-github-notice]')).toHaveText('Published branch toolbar-topic');
+    await expectSync('fetch', 'Fetch origin');
+    expect(await readRemoteFiles(session.page, `${PUBLIC_OWNER}/${PUBLIC_REPO}`, 'toolbar-topic')).toEqual(pushed);
+    await branchSelect.selectOption(MAIN_BRANCH);
+    await expect(remoteGithub.locator('[data-github-notice]')).toHaveText(`Switched to ${MAIN_BRANCH}`);
+    await expectSync('fetch', 'Fetch origin');
+    result.syncToolbar = true;
 
     apiOffline = true;
     await openRepositoryMenu(remoteGithub, 'clone');

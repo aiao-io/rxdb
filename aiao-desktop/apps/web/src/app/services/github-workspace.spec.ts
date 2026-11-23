@@ -53,7 +53,7 @@ const initial: GithubRepositoryRecord = {
 describe('桌面共享 Git 仓库', () => {
   const disk = new MemoryDiskStore();
   const changes = new Subject<unknown>();
-  const remote = { open: vi.fn(), pull: vi.fn(), push: vi.fn() };
+  const remote = { fetchHead: vi.fn(), open: vi.fn(), pull: vi.fn(), push: vi.fn() };
   const rows = new Map<string, GithubRepositoryRecord>();
   const store = {
     ready: async () => undefined,
@@ -89,6 +89,7 @@ describe('桌面共享 Git 仓库', () => {
     workspace = TestBed.inject(GithubWorkspace);
     git.snapshot.mockResolvedValue(snapshot);
     git.open.mockResolvedValue(snapshot);
+    git.origin.mockResolvedValue(null);
     git.status.mockResolvedValue({ head: 'abc', branch: 'main', raw: '', entries: [] });
     journal.read.mockResolvedValue(null);
   });
@@ -98,11 +99,31 @@ describe('桌面共享 Git 仓库', () => {
     rows.set('nested', nested);
     expect(await workspace.repositoryAt([...nested.rootPath, 'src'])).toBe(nested);
     expect(await workspace.openDirectory(root)).toBe(initial);
-    await expect(workspace.openDirectory(HOME, true)).rejects.toThrow('请选择');
+    await expect(workspace.openDirectory(HOME, { initialize: true })).rejects.toThrow('请选择');
     await expect(workspace.createDirectory(root, [])).rejects.toThrow('已存在');
     await expect(workspace.importDirectory('..', new Uint8Array())).rejects.toThrow('请选择');
     rows.set(id, { ...initial, rootPath: ['other'] });
     await expect(workspace.openDirectory(root)).rejects.toThrow('其他目录');
+  });
+
+  it('只读识别卷内子目录最近的仓库根，不为已移走的目录初始化仓库', async () => {
+    const nested = [...root, 'nested'];
+    const child = [...nested, 'src'];
+    const plain = [...HOME, 'Desktop', 'plain'];
+    await disk.mkdir(child);
+    await disk.mkdir(plain);
+    expect(await workspace.localDirectoryRoot(child)).toEqual(root);
+    await disk.mkdir([...nested, '.git']);
+    expect(await workspace.localDirectoryRoot(child)).toEqual(nested);
+    expect(await workspace.localDirectoryRoot(plain)).toEqual(plain);
+    expect(await disk.kindOf([...plain, '.git'])).toBeNull();
+    await disk.remove(plain);
+    await expect(workspace.localDirectoryRoot(plain)).rejects.toThrow('找不到项目文件夹');
+    await expect(workspace.openDirectory(plain, { initialize: true, requireExisting: true })).rejects.toThrow(
+      '找不到项目文件夹'
+    );
+    expect(git.create).not.toHaveBeenCalled();
+    expect(store.put).not.toHaveBeenCalled();
   });
 
   it('编辑器调用绑定的仓库并编码文件字节，打开、索引与写入使用同一工作树', async () => {
@@ -159,14 +180,20 @@ describe('桌面共享 Git 仓库', () => {
     git.origin.mockResolvedValue('https://github.com/octo/repo.git');
     await expect(workspace.configureRemote(id, 'octo/repo')).rejects.toThrow('exists');
     store.put.mockRejectedValueOnce(new Error('quota'));
+    git.setOrigin.mockClear();
     await expect(workspace.configureRemote(id, null)).rejects.toThrow('quota');
-    expect(git.setOrigin).toHaveBeenLastCalledWith(id, 'https://github.com/octo/repo.git');
+    expect(git.setOrigin).not.toHaveBeenCalled();
     remote.open.mockResolvedValue({
       record: { ...configured, remoteHead: 'r1', remoteTree: 'tree' },
       files: [githubFile('b', 'remote')]
     });
+    remote.fetchHead.mockResolvedValue('r1');
     await workspace.fetch(id);
-    expect(rows.get(id)).toMatchObject({ fetched: { branch: 'main', head: 'r1' }, remoteHead: null });
+    expect(rows.get(id)).toMatchObject({
+      fetched: [{ branch: 'main', head: 'r1' }],
+      lastFetchedAt: expect.any(Number),
+      remoteHead: null
+    });
     remote.pull.mockResolvedValue(await remote.open());
     git.save.mockResolvedValue(snapshot);
     await workspace.call({ projectId: id, operation: 'pull' });
@@ -177,9 +204,9 @@ describe('桌面共享 Git 仓库', () => {
       expect.anything()
     );
     expect(rows.get(id)?.remoteHead).toBe('r1');
+    git.committed.mockResolvedValue(snapshot);
     await workspace.pull(id);
     expect(remote.pull).toHaveBeenCalledTimes(1);
-    git.committed.mockResolvedValue(snapshot);
     remote.push.mockResolvedValue({ head: 'r2', tree: 't2' });
     await workspace.push(id, 'publish');
     expect(rows.get(id)?.remoteHead).toBe('r2');
@@ -193,6 +220,89 @@ describe('桌面共享 Git 仓库', () => {
     );
     await workspace.configureRemote(id, null);
     expect(rows.get(id)?.owner).toBeNull();
+  });
+
+  it('Fetch 只更新当前分支的观察值，不改工作区或覆盖其他分支的观察值', async () => {
+    rows.set(id, {
+      ...initial,
+      owner: 'octo',
+      repo: 'repo',
+      remoteHead: 'main-1',
+      remoteTree: 'main-tree',
+      localHead: 'abc',
+      fetched: { branch: 'main', head: 'main-1' }
+    });
+    remote.fetchHead.mockResolvedValueOnce('main-2').mockResolvedValueOnce(null);
+    expect(await workspace.fetch(id)).toMatchObject({ head: 'main-2', changed: true });
+    expect(rows.get(id)).toMatchObject({ remoteHead: 'main-1', localHead: 'abc' });
+    git.status.mockResolvedValue({ branch: 'topic', head: 'topic-1', raw: '', entries: [] });
+    expect(await workspace.fetch(id)).toMatchObject({ branch: 'topic', head: null });
+    expect(rows.get(id)).toMatchObject({
+      fetched: [
+        { branch: 'main', head: 'main-2' },
+        { branch: 'topic', head: null }
+      ],
+      branchBases: [{ branch: 'main', head: 'main-1', tree: 'main-tree', localHead: 'abc' }]
+    });
+    expect(remote.open).not.toHaveBeenCalled();
+    expect(git.save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['original', 'abc'],
+    ['local commit', null]
+  ])('为旧仓库用提交快照确定同步基线，不读取未提交文件 (%s)', async (text, localHead) => {
+    const old = { ...initial, owner: 'octo', repo: 'repo', remoteHead: 'r1', remoteTree: 't1' };
+    rows.set(id, old);
+    remote.fetchHead.mockResolvedValue('r1');
+    remote.open.mockResolvedValue({ record: old, files: snapshot.files });
+    git.committed.mockResolvedValue({ ...snapshot, files: [githubFile('a', text)] });
+    await workspace.fetch(id);
+    expect(rows.get(id)).toMatchObject({ localHead });
+    await workspace.fetch(id);
+    expect(remote.open).toHaveBeenCalledTimes(1);
+    expect(git.committed).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['remote', 'pull-commit'],
+    ['remote and local', 'abc']
+  ])('Pull 只在本地提交内容与远端一致时标记为已同步 (%s)', async (text, localHead) => {
+    const old = { ...initial, owner: 'octo', repo: 'repo', remoteHead: 'r1', remoteTree: 't1', localHead: 'abc' };
+    rows.set(id, old);
+    const remoteRecord = { ...old, remoteHead: 'r2', remoteTree: 't2' };
+    const merged = { ...snapshot, files: [githubFile('a', text)] };
+    remote.open.mockResolvedValue({ record: remoteRecord, files: [githubFile('a', 'remote')] });
+    remote.pull.mockResolvedValue({ record: remoteRecord, files: merged.files });
+    git.save.mockResolvedValue(merged);
+    git.commit.mockResolvedValue('pull-commit');
+    await workspace.pull(id);
+    expect(rows.get(id)).toMatchObject({ remoteHead: 'r2', localHead, fetched: [{ branch: 'main', head: 'r2' }] });
+
+    git.status.mockResolvedValue({ head: 'pull-commit', branch: 'main', raw: '', entries: [] });
+    git.committed.mockResolvedValue(merged);
+    remote.push.mockResolvedValue({ head: 'r3', tree: 't3' });
+    await workspace.push(id, 'sync');
+    expect(rows.get(id)).toMatchObject({
+      remoteHead: 'r3',
+      localHead: 'pull-commit',
+      fetched: [{ branch: 'main', head: 'r3' }]
+    });
+  });
+
+  it('读取实际 origin，拒绝过期草稿，不改动相同地址或在配置写入失败时留下新远端', async () => {
+    const url = 'https://github.com/octo/one.git';
+    const existing = { ...initial, owner: 'octo', repo: 'one', remoteHead: 'one-head' };
+    rows.set(id, existing);
+    git.origin.mockResolvedValue(url);
+    expect(await workspace.origin(id)).toBe(url);
+    await expect(workspace.configureRemote(id, 'octo/two', null)).rejects.toThrow('changed');
+    expect(await workspace.configureRemote(id, ' octo/one ', url)).toBe(existing);
+    expect(git.setOrigin).not.toHaveBeenCalled();
+    expect(store.put).not.toHaveBeenCalled();
+    git.setOrigin.mockRejectedValueOnce(new Error('write failed'));
+    await expect(workspace.configureRemote(id, 'octo/two', url)).rejects.toThrow('write failed');
+    expect(rows.get(id)).toBe(existing);
   });
 
   it('切回已同步的分支复用它自己的远端基线，更换 origin 后清除所有旧基线', async () => {
@@ -219,8 +329,11 @@ describe('桌面共享 Git 仓库', () => {
     expect(remote.pull).not.toHaveBeenCalled();
     expect(rows.get(id)).toMatchObject({ branch: 'topic', remoteHead: 'topic-head' });
 
-    await workspace.configureRemote(id, null);
-    await workspace.configureRemote(id, 'octo/two');
+    const origin = 'https://github.com/octo/one.git';
+    git.origin.mockResolvedValue(origin);
+    const replaced = await workspace.configureRemote(id, ' https://github.com/octo/two ', origin);
+    expect(git.setOrigin).toHaveBeenCalledExactlyOnceWith(id, 'https://github.com/octo/two.git');
+    expect(replaced).toMatchObject({ branchBases: [], remoteEntries: [], fetched: undefined });
     git.status.mockResolvedValue({ branch: 'main' });
     remote.push.mockResolvedValueOnce({ head: 'new', tree: 'new-tree' });
     await workspace.push(id, 'new origin');

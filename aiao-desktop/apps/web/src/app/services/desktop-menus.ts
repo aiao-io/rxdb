@@ -4,6 +4,7 @@ import { ApplicationRegistry } from './application-registry';
 import { DesktopAppId } from './desktop-apps';
 import { DesktopItems } from './desktop-items';
 import { HOME_PATH, PLACES } from './file-system';
+import { FinderPreferences } from './finder-preferences';
 import { MenuEntry, MenuSection, section } from './menu';
 import { PopoverService } from './popover';
 import { Session } from './session';
@@ -45,6 +46,8 @@ export interface GithubCommands {
   isBusy(): boolean;
   openRepositoryMenu(kind: GithubRepositoryMenu): void;
   openLocalRepository(): void;
+  openSettings(): void;
+  openRepositorySettings(): void;
   openInEditor(): void;
   openInTerminal(): void;
   openBranchMenu(): void;
@@ -69,6 +72,7 @@ export class DesktopMenus {
   private readonly toast = inject(Toast);
   private readonly session = inject(Session);
   private readonly system = inject(SystemState);
+  private readonly finderPreferences = inject(FinderPreferences);
   private readonly popover = inject(PopoverService);
   private readonly desktopItems = inject(DesktopItems);
 
@@ -113,11 +117,11 @@ export class DesktopMenus {
   }
 
   /** GitHub Desktop 的应用菜单，应用专属命令不混入 Apple 系统菜单。 */
-  githubApplication(): MenuEntry[] {
+  githubApplication(openSettings?: () => void): MenuEntry[] {
     return [
       { id: 'a', label: 'About GitHub Desktop', run: () => this.wm.open('about') },
       '-',
-      { id: 'p', label: 'Settings…', key: '⌘,', run: () => this.wm.open('settings') },
+      { id: 'p', label: 'Settings…', key: '⌘,', disabled: !openSettings, run: openSettings },
       { id: 'cli', label: 'Install Command Line Tool', disabled: true },
       { id: 'services', label: 'Services', key: '▸', disabled: true },
       '-',
@@ -153,7 +157,13 @@ export class DesktopMenus {
         { id: 'tr', label: 'Move to Trash', key: '⌘⌫', run: () => target.trashSelected() }
       ]),
       section('Edit', [
-        { id: 'u', label: 'Undo', key: '⌘Z', disabled: true },
+        {
+          id: 'u',
+          label: this.desktopItems.canUndoTrash() ? 'Undo Move to Trash' : 'Undo',
+          key: '⌘Z',
+          disabled: !this.desktopItems.canUndoTrash(),
+          run: () => this.desktopItems.undoTrash()
+        },
         { id: 'r', label: 'Redo', key: '⇧⌘Z', disabled: true },
         '-',
         { id: 'x', label: 'Cut', key: '⌘X', run: () => target.cutSelected() },
@@ -174,7 +184,20 @@ export class DesktopMenus {
           key: '⌥⌘S',
           run: () => target.toggleSidebar()
         },
-        { id: 'pb', label: 'Hide Path Bar', key: '⌥⌘P', run: () => target.togglePathBar() }
+        { id: 'pb', label: 'Hide Path Bar', key: '⌥⌘P', run: () => target.togglePathBar() },
+        '-',
+        {
+          id: 'hidden-files',
+          label: 'Show Hidden Files',
+          key: '⌃⇧.',
+          alternateKey: '⇧⌘.',
+          checked: this.finderPreferences.showHiddenFiles(),
+          run: () => {
+            void this.finderPreferences
+              .toggleShowHiddenFiles()
+              .catch((error: unknown) => this.toast.show(String(error)));
+          }
+        }
       ]),
       section('Go', [
         { id: 'g1', label: 'Recents', key: '⇧⌘F', run: () => target.goto('Recents') },
@@ -222,6 +245,7 @@ export class DesktopMenus {
     return this.standard(
       'github',
       {
+        'GitHub Desktop': this.githubApplication(() => target.openSettings()),
         File: [
           {
             id: 'new-repository',
@@ -330,6 +354,13 @@ export class DesktopMenus {
             key: '⌘I',
             disabled: remoteDisabled(),
             run: external('issue')
+          },
+          '-',
+          {
+            id: 'show-repository-settings',
+            label: 'Repository Settings…',
+            disabled: disabled(),
+            run: () => target.openRepositorySettings()
           }
         ],
         Branch: [
@@ -387,7 +418,7 @@ export class DesktopMenus {
           { id: 'keyboard-shortcuts', label: 'Show Keyboard Shortcuts', run: external('shortcuts') }
         ]
       },
-      ['File', 'Edit', 'View', 'Repository', 'Branch', 'Window', 'Help']
+      ['GitHub Desktop', 'File', 'Edit', 'View', 'Repository', 'Branch', 'Window', 'Help']
     );
   }
 

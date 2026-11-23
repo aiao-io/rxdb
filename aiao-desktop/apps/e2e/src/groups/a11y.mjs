@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { expect } from 'playwright/test';
 
 import { checkResourceAccessibility } from './offline-resources.mjs';
 import { checkActivityAccessibility } from './runtime-activity.mjs';
@@ -83,10 +84,14 @@ const KEYS = [
   'a11y.menus.keyboardOnlyFlow.changesDirectory',
   'a11y.menus.keyboardOnlyFlow.closesWindow',
   'a11y.github.menubar',
+  'a11y.github.applicationSettingsDialog',
   'a11y.github.repositoryMenu',
   'a11y.github.branchMenu',
   'a11y.github.disabledMenuItems',
   'a11y.github.fileMenuAction',
+  'a11y.github.addLocalRepositoryDialog',
+  'a11y.github.repositorySettingsDialog',
+  'a11y.github.syncOptions',
   'a11y.windows.dialogsNamedByTitle',
   'a11y.windows.backgroundHidden',
   'a11y.windows.menubarShowsFrontApp',
@@ -100,6 +105,7 @@ const KEYS = [
   'a11y.finder.listboxRoles',
   'a11y.finder.sidebarSplitter',
   'a11y.finder.sidebarKeyboard',
+  'a11y.finder.hiddenFilesMenu',
   'a11y.finder.arrowKeysMoveSelection',
   'a11y.finder.enterOpensFolderKeepsFocus',
   'a11y.finder.backspaceGoesUp',
@@ -746,6 +752,31 @@ export const a11y = {
           ]).map(fragment => `GitHub Desktop 菜单栏缺少或顺序不对：${fragment}`)
         );
 
+        await focusDocumentStart(page);
+        await tabTo(info => is(info, 'menubar', 'GitHub Desktop'));
+        await press('Enter');
+        const appMenu = page.getByRole('menu', { name: 'GitHub Desktop', exact: true });
+        await appMenu.waitFor({ timeout: 5_000 });
+        await press('s');
+        await focusReaches(page, info => info?.region === 'popover' && info.name.startsWith('Settings'));
+        await press('Enter');
+        const appSettings = githubWindow.getByRole('dialog', { name: 'Settings', exact: true });
+        const signIn = appSettings.getByRole('button', { name: 'Sign Into GitHub.com' });
+        await expect(signIn).toBeFocused();
+        await press('Shift+Tab');
+        await expect(appSettings.getByRole('tab', { name: 'Accounts' })).toBeFocused();
+        await press('ArrowDown');
+        await expect(appSettings.getByRole('tab', { name: 'Appearance' })).toBeFocused();
+        await expect(appSettings.getByRole('tabpanel', { name: 'Appearance' })).toBeVisible();
+        const settingsTree = await snapshot('[data-github-app-settings]');
+        await press('Escape');
+        await expect(appSettings).toHaveCount(0);
+        const appSettingsFocusReturned = await focusReaches(page, info => is(info, 'menubar', 'GitHub Desktop') || info?.app === 'github');
+        github.applicationSettingsDialog = problems(
+          ...missingInOrder(settingsTree, ['dialog "Settings"', 'tab "Accounts"', 'tab "Appearance"', 'tabpanel "Appearance"', 'group "Theme"']),
+          appSettingsFocusReturned ? [] : ['Esc 关闭设置后没有恢复焦点']
+        );
+
         await page.getByRole('menuitem', { name: 'Repository', exact: true }).click();
         const repositoryMenu = page.getByRole('menu', { name: 'Repository', exact: true });
         await repositoryMenu.waitFor({ timeout: 5_000 });
@@ -788,6 +819,117 @@ export const a11y = {
           ) ?
             []
           : ['File > New Repository 没有通过键盘打开并聚焦输入框'];
+
+        await focusDocumentStart(page);
+        await tabTo(info => is(info, 'menubar', 'File'));
+        await press('Enter');
+        await page.getByRole('menuitem', { name: 'Add Local Repository…', exact: true }).waitFor({ timeout: 5_000 });
+        await press('a');
+        await focusReaches(page, info => is(info, 'popover', 'Add Local Repository…'));
+        await press('Enter');
+        const localDialog = githubWindow.getByRole('dialog', { name: 'Add Local Repository', exact: true });
+        const localPath = localDialog.getByRole('textbox', { name: 'Local Path', exact: true });
+        await localPath.waitFor({ timeout: 5_000 });
+        const pathFocused = await localPath.evaluate(node => node === document.activeElement);
+        const modal = (await localDialog.getAttribute('aria-modal')) === 'true';
+        await press('Shift+Tab');
+        const wraps = await localDialog.evaluate(node => node.contains(document.activeElement));
+        await press('Tab');
+        const returnsToPath = await localPath.evaluate(node => node === document.activeElement);
+        const axe = await new AxeBuilder({ page }).include('.gh-local-repository-dialog').analyze();
+        await press('Escape');
+        const closed = await disappears(localDialog, 5_000);
+        const focusReturned = await focusReaches(page, info => is(info, 'menubar', 'File') || info.app === 'github');
+        github.addLocalRepositoryDialog = problems(
+          modal && pathFocused ? [] : ['Add Local Repository 没有声明模态对话框或聚焦 Local Path'],
+          wraps && returnsToPath ? [] : ['Tab 没有在 Add Local Repository 中循环'],
+          closed && focusReturned ? [] : ['Esc 没有关闭 Add Local Repository 并还回焦点'],
+          axe.violations.map(item => `Add Local Repository: ${item.id}`)
+        );
+
+        await focusDocumentStart(page);
+        await tabTo(info => is(info, 'menubar', 'File'));
+        await press('Enter');
+        await press('n');
+        await focusReaches(page, info => is(info, 'popover', 'New Repository…'));
+        await press('Enter');
+        const newRepository = githubWindow.locator('[data-github-new-repository]');
+        await newRepository.fill('Keyboard Repo');
+        await press('Enter');
+        await githubWindow.locator('[data-github-repository-name]').getByText('Keyboard Repo').waitFor();
+
+        await focusDocumentStart(page);
+        await tabTo(info => is(info, 'menubar', 'Repository'));
+        await press('ArrowUp');
+        await focusReaches(page, info => is(info, 'popover', 'Repository Settings…'));
+        await press('Enter');
+        const settings = githubWindow.getByRole('dialog', { name: 'Repository Settings', exact: true });
+        const url = settings.getByRole('textbox', { name: 'Primary Remote Repository (origin) URL' });
+        await url.waitFor({ timeout: 5_000 });
+        const settingsFocused = await url.evaluate(node => node === document.activeElement);
+        const settingsModal = (await settings.getAttribute('aria-modal')) === 'true';
+        await press('Shift+Tab');
+        const cancelFocused = await settings
+          .getByRole('button', { name: 'Cancel', exact: true })
+          .evaluate(node => node === document.activeElement);
+        await press('Tab');
+        const urlRefocused = await url.evaluate(node => node === document.activeElement);
+        const settingsAxe = await new AxeBuilder({ page }).include('.gh-settings-dialog').analyze();
+        await press('Escape');
+        const settingsClosed = await disappears(settings, 5_000);
+        const repositorySettingsFocusReturned = await focusReaches(
+          page,
+          info => is(info, 'menubar', 'Repository') || info.app === 'github'
+        );
+        github.repositorySettingsDialog = problems(
+          settingsModal && settingsFocused ? [] : ['Repository Settings 未声明模态或未聚焦远端 URL'],
+          cancelFocused && urlRefocused ? [] : ['Tab 没有在 Repository Settings 中循环'],
+          settingsClosed && repositorySettingsFocusReturned ? [] : ['Esc 没有关闭 Repository Settings 并还回焦点'],
+          settingsAxe.violations.map(item => `Repository Settings: ${item.id}`)
+        );
+
+        const branchApi = 'https://api.github.com/repos/octo/keyboard-repo/branches/main';
+        await page.route(branchApi, route => {
+          const headers = {
+            'Access-Control-Allow-Origin': session.origin,
+            'Access-Control-Allow-Headers': 'accept, x-github-api-version',
+            'Access-Control-Allow-Methods': 'GET, OPTIONS'
+          };
+          if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+          return route.fulfill({ headers, json: { commit: { sha: 'a'.repeat(40) } } });
+        });
+        try {
+          await focusDocumentStart(page);
+          await tabTo(info => is(info, 'menubar', 'Repository'));
+          await press('ArrowUp');
+          await focusReaches(page, info => is(info, 'popover', 'Repository Settings…'));
+          await press('Enter');
+          await url.fill('https://github.com/octo/keyboard-repo.git');
+          await press('Enter');
+          await disappears(settings, 5_000);
+
+          await focusDocumentStart(page);
+          await tabTo(info => is(info, 'window', 'Fetch origin'));
+          await press('Enter');
+          const pull = githubWindow.getByRole('button', { name: 'Pull origin', exact: true });
+          await pull.waitFor({ timeout: 5_000 });
+          await focusDocumentStart(page);
+          const reachedOptions = await tabTo(info => is(info, 'window', 'Sync options'));
+          const options = githubWindow.getByRole('button', { name: 'Sync options', exact: true });
+          await press('ArrowDown');
+          const syncMenu = page.getByRole('menu', { name: 'Sync options', exact: true });
+          const inMenu = await focusReaches(page, info => is(info, 'popover', 'Fetch origin'));
+          const expanded = (await options.getAttribute('aria-expanded')) === 'true';
+          await press('Escape');
+          const collapsed = await disappears(syncMenu, 5_000);
+          const returned = await focusReaches(page, info => is(info, 'window', 'Sync options'));
+          github.syncOptions = problems(
+            reachedOptions && expanded && inMenu ? [] : ['键盘无法打开同步菜单或聚焦 Fetch origin'],
+            collapsed && returned ? [] : ['Esc 没有关闭同步菜单并还回焦点']
+          );
+        } finally {
+          await page.unroute(branchApi);
+        }
       });
 
       /* 完整的纯键盘流程：关掉 Finder 窗口 → Dock 图标 Enter 重新打开 → 「前往」菜单选 Documents → ⌘W 关窗口。全程不碰鼠标。 */
@@ -1219,6 +1361,34 @@ export const a11y = {
         removeShortcut?.split(' ').includes('Alt+Backspace') ? [] : ['AirDrop 没有为读屏标出移除快捷键'],
         removed ? sameList(await sidebarOrder(), before.slice(1)) : ['Alt+Backspace 没有移除 AirDrop'],
         (await active())?.name === 'Recents' ? [] : ['移除 AirDrop 后焦点没有移到 Recents']
+      );
+
+      const toggle = page.getByRole('menuitemcheckbox', { name: 'Show Hidden Files' });
+      const trash = finderWin.getByRole('option', { name: '.Trash, Folder', exact: true });
+      const openView = async () => {
+        await focusDocumentStart(page);
+        await tabTo(info => is(info, 'menubar', 'View'));
+        await press('ArrowUp');
+        return focusReaches(
+          page,
+          info =>
+            info.region === 'popover' && info.role === 'menuitemcheckbox' && info.name.startsWith('Show Hidden Files')
+        );
+      };
+      const focused = await openView();
+      const unchecked = await toggle.getAttribute('aria-checked', { timeout: 3_000 });
+      const shortcut = await toggle.getAttribute('aria-keyshortcuts');
+      await press('Enter');
+      const shown = await appears(trash, 3_000);
+      await openView();
+      const checked = await toggle.getAttribute('aria-checked');
+      await press('Enter');
+      finder.hiddenFilesMenu = problems(
+        focused && shortcut === 'Control+Shift+. Shift+Meta+.' ?
+          []
+        : ['隐藏文件开关需要可键盘聚焦，并为读屏声明主快捷键与备用快捷键'],
+        unchecked === 'false' && checked === 'true' ? [] : ['隐藏文件开关未报告勾选状态'],
+        shown && (await disappears(trash, 3_000)) ? [] : ['用 Enter 应能显示与再次隐藏 .Trash']
       );
     });
 
