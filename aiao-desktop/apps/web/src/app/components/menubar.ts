@@ -3,6 +3,7 @@ import { Component, ElementRef, ViewEncapsulation, computed, inject, signal, vie
 
 import { StatusKey, StatusSnapshot, statusLabel } from '../services/aria';
 import { Clock } from '../services/clock';
+import { appDisplayName } from '../services/desktop-app-name';
 import { DesktopMenus } from '../services/desktop-menus';
 import { barIndex, isKeyboardClick } from '../services/focus-order';
 import { MenuEntry, section } from '../services/menu';
@@ -50,15 +51,15 @@ const PANELS: Readonly<Partial<Record<StatusKey, PopoverComponent>>> = {
   }
 })
 export class Menubar {
-  protected readonly i18n = useI18n();
   private readonly menus = inject(DesktopMenus);
   private readonly menuBarMenus = inject(MenuBarMenus);
   private readonly popover = inject(PopoverService);
   private readonly clock = inject(Clock);
   private readonly sections = computed(() => {
     const win = this.wm.menubarOwner();
-    if (!win) return [section('Finder', this.menus.about('Finder')), ...this.menus.finderFallback()];
-    const name = win.app.name;
+    const finderName = this.i18n.t('apps.finder.name');
+    if (!win) return [section(finderName, this.menus.about(finderName)), ...this.menus.finderFallback()];
+    const name = this.appDisplayName(win.app);
     const sections = win.menus()?.() ?? this.menus.standard(win.appId);
     if (sections[0]?.label === name) return sections;
     const application = win.appId === 'github' ? this.menus.githubApplication() : this.menus.about(name);
@@ -74,6 +75,8 @@ export class Menubar {
   /** 最近一次鼠标按下（读屏的「按下」也会发 mousedown）：随后到达的 click 是它的尾声，不再处理一遍。 */
   private lastPress: { readonly key: string; readonly at: number } | null = null;
   private hoveredMenu: string | null = null;
+  protected readonly i18n = useI18n();
+  protected readonly appDisplayName = appDisplayName.bind(null, this.i18n);
   protected readonly wm = inject(WindowManager);
   protected readonly system = inject(SystemState);
   protected readonly overlays = inject(Overlays);
