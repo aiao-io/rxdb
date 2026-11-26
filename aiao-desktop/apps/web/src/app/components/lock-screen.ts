@@ -19,7 +19,6 @@ import { Session } from '../services/session';
 import { SystemState } from '../services/system-state';
 import { WallpaperService } from '../services/wallpaper';
 import { WindowManager } from '../services/window-manager';
-import { DAYS, MONS, time12Plain } from '../shared/format';
 import { USER_PROFILE } from '../shared/user-profile';
 
 type LockPhase = 'hidden' | 'shown' | 'opening' | 'out';
@@ -55,11 +54,12 @@ export class LockScreen {
   protected readonly wall = signal('');
   protected readonly dataOn = signal<'1' | '0' | null>(null);
   protected readonly avatar = USER_PROFILE.avatar;
-  protected readonly date = computed(() => {
-    const d = this.clock.now();
-    return `${DAYS[d.getDay()]}, ${MONS[d.getMonth()]} ${d.getDate()}`;
-  });
-  protected readonly time = computed(() => time12Plain(this.clock.now()).replace(/\s?[AP]M$/, ''));
+  protected readonly date = computed(() =>
+    this.i18n.formatDate(this.clock.now(), { weekday: 'long', month: 'long', day: 'numeric' })
+  );
+  protected readonly time = computed(() =>
+    this.i18n.formatDate(this.clock.now(), { hour: 'numeric', minute: '2-digit' })
+  );
 
   constructor() {
     effect(() => {

@@ -37,11 +37,20 @@ export interface PlacedEvent {
   readonly w: number;
 }
 
-/** 时间轴左侧的整点标签，例如 `12 AM`、`3 PM`。 */
-export const hourLabel = (hour: number): string => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
+/** 时间轴左侧的整点标签，例如 `12 AM`、`3 PM`；注入 `formatDate` 后按当前区域格式（zh 下为 24 小时制）。 */
+export const hourLabel = (
+  hour: number,
+  formatDate?: (date: Date, options?: Intl.DateTimeFormatOptions) => string
+): string =>
+  formatDate?.(new Date(2026, 0, 1, hour), { hour: 'numeric' }) ?? `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
 
-/** 事件编辑器里的日期文字，例如 `Jul 27, 2026`。 */
-export const dateLabel = (date: EventDate): string => `${MONS3[date[1]]} ${date[2]}, ${date[0]}`;
+/** 事件编辑器里的日期文字，例如 `Jul 27, 2026`；注入 `formatDate` 后按当前区域格式。 */
+export const dateLabel = (
+  date: EventDate,
+  formatDate?: (value: Date, options?: Intl.DateTimeFormatOptions) => string
+): string =>
+  formatDate?.(new Date(date[0], date[1], date[2]), { month: 'short', day: 'numeric', year: 'numeric' }) ??
+  `${MONS3[date[1]]} ${date[2]}, ${date[0]}`;
 
 /** 一个月的格子：前后补相邻月份的日期，凑满整周且至少五行。 */
 export function monthCells(y: number, m: number): MonthCell[] {
@@ -105,37 +114,74 @@ export function parseClock(text: string): number | null {
   return hour * 60 + minute;
 }
 
-/** 日期按明确的年月日解析，避免时区偏移、无效日期滚入下月或静默替换。 */
-export function parseDate(text: string): EventDate | null {
+/** locale 的 1～12 月全名与缩写（小写），用于解析月份名。 */
+const monthNamesOf = (locale: string): { full: string[]; short: string[] } => {
+  const full = Array.from({ length: 12 }, (_, i) =>
+    new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2026, i, 1)).toLowerCase()
+  );
+  const short = Array.from({ length: 12 }, (_, i) =>
+    new Intl.DateTimeFormat(locale, { month: 'short' }).format(new Date(2026, i, 1)).toLowerCase()
+  );
+  return { full, short };
+};
+
+/** 日期按明确的年月日解析，避免时区偏移、无效日期滚入下月或静默替换。支持中文数字月份（`11月3日`）与月份名（按 `locale`）。 */
+export function parseDate(text: string, locale = 'en'): EventDate | null {
   const iso = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/.exec(text);
   const numeric = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})\s*$/.exec(text);
   const named = /^\s*([a-z]+)\s+(\d{1,2}),?\s+(\d{4})\s*$/i.exec(text);
+  const chinese = /^\s*(\d{4})?\s*年?\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?\s*$/.exec(text);
+  if (chinese) {
+    const year = Number(chinese[1] ?? new Date().getFullYear());
+    const month = Number(chinese[2]) - 1;
+    const day = Number(chinese[3]);
+    if (!Number.isInteger(year) || year < 1000 || year > 9999 || month < 0 || month > 11) return null;
+    const date = new Date(year, month, day);
+    return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day ?
+        [year, month, day]
+      : null;
+  }
   const year = Number(iso?.[1] ?? numeric?.[3] ?? named?.[3]);
-  const month =
-    named ?
-      MONS.findIndex(
-        (name, i) => name.toLowerCase() === named[1].toLowerCase() || MONS3[i].toLowerCase() === named[1].toLowerCase()
-      )
-    : Number(iso?.[2] ?? numeric?.[1]) - 1;
+  let month: number;
+  if (named) {
+    const word = named[1].toLowerCase();
+    const names = monthNamesOf(locale);
+    month = names.full.findIndex(name => name === word);
+    if (month < 0) month = names.short.findIndex(name => name === word);
+    if (month < 0) month = MONS.findIndex((name, i) => name.toLowerCase() === word || MONS3[i].toLowerCase() === word);
+  } else {
+    month = Number(iso?.[2] ?? numeric?.[1]) - 1;
+  }
   const day = Number(iso?.[3] ?? numeric?.[2] ?? named?.[2]);
   if (!Number.isInteger(year) || year < 1000 || year > 9999 || month < 0 || month > 11) return null;
   const date = new Date(year, month, day);
   return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day ? [year, month, day] : null;
 }
 
-/** 标题栏里的大标题：随视图变成年、月、周范围或某一天。 */
-export function viewTitle(view: CalendarView, y: number, m: number, day: number): string {
+/** 标题栏里的大标题：随视图变成年、月、周范围或某一天；注入 `formatDate` 后按当前区域格式。 */
+export function viewTitle(
+  view: CalendarView,
+  y: number,
+  m: number,
+  day: number,
+  formatDate?: (value: Date, options?: Intl.DateTimeFormatOptions) => string
+): string {
   if (view === 'year') return String(y);
-  if (view === 'month') return `${MONS[m]} ${y}`;
+  if (view === 'month') return formatDate?.(new Date(y, m, 1), { month: 'long', year: 'numeric' }) ?? `${MONS[m]} ${y}`;
   if (view === 'day') {
     const date = new Date(y, m, day || 1);
-    return `${DAYS[date.getDay()]}, ${MONS[m]} ${date.getDate()}, ${y}`;
+    return (
+      formatDate?.(date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) ??
+      `${DAYS[date.getDay()]}, ${MONS[m]} ${date.getDate()}, ${y}`
+    );
   }
   const days = weekOf(y, m, day);
   const [a, b] = [days[0], days[6]];
-  return a.getMonth() === b.getMonth() ?
-      `${MONS[a.getMonth()]} ${a.getDate()} – ${b.getDate()}, ${b.getFullYear()}`
-    : `${MONS3[a.getMonth()]} ${a.getDate()} – ${MONS3[b.getMonth()]} ${b.getDate()}, ${b.getFullYear()}`;
+  const range = formatDate?.(a, { month: 'short', day: 'numeric' }) ?? `${MONS3[a.getMonth()]} ${a.getDate()}`;
+  const end =
+    formatDate?.(b, a.getMonth() === b.getMonth() ? { day: 'numeric' } : { month: 'short', day: 'numeric' }) ??
+    (a.getMonth() === b.getMonth() ? `${b.getDate()}` : `${MONS3[b.getMonth()]} ${b.getDate()}`);
+  return `${range} – ${end}, ${b.getFullYear()}`;
 }
 
 /** 侧栏迷你月历的一格：补位格没有文字也没有日期（`d` 为 0），点它不会跳转。 */
@@ -149,7 +195,12 @@ export interface MiniCell {
 }
 
 /** 侧栏的迷你月历：月初前的空位加上当月每一天。 */
-export function miniMonth(y: number, m: number, now: Date): { label: string; cells: MiniCell[] } {
+export function miniMonth(
+  y: number,
+  m: number,
+  now: Date,
+  formatDate?: (value: Date, options?: Intl.DateTimeFormatOptions) => string
+): { label: string; cells: MiniCell[] } {
   const first = new Date(y, m, 1).getDay();
   const dim = new Date(y, m + 1, 0).getDate();
   const cells: MiniCell[] = Array.from({ length: first }, () => ({ y, m, d: 0, text: '', out: true, today: false }));
@@ -157,7 +208,7 @@ export function miniMonth(y: number, m: number, now: Date): { label: string; cel
     const today = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
     cells.push({ y, m, d, text: String(d), out: false, today });
   }
-  return { label: `${MONS[m]} ${y}`, cells };
+  return { label: formatDate?.(new Date(y, m, 1), { month: 'long', year: 'numeric' }) ?? `${MONS[m]} ${y}`, cells };
 }
 
 /** 月视图里方向键移动选中的格子：左右 ±1 天、上下 ±7 天，跨月由 `Date` 自动进位。 */

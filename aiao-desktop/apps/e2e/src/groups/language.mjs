@@ -30,6 +30,8 @@ export const language = {
     'language.englishDefault',
     'language.switchToChinese',
     'language.shellLocalized',
+    'language.formatsLocalized',
+    'language.appNamesLocalized',
     'language.zhSearchBySection',
     'language.reloadKeepsChinese',
     'language.secondTabFollows',
@@ -67,8 +69,27 @@ export const language = {
     await expect(lockItem).toBeVisible();
     await lockItem.click();
     await expect(page.locator('#lock')).toContainText('输入密码');
+    /* AC13：锁屏日期按 zh 区域格式（Intl 长格式星期）。 */
+    await expect(page.locator('#lock .lk-date')).toContainText('星期');
     await page.locator('#lock').click();
     result.shellLocalized = true;
+
+    /* AC13：菜单栏时钟按 zh 区域格式（Intl 短星期）。 */
+    await expect(page.locator('#mb-clock')).toContainText('周');
+    result.formatsLocalized = true;
+
+    /* 应用显示名走目录（AC12）：启动台 zh 下显示中文应用名（网格分页，用搜索定位），聚焦搜索按中文名命中。 */
+    await page.locator('#dock .di[data-app="launchpad"]').click();
+    const lpad = page.locator('#lpad');
+    await expect(lpad.locator('[data-app="finder"] .nm')).toHaveText('访达');
+    await lpad.locator('[data-lq]').fill('系统设置');
+    await expect(lpad.locator('[data-app="settings"] .nm')).toHaveText('系统设置');
+    await page.keyboard.press('Escape');
+    await expect(lpad).toHaveClass(/out/);
+    await helpers.spotlight('访达');
+    await expect(page.locator('#spot')).toContainText('访达');
+    await page.keyboard.press('Escape');
+    result.appNamesLocalized = true;
 
     /* 中文分区搜索：搜「网络」命中 Network 分区，空态文案也是中文。 */
     const search = win.getByRole('textbox', { name: '搜索设置', exact: true });
@@ -87,6 +108,14 @@ export const language = {
     await expect(reloadedWin).toBeVisible();
     await expect(reloadedWin.locator('[data-sec]').filter({ hasText: '语言与地区' })).toHaveCount(1);
     result.reloadKeepsChinese = true;
+
+    /* AC13：FaceTime 通话记录在 zh 下为中文相对时间（种子记录含今天两条）。 */
+    await helpers.closeAll();
+    await helpers.launch('FaceTime');
+    const facetimeWin = helpers.win('facetime');
+    await expect(facetimeWin).toBeVisible();
+    await expect(facetimeWin).toContainText('今天');
+    await helpers.closeAll();
 
     /* 第二标签页跟随（同一上下文、同一库，经 RxDBTabsGateway 同步）。 */
     const second = await session.openDesktopPage();
