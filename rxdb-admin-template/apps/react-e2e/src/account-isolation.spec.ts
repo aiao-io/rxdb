@@ -15,6 +15,8 @@ import { createCategory, expectListEmpty, expectListHasRows, resetE2eState } fro
 const DB_BASE_KEY = '__aiao_e2e_db_name__';
 const DEFAULT_EMAIL = 'e2e@admin-template.test';
 const OTHER_EMAIL = 'e2e-other@admin-template.test';
+/** 全局会话的缓存授权（最近一次联网确认的身份），见协作包 `AuthSession`。 */
+const GRANT_KEY = 'admin-collaboration-grant:/collaboration-api';
 
 async function signOut(page: Page): Promise<void> {
   await page.getByTestId('account-menu').locator('summary').click();
@@ -115,6 +117,19 @@ test.describe('本机工作台库按账号隔离（ADMIN-US-222）', () => {
     await signOut(page);
     await signIn(page, DEFAULT_EMAIL);
     await expectTotal(page, 1);
+  });
+
+  test('首屏不知道是谁（本机记下的身份没了、本机会话仍有效）：门禁确认出账号之后换到它自己的库，数据都在', async ({
+    page
+  }) => {
+    await page.goto('/entities/assets/AssetCategory');
+    await createCategory(page, '甲的分类');
+    await expectTotal(page, 1);
+    // 没有缓存授权：首屏按未登录建了占位库；门禁联网确认出同一个账号，本页随之换到这个账号的库。原地刷新、不再导航
+    await page.evaluate(key => localStorage.removeItem(key), GRANT_KEY);
+    await page.reload();
+    await expect(page.getByTestId('dashboard-connection-status')).toHaveText('数据库已连接');
+    await expect(page.getByTestId('dashboard-total')).toContainText('记录总数：1');
   });
 
   test('AC#7 备份按账号：同一账号在另一个浏览器里恢复成功；别的账号恢复被拒，自己的库不变', async ({
