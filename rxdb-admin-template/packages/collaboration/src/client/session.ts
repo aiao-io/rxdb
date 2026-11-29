@@ -59,6 +59,15 @@ interface Grant {
  * 身份每次确认或变化都派发 `identity` 事件（团队协作据此登记任务账本、重读可访问团队）；任何可见状态变化都派发 `change`。
  * 加载 supabase-js 推迟到 {@link AuthSession.initialize}，它不进应用的首屏入口。
  */
+/**
+ * 连不上 Auth：请求被中断（页面在确认身份时被刷新或离开）、断网，或网关 5xx。这说明不了会话是否失效，不能据此退出——
+ * 退出会清掉缓存授权，下一次冷启动就既不知道是谁，离线也打不开（C01）。
+ * 判据与 supabase-js 的 `isAuthRetryableFetchError` 相同；按错误名判断，免得为此把 supabase-js 拉进首屏分包。
+ */
+function unreachable(error: { name?: string } | null): boolean {
+  return error?.name === 'AuthRetryableFetchError';
+}
+
 export class AuthSession extends EventTarget {
   private started?: Promise<void>;
   /** 本次 {@link AuthSession.initialize} 用的公开配置；初始化完成之后才有。 */
@@ -188,7 +197,7 @@ export class AuthSession extends EventTarget {
     this.changed();
   }
 
-  /** 网络恢复后刷新会话并重新确认身份；离线或未登录时只更新在线状态。 */
+  /** 网络恢复后刷新会话并重新确认身份；离线或未登录时只更新在线状态，刷新时又连不上 Auth 也只标为离线、保留已确认的身份。 */
   async reconnect(): Promise<void> {
     if (!navigator.onLine) this.online = false;
     if (!navigator.onLine || !this.auth || !this.user) {
@@ -196,6 +205,11 @@ export class AuthSession extends EventTarget {
       return;
     }
     const { data, error } = await this.auth.auth.refreshSession();
+    if (unreachable(error)) {
+      this.online = false;
+      this.changed();
+      return;
+    }
     demand(!error && data.session, 'unauthenticated', '会话已过期，请重新登录');
     await this.accept(data.session);
   }
@@ -304,7 +318,8 @@ export class AuthSession extends EventTarget {
   /**
    * 接受一份会话：没有会话即退出；离线时不访问 Auth，也不信任本机存着的会话——supabase-js 启动时会从本机存储恢复会话并发出
    * `SIGNED_IN`，只按缓存授权恢复同一账号（见 `restoreGrant`）；在线时经 `getUser` 确认账号仍存在、邮箱已验证，
-   * 确认后写下缓存授权。确认失败按会话失效处理（退出）并抛出 `unauthenticated`。期间又有新的会话到达时丢弃旧结果。
+   * 确认后写下缓存授权。确认失败按会话失效处理（退出）并抛出 `unauthenticated`；连不上 Auth（{@link unreachable}）不算失败，
+   * 与离线同一口径沿用缓存授权，缓存授权也不清。期间又有新的会话到达时丢弃旧结果。
    */
   private async accept(session: Session | null): Promise<void> {
     const epoch = ++this.epoch;
@@ -319,6 +334,10 @@ export class AuthSession extends EventTarget {
     demand(this.auth, 'configuration', '认证未配置');
     const { data, error } = await this.auth.auth.getUser(session.access_token);
     if (epoch !== this.epoch) return;
+    if (unreachable(error)) {
+      this.restoreGrant(session.user.id);
+      return;
+    }
     if (error || !data.user?.email || !data.user.email_confirmed_at) {
       this.signOut();
       throw new CollaborationError('unauthenticated', '请重新验证邮箱');

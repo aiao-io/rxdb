@@ -76,6 +76,7 @@ capabilities: [rxdb:US-035, rxdb:US-040]
 - AC#4：三端 e2e `account-isolation.spec.ts` 的 AC#4：一个标签页退出，另一个随之回到登录页；换成 B 之后另一个标签页打开的也是 B 的库，A 的数据只在 A 的库里。三端根组件发现会话换了人就重新载入页面。
 - AC#5：`team-database.spec.ts`「每个账号一个团队库」与「身份的主体不是作用域里的用户时不打开」；[`session.spec.ts`](../../../packages/collaboration/src/client/session.spec.ts)「按用户取库身份」：会话换了人或已退出时按会话失效拒绝，协作界面不替别人打开团队库。
 - AC#7：三端 e2e `account-isolation.spec.ts` 的 AC#7：同一账号在全新的浏览器上下文里恢复成功；B 恢复 A 的备份被拒，提示「这份备份属于另一个账号」，B 仍是空库、A 的数据不变。三端 `backup/backup-ops.spec.ts` 覆盖这条提示的中英文；拒绝本身由平台 US-040 在提交之前做。
+- 首屏身份对不上：三端 e2e `account-isolation.spec.ts`「首屏不知道是谁」：缓存授权被清掉、本机会话仍有效时原地刷新，门禁确认出账号后换到它自己的库，数据都在；三端 `shell/auth-gate.spec.ts` 覆盖门禁的放行、重新载入与去登录页；协作包 `session.spec.ts` 覆盖连不上 Auth 时沿用缓存授权、不退出。
 - AC#8：三端各自跑完整的 `react-e2e` 用例集，结果一致；`setup_rxdb.spec.ts` 证每个浏览器上下文一个短基础名（sessionStorage 里的同一个键），按身份派生之后仍在 sqlite-wasm 的库名上限内；三端生产代码不再引用 `@aiao/rxdb-test`。
 
 故事保持 `In Review`：AC 已全部通过，等硬依赖 ADMIN-US-201 关闭。
@@ -86,12 +87,13 @@ capabilities: [rxdb:US-035, rxdb:US-040]
 - 交付后 D-03 的「默认数据库名 `admin-workbench`」改作基础名；偏好前缀 `aiao.workbench` 仍按设备共用（外观与布局偏好不涉及业务数据）。
 - 三端都是根组件在启动时同步建库并注入（React 顶层、Angular `provideRxDB`、Vue `provideRxDB`），登录页也挂在同一个根下。所以不改注入结构：启动时用会话缓存下的身份与公开配置同步算出库名；没有身份时建一个不注册本地适配器的占位实例，谁误连它都会当场报错，而登录门禁之外本来就没有页面会连库。登录成功后整页载入目标地址，换号即换库。
 - React 的搜索页 loader 与布局路由的登录门禁并行执行，改成先等门禁放行再连库。
+- 首屏的身份与门禁确认出的账号对不上时整页重新载入：工作台库在首屏之前按本机记下的身份建好，本机没记下身份（例如缓存授权被清掉）或记的是别人时，三端门禁在确认身份之后重新载入，按确认出的账号建库。根组件的跟随只管本页之后的换号——Angular 的阻塞式首次导航、React 的布局 loader 都在根组件订阅之前就确认完了，Vue 在门禁之后才建库。验收时 `workbench.spec.ts` 的「刷新后仍可继续编辑」在 Angular 上约一半失败、React 偶发：上一次载入在确认身份时被刷新打断，`getUser` 请求中断被当成会话失效清掉了缓存授权（已按 ADMIN-US-201 的口径改为连不上 Auth 不算失效），下一次载入就落在占位库上。
 - 登录页随入口一起加载、不拆懒加载分包：登录成功后整页载入目标地址，那次页面加载不会再取登录页；协作的离线外壳只缓存本次页面加载取过的资源，离线时缓存授权过期（C01）要打得开登录页。协作包的离线冷启动 e2e 在三端都因此失败过，三端 `login-route.spec.ts` 记着这条约束。
 
 ## 实现文件
 
 - `rxdb-admin-template/apps/{react,angular,vue}/src/app/rxdb/setup_rxdb.ts` — 工作台库名与身份绑定；`team-database.ts` — 团队库工厂声明身份
-- 三端登录页（登录成功后整页载入目标地址）与根组件（会话换了人就重新载入）；React 搜索页 loader 先等登录门禁；三端路由的登录页随入口一起加载
+- 三端登录页（登录成功后整页载入目标地址）与根组件（会话换了人就重新载入）；三端登录门禁（`shell/auth-gate.ts`，首屏身份与确认出的账号对不上时重新载入）；React 搜索页 loader 先等登录门禁；三端路由的登录页随入口一起加载
 - 三端 `backup/backup-ops.ts`、`i18n/page-messages.ts` — 备份属于另一个账号时的提示
 - `rxdb-admin-template/packages/collaboration/src/client/session.ts` — `databaseIdentity()` / `databaseIdentityFor()`；`team-database.ts` — 团队库按身份打开；`mount.ts` — 协作界面按会话身份开团队库
 - `rxdb-admin-template/apps/react-e2e/src/account-isolation.spec.ts` — 三端共用的 e2e；`apps/react-e2e/auth/e2e-auth-server.mjs` — 模拟认证服务按邮箱签发不同账号

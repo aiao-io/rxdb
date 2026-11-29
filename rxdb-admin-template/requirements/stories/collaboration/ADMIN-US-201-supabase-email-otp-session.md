@@ -54,6 +54,8 @@ capabilities: []
 
 会话与本地上下文采用共享契约 C01 的状态矩阵。缓存身份不提供云端授权；离线设备不能即时获知撤权。自然过期的热续作只保留已解锁任务，冷启动与显式退出必须分别处理。认证接线需要隔离旧用户回执和队列，并覆盖三端同一组状态转换；不得以保留草稿为由跨账号解锁。
 
+连不上 Auth（请求被中断、断网、网关 5xx，即 supabase-js 的 `AuthRetryableFetchError`）不算会话失效：在线确认身份时按离线沿用缓存授权，联网刷新会话时只标为离线、保留已确认的身份，缓存授权都不清；只有 Auth 明确拒绝才按会话失效退出。此前一律退出，页面在确认身份时被刷新就会清掉缓存授权，下一次冷启动既不知道是谁、离线也打不开（ADMIN-US-222 验收时发现）。
+
 ## 实现文件
 
 本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`。全局会话、登录页与顶栏账号菜单在轻量入口 `@rxdb-admin-template/collaboration/auth`：`src/auth.ts`、`src/client/session.ts`、`src/client/login-page.ts`、`src/client/login-view.ts`、`src/client/account-menu.ts`；团队协作跟随全局身份见 `src/client/controller.ts`。三端的登录页、路由守卫与顶栏接线见各应用的 `pages/login-page.*`、`shell/auth-gate.ts`、`shell/account-menu.*`。服务端见 `src/client/api.ts`、`src/server/http.ts`。回归用例：`src/client/session.spec.ts`、`src/client/controller.spec.ts`、`e2e/collaboration.spec.ts`；三端 app e2e 经模拟认证服务预登录（`apps/react-e2e/auth/e2e-auth-server.mjs`、`apps/react-e2e/src/auth.setup.ts`）。

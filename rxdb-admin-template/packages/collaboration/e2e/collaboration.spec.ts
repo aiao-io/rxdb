@@ -856,7 +856,7 @@ test('错误账号不能消费邀请；验证码不可重复登录', async ({ pa
 
 test('匿名资产只在预览确认后复制到任务，原库与共享分支均保持原样', async ({ page, request }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
-  // 全站都要登录：先登录，再在本机工作台录入（本机库按设备共用）
+  // 全站都要登录：先登录，再在本机工作台录入（本机库按账号分开，这里是管理员自己的库，ADMIN-US-222）
   await login(page, fixture.admin, '/entities/assets/AssetCategory');
   await page.getByRole('button', { name: '+ 新增', exact: true }).click();
   await page.getByRole('group', { name: '分类名' }).getByRole('textbox').fill('匿名保留分类');

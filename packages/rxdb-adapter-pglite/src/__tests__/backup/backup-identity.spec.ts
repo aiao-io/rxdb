@@ -36,7 +36,9 @@ const track = (target: BackupRxDB): BackupRxDB => {
 
 /** 以给定身份（不给即不声明身份）打开并播种一个内存源库，返回它的归档字节。 */
 const backupAs = async (identity?: RxDBIdentity): Promise<Uint8Array> => {
-  const source = track(createBackupRxDB(uniqueDbName('backup-identity-src'), PLAIN_ENTITIES, { store: 'memory' }, identity));
+  const source = track(
+    createBackupRxDB(uniqueDbName('backup-identity-src'), PLAIN_ENTITIES, { store: 'memory' }, identity)
+  );
   const adapter = await source.connect();
   await seedNotes(source.entities);
   const out = collectingSink();

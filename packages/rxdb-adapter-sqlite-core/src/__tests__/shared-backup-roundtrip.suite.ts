@@ -215,7 +215,13 @@ export const backupRoundtripSuite = (harness: SqliteBackupHarness): void => {
 
       /** 以给定身份（不给即不声明身份）打开并播种一个源库，返回它的归档字节。 */
       const backupAs = async (identity?: RxDBIdentity): Promise<Uint8Array> => {
-        const source = createBackupRxDB(harness, uniqueDbName('backup-identity-src'), PLAIN_ENTITIES, scratch, identity);
+        const source = createBackupRxDB(
+          harness,
+          uniqueDbName('backup-identity-src'),
+          PLAIN_ENTITIES,
+          scratch,
+          identity
+        );
         opened.push(source);
         const adapter = await source.connect();
         await seedNotes(source.entities);

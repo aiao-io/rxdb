@@ -10,7 +10,10 @@ import { createTeamDatabase } from './team-database';
 /** 一个团队任务场景的作用域：用户是 UUID，团队与应用是不含冒号的短标识。 */
 const scope: TeamScope = { userId: '0191b2c4-7f3a-7c1e-9d4b-2a6f8e1c5b30', teamId: 'team-north', appId: 'assets' };
 /** 协作包交给工厂的身份：后端取自全局会话，主体是作用域里的用户（ADMIN-US-222）。 */
-const identityOf = (given: TeamScope): RxDBIdentity => ({ scope: 'https://project.supabase.co', subject: given.userId });
+const identityOf = (given: TeamScope): RxDBIdentity => ({
+  scope: 'https://project.supabase.co',
+  subject: given.userId
+});
 
 const opened: RxDB[] = [];
 

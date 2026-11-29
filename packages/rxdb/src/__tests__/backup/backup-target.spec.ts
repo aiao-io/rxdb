@@ -59,7 +59,10 @@ describe('assertRxDBRestoreIdentity（US-040）', () => {
   const alice: RxDBIdentity = { scope: 'https://backup.test', subject: 'alice' };
   const bob: RxDBIdentity = { scope: 'https://backup.test', subject: 'bob' };
   const target = (identity?: RxDBIdentity): RxDB => ({ config: { dbName: 'notes', identity } }) as unknown as RxDB;
-  const boundTo = (identity: RxDBIdentity) => [identityClaimName(), identityWatermarkName(getRxDBIdentityKey(identity))];
+  const boundTo = (identity: RxDBIdentity) => [
+    identityClaimName(),
+    identityWatermarkName(getRxDBIdentityKey(identity))
+  ];
   const failure = (run: () => void): unknown => {
     try {
       run();

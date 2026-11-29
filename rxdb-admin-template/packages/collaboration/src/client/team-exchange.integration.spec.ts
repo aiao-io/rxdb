@@ -106,7 +106,9 @@ afterEach(async () => {
 /** 一台设备：自己的账本与团队库。 */
 async function device() {
   const factory = pgliteTeamFactory(assetEntities);
-  const tasks = new TeamTasks(new TaskLedger(memoryStorage()), scope => openTeamDatabase(factory, scope, teamIdentity(scope)));
+  const tasks = new TeamTasks(new TaskLedger(memoryStorage()), scope =>
+    openTeamDatabase(factory, scope, teamIdentity(scope))
+  );
   devices.push(tasks);
   await tasks.login(admin.id);
   return tasks;

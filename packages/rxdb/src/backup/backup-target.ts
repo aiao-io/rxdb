@@ -1,5 +1,5 @@
-import type { RxDB } from '../RxDB.js';
 import { getEntityMetadata } from '../rxdb-utils.js';
+import type { RxDB } from '../RxDB.js';
 import { RxDBError } from '../RxDBError.js';
 import { assertIdentityBinding, getRxDBIdentityKey, RxDBIdentityMismatchError } from '../system/identity-binding.js';
 import { RxDBBackupError } from './backup-error.js';

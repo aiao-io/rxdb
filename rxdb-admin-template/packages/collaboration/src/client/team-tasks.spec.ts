@@ -10,7 +10,13 @@ import { MemoryWorkspace } from '../server/memory.testing.js';
 import { importOrder } from './import-anonymous.js';
 import { TaskLedger, type Context } from './task-ledger.js';
 import { openTeamDatabase } from './team-database.js';
-import { assetEntities, manifestOf, pgliteTeamFactory, planningEntities, teamIdentity } from './team-entities.testing.js';
+import {
+  assetEntities,
+  manifestOf,
+  pgliteTeamFactory,
+  planningEntities,
+  teamIdentity
+} from './team-entities.testing.js';
 import { memoryCommand, memoryDownload } from './team-server.testing.js';
 import { TeamTasks } from './team-tasks.js';
 import { memoryStorage } from './team.testing.js';

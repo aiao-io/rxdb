@@ -202,6 +202,46 @@ describe('全局登录会话', () => {
     emit('SIGNED_OUT', null);
     expect(session.user).toBeNull();
   });
+  it('在线确认身份时网络失败（请求被中断、断网、网关 5xx）不算会话失效：不退出、不清缓存授权，按离线沿用它', async () => {
+    authClient('alice');
+    await create().session.initialize();
+    const grant = localStorage.getItem('admin-collaboration-grant:/test');
+    const { auth } = authClient('alice');
+    auth.getUser.mockResolvedValue({
+      data: { user: null },
+      error: Object.assign(new Error('Failed to fetch'), { name: 'AuthRetryableFetchError', status: 0 })
+    } as never);
+    const { session, events } = create();
+    await session.initialize();
+    expect(session.user?.id).toBe('alice');
+    expect(session.online).toBe(false);
+    expect(events).toEqual(['alice']);
+    expect(localStorage.getItem('admin-collaboration-grant:/test')).toBe(grant);
+  });
+  it('在线确认身份时网络失败、本机也没有缓存授权：保持未登录，但不当作会话失效抛错', async () => {
+    const { auth } = authClient('alice');
+    auth.getUser.mockResolvedValue({
+      data: { user: null },
+      error: Object.assign(new Error('Bad Gateway'), { name: 'AuthRetryableFetchError', status: 502 })
+    } as never);
+    const { session } = create();
+    await expect(session.initialize()).resolves.toBeUndefined();
+    expect(session.user).toBeNull();
+    expect(localStorage.getItem('admin-collaboration-grant:/test')).toBeNull();
+  });
+  it('联网后刷新会话时网络又断了：保持已确认的身份、标为离线，不按会话失效退出', async () => {
+    const { auth } = authClient('alice');
+    const { session } = create();
+    await session.initialize();
+    auth.refreshSession.mockResolvedValue({
+      data: { session: null },
+      error: Object.assign(new Error('Failed to fetch'), { name: 'AuthRetryableFetchError', status: 0 })
+    } as never);
+    await expect(session.reconnect()).resolves.toBeUndefined();
+    expect(session.user?.id).toBe('alice');
+    expect(session.online).toBe(false);
+    expect(localStorage.getItem('admin-collaboration-grant:/test')).not.toBeNull();
+  });
   it('联网后刷新会话并重新确认身份', async () => {
     const { auth } = authClient();
     const { session } = create();

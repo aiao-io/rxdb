@@ -137,7 +137,10 @@ describe('工作台库按账号隔离（ADMIN-US-222）', () => {
     );
     localStorage.setItem(
       'admin-collaboration-grant:/collaboration-api',
-      JSON.stringify({ user: { id: alice.subject, email: 'alice@example.test', verified: true }, expiresAt: Date.now() + 60_000 })
+      JSON.stringify({
+        user: { id: alice.subject, email: 'alice@example.test', verified: true },
+        expiresAt: Date.now() + 60_000
+      })
     );
     const database = createWorkbenchDatabase();
     try {
