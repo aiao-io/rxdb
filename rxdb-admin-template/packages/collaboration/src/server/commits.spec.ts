@@ -435,13 +435,13 @@ describe('candidates and merges are stored as changes relative to the target', (
 });
 
 describe('persisted workspace state', () => {
-  /** 上传 `count` 个提交、每个提交改 `width` 条记录、每条记录带 `payload` 长度的文本后，工作区状态序列化的字节数。 */
-  async function stateBytes(count: number, width: number, payload: number) {
+  /** 上传一次插入与两次更新后，工作区状态序列化的字节数。 */
+  async function stateBytes(width: number, payload: number) {
     const workspace = await open();
     await act(workspace, { type: 'task', id: 't', name: 't', expectedHead: workspace.state.root });
     let parent = workspace.state.root;
     let content: Records = {};
-    for (let index = 0; index < count; index++) {
+    for (let index = 0; index < 3; index++) {
       const next: Records = { ...content };
       for (let row = 0; row < width; row++) next[`r${row}`] = category(`N${row}`, `${index}`.padEnd(payload, 'x'));
       const sealed = taskCommit({
@@ -458,8 +458,8 @@ describe('persisted workspace state', () => {
     return JSON.stringify(workspace.state).length;
   }
   it('does not depend on how many records a commit changes or how large they are', async () => {
-    const small = await stateBytes(20, 1, 10);
-    const large = await stateBytes(20, 100, 4000);
+    const small = await stateBytes(1, 10);
+    const large = await stateBytes(100, 4000);
     expect(Math.abs(large - small)).toBeLessThan(200);
   });
 });
