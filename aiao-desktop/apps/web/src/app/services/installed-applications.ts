@@ -72,9 +72,6 @@ const emptySnapshot = (): InstallationSnapshot => ({
 
 @Service({ autoProvided: false })
 export class InstalledApplications {
-  /** 面向用户的文案：注入 i18n 时按当前语言显示，否则回退英文原文。bind 成字段，作为回调传出时 `this` 不丢。 */
-  private readonly t = ((key: string, english: string, params?: Record<string, unknown>): string =>
-    this.i18nRuntime?.t(key, params) ?? english).bind(this);
   private readonly preferences = inject(Preferences);
   private readonly data = inject(DesktopData);
   private readonly registry = inject(ApplicationRegistry);
