@@ -382,6 +382,7 @@ export const collaborationEnglish: Record<string, string> = {
   '发送过于频繁，请稍后再试': 'Codes are being sent too often. Try again later.',
   '请求过于频繁，请稍后再试': 'Too many requests. Try again later.',
   '登录失败，请稍后重试': 'Sign-in failed. Try again later.',
+  '退出失败，请刷新页面后重试': 'Sign-out failed. Reload the page and try again.',
   '已另存为新任务，原任务与 PR 保持原远端版本':
     'Saved as a new task. The original task and PR retain their remote version.',
   '会话已过期，请联网登录': 'Session expired. Connect to sign in.',

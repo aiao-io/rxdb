@@ -35,6 +35,9 @@
     },
     {
       "path": "../../../packages/rxdb-plugin-working-tree/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../packages/rxdb-adapter-supabase/tsconfig.lib.json"
     }
   ]
 }

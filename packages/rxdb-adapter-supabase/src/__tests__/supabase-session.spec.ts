@@ -489,6 +489,55 @@ describe('库名上限（AC#8）', () => {
   });
 });
 
+describe('身份的到期时刻', () => {
+  it('在线确认取会话的到期时刻，离线沿用本机记录的；令牌刷新后随之更新、代次不变；没有登录用户时为 null', async () => {
+    const place = browser();
+    const supabase = fakeSupabase(sessionOf(ALICE));
+    const { session, changes } = tab(place, supabase, { visitor: true });
+    await session.start();
+    const first = session.snapshot;
+    expect(first.expiresAt).toBe((sessionOf(ALICE).expires_at ?? 0) * 1000);
+
+    const refreshed = sessionOf(ALICE, { expiresIn: 3 * hour });
+    supabase.store(refreshed);
+    supabase.emit('TOKEN_REFRESHED', refreshed);
+    await settle();
+    expect(session.snapshot.expiresAt).toBe((refreshed.expires_at ?? 0) * 1000);
+    expect(session.snapshot.generation).toBe(first.generation);
+
+    place.setOnline(false);
+    const offline = tab(place, fakeSupabase(sessionOf(ALICE)), { visitor: true });
+    await offline.session.start();
+    expect(offline.session.snapshot.expiresAt).toBe((refreshed.expires_at ?? 0) * 1000);
+
+    await session.signOut();
+    expect(session.snapshot.expiresAt).toBeNull();
+    expect(changes.at(-1)?.expiresAt).toBeNull();
+  });
+});
+
+describe('后端拒绝了会话（invalidate）', () => {
+  it('不跑退出拦截：清掉本机身份与本机会话，发出身份变化，同一个浏览器的其他标签页随之退出', async () => {
+    const place = browser();
+    const firstSupabase = fakeSupabase(sessionOf(ALICE));
+    const first = tab(place, firstSupabase);
+    const second = tab(place, fakeSupabase(sessionOf(ALICE)));
+    await first.session.start();
+    await second.session.start();
+    first.session.guardSignOut(() => {
+      throw new Error('还有没保存的输入');
+    });
+
+    await first.session.invalidate();
+
+    expect(first.session.snapshot).toMatchObject({ status: 'signed-out', identity: null });
+    expect(first.changes.at(-1)?.identity).toBeNull();
+    expect(firstSupabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect([...place.map.keys()]).toEqual([]);
+    expect(second.session.snapshot.status).toBe('signed-out');
+  });
+});
+
 describe('首屏之前', () => {
   it('启动之前就给出本机记下的最近一次身份（应用要在首屏之前同步建库）；启动确认出同一个人时代次不变', async () => {
     const place = browser();

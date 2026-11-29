@@ -21,7 +21,7 @@ function setup(
 ) {
   const controller: LoginViewController = {
     online: options.online ?? true,
-    ...(options.ready !== false && { auth: client }),
+    auth: options.ready === false ? undefined : client,
     message: options.message ?? '',
     messageTone: 'error',
     sendCode: vi.fn(async () => undefined),

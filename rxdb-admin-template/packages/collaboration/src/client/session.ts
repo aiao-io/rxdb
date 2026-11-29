@@ -1,5 +1,7 @@
 import type { RxDBIdentity } from '@aiao/rxdb';
-import type { Session, SupabaseClient } from '@supabase/supabase-js';
+import { SupabaseSession, SupabaseSessionError } from '@aiao/rxdb-adapter-supabase/session';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Subscription } from 'rxjs';
 import { CollaborationError, demand, type Identity } from '../model.js';
 import { CollaborationApi } from './api.js';
 
@@ -40,54 +42,64 @@ function authFailure(error: Error & { code?: unknown; status?: unknown }): Colla
   });
 }
 
-/** 缓存授权：最近一次联网验证过的身份与它的到期时刻；离线冷启动只信任未过期的授权。 */
-interface Grant {
-  user: Identity;
-  expiresAt: number;
+/**
+ * 验证码登录失败的协作词条：会话层的确认失败按类别给，邮箱没验证按会话失效处理；其余是 GoTrue 交回的错误。
+ */
+function verifyFailure(error: unknown): CollaborationError {
+  if (!(error instanceof SupabaseSessionError)) return authFailure(error as Error & { code?: unknown });
+  if (error.code === 'email_not_confirmed') return new CollaborationError('unauthenticated', '请重新验证邮箱');
+  return new CollaborationError('unavailable', '登录失败，请稍后重试', { sessionCode: error.code });
 }
 
 /**
  * 应用的全局登录会话（ADMIN-US-201）：邮箱验证码登录、会话恢复与退出，整个应用共用一个。
  *
  * @remarks
- * 一个页面里只能有一个 Supabase 认证客户端（多个实例会争抢同一份本机会话与令牌刷新），所以登录页、顶栏账号菜单、
- * 路由守卫与团队协作都用 {@link authSession} 拿到的同一个实例。身份的规则：
- * - 在线：本机缓存的会话必须经 Auth 的 `getUser` 确认（账号仍存在、邮箱已验证）才算登录，确认后写下缓存授权；
- * - 离线：信任本机缓存的会话或未过期的缓存授权，不访问 Auth；
- * - 退出：清除缓存授权、通知同一浏览器的其他页面，再清除本机会话。
+ * 会话本身由平台会话层 {@link SupabaseSession}（`@aiao/rxdb-adapter-supabase/session`，平台 US-237）提供（ADMIN-US-223）：
+ * 一页一个 Supabase 客户端；在线时经 Auth 确认身份、要求邮箱已验证，并在本机记下用户与会话到期时刻；
+ * 离线冷启动只沿用未过期的那份；连不上 Auth 按离线处理；主动退出广播给同一浏览器的其他页面；未保存的输入拦住退出。
+ * 这里只保留 Admin 自己的部分：从命令入口取公开配置（离线时用缓存的那份）、登录提示与 GoTrue 错误的产品词条、
+ * 以及协作界面用的 `identity` / `change` 事件。
  *
- * 身份每次确认或变化都派发 `identity` 事件（团队协作据此登记任务账本、重读可访问团队）；任何可见状态变化都派发 `change`。
- * 加载 supabase-js 推迟到 {@link AuthSession.initialize}，它不进应用的首屏入口。
+ * 身份每次确认或变化都派发 `identity` 事件（团队协作据此登记任务账本、重读可访问团队），离线沿用的身份联网确认之后也派发一次；
+ * 任何可见状态变化都派发 `change`。supabase-js 由会话层延迟加载，不进应用的首屏入口。
  */
-/**
- * 连不上 Auth：请求被中断（页面在确认身份时被刷新或离开）、断网，或网关 5xx。这说明不了会话是否失效，不能据此退出——
- * 退出会清掉缓存授权，下一次冷启动就既不知道是谁，离线也打不开（C01）。
- * 判据与 supabase-js 的 `isAuthRetryableFetchError` 相同；按错误名判断，免得为此把 supabase-js 拉进首屏分包。
- */
-function unreachable(error: { name?: string } | null): boolean {
-  return error?.name === 'AuthRetryableFetchError';
-}
-
 export class AuthSession extends EventTarget {
   private started?: Promise<void>;
-  /** 本次 {@link AuthSession.initialize} 用的公开配置；初始化完成之后才有。 */
-  private config?: AuthConfig;
-  private epoch = 0;
-  private unsubscribe?: () => void;
-  private readonly channel = new BroadcastChannel('admin-collaboration-session');
-  /** 退出前的检查（编辑界面还有没保存的输入等），任一抛错即拒绝退出。 */
+  private ready = false;
+  private platform?: SupabaseSession;
+  /** 平台会话层是按哪份公开配置建的；配置变了就换一个。 */
+  private platformConfig?: AuthConfig;
+  private subscription?: Subscription;
+  /** 最近一次派发 `identity` 时的身份与确认状态，相同就不再派发。 */
+  private identityState = 'none';
+  /** 退出前的检查（编辑界面还有没保存的输入等），任一抛错即拒绝退出；由平台会话层在退出前执行。 */
   private readonly guards = new Set<() => void>();
-  /** Supabase 认证客户端；{@link AuthSession.initialize} 完成后才存在。 */
-  auth?: SupabaseClient;
-  /** 当前已确认的身份；未登录、已退出或会话失效时为 null。 */
-  user: Identity | null = null;
-  /** 当前身份的到期时刻（毫秒）：在线时取会话的到期时刻，离线时取缓存授权或本机会话的到期时刻。 */
-  expiresAt = 0;
-  /** 身份是否经过联网确认：离线冷启动恢复的身份为 false。 */
-  online = navigator.onLine;
   /** 登录相关的最近一条提示（验证码已发送、验证码错误等），登录页显示它。 */
   message = '';
   messageTone: MessageTone = 'info';
+
+  /** Supabase 客户端：平台会话层持有的那一个；{@link AuthSession.initialize} 完成后才存在。 */
+  get auth(): SupabaseClient | undefined {
+    return this.ready ? this.platform?.client : undefined;
+  }
+
+  /** 当前已确认的身份；未登录、已退出或会话失效时为 null。 */
+  get user(): Identity | null {
+    const snapshot = this.platform?.snapshot;
+    if (!this.ready || snapshot?.status !== 'signed-in' || !snapshot.user?.email) return null;
+    return { id: snapshot.user.id, email: snapshot.user.email, verified: true };
+  }
+
+  /** 身份是否经过联网确认：离线冷启动恢复的身份为 false；初始化之前按浏览器的在线状态。 */
+  get online(): boolean {
+    return this.ready && this.platform ? this.platform.snapshot.online : navigator.onLine;
+  }
+
+  /** 当前身份的到期时刻（毫秒）：在线时取会话的，离线时取本机记录的；没有身份时为 0。 */
+  get expiresAt(): number {
+    return (this.ready && this.platform?.snapshot.expiresAt) || 0;
+  }
 
   /** 是否已登录（有确认过的身份）。 */
   get signedIn(): boolean {
@@ -108,9 +120,7 @@ export class AuthSession extends EventTarget {
       ).config()
   ) {
     super();
-    this.channel.onmessage = event => {
-      if (event.data?.type === 'logout' && event.data.userId === this.user?.id) this.signOut();
-    };
+    this.adoptCached();
   }
 
   /**
@@ -120,15 +130,12 @@ export class AuthSession extends EventTarget {
    *   `subject` 是账号 id。没有身份（从没登录过、已退出、会话失效）时为 null
    *
    * @remarks
-   * {@link AuthSession.initialize} 完成之前，取本机记下的最近一次确认的身份与公开配置：应用要在首屏之前同步建库，
+   * {@link AuthSession.initialize} 完成之前，取平台会话层给出的本机记下的最近一次身份：应用要在首屏之前同步建库，
    * 这时还没有联网确认。登录门禁随后按会话重新确认，确认出别的账号时应用重新载入页面、换到那个账号的库。
-   * 初始化完成之后只认当前确认的身份。
    */
   databaseIdentity(): RxDBIdentity | null {
-    const user = this.config ? this.user : this.readGrant()?.user;
-    const config = this.config ?? this.readConfig();
-    if (!user || !config) return null;
-    return { scope: new URL(config.supabaseUrl.trim()).origin, subject: user.id };
+    if (!this.platform) this.adoptCached();
+    return this.platform?.snapshot.identity ?? null;
   }
 
   /**
@@ -157,8 +164,8 @@ export class AuthSession extends EventTarget {
   }
 
   /**
-   * 建立认证客户端并恢复身份；可以重复调用，只在第一次真正执行，之后返回同一个结果。
-   * 在线时读取公开配置（并缓存）、按本机会话确认身份；离线时用缓存的配置与未过期的缓存授权，首次使用必须联网。
+   * 取公开配置并启动平台会话层恢复身份；可以重复调用，只在第一次真正执行，之后返回同一个结果。
+   * 在线时读取公开配置（并缓存）、经 Auth 确认身份；离线时用缓存的配置与未过期的本机身份，首次使用必须联网。
    */
   initialize(): Promise<void> {
     // 失败（例如读不到公开配置）不缓存：下一次调用重新尝试
@@ -180,8 +187,9 @@ export class AuthSession extends EventTarget {
 
   /** 向邮箱发送一次性验证码。 */
   async sendCode(email: string): Promise<void> {
-    demand(this.auth, 'configuration', '认证未配置');
-    const { error } = await this.auth.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const auth = this.auth;
+    demand(auth, 'configuration', '认证未配置');
+    const { error } = await auth.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
     if (error) throw authFailure(error);
     this.notify('验证码已发送，请检查邮箱', 'success');
     this.changed();
@@ -189,69 +197,54 @@ export class AuthSession extends EventTarget {
 
   /** 校验邮箱验证码并建立会话；成功后清掉登录提示。 */
   async verify(email: string, token: string): Promise<void> {
-    demand(this.auth, 'configuration', '认证未配置');
-    const { data, error } = await this.auth.auth.verifyOtp({ email, token, type: 'email' });
-    if (error) throw authFailure(error);
-    await this.accept(data.session);
+    const platform = this.readyPlatform();
+    try {
+      await platform.signIn(auth => auth.verifyOtp({ email, token, type: 'email' }));
+    } catch (error) {
+      throw verifyFailure(error);
+    }
     this.notify('');
     this.changed();
   }
 
-  /** 网络恢复后刷新会话并重新确认身份；离线或未登录时只更新在线状态，刷新时又连不上 Auth 也只标为离线、保留已确认的身份。 */
+  /** 网络恢复后刷新会话并重新确认身份；离线、未初始化或未登录时只更新在线状态，刷新时连不上 Auth 也只标为离线。 */
   async reconnect(): Promise<void> {
-    if (!navigator.onLine) this.online = false;
-    if (!navigator.onLine || !this.auth || !this.user) {
+    if (!this.ready || !this.platform) {
       this.changed();
       return;
     }
-    const { data, error } = await this.auth.auth.refreshSession();
-    if (unreachable(error)) {
-      this.online = false;
-      this.changed();
-      return;
-    }
-    demand(!error && data.session, 'unauthenticated', '会话已过期，请重新登录');
-    await this.accept(data.session);
-  }
-
-  /** 主动退出：清除身份与缓存授权，通知同一浏览器的其他页面，再清除本机会话。 */
-  async logout(): Promise<void> {
-    for (const check of this.guards) check();
-    const userId = this.user?.id;
-    this.signOut();
-    this.channel.postMessage({ type: 'logout', userId });
-    if (this.auth) await this.auth.auth.signOut({ scope: 'local' });
-  }
-
-  /** 身份不再成立（会话失效、被拒绝、其他页面退出）：清除身份与缓存授权，派发 `identity` 与 `change`。 */
-  signOut(): void {
-    this.epoch++;
-    localStorage.removeItem(this.grantKey());
-    this.user = null;
-    this.expiresAt = 0;
-    this.dispatchEvent(new Event('identity'));
+    await this.platform.reconnect();
     this.changed();
   }
 
-  /** 释放：不再监听认证事件与其他页面的退出广播。 */
-  dispose(): void {
-    this.epoch++;
-    this.unsubscribe?.();
-    this.channel.close();
+  /** 主动退出：先跑登记过的检查，都放行才清除身份与本机会话，并通知同一浏览器的其他页面。 */
+  async logout(): Promise<void> {
+    if (!this.ready || !this.platform) {
+      this.checkGuards();
+      return;
+    }
+    await this.platform.signOut();
   }
 
-  private grantKey(): string {
-    return `admin-collaboration-grant:${this.base}`;
+  /**
+   * 身份不再成立（命令入口判会话失效、被拒绝）：不跑退出检查，立即清除身份，随后清除本机会话并通知其他页面。
+   */
+  signOut(): void {
+    if (!this.ready || !this.platform) return;
+    void this.platform.invalidate().catch((error: unknown) => {
+      this.notify(error instanceof Error ? error.message : '退出失败，请刷新页面后重试', 'error');
+      this.changed();
+    });
+  }
+
+  /** 释放：不再跟随平台会话层，会话层随之释放。 */
+  dispose(): void {
+    this.subscription?.unsubscribe();
+    this.platform?.dispose();
   }
 
   private configKey(): string {
     return `admin-collaboration-config:${this.base}`;
-  }
-
-  /** 本机记下的缓存授权：最近一次联网确认的身份与它的到期时刻；没有时为 null。 */
-  private readGrant(): Grant | null {
-    const cached = localStorage.getItem(this.grantKey());
-    return cached ? (JSON.parse(cached) as Grant) : null;
   }
 
   /** 本机缓存的公开配置：最近一次联网读到的；没有时为 null。 */
@@ -260,94 +253,78 @@ export class AuthSession extends EventTarget {
     return cached ? (JSON.parse(cached) as AuthConfig) : null;
   }
 
-  private async start(): Promise<void> {
-    let config: AuthConfig;
-    if (navigator.onLine) {
-      config = await this.loadConfig();
-      localStorage.setItem(this.configKey(), JSON.stringify(config));
-    } else {
-      const cached = this.readConfig();
-      demand(cached, 'offline', '首次使用需要联网登录');
-      config = cached;
-    }
-    this.config = config;
-    const { createClient } = await import('@supabase/supabase-js');
-    this.auth = createClient(config.supabaseUrl, config.supabaseKey, {
-      auth: {
-        storageKey: `admin-collaboration-auth:${config.supabaseUrl}`,
-        detectSessionInUrl: false,
-        autoRefreshToken: true
-      }
-    });
-    if (navigator.onLine) {
-      const { data } = await this.auth.auth.getSession();
-      await this.accept(data.session);
-    } else this.restoreGrant();
-    const { data } = this.auth.auth.onAuthStateChange((event, session) => {
-      if (event === 'INITIAL_SESSION') return;
-      if (event === 'SIGNED_OUT') {
-        // 离线时会话自然过期：已确认的身份留在本机继续可用，联网后重新确认
-        if (navigator.onLine || !this.user) this.signOut();
-        return;
-      }
-      queueMicrotask(() => {
-        void this.accept(session).catch((error: unknown) => {
-          this.notify(error instanceof Error ? error.message : '登录失败，请稍后重试', 'error');
-          this.changed();
-        });
-      });
-    });
-    this.unsubscribe = () => data.subscription.unsubscribe();
+  /** 首屏之前就要按身份建库（ADMIN-US-222）：有缓存的公开配置就建会话层，它给出本机记下的最近一次身份。 */
+  private adoptCached(): void {
+    const cached = this.readConfig();
+    if (cached) this.adopt(cached);
   }
 
-  /**
-   * 离线时恢复身份：只信任上次在线确认过、未过期的缓存授权；没有、已过期，或不属于给定账号时保持原样（冷启动即未登录）。
-   * @param userId supabase-js 离线恢复出的本机会话所属的账号；冷启动时不传。
-   */
-  private restoreGrant(userId?: string): void {
-    const grant = this.readGrant();
-    this.online = false;
-    if (grant && grant.expiresAt > Date.now() && (userId === undefined || grant.user.id === userId)) {
-      this.user = grant.user;
-      this.expiresAt = grant.expiresAt;
+  private async start(): Promise<void> {
+    const config = await this.resolveConfig();
+    const platform = this.adopt(config);
+    await platform.start();
+    this.ready = true;
+    this.refresh();
+  }
+
+  /** 在线时经命令入口读公开配置并缓存；离线时只能用缓存的那份，首次使用必须联网。 */
+  private async resolveConfig(): Promise<AuthConfig> {
+    if (navigator.onLine) {
+      const config = await this.loadConfig();
+      localStorage.setItem(this.configKey(), JSON.stringify(config));
+      return config;
+    }
+    const cached = this.readConfig();
+    demand(cached, 'offline', '首次使用需要联网登录');
+    return cached;
+  }
+
+  /** 按公开配置建平台会话层并跟随它；配置与已建的相同时沿用。 */
+  private adopt(config: AuthConfig): SupabaseSession {
+    const current = this.platform;
+    const same =
+      this.platformConfig?.supabaseUrl === config.supabaseUrl && this.platformConfig.supabaseKey === config.supabaseKey;
+    if (current && same) return current;
+    this.subscription?.unsubscribe();
+    current?.dispose();
+    const platform = new SupabaseSession({
+      url: config.supabaseUrl,
+      key: config.supabaseKey,
+      requireConfirmedEmail: true,
+      storageKey: `admin-collaboration-session:${this.base}`,
+      clientOptions: {
+        auth: {
+          storageKey: `admin-collaboration-auth:${config.supabaseUrl}`,
+          detectSessionInUrl: false,
+          autoRefreshToken: true
+        }
+      }
+    });
+    platform.guardSignOut(() => this.checkGuards());
+    this.platform = platform;
+    this.platformConfig = config;
+    this.subscription = platform.snapshot$.subscribe(() => this.refresh());
+    return platform;
+  }
+
+  /** 平台会话层的快照变了：身份或确认状态变了就派发 `identity`，任何变化都派发 `change`。 */
+  private refresh(): void {
+    const user = this.user;
+    const state = user ? `${user.id}|${this.online ? 'online' : 'offline'}` : 'none';
+    if (state !== this.identityState) {
+      this.identityState = state;
       this.dispatchEvent(new Event('identity'));
     }
     this.changed();
   }
 
-  /**
-   * 接受一份会话：没有会话即退出；离线时不访问 Auth，也不信任本机存着的会话——supabase-js 启动时会从本机存储恢复会话并发出
-   * `SIGNED_IN`，只按缓存授权恢复同一账号（见 `restoreGrant`）；在线时经 `getUser` 确认账号仍存在、邮箱已验证，
-   * 确认后写下缓存授权。确认失败按会话失效处理（退出）并抛出 `unauthenticated`；连不上 Auth（{@link unreachable}）不算失败，
-   * 与离线同一口径沿用缓存授权，缓存授权也不清。期间又有新的会话到达时丢弃旧结果。
-   */
-  private async accept(session: Session | null): Promise<void> {
-    const epoch = ++this.epoch;
-    if (!session) {
-      this.signOut();
-      return;
-    }
-    if (!navigator.onLine) {
-      this.restoreGrant(session.user.id);
-      return;
-    }
-    demand(this.auth, 'configuration', '认证未配置');
-    const { data, error } = await this.auth.auth.getUser(session.access_token);
-    if (epoch !== this.epoch) return;
-    if (unreachable(error)) {
-      this.restoreGrant(session.user.id);
-      return;
-    }
-    if (error || !data.user?.email || !data.user.email_confirmed_at) {
-      this.signOut();
-      throw new CollaborationError('unauthenticated', '请重新验证邮箱');
-    }
-    this.user = { id: data.user.id, email: data.user.email, verified: true };
-    this.expiresAt = (session.expires_at ?? 0) * 1000;
-    this.online = true;
-    localStorage.setItem(this.grantKey(), JSON.stringify({ user: this.user, expiresAt: this.expiresAt }));
-    this.dispatchEvent(new Event('identity'));
-    this.changed();
+  private checkGuards(): void {
+    for (const check of this.guards) check();
+  }
+
+  private readyPlatform(): SupabaseSession {
+    demand(this.ready && this.platform, 'configuration', '认证未配置');
+    return this.platform;
   }
 }
 

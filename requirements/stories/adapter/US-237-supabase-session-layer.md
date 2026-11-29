@@ -110,6 +110,7 @@ INVEST 检查清单:
 - 库名上限按本地后端登记（wa-sqlite 内置 VFS 49 字节；sqlite-wasm idb VFS 约 41 字节，含 `@0_1.sqlite.db-journal` 后缀的路径上限 64），同时收掉 roadmap「零散收尾项」第 6 条「至少在连接时给出明确报错」。
 - 包位置放在 `@aiao/rxdb-adapter-supabase` 的子路径导出 `./session`：它已经依赖 supabase-js，也最清楚 `scope` 的口径；放独立包要多一条发布边。supabase-js 由会话层延迟加载。
 - 跨标签页：主动退出走会话层自己的通道（离线也要随之退出，supabase-js 的 `SIGNED_OUT` 在离线时按会话自然过期处理、不退出）；登录与换号沿用 supabase-js 自己在同一个 storage key 的标签页之间的广播。
+- Admin 接入（ADMIN-US-223）时补了两处：快照带会话到期时刻 `expiresAt`（Admin 的 C01 离线冷启动按它判定能解锁多久），`invalidate()` 在应用的后端拒绝会话时不跑退出拦截直接结束会话。单测在同一份 spec 的「身份的到期时刻」「后端拒绝了会话（invalidate）」。
 - 库名上限交给核心 `getRxDBIdentityDatabaseName(base, identity, { maxBytes })`（核心知道 `@0_1` 后缀）；sqlite-wasm idb VFS 的上限 46 字节是在真实浏览器里量出来的（SQLite 的 pager 要求主路径加 8 字节的 `-journal` 不超过 VFS 的 64 字节），旧说法「约 41 字节」「约 63 字节」都偏保守。
 
 ## 实现文件

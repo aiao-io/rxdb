@@ -1,6 +1,6 @@
 # Supabase 接入标准化：评估与实施计划
 
-> 日期：2026-11-28。状态：评估完成、故事已登记；ADMIN-US-222 已实现（In Review），ADMIN-US-223 / 224 等平台前置。方向见 [D-11](../decisions.md#d-11supabase-接入走平台标准层)；Admin 故事 ADMIN-US-222～224 归 [ADMIN-EPIC-005](../epics/ADMIN-EPIC-005.md)；平台故事在根 requirements 的[批次 13 与立项池](../../../requirements/roadmap.md)。
+> 日期：2026-11-28。状态：评估完成、故事已登记；ADMIN-US-222、ADMIN-US-223 已实现（In Review），ADMIN-US-224 等平台 US-039（US-238 已交付）。方向见 [D-11](../decisions.md#d-11supabase-接入走平台标准层)；Admin 故事 ADMIN-US-222～224 归 [ADMIN-EPIC-005](../epics/ADMIN-EPIC-005.md)；平台故事在根 requirements 的[批次 13 与立项池](../../../requirements/roadmap.md)。
 
 起因：`dev-rxdb-supabase` 及相关库随 #226 更新、对应故事全部关闭之后，owner 要求核对它对 Admin 的影响，并定下方向——Admin 连 Supabase 要有一套标准逻辑，`rxdb-adapter-supabase` 能解决的由它解决，Admin 里有而平台没有的场景列故事补齐成可复用能力。
 
@@ -53,7 +53,7 @@
 | ----------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------- | ----------------------------------- |
 | [US-237](../../../requirements/stories/adapter/US-237-supabase-session-layer.md)                | epic-015，已交付  | 会话层：登录、会话恢复、离线身份、跨标签页、按身份换库         | ADMIN-US-223                        |
 | [US-039](../../../requirements/stories/core/US-039-instance-access-scope.md)                    | epic-015，批次 13 | 整库一个作用域：不带作用域列也能按授权快照判定写入、三端显隐   | ADMIN-US-224                        |
-| [US-238](../../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md) | epic-015，批次 13 | 只接身份与授权：不订阅变更频道、不探日志表，服务端只需授权函数 | ADMIN-US-224                        |
+| [US-238](../../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md) | epic-015，已交付  | 只接身份与授权：不订阅变更频道、不探日志表，服务端只需授权函数 | ADMIN-US-224                        |
 | [US-321](../../../requirements/stories/collaboration/US-321-supabase-commit-exchange.md)        | epic-017，立项池  | 提交图远端交换                                                 | 协作服务端迁移（尚未立 Admin 故事） |
 | [US-322](../../../requirements/stories/collaboration/US-322-pr-only-write-mode.md)              | epic-017，立项池  | 仅经 PR 写入：数据 PR、绑定候选的审核、三方合并、原子合并      | 同上                                |
 | [US-239](../../../requirements/stories/adapter/US-239-supabase-team-membership-realtime.md)     | epic-017，立项池  | 团队成员、邀请与协作实时（业务通知、撤权广播、在线成员）       | 同上                                |
@@ -62,13 +62,13 @@ epic-017 三条都价值待证：具名使用方只有 Admin，而它已有可�
 
 ## 5. Admin 实施顺序
 
-| 步   | 内容                                    | 前置                              | 说明                                                                            |
-| ---- | --------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
-| 0    | 修合并回归（第 3 节）                   | —                                 | ✅ 2026-11-28 已修（平台收窄判据），三端 app e2e 全部通过                       |
-| 1    | ADMIN-US-222 本机库按账号隔离           | 平台 US-035（已交付）             | ✅ 已实现，AC 全部通过；恢复的身份核对由平台 US-040 补上                        |
-| 2    | ADMIN-US-223 全局会话改用平台会话层     | 平台 US-237（已交付）             | 平台交付后做；部署后的三端协作验收（ADMIN-US-217 AC#5）最好排在它之后，免得重跑 |
-| 3    | ADMIN-US-224 团队库标准授权与按权限显隐 | 平台 US-039、US-238，ADMIN-US-222 | —                                                                               |
-| 后续 | 协作服务端迁到平台的仅经 PR 能力        | epic-017 解锁并交付               | 迁移之前协作包保持现状                                                          |
+| 步   | 内容                                    | 前置                              | 说明                                                                 |
+| ---- | --------------------------------------- | --------------------------------- | -------------------------------------------------------------------- |
+| 0    | 修合并回归（第 3 节）                   | —                                 | ✅ 2026-11-28 已修（平台收窄判据），三端 app e2e 全部通过            |
+| 1    | ADMIN-US-222 本机库按账号隔离           | 平台 US-035（已交付）             | ✅ 已实现，AC 全部通过；恢复的身份核对由平台 US-040 补上             |
+| 2    | ADMIN-US-223 全局会话改用平台会话层     | 平台 US-237（已交付）             | ✅ 已实现，AC 全部通过；平台为此补了 `expiresAt` 与 `invalidate()`   |
+| 3    | ADMIN-US-224 团队库标准授权与按权限显隐 | 平台 US-039、US-238，ADMIN-US-222 | US-238 已交付：服务端只需 `rxdb-identity-grants-only.sql` 与成员覆盖 |
+| 后续 | 协作服务端迁到平台的仅经 PR 能力        | epic-017 解锁并交付               | 迁移之前协作包保持现状                                               |
 
 ADMIN-US-217 / 220 的部署与真实邮箱证据不依赖以上各步，可以并行。
 

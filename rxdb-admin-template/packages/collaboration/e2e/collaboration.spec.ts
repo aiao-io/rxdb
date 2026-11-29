@@ -786,7 +786,8 @@ test('离线冷启动只恢复有效授权上下文；过期和退出会锁定�
   await page.getByRole('button', { name: '离线任务：离线保留', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['离线机密草稿']);
   await page.evaluate(() => {
-    const key = 'admin-collaboration-grant:/collaboration-api';
+    // 平台会话层（US-237）的本机身份记录
+    const key = 'admin-collaboration-session:/collaboration-api:identity';
     const grant = JSON.parse(localStorage.getItem(key)!);
     grant.expiresAt = 1;
     localStorage.setItem(key, JSON.stringify(grant));

@@ -14,6 +14,8 @@ function browserStorage() {
   };
 }
 const hour = 3_600_000;
+/** 平台会话层（US-237）的本机身份记录：Admin 以 `admin-collaboration-session:<接口前缀>` 为键前缀。 */
+const RECORD_KEY = 'admin-collaboration-session:/test:identity';
 /** Supabase 认证客户端的替身：本机会话是 `user` 的，`getUser` 按 `confirmed` 决定邮箱是否已验证。 */
 function authClient(user = 'alice', confirmed = true) {
   let listener: (event: string, session: Session | null) => void = () => undefined;
@@ -81,7 +83,7 @@ describe('全局登录会话', () => {
     expect(auth.getUser).toHaveBeenCalledWith('access-alice');
     expect(session.user).toEqual({ id: 'alice', email: 'alice@example.test', verified: true });
     expect(session.online).toBe(true);
-    expect(JSON.parse(localStorage.getItem('admin-collaboration-grant:/test')!).user.id).toBe('alice');
+    expect(JSON.parse(localStorage.getItem(RECORD_KEY)!).user.id).toBe('alice');
     expect(events).toEqual(['alice']);
   });
   it('读不到公开配置时初始化失败，下一次调用会重新尝试', async () => {
@@ -95,12 +97,13 @@ describe('全局登录会话', () => {
     await session.initialize();
     expect(session.user?.id).toBe('alice');
   });
-  it('邮箱没有验证的账号不算登录：初始化抛出 unauthenticated，身份为空', async () => {
-    authClient('alice', false);
+  it('邮箱没有验证的账号不算登录：身份为空，本机会话随之清掉，不留半登录状态', async () => {
+    const { auth } = authClient('alice', false);
     const { session } = create();
-    await expect(session.initialize()).rejects.toMatchObject({ code: 'unauthenticated' });
+    await session.initialize();
     expect(session.user).toBeNull();
-    expect(localStorage.getItem('admin-collaboration-grant:/test')).toBeNull();
+    expect(localStorage.getItem(RECORD_KEY)).toBeNull();
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
   });
   it('发送验证码后给出提示；验证码登录成功后清掉提示；GoTrue 的错误换成产品词条', async () => {
     const { auth } = authClient();
@@ -137,7 +140,7 @@ describe('全局登录会话', () => {
     await session.logout();
     expect(session.user).toBeNull();
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
-    expect(localStorage.getItem('admin-collaboration-grant:/test')).toBeNull();
+    expect(localStorage.getItem(RECORD_KEY)).toBeNull();
     expect(events).toEqual(['alice', 'none']);
   });
   it('同一浏览器的另一个页面退出同一账号时，本页随之退出', async () => {
@@ -159,8 +162,8 @@ describe('全局登录会话', () => {
     expect(cold.session.online).toBe(false);
     expect(cold.config).not.toHaveBeenCalled();
     expect(auth.getUser).toHaveBeenCalledTimes(1);
-    const grant = JSON.parse(localStorage.getItem('admin-collaboration-grant:/test')!);
-    localStorage.setItem('admin-collaboration-grant:/test', JSON.stringify({ ...grant, expiresAt: 1 }));
+    const grant = JSON.parse(localStorage.getItem(RECORD_KEY)!);
+    localStorage.setItem(RECORD_KEY, JSON.stringify({ ...grant, expiresAt: 1 }));
     const expired = create();
     await expired.session.initialize();
     expect(expired.session.user).toBeNull();
@@ -169,7 +172,7 @@ describe('全局登录会话', () => {
     const { session: stored, emit } = authClient();
     await create().session.initialize();
     vi.stubGlobal('navigator', { onLine: false });
-    const key = 'admin-collaboration-grant:/test';
+    const key = RECORD_KEY;
     const grant = JSON.parse(localStorage.getItem(key)!) as { expiresAt: number };
     const settle = () => new Promise(resolve => setTimeout(resolve, 0));
     localStorage.setItem(key, JSON.stringify({ ...grant, expiresAt: 1 }));
@@ -205,7 +208,7 @@ describe('全局登录会话', () => {
   it('在线确认身份时网络失败（请求被中断、断网、网关 5xx）不算会话失效：不退出、不清缓存授权，按离线沿用它', async () => {
     authClient('alice');
     await create().session.initialize();
-    const grant = localStorage.getItem('admin-collaboration-grant:/test');
+    const grant = localStorage.getItem(RECORD_KEY);
     const { auth } = authClient('alice');
     auth.getUser.mockResolvedValue({
       data: { user: null },
@@ -216,7 +219,7 @@ describe('全局登录会话', () => {
     expect(session.user?.id).toBe('alice');
     expect(session.online).toBe(false);
     expect(events).toEqual(['alice']);
-    expect(localStorage.getItem('admin-collaboration-grant:/test')).toBe(grant);
+    expect(localStorage.getItem(RECORD_KEY)).toBe(grant);
   });
   it('在线确认身份时网络失败、本机也没有缓存授权：保持未登录，但不当作会话失效抛错', async () => {
     const { auth } = authClient('alice');
@@ -227,7 +230,7 @@ describe('全局登录会话', () => {
     const { session } = create();
     await expect(session.initialize()).resolves.toBeUndefined();
     expect(session.user).toBeNull();
-    expect(localStorage.getItem('admin-collaboration-grant:/test')).toBeNull();
+    expect(localStorage.getItem(RECORD_KEY)).toBeNull();
   });
   it('联网后刷新会话时网络又断了：保持已确认的身份、标为离线，不按会话失效退出', async () => {
     const { auth } = authClient('alice');
@@ -240,7 +243,32 @@ describe('全局登录会话', () => {
     await expect(session.reconnect()).resolves.toBeUndefined();
     expect(session.user?.id).toBe('alice');
     expect(session.online).toBe(false);
-    expect(localStorage.getItem('admin-collaboration-grant:/test')).not.toBeNull();
+    expect(localStorage.getItem(RECORD_KEY)).not.toBeNull();
+  });
+  it('离线沿用的身份联网确认之后再派发一次 identity：团队协作据此从离线切到在线', async () => {
+    authClient('alice');
+    await create().session.initialize();
+    vi.stubGlobal('navigator', { onLine: false });
+    const { session, events } = create();
+    await session.initialize();
+    expect([session.user?.id, session.online]).toEqual(['alice', false]);
+    vi.stubGlobal('navigator', { onLine: true });
+    await session.reconnect();
+    expect(session.online).toBe(true);
+    expect(events).toEqual(['alice', 'alice']);
+  });
+  it('后端拒绝了会话（命令入口报 unauthenticated）：不跑退出拦截，身份立即清掉，本机会话随之清除', async () => {
+    const { auth } = authClient('alice');
+    const { session, events } = create();
+    await session.initialize();
+    session.guardLogout(() => {
+      throw new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入');
+    });
+    session.signOut();
+    expect(session.user).toBeNull();
+    expect(events).toEqual(['alice', 'none']);
+    await vi.waitFor(() => expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' }));
+    expect(localStorage.getItem(RECORD_KEY)).toBeNull();
   });
   it('联网后刷新会话并重新确认身份', async () => {
     const { auth } = authClient();

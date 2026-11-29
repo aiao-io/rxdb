@@ -29,6 +29,7 @@ function setup() {
       identity: { scope: SCOPE, subject },
       user: { id: subject, email: null, anonymous: false },
       online: true,
+      expiresAt: Date.now() + 3_600_000,
       generation: 1
     });
   return { session: TestBed.inject(DemoSession), toasts: TestBed.inject(Toasts), identityBecomes };

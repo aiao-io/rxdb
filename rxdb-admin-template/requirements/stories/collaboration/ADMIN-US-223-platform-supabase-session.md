@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-223
 title: 全局会话改用平台 Supabase 会话层：登录、离线身份与跨标签页行为不变，协作包不再自带会话实现
-status: Backlog
+status: In Review
 priority: Medium
 epic: ADMIN-EPIC-005
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [admin, auth, session, supabase, platform]
 dependsOn: [ADMIN-US-201, ADMIN-US-222]
 capabilities: [rxdb:US-237]
@@ -43,18 +43,25 @@ capabilities: [rxdb:US-237]
 
 | #   | 前置条件                   | 操作                              | 预期结果                                                                      | 状态 |
 | --- | -------------------------- | --------------------------------- | ----------------------------------------------------------------------------- | ---- |
-| 1   | 未登录                     | 访问任一页面                      | 进入 `/login`，登录后回到原地址；结果与 ADMIN-US-201 AC#1 一致                | ⬜   |
-| 2   | 邮箱验证码登录             | 输入正确、错误与重复使用的验证码  | 结果与 ADMIN-US-201 AC#2、#3 一致                                             | ⬜   |
-| 3   | 热续作中断网，会话自然过期 | 继续编辑当前任务                  | 结果与 ADMIN-US-201 AC#4 一致                                                 | ⬜   |
-| 4   | 离线冷启动                 | 本机身份未过期 / 已过期各打开一次 | 结果与 ADMIN-US-201 AC#5、#6 一致                                             | ⬜   |
-| 5   | 两个标签页                 | 在其中一个退出或切换账号          | 另一个随之锁定原上下文，迟到回执不进新账号视图；结果与 ADMIN-US-201 AC#7 一致 | ⬜   |
-| 6   | 编辑界面有未保存的输入     | 退出账号                          | 被拦住并提示，与 ADMIN-US-205 AC#5 一致                                       | ⬜   |
-| 7   | 页面运行中                 | 检查 Supabase 客户端与协作包源码  | 页面上只有一个客户端；协作包里不再有自写的建客户端、会话缓存与跨标签页广播    | ⬜   |
-| 8   | 三端                       | 跑协作 e2e 与三端 app e2e         | 全部通过，用例断言不因改用平台而修改                                          | ⬜   |
+| 1   | 未登录                     | 访问任一页面                      | 进入 `/login`，登录后回到原地址；结果与 ADMIN-US-201 AC#1 一致                | ✅   |
+| 2   | 邮箱验证码登录             | 输入正确、错误与重复使用的验证码  | 结果与 ADMIN-US-201 AC#2、#3 一致                                             | ✅   |
+| 3   | 热续作中断网，会话自然过期 | 继续编辑当前任务                  | 结果与 ADMIN-US-201 AC#4 一致                                                 | ✅   |
+| 4   | 离线冷启动                 | 本机身份未过期 / 已过期各打开一次 | 结果与 ADMIN-US-201 AC#5、#6 一致                                             | ✅   |
+| 5   | 两个标签页                 | 在其中一个退出或切换账号          | 另一个随之锁定原上下文，迟到回执不进新账号视图；结果与 ADMIN-US-201 AC#7 一致 | ✅   |
+| 6   | 编辑界面有未保存的输入     | 退出账号                          | 被拦住并提示，与 ADMIN-US-205 AC#5 一致                                       | ✅   |
+| 7   | 页面运行中                 | 检查 Supabase 客户端与协作包源码  | 页面上只有一个客户端；协作包里不再有自写的建客户端、会话缓存与跨标签页广播    | ✅   |
+| 8   | 三端                       | 跑协作 e2e 与三端 app e2e         | 全部通过，用例断言不因改用平台而修改                                          | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：随实现补齐。
+验收证据（✅ 表示已有本地验收证据，不等同于已合入或已部署）：
+
+- 实现：协作包 [`session.ts`](../../../packages/collaboration/src/client/session.ts) 的 `AuthSession` 改为平台会话层 `SupabaseSession` 之上的一层：建客户端、Auth 确认、本机身份记录、离线沿用、跨标签页退出与退出拦截都由平台提供；协作包只保留从命令入口取公开配置（离线用缓存的那份）、登录提示与 GoTrue 错误的产品词条，以及协作界面用的 `identity` / `change` 事件。平台为此补了快照的 `expiresAt`（C01 离线冷启动按它判定）与 `invalidate()`（命令入口判会话失效时不跑退出拦截），见平台 US-237 的技术笔记。
+- AC#1～#6：协作 e2e [`collaboration.spec.ts`](../../../packages/collaboration/e2e/collaboration.spec.ts) 全部通过，覆盖真实 `verifyOtp`、错误与重复使用的验证码、离线冷启动的有效与过期、退出与撤权锁定；三端 app e2e 全部通过（全站登录门禁、跨标签页退出、换号）。协作包单测：[`session.spec.ts`](../../../packages/collaboration/src/client/session.spec.ts)（初始化、验证码登录与错误词条、退出拦截、另一个页面退出、离线冷启动、离线时 supabase-js 恢复出的会话绕不过本机身份、会话自然过期、连不上 Auth、联网确认后派发 `identity`、命令入口判会话失效）与 [`controller.spec.ts`](../../../packages/collaboration/src/client/controller.spec.ts)（离线冷启动、锁定前存草稿与跨账号队列）。
+- AC#7：一页一个客户端，由平台会话层建；协作包的浏览器端（`src/client`）不再有 `createClient`、`onAuthStateChange`、`BroadcastChannel` 与本机身份缓存（剩下的 `createClient` 在服务端的初始化脚本里）。
+- AC#8：协作 e2e 与三端 app e2e 全部通过。断言没有改；改的只有测试里写死的本机身份记录键——协作 e2e 的 C01 冷启动用例与三端 e2e 的「首屏不知道是谁」用例原先直接改写 `admin-collaboration-grant:/collaboration-api`，现在改写平台会话层的 `admin-collaboration-session:/collaboration-api:identity`（记录里同样是 `user.id` 与 `expiresAt`）。协作包单测里同样只换了这个键；`session.spec.ts` 里「邮箱没有验证的账号不算登录」由初始化抛错改为静默清掉本机会话（平台会话层的口径），结果仍是未登录、不留半登录状态。
+
+故事保持 `In Review`：AC 已全部通过，等硬依赖 ADMIN-US-201 与 ADMIN-US-222 关闭。
 
 ## 技术笔记
 
@@ -63,8 +70,10 @@ capabilities: [rxdb:US-237]
 
 ## 实现文件
 
-- `rxdb-admin-template/packages/collaboration/src/auth.ts`、`src/client/session.ts` — 改为平台会话层
-- `rxdb-admin-template/apps/{react,angular,vue}/src/app/shell/auth-gate.ts` — 路由守卫
+- `rxdb-admin-template/packages/collaboration/src/client/session.ts` — `AuthSession` 建在平台会话层之上（`auth.ts` 的导出不变）；`package.json` 依赖 `@aiao/rxdb-adapter-supabase`
+- `rxdb-admin-template/packages/collaboration/src/messages.ts` — 退出失败的英文词条
+- `packages/rxdb-adapter-supabase/src/session/` — 平台补的 `expiresAt` 与 `invalidate()`
+- 三端路由守卫（`shell/auth-gate.ts`）与账号菜单不变：它们只用 `AuthSession` 的对外接口
 
 ## References
 

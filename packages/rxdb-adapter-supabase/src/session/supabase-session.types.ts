@@ -37,6 +37,11 @@ export interface SupabaseSessionSnapshot {
   readonly user: SupabaseSessionUser | null;
   /** 当前身份由一次成功的 Auth 往来确认；离线、连不上 Auth 或按本机记录沿用时为 `false` */
   readonly online: boolean;
+  /**
+   * 登录身份的会话到期时刻（毫秒）：在线确认时取会话的到期时刻，离线时取本机记录的；令牌刷新后随之更新。
+   * 访客与未登录为 `null`。应用据此判定离线时还能解锁多久的本机数据（例如 Admin 的 C01 冷启动）。
+   */
+  readonly expiresAt: number | null;
   /** 身份代次：`identity` 每变一次加一，上下线与重复确认不变 */
   readonly generation: number;
 }

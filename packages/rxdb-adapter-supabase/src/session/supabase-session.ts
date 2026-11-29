@@ -49,6 +49,7 @@ const sameUser = (a: SupabaseSessionUser | null, b: SupabaseSessionUser | null):
 const sameState = (a: SessionState, b: SessionState): boolean =>
   a.status === b.status &&
   a.online === b.online &&
+  a.expiresAt === b.expiresAt &&
   identityKey(a.identity) === identityKey(b.identity) &&
   sameUser(a.user, b.user);
 
@@ -210,11 +211,17 @@ export class SupabaseSession {
   async signOut(): Promise<void> {
     const client = this.client;
     for (const guard of this.#guards) guard();
-    const subject = this.snapshot.user?.id;
-    this.#signedOut();
-    if (subject !== undefined) this.#channel?.postMessage({ type: 'sign-out', subject } satisfies SignOutMessage);
-    const { error } = await client.auth.signOut({ scope: 'local' });
-    if (error) throw error;
+    await this.#endSession(client);
+  }
+
+  /**
+   * 应用的后端拒绝了当前会话（例如命令入口对这个令牌报 401）：不跑退出拦截，清掉本机身份与本机会话，
+   * 并通知同一个浏览器的其他标签页。
+   *
+   * @remarks 与 {@link SupabaseSession.signOut} 的区别只在不跑拦截：会话已经失效，未保存的输入拦不住它。
+   */
+  async invalidate(): Promise<void> {
+    await this.#endSession(this.client);
   }
 
   /**
@@ -354,8 +361,9 @@ export class SupabaseSession {
       email: data.user.email ?? null,
       anonymous: data.user.is_anonymous === true
     };
-    writeSessionRecord(this.#storage, this.#recordKey, { user, expiresAt: (session.expires_at ?? 0) * 1000 });
-    this.#set(this.#signedInState(user, true));
+    const expiresAt = (session.expires_at ?? 0) * 1000;
+    writeSessionRecord(this.#storage, this.#recordKey, { user, expiresAt });
+    this.#set(this.#signedInState(user, true, expiresAt));
     return 'confirmed';
   }
 
@@ -364,8 +372,17 @@ export class SupabaseSession {
     const record = readSessionRecord(this.#storage, this.#recordKey);
     const usable =
       record !== null && record.expiresAt > Date.now() && (userId === undefined || record.user.id === userId);
-    this.#set(usable ? this.#signedInState(record.user, false) : this.#guestState(false));
+    this.#set(usable ? this.#signedInState(record.user, false, record.expiresAt) : this.#guestState(false));
     return 'restored';
+  }
+
+  /** 结束本机会话：回到访客或未登录，通知其他标签页，再清掉 supabase-js 的本机会话。 */
+  async #endSession(client: SupabaseClient): Promise<void> {
+    const subject = this.snapshot.user?.id;
+    this.#signedOut();
+    if (subject !== undefined) this.#channel?.postMessage({ type: 'sign-out', subject } satisfies SignOutMessage);
+    const { error } = await client.auth.signOut({ scope: 'local' });
+    if (error) throw error;
   }
 
   /** Auth 拒绝了会话：清掉本机身份与本机会话，不留半登录状态。 */
@@ -385,21 +402,23 @@ export class SupabaseSession {
 
   #initialState(): SessionState {
     const record = readSessionRecord(this.#storage, this.#recordKey);
-    const state = record ? this.#signedInState(record.user, false) : this.#guestState(false);
+    const state = record ? this.#signedInState(record.user, false, record.expiresAt) : this.#guestState(false);
     return { ...state, status: 'starting' };
   }
 
-  #signedInState(user: SupabaseSessionUser, online: boolean): SessionState {
-    return { status: 'signed-in', identity: { scope: this.scope, subject: user.id }, user, online };
+  #signedInState(user: SupabaseSessionUser, online: boolean, expiresAt: number): SessionState {
+    return { status: 'signed-in', identity: { scope: this.scope, subject: user.id }, user, online, expiresAt };
   }
 
   #guestState(online: boolean): SessionState {
-    if (!this.#visitor) return { status: 'signed-out', identity: null, user: null, online };
-    return { status: 'visitor', identity: { scope: this.scope, subject: RXDB_ANONYMOUS_SUBJECT }, user: null, online };
+    if (!this.#visitor) return { status: 'signed-out', identity: null, user: null, online, expiresAt: null };
+    const identity = { scope: this.scope, subject: RXDB_ANONYMOUS_SUBJECT };
+    return { status: 'visitor', identity, user: null, online, expiresAt: null };
   }
 
   #stateOf(snapshot: SupabaseSessionSnapshot): SessionState {
-    return { status: snapshot.status, identity: snapshot.identity, user: snapshot.user, online: snapshot.online };
+    const { status, identity, user, online, expiresAt } = snapshot;
+    return { status, identity, user, online, expiresAt };
   }
 
   /** 发出新快照：身份变了代次加一并发身份变化；什么都没变就不发。 */

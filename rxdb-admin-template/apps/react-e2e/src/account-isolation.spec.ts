@@ -15,8 +15,8 @@ import { createCategory, expectListEmpty, expectListHasRows, resetE2eState } fro
 const DB_BASE_KEY = '__aiao_e2e_db_name__';
 const DEFAULT_EMAIL = 'e2e@admin-template.test';
 const OTHER_EMAIL = 'e2e-other@admin-template.test';
-/** 全局会话的缓存授权（最近一次联网确认的身份），见协作包 `AuthSession`。 */
-const GRANT_KEY = 'admin-collaboration-grant:/collaboration-api';
+/** 全局会话在本机记下的身份（最近一次联网确认的），由平台会话层（US-237）保存。 */
+const GRANT_KEY = 'admin-collaboration-session:/collaboration-api:identity';
 
 async function signOut(page: Page): Promise<void> {
   await page.getByTestId('account-menu').locator('summary').click();

@@ -135,10 +135,12 @@ describe('工作台库按账号隔离（ADMIN-US-222）', () => {
       'admin-collaboration-config:/collaboration-api',
       JSON.stringify({ supabaseUrl: 'https://project.supabase.co', supabaseKey: 'public' })
     );
+    // 平台会话层（US-237）的本机身份记录
     localStorage.setItem(
-      'admin-collaboration-grant:/collaboration-api',
+      'admin-collaboration-session:/collaboration-api:identity',
       JSON.stringify({
-        user: { id: alice.subject, email: 'alice@example.test', verified: true },
+        version: 1,
+        user: { id: alice.subject, email: 'alice@example.test', anonymous: false },
         expiresAt: Date.now() + 60_000
       })
     );
@@ -149,7 +151,7 @@ describe('工作台库按账号隔离（ADMIN-US-222）', () => {
     } finally {
       await database.destroy();
       localStorage.removeItem('admin-collaboration-config:/collaboration-api');
-      localStorage.removeItem('admin-collaboration-grant:/collaboration-api');
+      localStorage.removeItem('admin-collaboration-session:/collaboration-api:identity');
     }
   });
 });

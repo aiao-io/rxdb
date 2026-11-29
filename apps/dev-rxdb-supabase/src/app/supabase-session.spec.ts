@@ -33,6 +33,7 @@ const snapshotOf = (user: SupabaseSessionSnapshot['user']): SupabaseSessionSnaps
   identity: { scope: 'http://localhost:55000', subject: user?.id ?? RXDB_ANONYMOUS_SUBJECT },
   user,
   online: true,
+  expiresAt: user ? Date.now() + 3_600_000 : null,
   generation: 1
 });
 

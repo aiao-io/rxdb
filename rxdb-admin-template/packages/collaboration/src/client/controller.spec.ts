@@ -214,7 +214,7 @@ describe('session verification and access recovery', () => {
     const { controller, auth } = await initialized();
     expect(auth.getUser).toHaveBeenCalledWith('access');
     expect(controller.workspaces).toHaveLength(1);
-    expect(JSON.parse(localStorage.getItem('admin-collaboration-grant:/test')!).user.id).toBe('alice');
+    expect(JSON.parse(localStorage.getItem('admin-collaboration-session:/test:identity')!).user.id).toBe('alice');
     await controller.sendCode('alice@example.test');
     expect(auth.signInWithOtp).toHaveBeenCalledWith({
       email: 'alice@example.test',
@@ -224,7 +224,7 @@ describe('session verification and access recovery', () => {
     expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'alice@example.test', token: '123456', type: 'email' });
     await controller.logout();
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
-    expect(localStorage.getItem('admin-collaboration-grant:/test')).toBeNull();
+    expect(localStorage.getItem('admin-collaboration-session:/test:identity')).toBeNull();
   });
   it('keeps token refresh enabled after an offline cold start and refreshes on reconnect', async () => {
     vi.mocked(createClient).mockClear();
@@ -323,8 +323,8 @@ describe('session verification and access recovery', () => {
     expect(exchange).not.toHaveBeenCalled();
     await cold.refresh();
     expect(cold.online).toBe(false);
-    const grant = JSON.parse(localStorage.getItem('admin-collaboration-grant:/test')!);
-    localStorage.setItem('admin-collaboration-grant:/test', JSON.stringify({ ...grant, expiresAt: 1 }));
+    const grant = JSON.parse(localStorage.getItem('admin-collaboration-session:/test:identity')!);
+    localStorage.setItem('admin-collaboration-session:/test:identity', JSON.stringify({ ...grant, expiresAt: 1 }));
     const expired = new CollaborationController('/test', databases.open, new TaskLedger(storage));
     controllers.push(expired);
     await expect(expired.initialize()).rejects.toMatchObject({ code: 'locked' });
