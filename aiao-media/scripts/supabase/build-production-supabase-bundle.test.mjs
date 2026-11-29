@@ -26,7 +26,7 @@ const managedDdl = [
 ].map(pattern => new RegExp(pattern, 'gi'));
 const withoutComments = sql => sql.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--.*$/gm, '');
 
-/** 只带初始化包所依赖托管对象（auth.users / auth.uid、storage 目录）的空 Supabase 项目。 */
+/** 只带初始化包所依赖的 Auth、Realtime 和 Storage 托管对象的空 Supabase 项目。 */
 async function supabaseProject() {
   const db = await PGlite.create();
   await db.exec(`
@@ -38,9 +38,17 @@ async function supabaseProject() {
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
       SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
     $$;
+    CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$
+      SELECT current_setting('role', true)
+    $$;
     GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
-    GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
+    GRANT EXECUTE ON FUNCTION auth.uid(), auth.role() TO anon, authenticated, service_role;
     GRANT ALL ON auth.users TO service_role;
+    CREATE SCHEMA realtime;
+    CREATE TABLE realtime.messages (extension text, topic text);
+    ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
+    GRANT USAGE ON SCHEMA realtime TO authenticated;
+    GRANT SELECT ON realtime.messages TO authenticated;
     CREATE SCHEMA storage;
     CREATE TABLE storage.buckets (id text PRIMARY KEY, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
     CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text, name text, owner uuid, metadata jsonb);

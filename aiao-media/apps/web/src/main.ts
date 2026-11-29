@@ -1,10 +1,13 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
 import { prepareInstallation } from './app/installation';
-import { LocalImageMvp } from './app/local-image-mvp';
 
 prepareInstallation()
   .then(async ready => {
-    if (ready) await bootstrapApplication(LocalImageMvp, appConfig);
+    if (!ready) return;
+    const [{ bootstrapApplication }, { appConfig }, { LocalImageMvp }] = await Promise.all([
+      import('@angular/platform-browser'),
+      import('./app/app.config'),
+      import('./app/local-image-mvp')
+    ]);
+    await bootstrapApplication(LocalImageMvp, appConfig);
   })
   .catch(err => console.error(err));

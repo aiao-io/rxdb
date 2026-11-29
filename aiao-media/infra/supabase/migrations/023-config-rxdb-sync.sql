@@ -132,6 +132,17 @@ CREATE POLICY media_config_changes ON public.rxdb_change FOR SELECT TO authentic
   AND media_private.owns_workspace(media_private.change_workspace("afterData", "beforeData"))
 );
 
+DROP POLICY IF EXISTS media_config_changes_scope ON public.rxdb_change;
+CREATE POLICY media_config_changes_scope ON public.rxdb_change AS RESTRICTIVE FOR SELECT TO authenticated USING (
+  namespace <> 'public'
+  OR entity NOT IN ('MediaPromptTemplate', 'MediaProviderPolicy', 'MediaPlatformModel')
+  OR (
+    "branchId" = 'main'
+    AND public.media_admin_authorized()
+    AND media_private.owns_workspace(media_private.change_workspace("afterData", "beforeData"))
+  )
+);
+
 -- 3. 领域提交投影（查询缓存，服务端推进状态） ---------------------------------------
 
 CREATE TABLE IF NOT EXISTS public.media_config_projection_commits (

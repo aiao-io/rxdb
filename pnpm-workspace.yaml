@@ -1,21 +1,16 @@
 packages:
-  - 'packages/*'
-  - 'apps/*'
-  # 产品根目录（多个 Nx 应用组成一个产品，见 requirements/application-governance.md)
-  - 'aiao-model-design/apps/*'
-  - 'aiao-model-design/packages/*'
-  - 'aiao-media'
-  - 'aiao-media/apps/*'
-  - 'aiao-media/packages/*'
-  # modules/ 其余成员只靠 tsconfig paths 被消费，不必进 workspace；orbit 与 recipes-domain 是例外：
-  # orbit 给 Docusaurus 的 webpack 走 node_modules 软链；recipes-domain 给 dev-rxdb-http-server
-  # 的 Node 类型剥离直跑（`node src/main.ts` 不认 tsconfig paths，只能顺着 node_modules 找 dist）。
-  - 'modules/orbit'
-  - 'modules/recipes-domain'
-  - 'website'
-  - 'benchmarks'
+  - packages/*
+  - apps/*
+  - aiao-model-design/apps/*
+  - aiao-model-design/packages/*
+  - aiao-media
+  - aiao-media/apps/*
+  - aiao-media/packages/*
+  - modules/orbit
+  - modules/recipes-domain
+  - website
+  - benchmarks
 allowBuilds:
-  # trigger.dev CLI 的 depot：安装脚本下载云端远程构建器，自建实例在本机 Docker 构建，用不到
   '@depot/cli': false
   '@parcel/watcher': true
   '@swc/core': true
@@ -32,16 +27,9 @@ allowBuilds:
   postman-code-generators: false
   sharp: true
   unrs-resolver: true
-  # wrangler 的 workerd：安装脚本只是校验 / 回退下载平台二进制，二进制由可选依赖 @cloudflare/workerd-<平台> 提供
   workerd: false
-
 autoInstallPeers: true
 enablePrePostScripts: true
-# pnpm 11+ 默认给安装加 24 小时「发布年龄」门槛：锁文件里出现发布不满 24h 的版本
-# 就拒绝安装（含 --frozen-lockfile 的 CI）。本仓库按固定节奏做安全升级，刚刷新的
-# 锁文件必然含新发布版本（caniuse-lite 这类每日发布的传递依赖更无法避免），
-# 门槛只会让升级 PR 的 CI 恒红。供应链完整性由 scripts/audit/ 的 wa-sqlite 钉死、
-# 工作区补丁审计与 action pin 审计兜底，这里显式关掉年龄门槛（0 = 不设门槛）。
 minimumReleaseAge: 0
 gitShallowHosts:
   - github.com
@@ -49,9 +37,6 @@ gitShallowHosts:
   - bitbucket.org
 overrides:
   '@babel/core@7': ^7.29.7
-  # 0.5.15 把 Emscripten FS 移出 JS 产物（懒加载 artifact），rxdb-adapter-pglite 的
-  # 恢复/清理链路依赖 `Module.FS.filesystems.IDBFS` 直接失效（40+ 用例崩溃）。钉在 0.5.12，
-  # 升 0.5.16+ 前先让适配器适配新的 FS 生命周期。
   '@electric-sql/pglite': 0.5.12
   '@angular/cdk': 22.2.6
   '@angular/common': 22.2.4
@@ -66,9 +51,9 @@ overrides:
   '@jimp/core>phin': ^3.7.1
   '@jimp/jpeg>jpeg-js': ^0.4.4
   miniprogram-automator>debug: ^4.4.3
-  '@lucide/angular': 1.77.0
+  '@lucide/angular': 1.82.0
   '@prisma/config@6>deepmerge-ts': ^8.0.0
-  'trigger.dev>zod': ^4.6.7
+  trigger.dev>zod: ^4.6.7
   '@tarojs/helper>esbuild': ^0.25.12
   '@tarojs/plugin-doctor>glob': ^10.5.0
   '@tarojs/plugin-framework-react>vite': 6.4.4
@@ -116,17 +101,13 @@ overrides:
   typescript: 6.0.3
   undici@7: ^7.29.1
   vitest: 4.1.11
-  # aiao-model-design 的 Trigger.dev SDK 把 @opentelemetry/api 带进依赖图后，根上 vitest 与
-  # supabase-js 的可选 peer 会解析到它，vitest 分裂成两份：根目录的 @vitest/browser-playwright
-  # 等工具链接带 otel 的那份，各包自己的 vitest 是另一份，vite.config 里 defineConfig 与
-  # playwright() 的类型对不上（TS2769）。两者都不用 OTel，去掉这条可选 peer，保持一份 vitest。
   vitest>@opentelemetry/api: '-'
   '@supabase/supabase-js>@opentelemetry/api': '-'
   vue: ^3.5.43
   yaml@1: ^1.10.3
 patchedDependencies:
   '@easyops-cn/docusaurus-search-local@0.55.3': patches/@easyops-cn__docusaurus-search-local@0.55.3.patch
-  '@tarojs/vite-runner@4.3.2': patches/@tarojs__vite-runner@4.3.2.patch
+  '@tarojs/vite-runner@4.3.3': patches/@tarojs__vite-runner@4.3.3.patch
   typescript@6.0.3: patches/typescript@6.0.3.patch
 peerDependencyRules:
   allowedVersions:
