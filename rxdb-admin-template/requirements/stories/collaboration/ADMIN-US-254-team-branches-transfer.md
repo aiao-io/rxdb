@@ -6,7 +6,7 @@ priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29
 updated: 2026-11-29
-tags: [admin, branch, team, presence, collaboration]
+tags: [admin, branch, team, transfer, presence, collaboration]
 dependsOn: [ADMIN-US-253, ADMIN-US-215]
 capabilities: []
 ---
@@ -15,59 +15,145 @@ capabilities: []
 
 ## 作为/我想要/以便
 
-**作为** 团队成员
-**我想要** 看到同事进行中的分支和它改了什么，有人离开时能把分支交接出去
-**以便** 工作不会卡在一个人身上
+**作为** 团队空间的成员（含只读成员）、分支的所有者与管理员
+**我想要** 看到同事已推送的分支和它改了什么；有人换岗或离开时，把他的分支交给另一个人继续
+**以便** 不重复改同一批数据，工作也不会卡在一个人身上
 
 ## 背景
 
 - 交付阶段：阶段 5，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。
-- 承接的旧验收：ADMIN-US-215 AC#1（位置信息增加所在分支）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。
+- 承接的旧验收：ADMIN-US-215 AC#1（位置信息增加所在分支）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。另承接 [ADMIN-US-224](ADMIN-US-224-team-database-standard-grants.md) Out of Scope 里「非作者以只读方式打开别人的任务分支，另起故事评估」；它不是 AC，不加接替注记。
+- 现状（看不到同事的分支）：服务端读面早已对全体有查看权的成员开放他人分支，界面却只列本人的。协作包（`rxdb-admin-template/packages/collaboration/src/`，本节路径同此前缀）里，只读投影 `admin_tasks` 与读取函数 `admin_commit_exchange()`、`admin_commit_changes()` 的条件都只有 `can_read`（迁移 `202611170004_supabase_native.sql`、`202611180002_exchange_commits.sql`）；`reader.ts` 的 `team()` 却以「所有者是本人」读任务，`client/workspace-view.ts` 的 `tasksPanel()` 再过滤一次，`model.ts` 的 `Task` 注释仍写「成员私有的工作分支」。D-24 把两边统一成：分支一经推送，有查看权的成员可读，并在界面明示。
+- 现状（交不出去）：所有者在登记时写死。`server/tasks.ts` 建任务时记 `ownerId`，`server/state-changes.ts` 不允许它变化，`server/access.ts` 的 `editTask()` 只认所有者。成员被移出后（`server/membership.ts` 的 `member` 命令只改成员行），他名下的分支没有人能推送、撤回或送审，也没有人被告知。
+- 现状（审核资格与在线位置）：不能审核的只有变更请求作者（`server/governance.ts` 的 `review()`、`approval.ts` 的 `validApproval()`、`client/pr-view.ts` 的 `canReview` 同一口径）；所有者可以变化之后，这条挡不住「把分支移交给已批准的人」。在线成员只上报正在查看的变更请求与记录（`model.ts` 的 `Presence`、`client/workspace-feed.ts` 的 `view()`、`client/chrome.ts` 的 `presence()`），看不出同事在哪条分支上。
+- 规则依据：[共享契约的下一版规则](../../collaboration-contract.md#下一版规则)中的 C09（所有者唯一、移交、成员离开后的遗留、可见性）、C05 修订第 ① 项（审核资格排除的三类人，归属本故事）、C07 的待办入口分工（移交与遗留进通知；影响本机未推送修改的进「需要处理」）；[D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-19（合并权不被便捷入口放宽）与 D-24。[ADMIN-US-209](ADMIN-US-209-review-approval.md) 的 AC 全部保留，本故事只收紧资格、不放宽任何一条。
 
 ## 范围边界
 
 ### In Scope
 
-- 「团队分支」列表与查看改动
-- 分支移交
-- 成员离开时的遗留处置
-- 在线成员显示所在分支
-- 移交后的审核资格
+- 「分支」页的「团队分支」分区：同事已推送、审核中的分支，带所有者、状态、领先与落后的版本数、最近推送时间、关联的变更请求
+- 查看改动：按实体、记录、字段列出改前与改后，并列出这条分支的版本；只读
+- 「已归档」分区的「全部成员」筛选：同事已归档、已合并的分支只读可见
+- 移交：所有者或管理员把已推送的分支交给另一名有编辑权的成员；留审计并通知
+- 移交之后：新所有者在自己的设备上载入并继续；原所有者不能再推送，其设备上未推送修改的出路
+- 带着进行中的变更请求移交：变更请求仍是同一条，改由当前所有者管理
+- 审核资格收紧：变更请求作者、分支当前与历任所有者、来源分支上任一版本的作者都不能审核；界面与服务端同一份规则
+- 成员退出或被移出之后：管理员收到通知，写明遗留的分支数与变更请求数，可逐条移交或关闭（退出时的通知已由 ADMIN-US-244 交付，本故事补上被移出的情形与通知上的动作）
+- 在线成员的位置增加所在分支
+- 离线与结果不确定时的呈现
 
 ### Out of Scope
 
-- 多人共写同一条分支
-- 私有分支开关
-- 基于同事的分支新建分支
+- 分支页的框架、「我的分支」与我自己分支的改名、归档、恢复、删除（[ADMIN-US-253](ADMIN-US-253-branch-management.md)）
+- 多人共写同一条分支：不支持，一条分支只有一名所有者（C09）
+- 私有分支开关：不做（D-24）
+- 以同事的分支为起点新建分支：不支持，起点必须在主干第一父链上（C09）
+- 把同事的分支载入本机、在实体页里浏览它的数据：不在本轮；查看改动只读云端的差异
+- 管理员直接归档或删除别人的分支：不提供，先移交给自己再处置（C09：归档与删除只有所有者能触发）
+- 移交需要接收方确认：不做，移交即生效，接收方不想要可以再移交
+- 接替时把原分支的历任所有者并入新分支（[ADMIN-US-256](ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257](ADMIN-US-257-succeed-reviewed-branch-with-trace.md) 在登记接替时完成）；本故事交付名单本身与判定
+- 通知铃铛与在线成员进入顶栏（[ADMIN-US-265](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)）；本故事的通知进现有通知列表，在线成员仍在变更请求页的页眉
+- 通知表的类型列与可空的变更请求列（[ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md) 的迁移）；成员退出的入口与退出时给管理员的通知（[ADMIN-US-244](ADMIN-US-244-self-serve-team-space-lifecycle.md)）；移出成员的界面与确认框里的数量（[ADMIN-US-241](ADMIN-US-241-role-presets-member-management.md)）
+- 批准归入阶段、批准并合并与合并条件清单的布局（[ADMIN-US-263](ADMIN-US-263-single-screen-review-merge-checklist.md)）；本故事只保证被排除的人不计入
+- 审计条目的可读文案（[ADMIN-US-259](ADMIN-US-259-space-audit-log.md)）
+
+### 前置的平台能力
+
+- 不依赖平台新能力。新所有者载入分支沿用今天跨设备续作的路径：`workingTree.createBranchFromCommit()` 在分支起点建本机分支，`importCommits()` 导入它的云端版本（[US-319](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)，`client/team-tasks.ts` 的 `createTaskBranch()`）。在线位置沿用 Supabase Realtime Presence。
 
 ## 验收标准
 
-| #   | 前置条件             | 操作                                                   | 预期结果                                                                         | 状态 |
-| --- | -------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------- | ---- |
-| 1   | 同事已推送一条分支   | 打开「团队分支」并点查看改动                           | 看到名称、所有者、状态、领先与落后；改动按实体、记录、字段列出，没有编辑入口     | ⬜   |
-| 2   | 所有者或管理员       | 把分支移交给另一名有编辑权的成员；再试移交给无编辑权者 | 前者成功，新所有者可拉取后继续，原所有者不能再推送，写入审计并通知双方；后者被拒 | ⬜   |
-| 3   | 分支移交后已送审     | 原所有者或任一版本作者尝试批准                         | 界面无入口，服务端拒绝                                                           | ⬜   |
-| 4   | 成员退出或被移出空间 | 管理员查看通知                                         | 写明其名下的分支数与进行中的变更请求数，可一键移交或关闭                         | ⬜   |
-| 5   | 多名成员在线         | 展开在线成员                                           | 显示各成员所在的分支或正在查看的变更请求                                         | ⬜   |
-| 6   | 三端                 | 运行同一份用例                                         | 结果一致                                                                         | ⬜   |
+| #   | 前置条件                                                                                                                                                                                | 操作                                                                                                                                                                                  | 预期结果                                                                                                                                                                                                                                                                                                                                                                    | 状态 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 我是只读成员。同事甲名下有：已推送的分支 P（2 个版本，修改 1 条记录的两个字段、新增 1 条、删除 1 条）、审核中的分支 Q、仅在其设备的分支 R、已归档的分支 S；空间里另有直接推送产生的记录 | 打开「分支」页的「团队分支」分区；对 P 点「查看改动」；把「已归档」分区的筛选切到「全部成员」                                                                                         | 「团队分支」列出 P 与 Q：名称、所有者、状态、领先与落后的版本数、最近推送时间、关联的变更请求；R、S、隐式分支与我自己的分支不在其中。P 的改动按实体、记录、字段列出改前与改后，共 3 条记录，并列出它 2 个版本的说明、作者与时间；面板里没有编辑、切换、推送与移交入口。切换筛选后 S 出现在「已归档」，只读                                                                  | ⬜   |
+| 2   | 甲名下有已推送的分支 P，甲的设备上 P 没有未推送修改；乙是编辑者，丙是管理员                                                                                                             | 甲把 P 移交给乙；之后丙把 P 从乙移交回甲。每次移交后，新所有者在自己的设备上切到 P、编辑并推送；原所有者绕过界面向 P 上传                                                             | 每次移交后 P 的名称、状态、版本与起点不变。新所有者不刷新即在「我的分支」与顶栏下拉看到 P，标明移交自谁；此设备还没有它时标「未取回」，切到 P 时先取回它的云端版本，之后编辑并推送成功。原所有者处 P 移到「团队分支」，推送入口停用并写明原因，直接上传被服务端拒绝。审计每次各一条，写明原所有者、新所有者与操作者。新所有者收到一条通知；由管理员移交时原所有者也收到一条 | ⬜   |
+| 3   | P 已推送，所有者是甲。空间里有只读成员、审核者、另一名编辑者丁，以及一个不是成员的账号；另有一条已合并的分支 M                                                                          | 甲打开移交对话框查看可选成员；绕过界面把 P 移交给只读成员、审核者、非成员与甲自己；丁（不是所有者，也不是管理员）绕过界面把 P 移交给自己；甲绕过界面移交 M                            | 对话框只列出有编辑权的其他成员。每一次直接调用都被服务端拒绝并给出原因；P 与 M 的所有者不变，审计里没有移交记录                                                                                                                                                                                                                                                             | ⬜   |
+| 4   | 甲的设备停在 P 上，有 2 项未推送修改，并开着同一空间的第二个标签页；分两个场景：甲在线；甲离线，之后联网                                                                                | 管理员把 P 移交给乙；甲不刷新，查看顶栏、上下文条与同步中心；随后在条目上选「另存为新分支」                                                                                           | 两个场景结果相同：甲仍停在 P，没有被切走，2 项修改都在。上下文条写明 P 已移交给乙、此后的修改不能推送到它；推送停用并读出原因。「需要处理」新增一条，写明分支名、新所有者与 2 项修改，出路为「另存为新分支」与「放弃修改」，两个标签页显示相同；这次移交不再计入甲的未读通知。另存后 2 项修改在甲名下的一条新分支上，条目消失；P 在云端的版本与所有者不变                   | ⬜   |
+| 5   | 需要审核的空间。Q 审核中，由甲创建并推送；乙有编辑权与审核权，已批准当前的合并预览，审批进度已满足；戊是与 Q 无关的审核者                                                               | 甲把 Q 移交给乙，此后没有新的推送。依次：查看变更请求页的审批进度；有合并权的成员绕过界面直接调用合并命令；甲、乙分别尝试批准，并各自绕过界面直接调用批准命令；乙撤回后再送审；戊批准 | 移交后变更请求仍是同一条，讨论与审核历史保留。乙此前的批准立即不再计入，审批进度显示还差一名合格审核者，合并的直接调用被服务端拒绝，主干不变。甲、乙的页面没有批准入口并写明原因，两人的直接调用都被拒绝。乙作为当前所有者可以撤回与送审，甲不能。戊批准后计入，变更请求可以合并                                                                                            | ⬜   |
+| 6   | 成员己名下有 2 条已推送的分支与 1 条审核中的分支（带 1 条进行中的变更请求）；空间里有两名管理员与一名编辑者。分两个场景：管理员把己移出空间；己自己退出                                 | 两名管理员与编辑者各自查看通知；一名管理员在通知上把其中一条分支移交给编辑者，并关闭那条变更请求                                                                                      | 两个场景结果相同：两名管理员各收到一条通知，写明己、他名下 3 条进行中的分支与 1 条进行中的变更请求，可逐条移交或关闭；编辑者收不到。处置之前这些分支与变更请求保持原状，没有被删除、归档或关闭，所有者显示为已离开的成员。移交的那条出现在编辑者的「我的分支」；变更请求关闭后它所在的分支回到「已推送」。通知里没有任何记录内容                                            | ⬜   |
+| 7   | 甲、乙、丙与我同时在线：甲在已推送的分支 P 上；乙在查看某条变更请求；丙在一条仅在其设备的分支上                                                                                         | 我展开在线成员；甲随后切到另一条已推送的分支并给它改名；甲关闭页面                                                                                                                    | 甲显示所在分支的名称，乙显示正在查看的变更请求，丙不显示分支名。甲切换与改名后我不刷新即看到新的分支与新名称；甲关闭页面后从列表消失。位置只是提示：我对甲的分支仍没有编辑与推送入口                                                                                                                                                                                        | ⬜   |
+| 8   | 设备离线；随后联网，但移交请求的响应丢失                                                                                                                                                | 离线时打开「团队分支」并聚焦移交入口；联网后发起移交，响应丢失后重试                                                                                                                  | 离线时分区写明需要联网才能刷新；离线前读到的行保留并标明读取时间，从未读到过则只有这句说明。移交入口保留、可聚焦并读出原因，不发出云端请求。响应丢失后界面不显示成功；重试后所有者只变化一次，审计与通知各只有一条                                                                                                                                                          | ⬜   |
+| 9   | 三端（Angular / React / Vue），三个账号                                                                                                                                                 | 运行同一份团队分支与移交用例                                                                                                                                                          | 分区、列、状态词、停用原因、testid 与结果一致；任一端缺入口即失败                                                                                                                                                                                                                                                                                                           | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
 
+## 交付阶段
+
+1. 只读部分：「团队分支」分区、查看改动、「已归档」的全部成员筛选、在线位置。不含迁移与新命令。对应 AC#1、AC#7。
+2. 移交与审核资格：一份迁移、一条命令，以及原所有者、新所有者两侧的本机处理。对应 AC#2～AC#5、AC#8。
+3. 成员离开后的遗留：被移出时的通知与通知上的移交、关闭动作；依赖 ADMIN-US-233 的通知类型列与 ADMIN-US-244 的退出通知。对应 AC#6。
+
+三步可以分开合入；全部 AC 通过后故事才标 Done。
+
 ## 技术笔记
 
-- 服务端：命令：分支移交
-- 服务端：审核资格排除分支当前与历任所有者及来源版本作者，服务端与 approval.ts 同步
-- 服务端：Presence 载荷增加所在分支
+未带前缀的路径相对协作包源码 `rxdb-admin-template/packages/collaboration/src/`；以 `packages/`、`apps/`、`rxdb-admin-template/` 开头的是仓库根路径。服务端代码里分支仍叫 task。
+
+- **团队分支的读取**。不新增读面：`admin_tasks` 已对有查看权的成员返回全部分支。在 ADMIN-US-253 的列表读取上增加「所有者不是本人、未删除、未归档、不是隐式分支」的窗口，领先、落后与关联的变更请求用同一个概览读取函数。仅在其设备的分支云端没有登记，自然读不到。离线时不发读取请求，分区显示离线说明；本次会话里读到过的行保留并标明读取时间，不落盘。
+- **查看改动**。全部读云端，不把同事的分支导入本机：沿分支起点到云端分支头取版本链（`admin_commit_path()`）与各版本的改动（`admin_commit_changes()`），用 `derive.ts` 的 `sharedRecordsAt()`、`taskRecordsAt()` 只取改动到的记录在起点与分支头的内容，再用 `changes.ts` 的 `diffRecords()` 得出逐字段差异（这段「分支净改动」与 ADMIN-US-253 共用，先交付的故事实现）。渲染用 `client/diff-table.ts` 的 `changeTable()`；[ADMIN-US-255](ADMIN-US-255-readable-diff-conflict-resolution.md) 交付后它输出记录显示名与字段标签，本故事不另写差异渲染。版本列表用现有的 `reader.history()`。成本只与这条分支自己的版本数和改动量有关。
+- **服务端：移交命令**（`server/input.ts`、`model.ts`、`server/tasks.ts`、`server/scope.ts`）。字段：分支标识、新所有者、预期的状态修订号。裁决：调用者是当前所有者且有 `edit`，或持有 `manage`；新所有者是有效成员、同时有 `read` 与 `edit`，且不是当前所有者；分支未删除、未合并、未被接替（已归档的可以移交，状态不变）。写回 ADMIN-US-253 的状态行：所有者换人，并把新所有者追加进历任所有者。锁顺序与 ADMIN-US-253 的四条命令相同（治理行共享锁 → 任务引用行 `FOR UPDATE` → 名下的变更请求 → 状态行），移交因此与同一分支的上传、建变更请求串行。命令结果带原所有者与新所有者，审计自足。
+- **所有权换人之后跟着改的判定**。`server/access.ts` 的 `editTask()` 读当前所有者（上传、建变更请求随之只认新所有者）。`managePr()` 今天是「变更请求作者且有 `edit`，或有 `merge`」：改为「来源分支的当前所有者且有 `edit`，或有 `merge`」，否则新所有者撤回不了、也重新生成不了合并预览；变更请求的作者字段不改，审计仍能追到原作者。`client/pr-view.ts` 的 `canManage` 同步。移交时把新所有者加进该分支进行中变更请求的订阅者，他才收得到审核与评论通知。`server/tasks.ts` 的 `fork()`（另存）今天要求调用者是原分支所有者：放宽为当前或历任所有者，原所有者才能把未推送修改另存出去；`taskPlan()` 与 `server/engine.ts` 的 `receipt()` 里对 `fork` 的同一处校验一并改。
+- **审核资格（C05 修订第 ① 项）**。不合格的人是三类之并：变更请求作者；该分支（含它接替的各条原分支）的当前与历任所有者；来源分支上任一版本的作者。后两类记在状态行的两份名单里：历任所有者在移交时追加；版本作者在上传时追加调用者，另存时并入原分支的名单（另存出来的分支带着原分支的版本）。迁移为存量分支回填：历任所有者取任务行的所有者，版本作者沿分支头到起点的第一父链取各版本的作者。名单经 `admin_tasks` 一并读出，浏览器与服务端因此用同一份数据。`approval.ts` 的 `validApproval()` 增加「审核者不在名单内」，`server/governance.ts` 的 `review()` 以同一份名单拒绝，`client/pr-view.ts` 的 `canReview` 与 `reader.ts` 的 `prDetail()` 传入同一份；已有批准不改写，只是不再计入。接替登记时把原分支的两份名单并入新分支，由 ADMIN-US-256、ADMIN-US-257 完成。
+- **原所有者一侧**。移交经 `tasks` 类通知与重连后的重读到达，当前位置不被切走（C07）。此设备上这条分支还有未推送修改时，派生一条「需要处理」（新类型，登记进 ADMIN-US-232 的 `client/attention.ts`；判定是「本机记录里有未推送项数，而云端所有者不是我」，各标签页各自算出）；条目存在期间，这次移交的通知从本设备的未读数里扣除，做法同 ADMIN-US-233。「另存为新分支」走现有的 `fork` 命令（`controller.fork()` → `TeamTasks.forkPlan()` / `adoptFork()`）；「放弃修改」是本机放弃后清掉分支副本。没有未推送修改且不是当前分支时，直接清掉本机副本（ADMIN-US-253 的清理入口）。
+- **新所有者一侧**。分支出现在「我的分支」与顶栏下拉，此设备没有它时标「未取回」。切到它时取回，走 ADMIN-US-249 的「取回此设备没有的分支」（`TeamTasks.prepare()` → `createTaskBranch()`：在起点建本机分支、导入云端版本，版本标识与作者与云端一致）；所有者校验读的是云端当前所有者，移交后自然通过。需要下载，离线时该项停用。
+- **通知**。分支移交是新类型：收件人是新所有者；操作者不是原所有者时原所有者也收到；不通知操作者自己。成员离开后的遗留沿用 ADMIN-US-244 为退出交付的类别：收件人是全部持有 `manage` 的有效成员，含执行移出的管理员本人（这是待办，不是告知）；本故事让 `server/membership.ts` 的 `member` 命令在成员失去 `read` 或被停用时写同一类别，名下没有进行中的分支与变更请求时不写。两类通知的详情只有分支标识、成员标识与数量（遗留通知另带离开者的邮箱，原因见下一条），不含记录内容。数量口径两处相同：进行中的分支是未删除、未归档、未合并、未被接替的已登记分支；进行中的变更请求是草稿或待审核的。ADMIN-US-241 移除确认框里的数量同步到这个口径（它在阶段 3 按所有者数全部任务行，那时还没有状态）。通知行的类型列、详情列与可空的变更请求列由 ADMIN-US-233 的迁移交付，本故事不改表结构；`client/notifications-view.ts` 增加移交通知的渲染，并给遗留通知加上行内的移交与关闭动作。「关闭变更请求」是现有的 `pr_state` 命令，要求 `merge`；持有 `manage` 而没有 `merge` 的自定义角色看到的是停用的入口与原因。
+- **已离开成员的名字**。`admin_members` 只返回有效成员，`client/format.ts` 的 `personName()` 对不在列表里的人回落到短标识。分支列表里的所有者显示为「已离开的成员」加短标识；遗留通知只发给管理员，详情里带上离开者当时的邮箱。
+- **在线位置**。`model.ts` 的 `Presence` 增加分支标识；`client/workspace-feed.ts` 的 `view()` 与 `sessionsOf()` 带上并校验它；内核在切换分支、首次推送登记之后上报。只上报云端已登记的分支：仅在此设备的分支上报空值，名称不出现在载荷里（C09：对其他成员不可见）。显示端用自己读到的分支列表把标识换成名称，读不到的不显示；`client/chrome.ts` 的 `location()` 按「正在查看的变更请求、所在分支、在线」的先后取一条。位置由客户端自报，只作提示，不参与任何授权（ADMIN-US-215 AC#5 保留）。
+- **结果不确定与离线**。移交走 ADMIN-US-232 的待确认记录，重试复用同一幂等键；离线时内核先判在线，入口停用并写明原因。
+- **功能权限表**。在 [ADMIN-US-242](ADMIN-US-242-role-based-visibility.md) 的 `space-features.ts` 里登记：「团队分支」分区与查看改动需要 `read`；移交需要 `edit` 或 `manage`（两组任一满足），无权时隐藏，对应移交命令并带负例标题（AC#3）。「有 `edit` 时必须是所有者」由页面按行判定。
+- **三端对称**。分区、查看改动面板、移交对话框、通知行都是协作包里的一份原生 DOM，挂在 ADMIN-US-253 的分支页与现有通知列表里，三端不各写一份。testid：分区 `branches-team`，行沿用 `branch-row`（多一个 `data-owner-id`），行内动作 `branch-row-transfer`，对话框 `branch-transfer-dialog`，在线成员沿用 `presence`（每行多一个 `data-branch-id`）；登记进 ADMIN-US-227 的契约。文案进 `messages.ts` 的词条目录。
 
 ## 实现文件
 
-- 待实现时登记。
+- `rxdb-admin-template/supabase/migrations/`（新增一份迁移）—— 状态行增加历任所有者与版本作者两份名单并回填存量；`admin_tasks` 末尾追加这两列
+- `rxdb-admin-template/deploy/migrations.json` —— 登记新迁移的回滚说明
+- `rxdb-admin-template/packages/collaboration/src/model.ts` —— `Task` 增加两份名单；`Command` 增加移交；`Presence` 增加分支标识；通知类型增加分支移交
+- `rxdb-admin-template/packages/collaboration/src/server/input.ts` —— 移交命令的字段校验
+- `rxdb-admin-template/packages/collaboration/src/server/tasks.ts` —— 移交的裁决与移交通知；上传与另存时维护版本作者名单；`fork()` 与 `taskPlan()` 接受历任所有者
+- `rxdb-admin-template/packages/collaboration/src/server/access.ts` —— `managePr()` 改认来源分支的当前所有者
+- `rxdb-admin-template/packages/collaboration/src/server/scope.ts` —— 移交的加载与加锁顺序
+- `rxdb-admin-template/packages/collaboration/src/server/governance.ts` —— `review()` 按名单拒绝
+- `rxdb-admin-template/packages/collaboration/src/approval.ts` —— `validApproval()` 与 `stageProgress()` 接受不合格名单
+- `rxdb-admin-template/packages/collaboration/src/server/membership.ts` —— 成员被移出（失去查看权或停用）时写遗留通知，类别与数量口径同 ADMIN-US-244 的退出通知
+- `rxdb-admin-template/packages/collaboration/src/server/engine.ts` —— `receipt()` 对另存的所有者校验同步放宽
+- `rxdb-admin-template/packages/collaboration/src/server/pg-workspace.ts` —— 状态行两份名单的读写；移交时更新变更请求的订阅者
+- `rxdb-admin-template/packages/collaboration/src/rows.ts` —— 任务行映射带上两份名单
+- `rxdb-admin-template/packages/collaboration/src/reader.ts` —— 团队分支窗口与「全部成员」的已归档窗口；`prDetail()` 传入不合格名单
+- `rxdb-admin-template/packages/collaboration/src/derive.ts` —— 分支净改动（与 ADMIN-US-253 共用）
+- `rxdb-admin-template/packages/collaboration/src/client/branches-view.ts` —— 「团队分支」分区、查看改动面板、已归档的成员筛选（文件由 ADMIN-US-253 新增）
+- `rxdb-admin-template/packages/collaboration/src/client/branch-transfer.ts`（新增）—— 移交对话框与可选成员的判定
+- `rxdb-admin-template/packages/collaboration/src/client/pr-view.ts` —— `canReview`、`canManage` 按新规则；不能批准时写明原因
+- `rxdb-admin-template/packages/collaboration/src/client/notifications-view.ts` —— 移交通知的渲染；遗留通知行内的移交、关闭动作
+- `rxdb-admin-template/packages/collaboration/src/client/workspace-feed.ts` —— 在线载荷带分支标识
+- `rxdb-admin-template/packages/collaboration/src/client/chrome.ts` —— `location()` 显示所在分支
+- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— 移交的发起；原所有者一侧的条目派生与通知扣除；分支切换后上报位置
+- `rxdb-admin-template/packages/collaboration/src/client/format.ts` —— 已离开成员的显示名
+- `rxdb-admin-template/packages/collaboration/src/client/attention.ts`（ADMIN-US-232 新增）—— 登记「分支已移交，此设备还有未推送修改」的条目类型
+- `rxdb-admin-template/packages/collaboration/src/space-features.ts`（ADMIN-US-242 新增）—— 登记团队分支分区与移交入口
+- `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 分区、对话框、通知、条目与拒绝原因的词条
+- `rxdb-admin-template/packages/collaboration/src/server/engine.spec.ts` —— 移交的授权矩阵；三类人不能审核、已有批准不再计入；遗留通知的收件人与数量
+- `rxdb-admin-template/packages/collaboration/src/server/repository.integration.spec.ts` —— 移交与上传、建变更请求并发时的裁决；名单回填
+- `rxdb-admin-template/packages/collaboration/src/server/read-projections.integration.spec.ts` —— `admin_tasks` 新列对成员、只读成员、被移出成员、跨空间的可见性
+- `rxdb-admin-template/packages/collaboration/src/client/workspace-feed.spec.ts` —— 载荷的校验与只上报已登记分支
+- `rxdb-admin-template/packages/collaboration/src/client/pr-view.spec.ts` —— 批准入口的显隐与原因
+- `rxdb-admin-template/packages/collaboration/e2e/shell/team-branches.spec.ts`（新增）—— 三端同一份浏览器用例；目录由 ADMIN-US-225 建立
+- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 「Presence 显示在线成员与查看位置」用例补所在分支的断言
 
 ## References
 
 - [同步、空间与分支体验重做：方案与实施计划](../../plans/sync-workbench-redesign-tasks.md)
-- [协作共享契约](../../collaboration-contract.md)
+- [协作共享契约](../../collaboration-contract.md#下一版规则)：C09、C05 修订第 ① 项、C07 的待办入口分工
+- [决策 D-14～D-24](../../decisions.md#d-14单一数据通道)：D-19、D-24
+- [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)
 - 前置：[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](ADMIN-US-253-branch-management.md)
 - 前置：[ADMIN-US-215 在线成员与当前查看状态](ADMIN-US-215-presence.md)
+- 相关：[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)（条目框架、待确认记录、另存为新分支）
+- 相关：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（通知类型列、通知扣除的做法）
+- 相关：[ADMIN-US-241 角色预设与成员管理](ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-244 自助创建团队空间与空间生命周期](ADMIN-US-244-self-serve-team-space-lifecycle.md)（移出与退出的入口、退出时的通知）、[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（功能权限表）
+- 相关：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（取回此设备没有的分支）、[ADMIN-US-255 看得懂的差异与冲突处理](ADMIN-US-255-readable-diff-conflict-resolution.md)（差异的呈现）
+- 在本故事之上：[ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257 接替已送审的分支并留痕](ADMIN-US-257-succeed-reviewed-branch-with-trace.md)（接替时并入名单）、[ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)
+- 旧故事：[ADMIN-US-209 数据 PR 审核、批准与要求修改](ADMIN-US-209-review-approval.md)（AC 全部保留，资格只收紧）、[ADMIN-US-207 数据变更 PR 创建与生命周期](ADMIN-US-207-data-pr-lifecycle.md)、[ADMIN-US-224 团队库接入标准 Supabase 适配器：身份核对、成员授权快照与按权限显隐](ADMIN-US-224-team-database-standard-grants.md)（Out of Scope 的查看他人分支）、[ADMIN-US-219 协作读取、实时与身份校验改用 Supabase 原生能力](ADMIN-US-219-supabase-native-read-realtime.md)（Presence 频道）
+- 相关平台能力：[US-319 导入远端提交：保留提交身份并快进分支头](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)（新所有者载入分支）

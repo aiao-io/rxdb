@@ -84,7 +84,7 @@ capabilities: [rxdb:US-306, rxdb:US-320]
 - **最近活动。** 每轮推拉结束、`data-sync-round` 加一的同一时刻追加一条：时间、方向、数量、分支名、结果、可读原因。与本机分支记录存在一起（今天是 `task-ledger.ts` 的 localStorage），按 用户 × 空间 保留最近 20 条，不存任何记录取值；其他标签页经 `storage` 事件读到。失败原因的文案规则见 ADMIN-US-232。
 - **放弃修改。** 沿用 `TeamTasks.discard()` → 平台 `workingTree.discard()`。平台的放弃作用于整棵工作树、不动已存成的版本，所以确认框的条数取工作树条目数，不取 ↑N。平台把一次放弃记成撤销栈上的一步（撤销即取回）；是否向用户提示「可撤销」取决于 ADMIN-US-250 的撤销边界与 ADMIN-US-226 对撤销栈清理的验证结论，结论出来之前确认框按「不可恢复」措辞。
 - **上次未完成上传的版本。** 数据是云端已确认的头之后的本机版本（今天 `TaskView` 的 `unpushed` 与 `uploads`）。「重试」调用内核的推送，按 `PendingUpload.operationId` 原样重发（ADMIN-US-229 的幂等规则）。结果不确定时该行只显示状态并指向「需要处理」里的条目，动作在那里（ADMIN-US-232）：同一件事不出现两个处置入口。
-- **需要处理区块。** 只交付容器：区块的位置、标题与数量、空态，以及条目列表的挂载点；数量读快照的 `attention`，显示在区块标题与开关上，与 ADMIN-US-227 的状态标识是同一个数。条目的数据结构、存储、条目卡片的渲染与登记函数由 ADMIN-US-232 交付；它交付之前 `attention` 为空，区块显示空态。
+- **需要处理区块。** 只交付容器：区块的位置、标题与数量、空态，以及条目列表的挂载点；数量取快照 `attention` 的条目数，显示在区块标题与开关上，与 ADMIN-US-227 的状态标识是同一个数。条目的数据结构、存储、条目卡片的渲染与登记函数由 ADMIN-US-232 交付；它交付之前 `attention` 为空，区块显示空态。
 - **无障碍与 testid。** 面板内不可用的按钮用 `aria-disabled` 加原因，不用原生 `disabled`（`elements.ts` 的 `button()` 今天用原生 `disabled`，不可聚焦）；停用原因取 ADMIN-US-227 的原因表。testid：开关 `sync-center-toggle`（与 demo 同名，ADMIN-US-227 交付）；面板 `sync-center`；区块 `sync-center-identity`、`sync-center-pending`、`sync-center-unfinished`、`sync-center-incoming`、`sync-center-attention`、`sync-center-activity`；按钮 `sync-center-pull`、`sync-center-push`、`sync-center-discard`；行 `sync-center-pending-row`（带 `data-entity`、`data-record-id`）、`sync-center-incoming-row`（带 `data-version-id`）。这些名字并入 ADMIN-US-227 的 testid 契约。
 - 面板的宽窄阈值与 ADMIN-US-227 的顶栏折叠阈值共用一份常量（默认 1024 像素）。新文案全部登记到 `src/messages.ts`（`messages.spec.ts` 强制检查）。不新增服务端命令与迁移，不依赖平台新能力。
 

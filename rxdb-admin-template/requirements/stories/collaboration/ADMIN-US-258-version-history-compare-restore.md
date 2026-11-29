@@ -6,7 +6,7 @@ priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29
 updated: 2026-11-29
-tags: [admin, history, restore, collaboration]
+tags: [admin, history, compare, restore, collaboration]
 dependsOn: [ADMIN-US-213, ADMIN-US-249]
 capabilities: [rxdb:US-307, rxdb:US-320]
 ---
@@ -15,38 +15,63 @@ capabilities: [rxdb:US-307, rxdb:US-320]
 
 ## 作为/我想要/以便
 
-**作为** 想回看或找回旧数据的成员
-**我想要** 查看主干和分支的版本历史，并把旧版本恢复成我的修改
-**以便** 改错了可以回去，而且不破坏历史
+**作为** 想弄清数据怎么变成现在这样、或要找回旧数据的空间成员
+**我想要** 按时间看主干和分支的每个版本改了什么，任选两个版本对比，并把主干某个旧版本的样子恢复成我的修改
+**以便** 改错了能回去，而且历史一行不少，恢复出来的内容照样经过推送与合并
 
 ## 背景
 
 - 交付阶段：阶段 5，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。
-- 承接的旧验收：ADMIN-US-213 AC#7（时间线呈现）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。
+- 承接的旧验收：ADMIN-US-213 AC#7（时间线呈现）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。[ADMIN-US-213](ADMIN-US-213-history-audit-restore.md) AC#4 的落点（恢复另开一条新分支）保留、只改称呼；AC#3（只有查看权不能恢复）、AC#5（恢复出来的内容重新推送、审核、合并）、AC#6（跨空间隔离）继续有效。
+- 现状（时间线）：「历史与审计」分区只列主干。协作包（`rxdb-admin-template/packages/collaboration/src/`，本节路径同此前缀）的 `client/history-view.ts` 的 `historyView()` 每行是版本说明（服务端合并时写成「Merge」加变更请求标题，`server/governance.ts` 的 `mergeCommit()`）、合并人、时间与短标识，看不出来自哪条分支、改了几条记录。分支上的版本只能进到某条变更请求里看（`client/commit-history.ts` 的 `HistoryBranch` 只有主干与某条变更请求两种）。没有任意两个版本的对比。
+- 现状（恢复）：`client/controller.ts` 的 `restoreVersion()` 先向服务端登记一条新任务（`createTask()` 发 `task` 命令），再在它的本机分支上调用平台 `restore()`（`client/team-tasks.ts` 的 `restore()`）。所以恢复必须联网；目标与当前主干相同、或被平台拒绝时，云端也会留下一条空任务，而且今天删不掉。
+- 为什么要变：D-16 之后保存即有分支、首次推送才在云端登记，恢复因此可以是纯本机动作，结果是一条仅在此设备的新分支；C09 规定恢复旧版本只产生一条新分支上的未推送修改，不移动主干头、不删除历史；C08 的功能权限表规定浏览历史需要 read、恢复到某个版本需要 edit。规则见[共享契约的下一版规则](../../collaboration-contract.md#下一版规则)与 [D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-16、D-20。
+- 与相邻故事的分工：审计时间线从这一页拆出去归 [ADMIN-US-259](ADMIN-US-259-space-audit-log.md)。分支页上单条分支的「查看改动」归 [ADMIN-US-253](ADMIN-US-253-branch-management.md)、[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)；本故事的历史页可以切到任一条已推送的分支看它的版本。
 
 ## 范围边界
 
 ### In Scope
 
-- 主干版本时间线
-- 分支版本列表与两版本对比
-- 恢复落在一条新分支
-- 不可恢复时的原因
+- 「历史」页的主干时间线：新的在上；每行有变更请求标题或推送说明、谁合并或推送、来自哪条分支、时间、改了几条记录；直接推送的版本单独标明
+- 展开一个版本：逐字段的改前与改后；只读查看这个版本的完整数据
+- 标出此设备尚未拉取的主干版本
+- 分支的版本列表：把位置从主干切到任一条已推送的分支（我的或同事的，含已归档与已合并的）
+- 两个版本的对比：同一列表里任选两个，按实体、记录、字段呈现净差异
+- 恢复到主干上的某个版本：差异成为一条新分支上的未推送修改；确认框写明会撤销其后几个版本的改动
+- 不能恢复时的原因与出路：尚未拉取、没有可恢复的改动、分支上的版本、数据模式不认识
+- 未保存输入的拦截、多标签页跟随、恢复失败不留半成品
+- 离线：已加载的历史可读，恢复对此设备已有的版本可用
 
 ### Out of Scope
 
-- 改写或删除历史
-- 直接回滚主干
+- 改写或删除历史、直接把主干头移回旧版本：不提供（C06、C09）
+- 只撤销某一个版本的改动而保留其后的版本：平台没有这种操作，不在本轮；恢复是整体回到那个版本的样子
+- 只恢复选中的几条记录：不在本轮；恢复后可以在同步中心查看全部修改并整体放弃（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）
+- 恢复到分支上的版本、从分支上的版本新建分支：不提供（C09：分支的起点必须在主干第一父链上）
+- 审计日志的页面、可读文案与筛选（ADMIN-US-259）；本故事不动现有的审计时间线
+- 分支页上的改名、归档、删除与单条分支的「查看改动」（ADMIN-US-253、ADMIN-US-254）
+- 接替关系的登记与「更新前的历史」的数据（[ADMIN-US-256](ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257](ADMIN-US-257-succeed-reviewed-branch-with-trace.md)）；本故事只在分支的版本列表顶部给出它的入口
+- 恢复之后的推送、送审与合并（ADMIN-US-229、[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)、[ADMIN-US-263](ADMIN-US-263-single-screen-review-merge-checklist.md)）
+- 离线冷启动时读取历史：不做，时间线来自云端
+
+### 前置的平台能力
+
+- 已有并直接使用：`workingTree.restore()` 把业务表恢复成第一父链上某个版本的数据，差异成为未提交改动，不移动分支头（[US-307](../../../../requirements/stories/collaboration/US-307-restore-session.md)、[US-320](../../../../requirements/stories/collaboration/US-320-discard-restore-projection.md)）；`workingTree.createBranchFromCommit()` 在主干历史上的某个版本处建分支（[US-314](../../../../requirements/stories/collaboration/US-314-writable-worktrees.md) 阶段 A）；history 插件的 `switchBranch()`、`removeBranch()` 与 `resetSessionState()`。
+- 不使用 `versionManager.compareBranches()`（平台 US-312）：它对比的是两条本机分支此刻的状态，不是两个版本；同事的分支也不在本机。两个版本的对比读云端的版本链与改动，由协作包推导。
 
 ## 验收标准
 
-| #   | 前置条件                                       | 操作                               | 预期结果                                                                     | 状态 |
-| --- | ---------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------- | ---- |
-| 1   | 有查看权                                       | 打开「历史」                       | 主干版本时间线新的在上：谁合并、来自哪条分支、改了几条，可展开字段级改动     | ⬜   |
-| 2   | 在某条分支上                                   | 选两个版本对比                     | 按实体、记录、字段呈现差异                                                   | ⬜   |
-| 3   | 有编辑权                                       | 对某个主干旧版本点「恢复到此版本」 | 差异成为一条新分支上的未推送修改，我原来的分支与修改不受影响；主干与历史不变 | ⬜   |
-| 4   | 目标版本比本机主干新；或只存在于被合并的侧枝上 | 点恢复                             | 前者提示先拉取；后者被拒并说明原因                                           | ⬜   |
-| 5   | 三端                                           | 运行同一份用例                     | 结果一致                                                                     | ⬜   |
+| #   | 前置条件                                                                                                                                                  | 操作                                                                                                                                         | 预期结果                                                                                                                                                                                                                                                                                                                                                                          | 状态 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 我是只读成员。主干有 3 个版本，都已拉取：两次合并（其中一次来自乙的分支「调价」，由甲合并，改了 2 条记录）与一次直接推送（丁推送，删了 1 条记录）         | 从侧栏进入「历史」；展开「调价」那一行，再点「查看这个版本的完整数据」                                                                       | 三行、新的在上。合并产生的行写明变更请求标题、合并人、来自哪条分支（可点到该分支与变更请求）、时间与改了几条记录；直接推送的行写明推送人，不显示隐式分支名。展开后按实体、记录、字段列出改前与改后；完整数据只读。页面上没有改写或删除历史的入口；每页 50 行，更早的经「加载更早的版本」读取                                                                                      | ⬜   |
+| 2   | 我的分支 X 已推送 3 个版本；同事的分支 P 已推送 2 个版本；另有一条已合并的分支 M                                                                          | 在历史页把位置从「主干」依次切到 X、P、M；再打开带分支标识的历史地址                                                                         | 每条分支只列它自己的版本（X 为 3 行，P 为 2 行），新的在上，每行有版本说明、作者、时间与改了几条记录，可展开逐字段改动；不混入主干的版本。分支上的行恢复入口停用，并写明只能恢复到主干上的版本。带分支标识的地址直接停在那条分支                                                                                                                                                  | ⬜   |
+| 3   | 主干版本依次为 V1、V2、V3：V2 把记录 r 的价格从 100 改成 120，并新增记录 s；V3 把 r 的价格改回 100，并改了 r 的名称                                       | 在主干时间线勾选 V1 与 V3 后点「对比」；再对比 V2 与 V3；在分支 X 的版本列表里任选两个版本对比                                               | V1 对 V3：按实体、记录、字段呈现从较早到较晚的净差异，r 只有名称一项、价格不出现，s 为新增。V2 对 V3：r 的价格 120 到 100 与名称变化。页面写明哪个是较早的版本，勾选顺序不影响方向；一次只能选同一列表里的两个版本。对比不产生任何修改，↑N 与当前分支不变                                                                                                                         | ⬜   |
+| 4   | 我是编辑者，停在分支 A 上，有 2 项未推送修改。主干版本 V1、V2、V3 都已拉取，V2 与 V3 一共改动了 3 条记录。另一场景：云端主干还有 1 个此设备尚未拉取的版本 | 对 V1 点「恢复到此版本」：先取消一次，再确认；随后切回 A                                                                                     | 确认框写明：会新建一条分支、会撤销 V1 之后 2 个版本带来的改动、不改动主干与当前分支、不会自动推送；另一场景里还写明此设备的主干落后 1 个版本，并给出先拉取的入口。取消后零变化。确认后位置切到新分支，名称取自 V1 的说明、可改名，状态为「仅在此设备」；实体页的数据等于 V1 时的数据，↑3，同步中心的待推送清单正是这 3 条记录。切回 A，2 项修改都在。主干头、时间线与云端没有变化 | ⬜   |
+| 5   | 分四种情形：目标版本在云端主干上，此设备尚未拉取；目标就是此设备主干的最新版本；目标是分支上的版本；目标版本里有本应用的数据模式不认识的实体或字段        | 逐一尝试恢复                                                                                                                                 | 尚未拉取：该行标明「尚未拉取到此设备」，恢复入口提示先拉取并给出拉取入口。最新版本：提示没有需要恢复的改动。分支上的版本：入口停用并写明原因。数据模式不认识：被拒并写明原因。四种情形都不留下新分支与任何修改，当前位置与 ↑N 不变                                                                                                                                                | ⬜   |
+| 6   | 同一空间开着两个标签页。分三种情形：本页表单有未保存输入；两页都没有未保存输入；恢复写入本机时被平台拒绝                                                  | 在本页对一个主干旧版本点恢复并确认                                                                                                           | 有未保存输入：被拦下并定位到表单，没有新分支。正常情形：恢复期间另一个标签页显示进行中，结束后不刷新即跟到新分支，↑N 相同。被拒绝：回到恢复前的分支，不留下新分支，提示原因并可重试，原分支的修改都在                                                                                                                                                                             | ⬜   |
+| 7   | 设备离线。分两个场景：离线前已打开历史页并加载了第一页；离线冷启动后第一次打开历史页                                                                      | 浏览时间线；展开一个离线前没展开过的版本；点「加载更早的版本」与「对比」；对一个此设备已有的主干旧版本点恢复                                 | 前一场景：已加载的行保留可读，并标明离线与读取时间；没读过的改动、加载更早与对比的入口保留、可聚焦，读屏读出需要联网；恢复照常完成，结果只在此设备，联网后不自动推送。后一场景：页面写明历史需要联网读取，不用空列表表示没有历史                                                                                                                                                  | ⬜   |
+| 8   | 一名只读成员与一名审核者，都没有编辑权；另有一个不属于本空间的账号                                                                                        | 前两人打开历史页、展开版本并做一次对比；再绕过界面，以各自的有效会话直接调用登记分支与上传版本的命令；第三个账号直接调用本空间的历史读取函数 | 浏览、展开与对比都可用，页面上没有恢复入口。登记与上传都被服务端拒绝，云端没有新分支与新版本，主干不变。第三个账号读不到任何版本、改动或计数                                                                                                                                                                                                                                      | ⬜   |
+| 9   | 三端（Angular / React / Vue），两个账号                                                                                                                   | 运行同一份历史、对比与恢复用例                                                                                                               | 行内容、对比结果、确认框文案、停用原因、testid 与结果一致；任一端缺入口即失败                                                                                                                                                                                                                                                                                                     | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -54,17 +79,63 @@ capabilities: [rxdb:US-307, rxdb:US-320]
 
 ## 技术笔记
 
-- 平台的恢复要求工作树干净且目标在当前分支可达，所以恢复总是另开一条新分支（沿用 ADMIN-US-213 AC#4 的落点，只改称呼）。
+未带前缀的路径相对协作包源码 `rxdb-admin-template/packages/collaboration/src/`；以 `packages/`、`apps/`、`rxdb-admin-template/` 开头的是仓库根路径。
+
+- **页面**。[ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 已把「历史与审计」分区搬到空间路由下。本故事改 `client/history-view.ts` 的 `historyView()` 里主干历史那一段；同一文件里的 `auditTimeline()` 不动，拆到单独的审计页由 ADMIN-US-259 做。
+- **时间线的数据仍读云端**。沿用 `reader.history()`（`admin_commit_history()` 沿第一父链分页，每页 50，`model.ts` 的 `historyPageSize`）与 `client/commit-history.ts` 的 `CommitHistory` 缓存。不改读本机：平台 `workingTree.listCommits()` 只读当前激活的分支，当前分支落后时读不到本机主干上较新的版本，也读不到同事的分支。主干根（`rootMessage`）不列出。
+- **每行多出来的三项**。来自哪条分支：版本元数据里已有合并预览标识（`CommitSummary.candidateId`），按标识分批读现有投影 `admin_candidates`、`admin_prs`、`admin_tasks` 即可（`reader.ts` 的 `byIds()`，每批 50 个），不新增服务端对象；行标题用变更请求标题，不直接显示「Merge …」。直接推送的版本按 [ADMIN-US-261](ADMIN-US-261-direct-push-to-main.md) 写下的隐式标记识别，显示推送人；ADMIN-US-261 未交付时没有这类行。改了几条记录：新增一个只读读取函数，入参是空间与一批版本标识（不超过 100 个），返回每个版本改动的记录数（在 `admin_private.commit_changes` 上按版本数不同的记录），写法同 `admin_commit_exchange()`（`STABLE`、`SECURITY DEFINER`、`can_read` 判定、不可读返回 NULL、只授权给 `authenticated`）；不把改动下发到浏览器再数。已删除的分支仍要显示名称，依赖 ADMIN-US-253 让 `admin_tasks` 照常返回已删除的行。
+- **「尚未拉取到此设备」**。取 ADMIN-US-230 内核里的主干待拉取数 k：时间线最上面的 k 行就是尚未拉取的版本，行上带标记（`data-pulled="false"`），恢复入口换成先拉取。离线时 k 取上次检查的值。
+- **分支的版本列表**。`HistoryBranch` 增加按分支标识的一种；`controller.ts` 的 `historyRange()` 今天只认「团队页里已加载的变更请求的来源分支」，改为按分支标识读出云端分支头与起点（不在团队页窗口里的分支按标识补读）。范围是分支头到起点（不含）。位置选择是页面内的查看筛选，写在地址的查询参数里，与我当前所在的分支无关（ADMIN-US-237 规定当前分支不进地址，这里不冲突）。位置选择器列出我的分支与同事已推送的分支，数据用 ADMIN-US-253 的列表读取；它交付之前只列团队页里已有的分支。被接替的分支在列表顶部显示「更新前的历史」，指向原分支的版本列表（接替关系由 ADMIN-US-256、ADMIN-US-257 登记）。
+- **两个版本的对比**。`derive.ts` 新增一个函数：两个版本必须在同一条第一父链上（同一列表保证这一点）；用 `admin_commit_path()` 取较晚版本回到较早版本之间的版本，用 `admin_commit_changes()` 取它们改动到的记录标识，再用现有的 `sharedRecordsAt()`（主干）或 `taskRecordsAt()`（分支）只取这些记录在两个版本时的内容，交给 `changes.ts` 的 `diffRecords()`。中间改了又改回的字段因此不出现。渲染用 `client/diff-table.ts` 的 `changeTable()`，表头用「较早 / 较晚」（表头改为可传入由 ADMIN-US-231 完成）；[ADMIN-US-255](ADMIN-US-255-readable-diff-conflict-resolution.md) 交付后同一张表输出记录显示名与字段标签。净差异超过 10000 条记录（`records.ts` 的 `maxChanges`）时提示缩小范围，不显示不完整的结果。这段推导与 ADMIN-US-253、ADMIN-US-254 的「分支净改动」是同一个函数的两种入参。
+- **恢复的步骤**（新增在 `client/team-tasks.ts`，取代 `controller.restoreVersion()` 里「先登记云端任务」的做法；全程不发云端请求）：
+  1. 内核确认授权快照里有 `edit`、没有未保存输入；进入 ADMIN-US-250 的独占段（跨标签页锁加遮罩）。
+  2. 记下当前分支；按 ADMIN-US-249 建工作分支的同样三步，`switchBranch(sharedBranchId)` 切到主干镜像，在它的头上 `createBranchFromCommit()` 建新分支，再切过去。先切到主干镜像是因为 `createBranchFromCommit()` 只接受当前分支历史里的版本，而当前分支落后时本机主干头不在它的历史里。
+  3. 在新分支上取一次 `status()`，调用 `restore({ commitId }, 三个捕获位)`。
+  4. 成功且 `restoredCount` 大于 0：在本机记录（`client/task-ledger.ts`）里登记一条仅在此设备的分支。名称是「恢复到」加目标版本的说明，重名时在末尾加序号，来源记为系统起名（ADMIN-US-249 的规则：把这些修改全部放弃后，位置回到「主干」，这条分支不再列出）。清撤销栈、重算 ↑N、通知其他标签页、退出独占段，给出结果提示。
+  5. `restoredCount` 为 0 或被平台拒绝：切回原分支，用 ADMIN-US-249 交付的删除出口（`versionManager.removeBranch()`）删掉刚建的分支，退出独占段，按成因提示。原分支在整个过程里没有被写入。
+- **被拒成因到文案**。平台的五种成因都是返回值（`packages/rxdb-plugin-working-tree/src/working-tree/restore-command.ts`），`controller.ts` 的 `restoreRejections` 已有对应文案，改成新词汇：`unreachable_target`（目标不在本机主干的历史里，即尚未拉取）提示先拉取；`side_branch_target`（只在被合并的侧枝上）与界面上「分支上的版本」是同一件事，界面先停用，绕过界面直接调用内核时由平台的返回值拒绝；`incompatible_schema` 写明这个版本含有本应用不认识的数据；`conflict` 提示重试；`dirty_working_tree` 在新建的分支上不会出现，出现即按内部错误上报。
+- **确认框里的数字**。「会撤销其后 N 个版本」取时间线上目标行之上、已拉取的行数（目标行是逐页加载出来的，它之上的行都在列表里）。此设备主干落后云端时另写一行落后的版本数与先拉取的入口；仍可继续，恢复以此设备的主干为准，推送后的差异由合并预览裁决（C04）。
+- **恢复总是落在一条有名字的新分支上**，三档主干保护下都一样：直接推送空间里有合并权的成员也不会把恢复结果直接推进主干，要在这条分支上推送后再「合并到主干」（C10）。平台把恢复记成一次未结束的恢复会话（`status().restoring`），推送时的存版本或放弃修改都会结束它，恢复之后继续编辑不受影响。
+- **只读成员与功能权限表**。在 [ADMIN-US-242](ADMIN-US-242-role-based-visibility.md) 的 `space-features.ts` 里登记：历史页的菜单与路由需要 `read`；「恢复到此版本」需要 `edit`，无权时隐藏，对应的服务端命令是登记分支与上传版本，负例标题对应 AC#8。入口按这张表显隐，内核在第 1 步再判一次；这两处都是界面层。安全边界在服务端：没有 `edit` 的会话登记分支与上传版本被 `authorize()` 拒绝（`server/access.ts`）。
+- **离线**。时间线、版本改动与对比都要读云端；离线时只显示本次会话已读到的内容（`CommitHistory` 与 `content-cache.ts` 的内存缓存），其余入口停用并写明原因。恢复是本机动作，离线可用，目标是否在本机由平台 `restore()` 的返回值裁决。
+- **规模**。恢复把整库与目标版本的差异写进工作树，万级记录下的耗时没有数据，并入 [ADMIN-US-248](ADMIN-US-248-space-scale-quota-retention.md) 的规模复测；差异超过单个版本上限（10000 项或 4 MiB）时，推送按 ADMIN-US-229 的分批处理，本故事不另设上限。
+- **现有证据**。「在主干版本处建分支再 `restore()` 到更早的版本」已有浏览器级证据（`e2e/collaboration.spec.ts` 的「恢复历史版本」用例，sqlite-wasm 加 IndexedDB），本故事不新增需在 ADMIN-US-226 验证的假设；该用例随本故事改到新入口与新落点，登记进 ADMIN-US-228 的迁移清单。
+- **三端对称**。历史页、对比面板与恢复确认框是协作包里的一份原生 DOM，数据与命令经 ADMIN-US-227 的内核，三端沿用 ADMIN-US-237 的分区宿主，不各写一份。testid：页面 `history-page`，位置选择器 `history-position`，行 `history-row`（带 `data-version-id`、`data-pulled`、`data-kind`，取值 `merge`、`direct`、`branch`），动作 `history-compare`、`history-restore`，对比结果 `history-compare-result`，确认框 `history-restore-confirm`；登记进 ADMIN-US-227 的契约。停用的入口用 `aria-disabled` 加原因。文案进 `messages.ts` 的词条目录。
 
 ## 实现文件
 
-- 待实现时登记。
+- `rxdb-admin-template/packages/collaboration/src/client/history-view.ts` —— 主干时间线的行内容、位置选择器、两版本勾选、恢复确认框与停用原因；审计时间线一段不动
+- `rxdb-admin-template/packages/collaboration/src/client/commit-history.ts` —— `HistoryBranch` 增加按分支标识的一种
+- `rxdb-admin-template/packages/collaboration/src/client/version-compare.ts`（新增）—— 对比结果面板的原生 DOM
+- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— `restoreVersion()` 改为纯本机恢复；`historyRange()` 支持任意已推送的分支；`restoreRejections` 换成新词汇
+- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— 新增「在本机主干头建分支并恢复」及失败回退；现有 `restore()` 复用
+- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 登记恢复产生的仅在此设备的分支
+- `rxdb-admin-template/packages/collaboration/src/derive.ts` —— 两个版本之间的净差异
+- `rxdb-admin-template/packages/collaboration/src/reader.ts` —— 版本的来源分支与变更请求、各版本的记录数、两版本对比的读取
+- `rxdb-admin-template/packages/collaboration/src/client/diff-table.ts` —— 表头用「较早 / 较晚」
+- `rxdb-admin-template/packages/collaboration/src/space-features.ts`（ADMIN-US-242 新增）—— 登记历史页与恢复入口
+- `rxdb-admin-template/supabase/migrations/`（新增一份迁移）—— 按版本返回改动记录数的只读读取函数及授权
+- `rxdb-admin-template/deploy/migrations.json` —— 登记新迁移的回滚说明
+- `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 行内容、对比、确认框、结果提示与停用原因的词条
+- `rxdb-admin-template/packages/collaboration/src/client/history-view.spec.ts` —— 行内容、未拉取标记、分支位置、恢复入口的显隐与停用原因
+- `rxdb-admin-template/packages/collaboration/src/client/commit-history.spec.ts` —— 按分支标识的缓存键
+- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.spec.ts` —— 恢复的五步、无差异与被拒时不留下新分支
+- `rxdb-admin-template/packages/collaboration/src/reader.spec.ts` —— 两版本净差异（改了又改回、新增后删除）、来源分支的补读
+- `rxdb-admin-template/packages/collaboration/src/server/read-projections.integration.spec.ts` —— 记录数读取函数的可见性：成员、只读成员、被移出成员、跨空间
+- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 「恢复历史版本」用例改到新入口与新落点
+- `rxdb-admin-template/packages/collaboration/e2e/shell/version-history.spec.ts`（新增）—— 三端同一份浏览器用例；目录由 ADMIN-US-225 建立
 
 ## References
 
 - [同步、空间与分支体验重做：方案与实施计划](../../plans/sync-workbench-redesign-tasks.md)
-- [协作共享契约](../../collaboration-contract.md)
+- [协作共享契约](../../collaboration-contract.md#下一版规则)：C09 的可见性与保留、C08 的功能权限表、C06
+- [决策 D-14～D-24](../../decisions.md#d-14单一数据通道)：D-16、D-20
+- [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)
 - 前置：[ADMIN-US-213 提交历史、合并审计与版本恢复草稿](ADMIN-US-213-history-audit-restore.md)
 - 前置：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)
+- 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](ADMIN-US-230-explicit-pull-visible.md)（主干待拉取数）、[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)（恢复后的修改清单）、[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（历史分区的地址）、[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（功能权限表）、[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段与跟随）
+- 相关：[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](ADMIN-US-253-branch-management.md)、[ADMIN-US-254 团队分支：看见同事在改什么，并能移交](ADMIN-US-254-team-branches-transfer.md)（分支列表与净改动）、[ADMIN-US-255 看得懂的差异与冲突处理](ADMIN-US-255-readable-diff-conflict-resolution.md)（差异的呈现）、[ADMIN-US-259 空间审计日志](ADMIN-US-259-space-audit-log.md)、[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（直接推送的版本）
+- 旧故事：[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](ADMIN-US-221-task-drafts-on-working-tree.md)（AC#5 恢复落在工作树，保留）、[ADMIN-US-218 差量提交与有界命令成本](ADMIN-US-218-delta-commits-bounded-cost.md)
 - 平台能力：[US-307 历史恢复会话](../../../../requirements/stories/collaboration/US-307-restore-session.md)
 - 平台能力：[US-320 放弃与恢复回写业务表](../../../../requirements/stories/collaboration/US-320-discard-restore-projection.md)
+- 相关平台能力：[US-314 可写检出位与从提交建分支：对齐 GitHub Desktop 3.6 的 worktree](../../../../requirements/stories/collaboration/US-314-writable-worktrees.md)（只用其中的 `createBranchFromCommit()`）

@@ -6,7 +6,7 @@ priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
 updated: 2026-11-29
-tags: [admin, space, schema, customization, collaboration]
+tags: [admin, space, schema, customization, deployment, collaboration]
 dependsOn: [ADMIN-US-238, ADMIN-US-218]
 capabilities: []
 ---
@@ -15,38 +15,62 @@ capabilities: []
 
 ## 作为/我想要/以便
 
-**作为** 二次开发者与部署者
-**我想要** 为每个实体声明进空间还是仅本机，漏配即报错，并有一条命令把新数据模式升级到所有空间
-**以便** 新增实体不会静默丢在通道之外
+**作为** 在模板上接入新业务的二次开发者，以及负责发布的部署者
+**我想要** 注册实体时写明它「进空间」还是「仅本机」，漏写、写错在启动时就报错；数据模式变了以后用一条部署命令把所有空间升上去，应用与空间的数据模式不一致时界面说清楚该做什么
+**以便** 新增的实体不会悄悄留在同步通道之外，也不会因为应用与空间有一边先升级就推送被拒、拉取报错却看不出原因
 
 ## 背景
 
-- 交付阶段：阶段 7，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。
-- 承接的旧验收：ADMIN-US-101 AC#1（注册步骤增加空间声明）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。
+- 交付阶段：阶段 7，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。承接的旧验收：[ADMIN-US-101](../domain/ADMIN-US-101-replace-sample-domain.md) AC#1（注册步骤增加空间声明）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。
+- 现状是两份手工维护的实体清单。三端 `apps/{angular,react,vue}/src/app/entities/workbench-entities.ts` 各导出 `ENTITIES`（本机数据库注册的全部实体）与 `COLLABORATION_ENTITIES`（空间库注册的实体，目前只有资产样例）。planning 夹具（项目、里程碑）只在第一份里。实体漏进第二份没有任何报错：它在本机数据里可用，在团队空间里不存在，也永远不会随推送离开设备。产品 README「接入一组新业务」把进空间写成可选的第 7 步。
+- 数据模式清单是 `schema/collaboration-schema.json`（当前编号 `schemaVersion` 为 1），内容是进空间实体的 `describeEntityFields()` 输出。三端各有 `schema-manifest.spec.ts` 断言一致，但仓库里没有生成它的脚本，也没有检查要求「内容变了编号必须提高」。`parseSchemaManifest()`（`packages/collaboration/src/schema.ts`）只接受 string、enum、uuid、number、integer、boolean、date 七种取值类型，bigint、binary、stringArray、numberArray、keyValue、json 会让整份清单被拒；它不看字段的 `encrypted` 标志。这些限制只在服务端解析清单时暴露，应用启动时不检查。
+- 升级只有逐空间的 `schema` 命令（`packages/collaboration/src/server/schemas.ts`）：调用者须有 manage，编号必须递增，主干全部记录要通过新清单的检查，否则拒绝并返回前 100 条不满足的记录与总数；成功后重建键索引，已有合并预览过期。界面没有入口；部署脚本 `server/bootstrap.ts` 只在初始化空间时登记第一份清单，没有面向全部空间的命令。自助创建的空间用随函数打包的清单（D-21），存量空间与新建空间的数据模式会不一致。
+- 不一致时用户看不出该怎么办。客户端不比较数据模式：应用较新时，带新实体或新字段的推送在上传时被服务端以「实体不受支持」「字段不受支持」整批拒绝（`assertChangesFit()`）；应用较旧时，拉到含未注册实体的版本，平台 `importCommits()` 返回 `unsupported_entity`，协作包把它报成「本机历史与服务端不一致，无法导入远端提交」（`client/team-tasks.ts` 的 `importPage()`）。[ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md) 已在内核里留了停用原因 `schema-mismatch`，判定由本故事接入。
+- 相关规则：D-09 第 4 条（校验由清单驱动）、D-13（planning 夹具）、D-21（清单随函数打包）；契约 C08（空间内没有实体级读隔离——「仅本机」是不进通道，不是权限）。
 
 ## 范围边界
 
 ### In Scope
 
-- 实体声明与三端启动期校验
-- 面向全部空间的登记命令
-- 客户端与空间数据模式不一致的双向处置
-- 文档「新增一个实体」
+- 实体声明：每个注册的实体写明「进空间」或「仅本机」，没有默认值；空间库注册的实体、数据模式清单与团队空间侧栏的实体菜单都从声明派生。
+- 三端启动期校验：漏声明、进空间的实体含通道不支持的字段类型或加密字段、进空间实体的单值关联指向仅本机实体，启动即报配置错误并指出实体与字段。
+- 清单的生成命令与门禁：内容与声明不一致、内容变了而编号没提高，门禁失败。
+- 部署命令：演练（只读预检全部空间）与登记（逐空间升级、留审计），接入发布流水线与回滚手册。
+- 服务端收紧：清单拒绝加密字段；成员发起的 `schema` 命令只接受部署清单。
+- 客户端与空间数据模式不一致的双向处置：应用较新时只能浏览并说明空间待升级；应用较旧时停拉取并提示刷新。
+- 已有本机副本的结构升级：新增实体的表在升级后首次进入空间时补建。
+- 文档：产品 README「接入一组新业务」与部署手册的数据模式升级步骤；planning 夹具按文档接入空间。
 
 ### Out of Scope
 
-- JSON、数组与加密列进入通道
-- 自动推导远端结构
+- JSON、数组、键值、大整数、二进制与加密字段进入通道：不在本轮。含这些字段的实体只能声明为仅本机。
+- 由实体定义自动推导或迁移云端结构：不做。云端只存清单与记录，结构由清单驱动。
+- 空间管理员在界面里自助登记数据模式：不在本轮，升级只由部署命令执行。
+- 替空间修数据（回填必填值、去重等）：不做。收紧约束按文档分两次发布。
+- 实体菜单与自定义页面的「所需权限」声明：[ADMIN-US-242](ADMIN-US-242-role-based-visibility.md)。
+- 新实体在团队空间的搜索与概览里的呈现：[ADMIN-US-247](ADMIN-US-247-team-space-search-dashboard.md)，随声明自动派生。
+- 「从本机数据导入」的实体范围：[ADMIN-US-239](ADMIN-US-239-first-load-offline-import-local.md)，导入只读清单里的实体，范围随声明变化。
+- 阶段 8 工作台库下线后「仅本机」实体放在哪里：[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)。
+- 审计页把部署登记显示成什么样：[ADMIN-US-259](ADMIN-US-259-space-audit-log.md)，本故事只保证审计数据能区分部署与成员。
+
+### 前置的平台能力
+
+- 已有，直接使用：字段描述的生成与严格解析 `describeEntityFields()`、`parseEntityFieldsDescriptor()`（[US-012](../../../../requirements/stories/core/US-012-field-semantic-metadata.md)）；`cloneEntityClasses()`；连接已有库时补建缺失的实体表（`packages/rxdb/src/RxDB.ts` 连接流程里的 `#ensureEntityTables`）；`RxDBOptions.migrations`；`importCommits()` 对未注册实体返回 `unsupported_entity`（[US-319](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)）；只读实例 `RxDBOptions.readOnly`（[US-313](../../../../requirements/stories/collaboration/US-313-read-only-checkout.md)），三端 EntityList 已按 `rxdb.readOnly` 关掉新增、编辑、删除。
+- 没有或未验证：启用了版本能力的已有本机库在加表、加列之后切分支与导入是否正常，没有验收；EntityList 的外部只读入参是计划登记的平台缺口。两项的做法见技术笔记。
 
 ## 验收标准
 
-| #   | 前置条件                                            | 操作                         | 预期结果                                                                                         | 状态 |
-| --- | --------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------ | ---- |
-| 1   | 新增实体未声明，或声明进空间但含 JSON、数组、加密列 | 启动三端应用                 | 都在启动期报配置错误并指出实体与字段                                                             | ⬜   |
-| 2   | 部署者拿到新数据模式                                | 对全部空间运行登记命令两次   | 逐空间升级并留审计，执行者记部署身份；重复运行无变化；已有记录不满足新约束的空间不升级并逐条报告 | ⬜   |
-| 3   | 客户端的数据模式比空间新                            | 进入该空间                   | 可浏览，写入口停用并提示空间待升级                                                               | ⬜   |
-| 4   | 客户端的数据模式比空间旧                            | 点拉取                       | 拉取停用并提示「请刷新应用到新版本」，本机修改保留                                               | ⬜   |
-| 5   | 按更新后的文档替换示例实体并接入 planning 夹具      | 两个账号完成推送、合并、拉取 | 全流程通过，ADMIN-US-101 的替换步骤仍成立；三端一致                                              | ⬜   |
+| #   | 前置条件                                                                                                                                                                | 操作                                                                                                                     | 预期结果                                                                                                                                                                                                                                                       | 状态 |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 三端应用各声明一个进空间的实体与一个仅本机的实体，空间已登记对应的数据模式                                                                                              | 在团队空间保存进空间实体的一条记录并推送；在本机数据保存仅本机实体的一条记录；分别查看两处的侧栏                         | 进空间的实体出现在团队空间侧栏与数据模式清单里，它的修改计入 ↑N 并随推送到达云端；仅本机的实体只出现在本机数据下，不在团队空间侧栏与清单里，云端该空间的任何版本里都没有它的内容                                                                               | ⬜   |
+| 2   | 四种错误配置各一份夹具：注册了但没有声明；声明进空间但含 JSON、数组、键值、大整数、二进制或加密字段；进空间实体的单值关联指向仅本机实体；清单内容与按声明生成的结果不同 | 以前三种配置分别运行三端同名的启动校验用例；对第四种运行清单门禁，并另试一次「内容改了、编号不变」                       | 前三种都在创建任何数据库实例之前抛出配置错误，错误写明实体名、字段名与原因；第四种被门禁判为失败并指出差异；内容改了而编号不变同样判为失败                                                                                                                     | ⬜   |
+| 3   | 两个空间，其中一个的主干有记录不满足新数据模式的约束                                                                                                                    | 部署者对全部空间运行演练；再按发布流水线发布                                                                             | 演练不写入任何空间；报告逐空间写明会升级、已是最新或不能升级，不能升级的列出前 100 条不满足的记录与字段及总数；退出状态非零；流水线停在演练这一步，线上的函数、三端产物与各空间的数据模式都没有变化                                                            | ⬜   |
+| 4   | 同上的两个空间                                                                                                                                                          | 部署者运行登记命令两次，然后查看两个空间的数据模式与审计                                                                 | 第一次：满足约束的空间升到新数据模式并各留一条审计，执行者记为部署身份与发布标识，不是任何成员；不满足的空间保持原数据模式并逐条报告，退出状态非零。第二次：没有空间发生变化，不新增审计。清单编号与某个空间已登记的编号相同而内容不同时报错并指出空间，不写入 | ⬜   |
+| 5   | 只读成员与管理员各有一个有效会话                                                                                                                                        | 绕过界面直接向命令入口发送登记数据模式的命令：只读成员发送部署清单；管理员发送一份与部署清单不同、编号更高的清单         | 两次都被服务端拒绝；空间的数据模式、键索引与进行中变更请求的合并预览都没有变化                                                                                                                                                                                 | ⬜   |
+| 6   | 应用的数据模式比空间新（新版应用已发布，该空间尚未登记）；成员此前有 2 条未推送的修改                                                                                   | 进入该空间，浏览实体页，尝试新增与推送；离线重开一次；随后部署者完成登记                                                 | 列表、筛选与详情照常可用；新增、编辑、删除入口停用，页面常驻写明此空间的数据模式待升级、暂时只能浏览；「推送」保留、可聚焦并读出同一原因，不发请求；2 条修改仍在并计入 ↑N；离线重开后状态与提示不变；登记完成后不刷新即恢复写入口与推送                        | ⬜   |
+| 7   | 应用的数据模式比空间旧（空间已登记新数据模式，页面还是旧应用）；成员有未推送的修改，主干有含新实体的新版本；同一空间另开着一个旧应用的标签页                            | 点「拉取」；然后刷新页面载入新应用，再点「拉取」                                                                         | 刷新前：「拉取」保留、可聚焦并读出「应用有更新，请刷新页面」，不发请求、不导入任何版本，本机修改与 ↑N 不变，另一个标签页不刷新即出现同样的提示；刷新后：拉取成功，新实体出现在侧栏，未推送的修改仍在原分支上                                                   | ⬜   |
+| 8   | 按更新后的文档把 planning 夹具（项目、里程碑）声明为进空间，生成清单并登记；账号甲的设备在升级前已有该空间的本机副本，账号乙首次进入                                    | 甲新建一个项目与一个引用它的里程碑，推送并按空间的主干保护进入主干；乙拉取；甲再新建一个同名项目，推送并尝试让它进入主干 | 乙的侧栏有项目与里程碑，列表里有甲的两条记录，按所属项目筛选得到该里程碑；同名项目被数据模式的唯一约束检查拦下并定位到记录与字段，不进入主干；本机数据下 planning 与资产样例的既有用例照常通过；文档的步骤与实际改动逐条对应                                   | ⬜   |
+| 9   | 三端                                                                                                                                                                    | 以 Angular、React、Vue 三个应用为目标运行同一份浏览器用例；三端各运行同名的启动校验用例                                  | 提示文案、停用原因、testid 与结果一致；任一端缺声明校验或缺提示即失败                                                                                                                                                                                          | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -54,15 +78,105 @@ capabilities: []
 
 ## 技术笔记
 
-- 服务端：登记脚本复用引擎对全部共享记录的校验与键索引重建，逐空间事务、幂等、可演练
+**声明与派生**
+
+- 落点沿用 ADMIN-US-242 定下的声明表：三端 `app.config.json`，键是「命名空间/实体名」，类型在三端 `app-config.ts` 的 `AppConfig`。ADMIN-US-242 的 `spaceAccess` 是「键 → 所需权限数组」，默认不声明任何项；本故事在同一组键上加「进空间 / 仅本机」，且每个注册的实体必填。两种声明共用键的写法与同一个校验函数，不出现第二种键；值的形状（改成对象，或并排一个同键的映射）在实现时与 ADMIN-US-242 对齐。
+- 三端 `entities/workbench-entities.ts` 今天内容逐字相同，手工维护两个数组。`ENTITIES` 仍是注册清单；空间库用的实体清单改为由 `ENTITIES` 加声明派生，不再手工维护。`COLLABORATION_ENTITIES` 的引用方有三处：三端 `rxdb/team-database.ts`、三端 `schema-manifest.spec.ts`、协作页；名字随 [ADMIN-US-228](ADMIN-US-228-terminology-switch-e2e-migration.md) 的术语切换改掉。
+- 「进空间」的实体同时注册在本机数据库与空间库（阶段 8 之前两套库并存）；「仅本机」只注册在本机数据库。团队空间侧栏的「数据」组由空间库注册的实体清单经 `visibleEntityEntries()` 生成（[ADMIN-US-238](ADMIN-US-238-team-space-entity-pages.md)），声明变了菜单随之变，不另建菜单配置。
+
+**启动期校验**
+
+- 协作包新增一个与框架无关的纯函数（建议 `src/space-entities.ts`，不放 `client/`：生成命令与服务端测试也要用），与 ADMIN-US-242 的声明校验函数放在一起或合成一个。入参是注册的全部实体与声明，依次检查：每个注册实体都有声明，声明的键都指向已注册的实体；进空间实体的记录字段取值类型在 `schema.ts` 的 `supportedValueTypes` 之内（引用同一份常量，不另抄一份）；记录字段与单值关联的 `encrypted` 为 false；单值关联的目标实体也进空间。任一项不满足抛配置错误，消息含「命名空间/实体名」、字段与原因。
+- 调用点：三端 `rxdb/setup_rxdb.ts` 在 `new RxDB(...)` 之前——校验要同时拿到实体元数据与配置，`app-config.ts` 不导入实体。三端各一份同名用例，与 ADMIN-US-242 在 `app-config.spec.ts` 里的声明正负例放在一起，用夹具实体断言 AC#2 的前三种错误与「没有创建数据库实例」。坏配置进不了发布产物，所以 AC#2 的证据是三端单测加协作包单测，不是浏览器用例。
+- 三端没有统一的配置错误页。本故事只要求错误在建库之前抛出、在控制台与测试里可读，应用不带着错误配置继续运行；不新增错误页。
+
+**清单的生成与门禁**
+
+- 今天清单靠手工生成。新增一条生成命令（挂在产品根 `project.json`），输出与三端 `schema-manifest.spec.ts` 的断言同源；实现方式自定，要求三端生成结果逐字相同。
+- 清单旁新增一份只追加的指纹表（建议 `schema/collaboration-schema.lock.json`，编号 → 内容指纹）。内容变了而编号没提高时，生成命令与三端一致性用例都失败。
+- 三端把清单的编号打进产物（只读 `schemaVersion`，不带实体全文），供运行时比较。
+
+**部署命令**
+
+- `server/bootstrap.ts` 今天有四种模式：`--migrate`、`--service-password`、`--archive-audit` 与默认的初始化，都以迁移所有者连接（`ADMIN_OWNER_DATABASE_URL`）执行。新增演练与登记两种模式（名称实现时定），Nx 目标的写法同 `admin-collaboration:audit-archive`，清单取 `ADMIN_SCHEMA_FILE`。
+- 逐空间一个事务，加锁与 `schema` 命令相同（治理行 `FOR UPDATE`）。校验与键索引重建复用 `server/schemas.ts` 的 `violations()` 与 `run.effects.reindex`，不另写一套。空间编号高于清单编号时不动并报告；相等时比对内容，不同即报错；编号可以跨级（1 → 3），清单表 `admin_private.schemas` 只追加。
+- 审计：今天 `schema` 命令的审计执行者是发起的成员。部署登记写同一种审计动作，执行者记为部署身份（固定标识加发布 ID），详情不收录清单全文（沿用 `engine.ts` 的 `auditExcluded`）。ADMIN-US-259 的审计页把解析不到的执行者显示成「已离开的成员」；部署身份要用一个可识别的固定标识，并在它的事件文案登记表里补「部署升级数据模式」一项。
+- 登记要走仓储的同一条写回路径（`CollaborationRepository`）：版本行加一并广播 `schema` 类别的 `changed`（`server/signal.ts`），在线客户端据此重读空间的数据模式。脚本不能绕过这一步直接改表。
+- 登记要读该空间主干的全部记录。脚本跑在 Node 上，不受 Edge Function 限额约束；成员经命令入口发 `schema` 命令时仍在 Edge 里全量读取，实现时用 `admin-collaboration:benchmark-edge` 补测 1 万条记录这一档。
+- 不新增迁移：清单表、键索引与审计表的结构不变。
+
+**发布流水线与回滚**
+
+- `deploy/scripts/deploy-local.mjs` 现有 8 步（迁移 → 专用角色口令 → 函数 → 初始化 → 三端构建 → 发布目录 → 健康检查 → 原子切换）。演练放在「迁移」之前，不通过即停，线上没有任何变化；登记放在「原子切换」之后。
+- 登记放最后的理由：清单只追加、不能回退。放在前面时，后续任何一步失败都会留下「空间已升级、应用还是旧的」，旧应用拉取停用且刷新也没用。放在最后，切换与登记之间的几秒到几分钟里新应用处于「比空间新」，按 AC#6 只能浏览并自动恢复。
+- `failure-drill`、`deploy/scripts/pipeline.spec.mjs` 的步骤数随之更新，[ADMIN-US-217](ADMIN-US-217-production-deployment-operations.md) AC#2 复验。
+- 回滚：登记之后把应用回滚到登记之前的版本，这些空间对旧应用就是「比空间旧」，拉取停用直到重新发布新应用。写进 `deploy/README.md` 的回滚预案。
+- 演练有空间不通过时，默认整次发布不开始。写入口停用的空间在界面里没有修数据的路径，所以文档要求收紧约束分两次发布：先发布不收紧的数据模式与界面，各空间把数据补齐，再发布收紧的数据模式。是否提供「逐个点名放行个别空间」的参数待产品负责人确认。
+
+**服务端收紧**
+
+- `parseSchemaManifest()`：记录字段或单值关联的 `encrypted` 为 true 时拒绝，错误定位到实体与字段。现有清单全部为 false，存量不受影响。平台的修改单元编码会跳过加密列，加密字段进通道后服务端既查不了也合并不了。
+- `schema` 命令的 `schemaGuards()` 在 `authorize(state, user, 'manage')` 之外增加一条：提交的清单必须与随函数打包的部署清单规范化后逐字相同。清单随函数打包由 [ADMIN-US-244](ADMIN-US-244-self-serve-team-space-lifecycle.md) 引入；测试经 `EngineOptions` 注入夹具清单，`server/schema-flow.spec.ts` 的非资产清单用例照常可跑。这条让「空间的数据模式一定是某个已发布的部署清单」成立，客户端按编号比较才有意义。
+
+**客户端判定与呈现**
+
+- 比较的两边：应用内置的编号，与空间当前编号（`admin_workspaces.schema_version`，即团队页摘要的 `schemaVersion`，`CollaborationController` 已在读）。内置大于空间为应用较新，小于为应用较旧；相等时再比对内容指纹（空间的清单经 `CollaborationReader.schema()` 读 `admin_schemas`），不同按应用较旧处理并在控制台报配置错误。
+- 空间编号的上次已知值随本机副本保存，离线沿用：ADMIN-US-239 已让数据模式清单随本机副本落盘（按编号存），当前编号与它存在一起。`schema` 类别的实时通知到达、重连、回到前台时重读（属元数据自动刷新，C07）。
+- 接入 ADMIN-US-227 的停用原因 `schema-mismatch`：应用较新时停推送，较旧时停拉取，优先级按该故事的停用原因表。应用较旧时首次载入空间同样被拦下，不导入部分版本；`importPage()` 里 `unsupported_entity` 的报错文案同步改为刷新提示。
+- 应用较旧时不停推送：服务端按空间的数据模式校验上传，不通过时照常返回原因。
+- 应用较新时停写入口：EntityList 没有外部只读入参。平台交付之前的做法是把该空间库以 `RxDBOptions.readOnly: true` 打开——三端 EntityList 已识别它（`packages/rxdb-model/src/entity-capabilities.ts` 的 `read-only-instance`）；空间升级后以可写方式重开。只读实例上 `importCommits()` 与切分支能否执行没有核对过，需在 ADMIN-US-226 补验，或在本故事开工时先验证；不能执行时改为「应用较新时拉取也停用」并在提示里写明。
+- 常驻说明由内核状态驱动，三端空间布局各用原生组件渲染同一个 testid；不依赖 EntityList 自带的只读文案。文案进协作词条表，中英文各一份。
+- 旧标签页：在 [ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 的跨标签页通道上广播本页的内置编号，编号较低的一方显示刷新提示。新旧两个应用同时连着同一个本机库时旧页是否安全没有验证，提示要求先刷新再继续编辑。
+
+**本机库的结构升级**
+
+- 新增实体：平台在连接已有库时补建缺失的实体表，AC#8 里甲的设备走这条路径。
+- 给已有实体加字段：平台不会自动加列，要靠 `RxDBOptions.migrations`。`teamDatabaseOptions()` 今天不接收迁移脚本，本机数据库（`setup_rxdb.ts`）也没有传。
+- 启用了版本能力的库在加表、加列之后切分支、导入、放弃修改是否正常，没有验收，也不在 ADMIN-US-226 的十项验证里。本故事开工的第一步先验证「加表」，通过才继续。「加列」不通过时在根需求立平台故事，文档写明本轮支持的数据模式变更只有新增实体，给进空间的已有实体加字段等平台交付。
+
+**三端对称**
+
+- 声明（`app.config.json`）、启动校验的调用点、内置编号三处，三端文件同名、内容相同。判定与停用原因在内核里只有一份，经 ADMIN-US-227 的三端同名绑定取用。说明条是各端原生组件，testid 相同。浏览器用例一份，跑三端。
 
 ## 实现文件
 
-- 待实现时登记。
+- `rxdb-admin-template/apps/react/app.config.json`、`rxdb-admin-template/apps/angular/app.config.json`、`rxdb-admin-template/apps/vue/app.config.json` —— 每个注册实体的「进空间 / 仅本机」声明，planning 声明为进空间
+- `rxdb-admin-template/apps/react/src/app/app-config.ts`（Angular、Vue 同名）—— `AppConfig` 加声明的类型
+- `rxdb-admin-template/apps/react/src/app/app-config.spec.ts`（Angular、Vue 同名）—— 启动校验的三端同名正负例
+- `rxdb-admin-template/apps/react/src/app/entities/workbench-entities.ts`、`rxdb-admin-template/apps/angular/src/app/entities/workbench-entities.ts`、`rxdb-admin-template/apps/vue/src/app/entities/workbench-entities.ts` —— 空间实体清单改为由注册清单加声明派生，不再手工维护第二个数组
+- `rxdb-admin-template/apps/react/src/app/entities/schema-manifest.spec.ts`（Angular、Vue 同名）—— 增加指纹表与「内容变了编号必须提高」的断言
+- `rxdb-admin-template/apps/react/src/app/rxdb/setup_rxdb.ts`（Angular、Vue 同名）—— 建库之前调用启动校验
+- `rxdb-admin-template/apps/react/src/app/rxdb/team-database.ts`（Angular、Vue 同名）—— 改用派生的空间实体清单；按内核状态以只读方式打开
+- `rxdb-admin-template/apps/react/src/app/entities/collaboration-labels.ts`（Angular、Vue 同名）—— 补项目与里程碑的协作界面标签
+- `rxdb-admin-template/schema/collaboration-schema.json` —— 并入 planning，编号提高
+- `rxdb-admin-template/schema/collaboration-schema.lock.json`（新增）—— 各编号的内容指纹，只追加
+- `rxdb-admin-template/project.json` —— 清单生成命令的 Nx 目标
+- `rxdb-admin-template/packages/collaboration/src/space-entities.ts`（新增）—— 声明校验
+- `rxdb-admin-template/packages/collaboration/src/schema.ts` —— 清单拒绝加密字段；导出支持的取值类型
+- `rxdb-admin-template/packages/collaboration/src/server/schemas.ts` —— `schema` 命令只接受部署清单；抽出供部署命令复用的登记步骤
+- `rxdb-admin-template/packages/collaboration/src/server/bootstrap.ts` —— 演练与登记两种模式
+- `rxdb-admin-template/packages/collaboration/src/server/repository.ts` —— 以部署身份登记的入口，写审计并广播
+- `rxdb-admin-template/packages/collaboration/src/server/schema-flow.spec.ts` —— 部署登记、幂等与不满足约束的用例
+- `rxdb-admin-template/packages/collaboration/project.json` —— 演练与登记的 Nx 目标
+- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— `teamDatabaseOptions()` 接收只读开关与迁移脚本
+- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— 空间数据模式编号的读取、缓存与变化通知
+- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— 导入之前按数据模式拦截；`unsupported_entity` 的提示改为刷新
+- `rxdb-admin-template/deploy/scripts/deploy-local.mjs`、`rxdb-admin-template/deploy/scripts/pipeline.spec.mjs` —— 流水线加演练与登记两步
+- `rxdb-admin-template/deploy/README.md` —— 数据模式升级步骤、收紧约束分两次发布、登记后的回滚说明
+- `rxdb-admin-template/README.md` —— 「接入一组新业务」：注册步骤加声明，进空间不再是可选步骤（标题不改名，ADMIN-US-101 的证据链接指向它）
+- `rxdb-admin-template/packages/collaboration/README.md` —— 「数据模式清单」一节：生成、指纹、部署登记
+- `rxdb-admin-template/packages/collaboration/e2e/shell/`（由 ADMIN-US-225 新增的目录）—— AC#1、AC#5～AC#8 的三端共用用例
+- `rxdb-admin-template/apps/react-e2e/src/planning-domain.spec.ts` —— 本机数据下 planning 的既有用例，复验不改断言
 
 ## References
 
 - [同步、空间与分支体验重做：方案与实施计划](../../plans/sync-workbench-redesign-tasks.md)
-- [协作共享契约](../../collaboration-contract.md)
+- [协作共享契约](../../collaboration-contract.md#下一版规则)：C07（元数据自动刷新、停用即说明原因）、C08（界面层不是安全边界、空间内没有实体级读隔离）
+- [决策记录](../../decisions.md)：D-09、D-13、D-18、D-21
+- [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)
 - 前置：[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)
-- 前置：[ADMIN-US-218 差量提交与有界命令成本](ADMIN-US-218-delta-commits-bounded-cost.md)
+- 前置：[ADMIN-US-218 差量提交与有界命令成本](ADMIN-US-218-delta-commits-bounded-cost.md)（AC#7：校验由清单驱动）
+- 承接：[ADMIN-US-101 示例实体替换与元数据贯通](../domain/ADMIN-US-101-replace-sample-domain.md) AC#1
+- 相关：[ADMIN-US-217 协作服务生产部署与运维闭环](ADMIN-US-217-production-deployment-operations.md)、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)、[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-242 按角色显隐](ADMIN-US-242-role-based-visibility.md)、[ADMIN-US-244 自助创建团队空间与空间生命周期](ADMIN-US-244-self-serve-team-space-lifecycle.md)、[ADMIN-US-247 团队空间的搜索、概览与命令面板](ADMIN-US-247-team-space-search-dashboard.md)、[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)、[ADMIN-US-259 空间审计日志](ADMIN-US-259-space-audit-log.md)、[ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)
+- 文档：[产品 README](../../../README.md)、[协作包运行说明](../../../packages/collaboration/README.md)、[部署手册](../../../deploy/README.md)
+- 平台能力：[US-012 扩展字段语义与前端通信契约](../../../../requirements/stories/core/US-012-field-semantic-metadata.md)、[US-319 导入远端提交：保留提交身份并快进分支头](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)、[US-313 只读检出位](../../../../requirements/stories/collaboration/US-313-read-only-checkout.md)
