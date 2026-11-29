@@ -32,11 +32,10 @@ ADMIN-EPIC-002 与 ADMIN-EPIC-003 当前为 In Progress，其故事为 In Review
 
 Admin 模板通用能力：
 
-- 自助创建团队：登录用户在配额内创建团队并成为管理员，服务端有频率限制与邮箱验证；[ADMIN-US-202](stories/collaboration/ADMIN-US-202-team-membership-workspace.md) 首版明确不含。
 - 账号与个人设置：设备会话列表与远程注销、修改邮箱后的邀请匹配规则、注销账号时团队数据的移交或锁定。
 - CSV 导入导出：按当前筛选导出；导入进入任务草稿，复用 [ADMIN-US-204](stories/collaboration/ADMIN-US-204-local-context-explicit-import.md) 的预览与不直写共享数据语义，并给出字段映射和错误报告。
 - 批量操作与回收站：多选批量编辑或删除进入当前任务草稿，删除默认可在期限内恢复，恢复与清理同样经过 PR 审核。
-- 通知中心：全局入口与未读计数，按团队、PR、提及筛选与批量已读；[ADMIN-US-214](stories/collaboration/ADMIN-US-214-comment-notifications.md) 已有通知数据与跳转。
+- 通知中心的批量已读与跨空间汇总：全局入口、未读计数与「待我审核」筛选已由 [ADMIN-US-265](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) 立项，这里只剩批量已读和跨空间的统一列表。
 - 无障碍产品门禁：三端共享 a11y 套件覆盖外壳、实体页与协作页（PR 四页签、评论、审批）。
 - 性能预算持续门禁：首屏体积与 Dashboard 查询预算进入 CI，协作 PR 列表与差异页纳入预算；T04 / T05 目前只是一次性验证。
 
@@ -45,9 +44,23 @@ Admin 模板通用能力：
 - 记录级部分提交与多 PR 拆分（[ADMIN-US-205](stories/collaboration/ADMIN-US-205-task-draft-continuous-editing.md)、[ADMIN-US-207](stories/collaboration/ADMIN-US-207-data-pr-lifecycle.md)）。
 - 字段级权限与数据脱敏，与六类操作权限正交（[ADMIN-US-203](stories/collaboration/ADMIN-US-203-permission-server-isolation.md)）。
 - 审核人自动分配与审批代理，与多级审批衔接（[ADMIN-US-209](stories/collaboration/ADMIN-US-209-review-approval.md)、[ADMIN-US-216](stories/collaboration/ADMIN-US-216-multi-level-approval.md)）。
-- 共享版本列表、任意两版本差异与时间线视图（[ADMIN-US-213](stories/collaboration/ADMIN-US-213-history-audit-restore.md)）。
 
 增强与扩展（依赖真实场景或首版闭环稳定）：Webhook 与外部集成（带签名校验）、PR / 记录 / 通知的深链分享、统计口径确认后的报表与图表、富文本评论与附件、组织层级与跨团队共享、移动端完整验收（表单、协作页、离线）。
+
+### 同步、空间与分支体验重做移出本轮的候选
+
+[ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md) 立项时明确不做、留作候选的能力；取舍理由见[实施计划](plans/sync-workbench-redesign-tasks.md#已考虑并否决的做法)。原候选里的自助创建团队、主干版本时间线与两版本对比已分别立项为 [ADMIN-US-244](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md) 与 [ADMIN-US-258](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)。
+
+- 数据范围级的账号差异：不同账号看到不同记录或字段。本轮的差异只到协作动作与菜单页面级；要做需要拆空间之外的授权模型，并让提交通道支持按分区下发。
+- 私有分支：已推送的分支对空间内有查看权的成员可读（D-24）。要做私有分支，提交需记所属分支，并收紧全部读面。
+- 未推送修改的云端草稿备份：本轮只做拦截、导出与提醒，未推送的修改只在一台设备上。
+- 勾选式部分推送：推送作用于当前位置的全部修改；与上面的记录级部分提交是同一件事。
+- 行级「未推送」标记：等平台给三端 `EntityList` 行装饰位；本轮信息在同步中心与侧栏徽标。
+- 工作树内拉取与更新分支：等平台支持在可写检出位里导入提交；本轮回主工作树处理。
+- 基于同事的分支新建分支、多人共写同一条分支。
+- 同屏并排对比两条分支的完整数据。
+- 浅历史载入：等平台导入支持已知浅边界；本轮首次进入空间下载主干全部历史并显示进度。
+- 系统代发邀请邮件：本轮只做复制链接与邀请文案。
 
 ### 平台能力候选（来自协作后端收敛）
 
