@@ -199,8 +199,12 @@ export class EntityListComponent implements OnDestroy {
   readonly #rxdb = inject(RxDB);
   /** 授权快照（US-029）：规则形式的新增、编辑、删除按它逐行派生，变化时不刷新页面即生效 */
   readonly #grants = toSignal(this.#rxdb.grants.snapshot$, { initialValue: this.#rxdb.grants.snapshot });
-  /** 能力派生的实例侧上下文：只读实例与授权快照 */
-  readonly #capabilityContext = computed(() => ({ readOnly: this.#rxdb.readOnly, grants: this.#grants() }));
+  /** 能力派生的实例侧上下文：只读实例、授权快照与本库的作用域键（库级作用域的实体按它判，US-039） */
+  readonly #capabilityContext = computed(() => ({
+    readOnly: this.#rxdb.readOnly,
+    grants: this.#grants(),
+    databaseScope: this.#rxdb.grants.databaseScope
+  }));
   readonly #injector = inject(Injector);
   readonly #dialog = inject(Dialog);
   readonly #errorHandler = inject(ErrorHandler);
@@ -245,7 +249,7 @@ export class EntityListComponent implements OnDestroy {
   readonly #columnsCache = computed(() => {
     this.t('common.actions');
     // 快照变了重建列：操作列的删除按行与快照派生（US-029）
-    const { readOnly, grants } = this.#capabilityContext();
+    const { readOnly, grants, databaseScope } = this.#capabilityContext();
     return new Map<string, ColumnsDefine>(
       this.#rxdb.config.entities.map(cls => {
         const meta = getEntityMetadata(cls);
@@ -255,6 +259,7 @@ export class EntityListComponent implements OnDestroy {
             i18n: this.modelI18n,
             readOnly,
             grants,
+            databaseScope,
             actionsMaxWidth: this.actionsMaxWidth(),
             relatedItemsProviderFactory: (fkField, relatedEntityName) => {
               const relCls = [...this.#entityClsMap.values()].find(c => {

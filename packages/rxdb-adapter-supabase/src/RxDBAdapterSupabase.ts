@@ -153,7 +153,8 @@ const isChangeCount = (value: unknown): value is number =>
  *
  * 实例里没有实体经它同步（实体全部只存本地，共享数据由应用自己的服务端命令改变）时，适配器只接身份与授权（US-238）：
  * 连接时不做 RLS 自检、不订阅变更频道、不问分区，服务端只需部署授权函数 `rxdb_caller_grants()`；
- * 日志同步的方法（`backendId()`、`syncIdentity()`、日志的拉取与推送、分区与分支的读写）报 {@link SupabaseConfigError}。
+ * 日志同步的方法（`backendId()`、`syncIdentity()`、日志的拉取与推送、分区的读取、分支的推送与拉取）报 {@link SupabaseConfigError}；
+ * `branchExists()` 不发请求、答 `false`：这样的实例从不把分支登记到远端，history 插件在本地建分支之前的远端预检照常放行。
  * 经它同步的实体指生效配置带远端、同步类型会从远端拉取的业务实体：`Full`、`Filter`、`QueryCache` 与只读远程。
  *
  * @example
@@ -1133,8 +1134,20 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
     return validatePushBranchesResponse(data);
   }
 
+  /**
+   * 远端有没有这条分支：history 插件在本地建分支之前的预检（远端已有同名分支就拒绝）
+   *
+   * @param branchId - 要建的分支 id
+   * @returns 远端的分支表里有没有它
+   * @throws `NetworkOfflineError` 连不上远端
+   *
+   * @remarks
+   * 实例里没有实体经这个远端同步（US-238）时不发请求、答 `false`：这样的实例从不把分支登记到远端
+   * （{@link RxDBAdapterSupabase.pushBranches} 与 {@link RxDBAdapterSupabase.pullBranches} 报配置错误），
+   * 本地建的分支谈不上与远端同名，服务端也可以根本没有分支表。只接身份与授权的实例照样建分支（例如装了 working-tree 的团队库）。
+   */
   override async branchExists(branchId: string): Promise<boolean> {
-    this.#assertSyncsEntities('branchExists');
+    if (!this.#syncsEntities()) return false;
     const { count, error, status } = await this.#client
       .from('rxdb_branch')
       .select('id', { count: 'exact', head: true })

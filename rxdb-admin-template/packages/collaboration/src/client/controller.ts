@@ -11,6 +11,7 @@ import {
   type CommitContent,
   type CommitPage,
   type Identity,
+  type Permission,
   type Presence,
   type PullRequestDetail,
   type Records,
@@ -218,7 +219,7 @@ export class CollaborationController extends EventTarget {
   /**
    * 创建控制器；此时尚未联网，需继续调用 {@link CollaborationController.initialize}。
    * @param base 协作 HTTP 接口的路径前缀。
-   * @param open 打开团队库（`scope => openTeamDatabase(应用的工厂, scope)`）。
+   * @param open 打开团队库（`scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`）。
    * @param ledger 本机任务账本，默认存在 `localStorage`。
    * @param session 应用的全局登录会话（{@link authSession}）；不传则自建一个，只给这个控制器用（测试里）。
    */
@@ -259,6 +260,17 @@ export class CollaborationController extends EventTarget {
   /** 当前打开着的任务所在的团队库（编辑界面读写它）；没有打开任务时为 undefined。 */
   teamDatabase(): TeamDatabase | undefined {
     return this.task ? this.tasks.database : undefined;
+  }
+  /**
+   * 当前用户在当前团队有没有某项权限（界面显隐用）：当前团队的团队库已打开时读它的授权快照（ADMIN-US-224，离线一致），
+   * 与三端实体列表的显隐同一个来源；团队库没打开时按在线读到的成员列表。只是界面判定，命令照旧由服务端裁决。
+   */
+  permits(permission: Permission): boolean {
+    const database = this.tasks.database;
+    const workspace = this.workspace;
+    if (database && workspace && database.scope.teamId === workspace.teamId && database.scope.appId === workspace.appId)
+      return database.permits(permission);
+    return !!this.snapshot?.members.find(m => m.id === this.user?.id)?.permissions.includes(permission);
   }
   /**
    * 等全局会话建好认证客户端并恢复身份，再接上只读投影与实时频道、跟随会话的身份（见 {@link CollaborationController.adoptIdentity}）。
@@ -342,6 +354,7 @@ export class CollaborationController extends EventTarget {
     this.details.invalidate();
     this.adopt(data);
     this.online = true;
+    await this.refreshGrants(epoch);
     this.assertDraftAccess();
     this.changed();
   }
@@ -882,6 +895,14 @@ export class CollaborationController extends EventTarget {
     const members = new Set(data.members.map(member => member.id));
     return this.sessions.filter(session => members.has(session.userId) && !this.revokedUsers.has(session.userId));
   }
+  /**
+   * 团队库已打开时重读它的授权快照（ADMIN-US-224）：成员有变化的通知到达、整页重读之后调用，排在编辑权限的检查之前——
+   * 降权时三端实体列表先随快照变成只读，任务随后按现有规则锁定（D-10 第 3 条）。会话离线时团队库什么都不做。
+   */
+  private async refreshGrants(epoch: number): Promise<void> {
+    const database = this.tasks.database;
+    if (database) await this.current(database.refreshGrants(), epoch);
+  }
   /** 已打开的任务必须仍属于本人且本人仍有编辑权限，否则锁定（撤权、移交或降权之后）。 */
   private assertDraftAccess(): void {
     if (!this.task || !this.snapshot) return;
@@ -950,6 +971,7 @@ export class CollaborationController extends EventTarget {
           earlier: { ...now.earlier, notices: notices.earlier }
         })
       });
+    if (kinds.has('members')) await this.refreshGrants(epoch);
     this.assertDraftAccess();
     this.changed();
   }

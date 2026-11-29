@@ -366,8 +366,11 @@ export function EntityList({
     const subscription = rxdb.grants.snapshot$.subscribe(setGrants);
     return () => subscription.unsubscribe();
   }, [rxdb]);
-  /** 能力派生的实例侧上下文：只读实例与授权快照。 */
-  const capabilityContext = useMemo(() => ({ readOnly: rxdb.readOnly, grants }), [rxdb, grants]);
+  /** 能力派生的实例侧上下文：只读实例、授权快照与本库的作用域键（库级作用域的实体按它判，US-039）。 */
+  const capabilityContext = useMemo(
+    () => ({ readOnly: rxdb.readOnly, grants, databaseScope: rxdb.grants.databaseScope }),
+    [rxdb, grants]
+  );
 
   /** 当前实体的界面能力，由 `permissions` 与授权快照派生（US-027 / US-029）；未注册实体无元数据可派生，为 `undefined`。 */
   const capabilities = useMemo(

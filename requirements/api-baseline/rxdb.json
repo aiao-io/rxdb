@@ -490,6 +490,10 @@
         "kind": "type"
       },
       {
+        "name": "EntityDatabaseAccessScope",
+        "kind": "type"
+      },
+      {
         "name": "entityDefaultNow",
         "kind": "value"
       },
@@ -586,6 +590,10 @@
         "kind": "type"
       },
       {
+        "name": "EntityMetadataValidationInstance",
+        "kind": "type"
+      },
+      {
         "name": "EntityMutationsOptions",
         "kind": "type"
       },
@@ -603,6 +611,10 @@
       },
       {
         "name": "EntityPermissionOptions",
+        "kind": "type"
+      },
+      {
+        "name": "EntityPropertyAccessScope",
         "kind": "type"
       },
       {
@@ -1956,6 +1968,10 @@
       {
         "name": "RXDB_SYSTEM_SCHEMA_WATERMARK_PREFIX",
         "kind": "value"
+      },
+      {
+        "name": "RxDBAccessOptions",
+        "kind": "type"
       },
       {
         "name": "RxDBAdapterBase",

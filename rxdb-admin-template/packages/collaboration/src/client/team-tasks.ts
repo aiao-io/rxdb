@@ -6,7 +6,7 @@ import type { ExchangeBranch } from '../reader.js';
 import { contextKey, type Context, type PendingUpload, type TaskEntry, type TaskLedger } from './task-ledger.js';
 import type { TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
 
-/** 打开团队库的函数：生产里是 `scope => openTeamDatabase(应用的工厂, scope)`，单测里交出内存桩。 */
+/** 打开团队库的函数：生产里是 `scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`，单测里交出内存桩。 */
 export type TeamOpener = (scope: TeamScope) => Promise<TeamDatabase>;
 /** 读一页下发记录：`known` 是本机已有的提交（连同祖先都不再下发），即 `CollaborationReader.exchange()` 绑定当前团队之后的样子。 */
 export type ExchangeDownload = (

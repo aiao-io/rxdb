@@ -119,22 +119,26 @@ $$;
 实例照样配 Supabase 远端（授权快照的来源），实体各自声明只存本地。继承库级的 `SyncType.None` + 两端会被判成全量同步（让实体自己决定的默认），所以要在实体上或 `syncOverrides` 里显式写只存本地：
 
 ```ts
+// 一个团队一个本地库：库里每一行都属于 team:<teamId>，实体上不必有团队列（整库一个作用域，US-039）
 @Entity({
   name: 'TeamNote',
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } },
-  access: { scope: { property: 'teamId', prefix: 'team:' } },
+  access: { scope: 'database' },
   permissions: { create: { requires: 'edit' }, update: { requires: 'edit' }, delete: { requires: 'edit' } },
-  properties: [{ name: 'teamId', type: PropertyType.string }]
+  properties: [{ name: 'title', type: PropertyType.string }]
 })
 class TeamNote extends EntityBase {}
 
 const rxdb = new RxDB({
   dbName,
   identity: { scope: supabaseUrl, subject: userId },
+  access: { scope: `team:${teamId}` },
   entities: [TeamNote],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
 });
 ```
+
+上例按团队分库，实体取库级作用域（`access: { scope: 'database' }`），作用域键由实例的 `access.scope` 给出，与[从自己的成员表给出授权](#从自己的成员表给出授权)里的 `'team:' || member.team_id` 是同一个字符串，见[整库一个作用域](/model-definition/permissions.md#database-scope)。
 
 经 Supabase 同步的实体指：生效配置带远端，同步类型会从远端拉取（`Full`、`Filter`、`QueryCache` 或只读远程）；两端都写却是 `SyncType.None` 的不算。实例里有一个这样的实体，适配器就按完整安装连接（自检、订阅变更频道与分区），服务端也要按完整安装部署。
 

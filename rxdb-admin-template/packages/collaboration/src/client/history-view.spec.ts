@@ -77,6 +77,7 @@ function setup(options: { permissions?: string[]; earlier?: boolean; commitsEarl
       root: 'root',
       members: [{ id: 'u1', email: 'u1@example.test', permissions: options.permissions ?? ['read', 'edit'] }]
     },
+    permits: (permission: string) => (options.permissions ?? ['read', 'edit']).includes(permission),
     commitHistory: (branch: unknown) => {
       branches.push(branch);
       return store.history;

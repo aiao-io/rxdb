@@ -1866,3 +1866,86 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     expect(controller.user?.id).toBe('alice');
   });
 });
+
+describe('团队库的授权快照随成员变化重读，界面判定读它（ADMIN-US-224）', () => {
+  /** 团队页里 alice 的权限换成给定的几项 */
+  const withAlice = (
+    controller: CollaborationController,
+    permissions: WorkspaceSummary['members'][number]['permissions']
+  ) =>
+    teamPageOf({
+      ...controller.snapshot!,
+      members: controller.snapshot!.members.map(member => (member.id === 'alice' ? { ...member, permissions } : member))
+    });
+
+  it('AC#2 任务打开期间被降为只读：先重读授权快照（实体列表随之只读），再按现有规则锁定任务', async () => {
+    const { controller, signal, revision, team, databases } = await joined();
+    await controller.openTask('task');
+    const database = databases.of();
+    const atLock: boolean[] = [];
+    const lockTeam = controller.lockTeam.bind(controller);
+    vi.spyOn(controller, 'lockTeam').mockImplementation(async () => {
+      atLock.push(database.permits('edit'));
+      await lockTeam();
+    });
+    database.remoteGrants = ['read'];
+    team.mockResolvedValue(withAlice(controller, ['read']));
+
+    signal({ revision: revision + 1, kinds: ['members'] });
+
+    await vi.waitFor(() => expect(controller.workspace).toBeNull());
+    expect(atLock).toEqual([false]);
+    expect(database.log).toContain('grants:read');
+    expect(controller.task).toBeNull();
+    expect(controller.message).toBe('任务编辑权限已撤销');
+  });
+  it('成员有变化而本人权限不变：照样重读快照，任务保持打开；别的通知不重读', async () => {
+    const { controller, signal, revision, team, databases } = await joined();
+    await controller.openTask('task');
+    const database = databases.of();
+    database.log.length = 0;
+    team.mockResolvedValue(teamPageOf({ ...controller.snapshot! }));
+
+    signal({ revision: revision + 1, kinds: ['prs'] });
+    await vi.waitFor(() => expect(controller.snapshot!.revision).toBe(revision + 1));
+    expect(database.log.filter(entry => entry.startsWith('grants:'))).toEqual([]);
+
+    signal({ revision: revision + 2, kinds: ['members'] });
+    await vi.waitFor(() => expect(controller.snapshot!.revision).toBe(revision + 2));
+    expect(database.log.filter(entry => entry.startsWith('grants:'))).toEqual(['grants:read,edit']);
+    expect(controller.task).not.toBeNull();
+  });
+  it('整页重读（补齐、联网恢复）之后也重读快照；团队库没打开时不重读', async () => {
+    const { controller, databases } = await joined();
+    const database = databases.of();
+    database.log.length = 0;
+
+    await controller.refresh();
+    expect(database.log).toEqual(['grants:read,edit']);
+
+    await controller.tasks.detach();
+    database.log.length = 0;
+    await controller.refresh();
+    expect(database.log).toEqual([]);
+  });
+  it('界面判定：当前团队的团队库已打开时读它的快照（离线一致），否则按在线读到的成员列表', async () => {
+    const { controller, databases } = await joined();
+    const database = databases.of();
+
+    database.grants = ['read'];
+    expect(controller.permits('edit')).toBe(false);
+    database.grants = null;
+    expect(controller.permits('read')).toBe(false);
+    database.grants = ['read', 'edit', 'manage'];
+    expect(controller.permits('manage')).toBe(true);
+
+    // 团队库属于别的团队应用、或没打开：按成员列表（alice 是管理员，六项都有）
+    database.grants = ['read'];
+    controller.workspace = { teamId: 'team', appId: 'other-app', name: 'Other' };
+    expect(controller.permits('edit')).toBe(true);
+    controller.workspace = { teamId: 'team', appId: 'assets', name: 'Team' };
+    expect(controller.permits('edit')).toBe(false);
+    await controller.tasks.detach();
+    expect(controller.permits('edit')).toBe(true);
+  });
+});

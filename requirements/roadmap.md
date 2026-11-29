@@ -7,14 +7,14 @@
 
 | 状态           | 数量   |
 | :------------- | :----- |
-| ✅ Done        | 122    |
+| ✅ Done        | 123    |
 | 🚧 In Progress | 13     |
 | 👀 In Review   | 3      |
-| 📝 Backlog     | 33     |
+| 📝 Backlog     | 32     |
 | 🚫 Blocked     | 0      |
-| **未完成合计** | **49** |
+| **未完成合计** | **48** |
 
-仓库还剩 **49 条**未关闭故事（13 In Progress + 3 In Review + 33 Backlog + 0 Blocked）。
+仓库还剩 **48 条**未关闭故事（13 In Progress + 3 In Review + 32 Backlog + 0 Blocked）。
 数字由 story YAML 推导；Backlog 包括已授权任务与价值待证候选，不能把全部未关闭故事当成可开工项。
 
 ## 未完成需求全景
@@ -31,7 +31,6 @@
 | [US-540](stories/domain/US-540-board-end-to-end-demo.md)                                                                                                                | 🚧 In Progress | demo 既有库初态（AC#7）与无搜索插件构建（AC#12）                                                       | 批次 6   |
 | [US-541](stories/domain/US-541-board-team-sync.md)                                                                                                                      | 📝 Backlog     | 具名团队触发后冻结身份、成员权限、RLS 与冲突规则                                                       | 立项池   |
 | [US-226](stories/adapter/US-226-supabase-pull-count-records.md)                                                                                                         | 📝 Backlog     | 远端日志补记 `transactionId`、广播带上它、按记录重算；先定旧服务端的处理方式                           | 立项池   |
-| [US-039](stories/core/US-039-instance-access-scope.md)                                                                                                                  | 📝 Backlog     | 整库一个作用域的写判定与三端显隐；交付后 Admin 团队库由 ADMIN-US-224 接入（另一条前置 US-238 已交付）  | 批次 13  |
 | [epic-017 仅经 PR 的团队数据](epics/epic-017-pr-only-team-data.md)（US-321 / US-322 / US-239）                                                                          | 📝 Backlog     | 价值待证：Admin 协作包是唯一实现，等第二个使用方；先定服务端形态（TypeScript 引擎还是 PL/pgSQL RPC）   | 立项池   |
 | [US-240](stories/framework/US-240-swap-rxdb-instance-on-identity-change.md)                                                                                             | 📝 Backlog     | 价值待证：US-237 的换号保持整页重新载入（owner 2026-11-29 定），三端绑定的实例替换等真实需求           | 立项池   |
 | [US-910](stories/future/US-910-data-i18n.md)                                                                                                                            | 📝 Backlog     | 先证明语言启停入口、删除判据与迟到子行合入；不能只归因于缺夹具                                         | 立项池   |
@@ -185,14 +184,14 @@ e2e 锚点与界面改动在同一步迁移，场景一条不删。
 2026-11-28 owner 定方向：应用连 Supabase 要有一套标准逻辑，`rxdb-adapter-supabase` 能解决的由它解决；Admin 里有而平台没有的场景，列故事补齐成可复用能力。
 评估结论与 Admin 侧的接入顺序见 [Admin 的 Supabase 接入标准化计划](../rxdb-admin-template/requirements/plans/supabase-standardization-tasks.md)。
 
-| 顺序 | 范围   | 前置                   | 关闭条件                                                                                       |
-| ---- | ------ | ---------------------- | ---------------------------------------------------------------------------------------------- |
-| 0    | US-040 | US-035、US-527（Done） | 已交付：恢复时核对身份绑定，SQLite 一族、PGlite 与桌面 host 同一口径；ADMIN-US-222 AC#7 验收   |
-| 1    | US-237 | US-035（Done）         | 已交付：会话层与 dev-rxdb-supabase 改用，远端 e2e 通过；Admin 接入由 ADMIN-US-223 验收         |
-| 2    | US-039 | US-029（Done）         | 库级作用域的写判定与三端 `EntityList` 显隐；PGlite 与六个 SQLite 系后端同一组契约用例一致      |
-| 2    | US-238 | US-029、US-035（Done） | 已交付：不走日志同步的库只调授权函数、不订阅变更频道；只部署最小安装集的一次性栈上真栈用例通过 |
+| 顺序 | 范围   | 前置                   | 关闭条件                                                                                          |
+| ---- | ------ | ---------------------- | ------------------------------------------------------------------------------------------------- |
+| 0    | US-040 | US-035、US-527（Done） | 已交付：恢复时核对身份绑定，SQLite 一族、PGlite 与桌面 host 同一口径；ADMIN-US-222 AC#7 验收      |
+| 1    | US-237 | US-035（Done）         | 已交付：会话层与 dev-rxdb-supabase 改用，远端 e2e 通过；Admin 接入由 ADMIN-US-223 验收            |
+| 2    | US-039 | US-029（Done）         | 已交付：库级作用域的写判定与三端 `EntityList` 显隐；PGlite 与六个 SQLite 系后端同一组契约用例一致 |
+| 2    | US-238 | US-029、US-035（Done） | 已交付：不走日志同步的库只调授权函数、不订阅变更频道；只部署最小安装集的一次性栈上真栈用例通过    |
 
-US-040 是 ADMIN-US-222 验收时发现的平台缺口，已先行交付。US-237 已交付，Admin 的 ADMIN-US-223 可以开工；换号保持整页重新载入（owner 2026-11-29 定），热切换登记为 US-240、在立项池。US-238 已交付（最小安装集 `docker/sql/production/rxdb-identity-grants-only.sql`）；US-039 交付后 Admin 的 ADMIN-US-224 才能开工。仅经 PR 的可复用化（epic-017）不在本批，留在立项池。
+US-040 是 ADMIN-US-222 验收时发现的平台缺口，已先行交付。US-237 已交付，Admin 的 ADMIN-US-223 可以开工；换号保持整页重新载入（owner 2026-11-29 定），热切换登记为 US-240、在立项池。US-238（最小安装集 `docker/sql/production/rxdb-identity-grants-only.sql`）与 US-039（`RxDBOptions.access` + `access: { scope: 'database' }`）都已交付，Admin 的 ADMIN-US-224 可以开工。仅经 PR 的可复用化（epic-017）不在本批，留在立项池。
 
 ### 线 A：桥接版本发布（owner 门控）
 

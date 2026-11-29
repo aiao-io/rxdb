@@ -22,7 +22,6 @@ export function historyView(
   perform: Perform,
   disclosures: Disclosures
 ): HTMLElement {
-  const data = controller.snapshot!;
   const view = element('div', '', 'space-y-4');
   const commits = section('共享分支历史', {
     icon: 'history',
@@ -31,10 +30,9 @@ export function historyView(
   const history = controller.commitHistory(shared);
   if (!history) commits.append(loading());
   else {
-    const canEdit = data.members.find(m => m.id === controller.user?.id)?.permissions.includes('edit');
+    const canEdit = controller.permits('edit');
     const list = element('div', '', 'divide-y divide-base-300 rounded-box border border-base-300');
-    for (const commit of history.commits)
-      list.append(commitHistory(controller, perform, disclosures, commit, !!canEdit));
+    for (const commit of history.commits) list.append(commitHistory(controller, perform, disclosures, commit, canEdit));
     if (!history.commits.length)
       list.append(element('p', '还没有任何合并', 'px-4 py-6 text-center text-sm text-base-content/70'));
     commits.append(list);

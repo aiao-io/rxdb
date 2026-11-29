@@ -340,8 +340,12 @@ watchEffect(onCleanup => {
   const subscription = rxdb.grants.snapshot$.subscribe(snapshot => (grants.value = snapshot));
   onCleanup(() => subscription.unsubscribe());
 });
-/** 能力派生的实例侧上下文：只读实例与授权快照 */
-const capabilityContext = computed(() => ({ readOnly: rxdb.readOnly, grants: grants.value }));
+/** 能力派生的实例侧上下文：只读实例、授权快照与本库的作用域键（库级作用域的实体按它判，US-039） */
+const capabilityContext = computed(() => ({
+  readOnly: rxdb.readOnly,
+  grants: grants.value,
+  databaseScope: rxdb.grants.databaseScope
+}));
 
 /** 当前实体的界面能力，由 `permissions` 与授权快照派生（US-027 / US-029）；未注册实体无元数据可派生，为 `undefined` */
 const capabilities = computed(() => {

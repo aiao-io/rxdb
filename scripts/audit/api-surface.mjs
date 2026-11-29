@@ -621,7 +621,16 @@ const NAMING = {
     'RxDBGrantSnapshot',
     'RxDBGrantSource',
     'RxDBGrantState',
-    'RxDBGrantStatus'
+    'RxDBGrantStatus',
+    // US-039 整库一个作用域（`RxDBOptions.access` 与实体的 `access: { scope: 'database' }`）。`RxDBAccessOptions` 是实例选项的
+    // 类型，与同族的 `RxDBIdentity` 一样是声明实例时必须能命名的；`EntityAccessScope` 改成按 `kind` 区分的联合之后，
+    // `EntityPropertyAccessScope` / `EntityDatabaseAccessScope` 是它的两支，界面派生与开发者工具按 `kind` 收窄时要能命名；
+    // `EntityMetadataValidationInstance` 是 `validateEntityMetadata` 第五个参数的形状，理由与 `EntityMutationsOptions` 同族。
+    // 它们是实体声明与写入口的契约，与工作树、提交能力都无关，叫 `Commit*` / `WorkingTree*` 等于宣称成员权限是提交能力的一部分。
+    'EntityDatabaseAccessScope',
+    'EntityMetadataValidationInstance',
+    'EntityPropertyAccessScope',
+    'RxDBAccessOptions'
   ],
   /** 全部包都不许有的新前缀 */
   bannedPrefixes: ['Index', 'Workspace'],

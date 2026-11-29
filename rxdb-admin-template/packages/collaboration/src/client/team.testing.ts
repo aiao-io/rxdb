@@ -17,7 +17,7 @@ import {
   type CommitExchangeRecord
 } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { uuidv7 } from '../commit.js';
-import type { Commit, Records } from '../model.js';
+import type { Commit, Permission, Records } from '../model.js';
 import type { TeamDatabase, TeamScope, TeamWorkingTree, TreeStatus } from './team-database.js';
 
 /** 内存里的键值存储（`localStorage` 的替身），另交出全部键供断言。 */
@@ -70,6 +70,10 @@ export class MemoryTeamDatabase implements TeamDatabase {
   readonly log: string[] = [];
   active = 'main';
   closed = false;
+  /** 授权来源那边调用者的权限：测试改它模拟服务端调整成员权限，`refreshGrants()` 把它读进快照。 */
+  remoteGrants: Permission[] = ['read', 'edit'];
+  /** 授权快照里调用者的权限；`null` 是授权未知（从没在线取到过）。 */
+  grants: Permission[] | null = ['read', 'edit'];
   readonly tree: TeamWorkingTree = {
     status: async () => this.status(),
     commit: async (message, options) => this.commit(message, options),
@@ -140,6 +144,14 @@ export class MemoryTeamDatabase implements TeamDatabase {
   onWrite(listener: () => void) {
     this.listeners.add(listener);
     return () => void this.listeners.delete(listener);
+  }
+  permits(permission: Permission): boolean {
+    return this.grants?.includes(permission) === true;
+  }
+  /** 像真实库一样把授权来源那边的权限读进快照，并记一笔供断言顺序。 */
+  async refreshGrants() {
+    this.log.push(`grants:${this.remoteGrants.join(',')}`);
+    this.grants = [...this.remoteGrants];
   }
   async close() {
     this.closed = true;

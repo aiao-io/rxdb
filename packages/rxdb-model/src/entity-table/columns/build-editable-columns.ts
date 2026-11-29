@@ -57,6 +57,11 @@ export interface BuildEditableColumnsOptions {
    * 没传时规则形式的行一律不出删除。快照变了要重新构建列，操作列才会按新快照出图标。
    */
   grants?: RxDBGrantSnapshot;
+  /**
+   * 本库所属的作用域键（`rxdb.grants.databaseScope`，US-039）：取库级作用域的实体的删除按它判，
+   * 口径见 `EntityCapabilityContext.databaseScope`
+   */
+  databaseScope?: string;
 }
 
 function buildKeyValueSchema(prop: EntityPropertyMetadata): Record<string, KVSchemaEntry> {
@@ -142,13 +147,14 @@ export function buildEditableColumns(
     createdAtTitle = modelText('common.createdAt', undefined, i18n),
     updatedAtTitle = modelText('common.updatedAt', undefined, i18n),
     readOnly = false,
-    grants
+    grants,
+    databaseScope
   } = options;
 
   const metadata = localizeEntityMetadata(source, i18n);
   // 删除按行派生：简写与行无关、结论同实体级；规则形式看这一行的作用域（US-029）
   const canDeleteRecord = (record: Readonly<Record<string, unknown>>) =>
-    deriveRowCapabilities(source, record, { readOnly, grants }).canDelete;
+    deriveRowCapabilities(source, record, { readOnly, grants, databaseScope }).canDelete;
   // id 与时间戳列由系统维护：不挂编辑器，并打上列级只读标记，键盘 / 剪贴板 / 清空入口同样不写
   const columns: ColumnDefine[] = [{ field: 'id', title: 'ID', width: 260, sort: true, ...SYSTEM_COLUMN_READONLY }];
 

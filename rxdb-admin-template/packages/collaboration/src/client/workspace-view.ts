@@ -20,16 +20,6 @@ import { importLimit } from './import-anonymous.js';
 import { readOnlyRecords } from './records-view.js';
 import { tx } from './translate.js';
 
-/** 当前用户在当前团队是否有某项权限。 */
-export function hasPermission(
-  controller: Pick<CollaborationController, 'snapshot' | 'user'>,
-  permission: string
-): boolean {
-  return !!controller.snapshot?.members
-    .find(member => member.id === controller.user?.id)
-    ?.permissions.some(item => item === permission);
-}
-
 /**
  * 工作区左栏「我的任务」：新建任务（基于当前共享版本）、本人的任务列表（新的在上，打开着的那个高亮）、更早的任务与匿名数据导入。
  * 只有有编辑权限的成员才有这一栏。
@@ -92,7 +82,7 @@ export function tasksPanel(
 
 /** 工作区主栏在没有打开任务时的提示：有编辑权限就引导新建或打开任务，否则说明只读。 */
 export function noTaskNotice(controller: CollaborationController): HTMLElement {
-  if (!hasPermission(controller, 'edit'))
+  if (!controller.permits('edit'))
     return alert(
       '你在这个团队没有「编辑与提交」权限：可以浏览共享数据与历史、参与数据 PR；修改数据需要管理员授予该权限',
       'info'

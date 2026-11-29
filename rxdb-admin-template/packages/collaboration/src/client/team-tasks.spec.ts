@@ -12,6 +12,7 @@ import { TaskLedger, type Context } from './task-ledger.js';
 import { openTeamDatabase } from './team-database.js';
 import {
   assetEntities,
+  grantsSession,
   manifestOf,
   pgliteTeamFactory,
   planningEntities,
@@ -44,7 +45,9 @@ async function workspace(schema: SchemaManifest = assetSchema, appId = 'assets')
 /** 一台设备：自己的账本与团队库（PGlite 内存库），以 admin 登录。 */
 async function device(entities: readonly EntityType[] = assetEntities, storage = memoryStorage(), directory?: string) {
   const factory = pgliteTeamFactory(entities, directory);
-  const tasks = new TeamTasks(new TaskLedger(storage), scope => openTeamDatabase(factory, scope, teamIdentity(scope)));
+  const tasks = new TeamTasks(new TaskLedger(storage), scope =>
+    openTeamDatabase(factory, scope, teamIdentity(scope), grantsSession(scope).session)
+  );
   opened.push(tasks);
   await tasks.login(admin.id);
   return tasks;

@@ -44,7 +44,7 @@
 
 1. [ADMIN-US-222](stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md) 本机库按账号隔离：已实现，AC 全部通过，In Review 等硬依赖 ADMIN-US-201；旧的设备共用库按 owner 决定直接弃用。验收中发现恢复不核对身份绑定，由平台 US-040 修复（已交付）。
 2. [ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 全局会话改用平台会话层：已实现，AC 全部通过，In Review 等硬依赖 ADMIN-US-201、ADMIN-US-222；协作 e2e 与三端 app e2e 的断言都没改。
-3. [ADMIN-US-224](stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 团队库接入标准适配器、按权限显隐：等平台 US-039（根 roadmap 批次 13）；另一条前置 US-238 已交付，团队库的实体要显式声明只存本地，服务端只需授权函数（`docker/sql/production/rxdb-identity-grants-only.sql` 加按成员表的覆盖）。
+3. [ADMIN-US-224](stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 团队库接入标准适配器、按权限显隐：已实现，AC 全部通过，In Review 等硬依赖 ADMIN-US-203、ADMIN-US-222。团队库给 `access: { scope: 'team:<团队>:app:<应用>' }`，克隆实体取 `access: { scope: 'database' }`、增删改要 `edit` 并显式只存本地（US-039）；产品迁移只加授权函数 `rxdb_caller_grants()`（按成员表、与 `authorize()` 同口径，US-238 的最小安装）。验收中发现 US-238 的 `branchExists()` 挡住了本地建分支，已在平台修复；协作 e2e 改在只装产品迁移的一次性栈上跑（D-11 第 5 条）。
 
 协作服务端迁到平台的仅经 PR 能力登记在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前协作包保持现状。ADMIN-US-217 / 220 的部署证据可以并行推进；部署后的三端协作验收建议排在 ADMIN-US-223 之后跑一次，免得重跑。
 

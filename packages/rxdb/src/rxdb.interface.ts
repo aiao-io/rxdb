@@ -81,6 +81,23 @@ export interface RxDBContext {
  * 其余字段缺省时走合理兜底：没有 `migrations` 等同于空数组；
  * `sync` 必填是因为不同步的 RxDB 几乎无业务价值。
  */
+/**
+ * 本库所属的作用域（US-039）
+ *
+ * @remarks
+ * 按团队、租户或项目分库时，库里每一行都属于同一个作用域。实体声明 `access: { scope: 'database' }`，
+ * 写判定就按这个键查授权快照（`rxdb.grants`），不必给每个实体加一列只为承载作用域。
+ *
+ * @example
+ * ```typescript
+ * new RxDB({ dbName, access: { scope: `team:${teamId}` }, entities: [Asset], sync });
+ * ```
+ */
+export interface RxDBAccessOptions {
+  /** 库级作用域键，非空字符串，如 `'team:<teamId>'`；与授权快照里的作用域键逐字比对 */
+  readonly scope: string;
+}
+
 export interface RxDBOptions {
   /**
    * 数据库名称
@@ -178,6 +195,15 @@ export interface RxDBOptions {
    * 防的是误混，不是保密：本地库不加密时，能读浏览器存储的人仍然读得到每个身份的库。
    */
   identity?: RxDBIdentity;
+
+  /**
+   * 本库所属的作用域（US-039），见 {@link RxDBAccessOptions}
+   *
+   * @remarks
+   * 构造时校验并取自有副本：只有 `scope` 一个键、是非空字符串，否则抛 `RxDBError`；之后改调用方的对象影响不到本实例。
+   * 不随运行时改变，换作用域就是换库。实体声明了 `access: { scope: 'database' }` 而这里没给时，`RxDB.init()` 报元数据校验错误。
+   */
+  access?: RxDBAccessOptions;
 
   /**
    * 环境上下文

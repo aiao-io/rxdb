@@ -70,6 +70,18 @@ class ReadonlyFieldNote extends EntityBase {
   declare pinned: boolean;
 }
 
+/** 取库级作用域的实体（US-039）：库里每一行都属于实例的 `access.scope`，实体上没有作用域列 */
+@Entity({
+  name: 'TeamNote',
+  namespace: 'test',
+  access: { scope: 'database' },
+  permissions: { create: { requires: 'edit' }, update: { requires: 'edit' }, delete: { requires: 'edit' } },
+  properties: [{ name: 'title', type: PropertyType.string }]
+})
+class TeamNote extends EntityBase {
+  declare title: string;
+}
+
 describe('EntityList（真实组件）', () => {
   let rxdb: RxDB;
   let adapter: InMemoryRxDBAdapter;
@@ -1090,6 +1102,104 @@ describe('EntityList（真实组件）', () => {
         });
         expect(actionIconNames(rowOf(rows.a.id))).toEqual(['view-action']);
         expect(container.textContent).not.toContain('+ 新增');
+      });
+    });
+
+    describe('US-039 库级作用域：每一行都按本库的作用域判', () => {
+      type TeamRow = EntityBase & { title: string };
+      let team: RxDB;
+      let rows: TeamRow[];
+
+      const EDITOR = [{ scope: 'team:t1', permissions: ['read', 'edit'] }];
+      /** 本库只有 read；别的团队有 edit：不算数 */
+      const READER = [
+        { scope: 'team:t1', permissions: ['read'] },
+        { scope: 'team:t2', permissions: ['read', 'edit'] }
+      ];
+
+      beforeEach(async () => {
+        const [Note] = cloneEntityClasses([TeamNote as unknown as EntityType]) as unknown as [
+          new (data: Partial<TeamRow>) => TeamRow
+        ];
+        team = createInMemoryRxdb([Note as unknown as EntityType], undefined, { access: { scope: 'team:t1' } });
+        await team.connect(IN_MEMORY_ADAPTER_NAME);
+        const { firstValueFrom } = await import('rxjs');
+        const teamAdapter = await firstValueFrom(team.localAdapter$);
+        rows = [new Note({ title: 'first' }), new Note({ title: 'second' })];
+        // 系统写：经适配器落库不判定
+        await teamAdapter.mutations({
+          create: new Map<EntityType, Set<EntityBase>>([[Note as unknown as EntityType, new Set(rows)]]),
+          update: new Map(),
+          remove: new Map()
+        });
+      });
+
+      afterEach(async () => {
+        cleanup();
+        await team.disconnectAll();
+      });
+
+      /** 挂载 TeamNote 列表，等这次挂载的表格拿到两行 */
+      async function renderTeam() {
+        const utils = render(
+          <RxDBProvider db={team}>
+            <EntityList namespace='test' name='TeamNote' />
+          </RxDBProvider>
+        );
+        await waitFor(() => {
+          expect(getListTablesIn(utils.container)).toHaveLength(1);
+          expect(tableOf().records).toHaveLength(2);
+        });
+        return utils;
+      }
+
+      const expectEditable = (container: HTMLElement): void => {
+        expect(container.textContent).toContain('+ 新增');
+        for (const row of rows) {
+          const index = rowOf(row.id);
+          expect(tableOf().records[index - 1]['_readonly']).toBeUndefined();
+          expect(titleEditorOf(index)).toBeDefined();
+          expect(actionIconNames(index)).toEqual(['view-action', 'delete-action']);
+        }
+      };
+
+      const expectReadOnly = (container: HTMLElement): void => {
+        expect(container.textContent).not.toContain('+ 新增');
+        for (const row of rows) {
+          const index = rowOf(row.id);
+          expect(tableOf().records[index - 1]['_readonly']).toBe(true);
+          expect(titleEditorOf(index)).toBeUndefined();
+          expect(actionIconNames(index)).toEqual(['view-action']);
+        }
+      };
+
+      it('本库的作用域有 edit：新增放行，每一行都可编辑、可删', async () => {
+        await team.grants.set(EDITOR);
+        const { container } = await renderTeam();
+
+        expectEditable(container);
+      });
+
+      it('降为 read 再升回：不重新挂载，新增隐藏、所有行只读、删除入口消失，升回后恢复', async () => {
+        await team.grants.set(EDITOR);
+        const { container } = await renderTeam();
+        expectEditable(container);
+
+        await act(async () => {
+          await team.grants.set(READER);
+        });
+        await waitFor(() => {
+          expect(tableOf().records.every(r => r['_readonly'] === true)).toBe(true);
+        });
+        expectReadOnly(container);
+
+        await act(async () => {
+          await team.grants.set(EDITOR);
+        });
+        await waitFor(() => {
+          expect(tableOf().records.every(r => r['_readonly'] === undefined)).toBe(true);
+        });
+        expectEditable(container);
       });
     });
   });

@@ -1,5 +1,18 @@
-import { getEntityMetadata, SyncType, type RxDB, type RxDBIdentity } from '@aiao/rxdb';
-import { teamDatabaseName, type TeamScope } from '@rxdb-admin-template/collaboration';
+import {
+  ENTITY_OPERATIONS,
+  getEntityAccessScope,
+  getEntityMetadata,
+  getEntityPermission,
+  SyncType,
+  type RxDB,
+  type RxDBIdentity
+} from '@aiao/rxdb';
+import {
+  TEAM_GRANTS_ADAPTER,
+  teamAccessScope,
+  teamDatabaseName,
+  type TeamScope
+} from '@rxdb-admin-template/collaboration';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { appConfig } from '../app-config';
@@ -75,10 +88,28 @@ describe('团队库工厂', () => {
     });
   });
 
-  it('库级同步关闭，本地适配器是 sqlite-wasm', () => {
-    const { sync } = create().config;
+  it('库级同步关闭，本地适配器是 sqlite-wasm；远端是授权来源，每个实体显式只存本地（ADMIN-US-224）', () => {
+    const database = create();
+    const { sync } = database.config;
     expect(sync.type).toBe(SyncType.None);
     expect(sync.local?.adapter).toBe('sqlite-wasm');
+    expect(sync.remote?.adapter).toBe(TEAM_GRANTS_ADAPTER);
+    for (const entity of database.config.entities) expect(database.entitySync.resolveType(entity)).toBe('local');
+  });
+
+  it('库级作用域是这个团队应用；克隆取库级作用域、增删改要 edit，匿名工作台注册的原类照旧没有规则（ADMIN-US-224）', () => {
+    const database = create();
+    expect(database.config.access).toEqual({ scope: teamAccessScope(scope) });
+    database.config.entities.forEach((clone, index) => {
+      const original = ENTITIES[index];
+      if (!original) throw new Error('团队库多出实体');
+      const metadata = getEntityMetadata(clone);
+      expect(getEntityAccessScope(metadata)).toEqual({ kind: 'database' });
+      for (const operation of ENTITY_OPERATIONS)
+        expect(getEntityPermission(metadata, operation)).toEqual({ requires: 'edit' });
+      expect(getEntityAccessScope(getEntityMetadata(original))).toBeUndefined();
+      expect(getEntityPermission(getEntityMetadata(original), 'update')).toBe('both');
+    });
   });
 
   it('只装 history 插件，不装 working-tree、搜索与活动索引', () => {

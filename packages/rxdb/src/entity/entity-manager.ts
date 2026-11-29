@@ -135,7 +135,9 @@ export class EntityManager {
       this.rxdb.config.entities.map(EntityType => getEntityMetadata(EntityType)),
       this.rxdb.entitySync,
       (repository, type) => this.rxdb.getRepositoryConfig(repository)?.unsupportedSyncTypes?.[type],
-      repository => this.rxdb.getRepositoryConfig(repository)?.unsupportedPermissionRules
+      repository => this.rxdb.getRepositoryConfig(repository)?.unsupportedPermissionRules,
+      // 取库级作用域的实体要求实例给出作用域键（US-039）
+      this.rxdb.config
     );
     if (violations.length > 0) {
       throw new RxDBError(formatMetadataViolations(violations));

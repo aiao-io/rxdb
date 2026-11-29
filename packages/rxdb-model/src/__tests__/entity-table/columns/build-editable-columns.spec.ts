@@ -467,6 +467,21 @@ describe('buildEditableColumns', () => {
     it('没传快照：规则形式的行一律不出删除', () => {
       expect(iconNames(buildEditableColumns(meta), { id: '1', tenantId: 'a' })).toEqual(['view-action']);
     });
+
+    it('库级作用域（US-039）：每一行都按本库的作用域键判，与行上的字段无关', () => {
+      const databaseScoped = makeMeta({
+        access: { scope: 'database' },
+        permissions: { create: { requires: 'edit' }, update: { requires: 'edit' }, delete: { requires: 'edit' } }
+      });
+      const team = RxDBGrantSnapshot.known([{ scope: 'team:t1', permissions: ['read', 'edit'] }], 'app', new Date(0));
+
+      expect(
+        iconNames(buildEditableColumns(databaseScoped, { grants: team, databaseScope: 'team:t1' }), { id: '1' })
+      ).toEqual(['view-action', 'delete-action', 'delete-action']);
+      expect(
+        iconNames(buildEditableColumns(databaseScoped, { grants: team, databaseScope: 'team:t2' }), { id: '1' })
+      ).toEqual(['view-action']);
+    });
   });
 
   it('只读实例（只读检出位，US-313）：属性列与外键列都不可编辑，操作列只剩查看', () => {

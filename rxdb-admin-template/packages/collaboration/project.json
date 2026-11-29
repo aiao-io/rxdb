@@ -132,17 +132,16 @@
         "build-server",
         "build-edge",
         {
-          "target": "test-env",
-          "projects": ["rxdb-adapter-supabase"]
-        },
-        {
           "target": "build",
           "projects": ["rxdb-admin-template-react", "rxdb-admin-template-angular", "rxdb-admin-template-vue"]
         }
       ],
       "options": {
         "cwd": "rxdb-admin-template/packages/collaboration",
-        "command": "playwright test --config playwright.config.ts"
+        "command": "bash scripts/e2e-own-stack.sh"
+      },
+      "metadata": {
+        "description": "Three-framework collaboration E2E on a throwaway Supabase stack that has only the product migrations (never the shared per-checkout stack: its platform demo overrides rxdb_caller_grants())"
       },
       "configurations": {
         "edge": {

@@ -36,6 +36,8 @@ function setup(options: { permissions?: string[]; head?: string; earlier?: boole
   const controller = {
     user: alice,
     snapshot,
+    // 界面判定的来源（团队库的授权快照或在线成员列表）由控制器决定，见 controller.spec.ts
+    permits: (permission: string) => (options.permissions ?? ['read', 'edit']).includes(permission),
     task: options.current ? { context: { taskId: options.current } } : null,
     createTask: vi.fn(async () => undefined),
     openTask: vi.fn(async () => undefined),

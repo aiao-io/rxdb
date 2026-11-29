@@ -19,7 +19,7 @@ import type { RenderTeamEditor } from './team-editor.js';
 import { openInvitationDialog, teamPicker, type TeamPickerActions } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
-import { hasPermission, importPreview, noTaskNotice, sharedPanel, tasksPanel } from './workspace-view.js';
+import { importPreview, noTaskNotice, sharedPanel, tasksPanel } from './workspace-view.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 export interface CollaborationOptions {
   /** 协作 HTTP 接口的路径前缀，默认 `/collaboration-api`（开发与预览服务器把它代理到真实服务端）。 */
@@ -82,8 +82,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const session = options.session ?? authSession(apiBase);
   const controller = new CollaborationController(
     apiBase,
-    // 团队库的身份取自全局会话、主体是作用域里的用户；会话换了人时按会话失效处理（ADMIN-US-222）
-    scope => openTeamDatabase(options.createTeamDatabase, scope, session.databaseIdentityFor(scope.userId)),
+    // 团队库的身份取自全局会话、主体是作用域里的用户；会话换了人时按会话失效处理（ADMIN-US-222）。
+    // 授权快照经全局会话的同一个客户端读（ADMIN-US-224）
+    scope => openTeamDatabase(options.createTeamDatabase, scope, session.databaseIdentityFor(scope.userId), session),
     undefined,
     session
   );
@@ -301,7 +302,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (view === 'workspace') {
       const read = options.importAnonymous;
       const aside =
-        hasPermission(controller, 'edit') ?
+        controller.permits('edit') ?
           [tasksPanel(controller, perform, read && (() => importPreview(controller, perform, read)))]
         : [];
       const main =
@@ -337,7 +338,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const data = controller.snapshot!;
     const open = data.prs.find(pr => pr.taskId === task.context.taskId && ['draft', 'review'].includes(pr.status));
     // 任务已有同步到服务端的提交时才可建 PR；远端头还是共享分支根，就是从空分支起步、一次都没同步过
-    const ready = task.remoteHead !== data.root && hasPermission(controller, 'edit');
+    const ready = task.remoteHead !== data.root && controller.permits('edit');
     return {
       openPr: open && { id: open.id, title: open.title },
       showPr: id => {

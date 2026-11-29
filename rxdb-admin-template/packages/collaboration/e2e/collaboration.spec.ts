@@ -1700,3 +1700,135 @@ test('恢复历史版本：形成未提交改动，同步、审批后合并，�
   expect(ids).toEqual(expect.arrayContaining([first, second.head, merged.head]));
   await reviewContext.close();
 });
+
+/**
+ * 记下页面打到这个 Supabase 项目上 RxDB 接口的请求（`/rest/v1/rpc/rxdb_*` 与 `/rest/v1/rxdb_*`，记成 `rpc/<函数>` 或表名），
+ * 以及 Realtime 上 RxDB 变更频道（`rxdb:` 开头的主题）的订阅帧。协作自己的频道是 `collab:` 开头的，不算在内。
+ */
+function rxdbTraffic(page: Page, fixture: Fixture) {
+  const origin = new URL(fixture.supabaseUrl).origin;
+  const calls: string[] = [];
+  const joins: string[] = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    const match = url.origin === origin ? /^\/rest\/v1\/((?:rpc\/)?rxdb_\w+)/.exec(url.pathname) : null;
+    if (match?.[1]) calls.push(match[1]);
+  });
+  page.on('websocket', socket =>
+    socket.on('framesent', frame => {
+      const text = typeof frame.payload === 'string' ? frame.payload : frame.payload.toString();
+      if (text.includes('phx_join') && text.includes('realtime:rxdb:')) joins.push(text);
+    })
+  );
+  return { calls: () => [...calls], joins: () => [...joins] };
+}
+/** 实体列表顶部「写入口全关」的原因（授权快照还没取到时）。 */
+const writeBlocked = (page: Page) => editor(page).getByTestId('entity-write-blocked');
+/** 实体列表的「+ 新增」入口。 */
+const addButton = (page: Page) => editor(page).getByRole('button', { name: '+ 新增', exact: true });
+
+test('团队库经标准适配器读授权快照：编辑者照常写入、连接只调授权函数；任务打开期间降为只读，不刷新页面即锁定（ADMIN-US-224 AC#1、AC#2、AC#6）', async ({
+  page,
+  request,
+  browser,
+  baseURL
+}) => {
+  const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
+  await login(page, fixture.admin);
+  await selectTeam(page, fixture.name);
+  const context = await browser.newContext({ baseURL });
+  const member = await context.newPage();
+  const traffic = rxdbTraffic(member, fixture);
+  await login(member, fixture.reviewer);
+  await accept(member, fixture, baseURL);
+  await act(page, fixture, {
+    type: 'member',
+    userId: fixture.reviewer.id,
+    permissions: ['read', 'edit'],
+    active: true,
+    expectedGeneration: 1
+  });
+  await member.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+  await createTask(member, '成员的任务');
+  await expect(editor(member)).toBeVisible();
+  // AC#1：有 edit 时新增、编辑与删除入口都在，写入进入任务工作树
+  await expect(writeBlocked(member)).toHaveCount(0);
+  await createRecord(member, '资产分类', { 分类名: '成员录入' });
+  await expect(taskState(member)).toHaveText('有已保存未提交的改动（1 项）');
+  const row = await rowOf(member, '资产分类', 'name', '成员录入');
+  expect((await listRecords(member, ['name', '_readonly']))?.[row - 1]).toEqual({
+    name: '成员录入',
+    _readonly: undefined
+  });
+  await actionIcon(member, 'delete-action', row);
+  // AC#6：连接团队库只调授权函数：没有日志表自检、分区查询与直写入口，也不订阅 RxDB 的变更频道
+  const granted = traffic.calls();
+  expect(granted.length).toBeGreaterThan(0);
+  expect(new Set(granted)).toEqual(new Set(['rpc/rxdb_caller_grants']));
+  expect(traffic.joins()).toEqual([]);
+  // 团队的 Supabase 项目只部署产品迁移：日志同步的表与直写函数根本不存在（经管理员的页面问，不混进成员页面的请求记录）
+  expect(await rpc(page, fixture, 'rxdb_mutations', {})).toMatchObject({ status: 404, body: { code: 'PGRST202' } });
+  expect(await rest(page, fixture, 'rxdb_change?select=id&limit=1')).toMatchObject({
+    status: 404,
+    body: { code: 'PGRST205' }
+  });
+  // AC#2：降为只读。成员变化的失效通知到达，先重读授权快照，再按现有规则锁定任务：不刷新页面，编辑界面与写入口一并消失
+  await act(page, fixture, {
+    type: 'member',
+    userId: fixture.reviewer.id,
+    permissions: ['read'],
+    active: true,
+    expectedGeneration: 2
+  });
+  await expect(member.getByText('任务编辑权限已撤销', { exact: true })).toBeVisible();
+  await expect(editor(member)).toHaveCount(0);
+  await expect(member.getByRole('button', { name: '+ 新增', exact: true })).toHaveCount(0);
+  expect(traffic.calls().length).toBeGreaterThan(granted.length);
+  expect(new Set(traffic.calls())).toEqual(new Set(['rpc/rxdb_caller_grants']));
+  await context.close();
+});
+
+test('授权快照还没取到时写入口全关、联网取到即放开；断网冷启动沿用上次在线取到的快照（ADMIN-US-224 AC#3、AC#4）', async ({
+  page,
+  request
+}) => {
+  const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
+  await login(page, fixture.admin);
+  await selectTeam(page, fixture.name);
+  // 授权来源连不上（请求发不出去）：团队库照常打开，快照从没取到。页面由离线外壳的 Service Worker 控制，它不接手的请求
+  // 回落到网络，Playwright 的 route 拦不到这种回落；改在浏览器的网络层（渲染进程发请求之前）挡下授权函数这一个地址。
+  // 这个会话只在打开团队库的这一段挂着：它的网络代理还在时，离线刷新之后页面读到的 navigator.onLine 不再是离线
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setBlockedURLs', {
+    urls: [new URL('/rest/v1/rpc/rxdb_caller_grants', fixture.supabaseUrl).href]
+  });
+  await createTask(page, '授权未知');
+  await expect(editor(page)).toBeVisible();
+  await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');
+  await expect(addButton(page)).toHaveCount(0);
+  await cdp.detach();
+  // AC#3：从没取到过快照就离线冷启动，写入口照样全关，原因是授权未知
+  await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.getByRole('button', { name: '离线任务：授权未知', exact: true }).click();
+  await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');
+  await expect(addButton(page)).toHaveCount(0);
+  // 联网：会话重新确认身份、补齐团队状态时团队库先连上授权来源取到快照，不刷新页面写入口即放开
+  await page.context().setOffline(false);
+  await expect(writeBlocked(page)).toHaveCount(0);
+  await expect(addButton(page)).toBeVisible();
+  await createRecord(page, '资产分类', { 分类名: '取到授权之后' });
+  // AC#4：断网冷启动沿用上次在线取到的快照，显隐与断网前一致，照样能写
+  await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.getByRole('button', { name: '离线任务：授权未知', exact: true }).click();
+  await expectList(page, '资产分类', 'name', ['取到授权之后']);
+  await expect(writeBlocked(page)).toHaveCount(0);
+  await expect(addButton(page)).toBeVisible();
+  await createRecord(page, '资产分类', { 分类名: '离线录入' });
+  await expectList(page, '资产分类', 'name', ['取到授权之后', '离线录入']);
+  await page.context().setOffline(false);
+});

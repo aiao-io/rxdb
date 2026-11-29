@@ -9,6 +9,9 @@
  * `nx run rxdb-adapter-supabase:test-identity-grants-only-stack` 跑在只装最小安装集
  * （`docker/sql/production/rxdb-identity-grants-only.sql`）的一次性栈上。两处的 `rxdb_caller_grants()` 对没有成员关系的
  * 用户都只给 `user:<自己>` 的 `read + edit`。每轮用随机用户，不写远端、不清任何表。
+ *
+ * 文末是 US-039 AC#6：整库一个作用域的库（Admin 团队库的形状）同样只接身份与授权，本库的作用域键取
+ * `user:<自己>`——两种栈上授权函数都给它 `edit`，别人的 user 区则一项权限都没有。
  */
 import {
   Entity,
@@ -52,6 +55,23 @@ const SUPABASE_LOG = /^\[RxDB Supabase\]|Supabase Realtime/;
 class GrantsOnlyNote extends EntityBase {
   declare title: string;
   declare ownerId: string;
+}
+
+/** 整库一个作用域（US-039）：库里每一行都属于实例的 `access.scope`，实体上没有作用域列 */
+@Entity({
+  name: 'GrantsOnlyTeamNote',
+  tableName: 'grants_only_team_notes',
+  sync: { type: SyncType.None, local: LOCAL },
+  access: { scope: 'database' },
+  permissions: {
+    create: { requires: 'edit' },
+    update: { requires: 'edit' },
+    delete: { requires: 'edit' }
+  },
+  properties: [{ name: 'title', type: PropertyType.string }]
+})
+class GrantsOnlyTeamNote extends EntityBase {
+  declare title: string;
 }
 
 interface RecordingClient {
@@ -127,13 +147,21 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
    * @param declared - 库声明的身份
    * @param remote - 适配器用的客户端
    * @param persistent - 本地库存进 IndexedDB，销毁之后能以同一个库名重开
+   * @param databaseScope - 给了就建整库一个作用域的库（US-039），实体换成取库级作用域的那一个
    */
-  function openDatabase(name: string, declared: string, remote: SupabaseClient, persistent = false): RxDB {
+  function openDatabase(
+    name: string,
+    declared: string,
+    remote: SupabaseClient,
+    persistent = false,
+    databaseScope?: string
+  ): RxDB {
     const rxdb = new RxDB({
       dbName: `go-${runId}-${name}`,
       context: { userId: declared },
       identity: { scope: SUPABASE_URL, subject: declared },
-      entities: [GrantsOnlyNote],
+      ...(databaseScope === undefined ? {} : { access: { scope: databaseScope } }),
+      entities: databaseScope === undefined ? [GrantsOnlyNote] : [GrantsOnlyTeamNote],
       sync: { type: SyncType.None, local: LOCAL, remote: { adapter: 'supabase' } }
     });
     databases.push(rxdb);
@@ -219,5 +247,52 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例�
     await expect(rxdb.grants.refresh()).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
     expect(recording.requests).toEqual(['rpc:rxdb_caller_grants']);
     expect(rxdb.grants.snapshot).toBe(before);
+  });
+
+  async function saveTeamNote(title: string): Promise<GrantsOnlyTeamNote> {
+    const note = new GrantsOnlyTeamNote();
+    note.title = `${runId}-${title}`;
+    return note.save();
+  }
+
+  it('US-039 AC#6 整库一个作用域：快照来自远端，本库有 edit 就放行；离线重开沿用快照，照样按本库的作用域判', async () => {
+    const user = crypto.randomUUID();
+    const logs = captureSupabaseLogs();
+    const online = recordingClient(() => user);
+    const first = openDatabase('team', user, online.client, true, `user:${user}`);
+    await first.connect('wa-sqlite');
+    await first.connect('supabase');
+
+    expect(online.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(first.grants.snapshot).toMatchObject({ status: 'known', source: 'remote' });
+    expect(first.grants.databaseScope).toBe(`user:${user}`);
+    await expect(saveTeamNote('online')).resolves.toBeInstanceOf(GrantsOnlyTeamNote);
+    await first.destroy();
+
+    const offline = recordingClient(() => user, offlineFetch);
+    const reopened = openDatabase('team', user, offline.client, true, `user:${user}`);
+    await reopened.connect('wa-sqlite');
+    await reopened.connect('supabase');
+
+    expect(reopened.grants.snapshot).toMatchObject({ status: 'known', source: 'remote' });
+    await expect(saveTeamNote('offline')).resolves.toBeInstanceOf(GrantsOnlyTeamNote);
+    expect(logs()).toEqual([]);
+  });
+
+  it('US-039 AC#6 本库的作用域不在授权里：库级作用域实体的写被拒，违规点名本库的作用域', async () => {
+    const user = crypto.randomUUID();
+    const stranger = `user:${crypto.randomUUID()}`;
+    const recording = recordingClient(() => user);
+    const rxdb = openDatabase('stranger', user, recording.client, false, stranger);
+    await rxdb.connect('wa-sqlite');
+    await rxdb.connect('supabase');
+
+    const error = await saveTeamNote('denied').catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(PermissionDeniedError);
+    expect((error as PermissionDeniedError).violations).toEqual([
+      expect.objectContaining({ scope: stranger, requires: 'edit', reason: 'missing-permission' })
+    ]);
+    expect(recording.requests).toEqual(['rpc:rxdb_caller_grants']);
   });
 });

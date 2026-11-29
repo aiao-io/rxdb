@@ -1,13 +1,30 @@
-import { cloneEntityClasses, RxDB, RxDBIdentityMismatchError, SyncType, type RxDBIdentity } from '@aiao/rxdb';
+import {
+  cloneEntityClasses,
+  getEntityMetadata,
+  PermissionDeniedError,
+  RxDB,
+  RxDBIdentityMismatchError,
+  SyncType,
+  type RxDBIdentity
+} from '@aiao/rxdb';
 import { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+import { SupabaseConfigError } from '@aiao/rxdb-adapter-supabase';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { openTeamDatabase, teamDatabaseName, type TeamDatabase, type TeamScope } from './team-database.js';
-import { assetEntities, pgliteTeamFactory, teamIdentity } from './team-entities.testing.js';
+import { teamAccessScope } from '../model.js';
+import {
+  openTeamDatabase,
+  TEAM_GRANTS_ADAPTER,
+  teamDatabaseName,
+  type TeamDatabase,
+  type TeamDatabaseFactory,
+  type TeamScope
+} from './team-database.js';
+import { assetEntities, grantsSession, pgliteTeamFactory, teamIdentity } from './team-entities.testing.js';
 
 const scope: TeamScope = { userId: crypto.randomUUID(), teamId: 'team', appId: 'assets' };
 const identity = teamIdentity(scope);
@@ -15,18 +32,55 @@ const opened: TeamDatabase[] = [];
 afterEach(async () => {
   for (const database of opened.splice(0)) await database.close();
 });
+/** 打开团队库：默认在线、调用者有 edit（授权来源的桩会话见 `grantsSession()`） */
+async function open(
+  create: TeamDatabaseFactory = pgliteTeamFactory(assetEntities),
+  given: TeamScope = scope,
+  grants = grantsSession(given)
+): Promise<TeamDatabase> {
+  return openTeamDatabase(create, given, teamIdentity(given), grants.session);
+}
+/** 团队实体的写权限（与 teamDatabaseOptions() 给克隆体的一样） */
+const editRules = {
+  create: { requires: 'edit' },
+  update: { requires: 'edit' },
+  delete: { requires: 'edit' }
+} as const;
 /** 不合约定的工厂：在合约定的基础上改一处。 */
-function factory(change: { init?: boolean; userId?: string; synced?: boolean; history?: boolean; identity?: false }) {
+function factory(change: {
+  init?: boolean;
+  userId?: string;
+  synced?: boolean;
+  history?: boolean;
+  identity?: false;
+  access?: false | string;
+  remote?: false;
+  inheritSync?: true;
+  rules?: false;
+  entityAccess?: false;
+}) {
   return (given: TeamScope, bound: RxDBIdentity) => {
+    const entities = cloneEntityClasses(
+      [...assetEntities],
+      change.entityAccess === false ? {}
+      : change.rules === false ? { access: { scope: 'database' } }
+      : { access: { scope: 'database' }, permissions: editRules }
+    );
+    const local = { adapter: 'pglite' };
+    const access = change.access === undefined ? teamAccessScope(given) : change.access;
     const database = new RxDB({
       dbName: teamDatabaseName(`bad${Math.random().toString(36).slice(2, 8)}`, given),
       ...(change.identity === false ? {} : { identity: bound }),
+      ...(access === false ? {} : { access: { scope: access } }),
       context: { userId: change.userId ?? given.userId },
-      entities: cloneEntityClasses([...assetEntities]),
+      entities,
       sync:
-        change.synced ?
-          { local: { adapter: 'pglite' }, remote: { adapter: 'supabase' }, type: SyncType.Full }
-        : { local: { adapter: 'pglite' }, type: SyncType.None }
+        change.synced ? { local, remote: { adapter: TEAM_GRANTS_ADAPTER }, type: SyncType.Full }
+        : change.remote === false ? { local, type: SyncType.None }
+        : { local, remote: { adapter: TEAM_GRANTS_ADAPTER }, type: SyncType.None },
+      ...(change.inheritSync ?
+        {}
+      : { syncOverrides: entities.map(entity => ({ entity, sync: { type: SyncType.None, local } })) })
     });
     if (change.history !== false) database.use(rxDBPluginHistory);
     database.adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
@@ -71,7 +125,7 @@ describe('团队库的库名：用户 × 团队 × 应用', () => {
 
 describe('打开团队库：连接前装上 working-tree，空库上启用提交能力', () => {
   it('工厂交回未初始化的库：打开之后提交能力已启用、当前分支是镜像共享分支的 main，工作树干净', async () => {
-    const database = await openTeamDatabase(pgliteTeamFactory(assetEntities), scope, identity);
+    const database = await open();
     opened.push(database);
     expect(database.scope).toEqual(scope);
     expect(await database.rxdb.workingTree.isEnabled()).toBe(true);
@@ -80,9 +134,19 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     expect(database.rxdb.config.context?.userId).toBe(scope.userId);
     expect(database.rxdb.config.identity).toEqual(identity);
   });
+  it('全局会话还没有 Supabase 客户端（认证未配置）时不打开，工厂都不调用', async () => {
+    const create = vi.fn(pgliteTeamFactory(assetEntities));
+    await expect(openTeamDatabase(create, scope, identity, { auth: undefined, online: true })).rejects.toMatchObject({
+      code: 'configuration',
+      message: '认证未配置'
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
   it('身份的主体不是作用域里的用户时不打开，工厂都不调用（ADMIN-US-222）', async () => {
     const create = vi.fn(pgliteTeamFactory(assetEntities));
-    await expect(openTeamDatabase(create, scope, { ...identity, subject: crypto.randomUUID() })).rejects.toMatchObject({
+    await expect(
+      openTeamDatabase(create, scope, { ...identity, subject: crypto.randomUUID() }, grantsSession(scope).session)
+    ).rejects.toMatchObject({
       code: 'configuration',
       message: '团队库配置不正确'
     });
@@ -93,19 +157,19 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     try {
       const create = pgliteTeamFactory(assetEntities, directory);
       const other: TeamScope = { ...scope, userId: crypto.randomUUID() };
-      const alice = await openTeamDatabase(create, scope, identity);
+      const alice = await open(create);
       await alice.writeRecords({ [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
         'AssetCategory'
       ]);
       expect(await alice.tree.status()).toMatchObject({ entryCount: 1 });
       await alice.close();
 
-      const bob = await openTeamDatabase(create, other, teamIdentity(other));
+      const bob = await open(create, other);
       expect(bob.rxdb.config.dbName).not.toBe(alice.rxdb.config.dbName);
       expect(await bob.tree.status()).toMatchObject({ entryCount: 0 });
       await bob.close();
 
-      const again = await openTeamDatabase(create, scope, identity);
+      const again = await open(create);
       opened.push(again);
       expect(await again.tree.status()).toMatchObject({ entryCount: 1 });
     } finally {
@@ -117,7 +181,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     const directory = await mkdtemp(join(tmpdir(), 'team-identity-'));
     try {
       const create = pgliteTeamFactory(assetEntities, directory);
-      const alice = await openTeamDatabase(create, scope, identity);
+      const alice = await open(create);
       await alice.writeRecords({ [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
         'AssetCategory'
       ]);
@@ -129,7 +193,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
       await expect(forged.connect('pglite')).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
       await forged.destroy();
 
-      const again = await openTeamDatabase(create, scope, identity);
+      const again = await open(create);
       opened.push(again);
       expect(await again.tree.status()).toMatchObject({ entryCount: 1 });
     } finally {
@@ -142,23 +206,29 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     ['context.userId 不是当前用户', { userId: 'someone-else' }],
     ['库级同步不是 SyncType.None（导入拒绝写走通用同步的实体）', { synced: true }],
     ['没装 history 插件（切分支与从提交建分支要用它）', { history: false }],
-    ['没按交给它的身份绑定库（ADMIN-US-222）', { identity: false as const }]
+    ['没按交给它的身份绑定库（ADMIN-US-222）', { identity: false as const }],
+    ['没给库级作用域（ADMIN-US-224）', { access: false as const }],
+    ['库级作用域不是这个团队应用的', { access: 'team:other:app:assets' }],
+    ['没配授权来源的远端', { remote: false as const }],
+    ['实体没有显式只存本地（继承「None + 两端」会被判成全量同步）', { inheritSync: true as const }],
+    ['实体的增删改不要求 edit', { rules: false as const }],
+    ['实体没取库级作用域', { entityAccess: false as const }]
   ])('不合约定的工厂一律拒绝：%s', async (_label, change) => {
-    await expect(openTeamDatabase(factory(change), scope, identity)).rejects.toMatchObject({
+    await expect(open(factory(change))).rejects.toMatchObject({
       code: 'configuration',
       message: '团队库配置不正确'
     });
   });
   it('拒绝时关闭已经建立的连接', async () => {
     const destroy = vi.spyOn(RxDB.prototype, 'destroy');
-    await expect(openTeamDatabase(factory({ history: false }), scope, identity)).rejects.toMatchObject({
+    await expect(open(factory({ history: false }))).rejects.toMatchObject({
       code: 'configuration'
     });
     expect(destroy).toHaveBeenCalledTimes(1);
     destroy.mockRestore();
   });
   it('按记录写入当前分支：保留记录标识、按给定的实体顺序写，写入经捕获进入工作树并通知订阅者；退订之后不再通知', async () => {
-    const database = await openTeamDatabase(pgliteTeamFactory(assetEntities), scope, identity);
+    const database = await open();
     opened.push(database);
     const written = vi.fn();
     const unsubscribe = database.onWrite(written);
@@ -185,5 +255,168 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
       code: 'invalid',
       message: '实体不受支持'
     });
+  });
+});
+
+/** 团队库里按实体名找注册的克隆 */
+const cloneOf = (database: TeamDatabase, name: string) => {
+  const found = database.rxdb.config.entities.find(type => getEntityMetadata(type).name === name);
+  if (!found) throw new Error(`团队库里没有 ${name}`);
+  return found;
+};
+/** 一条新分类（落库形态） */
+const category = (name = `分类-${crypto.randomUUID().slice(0, 8)}`) => ({
+  [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name } }
+});
+/** 写入被拒的原因：每条规则违规的 reason */
+async function deniedReasons(write: Promise<unknown>): Promise<string[]> {
+  const error = await write.then(
+    () => undefined,
+    (caught: unknown) => caught
+  );
+  expect(error).toBeInstanceOf(PermissionDeniedError);
+  return (error as PermissionDeniedError).violations.map(violation =>
+    'reason' in violation ? String(violation.reason) : 'system'
+  );
+}
+
+describe('团队库的授权快照：标准 Supabase 适配器只接身份与授权（ADMIN-US-224）', () => {
+  it('AC#6 在线打开：只调用 rxdb_caller_grants()，没有表访问、日志表自检与频道订阅；快照来自远端，按这个团队应用判定', async () => {
+    const grants = grantsSession(scope);
+    const database = await open(undefined, scope, grants);
+    opened.push(database);
+
+    expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(database.rxdb.grants.databaseScope).toBe(teamAccessScope(scope));
+    expect(database.rxdb.grants.snapshot).toMatchObject({
+      status: 'known',
+      source: 'remote',
+      grants: [{ scope: teamAccessScope(scope), permissions: ['edit', 'read'] }]
+    });
+    expect(database.permits('edit')).toBe(true);
+    expect(database.permits('manage')).toBe(false);
+  });
+  it('AC#1 有 edit：门面写入与按记录写入都照常进入任务工作树', async () => {
+    const database = await open();
+    opened.push(database);
+    const type = cloneOf(database, 'AssetCategory');
+    const entity = database.rxdb.entityManager.instantiate(type, { name: '电脑' });
+
+    await database.rxdb.entityManager.getRepository(type).create(entity);
+    await database.writeRecords(category(), ['AssetCategory']);
+
+    expect(await database.tree.status()).toMatchObject({ entryCount: 2 });
+  });
+  it('AC#5 没有 edit 的成员绕过界面写：门面写入与按记录写入都在本地抛 PermissionDeniedError，不进工作树', async () => {
+    const grants = grantsSession(scope, ['read', 'comment', 'review']);
+    const database = await open(undefined, scope, grants);
+    opened.push(database);
+    const type = cloneOf(database, 'AssetCategory');
+    const entity = database.rxdb.entityManager.instantiate(type, { name: '电脑' });
+
+    expect(database.permits('edit')).toBe(false);
+    expect(await deniedReasons(database.rxdb.entityManager.getRepository(type).create(entity))).toEqual([
+      'missing-permission'
+    ]);
+    expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['missing-permission']);
+    expect(await database.tree.status()).toMatchObject({ entryCount: 0 });
+    // 只问过一次授权：被拒的写不发请求，服务端规则不变
+    expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
+  });
+  it('AC#3 从未在线取到快照（首次就离线冷启动）：一个请求都不发，授权未知，写入口全关', async () => {
+    const grants = grantsSession(scope);
+    grants.goOffline();
+    const database = await open(undefined, scope, grants);
+    opened.push(database);
+
+    expect(grants.requests).toEqual([]);
+    expect(database.rxdb.grants.snapshot.status).toBe('unknown');
+    expect(database.permits('read')).toBe(false);
+    expect(database.permits('edit')).toBe(false);
+    expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['grants-unknown']);
+    expect(await database.tree.status()).toMatchObject({ entryCount: 0 });
+  });
+  it('AC#4 在线取到过快照之后断网重开：不发请求，沿用上次的快照、照样能写；联网后第一次刷新先连上授权来源，降权随之生效', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'team-grants-'));
+    try {
+      const create = pgliteTeamFactory(assetEntities, directory);
+      const grants = grantsSession(scope);
+      const online = await open(create, scope, grants);
+      await online.close();
+      grants.goOffline();
+      grants.requests.length = 0;
+
+      const offline = await open(create, scope, grants);
+      opened.push(offline);
+      expect(grants.requests).toEqual([]);
+      expect(offline.rxdb.grants.snapshot).toMatchObject({ status: 'known', source: 'remote' });
+      expect(offline.permits('edit')).toBe(true);
+      await offline.writeRecords(category(), ['AssetCategory']);
+      expect(await offline.tree.status()).toMatchObject({ entryCount: 1 });
+
+      // 离线时刷新什么都不做
+      await offline.refreshGrants();
+      expect(grants.requests).toEqual([]);
+
+      grants.set(['read']);
+      grants.goOnline();
+      await offline.refreshGrants();
+      expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
+      expect(offline.permits('edit')).toBe(false);
+      expect(offline.permits('read')).toBe(true);
+    } finally {
+      for (const database of opened.splice(0)) await database.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+  it('AC#2 任务打开期间被降为只读：刷新授权之后不重开库，permits 与快照流都换成只读，写入被拒', async () => {
+    const grants = grantsSession(scope);
+    const database = await open(undefined, scope, grants);
+    opened.push(database);
+    const seen: boolean[] = [];
+    const subscription = database.rxdb.grants.snapshot$.subscribe(snapshot =>
+      seen.push(snapshot.has(teamAccessScope(scope), 'edit'))
+    );
+
+    grants.set(['read']);
+    await database.refreshGrants();
+    subscription.unsubscribe();
+
+    expect(seen).toEqual([true, false]);
+    expect(database.permits('edit')).toBe(false);
+    expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['missing-permission']);
+    expect(grants.requests).toEqual(['rpc:rxdb_caller_grants', 'rpc:rxdb_caller_grants']);
+  });
+  it('身份刚在线确认、网络随即断开：打开照常完成，刷新也不报错，都沿用库里的快照', async () => {
+    const grants = grantsSession(scope);
+    const database = await open(undefined, scope, grants);
+    opened.push(database);
+    grants.set(['read']);
+    grants.dropNetwork();
+
+    await database.refreshGrants();
+    expect(database.permits('edit')).toBe(true);
+
+    // 新库第一次打开就连不上：照常打开，授权未知
+    const other: TeamScope = { ...scope, userId: crypto.randomUUID() };
+    const unreachable = grantsSession(other);
+    unreachable.dropNetwork();
+    const first = await open(undefined, other, unreachable);
+    opened.push(first);
+    expect(unreachable.requests).toEqual(['rpc:rxdb_caller_grants']);
+    expect(first.rxdb.grants.snapshot.status).toBe('unknown');
+  });
+  it('团队项目没部署授权函数：打开失败（配置错误）并关闭已建立的连接', async () => {
+    const destroy = vi.spyOn(RxDB.prototype, 'destroy');
+    await expect(
+      open(undefined, scope, grantsSession(scope, ['read', 'edit'], { deployed: false }))
+    ).rejects.toBeInstanceOf(SupabaseConfigError);
+    expect(destroy).toHaveBeenCalledTimes(1);
+    destroy.mockRestore();
+  });
+  it('会话已换成别的账号（令牌的主体不是库绑定的身份）：连上授权来源时报身份不匹配，不读授权，打开失败', async () => {
+    const grants = grantsSession(scope, ['read', 'edit'], { subject: crypto.randomUUID() });
+    await expect(open(undefined, scope, grants)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
+    expect(grants.requests).toEqual([]);
   });
 });

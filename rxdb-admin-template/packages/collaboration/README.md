@@ -157,7 +157,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - 缺失与 NULL：设备上每一列都在，没写过的可空列就是 NULL；服务端记录里没有这个键（经命令直接写入的提交没带它、清单后来才加了它）与 NULL 是同一个值，前像核对按此比较（`storedValue`）。
 - 系统字段（清单里 `source: 'system'` 的非主键字段，资产实体是 `createdAt`、`updatedAt`、`createdBy`、`updatedBy`）：允许出现在单元与记录里，原样保存与下发；不检查、不进键索引、不参与前像核对，三方合并里从不冲突——来源改过就取来源的，否则取目标的（`mergeRecords`）。记录级的「两边相同」也只看业务字段。
 
-存储（迁移 `202611170001_commit_store.sql`、`202611170002_workspace_tables.sql`、`202611170003_schema_manifests.sql`；只读投影、读取函数与频道策略在 `202611170004_supabase_native.sql`；专用角色在 `202611180001_service_role.sql`；提交表与变更表改成交换格式、提交相关的投影与读取函数、下发接口在 `202611180002_exchange_commits.sql`；审计归档表、合并冷热两表的审计投影与归档函数在 `202611180003_audit_archive.sql`）。迁移全部幂等，可在新结构上整套重跑；`202611180002` 遇到旧结构（提交表还有 `parent_id`）时先清空全部协作数据再改表——产品尚未部署，旧结构的工作区没有根，在新结构下无法继续。工作区不再是一行 JSONB，各集合分表存放，命令只读写它涉及的行：
+存储（迁移 `202611170001_commit_store.sql`、`202611170002_workspace_tables.sql`、`202611170003_schema_manifests.sql`；只读投影、读取函数与频道策略在 `202611170004_supabase_native.sql`；专用角色在 `202611180001_service_role.sql`；提交表与变更表改成交换格式、提交相关的投影与读取函数、下发接口在 `202611180002_exchange_commits.sql`；审计归档表、合并冷热两表的审计投影与归档函数在 `202611180003_audit_archive.sql`；团队库的授权快照来源 `public.rxdb_caller_grants()` 在 `202611290001_rxdb_caller_grants.sql`）。迁移全部幂等，可在新结构上整套重跑；`202611180002` 遇到旧结构（提交表还有 `parent_id`）时先清空全部协作数据再改表——产品尚未部署，旧结构的工作区没有根，在新结构下无法继续。工作区不再是一行 JSONB，各集合分表存放，命令只读写它涉及的行：
 
 | 表                                                     | 内容                                                                                                                                                                                                                                                                                                     | 写入方式                       |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
@@ -190,7 +190,8 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 团队任务的草稿落在平台 working-tree 上（ADMIN-US-221）：编辑、保存、提交、放弃、恢复、另存与跨设备续作都用平台的 API，协作包只负责与服务端交换提交和界面状态。代码在 `src/client/team-database.ts`（团队库的打开与约定）、`team-tasks.ts`（本机动作）、`task-ledger.ts`（本机任务账本）与 `task-view.ts`（任务状态与动作）。
 
-- **团队库**：应用经 `mountCollaboration` 的 `createTeamDatabase` 提供工厂，按「用户 × 团队 × 应用」与本机库身份返回一个尚未初始化的 RxDB（应用实体的克隆、与匿名工作台相同的 sqlite-wasm `vfs: 'idb'`、history 插件、`context.userId` 是真实用户、`SyncType.None`、`identity` 原样设成交给它的身份）。身份由协作包从全局会话取（`AuthSession.databaseIdentity()`：Supabase 项目 URL 的 origin 加账号 id，与 `rxdb-adapter-supabase` 的 `callerIdentity()` 同一口径），库按它绑定，换了账号就打不开别人的团队库（ADMIN-US-222、平台 US-035）；会话已经不是作用域里的用户时按会话失效处理。库名用 `teamDatabaseName(前缀, 作用域)`：前缀加作用域的 80 位散列。不把三项原样拼进库名，是因为 sqlite-wasm 的 IndexedDB 文件系统路径上限 64 字节（`mxPathname`，回滚日志文件名 `<库名>@0_1.sqlite.db-journal` 要放得下，库名至多 41 个字符），而且带冒号的库名会被当成 URL 协议。协作包在连接前装上 working-tree 插件并 `enableIfEmpty()`（`enable()` 是库级、不可逆的开关，所以团队库与匿名工作台分库）；第一次打开任务时打开团队库，切换团队、退出、锁定时先卸载编辑界面再关库，库里的数据保留。
+- **团队库**：应用经 `mountCollaboration` 的 `createTeamDatabase` 提供工厂，按「用户 × 团队 × 应用」与本机库身份返回一个尚未初始化的 RxDB：配置一律用 `teamDatabaseOptions(前缀, 作用域, 身份, 业务实体, 本地适配器名)` 生成（应用实体的克隆、`context.userId` 是真实用户、`identity` 原样设成交给它的身份、库级作用域、`SyncType.None` 且实体显式只存本地、远端是授权来源），工厂再装 history 插件、登记与匿名工作台相同的 sqlite-wasm `vfs: 'idb'`。身份由协作包从全局会话取（`AuthSession.databaseIdentity()`：Supabase 项目 URL 的 origin 加账号 id，与 `rxdb-adapter-supabase` 的 `callerIdentity()` 同一口径），库按它绑定，换了账号就打不开别人的团队库（ADMIN-US-222、平台 US-035）；会话已经不是作用域里的用户时按会话失效处理。库名用 `teamDatabaseName(前缀, 作用域)`：前缀加作用域的 80 位散列。不把三项原样拼进库名，是因为 sqlite-wasm 的 IndexedDB 文件系统路径上限 64 字节（`mxPathname`，回滚日志文件名 `<库名>@0_1.sqlite.db-journal` 要放得下，库名至多 41 个字符），而且带冒号的库名会被当成 URL 协议。协作包在连接前装上 working-tree 插件并 `enableIfEmpty()`（`enable()` 是库级、不可逆的开关，所以团队库与匿名工作台分库）；第一次打开任务时打开团队库，切换团队、退出、锁定时先卸载编辑界面再关库，库里的数据保留。工厂交回的库不合约定（见 `TeamDatabaseFactory`）时打开报 `configuration`。
+- **授权**（ADMIN-US-224）：团队库整库属于一个团队应用——`RxDBOptions.access.scope` 是 `teamAccessScope(作用域)`（`team:<团队 ID>:app:<应用 ID>`），克隆的实体取库级作用域（平台 US-039）、增删改要 `edit`，匿名工作台注册的原类照旧没有规则（`cloneEntityClasses()` 的 `access` / `permissions` 选项）。授权快照来自平台标准链路：协作包以全局会话的同一个 Supabase 客户端登记 `RxDBAdapterSupabase`（`TEAM_GRANTS_ADAPTER`），实体都只存本地，适配器因此只接身份与授权（平台 US-238：只调 `rxdb_caller_grants()`，不做日志表自检、不订阅变更频道，服务端只部署产品迁移）；身份经过联网确认时打开团队库就连上它、读一次快照，快照随库落盘，离线重开沿用上次在线取到的那份，从没取到过时写入口全关（授权未知）。成员有变化的失效通知到达、整页重读之后，控制器先重读快照、再检查编辑权限：降权时三端 `EntityList` 先随快照变成只读，任务随后按现有规则锁定（D-10 第 3 条）。协作界面里按当前用户权限显隐的入口（「我的任务」、无任务提示、建 PR、从历史版本恢复）在团队库已打开时读这份快照（`controller.permits()`），团队库没打开时按在线读到的成员列表；成员与权限分区仍按成员列表。本机判定只是快速失败，服务端的 `authorize()` 照旧裁决每条命令。
 - **分支**：`main` 是共享分支的镜像，只经 `importCommits()` 推进，用户不在上面编辑；每个任务是一条分支（`task/<任务>/<随机后缀>`），从任务的共同起点（`main` 上的共享提交）`createBranchFromCommit()` 建出，再导入任务在服务端已有的提交——第二台设备上的提交 ID、父链与作者因此与服务端一致（ADMIN-US-206 AC#2），工作树是干净的，导入的提交不会被记成拉取者的提交。打开任务就是切到它的分支；同一个团队库同一时刻只编辑一个任务。
 - **下发**：`CollaborationReader.exchange()` 一页一页读（`known` 是本机当前头，`more` 时把这一页的头加进去接着读），每一页原样交给 `importCommits()`；第一次导入从服务端的根开始，换掉本机启用时写下的基线。
 - **状态**：未保存是表单里还没点「保存」的输入，属于应用的编辑界面；已保存未提交是工作树里的条目（`status().entryCount`）；已提交未同步是远端头之后的本机提交；三者都没有即已同步。任务视图把后三种分开显示，并列出共同起点之后的本机提交（ID、作者、第一父、是否已同步）。团队库的每次本地写入都会触发一次任务状态重读（工作树没有变更流）。
@@ -198,7 +199,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - **同步**：工作树有条目时先 `commit()`（作者是当前用户，消息是任务名），再按批上传远端头之后的本机提交（每批至多 100 个、请求不超过 4 MiB，与服务端的上限是同一个常量）。待确认的上传记进本机任务账本（`localStorage` 里每个用户一个键，只有幂等键、远端头与这批的最后一个提交等元数据，没有任何记录取值），重试交出同一个幂等键与同一批提交；离线时只形成提交、排队等联网。服务端报分叉时提示另存为新任务：`fork` 命令带上远端头之后的本机提交，新任务在本机从原任务分支的头另起分支；原任务之后「拉取远端版本」时从远端头另起一条分支再导入（平台不改写历史，原分支留作新任务的来源）。刷新页面之后才确认的另存（按原幂等键重放、回执已接受）同样落地：先按联网验证打开原任务（新会话里它还没解锁），再从它的分支头另起新任务的分支；本机账本里已经没有原任务时不在本机落地，新任务打开时按服务端的提交导入。
 - **放弃与恢复**：放弃草稿是 `discard()`，业务表逐行退回任务头（US-320），列表与表单随即读到任务头的数据。从历史版本创建恢复草稿是从当前共享头新建任务，在它的分支上 `restore()` 到所选的共享提交，差异成为未提交改动，之后照常同步、审核与合并；共享头与历史都不动。平台的拒绝成因（侧枝上的提交 `side_branch_target`、不可达、工作树不干净等）映射到协作词条。
 - **匿名数据导入**：预览确认之后新建任务，把匿名记录按引用顺序（被引用的实体在前，`importOrder()`）作为普通编辑写进任务分支，经捕获进入工作树；不提交、不上传。一次导入至多 10000 条记录（单个提交的变更上限），超过的在预览时就不能确认。
-- **离线**：团队库与本机提交都在 IndexedDB 里，刷新后仍在；退出账号锁定账本里该用户的全部任务（团队库保留），离线冷启动只解锁联网验证过、未锁定的任务。打开任务（团队库懒加载 sqlite-wasm）之后，离线外壳把新加载的资源再缓存一次。
+- **离线**：团队库、本机提交与授权快照都在 IndexedDB 里，刷新后仍在；退出账号锁定账本里该用户的全部任务（团队库保留），离线冷启动只解锁联网验证过、未锁定的任务，打开时不连授权来源（离线冷启动沿用的会话令牌可能已过期，核对出来的是匿名身份）。打开任务（团队库懒加载 sqlite-wasm）之后，离线外壳把新加载的资源再缓存一次。
 
 ## 数据模式清单
 
@@ -265,11 +266,14 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:test
 NX_NO_CLOUD=true pnpm nx run admin-collaboration:test-integration
 NX_NO_CLOUD=true pnpm nx run admin-collaboration:e2e
 NX_NO_CLOUD=true pnpm nx run admin-collaboration:e2e -c edge
+NX_NO_CLOUD=true pnpm nx run admin-collaboration:e2e -- --grep ADMIN-US-224 --project=react
 NX_NO_CLOUD=true DENO_BIN=~/.deno/bin/deno pnpm nx run admin-collaboration:test-deno
 NX_NO_CLOUD=true pnpm nx run-many -t typecheck,lint -p admin-collaboration
 ```
 
 **已部署目标**（ADMIN-US-217 AC#5）：`ADMIN_E2E_TARGET=deployed` 时（Nx 目标 `admin-collaboration:e2e-deployed`），三端都打部署出的前端地址（`ADMIN_E2E_WEB_URLS`），不起 `browser-server.mjs`，只起 `scripts/deployed-fixtures.mjs`：账号与验证码经部署栈的 Auth 管理接口（service key），工作区经初始化步骤（迁移所有者连接），邀请经部署出的命令入口、令牌来自真实的验证码登录；两种目标的夹具是同一份实现（`scripts/e2e-fixtures.mjs`）。这个目标下另有 `rls`（PostgREST 与 Realtime 层的 RLS 矩阵，`e2e/deployed-rls.spec.ts`）、`otp-<端>`（真实发信的验证码登录与过期）与 `smoke-<端>`（回滚后的冒烟）几个项目。对本地预演栈跑用 `pnpm nx run rxdb-admin-template:e2e-local`（见 [部署与运维手册](../../deploy/README.md)）。
+
+**三端浏览器测试跑在一次性 Supabase 栈上**（2026-11-29 owner 定）：`e2e` 经 `scripts/e2e-own-stack.sh` 每次起一个新的隔离栈（另一个 `SUPABASE_CI_ID`，不装平台的参考 SQL，只补这套 compose 自己的 `shop` / `p2p` 空 schema 并等 Realtime 建好 `realtime.messages`），`browser-server.mjs` 在它上面执行产品迁移，跑完核对库里 RxDB 的对象只有 `rxdb_caller_grants`（团队的项目只部署产品迁移，ADMIN-US-224 AC#6），最后整栈 `down -v`。不在本 checkout 的共享测试栈上跑：那里的平台演示覆盖着同一个 `rxdb_caller_grants()`，平台的租户用例依赖它。参数原样交给 Playwright。
 
 `test-integration` 里的命令契约测试（`contract.integration.spec.ts`）对 Node 入口与 Edge Function 入口各跑一遍同一套用例并要求结果逐项一致：两个入口都以专用角色经 transaction 模式的 PgBouncer 连一个干净的临时库，Edge Function 跑在按线上限额起的 `supabase/edge-runtime` 容器里。`e2e -c edge`（即 `ADMIN_E2E_COMMANDS=edge`）让三端的命令改打本机 Edge Function，不起任何 Node 协作服务。`test-deno` 把 `identity.spec.ts` 原样打包，先用 `deno test`、再在 Edge Runtime 的 worker 里各跑一遍。
 
@@ -279,7 +283,7 @@ NX_NO_CLOUD=true pnpm nx run-many -t typecheck,lint -p admin-collaboration
 NX_NO_CLOUD=true pnpm nx run admin-collaboration:benchmark-growth
 ```
 
-数据库集成测试使用临时 Docker PostgreSQL（`supabase/postgres` 镜像），先按本机隔离栈里 Realtime v2.102.3 建出的定义装上 `realtime.messages`、`realtime.topic()` 与 `realtime.send()`（`server/realtime-fixture.ts`），再执行全部迁移，验证 RLS 矩阵、广播、并发头比较与事务失败回滚；读取以 authenticated 角色加 JWT 声明经与 PostgREST 等价的读取源（`server/pg-read.ts`）走浏览器同一个 `CollaborationReader`。三端浏览器测试的拓扑与生产一致：命令入口（默认 Node 协作服务，`edge` 模式为 Edge Function 容器）以专用角色直接连本机隔离 Supabase 栈自己的 PostgreSQL（迁移、专用角色口令与初始化由测试服务以迁移所有者执行），浏览器经该栈的 PostgREST 读取、经它的 Realtime 收私有频道的广播与在线状态，身份按该栈的 HS256 共享密钥本地验签。隔离栈的数据库端口没有发布到宿主机，测试服务在本机开一个 TCP 端口，经 `docker exec … nc` 原样转发字节（只是传输）。验证码由 Auth 的管理测试接口生成，再由真实 `verifyOtp` 验证，因此不代表生产 SMTP 投递已验收。每个用例的团队 ID 随机，结束时删除本轮建的团队的全部行与测试账号；共享 Supabase 测试栈可用 `rxdb-adapter-supabase:test-env-down` 关闭。
+数据库集成测试使用临时 Docker PostgreSQL（`supabase/postgres` 镜像），先按本机隔离栈里 Realtime v2.102.3 建出的定义装上 `realtime.messages`、`realtime.topic()` 与 `realtime.send()`（`server/realtime-fixture.ts`），再执行全部迁移，验证 RLS 矩阵、广播、并发头比较与事务失败回滚；读取以 authenticated 角色加 JWT 声明经与 PostgREST 等价的读取源（`server/pg-read.ts`）走浏览器同一个 `CollaborationReader`。三端浏览器测试的拓扑与生产一致：命令入口（默认 Node 协作服务，`edge` 模式为 Edge Function 容器）以专用角色直接连这一轮的一次性 Supabase 栈自己的 PostgreSQL（迁移、专用角色口令与初始化由测试服务以迁移所有者执行），浏览器经该栈的 PostgREST 读取、经它的 Realtime 收私有频道的广播与在线状态，身份按该栈的 HS256 共享密钥本地验签。隔离栈的数据库端口没有发布到宿主机，测试服务在本机开一个 TCP 端口，经 `docker exec … nc` 原样转发字节（只是传输）。验证码由 Auth 的管理测试接口生成，再由真实 `verifyOtp` 验证，因此不代表生产 SMTP 投递已验收。每个用例的团队 ID 随机，结束时删除本轮建的团队的全部行与测试账号；一次性栈在运行结束时整栈删除（见上文）。
 
 每次请求最多 4 MiB、单任务最多 10000 条记录、单次最多 100 个提交、单个提交最多 10000 个单元。超限明确拒绝；资产体量的记录改动一万条约 2.3 MiB，更宽的记录可能先撞到字节上限。Node 服务收完请求头最多等 10 秒、收完整个请求最多等 120 秒，超时返回 408 并断开连接；连接数上限、限流与 TLS 由部署环境的反向代理负责（Edge Function 由 Supabase 平台负责）。
 

@@ -293,7 +293,6 @@ describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-
     ['pullBucketSnapshot', adapter => adapter.pullBucketSnapshot('public', 'TeamNote', 'team:t1', undefined, null, 10)],
     ['pullBucketChanges', adapter => adapter.pullBucketChanges(0, 10, 'public', 'TeamNote', 'team:t1')],
     ['pushBranches', adapter => adapter.pushBranches([])],
-    ['branchExists', adapter => adapter.branchExists('main')],
     ['pullBranches', adapter => adapter.pullBranches()]
   ])('直接调适配器的同步方法 %s：配置错误，一个请求都不发', async (_label, call) => {
     const fake = createFakeClient();
@@ -301,6 +300,21 @@ describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-
 
     await expect(call(adapter)).rejects.toBeInstanceOf(SupabaseConfigError);
     expect(fake.requests).toEqual([]);
+  });
+
+  it('本地照常建分支：history 插件建分支前问远端 branchExists()，不发请求、答 false（本实例的分支从不登记到远端）', async () => {
+    const fake = createFakeClient();
+    const rxdb = openDatabase([TeamNote], fake, USER_A);
+    rxdb.use(rxDBPluginHistory);
+    await rxdb.connect('wa-sqlite');
+    await rxdb.connect('supabase');
+    const adapter = (await rxdb.getAdapter('supabase')) as RxDBAdapterSupabase;
+
+    await expect(adapter.branchExists('main')).resolves.toBe(false);
+    const branch = await rxdb.versionManager.createBranch('feature');
+
+    expect(branch.id).toBe('feature');
+    expect(fake.requests).toEqual(['rpc:rxdb_caller_grants']);
   });
 
   it('两侧都声明却 SyncType.None 的实体同样不算：它从不碰远端', async () => {

@@ -311,27 +311,31 @@ class Document extends EntityBase {}
 库里的数据不走日志同步、只要平台的身份核对与授权快照时（例如共享数据只经服务端命令或审核合并改变），实体全部声明只存本地，实例照样配 Supabase 远端作授权快照的来源：
 
 ```ts
+// 一个团队一个本地库：库里每一行都属于 team:<teamId>，实体上不必有团队列（整库一个作用域，US-039）
 @Entity({
   name: 'TeamNote',
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' } },
-  access: { scope: { property: 'teamId', prefix: 'team:' } },
+  access: { scope: 'database' },
   permissions: { create: { requires: 'edit' }, update: { requires: 'edit' }, delete: { requires: 'edit' } },
-  properties: [{ name: 'teamId', type: PropertyType.string }]
+  properties: [{ name: 'title', type: PropertyType.string }]
 })
 class TeamNote extends EntityBase {}
 
 const rxdb = new RxDB({
   dbName,
   identity: { scope: supabaseUrl, subject: userId },
+  access: { scope: `team:${teamId}` },
   entities: [TeamNote],
   sync: { type: SyncType.None, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
 });
 ```
 
+- **整库一个作用域**：上例的实体取库级作用域，写判定按实例的 `access.scope` 查快照、不读前像，三端 `EntityList` 同样按它显隐入口，见[整库一个作用域](/model-definition/permissions.md#database-scope)。服务端的 `rxdb_caller_grants()` 对团队成员返回 `team:<teamId>` 那一行即可。
 - **连接只调授权函数**：实例里没有实体经 Supabase 同步时，`connect()` 只调 `rxdb_caller_grants()`，不做 [RLS 自检](#rls-自检)、不订阅变更频道、不调 `rxdb_caller_buckets()`；之后的登录事件与令牌换人也不补订阅。身份核对、离线沿用快照与上一节一致。
 - **什么算经 Supabase 同步**：生效配置带远端，同步类型会从远端拉取（`Full`、`Filter`、`QueryCache` 或只读远程）。实例里有一个这样的实体，就按完整的日志同步连接。只存本地、两端都写却是 `SyncType.None` 的实体不算。实体上写的远端名不作数：日志同步一律经实例的远端（`sync.remote`）走。
 - **实体要显式写只存本地**：继承库级的 `SyncType.None` + 两端会被判成全量同步（让实体自己决定的默认），在实体上或 `syncOverrides` 里写 `{ type: SyncType.None, local }`。
-- **误调同步报配置错误**：`syncManager.pull()` / `push()` 等同步入口，以及适配器的日志方法（`backendId()`、`syncIdentity()`、日志的拉取与推送、分区与分支的读写），都报 `SupabaseConfigError`，说明实例没有实体经 Supabase 同步，请求不打到服务端。
+- **误调同步报配置错误**：`syncManager.pull()` / `push()` 等同步入口，以及适配器的日志方法（`backendId()`、`syncIdentity()`、日志的拉取与推送、分区的读取、分支的推送与拉取），都报 `SupabaseConfigError`，说明实例没有实体经 Supabase 同步，请求不打到服务端。
+- **本地分支照常建**：这样的实例从不把分支登记到远端，`branchExists()` 不发请求、答 `false`，history 插件在本地建分支之前的远端预检照常放行（装了 working-tree 的库照样切分支、建分支）。
 - **服务端只装授权函数**：`docker/sql/production/rxdb-identity-grants-only.sql`，再按自己的成员表覆盖 `rxdb_caller_grants()`，见[只接身份与授权：最小安装](../migration/supabase-member-permissions.md#只接身份与授权最小安装)。
 
 ### 规则之外的公开数据：在线浏览

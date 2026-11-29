@@ -61,6 +61,18 @@ class ReadonlyFieldNote extends EntityBase {
   declare pinned: boolean;
 }
 
+/** 取库级作用域的实体（US-039）：库里每一行都属于实例的 `access.scope`，实体上没有作用域列 */
+@Entity({
+  name: 'TeamNote',
+  namespace: 'test',
+  access: { scope: 'database' },
+  permissions: { create: { requires: 'edit' }, update: { requires: 'edit' }, delete: { requires: 'edit' } },
+  properties: [{ name: 'title', type: PropertyType.string }]
+})
+class TeamNote extends EntityBase {
+  declare title: string;
+}
+
 /**
  * EntityListComponent —— **真实组件源码**。
  *
@@ -1263,6 +1275,94 @@ describe('EntityListComponent（真实组件）', () => {
         expect(component.tableRecords()[rowOf(component, rows.a.id) - 1]['_readonly']).toBe(true);
         expect(actionIconNames(fixture, rowOf(component, rows.a.id))).toEqual(['view-action']);
         expect(fixture.nativeElement.textContent).not.toContain('+ 新增');
+      });
+    });
+
+    describe('US-039 库级作用域：每一行都按本库的作用域判', () => {
+      type TeamRow = EntityBase & { title: string };
+      let team: RxDB;
+      let rows: TeamRow[];
+
+      const EDITOR = [{ scope: 'team:t1', permissions: ['read', 'edit'] }];
+      /** 本库只有 read；别的团队有 edit：不算数 */
+      const READER = [
+        { scope: 'team:t1', permissions: ['read'] },
+        { scope: 'team:t2', permissions: ['read', 'edit'] }
+      ];
+
+      beforeEach(async () => {
+        const [Note] = cloneEntityClasses([TeamNote as unknown as EntityType]) as unknown as [
+          new (data: Partial<TeamRow>) => TeamRow
+        ];
+        team = createInMemoryRxdb([Note as unknown as EntityType], undefined, { access: { scope: 'team:t1' } });
+        await team.connect(IN_MEMORY_ADAPTER_NAME);
+        const { firstValueFrom } = await import('rxjs');
+        const teamAdapter = await firstValueFrom(team.localAdapter$);
+        rows = [new Note({ title: 'first' }), new Note({ title: 'second' })];
+        // 系统写：经适配器落库不判定
+        await teamAdapter.mutations({
+          create: new Map<EntityType, Set<EntityBase>>([[Note as unknown as EntityType, new Set(rows)]]),
+          update: new Map(),
+          remove: new Map()
+        });
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+          providers: [provideZonelessChangeDetection(), { provide: RxDB, useValue: team }]
+        });
+      });
+
+      afterEach(async () => {
+        TestBed.resetTestingModule();
+        await team.disconnectAll();
+      });
+
+      const settle = async (fixture: ComponentFixture<EntityListComponent>): Promise<void> => {
+        await FLUSH();
+        fixture.detectChanges();
+        await FLUSH();
+      };
+
+      const expectEditable = (fixture: ComponentFixture<EntityListComponent>, component: EntityListComponent): void => {
+        expect(fixture.nativeElement.textContent).toContain('+ 新增');
+        for (const row of rows) {
+          const index = rowOf(component, row.id);
+          expect(component.tableRecords()[index - 1]['_readonly']).toBeUndefined();
+          expect(titleEditorOf(fixture, index)).toBeDefined();
+          expect(actionIconNames(fixture, index)).toEqual(['view-action', 'delete-action']);
+        }
+      };
+
+      const expectReadOnly = (fixture: ComponentFixture<EntityListComponent>, component: EntityListComponent): void => {
+        expect(fixture.nativeElement.textContent).not.toContain('+ 新增');
+        for (const row of rows) {
+          const index = rowOf(component, row.id);
+          expect(component.tableRecords()[index - 1]['_readonly']).toBe(true);
+          expect(titleEditorOf(fixture, index)).toBeUndefined();
+          expect(actionIconNames(fixture, index)).toEqual(['view-action']);
+        }
+      };
+
+      it('本库的作用域有 edit：新增放行，每一行都可编辑、可删', async () => {
+        await team.grants.set(EDITOR);
+        const { fixture, component } = await renderList({ namespace: 'test', name: 'TeamNote' });
+        await settle(fixture);
+
+        expectEditable(fixture, component);
+      });
+
+      it('降为 read 再升回：不重新挂载，新增隐藏、所有行只读、删除入口消失，升回后恢复', async () => {
+        await team.grants.set(EDITOR);
+        const { fixture, component } = await renderList({ namespace: 'test', name: 'TeamNote' });
+        await settle(fixture);
+        expectEditable(fixture, component);
+
+        await team.grants.set(READER);
+        await settle(fixture);
+        expectReadOnly(fixture, component);
+
+        await team.grants.set(EDITOR);
+        await settle(fixture);
+        expectEditable(fixture, component);
       });
     });
   });

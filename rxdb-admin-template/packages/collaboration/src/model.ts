@@ -5,6 +5,14 @@ import type { CommitExchangeRecordJson, CommitKind } from '@aiao/rxdb-plugin-wor
 export const permissions = ['read', 'edit', 'comment', 'review', 'merge', 'manage'] as const;
 /** 单项权限：查看、编辑与提交、评论、审核、合并、成员管理。 */
 export type Permission = (typeof permissions)[number];
+/**
+ * 团队应用的作用域键 `team:<团队 ID>:app:<应用 ID>`（ADMIN-US-224）：团队库的库级作用域（平台 US-039 的 `RxDBOptions.access.scope`），
+ * 也是服务端 `public.rxdb_caller_grants()` 交出的那一行的作用域键，两边逐字相同，本机写判定与三端显隐才对得上服务端的授权。
+ *
+ * @param workspace - 团队与应用
+ */
+export const teamAccessScope = ({ teamId, appId }: { readonly teamId: string; readonly appId: string }): string =>
+  `team:${teamId}:app:${appId}`;
 /** 记录字段的取值：文本、数字、布尔，或 null（空值）。 */
 export type Value = string | number | boolean | null;
 /** 一条受管数据记录：所属实体（数据模式清单里的实体名）与字段取值。 */
