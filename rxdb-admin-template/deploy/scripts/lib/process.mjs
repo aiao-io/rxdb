@@ -7,17 +7,21 @@ import { composeFile, composeProject, envFile, workspaceRoot } from './paths.mjs
 
 /**
  * 运行一个命令；`capture` 为 true 时收集标准输出并返回（`combined` 时连同标准错误，例如 `docker logs` 把容器的标准错误
- * 原样写到自己的标准错误），否则直接继承终端。退出码非 0 时抛错。
+ * 原样写到自己的标准错误），否则直接继承终端。退出码非 0 时抛错，超过 `timeoutMs` 时终止子进程并抛错。
  * @param {string} command
  * @param {string[]} args
- * @param {{ env?: Record<string, string | undefined>, cwd?: string, input?: string, capture?: boolean, quiet?: boolean, combined?: boolean }} [options]
+ * @param {{ env?: Record<string, string | undefined>, cwd?: string, input?: string, capture?: boolean, quiet?: boolean, combined?: boolean, timeoutMs?: number }} [options]
  * @returns {Promise<string>} 标准输出（`capture` 时）
  */
 export function run(command, args, options = {}) {
+  const description = [command, ...args.slice(0, 3)].join(' ');
+  const abortSignal = options.timeoutMs === undefined ? undefined : AbortSignal.timeout(options.timeoutMs);
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: options.cwd ?? workspaceRoot,
       env: options.env ?? process.env,
+      signal: abortSignal,
+      killSignal: 'SIGKILL',
       stdio: [
         options.input === undefined ? 'ignore' : 'pipe',
         options.capture ? 'pipe' : 'inherit',
@@ -29,12 +33,18 @@ export function run(command, args, options = {}) {
     child.stdout?.on('data', chunk => (stdout += chunk));
     child.stderr?.on('data', chunk => (stderr += chunk));
     if (options.input !== undefined) child.stdin.end(options.input);
-    child.on('error', reject);
-    child.on('exit', (code, signal) => {
+    child.on('error', error =>
+      reject(
+        error.name === 'AbortError' ?
+          new Error(`${description} 超时（${options.timeoutMs} ms）`, { cause: error })
+        : error
+      )
+    );
+    child.on('close', (code, signal) => {
       if (code === 0) resolve(options.combined ? `${stdout}${stderr}` : stdout);
       else {
         const detail = options.quiet && stderr.trim() ? `：${stderr.trim().split('\n').slice(-3).join(' / ')}` : '';
-        reject(new Error(`${command} ${args.slice(0, 3).join(' ')} 退出码 ${code ?? signal}${detail}`));
+        reject(new Error(`${description} 退出码 ${code ?? signal}${detail}`));
       }
     });
   });

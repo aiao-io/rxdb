@@ -10,6 +10,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
+import { queryDocker } from '../../deploy/scripts/lib/docker.mjs';
 import { loadEnv, ownerDatabaseUrl } from '../../deploy/scripts/lib/env.mjs';
 import { deployedWorkspace, productRoot, schemaFile, stackFile } from '../../deploy/scripts/lib/paths.mjs';
 import { request, run, waitFor } from '../../deploy/scripts/lib/process.mjs';
@@ -51,12 +52,10 @@ export async function prepareDevelopment(steps) {
   return { migrations, added };
 }
 
-/** Docker 没启动时给出明确的下一步，而不是 compose 的连接错误。 */
+/** Docker Engine 未响应时提示启动或重启 Docker。 */
 async function assertDocker() {
-  await run('docker', ['info', '--format', '{{.ServerVersion}}'], { capture: true, quiet: true }).catch(error => {
-    throw new Error('Docker 未运行：先启动 Docker Desktop，再重新执行 pnpm nx dev rxdb-admin-template', {
-      cause: error
-    });
+  await queryDocker(['info', '--format', '{{.ServerVersion}}']).catch(cause => {
+    throw new Error('无法连接 Docker Engine。请启动或重启 Docker，再执行 pnpm nx dev rxdb-admin-template。', { cause });
   });
 }
 

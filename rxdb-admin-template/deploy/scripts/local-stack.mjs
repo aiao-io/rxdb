@@ -12,6 +12,7 @@
  */
 import { chmod, cp, lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { publishedPorts } from './lib/docker.mjs';
 import { ensureEnvFile, loadEnv } from './lib/env.mjs';
 import {
   local,
@@ -70,18 +71,11 @@ async function prepareState(secrets) {
   return previous !== null && previous !== kong;
 }
 
-/** 本栈已经发布出去的宿主机端口（栈已在运行时，这些端口的监听者就是本栈）。 */
-async function publishedPorts(secrets, release) {
-  const output = await compose(['ps', '--format', 'json'], { secrets, release, capture: true, quiet: true });
-  const published = new Set();
-  for (const line of output.split('\n').filter(Boolean))
-    for (const publisher of JSON.parse(line).Publishers ?? [])
-      if (publisher.PublishedPort) published.add(publisher.PublishedPort);
-  return published;
-}
 /** 端口检查：每个要发布的端口要么空闲，要么已经是本栈发布的；否则报出占用者并停止。 */
-async function checkPorts(secrets, release) {
-  const ours = await publishedPorts(secrets, release);
+async function checkPorts() {
+  const ours = await publishedPorts().catch(cause => {
+    throw new Error('无法查询本地栈的端口。请检查 Docker Engine 是否响应。', { cause });
+  });
   const busy = [];
   for (const port of stackPorts) {
     if (ours.has(port)) continue;
@@ -128,7 +122,7 @@ async function up(studio) {
   const secrets = await loadEnv();
   const kongChanged = await prepareState(secrets);
   const release = (await linkedRelease(siteRoot, 'functions')) ?? 'none';
-  await checkPorts(secrets, release);
+  await checkPorts();
   const profile = studio ? ['--profile', 'studio'] : [];
   await compose([...profile, 'up', '-d', '--wait', '--wait-timeout', '180', 'db', 'mail'], { secrets, release });
   await syncRolePasswords(secrets, release);
