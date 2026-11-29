@@ -18,7 +18,16 @@
 
 export type { StorageIndexMethod } from './advanced-index.js';
 export * from './cascade-options.interface.js';
-export * from './entity-options.interface.js';
+export type {
+  EntityAccessOptions,
+  EntityAccessScopeOptions,
+  EntityMetadataFeatures,
+  EntityMetadataOptions,
+  EntityOperation,
+  EntityOperationPermission,
+  EntityOperationRule,
+  EntityPermissionOptions
+} from './entity-options.interface.js';
 export type { EntityGeneratedColumnMetadataOptions } from './generated-column.js';
 export * from './property-types.interface.js';
 export * from './relation-types.interface.js';

@@ -4,6 +4,7 @@ import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, UUID } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { RxDBMissingPrimaryAdapterError, RxDBMixedPrimaryAdapterError } from '../../entity/primary-adapter.js';
+import { RxDBGrantSnapshot } from '../../grants/grant-snapshot.js';
 import { Repository } from '../../repository/Repository.js';
 import type { IRxDBAdapter, RxDBMutationsMap } from '../../rxdb-adapter.js';
 import {
@@ -667,9 +668,17 @@ describe('EntityManager', () => {
       title!: string;
     }
 
+    @Entity({
+      name: 'RuleGuardedNote',
+      access: { scope: { property: 'title' } },
+      permissions: { create: { requires: 'edit' } }
+    })
+    class RuleGuardedNote extends GuardedNote {}
+
     /** 带事务的替身：记下批量写入走的是 adapter.mutations 还是事务内的 executor.mutations */
     const createGuardedDb = (dbName: string): RxDB => {
       const executor = {
+        getRepository: () => mockAdapter,
         mutations: async (options: RxDBMutationsMap) => {
           log.push('executor.mutations');
           return mockAdapter.mutations(options);
@@ -697,7 +706,7 @@ describe('EntityManager', () => {
       const db = trackRxDB(
         new RxDB({
           dbName,
-          entities: [Todo, GuardedNote],
+          entities: [Todo, GuardedNote, RuleGuardedNote],
           sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
         })
       );
@@ -722,6 +731,18 @@ describe('EntityManager', () => {
       const db = createGuardedDb('GuardedBatch');
 
       await db.entityManager.saveMany([dirtyNote(db)]);
+
+      expect(log).toEqual(['begin', 'hook:before:1', 'executor.mutations', 'hook:after', 'commit']);
+    });
+
+    it('成员权限通过后仍在同一事务调用门面批量写钩子', async () => {
+      const db = createGuardedDb('RuleGuardedBatch');
+      const snapshot = RxDBGrantSnapshot.known([{ scope: 'dirty', permissions: ['edit'] }], 'app', new Date(0));
+      Object.defineProperty(db.grants, 'snapshot', { get: () => snapshot });
+      const note = db.entityManager.createEntityRef(RuleGuardedNote, { title: 'n', id: uuid() });
+      note.title = 'dirty';
+
+      await db.entityManager.saveMany([note]);
 
       expect(log).toEqual(['begin', 'hook:before:1', 'executor.mutations', 'hook:after', 'commit']);
     });
