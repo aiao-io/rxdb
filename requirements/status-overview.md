@@ -8,12 +8,12 @@
 
 | 状态           | 数量 |
 | :------------- | :--- |
-| ✅ Done        | 120  |
+| ✅ Done        | 121  |
 | 🚧 In Progress | 13   |
 | 👀 In Review   | 3    |
 | 📝 Backlog     | 34   |
 | 🚫 Blocked     | 0    |
-| **合计**       | 170  |
+| **合计**       | 171  |
 
 统计只包含带 story frontmatter 的文件。辅助证据和无故事文件的候选不计数；同编号的辅助文件不算另一条故事。
 Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关闭而自动通过。当前可开工条件见 roadmap 与各故事的阶段表。
@@ -256,8 +256,9 @@ US-237 / US-039 / US-238 是 2026-11-28 owner 定方向「连 Supabase 走平台
 - ✅ [US-040 恢复归档时核对身份绑定：别的身份的备份恢复不进当前身份的库，没有绑定的旧备份照常恢复](stories/core/US-040-restore-identity-binding.md)
 - ✅ [US-229 Supabase 远端变更历史：每次业务写入记完整前后快照，只对能编辑的成员开放](stories/adapter/US-229-supabase-change-history.md)
 - ✅ [US-234 Supabase 租户内成员权限：管理员能改、员工只能看，dev-rxdb-supabase 完整演示](stories/adapter/US-234-supabase-tenant-member-permissions.md)
-- ⬜ [US-237 Supabase 会话层：一个客户端负责登录、会话恢复、离线身份与按身份换库，应用不再各写一套](stories/adapter/US-237-supabase-session-layer.md)
+- ✅ [US-237 Supabase 会话层：一个客户端负责登录、会话恢复、离线身份与按身份换库，应用不再各写一套](stories/adapter/US-237-supabase-session-layer.md)
 - ⬜ [US-238 Supabase 适配器只接身份与授权：不走日志同步的库不订阅变更频道、不探日志表，服务端只需授权函数](stories/adapter/US-238-supabase-adapter-identity-grants-only.md)
+- ⬜ [US-240 换号不整页刷新：三端绑定支持把注入的 RxDB 实例换成另一个身份的库](stories/framework/US-240-swap-rxdb-instance-on-identity-change.md)
 
 ### [本机修改工作台：推送、拉取、撤销与历史的统一交互](epics/epic-016-local-change-workbench.md)
 

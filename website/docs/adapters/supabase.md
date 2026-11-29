@@ -409,6 +409,8 @@ const rxdb = new RxDB({
 });
 ```
 
+用[会话层](#会话层)时，库名与 `identity` 由 `session.databaseName()` 与 `session.snapshot.identity` 给出，不必自己拼。
+
 同步第一次访问远端时还会在本地绑定身份。已绑定 A 的数据库被 B 或 anon 继续使用，会抛身份不匹配，不会发起远端请求，也不会修改本地行。应用应关闭当前实例，按当前 Supabase 会话重新计算数据库名，再打开对应身份的库。A 刷新 token 只要 `sub` 不变，就继续使用 A 的库。
 
 声明了 `identity` 时，会话先与声明的身份核对，对不上抛核心的 `RxDBIdentityMismatchError`，本地绑定不会被写错；没有声明时按第一次同步的会话绑定，之后对不上抛同步插件的 `IdentityMismatchError`。这份绑定同时记进库的身份绑定：应用之后改为声明 `identity` 打开同一个库，打开时按第一次同步的那个会话核对，声明成别的身份会被拒绝连接。`IdentityMismatchError` 是 `RxDBIdentityMismatchError` 的子类，按后者 catch 能接住两种情况：
@@ -473,6 +475,136 @@ rxdb.adapter('supabase', db => {
 
 按授权分区同步需要把应用里已经登录的 Supabase 客户端交给适配器。方式一创建的客户端没有应用会话，只适合公开区的只读 RPC 或 QueryCache。使用静态 `accessToken` 配置时，适配器会从 JWT 的 `sub` 绑定本地身份。
 :::
+
+### 方式三：用会话层（推荐）
+
+`SupabaseSession` 持有页面上唯一的 supabase-js 客户端，并按当前身份给出库名与 `identity`，见下面的[会话层](#会话层)：
+
+```typescript
+import { SupabaseSession } from '@aiao/rxdb-adapter-supabase/session';
+
+const session = new SupabaseSession({ url: 'https://your-project.supabase.co', key: 'your-anon-key', visitor: true });
+await session.start();
+
+rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: session.client }));
+```
+
+## 会话层
+
+`@aiao/rxdb-adapter-supabase/session` 的 `SupabaseSession` 是应用连 Supabase 的标准逻辑：一页一个 supabase-js 客户端，负责登录确认、会话恢复、离线身份、跨标签页的退出与换号、退出拦截，并按当前身份给出本地库名。适配器与应用自己的 REST / RPC 调用用同一个客户端；身份的 `scope` 与适配器 `callerIdentity()` 用同一个函数从项目 URL 算出，逐字相同，按它命名的库通过[身份绑定](#为每个身份创建本地库)的核对。
+
+```typescript
+import { RxDB, SyncType } from '@aiao/rxdb';
+import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { SupabaseSession } from '@aiao/rxdb-adapter-supabase/session';
+import { RxDBAdapterWaSqlite, WA_SQLITE_MAX_DATABASE_NAME_BYTES } from '@aiao/rxdb-adapter-wa-sqlite';
+
+// visitor：没有会话时以 anon 身份访问公开数据；不启用时没有会话就是未登录，没有身份
+const session = new SupabaseSession({ url: 'https://your-project.supabase.co', key: 'your-anon-key', visitor: true });
+const { identity } = await session.start();
+if (!identity) throw new Error('visitor 模式下启动之后总有身份');
+
+const rxdb = new RxDB({
+  dbName: session.databaseName('notes', { maxBytes: WA_SQLITE_MAX_DATABASE_NAME_BYTES }),
+  identity,
+  entities: [Note],
+  sync: { type: SyncType.Full, local: { adapter: 'wa-sqlite' }, remote: { adapter: 'supabase' } }
+});
+rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db));
+rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: session.client }));
+
+// 换号：身份一变就整页重新载入，按新身份打开它自己的库
+session.identityChange$.subscribe(() => location.reload());
+```
+
+### 登录
+
+登录方式由应用选：`signIn()` 拿会话层的 `auth` 调 supabase-js 的登录方法，原样交回结果，再等 Auth 确认身份。只发验证码这类不建会话的调用直接用 `session.client.auth`：
+
+```typescript
+await session.client.auth.signInWithOtp({ email });
+await session.signIn(auth => auth.verifyOtp({ email, token, type: 'email' }));
+await session.signIn(auth => auth.signInWithPassword({ email, password }));
+await session.signIn(auth => auth.signInAnonymously());
+```
+
+`requireConfirmedEmail: true` 时邮箱验证过才算登录：没验证的账号（以及匿名用户）报 `email_not_confirmed`，会话层顺带清掉本机会话，不留半登录状态。登录方法交回的错误原样抛出，会话层自己的错误是 `SupabaseSessionError`，按 `code` 分支：
+
+| code                  | 含义                                               |
+| --------------------- | -------------------------------------------------- |
+| `not_started`         | `start()` 之前就要客户端、登录或退出               |
+| `no_identity`         | 未登录且没启用访客时要库名                         |
+| `no_session`          | 登录方法没交回会话（例如项目要求先确认邮箱的注册） |
+| `email_not_confirmed` | 要求邮箱已验证，而这个账号没验证                   |
+| `rejected`            | Auth 拒绝了这份会话（令牌无效、用户不在了）        |
+| `unreachable`         | 登录交回了会话，但确认身份时连不上 Auth            |
+| `superseded`          | 确认途中身份又变了（别的登录或退出抢先完成）       |
+
+### 状态与离线身份
+
+`session.snapshot`（以及 `snapshot$`，订阅时先收到一次）给出：
+
+- `status`：`starting`（`start()` 还没完成）、`signed-in`、`visitor`、`signed-out`；
+- `identity`：本机库的身份，登录用户的 `subject` 是用户 id，访客是 `RXDB_ANONYMOUS_SUBJECT`，未登录为 `null`；
+- `user`：登录用户的 id、邮箱与是否匿名；
+- `online`：当前身份由一次成功的 Auth 往来确认，离线或沿用本机记录时为 `false`；
+- `generation`：身份代次，`identity` 每变一次加一。
+
+在线时以 Auth `getUser` 确认过的用户为准，并在本机记下用户 id、邮箱、是否匿名与会话到期时刻，不存令牌。离线冷启动只沿用未过期的那份，不发任何网络请求；到期或缺失就是未登录（启用访客时是访客）。`start()` 之前快照就给出本机记下的最近一次身份（`status` 为 `starting`），应用可以在首屏之前同步建库，启动确认出别的人时随之发出身份变化。
+
+连不上 Auth（请求被中断、断网、网关 5xx）不算会话失效：按离线处理、沿用本机记录，也不清它；只有 Auth 明确拒绝才退出。网络恢复后调 `session.reconnect()` 刷新会话并重新确认。会话层只报告身份与在线状态，解锁哪些本机数据由应用按自己的规则决定。
+
+### 换号与跨标签页
+
+身份每变一次（登录、换号、退出，或启动确认出与本机记录不同的人），`generation` 加一、`identityChange$` 发出一次；上下线与重复确认不算。换号后整页重新载入，按新身份打开它自己的库；会话层不替应用换掉已经注入的 RxDB 实例。异步回调回来时用 `session.isCurrent(generation)` 比一下，旧身份的结果就丢掉；在途的同步响应不会落进别的身份的库，由身份绑定保证。
+
+同一个浏览器里，一个标签页主动退出，其他标签页经跨标签页通道随之退出，离线也一样；一个标签页登录或换号，supabase-js 把它广播给其他标签页，各自经 Auth 确认之后发出同一个身份变化。各标签页开着的库原样保留，本机数据不归会话层管。
+
+### 退出拦截
+
+拦截抛错就不退出，身份与本机会话都不变；撤销之后照常退出：
+
+```typescript
+const release = session.guardSignOut(() => {
+  if (form.dirty) throw new Error('还有没保存的输入');
+});
+await session.signOut(); // 只清本机会话（scope: 'local'），不吊销账号在别的设备上的登录
+release();
+```
+
+### 库名上限
+
+`databaseName(baseName, { maxBytes })` 在算名字时就按本地后端的上限校验，超出时报错写明上限、实际长度与基础名最多多长，不用等到打开库那一刻报不透明的失败。名字比基础名多 17 个字节，后端看到的库名（`rxdb.config.dbName`）再多 `@0_1` 4 个字节：
+
+| 本地后端            | 库名上限（含 `@0_1`） | 基础名最多 | 常量                                      |
+| ------------------- | --------------------- | ---------- | ----------------------------------------- |
+| wa-sqlite 内置 VFS  | 49 字节               | 28 字节    | `WA_SQLITE_MAX_DATABASE_NAME_BYTES`       |
+| sqlite-wasm idb VFS | 46 字节               | 25 字节    | `SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES` |
+
+两个适配器连接时也按同一个上限校验。
+
+### 在三个框架里订阅
+
+会话层是框架无关的 RxJS 接口，没有框架绑定，三端用各自现有的方式订阅同一组状态与事件：
+
+```typescript
+// Angular
+const snapshot = toSignal(session.snapshot$, { initialValue: session.snapshot });
+
+// React
+const snapshot = useSyncExternalStore(
+  onChange => {
+    const subscription = session.snapshot$.subscribe(onChange);
+    return () => subscription.unsubscribe();
+  },
+  () => session.snapshot
+);
+
+// Vue
+const snapshot = shallowRef(session.snapshot);
+const subscription = session.snapshot$.subscribe(value => (snapshot.value = value));
+onScopeDispose(() => subscription.unsubscribe());
+```
 
 ## 配置选项
 

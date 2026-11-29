@@ -22,7 +22,7 @@ capabilities: [rxdb:US-237]
 ## 背景
 
 - 现状：协作包 `AuthSession`（`packages/collaboration/src/client/session.ts`）。`authSession(base)` 单例经 `GET /collaboration-api/config` 取公开配置并延迟加载 supabase-js；`signInWithOtp` / `verifyOtp` 登录；在线时 `getUser()` 必须是已验证邮箱，之后在本机记下 `{ user, expiresAt }`；离线只信未过期的那份（`restoreGrant()`）；`BroadcastChannel('admin-collaboration-session')` 把退出广播给其他标签页；`guardLogout()` 让未保存的输入拦住退出。三端路由守卫（`shell/auth-gate.ts`）与外壳账号菜单都订阅它。
-- 平台 [US-237](../../../../requirements/stories/adapter/US-237-supabase-session-layer.md) 交付同一组能力的框架无关实现，并让 dev-rxdb-supabase 改用；本故事把 Admin 接上去，行为以 [协作契约 C01](../../collaboration-contract.md#c01身份初始化与邀请) 与 [D-10](../../decisions.md#d-10全站登录与全局会话) 为准，方向见 [D-11](../../decisions.md#d-11supabase-接入走平台标准层)。
+- 平台 [US-237](../../../../requirements/stories/adapter/US-237-supabase-session-layer.md)（Done）交付了同一组能力的框架无关实现：`@aiao/rxdb-adapter-supabase/session` 的 `SupabaseSession`，dev-rxdb-supabase 已改用。与协作包 `AuthSession` 的口径差别：本机身份记录是 `{ version, user: { id, email, anonymous }, expiresAt }`，键为 `rxdb-supabase-session:<scope>:identity`（可用 `storageKey` 改前缀）；登录方式由应用给（`signIn(auth => auth.verifyOtp(...))`），`requireConfirmedEmail` 对应「必须是已验证邮箱」；连不上 Auth 按离线处理，与 ADMIN-US-201 修正后的口径相同；公开配置仍由应用取来后交给构造参数。本故事把 Admin 接上去，行为以 [协作契约 C01](../../collaboration-contract.md#c01身份初始化与邀请) 与 [D-10](../../decisions.md#d-10全站登录与全局会话) 为准，方向见 [D-11](../../decisions.md#d-11supabase-接入走平台标准层)。
 
 ## 范围边界
 

@@ -84,6 +84,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 - [US-039 整库一个作用域：库里每一行都属于同一个团队时，实体不带作用域列也能按授权快照判定写入、三端按权限显隐](../stories/core/US-039-instance-access-scope.md) (Medium)
 - [US-238 Supabase 适配器只接身份与授权：不走日志同步的库不订阅变更频道、不探日志表，服务端只需授权函数](../stories/adapter/US-238-supabase-adapter-identity-grants-only.md) (Medium)
 - [US-040 恢复归档时核对身份绑定：别的身份的备份恢复不进当前身份的库，没有绑定的旧备份照常恢复](../stories/core/US-040-restore-identity-binding.md) (High)
+- [US-240 换号不整页刷新：三端绑定支持把注入的 RxDB 实例换成另一个身份的库](../stories/framework/US-240-swap-rxdb-instance-on-identity-change.md) (Low) — 立项池，价值待证
 
 前置的访问底线 [US-225](../stories/adapter/US-225-supabase-sync-protocol-access-baseline.md) 归 epic-004。
 

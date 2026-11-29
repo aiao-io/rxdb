@@ -60,6 +60,7 @@ import {
   group_by_type
 } from './RxDBAdapterSupabase.utils.js';
 import { resolve_supabase_schema } from './schema.utils.js';
+import { normalizeSupabaseScope } from './supabase-scope.js';
 import {
   ADAPTER_NAME,
   assertSnapshotFilterSupported,
@@ -1876,12 +1877,4 @@ function resolveSupabaseScope(configuredUrl: string | undefined, client: Supabas
     );
   }
   return runtime ?? configured;
-}
-
-function normalizeSupabaseScope(value: string): string {
-  try {
-    return new URL(value.trim()).origin;
-  } catch {
-    throw new SupabaseConfigError(`Invalid Supabase project URL: ${value}`);
-  }
 }

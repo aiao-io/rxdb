@@ -7,7 +7,7 @@
 
 | 状态           | 数量   |
 | :------------- | :----- |
-| ✅ Done        | 120    |
+| ✅ Done        | 121    |
 | 🚧 In Progress | 13     |
 | 👀 In Review   | 3      |
 | 📝 Backlog     | 34     |
@@ -31,9 +31,9 @@
 | [US-540](stories/domain/US-540-board-end-to-end-demo.md)                                                                                                                | 🚧 In Progress | demo 既有库初态（AC#7）与无搜索插件构建（AC#12）                                                       | 批次 6   |
 | [US-541](stories/domain/US-541-board-team-sync.md)                                                                                                                      | 📝 Backlog     | 具名团队触发后冻结身份、成员权限、RLS 与冲突规则                                                       | 立项池   |
 | [US-226](stories/adapter/US-226-supabase-pull-count-records.md)                                                                                                         | 📝 Backlog     | 远端日志补记 `transactionId`、广播带上它、按记录重算；先定旧服务端的处理方式                           | 立项池   |
-| [US-237](stories/adapter/US-237-supabase-session-layer.md)                                                                                                              | 📝 Backlog     | 平台会话层：登录、会话恢复、离线身份、跨标签页与按身份换库；demo 改用，Admin 由 ADMIN-US-223 接入      | 批次 13  |
 | [US-039](stories/core/US-039-instance-access-scope.md) / [US-238](stories/adapter/US-238-supabase-adapter-identity-grants-only.md)                                      | 📝 Backlog     | 整库一个作用域的写判定与三端显隐；适配器只接身份与授权；Admin 团队库由 ADMIN-US-224 接入               | 批次 13  |
 | [epic-017 仅经 PR 的团队数据](epics/epic-017-pr-only-team-data.md)（US-321 / US-322 / US-239）                                                                          | 📝 Backlog     | 价值待证：Admin 协作包是唯一实现，等第二个使用方；先定服务端形态（TypeScript 引擎还是 PL/pgSQL RPC）   | 立项池   |
+| [US-240](stories/framework/US-240-swap-rxdb-instance-on-identity-change.md)                                                                                             | 📝 Backlog     | 价值待证：US-237 的换号保持整页重新载入（owner 2026-11-29 定），三端绑定的实例替换等真实需求           | 立项池   |
 | [US-910](stories/future/US-910-data-i18n.md)                                                                                                                            | 📝 Backlog     | 先证明语言启停入口、删除判据与迟到子行合入；不能只归因于缺夹具                                         | 立项池   |
 | [US-704](stories/future/US-704-p2p-manifest-discovery.md) / [US-705](stories/future/US-705-p2p-byte-transfer.md) / [US-706](stories/future/US-706-p2p-fallback-auth.md) | 🚧 In Progress | 协议层已实现；先选定认证宿主，再接信令、mDNS 与桌面握手，按 AC 在真实宿主上验收                        | 批次 7   |
 | [US-707](stories/future/US-707-p2p-cross-runtime-e2e.md)                                                                                                                | 🚧 In Progress | 认证宿主已选定（Supabase + Cloudflare）；本轮做独立 demo 与浏览器半边，Electron 下一轮，Tauri 归阶段 B | 批次 7   |
@@ -185,14 +185,14 @@ e2e 锚点与界面改动在同一步迁移，场景一条不删。
 2026-11-28 owner 定方向：应用连 Supabase 要有一套标准逻辑，`rxdb-adapter-supabase` 能解决的由它解决；Admin 里有而平台没有的场景，列故事补齐成可复用能力。
 评估结论与 Admin 侧的接入顺序见 [Admin 的 Supabase 接入标准化计划](../rxdb-admin-template/requirements/plans/supabase-standardization-tasks.md)。
 
-| 顺序 | 范围   | 前置                   | 关闭条件                                                                                        |
-| ---- | ------ | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| 0    | US-040 | US-035、US-527（Done） | 已交付：恢复时核对身份绑定，SQLite 一族、PGlite 与桌面 host 同一口径；ADMIN-US-222 AC#7 验收    |
-| 1    | US-237 | US-035（Done）         | 平台会话层交付；dev-rxdb-supabase 改用后身份切换的远端 e2e 通过；Admin 接入由 ADMIN-US-223 验收 |
-| 2    | US-039 | US-029（Done）         | 库级作用域的写判定与三端 `EntityList` 显隐；PGlite 与六个 SQLite 系后端同一组契约用例一致       |
-| 2    | US-238 | US-029、US-035（Done） | 不走日志同步的库只调授权函数、不订阅变更频道；只部署最小安装集的真栈用例通过                    |
+| 顺序 | 范围   | 前置                   | 关闭条件                                                                                     |
+| ---- | ------ | ---------------------- | -------------------------------------------------------------------------------------------- |
+| 0    | US-040 | US-035、US-527（Done） | 已交付：恢复时核对身份绑定，SQLite 一族、PGlite 与桌面 host 同一口径；ADMIN-US-222 AC#7 验收 |
+| 1    | US-237 | US-035（Done）         | 已交付：会话层与 dev-rxdb-supabase 改用，远端 e2e 通过；Admin 接入由 ADMIN-US-223 验收       |
+| 2    | US-039 | US-029（Done）         | 库级作用域的写判定与三端 `EntityList` 显隐；PGlite 与六个 SQLite 系后端同一组契约用例一致    |
+| 2    | US-238 | US-029、US-035（Done） | 不走日志同步的库只调授权函数、不订阅变更频道；只部署最小安装集的真栈用例通过                 |
 
-US-040 是 ADMIN-US-222 验收时发现的平台缺口，已先行交付。US-039 与 US-238 可并行，两条都交付后 Admin 的 ADMIN-US-224 才能开工。仅经 PR 的可复用化（epic-017）不在本批，留在立项池。
+US-040 是 ADMIN-US-222 验收时发现的平台缺口，已先行交付。US-237 已交付，Admin 的 ADMIN-US-223 可以开工；换号保持整页重新载入（owner 2026-11-29 定），热切换登记为 US-240、在立项池。US-039 与 US-238 可并行，两条都交付后 Admin 的 ADMIN-US-224 才能开工。仅经 PR 的可复用化（epic-017）不在本批，留在立项池。
 
 ### 线 A：桥接版本发布（owner 门控）
 
@@ -207,6 +207,7 @@ US-040 是 ADMIN-US-222 验收时发现的平台缺口，已先行交付。US-03
 | US-226                            | owner 排期；实现前先定新客户端连旧服务端（没跑升级脚本）时计数怎么处理                              |
 | US-709 / US-710 / US-711 / US-712 | 以 US-708 为前置；各故事「解锁条件」出现后由 owner 解锁，排序上 US-709 整库克隆在先                 |
 | US-321 / US-322 / US-239          | epic-017 价值待证：出现 Admin 之外要仅经 PR 团队数据的应用，或 owner 决定迁移 Admin 协作包          |
+| US-240                            | 换号的整页重新载入在某个应用里造成可描述的损失；先定实例替换时订阅与在途请求的收尾                  |
 
 ### epic-006 评审顺延的架构项
 
@@ -237,8 +238,7 @@ epic-006 两份评审报告（`next-0912` 与 `review` 分支复核）收口时�
 3. 23505 / 23502 / 23514 仍整批失败，不作为逐实体 rejected；只有真实部署反馈出现后才评估改判。
 4. 被拒变更与 undo/redo 的交互：现有 `undo-redo-rejected-change.spec.ts` 固定了水位线行为；redo 后可能本地重放而不再推送、待推计数缺显式 rejected 过滤，仍待评估，不宣称已修复。
 5. `@aiao/rxdb-model@0.0.26` 坏产物的处置与 GitHub Release 正文同步，见 [发布计划](release-plan.md#开项版本漂移)。
-6. sqlite-wasm 的 idb VFS 路径上限：`mxPathname` 为 64，库名连同 `@0_1.sqlite.db-journal` 后缀超过约 63 字节时 `sqlite3_open_v2` 报不透明的失败（实测 62 字节通过、65 字节失败）；库名里出现 `x:` 还会被 `new URL(name, 'file://')` 当成协议。复现：浏览器里用 45 字符的 `dbName` 配 `{ vfs: 'idb' }` 连接。至少应在连接时给出明确报错；Admin 团队库已用散列库名规避（ADMIN-US-221）。
-7. working-tree 的分支清理与读取成本：`removeBranch` 不能删除当前分支与有子分支的分支，另存、快进之后的旧任务分支会一直留在库里；`listCommits` / `exportCommits` 每次都读完整的第一父链，状态读取的成本随历史增长，缺按范围读取的选项（US-319 已登记有合并时同类成本）。待出现长期使用的真实团队库后评估。
+6. working-tree 的分支清理与读取成本：`removeBranch` 不能删除当前分支与有子分支的分支，另存、快进之后的旧任务分支会一直留在库里；`listCommits` / `exportCommits` 每次都读完整的第一父链，状态读取的成本随历史增长，缺按范围读取的选项（US-319 已登记有合并时同类成本）。待出现长期使用的真实团队库后评估。
 
 US-603 已有独立故事，不在这里另建一份待办。
 

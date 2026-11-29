@@ -43,7 +43,7 @@
 方向见 [D-11](decisions.md#d-11supabase-接入走平台标准层)，评估、对照与本次合并的影响见 [Supabase 接入标准化计划](plans/supabase-standardization-tasks.md)，统一归属 [ADMIN-EPIC-005](epics/ADMIN-EPIC-005.md)。结论：会话、身份、按身份分库与授权快照走平台标准（`rxdb-adapter-supabase` 与 RxDB 核心），Admin 是这些能力的第一个三端业务验收；团队共享数据仍仅经 PR 合并，不改用日志同步与直写。
 
 1. [ADMIN-US-222](stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md) 本机库按账号隔离：已实现，AC 全部通过，In Review 等硬依赖 ADMIN-US-201；旧的设备共用库按 owner 决定直接弃用。验收中发现恢复不核对身份绑定，由平台 US-040 修复（已交付）。
-2. [ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 全局会话改用平台会话层：等平台 US-237（根 roadmap 批次 13）。
+2. [ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 全局会话改用平台会话层：平台 US-237 已交付（`@aiao/rxdb-adapter-supabase/session` 的 `SupabaseSession`，dev-rxdb-supabase 已改用），可以开工。
 3. [ADMIN-US-224](stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 团队库接入标准适配器、按权限显隐：等平台 US-039 与 US-238（根 roadmap 批次 13）。
 
 协作服务端迁到平台的仅经 PR 能力登记在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前协作包保持现状。ADMIN-US-217 / 220 的部署证据可以并行推进；部署后的三端协作验收建议排在 ADMIN-US-223 之后跑一次，免得重跑。

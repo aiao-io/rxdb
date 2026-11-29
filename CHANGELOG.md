@@ -93,6 +93,8 @@
 - **rxdb-react:** 新增 `useHasRxDBProvider()`（`makeRxDBProvider()` 返回的每一套也带一份）：只回答组件树里有没有同一套 context 的 Provider，与数据库是否就绪、是否创建失败无关；配合 `useRxDBOptional()` 区分「没有 Provider」与「有 Provider 但还在解析」。只加在 React 端：Vue 已有 `injectRxDBRef(true)`，Angular 注入时库已就绪（RV-084）
 - **rxdb-adapter-http:** 实验性 `changeFeed` 新增诊断回调 `onOpen`（新导出 `HttpChangeFeedOpenHook` / `HttpChangeFeedOpenReport`）：每次接通（首次连接与每一次重连）报一次，排在该次接通的全量失效之后；与 `onUnavailable` 同一口径，同步调用、抛错丢弃、不影响通道。两者合起来才答得了「此刻通没通」，`changeFeedEnabled` 仍只是启停意图。
 - **rxdb:** 删除会让本地外键级联删除、置空或置默认子记录的行时（有指向它的外键带 `CASCADE`、`SET NULL` 或 `SET DEFAULT`，关系外键与实体级 `foreignKeys` 都算），源删除与级联写入记进同一个带事务号的事务（US-318）：撤销一次整组恢复，重做一次整组删掉。只被 `RESTRICT` / `NO ACTION` 外键引用的实体照常单条删除、不记事务号，按事务号分组的历史与活动不会把一次删除当成批量变更。
+- **rxdb-adapter-supabase:** 新增子路径 `@aiao/rxdb-adapter-supabase/session`：`SupabaseSession` 会话层，应用连 Supabase 的标准逻辑（US-237）。一页一个 supabase-js 客户端（交给适配器的 `client` 选项，也给应用自己的请求）；登录方式由应用给（`signIn(auth => auth.verifyOtp(...))` 等），可要求邮箱已验证；在线时经 Auth 确认身份并在本机记下用户与会话到期时刻（不存令牌），离线冷启动只沿用未过期的那份，连不上 Auth（请求被中断、断网、网关 5xx）按离线处理、不算会话失效；身份每变一次代次加一并发出 `identityChange$`，主动退出广播给同一个浏览器的其他标签页；`guardSignOut()` 让未保存的输入拦住退出；`databaseName(base, { maxBytes })` 按当前身份给出库名，`scope` 与 `callerIdentity()` 同一个函数算出、逐字相同。换号由应用整页重新载入。dev-rxdb-supabase 改用它。→ [Supabase 适配器的会话层](https://rxdb.aiao.io/docs/adapters/supabase#会话层)
+- **rxdb:** `getRxDBIdentityDatabaseName(baseName, identity, { maxBytes })`：给出本地后端的库名上限（连同 `@0_1` 后缀量 UTF-8 字节）时，超出就在算名字时报 `RxDBError`，写明上限、实际长度与基础名最多多长（US-237）。不给时行为不变。
 
 ### 🩹 Fixes
 
@@ -212,6 +214,7 @@
 - **文档:** README 与网站的 `create` 示例改为先建实体实例；rxdb-react / -vue 的树查询 hook 改为指向 tree 插件包；Vue `useEntityChange` 的示例改为解构写法；working-tree-react 示例的 effect 依赖改为稳定的方法引用；search 的 React / Vue README 改为 `useSearch`；history 快速示例改为先切回 `main` 再合并；`bulkSync` 的仅 pull 示例改为 `operation: 'pull'`；rxdb-model 的查询构建器示例对齐 `addRule` 签名；图查询文档按 Promise 静态 API 修正；Angular 编辑器 README 删去已不存在的命令式 setter；架构页的客户端生成命令改为 `npx @aiao/rxdb-client-generator`；`getRepository` 的 TSDoc 订正为不自动归属当前事务。
 - **HTTP demo:** 顶栏变更通知徽标不再把启用意图当连接状态：连不上或断线退避时不再显示「已接通」，改为 已关闭 / 连接中 / 已接通 / 重连中 四态，只认适配器报来的接通与故障，重连成功即回到「已接通」；新增通道故障计数与最近一次故障说明。
 - **rxdb / rxdb-adapter-sqlite-core / -pglite / -electron:** 恢复别人的备份不再把当前身份的库改绑给别人（US-040）。声明了 `identity` 的库在库里记着它绑定的身份，这条记录随归档一起备份；此前恢复不看它，B 恢复 A 的备份「成功」之后，B 的库绑给了 A，之后每次以 B 连接都报 `RxDBIdentityMismatchError`。现在恢复在提交之前按目标实例声明的身份核对：库里绑定的是别的身份时报 `incompatible_archive`（`details.field` 为 `identity`），目标保持空库；没有绑定的旧备份照常恢复，第一次连接时绑给目标的身份；目标没声明身份时不核对。SQLite 系、PGlite 与桌面 host 上的 PGlite 同一套规则，自己实现恢复的适配器调用核心新增的 `assertRxDBRestoreIdentity()`。→ [备份与恢复的身份绑定](https://rxdb.aiao.io/docs/adapters/backup#身份绑定)
+- **rxdb-adapter-sqlite-wasm:** idb VFS 下库名（`rxdb.config.dbName`，含 `@0_1`）超过 46 字节时，连接在建 Worker 与 VFS 之前报 `RxDBAdapterSqliteError`，写明上限与实际长度；此前 `sqlite3_open_v2` 只报打不开，看不出是库名太长。新增常量 `SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES`（46，在真实浏览器里量过），按身份派生库名时交给 `getRxDBIdentityDatabaseName` 的 `maxBytes`（US-237）。
 
 ## 0.0.28 (2026-10-24)
 

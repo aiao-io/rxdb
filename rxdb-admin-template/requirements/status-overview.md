@@ -51,7 +51,7 @@ AC 已全部通过、等待硬依赖 ADMIN-US-201 关闭的 16 条：
 
 Supabase 接入标准化（[ADMIN-EPIC-005](epics/ADMIN-EPIC-005.md)，方向见 [D-11](decisions.md#d-11supabase-接入走平台标准层)），顺序与平台前置见 [roadmap](roadmap.md#supabase-接入标准化)：
 
-- [ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 全局会话改用平台会话层：等平台 US-237。
+- [ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 全局会话改用平台会话层：平台 US-237 已交付，可以开工。
 - [ADMIN-US-224](stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 团队库接入标准适配器、按权限显隐：等平台 US-039 与 US-238。
 
 ## 按 Epic 索引
