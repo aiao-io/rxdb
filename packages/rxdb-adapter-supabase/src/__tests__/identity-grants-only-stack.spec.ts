@@ -34,9 +34,6 @@ const SUPABASE_KEY = import.meta.env['VITE_SUPABASE_KEY'] || '';
 const LOCAL = { adapter: 'wa-sqlite' };
 /** 记录的客户端入口：每一次远端请求都从这几个方法之一发出 */
 const RECORDED = new Set(['rpc', 'from', 'schema', 'channel']);
-/** 适配器自己的控制台输出（自检、频道） */
-const SUPABASE_LOG = /^\[RxDB Supabase\]|Supabase Realtime/;
-
 @Entity({
   name: 'GrantsOnlyNote',
   tableName: 'grants_only_notes',
@@ -119,7 +116,7 @@ function captureSupabaseLogs(): () => string[] {
     spies
       .flatMap(spy => spy.mock.calls)
       .map(args => args.map(String).join(' '))
-      .filter(line => SUPABASE_LOG.test(line));
+      .filter(line => line.startsWith('[RxDB Supabase]') || line.includes('Supabase Realtime'));
 }
 
 describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('只接身份与授权的实例（US-238）', () => {

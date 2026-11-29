@@ -38,9 +38,6 @@ const REMOTE = { adapter: 'supabase' };
 const INSTANCE_SYNC = { type: SyncType.None, local: LOCAL, remote: REMOTE } satisfies SyncOptions;
 /** 快照里的权限名按字母序排好，桩应答也按这个顺序给，断言才能原样比对 */
 const TEAM_GRANTS = [{ scope: 'team:t1', permissions: ['edit', 'read'] }];
-/** 适配器自己的控制台输出都带这个前缀 */
-const SUPABASE_LOG = /^\[RxDB Supabase\]|Supabase Realtime/;
-
 /** 只存本地、按团队作用域判定写权限的实体：Admin 团队库的形状 */
 @Entity({
   name: 'TeamNote',
@@ -212,7 +209,7 @@ function captureSupabaseLogs(): () => string[] {
     spies
       .flatMap(spy => spy.mock.calls)
       .map(args => args.map(String).join(' '))
-      .filter(line => SUPABASE_LOG.test(line));
+      .filter(line => line.startsWith('[RxDB Supabase]') || line.includes('Supabase Realtime'));
 }
 
 describe('实例里没有实体经 Supabase 同步：只接身份与授权（US-238）', () => {
