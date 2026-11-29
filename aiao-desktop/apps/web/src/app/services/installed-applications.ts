@@ -229,5 +229,4 @@ export class InstalledApplications {
       );
     return approveCatalog(new TextEncoder().encode(saved.contents), saved.digest);
   }
-
 }

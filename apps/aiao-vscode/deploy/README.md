@@ -98,7 +98,8 @@ pnpm dlx wrangler@4.158.0 pages deploy runtime-hosts/dist/vivari --project-name 
 
 产物里的 `_headers`、`_redirects` 由构建按部署配置生成：全站 COOP / COEP / CORP 与 `frame-ancestors 'self' https://vscode.aiao.io`，
 宿主页与预览容器页 200 改写；带内容哈希的 `/assets/` 长缓存，`/vendor/` 打包件的地址固定、内容随 `@vivari/core` 版本变，
-显式 `no-cache`。aiao.io 的 zone 浏览器缓存 TTL 是 4 小时，会把 .js、.bin 这类静态扩展名的 `Cache-Control`
+显式 `no-cache`。`/vendor/sqlite/sqlite3.wasm` 是内核 node:sqlite 引擎（pnpm 11 的 store 索引需要），同样钉死 SHA-256。
+aiao.io 的 zone 浏览器缓存 TTL 是 4 小时，会把 .js、.bin 这类静态扩展名的 `Cache-Control`
 改成 `max-age=14400`，**连显式的 `no-cache` 也覆盖**（.html / .json 不受影响；pages.dev 上没有这层）。所以宿主页的入口脚本
 由构建加内容哈希（`host-<哈希>.js`）；`/sw.js` 不受影响（Service Worker 更新检查不走 HTTP 缓存）；`/vendor/*.bin` 的地址是
 vivari 写死的，要让 `no-cache` 生效，得在 zone 上给 `vscode-vivari.aiao.io` 加一条缓存规则，浏览器 TTL 选「遵循源站」。

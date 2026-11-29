@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const root = dirname(require.resolve('@vivari/core/package.json'));
 
 test('SDK 将宿主同源 vendor 请求交回浏览器，其他 localhost 请求仍进入虚拟机', async () => {
-  const worker = await readFile(join(root, 'dist/assets/process-worker-CEpIMzRj.js'), 'utf8');
+  const worker = await readFile(join(root, 'dist/assets/process-worker-BGBLE70k.js'), 'utf8');
   const start = worker.indexOf('function isHostVendorRequest(input, location) {');
   assert.notEqual(start, -1, '需要安装受版本约束的 Vivari 资源路由补丁');
   const end = worker.indexOf('\n}', start) + 2;
@@ -38,23 +38,23 @@ test('SDK 将宿主同源 vendor 请求交回浏览器，其他 localhost 请求
 });
 
 test('Ruff 使用宿主 ESM 加载器，修补后的两个 worker URL 都区分旧缓存', async () => {
-  const kernel = await readFile(join(root, 'dist/assets/kernel-worker-B2lyfcKA.js'), 'utf8');
-  const worker = await readFile(join(root, 'dist/assets/process-worker-CEpIMzRj.js'), 'utf8');
+  const kernel = await readFile(join(root, 'dist/assets/kernel-worker-DtPflciX.js'), 'utf8');
+  const worker = await readFile(join(root, 'dist/assets/process-worker-BGBLE70k.js'), 'utf8');
   const entry = await readFile(join(root, 'dist/index.js'), 'utf8');
   assert.match(kernel, /globalThis\.__ocImportHost\(base \+ 'ruff_wasm.js'\)/);
   assert.match(worker, /globalThis\.__ocImportHost = \(spec\) => trackHost\(import\(spec\)\)/);
-  assert.match(entry, /kernel-worker-B2lyfcKA\.js\?aiao-runtime=4/);
-  assert.match(kernel, /process-worker-CEpIMzRj\.js\?aiao-runtime=4/);
+  assert.match(entry, /kernel-worker-DtPflciX\.js\?aiao-runtime=4/);
+  assert.match(kernel, /process-worker-BGBLE70k\.js\?aiao-runtime=4/);
 });
 
 test('交互 shell 使用通用启动提示，不暴露 Vivari 品牌', async () => {
-  const kernel = await readFile(join(root, 'dist/assets/kernel-worker-B2lyfcKA.js'), 'utf8');
+  const kernel = await readFile(join(root, 'dist/assets/kernel-worker-DtPflciX.js'), 'utf8');
   assert.equal(kernel.includes('Local shell — type commands, Enter to run.'), true);
   assert.equal(kernel.includes('Vivari shell — type commands, Enter to run.'), false);
 });
 
 test('pip 的 wheel 加载失败必须返回失败，不能打印安装成功或保存空包存储', async () => {
-  const worker = await readFile(join(root, 'dist/assets/process-worker-CEpIMzRj.js'), 'utf8');
+  const worker = await readFile(join(root, 'dist/assets/process-worker-BGBLE70k.js'), 'utf8');
   const start = worker.indexOf('async function pipInstall(indexUrl, names) {');
   const end = worker.indexOf('\n\tasync function pipList(', start);
   const stdout = [];
@@ -87,7 +87,7 @@ test('pip 的 wheel 加载失败必须返回失败，不能打印安装成功或
 });
 
 test('Python input 按完整行读取分块按键，保留空行、退格与 EOF 前的内容', async () => {
-  const worker = await readFile(join(root, 'dist/assets/process-worker-CEpIMzRj.js'), 'utf8');
+  const worker = await readFile(join(root, 'dist/assets/process-worker-BGBLE70k.js'), 'utf8');
   const readerStart = worker.indexOf('function makeLineReader(read, echo) {');
   const readerEnd = worker.indexOf('\n/**', readerStart);
   const installStart = worker.indexOf('function installStdin(pyodide, readStdin) {');
@@ -113,7 +113,7 @@ test('Python input 按完整行读取分块按键，保留空行、退格与 EOF
 });
 
 test('Python REPL 复用脚本会话的项目目录、包存储和文件回写', async () => {
-  const worker = await readFile(join(root, 'dist/assets/process-worker-CEpIMzRj.js'), 'utf8');
+  const worker = await readFile(join(root, 'dist/assets/process-worker-BGBLE70k.js'), 'utf8');
   const start = worker.indexOf('function repl(indexUrl) {');
   const end = worker.indexOf('\n\tasync function ensurePackages(', start);
   const calls = [];
@@ -138,7 +138,7 @@ test('Python REPL 复用脚本会话的项目目录、包存储和文件回写',
 });
 
 test('Bun eval 从项目目录解析已安装的依赖、相对模块与 require.resolve', async () => {
-  const kernel = await readFile(join(root, 'dist/assets/kernel-worker-B2lyfcKA.js'), 'utf8');
+  const kernel = await readFile(join(root, 'dist/assets/kernel-worker-DtPflciX.js'), 'utf8');
   const start = kernel.indexOf('const BUN_PROGRAM = `');
   const end = kernel.indexOf('\nconst BUNX_PROGRAM =', start);
   const source = runInNewContext(`${kernel.slice(start, end)}\nBUN_PROGRAM;`, {

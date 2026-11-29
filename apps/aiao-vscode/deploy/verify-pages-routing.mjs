@@ -174,7 +174,14 @@ const checkHostFile = path =>
     if (path.startsWith('/vendor/')) assert.equal(cache, 'no-cache');
   });
 try {
-  for (const path of [...hostPages, ...hostScripts, '/sw.js', `/assets/${hostAsset}`, '/vendor/npm-pack.bin'])
+  for (const path of [
+    ...hostPages,
+    ...hostScripts,
+    '/sw.js',
+    `/assets/${hostAsset}`,
+    '/vendor/npm-pack.bin',
+    '/vendor/sqlite/sqlite3.wasm'
+  ])
     await checkHostFile(path);
   // 宿主页本身不缓存，入口脚本地址固定的话，zone 的浏览器缓存 TTL（aiao.io 为 4 小时）会让重新部署后仍跑旧脚本
   await check('vivari 宿主页引用的入口脚本带内容哈希', () => {

@@ -18,10 +18,11 @@ const outputRoot = resolve(process.argv[2] ?? join(packageRoot, 'runtime-hosts/d
 const cache = join(packageRoot, 'node_modules/.cache/runtime-hosts');
 
 /** vendor 包与 @vivari/core 版本绑定：内核按这个版本的格式解包。 */
-const VIVARI_VERSION = '1.2.1';
+const VIVARI_VERSION = '1.3.5';
 const VENDOR_BASE = 'https://vivari.run/studio/vendor/';
 /**
  * vivari 运行包管理器时按 `/vendor/<name>` 取的打包件；npm 包里不带，来自 vivari.run，按 SHA-256 钉死。
+ * sqlite3.wasm 是内核 node:sqlite 引擎（pnpm 11 的 store 索引需要），内核默认从源根 `/vendor/sqlite/sqlite3.wasm` 取。
  * tsgo-pack.bin 只在运行 tsgo 时才取，内置模板用不到，不下载。
  */
 const VENDOR_PACKS = [
@@ -32,7 +33,12 @@ const VENDOR_PACKS = [
   },
   { name: 'npm-pack.bin', bytes: 2786927, sha256: '9cc4fdc47b130b415b2587fce0e9e24980f56fc406b510af3ba9dbcc6e72b5e0' },
   { name: 'pnpm-pack.bin', bytes: 4824787, sha256: 'bd371d4c3fead4583a34dc58805c534be0cf1f57d48ae42d96b592c804ed693c' },
-  { name: 'yarn-pack.bin', bytes: 1241130, sha256: 'c435041efe63f173ef6fd80d0fcb707638cd2b8e20dca25b96d22527b7a42bb5' }
+  { name: 'yarn-pack.bin', bytes: 1241130, sha256: 'c435041efe63f173ef6fd80d0fcb707638cd2b8e20dca25b96d22527b7a42bb5' },
+  {
+    name: 'sqlite/sqlite3.wasm',
+    bytes: 864752,
+    sha256: '02d7e48164395fa68f81c6ec33e9da5461be397dc57602ac0cd89b4bbba1d312'
+  }
 ];
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -159,7 +165,9 @@ for (const name of await readdir(assets)) {
 }
 for (const pack of VENDOR_PACKS) {
   const bytes = (await cachedPack(pack)) ?? (await downloadPack(pack));
-  await writeFile(join(output, 'vendor', pack.name), bytes);
+  const target = join(output, 'vendor', pack.name);
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, bytes);
 }
 // 内核每次安装都会查预构建依赖快照与模板锁文件的清单（按 id 查表）；我们不提供，给空表而不是 404
 for (const manifest of ['depcache', 'locks']) {
@@ -171,7 +179,7 @@ await writeFile(
   [
     `@vivari/core ${vivari.version}（${vivari.license}）：${vivari.homepage}`,
     `sw.js 是其预览 Service Worker，仅去掉了放行 /@fs/ 的一条规则（修改见 src/workbench/terminal/vivari-service-worker.ts）。`,
-    `vendor/ 下的打包件来自 ${VENDOR_BASE}，内含 npm、pnpm、yarn、corepack，各自沿用上游许可证：`,
+    `vendor/ 下的打包件来自 ${VENDOR_BASE}，内含 npm、pnpm、yarn、corepack 与 sqlite 引擎，各自沿用上游许可证：`,
     ...VENDOR_PACKS.map(pack => `  ${pack.name}  sha256=${pack.sha256}`),
     ''
   ].join('\n')

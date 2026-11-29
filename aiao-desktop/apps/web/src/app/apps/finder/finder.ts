@@ -421,7 +421,6 @@ export class FinderApp implements FinderCommands {
 
   readonly sidebarVisible = computed(() => this.sidebarWidth() > 0);
 
-
   constructor() {
     const menus = inject(DesktopMenus);
     const start = this.win.options.path ?? HOME_PATH;
@@ -489,10 +488,15 @@ export class FinderApp implements FinderCommands {
   /** 列表里的修改时间：按当前区域格式显示（AC13），拿不到时是 `--`。 */
   finderDate(date: Date | undefined): string {
     return date ?
-        this.i18n.formatDate(date, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })
+        this.i18n.formatDate(date, {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit'
+        })
       : '--';
   }
-
 
   goto(place: string): void {
     if (VIRTUAL_PLACES.includes(place)) {

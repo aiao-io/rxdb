@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gunzipSync, gzipSync } from 'node:zlib';
@@ -10,6 +10,8 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import manifest from './tools.json' with { type: 'json' };
 
 export const VENDOR_TOOLS = manifest.tools;
+/** pnpm 11 的 store 索引走 node:sqlite，内核默认从源根 `/vendor/sqlite/sqlite3.wasm` 取引擎，与工具包同源托管。 */
+export const SQLITE_WASM = manifest.sqliteWasm;
 export const VENDOR_DIRECTORY = fileURLToPath(
   new URL('../../../node_modules/.cache/aiao-desktop/vivari/vendor', import.meta.url)
 );
@@ -111,8 +113,31 @@ async function prepareGoEngine(directory, launcherPath) {
   await writeFile(join(directory, 'wasm_exec.cjs'), engine);
 }
 
+/** 下载并校验 sqlite 引擎；已有字节数与 SHA-256 都合格的产物时不联网。 */
+async function prepareSqliteWasm(outputDir, spec, fetchAsset) {
+  const target = join(outputDir, 'sqlite', 'sqlite3.wasm');
+  const cached = await readFile(target).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (cached) {
+    if (cached.length === spec.bytes && createHash('sha256').update(cached).digest('hex') === spec.sha256) return;
+    throw new Error('sqlite3.wasm 缓存内容与钉死的字节数或 SHA-256 不符');
+  }
+  const bytes = await fetchVendorBytes(spec.url, 'sqlite3.wasm', fetchAsset);
+  if (bytes.length !== spec.bytes || createHash('sha256').update(bytes).digest('hex') !== spec.sha256)
+    throw new Error('sqlite3.wasm 下载内容与钉死的字节数或 SHA-256 不符');
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, bytes);
+}
+
 /** 从固定版本与 SHA-512 校验过的 npm 发布包生成同源资源；已有合格资源时可以离线构建。 */
-export async function prepareVendor({ outputDir = VENDOR_DIRECTORY, tools = VENDOR_TOOLS, fetchAsset = fetch } = {}) {
+export async function prepareVendor({
+  outputDir = VENDOR_DIRECTORY,
+  tools = VENDOR_TOOLS,
+  sqliteWasm = SQLITE_WASM,
+  fetchAsset = fetch
+} = {}) {
   await mkdir(outputDir, { recursive: true });
   for (const tool of tools) {
     const cached = await readFile(join(outputDir, `${tool.name}-pack.bin`)).catch(error => {
@@ -122,4 +147,5 @@ export async function prepareVendor({ outputDir = VENDOR_DIRECTORY, tools = VEND
     if (cached) validateVendorPack(cached, tool);
     else await buildTool(outputDir, tool, fetchAsset);
   }
+  if (sqliteWasm) await prepareSqliteWasm(outputDir, sqliteWasm, fetchAsset);
 }
