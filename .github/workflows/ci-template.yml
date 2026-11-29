@@ -242,6 +242,9 @@ jobs:
       - name: E2E spec copies gate
         run: pnpm audit:e2e-spec-copies
 
+      - name: Check English and Chinese message catalog keys
+        run: pnpm nx run @aiao/source:audit-i18n
+
       # requirements/ 的派生视图（status-overview 计数与索引、epic status、README 的 N/M、
       # 相对链接与 #L 行号锚点）必须等于 story YAML 推导值。此前全靠手改，README 写 50/61 时
       # YAML 已是 54/63；数字类漂移本地跑 `pnpm audit:requirements:update` 即可回写。
@@ -622,7 +625,8 @@ jobs:
       # SQL 安全回归（零散收尾项第 9 条）：参考 SQL 的回归用例，跑在 supabase action 刚拉起的
       # 栈上。CI 的栈用 compose 默认容器名 supabase-db（action 不设隔离标识），脚本在找不到
       # 隔离状态文件时回落该名字；本地经 test-env 起的隔离栈则由状态文件解析出派生名。
-      # production-change-grants 用例在事务内加载生产权限脚本，随 ROLLBACK 撤销，不留痕迹。
+      # production-change-grants 用例在事务内加载生产权限脚本，随 ROLLBACK 撤销，不留痕迹；
+      # 最后的升级原子性检查执行真实的升级命令并在中途注入失败，同样整批回滚。
       - name: Supabase SQL security regressions
         if: matrix.supabase
         run: pnpm exec nx run rxdb-adapter-supabase:sql-security-regressions
