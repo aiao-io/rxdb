@@ -7,6 +7,7 @@ import {
 } from '../services/desktop-apps';
 import { DESKTOP_APP_MANIFESTS } from './app-manifests';
 import { FinderApp } from './finder/finder';
+import { loadGithubApp } from './github/load-github-app';
 
 type Manifests = typeof DESKTOP_APP_MANIFESTS;
 type BuiltinAppId = { [K in keyof Manifests]: Manifests[K]['kind'] extends 'builtin' ? K : never }[keyof Manifests];
@@ -19,7 +20,7 @@ type BuiltinAppId = { [K in keyof Manifests]: Manifests[K]['kind'] extends 'buil
 const BUILTIN_LOADERS: Readonly<Record<BuiltinAppId, AppLoader>> = {
   finder: async () => FinderApp,
   terminal: () => import('./terminal/terminal').then(m => m.TerminalApp),
-  github: () => import('./github/github').then(m => m.GithubApp),
+  github: loadGithubApp,
   calculator: () => import('./calculator/calculator').then(m => m.CalculatorApp),
   about: () => import('./about/about').then(m => m.AboutApp),
   textedit: () => import('./textedit/textedit').then(m => m.TextEditApp),

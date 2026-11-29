@@ -49,7 +49,14 @@
         "browser": "aiao-desktop/apps/web/src/main.ts",
         "inlineStyleLanguage": "scss",
         "outputPath": "dist/aiao-desktop/apps/web",
-        "styles": ["aiao-desktop/apps/web/src/styles.scss"],
+        "styles": [
+          "aiao-desktop/apps/web/src/styles.scss",
+          {
+            "input": "aiao-desktop/apps/web/src/app/apps/github/github.scss",
+            "bundleName": "github",
+            "inject": false
+          }
+        ],
         "tsConfig": "aiao-desktop/apps/web/tsconfig.app.json",
         "define": {
           "import.meta.env.DEV": "false"

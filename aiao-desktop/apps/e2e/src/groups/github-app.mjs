@@ -813,10 +813,13 @@ export const githubApp = {
     await session.openDesktop();
     await closeAll();
 
+    const githubStyles = page.locator('link[rel="stylesheet"][href$="/github.css"]');
+    await expect(githubStyles).toHaveCount(0);
     await launch('GitHub Desktop');
     const github = win('github');
     await github.waitFor();
     result.launchpadOpens = await appears(github.locator('[data-github-app]'));
+    await expect(githubStyles).toHaveCount(1);
     result.emptyState =
       (await github.locator('[data-github-empty]').textContent())?.includes('GitHub workbench') === true;
     await expect(github.locator('[data-github-system-icon]').first()).toHaveAttribute(
