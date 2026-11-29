@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-224
 title: 团队库接入标准 Supabase 适配器：身份核对、成员授权快照与按权限显隐
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-005
 created: 2026-11-28
@@ -68,7 +68,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - AC#7：集成用例 [`caller-grants.integration.spec.ts`](../../../packages/collaboration/src/server/caller-grants.integration.spec.ts)（临时 PostgreSQL）：八个人（管理员、编辑者、审核者、只读者、被撤的、只有 `edit` 没有 `read` 的、邮箱未验证的、非成员）× 两个团队应用 × 六项权限逐项比对，`rxdb_caller_grants()` 交出的权限里有它 ⇔ `authorize()` 放行，没有不一致，放行 19 项；只交出调用者自己的成员行，anon 调用被拒。
 - AC#8：三端跑同一组协作 e2e，结果一致；三端工厂单测 `apps/{react,angular,vue}/src/app/rxdb/team-database.spec.ts` 同一组断言（库级作用域、克隆的规则、原类不受影响、实体只存本地、远端是授权来源）。
 
-故事保持 `In Review`：AC 已全部通过，等硬依赖 ADMIN-US-203、ADMIN-US-222 关闭（它们等 ADMIN-US-201）。
+AC 已全部通过，硬依赖都已 `Done`（ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 关闭），故事标 `Done`。
 
 ## 技术笔记
 

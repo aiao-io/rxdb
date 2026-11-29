@@ -3,6 +3,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Asset, AssetCategory, AssetEvent } from '../entities/asset-entities';
+import { Milestone, Project } from '../entities/planning-entities';
 import {
   DASHBOARD_ACTIVITY_LIMIT,
   DASHBOARD_METRICS,
@@ -133,6 +134,15 @@ class DashboardContent {
   private readonly categoryCount = useCount(AssetCategory, COUNT_OPTIONS);
   private readonly assetCount = useCount(Asset, COUNT_OPTIONS);
   private readonly eventCount = useCount(AssetEvent, COUNT_OPTIONS);
+  private readonly projectCount = useCount(Project, COUNT_OPTIONS);
+  private readonly milestoneCount = useCount(Milestone, COUNT_OPTIONS);
+  private readonly metricCounts = [
+    this.categoryCount,
+    this.assetCount,
+    this.eventCount,
+    this.projectCount,
+    this.milestoneCount
+  ];
   readonly t = this.i18n.t;
   readonly metrics = DASHBOARD_METRICS;
   readonly activityLimit = DASHBOARD_ACTIVITY_LIMIT;
@@ -142,16 +152,14 @@ class DashboardContent {
   readonly counts = computed<DashboardCounts>(() => ({
     categories: this.categoryCount.value(),
     assets: this.assetCount.value(),
-    events: this.eventCount.value()
+    events: this.eventCount.value(),
+    projects: this.projectCount.value(),
+    milestones: this.milestoneCount.value()
   }));
   readonly total = computed(() => dashboardTotal(this.counts()));
-  readonly loading = computed(
-    () => this.categoryCount.isLoading() || this.assetCount.isLoading() || this.eventCount.isLoading()
-  );
+  readonly loading = computed(() => this.metricCounts.some(count => count.isLoading()));
   // 失败按 Error 对象是否存在判断，不看消息文本：空消息的错误同样是失败。
-  readonly countError = computed(
-    () => this.categoryCount.error() ?? this.assetCount.error() ?? this.eventCount.error()
-  );
+  readonly countError = computed(() => this.metricCounts.find(count => count.error())?.error());
   readonly empty = computed(() => !this.loading() && !this.countError() && isDashboardEmpty(this.counts()));
 
   constructor() {

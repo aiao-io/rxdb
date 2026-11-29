@@ -91,6 +91,19 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 
 产品需求不把底层公共包的完成状态当作三端产品能力已经完成。产品级故事在 [requirements/stories](requirements/stories/) 中描述用户行为、三端验收和实现归属；公共能力仍由仓库根 [requirements](../requirements/README.md) 管理。
 
+## 接入一组新业务
+
+资产样例（分类 → 资产 → 维护记录，命名空间 `assets`）之外的业务按下面这条路径接入，三端各改一份、内容相同。第二组业务 planning 夹具（项目 → 里程碑，命名空间 `planning`，[ADMIN-US-101](requirements/stories/domain/ADMIN-US-101-replace-sample-domain.md)）就是照这条路径接的，可以对照着看：
+
+1. **实体**：在 `apps/<端>/src/app/entities/` 新建实体文件（如 `planning-entities.ts`），用新的命名空间，声明关联、默认显示名与可搜索字段（`searchable: true`，搜索页与命令面板只检索它们）。被引用的实体用 `name`（或 `displayName`）作显示字段：关联下拉与关联字段按它显示记录，没有时显示记录 id。
+2. **注册**：并进 `entities/workbench-entities.ts` 的 `ENTITIES`。导航、实体页、搜索、命令面板与备份恢复都从它与实体元数据派生，不另建配置表。
+3. **可见**：命名空间加进 `apps/<端>/app.config.json` 的 `visibleNamespaces`，导航与实体路由才认它（`entity-registry.ts`）。
+4. **显示名**：`i18n/domain-messages.ts` 的 `domainModelZhMessages` / `domainModelEnMessages` 补实体、属性与关系（`entity.<命名空间>.<实体>.displayName`、`.property.<字段>`、`.relation.<关系>`）；`entity-labels.spec.ts` 核对每个可见实体的中英文都齐。
+5. **图标**：`shell/workbench-menu.*` 的 `ENTITY_ICONS` 按实体名补图标（React `lucide-react`、Angular `@lucide/angular` 的 `Lucide*`、Vue `@lucide/vue`），没补的用通用盒子图标。
+6. **Dashboard**：`pages/dashboard-model.ts` 的 `DASHBOARD_METRICS` 补统计卡（命名空间、实体名、标题键、路由），`i18n/page-messages.ts` 补标题，三端 Dashboard 页面各补一条计数（`useCount`）。最近活动按统计卡里的（命名空间, 实体）对读日志，查询不用另改。
+7. **团队协作**（要的话）：并进 `COLLABORATION_ENTITIES`，重新生成 `schema/collaboration-schema.json` 并把 `schemaVersion` 加一（三端 `schema-manifest.spec.ts` 核对清单就是这些实体的 `describeEntityFields()` 输出），`entities/collaboration-labels.ts` 补协作界面的实体标签；已有工作区由成员管理者以 `schema` 命令登记新版本，登记前共享数据要能通过新清单的检查。planning 夹具只在本机工作台里，没有走这一步。
+8. **验收**：浏览器用例写进 `apps/react-e2e/src/`（三端共用同一份用例），覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复（planning 的用例是 `planning-domain.spec.ts`）；资产样例的用例照常要过。
+
 ## 产品需求边界
 
 `requirements/` 集中维护所有 `ADMIN-*` 故事、Epic、状态总览、路线图、决策、计划和验收记录。三个应用及其 E2E 的源码统一放在本产品 `apps/` 下，保留现有 Nx 项目名，通过 `scope:admin-template` 标记和项目依赖声明产品边界。

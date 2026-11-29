@@ -36,7 +36,16 @@ export const domainModelZhMessages = {
   'entity.assets.AssetEvent.property.summary': '事项',
   'entity.assets.AssetEvent.property.cost': '费用',
   'entity.assets.AssetEvent.property.happenedAt': '日期',
-  'entity.assets.AssetEvent.relation.asset': '所属资产'
+  'entity.assets.AssetEvent.relation.asset': '所属资产',
+  'entity.planning.Project.displayName': '项目',
+  'entity.planning.Project.property.name': '项目名',
+  'entity.planning.Project.property.active': '进行中',
+  'entity.planning.Project.relation.milestones': '里程碑',
+  'entity.planning.Milestone.displayName': '里程碑',
+  'entity.planning.Milestone.property.name': '名称',
+  'entity.planning.Milestone.property.points': '点数',
+  'entity.planning.Milestone.property.due': '截止',
+  'entity.planning.Milestone.relation.project': '项目'
 };
 
 export const domainModelEnMessages: Record<keyof typeof domainModelZhMessages, string> = {
@@ -55,5 +64,14 @@ export const domainModelEnMessages: Record<keyof typeof domainModelZhMessages, s
   'entity.assets.AssetEvent.property.summary': 'Summary',
   'entity.assets.AssetEvent.property.cost': 'Cost',
   'entity.assets.AssetEvent.property.happenedAt': 'Date',
-  'entity.assets.AssetEvent.relation.asset': 'Asset'
+  'entity.assets.AssetEvent.relation.asset': 'Asset',
+  'entity.planning.Project.displayName': 'Projects',
+  'entity.planning.Project.property.name': 'Project name',
+  'entity.planning.Project.property.active': 'Active',
+  'entity.planning.Project.relation.milestones': 'Milestones',
+  'entity.planning.Milestone.displayName': 'Milestones',
+  'entity.planning.Milestone.property.name': 'Name',
+  'entity.planning.Milestone.property.points': 'Points',
+  'entity.planning.Milestone.property.due': 'Due date',
+  'entity.planning.Milestone.relation.project': 'Project'
 };

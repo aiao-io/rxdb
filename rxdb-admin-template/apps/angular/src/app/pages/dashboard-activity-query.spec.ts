@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, describe, expect, it } from 'vitest';
-import { dashboardActivitySql, decodeDashboardActivities } from './dashboard-activity-query';
+import {
+  dashboardActivityParameters,
+  dashboardActivitySql,
+  decodeDashboardActivities
+} from './dashboard-activity-query';
 import { normalizeDashboardChanges, type DashboardChange } from './dashboard-model';
 
 const databases: DatabaseSync[] = [];
@@ -52,9 +56,7 @@ function query(changes: readonly Change[], branchId = 'branch-a') {
   ];
   return decodeDashboardActivities({
     columns,
-    rows: statement
-      .all(branchId, 'assets', 'AssetCategory', 'Asset', 'AssetEvent', 'AssetCategory', 'Asset', 'AssetEvent')
-      .map(row => columns.map(column => row[column])),
+    rows: statement.all(...dashboardActivityParameters(branchId)).map(row => columns.map(column => row[column])),
     rowsAffected: 0
   });
 }
@@ -63,6 +65,52 @@ afterEach(() => databases.splice(0).forEach(db => db.close()));
 
 describe('Dashboard SQLite 操作单元聚合', () => {
   it('空库返回空活动', () => expect(query([])).toEqual([]));
+
+  it('统计卡覆盖的两组业务都进最近活动，别的命名空间与实体不进（ADMIN-US-101）', () => {
+    const rows = [
+      change(1),
+      change(2, { namespace: 'planning', entity: 'Project' }),
+      change(3, { namespace: 'planning', entity: 'Milestone', type: 'UPDATE' }),
+      change(4, { namespace: 'planning', entity: 'Asset' }),
+      change(5, { namespace: 'assets', entity: 'Project' }),
+      change(6, { namespace: 'rxdb', entity: 'RxDBBranch' })
+    ];
+    expect(query(rows).map(row => [row.changeId, row.namespace, row.entity, row.type])).toEqual([
+      [3, 'planning', 'Milestone', 'UPDATE'],
+      [2, 'planning', 'Project', 'INSERT'],
+      [1, 'assets', 'AssetCategory', 'INSERT']
+    ]);
+  });
+
+  it('参数按占位符顺序给出分支与两遍（命名空间, 实体）对', () => {
+    expect(dashboardActivityParameters('branch-a')).toEqual([
+      'branch-a',
+      ...[
+        'assets',
+        'AssetCategory',
+        'assets',
+        'Asset',
+        'assets',
+        'AssetEvent',
+        'planning',
+        'Project',
+        'planning',
+        'Milestone'
+      ],
+      ...[
+        'assets',
+        'AssetCategory',
+        'assets',
+        'Asset',
+        'assets',
+        'AssetEvent',
+        'planning',
+        'Project',
+        'planning',
+        'Milestone'
+      ]
+    ]);
+  });
 
   it('完整保留超过五条、跨常规分页边界的事务及其撤销和失效状态', () => {
     const rows = Array.from({ length: 513 }, (_, index) => change(index + 1, { transactionId: 'large-transaction' }));

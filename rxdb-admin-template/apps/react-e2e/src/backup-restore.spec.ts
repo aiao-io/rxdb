@@ -1,13 +1,15 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  backupToFile,
   createAsset,
   createCategory,
   expectActionIcon,
   expectListEmpty,
   expectListHasRows,
+  freshContextPage,
   resetE2eState
 } from './e2e-utils.js';
 
@@ -17,25 +19,6 @@ import {
  * 给出可读原因、数据保留不变。工作台存储选主线程 IDBBatchAtomicVFS，
  * 正是 US-217 备份矩阵里浏览器可备份的组合。
  */
-
-async function backupToFile(page: Page, dir: string): Promise<string> {
-  await page.goto('/backup');
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByTestId('backup-start').click();
-  const download = await downloadPromise;
-  const file = join(dir, download.suggestedFilename());
-  await download.saveAs(file);
-  await expect(page.getByTestId('backup-result')).toContainText('备份成功');
-  return file;
-}
-
-async function freshContextPage(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
-  // 全新的浏览器上下文也要带上登录状态：全站都要登录
-  const context = await browser.newContext({ storageState: process.env['ADMIN_E2E_AUTH_STATE'] });
-  const page = await context.newPage();
-  await resetE2eState(page);
-  return { context, page };
-}
 
 test.describe('工作台备份与恢复', () => {
   let dir: string;

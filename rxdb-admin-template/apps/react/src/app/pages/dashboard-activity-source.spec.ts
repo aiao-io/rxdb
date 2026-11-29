@@ -9,7 +9,8 @@ import {
 } from '@aiao/rxdb';
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ENTITIES } from '../entities/asset-entities';
+import { ENTITIES } from '../entities/workbench-entities';
+import { dashboardActivityParameters } from './dashboard-activity-query';
 import { observeDashboardActivities, type DashboardActivityState } from './dashboard-activity-source';
 
 const databases: RxDB[] = [];
@@ -71,16 +72,10 @@ describe('Dashboard 持久化活动', () => {
     await vi.waitFor(() =>
       expect(scene.states.at(-1)).toMatchObject({ activities: [{ changeId: 1 }], loading: false, error: null })
     );
-    expect(scene.query).toHaveBeenCalledWith(expect.stringContaining('GROUP BY latest.changeId'), [
-      'branch-a',
-      'assets',
-      'AssetCategory',
-      'Asset',
-      'AssetEvent',
-      'AssetCategory',
-      'Asset',
-      'AssetEvent'
-    ]);
+    expect(scene.query).toHaveBeenCalledWith(
+      expect.stringContaining('GROUP BY latest.changeId'),
+      dashboardActivityParameters('branch-a')
+    );
     expect(scene.fullQuery).not.toHaveBeenCalled();
     subscription.unsubscribe();
     expect(scene.branch$.observed).toBe(false);

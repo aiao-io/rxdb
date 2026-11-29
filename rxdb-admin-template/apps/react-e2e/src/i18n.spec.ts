@@ -301,7 +301,10 @@ test.describe('工作台完整国际化', () => {
       await expectListHasRows(fresh, { name: '恢复后保留的中文内容' });
       const edit = await expectActionIcon(fresh, 'view-action');
       await fresh.mouse.click(edit.x, edit.y);
-      await fresh.getByRole('group', { name: 'Category name' }).getByRole('textbox').fill('恢复后继续编辑');
+      // 记录是异步灌进表单的：先等原值出现再改，否则填值会撞在灌值中间（拼成「原值 + 新值」）
+      const categoryName = fresh.getByRole('group', { name: 'Category name' }).getByRole('textbox');
+      await expect(categoryName).toHaveValue('恢复后保留的中文内容');
+      await categoryName.fill('恢复后继续编辑');
       await fresh.getByRole('button', { name: 'Save', exact: true }).click();
       await expect(fresh.getByRole('tab', { name: 'Basic information', exact: true })).toHaveCount(0);
       await expect(fresh.getByTestId('save-toast')).toContainText('Saved');

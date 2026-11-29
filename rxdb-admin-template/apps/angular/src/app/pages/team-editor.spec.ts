@@ -5,7 +5,7 @@ import { Dialog } from '@angular/cdk/dialog';
 import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ENTITIES } from '../entities/asset-entities';
+import { COLLABORATION_ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import { useRenderTeamEditor } from './team-editor-renderer';
 
@@ -111,7 +111,7 @@ let runtime: I18n;
 let dispose: (() => void) | undefined;
 
 /** 注册给定实体的团队库替身：未初始化，只提供编辑界面读取的实体元数据。 */
-function teamDatabase(entities: EntityType[] = cloneEntityClasses([...ENTITIES])): RxDB {
+function teamDatabase(entities: EntityType[] = cloneEntityClasses([...COLLABORATION_ENTITIES])): RxDB {
   const database = new RxDB({
     dbName: `team-editor-spec-${databases.length}`,
     context: { userId: 'team-user' },

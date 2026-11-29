@@ -2,7 +2,7 @@
 
 `rxdb-admin-template-vue` 是模型驱动本地数据工作台的 Vue 版本，与 React 模板使用同一套功能和浏览器验收场景：资产、分类、维护记录，模型驱动录入 / 编辑 / 筛选，全文搜索，备份恢复，以及后台外壳的主题、页签、命令面板、锁屏与中英文。
 
-`/dashboard` 展示真实资产统计、最近 5 个操作单元和快捷入口。最近活动按事务合并，读取当前分支的资产日志，刷新后保留；操作、实体名称和日期随中英文切换。首页继续保留连接前恢复备份的入口。统计入口见 [dashboard-model.ts](src/app/pages/dashboard-model.ts)，活动查询见 [dashboard-activity-source.ts](src/app/pages/dashboard-activity-source.ts)；替换资产样例时须同步调整这两处。
+`/dashboard` 展示资产样例与 planning 夹具的统计、最近 5 个操作单元和快捷入口。最近活动按事务合并，读取当前分支里这些实体的日志，刷新后保留；操作、实体名称和日期随中英文切换。首页继续保留连接前恢复备份的入口。统计入口见 [dashboard-model.ts](src/app/pages/dashboard-model.ts)，活动查询见 [dashboard-activity-source.ts](src/app/pages/dashboard-activity-source.ts)；接入新业务时在统计卡清单里补卡片，见[产品 README](../../README.md#接入一组新业务)。
 
 产品根目录见 [rxdb-admin-template](../../README.md)。三端优化进度与剩余任务见 [实施清单](../../requirements/plans/nexus-template-optimization-tasks.md)，已执行结果见 [Dashboard 验收记录](../../requirements/plans/nexus-dashboard-verification.md)。
 
@@ -24,20 +24,20 @@ pnpm nx run rxdb-admin-template-vue-e2e:e2e --workers=2
 
 Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面板与搜索分页偏好扩展步骤见 [三端页面扩展指南](../../requirements/plans/custom-pages-navigation.md)。
 
-| 定制内容                                           | 入口                                                        |
-| -------------------------------------------------- | ----------------------------------------------------------- |
-| 品牌、中英文标题、数据库名、偏好前缀、可见命名空间 | [app.config.json](app.config.json)                          |
-| 样例实体与注册列表                                 | [asset-entities.ts](src/app/entities/asset-entities.ts)     |
-| 可见实体与实体查找                                 | [entity-registry.ts](src/app/entities/entity-registry.ts)   |
-| 懒加载页面与路由                                   | [router.ts](src/app/router.ts)                              |
-| 导航与图标                                         | [workbench-menu.ts](src/app/shell/workbench-menu.ts)        |
-| 外壳偏好、主题与旧键迁移                           | [workbench-shell.ts](src/app/shell/workbench-shell.ts)      |
-| 中英文目录与模型字段文案                           | [i18n](src/app/i18n/)                                       |
-| 本地数据库、历史与搜索插件                         | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                 |
-| 本机匿名身份 `ANONYMOUS_LOCAL_USER_ID`             | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                 |
-| 备份恢复互斥、错误与清理状态                       | [backup-controller.ts](src/app/backup/backup-controller.ts) |
+| 定制内容                                           | 入口                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| 品牌、中英文标题、数据库名、偏好前缀、可见命名空间 | [app.config.json](app.config.json)                              |
+| 样例实体与注册列表                                 | [workbench-entities.ts](src/app/entities/workbench-entities.ts) |
+| 可见实体与实体查找                                 | [entity-registry.ts](src/app/entities/entity-registry.ts)       |
+| 懒加载页面与路由                                   | [router.ts](src/app/router.ts)                                  |
+| 导航与图标                                         | [workbench-menu.ts](src/app/shell/workbench-menu.ts)            |
+| 外壳偏好、主题与旧键迁移                           | [workbench-shell.ts](src/app/shell/workbench-shell.ts)          |
+| 中英文目录与模型字段文案                           | [i18n](src/app/i18n/)                                           |
+| 本地数据库、历史与搜索插件                         | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                     |
+| 本机匿名身份 `ANONYMOUS_LOCAL_USER_ID`             | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                     |
+| 备份恢复互斥、错误与清理状态                       | [backup-controller.ts](src/app/backup/backup-controller.ts)     |
 
-`ANONYMOUS_LOCAL_USER_ID` 是本机工作台审计字段的取值，保持 `'userId'`；库已按账号分开，归属由库本身的身份表达（ADMIN-US-222）；团队协作的云端身份来自 `/collaboration` 的真实会话，接入真实身份时不得复用。修改已有应用的数据库名和偏好前缀需要数据迁移方案。替换样例实体时同步检查关系、可搜索字段及中英文目录；主题清单与 `src/styles.css` 保持一致。
+`ANONYMOUS_LOCAL_USER_ID` 是本机工作台审计字段的取值，保持 `'userId'`；库已按账号分开，归属由库本身的身份表达（ADMIN-US-222）；团队协作的云端身份来自 `/collaboration` 的真实会话，接入真实身份时不得复用。修改已有应用的数据库名和偏好前缀需要数据迁移方案。接入新业务按[产品 README](../../README.md#接入一组新业务)的步骤，同步检查关系、可搜索字段、中英文目录、图标与 Dashboard 统计卡；主题清单与 `src/styles.css` 保持一致。
 
 数据库沿用 sqlite-wasm 主线程 + IndexedDB，满足浏览器备份恢复和 FTS5 搜索。外壳在连接数据库之前初始化，导航计数只在数据库连接后挂载，保留空库恢复入口。
 

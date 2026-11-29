@@ -1,10 +1,10 @@
 # Admin 产品需求
 
-当前交付：[8/30 已交付]。20 条 In Review：ADMIN-US-201 与 ADMIN-US-220 各有 AC 等待真实环境证据，ADMIN-US-202～216、ADMIN-US-222、ADMIN-US-223 与 ADMIN-US-224 的 AC 已全部通过、等待硬依赖 ADMIN-US-201 关闭。ADMIN-US-217（生产部署）进行中，ADMIN-US-101 因缺少真实业务输入保持 Backlog。Supabase 接入标准化（[D-11](decisions.md#d-11supabase-接入走平台标准层)）的三条故事 ADMIN-US-222～224 都已实现。状态真相源为 `stories/<domain>/ADMIN-US-*.md` 的 YAML `status`，其余视图由故事派生。
+当前交付：[30/30 已交付]。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收；协作首版（ADMIN-US-201～216）、部署与运维（ADMIN-US-217、ADMIN-US-220）、Supabase 接入标准化（ADMIN-US-222～224）与示例实体替换（ADMIN-US-101）都已 `Done`。状态真相源为 `stories/<domain>/ADMIN-US-*.md` 的 YAML `status`，其余视图由故事派生。
 
 ## 当前范围
 
-以 `rxdb-admin-template` 为产品根目录，在当前 Nx 工作区统一维护 Angular / React / Vue 三端 Admin 应用模板的需求。应用需求基线、统一配置、国际化、页面扩展、产品根需求与协作后端收敛已按本地同层证据交付。协作首版（ADMIN-US-201～216）的 AC 已在本地隔离栈通过，关闭取决于 ADMIN-US-201 的两项真实邮件环境证据；正式部署由 ADMIN-US-217 承接。当前保留资产样例与既有使用行为，真实业务实体替换仍等待输入。
+以 `rxdb-admin-template` 为产品根目录，在当前 Nx 工作区统一维护 Angular / React / Vue 三端 Admin 应用模板的需求。应用需求基线、统一配置、国际化、页面扩展、产品根需求与协作后端收敛已按本地同层证据交付。协作首版（ADMIN-US-201～216）与部署运维（ADMIN-US-217、ADMIN-US-220）按 D-12 在本地自托管 Supabase 上验收；上云时按部署手册复验。默认资产样例保留，第二组业务 planning 夹具按[接入路径](../README.md#接入一组新业务)接入（ADMIN-US-101）。
 
 协作产品模型固定为：**团队空间 → 任务草稿/分支 → 持续提交 → 数据 PR → 讨论、差异与最终候选 → 审核 → 有权限成员原子合并到共享数据**。本目录的故事只描述目标行为和验收条件，不把现有 RxDB 插件、Supabase 适配器或交互原型当作已经完成的应用闭环；协作实现记录见 [协作实现与验收记录](plans/collaboration-implementation.md)。
 

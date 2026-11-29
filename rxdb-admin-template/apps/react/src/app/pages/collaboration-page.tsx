@@ -1,8 +1,8 @@
 import { mountCollaboration, readAnonymousRecords } from '@rxdb-admin-template/collaboration';
 import { authSession } from '@rxdb-admin-template/collaboration/auth';
 import { useEffect, useRef } from 'react';
-import { ENTITIES } from '../entities/asset-entities';
 import { collaborationLabels } from '../entities/collaboration-labels';
+import { ENTITIES } from '../entities/workbench-entities';
 import setupRxdb from '../rxdb/setup_rxdb';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';

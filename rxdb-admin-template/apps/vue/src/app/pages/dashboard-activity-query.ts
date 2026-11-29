@@ -6,15 +6,26 @@ import {
   type DashboardActivityType
 } from './dashboard-model';
 
-/** 先按 ID 连续性划分事务，再对完整操作单元排序；不读取业务 patch。 */
+/** 统计卡对应的（命名空间, 实体）对：最近活动只读这些实体的日志。 */
+const entityPairs = DASHBOARD_METRICS.map(() => '(?, ?)').join(', ');
+
+/**
+ * {@link dashboardActivitySql} 的参数，按占位符顺序：分支，再两遍统计卡的（命名空间, 实体）对。
+ * @param branchId - 当前分支
+ */
+export function dashboardActivityParameters(branchId: string): string[] {
+  const pairs = DASHBOARD_METRICS.flatMap(metric => [metric.namespace, metric.entityName]);
+  return [branchId, ...pairs, ...pairs];
+}
+
+/** 先按 ID 连续性划分事务，再对完整操作单元排序；不读取业务 patch。参数见 {@link dashboardActivityParameters}。 */
 export function dashboardActivitySql(tableName: string): string {
   const table = `"${tableName.replaceAll('"', '""')}"`;
-  const entityParameters = DASHBOARD_METRICS.map(() => '?').join(', ');
   return `WITH ordered AS (
     SELECT id, createdAt, transactionId,
       LAG(transactionId) OVER (ORDER BY id DESC) AS previousTransaction
     FROM ${table}
-    WHERE branchId = ? AND namespace = ? AND entity IN (${entityParameters})
+    WHERE branchId = ? AND (namespace, entity) IN (VALUES ${entityPairs})
   ), boundaries AS (
     SELECT id AS changeId, createdAt, LEAD(id) OVER (ORDER BY id DESC) AS lowerId
     FROM ordered
@@ -32,7 +43,7 @@ export function dashboardActivitySql(tableName: string): string {
   FROM latest JOIN ${table} AS first ON first.id = latest.changeId
     JOIN ${table} AS member ON member.id BETWEEN COALESCE(latest.lowerId + 1, -9223372036854775808) AND latest.changeId
   WHERE member.branchId = first.branchId AND member.namespace = first.namespace
-    AND member.entity IN (${entityParameters})
+    AND (member.namespace, member.entity) IN (VALUES ${entityPairs})
   GROUP BY latest.changeId
   ORDER BY JULIANDAY(first.createdAt) DESC, latest.changeId DESC`;
 }

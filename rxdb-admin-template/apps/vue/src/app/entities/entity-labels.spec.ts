@@ -1,9 +1,9 @@
 import { getEntityMetadata, type EntityMetadata } from '@aiao/rxdb';
 import { describe, expect, it } from 'vitest';
 import { domainModelEnMessages, domainModelZhMessages } from '../i18n/domain-messages';
-import { ENTITIES } from './asset-entities';
 import { entityDisplayName, fieldDisplayName } from './entity-labels';
 import { WORKBENCH_NAMESPACES } from './entity-registry';
+import { ENTITIES } from './workbench-entities';
 
 /** 系统字段的标签由 rxdb-model 内置的通用词条提供（common.createdAt 等），不属于业务目录。 */
 const SYSTEM_PROPERTIES: ReadonlySet<string> = new Set(['id', 'createdAt', 'updatedAt', 'createdBy', 'updatedBy']);

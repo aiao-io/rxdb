@@ -4,6 +4,7 @@ import { useCount, useRxDB } from '@aiao/rxdb-vue';
 import { computed, onScopeDispose, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Asset, AssetCategory, AssetEvent } from '../entities/asset-entities';
+import { Milestone, Project } from '../entities/planning-entities';
 import {
   DASHBOARD_ACTIVITY_LIMIT,
   DASHBOARD_METRICS,
@@ -23,18 +24,23 @@ const { t, formatDate } = useI18n();
 const categoryCount = useCount(AssetCategory, COUNT_OPTIONS);
 const assetCount = useCount(Asset, COUNT_OPTIONS);
 const eventCount = useCount(AssetEvent, COUNT_OPTIONS);
+const projectCount = useCount(Project, COUNT_OPTIONS);
+const milestoneCount = useCount(Milestone, COUNT_OPTIONS);
+const metricCounts = [categoryCount, assetCount, eventCount, projectCount, milestoneCount];
 const activities = ref<readonly DashboardActivity[]>([]);
 const activityLoading = ref(true);
 const activityError = ref<string | null>(null);
 const counts = computed<DashboardCounts>(() => ({
   categories: categoryCount.value,
   assets: assetCount.value,
-  events: eventCount.value
+  events: eventCount.value,
+  projects: projectCount.value,
+  milestones: milestoneCount.value
 }));
 const total = computed(() => dashboardTotal(counts.value));
-const loading = computed(() => categoryCount.isLoading || assetCount.isLoading || eventCount.isLoading);
+const loading = computed(() => metricCounts.some(count => count.isLoading));
 // 失败按 Error 对象是否存在判断，不看消息文本：空消息的错误同样是失败。
-const countError = computed(() => categoryCount.error ?? assetCount.error ?? eventCount.error);
+const countError = computed(() => metricCounts.find(count => count.error)?.error);
 const empty = computed(() => !loading.value && !countError.value && isDashboardEmpty(counts.value));
 
 function activityTypeKey(type: DashboardActivity['type']): string {

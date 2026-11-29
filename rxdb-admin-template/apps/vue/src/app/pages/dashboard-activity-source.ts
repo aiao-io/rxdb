@@ -12,8 +12,12 @@ import {
   type RxDB
 } from '@aiao/rxdb';
 import { Observable, auditTime, catchError, defer, map, of, startWith, switchMap } from 'rxjs';
-import { dashboardActivitySql, decodeDashboardActivities } from './dashboard-activity-query';
-import { DASHBOARD_METRICS, type DashboardActivity } from './dashboard-model';
+import {
+  dashboardActivityParameters,
+  dashboardActivitySql,
+  decodeDashboardActivities
+} from './dashboard-activity-query';
+import type { DashboardActivity } from './dashboard-model';
 
 export interface DashboardActivityState {
   readonly activities: readonly DashboardActivity[];
@@ -49,12 +53,7 @@ async function readDashboardActivities(
   if (!adapter.rawQuery) throw new Error('Dashboard requires a SQLite raw query adapter');
   const { sqliteGetTableNameByMetadata } = await import('@aiao/rxdb-adapter-sqlite-wasm');
   const table = sqliteGetTableNameByMetadata(getEntityMetadata(RxDBChange), db.worktreeTableSet);
-  const result = await adapter.rawQuery(dashboardActivitySql(table), [
-    branchId,
-    'assets',
-    ...DASHBOARD_METRICS.map(metric => metric.entityName),
-    ...DASHBOARD_METRICS.map(metric => metric.entityName)
-  ]);
+  const result = await adapter.rawQuery(dashboardActivitySql(table), dashboardActivityParameters(branchId));
   return decodeDashboardActivities(result);
 }
 

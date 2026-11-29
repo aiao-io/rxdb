@@ -5,6 +5,8 @@ import type { I18n } from '@aiao/rxdb-i18n';
 import {
   LucideArchiveRestore as ArchiveRestore,
   LucideBoxes as Boxes,
+  LucideFlag as Flag,
+  LucideFolderKanban as FolderKanban,
   LucideLayoutDashboard as LayoutDashboard,
   LucideSearch as Search,
   LucideTags as Tags,
@@ -19,7 +21,9 @@ import { domainZhMessages } from '../i18n/domain-messages';
 const ENTITY_ICONS: Record<string, AdminIcon> = {
   Asset: Boxes,
   AssetCategory: Tags,
-  AssetEvent: Wrench
+  AssetEvent: Wrench,
+  Project: FolderKanban,
+  Milestone: Flag
 };
 
 /** 实体菜单项 id 的前缀：用于从菜单项还原实体，给计数徽标定位。 */

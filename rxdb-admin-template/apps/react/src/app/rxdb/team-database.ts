@@ -3,7 +3,7 @@ import type { SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { teamDatabaseOptions, type TeamScope } from '@rxdb-admin-template/collaboration';
 import { appConfig } from '../app-config';
-import { ENTITIES } from '../entities/asset-entities';
+import { COLLABORATION_ENTITIES } from '../entities/workbench-entities';
 
 /**
  * 团队库工厂（ADMIN-US-221）：按「用户 × 团队 × 应用」创建一个尚未初始化的团队库，交给协作包打开。
@@ -29,7 +29,9 @@ import { ENTITIES } from '../entities/asset-entities';
  * @returns 尚未初始化的团队库。
  */
 export function createTeamDatabase(scope: TeamScope, identity: RxDBIdentity): RxDB {
-  const database = new RxDB(teamDatabaseOptions(appConfig.dbName, scope, identity, ENTITIES, 'sqlite-wasm'));
+  const database = new RxDB(
+    teamDatabaseOptions(appConfig.dbName, scope, identity, COLLABORATION_ENTITIES, 'sqlite-wasm')
+  );
   return database.use(rxDBPluginHistory).adapter('sqlite-wasm', async db => {
     const { RxDBAdapterSqlite } = await import('@aiao/rxdb-adapter-sqlite-wasm');
     const options: SqliteOptions = {

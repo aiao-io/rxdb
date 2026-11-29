@@ -49,10 +49,10 @@ let runtime: I18n;
 /** 数据库适配器连接状态流：用例通过它推进「连接中 → 已连接 / 失败」。 */
 let connected$: Subject<boolean>;
 
-/** 构造三张统计卡的查询结果；`state` 可把其中一张置为加载中或失败。 */
+/** 构造统计卡的查询结果（planning 两张缺省为 0）；`state` 可把其中一张置为加载中或失败。 */
 function setCounts(
-  values: { categories: number; assets: number; events: number },
-  state: Partial<Record<'categories' | 'assets' | 'events', Partial<CountState>>> = {}
+  values: { categories: number; assets: number; events: number; projects?: number; milestones?: number },
+  state: Partial<Record<'categories' | 'assets' | 'events' | 'projects' | 'milestones', Partial<CountState>>> = {}
 ): void {
   const resource = (value: number, override: Partial<CountState> | undefined): FakeCount => {
     const merged: CountState = { value, error: undefined, isLoading: false, ...override };
@@ -61,6 +61,8 @@ function setCounts(
   mocks.counts['AssetCategory'] = resource(values.categories, state.categories);
   mocks.counts['Asset'] = resource(values.assets, state.assets);
   mocks.counts['AssetEvent'] = resource(values.events, state.events);
+  mocks.counts['Project'] = resource(values.projects ?? 0, state.projects);
+  mocks.counts['Milestone'] = resource(values.milestones ?? 0, state.milestones);
 }
 
 /** 构造一条最近活动；时间固定，保证排序与展示可重复。 */
@@ -223,24 +225,45 @@ describe('Dashboard 页面', () => {
   });
 
   describe('统计卡与总数', () => {
-    it('三张统计卡按预置实体顺序显示数量并链接到各自的实体列表', async () => {
+    it('统计卡按预置实体顺序显示数量并链接到各自的实体列表：资产样例三张、planning 夹具两张（ADMIN-US-101）', async () => {
+      setCounts({ categories: 2, assets: 3, events: 1, projects: 4, milestones: 5 });
       const view = await renderPage();
       const cards = allByTestId(view.root, 'dashboard-metric-card');
       const titles = () => cards.map(card => normalize(card.querySelector('h2')?.textContent));
-      expect(cards.map(card => card.getAttribute('data-metric'))).toEqual(['categories', 'assets', 'events']);
+      expect(cards.map(card => card.getAttribute('data-metric'))).toEqual([
+        'categories',
+        'assets',
+        'events',
+        'projects',
+        'milestones'
+      ]);
       expect(cards.map(card => card.getAttribute('href'))).toEqual([
         '/entities/assets/AssetCategory',
         '/entities/assets/Asset',
-        '/entities/assets/AssetEvent'
+        '/entities/assets/AssetEvent',
+        '/entities/planning/Project',
+        '/entities/planning/Milestone'
       ]);
-      expect(titles()).toEqual(['资产分类', '资产', '维护记录']);
-      expect(cards.map(card => normalize(card.querySelector('strong')?.textContent))).toEqual(['2', '3', '1']);
-      expect(textOfTestId(view.root, 'dashboard-total')).toBe('记录总数：6');
+      expect(titles()).toEqual(['资产分类', '资产', '维护记录', '项目', '里程碑']);
+      expect(cards.map(card => normalize(card.querySelector('strong')?.textContent))).toEqual([
+        '2',
+        '3',
+        '1',
+        '4',
+        '5'
+      ]);
+      expect(textOfTestId(view.root, 'dashboard-total')).toBe('记录总数：15');
 
       await switchLocale(view.harness, 'en');
-      expect(titles()).toEqual(['Asset categories', 'Assets', 'Maintenance records']);
-      expect(cards.map(card => normalize(card.querySelector('strong')?.textContent))).toEqual(['2', '3', '1']);
-      expect(textOfTestId(view.root, 'dashboard-total')).toBe('Total records: 6');
+      expect(titles()).toEqual(['Asset categories', 'Assets', 'Maintenance records', 'Projects', 'Milestones']);
+      expect(cards.map(card => normalize(card.querySelector('strong')?.textContent))).toEqual([
+        '2',
+        '3',
+        '1',
+        '4',
+        '5'
+      ]);
+      expect(textOfTestId(view.root, 'dashboard-total')).toBe('Total records: 15');
     });
 
     it('任一统计仍在读取时显示读取提示，且不误报空工作台', async () => {
@@ -270,7 +293,7 @@ describe('Dashboard 页面', () => {
       expect(byTestId(view.root, 'dashboard-empty')).toBeNull();
     });
 
-    it('三类记录都为零时显示空工作台引导，有数据时不显示', async () => {
+    it('各类记录都为零时显示空工作台引导，有数据时不显示（含只有 planning 记录）', async () => {
       setCounts({ categories: 0, assets: 0, events: 0 });
       const empty = await renderPage();
       expect(textOfTestId(empty.root, 'dashboard-empty')).toContain('工作台还是空的');
@@ -282,6 +305,11 @@ describe('Dashboard 页面', () => {
       setCounts({ categories: 0, assets: 1, events: 0 });
       const filled = await renderPage();
       expect(byTestId(filled.root, 'dashboard-empty')).toBeNull();
+      TestBed.resetTestingModule();
+
+      setCounts({ categories: 0, assets: 0, events: 0, milestones: 1 });
+      const planning = await renderPage();
+      expect(byTestId(planning.root, 'dashboard-empty')).toBeNull();
     });
   });
 

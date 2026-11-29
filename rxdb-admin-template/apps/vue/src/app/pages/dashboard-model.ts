@@ -1,24 +1,45 @@
 import type { HistoryItem } from '@aiao/rxdb';
 
-/** Dashboard 的三张统计卡与对应实体入口。 */
+/**
+ * Dashboard 的统计卡与对应实体入口：资产样例三张、planning 夹具两张（ADMIN-US-101）。
+ * 最近活动也只读这些实体的日志（见 `dashboard-activity-query.ts`）；接入新业务时在这里补卡片，
+ * 三端 Dashboard 页面各补一条计数。
+ */
 export const DASHBOARD_METRICS = [
   {
     key: 'categories',
+    namespace: 'assets',
     entityName: 'AssetCategory',
     titleKey: 'dashboard.metric.categories',
     route: '/entities/assets/AssetCategory'
   },
   {
     key: 'assets',
+    namespace: 'assets',
     entityName: 'Asset',
     titleKey: 'dashboard.metric.assets',
     route: '/entities/assets/Asset'
   },
   {
     key: 'events',
+    namespace: 'assets',
     entityName: 'AssetEvent',
     titleKey: 'dashboard.metric.events',
     route: '/entities/assets/AssetEvent'
+  },
+  {
+    key: 'projects',
+    namespace: 'planning',
+    entityName: 'Project',
+    titleKey: 'dashboard.metric.projects',
+    route: '/entities/planning/Project'
+  },
+  {
+    key: 'milestones',
+    namespace: 'planning',
+    entityName: 'Milestone',
+    titleKey: 'dashboard.metric.milestones',
+    route: '/entities/planning/Milestone'
   }
 ] as const;
 
@@ -54,7 +75,7 @@ export interface DashboardActivity {
 }
 
 export function dashboardTotal(counts: DashboardCounts): number {
-  return counts.categories + counts.assets + counts.events;
+  return DASHBOARD_METRICS.reduce((total, metric) => total + counts[metric.key], 0);
 }
 
 export function isDashboardEmpty(counts: DashboardCounts): boolean {

@@ -40,34 +40,53 @@ const createChange = (overrides: Partial<DashboardChange> = {}): DashboardChange
 });
 
 describe('Dashboard 数据契约', () => {
-  it('三张指标卡使用稳定的实体与导航语义', () => {
+  it('指标卡使用稳定的实体与导航语义：资产样例三张、planning 夹具两张（ADMIN-US-101）', () => {
     expect(DASHBOARD_METRICS).toEqual([
       {
         key: 'categories',
+        namespace: 'assets',
         entityName: 'AssetCategory',
         titleKey: 'dashboard.metric.categories',
         route: '/entities/assets/AssetCategory'
       },
       {
         key: 'assets',
+        namespace: 'assets',
         entityName: 'Asset',
         titleKey: 'dashboard.metric.assets',
         route: '/entities/assets/Asset'
       },
       {
         key: 'events',
+        namespace: 'assets',
         entityName: 'AssetEvent',
         titleKey: 'dashboard.metric.events',
         route: '/entities/assets/AssetEvent'
+      },
+      {
+        key: 'projects',
+        namespace: 'planning',
+        entityName: 'Project',
+        titleKey: 'dashboard.metric.projects',
+        route: '/entities/planning/Project'
+      },
+      {
+        key: 'milestones',
+        namespace: 'planning',
+        entityName: 'Milestone',
+        titleKey: 'dashboard.metric.milestones',
+        route: '/entities/planning/Milestone'
       }
     ]);
   });
 
-  it('总数和空库状态只由三类实体数量决定', () => {
-    expect(dashboardTotal({ categories: 0, assets: 0, events: 0 })).toBe(0);
-    expect(isDashboardEmpty({ categories: 0, assets: 0, events: 0 })).toBe(true);
-    expect(dashboardTotal({ categories: 1, assets: 2, events: 3 })).toBe(6);
-    expect(isDashboardEmpty({ categories: 1, assets: 0, events: 0 })).toBe(false);
+  it('总数和空库状态由全部统计卡的实体数量决定', () => {
+    const none = { categories: 0, assets: 0, events: 0, projects: 0, milestones: 0 };
+    expect(dashboardTotal(none)).toBe(0);
+    expect(isDashboardEmpty(none)).toBe(true);
+    expect(dashboardTotal({ categories: 1, assets: 2, events: 3, projects: 4, milestones: 5 })).toBe(15);
+    expect(isDashboardEmpty({ ...none, categories: 1 })).toBe(false);
+    expect(isDashboardEmpty({ ...none, milestones: 1 })).toBe(false);
   });
 
   it('空历史不生成活动，归一化不修改上游数组', () => {

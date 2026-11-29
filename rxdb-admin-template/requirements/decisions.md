@@ -93,3 +93,16 @@
 5. **协作 e2e 跑在一次性 Supabase 栈上（2026-11-29 owner 定）。** ADMIN-US-224 起产品迁移定义 `public.rxdb_caller_grants()`，而本 checkout 的共享测试栈上平台演示覆盖着同一个函数、平台的租户用例依赖它。`admin-collaboration:e2e` 因此每次起一个只装产品迁移的隔离栈、跑完删除（`scripts/e2e-own-stack.sh`），不在共享栈上跑；这也是「团队的项目只部署产品迁移」的验收环境。否决的做法：常驻一个专用栈、或继续用共享栈并在跑完后重装演示 SQL。
 
 评估、对照、本次合并的影响与实施顺序见 [Supabase 接入标准化计划](plans/supabase-standardization-tasks.md)。
+
+## D-12：验收环境用本地自托管 Supabase
+
+2026-11-29 owner 定：部署与真实邮件相关的验收在本机的自托管 Supabase 预演栈（`deploy/local/`，按生产步骤部署的整套 Supabase）上完成，不再等真实的云上项目。据此：
+
+1. **适用范围。** [ADMIN-US-217](stories/collaboration/ADMIN-US-217-production-deployment-operations.md) 的 AC#1～#8、[ADMIN-US-201](stories/collaboration/ADMIN-US-201-supabase-email-otp-session.md) 的 AC#2 / #3、[ADMIN-US-220](stories/collaboration/ADMIN-US-220-supabase-only-deployment.md) 的 AC#1，以预演栈上的结果为验收证据；此前「证据必须来自真实部署环境、预演一律标 ⚠️」的口径（2026-11-18）随之取消。
+2. **对应关系。** 「干净的 Supabase 项目」「全新 Supabase 项目」是从零建起的预演栈；「staging」是预演栈上按发布流水线发布出去的版本；邮箱是预演栈的收件服务（inbucket，GoTrue 经 SMTP 投递、按产品模板发信），「自然过期」是按配置的有效期到期；监控是预演栈的错误收集器与函数日志。
+3. **云上上线不是关闭条件。** 真正上线到托管 Supabase 时，按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管的 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），不重开这些故事。
+4. **证据。** 2026-11-29 在当前代码上从零复验的结果（`deploy/evidence/local-preview-2026-11-29/`，发布 `r20261129-062347-de83d51`）。
+
+## D-13：示例实体替换用 planning 夹具验收
+
+2026-11-29 owner 定：[ADMIN-US-101](stories/domain/ADMIN-US-101-replace-sample-domain.md) 不再等真实业务输入，用协作测试里已有的第二套实体——项目 → 里程碑（命名空间 `planning`）——作为「另一组具备关联的最小业务验证夹具」接入三端并验收；此前「不使用虚构业务代替实际需求」（[优化清单 T03](plans/nexus-template-optimization-tasks.md#t03--p1--验证真实新业务实体替换)）的口径随之取消。默认的资产样例保留，回归照旧要过。

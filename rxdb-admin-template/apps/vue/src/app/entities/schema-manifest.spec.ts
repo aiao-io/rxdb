@@ -2,7 +2,7 @@ import { describeEntityFields, getEntityMetadata, type EntityMetadataResolver } 
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ENTITIES } from './asset-entities';
+import { COLLABORATION_ENTITIES } from './workbench-entities';
 
 /**
  * 读取产品的数据模式清单（`rxdb-admin-template/schema/collaboration-schema.json`）：协作服务初始化时把它登记为工作区的
@@ -20,7 +20,7 @@ function readManifest(): { schemaVersion: unknown; entities: unknown[] } {
 describe('数据模式清单与实体定义一致', () => {
   it('清单的实体描述就是本端实体定义经 describeEntityFields() 的输出，顺序与注册顺序相同', () => {
     const manifest = readManifest();
-    const metadata = ENTITIES.map(entity => getEntityMetadata(entity));
+    const metadata = COLLABORATION_ENTITIES.map(entity => getEntityMetadata(entity));
     const resolveEntity: EntityMetadataResolver = (entity, namespace) =>
       metadata.find(item => item.name === entity && item.namespace === namespace);
     const generated = {

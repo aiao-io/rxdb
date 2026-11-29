@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-222
 title: 本机库按账号隔离：工作台库与团队库按身份命名并绑定
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-005
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [admin, local-first, identity, isolation, rxdb]
 dependsOn: [ADMIN-US-201]
 capabilities: [rxdb:US-035, rxdb:US-040]
@@ -79,7 +79,7 @@ capabilities: [rxdb:US-035, rxdb:US-040]
 - 首屏身份对不上：三端 e2e `account-isolation.spec.ts`「首屏不知道是谁」：缓存授权被清掉、本机会话仍有效时原地刷新，门禁确认出账号后换到它自己的库，数据都在；三端 `shell/auth-gate.spec.ts` 覆盖门禁的放行、重新载入与去登录页；协作包 `session.spec.ts` 覆盖连不上 Auth 时沿用缓存授权、不退出。
 - AC#8：三端各自跑完整的 `react-e2e` 用例集，结果一致；`setup_rxdb.spec.ts` 证每个浏览器上下文一个短基础名（sessionStorage 里的同一个键），按身份派生之后仍在 sqlite-wasm 的库名上限内；三端生产代码不再引用 `@aiao/rxdb-test`。
 
-故事保持 `In Review`：AC 已全部通过，等硬依赖 ADMIN-US-201 关闭。
+AC 已全部通过，硬依赖都已 `Done`（ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 关闭），故事标 `Done`。
 
 ## 技术笔记
 

@@ -16,6 +16,8 @@ export const pageZhMessages = {
   'dashboard.metric.categories': '资产分类',
   'dashboard.metric.assets': '资产',
   'dashboard.metric.events': '维护记录',
+  'dashboard.metric.projects': '项目',
+  'dashboard.metric.milestones': '里程碑',
   'dashboard.total': '记录总数：{count}',
   'dashboard.empty.title': '工作台还是空的',
   'dashboard.empty.description': '先新增一条资产分类或资产，Dashboard 会在数据变化后自动更新。',
@@ -106,6 +108,8 @@ export const pageEnMessages: Record<keyof typeof pageZhMessages, string> = {
   'dashboard.metric.categories': 'Asset categories',
   'dashboard.metric.assets': 'Assets',
   'dashboard.metric.events': 'Maintenance records',
+  'dashboard.metric.projects': 'Projects',
+  'dashboard.metric.milestones': 'Milestones',
   'dashboard.total': 'Total records: {count}',
   'dashboard.empty.title': 'Your workbench is empty',
   'dashboard.empty.description':

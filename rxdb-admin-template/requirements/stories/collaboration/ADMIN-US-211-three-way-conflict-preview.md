@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-211
 title: 三方冲突检测与合并预览
-status: In Review
+status: Done
 priority: High
 epic: ADMIN-EPIC-003
 created: 2026-11-16
-updated: 2026-11-16
+updated: 2026-11-29
 tags: [admin, data-pr, conflict, merge, preview, collaboration]
 dependsOn: [ADMIN-US-210]
 capabilities: [rxdb:US-308, rxdb:US-312]
@@ -59,7 +59,7 @@ capabilities: [rxdb:US-308, rxdb:US-312]
 
 本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口：`rxdb-admin-template/packages/collaboration/src/records.ts`、`src/client/pr-view.ts`、`src/server/governance.ts`、`src/records.spec.ts`。
 
-验收记录与未关闭边界见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。故事保持 `In Review`，不把本地实现或测试结果直接等同于已合入、已部署的 `Done`。
+验收记录与未关闭边界见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。AC 全部通过，硬依赖 ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上验收关闭，故事标 `Done`。
 
 ## References
 

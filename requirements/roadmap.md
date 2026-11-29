@@ -10,11 +10,11 @@
 | ✅ Done        | 123    |
 | 🚧 In Progress | 13     |
 | 👀 In Review   | 3      |
-| 📝 Backlog     | 32     |
+| 📝 Backlog     | 33     |
 | 🚫 Blocked     | 0      |
-| **未完成合计** | **48** |
+| **未完成合计** | **49** |
 
-仓库还剩 **48 条**未关闭故事（13 In Progress + 3 In Review + 32 Backlog + 0 Blocked）。
+仓库还剩 **49 条**未关闭故事（13 In Progress + 3 In Review + 33 Backlog + 0 Blocked）。
 数字由 story YAML 推导；Backlog 包括已授权任务与价值待证候选，不能把全部未关闭故事当成可开工项。
 
 ## 未完成需求全景
@@ -31,6 +31,7 @@
 | [US-540](stories/domain/US-540-board-end-to-end-demo.md)                                                                                                                | 🚧 In Progress | demo 既有库初态（AC#7）与无搜索插件构建（AC#12）                                                       | 批次 6   |
 | [US-541](stories/domain/US-541-board-team-sync.md)                                                                                                                      | 📝 Backlog     | 具名团队触发后冻结身份、成员权限、RLS 与冲突规则                                                       | 立项池   |
 | [US-226](stories/adapter/US-226-supabase-pull-count-records.md)                                                                                                         | 📝 Backlog     | 远端日志补记 `transactionId`、广播带上它、按记录重算；先定旧服务端的处理方式                           | 立项池   |
+| [US-041](stories/core/US-041-grant-snapshot-taken-time.md)                                                                                                              | 📝 Backlog     | 授权快照的取得时间借用了记账列 `updatedAt`，共用本地库的交错刷新会丢掉较新的结果；先定做法             | 立项池   |
 | [epic-017 仅经 PR 的团队数据](epics/epic-017-pr-only-team-data.md)（US-321 / US-322 / US-239）                                                                          | 📝 Backlog     | 价值待证：Admin 协作包是唯一实现，等第二个使用方；先定服务端形态（TypeScript 引擎还是 PL/pgSQL RPC）   | 立项池   |
 | [US-240](stories/framework/US-240-swap-rxdb-instance-on-identity-change.md)                                                                                             | 📝 Backlog     | 价值待证：US-237 的换号保持整页重新载入（owner 2026-11-29 定），三端绑定的实例替换等真实需求           | 立项池   |
 | [US-910](stories/future/US-910-data-i18n.md)                                                                                                                            | 📝 Backlog     | 先证明语言启停入口、删除判据与迟到子行合入；不能只归因于缺夹具                                         | 立项池   |
@@ -204,6 +205,7 @@ US-040 是 ADMIN-US-222 验收时发现的平台缺口，已先行交付。US-23
 | US-910                            | 先完成故事中的能力/持久化合同验证；locale/fallback 复用 US-911 的同一份定义，不预先承诺无需同步改动 |
 | US-541                            | 具名团队离线协作症状出现后，先冻结身份、成员权限、RLS 与冲突合同                                    |
 | US-226                            | owner 排期；实现前先定新客户端连旧服务端（没跑升级脚本）时计数怎么处理                              |
+| US-041                            | owner 排期；先定取得时间单独一列（要升系统表结构版本）还是改写走删后新建（钉新建保留显式值的契约）  |
 | US-709 / US-710 / US-711 / US-712 | 以 US-708 为前置；各故事「解锁条件」出现后由 owner 解锁，排序上 US-709 整库克隆在先                 |
 | US-321 / US-322 / US-239          | epic-017 价值待证：出现 Admin 之外要仅经 PR 团队数据的应用，或 owner 决定迁移 Admin 协作包          |
 | US-240                            | 换号的整页重新载入在某个应用里造成可描述的损失；先定实例替换时订阅与在途请求的收尾                  |

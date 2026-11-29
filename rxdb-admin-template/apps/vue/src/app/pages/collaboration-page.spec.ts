@@ -9,8 +9,8 @@ import type {
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, type App } from 'vue';
-import { ENTITIES } from '../entities/asset-entities';
 import { collaborationLabels } from '../entities/collaboration-labels';
+import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import CollaborationPage from './collaboration-page.vue';
 

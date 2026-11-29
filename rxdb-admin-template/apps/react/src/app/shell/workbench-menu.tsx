@@ -1,7 +1,7 @@
 import type { EntityType } from '@aiao/rxdb';
 import type { MenuNode } from '@aiao/rxdb-admin';
 import type { I18n } from '@aiao/rxdb-i18n';
-import { ArchiveRestore, Boxes, LayoutDashboard, Search, Tags, Users, Wrench } from 'lucide-react';
+import { ArchiveRestore, Boxes, Flag, FolderKanban, LayoutDashboard, Search, Tags, Users, Wrench } from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 import { entityDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries, type WorkbenchEntityEntry } from '../entities/entity-registry';
@@ -11,7 +11,9 @@ import { domainZhMessages } from '../i18n/domain-messages';
 const ENTITY_ICONS: Record<string, JSX.Element> = {
   Asset: <Boxes size={16} />,
   AssetCategory: <Tags size={16} />,
-  AssetEvent: <Wrench size={16} />
+  AssetEvent: <Wrench size={16} />,
+  Project: <FolderKanban size={16} />,
+  Milestone: <Flag size={16} />
 };
 
 /** 实体菜单项 id 的前缀：用于从菜单项还原实体，给计数徽标定位。 */

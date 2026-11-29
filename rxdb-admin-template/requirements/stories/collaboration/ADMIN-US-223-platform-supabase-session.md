@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-223
 title: 全局会话改用平台 Supabase 会话层：登录、离线身份与跨标签页行为不变，协作包不再自带会话实现
-status: In Review
+status: Done
 priority: Medium
 epic: ADMIN-EPIC-005
 created: 2026-11-28
@@ -61,7 +61,7 @@ capabilities: [rxdb:US-237]
 - AC#7：一页一个客户端，由平台会话层建；协作包的浏览器端（`src/client`）不再有 `createClient`、`onAuthStateChange`、`BroadcastChannel` 与本机身份缓存（剩下的 `createClient` 在服务端的初始化脚本里）。
 - AC#8：协作 e2e 与三端 app e2e 全部通过。断言没有改；改的只有测试里写死的本机身份记录键——协作 e2e 的 C01 冷启动用例与三端 e2e 的「首屏不知道是谁」用例原先直接改写 `admin-collaboration-grant:/collaboration-api`，现在改写平台会话层的 `admin-collaboration-session:/collaboration-api:identity`（记录里同样是 `user.id` 与 `expiresAt`）。协作包单测里同样只换了这个键；`session.spec.ts` 里「邮箱没有验证的账号不算登录」由初始化抛错改为静默清掉本机会话（平台会话层的口径），结果仍是未登录、不留半登录状态。
 
-故事保持 `In Review`：AC 已全部通过，等硬依赖 ADMIN-US-201 与 ADMIN-US-222 关闭。
+AC 已全部通过，硬依赖都已 `Done`（ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 关闭），故事标 `Done`。
 
 ## 技术笔记
 

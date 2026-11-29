@@ -5,7 +5,7 @@ import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { authSession } from '@rxdb-admin-template/collaboration/auth';
 import { appConfig, type AppConfig } from '../app-config';
 
-import { ENTITIES } from '../entities/asset-entities';
+import { ENTITIES } from '../entities/workbench-entities';
 import { workbenchShell } from '../shell/workbench-shell';
 import { workbenchActivityIndex } from './workbench-activity-index';
 

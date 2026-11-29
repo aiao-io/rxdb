@@ -5,8 +5,8 @@ import { Entity, EntityBase, PropertyType, RelationKind } from '@aiao/rxdb';
  *
  * @remarks 这是工作台自带的「会持续维护的真实数据」场景（US-526 In Scope）：
  * 三类实体有关联链（详情显示关联字段的值、筛选可用关联字段条件），
- * 不是一次性演示种子。实体可见性由 `entity-registry` 的命名空间清单派生，
- * 新增实体只需在此声明并加入 {@link ENTITIES}。
+ * 不是一次性演示种子。实体可见性由 `entity-registry` 的命名空间清单派生；
+ * 工作台注册的全部实体与参与团队协作的实体见 `workbench-entities.ts`。
  */
 
 @Entity({
@@ -122,5 +122,5 @@ export class AssetEvent extends EntityBase {
   assetId!: string;
 }
 
-/** 工作台注册的全部实体（排序影响导航顺序，见 entity-registry 的排序规则）。 */
-export const ENTITIES = [AssetCategory, Asset, AssetEvent] as const;
+/** 资产样例的实体（注册顺序即协作数据模式清单的顺序；工作台的全部实体见 `workbench-entities.ts`）。 */
+export const ASSET_ENTITIES = [AssetCategory, Asset, AssetEvent] as const;

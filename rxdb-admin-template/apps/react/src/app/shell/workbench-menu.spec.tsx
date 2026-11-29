@@ -1,7 +1,7 @@
 import { I18n } from '@aiao/rxdb-i18n';
-import { Users } from 'lucide-react';
+import { Flag, FolderKanban, Users } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
-import { ENTITIES } from '../entities/asset-entities';
+import { ENTITIES } from '../entities/workbench-entities';
 import {
   domainEnMessages,
   domainModelEnMessages,
@@ -30,7 +30,9 @@ describe('工作台导航国际化', () => {
     expect(english[1]?.children?.map(entry => entry.label)).toEqual([
       'Assets',
       'Asset categories',
-      'Maintenance records'
+      'Maintenance records',
+      'Milestones',
+      'Projects'
     ]);
     expect(english[2]?.children?.map(entry => entry.label)).toEqual([
       'Search',
@@ -39,7 +41,7 @@ describe('工作台导航国际化', () => {
     ]);
     await runtime.setLocale('zh-Hans');
     const chinese = buildWorkbenchMenu(ENTITIES, runtime.t);
-    expect(chinese[1]?.children?.map(entry => entry.label)).toEqual(['资产', '资产分类', '维护记录']);
+    expect(chinese[1]?.children?.map(entry => entry.label)).toEqual(['资产', '资产分类', '维护记录', '里程碑', '项目']);
     expect(chinese.map(group => group.children?.map(({ id, route }) => ({ id, route })))).toEqual(
       english.map(group => group.children?.map(({ id, route }) => ({ id, route })))
     );
@@ -50,5 +52,8 @@ describe('工作台导航国际化', () => {
     const items = buildWorkbenchMenu(ENTITIES).flatMap(group => group.children ?? []);
     expect(items.filter(item => item.icon === undefined).map(item => item.id)).toEqual([]);
     expect(items.find(item => item.id === 'collaboration')?.icon).toMatchObject({ type: Users });
+    // planning 夹具（ADMIN-US-101）有自己的图标，不落到通用盒子图标
+    expect(items.find(item => item.id === 'entity:planning/Project')?.icon).toMatchObject({ type: FolderKanban });
+    expect(items.find(item => item.id === 'entity:planning/Milestone')?.icon).toMatchObject({ type: Flag });
   });
 });

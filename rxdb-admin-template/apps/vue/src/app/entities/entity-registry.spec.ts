@@ -1,7 +1,8 @@
 import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
 import { describe, expect, it } from 'vitest';
-import { ENTITIES } from './asset-entities';
 import { findWorkbenchEntity, visibleEntityEntries } from './entity-registry';
+import { Milestone } from './planning-entities';
+import { ENTITIES } from './workbench-entities';
 
 @Entity({
   name: 'HiddenThing',
@@ -20,13 +21,17 @@ describe('entity-registry', () => {
     expect(entries).toEqual([
       { namespace: 'assets', name: 'Asset', displayName: '资产' },
       { namespace: 'assets', name: 'AssetCategory', displayName: '资产分类' },
-      { namespace: 'assets', name: 'AssetEvent', displayName: '维护记录' }
+      { namespace: 'assets', name: 'AssetEvent', displayName: '维护记录' },
+      { namespace: 'planning', name: 'Milestone', displayName: '里程碑' },
+      { namespace: 'planning', name: 'Project', displayName: '项目' }
     ]);
   });
 
   it('findWorkbenchEntity 命中可见实体，未注册实体返回 null', () => {
     expect(findWorkbenchEntity(ENTITIES, 'assets', 'Asset')).toBe(ENTITIES[1]);
     expect(findWorkbenchEntity(ENTITIES, 'assets', 'Nope')).toBeNull();
+    // 第二组业务（ADMIN-US-101）：非 assets 命名空间的实体同样能按路由找到
+    expect(findWorkbenchEntity(ENTITIES, 'planning', 'Milestone')).toBe(Milestone);
   });
 
   it('findWorkbenchEntity 对非工作台命名空间的实体返回 null', () => {

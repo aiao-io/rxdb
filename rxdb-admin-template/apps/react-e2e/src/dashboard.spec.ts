@@ -21,7 +21,8 @@ test.describe('资产工作台 Dashboard', () => {
     await expect(page.getByTestId('dashboard-empty')).toBeVisible();
     await expect(page.getByTestId('dashboard-recent-activity-empty')).toBeVisible();
     expect(wasmRequests).toHaveLength(1);
-    await expect(page.getByTestId('dashboard-metric-card')).toHaveCount(3);
+    // 资产样例三张、planning 夹具两张（ADMIN-US-101）
+    await expect(page.getByTestId('dashboard-metric-card')).toHaveCount(5);
     await expect(page.locator('[data-testid="dashboard-metric-card"][data-metric="categories"]')).toHaveAttribute(
       'href',
       '/entities/assets/AssetCategory'

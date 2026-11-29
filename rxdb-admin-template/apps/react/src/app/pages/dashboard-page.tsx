@@ -3,6 +3,7 @@ import { useCount, useRxDB } from '@aiao/rxdb-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Asset, AssetCategory, AssetEvent } from '../entities/asset-entities';
+import { Milestone, Project } from '../entities/planning-entities';
 import {
   DASHBOARD_ACTIVITY_LIMIT,
   DASHBOARD_METRICS,
@@ -33,6 +34,8 @@ function DashboardContent() {
   const categoryCount = useCount(AssetCategory, COUNT_OPTIONS);
   const assetCount = useCount(Asset, COUNT_OPTIONS);
   const eventCount = useCount(AssetEvent, COUNT_OPTIONS);
+  const projectCount = useCount(Project, COUNT_OPTIONS);
+  const milestoneCount = useCount(Milestone, COUNT_OPTIONS);
   const [activities, setActivities] = useState<readonly DashboardActivity[]>([]);
   const [activityLoading, setActivityLoading] = useState(true);
   const [activityError, setActivityError] = useState<string | null>(null);
@@ -40,13 +43,16 @@ function DashboardContent() {
     () => ({
       categories: categoryCount.value,
       assets: assetCount.value,
-      events: eventCount.value
+      events: eventCount.value,
+      projects: projectCount.value,
+      milestones: milestoneCount.value
     }),
-    [assetCount.value, categoryCount.value, eventCount.value]
+    [assetCount.value, categoryCount.value, eventCount.value, projectCount.value, milestoneCount.value]
   );
   const total = dashboardTotal(counts);
-  const loading = categoryCount.isLoading || assetCount.isLoading || eventCount.isLoading;
-  const error = categoryCount.error ?? assetCount.error ?? eventCount.error;
+  const metricCounts = [categoryCount, assetCount, eventCount, projectCount, milestoneCount];
+  const loading = metricCounts.some(count => count.isLoading);
+  const error = metricCounts.find(count => count.error)?.error;
 
   useEffect(() => {
     const subscription = observeDashboardActivities(db).subscribe(state => {

@@ -92,7 +92,7 @@ INVEST 检查清单:
 - 落地口径（[`supabaseSyncedEntities()`](../../../packages/rxdb-adapter-supabase/src/supabase.helpers.ts)）：业务实体（不含系统表）的生效配置带远端、且同步类型会从远端拉取（`Full` / `Filter` / `QueryCache` / 只读远程）。比原来 RLS 自检的口径多排除了两端都写却是 `SyncType.None` 的实体：它们从不碰远端。不比实体配置里的远端名：同步插件的推拉一律经实例的 `config.sync.remote`，实体上的 `remote.adapter` 可以只是占位名。连接、频道（`#createRealtimeChannels()` 开头判定，登录事件与令牌换人触发的轮换也到此为止）、自检与十六个日志方法的前置检查都按它判。
 - ADMIN-US-224 补充（2026-11-29）：初版把 `branchExists()` 也放进了报配置错误的日志方法，Admin 团队库（装了 working-tree、只接身份与授权）一建任务分支就失败——history 插件在本地建分支之前问远端有没有同名分支（`assert_branch_id_free_on_remote()`，配了远端就问）。这样的实例从不把分支登记到远端（`pushBranches()` / `pullBranches()` 照旧报配置错误），本地建的分支谈不上与远端同名，服务端也可以根本没有分支表，所以 `branchExists()` 改为不发请求、答 `false`。不改 history 插件：「实例经不经这个远端同步」是适配器的判定（`supabaseSyncedEntities()`），插件那边再算一遍就是两处各一套。替身「本地照常建分支」先红后绿，Admin 的团队库单测（PGlite）与协作 e2e 覆盖真实用法。
 - `docker/supabase-ci-up.sh` 多了 `SUPABASE_CI_INIT=none`：只起栈、不装参考 SQL，给「空项目上只部署某一套安装集」的回归用。一次性栈要自己补上这套 compose 的基础设施：Realtime 的 `_realtime` 与 PostgREST 配置里暴露的空 schema（`shop`、`p2p`），否则 PostgREST 加载不了 schema 缓存。
-- 真栈 AC#2 顺带发现一处已有问题（不在本故事内修）：本地 SQLite 的 UPDATE 路径按写入时刻重写 `updatedAt`，授权快照落库行的「取得时间」因此比真实取得时间晚几毫秒，离线重开读回的 `updatedAt` 与内存里的不相等；共享同一个本地库的两个实例交错刷新时，晚取得的那份可能被判成更旧而丢掉，下一次刷新自愈。用例因此只断言授权内容与来源，不比 `updatedAt`。
+- 真栈 AC#2 顺带发现授权快照一侧的已有问题（不在本故事内修）：`rxdb_grant_state` 把快照的「取得时间」存在 `updatedAt` 列里，而本地适配器（SQLite 与 PGlite 都一样）按设计在 UPDATE 时把 `updatedAt` 写成单调递增的写入时刻（LWW、查询缓存的 `id@updatedAt` 指纹与撤销重做都依赖它），刷新改写那一行之后存下的就是写入时刻，比真实取得时间晚几毫秒：离线重开读回的 `updatedAt` 与内存里的不相等；共享同一个本地库的两个实例交错刷新时，晚取得的那份可能被判成更旧而丢掉，下一次刷新自愈。要修在授权快照这一侧，不改适配器的记账，已登记为 [US-041](../core/US-041-grant-snapshot-taken-time.md)。用例因此只断言授权内容与来源，不比 `updatedAt`。
 
 ## 实现文件
 

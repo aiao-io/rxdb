@@ -4,7 +4,7 @@ import { I18n } from '@aiao/rxdb-i18n';
 import type { SearchResult } from '@aiao/rxdb-plugin-search';
 import { BehaviorSubject, distinctUntilChanged, map, of, Subject, type Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { ENTITIES } from '../entities/asset-entities';
+import { ENTITIES } from '../entities/workbench-entities';
 import { domainModelEnMessages, domainModelZhMessages } from '../i18n/domain-messages';
 import { createRecordSearchSource } from './record-search';
 

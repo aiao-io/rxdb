@@ -5,7 +5,7 @@ import { mountCollaboration, readAnonymousRecords } from '@rxdb-admin-template/c
 import { authSession } from '@rxdb-admin-template/collaboration/auth';
 import { onMounted, onUnmounted, useTemplateRef } from 'vue';
 import { loginUrl } from '../shell/auth-gate';
-import { ENTITIES } from '../entities/asset-entities';
+import { ENTITIES } from '../entities/workbench-entities';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import setupRxdb from '../rxdb/setup_rxdb';
 import { createTeamDatabase } from '../rxdb/team-database';

@@ -1,6 +1,6 @@
 # Admin 产品验收台账
 
-当前批次包括模板基线与 ADMIN-US-201～216 协作实现。结构门禁只检查文档契约，应用单测、构建和浏览器行为分别验收；平台故事的完成状态不作为本应用新 AC 的证据。
+当前批次包括模板基线、ADMIN-US-201～224 协作实现与部署运维，以及示例实体替换（ADMIN-US-101）。结构门禁只检查文档契约，应用单测、构建和浏览器行为分别验收；平台故事的完成状态不作为本应用新 AC 的证据。
 
 ## 当前批次
 
@@ -32,13 +32,16 @@
 | 浏览器业务 | [workbench.spec.ts](../apps/react-e2e/src/workbench.spec.ts)、[backup-restore.spec.ts](../apps/react-e2e/src/backup-restore.spec.ts)                                                                                                 | 默认资产、本机持久化与恢复           |
 | 浏览器外壳 | [admin-shell.spec.ts](../apps/react-e2e/src/admin-shell.spec.ts)、[admin-shell.a11y.spec.ts](../apps/react-e2e/src/admin-shell.a11y.spec.ts)                                                                                         | 页面、主题、布局、页签等对应测试场景 |
 
+## 本轮验收（2026-11-29）
+
+- 非资产业务替换（ADMIN-US-101）按 D-13 用 planning 夹具验收：三端 e2e 的 `planning-domain.spec.ts` 覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复，三端完整用例集（含默认资产回归）通过。
+- [ADMIN-US-201～ADMIN-US-216](status-overview.md) 已有本地实现和分层验证，详见 [协作记录](plans/collaboration-implementation.md)；ADMIN-US-201 的 AC#2 / #3、ADMIN-US-217 与 ADMIN-US-220 AC#1 按 D-12 在本地自托管 Supabase 预演栈上验收（2026-11-29 从零复验，证据 `deploy/evidence/local-preview-2026-11-29/`），ADMIN-US-202～216 随之关闭；上云时按部署手册复验。
+- ADMIN-US-222（本机库按账号隔离）已在本地三端验收：三端单测、协作包单测与三端各自完整的 e2e 用例集通过，备份按账号恢复依赖平台 US-040；ADMIN-US-223（全局会话改用平台会话层）已在本地三端验收：协作包单测、协作 e2e 与三端 app e2e 全部通过，断言不改；ADMIN-US-224（团队库接入标准适配器、按权限显隐）已在本地三端验收：协作包单测与集成用例（授权函数与 `authorize()` 的六项权限矩阵）、三端工厂单测、三端 app 单测与协作 e2e 全部通过，协作 e2e 跑在只装产品迁移的一次性栈上。
+
 ## 尚未证明
 
-- 非资产业务替换仍属于 ADMIN-US-101，缺真实业务输入。
-- [ADMIN-US-201～ADMIN-US-216](status-overview.md) 已有本地实现和分层验证，详见 [协作记录](plans/collaboration-implementation.md)；ADMIN-US-201 的 AC#2 / #3 缺真实邮件环境证据，ADMIN-US-202～216 随这条硬依赖关闭，正式部署由 ADMIN-US-217 承接。
 - 独立复制、仓外安装、正式部署或发行；当前继续在本仓库孵化。
-- 生产 SMTP 投递与正式 Supabase 项目部署；本地隔离环境已验证真实 Auth 会话、RLS、双设备协作和 PostgreSQL 原子合并。
-- ADMIN-US-222（本机库按账号隔离）已在本地三端验收：三端单测、协作包单测与三端各自完整的 e2e 用例集通过，备份按账号恢复依赖平台 US-040；ADMIN-US-223（全局会话改用平台会话层）已在本地三端验收：协作包单测、协作 e2e 与三端 app e2e 全部通过，断言不改；ADMIN-US-224（团队库接入标准适配器、按权限显隐）已在本地三端验收：协作包单测与集成用例（授权函数与 `authorize()` 的六项权限矩阵）、三端工厂单测、三端 app 单测与协作 e2e 全部通过，协作 e2e 跑在只装产品迁移的一次性栈上。
+- 托管 Supabase 上的生产 SMTP 投递、发件域名、监控告警与备份 PITR：按 D-12 不是故事的关闭条件，上云时按部署手册复验；本地自托管 Supabase 预演栈已验证真实 Auth 会话、邮件投递、RLS、双设备协作、PostgreSQL 原子合并、发布与回滚。
 
 ## 产品根需求迁移
 

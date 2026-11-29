@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
+import { join } from 'node:path';
 
 /**
  * 三框架 Admin 模板的 e2e 共享工具。
@@ -216,4 +217,24 @@ export async function settleAnimations(page: Page): Promise<void> {
       );
     await Promise.all(finite.map(animation => animation.finished.catch(() => undefined)));
   });
+}
+
+/** 经备份页备份当前库，把下载的归档存进 `dir`，返回文件路径（US-527）。 */
+export async function backupToFile(page: Page, dir: string): Promise<string> {
+  await page.goto('/backup');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByTestId('backup-start').click();
+  const download = await downloadPromise;
+  const file = join(dir, download.suggestedFilename());
+  await download.saveAs(file);
+  await expect(page.getByTestId('backup-result')).toContainText('备份成功');
+  return file;
+}
+
+/** 全新的浏览器上下文（另一个浏览器 profile），带上登录状态：全站都要登录。 */
+export async function freshContextPage(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ storageState: process.env['ADMIN_E2E_AUTH_STATE'] });
+  const page = await context.newPage();
+  await resetE2eState(page);
+  return { context, page };
 }

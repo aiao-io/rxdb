@@ -5,7 +5,7 @@ import type { SearchResult, SearchState } from '@aiao/rxdb-plugin-search';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, ref, type App, type FunctionalComponent, type Ref } from 'vue';
 import { createMemoryHistory, createRouter, RouterView, type Router, type RouteRecordRaw } from 'vue-router';
-import { ENTITIES } from '../entities/asset-entities';
+import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import EntityListPage from './entity-list-page.vue';
 import EntityShell from './entity-shell.vue';
