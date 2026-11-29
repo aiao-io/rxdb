@@ -88,7 +88,7 @@ INVEST 检查清单:
 - 落地的键名：实例 `RxDBOptions.access: { scope: 'team:<teamId>' }`，实体 `access: { scope: 'database' }`，读出时 `getEntityAccessScope()` 按 `kind` 区分（`property` / `database`，公开面上是 `EntityPropertyAccessScope` / `EntityDatabaseAccessScope`）。改成联合是故意的：读作用域的每一处都得处理两种写法，编译不过就漏不掉（CHANGELOG Breaking）。作用域键经 `rxdb.grants.databaseScope` 交给写入口的判定（`GrantSnapshotSource.databaseScope`）与界面派生（`EntityCapabilityContext.databaseScope`）。
 - 实例那一侧的校验：`EntityManager.init()` 把 `rxdb.config` 作为 `validateEntityMetadataSet()` 的第五个参数传进去；不传（只校验装饰器声明）时不判实例。
 - 仍只支持本地主端：库级作用域不读前像，本可以放开 remote-only 与 QueryCache，但没有使用方，按 US-029 的限制保留。
-- AC#5 为什么落在组件层：dev-rxdb 三端应用的实体来自 `@aiao/rxdb-test` 的共享清单，几十个测试实例都注册它；往里加一个取库级作用域的实体，这些实例都得给 `access.scope`，否则 `init()` 报错。三端的真实组件用例覆盖了同一组可见行为；第一个真实使用方 Admin 团队库（ADMIN-US-224）在三端应用里跑 e2e。
+- AC#5 为什么落在组件层：dev-rxdb 三端应用的实体来自 `@aiao/rxdb-test` 的共享清单，几十个测试实例都注册它；往里加一个取库级作用域的实体，这些实例都得给 `access.scope`，否则 `init()` 报错。三端的真实组件用例覆盖了同一组可见行为；第一个真实使用方 Admin 团队库（ADMIN-US-224）在三端应用里跑 e2e：2026-11-29 已在只装 Admin 产品迁移的一次性 Supabase 栈上通过，作用域键是真实的团队应用（`team:<团队>:app:<应用>`，来自产品迁移的 `rxdb_caller_grants()`），三端 `EntityList` 按团队库的快照显隐，授权未知时写入口全关、离线重开沿用快照（见 ADMIN-US-224 的验收证据）。
 
 ## 实现文件
 
