@@ -177,11 +177,11 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   - `$schemaVersion`、`release.kind`（normal / bridge / migration）、`release.version`（semver）、`protocolVersion`、schema/codec upgrade 布尔位；
   - `release.version` 必须同时等于发布 tag（去掉 `v`）与 `packages/rxdb/package.json` 的 `version`——两处任一漂移即 fail；
   - `normal` 与 `bridge` 都禁止升级系统 schema / change codec；`normal` 额外要求 `bridge.tag` / `bridge.version` 为 null（不进入 bridge 链）；
-  - migration 必须有 `bridge.tag`、bridge 与 release 的协议兼容性、bridge tag 必须存在且是 release 的祖先、bridge tag 上的 `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` 与 upgrade 布尔位吻合（声明升级则 bridge 严格更旧，未声明则必须相等）；
+  - migration 必须有 `bridge.tag`、bridge 与 release 的协议兼容性、bridge tag 必须存在且完整发布树出现在 release 的历史中、bridge tag 上的 `RXDB_SYSTEM_SCHEMA_VERSION` / `RXDB_CHANGE_CODEC_VERSION` 与 upgrade 布尔位吻合（声明升级则 bridge 严格更旧，未声明则必须相等）；
   - migration 还要求 `bridge.version` **严格大于** `LAST_INELIGIBLE_BRIDGE_VERSION`（当前 `0.0.25`）——`v0.0.24` 这类「是祖先但早于桥接改造」的空桥只有这条下限挡得住，上面的版本常量判据对它恒真；
-  - normal / bridge 的**候选发布**（`v<release.version>` 还没有 tag，即发版 PR）上的两个版本常量必须与上一个已发布 tag（HEAD 可达、严格更旧的最高 `v<semver>`）完全相等，任一轴不等即要求改走 migration——0.0.28 声明 normal 却把系统 schema 3→7 发了出去，就是因为此前只核升级位；已打 tag 的清单是历史记录，不再比对；
+  - normal / bridge 的**候选发布**（`v<release.version>` 还没有 tag，即发版 PR）上的两个版本常量必须与上一个已发布 tag（完整发布树出现在 HEAD 历史中、严格更旧的最高 `v<semver>`）完全相等，任一轴不等即要求改走 migration——0.0.28 声明 normal 却把系统 schema 3→7 发了出去，就是因为此前只核升级位；已打 tag 且完整发布树出现在 HEAD 历史中的清单是历史记录，不再比对。历史重写后，只有完整树相同的提交能证明发布快照仍在历史中；
   - migration 的 `oldBundlePolicy.strategy` 必须取自 `force-update / cache-invalidation / server-version / database-namespace` 白名单，且 `enforced=true`、`minimumVersion` 不低于 `bridge.version`；
-  - 通过注入 `bridgeTagExists / bridgeTagIsAncestor / bridgeTagSupportsProtocol / bridgeTagVersionConstants`、`releaseTagExists / previousReleaseTag / previousReleaseVersionConstants` 等钩子和 `packageVersion`，纯函数可在测试里无网络跑通。
+  - 通过注入 `bridgeTagExists / bridgeTagIsInHistory / bridgeTagSupportsProtocol / bridgeTagVersionConstants`、`releaseTagExists / releaseTagIsInHistory / previousReleaseTag / previousReleaseVersionConstants` 等钩子和 `packageVersion`，纯函数可在测试里无网络跑通。
 - **发版后必须打 `v<版本>` tag**：否则后续每个 PR 都会把这份清单当成未发布的候选，去和更早的 tag 比版本常量。
 - **三种 kind 怎么选**：日常发布一律 `normal`；只有真正发布 writer lease/upgrade guard 协议的那一次写 `bridge`（它才能被后续 migration 引用为 `bridge.tag`）；带系统 schema 或 change codec 升级的写 `migration`。
 - **清单何时改**：`release.version` 跟着 `packages/rxdb/package.json` 走，**在版本 bump 的同一个提交里更新**；`nx release` 不会替你改清单，漏改会被门禁拦下。
