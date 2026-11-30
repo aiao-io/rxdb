@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-002
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, local-first, import, isolation, collaboration]
 dependsOn: [ADMIN-US-201, ADMIN-US-202, ADMIN-US-203]
 capabilities: [rxdb:US-203]
@@ -17,7 +17,7 @@ capabilities: [rxdb:US-203]
 
 **作为** 已登录的 Admin 使用者
 **我想要** 明确选择团队并决定是否导入已有本机数据
-**以便** 保留 local-first 使用习惯，同时避免登录后把匿名数据、样例数据或其他团队数据意外上传。
+**以便** 保留 local-first 使用习惯，同时避免登录后把本机数据、样例数据或其他团队数据意外上传。
 
 ## 范围边界
 
@@ -30,7 +30,7 @@ capabilities: [rxdb:US-203]
 
 ### Out of Scope
 
-- 自动合并匿名库与团队共享数据、跨团队导入和字段级迁移向导。
+- 自动合并本机数据与团队共享数据、跨团队导入和字段级迁移向导。
 - 直接把导入内容写入共享数据；导入后的合并由数据 PR 故事验收。
 
 ## 验收标准
@@ -45,7 +45,7 @@ capabilities: [rxdb:US-203]
 | 6   | 三端使用相同账户和团队                     | 执行首次接入、切换和导入                  | 确认语义、隔离边界和共享数据结果一致                                                           | ✅   |
 | 7   | 账号 A 有待发送队列或在途回执，切换到 B    | 处理通知、恢复队列或加载本机任务          | B 不能访问或发送 A 的内容；A 的迟到结果只关联 A 上下文，待 A 重新验证后查询恢复                | ✅   |
 
-验收证据：IndexedDB 单元验证用户/团队/应用/任务的物理隔离、并发写入和持久化锁；controller 验证账号切换及迟到请求；三端浏览器验证双团队切换后各自草稿恢复、跨团队 API 拒绝、预览确认导入且原匿名库和共享头保持。 详见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。✅ 表示已有本地验收证据；⚠️ 表示仍缺外部环境证据，均不等同于故事已合入或已部署。
+验收证据：协作包单元 `src/client/team-database.spec.ts` 验证按用户 × 团队 × 应用分库、以别的身份打开已绑定的团队库被拒（#3、#5、#7）；`task-ledger.spec.ts` 验证按用户 × 团队 × 应用 × 任务存取、跨实例持久与锁定（#4、#5）；`controller.spec.ts` 验证账号切换及迟到请求（#7）；`import-anonymous.spec.ts` 与 `team-tasks.spec.ts`「按引用顺序把记录写进任务分支…（ADMIN-US-204 AC#2）」验证导入只进任务工作树（#2）；三端浏览器 `e2e/collaboration.spec.ts` 验证双团队切换后各自草稿恢复、跨团队 API 拒绝、预览确认导入且原本机数据和共享头保持（#1、#3、#6）。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
 
 ## 技术笔记
 
@@ -53,9 +53,9 @@ capabilities: [rxdb:US-203]
 
 ## 实现文件
 
-本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口（2026-11-18 起，ADMIN-US-221）：团队库按「用户 × 团队 × 应用」分库，见 `rxdb-admin-template/packages/collaboration/src/client/team-database.ts`、`task-ledger.ts`；匿名导入见 `src/client/import-anonymous.ts`；回归用例在 `e2e/collaboration.spec.ts`。
+本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口：团队库按「用户 × 团队 × 应用」分库，见 `rxdb-admin-template/packages/collaboration/src/client/team-database.ts`、`task-ledger.ts`；本机数据导入见 `src/client/import-anonymous.ts`；回归用例在 `e2e/collaboration.spec.ts`。
 
-验收记录与未关闭边界见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。AC 全部通过，硬依赖 ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上验收关闭，故事标 `Done`。
+首版实现与验收的历史记录见 [协作实现与验收记录](../../plans/collaboration-implementation.md)；现行实现边界见[协作包 README](../../../packages/collaboration/README.md)。
 
 ## References
 

@@ -5,9 +5,10 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, space, search, dashboard, command-palette, collaboration]
-dependsOn: [ADMIN-US-226, ADMIN-US-227, ADMIN-US-238, ADMIN-US-242, ADMIN-US-250, ADMIN-US-256, ADMIN-US-265]
+dependsOn:
+  [ADMIN-US-226, ADMIN-US-227, ADMIN-US-231, ADMIN-US-238, ADMIN-US-242, ADMIN-US-250, ADMIN-US-256, ADMIN-US-265]
 capabilities: [rxdb:US-306, rxdb:US-702]
 ---
 
@@ -18,6 +19,15 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 **作为** 团队空间的成员（含只读成员）
 **我想要** 在团队空间里搜索记录、看一页概览、用命令面板跳转，范围就是我正在看的这个空间和这条分支
 **以便** 团队数据和本机数据一样好找，不会搜到别的空间、本机数据或上一条分支的内容
+
+## 解锁条件
+
+价值待证（根 [CONVENTIONS「价值待证」](../../../../requirements/CONVENTIONS.md#价值待证)）：产品尚未上线，团队空间还没有真实用户，写不出今天踩得到的症状；留在 Backlog，阶段 2 之后的试用验证点之前不排期（[计划](../../plans/sync-workbench-redesign-tasks.md#阶段-2同步中心与出错路径)）。出现以下任一信号即可提请解锁：
+
+- 试用中团队空间的用户反馈找不到记录、需要概览或命令面板跳转；
+- 决定执行 [ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md) 的步骤二（工作台库下线以本故事交付为开工条件）。
+
+解锁之后仍以 ADMIN-US-226 的 V8 通过为开工前提。
 
 ## 背景
 
@@ -43,7 +53,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 
 - 跨空间或跨分支搜索：不在本轮。
 - 搜索云端尚未拉取的内容或同事的分支：不做，搜索只读本机。
-- 空间概览里的操作级「最近活动」：不提供。主干的变化在历史页（[ADMIN-US-258](ADMIN-US-258-version-history-compare-restore.md)），本机推拉记录在同步中心（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）。
+- 空间概览里的操作级「最近活动」：不提供，个人空间的概览同一口径。主干的变化在历史页（[ADMIN-US-258](ADMIN-US-258-version-history-compare-restore.md)），本机推拉记录在同步中心（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）。阶段 8 工作台库下线之后，旧验收里断言概览最近活动的用例在旧验收对照表里登记去向（计划阶段 8 出口）。
 - 搜索结果行直接打开某条记录：不在本轮；搜索页的结果今天不可点，团队空间里保持一致。
 - 命令面板里的拉取、推送等同步命令：不在本故事，入口在顶栏（[ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)）。
 - 空间路由、空间切换与实体页本身：[ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-238](ADMIN-US-238-team-space-entity-pages.md)。
@@ -55,8 +65,8 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 ### 前置的平台能力
 
 - 已有，直接使用：全文搜索插件与三端同名的 `useSearch`（[US-702](../../../../requirements/stories/future/US-702-full-text-search.md)），装到已有库时对存量数据回填；后台外壳的命令面板来源注册 `palette.registerSource()` 与菜单来源；工作树与版本操作（[US-306](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)）。
-- 没有：启用了版本能力的库同时装搜索，切分支、导入、放弃修改之后索引与查询是否跟随的验收。由 ADMIN-US-226 在根需求立项并在 V8 验证，结论为不通过时本故事保持 Blocked。
-- 与 AC#6 有出入：搜索插件的安装与存量回填在 `connect()` 之内完成（`RxDB.connect()` 等待 `#await_plugin_installs()`），回填期间空间库连不上，安装失败时这次连接回滚。AC#6 要求的「建立失败时实体页照常可用」平台不提供，做法见技术笔记；这条做法的前提由 ADMIN-US-226 随 V8 的补充观测验证，不通过时本故事同样保持 Blocked。
+- 没有：启用了版本能力的库同时装搜索，切分支、导入、放弃修改之后索引与查询是否跟随的验收。由 ADMIN-US-226 在根需求立项并在 V8 验证，结论为不通过时本故事标为 Blocked；结论出来之前保持 Backlog。
+- 与 AC#6 有出入：搜索插件的安装与存量回填在 `connect()` 之内完成（`RxDB.connect()` 等待 `#await_plugin_installs()`），回填期间空间库连不上，安装失败时这次连接回滚。AC#6 要求的「建立失败时实体页照常可用」平台不提供，做法见技术笔记；这条做法的前提由 ADMIN-US-226 随 V8 的补充观测验证，不通过时本故事同样标为 Blocked。
 
 ## 验收标准
 
@@ -81,7 +91,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 **前提与阻塞**
 
 - 开工前提是 ADMIN-US-226 V8 的搜索部分通过。不通过或还没有结论时，除背景所写的侧栏不出现两项之外：对应的两条空间路由不注册（由 ADMIN-US-237 的路由表保证），命令面板在空间内不出现数据记录分组。
-- V8 的补充观测同样是开工前提：部分实体已建好全文索引时，不装搜索插件打开空间库、再带插件重开，两次都不报错（做法见下文「空间库装搜索」）。不通过时 AC#6 的失败分支没有出路，本故事保持 Blocked，侧栏、路由与命令面板同上一条，[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md) 的步骤二随之不执行（计划「待产品负责人确认的决策 · 实施口径」里 V8 补充观测的一行）。同一组补充观测里的回填耗时与索引体积按下文处理。
+- V8 的补充观测同样是开工前提：部分实体已建好全文索引时，不装搜索插件打开空间库、再带插件重开，两次都不报错（做法见下文「空间库装搜索」）。不通过时 AC#6 的失败分支没有出路，本故事标为 Blocked，侧栏、路由与命令面板同上一条，[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md) 的步骤二随之不执行（计划「待产品负责人确认的决策 · 实施口径」里 V8 补充观测的一行）。同一组补充观测里的回填耗时与索引体积按下文处理。
 - V8 同时验证活动索引。本故事不给空间库装 `workbenchActivityIndex`，V8 的活动索引部分不是本故事的前提。
 
 **空间库装搜索**
@@ -89,7 +99,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 - 三端 `rxdb/team-database.ts` 的 `createTeamDatabase()` 今天是 `new RxDB(teamDatabaseOptions(...)).use(rxDBPluginHistory).adapter(...)`。加上 `.use(rxDBPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 })`，参数与 `setup_rxdb.ts` 相同。working-tree 仍由协作包在连接前装上（`openTeamDatabase()`）；插件的登记先后是否有要求，按搜索插件的 `install-order.spec.ts` 核对。
 - 同步改两处约定：`packages/collaboration/src/client/team-database.ts` 里 `TeamDatabaseFactory` 的注释（现写「工厂自己要装上 history」），与三端 `team-database.spec.ts`。
 - 已有本机副本：平台的能力守卫（`packages/rxdb/src/system/capability-watermark.ts` 的 `assertClaimedCapabilities()`）只拒绝「库里登记过、本次没装」的能力，给已有的库新增插件不受它限制；搜索插件也不写能力水位行。搜索插件对已有表做存量回填，但回填在 `install()` 里、而 `RxDB.connect()` 要等全部插件装完（`packages/rxdb/src/RxDB.ts` 的 `#await_plugin_installs()`）：回填期间空间库连不上，实体页与搜索一起等；安装失败时连接回滚并抛出原始错误。`RxDBPluginSearch.ready` 只是可选的等待点，不改变这一点。
-- 因此 AC#6 分两半落：建立期间由空间的进入页（ADMIN-US-237 的载入状态）写明正在为搜索建立索引，不出现空白页；建立失败时，产品捕获这次由搜索安装引起的连接失败，改为不装搜索插件重新打开空间库，实体页、概览与同步照常，搜索页写明搜索暂不可用并给出重试（重试即带搜索插件重开）。这条做法的前提（部分实体已建好全文索引时，不装插件打开、再带插件重开都不报错）与 1 万条记录的回填耗时、索引占用的本机体积，都由 ADMIN-US-226 随 V8 的补充观测给出结论。前提不成立时 AC#6 的失败分支没有出路，本故事保持 Blocked；耗时不可接受时按计划缺口表的「搜索存量回填阻塞连接」（ADMIN-US-226 立项表的第 22 行，条件立项）在根需求立平台故事，平台交付后改为后台建立。
+- 因此 AC#6 分两半落：建立期间由空间的进入页（ADMIN-US-237 的载入状态）写明正在为搜索建立索引，不出现空白页；建立失败时，产品捕获这次由搜索安装引起的连接失败，改为不装搜索插件重新打开空间库，实体页、概览与同步照常，搜索页写明搜索暂不可用并给出重试（重试即带搜索插件重开）。这条做法的前提（部分实体已建好全文索引时，不装插件打开、再带插件重开都不报错）与 1 万条记录的回填耗时、索引占用的本机体积，都由 ADMIN-US-226 随 V8 的补充观测给出结论。前提不成立时 AC#6 的失败分支没有出路，本故事标为 Blocked；耗时不可接受时按计划缺口表的「搜索存量回填阻塞连接」（ADMIN-US-226 立项表的第 22 行，条件立项）在根需求立平台故事，平台交付后改为后台建立。
 - 存储组合不变：sqlite-wasm 主线程加 IndexedDB（`vfs: 'idb'`），与本机数据库相同，FTS5 可用（D-03）。
 - 插件集合变了，两处要跟上：可写检出位的表集指纹并入了各插件建表集钩子的指纹（`packages/rxdb/src/RxDB.ts` 的 `worktreeTableSetFingerprint()`，搜索插件有这个钩子），已有工作树在升级后下次挂上时按新结构整套重建并补建索引，分支上的修改从变更日志重放回来；[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 的恢复目标要装同一组插件，全文索引的影子表是否随归档恢复由 V9 的补充项核对。本故事的集成用例覆盖第一处：升级前已有一个带未推送修改的工作树，升级后挂上成功、修改不丢、可搜到。
 
@@ -159,6 +169,7 @@ capabilities: [rxdb:US-306, rxdb:US-702]
 - 前置：[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（同步状态四项的来源）、[ADMIN-US-242 按角色显隐](ADMIN-US-242-role-based-visibility.md)（功能权限表）、[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（AC#2 的另一个标签页）、[ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](ADMIN-US-256-update-branch-local-or-unreviewed.md)（AC#2 的更新分支）、[ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)（待我审核数）
 - 前提验证：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V1、V8，缺口 6 与缺口 22）
 - 以本故事为开工条件：[ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)（步骤二）
-- 相关：[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)、[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-246 实体接入空间](ADMIN-US-246-entity-space-declaration-schema-rollout.md)、[ADMIN-US-258 版本历史、对比与恢复](ADMIN-US-258-version-history-compare-restore.md)、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)、[ADMIN-US-268 备份恢复与云端对账](ADMIN-US-268-backup-restore-cloud-reconcile.md)
+- 前置：[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)（AC#3 点开的待推送与待拉取清单）
+- 相关：[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-246 实体接入空间](ADMIN-US-246-entity-space-declaration-schema-rollout.md)、[ADMIN-US-258 版本历史、对比与恢复](ADMIN-US-258-version-history-compare-restore.md)、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)、[ADMIN-US-268 备份恢复与云端对账](ADMIN-US-268-backup-restore-cloud-reconcile.md)
 - 本机数据的同类能力：[ADMIN-US-101 示例实体替换与元数据贯通](../domain/ADMIN-US-101-replace-sample-domain.md)（搜索与命令面板从实体元数据派生）
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)、[US-702 全文搜索](../../../../requirements/stories/future/US-702-full-text-search.md)

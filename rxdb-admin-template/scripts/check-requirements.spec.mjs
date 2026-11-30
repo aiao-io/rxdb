@@ -248,6 +248,22 @@ test('In Review 且 AC 全 ✅ 但硬依赖尚未 Done 时放行：等的是依�
   assert.match(closed.errors.join('\n'), /ADMIN-US-001-first\.md: In Review 故事的 AC 已全部 ✅/);
 });
 
+// 史诗还没开工时，被平台缺口或技术验证挡住的故事要能在状态总览里显示为 Blocked；已开始的故事仍不许留在 Backlog 史诗下。
+const BACKLOG_EPIC_STARTED = /epic Backlog 仍有已开始故事/;
+
+test('Backlog 史诗容纳 Blocked 故事，但仍阻断已开始的故事', async t => {
+  const options = await fixture(t);
+  await options.edit(EPIC, text => text.replace('status: In Progress', 'status: Backlog'));
+  await options.edit(FIRST, text => text.replace('status: Done', 'status: Backlog').replace('✅', '⬜'));
+  await options.edit(SECOND, text => text.replace('status: Backlog', 'status: Blocked'));
+  const { errors } = await checkRequirements(options);
+  assert.doesNotMatch(errors.join('\n'), BACKLOG_EPIC_STARTED);
+
+  await options.edit(SECOND, text => text.replace('status: Blocked', 'status: In Progress'));
+  const started = await checkRequirements(options);
+  assert.match(started.errors.join('\n'), BACKLOG_EPIC_STARTED);
+});
+
 test('忽略模板占位链接和代码里的字面链接，验证中文标题与重复标题锚点', async t => {
   const options = await fixture(t);
   await options.put('stories/story.template.md', '---\nid: ADMIN-US-XXX\n---\n[模板](missing.md)\n');

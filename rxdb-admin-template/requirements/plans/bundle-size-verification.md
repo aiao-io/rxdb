@@ -1,6 +1,6 @@
 # 三端构建体积与后端懒加载验收
 
-记录日期：2026-11-16。覆盖 T05，基线 `b52320402`。前后使用相同 production 构建与 source map / manifest / stats 配置。原始文件名与数值见 [产物记录](evidence/bundle-size-2026-11-16.json)。
+记录日期：2026-11-16。覆盖 T05，基线 `b52320402`（该提交已不在当前仓库历史里，「前」侧数值只能以产物记录为准，不能复测；「后」侧没有记录被测提交）。前后使用相同 production 构建与 source map / manifest / stats 配置。原始文件名与数值见 [产物记录](evidence/bundle-size-2026-11-16.json)。
 
 ## 首屏成本
 
@@ -12,7 +12,9 @@
 | react   |        1,074,605 → 835,947 |   338,601 → 264,791 | 72.1 KiB（21.8%） |
 | vue     |          864,673 → 625,834 |   281,759 → 207,422 | 72.6 KiB（26.4%） |
 
-三端 CSS 未因本轮逻辑优化减少：React 186,810 bytes、Vue 185,951 bytes、Angular 427,920 bytes。数据库名、存储前缀与 IndexedDB VFS 保持原配置；Angular 的 WASM URL 仍由宿主 base URI 解析。
+三端 CSS 未因本轮逻辑优化减少：React 186,810 bytes、Vue 185,951 bytes、Angular 427,920 bytes（只记了优化后的值，没有进入产物记录，前值也没有记录，这一句无法由 JSON 核对）。
+
+同日 [产品需求迁移验收](product-requirements-verification.md) 的 `lazyBackendAudit`（[摘要](evidence/product-requirements-2026-11-16.json)）给出的首屏原始字节与上表「后」侧相同，gzip 却是 Angular 315,606、Vue 207,432（上表 315,605、207,422），React 相同；差异来源（构建或压缩参数）当时没有记录，体积结论以上表为准。数据库名、存储前缀与 IndexedDB VFS 保持原配置；Angular 的 WASM URL 仍由宿主 base URI 解析。
 
 ## Dashboard 与主要依赖
 

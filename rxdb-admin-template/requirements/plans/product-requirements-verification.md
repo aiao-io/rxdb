@@ -1,6 +1,6 @@
 # 产品目录与需求迁移验收
 
-日期：2026-11-16。对应 [ADMIN-US-004](../stories/platform/ADMIN-US-004-product-requirements.md)。故事保持 In Review，待统一评审与合并。
+日期：2026-11-16。对应 [ADMIN-US-004](../stories/platform/ADMIN-US-004-product-requirements.md)，故事状态以 YAML 为准。
 
 按仓库 [应用级需求与项目治理办法](../../../requirements/application-governance.md) 的多应用产品结构组织：三端应用及三个 E2E 的源码均位于 `rxdb-admin-template/apps/`，完整产品需求位于产品 `requirements/`，门禁脚本位于产品 `scripts/`。只使用仓库现有 Nx workspace，成员保留原 Nx 项目名。
 
@@ -32,7 +32,7 @@ Nx root/sourceRoot、TypeScript 引用、Angular rootDir、Vite/Vitest 配置、
 
 | 检查                     | 本地结果                                                                           |
 | ------------------------ | ---------------------------------------------------------------------------------- |
-| 产品需求结构校验         | 通过，2/22 已交付；新增迁移故事保持 In Review                                      |
+| 产品需求结构校验         | 通过，当日统计 2/22 已交付                                                         |
 | 产品门禁回归             | 56/56 通过                                                                         |
 | 根安装检查回归           | 10/10 通过，包含嵌套产品应用的 shim 清理和未构建包时加载 Vite 配置                 |
 | 三端应用测试             | React 72/72；Angular 69/69；Vue 69/69                                              |
@@ -46,7 +46,7 @@ Nx root/sourceRoot、TypeScript 引用、Angular rootDir、Vite/Vitest 配置、
 | 根需求一致性             | 通过；既有 board-v2 研究文档过程叙事提示不阻断                                     |
 | 需求、目录与 Nx 接线快照 | [证据摘要](evidence/product-requirements-2026-11-16.json)                          |
 
-首次使用两个 workers 执行时，Angular 和 Vue 各 104 条通过，React 102 条通过、2 条失败：2048px 下操作列宽度断言和恢复后编辑文本断言。两条用例单独串行复跑 2/2 通过，随后完整 React 串行复验 104/104 通过；本轮未修改业务源码或共享 E2E 场景。相关日志为 `/tmp/admin-product-root-e2e.log`、`/tmp/admin-product-root-react-e2e-retry.log`、`/tmp/admin-product-root-react-e2e-final.log`。
+首次使用两个 workers 执行时，Angular 和 Vue 各 104 条通过，React 102 条通过、2 条失败：`entity-table-layout.spec.ts`「滚动到最右端后，更新时间列能缩小和放大（2048px）」与 `i18n.spec.ts`「首页切换语言并刷新后仍可向空工作台恢复备份」（与[证据摘要](evidence/product-requirements-2026-11-16.json)的 `verification.e2e.initialRun.failures` 一致）。两条用例单独串行复跑 2/2 通过，随后完整 React 串行复验 104/104 通过；本轮未修改业务源码或共享 E2E 场景。104 条比同日 [Dashboard 验收记录](nexus-dashboard-verification.md)的 99 条多 5 条，与迁移提交 `49b6abfe` 里 `entity-table-layout.spec.ts` 的用例数相同；Dashboard 记录核对的提交已不在当前仓库历史里，无法逐条对照。相关日志为 `/tmp/admin-product-root-e2e.log`、`/tmp/admin-product-root-react-e2e-retry.log`、`/tmp/admin-product-root-react-e2e-final.log`。
 
 ## 复验命令
 
@@ -64,4 +64,4 @@ NX_NO_CLOUD=true pnpm nx run-many -t test -p rxdb-admin-template-angular rxdb-ad
 NX_NO_CLOUD=true pnpm nx exec --projects=@aiao/source --excludeTaskDependencies --skipRemoteCache -- node scripts/audit/requirements-consistency.mjs --check
 ```
 
-本次证据覆盖产品目录、需求治理、Nx 接线和迁移后的现有浏览器行为。认证、同步、数据 PR 和服务端合并仍按其 Backlog 故事推进；原有 21 个故事的交付状态保持原样。
+本次证据覆盖产品目录、需求治理、Nx 接线和迁移后的现有浏览器行为。认证、同步、数据 PR 和服务端合并不在本记录范围；迁移没有改动原有 21 个故事的交付状态。

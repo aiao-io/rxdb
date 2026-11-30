@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-004
 created: 2026-11-17
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, collaboration, deployment, operations, supabase]
 dependsOn: [ADMIN-US-218, ADMIN-US-219, ADMIN-US-220]
 capabilities: []
@@ -32,20 +32,20 @@ capabilities: []
 ### Out of Scope
 
 - OAuth、企业 SSO、计费、多区域部署和自动扩缩容。
-- 新的协作产品能力；本故事只部署和守护 ADMIN-US-201～216 已定义的行为。
+- 新的协作产品能力；本故事守护已交付协作故事的部署形态与迁移。
 
 ## 验收标准
 
-| #   | 前置条件                               | 操作                                                   | 预期结果                                                                                 | 状态 |
-| --- | -------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ---- |
-| 1   | 干净的 Supabase 项目                   | 连续执行两次产品迁移                                   | 第二次不报错、不产生变更；表、RLS、授权与 Realtime publication 与仓库迁移一致            | ✅   |
-| 2   | 部署流水线已配置                       | 发布到 staging 或 production                           | 先执行迁移，再发布协作 API 与三端产物；任一步失败即停止发布，线上保留上一版本            | ✅   |
-| 3   | 构建产物与部署配置                     | 运行密钥扫描并检查部署环境变量                         | 前端产物与仓库不含 service role key、数据库连接串等 secret；服务端 secret 只来自部署环境 | ✅   |
-| 4   | staging 已配置邮件服务与验证码模板     | 用真实邮箱请求并使用验证码；另取一码等其自然过期再提交 | 真实邮箱收到验证码并完成登录；过期验证码被拒绝且可重新请求                               | ✅   |
-| 5   | staging 部署完成                       | 对部署地址运行三端协作 E2E 与 RLS 验收                 | 全部通过，结果与该次发布记录关联                                                         | ✅   |
-| 6   | 工作区累积了预设规模的回执、审计与通知 | 执行普通命令并读取团队快照                             | 单次命令耗时与快照体积在预算内；保留期内的幂等重试仍返回原结果；审计按策略归档且仍可查询 | ✅   |
-| 7   | 协作 API 运行中                        | 访问健康检查，并人为触发一次未处理错误                 | 健康检查反映数据库与 Auth 可用性；错误进入监控，记录中不含 token、验证码或受邀邮箱       | ✅   |
-| 8   | 新版本发布后发现回归                   | 按回滚预案操作                                         | 应用回到上一版本；已执行迁移有对应的回滚或前向修复说明，共享数据不丢失                   | ✅   |
+| #   | 前置条件                                                   | 操作                                                   | 预期结果                                                                                               | 状态 |
+| --- | ---------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ---- |
+| 1   | 干净的 Supabase 项目                                       | 连续执行两次产品迁移                                   | 第二次不报错、不产生变更；表、RLS、授权与 Realtime publication 与仓库迁移一致                          | ✅   |
+| 2   | 部署流水线已配置                                           | 发布到 staging 或 production                           | 先执行迁移，再发布协作 API 与三端产物；任一步失败即停止发布，线上保留上一版本                          | ✅   |
+| 3   | 构建产物与部署配置                                         | 运行密钥扫描并检查部署环境变量                         | 前端产物与仓库不含 service role key、数据库连接串等 secret；服务端 secret 只来自部署环境               | ✅   |
+| 4   | staging 已配置邮件服务与验证码模板                         | 用真实邮箱请求并使用验证码；另取一码等其自然过期再提交 | 真实邮箱收到验证码并完成登录；过期验证码被拒绝且可重新请求                                             | ✅   |
+| 5   | staging 部署完成                                           | 对部署地址运行三端协作 E2E 与 RLS 验收                 | 全部通过，结果与该次发布记录关联                                                                       | ✅   |
+| 6   | 工作区累积回执 2 万（另有过期 5 千）、审计 5 万、通知 1 万 | 执行普通命令并读取团队快照                             | 普通命令服务端 p95 ≤ 50 ms，团队快照 ≤ 50 KB；保留期内的幂等重试仍返回原结果；审计按策略归档且仍可查询 | ✅   |
+| 7   | 协作 API 运行中                                            | 访问健康检查，并人为触发一次未处理错误                 | 健康检查反映数据库与 Auth 可用性；错误进入监控，记录中不含 token、验证码或受邀邮箱                     | ✅   |
+| 8   | 新版本发布后发现回归                                       | 按回滚预案操作                                         | 应用回到上一版本；已执行迁移有对应的回滚或前向修复说明，共享数据不丢失                                 | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -53,29 +53,24 @@ capabilities: []
 
 - AC#1：`rxdb-admin-template:migration-check` 在干净栈上连续两次执行产品迁移，第二次不报错；整库与产品结构导出逐字节相同，目录快照（RLS、策略、授权、publication、专用角色与产品函数，含 `public.rxdb_caller_grants()`）与数据摘要都不变，产品表全部开着 RLS、都不在 publication 里。
 - AC#2：`deploy-local` 按八步发布（迁移 → 专用角色口令 → 函数 → 初始化 → 三端构建 → 发布目录 → 健康检查 → 原子切换），每次发布有 release ID 与逐步记录；`failure-drill` 依次在第 1～8 步注入失败，每次都停在失败处、补偿成功，函数与三端仍是上一版。
-- AC#3：`env-check` 与 `secrets-check` 对发布出去的三端产物、仓库文件与各容器环境逐字节查密钥原值与规则，零命中；服务端密钥只在需要它的容器里，三端下发的公开配置只有地址与 anon key。
+- AC#3：`env-check` 与 `secrets-check` 对发布出去的三端产物、仓库文件与各容器环境逐字节查密钥原值与规则，零命中；服务端密钥只在需要它的容器里，三端下发的公开配置只有地址与 anon key。仓库侧的密钥扫描门禁是 `pnpm nx run rxdb-admin-template:secrets-check`（先构建三端，再扫产品根被跟踪的文件与三端产物）。规则：服务端角色 JWT、`sb_secret_` 密钥、带密码的数据库连接串、PEM 私钥；产物里另禁服务端变量名（出现即说明服务端模块被打进前端包）；报告只带打码前缀。规则用例在 `secrets-test`，并入产品根 `test`。
 - AC#4：`e2e-local -- --otp 20`：GoTrue 经 SMTP 按产品模板把验证码发到预演栈的收件服务，三端各用它登录成功；有效期配成 20 秒，到期之后提交被拒、重新请求的码可用。
 - AC#5：`e2e-local` 对部署地址跑三端协作 e2e 与 PostgREST / Realtime 层的 RLS 矩阵，全部通过，结果与发布 ID 一起记进 `.state/acceptance.jsonl`（证据里的 `ac5-e2e.json`）。
 - AC#6：`retention-check`：回执 2 万（另有过期 5 千）、审计 5 万、通知 1 万的规模下，普通命令服务端 p95 在 50 ms 预算内，团队页约 10 KB（预算 50 KB）；保留期内的重试返回原结果，过期后按新请求裁决；审计按策略归档后全部逐页可查。
 - AC#7：`monitor-drill`：健康检查反映数据库与 Auth 的可用性（停连接池、停 Auth 分别 503，恢复后 200）；人为触发的未处理错误回 500，进入错误收集器与函数日志，令牌、验证码与受邀邮箱都已脱敏。
 - AC#8：`rollback-drill`：在 A 上合并 → 发布 B 并合并 → 回滚到 A，函数与三端回到 A，共享数据与回滚前相同，回滚后继续写入成功，三端冒烟通过；每个迁移的回滚与前向修复办法登记在 `deploy/migrations.json`，新增迁移不登记则 `deploy-test` 不通过。
 
-首轮预演（2026-11-18，`deploy/evidence/local-preview-2026-11-18/`）查出并修了三处：迁移重跑后 `admin_private` 的授权顺序会变（改为先收回再授予）、过期验证码在登录页显示 GoTrue 的英文原文（按错误码映射到协作词条）、归档视图分页的读取量随审计总量线性增长（冷热两表各自限量后合并）。
+预演守着的三项约束：迁移对 `admin_private` 先收回再授予，重跑后授权顺序不变；过期验证码在登录页按错误码映射到协作词条，不显示 GoTrue 的英文原文；归档视图分页时冷热两表各自限量后合并，读取量不随审计总量线性增长。
 
-上云时按部署手册「上线前在真实环境要做的事」逐项复验：托管的 SMTP 与发件域名、Supavisor 与 TLS、静态托管的改写与回退、监控告警、备份与 PITR、托管函数的冷启动与 CPU 计量。这些不是本故事的关闭条件（D-12 第 3 条）。
-
-部署前准备（不构成验收证据）：
-
-- AC#3：2026-11-17 新增密钥扫描门禁 `pnpm nx run rxdb-admin-template:secrets-check`（先构建三端，再扫产品根被跟踪的文件与三端产物）。规则：服务端角色 JWT、`sb_secret_` 密钥、带密码的数据库连接串、PEM 私钥；产物里另禁服务端变量名（出现即说明服务端模块被打进前端包）；报告只带打码前缀。规则用例 7 条（`secrets-test`，并入产品根 `test`）。真实发布流水线接入与部署环境变量核对仍待完成。
+上云时按部署手册「上线前在真实环境要做的事」逐项复验：托管的 SMTP 与发件域名、Supavisor 与 TLS、静态托管的改写与回退、监控告警、备份与 PITR、托管函数的冷启动与 CPU 计量。这次复验由 [ADMIN-US-270](ADMIN-US-270-hosted-supabase-reverification.md) 承载，不是本故事的关闭条件（D-12 第 3 条）。
 
 ## 技术笔记
 
 - 本故事排在协作后端收敛之后（[D-09](../../decisions.md#d-09协作后端收敛方向)）：差量提交、拆表与有界命令成本由 [ADMIN-US-218](ADMIN-US-218-delta-commits-bounded-cost.md) 交付，RLS 读取、Broadcast、Presence 与本地 JWT 校验由 [ADMIN-US-219](ADMIN-US-219-supabase-native-read-realtime.md) 交付，只部署 Supabase 的形态由 [ADMIN-US-220](ADMIN-US-220-supabase-only-deployment.md) 交付。本故事在部署环境中验证它们的预算与保留策略（AC#6），不再在首版整行 JSONB 上治理状态增长。
 - 审计查询入口落地时，同步补 `(team_id, app_id, created_at)` 等对应索引，避免按时间范围全表扫描。
 - 命令入口已对请求头与请求体接收设置超时（10 秒 / 60 秒），慢速客户端无法长期占用连接；连接上限、限流与 TLS 由部署环境负责。
-- 测试 fixture 当前把工作区版本与成员投影同步到隔离 Supabase CI 数据库以覆盖 Realtime；正式部署必须让 `ADMIN_DATABASE_URL` 指向同一 Supabase 项目数据库（见 [协作实现与验收记录](../../plans/collaboration-implementation.md#测试环境与部署差异)）。
-- 本故事完成后，ADMIN-US-201～216 才具备「合入并在真实环境验收」的关闭条件。
-- 前置故事留下的部署事项（2026-11-18 汇总）：
+- 协作 e2e 每次经 `packages/collaboration/scripts/e2e-own-stack.sh` 起一个一次性的隔离 Supabase 栈，`scripts/browser-server.mjs` 直连该栈的数据库（见[协作包 README](../../../packages/collaboration/README.md)）；正式部署必须让 `ADMIN_DATABASE_URL` 指向同一 Supabase 项目数据库。
+- 部署事项：
   - 部署顺序见协作包 README「只部署 Supabase」：迁移 → 用 `nx run admin-collaboration:service-role` 设专用角色口令 → `build-edge` 后 `supabase functions deploy admin-collaboration --no-verify-jwt` → 设函数密钥（`ADMIN_DATABASE_URL` 经 Supavisor 6543 端口、`ADMIN_JWKS_URL`、`ADMIN_JWT_ISSUER`、`ADMIN_ALLOWED_ORIGINS`）→ `bootstrap`（读 `ADMIN_OWNER_DATABASE_URL`）→ 三端静态站点把 `/collaboration-api/*` 改写到函数地址。
   - 身份：在项目上启用非对称 JWT 签名密钥；access token 有效期缩短到 10～15 分钟。
   - PostgREST `db-max-rows` 设为 ≥ 500；评估开启 Realtime「只允许私有频道」；监控 `realtime.send` 的 WARNING（它不抛错，靠跳号补齐兜底），确认 `realtime.messages` 的分区清理。

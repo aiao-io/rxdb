@@ -2,7 +2,7 @@
 
 本手册对应 [ADMIN-US-217](../requirements/stories/collaboration/ADMIN-US-217-production-deployment-operations.md)：迁移、协作命令入口（Supabase Edge Function）与三端静态产物的发布、回滚、监控、审计归档与密钥管理。
 
-目前的全部证据来自**本机 Docker 上的本地预演栈**（`deploy/local/`，一套完整的自托管 Supabase，按生产步骤部署）。它们一律标 ⚠️：故事要求证据来自真实部署环境，上线前要在真实的 staging / production 上按本手册复验（见文末「上线前在真实环境要做的事」）。命令入口本身的行为（命令契约、身份、权限、Realtime）见[协作包 README](../packages/collaboration/README.md)。
+目前的全部证据来自**本机 Docker 上的本地预演栈**（`deploy/local/`，一套完整的自托管 Supabase，按生产步骤部署）。按 [D-12](../requirements/decisions.md#d-12验收环境用本地自托管-supabase)，这些结果就是 ADMIN-US-217 等故事的验收证据；第一次部署到托管 Supabase 时，按文末「上线前在真实环境要做的事」逐项复验，由 [ADMIN-US-270](../requirements/stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载。命令入口本身的行为（命令契约、身份、权限、Realtime）见[协作包 README](../packages/collaboration/README.md)。
 
 ## 1. 本地预演栈
 
@@ -206,7 +206,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
 `pnpm nx run rxdb-admin-template:collect-evidence` 把 `.state/` 里各项最近一次的结果写成可以入库的 JSON（每个 AC 一份），写完逐字节搜 `.env.local` 里的每个密钥，出现任何一个就删掉输出并报错。
 
-### 本地预演证据（2026-11-18，⚠️ 不能替代真实环境）
+### 本地预演证据（2026-11-18）
 
 文件在 [`evidence/local-preview-2026-11-18/`](evidence/local-preview-2026-11-18/)。发布：A `r20261118-065714-121bbf2`、B `r20261118-075128-3ab4041`、最终 C `r20261118-080053-3ab4041`（B、C 的发布记录里 `git.platformChanges` 为空：构建时平台包没有未提交的改动；A 发布时还没有记录这一项）。
 
@@ -221,7 +221,7 @@ pnpm nx run rxdb-admin-template:migration-check
 | 7   | 健康检查 200（直连与经三端改写）；停连接池、停 Auth 分别报 503 与对应组件，恢复后 200；人为触发的未处理错误回 500 `internal`，收集器与函数日志各一条报告，邮箱、6 位数字与令牌都已替换，任何地方不含 access token、验证码、受邀邮箱与密钥原值                                                    |
 | 8   | A 上合并一条 → 发布 B 并合并第二条 → 回滚到 A：函数与三端回到 A，共享头、修订号、审计总数与共享记录与回滚前完全相同，在 A 上合并第三条成功，三端浏览器冒烟 3/3                                                                                                                                   |
 
-### 本地预演复验（2026-11-29，⚠️ 不能替代真实环境）
+### 本地预演复验（2026-11-29）
 
 文件在 [`evidence/local-preview-2026-11-29/`](evidence/local-preview-2026-11-29/)。从零建栈（没有数据卷与 `.state/`），复验 11-18 之后合入的 ADMIN-US-221～224，含新迁移 `202611290001_rxdb_caller_grants.sql`。发布：A `r20261129-062347-de83d51`，回滚演练里的 B `r20261129-063901-de83d51`。
 

@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADMIN-EPIC-005
 created: 2026-11-28
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, auth, session, supabase, platform]
 dependsOn: [ADMIN-US-201, ADMIN-US-222]
 capabilities: [rxdb:US-237]
@@ -21,18 +21,17 @@ capabilities: [rxdb:US-237]
 
 ## 背景
 
-- 现状：协作包 `AuthSession`（`packages/collaboration/src/client/session.ts`）。`authSession(base)` 单例经 `GET /collaboration-api/config` 取公开配置并延迟加载 supabase-js；`signInWithOtp` / `verifyOtp` 登录；在线时 `getUser()` 必须是已验证邮箱，之后在本机记下 `{ user, expiresAt }`；离线只信未过期的那份（`restoreGrant()`）；`BroadcastChannel('admin-collaboration-session')` 把退出广播给其他标签页；`guardLogout()` 让未保存的输入拦住退出。三端路由守卫（`shell/auth-gate.ts`）与外壳账号菜单都订阅它。
-- 平台 [US-237](../../../../requirements/stories/adapter/US-237-supabase-session-layer.md)（Done）交付了同一组能力的框架无关实现：`@aiao/rxdb-adapter-supabase/session` 的 `SupabaseSession`，dev-rxdb-supabase 已改用。与协作包 `AuthSession` 的口径差别：本机身份记录是 `{ version, user: { id, email, anonymous }, expiresAt }`，键为 `rxdb-supabase-session:<scope>:identity`（可用 `storageKey` 改前缀）；登录方式由应用给（`signIn(auth => auth.verifyOtp(...))`），`requireConfirmedEmail` 对应「必须是已验证邮箱」；连不上 Auth 按离线处理，与 ADMIN-US-201 修正后的口径相同；公开配置仍由应用取来后交给构造参数。本故事把 Admin 接上去，行为以 [协作契约 C01](../../collaboration-contract.md#c01身份初始化与邀请) 与 [D-10](../../decisions.md#d-10全站登录与全局会话) 为准，方向见 [D-11](../../decisions.md#d-11supabase-接入走平台标准层)。
+- 协作包 `@rxdb-admin-template/collaboration/auth` 的 `AuthSession`（`packages/collaboration/src/client/session.ts`）是三端路由守卫（`shell/auth-gate.ts`）与外壳账号菜单共同订阅的全局会话。
+- 平台 [US-237](../../../../requirements/stories/adapter/US-237-supabase-session-layer.md)（Done）提供框架无关的会话层：`@aiao/rxdb-adapter-supabase/session` 的 `SupabaseSession`，dev-rxdb-supabase 与 Admin 都用它。本机身份记录是 `{ version, user: { id, email, anonymous }, expiresAt }`，键为 `<前缀>:<scope>:identity`（`storageKey` 设前缀）；登录方式由应用给（`signIn(auth => auth.verifyOtp(...))`），`requireConfirmedEmail` 对应「必须是已验证邮箱」；连不上 Auth 按离线处理，与 ADMIN-US-201 的口径相同；公开配置由应用取来后交给构造参数。行为以 [协作契约 C01](../../collaboration-contract.md#c01身份初始化与邀请) 与 [D-10](../../decisions.md#d-10全站登录与全局会话) 为准，方向见 [D-11](../../decisions.md#d-11supabase-接入走平台标准层)。
 
 ## 范围边界
 
 ### In Scope
 
 - 协作包 `@rxdb-admin-template/collaboration/auth` 的对外接口（路由守卫、账号菜单与团队协作所用的身份）改由平台会话层提供；删除协作包里自写的会话、本机身份缓存与跨标签页实现，不保留回退路径。
-- 公开配置仍由命令入口的 `/config` 提供（Supabase URL 与 anon / publishable key），交给会话层建客户端。
-- 本机工作台与团队库的库名、身份取自会话层，与 [ADMIN-US-222](ADMIN-US-222-identity-bound-local-databases.md) 同口径。
+- 本机工作台与团队库的库名、身份取自会话层，与 [ADMIN-US-222](ADMIN-US-222-identity-bound-local-databases.md) 同口径（按身份分库的验收见该故事 AC#1、AC#5）。
 - 一页一个 Supabase 客户端：协作读取（PostgREST / RPC）、Realtime 频道与（[ADMIN-US-224](ADMIN-US-224-team-database-standard-grants.md) 之后的）适配器都用它。
-- e2e 模拟认证服务（`apps/react-e2e/auth/e2e-auth-server.mjs`）继续可用；生产代码里没有跳过登录的开关。
+- e2e 模拟认证服务（`apps/react-e2e/auth/e2e-auth-server.mjs`）继续可用；生产代码里没有跳过登录的开关（D-10 第 5 条）。
 
 ### Out of Scope
 
@@ -50,21 +49,22 @@ capabilities: [rxdb:US-237]
 | 5   | 两个标签页                 | 在其中一个退出或切换账号          | 另一个随之锁定原上下文，迟到回执不进新账号视图；结果与 ADMIN-US-201 AC#7 一致 | ✅   |
 | 6   | 编辑界面有未保存的输入     | 退出账号                          | 被拦住并提示，与 ADMIN-US-205 AC#5 一致                                       | ✅   |
 | 7   | 页面运行中                 | 检查 Supabase 客户端与协作包源码  | 页面上只有一个客户端；协作包里不再有自写的建客户端、会话缓存与跨标签页广播    | ✅   |
-| 8   | 三端                       | 跑协作 e2e 与三端 app e2e         | 全部通过，用例断言不因改用平台而修改                                          | ✅   |
+| 8   | 三端                       | 跑协作 e2e 与三端 app e2e         | 全部通过；交付时一次性核对用例断言不因改用平台而修改                          | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（✅ 表示已有本地验收证据，不等同于已合入或已部署）：
+验收证据：
 
 - 实现：协作包 [`session.ts`](../../../packages/collaboration/src/client/session.ts) 的 `AuthSession` 改为平台会话层 `SupabaseSession` 之上的一层：建客户端、Auth 确认、本机身份记录、离线沿用、跨标签页退出与退出拦截都由平台提供；协作包只保留从命令入口取公开配置（离线用缓存的那份）、登录提示与 GoTrue 错误的产品词条，以及协作界面用的 `identity` / `change` 事件。平台为此补了快照的 `expiresAt`（C01 离线冷启动按它判定）与 `invalidate()`（命令入口判会话失效时不跑退出拦截），见平台 US-237 的技术笔记。
 - AC#1～#6：协作 e2e [`collaboration.spec.ts`](../../../packages/collaboration/e2e/collaboration.spec.ts) 全部通过，覆盖真实 `verifyOtp`、错误与重复使用的验证码、离线冷启动的有效与过期、退出与撤权锁定；三端 app e2e 全部通过（全站登录门禁、跨标签页退出、换号）。协作包单测：[`session.spec.ts`](../../../packages/collaboration/src/client/session.spec.ts)（初始化、验证码登录与错误词条、退出拦截、另一个页面退出、离线冷启动、离线时 supabase-js 恢复出的会话绕不过本机身份、会话自然过期、连不上 Auth、联网确认后派发 `identity`、命令入口判会话失效）与 [`controller.spec.ts`](../../../packages/collaboration/src/client/controller.spec.ts)（离线冷启动、锁定前存草稿与跨账号队列）。
 - AC#7：一页一个客户端，由平台会话层建；协作包的浏览器端（`src/client`）不再有 `createClient`、`onAuthStateChange`、`BroadcastChannel` 与本机身份缓存（剩下的 `createClient` 在服务端的初始化脚本里）。
 - AC#8：协作 e2e 与三端 app e2e 全部通过。断言没有改；改的只有测试里写死的本机身份记录键——协作 e2e 的 C01 冷启动用例与三端 e2e 的「首屏不知道是谁」用例原先直接改写 `admin-collaboration-grant:/collaboration-api`，现在改写平台会话层的 `admin-collaboration-session:/collaboration-api:identity`（记录里同样是 `user.id` 与 `expiresAt`）。协作包单测里同样只换了这个键；`session.spec.ts` 里「邮箱没有验证的账号不算登录」由初始化抛错改为静默清掉本机会话（平台会话层的口径），结果仍是未登录、不留半登录状态。
 
-AC 已全部通过，硬依赖都已 `Done`（ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 关闭），故事标 `Done`。
+复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:e2e` 与三端 app e2e（`pnpm nx run-many -t e2e -p rxdb-admin-template-react-e2e rxdb-admin-template-angular-e2e rxdb-admin-template-vue-e2e`）。
 
 ## 技术笔记
 
+- 公开配置由命令入口的 `/config` 提供（Supabase URL 与 anon / publishable key），交给会话层建客户端；离线时用缓存的那份。
 - 回归基线是现有用例：协作包 `controller.spec.ts` 的离线冷启动、锁定前存草稿与跨账号队列，协作 e2e 的真实 `verifyOtp`、重复验证码、冷启动、退出与撤权锁定。改用平台之后这些用例的断言不改。
 - 若平台会话层的离线身份口径与 `restoreGrant()` 不同（例如到期时间的来源），以 C01 为准回到 US-237 修，不在 Admin 里补一层。
 

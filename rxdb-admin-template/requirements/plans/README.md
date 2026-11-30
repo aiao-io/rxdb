@@ -1,46 +1,53 @@
 # 计划与验收记录
 
-实施计划、真实环境验收记录和历史归档。当前范围与状态以[需求索引](../README.md)、`status-overview.md`、`roadmap.md` 和各 story 为准；这里的记录带日期，不作为当前状态的派生视图。
+实施计划、带日期的验收记录、指南与证据数据。当前范围与状态以[需求索引](../README.md)、`status-overview.md`、`roadmap.md` 和各 story 为准；验收记录、历史记录与证据数据只陈述当时的事实，不写故事现在是什么状态，也不作为当前状态的派生视图。
 
-| 类别     | 回答的问题                                   |
-| -------- | -------------------------------------------- |
-| 验收记录 | 已经验证什么、还缺什么、证据来自哪一层       |
-| 实施计划 | 已确定的方案、实施切片与任务清单             |
-| 历史归档 | 范围调整前的路线图与验收记录，不作为当前证据 |
+| 类别     | 文件名                        | 回答的问题                                                               |
+| -------- | ----------------------------- | ------------------------------------------------------------------------ |
+| 实施计划 | `<主题>-tasks.md`             | 已确定的方案、实施切片与任务清单；运行日志与测量结果放验收记录或证据数据 |
+| 验收记录 | `<主题>-verification.md`      | 某一天验证了什么、证据来自哪一层                                         |
+| 历史记录 | 文件顶部注明「历史记录」      | 已冻结的过程记录，不再维护；现行边界见它顶部指向的文档                   |
+| 指南     | `<主题>.md`，不带日期         | 随代码演进的操作步骤，被故事 AC 引用，改代码时同步维护                   |
+| 证据数据 | `evidence/<主题>-<日期>.json` | 验收记录与故事引用的原始测量数据，见下文「证据数据」                     |
 
-产品规则整理在对应 story；计划记录研究结论、依赖与实施切片，不能替代实现证据。文件名用 `<主题>-verification.md` 区分验收记录、`<主题>-tasks.md` 区分实施清单，历史归档用 `<主题>-<日期>.md`。
+产品规则整理在对应 story；计划记录研究结论、依赖与实施切片，不能替代实现证据。
 
-## 国际化验收
+## 实施计划
 
-[完整客户端国际化本地验收](client-i18n-verification.md) 记录 ADMIN-US-003 的代码、构建与浏览器证据，按六项 AC 分别关联三端实现、单测、构建与完整浏览器证据。
+- [同步、空间与分支体验重做：方案与实施计划](sync-workbench-redesign-tasks.md)：三种数据通道方案的比较与取舍、用户词汇、信息架构、角色模型、44 条故事的地图与九个交付阶段、30 条旧故事的处置、平台缺口与替代做法、待产品负责人确认的决策；对应 ADMIN-US-225～268，方向见 D-14～D-24。
+- [协作后端收敛实施计划](collaboration-convergence-tasks.md)：差量提交与拆表、Supabase 原生读取与实时、只部署 Supabase、与平台 working-tree 的结合方式及平台缺口，对应 ADMIN-US-217～221。
+- [Supabase 接入标准化：评估与实施计划](supabase-standardization-tasks.md)：Admin 需求与平台标准做法的逐项对照、平台缺口与故事、ADMIN-US-222～224 的顺序；方向见 D-11，D-14 修订了其中第 3 条。
+- [Nexus 参考优化实施清单](nexus-template-optimization-tasks.md)：T01～T05 的方案与验收条件；T03 按 D-13 用 planning 夹具验收（ADMIN-US-101）。
+- [应用模板孵化实施清单](incubation-tasks.md)：ADMIN-EPIC-001 首批故事的任务清单。
 
-## Nexus 参考三端优化
+## 验收记录
 
-- [优化实施清单](nexus-template-optimization-tasks.md)：记录两阶段实现及 T01～T05：T01/T02/T04/T05 本地验证完成，T03 待真实业务输入；图表候选尚未排期。
-- [Dashboard 验收记录](nexus-dashboard-verification.md)：2026-11-16 核对的三端结果、测试入口、复验命令及证据边界。
+- [应用模板孵化基线本地验收](incubation-verification.md)：ADMIN-US-001 / ADMIN-US-002 的命令与结果。
+- [完整客户端国际化本地验收](client-i18n-verification.md)：ADMIN-US-003 六项 AC 的三端实现、单测、构建与浏览器证据。
+- [产品需求迁移验收](product-requirements-verification.md)：需求与门禁提升至产品根目录后的链接、回归、三端任务和 affected 验证（ADMIN-US-004）。
+- [Nexus 参考 Dashboard 三端验收记录](nexus-dashboard-verification.md)：T01～T05 的三端结果、测试入口、复验命令及证据边界。
+- [Dashboard 大日志量优化记录](dashboard-performance-verification.md)：T04 的方法、预算与前后测量。
+- [三端构建体积与后端懒加载验收](bundle-size-verification.md)：T05 的首屏成本与懒加载结果。
+- [需求优化复核](requirements-refinement-verification.md)：十项评审发现到共享契约、故事 AC 与性能脚本回归的映射；需求完善不代表协作功能完成。
 
-## 自定义页面与导航扩展
+## 历史记录
 
-[三端页面扩展指南](custom-pages-navigation.md) 以 Dashboard 记录懒加载页面、菜单、面包屑、页签、命令面板和搜索分页偏好的可复现步骤。
+- [协作实现与验收记录](collaboration-implementation.md)：协作首版（ADMIN-US-201～216）在 2026-11-16～17 的实现与验收记录，已冻结；现行实现边界见[协作包 README](../../packages/collaboration/README.md)。
 
-## 产品根需求迁移
+## 指南
 
-[产品需求迁移验收](product-requirements-verification.md) 记录需求与门禁提升至产品根目录后的链接、回归、三端任务和 affected 验证。
+- [三端页面扩展指南](custom-pages-navigation.md)：以 Dashboard 为例的懒加载页面、菜单、面包屑、页签、命令面板和搜索分页偏好的可复现步骤，ADMIN-US-102 AC#1 按它验收。接入一组新业务的步骤在[产品 README](../../README.md#接入一组新业务)。
 
-## 全量需求评审整改
+## 证据数据
 
-[需求优化复核](requirements-refinement-verification.md) 将十项评审发现映射到共享契约、故事 AC、性能脚本回归和实际验证结果；需求完善不代表协作功能完成。
+`evidence/` 下的 JSON 是测量当时的原始数据，入库后不再改写数值。文件名里的日期是本地日期（UTC+8），文件内的 `generatedAt` 是 UTC，所以 2026-11-18 的文件 `generatedAt` 可能落在 2026-11-17。多数文件没有记录被测代码的提交与产生它的命令；带 `baselineCommit` 的两份所记提交已不在当前仓库历史里。被测代码与复验命令以引用它的记录或故事为准：
 
-## 协作实现
-
-[协作实现与验收记录](collaboration-implementation.md) 汇总三端真实身份、IndexedDB 离线任务、双设备分叉、PR、讨论通知、审批、原子事务与 RLS 的实现、测试证据和部署前置。
-
-[协作后端收敛实施计划](collaboration-convergence-tasks.md) 记录 2026-11-17 定下的收敛方向：差量提交与拆表、Supabase 原生读取与实时、只部署 Supabase、与平台 working-tree 的结合评估及平台缺口，对应 ADMIN-US-217～221。
-
-## Supabase 接入标准化
-
-[Supabase 接入标准化：评估与实施计划](supabase-standardization-tasks.md) 记录 2026-11-28 对 #226 合并影响的复验（含一处 Dashboard 回归）、Admin 需求与平台标准做法的逐项对照、平台缺口与故事，以及 ADMIN-US-222～224 的顺序；方向见 D-11。
-
-## 同步、空间与分支体验重做
-
-[同步、空间与分支体验重做：方案与实施计划](sync-workbench-redesign-tasks.md) 记录 2026-11-29 的方案评审结论：三种数据通道方案的比较与取舍、用户词汇、信息架构、角色模型、44 条故事的地图与九个交付阶段、30 条旧故事的处置、平台缺口与替代做法、待产品负责人确认的决策；对应 ADMIN-US-225～268，方向见 D-14～D-24。
+| 文件                                                                                                                                                                            | 产生方式                                                                           | 引用方                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bundle-size-2026-11-16.json`                                                                                                                                                   | 三端 production 构建产物统计                                                       | [三端构建体积与后端懒加载验收](bundle-size-verification.md)                                                                                            |
+| `dashboard-performance-2026-11-16.json`                                                                                                                                         | `apps/react/scripts/profile-dashboard-activity.mjs`                                | [Dashboard 大日志量优化记录](dashboard-performance-verification.md)                                                                                    |
+| `product-requirements-2026-11-16.json`                                                                                                                                          | 迁移当天的需求、目录与 Nx 接线快照                                                 | [产品需求迁移验收](product-requirements-verification.md)                                                                                               |
+| `collaboration-2026-11-16.json`                                                                                                                                                 | 协作首版当天的检查结果快照，逐 AC 数组只是当日状态，不作状态来源                   | [协作实现与验收记录](collaboration-implementation.md)                                                                                                  |
+| `collaboration-baseline-2026-11-17.json`、`collaboration-slice-{a,b,c,d,e}-2026-11-17.json`、`collaboration-slice-d-ac1-2026-11-17.json`、`collaboration-ac1-*-2026-11-18.json` | `admin-collaboration:benchmark-growth`（`scripts/workspace-growth-benchmark.mjs`） | [协作后端收敛实施计划](collaboration-convergence-tasks.md) 3.1 节、[ADMIN-US-218](../stories/collaboration/ADMIN-US-218-delta-commits-bounded-cost.md) |
+| `collaboration-edge-resource-2026-11-18.json`、`collaboration-edge-resource-exchange-2026-11-18.json`                                                                           | `admin-collaboration:benchmark-edge`（`scripts/edge-resource-benchmark.mjs`）      | [ADMIN-US-220](../stories/collaboration/ADMIN-US-220-supabase-only-deployment.md) AC#3、收敛计划 4 节                                                  |
+| `collaboration-edge-contract-2026-11-18.json`                                                                                                                                   | `contract.integration.spec.ts` 对 Node 与 Edge 两个入口的规范化结果                | [ADMIN-US-220](../stories/collaboration/ADMIN-US-220-supabase-only-deployment.md) AC#2                                                                 |

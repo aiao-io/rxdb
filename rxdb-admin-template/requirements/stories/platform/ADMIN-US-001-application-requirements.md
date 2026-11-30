@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-001
 created: 2026-11-06
-updated: 2026-11-16
+updated: 2026-11-30
 tags: [admin, requirements, tooling]
 dependsOn: []
 capabilities: []
@@ -23,7 +23,7 @@ capabilities: []
 
 ### In Scope
 
-- 按根 app-template 建立应用完整目录、模板、编号段、四条初始故事与当前决策。
+- 按根 app-template 建立应用完整目录、模板、编号段、初始故事与当前决策。
 - 提供 Nx 结构门禁及正负夹具，校验 YAML、依赖、AC、派生视图与本地链接。
 - 从应用和根需求入口导航到本目录。
 
@@ -34,13 +34,19 @@ capabilities: []
 
 ## 验收标准
 
-| #   | 前置条件             | 操作                       | 预期结果                                                           | 状态 |
-| --- | -------------------- | -------------------------- | ------------------------------------------------------------------ | ---- |
-| 1   | 阅读需求入口         | 查看目录、编号、故事与决策 | 应用范围和平台引用清楚，具有 app-template 要求的管理入口与模板     | ✅   |
-| 2   | 有合法文档与错误夹具 | 执行 `requirements-test`   | 合法文档通过；字段、ID、AC、依赖环、关闭条件、统计与链接错误被拒绝 | ✅   |
-| 3   | 当前需求目录可用     | 执行 `requirements-check`  | 本应用文档一致，无失效本地链接或标题锚点                           | ✅   |
+| #   | 前置条件             | 操作                       | 预期结果                                                                                                             | 状态 |
+| --- | -------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 阅读需求入口         | 查看目录、编号、故事与决策 | 目录与模板文件齐全；编号段与根 app-template 一致；平台能力只经 `capabilities` 引用；从应用与根需求入口能导航到本目录 | ✅   |
+| 2   | 有合法文档与错误夹具 | 执行 `requirements-test`   | 合法文档通过；字段、ID、AC、依赖环、关闭条件、统计与链接错误被拒绝                                                   | ✅   |
+| 3   | 当前需求目录可用     | 执行 `requirements-check`  | 本应用文档一致，无失效本地链接或标题锚点                                                                             | ✅   |
 
-验收证据入口：[门禁测试](../../../scripts/check-requirements.spec.mjs)、[当前验收台账](../../verification-report.md)。
+验收证据：
+
+- #1：对照根 [app-template](../../../../requirements/app-template/README.md) 复核本目录的 [README](../../README.md) 与 [CONVENTIONS](../../CONVENTIONS.md)；`capabilities` 引用与派生视图由 `requirements-check` 校验。
+- #2：`pnpm nx run rxdb-admin-template:requirements-test`（[门禁测试](../../../scripts/check-requirements.spec.mjs)）。
+- #3：`pnpm nx run rxdb-admin-template:requirements-check`。
+
+各条的验证层级见[验收台账](../../verification-report.md)。
 
 ## 技术笔记
 

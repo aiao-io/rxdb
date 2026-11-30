@@ -1,6 +1,7 @@
 {
   "name": "@aiao/rxdb-admin-template-react",
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "dependencies": {
     "@aiao/rxdb": "workspace:*",

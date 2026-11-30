@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADMIN-EPIC-003
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, data-pr, comments, discussion, collaboration]
 dependsOn: [ADMIN-US-207]
 capabilities: []
@@ -47,7 +47,7 @@ capabilities: []
 | 7   | 三端打开同一 PR                      | 查看定位、处理状态和历史         | 内容、字段、候选及阻塞结果一致                                                                  | ✅   |
 | 8   | 审核者另有要求修改结论               | 解决一条必须处理线程             | 只更新线程，不自动清除 209 的要求修改；两个阻塞来源独立显示与验收                               | ✅   |
 
-验收证据：三端主流程覆盖四页签、字段/记录上下文、评论回复、筛选、处理和阻塞；权限矩阵覆盖无评论权时新增/回复/处理拒绝；engine 验证归属、修订号、历史、多人要求修改与线程独立，以及锚定结果变化后重开、相同结果不误开。 详见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。✅ 表示已有本地验收证据；⚠️ 表示仍缺外部环境证据，均不等同于故事已合入或已部署。
+验收证据：三端主流程覆盖四页签、字段/记录上下文、评论回复、筛选、处理和阻塞；权限矩阵覆盖无评论权时新增/回复/处理拒绝；engine 验证归属、修订号、历史、多人要求修改与线程独立，以及锚定结果变化后重开、相同结果不误开。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
 
 ## 技术笔记
 
@@ -57,7 +57,7 @@ capabilities: []
 
 本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口：`rxdb-admin-template/packages/collaboration/src/server/discussion.ts`、`src/client/pr-view.ts`、`src/server/engine.spec.ts`。
 
-验收记录与未关闭边界见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。AC 全部通过，硬依赖 ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上验收关闭，故事标 `Done`。
+首版实现与验收的历史记录见 [协作实现与验收记录](../../plans/collaboration-implementation.md)；现行实现边界见[协作包 README](../../../packages/collaboration/README.md)。
 
 ## References
 

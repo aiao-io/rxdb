@@ -1,6 +1,6 @@
 # Dashboard 大日志量优化记录
 
-记录日期：2026-11-16。覆盖 T04，基线 `b52320402`。三端使用相同资产模型、主线程 sqlite-wasm + IndexedDB。原始指标见 [数据记录](evidence/dashboard-performance-2026-11-16.json)。
+记录日期：2026-11-16。覆盖 T04，基线 `b52320402`（该提交已不在当前仓库历史里，见「旧基线布局」）。三端使用相同资产模型、主线程 sqlite-wasm + IndexedDB。原始指标见 [数据记录](evidence/dashboard-performance-2026-11-16.json)。
 
 ## 方法与事前预算
 
@@ -27,6 +27,8 @@ Chromium，每库 1,000 / 10,000 / 100,000 条真实 SQLite 日志，256 字符�
 十万条时，最终 JS 结果解析约 0.0–0.1 ms；用同一批实际 SQLite 行单独执行既有 JS 归一化约 14.8–21.9 ms。主要收益来自不再实例化十万条完整日志、登记实体缓存和传递 patch，并移除纯本地库多余的后台计数。不能将活动流耗时与原生查询耗时的差额全部称作聚合耗时。
 
 十万条时活动流 JS 堆增量低于 1.2 MiB；生产 UI JS 堆增量低于 2.5 MiB，backing storage 增量低于 5 MiB。三端满足上述本机预算。
+
+生产 UI 一列前后不完全同口径：优化后的计时含「打开语言菜单并等英文菜单项出现」，[数据记录](evidence/dashboard-performance-2026-11-16.json)没有标明基线侧是否含这一步。Vue 1,000 条从 139.1 ms 变为 178.4 ms 是单次样本，没有单独测量原因，按噪声对待，不作为退化或改进的结论；大日志量（10,000、100,000 条）的差距远大于这一步的耗时，结论不受影响。
 
 ## 实现与语义
 
@@ -63,7 +65,7 @@ PROFILE_LAYOUT=product PROFILE_FIXTURE_DIR=/tmp/dashboard-product-fixtures NX_NO
 
 ### 旧基线布局
 
-`b52320402` 的应用在 `apps/rxdb-admin-template-{framework}/`，没有当前产品目录。两侧先选择相同且满足仓库要求的 Node/pnpm 环境。创建独立检出，并复制当前测量脚本及其布局模块；不要从当前应用路径导入基线代码。以下命令从当前仓库根执行，临时工作树路径须尚未被占用：
+提交 `b52320402` 已不在当前仓库历史里，下面的 `git worktree add` 无法执行，表中的「前」侧数据只能以[数据记录](evidence/dashboard-performance-2026-11-16.json)为准、不能按本节复测；本节保留当时的测法。`b52320402` 的应用在 `apps/rxdb-admin-template-{framework}/`，没有当前产品目录。两侧先选择相同且满足仓库要求的 Node/pnpm 环境。创建独立检出，并复制当前测量脚本及其布局模块；不要从当前应用路径导入基线代码。以下命令从当前仓库根执行，临时工作树路径须尚未被占用：
 
 ```bash
 ADMIN_PROFILE_SOURCE="$PWD"

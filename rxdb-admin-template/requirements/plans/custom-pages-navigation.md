@@ -1,6 +1,6 @@
 # 用 Dashboard 扩展自定义页面与导航
 
-日期：2026-11-16。对应 [ADMIN-US-102](../stories/domain/ADMIN-US-102-custom-pages-navigation.md)。三端使用相同路由 `/dashboard`、菜单 id `dashboard` 与浏览器契约。页面和数据逻辑留在应用层，外壳从菜单与当前 URL 派生导航状态。
+现行指南，对应 [ADMIN-US-102](../stories/domain/ADMIN-US-102-custom-pages-navigation.md)；改动下文列出的路由、菜单或偏好接线时同步修改本页。三端使用相同路由 `/dashboard`、菜单 id `dashboard` 与浏览器契约。页面和数据逻辑留在应用层，外壳从菜单与当前 URL 派生导航状态。
 
 ## 三端实际入口
 
@@ -29,7 +29,7 @@
 
 ## 存储隔离
 
-`app.config.json` 的 `storagePrefix` 传给 `createAdminShell`；偏好键为 `<storagePrefix>.preferences`，页签与命令历史也沿用该前缀。
+三端各自的默认数据标识以 [D-03](../decisions.md#d-03数据兼容与宿主边界) 为准，下表只列偏好相关的部分。`app.config.json` 的 `storagePrefix` 传给 `createAdminShell`；偏好键为 `<storagePrefix>.preferences`，页签与命令历史也沿用该前缀。
 
 | 应用    | 前缀                     | 偏好键                               |
 | ------- | ------------------------ | ------------------------------------ |

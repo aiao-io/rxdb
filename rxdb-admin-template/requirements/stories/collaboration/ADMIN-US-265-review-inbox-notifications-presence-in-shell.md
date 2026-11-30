@@ -5,7 +5,7 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-009
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, notification, presence, shell, collaboration]
 dependsOn:
   [
@@ -55,7 +55,7 @@ capabilities: []
 
 ### Out of Scope
 
-- 新的通知类别与它们的写入、收件人：谁产生谁登记。角色变更（ADMIN-US-233）；主干保护变更（[ADMIN-US-243](ADMIN-US-243-space-settings-protection-stages.md)）；成员退出与遗留数量（[ADMIN-US-244](ADMIN-US-244-self-serve-team-space-lifecycle.md)）；邀请被拒绝（[ADMIN-US-245](ADMIN-US-245-role-based-invite-landing-card.md)）；用量接近上限（[ADMIN-US-248](ADMIN-US-248-space-scale-quota-retention.md)）；分支移交（[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)）；被请求审核、被请求合并、有新版本（ADMIN-US-262）；被提及、被退回修改、已合并、后续阶段可以审核了、自动合并已失效（ADMIN-US-263）
+- 新的通知类别与它们的写入、收件人：谁产生谁登记。角色变更（ADMIN-US-233）；主干保护变更（[ADMIN-US-243](ADMIN-US-243-space-settings-protection-stages.md)）；成员退出与遗留数量（[ADMIN-US-272](ADMIN-US-272-leave-space-succession.md)）；邀请被拒绝（[ADMIN-US-245](ADMIN-US-245-role-based-invite-landing-card.md)）；用量接近上限（[ADMIN-US-248](ADMIN-US-248-space-scale-quota-retention.md)）；分支移交（[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)）；被请求审核、被请求合并、有新版本（ADMIN-US-262）；被提及、被退回修改、已合并、后续阶段可以审核了、自动合并已失效（ADMIN-US-263）
 - 「需要处理」条目及通知扣除（[ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)、ADMIN-US-233、[ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)、ADMIN-US-254）；铃铛读取扣除之后的列表
 - 邮件、短信与移动推送：不在本轮
 - 给非成员（含已被移出的成员）的站内通知：不做，失去查看权后读不到该空间的任何通知
@@ -80,11 +80,11 @@ capabilities: []
 | 6   | 一名非成员、一名只读成员、一名审核者各有一个有效会话；审核者有 1 条未读通知                                                                                                                                                                                                                                   | 非成员直接读取该空间的通知投影与待我审核读取函数，并尝试加入该空间的实时频道；只读成员调用待我审核读取函数，再用审核者那条通知的标识直接调用标为已读；审核者被移出空间后打开那条通知原来的地址 | 非成员读不到任何通知行，读取函数不返回该空间，频道加入被拒。只读成员的待我审核为空。标为已读被服务端拒绝，审核者的未读数不变。被移出后打开地址得到无权访问页，页面与标题不出现空间名、变更请求标题与讨论内容                                                                                                                                                                                                                                                                                                                                                                                                                           | ⬜   |
 | 7   | 我在线打开过铃铛。三种情形：断网；实时连接中断而页面仍在线，期间有 2 条给我的新通知；离线冷启动进入此设备进入过的空间                                                                                                                                                                                         | 断网时查看铃铛与在线成员，并点一条未读通知；实时连接恢复或页面回到前台；冷启动后查看铃铛                                                                                                       | 断网：铃铛显示断网前读到的列表，写明离线与读取时间；点通知可以打开目标页，但不标为已读、不排队；在线成员写明离线时无法显示，不显示成 0 人在线。恢复后不需任何点击，未读数与列表补齐那 2 条，徽标数等于「未读」筛选的行数。冷启动：铃铛不显示数字，面板写明联网后显示通知                                                                                                                                                                                                                                                                                                                                                               | ⬜   |
 | 8   | 同一账号开着三个标签页：两个在空间甲，一个在空间乙；空间甲有 2 条未读通知。另一情形：我的变更请求被合并时，这台设备在该分支上还有未推送修改                                                                                                                                                                   | 在空间甲的一个标签页点开一条通知；把这个标签页切到空间乙。另一情形下先不刷新查看铃铛与同步中心，再点拉取后查看一次                                                                             | 空间甲的另一个标签页不刷新，未读数同步减一；空间乙的标签页没有变化。切到空间乙后，铃铛、待我审核与在线成员都换成空间乙的，此后到达空间甲的通知不在当前页面出现。另一情形：拉取前后这次合并都只出现在「需要处理」里，铃铛的未读数与列表不含它；条目关闭后它也不再算作未读                                                                                                                                                                                                                                                                                                                                                               | ⬜   |
-| 9   | 三端（Angular / React / Vue）；ADMIN-US-225 预置的角色账号                                                                                                                                                                                                                                                    | 运行同一份铃铛、列表分组、切换器计数与在线成员用例                                                                                                                                             | 结果、文案与 testid 一致，任一端缺入口即失败                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | ⬜   |
+| 9   | 三端（Angular / React / Vue）；ADMIN-US-225 预置的角色账号                                                                                                                                                                                                                                                    | 运行同一份铃铛、列表分组、切换器计数与在线成员用例，界面语言中文与英文各一遍                                                                                                                   | 结果、文案与 testid 一致；新通知到达时读屏以不打断的方式读出未读数的变化；没有未翻译的文字；任一端缺入口即失败                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
+验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。AC#6 的直接读取、标为已读与频道加入在真栈（Supabase 加命令入口）上断言；AC#2 的待我审核读取函数与 `approval.ts` 的对照在真实 PostgreSQL 的集成层断言。
 
 ## 交付阶段
 
@@ -105,7 +105,7 @@ capabilities: []
 - 去向的规则：每个类别的去向必须是收件人点开当下有权打开的页面，用 ADMIN-US-242 的功能权限表（`space-features.ts`）按该空间的授权快照判定（C08「授权来源」）；没有这样的页面时，点开只在面板里展开详情、不跳转，展开即标为已读。登记表的单测对每个类别、五个预设角色各断言一次：去向要么是判为可用的页面，要么是展开详情。三个类别按此改写：
   - 角色变更（ADMIN-US-233）：收件人是被调整的成员，通常没有 manage，打开成员与角色页只会得到无权访问页（ADMIN-US-242 AC#3）。一律展开详情：调整人、原角色、新角色，不跳转。
   - 主干保护变更（ADMIN-US-243）：收件人是全体有效成员。持有 manage 时去空间设置的主干保护分区；否则展开详情：调整人、原档、新档。
-  - 成员离开后的遗留（ADMIN-US-244 的 `member-left`）：保留 ADMIN-US-254 加在行上的动作。点开在面板里展开离开者名下进行中的分支与变更请求，每行带「移交」（打开 254 的 `branch-transfer-dialog`）与「关闭」（`pr_state`，没有 merge 时停用并写明原因，同 254），另给一个到分支页「团队分支」分区的链接；处置过的行在详情里标为已处理。ADMIN-US-254 AC#6「在通知上移交并关闭」在铃铛里照常成立。
+  - 成员离开后的遗留（ADMIN-US-272 的 `member-left`）：保留 ADMIN-US-254 加在行上的动作。点开在面板里展开离开者名下进行中的分支与变更请求，每行带「移交」（打开 254 的 `branch-transfer-dialog`）与「关闭」（`pr_state`，没有 merge 时停用并写明原因，同 254），另给一个到分支页「团队分支」分区的链接；处置过的行在详情里标为已处理。ADMIN-US-254 AC#16「在通知上移交并关闭」在铃铛里照常成立；254 的「有人要把分支移交给你」一行上的「接收」「拒绝」同样保留（254 AC#4）。
 - 变更请求类的去向用地址表达：去该空间的变更请求地址，带讨论标识的查询参数，页面按它滚动并高亮 ADMIN-US-263 一屏布局里的讨论。今天是 `client/mount.ts` 的 `openNotice()` 改内存里的 `prs.focusThread`，刷新即丢。通知针对的合并预览已不是当前那份时，沿用现有的「历史位置」标记。其余类别（邀请被拒绝、用量接近上限、分支移交）沿用产生它的故事给出的去向，按上一条的规则判定，不满足时同样展开详情。
 - 已读仍是 `read_notice` 命令。它经广播的 `notices` 类别与收件人到达同一账号的其他标签页与设备（`server/signal.ts` 的 `broadcastOf()`），标签页之间不另行通信。离线时不发命令。
 - 与「需要处理」互斥：铃铛的列表与未读数取内核扣除之后的结果。扣除机制由 ADMIN-US-235 落进 ADMIN-US-227 的内核，按设备判定（通知是账号级事实，别的设备照常显示）；235 的已合并口径是「这条变更请求名下、不带讨论标识的未读通知」，ADMIN-US-233 的角色变更与 ADMIN-US-254 的分支移交各加一类。本故事不改扣除口径，只读结果（AC#8）。
@@ -133,14 +133,16 @@ capabilities: []
 
 **在线成员**
 
+- 在线载荷（`userId` 与查看位置、所在分支）由成员自己上报，`sessionsOf()`（`client/workspace-feed.ts`）不与频道会话的认证身份核对，显示出的成员身份可能被冒用（ADMIN-US-219 的已知局限）。顶栏在线成员（AC#5）只作协作提示，不据此做任何授权或审计判断；服务端校验 Presence 载荷不在本轮。
 - 新增 `mountPresence(host, options)`（`client/presence-menu.ts`），由 `client/chrome.ts` 的 `presence()`、`onlineMembers()`、`location()` 搬来；挂 `headerEnd`，排在铃铛之后。沿用 testid `presence` 与每行的 `data-user-id`、`data-branch-id`（ADMIN-US-254）。
 - 上报位置的时机从「变更请求页重绘时」改为内核按路由与当前分支上报：正在查看的变更请求取路由参数，正在查看的记录取变更请求页的选中记录，所在分支取内核状态（254 的字段）；显示沿用 ADMIN-US-254 的顺序「变更请求、记录、所在分支、在线」取一条，ADMIN-US-215 AC#1、AC#2 的记录上下文不削弱。`client/workspace-feed.ts` 的 `view()` 已做到与上次相同不重发。工作树标签页上报的所在分支是它所挂的分支。
 - 折叠接 ADMIN-US-227 的级别：级别 1（小于 1024 像素）起顶栏不渲染在线成员，同步中心面板（ADMIN-US-231 的 `client/sync-center.ts`，放在空间布局的路由出口一层）在「身份与位置」区块之后渲染同一个组件；铃铛在各级别都保留。
 - 实时连接不在已订阅状态时名单不可信（控制器的 `onFeedStatus()` 已有这个状态）：写明离线时无法显示在线成员，不显示 0 人。
+- 人多时：顶栏至多显示 5 个头像，其余合成「+N」，人数照常写全数；展开的名单列出全部在线成员，我自己排第一，其余按名称排序，超过面板高度时在面板内滚动。按人数截断的规则在 `client/presence-menu.spec.ts` 里断言。
 
 **旧入口下线**
 
-- ADMIN-US-237 的路由清单（`client/space-directory.ts`）去掉阶段 1 的过渡段 `notifications`，旧地址在三端路由里重定向到变更请求页；三端侧栏随清单少一项，对称性扫描覆盖。`client/notifications-view.ts` 的整页视图删除，只留行渲染。变更请求页页眉不再挂在线成员下拉。ADMIN-US-237 AC#2 的侧栏清单断言随之去掉「通知」。
+- ADMIN-US-237 的路由清单（`client/space-directory.ts`）去掉阶段 1 的过渡段 `notifications`，旧地址在三端路由里重定向到变更请求页；三端侧栏随清单少一项，对称性扫描覆盖。`client/notifications-view.ts` 的整页视图删除，只留行渲染。变更请求页页眉不再挂在线成员下拉。ADMIN-US-237 AC#2 按路由清单比对侧栏，清单少了这一项，那条 AC 不用改写。
 
 **离线与漏收**
 
@@ -160,6 +162,7 @@ capabilities: []
 
 - `rxdb-admin-template/packages/collaboration/src/client/notification-bell.ts`（新增）—— `mountNotifications()`：铃铛、面板、三个筛选、去向与已读；去向按功能权限表判定，无权时展开详情；遗留通知的行内移交与关闭
 - `rxdb-admin-template/packages/collaboration/src/client/presence-menu.ts`（新增）—— `mountPresence()`：顶栏在线成员，供同步中心面板复用
+- `rxdb-admin-template/packages/collaboration/src/client/presence-menu.spec.ts`（新增）—— 头像至多 5 个与「+N」、名单排序
 - `rxdb-admin-template/packages/collaboration/src/client/notifications-view.ts` —— 整页视图删除；各故事的类别文案、去向与 ADMIN-US-254 的遗留通知行内动作并入按类别登记的行渲染
 - `rxdb-admin-template/packages/collaboration/src/client/chrome.ts` —— `presence()`、`onlineMembers()`、`location()` 移出
 - `rxdb-admin-template/packages/collaboration/src/client/pr-view.ts` —— `list()` 分三组；按地址上的讨论标识定位

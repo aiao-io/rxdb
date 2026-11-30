@@ -1,8 +1,8 @@
 # Nexus 参考优化实施清单
 
-记录日期：2026-11-16。覆盖 Angular / React / Vue 三端，参考本机 `/Users/jimmy/Documents/github/nexus-dashboard-main` 模板。已执行结果见 [Dashboard 验收记录](nexus-dashboard-verification.md)。
+记录日期：2026-11-16。覆盖 Angular / React / Vue 三端，参考 Nexus Dashboard 模板；取舍已写在下文，不要求对照原模板。已执行结果见 [Dashboard 验收记录](nexus-dashboard-verification.md)。
 
-本清单记录本次优化进度和剩余工作，不新增用户故事、不计入故事完成数。应用故事状态以各自 YAML 为准，产品统计见 [当前需求索引](../README.md)；ADMIN-US-003 / ADMIN-US-102 已完成本地验收并进入 In Review。T04 大日志查询与 T05 首屏体积优化已完成本地验证；图表候选尚未排期。
+本清单记录本次优化进度和剩余工作，不新增用户故事、不计入故事完成数。应用故事状态以各自 YAML 为准，产品统计见 [当前需求索引](../README.md)。T04 大日志查询与 T05 首屏体积优化已完成本地验证；T04 的性能预算是一次性优化结论，不设门禁（[D-04](../decisions.md#d-04模板扩展先验证实际路径)）。
 
 ## 已完成
 
@@ -20,13 +20,13 @@
 
 - [x] 对照 [ADMIN-US-003](../stories/platform/ADMIN-US-003-client-i18n.md) 六项 AC，将本轮已有单测、构建和完整浏览器结果逐项关联到 [国际化验收记录](client-i18n-verification.md)，区分新增证据与仍缺的证据。
 - [x] 核对故事、路线图、能力矩阵、验收台账及孵化清单中仍写「待执行」的描述；同步三端已存在的事实，清理「另建 Angular / Vue 模板不在范围内」等历史范围描述的冲突。
-- [x] 证据齐全后按现有流程更新评审状态；`Done` 仍需符合 [Conventions](../CONVENTIONS.md) 的合并与验收要求。
+- [x] 证据齐全后按 [Conventions](../CONVENTIONS.md) 更新故事状态。
 
-验收结果：六项 AC 已逐项回填三端单测、静态检查、构建与完整浏览器证据，详见 [国际化记录](client-i18n-verification.md)。需求门禁通过；合并前保持 In Review，Done 仍需 PR 证据。
+验收结果：六项 AC 已逐项回填三端单测、静态检查、构建与完整浏览器证据，详见 [国际化记录](client-i18n-verification.md)。需求门禁通过。
 
 ### T02 · P1 · 用 Dashboard 完成自定义页面扩展验收
 
-归属：[ADMIN-US-102](../stories/domain/ADMIN-US-102-custom-pages-navigation.md)。Dashboard 已提供真实的非 CRUD 页面，本轮三项 AC 三端本地通过，故事为 In Review。
+归属：[ADMIN-US-102](../stories/domain/ADMIN-US-102-custom-pages-navigation.md)。Dashboard 已提供真实的非 CRUD 页面，三项 AC 三端本地通过。
 
 - [x] 以 Dashboard 为实例，补齐添加页面、懒加载路由、菜单、面包屑、页签和命令面板的可复现步骤，列出三端实际入口。
 - [x] 核对并补足 Dashboard 专属的桌面与移动菜单进入、深链刷新、页签、面包屑、命令面板及返回实体和备份页的共享浏览器断言；通用外壳用例不能直接代替新页面接线验收。
@@ -36,7 +36,7 @@
 
 ### T03 · P1 · 验证真实新业务实体替换
 
-归属：[ADMIN-US-101](../stories/domain/ADMIN-US-101-replace-sample-domain.md)。2026-11-29 owner 定（[D-13](../decisions.md#d-13示例实体替换用-planning-夹具验收)）：不再等真实业务输入，用 planning 夹具（项目 → 里程碑，命名空间 `planning`）接入并验收。
+归属：[ADMIN-US-101](../stories/domain/ADMIN-US-101-replace-sample-domain.md)。按 [D-13](../decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具（项目 → 里程碑，命名空间 `planning`）接入并验收。
 
 - [x] 确定新业务与非 assets 命名空间后，三端同步注册实体、关联、可搜索字段、中英文显示名和菜单图标。
 - [x] 同步适配 Dashboard 指标、实体路由、活动日志命名空间与实体过滤。统计卡清单带命名空间，活动查询按（命名空间, 实体）对过滤。
@@ -72,7 +72,7 @@
 
 ## 尚未纳入实施的候选
 
-资产状态分布、维护费用等真实数据概览可在确认使用场景与统计口径后单独评审。Nexus 中的电商、AI、聊天、认证和演示图表不因存在于参考模板就进入本轮范围；不引入静态假业务数据。
+资产状态分布、维护费用等真实数据概览（无故事文件，价值待证）：有使用方提出具体的使用场景与统计口径时再立故事评审，之前不排期。Nexus 中的电商、AI、聊天、认证和演示图表不因存在于参考模板就进入本轮范围；不引入静态假业务数据。
 
 ## 三端执行约束
 

@@ -21,7 +21,7 @@ owner: jimmy
 - [x] 任务工作树、编辑器输入及整单提交边界（[ADMIN-US-205](../stories/collaboration/ADMIN-US-205-task-draft-continuous-editing.md)）。
 - [x] 带预期远端头的提交图同步、双设备分叉另存和离线恢复（[ADMIN-US-206](../stories/collaboration/ADMIN-US-206-draft-sync-offline-recovery.md)）。
 
-共享规则见 [协作首版共享契约](../collaboration-contract.md) C01～C03；首个团队由可信服务端初始化，不依赖尚不存在的管理员邀请入口。
+共享规则见 [协作首版共享契约](../collaboration-contract.md) C01～C03；首个团队由可信服务端初始化，之后的成员经管理员邀请加入（ADMIN-US-202）。
 
 ## 故事
 

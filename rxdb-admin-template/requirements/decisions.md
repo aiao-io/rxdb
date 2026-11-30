@@ -4,7 +4,7 @@
 
 `rxdb-admin-template` 是三端 Admin 模板的产品边界，使用 `rxdb-admin-template/requirements/` 统一管理产品需求，同时保留后台框架的领域贯穿测试职责。当前沿用仓库内唯一 Nx 工作区、workspace 包和三个明确框架的应用名；用户明确当前不考虑复制。未来可成为独立 Admin 启动项目模板，但本批次不实施独立工程、导出或发包。
 
-当前工作覆盖应用需求管理、配置基线、三端完整客户端国际化与 Dashboard 页面扩展验收；实体替换仍按 [roadmap](roadmap.md) 的新业务前置推进。
+已交付的工作覆盖应用需求管理、配置基线、三端完整客户端国际化、Dashboard 页面扩展验收与示例实体替换（按 [D-13](#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收）。
 
 移除额外的消费示例应用及其 E2E，由本模板承接公开包消费与接入成本验证。对应平台 [US-528](../../requirements/stories/domain/US-528-admin-consumer-example.md) 保留 Backlog，仓内回归不替代发布产物的独立消费验收。
 
@@ -16,13 +16,15 @@
 
 ## D-03：数据兼容与宿主边界
 
-保留默认数据库名 `admin-workbench`、偏好前缀 `aiao.workbench` 和旧偏好迁移。新业务改名意味着使用另一份本机数据，不自动迁移原库。更换既有数据标识须另设迁移故事。ADMIN-US-222 起，`admin-workbench` 是按账号身份派生库名的基础名，旧的设备共用库直接弃用（见 [D-11](#d-11supabase-接入走平台标准层) 第 4 条）。
+保留各端的默认数据库名、偏好前缀和旧偏好迁移。三端沿用迁入产品前各自的数据标识（D-07），取值在各端 `app.config.json`：React 为 `admin-workbench` / `aiao.workbench`，Angular 为 `admin-workbench-ng` / `aiao.workbench.angular`，Vue 为 `admin-workbench-vue` / `aiao.workbench.vue`；三端部署在同一站点时互不读写对方的本机库与偏好。下文的 `admin-workbench` 泛指各端的默认库名。新业务改名意味着使用另一份本机数据，不自动迁移原库。更换既有数据标识须另设迁移故事。ADMIN-US-222 起，`admin-workbench` 是按账号身份派生库名的基础名，旧的设备共用库直接弃用（见 [D-11](#d-11supabase-接入走平台标准层) 第 4 条）。
 
 当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 [setup_rxdb](../apps/react/src/app/rxdb/setup_rxdb.ts)。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
 
 ## D-04：模板扩展先验证实际路径
 
 资产分类 → 资产 → 维护记录是默认可操作样例。统一标识配置不会自动消除全部领域耦合；实体替换和自定义页面必须分别通过 [ADMIN-US-101](stories/domain/ADMIN-US-101-replace-sample-domain.md) / [ADMIN-US-102](stories/domain/ADMIN-US-102-custom-pages-navigation.md) 验收。先复用现有元数据、路由和菜单接口，真实重复出现后再抽象。
+
+首页不连业务库，WASM 只在进入 Dashboard 连接数据库时加载一次，由共享浏览器用例 `dashboard.spec.ts` 与 `audit-lazy-backend` 守护。Dashboard 大日志量的性能预算（[Nexus 优化清单](plans/nexus-template-optimization-tasks.md) T04）是一次性优化结论，不设门禁，之后改 Dashboard 不会被它拦下。
 
 ## D-05：国际化与恢复边界
 
@@ -43,7 +45,7 @@
 7. 团队由可信服务端幂等初始化；邀请绑定已验证邮箱并原子消费。离线热续作、过期冷启动和显式退出采用不同解锁规则，草稿始终保留原归属。
 8. Angular、React、Vue 共用 [协作首版共享契约](collaboration-contract.md) 及对应故事 AC；现有平台插件不替代产品协议。
 
-对应需求入口为 [ADMIN-EPIC-002](epics/ADMIN-EPIC-002.md) 和 [ADMIN-EPIC-003](epics/ADMIN-EPIC-003.md)。
+对应需求入口为 [ADMIN-EPIC-002](epics/ADMIN-EPIC-002.md) 和 [ADMIN-EPIC-003](epics/ADMIN-EPIC-003.md)。前言与第 1、2、6、7 条将由 D-15、D-16、D-20、D-21 修订，随各自的故事交付生效；交付之前本条仍是已交付行为的依据。
 
 ## D-07：三端共用产品根需求
 
@@ -57,7 +59,7 @@
 
 2026-11-16 的实现使用三端共享的产品私有包 `@rxdb-admin-template/collaboration`。团队数据通过产品快照与提交图协议进入 IndexedDB 任务，云端命令由 Supabase 验证身份、Node 服务执行 PostgreSQL 事务；普通客户端只有 RLS 读取权限，不能直写共享业务投影。
 
-团队模式使用共享编辑器和 PR 四页签；既有匿名 RxDB 资产工作台及数据标识保持独立。现有 `rxdb-plugin-working-tree` 没有直接用于团队任务持久化，不以平台插件状态替代产品验收。工作区版本通知通过 Supabase Realtime 触发受授权的 API 读取，通知负载不包含业务内容。完整实现与测试范围见 [协作记录](plans/collaboration-implementation.md)。存储、传输与部署形态的后续调整见 [D-09](#d-09协作后端收敛方向)。
+团队模式使用共享编辑器和 PR 四页签；本机资产工作台库及其数据标识与团队库分开（D-10 起全站先登录，ADMIN-US-222 起两者都按账号身份派生库名）。现有 `rxdb-plugin-working-tree` 没有直接用于团队任务持久化，不以平台插件状态替代产品验收。工作区版本通知通过 Supabase Realtime 触发受授权的 API 读取，通知负载不包含业务内容。完整实现与测试范围见 [协作记录](plans/collaboration-implementation.md)。存储、传输与部署形态的后续调整见 [D-09](#d-09协作后端收敛方向)。本条将由 D-17 取代（团队空间进入外壳、协作页解散），随 ADMIN-US-237、ADMIN-US-238 交付生效。
 
 ## D-09：协作后端收敛方向
 
@@ -67,28 +69,30 @@
 2. 提交改为字段级 ChangeSet，形状对齐平台 working-tree 的 `CommitChangeSet`，提交 ID 用 UUIDv7，服务端重算内容指纹；工作区拆表，引用以比较交换推进，按固定顺序加细粒度锁；合并只加载改动过的记录（[ADMIN-US-218](stories/collaboration/ADMIN-US-218-delta-commits-bounded-cost.md)）。
 3. Supabase 承担它擅长的部分：RLS 分页读取、Realtime Broadcast 通知、Realtime Presence、本地 JWT 校验（[ADMIN-US-219](stories/collaboration/ADMIN-US-219-supabase-native-read-realtime.md)）；命令入口可只部署为 Edge Function，Node 入口保留为等价运行时（[ADMIN-US-220](stories/collaboration/ADMIN-US-220-supabase-only-deployment.md)）。
 4. 校验由 RxDB 实体元数据生成的 schema 清单驱动，协作包不再写死资产实体。
-5. 客户端团队任务在平台补齐「导入远端提交并保留身份」「多父提交」「回写业务表的 discard / restore」之后改用 working-tree，编辑复用各应用的 `EntityList`（[ADMIN-US-221](stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)）。这些平台能力目前是 epic-006 的非目标，需要在根 requirements 另行立项。
+5. 客户端团队任务在平台补齐「导入远端提交并保留身份」「多父提交」「回写业务表的 discard / restore」之后改用 working-tree，编辑复用各应用的 `EntityList`（[ADMIN-US-221](stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)）。这三项平台能力由根 [epic-014](../../requirements/epics/epic-014-commit-graph-remote-exchange.md) 的 US-319、US-320 交付，ADMIN-US-221 已改用。
 6. 上线验收（[ADMIN-US-217](stories/collaboration/ADMIN-US-217-production-deployment-operations.md)）排在 218～220 之后；产品尚未部署，存储重构不涉及线上数据迁移。
 
 实施切片、平台缺口与预算见 [协作后端收敛实施计划](plans/collaboration-convergence-tasks.md)。
 
 ## D-10：全站登录与全局会话
 
-2026-11-19 用户拍板（AskUserQuestion）：用户认证是全局能力，不属于团队协作。
+2026-11-19 用户拍板：用户认证是全局能力，不属于团队协作。
 
 1. **全站必须先登录**：三端都有路由守卫，未登录访问任何页面都进入外壳之外的全局登录页 `/login`，登录后回到 `redirect` 指向的本站地址（只接受站内路径）；退出账号或会话失效时带着当前地址回到登录页。首次进入时三端都等门禁结算再渲染（React 根路由的 loader、Angular 阻塞式首次导航、Vue 首次导航结束后才挂载），未登录的人不会先看到后台外壳。原「匿名本机模式独立可用、只有团队模式才要求真实身份」的约定（[ADMIN-US-201](stories/collaboration/ADMIN-US-201-supabase-email-otp-session.md) AC#1、[ADMIN-US-204](stories/collaboration/ADMIN-US-204-local-context-explicit-import.md) AC#1）随之改写。
 2. **全局会话单例**：邮箱验证码登录、会话恢复、离线缓存授权、跨页签退出由协作包的 `AuthSession`（`@rxdb-admin-template/collaboration/auth`）统一持有（[ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 起建立在平台会话层 `SupabaseSession` 之上，协作包只保留公开配置、登录提示与协作事件），一个页面只有一个 Supabase 认证客户端；团队协作只跟随它的身份。外壳顶栏右侧是全局账号菜单（账号、团队协作入口、退出账号），团队协作页不再自带登录与退出。supabase-js 动态加载，不进首屏入口。
 3. **撤权只锁团队**：被移出团队（撤权、越权）只锁定该团队的上下文——关闭任务与团队库、离开频道、锁定本机草稿、回到团队列表并说明，账号保持登录；只有会话失效（`unauthenticated`）或主动退出才退出账号。
-4. **本机库这一轮不按账号隔离**：本机工作台仍按设备共用一个库（库名与审计身份不变，见 D-03），同一浏览器换账号仍看得到本机数据；按账号隔离另起一轮单独评审（2026-11-28 起由 [ADMIN-US-222](stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md) 承接，见 [D-11](#d-11supabase-接入走平台标准层)）。
+4. **本机库按账号隔离**：本机工作台库与团队库都按账号身份派生库名并绑定，同一浏览器换账号看不到上一个账号的本机数据，旧的设备共用库弃用（[ADMIN-US-222](stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md)，见 [D-11](#d-11supabase-接入走平台标准层) 第 4 条）。
 5. 三端 app e2e 没有协作后端：用只在 e2e 里运行的模拟认证服务（`apps/react-e2e/auth/e2e-auth-server.mjs`）先登录并保存浏览器状态；生产代码里没有任何跳过登录的开关。只起前端、不起后端时无法登录，本地开发用 `pnpm nx dev rxdb-admin-template`。
+
+第 2 条账号菜单里的「团队协作入口」与第 5 条将由 D-17 修订（第 5 条在 ADMIN-US-267 步骤二交付时失效），第 3 条里降权同样锁定团队的部分将由 D-18 修订，随各自的故事交付生效。
 
 ## D-11：Supabase 接入走平台标准层
 
 2026-11-28 owner 定方向：应用连 Supabase 要有一套标准逻辑；`rxdb-adapter-supabase` 能解决的由它解决，尽量标准化；Admin 里有而平台没有的场景，列故事补齐，做成可复用能力。据此：
 
-1. **连接层走平台。** 会话（登录、恢复、离线身份、跨标签页、换号）、身份与按身份分库、授权快照与三端按权限显隐，一律用平台能力：适配器复用会话层的同一个客户端（`SupabaseAdapterOptions.client`），身份核对用 `callerIdentity()`（平台 US-035），授权走 `rxdb_caller_grants()` → `rxdb.grants`（平台 US-029）。平台已有的直接改用；平台缺的三块已在根 requirements 立项——会话层 [US-237](../../requirements/stories/adapter/US-237-supabase-session-layer.md)、整库一个作用域 [US-039](../../requirements/stories/core/US-039-instance-access-scope.md)、只接身份与授权 [US-238](../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md)，交付后改用。改用之后协作包不保留平行实现与回退分支。Admin 是这些能力的第一个三端业务验收，故事归 [ADMIN-EPIC-005](epics/ADMIN-EPIC-005.md)。
+1. **连接层走平台。** 会话（登录、恢复、离线身份、跨标签页、换号）、身份与按身份分库、授权快照与三端按权限显隐，一律用平台能力：适配器复用会话层的同一个客户端（`SupabaseAdapterOptions.client`），身份核对用 `callerIdentity()`（平台 US-035），授权走 `rxdb_caller_grants()` → `rxdb.grants`（平台 US-029）。平台原先缺的三块——会话层 [US-237](../../requirements/stories/adapter/US-237-supabase-session-layer.md)、整库一个作用域 [US-039](../../requirements/stories/core/US-039-instance-access-scope.md)、只接身份与授权 [US-238](../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md)——已在根 requirements 交付，Admin 已改用（ADMIN-US-222～224）。协作包不保留平行实现与回退分支。Admin 是这些能力的第一个三端业务验收，故事归 [ADMIN-EPIC-005](epics/ADMIN-EPIC-005.md)。
 2. **数据层不变。** 团队共享数据仍仅经 PR 合并（D-06、协作契约 C06），不改用适配器的日志同步与直写，也不对同一份团队数据开日志同步双写，与平台 [epic-015](../../requirements/epics/epic-015-identity-scoped-sync.md) 的非目标一致：日志同步不保留提交身份，直写模式下有 `edit` 就能改共享数据，与「任何客户端都不能直写共享数据」冲突。
-3. **独有场景登记为平台候选。** 提交图的服务端交换、仅经 PR 写入、成员邀请与协作实时登记为平台 [epic-017](../../requirements/epics/epic-017-pr-only-team-data.md)（价值待证，等第二个使用方）。平台交付之前，协作包的服务端、命令入口、读取投影与实时频道保持现状；迁移另立 Admin 故事。
+3. **独有场景登记为平台候选。** 提交图的服务端交换、仅经 PR 写入、成员邀请与协作实时登记为平台 [epic-017](../../requirements/epics/epic-017-pr-only-team-data.md)（价值待证，等第二个使用方）。平台交付之前协作包保持现状的口径已由 D-14 修订：协作包按同步、空间与分支重做的蓝图继续演进，迁到平台另立 Admin 故事，迁移成本的增长登记在根 epic-017。
 4. **D-10 第 4 条由 ADMIN-US-222 承接。** 本机工作台库与团队库都按身份命名并绑定；交付后 D-03 的默认数据库名 `admin-workbench` 改作按身份派生库名的基础名。2026-11-28 owner 定：旧的设备共用库直接弃用（不打开、不迁移、不删除），工作台审计身份仍写 `'userId'`。
 5. **协作 e2e 跑在一次性 Supabase 栈上（2026-11-29 owner 定）。** ADMIN-US-224 起产品迁移定义 `public.rxdb_caller_grants()`，而本 checkout 的共享测试栈上平台演示覆盖着同一个函数、平台的租户用例依赖它。`admin-collaboration:e2e` 因此每次起一个只装产品迁移的隔离栈、跑完删除（`scripts/e2e-own-stack.sh`），不在共享栈上跑；这也是「团队的项目只部署产品迁移」的验收环境。否决的做法：常驻一个专用栈、或继续用共享栈并在跑完后重装演示 SQL。
 
@@ -100,8 +104,8 @@
 
 1. **适用范围。** [ADMIN-US-217](stories/collaboration/ADMIN-US-217-production-deployment-operations.md) 的 AC#1～#8、[ADMIN-US-201](stories/collaboration/ADMIN-US-201-supabase-email-otp-session.md) 的 AC#2 / #3、[ADMIN-US-220](stories/collaboration/ADMIN-US-220-supabase-only-deployment.md) 的 AC#1，以预演栈上的结果为验收证据；此前「证据必须来自真实部署环境、预演一律标 ⚠️」的口径（2026-11-18）随之取消。
 2. **对应关系。** 「干净的 Supabase 项目」「全新 Supabase 项目」是从零建起的预演栈；「staging」是预演栈上按发布流水线发布出去的版本；邮箱是预演栈的收件服务（inbucket，GoTrue 经 SMTP 投递、按产品模板发信），「自然过期」是按配置的有效期到期；监控是预演栈的错误收集器与函数日志。
-3. **云上上线不是关闭条件。** 真正上线到托管 Supabase 时，按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管的 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），不重开这些故事。
-4. **证据。** 2026-11-29 在当前代码上从零复验的结果（`deploy/evidence/local-preview-2026-11-29/`，发布 `r20261129-062347-de83d51`）。
+3. **云上上线不是关闭条件。** 真正上线到托管 Supabase 时，按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管的 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），不重开这些故事；这次复验由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载。
+4. **证据。** 以发布 `r20261129-062347-de83d51` 的代码从零复验的结果（`deploy/evidence/local-preview-2026-11-29/`）。
 
 ## D-13：示例实体替换用 planning 夹具验收
 
@@ -113,7 +117,8 @@ D-14～D-24 是 2026-11-29 为[同步、空间与分支体验重做](plans/sync-
 
 全产品数据只走提交交换 + 服务端权威合并；不部署日志同步与 RLS 直写；个人空间同样走这条通道。协作私有包按本蓝图演进。
 
-- 修订或取代：D-11 第 3 条「平台交付前协作包保持现状」；根 epic-015 已定边界「Admin 现有协作链路不动」与非目标「改写 Admin 现有的 PR 协作链路」的措辞；根 epic-017 对契约 C02～C06 文本的引用与「先有平台、后迁 Admin 前保持现状」。
+- 修订或取代：D-11 第 3 条「平台交付前协作包保持现状」。
+- 提请根需求修订：根 epic-015 已定边界「Admin 现有协作链路不动」与非目标「改写 Admin 现有的 PR 协作链路」的措辞；根 epic-017 对契约 C02～C06 文本的引用与「先有平台、后迁 Admin 前保持现状」。由 ADMIN-US-226 在根需求改写，产品负责人与平台负责人签字后生效（D-23）；签字之前根文档仍是平台侧的依据。
 - 理由：D-11 第 2 条的否决理由仍成立；同一批实体不能两条通道并用；换通道带来静默覆盖与审核失效，双通道让同一对按钮有相反承诺。
 
 ## D-15：显式同步的词汇、计量与边界
@@ -159,14 +164,14 @@ D-14～D-24 是 2026-11-29 为[同步、空间与分支体验重做](plans/sync-
 
 降权但仍有查看权时留在空间与当前分支，本机副本不锁定，写入口与推送停用并写明原因；只有失去查看权或主动退出才锁这一个空间，界面回到仍可访问的空间或空间列表，账号保持登录。
 
-- 修订或取代：ADMIN-US-224 评估结论「审核 / 合并 / 评论入口不改读授权快照」；外壳菜单对所有账号相同的现状；D-10 第 3 条里越权（降权）同样锁定团队并回到团队列表的部分；服务端现行的「最后一名管理员」只按持有 manage 计、调整他人权限只校验新权限不超出操作者。
+- 修订或取代：ADMIN-US-224 评估结论「审核 / 合并 / 评论入口不改读授权快照」；外壳菜单对所有账号相同的现状；D-10 第 3 条里越权（降权）同样锁定团队并回到团队列表的部分，以及 ADMIN-US-203 AC#6「客户端收到拒绝后锁定相应上下文」、ADMIN-US-224 AC#2 后半句「随后任务按现有规则锁定」在降权情形下的含义（由 ADMIN-US-233 AC#1 接替）；服务端现行的「最后一名管理员」只按持有 manage 计、调整他人权限只校验新权限不超出操作者。
 - 理由：授权快照随团队库落盘，未进入空间时没有快照可读，所以切换器必须另有来源；数据范围级差异需要拆空间或改授权模型。降权后本机的未推送修改仍归本人处置，锁住空间会让人既不能推送也不能导出或放弃它们。
 
 ## D-19：审核绑定与合并权不被便捷入口放宽
 
 C04～C06 的约束不放宽。合并预览改为惰性重算：送审与审核期间的上传在同一事务内生成预览；主干前进后只标「预览待刷新」，由下一个有权的人打开或操作时触发并记为触发者，只有审核权的成员只能触发无冲突的重算。批准由服务端归入阶段，一次只计入一个阶段：本人被指定的阶段优先，其次是前置已完成、本人合格、尚未满员的最靠前阶段；同一人不能独自满足两个阶段。
 
-审核资格排除变更请求作者、该分支及其接替的各条原分支的当前与历任所有者，以及这些分支和另存时带来的版本里任一版本的作者；名单由 ADMIN-US-254 引入，接替时由 ADMIN-US-257 并入接替分支。移交与接替都不让原本不能审核的人取得资格。在当前合并预览上提交过手动填写取值（custom）的成员不能批准、也不能「批准并合并」这份预览，手填的值至少要有一名没有参与填写的人看过；只选了「用分支的」或「用主干的」的成员仍可批准。排除名单上的人不能对该变更请求「撤销阻塞意见」。调整成员角色沿用现行服务端行为：该成员已有的批准随之失效，新旧角色都有审核权时也一样。
+审核资格排除变更请求作者、该分支及其接替的各条原分支的当前与历任所有者，以及这些分支在各自起点之后新增的版本与另存时带来的版本里任一版本的作者（不沿第一父链进入主干历史）；名单由 ADMIN-US-254 引入，接替时由 ADMIN-US-257 并入接替分支，接替分支上重放出的版本记在执行更新的所有者名下，原分支各版本的作者随名单并入。移交与接替都不让原本不能审核的人取得资格。在当前合并预览上提交过手动填写取值（custom）的成员不能批准、也不能「批准并合并」这份预览，手填的值至少要有一名没有参与填写的人看过；只选了「用分支的」或「用主干的」的成员仍可批准。排除名单上的人不能对该变更请求「撤销阻塞意见」。调整成员角色沿用现行服务端行为：该成员已有的批准随之失效，新旧角色都有审核权时也一样。
 
 直接推送、批准并合并与自动合并都由服务端核对触发者（自动合并为开启者）当下持有 merge。「保留已有批准」是独立故事（ADMIN-US-264）、独立安全评审、默认关闭；接替与策略修订变化之后不适用，已有批准一律不再计入。
 
@@ -186,23 +191,23 @@ C04～C06 的约束不放宽。合并预览改为惰性重算：送审与审核�
 
 自助创建团队空间与自动创建个人空间只经一条定义者函数，只负责工作区行、空的主干头、版本行三处插入，函数内强制幂等与每个账号可自助创建的团队空间数上限。上限默认 5 个，由部署配置给出、不由调用方传入，已归档的计入，可信初始化脚本创建的空间与个人空间不计入，设为 0 即关闭自助创建；个人空间每个账号恰好一个，按创建者幂等。这个上限只管空间个数，与 ADMIN-US-248 的版本数与存储配额无关。自助创建与个人空间的空间标识由函数生成（UUID），请求不带空间标识，带了即按请求字段不合法拒绝；幂等键按创建者隔离。可信初始化仍由部署方指定标识，走自己的可信路径，不经这条函数。
 
-其余初始化行仍由引擎以专用角色写；邮箱验证用用户自己的令牌向 Auth 确认；数据模式清单与应用标识随命令入口打包，不由浏览器指定。可信初始化脚本保留。这条函数与邀请落地卡片的预览读取函数（第一个对非成员开放的读面）、拒绝邀请命令（同样对非成员开放、免去「先有 read」的检查）同批通过独立安全评审后才合入。
+其余初始化行仍由引擎以专用角色写；邮箱验证用用户自己的令牌向 Auth 确认，同时核对返回的 `banned_until`：封禁之前签发、尚未过期的令牌仍能取到用户信息，被封禁的账号据此拒绝；数据模式清单与应用标识随命令入口打包，不由浏览器指定。可信初始化脚本保留。这条函数与邀请落地卡片的预览读取函数（第一个对非成员开放的读面）、拒绝邀请命令（同样对非成员开放、免去「先有 read」的检查）同批通过独立安全评审后才合入。
 
 - 修订或取代：D-06 第 7 条与契约 C01「首版不提供自助创建团队的界面」；ADMIN-US-220 的专用角色权限清单（复验）。
 - 理由：阶段 1～2 的新账号无空间可进；命令入口以专用角色连库拿不到用户身份，上限必须在函数内强制。客户端自选标识时，创建成功与被拒本身就暴露一个可猜的标识是否已被占用，普通用户还能抢先建出部署方要用可信初始化建的标识。
 
 ## D-22：工作树以三项可验证条件为前置
 
-前置不是「平台发布」，而是：epic-006 对 Admin 场景的准入评审通过；sqlite-wasm 主线程 + IndexedDB 上一连接挂主检出位、一连接挂可写检出位的浏览器级用例通过；可写检出位内导出并上传通过。三项由 ADMIN-US-226 的 V10 在阶段 0 给出结论：全部通过则 ADMIN-US-260 按阶段 5 交付；任一项不通过则本轮不交付并由产品负责人确认，ADMIN-US-260 标 Blocked，不出现任何工作树界面，分支管理（ADMIN-US-253、ADMIN-US-254）不受影响。不做替代实现，不为每个工作树另建本机库。
+前置不是「平台发布」，而是：根 [epic-006](../../requirements/epics/epic-006-working-tree-commits.md) 对 Admin 场景的准入评审通过；sqlite-wasm 主线程 + IndexedDB 上一连接挂主检出位、一连接挂可写检出位的浏览器级用例通过；可写检出位内导出并上传通过。三项由 ADMIN-US-226 的 V10 在阶段 0 给出结论：全部通过则 ADMIN-US-260 按阶段 5 交付；任一项不通过则本轮不交付并由产品负责人确认，ADMIN-US-260 标 Blocked，不出现任何工作树界面，分支管理（ADMIN-US-253、ADMIN-US-254）不受影响。不做替代实现，不为每个工作树另建本机库。
 
-- 修订或取代：ADMIN-US-221 Out of Scope「不用可写检出位并行编辑多个任务」。
+- 修订或取代：ADMIN-US-221 Out of Scope 的「用可写检出位让同一用户并行编辑多个任务」。
 - 理由：Admin 以 workspace 方式直接消费仓内平台源码，发布门禁挡不住产品；真正没有证据的是存储组合与准入评审。
 
 ## D-23：旧故事处置与编号口径
 
-30 条已交付故事保持 Done 留档；新故事 ADMIN-US-225～ADMIN-US-268 在 collaboration/ 连续编号，Epic 从 006 起。阶段 0 由 ADMIN-US-225 产出「旧 AC → 新 AC」逐行对照表，覆盖 30 条已交付故事的全部 219 行 AC，每行三选一：保留 / 由某条新 AC 接替 / 作废并给理由。只被接替一部分的旧 AC 记为「保留」，在去向列写出被接替的部分。保留的旧 AC 按证据所在层登记证据入口：浏览器层必须是三端共用用例，服务端、部署与文档层登记测试文件或 Nx 目标。只换入口形态的旧 AC 不加注、只换用例定位；接替注记在接替故事交付的同一个 PR 里添加。
+30 条已交付故事保持 Done 留档；新故事从 ADMIN-US-225 起在 collaboration/ 连续编号，Epic 从 006 起。阶段 0 由 ADMIN-US-269 产出「旧 AC → 新 AC」逐行对照表，覆盖 30 条已交付故事的全部 219 行 AC，每行三选一：保留 / 由某条新 AC 接替 / 作废并给理由。只被接替一部分的旧 AC 记为「保留」，在去向列写出被接替的部分。保留的旧 AC 按证据所在层登记证据入口：浏览器层必须是三端共用用例，服务端、部署与文档层登记测试文件或 Nx 目标。只换入口形态的旧 AC 不加注、只换用例定位；接替注记在接替故事交付的同一个 PR 里添加。行为被新契约反转的旧 AC（例如离线排队）记「作废」并写明理由，不新增第四类。旧故事里非 AC 的叙述（Out of Scope、评估结论）由接替故事在自己正文里引用，旧故事不加注。
 
-不新增状态与 frontmatter 键。开工以阶段 0 验证为前提的故事（如 ADMIN-US-247、ADMIN-US-260、ADMIN-US-268）保持 Backlog，ADMIN-US-226 给出不通过结论后按其处置改 Blocked。根 epic-015 / 017 的措辞、epic-006 的准入评审记录与平台缺口故事由 ADMIN-US-226 在根 requirements 立项修改，由产品负责人与平台负责人共同签字；单个版本上限的缺口按 epic-006 已裁决的「不做选择性提交」只立「超限拆分」。
+不新增状态与 frontmatter 键。开工以阶段 0 验证为前提的故事（如 ADMIN-US-247、ADMIN-US-260、ADMIN-US-268）保持 Backlog，ADMIN-US-226 给出不通过结论后按其处置改 Blocked。根 epic-015 / 017 的措辞、根 epic-006 的准入评审记录与平台缺口故事由 ADMIN-US-226 在根 requirements 立项修改，由产品负责人与平台负责人共同签字；单个版本上限的缺口按根 epic-006 已裁决的「不做选择性提交」只立「超限拆分」。
 
 - 理由：门禁只认五态；重开 ADMIN-US-201 会连带 19 条下游离开 Done；单通道下同步、分支、工作树是同一套引擎上的操作，不需要新领域目录。旧 AC 不拆行，只被接替一部分时只能在去向列写明。
 
@@ -210,5 +215,5 @@ C04～C06 的约束不放宽。合并预览改为惰性重算：送审与审核�
 
 分支一经推送，空间内有查看权的成员可读其内容；任何会上传内容的动作在确认处写明谁能看到。界面列出团队分支，与服务端现状统一。直接推送在服务端产生的隐式分支与变更请求默认不列出，内容经主干历史与审计可查。不提供「成员不可见他人分支」开关。
 
-- 修订或取代：ADMIN-US-224 Out of Scope「非作者查看他人分支另起故事评估」；协作包把任务描述为成员私有的说法。
+- 修订或取代：ADMIN-US-224 Out of Scope 的「非作者以只读方式打开别人的任务分支（今天打开任务要求是作者），另起故事评估」；协作包把任务描述为成员私有的说法。
 - 理由：提交节点不带分支归属，按分支收紧要逐次算可达性并改提交视图、按 ID 读改动、路径与血缘、合并预览、变更请求列表等全部读面；只隐藏列表而内容可读是误导。

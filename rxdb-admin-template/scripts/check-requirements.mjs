@@ -241,7 +241,8 @@ function checkEpic(epic, stories, errors) {
   if (!['Backlog', 'In Progress', 'Done'].includes(epic.fm.status)) errors.push(`${epic.rel}: epic status 无效`);
   if (epic.fm.status === 'Done' && owned.some(story => story.fm.status !== 'Done'))
     errors.push(`${epic.rel}: epic Done 仍有未关闭故事`);
-  if (epic.fm.status === 'Backlog' && owned.some(story => story.fm.status !== 'Backlog'))
+  // Blocked 不算已开始：史诗开工前就被平台缺口或技术验证挡住的故事，也要在状态总览里看得见。
+  if (epic.fm.status === 'Backlog' && owned.some(story => !['Backlog', 'Blocked'].includes(story.fm.status)))
     errors.push(`${epic.rel}: epic Backlog 仍有已开始故事`);
 }
 
