@@ -62,7 +62,7 @@
   "dependencies": {
     "@aiao/utils": "workspace:^",
     "rxjs": "^7.8.2",
-    "type-fest": "^5.10.0",
+    "type-fest": "^6.0.3",
     "uuid": "^14.0.3"
   },
   "peerDependencies": {
