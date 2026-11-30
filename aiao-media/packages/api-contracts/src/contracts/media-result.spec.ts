@@ -29,6 +29,12 @@ describe('media result manifests', () => {
     expect(validateAudioResultMetadata(audio)).not.toBe(audio);
   });
 
+  it('允许无额外元数据的 WAV 时长四舍五入到整毫秒', () => {
+    const rounded = { ...audio, bytes: 54286, durationMs: 848 };
+    expect(validateAudioResultMetadata(rounded)).toEqual(rounded);
+    expect(() => validateAudioResultMetadata({ ...rounded, durationMs: 849 })).toThrow();
+  });
+
   it('accepts and clones actual video metadata with a digest', () => {
     expect(validateVideoResultMetadata(video)).toEqual(video);
     expect(validateVideoResultMetadata(video)).not.toBe(video);

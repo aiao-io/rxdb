@@ -545,6 +545,7 @@ export function validateAudioResultMetadata(
     : ['mediaType', 'format', 'durationMs', 'sampleRate', 'channels', 'bytes']
   );
   const duration = input['durationMs'];
+  const bytes = input['bytes'];
   if (
     (manifest && input['kind'] !== 'audio') ||
     (manifest && !digest(input['sha256'])) ||
@@ -556,12 +557,15 @@ export function validateAudioResultMetadata(
     !Number.isFinite(duration) ||
     duration <= 0 ||
     duration > maxDurationMs ||
-    !integer(input['bytes'], maxBytes) ||
-    (input['bytes'] as number) < 46 ||
-    (input['bytes'] as number) % 2 !== 0 ||
-    Math.abs(duration - ((input['bytes'] as number) - 44) / 64) > 1e-9
+    typeof bytes !== 'number' ||
+    !integer(bytes, maxBytes) ||
+    bytes < 46 ||
+    bytes % 2 !== 0
   )
     throw new GenerationProtocolError();
+  // 仅凭文件大小只能推断时长上限，实际时长由 WAV 的 data 块决定。
+  const maxPcmDurationMs = (bytes - 44) / 64;
+  if (duration > maxPcmDurationMs && duration !== Math.round(maxPcmDurationMs)) throw new GenerationProtocolError();
   return structuredClone(input) as unknown as AudioResultMetadata;
 }
 export function validateAudioGenerationOptions(value: unknown): AudioGenerationOption[] {

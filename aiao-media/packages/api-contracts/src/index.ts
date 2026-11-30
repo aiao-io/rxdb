@@ -4,6 +4,7 @@ export * from './contracts/index.ts';
 export * from './contracts/media-capabilities.ts';
 export * from './contracts/product-data.mjs';
 export * from './contracts/relay-task.ts';
+export * from './contracts/wav-format.ts';
 export type { CreditAccount, CreditEntry, CreditSnapshot } from './credits';
 export type { InstallationAuth, InstallationInput, InstallationStatus } from './installation';
 export * from './platform-model.ts';

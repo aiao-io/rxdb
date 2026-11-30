@@ -49,24 +49,6 @@ async function png(color = 'green'): Promise<Blob> {
   context.fillRect(0, 0, 64, 64);
   return canvas.convertToBlob({ type: 'image/png' });
 }
-function wave(): Blob {
-  const bytes = new Uint8Array(64044),
-    view = new DataView(bytes.buffer);
-  const text = (offset: number, value: string) => bytes.set(new TextEncoder().encode(value), offset);
-  text(0, 'RIFF');
-  view.setUint32(4, bytes.length - 8, true);
-  text(8, 'WAVEfmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, 32000, true);
-  view.setUint32(28, 64000, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  text(36, 'data');
-  view.setUint32(40, 64000, true);
-  return new Blob([bytes], { type: 'audio/wav' });
-}
 const audioRequest: AudioJobRequest = {
   kind: 'audio',
   operation: 'text-to-speech',
@@ -87,7 +69,7 @@ function audioJob(): AudioGenerationJobSummary {
     updatedAt: timestamp,
     delivery: { status: 'available', expiresAt: null, acknowledgedAt: null },
     failure: null,
-    result: { mediaType: 'audio/wav', format: 'wav', durationMs: 1000, sampleRate: 32000, channels: 1, bytes: 64044 }
+    result: { mediaType: 'audio/wav', format: 'wav', durationMs: 848, sampleRate: 32000, channels: 1, bytes: 55406 }
   };
 }
 beforeEach(async () => {
@@ -347,8 +329,11 @@ describe('真实 RxDB、WASM、IndexedDB、OPFS 的本机数据事务', () => {
     expect((await store.list()).length).toBe(1);
   });
   it('WAV 资产的提交、持久验证、预览、ACK 与删除都不触发网络生成', async () => {
-    const job = audioJob(),
-      blob = wave();
+    const job = audioJob();
+    const fixture = await fetch(
+      new URL('../../../../packages/api-contracts/tests/fixtures/minimax-tts.wav', import.meta.url)
+    );
+    const blob = new Blob([await fixture.arrayBuffer()], { type: 'audio/wav' });
     const intent = await store.createAudioSubmission(audioRequest);
     expect((await store.collection('audio-submissions'))[0].sourceId).toBe(intent.key);
     await store.markAudioSubmissionSent(intent.key);
@@ -371,7 +356,9 @@ describe('真实 RxDB、WASM、IndexedDB、OPFS 的本机数据事务', () => {
     await store.verifyAsset('audio', job.id);
     expect(await store.withVerifiedAsset('audio', job.id, async () => 'ack')).toBe('ack');
     const url = await store.previewAsset('audio', job.id);
-    expect(await (await fetch(url)).blob()).toBeInstanceOf(Blob);
+    const preview = await (await fetch(url)).arrayBuffer();
+    const decoded = await new OfflineAudioContext(1, 1, 32000).decodeAudioData(preview);
+    expect(decoded.length).toBe(27121);
     store.release(url);
     expect((await store.listAssets('audio'))[0]).toMatchObject({ kind: 'audio', status: 'saved' });
     await expect(

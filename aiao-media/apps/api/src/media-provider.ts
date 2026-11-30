@@ -2,6 +2,7 @@ import {
   AUDIO_DURATION_MAX_MS,
   MUSIC_DURATION_MAX_MS,
   VIDEO_DURATION_MAX_MS,
+  pcmWavDurationMs,
   validateAudioResultMetadata,
   validateGenerationJobRequest,
   validateTranscriptResult,
@@ -240,30 +241,6 @@ function audioBytes(value: unknown): Uint8Array<ArrayBuffer> {
   if (typeof value === 'string') return base64(value);
   const input = object(value);
   return base64(input['audio_base64'] ?? input['audio'] ?? input['b64_json']);
-}
-function parseWav(bytes: Uint8Array, maxDurationMs: number) {
-  if (bytes.byteLength < 44) reject(502, '媒体供应商 WAV 结果过短。');
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const text = (start: number, size: number) => new TextDecoder('latin1').decode(bytes.subarray(start, start + size));
-  if (
-    text(0, 4) !== 'RIFF' ||
-    text(8, 4) !== 'WAVE' ||
-    text(12, 4) !== 'fmt ' ||
-    view.getUint32(16, true) < 16 ||
-    view.getUint16(20, true) !== 1 ||
-    view.getUint16(22, true) !== 1 ||
-    view.getUint32(24, true) !== 32000 ||
-    view.getUint16(34, true) !== 16
-  )
-    reject(502, '媒体供应商 WAV 结果格式不受支持。');
-  const dataOffset = bytes.findIndex((_, index) => index + 4 <= bytes.length && text(index, 4) === 'data');
-  if (dataOffset < 0 || dataOffset + 8 > bytes.length) reject(502, '媒体供应商 WAV 结果缺少音频数据。');
-  const dataBytes = view.getUint32(dataOffset + 4, true);
-  if (dataOffset + 8 + dataBytes > bytes.length || view.getUint32(4, true) !== bytes.length - 8)
-    reject(502, '媒体供应商 WAV 结果不完整。');
-  const durationMs = Math.round((dataBytes / 64000) * 1000);
-  if (durationMs <= 0 || durationMs > maxDurationMs) reject(502, '媒体供应商音频时长超出限制。');
-  return { durationMs };
 }
 function jsonValue(bytes: Uint8Array): unknown {
   try {
@@ -523,9 +500,10 @@ export async function normalizeMediaResponse(
     };
   }
   const initialParsed = contentType === 'application/json' ? jsonValue(bytes) : undefined;
-  const resolved = miniMaxSpeech ?
-    { response, bytes: miniMaxSpeechAudio(initialParsed, dispatch.maxResultBytes), parsed: initialParsed }
-  : await resolveMediaResponse(response, bytes, initialParsed, dispatch);
+  const resolved =
+    miniMaxSpeech ?
+      { response, bytes: miniMaxSpeechAudio(initialParsed, dispatch.maxResultBytes), parsed: initialParsed }
+    : await resolveMediaResponse(response, bytes, initialParsed, dispatch);
   const resolvedContentType = resolved.response.headers.get('content-type')?.split(';', 1)[0].trim();
   const parsed = resolved.parsed;
   if (dispatch.resultKind === 'audio') {
@@ -533,7 +511,10 @@ export async function normalizeMediaResponse(
       dispatch.maxResultDurationMs ??
       (dispatch.operation === 'text-to-speech' ? AUDIO_DURATION_MAX_MS : MUSIC_DURATION_MAX_MS);
     const audio = miniMaxSpeech || resolvedContentType === 'audio/wav' ? resolved.bytes : audioFromJson(parsed);
-    const { durationMs } = parseWav(audio, maxDurationMs);
+    const pcmDurationMs = pcmWavDurationMs(audio);
+    if (pcmDurationMs === null) reject(502, '媒体供应商 WAV 结果不完整或格式不受支持。');
+    if (pcmDurationMs > maxDurationMs) reject(502, '媒体供应商音频时长超出限制。');
+    const durationMs = Math.round(pcmDurationMs);
     const manifest = validateAudioResultMetadata(
       {
         kind: 'audio' as const,

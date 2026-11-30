@@ -1,5 +1,6 @@
 import { createRelayTaskToken, openRelayResult, relayResultKey } from '@aiao-media/api-contracts';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import minimaxTtsConfig from '../examples/minimax-tts.json' with { type: 'json' };
 import { validatePlatformConfiguration } from '../src/admin-platform-config.ts';
@@ -150,6 +151,9 @@ function mediaSetup(
 }
 
 const miniMaxSpeech = { ...minimaxTtsConfig[0], apiKey: 'fixture-tts-key' };
+const miniMaxWav = new Uint8Array(
+  readFileSync(new URL('../../../packages/api-contracts/tests/fixtures/minimax-tts.wav', import.meta.url))
+);
 const speechRequest = {
   kind: 'audio',
   operation: 'text-to-speech',
@@ -163,7 +167,7 @@ const speechRequest = {
 };
 
 test('后台配音配置通过校验，页面任务向 MiniMax 提交所选参数并取回可播放 WAV', async context => {
-  const wav = fixtureWav(1000);
+  const wav = miniMaxWav;
   const envelope = {
     base_resp: { status_code: 0 },
     data: { status: 2, audio: Buffer.from(wav).toString('hex') },
@@ -186,6 +190,8 @@ test('后台配音配置通过校验，页面任务向 MiniMax 提交所选参�
   });
   const view = await t.view();
   assert.equal(view.status, 'received');
+  assert.equal(view.result.durationMs, 848);
+  assert.equal(view.result.bytes, 55406);
   assert.equal(view.providerRequestId, 'minimax-tts-request');
   const sealed = new Uint8Array(await (await t.result()).arrayBuffer());
   assert.deepEqual(await openRelayResult(await relayResultKey(t.task.token, t.task.id, 'decrypt'), sealed), wav);
@@ -200,7 +206,16 @@ for (const [label, envelope, status, credit] of [
   ['凭据无效', { base_resp: { status_code: 2049 } }, 'rejected', 'released'],
   ['上游超时', { base_resp: { status_code: 1001 } }, 'needs_review', 'reserved'],
   ['回执未完成', { base_resp: { status_code: 0 }, data: { status: 1, audio: '00' } }, 'needs_review', 'reserved'],
-  ['损坏音频', { base_resp: { status_code: 0 }, data: { status: 2, audio: 'zz' } }, 'needs_review', 'reserved']
+  ['损坏音频', { base_resp: { status_code: 0 }, data: { status: 2, audio: 'zz' } }, 'needs_review', 'reserved'],
+  [
+    'WAV 音频截断',
+    {
+      base_resp: { status_code: 0 },
+      data: { status: 2, audio: Buffer.from(miniMaxWav.subarray(0, 50000)).toString('hex') }
+    },
+    'needs_review',
+    'reserved'
+  ]
 ]) {
   test(`MiniMax 配音${label}时正确处理预占积分并拒绝交付`, async context => {
     const t = mediaSetup(context, () => Response.json(envelope), [miniMaxSpeech]);
@@ -210,6 +225,7 @@ for (const [label, envelope, status, credit] of [
     assert.equal(view.status, status);
     assert.equal(view.creditState, credit);
     assert.equal((await t.result()).status, 409);
+    assert.equal((await t.confirm()).status, 409);
     assert.equal(t.calls.length, 1);
   });
 }

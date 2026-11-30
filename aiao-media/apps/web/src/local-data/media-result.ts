@@ -1,4 +1,5 @@
 import {
+  pcmWavDurationMs,
   validateAudioResultMetadata,
   validateVideoResultMetadata,
   type AudioResultMetadata,
@@ -39,26 +40,13 @@ export async function validateMediaBlob(
   if (blob.type !== expected.mediaType || blob.size !== expected.bytes)
     throw new MediaResultError('本地媒体文件与 MIME/大小记录不一致。');
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  const view = new DataView(bytes.buffer);
-  const text = (start: number, end: number) => new TextDecoder('latin1').decode(bytes.subarray(start, end));
   if (kind === 'audio') {
-    if (
-      bytes.length < 46 ||
-      text(0, 4) !== 'RIFF' ||
-      view.getUint32(4, true) !== bytes.length - 8 ||
-      text(8, 16) !== 'WAVEfmt ' ||
-      view.getUint32(16, true) !== 16 ||
-      view.getUint16(20, true) !== 1 ||
-      view.getUint16(22, true) !== 1 ||
-      view.getUint32(24, true) !== 32000 ||
-      view.getUint32(28, true) !== 64000 ||
-      view.getUint16(32, true) !== 2 ||
-      view.getUint16(34, true) !== 16 ||
-      text(36, 40) !== 'data' ||
-      view.getUint32(40, true) !== bytes.length - 44
-    )
-      throw new MediaResultError('本地 WAV 不是回执声明的完整 PCM16/单声道/32 kHz 文件。');
+    const durationMs = pcmWavDurationMs(bytes);
+    if (durationMs === null || (expected.durationMs !== durationMs && expected.durationMs !== Math.round(durationMs)))
+      throw new MediaResultError('本地 WAV 格式、完整性或时长与回执不符。');
   } else {
+    const view = new DataView(bytes.buffer);
+    const text = (start: number, end: number) => new TextDecoder('latin1').decode(bytes.subarray(start, end));
     let offset = 0,
       count = 0;
     const boxes = new Set<string>();

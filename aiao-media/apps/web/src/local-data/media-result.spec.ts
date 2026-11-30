@@ -61,6 +61,18 @@ describe('shared persisted media validation, independent of server delivery TTL'
     expect(metadata).toEqual(audio);
     expect(metadata).not.toBe(audio);
   });
+  it('拒绝与声音数据时长不符的回执', async () => {
+    const blob = new Blob([wav()], { type: 'audio/wav' });
+    await expect(validateMediaBlob('audio', blob, { ...audio, durationMs: 999 })).rejects.toThrow('WAV');
+  });
+  it('兼容旧版按采样数记录的小数毫秒', async () => {
+    const bytes = wav().slice(0, 46);
+    const view = new DataView(bytes.buffer);
+    view.setUint32(4, 38, true);
+    view.setUint32(40, 2, true);
+    const legacy = { ...audio, bytes: 46, durationMs: 1 / 32 };
+    await expect(validateMediaBlob('audio', new Blob([bytes], { type: 'audio/wav' }), legacy)).resolves.toEqual(legacy);
+  });
   it.each([
     { mediaType: 'audio/mpeg' },
     { durationMs: 1001 },
