@@ -7,11 +7,11 @@
 首批 30 条 `ADMIN-*` 故事都已 `Done`；下一批见[同步、空间与分支体验重做](#同步空间与分支体验重做)。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 预演栈上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收。之后要做的不是故事的关闭条件：
 
 - **上云**：真正部署到托管 Supabase 时，按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），不重开已交付的故事。
-- **协作服务端迁到平台**：仅经 PR 的可复用能力在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前协作包保持现状（D-11 第 3 条）。
+- **协作服务端迁到平台**：仅经 PR 的可复用能力在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前不迁移；协作包随下面这批故事演进（D-14 修订 D-11 第 3 条）。
 
 ## 同步、空间与分支体验重做
 
-方向见 [D-14～D-24](decisions.md#d-14单一数据通道)，方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。44 条故事全部 Backlog，按下面的阶段顺序交付，阶段 1～6 不依赖平台新能力。
+方向见 [D-14～D-24](decisions.md#d-14单一数据通道)（「先定的方向」八项已于 2026-11-30 按推荐确认），方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。共用规则见[共享契约的下一版规则](collaboration-contract.md#下一版规则)。44 条故事全部 Backlog，按下面的阶段顺序交付。阶段 1～6 不依赖平台新能力，工作树按 D-22 的三项前置决定去留；阶段 0 的技术验证决定各故事按原设计交付、改做法还是改 Blocked，开工以验证为前提的故事在结论出来之前保持 Backlog（D-23）。
 
 ### 阶段 0：定案、验收基座与技术验证
 
@@ -26,12 +26,14 @@
 - [ADMIN-US-238](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) 团队空间的实体页
 - [ADMIN-US-249](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md) 工作分支：保存即有分支与顶栏分支芯片
 - [ADMIN-US-250](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界
-- [ADMIN-US-251](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 升级不丢工作：存量任务、本机记录与待确认请求
 - [ADMIN-US-229](stories/collaboration/ADMIN-US-229-explicit-push.md) 顶栏显式推送
 - [ADMIN-US-230](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md) 顶栏显式拉取：主干落地并立即可见
 
 ### 阶段 2：同步中心与出错路径
 
+ADMIN-US-251 的步骤一随阶段 1 合入，AC#4 与 ADMIN-US-232 同批交付，故事在阶段 2 标 Done。
+
+- [ADMIN-US-251](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 升级不丢工作：存量任务、本机记录与待确认请求
 - [ADMIN-US-231](stories/collaboration/ADMIN-US-231-sync-center.md) 同步中心
 - [ADMIN-US-232](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md) 需要处理：分叉、结果不确定与会话过期
 - [ADMIN-US-234](stories/collaboration/ADMIN-US-234-device-only-content-protection.md) 只在此设备的内容：退出拦截、导出与移除
@@ -52,12 +54,16 @@
 
 ### 阶段 4：冲突看得懂、分支可更新、直接推送
 
+ADMIN-US-261 以 ADMIN-US-226 的 V5、V6 与 ADMIN-US-248 的规模复测都在预算内为前提，不达标时不进入本轮。
+
 - [ADMIN-US-255](stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md) 看得懂的差异与冲突处理
 - [ADMIN-US-256](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md) 更新分支：把主干新版本并进仅在此设备或未送审的分支
 - [ADMIN-US-248](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md) 空间规模、配额与保留
 - [ADMIN-US-261](stories/collaboration/ADMIN-US-261-direct-push-to-main.md) 直接推送到主干
 
 ### 阶段 5：分支与工作树一等公民
+
+ADMIN-US-260 按 D-22 的三项前置（ADMIN-US-226 的 V10）决定去留，结论为本轮不交付时标 Blocked，其余分支管理照常交付。
 
 - [ADMIN-US-253](stories/collaboration/ADMIN-US-253-branch-management.md) 分支管理：列表、改名、归档、恢复与删除
 - [ADMIN-US-254](stories/collaboration/ADMIN-US-254-team-branches-transfer.md) 团队分支：看见同事在改什么，并能移交
@@ -75,10 +81,14 @@
 
 ### 阶段 7：空间增强
 
+ADMIN-US-247 以 ADMIN-US-226 的 V8 通过为开工前提，不通过时改 Blocked，团队空间侧栏不出现概览与搜索。
+
 - [ADMIN-US-246](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) 实体接入空间：声明、启动期校验与数据模式升级
 - [ADMIN-US-247](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md) 团队空间的搜索、概览与命令面板
 
 ### 阶段 8：个人空间合一（需产品负责人单独确认）
+
+ADMIN-US-267 分两步：步骤一（搬入引导）随阶段 8 交付；步骤二（工作台库下线）以 ADMIN-US-246、ADMIN-US-247 交付为开工条件，247 长期 Blocked 时不执行下线。ADMIN-US-266 以 ADMIN-US-261 进入本轮为前提，ADMIN-US-268 以 ADMIN-US-226 的 V9 通过为开工前提。
 
 - [ADMIN-US-266](stories/collaboration/ADMIN-US-266-personal-space.md) 个人空间：每个账号自带、推送即上云
 - [ADMIN-US-267](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) 旧本机数据搬入个人空间与工作台库下线

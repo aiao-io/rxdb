@@ -14,15 +14,15 @@ owner: jimmy
 
 ## 为什么单列一个 Epic
 
-产品负责人的独立诉求，含本机一致性这一承重风险。 方案与分阶段顺序见[计划](../plans/sync-workbench-redesign-tasks.md)。
+产品负责人的独立诉求，含本机一致性这一承重风险：拉取要临时切到主干镜像，本机主干靠锁、遮罩、清栈与修复四道产品措施保护，多标签页并发以 ADMIN-US-226 的 V3、V4 为准；更新分支依赖本机重放与服务端合并预览逐字一致（V5）。工作树以 D-22 的三项前置为条件，结论为本轮不交付时 ADMIN-US-260 标 Blocked，分支管理不受影响。方案与分阶段顺序见[计划](../plans/sync-workbench-redesign-tasks.md)，规则见 [D-16、D-20、D-22](../decisions.md#d-14单一数据通道) 与[共享契约](../collaboration-contract.md#下一版规则)的 C09、C11。
 
 ## 目标
 
-- [ ] 保存即有分支，本机一致性受保护，存量平滑升级，离线可开工（[ADMIN-US-249](../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-250](../stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)、[ADMIN-US-251](../stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)、[ADMIN-US-252](../stories/collaboration/ADMIN-US-252-offline-start.md)）
-- [ ] 分支可整理、可交接：改名、归档、删除、移交，看见同事在改什么（[ADMIN-US-253](../stories/collaboration/ADMIN-US-253-branch-management.md)、[ADMIN-US-254](../stories/collaboration/ADMIN-US-254-team-branches-transfer.md)）
-- [ ] 更新分支与看得懂的冲突处理（[ADMIN-US-255](../stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)、[ADMIN-US-256](../stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257](../stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)）
-- [ ] 版本历史可回看、可恢复（[ADMIN-US-258](../stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)）
-- [ ] 工作树：为另一条分支开独立编辑位并集中管理（通过阶段 0 的前置后）（[ADMIN-US-260](../stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)）
+- [ ] 保存即有分支（直接推送空间里有合并权的成员停在主干位置），本机一致性受保护，存量平滑升级，离线可开工（[ADMIN-US-249](../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-250](../stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)、[ADMIN-US-251](../stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)、[ADMIN-US-252](../stories/collaboration/ADMIN-US-252-offline-start.md)）
+- [ ] 分支可整理、可交接：改名、归档、恢复、删除、移交，看见同事在改什么（[ADMIN-US-253](../stories/collaboration/ADMIN-US-253-branch-management.md)、[ADMIN-US-254](../stories/collaboration/ADMIN-US-254-team-branches-transfer.md)）
+- [ ] 更新分支与看得懂的冲突处理：同字段冲突用业务语言逐项选择；已送审的分支更新后变更请求随接替分支保留，覆盖与差异留痕（[ADMIN-US-255](../stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)、[ADMIN-US-256](../stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257](../stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)）
+- [ ] 版本历史可回看、可对比、可恢复（[ADMIN-US-258](../stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)）
+- [ ] 工作树：为另一条分支开独立编辑位并集中管理；D-22 的三项前置全部通过才交付，否则保持 Blocked（[ADMIN-US-260](../stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)）
 
 ## 故事
 
@@ -43,6 +43,9 @@ owner: jimmy
 ## 非目标
 
 - 多人共写同一条分支
+- 以同事的分支为起点新建分支
 - 变基与历史压缩
 - 服务端原地更新合并
+- 删除或改写已接受的版本
 - 行级未推送标记
+- 工作树内拉取与更新分支

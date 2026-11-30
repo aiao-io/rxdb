@@ -7,7 +7,7 @@ epic: ADMIN-EPIC-007
 created: 2026-11-29
 updated: 2026-11-29
 tags: [admin, permission, role, navigation, routing, collaboration]
-dependsOn: [ADMIN-US-241, ADMIN-US-237, ADMIN-US-224]
+dependsOn: [ADMIN-US-224, ADMIN-US-227, ADMIN-US-237, ADMIN-US-238, ADMIN-US-241, ADMIN-US-249]
 capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 ---
 
@@ -32,14 +32,14 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 
 ### In Scope
 
-- 功能权限表：一份「功能 → 所需权限 → 无权时的呈现 → 对应的服务端命令」常量与判定纯函数
+- 功能权限表：一份「功能 → 所需权限 → 适用空间 → 无权时的呈现 → 对应的服务端命令」常量与判定纯函数
 - 三端绑定增加按功能判定的键；空间内的入口全部改读它，去掉读成员列表判定权限的三处
 - 侧栏：空间菜单按表过滤，命令面板随菜单一致
 - 路由：空间路由按表设门，缺权限时显示无权访问页并写明需要的角色
-- 顶栏同步组与页面内入口按表显隐：实体页写入口、新建分支、变更请求页的评论、批准、退回修改、合并到主干、撤销阻塞意见，历史页的恢复，成员与设置
+- 顶栏同步组与页面内入口按表显隐：实体页写入口、新建分支、变更请求页的评论、批准、退回修改、合并到主干、撤销阻塞意见，历史页的恢复，成员与角色
 - 值得解释的入口保留、可聚焦、读屏读出原因；纯管理入口隐藏
 - 离线沿用上次取到的授权；从未取到时写入口全部关闭并提示
-- 实体菜单与自定义页面可以声明所需权限；本机数据路由不受影响
+- 自定义页面可以登记进空间路由；实体菜单与登记进空间的自定义页面可以声明所需权限；本机数据路由不受影响
 - 契约测试：表与服务端授权逐项一致，新入口必须登记
 - 五个预置账号加一名自定义权限成员在三端的逐项断言，以及绕过界面的负例
 
@@ -50,33 +50,42 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - 访客与匿名身份：不引入
 - 非成员直达空间地址的无权访问页、空间切换器里的空间列表与角色（[ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md)）
 - 角色变化那一刻的即时反馈、「需要处理」与通知（[ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md)）
-- 改角色的界面（[ADMIN-US-241](ADMIN-US-241-role-presets-member-management.md)）；空间设置页的内容（[ADMIN-US-243](ADMIN-US-243-space-settings-protection-stages.md)）
-- 之后才出现的入口：顶栏主动作送审、请求合并、合并到主干（[ADMIN-US-261](ADMIN-US-261-direct-push-to-main.md)、[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)），分支的改名、归档、删除与移交（[ADMIN-US-253](ADMIN-US-253-branch-management.md)、[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)），更新分支（[ADMIN-US-256](ADMIN-US-256-update-branch-local-or-unreviewed.md)），批准并合并与自动合并（[ADMIN-US-263](ADMIN-US-263-single-screen-review-merge-checklist.md)）。这些故事把各自的入口登记进本故事的表，并各带自己的负例
+- 改角色的界面（[ADMIN-US-241](ADMIN-US-241-role-presets-member-management.md)）；空间设置页的内容、地址与菜单项（[ADMIN-US-243](ADMIN-US-243-space-settings-protection-stages.md)）。设置页在本故事之后登记，登记时取本表的「空间设置」一行，由本故事的菜单过滤与路由的门隐藏，验收在 243 AC#7；本故事只验收绕过界面修改主干保护被拒
+- 之后才出现的入口与页面：顶栏主动作送审、请求合并、合并到主干（[ADMIN-US-261](ADMIN-US-261-direct-push-to-main.md)、[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)），分支的改名、归档、删除与移交（[ADMIN-US-253](ADMIN-US-253-branch-management.md)、[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)），更新分支（[ADMIN-US-256](ADMIN-US-256-update-branch-local-or-unreviewed.md)），批准并合并与自动合并（[ADMIN-US-263](ADMIN-US-263-single-screen-review-merge-checklist.md)），审计页（[ADMIN-US-259](ADMIN-US-259-space-audit-log.md)），工作树（[ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md)），概览与搜索（[ADMIN-US-247](ADMIN-US-247-team-space-search-dashboard.md)），备份页与从备份恢复（[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md)）。这些故事把各自的入口登记进本故事的表、声明适用空间，并各带自己的负例
+- 个人空间里不适用入口的清单核对、隐藏的可观察结果与服务端拒绝（[ADMIN-US-266](ADMIN-US-266-personal-space.md)）；本故事在表里带上「适用空间」一列并按 C08 填写，阶段 3 只有团队空间，这一列在 266 交付前没有可观察的差异
 - 平台 `MenuNode` 增加权限字段：不做，过滤在产品层完成
 
 ### 前置的平台能力
 
 - 授权快照 `rxdb.grants.snapshot` / `snapshot$`，状态分未知与已知，随库落盘、离线沿用：已有（[US-029](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)、[US-039](../../../../requirements/stories/core/US-039-instance-access-scope.md)、[US-238](../../../../requirements/stories/adapter/US-238-supabase-adapter-identity-grants-only.md)），ADMIN-US-224 已接入团队库。
-- 三端 `EntityList` 随快照显隐写入口，本机写入口没有 edit 时以 `PermissionDeniedError` 拒绝：已有（仓库根的 `packages/rxdb-model/src/entity-capabilities.ts` 的 `deriveEntityCapabilities()`、`deriveRowCapabilities()`）。
+- 三端 `EntityList` 随快照显隐写入口，本机写入口没有 edit 时以 `PermissionDeniedError` 拒绝：已有。显隐由仓库根 `packages/rxdb-model/src/entity-capabilities.ts` 的 `deriveEntityCapabilities()`、`deriveRowCapabilities()` 推导（停用原因码含 `grants-unknown` 与 `missing-permission`）；拒绝在 `packages/rxdb/src/entity/permission-rules.ts`。
 - 外壳菜单是可替换的状态，命令面板的菜单来源读同一份（仓库根的 `packages/rxdb-admin/src/shell/builtins.ts` 的 `menuSource()`）：已有。
 - 本故事不依赖平台新能力。
 
 ## 验收标准
 
-| #   | 前置条件                                                                                               | 操作                                                                                                               | 预期结果                                                                                                                                                                                                                                                                                                                                                                 | 状态 |
-| --- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | 只读成员进入团队空间，在线                                                                             | 查看侧栏、顶栏与各页面，用键盘聚焦顶栏「推送」；再切到本机数据                                                     | 侧栏没有「成员与角色」「空间设置」；实体页没有新增入口，行只读并写明原因；没有新建分支入口；变更请求页没有评论、批准、退回修改与合并到主干；顶栏「推送」保留、可聚焦但不可用，读屏读出没有编辑权；「拉取」与同步中心可用。切到本机数据后菜单与写入口照常完整                                                                                                             | ⬜   |
-| 2   | 审核者、编辑者、合并者、管理员，以及一名自定义权限成员（查看、评论、合并）分别进入同一个空间           | 各自查看侧栏、顶栏与各页面                                                                                         | 审核者：有评论、批准与退回修改，没有写入口与合并到主干，「推送」保留但不可用。编辑者：有写入口、新建分支、可用的「推送」与评论，没有批准、合并到主干与成员页。合并者：另有批准、退回修改与合并到主干，没有成员页与设置页。管理员：另有「成员与角色」「空间设置」与撤销阻塞意见。自定义成员：有评论与合并到主干，没有写入口与批准。每个账号看到的入口与功能权限表逐项相符 | ⬜   |
-| 3   | 编辑者已进入空间                                                                                       | 直接打开「成员与角色」「空间设置」的地址并刷新；在命令面板里搜这两个页面                                           | 地址不变，内容区显示无权访问页：写明需要管理员、我当前是编辑者，并给出回到该空间第一个页面的入口；页面上不出现成员表与设置表单；刷新后仍是无权访问页；命令面板搜不到这两个页面                                                                                                                                                                                           | ⬜   |
-| 4   | 分三个场景：在线取到过授权之后断网冷启动；从未取到过授权就进入空间；同一账号在第二个标签页打开同一空间 | 查看侧栏、顶栏与实体页                                                                                             | 第一场景：菜单与入口同断网之前，云端入口按离线停用并写明原因。第二场景：可以浏览，写入口全部关闭，「成员与角色」「空间设置」不出现，直达这两个地址时写明还没取到授权而不是需要某个角色；页面常驻写明还没取到授权，联网取到后不刷新即按角色放开。第三场景：两个标签页的菜单与入口相同                                                                                     | ⬜   |
-| 5   | 五个预置账号各有一个有效会话                                                                           | 每个账号绕过界面，直接调用功能权限表里自己没有权限的每一条命令；非管理员另外直接读邀请记录的读取投影               | 每条命令都被服务端以无权限拒绝，分支、版本、主干、变更请求、成员与主干保护都没有变化；邀请投影返回空。至少包括：只读成员调用推送、评论、批准、合并到主干与改角色；审核者调用推送与合并到主干；编辑者调用批准、合并到主干、改角色与修改主干保护；合并者调用改角色与修改主干保护                                                                                           | ⬜   |
-| 6   | 二次开发者按文档为一个实体菜单和一个自定义页面各声明了所需权限（例如合并权），没有改外壳代码           | 以五个角色分别进入团队空间，查看侧栏并直达这两个地址；再切到本机数据；另用一份声明了不存在的实体或权限名的配置启动 | 团队空间内：有该权限的角色看到菜单并能打开页面，其余角色看不到菜单，直达地址显示无权访问页并写明需要的角色。本机数据下两处照常显示。配置有误时应用启动即报错并指出是哪一项。文档写明：声明只隐藏入口，数据仍会随拉取进入本机，不是数据隔离                                                                                                                               | ⬜   |
-| 7   | 功能权限表、三端的空间菜单与空间内的入口代码                                                           | 运行契约测试及其负例夹具                                                                                           | 表里每个功能的所需权限与对应服务端命令的授权要求相同：对六项权限的各种组合，界面判定为可用当且仅当服务端放行；三端按同一组权限构建出的空间菜单标识集合相同；空间内没有入口再读成员列表判定权限。四种负例夹具各被判失败并指出位置：入口比命令宽；新增入口没有登记到表里；表里某一行缺少对应的绕过界面负例；某一端的菜单多出或缺少一项                                     | ⬜   |
-| 8   | 三端（Angular / React / Vue）；五个预置账号与一名自定义权限成员                                        | 运行同一份按角色显隐与绕过界面的用例，界面语言中文与英文各一遍                                                     | 菜单、路由、顶栏、页面入口、无权访问页的文案与 testid 一致，任一端多出或缺少入口即失败                                                                                                                                                                                                                                                                                   | ⬜   |
+| #   | 前置条件                                                                                                                                                   | 操作                                                                                                                                               | 预期结果                                                                                                                                                                                                                                                                                                                                                                                                                                         | 状态 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
+| 1   | 只读成员进入团队空间，在线                                                                                                                                 | 查看侧栏、顶栏与各页面，用键盘聚焦顶栏「推送」；再切到本机数据                                                                                     | 侧栏没有「成员与角色」；实体页没有新增入口，行只读并写明原因；没有新建分支入口；变更请求页没有评论、批准、退回修改与合并到主干；顶栏「推送」保留、可聚焦但不可用，读屏读出没有编辑权；「拉取」与同步中心可用。切到本机数据后菜单与写入口照常完整                                                                                                                                                                                                 | ⬜   |
+| 2   | 审核者、编辑者、合并者、管理员，以及一名自定义权限成员（查看、评论、合并权）分别进入同一个空间                                                             | 各自查看侧栏、顶栏与各页面；合并者另打开自己发起的变更请求                                                                                         | 审核者：有评论、批准与退回修改，没有写入口与合并到主干，「推送」保留但不可用。编辑者：有写入口、新建分支与评论，有修改时「推送」可用，没有批准、合并到主干与「成员与角色」。合并者：另有批准、退回修改与合并到主干，没有「成员与角色」；在自己发起的变更请求上没有批准与退回修改，写明不能审核自己的变更请求。管理员：另有「成员与角色」与撤销阻塞意见。自定义成员：有评论与合并到主干，没有写入口与批准。每个账号看到的入口与功能权限表逐项相符 | ⬜   |
+| 3   | 编辑者已进入空间                                                                                                                                           | 直接打开「成员与角色」的地址并刷新；在命令面板里搜这个页面                                                                                         | 地址不变，内容区显示无权访问页：写明需要管理员、我当前是编辑者、可以请管理员调整角色，并给出回到该空间第一个页面的入口；页面上不出现成员表；刷新后仍是无权访问页；命令面板搜不到这个页面                                                                                                                                                                                                                                                         | ⬜   |
+| 4   | 分三个场景：在线取到过授权之后断网冷启动；在线首次进入空间但授权读取失败（用例拦截授权请求使其返回 503，其余读取正常）；同一账号在第二个标签页打开同一空间 | 查看侧栏、顶栏与实体页；第二场景随后直达「成员与角色」的地址，再放开拦截并触发重连                                                                 | 第一场景：菜单与入口同断网之前，云端入口按离线停用并写明原因。第二场景：可以浏览，写入口全部关闭，「成员与角色」不出现，直达它的地址时写明还没取到授权而不是需要某个角色；页面常驻写明还没取到授权；放开拦截后不刷新即按角色放开。第三场景：两个标签页的菜单与入口相同                                                                                                                                                                           | ⬜   |
+| 5   | 五个预置账号各有一个有效会话；合并者有一条自己发起、待审核的变更请求                                                                                       | 每个账号绕过界面，直接调用功能权限表里自己没有权限的每一条命令；合并者另对自己发起的那条变更请求直接调用批准；非管理员另外直接读邀请记录的读取投影 | 每条命令都被服务端以无权限拒绝，分支、版本、主干、变更请求、成员与主干保护都没有变化；邀请投影返回空。至少包括：只读成员调用推送、评论、批准、合并到主干与改角色；审核者调用推送与合并到主干；编辑者调用批准、合并到主干、改角色与修改主干保护；合并者调用改角色与修改主干保护，以及批准自己发起的变更请求（拒绝原因是不能审核自己的变更请求，批准不被记下）                                                                                     | ⬜   |
+| 6   | 二次开发者按文档把一个自定义页面登记进空间，并为一个实体菜单和这个页面各声明了所需权限（例如合并权），没有改外壳与协作包代码                               | 以五个角色分别进入团队空间，查看侧栏并直达这两个地址；再切到本机数据；另用一份声明了不存在的实体或权限名的配置启动                                 | 团队空间内：有该权限的角色看到菜单并能打开页面，其余角色看不到菜单，直达地址显示无权访问页并写明需要的角色。本机数据下两处照常显示。配置有误时应用启动即报错并指出是哪一项。文档写明：声明只隐藏入口，数据仍会随拉取进入本机，不是数据隔离                                                                                                                                                                                                       | ⬜   |
+| 7   | 功能权限表、三端的空间菜单与空间内的入口代码                                                                                                               | 运行契约测试及其负例夹具                                                                                                                           | 表里每个功能的所需权限与对应服务端命令的授权要求相同：对六项权限的各种组合，界面判定为可用当且仅当服务端放行；三端按同一组权限构建出的空间菜单标识集合相同；空间内没有入口再读成员列表判定权限。四种负例夹具各被判失败并指出位置：入口比命令宽；新增入口没有登记到表里；表里某一行缺少对应的绕过界面负例；某一端的菜单多出或缺少一项                                                                                                             | ⬜   |
+| 8   | 三端（Angular / React / Vue）；五个预置账号与一名自定义权限成员                                                                                            | 运行同一份按角色显隐与绕过界面的用例，界面语言中文与英文各一遍                                                                                     | 菜单、路由、顶栏、页面入口、无权访问页的文案与 testid 一致，任一端多出或缺少入口即失败                                                                                                                                                                                                                                                                                                                                                           | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
+
+## 交付阶段
+
+1. 步骤一，表与页面入口：功能权限表与判定纯函数、绑定里按功能判定的键、四个判定来源收敛到授权快照、顶栏与页面内入口按表显隐、表与引擎的矩阵契约测试。对应 AC#5、AC#7，以及 AC#1、AC#2 的顶栏与页面入口部分。
+2. 步骤二，菜单与路由的门：空间菜单过滤与命令面板一致、三端路由的门、不可进入页的 `missing-permission` 与 `grants-unknown`。对应 AC#3、AC#4，以及 AC#1、AC#2 的侧栏部分。
+3. 步骤三，声明所需权限：自定义页面登记进空间、`app.config.json` 的声明与启动期校验、文档。对应 AC#6。
+
+每一步都补三端同层证据（AC#8）；三步可以分开合入，都在阶段 3 内完成、不单独发布，全部 AC 通过后故事才标 Done。
 
 ## 技术笔记
 
@@ -84,35 +93,40 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 
 **功能权限表**
 
-- 新增 `space-features.ts`，不放 `client/`：契约测试要在服务端用例里同时引它与引擎。每一行有功能键、所需权限（全部满足的一组，或几组里任一组满足）、无权时的呈现（隐藏，或保留并停用且带原因码）、对应的服务端命令类型、所在的层（菜单、路由、顶栏、页面）与菜单标识。
-- 判定是纯函数：入参是授权状态（未知或已知）与权限集合，不接角色名。自定义组合与五个预设走同一条路径（AC#2 的自定义成员）。授权未知时一律判为不可用，原因码 `grants-unknown`；浏览不受影响，能否进入空间由读取接口校验。
-- 阶段 3 交付时的行。权限口径逐条取自今天的服务端代码，`server/` 下的文件名写在括号里：
+- 新增 `space-features.ts`，不放 `client/`：契约测试要在服务端用例里同时引它与引擎。每一行有功能键、所需权限（全部满足的一组，或几组里任一组满足）、适用空间（全部、只限团队空间，或只限个人空间；第三种由 ADMIN-US-267 引入）、无权时的呈现（隐藏，或保留并停用且带原因码）、对应的服务端命令类型、所在的层（菜单、路由、顶栏、页面）与菜单标识。适用空间是必填字段，之后的故事登记新行时必须声明（C08）。
+- 判定是纯函数：入参是授权状态（未知或已知）、权限集合与空间类型（团队空间或个人空间），不接角色名。自定义组合与五个预设走同一条路径（AC#2 的自定义成员）。授权未知时一律判为不可用，原因码 `grants-unknown`；浏览不受影响，能否进入空间由读取接口校验。空间类型不适用时判为隐藏，不带原因。阶段 3 只有团队空间；个人空间由 ADMIN-US-266 引入，它按 C08 核对「只限团队空间」的清单并补服务端拒绝的负例。
+- 阶段 3 交付时的行。权限口径逐条取自今天的服务端代码，`server/` 下的文件名写在括号里；适用空间按 C08 的功能权限表：
 
-| 功能                                   | 入口                                 | 所需权限                                     | 服务端命令与出处                                                                  | 无权时                                   |
-| -------------------------------------- | ------------------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------- |
-| 浏览                                   | 进入空间、各只读页面、拉取、同步中心 | read                                         | 读取投影与下发函数按成员关系过滤；每条命令先核 read（`engine.ts`）                | 见 ADMIN-US-237                          |
-| 写数据                                 | 实体页的新增、编辑、删除             | edit                                         | 本机写入被平台以 `PermissionDeniedError` 拒绝；上传时 `editTask()`（`access.ts`） | 行只读并写明原因                         |
-| 新建分支                               | 分支芯片的「新建分支…」              | edit                                         | `task`（`tasks.ts`）                                                              | 不出现                                   |
-| 推送                                   | 顶栏「推送」                         | edit，且是分支所有者                         | `task`、`upload`（`tasks.ts`）                                                    | 保留、停用、写明原因（原因码 `no-edit`） |
-| 创建变更请求并请求审核                 | 变更请求入口                         | edit，且是分支所有者                         | `pr`（`tasks.ts`）                                                                | 不出现                                   |
-| 生成合并预览、选择冲突取值、撤回或关闭 | 变更请求页                           | 作者且有 edit，或有 merge                    | `candidate`（`governance.ts`）、`pr_state`（`tasks.ts`），都经 `managePr()`       | 不出现                                   |
-| 恢复到某个版本                         | 历史页                               | edit                                         | `task`                                                                            | 不出现                                   |
-| 评论                                   | 发表、回复、编辑自己的评论           | comment                                      | `thread`、`reply`、`edit_comment`（`discussion.ts`）                              | 不出现                                   |
-| 标为必须处理                           | 评论表单                             | comment，且有 review 或 merge                | `thread` 的 `required`（`discussion.ts`）                                         | 不出现                                   |
-| 处理讨论                               | 讨论                                 | comment，且是发起者，或有 review，或有 merge | `resolve_thread`（`discussion.ts`）                                               | 不出现                                   |
-| 批准、退回修改                         | 变更请求页                           | review，且不是作者、在该阶段的审核人范围内   | `review`（`governance.ts`）                                                       | 不出现                                   |
-| 撤销阻塞意见                           | 变更请求页                           | manage 与 review                             | `dismiss`（`governance.ts`）                                                      | 不出现                                   |
-| 合并到主干                             | 变更请求页                           | merge                                        | `merge`（`governance.ts`）                                                        | 不出现                                   |
-| 成员与角色、邀请                       | 侧栏、路由、页面                     | manage                                       | `member`、`invite`、`revoke_invite`（`membership.ts`）                            | 菜单不出现；直达显示无权访问页           |
-| 空间设置                               | 侧栏、路由、页面                     | manage                                       | `policy`（`membership.ts`）                                                       | 同上                                     |
+| 功能                                   | 入口                                               | 所需权限                                                                               | 适用空间 | 服务端命令与出处                                                                  | 无权时                                                                                       |
+| -------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 浏览                                   | 进入空间、实体页与历史页等只读页面、拉取、同步中心 | read                                                                                   | 全部     | 读取投影与下发函数按成员关系过滤；每条命令先核 read（`engine.ts`）                | 见 ADMIN-US-237                                                                              |
+| 浏览变更请求                           | 侧栏「变更请求」、变更请求页与其中的订阅           | read                                                                                   | 团队空间 | 同上；订阅为 `subscribe`（`discussion.ts`）                                       | 见 ADMIN-US-237                                                                              |
+| 写数据                                 | 实体页的新增、编辑、删除                           | edit                                                                                   | 全部     | 本机写入被平台以 `PermissionDeniedError` 拒绝；上传时 `editTask()`（`access.ts`） | 行只读并写明原因                                                                             |
+| 从本机数据导入                         | 实体页的「从本机数据导入…」（ADMIN-US-239）        | edit                                                                                   | 全部     | 本机写入被平台以 `PermissionDeniedError` 拒绝；导入不发云端请求，上传时同「推送」 | 不出现                                                                                       |
+| 新建分支                               | 分支芯片的「新建分支…」                            | edit                                                                                   | 全部     | `task`（`tasks.ts`）                                                              | 不出现                                                                                       |
+| 推送                                   | 顶栏「推送」                                       | edit，且是分支所有者                                                                   | 全部     | `task`、`upload`（`tasks.ts`）                                                    | 保留、停用、写明原因（原因码 `no-edit`）                                                     |
+| 创建变更请求并送审                     | 变更请求入口                                       | edit，且是分支所有者                                                                   | 团队空间 | `pr`（`tasks.ts`）                                                                | 不出现                                                                                       |
+| 生成合并预览、选择冲突取值、撤回或关闭 | 变更请求页                                         | 作者且有 edit，或有 merge                                                              | 团队空间 | `candidate`（`governance.ts`）、`pr_state`（`tasks.ts`），都经 `managePr()`       | 不出现                                                                                       |
+| 恢复到某个版本                         | 历史页                                             | edit                                                                                   | 全部     | `task`                                                                            | 不出现                                                                                       |
+| 评论                                   | 发表、回复、编辑自己的评论                         | comment                                                                                | 团队空间 | `thread`、`reply`、`edit_comment`（`discussion.ts`）                              | 不出现                                                                                       |
+| 标为必须处理                           | 评论表单                                           | comment，且有 review 或 merge                                                          | 团队空间 | `thread` 的 `required`（`discussion.ts`）                                         | 不出现                                                                                       |
+| 处理讨论                               | 讨论                                               | comment，且是发起者，或有 review，或有 merge                                           | 团队空间 | `resolve_thread`（`discussion.ts`）                                               | 不出现                                                                                       |
+| 批准、退回修改                         | 变更请求页                                         | review，且不是作者、在该阶段的审核人范围内                                             | 团队空间 | `review`（`governance.ts`）                                                       | 没有 review 时不出现；有 review 但不合格（作者本人、不在任一阶段的名单内）时不出现并写明原因 |
+| 撤销阻塞意见                           | 变更请求页                                         | manage 与 review，且不在 C05 修订第 ① 项的排除名单内（对象级条件由 ADMIN-US-263 接入） | 团队空间 | `dismiss`（`governance.ts`）                                                      | 不出现                                                                                       |
+| 合并到主干                             | 变更请求页                                         | merge                                                                                  | 团队空间 | `merge`（`governance.ts`）                                                        | 不出现                                                                                       |
+| 成员与角色、邀请                       | 侧栏、路由、页面                                   | manage                                                                                 | 团队空间 | `member`、`invite`、`revoke_invite`（`membership.ts`）                            | 菜单不出现；直达显示无权访问页                                                               |
+| 空间设置（页面由 ADMIN-US-243 登记）   | 侧栏、路由、页面                                   | manage                                                                                 | 全部     | `policy`（`membership.ts`）                                                       | 同上                                                                                         |
 
-- 表只管空间级权限。对象级条件（是不是分支所有者、是不是作者、阶段的审核人名单、变更请求的状态）仍在各页面里叠加判断，不进表。
+- 「生成合并预览、选择冲突取值、撤回或关闭」一行按今天的 `managePr()` 写成「作者」。ADMIN-US-254 引入移交后改为「来源分支的当前所有者且有 edit，或有 merge」（C08），由 254 同时改这一行与契约矩阵里的对象级夹具；只有 review 的成员在预览待刷新时触发无冲突重算（C04）由 ADMIN-US-262 加进这一行。
+- 之后的故事登记的行，所需权限与适用空间以 C08 为准：空间改名、归档与恢复 manage、团队空间，退出空间为有效成员、团队空间（ADMIN-US-244，同阶段）；概览与搜索 read、全部（ADMIN-US-247）；审计 read、全部（ADMIN-US-259）；「备份页」read、只限个人空间（ADMIN-US-267 步骤二），ADMIN-US-268 把这一行改称「备份页与导出备份」、适用空间改为全部，并登记「从备份恢复」（是该空间的有效成员且在线、此设备没有该空间的副本，适用全部）；分支管理（ADMIN-US-253）；移交（ADMIN-US-254，适用空间按 ADMIN-US-266 的清单为团队空间），以及分支页「团队分支」分区与「已归档」分区的「全部成员」筛选（ADMIN-US-254，read、团队空间，清单出处 ADMIN-US-266）；更新分支（ADMIN-US-256）、新建工作树（ADMIN-US-260）、直接推送与命名分支的「合并到主干」（ADMIN-US-261）、送审与请求合并（ADMIN-US-262）、批准并合并与开启自动合并（ADMIN-US-263）。新增服务端命令的故事同时把命令加进 `server/space-features.contract.spec.ts` 的矩阵。
+- 判定函数的入参由之后的故事扩展，不另起判定来源：ADMIN-US-244 增加空间状态（已归档时，归档期间被服务端拒绝、而快照仍允许的功能判为停用，原因码 `space-archived`；需要 edit 的功能按本表「无权时」一列分两种：本来就保留的「写数据」与「推送」判为停用，原因码同样是 `space-archived`，不按缺 edit 处理；本来就不出现的新建分支、送审与请求合并（ADMIN-US-262）、命名分支上的「合并到主干」（ADMIN-US-261，需要 edit 与 merge）、恢复到某个版本、从本机数据导入照旧不出现，由归档的常驻说明解释，不进 `space-archived` 的适用命令）；ADMIN-US-266 引入个人空间这一空间类型。
+- 表只管空间级权限。对象级条件（是不是分支所有者、是不是作者或在 C05 修订第 ① 项的排除名单内、阶段的审核人名单、变更请求的状态、被调整成员的权限是不是操作者权限的子集）不进判定纯函数，仍在各页面里叠加判断；「推送」「批准、退回修改」「撤销阻塞意见」等行在「所需权限」一列写出其中几项，只为与 C08 的行对照；最后一条与「空间里至少一名六项俱全的成员」由 ADMIN-US-241 在成员表里判断；其中「有 review 但不合格」要写明原因（C08），今天 `client/pr-view.ts` 对作者只是不渲染批准入口。
 - 表里的所需权限必须等于对应命令的授权要求，不得更宽（C08）。契约测试在引擎层做矩阵：对含 read 的全部 32 种权限组合，逐功能比对「纯函数判为可用」与「`execute()` 不以 `forbidden` 拒绝」，对象级条件用夹具满足。做法同 ADMIN-US-224 AC#7 的 `server/caller-grants.integration.spec.ts`。
 - 登记完整性：表的每一行登记入口的 testid 与负例用例的标题。源码扫描（做法同 `domain-free.spec.ts`）核对 `client/` 里不再有读成员列表里的权限做显隐的代码；用例清单核对每个隐藏或停用的行都有同名负例。之后的故事新增入口时在表里加行，不加行则扫描失败。
 
 **判定来源收敛（C08）**
 
-- `useSpaceAccess()` 由 ADMIN-US-227 交付，只读当前空间库的授权快照。本故事在它的键清单 `spaceAccessKeys` 里增加按功能判定的键；三端对称性测试以键清单为准，随之覆盖。
+- `useSpaceAccess()` 由 ADMIN-US-227 交付，只读当前空间库的授权快照，键清单 `spaceAccessKeys` 今天是 `space`、`status`、`permissions`、`role`、`can`。本故事增加按功能判定的键（建议名 `feature`：入参是功能键，返回可用、停用及原因码或隐藏），空间内的入口一律经它判定。阶段 1～2 已交付、直接读单项权限的两处随本故事改读它：ADMIN-US-238 实体页的只读说明（对应表里的「写数据」行）与 ADMIN-US-239 的「从本机数据导入…」（表里新增一行）。三端对称性测试以键清单为准，随之覆盖。
 - 收敛三处各自为政的判定：`client/pr-view.ts` 的 `has()`（读在线成员列表）；`client/chrome.ts` 的 `canManage()`（ADMIN-US-237 已把它改读授权快照，本故事并进功能权限表后删除）；`client/controller.ts` 的 `permits()` 里「团队库没打开时读成员列表」的分支（ADMIN-US-237 之后进入空间即开库，这个分支不再有调用场景）。`client/mount.ts`、`client/workspace-view.ts`、`client/history-view.ts` 里的 `controller.permits('edit')` 改为按功能判定。
 
 **菜单**
@@ -125,16 +139,16 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 
 - 不用一次性的导航守卫，用包住路由内容的门：三端各一个同名的薄组件，挂在 ADMIN-US-237 的空间布局之内，按路由清单里该项的功能键、经 `useSpaceAccess()` 订阅判定；不满足时在内容区渲染说明页，地址不变。直达、刷新、从页签进入，以及角色中途变化（ADMIN-US-233 AC#2）走同一段代码。ADMIN-US-237 的「直达成员页被带回第一个页面」随之改为停在原地址并写明原因。
 - 说明页复用 ADMIN-US-237 的不可进入页（`client/space-unavailable.ts`，标识 `space-unavailable`，原因在 `data-reason`），在它的四种原因之外增加两种：`missing-permission`（写明需要的角色与当前角色，给出回到该空间第一个页面的入口）与 `grants-unknown`（写明还没取到授权、联网后自动恢复）。237 的 `no-access`（非成员，不显示空间名）不变。
-- 「需要的角色」由角色常量反推：持有所需权限的权限最少的预设角色名。自定义声明对不上单个角色时列出权限的用户词（查看权、编辑权、合并权等）。
+- 「需要的角色」由角色常量反推：持有所需权限的预设里权限项数最少的那个；项数相同的并列全部列出（只要 comment 时是「编辑者或审核者」）。自定义声明对不上任何预设时列出权限的用户词（查看权、编辑权、合并权等）。
 - 门只决定呈现，不拦读取。安全边界仍是服务端对每条命令的重新授权与读取接口对成员关系的校验（C08）。
 
 **声明所需权限（AC#6）**
 
-- 落点：三端 `app.config.json` 增加一个可选键（建议名 `spaceAccess`），按「`<命名空间>/<实体名>`」或自定义菜单标识映射到所需权限数组；三端 `app-config.ts` 的 `AppConfig` 同步加类型。默认模板不声明任何项。
-- 启动期校验：键指向不存在的实体或菜单标识、权限名不在六项之内时抛错，不静默忽略。校验函数由协作包导出，三端 `app-config.spec.ts` 用同一组正负例。
-- 声明只作用于空间路由：实体菜单项、空间实体页的门、自定义页面的菜单与门。本机数据路由不读这份声明。
+- 落点：三端 `app.config.json` 增加一个可选键（建议名 `spaceAccess`），键是「`<命名空间>/<实体名>`」或自定义页面的菜单标识，值是对象而不是数组：本故事只定义 `requires` 字段（所需权限数组）。ADMIN-US-246 给实体增加的「进空间 / 仅本机」声明加在同一个值对象上，并对实体改为必填；键的写法与校验函数共用，不出现第二处登记，阶段 7 不改配置的形状。三端 `app-config.ts` 的 `AppConfig` 同步加类型（今天它只是类型化导入 JSON，没有校验）。默认模板不声明任何项。
+- 启动期校验：键指向不存在的实体或菜单标识、权限名不在六项之内时抛错，不静默忽略。校验函数由协作包导出，与 ADMIN-US-246 的声明校验是同一个函数或合成一个。调用点以 246 定下的为准：三端 `entities/workbench-entities.ts` 派生空间实体清单处，任何库建库之前；`app-config.ts` 不导入实体，所以不放在那里。校验还要拿到登记进空间的自定义页面的菜单标识，三端把这份登记清单放在一个不依赖路由表与框架组件的文件里（新增 `app/space-pages.ts`，页面以懒加载函数给出），路由清单与校验都从它取。三端 `app-config.spec.ts` 用同一组正负例。
+- 自定义页面进入空间：ADMIN-US-237 的空间路由清单今天只有协作分区，实体页由 ADMIN-US-238 加入，没有给应用层的自定义页面留登记口。本故事在清单上补一个登记口（段名、菜单标识、所在分组、懒加载的页面），三端应用从 `app/space-pages.ts` 把要在空间里出现的自定义页面登记进来，地址为 `/s/:空间/<段名>`；没有登记的自定义页面只在本机数据下出现，与今天相同。页面扩展指南写明这一步。
+- 声明只作用于空间路由：实体菜单项、空间实体页的门、登记进空间的自定义页面的菜单与门。本机数据路由不读这份声明。
 - 证据层：三端同名单测注入配置验证菜单与门，浏览器层不为此另构建一套产物。文档写进三端应用的 README 与页面扩展指南，原文写明「不是数据隔离」。
-- 与 ADMIN-US-246 的关系：246 给实体增加「进空间 / 仅本机」的声明。它沿用本故事定下的落点，作为同一张声明表的另一列，不出现第二处登记。
 
 **顶栏**
 
@@ -144,6 +158,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 **三端对称**
 
 - 表、判定函数、过滤函数、无权访问页、契约断言各一份，都在协作包。三端只有三样薄代码：绑定里多一个键、路由的门、菜单过滤的一次调用。门组件与绑定进 ADMIN-US-227 的三端对称性扫描。
+- testid 登记进 ADMIN-US-227 的契约：无权访问页沿用 `space-unavailable`，`data-reason` 增加 `missing-permission`、`grants-unknown`，另带 `data-required-role`（需要的角色键，并列时以逗号分隔）与 `data-current-role`；路由的门 `space-access-gate`（带 `data-feature`，取功能键）；页面内保留并停用的入口带 `data-disabled-reason`（原因码）。AC#4 的「还没取到授权」常驻说明：实体页沿用三端 EntityList 按 `deriveWriteBlockedReason()` 给出的提示条；其余空间页面由门在内容区上方显示同一句，标识 `grants-unknown-notice`。
 
 **用例**
 
@@ -156,15 +171,16 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 
 ## 实现文件
 
-- `rxdb-admin-template/packages/collaboration/src/space-features.ts`（新增）—— 功能权限表、判定纯函数、菜单过滤函数、所需权限声明的校验
+- `rxdb-admin-template/packages/collaboration/src/space-features.ts`（新增）—— 功能权限表（含适用空间）、判定纯函数、菜单过滤函数、所需权限声明的校验
 - `rxdb-admin-template/packages/collaboration/src/space-features.spec.ts`（新增）—— 判定与过滤的单测；登记完整性与「不再读成员列表」的源码扫描及负例夹具
 - `rxdb-admin-template/packages/collaboration/src/server/space-features.contract.spec.ts`（新增）—— 表与引擎授权的 32 种权限组合矩阵比对
 - `rxdb-admin-template/packages/collaboration/src/client/space-unavailable.ts`（由 ADMIN-US-237 新增）—— 不可进入页增加缺权限与授权未知两种原因
-- `rxdb-admin-template/packages/collaboration/src/client/space-directory.ts`（由 ADMIN-US-237 新增）—— 路由清单的每一项增加功能键
+- `rxdb-admin-template/packages/collaboration/src/client/space-directory.ts`（由 ADMIN-US-237 新增）—— 路由清单的每一项增加功能键；增加应用层自定义页面的登记口
 - `rxdb-admin-template/packages/collaboration/src/client/pr-view.ts` —— `has()` 改为按功能判定
 - `rxdb-admin-template/packages/collaboration/src/client/chrome.ts` —— `canManage()` 下线
 - `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— `permits()` 去掉读成员列表的分支
-- `rxdb-admin-template/packages/collaboration/src/client/mount.ts`、`workspace-view.ts`、`history-view.ts` —— `controller.permits('edit')` 改为按功能判定
+- `rxdb-admin-template/packages/collaboration/src/client/mount.ts`、`workspace-view.ts`、`history-view.ts` —— `controller.permits('edit')` 改为按功能判定；`workspace-view.ts` 里 ADMIN-US-239 的「从本机数据导入…」入口改查表
+- `rxdb-admin-template/apps/react/src/app/pages/entity-list-page.tsx`、`rxdb-admin-template/apps/angular/src/app/pages/entity-list-page.ts`、`rxdb-admin-template/apps/vue/src/app/pages/entity-list-page.vue` —— ADMIN-US-238 的只读说明改读按功能判定的键（「写数据」行）
 - `rxdb-admin-template/packages/collaboration/src/client/sync-reasons.ts`（由 ADMIN-US-227 新增）—— 推送的权限判定改查功能权限表
 - `rxdb-admin-template/packages/collaboration/src/index.ts` —— 导出表、判定、过滤函数与契约断言
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 无权访问页与各原因的中英文词条
@@ -173,7 +189,9 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - `rxdb-admin-template/apps/react/src/app/shell/`、`rxdb-admin-template/apps/angular/src/app/shell/`、`rxdb-admin-template/apps/vue/src/app/shell/` —— 绑定增加按功能判定的键；各新增一个路由的门组件及其单测（新增）
 - `rxdb-admin-template/apps/react/src/app/router.tsx`、`rxdb-admin-template/apps/angular/src/app/app.routes.ts`、`rxdb-admin-template/apps/vue/src/app/router.ts` —— 空间路由包上门
 - `rxdb-admin-template/apps/react/app.config.json`、`rxdb-admin-template/apps/angular/app.config.json`、`rxdb-admin-template/apps/vue/app.config.json` —— 可选的所需权限声明（默认不声明）
-- `rxdb-admin-template/apps/react/src/app/app-config.ts`、`rxdb-admin-template/apps/angular/src/app/app-config.ts`、`rxdb-admin-template/apps/vue/src/app/app-config.ts` —— `AppConfig` 增加声明的类型与启动期校验；各自的 `app-config.spec.ts` 加同一组正负例
+- `rxdb-admin-template/apps/react/src/app/app-config.ts`、`rxdb-admin-template/apps/angular/src/app/app-config.ts`、`rxdb-admin-template/apps/vue/src/app/app-config.ts` —— `AppConfig` 增加声明的类型；各自的 `app-config.spec.ts` 加同一组正负例
+- `rxdb-admin-template/apps/react/src/app/entities/workbench-entities.ts`、`rxdb-admin-template/apps/angular/src/app/entities/workbench-entities.ts`、`rxdb-admin-template/apps/vue/src/app/entities/workbench-entities.ts` —— 派生空间实体清单处调用声明的启动期校验（与 ADMIN-US-246 同一处）
+- `rxdb-admin-template/apps/react/src/app/space-pages.ts`、`rxdb-admin-template/apps/angular/src/app/space-pages.ts`、`rxdb-admin-template/apps/vue/src/app/space-pages.ts`（新增）—— 登记进空间的自定义页面清单，默认模板为空，路由清单与启动期校验都从它取
 - `rxdb-admin-template/apps/react/README.md`、`rxdb-admin-template/apps/angular/README.md`、`rxdb-admin-template/apps/vue/README.md` —— 声明所需权限的步骤与「不是数据隔离」的说明
 - `rxdb-admin-template/requirements/plans/custom-pages-navigation.md` —— 页面扩展指南增加声明所需权限的一步
 - `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 「六项权限独立生效…」里按权限逐项显隐的部分迁出
@@ -182,7 +200,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 ## References
 
 - [同步、空间与分支体验重做：方案与实施计划](../../plans/sync-workbench-redesign-tasks.md)
-- [协作共享契约](../../collaboration-contract.md)：C08（授权来源、功能权限表、界面层不是安全边界）
+- [协作共享契约](../../collaboration-contract.md)：C08（授权来源、功能权限表与适用空间、界面层不是安全边界）、C04（只有 review 时的重算）
 - [决策 D-14～D-24](../../decisions.md#d-14单一数据通道)：D-18
 - [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)
 - 前置：[ADMIN-US-241 角色预设与成员管理](ADMIN-US-241-role-presets-member-management.md)
@@ -192,7 +210,8 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-238]
 - 角色账号与绕过界面助手：[ADMIN-US-225 三端全栈验收基座、角色预置账号与旧验收证据连续性](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
 - 入口所在的页面：[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)
 - 同阶段：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)、[ADMIN-US-243 空间设置：主干保护与审批阶段配置](ADMIN-US-243-space-settings-protection-stages.md)
-- 之后登记入口的故事：[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](ADMIN-US-253-branch-management.md)、[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)、[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)、[ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](ADMIN-US-263-single-screen-review-merge-checklist.md)
+- 之后登记入口的故事：[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](ADMIN-US-253-branch-management.md)、[ADMIN-US-254 团队分支：看见同事在改什么，并能移交](ADMIN-US-254-team-branches-transfer.md)、[ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-259 空间审计日志](ADMIN-US-259-space-audit-log.md)、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)、[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)、[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)、[ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](ADMIN-US-263-single-screen-review-merge-checklist.md)、[ADMIN-US-247 团队空间的搜索、概览与命令面板](ADMIN-US-247-team-space-search-dashboard.md)、[ADMIN-US-268 备份恢复与云端对账](ADMIN-US-268-backup-restore-cloud-reconcile.md)
+- 适用空间的消费方：[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)
 - 相关：[ADMIN-US-246 实体接入空间：声明、启动期校验与数据模式升级](ADMIN-US-246-entity-space-declaration-schema-rollout.md)、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)
 - 旧故事：[ADMIN-US-203 团队操作权限与服务端隔离](ADMIN-US-203-permission-server-isolation.md)（AC#7 由本故事接替）、[ADMIN-US-102 自定义页面与导航扩展路径](../domain/ADMIN-US-102-custom-pages-navigation.md)（原 AC 继续成立，增加声明所需权限）
 - 平台能力：[US-029 按作用域的成员写权限：实体声明作用域与所需权限，本地写入口快速拒绝，三端按行显隐入口](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)

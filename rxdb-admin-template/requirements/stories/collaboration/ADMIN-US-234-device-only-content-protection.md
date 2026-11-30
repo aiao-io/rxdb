@@ -7,8 +7,8 @@ epic: ADMIN-EPIC-006
 created: 2026-11-29
 updated: 2026-11-29
 tags: [admin, sync, local-first, device, sign-out, export, collaboration]
-dependsOn: [ADMIN-US-232, ADMIN-US-223]
-capabilities: [rxdb:US-237, rxdb:US-035]
+dependsOn: [ADMIN-US-223, ADMIN-US-231, ADMIN-US-232, ADMIN-US-237]
+capabilities: [rxdb:US-237, rxdb:US-035, rxdb:US-306, rxdb:US-319]
 ---
 
 # 用户故事：只在此设备的内容：退出拦截、导出与移除
@@ -23,20 +23,20 @@ capabilities: [rxdb:US-237, rxdb:US-035]
 
 - 交付阶段：阶段 2，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。阶段 2 的出口之一是「有未推送修改时退出被拦截」。
 - 现状（退出）：退出账号只拦未保存输入。协作页挂载时用 `session.guardLogout(() => controller.ensureSaved())` 登记检查（协作包 `rxdb-admin-template/packages/collaboration/src/` 下的 `client/mount.ts`，本节其余路径同此前缀），`client/session.ts` 的 `AuthSession` 把它转给平台会话层的 `SupabaseSession.guardSignOut()`；检查是同步函数，抛错即拒绝，原因显示在账号菜单里（`client/account-menu.ts`）。这条检查只在协作页挂载期间存在，已保存未推送的修改不拦。退出后 `client/controller.ts` 的 `lock()` 把该账号的本机记录全部标为锁定并关库，数据留在按身份命名的库里（[ADMIN-US-222](ADMIN-US-222-identity-bound-local-databases.md)），界面不说留下了什么。
-- 现状（标识与导出）：未推送的内容只在打开任务后的状态行里以「有已保存未提交的改动（N 项）」「有已提交未同步的提交（N 个）」出现（`client/task-view.ts`），没有「仅在此设备」的说法；整个协作包没有任何导出。
-- 现状（移除）：本机库只增不减。换号、被移出、退出都只锁定不删除；ADMIN-US-222 把「从此设备移除此账户数据」列为 Out of Scope，平台 epic-015 也写明这一项尚无故事认领。
-- 为什么要变：单通道方案的代价之一是未推送的修改只在一台设备上，清浏览器数据即丢；本轮不做云端草稿，只做标明、拦截、导出与提醒（计划的体验原则 9；[决策 D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-15）。
+- 现状（标识与导出）：未推送的内容只在打开任务后的状态行里以「有已保存未提交的改动（N 项）」「有已提交未同步的提交（N 个）」出现（`client/task-view.ts`），没有「只存在于此设备」的说法；整个协作包没有任何导出。
+- 现状（移除）：本机库只增不减。换号、被移出、退出都只锁定不删除；ADMIN-US-222 把「从此设备移除此账户数据」列为 Out of Scope，平台 epic-015 也写明这一项尚无故事认领，由 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的缺口 13 在根需求立项。
+- 为什么要变：单通道方案的代价之一是未推送的修改只在一台设备上，清浏览器数据即丢；本轮不做云端草稿，只做标明、拦截、导出与提醒（计划的体验原则 9；[决策 D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-15）。标识的写法按计划用户词汇与契约 C07：修改统一写「未推送 n 项，只存在于此设备」；「仅在此设备」只作分支状态词（C09，云端尚未登记），不用来修饰修改。
 - 与旧故事的关系：[ADMIN-US-201](ADMIN-US-201-supabase-email-otp-session.md) 的会话矩阵与 [ADMIN-US-223](ADMIN-US-223-platform-supabase-session.md) 的退出守卫不变，本故事在其上补退出前确认；契约 C01「主动退出立即锁定原上下文、保留其内容」「不承诺远程抹除」继续成立。本故事不承接旧验收。
 
 ## 范围边界
 
 ### In Scope
 
-- 「仅在此设备」常驻标识：有未推送修改时，分支芯片、上下文条与同步中心待推送区用文字标明
+- 「未推送 n 项，只存在于此设备」常驻标识：有未推送修改时，分支芯片标明项数，上下文条与同步中心待推送区写出这句
 - 退出账号（含为换号而退出）前的确认：逐空间列出未推送项数，可先去推送、导出、仍然退出或取消
 - 把未推送修改导出为可读的清单文件，离线可用
 - 「此设备上的数据」：列出当前账号在此设备上的全部副本，可移除单个空间副本，可全部移除并退出
-- 长期未推送提醒：默认 7 天，阈值可由应用配置调整
+- 长期未推送提醒：默认 7 天，阈值由二次开发者在应用配置里调整，终端用户不能改
 
 ### Out of Scope
 
@@ -46,65 +46,81 @@ capabilities: [rxdb:US-237, rxdb:US-035]
 - 清除浏览器站点数据前的拦截：浏览器不给时机，不在本轮
 - 本页未保存输入拦住退出：已由 ADMIN-US-223 AC#6 交付，保持不变
 - 其他账号留在此设备上的数据：不列出、不可移除
-- 分支芯片与上下文条本身（[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)）、同步中心面板与「放弃修改」（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）；本故事只规定其中「仅在此设备」的标识与导出入口
-- 权限变化条目上的导出入口与被移出后的锁定（[ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md)）
-- 修复流程里「导出后放回新分支」（[ADMIN-US-236](ADMIN-US-236-local-copy-self-check-repair.md)）；它复用本故事的清单
-- 本机数据并入个人空间之后的备份与对账（[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md)）
-- 逐副本的存储占用：平台没有按库读取占用的入口，见技术笔记
+- 分支芯片与上下文条本身（[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)）、同步中心面板与「放弃修改」（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）；本故事只规定其中「未推送 n 项，只存在于此设备」的标识与导出入口
+- 权限变化条目上的导出入口与被移出后的锁定（[ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md)）；退出空间前的确认（[ADMIN-US-244](ADMIN-US-244-self-serve-team-space-lifecycle.md)）。两者复用本故事的汇总与导出
+- 修复流程里「导出后放回新分支」（[ADMIN-US-236](ADMIN-US-236-local-copy-self-check-repair.md)）；它复用本故事的清单与「移除单个空间副本」
+- 「此设备上的数据」里「本机数据」一行的单独清除与工作台库下线后这一行的去留（[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md)）；对我是成员、此设备没有副本的空间给出「从备份恢复…」（[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md)）。本故事的对话框给这两类行与动作留出位置
+- 工作树的新建、打开与移除（[ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md)）；本故事只把工作树所挂分支算进汇总、导出与移除
+- 逐副本的存储占用：平台没有按库读取占用的入口（ADMIN-US-226 的缺口 18），不在本轮
 
 ### 前置的平台能力
 
 - 已有并直接使用：会话层的退出拦截 `SupabaseSession.guardSignOut()` 与跨标签页退出（[US-237](../../../../requirements/stories/adapter/US-237-supabase-session-layer.md)）；按身份命名并绑定的本机库（[US-035](../../../../requirements/stories/core/US-035-identity-bound-local-database.md)）；工作树差异 `workingTree.diff()`（平台 US-306）与本机版本的导出 `exportCommits()`（平台 US-319）。
-- 缺口「适配器 dropStorage 登记为受支持的移除入口」：入口已存在（`packages/rxdb/src/rxdb-adapter.ts` 的 `dropStorage()`），但挂在只读检出位故事（平台 US-313）名下，没有平台故事认领「从此设备移除此账户数据」。由 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 在根需求立项。登记前仍调用该入口；若它被撤，AC#5～AC#7 保持未交付，不自写按库名删除。
+- 缺口「适配器 dropStorage 登记为受支持的移除入口」：入口已存在（`packages/rxdb/src/rxdb-adapter.ts` 的 `dropStorage()`），但挂在只读检出位故事（平台 US-313）名下，没有平台故事认领「从此设备移除此账户数据」（含工作台库的移除）。由 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的缺口 13 在根需求立项。登记前仍调用该入口；若它被撤，AC#5～AC#7 保持未交付，不自写按库名删除。
+- 缺口「按库读取存储占用」（ADMIN-US-226 的缺口 18，非阻塞）：本轮只显示站点总量的估算值。
 
 ## 验收标准
 
-| #   | 前置条件                                                                                                  | 操作                                                                                 | 预期结果                                                                                                                                                                                                                                                                                                                                     | 状态 |
-| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 在线；空间甲有 3 项未推送修改（分在两条分支上），空间乙有 1 项；当前页面在本机数据                        | 在账号菜单点「退出账号」（换号也从这里开始），依次试「取消」「先去推送」「仍然退出」 | 先弹出确认：逐行列出空间名与项数（空间甲 3 项、空间乙 1 项），写明这些修改只保存在此设备、退出不会删除、其他设备看不到，并可导出修改清单。取消：会话与数据不变。先去推送：进入列表里的第一个空间并打开同步中心，账号未退出。仍然退出：回到登录页；同一账号在此设备重新登录后两个空间的修改仍在、项数不变                                     | ⬜   |
-| 2   | 分两个场景：设备离线且有未推送修改；另一个标签页的表单有未保存输入                                        | 点「退出账号」                                                                       | 离线：确认框写明离线不能推送、退出后要联网登录才能再打开这些修改，「先去推送」停用并说明原因，其余动作可用。另一个标签页有未保存输入：退出被拦下并指出是哪个页面，那个标签页的输入不丢，保存或取消后才能退出                                                                                                                                 | ⬜   |
-| 3   | 当前分支有 2 项未推送修改                                                                                 | 查看分支芯片、上下文条与同步中心；推送成功后再看；再保存 1 项修改后再看              | 有未推送修改时三处都用文字标明「仅在此设备」及项数，读屏可读，不只靠颜色；推送成功后标识消失；再保存后重新出现并显示 1 项                                                                                                                                                                                                                    | ⬜   |
-| 4   | 设备离线；空间甲的当前分支有 3 项未推送修改（新增、修改、删除各 1 项），其中 1 项在上次未完成上传的版本里 | 在同步中心待推送区点「导出修改清单」                                                 | 浏览器下载一个 CSV 文件（UTF-8）：每行一个字段变化，列为空间、分支、实体、记录、操作、字段、改前、改后，实体与字段用界面上的标签、记录用显示名；涉及的记录数等于 ↑N，内容与待推送清单一致。导出不改变任何修改、版本与计数，不发网络请求。从退出确认或移除确认里导出时，文件覆盖该空间全部有未推送修改的分支                                  | ⬜   |
-| 5   | 我在此设备进入过空间甲（3 项未推送修改）与空间乙（无修改），另有本机数据                                  | 在账号菜单打开「此设备上的数据」，移除空间甲的副本，之后再次进入空间甲               | 列表只含当前账号的副本：本机数据标「未同步」；每个空间副本显示未推送项数、状态（正常或已锁定）与上次打开时间；顶部显示本站点占用存储的估算值。移除前确认框写明将永久丢失 3 项未推送修改，并可先导出。移除后该行消失，空间甲的本机分支记录、需要处理条目与未推送提醒一并清除，空间乙与本机数据不变。再次进入空间甲时重新载入云端数据，↑N 为 0 | ⬜   |
-| 6   | 分三个场景：空间甲在另一个标签页开着；移除途中删除存储失败；设备离线                                      | 在「此设备上的数据」移除空间甲的副本                                                 | 另一个标签页开着：它先离开空间甲并显示原因，随后移除完成；它有未保存输入时移除被拦下并指出该标签页。删除失败：提示移除未完成；副本与本机记录保持原样，仍可打开、可重试，不出现记录已清而数据还在的状态。离线：可以移除，确认框另写明再次进入该空间需要联网                                                                                   | ⬜   |
-| 7   | 同 AC#5 的前置                                                                                            | 在「此设备上的数据」点「全部移除并退出」并二次确认                                   | 确认框逐项列出将移除的副本与将永久丢失的未推送项数，并写明本机数据未同步、移除后无法恢复，给出先去备份与导出的入口。确认后当前账号在此设备的全部副本、本机记录与缓存被移除，回到登录页；同一账号重新登录后本机数据为空，各空间需重新载入。某个副本移除失败时停在该项，逐项显示结果，账号不退出                                               | ⬜   |
-| 8   | 空间甲有修改已保存超过 7 天未推送；我打开应用时落在本机数据页面                                           | 打开应用，选「稍后」，再进入空间甲；另把阈值配置为 1 天后重复                        | 打开时页面顶部出现一次提示，写明空间名、项数与已停留的天数，可去推送、导出或稍后。选稍后的当天不再弹出。进入空间甲后顶栏状态标识与同步中心常驻同一条提醒，直到推送或放弃修改。阈值配置为 1 天后按 1 天生效                                                                                                                                   | ⬜   |
-| 9   | 三端（Angular / React / Vue）；同一浏览器先后登录账号 A（有未推送修改）与账号 B                           | 运行同一份用例；以 B 打开退出确认与「此设备上的数据」                                | 三端结果、文案与 testid 一致。B 看不到 A 的副本、空间名与未推送项数，退出确认里不计 A 的修改，也不能移除 A 的数据；A 重新登录后修改仍在                                                                                                                                                                                                      | ⬜   |
+| #   | 前置条件                                                                                                  | 操作                                                                                 | 预期结果                                                                                                                                                                                                                                                                                                                                                                       | 状态 |
+| --- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
+| 1   | 在线；空间甲有 3 项未推送修改（分在两条分支上），空间乙有 1 项；当前页面在本机数据                        | 在账号菜单点「退出账号」（换号也从这里开始），依次试「取消」「先去推送」「仍然退出」 | 先弹出确认：逐行列出空间名与项数（空间甲 3 项、空间乙 1 项），写明这些修改只保存在此设备、退出不会删除、其他设备看不到，每行可导出修改清单，另有前往「此设备上的数据」的入口（共用电脑上从那里移除后退出）。取消：会话与数据不变。先去推送：进入列表里的第一个空间并打开同步中心，账号未退出。仍然退出：回到登录页；同一账号在此设备重新登录后两个空间的修改仍在、项数不变     | ⬜   |
+| 2   | 分两个场景：设备离线且有未推送修改；另一个标签页的表单有未保存输入                                        | 点「退出账号」                                                                       | 离线：确认框写明离线不能推送、退出后要联网登录才能再打开这些修改，「先去推送」停用并说明原因，其余动作可用。另一个标签页有未保存输入：退出被拦下并指出是哪个页面，那个标签页的输入不丢，保存或取消后才能退出                                                                                                                                                                   | ⬜   |
+| 3   | 当前分支已推送过，另有 2 项未推送修改                                                                     | 查看分支芯片、上下文条与同步中心待推送区；推送成功后再看；再保存 1 项修改后再看      | 芯片显示「未推送 2」；上下文条与待推送区都写明「未推送 2 项，只存在于此设备」以及其他设备与成员看不到，读屏可读，不只靠颜色，芯片的分支状态仍是「已推送」。推送成功后芯片不带未推送数，上下文条与待推送区不再有这句；再保存后重新出现，写明 1 项                                                                                                                               | ⬜   |
+| 4   | 设备离线；空间甲的当前分支有 3 项未推送修改（新增、修改、删除各 1 项），其中 1 项在上次未完成上传的版本里 | 在同步中心待推送区点「导出修改清单」                                                 | 浏览器下载一个 CSV 文件（UTF-8）：每行一个字段变化，列为空间、分支、实体、记录、操作、字段、改前、改后，实体与字段用界面上的标签、记录用显示名；涉及的记录数等于 ↑N，内容与待推送清单一致。导出不改变任何修改、版本与计数，不发网络请求。另在 AC#1 的前置下从退出确认里导出空间甲：文件覆盖它的两条分支、共涉及 3 条记录，「分支」列区分两条分支                               | ⬜   |
+| 5   | 我在此设备进入过空间甲（3 项未推送修改）与空间乙（无修改），另有本机数据                                  | 在账号菜单打开「此设备上的数据」，移除空间甲的副本，之后再次进入空间甲               | 列表只含当前账号的副本：本机数据标「未同步」；每个空间副本显示未推送项数、状态（正常或已锁定）与上次打开时间；顶部显示本站点占用存储的估算值（以 MB 计，标明是整个站点的估算）。移除前确认框写明将永久丢失 3 项未推送修改，并可先导出。移除后该行消失，空间甲的本机分支记录、需要处理条目与未推送提醒一并清除，空间乙与本机数据不变。再次进入空间甲时重新载入云端数据，↑N 为 0 | ⬜   |
+| 6   | 分三个场景：空间甲在另一个标签页开着；移除途中删除存储失败；设备离线                                      | 在「此设备上的数据」移除空间甲的副本                                                 | 另一个标签页开着：确认框写明有几个标签页开着空间甲、移除时它们会离开；确认后它们离开空间甲并显示原因，随后移除完成；它有未保存输入时移除被拦下并指出该标签页。删除失败：提示移除未完成，写明原因与下一步（如关闭仍占用它的标签页后重试）；副本与本机记录保持原样，仍可打开、可重试，不出现记录已清而数据还在的状态。离线：可以移除，确认框另写明再次进入该空间需要联网         | ⬜   |
+| 7   | 同 AC#5 的前置                                                                                            | 在「此设备上的数据」点「全部移除并退出」并二次确认                                   | 确认框逐项列出将移除的副本与将永久丢失的未推送项数，并写明本机数据未同步、移除后无法恢复，给出先去备份与导出的入口。确认后当前账号在此设备的全部副本、本机记录与缓存被移除，回到登录页；同一账号重新登录后本机数据为空，各空间需重新载入。某个副本移除失败时停在该项，逐项显示结果，账号不退出，可从失败的那一项重试                                                           | ⬜   |
+| 8   | 空间甲有修改已保存超过 7 天未推送；我打开应用时落在本机数据页面                                           | 打开应用，选「稍后」，再进入空间甲；另把阈值配置为 1 天后重复                        | 打开时页面顶部出现一次提示，写明空间名、项数与已停留的天数，可去推送、导出或稍后。选稍后之后，同一本机日期内再打开应用不再弹出，次日再次弹出。进入空间甲后，同步中心常驻这条提醒，顶栏状态标识的读屏描述带上同一条提醒，状态文字不变（取值规则见 ADMIN-US-232），直到推送或放弃修改。阈值配置为 1 天后按 1 天生效                                                              | ⬜   |
+| 9   | 三端（Angular / React / Vue）；同一浏览器先后登录账号 A（有未推送修改）与账号 B                           | 运行同一份用例；以 B 打开退出确认与「此设备上的数据」                                | 三端结果、文案与 testid 一致。B 看不到 A 的副本、空间名与未推送项数，退出确认里不计 A 的修改，也不能移除 A 的数据；A 重新登录后修改仍在                                                                                                                                                                                                                                        | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
 
+## 交付阶段
+
+1. 步骤一，退出拦截、标识与导出：本机记录的汇总、退出确认、跨标签页询问未保存输入、「未推送 n 项，只存在于此设备」的判定与词条、CSV 导出。对应 AC#1～AC#4。阶段 2 的出口「有未推送修改时退出被拦截」用到这一步为止。
+2. 步骤二，「此设备上的数据」与移除：单个移除、全部移除并退出、失败不留半删。对应 AC#5～AC#7。依赖平台的 `dropStorage()` 入口；它被撤时这一步不交付，见上文「前置的平台能力」。
+3. 步骤三，长期未推送提醒。对应 AC#8。
+
+三步可以分开合入，AC#9 的三端用例随每一步补齐；全部 AC 通过后故事才标 Done。
+
 ## 技术笔记
 
 未带前缀的路径相对协作包源码 `rxdb-admin-template/packages/collaboration/src/`；以 `packages/`、`apps/`、`rxdb-admin-template/` 开头的是仓库根路径。
 
-- **未推送汇总只读本机记录**。账号菜单在首屏的轻量入口里（`auth.ts` 导出的 `mountAccount()`），不能为了读项数去加载协作包其余部分，更不能逐个打开团队库。ADMIN-US-227 的内核在每次本机写入与命令后维护本机记录（现 `client/task-ledger.ts` 的 `TaskLedger`，存在 `localStorage`，按账号分键，可同步读取）。本故事要求它按「空间 × 分支」多记：未推送记录数（口径同 ADMIN-US-229 的 ↑N）与最早一项未推送修改的保存时间；按空间多记：空间名与上次打开时间。一个空间的项数是它各分支之和。退出确认、「此设备上的数据」与长期未推送提醒都只读这份记录；工作树条目本身不带可读的时间（平台 `WorkingTreeDiffEntry` 不含时间），所以保存时间由内核在 ↑N 从 0 变为正数时记下、归零时清除。
-- **退出确认的落点**。`client/account-menu.ts` 的「退出账号」今天直接调 `session.logout()`。改为先读汇总，非空就弹确认框。平台的 `guardSignOut()` 拦截是同步函数、只能抛错拒绝，承载不了多个选项，所以确认框由产品在调用 `logout()` 之前弹出。另登记一条守卫：此设备有未推送修改、且这次退出没有经过确认时抛 `unpushed`，保证别的调用路径（如 `CollaborationController.logout()`）绕不过确认；「仍然退出」带一次性放行。未保存输入的守卫保持为硬拦截，今天它随协作页挂载登记（`client/mount.ts`），内核提升为应用级之后（ADMIN-US-237）改由内核登记。
+- **未推送汇总只读本机记录**。账号菜单在首屏的轻量入口里（`auth.ts` 导出的 `mountAccount()`），不能为了读项数去加载协作包其余部分，更不能逐个打开团队库。ADMIN-US-227 的内核在每次本机写入与命令后维护本机记录（`client/task-ledger.ts` 的 `TaskLedger`，存在 `localStorage`，可同步读取；ADMIN-US-249 在阶段 1 把它改成每条分支一个键、空间级字段另放一个键，读改写只碰一个键，多标签页交错写入不会互相覆盖）。本故事在分支条目上多记：未推送记录数（口径同 ADMIN-US-229 的 ↑N）与最早一项未推送修改的保存时间；在空间级的键上多记：空间名与上次打开时间。分支条目里另有 ADMIN-US-261 写下的「已上传、尚未进入主干的记录数 m」（阶段 4 起，直接推送空间的主干位置分批推送时出现，其余情形为 0）：这 m 项已在云端一条已登记的分支上，不再只存在于此设备。凡是写「只存在于此设备」「将永久丢失」的项数——退出确认、「此设备上的数据」、移除副本确认与长期未推送提醒——都取未推送记录数减 m；`unpushed-device-only` 与 `sign-out-confirm-row` 的 `data-unpushed` 取同一个差值。汇总按账号的键前缀枚举。一个空间的项数是它各分支之和，含额外工作树所挂的分支（ADMIN-US-260 交付后，工作树标签页在每次写入与每轮命令后把自己的 ↑N 写回本机记录）。退出确认、「此设备上的数据」与长期未推送提醒都只读这份记录；工作树条目本身不带可读的时间（平台 `WorkingTreeDiffEntry` 不含时间），所以保存时间由内核在 ↑N 从 0 变为正数时记下、归零时清除。
+- **退出确认的落点**。`client/account-menu.ts` 的「退出账号」今天直接调 `session.logout()`。改为先读汇总，非空就弹确认框。平台的 `guardSignOut()` 拦截是同步函数、只能抛错拒绝，承载不了多个选项，所以确认框由产品在调用 `logout()` 之前弹出。另登记一条守卫：此设备有未推送修改、且这次退出没有经过确认时抛 `unpushed`，保证别的调用路径（如 `CollaborationController.logout()`）绕不过确认；「仍然退出」带一次性放行。`CollaborationController.logout()` 今天先 `lock()` 再调会话退出，守卫一旦抛错，团队上下文已锁而账号仍登录；改为先跑守卫再锁（三端今天都不调用它，也可以删除）。未保存输入的守卫保持为硬拦截，今天它随协作页挂载登记（`client/mount.ts`），ADMIN-US-227 把它移进内核，本故事的未推送守卫同样由内核登记。
 - **换号没有单独的入口**：换号就是退出后登录另一个账号。同一浏览器的会话是各标签页共用的，换号必然先在某个标签页退出，确认发生在那个标签页；另一个账号登录后本页整页重新载入、换到它自己的库（ADMIN-US-222），看不到上一个账号的任何内容（AC#9）。
-- **拦不住的两条路径**。另一个标签页退出时，本页经平台会话层的跨标签页通道直接退出，不跑守卫（`packages/rxdb-adapter-supabase/src/session/supabase-session.ts` 的跨标签页消息处理）；会话被服务端拒绝时走 `invalidate()`，同样不跑守卫。因此确认框必须在发起退出的那个标签页里列全此设备的汇总，并在弹出前经内核的跨标签页通道（ADMIN-US-250）询问其他标签页有没有未保存输入（AC#2）。两条路径下已保存的修改都不丢：它们在按身份绑定的库里，重新登录后仍在。
+- **拦不住的两条路径**。另一个标签页退出时，本页经平台会话层的跨标签页通道直接退出，不跑守卫（`packages/rxdb-adapter-supabase/src/session/supabase-session.ts` 的跨标签页消息处理）；会话被服务端拒绝时走 `invalidate()`，同样不跑守卫。因此确认框必须在发起退出的那个标签页里列全此设备的汇总，并在弹出前询问其他标签页有没有未保存输入（AC#2）。ADMIN-US-250 的通道按空间库派生，覆盖不了退出这种跨空间的动作，所以本故事由内核按账号再派生一个 BroadcastChannel：发出询问（可带空间标识，只问开着该空间的标签页），各标签页回执是否有未保存输入与页面地址，不带内容；等待上限沿用 250 的回执等待（V3 定值），超时按没有应答处理。这次询问作为内核的一个函数交出，ADMIN-US-236 重新载入前的预检直接调用它。没有加载内核的标签页（本机数据页）不应答，与今天一样不拦；ADMIN-US-267 交付后本机数据页有一个不依赖内核的轻量应答，此后它的未保存输入同样拦下退出与清除。两条路径下已保存的修改都不丢：它们在按身份绑定的库里，重新登录后仍在。
 - **「先去推送」**跳到列表里第一个有未推送修改的空间并打开同步中心（ADMIN-US-231）；推送仍由用户在确认条里逐空间确认（ADMIN-US-229），不做「一键推送全部空间」。
-- **导出**。清单与推送确认条（ADMIN-US-229）、同步中心待推送区（ADMIN-US-231）是同一份数据：工作树条目取 `workingTree.diff()`（`operation`、`patch`、`inversePatch` 即操作、改后、改前），上次未完成上传的版本取 `workingTree.exportCommits({ afterCommitId })`（参数是本机记录里云端已确认的分支头），按「实体 + 记录标识」折叠成净变更，折叠函数与 ADMIN-US-229 共用。`client/team-database.ts` 的 `TeamWorkingTree` 接口今天没有声明 `diff()`，由 ADMIN-US-229 补上。实体与字段标签取宿主应用传入的 `labels`（`client/labels.ts`），显示名的取法与确认条一致。文件在浏览器本地生成并下载，不经服务端；以公式字符开头的单元格按 CSV 注入的常规做法转义。同步中心里的导出只读当前分支，不切换。退出确认与移除确认里的导出覆盖该空间全部有未推送修改的分支：平台的 `diff()` 只读激活分支，所以要临时打开对应的团队库、逐条分支切过去读，全程在 ADMIN-US-250 的跨标签页锁与遮罩内，读完切回原分支；任一标签页有未保存输入时先拦下。
-- **移除单个空间副本**。走本地适配器的 `dropStorage()`，不自写按库名删除，不枚举 IndexedDB。做法：用应用的团队库工厂（三端 `apps/*/src/app/rxdb/team-database.ts` 的 `createTeamDatabase()`）按作用域与身份建一个未连接的实例，`getAdapter()` 取本地适配器后调用它。sqlite-wasm 的 `idb` 实现删的是 IndexedDB 库 `<库名>.sqlite.db`（`packages/rxdb-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts`）：本实例还连着会抛错；库被别的标签页占着、超过 3 秒宽限期也会抛错（`packages/rxdb-adapter-sqlite-core/src/worktree/drop-storage.ts`）。顺序固定为：经跨标签页通道让其他标签页离开该空间并关库 → 本页关库 → `dropStorage()` → 成功后才清这个空间的本机记录、需要处理条目与缓存的角色。`TaskLedger` 今天只有读、写与锁定，需补按空间删除。`dropStorage()` 抛错时什么都不清（AC#6）。移除后再次进入该空间走 ADMIN-US-239 的首次载入。
-- **全部移除并退出**。逐个移除空间副本，再移除本机数据（工作台库）：实例由三端 `apps/*/src/app/rxdb/setup_rxdb.ts` 的 `createWorkbenchDatabase()` 给出，应用级单例先 `disconnectAll()` 再 `dropStorage()`；随后清该账号的本机记录、待确认请求与界面偏好里与空间相关的项，最后调用 `logout()`（带放行）。任何一步失败即停，已移除的不恢复，对话框逐项显示结果。只动当前身份派生出的库与按账号分键的记录；其他账号的数据不读、不列、不删。
-- **已锁定的副本**（例如已被移出的空间）照常列出并可移除，但不能导出：锁定期间不展示内容（C01）。
-- **存储占用**。平台没有按库读取占用的入口；本故事只显示 `navigator.storage.estimate()` 给出的站点总量并标明是估算值。逐副本占用要等平台提供，随缺口「适配器 dropStorage 登记为受支持的移除入口」一并在 ADMIN-US-226 提出，不自己读 IndexedDB 的内部结构。
-- **提醒阈值**放在三端各自的 `app.config.json`（天数，缺省 7），由内核读取；「稍后」的日期按账号记在本机。提醒只读本机记录，不联网。
-- **三端对称**：确认框、「此设备上的数据」对话框、提醒条与导出都在协作包里用一份原生 DOM 实现，由 `mountAccount()` 挂在三端同一个账号菜单宿主上，对话框代码按需加载、不进首屏。团队库工厂由应用级内核持有（ADMIN-US-237）；账号菜单多传的只有工作台库的移除入口与提醒阈值两项，选项对称。「仅在此设备」的文字属于分支芯片、上下文条与同步中心（ADMIN-US-249、ADMIN-US-231），本故事提供判定（↑N 大于 0）与词条。testid 登记进 ADMIN-US-227 的契约，文案进 `messages.ts` 的词条目录。
+- **导出**。清单与推送确认条（ADMIN-US-229）、同步中心待推送区（ADMIN-US-231）是同一份数据：工作树条目取 `workingTree.diff()`（`operation`、`patch`、`inversePatch` 即操作、改后、改前），上次未完成上传的版本取 `workingTree.exportCommits({ afterCommitId })`（参数是本机记录里云端已确认的分支头）。按「实体 + 记录标识」折叠成净变更的函数由 ADMIN-US-229 交付、放在 ADMIN-US-227 的内核里，本故事调用它，不另写一份。`client/team-database.ts` 的 `TeamWorkingTree` 接口今天没有声明 `diff()`，由 ADMIN-US-227 补进子集。实体与字段标签取宿主应用传入的 `labels`（`client/labels.ts`），显示名的取法与确认条一致。文件在浏览器本地生成并下载，不经服务端；以公式字符开头的单元格按 CSV 注入的常规做法转义。
+- **导出的范围**。同步中心里的导出只读当前分支，不切换。退出确认与移除确认里的导出覆盖该空间全部有未推送修改的分支：平台的 `diff()` 与 `exportCommits()` 只读激活分支，所以要打开对应的团队库、逐条分支切过去读，读完切回原分支，全程在 ADMIN-US-250 的独占段内（其他标签页起遮罩，结束后位置不变）；ADMIN-US-236 的修复导出与 ADMIN-US-251 的补数用同一种做法。两种分支读不了，那一行的导出停用并写明原因：版本图已损坏的分支（`exportCommits()` 被平台的损坏守卫拒绝、也切不进去），指向 ADMIN-US-236 的修复；被额外工作树持有的分支（主工作树切不过去，C11），写明到那个工作树的标签页里导出，或先移除该工作树（修改留在分支上）。
+- **移除单个空间副本**。走本地适配器的 `dropStorage()`，不自写按库名删除，不枚举 IndexedDB。做法：用应用的团队库工厂（三端 `rxdb-admin-template/apps/*/src/app/rxdb/team-database.ts` 的 `createTeamDatabase()`）按作用域与身份建一个未连接的实例，`getAdapter()` 取本地适配器后调用它。sqlite-wasm 的 `idb` 实现删的是 IndexedDB 库 `<库名>.sqlite.db`（`packages/rxdb-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts`）：本实例还连着会抛错；库被别的标签页占着、超过 3 秒宽限期也会抛错（`packages/rxdb-adapter-sqlite-core/src/worktree/drop-storage.ts`）。顺序固定为：经上一条的账号通道询问开着该空间的标签页（个数写进确认框，任一有未保存输入即拦下并指出）→ 确认后经 ADMIN-US-250 通道发 `release`，带 `leave` 后续：其他标签页关库、离开该空间回到空间列表并写明原因（C07 显式边界禁止项的第二种例外）→ 本页关库 → `dropStorage()` → 成功后才清这个空间的本机记录、需要处理条目、缓存的角色与下一条所列的协作包自有存储。`TaskLedger` 今天只有读、写与锁定，需补按空间删除。`dropStorage()` 抛错时什么都不清（AC#6）。移除后再次进入该空间走 ADMIN-US-239 的首次载入。这个移除函数带一个保留项参数：ADMIN-US-236 的重新载入调用同一个函数，传入修复包与修复条目，它们留到修复结束由 236 自己删除；其余调用方不传。
+- **工作树一并移除**。ADMIN-US-260 交付后，空间库里可能有额外工作树：它们的影子表在同一个库里，`dropStorage()` 连同它们一起删掉。确认框的未推送项数含工作树所挂的分支，并写明「此空间的 n 个工作树一并移除」；`release` 同样送达工作树所在的标签页，它们关库后才删得掉（否则 `dropStorage()` 因库被占用抛错，按 AC#6 的失败处理）。
+- **协作包自己的存储一并清掉**。除了平台管的团队库，协作包还会为一个空间留下含业务内容的本机存储：ADMIN-US-229 超限分批时的导出件库（IndexedDB，库名由 `teamDatabaseName()` 派生、因此同样按身份隔离，派生函数由 `client/push-split.ts` 导出）、ADMIN-US-236 的修复包（与导出件同一种存储，按 身份 × 空间 一份）。它们的名字由协作包自己定义，在 `dropStorage()` 成功之后由协作包按名删除；这不属于「自写按库名删除平台存储」。全部移除时另清该账号在 `localStorage` 里的空间清单缓存（ADMIN-US-237）与协作面板留在 `sessionStorage` 里的表单草稿（`client/form-drafts.ts`）。实现时以「一个空间在本机留下的全部键与库」的清单为准，清单进单测。
+- **全部移除并退出**。逐个移除空间副本，再移除本机数据（工作台库）：实例由三端 `rxdb-admin-template/apps/*/src/app/rxdb/setup_rxdb.ts` 的 `createWorkbenchDatabase()` 给出，应用级单例先 `disconnectAll()` 再 `dropStorage()`；随后清该账号的本机记录、待确认请求与界面偏好里与空间相关的项，最后调用 `logout()`（带放行）。任何一步失败即停，已移除的不恢复，对话框逐项显示结果，失败项写明原因与下一步（例如本机数据仍被另一个标签页打开、删除超过宽限期：写明关闭其他标签页后从这一项重试）。只动当前身份派生出的库与按账号分键的记录；其他账号的数据不读、不列、不删。
+- **已锁定的副本**（例如已被移出的空间）照常列出并可移除，但不能导出：锁定期间不展示内容（C01、C08）。
+- **对话框的行与动作可扩展**。「此设备上的数据」的数据是一张行表：每行有类型（本机数据、空间副本）、状态与动作清单，后续故事登记新的行或动作，不改对话框结构。已定的两处：ADMIN-US-267 给「本机数据」一行加单独的清除，并在工作台库下线后让这一行显示为只读保留或不再出现，AC#5 的「未同步」标记只在这一行存在时断言；ADMIN-US-268 对「我是成员、此设备没有副本」的空间加一行与「从备份恢复…」，已有副本的行写明需先移除。空间清单取 ADMIN-US-237 的切换器缓存。
+- **存储占用**取 `navigator.storage.estimate()` 给出的站点总量，标明是估算值，以 MB 显示；逐副本占用等平台缺口 18（见上文「前置的平台能力」），不自己读 IndexedDB 的内部结构。
+- **提醒阈值**放在三端各自的 `app.config.json`（天数，缺省 7），由内核读取，界面上不提供修改；「稍后」的日期按账号记在本机。提醒只读本机记录，不联网。进入空间后提醒有两个落点：同步中心常驻一条；顶栏只把同一句写进状态标识的读屏描述（`sync-status` 的 `aria-describedby`），状态文字仍按 ADMIN-US-232 的优先级表只表达连接与会话。
+- **三端对称**：确认框、「此设备上的数据」对话框、提醒条与导出都在协作包里用一份原生 DOM 实现，由 `mountAccount()` 挂在三端同一个账号菜单宿主上；打开应用时的提醒条是这个宿主挂出的浮层，不依赖各端页面的插槽。对话框代码按需加载、不进首屏。团队库工厂由应用级内核持有（ADMIN-US-237）；账号菜单多传的只有工作台库的移除入口与提醒阈值两项，选项对称。「未推送 n 项，只存在于此设备」挂在分支芯片、上下文条与同步中心上（ADMIN-US-249、ADMIN-US-231）：芯片沿用 249 的「未推送 n」，上下文条与待推送区用同一个词条，本故事提供判定（未推送记录数减 m 大于 0，m 见上文「未推送汇总只读本机记录」）与词条，249 上下文条里已推送状态的那句改用它。它说的是修改，与分支状态「仅在此设备」（C09，分支尚未登记）不是同一个标识，两者可以同时出现。文案进 `messages.ts` 的词条目录。
+- **testid**（登记进 ADMIN-US-227 的契约）：退出确认 `sign-out-confirm`，每个空间一行 `sign-out-confirm-row`（带 `data-space-id`、`data-unpushed`），动作 `sign-out-cancel`、`sign-out-goto-push`、`sign-out-anyway`、`sign-out-device-data`；导出按钮一律 `unpushed-export`（带 `data-space-id`，按分支导出时另带 `data-branch-id`）；「未推送 n 项，只存在于此设备」那句 `unpushed-device-only`（带 `data-unpushed`）；「此设备上的数据」对话框 `device-data`，行 `device-data-row`（带 `data-row-kind` 取 `local`、`space`，`data-state` 取 `normal`、`locked`，移除失败的行为 `failed`），动作 `device-data-remove`、`device-data-remove-all`、`device-data-retry`，站点占用估算 `device-data-usage`；长期未推送提醒 `stale-reminder`（打开应用时的提醒条与同步中心里的常驻提醒），动作 `stale-reminder-push`、`stale-reminder-later`（导出沿用 `unpushed-export`）；进入空间后同一条提醒的文字挂在 ADMIN-US-227 的 `sync-status` 的 `aria-describedby` 上，不替换状态文字（ADMIN-US-232 的优先级表）。
 - 不新增服务端命令，不新增迁移。
 
 ## 实现文件
 
 - `rxdb-admin-template/packages/collaboration/src/client/account-menu.ts` —— 「退出账号」先读未推送汇总并弹确认；新增「此设备上的数据」入口
 - `rxdb-admin-template/packages/collaboration/src/client/session.ts` —— 登记带一次性放行的未推送守卫
-- `rxdb-admin-template/packages/collaboration/src/client/mount.ts` —— 未保存输入守卫的登记改由内核负责
-- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 本机记录增加未推送记录数、最早未推送时间、空间名与上次打开时间；增加按空间删除
-- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— 增加「未连接实例 + `dropStorage()`」的移除入口；导出复用 ADMIN-US-229 补上的 `diff()`
-- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— 移除前关库并让出给其他标签页
+- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 本机记录增加未推送记录数、最早未推送时间、空间名与上次打开时间；汇总里「只存在于此设备」的项数扣除 ADMIN-US-261 记下的已上传数 m；增加按空间删除
+- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— 增加「未连接实例 + `dropStorage()`」的移除入口（带保留项参数）与协作包自有存储的清理；导出复用 ADMIN-US-227 补进子集的 `diff()`
+- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— 移除前关库并让出给其他标签页；退出与移除确认里的多分支导出（独占段内逐条切换、读完切回）
+- `rxdb-admin-template/packages/collaboration/src/client/sync-workbench.ts`（ADMIN-US-227 新增）—— 登记未推送守卫；按账号派生的询问通道与应答（未保存输入、开着某个空间的标签页数），询问作为函数交出给 ADMIN-US-236
+- `rxdb-admin-template/packages/collaboration/src/client/space-lock.ts`（ADMIN-US-250 新增）—— 移除前发带 `leave` 后续的 `release`，不另开通道
 - `rxdb-admin-template/packages/collaboration/src/client/sign-out-confirm.ts`（新增）—— 退出确认框
-- `rxdb-admin-template/packages/collaboration/src/client/device-data.ts`（新增）—— 「此设备上的数据」对话框、单个移除与全部移除并退出
+- `rxdb-admin-template/packages/collaboration/src/client/device-data.ts`（新增）—— 「此设备上的数据」对话框（可扩展的行表）、单个移除与全部移除并退出
 - `rxdb-admin-template/packages/collaboration/src/client/unpushed-export.ts`（新增）—— 由未推送清单生成 CSV 并下载
-- `rxdb-admin-template/packages/collaboration/src/client/stale-reminder.ts`（新增）—— 长期未推送提醒
+- `rxdb-admin-template/packages/collaboration/src/client/stale-reminder.ts`（新增）—— 长期未推送提醒：打开应用时的提醒条、同步中心的常驻提醒，以及交给 `sync-status` 读屏描述的那一句
 - `rxdb-admin-template/packages/collaboration/src/auth.ts` —— `AccountMenuOptions` 新增的两项选项随轻量入口导出
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 确认框、对话框、提醒与导出列名的词条
 - `rxdb-admin-template/apps/react/src/app/shell/account-menu.tsx` —— 传入工作台库的移除入口与提醒阈值
@@ -127,15 +143,16 @@ capabilities: [rxdb:US-237, rxdb:US-035]
 - [协作共享契约](../../collaboration-contract.md)：C01 的会话与离线访问矩阵、C07、C08
 - [决策 D-14～D-24](../../decisions.md#d-14单一数据通道)：D-15
 - [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)
-- 前置：[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)
+- 前置：[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)（状态标识的优先级表与读屏描述）
 - 前置：[ADMIN-US-223 全局会话改用平台 Supabase 会话层：登录、离线身份与跨标签页行为不变，协作包不再自带会话实现](ADMIN-US-223-platform-supabase-session.md)（退出守卫）
-- 同阶段：[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)（待推送区与放弃修改）、[ADMIN-US-236 本机副本自检与修复](ADMIN-US-236-local-copy-self-check-repair.md)（复用导出）
-- 前序阶段：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（本机记录）、[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)（↑N 与清单同源）、[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（芯片与上下文条）、[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（跨标签页通道与锁）
+- 同阶段：[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)（待推送区与放弃修改）、[ADMIN-US-236 本机副本自检与修复](ADMIN-US-236-local-copy-self-check-repair.md)（复用导出、跨标签页询问与移除函数的保留项）
+- 前序阶段：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（本机记录）、[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)（按记录折叠的函数、超限分批的导出件库）、[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（芯片与上下文条）、[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段与 `release`）、[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（应用级内核与团队库工厂、空间清单缓存）
 - 同阶段：[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)（移除后重新载入）
-- 后续：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（条目上的导出、被移出后的锁定副本）、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)
-- 平台缺口立项：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)
+- 后续：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（条目上的导出、被移出后的锁定副本）、[ADMIN-US-244 自助创建团队空间与空间生命周期](ADMIN-US-244-self-serve-team-space-lifecycle.md)（退出空间复用汇总与导出）、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)（工作树所挂分支的项数与 `release`）、[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（已上传、尚未进入主干的项数 m，从「只存在于此设备」的项数里扣除）、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)、[ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)（「本机数据」一行的清除、本机数据页的轻量应答）、[ADMIN-US-268 备份恢复与云端对账](ADMIN-US-268-backup-restore-cloud-reconcile.md)（「从备份恢复…」）
+- 平台缺口立项：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（缺口 13 与 18）
 - 旧故事：[ADMIN-US-222 本机库按账号隔离：工作台库与团队库按身份命名并绑定](ADMIN-US-222-identity-bound-local-databases.md)（Out of Scope 的「从此设备移除此账户数据」由本故事接手）
 - 旧故事：[ADMIN-US-201 Supabase 邮箱验证码登录与会话恢复](ADMIN-US-201-supabase-email-otp-session.md)（会话矩阵保留）
 - 平台能力：[US-237 Supabase 会话层：一个客户端负责登录、会话恢复、离线身份与按身份换库，应用不再各写一套](../../../../requirements/stories/adapter/US-237-supabase-session-layer.md)
 - 平台能力：[US-035 每个身份一个本地库：打开时核对身份，换账号不混数据](../../../../requirements/stories/core/US-035-identity-bound-local-database.md)
-- 相关平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)（`diff()`）
+- 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)（`diff()`）
+- 平台能力：[US-319 导入远端提交：保留提交身份并快进分支头](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)（`exportCommits()`）

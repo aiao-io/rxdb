@@ -14,16 +14,16 @@ owner: jimmy
 
 ## 为什么单列一个 Epic
 
-其余四个 Epic 的公共底座，不依赖平台新能力。 方案与分阶段顺序见[计划](../plans/sync-workbench-redesign-tasks.md)。
+其余四个 Epic 的公共底座：同步工作台内核、三端同名绑定、顶栏同步组、计量口径与出错路径都在这里定下。按现有平台能力设计，平台缺口各有替代做法；阶段 0 的技术验证决定后续故事按原设计交付、换做法还是改 Blocked。方案与分阶段顺序见[计划](../plans/sync-workbench-redesign-tasks.md)，规则见 [D-14～D-17](../decisions.md#d-14单一数据通道) 与[共享契约](../collaboration-contract.md#下一版规则)的 C07。
 
 ## 目标
 
+- [ ] 承重假设先验证，平台缺口先立项：十项技术验证各有结论与处置，工作树有去留结论（[ADMIN-US-226](../stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)）
+- [ ] 旧验收不断证据：三端全栈用例入口 `admin-collaboration:e2e` 随任一端应用源码的改动运行，五个角色有预置账号；30 条已交付故事的 219 行旧 AC 逐行登记去向与证据入口；术语一次切换（[ADMIN-US-225](../stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)、[ADMIN-US-228](../stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)）
 - [ ] 显式推送与拉取进入外壳顶栏，三端用同名绑定（[ADMIN-US-227](../stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-229](../stories/collaboration/ADMIN-US-229-explicit-push.md)、[ADMIN-US-230](../stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)）
 - [ ] 计量可信、清单可查：一个同步中心看清会推什么、能拉什么（[ADMIN-US-231](../stories/collaboration/ADMIN-US-231-sync-center.md)）
 - [ ] 出错路径都有出路：分叉、结果不确定、会话过期、权限变化、合并之后、本机副本异常（[ADMIN-US-232](../stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)、[ADMIN-US-233](../stories/collaboration/ADMIN-US-233-permission-change-feedback.md)、[ADMIN-US-235](../stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-236](../stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md)）
-- [ ] 只在此设备的内容常驻标明，退出前拦截并可导出（[ADMIN-US-234](../stories/collaboration/ADMIN-US-234-device-only-content-protection.md)）
-- [ ] 术语一次切换，旧验收不断证据（[ADMIN-US-225](../stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)、[ADMIN-US-228](../stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)）
-- [ ] 承重假设先验证，平台缺口先立项（[ADMIN-US-226](../stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)）
+- [ ] 未推送的修改常驻标明「只存在于此设备」，退出、换号与移除前拦截并可导出（[ADMIN-US-234](../stories/collaboration/ADMIN-US-234-device-only-content-protection.md)）
 
 ## 故事
 
@@ -45,6 +45,7 @@ owner: jimmy
 ## 非目标
 
 - 日志同步或 RLS 直写
-- 自动推送
-- 勾选式部分推送
+- 自动推送、离线排队与联网后自动重发
+- 勾选式部分推送与逐条放弃
+- 未推送修改的云端备份与远程抹除
 - 实时共同编辑

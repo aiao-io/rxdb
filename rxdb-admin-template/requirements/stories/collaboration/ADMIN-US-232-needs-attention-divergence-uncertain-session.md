@@ -7,8 +7,8 @@ epic: ADMIN-EPIC-006
 created: 2026-11-29
 updated: 2026-11-29
 tags: [admin, sync, recovery, offline, session, collaboration]
-dependsOn: [ADMIN-US-229, ADMIN-US-230]
-capabilities: [rxdb:US-306]
+dependsOn: [ADMIN-US-229, ADMIN-US-230, ADMIN-US-231]
+capabilities: [rxdb:US-306, rxdb:US-319]
 ---
 
 # 用户故事：需要处理：分叉、结果不确定与会话过期
@@ -21,86 +21,115 @@ capabilities: [rxdb:US-306]
 
 ## 背景
 
-- 交付阶段：阶段 2，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。
-- 承接的旧验收：[ADMIN-US-206](ADMIN-US-206-draft-sync-offline-recovery.md) AC#5、AC#8、AC#9。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。
-- 分叉的现状：服务端对预期头不符的上传返回 `diverged`（`server/tasks.ts` 的 `upload()`），云端与本机内容都保留；客户端只显示一条可关闭的提示（`controller.ts` 的 `failure()`），状态不落盘。出路只有「另存为新任务…」（`fork()`）；想放弃本机版本跟上云端，要先另存一次再点「拉取远端版本」（`team-tasks.ts` 的 `fastForward()` 只在已另存或本机干净时放行）。
-- 结果不确定的现状：除上传外的云端命令共用一个待确认槽，存在 `sessionStorage` 的 `admin-collaboration-pending:<用户>`（`controller.ts` 的 `pending()`、`executeCommand()`）。槽里有记录时，任何新的云端变更都以 `pending` 被拒，包括与它无关的评论、审核与新建；记录随标签页关闭而消失。上传的待确认记录另存在本机任务记录里（`task-ledger.ts` 的 `PendingUpload`，localStorage），本来就按分支保存、不占这个槽。
+- 交付阶段：阶段 2，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。承接的旧验收：[ADMIN-US-206](ADMIN-US-206-draft-sync-offline-recovery.md) AC#8、AC#9 分别由本故事的 AC#1、AC#2 接替。另有 ADMIN-US-206 AC#5 与 ADMIN-US-201 AC#8 两条只被接替一部分，按契约 C01 修订第 ⑤ 项在 ADMIN-US-225 的对照表里记为保留、去向列写被接替的部分：ADMIN-US-206 AC#5 里会话过期与服务端拒绝的一半由本故事 AC#6 接替，撤权的一半由 [ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md) AC#4 接替（233 交付前保持现有行为：锁定该空间、保留修改，本故事不改它），操作列的「尝试自动重试」改为联网后只自动查询回执；[ADMIN-US-201](ADMIN-US-201-supabase-email-otp-session.md) AC#8 的「重试」由本故事 AC#5～AC#7 接替（见下一条的规则依据）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。
+- 分叉的现状：服务端对预期头不符的上传返回 `diverged`（`server/tasks.ts` 的 `upload()`，`details.remoteHead` 带云端分支头），云端与本机内容都保留；客户端只显示服务端消息「任务已分叉，请另存为新任务」（`controller.ts` 的 `failure()`），状态不落盘。出路只有「另存为新任务…」（`controller.ts` 的 `fork()`）；想放弃本机版本跟上云端，要先另存一次再点「拉取远端版本」（`team-tasks.ts` 的 `fastForward()` 只在工作树干净、且本机版本已另存或没有本机版本时放行）。
+- 结果不确定的现状：除上传外的变更命令共用一个待确认槽，存在 `sessionStorage` 的 `admin-collaboration-pending:<用户>`（`controller.ts` 的 `pending()`、`executeCommand()`）。键里只有用户，不分空间与分支：槽里有记录时，这个账号在任何空间发出的新变更命令都以 `pending` 被拒，包括与它无关的评论、审核与新建；记录随标签页关闭而消失。上传不走这个槽：它直接调 `api.command()`，待确认记录在本机任务记录里（`task-ledger.ts` 的 `PendingUpload`，`localStorage`），本来就按分支保存。
 - 离线与文案的现状：离线时只有「另存为新任务…」按在线状态停用（`task-view.ts`），其余云端入口照常可点。`fetch` 抛出的网络异常不是 `CollaborationError`，`executeCommand()` 不会清掉它留下的待确认记录，于是离线误点一次就落进上一条的阻塞，界面显示的是浏览器的英文原文（`failure()` 直接取 `error.message`）。
-- 规则来源：契约「下一版规则」里 C03 的修订（两条出路）、C02 的修订（重试复用版本标识与幂等键）、C07（待确认请求只阻塞同一分支、待办入口分工）；D-15（联网恢复不自动推送）。会话矩阵沿用契约 C01 与 D-10，[ADMIN-US-201](ADMIN-US-201-supabase-email-otp-session.md) 不变，本故事只补同步组在会话过期时的呈现。
-- 条目显示在 [ADMIN-US-231](ADMIN-US-231-sync-center.md) 的「需要处理」区块，两条故事同批交付。权限变化（[ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md)）、合并后的搬迁（[ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)）、本机副本异常（[ADMIN-US-236](ADMIN-US-236-local-copy-self-check-repair.md)）沿用本故事的条目结构登记各自的条目。
+- 规则来源：契约「下一版规则」里 C03 的修订（两条出路、分叉未处置前该分支推送停用）、C02 的修订（重试复用版本标识与幂等键、离线不排队）、C01 的修订（联网后自动查询回执、不自动重发）、C07 的「待确认请求」「需要处理与通知」；D-15（联网恢复不自动推送）。会话矩阵是契约 C01 的那一张（[ADMIN-US-201](ADMIN-US-201-supabase-email-otp-session.md) 按它验收）：第 1、3、4 行保持现文；第 2 行按 C01 修订第 ⑤ 项改，201 AC#8 的「再按原幂等键查询在途结果和重试」改为联网后只自动查询回执，重发由用户在需要处理条目上发起（本故事 AC#5～AC#7 与步骤二、步骤三）。201 AC#8 的「先验证身份与当前权限、按原幂等键查询、草稿不删除」继续成立，所以它只被接替一部分：旧验收对照表记为保留，去向列写明被本故事接替的「重试」；交付时在 201 AC#8 旁加接替注记。本故事另补同步组在会话过期时的呈现。需要处理的口径按 C07：影响本机未推送内容、或本机发出但结果未确认的请求、要在这台设备上处置的事；不带分支的待确认请求（评论、审核结论、成员与设置）也是一条，但不拦任何操作。
+- 分工：需要处理条目的最小形状与存储由 [ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md) 的内核在阶段 1 定义并持有；[ADMIN-US-230](ADMIN-US-230-explicit-pull-visible.md) 在阶段 1 往里登记分叉条目、呈现在实体页上方。本故事在阶段 2 扩展形状、交付条目卡片与动作，把顶栏「需要处理 N」与 [ADMIN-US-231](ADMIN-US-231-sync-center.md) 同步中心里的需要处理区块接上（231 交付区块容器，两条同批）。权限变化（ADMIN-US-233）、合并后的搬迁（[ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)）、本机副本异常（[ADMIN-US-236](ADMIN-US-236-local-copy-self-check-repair.md)）等按本故事扩展后的形状登记各自的条目类型。
 
 ## 范围边界
 
 ### In Scope
 
-- 需要处理条目的结构、存储与条目卡片的呈现：原因、所在分支、动作、可折叠的技术详情；按 用户 × 空间 落盘，跨标签页可见；条目数由内核给出，顶栏状态标识与同步中心开关读同一个数
-- 分叉条目的两条出路：「另存为新分支」「放弃本机修改并跟上」；推送被拒与拉取发现的分叉（ADMIN-US-230 在阶段 1 已登记条目并计数）用同一种条目
-- 结果不确定：待确认记录按命令与分支保存，只拦同一条分支的推送与合并；「确认结果」与「重试」；超过回执保留期后的「重新发送」与「放弃」
+- 需要处理条目形状的扩展与条目卡片：在 ADMIN-US-227 的最小形状上加可点的动作、可折叠的技术详情、由现有状态现算的派生来源与可空的对应事件；条目卡片显示原因、所在分支、动作与技术详情；类型表可扩展，其他故事登记各自的类型
+- 需要处理数的呈现：同步中心开关上的徽标（形态同 demo 开关上被拒推送的徽标，为 0 时不渲染）与同步中心需要处理区块的标题，两处读内核 `attention` 的同一个数，等于条目数；不进顶栏状态标识的文字
+- 顶栏状态标识只表达连接与会话：取值为在线、离线、同步中、会话已过期之一，同时成立时按优先级表取一个，其余事实进读屏描述
+- 分叉条目的两条出路：「另存为新分支」「放弃本机修改并跟上」；推送被拒与拉取发现的分叉（ADMIN-US-230 在阶段 1 已登记，呈现在实体页上方）用同一种条目，本故事交付后出路只在条目上
+- 结果不确定：待确认记录按命令与分支保存，只拦同一条分支的推送、另存、放弃并跟上与合并（ADMIN-US-256 交付后加上更新分支，ADMIN-US-261、ADMIN-US-262 交付后加上直接推送、合并到主干、送审与请求合并）；不属于分支的命令（评论、审核结论、成员与设置）同样成为条目，但不拦任何操作；「确认结果」与「重试」；超过自动重试期限后的「重新发送」与「放弃」；联网恢复后自动查一次回执，不自动重发
 - 会话过期时同步组的呈现，以及重新登录后未完成推送的续传
 - 离线时全部云端入口停用并写明原因，不产生待确认记录
 - 错误文案：分支名、记录显示名、可读原因、下一步；技术详情折叠；中英文词条
 
 ### Out of Scope
 
-- 权限变化产生的条目：归 [ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md)
+- 需要处理条目的最小形状、登记与移除接口、落盘存储：归 [ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（阶段 1）；同步中心里需要处理区块的容器：归 [ADMIN-US-231](ADMIN-US-231-sync-center.md)
+- 同一事件已有需要处理条目时对应通知不计入本设备未读：机制归 [ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)，本故事只在形状里留对应事件字段 `relatesTo`
+- 权限变化产生的条目与 `forbidden` 的处置：归 [ADMIN-US-233](ADMIN-US-233-permission-change-feedback.md)
 - 合并之后未推送修改的搬迁归 [ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)；本机副本异常归 [ADMIN-US-236](ADMIN-US-236-local-copy-self-check-repair.md)；超限分批归 [ADMIN-US-229](ADMIN-US-229-explicit-push.md)
 - 把主干新版本并进分支时的冲突选择：归 [ADMIN-US-255](ADMIN-US-255-readable-diff-conflict-resolution.md)、[ADMIN-US-256](ADMIN-US-256-update-branch-local-or-unreviewed.md)
 - 同一条分支上两台设备各自版本的自动合并：不在本轮，出路只有另存与放弃
 - 强制覆盖云端：不提供，服务端继续按预期头拒绝
-- 升级前留下的全局待确认请求的迁移：归 [ADMIN-US-251](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
-- 顶栏「拉取」「推送」的停用原因表本身：归 [ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)；本故事把其中的 `pending-request` 收窄为按分支判定，给 `session-expired` 接上恢复入口，并新增原因码 `diverged`（此分支已分叉，适用于推送）
-- 会话矩阵本身（登录、退出、换号、撤权锁定）：[ADMIN-US-201](ADMIN-US-201-supabase-email-otp-session.md) 不变
+- 升级前留下的全局待确认请求的转换：归 [ADMIN-US-251](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 的步骤二（251 AC#4），与本故事的待确认记录同一个 PR 合入
+- 顶栏「拉取」「推送」的停用原因表本身：归 [ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)；本故事把其中的 `pending-request` 收窄为按分支判定，给 `session-expired` 接上恢复入口，并新增原因码 `diverged`（此分支已分叉，适用于推送；在表中位于 `pending-request` 之后、`branch-closed` 之前，227 的追加表已登记）
+- 会话矩阵本身（登录、退出、换号、撤权锁定）：契约 C01 会话矩阵的第 1、3、4 行与第 5 行对退出、换号的处理保持现文，第 5 行的撤权按 C01 修订第 ⑥ 项只指失去查看权、归 ADMIN-US-233；本故事只改第 2 行的「重试」（联网后只自动查询回执，重发由用户在需要处理条目上发起，见背景），旧验收对照表把 [ADMIN-US-201](ADMIN-US-201-supabase-email-otp-session.md) AC#8 记为保留、去向列写明本故事接替的部分
 
 ## 验收标准
 
-| #   | 前置条件                                                                   | 操作                                                                                             | 预期结果                                                                                                                                                                                                                                     | 状态 |
-| --- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 同一条分支在我的另一台设备已推送新版本，本机在它之前的版本上有未推送的修改 | 本机点推送；再绕过界面，以本机已知的旧分支头直接调用上传命令                                     | 两次都被服务端拒绝，云端分支头不变；本机的修改原样保留；需要处理新增一条分叉条目，写明分支名与云端新版本的作者和时间，动作为「另存为新分支」与「放弃本机修改并跟上」；该分支的推送停用并读出原因，保存与其他分支的推送不受影响               | ⬜   |
-| 2   | 存在分叉条目，原分支有进行中的变更请求，我有编辑权                         | 选「另存为新分支」并确认名称；回执丢失后再点一次                                                 | 本机的修改进入新分支，已存下的版本标识与作者不变；云端只多出一条新分支；原分支跟上云端版本，它的变更请求仍指向原分支；当前位置切到新分支，条目消失                                                                                           | ⬜   |
-| 3   | 存在分叉条目                                                               | 选「放弃本机修改并跟上」，先取消一次，再确认                                                     | 确认框逐条列出将丢失的记录与字段的改前→改后；取消后零变化；确认后该分支的数据等于云端版本，该分支不再有未推送内容，条目消失；云端没有任何变化                                                                                                | ⬜   |
-| 4   | 对分支甲的一次推送没有收到明确结果                                         | 继续发表评论、批准另一条变更请求、切换空间、在分支乙上推送；再对分支甲推送、对甲的变更请求点合并 | 评论、批准、切换空间与分支乙的推送照常成功；只有分支甲的推送与合并被拦下，并指向需要处理里的条目；条目提供「确认结果」与「重试」                                                                                                             | ⬜   |
-| 5   | 存在一条结果不确定的条目，服务端其实已接受那次推送                         | 关闭标签页后重新打开；在另一个标签页查看；点「确认结果」                                         | 重开后条目仍在，另一个标签页同样显示；确认后按已成功处理，云端同一版本只有一份，条目消失。服务端没有接受时点「重试」沿用原幂等键；超过回执保留期的条目改为「重新发送」与「放弃」，不自动重发                                                 | ⬜   |
-| 6   | 推送途中服务端判定会话失效；另一次是离线期间会话自然过期                   | 观察；重新登录同一账号后查看并重试                                                               | 前者：推送停止，修改与已存下的版本保留，回到登录页，登录后回到原空间与分支，未完成的推送出现在同步中心，重试后云端每个版本只有一份。后者：留在当前页面，保存照常，顶栏状态标识显示「会话已过期」并给出重新登录入口，拉取与推送停用并读出原因 | ⬜   |
-| 7   | 设备离线                                                                   | 逐一聚焦并点击评论、审核、合并、另存为新分支、放弃本机修改并跟上、确认结果、重试；随后恢复联网   | 入口保留、可聚焦，读屏读出离线原因；点击不发请求，不产生待确认记录，需要处理的数量不变；恢复联网后入口可用，不自动推送                                                                                                                       | ⬜   |
-| 8   | 界面语言分别为中文与英文；各制造一次分叉、一次网络中断、一次服务暂不可用   | 阅读提示与需要处理条目                                                                           | 用分支名、记录显示名与可读原因描述并给出下一步；技术详情（错误码、版本标识）默认折叠；任何位置都不出现浏览器的英文原文或未翻译的文字                                                                                                         | ⬜   |
-| 9   | 三端                                                                       | 运行同一份分叉、结果不确定与离线用例                                                             | 结果一致                                                                                                                                                                                                                                     | ⬜   |
+| #   | 前置条件                                                                                                                                      | 操作                                                                                                                   | 预期结果                                                                                                                                                                                                                                                                                                                                                                                                                                              | 状态 |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 同一条分支在我的另一台设备上已推送了 1 个新版本，本机还没有检查到它；本机在旧分支头上有 2 条修改                                              | 本机点推送并确认；再绕过界面，以旧分支头为预期头直接向命令入口发送上传命令                                             | 两次都被服务端拒绝，云端分支头不变；本机 ↑2 不变，不显示已推送；同步中心开关上的需要处理徽标加一，需要处理区块多出 1 条分叉条目，写明分支名与云端新版本的作者和时间，动作为「另存为新分支」与「放弃本机修改并跟上」；之后再推送这条分支不发请求，读出此分支已分叉的原因；保存照常，切到另一条分支后推送照常                                                                                                                                           | ⬜   |
+| 2   | 推送被拒产生的分叉条目；原分支有进行中的变更请求；我是编辑者                                                                                  | 在条目上选「另存为新分支」并确认默认名称；让这次请求的回执丢失，然后在随之出现的结果不确定条目上点「重试」             | 回执丢失期间原分支的推送与再次另存被拦下并指向结果不确定的条目。重试后：本机的修改与版本进入新分支，版本标识与作者不变；云端只多出一条新分支，它没有变更请求；原分支在本机跟上云端分支头，原变更请求仍指向原分支；当前位置切到新分支，两条条目都消失；结果提示写明新分支名、原变更请求仍对应原分支，下一步是为新分支创建变更请求                                                                                                                      | ⬜   |
+| 3   | 拉取时发现的分叉条目；本机该分支有 2 条修改，另有 1 个未上传的版本含 1 条其他记录                                                             | 在条目上选「放弃本机修改并跟上」，先取消一次，再确认                                                                   | 确认框逐条列出将丢失的 3 条记录及字段的改前→改后，写明云端这条分支上的版本保留；取消后零变化；确认后该分支的数据等于云端分支头，↑N 为 0，「上次未完成上传的版本」不再列出那个版本，分叉条目消失；不向云端发出任何变更命令                                                                                                                                                                                                                             | ⬜   |
+| 4   | 我是合并者；有两条结果不确定的记录：对分支甲的一次推送，一条评论                                                                              | 再发表一条评论，批准另一条变更请求，切到另一个空间推送一次，回来在分支乙上推送；然后对分支甲推送，对甲的变更请求点合并 | 新评论、批准、另一个空间的推送与分支乙的推送都照常成功；只有分支甲的推送与合并被拦下，不发请求，读出原因并指向需要处理里甲的那一条；需要处理共 2 条，各带「确认结果」与「重试」，评论那条不拦任何操作                                                                                                                                                                                                                                                 | ⬜   |
+| 5   | 三条结果不确定的推送记录：分支甲的请求服务端已接受；分支乙的请求服务端没有收到；分支丙的请求首次发出已满 29 天（回执保留期 30 天减 1 天余量） | 关闭标签页后重新打开，并在另一个标签页查看；对甲、乙各点「确认结果」，再对乙点「重试」；查看丙                         | 重开后三条都在，另一个标签页显示同样的三条。甲：确认后按已推送处理，云端这个版本只有一份，条目消失。乙：确认后写明服务端没有收到，条目保留；重试送出的仍是原来那个版本，成功后云端只多出这 1 个版本，条目消失。丙：条目写明已超过可自动确认的期限、结果无法确认，动作是「重新发送」与「放弃」，不自动重发                                                                                                                                             | ⬜   |
+| 6   | 分两种情形：推送请求发出后服务端以会话失效拒绝；设备离线期间会话到期，此时已有一条分叉条目                                                    | 前者：观察，再登录同一账号并点「重试」。后者：查看顶栏与同步中心，保存一条记录，聚焦「重新登录」                       | 前者：推送停止，回到登录页，修改与已存成的版本都在；登录后回到原空间与分支，结果提示写明上次推送没有完成、可以在同步中心重试，该版本出现在「上次未完成上传的版本」，重试后云端只多出这 1 个版本。后者：留在当前页面，保存成功；顶栏状态标识的文字是「会话已过期」，读屏描述写明离线，文字里不出现需要处理数；同步中心开关上的需要处理徽标为 1，等于需要处理区块的条目数；拉取与推送停用并读出原因；「重新登录」入口保留、可聚焦，离线时读出需要先联网 | ⬜   |
+| 7   | 设备离线；存在一条分叉条目与一条服务端没有收到的推送的结果不确定条目                                                                          | 逐一聚焦并点击：发表评论、批准、合并、另存为新分支、放弃本机修改并跟上、确认结果、重试；随后恢复联网                   | 每个入口保留、可聚焦，读屏读出离线原因；点击不发出请求，不产生新的待确认记录；顶栏状态标识的文字是「离线」，同步中心开关上的需要处理徽标仍为 2，等于需要处理区块的条目数。恢复联网后这些入口可用；结果不确定的那条自动查询一次回执，查不到时保留并写明服务端没有收到；不自动重发，不自动推送                                                                                                                                                          | ⬜   |
+| 8   | 界面语言分别为中文与英文；各制造一次分叉、一次网络中断、一次服务暂不可用（503，连同自动重发共发送 4 次）                                      | 阅读结果提示与需要处理条目，展开技术详情                                                                               | 提示与条目用分支名、记录显示名与可读原因描述，并给出下一步；技术详情（错误码、版本标识）默认折叠，展开后可见；任何位置都不出现浏览器或平台的原始错误消息（例如 Failed to fetch）与未翻译的词条                                                                                                                                                                                                                                                        | ⬜   |
+| 9   | 三端                                                                                                                                          | 以 Angular、React、Vue 三个应用为目标运行同一份分叉、结果不确定、会话与离线用例                                        | 条目、动作与停用原因的文案和 testid 一致，AC#1～AC#8 的结果一致；任一端缺入口即失败                                                                                                                                                                                                                                                                                                                                                                   | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
 
+## 交付阶段
+
+1. 步骤一，条目框架与分叉：条目形状的扩展、派生来源接口、类型表与条目卡片，同步中心开关上的需要处理数徽标与同步中心区块的接入；分叉的两条出路与 `diverged` 停用原因；「另存为新分支」从上下文区迁到条目上。对应 AC#1、AC#3，以及 AC#2 里不涉及回执丢失的部分。
+2. 步骤二，待确认记录：全局单槽换成按分支的多条记录，「确认结果」「重试」「重新发送」「放弃」，联网后自动查回执；与 ADMIN-US-251 的步骤二同一个 PR。对应 AC#2 的回执丢失部分、AC#4、AC#5。
+3. 步骤三，会话、离线与文案：会话过期的呈现与续传、状态标识的优先级表与读屏描述、离线停用、`failure()` 的文案映射与网络异常归一。对应 AC#6～AC#8。
+
+三步可以分开合入；AC#9 在每一步对已交付的 AC 都要成立，全部 AC 通过后故事才标 Done。
+
 ## 技术笔记
 
-- 下文的函数是今天承载这些行为的位置；ADMIN-US-227 把它们收进内核后，改动落在内核里的对应函数。全部逻辑在内核与协作包的原生 DOM 里，三端只经 `useSyncWorkbench` 读条目数与停用原因，用例同一份。
-- **条目的来源与存储。** 内核快照的 `attention`（ADMIN-US-227 给出字段与空值，本故事定下它的形状）是各来源当前条目的合集，数量即列表长度；本故事交付来源接口、合集与条目卡片的渲染。来源分两种：落盘的——事实只有本机知道、不能从别处重新推出，如分叉与结果不确定，按 用户 × 空间 存在本机记录里（`task-ledger.ts`，localStorage），经 `storage` 事件同步到其他标签页；派生的——由现有状态现算，如 ADMIN-US-233 的权限变化（授权快照加本机记录），各标签页各自算出。条目是数据：`{ id, kind, branchId?, createdAt, 原因词条与占位值, 动作列表, 技术详情 }`；需要专门内容的条目（将丢失的清单、修复引导）由动作打开各自的对话框。首批 `kind`：`diverged`、`uncertain`；ADMIN-US-233、235、236、256 追加各自的类型。ADMIN-US-230 在阶段 1 已把分叉条目记进本机记录，本故事沿用那份记录并补上动作。
-- **分叉的判定与登记。** 两处登记同一种条目：推送收到服务端 `diverged`（`details.remoteHead` 带云端分支头）；拉取发现当前分支本机与云端各有对方没有的版本（ADMIN-US-230 的拉取第 5 步）。推送前先比对内核已知的云端分支头，已不同就不再存成新版本、直接登记，免得多造一个注定被拒的版本。按错误码判断，不按消息文本（服务端消息「任务已分叉，请另存为新任务」随 ADMIN-US-228 的术语切换改写）。阶段 1 挂在推送结果提示上的「另存为新分支」动作（ADMIN-US-229）移到条目上。条目上的作者与时间取云端分支头那个版本的元数据（现有的 `reader.history()`）。
-- **另存为新分支。** 沿用现有 `fork` 命令：`controller.fork()` → `TeamTasks.forkPlan()` / `adoptFork()`，云端已确认头之后的本机版本原样带到新分支；服务端 `fork()` 校验分叉起点落在原分支头到起点之间、记下来源分支，不动原分支与它的变更请求（承接 ADMIN-US-206 AC#9）。要改三点：命令走下面的待确认记录而不是全局槽；另存成功后原分支自动跟上云端（今天要用户再点一次「拉取远端版本」）；`fork` 一次最多带 100 个版本、4 MiB（`uploadChunk()`），超出时首批走 `fork`、其余按普通推送续传。
-- **放弃本机修改并跟上。** 纯本机动作，不新增服务端命令：在云端已确认的头处另起一条本机分支（`createBranchFromCommit()`）、切过去、导入云端新版本（`importCommits()`，平台 US-319），本机分支记录改指新分支并清掉待确认上传。这就是 `fastForward()` 里「已另存之后从云端头另起分支」那段逻辑（ADMIN-US-230 删除 `fetchRemote()` 时为本故事保留），去掉「必须先另存」的前提。平台不改写历史，原本机分支留在库里不再引用。确认框的内容取 ADMIN-US-231 的待推送清单（同一份按记录合并的结果）。要下载云端版本，离线不可用。
-- **待确认记录取代全局槽。** `controller.ts` 的 `pending()`、`executeCommand()`、`replayPending()`、`discardPending()` 与 `mount.ts` 的 `pendingView()` 改成按 `operationId` 多条保存：幂等键、空间、命令类型、`branchId`（有的话）、首次发出时间、请求体。带版本的命令（推送、另存）不存版本内容，只存幂等键与版本范围（与 `PendingUpload` 相同），重试时从本机库重新导出，避免 4 MiB 的请求体写进 localStorage。拦截规则：新命令只有在「同一空间、同一 `branchId`，且类型是推送、另存、放弃并跟上或合并该分支的变更请求」时才被拦。不带 `branchId` 的记录（评论、审核结论、成员与设置）不拦任何命令，先后由服务端已有的预期修订号裁决（契约 C05 的结论修订号、成员代次）。
-- **何时留下记录。** `api.ts` 的 `uncertain`（响应不是 JSON）、`unavailable`（503、504、546 共发送 4 次仍失败）、`internal`，以及 `fetch` 抛出的网络异常——后者今天不是 `CollaborationError`，要在 `CollaborationApi` 的 `send()` 里归一成一个稳定错误码。明确的业务拒绝不留记录。推送的结果不确定时，同步中心「上次未完成上传的版本」里的对应行只显示状态并指向本条目，处置动作只在条目上（同一件事只有一个处置入口）。
-- **确认与重试。** 「确认结果」只调 `reader.receipt()` 查 `admin_receipts`（只读得到本人、保留期 30 天内的回执），不重发；「重试」按原 `operationId` 重发。超过 `autoRetryWindowMs`（保留期减 1 天，`task-ledger.ts`）沿用现有的「重新发送 / 放弃」分支。
-- **离线。** 内核在发出任何云端命令之前先判在线（`navigator.onLine` 与会话层的 `online`），离线直接给出停用原因，不写待确认记录。视图层统一经 `elements.ts` 的 `button()` 新增的停用原因渲染 `aria-disabled`（今天用原生 `disabled`，不可聚焦）。阶段 2 的审核与合并仍是旧界面，`pr-view.ts`、`admin-view.ts`、`workspace-view.ts` 里的云端按钮一并接入。
-- **会话。** 不改会话矩阵。会话失效（命令入口返回 `unauthenticated`，或 Auth 明确拒绝）沿用 `failure()` → `session.signOut()` → 三端根组件带着当前地址跳登录页（D-10）；未完成的上传记在本机分支记录里，重新登录并联网验证后按原幂等键续传（ADMIN-US-201 AC#8）。「会话已过期」状态由会话层快照推出：`AuthSession.online` 为 false 且 `expiresAt` 已过，对应契约 C01「热续作中自然过期」那一格，本机保存继续。
-- **文案。** `failure()` 不再直接显示 `error.message`：非 `CollaborationError` 一律映射到词条（网络中断、服务暂不可用、未知错误），原文进折叠的技术详情。记录显示名用 `titleOf()` 与宿主的 `labels`。新词条登记到 `src/messages.ts`。
+- 下文的函数是今天承载这些行为的位置；ADMIN-US-227 把它们收进内核后，改动落在内核里的对应函数。全部逻辑在内核与协作包的原生 DOM 里，三端只经 `useSyncWorkbench` 读条目数与停用原因，条目卡片挂在 ADMIN-US-231 的区块里，用例同一份。
+- **条目的形状、来源与存储。** 最小形状（`id`、`kind`、可空的 `branchId`、`createdAt`、原因、出路）、登记与移除接口和落盘存储都由 ADMIN-US-227 的内核在阶段 1 交付（`client/attention.ts`；按 用户 × 空间 记进本机记录 `task-ledger.ts`，`localStorage`，经 `storage` 事件同步到其他标签页）；快照的 `attention` 是当前条目的列表，数量即列表长度。本故事在同一个文件里扩展：出路变成动作列表（动作标识、词条、是否需要在线）；技术详情（错误码、版本标识，默认折叠）；是否拦同分支命令；可空的子类 `subkind`（同一类型下再分情形时用，如 ADMIN-US-236）；可空的对应事件 `relatesTo`（指向一条变更请求或一条通知的标识），供 ADMIN-US-235 在内核里实现的「同一事件已有条目时，对应通知不计入本设备未读」，ADMIN-US-233、ADMIN-US-265 复用。来源分两种：落盘的——事实只有本机知道、不能从别处重新推出，如分叉与结果不确定，走 227 的存储；派生的——由现有状态现算，如 ADMIN-US-233 的权限变化（授权快照加本机记录），本故事新增派生来源接口，各标签页各自算出，合集里与落盘条目并列。条目卡片是数据驱动的一份原生 DOM，需要专门内容的条目（将丢失的清单、修复引导）由动作打开各自的对话框，不各画一套卡片。
+- **类型表。** 本故事登记 `diverged`（动作 `fork`、`discard-follow`）与 `uncertain`（动作 `confirm`、`retry`，超过自动重试期限后为 `resend`、`abandon`）。其他故事按同一形状登记各自的类型与动作：ADMIN-US-233 `permission`（派生；`export`、`discard`）、ADMIN-US-235 `merged`（`move`、`open-branch`、`export`、`discard`、`dismiss`；ADMIN-US-256 再加 `move-resolve`）、ADMIN-US-236 `local-copy`（子类 `mirror` 误写、`reload` 重新载入；动作 `move-mirror`、`reload`、`resume`）、ADMIN-US-248 `quota-exceeded`、ADMIN-US-253 `branch-deleted`（派生，分支已在另一台设备删除而此设备还有未推送修改；`fork`、`discard`）、ADMIN-US-254 `branch-transferred`（派生，分支已移交给他人而此设备还有未推送修改；`fork`、`discard`）、ADMIN-US-256 `succeeded`（派生，此分支已在另一台设备更新；`move-successor`、`fork`）、ADMIN-US-261 `trunk-pending`（已上传、尚未进入主干；动作 `retry`、`update-branch`、`dismiss`）等。带子类的类型由登记方保证同一空间同一子类只有一条。更新分支的结果未确认不是新类型：它是 `uncertain`，命令类型为接替登记（ADMIN-US-256）。ADMIN-US-230 在阶段 1 登记的 `diverged` 条目原样沿用，本故事补上动作。
+- **呈现位置。** 本故事合入后，条目卡片挂在 ADMIN-US-231 需要处理区块的挂载点上。阶段 1 实体页上方的分叉说明（ADMIN-US-230）随之下线，同一件事只有一个处置入口。
+- **需要处理数不进状态标识。** 离线或会话过期时用户恰好最可能有分叉或结果不确定的条目（AC#6、AC#7），把数字塞进状态标识的文字会被「离线」「会话已过期」挤掉。数字因此做成同步中心开关（ADMIN-US-227 的 `sync-center-toggle`，阶段 2 随 ADMIN-US-231 出现）上的徽标 `sync-attention-count`：带 `data-count`，为 0 时不渲染，形态对齐 demo 开关上的 `sync-center-rejections`（`apps/dev-rxdb-supabase/src/app/app-header.ts`）；点开关展开的同步中心里就是逐行清单，满足 C07「徽标数等于清单行数」。开关的可访问名称同时读出数量（「同步中心，需要处理 2 项」）。折叠级别 2 时，合并按钮在合计旁显示同一个数并在可访问名称里读出，展开后仍是开关上的 `sync-attention-count`。
+- **状态标识的取值与优先级。** ADMIN-US-227 的 `sync-status` 只表达连接与会话，本故事加入「会话已过期」。几项同时成立时按下表取第一项作为文字，其余写进读屏描述（`aria-describedby`），不替换文字：
+
+| 优先级 | 文字       | 条件                                                                           | 读屏描述补充                 |
+| ------ | ---------- | ------------------------------------------------------------------------------ | ---------------------------- |
+| 1      | 会话已过期 | 会话层快照 `online` 为 false 且 `expiresAt` 已过（C01 热续作中自然过期那一格） | 离线时写明重新登录需要先联网 |
+| 2      | 离线       | `navigator.onLine` 为 false，或会话层快照的 `online` 为 false                  | 无                           |
+| 3      | 同步中     | 一轮推拉正在执行                                                               | 正在推送或正在拉取           |
+| 4      | 在线       | 其余                                                                           | 无                           |
+
+- **状态标识上的提醒。** 其他故事要挂到状态标识上的提醒也只进读屏描述：ADMIN-US-234 的长期未推送提醒常驻在同步中心与 `sync-status` 的读屏描述里，不替换状态文字。
+- **分叉的判定与登记。** 两处登记同一种条目：推送收到服务端 `diverged`；拉取发现当前分支本机与云端各有对方没有的版本（ADMIN-US-230 的拉取第 5 步）。另在推送前比对内核已知的云端分支头，已不同就不再存成新版本、直接登记，免得多造一个注定被拒的版本；AC#1 的前置「还没有检查到」专门让请求到达服务端。按错误码判断，不按消息文本（服务端消息随 ADMIN-US-228 的术语切换改写）。阶段 1 挂在推送结果提示与上下文区上的「另存为新分支…」（ADMIN-US-229、ADMIN-US-238）移到条目上。条目上的作者与时间取云端分支头那个版本的元数据：ADMIN-US-230 的读取函数返回分支新版本的说明、作者与时间；推送被拒时以 `details.remoteHead` 为准，读取函数里没有这个版本时用现有的 `CollaborationReader.history()` 补读。
+- **另存为新分支。** 沿用现有 `fork` 命令：`controller.fork()` 先把工作树存成版本，再 `TeamTasks.forkPlan()` 取云端已确认头之后的本机版本，服务端接受后 `adoptFork()` 在本机从原分支头另起新分支；服务端 `fork()` 校验分叉起点落在原分支头到起点之间、记下来源分支（`originTaskId`），不动原分支与它的变更请求（承接 ADMIN-US-206 AC#9）。要改三点：命令走下面的待确认记录而不是全局槽，回执丢失后的重试沿用原 `operationId`，服务端按幂等返回原回执；另存成功后原分支自动跟上云端（今天要用户再点一次「拉取远端版本」，`fastForward()` 里已有已另存分支的路径）；`fork` 一次最多带 100 个版本（`commit.ts` 的 `commitBatchLimit`）、单个请求体 4 MiB（`requestBodyLimit`，`team-tasks.ts` 的 `uploadChunk()` 按这两条切批），超出时首批走 `fork`、其余按普通推送续传。另存会新建分支并切过去，在 ADMIN-US-250 的独占段里执行（「切换与新建分支」那一类），共用主工作树的其他标签页按跟随规则处理。
+- **放弃本机修改并跟上。** 纯本机动作，不新增服务端命令：在云端已确认的头处另起一条本机分支（`createBranchFromCommit()`，经 `branchAt()`）、切过去、导入云端新版本（`importCommits()`，平台 US-319），本机分支记录改指新分支并清掉该分支的待确认上传。这就是 `fastForward()` 里「已另存之后从云端头另起分支」那段逻辑（ADMIN-US-230 删除 `fetchRemote()` 时保留），去掉它的前提「工作树干净、本机版本已另存或不存在」。平台不改写历史，原本机分支连同它的工作树留在库里、不再被本机记录引用。确认框的内容取 ADMIN-US-231 的待推送清单（同一份按记录折叠的结果，折叠函数由 ADMIN-US-229 交付）。要下载云端版本，离线不可用。整个动作在 ADMIN-US-250 的独占段里执行，结束时清撤销栈。
+- **工作树内的行为（ADMIN-US-260 交付后，C11）。** 「另存为新分支」要在这条分支的历史上建分支再切过去，「放弃本机修改并跟上」要导入云端版本，两者都要求这条分支是主工作树的当前分支。在额外工作树的标签页里，条目照常显示与计数，这两个动作停用并写明先移除此工作树、回主工作树切到这条分支后处理；在主工作树里，条目所在分支被某个工作树持有时同样停用，写明先移除哪个工作树。「确认结果」与「重试」不切换分支，工作树内照常可用；工作树内的任何动作都不快进主工作树。工作树内各入口的取舍以 ADMIN-US-260 的动作表为准。
+- **待确认记录取代全局槽。** `controller.ts` 的 `pending()`、`executeCommand()`、`replayPending()`、`discardPending()`、`retryPending()`、`resendPending()` 与 `mount.ts` 的 `pendingView()` 改成按 `operationId` 多条保存，存在本机记录里（按 用户 × 空间 分键，`localStorage`，跨标签页、关页不丢）：幂等键、空间、命令类型、`branchId`（有的话）、首次发出时间、请求体。带版本的命令（推送、另存）不存版本内容，只存幂等键与版本范围（与 `PendingUpload` 的 `expectedHead`、`head` 相同），重试时从本机库重新导出，避免 4 MiB 的请求体写进 `localStorage`；今天 `fork` 的整条请求体连同版本内容存进 `sessionStorage`。带明文令牌的命令不写待确认记录、也不产生 `uncertain` 条目：创建与重发邀请、接受邀请、拒绝邀请四类，请求体的 `tokenHash` 字段带明文令牌（`server/handler.ts` 收到后才求摘要），照常落盘会让令牌长期留在本机。记录接口提供按命令类型声明「不落盘」的登记位，由 [ADMIN-US-245](ADMIN-US-245-role-based-invite-landing-card.md) 声明这四类；它们结果不确定时由发起它的对话框或卡片在内存里核对与重试（做法见 245）。拦截规则：新命令只有在「同一空间、同一 `branchId`，且两边都属于会拦同分支命令的类型」时才被拦，拦下时按停用原因 `pending-request` 给出原因并指向条目。本故事声明的这类类型是推送、另存、放弃并跟上与合并该分支的变更请求。其他故事声明、同样会拦同分支命令的类型，逐一列出：ADMIN-US-256 的接替登记（更新分支）；ADMIN-US-261 的直接推送与合并到主干（确认之前该分支的推送与「合并到主干」按 `pending-request` 停用）；ADMIN-US-262 的送审与请求合并（确认之前主动作停用，连推送也停用，免得分支头变化让重试被 `stale` 拒绝）。ADMIN-US-253 的归档、恢复、改名、删除带 `branchId` 但声明为不拦。不带 `branchId` 的记录（评论、审核结论、成员与设置）照样成为 `uncertain` 条目，但不拦任何命令，先后由服务端已有的预期修订号裁决（契约 C05 的结论修订号、成员代次）。另一个空间的记录不影响当前空间，今天全局槽跨空间挡住云端变更的情形随之消失。重放不再直接调 `selectWorkspace()`：条目只在所属空间里显示，点「重试」时已在该空间；从别处进入时先经路由导航到该空间，由路由进入空间后再按原幂等键重放（ADMIN-US-237 的约定）。
+- **何时留下记录。** `api.ts` 的 `uncertain`（响应不是 JSON）、`unavailable`（503、504、546 连同首次共发送 4 次仍失败，`retryPolicy.attempts`）、`internal`，以及 `fetch` 抛出的网络异常——后者今天不是 `CollaborationError`，要在 `CollaborationApi` 的 `send()` 里归一成一个稳定错误码。明确的业务拒绝（含 `unauthenticated`、`diverged`）不留记录。推送的结果不确定时，ADMIN-US-231「上次未完成上传的版本」里的对应行只显示状态并指向本条目，处置动作只在条目上（同一件事只有一个处置入口）。阶段 1 里「结果未确认时再推一次即重试」（ADMIN-US-229 AC#6）在本故事交付后改为在条目上点「重试」，再点推送按 `pending-request` 拦下；ADMIN-US-229 AC#6 的复验随之换用例定位。
+- **确认与重试。** 「确认结果」只调 `reader.receipt()` 查 `admin_receipts`（只读得到本人、保留期 30 天内的回执，`model.ts` 的 `receiptRetentionMs`），不重发；「重试」按原 `operationId` 重发，先查回执再发送，与今天的 `executeCommand()` 相同。首次发出超过 `autoRetryWindowMs`（保留期减 1 天，`task-ledger.ts`）后沿用现有的「重新发送 / 放弃」分支：重新发送不再检查期限，放弃只清掉本机记录、不向服务端发送任何内容。联网恢复后（`online` 事件，会话层刷新会话并重新验证权限之后）对本空间的每条记录自动「确认结果」一次：这是契约 C01「联网后查询待发送请求的结果」的那一半，只读；自动重发不做，与 D-15 一致。
+- **离线。** 内核在发出任何云端命令之前先判在线（`navigator.onLine` 与会话层的 `online`），离线直接给出停用原因，不写待确认记录。视图层统一经 `elements.ts` 的 `button()` 新增的停用原因渲染 `aria-disabled`（今天用原生 `disabled`，不可聚焦；保留焦点的写法由 ADMIN-US-227 补上）。阶段 2 的审核与合并仍是旧界面，`pr-view.ts`、`admin-view.ts`、`workspace-view.ts` 里的云端按钮一并接入。
+- **会话。** 契约 C01 会话矩阵第 1、3、4 行不改，第 2 行按 C01 修订第 ⑤ 项只改「重试」：联网后自动查询回执，不自动重发。会话失效（命令入口返回 `unauthenticated`，或 Auth 明确拒绝）沿用 `failure()` → `session.signOut()` → 三端根组件跟随 `identity` 事件带着当前地址跳登录页（D-10，`apps/react/src/app/app.tsx` 等）；未完成的上传记在本机分支记录里（`PendingUpload`），重新登录并联网验证后，结果不确定的记录先按原幂等键自动查询一次回执（ADMIN-US-201 AC#8 的「查询在途结果」保留）；不自动重发，重发由用户发起：结果明确未完成的上传在同步中心「上次未完成上传的版本」里点「重试」，结果不确定的在需要处理条目上点「重试」，都按原幂等键续传（201 AC#8 的「重试」由此接替）。重新登录回到原空间时，内核发现当前分支有未完成的上传，就给出一条结果提示，写明上次推送没有完成、可以在同步中心重试（AC#6）。「会话已过期」由会话层快照推出：`AuthSession.online` 为 false 且 `expiresAt` 已过，对应契约 C01「热续作中自然过期」那一格，本机保存继续，停用原因是 ADMIN-US-227 的 `session-expired`。状态标识旁的「重新登录」在离线时按 `aria-disabled` 写明需要先联网；联网后点它带着当前地址进入登录页。联网后会话层自行续期成功时状态回到在线，不需要点它。`failure()` 对 `forbidden`、`locked` 的处理不变（归 ADMIN-US-233）。
+- **文案。** `failure()` 不再直接显示 `error.message`：非 `CollaborationError` 一律映射到词条（网络中断、服务暂不可用、未知错误），原文进折叠的技术详情。记录显示名用 `records-view.ts` 的 `titleOf()` 与宿主的 `labels`。新词条登记到 `src/messages.ts`。
+- **testid。** 条目 `attention-item`（带 `data-kind`、`data-branch-id`，以及 ADMIN-US-236 用的可选 `data-subkind`），动作 `attention-action`（带 `data-action`：本故事取 `fork`、`discard-follow`、`confirm`、`retry`、`resend`、`abandon`，其他故事的取值见上面的类型表），技术详情 `attention-details`；同步中心开关上的需要处理数 `sync-attention-count`（带 `data-count`，为 0 时不渲染）；`sync-status` 的文字取值扩为在线、离线、同步中、会话已过期之一，按上面的优先级表；「重新登录」是 `sync-relogin`。并入 ADMIN-US-227 的 testid 契约，`sync-status` 一行的取值随之修订。
 - 不新增服务端命令与迁移，不依赖平台新能力。
 
 ## 实现文件
 
-- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— `pending()` / `executeCommand()` / `replayPending()` 改为按分支的多条待确认记录；`failure()` 的文案映射；`fork()` 成功后原分支跟上云端；新增「放弃本机修改并跟上」
+- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— `pending()` / `executeCommand()` / `replayPending()` / `discardPending()` 改为按分支的多条待确认记录；`failure()` 的文案映射；`fork()` 成功后原分支跟上云端；新增「放弃本机修改并跟上」；联网后自动确认结果
 - `rxdb-admin-template/packages/collaboration/src/client/api.ts` —— `send()` 把网络异常归一成稳定错误码
-- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— `fastForward()` 保留下来的另起分支逻辑去掉必须先另存的前提；推送前的分叉预检
-- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 待确认记录与落盘条目的存取
-- `rxdb-admin-template/packages/collaboration/src/client/attention.ts`（新增）—— 需要处理条目的类型、来源接口、合集与条目卡片的原生 DOM
-- `rxdb-admin-template/packages/collaboration/src/client/task-view.ts` —— 「另存为新任务…」按钮下线，入口迁到分叉条目
+- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— 从 `fastForward()` 拆出另起分支的路径，去掉工作树干净与已另存的前提；推送前的分叉预检
+- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 待确认记录与落盘条目的存取（按 用户 × 空间）；按命令类型声明不落盘的登记位
+- `rxdb-admin-template/packages/collaboration/src/client/attention.ts`（ADMIN-US-227 新增）—— 在最小形状上扩展动作、技术详情、是否拦命令与对应事件；派生来源接口、类型表与条目卡片的原生 DOM
+- `rxdb-admin-template/packages/collaboration/src/client/sync-group.ts`（ADMIN-US-227 新增）—— 状态标识加入「会话已过期」与优先级表、读屏描述；同步中心开关上的需要处理数徽标 `sync-attention-count`（折叠级别 2 时并入合并按钮）；「重新登录」
+- `rxdb-admin-template/packages/collaboration/src/client/sync-center.ts`（ADMIN-US-231 新增）—— 需要处理区块的挂载点改挂条目卡片
+- `rxdb-admin-template/packages/collaboration/src/client/sync-reasons.ts`（ADMIN-US-227 新增）—— `pending-request` 按分支判定，新增 `diverged`
+- `rxdb-admin-template/packages/collaboration/src/client/task-view.ts` —— 「另存为新任务…」按钮与对话框下线，入口迁到分叉条目
 - `rxdb-admin-template/packages/collaboration/src/client/mount.ts` —— 全局 `pendingView()` 下线，改由同步中心的条目呈现
 - `rxdb-admin-template/packages/collaboration/src/client/elements.ts` —— `button()` 的停用原因（`aria-disabled`）
 - `rxdb-admin-template/packages/collaboration/src/client/pr-view.ts` —— 云端入口按在线状态停用并写原因
 - `rxdb-admin-template/packages/collaboration/src/client/admin-view.ts` —— 同上
 - `rxdb-admin-template/packages/collaboration/src/client/workspace-view.ts` —— 同上
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 新词条
-- `rxdb-admin-template/packages/collaboration/src/client/controller.spec.ts` —— 待确认记录的隔离、保留与过期
+- `rxdb-admin-template/packages/collaboration/src/client/controller.spec.ts` —— 待确认记录的隔离、保留、过期与联网后自动确认；声明为不落盘的命令类型不写记录，待确认记录不含 `tokenHash` 字段
 - `rxdb-admin-template/packages/collaboration/src/client/team-tasks.spec.ts` —— 另存与放弃并跟上
-- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 现有「跨设备分叉另存」用例迁到新入口，补放弃并跟上、结果不确定与离线
+- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 现有「跨设备分叉另存后可恢复原任务远端」用例迁到条目上的入口，补放弃并跟上、结果不确定、会话与离线
 
 ## References
 
@@ -111,9 +140,17 @@ capabilities: [rxdb:US-306]
 - 前置：[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)
 - 前置：[ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](ADMIN-US-230-explicit-pull-visible.md)
 - 同批：[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)
-- 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
-- 相关：[ADMIN-US-251 升级不丢工作：存量任务、本机记录与待确认请求](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
+- 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（条目的最小形状与存储、停用原因表）
+- 相关：[ADMIN-US-251 升级不丢工作：存量任务、本机记录与待确认请求](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)（步骤二同一个 PR）
+- 相关：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（派生条目）
+- 相关：[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)（通知扣除、已合并分支的条目）
+- 相关：[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（重放先经路由回到所属空间）
+- 相关：[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（另存与放弃并跟上的独占段）
+- 相关：[ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](ADMIN-US-256-update-branch-local-or-unreviewed.md)（接替登记的待确认记录）
+- 相关：[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)（工作树内停用的出路）
+- 相关：[ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](ADMIN-US-234-device-only-content-protection.md)（长期未推送提醒进状态标识的读屏描述）、[ADMIN-US-236 本机副本自检与修复](ADMIN-US-236-local-copy-self-check-repair.md)（`local-copy` 的子类与动作）
+- 相关：[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（`trunk-pending` 条目、会拦同分支命令的直接推送与合并到主干）、[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)（会拦同分支命令的送审与请求合并）
 - 承接的旧故事：[ADMIN-US-206 草稿云同步、跨设备续作与离线恢复](ADMIN-US-206-draft-sync-offline-recovery.md)
-- 相关旧故事：[ADMIN-US-201 Supabase 邮箱验证码登录与会话恢复](ADMIN-US-201-supabase-email-otp-session.md)
+- 部分承接的旧故事：[ADMIN-US-201 Supabase 邮箱验证码登录与会话恢复](ADMIN-US-201-supabase-email-otp-session.md)（AC#8 的「重试」半句；对照表记为保留）
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)
 - 平台能力：[US-319 导入远端提交：保留提交身份并快进分支头](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)

@@ -7,7 +7,7 @@ epic: ADMIN-EPIC-007
 created: 2026-11-29
 updated: 2026-11-29
 tags: [admin, space, entity, working-tree, collaboration]
-dependsOn: [ADMIN-US-237, ADMIN-US-224]
+dependsOn: [ADMIN-US-224, ADMIN-US-226, ADMIN-US-237]
 capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 ---
 
@@ -40,7 +40,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - 没有编辑权或还没取到授权时：没有写入口、行只读，页面写明原因
 - 未保存输入：页面标出、离开前拦下并定位到表单，并把状态与定位方法交给内核，供推送、拉取、切换分支与切换空间使用
 - 按记录标识筛选的入参，供拉取结果与同步中心跳到记录
-- 实体页上方的上下文区：承载任务面板与任务状态条上阶段 1 尚未被接替的入口
+- 实体页上方的上下文区：承载工作区里阶段 1 尚未被接替的入口（新建与打开分支、创建或查看变更请求、另存为新分支、放弃修改）
 - 阶段 1 保留「从本机数据导入…」，入口移到实体页
 - 工作区分区的内嵌编辑区与主干只读表下线，三端的 `team-editor` 文件与协作包的 `renderEditor` 约定删除
 
@@ -52,7 +52,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - 空的空间的引导空态（[ADMIN-US-240](ADMIN-US-240-first-use-guidance-empty-states.md)）
 - 侧栏实体菜单上的未推送条数（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）；行级「未推送」标记依赖平台的行装饰位，不在本轮
 - 团队空间的搜索、概览与命令面板（[ADMIN-US-247](ADMIN-US-247-team-space-search-dashboard.md)）
-- 只读打开同事的分支（[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)）
+- 查看同事分支的改动（[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)）
 - 让更多实体进入空间（[ADMIN-US-246](ADMIN-US-246-entity-space-declaration-schema-rollout.md)）；今天进空间的只有资产样例的三个实体
 - 单条记录的独立地址：不在本轮，用筛选入参代替
 - 本机数据实体页的行为：不变
@@ -62,20 +62,20 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - 三端 `EntityList` 及其入参 `fixedQuery`、`initialFilter` 与未保存状态输出（React `onDirtyChange`、Angular `dirtyChange`、Vue `dirty-change`）：已有。
 - 按授权快照派生行与入口的能力（[US-029](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)、[US-039](../../../../requirements/stories/core/US-039-instance-access-scope.md)）、工作树对写入的捕获（[US-306](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)）：已有。
 - 缺口「EntityList 外部只读入参、撤销开关与行装饰位」：`EntityList` 的只读只看实例的静态属性与授权快照，没有运行时开关。平台交付前的做法见技术笔记「写入的前提」。
-- 路由子树换绑后，详情对话框与关联选择器读写的也是空间库：需在 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 验证（V1）。
+- 路由子树换绑后，详情对话框与关联选择器读写的也是空间库：需在 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 验证（V1），对应计划的平台缺口「三端在路由子树里换绑 RxDB 实例」。不通过时本故事与 [ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 暂停开工。推荐出路：进入或切换空间时整页重新载入（与换账号同一做法），产品负责人确认后两条按此改做法、阶段 1 不顺延；不接受则两条标 Blocked、等根 [US-240](../../../../requirements/stories/framework/US-240-swap-rxdb-instance-on-identity-change.md) 交付，阶段 1 顺延。
 
 ## 验收标准
 
-| #   | 前置条件                                                         | 操作                                                                                                                                   | 预期结果                                                                                                                                                                                                                 | 状态 |
-| --- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | 已进入团队空间，主干有分属多个实体的记录；编辑者与只读成员各一次 | 点侧栏「数据」组的每个实体；在其中一页筛选、排序、滚动到底、打开一条记录的详情后直接关闭；断网后重复一遍；再打开空间里没有的实体的地址 | 每个实体各有地址，页面与本机数据的实体页是同一套列表、筛选、排序、列设置与详情；列出的记录与主干一致；断网后同样可用；全程 ↑N 不变，没有产生修改。空间里没有的实体显示「未找到实体」的失败态，不显示本机数据里的同名实体 | ⬜   |
-| 2   | 有编辑权，已在自己的一条分支上，在线                             | 新增一条记录，编辑另一个实体的一条，删除第三条，每次保存；然后刷新；另一账号在同一空间拉取                                             | 每次保存立即生效，不要求确认，也不推送；↑N 为 3（按记录计）；刷新后三处修改都在；保存期间命令入口没有收到请求；另一账号拉取后看不到这些修改，主干不变                                                                    | ⬜   |
-| 3   | 只读成员与审核者的有效会话，都没有编辑权                         | 打开实体页并只用键盘走一遍；绕过界面经本机写入口新增一条记录；再用该会话直接向命令入口发送上传                                         | 没有新增与删除入口，行只读，详情以查看方式打开；列表上方常驻一句说明，写明我的角色与不能修改的原因，读屏可读出；本机写入被拒绝，记录数与 ↑N 不变；上传被服务端拒绝，云端的分支与主干无变化                               | ⬜   |
-| 4   | 编辑表单里有未保存的输入                                         | 依次：刷新页面；点侧栏的另一个菜单；点浏览器后退                                                                                       | 刷新时浏览器提示有未保存的内容；应用内两次离开都被拦下，焦点回到该表单，并提示先保存或取消；页面上有「有未保存的输入」的标记；保存或取消后标记消失，可以离开                                                             | ⬜   |
-| 5   | 一个带记录标识筛选条件的实体页地址，其中一个标识不存在           | 打开该地址；再清除这个条件                                                                                                             | 只列出标识存在的记录，筛选区显示一个可清除的条件；清除后列出全部记录；不存在的标识不报错                                                                                                                                 | ⬜   |
-| 6   | 有编辑权，本机数据里有记录；另以只读成员登录一次                 | 在实体页点「从本机数据导入…」，查看预览并确认                                                                                          | 预览显示将导入的条数、同标识的记录与完整性冲突；确认后这些记录成为分支上的修改，↑N 随之增加，没有推送，主干与本机数据都不变；记录数超过单个版本上限时不能确认并写明原因；只读成员没有这个入口；界面不出现「匿名」        | ⬜   |
-| 7   | 已进入团队空间，有编辑权，已在自己的一条分支上                   | 查找工作区的内嵌编辑区与主干只读表；打开旧的工作区地址；查看实体页上方                                                                 | 固定高度的内嵌编辑区、实体页签与主干只读表都不存在；旧的工作区地址跳到第一个实体页；创建或查看变更请求、另存为新分支、放弃修改三个入口在实体页上方仍可用                                                                 | ⬜   |
-| 8   | 三端                                                             | 以 Angular、React、Vue 三个应用为目标运行同一份实体页用例，界面语言中文与英文各一遍                                                    | 结果一致；只读说明、未保存输入的标记与导入入口的位置、文案与 testid 相同                                                                                                                                                 | ⬜   |
+| #   | 前置条件                                                         | 操作                                                                                                                                   | 预期结果                                                                                                                                                                                                                                                                                                         | 状态 |
+| --- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 已进入团队空间，主干有分属多个实体的记录；编辑者与只读成员各一次 | 点侧栏「数据」组的每个实体；在其中一页筛选、排序、滚动到底、打开一条记录的详情后直接关闭；断网后重复一遍；再打开空间里没有的实体的地址 | 每个实体各有地址，页面与本机数据的实体页是同一套列表、筛选、排序、列设置与详情；列出的记录与主干一致；断网后同样可用；全程 ↑N 不变，没有产生修改。空间里没有的实体显示「未找到实体」的失败态，不显示本机数据里的同名实体                                                                                         | ⬜   |
+| 2   | 有编辑权，已在自己的一条分支上，在线                             | 在三个实体里各做一处并保存：新增一条记录、编辑一条、删除一条；然后刷新；另一账号在同一空间拉取                                         | 每次保存立即生效，不要求确认，也不推送；↑N 为 3（按记录计）；刷新后三处修改都在；保存期间命令入口没有收到请求；另一账号拉取后看不到这些修改，主干不变                                                                                                                                                            | ⬜   |
+| 3   | 只读成员与审核者的有效会话，都没有编辑权                         | 打开实体页并只用键盘走一遍；绕过界面经本机写入口新增一条记录；再用该会话直接向命令入口发送上传                                         | 没有新增与删除入口，行只读，详情以查看方式打开；列表上方常驻一句说明，写明我的角色、不能修改的原因与需要修改时联系空间的管理员，读屏可读出；本机写入被拒绝，记录数与 ↑N 不变；上传被服务端拒绝，云端的分支与主干无变化                                                                                           | ⬜   |
+| 4   | 编辑表单里有未保存的输入                                         | 依次：刷新页面；点侧栏的另一个菜单；点浏览器后退                                                                                       | 刷新时浏览器提示有未保存的内容；应用内两次离开都被拦下，焦点回到该表单，并提示先保存或取消；页面上有「有未保存的输入」的标记；保存或取消后标记消失，可以离开                                                                                                                                                     | ⬜   |
+| 5   | 一个带记录标识筛选条件的实体页地址，其中一个标识不存在           | 打开该地址；再清除这个条件                                                                                                             | 只列出标识存在的记录，筛选区显示一个可清除的条件；清除后列出全部记录；不存在的标识不报错                                                                                                                                                                                                                         | ⬜   |
+| 6   | 在线，有编辑权，本机数据里有记录；另以只读成员登录一次           | 在实体页点「从本机数据导入…」，查看预览，填分支名称后确认                                                                              | 预览显示将导入的条数、同标识的记录与完整性冲突；确认后新建一条以所填名称命名的分支并切到它，这些记录是它的修改，↑N 等于导入的条数，没有推送，主干与本机数据都不变；记录数超过单个版本的上限时不能确认，写明本次的条数、上限 10000 条，以及先在本机数据里分批整理再导入；只读成员没有这个入口；界面不出现「匿名」 | ⬜   |
+| 7   | 已进入团队空间，有编辑权，已在自己的一条分支上                   | 查找工作区的内嵌编辑区与主干只读表；打开旧的工作区地址；查看实体页上方                                                                 | 固定高度的内嵌编辑区、实体页签与主干只读表都不存在；旧的工作区地址跳到第一个实体页；创建或查看变更请求、另存为新分支、放弃修改三个入口在实体页上方仍可用                                                                                                                                                         | ⬜   |
+| 8   | 三端                                                             | 以 Angular、React、Vue 三个应用为目标运行同一份实体页用例，界面语言中文与英文各一遍                                                    | 结果一致；只读说明、未保存输入的标记与导入入口的位置、文案与 testid 相同                                                                                                                                                                                                                                         | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -87,10 +87,10 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 
 **页面复用**
 
-- 三端 `pages/entity-list-page.*` 只依赖注入的库与路由参数（`findWorkbenchEntity(rxdb.config.entities, namespace, name)`）。空间子树里注入的是空间库（ADMIN-US-237 的空间布局），同一个组件直接可用，不再经 `renderEditor` 回调另起一棵组件树。空间库没有注册的实体走现有的失败态（`entity-load-failed`），不会落到本机库。
+- 三端 `pages/entity-list-page.*` 只依赖注入的库与路由参数（`findWorkbenchEntity(rxdb.config.entities, namespace, name)`）。空间子树里注入的是空间库（ADMIN-US-237 的空间布局），同一个组件直接可用，不再经 `renderEditor` 回调另起一棵组件树。空间库没有注册的实体走现有的失败态（`entity-load-failed`），不会落到本机库。空间布局以库实例为键重建页面出口（ADMIN-US-237），ADMIN-US-249 在键里加上当前平台分支，所以换空间、换分支后实体页整页重挂，不持有旧库或旧分支的查询。
 - 地址前缀要参数化：`pages/entity-shell.*` 的重定向与侧栏菜单今天写死 `/entities/…`。抽出「实体页基地址」，本机数据为 `/entities`，空间为 `/s/<空间标识>/entities`。
 - 列表按实体重建：切换实体时不带过去上一个实体的筛选与排序。Vue 的本机页与三端 `team-editor` 已经这样做（React、Vue 用 `key`，Angular 用按实体名 `track` 的 `@for`），React 与 Angular 的本机页在换实体时复用同一个列表；空间实体页三端统一按实体重建。
-- 实体清单来自空间库注册的实体，即三端 `entities/workbench-entities.ts` 的 `COLLABORATION_ENTITIES` 的克隆，今天是资产样例的三个；planning 夹具不进空间。菜单用现有的 `visibleEntityEntries()` 生成。
+- 实体清单来自空间库注册的实体，即三端 `entities/workbench-entities.ts` 的 `COLLABORATION_ENTITIES` 的克隆，今天是资产样例的三个；planning 夹具不进空间。菜单用三端 `entities/entity-registry.ts` 现有的 `visibleEntityEntries()` 生成。
 - 侧栏在空间布局的 Provider 之外渲染，现有的记录数徽标（React `EntityCountBadge`、Angular `app-entity-count`、Vue `entity-count.vue`）用 `useRxDB()` 取库，在空间里会数到本机数据的库。阶段 1 空间菜单不带记录数徽标；未推送条数由 ADMIN-US-231 从内核取数后接到同一个菜单扩展位。
 
 **写入的前提**
@@ -103,6 +103,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 
 - 平台 `EntityList` 的提示条只覆盖两种原因（`rxdb-model` 的 `EntityWriteBlockedReason`：`read-only-instance`、`grants-unknown`）。成员没有 `edit` 属于 `missing-permission`：入口隐藏、行只读，没有文字。
 - 空间实体页在列表上方加一条说明，读 ADMIN-US-227 的 `useSpaceAccess()`：授权已知且没有 `edit` 时显示，写明我的角色、可以浏览、不能新增编辑删除、需要修改时找管理员。`role="status"`，标识 `space-entity-readonly`。页面壳各端原生；词条放各端的 `i18n/page-messages.ts`，三端键名与文案相同，角色名取 ADMIN-US-227 的角色常量。
+- 这条说明之后的两次变化：[ADMIN-US-242](ADMIN-US-242-role-based-visibility.md) 交付后，改读按功能判定的键（功能权限表的「写数据」行），不再直接读 `edit`；[ADMIN-US-244](ADMIN-US-244-self-serve-team-space-lifecycle.md) 交付后，空间已归档时（判定函数的空间状态入参，原因码 `space-archived`）写「空间已归档，管理员恢复后可以编辑」，不写我的角色，因为这时快照缺 `edit` 是归档造成的。
 - 本机拒绝是快速失败，不是安全边界（C08）：公开写入口对没有 `edit` 的快照抛 `PermissionDeniedError`，不进工作树。页面里没有交出库实例的测试口子，这一条沿用协作包对真实 RxDB 的单测（`client/team-database.spec.ts`）；浏览器用例验证没有入口，并用 ADMIN-US-225 的助手直接调用命令入口验证服务端拒绝。
 
 **未保存输入**
@@ -119,22 +120,23 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 
 **上下文区与旧入口**
 
-- 空间布局在页面出口上方留一个上下文区。本故事交付时，把工作区分区里的任务面板（`client/workspace-view.ts` 的 `tasksPanel()`）与任务状态条（`client/task-view.ts`）挂进去，保证这些入口在阶段 1 不丢：新建与打开分支（ADMIN-US-249 接替）、创建或查看变更请求（[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md) 之前保留）、另存为新分支（[ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md) 接替）、放弃修改（ADMIN-US-231 接替）。状态条上的「同步」「拉取远端版本」与版本信息行由 ADMIN-US-229 删除。上下文区之后由 ADMIN-US-249 的上下文条使用。
-- 「从本机数据导入…」从任务面板移到上下文区，沿用现有的 `importPreview()`、`readAnonymousRecords()` 与 `controller.importRecords()`，用词由 [ADMIN-US-228](ADMIN-US-228-terminology-switch-e2e-migration.md) 换成「本机数据」。超过 `importLimit`（10000 条）仍不能确认。导入到当前分支、分批与新的预览归 ADMIN-US-239。这样 ADMIN-US-204 AC#2 在阶段 1 出口仍有可运行的用例。
+- 空间布局在页面出口上方留一个上下文区。本故事交付时，把工作区分区里的任务面板（`client/workspace-view.ts` 的 `tasksPanel()`）与任务状态条（`client/task-view.ts`）挂进去，保证这些入口在阶段 1 不丢：新建与打开分支（ADMIN-US-249 接替）、创建或查看变更请求（[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md) 之前保留）、另存为新分支（[ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md) 接替）、放弃修改（ADMIN-US-231 接替）。状态条上的「同步」「拉取远端版本」、版本信息行与「本机提交历史」列表由 ADMIN-US-229 删除。「本机提交历史」（`client/task-view.ts` 的 `localHistory()`，折叠项，带 `data-commit-id`、`data-author-id`，跨设备续作用例靠它核对版本标识、父链与作者）在本故事里原样随状态条进上下文区、不移除；ADMIN-US-229 下线它时，用例改读 229 的 `sync-result` 上的 `data-branch-head` 与 ADMIN-US-230 的 `pull-version`，ADMIN-US-228 的迁移清单按此登记。上下文区之后由 ADMIN-US-249 的上下文条使用。
+- 「从本机数据导入…」从任务面板移到上下文区，沿用现有的 `importPreview()`、`readAnonymousRecords()` 与 `controller.importRecords()`，用词由 [ADMIN-US-228](ADMIN-US-228-terminology-switch-e2e-migration.md) 换成「本机数据」。行为也沿用：预览在线读主干记录来比对，确认后经 `createTask()` 新建一条分支（ADMIN-US-249 合入后它只在本机建、不先登记）、切过去再写入，所以 AC#6 断言的是新分支。超过 `importLimit`（10000 条）仍不能确认。导入到当前分支、离线可用、分批与新的预览归 ADMIN-US-239。这样 ADMIN-US-204 AC#2 在阶段 1 出口仍有可运行的用例。
 
 **下线清单**
 
-- 协作包：`client/team-editor.ts`（`RenderTeamEditor`、`TeamEditorContext`）与 `CollaborationOptions.renderEditor`；`client/mount.ts` 里的编辑区宿主与 `syncEditor()`；`sharedPanel()`。`controller.loadSharedRecords()` 仍被导入预览的冲突比对使用，`client/records-view.ts` 的只读表仍被导入预览与变更请求使用，两者保留。
+- 协作包：`client/team-editor.ts`（`RenderTeamEditor`、`TeamEditorContext`）与 `CollaborationOptions.renderEditor`；`client/mount.ts` 里的编辑区宿主与 `syncEditor()`；`sharedPanel()`。`controller.loadSharedRecords()` 仍被导入预览的冲突比对使用，`controller.sharedRecords()` 仍被变更请求页使用（`client/pr-view.ts`），`client/records-view.ts` 的只读表仍被导入预览、变更请求与历史使用，三者保留。
 - 三端：`pages/team-editor.*`、`pages/team-editor-renderer.*`、`pages/team-editor.spec.*`，词条 `teamEditor.entities`，标识 `team-editor`。
 - 协作包「不含具体实体名」的门禁（`src/domain-free.spec.ts`）继续成立。
 
 **三端对称**
 
-- 实体页与页面壳各端原生，沿用各端现有的实体页文件；页面词条在各端 `i18n/page-messages.ts`，键名与文案三端相同；未保存输入的登记接口、定位约定与导入对话框来自协作包同一份。浏览器用例一份，放在 ADMIN-US-225 的三端外壳用例目录。
+- 实体页与页面壳各端原生，沿用各端现有的实体页文件；页面词条在各端 `i18n/page-messages.ts`，键名与文案三端相同；未保存输入的登记接口、定位约定与导入对话框来自协作包同一份。浏览器用例一份，放在 ADMIN-US-225 的三端外壳用例目录。新增的 `space-entity-readonly` 与挪到实体页根元素的 `data-unsaved-input` 登记进 ADMIN-US-227 的 testid 契约，下线的 `team-editor` 登记进 ADMIN-US-228 的迁移清单。
 
 **用例迁移**
 
 - `packages/collaboration/e2e/collaboration.spec.ts` 里经内嵌编辑区录入的步骤改走实体页，集中在录入助手里改；「匿名资产只在预览确认后复制到任务，原库与共享分支均保持原样」与 `e2e/date-import.spec.ts` 改从实体页进入导入，登记进 ADMIN-US-228 的迁移清单。
+- 已部署目标的 `e2e/deployed-smoke.spec.ts` 承载 [ADMIN-US-217](ADMIN-US-217-production-deployment-operations.md) AC#8 的回滚冒烟：今天打开 `/collaboration`、点团队，再靠「共享数据 · 团队名」标题找到 `sharedPanel()` 里的记录。只读表下线后改为经空间列表页进入该空间，在实体页断言回滚前后合并的记录都在，断言不变；同批登记进 ADMIN-US-228 的迁移清单，交付时按 ADMIN-US-217 的复验命令跑一次。
 
 **需在 ADMIN-US-226 验证**
 
@@ -156,6 +158,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - `rxdb-admin-template/packages/collaboration/src/index.ts` —— 去掉 `RenderTeamEditor`、`TeamEditorContext` 的导出。
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 未保存输入的拦截提示、上下文区与导入入口换位后的中英文词条。
 - `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts`、`rxdb-admin-template/packages/collaboration/e2e/date-import.spec.ts` —— 录入与导入的步骤改走实体页。
+- `rxdb-admin-template/packages/collaboration/e2e/deployed-smoke.spec.ts` —— 回滚冒烟改为在空间实体页断言记录，不再定位共享数据面板。
 
 ## References
 
@@ -165,9 +168,13 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)
 - 前置：[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)
 - 前置：[ADMIN-US-224 团队库接入标准 Supabase 适配器：身份核对、成员授权快照与按权限显隐](ADMIN-US-224-team-database-standard-grants.md)
+- 前置：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V1、V3、V4）
 - 承接其旧验收：[ADMIN-US-205 任务草稿与连续编辑](ADMIN-US-205-task-draft-continuous-editing.md)（AC#1、AC#3、AC#6）、[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](ADMIN-US-221-task-drafts-on-working-tree.md)（AC#2）
 - 同批：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)、[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)、[ADMIN-US-230 顶栏显式拉取](ADMIN-US-230-explicit-pull-visible.md)
-- 边界相邻：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（`useSpaceAccess`、↑N）、[ADMIN-US-228 术语一次切换与协作用例迁移](ADMIN-US-228-terminology-switch-e2e-migration.md)、[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)、[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-240 首次使用引导与空态](ADMIN-US-240-first-use-guidance-empty-states.md)、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)
+- 边界相邻：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（`useSpaceAccess`、↑N）、[ADMIN-US-228 术语一次切换与协作用例迁移](ADMIN-US-228-terminology-switch-e2e-migration.md)、[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)、[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-240 首次使用引导与空态](ADMIN-US-240-first-use-guidance-empty-states.md)、[ADMIN-US-254 团队分支与移交](ADMIN-US-254-team-branches-transfer.md)
+- 后续改读只读说明的判定：[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（「写数据」行）、[ADMIN-US-244 自助创建团队空间与空间生命周期](ADMIN-US-244-self-serve-team-space-lifecycle.md)（空间已归档）
+- 相关旧故事：[ADMIN-US-204 本地数据上下文隔离与显式导入](ADMIN-US-204-local-context-explicit-import.md)（AC#2 阶段 1 只换入口）、[ADMIN-US-217 协作服务生产部署与运维闭环](ADMIN-US-217-production-deployment-operations.md)（AC#8 的回滚冒烟）
+- 平台缺口相关：[根 US-240](../../../../requirements/stories/framework/US-240-swap-rxdb-instance-on-identity-change.md)（V1 不通过时的出路之一）
 - 平台能力：[US-029 按作用域的成员写权限：实体声明作用域与所需权限，本地写入口快速拒绝，三端按行显隐入口](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)
 - 平台能力：[US-039 整库一个作用域：库里每一行都属于同一个团队时，实体不带作用域列也能按授权快照判定写入、三端按权限显隐](../../../../requirements/stories/core/US-039-instance-access-scope.md)
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)

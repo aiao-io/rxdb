@@ -7,8 +7,8 @@ epic: ADMIN-EPIC-007
 created: 2026-11-29
 updated: 2026-11-29
 tags: [admin, space, search, dashboard, command-palette, collaboration]
-dependsOn: [ADMIN-US-238]
-capabilities: [rxdb:US-306]
+dependsOn: [ADMIN-US-226, ADMIN-US-227, ADMIN-US-238, ADMIN-US-242, ADMIN-US-250, ADMIN-US-256, ADMIN-US-265]
+capabilities: [rxdb:US-306, rxdb:US-702]
 ---
 
 # 用户故事：团队空间的搜索、概览与命令面板
@@ -21,7 +21,7 @@ capabilities: [rxdb:US-306]
 
 ## 背景
 
-- 交付阶段：阶段 7，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。承接的旧验收：无。本故事受一项平台缺口阻塞：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的第 8 项验证（V8）给出通过结论之前不开工，团队空间侧栏不出现「概览」与「搜索」。
+- 交付阶段：阶段 7，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。承接的旧验收：无。本故事受一项平台缺口阻塞：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的第 8 项验证（V8，含 AC#6 所依赖的补充观测）给出通过结论之前不开工，团队空间侧栏不出现「概览」与「搜索」。[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md) 的步骤二（工作台库下线）以本故事与 [ADMIN-US-246](ADMIN-US-246-entity-space-declaration-schema-rollout.md) 都已交付为开工条件；本故事长期 Blocked 时不执行下线（D-17），个人数据不会因此失去搜索与概览。个人空间（[ADMIN-US-266](ADMIN-US-266-personal-space.md)）用同一套页面，与团队空间同时出现或同时不出现。
 - 现状：搜索、概览、命令面板的数据记录来源都只接本机数据库。本机数据库在 history 之外还装了全文搜索与活动索引（三端 `apps/*/src/app/rxdb/setup_rxdb.ts`）；空间库只装 history，注释写明「搜索与活动索引是匿名工作台自己的功能，团队库不装」（三端 `rxdb/team-database.ts`）。命令面板的数据记录来源在外壳根部用本机数据库注册一次（React `app.tsx`、Angular `app.ts`、Vue `app-layout.vue`），跳转目标写死 `/entities/命名空间/实体`。概览页三端都直接导入原实体类计数，统计卡清单 `DASHBOARD_METRICS` 的路由同样写死；空间库里注册的是克隆出来的实体类。
 - 为什么被阻塞：空间库启用了版本能力，切换分支、拉取、放弃修改都会整体改写业务表。平台的搜索插件对「可写检出位的影子表」有按表集建索引的用例（`packages/rxdb-plugin-search/src/__tests__/worktree-search.suite.ts`），对「主检出位上切分支、导入、放弃之后索引是否跟随」没有任何用例；搜索句柄只在本地实体事件与表集变化时静默重查。这是计划登记的平台缺口「working-tree 库与搜索、活动索引的组合验收」。
 - 空间概览不显示操作级的「最近活动」。本机数据的概览读变更日志里当前分支的操作（`pages/dashboard-activity-source.ts`）。在空间里，工作分支每次拉取后随主干重建，未推送的修改会被重放一遍，这张操作列表没有稳定含义，也与同步中心的「最近活动」（本机最近 20 轮推拉）同名不同义。主干发生了什么看历史页，本机推拉记录看同步中心。空间库因此不需要活动索引。
@@ -48,27 +48,29 @@ capabilities: [rxdb:US-306]
 - 命令面板里的拉取、推送等同步命令：不在本故事，入口在顶栏（[ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)）。
 - 空间路由、空间切换与实体页本身：[ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-238](ADMIN-US-238-team-space-entity-pages.md)。
 - 哪些实体进空间：[ADMIN-US-246](ADMIN-US-246-entity-space-declaration-schema-rollout.md)；搜索与统计卡随声明自动派生。
-- 团队空间的备份恢复：[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md)；空间概览不出现备份入口。
+- 空间的备份恢复：[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md)。本故事交付时空间概览不出现备份快捷入口；268 交付空间内的备份页 `/s/:空间/backup` 后，快捷入口按路由前缀指向它，归 268。
+- 工作树页面本身：[ADMIN-US-260](ADMIN-US-260-worktree-parallel-editing-management.md)。工作树子树里的搜索与概览随本故事的路由段一起出现，行为见技术笔记。
 - 本机数据的搜索、概览与命令面板：行为不变。
 
 ### 前置的平台能力
 
 - 已有，直接使用：全文搜索插件与三端同名的 `useSearch`（[US-702](../../../../requirements/stories/future/US-702-full-text-search.md)），装到已有库时对存量数据回填；后台外壳的命令面板来源注册 `palette.registerSource()` 与菜单来源；工作树与版本操作（[US-306](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)）。
 - 没有：启用了版本能力的库同时装搜索，切分支、导入、放弃修改之后索引与查询是否跟随的验收。由 ADMIN-US-226 在根需求立项并在 V8 验证，结论为不通过时本故事保持 Blocked。
+- 与 AC#6 有出入：搜索插件的安装与存量回填在 `connect()` 之内完成（`RxDB.connect()` 等待 `#await_plugin_installs()`），回填期间空间库连不上，安装失败时这次连接回滚。AC#6 要求的「建立失败时实体页照常可用」平台不提供，做法见技术笔记；这条做法的前提由 ADMIN-US-226 随 V8 的补充观测验证，不通过时本故事同样保持 Blocked。
 
 ## 验收标准
 
-| #   | 前置条件                                                                                        | 操作                                                                                                                   | 预期结果                                                                                                                                                                                                                                                                 | 状态 |
-| --- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | 编辑者在空间甲的一条分支上，有 1 条未推送的新记录；空间乙与本机数据里各有一条含同一关键词的记录 | 在空间甲的搜索页输入该关键词                                                                                           | 结果含主干已有的匹配记录与那条未推送的记录，每条写明实体与命中字段；不含空间乙与本机数据的记录                                                                                                                                                                           | ⬜   |
-| 2   | 搜索页保留着关键词与结果；同一空间另开着一个标签页，停在同一搜索页                              | 依次：切换到另一条分支；拉取（主干新版本删除了一条命中记录并新增了一条）；放弃一条未推送的修改                         | 每一步之后不重新输入，结果按当前数据重查：不残留上一条分支的记录，已删除的不再出现，新增的出现，被放弃的修改不再命中；另一个标签页不刷新得到同样的结果                                                                                                                   | ⬜   |
-| 3   | 已进入团队空间，有未推送的修改与待拉取的版本                                                    | 打开概览                                                                                                               | 统计卡是当前空间当前分支各实体的记录数，与对应实体页的总数相等，含未推送的新增；另显示当前分支名（没有修改时为「主干」）、未推送条数（等于顶栏 ↑N）、待拉取版本数（等于顶栏 ↓N，附上次检查时间）、待我审核数（等于空间切换器里该空间的数字）；页面不出现「最近活动」一栏 | ⬜   |
-| 4   | 同上                                                                                            | 点统计卡与同步状态的每个数字                                                                                           | 统计卡进入当前空间该实体的页面；未推送与待拉取打开同步中心的对应清单；待我审核进入当前空间的变更请求页；所有跳转的地址都在当前空间之下                                                                                                                                   | ⬜   |
-| 5   | 在空间甲                                                                                        | 打开命令面板输入关键词并选中一条记录；再回到本机数据重复一次                                                           | 在空间甲：菜单分组只有空间甲侧栏的条目，数据记录分组只有空间甲当前分支的记录，选中后进入空间甲该实体的页面；在本机数据：结果与跳转都回到本机数据，与交付前相同                                                                                                           | ⬜   |
-| 6   | 在空间甲的搜索页与命令面板里各输入了关键词，结果尚未返回                                        | 立即切换到空间乙                                                                                                       | 空间乙的搜索页与命令面板不出现空间甲的任何结果；空间甲的查询被中止，页面不报错                                                                                                                                                                                           | ⬜   |
-| 7   | 升级前已进入过该空间的设备，本机副本有 1 万条记录、没有搜索索引                                 | 升级后首次进入该空间并打开搜索；另让索引建立失败一次                                                                   | 建立索引期间搜索页写明正在建立索引，不白屏，实体页照常可用；完成后可搜到既有记录；失败时显示可读原因与重试入口，重试成功后可搜                                                                                                                                           | ⬜   |
-| 8   | 此设备进入过该空间；只读成员；另有一个实体的菜单声明了该成员没有的权限                          | 断网后搜索、打开概览与命令面板；恢复联网后直达被隐藏实体在当前空间的地址；再以非成员的有效会话直接读取该空间的成员投影 | 离线时搜索、统计卡与未推送条数照常，待拉取与待我审核显示上次检查到的值与时间并标明离线，不发请求；只读成员可以搜索与看概览；被隐藏的实体不出现在搜索结果、命令面板与统计卡里，直达地址显示无权访问页；非成员的读取得不到任何内容                                         | ⬜   |
-| 9   | 三端                                                                                            | 以 Angular、React、Vue 三个应用为目标运行同一份用例                                                                    | 搜索页、概览与命令面板的范围、文案、testid 与结果一致，任一端缺入口即失败                                                                                                                                                                                                | ⬜   |
+| #   | 前置条件                                                                                                                                               | 操作                                                                                                                                              | 预期结果                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 状态 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 空间甲的主干有 1 条含某个关键词的记录；编辑者在空间甲的一条分支上另新建了 1 条含该关键词、尚未推送的记录；空间乙与本机数据里各有一条含同一关键词的记录 | 在空间甲的搜索页输入该关键词                                                                                                                      | 结果是空间甲的这 2 条记录，每条写明实体与命中字段；不含空间乙与本机数据的记录                                                                                                                                                                                                                                                                                                                                                                                                                           | ⬜   |
+| 2   | 搜索页保留着关键词与结果，当前在一条已推送、未送审的分支上；同一空间另开着一个标签页，停在同一搜索页                                                   | 依次：在实体页保存 1 条含该关键词的修改后回到搜索页，再放弃这条修改；拉取（主干新版本删除了一条命中记录并新增了一条）；更新分支；切换到另一条分支 | 每一步之后不重新输入，结果按当前分支此刻的数据重查：保存后那条修改出现在结果里，放弃后不再命中；拉取后分支尚未并入主干新版本，结果与实体页一样不变；更新分支后已删除的不再出现、新增的出现；切到另一条分支后不残留原分支的记录；另一个标签页不刷新得到同样的结果                                                                                                                                                                                                                                        | ⬜   |
+| 3   | 合并者在需要审核的空间里，当前分支有 2 条未推送的修改（其中 1 条是新增的资产）；云端有 3 个待拉取的版本；另一名成员送审的 1 条变更请求等我审核         | 打开概览；逐个点统计卡与同步状态区的数字                                                                                                          | 每张统计卡是当前空间当前分支该实体的记录数（条），卡片区写明「当前分支」，数字与对应实体页的总数相等、含那条未推送的新增；同步状态区写明当前分支名（没有修改时为「主干」）、未推送 2 条（等于顶栏 ↑N）、待拉取 3 个版本（等于顶栏 ↓N，附上次检查时间）、待我审核 1 条（等于空间切换器上该空间的数字）；页面不出现「最近活动」。点统计卡进入当前空间该实体的页面，点未推送与待拉取分别打开同步中心的待推送与待拉取清单，点待我审核进入当前空间变更请求页的「待我审核」分组；所有跳转地址都在当前空间之下 | ⬜   |
+| 4   | 在空间甲                                                                                                                                               | 打开命令面板输入关键词并选中一条记录；再回到本机数据重复一次                                                                                      | 在空间甲：菜单分组只有空间甲侧栏的条目，数据记录分组只有空间甲当前分支的记录，选中后进入空间甲该实体的页面；在本机数据：结果与跳转都回到本机数据，与交付前相同                                                                                                                                                                                                                                                                                                                                          | ⬜   |
+| 5   | 在空间甲的搜索页与命令面板里各输入了关键词，结果尚未返回                                                                                               | 立即切换到空间乙                                                                                                                                  | 空间乙的搜索页与命令面板不出现空间甲的任何结果；空间甲的查询被中止，页面不报错                                                                                                                                                                                                                                                                                                                                                                                                                          | ⬜   |
+| 6   | 升级前已进入过该空间的设备，本机副本有 1 万条记录、没有搜索索引，有 2 条未推送的修改                                                                   | 升级后首次进入该空间并打开搜索；另一次让索引建立失败，进入空间后打开实体页，再在搜索页点重试                                                      | 建立索引期间页面写明正在为搜索建立索引，不出现空白页；完成后实体页、概览与搜索都可用，可搜到既有记录。建立失败时实体页、概览、推送与拉取照常可用，2 条修改仍在，搜索页写明搜索暂不可用的原因并给出重试；重试成功后可搜到既有记录                                                                                                                                                                                                                                                                        | ⬜   |
+| 7   | 此设备完成过该空间的首次载入，当前分支有未推送的修改；已断网                                                                                           | 在搜索页搜索；打开概览；打开命令面板选中一条记录                                                                                                  | 搜索与命令面板照常返回本机结果，选中后进入当前空间的实体页；统计卡与未推送条数照常；待拉取与待我审核显示上次检查到的值与时间，并标明离线；全程不发云端请求                                                                                                                                                                                                                                                                                                                                              | ⬜   |
+| 8   | 只读成员已进入空间；另一个实体的菜单在功能权限表里声明了只读成员没有的权限；另有一个非成员的有效会话                                                   | 只读成员搜索、打开概览与命令面板；非成员绕过界面，直接调用概览所读的待拉取计数与待我审核两个读取函数                                              | 只读成员可以搜索、看概览、经命令面板跳转，跳转后的实体页只读并写明原因；被隐藏实体的记录与统计卡不出现在搜索结果、命令面板与概览里；非成员的两次调用都不返回该空间的任何版本、数字或分支头                                                                                                                                                                                                                                                                                                              | ⬜   |
+| 9   | 三端                                                                                                                                                   | 以 Angular、React、Vue 三个应用为目标运行同一份用例                                                                                               | 搜索页、概览与命令面板的范围、文案、testid 与结果一致，任一端缺入口即失败                                                                                                                                                                                                                                                                                                                                                                                                                               | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -78,15 +80,18 @@ capabilities: [rxdb:US-306]
 
 **前提与阻塞**
 
-- 开工前提是 ADMIN-US-226 V8 的搜索部分通过。不通过或还没有结论：本故事保持 Blocked，团队空间侧栏不出现「概览」「搜索」，对应的两条空间路由不注册（由 ADMIN-US-237 的路由表保证），命令面板在空间内不出现数据记录分组。
+- 开工前提是 ADMIN-US-226 V8 的搜索部分通过。不通过或还没有结论时，除背景所写的侧栏不出现两项之外：对应的两条空间路由不注册（由 ADMIN-US-237 的路由表保证），命令面板在空间内不出现数据记录分组。
+- V8 的补充观测同样是开工前提：部分实体已建好全文索引时，不装搜索插件打开空间库、再带插件重开，两次都不报错（做法见下文「空间库装搜索」）。不通过时 AC#6 的失败分支没有出路，本故事保持 Blocked，侧栏、路由与命令面板同上一条，[ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md) 的步骤二随之不执行（计划「待产品负责人确认的决策 · 实施口径」里 V8 补充观测的一行）。同一组补充观测里的回填耗时与索引体积按下文处理。
 - V8 同时验证活动索引。本故事不给空间库装 `workbenchActivityIndex`，V8 的活动索引部分不是本故事的前提。
 
 **空间库装搜索**
 
 - 三端 `rxdb/team-database.ts` 的 `createTeamDatabase()` 今天是 `new RxDB(teamDatabaseOptions(...)).use(rxDBPluginHistory).adapter(...)`。加上 `.use(rxDBPluginSearch, { debounce: 300, pageSize: 20, snippetLength: 64 })`，参数与 `setup_rxdb.ts` 相同。working-tree 仍由协作包在连接前装上（`openTeamDatabase()`）；插件的登记先后是否有要求，按搜索插件的 `install-order.spec.ts` 核对。
 - 同步改两处约定：`packages/collaboration/src/client/team-database.ts` 里 `TeamDatabaseFactory` 的注释（现写「工厂自己要装上 history」），与三端 `team-database.spec.ts`。
-- 已有本机副本：平台的能力守卫（`packages/rxdb/src/system/capability-watermark.ts` 的 `assertClaimedCapabilities()`）只拒绝「库里登记过、本次没装」的能力，给已有的库新增插件不受它限制；搜索插件对已有表做存量回填，`RxDBPluginSearch.ready` 可以等待。1 万条记录的回填耗时与索引占用的本机体积没有数据，实现时测量并据此决定 AC#7 的进度呈现。
+- 已有本机副本：平台的能力守卫（`packages/rxdb/src/system/capability-watermark.ts` 的 `assertClaimedCapabilities()`）只拒绝「库里登记过、本次没装」的能力，给已有的库新增插件不受它限制；搜索插件也不写能力水位行。搜索插件对已有表做存量回填，但回填在 `install()` 里、而 `RxDB.connect()` 要等全部插件装完（`packages/rxdb/src/RxDB.ts` 的 `#await_plugin_installs()`）：回填期间空间库连不上，实体页与搜索一起等；安装失败时连接回滚并抛出原始错误。`RxDBPluginSearch.ready` 只是可选的等待点，不改变这一点。
+- 因此 AC#6 分两半落：建立期间由空间的进入页（ADMIN-US-237 的载入状态）写明正在为搜索建立索引，不出现空白页；建立失败时，产品捕获这次由搜索安装引起的连接失败，改为不装搜索插件重新打开空间库，实体页、概览与同步照常，搜索页写明搜索暂不可用并给出重试（重试即带搜索插件重开）。这条做法的前提（部分实体已建好全文索引时，不装插件打开、再带插件重开都不报错）与 1 万条记录的回填耗时、索引占用的本机体积，都由 ADMIN-US-226 随 V8 的补充观测给出结论。前提不成立时 AC#6 的失败分支没有出路，本故事保持 Blocked；耗时不可接受时按计划缺口表的「搜索存量回填阻塞连接」（ADMIN-US-226 立项表的第 22 行，条件立项）在根需求立平台故事，平台交付后改为后台建立。
 - 存储组合不变：sqlite-wasm 主线程加 IndexedDB（`vfs: 'idb'`），与本机数据库相同，FTS5 可用（D-03）。
+- 插件集合变了，两处要跟上：可写检出位的表集指纹并入了各插件建表集钩子的指纹（`packages/rxdb/src/RxDB.ts` 的 `worktreeTableSetFingerprint()`，搜索插件有这个钩子），已有工作树在升级后下次挂上时按新结构整套重建并补建索引，分支上的修改从变更日志重放回来；[ADMIN-US-268](ADMIN-US-268-backup-restore-cloud-reconcile.md) 的恢复目标要装同一组插件，全文索引的影子表是否随归档恢复由 V9 的补充项核对。本故事的集成用例覆盖第一处：升级前已有一个带未推送修改的工作树，升级后挂上成功、修改不丢、可搜到。
 
 **搜索页**
 
@@ -104,14 +109,20 @@ capabilities: [rxdb:US-306]
   4. 「最近活动」一栏在空间路由下不渲染，`observeDashboardActivities()` 不订阅；本机数据下不变。
 - 同步状态四项不自己发请求、不另算口径：当前分支、未推送、待拉取与上次检查时间取 `useSyncWorkbench()` 的 `branch`、`pushable`、`pullable`、`checkedAt`；待我审核数取空间切换器上那个数字的同一来源（[ADMIN-US-265](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)，在线读取并缓存，C08）。
 - 统计卡是当前分支工作树的记录数，与主干不同是预期，卡片区写明「当前分支」。
+- 「待我审核」一项随功能权限表的「浏览变更请求」行（只适用团队空间，C08）：个人空间没有变更请求（ADMIN-US-266），同步状态区只列前三项。
+
+**工作树子树**
+
+- ADMIN-US-260 的工作树地址 `/s/:空间/w/:工作树/…` 由 237 的路由清单生成同一组段，概览与搜索随之出现，不另写页面。工作树标签页里，搜索与统计卡读所挂分支的检出位：搜索插件按当前表集取影子表建索引与查询（`packages/rxdb-plugin-search/src/plugin.ts` 读 `rxdb.worktreeTableSet`，平台用例 `worktree-search.suite.ts`）。
+- 同步状态区取该标签页内核的同一组值，与它的顶栏一致；待拉取一项附上停用原因表里 `worktree` 的同一句（ADMIN-US-227 的表，ADMIN-US-260 登记），不另写提示。
 
 **命令面板**
 
-- 来源标识不能重复：`PaletteController.registerSource()` 对已注册的 `id` 抛错。数据记录来源 `records` 今天在外壳根部用本机数据库注册；ADMIN-US-237 起团队空间路由下不登记它。本故事在空间布局里登记空间的来源，离开或切换空间时注销；注销会中止进行中的查询并清掉它的结果，AC#6 依赖这一点。
+- 来源标识不能重复：`PaletteController.registerSource()` 对已注册的 `id` 抛错。数据记录来源 `records` 今天在外壳根部用本机数据库注册；ADMIN-US-237 起团队空间路由下不登记它。本故事在空间布局里登记空间的来源，离开或切换空间时注销；注销会中止进行中的查询并清掉它的结果，AC#5 依赖这一点。
 - 外壳根部与侧栏在空间布局的 Provider 之外，`useRxDB()` 在那里取到的是本机数据库（ADMIN-US-238 的记录数徽标因此在空间里停用）。空间的来源必须在空间布局之内登记，或从内核取当前空间库，不能在外壳根部用 `useRxDB()`。
 - `createRecordSearchSource(rxdb, navigate, translate)`（三端 `shell/record-search.ts`）的跳转写死 `/entities/...`，改用 ADMIN-US-238 抽出的「实体页基地址」。
 - 菜单来源 `menuSource(shell)` 读外壳当前菜单。空间侧栏由 ADMIN-US-237 换成空间菜单后，它自动只含当前空间的条目，本故事不改它。
-- 路由与侧栏：ADMIN-US-237 的空间子树由协作包导出的一份路由清单生成（段名、所属菜单分组、所需权限）。本故事往清单里加 `dashboard` 与 `search` 两段，三端路由表各补对应的页面组件。
+- 路由与侧栏：ADMIN-US-237 的空间子树由协作包导出的一份路由清单（`client/space-directory.ts`）生成，每项有段名、所属菜单分组，ADMIN-US-242 再加上功能键。本故事往清单里加 `dashboard` 与 `search` 两段，三端路由表各补对应的页面组件。两段所需权限是 read，适用全部空间（契约 C08 功能权限表的「浏览概览、实体页、搜索」一行）；交付时在 ADMIN-US-242 的功能权限表（`space-features.ts`）登记这两项，契约测试随之覆盖。
 
 **可见范围**
 
@@ -120,22 +131,24 @@ capabilities: [rxdb:US-306]
 
 **三端对称**
 
-- 搜索页、概览页是各端原生组件，沿用现有同名文件与 testid（`search-page`、`search-input`、`search-results`、`search-result`、`dashboard-metrics`、`dashboard-metric-card`）；同步状态区新增的 testid 三端同名。状态来自内核的三端同名绑定。命令面板来源是三端同名的一个函数。同一份浏览器用例跑三端。
+- 搜索页、概览页是各端原生组件，沿用现有同名文件与 testid（`search-page`、`search-input`、`search-results`、`search-result`、`dashboard-metrics`、`dashboard-metric-card`）。状态来自内核的三端同名绑定。命令面板来源是三端同名的一个函数。同一份浏览器用例跑三端。
+- 新增的 testid 三端同名，登记进 ADMIN-US-227 的契约：同步状态区 `dashboard-sync-status`，其中四项 `dashboard-sync-item` 带 `data-item`（`branch`、`pushable`、`pullable`、`pending-review`）；搜索页的 `search-indexing`（建立中）、`search-unavailable`（暂不可用，带原因）与 `search-retry`；统计卡区的「当前分支」说明 `dashboard-metrics-scope`。
 
 ## 实现文件
 
-- `rxdb-admin-template/apps/react/src/app/rxdb/team-database.ts`、`rxdb-admin-template/apps/angular/src/app/rxdb/team-database.ts`、`rxdb-admin-template/apps/vue/src/app/rxdb/team-database.ts` —— 空间库装搜索插件
+- `rxdb-admin-template/apps/react/src/app/rxdb/team-database.ts`、`rxdb-admin-template/apps/angular/src/app/rxdb/team-database.ts`、`rxdb-admin-template/apps/vue/src/app/rxdb/team-database.ts` —— 空间库装搜索插件；工厂可按参数不装搜索，供索引建立失败后的重开
 - `rxdb-admin-template/apps/react/src/app/rxdb/team-database.spec.ts`（Angular、Vue 同名）—— 工厂约定的断言加上搜索插件
-- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— `TeamDatabaseFactory` 的约定注释
-- `rxdb-admin-template/apps/react/src/app/pages/search-page.tsx`、`rxdb-admin-template/apps/angular/src/app/pages/search-page.ts`、`rxdb-admin-template/apps/vue/src/app/pages/search-page.vue` —— 挂到空间路由；数据换了之后重查；建立索引中的状态
+- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— `TeamDatabaseFactory` 的约定注释；`openTeamDatabase()` 在搜索安装失败时不带搜索重开，并把「搜索暂不可用」与建立中的状态交给内核
+- `rxdb-admin-template/apps/react/src/app/pages/search-page.tsx`、`rxdb-admin-template/apps/angular/src/app/pages/search-page.ts`、`rxdb-admin-template/apps/vue/src/app/pages/search-page.vue` —— 挂到空间路由；数据换了之后重查；搜索暂不可用的说明与重试
 - `rxdb-admin-template/apps/react/src/app/pages/dashboard-page.tsx`、`rxdb-admin-template/apps/angular/src/app/pages/dashboard-page.ts`、`rxdb-admin-template/apps/vue/src/app/pages/dashboard-content.vue` —— 按库里注册的实体计数；空间下不渲染最近活动；加同步状态区
 - `rxdb-admin-template/apps/react/src/app/pages/dashboard-model.ts`（Angular、Vue 同名）—— 统计卡按注册实体过滤，路由带前缀
 - `rxdb-admin-template/apps/react/src/app/shell/record-search.ts`（Angular、Vue 同名）—— 跳转改用实体页基地址
 - `rxdb-admin-template/apps/react/src/app/shell/`、`rxdb-admin-template/apps/angular/src/app/shell/`、`rxdb-admin-template/apps/vue/src/app/shell/` —— 在 ADMIN-US-237 新增的空间布局里登记与注销空间的数据记录来源
 - `rxdb-admin-template/packages/collaboration/src/client/space-directory.ts`（由 ADMIN-US-237 新增）—— 路由清单加概览与搜索两段
 - `rxdb-admin-template/apps/react/src/app/router.tsx`、`rxdb-admin-template/apps/angular/src/app/app.routes.ts`、`rxdb-admin-template/apps/vue/src/app/router.ts` —— 空间子树下两段各接上页面组件；搜索路由连接空间库
-- `rxdb-admin-template/apps/react/src/app/i18n/`、`rxdb-admin-template/apps/angular/src/app/i18n/`、`rxdb-admin-template/apps/vue/src/app/i18n/` —— 同步状态区与建立索引的文案，中英文
+- `rxdb-admin-template/apps/react/src/app/i18n/`、`rxdb-admin-template/apps/angular/src/app/i18n/`、`rxdb-admin-template/apps/vue/src/app/i18n/` —— 同步状态区、建立索引与搜索暂不可用的文案，中英文
 - `rxdb-admin-template/packages/collaboration/e2e/shell/`（由 ADMIN-US-225 新增的目录）—— 三端共用用例
+- `rxdb-admin-template/README.md` —— 「接入一组新业务」第 6 步：统计卡按注册实体查类计数，空间里随实体声明派生，不再逐端补 `useCount`；最近活动只在本机数据下（与 ADMIN-US-246 改第 7 步同批核对）
 
 ## References
 
@@ -143,8 +156,9 @@ capabilities: [rxdb:US-306]
 - [协作共享契约](../../collaboration-contract.md#下一版规则)：C07、C08
 - [决策记录](../../decisions.md)：D-03、D-17、D-18
 - [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)
-- 前置：[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)
-- 前提验证：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V1、V8）
-- 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)、[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-242 按角色显隐](ADMIN-US-242-role-based-visibility.md)、[ADMIN-US-246 实体接入空间](ADMIN-US-246-entity-space-declaration-schema-rollout.md)、[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)、[ADMIN-US-258 版本历史、对比与恢复](ADMIN-US-258-version-history-compare-restore.md)、[ADMIN-US-268 备份恢复与云端对账](ADMIN-US-268-backup-restore-cloud-reconcile.md)
+- 前置：[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（同步状态四项的来源）、[ADMIN-US-242 按角色显隐](ADMIN-US-242-role-based-visibility.md)（功能权限表）、[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（AC#2 的另一个标签页）、[ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](ADMIN-US-256-update-branch-local-or-unreviewed.md)（AC#2 的更新分支）、[ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)（待我审核数）
+- 前提验证：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V1、V8，缺口 6 与缺口 22）
+- 以本故事为开工条件：[ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)（步骤二）
+- 相关：[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)、[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-246 实体接入空间](ADMIN-US-246-entity-space-declaration-schema-rollout.md)、[ADMIN-US-258 版本历史、对比与恢复](ADMIN-US-258-version-history-compare-restore.md)、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)、[ADMIN-US-268 备份恢复与云端对账](ADMIN-US-268-backup-restore-cloud-reconcile.md)
 - 本机数据的同类能力：[ADMIN-US-101 示例实体替换与元数据贯通](../domain/ADMIN-US-101-replace-sample-domain.md)（搜索与命令面板从实体元数据派生）
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)、[US-702 全文搜索](../../../../requirements/stories/future/US-702-full-text-search.md)
