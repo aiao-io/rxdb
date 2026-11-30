@@ -75,7 +75,7 @@ test('production bundle is deterministic, excludes development probe, and keeps 
     const first = await buildProductionBundle(join(directory, 'first.sql'));
     const second = await buildProductionBundle(join(directory, 'second.sql'));
     assert.equal(first.sql, second.sql);
-    assert.equal(first.sources.length, 30);
+    assert.equal(first.sources.length, 31);
     assert.deepEqual(
       first.sources.map(source => source.relativePath),
       productionSources
@@ -286,7 +286,8 @@ test('生产增量包只含单事务与源摘要，先校验版本再执行迁�
     ['platform-configuration', 23, 24],
     ['template-publication', 24, 25],
     ['template-attribution', 25, 26],
-    ['template-release-audit', 26, 27]
+    ['template-release-audit', 26, 27],
+    ['partial-platform-configuration', 27, 28]
   ]) {
     const bundle = await productionUpgrade(name);
     assert.equal(bundle.fromVersion, fromVersion);
@@ -874,20 +875,21 @@ test('已有 schema 22 可升级配置同步：旧投影迁入 RxDB 形状的新
   }
 });
 
-test('已有 23 版可顺序升级到 27，管理员确认目录时校验身份和修订号', async () => {
+test('已有 23 版可顺序升级到 28，管理员确认目录时校验身份和修订号', async () => {
   const db = await historicalProject(23);
   try {
     for (const name of [
       'platform-configuration',
       'template-publication',
       'template-attribution',
-      'template-release-audit'
+      'template-release-audit',
+      'partial-platform-configuration'
     ]) {
       const bundle = await productionUpgrade(name);
       await apply(db, bundle.sql);
       await apply(db, bundle.sql);
     }
-    assert.equal(await schemaComment(db), 'aiao-media schema 27');
+    assert.equal(await schemaComment(db), 'aiao-media schema 28');
     const owner = await seedAdmin(db);
     const stranger = await seedAdmin(db, { admin: false });
     const save = revision =>
@@ -900,6 +902,37 @@ test('已有 23 版可顺序升级到 27，管理员确认目录时校验身份�
     await actAs(db, owner.userId);
     assert.equal((await save(0)).rows[0].receipt.revision, 1);
     await assert.rejects(save(0), { code: 'PT409' });
+  } finally {
+    await db.close();
+  }
+});
+
+test('平台目录支持单侧保存、保留私密配置、清空与幂等重试', async () => {
+  const db = await historicalProject(schemaVersion);
+  try {
+    const owner = await seedAdmin(db);
+    await actAs(db, owner.userId);
+    const write = async (revision, requestId, models, capabilities) =>
+      (await db.query('SELECT public.media_admin_platform_configuration_self_write($1,$2,$3,$4) AS receipt', [
+        revision, requestId, models, capabilities
+      ])).rows[0].receipt;
+    const model = '[{"id":"image","apiKey":"test-image-secret"}]';
+    const voice = '[{"modelId":"voice","apiKey":"test-voice-secret"}]';
+    await write(0, crypto.randomUUID(), model, null);
+    const requestId = crypto.randomUUID();
+    const saved = await write(1, requestId, null, voice);
+    assert.deepEqual(saved, { revision: 2, modelCount: 1, capabilityCount: 1 });
+    assert.deepEqual(await write(1, requestId, null, voice), saved);
+    await assert.rejects(write(1, requestId, '[]', voice), { code: '22023' });
+    await assert.rejects(write(1, crypto.randomUUID(), '[]', null), { code: 'PT409' });
+    await assert.rejects(write(2, crypto.randomUUID(), null, null), { code: '22023' });
+    await db.exec('RESET ROLE');
+    const stored = () => db.query('SELECT models, capabilities FROM public.media_platform_configuration');
+    assert.deepEqual((await stored()).rows, [{ models: JSON.parse(model), capabilities: JSON.parse(voice) }]);
+    await actAs(db, owner.userId);
+    assert.deepEqual(await write(2, crypto.randomUUID(), '[]', null), { revision: 3, modelCount: 0, capabilityCount: 1 });
+    await db.exec('RESET ROLE');
+    assert.deepEqual((await stored()).rows, [{ models: [], capabilities: JSON.parse(voice) }]);
   } finally {
     await db.close();
   }

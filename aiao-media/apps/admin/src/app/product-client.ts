@@ -319,8 +319,9 @@ export class ProductClient {
       if (
         !Number.isSafeInteger(value['revision']) ||
         typeof value['requestId'] !== 'string' ||
-        !Array.isArray(value['models']) ||
-        !Array.isArray(value['capabilities'])
+        (value['models'] !== null && !Array.isArray(value['models'])) ||
+        (value['capabilities'] !== null && !Array.isArray(value['capabilities'])) ||
+        (value['models'] === null && value['capabilities'] === null)
       )
         throw new ProductRequestError(400, '平台配置版本无效。');
       return this.remote(access, '/rpc/media_admin_platform_configuration_self_write', {

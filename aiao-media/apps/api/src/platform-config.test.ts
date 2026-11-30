@@ -100,7 +100,7 @@ test('从 Supabase 服务端表读取平台配置', async context => {
   assert.deepEqual(value, document);
 });
 
-test('后台保存通过 Supabase REST RPC 路径提交', async () => {
+test('后台保存通过 Supabase REST RPC 保留留空的目录', async () => {
   let call: { path: string; options: BackendOptions } | undefined;
   const client: BackendClient = {
     call: async <T>(path: string, options: BackendOptions = {}) => {
@@ -112,11 +112,12 @@ test('后台保存通过 Supabase REST RPC 路径提交', async () => {
     new Request('https://app.example.test/api/admin/platform-config', {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ revision: 0, requestId: crypto.randomUUID(), models: [], capabilities: [] })
+      body: JSON.stringify({ revision: 0, requestId: crypto.randomUUID(), models: null, capabilities: [] })
     }),
     client,
     '10000000-0000-4000-8000-000000000001'
   );
   assert.equal(call?.path, '/rest/v1/rpc/media_admin_platform_configuration');
   assert.equal(call?.options['method'], 'POST');
+  assert.deepEqual((call?.options.payload as Record<string, unknown>).p_models, null);
 });

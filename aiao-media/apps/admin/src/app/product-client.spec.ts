@@ -55,6 +55,20 @@ describe('product authorization and response boundaries', () => {
     );
   });
 
+  it('单独保存媒体目录时向数据库传递留空标记', async () => {
+    respond({ revision: 2 });
+    const requestId = crypto.randomUUID();
+    await new ProductClient(async () => access).admin('platform-config', 'PUT', {
+      revision: 1, requestId, models: null, capabilities: []
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      'https://account.example/rest/v1/rpc/media_admin_platform_configuration_self_write',
+      expect.objectContaining({
+        body: JSON.stringify({ p_revision: 1, p_request_id: requestId, p_models: null, p_capabilities: [] })
+      })
+    );
+  });
+
   it('uses the current verified session for each administrative request', async () => {
     const authorize = vi.fn(async () => access);
     const client = new ProductClient(authorize);

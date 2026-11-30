@@ -1,6 +1,8 @@
 import { createRelayTaskToken, openRelayResult, relayResultKey } from '@aiao-media/api-contracts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import minimaxTtsConfig from '../examples/minimax-tts.json' with { type: 'json' };
+import { validatePlatformConfiguration } from '../src/admin-platform-config.ts';
 import worker from '../src/local-first-worker.ts';
 import { fixtureMediaEnvironment, fixtureWav } from '../src/media-fixtures.ts';
 import { RelayTask } from '../src/relay-task.ts';
@@ -95,12 +97,14 @@ function mediaSetup(
   upstream = () =>
     new Response(fixtureWav(), {
       headers: { 'content-type': 'audio/wav', 'x-provider-request-id': 'media-provider-request-01' }
-    })
+    }),
+  capabilities
 ) {
   const calls = [];
   const fixture = platformFixture();
   const media = fixtureMediaEnvironment();
   Object.assign(fixture.env, media);
+  if (capabilities) fixture.env.MEDIA_PLATFORM_CAPABILITIES = JSON.stringify(capabilities);
   context.mock.method(globalThis, 'fetch', fixture.backendFetch);
   const env = {
     ...fixture.env,
@@ -137,11 +141,77 @@ function mediaSetup(
     task,
     name,
     create: data => send('PUT', '', { data }),
+    confirm: () => send('POST', '/confirm'),
     status: options => send('GET', options?.wait ? `?wait=${options.wait}` : '', options),
     result: options => send('GET', '/result', options),
     view: async () => (await send('GET')).json(),
     settled: () => env.RELAY_TASKS.settled(name)
   };
+}
+
+const miniMaxSpeech = { ...minimaxTtsConfig[0], apiKey: 'fixture-tts-key' };
+const speechRequest = {
+  kind: 'audio',
+  operation: 'text-to-speech',
+  providerInstanceId: miniMaxSpeech.providerInstanceId,
+  providerRevision: miniMaxSpeech.providerRevision,
+  modelId: miniMaxSpeech.modelId,
+  language: 'zh-CN',
+  voiceId: 'male-qn-qingse',
+  speed: 1.2,
+  text: '今天测试的是青色雨伞'
+};
+
+test('后台配音配置通过校验，页面任务向 MiniMax 提交所选参数并取回可播放 WAV', async context => {
+  const wav = fixtureWav(1000);
+  const envelope = {
+    base_resp: { status_code: 0 },
+    data: { status: 2, audio: Buffer.from(wav).toString('hex') },
+    trace_id: 'minimax-tts-request'
+  };
+  const config = validatePlatformConfiguration([], [miniMaxSpeech]);
+  const t = mediaSetup(context, () => Response.json(envelope), config.capabilities);
+  assert.equal((await t.create(speechRequest)).status, 202);
+  await t.settled();
+  assert.equal(t.calls[0].url, 'https://api.minimax.cn/v1/t2a_v2');
+  assert.equal(t.calls[0].init.headers.authorization, 'Bearer fixture-tts-key');
+  assert.deepEqual(JSON.parse(t.calls[0].init.body), {
+    model: 'speech-2.8-hd',
+    text: speechRequest.text,
+    stream: false,
+    output_format: 'hex',
+    language_boost: 'Chinese',
+    voice_setting: { voice_id: speechRequest.voiceId, speed: 1.2 },
+    audio_setting: { sample_rate: 32000, channel: 1, format: 'wav' }
+  });
+  const view = await t.view();
+  assert.equal(view.status, 'received');
+  assert.equal(view.providerRequestId, 'minimax-tts-request');
+  const sealed = new Uint8Array(await (await t.result()).arrayBuffer());
+  assert.deepEqual(await openRelayResult(await relayResultKey(t.task.token, t.task.id, 'decrypt'), sealed), wav);
+  assert.equal((await t.create(speechRequest)).status, 200);
+  assert.ok((await t.confirm()).ok);
+  assert.ok((await t.confirm()).ok);
+  assert.equal((await t.view()).creditState, 'charged');
+  assert.equal(t.calls.length, 1);
+});
+
+for (const [label, envelope, status, credit] of [
+  ['凭据无效', { base_resp: { status_code: 2049 } }, 'rejected', 'released'],
+  ['上游超时', { base_resp: { status_code: 1001 } }, 'needs_review', 'reserved'],
+  ['回执未完成', { base_resp: { status_code: 0 }, data: { status: 1, audio: '00' } }, 'needs_review', 'reserved'],
+  ['损坏音频', { base_resp: { status_code: 0 }, data: { status: 2, audio: 'zz' } }, 'needs_review', 'reserved']
+]) {
+  test(`MiniMax 配音${label}时正确处理预占积分并拒绝交付`, async context => {
+    const t = mediaSetup(context, () => Response.json(envelope), [miniMaxSpeech]);
+    assert.equal((await t.create(speechRequest)).status, 202);
+    await t.settled();
+    const view = await t.view();
+    assert.equal(view.status, status);
+    assert.equal(view.creditState, credit);
+    assert.equal((await t.result()).status, 409);
+    assert.equal(t.calls.length, 1);
+  });
 }
 
 test('多模态结果保存清洗后的供应商回执 ID，并在重复查询中继续返回', async context => {

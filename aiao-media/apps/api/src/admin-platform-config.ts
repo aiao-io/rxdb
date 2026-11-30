@@ -76,15 +76,19 @@ export async function manageAdminPlatformConfiguration(request: Request, client:
   }>(await body(request, 524288), ['revision', 'requestId', 'models', 'capabilities']);
   if (!Number.isSafeInteger(value.revision) || value.revision < 0 || !uuid(value.requestId))
     reject(400, '平台配置版本无效。');
-  const document = validatePlatformConfiguration(value.models, value.capabilities);
+  if (value.models === null && value.capabilities === null) reject(400, '请至少填写一份目录。');
+  const document = validatePlatformConfiguration(
+    value.models === null ? [] : value.models,
+    value.capabilities === null ? [] : value.capabilities
+  );
   return client.call('/rest/v1/rpc/media_admin_platform_configuration', {
     method: 'POST',
     payload: {
       p_actor: actorId,
       p_revision: value.revision,
       p_request_id: value.requestId,
-      p_models: document.models,
-      p_capabilities: document.capabilities
+      p_models: value.models === null ? null : document.models,
+      p_capabilities: value.capabilities === null ? null : document.capabilities
     }
   });
 }

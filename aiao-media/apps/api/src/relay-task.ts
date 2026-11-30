@@ -2,6 +2,7 @@ import type { GenerationJobRequest, RelayTaskStatus } from '@aiao-media/api-cont
 import { relayResultKey, relayTaskTokenHash, relayTaskTokenHeader, sealRelayResult } from '@aiao-media/api-contracts';
 import { removeStoredMediaInput } from './media-input-api.ts';
 import { normalizeMediaResponse, type MediaDispatch, type MediaResultKind } from './media-provider.ts';
+import { MiniMaxSpeechRejected } from './minimax-speech.ts';
 import { bounded, ProductApiError } from './product-http.ts';
 import {
   BackendRelayCredits,
@@ -404,7 +405,11 @@ export class RelayTask {
         maxResultDurationMs: input.maxResultDurationMs,
         request: input.request!,
         fetchResult: (url, init) => this.request(url, init)
+      }).catch((error: unknown) => {
+        if (error instanceof MiniMaxSpeechRejected) return null;
+        throw error;
       });
+      if (!normalized) return ['rejected', response.status];
       const sealed = await sealRelayResult(key, normalized.bytes);
       await this.env.RELAY_RESULTS.put(taskId, sealed, { httpMetadata: { contentType: 'application/octet-stream' } });
       this.ctx.storage.sql.exec(

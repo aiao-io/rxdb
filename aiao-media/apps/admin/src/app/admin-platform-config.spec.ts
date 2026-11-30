@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AdminPlatformConfigComponent } from './admin-platform-config';
@@ -60,9 +62,39 @@ it('按模型和媒体能力核对整份替换，取消保留输入，确认才�
   });
 });
 
+it('图片目录为空时可以只粘贴 MiniMax 配置并预览', async () => {
+  const admin = vi.fn(async () => ({ revision: 0, models: [], capabilities: [] }));
+  const { root, fixture, button, enter } = await render(admin);
+  const config = readFileSync(resolve(import.meta.dirname, '../../../api/examples/minimax-tts.json'), 'utf8');
+  enter('capabilitiesJson', config);
+  button('预览变更').click();
+  await fixture.whenStable();
+  expect(root.querySelector('[role="alert"]')?.textContent).toBeUndefined();
+  expect(root.querySelector('[aria-label="目录变更预览"]')?.textContent).toContain('minimax-speech-hd');
+  expect(admin).toHaveBeenCalledTimes(1);
+});
+
+it('只编辑媒体目录时预览保留图片模型，保存时只提交媒体目录内容', async () => {
+  const catalog = { revision: 1, models: [{ id: 'existing', credentialsConfigured: true }], capabilities: [] };
+  const admin = vi.fn(async (_path: string, method?: string) => method === 'PUT' ? { revision: 2 } : catalog);
+  const { root, fixture, button, enter } = await render(admin);
+  const config = readFileSync(resolve(import.meta.dirname, '../../../api/examples/minimax-tts.json'), 'utf8');
+  enter('capabilitiesJson', config);
+  button('预览变更').click();
+  await fixture.whenStable();
+  expect(root.querySelector('[aria-label="目录变更预览"]')?.textContent).toMatch(/保留[^]*existing[^]*移除（0）/);
+  button('确认保存并启用').click();
+  await fixture.whenStable();
+  expect(admin).toHaveBeenCalledWith('platform-config', 'PUT', {
+    revision: 1, requestId: expect.any(String), models: null, capabilities: JSON.parse(config)
+  });
+});
+
 it.each([
-  ['{}', '[]', '两份配置都必须是 JSON 数组'],
-  ['{', '[]', '请输入合法的 JSON 数组'],
+  ['  ', '', '请至少填写一份目录'],
+  ['{}', '[]', '图片模型 JSON 必须是数组'],
+  ['{', '[]', '图片模型 JSON 有语法错误'],
+  ['[]', '[{"apiKey":"fixture-key",}]', 'ASR / TTS / 音乐 / 视频 JSON 有语法错误'],
   ['[null]', '[]', '平台配置目录无效'],
   ['[{}]', '[]', '每个图片模型都需要填写 id'],
   ['[{"id":"same"},{"id":"same"}]', '[]', '重复'],
@@ -74,7 +106,9 @@ it.each([
   enter('capabilitiesJson', capabilities);
   button('预览变更').click();
   await fixture.whenStable();
-  expect(root.querySelector('[role="alert"]')?.textContent).toContain(reason);
+  const error = root.querySelector('[role="alert"]')?.textContent;
+  expect(error).toContain(reason);
+  expect(error).not.toContain('fixture-key');
   expect(root.querySelector('[aria-label="目录变更预览"]')).toBeNull();
   expect(admin).toHaveBeenCalledTimes(1);
 });

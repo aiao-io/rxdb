@@ -33,8 +33,25 @@ function response(value: unknown): PlatformConfigurationResponse {
   };
 }
 
-interface CatalogPreview extends PlatformConfigurationResponse {
+interface CatalogPreview {
+  revision: number;
+  models: unknown[] | null;
+  capabilities: unknown[] | null;
   groups: { label: string; entries: string[] }[];
+}
+
+function parseCatalogInput(text: string, label: string): unknown[] | null {
+  if (!text.trim()) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch (error) {
+    const location = error instanceof SyntaxError && /\(line (\d+) column (\d+)\)/.exec(error.message);
+    const position = location ? `（第 ${location[1]} 行，第 ${location[2]} 列）` : '';
+    throw new Error(`${label} 有语法错误${position}。请只粘贴 JSON，并检查双引号和逗号。`, { cause: error });
+  }
+  if (!Array.isArray(value)) throw new Error(`${label} 必须是数组，请保留最外层的 [ 和 ]。`);
+  return value;
 }
 
 function catalogEntries(models: readonly unknown[], capabilities: readonly unknown[]): Map<string, string> {
@@ -201,14 +218,14 @@ const capabilityExample = JSON.stringify(
           <div class="section-heading">
             <div>
               <p class="section-kicker">服务端配置</p>
-              <h3>替换完整目录</h3>
+              <h3>编辑模型与媒体目录</h3>
             </div>
             <span class="revision">保存基于 r{{ revision() }}</span>
           </div>
           @if (preview(); as review) {
             <section class="editor" aria-label="目录变更预览">
               <h3>目录变更预览 · r{{ review.revision }}</h3>
-              <p>保留的标识仍可使用，参数和凭据将按本次输入更新。</p>
+              <p>仅替换本次填写的目录，留空目录中的配置和密钥均会保留。</p>
               @for (group of review.groups; track group.label) {
                 <div>
                   <strong>{{ group.label }}（{{ group.entries.length }}）</strong>
@@ -226,7 +243,7 @@ const capabilityExample = JSON.stringify(
             </section>
           } @else {
             <p class="hint">
-              保存时会整体替换两份目录。读取接口不会回显私密字段，更新已有供应商时请再次填写完整 JSON 和 API Key。
+              只填写要更新的目录。留空会保留该目录及其密钥，填写 [] 会清空该目录。
             </p>
             <label>
               图片模型 JSON
@@ -425,25 +442,18 @@ export class AdminPlatformConfigComponent {
     if (this.loading() || !this.catalogLoaded() || this.preview()) return;
     this.message.set(null);
     this.error.set(null);
-    let models: unknown;
-    let capabilities: unknown;
     try {
-      models = JSON.parse(this.modelsJson);
-      capabilities = JSON.parse(this.capabilitiesJson);
-    } catch {
-      this.error.set('请输入合法的 JSON 数组。');
-      return;
-    }
-    if (!Array.isArray(models) || !Array.isArray(capabilities)) {
-      this.error.set('两份配置都必须是 JSON 数组。');
-      return;
-    }
-    try {
-      const next = response({ revision: this.revision(), models, capabilities });
+      const models = parseCatalogInput(this.modelsJson, '图片模型 JSON');
+      const capabilities = parseCatalogInput(this.capabilitiesJson, 'ASR / TTS / 音乐 / 视频 JSON');
+      if (models === null && capabilities === null) throw new Error('请至少填写一份目录。');
+      const revision = this.revision();
+      const next = response({ revision, models: models ?? this.models(), capabilities: capabilities ?? this.capabilities() });
       const before = catalogEntries(this.models(), this.capabilities());
       const after = catalogEntries(next.models, next.capabilities);
       this.preview.set({
-        ...next,
+        revision,
+        models,
+        capabilities,
         groups: [
           { label: '新增', entries: [...after].filter(([key]) => !before.has(key)).map(([, label]) => label) },
           { label: '保留', entries: [...after].filter(([key]) => before.has(key)).map(([, label]) => label) },

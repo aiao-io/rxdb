@@ -25,6 +25,7 @@ import {
   type PrivateMediaCapability
 } from './media-capabilities.ts';
 import { readMediaInput } from './media-input-api.ts';
+import { miniMaxSpeechAudio, miniMaxSpeechBody } from './minimax-speech.ts';
 import { bounded, reject } from './product-http.ts';
 import type { WorkerEnv } from './worker-env.ts';
 
@@ -63,7 +64,7 @@ function providerRequestId(response: Response, value?: unknown): string | undefi
     .find(value => value !== null && correlation.test(value));
   if (header) return header;
   const input = object(value);
-  const candidates = [input['id'], input['request_id'], input['requestId']];
+  const candidates = [input['id'], input['request_id'], input['requestId'], input['trace_id']];
   const data = Array.isArray(input['data']) ? object(input['data'][0]) : {};
   candidates.push(data['id'], data['request_id'], data['requestId']);
   return candidates.find(candidate => typeof candidate === 'string' && correlation.test(candidate)) as
@@ -154,10 +155,14 @@ function validateSelection(request: GenerationJobRequest, capability: PrivateMed
   )
     reject(400, '视频参数不受当前能力支持。');
 }
-function upstreamBody(request: GenerationJobRequest, capability: PrivateMediaCapability): unknown {
+function nativeMiniMaxSpeech(operation: string, protocol: string, url: string): boolean {
+  return operation === 'text-to-speech' && protocol === 'minimax' && url.endsWith('/t2a_v2');
+}
+function upstreamBody(request: GenerationJobRequest, capability: PrivateMediaCapability, url: string): unknown {
   const model = capability.model;
   if (request.operation === 'text-to-speech') {
     const value = request as TextToSpeechJobRequest;
+    if (nativeMiniMaxSpeech(value.operation, capability.protocol, url)) return miniMaxSpeechBody(value, model);
     return {
       model,
       input: value.text,
@@ -221,7 +226,7 @@ export async function mediaProviderInput(request: Request, env: WorkerEnv, owner
   return {
     operation: value.operation,
     url,
-    body: upstreamBody(value, capability),
+    body: upstreamBody(value, capability, url),
     protocol: capability.protocol,
     authorization: `Bearer ${capability.credential}`,
     cost: capability.credits,
@@ -489,7 +494,9 @@ export async function normalizeMediaResponse(
     reject(response.status >= 400 && response.status < 500 ? 400 : 502, '媒体供应商拒绝本次任务。');
   }
   const contentType = response.headers.get('content-type')?.split(';', 1)[0].trim();
-  const bytes = await responseBytes(response, dispatch.maxResultBytes);
+  const miniMaxSpeech = nativeMiniMaxSpeech(dispatch.operation, dispatch.protocol, dispatch.url);
+  const envelopeLimit = miniMaxSpeech ? 2 * dispatch.maxResultBytes + 65536 : dispatch.maxResultBytes;
+  const bytes = await responseBytes(response, envelopeLimit);
   if (dispatch.resultKind === 'transcript') {
     const parsed = jsonValue(bytes);
     const value = object(parsed);
@@ -516,14 +523,16 @@ export async function normalizeMediaResponse(
     };
   }
   const initialParsed = contentType === 'application/json' ? jsonValue(bytes) : undefined;
-  const resolved = await resolveMediaResponse(response, bytes, initialParsed, dispatch);
+  const resolved = miniMaxSpeech ?
+    { response, bytes: miniMaxSpeechAudio(initialParsed, dispatch.maxResultBytes), parsed: initialParsed }
+  : await resolveMediaResponse(response, bytes, initialParsed, dispatch);
   const resolvedContentType = resolved.response.headers.get('content-type')?.split(';', 1)[0].trim();
   const parsed = resolved.parsed;
   if (dispatch.resultKind === 'audio') {
     const maxDurationMs =
       dispatch.maxResultDurationMs ??
       (dispatch.operation === 'text-to-speech' ? AUDIO_DURATION_MAX_MS : MUSIC_DURATION_MAX_MS);
-    const audio = resolvedContentType === 'audio/wav' ? resolved.bytes : audioFromJson(parsed);
+    const audio = miniMaxSpeech || resolvedContentType === 'audio/wav' ? resolved.bytes : audioFromJson(parsed);
     const { durationMs } = parseWav(audio, maxDurationMs);
     const manifest = validateAudioResultMetadata(
       {
