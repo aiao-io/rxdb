@@ -15,42 +15,58 @@ capabilities: []
 
 ## 作为/我想要/以便
 
-**作为** 处理冲突或审核改动的成员
-**我想要** 用记录名称和字段标签看差异，用表单控件选结果
-**以便** 不懂记录标识和 JSON 也能完成合并
+**作为** 处理冲突的分支所有者或合并者，以及查看改动的审核者
+**我想要** 用记录名称和字段标签看差异，用和实体表单同类的控件选结果
+**以便** 不认识记录标识、不会写 JSON，也能看懂改了什么、把冲突处理完
 
 ## 背景
 
-- 交付阶段：阶段 4，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。
-- 承接的旧验收：ADMIN-US-211 AC#3、AC#7（界面呈现）；ADMIN-US-210 AC#1（呈现方式）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。
+- 交付阶段：阶段 4，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。与 [ADMIN-US-256](ADMIN-US-256-update-branch-local-or-unreviewed.md) 同批交付，[ADMIN-US-263](ADMIN-US-263-single-screen-review-merge-checklist.md) 以本故事为前置。
+- 现状（冲突）：冲突只在变更请求「数据变更」页签的「三方合并预览」里处理（协作包 `rxdb-admin-template/packages/collaboration/src/`，本节路径同此前缀；`client/pr-view.ts` 的 `previewControls()`）。每处冲突的标题是「冲突：记录标识 / 字段名」，三个值经 `client/elements.ts` 的 `valueText()` 原样或以 JSON 显示，上方一行「共同起点 B · 来源 S · 目标 T」带版本短标识。处理方式是一个下拉（待处理、采用来源、保留目标、自定义）加一个「自定义结果（JSON 值）」文本框，由 `client/resolution-input.ts` 的 `readResolution()` 用 `JSON.parse` 解析。没有批量选择；一方删除、另一方修改同一条记录时，卡片上的取值是整行 JSON。只有审核权的人看不到这块，只看到未处理冲突的数量。
+- 现状（差异）：差异表（`client/diff-table.ts` 的 `diffTable()`、`changeTable()`）已用记录标题与字段标签，但按记录标识排序、不按实体分组，不分页，记录标识挂在悬停提示里。系统字段没有标签也没有被过滤：`schema.ts` 的 `EntityModel.field()` 不含系统字段，`client/labels.ts` 的 `fieldText()` 回退成 `updatedAt`、`updatedBy`，每条被修改的记录都多出这两行。`client/records-view.ts` 的 `cellText()` 只认 JSON 布尔，本机库（sqlite-wasm）存成 0 与 1 的布尔原样显示成数字；枚举与数值格式不处理；关联的对方记录不在同一份内容里时显示记录标识。检查结果写成「记录标识 / 字段名：原因」（`pr-view.ts` 的 `checks()`）。
+- 现状（选择的保留）：选择靠控件上的 `data-form-key` 存进 `sessionStorage`（`client/form-drafts.ts`），键里含分支头与主干头；任一变化后旧选择不再带出，没有任何提示。
+- 为什么变：阶段 4 起冲突处理不只出现在变更请求里。更新分支（ADMIN-US-256）、合并后搬迁未推送修改（[ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)）都要逐项选择；差异同时出现在推送确认条（[ADMIN-US-229](ADMIN-US-229-explicit-push.md)）、同步中心（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）、变更请求、历史页与分支页。它们共用一份差异表与一个冲突处理面板，由本故事交付。冲突的判定仍是两端共用的 `records.ts` 的 `mergeRecords()`，服务端不改（[D-14～D-24](../../decisions.md#d-14单一数据通道) 中的 D-20；[共享契约的下一版规则](../../collaboration-contract.md#下一版规则)中 C07 对同字段冲突的定义、C04 保持不变的部分）。
+- 承接的旧验收：ADMIN-US-211 AC#3、AC#7（界面呈现）；ADMIN-US-210 AC#1（呈现方式）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。规则本身不变：谁能改值、未处理前阻塞批准与合并、选择只是本机草稿并须经服务端验证（[ADMIN-US-211](ADMIN-US-211-three-way-conflict-preview.md)）；检查的内容与阻塞（[ADMIN-US-210](ADMIN-US-210-diff-checks.md) AC#2～AC#8）。[ADMIN-US-225](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md) 留下的非零冲突基线用例继续承载 ADMIN-US-211 AC#3，本故事只改它的定位。
 
 ## 范围边界
 
 ### In Scope
 
-- 全产品统一的差异呈现
-- 三值对比的冲突处理
-- 手动填写用表单控件
-- 批量选择
-- 选择的本机保留
+- 统一的差异表：按实体分组（实体显示名与条数），一条记录一组，标明新增、修改或删除；字段用字段标签；只列有变化的业务字段，系统字段不算修改；顶部给出新增、修改、删除的条数；超过 500 条记录时分页
+- 取值的显示规则：空值、某一方不存在、布尔、日期与日期时间、数值格式、枚举、关联记录显示对方的记录标题、成员显示名称；差异表与冲突面板用同一套
+- 冲突处理面板：每处冲突并排显示共同起点、分支一侧、主干一侧三个值；三种处理（用我的、用主干的、手动填写）；显示已处理与总数；全部处理后才能确认
+- 手动填写：按字段类型给控件并即时校验，原因写在控件旁
+- 批量：「其余全部用我的」「其余全部用主干的」，只填未处理的，之后仍可逐项改
+- 整条记录的冲突（一方删除而另一方修改、双方各自新建了同一条记录）：整条二选一，写明关联记录受到的影响
+- 选择草稿：刷新后仍在；分支或主干变化后提示，并逐项重新确认
+- 检查不通过的定位：记录标题、字段标签加原因，可跳到差异表里的那一行
+- 只读呈现：只有审核权的成员看得到冲突与各项选择，没有任何改值入口
+- 接入现有界面：变更请求的改动、冲突与检查，历史页的版本改动；并作为同一个组件供 ADMIN-US-229、231、235、253、254、256、258 使用
 
 ### Out of Scope
 
-- 服务端合并算法变化
-- 自动裁决
-- 评论定位（ADMIN-US-263）
+- 合并规则、冲突位置与服务端命令：不变。不做自动裁决，不提供「以后都用我的」之类的记忆
+- 更新分支的流程、重放与接替（[ADMIN-US-256](ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257](ADMIN-US-257-succeed-reviewed-branch-with-trace.md)）；本故事交付面板，ADMIN-US-256 是变更请求之外第一个使用它的地方
+- 在改动上直接评论、评论定位的呈现、提及多选（[ADMIN-US-263](ADMIN-US-263-single-screen-review-merge-checklist.md)）；本故事不动发表评论的表单与评论锚点
+- 审核一屏布局与合并条件清单（ADMIN-US-263）；送审时自动生成合并预览（[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)）。阶段 4 的变更请求仍是现有布局，生成合并预览仍是单独的一步
+- 「覆盖了主干的更新」等标注（ADMIN-US-257）；本故事只给差异表留出行级标注位
+- 整条记录冲突的手动填写：界面不提供；保留记录后到实体页继续编辑
+- 导出差异、按字段搜索：不在本轮
+- 数组、键值、JSON、二进制字段：数据模式清单本就不允许它们进入空间（`schema.ts` 的 `supportedValueTypes`）
 
 ## 验收标准
 
-| #   | 前置条件                         | 操作                                       | 预期结果                                                                                                 | 状态 |
-| --- | -------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 任一处差异                       | 查看                                       | 按实体显示名、记录标题、字段标签呈现，值按字段类型格式化；不出现记录标识与 JSON；超过 500 条时分页       | ⬜   |
-| 2   | 存在字段冲突                     | 打开冲突处理                               | 每项并排显示共同起点、我的、主干的三个值，可选用我的、用主干的或手动填写；手动填写使用表单同款控件与校验 | ⬜   |
-| 3   | 有多项冲突                       | 点「其余全部用我的」或「其余全部用主干的」 | 剩余项批量填好，仍可逐项修改                                                                             | ⬜   |
-| 4   | 一方删除、另一方修改了同一条记录 | 查看                                       | 以整条记录二选一呈现，并说明对关联记录的影响                                                             | ⬜   |
-| 5   | 已做部分选择                     | 刷新页面                                   | 选择仍在；输入版本变化后提示重新确认                                                                     | ⬜   |
-| 6   | 提交选择后检查不通过             | 查看                                       | 逐条定位到记录与字段并用业务语言给出原因                                                                 | ⬜   |
-| 7   | 三端                             | 运行同一份真实冲突用例                     | 结果一致                                                                                                 | ⬜   |
+| #   | 前置条件                                                                                                                                    | 操作                                                                                                                                         | 预期结果                                                                                                                                                                                                                                                                                                               | 状态 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 一条变更请求的合并预览含 3 个实体的改动，新增、修改、删除都有；其中一条修改只动了 1 个业务字段；另一条变更请求含 600 条新增                 | 分别打开两者的改动                                                                                                                           | 按实体分组，组标题是实体显示名与条数；每条记录以记录标题呈现并标明新增、修改或删除；字段用字段标签。只动 1 个业务字段的那条只列这 1 个字段，修改时间与修改人不算改动。顶部写明新增、修改、删除各几条，与各组之和相等。600 条的那份每页 500 条，写明当前范围与总数，条数按全部计。表内不出现记录标识、字段英文名与 JSON | ⬜   |
+| 2   | 资产、分类、维护记录的一组改动，覆盖文本、数字、日期、关联记录、清空字段与删除记录；另以协作包的项目与里程碑夹具覆盖布尔与枚举字段          | 查看差异表，再查看同一批字段在冲突面板里的三个值                                                                                             | 空值显示「—」，某一方没有这条记录时显示「（不存在）」；布尔显示「是」或「否」，本机存成 0 与 1 时也一样；只记日期的字段只显示日期；数字按字段的格式显示；枚举显示选项文字；关联字段显示对方的记录标题，对方已不存在时写明已删除，不显示标识。同一个值在差异表与冲突面板里写法相同                                      | ⬜   |
+| 3   | 我是分支所有者；合并预览有 4 处字段冲突，字段分别是文本、有范围的数字、日期、关联记录                                                       | 打开冲突处理；第 1 处选「用我的」；第 2 处选「手动填写」，先填一个超出范围的数再改成合法的数；第 3 处手动选一个日期；第 4 处手动选另一条记录 | 每处冲突写明记录标题与字段标签，并排显示共同起点、我的、主干的三个值。手动填写的控件随字段类型变化：文本框、数字框、日期选择、按标题检索的记录选择。超出范围时控件旁写明原因，确认入口停用并指向这一处。4 处都处理后才能确认；确认后合并预览里这 4 个字段的值等于所选与所填。全程不需要输入 JSON                       | ⬜   |
+| 4   | 合并预览有 12 处冲突，我已逐项处理 2 处                                                                                                     | 点「其余全部用主干的」；再把其中 1 处改成「用我的」；确认                                                                                    | 只填上未处理的 10 处，已处理的 2 处不变；面板写明 12 处都已处理；改过的那 1 处以最后一次选择为准；确认后的结果与逐项选择相同。对同一份冲突改点「其余全部用我的」时，同样只填未处理的                                                                                                                                   | ⬜   |
+| 5   | 分别有：我删除了一条分类，主干改了它的名称；主干删除了一条资产，我改了它，且有 2 条维护记录关联到它；双方各自新建了标识相同的一条记录       | 打开冲突处理，逐一查看并选择                                                                                                                 | 三种都以整条记录呈现，不拆成字段：写明哪一方删除、哪一方改了哪些字段（字段标签与改前、改后的值）。选项只有两个：保留记录或删除记录；双方新建时是用我的整条或用主干的整条。没有手动填写。会删掉那条资产的选项旁写明仍有 2 条维护记录关联到它并列出标题。选择后可以确认                                                  | ⬜   |
+| 6   | 6 处冲突已处理 3 处，其中 1 处是手动填写；尚未确认                                                                                          | 刷新页面后重新打开；随后主干又前进一个版本，其中 1 处已处理冲突的主干值变了，再次打开；最后换另一个账号登录同一浏览器                        | 刷新后 3 处选择与所填的值都在。主干变化后面板顶部写明分支或主干已变化：三个值都没变的 2 处保留原选择并标「待重新确认」，主干值变了的那 1 处清空；逐项确认或重选之前不能确认，确认入口写明还差几处。另一个账号看不到这些选择                                                                                            | ⬜   |
+| 7   | 确认选择后生成的合并预览检查不通过：手动填写的名称与另一条记录重复；一条维护记录关联的资产已被删除                                          | 查看检查结果并点其中一条                                                                                                                     | 每条写成记录标题、字段标签加原因，原因是业务语言（名称必须唯一、关联记录不存在）。点击后差异表定位并高亮那条记录的那个字段。不出现记录标识与字段英文名。检查未通过时批准与合并保持停用                                                                                                                                 | ⬜   |
+| 8   | 一名只有审核权的审核者打开有冲突的变更请求，其中 1 处已由作者处理、2 处未处理；另有一名与该分支无关的编辑者；一名有合并权、不是作者的合并者 | 审核者查看冲突；审核者与编辑者各自绕过界面，以有效会话直接发送冲突选择；合并者打开冲突处理                                                   | 审核者看得到 2 处未处理冲突的三个值，以及已处理那 1 处选了什么；没有选择、手动填写与批量入口，并写明分支所有者与有合并权的成员可以处理。两次直接调用都被服务端拒绝，合并预览与变更请求不变。合并者可以处理，面板上分支一侧写作「分支的」而不是「我的」                                                                 | ⬜   |
+| 9   | 三端（Angular / React / Vue），界面语言中文与英文各一遍                                                                                     | 运行同一份真实冲突用例：字段冲突、整条记录冲突、手动填写、批量、刷新后恢复；其中一遍只用键盘完成全部选择                                     | 三端的呈现、选择结果与生成的合并预览一致；只用键盘可以完成，读屏读出记录标题、字段标签、三个值与当前选择；没有未翻译的文字                                                                                                                                                                                             | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -58,17 +74,58 @@ capabilities: []
 
 ## 技术笔记
 
-- 不新增服务端命令，不依赖平台新能力。
+未带前缀的路径相对协作包源码 `rxdb-admin-template/packages/collaboration/src/`；以 `packages/`、`apps/`、`rxdb-admin-template/` 开头的是仓库根路径。
+
+- **不改的部分**。冲突怎么判定、冲突位置的键、服务端命令都不动：`records.ts` 的 `mergeRecords()`、`model.ts` 的 `Conflict` 与 `Resolution`（`{ key, choice: 'source' | 'target' | 'custom', value? }`）、`server/governance.ts` 的 `candidate` 命令与它的授权（`server/access.ts` 的 `managePr()`：有 edit 的作者或有 merge 的成员，AC#8 的负例落在这里）。不新增服务端命令与迁移，不依赖平台新能力。
+- **差异表**（`client/diff-table.ts`）。`diffTable()` 与 `changeTable()` 共用一个按实体分组的渲染：分组与实体顺序沿用 `client/records-view.ts` 的 `readOnlyRecords()`（按数据模式清单的顺序），组内按记录标题排序。每条记录一组行，`data-record-id` 保留给用例与跳转；今天写在 `title` 属性里的记录标识移进默认折叠的技术详情。系统字段用 `schema.ts` 的 `systemFieldOf()` 过滤，只剩系统字段有变化的记录不列出（ADMIN-US-210 AC#1「不把未变化字段算作修改」）。分页是渲染层的切片，每页 500 条记录，统计条数按全部；表头可传入由 ADMIN-US-231 完成，本故事沿用。另加一个可选的行级标注回调（按记录与字段返回标注文字），供 ADMIN-US-257 使用，本故事不产生任何标注。
+- **记录名称**。`records-view.ts` 的 `titleOf()` 在实体没有标题字段时回退到记录标识：改为实体显示名加该记录第一个非空业务字段的值；标识只进技术详情。
+- **取值显示**（`records-view.ts` 的 `cellText()`、`client/labels.ts` 的 `displayValue()`）。补四件事：布尔按落库形态解读（`checks.ts` 已有的 `decodeBoolean()`，0 与 1 也显示成「是」「否」）；日期时间按界面语言的本地格式，只记日期的字段仍取日期部分（`labels.ts` 的 `isDateOnly()`）；枚举显示清单里该选项的显示文字（字段描述 `descriptor.options` 里按枚举值索引的 `label`），没有时显示枚举值本身；关联字段在调用方给的内容里找不到对方时，由调用方提供的查找函数再找一次（变更请求读主干内容，更新分支读本机库），仍找不到显示「（已删除的记录）」。`updatedBy` 这类成员字段进技术详情时用 `client/format.ts` 的 `personName()`。
+- **数值与日期的格式规则以平台为准**。`packages/rxdb-model/src/entity-value.utils.ts` 的 `formatEntityFieldValue(type, value, format)` 按 `descriptor.format` 处理货币、百分比、评分、时长与日期显示模式，平台实体表格的列与表单的只读显示用的就是它。它只从 `@aiao/rxdb-model` 的主入口导出，不在无展示依赖的 `headless` 入口里，协作包今天也不依赖这个包。实现前先确认主入口能在协作包的单测环境加载：能，就把它加为依赖直接复用；不能，就请平台把这个函数加进 `headless` 入口，这期间不在协作包里另写一份规则，数值先按原值显示并把 AC#2 的这一项标有保留。
+- **冲突处理面板**（新增 `client/conflict-view.ts` 与纯逻辑 `client/conflict-plan.ts`）。输入：数据模式清单、`mergeRecords()` 交出的 `Conflict[]`、冲突涉及的记录在三方的内容、两侧的称呼、已有的选择、草稿键、是否只读、按标识找记录标题的函数。输出：`Resolution[]`，以及确认与取消的回调。面板不自己判定冲突，也不发任何请求。用户词与 `choice` 的对应：用我的（或用分支的）是 `source`，用主干的是 `target`，手动填写是 `custom`。更新分支时来源是我的分支、目标是主干，与合并预览同一方向，所以两处的选择含义相同。操作者不是分支所有者时，分支一侧的称呼由调用方传「分支的」。今天那行带版本短标识的「共同起点 B · 来源 S · 目标 T」换成文字说明，标识进技术详情。
+- **手动填写的控件**。按 `schema.ts` 的 `RecordField.descriptor` 选：`string`、`uuid` 用文本框；`number`、`integer` 用数字框（带格式里的最小值、最大值与步长）；`boolean` 用是与否；`date` 用日期或日期时间选择（`isDateOnly()`）；`enum` 用下拉（`descriptor.enum`）；单值关联（`RecordField.target` 有值）用记录选择，候选是分支与主干里该实体的记录，按标题检索，可为空的关联多一个「不关联」。可为空的字段另有「清空」。控件是协作包里的原生 DOM，不引入三端的表单组件（协作包不能依赖三个框架中的任何一个）。
+- **手动填写的校验与取值**。校验用 `checks.ts` 里合并预览检查同一套取值规则（`valueRule()`：日期、布尔先解码，再交平台的 `validateFieldValue()`；今天不导出，改为导出），原因文案用同文件的 `checkMessage()`。因此面板放行的值，服务端的取值检查也放行；唯一与关联这类跨记录规则仍由合并预览的检查裁决（AC#7）。另加一份对照单测：对项目与里程碑夹具（`planning.testing.ts`，含文本、数字、整数、枚举、日期、布尔与关联）每个字段的一组样例值，面板的通过与否和平台表单的 `validateEntityFieldValue()`（`@aiao/rxdb-model`，开发依赖）一致。写进 `Resolution.value` 的是落库形态：日期写 ISO 时刻文本；布尔沿用这个字段在三方取值里的形态（数字或 JSON 布尔）；清空写 `null`。`client/resolution-input.ts` 的 `readResolution()` 改为从控件状态生成选择，`JSON.parse` 的分支与词条「JSON 格式错误」「自定义结果（JSON 值）」删除。
+- **整条记录的冲突**。`Conflict.field === null`（键是 `记录标识/$record`）。由三方是否存在判定是哪一种：共同起点有、一侧没有，是那一侧删除；共同起点没有、两侧都有，是双方新建；实体不一致按双方新建处理。两个选项对应 `source` 与 `target`。服务端仍接受整行的 `custom` 与表示删除的 `null`（`records.ts` 的 `resolve()`），界面不提供。关联影响：在调用方给的内容里找单值关联指向这条记录的记录，列至多 5 条标题与总数。
+- **批量**。只作用于还没有选择的冲突，不覆盖已有选择；整条记录的冲突也在其列。
+- **选择草稿**。今天的保留靠 `client/mount.ts` 在协作页根元素上监听 `input` 与 `change`（`FormDrafts.remember`）；`elements.ts` 的 `modal()` 把对话框挂到 `document.body`，面板放进对话框后收不到这些事件，所以面板自己读写草稿。存储仍用 `sessionStorage`：刷新保留，关闭标签页即清。不放 `localStorage`：手动填写的是业务值，本机记录（`client/task-ledger.ts`）不存任何记录取值的约定不破。键是 用户 × 空间 × 场景（变更请求标识或分支标识）；值里记每处冲突的键、三个值的规范化文本（`records.ts` 的 `canonical()`）与选择。重开时逐项比对三个值：都相同就带出，其中三方版本有过变化的标「待重新确认」；有不同就丢弃这一处。退出账号时删除该用户的草稿。重新确认只在客户端把关：服务端按位置应用选择，只有选择指向的位置已不再冲突时才以 `stale`（冲突位置已变化）拒绝，面板收到后重读三方内容并走同一条重新确认的路；生成出来的合并预览不可变，审核者批准的是它的结果。
+- **检查定位**。`pr-view.ts` 的 `checks()` 用 `titleOf()` 与 `fieldText()` 渲染 `Check.recordId` 与 `Check.field`，每条是一个按钮，点击后切到改动并滚到对应的记录与字段行；`recordPicker()` 的选项去掉拼在名称后面的标识。
+- **只读呈现**。今天 `changes()` 只对能管理变更请求的人渲染 `previewControls()`。改为所有有查看权的成员都渲染面板，无权改值时传只读：未处理的冲突取当前合并预览的 `conflicts`（带三方取值），已处理的取 `resolutions`（位置、选择与手动填写的值）。
+- **接入点**。`pr-view.ts` 的 `previewControls()`（冲突卡片换成面板）、`sourceChanges()` 与 `candidateContent()`（差异表）、`checks()`、`recordPicker()`；`client/history-view.ts` 调用的 `changeTable()` 自动得到新呈现；ADMIN-US-229 的确认条与 ADMIN-US-231 的清单用的是同一个 `changeTable()`。`valueText()` 此后只剩评论锚点一处使用（`anchoredVersion()`），随 ADMIN-US-263 下线。旧的冲突处理词条（「采用来源」「保留目标」「自定义」等）随面板替换，不再被引用的从 `messages.ts` 移除。
+- **三端对称**。差异表与面板是协作包里的一份原生 DOM，三端不各写一份；对话框用 `elements.ts` 的 `modal()`。停用的入口用 `aria-disabled` 加原因（ADMIN-US-232 给 `elements.ts` 的 `button()` 补的写法），不用原生 `disabled`。testid：差异表 `diff-table`、`diff-entity`（带 `data-entity`）、`diff-record`（带 `data-record-id`、`data-change-kind`）、`diff-page`；面板 `conflict-panel`、`conflict-item`（带 `data-conflict-key`，`data-conflict-state` 取 `open`、`resolved`、`recheck`）、`conflict-use-source`、`conflict-use-target`、`conflict-custom`、`conflict-custom-input`、`conflict-rest-source`、`conflict-rest-target`、`conflict-progress`、`conflict-confirm`；登记进 ADMIN-US-227 的契约。文案进 `messages.ts` 的词条目录。
+- **用例**。浏览器层在团队空间里只有资产、分类、维护记录三个实体（`rxdb-admin-template/schema/collaboration-schema.json`），没有布尔与枚举字段；这两种类型在组件层用 `planning.testing.ts` 的夹具验收（AC#2）。ADMIN-US-225 的非零冲突基线用例改定位、不删除；新用例放它建立的 `rxdb-admin-template/packages/collaboration/e2e/shell/`。
 
 ## 实现文件
 
-- `rxdb-admin-template/packages/collaboration/src/client/pr-view.ts`
-- `rxdb-admin-template/packages/collaboration/src/client/resolution-input.ts`
+- `rxdb-admin-template/packages/collaboration/src/client/diff-table.ts` —— 按实体分组、过滤系统字段、分页、统计条数、行级标注回调；记录标识移出悬停提示
+- `rxdb-admin-template/packages/collaboration/src/client/records-view.ts` —— `cellText()` 补布尔、日期时间、枚举、数值格式与关联查找；`titleOf()` 不再回退到记录标识
+- `rxdb-admin-template/packages/collaboration/src/client/labels.ts` —— `displayValue()` 的取值显示规则：落库形态的布尔、日期时间、枚举选项文字
+- `rxdb-admin-template/packages/collaboration/src/client/conflict-view.ts`（新增）—— 冲突处理面板的原生 DOM：三值对比、三种处理、批量、整条记录的冲突、只读呈现
+- `rxdb-admin-template/packages/collaboration/src/client/conflict-plan.ts`（新增）—— 纯逻辑：冲突分类、选择与草稿的比对、关联影响、是否可确认
+- `rxdb-admin-template/packages/collaboration/src/client/resolution-input.ts` —— `readResolution()` 改为由控件状态生成选择，删除 JSON 解析
+- `rxdb-admin-template/packages/collaboration/src/client/pr-view.ts` —— `previewControls()` 换成面板；`checks()`、`recordPicker()` 去掉标识；只读成员也能看到冲突
+- `rxdb-admin-template/packages/collaboration/src/client/history-view.ts` —— 版本改动沿用新的差异表，核对分组后的布局
+- `rxdb-admin-template/packages/collaboration/src/client/form-drafts.ts` —— 冲突选择不再经这里保留，相关的键与用例移走
+- `rxdb-admin-template/packages/collaboration/src/checks.ts` —— 导出取值规则 `valueRule()`，供面板的即时校验使用
+- `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 面板、差异表与检查定位的词条；移除旧的冲突处理词条
+- `rxdb-admin-template/packages/collaboration/src/client/diff-table.spec.ts`（新增）—— 分组、系统字段、分页、条数
+- `rxdb-admin-template/packages/collaboration/src/client/records-view.spec.ts` —— 各类型取值的显示，含 0 与 1 的布尔
+- `rxdb-admin-template/packages/collaboration/src/client/conflict-view.spec.ts`（新增）—— 用项目与里程碑夹具覆盖各类型控件、校验、批量、整条记录冲突与只读
+- `rxdb-admin-template/packages/collaboration/src/client/conflict-plan.spec.ts`（新增）—— 草稿比对与重新确认、与平台表单校验的对照
+- `rxdb-admin-template/packages/collaboration/src/client/resolution-input.spec.ts` —— 改为按控件状态的用例
+- `rxdb-admin-template/packages/collaboration/src/client/pr-view.spec.ts` —— 冲突处理、检查定位与只读呈现的用例改到新面板
+- `rxdb-admin-template/packages/collaboration/e2e/shell/conflict-resolution.spec.ts`（新增）—— 三端同一份真实冲突用例；目录由 ADMIN-US-225 建立
 
 ## References
 
 - [同步、空间与分支体验重做：方案与实施计划](../../plans/sync-workbench-redesign-tasks.md)
-- [协作共享契约](../../collaboration-contract.md)
+- [协作共享契约](../../collaboration-contract.md#下一版规则)：C04（冲突选择与合并预览，保持不变的部分）、C07（同字段冲突的定义）
+- [决策 D-14～D-24](../../decisions.md#d-14单一数据通道)：D-20
+- [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)
 - 前置：[ADMIN-US-210 数据差异展示与合并前检查](ADMIN-US-210-diff-checks.md)
 - 前置：[ADMIN-US-211 三方冲突检测与合并预览](ADMIN-US-211-three-way-conflict-preview.md)
-- 前置：[ADMIN-US-225 三端全栈验收基座、角色预置账号与旧验收证据连续性](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
+- 前置：[ADMIN-US-225 三端全栈验收基座、角色预置账号与旧验收证据连续性](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)（非零冲突基线用例）
+- 同批：[ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](ADMIN-US-256-update-branch-local-or-unreviewed.md)
+- 使用本故事的差异表：[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)、[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)、[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](ADMIN-US-253-branch-management.md)、[ADMIN-US-254 团队分支：看见同事在改什么，并能移交](ADMIN-US-254-team-branches-transfer.md)、[ADMIN-US-258 版本历史、对比与恢复](ADMIN-US-258-version-history-compare-restore.md)
+- 使用本故事的冲突面板：[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-257 接替已送审的分支并留痕](ADMIN-US-257-succeed-reviewed-branch-with-trace.md)
+- 在本故事之上：[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)、[ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](ADMIN-US-263-single-screen-review-merge-checklist.md)
+- 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（testid 契约）、[ADMIN-US-228 术语一次切换与协作用例迁移](ADMIN-US-228-terminology-switch-e2e-migration.md)、[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)（停用原因的写法）
+- 相关旧故事：[ADMIN-US-208 数据 PR 讨论、评论与变更定位](ADMIN-US-208-data-pr-discussion-comments.md)（评论锚点不在本故事）

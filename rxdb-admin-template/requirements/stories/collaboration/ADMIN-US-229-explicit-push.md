@@ -32,96 +32,155 @@ capabilities: [rxdb:US-306, rxdb:US-319]
 
 ### In Scope
 
-- 推送前的确认条：按实体分组的记录清单、字段改前→改后、可改的说明、「本空间有查看权的成员都能看到」的提示；行数等于 ↑N
-- 确认后把当前分支的修改存成一个版本并上传到云端同一条分支；结果提示写明推了几项、到哪条分支、主干未变
-- 第一次推送时登记分支，起点为本机分支的起点；登记与首批上传一次完成，可重试
+- 推送前的确认条：按实体分组的记录清单（记录显示名，新增、修改或删除，字段改前→改后）、可改的说明、「本空间有查看权的成员都能看到」的提示；行数等于 ↑N；可以取消
+- 确认后把当前分支的修改存成一个版本并上传到云端同一条分支；结果提示写明推了几项、到哪条分支、主干未变，以及下一步
+- 第一次推送时登记分支，起点为本机分支的起点；登记与首批上传在一次请求里完成，可重试
 - 不该推送时不推送：有未保存输入、没有修改、离线、没有编辑权
 - 失败不丢数据：本机写入失败不留半个版本；上传超时或被拒后，修改与已存成的版本保留，重试不产生重复版本
-- 超过单个版本上限时分批推送并显示进度，可中断续做
-- 同一空间多个标签页同时推送只生效一次
+- 超过单个版本上限时分批推送并显示进度，可中断续传
 - 旧「同步」「确认同步过期提交」「拉取远端版本」按钮与任务状态条的版本信息行下线
 
 ### Out of Scope
 
 - 直接推送空间里推送即进入主干（[ADMIN-US-261](ADMIN-US-261-direct-push-to-main.md)）；本故事里任何空间的推送都只到分支，主干不变
-- 送审与请求合并（[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)）；阶段 1 沿用现有的变更请求创建入口
-- 分叉、结果不确定、会话过期的处置与「需要处理」条目（[ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)）；本故事只保证被拒后不覆盖、不丢，并保留现有「另存为新分支」入口
+- 送审与请求合并（[ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)）；阶段 1 沿用上下文区里现有的变更请求创建入口
+- 分叉、结果不确定、会话过期的「需要处理」条目，分叉后该分支的推送停用，以及「放弃本机修改并跟上」（[ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)）；本故事只保证被拒后不覆盖、不丢，并指向阶段 1 保留的「另存为新分支…」
+- 同一空间多个标签页同时推送只生效一次、推送期间其他标签页仍可保存（ADMIN-US-250 AC#4）；本故事的推送在它的推送段里执行
 - 离线保存与离线新建分支（[ADMIN-US-252](ADMIN-US-252-offline-start.md)）
 - 同步中心里的待推送清单、「放弃修改」与「上次未完成上传的版本」（[ADMIN-US-231](ADMIN-US-231-sync-center.md)）
 - 已合并分支上后续修改的去向（[ADMIN-US-235](ADMIN-US-235-after-merge-local-landing.md)）
 - 顶栏按钮与徽标的呈现、停用原因表、轮次号（ADMIN-US-227）；分支的命名与芯片（ADMIN-US-249）
-- 拉取（ADMIN-US-230）
+- 拉取，以及芯片上落后数的来源（ADMIN-US-230）
 - 勾选式部分推送：不在本轮，平台没有选择性提交
 - 自动推送、联网恢复后自动补传：不做（D-15）
 
 ### 前置的平台能力
 
-- 已有并直接使用：`workingTree.status()`、`diff()`、`commit()`（[US-306](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)）；`exportCommits()`（[US-319](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)）；`discard()` 连同业务表回退（[US-320](../../../../requirements/stories/collaboration/US-320-discard-restore-projection.md)，只用于超限分批）。
+- 已有并直接使用：`workingTree.status()`、`diff()`、`commit()`（[US-306](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)）；`exportCommits()`（[US-319](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)）；`discard()` 连同业务表回退（[US-320](../../../../requirements/stories/collaboration/US-320-discard-restore-projection.md)，只用于超限分批）。团队库交给协作包的子集 `TeamWorkingTree` 今天不含 `diff()`，由 ADMIN-US-227 补入。
 - 缺口「选择性提交或超限拆分」：由 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 在根需求立项。平台交付前按技术笔记「超限分批」的做法，不等平台。
 
 ## 验收标准
 
-| #   | 前置条件                                                                               | 操作                                                                                                           | 预期结果                                                                                                                                                                                                                                                                    | 状态 |
-| --- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 在线，有编辑权；当前分支有 3 条已保存的修改（新增、修改、删除各 1 条，分属 2 个实体）  | 点顶栏「推送 ↑3」，随后点取消                                                                                  | 确认条按实体分组列出 3 条记录，每条标明新增、修改或删除，可展开看字段改前→改后；说明框预填自动摘要且可改；写明推送到哪条分支、本空间有查看权的成员都能看到；行数等于徽标数。取消后不产生版本、不发请求，↑3 不变                                                             | ⬜   |
-| 2   | 确认条已打开，说明改为「调整报价」                                                     | 点确认                                                                                                         | 3 条修改存成 1 个版本并上传到同一条分支；提示「已推送 3 项到分支某某，主干未变」；↑ 归零，分支状态变为已推送，轮次号加一。云端该分支多出 1 个版本，作者是我、说明是「调整报价」；另一账号看到的主干数据与 ↓N 不变；我在第二台设备拉取后得到同一个版本，标识、作者、说明一致 | ⬜   |
-| 3   | 推送已确认，上传尚未完成                                                               | 在本页再保存 1 条修改；同时在同一账号的另一个标签页对同一条分支点推送                                          | 确认条列出的 3 项照常推送，已推送版本的标识与内容不变；新保存的 1 条仍计入 ↑1，下次推送生成新的版本。另一个标签页显示推送进行中、不重复发起；云端该分支只多出 1 个版本，不出现分叉提示，两个标签页的 ↑N 一致                                                                | ⬜   |
-| 4   | 分支仅在此设备、从未推送；本机主干落后云端 2 个版本                                    | 点推送并确认；登记的回应丢失后再推送一次                                                                       | 分支在云端登记，起点是本机分支的起点而不是当时的主干头；修改上传成功，芯片显示落后 2。重试后云端仍只有这一条分支、一个版本，本机显示已推送                                                                                                                                  | ⬜   |
-| 5   | 分别处于：表单有未保存输入；当前分支没有任何修改；设备离线                             | 点推送                                                                                                         | 未保存输入：被拦下并把焦点移到该表单，保存或取消后才能推送。没有修改：入口停用并写明没有可推送的修改，不产生空版本、不发请求。离线：入口停用并写明原因，不存版本、不排队；联网后 ↑N 不变，也不自动推送                                                                      | ⬜   |
-| 6   | 分别注入：生成版本时本机写入失败；上传超时或回应丢失；上传被服务端拒绝                 | 查看结果，然后再点推送（含刷新页面之后）                                                                       | 本机写入失败：不产生半个版本，修改原样保留，↑N 不变。超时或回应丢失：修改不丢，↑N 不变并提示结果未确认；重试送出的是同一个版本，云端只多出 1 个版本，标识与第一次相同。被拒：云端与本机内容都不变，提示写明原因；同一版本标识配不同内容的请求被服务端拒绝                   | ⬜   |
-| 7   | 修改超过单个版本上限（10000 条记录或 4 MiB；用例可注入较小的上限）                     | 点推送并确认；在第 2 批上传前断网，联网后再点推送                                                              | 确认条写明将分几批推送；逐批存成版本并上传，显示当前是第几批、共几批。断网后已上传的批次不重复上传，未上传的修改仍计入 ↑N、内容不变；再次推送从未完成的批次继续，全部完成后各批记录合起来与确认条清单相同                                                                   | ⬜   |
-| 8   | 只读成员或审核者（没有编辑权）的有效会话；另有一名编辑者与一条属于其他成员的已推送分支 | 查看推送入口；没有编辑权的账号绕过界面直接发送登记分支与上传版本的命令；编辑者直接向其他成员的那条分支上传版本 | 入口停用并写明没有编辑权。三次直接调用都被服务端拒绝；云端没有新分支、没有新版本，其他成员的分支与主干不变                                                                                                                                                                  | ⬜   |
-| 9   | 三端（Angular / React / Vue）                                                          | 运行同一份推送用例                                                                                             | 结果一致；三端界面都不再出现旧的「同步」「拉取远端版本」按钮与过期上传的单独确认按钮                                                                                                                                                                                        | ⬜   |
+| #   | 前置条件                                                                                 | 操作                                                                                                                                                                                                             | 预期结果                                                                                                                                                                                                                                                                                                                                                                                      | 状态 |
+| --- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | 在线，有编辑权；当前分支有 3 条已保存的修改（新增、修改、删除各 1 条，分属 2 个实体）    | 点顶栏「推送 ↑3」；展开其中一条；随后点取消                                                                                                                                                                      | 确认条按实体分组列出 3 条记录，一条记录一行，写明记录显示名与新增、修改或删除，展开后是字段标签与改前→改后；说明框预填自动摘要且可改；写明推送到哪条分支、本空间有查看权的成员都能看到；行数等于徽标数。取消后不产生版本、不发请求，↑3 与轮次号不变                                                                                                                                           | ⬜   |
+| 2   | 确认条已打开，说明改为「调整报价」；这条分支没有进行中的变更请求                         | 点确认                                                                                                                                                                                                           | 3 条修改存成 1 个版本并上传到同一条分支；结果提示写明「已推送 3 项到分支某某，主干未变」，并写明下一步是创建变更请求；↑ 归零，芯片上的分支状态为已推送，轮次号加一。云端这条分支多出 1 个版本，作者是我、说明是「调整报价」；另一账号看到的主干数据不变，它的 ↓N 不因此增加；我在第二台设备取回这条分支后得到同一个版本，标识、作者、说明一致                                                 | ⬜   |
+| 3   | 推送已确认，上传尚未完成（用例把上传时间延长）                                           | 在本页再保存 1 条修改；等推送完成后再点推送并确认                                                                                                                                                                | 确认条列出的 3 项照常推送，已推送版本的标识与内容不变；新保存的 1 条不在这次推送里，完成后顶栏为 ↑1，不显示全部已推送。第二次的确认条只列这 1 条，确认后生成新的版本，云端这条分支共 2 个版本                                                                                                                                                                                                 | ⬜   |
+| 4   | 分支仅在此设备、从未推送；云端主干在它建立之后前进了 2 个版本，本机尚未拉取              | 点推送并确认；另做一次，注入「登记与上传的回应丢失」后再点推送                                                                                                                                                   | 推送不因本机落后被拒：分支在云端登记，起点是本机建分支时的主干版本，不是当时的主干头；修改上传成功，芯片显示已推送与落后 2。回应丢失的那次：再次推送后云端仍只有这一条分支、1 个版本，本机显示已推送                                                                                                                                                                                          | ⬜   |
+| 5   | 分别处于：表单有未保存输入；当前分支没有任何修改；设备离线                               | 点推送（入口停用时聚焦后按回车）                                                                                                                                                                                 | 未保存输入：确认条不打开，焦点移到该表单，保存或取消后才能推送。没有修改：入口停用并写明没有可推送的修改，不产生空版本、不发请求。离线：入口停用并写明原因，不存版本、不排队；联网后 ↑N 不变，也不自动推送                                                                                                                                                                                    | ⬜   |
+| 6   | 分别注入：生成版本时本机写入失败；上传超时或回应丢失；云端这条分支已被我的另一台设备推进 | 点推送并确认，查看结果；前两种随后再点一次推送，其中一次在刷新页面之后                                                                                                                                           | 本机写入失败：不产生半个版本，修改原样保留，↑N 不变，提示写明没有推送成功。超时或回应丢失：修改不丢，↑N 不变，提示写明结果未确认、可以再推一次；再次推送送出的是同一个版本，云端只多出 1 个版本，标识与第一次生成的相同。云端已被推进：被服务端拒绝，云端已有的版本、本机的版本与修改都保留，↑N 不变，不显示已推送；提示写明这条分支在另一台设备上有新版本，并指向上下文区的「另存为新分支…」 | ⬜   |
+| 7   | 修改超过单个版本上限（10000 条记录或 4 MiB；用例注入较小的上限，使修改需要分 3 批）      | 点推送并确认；在第 2 批上传前断网，联网后再点推送                                                                                                                                                                | 确认条写明将分 3 批推送。确认后本机先把修改拆成 3 个版本，期间实体页被遮罩并写明原因，拆完后列表数据与拆分前相同；随后逐批上传并显示第几批、共几批。断网后已上传的批次不重复上传，未上传的修改仍计入 ↑N、内容不变；再次推送从未上传的批次继续，全部完成后云端这条分支多出 3 个版本，各批记录合起来与确认条清单相同                                                                            | ⬜   |
+| 8   | 只读成员与审核者（都没有编辑权）的有效会话；一名编辑者，另有一条属于其他成员的已推送分支 | 没有编辑权的账号查看推送入口，再绕过界面直接发送带登记信息的上传命令；编辑者绕过界面分别发送三条命令：向其他成员的那条分支上传版本、以不在主干历史上的版本为起点登记分支、用已上传过的版本标识配不同内容再次上传 | 入口停用并写明没有编辑权。每一次直接调用都被服务端拒绝并返回各自的原因；云端没有新分支、没有新版本，其他成员的分支与主干不变                                                                                                                                                                                                                                                                  | ⬜   |
+| 9   | 三端（Angular / React / Vue）                                                            | 以三个应用为目标运行同一份推送用例                                                                                                                                                                               | 结果一致；确认条与结果提示的文案、testid 相同；三端界面都不再出现旧的「同步」「拉取远端版本」按钮、过期上传的单独确认按钮与版本信息行                                                                                                                                                                                                                                                         | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
 
+## 交付阶段
+
+1. 步骤一，服务端：上传命令带登记信息、起点核对、幂等与越权拒绝。不改客户端，现有用例照常通过。对应 AC#4 与 AC#8 的服务端部分。
+2. 步骤二，客户端主流程：确认条、推送命令迁入内核、离线与没有修改时不存版本、失败与重试、超限预检（超限时在存成版本之前拦下并写明原因，不拆分）、旧按钮下线。对应 AC#1～AC#6、AC#8 的界面部分与 AC#9。计划里阶段 1 的出口演示用到这一步为止。
+3. 步骤三，超限分批：本机拆分、逐批上传与续传。对应 AC#7，并把分批用例补进 AC#9 的三端用例。开工前先完成技术笔记「需要先验证的假设」。
+
+三步可以分开合入；全部 AC 通过后故事才标 Done。
+
 ## 技术笔记
 
-未带前缀的路径相对协作包源码 `rxdb-admin-template/packages/collaboration/src/`；以 `packages/`、`apps/`、`rxdb-admin-template/` 开头的是仓库根路径。
+未带前缀的路径相对协作包源码 `rxdb-admin-template/packages/collaboration/src/`；以 `packages/`、`apps/`、`rxdb-admin-template/` 开头的是仓库根路径。服务端代码里分支仍叫 task。
 
-- **↑N 与确认条清单同源（C07）**：范围是当前分支的工作树条目，加上已存成版本、云端尚未确认的版本里的变更，按「实体 + 记录标识」去重。工作树对同一条记录只保留一个条目（平台 `rxdb_working_tree_entry` 的唯一约束），所以条目数就是记录数：数量取 `workingTree.status().entryCount`，明细取 `workingTree.diff()`（`WorkingTreeDiffEntry` 的 `operation`、`patch`、`inversePatch` 即操作、改后、改前）；未确认的版本取 `workingTree.exportCommits({ afterCommitId })`，参数是本机记录里云端已确认的分支头（`client/task-ledger.ts` 的 `TaskEntry.remoteHead`）。计数由 ADMIN-US-227 的内核给出，确认条必须用同一次读取的结果渲染。
-- 平台不做值级归零：把字段改回原值的记录仍是一个条目（`packages/rxdb-plugin-working-tree/src/working-tree/write-entry.ts` 的折叠规则 4）。徽标与清单都算它，确认条里照列并标明没有字段差异，保证行数等于徽标数。
-- **确认条看到的就是推出去的**：打开确认条时记下 `status()` 的三个捕获位，确认时用它们调用 `commit()`。捕获位对不上（期间别的标签页保存过）时重读清单、让用户重新确认。今天 `client/team-tasks.ts` 的 `commit()` 在捕获位冲突时自动重读并重试 3 次，会把没看过的修改一起提交，这一行为要改。
-- **推送的步骤**（现 `client/controller.ts` 的 `sync()` 与 `upload()`，迁入 ADMIN-US-227 的内核命令）：
-  1. 检查未保存输入（现 `assertSaved()`）。今天只有布尔值 `unsavedInput`；「把焦点移到该表单」要求实体页报告未保存输入时一并交出可聚焦的句柄，由 ADMIN-US-238 的实体页提供。
-  2. 离线或 ↑0 直接返回，不调用 `commit()`。今天 `upload()` 先 `commit()` 再判断离线并提示「已形成提交，联网验证后可同步」，这条路径删除。
-  3. 取 ADMIN-US-250 的跨标签页锁（按空间）。两个标签页共用同一个团队库与同一份本机记录（`client/task-ledger.ts`，存在 `localStorage`，后写者为准）；不加锁时第二个标签页会用旧的 `expectedHead` 再发一次上传，被 `server/tasks.ts` 的 `upload()` 判成分叉。推送期间只挡其他标签页的推送、拉取与切换分支，不起遮罩、不挡保存（AC#3 要求上传期间仍可保存）；这与拉取时连保存一起挡住不同，锁要分这两种占用方式。
-  4. `commit()` 的说明改用确认条里的文字（今天固定为任务名）。说明不能为空（数据库约束 `commits_message_present`），上限 10000 字符（`commit.ts` 的 `assertProductRules()`）；用户清空时落回自动摘要。自动摘要按实体汇总新增、修改、删除的条数。
-  5. 分支未登记时带上登记信息；`TeamTasks.nextUpload()` 取批（每次请求最多 100 个版本、4 MiB）、发送、`acknowledge()`，逻辑沿用。
-  6. 成功后调用 `versionManager.resetSessionState()` 清撤销栈（D-16），重算计数，轮次号加一。
+**↑N 与确认条清单同源（C07）**
+
+- 范围是当前分支的工作树条目，加上已存成版本、云端尚未确认的版本里的变更，按「实体 + 记录标识」折成一条记录一行。工作树对同一条记录只保留一个条目（平台 `rxdb_working_tree_entry` 在「分支 + 命名空间 + 实体 + 记录标识」上的唯一索引），所以没有未确认版本时行数就是 `workingTree.status().entryCount`。
+- 明细取 `workingTree.diff()`（`WorkingTreeDiffEntry` 的 `operation`、`patch`、`inversePatch` 即操作、改后、改前）；未确认的版本取 `workingTree.exportCommits({ afterCommitId })`，参数是本机记录里云端已确认的分支头（`client/task-ledger.ts` 的 `TaskEntry.remoteHead`）。
+- 折叠函数（两路变更 → 一条记录一行，带操作、改前、改后）由本故事交付，放在 ADMIN-US-227 的内核里；内核的 ↑N 取它的行数，确认条、ADMIN-US-231 的待推送清单与 ADMIN-US-234 的导出用同一次读取的结果渲染。
+- 平台不做值级归零：把字段改回原值的记录仍是一个条目（`packages/rxdb-plugin-working-tree/src/working-tree/write-entry.ts` 的折叠规则 4）。徽标与清单都算它，确认条里照列并标明没有字段差异，保证行数等于徽标数。未确认版本里新增、工作树里又删除的记录同样占一行。
+
+**确认条看到的就是推出去的**
+
+- 打开确认条时记下 `status()` 的三个捕获位，确认时用它们调用 `commit()`。捕获位对不上（期间别的标签页保存过）时重读清单、让用户重新确认。今天 `client/team-tasks.ts` 的 `commit()` 在捕获位冲突时自动重读并重试 3 次，会把没看过的修改一起存进版本，这一行为要改。
+- 确认条是 `client/elements.ts` 的 `modal()`（原生 `dialog` 的 `showModal()`），打开期间本页不能保存。打开与取消都不算一轮（ADMIN-US-227 的轮次规则）。
+
+**推送的步骤**（现 `client/controller.ts` 的 `sync()` 与 `upload()`，迁入 ADMIN-US-227 的内核命令）
+
+1. 检查未保存输入（现 `assertSaved()`）。被拦下时调用 ADMIN-US-238 的实体页登记的定位函数，把焦点移回打开着的表单；今天只有布尔值 `unsavedInput`。
+2. 离线或 ↑0 直接返回，不调用 `commit()`。今天 `upload()` 先 `commit()` 再判断离线并提示「已形成提交，联网验证后可同步」，这条路径删除。
+3. 进入 ADMIN-US-250 的推送段：其他标签页的推送、拉取与切换分支被挡住，保存不挡，不起遮罩；拿不到锁时按停用原因 `running` 拒绝，不排队。两个标签页共用同一个团队库与同一份本机记录（`client/task-ledger.ts`，存在 `localStorage`，后写者为准）；没有这道锁，第二个标签页会用旧的 `expectedHead` 再发一次上传，被 `server/tasks.ts` 的 `upload()` 判成分叉。
+4. 超限预检（见「超限分批」），再 `commit()`。说明改用确认条里的文字（今天固定为任务名）。说明不能为空（数据库约束 `commits_message_present`），上限 10000 字符（`commit.ts` 的 `assertProductRules()`）；用户清空时落回自动摘要。自动摘要按实体汇总新增、修改、删除的条数。
+5. 分支未登记时带上登记信息；`TeamTasks.nextUpload()` 取批（每次请求最多 100 个版本、4 MiB）、发送、`acknowledge()`，逻辑沿用。
+6. 成功后调用 `versionManager.resetSessionState()` 清撤销栈（D-16），重算计数，轮次号加一，给出结果提示。
+
 - 已存成、上次没传完的版本：再次推送先重试它，再处理新的工作树条目。它的说明已随版本固定，确认条里只读。超过自动重试期限的未完成上传（`uploadExpired()` 与 `sync(true)`，对应保留的 ADMIN-US-218 AC#5）逻辑不变，入口从「确认同步过期提交」按钮改为确认条里的一行确认。
-- **服务端：登记起点放宽**。今天 `server/tasks.ts` 的 `task` 命令执行 `expected(state.head, command.expectedHead)` 并写 `base: state.head`。改为登记时声明起点，服务端核对它在主干第一父链上（含主干根），不在链上即拒绝（沿用现有错误码 `ancestry`）。`task` 命令今天不锁主干引用、不预加载（`server/scope.ts` 的 `gatherers.task`，`server/plan.ts` 没有对应的声明）：需要对主干引用加共享锁，并新增一种预加载，用 `CommitStore.path()` 从主干头走到起点、看 `reached`。上传时推导父内容的 `derive.ts` 的 `taskRecordsAt()` 已支持起点早于主干头（`revertShared()` 沿第一父从主干头回退到起点），不用改。任务表已有 `base` 列，本故事不需要新迁移。
-- **服务端：登记与首批上传一次完成**。上传命令可带登记信息（分支标识、名称、起点）：分支不存在时在同一事务里登记，再按 `acceptChain()` 接受版本链；分支已存在且所有者、起点与声明一致时按普通上传处理；不一致即拒绝。分支标识由本机在分支建立时生成并写进本机记录（ADMIN-US-249），重试用同一个标识与同一个幂等键。今天换一个幂等键重发 `task` 命令会得到 `exists`，满足不了 AC#4。
-- 上传的其余校验不变，AC#8 的负例落在这些校验上：只有所有者且有 edit（`server/access.ts` 的 `editTask()`）、父链连续、新版本作者是调用者、内容指纹复算、前像核对、同标识不同内容拒绝。起点离主干头越远，回退经过的主干版本越多，成本上限在 ADMIN-US-248 复测。
-- **超限分批**（平台缺口「选择性提交或超限拆分」）：必须在 `commit()` 之前预检条目数与按交换记录序列化后的字节数，版本一旦存成就不可拆。超限时：`diff()` 读出全部条目，写进本机持久存储并确认能读回（体积可能超过 4 MiB，不放 `localStorage`）；`discard()` 把工作树与业务表退回分支头；按批重放（被引用的实体在前，顺序沿用 `client/import-anonymous.ts` 的 `importOrder()`）；每批 `commit()` 并上传；全部完成后删除导出件。中断后重开应用，发现未完成的导出件即续做。`client/team-database.ts` 的 `writeRecords()` 今天只会按给定标识新增，重放还需要按字段修改与删除，这个写入口与 ADMIN-US-230 的自动带入共用。
-- 需在 ADMIN-US-226 验证：放弃后按批重放得到的业务行与放弃前逐字一致（含删除与修改交叉、关联记录的写入顺序），且在导出、放弃、重放任一步中断后都能续做。ADMIN-US-226 现有的清单只覆盖「在新起点上重放」，没有列出本项。
-- 分叉的出路在阶段 1 不能断：推送被判分叉（`diverged`）时，结果提示上保留现有的「另存为新分支」动作（`client/controller.ts` 的 `fork()`，服务端 `fork` 命令不变）。ADMIN-US-232 交付后改由「需要处理」承载。
-- **三端对称**：确认条与结果提示是协作包里的一份原生 DOM，由 ADMIN-US-227 的顶栏同步组打开，三端不各写一份。字段差异表复用 `client/diff-table.ts` 的 `changeTable()`（工作树条目与版本变更同为九列），弹层用 `client/elements.ts` 的 `modal()`。推送按钮与徽标沿用 dev-rxdb-supabase 的 testid `sync-push`、`sync-pushable-count`（`apps/dev-rxdb-supabase/src/app/app-header.ts`）；确认条自身的 testid 登记进 ADMIN-US-227 的契约。文案进 `messages.ts` 的词条目录。
-- 用例迁移：`rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` 里点「同步」的用例（主流程、离线、未保存输入、跨设备分叉）按 ADMIN-US-228 的迁移清单改到顶栏推送。
+- 结果提示的下一步：这条分支没有进行中的变更请求时，写明下一步是创建变更请求（上下文区的现有入口，由 ADMIN-US-238 在阶段 1 保留，ADMIN-US-262 接替）；已有时写明变更请求已指向新版本、合并预览需要重新生成（今天 `server/tasks.ts` 的 `upload()` 会清空该分支变更请求的合并预览）。
+
+**服务端：登记并入上传命令**
+
+- `model.ts` 的 `Command` 里 `upload` 增加登记信息：分支名称与起点版本标识（分支标识沿用 `taskId`），不登记时为 null。`server/input.ts` 的 `shapes.upload` 增加对应规则（名称用 `label`，起点用 `id`）；`parseCommand()` 要求字段恰好齐全、不接受多余属性，现有可缺省的字段都写成「可为 null」（如 `nullableId`），登记信息照此处理。客户端 `client/task-ledger.ts` 的 `uploadCommand()` 同步带上这个字段。
+- `server/tasks.ts` 的 `taskPlan()` 今天用 `taskFor()` 取分支，不存在即 `not_found`。改为：分支不存在且带登记信息时，先 `authorize(state, user, 'edit')`，再以声明的起点同时作为父内容的 `base` 与 `head`，并声明一项新事实「起点是否在主干第一父链上」。
+- `upload()`：分支不存在时要求带登记信息，核对上述事实（不在链上以现有错误码 `ancestry` 拒绝），写入分支行（所有者为调用者，起点与头都是声明的起点），之后走现有流程。分支已存在且带登记信息时，所有者必须是调用者（`server/access.ts` 的 `editTask()`）、起点必须与声明一致，否则拒绝；之后与普通上传相同，`expectedHead` 不等于分支头仍是 `diverged`。
+- 新事实的读取：`server/plan.ts` 的上传声明带上起点，`server/content.ts` 的 `preload()` 用 `CommitStore.path(主干头, 起点)` 看 `reached`（起点等于主干头或主干根时直接成立）。现有的父内容推导（`derive.ts` 的 `taskRecordsAt()` 经 `revertShared()`）在起点不在链上时得到 null、本来就会被拒，但版本没有改动任何记录时它直接返回空内容、绕过这条路径，所以单独核对。`taskRecordsAt()` 已支持起点早于主干头，不用改。
+- 锁：`server/scope.ts` 的 `upload()` 已对主干引用加共享锁、对分支引用加排他锁。分支行还不存在时拿不到行锁，两个并发的首次推送由主键冲突分出先后：后到的事务回滚并整条重试（`server/repository.ts` 已把并发插入同一主键归为可重试的失败），重试时分支已存在。
+- 幂等：重试沿用本机记录里的同一条待确认上传（`PendingUpload.operationId`），保留期内服务端按回执原样返回（`server/engine.ts` 的 `receipt()`），云端只有一条分支、一份版本。分支标识由本机在建分支时生成并写进本机记录（ADMIN-US-249），不随重试变化。回执按整条命令的指纹比对（`server/engine.ts` 的 `requestFingerprint()`，登记信息在内），所以登记信息随待确认上传一起记下、重试原样发出；这期间分支在本机改了名，也只能等登记确认之后再改云端的名称。本机记录增加「是否已登记」，收到回执后置为已登记。
+- `task` 命令不改：仍要求起点等于当时的主干头。本故事之后客户端不再调用它（`createTask()` 由 ADMIN-US-249 改为只在本机建分支），引擎、仓储与契约用例的夹具仍用它建分支；是否下线不在本故事。
+- 任务表已有 `base` 列，本故事不需要新迁移。
+- 上传的其余校验不变，AC#8 的负例落在这些校验上：调用者有 edit、是分支所有者、父链连续、新版本作者是调用者、内容指纹复算、前像核对、同标识不同内容拒绝（`acceptChain()`）。起点离主干头越远，推导父内容时回退经过的主干版本越多，成本上限在 ADMIN-US-248 复测。
+
+**超限分批**（平台缺口「选择性提交或超限拆分」）
+
+- 预检必须在 `commit()` 之前：版本一旦存成就不可拆。条目数取 `status().entryCount`；字节数把 `diff()` 的条目按交换记录的单元序列化后估算，口径与 `client/team-tasks.ts` 的 `uploadChunk()` 相同（单个版本连同 4096 字节的请求信封不超过 `requestBodyLimit`）。两个上限做成可注入的参数，供用例调小。
+- 步骤二只做预检：超限时不调用 `commit()`，推送入口写明修改超过单次推送的上限。
+- 步骤三先在本机拆完，再上传：
+  1. 进入 ADMIN-US-250 的独占段。拆分期间工作树被整体改写，其他标签页的保存必须挡住。
+  2. `diff()` 读出全部条目，写进本机持久存储并读回核对。体积可能超过 4 MiB，不放 `localStorage`；用协作包自己的一个 IndexedDB 库，库名由团队库名派生（`client/team-database.ts` 的 `teamDatabaseName()`），键为分支。
+  3. `discard()` 把工作树与业务表退回分支头。
+  4. 按批重放并逐批 `commit()`：每批不超过两个上限；新增与修改按被引用的实体在前（沿用 `client/import-anonymous.ts` 的 `importOrder()`），删除按相反顺序；各批沿用确认条的说明并标明第几批。
+  5. 全部存成版本后删除导出件，`resetSessionState()` 清撤销栈（放弃与重放都是撤销栈上的步骤），退出独占段。此时业务表与拆分前相同，本机多出若干个未上传的版本，↑N 不变。
+  6. 之后按普通推送上传：`nextUpload()` 一次请求装得下几个版本就带几个，进度按已确认的版本数显示。断网或失败后的续传就是普通的重试，不需要再拆。
+- 拆分中途页面被关：下次进入空间时发现未删除的导出件，先在独占段里按导出件记下的进度续做，完成之前实体页保持遮罩。
+- 重放用的写入口：`client/team-database.ts` 的 `writeRecords()` 今天只会按给定标识新增（`instantiate()` 加 `saveMany()`）。新增一个按变更写入的入口：一组「实体、记录标识、操作、改后字段」在同一事务里写完，经 RxDB 写入因此进入工作树。ADMIN-US-230 的自动带入、ADMIN-US-249 的「带到新分支」与 ADMIN-US-235 的搬迁共用它，先开工的故事交付，其余复用。
+
+**需要先验证的假设**
+
+- 放弃后按批重放得到的业务行，在业务字段上与放弃前逐字一致（系统字段按 `schema.ts` 的 `systemFieldOf()` 的口径不比较），覆盖删除与修改交叉、关联记录的写入顺序；导出、放弃、重放任一步中断后都能续做；1 万条修改的拆分耗时可接受。
+- 这一项不在 ADMIN-US-226 的 V1～V10 里（V5 只对照「在新起点上重放」）。步骤三开工前用 V5 的对照套件加这一组场景验证。不通过时步骤三不开工，超限继续按步骤二的预检拦下，AC#7 的去留交产品负责人确认。
+
+**分叉**
+
+- 推送被服务端判为分叉（`diverged`）时，云端与本机内容都不动。结果提示写明这条分支在另一台设备上已有新版本，并指向上下文区的「另存为新分支…」（ADMIN-US-238 在阶段 1 保留的入口；`client/controller.ts` 的 `fork()` 与服务端 `fork` 命令不变）。「需要处理」条目、该分支的推送停用与「放弃本机修改并跟上」随 ADMIN-US-232 交付。
+
+**三端对称与 testid**
+
+- 确认条与结果提示的文案是协作包里的一份原生 DOM，由 ADMIN-US-227 的顶栏同步组打开，三端不各写一份。字段差异表复用 `client/diff-table.ts` 的 `changeTable()`（记录显示名、字段标签与取值的显示都已具备），表头从写死的「合并前 / 合并后」改成可传入，确认条用「改前 / 改后」。
+- 推送按钮与徽标是 ADMIN-US-227 的 `sync-push`、`sync-pushable-count`（与 `apps/dev-rxdb-supabase/src/app/app-header.ts` 同名）。确认条新增 `push-confirm`（容器）、`push-confirm-row`（一条记录一行，带 `data-entity`、`data-record-id`、`data-operation`）、`push-confirm-message`、`push-confirm-submit`、`push-confirm-cancel`。结果提示沿用 ADMIN-US-227 的 `sync-result`，推送成功时带 `data-branch-head`（云端确认后的分支头）。它接替旧版本信息行上的 `data-local-head`、`data-remote-head`，供用例断言版本标识。这些标识登记进 ADMIN-US-227 的契约与 ADMIN-US-228 的迁移清单。
+- 文案进 `messages.ts` 的词条目录，用词受 ADMIN-US-228 的停用词门禁约束。
+
+**用例迁移**
+
+- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` 里点「同步」的用例（主流程、离线、未保存输入、跨设备分叉）按 ADMIN-US-228 的迁移清单改到顶栏推送。新增的三端用例放 ADMIN-US-225 的外壳用例目录。
 
 ## 实现文件
 
-- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— `sync()`、`upload()`、`createTask()` 改为内核的推送命令：先确认、离线不存版本、首次推送带登记信息
-- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— `commit()` 接受确认条的说明与捕获位，不再自动重试；`nextUpload()` 之前加超限预检与分批
-- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 本机记录增加「尚未登记」状态、登记用的幂等键与分批进度
-- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— `TeamDatabase` 增加按变更重放（新增、按字段修改、删除）的写入口
+- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— `sync()`、`upload()` 改为内核的推送命令：先确认、离线不存版本、首次推送带登记信息、分叉与下一步的提示
+- `rxdb-admin-template/packages/collaboration/src/client/sync-workbench.ts`（ADMIN-US-227 新增）—— 推送命令接上确认条、推送段与按记录折叠的函数
+- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— `commit()` 接受确认条的说明与捕获位，不再自动重试；超限预检；本机拆分与续做
+- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 本机记录增加「是否已登记」；待确认上传记下登记信息，`uploadCommand()` 原样带出
+- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— `TeamDatabase` 增加按变更写入（新增、按字段修改、删除）的入口
 - `rxdb-admin-template/packages/collaboration/src/client/task-view.ts` —— 删除「同步」「确认同步过期提交」「拉取远端版本」按钮与版本信息行
-- `rxdb-admin-template/packages/collaboration/src/client/diff-table.ts` —— `changeTable()` 供确认条按实体分组复用
-- `rxdb-admin-template/packages/collaboration/src/client/push-confirm.ts`（新增）—— 确认条与推送结果提示的原生 DOM
-- `rxdb-admin-template/packages/collaboration/src/server/tasks.ts` —— `task` 命令的起点放宽；`upload` 命令携带登记信息并幂等
-- `rxdb-admin-template/packages/collaboration/src/server/scope.ts` —— 登记时对主干引用加共享锁；上传遇到未登记分支时的加载与加锁
-- `rxdb-admin-template/packages/collaboration/src/server/plan.ts` —— 新增「起点是否在主干第一父链上」的预加载声明
+- `rxdb-admin-template/packages/collaboration/src/client/diff-table.ts` —— `changeTable()` 的表头改为可传入
+- `rxdb-admin-template/packages/collaboration/src/client/push-confirm.ts`（新增）—— 确认条的原生 DOM 与结果提示的文案
+- `rxdb-admin-template/packages/collaboration/src/client/push-split.ts`（新增）—— 超限时的导出件、分批与续做，纯逻辑可单测
+- `rxdb-admin-template/packages/collaboration/src/server/tasks.ts` —— `taskPlan()` 与 `upload()` 接受登记信息：起点核对、登记、幂等
+- `rxdb-admin-template/packages/collaboration/src/server/plan.ts` —— 上传声明带起点，事实里增加「起点是否在主干第一父链上」
 - `rxdb-admin-template/packages/collaboration/src/server/content.ts` —— 按上一条声明读取路径
-- `rxdb-admin-template/packages/collaboration/src/server/input.ts` —— 两条命令新增字段的校验规则
-- `rxdb-admin-template/packages/collaboration/src/model.ts` —— `Command` 联合里 `task`、`upload` 的字段
+- `rxdb-admin-template/packages/collaboration/src/server/input.ts` —— 上传命令登记信息的校验规则
+- `rxdb-admin-template/packages/collaboration/src/model.ts` —— `Command` 联合里 `upload` 的登记信息
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 确认条、结果提示与各类拒绝原因的词条
 - `rxdb-admin-template/packages/collaboration/src/server/engine.spec.ts` —— 起点在链上与不在链上、登记幂等、越权上传的引擎用例
 - `rxdb-admin-template/packages/collaboration/src/server/repository.integration.spec.ts` —— 登记加上传在真实 PostgreSQL 上的并发与幂等
 - `rxdb-admin-template/packages/collaboration/src/client/controller.spec.ts` —— 推送命令的状态机：未保存输入、离线、超时重试、途中保存
-- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.spec.ts` —— 捕获位冲突、超限预检与分批续做
-- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 点「同步」的用例改到顶栏推送，补确认条与双标签页用例
+- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.spec.ts` —— 捕获位冲突、超限预检、拆分与续做
+- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 点「同步」的用例改到顶栏推送
+- `rxdb-admin-template/packages/collaboration/e2e/shell/`（ADMIN-US-225 新增）—— 确认条、失败重试、越权负例与分批的三端用例
 
 ## References
 
@@ -132,9 +191,10 @@ capabilities: [rxdb:US-306, rxdb:US-319]
 - 前置：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
 - 前置：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)
 - 前置：[ADMIN-US-206 草稿云同步、跨设备续作与离线恢复](ADMIN-US-206-draft-sync-offline-recovery.md)
-- 同批：[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（跨标签页锁）
-- 同批：[ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](ADMIN-US-230-explicit-pull-visible.md)（重放写入口共用）
-- 同批：[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)（未保存输入的定位）
+- 同批：[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（推送段与独占段）
+- 同批：[ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](ADMIN-US-230-explicit-pull-visible.md)（按变更写入的入口共用，落后数的来源）
+- 同批：[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)（未保存输入的定位，上下文区保留的旧入口）
+- 同批：[ADMIN-US-228 术语一次切换与协作用例迁移](ADMIN-US-228-terminology-switch-e2e-migration.md)（用例迁移清单与 testid 盘点）
 - 旧故事：[ADMIN-US-205 任务草稿与连续编辑](ADMIN-US-205-task-draft-continuous-editing.md)（AC#5、AC#8、AC#9 由本故事接替）
 - 旧故事：[ADMIN-US-218 差量提交与有界命令成本](ADMIN-US-218-delta-commits-bounded-cost.md)（AC#5 保留，入口改到确认条）
 - 旧故事：[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](ADMIN-US-221-task-drafts-on-working-tree.md)
