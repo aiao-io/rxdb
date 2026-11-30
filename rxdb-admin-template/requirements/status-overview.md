@@ -1,6 +1,6 @@
 # Admin 产品状态总览
 
-故事 YAML `status` 是唯一真相源；本页只做派生索引。`Done` 在实现 PR 内按 AC 证据直接标；停在 `In Review` 的故事要么自己还有未 ✅ 的 AC，要么硬依赖尚未 `Done`。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成；上云时的复验见部署手册，不是故事的关闭条件。
+故事 YAML `status` 是唯一真相源；本页只做派生索引。`Done` 在实现 PR 内按 AC 证据直接标；停在 `In Review` 的故事要么自己还有未 ✅ 的 AC，要么硬依赖尚未 `Done`。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上完成；上云时的复验由 ADMIN-US-270 承载，不是已交付故事的关闭条件。
 
 ## 状态汇总
 
@@ -9,9 +9,9 @@
 | ✅ Done        |   30 |
 | 🚧 In Progress |    0 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   44 |
+| 📝 Backlog     |   50 |
 | 🚫 Blocked     |    0 |
-| **合计**       |   74 |
+| **合计**       |   80 |
 
 ## 进行中（0 条）
 
@@ -19,7 +19,7 @@
 
 ## 待评审（0 条）
 
-当前没有待评审的故事。2026-11-29 按 D-12 关闭了 ADMIN-US-201、ADMIN-US-217、ADMIN-US-220，此前只等硬依赖 ADMIN-US-201 的 ADMIN-US-202～216、ADMIN-US-222～224 随之 `Done`；ADMIN-US-101 按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具接入三端并验收。
+当前没有待评审的故事。
 
 ## 按 Epic 索引
 
@@ -61,6 +61,7 @@
 - ✅ [ADMIN-US-220 协作服务只部署 Supabase 即可运行](stories/collaboration/ADMIN-US-220-supabase-only-deployment.md)
 - ✅ [ADMIN-US-217 协作服务生产部署与运维闭环](stories/collaboration/ADMIN-US-217-production-deployment-operations.md)
 - ✅ [ADMIN-US-221 团队任务草稿落在 RxDB 工作树](stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)
+- ⬜ [ADMIN-US-270 托管 Supabase 上线复验](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)（价值待证，决定上云时解锁）
 
 ### ADMIN-EPIC-005 Supabase 接入标准化
 
@@ -70,7 +71,8 @@
 
 ### ADMIN-EPIC-006 显式同步与外壳同步工作台
 
-- ⬜ [ADMIN-US-225 三端全栈验收基座、角色预置账号与旧验收证据连续性](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
+- ⬜ [ADMIN-US-225 三端全栈验收基座、角色预置账号与冲突基线用例](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
+- ⬜ [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)
 - ⬜ [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)
 - ⬜ [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
 - ⬜ [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)
@@ -92,18 +94,20 @@
 - ⬜ [ADMIN-US-241 角色预设与成员管理](stories/collaboration/ADMIN-US-241-role-presets-member-management.md)
 - ⬜ [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](stories/collaboration/ADMIN-US-242-role-based-visibility.md)
 - ⬜ [ADMIN-US-243 空间设置：主干保护与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)
-- ⬜ [ADMIN-US-244 自助创建团队空间与空间生命周期](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md)
+- ⬜ [ADMIN-US-244 自助创建团队空间](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md)
 - ⬜ [ADMIN-US-245 邀请：按角色、落地卡片一键加入](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)
 - ⬜ [ADMIN-US-246 实体接入空间：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)
-- ⬜ [ADMIN-US-247 团队空间的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)
+- ⬜ [ADMIN-US-247 团队空间的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)（价值待证）
 - ⬜ [ADMIN-US-248 空间规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)
 - ⬜ [ADMIN-US-259 空间审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)
+- ⬜ [ADMIN-US-271 空间改名、归档与恢复](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)
+- ⬜ [ADMIN-US-272 退出空间与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)
 
 ### ADMIN-EPIC-008 分支与工作树
 
 - ⬜ [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)
 - ⬜ [ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)
-- ⬜ [ADMIN-US-251 升级不丢工作：存量任务、本机记录与待确认请求](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
+- ⬜ [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
 - ⬜ [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)
 - ⬜ [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)
 - ⬜ [ADMIN-US-254 团队分支：看见同事在改什么，并能移交](stories/collaboration/ADMIN-US-254-team-branches-transfer.md)
@@ -112,17 +116,19 @@
 - ⬜ [ADMIN-US-257 接替已送审的分支并留痕](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)
 - ⬜ [ADMIN-US-258 版本历史、对比与恢复](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)
 - ⬜ [ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)
+- ⬜ [ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)
+- ⬜ [ADMIN-US-274 升级不丢本机工作：旧记录转换与待确认请求](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)（价值待证，出现需要保留未推送修改的真实用户时解锁）
 
 ### ADMIN-EPIC-009 主干保护与审核精简
 
 - ⬜ [ADMIN-US-261 直接推送到主干](stories/collaboration/ADMIN-US-261-direct-push-to-main.md)
 - ⬜ [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)
 - ⬜ [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)
-- ⬜ [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)
+- ⬜ [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)（价值待证）
 - ⬜ [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)
 
 ### ADMIN-EPIC-010 个人空间合一
 
-- ⬜ [ADMIN-US-266 个人空间：每个账号自带、推送即上云](stories/collaboration/ADMIN-US-266-personal-space.md)
-- ⬜ [ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)
-- ⬜ [ADMIN-US-268 备份恢复与云端对账](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)
+- ⬜ [ADMIN-US-266 个人空间：每个账号自带、推送即上云](stories/collaboration/ADMIN-US-266-personal-space.md)（价值待证）
+- ⬜ [ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)（价值待证）
+- ⬜ [ADMIN-US-268 备份恢复与云端对账](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)（价值待证）

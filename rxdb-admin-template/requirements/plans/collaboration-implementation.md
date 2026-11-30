@@ -1,8 +1,8 @@
 # 协作实现与验收记录
 
-日期：2026-11-16。范围：ADMIN-US-201～216、共享契约 C01～C06。16 条协作故事均为 `In Review`：产品实现和本地验证已形成，但真实邮件环境验收及合入证据尚未关闭，因此不标记 `Done`。
+日期：2026-11-16（个别条目补记到 2026-11-18）。范围：ADMIN-US-201～216、共享契约 C01～C06。
 
-故事表中的 ✅ 表示已有本地测试证据，⚠️ 表示该条仍有未验组合或外部环境依赖。每个故事的“验收证据”列明具体缺口；不能把本记录的通过数量推导为全部 AC 已验收。
+**历史记录，已冻结，不再维护。** 文中的实现边界、协议上限、测试环境与通过条数都是记录当时的事实，此后已被 ADMIN-US-217～224 改变；现行实现边界见[协作包 README](../../packages/collaboration/README.md)，故事状态与验收证据以各故事为准，上云前的复验事项见[部署手册](../../deploy/README.md)。
 
 ## 实现边界
 
@@ -21,7 +21,7 @@
 | 原子合并与 RLS       | `src/server/repository.ts`、产品 `supabase/migrations/202611160001_collaboration.sql`        | 同一工作区行锁内更新共享数据/头、逐记录变更、PR、提交、回执和审计；普通客户端只可按 RLS 读取投影                       |
 | 三端与语言           | 三端 `/collaboration` 路由、`src/messages.ts`                                                | 懒加载同一共享 DOM UI；切换语言保留未保存输入；原匿名工作台、数据库名称和连接前恢复入口保留                            |
 
-团队模式使用产品快照协议、IndexedDB 和共享编辑器，尚未直接接入 `rxdb-plugin-working-tree`。平台插件继续作为能力参考，边界见 [D-08](../decisions.md)。这条产品实现不代表平台插件已经完成团队协作接线。
+截至 2026-11-16，团队模式使用产品快照协议、IndexedDB 和共享编辑器，尚未直接接入 `rxdb-plugin-working-tree`；接入见 [ADMIN-US-221](../stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)。
 
 首版使用完整快照：每请求最多 2 MiB、每任务最多 10000 条记录、每次上传最多 100 个提交；超限明确拒绝。尚未针对大型团队或长期历史进行容量与负载验收。
 
@@ -72,13 +72,10 @@
 
 Playwright 通过 SIGTERM 关闭 fixture，清理当次用户、投影和临时数据库；共享隔离 Supabase 栈通过 `rxdb-adapter-supabase:test-env-down` 收尾。历史遗留的本任务临时容器已清理。
 
-## 未关闭项
+## 记录当时的已知边界
 
-- 136 条协作 AC 中，134 条已有本地证据；`ADMIN-US-201 #2/#3` 保留 ⚠️：生产 SMTP 投递和验证码自然到期的真实邮箱场景尚未验收。错误验证码、重复使用和缓存会话过期已有测试。
-- `ADMIN-US-101` 保持 `Backlog`：缺少真实的新业务实体、字段、关系和命名空间输入，资产样例不能代替业务定义。
-- 生产 SMTP、正式 Supabase 项目、服务部署、正式迁移执行和 PR 合入证据尚未提供；部署、迁移、真实邮箱证据与长期运行护栏由 [ADMIN-US-217](../stories/collaboration/ADMIN-US-217-production-deployment-operations.md)（Backlog）承接。
-- 首版存储为整行 JSONB、每个提交存全量记录、全量快照下发，单次操作成本随历史增长；收敛方案与 ADMIN-US-218～221 见 [协作后端收敛实施计划](collaboration-convergence-tasks.md)，上线排在收敛之后。
-- `ADMIN-US-201～216` 均保持 `In Review`。✅ AC、本地通过和已合入/已部署是不同状态。
+- 首版存储为整行 JSONB、每个提交存全量记录、全量快照下发，单次操作成本随历史增长；收敛见 [协作后端收敛实施计划](collaboration-convergence-tasks.md) 与 ADMIN-US-218～221。
+- 验证码投递、自然到期与部署相关的验收由 [ADMIN-US-217](../stories/collaboration/ADMIN-US-217-production-deployment-operations.md) 按 D-12 在本地自托管 Supabase 上完成。
 
 ## 复验与运行入口
 

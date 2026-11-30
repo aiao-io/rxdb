@@ -5,7 +5,7 @@ status: Done
 priority: Low
 epic: ADMIN-EPIC-003
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, data-pr, approval, policy, future]
 dependsOn: [ADMIN-US-209, ADMIN-US-212]
 capabilities: []
@@ -24,7 +24,7 @@ capabilities: []
 ### In Scope
 
 - 支持多个审批阶段、并行或顺序审批，以及每阶段所需角色和人数。
-- 审批策略可以按团队、目标分支或业务规则配置，并在 PR 中显示当前进度。
+- 审批策略按团队配置，并在 PR 中显示当前进度。
 - 延续 C04/C05：来源、目标、冲突结果或规则变化生成新候选，所有依赖旧候选的阶段批准失效；未解除的要求修改继续阻塞。
 - 合并服务端根据当前策略原子判断，不接受前端拼出的“已批准”结果。
 
@@ -45,7 +45,7 @@ capabilities: []
 | 6   | 任何阶段或最终检查未满足         | 尝试合并           | 服务端拒绝并说明原因，业务与 PR 不变                                            | ✅   |
 | 7   | 后续策略提供阶段聚合或免审批选项 | 对照基础单级规则   | 不得绕过 C04 的结果绑定或 C05 的阻塞保留/撤销审计；规则例外须另行修订故事和验收 | ✅   |
 
-验收证据：engine 与三端浏览器分别验证顺序前置阶段、并行两人门槛、指定审核人列表及伪造阶段请求拒绝、当前候选和策略版本绑定；阶段不足不能合并，旧批准不复活，免审批也不清除要求修改或线程阻塞。 详见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。✅ 表示已有本地验收证据；⚠️ 表示仍缺外部环境证据，均不等同于故事已合入或已部署。
+验收证据：engine 与三端浏览器分别验证顺序前置阶段、并行两人门槛、指定审核人列表及伪造阶段请求拒绝、当前候选和策略版本绑定；阶段不足不能合并，旧批准不复活，免审批也不清除要求修改或线程阻塞。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
 
 ## 技术笔记
 
@@ -55,7 +55,7 @@ capabilities: []
 
 本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口：`rxdb-admin-template/packages/collaboration/src/server/governance.ts`、`src/client/admin-view.ts`、`src/client/pr-view.ts`、`src/server/engine.spec.ts`。
 
-验收记录与未关闭边界见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。AC 全部通过，硬依赖 ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上验收关闭，故事标 `Done`。
+首版实现与验收的历史记录见 [协作实现与验收记录](../../plans/collaboration-implementation.md)；现行实现边界见[协作包 README](../../../packages/collaboration/README.md)。
 
 ## References
 

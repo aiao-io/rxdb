@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-003
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, data-pr, merge, audit, transaction, collaboration]
 dependsOn: [ADMIN-US-203, ADMIN-US-209, ADMIN-US-211]
 capabilities: [rxdb:US-203, rxdb:US-218, rxdb:US-224]
@@ -15,7 +15,7 @@ capabilities: [rxdb:US-203, rxdb:US-218, rxdb:US-224]
 
 ## 作为/我想要/以便
 
-**作为** 具有目标分支合并权的团队成员
+**作为** 具有合并权的团队成员
 **我想要** 在所有条件满足后把数据 PR 合并到共享数据
 **以便** 让团队获得一个可追溯、不可部分成功的共享数据版本。
 
@@ -23,7 +23,7 @@ capabilities: [rxdb:US-203, rxdb:US-218, rxdb:US-224]
 
 ### In Scope
 
-- 合并按钮和服务端操作同时检查目标分支合并权、PR 状态、来源当前版本、目标头版本、检查、冲突、必须处理的讨论和团队审批规则。
+- 合并按钮和服务端操作同时检查团队内的合并权、PR 状态、来源当前版本、目标头版本、检查、冲突、必须处理的讨论和团队审批规则。
 - 服务端原子验证会话、权限、当前候选、来源/目标头、规则、审核聚合及线程，写入与获批候选完全相同的结果。
 - 业务数据及级联变更日志、目标头、PR 状态、合并提交、候选关联和审计在同一事务中完成。
 - 成功后目标共享版本递增，其他设备通过同步获得变更；失败、超时和重复点击不产生部分合并。
@@ -50,7 +50,7 @@ capabilities: [rxdb:US-203, rxdb:US-218, rxdb:US-224]
 | 10  | 普通会话有管理员或合并权限                                    | 直接写共享表或提交伪造候选内容             | 拒绝直写和篡改；只允许通过服务端权威候选执行受控合并                           | ✅   |
 | 11  | C1 已批准但选择已改为 C2，来源头仍相同                        | 携带 C1 或仅来源批准请求写入 C2            | 全部拒绝；C2 必须重检并满足当前审批策略，审计不得把 C1 批准记成覆盖 C2         | ✅   |
 
-验收证据：engine 验证候选/头/规则/批准绑定、重试幂等和阻塞；PostgreSQL 注入失败证明共享数据/头/PR/回执/审计原子回滚，并交错合并与撤权、要求修改、线程重开、来源追加、目标推进；三端主流程完成合并，并由另一会话核对相同共享头、候选和审计。 详见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。✅ 表示已有本地验收证据；⚠️ 表示仍缺外部环境证据，均不等同于故事已合入或已部署。
+验收证据：engine 验证候选/头/规则/批准绑定、重试幂等和阻塞；PostgreSQL 注入失败证明共享数据/头/PR/回执/审计原子回滚，并交错合并与撤权、要求修改、线程重开、来源追加、目标推进；三端主流程完成合并，并由另一会话核对相同共享头、候选和审计。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
 
 ## 技术笔记
 
@@ -60,7 +60,7 @@ capabilities: [rxdb:US-203, rxdb:US-218, rxdb:US-224]
 
 本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口：`rxdb-admin-template/packages/collaboration/src/server/repository.ts`、`src/server/governance.ts`、`supabase/migrations/202611160001_collaboration.sql`、`src/server/repository.integration.spec.ts`。
 
-验收记录与未关闭边界见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。AC 全部通过，硬依赖 ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上验收关闭，故事标 `Done`。
+首版实现与验收的历史记录见 [协作实现与验收记录](../../plans/collaboration-implementation.md)；现行实现边界见[协作包 README](../../../packages/collaboration/README.md)。
 
 ## References
 

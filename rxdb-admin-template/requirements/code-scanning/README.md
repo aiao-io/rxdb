@@ -1,7 +1,8 @@
 # Code Scanning 告警跟踪
 
-> 数据源：GitHub CodeQL（本应用的 Security → Code scanning 页面）。
+> 数据源：GitHub CodeQL（仓库的 Security → Code scanning 页面；告警按仓库产生，没有按应用分开的页面）。
 > 本目录是**工作集，不是档案库**：只有 GitHub 上还 `open`、或本地处置尚未落地的告警才保留文件，一条告警一个文件。
+> 归属按告警位置判定：路径以 `rxdb-admin-template/` 开头的告警在本目录跟踪，其余在[根工作集](../../../requirements/code-scanning/README.md)，同一编号只在一处建文件。
 
 ## 生命周期
 
@@ -21,10 +22,11 @@ GitHub 上显示 `fixed` / `dismissed` 之后，**在下一次同步时删除对
 
    ```bash
    gh api --paginate "repos/<owner>/<repo>/code-scanning/alerts?per_page=100&tool_name=CodeQL" \
-     --jq '.[] | "\(.number)\t\(.state)\t\(.rule.id)\t\(.created_at)"'
+     --jq '.[] | select(.most_recent_instance.location.path | startswith("rxdb-admin-template/"))
+       | "\(.number)\t\(.state)\t\(.rule.id)\t\(.created_at)"'
    ```
 
-2. 按 `number` 与本地文件对齐：
+2. 按 `number` 与本地文件对齐（只对第 1 步按路径筛出的清单）：
    - GitHub `open` 且本地无文件 → 按[模板](code-scanning.template.md)建文件。
    - GitHub `open` 且本地有文件 → 无需动作；路径 / 行号变了就更新 frontmatter。
    - GitHub `fixed` / `dismissed` 且本地有文件 → 归档表补一行，然后**删除文件**。

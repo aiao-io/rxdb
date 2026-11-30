@@ -1,6 +1,6 @@
 # Nexus 参考 Dashboard 三端验收记录
 
-记录日期：2026-11-16。核对代码基线：`c2252b51`。实施进度与剩余任务见 [优化清单](nexus-template-optimization-tasks.md)。
+记录日期：2026-11-16。核对代码基线：`c2252b51`。本记录引用的提交 `c2252b51`、`b1febf42a`、`b52320402` 都已不在当前仓库历史里，依赖它们的命令（如 `--base=b52320402`）无法直接复跑，结果以当时的记录为准。实施进度与剩余任务见 [优化清单](nexus-template-optimization-tasks.md)。
 
 前两阶段记录依据当时的源码与既有日志整理，原始盘点没有重跑应用单测或 E2E；后续实际复验结果按 T01 / T02、T04 / T05 分节追加。记录用于证明 Web 模板行为，不自动关闭 ADMIN-US-003 / 101 / 102。
 
@@ -72,7 +72,7 @@ NX_NO_CLOUD=true pnpm nx run-many -p rxdb-admin-template-angular rxdb-admin-temp
 | #2 外壳状态一致   | dashboard.spec.ts 验证 `Dashboard · 工作台` 标题、概览面包屑、活动页签、Mod+K 菜单结果、资产快捷入口与返回原分类记录                                                      |
 | #3 应用偏好扩展   | admin-shell.spec.ts 的搜索每页条数场景验证 20→5 即时生效、加载更多、唯一应用前缀键、刷新仍为 5、重置回 20、再次刷新仍为默认行为；三端 app-config.spec.ts 验证定制前缀隔离 |
 
-[国际化记录](client-i18n-verification.md) 单独对应 ADMIN-US-003 六项 AC，包括本轮新增的模型实际时间格式、原始数据不变、草稿与关系保留及恢复后编辑。两个故事均为 In Review，等待评审、合并和 PR 引用；ADMIN-US-101 尚缺真实新业务输入。
+[国际化记录](client-i18n-verification.md) 单独对应 ADMIN-US-003 六项 AC，包括本轮新增的模型实际时间格式、原始数据不变、草稿与关系保留及恢复后编辑。故事状态以各自 YAML 为准；ADMIN-US-101 的新业务验收见该故事的 planning 夹具证据（D-13）。
 
 本轮命令沿用上文 lint / typecheck / test / build / e2e，完整浏览器增加 `--output-style=static --reporter=line` 以便记录。未改公共包产品代码，因此未重复此前 Dashboard 模块定向覆盖率；本轮没有新增覆盖率百分比声明。
 
@@ -96,7 +96,7 @@ SQL 测试实际执行 SQLite，并与原 JS 归一化结果比较，覆盖 513 
 
 [构建记录](bundle-size-verification.md) 包含相同分析构建的静态图、动态入口与浏览器实际请求。首屏 gzip 减少 Angular 26.1 KiB、React 72.1 KiB、Vue 72.6 KiB；Web 专用懒加载审计通过。首页无 WASM，连接 Dashboard 后请求一次；既有 CommonJS、大 chunk 与 eval 告警已归因，未屏蔽、未提高阈值。
 
-应用需求门禁与根需求一致性检查通过；根检查仍有既有 `requirements/domain-research/board-v2-github-projects-style.md` 非阻断叙事告警。ADMIN-US-003 / 102 保持 In Review；ADMIN-US-101 的 T03 仍缺真实业务实体、字段、关联和非 assets 命名空间，未标记完成。
+应用需求门禁与根需求一致性检查通过；根检查仍有既有 `requirements/domain-research/board-v2-github-projects-style.md` 非阻断叙事告警。T03 按 D-13 用 planning 夹具验收，证据见 [ADMIN-US-101](../stories/domain/ADMIN-US-101-replace-sample-domain.md)。
 
 全量 affected 门禁使用以下命令，关闭远程缓存，保留本地缓存，并把 Vitest 文件并发限制为 1；CI 模式下模板浏览器配置使用两个 worker。检查实际进程与 Nx 24 参数解析后确认：脚本已有 `--parallel=4`，追加的 `--parallel=1` 没有覆盖它，实际 Nx 任务并发仍为 4，不能把本轮称作完全串行：
 
@@ -116,4 +116,4 @@ CI=true CODECOV_TOKEN= NX_NO_CLOUD=true VITEST_MAX_WORKERS=1 pnpm nx run-many -p
 
 全量最终结果：90 个受影响项目及其 48 个依赖任务全部成功，共 394 个任务，耗时 41 分 21 秒；本地缓存命中 241/394（61%）。目标包含 lint、typecheck、test、test-memory、test-browser、build、audit-lazy-backend 与 e2e，未删减目标或排除项目。Electron 独立内存用例 2/2；开发应用 Angular / React / Vue 的完整 E2E 分别为 230/230、225/225、208/208；Electron 浏览器 58 条通过、4 条既有跳过；文档站含 API 文档及三端演示的整站构建成功。Nx 仍因前述首次超时把 `rxdb-adapter-electron:test` 标记为历史 flaky，该任务本次已通过，未使用 Nx Cloud 自动重试。
 
-全量门禁执行期间产品代码保持稳定；最终共享场景的保存同步断言已用上文三端完整 E2E 零重试复验，测量脚本函数整理另以 seed、三端 logic、React UI 冒烟及 lint 零警告复验。定量生产结论仍使用已入库的九组原始测量，不混入冒烟数据。任务完成范围为 T01 / T02 / T04 / T05，T03 保留未完成。
+全量门禁执行期间产品代码保持稳定；最终共享场景的保存同步断言已用上文三端完整 E2E 零重试复验，测量脚本函数整理另以 seed、三端 logic、React UI 冒烟及 lint 零警告复验。定量生产结论仍使用已入库的九组原始测量，不混入冒烟数据。本记录覆盖 T01 / T02 / T04 / T05；T03 的验收见 [ADMIN-US-101](../stories/domain/ADMIN-US-101-replace-sample-domain.md)。

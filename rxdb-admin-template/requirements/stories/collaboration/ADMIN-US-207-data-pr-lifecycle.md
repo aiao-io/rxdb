@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-003
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, data-pr, branch, commit, collaboration]
 dependsOn: [ADMIN-US-206]
 capabilities: [rxdb:US-306]
@@ -46,7 +46,7 @@ capabilities: [rxdb:US-306]
 | 6   | 多名成员同时查看 PR                          | 接收状态、提交和候选更新           | 显示同一服务端当前版本；迟到事件不把 PR 降回旧版本                                | ✅   |
 | 7   | 同任务分叉已另存为新任务                     | 查看原 PR 并为新任务创建 PR        | 原 PR 不被重指到分叉；新 PR 明确关联新任务、原始祖先和新来源头                    | ✅   |
 
-验收证据：engine 验证来源更新、关闭重开、候选失效、已合并任务追加/重开拒绝，分叉新 PR 不改原 PR；三端浏览器覆盖标题/说明/shared 目标、请求审核、实时审批、合并只读及分叉创建独立 PR，并核对新任务来源与原作者。 详见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。✅ 表示已有本地验收证据；⚠️ 表示仍缺外部环境证据，均不等同于故事已合入或已部署。
+验收证据：engine 验证来源更新、关闭重开、候选失效、已合并任务追加/重开拒绝，分叉新 PR 不改原 PR；三端浏览器覆盖标题/说明/shared 目标、请求审核、实时审批、合并只读及分叉创建独立 PR，并核对新任务来源与原作者。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
 
 ## 技术笔记
 
@@ -56,7 +56,7 @@ PR 是持久化协作对象，保存来源/目标、生命周期、当前候选�
 
 本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口：`rxdb-admin-template/packages/collaboration/src/server/tasks.ts`、`src/client/pr-view.ts`、`src/server/engine.spec.ts`。
 
-验收记录与未关闭边界见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。AC 全部通过，硬依赖 ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上验收关闭，故事标 `Done`。
+首版实现与验收的历史记录见 [协作实现与验收记录](../../plans/collaboration-implementation.md)；现行实现边界见[协作包 README](../../../packages/collaboration/README.md)。
 
 ## References
 

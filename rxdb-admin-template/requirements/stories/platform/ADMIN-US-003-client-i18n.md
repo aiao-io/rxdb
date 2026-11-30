@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-001
 created: 2026-11-06
-updated: 2026-11-19
+updated: 2026-11-30
 tags: [admin, i18n, accessibility, compatibility]
 dependsOn: [ADMIN-US-002]
 capabilities: [rxdb:US-911, rxdb:US-530]
@@ -48,7 +48,16 @@ capabilities: [rxdb:US-911, rxdb:US-530]
 | 5   | 有有效归档及全新浏览器环境           | 在首页切换语言并刷新，再进入恢复页导入归档              | 空目标恢复成功，可继续查询编辑；已有数据仍受恢复保护，业务值不被翻译                     | ✅   |
 | 6   | 上述接线与测试已完成                 | 运行需求门禁、lint、typecheck、test、build 和浏览器回归 | 门禁通过，lint 零警告，中英文行为与既有资产、搜索、持久化、备份恢复路径通过              | ✅   |
 
-验收入口见 [国际化浏览器测试](../../../apps/react-e2e/src/i18n.spec.ts)；执行证据见 [国际化本地验收](../../plans/client-i18n-verification.md)。三端本地验证通过，六项 AC 证据已逐项回填。
+验收证据（三端共用的浏览器用例 [i18n.spec.ts](../../../apps/react-e2e/src/i18n.spec.ts)，按用例标题对应）：
+
+- #1：「同一语言切换更新首页、品牌、导航、模型字段和扩展偏好」。
+- #2：「跨标签切换更新已打开的表单和标签，保留输入内容和关联选择」「搜索与既有页签即时翻译，刷新后保留语言」。
+- #3：「已有恢复错误在切换语言后重新翻译」。
+- #4：「首次访问跟随浏览器，保存中文后刷新，清除后恢复英文」「跨标签切换更新已打开的表单和标签，保留输入内容和关联选择」。
+- #5：「首页切换语言并刷新后仍可向空工作台恢复备份」。
+- #6：需求门禁 `pnpm nx run rxdb-admin-template:requirements-check`，三端 `lint`、`test`、`build` 与 `pnpm nx run rxdb-admin-template-<angular|react|vue>-e2e:e2e`。
+
+带日期的执行记录见[国际化本地验收](../../plans/client-i18n-verification.md)。
 
 ## 技术笔记
 

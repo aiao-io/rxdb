@@ -1,6 +1,6 @@
 ---
 id: ADMIN-EPIC-004
-status: Done
+status: In Progress
 startDate: 2026-11-17
 targetDate: TBD
 owner: jimmy
@@ -10,7 +10,7 @@ owner: jimmy
 
 ## 愿景
 
-把协作首版收敛成一套命令成本与历史长度无关、只部署 Supabase 即可运行的 Git 式数据协作后端，并在真实环境中逐条验收、长期稳定运行，使 [ADMIN-EPIC-002](ADMIN-EPIC-002.md) 与 [ADMIN-EPIC-003](ADMIN-EPIC-003.md) 的故事具备关闭条件。
+把协作首版收敛成一套命令成本与历史长度无关、只部署 Supabase 即可运行的 Git 式数据协作后端，按 [D-12](../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 预演栈上逐条验收、上线到托管 Supabase 时再复验，长期稳定运行，使 [ADMIN-EPIC-002](ADMIN-EPIC-002.md) 与 [ADMIN-EPIC-003](ADMIN-EPIC-003.md) 的故事具备关闭条件。
 
 ## 为什么单列一个 Epic
 
@@ -23,6 +23,7 @@ owner: jimmy
 - [x] 命令入口可只部署为 Supabase Edge Function（[ADMIN-US-220](../stories/collaboration/ADMIN-US-220-supabase-only-deployment.md)）。
 - [x] 迁移、发布、真实邮箱证据、部署后协作验收与长期运行护栏（[ADMIN-US-217](../stories/collaboration/ADMIN-US-217-production-deployment-operations.md)）。
 - [x] 团队任务草稿落在平台 working-tree，编辑复用模型驱动界面（[ADMIN-US-221](../stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md)）。
+- [ ] 上线到托管 Supabase 时，按部署手册把只能在托管环境验证的事项逐项复验（[ADMIN-US-270](../stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md)，价值待证，决定上云时解锁）。
 
 ## 故事
 
@@ -33,6 +34,7 @@ owner: jimmy
 - [ADMIN-US-220 协作服务只部署 Supabase 即可运行](../stories/collaboration/ADMIN-US-220-supabase-only-deployment.md) (High)
 - [ADMIN-US-217 协作服务生产部署与运维闭环](../stories/collaboration/ADMIN-US-217-production-deployment-operations.md) (High)
 - [ADMIN-US-221 团队任务草稿落在 RxDB 工作树](../stories/collaboration/ADMIN-US-221-task-drafts-on-working-tree.md) (Medium)
+- [ADMIN-US-270 托管 Supabase 上线复验](../stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) (Medium)
 
 实施顺序与平台缺口见 [协作后端收敛实施计划](../plans/collaboration-convergence-tasks.md)。
 

@@ -5,7 +5,7 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-010
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, space, personal, sync, isolation, quota, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-234, ADMIN-US-238, ADMIN-US-242, ADMIN-US-244, ADMIN-US-248, ADMIN-US-261]
 capabilities: [rxdb:US-035, rxdb:US-306]
@@ -18,6 +18,15 @@ capabilities: [rxdb:US-035, rxdb:US-306]
 **作为** 没有被任何人邀请、只想管好自己数据的登录用户
 **我想要** 不用创建、不用等邀请就有一个只属于我的空间，在里面保存、推送，换一台设备拉取就能接着用
 **以便** 个人数据换设备不丢，界面和操作与团队空间是同一套，不用另学一遍
+
+## 解锁条件
+
+价值待证（根 [CONVENTIONS「价值待证」](../../../../requirements/CONVENTIONS.md#价值待证)）：产品尚未上线，还没有用户因为个人数据不能跨设备而受阻；方向已定（计划「先定的方向」第 4 项），执行需产品负责人单独确认。留在 Backlog，阶段 2 之后的试用验证点之前不排期（[计划](../../plans/sync-workbench-redesign-tasks.md#阶段-2同步中心与出错路径)）。同时满足以下两条即可提请解锁：
+
+- 试用中出现个人数据需要跨设备或上云的诉求；
+- 产品负责人确认阶段 8 开工。
+
+解锁之后仍以下文背景里的硬前提为条件：直接推送验证与规模复测都在预算之内。
 
 ## 背景
 
@@ -75,7 +84,7 @@ capabilities: [rxdb:US-035, rxdb:US-306]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
+验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。AC#1 的并发创建与唯一性、AC#4 的读隔离、AC#5 的服务端拒绝在真栈（Supabase 加命令入口）上断言，并在 `server/read-projections.integration.spec.ts` 与 `e2e/deployed-rls.spec.ts` 各有一组；单测或浏览器层通过不算。
 
 ## 技术笔记
 
@@ -86,7 +95,7 @@ capabilities: [rxdb:US-035, rxdb:US-306]
 - **复用建空间函数**。ADMIN-US-244 的定义者函数增加类型入参。类型为 `personal` 时：不统计也不受每个账号的团队空间上限约束；按创建者幂等——该创建者已有个人空间时返回已有的那个，不看请求的幂等键（`operationId`）；没有时与团队空间一样由函数生成空间标识（`gen_random_uuid()` 的文本形式）新建。创建命令不带空间标识，带了即按请求字段不合法拒绝（ADMIN-US-244，`server/input.ts` 的 `object()` 拒绝未登记的字段），所以个人空间的标识不由客户端给出，也不由用户标识推导，不存在可被别人抢先占用的个人空间标识。并发由函数里按创建者取的事务级咨询锁串行，唯一索引是第二道保证。函数仍只做工作区行、主干头、版本行三处插入（D-21）。
 - **创建命令**。沿用 ADMIN-US-244 的创建路径：`server/handler.ts` 先用调用者自己的令牌经 `identities.confirm()` 向 Auth 确认邮箱已验证，再进 `server/repository.ts` 的自助创建方法。`server/engine.ts` 的 `bootstrap()`（244 已把初始审批阶段与审计动作做成入参）传零个审批阶段与个人空间自己的审计动作（建议名 `create_personal_space`），审计里能分清是自动建的个人空间还是自助建的团队空间。这个动作名不是命令类型名，[ADMIN-US-259](ADMIN-US-259-space-audit-log.md) 完备性测试的全集里没有它，按 259 的约定由本故事补两处：动作名作为服务端导出常量，追加进 `server/input.ts` 导出的「不经命令产生的审计动作」清单（259 交付时有 `bootstrap` 与 ADMIN-US-248 的设置配额两项）；在 `client/audit-text.ts` 登记文案「创建了个人空间」，类别为「空间」。漏登记时审计页显示「未登记的事件」，完备性测试失败（AC#1）。名称不落库（`name` 列存空串；244 的名称规则「去掉首尾空白后 1～64 个字符」对个人空间不适用，创建命令的名称字段对个人空间必须为空），界面按类型显示词条「个人空间」并随语言切换；凡是显示空间名的位置（切换器、退出确认、「此设备上的数据」、通知）走同一个取名函数。数据模式清单用随函数打包的那一份（244）。
 - **什么时候创建**。本机数据路由的首屏不加载内核（ADMIN-US-227 AC#2），所以不在登录后立刻建。两个时机：空间切换器展开并在线读到成员投影里没有个人空间时；进入个人空间路由时。两处都发同一条幂等的创建命令，成功后把空间标识记进 ADMIN-US-237 的切换器缓存。切换器里的「个人空间」一行是静态的，不依赖云端是否已建；点它时缓存里还没有空间标识，就先在线确保创建再进入。离线且缓存里没有个人空间标识时，落到 237 的不可进入说明页（`space-unavailable`，原因 `offline-first-entry`），文案换成个人空间的说法。
-- **固定形态的服务端强制**。`model.ts` 的 `Workspace` 增加类型，`server/pg-workspace.ts` 读它。`server/engine.ts` 的 `plan()` 与 `execute()` 在授权之后、分派之前，对类型为 `personal` 的空间拒绝两类命令：一是功能权限表里适用空间为团队空间的各行对应的命令——今天的 `invite`、`revoke_invite`、`member`（以及无从发生的 `accept_invite`），变更请求与讨论的 `pr`、`pr_state`、`candidate`、`review`、`dismiss`、`merge`、`thread`、`reply`、`edit_comment`、`resolve_thread`、`subscribe`，以及之后的故事新增的改名、归档、恢复、退出（ADMIN-US-244）、移交（ADMIN-US-254）、送审与请求合并（ADMIN-US-262）、批准并合并与开启自动合并（ADMIN-US-263）；二是 `policy`（C10：个人空间的主干保护不能改，空间设置一行本身适用全部空间）。错误码单列，客户端据此写明原因。照常放行的是 `task`、`upload`、`fork`、`schema`（ADMIN-US-246 的部署登记）、`read_notice` 与 ADMIN-US-261 的两条命令 `direct_push`（直接推送）和 `merge_branch`（命名分支「合并到主干」，均为暂名）；后两者在命令内部建出的变更请求（直接推送的是隐式的）不经上面这些命令类型。这是状态检查，与 244 的「已归档」检查放在同一处，不改 `server/access.ts` 的 `authorize()` 口径。`server/engine.spec.ts` 按 `model.ts` 的命令清单逐条断言放行或拒绝，并与 ADMIN-US-242 的 `server/space-features.contract.spec.ts` 对照适用空间一列，新增命令时漏判即失败。
+- **固定形态的服务端强制**。`model.ts` 的 `Workspace` 增加类型，`server/pg-workspace.ts` 读它。`server/engine.ts` 的 `plan()` 与 `execute()` 在授权之后、分派之前，对类型为 `personal` 的空间拒绝两类命令：一是功能权限表里适用空间为团队空间的各行对应的命令——今天的 `invite`、`revoke_invite`、`member`（以及无从发生的 `accept_invite`），变更请求与讨论的 `pr`、`pr_state`、`candidate`、`review`、`dismiss`、`merge`、`thread`、`reply`、`edit_comment`、`resolve_thread`、`subscribe`，以及之后的故事新增的改名、归档、恢复（ADMIN-US-271）、退出（ADMIN-US-272）、移交（ADMIN-US-254）、送审与请求合并（ADMIN-US-262）、批准并合并与开启自动合并（ADMIN-US-263）；二是 `policy`（C10：个人空间的主干保护不能改，空间设置一行本身适用全部空间）。错误码单列，客户端据此写明原因。照常放行的是 `task`、`upload`、`fork`、`schema`（ADMIN-US-246 的部署登记）、`read_notice` 与 ADMIN-US-261 的两条命令 `direct_push`（直接推送）和 `merge_branch`（命名分支「合并到主干」，均为暂名）；后两者在命令内部建出的变更请求（直接推送的是隐式的）不经上面这些命令类型。这是状态检查，与 244 的「已归档」检查放在同一处，不改 `server/access.ts` 的 `authorize()` 口径。`server/engine.spec.ts` 按 `model.ts` 的命令清单逐条断言放行或拒绝，并与 ADMIN-US-242 的 `server/space-features.contract.spec.ts` 对照适用空间一列，新增命令时漏判即失败。
 - **读隔离不新增机制，新增的是证明**。全部只读投影与读取函数都按成员关系过滤（`admin_private.can_read()`，或 `m.user_id = auth.uid() AND m.can_read`，迁移 `202611170004_supabase_native.sql`、`202611180002_exchange_commits.sql`），实时私有频道由 `realtime.messages` 上的策略按成员裁决，`public.rxdb_caller_grants()`（迁移 `202611290001_rxdb_caller_grants.sql`）只交出调用者自己的成员行。个人空间只有一行成员，隔离由这些现有机制得到。本故事在 `server/read-projections.integration.spec.ts` 与 `rxdb-admin-template/packages/collaboration/e2e/deployed-rls.spec.ts` 各加一组以个人空间为对象的非成员用例，逐个投影、逐个读取函数、命令入口与频道断言；命令入口对非成员与对不存在的空间返回同一种拒绝（今天 `server/service.ts` 的 `runCommand()` 对不存在的空间、`server/access.ts` 的 `authorize()` 对非成员都是 `forbidden` 加同一句文案，保持）。
 - **直接推送**。个人空间是零个审批阶段，本人同时持有 edit 与 merge，停在主干位置，推送走 ADMIN-US-261 的复合命令；确认条、冲突、检查不通过、单次上限与中间状态都沿用 261，不另写。个人空间里仍可以「新建分支…」，命名分支推送后用「合并到主干」进入主干（C10）。两台设备同时改同一字段，后推送的一方按 261 的冲突规则被整笔拦下，先拉取再处理。
 - **首次说明**。ADMIN-US-240 的说明（`client/hints.ts`，240 新增）按位置与空间类型取文案，个人空间里都不出现「空间成员」（AC#2）。主干位置的首次保存与首次推送沿用 261 技术笔记「主干位置的说明与提示文案」里个人空间的两句：「修改已保存在此设备，推送后直接进入主干，在你的其他设备上拉取后可见」「已进入主干，在你的其他设备上拉取后可见」。命名分支上的首次推送说明，240 的前半句「空间成员现在可以看到」在个人空间不成立，261 给直接推送空间命名分支的写法也沿用这个前半句，所以个人空间整句改为「已推送到云端的同一条分支，你的其他设备可以取回；合并到主干后才成为正式数据」。命名分支上的首次保存说明（推送之前只有我能看到）与首次拉取说明照用 240。标识沿用 `hint-first-save`、`hint-first-push` 与 261 加的 `data-position`，已关闭集合不另加标识：个人空间与团队空间的同一位置共用一个关闭记录。

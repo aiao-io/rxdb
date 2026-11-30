@@ -4,12 +4,12 @@
 
 先在本仓库形成可维护的应用模板基线，再通过一组新业务实体与一个非 CRUD 页面检验实际扩展成本。对应 [ADMIN-US-101](stories/domain/ADMIN-US-101-replace-sample-domain.md) / [ADMIN-US-102](stories/domain/ADMIN-US-102-custom-pages-navigation.md)，不先设计额外插件系统。
 
-认证和数据协作已经完成产品需求拆分，并已在产品私有包完成首版本地实现；故事保持 In Review，尚未视为合入或生产可用：
+认证和数据协作的首版在产品私有包实现：
 
 - [ADMIN-EPIC-002](epics/ADMIN-EPIC-002.md) 负责 Supabase 邮箱认证、团队工作区、权限隔离、任务草稿和跨设备同步。
 - [ADMIN-EPIC-003](epics/ADMIN-EPIC-003.md) 负责 GitHub PR 式数据变更中心、讨论、审核、冲突、合并和审计。
 
-ADMIN-EPIC-002 与 ADMIN-EPIC-003 当前为 In Progress，其故事为 In Review；正式部署和逐条 AC 评审仍未完成。现有 Supabase 适配器、working tree、sync、历史和分支比较能力不能替代团队授权、PR 生命周期或服务端原子合并验收。
+同步、空间与分支体验的重做归 ADMIN-EPIC-006～010。各故事与 Epic 的状态只看 [status-overview](status-overview.md)，本页只记后续方向。现有 Supabase 适配器、working tree、sync、历史和分支比较能力不能替代团队授权、PR 生命周期或服务端原子合并验收。
 
 ## 协作首版边界
 
@@ -20,9 +20,6 @@ ADMIN-EPIC-002 与 ADMIN-EPIC-003 当前为 In Progress，其故事为 In Review
 ## 后续候选
 
 - OAuth、企业 SSO 和更复杂的账号恢复：在邮箱验证码首版稳定且有明确身份提供方需求后，另建故事和验收环境。
-- [ADMIN-US-214](stories/collaboration/ADMIN-US-214-comment-notifications.md) 评论通知与增强讨论：基础字段级评论闭环完成后排期。
-- [ADMIN-US-215](stories/collaboration/ADMIN-US-215-presence.md) 在线成员与当前查看状态：基础 PR 协作完成后按实时协作需求排期。
-- [ADMIN-US-216](stories/collaboration/ADMIN-US-216-multi-level-approval.md) 多级审批与可配置合并规则：单级审批/免审批策略完成后按治理复杂度排期。
 - 独立仓库启动模板：应用基线、真实业务扩展和协作闭环稳定且确有独立项目需要时，再评审工程边界、依赖与独立验收。
 - 桌面宿主、跨产品通知和合规审计导出：需要具体宿主和合规场景后另行立项。
 
@@ -63,6 +60,7 @@ Admin 模板通用能力：
 - 跨空间的数据流动：把个人空间的数据带进团队空间、把个人空间升级为团队空间、跨空间或跨分支搜索（ADMIN-US-239、ADMIN-US-247、ADMIN-US-266、ADMIN-US-267）。
 - 浅历史载入：等平台导入支持已知浅边界；本轮首次进入空间下载主干全部历史并显示进度。
 - 按账号或全站的总量配额：每个账号一个个人空间后，存储上界是账号数乘以单个空间的配额（ADMIN-US-248、ADMIN-US-266）。
+- 运维级清除误推的内容：版本只增不删（契约 C09），误把个人信息或密钥推到云端后，产品内没有清除路径，只能由部署者在数据库层处置。出现真实的误推事件或合规要求（如删除个人数据的请求）时立项，立项时再定清除的粒度，以及它对版本不可改写、合并预览与审计可追溯的影响。
 - 空间的永久删除、注销账号时清除云端数据，以及自助创建的注册限制与反滥用：本轮不提供永久删除，部署者可以把自助创建的上限设为 0（ADMIN-US-244、ADMIN-US-266）。
 - 更多字段类型进入提交通道（JSON、数组、键值、大整数、二进制与加密字段），以及空间管理员在界面里登记数据模式：本轮含这些字段的实体只能声明为仅本机，升级由部署命令执行（ADMIN-US-246）。
 - 审核流程的增强：送审时指定审核人与催办、批量审核与定时合并、自动合并在批准以外的时机触发、已凑够批准等待合并的提醒（ADMIN-US-262、ADMIN-US-263、ADMIN-US-265）。
@@ -83,7 +81,7 @@ Admin 模板通用能力：
 - [US-322](../../requirements/stories/collaboration/US-322-pr-only-write-mode.md) 仅经 PR 写入；
 - [US-239](../../requirements/stories/adapter/US-239-supabase-team-membership-realtime.md) 团队成员、邀请与协作实时。
 
-平台交付并解锁之后，另立 Admin 故事把协作服务端迁上去；在那之前协作包保持现状。
+平台交付并解锁之后，另立 Admin 故事把协作服务端迁上去；在那之前协作包按 [D-14](decisions.md#d-14单一数据通道) 的蓝图演进，迁移成本的增长由根 epic-017 登记。
 
 ### 2026-11-17 代码评审登记的工程收敛
 

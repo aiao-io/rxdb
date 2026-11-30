@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADMIN-EPIC-001
 created: 2026-11-06
-updated: 2026-11-19
+updated: 2026-11-30
 tags: [admin, routing, navigation, customization]
 dependsOn: [ADMIN-US-002]
 capabilities: [rxdb:US-531, rxdb:US-532]
@@ -26,6 +26,7 @@ capabilities: [rxdb:US-531, rxdb:US-532]
 - 用一个最小自定义页面验证路由、菜单、面包屑、页签与命令面板接线。
 - 记录懒加载页面、导航标识和应用偏好扩展的实际入口。
 - 覆盖桌面与移动端导航及刷新后的深链进入。
+- 面包屑、标题、页签与命令面板只从菜单与当前 URL 派生，不另建标题或路由映射；应用自定义偏好只经外壳偏好 API 持久化，不另写一份设置（[页面扩展指南](../../plans/custom-pages-navigation.md)第 4、7 步）。
 
 ### Out of Scope
 
@@ -40,13 +41,20 @@ capabilities: [rxdb:US-531, rxdb:US-532]
 | 2   | 页面有稳定路由与标题       | 使用页签、面包屑与命令面板切换 | 路由与外壳状态一致，返回实体页不丢失已有操作路径     | ✅   |
 | 3   | 有一项应用自定义偏好       | 修改偏好、刷新并恢复默认       | 页面按偏好更新，存储遵守应用前缀，步骤有对应回归用例 | ✅   |
 
-三项 AC 的三端本地验证通过；证据覆盖真实页面代码、可复现文档与共享浏览器测试。
+验收证据（以真实 Dashboard 为验收实例，三端共用的浏览器用例，按用例标题对应）：
 
-以真实 Dashboard 为验收实例。三端接线、可复现步骤与存储前缀见 [页面扩展指南](../../plans/custom-pages-navigation.md)，实际结果见 [Dashboard 三端验收](../../plans/nexus-dashboard-verification.md)。
+- #1：[`dashboard.spec.ts`](../../../apps/react-e2e/src/dashboard.spec.ts)「移动菜单进入 Dashboard 自动收起，深链刷新后仍可进入实体和备份页」。
+- #2：`dashboard.spec.ts`「桌面菜单、页签、面包屑和命令面板共用 Dashboard 路由」。
+- #3：[`admin-shell.spec.ts`](../../../apps/react-e2e/src/admin-shell.spec.ts)「拓展：搜索每页条数即时生效、按应用前缀持久化，刷新保留且可恢复默认」；三端 `app-config.spec.ts` 验证自定义前缀与默认前缀互不覆盖。
+- 复验：`pnpm nx run rxdb-admin-template-<angular|react|vue>-e2e:e2e`。
+
+三端接线、可复现步骤与存储前缀见 [页面扩展指南](../../plans/custom-pages-navigation.md)，带日期的运行结果见 [Dashboard 三端验收](../../plans/nexus-dashboard-verification.md)。
 
 ## 技术笔记
 
 沿用 [routes](../../../apps/react/src/app/router.tsx) 和 [buildWorkbenchMenu](../../../apps/react/src/app/shell/workbench-menu.tsx)，优先把现有接线路径讲清楚，用实际业务验证后再判断是否需要新的抽象。
+
+首页不连业务库、WASM 在进入 Dashboard 连接时才加载一次，由 `dashboard.spec.ts` 的请求断言与 `audit-lazy-backend` 守护；Dashboard 大日志量的性能预算是一次性优化结论，不设门禁（[D-04](../../decisions.md#d-04模板扩展先验证实际路径)）。
 
 ## 实现文件
 

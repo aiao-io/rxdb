@@ -5,9 +5,10 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, collaboration, terminology, i18n, e2e]
-dependsOn: [ADMIN-US-225, ADMIN-US-227, ADMIN-US-229, ADMIN-US-230, ADMIN-US-237, ADMIN-US-238, ADMIN-US-249]
+dependsOn:
+  [ADMIN-US-225, ADMIN-US-269, ADMIN-US-227, ADMIN-US-229, ADMIN-US-230, ADMIN-US-237, ADMIN-US-238, ADMIN-US-249]
 capabilities: []
 ---
 
@@ -24,8 +25,8 @@ capabilities: []
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。不承接旧验收：只换文案与用例定位，不改变任何旧 AC 的语义。
 - 现状（词条）：协作界面的文案集中在 [messages.ts](../../../packages/collaboration/src/messages.ts) 的 `collaborationEnglish`，键是源码里的中文原文，值是英文，共 563 条；[messages.spec.ts](../../../packages/collaboration/src/messages.spec.ts) 扫描协作包源码，含汉字的字面量不在目录里即失败，服务端经 HTTP 返回的报错文本也在其内。键里含「任务」的 50 条、「PR」37 条、「候选」19 条、「同步」26 条、「提交」45 条、「团队」34 条、「草稿」13 条、「共享数据」10 条、「共享分支」5 条；数据模式与审批策略也带着版本号（「数据模式版本必须递增」「审批策略 v{v0}」），与 C07「版本只指数据版本」不符。协作包源码（不含单测、测试支撑文件与词条目录本身）里含停用说法（任务、开始修改、PR、候选、要求修改、共享数据、共享分支、发布权、同步、提交、团队、工作区、草稿、审批策略、免审批）的中文字面量共 243 处，按文件的分布见技术笔记。三端应用自己的词条另有「团队协作」（`nav.collaboration`）与「任务数据」（`teamEditor.entities`）。
 - 现状（用例）：[collaboration.spec.ts](../../../packages/collaboration/e2e/collaboration.spec.ts) 19 条、[date-import.spec.ts](../../../packages/collaboration/e2e/date-import.spec.ts) 1 条，本机拓扑下以 react、angular、vue 三个项目各跑一遍；已部署目标另有 [deployed-smoke.spec.ts](../../../packages/collaboration/e2e/deployed-smoke.spec.ts) 按「共享数据 · 团队名」标题定位。用例靠按钮名与少量标识定位：「同步」「新建任务」「创建 PR…」「批准当前候选」「生成合并候选并检查」「合并到共享数据」「刷新团队状态」，以及 `team-switcher`、`data-task-state`、`data-local-head`、`data-remote-head`，跨设备续作还读任务状态条「本机提交历史」里的 `data-commit-id` 与 `data-author-id`。
-- 为什么一次切：新模型把「任务」升格为「分支」，把「同步」拆成「推送」与「拉取」（D-15、D-16，见[决策](../../decisions.md)）；阶段 1 的审核与合并沿用现有四页签界面，但要已换新词。只改新界面，成员会在同一屏看到两套说法；分两次改，用例要迁两遍。术语表见计划「用户词汇」与契约 C07（[下一版规则](../../collaboration-contract.md#下一版规则)）。
-- 分工：任务状态条、团队切换、协作页内嵌编辑区这些被替换的界面，由 ADMIN-US-229、ADMIN-US-230、ADMIN-US-237、ADMIN-US-238、ADMIN-US-249 按术语表重写，它们各自改写入口涉及的用例并登记进本故事的迁移清单。本故事交付术语表常量与停用词门禁，改写留存的界面（变更请求四页签、历史与审计、通知、成员、邀请、登录页）与服务端及共享模块的报错文本，持有迁移清单与清单校验，并改写其余用例。旧 AC 的去向由 ADMIN-US-225 的逐行对照表决定，本故事不重新判定。
+- 为什么一次切：新模型把「任务」升格为「分支」，把「同步」拆成「推送」与「拉取」（D-15、D-16，见[决策](../../decisions.md)）；阶段 1 的审核与合并沿用现有四页签界面，但要已换新词。只改新界面，成员会在同一屏看到两套说法；分两次改，用例要迁两遍。术语表以契约 C07（[下一版规则](../../collaboration-contract.md#下一版规则)）为准，计划「用户词汇」是它的摘要。
+- 分工：任务状态条、团队切换、协作页内嵌编辑区这些被替换的界面，由 ADMIN-US-229、ADMIN-US-230、ADMIN-US-237、ADMIN-US-238、ADMIN-US-249 按术语表重写，它们各自改写入口涉及的用例并登记进本故事的迁移清单。本故事交付术语表常量与停用词门禁，改写留存的界面（变更请求四页签、历史与审计、通知、成员、邀请、登录页）与服务端及共享模块的报错文本，持有迁移清单与清单校验，并改写其余用例。旧 AC 的去向由 [ADMIN-US-269](ADMIN-US-269-ac-continuity-table-evidence-check.md) 的逐行对照表决定，本故事不重新判定。
 - 角色名：开发种子 [accounts.mjs](../../../scripts/dev/accounts.mjs) 已有管理员、编辑者、审核者、只读成员四个账号，职责说明仍写「建任务、编辑并同步草稿、发起 PR」；合并者账号由 ADMIN-US-225 补。界面今天没有角色名：成员表是六项权限成列（[admin-view.ts](../../../packages/collaboration/src/client/admin-view.ts) 的 `permissionLabels`：查看、编辑与提交、评论、审核、合并、成员管理），合并按钮写「合并到共享数据」。契约 C07 词汇表「取代的旧词」一列里的「发布权」在现有界面与词条里不存在，只作为停用说法登记。
 
 ## 范围边界
@@ -33,10 +34,10 @@ capabilities: []
 ### In Scope
 
 - 术语表常量：每个概念一个中文词、一个英文词、若干停用的旧说法与允许的固定搭配；分支状态固定六个词，「仅在此设备」只作分支状态；修改的标识固定写「未推送 n 项，只存在于此设备」；主干版本的人物写「合并人」，只有分支上的版本写「作者」
-- 停用词门禁：覆盖协作词条目录（中文键与英文值）、三端应用词条、协作包源码里的中文字面量、开发种子与开发导航、README 文档
+- 停用词门禁：覆盖协作词条目录（中文键与英文值）、三端应用词条里团队空间用到的键（扫描清单登记在术语表常量里，本机数据页面的键不扫）、协作包源码里的中文字面量、开发种子与开发导航、README 文档
 - 留存界面、服务端与共享模块报错文本的改写（中文与英文）：任务→分支、PR→变更请求、创建 PR 与请求审核→创建变更请求与送审、候选→合并预览、要求修改→退回修改、共享数据→主干、团队与工作区→空间、提交→版本、草稿→修改、审批策略→主干保护与审批阶段、合并到共享数据→合并到主干，数据模式与审批策略的编号改称修订号，权限称呼改为角色名与合并权
 - 留存的历史分区里，主干版本的说明经 ADMIN-US-230 的格式化函数呈现为「合并：〈变更请求标题〉」，人物标「合并人」
-- 现有协作用例的迁移清单与迁移：逐条写明承载的旧 AC 与去向，改写后在三端运行
+- 现有协作用例的迁移清单与迁移：逐条写明去向（保留并改写为新标题、由某条新 AC 的用例接替，或下线），改写后在三端运行；承载的旧 AC 不在清单里另存，由 ADMIN-US-269 的对照表经新标题反查
 - testid 与 data 属性的迁移清单：保留（含换位置）、改名、下线（含由新锚点接替）三类，以及各由哪条故事落地
 - 开发种子、开发导航与文档里的角色名和职责说明
 
@@ -48,7 +49,7 @@ capabilities: []
 - 历史分区按变更请求标题、来源分支与改动数重做（ADMIN-US-258）
 - 新界面自己的文案（ADMIN-US-227 的同步组、ADMIN-US-229 的确认条、ADMIN-US-230 的拉取提示、ADMIN-US-237 的切换器、ADMIN-US-249 的分支芯片）：由各故事按术语表撰写，受本故事的门禁约束
 - 把六项权限复选换成角色下拉（ADMIN-US-241）；主干保护三档的设置界面（ADMIN-US-243）
-- 旧 AC 去向的判定与逐行对照表（ADMIN-US-225）
+- 旧 AC 去向的判定与逐行对照表（ADMIN-US-269）
 - 用户录入的内容：分支名、标题、说明、评论里的旧词原样保留，不批量改写
 - 已留档的旧故事、旧计划与证据文档里的旧词（D-23）；本机数据页面的文案
 
@@ -71,7 +72,7 @@ capabilities: []
 
 ## 交付阶段
 
-1. 步骤一，ADMIN-US-227 之后即可开始，与阶段 1 的功能故事并行：术语表常量与停用词门禁；留存界面、服务端与共享模块报错、种子与文档的改写；两份迁移清单定稿。开工前须由产品负责人确认英文用词与变更请求的状态词（见技术笔记），否则词条要改两遍。这一步门禁带一份豁免清单，只列还没被替换的旧界面文件与应用词条，每条写明由哪条故事移除。对应 AC#2、AC#4、AC#5。
+1. 步骤一，ADMIN-US-227 之后即可开始，与阶段 1 的功能故事并行：术语表常量与停用词门禁；留存界面、服务端与共享模块报错、种子与文档的改写；两份迁移清单定稿。英文用词与变更请求的状态词以契约 C07 的词汇为准。这一步门禁带一份豁免清单，只列还没被替换的旧界面文件与应用词条，每条写明由哪条故事移除。对应 AC#2、AC#4、AC#5。
 2. 步骤二，阶段 1 出口：ADMIN-US-229、ADMIN-US-230、ADMIN-US-237、ADMIN-US-238、ADMIN-US-249 的新界面合入后，豁免清单清空，历史分区接上 ADMIN-US-230 的主干版本说明格式化函数，全部用例按清单迁移并在三端通过。对应 AC#1、AC#3、AC#6、AC#7、AC#8。故事在这一步之后才能标 Done。
 
 ## 技术笔记
@@ -79,19 +80,19 @@ capabilities: []
 **词条机制**
 
 - 不新增服务端命令，不依赖平台新能力。
-- 词条的键就是中文原文：改一处文案，要在同一次改动里改源码字面量、目录的键和英文值。`tx()`（`client/translate.ts`）只翻译目录里有的键，找不到就原样显示中文。服务端不导入 `messages.ts`：报错经 `demand(条件, 错误码, 文案)` 以中文原文抛出，经 HTTP 交给客户端，再由客户端按目录翻译。因此服务端字面量与目录的键必须同一个 PR 改，客户端与命令入口（Node 与 Edge Function）同批发布，否则英文界面会看到中文原文。产品尚未上云（D-09 第 6 条、D-12），不处理新旧版本并存时的文案。
+- 词条的键就是中文原文：改一处文案，要在同一次改动里改源码字面量、目录的键和英文值。`tx()`（`client/translate.ts`）只翻译目录里有的键，找不到就原样显示中文。服务端不导入 `messages.ts`：报错经 `demand(条件, 错误码, 文案)` 以中文原文抛出，经 HTTP 交给客户端，再由客户端按目录翻译。因此服务端字面量与目录的键必须同一个 PR 改，客户端与命令入口（Node 与 Edge Function）同批发布，否则英文界面会看到中文原文。部署按发布整体切换与回滚：函数与三端产物属同一个发布，回滚时一起回到目标发布（[部署手册](../../../deploy/README.md)「回滚」第 2、3 步），所以不处理新旧版本长期并存；两者切换之间的短暂窗口里，客户端收到目录里没有的文本时原样显示，不为旧中文键保留别名。部署手册的回滚一节补一句：只回滚命令入口或只回滚前端会让报错文案错位，两者必须一起回滚。
 - 服务端单测与集成用例里按文案断言的地方同步改，按错误码断言的不动；不新增、不删除服务端用例。
 
 **术语表常量与门禁**
 
-- 新增 `src/glossary.ts`，与计划「用户词汇」逐行对应：概念、中文词、英文词、停用的旧说法、允许的固定搭配，另有分支状态六个词。`messages.spec.ts` 增加停用词用例；三端 `workbench-i18n.spec.ts` 与 e2e 走查复用同一份常量。
-- 判定按「停用说法 + 允许的固定搭配」：「团队」只允许出现在「团队空间」里；「同步」只允许出现在「同步中心」「同步中」「未同步」里；「版本」不得与「数据模式」「策略」连用，「数据模式版本必须递增」「审批策略 v{v0}」「策略 v{v1}」改称修订号；「提交」「草稿」不设通配豁免，确需保留的逐条登记理由，做法同 `messages.spec.ts` 现有的 `interpolatedAllowlist`。
+- 新增 `src/glossary.ts`，与契约 C07 的词汇逐行对应（C07 是唯一的词汇表，计划「用户词汇」是它的摘要）：概念、中文词、英文词、停用的旧说法、允许的固定搭配，另有分支状态六个词与变更请求状态四个词；三端应用词条的扫描清单（团队空间用到的键或键前缀）也登记在这里，新故事给团队空间加应用词条时同批登记。`messages.spec.ts` 增加停用词用例；三端 `workbench-i18n.spec.ts` 与 e2e 走查复用同一份常量。
+- 判定按「停用说法 + 允许的固定搭配」：「团队」只允许出现在「团队空间」「团队分支」里（C07 词汇表）；「同步」只允许出现在「同步中心」「同步中」「未同步」里；「版本」不得与「数据模式」「策略」连用，「数据模式版本必须递增」「审批策略 v{v0}」「策略 v{v1}」改称修订号；「提交」「草稿」不设通配豁免，确需保留的逐条登记理由，做法同 `messages.spec.ts` 现有的 `interpolatedAllowlist`。
 - 「仅在此设备」只允许作分支状态词（C09 的六个之一），不修饰修改；修改的标识只有「未推送 n 项，只存在于此设备」一种写法，门禁按这两条固定搭配检查。主干版本的人物只写「合并人」，「作者」只用于分支上的版本（C07 显式边界例外条款同此口径）；这一条靠走查清单里的历史分区、拉取摘要两页核对，门禁不做语义判定。
 - 冲突处理里的「采用来源」「保留目标」「自定义」不登记为停用说法：它们由 ADMIN-US-255 在阶段 4 改写，阶段 1 到阶段 3 照常出现，不进豁免清单。
 - 文档检查的范围是下方「实现文件」列出的 README、开发导航与种子；反引号里的代码标识不算。
 - 走查跳过用户录入的内容：协作包渲染分支名、标题、说明、评论与记录值的节点带 `data-user-content`（本故事补上），`expectNoRetiredTerms` 不检查带这个属性的节点；只靠「不经 `tx()` 的文本」区分不够，界面上已翻译后再拼接的文字同样不经 `tx()`。
-- 英文用词（建议稿，登记在计划「待产品负责人确认的决策」的「术语与英文」一组）：空间 Space、主干 Main、分支 Branch、修改 Changes、版本 Version、推送 Push、拉取 Pull、更新分支 Update branch、送审 Submit for review、请求合并 Request merge、变更请求 Change request、合并预览 Merge preview、退回修改 Send back、主干保护 Main protection、合并权 Merge permission、合并人 Merged by、需要处理 Needs attention、工作树 Worktree、主工作树 Main worktree（与 demo 同词，ADMIN-US-260 已按此写）；角色 Administrator、Merger、Editor、Reviewer、Read-only member。
-- 变更请求的状态词今天是草稿、待审核、已关闭、已合并（`pr-view.ts`）。计划的术语表没有规定这一组：「草稿」是停用说法，「待审核」与分支状态「审核中」是同一件事的两个词。本故事按未送审、审核中、已关闭、已合并登记，升级前遗留的草稿显示为未送审；与英文用词在同一组待产品负责人确认。
+- 英文用词以契约 C07 为准：空间 Space、主干 Main、分支 Branch、修改 Changes、版本 Version、推送 Push、拉取 Pull、更新分支 Update branch、送审 Submit for review、请求合并 Request merge、变更请求 Change request、合并预览 Merge preview、退回修改 Send back、主干保护 Branch protection for main、合并权 Merge permission、合并人 Merged by、需要处理 Needs attention、工作树 Worktree、主工作树 Main worktree（与 demo 同词，ADMIN-US-260 已按此写）；角色 Administrator、Maintainer、Editor、Reviewer、Read-only member。合并者与主干保护取 GitHub / GitLab 的用语，二次开发者熟悉。英文停用说法：Task、PR、Candidate、Shared data、Draft，以及作动作名的 Sync 与指版本的 Commit。
+- 变更请求的状态词今天是草稿、待审核、已关闭、已合并（`pr-view.ts`）。按契约 C07 改为未送审、审核中、已关闭、已合并：「审核中」同时是分支状态与变更请求状态，两者同义（分支审核中即它有一条审核中的变更请求）；ADMIN-US-262 交付前旧入口建出的变更请求先是未送审，交付后只剩升级前遗留的草稿显示为未送审。
 
 **改写与移除的分工**（括号里是该文件含停用说法的中文字面量数，口径同背景：不含单测与测试支撑文件，按本故事术语表的停用说法计）
 
@@ -109,8 +110,8 @@ capabilities: []
 **用例迁移**
 
 - 把定位收敛到助手与 testid。`collaboration.spec.ts` 里的 `selectTeam`、`openView`、`createTask`、`syncTask`、`createPr`、`openPr` 六个助手是改动集中点：`createTask` 改为「直接保存，必要时改名」（ADMIN-US-249）；`syncTask` 改为点 `sync-push`、在确认条上点 `push-confirm-submit`（ADMIN-US-229），拉取改点 `sync-pull`，都按 `data-sync-round` 等一轮结束（ADMIN-US-227）；`selectTeam` 改经空间切换器（ADMIN-US-237）。只有文案本身就是验收内容的地方才按文字断言。
-- 新增 `expectNoRetiredTerms(page)`：检查可见文本与可访问名称，跳过带 `data-user-content` 的节点；每条迁移后的用例末尾与走查用例都调用。走查清单（页面、对话框、空态、停用原因与报错提示的进入步骤）与迁移清单放在同一个数据文件里。
-- 迁移清单是一份数据文件：键为现有用例标题，值为承载的旧 AC、去向（保留并改写，或由某故事某条 AC 的用例接替）、改写方（本故事或某条入口故事）、迁移后的标题。清单校验三件事：现有标题全覆盖；标为保留的在迁移后的用例里找得到；仓库里没有 `test.skip`、`test.fixme`、`test.only`。旧 AC 一列取自 ADMIN-US-225 的对照表，两边不一致时以对照表为准并修正清单。
+- 新增 `expectNoRetiredTerms(page)`：检查可见文本与可访问名称，跳过带 `data-user-content` 的节点；每条迁移后的用例末尾与走查用例都调用。走查清单与迁移清单放在同一个数据文件里，逐行是「页面或对话框 × 角色 × 状态」（状态含空态、停用原因、报错、离线、锁定、撤权）及其进入步骤；清单校验另核对空间路由表里注册的每个页面都至少出现一行，之后的故事加页面时同批加行。走查覆盖不到的文案由 AC#2 的静态门禁兜住：新页面的文案都要进词条目录。
+- 迁移清单是一份数据文件：键为现有用例标题，值为去向（保留并改写、由某故事某条 AC 的用例接替，或下线）、改写方（本故事或某条入口故事）、迁移后的标题。不另存承载的旧 AC：旧 AC 与用例的对应只在 ADMIN-US-269 的对照表里，经迁移后的标题反查；用例改名时同批改对照表的证据入口，登记的标题找不到由 ADMIN-US-269 的校验报错。清单校验三件事：现有标题全覆盖；标为保留的在迁移后的用例里找得到；仓库里没有 `test.skip`、`test.fixme`、`test.only`。
 - 现有用例的盘点（清单定稿时逐条核对）：
   - 只换词与入口定位：主流程「真实身份…原子合并」、邀请与验证码、语言切换、两阶段审批、六项权限、Broadcast、Presence、撤权、恢复历史版本、ADMIN-US-224 的两条授权快照用例，以及已部署目标的 rls、otp、smoke。其中授权快照用例的降权一段与撤权用例，在阶段 3 由 ADMIN-US-233 按它的 AC#1、AC#4 改写（降权后留在空间、不再锁定；被移出后去往另一个空间或空间列表）。主流程里「离线点同步形成提交」一步在新模型下不成立（离线不存版本，契约 C02 的修订②），阶段 1 先改为断言离线时推送停用并写明原因、联网后不自动推送，ADMIN-US-252 交付时按它的 AC#1 再改写（它接替 ADMIN-US-206 AC#3）。smoke 承载 ADMIN-US-217 AC#8，它按标题定位的共享数据面板由 ADMIN-US-238 移除，改为在空间的实体页上核对记录。
   - 入口随新故事改写：未保存输入拦截（ADMIN-US-229）、离线冷启动与锁定（ADMIN-US-237，ADMIN-US-252 在阶段 2 再改写）、双空间切换（ADMIN-US-237）、Realtime 断开后补齐（元数据面保留，数据面归 ADMIN-US-230）、跨设备续作（在另一台设备取回分支的入口归 ADMIN-US-249，之后的拉取与用例改写归 ADMIN-US-230；版本标识、父链与作者改按 ADMIN-US-229 的 `sync-result` 上的 `data-branch-head` 与 ADMIN-US-230 的 `pull-version` 行核对）。
@@ -144,7 +145,7 @@ capabilities: []
 - `rxdb-admin-template/apps/react/src/app/i18n/`、`rxdb-admin-template/apps/angular/src/app/i18n/`、`rxdb-admin-template/apps/vue/src/app/i18n/` —— `domain-messages.ts`、`page-messages.ts` 的应用词条，`workbench-i18n.spec.ts` 复用停用词常量。
 - `rxdb-admin-template/scripts/dev/accounts.mjs`、`rxdb-admin-template/scripts/dev/accounts.spec.mjs` —— 角色名与职责说明换新词，并对照 `roles.ts` 的源码文本核对角色名（种子是 `.mjs`，沿用 `accounts.spec.mjs` 今天读 `model.ts` 的做法）；权限组合改为引用常量、核对改为直接比较属 ADMIN-US-241。
 - `rxdb-admin-template/scripts/dev/dashboard.html` —— 开发导航上的角色说明。
-- `rxdb-admin-template/README.md`、`rxdb-admin-template/packages/collaboration/README.md`、`rxdb-admin-template/deploy/README.md`、`rxdb-admin-template/apps/react/README.md`、`rxdb-admin-template/apps/angular/README.md`、`rxdb-admin-template/apps/vue/README.md` —— 账号表、协作说明里的旧词。
+- `rxdb-admin-template/README.md`、`rxdb-admin-template/packages/collaboration/README.md`、`rxdb-admin-template/deploy/README.md`、`rxdb-admin-template/apps/react/README.md`、`rxdb-admin-template/apps/angular/README.md`、`rxdb-admin-template/apps/vue/README.md` —— 账号表、协作说明里的旧词；部署手册的回滚一节写明命令入口与前端必须一起回滚。
 
 ## References
 
@@ -152,7 +153,8 @@ capabilities: []
 - [协作共享契约](../../collaboration-contract.md)：C07；C02 的修订（离线不存版本）
 - [Admin 产品决策](../../decisions.md)：D-15、D-16、D-23；D-09、D-12（产品尚未上云）
 - [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)
-- 前置：[ADMIN-US-225 三端全栈验收基座、角色预置账号与旧验收证据连续性](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
+- 前置：[ADMIN-US-225 三端全栈验收基座、角色预置账号与冲突基线用例](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
+- 前置：[ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](ADMIN-US-269-ac-continuity-table-evidence-check.md)（迁移后的用例标题经它反查承载的旧 AC）
 - 前置：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
 - 前置（按术语表重写旧界面，步骤二等它们合入）：[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)、[ADMIN-US-230 顶栏显式拉取](ADMIN-US-230-explicit-pull-visible.md)（另交付主干版本说明的格式化函数）、[ADMIN-US-237 空间切换器与空间路由](ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-249 工作分支与分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)
 - 边界相邻：[ADMIN-US-241 角色预设与成员管理](ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-243 空间设置：主干保护与审批阶段配置](ADMIN-US-243-space-settings-protection-stages.md)、[ADMIN-US-263 审核一屏完成](ADMIN-US-263-single-screen-review-merge-checklist.md)

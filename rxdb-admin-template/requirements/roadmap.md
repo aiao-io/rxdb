@@ -2,20 +2,21 @@
 
 当前在本仓库孵化 Angular / React / Vue 三端模板，未来独立导出暂不进入实施批次。状态见 [status-overview](status-overview.md)，不在本页维护第二份状态。
 
-## 当前状态：首批 30 条已交付，下一批 44 条待开工
+## 当前状态：首批 30 条已交付，下一批 49 条待开工
 
 首批 30 条 `ADMIN-*` 故事都已 `Done`；下一批见[同步、空间与分支体验重做](#同步空间与分支体验重做)。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 预演栈上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收。之后要做的不是故事的关闭条件：
 
-- **上云**：真正部署到托管 Supabase 时，按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），不重开已交付的故事。
+- **上云**：产品尚未部署到托管 Supabase。真正部署时按[部署手册](../deploy/README.md)「上线前在真实环境要做的事」逐项复验（托管 SMTP 与发件域名、静态托管、监控告警、备份与 PITR 等），由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载（价值待证，决定上云时解锁），不重开已交付的故事。
 - **协作服务端迁到平台**：仅经 PR 的可复用能力在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前不迁移；协作包随下面这批故事演进（D-14 修订 D-11 第 3 条）。
 
 ## 同步、空间与分支体验重做
 
-方向见 [D-14～D-24](decisions.md#d-14单一数据通道)（「先定的方向」八项已于 2026-11-30 按推荐确认），方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。共用规则见[共享契约的下一版规则](collaboration-contract.md#下一版规则)。44 条故事全部 Backlog，按下面的阶段顺序交付。阶段 1～6 不依赖平台新能力，工作树按 D-22 的三项前置决定去留；阶段 0 的技术验证决定各故事按原设计交付、改做法还是改 Blocked，开工以验证为前提的故事在结论出来之前保持 Backlog（D-23）。
+方向见 [D-14～D-24](decisions.md#d-14单一数据通道)（「先定的方向」八项已于 2026-11-30 按推荐确认），方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。共用规则见[共享契约的下一版规则](collaboration-contract.md#下一版规则)。49 条故事全部 Backlog，按下面的阶段顺序交付。阶段 1～6 不依赖平台新能力，工作树按 D-22 的三项前置决定去留；阶段 0 的技术验证决定各故事按原设计交付、改做法还是改 Blocked，开工以验证为前提的故事在结论出来之前保持 Backlog（D-23）。
 
 ### 阶段 0：定案、验收基座与技术验证
 
-- [ADMIN-US-225](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md) 三端全栈验收基座、角色预置账号与旧验收证据连续性
+- [ADMIN-US-225](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md) 三端全栈验收基座、角色预置账号与冲突基线用例
+- [ADMIN-US-269](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md) 旧 AC 连续性对照表与证据入口校验
 - [ADMIN-US-226](stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 阶段 0 技术验证与平台缺口立项
 
 ### 阶段 1：新模型最小闭环
@@ -31,9 +32,8 @@
 
 ### 阶段 2：同步中心与出错路径
 
-ADMIN-US-251 的步骤一随阶段 1 合入，AC#4 与 ADMIN-US-232 同批交付，故事在阶段 2 标 Done。
-
-- [ADMIN-US-251](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 升级不丢工作：存量任务、本机记录与待确认请求
+- [ADMIN-US-251](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 升级后存量分支与变更请求照常可用
+- [ADMIN-US-273](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md) 新建分支时带走已推送分支上的未推送修改
 - [ADMIN-US-231](stories/collaboration/ADMIN-US-231-sync-center.md) 同步中心
 - [ADMIN-US-232](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md) 需要处理：分叉、结果不确定与会话过期
 - [ADMIN-US-234](stories/collaboration/ADMIN-US-234-device-only-content-protection.md) 只在此设备的内容：退出拦截、导出与移除
@@ -42,13 +42,17 @@ ADMIN-US-251 的步骤一随阶段 1 合入，AC#4 与 ADMIN-US-232 同批交付
 - [ADMIN-US-239](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md) 首次载入、离线浏览与从本机数据导入
 - [ADMIN-US-252](stories/collaboration/ADMIN-US-252-offline-start.md) 离线开工
 
+阶段 2 之后设一个试用验证点：请真实用户试用阶段 0～2 的成果，按反馈确认阶段 3～8 的范围与顺序。ADMIN-US-247、ADMIN-US-264、ADMIN-US-266、ADMIN-US-267、ADMIN-US-268 标价值待证，各自的解锁条件写在故事里，出现信号之前不排期。[ADMIN-US-274](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)（升级不丢本机工作：旧记录转换与待确认请求）同样价值待证，出现需要保留未推送修改的真实用户时解锁，不属于任何阶段。
+
 ### 阶段 3：不同账号不同功能与团队自助
 
 - [ADMIN-US-241](stories/collaboration/ADMIN-US-241-role-presets-member-management.md) 角色预设与成员管理
 - [ADMIN-US-242](stories/collaboration/ADMIN-US-242-role-based-visibility.md) 按角色显隐：菜单、路由、顶栏与页面入口同一口径
 - [ADMIN-US-233](stories/collaboration/ADMIN-US-233-permission-change-feedback.md) 权限变化的即时反馈
 - [ADMIN-US-243](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md) 空间设置：主干保护与审批阶段配置
-- [ADMIN-US-244](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md) 自助创建团队空间与空间生命周期
+- [ADMIN-US-244](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md) 自助创建团队空间
+- [ADMIN-US-271](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md) 空间改名、归档与恢复
+- [ADMIN-US-272](stories/collaboration/ADMIN-US-272-leave-space-succession.md) 退出空间与接任
 - [ADMIN-US-245](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md) 邀请：按角色、落地卡片一键加入
 - [ADMIN-US-240](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md) 首次使用引导与空态
 
@@ -128,17 +132,19 @@ ADMIN-US-267 分两步：步骤一（搬入引导）随阶段 8 交付；步骤�
 方向见 [D-09](decisions.md#d-09协作后端收敛方向)，切片、平台缺口与预算见 [协作后端收敛实施计划](plans/collaboration-convergence-tasks.md)，统一归属 [ADMIN-EPIC-004](epics/ADMIN-EPIC-004.md)。差量提交、Supabase 原生读取与实时、团队任务草稿落在工作树（ADMIN-US-218 / 219 / 221）已交付，平台前置 US-319、US-320 同样已交付。另外两条按 D-12 在本地自托管 Supabase 预演栈上验收、已交付：
 
 1. [ADMIN-US-220](stories/collaboration/ADMIN-US-220-supabase-only-deployment.md) 命令入口改为 Edge Function，只部署 Supabase：从零建起的预演栈上执行迁移、部署函数、初始化之后，三端协作 e2e 经部署地址全部通过。
-2. [ADMIN-US-217](stories/collaboration/ADMIN-US-217-production-deployment-operations.md) 迁移、发布、邮件、部署后三端协作验收与运维护栏：2026-11-29 在当前代码上从零复验，AC#1～#8 全部通过（证据 `deploy/evidence/local-preview-2026-11-29/`）。
+2. [ADMIN-US-217](stories/collaboration/ADMIN-US-217-production-deployment-operations.md) 迁移、发布、邮件、部署后三端协作验收与运维护栏：以发布 `r20261129-062347-de83d51` 的代码从零复验，AC#1～#8 全部通过（证据 `deploy/evidence/local-preview-2026-11-29/`）。
+
+上线到托管 Supabase 时的复验由 [ADMIN-US-270](stories/collaboration/ADMIN-US-270-hosted-supabase-reverification.md) 承载：价值待证，决定上云时解锁，不是上面两条的关闭条件。
 
 ## Supabase 接入标准化
 
 方向见 [D-11](decisions.md#d-11supabase-接入走平台标准层)，评估、对照与本次合并的影响见 [Supabase 接入标准化计划](plans/supabase-standardization-tasks.md)，统一归属 [ADMIN-EPIC-005](epics/ADMIN-EPIC-005.md)。结论：会话、身份、按身份分库与授权快照走平台标准（`rxdb-adapter-supabase` 与 RxDB 核心），Admin 是这些能力的第一个三端业务验收；团队共享数据仍仅经 PR 合并，不改用日志同步与直写。
 
-1. [ADMIN-US-222](stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md) 本机库按账号隔离：已交付；旧的设备共用库按 owner 决定直接弃用。验收中发现恢复不核对身份绑定，由平台 US-040 修复（已交付）。
-2. [ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 全局会话改用平台会话层：已交付；协作 e2e 与三端 app e2e 的断言都没改。
-3. [ADMIN-US-224](stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 团队库接入标准适配器、按权限显隐：已交付。团队库给 `access: { scope: 'team:<团队>:app:<应用>' }`，克隆实体取 `access: { scope: 'database' }`、增删改要 `edit` 并显式只存本地（US-039）；产品迁移只加授权函数 `rxdb_caller_grants()`（按成员表、与 `authorize()` 同口径，US-238 的最小安装）。验收中发现 US-238 的 `branchExists()` 挡住了本地建分支，已在平台修复；协作 e2e 改在只装产品迁移的一次性栈上跑（D-11 第 5 条）。
+1. [ADMIN-US-222](stories/collaboration/ADMIN-US-222-identity-bound-local-databases.md) 本机库按账号隔离：已交付；旧的设备共用库按 owner 决定直接弃用，备份按账号恢复依赖平台 US-040。
+2. [ADMIN-US-223](stories/collaboration/ADMIN-US-223-platform-supabase-session.md) 全局会话改用平台会话层：已交付；D-10 与契约 C01 的行为不变。
+3. [ADMIN-US-224](stories/collaboration/ADMIN-US-224-team-database-standard-grants.md) 团队库接入标准适配器、按权限显隐：已交付。团队库给 `access: { scope: 'team:<团队>:app:<应用>' }`，克隆实体取 `access: { scope: 'database' }`、增删改要 `edit` 并显式只存本地（US-039）；产品迁移只加授权函数 `rxdb_caller_grants()`（按成员表、与 `authorize()` 同口径，US-238 的最小安装）；协作 e2e 跑在只装产品迁移的一次性栈上（D-11 第 5 条）。
 
-协作服务端迁到平台的仅经 PR 能力登记在平台 epic-017（US-321 / US-322 / US-239，价值待证），平台交付之前协作包保持现状。
+协作服务端迁到平台的仅经 PR 能力登记在平台 epic-017（US-321 / US-322 / US-239，价值待证）；平台交付之前协作包按 D-14 的蓝图演进，迁移成本的增长由根 epic-017 登记。
 
 ## 模板扩展（已交付）
 
@@ -148,4 +154,4 @@ ADMIN-US-267 分两步：步骤一（搬入引导）随阶段 8 交付；步骤�
 
 ## 长期目标
 
-独立仓库启动模板、OAuth/企业 SSO、桌面宿主和跨产品通知见 [future-requirements](future-requirements.md)，需在协作首版闭环完成并具备具体使用场景后另行立项。
+独立仓库启动模板、OAuth/企业 SSO、桌面宿主和跨产品通知见 [future-requirements](future-requirements.md)，具备具体使用场景后另行立项。

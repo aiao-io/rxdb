@@ -88,6 +88,7 @@
     "production": "API and Realtime use the same Supabase PostgreSQL database",
     "smtpDeliveryVerified": false
   },
+  "note": "2026-11-16 当日快照，不作状态来源：status、remaining、architecture 与 stories 里的逐 AC 数组只反映当天，故事状态与验收证据以各故事为准。",
   "remaining": [
     "ADMIN-US-201 #2/#3: production SMTP delivery and OTP natural-expiration verification with a real mailbox",
     "ADMIN-US-101: real domain entities, fields, relations and namespace",

@@ -32,7 +32,7 @@ url: https://github.com/<owner>/<repo>/security/code-scanning/0
 
 ## 修复方案
 
-<!-- 待补充：怎么修。断言带证据锚点（符号名 / 短代码引用 / 行号），见 ../CONVENTIONS.md 写作规范 -->
+<!-- 待补充：怎么修。断言带证据锚点（符号名 / 短代码引用 / 行号），见仓库根 requirements/CONVENTIONS.md「写作规范」 -->
 
 ## 解决记录
 

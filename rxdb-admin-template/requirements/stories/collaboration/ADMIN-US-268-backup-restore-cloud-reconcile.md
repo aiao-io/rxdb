@@ -5,7 +5,7 @@ status: Backlog
 priority: Low
 epic: ADMIN-EPIC-010
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, backup, restore, reconcile, space, sync, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-234, ADMIN-US-236, ADMIN-US-267]
 capabilities: [rxdb:US-217, rxdb:US-040, rxdb:US-306]
@@ -18,6 +18,15 @@ capabilities: [rxdb:US-217, rxdb:US-040, rxdb:US-306]
 **作为** 想给空间在这台设备上的副本留一份文件、并在换设备或清过浏览器数据之后用它恢复的成员
 **我想要** 导出的文件里带着还没推送的修改；恢复之后先和云端对一次账，看清哪些已经在云端、哪些还只在我这里、哪些和云端分叉了，再决定推送什么
 **以便** 备份里的旧数据不会把云端的新数据冲掉，没推送的修改也不会因为换设备而丢
+
+## 解锁条件
+
+价值待证（根 [CONVENTIONS「价值待证」](../../../../requirements/CONVENTIONS.md#价值待证)）：产品尚未上线，空间副本还没有用户需要备份与恢复；空间数据以云端为准，未推送的修改另有导出（[ADMIN-US-234](ADMIN-US-234-device-only-content-protection.md)）。留在 Backlog，阶段 2 之后的试用验证点之前不排期（[计划](../../plans/sync-workbench-redesign-tasks.md#阶段-2同步中心与出错路径)）。出现以下任一信号即可提请解锁：
+
+- 决定执行 [ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md) 的步骤二，个人空间需要接住工作台库的备份恢复；
+- 试用中团队空间的用户提出需要备份文件，导出未推送修改不够用。
+
+解锁之后仍以 ADMIN-US-226 的 V9 通过为开工前提。
 
 ## 背景
 
@@ -73,7 +82,7 @@ capabilities: [rxdb:US-217, rxdb:US-040, rxdb:US-306]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
+验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。AC#7 的绕过界面调用在真栈（Supabase 加命令入口）上断言；AC#2～AC#6 的恢复与对账在 sqlite-wasm 加 IndexedDB 的真实浏览器存储上做，不用内存适配器代替。
 
 ## 交付阶段
 

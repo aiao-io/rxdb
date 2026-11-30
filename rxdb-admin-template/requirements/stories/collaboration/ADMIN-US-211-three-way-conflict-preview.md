@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADMIN-EPIC-003
 created: 2026-11-16
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [admin, data-pr, conflict, merge, preview, collaboration]
 dependsOn: [ADMIN-US-210]
 capabilities: [rxdb:US-308, rxdb:US-312]
@@ -25,7 +25,7 @@ capabilities: [rxdb:US-308, rxdb:US-312]
 
 - 使用共同起点、来源草稿和当前共享分支进行三方比较。
 - 不同字段的并发修改可以自动合并；同一字段的冲突必须显式处理。
-- 任务编辑者或目标分支合并者可选择草稿值、共享值或输入新值；仅有审核权者只读预览。
+- 任务编辑者或有合并权的成员可选择草稿值、共享值或输入新值；仅有审核权者只读预览。
 - 服务端为最终结果生成不可变 candidateId，供检查、批准及最终写入共用。
 - 处理关联删除与编辑、唯一性和引用关系冲突；未解决冲突阻塞合并。
 - 来源、目标、选择或规则版本变化均使候选、检查和批准过期；旧选择须重新核对。
@@ -49,7 +49,7 @@ capabilities: [rxdb:US-308, rxdb:US-312]
 | 8   | 价格 100→来源120/目标110，选择120的 C1 已获批准 | 保持来源头不变，把结果改成999 | 产生 C2，C1 检查和批准失效；C2 未重检重审前不能写入999                                 | ✅   |
 | 9   | 两个客户端同时修改选择或无法验证共同起点        | 用陈旧 PR 修订号生成候选      | 拒绝并发覆盖；无可信起点时明确阻塞，不猜测或整表覆盖；现有选择草稿可恢复               | ✅   |
 
-验收证据：records 验证不同字段合并、同字段三选一、父记录删除与子记录编辑冲突、保留子记录后引用检查；engine 验证 120→999 新候选重审、陈旧修订拒绝和不可信起点阻断；form-drafts 验证带版本的本机选择恢复；三端浏览器覆盖预览不写共享数据与最终检查。 详见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。✅ 表示已有本地验收证据；⚠️ 表示仍缺外部环境证据，均不等同于故事已合入或已部署。
+验收证据：records 验证不同字段合并、同字段三选一、父记录删除与子记录编辑冲突、保留子记录后引用检查；engine 验证 120→999 新候选重审、陈旧修订拒绝和不可信起点阻断；form-drafts 验证带版本的本机选择恢复；三端浏览器覆盖预览不写共享数据与最终检查。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
 
 ## 技术笔记
 
@@ -59,7 +59,7 @@ capabilities: [rxdb:US-308, rxdb:US-312]
 
 本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口：`rxdb-admin-template/packages/collaboration/src/records.ts`、`src/client/pr-view.ts`、`src/server/governance.ts`、`src/records.spec.ts`。
 
-验收记录与未关闭边界见 [协作实现与验收记录](../../plans/collaboration-implementation.md)。AC 全部通过，硬依赖 ADMIN-US-201 按 [D-12](../../decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 上验收关闭，故事标 `Done`。
+首版实现与验收的历史记录见 [协作实现与验收记录](../../plans/collaboration-implementation.md)；现行实现边界见[协作包 README](../../../packages/collaboration/README.md)。
 
 ## References
 
