@@ -171,7 +171,9 @@ async function bulkRound(context, round) {
   const after = bulkEdit(state.shared, round);
   await operation({ type: 'task', id: taskId, name: `批量改动 ${round}`, expectedHead: head });
   const commit = taskCommit(head, `批量改动 ${round}`, diffRecords(state.shared, after, namespaces));
-  const uploadMs = await timed(() => operation({ type: 'upload', taskId, expectedHead: head, commits: [commit] }));
+  const uploadMs = await timed(() =>
+    operation({ type: 'upload', register: null, taskId, expectedHead: head, commits: [commit] })
+  );
   await operation({ type: 'pr', id: taskId, taskId, title: `批量改动 ${round}`, description: '', target: 'shared' });
   await operation({ type: 'pr_state', prId: taskId, status: 'review', expectedRevision: 0 });
   let candidateId;
@@ -480,7 +482,7 @@ async function seedSharedBranch(repository, root) {
   const commit = taskCommit(root, '基准共享记录', diffRecords({}, records, namespaces));
   await operation({ type: 'policy', stages: [], expectedVersion: 1 });
   await operation({ type: 'task', id: 'seed', name: '共享记录种子', expectedHead: root });
-  await operation({ type: 'upload', taskId: 'seed', expectedHead: root, commits: [commit] });
+  await operation({ type: 'upload', register: null, taskId: 'seed', expectedHead: root, commits: [commit] });
   await operation({
     type: 'pr',
     id: 'seed-pr',
@@ -567,7 +569,7 @@ async function main() {
           records = next.records;
           parent = next.commit.commitId;
         }
-        const upload = command({ type: 'upload', taskId, expectedHead: head, commits: batch });
+        const upload = command({ type: 'upload', register: null, taskId, expectedHead: head, commits: batch });
         const ms = await timed(() => repository.operation(admin, seed.teamId, seed.appId, upload));
         lastUploadMsPerCommit = ms / size;
         head = parent;

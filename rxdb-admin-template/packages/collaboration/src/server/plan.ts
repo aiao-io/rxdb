@@ -33,7 +33,13 @@ export type Plan =
   /** 命令不需要提交或记录数据。 */
   | { type: 'none' }
   /** 上传：命令里的提交 ID 中哪些已存在，以及任务头时被改动记录的内容（新提交要能应用到它上面）。 */
-  | { type: 'upload'; ids: string[]; content: ParentContent }
+  | {
+      type: 'upload';
+      ids: string[];
+      content: ParentContent;
+      /** 首次推送时声明的起点：要核对它在主干的第一父链上；分支已登记时为 null */
+      register: string | null;
+    }
   /**
    * 另存分叉：同上，另外还要原任务头到共同起点（含）的路径，用来确认分叉起点与已有祖先的归属；
    * 父内容取第一个新提交的父提交时的内容（它必须在这条路径上）。
@@ -80,6 +86,8 @@ export interface AnchorRows {
 export interface Facts {
   /** 命令里已存在的提交的元数据，键为提交 ID。 */
   existing: ReadonlyMap<string, CommitMeta> | undefined;
+  /** 首次推送声明的起点是否在主干的第一父链上；没有声明时为 undefined。 */
+  onMain: boolean | undefined;
   /** 原任务头到共同起点（含）路径上的提交 ID：另存分叉时按路径加载；上传的起点就是任务头，已存在的提交都不属于新链，为空。 */
   path: ReadonlySet<string> | undefined;
   /** 上传或分叉的父内容（新提交改动到的记录）；找不到可信共同起点时为 null，没有声明时为 undefined。 */
@@ -96,6 +104,7 @@ export interface Facts {
 /** 不需要任何预加载数据的命令使用的空事实。 */
 export const noFacts: Facts = {
   existing: undefined,
+  onMain: undefined,
   path: undefined,
   content: undefined,
   inputs: undefined,

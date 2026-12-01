@@ -121,7 +121,14 @@ async function uploadFromAnotherDevice(space: MemoryWorkspace, taskId = 'task', 
   });
   await space.run(
     alice,
-    { type: 'upload', taskId, expectedHead: parent, commits: [commit], operationId: `op-${serial}` } as Command,
+    {
+      type: 'upload',
+      register: null,
+      taskId,
+      expectedHead: parent,
+      commits: [commit],
+      operationId: `op-${serial}`
+    } as Command,
     {
       now: Date.now(),
       id: () => `server-${++serial}`
@@ -1146,7 +1153,7 @@ async function mergedShared(space: MemoryWorkspace) {
     message: 'merged',
     changes: diffAssets({}, { mergedCategory: { entity: 'AssetCategory', fields: { name: '已合并' } } })
   });
-  await run({ type: 'upload', taskId: 'merged', expectedHead: base, commits: [commit] });
+  await run({ type: 'upload', register: null, taskId: 'merged', expectedHead: base, commits: [commit] });
   await run({ type: 'pr', id: 'merged-pr', taskId: 'merged', title: 'merged', description: '', target: 'shared' });
   await run({ type: 'pr_state', prId: 'merged-pr', status: 'review', expectedRevision: 0 });
   const candidate = await run({ type: 'candidate', prId: 'merged-pr', expectedRevision: 1, resolutions: [] });

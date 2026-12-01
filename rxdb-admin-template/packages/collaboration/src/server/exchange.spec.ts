@@ -52,7 +52,7 @@ async function mergedTask(space: MemoryWorkspace, task: string, after: Records) 
   const base = space.state.head;
   await act(space, { type: 'task', id: task, name: task, expectedHead: base });
   const commit = await commitOf(space, `${task}-1`, base, after);
-  await act(space, { type: 'upload', taskId: task, expectedHead: base, commits: [commit] });
+  await act(space, { type: 'upload', register: null, taskId: task, expectedHead: base, commits: [commit] });
   await act(space, { type: 'pr', id: `${task}-pr`, taskId: task, title: task, description: '', target: 'shared' });
   await act(space, { type: 'pr_state', prId: `${task}-pr`, status: 'review', expectedRevision: 0 });
   await act(space, { type: 'candidate', prId: `${task}-pr`, expectedRevision: 1, resolutions: [] });
@@ -100,7 +100,9 @@ describe('任务提交：平台交换记录，首个新提交的第一父是任�
       message: 'b',
       changes: diffAssets(category('电脑'), category('笔记本'))
     });
-    expect(await act(space, { type: 'upload', taskId: 't', expectedHead: root, commits: [first, second] })).toEqual({
+    expect(
+      await act(space, { type: 'upload', register: null, taskId: 't', expectedHead: root, commits: [first, second] })
+    ).toEqual({
       taskId: 't',
       head: 'b'
     });
@@ -114,7 +116,7 @@ describe('任务提交：平台交换记录，首个新提交的第一父是任�
     await act(space, { type: 'task', id: 't', name: 't', expectedHead: root });
     const good = await commitOf(space, 'a', root, category('电脑'));
     const upload = (commit: Commit) =>
-      act(space, { type: 'upload', taskId: 't', expectedHead: root, commits: [commit] });
+      act(space, { type: 'upload', register: null, taskId: 't', expectedHead: root, commits: [commit] });
     const resealed = (commit: Omit<Commit, 'contentFingerprint'>): Commit => ({
       ...commit,
       contentFingerprint: computeCommitExchangeRecordFingerprint(commit)
@@ -155,7 +157,7 @@ describe('任务提交：平台交换记录，首个新提交的第一父是任�
     const root = space.state.root;
     await act(space, { type: 'task', id: 't', name: 't', expectedHead: root });
     const first = await commitOf(space, 'a', root, category('电脑'));
-    await act(space, { type: 'upload', taskId: 't', expectedHead: root, commits: [first] });
+    await act(space, { type: 'upload', register: null, taskId: 't', expectedHead: root, commits: [first] });
     await act(space, {
       type: 'fork',
       id: 'f',
@@ -246,7 +248,7 @@ describe('落库形态：sqlite-wasm 上 working-tree 捕获的单元带系统�
     };
     const seed = taskCommit({ id: 's1', parent: root, authorId: admin.id, message: 's1', changes: [insert] });
     await act(space, { type: 'task', id: 's', name: 's', expectedHead: root });
-    await act(space, { type: 'upload', taskId: 's', expectedHead: root, commits: [seed] });
+    await act(space, { type: 'upload', register: null, taskId: 's', expectedHead: root, commits: [seed] });
     await act(space, { type: 'pr', id: 'sp', taskId: 's', title: 's', description: '', target: 'shared' });
     await act(space, { type: 'pr_state', prId: 'sp', status: 'review', expectedRevision: 0 });
     await act(space, { type: 'candidate', prId: 'sp', expectedRevision: 1, resolutions: [] });
@@ -279,7 +281,7 @@ describe('落库形态：sqlite-wasm 上 working-tree 捕获的单元带系统�
       ['d', edit('d1', 'description', '新', '2026-11-18T03:00:00.000Z')]
     ] as const) {
       await act(space, { type: 'task', id: task, name: task, expectedHead: base });
-      await act(space, { type: 'upload', taskId: task, expectedHead: base, commits: [commit] });
+      await act(space, { type: 'upload', register: null, taskId: task, expectedHead: base, commits: [commit] });
       await act(space, { type: 'pr', id: `${task}p`, taskId: task, title: task, description: '', target: 'shared' });
       await act(space, { type: 'pr_state', prId: `${task}p`, status: 'review', expectedRevision: 0 });
     }

@@ -83,6 +83,7 @@ async function upload(tasks: TeamTasks, context: Context, act: ReturnType<typeof
   if (!next) return undefined;
   const result = await act(admin, {
     type: 'upload',
+    register: null,
     taskId: context.taskId,
     operationId: next.upload.operationId,
     expectedHead: next.upload.expectedHead,
@@ -203,6 +204,7 @@ describe('已保存、已提交、已同步三种状态与上传', () => {
     );
     const accepted = await act(admin, {
       type: 'upload',
+      register: null,
       taskId: 't',
       operationId: first!.upload.operationId,
       expectedHead: first!.upload.expectedHead,
@@ -229,6 +231,7 @@ describe('已保存、已提交、已同步三种状态与上传', () => {
     ]);
     await act(admin, {
       type: 'upload',
+      register: null,
       taskId: 't',
       operationId: next!.upload.operationId,
       expectedHead: next!.upload.expectedHead,

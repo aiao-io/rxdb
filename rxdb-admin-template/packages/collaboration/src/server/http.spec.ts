@@ -87,13 +87,13 @@ describe('HTTP identity boundary', () => {
       changes: diffAssets({}, { cat: { entity: 'AssetCategory', fields: { name: 'Laptops' } } })
     });
     const upload = (commits: unknown[]) =>
-      post({ type: 'upload', operationId: 'op', taskId: 'task', expectedHead: 'root', commits });
+      post({ type: 'upload', register: null, operationId: 'op', taskId: 'task', expectedHead: 'root', commits });
     expect((await upload([commit])).status).toBe(200);
     expect(repository.operation).toHaveBeenCalledWith(
       user,
       'team',
       'assets',
-      expect.objectContaining({ type: 'upload', commits: [commit] })
+      expect.objectContaining({ type: 'upload', register: null, commits: [commit] })
     );
     vi.mocked(repository.operation).mockClear();
     // 全量记录的旧提交、切片 C 的 ChangeSet 提交（parent / changes / fingerprint）、带合并关联的提交，都在解析时被拒

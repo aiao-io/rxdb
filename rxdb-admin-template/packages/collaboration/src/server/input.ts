@@ -59,6 +59,8 @@ const commits: Rule = value => {
   return true;
 };
 const stage = object({ id, name: label, minimum: integer, reviewers: list(id), after: list(id) });
+/** 上传里的登记信息：分支名称与起点版本，或 null。 */
+const registration: Rule = value => value === null || object({ name: label, base: id })(value);
 const resolution: Rule = value => {
   if (!value || typeof value !== 'object') return false;
   const record = value as Record<string, unknown>;
@@ -93,7 +95,7 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   },
   // 共享分支有根（初始化时写下的 baseline 提交），任务与共享分支的头因此从不为空，期望的头都是提交标识
   task: { id, name: label, expectedHead: id },
-  upload: { taskId: id, expectedHead: id, commits },
+  upload: { taskId: id, expectedHead: id, commits, register: registration },
   fork: { id, name: label, taskId: id, expectedHead: id, commits },
   pr: { id, taskId: id, title, description: text, target: oneOf('shared') },
   pr_state: { prId: id, status: oneOf('draft', 'review', 'closed'), expectedRevision: integer },

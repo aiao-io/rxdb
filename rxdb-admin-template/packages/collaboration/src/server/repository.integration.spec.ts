@@ -291,6 +291,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     await op({ type: 'task', id: 'task', name: 'Task', expectedHead: root });
     await op({
       type: 'upload',
+      register: null,
       taskId: 'task',
       expectedHead: root,
       commits: [
@@ -445,6 +446,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     const upload = (id: string) =>
       command({
         type: 'upload',
+        register: null,
         taskId: 'concurrent',
         expectedHead: root,
         commits: [signed(id, root, {}, { category: { entity: 'AssetCategory', fields: { name: id } } })]
@@ -608,6 +610,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         await op({ type: 'task', id: suffix, name: suffix, expectedHead: root });
         await op({
           type: 'upload',
+          register: null,
           taskId: suffix,
           expectedHead: root,
           commits: [
@@ -676,6 +679,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         thread: { type: 'resolve_thread', threadId: 'required', resolved: false, expectedRevision: 1 },
         source: {
           type: 'upload',
+          register: null,
           taskId: 'main',
           expectedHead: 'commit-main',
           commits: [update]
@@ -925,6 +929,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await op({ type: 'task', id: 'edit', name: 'Edit', expectedHead: head });
       await op({
         type: 'upload',
+        register: null,
         taskId: 'edit',
         expectedHead: head,
         commits: [signed('edit-1', head, first.records, edited, 'Edit')]
@@ -990,11 +995,17 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await op({ type: 'task', id: 'task', name: 'Task', expectedHead: root });
       const honest = signed('c1', root, {}, { a: { entity: 'AssetCategory', fields: { name: 'A' } } });
       await expect(
-        op({ type: 'upload', taskId: 'task', expectedHead: root, commits: [{ ...honest, message: 'Tampered' }] })
+        op({
+          type: 'upload',
+          register: null,
+          taskId: 'task',
+          expectedHead: root,
+          commits: [{ ...honest, message: 'Tampered' }]
+        })
       ).rejects.toMatchObject({ code: 'invalid', message: '版本指纹与内容不一致' });
       const taskCommits = 'SELECT count(*)::int AS count FROM admin_private.commits WHERE team_id = $1 AND kind = $2';
       expect((await pool.query(taskCommits, [seed.teamId, 'normal'])).rows[0].count).toBe(0);
-      await op({ type: 'upload', taskId: 'task', expectedHead: root, commits: [honest] });
+      await op({ type: 'upload', register: null, taskId: 'task', expectedHead: root, commits: [honest] });
       // 存下的是交换记录本身：记录里的时间与平台算的内容指纹原样落库
       const stored = await pool.query(
         `SELECT content_fingerprint, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS created_at
@@ -1053,7 +1064,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         for (let offset = 0; offset < length; offset += 100) {
           const batch: Commit[] = [];
           for (let index = offset; index < Math.min(length, offset + 100); index++) batch.push(next(index));
-          await op({ type: 'upload', taskId: 'task', expectedHead: head, commits: batch });
+          await op({ type: 'upload', register: null, taskId: 'task', expectedHead: head, commits: batch });
           head = parent;
         }
         const last = next(length);
@@ -1062,7 +1073,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
           admin,
           seed.teamId,
           seed.appId,
-          command({ type: 'upload', taskId: 'task', expectedHead: head, commits: [last] })
+          command({ type: 'upload', register: null, taskId: 'task', expectedHead: head, commits: [last] })
         );
         return statements.map(sql => sql.replace(/\s+/g, ' ').trim());
       } finally {
@@ -1111,6 +1122,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       );
       const upload = command({
         type: 'upload',
+        register: null,
         taskId: 'task',
         expectedHead: root,
         commits: [signed('big', root, {}, rows)]
@@ -1132,6 +1144,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const added: Records = { ...content.records, fresh: { entity: 'AssetCategory', fields: { name: 'Fresh' } } };
       await op({
         type: 'upload',
+        register: null,
         taskId: 'next',
         expectedHead: head,
         commits: [signed('next-1', head, content.records, added)]
@@ -1247,7 +1260,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     const root = await rootOf(seed);
     await op({ type: 'task', id, name: id, expectedHead: root });
     const commit = signed(`${id}-1`, root, {}, { [id]: { entity: 'AssetCategory', fields: { name: id } } });
-    await op({ type: 'upload', taskId: id, expectedHead: root, commits: [commit] });
+    await op({ type: 'upload', register: null, taskId: id, expectedHead: root, commits: [commit] });
     return commit.commitId;
   }
   const comment = (prId: string, body: string) => ({
@@ -1274,6 +1287,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const upload = (taskId: string) =>
         op({
           type: 'upload',
+          register: null,
           taskId,
           expectedHead: root,
           commits: [
@@ -1446,7 +1460,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         { task: { entity: 'AssetCategory', fields: { name: 'renamed' } } }
       );
       // 上传已锁定任务名下（此时为空）的 PR，正等任务引用；等待期间有人在这个任务上建了 PR 并提交
-      const upload = op({ type: 'upload', taskId: 'task', expectedHead: head, commits: [next] });
+      const upload = op({ type: 'upload', register: null, taskId: 'task', expectedHead: head, commits: [next] });
       await expect(outcomeWithin(upload, 300)).resolves.toBe('pending');
       await holder.query(
         `INSERT INTO admin_private.prs(team_id, app_id, id, task_id, author_id, title, description, target, status, revision)
@@ -1541,7 +1555,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       for (let index = 0; index < 50; index++) {
         const next: Records = { ...content, [`r${index}`]: { entity: 'AssetCategory', fields: { name: `R${index}` } } };
         const commit = signed(uuidv7(), head, content, next);
-        await op({ type: 'upload', taskId: 'task', expectedHead: head, commits: [commit] });
+        await op({ type: 'upload', register: null, taskId: 'task', expectedHead: head, commits: [commit] });
         head = commit.commitId;
         content = next;
       }
@@ -1574,6 +1588,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await op({ type: 'task', id: 'task', name: 'Task', expectedHead: root });
       const upload = command({
         type: 'upload',
+        register: null,
         taskId: 'task',
         expectedHead: root,
         commits: [signed('c1', root, {}, { a: { entity: 'AssetCategory', fields: { name: 'A' } } })]
@@ -1639,7 +1654,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
             batch.push(signed(uuidv7(), batch.at(-1)?.commitId ?? head, content, next));
             content = next;
           }
-          await op({ type: 'upload', taskId: 'task', expectedHead: head, commits: batch });
+          await op({ type: 'upload', register: null, taskId: 'task', expectedHead: head, commits: batch });
           head = batch.at(-1)!.commitId;
         }
         await op({ type: 'pr', id: 'pr', taskId: 'task', title: 'PR', description: '', target: 'shared' });
@@ -1803,6 +1818,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       };
       await op({
         type: 'upload',
+        register: null,
         taskId: 'plan',
         expectedHead: root,
         commits: [planned('plan-1', root, {}, broken)]
@@ -1822,6 +1838,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       };
       await op({
         type: 'upload',
+        register: null,
         taskId: 'plan',
         expectedHead: 'plan-1',
         commits: [planned('plan-2', 'plan-1', broken, fixed)]
@@ -1871,6 +1888,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const head = (await projected.read(admin, seed.teamId, seed.appId)).head;
       await op({
         type: 'upload',
+        register: null,
         taskId: 'drop',
         expectedHead: head,
         commits: [planned('drop-1', head, fixed, without(fixed, 'p1'))]
@@ -1890,7 +1908,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const root = await rootOf(seed);
       await op({ type: 'task', id: 'task', name: 'Task', expectedHead: root });
       const first = planned('c1', root, {}, { p1: project('Apollo', { budget: 10 }) });
-      await op({ type: 'upload', taskId: 'task', expectedHead: root, commits: [first] });
+      await op({ type: 'upload', register: null, taskId: 'task', expectedHead: root, commits: [first] });
       const fine = planned(
         'c2',
         'c1',
@@ -1914,7 +1932,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         ]
       });
       const rejected = await errorOf(
-        op({ type: 'upload', taskId: 'task', expectedHead: 'c1', commits: [fine, forged] })
+        op({ type: 'upload', register: null, taskId: 'task', expectedHead: 'c1', commits: [fine, forged] })
       );
       expect(rejected).toMatchObject({ code: 'invalid', message: '版本内容与其父版本不一致' });
       const stored = await pool.query(
@@ -1930,12 +1948,12 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         changes: [{ ...forged.units[0], patch: { owner: 'x' }, inversePatch: {} }]
       });
       expect(
-        await errorOf(op({ type: 'upload', taskId: 'task', expectedHead: 'c1', commits: [unknown] }))
+        await errorOf(op({ type: 'upload', register: null, taskId: 'task', expectedHead: 'c1', commits: [unknown] }))
       ).toMatchObject({
         code: 'invalid',
         message: '字段不受支持'
       });
-      await op({ type: 'upload', taskId: 'task', expectedHead: 'c1', commits: [fine] });
+      await op({ type: 'upload', register: null, taskId: 'task', expectedHead: 'c1', commits: [fine] });
     } finally {
       await removeWorkspace(seed);
     }
@@ -1956,6 +1974,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         await op({ type: 'task', id: 'seed', name: 'Seed', expectedHead: root });
         await op({
           type: 'upload',
+          register: null,
           taskId: 'seed',
           expectedHead: root,
           commits: [planned('seed-1', root, {}, records)]
@@ -1977,6 +1996,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         await op({ type: 'task', id: 'edit', name: 'Edit', expectedHead: head });
         await op({
           type: 'upload',
+          register: null,
           taskId: 'edit',
           expectedHead: head,
           commits: [planned('edit-1', head, records, edited)]
@@ -2004,6 +2024,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         const fixedEdit = { ...edited, m3a: milestone('A 3', 'p2'), m3b: milestone('B 3', 'p2') };
         await op({
           type: 'upload',
+          register: null,
           taskId: 'edit',
           expectedHead: 'edit-1',
           commits: [planned('edit-2', 'edit-1', edited, fixedEdit)]
@@ -2060,6 +2081,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const shared: Records = { p1: project('Apollo'), p2: project('Zeus') };
       await op({
         type: 'upload',
+        register: null,
         taskId: 'seed',
         expectedHead: root,
         commits: [planned('seed-1', root, {}, shared)]

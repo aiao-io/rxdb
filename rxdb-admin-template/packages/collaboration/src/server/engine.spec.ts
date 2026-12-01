@@ -70,6 +70,7 @@ async function ready(state: Workspace, suffix = '1', price = 100) {
   await act(state, { type: 'task', id: `task${suffix}`, name: 'Update assets', expectedHead: state.head });
   await act(state, {
     type: 'upload',
+    register: null,
     taskId: `task${suffix}`,
     expectedHead: state.head,
     commits: [await commit(state, `commit${suffix}`, state.head, records(price))]
@@ -157,6 +158,7 @@ describe('authoritative collaboration transactions', () => {
     await act(state, { type: 'task', id: 't', name: 't', expectedHead: state.root });
     const command = {
       type: 'upload',
+      register: null,
       taskId: 't',
       expectedHead: state.root,
       commits: [await commit(state, 'a', state.root, records(), 'first')]
@@ -325,6 +327,7 @@ describe('authoritative collaboration transactions', () => {
     const before = await shared(state);
     await act(state, {
       type: 'upload',
+      register: null,
       taskId: 'task1',
       expectedHead: 'commit1',
       commits: [await commit(state, 'dangling', 'commit1', records(100, 'missing'))]
@@ -691,6 +694,7 @@ describe('governance, discussion and identity regressions', () => {
     expect(state.threads.required.resolved).toBe(true);
     await act(state, {
       type: 'upload',
+      register: null,
       taskId: 'task1',
       expectedHead: 'commit1',
       commits: [await commit(state, 'new-price', 'commit1', records(999), 'Revised price')]
@@ -838,6 +842,7 @@ describe('cross-feature acceptance boundaries', () => {
     await expect(
       act(state, {
         type: 'upload',
+        register: null,
         taskId: 'task1',
         expectedHead: candidate.source,
         commits: [await commit(state, 'late', candidate.source, records(500), 'Late edit')]
@@ -930,6 +935,7 @@ describe('workspace summary', () => {
     await ready(state);
     await act(state, {
       type: 'upload',
+      register: null,
       taskId: 'task1',
       expectedHead: 'commit1',
       commits: [await commit(state, 'dangling', 'commit1', records(100, 'missing'))]
@@ -954,6 +960,7 @@ describe('workspace summary', () => {
     );
     await act(state, {
       type: 'upload',
+      register: null,
       taskId: 'big',
       expectedHead: state.root,
       commits: [await commit(state, 'huge', state.root, rows, 'Huge')]
@@ -1551,7 +1558,7 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
       let parent = state.head;
       for (const [index, after] of steps.entries()) {
         const next = await commit(state, `${id}-${index}`, parent, after);
-        await act(state, { type: 'upload', taskId: id, expectedHead: parent, commits: [next] });
+        await act(state, { type: 'upload', register: null, taskId: id, expectedHead: parent, commits: [next] });
         parent = next.commitId;
       }
       await act(state, { type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
@@ -1579,12 +1586,14 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
     await act(state, { type: 'task', id: 'next', name: 'Next', expectedHead: base });
     await act(state, {
       type: 'upload',
+      register: null,
       taskId: 'next',
       expectedHead: base,
       commits: [await commit(state, 'n1', base, records(300))]
     });
     await act(state, {
       type: 'upload',
+      register: null,
       taskId: 'next',
       expectedHead: 'n1',
       commits: [await commit(state, 'n2', 'n1', records(400))]

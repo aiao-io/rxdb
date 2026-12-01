@@ -154,7 +154,7 @@ export async function replayHistory(seed: number, driver: HistoryDriver, rounds 
       parent = commit.commitId;
       current = after;
     }
-    await driver.run({ type: 'upload', taskId: task.id, expectedHead: task.head, commits });
+    await driver.run({ type: 'upload', register: null, taskId: task.id, expectedHead: task.head, commits });
     task.head = parent;
     task.content = current;
     stats.commits += count;

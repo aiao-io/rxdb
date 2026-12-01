@@ -198,7 +198,13 @@ async function member(entry: Entry, space: Workspace, who: Person, permissions: 
 async function reviewablePr(entry: Entry, space: Workspace) {
   await ok(entry, space, { type: 'task', id: 'task', name: '任务', expectedHead: space.root });
   const source = commit('c1', space.root, {}, records('一'));
-  await ok(entry, space, { type: 'upload', taskId: 'task', expectedHead: space.root, commits: [source] });
+  await ok(entry, space, {
+    type: 'upload',
+    register: null,
+    taskId: 'task',
+    expectedHead: space.root,
+    commits: [source]
+  });
   await ok(entry, space, { type: 'pr', id: 'pr', taskId: 'task', title: '合并', description: '', target: 'shared' });
   await ok(entry, space, { type: 'pr_state', prId: 'pr', status: 'review', expectedRevision: 0 });
   const { candidateId } = await ok(entry, space, {
@@ -219,6 +225,7 @@ describe.each(entries)('命令契约：%s 入口', entry => {
     const reused = await send(entry, space, { ...task, id: 'other' }, admin);
     const upload = command({
       type: 'upload',
+      register: null,
       taskId: 'task',
       expectedHead: space.root,
       commits: [commit('c1', space.root, {}, records('一'))]
@@ -246,6 +253,7 @@ describe.each(entries)('命令契约：%s 入口', entry => {
     const uploads = ['甲', '乙'].map(name =>
       command({
         type: 'upload',
+        register: null,
         taskId: 'race',
         expectedHead: space.root,
         commits: [commit(`race-${name === '甲' ? 'a' : 'b'}`, space.root, {}, records(name))]
@@ -651,7 +659,7 @@ describe.each(entries)('命令契约：%s 入口', entry => {
     });
     await step({ type: 'task', id: 'task', name: '任务', expectedHead: space.root });
     const source = commit('c1', space.root, {}, records('一'));
-    await step({ type: 'upload', taskId: 'task', expectedHead: space.root, commits: [source] });
+    await step({ type: 'upload', register: null, taskId: 'task', expectedHead: space.root, commits: [source] });
     await step({
       type: 'fork',
       id: 'fork',

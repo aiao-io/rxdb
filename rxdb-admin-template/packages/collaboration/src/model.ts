@@ -505,7 +505,14 @@ export type Command = Operation &
     | { type: 'policy'; stages: Stage[]; expectedVersion: number }
     | { type: 'schema'; schema: SchemaManifest; expectedVersion: number }
     | { type: 'task'; id: string; name: string; expectedHead: string }
-    | { type: 'upload'; taskId: string; expectedHead: string; commits: Commit[] }
+    | {
+        type: 'upload';
+        taskId: string;
+        expectedHead: string;
+        commits: Commit[];
+        /** 首次推送时登记分支：名称与起点版本；分支已在云端登记时为 null（ADMIN-US-229） */
+        register: { name: string; base: string } | null;
+      }
     | { type: 'fork'; id: string; name: string; taskId: string; expectedHead: string; commits: Commit[] }
     | { type: 'pr'; id: string; taskId: string; title: string; description: string; target: 'shared' }
     | { type: 'pr_state'; prId: string; status: 'draft' | 'review' | 'closed'; expectedRevision: number }

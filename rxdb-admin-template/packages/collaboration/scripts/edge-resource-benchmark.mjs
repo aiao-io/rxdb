@@ -184,7 +184,7 @@ export async function seedWorkspace(repository, owner) {
   const records = initialRecords();
   const first = taskCommit(root, '共享记录种子', diffRecords({}, records, namespaces));
   await operation({ type: 'task', id: 'seed', name: '种子', expectedHead: root });
-  await operation({ type: 'upload', taskId: 'seed', expectedHead: root, commits: [first] });
+  await operation({ type: 'upload', register: null, taskId: 'seed', expectedHead: root, commits: [first] });
   await operation({ type: 'pr', id: 'seed', taskId: 'seed', title: '种子', description: '', target: 'shared' });
   await operation({ type: 'pr_state', prId: 'seed', status: 'review', expectedRevision: 0 });
   const { candidateId } = await operation({ type: 'candidate', prId: 'seed', expectedRevision: 1, resolutions: [] });
@@ -214,7 +214,7 @@ export async function seedWorkspace(repository, owner) {
       content = next;
       parent = commit.commitId;
     }
-    await operation({ type: 'upload', taskId: 'history', expectedHead: expected, commits: batch });
+    await operation({ type: 'upload', register: null, taskId: 'history', expectedHead: expected, commits: batch });
     done += batch.length;
   }
   return { head, shared: records, historyHead: parent, historyContent: content };
@@ -296,7 +296,13 @@ async function bulkRound(measure, state, count, round) {
     return result;
   };
   await step(`task(${count})`, { type: 'task', id: taskId, name: taskId, expectedHead: state.head });
-  await step(`upload(${count})`, { type: 'upload', taskId, expectedHead: state.head, commits: [commit] });
+  await step(`upload(${count})`, {
+    type: 'upload',
+    register: null,
+    taskId,
+    expectedHead: state.head,
+    commits: [commit]
+  });
   await step(`pr(${count})`, { type: 'pr', id: taskId, taskId, title: taskId, description: '', target: 'shared' });
   await step(`pr_state(${count})`, { type: 'pr_state', prId: taskId, status: 'review', expectedRevision: 0 });
   const { candidateId } = await step(`candidate(${count})`, {
@@ -335,6 +341,7 @@ async function hundredCommits(measure, state) {
   }
   const { sample } = await measure.send('upload(100 commits)', {
     type: 'upload',
+    register: null,
     taskId: 'history',
     expectedHead: state.historyHead,
     commits

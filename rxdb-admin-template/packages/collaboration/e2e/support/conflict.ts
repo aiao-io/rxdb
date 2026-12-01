@@ -43,6 +43,7 @@ async function branch(
   const commit = `commit-${id}`;
   await act(actor.page, workspace, {
     type: 'upload',
+    register: null,
     taskId: id,
     expectedHead: head,
     commits: [

@@ -126,7 +126,14 @@ describe('three-way data contract', () => {
       changes: diffAssets({}, { c: { entity: 'AssetCategory', fields: { name: 'Laptops' } } })
     });
     const upload = (value: unknown) =>
-      parseCommand({ type: 'upload', operationId: 'op', taskId: 'task', expectedHead: 'root', commits: [value] });
+      parseCommand({
+        type: 'upload',
+        register: null,
+        operationId: 'op',
+        taskId: 'task',
+        expectedHead: 'root',
+        commits: [value]
+      });
     expect(upload(commit).type).toBe('upload');
     for (const invalid of [
       { ...commit, contentFingerprint: 'abc' },
@@ -154,6 +161,7 @@ describe('three-way data contract', () => {
     expect(() =>
       parseCommand({
         type: 'upload',
+        register: null,
         operationId: 'op',
         taskId: 'task',
         expectedHead: 'root',

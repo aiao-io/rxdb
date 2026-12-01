@@ -63,7 +63,14 @@ export function uploadCommand(
   upload: PendingUpload,
   commits: Commit[]
 ): Extract<Command, { type: 'upload' }> {
-  return { type: 'upload', taskId, operationId: upload.operationId, expectedHead: upload.expectedHead, commits };
+  return {
+    type: 'upload',
+    register: null,
+    taskId,
+    operationId: upload.operationId,
+    expectedHead: upload.expectedHead,
+    commits
+  };
 }
 
 /**

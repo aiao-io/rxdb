@@ -53,6 +53,7 @@ test('绕过界面被拒：只读成员推送、编辑者合并到主干、审�
   });
   await expectForbidden(viewerSide.page, fixture, space, {
     type: 'upload',
+    register: null,
     taskId: baseline.pr.taskId,
     expectedHead: baseline.pr.source,
     commits: [

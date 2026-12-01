@@ -111,12 +111,14 @@ async function directPush(measure, state, count, mode, round) {
   const after = (mode === 'one-field' ? oneField : allFields)(state.shared, count, round);
   const commit = taskCommit(state.head, `直接推送 ${count} ${mode}`, diffRecords(state.shared, after, namespaces));
   const uploadBytes = Buffer.byteLength(
-    JSON.stringify(command({ type: 'upload', taskId: 'x', expectedHead: state.head, commits: [commit] }))
+    JSON.stringify(
+      command({ type: 'upload', register: null, taskId: 'x', expectedHead: state.head, commits: [commit] })
+    )
   );
   const taskId = `push-${count}-${mode}-${round}`;
   const { sample, result } = await composite(measure, `direct-push(${count}, ${mode})`, [
     { type: 'task', id: taskId, name: taskId, expectedHead: state.head },
-    { type: 'upload', taskId, expectedHead: state.head, commits: [commit] },
+    { type: 'upload', register: null, taskId, expectedHead: state.head, commits: [commit] },
     { type: 'pr', id: taskId, taskId, title: taskId, description: '', target: 'shared' },
     { type: 'pr_state', prId: taskId, status: 'review', expectedRevision: 0 },
     { type: 'candidate', prId: taskId, expectedRevision: 1, resolutions: [] },
@@ -144,6 +146,7 @@ async function mergePushed(measure, state, count, round) {
   await measure.send(`task(pushed ${count})`, { type: 'task', id: taskId, name: taskId, expectedHead: state.head });
   await measure.send(`upload(pushed ${count})`, {
     type: 'upload',
+    register: null,
     taskId,
     expectedHead: state.head,
     commits: [commit]

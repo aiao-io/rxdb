@@ -29,6 +29,14 @@ async function forkContent(
   return first.parent !== null && path.has(first.parent) ? parentContent(store, plan.content, first.parent) : null;
 }
 
+/**
+ * 首次推送声明的起点是否在主干的第一父链上（等于主干头或主干根时直接成立）：沿主干头的第一父回走到它。
+ * 父内容推导在起点不在链上时本来就得不到结果，但版本没有改动任何记录时那一步直接返回空内容，所以单独核对（ADMIN-US-229）。
+ */
+async function onMain(store: CommitStore, shared: ParentContent['shared'], base: string): Promise<boolean> {
+  if (base === shared.head || base === shared.root) return true;
+  return (await store.path(shared.head, base)).reached;
+}
 /** 按 {@link Plan} 读取命令需要的数据；每种命令只做它声明过的读取。 */
 export async function preload(store: CommitStore, plan: Plan): Promise<Facts> {
   if (plan.type === 'upload') {
@@ -36,6 +44,7 @@ export async function preload(store: CommitStore, plan: Plan): Promise<Facts> {
     return {
       ...noFacts,
       existing,
+      onMain: plan.register === null ? undefined : await onMain(store, plan.content.shared, plan.register),
       path: new Set(),
       content: await parentContent(store, plan.content, plan.content.head)
     };

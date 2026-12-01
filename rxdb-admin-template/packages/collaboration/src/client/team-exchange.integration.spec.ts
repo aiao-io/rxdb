@@ -174,6 +174,7 @@ async function upload(tasks: TeamTasks, context: Context) {
   if (!next) return undefined;
   const result = await repository.operation(admin, teamId, appId, {
     type: 'upload',
+    register: null,
     taskId: context.taskId,
     operationId: next.upload.operationId,
     expectedHead: next.upload.expectedHead,

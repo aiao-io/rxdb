@@ -53,7 +53,7 @@ async function started(workspace: MemoryWorkspace, id: string, records: Records)
     message: id,
     changes: diffAssets(before, records)
   });
-  await act(workspace, { type: 'upload', taskId: id, expectedHead: base, commits: [commit] });
+  await act(workspace, { type: 'upload', register: null, taskId: id, expectedHead: base, commits: [commit] });
   return commit.commitId;
 }
 /** 给任务开一个进入审核、已生成候选的 PR。 */
@@ -143,7 +143,7 @@ describe('commands load only the rows they touch', () => {
       message: 'c2',
       changes: diffAssets(content, { ...content, extra: category('Extra') })
     });
-    await act(workspace, { type: 'upload', taskId: 'c', expectedHead: 'c-c1', commits: [next] });
+    await act(workspace, { type: 'upload', register: null, taskId: 'c', expectedHead: 'c-c1', commits: [next] });
     expect(loaded(workspace)).toEqual({
       prs: ['pr-c'],
       threads: [],
@@ -200,7 +200,13 @@ describe('receipt retention', () => {
       message: 'c1',
       changes: diffAssets({}, { a: category('A') })
     });
-    const upload = { type: 'upload', taskId: 'task', expectedHead: workspace.state.root, commits: [commit] };
+    const upload = {
+      type: 'upload',
+      register: null,
+      taskId: 'task',
+      expectedHead: workspace.state.root,
+      commits: [commit]
+    };
     await act(workspace, upload, { now: 2000, operationId: 'upload' });
     expect(await codeOf(() => act(workspace, upload, { now: 2000 + receiptRetentionMs, operationId: 'upload' }))).toBe(
       'diverged'
@@ -270,7 +276,7 @@ describe('commit history pages', () => {
         message: `L${index}`,
         changes: diffAssets(content, next)
       });
-      await act(workspace, { type: 'upload', taskId: 'long', expectedHead: parent, commits: [commit] });
+      await act(workspace, { type: 'upload', register: null, taskId: 'long', expectedHead: parent, commits: [commit] });
       chain.unshift(commit.commitId);
       parent = commit.commitId;
       content = next;

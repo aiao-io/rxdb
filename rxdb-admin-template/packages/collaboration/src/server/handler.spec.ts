@@ -169,6 +169,7 @@ describe('fetch 风格的命令处理函数', () => {
     });
     const body = JSON.stringify({
       type: 'upload',
+      register: null,
       operationId: 'op',
       taskId: 'task',
       expectedHead: 'root',
@@ -182,7 +183,11 @@ describe('fetch 风格的命令处理函数', () => {
       user,
       'team',
       'assets',
-      expect.objectContaining({ type: 'upload', commits: [expect.objectContaining({ commitId: 'big' })] })
+      expect.objectContaining({
+        type: 'upload',
+        register: null,
+        commits: [expect.objectContaining({ commitId: 'big' })]
+      })
     );
     // 上限以内的大请求体被完整读完、交给命令校验：超长的名称由输入校验以 invalid 拒绝，而不是在体积这一关报 limit
     const bulky = JSON.stringify({ ...task, name: 'x'.repeat(3 * 1024 * 1024) });

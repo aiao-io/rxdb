@@ -65,7 +65,7 @@ async function main() {
         before: {},
         after: { [`${id}-category`]: { entity: 'AssetCategory', fields: { name } } }
       });
-      await act({ type: 'upload', taskId: id, expectedHead: head, commits: [commit] });
+      await act({ type: 'upload', register: null, taskId: id, expectedHead: head, commits: [commit] });
       await act({ type: 'pr', id, taskId: id, title: name, description: '', target: 'shared' });
       await act({ type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
       const candidate = await act({ type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] });

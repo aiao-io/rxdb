@@ -658,6 +658,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     );
     await act(page, fixture, {
       type: 'upload',
+      register: null,
       taskId: id,
       expectedHead: head,
       commits: [exchangeCommit(`commit-${id}`, head, fixture.admin.id, id, changes)]
@@ -886,6 +887,7 @@ async function preparePr(page: Page, fixture: Fixture, id: string) {
   );
   await act(page, fixture, {
     type: 'upload',
+    register: null,
     taskId: id,
     expectedHead: head,
     commits: [exchangeCommit(`commit-${id}`, head, fixture.admin.id, id, changes)]

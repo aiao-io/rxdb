@@ -1,5 +1,5 @@
-import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { getEntityMetadata, type EntityType, type RxDB } from '@aiao/rxdb';
+import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -89,7 +89,14 @@ beforeAll(async () => {
   }
   await applyMigrations(pool);
   repository = new CollaborationRepository(pool);
-  await repository.initialize({ teamId, appId, name: 'Replay', bootstrapKey: randomUUID(), admin, schema: assetSchema });
+  await repository.initialize({
+    teamId,
+    appId,
+    name: 'Replay',
+    bootstrapKey: randomUUID(),
+    admin,
+    schema: assetSchema
+  });
   // 免审批：B 与 T 由管理员直接合并进主干
   await op({ type: 'policy', stages: [], expectedVersion: 1 });
 }, 90000);
@@ -126,7 +133,7 @@ async function branchOff(before: Records, after: Records, from?: string) {
   const id = randomUUID();
   await op({ type: 'task', id, name: id, expectedHead: start });
   const commit = commitOf(start, diffRecords(before, after, namespace));
-  await op({ type: 'upload', taskId: id, expectedHead: start, commits: [commit] });
+  await op({ type: 'upload', register: null, taskId: id, expectedHead: start, commits: [commit] });
   await op({ type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
   await op({ type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
   return { prId: id, start, source: commit.commitId };
@@ -245,7 +252,10 @@ async function writeDiff(space: TeamDatabase, target: Records, merged: Records):
  * 比对一个场景：服务端的合并预览与本机重放。检查不通过时本机不写入、分支保持在 T（工作树为空、内容等于 T）；
  * 检查通过时写入、读回比对，再把这条分支存成版本推送上去、对最新主干生成预览。
  */
-async function compare(name: string, scenario: { base: Records; source: Records; target: Records; resolutions?: Resolution[] }) {
+async function compare(
+  name: string,
+  scenario: { base: Records; source: Records; target: Records; resolutions?: Resolution[] }
+) {
   const baseHead = await mergeIn({}, scenario.base);
   const { prId } = await branchOff(scenario.base, scenario.source, baseHead);
   const targetHead = await mergeIn(scenario.base, scenario.target);
@@ -299,7 +309,13 @@ async function compare(name: string, scenario: { base: Records; source: Records;
       const { commits } = await space.tree.exportCommits({ afterCommitId: targetHead });
       const taskId = randomUUID();
       await op({ type: 'task', id: taskId, name: taskId, expectedHead: targetHead });
-      await op({ type: 'upload', taskId, expectedHead: targetHead, commits: JSON.parse(JSON.stringify(commits)) });
+      await op({
+        type: 'upload',
+        register: null,
+        taskId,
+        expectedHead: targetHead,
+        commits: JSON.parse(JSON.stringify(commits))
+      });
       await op({ type: 'pr', id: taskId, taskId, title: taskId, description: '', target: 'shared' });
       await op({ type: 'pr_state', prId: taskId, status: 'review', expectedRevision: 0 });
       const pushed = await candidate(taskId, []);

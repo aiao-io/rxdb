@@ -58,7 +58,7 @@ async function started(workspace: MemoryWorkspace, task: string, contents: Recor
     parent = commits.at(-1)!.commitId;
     before = after;
   }
-  await act(workspace, { type: 'upload', taskId: task, expectedHead: base, commits });
+  await act(workspace, { type: 'upload', register: null, taskId: task, expectedHead: base, commits });
   return commits;
 }
 /** 为任务建 PR、请求审核并生成候选；返回候选。 */
@@ -162,6 +162,7 @@ describe('非资产清单走完整流程（AC#7）', () => {
     };
     await act(workspace, {
       type: 'upload',
+      register: null,
       taskId: 'plan',
       expectedHead: 'plan-c1',
       commits: [sealed(workspace, 'plan-c2', 'plan-c1', broken, fixed)]
@@ -262,7 +263,7 @@ describe('上传时校验变更能应用到父内容', () => {
       );
       parent = commits.at(-1)!.commitId;
     }
-    return act(workspace, { type: 'upload', taskId: 'task', expectedHead: 'task-c1', commits });
+    return act(workspace, { type: 'upload', register: null, taskId: 'task', expectedHead: 'task-c1', commits });
   };
   it('吻合的变更正常接受：修改按原值核对，新增的记录原来不存在，删除带整行', async () => {
     const { workspace } = await seeded();
@@ -334,7 +335,13 @@ describe('上传时校验变更能应用到父内容', () => {
         changes: [change({ inversePatch: { budget: inverse } })]
       });
     const send = async (inverse: number) =>
-      act(workspace, { type: 'upload', taskId: 'early', expectedHead: base, commits: [commit(inverse)] });
+      act(workspace, {
+        type: 'upload',
+        register: null,
+        taskId: 'early',
+        expectedHead: base,
+        commits: [commit(inverse)]
+      });
     expect(await codeOf(send(30))).toBe('invalid');
     expect(await codeOf(send(10))).toBe('ok');
   });
@@ -344,7 +351,13 @@ describe('上传时校验变更能应用到父内容', () => {
       ...edited,
       p1: project('Apollo', { budget: 50 })
     });
-    await act(workspace, { type: 'upload', taskId: 'task', expectedHead: 'task-c1', commits: [second] });
+    await act(workspace, {
+      type: 'upload',
+      register: null,
+      taskId: 'task',
+      expectedHead: 'task-c1',
+      commits: [second]
+    });
     const carried = workspace.store.record('task-c1')!;
     const fork = (inverse: number) =>
       taskCommit({
@@ -459,7 +472,13 @@ describe('读取量只与改动有关', () => {
         }
       );
       workspace.store.resetStats();
-      await act(workspace, { type: 'upload', taskId: 'mine', expectedHead: first.commitId, commits: [next] });
+      await act(workspace, {
+        type: 'upload',
+        register: null,
+        taskId: 'mine',
+        expectedHead: first.commitId,
+        commits: [next]
+      });
       return { ...workspace.store.stats, calls: [...workspace.store.stats.calls] };
     };
     const few = await reads(2);

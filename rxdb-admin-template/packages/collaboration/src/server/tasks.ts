@@ -11,13 +11,19 @@ import { preloaded, type Plan, type Run } from './plan.js';
  */
 export function taskPlan(state: Workspace, user: Identity, command: Command): Plan | undefined {
   if (command.type !== 'upload' && command.type !== 'fork') return undefined;
-  const task = taskFor(state, command.taskId);
-  editTask(state, user, task);
+  const task = command.type === 'upload' ? registeredTask(state, user, command) : taskFor(state, command.taskId);
+  if (task) editTask(state, user, task);
   const ids = command.commits.map(commit => commit.commitId);
   const touched = [...new Set(command.commits.flatMap(commit => commit.units.map(unit => unit.entityId)))];
   const shared = { head: state.head, root: state.root };
-  const content = { shared, base: task.base, head: task.head, touched: touched.sort() };
-  if (command.type === 'upload') return { type: 'upload', ids, content };
+  if (command.type === 'upload') {
+    // 首次推送：分支还没在云端登记，起点就是声明的起点（父内容与分支头都从它算）
+    const base = task?.base ?? command.register!.base;
+    const head = task?.head ?? command.register!.base;
+    const content = { shared, base, head, touched: touched.sort() };
+    return { type: 'upload', ids, content, register: task ? null : base };
+  }
+  const content = { shared, base: task!.base, head: task!.head, touched: touched.sort() };
   const chain = command.commits.map(commit => ({ id: commit.commitId, parent: commit.parentIds[0] ?? null }));
   return { type: 'fork', ids, chain, content };
 }
@@ -89,9 +95,40 @@ export function taskCommand(
   }
   return undefined;
 }
+/**
+ * 上传要用的分支：已在云端登记的照常取（带登记信息时起点必须与已登记的一致）；还没登记时要求带登记信息并有编辑权，
+ * 返回 undefined，由上传在同一个事务里写入分支行（ADMIN-US-229）。
+ */
+function registeredTask(state: Workspace, user: Identity, command: Extract<Command, { type: 'upload' }>) {
+  const task = state.tasks[command.taskId];
+  if (task) {
+    editTask(state, user, task);
+    demand(!command.register || command.register.base === task.base, 'invalid', '登记信息与云端的分支不一致');
+    return task;
+  }
+  demand(command.register, 'not_found', '分支不存在');
+  authorize(state, user, 'edit');
+  return undefined;
+}
+/** 首次推送：核对声明的起点在主干的第一父链上，写入分支行（所有者是调用者，起点与头都是声明的起点）。 */
+function register(state: Workspace, user: Identity, command: Extract<Command, { type: 'upload' }>, run: Run) {
+  const declared = command.register!;
+  demand(run.facts.onMain === true, 'ancestry', '分支的起点不在主干的历史上');
+  demand(command.expectedHead === declared.base, 'diverged', '此分支已分叉，请另存为新分支', {
+    remoteHead: declared.base
+  });
+  state.tasks[command.taskId] = {
+    id: command.taskId,
+    name: declared.name,
+    ownerId: user.id,
+    base: declared.base,
+    head: declared.base,
+    originTaskId: null
+  };
+}
 function upload(state: Workspace, user: Identity, command: Extract<Command, { type: 'upload' }>, run: Run) {
+  if (!registeredTask(state, user, command)) register(state, user, command, run);
   const task = taskFor(state, command.taskId);
-  editTask(state, user, task);
   demand(task.head === command.expectedHead, 'diverged', '此分支已分叉，请另存为新分支', { remoteHead: task.head });
   demand(
     !Object.values(state.prs).some(pr => pr.taskId === task.id && pr.status === 'merged'),

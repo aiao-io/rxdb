@@ -195,6 +195,7 @@ export async function v10Upload(options: { teamId: string; appId: string }) {
   const task = await send({ type: 'task', id: taskId, name: taskId, expectedHead: serverHead });
   const upload = await send({
     type: 'upload',
+    register: null,
     taskId,
     expectedHead: serverHead,
     commits: commits.map(record => serializeCommitExchangeRecord(record))

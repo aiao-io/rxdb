@@ -206,7 +206,13 @@ beforeAll(async () => {
     message: 'First',
     changes: diffAssets({}, category)
   });
-  await op(admin, { type: 'upload', taskId: 'task', expectedHead: root, commits: [uploaded['commit-1']] });
+  await op(admin, {
+    type: 'upload',
+    register: null,
+    taskId: 'task',
+    expectedHead: root,
+    commits: [uploaded['commit-1']]
+  });
   await op(admin, { type: 'pr', id: 'pr', taskId: 'task', title: 'First', description: '', target: 'shared' });
   await op(admin, { type: 'pr_state', prId: 'pr', status: 'review', expectedRevision: 0 });
   const first = await op(admin, { type: 'candidate', prId: 'pr', expectedRevision: 1, resolutions: [] });
@@ -226,7 +232,13 @@ beforeAll(async () => {
     message: 'Second',
     changes: diffAssets(category, { category: { entity: 'AssetCategory', fields: { name: 'Laptops' } } })
   });
-  await op(admin, { type: 'upload', taskId: 'task-2', expectedHead: sharedHead, commits: [uploaded['commit-2']] });
+  await op(admin, {
+    type: 'upload',
+    register: null,
+    taskId: 'task-2',
+    expectedHead: sharedHead,
+    commits: [uploaded['commit-2']]
+  });
   await op(admin, { type: 'pr', id: 'pr-2', taskId: 'task-2', title: 'Second', description: '', target: 'shared' });
   await op(admin, { type: 'pr_state', prId: 'pr-2', status: 'review', expectedRevision: 0 });
   const second = await op(admin, { type: 'candidate', prId: 'pr-2', expectedRevision: 1, resolutions: [] });
@@ -533,7 +545,7 @@ describe('ADMIN-US-219 public read projections and private channel authorization
           message: `${task}${index}`,
           changes: diffAssets(records, after)
         });
-        await op(admin, { type: 'upload', taskId: task, expectedHead: parent, commits: [next] }, chain);
+        await op(admin, { type: 'upload', register: null, taskId: task, expectedHead: parent, commits: [next] }, chain);
         records = after;
         parent = next.commitId;
         group.push(next.commitId);

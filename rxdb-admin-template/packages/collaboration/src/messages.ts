@@ -294,6 +294,8 @@ export const collaborationEnglish: Record<string, string> = {
   '推送与拉取：待推送 {v0} 条记录，待拉取 {v1} 个版本': 'Push and pull: {v0} records to push, {v1} versions to pull',
   '{v0}。{v1}': '{v0}. {v1}',
   '本机数据（未同步）': 'Local data (not synced)',
+  分支的起点不在主干的历史上: 'The branch base is not in the history of main',
+  登记信息与云端的分支不一致: 'The registration does not match the branch in the cloud',
   '自定义结果（JSON 值）': 'Custom result (JSON value)',
   生成合并预览并检查: 'Generate and check merge preview',
   最终合并预览: 'Final merge preview',

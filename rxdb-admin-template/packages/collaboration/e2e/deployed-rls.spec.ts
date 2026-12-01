@@ -133,6 +133,7 @@ test('PostgREST 与 Realtime 上的 RLS：只读投影、读取函数、写入�
   await act(request, admin.token, own, { type: 'task', id: 'rls', name: 'rls', expectedHead: workspace.head });
   await act(request, admin.token, own, {
     type: 'upload',
+    register: null,
     taskId: 'rls',
     expectedHead: workspace.head,
     commits: [commit]

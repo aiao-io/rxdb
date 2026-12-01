@@ -186,7 +186,7 @@ async function main() {
       before: {},
       after: { 'retention-category': { entity: 'AssetCategory', fields: { name: '保留期' } } }
     });
-    await act({ type: 'upload', taskId: 'retention-task', expectedHead: root, commits: [commit] });
+    await act({ type: 'upload', register: null, taskId: 'retention-task', expectedHead: root, commits: [commit] });
     await act({
       type: 'pr',
       id: 'retention-pr',

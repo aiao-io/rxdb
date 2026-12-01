@@ -51,7 +51,7 @@ async function started(workspace: MemoryWorkspace, task: string, commits: Record
     parent = next.commitId;
     before = records;
   }
-  await act(workspace, { type: 'upload', taskId: task, expectedHead: base, commits: sealed });
+  await act(workspace, { type: 'upload', register: null, taskId: task, expectedHead: base, commits: sealed });
   return sealed;
 }
 /** 把任务合并进共享分支（免审批策略）。 */
@@ -84,7 +84,13 @@ describe('content fingerprint verification', () => {
     const forged = { ...honest, message: 'Tampered after signing' };
     const before = structuredClone(workspace.state);
     await expect(
-      act(workspace, { type: 'upload', taskId: 't', expectedHead: workspace.state.root, commits: [forged] })
+      act(workspace, {
+        type: 'upload',
+        register: null,
+        taskId: 't',
+        expectedHead: workspace.state.root,
+        commits: [forged]
+      })
     ).rejects.toMatchObject({ code: 'invalid', message: '版本指纹与内容不一致' });
     expect(workspace.state).toEqual(before);
     expect((await workspace.store.commits(['c1'])).size).toBe(0);
@@ -113,7 +119,13 @@ describe('content fingerprint verification', () => {
     ];
     for (const forged of forgeries)
       await expect(
-        act(workspace, { type: 'upload', taskId: 't', expectedHead: workspace.state.root, commits: [first, forged] })
+        act(workspace, {
+          type: 'upload',
+          register: null,
+          taskId: 't',
+          expectedHead: workspace.state.root,
+          commits: [first, forged]
+        })
       ).rejects.toMatchObject({ code: 'invalid', message: '版本指纹与内容不一致' });
     expect((await workspace.store.commits(['c1', 'c2'])).size).toBe(0);
     expect(workspace.state.tasks['t'].head).toBe(workspace.state.root);
@@ -220,7 +232,7 @@ describe('retransmitted commits', () => {
       })
     ).rejects.toThrow(/不能接管/);
     await expect(
-      act(workspace, { type: 'upload', taskId: 't', expectedHead: 't-c1', commits: [foreign] })
+      act(workspace, { type: 'upload', register: null, taskId: 't', expectedHead: 't-c1', commits: [foreign] })
     ).rejects.toThrow(/父链|不能接管/);
   });
   it('rejects a chain that repeats a commit id, loops onto itself or skips its parent', async () => {
@@ -237,7 +249,7 @@ describe('retransmitted commits', () => {
     ];
     for (const [name, commits, rejection] of chains)
       await expect(
-        act(workspace, { type: 'upload', taskId: 't', expectedHead: workspace.state.root, commits }),
+        act(workspace, { type: 'upload', register: null, taskId: 't', expectedHead: workspace.state.root, commits }),
         name
       ).rejects.toMatchObject(rejection);
     expect((await workspace.store.commits(['c1', 'c2', 'c3'])).size).toBe(0);
@@ -251,6 +263,7 @@ describe('the engine decides only on data the repository preloaded', () => {
     const first = await commit(workspace, 'c1', workspace.state.root, { a: category('A') });
     const upload = {
       type: 'upload',
+      register: null,
       operationId: 'op',
       taskId: 't',
       expectedHead: workspace.state.root,
@@ -259,6 +272,7 @@ describe('the engine decides only on data the repository preloaded', () => {
     const root = workspace.state.root;
     expect(plan(workspace.state, admin, upload)).toEqual({
       type: 'upload',
+      register: null,
       ids: ['c1'],
       content: { shared: { head: root, root }, base: root, head: root, touched: ['a'] }
     });
@@ -272,6 +286,7 @@ describe('the engine decides only on data the repository preloaded', () => {
     await started(workspace, 't', [{ a: category('A') }]);
     const upload = {
       type: 'upload',
+      register: null,
       operationId: 'op',
       taskId: 't',
       expectedHead: 't-c1',
@@ -309,7 +324,7 @@ describe('upload cost', () => {
         parent = sealed.commitId;
         content = next;
       }
-      await act(workspace, { type: 'upload', taskId: 't', expectedHead: head, commits: batch });
+      await act(workspace, { type: 'upload', register: null, taskId: 't', expectedHead: head, commits: batch });
       head = parent;
     }
     const last = taskCommit({
@@ -320,7 +335,7 @@ describe('upload cost', () => {
       changes: diffAssets(content, { ...content, extra: category('Extra') })
     });
     workspace.store.resetStats();
-    await act(workspace, { type: 'upload', taskId: 't', expectedHead: head, commits: [last] });
+    await act(workspace, { type: 'upload', register: null, taskId: 't', expectedHead: head, commits: [last] });
     const { calls, rows, records } = workspace.store.stats;
     return { calls: [...calls], rows, records };
   }
@@ -457,7 +472,7 @@ describe('persisted workspace state', () => {
         message: `c${index}`,
         changes: diffAssets(content, next)
       });
-      await act(workspace, { type: 'upload', taskId: 't', expectedHead: parent, commits: [sealed] });
+      await act(workspace, { type: 'upload', register: null, taskId: 't', expectedHead: parent, commits: [sealed] });
       parent = sealed.commitId;
       content = next;
     }
