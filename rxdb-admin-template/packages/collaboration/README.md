@@ -259,6 +259,38 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 浏览器端的 `CollaborationController` 按需读取并缓存这些内容：提交与候选不可变，按 ID 缓存；共享数据按团队页的 `head` 缓存，`head` 变化即失效；提交历史（`commitHistory`，共享分支或 PR 的来源任务）按分支与头缓存已读的页，头变化即从第一页重读，`loadEarlierCommits` 读更早的一页；讨论线程的处理历史随工作区修订号失效；同一 ID 的并发读取只发一次请求。同步读取（`commitContent`、`candidateContent`、`prDetail`、`sharedRecords`、`commitHistory`、`threadEvents`、`auditEvents`）未命中时返回 `undefined` 并在后台加载，加载完成后派发 `change`，界面先显示「正在加载」占位；预览匿名数据导入用 `loadSharedRecords` 与 `loadSchema` 先等内容加载完成；打开任务、拉取远端版本、另存分叉与恢复历史版本不读提交内容，而是经下发接口把提交导入团队库（见「团队任务：团队库与 working-tree」）。失败会提示一次，之后不自动重试，下一次刷新或用户操作再试。「历史与审计」按时间正序分页列出共享分支的合并提交（每页 50 个，最前面可加载更早的提交），PR「提交」页签从新到旧分页列出来源任务的提交；每个提交、候选和审计时间线都只在 `<details>` 展开时才生成并加载内容，共享提交展开后另显示它的字段级变更表；尚未打开过的内容离线时不可用。
 
+## 同步工作台与顶栏同步组（ADMIN-US-227）
+
+应用级内核 `defaultSyncWorkbench(base)`（`src/client/sync-workbench.ts`）按接口前缀单例，持有协作控制器的初始化、联网监听与退出拦截；
+对外是一份只读快照（键清单 `syncWorkbenchKeys`）加 `push` / `pull` / `toggleCenter` 三个命令。三端同名绑定
+`useSyncWorkbench()` / `useSpaceAccess()` 在各应用的 `src/app/shell/sync-workbench.ts`：React 返回快照本身，Angular 每个状态键是
+`Signal`，Vue 每个状态键是 `ComputedRef`，命令三端都是普通函数；对称性由测试子入口的 `assertSyncWorkbenchBinding()` /
+`assertSpaceAccessBinding()` 与 `tests/sync-workbench-bindings.spec.ts` 的源码门禁守住。
+
+外壳只从轻量入口（`@rxdb-admin-template/collaboration/auth`）导入位置信号 `shellLocation`、位置标识 `mountShellLocation` 与同步组槽位
+`mountSyncSlot`：在某个空间且首次载入已完成时槽位才动态导入主入口、挂上 `mountSyncGroup`，内核与同步组的代码不进首屏。
+
+### 替换同步组
+
+只经 `useSyncWorkbench()` 取状态与命令，用该端原生组件渲染下表的标识与属性，然后对它跑同一份契约用例（标识与属性、停用标记与原因、
+轮次、折叠级别、键盘可达）。停用的按钮保留焦点（`aria-disabled="true"`，`aria-describedby` 指向原因文本），点击时再看一次
+`pushDisabledReason` / `pullDisabledReason`，被拦下不调用命令。
+
+### testid 契约
+
+| 标识                                         | 元素                                                 | 说明                                                                                        |
+| -------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `workbench-sync-group`                       | 同步组容器，`role="group"`，可访问名称「推送与拉取」 | 带 `data-sync-round`（已结束的轮数）与 `data-collapse`（0 / 1 / 2）                         |
+| `sync-pull`、`sync-push`                     | 拉取、推送按钮                                       | 停用时 `aria-disabled` 并关联原因                                                           |
+| `sync-pullable-count`、`sync-pushable-count` | 两个按钮上的徽标                                     | 为 0 或未知时不渲染                                                                         |
+| `sync-center-toggle`                         | 同步中心开关                                         | 有面板登记时才渲染；`aria-expanded` 反映开合，`aria-controls` 指向面板                      |
+| `sync-status`                                | 状态标识                                             | 文字为在线、离线、同步中之一                                                                |
+| `sync-collapsed`                             | 折叠级别 2 的合并按钮                                | 展开后内部仍是上面的同名标识                                                                |
+| `sync-result`                                | 每轮的结果提示                                       | `data-source="sync-round-<轮次>"`，`data-kind` 区分成功与失败；只在推送、拉取一轮结束时出现 |
+| `shell-location`                             | 位置标识（`headerStart`）                            | 「本机数据（未同步）」或空间名                                                              |
+
+之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
+
 ## 验证
 
 ```bash
