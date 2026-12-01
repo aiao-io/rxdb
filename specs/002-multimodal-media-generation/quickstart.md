@@ -116,7 +116,7 @@ AIAO_MEDIA_ACCEPTANCE_PASSWORD='<private-account-password>' \
 pnpm nx run aiao-media-e2e:multimodal-provider-acceptance
 ```
 
-TTS、ASR、音乐和视频应在正式验收报告中分开列出。任何未知回执都停止该能力的重跑，并保留原任务供人工核查。
+仅验收配音时，在上述命令中设置 `AIAO_MEDIA_ACCEPTANCE_OPERATION=tts`。省略此变量会依次验收四类能力。TTS、ASR、音乐和视频应在正式验收报告中分开列出。任何未知回执都停止该能力的重跑，并保留原任务供人工核查。
 
 ## 7. 发布前检查
 

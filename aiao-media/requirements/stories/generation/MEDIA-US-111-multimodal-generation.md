@@ -6,7 +6,7 @@ status: In Review
 priority: High
 epic: MEDIA-EPIC-002
 created: 2026-11-20
-updated: 2026-11-21
+updated: 2026-12-01
 dependsOn: [MEDIA-US-108, MEDIA-US-109, MEDIA-US-202, MEDIA-US-301]
 tags: [tts, asr, music, video, generation, local-first, credits]
 ---
@@ -66,6 +66,7 @@ tags: [tts, asr, music, video, generation, local-first, credits]
 
 - ✅ 本地证据已完成：能力目录与服务端契约校验、任务幂等与积分状态、输入上传边界、四类 fixture 结果、本机 RxDB/OPFS 保存、刷新/关页/短断网续接、双标签冲突、待核查不重发和敏感字段扫描均有 API、Web 单测、浏览器测试或 fixture E2E 证据。
 - ⚠️ AC3～AC6 仍需要正式平台 provider 验收。当前 fixture 只证明应用链路和结果契约，不替代正式域名、正式账号、正式发布版本和真实 provider 结果。
+- 2026-12-01 复验 AC3：正式验收脚本在本地使用模拟供应商，从 `/tts` 生成 WAV，校验下载摘要、单笔积分流水，并在 `/library` 重新加载音频，浏览器回归 4/4 通过。同日正式站 `GET /api/media/capabilities` 返回 HTTP 404，本次未发起正式生成。
 - ⬜ T065 所需的评审账号、正式 release UUID 和审核过的离线资源摘要尚未提供，因此不把本故事标记为 Done。
 
 ## 交付阶段

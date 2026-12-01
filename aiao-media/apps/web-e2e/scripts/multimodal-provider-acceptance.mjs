@@ -95,7 +95,7 @@ async function persist(file, record, settings) {
   await writeFile(file, `${JSON.stringify(record, null, 2)}\n`, { mode: 0o600 });
 }
 
-async function previousAttempts(settings, directory) {
+async function previousAttempts(settings, directory, operations) {
   const history = new Map();
   for (const name of await readdir(directory)) {
     if (!/^[a-f0-9]{64}\.json$/.test(name)) continue;
@@ -108,7 +108,7 @@ async function previousAttempts(settings, directory) {
     assertSafeAcceptanceRecord(record, settings);
     history.set(resolve(directory, name), record);
   }
-  for (const operation of acceptancePlan()) {
+  for (const operation of operations) {
     const file = attemptPath(directory, settings, operation);
     const record = history.get(file);
     if (record) {
@@ -162,25 +162,23 @@ async function platformCredits(page, token) {
   return receipt;
 }
 
-function operationLabel(operation) {
-  return operation.label;
-}
-
-async function inputFor(page, panel, operation, settings) {
+async function inputFor(panel, operation, settings) {
   if (operation.id !== 'asr') {
     const prompts = {
       tts: '正式验收语音文本',
       music: '正式验收纯音乐片段',
       video: '正式验收蓝色森林短视频'
     };
-    await panel.locator('#media-prompt').fill(prompts[operation.id]);
-    return;
+    const prompt = prompts[operation.id];
+    await panel.locator('#media-prompt').fill(prompt);
+    return prompt;
   }
   const wav = settings.asrFile ? await readFile(settings.asrFile) : wavFixture().bytes;
   await panel
     .locator('#media-audio-file')
     .setInputFiles({ name: 'acceptance.wav', mimeType: 'audio/wav', buffer: wav });
   await expect(panel.getByText('acceptance.wav', { exact: true })).toBeVisible();
+  return '语音转写';
 }
 
 async function downloadEvidence(page, panel, operation, manifest) {
@@ -203,21 +201,26 @@ async function downloadEvidence(page, panel, operation, manifest) {
   return { status: 'verified', bytes: bytes.length, sha256: sha256(bytes) };
 }
 
-async function libraryEvidence(page, operation) {
-  await page.goto('/images');
+async function libraryEvidence(page, operation, title) {
+  await page.goto('/library');
   const library = page.locator('section[aria-label="已保存媒体"]');
   await expect(library).toBeVisible({ timeout: 30_000 });
-  const card = library.locator('.media-library-card').last();
+  const card = library.getByRole('article').filter({ has: page.getByText(title, { exact: true }) });
   await expect(card).toBeVisible();
   const kind =
     operation.id === 'asr' ? 'Transcript'
     : operation.id === 'video' ? '视频'
     : '音频';
   await expect(card.getByText(kind, { exact: true })).toBeVisible();
+  if (operation.id === 'tts') {
+    await card.getByRole('button', { name: '加载预览' }).click();
+    const audio = card.getByLabel(`播放音频：${title}`, { exact: true });
+    await expect.poll(() => audio.evaluate(player => player.duration)).toBeGreaterThan(0);
+  }
   return { status: 'verified', visible: true };
 }
 
-async function runAttempt(browser, settings, directory, operation, previous) {
+async function runAttempt(browser, settings, directory, operation, previous, setupContext) {
   const file = attemptPath(directory, settings, operation);
   const existing = previous.get(file);
   if (existing) {
@@ -250,6 +253,7 @@ async function runAttempt(browser, settings, directory, operation, previous) {
     viewport: { width: 1440, height: 1100 }
   });
   try {
+    await setupContext?.(context);
     const page = await context.newPage();
     page.setDefaultTimeout(30_000);
     page.on('request', request => {
@@ -276,10 +280,9 @@ async function runAttempt(browser, settings, directory, operation, previous) {
     const before = await platformCredits(page, token);
     record.stage = 'capability-selection';
     const panel = page.getByRole('region', { name: '多模态媒体生成', exact: true });
-    await page.goto('/create');
-    await expect(panel).toBeVisible();
-    await panel.getByRole('tab', { name: operationLabel(operation), exact: true }).click();
-    await inputFor(page, panel, operation, settings);
+    await page.goto(`/${operation.id}`);
+    await expect(panel.getByRole('heading', { name: operation.label, exact: true })).toBeVisible();
+    const title = await inputFor(panel, operation, settings);
     await expect(panel.getByRole('button', { name: '生成媒体', exact: true })).toBeEnabled();
     record.phase = 'dispatching';
     record.stage = 'generation-dispatch';
@@ -287,7 +290,7 @@ async function runAttempt(browser, settings, directory, operation, previous) {
     await panel.getByRole('button', { name: '生成媒体', exact: true }).click();
     record.stage = 'generation-response';
     try {
-      await expect(panel.getByText('已保存到本机', { exact: true })).toBeVisible({ timeout: 210_000 });
+      await expect(panel.getByRole('status').filter({ hasText: /^已保存到本机$/ })).toBeVisible({ timeout: 210_000 });
     } catch (error) {
       if (record.taskStatus === 'needs_review') throw new Error('UNKNOWN_RECEIPT_REQUIRES_REVIEW', { cause: error });
       throw error;
@@ -315,7 +318,7 @@ async function runAttempt(browser, settings, directory, operation, previous) {
     record.stage = 'download';
     record.download = await downloadEvidence(page, panel, operation, record.manifest);
     record.stage = 'library-readback';
-    record.library = await libraryEvidence(page, operation);
+    record.library = await libraryEvidence(page, operation, title);
     record.phase = 'verified';
     record.stage = 'verified';
     record.finishedAt = new Date().toISOString();
@@ -337,17 +340,18 @@ async function runAttempt(browser, settings, directory, operation, previous) {
   }
 }
 
-export async function runMultimodalProviderAcceptance(settings, directory) {
+export async function runMultimodalProviderAcceptance(settings, directory, setupContext) {
+  const operations = acceptancePlan(settings.operation);
   await verifyManifest(settings);
   await mkdir(directory, { recursive: true, mode: 0o700 });
   await chmod(directory, 0o700);
   return withAcceptanceRunLock(directory, async () => {
-    const previous = await previousAttempts(settings, directory);
+    const previous = await previousAttempts(settings, directory, operations);
     const browser = await chromium.launch({ channel: process.env.AIAO_PLAYWRIGHT_CHANNEL || 'chrome', headless: true });
     const records = [];
     try {
-      for (const operation of acceptancePlan())
-        records.push(await runAttempt(browser, settings, directory, operation, previous));
+      for (const operation of operations)
+        records.push(await runAttempt(browser, settings, directory, operation, previous, setupContext));
       return records;
     } finally {
       await browser.close();
@@ -361,7 +365,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const envFile = resolve(import.meta.dirname, '../../web/.env');
     if (existsSync(envFile)) process.loadEnvFile(envFile);
     const settings = liveSettings(process.env);
-    const planned = acceptancePlan();
+    const planned = acceptancePlan(settings.operation);
     summary = { planned: planned.length, verified: 0, realPlatform: true, automaticRetry: false };
     console.log(JSON.stringify({ ...summary, phase: 'planned' }));
     const records = await runMultimodalProviderAcceptance(

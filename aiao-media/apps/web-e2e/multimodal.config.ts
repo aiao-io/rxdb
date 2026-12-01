@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './src',
-  testMatch: 'multimodal-generation.spec.mts',
+  testMatch: ['multimodal-generation.spec.mts', 'multimodal-acceptance.spec.mjs'],
   outputDir: './test-output/playwright/multimodal',
   timeout: 120_000,
   workers: 1,

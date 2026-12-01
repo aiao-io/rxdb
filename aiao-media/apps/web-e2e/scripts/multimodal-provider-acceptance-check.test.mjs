@@ -28,6 +28,13 @@ test('正式多模态验收按 TTS、ASR、音乐、视频顺序执行', () => {
   );
 });
 
+test('单独验收 TTS 时只计划一次配音，非法能力不能退回全量验收', () => {
+  const settings = liveSettings({ ...config, AIAO_MEDIA_ACCEPTANCE_OPERATION: 'tts' });
+  assert.deepEqual(acceptancePlan(settings.operation).map(item => item.id), ['tts']);
+  assert.throws(() => acceptancePlan('unknown'), /INVALID_ACCEPTANCE_OPERATION/);
+  assert.throws(() => acceptancePlan(''), /INVALID_ACCEPTANCE_OPERATION/);
+});
+
 test('正式验收必须显式启用，且只接受评审 origin、发布和 manifest', () => {
   assert.throws(() => liveSettings({ ...config, AIAO_MEDIA_ACCEPTANCE_GENERATE: undefined }), /LIVE_OPT_IN_REQUIRED/);
   for (const origin of ['http://media.aiao.io', 'https://other.example.test', 'https://media.aiao.io?x=1'])

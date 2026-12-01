@@ -23,13 +23,21 @@ for (const width of [1280, 390]) {
 }
 
 test.describe('aiao-media 图片工作台', () => {
-  test('不展示已下线的媒体工具入口', async ({ page }) => {
+  test('图片页只展示图片工作台，主导航可进入各自的媒体生成页', async ({ page }) => {
     await page.goto('/images');
-    await expect(page.locator('.media-nav')).toHaveCount(0);
-    await expect(page.locator('.media-creation-section')).toHaveCount(0);
-    await expect(page.getByText('媒体工具', { exact: true })).toHaveCount(0);
-    for (const path of ['/tts', '/asr', '/music', '/video']) {
-      await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
+    const nav = page.getByRole('navigation', { name: '主导航' });
+    const panel = page.getByRole('region', { name: '多模态媒体生成' });
+    await expect(nav).toBeVisible();
+    await expect(panel).toHaveCount(0);
+    for (const [path, label] of Object.entries({
+      '/tts': 'TTS 配音',
+      '/asr': 'ASR 转写',
+      '/music': '生成音乐',
+      '/video': '生成视频'
+    })) {
+      await nav.getByRole('link', { name: label, exact: true }).click();
+      await expect(page).toHaveURL(path);
+      await expect(panel.getByRole('heading', { name: label, exact: true })).toBeVisible();
     }
   });
 });

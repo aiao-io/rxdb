@@ -23,8 +23,10 @@ export function safeProviderRequestId(value) {
   return typeof value === 'string' && providerRequestId.test(value) ? value : undefined;
 }
 
-export function acceptancePlan() {
-  return multimodalAcceptanceOperations.map(operation => ({ ...operation }));
+export function acceptancePlan(id) {
+  const operations = multimodalAcceptanceOperations.filter(operation => id === undefined || operation.id === id);
+  requireCheck(operations.length > 0, 'INVALID_ACCEPTANCE_OPERATION');
+  return operations.map(operation => ({ ...operation }));
 }
 
 export function liveSettings(env) {
@@ -40,6 +42,7 @@ export function liveSettings(env) {
   );
   return {
     origin: env.AIAO_MEDIA_ACCEPTANCE_ORIGIN,
+    operation: env.AIAO_MEDIA_ACCEPTANCE_OPERATION,
     release: env.AIAO_MEDIA_ACCEPTANCE_RELEASE,
     manifestSha256: env.AIAO_MEDIA_ACCEPTANCE_MANIFEST_SHA256,
     email: env.AIAO_MEDIA_ACCEPTANCE_EMAIL,
