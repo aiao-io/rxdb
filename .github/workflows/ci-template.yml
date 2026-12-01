@@ -413,10 +413,14 @@ jobs:
           # 剩下的字全是废话。剥掉共有的 `dev-rxdb-` 前缀和 `-e2e` 后缀，
           # 只留真正区分彼此的那一段：angular / electron / react / supabase / vue。
           # 不匹配这套命名的新应用会原样保留全名 —— 名字长点，不会认错。
+          # admin-collaboration 的「本地」e2e 也要 Supabase 栈：browser-server 连的是
+          # docker-compose.ci.yml 的隔离栈（命令入口经 docker exec 直连数据库），
+          # 没有栈连 webServer 都起不来。它没有 e2e-remote target（没有远端部署可打），
+          # 所以不是「进 $r」而是「留在 $e、单独领 supabase: true」。
           E2E_MATRIX=$(jq -c -n --argjson e "$E2E_JSON" --argjson r "$E2E_REMOTE_JSON" --argjson desktop "$DESKTOP_CHANGED" '
             def short_name: sub("^dev-rxdb-"; "") | sub("-e2e$"; "");
             {
-              include: (($e | sort | map(select(. != "dev-rxdb-electron-e2e" or $desktop)) | map({project: ., target: "e2e", label: short_name, supabase: false}))
+              include: (($e | sort | map(select(. != "dev-rxdb-electron-e2e" or $desktop)) | map({project: ., target: "e2e", label: short_name, supabase: (. == "admin-collaboration")}))
                       + ($r | sort | map({project: ., target: "e2e-remote", label: (short_name + " remote"), supabase: true})))
             }')
 
@@ -832,6 +836,9 @@ jobs:
       matrix: ${{ fromJSON(needs.setup.outputs.e2e_matrix) }}
     env:
       NX_NO_CLOUD: ${{ needs.setup.outputs.nx_no_cloud }}
+      # admin-collaboration 的 browser-server 在标准栈模式下需要显式 URL（supabase action
+      # 起的栈没有隔离 test-env 的状态文件），其余条目不读这个变量、留空无影响。
+      ADMIN_E2E_SUPABASE_URL: ${{ matrix.project == 'admin-collaboration' && 'http://localhost:54331' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
