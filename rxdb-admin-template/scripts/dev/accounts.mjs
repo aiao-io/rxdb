@@ -27,10 +27,10 @@ export const ownerAccount = {
   role: '管理员',
   email: ownerEmail,
   permissions: rolePresets.admin,
-  duty: '成员、邀请与审批策略；合并 PR'
+  duty: '成员、邀请与主干保护；合并变更请求'
 };
 
-/** 管理员以外的成员：覆盖合并、发起、审核与只读四种协作角色，权限各取一个角色预设。 */
+/** 管理员以外的成员：合并者、编辑者、审核者与只读成员四个角色，权限各取一个角色预设。 */
 export const memberAccounts = [
   {
     key: 'merger',
@@ -44,14 +44,14 @@ export const memberAccounts = [
     role: '编辑者',
     email: 'editor@admin-template.local',
     permissions: rolePresets.editor,
-    duty: '建任务、编辑并同步草稿、发起 PR'
+    duty: '在分支上修改并推送、送审'
   },
   {
     key: 'reviewer',
     role: '审核者',
     email: 'reviewer@admin-template.local',
     permissions: rolePresets.reviewer,
-    duty: '审核与批准 PR（不能批准自己发起的 PR）'
+    duty: '审核与批准变更请求（不能批准自己发起的）'
   },
   {
     key: 'viewer',

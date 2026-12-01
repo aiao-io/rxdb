@@ -20,7 +20,7 @@ rxdb-admin-template/
 ├── project.json
 ├── requirements/          # 产品级需求唯一真相源，统一 ADMIN-* 编号
 ├── scripts/               # 产品需求校验
-├── packages/collaboration/ # 三端共享任务与协作实现
+├── packages/collaboration/ # 三端共享的空间与协作实现
 ├── supabase/migrations/    # 服务端数据边界与 RLS
 └── apps/
     ├── angular/
@@ -45,12 +45,13 @@ pnpm nx dev rxdb-admin-template
 
 开发导航集中展示各服务的入口与运行状态、测试账号与每个账号收到的最新验证码、数据库连接信息、常用命令与文档入口，只监听 `127.0.0.1`，不进入任何构建产物。登录是邮箱验证码，没有密码；验证码邮件发到本地收件服务，不会发出真实邮件：
 
-| 测试账号 | 邮箱                            | 权限                                 |
-| -------- | ------------------------------- | ------------------------------------ |
-| 管理员   | `owner@admin-template.local`    | 全部（成员、审批策略、合并）         |
-| 编辑者   | `editor@admin-template.local`   | `read`、`edit`、`comment`（发起 PR） |
-| 审核者   | `reviewer@admin-template.local` | `read`、`comment`、`review`（批准）  |
-| 只读成员 | `viewer@admin-template.local`   | `read`                               |
+| 测试账号 | 邮箱                            | 权限                                                             |
+| -------- | ------------------------------- | ---------------------------------------------------------------- |
+| 管理员   | `owner@admin-template.local`    | 全部（成员、邀请与主干保护；合并变更请求）                       |
+| 合并者   | `merger@admin-template.local`   | `read`、`edit`、`comment`、`review`、`merge`（审核并合并到主干） |
+| 编辑者   | `editor@admin-template.local`   | `read`、`edit`、`comment`（在分支上修改并推送、送审）            |
+| 审核者   | `reviewer@admin-template.local` | `read`、`comment`、`review`（批准）                              |
+| 只读成员 | `viewer@admin-template.local`   | `read`                                                           |
 
 | 服务                   | 地址                                                                      |
 | ---------------------- | ------------------------------------------------------------------------- |
@@ -101,19 +102,19 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 4. **显示名**：`i18n/domain-messages.ts` 的 `domainModelZhMessages` / `domainModelEnMessages` 补实体、属性与关系（`entity.<命名空间>.<实体>.displayName`、`.property.<字段>`、`.relation.<关系>`）；`entity-labels.spec.ts` 核对每个可见实体的中英文都齐。
 5. **图标**：`shell/workbench-menu.*` 的 `ENTITY_ICONS` 按实体名补图标（React `lucide-react`、Angular `@lucide/angular` 的 `Lucide*`、Vue `@lucide/vue`），没补的用通用盒子图标。
 6. **Dashboard**：`pages/dashboard-model.ts` 的 `DASHBOARD_METRICS` 补统计卡（命名空间、实体名、标题键、路由），`i18n/page-messages.ts` 补标题，三端 Dashboard 页面各补一条计数（`useCount`）。最近活动按统计卡里的（命名空间, 实体）对读日志，查询不用另改。
-7. **团队协作**（要的话）：并进 `COLLABORATION_ENTITIES`，重新生成 `schema/collaboration-schema.json` 并把 `schemaVersion` 加一（三端 `schema-manifest.spec.ts` 核对清单就是这些实体的 `describeEntityFields()` 输出），`entities/collaboration-labels.ts` 补协作界面的实体标签；已有工作区由成员管理者以 `schema` 命令登记新版本，登记前共享数据要能通过新清单的检查。planning 夹具只在本机工作台里，没有走这一步。
+7. **团队空间**（要的话）：并进 `COLLABORATION_ENTITIES`，重新生成 `schema/collaboration-schema.json` 并把 `schemaVersion` 加一（三端 `schema-manifest.spec.ts` 核对清单就是这些实体的 `describeEntityFields()` 输出），`entities/collaboration-labels.ts` 补协作界面的实体标签；已有工作区由成员管理者以 `schema` 命令登记新版本，登记前共享数据要能通过新清单的检查。planning 夹具只在本机工作台里，没有走这一步。
 8. **验收**：浏览器用例写进 `apps/react-e2e/src/`（三端共用同一份用例），覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复（planning 的用例是 `planning-domain.spec.ts`）；资产样例的用例照常要过。
 
 ## 产品需求边界
 
 `requirements/` 集中维护所有 `ADMIN-*` 故事、Epic、状态总览、路线图、决策、计划和验收记录。三个应用及其 E2E 的源码统一放在本产品 `apps/` 下，保留现有 Nx 项目名，通过 `scope:admin-template` 标记和项目依赖声明产品边界。
 
-子应用的需求门禁目标依赖产品级任务；一次执行三端门禁时，实际文档校验和回归测试各执行一次。三端 `test` 都先运行这些共享门禁。子应用显式依赖 `rxdb-admin-template`，因此产品需求变更能进入三端及其 E2E 的 affected 范围。
+子应用的需求门禁目标依赖产品级目标；一次执行三端门禁时，实际文档校验和回归测试各执行一次。三端 `test` 都先运行这些共享门禁。子应用显式依赖 `rxdb-admin-template`，因此产品需求变更能进入三端及其 E2E 的 affected 范围。
 
 禁止在子应用重新建立 `requirements/` 副本；产品门禁会拒绝这种分散结构。代码评审仍按实际 Nx 项目名归档到仓库根 `requirements/reviews/<projectKey>/`，共用产品故事编号关联问题。
 
-## 团队协作
+## 团队空间
 
-三个应用的 `/collaboration` 页面使用同一个产品私有包，支持团队邀请、任务草稿、离线排队、双设备分叉恢复、PR、字段讨论、候选审批和原子合并。登录是全局的：全局登录页、路由守卫与外壳顶栏的账号菜单共用协作包的全局会话（`@rxdb-admin-template/collaboration/auth`），团队协作只跟随它的身份；本机资产工作台与连接前恢复入口登录后照常使用，每个账号打开自己的本机库，换了账号就是另一个库，别的账号导出的备份也恢复不进来（ADMIN-US-222）。
+三个应用的 `/collaboration` 页面使用同一个产品私有包，支持空间邀请、在分支上修改、双设备分叉恢复、变更请求、字段讨论、合并预览审批和原子合并。登录是全局的：全局登录页、路由守卫与外壳顶栏的账号菜单共用协作包的全局会话（`@rxdb-admin-template/collaboration/auth`），团队空间只跟随它的身份；本机资产工作台与连接前恢复入口登录后照常使用，每个账号打开自己的本机库，换了账号就是另一个库，别的账号导出的备份也恢复不进来（ADMIN-US-222）。
 
 协作 API 需要 Supabase Auth 与 PostgreSQL。服务配置、迁移、可信初始化、测试入口和当前容量边界见 [协作包运行说明](packages/collaboration/README.md)，首版实现与验收的历史记录见 [协作记录](requirements/plans/collaboration-implementation.md)，现行边界以协作包运行说明为准。

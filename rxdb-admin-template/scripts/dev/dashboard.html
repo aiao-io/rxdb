@@ -465,13 +465,13 @@
         <div>
           <h1>本地开发导航</h1>
           <p>
-            三端工作台、团队协作、本地 Supabase 栈都已就绪。端口固定；在终端按 Ctrl-C
+            三端工作台、团队空间、本地 Supabase 栈都已就绪。端口固定；在终端按 Ctrl-C
             停止三端、协作命令服务与本页，Docker 容器继续运行并保留数据。
           </p>
         </div>
         <div class="actions">
           <a class="primary" href="{{ REACT_URL }}/" rel="noreferrer" target="_blank">打开 React 工作台 ↗</a>
-          <a class="secondary" href="{{ REACT_URL }}/collaboration" rel="noreferrer" target="_blank">团队协作 ↗</a>
+          <a class="secondary" href="{{ REACT_URL }}/collaboration" rel="noreferrer" target="_blank">团队空间 ↗</a>
         </div>
       </header>
 
@@ -493,7 +493,7 @@
             </p>
             <div class="links">
               <a href="{{ REACT_URL }}/" rel="noreferrer" target="_blank">工作台 ↗</a>
-              <a href="{{ REACT_URL }}/collaboration" rel="noreferrer" target="_blank">团队协作 ↗</a>
+              <a href="{{ REACT_URL }}/collaboration" rel="noreferrer" target="_blank">团队空间 ↗</a>
               <code>{{ REACT_URL }}</code>
             </div>
           </article>
@@ -508,7 +508,7 @@
             </p>
             <div class="links">
               <a href="{{ ANGULAR_URL }}/" rel="noreferrer" target="_blank">工作台 ↗</a>
-              <a href="{{ ANGULAR_URL }}/collaboration" rel="noreferrer" target="_blank">团队协作 ↗</a>
+              <a href="{{ ANGULAR_URL }}/collaboration" rel="noreferrer" target="_blank">团队空间 ↗</a>
               <code>{{ ANGULAR_URL }}</code>
             </div>
           </article>
@@ -520,7 +520,7 @@
             <p>Vite 开发服务器，与 React 同一份代理与离线外壳配置。</p>
             <div class="links">
               <a href="{{ VUE_URL }}/" rel="noreferrer" target="_blank">工作台 ↗</a>
-              <a href="{{ VUE_URL }}/collaboration" rel="noreferrer" target="_blank">团队协作 ↗</a>
+              <a href="{{ VUE_URL }}/collaboration" rel="noreferrer" target="_blank">团队空间 ↗</a>
               <code>{{ VUE_URL }}</code>
             </div>
           </article>
@@ -539,7 +539,7 @@
           </span>
         </div>
         <ol class="steps">
-          <li>打开任一端的「团队协作」页，输入下表里的邮箱，点「发送验证码」。</li>
+          <li>打开任一端的「团队空间」页，输入下表里的邮箱，点「发送验证码」。</li>
           <li>验证码几秒内出现在下表（每 3 秒刷新），也可以在本地收件服务里查看。</li>
           <li>填入验证码点「登录」。换账号先「退出账号」；多个账号同时在线用不同浏览器或隐私窗口。</li>
         </ol>
@@ -577,7 +577,7 @@
         </div>
         <ul class="notes">
           <li>每次启动都会确认这些账号存在、邮箱已验证、是两个空间的有效成员；在页面上改过的权限与审批阶段保持不变。</li>
-          <li>PR 作者不能批准自己的 PR：编辑者发起，审核者批准，管理员合并。</li>
+          <li>变更请求的作者不能批准自己发起的变更请求：编辑者送审，审核者批准，合并者或管理员合并到主干。</li>
           <li>任意邮箱都能收到验证码（收件箱按 @ 前的部分分），但只有团队成员能进入团队。</li>
           <li>首页、实体页与 Dashboard 等匿名工作台不需要登录，数据只在当前浏览器。</li>
         </ul>

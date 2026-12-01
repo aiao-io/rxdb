@@ -63,7 +63,7 @@ function request(port, target, { method = 'GET', host = `127.0.0.1:${port}` } = 
 }
 
 describe('开发导航页', () => {
-  it('列出三端入口、团队协作入口、后端服务与常用命令，不留占位符', async () => {
+  it('列出三端入口、团队空间入口、后端服务与常用命令，不留占位符', async () => {
     const html = await renderDashboard(values);
     assert.match(html, /<title>RxDB Admin Template 开发导航<\/title>/);
     for (const app of apps) {
