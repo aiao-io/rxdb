@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-260
 title: 工作树：为另一条分支开独立编辑位并集中管理
-status: Backlog
+status: Blocked
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
@@ -21,6 +21,7 @@ capabilities: [rxdb:US-314, rxdb:US-319]
 
 ## 背景
 
+- **阻塞（2026-12-01）**：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V10 不通过（[阶段 0 技术验证记录](../../plans/sync-workbench-validation-verification.md)）——第二项里两个页面同时操作时两个连接争同一个库文件的写锁，主检出位与可写检出位多数轮次以 `database is locked` 失败（成功的写入互不改动）；第三项（检出位里导出的版本被服务端接受）通过；第一项（根 epic-006 的准入评审）待平台负责人评审。结论为「本轮不交付」，待产品负责人确认；按技术笔记「任一项不通过」标 Blocked，入口不出现，不做替代实现。
 - 交付阶段：阶段 5，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。本故事以 D-22 的三项前置为条件，结论由 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V10 给出：任一项不通过，本故事本轮不交付、标 Blocked 并由产品负责人确认，分支管理（[ADMIN-US-253](ADMIN-US-253-branch-management.md)、[ADMIN-US-254](ADMIN-US-254-team-branches-transfer.md)）不受影响。
 - 承接的旧验收：无。本故事接替 [ADMIN-US-221](ADMIN-US-221-task-drafts-on-working-tree.md) Out of Scope 的「用可写检出位让同一用户并行编辑多个任务」（D-22 修订）；[ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) Out of Scope 的「每个标签页各在一条分支上」、ADMIN-US-253 Out of Scope 的「工作树」分区与「被额外工作树持有的分支不能归档或删除」也落在这里。
 - 现状：同一空间在一台设备上只有一个编辑位。空间库的「当前分支」是库级状态（协作包 `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` 的 `switchBranch()` 直接调 `versionManager.switchBranch()`），同一账号开几个标签页看到的都是同一条分支，ADMIN-US-250 交付后它们互相跟随。要处理另一条分支只能切过去，两件事只能串行。协作包的非测试源码里没有 `checkouts` 的任何调用。
