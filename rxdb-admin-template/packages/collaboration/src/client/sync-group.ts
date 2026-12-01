@@ -15,12 +15,12 @@ import { tx, useTranslation, type Translate } from './translate.js';
 /** 折叠级别 1 的阈值：视口宽小于它即为级别 1（ADMIN-US-231 的面板宽窄阈值共用它）。 */
 export const syncGroupCollapseWidth = 1024;
 
-/** 外壳的移动端判定：三端宿主把 `workbenchShell.isMobile` 包成这个形状交进来。 */
+/** 外壳的移动端判定：三端宿主直接交 `workbenchShell.isMobile`（`ReadableStore<boolean>`）。 */
 export interface MobileSignal {
   /** 当前是否为移动端 */
-  readonly get: () => boolean;
+  readonly value: boolean;
   /** 订阅变化，返回取消订阅 */
-  readonly subscribe: (listener: () => void) => () => void;
+  subscribe(listener: () => void): () => void;
 }
 
 /** 同步组读的内核成员。 */
@@ -61,7 +61,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   let disposed = false;
 
   const level = (): 0 | 1 | 2 => {
-    if (mobile?.get()) return 2;
+    if (mobile?.value) return 2;
     return media.matches ? 1 : 0;
   };
 

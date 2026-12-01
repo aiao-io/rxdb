@@ -103,7 +103,9 @@ function mount(initial: Partial<SyncReasonState> = {}, options: { narrow?: boole
     workbench: workbench.fake,
     matchMedia: media(options.narrow),
     mobile: {
-      get: () => mobile,
+      get value() {
+        return mobile;
+      },
       subscribe: listener => {
         mobileListeners.add(listener);
         return () => mobileListeners.delete(listener);
