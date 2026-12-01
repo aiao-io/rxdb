@@ -13,7 +13,13 @@ const ids = new Set<string>();
 const adminDrafts = new Set<string>();
 const storageFixtures = new Set<Awaited<ReturnType<typeof storageObjectFixture>>>();
 test.beforeAll(async () => {
-  const local = await localEnvironment();
+  const fixture = process.env['AIAO_FIXTURE_SUPABASE'];
+  if ((test.info().project.name === 'catalog-preview' || fixture) && fixture !== 'http://127.0.0.1:55321')
+    throw new Error('隔离场景需要本地测试库。');
+  const local =
+    fixture ?
+      { url: fixture, env: { SERVICE_ROLE_KEY: process.env['AIAO_FIXTURE_SERVICE']! } }
+    : await localEnvironment();
   admin = createClient(local.url, local.env['SERVICE_ROLE_KEY'], {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
   });
@@ -1498,6 +1504,7 @@ test('目录预览：取消保留两种模型和语音能力，确认后公开�
   expect(seed.error).toBeNull();
   try {
     await page.reload();
+    await page.getByText('批量导入 JSON', { exact: true }).click();
     await page.getByLabel('图片模型 JSON').fill(JSON.stringify([model]));
     await page.getByLabel('ASR / TTS / 音乐 / 视频 JSON').fill('[]');
     await page.getByRole('button', { name: '预览变更' }).click();

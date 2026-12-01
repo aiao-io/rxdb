@@ -22,6 +22,7 @@
     "local-first.config.ts",
     "supabase-local.config.ts",
     "local-product.config.ts",
+    "capability.config.ts",
     "upgrade.config.ts",
     "offline-update.config.ts"
   ],
