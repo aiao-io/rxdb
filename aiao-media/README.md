@@ -57,7 +57,7 @@ pnpm nx run aiao-media:supabase-down
 
 本地开发入口会自动应用 schema 29。已有 schema 28 的独立安装可从安装页取得 `/admin/upgrade-platform-capability.sql`。该迁移新增单条 RPC 和私有请求记录，沿用已有配置行及密钥，无需重新导入。
 
-提示词模板在 Admin「模板」页编辑。在 `main` 配置分支提交并应用后，点击「发布模板到灵感页」，用户刷新即可读取新版。较早已应用的模板可在「待发布模板提交」中单独发布。新模板首次发布前须填写封面路径、替代文本、作者、来源和使用依据；已有公开版本只改标题时沿用原版署名。原创封面使用站内 /prompt-art/_.svg，社区参考封面使用 /image-examples/_.jpg 并填写 GitHub 或 X 的 HTTPS 来源链接。管理员可在「操作审计」展开模板发布记录，核对提交说明和发布时的展示字段差异。数据库按当前版本依次升级到 27，首次安装页提供各版 SQL。
+提示词模板在 Admin「模板」页编辑。在 `main` 配置分支提交并应用后，点击「发布模板到灵感页」，用户刷新即可读取新版。较早已应用的模板可在「待发布模板提交」中单独发布。新模板首次发布前须填写封面路径、替代文本、作者、来源和使用依据；已有公开版本只改标题时沿用原版署名。原创封面使用站内 /prompt-art/_.svg，社区参考封面使用 /image-examples/_.jpg 并填写 GitHub 或 X 的 HTTPS 来源链接。管理员可在「操作审计」展开模板发布记录，核对提交说明和发布时的展示字段差异。
 
 `apps/api/.dev.vars` 只由开发脚本自动生成 Supabase Worker 基础凭据，不再作为图片、ASR、TTS、音乐或视频配置入口。首次启动后登录 Admin，在「媒体平台」中保存配置。图片模型的 `sizes/aspectRatios/qualities/complexities/counts`、Gemini 的 `imageOptions/thinkingLevels`，以及 ASR、TTS、音乐、视频的输入输出限制都在该页面维护。
 现有 Supabase 项目先执行后台提供的 `/admin/upgrade-credits.sql`，包含 `012` 积分账本与 `013` 放弃封存迁移，在同一事务内升级；新项目初始化 SQL 包已同时包含两者。后台发放积分后，接单预占额度；上游失败或结果待核对释放预占。本机取得密文、解密并验证图片后通过 `/confirm` 幂等扣减；图片验证失败通过 `/discard` 释放预占。扣费应答丢失可用原任务令牌重试确认，不重复扣款。
