@@ -10,6 +10,8 @@ export { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
 export {
   assertSpaceAccessBinding,
   assertSyncWorkbenchBinding,
+  installSpaceAccessFixture,
+  spaceAccessFixtures,
   type BindingUnderTest
 } from './client/sync-workbench-contract.testing.js';
 export { resetSyncWorkbenches } from './client/sync-workbench.js';

@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { assertSpaceAccessBinding, assertSyncWorkbenchBinding } from './sync-workbench-contract.testing.js';
-import { spaceAccessKeys, syncWorkbenchCommandKeys, syncWorkbenchKeys } from './sync-workbench.js';
+import {
+  assertSpaceAccessBinding,
+  assertSyncWorkbenchBinding,
+  installSpaceAccessFixture,
+  spaceAccessFixtures
+} from './sync-workbench-contract.testing.js';
+import {
+  resetSyncWorkbenches,
+  spaceAccessKeys,
+  syncWorkbenchCommandKeys,
+  syncWorkbenchKeys
+} from './sync-workbench.js';
 
 /** 一个形状正确的返回值：命令键是函数，状态键是「容器」（这里用 `{ value }` 当容器）。 */
 const valid = () =>
@@ -68,5 +78,22 @@ describe('三端绑定的契约断言（ADMIN-US-227 AC#5）', () => {
     expect(() =>
       assertSpaceAccessBinding({ where: 'x', binding: useSyncWorkbench, result: access }, isBox)
     ).not.toThrow();
+  });
+
+  it('六个授权快照夹具读到的角色依次为管理员、合并者、编辑者、审核者、只读成员、自定义', () => {
+    expect(spaceAccessFixtures.map(fixture => fixture.role)).toEqual([
+      'admin',
+      'merger',
+      'editor',
+      'reviewer',
+      'viewer',
+      'custom'
+    ]);
+    for (const fixture of spaceAccessFixtures) {
+      const workbench = installSpaceAccessFixture(fixture.permissions);
+      expect(workbench.access.status).toBe('known');
+      expect(workbench.access.role).toBe(fixture.role);
+      resetSyncWorkbenches();
+    }
   });
 });

@@ -2,11 +2,17 @@
  * 三端同名绑定的契约断言（ADMIN-US-227 AC#5）：三端各自的绑定单测调用它，缺一个键、多一个键、命令不是函数、
  * 状态键不是该端的响应式容器、绑定带入参，都按位置报出。只给测试用，经 `@rxdb-admin-template/collaboration/testing` 导出。
  */
+import type { Permission } from '../model.js';
+import { roleIds, rolePresets, type Role } from '../roles.js';
+import type { CollaborationController } from './controller.js';
+import type { AuthSession } from './session.js';
 import {
   spaceAccessCommandKeys,
   spaceAccessKeys,
+  syncWorkbench,
   syncWorkbenchCommandKeys,
-  syncWorkbenchKeys
+  syncWorkbenchKeys,
+  type SyncWorkbench
 } from './sync-workbench.js';
 
 /** 一个绑定的描述：名字、函数本身与调用它得到的返回值。 */
@@ -68,4 +74,63 @@ export function assertSyncWorkbenchBinding(subject: BindingUnderTest, isContaine
  */
 export function assertSpaceAccessBinding(subject: BindingUnderTest, isContainer: (value: unknown) => boolean): void {
   assertBindingShape(subject, spaceAccessKeys, spaceAccessCommandKeys, isContainer);
+}
+
+/** AC#5 的六个授权快照夹具：五个预设与一个非预设组合，以及各自应读到的角色。 */
+export const spaceAccessFixtures: readonly { readonly permissions: readonly Permission[]; readonly role: Role }[] = [
+  ...roleIds.map(role => ({ permissions: rolePresets[role], role })),
+  { permissions: ['read', 'edit'], role: 'custom' }
+];
+
+/**
+ * 在缺省接口前缀上装一个只带授权快照的工作台夹具：已进入一个空间，空间库的授权快照已知、权限为 `granted`。
+ * 三端绑定随后调 `defaultSyncWorkbench()` 拿到的就是它；用例结束调 `resetSyncWorkbenches()`。
+ *
+ * @param granted - 快照里的权限
+ * @returns 夹具工作台
+ */
+export function installSpaceAccessFixture(granted: readonly Permission[]): SyncWorkbench {
+  const controller = Object.assign(new EventTarget(), {
+    online: true,
+    user: { id: 'fixture-user' },
+    workspace: { teamId: 'fixture-team', appId: 'fixture-app', name: '夹具空间' },
+    task: null,
+    snapshot: null,
+    initialize: async () => undefined,
+    failure: async () => undefined,
+    dispose: () => undefined,
+    ensureSaved: () => undefined,
+    pending: () => null,
+    changed() {
+      this.dispatchEvent(new Event('change'));
+    },
+    teamDatabase: () => ({
+      grantsStatus: () => 'known' as const,
+      permits: (permission: Permission) => granted.includes(permission),
+      onWrite: () => () => undefined
+    })
+  });
+  const session = Object.assign(new EventTarget(), {
+    user: { id: 'fixture-user' },
+    online: true,
+    expiresAt: 0,
+    guardLogout: () => () => undefined
+  });
+  const workbench = syncWorkbench('/collaboration-api', () => ({
+    session: session as unknown as AuthSession,
+    createController: () => controller as unknown as CollaborationController,
+    storage: {
+      length: 0,
+      key: () => null,
+      getItem: () => null,
+      setItem: () => undefined,
+      removeItem: () => undefined
+    },
+    events: new EventTarget(),
+    schedule: callback => callback()
+  }));
+  workbench.registerTeamDatabaseFactory((() => undefined) as never);
+  workbench.controller();
+  controller.changed();
+  return workbench;
 }

@@ -9,7 +9,9 @@ import { defaultSyncWorkbench } from '@rxdb-admin-template/collaboration';
 import {
   assertSpaceAccessBinding,
   assertSyncWorkbenchBinding,
-  resetSyncWorkbenches
+  installSpaceAccessFixture,
+  resetSyncWorkbenches,
+  spaceAccessFixtures
 } from '@rxdb-admin-template/collaboration/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSpaceAccess, useSyncWorkbench } from './sync-workbench';
@@ -65,6 +67,16 @@ describe('Angular 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
     defaultSyncWorkbench().registerCenterPanel({ id: 'p', setOpen: () => undefined });
     workbench.toggleCenter();
     expect(workbench.centerOpen()).toBe(true);
+  });
+
+  it('六个授权快照夹具下 useSpaceAccess 读到的角色依次为管理员、合并者、编辑者、审核者、只读成员、自定义（AC#5）', () => {
+    const roles = spaceAccessFixtures.map(fixture => {
+      installSpaceAccessFixture(fixture.permissions);
+      const role = TestBed.runInInjectionContext(() => useSpaceAccess()).role();
+      resetSyncWorkbenches();
+      return role;
+    });
+    expect(roles).toEqual(['admin', 'merger', 'editor', 'reviewer', 'viewer', 'custom']);
   });
 
   it('没有进入空间时 useSpaceAccess 读到未知授权：没有角色，任何权限为否', () => {
