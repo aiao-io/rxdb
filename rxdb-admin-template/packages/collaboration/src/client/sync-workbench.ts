@@ -9,6 +9,7 @@
 import { roleOf, type Role } from '../roles.js';
 import { AttentionStore, type AttentionItem, type AttentionStorage } from './attention.js';
 import { CollaborationController } from './controller.js';
+import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
 import { syncDisabledReason, type SyncCommand, type SyncDisabledReason } from './sync-reasons.js';
@@ -472,22 +473,30 @@ function failureMessage(command: SyncCommand, error: unknown): string {
 }
 
 /**
- * ↑N：当前分支「工作树条目 ∪ 云端分支头之后的本机版本所改记录」按实体与记录标识去重后的条数。
- * 没有未上传的版本时直接取工作树条目数（平台保证同一条记录只有一个条目）。
+ * 待推送清单（ADMIN-US-229）：云端分支头之后的本机版本里的变更在前、工作树条目在后，按记录折成一行（{@link foldPending}）。
+ * ↑N 是它的行数。没有未上传的版本时只读工作树（平台保证同一条记录只有一个条目）。
  */
+export async function readPending(controller: CollaborationController): Promise<PendingRow[]> {
+  const task = controller.task;
+  const database = controller.teamDatabase();
+  if (!task || !database) return [];
+  const units: PendingUnit[] = [];
+  if (task.unpushed > 0) {
+    const { commits } = await database.tree.exportCommits({ afterCommitId: task.remoteHead });
+    for (const commit of commits) units.push(...commit.units);
+  }
+  const { entries } = await database.tree.diff();
+  units.push(...entries);
+  return foldPending(units);
+}
+
+/** ↑N：待推送清单的行数；没有未上传的版本时直接取工作树条目数，不读明细。 */
 async function countPushable(controller: CollaborationController): Promise<number> {
   const task = controller.task;
   const database = controller.teamDatabase();
   if (!task || !database) return 0;
-  const status = await database.tree.status();
-  if (task.unpushed === 0) return status.entryCount;
-  const keys = new Set<string>();
-  const { entries } = await database.tree.diff();
-  for (const entry of entries) keys.add(`${entry.namespace}:${entry.entity}:${entry.entityId}`);
-  const { commits } = await database.tree.exportCommits({ afterCommitId: task.remoteHead });
-  for (const commit of commits)
-    for (const unit of commit.units) keys.add(`${unit.namespace}:${unit.entity}:${unit.entityId}`);
-  return keys.size;
+  if (task.unpushed === 0) return (await database.tree.status()).entryCount;
+  return (await readPending(controller)).length;
 }
 
 const workbenches = new Map<string, SyncWorkbench>();

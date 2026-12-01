@@ -212,7 +212,12 @@ export interface TeamWorkingTree {
   /** 当前分支的工作树摘要。 */
   status(): Promise<TreeStatus>;
   /** 当前分支工作树的全部条目（ADMIN-US-227 算 ↑N 用）；只声明协作读的字段。 */
-  diff(): Promise<{ readonly entries: readonly Pick<WorkingTreeDiffEntry, 'namespace' | 'entity' | 'entityId'>[] }>;
+  diff(): Promise<{
+    readonly entries: readonly Pick<
+      WorkingTreeDiffEntry,
+      'namespace' | 'entity' | 'entityId' | 'operation' | 'patch' | 'inversePatch'
+    >[];
+  }>;
   /** 把工作树的全部条目提交成一个普通提交。 */
   commit(message: string, options: CommitOptions): Promise<CommitResult>;
   /** 工作树整体退回 HEAD，业务表逐行一起退回（US-320）。 */
