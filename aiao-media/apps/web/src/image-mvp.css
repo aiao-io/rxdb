@@ -1915,6 +1915,22 @@ footer {
 .library-card .card-photo .empty-state p {
   margin-bottom: 12px;
 }
+.media-library-card .card-photo:has(> audio) {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+}
+.media-library-card .card-photo:has(> audio) .tag {
+  position: static;
+  grid-row: 1;
+  justify-self: start;
+}
+.media-library-card audio {
+  width: 100%;
+  min-width: 0;
+}
 .work-info {
   margin-top: 8px;
   font-size: 12px;
