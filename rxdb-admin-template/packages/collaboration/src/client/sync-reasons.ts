@@ -1,0 +1,158 @@
+/**
+ * 推送与拉取的停用原因表（ADMIN-US-227）：每种情形一个原因码、适用的命令、在表中的位置（即优先级）与文案。
+ *
+ * @remarks
+ * 纯函数，不读任何全局状态；内核把当前现场整理成 {@link SyncReasonState} 交进来，界面只显示这里给出的原因与下一步，
+ * 不在各自的界面里另写提示。表可扩展：之后的故事在 {@link table} 里按约定的位置登记原因码（例如 ADMIN-US-232 的 `diverged`、
+ * ADMIN-US-236 的 `local-copy`），或扩展已有原因码适用的命令，同批改本文件的单测。
+ */
+import { roleLabel, type Role } from '../roles.js';
+import { tx } from './translate.js';
+
+/** 受停用原因约束的命令。 */
+export type SyncCommand = 'push' | 'pull';
+
+/** 判定停用原因要用到的现场。 */
+export interface SyncReasonState {
+  /** 联网 */
+  readonly online: boolean;
+  /** 会话在离线期间自然过期（契约 C01 的「热续作中自然过期」） */
+  readonly sessionExpired: boolean;
+  /** 空间库已打开；没打开时没有当前分支，不判定授权 */
+  readonly databaseOpen: boolean;
+  /** 授权快照的状态 */
+  readonly grants: 'unknown' | 'known';
+  /** 授权快照里有 edit */
+  readonly canEdit: boolean;
+  /** 我在这个空间的角色（「没有编辑权」的文案写明它） */
+  readonly role: Role;
+  /** 数据模式：一致，或应用比空间新（停推送）、比空间旧（停拉取）；判定由 ADMIN-US-246 接入 */
+  readonly schema: 'ok' | 'app-newer' | 'app-older';
+  /** 进行中的命令 */
+  readonly running: SyncCommand | null;
+  /** 当前分支有结果不确定的请求（已发出、没收到回执） */
+  readonly pendingRequest: boolean;
+  /** 分支已合并或已归档；状态由 ADMIN-US-249、ADMIN-US-253 接入 */
+  readonly branchClosed: 'merged' | 'archived' | null;
+  /** ↑N：当前分支尚未推送的修改涉及的记录数 */
+  readonly pushable: number;
+}
+
+/** 一条停用原因：原因码，以及写明原因与下一步的两段文案（已经过 `tx()`）。 */
+export interface SyncDisabledReason {
+  readonly code: SyncReasonCode;
+  readonly reason: string;
+  readonly next: string;
+}
+
+/** 表里的一行。 */
+interface SyncReasonRow {
+  readonly code: string;
+  /** 这一行是否让 `command` 停用 */
+  readonly applies: (command: SyncCommand, state: SyncReasonState) => boolean;
+  /** 原因与下一步（未翻译的中文原文与占位符由 `tx()` 在这里处理） */
+  readonly text: (command: SyncCommand, state: SyncReasonState) => { reason: string; next: string };
+}
+
+const pushOnly = (command: SyncCommand): boolean => command === 'push';
+
+/** 停用原因表：次序就是优先级，按次序取第一条成立的。 */
+const table = [
+  {
+    code: 'session-expired',
+    applies: (_command, state) => state.sessionExpired,
+    text: () => ({
+      reason: tx('会话已过期'),
+      next: tx('未推送的修改只存在于此设备，不会丢失；联网并重新登录后继续')
+    })
+  },
+  {
+    code: 'offline',
+    applies: (_command, state) => !state.online,
+    text: command =>
+      command === 'push' ?
+        {
+          reason: tx('当前离线'),
+          next: tx('联网后可用；修改保留在此设备，联网后不会自动推送，需要再点一次「推送」')
+        }
+      : { reason: tx('当前离线'), next: tx('联网后可用') }
+  },
+  {
+    code: 'grants-unknown',
+    applies: (command, state) => pushOnly(command) && state.databaseOpen && state.grants === 'unknown',
+    text: () => ({
+      reason: tx('还没确认你在这个空间的权限'),
+      next: tx('联网后自动确认，确认后即可推送')
+    })
+  },
+  {
+    code: 'no-edit',
+    applies: (command, state) => pushOnly(command) && state.databaseOpen && state.grants === 'known' && !state.canEdit,
+    text: (_command, state) => ({
+      reason: tx('你在这个空间是{v0}，没有编辑权', { v0: tx(roleLabel(state.role)) }),
+      next: tx('需要修改时联系管理员')
+    })
+  },
+  {
+    code: 'schema-mismatch',
+    applies: (command, state) =>
+      (command === 'push' && state.schema === 'app-newer') || (command === 'pull' && state.schema === 'app-older'),
+    text: (_command, state) =>
+      state.schema === 'app-older' ?
+        { reason: tx('应用版本比这个空间的数据旧'), next: tx('应用有更新，刷新页面后可用') }
+      : { reason: tx('这个空间的数据还没升级到应用的版本'), next: tx('等部署方升级这个空间，完成后自动恢复') }
+  },
+  {
+    code: 'running',
+    applies: (_command, state) => state.running !== null,
+    text: (_command, state) => ({
+      reason: state.running === 'push' ? tx('正在推送') : tx('正在拉取'),
+      next: tx('结束后可用')
+    })
+  },
+  {
+    code: 'pending-request',
+    applies: (command, state) => pushOnly(command) && state.pendingRequest,
+    text: () => ({
+      reason: tx('上一次发往云端的操作还没收到结果'),
+      next: tx('先确认它是否生效，或重试')
+    })
+  },
+  {
+    code: 'branch-closed',
+    applies: (command, state) => pushOnly(command) && state.branchClosed !== null,
+    text: (_command, state) =>
+      state.branchClosed === 'archived' ?
+        { reason: tx('此分支已归档'), next: tx('恢复分支后继续') }
+      : {
+          reason: tx('此分支已合并，不能再推送'),
+          next: tx(
+            '在分支芯片里选「主干」回到主干；还有未推送的修改时它们留在这条分支上，可用上下文区的「另存为新分支…」继续'
+          )
+        }
+  },
+  {
+    code: 'nothing-to-push',
+    applies: (command, state) => pushOnly(command) && state.pushable === 0,
+    text: () => ({ reason: tx('没有可推送的修改'), next: tx('保存修改后可推送') })
+  }
+] as const satisfies readonly SyncReasonRow[];
+
+/** 停用原因码。 */
+export type SyncReasonCode = (typeof table)[number]['code'];
+
+/** 原因码，按优先级排列（三端绑定的对称性测试与契约用例从这里取）。 */
+export const syncReasonCodes: readonly SyncReasonCode[] = table.map(row => row.code);
+
+/**
+ * 某个命令在当前现场下的停用原因。
+ *
+ * @param command - 推送或拉取
+ * @param state - 当前现场
+ * @returns 优先级最高的那一条；命令可用时为 `null`
+ */
+export function syncDisabledReason(command: SyncCommand, state: SyncReasonState): SyncDisabledReason | null {
+  const row = (table as readonly SyncReasonRow[]).find(candidate => candidate.applies(command, state));
+  if (!row) return null;
+  return { code: row.code as SyncReasonCode, ...row.text(command, state) };
+}
