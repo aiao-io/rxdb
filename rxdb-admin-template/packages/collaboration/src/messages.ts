@@ -296,6 +296,7 @@ export const collaborationEnglish: Record<string, string> = {
     'Push and pull: {v0} records to push; incoming versions not checked yet',
   '推送与拉取：待推送 {v0} 条记录，待拉取 {v1} 个版本': 'Push and pull: {v0} records to push, {v1} versions to pull',
   '{v0}。{v1}': '{v0}. {v1}',
+  '本机数据（未同步）': 'Local data (not synced)',
   '自定义结果（JSON 值）': 'Custom result (JSON value)',
   生成合并候选并检查: 'Create and check merge candidate',
   最终合并候选: 'Final merge candidate',
