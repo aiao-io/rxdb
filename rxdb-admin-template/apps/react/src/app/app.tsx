@@ -12,6 +12,8 @@ import setup_rxdb from './rxdb/setup_rxdb';
 import { AccountMenu } from './shell/account-menu';
 import { loginUrl } from './shell/auth-gate';
 import { createRecordSearchSource } from './shell/record-search';
+import { ShellLocation } from './shell/shell-location';
+import { SyncSlot } from './shell/sync-slot';
 import { buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
 import { workbenchShell } from './shell/workbench-shell';
 
@@ -74,7 +76,13 @@ function AppLayout() {
       url={`${location.pathname}${location.search}`}
       navigating={navigation.state !== 'idle'}
       brandIcon={<Database size={16} />}
-      headerEnd={<AccountMenu />}
+      headerStart={<ShellLocation />}
+      headerEnd={
+        <>
+          <SyncSlot />
+          <AccountMenu />
+        </>
+      }
       renderMenuExtra={node => {
         const entry = entryOfMenuId(entries, node.id);
         return entry ? <EntityCountBadge entry={entry} /> : null;

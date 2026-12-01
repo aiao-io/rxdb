@@ -8,6 +8,8 @@ import { computed, onUnmounted, watchEffect } from 'vue';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 import { visibleEntityEntries } from './entities/entity-registry';
 import AccountMenu from './shell/account-menu.vue';
+import ShellLocation from './shell/shell-location.vue';
+import SyncSlot from './shell/sync-slot.vue';
 import { loginUrl } from './shell/auth-gate';
 import EntityCount from './shell/entity-count.vue';
 import { createRecordSearchSource } from './shell/record-search';
@@ -51,7 +53,8 @@ onUnmounted(() => session.removeEventListener('identity', follow));
         v-if="entryOfMenuId(entries, node.id)"
         :entry="entryOfMenuId(entries, node.id)!"
     /></template>
-    <template #header-end><AccountMenu /></template>
+    <template #header-start><ShellLocation /></template>
+    <template #header-end><SyncSlot /><AccountMenu /></template>
     <RouterView />
   </AdminLayout>
 </template>

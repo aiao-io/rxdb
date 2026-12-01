@@ -29,6 +29,8 @@ import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } 
 import { AccountMenu } from './shell/account-menu';
 import { loginUrl } from './shell/auth-gate';
 import { createRecordSearchSource } from './shell/record-search';
+import { ShellLocation } from './shell/shell-location';
+import { SyncSlot } from './shell/sync-slot';
 import { buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
 import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell';
 
@@ -69,7 +71,16 @@ export class EntityCount {
 
 @Component({
   selector: 'app-root',
-  imports: [AdminLayoutComponent, AdminPageDirective, RouterOutlet, LucideDynamicIcon, EntityCount, AccountMenu],
+  imports: [
+    AdminLayoutComponent,
+    AdminPageDirective,
+    RouterOutlet,
+    LucideDynamicIcon,
+    EntityCount,
+    AccountMenu,
+    ShellLocation,
+    SyncSlot
+  ],
   template: `@if (loginPage()) {
       <router-outlet />
     } @else {
@@ -80,6 +91,8 @@ export class EntityCount {
             <app-entity-count [entry]="entry" />
           }
         </ng-template>
+        <app-shell-location headerStart />
+        <app-sync-slot headerEnd />
         <app-account-menu headerEnd />
         <router-outlet *rxdbAdminPage />
       </rxdb-admin-layout>

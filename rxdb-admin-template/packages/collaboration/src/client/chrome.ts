@@ -1,16 +1,6 @@
 import type { Presence } from '../model.js';
 import type { CollaborationController, WorkspaceEntry } from './controller.js';
-import {
-  avatar,
-  button,
-  dropdown,
-  element,
-  iconTile,
-  statusDot,
-  tabList,
-  type Perform,
-  type TabItem
-} from './elements.js';
+import { avatar, button, dropdown, element, iconTile, tabList, type Perform, type TabItem } from './elements.js';
 import { personName } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { tx } from './translate.js';
@@ -28,7 +18,7 @@ export interface HeaderActions {
 }
 
 /**
- * 团队协作的页头：标题与团队切换在左；连接状态、在线成员与刷新在右。账号与退出在后台外壳顶栏的全局账号菜单里。
+ * 团队协作的页头：标题与团队切换在左；在线成员与刷新在右。连接状态在外壳顶栏的同步组里（ADMIN-US-227），账号与退出在全局账号菜单里。
  * 团队切换与在线成员是 `details` 下拉，展开状态经 `data-disclosure-key` 在整块重绘之间保留。
  */
 export function pageHeader(controller: CollaborationController, actions: HeaderActions): HTMLElement {
@@ -38,7 +28,8 @@ export function pageHeader(controller: CollaborationController, actions: HeaderA
   if (controller.user && controller.snapshot)
     brand.append(element('span', '/', 'text-base-content/70', true), teamSwitcher(controller, actions));
   const tools = element('div', '', 'ms-auto flex flex-wrap items-center gap-2');
-  tools.append(connection(controller.online));
+  // 有操作在进行时（宿主的 aria-busy）显示一个小转圈；连接状态只在顶栏同步组显示一处（ADMIN-US-227）
+  tools.append(element('span', '', 'loading loading-spinner loading-xs hidden group-aria-busy:inline-block'));
   if (controller.snapshot) tools.append(presence(controller));
   if (controller.workspace && controller.online && controller.snapshot)
     tools.append(
@@ -76,24 +67,6 @@ export function viewTabs(
 /** 当前用户在当前团队是否有成员管理权限。 */
 export function canManage(controller: Pick<CollaborationController, 'snapshot' | 'user'>): boolean {
   return !!controller.snapshot?.members.find(m => m.id === controller.user?.id)?.permissions.includes('manage');
-}
-
-/** 连接状态：圆点 + 在线 / 离线，悬停说明各自意味着什么。 */
-function connection(online: boolean): HTMLElement {
-  const node = element(
-    'span',
-    '',
-    'inline-flex items-center gap-1.5 rounded-full border border-base-300 px-2.5 py-1 text-xs font-medium'
-  );
-  node.setAttribute('role', 'status');
-  node.title = tx(online ? '在线 · 云端操作按当前权限校验' : '离线 · 仅能编辑已解锁的本机任务');
-  node.append(
-    statusDot(online ? 'success' : 'warning'),
-    element('span', online ? '在线' : '离线'),
-    // 有操作在进行时（宿主的 aria-busy）显示一个小转圈
-    element('span', '', 'loading loading-spinner loading-xs hidden group-aria-busy:inline-block')
-  );
-  return node;
 }
 
 /** 下拉菜单里的一项：菜单样式由 daisyUI 的 `.menu` 负责。 */

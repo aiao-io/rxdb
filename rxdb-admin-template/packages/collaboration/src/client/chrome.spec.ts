@@ -65,20 +65,20 @@ function setup(state: Partial<CollaborationController> = {}) {
 }
 
 describe('页面顶栏', () => {
-  it('还没进团队：只有标题与连接状态；账号与退出在外壳顶栏的全局账号菜单里，页头不重复', () => {
+  it('还没进团队：只有标题；连接状态在外壳顶栏的同步组里，账号与退出在全局账号菜单里，页头都不重复', () => {
     const { header, button } = setup({ user: alice });
     expect(header.querySelector('h1')?.textContent).toBe('团队协作');
-    expect(header.querySelector('[role="status"]')?.textContent).toBe('在线');
+    expect(header.querySelector('[role="status"]')).toBeNull();
     expect(header.querySelector('a')).toBeNull();
     expect(header.querySelector('[data-testid="team-switcher"]')).toBeNull();
     expect(header.querySelector('[data-testid="presence"]')).toBeNull();
     expect(button('退出账号')).toBeUndefined();
     expect(header.textContent).not.toContain('alice@example.test');
   });
-  it('离线时连接状态说明只能编辑已解锁的本机任务', () => {
-    const status = setup({ online: false }).header.querySelector<HTMLElement>('[role="status"]')!;
-    expect(status.textContent).toBe('离线');
-    expect(status.title).toBe('离线 · 仅能编辑已解锁的本机任务');
+  it('离线时页头同样不显示连接状态（只在顶栏同步组显示一处，ADMIN-US-227）', () => {
+    const { header } = setup({ online: false });
+    expect(header.querySelector('[role="status"]')).toBeNull();
+    expect(header.textContent).not.toContain('离线');
   });
   it('进入团队后：团队切换列出可访问的团队并标出当前团队，选别的团队即切换并收起下拉', async () => {
     const workspaces = [
