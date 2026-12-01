@@ -141,8 +141,9 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
             :value="sort.sort"
             @change="sortDirection(sort.field, $event)"
           >
-            <option value="asc">{{ t('text.ca715c0d8d') }}</option
-            ><option value="desc">{{ t('text.4b77c35468') }}</option>
+            <option value="asc">{{ t('text.ca715c0d8d') }}</option><option value="desc">{{
+              t('text.4b77c35468')
+            }}</option>
           </select>
           <button
             type="button"
@@ -175,8 +176,7 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
           :disabled="!available.length"
           @change="addSort"
         >
-          <option value="">{{ t('text.e14e86ebc3') }}</option
-          ><option
+          <option value="">{{ t('text.e14e86ebc3') }}</option><option
             v-for="field in available"
             :key="field.field"
             :value="field.field"
@@ -216,8 +216,7 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
             :value="value.groupBy ?? ''"
             @change="group"
           >
-            <option value="">{{ t('text.fcd40ee3f0') }}</option
-            ><option
+            <option value="">{{ t('text.fcd40ee3f0') }}</option><option
               v-for="field in sortable"
               :key="field.field"
               :value="field.field"

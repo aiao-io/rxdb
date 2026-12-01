@@ -364,8 +364,8 @@ defineExpose({ openNewDialog });
           data-testid="wt-worktree-delete-warning"
           role="alert"
         >
-          Delete <strong>{{ selectedRow?.name ?? selectedRow?.branchId }}</strong
-          >? Any uncommitted changes stay on its branch.
+          Delete <strong>{{ selectedRow?.name ?? selectedRow?.branchId }}</strong>? Any uncommitted changes stay on its
+          branch.
         </p>
       </template>
       <p
