@@ -173,7 +173,8 @@ describe('Dashboard SQLite 操作单元聚合', () => {
       change(index + 1, {
         branchId: index % 19 === 0 ? 'branch-b' : 'branch-a',
         namespace: index % 5 < 3 ? 'assets' : 'planning',
-        entity: index % 11 === 0 ? 'Other' : ['Asset', 'AssetCategory', 'AssetEvent', 'Project', 'Milestone'][index % 5]!,
+        entity:
+          index % 11 === 0 ? 'Other' : ['Asset', 'AssetCategory', 'AssetEvent', 'Project', 'Milestone'][index % 5]!,
         transactionId: index % 8 < 6 ? `transaction-${Math.floor(index / 8)}` : null,
         createdAt: new Date(1_700_000_000_000 + ((index * 37) % 211)),
         type: ['INSERT', 'UPDATE', 'DELETE'][index % 3] as Change['type'],

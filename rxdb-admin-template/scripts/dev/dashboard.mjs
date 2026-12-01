@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { databaseUrl, loadEnv } from '../../deploy/scripts/lib/env.mjs';
-import { directPushWorkspace, deployedWorkspace, workspaceRoot } from '../../deploy/scripts/lib/paths.mjs';
+import { deployedWorkspace, directPushWorkspace, workspaceRoot } from '../../deploy/scripts/lib/paths.mjs';
 import { developmentAccounts } from './accounts.mjs';
 import { untilStopped } from './lifecycle.mjs';
 import { latestCode } from './mail.mjs';

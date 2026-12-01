@@ -183,7 +183,10 @@ describe('实体页面渲染分支', () => {
   });
 
   it('已登记的实体渲染实体列表并透传路由里的命名空间与名称，不出现失败态', () => {
-    const view = renderRoutes([{ path: '/entities/:namespace/:name', Component: EntityListPage }], '/entities/assets/Asset');
+    const view = renderRoutes(
+      [{ path: '/entities/:namespace/:name', Component: EntityListPage }],
+      '/entities/assets/Asset'
+    );
     const list = view.getByTestId('entity-list');
     expect(list.dataset).toMatchObject({ namespace: 'assets', name: 'Asset' });
     expect(view.queryByTestId('entity-load-failed')).toBeNull();

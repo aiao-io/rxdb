@@ -34,7 +34,6 @@ afterEach(async () => {
 
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-
 async function credentials(db: RxDB) {
   const status = await db.workingTree.status();
   return {

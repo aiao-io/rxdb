@@ -89,7 +89,13 @@ function observeHeldBranchActivities(db: RxDB, where: WorktreeHeldBranchWhere): 
       branch ? observeBranchActivities(db, branch.id) : of({ activities: [], loading: false, error: null })
     ),
     catchError((cause: unknown, caught) =>
-      concat(of(activityError(cause)), dashboardChangeEvents(db).pipe(take(1), switchMap(() => caught)))
+      concat(
+        of(activityError(cause)),
+        dashboardChangeEvents(db).pipe(
+          take(1),
+          switchMap(() => caught)
+        )
+      )
     )
   );
 }

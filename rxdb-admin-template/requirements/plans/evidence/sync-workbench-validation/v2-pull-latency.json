@@ -1,5 +1,4 @@
 {
-  "measuredAt": "2026-12-01T02:23:27.260Z",
   "data": {
     "seedMs": 6025.200000017881,
     "rounds": [
@@ -108,5 +107,6 @@
     "slowestRoundMs": 2767.5,
     "slowestWithoutCarryMs": 1726.699999988079,
     "verdict": "pass"
-  }
+  },
+  "measuredAt": "2026-12-01T02:23:27.260Z"
 }
