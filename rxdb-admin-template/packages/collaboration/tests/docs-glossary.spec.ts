@@ -66,8 +66,9 @@ function proseLines(text: string): string[] {
       return '';
     }
     return withoutInlineCode(line)
-      .replace(/<!--.*?-->/g, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/<\/?[A-Za-z][^<>]*>/g, '')
+      .replace(/<script\b/gi, '')
       .replace(/\]\([^)]*\)/g, ']');
   });
 }
