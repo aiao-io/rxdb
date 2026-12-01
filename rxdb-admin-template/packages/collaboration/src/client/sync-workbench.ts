@@ -514,6 +514,20 @@ export function syncWorkbench(base: string, build: () => SyncWorkbenchDependenci
   return workbench;
 }
 
+/** 三端绑定与同步组读的工作台成员；测试替身实现它即可。 */
+export type SyncWorkbenchView = Pick<SyncWorkbench, 'state' | 'access' | 'centerPanel' | 'subscribe' | 'dispose'>;
+
+/**
+ * 在某个接口前缀上装一个替身（只给测试用：同步组契约用例与三端示例单测）。之后 `defaultSyncWorkbench(base)` 返回它。
+ *
+ * @param base - 协作接口前缀
+ * @param workbench - 替身
+ */
+export function installSyncWorkbench(base: string, workbench: SyncWorkbenchView): void {
+  workbenches.get(base)?.dispose();
+  workbenches.set(base, workbench as SyncWorkbench);
+}
+
 /** 释放全部工作台（只给测试用）。 */
 export function resetSyncWorkbenches(): void {
   for (const workbench of workbenches.values()) workbench.dispose();
@@ -524,19 +538,20 @@ export function resetSyncWorkbenches(): void {
  * 浏览器里的同步工作台：用全局会话、协作控制器、`localStorage` 与 `window` / `document` 组装（三端绑定与协作页共用）。
  *
  * @param base - 协作接口前缀
- * @param session - 全局会话；缺省 `authSession(base)`
+ * @param session - 全局会话；缺省 `authSession(base)`（只在第一次建工作台时取）
  * @returns 该前缀上的工作台（单例）
  */
-export function defaultSyncWorkbench(
-  base = '/collaboration-api',
-  session: AuthSession = authSession(base)
-): SyncWorkbench {
-  return syncWorkbench(base, () => ({
-    session,
-    createController: open => new CollaborationController(base, open, undefined, session),
-    storage: window.localStorage,
-    events: window,
-    visibility: document,
-    schedule: callback => window.requestAnimationFrame(callback)
-  }));
+export function defaultSyncWorkbench(base = '/collaboration-api', session?: AuthSession): SyncWorkbench {
+  return syncWorkbench(base, () => {
+    // 会话只在第一次建工作台时取：已装好的工作台（含测试替身）不碰全局会话
+    const owner = session ?? authSession(base);
+    return {
+      session: owner,
+      createController: open => new CollaborationController(base, open, undefined, owner),
+      storage: window.localStorage,
+      events: window,
+      visibility: document,
+      schedule: callback => window.requestAnimationFrame(callback)
+    };
+  });
 }

@@ -1,8 +1,10 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mountSyncGroup, type SyncGroupSource } from './sync-group.js';
+import { assertSyncGroupContract, installSyncGroupFixture } from './sync-group.testing.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
 import type { SyncCenterPanel, SyncWorkbenchState } from './sync-workbench.js';
+import { defaultSyncWorkbench, resetSyncWorkbenches } from './sync-workbench.js';
 
 let window: Window;
 beforeEach(() => {
@@ -242,5 +244,48 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
     expect(host.childElementCount).toBe(0);
     workbench.fake.set({ pushable: 6 });
     expect(host.childElementCount).toBe(0);
+  });
+});
+
+describe('内置同步组通过 testid 契约用例（ADMIN-US-227 AC#6）', () => {
+  afterEach(() => resetSyncWorkbenches());
+
+  it('五组断言：标识与属性、停用标记与原因、轮次、折叠级别、键盘可达', async () => {
+    const fixture = installSyncGroupFixture();
+    const host = document.createElement('div');
+    document.body.append(host);
+    let narrow = false;
+    let mobile = false;
+    const mobileListeners = new Set<() => void>();
+    const mediaListeners = new Set<() => void>();
+    mountSyncGroup(host, {
+      workbench: defaultSyncWorkbench(),
+      matchMedia: () => ({
+        get matches() {
+          return narrow;
+        },
+        addEventListener: (_type: string, listener: () => void) => void mediaListeners.add(listener),
+        removeEventListener: (_type: string, listener: () => void) => void mediaListeners.delete(listener)
+      }),
+      mobile: {
+        get value() {
+          return mobile;
+        },
+        subscribe: listener => {
+          mobileListeners.add(listener);
+          return () => mobileListeners.delete(listener);
+        }
+      }
+    });
+    await assertSyncGroupContract({
+      host,
+      fixture,
+      settle: async () => undefined,
+      setCollapse: level => {
+        narrow = level >= 1;
+        mobile = level === 2;
+        for (const listener of [...mediaListeners, ...mobileListeners]) listener();
+      }
+    });
   });
 });

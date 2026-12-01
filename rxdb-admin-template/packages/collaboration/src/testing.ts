@@ -15,3 +15,12 @@ export {
   type BindingUnderTest
 } from './client/sync-workbench-contract.testing.js';
 export { resetSyncWorkbenches } from './client/sync-workbench.js';
+/** 顶栏同步组的 testid 契约用例（ADMIN-US-227 AC#6）：内置同步组与三端替换示例跑同一份。 */
+export {
+  assertSyncGroupContract,
+  installSyncGroupFixture,
+  type SyncGroupFixture,
+  type SyncGroupFixtureState,
+  type SyncGroupUnderTest
+} from './client/sync-group.testing.js';
+export { installSyncWorkbench, type SyncWorkbenchView } from './client/sync-workbench.js';
