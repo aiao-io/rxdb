@@ -59,7 +59,7 @@ import {
   type Fixture
 } from './support/index.js';
 
-test('真实身份、任务保存、离线同步、非作者审批和原子合并', async ({ page, request, browser, baseURL }) => {
+test('真实身份、分支保存、推送、非作者审批与原子合并', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);
@@ -259,6 +259,8 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
       merges.some(event => event.actorId === fixture.admin.id && JSON.stringify(event.details).includes(candidate.id))
     ).toBe(true);
   }
+  // 新分支建在本机主干头上（ADMIN-US-249）：先把另一位合并进主干的版本拉下来，再建分支
+  await pullBranch(page);
   await createTask(page, '级联删除预览');
   await expect(page.locator('.collaboration')).toHaveAttribute('aria-busy', 'false');
   // 删除分类连同引用它的资产与维护记录：外键在团队库里是 RESTRICT，按引用顺序从维护记录删起
@@ -300,7 +302,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await reviewContext.close();
 });
 
-test('对话框里没保存的输入：面板单独标出、同步被拦下、离开页面前提示，取消对话框后消失（ADMIN-US-205 AC#5）', async ({
+test('对话框里没保存的输入：单独标出、推送被拦下、离开页面前提示，取消对话框后消失（ADMIN-US-205 AC#5）', async ({
   page,
   request
 }) => {
@@ -343,7 +345,7 @@ test('对话框里没保存的输入：面板单独标出、同步被拦下、�
   expect(prompts).toEqual(['beforeunload']);
 });
 
-test('离线冷启动只恢复有效授权上下文；过期和退出会锁定保留的草稿', async ({ page, request }) => {
+test('离线冷启动只恢复有效授权的空间；过期和退出会锁定保留的修改', async ({ page, request }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);
@@ -427,7 +429,7 @@ test('错误账号不能消费邀请；验证码不可重复登录', async ({ pa
   await context.close();
 });
 
-test('匿名资产只在预览确认后复制到任务，原库与共享分支均保持原样', async ({ page, request }) => {
+test('本机数据只在预览确认后复制到新分支，原库与主干均保持原样', async ({ page, request }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   // 全站都要登录：先登录，再在本机工作台录入（本机库按账号分开，这里是管理员自己的库，ADMIN-US-222）
   await login(page, fixture.admin, '/entities/assets/AssetCategory');
@@ -490,7 +492,7 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await expectList(page, '资产分类', 'name', ['同步']);
 });
 
-test('跨设备分叉另存后可恢复原任务远端，两个版本均保留', async ({ page, request, browser, baseURL }) => {
+test('跨设备分叉另存为新分支后原分支跟上云端，两边的版本均保留', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);
@@ -511,10 +513,10 @@ test('跨设备分叉另存后可恢复原任务远端，两个版本均保留',
   await expect(rejected).toHaveAttribute('data-kind', 'failure');
   await expect(rejected).toContainText('这条分支在另一台设备上已有新版本');
   await expect(page.getByText('此分支已分叉，请另存为新分支', { exact: true })).toBeVisible();
-  // 「另存为新任务…」打开对话框，名称默认是「原任务名（分叉）」
-  await page.getByRole('button', { name: '另存为新任务…', exact: true }).click();
-  await expect(page.getByLabel('另存任务名称', { exact: true })).toHaveValue('双设备任务（分叉）');
-  await fillSettled(page.getByLabel('另存任务名称', { exact: true }), '保留设备甲');
+  // 「另存为新分支…」打开对话框，名称默认是「原分支名（分叉）」
+  await page.getByRole('button', { name: '另存为新分支…', exact: true }).click();
+  await expect(page.getByLabel('新分支名称', { exact: true })).toHaveValue('双设备任务（分叉）');
+  await fillSettled(page.getByLabel('新分支名称', { exact: true }), '保留设备甲');
   await page.getByRole('button', { name: '另存为新分支', exact: true }).click();
   await expect(branchChip(page)).toContainText('分支：保留设备甲');
   await expectList(page, '资产分类', 'name', ['设备甲版本']);
@@ -590,7 +592,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await context.close();
 });
 
-test('双团队切换保留本机任务并隔离查询、通知与在线成员', async ({ page, request, browser, baseURL }) => {
+test('两个空间之间切换保留本机分支并隔离查询、通知与在线成员', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);
@@ -911,7 +913,7 @@ async function preparePr(page: Page, fixture: Fixture, id: string) {
   await act(page, fixture, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
 }
 
-test('Broadcast 驱动刷新：他人的 PR、成员、讨论与通知不点刷新即出现（ADMIN-US-219）', async ({
+test('Broadcast 驱动刷新：他人的变更请求、成员、讨论与通知不点刷新即出现（ADMIN-US-219）', async ({
   page,
   request,
   browser,
@@ -1110,7 +1112,7 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
   await context.close();
 });
 
-test('跨设备续作：第二台设备导入同一任务，提交 ID、父链与作者与服务端一致，之后的提交接在原提交之后（ADMIN-US-221 AC#1）', async ({
+test('跨设备续作：第二台设备取回同一分支，版本 ID、父链与作者与服务端一致，之后的版本接在原版本之后（ADMIN-US-221 AC#1）', async ({
   page,
   request,
   browser,
@@ -1168,7 +1170,7 @@ test('跨设备续作：第二台设备导入同一任务，提交 ID、父链�
   await otherContext.close();
 });
 
-test('放弃草稿：列表与表单立即回到任务头的数据，不残留已放弃的编辑（ADMIN-US-221 AC#3）', async ({ page, request }) => {
+test('放弃修改：列表与表单立即回到分支上次存成的版本，不残留已放弃的编辑（ADMIN-US-221 AC#3）', async ({ page, request }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);
@@ -1193,7 +1195,7 @@ test('放弃草稿：列表与表单立即回到任务头的数据，不残留�
   await expectUnpushed(page, 0);
 });
 
-test('恢复历史版本：形成未提交改动，同步、审批后合并，共享头只前进、历史保留（ADMIN-US-221 AC#5、ADMIN-US-213）', async ({
+test('恢复历史版本：形成分支上的修改，推送、审批后合并，主干只前进、历史保留（ADMIN-US-221 AC#5、ADMIN-US-213）', async ({
   page,
   request,
   browser,
@@ -1238,7 +1240,7 @@ test('恢复历史版本：形成未提交改动，同步、审批后合并，�
   await expect(branchChip(page)).toContainText('分支：恢复 Merge 第一版');
   await expectList(page, '资产分类', 'name', ['第一版名称']);
   await expectUnpushed(page, 1);
-  await expect(page.getByText('工作树来自历史版本的恢复，同步后形成新的提交', { exact: true })).toBeVisible();
+  await expect(page.getByText('修改来自历史版本的恢复，推送后形成新的版本', { exact: true })).toBeVisible();
   // 恢复只改了任务的工作树：共享头没动
   expect((await state(page, fixture)).head).toBe(second.head);
   await pushBranch(page);
@@ -1309,7 +1311,7 @@ const writeBlocked = (page: Page) => editor(page).getByTestId('entity-write-bloc
 /** 实体列表的「+ 新增」入口。 */
 const addButton = (page: Page) => editor(page).getByRole('button', { name: '+ 新增', exact: true });
 
-test('团队库经标准适配器读授权快照：编辑者照常写入、连接只调授权函数；任务打开期间降为只读，不刷新页面即锁定（ADMIN-US-224 AC#1、AC#2、AC#6）', async ({
+test('空间库经标准适配器读授权快照：编辑者照常写入、连接只调授权函数；分支打开期间降为只读，不刷新页面即锁定（ADMIN-US-224 AC#1、AC#2、AC#6）', async ({
   page,
   request,
   browser,

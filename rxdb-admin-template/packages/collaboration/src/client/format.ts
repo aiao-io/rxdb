@@ -1,4 +1,6 @@
 import type { Member } from '../model.js';
+import { userElement, withUserContent } from './elements.js';
+import { tx } from './translate.js';
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -59,4 +61,55 @@ export function personName(
   const member = members.find(item => item.id === userId);
   if (member) return member.email;
   return fallback?.id === userId ? fallback.email : shortId(userId);
+}
+
+/** 服务端写合并版本的说明时加的固定英文前缀（`server/governance.ts` 的 `mergeMessage()`；服务端不改，界面去掉）。 */
+const mergePrefix = 'Merge ';
+
+/** 版本说明在界面上的呈现（ADMIN-US-230）。 */
+export interface VersionLabel {
+  /** 合并进主干的版本 */
+  readonly merged: boolean;
+  /** 说明里用户录入的部分：合并版本是变更请求标题（去掉服务端前缀），其余版本是说明原文 */
+  readonly title: string;
+  /** 已翻译的一整行：合并版本是「合并：〈标题〉」，其余是说明原文 */
+  readonly text: string;
+  /** 人物的称呼（已翻译）：主干上的合并版本是「合并人」，其余是「作者」 */
+  readonly role: string;
+  /** 人物在界面上的名字 */
+  readonly person: string;
+}
+
+/**
+ * 版本说明的格式化：拉取结果、历史分区等经它呈现版本，不直接显示服务端写下的说明。
+ *
+ * @param version - 版本的种类、说明与作者
+ * @param members - 成员列表（取显示名）
+ * @param fallback - 不在成员列表里时用的身份（见 {@link personName}）
+ * @returns 呈现用的说明与人物
+ */
+export function versionLabel(
+  version: { readonly kind: string; readonly message: string; readonly authorId: string | null },
+  members: readonly Pick<Member, 'id' | 'email'>[],
+  fallback?: { id: string; email: string } | null
+): VersionLabel {
+  const merged = version.kind === 'merge';
+  const title = merged && version.message.startsWith(mergePrefix) ? version.message.slice(mergePrefix.length) : version.message;
+  return {
+    merged,
+    title,
+    text: merged ? tx('合并：{v0}', { v0: title }) : title,
+    role: tx(merged ? '合并人' : '作者'),
+    person: personName(members, version.authorId, fallback)
+  };
+}
+
+/**
+ * 版本说明的节点：标题部分是用户录入的内容，原样显示并带 `data-user-content`（停用词走查跳过它），前缀经词条翻译。
+ *
+ * @param label - {@link versionLabel} 的结果
+ * @returns 行内节点
+ */
+export function versionTitle(label: VersionLabel): HTMLElement {
+  return label.merged ? withUserContent('合并：{v0}', { v0: label.title }, 'v0') : userElement('span', label.title);
 }

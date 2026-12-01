@@ -17,6 +17,46 @@ export function element<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/**
+ * 用户录入的内容（分支名、标题、说明、评论、记录值）：原样显示，不经词条表，带 `data-user-content`——停用词走查跳过它（ADMIN-US-228）。
+ *
+ * @param tag - 标签
+ * @param text - 用户录入的文字
+ * @param className - 样式
+ * @returns 元素
+ */
+export function userElement<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  text: string,
+  className = ''
+): HTMLElementTagNameMap[K] {
+  const node = element(tag, text, className, true);
+  node.dataset['userContent'] = 'true';
+  return node;
+}
+
+/**
+ * 产品文案里嵌着一段用户内容（如「分支：{v0}」）：模板经词条翻译，`key` 处是 {@link userElement}，其余参数照常替换。
+ *
+ * @param template - 词条里的中文原文
+ * @param values - 模板参数
+ * @param key - 哪个参数是用户内容
+ * @param className - 外层样式
+ * @returns 行内元素
+ */
+export function withUserContent(
+  template: string,
+  values: Readonly<Record<string, unknown>>,
+  key: string,
+  className = ''
+): HTMLSpanElement {
+  const marker = '\u0000';
+  const [before, after] = tx(template, { ...values, [key]: marker }).split(marker);
+  const node = element('span', '', className, true);
+  node.append(before, userElement('span', String(values[key])), after ?? '');
+  return node;
+}
+
 /** 按钮的外观：主操作、默认、幽灵（次要或图标）、成功、警告、危险。语义色一律用实心底色配对应的前景色，保证文字对比度。 */
 export type ButtonTone = 'primary' | 'default' | 'ghost' | 'success' | 'warning' | 'danger';
 const buttonTones: Record<ButtonTone, string> = {

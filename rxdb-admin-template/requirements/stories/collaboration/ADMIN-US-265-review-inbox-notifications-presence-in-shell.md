@@ -160,7 +160,7 @@ capabilities: []
 
 **用例迁移**
 
-- `client/notifications-view.spec.ts` 与 `client/chrome.spec.ts` 的在线成员用例随组件搬迁。`e2e/collaboration.spec.ts` 的「Broadcast 驱动刷新…」「Presence 显示在线成员与查看位置…」「双团队切换保留本机任务并隔离查询、通知与在线成员」三条，断言改到顶栏的铃铛与在线成员，登记进 ADMIN-US-228 的迁移清单。
+- `client/notifications-view.spec.ts` 与 `client/chrome.spec.ts` 的在线成员用例随组件搬迁。`e2e/collaboration.spec.ts` 的「Broadcast 驱动刷新…」「Presence 显示在线成员与查看位置…」「两个空间之间切换保留本机分支并隔离查询、通知与在线成员」三条，断言改到顶栏的铃铛与在线成员，登记进 ADMIN-US-228 的迁移清单。
 
 ## 实现文件
 

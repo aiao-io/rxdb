@@ -1,5 +1,5 @@
 import type { CollaborationController, WorkspaceEntry } from './controller.js';
-import { alert, avatar, button, element, emptyState, input, section, type Perform } from './elements.js';
+import { alert, avatar, button, element, emptyState, input, section, userElement, type Perform } from './elements.js';
 import { icon } from './icons.js';
 import { carriesInvitation } from './invitation-link.js';
 import { invitationInputTestId } from './space-switcher.js';
@@ -52,7 +52,7 @@ function teamCard(workspace: WorkspaceEntry, actions: TeamPickerActions): HTMLLI
   card.type = 'button';
   card.append(
     avatar(workspace.name, 'md', 'square'),
-    element('span', workspace.name, 'min-w-0 flex-1 truncate font-medium', true),
+    userElement('span', workspace.name, 'min-w-0 flex-1 truncate font-medium'),
     icon('arrow-right', 'size-4 text-base-content/70 transition group-hover/team:translate-x-0.5')
   );
   card.addEventListener('click', () => void actions.selectWorkspace(workspace));

@@ -8,8 +8,10 @@
  * 小于为 1（本故事的四个部件不变），外壳判为移动端（缺省不大于 768 像素）为 2：收成一个按钮，徽标为 ↑N 与 ↓N 之和。
  */
 import { button, element } from './elements.js';
+import { relativeTime, timeElement, versionTitle } from './format.js';
+import { updatesPath } from './pull-summary.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
-import type { SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
+import type { SyncPullDetail, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 /** 折叠级别 1 的阈值：视口宽小于它即为级别 1（ADMIN-US-231 的面板宽窄阈值共用它）。 */
@@ -38,6 +40,8 @@ export interface SyncGroupOptions {
   readonly mobile?: MobileSignal;
   /** 视口宽度的媒体查询（单测替身）；缺省 `window.matchMedia` */
   readonly matchMedia?: (query: string) => Pick<MediaQueryList, 'matches' | 'addEventListener' | 'removeEventListener'>;
+  /** 应用的路由导航（拉取结果的「查看本次更新」经它跳到实体页）；不给时不显示该入口 */
+  readonly navigate?: (path: string) => void;
 }
 
 let groupSequence = 0;
@@ -131,8 +135,9 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     return node;
   };
 
-  const pullButton = (state: SyncWorkbenchState) =>
-    commandButton(
+  /** 拉取按钮：悬停与读屏都给出上次检查时间（离线时徽标保留上次的数值，ADMIN-US-230 AC#6）。 */
+  const pullButton = (state: SyncWorkbenchState) => {
+    const node = commandButton(
       'sync-pull',
       '拉取',
       { value: state.pullable, testid: 'sync-pullable-count' },
@@ -140,6 +145,13 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
       () => workbench.state.pull(),
       state.running === 'pull'
     );
+    if (state.checkedAt === null) return node;
+    const checked = tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) });
+    node.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();
+    node.title = node.title ? `${node.title} ${checked}` : checked;
+    node.setAttribute('aria-description', checked);
+    return node;
+  };
 
   const pushButton = (state: SyncWorkbenchState) =>
     commandButton(
@@ -226,8 +238,12 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     node.dataset['source'] = `sync-round-${result.round}`;
     node.dataset['kind'] = result.kind;
     if (result.branchHead) node.dataset['branchHead'] = result.branchHead;
+    if (result.mainHead) node.dataset['mainHead'] = result.mainHead;
     node.setAttribute('role', result.kind === 'success' ? 'status' : 'alert');
-    node.append(element('span', result.message, 'min-w-0 flex-1', true));
+    const body = element('div', '', 'min-w-0 flex-1 space-y-1');
+    body.append(element('p', result.message, '', true));
+    if (result.pull) body.append(...pullDetail(result.pull, options.navigate));
+    node.append(body);
     const close = button(
       '关闭',
       () => {
@@ -265,4 +281,43 @@ function focusedTestId(host: HTMLElement): string | undefined {
 /** 原因与下一步连成一句（中文用句号，英文由词条给出）。 */
 function reasonText(reason: SyncDisabledReason): string {
   return tx('{v0}。{v1}', { v0: reason.reason, v1: reason.next });
+}
+
+/**
+ * 拉取结果的摘要（ADMIN-US-230）：记录增删改条数、逐个主干版本（「合并：〈标题〉」、合并人与时间），超过上限时写明其余数量，
+ * 以及「查看本次更新」。
+ */
+function pullDetail(pull: SyncPullDetail, navigate: ((path: string) => void) | undefined): HTMLElement[] {
+  const counts = element(
+    'p',
+    tx('新增 {v0} 条、修改 {v1} 条、删除 {v2} 条记录', { v0: pull.added, v1: pull.modified, v2: pull.removed }),
+    '',
+    true
+  );
+  const list = element('ul', '', 'max-h-48 space-y-1 overflow-y-auto');
+  for (const version of pull.versions) {
+    const item = element('li', '', 'text-xs');
+    item.dataset['testid'] = 'pull-version';
+    item.dataset['versionId'] = version.id;
+    if (version.authorId) item.dataset['authorId'] = version.authorId;
+    if (version.parentId) item.dataset['parentId'] = version.parentId;
+    const title = versionTitle(version.label);
+    title.className = 'block font-medium';
+    const meta = element('span', tx('{v0}：{v1}', { v0: version.label.role, v1: version.label.person }), '', true);
+    item.append(title, meta, element('span', ' · ', '', true), timeElement(version.createdAt));
+    list.append(item);
+  }
+  const parts: HTMLElement[] = [counts, list];
+  if (pull.more) parts.push(element('p', tx('还有 {v0} 个版本，可在历史里查看', { v0: pull.more }), 'text-xs', true));
+  if (navigate && pull.updated.size) {
+    // 点的时候再读地址：提示打开期间用户可能已换到别的实体页
+    const go = () => {
+      const path = updatesPath(document.location.pathname, pull.updated);
+      if (path) navigate(path);
+    };
+    const show = button('查看本次更新', go, false, { tone: 'ghost', size: 'xs' });
+    show.dataset['testid'] = 'pull-show-updates';
+    parts.push(show);
+  }
+  return parts;
 }

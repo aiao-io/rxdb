@@ -562,6 +562,34 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     await settle();
     expect(document.querySelector('[data-testid="space-gate"]')).toBeNull();
   });
+  it('本页自己的独占段：遮罩立即挡住但晚一点显出来；撤掉后焦点还给同一标识的元素（被重绘换掉的芯片）', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member, spacePath(teamA));
+    await settle();
+    const chip = document.createElement('button');
+    chip.dataset['testid'] = 'branch-chip';
+    document.body.append(chip);
+    chip.focus();
+    page.controller.gate = { reason: 'busy', operation: 'switch', remote: false, startedAt: Date.now() };
+    page.controller.changed();
+    await settle();
+    const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(gate.hasAttribute('open')).toBe(true);
+    expect(gate.style.opacity).toBe('0');
+    expect(gate.textContent).toContain('本页正在切换分支');
+    // 重绘换掉了芯片
+    chip.remove();
+    const redrawn = document.createElement('button');
+    redrawn.dataset['testid'] = 'branch-chip';
+    document.body.append(redrawn);
+    page.controller.gate = null;
+    page.controller.changed();
+    await settle();
+    expect(document.activeElement).toBe(redrawn);
+    redrawn.remove();
+  });
   it('moved：给出切回与放弃输入并跟随；跟随后的常驻提示可以点「知道了」', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute('open', '');

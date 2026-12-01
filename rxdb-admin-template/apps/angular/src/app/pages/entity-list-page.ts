@@ -99,7 +99,8 @@ export default class EntityListPage {
   private readonly here = signal(shellLocation.value);
   readonly namespace = computed(() => this.params().get('namespace') ?? '');
   readonly name = computed(() => this.params().get('name') ?? '');
-  readonly key = computed(() => `${this.namespace()}/${this.name()}`);
+  /** 换实体或换初始筛选（「查看本次更新」停在同一页时只改 `filter` 参数）时重建列表。 */
+  readonly key = computed(() => `${this.namespace()}/${this.name()}?${this.initialFilter() ?? ''}`);
   readonly found = computed(() => findWorkbenchEntity(this.db.config.entities, this.namespace(), this.name()));
   readonly dirty = signal(false);
   /** 地址的 `filter` 参数：列表的初始筛选。 */

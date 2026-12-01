@@ -10,11 +10,14 @@ import { CollaborationError } from '../model.js';
 import { roleOf, type Role } from '../roles.js';
 import { AttentionStore, type AttentionItem, type AttentionStorage } from './attention.js';
 import { CollaborationController } from './controller.js';
+import { versionLabel, type VersionLabel } from './format.js';
 import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
+import type { PullSummary } from './pull-summary.js';
 import { confirmPush, type PushConfirmInput } from './push-confirm.js';
 import { oversizeReason, pushLimits, type PushLimits } from './push-limits.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
+import { focusOpenForm } from './space-leave.js';
 import { syncDisabledReason, type SyncCommand, type SyncDisabledReason } from './sync-reasons.js';
 import { openTeamDatabase, type TeamDatabase, type TeamDatabaseFactory, type TeamScope } from './team-database.js';
 import { tx } from './translate.js';
@@ -75,6 +78,37 @@ export interface SyncRoundResult {
   readonly message: string;
   /** 推送成功时云端确认后的分支头（结果提示的 `data-branch-head`）；其余为 null */
   readonly branchHead: string | null;
+  /** 拉取成功时落地后的本机主干头（结果提示的 `data-main-head`） */
+  readonly mainHead?: string | null;
+  /** 拉取到主干版本时的摘要（ADMIN-US-230） */
+  readonly pull?: SyncPullDetail;
+}
+
+/** 结果提示里逐条列出的主干版本数上限；更多的写明数量，在历史里查看（ADMIN-US-230 AC#11）。 */
+export const pullListLimit = 20;
+
+/** 拉取结果提示里的摘要（ADMIN-US-230）。 */
+export interface SyncPullDetail {
+  /** 逐条列出的主干版本：最近的至多 {@link pullListLimit} 个，新的在前 */
+  readonly versions: readonly SyncPulledVersion[];
+  /** 没有逐条列出的版本数 */
+  readonly more: number;
+  /** 记录的新增、修改、删除条数，按本次全部版本统计 */
+  readonly added: number;
+  readonly modified: number;
+  readonly removed: number;
+  /** 本次新增或修改的记录标识，按实体（`命名空间/实体名`）分组，供「查看本次更新」 */
+  readonly updated: ReadonlyMap<string, readonly string[]>;
+}
+
+/** 摘要里的一个主干版本：说明与人物已格式化（`versionLabel()`）。 */
+export interface SyncPulledVersion {
+  readonly id: string;
+  /** 第一父 */
+  readonly parentId: string | null;
+  readonly authorId: string | null;
+  readonly label: VersionLabel;
+  readonly createdAt: number;
 }
 
 /** 内核的状态快照与命令。 */
@@ -141,8 +175,10 @@ export interface SyncWorkbenchDependencies {
   readonly limits?: PushLimits;
 }
 
-/** 一轮的执行体返回值：成功的文案与分支头；`restart` 表示这一轮不算（捕获位过期，要重新确认）。 */
-type RoundOutcome = { readonly message: string; readonly branchHead: string | null } | 'restart';
+/** 一轮的执行体返回值：成功的文案、分支头与拉取摘要；`restart` 表示这一轮不算（捕获位过期，要重新确认）。 */
+type RoundOutcome =
+  | Pick<SyncRoundResult, 'message' | 'branchHead' | 'mainHead' | 'pull'>
+  | 'restart';
 
 const permissionNames = ['read', 'edit', 'comment', 'review', 'merge', 'manage'] as const;
 
@@ -161,6 +197,10 @@ export class SyncWorkbench {
   #pushable = 0;
   /** ↓N 与算它时的依据（空间、云端主干头、本机主干头）；依据不变不重算。 */
   #pullable: number | null = null;
+  /** ↓N 最近一次从服务端取得的时间（离线时保留上次的数值与时间）。 */
+  #checkedAt: number | null = null;
+  /** ↓N 属于哪个空间：换空间时清掉上一个空间的数值与时间。 */
+  #pullableSpace = '';
   #pullableKey = '';
   #centerOpen = false;
   #panel: SyncCenterPanel | undefined;
@@ -282,12 +322,7 @@ export class SyncWorkbench {
   readonly #push = async (): Promise<void> => {
     const controller = this.#controller;
     if (!controller || this.#state.pushDisabledReason || this.#confirming) return;
-    try {
-      controller.ensureSaved();
-    } catch (error) {
-      await controller.failure(error);
-      return;
-    }
+    if (!(await this.#saved(controller))) return;
     let again = true;
     while (again) again = await this.#pushOnce(controller);
   };
@@ -330,18 +365,78 @@ export class SyncWorkbench {
   }
 
   /**
-   * 拉取：重读团队页，主干落地到本机（ADMIN-US-230）；当前分支已登记、云端分支头与本机记录不同时再取远端版本。
+   * 拉取：重读团队页，主干落地到本机（ADMIN-US-230）；当前分支已登记、云端分支头与本机记录不同时再取远端版本。结果提示带落地后的
+   * 本机主干头与摘要。
    */
-  readonly #pull = (): Promise<void> =>
-    this.#run('pull', async controller => {
+  readonly #pull = async (): Promise<void> => {
+    const controller = this.#controller;
+    if (!controller || this.#state.pullDisabledReason || !(await this.#saved(controller))) return;
+    await this.#run('pull', async controller => {
       await controller.refresh(true);
-      const landed = await controller.pullMain();
-      const task = controller.task;
-      const remote = task && controller.snapshot?.tasks.find(item => item.id === task.context.taskId);
-      if (task && remote && remote.head !== task.remoteHead) await controller.fetchRemote();
+      const summary = await controller.pullMain();
+      await this.#followBranch(controller);
+      const landed = summary.versions.length;
       const message = landed ? tx('已拉取 {v0} 个主干版本', { v0: landed }) : tx('已是最新');
-      return { message, branchHead: null };
+      const mainHead = controller.localMainHead();
+      this.#checkedAt = (this.#deps.now ?? Date.now)();
+      return landed ?
+          { message, branchHead: null, mainHead, pull: pullDetail(summary, controller) }
+        : { message, branchHead: null, mainHead };
     });
+  };
+
+  /**
+   * 推送与拉取之前先拦未保存的输入（ADMIN-US-229、ADMIN-US-230 AC#7）：不计一轮，提示先保存或取消，焦点回到打开着的表单。
+   * @returns 没有未保存的输入
+   */
+  async #saved(controller: CollaborationController): Promise<boolean> {
+    try {
+      controller.ensureSaved();
+      return true;
+    } catch (error) {
+      await controller.failure(error);
+      if (typeof document !== 'undefined') focusOpenForm();
+      return false;
+    }
+  }
+
+  /**
+   * 拉取第 5 步，当前分支的跨设备快进（ADMIN-US-230）：云端分支头与本机记下的不同时快进；本机有修改或未上传的版本、快进不了时
+   * 不覆盖任何一边，登记一条分叉条目（同一条分支只记一条）。分支不再分叉（已跟上或已另存）时撤下条目。
+   */
+  async #followBranch(controller: CollaborationController): Promise<void> {
+    const task = controller.task;
+    const remote = task && controller.snapshot?.tasks.find(item => item.id === task.context.taskId);
+    if (!task || !remote) return;
+    const id = `diverged:${task.context.taskId}`;
+    const store = this.#attention?.store;
+    if (remote.head === task.remoteHead) {
+      store?.remove(id);
+      return;
+    }
+    const ahead = await controller.remoteAhead(remote.head);
+    const followed = await controller.fetchRemote().then(
+      () => true,
+      (error: unknown) => {
+        if (error instanceof CollaborationError && error.code === 'dirty') return false;
+        throw error;
+      }
+    );
+    if (followed) {
+      store?.remove(id);
+      return;
+    }
+    if (!store || store.list().some(item => item.id === id)) return;
+    store.register({
+      id,
+      kind: 'diverged',
+      branchId: task.context.taskId,
+      createdAt: (this.#deps.now ?? Date.now)(),
+      reason: '这条分支在另一台设备上推送了 {v0} 个版本，本机也有 {v1} 项云端没有的修改',
+      values: { v0: ahead, v1: this.#pushable },
+      ways: ['fork']
+    });
+  }
 
   readonly #toggleCenter = (): void => {
     if (!this.#panel) return;
@@ -448,6 +543,8 @@ export class SyncWorkbench {
     this.#pushable = 0;
     this.#pullable = null;
     this.#pullableKey = '';
+    this.#pullableSpace = '';
+    this.#checkedAt = null;
     this.#centerOpen = false;
     this.#panel?.setOpen(false);
   }
@@ -495,17 +592,35 @@ export class SyncWorkbench {
     ]);
     if (key === this.#pullableKey) return;
     this.#pullableKey = key;
+    const space = JSON.stringify([workspace?.teamId, workspace?.appId]);
+    if (space !== this.#pullableSpace) {
+      this.#pullableSpace = space;
+      this.#pullable = null;
+      this.#checkedAt = null;
+      this.#publish();
+    }
+    // 离线时不去服务端：徽标保留上次的数值，并标明上次检查时间（ADMIN-US-230 AC#6）
+    if (!controller.online) return;
     const generation = this.#generation;
-    const pullable = await controller.pendingMain().catch(() => this.#pullable);
-    if (generation !== this.#generation || key !== this.#pullableKey || pullable === this.#pullable) return;
-    this.#pullable = pullable;
+    // 读不出来（服务端出错）时保留上次的数值与时间
+    const checked = await controller.pendingMain().then(
+      value => ({ value }),
+      () => null
+    );
+    if (generation !== this.#generation || key !== this.#pullableKey || !checked) return;
+    this.#pullable = checked.value;
+    if (checked.value !== null) this.#checkedAt = (this.#deps.now ?? Date.now)();
     this.#publish();
   }
 
-  /** 重算 ↑N；读不出来（例如版本图损坏）时保留上一次的值。 */
+  /**
+   * 重算 ↑N；读不出来（例如版本图损坏）时保留上一次的值。另一个标签页在独占段里时不读库（ADMIN-US-250）：两条连接同时读写
+   * 会让发起页的写入撞上「database is locked」；它结束、本页跟随之后会再算一次。
+   */
   async #recount(): Promise<void> {
     const generation = this.#generation;
     const controller = this.#controller;
+    if (controller?.gate?.reason === 'busy' && controller.gate.remote) return;
     const pushable = controller ? await countPushable(controller).catch(() => this.#pushable) : 0;
     if (generation !== this.#generation || pushable === this.#pushable) return;
     this.#pushable = pushable;
@@ -570,7 +685,7 @@ export class SyncWorkbench {
       round: this.#round,
       pushable: this.#pushable,
       pullable: this.#pullable,
-      checkedAt: null,
+      checkedAt: this.#checkedAt,
       lastResult: this.#lastResult,
       attention: Object.freeze(this.#attention?.store.list() ?? []),
       centerOpen: this.#centerOpen,
@@ -737,4 +852,24 @@ export function defaultSyncWorkbench(base = '/collaboration-api', session?: Auth
       schedule: callback => window.requestAnimationFrame(callback)
     };
   });
+}
+
+/** 拉取摘要交给结果提示：逐条列最近的 {@link pullListLimit} 个版本，说明与人物经 `versionLabel()` 格式化。 */
+function pullDetail(summary: PullSummary, controller: CollaborationController): SyncPullDetail {
+  const members = controller.snapshot?.members ?? [];
+  const versions = summary.versions.slice(0, pullListLimit).map(version => ({
+    id: version.id,
+    parentId: version.parentId,
+    authorId: version.authorId,
+    label: versionLabel(version, members, controller.user),
+    createdAt: version.createdAt
+  }));
+  return {
+    versions,
+    more: summary.versions.length - versions.length,
+    added: summary.added,
+    modified: summary.modified,
+    removed: summary.removed,
+    updated: summary.updated
+  };
 }

@@ -1,7 +1,7 @@
 import type { ChangeSet, Records, SchemaManifest, Value } from '../model.js';
 import { canonical, rowAt } from '../records.js';
 import { schemaModel } from '../schema.js';
-import { badge, element, type BadgeTone } from './elements.js';
+import { badge, element, userElement, type BadgeTone } from './elements.js';
 import { fieldText } from './labels.js';
 import { cellText, titleOf } from './records-view.js';
 import { tx } from './translate.js';
@@ -57,14 +57,14 @@ function appendDiff(
     tr.dataset['recordId'] = row.id;
     const kind = element('td');
     kind.append(badge(kinds[row.kind].label, kinds[row.kind].tone));
-    const name = element('td', row.name, 'font-medium');
+    const name = userElement('td', row.name, 'font-medium');
     name.title = row.id;
     tr.append(
       kind,
       name,
       element('td', tx(fieldText(schema, row.entity, field))),
-      element('td', shown(before, field), 'bg-error/10'),
-      element('td', shown(after, field), 'bg-success/10')
+      userElement('td', shown(before, field), 'bg-error/10'),
+      userElement('td', shown(after, field), 'bg-success/10')
     );
     body.append(tr);
   }

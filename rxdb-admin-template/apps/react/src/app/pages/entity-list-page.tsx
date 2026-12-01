@@ -91,7 +91,7 @@ export default function EntityListPage() {
         </p>
       )}
       <EntityList
-        key={inSpace ? `${namespace}/${name}` : undefined}
+        key={inSpace ? `${namespace}/${name}?${initialFilter ?? ''}` : undefined}
         namespace={namespace}
         name={name}
         initialFilter={initialFilter}

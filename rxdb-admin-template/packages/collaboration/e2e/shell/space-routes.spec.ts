@@ -92,9 +92,8 @@ test('进入空间：地址含空间标识，侧栏换成空间菜单、与路�
   // 菜单随授权快照出现成员页：等空间库打开、权限读到
   await expect.poll(() => sidebarKeys(page)).toEqual(menuKeys);
   await expect(page.getByTestId('space-entity-nav-link')).toHaveCount(3);
-  await expect(page.getByTestId('team-switcher')).toHaveCount(0);
+  // 旧的团队切换与侧栏协作入口已下线：三端源码与用例里都没有它们的标识，由迁移清单校验（tests/e2e-migration.spec.ts）
   await expect(page.locator('.collaboration [role="tablist"]')).toHaveCount(0);
-  await expect(page.getByTestId('collaboration-nav-link')).toHaveCount(0);
   // 只读成员：没有成员页的菜单项
   const viewerContext = await browser.newContext();
   const viewer = await viewerContext.newPage();

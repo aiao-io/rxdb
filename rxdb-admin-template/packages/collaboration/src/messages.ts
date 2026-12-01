@@ -476,6 +476,23 @@ export const collaborationEnglish: Record<string, string> = {
   放弃输入并跟随: 'Discard input and follow',
   '已拉取 {v0} 个主干版本': 'Pulled {v0} Main versions',
   已是最新: 'Already up to date',
+  '合并：{v0}': 'Merged: {v0}',
+  合并人: 'Merged by',
+  作者: 'Author',
+  '新增 {v0} 条、修改 {v1} 条、删除 {v2} 条记录': 'Records: {v0} added, {v1} changed, {v2} deleted',
+  '还有 {v0} 个版本，可在历史里查看': '{v0} more versions are in the history',
+  查看本次更新: 'Show updated records',
+  '上次检查：{v0}': 'Last checked: {v0}',
+  '正在显示旧主干加你的修改，还有 {v0} 个主干版本未并入': 'Showing an older Main plus your changes; {v0} Main versions are not merged in yet',
+  '可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择':
+    'You can keep editing and pushing. These Main versions are merged in when the branch is merged; conflicts on the same field are chosen in the merge preview',
+  '这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续':
+    'This branch has been merged, and the Main versions not merged in include that merge. Use “View Main” to see the merged data; use “Save as new branch…” to keep unpushed changes',
+  查看主干: 'View Main',
+  '这条分支在另一台设备上推送了 {v0} 个版本，本机也有 {v1} 项云端没有的修改':
+    'This branch got {v0} versions pushed from another device, and this device has {v1} changes that are not in the cloud',
+  '下一步：用「另存为新分支…」把本机的内容另存成一条新分支，原分支随后再拉取就跟上云端':
+    'Next: use “Save as new branch…” to keep what is on this device as a new branch; pulling again then brings the original branch up to date',
   '正在推送，结束后可以切换分支': 'A push is in progress; you can switch branches when it finishes',
   '正在拉取，结束后可以切换分支': 'A pull is in progress; you can switch branches when it finishes',
   已合并的分支只读: 'Merged branches are read-only',

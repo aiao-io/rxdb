@@ -1,8 +1,9 @@
 import type { BranchMenuItem, CollaborationController } from './controller.js';
-import { alert, button, element, input, modal, modalActions } from './elements.js';
+import { alert, button, element, input, modal, modalActions, userElement, withUserContent } from './elements.js';
 import { icon } from './icons.js';
 import type { SyncBranch, SyncBranchState, SyncWorkbench } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
+import { focusOpenForm } from './space-leave.js';
 
 /** 挂载顶栏分支芯片的选项；约定同顶栏账号菜单（`mountAccount`）。 */
 export interface BranchChipOptions {
@@ -111,7 +112,7 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       running ? tx(running === 'push' ? '正在推送，结束后可以切换分支' : '正在拉取，结束后可以切换分支') : '';
     const first = element('li', '', 'menu-title text-wrap normal-case');
     first.setAttribute('role', 'none');
-    first.append(element('span', describe(branch), '', true));
+    first.append(describeNode(branch));
     list.append(first);
     list.append(
       item('主干', 'trunk', 'trunk', branch.state === 'trunk', busy, () =>
@@ -147,7 +148,7 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
   }
   /** 下拉里的一项；`disabled` 非空时停用但仍可聚焦，并关联原因（AC#18）。 */
   function item(
-    text: string,
+    text: string | HTMLElement,
     key: string,
     state: string,
     current: boolean,
@@ -157,12 +158,9 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
   ): HTMLElement {
     const li = element('li');
     li.setAttribute('role', 'none');
-    const action = element(
-      'button',
-      text,
-      current ? 'menu-active' : '',
-      testid === 'branch-menu-item' && key !== 'trunk'
-    );
+    // 产品文案经词条表翻译；分支的一行是拼好的节点（名称是用户内容）
+    const action = element('button', typeof text === 'string' ? text : '', current ? 'menu-active' : '');
+    if (typeof text !== 'string') action.append(text);
     action.type = 'button';
     action.setAttribute('role', 'menuitem');
     action.dataset['testid'] = testid;
@@ -206,12 +204,14 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
   };
 }
 
-/** 下拉里一条分支的文字：名称、状态、未推送条数与「未取回」。 */
-function label(entry: BranchMenuItem): string {
-  const parts = [entry.name, tx(stateLabels[entry.state])];
+/** 下拉里一条分支的文字：名称（用户内容）、状态、未推送条数与「未取回」。 */
+function label(entry: BranchMenuItem): HTMLElement {
+  const parts = [tx(stateLabels[entry.state])];
   if (entry.unpushed) parts.push(tx('未推送 {v0}', { v0: entry.unpushed }));
   if (!entry.fetched) parts.push(tx('未取回'));
-  return parts.join(' · ');
+  const node = element('span');
+  node.append(userElement('span', entry.name), ` · ${parts.join(' · ')}`);
+  return node;
 }
 
 /**
@@ -303,15 +303,6 @@ function carryChoices(branch: SyncBranch, chose: (mode: 'carry' | 'stay') => voi
   return group;
 }
 
-/** 被未保存的输入拦下：焦点回到打开着的表单（原生对话框或 ARIA 对话框）。 */
-function focusOpenForm(): void {
-  document
-    .querySelector<HTMLElement>(
-      ':is(dialog[open], [role="dialog"]) :is(input, textarea, select):not([type="hidden"]):not([disabled])'
-    )
-    ?.focus();
-}
-
 /** 芯片按钮。 */
 function chip(branch: SyncBranch): HTMLElement {
   const node = element('button', '', 'btn btn-ghost btn-sm max-w-72 flex-nowrap gap-1 font-normal');
@@ -326,7 +317,7 @@ function chip(branch: SyncBranch): HTMLElement {
     node.append(element('span', '主干'));
     return node;
   }
-  node.append(element('span', tx('分支：{v0}', { v0: branch.name }), 'truncate', true));
+  node.append(withUserContent('分支：{v0}', { v0: branch.name }, 'v0', 'truncate'));
   node.append(element('span', ` · ${tx(stateLabels[branch.state])}`, 'shrink-0 whitespace-nowrap max-md:hidden', true));
   if (branch.unpushed) node.append(count(tx('未推送 {v0}', { v0: branch.unpushed }), 'branch-chip-unpushed'));
   if (branch.behind) node.append(count(tx('落后 {v0}', { v0: branch.behind }), 'branch-chip-behind'));
@@ -337,6 +328,15 @@ function chip(branch: SyncBranch): HTMLElement {
 function count(text: string, testid: string): HTMLElement {
   const node = element('span', ` · ${text}`, 'shrink-0 whitespace-nowrap max-md:hidden', true);
   node.dataset['testid'] = testid;
+  return node;
+}
+
+/** 下拉第一行：与 {@link describe} 同一句，分支名标为用户内容。 */
+function describeNode(branch: SyncBranch): HTMLElement {
+  const text = describe(branch);
+  if (branch.state === 'trunk') return element('span', text, '', true);
+  const node = withUserContent('分支：{v0}', { v0: branch.name }, 'v0');
+  node.append(text.slice(tx('分支：{v0}', { v0: branch.name }).length));
   return node;
 }
 

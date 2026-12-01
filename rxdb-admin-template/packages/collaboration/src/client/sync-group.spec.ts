@@ -1,5 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { versionLabel } from './format.js';
+import { spacePath } from './space-directory.js';
 import { mountSyncGroup, type SyncGroupSource } from './sync-group.js';
 import { assertSyncGroupContract, installSyncGroupFixture } from './sync-group.testing.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
@@ -95,7 +97,10 @@ const media =
   (matches = false) =>
   () => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() });
 
-function mount(initial: Partial<SyncReasonState> = {}, options: { narrow?: boolean; mobile?: boolean } = {}) {
+function mount(
+  initial: Partial<SyncReasonState> = {},
+  options: { narrow?: boolean; mobile?: boolean; navigate?: (path: string) => void } = {}
+) {
   const host = document.createElement('div');
   document.body.append(host);
   const workbench = source(initial);
@@ -104,6 +109,7 @@ function mount(initial: Partial<SyncReasonState> = {}, options: { narrow?: boole
   const dispose = mountSyncGroup(host, {
     workbench: workbench.fake,
     matchMedia: media(options.narrow),
+    navigate: options.navigate,
     mobile: {
       get value() {
         return mobile;
@@ -210,6 +216,70 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
     expect(q('sync-result')!.dataset['source']).toBe('sync-round-2');
     q('sync-result')!.querySelector('button')!.click();
     expect(q('sync-result')).toBeNull();
+  });
+
+  it('拉取结果：带落地后的主干头，写明增删改条数，逐个列出「合并：〈标题〉」、合并人与时间，标题是用户内容；超出上限写明其余数量；「查看本次更新」跳到实体页的记录清单（ADMIN-US-230 AC#2、AC#11）', () => {
+    const navigate = vi.fn();
+    const { q, host, workbench } = mount({}, { navigate });
+    const space = spacePath({ teamId: 't', appId: 'a' }, 'entities');
+    window.happyDOM.setURL(`https://app.test${space}/assets/Asset`);
+    const label = versionLabel({ kind: 'merge', message: 'Merge 调价', authorId: 'u2' }, [
+      { id: 'u2', email: 'merger@example.com' }
+    ]);
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: {
+          round: 1,
+          command: 'pull',
+          kind: 'success',
+          message: '已拉取 25 个主干版本',
+          branchHead: null,
+          mainHead: 'm25',
+          pull: {
+            versions: [{ id: 'm25', parentId: 'm24', authorId: 'u2', label, createdAt: Date.now() }],
+            more: 5,
+            added: 3,
+            modified: 1,
+            removed: 2,
+            updated: new Map([['assets/Asset', ['a1']]])
+          }
+        }
+      }
+    );
+    const result = q('sync-result')!;
+    expect(result.dataset['mainHead']).toBe('m25');
+    expect(result.textContent).toContain('新增 3 条、修改 1 条、删除 2 条记录');
+    expect(result.textContent).toContain('还有 5 个版本，可在历史里查看');
+    const row = q('pull-version')!;
+    expect(row.dataset).toMatchObject({ versionId: 'm25', authorId: 'u2', parentId: 'm24' });
+    expect(row.textContent).toContain('合并：调价');
+    expect(row.textContent).toContain('合并人：merger@example.com');
+    expect(row.textContent).not.toContain('Merge');
+    expect(row.querySelector('[data-user-content]')!.textContent).toBe('调价');
+    expect(row.querySelector('time')).not.toBeNull();
+    q('pull-show-updates')!.click();
+    expect(navigate).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^${space}/assets/Asset\\?filter=`)));
+    // 不给导航时没有入口
+    host.remove();
+    const bare = mount();
+    bare.workbench.fake.set({}, { round: 1, lastResult: workbench.fake.state.lastResult });
+    expect(bare.q('pull-version')).not.toBeNull();
+    expect(bare.q('pull-show-updates')).toBeNull();
+  });
+
+  it('拉取按钮标明上次检查时间；离线停用时原因与上次检查时间都在，徽标保留上次的数值（ADMIN-US-230 AC#6）', () => {
+    const { q, workbench } = mount();
+    expect(q('sync-pull')!.dataset['checkedAt']).toBeUndefined();
+    const at = Date.now() - 120_000;
+    workbench.fake.set({ online: false }, { pullable: 2, checkedAt: at });
+    const pull = q('sync-pull')!;
+    expect(pull.dataset['checkedAt']).toBe(new Date(at).toISOString());
+    expect(pull.title).toContain('离线');
+    expect(pull.title).toContain('上次检查：');
+    expect(pull.getAttribute('aria-description')).toContain('上次检查：');
+    expect(q('sync-pullable-count')!.textContent).toBe('2');
   });
 
   it('下一轮开始时上一轮的结果提示消失', () => {

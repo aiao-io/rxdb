@@ -19,7 +19,8 @@ export class SyncSlot {
           const sub = workbenchShell.i18n.changes$.subscribe(listener);
           return () => sub.unsubscribe();
         },
-        mobile: workbenchShell.isMobile
+        mobile: workbenchShell.isMobile,
+        navigate: path => workbenchShell.navigate(path)
       });
       destroy.onDestroy(dispose);
     });

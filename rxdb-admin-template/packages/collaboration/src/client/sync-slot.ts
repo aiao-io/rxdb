@@ -20,6 +20,8 @@ export interface SyncSlotOptions {
   readonly subscribeLanguage?: (listener: () => void) => () => void;
   /** 外壳的移动端判定（`workbenchShell.isMobile`） */
   readonly mobile?: MobileSignal;
+  /** 应用的路由导航（拉取结果的「查看本次更新」）；不给时不显示该入口 */
+  readonly navigate?: (path: string) => void;
   /** 位置信号；缺省全应用共用的那一个 */
   readonly signal?: ShellLocationSignal;
   /** 导入主入口；缺省 `import('../index.js')`（单测替身） */
@@ -63,7 +65,8 @@ export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}):
         workbench,
         translate,
         subscribeLanguage,
-        mobile: options.mobile
+        mobile: options.mobile,
+        navigate: options.navigate
       });
       unmount = () => {
         unmountChip();

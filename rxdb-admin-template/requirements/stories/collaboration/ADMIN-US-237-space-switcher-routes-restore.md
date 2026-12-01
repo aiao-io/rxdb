@@ -89,7 +89,7 @@ capabilities: [rxdb:US-035, rxdb:US-237]
 - 复验入口：`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`（三端各跑一遍并比对结果，ADMIN-US-225 AC#7）；单测 `pnpm nx test admin-collaboration`。
 - AC#1：`packages/collaboration/e2e/shell/space-routes.spec.ts` 的「切换器：列出本机数据与我加入的空间及角色……」；单测 `src/client/space-switcher.spec.ts`、`src/client/shell-location.spec.ts`。
 - AC#2：同文件「进入空间：地址含空间标识……」；首次载入与重试 `src/client/team-tasks.spec.ts`、`src/client/controller.spec.ts` 的「进入空间即开库」。
-- AC#3 ⚠️：切换隔离的单测在 `src/client/controller.spec.ts`；`e2e/collaboration.spec.ts` 的「双团队切换保留本机任务并隔离查询、通知与在线成员」迁到切换器与空间地址待补。
+- AC#3 ⚠️：切换隔离的单测在 `src/client/controller.spec.ts`；`e2e/collaboration.spec.ts` 的「两个空间之间切换保留本机分支并隔离查询、通知与在线成员」迁到切换器与空间地址待补。
 - AC#4：`e2e/shell/space-routes.spec.ts` 的「刷新与新标签页回到同一空间……」；进入空间回到库里当前的分支 `src/client/controller.spec.ts` 的「刷新后回到原位……」。
 - AC#5 ⚠️：`e2e/shell/space-session.spec.ts` 的「离线：此设备载入过的空间在新标签页可用……（AC#5）」（第一种与第三种情形）；离线进入 `src/client/controller.spec.ts` 的「离线进入载入过的空间……」与 `src/client/mount.spec.ts` 的「离线打开空间地址」。第二种情形（身份已过期、另一个标签页仍开着）由应用的登录门禁带到登录页、离线时登录停用，浏览器用例待补。
 - AC#6：`e2e/shell/space-routes.spec.ts` 的「旧地址 /collaboration……（AC#6）」。
@@ -133,7 +133,7 @@ capabilities: [rxdb:US-035, rxdb:US-237]
 - 首次载入进入 ADMIN-US-250 的独占段（与拉取同一把跨标签页锁）：另一个标签页同时进入时等待并显示载入中，不重复下载。本故事先于 ADMIN-US-250 合入时，这一条随 ADMIN-US-250 生效，本故事的 AC 不覆盖两个标签页同时首次进入。
 - 首次载入期间顶栏没有同步组（AC#2）：内核进入空间时写给位置信号的空间带「载入中」状态，开关照常显示空间名，同步组宿主见到这个状态不挂同步组；最后一页导入成功、写下「已载入完成」后清除，同步组随之出现。停在 `load-failed` 时同样不挂。之后的进入不需要载入，信号不带这个状态。所以首次载入不进 ADMIN-US-227 的停用原因表，推送与拉取不以「正在载入」停用；ADMIN-US-239 的进度页沿用这条。
 - 首次载入之后库停在哪条分支由 ADMIN-US-249 定（所有成员常驻主干头上的一条工作分支）。ADMIN-US-249 合入之前，没有打开自己分支的成员停在主干镜像上，写入口必须整体停用，见 ADMIN-US-238 的技术笔记。
-- 切换的隔离沿用控制器的纪元：`selectWorkspace()` 推进 `generation`，`current()` 丢弃旧纪元的结果，`WorkspaceFeed.stop()` 离开原空间的实时频道。AC#3 的用例由现有「双团队切换保留本机任务并隔离查询、通知与在线成员」迁移而来。↓N 由 ADMIN-US-230 交付，它随空间切换（本机主干头是空间级字段）由 230 的 AC 验收，本故事的 AC 不断言 ↓N。
+- 切换的隔离沿用控制器的纪元：`selectWorkspace()` 推进 `generation`，`current()` 丢弃旧纪元的结果，`WorkspaceFeed.stop()` 离开原空间的实时频道。AC#3 的用例由现有「两个空间之间切换保留本机分支并隔离查询、通知与在线成员」迁移而来。↓N 由 ADMIN-US-230 交付，它随空间切换（本机主干头是空间级字段）由 230 的 AC 验收，本故事的 AC 不断言 ↓N。
 - 待确认请求今天是每个标签页、每个账号一个槽（`sessionStorage` 的 `admin-collaboration-pending:<用户>`，`controller.pending()`）。请求在途时切走，回执到达时纪元已变，`executeCommand()` 按「上下文已切换」保留这条记录；切到另一个空间后，它仍会挡住新空间里的云端变更并提示先确认，切换本身不受阻。提示改为写明请求所属的空间名。「确认或重试」今天经 `replayPending()` 直接调用 `selectWorkspace(pending.workspace)`，路由驱动之后改为先导航到该空间的地址、由路由进入空间，再按原幂等键重放，地址与控制器不会停在两个不同的空间。按分支收窄归 ADMIN-US-232。
 - 未保存输入：今天由 `selectWorkspace()` 里的 `assertSaved()` 抛 `unsaved`。路由驱动后改为离开子树的导航守卫（React `useBlocker`、Angular `canDeactivate`、Vue `onBeforeRouteLeave`）读内核的未保存状态；「定位到表单」用实体页登记的定位函数（ADMIN-US-238），它合入之前定位到内嵌编辑区。
 
@@ -189,7 +189,7 @@ capabilities: [rxdb:US-035, rxdb:US-237]
 
 **用例迁移**
 
-- `packages/collaboration/e2e/collaboration.spec.ts` 的「双团队切换保留本机任务并隔离查询、通知与在线成员」「离线冷启动只恢复有效授权上下文；过期和退出会锁定保留的草稿」迁到空间地址与切换器（承载 ADMIN-US-202 AC#3、ADMIN-US-204 AC#5、ADMIN-US-206 AC#7 与 C01 矩阵），登记进 ADMIN-US-228 的迁移清单。用例里每次刷新后的「重新选团队、重新打开任务」两步删除，改为断言直接回到原位。
+- `packages/collaboration/e2e/collaboration.spec.ts` 的「两个空间之间切换保留本机分支并隔离查询、通知与在线成员」「离线冷启动只恢复有效授权的空间；过期和退出会锁定保留的修改」迁到空间地址与切换器（承载 ADMIN-US-202 AC#3、ADMIN-US-204 AC#5、ADMIN-US-206 AC#7 与 C01 矩阵），登记进 ADMIN-US-228 的迁移清单。用例里每次刷新后的「重新选团队、重新打开任务」两步删除，改为断言直接回到原位。
 - AC#7 的直接调用用 ADMIN-US-225 的共享助手（以页面里的会话调用命令入口与只读投影）。
 - ADMIN-US-227 的 AC#1、AC#2 在本故事交付前经协作页选择团队取证，交付后改经空间路由定位，断言不变。227 AC#4 里「没有编辑权」一种的浏览器证据随本故事补上：只读成员进入空间即开库，推送保留、停用并写明原因。
 

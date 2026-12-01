@@ -1,5 +1,6 @@
 import type { CommitImportResult, WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import { serializeCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
+import { summarizePull, type PullSummary } from './pull-summary.js';
 import { commitBatchLimit, parseCommits, requestBodyLimit } from '../commit.js';
 import { CollaborationError, demand, type Commit, type CommitExchangePage, type Records } from '../model.js';
 import type { ExchangeBranch } from '../reader.js';
@@ -126,9 +127,12 @@ export class TeamTasks {
     this.spaceListeners.add(listener);
     return () => void this.spaceListeners.delete(listener);
   }
-  /** 跟随方：排队等另一个标签页的独占段结束（没有协调能力时立即返回）。 */
-  waitTurn(): Promise<void> {
-    return this.space?.lock.waitTurn() ?? Promise.resolve();
+  /**
+   * 跟随方：排队等另一个标签页的独占段结束（没有协调能力时立即返回）。
+   * @returns 发起页结束时所在的平台分支；没收到它的 `end`（发起页被关掉或崩溃、没有协调能力）时为 undefined
+   */
+  waitTurn(): Promise<string | null | undefined> {
+    return this.space?.lock.waitTurn() ?? Promise.resolve(undefined);
   }
   /** 推送段（ADMIN-US-250）：另一个标签页在推送或在独占段里时按 `running` 拒绝。 */
   pushing<T>(scope: TeamScope, work: () => Promise<T>): Promise<T> {
@@ -346,10 +350,10 @@ export class TeamTasks {
   /**
    * 拉取主干（ADMIN-US-230）：把云端主干在本机主干头之后的版本落到主干镜像。停在「主干」位置（未命名、没有修改也没有版本）时在新的
    * 本机主干头重建它（建新的、切过去、删掉旧的平台分支），停在分支上时切回原分支、修改原样保留，这个空间里已命名的分支落后数都加上
-   * 这次落地的版本数。下载或导入中途失败时切回原分支，已落地的版本不回退。
-   * @returns 这次落地的版本数与当前位置。
+   * 这次落地的版本数。下载或导入中途失败时切回原分支，已落地的版本不回退（本机主干头与落后数照记，续拉只补剩下的）。
+   * @returns 这次拉取的摘要（落地的主干版本与记录增删改）与当前位置。
    */
-  pullMain(context: Context, download: ExchangeDownload): Promise<{ landed: number; view: TaskView }> {
+  pullMain(context: Context, download: ExchangeDownload): Promise<{ summary: PullSummary; view: TaskView }> {
     this.assert(context);
     return this.guarded(scopeOf(context), 'pull', async () => {
       const database = this.databaseOf(context);
@@ -357,16 +361,23 @@ export class TeamTasks {
       const trunk = entry.nameSource === 'unnamed' && !(await this.branchStatus(database, context)).entryCount;
       await database.switchBranch(sharedBranchId);
       const before = await headOf(database);
-      try {
-        await pull(database, download, { branch: 'shared' }, before);
-      } catch (error) {
-        await database.switchBranch(entry.branchId);
-        throw error;
-      }
+      // 中途失败（断网、本机拒绝导入）时已落地的页不回退：照样记下本机主干头与落后数，再回到原位置报错，续拉只补剩下的
+      const failed = await pull(database, download, { branch: 'shared' }, before).then(
+        () => null,
+        (error: unknown) => ({ error })
+      );
       const head = await headOf(database);
       this.ledger.setMainHead(scopeOf(context), head);
       const { commits } = await database.tree.exportCommits({ afterCommitId: before });
-      const landed = mainVersions(commits, head, before);
+      const summary = summarizePull(commits, head, before);
+      const landed = summary.versions.length;
+      if (landed)
+        for (const item of this.entriesOf(scopeOf(context)).filter(value => value.nameSource !== 'unnamed'))
+          this.ledger.write(item.context, current => ({ ...current!, behind: current!.behind + landed }));
+      if (failed) {
+        await database.switchBranch(entry.branchId);
+        throw failed.error;
+      }
       if (trunk && head !== entry.base) {
         const branchId = taskBranchId(context.taskId);
         await this.branchAt(database, branchId, head);
@@ -374,10 +385,7 @@ export class TeamTasks {
         await database.removeBranch(entry.branchId);
         this.ledger.write(context, current => ({ ...current!, branchId, base: head, remoteHead: head }));
       } else await database.switchBranch(entry.branchId);
-      if (landed)
-        for (const item of this.entriesOf(scopeOf(context)).filter(value => value.nameSource !== 'unnamed'))
-          this.ledger.write(item.context, current => ({ ...current!, behind: current!.behind + landed }));
-      return { landed, view: await this.read(database, context) };
+      return { summary, view: await this.read(database, context) };
     });
   }
   /**
@@ -391,7 +399,14 @@ export class TeamTasks {
       this.remember(leaving);
       const existing = new Set(await database.branchIds());
       const reuse = this.entriesOf(scope).find(entry => entry.nameSource === 'unnamed' && existing.has(entry.branchId));
-      return this.enter(database, reuse ?? (await this.createWorkingBranch(database, scope, '', 'unnamed')));
+      // 停在分支上时拉取过（ADMIN-US-230）：「主干」位置还在旧的本机主干头上，未命名的工作分支没有修改，换一条建在新头上的
+      const stale = reuse && reuse.base !== this.ledger.mainHead(scope);
+      if (!reuse || stale) {
+        const fresh = await this.createWorkingBranch(database, scope, '', 'unnamed');
+        if (stale) await this.dropWorkingBranch(database, reuse);
+        return this.enter(database, fresh);
+      }
+      return this.enter(database, reuse);
     });
   }
   /** 离开一条分支时记下它的未推送条数（本机记录里没有这条时什么都不做）。 */
@@ -733,14 +748,19 @@ export class TeamTasks {
     };
     const lock = this.lockFor(scope);
     if (!lock) return bounded();
-    return lock.exclusive(operation, async () => {
-      this.emit({ type: 'busy', operation });
-      try {
-        return await bounded();
-      } finally {
-        this.emit({ type: 'idle' });
-      }
-    });
+    const position = async () => (this.current ? this.current.currentBranch() : null);
+    return lock.exclusive(
+      operation,
+      async () => {
+        this.emit({ type: 'busy', operation });
+        try {
+          return await bounded();
+        } finally {
+          this.emit({ type: 'idle' });
+        }
+      },
+      position
+    );
   }
   private emit(event: SpaceEvent): void {
     for (const listener of [...this.spaceListeners]) listener(event);
@@ -780,6 +800,11 @@ export class TeamTasks {
     await this.branchAt(database, branchId, head);
     await database.switchBranch(branchId);
     return entry;
+  }
+  /** 删掉一条被换下来的未命名工作分支：平台分支与本机记录一起删（它没有修改，也没有版本）。 */
+  private async dropWorkingBranch(database: TeamDatabase, entry: TaskEntry): Promise<void> {
+    await database.removeBranch(entry.branchId);
+    this.ledger.remove(entry.context);
   }
   /**
    * 停到一条分支上：切过去（需要时）、在本会话解锁；身份刚联网确认过时解除锁定并记下验证时间。交回它的状态。
@@ -859,12 +884,6 @@ const scopeOf = (context: Context): TeamScope => ({
 const sameScope = (a: TeamScope, b: TeamScope) => a.userId === b.userId && a.teamId === b.teamId && a.appId === b.appId;
 /** 任务的本机分支 ID：任务 ID 加一段随机后缀。另存之后原任务跟随远端要另起分支，后缀让新旧分支互不冲突。 */
 /** 主干上 `before` 之后到 `head` 的版本数：沿第一父链数（合并带进来的分支上的提交不算主干版本）。 */
-function mainVersions(commits: readonly CommitExchangeRecord[], head: string, before: string): number {
-  const byId = new Map(commits.map(commit => [commit.commitId, commit]));
-  let count = 0;
-  for (let id: string | undefined = head; id && id !== before && byId.has(id); id = byId.get(id)?.parentIds[0]) count++;
-  return count;
-}
 /** 一条本机新建、未登记的分支记录：起点与远端头都是建分支时的本机主干头。 */
 const localEntry = (context: Context, branchId: string, head: string, name: string, source: NameSource): TaskEntry => ({
   context,

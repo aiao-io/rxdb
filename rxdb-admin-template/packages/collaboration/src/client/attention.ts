@@ -22,6 +22,8 @@ export interface AttentionItem {
   readonly createdAt: number;
   /** 原因（中文原文，显示前经 `tx()`） */
   readonly reason: string;
+  /** 原因里的参数（`{v0}` 等），登记时记下的数量 */
+  readonly values?: Readonly<Record<string, number>>;
   /** 出路：可执行的动作标识（`attention-action` 的 `data-action`） */
   readonly ways: readonly string[];
 }

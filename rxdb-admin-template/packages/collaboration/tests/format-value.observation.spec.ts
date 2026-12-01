@@ -22,5 +22,6 @@ describe('formatEntityFieldValue 在协作包环境里的加载（ADMIN-US-255 �
     );
     console.info(`ADMIN-US-255 observation: ${JSON.stringify(byPath)}`);
     expect(byPath.loaded || 'error' in byPath).toBe(true);
-  });
+    // 动态求值整个模型包的构建产物：全量并行跑时单独超过默认的 5 秒
+  }, 20_000);
 });

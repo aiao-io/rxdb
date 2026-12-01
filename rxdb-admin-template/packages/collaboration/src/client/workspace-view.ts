@@ -1,7 +1,18 @@
 import { checkRecords } from '../checks.js';
 import type { Records, SchemaManifest } from '../model.js';
 import type { CollaborationController } from './controller.js';
-import { alert, badge, button, element, emptyState, input, modal, modalActions, type Perform } from './elements.js';
+import {
+  alert,
+  badge,
+  button,
+  element,
+  emptyState,
+  input,
+  modal,
+  modalActions,
+  withUserContent,
+  type Perform
+} from './elements.js';
 import { importLimit } from './import-anonymous.js';
 import { readOnlyRecords } from './records-view.js';
 import { tx } from './translate.js';
@@ -56,7 +67,7 @@ export async function importPreview(
     badge(tx('冲突 {v0} 条', { v0: checks.length }), checks.length ? 'error' : 'ghost', true)
   );
   box.append(
-    element('p', tx('将 {v0} 条本机记录复制到 {v1} 的新分支', { v0: count, v1: data.name }), 'font-medium', true),
+    withUserContent('将 {v0} 条本机记录复制到 {v1} 的新分支', { v0: count, v1: data.name }, 'v1', 'block font-medium'),
     stats
   );
   if (collisions.length || checks.length) {

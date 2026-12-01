@@ -1,6 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dateTime, personName, relativeTime, shortId, timeElement } from './format.js';
+import { dateTime, personName, relativeTime, shortId, timeElement, versionLabel, versionTitle } from './format.js';
+import { useTranslation } from './translate.js';
 
 beforeEach(() => {
   const window = new Window();
@@ -42,5 +43,37 @@ describe('时间', () => {
     expect(node.dateTime).toBe(new Date(at).toISOString());
     expect(node.title).toBe(dateTime(at));
     expect(node.textContent).toBe(relativeTime(at));
+  });
+});
+
+describe('版本说明（ADMIN-US-230）', () => {
+  const members = [{ id: 'u-merger', email: 'merger@example.com' }];
+  afterEach(() => useTranslation(undefined));
+
+  it('合并版本去掉服务端的英文前缀，写作「合并：〈变更请求标题〉」，人物标合并人；标题是用户内容，原样且带 data-user-content', () => {
+    const label = versionLabel({ kind: 'merge', message: 'Merge 调价 Merge 第二轮', authorId: 'u-merger' }, members);
+    expect(label).toEqual({
+      merged: true,
+      title: '调价 Merge 第二轮',
+      text: '合并：调价 Merge 第二轮',
+      role: '合并人',
+      person: 'merger@example.com'
+    });
+    const node = versionTitle(label);
+    expect(node.textContent).toBe('合并：调价 Merge 第二轮');
+    expect(node.querySelector('[data-user-content]')?.textContent).toBe('调价 Merge 第二轮');
+  });
+
+  it('其余版本原样显示说明，人物标作者；英文界面经词条翻译前缀与称呼，标题不翻译', () => {
+    expect(versionLabel({ kind: 'normal', message: '补录', authorId: 'u-x' }, members)).toEqual({
+      merged: false,
+      title: '补录',
+      text: '补录',
+      role: '作者',
+      person: shortId('u-x')
+    });
+    useTranslation((key, values) => (key === 'collaboration.合并：{v0}' ? `Merged: ${values['v0']}` : key));
+    const label = versionLabel({ kind: 'merge', message: 'Merge 调价', authorId: 'u-merger' }, members);
+    expect(versionTitle(label).textContent).toBe('Merged: 调价');
   });
 });

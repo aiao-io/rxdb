@@ -24,7 +24,7 @@ const commit = (id: string, parent: string): CommitContent => ({
   parentIds: [parent, `task-${id}`],
   kind: 'merge',
   authorId: 'u1',
-  message: `Message ${id}`,
+  message: `Merge 标题 ${id}`,
   createdAt: '2026-11-18T00:00:00.000Z',
   changes: unitsOf([rename(id)], id),
   records: records(`Name ${id}`)
@@ -147,10 +147,12 @@ describe('历史与审计视图', () => {
     for (const id of ['a', 'b']) {
       const item = details(root, `shared-commit:${id}`);
       expect(item.dataset['commitId']).toBe(id);
-      // 摘要：提交消息、作者（成员邮箱）与短 ID；父提交是根时显示「空」
+      // 摘要：主干版本写「合并：〈标题〉」、人物标合并人（不显示服务端的英文前缀，ADMIN-US-228 AC#6）、短 ID；父提交是根时显示「空」
       const summary = item.querySelector('summary')?.textContent ?? '';
-      expect(summary).toContain(`Message ${id}`);
-      expect(summary).toContain('u1@example.test');
+      expect(summary).toContain(`合并：标题 ${id}`);
+      expect(summary).not.toContain('Merge');
+      expect(summary).toContain('合并人：u1@example.test');
+      expect(item.querySelector('summary [data-user-content]')?.textContent).toBe(`标题 ${id}`);
       expect(item.querySelector('summary code')?.textContent).toBe(id);
       expect(item.querySelector('table')).toBeNull();
       expect(item.querySelector('[data-loading]')).toBeNull();
@@ -206,7 +208,7 @@ describe('历史与审计视图', () => {
     restore.click();
     await flush();
     expect(failures).toEqual([]);
-    expect(calls).toEqual(['restore:b:恢复 Message b']);
+    expect(calls).toEqual(['restore:b:恢复 标题 b']);
   });
   it('恢复被拒（例如侧枝上的版本）时把原因交给统一的报错路径', async () => {
     const failed = setup();
@@ -216,7 +218,7 @@ describe('历史与审计视图', () => {
     expect(failed.failures).toEqual([
       expect.objectContaining({ message: '所选版本只在合并带进来的侧枝上，无法直接恢复' })
     ]);
-    expect(failed.calls).toEqual(['restore:a:恢复 Message a']);
+    expect(failed.calls).toEqual(['restore:a:恢复 标题 a']);
   });
   it('共享历史按共享分支分页读取，新的在上', () => {
     const { draw, branches } = setup();

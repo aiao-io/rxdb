@@ -17,7 +17,13 @@ export type SpaceMessage =
       readonly startedAt: number;
     }
   | { readonly type: 'ack'; readonly to: string; readonly from: string }
-  | { readonly type: 'end'; readonly from: string; readonly push: boolean }
+  | {
+      readonly type: 'end';
+      readonly from: string;
+      readonly push: boolean;
+      /** 独占段结束后发起页所在的平台分支（跟随方据此判断位置变没变，不读自己那条连接上可能过期的缓存）；推送段为 null */
+      readonly branchId: string | null;
+    }
   | { readonly type: 'changed'; readonly from: string };
 
 /** Web Locks 里用到的部分（`navigator.locks`）。 */
@@ -55,6 +61,8 @@ export class SpaceLock {
   readonly #listeners = new Set<(message: SpaceMessage) => void>();
   /** 另一个标签页正在做的事（收到它的 `begin` 时记下、`end` 时清掉）：拿不到锁时据此写明原因。 */
   #remote: SpaceOperation | 'push' | null = null;
+  /** 最近一次收到的独占段 `end` 带来的位置；跟随方拿到锁后取走。没收到（发起页被关掉或崩溃）时为 undefined。 */
+  #position: string | null | undefined;
   readonly #onMessage: (event: { data: SpaceMessage }) => void;
 
   /**
@@ -82,15 +90,22 @@ export class SpaceLock {
 
   /**
    * 独占段：拿不到锁就按另一个标签页正在做什么拒绝（`running`，不排队）；拿到后发 `begin`、等在场的标签页回执（有上限），
-   * 执行 `work`，无论成败都发 `end` 再放锁。
+   * 执行 `work`，无论成败都发带新位置的 `end`、等回执再放锁。
+   * @param position - 结束时读本页所在的平台分支（读不出来按 null）
    */
-  async exclusive<T>(operation: SpaceOperation, work: () => Promise<T>): Promise<T> {
+  async exclusive<T>(
+    operation: SpaceOperation,
+    work: () => Promise<T>,
+    position: () => Promise<string | null> = async () => null
+  ): Promise<T> {
     return this.#hold(lockName(this.name), 'exclusive', operation, async () => {
-      await this.#announce(operation);
+      await this.#broadcast({ type: 'begin', operation, from: this.id, startedAt: Date.now() });
       try {
         return await work();
       } finally {
-        this.#channel.postMessage({ type: 'end', from: this.id, push: false });
+        // `end` 带上新位置并等回执再放锁：跟随方拿到锁时已经记下它，不必读自己那条连接
+        const branchId = await position().catch(() => null);
+        await this.#broadcast({ type: 'end', from: this.id, push: false, branchId });
       }
     });
   }
@@ -103,15 +118,21 @@ export class SpaceLock {
         try {
           return await work();
         } finally {
-          this.#channel.postMessage({ type: 'end', from: this.id, push: true });
+          this.#channel.postMessage({ type: 'end', from: this.id, push: true, branchId: null });
         }
       })
     );
   }
 
-  /** 跟随方：排队拿共享锁，拿到时说明独占段已结束或发起页已消失；之后读位置。 */
-  waitTurn(): Promise<void> {
-    return this.locks.request(lockName(this.name), { mode: 'shared' }, () => undefined);
+  /**
+   * 跟随方：排队拿共享锁，拿到时说明独占段已结束或发起页已消失。
+   * @returns 发起页结束时所在的平台分支；没收到 `end`（发起页被关掉或崩溃）时为 undefined，调用方自己读
+   */
+  async waitTurn(): Promise<string | null | undefined> {
+    await this.locks.request(lockName(this.name), { mode: 'shared' }, () => undefined);
+    const position = this.#position;
+    this.#position = undefined;
+    return position;
   }
 
   /** 本页有本机写入：其他页重算 ↑N。 */
@@ -144,19 +165,19 @@ export class SpaceLock {
     return result as T;
   }
 
-  /** 发 `begin`，等在场的标签页回执，最多等 {@link ackTimeoutMs}；超时的按不在场处理。 */
-  #announce(operation: SpaceOperation): Promise<void> {
+  /** 发 `begin` 或独占段的 `end`，等在场的标签页回执，最多等 {@link ackTimeoutMs}；超时的按不在场处理。 */
+  #broadcast(message: SpaceMessage): Promise<void> {
     return new Promise(resolve => {
       const timer = setTimeout(done, ackTimeoutMs);
-      const unsubscribe = this.subscribe(message => {
-        if (message.type === 'ack') done();
+      const unsubscribe = this.subscribe(reply => {
+        if (reply.type === 'ack') done();
       });
       function done() {
         clearTimeout(timer);
         unsubscribe();
         resolve();
       }
-      this.#channel.postMessage({ type: 'begin', operation, from: this.id, startedAt: Date.now() });
+      this.#channel.postMessage(message);
     });
   }
   /** 收到另一个标签页的消息：记下它在做什么、给 `begin` 回执，再交给订阅方。 */
@@ -166,7 +187,13 @@ export class SpaceLock {
       this.#remote = message.operation;
       if (message.operation !== 'push') this.#channel.postMessage({ type: 'ack', to: message.from, from: this.id });
     }
-    if (message.type === 'end') this.#remote = null;
+    if (message.type === 'end') {
+      this.#remote = null;
+      if (!message.push) {
+        this.#position = message.branchId;
+        this.#channel.postMessage({ type: 'ack', to: message.from, from: this.id });
+      }
+    }
     if (message.type === 'ack' && message.to !== this.id) return;
     for (const listener of [...this.#listeners]) listener(message);
   }

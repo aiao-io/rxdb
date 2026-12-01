@@ -3,7 +3,7 @@ import type { CollaborationController } from './controller.js';
 import { changeTable } from './diff-table.js';
 import { lazyDetails, type Disclosures } from './disclosure.js';
 import { button, code, element, loading, section, type Perform } from './elements.js';
-import { personName, shortId, timeElement } from './format.js';
+import { personName, shortId, timeElement, versionLabel, versionTitle } from './format.js';
 import { icon } from './icons.js';
 import { auditLabel } from './pr-view.js';
 import { readOnlyRecords } from './records-view.js';
@@ -162,13 +162,17 @@ function commitHistory(
   );
   const text = element('div', '', 'min-w-0 flex-1 space-y-0.5');
   const meta = element('p', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  // 主干版本经格式化函数呈现（ADMIN-US-230、ADMIN-US-228）：合并版本写「合并：〈标题〉」、人物标合并人，不显示服务端的英文前缀
+  const label = versionLabel(commit, controller.snapshot?.members ?? [], controller.user);
+  const title = versionTitle(label);
+  title.className = 'block truncate font-medium';
   meta.append(
-    element('span', personName(controller.snapshot?.members ?? [], commit.authorId, controller.user), '', true),
+    element('span', tx('{v0}：{v1}', { v0: label.role, v1: label.person }), '', true),
     timeElement(commit.createdAt),
     // 第一父是上一个共享头；第一次合并的第一父是共享分支根，显示为「空」，与没有任何合并时一致
     element('span', tx('父版本：{v0}', { v0: parentText(controller, commit) }), '', true)
   );
-  text.append(element('p', commit.message, 'truncate font-medium', true), meta);
+  text.append(title, meta);
   summary.append(
     icon('chevron-down', 'size-4 -rotate-90 transition group-open/commit:rotate-0'),
     icon(commit.kind === 'merge' ? 'git-merge' : 'git-commit-horizontal', 'size-4 text-base-content/70'),
@@ -193,7 +197,7 @@ function commitHistory(
     body.append(
       button(
         '从此版本恢复为新分支的修改',
-        () => perform(() => controller.restoreVersion(commit.id, tx('恢复 {v0}', { v0: commit.message }))),
+        () => perform(() => controller.restoreVersion(commit.id, tx('恢复 {v0}', { v0: label.title }))),
         false,
         { icon: 'undo-2' }
       )

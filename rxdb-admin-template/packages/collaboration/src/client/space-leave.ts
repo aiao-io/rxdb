@@ -73,3 +73,15 @@ let unsavedAt: string | null = null;
 export function spaceUnsavedPath(): string | null {
   return unsavedAt;
 }
+
+/**
+ * 焦点回到打开着的表单：原生对话框或 ARIA 对话框（三端实体列表的详情对话框不一定是 `<dialog>`）。被未保存的输入拦下的动作
+ * （离开空间、切换分支、推送、拉取）都这样把用户带回表单。
+ */
+export function focusOpenForm(): void {
+  document
+    .querySelector<HTMLElement>(
+      ':is(dialog[open], [role="dialog"]) :is(input, textarea, select):not([type="hidden"]):not([disabled])'
+    )
+    ?.focus();
+}

@@ -41,6 +41,7 @@ import {
   type PendingUpload,
   type TaskEntry
 } from './task-ledger.js';
+import type { PullSummary } from './pull-summary.js';
 import type { TeamDatabase, TreeStatus } from './team-database.js';
 import {
   TeamTasks,
@@ -923,7 +924,7 @@ export class CollaborationController extends EventTarget {
     }
     this.unsavedInput = false;
     this.gate = null;
-    await this.followSpace();
+    await this.followSpace(undefined);
   }
   /** 此设备当前空间的本机主干头（ADMIN-US-230）；没进入空间或没记下时为 null。 */
   localMainHead(): string | null {
@@ -947,21 +948,31 @@ export class CollaborationController extends EventTarget {
     return page.commits.length;
   }
   /**
-   * 拉取主干（ADMIN-US-230）：云端主干在本机主干头之后的版本落到本机；停在「主干」位置时随之看到新数据，停在分支上时修改原样保留。
-   * @returns 这次落地的主干版本数。
+   * 当前分支在云端领先本机记录的版本数（ADMIN-US-230 的分叉说明）：云端分支头沿第一父链走到本机记下的远端头，最多数到 100。
+   * @param head - 团队页里这条分支的云端头
    */
-  async pullMain(): Promise<number> {
+  async remoteAhead(head: string): Promise<number> {
+    demand(this.task && this.workspace, 'missing', '先打开分支');
+    if (head === this.task.remoteHead) return 0;
+    const page = await this.reader.history(this.workspace, { head, until: this.task.remoteHead }, { limit: 100 });
+    return page.commits.length;
+  }
+  /**
+   * 拉取主干（ADMIN-US-230）：云端主干在本机主干头之后的版本落到本机；停在「主干」位置时随之看到新数据，停在分支上时修改原样保留。
+   * @returns 这次拉取的摘要：落地的主干版本（新的在前）与记录的新增、修改、删除。
+   */
+  async pullMain(): Promise<PullSummary> {
     this.assertSaved();
     demand(this.task && this.workspace, 'missing', '先打开分支');
     const open = this.task;
     const epoch = this.generation;
-    const { landed, view } = await this.current(
+    const { summary, view } = await this.current(
       this.tasks.pullMain(open.context, this.download(this.workspace)),
       epoch
     );
     if (this.task?.context.taskId === open.context.taskId) this.task = view;
     this.changed();
-    return landed;
+    return summary;
   }
   /**
    * 把本机任务快进到远端最新版本（ADMIN-US-206 AC#6）：本机有已保存未提交、未同步或待确认的提交时拒绝，
@@ -1662,27 +1673,28 @@ export class CollaborationController extends EventTarget {
     if (message.type !== 'begin' || message.operation === 'push') return;
     this.gate = { reason: 'busy', operation: message.operation, remote: true, startedAt: message.startedAt };
     this.changed();
-    await this.tasks.waitTurn();
+    const position = await this.tasks.waitTurn();
     if (this.gate?.reason === 'busy' && this.gate.remote) this.gate = null;
-    await this.followSpace();
+    await this.followSpace(position);
   }
   /**
    * 另一个标签页的独占段结束之后跟随（ADMIN-US-250 的「跟随方」）：位置没变就清撤销栈；变了、本页没有未保存的输入就关库重开、
    * 停到新位置并常驻提示；本页有未保存的输入就不动，遮罩换成 `moved`，给出切回与放弃输入并跟随两个出路。
    */
-  private async followSpace(): Promise<void> {
+  private async followSpace(position: string | null | undefined): Promise<void> {
     const open = this.task;
     const database = this.tasks.database;
     const user = this.user;
     const workspace = this.workspace;
     if (!open || !database || !user || !workspace) return this.changed();
-    const current = await database.currentBranch();
-    if (current === open.branchId) {
+    // 位置以发起页 `end` 里带来的为准：本连接的实体缓存可能还是旧位置。发起页没留下位置（被关掉或崩溃）时有未保存输入就不动，
+    // 否则下面关库重开、在新连接上读真实位置
+    if (position === open.branchId || (position === undefined && this.unsavedInput)) {
       database.resetSessionState();
       return this.changed();
     }
     if (this.unsavedInput) {
-      const to = this.tasks.ledger.list(user.id).find(entry => entry.branchId === current);
+      const to = this.tasks.ledger.list(user.id).find(entry => entry.branchId === position);
       this.gate = { reason: 'moved', from: open.name || tx('主干'), to: to?.name || tx('主干') };
       return this.changed();
     }
@@ -1693,7 +1705,7 @@ export class CollaborationController extends EventTarget {
     const editable = !!this.snapshot?.members.find(m => m.id === user.id)?.permissions.includes('edit');
     const epoch = ++this.generation;
     const view = await this.current(this.tasks.locate({ userId: user.id, ...pick(workspace) }, { editable }), epoch);
-    this.followed = view.name || tx('主干');
+    if (view.branchId !== open.branchId) this.followed = view.name || tx('主干');
     this.showTask(view);
   }
   /** 推送段里的上传：逐个确认待上传的版本（回执查得到就按已接受处理）。 */

@@ -750,7 +750,12 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     await create(other, 'AssetCategory', { name: '合并进来的' });
     await sync(other, contextOf('r'), act, '合并进来的');
     const mergedHead = await merge(space, act, 'r');
-    expect(await tasks.pullMain(trunk.context, download)).toMatchObject({ landed: 1 });
+    const first = (await tasks.pullMain(trunk.context, download)).summary;
+    expect(first.versions).toHaveLength(1);
+    expect(first.versions[0]).toMatchObject({ id: mergedHead, kind: 'merge' });
+    expect(first.versions[0].message.startsWith('Merge ')).toBe(true);
+    expect(first).toMatchObject({ added: 1, modified: 0, removed: 0 });
+    expect([...first.updated.keys()]).toHaveLength(1);
     const rebuilt = await tasks.view(trunk.context);
     expect(rebuilt).toMatchObject({ base: mergedHead, remoteHead: mergedHead, nameSource: 'unnamed', saved: 0 });
     expect(rebuilt.branchId).not.toBe(trunk.branchId);
@@ -765,13 +770,54 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     await sync(other, contextOf('r2'), act, '又一个');
     await merge(space, act, 'r2');
     const pulled = await tasks.pullMain(branch.context, download);
-    expect(pulled.landed).toBe(1);
+    expect(pulled.summary.versions).toHaveLength(1);
     expect(pulled.view).toMatchObject({ name: '调价', saved: 1, behind: 1, base: mergedHead });
     expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name']).sort()).toEqual([
       '合并进来的',
       '我的修改'
     ]);
-    expect((await tasks.pullMain(branch.context, download)).landed).toBe(0);
+    expect((await tasks.pullMain(branch.context, download)).summary.versions).toEqual([]);
+    // 回到「主干」：未命名的工作分支还在旧头上，换一条建在新的本机主干头上，看到两次合并的数据
+    const back = await tasks.trunk(scope);
+    expect(back).toMatchObject({ nameSource: 'unnamed', base: tasks.ledger.mainHead(scope), saved: 0 });
+    expect(back.branchId).not.toBe(rebuilt.branchId);
+    expect(await tasks.database!.branchIds()).not.toContain(rebuilt.branchId);
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name']).sort()).toEqual(['又一个', '合并进来的']);
+  });
+
+  it('拉取到一半断网：已落地的版本不回退，本机主干头与落后数照记，停在原分支、修改都在；再拉只补剩下的（ADMIN-US-230 AC#7）', async () => {
+    const { space, act, download } = await workspace();
+    const tasks = await device();
+    await tasks.enterSpace(scope, download);
+    await tasks.locate(scope);
+    const branch = await tasks.createLocal(scope, '调价', 'user');
+    await create(tasks, 'AssetCategory', { name: '我的修改' });
+    const other = await device();
+    const heads: string[] = [];
+    for (const id of ['p1', 'p2']) {
+      const remote = await task(space, act, id);
+      await other.prepare(contextOf(id), remote, download);
+      await create(other, 'AssetCategory', { name: id });
+      await sync(other, contextOf(id), act, id);
+      heads.push(await merge(space, act, id));
+    }
+    // 第一页只到第一个合并版本（批次以新头结尾），第二页断网
+    let calls = 0;
+    const flaky: ExchangeDownload = async (target, known) => {
+      calls++;
+      if (calls > 1) throw new CollaborationError('unavailable', '读取空间数据失败，请稍后重试');
+      const page = await download(target, known);
+      const cut = page.commits.findIndex(commit => commit.commitId === heads[0]);
+      return { head: page.head, more: true, commits: page.commits.slice(0, cut + 1) };
+    };
+    await expect(tasks.pullMain(branch.context, flaky)).rejects.toMatchObject({ code: 'unavailable' });
+    expect(tasks.ledger.mainHead(scope)).toBe(heads[0]);
+    expect(await tasks.view(branch.context)).toMatchObject({ name: '调价', saved: 1, behind: 1 });
+    expect(await tasks.database!.currentBranch()).toBe(branch.branchId);
+    const resumed = await tasks.pullMain(branch.context, download);
+    expect(resumed.summary.versions.map(version => version.id)).toEqual([heads[1]]);
+    expect(resumed.view).toMatchObject({ behind: 2, saved: 1 });
+    expect(tasks.ledger.mainHead(scope)).toBe(heads[1]);
   });
 
   it('进入时的位置自检：停在主干镜像上、镜像有本机修改时拒绝（mirror-dirty），不切走、不放弃（ADMIN-US-250 AC#7）', async () => {

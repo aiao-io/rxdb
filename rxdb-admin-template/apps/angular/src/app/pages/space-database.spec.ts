@@ -30,7 +30,11 @@ describe('空间子树里实体页的出口（ADMIN-US-238）', () => {
     expect(fixture.debugElement.injector.get(RxDB)).toBe(database);
     expect(fixture.debugElement.injector.get(Dialog)).not.toBe(TestBed.inject(Dialog));
     // 浏览器后退时对话框不自动关闭，由离开拦截决定（ADMIN-US-238 AC#4）
-    expect(fixture.debugElement.injector.get(DEFAULT_DIALOG_CONFIG)).toMatchObject({ closeOnNavigation: false });
+    expect(fixture.debugElement.injector.get(DEFAULT_DIALOG_CONFIG)).toMatchObject({
+      closeOnNavigation: false,
+      role: 'dialog',
+      hasBackdrop: true
+    });
   });
 
   it('有编辑权但还没打开分支：出口停用并提示先新建或打开分支；打开分支后放开', async () => {

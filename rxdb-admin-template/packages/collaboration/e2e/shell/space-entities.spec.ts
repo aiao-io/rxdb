@@ -253,10 +253,10 @@ test('内嵌编辑区与主干只读表都不在了；分支面板与状态条�
   await selectTeam(page, space.name);
   await createTask(page, '上下文区');
   await createRecord(page, '资产分类', { 分类名: '上下文区的分类' });
-  await expect(page.getByTestId('team-editor')).toHaveCount(0);
+  // 内嵌编辑区已下线：三端源码与用例里都没有它的标识，由迁移清单校验（tests/e2e-migration.spec.ts）
   await expect(page.locator('[data-shared-head]')).toHaveCount(0);
   await expect(page.getByTestId('space-workspace')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '另存为新任务…', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '另存为新分支…', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '放弃修改', exact: true })).toBeVisible();
   await expect(editor(page)).toBeVisible();
 });

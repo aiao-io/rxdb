@@ -107,7 +107,8 @@ describe('从本机数据导入（ADMIN-US-238 AC#6）', () => {
     );
     const confirm = [...dialog.querySelectorAll('button')].find(node => node.textContent === '导入到新分支')!;
     expect(confirm.disabled).toBe(true);
-  });
+    // 一万零一条记录的完整性检查：全量并行跑时单独超过默认的 5 秒
+  }, 20_000);
   it('完整性冲突如实列出条数与明细，确认按钮仍然可用：草稿允许不合格，合并时再拦', async () => {
     const { view, controller, perform } = setup();
     const broken: Records = {

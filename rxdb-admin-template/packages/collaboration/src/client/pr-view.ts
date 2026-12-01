@@ -33,6 +33,7 @@ import {
   tabList,
   tabPanel,
   textarea,
+  userElement,
   valueText,
   type BadgeTone,
   type Perform
@@ -196,7 +197,7 @@ export class PullRequestView {
       // 可访问名称是「标题 · 状态」：中间的分隔符只给读屏器
       node.append(
         icon(status.icon, 'mt-0.5 size-4'),
-        element('span', pr.title, 'min-w-0 flex-1 break-words', true),
+        userElement('span', pr.title, 'min-w-0 flex-1 break-words'),
         element('span', ' · ', 'sr-only', true),
         badge(status.label, status.tone)
       );
@@ -262,7 +263,7 @@ export class PullRequestView {
     const top = element('div', '', 'flex flex-wrap items-start justify-between gap-3');
     const titles = element('div', '', 'min-w-0 space-y-1.5');
     const line = element('div', '', 'flex flex-wrap items-center gap-2');
-    line.append(badge(status.label, status.tone), element('h3', pr.title, 'text-lg font-semibold break-words', true));
+    line.append(badge(status.label, status.tone), userElement('h3', pr.title, 'text-lg font-semibold break-words'));
     const task = data.tasks.find(item => item.id === pr.taskId);
     titles.append(
       line,
@@ -304,7 +305,7 @@ export class PullRequestView {
     );
     top.append(titles, actions);
     card.append(top);
-    if (pr.description) card.append(element('p', pr.description, 'whitespace-pre-wrap break-words text-sm', true));
+    if (pr.description) card.append(userElement('p', pr.description, 'whitespace-pre-wrap break-words text-sm'));
     return card;
   }
   /** 「数据变更」页签：三方合并预览（可管理时）、尚无候选时的来源变化，或最终候选相对目标版本的差异。 */
@@ -378,7 +379,7 @@ export class PullRequestView {
       );
       summary.append(
         icon('chevron-down', 'size-4 -rotate-90 transition group-open/commit:rotate-0'),
-        element('span', commit.message, 'min-w-0 flex-1 truncate font-medium', true),
+        userElement('span', commit.message, 'min-w-0 flex-1 truncate font-medium'),
         element('span', this.who(commit.authorId), 'hidden truncate text-xs text-base-content/70 sm:inline', true),
         code(shortId(commit.id), commit.id)
       );
@@ -555,7 +556,7 @@ export class PullRequestView {
         const cell = element('div', '', 'rounded-field bg-base-200 px-3 py-2');
         cell.append(
           element('dt', label, 'text-xs text-base-content/70'),
-          element('dd', valueText(value), 'break-all font-mono', true)
+          userElement('dd', valueText(value), 'break-all font-mono')
         );
         values.append(cell);
       }
@@ -831,12 +832,7 @@ export class PullRequestView {
     const record = candidate.records[recordId];
     const body = element('div', '', 'mt-2 space-y-2');
     body.append(
-      element(
-        'p',
-        valueText(thread.field ? record?.fields[thread.field] : record),
-        'text-sm font-mono break-all',
-        true
-      ),
+      userElement('p', valueText(thread.field ? record?.fields[thread.field] : record), 'text-sm font-mono break-all'),
       readOnlyRecords(record ? { [recordId]: record } : {}, schema)
     );
     details.append(body);
@@ -874,7 +870,7 @@ export class PullRequestView {
       meta,
       comment.deleted ?
         element('p', '评论已删除', 'text-sm italic text-base-content/70')
-      : element('p', comment.body, 'whitespace-pre-wrap break-words text-sm', true)
+      : userElement('p', comment.body, 'whitespace-pre-wrap break-words text-sm')
     );
     const editable =
       comment.authorId === userId &&

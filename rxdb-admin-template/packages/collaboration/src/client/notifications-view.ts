@@ -1,6 +1,6 @@
 import type { Notice } from '../model.js';
 import type { CollaborationController } from './controller.js';
-import { badge, button, element, emptyState, section, statusDot, type Perform } from './elements.js';
+import { badge, button, element, emptyState, section, statusDot, userElement, type Perform } from './elements.js';
 import { shortId, timeElement } from './format.js';
 import { icon } from './icons.js';
 import { prStatus } from './pr-view.js';
@@ -40,12 +40,14 @@ export function notificationsView(
     const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
     const title = element('span', '', 'flex flex-wrap items-center gap-2');
     title.append(
-      element(
-        'span',
-        pr?.title ?? tx('较早的变更请求 {v0}', { v0: shortId(notice.prId) }),
-        notice.read ? 'break-words' : 'break-words font-semibold',
-        true
-      ),
+      pr ?
+        userElement('span', pr.title, notice.read ? 'break-words' : 'break-words font-semibold')
+      : element(
+          'span',
+          tx('较早的变更请求 {v0}', { v0: shortId(notice.prId) }),
+          notice.read ? 'break-words' : 'break-words font-semibold',
+          true
+        ),
       ...(pr ? [badge(prStatus[pr.status].label, prStatus[pr.status].tone)] : [])
     );
     const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');

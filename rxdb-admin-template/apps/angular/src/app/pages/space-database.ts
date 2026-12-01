@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rxdb';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { DEFAULT_DIALOG_CONFIG, Dialog } from '@angular/cdk/dialog';
+import { DEFAULT_DIALOG_CONFIG, Dialog, DialogConfig } from '@angular/cdk/dialog';
 import { Component, forwardRef, inject, input } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
@@ -19,7 +19,8 @@ import { RouterOutlet } from '@angular/router';
     Dialog,
     // 浏览器后退时不自动关掉实体页的表单对话框：由空间的离开拦截（ADMIN-US-237 AC#8、ADMIN-US-238 AC#4）决定放不放行，
     // 否则对话框先关、未保存的输入随之作废，拦截看到的已经是「没有未保存的输入」
-    { provide: DEFAULT_DIALOG_CONFIG, useValue: { closeOnNavigation: false } }
+    // 提供的默认配置整个替换 CDK 的默认值（不合并）：从 DialogConfig 的默认值出发只改这一项，role、焦点与背景都保持原样
+    { provide: DEFAULT_DIALOG_CONFIG, useValue: Object.assign(new DialogConfig(), { closeOnNavigation: false }) }
   ],
   template: `<div class="flex min-h-0 flex-1 flex-col" data-testid="space-entities">
     @if (blocked()) {

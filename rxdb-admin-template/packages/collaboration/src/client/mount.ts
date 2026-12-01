@@ -1,6 +1,6 @@
 import { CollaborationError, type Notice, type Records, type SchemaManifest } from '../model.js';
 import { adminView } from './admin-view.js';
-import { branchContext } from './branch-context.js';
+import { branchBehind, branchContext, branchDiverged } from './branch-context.js';
 import { canManage, pageHeader, type CollaborationView, type HeaderActions } from './chrome.js';
 import type { WorkspaceEntry } from './controller.js';
 import type { Disclosures } from './disclosure.js';
@@ -21,7 +21,7 @@ import {
   type SpaceKey,
   type SpaceSection
 } from './space-directory.js';
-import { registerSpaceLeaveGuard, registerSpaceUnsavedSink, spaceUnsavedPath } from './space-leave.js';
+import { focusOpenForm, registerSpaceLeaveGuard, registerSpaceUnsavedSink, spaceUnsavedPath } from './space-leave.js';
 import type { SpaceOperation } from './space-lock.js';
 import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
 import { defaultSyncWorkbench } from './sync-workbench.js';
@@ -33,6 +33,9 @@ import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
 import { importEntry, importPreview, noTaskNotice } from './workspace-view.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
+/** 本页自己的独占段：遮罩立即挡住，过这么久才显出来（ADMIN-US-250）。 */
+const ownGateRevealMs = 400;
+
 export interface CollaborationOptions {
   /** 协作 HTTP 接口的路径前缀，默认 `/collaboration-api`（开发与预览服务器把它代理到真实服务端）。 */
   apiBase?: string;
@@ -314,6 +317,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 空间的遮罩（ADMIN-US-250）与它对应的状态。 */
   let gateNode: HTMLDialogElement | undefined;
   let gateKey = '';
+  /** 遮罩打开前有焦点的元素（撤遮罩时还回去）。 */
+  let gateReturn: { node: HTMLElement | null; testid: string | null } | undefined;
+  /** 本页自己的动作：遮罩立即挡住，过一会儿才显出来。 */
+  let gateReveal: ReturnType<typeof setTimeout> | undefined;
   const unavailablePage = (reason: SpaceUnavailableReason): HTMLElement => {
     if (unavailable?.reason === reason) return unavailable.node;
     unavailable?.dispose();
@@ -500,13 +507,19 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       // 上下文区不再重复；还没有位置（离线时分支已锁定）时引导打开分支
       const named = controller.task && controller.task.nameSource !== 'unnamed';
       const idle = !controller.task && controller.permits('edit') ? [noTaskNotice()] : [];
-      const context = branchContext(workbench.state.branch);
+      const branch = workbench.state.branch;
+      const context = branchContext(branch);
+      const behind = branch && branchBehind(branch, () => void perform(() => controller.switchBranch(null, branch.unpushed)));
+      const diverged = branchDiverged(workbench.state.attention, controller.task?.context.taskId ?? null);
+      // 位置确定之前（进入空间的独占段还在进行）不给导入入口：导入要落在确定的分支上，遮罩也会盖住刚打开的预览
       const importing =
-        read && controller.permits('edit') && controller.online ?
+        read && controller.task && controller.permits('edit') && controller.online ?
           [importEntry(() => perform(() => importPreview(controller, perform, read)))]
         : [];
       const main = [
         ...(context ? [context] : []),
+        ...(behind ? [behind] : []),
+        ...(diverged ? [diverged] : []),
         ...(named ? [taskView(controller, perform, taskPr())] : idle),
         ...importing
       ];
@@ -614,11 +627,14 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const key = gate ? JSON.stringify(gate) : '';
     if (key === gateKey) return;
     gateKey = key;
-    gateNode?.close();
-    gateNode?.remove();
-    gateNode = undefined;
+    closeGate();
     if (!gate) return;
     const dialog = element('dialog', '', 'modal');
+    // 本页自己的短动作（切换分支常在几百毫秒内结束）不闪一下遮罩：照样立即挡住，只是晚一点显出来
+    if (gate.reason === 'busy' && !gate.remote) {
+      dialog.style.opacity = '0';
+      gateReveal = setTimeout(() => (dialog.style.opacity = ''), ownGateRevealMs);
+    }
     dialog.dataset['testid'] = 'space-gate';
     dialog.dataset['reason'] = gate.reason;
     dialog.addEventListener('cancel', event => event.preventDefault());
@@ -663,8 +679,24 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     }
     dialog.append(box);
     document.body.append(dialog);
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    gateReturn = { node: active, testid: active?.dataset['testid'] ?? null };
     dialog.showModal();
     gateNode = dialog;
+  }
+  /**
+   * 撤遮罩并把焦点还回去：遮罩打开前有焦点的元素还在就还给它；被重绘换掉了（例如芯片）就还给同一标识的新元素。
+   */
+  function closeGate(): void {
+    clearTimeout(gateReveal);
+    if (!gateNode) return;
+    gateNode.close();
+    gateNode.remove();
+    gateNode = undefined;
+    const back = gateReturn;
+    gateReturn = undefined;
+    if (back?.node?.isConnected) back.node.focus();
+    else if (back?.testid) document.querySelector<HTMLElement>(`[data-testid="${back.testid}"]`)?.focus();
   }
   function gateAction(text: string, action: string, run: () => Promise<void>): HTMLElement {
     const node = button(text, () => perform(run), false, {
@@ -756,19 +788,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 有未保存的输入时只放行留在那个实体页上的导航（只换查询参数）；去别的页面一律拦下，焦点回到打开着的表单
     if (!controller.unsavedInput || pathname === spaceUnsavedPath()) return true;
     void controller.failure(new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入'));
-    // 焦点回到打开着的表单：原生对话框或 ARIA 对话框（三端实体列表的详情对话框不一定是 <dialog>）
-    document
-      .querySelector<HTMLElement>(
-        ':is(dialog[open], [role="dialog"]) :is(input, textarea, select):not([type="hidden"]):not([disabled])'
-      )
-      ?.focus();
+    focusOpenForm();
     return false;
   });
   refreshOfflineShell();
   return () => {
     disposed = true;
-    gateNode?.close();
-    gateNode?.remove();
+    closeGate();
     unsubscribeLanguage?.();
     unsubscribeRoute();
     unregisterLeave();

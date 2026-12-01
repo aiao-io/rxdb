@@ -88,7 +88,7 @@ capabilities: [rxdb:US-306]
 **离线时不存版本**
 
 - 今天 `controller.upload()` 先 `commit()` 再判离线，这条路径由 ADMIN-US-229 删除。本故事的 AC#1 在离线用例里断言：回车之后本机没有多出版本（`listCommits()` 的头不变），工作树条目数不变。
-- 旧用例「真实身份、任务保存、离线同步、非作者审批和原子合并」里「离线点同步形成提交」的步骤随之改写，登记进 ADMIN-US-228 的迁移清单。
+- 旧用例「真实身份、分支保存、推送、非作者审批与原子合并」里「离线点同步形成提交」的步骤随之改写，登记进 ADMIN-US-228 的迁移清单。
 
 **联网提示**
 
@@ -131,7 +131,7 @@ capabilities: [rxdb:US-306]
 - `rxdb-admin-template/packages/collaboration/README.md` —— 改写离线一段
 - `rxdb-admin-template/packages/collaboration/src/client/controller.spec.ts` —— 离线不存版本、联网后不自动推送、提示只出一次
 - `rxdb-admin-template/packages/collaboration/src/client/team-tasks.spec.ts` —— 未登记分支的离线解锁与锁定后恢复
-- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 离线开工的三端用例；旧用例「真实身份、任务保存、离线同步、非作者审批和原子合并」里的离线一步与「离线冷启动只恢复有效授权上下文；过期和退出会锁定保留的草稿」按本故事改写
+- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 离线开工的三端用例；旧用例「真实身份、分支保存、推送、非作者审批与原子合并」里的离线一步与「离线冷启动只恢复有效授权的空间；过期和退出会锁定保留的修改」按本故事改写
 - `rxdb-admin-template/packages/collaboration/src/client/sync-group.ts`（ADMIN-US-227 新增）—— 结果提示区域接入联网提示
 - `rxdb-admin-template/packages/collaboration/src/client/space-switcher.ts`（ADMIN-US-237 新增）—— 从未进入过的空间那一项的离线呈现
 

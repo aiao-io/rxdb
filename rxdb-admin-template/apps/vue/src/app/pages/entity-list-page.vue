@@ -96,7 +96,7 @@ onUnmounted(() => {
       data-testid="space-entity-readonly"
       >{{ t('space.entityReadonly', { role: t(`collaboration.${roleLabel(readonly)}`) }) }}</p
     ><EntityList
-      :key="`${namespace}/${name}`"
+      :key="`${namespace}/${name}?${initialFilter ?? ''}`"
       :namespace="namespace"
       :name="name"
       :initial-filter="initialFilter"

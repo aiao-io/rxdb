@@ -1,6 +1,6 @@
 import type { DataRow, Records, SchemaManifest, Value } from '../model.js';
 import { schemaModel, type EntityModel, type SchemaModel } from '../schema.js';
-import { badge, element } from './elements.js';
+import { badge, element, userElement } from './elements.js';
 import { displayValue, entityText, fieldText } from './labels.js';
 import { tx } from './translate.js';
 
@@ -66,10 +66,10 @@ function entityTable(
   for (const [id, row] of rows) {
     const line = element('tr');
     line.dataset['recordId'] = id;
-    const name = element('td', titleOf(entityModel, id, row), 'font-medium');
+    const name = userElement('td', titleOf(entityModel, id, row), 'font-medium');
     name.title = id;
     line.append(name);
-    for (const field of fields) line.append(element('td', cellText(schema, records, entity, field, row.fields[field])));
+    for (const field of fields) line.append(userElement('td', cellText(schema, records, entity, field, row.fields[field])));
     body.append(line);
   }
   table.append(head, body);
