@@ -295,14 +295,18 @@ test.describe('打包产物的本地文件存储', () => {
         await openStoragePage(page);
         await page.getByTestId('storage-generate-name').fill('big.bin');
         await page.getByTestId('storage-generate-size').fill('60');
-        await page.getByTestId('storage-generate-upload').click();
-
-        await expect
-          .poll(() => temporaryFiles(userDataDir).filter(path => statSync(path).size >= 8 * BYTES_PER_MIB).length, {
-            timeout: 180000,
-            message: '临时文件始终没写到 8 MiB，无法确认杀在传输途中'
-          })
-          .toBeGreaterThan(0);
+        await Promise.all([
+          expect
+            .poll(
+              () =>
+                temporaryFiles(userDataDir).some(
+                  path => (statSync(path, { throwIfNoEntry: false })?.size ?? 0) >= 8 * BYTES_PER_MIB
+                ),
+              { intervals: [5], timeout: 180000, message: '临时文件始终没写到 8 MiB，无法确认杀在传输途中' }
+            )
+            .toBe(true),
+          page.getByTestId('storage-generate-upload').click()
+        ]);
       } finally {
         await killProcessTree(killed);
       }
