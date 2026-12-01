@@ -65,6 +65,8 @@
 
 [ADESK-US-210 远程应用仿真与调度](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md) 已进入 Backlog，归入 [ADESK-EPIC-006](epics/ADESK-EPIC-006.md)。范围先覆盖远程目标和会话、操作与结果回传、Claude 工具、远程 Finder、远程网络应用、任务调度、断线恢复和权限审计。该故事是产品未来扩大使用范围的立项入口，当前浏览器版和 PWA 不提供远程执行能力。
 
+同一 Epic 下新立项 [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)（连接远程目标上的 agent 网关，聊天式界面与实时状态）与 [ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)（git 同步之外的未提交 overlay 同步）。两者都先经阶段 A 在本机端到端验证，再接入远程目标；排序上 213 先于 214，214 的阶段 C 依赖 Aiao Code 侧 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的回显注入。可行性研究见 [远程编码客户端可行性研究](plans/remote-coding-client-feasibility.md)。
+
 ## 扩大使用范围的条件
 
 扩大使用范围前，仍需完整文件工作流、备份恢复、保存失败与配额边界、明确的浏览器支持矩阵、升级与回滚边界。TextEdit 文档工作流、Finder 文件管理、完整备份和存储故障恢复已由 ADESK-US-109～111 完成；后续应用目录和运行能力按自动完成计划逐项立项和验收，原方向见[后续方向](future-requirements.md)。

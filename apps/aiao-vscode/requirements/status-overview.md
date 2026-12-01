@@ -21,6 +21,12 @@
 | [US-407 首次进入欢迎视图](stories/US-407-first-run-welcome-open-folder.md)           | 内核与用例已实现：folder-import + mount 欢迎视图（打开文件夹 / 最近项目 / 初始化 Demo），543 用例全绿；待浏览器手动验收与评审。                                                                                                                                                                                                                                                                                                                                                                |
 | [US-409 浏览器运行时切换与对比](stories/US-409-browser-runtime-comparison.md)        | 调研完成（[对比](stories/US-409-runtime-research.md)）；阶段 A 完成：运行时适配接口、「运行方式」切换与 `verify-runtimes` 基线（esbuild-wasm / WebContainer 四模板）；阶段 B 完成：vivari 经独立源宿主接入，vanilla / react / vue 运行到服务页 8～9 秒、终端断言 11 项全过，Angular 在安装忽略锁文件后跑通（运行到服务页 41.2 秒）；阶段 C 完成：Nodepod 接入（仅内部评估），运行到服务页 5～7 秒、终端断言 11 项全过，Angular 卡在它报告的 Node 版本。下一步阶段 D：almostnode、burrow 冒烟。 |
 
+## 待开发（1 条）
+
+| Story                                                         | 剩余范围                                                                                                                                                                     |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [US-413 远程代码变更回显](stories/US-413-remote-code-echo.md) | 远程 Claude Code 的代码变更实时注入文件树与编辑器（经远程宿主页 MessagePort 通道 + `applyExternalFiles`），未保存缓冲保留与冲突裁决；配套桌面侧 ADESK-US-213/214，尚未开始。 |
+
 ## 阶段与验收
 
 US-404 的 A（运行与持久化探针）/ B（文件工作区与应用接入）/ C（可恢复与可退出）三阶段 AC 均已通过；
