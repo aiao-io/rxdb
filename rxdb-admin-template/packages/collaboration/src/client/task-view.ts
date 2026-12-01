@@ -31,7 +31,7 @@ export function taskView(controller: TaskViewController, perform: Perform, pr: T
   view.dataset['testid'] = 'branch-actions';
   view.append(actions(controller, perform, pr));
   if (controller.unsavedInput) view.append(unsavedLine());
-  if (task.restoring) view.append(alert('工作树来自历史版本的恢复，同步后形成新的提交', 'info'));
+  if (task.restoring) view.append(alert('修改来自历史版本的恢复，推送后形成新的版本', 'info'));
   return view;
 }
 
@@ -57,7 +57,7 @@ function actions(controller: TaskViewController, perform: Perform, pr: TaskPrAct
     bar.append(button('查看变更请求', () => pr.showPr!(target), false, { icon: 'git-pull-request' }));
   } else if (pr.createPr) bar.append(button('创建变更请求…', pr.createPr, false, { icon: 'git-pull-request' }));
   bar.append(
-    button('另存为新任务…', () => openFork(controller, perform), !controller.online, {
+    button('另存为新分支…', () => openFork(controller, perform), !controller.online, {
       tone: 'ghost',
       icon: 'git-fork'
     })
@@ -73,9 +73,9 @@ function openFork(controller: TaskViewController, perform: Perform): void {
   const { dialog, box, close } = modal('另存为新分支', {
     icon: 'git-fork',
     description:
-      '已保存的改动先形成提交，再另存为一个新任务；原任务与它的 PR 保持原来的远端版本，之后可以拉取远端版本跟随。'
+      '已保存的修改先存成版本，再另存为一条新分支；原分支与它的变更请求保持原来的云端版本，之后可以拉取跟随。'
   });
-  const name = input('另存任务名称', tx('{v0}（分叉）', { v0: task.name }), 'text', { size: 'md' });
+  const name = input('新分支名称', tx('{v0}（分叉）', { v0: task.name }), 'text', { size: 'md' });
   box.append(
     name.wrapper,
     modalActions(
@@ -98,7 +98,7 @@ function openFork(controller: TaskViewController, perform: Perform): void {
 function confirmDiscard(controller: TaskViewController, perform: Perform): void {
   const { dialog, box, close } = modal('放弃修改', {
     icon: 'undo-2',
-    description: '已保存未提交的改动会全部撤回，列表与表单回到任务上次提交的版本；已形成的提交不受影响。'
+    description: '还没存成版本的修改会全部撤回，列表与表单回到这条分支上次存成的版本；已存成的版本不受影响。'
   });
   box.append(
     modalActions(

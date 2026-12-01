@@ -26,7 +26,7 @@ export function teamPicker(controller: CollaborationController, actions: TeamPic
   const intro = element('div', '', 'space-y-1');
   intro.append(
     element('h2', '选择空间', 'text-xl font-semibold'),
-    element('p', '进入团队后可以浏览共享数据、新建任务并参与数据 PR 审核', 'text-sm text-base-content/70')
+    element('p', '进入空间后可以浏览主干、在分支上修改，并审核变更请求', 'text-sm text-base-content/70')
   );
   view.append(intro);
   if (controller.workspaces.length) {
@@ -36,7 +36,7 @@ export function teamPicker(controller: CollaborationController, actions: TeamPic
   }
   if (controller.offlineDrafts.length) view.append(offlineTasks(controller.offlineDrafts, actions));
   if (!controller.workspaces.length && !controller.offlineDrafts.length)
-    view.append(emptyState('inbox', '暂无可访问团队，请接受邀请。登录不会自动成为管理员。'));
+    view.append(emptyState('inbox', '暂无可访问的空间，请接受邀请。登录不会自动成为管理员。'));
   if (controller.online) view.append(invitationCard(actions));
   return view;
 }
@@ -66,14 +66,14 @@ function teamCard(workspace: WorkspaceEntry, actions: TeamPickerActions): HTMLLI
  * @param actions 打开离线任务的动作
  */
 export function offlineTasks(entries: readonly TaskEntry[], actions: TeamPickerActions): HTMLElement {
-  const view = section('离线可继续的任务', {
+  const view = section('离线可继续的分支', {
     icon: 'cloud-off',
-    description: '离线时只能打开上次在线验证过、仍然解锁的本机任务；联网后才能同步与审核'
+    description: '离线时只能打开上次在线验证过、仍然解锁的本机分支；联网后才能推送与审核'
   });
   const list = element('div', '', 'flex flex-wrap gap-2');
   for (const entry of entries)
     list.append(
-      button(tx('离线任务：{v0}', { v0: entry.name }), () => actions.openOffline(entry), false, {
+      button(tx('离线分支：{v0}', { v0: entry.name }), () => actions.openOffline(entry), false, {
         icon: 'git-branch',
         literal: true
       })
@@ -88,7 +88,7 @@ function invitationForm(actions: TeamPickerActions): HTMLElement {
   const carried = carriesInvitation(location.href);
   if (carried) form.append(alert('已从当前地址读取邀请链接，确认后点「接受邀请」', 'info'));
   const link = input('邀请链接', carried ? location.href : '', 'text', {
-    placeholder: '粘贴管理员发来的邀请链接'
+    placeholder: '粘贴空间管理员发来的邀请链接'
   });
   // 切换器的「接受邀请…」导航到空间列表页后把焦点放到这里（ADMIN-US-237）
   link.control.dataset['testid'] = invitationInputTestId;
@@ -107,7 +107,7 @@ function invitationForm(actions: TeamPickerActions): HTMLElement {
 function invitationCard(actions: TeamPickerActions): HTMLElement {
   const card = section('接受空间邀请', {
     icon: 'user-plus',
-    description: '邀请链接由团队管理员创建，只对受邀邮箱有效；接受后即进入该团队'
+    description: '邀请链接由空间管理员创建，只对受邀邮箱有效；接受后即进入该空间'
   });
   card.append(invitationForm(actions));
   return card;

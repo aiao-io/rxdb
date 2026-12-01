@@ -55,7 +55,7 @@ describe('选择空间', () => {
   });
   it('没有团队也没有离线任务时说明要先接受邀请', () => {
     const { view } = setup({ workspaces: [] });
-    expect(view.textContent).toContain('暂无可访问团队，请接受邀请。登录不会自动成为管理员。');
+    expect(view.textContent).toContain('暂无可访问的空间，请接受邀请。登录不会自动成为管理员。');
   });
   it('离线冷启动时列出可继续的本机任务，点击打开', async () => {
     const { view, actions, button } = setup({
@@ -63,7 +63,7 @@ describe('选择空间', () => {
       workspaces: [],
       offlineDrafts: [offline as unknown as TaskEntry]
     });
-    button(view, '离线任务：离线保留').click();
+    button(view, '离线分支：离线保留').click();
     await vi.waitFor(() => expect(actions.openOffline).toHaveBeenCalledWith(offline));
     // 离线时不能接受邀请
     expect(view.querySelector('input[aria-label="邀请链接"]')).toBeNull();

@@ -94,7 +94,7 @@ describe('pending form inputs across asynchronous refresh', () => {
     const host = document.createElement('div');
     const state = new FormDrafts(host);
     host.addEventListener('input', state.remember);
-    const name = input('另存任务名称', 'Default');
+    const name = input('新分支名称', 'Default');
     const grant = checkbox('查看', false);
     host.append(name.wrapper, grant.wrapper);
     state.restore('alice/task');
@@ -102,13 +102,13 @@ describe('pending form inputs across asynchronous refresh', () => {
     name.control.dispatchEvent(new Event('input', { bubbles: true }));
     grant.control.checked = true;
     grant.control.dispatchEvent(new Event('input', { bubbles: true }));
-    const fresh = input('另存任务名称', 'Default');
+    const fresh = input('新分支名称', 'Default');
     const freshGrant = checkbox('查看', false);
     host.replaceChildren(fresh.wrapper, freshGrant.wrapper);
     state.restore('alice/task');
     expect(fresh.control.value).toBe('Keep my name');
     expect(freshGrant.control.checked).toBe(true);
-    const other = input('另存任务名称', 'Other task');
+    const other = input('新分支名称', 'Other task');
     host.replaceChildren(other.wrapper);
     state.restore('bob/task');
     expect(other.control.value).toBe('Other task');
@@ -136,7 +136,7 @@ describe('pending form inputs across asynchronous refresh', () => {
     );
     expect(input('名称').control.getAttribute('aria-label')).toBe('translated:名称:');
     expect(section('团队空间').textContent).toBe('translated:团队空间:');
-    expect(tx('任务：{v0}', { v0: 'User task' })).toBe('translated:任务：{v0}:User task');
+    expect(tx('离线分支：{v0}', { v0: 'User task' })).toBe('translated:离线分支：{v0}:User task');
     expect(element('h3', '保存全部', '', true).textContent).toBe('保存全部');
     expect(element('td', '保存全部').textContent).toBe('保存全部');
     expect(valueText(null)).toBe('translated:（空）:');
@@ -144,7 +144,7 @@ describe('pending form inputs across asynchronous refresh', () => {
     expect(valueText({ price: 1 })).toBe('{"price":1}');
     expect(valueText(42)).toBe('42');
     useTranslation(undefined);
-    expect(tx('任务：{v0}', { v0: 'Local' })).toBe('任务：Local');
+    expect(tx('离线分支：{v0}', { v0: 'Local' })).toBe('离线分支：Local');
     let done: () => void = () => undefined;
     const control = button(
       '保存全部',

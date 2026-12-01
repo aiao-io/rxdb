@@ -207,12 +207,9 @@ export const collaborationEnglish: Record<string, string> = {
   费用: 'Cost',
   日期: 'Date',
   所属资产: 'Asset',
-  '任务：{v0}': 'Task: {v0}',
   空: 'Empty',
   有: 'Yes',
   无: 'No',
-  同步: 'Sync',
-  另存任务名称: 'New task name',
   '{v0}（分叉）': '{v0} (fork)',
   另存为新分支: 'Save as new branch',
   类型: 'Type',
@@ -428,9 +425,6 @@ export const collaborationEnglish: Record<string, string> = {
   发送验证码: 'Send code',
   登录: 'Sign in',
   选择空间: 'Select space',
-  '离线任务：{v0}': 'Offline task: {v0}',
-  '暂无可访问团队，请接受邀请。登录不会自动成为管理员。':
-    'No teams available. Accept an invitation to join a team. Signing in does not grant administrator access.',
   接受空间邀请: 'Accept space invitation',
   邀请链接: 'Invitation link',
   接受邀请: 'Accept invitation',
@@ -441,6 +435,25 @@ export const collaborationEnglish: Record<string, string> = {
   '打开分支：{v0}': 'Open branch: {v0}',
   名称不能为空: 'The name cannot be empty',
   主干: 'Main',
+  '进入空间后可以浏览主干、在分支上修改，并审核变更请求':
+    'After entering a space you can browse Main, change data on a branch and review change requests',
+  离线可继续的分支: 'Branches you can continue offline',
+  '离线分支：{v0}': 'Offline branch: {v0}',
+  '离线时只能打开上次在线验证过、仍然解锁的本机分支；联网后才能推送与审核':
+    'Offline you can only open local branches that were verified online and are still unlocked; push and review need a connection',
+  '邀请链接由空间管理员创建，只对受邀邮箱有效；接受后即进入该空间':
+    'Invitation links are created by space admins and only work for the invited email; accepting takes you into the space',
+  '暂无可访问的空间，请接受邀请。登录不会自动成为管理员。':
+    'No accessible spaces yet. Accept an invitation; signing in does not make you an admin.',
+  粘贴空间管理员发来的邀请链接: 'Paste the invitation link from a space admin',
+  '修改来自历史版本的恢复，推送后形成新的版本':
+    'These changes come from restoring a past version; pushing creates a new version',
+  '另存为新分支…': 'Save as new branch…',
+  新分支名称: 'New branch name',
+  '已保存的修改先存成版本，再另存为一条新分支；原分支与它的变更请求保持原来的云端版本，之后可以拉取跟随。':
+    'Saved changes are first stored as a version, then saved as a new branch; the original branch and its change request keep their cloud version and can follow it after a pull.',
+  '还没存成版本的修改会全部撤回，列表与表单回到这条分支上次存成的版本；已存成的版本不受影响。':
+    'Changes not yet stored as a version are all reverted; lists and forms return to the last stored version of this branch. Stored versions are not affected.',
   '本机副本需要修复，修改没有丢': 'The local copy needs repair; your changes are not lost',
   离开此空间: 'Leave this space',
   另一个标签页正在拉取: 'Another tab is pulling',
@@ -501,7 +514,6 @@ export const collaborationEnglish: Record<string, string> = {
   '{v0}的修改': 'Changes by {v0}',
   找回的修改: 'Recovered changes',
   '从本机数据导入…': 'Import from local data…',
-  新分支名称: 'New branch name',
   '将 {v0} 条本机记录复制到 {v1} 的新分支': 'Copy {v0} local records into a new branch in {v1}',
   '本机数据保持原样；导入不会推送，也不会改动主干。':
     'Local data stays as it is. Importing does not push or change Main.',
@@ -566,12 +578,7 @@ export const collaborationEnglish: Record<string, string> = {
   '读取空间数据失败，请稍后重试': 'Could not read space data. Try again later',
   先推送或放弃当前修改再恢复: 'Push or discard your current changes before restoring',
   空间库配置不正确: 'The space database is not configured correctly',
-  '工作树来自历史版本的恢复，同步后形成新的提交':
-    'The working tree comes from restoring a past version; syncing creates a new commit',
   '已把历史版本恢复为修改，推送后送审': 'The past version is now changes; push them, then submit for review',
-  '已保存未提交的改动会全部撤回，列表与表单回到任务上次提交的版本；已形成的提交不受影响。':
-    'All saved but uncommitted changes will be reverted and the lists and forms return to the last committed version of the task. Existing commits are kept.',
-  '已同步：本机与远端确认的版本一致': 'Synced: this device matches the version confirmed by the server',
   '已复制到分支，尚未推送': 'Copied into the branch; not pushed yet',
   '已放弃修改，分支回到上一个版本': 'Changes discarded; the branch is back at its last version',
   '所选版本不在这条分支的历史里，无法恢复':
@@ -584,9 +591,7 @@ export const collaborationEnglish: Record<string, string> = {
     'The selected version contains data this app does not recognize and cannot be restored',
   放弃修改: 'Discard changes',
   无法在本机建立分支: 'Could not create the branch on this device',
-  '有已保存未提交的改动（{v0} 项）': 'Saved but uncommitted changes ({v0})',
   先在编辑界面里保存或取消未保存的输入: 'Save or cancel the unsaved input in the editor first',
-  '有已提交未同步的提交（{v0} 个）': 'Committed but unsynced commits ({v0})',
   '本机历史与服务端不一致，无法导入云端版本':
     'The local history does not match the server, so cloud versions cannot be imported',
   确认放弃: 'Discard',
@@ -720,19 +725,8 @@ export const collaborationEnglish: Record<string, string> = {
   暂无记录: 'No records',
   查看变更请求: 'View change request',
   '创建变更请求…': 'Create change request…',
-  '另存为新任务…': 'Save as new task…',
-  '已保存的改动先形成提交，再另存为一个新任务；原任务与它的 PR 保持原来的远端版本，之后可以拉取远端版本跟随。':
-    'Saved changes are committed first and then saved as a new task; the original task and its PR keep their remote version, and you can pull the remote version later to follow it.',
-  '进入团队后可以浏览共享数据、新建任务并参与数据 PR 审核':
-    'Inside a team you can browse shared data, create tasks and review data PRs',
-  离线可继续的任务: 'Tasks available offline',
-  '离线时只能打开上次在线验证过、仍然解锁的本机任务；联网后才能同步与审核':
-    'Offline you can only open local tasks verified online last time and still unlocked; sync and review need a connection',
   '已从当前地址读取邀请链接，确认后点「接受邀请」':
     'The invitation link was read from the current address. Check it and click Accept invitation',
-  粘贴管理员发来的邀请链接: 'Paste the invitation link from your team admin',
-  '邀请链接由团队管理员创建，只对受邀邮箱有效；接受后即进入该团队':
-    'Invitation links are created by team admins and only work for the invited email; accepting takes you into the team',
   我的分支: 'My branches',
   '例如：采购电脑': 'e.g. Buy laptops',
   只读: 'Read-only',

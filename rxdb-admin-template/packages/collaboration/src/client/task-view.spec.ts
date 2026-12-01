@@ -75,7 +75,7 @@ describe('当前分支的操作条（ADMIN-US-249 起位置与状态在芯片与
   });
   it('来自历史恢复的工作树单独标出，恢复会话期间也能放弃', () => {
     const { texts, buttons } = setup(open({ saved: 1, restoring: true }));
-    expect(texts()).toContain('工作树来自历史版本的恢复，同步后形成新的提交');
+    expect(texts()).toContain('修改来自历史版本的恢复，推送后形成新的版本');
     expect(buttons('放弃修改')).toHaveLength(1);
   });
   it('编辑界面里有未保存的输入时另起一行标出（ADMIN-US-205 AC#5）；没有时不显示', () => {
@@ -104,7 +104,7 @@ describe('任务视图的动作', () => {
     const { buttons, controller } = setup(open({ saved: 1 }));
     buttons('放弃修改')[0].click();
     const dialog = () => document.querySelector('dialog');
-    expect(dialog()?.textContent).toContain('列表与表单回到任务上次提交的版本');
+    expect(dialog()?.textContent).toContain('列表与表单回到这条分支上次存成的版本');
     [...dialog()!.querySelectorAll('button')].find(node => node.textContent === '取消')!.click();
     await vi.waitFor(() => expect(dialog()).toBeNull());
     expect(controller.discardDraft).not.toHaveBeenCalled();
@@ -112,18 +112,18 @@ describe('任务视图的动作', () => {
     [...dialog()!.querySelectorAll('button')].find(node => node.textContent === '确认放弃')!.click();
     await vi.waitFor(() => expect(controller.discardDraft).toHaveBeenCalledTimes(1));
   });
-  it('另存为新任务在对话框里填名称，带上输入的名称另存；离线时不可用', async () => {
+  it('另存为新分支在对话框里填名称，带上输入的名称另存；离线时不可用', async () => {
     const { buttons, controller } = setup(open({ remoteHead: 'c1', localHead: 'c2', unpushed: 1 }));
-    buttons('另存为新任务…')[0].click();
+    buttons('另存为新分支…')[0].click();
     await vi.waitFor(() => expect(document.querySelector('dialog')).not.toBeNull());
     const dialog = document.querySelector('dialog')!;
-    const name = dialog.querySelector<HTMLInputElement>('input[aria-label="另存任务名称"]')!;
+    const name = dialog.querySelector<HTMLInputElement>('input[aria-label="新分支名称"]')!;
     expect(name.value).toBe('采购（分叉）');
     name.value = '保留本机';
     [...dialog.querySelectorAll('button')].find(node => node.textContent === '另存为新分支')!.click();
     await vi.waitFor(() => expect(controller.fork).toHaveBeenCalledWith('保留本机'));
     expect(document.querySelector('dialog')).toBeNull();
-    expect(setup(open(), { online: false }).buttons('另存为新任务…')[0].disabled).toBe(true);
+    expect(setup(open(), { online: false }).buttons('另存为新分支…')[0].disabled).toBe(true);
   });
   it('挂载方给出创建入口时显示「创建 PR…」；任务已有进行中的 PR 时改为「查看 PR」；都不给时两者都没有', async () => {
     const createPr = vi.fn();
