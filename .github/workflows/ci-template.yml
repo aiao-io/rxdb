@@ -836,6 +836,9 @@ jobs:
       matrix: ${{ fromJSON(needs.setup.outputs.e2e_matrix) }}
     env:
       NX_NO_CLOUD: ${{ needs.setup.outputs.nx_no_cloud }}
+      # admin-collaboration 的 browser-server 在标准栈模式下需要显式 URL（supabase action
+      # 起的栈没有隔离 test-env 的状态文件），其余条目不读这个变量、留空无影响。
+      ADMIN_E2E_SUPABASE_URL: ${{ matrix.project == 'admin-collaboration' && 'http://localhost:54331' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
