@@ -15,6 +15,7 @@ import {
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
 import { findWorkbenchEntity } from '../entities/entity-registry';
+import { AssetCategoryCreateComponent } from './asset-category-create';
 
 /**
  * 实体列表页：路由参数命名的实体经 rxdb-model 的实体列表渲染，未注册或不可见的实体给出失败态。
@@ -28,7 +29,7 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
 @Component({
   selector: 'app-entity-list-page',
   host: { style: 'display: contents' },
-  imports: [EntityListComponent],
+  imports: [AssetCategoryCreateComponent, EntityListComponent],
   template: ` @if (found()) {
       <div class="page-host" [attr.data-unsaved-input]="inSpace() && dirty() ? 'true' : null">
         @switch (records().kind) {
@@ -64,6 +65,12 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
             {{ t('space.entityReadonly', { role: t('collaboration.' + roleLabel(role)) }) }}
           </p>
         }
+        <ng-template #categoryAction let-field="field" let-select="select">
+          @if (field.field === 'categoryId') {
+            <app-asset-category-create [select]="select" />
+          }
+        </ng-template>
+        @let relationFieldAction = namespace() === 'assets' && name() === 'Asset' ? categoryAction : undefined;
         @if (inSpace()) {
           @for (entity of [key()]; track entity) {
             <rxdb-entity-list
@@ -71,6 +78,7 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
               [initialFilter]="initialFilter()"
               [name]="name()"
               [namespace]="namespace()"
+              [relationFieldAction]="relationFieldAction"
               (dirtyChange)="report($event)"
             />
           }
@@ -80,6 +88,7 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
             [initialFilter]="initialFilter()"
             [name]="name()"
             [namespace]="namespace()"
+            [relationFieldAction]="relationFieldAction"
           />
         }
       </div>

@@ -32,6 +32,7 @@ import {
   type ListViewState,
   type ModelInfo,
   type RelatedEntityProvider,
+  type RelationFieldActionContext,
   type RowMoveEvent,
   type ValidationResult
 } from '@aiao/rxdb-model';
@@ -472,6 +473,9 @@ export class EntityListComponent implements OnDestroy {
    */
   readonly dirtyChange = output<boolean>();
 
+  /** 渲染新建表单中可编辑关联字段的扩展操作。 */
+  readonly relationFieldAction = input<TemplateRef<RelationFieldActionContext>>();
+
   // ── Reactive state ────────────────────────────────────────────────────
   readonly filterQuery: WritableSignal<FilterQuery> = linkedSignal(() => {
     this.namespace();
@@ -806,25 +810,19 @@ export class EntityListComponent implements OnDestroy {
     const meta = getEntityMetadata(cls);
     const relatedEntityProvider = this.#makeRelatedEntityProvider(this.draftParentEntity());
 
-    const { EntityDetailComponent } = await import('../entity-detail/entity-detail');
+    const { openEntityCreateDialog } = await import('../entity-detail/entity-detail');
     // 懒加载 chunk 期间组件可能已被销毁（如测试 teardown），销毁后不再打开对话框
     if (this.#destroyRef.destroyed) return;
 
-    const dialogRef = this.#dialog.open(EntityDetailComponent, {
-      width: 'min(720px, calc(100vw - 1rem))',
-      minWidth: 'min(400px, calc(100vw - 1rem))',
-      maxHeight: 'calc(100dvh - 1rem)',
-      panelClass: 'entity-detail-dialog',
-      data: {
-        metadata: meta,
-        formFields: fields,
-        formData: {},
-        formMode: 'create' as const,
-        relatedEntityProvider,
-        fixedFormData: this.fixedFormData(),
-        delegateSave: !!this.draftParentEntity(),
-        creationChain: this.creationChain()
-      } satisfies EntityDetailDialogData
+    const dialogRef = openEntityCreateDialog(this.#dialog, {
+      metadata: meta,
+      formFields: fields,
+      formData: {},
+      relatedEntityProvider,
+      relationFieldAction: this.relationFieldAction(),
+      fixedFormData: this.fixedFormData(),
+      delegateSave: !!this.draftParentEntity(),
+      creationChain: this.creationChain()
     });
 
     dialogRef.componentInstance!.formSubmitted.subscribe((result: EntityFormData) => {

@@ -54,6 +54,7 @@ import {
   type FormFieldConfig,
   type ModelInfo,
   type RelatedEntityProvider,
+  type RelationFieldActionContext,
   type RowMoveEvent,
   type ValidationResult
 } from '@aiao/rxdb-model';
@@ -65,6 +66,7 @@ import { of, type Observable, type ObservedValueOf } from 'rxjs';
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue';
 import DialogPortal from '../entity-dialog/DialogPortal.vue';
 import EntityDialog from '../entity-dialog/EntityDialog.vue';
+import EntityCreateDialog from '../entity-detail/EntityCreateDialog.vue';
 import EntityDetail from '../entity-detail/EntityDetail.vue';
 import type { EntityDetailDialogData } from '../entity-detail/entity-detail-types';
 import ListViewSettings from './ListViewSettings.vue';
@@ -575,6 +577,10 @@ const createFormFieldConfigs = computed<FormFieldConfig[]>(() => {
 // ── 对话框状态（CDK Dialog 的包内替代：DialogPortal 渲染 + v-if 开关） ──
 
 // shallowRef：对话框数据含 EntityMetadata（不可配置 Map 属性），深响应式会破坏核心契约
+defineSlots<{
+  relationFieldAction?(context: RelationFieldActionContext): unknown;
+}>();
+
 const createDialogData = shallowRef<EntityDetailDialogData | null>(null);
 const viewDialogData = shallowRef<EntityDetailDialogData | null>(null);
 const m2mDialogOpen = ref(false);
@@ -1419,20 +1425,23 @@ defineExpose({
     </div>
 
     <!-- 新增（create）详情对话框 -->
-    <DialogPortal
+    <EntityCreateDialog
       v-if="createDialogData"
-      max-height="calc(100dvh - 1rem)"
-      min-width="min(400px, calc(100vw - 1rem))"
-      panel-class="entity-detail-dialog"
-      width="min(720px, calc(100vw - 1rem))"
+      :data="createDialogData"
       @closed="onCreateDialogClosed"
+      @dirty-change="(dirty: boolean) => dirtyTracker.setSource('create', dirty)"
+      @form-submitted="onCreateFormSubmitted"
     >
-      <EntityDetail
-        v-bind="createDialogData"
-        @dirty-change="(dirty: boolean) => dirtyTracker.setSource('create', dirty)"
-        @form-submitted="onCreateFormSubmitted"
-      />
-    </DialogPortal>
+      <template
+        v-if="$slots.relationFieldAction"
+        #relationFieldAction="context"
+      >
+        <slot
+          name="relationFieldAction"
+          v-bind="context"
+        />
+      </template>
+    </EntityCreateDialog>
 
     <!-- 查看（edit）详情对话框 -->
     <DialogPortal

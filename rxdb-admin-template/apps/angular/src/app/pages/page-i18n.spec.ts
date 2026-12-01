@@ -1,8 +1,16 @@
 import type { EntityType } from '@aiao/rxdb';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { provideI18n } from '@aiao/rxdb-i18n-angular';
+import type { FilterQuery, RelationFieldActionContext } from '@aiao/rxdb-model';
 import type { SearchResult, SearchState } from '@aiao/rxdb-plugin-search';
-import { Component, provideZonelessChangeDetection, signal, type Type, type WritableSignal } from '@angular/core';
+import {
+  Component,
+  provideZonelessChangeDetection,
+  signal,
+  type TemplateRef,
+  type Type,
+  type WritableSignal
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, type Routes } from '@angular/router';
@@ -45,6 +53,9 @@ vi.mock('@aiao/rxdb-model-angular', async () => {
   class EntityListComponent {
     @input() name = '';
     @input() namespace = '';
+    @input() fixedQuery?: FilterQuery;
+    @input() initialFilter?: string;
+    @input() relationFieldAction?: TemplateRef<RelationFieldActionContext>;
   }
   return { EntityListComponent };
 });

@@ -1,4 +1,5 @@
 import { useI18n } from '@aiao/rxdb-i18n-react';
+import type { RelationFieldActionContext } from '@aiao/rxdb-model';
 import { EntityList } from '@aiao/rxdb-model-react';
 import { useRxDB } from '@aiao/rxdb-react';
 import {
@@ -14,6 +15,10 @@ import {
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { findWorkbenchEntity } from '../entities/entity-registry';
+import { AssetCategoryCreate } from './asset-category-create';
+
+const renderAssetCategoryAction = ({ field, select }: RelationFieldActionContext) =>
+  field.field === 'categoryId' ? <AssetCategoryCreate select={select} /> : null;
 
 /**
  * 实体列表页：路由参数命名的实体经 rxdb-model 的 `EntityList` 渲染，
@@ -97,6 +102,7 @@ export default function EntityListPage() {
         initialFilter={initialFilter}
         fixedQuery={records.kind === 'list' ? records.filter : undefined}
         onDirtyChange={inSpace ? setDirty : undefined}
+        relationFieldAction={namespace === 'assets' && name === 'Asset' ? renderAssetCategoryAction : undefined}
       />
     </div>
   );

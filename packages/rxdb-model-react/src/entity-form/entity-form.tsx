@@ -19,9 +19,10 @@ import {
   type FormMode,
   type FormValidationResult,
   type RelatedEntityItem,
-  type RelatedEntityProvider
+  type RelatedEntityProvider,
+  type RelationFieldActionContext
 } from '@aiao/rxdb-model';
-import { useId, useMemo, type JSX } from 'react';
+import { useId, useMemo, type JSX, type ReactNode } from 'react';
 import { useEntityForm } from './headless.js';
 
 /** {@link EntityForm} 的 props。 */
@@ -41,6 +42,8 @@ export interface EntityFormProps {
    * （`EntityList` 随关联列表资源的每次发射换新）。
    */
   relatedEntityProvider?: RelatedEntityProvider;
+  /** 渲染可编辑关联字段的扩展操作。 */
+  relationFieldAction?: (context: RelationFieldActionContext) => ReactNode;
   /** 是否渲染保存 / 取消按钮，缺省 `true`。 */
   showActions?: boolean;
   /** 字段值变更。 */
@@ -167,6 +170,7 @@ export function EntityForm({
   fieldErrors,
   mode = 'view',
   relatedEntityProvider,
+  relationFieldAction,
   showActions = true,
   onFieldChanged,
   onFormSubmitted,
@@ -437,19 +441,22 @@ export function EntityForm({
         const relatedItems = relatedItemsMap.get(field.field) ?? [];
         return (
           <>
-            <select
-              {...errorAttributes}
-              className='select'
-              value={(formData[field.field] as string) ?? ''}
-              onChange={event => onFieldChange(field, event.target.value)}
-            >
-              <option value=''>{t('text.98057319c7')}</option>
-              {relatedItems.map(item => (
-                <option key={item.id} value={item.id}>
-                  {item.displayName}
-                </option>
-              ))}
-            </select>
+            <div className='flex items-center gap-2'>
+              <select
+                {...errorAttributes}
+                className='select min-w-0 flex-1'
+                value={(formData[field.field] as string) ?? ''}
+                onChange={event => onFieldChange(field, event.target.value)}
+              >
+                <option value=''>{t('text.98057319c7')}</option>
+                {relatedItems.map(item => (
+                  <option key={item.id} value={item.id}>
+                    {item.displayName}
+                  </option>
+                ))}
+              </select>
+              {relationFieldAction?.({ field, select: id => onFieldChange(field, id) })}
+            </div>
             {relatedItems.length === 0 && (
               <span className='text-warning text-xs' data-testid='relation-empty-hint'>
                 {t('text.5366e25b36', { p0: field.displayName })}
@@ -516,6 +523,7 @@ export function EntityForm({
     <form
       className='grid grid-cols-1 gap-4 md:grid-cols-2'
       onSubmit={event => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onSubmit();
       }}

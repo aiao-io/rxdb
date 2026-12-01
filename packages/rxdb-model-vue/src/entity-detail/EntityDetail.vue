@@ -23,7 +23,8 @@ import type {
   FormFieldConfig,
   FormMode,
   FormValidationResult,
-  RelatedEntityProvider
+  RelatedEntityProvider,
+  RelationFieldActionContext
 } from '@aiao/rxdb-model';
 import {
   buildDetailTabs,
@@ -93,6 +94,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   /** 表单提交（create / 无实例透传路径） */
   formSubmitted: [data: EntityFormData];
+  /** 新记录实际保存成功后，返回记录 ID。 */
+  formCreated: [id: string];
   /** 表单取消 */
   formCancelled: [];
   /** 字段变更 */
@@ -317,6 +320,10 @@ const formDataValue = computed<EntityFormData>(() => {
 const displayedFormErrors = computed(() =>
   formErrors.value ? refreshFormValidationResult(formErrors.value, formFieldsValue.value, modelI18n) : null
 );
+defineSlots<{
+  relationFieldAction?(context: RelationFieldActionContext): unknown;
+}>();
+
 const relatedEntityProviderValue = computed<RelatedEntityProvider | undefined>(() => props.relatedEntityProvider);
 
 // 公开访问器 - 优先级：直接 props > 路由推导
@@ -483,6 +490,7 @@ const onSave = (): void => {
         draftEntity.value = null;
         draftDatabase = undefined;
         dirtyTracker.reset();
+        emit('formCreated', String(draft.id));
         dialogContext?.close('saved');
       })
       .catch(e => {
@@ -620,7 +628,17 @@ defineExpose({
               @form-cancelled="onFormCancelled"
               @form-submitted="onFormSubmitted"
               @validation-errors="onValidationErrors"
-            />
+            >
+              <template
+                v-if="$slots.relationFieldAction"
+                #relationFieldAction="context"
+              >
+                <slot
+                  name="relationFieldAction"
+                  v-bind="context"
+                />
+              </template>
+            </EntityForm>
             <EntityList
               v-if="tab.type === 'table' && rxdb"
               :key="relationListKey"

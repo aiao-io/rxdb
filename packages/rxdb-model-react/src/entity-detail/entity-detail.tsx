@@ -49,9 +49,9 @@ import {
   useState,
   type JSX
 } from 'react';
-import { DialogContext } from '../dialog/dialog';
+import { Dialog, DialogContext } from '../dialog/dialog';
 import { EntityDialog } from '../entity-dialog/entity-dialog';
-import { EntityForm } from '../entity-form/entity-form';
+import { EntityForm, type EntityFormProps } from '../entity-form/entity-form';
 import { EntityList, type EntityInstance } from '../entity-list/entity-list';
 import './entity-detail.css';
 
@@ -107,6 +107,8 @@ export interface EntityDetailDialogData {
   editChain?: string[];
   /** 关系字段下拉的候选来源；候选变化时传入新的 provider 才会重算（见 `EntityForm` 同名 prop） */
   relatedEntityProvider?: RelatedEntityProvider;
+  /** 渲染可编辑关联字段的扩展操作。 */
+  relationFieldAction?: EntityFormProps['relationFieldAction'];
   /** 预填充的外键数据（不可编辑），用于级联新增场景 */
   fixedFormData?: EntityFormData;
   /** 委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理 */
@@ -123,6 +125,8 @@ export interface EntityDetailProps extends Partial<EntityDetailDialogData> {
   name?: string;
   /** 表单提交。 */
   onFormSubmitted?: (data: EntityFormData) => void;
+  /** 新记录实际保存成功后，返回记录 ID。 */
+  onFormCreated?: (id: string) => void;
   /** 表单取消。 */
   onFormCancelled?: () => void;
   /** 字段变更。 */
@@ -153,11 +157,13 @@ export function EntityDetail({
   formData,
   formMode,
   relatedEntityProvider,
+  relationFieldAction,
   fixedFormData,
   delegateSave,
   creationChain,
   editChain,
   onFormSubmitted,
+  onFormCreated,
   onFormCancelled,
   onFieldChanged,
   onValidationErrors,
@@ -566,6 +572,7 @@ export function EntityDetail({
           if (!isCurrent()) return;
           setDraftSession(null);
           dirtyTracker.reset();
+          onFormCreated?.(String(draftEntity.id));
           dialog?.close('saved');
         })
         .catch(error => {
@@ -586,6 +593,7 @@ export function EntityDetail({
     dialog,
     dirtyTracker,
     onFormSubmitted,
+    onFormCreated,
     handleValidationErrors,
     saveErrorMessage,
     modelI18n
@@ -663,6 +671,7 @@ export function EntityDetail({
                     fields={formFieldsValue}
                     mode={formModeValue}
                     relatedEntityProvider={relatedEntityProvider}
+                    relationFieldAction={relationFieldAction}
                     showActions={!isCreateMode && !isEditPending}
                     onFieldChanged={handleFieldChanged}
                     onFormCancelled={handleFormCancelled}
@@ -723,5 +732,27 @@ export function EntityDetail({
         )}
       </EntityDialog>
     </div>
+  );
+}
+
+/** 实体新建弹窗的输入与关闭事件。 */
+export interface EntityCreateDialogProps extends Omit<EntityDetailProps, 'formMode'> {
+  /** 弹窗关闭时通知宿主，已保存时结果为 `'saved'`。 */
+  onClose: (result?: unknown) => void;
+}
+
+/** 打开标准实体新建表单，可在已有实体弹窗里继续使用。 */
+export function EntityCreateDialog({ onClose, ...detail }: EntityCreateDialogProps): JSX.Element {
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      width='min(720px, calc(100vw - 1rem))'
+      minWidth='min(400px, calc(100vw - 1rem))'
+      maxHeight='calc(100dvh - 1rem)'
+      className='entity-detail-dialog'
+    >
+      <EntityDetail {...detail} formMode='create' />
+    </Dialog>
   );
 }

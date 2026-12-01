@@ -64,7 +64,7 @@ import { Funnel, Redo2, Undo2, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { of, type ObservedValueOf } from 'rxjs';
 import { Dialog } from '../dialog/dialog';
-import { EntityDetail, type EntityDetailDialogData } from '../entity-detail/entity-detail';
+import { EntityCreateDialog, EntityDetail, type EntityDetailDialogData } from '../entity-detail/entity-detail';
 import { EntityDialog } from '../entity-dialog/entity-dialog';
 import { QueryTable } from '../entity-table/query-table';
 import { QueryBuilder } from '../query-builder/query-builder/query-builder';
@@ -205,6 +205,8 @@ export interface EntityListProps {
    * 宿主据此在离开页面前提示、在同步或切换前拦下，Angular / Vue 端对应 `dirtyChange` 输出与 `dirty-change` 事件。
    */
   onDirtyChange?: (dirty: boolean) => void;
+  /** 渲染新建表单中可编辑关联字段的扩展操作。 */
+  relationFieldAction?: EntityDetailDialogData['relationFieldAction'];
 }
 
 /**
@@ -228,7 +230,8 @@ export function EntityList({
   onViewEntity,
   onSelectionConfirmed,
   onSelectionCancelled,
-  onDirtyChange
+  onDirtyChange,
+  relationFieldAction
 }: EntityListProps): JSX.Element {
   const { t, runtime: modelI18n } = useModelI18n();
 
@@ -1257,8 +1260,10 @@ export function EntityList({
 
       {/* 新建对话框：关闭（保存、取消、Escape、遮罩）即结束这次输入，详情卸载时也会补报 false */}
       {openDialog?.kind === 'create' && (
-        <Dialog
-          open
+        <EntityCreateDialog
+          {...openDialog.data}
+          relatedEntityProvider={createDialogRelatedEntityProvider}
+          relationFieldAction={relationFieldAction}
           onClose={result => {
             setOpenDialog(null);
             dirtyTracker.setSource('create', false);
@@ -1267,22 +1272,13 @@ export function EntityList({
               showSaveToast();
             }
           }}
-          width='min(720px, calc(100vw - 1rem))'
-          minWidth='min(400px, calc(100vw - 1rem))'
-          maxHeight='calc(100dvh - 1rem)'
-          className='entity-detail-dialog'
-        >
-          <EntityDetail
-            {...openDialog.data}
-            relatedEntityProvider={createDialogRelatedEntityProvider}
-            onDirtyChange={dirty => dirtyTracker.setSource('create', dirty)}
-            onFormSubmitted={data => {
-              void handleCreateSubmit(data);
-              setOpenDialog(null);
-              dirtyTracker.setSource('create', false);
-            }}
-          />
-        </Dialog>
+          onDirtyChange={dirty => dirtyTracker.setSource('create', dirty)}
+          onFormSubmitted={data => {
+            void handleCreateSubmit(data);
+            setOpenDialog(null);
+            dirtyTracker.setSource('create', false);
+          }}
+        />
       )}
 
       {/* 编辑（查看）对话框 */}

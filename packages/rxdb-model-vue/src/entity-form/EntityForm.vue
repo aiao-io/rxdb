@@ -19,7 +19,8 @@ import type {
   FormMode,
   FormValidationResult,
   RelatedEntityItem,
-  RelatedEntityProvider
+  RelatedEntityProvider,
+  RelationFieldActionContext
 } from '@aiao/rxdb-model';
 import { computed, useId } from 'vue';
 import { useEntityForm } from './headless';
@@ -91,6 +92,10 @@ const editableFields = computed(() => props.fields.filter(f => !f.hidden));
 const isReadonly = computed(() => props.mode === 'view');
 
 /** 关系字段候选（field → 关联实体条目列表） */
+defineSlots<{
+  relationFieldAction?(context: RelationFieldActionContext): unknown;
+}>();
+
 const relatedItemsMap = computed(() => {
   const provider = props.relatedEntityProvider;
   const map = new Map<string, RelatedEntityItem[]>();
@@ -516,21 +521,28 @@ defineExpose({
           @change="onFieldChange(field, ($event.target as HTMLTextAreaElement).value)"
         />
         <template v-else-if="field.type === 'oneToOne' || field.type === 'manyToOne'">
-          <select
-            v-bind="feedback.get(field.field)?.attributes"
-            class="select"
-            :value="displayInputValue(field)"
-            @change="onFieldChange(field, ($event.target as HTMLSelectElement).value)"
-          >
-            <option value=""> {{ t('text.98057319c7') }} </option>
-            <option
-              v-for="item in relatedItemsMap.get(field.field) ?? []"
-              :key="item.id"
-              :value="item.id"
+          <div class="flex items-center gap-2">
+            <select
+              v-bind="feedback.get(field.field)?.attributes"
+              class="select min-w-0 flex-1"
+              :value="displayInputValue(field)"
+              @change="onFieldChange(field, ($event.target as HTMLSelectElement).value)"
             >
-              {{ item.displayName }}
-            </option>
-          </select>
+              <option value=""> {{ t('text.98057319c7') }} </option>
+              <option
+                v-for="item in relatedItemsMap.get(field.field) ?? []"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.displayName }}
+              </option>
+            </select>
+            <slot
+              name="relationFieldAction"
+              :field="field"
+              :select="(id: string) => onFieldChange(field, id)"
+            />
+          </div>
           <span
             v-if="(relatedItemsMap.get(field.field) ?? []).length === 0"
             class="text-warning text-xs"

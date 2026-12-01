@@ -1,3 +1,15 @@
+<script lang="ts">
+const dialogStack: Array<() => void> = [];
+
+function onDialogKeydown(event: KeyboardEvent): void {
+  if (event.key !== 'Escape') return;
+  const close = dialogStack.at(-1);
+  if (!close) return;
+  event.preventDefault();
+  close();
+}
+</script>
+
 <script lang="ts" setup>
 /**
  * 对话框浮层宿主（`@angular/cdk/dialog` 的包内替代）。
@@ -10,7 +22,7 @@
  *
  * 关闭时 emit `closed` 事件，携带关闭结果（如 `'saved'`）。
  */
-import { onBeforeUnmount, onMounted, provide, type CSSProperties } from 'vue';
+import { onBeforeUnmount, onMounted, provide, useTemplateRef, type CSSProperties } from 'vue';
 import { ENTITY_DIALOG_CONTEXT, type EntityDialogContext } from './dialog-context';
 
 const props = withDefaults(
@@ -36,17 +48,6 @@ const emit = defineEmits<{
   closed: [result?: unknown];
 }>();
 
-/** 打开中的对话框关闭函数栈；Escape 只关最上层（CDK OverlayKeyboardDispatcher 语义）。 */
-const dialogStack: Array<() => void> = [];
-let escapeBound = false;
-const ensureGlobalEscapeListener = (): void => {
-  if (escapeBound || typeof document === 'undefined') return;
-  escapeBound = true;
-  document.addEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Escape') dialogStack.at(-1)?.();
-  });
-};
-
 const close = (result?: unknown): void => {
   emit('closed', result);
 };
@@ -60,20 +61,23 @@ const paneStyle: CSSProperties = {
   maxHeight: props.maxHeight
 };
 
-let stackEntry: (() => void) | undefined;
+const pane = useTemplateRef<HTMLDivElement>('pane');
+let previouslyFocused: HTMLElement | null = null;
 
 onMounted(() => {
-  stackEntry = close;
-  dialogStack.push(stackEntry);
-  ensureGlobalEscapeListener();
+  previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  if (dialogStack.length === 0) document.addEventListener('keydown', onDialogKeydown);
+  dialogStack.push(close);
+  pane.value?.focus();
 });
 
 onBeforeUnmount(() => {
-  if (stackEntry) {
-    const index = dialogStack.indexOf(stackEntry);
-    if (index >= 0) dialogStack.splice(index, 1);
-    stackEntry = undefined;
-  }
+  const index = dialogStack.indexOf(close);
+  if (index < 0) return;
+  const wasTop = index === dialogStack.length - 1;
+  dialogStack.splice(index, 1);
+  if (dialogStack.length === 0) document.removeEventListener('keydown', onDialogKeydown);
+  if (wasTop && previouslyFocused?.isConnected) previouslyFocused.focus();
 });
 </script>
 
@@ -84,11 +88,13 @@ onBeforeUnmount(() => {
       @click.self="close()"
     >
       <div
+        ref="pane"
         class="rxdb-dialog-pane"
         :class="panelClass"
         :style="paneStyle"
         aria-modal="true"
         role="dialog"
+        tabindex="-1"
       >
         <slot />
       </div>

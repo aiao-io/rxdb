@@ -27,6 +27,7 @@
             [fields]="formFieldsValue"
             [mode]="formModeValue"
             [relatedEntityProvider]="relatedEntityProviderValue"
+            [relationFieldAction]="relationFieldActionValue"
             [showActions]="!isCreateMode() && !isEditPending()"
             (fieldChanged)="onFieldChanged($event)"
             (formCancelled)="onFormCancelled()"

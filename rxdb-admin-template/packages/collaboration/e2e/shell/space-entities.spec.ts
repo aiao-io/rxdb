@@ -11,6 +11,7 @@ import {
   entityTab,
   expectForbidden,
   expectList,
+  field,
   fillField,
   freshOtp,
   listRecords,
@@ -120,6 +121,38 @@ test('在自己的分支上保存：每次立即生效、不推送，↑N 按记
   await page.reload();
   await expectList(page, '资产分类', 'name', ['改过的分类']);
   await expect(badge(page)).toHaveText('1');
+});
+
+test('团队空间从资产弹窗新建分类，两条记录都写入当前工作分支', async ({ page }) => {
+  const fixture = await roleFixture(page.request);
+  const space = fixture.spaces.review;
+  await login(page, fixture.accounts.editor);
+  await selectTeam(page, space.name);
+  await createTask(page, '补录资产和分类');
+  await entityTab(page, '资产');
+  const path = `/s/${encodeSpaceId(space)}/entities/assets/Asset`;
+  await expect(page).toHaveURL(url => url.pathname === path);
+  await addButton(page).click();
+  await fillField(page, '名称', '团队打印机');
+
+  const category = field(page, '分类');
+  await category.getByRole('button', { name: '新建分类', exact: true }).click();
+  const categoryDialog = page.locator('.entity-detail-dialog').filter({ has: field(page, '分类名') });
+  await categoryDialog
+    .getByRole('group', { name: /分类名/ })
+    .getByRole('textbox')
+    .fill('团队外设');
+  await categoryDialog.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(categoryDialog).toBeHidden();
+  await expect(category.locator('option:checked')).toHaveText('团队外设');
+  await expect(field(page, '名称').getByRole('textbox')).toHaveValue('团队打印机');
+
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page).toHaveURL(url => url.pathname === path);
+  await expect(badge(page)).toHaveText('2');
+  await page.reload();
+  await expectList(page, '资产', 'name', ['团队打印机']);
+  await expectList(page, '资产分类', 'name', ['团队外设']);
 });
 
 test('只读成员与审核者：没有新增入口、列表上方常驻写明角色的只读说明；绕过界面上传被服务端拒绝（AC#3）', async ({

@@ -1,5 +1,6 @@
+import type { RelationFieldActionContext } from '@aiao/rxdb-model';
 import { EntityListComponent } from '@aiao/rxdb-model-angular';
-import { Component, computed, input, output, provideZonelessChangeDetection } from '@angular/core';
+import { Component, computed, input, output, provideZonelessChangeDetection, type TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -25,6 +26,7 @@ class EntityListProbe {
   readonly namespace = input('');
   readonly fixedQuery = input<unknown>(undefined);
   readonly initialFilter = input<string | undefined>(undefined);
+  readonly relationFieldAction = input<TemplateRef<RelationFieldActionContext>>();
   readonly dirtyChange = output<boolean>();
   readonly state = computed(() =>
     JSON.stringify({ initialFilter: this.initialFilter() ?? null, fixedQuery: this.fixedQuery() ?? null })

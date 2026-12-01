@@ -23,6 +23,7 @@ import {
 import { computed, onUnmounted, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { findWorkbenchEntity } from '../entities/entity-registry';
+import AssetCategoryCreate from './asset-category-create.vue';
 const db = useRxDB();
 const { t } = useI18n();
 const route = useRoute();
@@ -102,7 +103,17 @@ onUnmounted(() => {
       :initial-filter="initialFilter"
       :fixed-query="fixedQuery"
       @dirty-change="report"
-  /></div>
+    >
+      <template
+        v-if="namespace === 'assets' && name === 'Asset'"
+        #relationFieldAction="{ field, select }"
+      >
+        <AssetCategoryCreate
+          v-if="field.field === 'categoryId'"
+          :select="select"
+        />
+      </template> </EntityList
+  ></div>
   <div
     v-else
     class="page-host items-center justify-center gap-2 p-8"

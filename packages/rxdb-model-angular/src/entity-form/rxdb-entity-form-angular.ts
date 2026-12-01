@@ -8,10 +8,11 @@ import {
   type FormMode,
   type FormValidationResult,
   type RelatedEntityItem,
-  type RelatedEntityProvider
+  type RelatedEntityProvider,
+  type RelationFieldActionContext
 } from '@aiao/rxdb-model';
-import { DatePipe, JsonPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, input, output } from '@angular/core';
+import { DatePipe, JsonPipe, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, type TemplateRef } from '@angular/core';
 import { injectEntityForm } from '../headless/bindings';
 import { useModelI18n } from '../i18n';
 
@@ -23,7 +24,7 @@ let nextFormId = 0;
  */
 @Component({
   selector: 'rxdb-entity-form',
-  imports: [DatePipe, JsonPipe],
+  imports: [DatePipe, JsonPipe, NgTemplateOutlet],
   template: `<form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault(); onSubmit()">
     @for (field of editableFields(); track field.field) {
       @let error = errorMessages().get(field.field);
@@ -202,18 +203,26 @@ let nextFormId = 0;
               ></textarea>
             }
             @case ('oneToOne') {
-              <select
-                class="select"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
-                [value]="formData()[field.field] ?? ''"
-                (change)="onFieldChange(field, $any($event.target).value)"
-              >
-                <option value="">{{ t('text.98057319c7') }}</option>
-                @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
-                  <option [value]="item.id">{{ item.displayName }}</option>
-                }
-              </select>
+              @let selectedId = selectedRelatedId(field);
+              <div class="flex items-center gap-2">
+                <select
+                  class="select min-w-0 flex-1"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
+                  (change)="onFieldChange(field, $any($event.target).value)"
+                >
+                  <option [selected]="selectedId === ''" value="">{{ t('text.98057319c7') }}</option>
+                  @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
+                    <option [selected]="selectedId === item.id" [value]="item.id">
+                      {{ item.displayName }}
+                    </option>
+                  }
+                </select>
+                <ng-container
+                  [ngTemplateOutlet]="relationFieldAction() ?? null"
+                  [ngTemplateOutletContext]="relationActionContext(field)"
+                />
+              </div>
               @if ((relatedItemsMap().get(field.field) ?? []).length === 0) {
                 <span class="text-warning text-xs" data-testid="relation-empty-hint">
                   {{ t('text.5366e25b36', { p0: field.displayName }) }}
@@ -221,18 +230,26 @@ let nextFormId = 0;
               }
             }
             @case ('manyToOne') {
-              <select
-                class="select"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
-                [value]="formData()[field.field] ?? ''"
-                (change)="onFieldChange(field, $any($event.target).value)"
-              >
-                <option value="">{{ t('text.98057319c7') }}</option>
-                @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
-                  <option [value]="item.id">{{ item.displayName }}</option>
-                }
-              </select>
+              @let selectedId = selectedRelatedId(field);
+              <div class="flex items-center gap-2">
+                <select
+                  class="select min-w-0 flex-1"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
+                  (change)="onFieldChange(field, $any($event.target).value)"
+                >
+                  <option [selected]="selectedId === ''" value="">{{ t('text.98057319c7') }}</option>
+                  @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
+                    <option [selected]="selectedId === item.id" [value]="item.id">
+                      {{ item.displayName }}
+                    </option>
+                  }
+                </select>
+                <ng-container
+                  [ngTemplateOutlet]="relationFieldAction() ?? null"
+                  [ngTemplateOutletContext]="relationActionContext(field)"
+                />
+              </div>
               @if ((relatedItemsMap().get(field.field) ?? []).length === 0) {
                 <span class="text-warning text-xs" data-testid="relation-empty-hint">
                   {{ t('text.5366e25b36', { p0: field.displayName }) }}
@@ -310,6 +327,8 @@ export class EntityFormComponent {
   readonly fieldErrors = input<readonly FormFieldValidationError[]>();
   readonly mode = input<FormMode>('view');
   readonly relatedEntityProvider = input<RelatedEntityProvider>();
+  /** 渲染可编辑关联字段的扩展操作。 */
+  readonly relationFieldAction = input<TemplateRef<RelationFieldActionContext>>();
   readonly showActions = input(true);
 
   readonly fieldChanged = output<FormFieldChangeEvent>();
@@ -531,5 +550,13 @@ export class EntityFormComponent {
       : [];
     const next = checked ? [...list, value] : list.filter(v => v !== value);
     this.onFieldChange(field, next);
+  }
+
+  protected selectedRelatedId(field: FormFieldConfig): string {
+    return String(this.formData()[field.field] ?? '');
+  }
+
+  protected relationActionContext(field: FormFieldConfig): RelationFieldActionContext {
+    return { field, select: id => this.onFieldChange(field, id) };
   }
 }

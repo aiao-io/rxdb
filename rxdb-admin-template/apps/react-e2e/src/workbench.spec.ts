@@ -244,6 +244,90 @@ test.describe('模型驱动数据工作台', () => {
     await expect(page.getByRole('tab', { name: '基本信息' })).toHaveCount(0);
   });
 
+  test('新增资产时打开标准分类新建弹窗并选中新分类', async ({ page }) => {
+    await page.goto('/entities/assets/AssetCategory');
+    await openCreateDialog(page);
+    const dialogs = page.locator('.entity-detail-dialog');
+    const title = await dialogs.first().getByText('新建资产分类', { exact: true }).innerText();
+    await dialogs.first().getByRole('button', { name: '取消', exact: true }).click();
+
+    await page.goto('/entities/assets/Asset');
+    await openCreateDialog(page);
+    const assetName = await fillField(page, '名称', '实验室打印机');
+    const category = page.getByRole('group', { name: /^分类(?:\s*\*)?$/ });
+    const create = category.getByRole('button', { name: '新建分类', exact: true });
+    const address = page.url();
+    const sameRow = () =>
+      category.evaluate(field => {
+        const select = field.querySelector('select')?.getBoundingClientRect();
+        const button = field.querySelector('button')?.getBoundingClientRect();
+        if (!select || !button) return false;
+        const selectCenter = select.top + select.height / 2;
+        const buttonCenter = button.top + button.height / 2;
+        return (
+          Math.abs(selectCenter - buttonCenter) < 1 &&
+          select.right <= button.left &&
+          button.right <= field.getBoundingClientRect().right
+        );
+      });
+    await expect.poll(sameRow).toBe(true);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect.poll(sameRow).toBe(true);
+    await page.setViewportSize({ width: 1280, height: 720 });
+
+    await create.click();
+    const categoryDialog = dialogs.filter({ has: page.getByText(title, { exact: true }) });
+    await expect(categoryDialog).toBeVisible();
+    await expect.poll(() => categoryDialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+    const categoryName = categoryDialog.getByRole('group', { name: /分类名/ }).getByRole('textbox');
+    const description = categoryDialog.getByRole('group', { name: '说明' }).getByRole('textbox');
+    const saveCategory = categoryDialog.getByRole('button', { name: '保存', exact: true });
+    await saveCategory.click();
+    await expect(categoryName).toHaveAttribute('aria-invalid', 'true');
+    await categoryName.fill('临时分类');
+    await categoryName.press('Escape');
+    await expect(categoryDialog).toBeHidden();
+    await expect(create).toBeFocused();
+    await expect(assetName).toHaveValue('实验室打印机');
+
+    await create.click();
+    await expect(categoryName).toBeEmpty();
+    await categoryName.fill('打印设备');
+    await categoryDialog.getByRole('tab', { name: '资产', exact: true }).click();
+    const createChild = categoryDialog.getByRole('button', { name: '+ 新增', exact: true });
+    await createChild.click();
+    await expect(dialogs).toHaveCount(3);
+    await page.keyboard.press('Escape');
+    await expect(dialogs).toHaveCount(2);
+    await expect(createChild).toBeFocused();
+    await categoryDialog.getByRole('tab', { name: '基本信息' }).click();
+    await expect(categoryName).toHaveValue('打印设备');
+    await description.fill('打印及扫描设备');
+    await saveCategory.click();
+    await expect(categoryDialog).toBeHidden();
+    await expect(category.locator('option:checked')).toHaveText('打印设备');
+    await expect(assetName).toHaveValue('实验室打印机');
+    await expect(page).toHaveURL(address);
+
+    await create.click();
+    await categoryName.fill('打印设备');
+    await saveCategory.click();
+    await expect(categoryDialog.getByText(/保存失败/)).toBeVisible();
+    await expect(categoryName).toHaveValue('打印设备');
+    await categoryDialog.getByRole('button', { name: '取消', exact: true }).click();
+    await expect(categoryDialog).toBeHidden();
+    await expect(category.locator('option:checked')).toHaveText('打印设备');
+
+    const categorySelect = category.getByRole('combobox');
+    await expect(categorySelect).toHaveValue(/\S+/);
+    const categoryId = await categorySelect.inputValue();
+    await page.getByRole('button', { name: '保存', exact: true }).click();
+    await expect(page.getByRole('tab', { name: '基本信息' })).toHaveCount(0);
+    await expectListHasRows(page, { name: '实验室打印机', categoryId });
+    await page.reload();
+    await expectListHasRows(page, { name: '实验室打印机', categoryId });
+  });
+
   test('AC#6 查询筛选：按标量字段过滤', async ({ page }) => {
     await page.goto('/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');

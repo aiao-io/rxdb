@@ -8,7 +8,8 @@ import type {
   FormFieldConfig,
   FormMode,
   FormValidationResult,
-  RelatedEntityProvider
+  RelatedEntityProvider,
+  RelationFieldActionContext
 } from '@aiao/rxdb-model';
 import {
   buildDetailTabs,
@@ -22,7 +23,8 @@ import {
   revalidateFormField,
   validateForm
 } from '@aiao/rxdb-model';
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import type { TemplateRef } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -55,6 +57,8 @@ export interface EntityDetailDialogData {
   /** 已打开详情对话框的记录 id 栈（含当前记录），关系 tab 列表据此阻断无限套娃 */
   editChain?: string[];
   relatedEntityProvider?: RelatedEntityProvider;
+  /** 渲染可编辑关联字段的扩展操作。 */
+  relationFieldAction?: TemplateRef<RelationFieldActionContext>;
   /** 预填充的外键数据（不可编辑），用于级联新增场景 */
   fixedFormData?: EntityFormData;
   /** 委托保存：不创建草稿实体，仅 emit formSubmitted 让调用方处理 */
@@ -228,6 +232,7 @@ export class EntityDetailComponent implements OnDestroy {
   readonly formData = input<EntityFormData>();
   readonly formMode = input<FormMode | undefined>(undefined);
   readonly relatedEntityProvider = input<RelatedEntityProvider>();
+  readonly relationFieldAction = input<TemplateRef<RelationFieldActionContext>>();
 
   /**
    * 已打开详情对话框的记录 id 栈（含当前记录）的 input。
@@ -252,6 +257,8 @@ export class EntityDetailComponent implements OnDestroy {
   readonly creationChainInput = input<string[] | undefined>(undefined, { alias: 'creationChain' });
 
   readonly formSubmitted = output<EntityFormData>();
+  /** 新记录实际保存成功后，返回记录 ID。 */
+  readonly formCreated = output<string>();
   readonly formCancelled = output<void>();
   readonly fieldChanged = output<FormFieldChangeEvent>();
   readonly validationErrors = output<FormValidationResult>();
@@ -361,6 +368,10 @@ export class EntityDetailComponent implements OnDestroy {
 
   get formModeValue(): FormMode {
     return this.formMode() ?? this.#dialogData?.formMode ?? 'edit';
+  }
+
+  get relationFieldActionValue(): TemplateRef<RelationFieldActionContext> | undefined {
+    return this.relationFieldAction() ?? this.#dialogData?.relationFieldAction;
   }
 
   get relatedEntityProviderValue(): RelatedEntityProvider | undefined {
@@ -519,6 +530,7 @@ export class EntityDetailComponent implements OnDestroy {
           this.#draftEntity = null;
           this.draftEntitySignal.set(null);
           this.#dirty.reset();
+          this.formCreated.emit(String(draft.id));
           this.#dialogRef?.close('saved');
         })
         .catch(e => {
@@ -638,4 +650,18 @@ export class EntityDetailComponent implements OnDestroy {
   #saveErrorMessage(error: unknown): string {
     return this.t('text.6ba723c9e6', { p0: error instanceof Error ? error.message : String(error) });
   }
+}
+
+/** 打开标准实体新建表单，可在已有实体弹窗里继续使用。 */
+export function openEntityCreateDialog(
+  dialog: Dialog,
+  data: Omit<EntityDetailDialogData, 'formMode'>
+): DialogRef<unknown, EntityDetailComponent> {
+  return dialog.open(EntityDetailComponent, {
+    width: 'min(720px, calc(100vw - 1rem))',
+    minWidth: 'min(400px, calc(100vw - 1rem))',
+    maxHeight: 'calc(100dvh - 1rem)',
+    panelClass: 'entity-detail-dialog',
+    data: { ...data, formMode: 'create' } satisfies EntityDetailDialogData
+  });
 }

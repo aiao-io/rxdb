@@ -2,6 +2,7 @@ import type { RxDBBackupErrorCode } from '@aiao/rxdb';
 
 /** 应用页面与备份操作的默认中文目录。 */
 export const pageZhMessages = {
+  'asset.category.create': '新建分类',
   'start.title': '开始使用工作台',
   'start.description': '打开当前浏览器的工作台，或在全新环境中从备份恢复数据。',
   'start.open': '打开工作台',
@@ -96,6 +97,7 @@ export const pageZhMessages = {
 
 /** 与中文目录逐键对齐的英文页面目录。 */
 export const pageEnMessages: Record<keyof typeof pageZhMessages, string> = {
+  'asset.category.create': 'New category',
   'start.title': 'Get started with your workbench',
   'start.description': 'Open the workbench in this browser, or restore a backup in a fresh browser profile.',
   'start.open': 'Open workbench',
