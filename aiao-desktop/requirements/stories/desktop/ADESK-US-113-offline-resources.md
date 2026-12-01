@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-01
 tags: [desktop, offline, weather, maps]
 dependsOn: [ADESK-US-009, ADESK-US-007]
 capabilities: []
@@ -21,7 +21,7 @@ capabilities: []
 
 ### In Scope
 
-- 保留现有六张壁纸与选择，完整图和缩略图随构建分发并预缓存；记录来源、大小和摘要。
+- 保留现有六张壁纸与选择，完整图和缩略图随构建分发并预缓存；记录来源、大小和摘要。（2026-12-01 起按 D-24 改为 lazy 按需缓存，见文末修订记录。）
 - 天气无数据时不显示温度或预报；校验响应、限制等待时间、共享请求，失败可重试。
 - 保留本会话里成功取得的旧读数并显示时间与陈旧状态；城市切换丢弃旧请求。
 - 天气应用与小组件使用同一份状态；地图瓦片和搜索显示真实失败、提供重试。
@@ -56,6 +56,10 @@ capabilities: []
 | 全部          | [最终门禁](../../evidence/2026-11-17/offline-gates-green.txt)：1519 条单测与原覆盖率门槛、lint/typecheck 通过；[关联回归](../../evidence/2026-11-17/offline-before-cold-map.json)中的 a11y、lazy-loading、pwa 全部通过。                       |
 
 [天气旧读数截图](../../evidence/2026-11-17/weather-stale-ui.png)与[断网壁纸截图](../../evidence/2026-11-17/wallpapers-offline-ui.png)已目视检查。天气与地图响应是测试夹具，不代表真实天气准确性或外网实况验收；物理键盘和读屏保持独立边界。
+
+## 修订记录
+
+- **2026-12-01（首屏优化 P0-1，用户拍板：离线不是关键功能、不主动预加载）**：壁纸组按 [D-24](../../decisions.md#d-24本地壁纸与外网响应的真实状态) 从预缓存改为 lazy 按需缓存，`ngsw-config.json` 的 wallpapers 组 installMode/updateMode 为 lazy；壁纸文件同时转为 WebP。AC1 的离线承诺随之降级：**在线用过（含在设置里切换过）的壁纸离线可用（cache-first），「新装后立即离线」只能显示当前壁纸**，其余壁纸到设置面板时才下载。pwa 冒烟断言同步改为：在线走一遍六张壁纸切换（验证 WebP 渲染与运行时缓存），离线只验证当前壁纸仍显示（`pwa.wallpapersLazy` / `pwa.wallpapersOffline`）。PWA 预缓存策略后续统一调整（方向：安装/「在应用中打开」后才渐进加载离线资源）。
 
 ## 实现文件
 

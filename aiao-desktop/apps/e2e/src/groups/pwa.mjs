@@ -119,7 +119,8 @@ export const pwa = {
       paths.includes('/sqlite-wasm/wa-sqlite.wasm') &&
       paths.includes('/sqlite-wasm/wa-sqlite-async.wasm');
     const wallpapers = config.assetGroups.find(group => group.name === 'wallpapers');
-    result.wallpapersLazy = wallpapers.installMode === 'lazy' && wallpapers.updateMode === 'lazy' && wallpapers.urls.length === 13;
+    result.wallpapersLazy =
+      wallpapers.installMode === 'lazy' && wallpapers.updateMode === 'lazy' && wallpapers.urls.length === 13;
     /* 壁纸按需缓存（D-24，2026-12-01 用户拍板：离线不是关键功能、不主动预加载）：在线走一遍真实 UI 的
        壁纸切换验证 webp 渲染，离线只验证已用过的当前壁纸还能显示（cache-first），不要求离线首开面板可用。 */
     await helpers.launch('System Settings');

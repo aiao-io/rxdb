@@ -106,8 +106,10 @@ export function sqliteAdapterScripts(distRoot) {
 }
 
 /**
- * 开机连库链里的工作线程脚本：产物根目录下所有以 `worker-` 开头的脚本（含 `worker-chunk-*.js`）
+ * 开机连库链的工作线程脚本（上限估计）：产物根目录下所有以 `worker-` 开头的脚本（含 `worker-chunk-*.js`）
  * 及其静态 import 闭包。PWA 的 `ngsw-worker.js` / `safety-worker.js` 不以 `worker-` 开头，不计入。
+ * 当前构建里除 sqlite 链外还含终端的 `worker-basic.min.js` 等非开机链 worker，未来依赖升级改变其字节
+ * 也会触动 boot 门禁；精确收窄（只跟 sqlite 适配器闭包的 worker 引用）留到 P2-2 调研。
  *
  * @param {string} distRoot web 的构建产物目录
  * @returns {Set<string>} 文件名集合
@@ -121,7 +123,8 @@ export function workerScripts(distRoot) {
 
 /**
  * 中文界面文案目录 chunk（`DESKTOP_MESSAGES_ZH` 导出）及其静态 import 闭包。
- * 开机连库后按语言按需下载，与 sqlite 适配器一样属于官方 initialFootprint 口径之外的 boot 链字节。
+ * 该 chunk 在 i18n 模块求值时就随 bootstrap 并行取回（所有设备都会下载），zh 设备在 bootstrap 前
+ * `await` 它；与 sqlite 适配器一样属于 official initialFootprint 口径之外的 boot 链字节。
  *
  * @param {string} distRoot web 的构建产物目录
  * @returns {Set<string>} 文件名集合
@@ -156,10 +159,11 @@ export function initialFootprint(distRoot) {
 }
 
 /**
- * 开机连库链的体积：sqlite 适配器闭包、工作线程闭包、中文文案目录 chunk 与 `sqlite-wasm/` 下的 wasm。
- * 这些文件不在 index.html 的静态闭包里，官方 initialFootprint 口径不含它们，单独门禁
- * （当前构建约 3.9MB raw / 1.5MB gzip，其中两个 wasm 约占 2.5MB raw）。
- * wasm 的文件名带 `sqlite-wasm/` 子目录前缀，与产物根目录下的脚本区分。
+ * 开机连库链的体积（整体上限）：sqlite 适配器闭包、工作线程闭包、中文文案目录 chunk 与 `sqlite-wasm/` 下的 wasm。
+ * official initialFootprint 口径不含动态模块与工作线程，这部分单独门禁；与 initialFootprint 允许重叠
+ * （当前构建约有 6 个脚本同时在两个集合里，initial 闭包膨胀会同时触动两条 check）。
+ * 当前构建约 3.9MB raw / 1.5MB gzip，其中两个 wasm 约占 2.5MB raw。
+ * wasm 的文件名带 `sqlite-wasm/` 子目录前缀，与产物根目录下的脚本区分；旧基线产物没有该目录时跳过 wasm。
  *
  * @param {string} distRoot web 的构建产物目录
  * @returns {{ files: Array<{ name: string, bytes: number, gzipBytes: number, sha256: string }>, rawBytes: number, gzipBytes: number }} 文件清单与汇总
@@ -170,9 +174,13 @@ export function bootFootprint(distRoot) {
     ...workerScripts(distRoot),
     ...zhCatalogScripts(distRoot)
   ]);
-  const wasm = readdirSync(join(distRoot, 'sqlite-wasm'))
-    .filter(name => name.endsWith('.wasm'))
-    .map(name => `sqlite-wasm/${name}`);
+  const wasmDir = join(distRoot, 'sqlite-wasm');
+  const wasm =
+    existsSync(wasmDir) ?
+      readdirSync(wasmDir)
+        .filter(name => name.endsWith('.wasm'))
+        .map(name => `sqlite-wasm/${name}`)
+    : [];
   const files = [...new Set([...scripts, ...wasm])].sort().map(name => {
     const content = readFileSync(join(distRoot, name));
     return {

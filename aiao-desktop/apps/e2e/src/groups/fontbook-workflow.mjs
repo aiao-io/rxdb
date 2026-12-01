@@ -34,10 +34,10 @@ export const fontbookWorkflow = {
     await expect(rows()).toHaveCount(8);
     result.initialFamilies = true;
 
-    await search.fill('JetBrains');
+    await search.fill('Menlo');
     await expect(rows()).toHaveCount(1);
-    await expect(rows().first()).toContainText('JetBrains Mono');
-    await expect(title).toHaveText('JetBrains Mono');
+    await expect(rows().first()).toContainText('Menlo');
+    await expect(title).toHaveText('Menlo');
     result.searchesByFamily = true;
 
     await search.fill('missing');

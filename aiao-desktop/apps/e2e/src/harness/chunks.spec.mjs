@@ -234,10 +234,14 @@ test(
     const names = new Set(boot.files.map(file => file.name));
     assert.ok(names.has('sqlite-wasm/wa-sqlite.wasm'), 'boot 应包含 wa-sqlite.wasm');
     assert.ok(names.has('sqlite-wasm/wa-sqlite-async.wasm'), 'boot 应包含 wa-sqlite-async.wasm');
-    for (const name of zhCatalogScripts(distRoot)) {
+    const zhScripts = zhCatalogScripts(distRoot);
+    assert.ok(zhScripts.size > 0, '构建里应能定位到 zh 目录 chunk（DESKTOP_MESSAGES_ZH 导出）');
+    for (const name of zhScripts) {
       assert.ok(names.has(name), `boot 应包含 zh 目录脚本 ${name}`);
     }
-    for (const name of sqliteAdapterScripts(distRoot)) {
+    const sqliteScripts = sqliteAdapterScripts(distRoot);
+    assert.ok(sqliteScripts.size > 0, '构建里应能定位到 sqlite 适配器边界（DesktopSqliteAdapter 导出）');
+    for (const name of sqliteScripts) {
       assert.ok(names.has(name), `boot 应包含 sqlite 适配器脚本 ${name}`);
     }
     const workers = workerScripts(distRoot);
