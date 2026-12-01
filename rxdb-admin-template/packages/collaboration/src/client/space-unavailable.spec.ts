@@ -1,0 +1,60 @@
+import { Window } from 'happy-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
+
+let window: Window;
+beforeEach(() => {
+  window = new Window();
+  for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
+  vi.stubGlobal('window', window);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+function mount(reason: SpaceUnavailableReason, online = true) {
+  const host = document.createElement('div');
+  const events = new EventTarget();
+  const state = { online };
+  const actions = { toSpaces: vi.fn(), signIn: vi.fn(), retry: vi.fn() };
+  const dispose = mountSpaceUnavailable(host, { reason, actions, events, online: () => state.online });
+  const page = host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')!;
+  const find = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+  return { host, page, find, actions, events, state, dispose };
+}
+
+describe('不可进入的说明页（ADMIN-US-237）', () => {
+  it('无权访问与空间不存在同一张页：不含空间名，给出回到空间列表的入口', () => {
+    const { page, find, actions } = mount('no-access');
+    expect(page.dataset['reason']).toBe('no-access');
+    expect(page.textContent).toContain('无权访问或空间不存在');
+    find('space-unavailable-to-spaces')!.click();
+    expect(actions.toSpaces).toHaveBeenCalledOnce();
+  });
+
+  it('离线且此设备没有完成首次载入：写明首次进入需要联网', () => {
+    const { page } = mount('offline-first-entry', false);
+    expect(page.textContent).toContain('首次进入需要联网');
+  });
+
+  it('首次载入失败：给出重试', () => {
+    const { find, actions } = mount('load-failed');
+    find('space-unavailable-retry')!.click();
+    expect(actions.retry).toHaveBeenCalledOnce();
+  });
+
+  it('已锁定：离线时登录入口可聚焦但停用并写明需要联网，恢复联网后不刷新即可用', async () => {
+    const { find, actions, events, state, dispose } = mount('locked', false);
+    const signIn = find('space-unavailable-sign-in') as HTMLButtonElement;
+    expect(signIn.getAttribute('aria-disabled')).toBe('true');
+    expect(find('space-unavailable-offline-note')!.hidden).toBe(false);
+    signIn.click();
+    expect(actions.signIn).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(signIn.disabled).toBe(false));
+    state.online = true;
+    events.dispatchEvent(new Event('online'));
+    expect(signIn.getAttribute('aria-disabled')).toBe('false');
+    expect(find('space-unavailable-offline-note')!.hidden).toBe(true);
+    signIn.click();
+    expect(actions.signIn).toHaveBeenCalledOnce();
+    dispose();
+  });
+});

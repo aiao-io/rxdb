@@ -2,7 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { ShellLocationSignal } from './shell-location.js';
 import { mountSyncSlot, type SyncSlotModule } from './sync-slot.js';
 
-const space = { kind: 'space' as const, teamId: 't', appId: 'a', name: '资产团队', role: null, loading: false };
+const space = {
+  kind: 'space' as const,
+  teamId: 't',
+  appId: 'a',
+  name: '资产团队',
+  role: null,
+  permissions: [],
+  loading: false
+};
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
 function setup() {

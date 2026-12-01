@@ -466,7 +466,11 @@ export class SyncWorkbench {
   #writeLocation(): void {
     const space = this.#access.space;
     const signal = this.#deps.location ?? shellLocation;
-    signal.set(space ? { kind: 'space', ...space, role: this.#access.role, loading: false } : { kind: 'local' });
+    signal.set(
+      space ?
+        { kind: 'space', ...space, role: this.#access.role, permissions: this.#access.permissions, loading: false }
+      : { kind: 'local' }
+    );
   }
 
   #compose(): SyncWorkbenchState {

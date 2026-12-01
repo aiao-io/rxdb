@@ -243,6 +243,34 @@ export class CollaborationReader {
     }
   }
   /**
+   * 本人在各空间的成员行（ADMIN-US-237 的切换器读角色用）：不按空间过滤，只读本人的那些行；只读投影按成员关系过滤，
+   * 所以只返回可读的空间。
+   *
+   * @param userId - 本人的用户标识
+   * @returns 每个空间的团队标识、应用标识与权限
+   */
+  async memberships(userId: string): Promise<{ teamId: string; appId: string; permissions: Permission[] }[]> {
+    const found: { team_id: string; app_id: string; permissions: Permission[] }[] = [];
+    for (;;) {
+      const page = await this.source().rows<{ team_id: string; app_id: string; permissions: Permission[] }>(
+        'admin_members',
+        {
+          columns: ['team_id', 'app_id', 'permissions'],
+          where: { user_id: { eq: userId } },
+          order: [
+            ['team_id', 'asc'],
+            ['app_id', 'asc']
+          ],
+          offset: found.length,
+          limit: readPageSize
+        }
+      );
+      found.push(...page);
+      if (page.length < readPageSize)
+        return found.map(row => ({ teamId: row.team_id, appId: row.app_id, permissions: row.permissions }));
+    }
+  }
+  /**
    * 团队页：工作区行之后，成员、邀请（只有管理者读得到）、最近的 PR、本人最近的任务与通知并行读取，
    * 再按标识补读 `window.prIds` 里不在窗口内的 PR，最后补读这些 PR 的来源任务与 `window.taskIds` 里不在窗口内的任务。
    * 体积只与窗口大小、成员数与要带上的标识数有关，与讨论、审核、通知与提交的总条数无关。

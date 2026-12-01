@@ -15,6 +15,7 @@ const space = {
   appId: 'assets',
   name: '资产团队',
   role: 'editor' as const,
+  permissions: ['read', 'edit', 'comment'],
   loading: false
 };
 

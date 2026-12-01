@@ -20,6 +20,8 @@ export type ShellLocation =
       readonly name: string;
       /** 我的角色；授权未知时为空 */
       readonly role: Role | null;
+      /** 我在这个空间持有的权限（授权快照）；授权未知时为空。侧栏按它决定成员页等菜单项（ADMIN-US-237） */
+      readonly permissions: readonly string[];
       /** 此设备对这个空间的首次载入还没完成（ADMIN-US-237） */
       readonly loading: boolean;
     };
@@ -117,6 +119,11 @@ export function mountShellLocation(host: HTMLElement, options: ShellLocationOpti
 function sameLocation(a: ShellLocation, b: ShellLocation): boolean {
   if (a.kind === 'local' || b.kind === 'local') return a.kind === b.kind;
   return (
-    a.teamId === b.teamId && a.appId === b.appId && a.name === b.name && a.role === b.role && a.loading === b.loading
+    a.teamId === b.teamId &&
+    a.appId === b.appId &&
+    a.name === b.name &&
+    a.role === b.role &&
+    a.loading === b.loading &&
+    a.permissions.join() === b.permissions.join()
   );
 }

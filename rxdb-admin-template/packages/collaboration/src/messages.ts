@@ -320,6 +320,19 @@ export const collaborationEnglish: Record<string, string> = {
     'The last push is past its automatic retry window. Check the cloud version first; confirming sends the original request again',
   '有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支':
     'Unsaved input: save or cancel it in the editor before pushing or switching branches',
+  无权访问或空间不存在: 'No access, or the space does not exist',
+  '这个地址指向的空间不存在，或你不是它的成员。': 'The space at this address does not exist, or you are not a member.',
+  首次进入需要联网: 'The first visit needs a connection',
+  '此设备还没有完成这个空间的首次载入，联网后再进入。':
+    'This device has not finished loading this space for the first time. Connect, then enter again.',
+  需要重新登录验证: 'Sign in again to verify',
+  '这个空间在此设备上的数据已锁定：联网登录同一账号、确认仍是成员后解锁。':
+    'This space’s data on this device is locked. Sign in to the same account online; it unlocks once your membership is confirmed.',
+  载入失败: 'Loading failed',
+  '这个空间的首次载入没有完成，此设备上不显示载入了一半的数据。可以重试。':
+    'The first load of this space did not finish; partially loaded data is not shown on this device. You can retry.',
+  回到空间列表: 'Back to spaces',
+  需要联网后重新登录: 'Connect to sign in again',
   说明已随上次存成的版本固定: 'The description was fixed when the version was saved',
   分支的起点不在主干的历史上: 'The branch base is not in the history of main',
   登记信息与云端的分支不一致: 'The registration does not match the branch in the cloud',
