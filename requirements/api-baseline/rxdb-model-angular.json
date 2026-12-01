@@ -922,6 +922,10 @@
         "kind": "value"
       },
       {
+        "name": "openEntityCreateDialog",
+        "kind": "value"
+      },
+      {
         "name": "OperatorDefinition",
         "kind": "type"
       },
@@ -1148,6 +1152,10 @@
       {
         "name": "RelationEditor",
         "kind": "both"
+      },
+      {
+        "name": "RelationFieldActionContext",
+        "kind": "type"
       },
       {
         "name": "restoreTableRecords",

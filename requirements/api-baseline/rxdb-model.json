@@ -986,6 +986,10 @@
         "kind": "both"
       },
       {
+        "name": "RelationFieldActionContext",
+        "kind": "type"
+      },
+      {
         "name": "restoreTableRecords",
         "kind": "value"
       },
@@ -1521,6 +1525,10 @@
       },
       {
         "name": "RelatedEntityProvider",
+        "kind": "type"
+      },
+      {
+        "name": "RelationFieldActionContext",
         "kind": "type"
       },
       {

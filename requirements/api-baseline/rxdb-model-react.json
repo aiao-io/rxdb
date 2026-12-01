@@ -342,6 +342,14 @@
         "kind": "type"
       },
       {
+        "name": "EntityCreateDialog",
+        "kind": "value"
+      },
+      {
+        "name": "EntityCreateDialogProps",
+        "kind": "type"
+      },
+      {
         "name": "EntityDetail",
         "kind": "value"
       },
@@ -1132,6 +1140,10 @@
       {
         "name": "RelationEditor",
         "kind": "both"
+      },
+      {
+        "name": "RelationFieldActionContext",
+        "kind": "type"
       },
       {
         "name": "restoreTableRecords",
