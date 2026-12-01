@@ -5,21 +5,20 @@ import { openEntityCreateDialog } from '@aiao/rxdb-model-angular';
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, inject, input } from '@angular/core';
 import { LucidePlus } from '@lucide/angular';
-import { Button } from '@ui-sdk/angular/button';
 import { AssetCategory } from '../entities/asset-entities';
 
 @Component({
   selector: 'app-asset-category-create',
   host: { class: 'shrink-0' },
-  imports: [Button, LucidePlus],
+  imports: [LucidePlus],
   template: `
     @let label = t('asset.category.create');
     <button
       class="btn btn-outline btn-square shrink-0"
       [attr.aria-label]="label"
       [title]="label"
-      (action)="open()"
-      uiButton
+      (click)="open()"
+      type="button"
     >
       <svg [size]="16" aria-hidden="true" lucidePlus></svg>
     </button>

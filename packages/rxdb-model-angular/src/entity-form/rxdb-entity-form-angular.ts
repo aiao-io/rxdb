@@ -4,7 +4,6 @@ import {
   type EntityFormData,
   type FormFieldChangeEvent,
   type FormFieldConfig,
-  type FormFieldValidationError,
   type FormMode,
   type FormValidationResult,
   type RelatedEntityItem,
@@ -16,8 +15,6 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, output, ty
 import { injectEntityForm } from '../headless/bindings';
 import { useModelI18n } from '../i18n';
 
-let nextFormId = 0;
-
 /**
  * 元数据驱动表单组件：按字段类型渲染对应输入控件，支持 create / edit / view 三模式；
  * 解析、格式化与校验全部委托 @aiao/rxdb-model。
@@ -27,9 +24,7 @@ let nextFormId = 0;
   imports: [DatePipe, JsonPipe, NgTemplateOutlet],
   template: `<form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault(); onSubmit()">
     @for (field of editableFields(); track field.field) {
-      @let error = errorMessages().get(field.field);
-      @let errorId = error === undefined ? null : formId + '-error-' + field.field;
-      <fieldset class="fieldset [&_[aria-invalid=true]]:border-error" [class.md:col-span-2]="isWideField(field)">
+      <fieldset class="fieldset" [class.md:col-span-2]="isWideField(field)">
         <legend class="fieldset-legend">
           {{ field.displayName }}
           @if (field.required) {
@@ -43,8 +38,6 @@ let nextFormId = 0;
             @case ('boolean') {
               <input
                 class="toggle"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
                 [checked]="!!formData()[field.field]"
                 (change)="onFieldChange(field, $any($event.target).checked)"
                 type="checkbox"
@@ -53,8 +46,6 @@ let nextFormId = 0;
             @case ('enum') {
               <select
                 class="select"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
                 [value]="formData()[field.field] ?? ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
               >
@@ -71,8 +62,6 @@ let nextFormId = 0;
             @case ('date') {
               <input
                 class="input"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
                 [type]="dateInputType(field)"
                 [value]="formData()[field.field] ? ($any(formData()[field.field]) | date: datePipeFormat(field)) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -82,8 +71,6 @@ let nextFormId = 0;
               <div class="flex items-center gap-2">
                 <input
                   class="input flex-1"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
                   [attr.max]="numericBounds(field).max"
                   [attr.min]="numericBounds(field).min"
                   [attr.step]="numericBounds(field).step ?? 'any'"
@@ -101,8 +88,6 @@ let nextFormId = 0;
               <div class="flex items-center gap-2">
                 <input
                   class="input flex-1"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
                   [attr.max]="numericBounds(field).max"
                   [attr.min]="numericBounds(field).min"
                   [attr.step]="numericBounds(field).step ?? '1'"
@@ -119,8 +104,6 @@ let nextFormId = 0;
             @case ('bigint') {
               <input
                 class="input"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? ''"
                 [value]="formData()[field.field] ?? ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -131,8 +114,6 @@ let nextFormId = 0;
             @case ('binary') {
               <textarea
                 class="textarea min-h-16 font-mono"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? t('text.0f4507b76e')"
                 [value]="binaryToHex(formData()[field.field])"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -145,8 +126,6 @@ let nextFormId = 0;
                     <label class="flex items-center gap-2">
                       <input
                         class="checkbox"
-                        [attr.aria-describedby]="errorId"
-                        [attr.aria-invalid]="errorId ? true : null"
                         [checked]="multiSelected(field, val)"
                         [disabled]="enumOptionDisabled(field, val)"
                         (change)="onMultiSelectChange(field, val, $any($event.target).checked)"
@@ -162,8 +141,6 @@ let nextFormId = 0;
               } @else {
                 <input
                   class="input"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? t('text.07a7f1dd37')"
                   [value]="$any(formData()[field.field] ?? []).join(', ')"
                   (change)="onFieldChange(field, $any($event.target).value)"
@@ -174,8 +151,6 @@ let nextFormId = 0;
             @case ('numberArray') {
               <input
                 class="input"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? t('text.65c1f50349')"
                 [value]="$any(formData()[field.field] ?? []).join(', ')"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -185,8 +160,6 @@ let nextFormId = 0;
             @case ('json') {
               <textarea
                 class="textarea min-h-24"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? 'JSON'"
                 [value]="formData()[field.field] !== null ? (formData()[field.field] | json) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -195,8 +168,6 @@ let nextFormId = 0;
             @case ('keyValue') {
               <textarea
                 class="textarea min-h-24"
-                [attr.aria-describedby]="errorId"
-                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? 'JSON'"
                 [value]="formData()[field.field] !== null ? (formData()[field.field] | json) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -205,12 +176,7 @@ let nextFormId = 0;
             @case ('oneToOne') {
               @let selectedId = selectedRelatedId(field);
               <div class="flex items-center gap-2">
-                <select
-                  class="select min-w-0 flex-1"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
-                  (change)="onFieldChange(field, $any($event.target).value)"
-                >
+                <select class="select min-w-0 flex-1" (change)="onFieldChange(field, $any($event.target).value)">
                   <option [selected]="selectedId === ''" value="">{{ t('text.98057319c7') }}</option>
                   @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
                     <option [selected]="selectedId === item.id" [value]="item.id">
@@ -232,12 +198,7 @@ let nextFormId = 0;
             @case ('manyToOne') {
               @let selectedId = selectedRelatedId(field);
               <div class="flex items-center gap-2">
-                <select
-                  class="select min-w-0 flex-1"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
-                  (change)="onFieldChange(field, $any($event.target).value)"
-                >
+                <select class="select min-w-0 flex-1" (change)="onFieldChange(field, $any($event.target).value)">
                   <option [selected]="selectedId === ''" value="">{{ t('text.98057319c7') }}</option>
                   @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
                     <option [selected]="selectedId === item.id" [value]="item.id">
@@ -261,16 +222,12 @@ let nextFormId = 0;
                 <div class="flex items-center gap-2">
                   <input
                     class="h-9 w-12 cursor-pointer border-0 bg-transparent"
-                    [attr.aria-describedby]="errorId"
-                    [attr.aria-invalid]="errorId ? true : null"
                     [value]="colorValue(field)"
                     (change)="onFieldChange(field, $any($event.target).value)"
                     type="color"
                   />
                   <input
                     class="input flex-1"
-                    [attr.aria-describedby]="errorId"
-                    [attr.aria-invalid]="errorId ? true : null"
                     [placeholder]="field.placeholder ?? '#rrggbb'"
                     [value]="formData()[field.field] ?? ''"
                     (change)="onFieldChange(field, $any($event.target).value)"
@@ -280,8 +237,6 @@ let nextFormId = 0;
               } @else if (isTextareaFormat(field)) {
                 <textarea
                   class="textarea min-h-16"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? ''"
                   [value]="formData()[field.field] ?? ''"
                   (change)="onFieldChange(field, $any($event.target).value)"
@@ -289,8 +244,6 @@ let nextFormId = 0;
               } @else {
                 <input
                   class="input"
-                  [attr.aria-describedby]="errorId"
-                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? ''"
                   [type]="textInputType(field)"
                   [value]="formData()[field.field] ?? ''"
@@ -299,9 +252,6 @@ let nextFormId = 0;
               }
             }
           }
-        }
-        @if (errorId) {
-          <p class="text-error text-sm" [id]="errorId" role="alert">{{ error }}</p>
         }
         @if (field.helpText) {
           <p class="label">{{ field.helpText }}</p>
@@ -323,8 +273,6 @@ export class EntityFormComponent {
 
   readonly fields = input.required<FormFieldConfig[]>();
   readonly data = input.required<EntityFormData>();
-  /** 要在对应控件旁显示的字段错误。 */
-  readonly fieldErrors = input<readonly FormFieldValidationError[]>();
   readonly mode = input<FormMode>('view');
   readonly relatedEntityProvider = input<RelatedEntityProvider>();
   /** 渲染可编辑关联字段的扩展操作。 */
@@ -351,8 +299,6 @@ export class EntityFormComponent {
   });
   readonly initialData = computed(() => this.formBinding.snapshot().initialData);
   readonly formData = computed(() => this.formBinding.snapshot().data);
-  readonly formId = `rxdb-entity-form-${nextFormId++}`;
-  readonly errorMessages = computed(() => new Map(this.fieldErrors()?.map(({ field, message }) => [field, message])));
 
   readonly editableFields = computed(() => {
     return this.fields().filter(f => !f.hidden);

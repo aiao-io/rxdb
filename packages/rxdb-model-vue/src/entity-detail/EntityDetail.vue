@@ -35,7 +35,6 @@ import {
   localizeEntityFormFields,
   localizeEntityMetadata,
   refreshFormValidationResult,
-  revalidateFormField,
   validateForm
 } from '@aiao/rxdb-model';
 import { injectRxDBRef } from '@aiao/rxdb-vue';
@@ -455,7 +454,7 @@ const onFieldChanged = (event: FormFieldChangeEvent): void => {
   } else if (databaseRef && props.entityId) {
     editFormChanges.value = { ...editFormChanges.value, [event.field]: event.value };
   }
-  formErrors.value = revalidateFormField(formErrors.value, formFieldsValue.value, event, modelI18n);
+  formErrors.value = null;
   saveError.value = null;
   dirtyTracker.recordField(event);
   emit('fieldChanged', event);
@@ -593,7 +592,7 @@ defineExpose({
     >
       <!-- Tab Bar -->
       <div
-        class="tabs tabs-border min-h-0 flex-1 overflow-x-auto overflow-y-hidden"
+        class="tabs tabs-border min-h-0 flex-1 overflow-x-auto"
         role="tablist"
       >
         <template
@@ -619,7 +618,6 @@ defineExpose({
             <EntityForm
               v-if="tab.type === 'form'"
               :data="formDataValue"
-              :field-errors="displayedFormErrors?.errors"
               :fields="formFieldsValue"
               :mode="formModeValue"
               :related-entity-provider="relatedEntityProviderValue"
@@ -658,12 +656,20 @@ defineExpose({
         </template>
       </div>
 
+      <!-- 校验 / 保存错误面板（US-104）：只转发不渲染时用户看不到任何反馈 -->
       <div
-        v-if="saveError !== null || loadError !== null"
+        v-if="formErrors !== null || saveError !== null || loadError !== null"
         class="border-base-300 flex shrink-0 flex-col gap-1 border-t px-4 py-3 text-sm"
         data-testid="entity-detail-errors"
         role="alert"
       >
+        <span
+          v-for="error in displayedFormErrors?.errors ?? []"
+          :key="`${error.field}:${error.message}`"
+          class="text-error"
+        >
+          {{ error.message }}
+        </span>
         <span
           v-if="saveError !== null"
           class="text-error"
@@ -707,7 +713,6 @@ defineExpose({
   display: flex;
   flex-direction: column;
   height: 100%;
-  max-height: inherit;
   overflow: hidden;
 }
 </style>

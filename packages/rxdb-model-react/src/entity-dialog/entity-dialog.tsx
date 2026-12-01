@@ -60,13 +60,7 @@ export function EntityDialog({ title, children, onCloseRequested }: EntityDialog
     left: number;
     top: number;
   } | null>(null);
-  const savedPaneStateRef = useRef<{
-    left: string;
-    top: string;
-    width: string;
-    height: string;
-    maxHeight: string;
-  } | null>(null);
+  const savedPaneStateRef = useRef<{ left: string; top: string; width: string; height: string } | null>(null);
 
   /** 关闭：先通知宿主，再关闭对话框（Angular 侧 `closeRequested.emit()` → `dialogRef.close()`）。 */
   const close = (): void => {
@@ -86,14 +80,12 @@ export function EntityDialog({ title, children, onCloseRequested }: EntityDialog
         left: pane.style.left,
         top: pane.style.top,
         width: pane.style.width,
-        height: pane.style.height,
-        maxHeight: pane.style.maxHeight
+        height: pane.style.height
       };
       pane.style.left = '0';
       pane.style.top = '0';
       pane.style.width = '100vw';
       pane.style.height = '100vh';
-      pane.style.maxHeight = 'none';
     } else {
       const saved = savedPaneStateRef.current;
       if (saved) {
@@ -101,7 +93,6 @@ export function EntityDialog({ title, children, onCloseRequested }: EntityDialog
         pane.style.top = saved.top;
         pane.style.width = saved.width;
         pane.style.height = saved.height;
-        pane.style.maxHeight = saved.maxHeight;
         savedPaneStateRef.current = null;
       }
     }
@@ -117,8 +108,8 @@ export function EntityDialog({ title, children, onCloseRequested }: EntityDialog
       pointerId: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      left: pane.offsetLeft,
-      top: pane.offsetTop
+      left: parseFloat(pane.style.left) || 0,
+      top: parseFloat(pane.style.top) || 0
     };
   };
 
@@ -147,16 +138,14 @@ export function EntityDialog({ title, children, onCloseRequested }: EntityDialog
     const startY = event.clientY;
     const startW = pane.offsetWidth;
     const startH = pane.offsetHeight;
-    const startL = pane.offsetLeft;
-    const startT = pane.offsetTop;
+    const startL = parseFloat(pane.style.left) || 0;
+    const startT = parseFloat(pane.style.top) || 0;
     const minW = 400;
     const minH = 300;
 
     const onMove = (moveEvent: MouseEvent): void => {
       const dx = moveEvent.clientX - startX;
       const dy = moveEvent.clientY - startY;
-      pane.style.left = `${startL}px`;
-      pane.style.top = `${startT}px`;
       if (dir.includes('e')) pane.style.width = `${Math.max(minW, startW + dx)}px`;
       if (dir.includes('w')) {
         const w = Math.max(minW, startW - dx);

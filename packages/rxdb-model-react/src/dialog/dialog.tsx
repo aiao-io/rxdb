@@ -71,8 +71,6 @@ export interface DialogProps {
   height?: string;
   /** 面板最小高度（如 `'300px'`）。 */
   minHeight?: string;
-  /** 面板最大高度（如 `'calc(100dvh - 1rem)'`）。 */
-  maxHeight?: string;
   /** 面板附加类名（对应 Angular 的 `panelClass`）。 */
   className?: string;
 }
@@ -81,7 +79,9 @@ export interface DialogProps {
  * 对话框原语：portal 渲染、遮罩点击关闭、Escape 关闭栈顶、滚动锁与焦点还原。
  *
  * @remarks
- * 面板默认由遮罩层居中；`EntityDialog` 可通过内联样式调整位置和尺寸。
+ * 面板定位为 `fixed` 居中（挂载时按实际尺寸计算 left/top），
+ * 以便 `EntityDialog` 的全屏 / 拖拽 / 缩放直接改写面板内联样式 ——
+ * 与 Angular 侧 `EntityDialogComponent.#initFixedPane()` 的模型一致。
  */
 export function Dialog({
   open,
@@ -91,7 +91,6 @@ export function Dialog({
   minWidth,
   height,
   minHeight,
-  maxHeight,
   className
 }: DialogProps): JSX.Element | null {
   const paneRef = useRef<HTMLDivElement>(null);
@@ -110,8 +109,21 @@ export function Dialog({
   useEffect(() => {
     if (!open) return;
 
+    const pane = paneRef.current;
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    paneRef.current?.focus();
+
+    // 面板 fixed 居中（Angular 侧 #initFixedPane 同语义）
+    if (pane) {
+      const rectW = pane.offsetWidth;
+      const rectH = pane.offsetHeight;
+      pane.style.position = 'fixed';
+      pane.style.left = `${Math.round((window.innerWidth - rectW) / 2)}px`;
+      pane.style.top = `${Math.round((window.innerHeight - rectH) / 2)}px`;
+      pane.style.margin = '0';
+      pane.style.maxWidth = 'none';
+      pane.style.maxHeight = 'none';
+      pane.focus();
+    }
 
     const closeTopmost = (): void => {
       onCloseRef.current();
@@ -155,7 +167,7 @@ export function Dialog({
           role='dialog'
           aria-modal='true'
           tabIndex={-1}
-          style={{ width, minWidth, height, minHeight, maxHeight }}
+          style={{ width, minWidth, height, minHeight }}
           onClick={event => event.stopPropagation()}
         >
           {children}

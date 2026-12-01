@@ -4,7 +4,6 @@ import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { buildFormFields } from '@aiao/rxdb-model';
 import { EntityCreateDialog } from '@aiao/rxdb-model-vue';
 import { Plus } from '@lucide/vue';
-import { Button } from '@ui-sdk/vue/button';
 import { ref } from 'vue';
 import { AssetCategory } from '../entities/asset-entities';
 
@@ -16,17 +15,18 @@ const data = { metadata, formFields: buildFormFields(metadata, 'create'), formDa
 </script>
 
 <template>
-  <Button
+  <button
     class="btn btn-outline btn-square shrink-0"
     :aria-label="t('asset.category.create')"
     :title="t('asset.category.create')"
+    type="button"
     @click="open = true"
   >
     <Plus
       aria-hidden="true"
       :size="16"
     />
-  </Button>
+  </button>
   <EntityCreateDialog
     v-if="open"
     :data="data"

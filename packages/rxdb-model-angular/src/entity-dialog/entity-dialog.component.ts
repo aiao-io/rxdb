@@ -34,7 +34,7 @@ export class EntityDialogComponent implements AfterViewInit {
 
   #pane: HTMLElement | null = null;
   #resizing = false;
-  #savedPaneState: { left: string; top: string; width: string; height: string; maxHeight: string } | null = null;
+  #savedPaneState: { left: string; top: string; width: string; height: string } | null = null;
 
   readonly title = input.required<string>();
   readonly closeRequested = output<void>();
@@ -82,14 +82,12 @@ export class EntityDialogComponent implements AfterViewInit {
         left: pane.style.left,
         top: pane.style.top,
         width: pane.style.width,
-        height: pane.style.height,
-        maxHeight: pane.style.maxHeight
+        height: pane.style.height
       };
       pane.style.left = '0';
       pane.style.top = '0';
       pane.style.width = '100vw';
       pane.style.height = '100vh';
-      pane.style.maxHeight = 'none';
       if (this.#cdkDrag) {
         this.#cdkDrag.disabled = true;
         this.#cdkDrag.setFreeDragPosition({ x: 0, y: 0 });
@@ -100,7 +98,6 @@ export class EntityDialogComponent implements AfterViewInit {
         pane.style.top = this.#savedPaneState.top;
         pane.style.width = this.#savedPaneState.width;
         pane.style.height = this.#savedPaneState.height;
-        pane.style.maxHeight = this.#savedPaneState.maxHeight;
         this.#savedPaneState = null;
       }
       if (this.#cdkDrag) this.#cdkDrag.disabled = false;
@@ -117,16 +114,14 @@ export class EntityDialogComponent implements AfterViewInit {
     const startY = e.clientY;
     const startW = pane.offsetWidth;
     const startH = pane.offsetHeight;
-    const startL = pane.offsetLeft;
-    const startT = pane.offsetTop;
+    const startL = parseFloat(pane.style.left) || 0;
+    const startT = parseFloat(pane.style.top) || 0;
     const minW = 400;
     const minH = 300;
 
     const onMove = (ev: MouseEvent) => {
       const dx = ev.clientX - startX;
       const dy = ev.clientY - startY;
-      pane.style.left = startL + 'px';
-      pane.style.top = startT + 'px';
       if (dir.includes('e')) pane.style.width = Math.max(minW, startW + dx) + 'px';
       if (dir.includes('w')) {
         const w = Math.max(minW, startW - dx);
@@ -153,9 +148,13 @@ export class EntityDialogComponent implements AfterViewInit {
     const pane = this.#el.nativeElement.closest<HTMLElement>('.cdk-overlay-pane');
     if (!pane) return;
     this.#pane = pane;
+    const rect = pane.getBoundingClientRect();
     if (this.#cdkDrag) this.#cdkDrag.setFreeDragPosition({ x: 0, y: 0 });
     pane.style.position = 'fixed';
+    pane.style.left = rect.left + 'px';
+    pane.style.top = rect.top + 'px';
     pane.style.margin = '0';
     pane.style.maxWidth = 'none';
+    pane.style.maxHeight = 'none';
   }
 }

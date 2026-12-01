@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-261
 title: 直接推送到主干
-status: Backlog
+status: Blocked
 priority: High
 epic: ADMIN-EPIC-009
 created: 2026-11-29
@@ -36,6 +36,7 @@ capabilities: [rxdb:US-306, rxdb:US-319]
 
 ## 背景
 
+- **不交付（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 取消直接推送。主干保护改为无需审核、需要审核、多级审批三档，无需审核时同时持有 edit 与 merge 的所有者对自己已推送的分支一键「合并到主干」（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「主干保护与一键合并」），这一部分并入 [ADMIN-US-262](ADMIN-US-262-one-step-submit-request-merge.md)。在主干位置推送即进入主干、隐式分支与隐式变更请求、「已上传、尚未进入主干」的中间状态都不做。产品负责人已于 2026-12-01 确认；本故事标 Blocked、不交付，编号不复用，下文保留作立项记录。处置见[统一工作台改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 4，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-009](../../epics/ADMIN-EPIC-009.md)。开工有三项前提：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V5（本机重放与服务端合并预览逐字一致）、V6（复合命令放得进 Edge Function），以及 [ADMIN-US-248](ADMIN-US-248-space-scale-quota-retention.md) 第一步的规模复测。V6 或规模复测不达标时，本故事与 [ADMIN-US-266](ADMIN-US-266-personal-space.md) 按契约 C10 不进入本轮；V5 不通过时本故事标 Blocked，差异消除并复验后解除（226 对 V5 的处置）。
 - 承接的旧验收：ADMIN-US-212 AC#4（免审批合并的入口形态）。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。该 AC 的服务端语义不变：零个审批阶段只免去批准人数，冲突、检查、退回修改与必须处理的讨论照旧拦截，审计记下策略修订号与合并人；变的是入口，由「对一条变更请求点合并」改为「推送」。
 - 现状（服务端）：零个审批阶段今天只让合并不要求批准（协作包 `rxdb-admin-template/packages/collaboration/src/` 下的 `server/governance.ts`：零个阶段时 `progress()` 是空列表，`mergeGuards()` 的「各阶段都已满足」判定恒为真，本节其余路径同此前缀）。修改进入主干仍要依次发六条命令：`task`、`upload`、`pr`、`pr_state`、`candidate`、`merge`，各是一个事务；`merge` 要求变更请求先处于待审核，并把三方合并重算一遍、与预览存下的变更逐字比对。

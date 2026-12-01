@@ -764,7 +764,7 @@ describe('EntityDetail 异步数据库就绪', () => {
       .findAll('button')
       .find(button => button.text() === '保存')!
       .trigger('click');
-    expect(wrapper.get('fieldset [role="alert"]').text()).toContain('是必填项');
+    expect(wrapper.find('[data-testid="entity-detail-errors"]').text()).toContain('是必填项');
     expect(wrapper.emitted('formSubmitted')).toBeUndefined();
 
     await wrapper.get('form input[type="text"]').setValue('由宿主保存');

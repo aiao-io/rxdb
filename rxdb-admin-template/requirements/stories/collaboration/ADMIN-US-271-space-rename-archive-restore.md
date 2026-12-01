@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-271
 title: 空间改名、归档与恢复
-status: Backlog
+status: Blocked
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, space, lifecycle, archive, security, collaboration]
 dependsOn: [ADMIN-US-224, ADMIN-US-233, ADMIN-US-242, ADMIN-US-243, ADMIN-US-244]
 capabilities: [rxdb:US-029, rxdb:US-039]
@@ -21,6 +21,7 @@ capabilities: [rxdb:US-029, rxdb:US-039]
 
 ## 背景
 
+- **不交付（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间：一个部署只有一个共享工作台，由可信初始化建立，不提供改名、归档、恢复与删除（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「一个工作台」）。产品负责人已于 2026-12-01 确认；本故事标 Blocked、不交付，编号不复用，下文保留作立项记录。处置见[统一工作台改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 3，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。与 [ADMIN-US-244](ADMIN-US-244-self-serve-team-space-lifecycle.md)（自助创建）、[ADMIN-US-272](ADMIN-US-272-leave-space-succession.md)（退出与接任）同阶段，三条各自交付、各自关闭。承接的旧验收：无。
 - 现状：引擎的命令清单（协作包 `rxdb-admin-template/packages/collaboration/src/` 下的 `model.ts` 的 `Command`，本节其余路径同此前缀）里没有改名、归档与恢复；空间名称在初始化后不可改；命令入口用的专用数据库角色对治理行只能更新 `schema_version`、`policy_version` 两列（迁移 `202611180001_service_role.sql`）。空间一旦建出就一直开着：契约 C08 不提供永久删除，也没有只读的收尾状态。
 - 为什么要变：ADMIN-US-244 之后空间由用户自己创建，用完要有收尾方式。归档保留全部数据、分支、变更请求与审计，只是全员只读，恢复后一切如前，比删除安全。规则见[共享契约的下一版规则](../../collaboration-contract.md#下一版规则) C08 的「本机库与空间上下文」与功能权限表，以及 C07 的「需要处理与通知」。

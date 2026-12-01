@@ -982,7 +982,8 @@ export class EntityListComponent implements OnDestroy {
     const dialogRef = this.#dialog.open(EntityDetailComponent, {
       width: 'min(720px, calc(100vw - 1rem))',
       minWidth: 'min(400px, calc(100vw - 1rem))',
-      maxHeight: 'calc(100dvh - 1rem)',
+      height: '80vh',
+      minHeight: '300px',
       panelClass: 'entity-detail-dialog',
       data: {
         metadata: meta,

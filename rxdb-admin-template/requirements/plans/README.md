@@ -14,6 +14,7 @@
 
 ## 实施计划
 
+- [统一工作台与外壳减负：改动清单](unified-workbench-tasks.md)：2026-12-01 的四项拍板、按推荐写成待确认的做法、新的信息架构、ADMIN-EPIC-006～010 逐条故事的处置（保留、改写、并入、新增、不交付）、平台缺口与实施顺序；方向见 D-25、D-26，与下一条计划冲突的部分以它为准。
 - [同步、空间与分支体验重做：方案与实施计划](sync-workbench-redesign-tasks.md)：三种数据通道方案的比较与取舍、用户词汇、信息架构、角色模型、44 条故事的地图与九个交付阶段、30 条旧故事的处置、平台缺口与替代做法、待产品负责人确认的决策；对应 ADMIN-US-225～268，方向见 D-14～D-24。
 - [协作后端收敛实施计划](collaboration-convergence-tasks.md)：差量提交与拆表、Supabase 原生读取与实时、只部署 Supabase、与平台 working-tree 的结合方式及平台缺口，对应 ADMIN-US-217～221。
 - [Supabase 接入标准化：评估与实施计划](supabase-standardization-tasks.md)：Admin 需求与平台标准做法的逐项对照、平台缺口与故事、ADMIN-US-222～224 的顺序；方向见 D-11，D-14 修订了其中第 3 条。

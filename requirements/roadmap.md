@@ -217,7 +217,7 @@ ADMIN-US-226 立项的其余平台缺口都在立项池，见下表；它们各�
 | US-330 / US-106                   | Admin 阶段 1（ADMIN-US-227、ADMIN-US-249）开工后由 owner 排期；产品先自带三端薄绑定                              |
 | US-329                            | ADMIN-US-239 / ADMIN-US-248 给出首次载入的规模数据后由 owner 排期                                                |
 | US-042 / US-242 / US-243          | owner 排期；US-042 开工前冻结 epic-015 决策 2 的前三项，撤快照库路径时同批交付其 AC#1                            |
-| US-542 / US-543 / US-544          | epic-010 已批准的外壳扩展之外的新范围，owner 决定排期；Admin 本轮各有替代做法                                    |
+| US-542 / US-543 / US-544 / US-545 | epic-010 已批准的外壳扩展之外的新范围，owner 决定排期；Admin 本轮各有替代做法；Admin 的 D-25、D-26 之后 US-543、US-544 不再被 Admin 需要 |
 | US-326 / US-327                   | 价值待证：ADMIN-US-247 / ADMIN-US-268 解锁，或出现第二个使用方                                                   |
 | US-328 / US-331                   | 价值待证：ADMIN-US-260 重新排期（前置 US-241 与 epic-006 的 Admin 场景准入评审）                                 |
 

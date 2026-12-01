@@ -20,7 +20,6 @@ import {
   localizeEntityFormFields,
   localizeEntityMetadata,
   refreshFormValidationResult,
-  revalidateFormField,
   validateForm
 } from '@aiao/rxdb-model';
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
@@ -494,7 +493,7 @@ export class EntityDetailComponent implements OnDestroy {
     if (this.isCreateMode()) {
       this.draftFormData.update(d => ({ ...d, [event.field]: event.value }));
     }
-    this.formErrors.update(result => revalidateFormField(result, this.formFieldsValue, event, this.modelI18n));
+    this.formErrors.set(null);
     this.saveError.set(null);
     this.#dirty.recordField(event);
     this.fieldChanged.emit(event);
@@ -660,7 +659,8 @@ export function openEntityCreateDialog(
   return dialog.open(EntityDetailComponent, {
     width: 'min(720px, calc(100vw - 1rem))',
     minWidth: 'min(400px, calc(100vw - 1rem))',
-    maxHeight: 'calc(100dvh - 1rem)',
+    height: '80vh',
+    minHeight: '300px',
     panelClass: 'entity-detail-dialog',
     data: { ...data, formMode: 'create' } satisfies EntityDetailDialogData
   });

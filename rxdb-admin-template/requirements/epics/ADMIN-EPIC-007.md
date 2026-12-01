@@ -6,24 +6,24 @@ targetDate: TBD
 owner: jimmy
 ---
 
-# 空间与按角色显隐
+# 工作台与按角色显隐
 
 ## 愿景
 
-团队数据用完整外壳工作台浏览与编辑；不同角色看到不同的菜单、页面与按钮，并知道为什么。
+所有人登录后进入同一个共享工作台，用完整外壳浏览与编辑；不同角色看到不同的菜单、页面与按钮，并知道为什么。
 
 ## 为什么单列一个 Epic
 
-涉及外壳路由、三端装配与服务端建空间路径，风险在数据面与权限。空间路由以 ADMIN-US-226 的 V1（三端实体页能在路由子树里换绑到空间库）通过为前提。自助建空间放宽了专用角色不能新建工作区的最小权限，邀请落地卡片的预览是第一个对非成员开放的读面，两者同批过独立安全评审：发现登记在仓库根 `requirements/reviews/admin-collaboration/`，评审范围、所评提交与逐项结论（含「通过」）写进验证记录 `plans/space-self-serve-security-review.md`，故事的验收证据链接它，有未关闭的发现不合入。方案与分阶段顺序见[计划](../plans/sync-workbench-redesign-tasks.md)，规则见 [D-17、D-18、D-21](../decisions.md#d-14单一数据通道) 与[共享契约](../collaboration-contract.md#下一版规则)的 C08。
+涉及外壳路由、三端装配与权限显隐，风险在数据面与权限。路由换绑以 ADMIN-US-226 的 V1（三端实体页能在路由子树里换绑到另一个库）通过为前提，V1 已通过。2026-12-01 的 [D-25](../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间：工作台由可信初始化建立，自助建空间（ADMIN-US-244）与改名、归档、恢复（ADMIN-US-271）不交付。邀请落地卡片的预览是第一个对非成员开放的读面，它与拒绝邀请命令同批过独立安全评审：发现登记在仓库根 `requirements/reviews/admin-collaboration/`，评审范围、所评提交与逐项结论（含「通过」）写进验证记录，故事的验收证据链接它，有未关闭的发现不合入。方案与顺序见[统一工作台改动清单](../plans/unified-workbench-tasks.md)，规则见 [D-18](../decisions.md#d-18角色预设与授权来源分工)、D-25 与[共享契约](../collaboration-contract.md#下一版规则)的 C08、C12。
 
 ## 目标
 
-- [ ] 团队空间进入外壳路由，用完整实体页浏览与编辑；切换器从阶段 1 起显示我在每个空间的角色；首次载入有进度、离线可浏览，本机数据只经显式导入进入空间；没有空间或空间为空时有引导（[ADMIN-US-237](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-238](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-239](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-240](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)）
+- [ ] 登录后直接进入共享工作台，业务路由在站点根，用完整实体页浏览与编辑；首次载入有进度、离线可浏览；还不是成员或工作台为空时有引导（[ADMIN-US-237](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)、[ADMIN-US-238](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-239](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)、[ADMIN-US-240](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)）
 - [ ] 角色预设取代六项复选，成员表与账号菜单显示角色；一张功能权限表驱动三端的菜单、路由与入口（[ADMIN-US-241](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-242](../stories/collaboration/ADMIN-US-242-role-based-visibility.md)）
-- [ ] 管理员在一个设置页决定修改怎样进入主干（[ADMIN-US-243](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)）
-- [ ] 自助创建团队空间，改名、归档、恢复与退出；按角色邀请同事，受邀人在落地卡片上加入或拒绝（[ADMIN-US-244](../stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md)、[ADMIN-US-271](../stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)、[ADMIN-US-272](../stories/collaboration/ADMIN-US-272-leave-space-succession.md)、[ADMIN-US-245](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)）
+- [ ] 侧栏设置组里成员与权限、邀请成员、邀请记录、主干保护各有入口；管理员在主干保护页决定修改怎样进入主干（[ADMIN-US-241](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-243](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)、[ADMIN-US-245](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)）
+- [ ] 按角色邀请同事，受邀人在落地卡片上加入或拒绝；成员可以退出，退出之后仍至少有一名六项俱全的有效成员（[ADMIN-US-245](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)、[ADMIN-US-272](../stories/collaboration/ADMIN-US-272-leave-space-succession.md)）
 - [ ] 审计、规模与配额、实体接入各有归属（[ADMIN-US-259](../stories/collaboration/ADMIN-US-259-space-audit-log.md)、[ADMIN-US-248](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)、[ADMIN-US-246](../stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)）
-- [ ] 团队空间有搜索、概览与命令面板；以 ADMIN-US-226 的 V8 通过为开工前提，不通过时标为 Blocked，侧栏不出现概览与搜索（[ADMIN-US-247](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)）
+- [ ] 工作台有搜索、概览与命令面板，是本机工作台库下线的前提；V8 已通过（[ADMIN-US-247](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)）
 
 ## 故事
 
@@ -47,10 +47,9 @@ owner: jimmy
 
 ## 非目标
 
-- 实体级、行级或字段级读隔离
+- 实体级、行级或字段级读隔离（需要隔离数据时各自部署一套）
 - 访客与匿名身份
-- 组织层级与跨空间共享
+- 一个部署里有多个工作台、组织层级与跨工作台共享
+- 自助创建工作台，工作台的改名、归档、恢复与删除（D-25 取消，ADMIN-US-244、271 不交付）
 - 私有分支开关
-- 空间的永久删除
-- 跨空间导入与跨空间搜索
 - 系统代发邀请邮件

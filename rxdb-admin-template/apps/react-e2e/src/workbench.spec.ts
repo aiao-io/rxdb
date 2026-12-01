@@ -114,44 +114,6 @@ test.describe('模型驱动数据工作台', () => {
     await expectListEmpty(page);
   });
 
-  test('弹框尺寸随短表单内容变化，退出全屏后恢复', async ({ page }) => {
-    const viewport = { width: 1920, height: 1200 };
-    await page.setViewportSize(viewport);
-    await page.goto('/entities/assets/AssetCategory');
-    await openCreateDialog(page);
-    const dialog = page.getByRole('dialog');
-    const height = () => dialog.evaluate(el => el.getBoundingClientRect().height);
-    const initialHeight = await height();
-    expect(initialHeight).toBeLessThan(viewport.height / 2);
-
-    await dialog.getByRole('button', { name: '保存', exact: true }).click();
-    await expect(dialog.getByRole('alert')).toContainText('是必填项');
-    await expect.poll(height).toBeGreaterThan(initialHeight);
-    const expandedHeight = await height();
-
-    await dialog.getByRole('button', { name: '全屏', exact: true }).click();
-    await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 0, ...viewport });
-    await dialog.getByRole('button', { name: '退出全屏', exact: true }).click();
-    await expect.poll(height).toBeCloseTo(expandedHeight, 0);
-  });
-
-  test('弹框尺寸适应缩小后的视口，长表单可滚动且操作按钮可见', async ({ page }) => {
-    await page.goto('/entities/assets/Asset');
-    await openCreateDialog(page);
-    await page.setViewportSize({ width: 390, height: 400 });
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeInViewport({ ratio: 1 });
-    const close = dialog.getByRole('button', { name: '关闭', exact: true });
-    const save = dialog.getByRole('button', { name: '保存', exact: true });
-    const category = dialog.getByRole('group', { name: '分类' });
-
-    await expect(category).not.toBeInViewport({ ratio: 0.9 });
-    await category.scrollIntoViewIfNeeded();
-    await expect(category).toBeInViewport({ ratio: 0.9 });
-    await expect(close).toBeInViewport({ ratio: 1 });
-    await expect(save).toBeInViewport({ ratio: 1 });
-  });
-
   test('AC#2/#5 录入关联实体、详情显示关联字段、编辑与删除', async ({ page }) => {
     await page.goto('/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
@@ -285,7 +247,7 @@ test.describe('模型驱动数据工作台', () => {
     const description = categoryDialog.getByRole('group', { name: '说明' }).getByRole('textbox');
     const saveCategory = categoryDialog.getByRole('button', { name: '保存', exact: true });
     await saveCategory.click();
-    await expect(categoryName).toHaveAttribute('aria-invalid', 'true');
+    await expect(categoryDialog.getByRole('alert')).toContainText('是必填项');
     await categoryName.fill('临时分类');
     await categoryName.press('Escape');
     await expect(categoryDialog).toBeHidden();

@@ -2,7 +2,7 @@
 
 当前在本仓库孵化 Angular / React / Vue 三端模板，未来独立导出暂不进入实施批次。状态见 [status-overview](status-overview.md)，不在本页维护第二份状态。
 
-## 当前状态：首批 30 条已交付，下一批 49 条进行中
+## 当前状态：首批 30 条已交付，下一批 50 条进行中（4 条按 D-25 不交付）
 
 首批 30 条 `ADMIN-*` 故事都已 `Done`；下一批见[同步、空间与分支体验重做](#同步空间与分支体验重做)。部署与真实邮件相关的验收按 [D-12](decisions.md#d-12验收环境用本地自托管-supabase) 在本地自托管 Supabase 预演栈上完成，示例实体替换按 [D-13](decisions.md#d-13示例实体替换用-planning-夹具验收) 用 planning 夹具验收。之后要做的不是故事的关闭条件：
 
@@ -11,7 +11,7 @@
 
 ## 同步、空间与分支体验重做
 
-方向见 [D-14～D-24](decisions.md#d-14单一数据通道)（「先定的方向」八项已于 2026-11-30 按推荐确认），方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。共用规则见[共享契约的下一版规则](collaboration-contract.md#下一版规则)。49 条故事按下面的阶段顺序交付（进度见[状态总览](status-overview.md)）；同一阶段内的先后以[实施计划「分阶段交付」](plans/sync-workbench-redesign-tasks.md#分阶段交付)的依赖序为准，下列各阶段的排列不表示开工顺序。阶段 1～6 不依赖平台新能力，工作树按 D-22 的三项前置决定去留；阶段 0 的技术验证决定各故事按原设计交付、改做法还是改 Blocked，开工以验证为前提的故事在结论出来之前保持 Backlog（D-23）。
+方向见 [D-14～D-24](decisions.md#d-14单一数据通道)（「先定的方向」八项已于 2026-11-30 按推荐确认），方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。共用规则见[共享契约的下一版规则](collaboration-contract.md#下一版规则)。50 条故事（含 2026-12-01 新增的 ADMIN-US-275，其中 ADMIN-US-244、261、266、271 按 D-25 不交付）按下面的阶段顺序交付（进度见[状态总览](status-overview.md)）；同一阶段内的先后以[实施计划「分阶段交付」](plans/sync-workbench-redesign-tasks.md#分阶段交付)的依赖序为准，下列各阶段的排列不表示开工顺序。阶段 1～6 不依赖平台新能力，工作树按 D-22 的三项前置决定去留；阶段 0 的技术验证决定各故事按原设计交付、改做法还是改 Blocked，开工以验证为前提的故事在结论出来之前保持 Backlog（D-23）。2026-12-01 的 D-25、D-26 改了这一批的方向：取消空间、个人空间与直接推送，改为压缩合并，外壳减负。受影响故事的处置与新的实施顺序见[统一工作台改动清单](plans/unified-workbench-tasks.md)，下列阶段在故事改写之后再调整。
 
 ### 阶段 0：定案、验收基座与技术验证
 
@@ -42,7 +42,7 @@
 - [ADMIN-US-239](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md) 首次载入、离线浏览与从本机数据导入
 - [ADMIN-US-252](stories/collaboration/ADMIN-US-252-offline-start.md) 离线开工
 
-阶段 2 之后设一个试用验证点：请真实用户试用阶段 0～2 的成果，按反馈确认阶段 3～8 的范围与顺序。ADMIN-US-247、ADMIN-US-264、ADMIN-US-266、ADMIN-US-267、ADMIN-US-268 标价值待证，各自的解锁条件写在故事里，出现信号之前不排期。[ADMIN-US-274](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)（升级不丢本机工作：旧记录转换与待确认请求）同样价值待证，出现需要保留未推送修改的真实用户时解锁，不属于任何阶段。
+阶段 2 之后设一个试用验证点：请真实用户试用阶段 0～2 的成果，按反馈确认阶段 3～8 的范围与顺序。ADMIN-US-264 标价值待证，解锁条件写在故事里，出现信号之前不排期；ADMIN-US-247、ADMIN-US-267、ADMIN-US-268 随 D-25 成为本机工作台库下线的前提，不再标价值待证，ADMIN-US-266 不交付。[ADMIN-US-274](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)（升级不丢本机工作：旧记录转换与待确认请求）同样价值待证，出现需要保留未推送修改的真实用户时解锁，不属于任何阶段。
 
 ### 阶段 3：不同账号不同功能与团队自助
 
@@ -50,20 +50,20 @@
 - [ADMIN-US-242](stories/collaboration/ADMIN-US-242-role-based-visibility.md) 按角色显隐：菜单、路由、顶栏与页面入口同一口径
 - [ADMIN-US-233](stories/collaboration/ADMIN-US-233-permission-change-feedback.md) 权限变化的即时反馈
 - [ADMIN-US-243](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md) 空间设置：主干保护与审批阶段配置
-- [ADMIN-US-244](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md) 自助创建团队空间
-- [ADMIN-US-271](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md) 空间改名、归档与恢复
+- [ADMIN-US-244](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md) 自助创建团队空间（D-25 不交付，Blocked）
+- [ADMIN-US-271](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md) 空间改名、归档与恢复（D-25 不交付，Blocked）
 - [ADMIN-US-272](stories/collaboration/ADMIN-US-272-leave-space-succession.md) 退出空间与接任
 - [ADMIN-US-245](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md) 邀请：按角色、落地卡片一键加入
 - [ADMIN-US-240](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md) 首次使用引导与空态
 
-### 阶段 4：冲突看得懂、分支可更新、直接推送
+### 阶段 4：冲突看得懂、分支可更新
 
-ADMIN-US-261 以 ADMIN-US-226 的 V5、V6 与 ADMIN-US-248 的规模复测都在预算内为前提，不达标时不进入本轮。
+ADMIN-US-261 随 D-25 不交付（Blocked），无需审核档的一键「合并到主干」并入 ADMIN-US-262。
 
 - [ADMIN-US-255](stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md) 看得懂的差异与冲突处理
 - [ADMIN-US-256](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md) 更新分支：把主干新版本并进仅在此设备或未送审的分支
 - [ADMIN-US-248](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md) 空间规模、配额与保留
-- [ADMIN-US-261](stories/collaboration/ADMIN-US-261-direct-push-to-main.md) 直接推送到主干
+- [ADMIN-US-261](stories/collaboration/ADMIN-US-261-direct-push-to-main.md) 直接推送到主干（D-25 不交付，Blocked）
 
 ### 阶段 5：分支与工作树一等公民
 
@@ -82,6 +82,7 @@ ADMIN-US-260 按 D-22 的三项前置（ADMIN-US-226 的 V10）决定去留，�
 - [ADMIN-US-263](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md) 审核一屏完成：合并条件清单、批准并合并与自动合并
 - [ADMIN-US-265](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) 变更请求收件箱、通知与在线成员进入外壳
 - [ADMIN-US-264](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md) 主干无冲突前进时保留已有批准（空间开关）
+- [ADMIN-US-275](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md) 压缩合并：每次合并在主干上只留一个单父版本（开工前先核实服务端现状）
 
 ### 阶段 7：空间增强
 
@@ -90,11 +91,11 @@ ADMIN-US-247 以 ADMIN-US-226 的 V8 通过为开工前提，不通过时改 Blo
 - [ADMIN-US-246](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) 实体接入空间：声明、启动期校验与数据模式升级
 - [ADMIN-US-247](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md) 团队空间的搜索、概览与命令面板
 
-### 阶段 8：个人空间合一（需产品负责人单独确认）
+### 阶段 8：本机工作台库下线
 
-ADMIN-US-267 分两步：步骤一（搬入引导）随阶段 8 交付；步骤二（工作台库下线）以 ADMIN-US-246、ADMIN-US-247 交付为开工条件，247 长期 Blocked 时不执行下线。ADMIN-US-266 以 ADMIN-US-261 进入本轮为前提，ADMIN-US-268 以 ADMIN-US-226 的 V9 通过为开工前提。
+ADMIN-US-267 改为本机工作台库下线：以 ADMIN-US-246、ADMIN-US-247、ADMIN-US-268 交付为开工条件，不迁移旧数据，下线后三端应用用例改跑全栈基座。ADMIN-US-266 随 D-25 不交付；ADMIN-US-268 的前提 V9 已通过。
 
-- [ADMIN-US-266](stories/collaboration/ADMIN-US-266-personal-space.md) 个人空间：每个账号自带、推送即上云
+- [ADMIN-US-266](stories/collaboration/ADMIN-US-266-personal-space.md) 个人空间：每个账号自带、推送即上云（D-25 不交付，Blocked）
 - [ADMIN-US-267](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) 旧本机数据搬入个人空间与工作台库下线
 - [ADMIN-US-268](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md) 备份恢复与云端对账
 

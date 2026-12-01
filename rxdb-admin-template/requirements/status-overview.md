@@ -9,9 +9,9 @@
 | ✅ Done        |   31 |
 | 🚧 In Progress |    8 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   40 |
-| 🚫 Blocked     |    1 |
-| **合计**       |   80 |
+| 📝 Backlog     |   37 |
+| 🚫 Blocked     |    5 |
+| **合计**       |   81 |
 
 ## 进行中（8 条）
 
@@ -92,7 +92,7 @@
 - ⬜ [ADMIN-US-235 合并之后的本机落地](stories/collaboration/ADMIN-US-235-after-merge-local-landing.md)
 - ⬜ [ADMIN-US-236 本机副本自检与修复](stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md)
 
-### ADMIN-EPIC-007 空间与按角色显隐
+### ADMIN-EPIC-007 工作台与按角色显隐
 
 - 🚧 [ADMIN-US-237 空间切换器、空间路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)
 - 🚧 [ADMIN-US-238 团队空间的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)
@@ -101,13 +101,13 @@
 - ⬜ [ADMIN-US-241 角色预设与成员管理](stories/collaboration/ADMIN-US-241-role-presets-member-management.md)
 - ⬜ [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](stories/collaboration/ADMIN-US-242-role-based-visibility.md)
 - ⬜ [ADMIN-US-243 空间设置：主干保护与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)
-- ⬜ [ADMIN-US-244 自助创建团队空间](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md)
+- 🚫 [ADMIN-US-244 自助创建团队空间](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md)（Blocked：D-25 不交付）
 - ⬜ [ADMIN-US-245 邀请：按角色、落地卡片一键加入](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)
 - ⬜ [ADMIN-US-246 实体接入空间：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)
 - ⬜ [ADMIN-US-247 团队空间的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)（价值待证）
 - ⬜ [ADMIN-US-248 空间规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)
 - ⬜ [ADMIN-US-259 空间审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)
-- ⬜ [ADMIN-US-271 空间改名、归档与恢复](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)
+- 🚫 [ADMIN-US-271 空间改名、归档与恢复](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)（Blocked：D-25 不交付）
 - ⬜ [ADMIN-US-272 退出空间与接任](stories/collaboration/ADMIN-US-272-leave-space-succession.md)
 
 ### ADMIN-EPIC-008 分支与工作树
@@ -128,14 +128,15 @@
 
 ### ADMIN-EPIC-009 主干保护与审核精简
 
-- ⬜ [ADMIN-US-261 直接推送到主干](stories/collaboration/ADMIN-US-261-direct-push-to-main.md)
+- 🚫 [ADMIN-US-261 直接推送到主干](stories/collaboration/ADMIN-US-261-direct-push-to-main.md)（Blocked：D-25 不交付，一键合并并入 ADMIN-US-262）
 - ⬜ [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)
 - ⬜ [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)
 - ⬜ [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)（价值待证）
+- ⬜ [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)
 - ⬜ [ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)
 
-### ADMIN-EPIC-010 个人空间合一
+### ADMIN-EPIC-010 本机工作台库下线
 
-- ⬜ [ADMIN-US-266 个人空间：每个账号自带、推送即上云](stories/collaboration/ADMIN-US-266-personal-space.md)（价值待证）
+- 🚫 [ADMIN-US-266 个人空间：每个账号自带、推送即上云](stories/collaboration/ADMIN-US-266-personal-space.md)（Blocked：D-25 不交付）
 - ⬜ [ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)（价值待证）
 - ⬜ [ADMIN-US-268 备份恢复与云端对账](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)（价值待证）

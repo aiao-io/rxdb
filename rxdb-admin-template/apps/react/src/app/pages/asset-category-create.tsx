@@ -2,7 +2,6 @@ import { getEntityMetadata } from '@aiao/rxdb';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { buildFormFields } from '@aiao/rxdb-model';
 import { EntityCreateDialog } from '@aiao/rxdb-model-react';
-import { Button } from '@ui-sdk/react/button';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { AssetCategory } from '../entities/asset-entities';
@@ -17,14 +16,15 @@ export function AssetCategoryCreate({ select }: { select: (id: string) => void }
 
   return (
     <>
-      <Button
+      <button
         aria-label={label}
         className='btn btn-outline btn-square shrink-0'
         onClick={() => setOpen(true)}
         title={label}
+        type='button'
       >
         <Plus aria-hidden='true' size={16} />
-      </Button>
+      </button>
       {open && (
         <EntityCreateDialog
           metadata={metadata}

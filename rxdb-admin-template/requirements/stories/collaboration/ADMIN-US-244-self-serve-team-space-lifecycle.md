@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-244
 title: 自助创建团队空间
-status: Backlog
+status: Blocked
 priority: High
 epic: ADMIN-EPIC-007
 created: 2026-11-29
@@ -21,6 +21,7 @@ capabilities: []
 
 ## 背景
 
+- **不交付（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间，一个部署只有一个共享工作台，由部署方经可信初始化建立，不提供自助创建（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「一个工作台」）。产品负责人已于 2026-12-01 确认；本故事标 Blocked、不交付，编号不复用，下文保留作立项记录。主动退出与「退出之后仍至少有一名六项俱全的有效成员」并入 [ADMIN-US-272](ADMIN-US-272-leave-space-succession.md)，受邀人的默认角色归 [ADMIN-US-245](ADMIN-US-245-role-based-invite-landing-card.md)。处置见[统一工作台改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 3，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。阶段 3 的出口之一是「新账号不经运维完成创建空间 → 邀请 → 对方加入；自助建空间通过安全评审」，其中邀请与加入归 [ADMIN-US-245](ADMIN-US-245-role-based-invite-landing-card.md)。空间建好之后的改名、归档与恢复归 [ADMIN-US-271](ADMIN-US-271-space-rename-archive-restore.md)，成员退出与接任归 [ADMIN-US-272](ADMIN-US-272-leave-space-succession.md)，三条同在阶段 3、各自交付，出口里的「新账号自助建空间」与「通过安全评审」只靠本故事。
 - 现状：空间只能由运维创建。部署期命令行 `server/bootstrap.ts`（协作包 `rxdb-admin-template/packages/collaboration/src/` 下，本节其余路径同此前缀）以迁移所有者的连接调用 `CollaborationRepository.initialize()`，一个事务写下治理行、第一版审批策略、数据模式、初始管理员、主干起点、主干头与版本行。命令入口用的专用数据库角色 `admin_collaboration` 对治理行、主干头投影与版本行都没有 INSERT 权限（迁移 `202611180001_service_role.sql`），浏览器没有任何创建入口。没有空间的账号登录后只看到「暂无可访问团队，请接受邀请。登录不会自动成为管理员。」（`client/team-picker.ts`）。
 - 为什么要变：阶段 1～2 的空间靠种子或脚本预置，新账号没有空间可进。[D-21](../../decisions.md) 决定自助创建走窄口径：只新增一条定义者函数，负责专用角色做不了的三处插入，并在函数内强制每个账号的上限与幂等；其余初始化行仍由引擎以专用角色写入；可信初始化脚本保留。契约 C01、C06、C08、C10 的对应修订见[共享契约的下一版规则](../../collaboration-contract.md#下一版规则)。这是对「专用角色不能新建工作区」这一最小权限设计的一次有意放宽，须单独通过安全评审（AC#9）。

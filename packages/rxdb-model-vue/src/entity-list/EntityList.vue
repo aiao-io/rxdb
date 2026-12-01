@@ -1446,7 +1446,8 @@ defineExpose({
     <!-- 查看（edit）详情对话框 -->
     <DialogPortal
       v-if="viewDialogData"
-      max-height="calc(100dvh - 1rem)"
+      height="80vh"
+      min-height="300px"
       min-width="min(400px, calc(100vw - 1rem))"
       panel-class="entity-detail-dialog"
       width="min(720px, calc(100vw - 1rem))"

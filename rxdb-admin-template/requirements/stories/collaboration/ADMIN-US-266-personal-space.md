@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-266
 title: 个人空间：每个账号自带、推送即上云
-status: Backlog
+status: Blocked
 priority: Medium
 epic: ADMIN-EPIC-010
 created: 2026-11-29
@@ -43,6 +43,7 @@ capabilities: [rxdb:US-035, rxdb:US-306]
 
 ## 背景
 
+- **不交付（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 取消个人空间：一个部署只有一个共享工作台，每人在自己的分支上修改与推送；本机工作台库在工作台具备它的全部功能之后由 [ADMIN-US-267](ADMIN-US-267-migrate-local-data-into-personal-space.md) 下线，不并入个人空间，旧数据不迁。产品负责人已于 2026-12-01 确认；本故事标 Blocked、不交付，编号不复用，下文保留作立项记录。处置见[统一工作台改动清单](../../plans/unified-workbench-tasks.md)。
 - 交付阶段：阶段 8，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-010](../../epics/ADMIN-EPIC-010.md)。承接的旧验收：无。整个 Epic 需产品负责人单独确认（计划「待产品负责人确认的决策」第 4 项）：不确认则阶段 8 取消，空间切换器长期保留「本机数据（未同步）」，个人数据跨设备只能靠备份文件。另有一条硬前提：契约 C10 写明个人空间以 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的直接推送验证与 [ADMIN-US-248](ADMIN-US-248-space-scale-quota-retention.md) 的规模复测都在预算之内为条件，任一项不通过本故事不进入本轮。
 - 现状（个人数据不上云）：三端 `apps/{react,angular,vue}/src/app/rxdb/setup_rxdb.ts` 的 `createWorkbenchDatabase()` 给每个账号开一个 sqlite-wasm（IndexedDB）本机库，库级同步为 `SyncType.None`，不登记任何远端适配器；换设备只能在备份页（三端 `pages/backup-page.*`）导出再恢复。
 - 现状（没有只属于一个人的空间）：空间要么由可信初始化脚本创建，要么（阶段 3 起）由用户自助创建团队空间（[ADMIN-US-244](ADMIN-US-244-self-serve-team-space-lifecycle.md)）。治理表 `admin_private.workspaces` 没有类型列，成员、邀请、主干保护对所有空间一视同仁；新账号登录后要先建空间或接受邀请才有可上云的地方。
