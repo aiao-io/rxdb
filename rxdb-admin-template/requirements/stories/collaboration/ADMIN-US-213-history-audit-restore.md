@@ -47,7 +47,7 @@ capabilities: [rxdb:US-307, rxdb:US-312]
 | 7   | 三端查看同一历史              | 打开提交、候选、审核、评论和合并记录 | 时间线、版本关系、差异与恢复语义一致                                                  | ✅   |
 | 8   | 另一设备拉取或同任务分叉另存  | 查看来源历史和新上传审计             | 提交 ID、父链及原作者保持；上传者、分叉操作者和合并人单独记录，不把拉取者伪记为作者   | ✅   |
 
-验收证据：三端主流程验证原作者、提交父链、候选和审核/合并审计跨会话一致；历史恢复创建新任务、共享头不变，后续编辑同步重新生成候选并重新审批后合并；engine 保留失效候选及旧审核/线程历史，分叉断言原提交与作者不变；双团队场景验证历史读取范围。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：三端主流程验证原作者、提交父链、候选和审核/合并审计跨会话一致；历史恢复创建新任务、共享头不变，后续编辑同步重新生成候选并重新审批后合并；engine 保留失效候选及旧审核/线程历史，分叉断言原提交与作者不变；双团队场景验证历史读取范围。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

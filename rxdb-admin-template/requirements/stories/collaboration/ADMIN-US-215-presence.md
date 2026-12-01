@@ -44,7 +44,7 @@ capabilities: []
 | 5   | 任意用户看到其他成员在线         | 尝试根据 Presence 发起合并或编辑 | Presence 不改变操作授权；实际操作仍按服务端权限和当前版本检查                                              | ✅   |
 | 6   | Angular、React、Vue 使用同一团队 | 查看在线和当前查看状态           | 展示字段、超时语义和权限边界一致                                                                           | ✅   |
 
-验收证据：在线状态是私有频道的 Realtime Presence（ADMIN-US-219）：关闭页面或退出即时移除，网络中断时由 Realtime 空闲超时移除（自托管栈实测约 60 秒），撤权即时移除并锁定被撤成员；三端 e2e「Presence 显示在线成员…不写数据库」与撤权用例覆盖（#1～#5）。三端顺序审批场景验证实际在线成员，双团队场景验证旧团队在线信息不进入新团队；权限矩阵验证 Presence 不授予编辑或合并权限。复验：`pnpm nx run admin-collaboration:test` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：在线状态是私有频道的 Realtime Presence（ADMIN-US-219）：关闭页面或退出即时移除，网络中断时由 Realtime 空闲超时移除（自托管栈实测约 60 秒），撤权即时移除并锁定被撤成员；三端 e2e「Presence 显示在线成员…不写数据库」与撤权用例覆盖（#1～#5）。三端顺序审批场景验证实际在线成员，双团队场景验证旧团队在线信息不进入新团队；权限矩阵验证 Presence 不授予编辑或合并权限。复验：`pnpm nx run admin-collaboration:test` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

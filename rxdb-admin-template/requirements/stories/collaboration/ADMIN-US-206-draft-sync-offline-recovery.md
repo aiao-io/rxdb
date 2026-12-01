@@ -52,7 +52,7 @@ capabilities: [rxdb:US-203, rxdb:US-218]
 | 10  | 工作树为空或存在未保存表单输入                 | 点击同步                 | 空工作树只重试待发提交或显示无需同步；未保存输入要求保存全部或取消，不生成空提交或遗漏输入                                 | ✅   |
 | 11  | S 正在上传，用户继续保存新修改                 | 收到 S 成功回执          | 显示 S 已同步且新增修改仍待提交/上传；下一次同步生成新提交，不修改 S 或误报全部同步                                        | ✅   |
 
-验收证据：协作包单元 `src/client/controller.spec.ts`、`team-tasks.spec.ts`、`task-ledger.spec.ts` 与 `workspace-feed.spec.ts` 验证不可变提交、回执恢复、冷热离线、分叉保全、后续编辑和迟到回调隔离；PostgreSQL 集成验证并发上传仅一个合法头推进；三端浏览器 `e2e/collaboration.spec.ts` 覆盖离线重连、双设备分叉另存后拉取原任务、双团队隔离及真实 Realtime 刷新。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：协作包单元 `src/client/controller.spec.ts`、`team-tasks.spec.ts`、`task-ledger.spec.ts` 与 `workspace-feed.spec.ts` 验证不可变提交、回执恢复、冷热离线、分叉保全、后续编辑和迟到回调隔离；PostgreSQL 集成验证并发上传仅一个合法头推进；三端浏览器 `e2e/collaboration.spec.ts` 覆盖离线重连、双设备分叉另存后拉取原任务、双团队隔离及真实 Realtime 刷新。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

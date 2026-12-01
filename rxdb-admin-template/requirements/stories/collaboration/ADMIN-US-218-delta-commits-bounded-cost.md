@@ -62,7 +62,7 @@ capabilities: []
 - #6：团队页经 PostgREST 读取 RLS 只读投影（[ADMIN-US-219](ADMIN-US-219-supabase-native-read-realtime.md)），只含工作区、成员、邀请与有上限的 PR / 任务 / 通知窗口，讨论、审核与审计按需加载，体积不随提交数或讨论增长；`repository.integration.spec.ts`「serves snapshots and receipts without waiting for an in-flight write lock」断言读路径不等写锁。
 - #7：`src/server/schema-flow.spec.ts` 用项目 / 里程碑 / 标签三种非资产实体的清单，在引擎与 PostgreSQL 上走完任务提交、候选、审批与合并，必填、唯一、关系与数值约束均由清单检出；`src/domain-free.spec.ts` 断言协作包非测试源码不含资产实体名与字段名。
 - #8：交付时在同一轮代码上跑协作包单元、集成与三端协作 e2e（Node 与 Edge 两种模式），全部通过。用户可见变化只有校验文案：「金额必须为非负数」改为「必须为非负数」（不是数字时为「必须为数字」），其余见协作包 README。本条是交付时的一次性回归，被回归的行为由 ADMIN-US-201～216 各自的 AC 承载。
-- 复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration`、`pnpm nx run admin-collaboration:e2e` 与 `pnpm nx run admin-collaboration:benchmark-growth`。
+- 复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration`、`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e` 与 `pnpm nx run admin-collaboration:benchmark-growth`。
 
 ## 技术笔记
 

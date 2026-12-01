@@ -1,0 +1,80 @@
+import { expect, type Browser, type Page } from '@playwright/test';
+import type { Account } from './types.js';
+
+/**
+ * 经全局登录页登录（全站都要登录），登录后回到 `target`（默认团队协作页）；顶栏出现这个账号的账号菜单即登录完成。
+ */
+export async function login(page: Page, account: Account, target = '/collaboration') {
+  await page.goto(`/login?redirect=${encodeURIComponent(target)}`);
+  await page.getByLabel('邮箱', { exact: true }).fill(account.email);
+  await page.getByLabel('验证码', { exact: true }).fill(account.otp);
+  await page.getByRole('button', { name: '登录', exact: true }).click();
+  // 登录后整页载入目标地址，顶栏的账号菜单随外壳异步挂上：几个浏览器上下文同时登录时会超过默认的 5 秒
+  await expect(accountMenu(page)).toContainText(account.email, { timeout: 15_000 });
+}
+/** 外壳顶栏的全局账号菜单（展开它的开关）。 */
+export const accountMenu = (page: Page) => page.getByTestId('account-menu').locator('summary');
+/** 经顶栏账号菜单退出账号，回到登录页。 */
+export async function logout(page: Page) {
+  await accountMenu(page).click();
+  await page.getByTestId('account-menu').getByRole('button', { name: '退出账号', exact: true }).click();
+  await expect(page).toHaveURL(/\/login\?redirect=/);
+}
+/**
+ * 新设备上第一次打开任务的时限：要先把服务端共享分支镜像进全新的团队库，再从任务起点建分支、导入任务已有的提交并切过去，
+ * 是一串串行的下发与本地写入；Edge 模式下每个请求还可能碰上函数冷启动。单跑约 1～2 秒，整轮负载下偶尔超过默认的 5 秒。
+ * 只放宽「等它打开」的时间，打开之后的断言一条不变。
+ */
+export const firstOpenOnNewDevice = { timeout: 20_000 };
+/**
+ * 另一台设备：带上同一个登录会话（Supabase 的会话在 localStorage），但不带本机任务账本——真实的另一台设备上没有它，
+ * 团队库（IndexedDB）也不随 storageState 复制。
+ */
+export async function anotherDevice(browser: Browser, page: Page, baseURL: string | undefined) {
+  const state = await page.context().storageState();
+  const origins = state.origins.map(origin => ({
+    ...origin,
+    localStorage: origin.localStorage.filter(item => !item.name.startsWith('admin-collaboration-tasks-v1:'))
+  }));
+  return browser.newContext({ baseURL, storageState: { ...state, origins } });
+}
+
+/**
+ * 以一个账号新开浏览器上下文并登录（双账号：每个账号一个上下文，会话、本机库与离线状态互不相通），登录后停在 `target`。
+ * 用完由调用方关闭返回的上下文。
+ */
+export async function accountContext(
+  browser: Browser,
+  baseURL: string | undefined,
+  account: Account,
+  target = '/collaboration'
+) {
+  const context = await browser.newContext({ baseURL });
+  const page = await context.newPage();
+  await login(page, account, target);
+  return { context, page };
+}
+/** 同一账号在同一浏览器上下文里再开一个标签页（共用登录会话与本机库），直接打开 `target`（默认与原页面同一地址），不经登录页。 */
+export async function secondTab(page: Page, target = page.url()) {
+  const tab = await page.context().newPage();
+  await tab.goto(target);
+  return tab;
+}
+/** 让页面所在的浏览器上下文断网，执行 `during` 之后恢复联网（`during` 抛错也恢复）。 */
+export async function whileOffline<T>(page: Page, during: () => Promise<T>): Promise<T> {
+  await page.context().setOffline(true);
+  try {
+    return await during();
+  } finally {
+    await page.context().setOffline(false);
+  }
+}
+/** 页面里当前登录的账号：读全局会话（Supabase 会话存在 localStorage），没有会话时报错。 */
+export async function currentAccount(page: Page): Promise<{ id: string; email: string }> {
+  return page.evaluate(() => {
+    const key = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
+    if (!key) throw new Error('Missing authenticated test session');
+    const session = JSON.parse(localStorage.getItem(key)!) as { user: { id: string; email: string } };
+    return { id: session.user.id, email: session.user.email };
+  });
+}

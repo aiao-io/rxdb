@@ -10,7 +10,11 @@
 # 真实的空 Supabase 项目本来就有这些。产品迁移由 scripts/browser-server.mjs 在启动时执行：团队的 Supabase 项目只部署产品迁移
 # （ADMIN-US-224 AC#6）。跑完核对库里 RxDB 的对象只有产品迁移的授权函数，最后整栈 down -v。
 #
-# 用法：pnpm nx run admin-collaboration:e2e [-- <playwright 参数>]；Edge 命令入口：admin-collaboration:e2e:edge。
+# 三端全栈用例入口（ADMIN-US-225）：外壳用例（e2e/shell/）与协作用例三端各跑一遍，跑完按 JSON 报告比对三端的用例文件、
+# 标题与结果（scripts/framework-parity.mjs），某端缺用例、独有用例、按端跳过或结果不一致都算失败。
+#
+# 用法：pnpm nx run rxdb-admin-template-fullstack-e2e:e2e [-- <playwright 参数>]；
+# Edge 命令入口：rxdb-admin-template-fullstack-e2e:e2e:edge。
 # 退出码非 0 = 用例或核对失败。无论成败都清理自己起的栈，不碰别的栈。
 
 set -euo pipefail
@@ -69,7 +73,25 @@ psql_as postgres -c "NOTIFY pgrst, 'reload schema'" > /dev/null
 echo "✅ 一次性栈就绪：$("$DOCKER_DIR/supabase-ci-url.sh")（${SUPABASE_CI_PROJECT_NAME}）"
 
 status=0
+# 三端比对读 JSON 报告：调用方没指定报告位置时写到临时目录
+report_dir="$(mktemp -d)"
+export ADMIN_E2E_REPORT="${ADMIN_E2E_REPORT:-$report_dir/fullstack-e2e.json}"
 (cd "$PACKAGE_DIR" && pnpm exec playwright test --config playwright.config.ts "$@") || status=$?
+
+# 只调试一端（参数里带 --project）时没有可比的另两端，跳过比对并写明；完整入口始终比对
+only_project=false
+for argument in "$@"; do
+  case "$argument" in --project | --project=*) only_project=true ;; esac
+done
+if [ "$only_project" = true ]; then
+  echo "⚠️ 指定了 --project：只跑了部分端，跳过三端比对（完整入口不带 --project）"
+elif [ -f "$ADMIN_E2E_REPORT" ]; then
+  echo "🔎 核对：三端执行的用例文件、标题与结果一致（ADMIN-US-225 AC#7）"
+  node "$SCRIPT_DIR/framework-parity.mjs" "$ADMIN_E2E_REPORT" || status=1
+else
+  echo "🔴 没有生成 JSON 报告：${ADMIN_E2E_REPORT}" >&2
+  status=1
+fi
 
 echo "🔎 核对：public 里 RxDB 的对象只有产品迁移的授权函数（ADMIN-US-224 AC#6）"
 functions="$(psql_as postgres -tA -c "

@@ -9,7 +9,8 @@ import {
   ensureAuthUsers,
   ensureMemberships,
   memberAccounts,
-  ownerAccount
+  ownerAccount,
+  rolePresets
 } from './accounts.mjs';
 import { mailboxOf } from './mail.mjs';
 
@@ -45,13 +46,35 @@ describe('测试账号的定义', () => {
   it('覆盖发起、审核、合并与只读几种协作角色', () => {
     const holders = permission =>
       developmentAccounts.filter(account => account.permissions.includes(permission)).map(account => account.key);
-    assert.deepEqual(holders('edit'), ['owner', 'editor']);
-    assert.deepEqual(holders('review'), ['owner', 'reviewer']);
-    assert.deepEqual(holders('merge'), ['owner']);
+    assert.deepEqual(holders('edit'), ['owner', 'merger', 'editor']);
+    assert.deepEqual(holders('review'), ['owner', 'merger', 'reviewer']);
+    assert.deepEqual(holders('merge'), ['owner', 'merger']);
     assert.deepEqual(
       developmentAccounts.filter(account => account.permissions.length === 1).map(account => account.key),
       ['viewer']
     );
+  });
+
+  it('五个角色预设与计划「角色与显隐」一致，每个账号的权限都取自其中一个预设（ADMIN-US-225）', () => {
+    assert.deepEqual(rolePresets, {
+      admin: allPermissions,
+      merger: ['read', 'edit', 'comment', 'review', 'merge'],
+      editor: ['read', 'edit', 'comment'],
+      reviewer: ['read', 'comment', 'review'],
+      viewer: ['read']
+    });
+    assert.deepEqual(
+      developmentAccounts.map(account => [account.key, account.role]),
+      [
+        ['owner', '管理员'],
+        ['merger', '合并者'],
+        ['editor', '编辑者'],
+        ['reviewer', '审核者'],
+        ['viewer', '只读成员']
+      ]
+    );
+    assert.deepEqual(ownerAccount.permissions, rolePresets.admin);
+    for (const account of memberAccounts) assert.deepEqual(account.permissions, rolePresets[account.key], account.key);
   });
 });
 

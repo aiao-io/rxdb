@@ -264,9 +264,9 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 ```bash
 NX_NO_CLOUD=true pnpm nx run admin-collaboration:test
 NX_NO_CLOUD=true pnpm nx run admin-collaboration:test-integration
-NX_NO_CLOUD=true pnpm nx run admin-collaboration:e2e
-NX_NO_CLOUD=true pnpm nx run admin-collaboration:e2e -c edge
-NX_NO_CLOUD=true pnpm nx run admin-collaboration:e2e -- --grep ADMIN-US-224 --project=react
+NX_NO_CLOUD=true pnpm nx run rxdb-admin-template-fullstack-e2e:e2e
+NX_NO_CLOUD=true pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -c edge
+NX_NO_CLOUD=true pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- --grep ADMIN-US-224 --project=react
 NX_NO_CLOUD=true DENO_BIN=~/.deno/bin/deno pnpm nx run admin-collaboration:test-deno
 NX_NO_CLOUD=true pnpm nx run-many -t typecheck,lint -p admin-collaboration
 ```

@@ -6,8 +6,9 @@
 - `rxdb-admin-template-angular`
 - `rxdb-admin-template-vue`
 - 对应的三端 E2E 应用
+- `rxdb-admin-template-fullstack-e2e`：三端全栈用例入口（ADMIN-US-225），只有项目配置，用例在协作包的 `e2e/`，在只装产品迁移的一次性 Supabase 栈上三端各跑一遍；隐式依赖三端应用与协作包，改动任一端都会被 affected 选中
 
-三端与对应 E2E 的源码统一位于本产品 `apps/{angular,react,vue,angular-e2e,react-e2e,vue-e2e}/`。产品根只使用仓库现有 Nx workspace，不创建独立 workspace 或锁文件。
+三端与对应 E2E 的源码统一位于本产品 `apps/{angular,react,vue,angular-e2e,react-e2e,vue-e2e}/`，全栈用例项目的配置在 `apps/fullstack-e2e/`。产品根只使用仓库现有 Nx workspace，不创建独立 workspace 或锁文件。
 
 产品级需求唯一真相源是本目录的 `requirements/`。三端不能各自复制产品故事、状态总览或路线图；三端独有的实现入口写在同一条产品故事的“实现文件”中。
 

@@ -53,7 +53,7 @@ capabilities: []
 - AC#4 ✅：迁移建 NOLOGIN、无口令的专用角色 `admin_collaboration`，只授予协作对象的最小权限，广播只能经 SECURITY DEFINER 函数 `admin_private.broadcast()` 发往协作频道；口令由部署步骤以 SCRAM 校验值设置。`service-role.integration.spec.ts` 证明它不是超级用户、不能绕过 RLS、读不到 `bootstrap_key`、访问不了 auth / storage / vault / realtime、不能改表与策略或切换角色；两个入口启动时检查连接串用户名必须是该角色，`runtime.spec` 断言从不读取 service role key 与 `SUPABASE_DB_URL`；`secrets-check` 通过。
 - AC#5 ✅：连接池耗尽、语句或等锁超时、连接中断与重试用尽的死锁统一返回 503、`Retry-After` 与错误码 `unavailable`，事务整体回滚；客户端对 503 / 504 / 546 用同一操作 ID 自动重发，最多 4 次。`availability.spec` 与契约测试三项证明两个入口都只执行一次。
 - 初始化审计事件用新生成的操作 ID，不含初始化密钥（`engine.spec.ts`「审计事件不含初始化密钥」）；密钥扫描名单含 `ADMIN_OWNER_DATABASE_URL`、`ADMIN_SERVICE_PASSWORD`、`ADMIN_JWT_SECRET`。
-- 复验：`pnpm nx run admin-collaboration:test-integration`、`pnpm nx run admin-collaboration:e2e -c edge` 与 `pnpm nx run admin-collaboration:benchmark-edge`。
+- 复验：`pnpm nx run admin-collaboration:test-integration`、`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -c edge` 与 `pnpm nx run admin-collaboration:benchmark-edge`。
 
 ## 技术笔记
 

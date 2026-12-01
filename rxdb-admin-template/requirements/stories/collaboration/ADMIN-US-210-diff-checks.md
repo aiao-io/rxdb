@@ -48,7 +48,7 @@ capabilities: [rxdb:US-312]
 | 7   | 来源提交合法但手工冲突值造成唯一性或引用违规  | 生成候选并重检       | 针对最终结果失败，旧来源检查和批准不能授权该结果               | ✅   |
 | 8   | 检查 C1 的请求迟到返回，PR 已切到 C2          | 接收结果             | 历史可记录 C1 结果，C2 不得被标绿；服务端只认当前候选的检查    | ✅   |
 
-验收证据：records/engine 验证字段差异、唯一性、引用、类型、手工最终结果检查和候选失效；三端浏览器覆盖跨实体级联删除的最终差异、候选检查，以及服务失败保持未通过、按原幂等键恢复检查。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：records/engine 验证字段差异、唯一性、引用、类型、手工最终结果检查和候选失效；三端浏览器覆盖跨实体级联删除的最终差异、候选检查，以及服务失败保持未通过、按原幂等键恢复检查。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

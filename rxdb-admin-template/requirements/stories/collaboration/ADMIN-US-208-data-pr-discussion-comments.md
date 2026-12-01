@@ -47,7 +47,7 @@ capabilities: []
 | 7   | 三端打开同一 PR                      | 查看定位、处理状态和历史         | 内容、字段、候选及阻塞结果一致                                                                  | ✅   |
 | 8   | 审核者另有要求修改结论               | 解决一条必须处理线程             | 只更新线程，不自动清除 209 的要求修改；两个阻塞来源独立显示与验收                               | ✅   |
 
-验收证据：三端主流程覆盖四页签、字段/记录上下文、评论回复、筛选、处理和阻塞；权限矩阵覆盖无评论权时新增/回复/处理拒绝；engine 验证归属、修订号、历史、多人要求修改与线程独立，以及锚定结果变化后重开、相同结果不误开。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：三端主流程覆盖四页签、字段/记录上下文、评论回复、筛选、处理和阻塞；权限矩阵覆盖无评论权时新增/回复/处理拒绝；engine 验证归属、修订号、历史、多人要求修改与线程独立，以及锚定结果变化后重开、相同结果不误开。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

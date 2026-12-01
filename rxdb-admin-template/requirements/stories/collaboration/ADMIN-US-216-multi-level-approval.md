@@ -46,7 +46,7 @@ capabilities: []
 | 6   | 任何阶段或最终检查未满足         | 尝试合并           | 服务端拒绝并说明原因，业务与 PR 不变                                            | ✅   |
 | 7   | 后续策略提供阶段聚合或免审批选项 | 对照基础单级规则   | 不得绕过 C04 的结果绑定或 C05 的阻塞保留/撤销审计；规则例外须另行修订故事和验收 | ✅   |
 
-验收证据：engine 与三端浏览器分别验证顺序前置阶段、并行两人门槛、指定审核人列表及伪造阶段请求拒绝、当前候选和策略版本绑定；阶段不足不能合并，旧批准不复活，免审批也不清除要求修改或线程阻塞。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：engine 与三端浏览器分别验证顺序前置阶段、并行两人门槛、指定审核人列表及伪造阶段请求拒绝、当前候选和策略版本绑定；阶段不足不能合并，旧批准不复活，免审批也不清除要求修改或线程阻塞。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

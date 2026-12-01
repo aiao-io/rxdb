@@ -72,6 +72,6 @@ Angular / React / Vue 三端 `test` 目标均以前置任务执行这两道产�
 
 ## 多应用产品归属
 
-`rxdb-admin-template/requirements/` 是 `ADMIN-*` 需求唯一真相源。三个应用与对应 E2E 共用故事、Epic 和派生视图；各框架的实现入口和独立验收证据写在同一故事中。门禁脚本统一位于产品根目录的 `scripts/`，禁止在任一子应用恢复独立 `requirements/` 副本。
+`rxdb-admin-template/requirements/` 是 `ADMIN-*` 需求唯一真相源。三个应用、对应 E2E 与三端全栈用例项目（`rxdb-admin-template-fullstack-e2e`）共用故事、Epic 和派生视图；各框架的实现入口和独立验收证据写在同一故事中。门禁脚本统一位于产品根目录的 `scripts/`，禁止在任一子应用恢复独立 `requirements/` 副本。
 
 产品项目 `rxdb-admin-template` 只承载需求治理任务，业务运行时和 Nx 应用名继续由三个现有项目管理。新增框架或运行时应先更新产品归属、Nx 依赖、校验入口和同一故事的验收边界。

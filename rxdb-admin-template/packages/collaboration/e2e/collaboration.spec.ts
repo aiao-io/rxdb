@@ -5,499 +5,54 @@ import {
   type CommitExchangeRecordJson
 } from '@aiao/rxdb-plugin-working-tree/exchange';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Browser, type Locator, type Page, type WebSocketRoute } from '@playwright/test';
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { diffRecords } from '../src/changes.js';
-import type { Audit, ChangeSet, Commit, Records } from '../src/model.js';
+import type { Records } from '../src/model.js';
 import { fixtures } from './fixtures.js';
-interface Account {
-  id: string;
-  email: string;
-  otp: string;
-}
-interface Fixture {
-  teamId: string;
-  appId: string;
-  name: string;
-  admin: Account;
-  reviewer: Account;
-  secondReviewer: Account;
-  secondary: { teamId: string; appId: string; name: string };
-  invitation: string;
-  token: string;
-  /** 隔离栈的公开入口与公开 key：测试按页面里的会话直接读 Supabase 的只读投影。 */
-  supabaseUrl: string;
-  supabaseKey: string;
-}
-/**
- * 经全局登录页登录（全站都要登录），登录后回到 `target`（默认团队协作页）；顶栏出现这个账号的账号菜单即登录完成。
- */
-async function login(page: Page, account: Account, target = '/collaboration') {
-  await page.goto(`/login?redirect=${encodeURIComponent(target)}`);
-  await page.getByLabel('邮箱', { exact: true }).fill(account.email);
-  await page.getByLabel('验证码', { exact: true }).fill(account.otp);
-  await page.getByRole('button', { name: '登录', exact: true }).click();
-  await expect(accountMenu(page)).toContainText(account.email);
-}
-/** 外壳顶栏的全局账号菜单（展开它的开关）。 */
-const accountMenu = (page: Page) => page.getByTestId('account-menu').locator('summary');
-/** 经顶栏账号菜单退出账号，回到登录页。 */
-async function logout(page: Page) {
-  await accountMenu(page).click();
-  await page.getByTestId('account-menu').getByRole('button', { name: '退出账号', exact: true }).click();
-  await expect(page).toHaveURL(/\/login\?redirect=/);
-}
-/**
- * 把页面里请求拿回的状态码与正文解析为 JSON。正文不是 JSON（如网关返回的 HTML 错误页）时带上请求、状态码与正文开头报错，
- * 而不是抛出无从定位的 SyntaxError。
- */
-function parsed<T>(label: string, { status, text }: { status: number; text: string }): { status: number; body: T } {
-  try {
-    return { status, body: JSON.parse(text) as T };
-  } catch {
-    throw new Error(`${label} 返回 ${status}，正文不是 JSON：${text.slice(0, 200)}`);
-  }
-}
-/** 以页面里的会话向协作命令入口提交一条命令（唯一的写路径）。 */
-async function api(page: Page, workspace: { teamId: string; appId: string }, command: Record<string, unknown>) {
-  const response = await page.evaluate(
-    async ({ workspace, command }) => {
-      const key = Object.keys(localStorage).find(key => key.startsWith('admin-collaboration-auth:'));
-      if (!key) throw new Error('Missing authenticated test session');
-      const session = JSON.parse(localStorage.getItem(key)!) as { access_token: string };
-      const response = await fetch(`/collaboration-api/workspaces/${workspace.teamId}/${workspace.appId}/commands`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...command, operationId: crypto.randomUUID() })
-      });
-      return { status: response.status, text: await response.text() };
-    },
-    { workspace, command }
-  );
-  return parsed<Record<string, unknown>>(`命令 ${String(command['type'])}`, response);
-}
-async function act(page: Page, workspace: { teamId: string; appId: string }, command: Record<string, unknown>) {
-  const response = await api(page, workspace, command);
-  expect(response.status, JSON.stringify(response.body)).toBe(200);
-  return response.body;
-}
-/**
- * 以页面里的会话直接读 Supabase：PostgREST 上 public 下的只读投影与读取函数，可见范围由 RLS 按这个会话裁决，
- * 与浏览器界面的读取同一条路径（读取不经协作命令入口）。
- */
-async function rest(page: Page, fixture: Fixture, path: string) {
-  const response = await page.evaluate(
-    async ({ url, key, path }) => {
-      const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
-      if (!storage) throw new Error('Missing authenticated test session');
-      const session = JSON.parse(localStorage.getItem(storage)!) as { access_token: string };
-      const response = await fetch(`${url}/rest/v1/${path}`, {
-        headers: { apikey: key, Authorization: `Bearer ${session.access_token}` }
-      });
-      return { status: response.status, text: await response.text() };
-    },
-    { url: fixture.supabaseUrl, key: fixture.supabaseKey, path }
-  );
-  return parsed<unknown>(`GET /rest/v1/${path}`, response);
-}
-/** 以页面里的会话调用一个读取函数（与浏览器的读取同样经 PostgREST 的 `rpc`，POST 带 JSON 参数）。 */
-async function rpc(page: Page, fixture: Fixture, fn: string, args: Record<string, unknown>) {
-  const response = await page.evaluate(
-    async ({ url, key, fn, args }) => {
-      const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
-      if (!storage) throw new Error('Missing authenticated test session');
-      const session = JSON.parse(localStorage.getItem(storage)!) as { access_token: string };
-      const response = await fetch(`${url}/rest/v1/rpc/${fn}`, {
-        method: 'POST',
-        headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(args)
-      });
-      return { status: response.status, text: await response.text() };
-    },
-    { url: fixture.supabaseUrl, key: fixture.supabaseKey, fn, args }
-  );
-  return parsed<unknown>(`POST /rest/v1/rpc/${fn}`, response);
-}
-/**
- * 手工形成一个任务提交（平台 working-tree 的交换记录）：普通提交，唯一的父是 `parent`，全部单元共用提交 ID、
- * 不属于任何事务、来源 local，内容指纹由平台的 `computeCommitExchangeRecordFingerprint()` 计算——与客户端形成提交的做法相同。
- */
-function exchangeCommit(id: string, parent: string, authorId: string, message: string, changes: ChangeSet[]): Commit {
-  const draft = {
-    commitId: id,
-    parentIds: [parent],
-    kind: 'normal' as const,
-    message,
-    authorId,
-    createdAt: new Date().toISOString(),
-    units: changes.map(change => ({ ...change, unitId: id, transactionId: null, origin: 'local' as const }))
-  };
-  return { ...draft, contentFingerprint: computeCommitExchangeRecordFingerprint(draft) };
-}
-async function rows<T>(page: Page, fixture: Fixture, path: string): Promise<T[]> {
-  const response = await rest(page, fixture, path);
-  expect(response.status, JSON.stringify(response.body)).toBe(200);
-  return response.body as T[];
-}
-const scope = (workspace: { teamId: string; appId: string }) =>
-  `team_id=eq.${workspace.teamId}&app_id=eq.${workspace.appId}`;
-/** 断言用的工作区状态：经只读投影读出的共享头与根、策略、任务、PR、审核、候选与全部审计（时间正序）。 */
-async function state(page: Page, fixture: Fixture, workspace: { teamId: string; appId: string } = fixture) {
-  const where = scope(workspace);
-  const [row] = await rows<{ head: string; root: string; policy_version: number }>(
-    page,
-    fixture,
-    `admin_workspaces?${where}&select=head,root,policy_version`
-  );
-  const tasks = await rows<{ id: string; name: string; origin_task_id: string | null; head: string }>(
-    page,
-    fixture,
-    `admin_tasks?${where}&select=id,name,origin_task_id,head&order=seq`
-  );
-  const prs = await rows<{ id: string; task_id: string; title: string; revision: number; candidate_id: string | null }>(
-    page,
-    fixture,
-    `admin_prs?${where}&select=id,task_id,title,revision,candidate_id&order=seq`
-  );
-  const reviews = await rows<{ decision: string; candidate_id: string | null }>(
-    page,
-    fixture,
-    `admin_reviews?${where}&select=decision,candidate_id&order=seq`
-  );
-  const candidates = await rows<{ id: string; source: string; actor_id: string; policy_version: number }>(
-    page,
-    fixture,
-    `admin_candidates?${where}&select=id,source,actor_id,policy_version&order=seq`
-  );
-  const audit = await rows<{ details: Audit }>(page, fixture, `admin_audit?${where}&select=details&order=seq`);
-  return {
-    head: row.head,
-    root: row.root,
-    policy: { version: row.policy_version },
-    tasks: tasks.map(task => ({ id: task.id, name: task.name, originTaskId: task.origin_task_id, head: task.head })),
-    prs: prs.map(pr => ({
-      id: pr.id,
-      taskId: pr.task_id,
-      title: pr.title,
-      revision: pr.revision,
-      candidateId: pr.candidate_id
-    })),
-    reviews: reviews.map(review => ({ decision: review.decision, candidateId: review.candidate_id })),
-    candidates: Object.fromEntries(
-      candidates.map(item => [
-        item.id,
-        { id: item.id, source: item.source, actorId: item.actor_id, policyVersion: item.policy_version }
-      ])
-    ),
-    audit: audit.map(event => event.details)
-  };
-}
-/** 读取一个提交的元数据：经只读投影 `admin_commits`（交换记录去掉单元与内容指纹）。 */
-async function commitOf(page: Page, fixture: Fixture, id: string) {
-  const [row] = await rows<{ parent_ids: string[]; kind: string; author_id: string }>(
-    page,
-    fixture,
-    `admin_commits?${scope(fixture)}&id=eq.${encodeURIComponent(id)}&select=parent_ids,kind,author_id`
-  );
-  expect(row, `commit ${id}`).toBeDefined();
-  return { parentIds: row.parent_ids, kind: row.kind, authorId: row.author_id };
-}
-/**
- * 填值并确认当前输入框里确实是这个值。
- *
- * 协作面板在异步加载、刷新完成后会整块重绘（`replaceChildren`）。Playwright 拿到元素与真正填值之间若恰好重绘，
- * 值会落进已脱离文档的旧元素：`input` 事件冒泡不到宿主，表单草稿记不住，新输入框是空的，随后发出去的就是空内容。
- * 定位器每次重新解析，断言不成立就对新元素重填。真实用户只在可见的元素上输入，事件照常冒泡，不受此影响。
- */
-async function fillSettled(target: Locator, value: string) {
-  await expect(async () => {
-    await target.fill(value);
-    await expect(target).toHaveValue(value, { timeout: 1000 });
-  }).toPass({ timeout: 15000 });
-}
-/** 团队任务的编辑界面：应用用模型驱动组件（rxdb-model 的实体列表与表单）渲染团队库，标签来自实体元数据。 */
-const editor = (page: Page) => page.getByTestId('team-editor');
-/** 切到编辑界面里某个实体的页签（页签名是实体元数据的显示名）。 */
-async function entityTab(page: Page, label: string) {
-  const tab = editor(page).getByRole('tab', { name: label, exact: true });
-  await tab.click();
-  await expect(tab).toHaveAttribute('aria-selected', 'true');
-}
-/** 模型驱动对话框里的一个字段（按字段的显示名定位分组；必填字段的分组名带「 *」）。 */
-const field = (page: Page, label: string) => page.getByRole('group', { name: new RegExp(`^${label}( \\*)?$`) });
-/** 对话框里的关联下拉：选项由活查询异步填充，先等选项出现再按文本选择。 */
-async function chooseRelation(page: Page, label: string, option: string) {
-  const select = field(page, label).getByRole('combobox');
-  await expect.poll(() => select.locator('option').count(), { timeout: 10000 }).toBeGreaterThan(1);
-  await select.selectOption({ label: option });
-}
-/** 等页面上的有限动画结束（对话框与页签切换有入场动画，画布坐标要等它结束再换算）。 */
-async function settleAnimations(page: Page) {
-  await page.evaluate(async () => {
-    const finite = document
-      .getAnimations()
-      .filter(
-        animation =>
-          animation.timeline instanceof DocumentTimeline &&
-          animation.effect?.getComputedTiming().iterations !== Infinity
-      );
-    await Promise.all(finite.map(animation => animation.finished.catch(() => undefined)));
-  });
-}
-/**
- * 在模型驱动对话框里给一个字段填值并让它失焦：三端表单都在失焦（`change`）时提交取值，Vue 的表单只在 `change` 时提交，
- * 填完直接点保存时最后一个字段可能还没提交。真实用户点保存之前同样会离开输入框。
- */
-async function fillField(page: Page, label: string, value: string) {
-  const input = field(page, label).locator('input');
-  await fillSettled(input, value);
-  await input.blur();
-}
-/**
- * 经「+ 新增」对话框在当前任务里新建一条记录并保存（与本机工作台的录入方式相同）：`values` 按字段显示名填文本、数字或日期，
- * `relations` 按字段显示名选关联记录。保存即写进团队库，经捕获进入任务工作树。
- */
-async function createRecord(
-  page: Page,
-  entity: string,
-  values: Record<string, string>,
-  relations: Record<string, string> = {}
-) {
-  await entityTab(page, entity);
-  await editor(page).getByRole('button', { name: '+ 新增', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toBeVisible();
-  for (const [label, value] of Object.entries(values)) await fillField(page, label, value);
-  for (const [label, option] of Object.entries(relations)) await chooseRelation(page, label, option);
-  await page.getByRole('button', { name: '保存', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
-}
-interface TableCanvas {
-  __vtable__?: {
-    records?: Record<string, unknown>[];
-    colCount: number;
-    getHeaderField(col: number, row: number): unknown;
-    scrollToCell(cell: { col: number; row: number }): void;
-    scenegraph: { getCell(col: number, row: number): SceneNode };
-  };
-}
-interface SceneNode {
-  name?: string;
-  globalAABBBounds: { x1: number; x2: number; y1: number; y2: number };
-  forEachChildren(cb: (child: SceneNode) => void): void;
-}
-/** 编辑界面列表里当前实体的记录（VTable 画在画布上，记录从表格实例读）；只取给定字段，表格还没挂上时为 null。 */
-async function listRecords(page: Page, fields: readonly string[]): Promise<Record<string, unknown>[] | null> {
-  return editor(page)
-    .locator('canvas')
-    .first()
-    .evaluate(
-      (canvas, keys) => {
-        const records = (canvas as unknown as TableCanvas).__vtable__?.records;
-        return records ? records.map(record => Object.fromEntries(keys.map(key => [key, record[key]]))) : null;
-      },
-      [...fields]
-    )
-    .catch(() => null);
-}
-/**
- * 断言某个实体的列表里某个字段的取值恰好是这些（顺序无关），等列表跟上最新数据。每次重试都重新选页签：
- * 打开另一个任务时编辑界面整体换掉，页签回到第一项。
- */
-async function expectList(page: Page, entity: string, name: string, expected: unknown[]) {
-  await expect(async () => {
-    await entityTab(page, entity);
-    const values = ((await listRecords(page, [name])) ?? []).map(record => record[name]).sort();
-    expect(values).toEqual([...expected].sort());
-  }).toPass({ timeout: 15000 });
-}
-/** 列表第 `row` 行（从 1 起）操作列里名为 `icon` 的图标在页面上的坐标；图标不是 DOM 节点，按场景树换算。 */
-async function actionIcon(page: Page, icon: string, row: number) {
-  const canvas = editor(page).locator('canvas').first();
-  await editor(page).scrollIntoViewIfNeeded();
-  await settleAnimations(page);
-  let hit: { x: number; y: number } | null = null;
-  await expect(async () => {
-    hit = await canvas.evaluate(
-      async (element, [name, target]) => {
-        const table = (element as unknown as TableCanvas).__vtable__!;
-        const col = Array.from({ length: table.colCount }, (_, i) => i).find(
-          c => table.getHeaderField(c, 0) === 'actions'
-        );
-        if (col === undefined) return null;
-        table.scrollToCell({ col, row: target });
-        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        let found: SceneNode | undefined;
-        const visit = (node: SceneNode): void => {
-          if (!found && node.name === name) found = node;
-          node.forEachChildren(visit);
-        };
-        visit(table.scenegraph.getCell(col, target));
-        if (!found) return null;
-        const box = found.globalAABBBounds;
-        const rect = element.getBoundingClientRect();
-        return { x: rect.left + (box.x1 + box.x2) / 2, y: rect.top + (box.y1 + box.y2) / 2 };
-      },
-      [icon, row] as const
-    );
-    expect(hit).not.toBeNull();
-  }).toPass({ timeout: 15000 });
-  return hit!;
-}
-/** 某个实体的列表里某个字段等于 `value` 的那一行（从 1 起）；每次重试都重新选页签（理由同 {@link expectList}）。 */
-async function rowOf(page: Page, entity: string, name: string, value: unknown): Promise<number> {
-  let row = -1;
-  await expect(async () => {
-    await entityTab(page, entity);
-    row = ((await listRecords(page, [name])) ?? []).findIndex(record => record[name] === value) + 1;
-    expect(row).toBeGreaterThan(0);
-  }).toPass({ timeout: 15000 });
-  return row;
-}
-/**
- * 打开列表里某条记录的详情（权限齐备时就是编辑模式），把字段从原值改成新值并保存。记录是异步灌进表单的：先等原值出现再改，
- * 否则填值会撞在灌值中间。`find` 是用来找到这条记录的字段与取值。
- */
-async function editRecord(
-  page: Page,
-  entity: string,
-  find: [string, unknown],
-  changes: Record<string, [string, string]>
-) {
-  await entityTab(page, entity);
-  const view = await actionIcon(page, 'view-action', await rowOf(page, entity, ...find));
-  await page.mouse.click(view.x, view.y);
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toBeVisible();
-  for (const [label, [from, to]] of Object.entries(changes)) {
-    await expect(field(page, label).locator('input')).toHaveValue(from);
-    await fillField(page, label, to);
-  }
-  await page.getByRole('button', { name: '保存', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
-}
-/** 打开列表里某条记录的详情，读一个字段在表单里的值（只读核对用），再关闭对话框。 */
-async function recordValue(page: Page, entity: string, find: [string, unknown], label: string) {
-  await entityTab(page, entity);
-  const view = await actionIcon(page, 'view-action', await rowOf(page, entity, ...find));
-  await page.mouse.click(view.x, view.y);
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toBeVisible();
-  const input = field(page, label).locator('input');
-  await expect(input).not.toHaveValue('');
-  const value = await input.inputValue();
-  await page.getByRole('button', { name: '关闭', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
-  return value;
-}
-/** 删除列表里的一条记录（经删除确认）。 */
-async function deleteRecord(page: Page, entity: string, find: [string, unknown]) {
-  await entityTab(page, entity);
-  const remove = await actionIcon(page, 'delete-action', await rowOf(page, entity, ...find));
-  await page.mouse.click(remove.x, remove.y);
-  await page.getByTestId('delete-confirm-submit').click();
-  await expect
-    .poll(async () => ((await listRecords(page, [find[0]])) ?? []).some(record => record[find[0]] === find[1]))
-    .toBe(false);
-}
-/** 任务状态：已保存未提交、已提交未同步与已同步三种之一（任务视图里的状态行，`data-task-state` 标出是哪一种）。 */
-const taskState = (page: Page) => page.locator('[data-task-state]');
-/** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
-const unsavedInput = (page: Page) => page.locator('[data-unsaved-input]');
-/**
- * 点「同步」并等它真的完成：提示可能还停在上一次同步的「当前提交已同步」，所以另外等任务状态变成已同步
- * （本机没有已保存未提交的改动，也没有远端头之后的本机提交）。
- */
-async function syncTask(page: Page) {
-  await page.getByRole('button', { name: '同步', exact: true }).click();
-  await expect(page.locator('.collaboration')).toHaveAttribute('aria-busy', 'true');
-  await expect(page.locator('.collaboration')).toHaveAttribute('aria-busy', 'false');
-  await expect(taskState(page)).toHaveAttribute('data-task-state', 'synced');
-  await expect(page.getByText('当前提交已同步；后续编辑仍需另行同步', { exact: true })).toBeVisible();
-}
-/**
- * 新设备上第一次打开任务的时限：要先把服务端共享分支镜像进全新的团队库，再从任务起点建分支、导入任务已有的提交并切过去，
- * 是一串串行的下发与本地写入；Edge 模式下每个请求还可能碰上函数冷启动。单跑约 1～2 秒，整轮负载下偶尔超过默认的 5 秒。
- * 只放宽「等它打开」的时间，打开之后的断言一条不变。
- */
-const firstOpenOnNewDevice = { timeout: 20_000 };
-/**
- * 另一台设备：带上同一个登录会话（Supabase 的会话在 localStorage），但不带本机任务账本——真实的另一台设备上没有它，
- * 团队库（IndexedDB）也不随 storageState 复制。
- */
-async function anotherDevice(browser: Browser, page: Page, baseURL: string | undefined) {
-  const state = await page.context().storageState();
-  const origins = state.origins.map(origin => ({
-    ...origin,
-    localStorage: origin.localStorage.filter(item => !item.name.startsWith('admin-collaboration-tasks-v1:'))
-  }));
-  return browser.newContext({ baseURL, storageState: { ...state, origins } });
-}
-/** 本机提交历史（任务状态条下方的折叠项）：展开后逐个提交的「消息 · 作者 ID · 提交 ID」（ID 取自 data 属性，界面上只显示短 ID 与邮箱）。 */
-async function localCommits(page: Page) {
-  const history = page.locator('details').filter({ has: page.locator('summary', { hasText: /^本机提交历史/ }) });
-  if ((await history.getAttribute('open')) === null) await history.locator(':scope > summary').click();
-  return history.locator('[data-commit-id]').evaluateAll(nodes =>
-    nodes.map(node => {
-      const item = node as HTMLElement;
-      return `${item.querySelector('p')?.textContent} · ${item.dataset['authorId']} · ${item.dataset['commitId']}`;
-    })
-  );
-}
-/**
- * 进入团队：还没进团队时点团队卡片；已经在团队里时经顶栏的团队切换菜单——与重新进入同一个团队一样，会关闭打开着的任务、回到工作区。
- */
-async function selectTeam(page: Page, name: string) {
-  const switcher = page.getByTestId('team-switcher');
-  if (await switcher.count()) await switcher.locator('summary').click();
-  await page.getByRole('button', { name, exact: true }).click();
-}
-/** 切到顶栏下方的分区页签；页签名后面可能带计数（「数据 PR 2」「通知 1」），按前缀匹配。 */
-async function openView(page: Page, name: '工作区' | '数据 PR' | '历史与审计' | '通知' | '成员与权限') {
-  const tab = page.getByRole('tab', { name: new RegExp(`^${name}`) });
-  await tab.click();
-  await expect(tab).toHaveAttribute('aria-selected', 'true');
-}
-/** 在工作区的「我的任务」里新建任务（基于当前共享版本），等它打开。 */
-async function createTask(page: Page, name: string) {
-  await openView(page, '工作区');
-  await fillSettled(page.getByLabel('任务名称', { exact: true }), name);
-  await page.getByRole('button', { name: '新建任务', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `任务：${name}`, exact: true })).toBeVisible();
-}
-/** 在数据 PR 分区里打开一个 PR：列表项的名称是「标题 · 状态」。 */
-async function openPr(page: Page, name: string | RegExp) {
-  await openView(page, '数据 PR');
-  await page.getByRole('button', { name, exact: true }).click();
-}
-/** 在任务状态条上发起数据 PR：对话框里标题默认是任务名，可选地填说明；创建后页面切到这个 PR。 */
-async function createPr(page: Page, description?: string) {
-  await page.getByRole('button', { name: '创建 PR…', exact: true }).click();
-  if (description !== undefined) await fillSettled(page.getByLabel('PR 说明', { exact: true }), description);
-  await page.getByRole('button', { name: '创建 PR', exact: true }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 80_000 });
-}
-/** 顶栏「在线成员」下拉里的列表（Realtime Presence）；下拉收起时内容仍在文档里。 */
-const presence = (page: Page) => page.getByTestId('presence');
-/** 在线成员列表里某个成员的那一项（含他正在查看的位置）。 */
-const presenceOf = (page: Page, userId: string) => presence(page).locator(`li[data-user-id="${userId}"]`);
-/** 邀请令牌只放在 URL fragment（`#join=<转义后的 JSON>`），不进查询参数，避免落入代理日志与 Referer。 */
-function invitationLink(baseURL: string | undefined, fixture: Fixture, id = fixture.invitation, token = fixture.token) {
-  const link = new URL('/collaboration', baseURL);
-  const ticket = { teamId: fixture.teamId, appId: fixture.appId, id, token };
-  link.hash = `join=${encodeURIComponent(JSON.stringify(ticket))}`;
-  return link.toString();
-}
-async function accept(
-  page: Page,
-  fixture: Fixture,
-  baseURL: string | undefined,
-  id = fixture.invitation,
-  token = fixture.token
-) {
-  await page.getByText('接受团队邀请', { exact: true }).click();
-  await page.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture, id, token));
-  await page.getByRole('button', { name: '接受邀请', exact: true }).click();
-  // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员
-  await expect(page.getByText('邀请已接受', { exact: true })).toBeVisible();
-}
+import {
+  accept,
+  accountMenu,
+  act,
+  actionIcon,
+  anotherDevice,
+  api,
+  commitOf,
+  createPr,
+  createRecord,
+  createTask,
+  deleteRecord,
+  editRecord,
+  editor,
+  entityTab,
+  exchangeCommit,
+  expectList,
+  field,
+  fillField,
+  fillSettled,
+  firstOpenOnNewDevice,
+  invitationLink,
+  listRecords,
+  localCommits,
+  login,
+  logout,
+  openPr,
+  openView,
+  presence,
+  presenceOf,
+  recordValue,
+  rest,
+  rowOf,
+  rpc,
+  scope,
+  selectTeam,
+  state,
+  syncTask,
+  taskState,
+  unsavedInput,
+  type Fixture
+} from './support/index.js';
+
 test('真实身份、任务保存、离线同步、非作者审批和原子合并', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);

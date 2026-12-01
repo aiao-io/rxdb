@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer, request as httpRequest } from 'node:http';
 import { createServer as createTcpServer } from 'node:net';
 import { describe, it } from 'node:test';
-import { deployedWorkspace } from '../../deploy/scripts/lib/paths.mjs';
+import { deployedWorkspace, directPushWorkspace } from '../../deploy/scripts/lib/paths.mjs';
 import { developmentAccounts } from './accounts.mjs';
 import {
   accountCodes,
@@ -90,6 +90,18 @@ describe('开发导航页', () => {
     }
     assert.match(html, /没有密码/);
     assert.ok(html.includes(deployedWorkspace.name));
+  });
+
+  it('两个空间各占一行：名称、稳定键与主干保护（需要审核 / 直接推送）（ADMIN-US-225）', async () => {
+    const html = await renderDashboard(values);
+    const rows = [...html.matchAll(/<tr data-space="([^"]+)">(.*?)<\/tr>/g)].map(([, key, row]) => ({ key, row }));
+    assert.deepEqual(
+      rows.map(item => item.key),
+      [deployedWorkspace.teamId, directPushWorkspace.teamId]
+    );
+    assert.ok(rows[0].row.includes(deployedWorkspace.name) && rows[0].row.includes('需要审核'));
+    assert.ok(rows[1].row.includes(directPushWorkspace.name) && rows[1].row.includes('直接推送'));
+    for (const { row } of rows) assert.ok(row.includes('<code>assets</code>'));
   });
 
   it('给出数据库连接与公开 anon key，不放 service role key、JWT 密钥、专用角色口令与初始化密钥', async () => {

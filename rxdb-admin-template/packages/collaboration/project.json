@@ -125,32 +125,6 @@
         "command": "node scripts/edge-resource-benchmark.mjs"
       }
     },
-    "e2e": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "dependsOn": [
-        "build-server",
-        "build-edge",
-        {
-          "target": "build",
-          "projects": ["rxdb-admin-template-react", "rxdb-admin-template-angular", "rxdb-admin-template-vue"]
-        }
-      ],
-      "options": {
-        "cwd": "rxdb-admin-template/packages/collaboration",
-        "command": "bash scripts/e2e-own-stack.sh"
-      },
-      "metadata": {
-        "description": "Three-framework collaboration E2E on a throwaway Supabase stack that has only the product migrations (never the shared per-checkout stack: its platform demo overrides rxdb_caller_grants())"
-      },
-      "configurations": {
-        "edge": {
-          "env": {
-            "ADMIN_E2E_COMMANDS": "edge"
-          }
-        }
-      }
-    },
     "e2e-deployed": {
       "executor": "nx:run-commands",
       "cache": false,

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { databaseUrl, loadEnv } from '../../deploy/scripts/lib/env.mjs';
-import { deployedWorkspace, workspaceRoot } from '../../deploy/scripts/lib/paths.mjs';
+import { directPushWorkspace, deployedWorkspace, workspaceRoot } from '../../deploy/scripts/lib/paths.mjs';
 import { developmentAccounts } from './accounts.mjs';
 import { untilStopped } from './lifecycle.mjs';
 import { latestCode } from './mail.mjs';
@@ -38,6 +38,27 @@ function accountRows(accounts) {
         '</tr>'
       ].join('');
     })
+    .join('\n');
+}
+
+/** 本地开发的两个空间与各自的主干保护（ADMIN-US-225）：种子把直接推送空间的审批阶段清空。 */
+const developmentSpaceRows = [
+  { space: deployedWorkspace, protection: '需要审核（一个审核阶段）' },
+  { space: directPushWorkspace, protection: '直接推送（零审批阶段）' }
+];
+
+/** 空间表的行：名称、稳定键与主干保护，每个取值都先转义。 */
+function spaceRows(rows) {
+  return rows
+    .map(({ space, protection }) =>
+      [
+        `<tr data-space="${escapeHtml(space.teamId)}">`,
+        `<td><strong>${escapeHtml(space.name)}</strong></td>`,
+        `<td><code>${escapeHtml(space.teamId)}</code> / <code>${escapeHtml(space.appId)}</code></td>`,
+        `<td>${escapeHtml(protection)}</td>`,
+        '</tr>'
+      ].join('')
+    )
     .join('\n');
 }
 
@@ -72,6 +93,7 @@ export function dashboardValues({ secrets, workspaceRoot: root, branch, accounts
     TEAM_ID: deployedWorkspace.teamId,
     APP_ID: deployedWorkspace.appId,
     ACCOUNT_ROWS: { html: accountRows(accounts) },
+    SPACE_ROWS: { html: spaceRows(developmentSpaceRows) },
     DASHBOARD_ADDRESS: `${host}:${dashboard.port}`,
     EDITOR_ROOT: editorRoot(root),
     WORKSPACE: root,

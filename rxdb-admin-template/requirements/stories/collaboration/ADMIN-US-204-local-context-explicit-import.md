@@ -45,7 +45,7 @@ capabilities: [rxdb:US-203]
 | 6   | 三端使用相同账户和团队                     | 执行首次接入、切换和导入                  | 确认语义、隔离边界和共享数据结果一致                                                           | ✅   |
 | 7   | 账号 A 有待发送队列或在途回执，切换到 B    | 处理通知、恢复队列或加载本机任务          | B 不能访问或发送 A 的内容；A 的迟到结果只关联 A 上下文，待 A 重新验证后查询恢复                | ✅   |
 
-验收证据：协作包单元 `src/client/team-database.spec.ts` 验证按用户 × 团队 × 应用分库、以别的身份打开已绑定的团队库被拒（#3、#5、#7）；`task-ledger.spec.ts` 验证按用户 × 团队 × 应用 × 任务存取、跨实例持久与锁定（#4、#5）；`controller.spec.ts` 验证账号切换及迟到请求（#7）；`import-anonymous.spec.ts` 与 `team-tasks.spec.ts`「按引用顺序把记录写进任务分支…（ADMIN-US-204 AC#2）」验证导入只进任务工作树（#2）；三端浏览器 `e2e/collaboration.spec.ts` 验证双团队切换后各自草稿恢复、跨团队 API 拒绝、预览确认导入且原本机数据和共享头保持（#1、#3、#6）。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：协作包单元 `src/client/team-database.spec.ts` 验证按用户 × 团队 × 应用分库、以别的身份打开已绑定的团队库被拒（#3、#5、#7）；`task-ledger.spec.ts` 验证按用户 × 团队 × 应用 × 任务存取、跨实例持久与锁定（#4、#5）；`controller.spec.ts` 验证账号切换及迟到请求（#7）；`import-anonymous.spec.ts` 与 `team-tasks.spec.ts`「按引用顺序把记录写进任务分支…（ADMIN-US-204 AC#2）」验证导入只进任务工作树（#2）；三端浏览器 `e2e/collaboration.spec.ts` 验证双团队切换后各自草稿恢复、跨团队 API 拒绝、预览确认导入且原本机数据和共享头保持（#1、#3、#6）。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

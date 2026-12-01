@@ -9,36 +9,55 @@ import { ownerEmail } from '../../deploy/scripts/lib/paths.mjs';
 /** 协作的全部权限（与 `packages/collaboration/src/model.ts` 的 `permissions` 一致，accounts.spec.mjs 校验）。 */
 export const allPermissions = ['read', 'edit', 'comment', 'review', 'merge', 'manage'];
 
+/**
+ * 五个角色预设（计划「角色与显隐」，ADMIN-US-225）：管理员、合并者、编辑者、审核者、只读成员各自的权限组合。
+ * 种子与三端全栈用例的角色夹具都从这里取；ADMIN-US-227 在协作包新增角色常量后，由 ADMIN-US-241 改为引用那一份，取值不变。
+ */
+export const rolePresets = {
+  admin: allPermissions,
+  merger: ['read', 'edit', 'comment', 'review', 'merge'],
+  editor: ['read', 'edit', 'comment'],
+  reviewer: ['read', 'comment', 'review'],
+  viewer: ['read']
+};
+
 /** 团队管理员：全部权限。 */
 export const ownerAccount = {
   key: 'owner',
   role: '管理员',
   email: ownerEmail,
-  permissions: allPermissions,
+  permissions: rolePresets.admin,
   duty: '成员、邀请与审批策略；合并 PR'
 };
 
-/** 管理员以外的成员：覆盖发起、审核与只读三种协作角色。 */
+/** 管理员以外的成员：覆盖合并、发起、审核与只读四种协作角色，权限各取一个角色预设。 */
 export const memberAccounts = [
+  {
+    key: 'merger',
+    role: '合并者',
+    email: 'merger@admin-template.local',
+    permissions: rolePresets.merger,
+    duty: '编辑与推送；审核变更请求并合并到主干'
+  },
   {
     key: 'editor',
     role: '编辑者',
     email: 'editor@admin-template.local',
-    permissions: ['read', 'edit', 'comment'],
+    permissions: rolePresets.editor,
     duty: '建任务、编辑并同步草稿、发起 PR'
   },
   {
     key: 'reviewer',
     role: '审核者',
     email: 'reviewer@admin-template.local',
-    permissions: ['read', 'comment', 'review'],
+    permissions: rolePresets.reviewer,
     duty: '审核与批准 PR（不能批准自己发起的 PR）'
   },
   {
     key: 'viewer',
     role: '只读成员',
     email: 'viewer@admin-template.local',
-    permissions: ['read'],
+    permissions: rolePresets.viewer,
     duty: '只能查看，用来验证权限边界'
   }
 ];

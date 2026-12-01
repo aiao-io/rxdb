@@ -6,10 +6,10 @@
 
 | 状态           | 数量 |
 | -------------- | ---: |
-| ✅ Done        |   30 |
+| ✅ Done        |   31 |
 | 🚧 In Progress |    0 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   50 |
+| 📝 Backlog     |   49 |
 | 🚫 Blocked     |    0 |
 | **合计**       |   80 |
 
@@ -71,7 +71,7 @@
 
 ### ADMIN-EPIC-006 显式同步与外壳同步工作台
 
-- ⬜ [ADMIN-US-225 三端全栈验收基座、角色预置账号与冲突基线用例](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
+- ✅ [ADMIN-US-225 三端全栈验收基座、角色预置账号与冲突基线用例](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
 - ⬜ [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)
 - ⬜ [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)
 - ⬜ [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)

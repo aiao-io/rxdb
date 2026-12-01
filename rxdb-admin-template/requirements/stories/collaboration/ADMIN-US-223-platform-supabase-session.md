@@ -60,7 +60,7 @@ capabilities: [rxdb:US-237]
 - AC#7：一页一个客户端，由平台会话层建；协作包的浏览器端（`src/client`）不再有 `createClient`、`onAuthStateChange`、`BroadcastChannel` 与本机身份缓存（剩下的 `createClient` 在服务端的初始化脚本里）。
 - AC#8：协作 e2e 与三端 app e2e 全部通过。断言没有改；改的只有测试里写死的本机身份记录键——协作 e2e 的 C01 冷启动用例与三端 e2e 的「首屏不知道是谁」用例原先直接改写 `admin-collaboration-grant:/collaboration-api`，现在改写平台会话层的 `admin-collaboration-session:/collaboration-api:identity`（记录里同样是 `user.id` 与 `expiresAt`）。协作包单测里同样只换了这个键；`session.spec.ts` 里「邮箱没有验证的账号不算登录」由初始化抛错改为静默清掉本机会话（平台会话层的口径），结果仍是未登录、不留半登录状态。
 
-复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:e2e` 与三端 app e2e（`pnpm nx run-many -t e2e -p rxdb-admin-template-react-e2e rxdb-admin-template-angular-e2e rxdb-admin-template-vue-e2e`）。
+复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run rxdb-admin-template-fullstack-e2e:e2e` 与三端 app e2e（`pnpm nx run-many -t e2e -p rxdb-admin-template-react-e2e rxdb-admin-template-angular-e2e rxdb-admin-template-vue-e2e`）。
 
 ## 技术笔记
 

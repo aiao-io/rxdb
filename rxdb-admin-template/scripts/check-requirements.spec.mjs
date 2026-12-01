@@ -6,6 +6,12 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { checkRequirements } from './check-requirements.mjs';
 
+/** 产品成员：三端应用、三端应用用例与三端全栈用例项目（ADMIN-US-225）。 */
+const productMembers = [
+  ...['angular', 'react', 'vue'].flatMap(framework => [framework, `${framework}-e2e`]),
+  'fullstack-e2e'
+];
+
 const FIRST = 'stories/platform/ADMIN-US-001-first.md';
 const SECOND = 'stories/platform/ADMIN-US-002-second.md';
 const EPIC = 'epics/ADMIN-EPIC-001.md';
@@ -91,7 +97,7 @@ owner: jimmy
 `
   );
   await put('roadmap.md', `# 排期\n\n- [ADMIN-US-002](${SECOND})\n`);
-  for (const member of ['angular', 'react', 'vue'].flatMap(framework => [framework, `${framework}-e2e`])) {
+  for (const member of productMembers) {
     const memberRoot = path.join(productRoot, 'apps', member);
     await mkdir(memberRoot, { recursive: true });
     await writeFile(path.join(memberRoot, 'project.json'), JSON.stringify({ name: `rxdb-admin-template-${member}` }));
@@ -339,7 +345,7 @@ test('校验链接锚点时文件被替换仍读取已检查的文件', async t 
   assert.equal(replaced, true);
 });
 
-for (const member of ['angular', 'react', 'vue'].flatMap(framework => [framework, `${framework}-e2e`])) {
+for (const member of productMembers) {
   test(`${member} 重新建立需求副本时阻断产品门禁`, async t => {
     const options = await fixture(t);
     const duplicate = path.join(options.productRoot, 'apps', member, 'requirements');
@@ -361,7 +367,7 @@ test('允许产品故事引用各应用代码和共享验收证据', async t => 
   assert.deepEqual((await checkRequirements(options)).errors, []);
 });
 
-for (const member of ['angular', 'react', 'vue'].flatMap(framework => [framework, `${framework}-e2e`])) {
+for (const member of productMembers) {
   test(`${member} 仍留在产品根外时阻断目录验收`, async t => {
     const options = await fixture(t);
     await mkdir(path.join(options.workspaceRoot, 'apps'), { recursive: true });

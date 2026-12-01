@@ -50,7 +50,7 @@ capabilities: [rxdb:US-203, rxdb:US-218, rxdb:US-224]
 | 10  | 普通会话有管理员或合并权限                                    | 直接写共享表或提交伪造候选内容             | 拒绝直写和篡改；只允许通过服务端权威候选执行受控合并                           | ✅   |
 | 11  | C1 已批准但选择已改为 C2，来源头仍相同                        | 携带 C1 或仅来源批准请求写入 C2            | 全部拒绝；C2 必须重检并满足当前审批策略，审计不得把 C1 批准记成覆盖 C2         | ✅   |
 
-验收证据：engine 验证候选/头/规则/批准绑定、重试幂等和阻塞；PostgreSQL 注入失败证明共享数据/头/PR/回执/审计原子回滚，并交错合并与撤权、要求修改、线程重开、来源追加、目标推进；三端主流程完成合并，并由另一会话核对相同共享头、候选和审计。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：engine 验证候选/头/规则/批准绑定、重试幂等和阻塞；PostgreSQL 注入失败证明共享数据/头/PR/回执/审计原子回滚，并交错合并与撤权、要求修改、线程重开、来源追加、目标推进；三端主流程完成合并，并由另一会话核对相同共享头、候选和审计。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

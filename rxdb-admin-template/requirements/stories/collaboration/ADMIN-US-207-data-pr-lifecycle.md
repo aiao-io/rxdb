@@ -46,7 +46,7 @@ capabilities: [rxdb:US-306]
 | 6   | 多名成员同时查看 PR                          | 接收状态、提交和候选更新           | 显示同一服务端当前版本；迟到事件不把 PR 降回旧版本                                | ✅   |
 | 7   | 同任务分叉已另存为新任务                     | 查看原 PR 并为新任务创建 PR        | 原 PR 不被重指到分叉；新 PR 明确关联新任务、原始祖先和新来源头                    | ✅   |
 
-验收证据：engine 验证来源更新、关闭重开、候选失效、已合并任务追加/重开拒绝，分叉新 PR 不改原 PR；三端浏览器覆盖标题/说明/shared 目标、请求审核、实时审批、合并只读及分叉创建独立 PR，并核对新任务来源与原作者。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：engine 验证来源更新、关闭重开、候选失效、已合并任务追加/重开拒绝，分叉新 PR 不改原 PR；三端浏览器覆盖标题/说明/shared 目标、请求审核、实时审批、合并只读及分叉创建独立 PR，并核对新任务来源与原作者。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

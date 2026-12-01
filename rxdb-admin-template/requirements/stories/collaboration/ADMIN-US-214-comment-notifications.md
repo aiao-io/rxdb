@@ -43,7 +43,7 @@ capabilities: []
 | 4   | 用户无权访问原 PR 或团队             | 通过通知链接打开     | 服务端拒绝读取并不泄露标题、记录值或评论内容                   | ✅   |
 | 5   | Angular、React、Vue 使用同一通知数据 | 查看通知和跳转       | 未读计数、上下文和跳转语义一致                                 | ✅   |
 
-验收证据：engine 验证提及/订阅通知、当前用户已读状态与权限；三端主流程验证通知跳转、必须处理/未处理/我参与/当前版本筛选，处理后未解决筛选不再显示该线程且历史仍保留；双团队场景验证通知与数据授权边界。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：engine 验证提及/订阅通知、当前用户已读状态与权限；三端主流程验证通知跳转、必须处理/未处理/我参与/当前版本筛选，处理后未解决筛选不再显示该线程且历史仍保留；双团队场景验证通知与数据授权边界。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

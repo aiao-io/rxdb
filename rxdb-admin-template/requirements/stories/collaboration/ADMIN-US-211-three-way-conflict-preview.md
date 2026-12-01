@@ -49,7 +49,7 @@ capabilities: [rxdb:US-308, rxdb:US-312]
 | 8   | 价格 100→来源120/目标110，选择120的 C1 已获批准 | 保持来源头不变，把结果改成999 | 产生 C2，C1 检查和批准失效；C2 未重检重审前不能写入999                                 | ✅   |
 | 9   | 两个客户端同时修改选择或无法验证共同起点        | 用陈旧 PR 修订号生成候选      | 拒绝并发覆盖；无可信起点时明确阻塞，不猜测或整表覆盖；现有选择草稿可恢复               | ✅   |
 
-验收证据：records 验证不同字段合并、同字段三选一、父记录删除与子记录编辑冲突、保留子记录后引用检查；engine 验证 120→999 新候选重审、陈旧修订拒绝和不可信起点阻断；form-drafts 验证带版本的本机选择恢复；三端浏览器覆盖预览不写共享数据与最终检查。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run admin-collaboration:e2e`。
+验收证据：records 验证不同字段合并、同字段三选一、父记录删除与子记录编辑冲突、保留子记录后引用检查；engine 验证 120→999 新候选重审、陈旧修订拒绝和不可信起点阻断；form-drafts 验证带版本的本机选择恢复；三端浏览器覆盖预览不写共享数据与最终检查。复验：`pnpm nx run admin-collaboration:test`、`pnpm nx run admin-collaboration:test-integration` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`。
 
 ## 技术笔记
 

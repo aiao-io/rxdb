@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { rolePresets } from '../../../scripts/dev/accounts.mjs';
 
 /**
  * 三端协作 E2E 的测试夹具（两种目标共用）：建测试账号与工作区、签发验证码，结束时删掉本轮建的全部行与账号。
@@ -131,8 +132,83 @@ export function fixtureService(options) {
       supabaseKey: options.supabaseKey
     };
   }
+  /** 建一个已验证邮箱的测试账号（本轮结束时删除）。 */
+  async function createAccount(email) {
+    const created = await options.auth.auth.admin.createUser({ email, email_confirm: true });
+    if (created.error) throw created.error;
+    users.push(created.data.user.id);
+    return { id: created.data.user.id, email, verified: true, otp: '' };
+  }
+  /** 以某个账号经命令入口发一条命令（与页面上发出的命令同一条写路径），失败时带上命令类型、状态码与正文报错。 */
+  async function command(account, workspace, body) {
+    const response = await fetch(`${options.commandBase}/workspaces/${workspace.teamId}/${workspace.appId}/commands`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${await options.accessToken(account)}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ ...body, operationId: randomUUID() })
+    });
+    if (!response.ok) throw new Error(`Fixture ${body.type} failed: ${response.status} ${await response.text()}`);
+    return response.json();
+  }
   /**
-   * 夹具的 HTTP 路由：`/__fixture`、`/__otp?email=…`，以及给 Playwright 判断就绪的 `/__ready`。
+   * 角色夹具（ADMIN-US-225）：五个角色账号（管理员、合并者、编辑者、审核者、只读成员，权限取 `scripts/dev/accounts.mjs` 的
+   * 角色预设）与两个空间——需要审核（初始化的默认策略：一个审核阶段）与直接推送（管理员再发一条 `policy` 命令清空审批阶段）。
+   * 管理员是两个空间的初始管理员，其余四个账号经 `invite` 与 `accept_invite` 两条命令加入两个空间（与界面上邀请、接受同一条
+   * 写路径），五个账号在两个空间都是有效成员。`?extra=n` 另建 n 个不属于任何空间的账号（新账号、非成员与邮箱不匹配的受邀人）。
+   * 只用现有入口，不新增服务端命令与迁移；验证码最后签出，保证交给测试的都还有效。
+   * @param {string} url 请求路径（带查询串）
+   */
+  async function roles(url) {
+    const extraCount = Number(new URL(url, 'http://localhost').searchParams.get('extra') ?? '0');
+    if (!Number.isInteger(extraCount) || extraCount < 0 || extraCount > 10)
+      throw new Error(`Fixture extra accounts must be 0-10, got ${extraCount}`);
+    const suffix = randomUUID();
+    const accounts = {};
+    for (const role of Object.keys(rolePresets)) accounts[role] = await createAccount(`${role}-${suffix}@example.test`);
+    const extra = [];
+    for (let index = 0; index < extraCount; index++)
+      extra.push(await createAccount(`outsider${index + 1}-${suffix}@example.test`));
+    const spaces = {
+      review: { teamId: randomUUID(), appId: 'assets', name: `需要审核-${suffix.slice(0, 8)}` },
+      direct: { teamId: randomUUID(), appId: 'assets', name: `直接推送-${suffix.slice(0, 8)}` }
+    };
+    for (const space of Object.values(spaces)) {
+      teams.push(space.teamId);
+      await options.repository.initialize({
+        ...space,
+        bootstrapKey: randomUUID(),
+        admin: accounts.admin,
+        schema: options.schema
+      });
+    }
+    await command(accounts.admin, spaces.direct, { type: 'policy', stages: [], expectedVersion: 1 });
+    for (const space of Object.values(spaces)) {
+      for (const role of Object.keys(rolePresets).filter(item => item !== 'admin')) {
+        const id = randomUUID();
+        const token = randomUUID();
+        await command(accounts.admin, space, {
+          type: 'invite',
+          id,
+          email: accounts[role].email,
+          permissions: rolePresets[role],
+          tokenHash: token,
+          expiresAt: Date.now() + 3600000,
+          expectedVersion: 0
+        });
+        await command(accounts[role], space, { type: 'accept_invite', id, tokenHash: token });
+      }
+    }
+    for (const account of [...Object.values(accounts), ...extra]) account.otp = await newOtp(account.email);
+    return {
+      accounts,
+      extra,
+      spaces,
+      permissions: rolePresets,
+      supabaseUrl: options.supabaseUrl,
+      supabaseKey: options.supabaseKey
+    };
+  }
+  /**
+   * 夹具的 HTTP 路由：`/__fixture`、`/__roles?extra=n`（角色夹具）、`/__otp?email=…`，以及给 Playwright 判断就绪的 `/__ready`。
    * @param {import('node:http').IncomingMessage} request
    * @param {import('node:http').ServerResponse} response
    */
@@ -143,6 +219,7 @@ export function fixtureService(options) {
     }
     const route =
       request.url === '/__fixture' || request.url?.startsWith('/__fixture?') ? fixture(request.url)
+      : request.url === '/__roles' || request.url?.startsWith('/__roles?') ? roles(request.url)
       : request.url?.startsWith('/__otp?') ? otp(request.url)
       : undefined;
     if (!route) {
@@ -193,5 +270,5 @@ export function fixtureService(options) {
   async function removeUsers() {
     await Promise.allSettled(users.map(id => options.auth.auth.admin.deleteUser(id)));
   }
-  return { fixture, otp, handle, removeRows, removeUsers, teams, users };
+  return { fixture, roles, otp, handle, removeRows, removeUsers, teams, users };
 }
