@@ -41,7 +41,8 @@ export const productionSources = [
   'aiao-media/infra/supabase/migrations/025-template-publication.sql',
   'aiao-media/infra/supabase/migrations/026-template-attribution.sql',
   'aiao-media/infra/supabase/migrations/027-template-release-audit.sql',
-  'aiao-media/infra/supabase/migrations/028-partial-platform-configuration.sql'
+  'aiao-media/infra/supabase/migrations/028-partial-platform-configuration.sql',
+  'aiao-media/infra/supabase/migrations/029-platform-capability.sql'
 ];
 
 const transactionBoundary = /^\s*(?:BEGIN|COMMIT)\s*;\s*$/gm;
@@ -202,6 +203,12 @@ export const productionUpgrades = [
     name: 'partial-platform-configuration',
     fromVersion: 27,
     toVersion: 28,
+    required: ['public.media_platform_configuration']
+  },
+  {
+    name: 'platform-capability',
+    fromVersion: 28,
+    toVersion: 29,
     required: ['public.media_platform_configuration']
   }
 ];

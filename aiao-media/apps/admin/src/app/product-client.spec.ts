@@ -55,6 +55,21 @@ describe('product authorization and response boundaries', () => {
     );
   });
 
+  it('单条操作直接提交给已登录管理员 RPC', async () => {
+    respond({ revision: 2 });
+    const requestId = crypto.randomUUID();
+    const change = { action: 'update', entry: { target: { modelId: 'voice' }, changes: { credits: 3 } } };
+    await new ProductClient(async () => access).admin('platform-capability', 'PUT', {
+      revision: 1,
+      requestId,
+      ...change
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      'https://account.example/rest/v1/rpc/media_admin_platform_configuration_self_write',
+      expect.objectContaining({ body: JSON.stringify({ p_revision: 1, p_request_id: requestId, p_change: change }) })
+    );
+  });
+
   it('单独保存媒体目录时向数据库传递留空标记', async () => {
     respond({ revision: 2 });
     const requestId = crypto.randomUUID();

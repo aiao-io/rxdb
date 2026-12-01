@@ -312,6 +312,14 @@ export class ProductClient {
     if (route === 'platform-config' && method === 'GET') {
       return this.remote(access, '/rpc/media_admin_platform_configuration_self_read', {});
     }
+    if (route === 'platform-capability' && method === 'PUT') {
+      if (!isRecordValue(payload)) throw new ProductRequestError(400, '能力变更请求无效。');
+      return this.remote(access, '/rpc/media_admin_platform_configuration_self_write', {
+        p_revision: payload['revision'],
+        p_request_id: payload['requestId'],
+        p_change: { action: payload['action'], entry: payload['entry'] }
+      });
+    }
     if (route === 'platform-config' && method === 'PUT') {
       if (!payload || typeof payload !== 'object' || Array.isArray(payload))
         throw new ProductRequestError(400, '平台配置请求无效。');

@@ -75,7 +75,7 @@ test('production bundle is deterministic, excludes development probe, and keeps 
     const first = await buildProductionBundle(join(directory, 'first.sql'));
     const second = await buildProductionBundle(join(directory, 'second.sql'));
     assert.equal(first.sql, second.sql);
-    assert.equal(first.sources.length, 31);
+    assert.equal(first.sources.length, 32);
     assert.deepEqual(
       first.sources.map(source => source.relativePath),
       productionSources
@@ -287,7 +287,8 @@ test('生产增量包只含单事务与源摘要，先校验版本再执行迁�
     ['template-publication', 24, 25],
     ['template-attribution', 25, 26],
     ['template-release-audit', 26, 27],
-    ['partial-platform-configuration', 27, 28]
+    ['partial-platform-configuration', 27, 28],
+    ['platform-capability', 28, 29]
   ]) {
     const bundle = await productionUpgrade(name);
     assert.equal(bundle.fromVersion, fromVersion);
@@ -1325,5 +1326,158 @@ test('配置实体表按工作区授权，变更日志只向本工作区管理�
   } finally {
     await db.close();
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('逐条维护只更新选中能力，在迟到的重试、冲突与错误后保留其他条目及凭据', async () => {
+  const db = await historicalProject(schemaVersion);
+  try {
+    const owner = await seedAdmin(db);
+    const stranger = await seedAdmin(db, { admin: false });
+    const image = { id: 'image', apiKey: crypto.randomUUID() };
+    const tts = {
+      providerInstanceId: crypto.randomUUID(),
+      providerRevision: 1,
+      operation: 'text-to-speech',
+      modelId: 'speech',
+      label: '已有 TTS',
+      secret: 'MEDIA_TEST_VOICE'
+    };
+    const asr = {
+      kind: 'audio',
+      operation: 'speech-to-text',
+      modelId: 'asr-1.0',
+      label: 'ASR',
+      credits: 1,
+      model: 'asr-1.0',
+      protocol: 'minimax',
+      path: '/v1/speech_to_text',
+      baseUrl: 'https://api.minimax.io',
+      apiKey: crypto.randomUUID(),
+      input: { mediaTypes: ['audio/wav'], maxBytes: 1000000, maxDurationMs: 60000 },
+      parameters: { languages: ['zh', 'en'] },
+      output: { mediaTypes: ['application/json'] }
+    };
+    const createId = crypto.randomUUID();
+    const change = async (revision, action, entry, id = crypto.randomUUID()) =>
+      (
+        await db.query('SELECT public.media_admin_platform_configuration_self_write($1,$2,$3::jsonb) AS receipt', [
+          revision,
+          id,
+          JSON.stringify({ action, entry })
+        ])
+      ).rows[0].receipt;
+    const read = async () =>
+      (await db.query('SELECT public.media_admin_platform_configuration_self_read() AS doc')).rows[0].doc;
+    await actAs(db, owner.userId);
+    await db.query('SELECT public.media_admin_platform_configuration_self_write($1,$2,$3,$4)', [
+      0,
+      crypto.randomUUID(),
+      JSON.stringify([image]),
+      JSON.stringify([tts])
+    ]);
+    await actAs(db, stranger.userId);
+    await assert.rejects(change(1, 'create', asr, createId), { code: '42501' });
+    await actAs(db, owner.userId);
+    const start = performance.now();
+    const receipt = await change(1, 'create', asr, createId);
+    console.info('单条新增 SQL 往返耗时 %d ms', Math.round(performance.now() - start));
+    assert.equal(receipt.revision, 2);
+    const catalog = await read();
+    assert.equal(catalog.capabilities.length, 2);
+    assert.ok(catalog.capabilities.every(row => row.credentialsConfigured === true));
+    const { providerInstanceId, providerRevision, modelId, operation } = catalog.capabilities[1];
+    const target = { providerInstanceId, providerRevision, modelId, operation };
+    assert.equal(providerRevision, 1);
+    assert.ok(providerInstanceId);
+    assert.equal('apiKey' in catalog.capabilities[1], false);
+    assert.ok(!JSON.stringify(catalog).includes(asr.apiKey));
+    await assert.rejects(change(1, 'delete', { target }), { code: 'PT409' });
+    await assert.rejects(change(2, 'update', { target, changes: { credits: 0 } }), { code: '22023' });
+    await assert.rejects(change(2, 'delete', { target: {} }), { code: '22023' });
+    await assert.rejects(
+      change(2, 'update', { target, changes: { input: { ...asr.input, mediaTypes: ['audio/mp3'] } } }),
+      { code: '22023' }
+    );
+    await assert.rejects(change(2, 'update', { target, changes: { baseUrl: 'https://new-provider.example' } }), {
+      code: '22023'
+    });
+    await change(2, 'update', { target, changes: { credits: 3 } });
+    assert.deepEqual(await change(1, 'create', asr, createId), receipt);
+    await assert.rejects(change(1, 'create', { ...asr, credits: 4 }, createId), { code: '22023' });
+    await db.exec('RESET ROLE');
+    const stored = async () =>
+      (await db.query('SELECT models, capabilities FROM public.media_platform_configuration')).rows[0];
+    const updated = await stored();
+    assert.ok(updated.capabilities[1].apiKey === asr.apiKey);
+    assert.equal(updated.capabilities[1].credits, 3);
+    assert.equal(updated.capabilities[1].providerRevision, 2);
+    await actAs(db, owner.userId);
+    const replacement = crypto.randomUUID();
+    await change(3, 'update', { target: { ...target, providerRevision: 2 }, changes: { apiKey: replacement } });
+    await db.exec('RESET ROLE');
+    assert.ok((await stored()).capabilities[1].apiKey === replacement);
+    await actAs(db, owner.userId);
+    await change(4, 'delete', { target: { ...target, providerRevision: 3 } });
+    await db.exec('RESET ROLE');
+    const final = await stored();
+    assert.ok(JSON.stringify(final.models) === JSON.stringify([image]));
+    assert.deepEqual(final.capabilities, [tts]);
+    const audits = (await db.query('SELECT before_data, after_data FROM public.media_admin_audit')).rows;
+    assert.equal(audits.length, 5);
+    assert.ok(!JSON.stringify(audits).includes(asr.apiKey));
+  } finally {
+    await db.close();
+  }
+});
+
+test('单条 RPC 接受合法的配音、音乐、视频参数，保留每条独立凭据', async () => {
+  const db = await historicalProject(28);
+  try {
+    const upgrade = await productionUpgrade('platform-capability');
+    await apply(db, upgrade.sql);
+    await apply(db, upgrade.sql);
+    const owner = await seedAdmin(db);
+    await actAs(db, owner.userId);
+    const items = [
+      ['text-to-speech', { languages: ['zh-CN'], voices: [{ id: 'voice', label: '配音' }], speeds: [0.75, 1] }],
+      ['text-to-music', { durationsSeconds: [30], instrumental: [false, true] }],
+      ['text-to-video', { durationsSeconds: [6], ratios: ['16:9'], resolutions: ['720p'] }]
+    ];
+    for (const [revision, [operation, parameters]] of items.entries()) {
+      const video = operation === 'text-to-video';
+      const entry = {
+        kind: video ? 'video' : 'audio',
+        operation,
+        label: operation,
+        modelId: 'demo',
+        credits: 2,
+        model: 'demo',
+        protocol: 'openai',
+        baseUrl: 'https://example.test/v1',
+        apiKey: crypto.randomUUID(),
+        input: { textMaxLength: operation === 'text-to-speech' ? 500 : 1000 },
+        parameters,
+        output: { mediaTypes: [video ? 'video/mp4' : 'audio/wav'], maxBytes: 65536, maxDurationMs: 60000 }
+      };
+      const saved = (
+        await db.query('SELECT public.media_admin_platform_configuration_self_write($1,$2,$3) AS result', [
+          revision,
+          crypto.randomUUID(),
+          JSON.stringify({ action: 'create', entry })
+        ])
+      ).rows[0].result;
+      assert.equal(saved.capabilityCount, revision + 1);
+    }
+    const catalog = (await db.query('SELECT public.media_admin_platform_configuration_self_read() AS doc')).rows[0].doc;
+    assert.deepEqual(
+      catalog.capabilities.map(row => row.operation),
+      items.map(([op]) => op)
+    );
+    assert.ok(
+      catalog.capabilities.every(row => row.credentialsConfigured && !('apiKey' in row) && !('baseUrl' in row))
+    );
+  } finally {
+    await db.close();
   }
 });

@@ -27,8 +27,8 @@ before(async () => {
   `);
   const directory = new URL('../../infra/supabase/migrations/', import.meta.url);
   for (const name of (await readdir(directory)).sort()) {
-    // 003 与 023～028 依赖核心同步、平台配置或发布链，完整迁移由生产 SQL 包测试覆盖。
-    if (/^(001|003|02[3-8])-/.test(name) || !name.endsWith('.sql')) continue;
+    // 这个精简库验证至 022 的产品契约；003 和后续完整迁移由生产 SQL 包测试覆盖。
+    if (!name.endsWith('.sql') || name < '002-' || name.startsWith('003-') || name >= '023-') continue;
     await db.exec(await readFile(new URL(name, directory), 'utf8'));
   }
   await db.query('INSERT INTO public.media_workspaces(id,owner_id,request_id) VALUES ($1,$2,$1)', [
