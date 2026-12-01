@@ -18,7 +18,17 @@
         "cwd": "rxdb-admin-template/packages/collaboration",
         "command": "vitest run"
       },
-      "cache": true
+      "cache": true,
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/rxdb-admin-template/apps/react/src/app/shell/**/*",
+        "{workspaceRoot}/rxdb-admin-template/apps/angular/src/app/shell/**/*",
+        "{workspaceRoot}/rxdb-admin-template/apps/vue/src/app/shell/**/*",
+        "{workspaceRoot}/rxdb-admin-template/apps/react/src/app/app.tsx",
+        "{workspaceRoot}/rxdb-admin-template/apps/angular/src/app/app.ts",
+        "{workspaceRoot}/rxdb-admin-template/apps/vue/src/app/app-layout.vue"
+      ]
     },
     "build-server": {
       "executor": "nx:run-commands",
