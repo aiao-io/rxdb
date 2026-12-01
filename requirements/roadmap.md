@@ -7,14 +7,14 @@
 
 | 状态           | 数量   |
 | :------------- | :----- |
-| ✅ Done        | 123    |
-| 🚧 In Progress | 14     |
+| ✅ Done        | 124    |
+| 🚧 In Progress | 13     |
 | 👀 In Review   | 3      |
 | 📝 Backlog     | 50     |
 | 🚫 Blocked     | 0      |
-| **未完成合计** | **67** |
+| **未完成合计** | **66** |
 
-仓库还剩 **67 条**未关闭故事（14 In Progress + 3 In Review + 50 Backlog + 0 Blocked）。
+仓库还剩 **66 条**未关闭故事（13 In Progress + 3 In Review + 50 Backlog + 0 Blocked）。
 数字由 story YAML 推导；Backlog 包括已授权任务与价值待证候选，不能把全部未关闭故事当成可开工项。
 
 ## 未完成需求全景
@@ -34,7 +34,7 @@
 | [US-041](stories/core/US-041-grant-snapshot-taken-time.md)                                                                                                              | 📝 Backlog     | 授权快照的取得时间借用了记账列 `updatedAt`，共用本地库的交错刷新会丢掉较新的结果；先定做法             | 立项池   |
 | [epic-017 仅经 PR 的团队数据](epics/epic-017-pr-only-team-data.md)（US-321 / US-322 / US-239）                                                                          | 📝 Backlog     | 价值待证：Admin 协作包是唯一实现，等第二个使用方；先定服务端形态（TypeScript 引擎还是 PL/pgSQL RPC）   | 立项池   |
 | [US-240](stories/framework/US-240-swap-rxdb-instance-on-identity-change.md)                                                                                             | 📝 Backlog     | 价值待证：US-237 的换号保持整页重新载入（owner 2026-11-29 定），三端绑定的实例替换等真实需求           | 立项池   |
-| [US-323](stories/collaboration/US-323-switch-branch-writes-never-lost.md)                                                                                               | 🚧 In Progress | 切换进行中的写入不丢、不串分支（Admin V4）；拉取不切换的另一半是 US-332（立项池）                      | 批次 14  |
+| [US-323](stories/collaboration/US-323-switch-branch-writes-never-lost.md)                                                                                               | ✅ Done        | 切换进行中的写入不丢、不串分支（Admin V4）；拉取不切换的另一半是 US-332（立项池）                      | 批次 14  |
 | ADMIN-US-226 立项的其余 17 条平台缺口（编号见立项池）                                                                                                                   | 📝 Backlog     | Admin 各有不依赖平台交付的做法；4 条价值待证，见立项池                                                 | 立项池   |
 | [US-910](stories/future/US-910-data-i18n.md)                                                                                                                            | 📝 Backlog     | 先证明语言启停入口、删除判据与迟到子行合入；不能只归因于缺夹具                                         | 立项池   |
 | [US-704](stories/future/US-704-p2p-manifest-discovery.md) / [US-705](stories/future/US-705-p2p-byte-transfer.md) / [US-706](stories/future/US-706-p2p-fallback-auth.md) | 🚧 In Progress | 协议层已实现；先选定认证宿主，再接信令、mDNS 与桌面握手，按 AC 在真实宿主上验收                        | 批次 7   |

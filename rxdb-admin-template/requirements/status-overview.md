@@ -9,8 +9,8 @@
 | ✅ Done        |   31 |
 | 🚧 In Progress |    0 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   46 |
-| 🚫 Blocked     |    3 |
+| 📝 Backlog     |   48 |
+| 🚫 Blocked     |    1 |
 | **合计**       |   80 |
 
 ## 进行中（0 条）
@@ -77,7 +77,7 @@
 - ⬜ [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
 - ⬜ [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)
 - ⬜ [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)
-- 🚫 [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)（Blocked：ADMIN-US-226 V4 不通过，等平台缺口 1）
+- ⬜ [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)
 - ⬜ [ADMIN-US-231 同步中心](stories/collaboration/ADMIN-US-231-sync-center.md)
 - ⬜ [ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)
 - ⬜ [ADMIN-US-233 权限变化的即时反馈](stories/collaboration/ADMIN-US-233-permission-change-feedback.md)
@@ -106,7 +106,7 @@
 ### ADMIN-EPIC-008 分支与工作树
 
 - ⬜ [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)
-- 🚫 [ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（Blocked：ADMIN-US-226 V4 不通过，等平台缺口 1）
+- ⬜ [ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)
 - ⬜ [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
 - ⬜ [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)
 - ⬜ [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](stories/collaboration/ADMIN-US-253-branch-management.md)

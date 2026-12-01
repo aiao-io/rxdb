@@ -1,7 +1,7 @@
 ---
 id: US-323
 title: 切换分支进行中发起的写入不静默丢失、不串到别的分支
-status: In Progress
+status: Done
 priority: High
 epic: epic-006-working-tree-commits
 created: 2026-12-01
@@ -28,7 +28,7 @@ tags: [collaboration, working-tree, branch, admin]
 
 ## 平台交付前 Admin 的做法
 
-跨标签页锁加遮罩挡住经界面的写入，成员常驻子分支，写脏检测与修复兜住落到主干镜像的写入（ADMIN-US-230、ADMIN-US-236、ADMIN-US-250）。切换进行中的在途写入兜不住，所以 ADMIN-US-230、ADMIN-US-250 在本故事交付之前保持 Blocked。Admin 的 V4 用例按已登记的失败标注（`test.fail`），平台修好后以意外通过报红。
+跨标签页锁加遮罩挡住经界面的写入，成员常驻子分支，写脏检测与修复兜住落到主干镜像的写入（ADMIN-US-230、ADMIN-US-236、ADMIN-US-250）。切换进行中的在途写入兜不住，所以 ADMIN-US-230、ADMIN-US-250 在本故事交付之前保持 Blocked。Admin 的 V4 用例按已登记的失败标注（`test.fail`），平台修好后以意外通过报红。本故事交付后 V4 复验通过，两条故事已解除阻塞。
 
 ## 成因（修复时复现）
 
@@ -56,16 +56,21 @@ tags: [collaboration, working-tree, branch, admin]
 
 | #   | 前置条件                                                               | 操作                                                                                                          | 预期结果                                                                                                                                                        | 状态 |
 | --- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 启用提交能力的库从主干开出工作分支并停在上面，主干与工作分支都有同一行 | 算完切分支增量之后、切换事务开始之前改这一行（这一行在工作分支上改过 / 没改过各一遍），切到主干再切回         | 主干读到主干自己的值、工作树条目数不变；切回工作分支读到窗口里写的值                                                                                            | ⬜   |
-| 2   | 同 AC#1                                                                | 窗口里的写入换成删除这一行；另做一遍：每一笔切换事务之前都新建一行                                            | 删除留在工作分支上，主干上这一行还在；一直有写入落进来时第 5 次之后切换以 `BranchSwitchInterruptedError` 拒绝，分支不动，新建的行都在工作分支上、主干一条都没有 | ⬜   |
-| 3   | 同 AC#1；手里有这一行的实体并改了字段，还没保存                        | 切到主干，再保存这个实体                                                                                      | 切换之后实体上的修改还在；保存落在主干上，工作分支上这一行仍是它自己的值                                                                                        | ⬜   |
-| 4   | 六个 SQLite 系后端与 PGlite                                            | 跑 AC#1～AC#3 同一组用例（`workingTreeSwitchWindowConformanceSuite`）                                         | 各后端结论一致                                                                                                                                                  | ⬜   |
-| 5   | sqlite-wasm 主线程 + IndexedDB；主干 500 条，工作分支改过 300 条       | 40 轮：切到主干的同时在随机时刻读出一行改名保存，落到主干的读出条目放弃后在工作分支重放                       | 每一次报成功的保存都在一条分支上：零丢失、零串分支                                                                                                              | ⬜   |
-| 6   | Admin 的 V4（拉取窗口内在途保存 200 轮）                               | `pnpm nx run rxdb-admin-template-fullstack-e2e:validation -- e2e/validation/v4-dirty-write-detection.spec.ts` | 丢失为零，`test.fail` 标注以意外通过报红；去掉标注后通过                                                                                                        | ⬜   |
+| 1   | 启用提交能力的库从主干开出工作分支并停在上面，主干与工作分支都有同一行 | 算完切分支增量之后、切换事务开始之前改这一行（这一行在工作分支上改过 / 没改过各一遍），切到主干再切回         | 主干读到主干自己的值、工作树条目数不变；切回工作分支读到窗口里写的值                                                                                            | ✅   |
+| 2   | 同 AC#1                                                                | 窗口里的写入换成删除这一行；另做一遍：每一笔切换事务之前都新建一行                                            | 删除留在工作分支上，主干上这一行还在；一直有写入落进来时第 5 次之后切换以 `BranchSwitchInterruptedError` 拒绝，分支不动，新建的行都在工作分支上、主干一条都没有 | ✅   |
+| 3   | 同 AC#1；手里有这一行的实体并改了字段，还没保存                        | 切到主干，再保存这个实体                                                                                      | 切换之后实体上的修改还在；保存落在主干上，工作分支上这一行仍是它自己的值                                                                                        | ✅   |
+| 4   | 六个 SQLite 系后端与 PGlite                                            | 跑 AC#1～AC#3 同一组用例（`workingTreeSwitchWindowConformanceSuite`）                                         | 各后端结论一致                                                                                                                                                  | ✅   |
+| 5   | sqlite-wasm 主线程 + IndexedDB；主干 500 条，工作分支改过 300 条       | 40 轮：切到主干的同时在随机时刻读出一行改名保存，落到主干的读出条目放弃后在工作分支重放                       | 每一次报成功的保存都在一条分支上：零丢失、零串分支                                                                                                              | ✅   |
+| 6   | Admin 的 V4（拉取窗口内在途保存 200 轮）                               | `pnpm nx run rxdb-admin-template-fullstack-e2e:validation -- e2e/validation/v4-dirty-write-detection.spec.ts` | 丢失为零，`test.fail` 标注以意外通过报红；去掉标注后通过                                                                                                        | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：实现中，交付时按 AC 编号补测试文件与复验命令。
+验收证据：
+
+- AC#1～#3：`packages/rxdb-plugin-working-tree/src/working-tree/testing/switch-window.suite.ts` 的五个用例（没改过的行、改过的行、删除、未保存的修改、每笔事务之前都有写入直到上限拒绝）；修复前前四个在 sqlite-wasm 上为红。
+- AC#4：六个后端的 `working-tree-commit-conformance.spec.ts` 同库调用 `workingTreeSwitchWindowConformanceSuite`（sqlite、sqlite-wasm、wa-sqlite、sqliteai、electron、pglite），复验 `pnpm nx run-many -t test --projects=rxdb-adapter-sqlite,rxdb-adapter-sqlite-wasm,rxdb-adapter-wa-sqlite,rxdb-adapter-sqliteai,rxdb-adapter-electron,rxdb-adapter-pglite`。
+- AC#5：`packages/rxdb-adapter-sqlite-wasm/src/__tests__/switch-window-interleaving.spec.ts`（40 轮随机交错，修复前为红），复验 `pnpm nx test rxdb-adapter-sqlite-wasm`。
+- AC#6：Admin 的 V4 用例修复后以「Expected to fail, but passed」报红（200 轮零丢失，写脏检测发现并修复 286 条），已去掉 `test.fail` 标注转为回归用例；数据见 `rxdb-admin-template/requirements/plans/evidence/sync-workbench-validation/v4-dirty-write-detection.json`，结论见 Admin 的[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md) V4 一行。
 
 ## 技术笔记
 

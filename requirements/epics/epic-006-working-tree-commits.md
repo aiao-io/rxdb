@@ -50,7 +50,7 @@ owner: jimmy
 
 Admin 同步工作台暴露的平台缺口（Admin [ADMIN-US-226](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项；标「价值待证」的留在立项池）：
 
-- [ ] 切换分支进行中发起的写入不静默丢失、不串到别的分支（[US-323](../stories/collaboration/US-323-switch-branch-writes-never-lost.md)，本轮修复）
+- [x] 切换分支进行中发起的写入不静默丢失、不串到别的分支（[US-323](../stories/collaboration/US-323-switch-branch-writes-never-lost.md)，本轮修复）
 - [ ] 拉取不再切到主干镜像：导入提交到非激活分支，或分支级写保护（[US-332](../stories/collaboration/US-332-import-into-inactive-branch-or-branch-write-guard.md)，立项池）
 - [ ] 工作树净变更超过单个提交的上限时整棵按序拆成几个提交，不引入选择性提交（[US-324](../stories/collaboration/US-324-oversized-working-tree-split-commits.md)）
 - [ ] 多标签页共用主检出位在 sqlite-wasm 主线程 + IndexedDB 上有浏览器级证据（[US-325](../stories/collaboration/US-325-multi-tab-main-checkout-browser-evidence.md)）

@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-230
 title: 顶栏显式拉取：主干落地并立即可见
-status: Blocked
+status: Backlog
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
@@ -21,7 +21,7 @@ capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-314]
 
 ## 背景
 
-- **阻塞（2026-12-01）**：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V4 不通过——整段落在 `switchBranch()` 进行中的保存被平台静默丢失（[阶段 0 技术验证记录](../../plans/sync-workbench-validation-verification.md)），按本故事技术笔记「V4 … 不通过」一条标 Blocked，等平台交付导入到非激活分支或分支级写保护（缺口 1）。V2 的结论是「只是重建与重放超时」：自动带入不交付，AC#3 已改按常驻提示、AC#10 已改按分叉条目验收（步骤四不在本轮）；解除阻塞后按改写后的 AC 交付。
+- **解除阻塞（2026-12-01）**：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V4 首轮不通过（整段落在 `switchBranch()` 进行中的保存被平台静默丢失），本故事曾标 Blocked；平台按[根 US-323](../../../../requirements/stories/collaboration/US-323-switch-branch-writes-never-lost.md) 修复后同一用例复验 200 轮零丢失（[阶段 0 技术验证记录](../../plans/sync-workbench-validation-verification.md)），回到待办。V2 的结论是「只是重建与重放超时」：自动带入不交付，AC#3 已改按常驻提示、AC#10 已改按分叉条目验收（步骤四不在本轮）；按改写后的 AC 交付。拉取不切换（导入到非激活分支）留在根 US-332 立项池，不阻塞本故事。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-006](../../epics/ADMIN-EPIC-006.md)。前置阶段 0 的 [ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V2、V4、V5 的结论）与同在阶段 1 的 [ADMIN-US-227](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)；[ADMIN-US-229](ADMIN-US-229-explicit-push.md) 依赖本故事的落后数，在本故事之后标 Done。
 - 现状：主干的新版本到不了本机数据（协作包 `rxdb-admin-template/packages/collaboration/src/`，本节路径同此前缀）。团队库里的主干镜像分支（`client/team-tasks.ts` 的 `sharedBranchId`）只在首次打开某个任务时拉取一次（`createTaskBranch()`）；此后别人合并进主干的数据不会进入本机，任务里看到的一直是「任务起点加我的修改」。协作页的主干只读面板另走一条路，直读服务端（`client/controller.ts` 的 `sharedRecords()`）。
 - 现状：「拉取远端版本」（`client/controller.ts` 的 `fetchRemote()`、`client/team-tasks.ts` 的 `fastForward()`）只把同一账号在别的设备上传的版本快进到本机；按钮只在云端分支头与本机记录不同时出现，没有数字；本机有任何修改或未上传的版本时被拒。实时通知只刷新元数据：`client/controller.ts` 的 `applySignals()` 收到 `shared`、`tasks` 类通知后重读团队页，不导入版本；没有上次检查时间，也没有回到前台时的重算（`client/mount.ts` 只监听 `online` 与 `offline`）。
@@ -155,7 +155,7 @@ ADMIN-US-227 交付时内核的 `pull` 执行今天的 `refresh(true)`，云端�
 
 - V5（重放结果与服务端合并预览逐字一致）不通过：步骤四不在本轮，自动带入不交付（C07「拉取的落地」：一律按第三行处理）。开工前先把 AC#3 改按常驻提示验收、AC#10 改按分叉条目验收，再按改写后的 AC 交付并标 Done，不用 ⚠️ 也不标 Blocked。
 - V2（万级数据下完整拉取的延迟）：只是重建与重放超时，去掉自动带入，一律按常驻提示落地（C07），AC#3、AC#10 照上一条改写；切换与导入本身超时，本故事标为 Blocked，等平台交付导入到非激活分支。
-- V4（拉取窗口内在途的保存不留在主干镜像上）不通过：本故事标为 Blocked，等平台交付导入到非激活分支或分支级写保护。
+- V4（拉取窗口内在途的保存不留在主干镜像上）不通过：本故事标为 Blocked，等平台交付导入到非激活分支或分支级写保护。（2026-12-01 首轮不通过；根 US-323 修复后复验通过，已解除阻塞）
 - V3（两个标签页共用主检出位）不通过：按 ADMIN-US-250 的处置执行，本故事的步骤不变。
 
 **旧实现的去向**

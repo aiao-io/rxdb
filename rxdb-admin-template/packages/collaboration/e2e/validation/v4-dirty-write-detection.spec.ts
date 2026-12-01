@@ -5,9 +5,8 @@ import type { ValidationApi } from './page/main.js';
 declare const validation: ValidationApi;
 
 /**
- * 2026-12-01 结论：不通过。整段落在 `switchBranch()` 进行中的保存，平台报成功却既不在主干镜像也不在分支上（静默丢失）；
- * 切换完成之后落到主干镜像的写入都被写脏检测发现并修复。按 AC#4 的处置，ADMIN-US-230、ADMIN-US-250 标 Blocked，等平台交付
- * 导入到非激活分支或分支级写保护（缺口 1）。用例按已登记的失败标注：平台修好之后它会以「意外通过」报红，提醒回改结论。
+ * 结论：首轮不通过——整段落在 `switchBranch()` 进行中的保存，平台报成功却既不在主干镜像也不在分支上（静默丢失）。
+ * 平台按根 US-323 修复（切换事务内复核增量、切换后的回填避让未保存修改）后复验通过，零丢失；本用例转为回归用例。
  *
  * V4（ADMIN-US-226 AC#4）：单个标签页里，拉取窗口内在途的保存与故意的直写，凡落到主干镜像的都被写脏检测发现并修复、修改不丢，
  * 其余保存都在发起时所在的分支上；每轮结束主干镜像的工作树为空、头等于云端主干头。数据写进 `v4-dirty-write-detection.json`。
@@ -15,7 +14,6 @@ declare const validation: ValidationApi;
 test('V4：拉取窗口内在途的保存与故意直写主干镜像，200 轮都被写脏检测发现并修复，修改不丢（ADMIN-US-226 AC#4）', async ({
   page
 }) => {
-  test.fail(true, 'V4 不通过（2026-12-01）：切换分支进行中的保存被静默丢失，见验证记录');
   test.setTimeout(900_000);
   await page.goto('/');
   await page.waitForFunction(() => 'validation' in globalThis);
