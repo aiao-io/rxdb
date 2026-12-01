@@ -70,6 +70,8 @@ export class MemoryTeamDatabase implements TeamDatabase {
   readonly log: string[] = [];
   active = 'main';
   closed = false;
+  /** `resetSessionState()` 被调用的次数（推送成功后清撤销栈）。 */
+  sessionResets = 0;
   /** 授权来源那边调用者的权限：测试改它模拟服务端调整成员权限，`refreshGrants()` 把它读进快照。 */
   remoteGrants: Permission[] = ['read', 'edit'];
   /** 授权快照里调用者的权限；`null` 是授权未知（从没在线取到过）。 */
@@ -139,6 +141,9 @@ export class MemoryTeamDatabase implements TeamDatabase {
     this.active = branchId;
   }
   /** 像真实库一样拒绝删除 `main` 与当前分支。 */
+  resetSessionState() {
+    this.sessionResets++;
+  }
   async removeBranch(branchId: string) {
     if (branchId === 'main' || branchId === this.active) throw new Error(`Cannot remove branch '${branchId}'`);
     if (!this.branches.delete(branchId)) throw new Error(`Branch '${branchId}' not found`);

@@ -1,6 +1,8 @@
 import type { CommitChangeUnitContent } from '@aiao/rxdb-plugin-working-tree';
 import { describe, expect, it, vi } from 'vitest';
+import { CollaborationError, type PullRequest } from '../model.js';
 import type { CollaborationController } from './controller.js';
+import type { PushConfirmInput } from './push-confirm.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal } from './shell-location.js';
 import { SyncWorkbench, syncWorkbenchKeys, type SyncWorkbenchDependencies } from './sync-workbench.js';
@@ -40,11 +42,15 @@ class FakeController extends EventTarget {
   online = true;
   user: { id: string } | null = { id: 'u1' };
   workspace: { teamId: string; appId: string; name: string } | null = null;
-  task: { context: { taskId: string }; remoteHead: string; unpushed: number } | null = null;
-  snapshot: { tasks: { id: string; head: string }[] } | null = null;
+  task: { context: { taskId: string }; name: string; remoteHead: string; unpushed: number } | null = null;
+  snapshot: { tasks: { id: string; head: string }[]; prs: Pick<PullRequest, 'taskId' | 'status'>[] } | null = null;
   database: MemoryTeamDatabase | undefined;
   pendingRequest: object | null = null;
-  readonly sync = vi.fn(async () => undefined);
+  expired = false;
+  readonly commitConfirmed = vi.fn<(message: string, captured: unknown) => Promise<string>>(async () => 'committed');
+  readonly uploadVersions = vi.fn<(confirmExpired?: boolean) => Promise<void>>(async () => {
+    if (this.task) this.task = { ...this.task, remoteHead: 'pushed-head', unpushed: 0 };
+  });
   readonly refresh = vi.fn(async () => undefined);
   readonly fetchRemote = vi.fn(async () => undefined);
   readonly failure = vi.fn(async () => undefined);
@@ -58,13 +64,22 @@ class FakeController extends EventTarget {
   pending() {
     return this.pendingRequest;
   }
+  uploadExpired() {
+    return this.expired;
+  }
+  schema() {
+    return undefined;
+  }
   teamDatabase() {
     return this.database;
   }
 }
 
-function setup() {
+function setup(overrides: Partial<SyncWorkbenchDependencies> = {}) {
   const session = new FakeSession();
+  const confirmPush = vi.fn<(input: PushConfirmInput) => Promise<{ message: string } | null>>(async () => ({
+    message: '调整报价'
+  }));
   const controllers: FakeController[] = [];
   const storage = new Map<string, string>();
   const deps: SyncWorkbenchDependencies = {
@@ -85,11 +100,13 @@ function setup() {
     },
     events: new EventTarget(),
     schedule: callback => callback(),
-    location: new ShellLocationSignal()
+    location: new ShellLocationSignal(),
+    confirmPush,
+    ...overrides
   };
   const workbench = new SyncWorkbench(deps);
   workbench.registerTeamDatabaseFactory((() => undefined) as never);
-  return { session, controllers, workbench, location: deps.location! };
+  return { session, controllers, workbench, location: deps.location!, confirmPush };
 }
 
 /** 进入一个空间并打开一个有 `entries` 条已保存修改的分支。 */
@@ -97,7 +114,7 @@ async function enterWithEdits(controller: FakeController, entries: string[], unp
   controller.workspace = { teamId: 't1', appId: 'assets', name: '资产团队' };
   controller.database = new MemoryTeamDatabase({ userId: 'u1', teamId: 't1', appId: 'assets' });
   controller.database.branches.get('main')!.entries.push(...entries.map(unit));
-  controller.task = { context: { taskId: 'task-1' }, remoteHead: 'remote-head', unpushed };
+  controller.task = { context: { taskId: 'task-1' }, name: '调价', remoteHead: 'remote-head', unpushed };
   controller.changed();
   await new Promise(resolve => setTimeout(resolve, 0));
 }
@@ -133,7 +150,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     workbench.controller();
     expect(workbench.state.pushDisabledReason?.code).toBe('nothing-to-push');
     await workbench.state.push();
-    expect(controllers[0].sync).not.toHaveBeenCalled();
+    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
     expect(workbench.state.round).toBe(0);
   });
 
@@ -153,24 +170,132 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.pushable).toBe(4);
   });
 
-  it('推送一轮：进行中两个命令都不可用；成功后轮次加一并写明数量', async () => {
-    const { workbench, controllers } = setup();
+  it('推送一轮：确认后按打开时的捕获位存版本再上传；进行中两个命令都不可用；成功后清撤销栈、轮次加一并写明下一步', async () => {
+    const { workbench, controllers, confirmPush } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a', 'b']);
     let release!: () => void;
-    controllers[0].sync.mockImplementation(
-      () => new Promise<undefined>(resolve => (release = () => resolve(undefined)))
+    controllers[0].uploadVersions.mockImplementation(
+      () =>
+        new Promise<undefined>(resolve => {
+          release = () => {
+            controllers[0].task = { ...controllers[0].task!, remoteHead: 'pushed-head', unpushed: 0 };
+            resolve(undefined);
+          };
+        })
     );
     const pushing = workbench.state.push();
-    expect(workbench.state.running).toBe('push');
+    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
+    expect(confirmPush.mock.calls[0][0]).toMatchObject({ branchName: '调价', messageLocked: false, expired: false });
+    expect(confirmPush.mock.calls[0][0].rows.map(row => row.recordId)).toEqual(['a', 'b']);
+    expect(controllers[0].commitConfirmed).toHaveBeenCalledWith('调整报价', expect.objectContaining({ entryCount: 2 }));
     expect(workbench.state.pullDisabledReason?.code).toBe('running');
     expect(workbench.state.pushDisabledReason?.code).toBe('running');
     release();
     await pushing;
     expect(workbench.state.round).toBe(1);
     expect(workbench.state.running).toBeNull();
-    expect(workbench.state.lastResult).toMatchObject({ round: 1, command: 'push', kind: 'success' });
-    expect(workbench.state.lastResult?.message).toContain('2');
+    expect(workbench.state.lastResult).toMatchObject({
+      round: 1,
+      command: 'push',
+      kind: 'success',
+      branchHead: 'pushed-head'
+    });
+    expect(workbench.state.lastResult?.message).toBe('已推送 2 项到分支「调价」，主干未变。下一步：创建变更请求');
+    expect(controllers[0].database!.sessionResets).toBe(1);
+  });
+
+  it('分支已有进行中的变更请求：结果写明变更请求已指向新版本、合并预览要重新生成', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a']);
+    controllers[0].snapshot = { tasks: [], prs: [{ taskId: 'task-1', status: 'review' }] };
+    await workbench.state.push();
+    expect(workbench.state.lastResult?.message).toContain('变更请求已指向新版本，合并预览需要重新生成');
+  });
+
+  it('取消确认条：不存版本、不上传，轮次与 ↑N 不变', async () => {
+    const { workbench, controllers, confirmPush } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a', 'b', 'c']);
+    confirmPush.mockResolvedValueOnce(null);
+    await workbench.state.push();
+    expect(confirmPush).toHaveBeenCalledOnce();
+    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
+    expect(controllers[0].uploadVersions).not.toHaveBeenCalled();
+    expect(workbench.state).toMatchObject({ round: 0, lastResult: null, pushable: 3 });
+  });
+
+  it('确认时捕获位已过期（别处保存过）：这一轮不算，重读清单让用户重新确认', async () => {
+    const { workbench, controllers, confirmPush } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a']);
+    controllers[0].commitConfirmed.mockImplementationOnce(async () => {
+      controllers[0].database!.branches.get('main')!.entries.push(unit('b'));
+      return 'stale';
+    });
+    await workbench.state.push();
+    expect(confirmPush).toHaveBeenCalledTimes(2);
+    expect(confirmPush.mock.calls[1][0].rows.map(row => row.recordId)).toEqual(['a', 'b']);
+    expect(controllers[0].uploadVersions).toHaveBeenCalledOnce();
+    expect(workbench.state.round).toBe(1);
+    expect(workbench.state.lastResult?.message).toContain('已推送 2 项');
+  });
+
+  it('有未保存的输入：确认条不打开，交给控制器的 failure() 提示，不计一轮', async () => {
+    const { workbench, controllers, confirmPush } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a']);
+    controllers[0].ensureSaved.mockImplementation(() => {
+      throw new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入');
+    });
+    await workbench.state.push();
+    expect(confirmPush).not.toHaveBeenCalled();
+    expect(controllers[0].failure).toHaveBeenCalledOnce();
+    expect(workbench.state.round).toBe(0);
+  });
+
+  it('超过单个版本的上限：存版本之前拦下，不打开确认条，结果写明上限', async () => {
+    const { workbench, controllers, confirmPush } = setup({ limits: { changes: 2, bytes: 4 * 1024 * 1024 } });
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a', 'b', 'c']);
+    await workbench.state.push();
+    expect(confirmPush).not.toHaveBeenCalled();
+    expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
+    expect(workbench.state.lastResult).toMatchObject({ round: 1, kind: 'failure' });
+    expect(workbench.state.lastResult?.message).toContain('修改超过单次推送的上限（3 项，最多 2 项）');
+  });
+
+  it('只剩上次没传完的版本：说明只读；过期的上传在确认条里确认后按原请求发送', async () => {
+    const { workbench, controllers, confirmPush } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], []);
+    controllers[0].task = { ...controllers[0].task!, unpushed: 1 };
+    controllers[0].expired = true;
+    vi.spyOn(controllers[0].database!.tree, 'exportCommits').mockResolvedValue({
+      commits: [{ units: [unit('a')] }]
+    } as never);
+    controllers[0].changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    controllers[0].commitConfirmed.mockResolvedValueOnce('empty');
+    await workbench.state.push();
+    expect(confirmPush.mock.calls[0][0]).toMatchObject({ messageLocked: true, expired: true });
+    expect(controllers[0].uploadVersions).toHaveBeenCalledWith(true);
+    expect(workbench.state.lastResult?.kind).toBe('success');
+  });
+
+  it('失败的提示按原因写明下一步：结果未确认可再推一次；分叉指向另存为新分支', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], ['a']);
+    controllers[0].uploadVersions.mockRejectedValueOnce(new CollaborationError('unavailable', '服务暂时不可用'));
+    await workbench.state.push();
+    expect(workbench.state.lastResult?.message).toBe('推送结果未确认：服务暂时不可用。修改都在此设备，可以再推送一次');
+    controllers[0].uploadVersions.mockRejectedValueOnce(new CollaborationError('diverged', '此分支已分叉'));
+    await workbench.state.push();
+    expect(workbench.state.lastResult).toMatchObject({ round: 2, kind: 'failure', branchHead: null });
+    expect(workbench.state.lastResult?.message).toContain('「另存为新分支…」');
+    expect(controllers[0].database!.sessionResets).toBe(0);
   });
 
   it('失败的一轮：先交给控制器的 failure()，轮次照样加一，结果写明原因与下一步', async () => {
@@ -190,11 +315,11 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], []);
-    controllers[0].snapshot = { tasks: [{ id: 'task-1', head: 'remote-head' }] };
+    controllers[0].snapshot = { tasks: [{ id: 'task-1', head: 'remote-head' }], prs: [] };
     await workbench.state.pull();
     expect(controllers[0].refresh).toHaveBeenCalledWith(true);
     expect(controllers[0].fetchRemote).not.toHaveBeenCalled();
-    controllers[0].snapshot = { tasks: [{ id: 'task-1', head: 'newer-head' }] };
+    controllers[0].snapshot = { tasks: [{ id: 'task-1', head: 'newer-head' }], prs: [] };
     await workbench.state.pull();
     expect(controllers[0].fetchRemote).toHaveBeenCalledOnce();
     expect(workbench.state.round).toBe(2);
@@ -275,10 +400,11 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     workbench.controller();
     await enterWithEdits(controllers[0], ['a']);
     let release!: () => void;
-    controllers[0].sync.mockImplementation(
+    controllers[0].uploadVersions.mockImplementation(
       () => new Promise<undefined>(resolve => (release = () => resolve(undefined)))
     );
     const pushing = workbench.state.push();
+    await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
     session.switchTo('u2');
     expect(controllers[0].dispose).toHaveBeenCalledOnce();
     expect(workbench.state).toMatchObject({ space: null, round: 0, running: null, lastResult: null, pushable: 0 });

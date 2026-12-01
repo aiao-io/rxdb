@@ -6,10 +6,13 @@
  * 三端绑定（`useSyncWorkbench()` / `useSpaceAccess()`）与顶栏同步组只经这里取状态与命令；协作页改用这里持有的控制器，
  * 页面卸载只卸界面。快照不可变，变化时整体替换；键清单 {@link syncWorkbenchKeys} 是三端绑定与对称性测试的唯一来源。
  */
+import { CollaborationError } from '../model.js';
 import { roleOf, type Role } from '../roles.js';
 import { AttentionStore, type AttentionItem, type AttentionStorage } from './attention.js';
 import { CollaborationController } from './controller.js';
 import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
+import { confirmPush, type PushConfirmInput } from './push-confirm.js';
+import { oversizeReason, pushLimits, type PushLimits } from './push-limits.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
 import { syncDisabledReason, type SyncCommand, type SyncDisabledReason } from './sync-reasons.js';
@@ -61,6 +64,8 @@ export interface SyncRoundResult {
   readonly kind: 'success' | 'failure';
   /** 已翻译的结果文案：成功写明推送还是拉取与带单位的数量，失败写明原因与下一步 */
   readonly message: string;
+  /** 推送成功时云端确认后的分支头（结果提示的 `data-branch-head`）；其余为 null */
+  readonly branchHead: string | null;
 }
 
 /** 内核的状态快照与命令。 */
@@ -121,7 +126,14 @@ export interface SyncWorkbenchDependencies {
   readonly schedule?: (callback: () => void) => void;
   /** 外壳的位置信号；缺省是全应用共用的 `shellLocation` */
   readonly location?: ShellLocationSignal;
+  /** 打开推送确认条（ADMIN-US-229）；缺省是协作包的原生 DOM 确认条，单测换成替身 */
+  readonly confirmPush?: (input: PushConfirmInput) => Promise<{ readonly message: string } | null>;
+  /** 单个版本的上限；缺省 10000 项、4 MiB，用例调小 */
+  readonly limits?: PushLimits;
 }
+
+/** 一轮的执行体返回值：成功的文案与分支头；`restart` 表示这一轮不算（捕获位过期，要重新确认）。 */
+type RoundOutcome = { readonly message: string; readonly branchHead: string | null } | 'restart';
 
 const permissionNames = ['read', 'edit', 'comment', 'review', 'merge', 'manage'] as const;
 
@@ -142,6 +154,7 @@ export class SyncWorkbench {
   #panel: SyncCenterPanel | undefined;
   #generation = 0;
   #recountQueued = false;
+  #confirming = false;
   #attention: { store: AttentionStore; key: string; unsubscribe: () => void } | undefined;
   #userId: string | null;
 
@@ -233,13 +246,60 @@ export class SyncWorkbench {
     this.#listeners.clear();
   }
 
-  /** 推送：执行今天的 `sync()`（把修改存成版本并上传当前分支）；ADMIN-US-229 在同一命令上替换执行体。 */
-  readonly #push = (): Promise<void> =>
-    this.#run('push', async controller => {
-      const pushable = this.#pushable;
-      await controller.sync();
-      return tx('已推送 {v0} 条记录的修改', { v0: pushable });
+  /**
+   * 推送（ADMIN-US-229）：先拦未保存的输入（不打开确认条、不计一轮）；打开确认条，取消不计一轮；
+   * 确认后按打开时记下的捕获位存成一个版本，再把本机未确认的版本逐批上传。捕获位对不上（期间别处保存过）时这一轮不算，
+   * 重读清单、让用户重新确认，不会把没看过的修改存进版本。超限时在存版本之前拦下。
+   */
+  readonly #push = async (): Promise<void> => {
+    const controller = this.#controller;
+    if (!controller || this.#state.pushDisabledReason || this.#confirming) return;
+    try {
+      controller.ensureSaved();
+    } catch (error) {
+      await controller.failure(error);
+      return;
+    }
+    let again = true;
+    while (again) again = await this.#pushOnce(controller);
+  };
+
+  /** 一次确认与推送；返回 true 时捕获位已过期，要重新确认。 */
+  async #pushOnce(controller: CollaborationController): Promise<boolean> {
+    const database = controller.teamDatabase();
+    const task = controller.task;
+    if (!database || !task) return false;
+    const captured = await database.tree.status();
+    const { entries } = await database.tree.diff();
+    const tooLarge = oversizeReason(entries, this.#deps.limits ?? pushLimits);
+    if (tooLarge) {
+      await this.#run('push', () => Promise.reject(new CollaborationError('limit', tooLarge)));
+      return false;
+    }
+    const rows = await readPending(controller);
+    if (!rows.length) return false;
+    const expired = controller.uploadExpired();
+    this.#confirming = true;
+    const answer = await (this.#deps.confirmPush ?? confirmPush)({
+      rows,
+      branchName: task.name,
+      schema: controller.schema(),
+      messageLocked: captured.entryCount === 0,
+      expired
+    }).finally(() => (this.#confirming = false));
+    if (!answer) return false;
+    let restart = false;
+    await this.#run('push', async () => {
+      if ((await controller.commitConfirmed(answer.message, captured)) === 'stale') {
+        restart = true;
+        return 'restart';
+      }
+      await controller.uploadVersions(expired);
+      database.resetSessionState();
+      return pushedOutcome(controller, rows.length);
     });
+    return restart;
+  }
 
   /** 拉取：重读团队页，云端分支头与本机记录不同时再取远端版本；ADMIN-US-230 在同一命令上替换执行体。 */
   readonly #pull = (): Promise<void> =>
@@ -248,7 +308,7 @@ export class SyncWorkbench {
       const task = controller.task;
       const remote = task && controller.snapshot?.tasks.find(item => item.id === task.context.taskId);
       if (task && remote && remote.head !== task.remoteHead) await controller.fetchRemote();
-      return tx('已拉取');
+      return { message: tx('已拉取'), branchHead: null };
     });
 
   readonly #toggleCenter = (): void => {
@@ -258,28 +318,29 @@ export class SyncWorkbench {
     this.#publish();
   };
 
-  /** 命令状态机：被停用原因拦下不计一轮；进行中拒绝再次进入；轮次在 finally 里加一。 */
-  async #run(command: SyncCommand, work: (controller: CollaborationController) => Promise<string>): Promise<void> {
+  /** 命令状态机：被停用原因拦下不计一轮；进行中拒绝再次进入；执行体返回 `restart` 不计一轮；其余轮次在结束时加一。 */
+  async #run(
+    command: SyncCommand,
+    work: (controller: CollaborationController) => Promise<RoundOutcome>
+  ): Promise<void> {
     const controller = this.#controller;
     const reason = command === 'push' ? this.#state.pushDisabledReason : this.#state.pullDisabledReason;
     if (!controller || reason) return;
     const generation = this.#generation;
     this.#running = command;
     this.#publish();
-    let result: Omit<SyncRoundResult, 'round'>;
+    let result: Omit<SyncRoundResult, 'round'> | null;
     try {
-      result = { command, kind: 'success', message: await work(controller) };
+      const outcome = await work(controller);
+      result = outcome === 'restart' ? null : { command, kind: 'success', ...outcome };
     } catch (error) {
       if (generation === this.#generation) await controller.failure(error);
-      result = { command, kind: 'failure', message: failureMessage(command, error) };
+      result = { command, kind: 'failure', message: failureMessage(command, error), branchHead: null };
     } finally {
-      if (generation === this.#generation) {
-        this.#running = null;
-        this.#round++;
-      }
+      if (generation === this.#generation) this.#running = null;
     }
     if (generation !== this.#generation) return;
-    this.#lastResult = { ...result, round: this.#round };
+    if (result) this.#lastResult = { ...result, round: ++this.#round };
     this.#publish();
     this.#queueRecount();
   }
@@ -464,12 +525,32 @@ export class SyncWorkbench {
   }
 }
 
-/** 一轮失败的结果文案：原因（错误消息）与下一步。 */
+/**
+ * 一轮失败的结果文案：原因与下一步（ADMIN-US-229 AC#6）。结果不确定与服务暂不可用写明「结果未确认」，再推送沿用同一个版本；
+ * 分叉指向「另存为新分支…」；超限只写原因。
+ */
 function failureMessage(command: SyncCommand, error: unknown): string {
+  const code = error instanceof CollaborationError ? error.code : null;
   const reason = error instanceof Error && error.message ? error.message : tx('服务暂时不可用');
-  return command === 'push' ?
-      tx('推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次', { v0: reason })
-    : tx('拉取没有完成：{v0}。可以再拉取一次', { v0: reason });
+  if (command === 'pull') return tx('拉取没有完成：{v0}。可以再拉取一次', { v0: reason });
+  if (code === 'limit') return reason;
+  if (code === 'uncertain' || code === 'unavailable')
+    return tx('推送结果未确认：{v0}。修改都在此设备，可以再推送一次', { v0: reason });
+  if (code === 'diverged')
+    return tx('推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备，可以在分支信息里「另存为新分支…」');
+  return tx('推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次', { v0: reason });
+}
+
+/** 推送成功的结果：推了几项到哪条分支、主干不变，以及下一步（这条分支有没有进行中的变更请求）。 */
+function pushedOutcome(controller: CollaborationController, count: number): RoundOutcome {
+  const task = controller.task;
+  const taskId = task?.context.taskId;
+  const open = controller.snapshot?.prs.some(pr => pr.taskId === taskId && ['draft', 'review'].includes(pr.status));
+  const next = open ? tx('变更请求已指向新版本，合并预览需要重新生成') : tx('下一步：创建变更请求');
+  return {
+    message: tx('已推送 {v0} 项到分支「{v1}」，主干未变。{v2}', { v0: count, v1: task?.name ?? '', v2: next }),
+    branchHead: task?.remoteHead ?? null
+  };
 }
 
 /**

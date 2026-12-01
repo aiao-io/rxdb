@@ -185,7 +185,7 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
       {},
       {
         round: 1,
-        lastResult: { round: 1, command: 'pull', kind: 'failure', message: '拉取没有完成：服务端出错。可以再拉取一次' }
+        lastResult: { round: 1, command: 'pull', kind: 'failure', message: '拉取没有完成：服务端出错。可以再拉取一次', branchHead: null }
       }
     );
     const result = q('sync-result')!;
@@ -195,7 +195,7 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
     expect(result.getAttribute('role')).toBe('alert');
     workbench.fake.set(
       {},
-      { round: 2, lastResult: { round: 2, command: 'push', kind: 'success', message: '已推送 3 条记录的修改' } }
+      { round: 2, lastResult: { round: 2, command: 'push', kind: 'success', message: '已推送 3 条记录的修改', branchHead: null } }
     );
     expect(q('sync-result')!.getAttribute('role')).toBe('status');
     expect(q('sync-result')!.dataset['source']).toBe('sync-round-2');
@@ -205,7 +205,7 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
 
   it('下一轮开始时上一轮的结果提示消失', () => {
     const { q, workbench } = mount();
-    workbench.fake.set({}, { round: 1, lastResult: { round: 1, command: 'push', kind: 'success', message: '已推送' } });
+    workbench.fake.set({}, { round: 1, lastResult: { round: 1, command: 'push', kind: 'success', message: '已推送', branchHead: null } });
     expect(q('sync-result')).not.toBeNull();
     workbench.fake.set({ running: 'pull' });
     expect(q('sync-result')).toBeNull();

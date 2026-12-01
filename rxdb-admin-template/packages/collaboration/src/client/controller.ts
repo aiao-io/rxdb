@@ -39,7 +39,7 @@ import {
   type PendingUpload,
   type TaskEntry
 } from './task-ledger.js';
-import type { TeamDatabase } from './team-database.js';
+import type { TeamDatabase, TreeStatus } from './team-database.js';
 import { TeamTasks, type ExchangeDownload, type TaskView, type TeamOpener } from './team-tasks.js';
 import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
 
@@ -711,6 +711,50 @@ export class CollaborationController extends EventTarget {
     );
     const view = await this.current(this.tasks.fastForward(context, this.download(workspace)), epoch);
     this.task = view;
+    this.changed();
+  }
+  /**
+   * 推送确认条确认后存版本（ADMIN-US-229）：说明来自确认条，捕获位是打开确认条时记下的。
+   * @returns `stale` 时调用方重读清单、让用户重新确认；`empty` 表示没有要存的修改（可能只剩上次没传完的版本）
+   */
+  async commitConfirmed(message: string, captured: TreeStatus): Promise<'committed' | 'stale' | 'empty'> {
+    this.assertSaved();
+    demand(this.task, 'missing', '先打开分支');
+    const context = this.task.context;
+    const viewEpoch = this.generation;
+    const outcome = await this.current(this.tasks.commitConfirmed(context, message, captured), viewEpoch);
+    this.task = await this.current(this.tasks.view(context), viewEpoch);
+    this.changed();
+    return outcome.kind;
+  }
+  /**
+   * 把本机已存成、云端尚未确认的版本逐批上传（ADMIN-US-229 推送的后半段）：先重试上次没传完的那一批，再取之后的版本。
+   * 不再顺带存版本，也不在离线时排队——离线与没有修改由停用原因在入口拦下。
+   * @param confirmExpired - 用户已在确认条里确认过期的上传（见 {@link CollaborationController.uploadExpired}）：按原幂等键与原版本发送
+   */
+  async uploadVersions(confirmExpired = false): Promise<void> {
+    this.assertSaved();
+    demand(this.task && this.workspace, 'missing', '先打开分支');
+    const context = this.task.context;
+    const workspace = this.workspace;
+    const epoch = this.tasks.epoch;
+    const viewEpoch = this.generation;
+    await this.current(this.refresh(), viewEpoch);
+    for (;;) {
+      this.tasks.assert(context, epoch);
+      const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
+      if (!next) break;
+      const receipt = await this.reader.receipt(workspace, next.upload.operationId);
+      demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
+      const result =
+        receipt.status === 'accepted' ? receipt.value : await this.sendUpload(workspace, context, next, confirmExpired);
+      demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
+      const head = result?.['head'];
+      demand(typeof head === 'string', 'invalid', '推送回执缺少版本');
+      this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
+      this.changed();
+    }
+    await this.current(this.refresh(), viewEpoch);
     this.changed();
   }
   /** 编辑界面里有没保存的输入时拒绝（`unsaved`）：退出账号、切换任务等会卸载编辑界面的动作之前调用。 */

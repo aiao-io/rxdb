@@ -223,6 +223,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     node.dataset['testid'] = 'sync-result';
     node.dataset['source'] = `sync-round-${result.round}`;
     node.dataset['kind'] = result.kind;
+    if (result.branchHead) node.dataset['branchHead'] = result.branchHead;
     node.setAttribute('role', result.kind === 'success' ? 'status' : 'alert');
     node.append(element('span', result.message, 'min-w-0 flex-1', true));
     const close = button(

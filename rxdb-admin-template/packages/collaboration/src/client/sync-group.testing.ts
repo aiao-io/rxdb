@@ -181,7 +181,7 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   // 三、轮次
   fixture.set({
     round: 2,
-    lastResult: { round: 2, command: 'push', kind: 'success', message: '已推送 3 条记录的修改' }
+    lastResult: { round: 2, command: 'push', kind: 'success', message: '已推送 3 条记录的修改', branchHead: null }
   });
   await settle();
   expectTrue(q('workbench-sync-group')?.dataset['syncRound'] === '2', '轮次：data-sync-round 没有跟随轮次');

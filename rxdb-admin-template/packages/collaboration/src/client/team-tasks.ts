@@ -201,6 +201,27 @@ export class TeamTasks {
     });
   }
   /**
+   * 推送确认条确认后存版本（ADMIN-US-229）：用打开确认条时记下的捕获位提交，不自动重读重试——捕获位对不上说明期间别的标签页
+   * 保存过，确认条里没列出那些修改，返回 `stale` 由调用方重读清单、让用户重新确认。工作树干净时返回 `empty`。
+   */
+  commitConfirmed(
+    context: Context,
+    message: string,
+    captured: TreeStatus
+  ): Promise<{ readonly kind: 'committed'; readonly commitId: string } | { readonly kind: 'stale' | 'empty' }> {
+    this.assert(context);
+    return this.exclusive(async () => {
+      const database = this.databaseOf(context);
+      if (captured.entryCount === 0) return { kind: 'empty' as const };
+      const result = await database.tree.commit(message, {
+        ...credentials(captured),
+        authorId: context.userId,
+        operationId: crypto.randomUUID()
+      });
+      return result.ok ? { kind: 'committed' as const, commitId: result.commitId } : { kind: 'stale' as const };
+    });
+  }
+  /**
    * 下一次要上传的提交（平台交换记录的 JSON 形态）：有待确认的上传时原样交回它的幂等键与同一批提交；否则取远端头之后的本机提交，
    * 最多 {@link commitBatchLimit} 个、请求不超过 {@link requestBodyLimit}，记成新的待确认上传。没有要上传的提交时为 undefined。
    */

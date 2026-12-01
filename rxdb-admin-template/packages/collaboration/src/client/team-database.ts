@@ -259,6 +259,8 @@ export interface TeamDatabase {
    * 不在团队库里留下孤儿分支。当前分支、`main` 与还有子分支的分支不能删，平台拒绝时原样抛出。
    */
   removeBranch(branchId: string): Promise<void>;
+  /** 清撤销栈（全部分支）：推送成功之后调用（ADMIN-US-229、D-16），已推送的修改不能再从本页撤销。 */
+  resetSessionState(): void;
   /**
    * 把一批记录作为普通编辑写进当前分支（经 RxDB 写入，因此进入工作树）：记录标识保留，`order` 给出实体的写入顺序
    * （被引用的实体在前），同一个事务里写完。有记录的实体不在 `order` 里时整批按请求不合法拒绝（`invalid`），一条都不写。
@@ -386,6 +388,7 @@ function rxdbTeamDatabase(
     },
     switchBranch: branchId => rxdb.versionManager.switchBranch(branchId),
     removeBranch: branchId => rxdb.versionManager.removeBranch(branchId),
+    resetSessionState: () => rxdb.versionManager.resetSessionState(),
     async writeRecords(records, order) {
       demand(
         Object.values(records).every(row => order.includes(row.entity)),

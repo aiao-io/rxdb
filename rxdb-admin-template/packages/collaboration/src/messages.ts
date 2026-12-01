@@ -278,7 +278,6 @@ export const collaborationEnglish: Record<string, string> = {
     'Choose “Main” in the branch chip to return to main. Unpushed changes stay on this branch; use “Save as new branch…” in the context area to continue',
   没有可推送的修改: 'There are no changes to push',
   保存修改后可推送: 'Save changes before pushing',
-  '已推送 {v0} 条记录的修改': 'Pushed changes to {v0} records',
   已拉取: 'Pulled',
   服务暂时不可用: 'The service is temporarily unavailable',
   '推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次':
@@ -294,6 +293,34 @@ export const collaborationEnglish: Record<string, string> = {
   '推送与拉取：待推送 {v0} 条记录，待拉取 {v1} 个版本': 'Push and pull: {v0} records to push, {v1} versions to pull',
   '{v0}。{v1}': '{v0}. {v1}',
   '本机数据（未同步）': 'Local data (not synced)',
+  新增后删除: 'Added then deleted',
+  '推送到分支「{v0}」': 'Push to branch “{v0}”',
+  '推送后本空间有查看权的成员都能看到这个版本；主干不变':
+    'After pushing, members who can view this space see this version; main does not change',
+  '共 {v0} 条记录': '{v0} records in total',
+  显示更多: 'Show more',
+  推送后云端不留这条记录: 'The cloud keeps no copy of this record after pushing',
+  没有字段差异: 'No field differences',
+  '、': ', ',
+  '；': '; ',
+  '{v0}（{v1}）': '{v0} ({v1})',
+  '{v0}：{v1} → {v2}': '{v0}: {v1} → {v2}',
+  '{v0} {v1}': '{v0} {v1}',
+  '修改超过单次推送的上限（{v0} 项，最多 {v1} 项），这次没有推送；修改都在此设备':
+    'The changes exceed the limit for one push ({v0} changes, at most {v1}); nothing was pushed and the changes stay on this device',
+  '修改超过单次推送的上限（约 {v0} KiB，最多 {v1} KiB），这次没有推送；修改都在此设备':
+    'The changes exceed the limit for one push (about {v0} KiB, at most {v1} KiB); nothing was pushed and the changes stay on this device',
+  '推送结果未确认：{v0}。修改都在此设备，可以再推送一次':
+    'The push result is unconfirmed: {v0}. The changes are on this device; you can push again',
+  '推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备，可以在分支信息里「另存为新分支…」':
+    'The push did not finish: this branch has a newer version from another device. The changes are on this device; you can use “Save as new branch…” in the branch details',
+  '变更请求已指向新版本，合并预览需要重新生成':
+    'The change request now points to the new version; regenerate the merge preview',
+  '下一步：创建变更请求': 'Next: create a change request',
+  '已推送 {v0} 项到分支「{v1}」，主干未变。{v2}': 'Pushed {v0} items to branch “{v1}”; main is unchanged. {v2}',
+  '上次的推送已超过自动重试期限，请先核对云端版本；确认推送即按原请求再发一次':
+    'The last push is past its automatic retry window. Check the cloud version first; confirming sends the original request again',
+  说明已随上次存成的版本固定: 'The description was fixed when the version was saved',
   分支的起点不在主干的历史上: 'The branch base is not in the history of main',
   登记信息与云端的分支不一致: 'The registration does not match the branch in the cloud',
   '自定义结果（JSON 值）': 'Custom result (JSON value)',
