@@ -1,0 +1,98 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { lockName, SpaceLock, type SpaceMessage } from './space-lock.js';
+import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
+
+/** 同一浏览器里的两个标签页：共用锁，各开一个通道。 */
+function tabs() {
+  const locks = new MemoryLocks();
+  const hub = new MemoryChannelHub();
+  const a = new SpaceLock('space-db', 'tab-a', locks, hub.open());
+  const b = new SpaceLock('space-db', 'tab-b', locks, hub.open());
+  return { locks, a, b };
+}
+
+afterEach(() => vi.useRealTimers());
+
+describe('空间级的锁与通道（ADMIN-US-250）', () => {
+  it('独占段：发 begin、等另一页回执再执行，结束发 end；期间锁被独占持有', async () => {
+    const { locks, a, b } = tabs();
+    const seen: SpaceMessage['type'][] = [];
+    b.subscribe(message => seen.push(message.type));
+    const held = await a.exclusive('switch', async () => {
+      expect(seen).toEqual(['begin']);
+      return locks.heldExclusive(lockName('space-db'));
+    });
+    expect(held).toBe(true);
+    await vi.waitFor(() => expect(seen).toEqual(['begin', 'end']));
+    expect(locks.heldExclusive(lockName('space-db'))).toBe(false);
+  });
+
+  it('另一页在独占段里时，本页的独占段与推送都不排队，按正在做什么拒绝（running）', async () => {
+    const { a, b } = tabs();
+    let release: () => void = () => undefined;
+    const running = a.exclusive('pull', () => new Promise<void>(resolve => (release = resolve)));
+    await vi.waitFor(() => expect(release).not.toBe(undefined));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await expect(b.exclusive('switch', async () => undefined)).rejects.toMatchObject({
+      code: 'running',
+      message: '另一个标签页正在拉取'
+    });
+    await expect(b.push(async () => undefined)).rejects.toMatchObject({
+      code: 'running',
+      message: '另一个标签页正在拉取'
+    });
+    release();
+    await running;
+    await expect(b.exclusive('switch', async () => 'ok')).resolves.toBe('ok');
+  });
+
+  it('推送段：其他页照常拿共享锁（保存不挡），推送、拉取与切换被拒；结束时发带边界的 end', async () => {
+    const { a, b } = tabs();
+    const ends: boolean[] = [];
+    b.subscribe(message => message.type === 'end' && ends.push(message.push));
+    let release: () => void = () => undefined;
+    const pushing = a.push(() => new Promise<void>(resolve => (release = resolve)));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    await expect(b.exclusive('switch', async () => undefined)).rejects.toMatchObject({ code: 'running' });
+    await expect(b.push(async () => undefined)).rejects.toMatchObject({ message: '另一个标签页正在推送' });
+    release();
+    await pushing;
+    await vi.waitFor(() => expect(ends).toEqual([true]));
+  });
+
+  it('跟随方排队等共享锁：独占段结束后才拿到；没有另一页回执时最多等 300 毫秒', async () => {
+    const { a, b } = tabs();
+    let release: () => void = () => undefined;
+    const order: string[] = [];
+    const running = a.exclusive('switch', () =>
+      new Promise<void>(resolve => (release = resolve)).then(() => order.push('end'))
+    );
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const turn = b.waitTurn().then(() => order.push('turn'));
+    release();
+    await Promise.all([running, turn]);
+    expect(order).toEqual(['end', 'turn']);
+    // 只有一页：没有回执，等满上限后照常执行
+    vi.useFakeTimers();
+    const alone = new SpaceLock('other-db', 'tab-c', new MemoryLocks(), new MemoryChannelHub().open());
+    const work = vi.fn(async () => undefined);
+    const done = alone.exclusive('pull', work);
+    await vi.advanceTimersByTimeAsync(299);
+    expect(work).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await done;
+    expect(work).toHaveBeenCalledOnce();
+  });
+
+  it('本页有写入时广播 changed；关闭后不再收到消息', async () => {
+    const { a, b } = tabs();
+    const seen = vi.fn();
+    b.subscribe(seen);
+    a.changed();
+    await vi.waitFor(() => expect(seen).toHaveBeenCalledWith({ type: 'changed', from: 'tab-a' }));
+    b.close();
+    a.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(seen).toHaveBeenCalledOnce();
+  });
+});

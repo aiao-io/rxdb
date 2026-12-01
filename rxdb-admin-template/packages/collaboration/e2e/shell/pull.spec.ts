@@ -37,6 +37,7 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   await pushBranch(page);
   await createPr(page);
   await page.getByRole('button', { name: '送审', exact: true }).click();
+  await expect(page.getByRole('button', { name: /· 待审核$/ })).toBeVisible();
   await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '合并到主干', exact: true }).click();

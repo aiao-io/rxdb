@@ -45,9 +45,7 @@ export function compareFrameworks(report) {
     }
     const present = frameworks.filter(name => byProject.has(name) && byProject.get(name) !== 'skipped');
     if (present.length === frameworks.length && new Set(present.map(name => byProject.get(name))).size > 1)
-      errors.push(
-        `三端结果不一致：${key}（${frameworks.map(name => `${name}: ${byProject.get(name)}`).join('，')}）`
-      );
+      errors.push(`三端结果不一致：${key}（${frameworks.map(name => `${name}: ${byProject.get(name)}`).join('，')}）`);
   }
   const order = message => (message.endsWith('没有执行任何用例') ? 0 : 1);
   return errors.sort((a, b) => order(a) - order(b));

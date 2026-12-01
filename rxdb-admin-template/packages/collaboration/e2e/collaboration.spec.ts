@@ -192,7 +192,8 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await restore.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true }).click();
   await expect(branchChip(page)).toContainText('分支：恢复 ');
   expect(await recordValue(page, '资产', ['name', '工作站'], '购入价')).toBe('130');
-  await expectUnpushed(page);
+  // 恢复的是与当前主干相同的版本：没有需要恢复的改动，也没有没推送的版本
+  await expectUnpushed(page, 0);
   expect(await mainRecords(page, fixture, fixture)).toContain('130');
   const firstHistory = await state(page, fixture);
   await editRecord(page, '资产', ['name', '工作站'], { 购入价: ['130', '125'] });
@@ -466,12 +467,13 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await createTask(page, '语言草稿');
   // 用户数据恰好与产品文案同名：语言切换只翻译产品文案，记录原样显示
   await createRecord(page, '资产分类', { 分类名: '同步' });
-  // 协作面板里还没提交的输入在语言切换重绘之后保留
-  await fillSettled(page.getByLabel('分支名称', { exact: true }), '保留的输入');
+  // 协作面板里还没提交的输入在语言切换重绘之后保留（成员与权限分区的邀请表单）
+  await openView(page, '成员与权限');
+  await fillSettled(page.getByLabel('邀请邮箱', { exact: true }), 'keep@example.test');
   await page.getByTestId('admin-widget-language').click();
   await page.getByRole('menuitemradio', { name: 'English', exact: true }).click();
   await expect(page.locator('.collaboration').getByRole('heading', { name: 'Team spaces', exact: true })).toBeVisible();
-  await expect(page.getByLabel('Branch name', { exact: true })).toHaveValue('保留的输入');
+  await expect(page.getByLabel('Invitation email', { exact: true })).toHaveValue('keep@example.test');
   await expect(page.getByTestId('branch-chip-unpushed')).toHaveText(' · Unpushed 1');
   // 编辑界面的实体与字段标签来自实体元数据，随应用语言切换
   await expectList(page, 'Asset categories', 'name', ['同步']);
@@ -758,7 +760,13 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   ).toBe(403);
   /** 每项权限对应的界面入口：按钮与它所在的分区（PR 详情里的讨论页签，或工作区、成员与权限分区）。 */
   const buttons: Record<string, { label: string; where: () => Promise<void> }> = {
-    edit: { label: '新建分支', where: () => openView(other, '分支') },
+    edit: {
+      label: '新建分支…',
+      where: async () => {
+        await openView(other, '分支');
+        await branchChip(other).click();
+      }
+    },
     comment: { label: '发送回复', where: () => other.getByRole('tab', { name: '讨论', exact: true }).click() },
     review: { label: '批准当前合并预览', where: async () => undefined },
     manage: { label: '创建邀请链接', where: () => openView(other, '成员与权限') }
@@ -766,7 +774,11 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   for (const [permission, { label, where }] of Object.entries(buttons)) {
     await grants(['read', permission]);
     await where();
-    await expect(other.getByRole('button', { name: label, exact: true })).toBeVisible();
+    // 新建分支在顶栏分支芯片的下拉里（ADMIN-US-249），是菜单项
+    await expect(
+      other.getByRole(permission === 'edit' ? 'menuitem' : 'button', { name: label, exact: true })
+    ).toBeVisible();
+    if (permission === 'edit') await other.keyboard.press('Escape');
     await act(other, fixture, operations[permission]);
   }
   await grants(['read', 'merge']);

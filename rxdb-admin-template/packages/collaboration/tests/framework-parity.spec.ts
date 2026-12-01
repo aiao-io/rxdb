@@ -29,7 +29,9 @@ function report(cases: [string, string, string, Status][]) {
   };
 }
 const all = (file: string, title: string, status: Status = 'expected') =>
-  (['react', 'angular', 'vue'] as const).map(project => [file, title, project, status] as [string, string, string, Status]);
+  (['react', 'angular', 'vue'] as const).map(
+    project => [file, title, project, status] as [string, string, string, Status]
+  );
 
 describe('三端全栈用例的结果比对（ADMIN-US-225 AC#7）', () => {
   it('三端执行同一组用例文件与标题、结果一致时通过；只在已部署目标下的项目不参与比较', () => {

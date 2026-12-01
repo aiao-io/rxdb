@@ -17,10 +17,12 @@ import { assetSchema, diffAssets } from '../schema.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
 import { CollaborationController } from './controller.js';
 import { importLimit } from './import-anonymous.js';
+import { SpaceLock } from './space-lock.js';
+import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
 import { TaskLedger, type Context } from './task-ledger.js';
 import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
-import { sharedBranchId } from './team-tasks.js';
+import { sharedBranchId, type SpaceCoordinator } from './team-tasks.js';
 import { MemoryTeamDatabase, memoryStorage } from './team.testing.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
@@ -54,14 +56,14 @@ function teamDatabases() {
  * 已登录、选中团队并打开了自己的任务 `task` 的控制器。服务端是内存工作区（与 PostgreSQL 同一个引擎），下发接口经
  * {@link memoryDownload}；团队页、回执与数据模式的读取各有替身；团队库是内存桩，任务分支从共享分支根建出。
  */
-async function setup() {
+async function setup(coordinate?: SpaceCoordinator) {
   vi.stubGlobal('navigator', { onLine: true });
   vi.stubGlobal('localStorage', browserStorage());
   vi.stubGlobal('sessionStorage', browserStorage());
   const storage = memoryStorage();
   const databases = teamDatabases();
   const ledger = new TaskLedger(storage);
-  const controller = new CollaborationController('/test', databases.open, ledger);
+  const controller = new CollaborationController('/test', databases.open, ledger, undefined, coordinate);
   controllers.push(controller);
   // 标识生成器恒给 'id'：共享分支根（也是共享头）就是 'id'
   const space = MemoryWorkspace.create(
@@ -2311,5 +2313,48 @@ describe('按标识读进 PR 窗口之外的 PR（通知指向较早的 PR）', 
     pinned.resolve(teamPageOf({ ...controller.snapshot!, prs: [openPr('old')] }));
     await loading;
     expect(controller.snapshot!.prs.map(pr => pr.id)).toEqual(['old']);
+  });
+});
+
+describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
+  it('另一个标签页换了位置：本页起遮罩、排队等它结束，再关库重开、停到新位置并常驻提示；本页有未保存的输入时不动，遮罩给出切回与跟随', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const tab =
+      (id: string): SpaceCoordinator =>
+      scope =>
+        new SpaceLock(JSON.stringify([scope.userId, scope.teamId, scope.appId]), id, locks, hub.open());
+    const { controller: a, space, storage, databases, ledger } = await setup(tab('tab-a'));
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    const b = new CollaborationController('/test', databases.open, new TaskLedger(storage), undefined, tab('tab-b'));
+    controllers.push(b);
+    b.user = alice;
+    b.snapshot = teamSummary(space.state, alice);
+    await b.tasks.login('alice');
+    vi.spyOn(b.reader, 'team').mockResolvedValue(teamPageOf(b.snapshot));
+    await b.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(b.task?.context.taskId).toBe('task');
+    const gates: string[] = [];
+    b.addEventListener(
+      'change',
+      () => b.gate && gates.push(`${b.gate.reason}:${'remote' in b.gate ? b.gate.remote : ''}`)
+    );
+    await a.switchBranch(null, 0);
+    await vi.waitFor(() => expect(b.task?.nameSource).toBe('unnamed'));
+    expect(gates).toContain('busy:true');
+    expect(b.gate).toBeNull();
+    expect(b.followed).toBe('主干');
+    b.dismissFollowed();
+    expect(b.followed).toBeNull();
+    // 本页有未保存的输入：另一个标签页切回原分支，本页不动，遮罩换成 moved
+    b.unsavedInput = true;
+    await a.switchBranch('task', 0);
+    await vi.waitFor(() => expect(b.gate).toEqual({ reason: 'moved', from: '主干', to: 'Task' }));
+    expect(b.task?.nameSource).toBe('unnamed');
+    // 切回：本页把库切回自己的位置，另一个标签页随之跟随
+    await b.resolveMoved('back');
+    expect(b.gate).toBeNull();
+    expect(await databases.of().currentBranch()).toBe(b.task!.branchId);
+    await vi.waitFor(() => expect(a.task?.nameSource).toBe('unnamed'));
   });
 });

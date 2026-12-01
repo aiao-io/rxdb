@@ -774,6 +774,31 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     expect((await tasks.pullMain(branch.context, download)).landed).toBe(0);
   });
 
+  it('进入时的位置自检：停在主干镜像上、镜像有本机修改时拒绝（mirror-dirty），不切走、不放弃（ADMIN-US-250 AC#7）', async () => {
+    const { tasks } = await entered();
+    await tasks.locate(scope);
+    await tasks.database!.switchBranch('main');
+    await create(tasks, 'AssetCategory', { name: '写到了镜像上' });
+    await expect(tasks.locate(scope)).rejects.toMatchObject({ code: 'mirror-dirty' });
+    expect(await tasks.database!.currentBranch()).toBe('main');
+    expect((await tasks.database!.tree.status()).entryCount).toBe(1);
+  });
+
+  it('授权函数答不上来（授权来源没连上）时进入空间照样停到「主干」位置：建分支不等远端（ADMIN-US-238 AC#9）', async () => {
+    const { download } = await workspace();
+    const factory = pgliteTeamFactory(assetEntities);
+    const tasks = new TeamTasks(new TaskLedger(memoryStorage()), target => {
+      const grants = grantsSession(target);
+      grants.grantsUnavailable();
+      return openTeamDatabase(factory, target, teamIdentity(target), grants.session);
+    });
+    opened.push(tasks);
+    await tasks.login(admin.id);
+    await tasks.enterSpace(scope, download);
+    expect(tasks.database!.grantsStatus()).toBe('unknown');
+    expect((await tasks.locate(scope)).nameSource).toBe('unnamed');
+  });
+
   it('未命名记录指向的平台分支不存在（建分支中途被打断）：删掉这条记录，另建工作分支', async () => {
     const { tasks } = await entered();
     const position = await tasks.locate(scope);

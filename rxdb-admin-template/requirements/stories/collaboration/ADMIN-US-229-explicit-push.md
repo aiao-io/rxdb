@@ -84,7 +84,7 @@ capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-320]
 - AC#1：`packages/collaboration/e2e/shell/push.spec.ts` 的「确认条按实体分组列出每条记录与字段的改前改后，取消不发请求……」；单测 `src/client/push-confirm.spec.ts`、`src/client/pending-rows.spec.ts`。
 - AC#2 ⚠️：同一条三端用例的确认部分（1 个版本、作者与说明、结果提示与下一步、轮次加一、主干不变）通过；「另一账号的 ↓N 不增加」随 ADMIN-US-230 的 ↓N，「第二台设备取回得到同一个版本」由 `e2e/collaboration.spec.ts` 的跨设备续作用例承载（推送结果的 `data-branch-head` 等于云端分支头）。
 - AC#3：`e2e/shell/push.spec.ts` 的「推送已确认、上传未完成时再保存 1 条……」。
-- AC#4 ⚠️：服务端部分 `src/server/upload-register.spec.ts`（9 条）；客户端带登记信息随 ADMIN-US-249 的「仅在此设备的分支」交付。
+- AC#4 ⚠️：服务端部分 `src/server/upload-register.spec.ts`（9 条）；客户端带登记信息已随 ADMIN-US-249 合入：未登记的本机分支第一次推送带上名称与起点、重试原样带上、回执确认后记为已登记（`src/client/team-tasks.spec.ts` 的「未登记的本机分支第一次推送……」）。浏览器层的三端用例待补。
 - AC#5 ⚠️：未保存输入 `e2e/collaboration.spec.ts` 的「对话框里没保存的输入……」（推送被拦下、确认条不打开）；没有修改与离线由 `e2e/shell/sync-group.spec.ts` 的「停用情形」与 `e2e/collaboration.spec.ts` 的主流程用例覆盖。「焦点移到该表单」随 ADMIN-US-238 的定位函数。
 - AC#6 ⚠️：回应丢失 `e2e/shell/push.spec.ts` 的「上传的回应丢失……」（刷新之后再推送，同一个幂等键与版本，云端只多 1 个版本）；分叉 `e2e/collaboration.spec.ts` 的「跨设备分叉另存后可恢复原任务远端……」；本机写入失败只有单测（`src/client/sync-workbench.spec.ts` 的失败提示），浏览器层注入待补。
 - AC#7：步骤三，未开工（待 ADMIN-US-226 的 V5 补充观测给出拆分假设的结论）。

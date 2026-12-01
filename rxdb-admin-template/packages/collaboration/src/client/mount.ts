@@ -4,7 +4,7 @@ import { branchContext } from './branch-context.js';
 import { canManage, pageHeader, type CollaborationView, type HeaderActions } from './chrome.js';
 import type { WorkspaceEntry } from './controller.js';
 import type { Disclosures } from './disclosure.js';
-import { alert, button, closeModals, element, emptyState } from './elements.js';
+import { alert, button, closeModals, element, emptyState, modalActions } from './elements.js';
 import { FormDrafts } from './form-drafts.js';
 import { historyView } from './history-view.js';
 import { parseInvitationLink } from './invitation-link.js';
@@ -22,6 +22,7 @@ import {
   type SpaceSection
 } from './space-directory.js';
 import { registerSpaceLeaveGuard, registerSpaceUnsavedSink, spaceUnsavedPath } from './space-leave.js';
+import type { SpaceOperation } from './space-lock.js';
 import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
 import { defaultSyncWorkbench } from './sync-workbench.js';
 import type { TaskEntry } from './task-ledger.js';
@@ -78,6 +79,15 @@ export interface CollaborationRoute {
   readonly subscribe: (listener: () => void) => () => void;
   readonly navigate: (path: string) => void;
 }
+
+/** 遮罩上写明的动作名（ADMIN-US-250 占用表）。 */
+const gateOperations: Readonly<Record<SpaceOperation | 'push', string>> = {
+  pull: '拉取',
+  switch: '切换分支',
+  enter: '进入空间',
+  import: '从本机数据导入',
+  push: '推送'
+};
 
 /** 分区与界面内视图的对应。 */
 const sectionViews: Readonly<Record<SpaceSection, CollaborationView>> = {
@@ -301,6 +311,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   };
   /** 不可进入页：同一种原因在重绘之间复用同一个元素，换原因或离开时卸载。 */
   let unavailable: { reason: SpaceUnavailableReason; node: HTMLElement; dispose: () => void } | undefined;
+  /** 空间的遮罩（ADMIN-US-250）与它对应的状态。 */
+  let gateNode: HTMLDialogElement | undefined;
+  let gateKey = '';
   const unavailablePage = (reason: SpaceUnavailableReason): HTMLElement => {
     if (unavailable?.reason === reason) return unavailable.node;
     unavailable?.dispose();
@@ -431,6 +444,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (focusLabel) restoreFocus(focusLabel, selection);
     if (disclosure) formDrafts.focusDisclosure(disclosure);
     reconcileRoute();
+    renderGate();
   }
   /**
    * 界面里换了分区或选中的变更请求（打开任务、点开通知、建好变更请求、没有成员管理权时回到第一个页面）：
@@ -576,9 +590,90 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    */
   function notices(): HTMLElement[] {
     const list: HTMLElement[] = [];
+    if (controller.followed !== null) list.push(followedNotice(controller.followed));
     if (controller.message) list.push(alert(controller.message, controller.messageTone, dismissMessage));
     if (controller.user && controller.pending()) list.push(pendingView());
     return list;
+  }
+  /** 跟随另一个标签页换了位置之后的常驻提示（ADMIN-US-250 AC#1）。 */
+  function followedNotice(branch: string): HTMLElement {
+    const node = alert(tx('另一个标签页已切换到分支：{v0}', { v0: branch }), 'info');
+    node.dataset['testid'] = 'space-notice';
+    node.dataset['kind'] = 'followed';
+    const dismiss = button('知道了', () => controller.dismissFollowed(), false, { tone: 'ghost', size: 'xs' });
+    dismiss.dataset['testid'] = 'space-notice-dismiss';
+    node.append(dismiss);
+    return node;
+  }
+  /**
+   * 空间的遮罩（ADMIN-US-250）：原生模态对话框，它之外的内容（含实体页的表单对话框与顶栏）都不可交互，表单的输入不动；Esc 不关闭。
+   * `busy` 写明哪个动作、由谁发起、已进行多久，结束后自动消失；`moved` 给出切回与放弃输入并跟随两个出路。
+   */
+  function renderGate(): void {
+    const gate = controller.gate;
+    const key = gate ? JSON.stringify(gate) : '';
+    if (key === gateKey) return;
+    gateKey = key;
+    gateNode?.close();
+    gateNode?.remove();
+    gateNode = undefined;
+    if (!gate) return;
+    const dialog = element('dialog', '', 'modal');
+    dialog.dataset['testid'] = 'space-gate';
+    dialog.dataset['reason'] = gate.reason;
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    const box = element('div', '', 'modal-box space-y-3');
+    box.setAttribute('role', 'status');
+    if (gate.reason === 'busy') {
+      const by = gate.remote ? tx('另一个标签页') : tx('本页');
+      box.append(
+        element(
+          'p',
+          tx('{v0}正在{v1}，结束后自动恢复', { v0: by, v1: tx(gateOperations[gate.operation]) }),
+          'font-medium',
+          true
+        )
+      );
+      const elapsed = element('p', '', 'text-sm text-base-content/70', true);
+      elapsed.dataset['testid'] = 'space-gate-elapsed';
+      const tick = () => {
+        elapsed.textContent = tx('已进行 {v0} 秒', { v0: Math.floor((Date.now() - gate.startedAt) / 1000) });
+      };
+      tick();
+      const timer = setInterval(() => (elapsed.isConnected ? tick() : clearInterval(timer)), 1000);
+      box.append(elapsed);
+    } else if (gate.reason === 'mirror-dirty') {
+      box.append(
+        element('p', '本机副本需要修复，修改没有丢', 'font-medium'),
+        modalActions(gateAction(tx('离开此空间'), 'leave', async () => options.route.navigate('/s')))
+      );
+    } else {
+      box.append(
+        element(
+          'p',
+          tx('这张表单是在「{v0}」上打开的，另一个标签页已切到「{v1}」', { v0: gate.from, v1: gate.to }),
+          'font-medium',
+          true
+        ),
+        modalActions(
+          gateAction(tx('切回「{v0}」', { v0: gate.from }), 'switch-back', () => controller.resolveMoved('back')),
+          gateAction(tx('放弃输入并跟随'), 'discard-follow', () => controller.resolveMoved('follow'))
+        )
+      );
+    }
+    dialog.append(box);
+    document.body.append(dialog);
+    dialog.showModal();
+    gateNode = dialog;
+  }
+  function gateAction(text: string, action: string, run: () => Promise<void>): HTMLElement {
+    const node = button(text, () => perform(run), false, {
+      tone: action === 'switch-back' ? 'primary' : 'ghost',
+      literal: true
+    });
+    node.dataset['testid'] = 'space-gate-action';
+    node.dataset['action'] = action;
+    return node;
   }
   /**
    * 上次未确认的请求：还在自动重试期限内时按原幂等键确认或重试；超过期限后回执可能已被服务端清理，
@@ -672,6 +767,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   refreshOfflineShell();
   return () => {
     disposed = true;
+    gateNode?.close();
+    gateNode?.remove();
     unsubscribeLanguage?.();
     unsubscribeRoute();
     unregisterLeave();

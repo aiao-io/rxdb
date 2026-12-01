@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rxdb';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { Dialog } from '@angular/cdk/dialog';
+import { DEFAULT_DIALOG_CONFIG, Dialog } from '@angular/cdk/dialog';
 import { Component, forwardRef, inject, input } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
@@ -14,7 +14,13 @@ import { RouterOutlet } from '@angular/router';
   selector: 'app-space-database',
   host: { style: 'display: contents' },
   imports: [RouterOutlet],
-  providers: [{ provide: RxDB, useFactory: () => inject(forwardRef(() => SpaceDatabase)).database() }, Dialog],
+  providers: [
+    { provide: RxDB, useFactory: () => inject(forwardRef(() => SpaceDatabase)).database() },
+    Dialog,
+    // 浏览器后退时不自动关掉实体页的表单对话框：由空间的离开拦截（ADMIN-US-237 AC#8、ADMIN-US-238 AC#4）决定放不放行，
+    // 否则对话框先关、未保存的输入随之作废，拦截看到的已经是「没有未保存的输入」
+    { provide: DEFAULT_DIALOG_CONFIG, useValue: { closeOnNavigation: false } }
+  ],
   template: `<div class="flex min-h-0 flex-1 flex-col" data-testid="space-entities">
     @if (blocked()) {
       <p class="alert alert-warning alert-soft mx-4 mt-2 text-sm" data-testid="space-entity-blocked" role="status">

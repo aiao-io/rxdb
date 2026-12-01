@@ -116,7 +116,8 @@ test('折叠级别：1280 为 0、1000 为 1、760 为 2；级别 2 收成一个
   await page.setViewportSize({ width: 760, height: 900 });
   await expect(group(page)).toHaveAttribute('data-collapse', '2');
   const collapsed = part(page, 'sync-collapsed');
-  await expect(collapsed).toHaveAttribute('aria-label', /待推送 1 条记录，待拉取尚未检查/);
+  // ↓N 进入空间后即算出（ADMIN-US-230）；还没算出时读「尚未检查」
+  await expect(collapsed).toHaveAttribute('aria-label', /待推送 1 条记录，待拉取(尚未检查| 0 个版本)/);
   await collapsed.focus();
   await page.keyboard.press('Enter');
   await expect(part(page, 'sync-push')).toBeVisible();

@@ -32,6 +32,7 @@ import { ContentCache } from './content-cache.js';
 import { assertImportFits, importOrder } from './import-anonymous.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { sameSpace, SpaceDirectoryCache, type SpaceKey } from './space-directory.js';
+import { browserSpaceLock, type SpaceOperation } from './space-lock.js';
 import {
   retryWindowPassed,
   TaskLedger,
@@ -41,7 +42,15 @@ import {
   type TaskEntry
 } from './task-ledger.js';
 import type { TeamDatabase, TreeStatus } from './team-database.js';
-import { TeamTasks, type ExchangeDownload, type TaskView, type TeamOpener } from './team-tasks.js';
+import {
+  TeamTasks,
+  type ExchangeDownload,
+  type SpaceCoordinator,
+  type SpaceEvent,
+  type TaskView,
+  type TeamOpener
+} from './team-tasks.js';
+import { tx } from './translate.js';
 import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
 
 export type { WorkspaceEntry } from '../reader.js';
@@ -82,6 +91,17 @@ const restoreRejections: Readonly<Record<RestoreRejection, string>> = {
   unreachable_target: '所选版本不在这条分支的历史里，无法恢复',
   side_branch_target: '所选版本只在合并带进来的侧枝上，无法直接恢复'
 };
+
+/** 空间的遮罩（ADMIN-US-250）。 */
+export type SpaceGate =
+  | {
+      readonly reason: 'busy';
+      readonly operation: SpaceOperation | 'push';
+      readonly remote: boolean;
+      readonly startedAt: number;
+    }
+  | { readonly reason: 'moved'; readonly from: string; readonly to: string }
+  | { readonly reason: 'mirror-dirty' };
 
 /** 芯片下拉里「我的分支」的一项（ADMIN-US-249）。 */
 export interface BranchMenuItem {
@@ -231,6 +251,13 @@ export class CollaborationController extends EventTarget {
   task: TaskView | null = null;
   /** 离线冷启动时按缓存授权恢复出的可解锁任务。 */
   offlineDrafts: TaskEntry[] = [];
+  /**
+   * 空间的遮罩（ADMIN-US-250）：本页或另一个标签页在独占段里（`busy`），或另一个标签页换了位置而本页有未保存的输入（`moved`）。
+   * 没有时为 null。
+   */
+  gate: SpaceGate | null = null;
+  /** 跟随另一个标签页换了位置之后的常驻提示（ADMIN-US-250 AC#1）；点「知道了」或再次换位置时清掉。 */
+  followed: string | null = null;
   /** 是否在线：随浏览器网络状态与最近一次云端请求更新。 */
   online = navigator.onLine;
   /** 最近一条提示，通常是中文词条原文，由界面经词条表翻译后显示。 */
@@ -254,17 +281,20 @@ export class CollaborationController extends EventTarget {
    * @param open 打开团队库（`scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`）。
    * @param ledger 本机任务账本，默认存在 `localStorage`。
    * @param session 应用的全局登录会话（{@link authSession}）；不传则自建一个，只给这个控制器用（测试里）。
+   * @param coordinate 按空间给出跨标签页的锁与通道（ADMIN-US-250），默认用浏览器的 Web Locks 与 BroadcastChannel。
    */
   constructor(
     readonly base: string,
     open: TeamOpener,
     ledger: TaskLedger = new TaskLedger(localStorage),
-    session?: AuthSession
+    session?: AuthSession,
+    coordinate: SpaceCoordinator = browserSpaceLock
   ) {
     super();
     this.ownsSession = !session;
     this.session = session ?? new AuthSession(base, () => this.api.config());
-    this.tasks = new TeamTasks(ledger, open);
+    this.tasks = new TeamTasks(ledger, open, coordinate);
+    this.tasks.onSpace(event => void this.onSpaceEvent(event).catch(error => this.failure(error)));
     this.api = new CollaborationApi(
       base,
       async () => {
@@ -874,6 +904,27 @@ export class CollaborationController extends EventTarget {
     this.notify(error instanceof Error ? error.message : '操作失败', 'error');
     this.changed();
   }
+  /** 点常驻提示的「知道了」。 */
+  dismissFollowed(): void {
+    this.followed = null;
+    this.changed();
+  }
+  /**
+   * 另一个标签页换了位置、本页有未保存的输入时的两个出路（ADMIN-US-250 AC#2）：`back` 把库切回本页的分支，`follow` 放弃输入
+   * 并跟随（调用方已二次确认并让编辑界面放弃了输入）。
+   */
+  async resolveMoved(choice: 'back' | 'follow'): Promise<void> {
+    const open = this.task;
+    demand(this.gate?.reason === 'moved' && open && this.user && this.workspace, 'missing', '先打开分支');
+    if (choice === 'back') {
+      this.gate = null;
+      this.showTask(await this.current(this.tasks.resume(open.context)));
+      return;
+    }
+    this.unsavedInput = false;
+    this.gate = null;
+    await this.followSpace();
+  }
   /** 此设备当前空间的本机主干头（ADMIN-US-230）；没进入空间或没记下时为 null。 */
   localMainHead(): string | null {
     const user = this.user;
@@ -953,30 +1004,10 @@ export class CollaborationController extends EventTarget {
    */
   async uploadVersions(confirmExpired = false): Promise<void> {
     this.assertSaved();
-    demand(this.task && this.workspace, 'missing', '先打开分支');
-    const context = this.task.context;
-    const workspace = this.workspace;
-    const epoch = this.tasks.epoch;
-    const viewEpoch = this.generation;
-    await this.current(this.refresh(), viewEpoch);
-    for (;;) {
-      this.tasks.assert(context, epoch);
-      const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
-      if (!next) break;
-      const receipt = await this.reader.receipt(workspace, next.upload.operationId);
-      demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
-      const result =
-        receipt.status === 'accepted' ?
-          receipt.value
-          // 发送期间换了账号或上下文：结果与拒绝都按已取消处理，不提示给新上下文
-        : await this.current(this.sendUpload(workspace, context, next, confirmExpired), viewEpoch);
-      const head = result?.['head'];
-      demand(typeof head === 'string', 'invalid', '推送回执缺少版本');
-      this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
-      this.changed();
-    }
-    await this.current(this.refresh(), viewEpoch);
-    this.changed();
+    demand(this.task && this.workspace && this.user, 'missing', '先打开分支');
+    // 推送段（ADMIN-US-250）：另一个标签页在推送或在独占段里时按 running 拒绝；其他标签页的保存不挡
+    const scope = { userId: this.user.id, ...pick(this.workspace) };
+    await this.tasks.pushing(scope, () => this.upload(confirmExpired));
   }
   /** 编辑界面里有没保存的输入时拒绝（`unsaved`）：退出账号、切换任务等会卸载编辑界面的动作之前调用。 */
   ensureSaved(): void {
@@ -1338,6 +1369,8 @@ export class CollaborationController extends EventTarget {
   }
   /** 丢弃全部已加载内容并使进行中的加载失效，用于切换团队、离线任务、锁定与释放。 */
   private resetContents(): void {
+    this.gate = null;
+    this.followed = null;
     this.commits.reset();
     this.candidates.reset();
     this.shared.reset();
@@ -1586,8 +1619,109 @@ export class CollaborationController extends EventTarget {
     if (!this.spaceLoadFailed && epoch === this.generation) {
       const editable = !!this.snapshot?.members.find(m => m.id === user.id)?.permissions.includes('edit');
       const scope = { userId: user.id, ...pick(workspace) };
-      this.showTask(await this.current(this.tasks.locate(scope, { editable }), epoch));
+      this.showTask(await this.current(this.locateOrGate(scope, { editable }), epoch));
     }
+  }
+  /**
+   * 确定位置；位置自检发现主干镜像上有本机修改时（ADMIN-US-250 AC#7）起 `mirror-dirty` 遮罩、不停到任何分支上，
+   * 唯一的出路是离开此空间（修复入口随 ADMIN-US-236）。
+   */
+  private async locateOrGate(
+    scope: { userId: string; teamId: string; appId: string },
+    options: { readonly editable?: boolean; readonly verified?: boolean }
+  ): Promise<TaskView> {
+    try {
+      return await this.tasks.locate(scope, options);
+    } catch (error) {
+      if (error instanceof CollaborationError && error.code === 'mirror-dirty') {
+        this.gate = { reason: 'mirror-dirty' };
+        this.changed();
+      }
+      throw error;
+    }
+  }
+  /**
+   * 空间级事件（ADMIN-US-250）：本页进出独占段时起、撤遮罩；另一个标签页开始独占段时起遮罩、排队等它结束再跟随；
+   * 另一个标签页推送完或有本机写入时重算计数（内核随 `change` 重算）。
+   */
+  private async onSpaceEvent(event: SpaceEvent): Promise<void> {
+    if (event.type === 'busy' || event.type === 'idle') {
+      this.gate =
+        event.type === 'busy' ?
+          { reason: 'busy', operation: event.operation, remote: false, startedAt: Date.now() }
+        : null;
+      this.changed();
+      return;
+    }
+    const { message } = event;
+    if (message.type === 'end' || message.type === 'changed') {
+      if (message.type === 'end' && message.push) this.tasks.database?.resetSessionState();
+      this.changed();
+      return;
+    }
+    if (message.type !== 'begin' || message.operation === 'push') return;
+    this.gate = { reason: 'busy', operation: message.operation, remote: true, startedAt: message.startedAt };
+    this.changed();
+    await this.tasks.waitTurn();
+    if (this.gate?.reason === 'busy' && this.gate.remote) this.gate = null;
+    await this.followSpace();
+  }
+  /**
+   * 另一个标签页的独占段结束之后跟随（ADMIN-US-250 的「跟随方」）：位置没变就清撤销栈；变了、本页没有未保存的输入就关库重开、
+   * 停到新位置并常驻提示；本页有未保存的输入就不动，遮罩换成 `moved`，给出切回与放弃输入并跟随两个出路。
+   */
+  private async followSpace(): Promise<void> {
+    const open = this.task;
+    const database = this.tasks.database;
+    const user = this.user;
+    const workspace = this.workspace;
+    if (!open || !database || !user || !workspace) return this.changed();
+    const current = await database.currentBranch();
+    if (current === open.branchId) {
+      database.resetSessionState();
+      return this.changed();
+    }
+    if (this.unsavedInput) {
+      const to = this.tasks.ledger.list(user.id).find(entry => entry.branchId === current);
+      this.gate = { reason: 'moved', from: open.name || tx('主干'), to: to?.name || tx('主干') };
+      return this.changed();
+    }
+    // 平台不通知别的连接「当前分支已变」：本连接内存里的缓存与撤销会话仍是旧位置的，关库重开
+    this.closeTask();
+    this.changed();
+    await this.tasks.detach();
+    const editable = !!this.snapshot?.members.find(m => m.id === user.id)?.permissions.includes('edit');
+    const epoch = ++this.generation;
+    const view = await this.current(this.tasks.locate({ userId: user.id, ...pick(workspace) }, { editable }), epoch);
+    this.followed = view.name || tx('主干');
+    this.showTask(view);
+  }
+  /** 推送段里的上传：逐个确认待上传的版本（回执查得到就按已接受处理）。 */
+  private async upload(confirmExpired: boolean): Promise<void> {
+    demand(this.task && this.workspace, 'missing', '先打开分支');
+    const context = this.task.context;
+    const workspace = this.workspace;
+    const epoch = this.tasks.epoch;
+    const viewEpoch = this.generation;
+    await this.current(this.refresh(), viewEpoch);
+    for (;;) {
+      this.tasks.assert(context, epoch);
+      const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
+      if (!next) break;
+      const receipt = await this.reader.receipt(workspace, next.upload.operationId);
+      demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
+      const result =
+        receipt.status === 'accepted' ?
+          receipt.value
+          // 发送期间换了账号或上下文：结果与拒绝都按已取消处理，不提示给新上下文
+        : await this.current(this.sendUpload(workspace, context, next, confirmExpired), viewEpoch);
+      const head = result?.['head'];
+      demand(typeof head === 'string', 'invalid', '推送回执缺少版本');
+      this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
+      this.changed();
+    }
+    await this.current(this.refresh(), viewEpoch);
+    this.changed();
   }
   private async current<T>(request: Promise<T>, epoch = this.generation, authEpoch?: number): Promise<T> {
     try {

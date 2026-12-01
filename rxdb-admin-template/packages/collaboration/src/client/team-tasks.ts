@@ -3,6 +3,7 @@ import { serializeCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/
 import { commitBatchLimit, parseCommits, requestBodyLimit } from '../commit.js';
 import { CollaborationError, demand, type Commit, type CommitExchangePage, type Records } from '../model.js';
 import type { ExchangeBranch } from '../reader.js';
+import type { SpaceLock, SpaceMessage, SpaceOperation } from './space-lock.js';
 import {
   contextKey,
   type Context,
@@ -16,6 +17,13 @@ import { tx } from './translate.js';
 
 /** 打开团队库的函数：生产里是 `scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`，单测里交出内存桩。 */
 export type TeamOpener = (scope: TeamScope) => Promise<TeamDatabase>;
+/** 按空间给出锁与通道（ADMIN-US-250）；运行时没有 Web Locks 与 BroadcastChannel 时返回 undefined，不协调。 */
+export type SpaceCoordinator = (scope: TeamScope) => SpaceLock | undefined;
+/** 空间级事件：本页进出独占段（`busy` / `idle`），或另一个标签页发来的消息（`remote`）。 */
+export type SpaceEvent =
+  | { readonly type: 'busy'; readonly operation: SpaceOperation }
+  | { readonly type: 'idle' }
+  | { readonly type: 'remote'; readonly message: SpaceMessage };
 /** 读一页下发记录：`known` 是本机已有的提交（连同祖先都不再下发），即 `CollaborationReader.exchange()` 绑定当前团队之后的样子。 */
 export type ExchangeDownload = (
   branch: ExchangeBranch,
@@ -90,6 +98,9 @@ export class TeamTasks {
   private generation = 0;
   private current?: TeamDatabase;
   private queue: Promise<unknown> = Promise.resolve();
+  /** 当前空间的锁与通道（ADMIN-US-250）：换空间时换一把；没有协调能力时为 undefined。 */
+  private space?: { readonly key: string; readonly lock: SpaceLock; readonly unsubscribe: () => void };
+  private readonly spaceListeners = new Set<(event: SpaceEvent) => void>();
   /** 会话纪元：登录、退出与释放都会推进它，迟到的结果据此丢弃。 */
   get epoch() {
     return this.generation;
@@ -104,8 +115,30 @@ export class TeamTasks {
    */
   constructor(
     readonly ledger: TaskLedger,
-    private readonly open: TeamOpener
+    private readonly open: TeamOpener,
+    private readonly coordinate: SpaceCoordinator = () => undefined
   ) {}
+  /**
+   * 订阅空间级的事件（ADMIN-US-250）：本页进出独占段（遮罩）与另一个标签页发来的消息（跟随、重算计数）。
+   * @returns 退订函数
+   */
+  onSpace(listener: (event: SpaceEvent) => void): () => void {
+    this.spaceListeners.add(listener);
+    return () => void this.spaceListeners.delete(listener);
+  }
+  /** 跟随方：排队等另一个标签页的独占段结束（没有协调能力时立即返回）。 */
+  waitTurn(): Promise<void> {
+    return this.space?.lock.waitTurn() ?? Promise.resolve();
+  }
+  /** 推送段（ADMIN-US-250）：另一个标签页在推送或在独占段里时按 `running` 拒绝。 */
+  pushing<T>(scope: TeamScope, work: () => Promise<T>): Promise<T> {
+    const lock = this.lockFor(scope);
+    return lock ? lock.push(work) : work();
+  }
+  /** 本页有本机写入：其他标签页重算 ↑N。 */
+  announceChange(): void {
+    this.space?.lock.changed();
+  }
   /** 以某个用户登录；换用户时先按退出处理（锁定原用户的任务、关库）。 */
   async login(userId: string): Promise<void> {
     if (this.userId && this.userId !== userId) await this.logout();
@@ -118,6 +151,7 @@ export class TeamTasks {
     this.unlocked.clear();
     this.generation++;
     if (userId) this.ledger.lock(userId);
+    this.closeSpace();
     await this.detach();
   }
   /** 释放：之后不再响应任何结果，团队库在后台关闭。 */
@@ -125,6 +159,7 @@ export class TeamTasks {
     this.userId = null;
     this.unlocked.clear();
     this.generation++;
+    this.closeSpace();
     void this.detach();
   }
   /**
@@ -183,7 +218,7 @@ export class TeamTasks {
     const current = (): void => {
       demand(epoch === this.generation && context.userId === this.userId, 'cancelled', '上下文已切换');
     };
-    return this.exclusive(async () => {
+    return this.guarded(scopeOf(context), 'switch', async () => {
       const database = await this.attach(scopeOf(context));
       const existing = this.ledger.read(context);
       const entry = existing ?? (await this.createTaskBranch(database, context, task, download, current));
@@ -208,12 +243,15 @@ export class TeamTasks {
   ): Promise<TaskView> {
     const { verified = true, editable = true } = options;
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
-    return this.exclusive(async () => {
+    return this.guarded(scope, 'enter', async () => {
       const database = await this.attach(scope);
       const existing = new Set(await database.branchIds());
       for (const entry of this.entriesOf(scope))
         if (entry.nameSource === 'unnamed' && !existing.has(entry.branchId)) this.ledger.remove(entry.context);
       const current = await database.currentBranch();
+      // 位置自检（ADMIN-US-250）：主干镜像上有本机修改时不切走、不放弃、不推送，交给界面起 mirror-dirty 遮罩
+      if (current === sharedBranchId && (await database.tree.status()).entryCount)
+        throw new CollaborationError('mirror-dirty', '本机副本需要修复，修改没有丢');
       const mine = this.entriesOf(scope);
       const here = mine.find(item => item.branchId === current);
       const entry =
@@ -236,7 +274,7 @@ export class TeamTasks {
    */
   createLocal(scope: TeamScope, name: string, source: NameSource): Promise<TaskView> {
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
-    return this.exclusive(async () => {
+    return this.guarded(scope, 'switch', async () => {
       const database = await this.attach(scope);
       return this.enter(database, await this.createWorkingBranch(database, scope, name, source));
     });
@@ -288,7 +326,7 @@ export class TeamTasks {
    */
   carry(context: Context, name: string, others: readonly string[] = []): Promise<TaskView> {
     this.assert(context);
-    return this.exclusive(async () => {
+    return this.guarded(scopeOf(context), 'switch', async () => {
       const entry = this.entryOf(context);
       const label = name.trim();
       demand(label && label.length <= 10_000, 'invalid', '名称不能为空');
@@ -313,7 +351,7 @@ export class TeamTasks {
    */
   pullMain(context: Context, download: ExchangeDownload): Promise<{ landed: number; view: TaskView }> {
     this.assert(context);
-    return this.exclusive(async () => {
+    return this.guarded(scopeOf(context), 'pull', async () => {
       const database = this.databaseOf(context);
       const entry = this.entryOf(context);
       const trunk = entry.nameSource === 'unnamed' && !(await this.branchStatus(database, context)).entryCount;
@@ -348,7 +386,7 @@ export class TeamTasks {
    */
   trunk(scope: TeamScope, leaving?: { readonly context: Context; readonly unpushed: number }): Promise<TaskView> {
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
-    return this.exclusive(async () => {
+    return this.guarded(scope, 'switch', async () => {
       const database = await this.attach(scope);
       this.remember(leaving);
       const existing = new Set(await database.branchIds());
@@ -378,7 +416,7 @@ export class TeamTasks {
   /** 离线打开一个已解锁的任务：切到它的分支。 */
   resume(context: Context): Promise<TaskView> {
     this.assert(context);
-    return this.exclusive(async () => {
+    return this.guarded(scopeOf(context), 'switch', async () => {
       const database = await this.attach(scopeOf(context));
       await database.switchBranch(this.entryOf(context).branchId);
       return this.read(database, context);
@@ -585,7 +623,7 @@ export class TeamTasks {
   /** 把一批记录作为普通编辑写进任务分支（匿名数据导入）：经捕获进入工作树，不提交、不上传。`order` 是实体的写入顺序。 */
   write(context: Context, records: Records, order: readonly string[]): Promise<void> {
     this.assert(context);
-    return this.exclusive(async () => {
+    return this.guarded(scopeOf(context), 'import', async () => {
       const database = this.databaseOf(context);
       await this.branchStatus(database, context);
       await database.writeRecords(records, order);
@@ -663,6 +701,50 @@ export class TeamTasks {
     return status;
   }
   /** 读出任务状态：工作树摘要、共同起点之后的本机提交与账本里的同步元数据。 */
+  /** 关掉当前空间的锁与通道（退出、释放）。 */
+  private closeSpace(): void {
+    this.space?.unsubscribe();
+    this.space?.lock.close();
+    this.space = undefined;
+  }
+  /** 当前空间的锁（换空间时关掉旧的、换一把并转发它的消息）。 */
+  private lockFor(scope: TeamScope): SpaceLock | undefined {
+    const key = JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+    if (this.space?.key === key) return this.space.lock;
+    this.closeSpace();
+    const lock = this.coordinate(scope);
+    if (!lock) return undefined;
+    const unsubscribe = lock.subscribe(message => this.emit({ type: 'remote', message }));
+    this.space = { key, lock, unsubscribe };
+    return lock;
+  }
+  /**
+   * 改变位置的动作在独占段里执行（ADMIN-US-250）：跨标签页的锁套在本页的串行队列外面；本页进出独占段时通知订阅方起、撤遮罩。
+   * 另一个标签页正在独占段或推送段里时按 `running` 拒绝，不排队。
+   */
+  private guarded<T>(scope: TeamScope, operation: SpaceOperation, work: () => Promise<T>): Promise<T> {
+    // 撤销边界（ADMIN-US-250 步骤三）：独占段之后清本连接的撤销会话，拉取到的版本与切换前的修改都不能从本页撤销
+    const bounded = async () => {
+      try {
+        return await this.exclusive(work);
+      } finally {
+        this.current?.resetSessionState();
+      }
+    };
+    const lock = this.lockFor(scope);
+    if (!lock) return bounded();
+    return lock.exclusive(operation, async () => {
+      this.emit({ type: 'busy', operation });
+      try {
+        return await bounded();
+      } finally {
+        this.emit({ type: 'idle' });
+      }
+    });
+  }
+  private emit(event: SpaceEvent): void {
+    for (const listener of [...this.spaceListeners]) listener(event);
+  }
   /** 我在这个空间的本机分支记录。 */
   private entriesOf(scope: TeamScope): TaskEntry[] {
     return this.ledger.list(scope.userId).filter(entry => sameScope(scopeOf(entry.context), scope));

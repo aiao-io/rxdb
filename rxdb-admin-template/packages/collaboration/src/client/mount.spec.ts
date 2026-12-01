@@ -76,6 +76,13 @@ const h = vi.hoisted(() => {
     localMainHead = vi.fn((): string | null => null);
     pendingMain = vi.fn(async (): Promise<number | null> => null);
     settleName = vi.fn(async () => undefined);
+    gate: unknown = null;
+    followed: string | null = null;
+    resolveMoved = vi.fn(async () => undefined);
+    dismissFollowed = vi.fn(() => {
+      this.followed = null;
+      this.changed();
+    });
     offlineDrafts: unknown[] = [];
     spaceLoadedOnDevice = vi.fn<(space: WorkspaceEntry) => boolean>(() => false);
     enterSpaceOffline = vi.fn(async (space: WorkspaceEntry) => {
@@ -529,6 +536,57 @@ describe('离线打开空间地址（ADMIN-US-237 AC#5）', () => {
     }, spacePath(teamA));
     await settle();
     expect(page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')?.dataset['reason']).toBe('locked');
+  });
+});
+
+describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
+  it('busy：原生模态对话框写明谁在做什么与已进行多久，Esc 不关闭；结束后自动消失', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member, spacePath(teamA));
+    await settle();
+    page.controller.gate = { reason: 'busy', operation: 'pull', remote: true, startedAt: Date.now() };
+    page.controller.changed();
+    await settle();
+    const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(gate.dataset['reason']).toBe('busy');
+    expect(gate.hasAttribute('open')).toBe(true);
+    expect(gate.textContent).toContain('另一个标签页正在拉取');
+    expect(gate.querySelector('[data-testid="space-gate-elapsed"]')?.textContent).toBe('已进行 0 秒');
+    const cancel = new window.Event('cancel', { cancelable: true });
+    gate.dispatchEvent(cancel as unknown as Event);
+    expect(cancel.defaultPrevented).toBe(true);
+    page.controller.gate = null;
+    page.controller.changed();
+    await settle();
+    expect(document.querySelector('[data-testid="space-gate"]')).toBeNull();
+  });
+  it('moved：给出切回与放弃输入并跟随；跟随后的常驻提示可以点「知道了」', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member, spacePath(teamA));
+    await settle();
+    page.controller.gate = { reason: 'moved', from: '调价', to: '补货' };
+    page.controller.changed();
+    await settle();
+    const actions = [...document.querySelectorAll<HTMLElement>('[data-testid="space-gate-action"]')];
+    expect(actions.map(node => node.dataset['action'])).toEqual(['switch-back', 'discard-follow']);
+    expect(actions[0]!.textContent).toBe('切回「调价」');
+    actions[0]!.click();
+    await settle();
+    expect(page.controller.resolveMoved).toHaveBeenCalledWith('back');
+    page.controller.gate = null;
+    page.controller.followed = '补货';
+    page.controller.changed();
+    await settle();
+    const notice = page.host.querySelector<HTMLElement>('[data-testid="space-notice"]')!;
+    expect(notice.dataset['kind']).toBe('followed');
+    expect(notice.textContent).toContain('另一个标签页已切换到分支：补货');
+    notice.querySelector<HTMLElement>('[data-testid="space-notice-dismiss"]')!.click();
+    await settle();
+    expect(page.host.querySelector('[data-testid="space-notice"]')).toBeNull();
   });
 });
 

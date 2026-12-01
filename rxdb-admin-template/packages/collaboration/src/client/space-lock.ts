@@ -1,0 +1,194 @@
+import { CollaborationError } from '../model.js';
+
+/**
+ * 空间级的锁与通道（ADMIN-US-250）：共用主工作树的标签页之间，改变位置的动作（拉取落地、切换与新建分支、进入时建工作分支、
+ * 从本机数据导入）在独占段里执行，推送在推送段里执行。锁用 Web Locks，通道用 BroadcastChannel，名字都由空间库名派生。
+ */
+
+/** 独占段里的动作（遮罩写明是哪个动作在进行）。 */
+export type SpaceOperation = 'pull' | 'switch' | 'enter' | 'import';
+
+/** 通道消息：只传位置与信号，不传业务内容。 */
+export type SpaceMessage =
+  | {
+      readonly type: 'begin';
+      readonly operation: SpaceOperation | 'push';
+      readonly from: string;
+      readonly startedAt: number;
+    }
+  | { readonly type: 'ack'; readonly to: string; readonly from: string }
+  | { readonly type: 'end'; readonly from: string; readonly push: boolean }
+  | { readonly type: 'changed'; readonly from: string };
+
+/** Web Locks 里用到的部分（`navigator.locks`）。 */
+export interface SpaceLocks {
+  request<T>(
+    name: string,
+    options: { mode?: 'exclusive' | 'shared'; ifAvailable?: boolean },
+    callback: (lock: unknown) => Promise<T> | T
+  ): Promise<T>;
+}
+
+/** BroadcastChannel 里用到的部分。 */
+export interface SpaceChannel {
+  postMessage(message: SpaceMessage): void;
+  addEventListener(type: 'message', listener: (event: { data: SpaceMessage }) => void): void;
+  removeEventListener(type: 'message', listener: (event: { data: SpaceMessage }) => void): void;
+  close(): void;
+}
+
+/** 等在场标签页回执的上限（ADMIN-US-226 的 V3：实测最长约 0.1 秒）。 */
+export const ackTimeoutMs = 300;
+
+/** 独占段与推送段各自的文案（拿不到锁时写明是另一个标签页在做什么）。 */
+const busyMessages: Readonly<Record<SpaceOperation | 'push', string>> = {
+  pull: '另一个标签页正在拉取',
+  switch: '另一个标签页正在切换分支',
+  enter: '另一个标签页正在进入这个空间',
+  import: '另一个标签页正在从本机数据导入',
+  push: '另一个标签页正在推送'
+};
+
+/** 一个空间的锁与通道。 */
+export class SpaceLock {
+  readonly #channel: SpaceChannel;
+  readonly #listeners = new Set<(message: SpaceMessage) => void>();
+  /** 另一个标签页正在做的事（收到它的 `begin` 时记下、`end` 时清掉）：拿不到锁时据此写明原因。 */
+  #remote: SpaceOperation | 'push' | null = null;
+  readonly #onMessage: (event: { data: SpaceMessage }) => void;
+
+  /**
+   * @param name - 空间库名（锁与通道的名字由它派生）
+   * @param id - 本页的标识（区分消息是谁发的）
+   * @param locks - `navigator.locks`
+   * @param channel - 以 {@link channelName} 打开的通道
+   */
+  constructor(
+    readonly name: string,
+    readonly id: string,
+    private readonly locks: SpaceLocks,
+    channel: SpaceChannel
+  ) {
+    this.#channel = channel;
+    this.#onMessage = event => this.#receive(event.data);
+    channel.addEventListener('message', this.#onMessage);
+  }
+
+  /** 订阅其他标签页发来的消息。 */
+  subscribe(listener: (message: SpaceMessage) => void): () => void {
+    this.#listeners.add(listener);
+    return () => void this.#listeners.delete(listener);
+  }
+
+  /**
+   * 独占段：拿不到锁就按另一个标签页正在做什么拒绝（`running`，不排队）；拿到后发 `begin`、等在场的标签页回执（有上限），
+   * 执行 `work`，无论成败都发 `end` 再放锁。
+   */
+  async exclusive<T>(operation: SpaceOperation, work: () => Promise<T>): Promise<T> {
+    return this.#hold(lockName(this.name), 'exclusive', operation, async () => {
+      await this.#announce(operation);
+      try {
+        return await work();
+      } finally {
+        this.#channel.postMessage({ type: 'end', from: this.id, push: false });
+      }
+    });
+  }
+
+  /** 推送段：共享主锁（其他标签页照常保存），另加一把只管「谁在推送」的独占锁；结束时发带「边界已推进」的 `end`。 */
+  async push<T>(work: () => Promise<T>): Promise<T> {
+    return this.#hold(pushLockName(this.name), 'exclusive', 'push', () =>
+      this.#hold(lockName(this.name), 'shared', 'push', async () => {
+        this.#channel.postMessage({ type: 'begin', operation: 'push', from: this.id, startedAt: Date.now() });
+        try {
+          return await work();
+        } finally {
+          this.#channel.postMessage({ type: 'end', from: this.id, push: true });
+        }
+      })
+    );
+  }
+
+  /** 跟随方：排队拿共享锁，拿到时说明独占段已结束或发起页已消失；之后读位置。 */
+  waitTurn(): Promise<void> {
+    return this.locks.request(lockName(this.name), { mode: 'shared' }, () => undefined);
+  }
+
+  /** 本页有本机写入：其他页重算 ↑N。 */
+  changed(): void {
+    this.#channel.postMessage({ type: 'changed', from: this.id });
+  }
+
+  close(): void {
+    this.#channel.removeEventListener('message', this.#onMessage);
+    this.#channel.close();
+    this.#listeners.clear();
+  }
+
+  async #hold<T>(
+    name: string,
+    mode: 'exclusive' | 'shared',
+    operation: SpaceOperation | 'push',
+    work: () => Promise<T>
+  ): Promise<T> {
+    let held = false;
+    const result = await this.locks.request(name, { mode, ifAvailable: true }, async lock => {
+      if (!lock) return undefined;
+      held = true;
+      return work();
+    });
+    if (!held) {
+      const busy = this.#remote ?? operation;
+      throw new CollaborationError('running', busyMessages[busy], { operation: busy });
+    }
+    return result as T;
+  }
+
+  /** 发 `begin`，等在场的标签页回执，最多等 {@link ackTimeoutMs}；超时的按不在场处理。 */
+  #announce(operation: SpaceOperation): Promise<void> {
+    return new Promise(resolve => {
+      const timer = setTimeout(done, ackTimeoutMs);
+      const unsubscribe = this.subscribe(message => {
+        if (message.type === 'ack') done();
+      });
+      function done() {
+        clearTimeout(timer);
+        unsubscribe();
+        resolve();
+      }
+      this.#channel.postMessage({ type: 'begin', operation, from: this.id, startedAt: Date.now() });
+    });
+  }
+  /** 收到另一个标签页的消息：记下它在做什么、给 `begin` 回执，再交给订阅方。 */
+  #receive(message: SpaceMessage): void {
+    if (message.from === this.id) return;
+    if (message.type === 'begin') {
+      this.#remote = message.operation;
+      if (message.operation !== 'push') this.#channel.postMessage({ type: 'ack', to: message.from, from: this.id });
+    }
+    if (message.type === 'end') this.#remote = null;
+    if (message.type === 'ack' && message.to !== this.id) return;
+    for (const listener of [...this.#listeners]) listener(message);
+  }
+}
+
+/** 空间的主锁名。 */
+export const lockName = (database: string) => `admin-collaboration-space:${database}`;
+/** 只管「谁在推送」的锁名。 */
+export const pushLockName = (database: string) => `admin-collaboration-space-push:${database}`;
+/** 空间的通道名。 */
+export const channelName = (database: string) => `admin-collaboration-space:${database}`;
+
+/** 本页的标识：同一浏览器里区分各标签页发的消息。 */
+const tabId = typeof crypto === 'undefined' ? 'tab' : crypto.randomUUID();
+
+/**
+ * 浏览器里按空间给出锁与通道：键是 身份 × 空间 × 应用。运行时没有 Web Locks 或 BroadcastChannel（单测、Node）时返回 undefined，
+ * 不做替代实现。
+ */
+export function browserSpaceLock(scope: { userId: string; teamId: string; appId: string }): SpaceLock | undefined {
+  const locks = (globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks;
+  if (!locks || typeof BroadcastChannel === 'undefined') return undefined;
+  const name = JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+  return new SpaceLock(name, tabId, locks, new BroadcastChannel(channelName(name)) as unknown as SpaceChannel);
+}
