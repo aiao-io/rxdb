@@ -123,7 +123,9 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     controller.unsavedInput = true;
     open();
     host.querySelector<HTMLElement>('[data-testid="branch-new"]')!.click();
-    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalledWith(expect.objectContaining({ code: 'unsaved' })));
+    await vi.waitFor(() =>
+      expect(controller.failure).toHaveBeenCalledWith(expect.objectContaining({ code: 'unsaved' }))
+    );
     expect(document.querySelector('[data-testid="branch-dialog"]')).toBeNull();
     expect(controller.createBranch).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(input);

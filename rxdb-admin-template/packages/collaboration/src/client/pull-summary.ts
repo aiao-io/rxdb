@@ -63,7 +63,8 @@ export function summarizePull(commits: readonly CommitExchangeRecord[], head: st
     if (kind === 'added') added++;
     if (kind === 'modified') modified++;
     if (kind === 'removed') removed++;
-    if (kind === 'added' || kind === 'modified') updated.set(record.entity, [...(updated.get(record.entity) ?? []), record.id]);
+    if (kind === 'added' || kind === 'modified')
+      updated.set(record.entity, [...(updated.get(record.entity) ?? []), record.id]);
   }
   return { versions: chain.map(pulledVersion), added, modified, removed, updated };
 }

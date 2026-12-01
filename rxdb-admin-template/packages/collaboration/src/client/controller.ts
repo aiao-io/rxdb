@@ -30,6 +30,7 @@ import { AuditTimeline } from './audit-timeline.js';
 import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
 import { ContentCache } from './content-cache.js';
 import { assertImportFits, importOrder } from './import-anonymous.js';
+import type { PullSummary } from './pull-summary.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { sameSpace, SpaceDirectoryCache, type SpaceKey } from './space-directory.js';
 import { browserSpaceLock, spaceLocksSupported, type SpaceOperation } from './space-lock.js';
@@ -41,7 +42,6 @@ import {
   type PendingUpload,
   type TaskEntry
 } from './task-ledger.js';
-import type { PullSummary } from './pull-summary.js';
 import type { TeamDatabase, TreeStatus } from './team-database.js';
 import {
   TeamTasks,

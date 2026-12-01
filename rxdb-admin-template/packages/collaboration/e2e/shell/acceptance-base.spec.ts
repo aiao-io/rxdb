@@ -55,7 +55,9 @@ test('角色夹具：五个角色账号在两个空间都是有效成员、权�
   }
   for (const outsider of fixture.extra) {
     await login(page, outsider);
-    await expect(page.getByText('暂无可访问的空间，请接受邀请。登录不会自动成为管理员。', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('暂无可访问的空间，请接受邀请。登录不会自动成为管理员。', { exact: true })
+    ).toBeVisible();
     for (const space of Object.values(fixture.spaces))
       await expect(page.getByRole('button', { name: space.name, exact: true })).toHaveCount(0);
     await logout(page);

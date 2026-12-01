@@ -10,7 +10,8 @@ import type { IconName } from './icons.js';
 import { tx } from './translate.js';
 
 /** 不能进入的原因。 */
-export type SpaceUnavailableReason = 'no-access' | 'offline-first-entry' | 'locked' | 'load-failed' | 'locks-unavailable';
+export type SpaceUnavailableReason =
+  'no-access' | 'offline-first-entry' | 'locked' | 'load-failed' | 'locks-unavailable';
 
 /** 说明页的下一步。 */
 export interface SpaceUnavailableActions {

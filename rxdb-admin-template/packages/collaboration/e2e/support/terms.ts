@@ -22,7 +22,8 @@ export async function expectNoRetiredTerms(page: Page, language: 'zh' | 'en' = '
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement;
       const text = node.textContent?.trim();
-      if (!text || !parent || parent.closest('[data-user-content], script, style, template') || hidden(parent)) continue;
+      if (!text || !parent || parent.closest('[data-user-content], script, style, template') || hidden(parent))
+        continue;
       texts.push(text);
     }
     const names = [...document.querySelectorAll('[aria-label], [title], [placeholder]')]

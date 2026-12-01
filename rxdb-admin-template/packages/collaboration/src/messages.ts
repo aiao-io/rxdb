@@ -483,7 +483,8 @@ export const collaborationEnglish: Record<string, string> = {
   '还有 {v0} 个版本，可在历史里查看': '{v0} more versions are in the history',
   查看本次更新: 'Show updated records',
   '上次检查：{v0}': 'Last checked: {v0}',
-  '正在显示旧主干加你的修改，还有 {v0} 个主干版本未并入': 'Showing an older Main plus your changes; {v0} Main versions are not merged in yet',
+  '正在显示旧主干加你的修改，还有 {v0} 个主干版本未并入':
+    'Showing an older Main plus your changes; {v0} Main versions are not merged in yet',
   '可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择':
     'You can keep editing and pushing. These Main versions are merged in when the branch is merged; conflicts on the same field are chosen in the merge preview',
   '这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续':
