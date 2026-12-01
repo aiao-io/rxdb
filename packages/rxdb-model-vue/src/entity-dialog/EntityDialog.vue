@@ -34,7 +34,7 @@ const isFullscreen = ref(false);
 
 let pane: HTMLElement | null = null;
 let resizing = false;
-let savedPaneState: { left: string; top: string; width: string; height: string } | null = null;
+let savedPaneState: { left: string; top: string; width: string; height: string; maxHeight: string } | null = null;
 
 /** 拖拽（标题栏把手）活动句柄，卸载时收尾。 */
 let dragCleanup: (() => void) | null = null;
@@ -61,18 +61,21 @@ const toggleFullscreen = (): void => {
       left: currentPane.style.left,
       top: currentPane.style.top,
       width: currentPane.style.width,
-      height: currentPane.style.height
+      height: currentPane.style.height,
+      maxHeight: currentPane.style.maxHeight
     };
     currentPane.style.left = '0';
     currentPane.style.top = '0';
     currentPane.style.width = '100vw';
     currentPane.style.height = '100vh';
+    currentPane.style.maxHeight = 'none';
   } else {
     if (savedPaneState) {
       currentPane.style.left = savedPaneState.left;
       currentPane.style.top = savedPaneState.top;
       currentPane.style.width = savedPaneState.width;
       currentPane.style.height = savedPaneState.height;
+      currentPane.style.maxHeight = savedPaneState.maxHeight;
       savedPaneState = null;
     }
   }
@@ -89,14 +92,16 @@ const startResize = (e: MouseEvent, dir: string): void => {
   const startY = e.clientY;
   const startW = currentPane.offsetWidth;
   const startH = currentPane.offsetHeight;
-  const startL = parseFloat(currentPane.style.left) || 0;
-  const startT = parseFloat(currentPane.style.top) || 0;
+  const startL = currentPane.offsetLeft;
+  const startT = currentPane.offsetTop;
   const minW = 400;
   const minH = 300;
 
   const onMove = (ev: MouseEvent): void => {
     const dx = ev.clientX - startX;
     const dy = ev.clientY - startY;
+    currentPane.style.left = startL + 'px';
+    currentPane.style.top = startT + 'px';
     if (dir.includes('e')) currentPane.style.width = Math.max(minW, startW + dx) + 'px';
     if (dir.includes('w')) {
       const w = Math.max(minW, startW - dx);
@@ -127,8 +132,8 @@ const startDrag = (e: MouseEvent): void => {
   e.preventDefault();
   const startX = e.clientX;
   const startY = e.clientY;
-  const startL = parseFloat(currentPane.style.left) || 0;
-  const startT = parseFloat(currentPane.style.top) || 0;
+  const startL = currentPane.offsetLeft;
+  const startT = currentPane.offsetTop;
 
   const onMove = (ev: MouseEvent): void => {
     const maxLeft = Math.max(0, window.innerWidth - currentPane.offsetWidth);
@@ -146,18 +151,14 @@ const startDrag = (e: MouseEvent): void => {
   document.addEventListener('mouseup', onUp);
 };
 
-/** 固定 pane：把面板钉在当前布局位置（等价 Angular 的 #initFixedPane）。 */
+/** 初始化用于调整位置和尺寸的面板元素。 */
 const initFixedPane = (): void => {
   const currentPane = findPane();
   if (!currentPane) return;
   pane = currentPane;
-  const rect = currentPane.getBoundingClientRect();
   currentPane.style.position = 'fixed';
-  currentPane.style.left = rect.left + 'px';
-  currentPane.style.top = rect.top + 'px';
   currentPane.style.margin = '0';
   currentPane.style.maxWidth = 'none';
-  currentPane.style.maxHeight = 'none';
 };
 
 onMounted(() => {
@@ -290,6 +291,7 @@ defineExpose({
   display: flex;
   flex-direction: column;
   height: 100%;
+  max-height: inherit;
   overflow: hidden;
   background-color: var(--color-base-100);
   border-radius: var(--radius-md);

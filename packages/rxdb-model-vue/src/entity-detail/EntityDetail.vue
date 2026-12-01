@@ -584,7 +584,7 @@ defineExpose({
     >
       <!-- Tab Bar -->
       <div
-        class="tabs tabs-border min-h-0 flex-1 overflow-x-auto"
+        class="tabs tabs-border min-h-0 flex-1 overflow-x-auto overflow-y-hidden"
         role="tablist"
       >
         <template
@@ -695,6 +695,7 @@ defineExpose({
   display: flex;
   flex-direction: column;
   height: 100%;
+  max-height: inherit;
   overflow: hidden;
 }
 </style>

@@ -633,7 +633,7 @@ export function EntityDetail({
     <div className='rxdb-entity-detail'>
       <EntityDialog title={dialogTitle} onCloseRequested={handleCancel}>
         {/* Tab Bar */}
-        <div className='tabs tabs-border min-h-0 flex-1 overflow-x-auto' role='tablist'>
+        <div className='tabs tabs-border min-h-0 flex-1 overflow-x-auto overflow-y-hidden' role='tablist'>
           {tabs.map(tab => (
             <Fragment key={tab.key}>
               <label className='tab'>

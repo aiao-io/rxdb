@@ -1269,8 +1269,7 @@ export function EntityList({
           }}
           width='min(720px, calc(100vw - 1rem))'
           minWidth='min(400px, calc(100vw - 1rem))'
-          height='80vh'
-          minHeight='300px'
+          maxHeight='calc(100dvh - 1rem)'
           className='entity-detail-dialog'
         >
           <EntityDetail
@@ -1300,8 +1299,7 @@ export function EntityList({
           }}
           width='min(720px, calc(100vw - 1rem))'
           minWidth='min(400px, calc(100vw - 1rem))'
-          height='80vh'
-          minHeight='300px'
+          maxHeight='calc(100dvh - 1rem)'
           className='entity-detail-dialog'
         >
           <EntityDetail
