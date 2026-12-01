@@ -546,7 +546,7 @@ const headRowOf = (EntityClass: EntityType, entityId: string, fields: Record<str
 const CALLSITE = {
   branch_materialization: {
     file: 'VersionManager.ts',
-    symbol: 'switchBranch',
+    symbol: '#switch_once',
     intent: TrustedWriteIntent.branch_materialization
   },
   restore_entity: { file: 'restore-entity.ts', symbol: 'restore_entity', intent: TrustedWriteIntent.restore_entity },

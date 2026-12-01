@@ -384,7 +384,7 @@ Repository 拿不到同事务的原子边界，也覆盖不了同步与撤销路
 
 | #   | 文件（基名）                | 符号                             | 写原语                            | 行   | 意图          | 产生工作树单元 |
 | --- | --------------------------- | -------------------------------- | --------------------------------- | ---- | ------------- | -------------- |
-| 1   | `VersionManager.ts`         | `switchBranch`                   | `adapter.switchBranch`            | 376  | 分支物化      | **不产生**     |
+| 1   | `VersionManager.ts`         | `#switch_once`                   | `adapter.switchBranch`            | 733  | 分支物化      | **不产生**     |
 | 2   | `restore-entity.ts`         | `restore_entity`                 | `executor.mergeChanges(…, false)` | 99   | 实体恢复      | **必须产生**   |
 | 3   | `HistoryManager.ts`         | `invalidateRedoStack`            | `adapter.switchBranch`            | 726  | redo 失效标记 | **不产生**     |
 | 4   | `undo-redo-apply.ts`        | `applyUndoRedoHistories`         | `adapter.switchBranch`            | 264  | 撤销 / 重做   | **必须产生**   |
