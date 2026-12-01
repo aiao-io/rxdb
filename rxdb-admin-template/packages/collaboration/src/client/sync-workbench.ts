@@ -10,6 +10,7 @@ import { roleOf, type Role } from '../roles.js';
 import { AttentionStore, type AttentionItem, type AttentionStorage } from './attention.js';
 import { CollaborationController } from './controller.js';
 import { authSession, type AuthSession } from './session.js';
+import { shellLocation, type ShellLocationSignal } from './shell-location.js';
 import { syncDisabledReason, type SyncCommand, type SyncDisabledReason } from './sync-reasons.js';
 import { openTeamDatabase, type TeamDatabase, type TeamDatabaseFactory, type TeamScope } from './team-database.js';
 import { tx } from './translate.js';
@@ -117,6 +118,8 @@ export interface SyncWorkbenchDependencies {
   readonly now?: () => number;
   /** 同一帧内的多次重算合并为一次（浏览器里是 `requestAnimationFrame`） */
   readonly schedule?: (callback: () => void) => void;
+  /** 外壳的位置信号；缺省是全应用共用的 `shellLocation` */
+  readonly location?: ShellLocationSignal;
 }
 
 const permissionNames = ['read', 'edit', 'comment', 'review', 'merge', 'manage'] as const;
@@ -390,7 +393,15 @@ export class SyncWorkbench {
   #publish(): void {
     this.#state = this.#compose();
     this.#access = this.#composeAccess();
+    this.#writeLocation();
     for (const listener of [...this.#listeners]) listener();
+  }
+
+  /** 外壳的位置信号跟随当前空间与我的角色；首次载入的「载入中」由 ADMIN-US-237 写入。 */
+  #writeLocation(): void {
+    const space = this.#access.space;
+    const signal = this.#deps.location ?? shellLocation;
+    signal.set(space ? { kind: 'space', ...space, role: this.#access.role, loading: false } : { kind: 'local' });
   }
 
   #compose(): SyncWorkbenchState {

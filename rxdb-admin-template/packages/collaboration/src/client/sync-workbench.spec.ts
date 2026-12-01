@@ -2,6 +2,7 @@ import type { CommitChangeUnitContent } from '@aiao/rxdb-plugin-working-tree';
 import { describe, expect, it, vi } from 'vitest';
 import type { CollaborationController } from './controller.js';
 import type { AuthSession } from './session.js';
+import { ShellLocationSignal } from './shell-location.js';
 import { SyncWorkbench, syncWorkbenchKeys, type SyncWorkbenchDependencies } from './sync-workbench.js';
 import { MemoryTeamDatabase } from './team.testing.js';
 
@@ -82,11 +83,12 @@ function setup() {
       removeItem: key => void storage.delete(key)
     },
     events: new EventTarget(),
-    schedule: callback => callback()
+    schedule: callback => callback(),
+    location: new ShellLocationSignal()
   };
   const workbench = new SyncWorkbench(deps);
   workbench.registerTeamDatabaseFactory((() => undefined) as never);
-  return { session, controllers, workbench };
+  return { session, controllers, workbench, location: deps.location! };
 }
 
 /** 进入一个空间并打开一个有 `entries` 条已保存修改的分支。 */
@@ -238,6 +240,26 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     unregister();
     expect(workbench.state.centerOpen).toBe(false);
     expect(workbench.centerPanel).toBeUndefined();
+  });
+
+  it('外壳的位置信号跟随当前空间与角色，离开空间与换账号后回到本机数据', async () => {
+    const { workbench, controllers, location, session } = setup();
+    workbench.controller();
+    expect(location.value).toEqual({ kind: 'local' });
+    await enterWithEdits(controllers[0], []);
+    expect(location.value).toEqual({
+      kind: 'space',
+      teamId: 't1',
+      appId: 'assets',
+      name: '资产团队',
+      role: 'custom',
+      loading: false
+    });
+    controllers[0].database!.grants = ['read', 'edit', 'comment'];
+    controllers[0].changed();
+    expect(location.value).toMatchObject({ kind: 'space', role: 'editor' });
+    session.switchTo('u2');
+    expect(location.value).toEqual({ kind: 'local' });
   });
 
   it('需要处理条目跟随当前空间，按 用户 × 空间 读出', async () => {
