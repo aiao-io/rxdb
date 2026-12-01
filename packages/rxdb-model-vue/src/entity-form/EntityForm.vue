@@ -15,12 +15,13 @@ import type {
   EntityFormData,
   FormFieldChangeEvent,
   FormFieldConfig,
+  FormFieldValidationError,
   FormMode,
   FormValidationResult,
   RelatedEntityItem,
   RelatedEntityProvider
 } from '@aiao/rxdb-model';
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { useEntityForm } from './headless';
 
 const props = withDefaults(
@@ -29,6 +30,8 @@ const props = withDefaults(
     fields: FormFieldConfig[];
     /** 表单数据 */
     data: EntityFormData;
+    /** 要在对应控件旁显示的字段错误。 */
+    fieldErrors?: readonly FormFieldValidationError[];
     /** 表单模式 */
     mode?: FormMode;
     /** 关系实体候选提供者 */
@@ -36,7 +39,18 @@ const props = withDefaults(
     /** 是否渲染保存/取消操作按钮 */
     showActions?: boolean;
   }>(),
-  { mode: 'view', showActions: true, relatedEntityProvider: undefined }
+  { mode: 'view', showActions: true, relatedEntityProvider: undefined, fieldErrors: undefined }
+);
+
+const formId = useId();
+const feedback = computed(
+  () =>
+    new Map(
+      props.fieldErrors?.map(({ field, message }) => {
+        const id = `${formId}-error-${field}`;
+        return [field, { id, message, attributes: { 'aria-invalid': true, 'aria-describedby': id } }];
+      })
+    )
 );
 
 const emit = defineEmits<{
@@ -324,7 +338,7 @@ defineExpose({
     <fieldset
       v-for="field in editableFields"
       :key="field.field"
-      class="fieldset"
+      class="fieldset [&_[aria-invalid=true]]:border-error"
       :class="{ 'md:col-span-2': isWideField(field) }"
     >
       <legend class="fieldset-legend">
@@ -345,6 +359,7 @@ defineExpose({
       <template v-else>
         <template v-if="field.type === 'boolean'">
           <input
+            v-bind="feedback.get(field.field)?.attributes"
             class="toggle"
             :checked="!!formData[field.field]"
             type="checkbox"
@@ -353,6 +368,7 @@ defineExpose({
         </template>
         <select
           v-else-if="field.type === 'enum'"
+          v-bind="feedback.get(field.field)?.attributes"
           class="select"
           :value="displayInputValue(field)"
           @change="onFieldChange(field, ($event.target as HTMLSelectElement).value)"
@@ -374,6 +390,7 @@ defineExpose({
         </select>
         <input
           v-else-if="field.type === 'date'"
+          v-bind="feedback.get(field.field)?.attributes"
           class="input"
           :type="dateInputType(field)"
           :value="dateInputValue(field)"
@@ -384,6 +401,7 @@ defineExpose({
           class="flex items-center gap-2"
         >
           <input
+            v-bind="feedback.get(field.field)?.attributes"
             class="input flex-1"
             :max="numericBounds(field).max"
             :min="numericBounds(field).min"
@@ -404,6 +422,7 @@ defineExpose({
           class="flex items-center gap-2"
         >
           <input
+            v-bind="feedback.get(field.field)?.attributes"
             class="input flex-1"
             :max="numericBounds(field).max"
             :min="numericBounds(field).min"
@@ -421,6 +440,7 @@ defineExpose({
         </div>
         <input
           v-else-if="field.type === 'bigint'"
+          v-bind="feedback.get(field.field)?.attributes"
           class="input"
           :placeholder="field.placeholder ?? ''"
           :value="displayInputValue(field)"
@@ -430,6 +450,7 @@ defineExpose({
         />
         <textarea
           v-else-if="field.type === 'binary'"
+          v-bind="feedback.get(field.field)?.attributes"
           class="textarea min-h-16 font-mono"
           :placeholder="field.placeholder ?? t('text.0f4507b76e')"
           :value="binaryToHex(formData[field.field])"
@@ -445,6 +466,7 @@ defineExpose({
             class="flex items-center gap-2"
           >
             <input
+              v-bind="feedback.get(field.field)?.attributes"
               class="checkbox"
               :checked="multiSelected(field, val)"
               :disabled="enumOptionDisabled(field, val)"
@@ -461,6 +483,7 @@ defineExpose({
         </div>
         <input
           v-else-if="field.type === 'stringArray'"
+          v-bind="feedback.get(field.field)?.attributes"
           class="input"
           :placeholder="field.placeholder ?? t('text.07a7f1dd37')"
           :value="arrayJoin(formData[field.field] ?? [])"
@@ -469,6 +492,7 @@ defineExpose({
         />
         <input
           v-else-if="field.type === 'numberArray'"
+          v-bind="feedback.get(field.field)?.attributes"
           class="input"
           :placeholder="field.placeholder ?? t('text.65c1f50349')"
           :value="arrayJoin(formData[field.field] ?? [])"
@@ -477,6 +501,7 @@ defineExpose({
         />
         <textarea
           v-else-if="field.type === 'json'"
+          v-bind="feedback.get(field.field)?.attributes"
           class="textarea min-h-24"
           :placeholder="field.placeholder ?? 'JSON'"
           :value="jsonOrEmpty(formData[field.field])"
@@ -484,6 +509,7 @@ defineExpose({
         />
         <textarea
           v-else-if="field.type === 'keyValue'"
+          v-bind="feedback.get(field.field)?.attributes"
           class="textarea min-h-24"
           :placeholder="field.placeholder ?? 'JSON'"
           :value="jsonOrEmpty(formData[field.field])"
@@ -491,6 +517,7 @@ defineExpose({
         />
         <template v-else-if="field.type === 'oneToOne' || field.type === 'manyToOne'">
           <select
+            v-bind="feedback.get(field.field)?.attributes"
             class="select"
             :value="displayInputValue(field)"
             @change="onFieldChange(field, ($event.target as HTMLSelectElement).value)"
@@ -517,12 +544,14 @@ defineExpose({
           class="flex items-center gap-2"
         >
           <input
+            v-bind="feedback.get(field.field)?.attributes"
             class="h-9 w-12 cursor-pointer border-0 bg-transparent"
             :value="colorValue(field)"
             type="color"
             @change="onFieldChange(field, ($event.target as HTMLInputElement).value)"
           />
           <input
+            v-bind="feedback.get(field.field)?.attributes"
             class="input flex-1"
             :placeholder="field.placeholder ?? '#rrggbb'"
             :value="displayInputValue(field)"
@@ -532,6 +561,7 @@ defineExpose({
         </div>
         <textarea
           v-else-if="isTextareaFormat(field)"
+          v-bind="feedback.get(field.field)?.attributes"
           class="textarea min-h-16"
           :placeholder="field.placeholder ?? ''"
           :value="displayInputValue(field)"
@@ -539,6 +569,7 @@ defineExpose({
         />
         <input
           v-else
+          v-bind="feedback.get(field.field)?.attributes"
           class="input"
           :placeholder="field.placeholder ?? ''"
           :type="textInputType(field)"
@@ -546,6 +577,14 @@ defineExpose({
           @input="onFieldChange(field, ($event.target as HTMLInputElement).value)"
         />
       </template>
+      <p
+        v-if="feedback.has(field.field)"
+        :id="feedback.get(field.field)?.id"
+        class="text-error text-sm"
+        role="alert"
+      >
+        {{ feedback.get(field.field)?.message }}
+      </p>
       <p
         v-if="field.helpText"
         class="label"

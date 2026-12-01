@@ -125,7 +125,7 @@ test.describe('模型驱动数据工作台', () => {
     expect(initialHeight).toBeLessThan(viewport.height / 2);
 
     await dialog.getByRole('button', { name: '保存', exact: true }).click();
-    await expect(dialog.getByTestId('entity-detail-errors')).toBeVisible();
+    await expect(dialog.getByRole('alert')).toContainText('是必填项');
     await expect.poll(height).toBeGreaterThan(initialHeight);
     const expandedHeight = await height();
 

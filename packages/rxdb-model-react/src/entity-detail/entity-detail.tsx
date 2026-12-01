@@ -34,6 +34,7 @@ import {
   localizeEntityFormFields,
   localizeEntityMetadata,
   refreshFormValidationResult,
+  revalidateFormField,
   validateForm
 } from '@aiao/rxdb-model';
 import { useHasRxDBProvider, useRxDBOptional } from '@aiao/rxdb-react';
@@ -532,12 +533,12 @@ export function EntityDetail({
       if (isCreateMode) {
         setDraftFormData(d => ({ ...d, [event.field]: event.value }));
       }
-      setFormErrors(null);
+      setFormErrors(result => revalidateFormField(result, formFieldsValue, event, modelI18n));
       setSaveError(null);
       dirtyTracker.recordField(event);
       onFieldChanged?.(event);
     },
-    [isCreateMode, dirtyTracker, onFieldChanged]
+    [isCreateMode, formFieldsValue, modelI18n, dirtyTracker, onFieldChanged]
   );
 
   /** 外部保存按钮（create 模式）：校验 → 草稿落库（或 delegate emit）→ 关闭。 */
@@ -658,6 +659,7 @@ export function EntityDetail({
                 {tab.type === 'form' ?
                   <EntityForm
                     data={formDataValue}
+                    fieldErrors={displayedFormErrors?.errors}
                     fields={formFieldsValue}
                     mode={formModeValue}
                     relatedEntityProvider={relatedEntityProvider}
@@ -689,18 +691,12 @@ export function EntityDetail({
           ))}
         </div>
 
-        {/* 校验 / 保存错误面板（US-104）：只转发不渲染时用户看不到任何反馈 */}
-        {(formErrors !== null || saveError !== null || loadError !== null) && (
+        {(saveError !== null || loadError !== null) && (
           <div
             className='border-base-300 flex shrink-0 flex-col gap-1 border-t px-4 py-3 text-sm'
             data-testid='entity-detail-errors'
             role='alert'
           >
-            {displayedFormErrors?.errors.map(error => (
-              <span className='text-error' key={`${error.field}:${error.message}`}>
-                {error.message}
-              </span>
-            ))}
             {saveError !== null && <span className='text-error'>{t('text.6ba723c9e6', { p0: saveError })}</span>}
             {loadError !== null && <span className='text-error'>{loadError}</span>}
           </div>
