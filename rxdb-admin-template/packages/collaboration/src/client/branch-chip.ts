@@ -47,11 +47,40 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     host.replaceChildren(...(branch ? [dropdown(branch)] : []));
     if (focused) host.querySelector<HTMLElement>(`[data-menu-key="${focused}"]`)?.focus();
   };
+  /**
+   * 下拉里的动作结束后焦点回到芯片（AC#13）：动作期间芯片会消失又重绘、本页的遮罩会盖住它，所以隔一会儿再试，直到芯片拿到焦点、
+   * 用户把焦点移到了别处、或试满为止。
+   */
+  let refocus = 0;
+  const pullFocus = () => {
+    if (!refocus || disposed) return;
+    const active = document.activeElement;
+    const elsewhere =
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      !host.contains(active) &&
+      !active.closest('[data-testid="space-gate"]');
+    if (elsewhere) {
+      refocus = 0;
+      return;
+    }
+    const node = host.querySelector<HTMLElement>('[data-testid="branch-chip"]');
+    node?.focus();
+    if (node && document.activeElement === node) {
+      refocus = 0;
+      return;
+    }
+    refocus--;
+    setTimeout(pullFocus, 50);
+  };
   const toggle = (next: boolean, focusChip = false) => {
     open = next;
     render();
     if (open) host.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')?.focus();
-    else if (focusChip) host.querySelector<HTMLElement>('[data-testid="branch-chip"]')?.focus();
+    else if (focusChip) {
+      refocus = 60;
+      pullFocus();
+    }
   };
   /** 执行下拉里的一个动作：收起下拉，失败交给控制器提示；被未保存的输入拦下时焦点回到那张表单（AC#19）。 */
   const act = (work: (controller: CollaborationController) => Promise<void>) => {

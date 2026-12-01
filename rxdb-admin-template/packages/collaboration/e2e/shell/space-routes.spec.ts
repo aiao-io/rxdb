@@ -132,7 +132,8 @@ test('刷新与新标签页回到同一空间、同一条变更请求与同一�
   const reviewer = await reviewerContext.newPage();
   await login(reviewer, fixture.accounts.reviewer, address);
   await expect(reviewer).toHaveURL(new RegExp(`${address}$`));
-  await expect(reviewer.getByRole('heading', { name: '恢复位置', exact: true })).toBeVisible();
+  // 另一名成员在这台设备上第一次进入这个空间：先载入主干
+  await expect(reviewer.getByRole('heading', { name: '恢复位置', exact: true })).toBeVisible(firstOpenOnNewDevice);
   await reviewerContext.close();
 });
 

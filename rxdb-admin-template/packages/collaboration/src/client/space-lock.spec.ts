@@ -102,6 +102,18 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     await expect(b.waitTurn()).resolves.toBeNull();
   });
 
+  it('推送途中通道被关掉（换空间、退出）：推送照常走完并放锁，结束消息不再发、不报错', async () => {
+    const { locks, a } = tabs();
+    let release: () => void = () => undefined;
+    const pushing = a.push(() => new Promise<string>(resolve => (release = () => resolve('done'))));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    a.close();
+    release();
+    await expect(pushing).resolves.toBe('done');
+    expect(locks.heldExclusive(lockName('space-db'))).toBe(false);
+    await expect(a.exclusive('switch', async () => 'ok')).resolves.toBe('ok');
+  });
+
   it('本页有写入时广播 changed；关闭后不再收到消息', async () => {
     const { a, b } = tabs();
     const seen = vi.fn();

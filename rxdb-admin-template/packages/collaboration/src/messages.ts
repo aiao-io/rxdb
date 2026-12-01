@@ -489,6 +489,7 @@ export const collaborationEnglish: Record<string, string> = {
   '这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续':
     'This branch has been merged, and the Main versions not merged in include that merge. Use “View Main” to see the merged data; use “Save as new branch…” to keep unpushed changes',
   查看主干: 'View Main',
+  正在进入空间: 'Opening the space',
   浏览器不支持: 'Browser not supported',
   '这个浏览器缺少多标签页协调所需的能力（Web Locks），无法进入空间。请换用较新的浏览器。':
     'This browser lacks what is needed to coordinate tabs (Web Locks), so spaces cannot be opened. Use a newer browser.',

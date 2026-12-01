@@ -63,6 +63,8 @@ export class SpaceLock {
   #remote: SpaceOperation | 'push' | null = null;
   /** 最近一次收到的独占段 `end` 带来的位置；跟随方拿到锁后取走。没收到（发起页被关掉或崩溃）时为 undefined。 */
   #position: string | null | undefined;
+  /** 通道已关（换空间、退出）：之后不再发消息，进行中的推送或独占段照常走完并放锁。 */
+  #closed = false;
   readonly #onMessage: (event: { data: SpaceMessage }) => void;
 
   /**
@@ -114,11 +116,11 @@ export class SpaceLock {
   async push<T>(work: () => Promise<T>): Promise<T> {
     return this.#hold(pushLockName(this.name), 'exclusive', 'push', () =>
       this.#hold(lockName(this.name), 'shared', 'push', async () => {
-        this.#channel.postMessage({ type: 'begin', operation: 'push', from: this.id, startedAt: Date.now() });
+        this.#post({ type: 'begin', operation: 'push', from: this.id, startedAt: Date.now() });
         try {
           return await work();
         } finally {
-          this.#channel.postMessage({ type: 'end', from: this.id, push: true, branchId: null });
+          this.#post({ type: 'end', from: this.id, push: true, branchId: null });
         }
       })
     );
@@ -137,13 +139,19 @@ export class SpaceLock {
 
   /** 本页有本机写入：其他页重算 ↑N。 */
   changed(): void {
-    this.#channel.postMessage({ type: 'changed', from: this.id });
+    this.#post({ type: 'changed', from: this.id });
   }
 
   close(): void {
+    this.#closed = true;
     this.#channel.removeEventListener('message', this.#onMessage);
     this.#channel.close();
     this.#listeners.clear();
+  }
+
+  /** 发一条消息；通道关了就不发（在途的推送或独占段结束时，空间可能已经换掉）。 */
+  #post(message: SpaceMessage): void {
+    if (!this.#closed) this.#channel.postMessage(message);
   }
 
   async #hold<T>(
@@ -167,6 +175,7 @@ export class SpaceLock {
 
   /** 发 `begin` 或独占段的 `end`，等在场的标签页回执，最多等 {@link ackTimeoutMs}；超时的按不在场处理。 */
   #broadcast(message: SpaceMessage): Promise<void> {
+    if (this.#closed) return Promise.resolve();
     return new Promise(resolve => {
       const timer = setTimeout(done, ackTimeoutMs);
       const unsubscribe = this.subscribe(reply => {
@@ -177,7 +186,7 @@ export class SpaceLock {
         unsubscribe();
         resolve();
       }
-      this.#channel.postMessage(message);
+      this.#post(message);
     });
   }
   /** 收到另一个标签页的消息：记下它在做什么、给 `begin` 回执，再交给订阅方。 */
@@ -185,13 +194,13 @@ export class SpaceLock {
     if (message.from === this.id) return;
     if (message.type === 'begin') {
       this.#remote = message.operation;
-      if (message.operation !== 'push') this.#channel.postMessage({ type: 'ack', to: message.from, from: this.id });
+      if (message.operation !== 'push') this.#post({ type: 'ack', to: message.from, from: this.id });
     }
     if (message.type === 'end') {
       this.#remote = null;
       if (!message.push) {
         this.#position = message.branchId;
-        this.#channel.postMessage({ type: 'ack', to: message.from, from: this.id });
+        this.#post({ type: 'ack', to: message.from, from: this.id });
       }
     }
     if (message.type === 'ack' && message.to !== this.id) return;

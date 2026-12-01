@@ -115,4 +115,9 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       expect(text, code).not.toContain('同步');
     }
   });
+
+  it('空间库还没打开（进入空间、确定位置还在进行）时拉取按进行中停用，写明正在进入空间（ADMIN-US-230）', () => {
+    const reason = syncDisabledReason('pull', { ...ready, databaseOpen: false });
+    expect(reason).toMatchObject({ code: 'running', reason: '正在进入空间', next: '结束后可用' });
+  });
 });

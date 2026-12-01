@@ -406,8 +406,8 @@ function rxdbTeamDatabase(
       demand(branch, 'internal', '服务暂时不可用，请稍后按原请求重试');
       return branch.id;
     },
-    switchBranch: branchId => rxdb.versionManager.switchBranch(branchId),
-    removeBranch: branchId => rxdb.versionManager.removeBranch(branchId),
+    switchBranch: branchId => retryBusy(() => rxdb.versionManager.switchBranch(branchId)),
+    removeBranch: branchId => retryBusy(() => rxdb.versionManager.removeBranch(branchId)),
     async branchIds() {
       const all = { where: { combinator: 'and' as const, rules: [] } };
       const branches = await firstValueFrom(rxdb.entityManager.getRepository(RxDBBranch).findAll(all));
@@ -464,4 +464,35 @@ function entityType(rxdb: RxDB, entity: string): EntityType {
 /** 新实体的初始数据：记录标识与记录字段原样交给实体（取值是落库形态，适配器按列类型写入）。 */
 function initialData(id: string, row: DataRow): Record<string, unknown> {
   return { ...row.fields, id };
+}
+
+/** 撞上另一条连接的写锁时的重试间隔（毫秒），依次用完即放弃。 */
+const busyBackoff = [50, 100, 200, 300, 500, 800, 1200] as const;
+
+/**
+ * 另一个标签页的连接正在写（同一个空间库两条连接，ADMIN-US-250）：`idb` VFS 拿不到写锁时立即报「database is locked」，
+ * 不排队。切换与删除分支在平台的事务里执行，失败即整体回滚，稍后重试是安全的；其余错误原样抛出。
+ *
+ * @param work - 一次写
+ * @param wait - 等待（单测替身）
+ * @returns 写的结果
+ */
+export async function retryBusy<T>(
+  work: () => Promise<T>,
+  wait: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms))
+): Promise<T> {
+  for (const delay of busyBackoff) {
+    try {
+      return await work();
+    } catch (error) {
+      if (!isBusy(error)) throw error;
+      await wait(delay);
+    }
+  }
+  return work();
+}
+
+/** 另一条连接持有写锁时 SQLite 的报错。 */
+function isBusy(error: unknown): boolean {
+  return /database is locked|SQLITE_BUSY/i.test(error instanceof Error ? error.message : String(error));
 }

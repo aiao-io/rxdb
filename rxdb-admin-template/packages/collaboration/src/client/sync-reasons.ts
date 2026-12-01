@@ -104,9 +104,11 @@ const table = [
   },
   {
     code: 'running',
-    applies: (_command, state) => state.running !== null,
+    // 空间库还没打开（进入空间、确定位置还在进行）时拉取同样按进行中停用：没有位置可以回到（ADMIN-US-230）；
+    // 推送这时没有可推送的修改，按下面那一行
+    applies: (command, state) => state.running !== null || (command === 'pull' && !state.databaseOpen),
     text: (_command, state) => ({
-      reason: state.running === 'push' ? tx('正在推送') : tx('正在拉取'),
+      reason: runningText(state.running),
       next: tx('结束后可用')
     })
   },
@@ -155,4 +157,11 @@ export function syncDisabledReason(command: SyncCommand, state: SyncReasonState)
   const row = (table as readonly SyncReasonRow[]).find(candidate => candidate.applies(command, state));
   if (!row) return null;
   return { code: row.code as SyncReasonCode, ...row.text(command, state) };
+}
+
+/** 进行中的动作：推送、拉取，或还在进入空间。 */
+function runningText(running: SyncCommand | null): string {
+  if (running === 'push') return tx('正在推送');
+  if (running === 'pull') return tx('正在拉取');
+  return tx('正在进入空间');
 }

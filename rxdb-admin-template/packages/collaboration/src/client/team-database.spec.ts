@@ -20,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { teamAccessScope } from '../model.js';
 import {
   openTeamDatabase,
+  retryBusy,
   TEAM_GRANTS_ADAPTER,
   teamDatabaseName,
   type TeamDatabase,
@@ -476,5 +477,24 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     const grants = grantsSession(scope, ['read', 'edit'], { subject: crypto.randomUUID() });
     await expect(open(undefined, scope, grants)).rejects.toBeInstanceOf(RxDBIdentityMismatchError);
     expect(grants.requests).toEqual([]);
+  });
+});
+
+describe('另一条连接持有写锁时重试（ADMIN-US-250）', () => {
+  it('「database is locked」时等一会儿重试，直到成功；别的错误原样抛出；一直被占用就放弃', async () => {
+    const waits: number[] = [];
+    const wait = async (ms: number) => void waits.push(ms);
+    let calls = 0;
+    const flaky = async () => {
+      calls++;
+      if (calls < 3) throw new Error('sqlite-wasm execute() failed for SQL "DROP TRIGGER": database is locked');
+      return 'switched';
+    };
+    await expect(retryBusy(flaky, wait)).resolves.toBe('switched');
+    expect(waits).toEqual([50, 100]);
+    await expect(retryBusy(() => Promise.reject(new Error('no such table')), wait)).rejects.toThrow('no such table');
+    const locked = vi.fn(() => Promise.reject(new Error('SQLITE_BUSY')));
+    await expect(retryBusy(locked, wait)).rejects.toThrow('SQLITE_BUSY');
+    expect(locked).toHaveBeenCalledTimes(8);
   });
 });

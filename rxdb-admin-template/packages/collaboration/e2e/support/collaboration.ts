@@ -65,9 +65,11 @@ export async function pushBranch(page: Page, message?: string): Promise<string> 
   await expectUnpushed(page, 0);
   return (await result.getAttribute('data-branch-head'))!;
 }
-/** 经顶栏拉取一轮并等它成功。 */
+/** 经顶栏拉取一轮并等它成功（拉取可用之后才点）。 */
 export async function pullBranch(page: Page) {
   const group = syncGroup(page);
+  // 进入空间、确定位置还在进行时拉取按「正在进入空间」停用：等它可用再点
+  await expect(group.getByTestId('sync-pull')).not.toHaveAttribute('aria-disabled', 'true', firstOpenOnNewDevice);
   const round = Number(await group.getAttribute('data-sync-round'));
   await group.getByTestId('sync-pull').click();
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1));
