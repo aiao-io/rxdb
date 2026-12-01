@@ -13,7 +13,8 @@ import { installRealtime } from '../server/realtime-fixture.js';
 import { CollaborationRepository } from '../server/repository.js';
 import { TaskLedger, type Context } from './task-ledger.js';
 import { openTeamDatabase } from './team-database.js';
-import { assetEntities, grantsSession, pgliteTeamFactory, teamIdentity } from './team-entities.testing.js';
+import { assetEntities } from './team-entities.testing.js';
+import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
 import { TeamTasks, type ExchangeDownload } from './team-tasks.js';
 import { memoryStorage } from './team.testing.js';
 

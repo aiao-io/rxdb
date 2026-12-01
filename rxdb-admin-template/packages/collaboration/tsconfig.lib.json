@@ -34,6 +34,9 @@
       "path": "../../../packages/rxdb-adapter-pglite/tsconfig.lib.json"
     },
     {
+      "path": "../../../packages/rxdb-adapter-sqlite-wasm/tsconfig.lib.json"
+    },
+    {
       "path": "../../../packages/rxdb-plugin-working-tree/tsconfig.lib.json"
     },
     {

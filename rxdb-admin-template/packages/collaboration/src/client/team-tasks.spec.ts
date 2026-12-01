@@ -12,14 +12,8 @@ import { MemoryWorkspace } from '../server/memory.testing.js';
 import { importOrder } from './import-anonymous.js';
 import { TaskLedger, type Context } from './task-ledger.js';
 import { openTeamDatabase, type TeamWorkingTree } from './team-database.js';
-import {
-  assetEntities,
-  grantsSession,
-  manifestOf,
-  pgliteTeamFactory,
-  planningEntities,
-  teamIdentity
-} from './team-entities.testing.js';
+import { assetEntities, manifestOf, planningEntities } from './team-entities.testing.js';
+import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
 import { memoryCommand, memoryDownload } from './team-server.testing.js';
 import { TeamTasks, type ExchangeDownload, type RemoteTask } from './team-tasks.js';
 import { exchangeRecordOf, memoryStorage, MemoryTeamDatabase } from './team.testing.js';

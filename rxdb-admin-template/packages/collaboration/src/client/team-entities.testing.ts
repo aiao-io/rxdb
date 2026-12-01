@@ -10,7 +10,6 @@ import {
 } from '@aiao/rxdb';
 import type { SchemaManifest } from '../model.js';
 import { parseSchemaManifest } from '../schema.js';
-export { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
 
 /**
  * 测试用的业务实体：与三端应用的资产实体定义相同（分类 → 资产 → 维护记录），清单 `collaboration-schema.json` 就是它们的

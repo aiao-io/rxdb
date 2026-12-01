@@ -1,0 +1,11 @@
+/**
+ * ADMIN-US-226 测试专用页的入口：把各项验证的页内例程挂到 `window.validation`，Playwright 的验证用例经 `page.evaluate()` 调用。
+ * 用 esbuild 打包（`scripts/build-validation-page.mjs`），只在验证项目运行时由 `scripts/browser-server.mjs` 另开端口托管。
+ */
+import { runV2 } from './v2.js';
+import { v7Check, v7Hold, v7HoldRelease, v7Prepare } from './v7.js';
+
+const validation = { runV2, v7Prepare, v7Check, v7Hold, v7HoldRelease };
+export type ValidationApi = typeof validation;
+(globalThis as unknown as { validation: ValidationApi }).validation = validation;
+document.body.dataset['ready'] = 'true';

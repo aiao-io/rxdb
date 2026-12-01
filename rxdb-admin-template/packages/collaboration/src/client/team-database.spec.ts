@@ -26,7 +26,8 @@ import {
   type TeamDatabaseFactory,
   type TeamScope
 } from './team-database.js';
-import { assetEntities, grantsSession, pgliteTeamFactory, teamIdentity } from './team-entities.testing.js';
+import { assetEntities } from './team-entities.testing.js';
+import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
 
 const scope: TeamScope = { userId: crypto.randomUUID(), teamId: 'team', appId: 'assets' };
 const identity = teamIdentity(scope);

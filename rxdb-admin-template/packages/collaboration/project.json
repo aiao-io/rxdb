@@ -39,6 +39,20 @@
         "command": "node scripts/build-edge.mjs"
       }
     },
+    "build-validation-page": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["^build"],
+      "cache": true,
+      "inputs": ["default", "^production"],
+      "outputs": ["{projectRoot}/dist/validation-page"],
+      "options": {
+        "cwd": "rxdb-admin-template/packages/collaboration",
+        "command": "node scripts/build-validation-page.mjs"
+      },
+      "metadata": {
+        "description": "ADMIN-US-226 test-only page (esbuild): opens a space database on sqlite-wasm main thread + IndexedDB for the technical validations; served only by the validation entry, never part of the three app builds"
+      }
+    },
     "serve-api": {
       "executor": "nx:run-commands",
       "options": {

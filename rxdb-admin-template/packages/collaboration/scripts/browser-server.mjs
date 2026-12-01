@@ -72,7 +72,9 @@ const stackDatabase = `rxdb-supabase-db-${stackId}`;
 const stackGateway = `rxdb-supabase-kong-${stackId}`;
 const mode = process.env['ADMIN_E2E_COMMANDS'] ?? 'node';
 if (mode !== 'node' && mode !== 'edge') throw new Error(`ADMIN_E2E_COMMANDS must be node or edge, got ${mode}`);
-const origins = [8306, 8307, 8308].map(port => `http://127.0.0.1:${port}`).join(',');
+/** ADMIN-US-226 的验证项目（`ADMIN_E2E_VALIDATION=1`）：另开 8311 托管测试专用页（`dist/validation-page`），不进三端产物。 */
+const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
+const origins = [8306, 8307, 8308, ...(validation ? [8311] : [])].map(port => `http://127.0.0.1:${port}`).join(',');
 // 产品的数据模式清单：每个测试工作区初始化时登记为第一个数据模式版本，与正式初始化相同
 const schema = parseSchemaManifest(
   JSON.parse(await readFile(path.join(root, 'rxdb-admin-template/schema/collaboration-schema.json'), 'utf8'))
@@ -234,6 +236,12 @@ try {
     });
     servers.push(server);
     await listen(server, port);
+  }
+  if (validation) {
+    const directory = path.join(root, 'rxdb-admin-template/packages/collaboration/dist/validation-page');
+    const server = createServer((request, response) => void serve(request, response, directory));
+    servers.push(server);
+    await listen(server, 8311);
   }
   console.info(`Collaboration browser fixtures ready (commands: ${mode} at ${commandBase})`);
 } catch (error) {

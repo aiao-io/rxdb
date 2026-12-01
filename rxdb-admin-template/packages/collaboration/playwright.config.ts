@@ -15,6 +15,9 @@ const deployed = process.env['ADMIN_E2E_TARGET'] === 'deployed';
 const frameworks = ['react', 'angular', 'vue'];
 /** 只在已部署目标下运行的用例文件。 */
 const deployedOnly = /deployed-(rls|otp|smoke)\.spec\.ts$/;
+/** ADMIN-US-226 的验证用例（`e2e/validation/`）：只由验证入口运行。 */
+const validationOnly = /validation\/.*\.spec\.ts$/;
+const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
 
 function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
   if (!deployed) {
@@ -29,11 +32,17 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
         gracefulShutdown: { signal: 'SIGTERM', timeout: 15000 },
         timeout: 90000
       },
-      projects: frameworks.map((name, index) => ({
-        name,
-        testIgnore: deployedOnly,
-        use: { baseURL: `http://127.0.0.1:${8306 + index}` }
-      }))
+      projects: [
+        ...frameworks.map((name, index) => ({
+          name,
+          testIgnore: [deployedOnly, validationOnly],
+          use: { baseURL: `http://127.0.0.1:${8306 + index}` }
+        })),
+        // ADMIN-US-226 的技术验证：只在验证入口（ADMIN_E2E_VALIDATION=1）下出现，打测试专用页，不计入三端比对
+        ...(validation ?
+          [{ name: 'validation', testMatch: validationOnly, use: { baseURL: 'http://127.0.0.1:8311' } }]
+        : [])
+      ]
     };
   }
   const urls = (process.env['ADMIN_E2E_WEB_URLS'] ?? '').split(',').filter(Boolean);
@@ -53,7 +62,11 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
       timeout: 60000
     },
     projects: [
-      ...frameworks.map((name, index) => ({ name, testIgnore: deployedOnly, use: { baseURL: urls[index] } })),
+      ...frameworks.map((name, index) => ({
+        name,
+        testIgnore: [deployedOnly, validationOnly],
+        use: { baseURL: urls[index] }
+      })),
       { name: 'rls', testMatch: /deployed-rls\.spec\.ts$/, use: { baseURL: urls[0] } },
       ...frameworks.map((name, index) => ({
         name: `otp-${name}`,
