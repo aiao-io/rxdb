@@ -281,6 +281,12 @@ export const collaborationEnglish: Record<string, string> = {
     'Choose “Main” in the branch chip to return to main. Unpushed changes stay on this branch; use “Save as new branch…” in the context area to continue',
   没有可推送的修改: 'There are no changes to push',
   保存修改后可推送: 'Save changes before pushing',
+  '已推送 {v0} 条记录的修改': 'Pushed changes to {v0} records',
+  已拉取: 'Pulled',
+  服务暂时不可用: 'The service is temporarily unavailable',
+  '推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次':
+    'Push did not finish: {v0}. Your changes are still on this device; you can push again',
+  '拉取没有完成：{v0}。可以再拉取一次': 'Pull did not finish: {v0}. You can pull again',
   '自定义结果（JSON 值）': 'Custom result (JSON value)',
   生成合并候选并检查: 'Create and check merge candidate',
   最终合并候选: 'Final merge candidate',

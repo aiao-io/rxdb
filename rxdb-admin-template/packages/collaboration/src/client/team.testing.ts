@@ -76,6 +76,7 @@ export class MemoryTeamDatabase implements TeamDatabase {
   grants: Permission[] | null = ['read', 'edit'];
   readonly tree: TeamWorkingTree = {
     status: async () => this.status(),
+    diff: async () => ({ entries: this.branch().entries }),
     commit: async (message, options) => this.commit(message, options),
     discard: async options => this.discard(options),
     restore: async (target, options) => this.restore(target, options),
@@ -153,6 +154,9 @@ export class MemoryTeamDatabase implements TeamDatabase {
   }
   permits(permission: Permission): boolean {
     return this.grants?.includes(permission) === true;
+  }
+  grantsStatus(): 'unknown' | 'known' {
+    return this.grants === null ? 'unknown' : 'known';
   }
   /** 像真实库一样把授权来源那边的权限读进快照，并记一笔供断言顺序。 */
   async refreshGrants() {

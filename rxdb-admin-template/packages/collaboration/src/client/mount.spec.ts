@@ -7,6 +7,7 @@ import { modal } from './elements.js';
 import { createInvitationLink } from './invitation-link.js';
 import { mountCollaboration } from './mount.js';
 import type { AuthSession } from './session.js';
+import { resetSyncWorkbenches } from './sync-workbench.js';
 import type { TeamPickerActions } from './team-picker.js';
 
 /**
@@ -205,6 +206,8 @@ beforeEach(() => {
   h.state.sharedInput = false;
 });
 afterEach(() => {
+  // 控制器由同步工作台内核持有（按接口前缀单例）：每条用例结束释放，下一条重新建
+  resetSyncWorkbenches();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -256,7 +259,13 @@ describe('挂载与卸载', () => {
     const { host, controller, dispose, editors } = setup(controller => {
       controller.user = alice;
       controller.task = { context: { taskId: 't1' }, branchId: 'task/t1', name: 'T1' };
-      controller.database = { scope: { teamId: 'a', appId: 'app' }, rxdb: {} };
+      controller.database = {
+        scope: { teamId: 'a', appId: 'app' },
+        rxdb: {},
+        onWrite: () => () => undefined,
+        grantsStatus: () => 'unknown',
+        permits: () => false
+      };
     });
     expect(controller.initialize).toHaveBeenCalledTimes(1);
     expect(editors).toHaveLength(1);
@@ -264,11 +273,13 @@ describe('挂载与卸载', () => {
     dialog.dialog.showModal();
     dispose();
     expect(editors[0].dispose).toHaveBeenCalledTimes(1);
-    expect(controller.dispose).toHaveBeenCalledTimes(1);
+    // 页面卸载只卸界面：控制器由同步工作台内核持有，不随页面释放（ADMIN-US-227）
+    expect(controller.dispose).not.toHaveBeenCalled();
     expect(dialog.dialog.isConnected).toBe(false);
     expect(host.childElementCount).toBe(0);
+    // 联网监听在内核里，页面卸载后照样跟随（顶栏同步组还要它）
     window.dispatchEvent(new window.Event('online'));
-    expect(controller.reconnect).not.toHaveBeenCalled();
+    expect(controller.reconnect).toHaveBeenCalledTimes(1);
     controller.changed();
     expect(host.childElementCount).toBe(0);
   });
@@ -403,7 +414,13 @@ describe('编辑界面的生命周期', () => {
     const { controller, editors, host } = setup(controller => {
       controller.user = alice;
       controller.task = task('t1');
-      controller.database = { scope: { teamId: 'a', appId: 'app' }, rxdb: {} };
+      controller.database = {
+        scope: { teamId: 'a', appId: 'app' },
+        rxdb: {},
+        onWrite: () => () => undefined,
+        grantsStatus: () => 'unknown',
+        permits: () => false
+      };
     });
     editors[0].reportDirty(true);
     expect(controller.unsavedInput).toBe(true);

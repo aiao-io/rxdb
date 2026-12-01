@@ -29,6 +29,7 @@ import {
   type CommitOptions,
   type CommitResult,
   type WorkingTreeBranchFromCommitRejection,
+  type WorkingTreeDiffEntry,
   type WorkingTreeDiscardOptions,
   type WorkingTreeDiscardResult,
   type WorkingTreeRestoreOptions,
@@ -210,6 +211,8 @@ export type TreeLogEntry = Pick<
 export interface TeamWorkingTree {
   /** 当前分支的工作树摘要。 */
   status(): Promise<TreeStatus>;
+  /** 当前分支工作树的全部条目（ADMIN-US-227 算 ↑N 用）；只声明协作读的字段。 */
+  diff(): Promise<{ readonly entries: readonly Pick<WorkingTreeDiffEntry, 'namespace' | 'entity' | 'entityId'>[] }>;
   /** 把工作树的全部条目提交成一个普通提交。 */
   commit(message: string, options: CommitOptions): Promise<CommitResult>;
   /** 工作树整体退回 HEAD，业务表逐行一起退回（US-320）。 */
@@ -263,6 +266,8 @@ export interface TeamDatabase {
    * 快照随库落盘，离线重开沿用上次在线取到的那份；从没在线取到过（授权未知）时一律没有。
    */
   permits(permission: Permission): boolean;
+  /** 授权快照的状态：`unknown` 是从没取到过（所有权限为否），`known` 是已取到（ADMIN-US-227 的 `useSpaceAccess()`）。 */
+  grantsStatus(): 'unknown' | 'known';
   /**
    * 重读授权快照：身份经过联网确认时问一次授权来源（打开时离线、还没连上时先连上它），快照变了三端实体列表随之重算；
    * 会话离线时什么都不做，连不上授权来源时沿用上次的快照。成员权限变化的通知到达、联网补齐时由控制器调用。
@@ -397,6 +402,7 @@ function rxdbTeamDatabase(
       };
     },
     permits: permission => rxdb.grants.snapshot.has(accessScope, permission),
+    grantsStatus: () => rxdb.grants.snapshot.status,
     async refreshGrants() {
       if (!session.online) return;
       if (!connected) {

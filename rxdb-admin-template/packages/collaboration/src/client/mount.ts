@@ -12,9 +12,10 @@ import { notificationsView } from './notifications-view.js';
 import { prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { authSession, type AuthSession } from './session.js';
+import { syncWorkbench } from './sync-workbench.js';
 import type { TaskEntry } from './task-ledger.js';
 import { taskView, type TaskPrActions } from './task-view.js';
-import { openTeamDatabase, type TeamDatabaseFactory } from './team-database.js';
+import type { TeamDatabaseFactory } from './team-database.js';
 import type { RenderTeamEditor } from './team-editor.js';
 import { openInvitationDialog, teamPicker, type TeamPickerActions } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
@@ -73,23 +74,26 @@ interface Regions {
  * 控制器拦下同步、切换与退出；会话失效引起的锁定拦不住，编辑界面随之卸载、输入丢弃，面板上说明这一点。
  * @param host 承载界面的容器元素；卸载时会清空其内容。
  * @param options 团队库工厂、编辑界面，以及接口前缀、翻译与匿名数据导入等可选项。
- * @returns 卸载函数：移除全部监听、卸载编辑界面、关闭还开着的对话框、离开实时频道、释放控制器并清空容器。
+ * @returns 卸载函数：移除全部监听、卸载编辑界面、关闭还开着的对话框并清空容器；控制器由同步工作台内核持有（ADMIN-US-227），不随界面释放。
  */
 export function mountCollaboration(host: HTMLElement, options: CollaborationOptions): () => void {
   useTranslation(options.translate);
   useLabels(options.labels);
   const apiBase = options.apiBase ?? '/collaboration-api';
   const session = options.session ?? authSession(apiBase);
-  const controller = new CollaborationController(
-    apiBase,
-    // 团队库的身份取自全局会话、主体是作用域里的用户；会话换了人时按会话失效处理（ADMIN-US-222）。
-    // 授权快照经全局会话的同一个客户端读（ADMIN-US-224）
-    scope => openTeamDatabase(options.createTeamDatabase, scope, session.databaseIdentityFor(scope.userId), session),
-    undefined,
-    session
-  );
-  // 编辑界面里还有没保存的输入时，顶栏账号菜单的「退出账号」也被拦下
-  const unguard = session.guardLogout(() => controller.ensureSaved());
+  // 控制器由应用级的同步工作台内核持有（ADMIN-US-227）：初始化、联网监听与退出拦截都在内核里，页面卸载只卸界面。
+  // 团队库的身份取自全局会话、主体是作用域里的用户；会话换了人时按会话失效处理（ADMIN-US-222），
+  // 授权快照经全局会话的同一个客户端读（ADMIN-US-224）。
+  const workbench = syncWorkbench(apiBase, () => ({
+    session,
+    createController: open => new CollaborationController(apiBase, open, undefined, session),
+    storage: window.localStorage,
+    events: window,
+    visibility: document,
+    schedule: callback => window.requestAnimationFrame(callback)
+  }));
+  workbench.registerTeamDatabaseFactory(options.createTeamDatabase);
+  const controller = workbench.controller();
   const formDrafts = new FormDrafts(host);
   host.addEventListener('input', formDrafts.remember);
   host.addEventListener('change', formDrafts.remember);
@@ -250,13 +254,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   host.addEventListener('pointerdown', press);
   document.addEventListener('pointerup', release);
   document.addEventListener('pointercancel', release);
-  const connectivity = () => {
-    controller.online = navigator.onLine;
-    controller.changed();
-    void controller.reconnect().catch(error => controller.failure(error));
-  };
-  window.addEventListener('online', connectivity);
-  window.addEventListener('offline', connectivity);
   /** 点在下拉之外即收起（团队切换、在线成员）。 */
   const closeMenus = (event: Event) => {
     for (const menu of host.querySelectorAll<HTMLDetailsElement>('details.dropdown[open]'))
@@ -475,14 +472,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   render();
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
-  void perform(() => controller.initialize());
   refreshOfflineShell();
   return () => {
     disposed = true;
-    unguard();
     unsubscribeLanguage?.();
-    window.removeEventListener('online', connectivity);
-    window.removeEventListener('offline', connectivity);
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);
     controller.removeEventListener('change', change);
@@ -497,7 +490,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     editor?.dispose();
     editor = undefined;
     closeModals();
-    controller.dispose();
     host.replaceChildren();
   };
 }
