@@ -14,8 +14,9 @@ import { FakeDesktopData, FakeRepository } from '../testing/fake-desktop-data';
 import { DesktopData, DesktopDataProblemError, seedMarkerKey } from './desktop-data';
 import { createDesktopDatabase, schemaGuardOf, tabSyncOf } from './desktop-database';
 import { ERASE_PENDING_KEY, browserEraseHost } from './desktop-erase';
+import { adapterInspector } from './desktop-sqlite';
 import { DesktopSchemaStaleError } from './schema-guard';
-import { adapterInspector, probeSchema } from './schema-probe';
+import { probeSchema } from './schema-probe';
 import { DESKTOP_SCHEMA_VERSION, SCHEMA_RECORD_KEY, SchemaProbe, runUpgrade } from './schema-version';
 import { DATA_DOMAINS, domainOf } from './seeds';
 import { SystemPreference } from './system-preference.entity';
@@ -26,7 +27,12 @@ vi.mock('./desktop-erase', async original => ({
   browserEraseHost: vi.fn()
 }));
 
-vi.mock('./schema-probe', () => ({ adapterInspector: vi.fn(), probeSchema: vi.fn() }));
+vi.mock('./schema-probe', () => ({ probeSchema: vi.fn() }));
+/* 探测面在适配器边界模块里（按需加载）：只换掉它，适配器类与类型守卫保持真实现。 */
+vi.mock('./desktop-sqlite', async importOriginal => ({
+  ...(await importOriginal<typeof import('./desktop-sqlite')>()),
+  adapterInspector: vi.fn()
+}));
 /** 升级默认走真实现；个别用例换成带迁移 SQL 的假升级，验证迁移经事务的 executor 执行。 */
 vi.mock('./schema-version', async importOriginal => {
   const actual = await importOriginal<typeof import('./schema-version')>();

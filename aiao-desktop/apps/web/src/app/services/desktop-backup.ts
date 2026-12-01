@@ -1,4 +1,3 @@
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { I18N } from '@aiao/rxdb-i18n-angular';
 import { StorageFileMeta, createOpfsStorageFilesystem } from '@aiao/rxdb-plugin-storage';
 import { PlatformLocation } from '@angular/common';
@@ -12,7 +11,7 @@ import {
   encodeDesktopBackup
 } from '../data/desktop-backup-archive';
 import { DesktopData } from '../data/desktop-data';
-import { DESKTOP_ADAPTER } from '../data/desktop-database';
+import { DESKTOP_ADAPTER, loadDesktopSqlite } from '../data/desktop-database';
 import { DATA_WRITE_LOCK } from '../data/desktop-location-guard';
 import { RESTORE_LOCK, recoverPendingRestore, restoreDesktopData } from '../data/desktop-restore';
 import { runRestoreWorker } from '../data/desktop-restore-client';
@@ -51,8 +50,11 @@ export class DesktopBackup {
   async export(): Promise<Blob> {
     return this.fs.run(async () =>
       this.data.database.storage.runExclusive(async () => {
-        const adapter = await this.data.database.getAdapter(DESKTOP_ADAPTER);
-        if (!(adapter instanceof RxDBAdapterSqlite)) throw new Error(this.t('error.backup.adapterUnavailable'));
+        const [found, { requireSqliteAdapter }] = await Promise.all([
+          this.data.database.getAdapter(DESKTOP_ADAPTER),
+          loadDesktopSqlite()
+        ]);
+        const adapter = requireSqliteAdapter(found, this.t('error.backup.adapterUnavailable'));
         const chunks: Uint8Array<ArrayBuffer>[] = [];
         let size = 0;
         await adapter.backup(

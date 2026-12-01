@@ -1,10 +1,9 @@
-import { EntityType, WorktreeTableSet, getEntityMetadata } from '@aiao/rxdb';
-import { RxDBAdapterSqlite, sqliteGetTableNameByMetadata } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { EntityType, getEntityMetadata } from '@aiao/rxdb';
 
-import { SCHEMA_RECORD_KEY, SchemaProbe } from './schema-version';
+import { SchemaProbe } from './schema-version';
 import { SystemPreference } from './system-preference.entity';
 
-/** 探测库需要的最小只读面；真实现包着 sqlite 适配器，单测里换成假的。 */
+/** 探测库需要的最小只读面；真实现包着 sqlite 适配器（`desktop-sqlite.ts` 的 `adapterInspector`），单测里换成假的。 */
 export interface SchemaInspector {
   /** 实体对应的物理表名。 */
   tableName(entity: EntityType): string;
@@ -43,44 +42,4 @@ export async function probeSchema(inspector: SchemaInspector, entities: readonly
     for (const column of expectedColumns(entity)) if (!present.has(column)) missing.push(`${table}.${column}`);
   }
   return { hasPreferenceTable: true, recordValue, missing };
-}
-
-const quote = (identifier: string): string => `"${identifier.replaceAll('"', '""')}"`;
-
-/** 包着 sqlite-wasm 适配器的真探测面：只用适配器的只读入口，不写库。 */
-export function adapterInspector(adapter: RxDBAdapterSqlite): SchemaInspector {
-  const rows = async (sql: string, bindings: (string | number)[] = []): Promise<unknown[][]> =>
-    (await adapter.internalQuery(sql, bindings)).results.flatMap(result => result.rows as unknown[][]);
-  const tableName = (entity: EntityType): string =>
-    sqliteGetTableNameByMetadata(getEntityMetadata(entity), WorktreeTableSet.MAIN);
-  const columnOf = (name: string): string => {
-    const property = getEntityMetadata(SystemPreference).propertyMap.get(name);
-    if (!property) throw new Error(`SystemPreference 缺少属性 ${name}`);
-    return property.columnName;
-  };
-  return {
-    tableName,
-    tableExists: entity => adapter.isTableExisted(entity),
-    columns: async table => (await rows('SELECT "name" FROM pragma_table_info(?)', [table])).map(row => String(row[0])),
-    readRecord: async () => {
-      const found = await rows(
-        `SELECT ${quote(columnOf('value'))} FROM ${quote(tableName(SystemPreference))} WHERE ${quote(columnOf('key'))} = ? LIMIT 1`,
-        [SCHEMA_RECORD_KEY]
-      );
-      if (found.length === 0) return undefined;
-      const raw = found[0][0];
-      if (typeof raw !== 'string') return raw;
-      /* 值列是 JSON 文本：解析失败的文本原样交给判定，由它归为「无法解析的版本记录」。 */
-      const parsed = parseJson(raw);
-      return parsed.ok ? parsed.value : raw;
-    }
-  };
-}
-
-function parseJson(text: string): { readonly ok: true; readonly value: unknown } | { readonly ok: false } {
-  try {
-    return { ok: true, value: JSON.parse(text) as unknown };
-  } catch {
-    return { ok: false };
-  }
 }

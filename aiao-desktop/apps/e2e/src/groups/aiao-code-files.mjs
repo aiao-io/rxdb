@@ -345,7 +345,10 @@ export const aiaoCodeFiles = {
       expect(await plain.evaluate(() => window.workbench.session.state.projectId)).not.toBe(originalId);
       expect(await plain.evaluate(() => Object.keys(window.workbench.session.state.files))).toEqual(['plain.txt']);
       await plain.locator('[data-tree-path="plain.txt"]').dblclick();
-      await plain.getByRole('textbox', { name: '项目源码' }).fill('saved-in-place');
+      /* 按用户的做法全选再输入：fill() 只替换 Monaco 输入区承载的当前行，原文件 `before\n` 的结尾换行会被留下。 */
+      const plainSource = plain.getByRole('textbox', { name: '项目源码' });
+      await plainSource.press('ControlOrMeta+a');
+      await plainSource.pressSequentially('saved-in-place');
       await plain.locator('[data-action="title-menu"]').click();
       await expect(plain.locator('[data-menu-id="open-recent"]')).toBeDisabled();
       await plain.locator('[data-menu-id="save"]').click();

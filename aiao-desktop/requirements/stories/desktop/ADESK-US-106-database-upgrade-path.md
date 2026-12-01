@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: ADESK-EPIC-002
 created: 2026-11-13
-updated: 2026-11-23
+updated: 2026-12-01
 tags: [desktop, sqlite, upgrade, persistence]
 dependsOn: [ADESK-US-102, ADESK-US-008]
 capabilities: []
@@ -101,3 +101,7 @@ capabilities: []
 ## 2026-11-23 主目录改名
 
 `2026112101`（`d5d9347cc`）→ `2026112301`：同一事务内把虚拟主目录原地改名为 `/Users/stevejobs`，更新最近使用、窗口布局、废纸篓原路径、未完成文件操作和 Git 工作区路径。文件内容及仓库历史保持不变。目标名已被占用时升级失败，旧库不变。`upgrade-legacy` 的 `upgradeLegacy.legacyHomeRenamed` 覆盖旧目录行改名、文件 ID 保留与终端读取正文。
+
+## 2026-12-01 界面多语言实体
+
+`2026112301`（固定生产部署 `ea491599`，主包 `main-S7IAT7SU.js`，`index.html` 的 SHA-256 前缀 `592e8383`）→ `2026112601`：新增 i18n 四表（语言偏好与目录，[ADESK-US-132](ADESK-US-132-desktop-i18n.md)），由连接补建，无字段迁移。`upgrade-previous` 以该部署的 HTTPS 地址为起点（`AIAO_DESKTOP_PREVIOUS_URL`），核对旧数据与文件正文保留、补建的表只增不减、再开不报缺表；切回起点产物时降级保护拒绝打开且不写库，换回当前构建数据完整，回滚目标的边界不变。运行记录见[验收台账](../../verification-report.md)。

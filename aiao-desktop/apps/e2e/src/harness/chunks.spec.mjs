@@ -13,6 +13,7 @@ import {
   scriptNameOf,
   scriptsDeclaring,
   seedScripts,
+  sqliteAdapterScripts,
   staticImports,
   terminalRuntimeScripts
 } from './chunks.mjs';
@@ -94,6 +95,24 @@ test('磁盘图片种子脚本包含编码器和共享插画，动态导入的�
     await writeFile(join(root, 'main.js'), 'const encode=()=>import("./encoder.js");');
     await writeFile(join(root, 'app.js'), 'import"./photo-art.js";export{b as ShelfApp};');
     assert.deepEqual([...diskImageSeedScripts(root)].sort(), ['encoder.js', 'photo-art.js']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('sqlite 适配器边界按保留的导出名定位，含它的静态依赖；只引用属性名的调用方不算', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'sqlite-adapter-chunks-spec-'));
+  try {
+    await writeFile(
+      join(root, 'boundary.js'),
+      'import"./sqlite-core.js";class J{}export{J as DesktopSqliteAdapter,P as adapterInspector};'
+    );
+    await writeFile(join(root, 'sqlite-core.js'), 'export{q as r};');
+    await writeFile(
+      join(root, 'main.js'),
+      'const open=async()=>{const{DesktopSqliteAdapter:a}=await import("./boundary.js");return a;};'
+    );
+    assert.deepEqual([...sqliteAdapterScripts(root)].sort(), ['boundary.js', 'sqlite-core.js']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

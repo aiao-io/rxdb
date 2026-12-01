@@ -34,8 +34,8 @@ import {
 } from '@angular/core';
 
 import { EmptyTrashDialog } from '../../components/empty-trash-dialog';
-import { showInfoPanel } from '../../components/overlays/info-panel';
-import { showQuickLook } from '../../components/overlays/quick-look';
+import { showInfoPanel } from '../../components/overlays/info-panel-launcher';
+import { showQuickLook } from '../../components/overlays/quick-look-launcher';
 import { Preferences } from '../../data/preferences';
 import { isAliasNode } from '../../disk/alias';
 import { formatSize, isPackageName } from '../../disk/disk-kinds';

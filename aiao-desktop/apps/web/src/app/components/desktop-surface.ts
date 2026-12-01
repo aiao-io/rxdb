@@ -40,12 +40,13 @@ import { PopoverService } from '../services/popover';
 import { Session } from '../services/session';
 import { Toast } from '../services/toast';
 import { WindowManager } from '../services/window-manager';
+import { diskKindLabel } from '../shared/disk-kind-label';
 import { FileDrop } from '../shared/file-drop';
 import { FileThumbnail } from '../shared/file-thumbnail';
 import { clamp } from '../shared/format';
 import { Icon } from '../shared/icon';
-import { showInfoPanel } from './overlays/info-panel';
-import { diskKindLabel, showQuickLook } from './overlays/quick-look';
+import { showInfoPanel } from './overlays/info-panel-launcher';
+import { showQuickLook } from './overlays/quick-look-launcher';
 import { CalendarWidget, StocksWidget, WeatherWidget } from './widgets/widgets';
 
 /** 网格到屏幕右边缘与顶缘的留白；列宽行高由「Show View Options」换算（gridMetrics）。 */

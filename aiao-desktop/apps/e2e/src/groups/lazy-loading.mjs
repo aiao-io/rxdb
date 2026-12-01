@@ -7,6 +7,7 @@ import {
   scriptNameOf,
   scriptsDeclaring,
   seedScripts,
+  sqliteAdapterScripts,
   terminalRuntimeScripts
 } from '../harness/chunks.mjs';
 import { surgery, tableCounts } from '../harness/database.mjs';
@@ -77,7 +78,10 @@ const OPTIONAL_COMPONENTS = [
   'app-boot-screen',
   'app-lock-screen',
   'app-data-problem',
-  'app-file-panel'
+  'app-file-panel',
+  /* Quick Look 与「显示简介」面板按需加载（ADESK-US-132 AC15），首屏不下载。 */
+  'app-quick-look',
+  'app-info-panel'
 ];
 
 const REMOTE_ENTRY = 'https://vscode.aiao.io/';
@@ -139,10 +143,13 @@ export const lazyLoading = {
     const chunkOf = selector => scriptsDeclaring(components, selector);
     const seedChunkOf = domain => scriptsDeclaring(seeds, domain);
     const diskImageChunks = [...diskImageSeedScripts(distRoot)].filter(name => lazy.has(name));
+    /* sqlite 适配器边界在开机连库时按需下载（ADESK-US-132 AC15），不在首屏静态闭包里：属于壳层。 */
+    const sqliteChunks = [...sqliteAdapterScripts(distRoot)].filter(name => lazy.has(name));
     /* 中英目录随首屏下载（zh 目录是懒加载 chunk，注册前先预热）：目录属于壳层，不算应用按需项。 */
     const shellSeedChunks = new Set([
       ...SHELL_DOMAINS.flatMap(seedChunkOf),
       ...diskImageChunks,
+      ...sqliteChunks,
       ...zhCatalogChunks(distRoot)
     ]);
     const terminalRuntime = terminalRuntimeScripts(distRoot);
@@ -205,6 +212,8 @@ export const lazyLoading = {
     const startup = scriptsSince(mark);
     lazyLoading.startupLoadsOnlyShellScripts =
       startup.length > 0 &&
+      sqliteChunks.length > 0 &&
+      sqliteChunks.every(name => startup.includes(name)) &&
       OPTIONAL_COMPONENTS.every(selector => chunkOf(selector).length === 1 && lazy.has(chunkOf(selector)[0])) &&
       !startup.some(name =>
         [...OPTIONAL_COMPONENTS.flatMap(chunkOf), ...notificationWidgets, ...forbiddenFor(null)].includes(name)

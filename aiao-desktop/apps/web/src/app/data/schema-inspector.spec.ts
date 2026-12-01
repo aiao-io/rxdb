@@ -3,7 +3,7 @@ import { RxDBAdapterSqlite, sqliteGetTableNameByMetadata } from '@aiao/rxdb-adap
 import { describe, expect, it, vi } from 'vitest';
 
 import { DesktopFile } from '../disk/desktop-file.entity';
-import { adapterInspector } from './schema-probe';
+import { adapterInspector } from './desktop-sqlite';
 import { SCHEMA_RECORD_KEY } from './schema-version';
 import { SystemPreference } from './system-preference.entity';
 

@@ -33,9 +33,10 @@ owner: jimmy
 - [x] Font Book 字体族搜索、空结果、清空恢复和详情联动完成本地正式构建自动验收（[ADESK-US-126](../stories/desktop/ADESK-US-126-fontbook-search.md)）。
 - [x] Settings 分区搜索、空结果、清空恢复和面板联动完成本地正式构建自动验收（[ADESK-US-127](../stories/desktop/ADESK-US-127-settings-search.md)）。
 - [x] Finder 文件/文件夹拖动操作、虚拟列表、分栏列宽调整和 Finder Share 本地草稿完成本地正式构建自动验收（[ADESK-US-129](../stories/desktop/ADESK-US-129-finder-parity-and-mail.md)）。
-- [ ] 浏览器关闭后再次进入时恢复最近活跃工作区的窗口应用，并处理标签页竞争与失败恢复（[ADESK-US-128](../stories/desktop/ADESK-US-128-browser-session-restore.md)）。
+- [x] 浏览器关闭后再次进入时恢复最近活跃工作区的窗口应用，并处理标签页竞争与失败恢复（[ADESK-US-128](../stories/desktop/ADESK-US-128-browser-session-restore.md)）。
 - [x] 桌面启动与首次交互按实际需要加载（[ADESK-US-130](../stories/desktop/ADESK-US-130-desktop-on-demand.md)）。
-- [ ] 界面语言跟随系统（中英双语）并可在「语言与地区」分区切换（[ADESK-US-132](../stories/desktop/ADESK-US-132-desktop-i18n.md)）。
+- [x] 界面语言跟随系统（中英双语）并可在「语言与地区」分区切换（[ADESK-US-132](../stories/desktop/ADESK-US-132-desktop-i18n.md)）。
+- [x] 「显示简介」面板与按扩展名设置的默认打开方式；html 交给内置 Safari 沙盒渲染，Preview 按页渲染 PDF（[ADESK-US-212](../stories/desktop/ADESK-US-212-file-info-and-open-with.md)）。
 
 当前未勾选项包含已经实现、等待验收或依赖关闭的故事，具体保留项见状态总览。
 

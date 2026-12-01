@@ -1,11 +1,11 @@
 ---
 id: ADESK-US-132
 title: 界面多语言（跟随系统 + 语言与地区切换）
-status: In Progress
+status: Done
 priority: Medium
 epic: ADESK-EPIC-002
 created: 2026-11-24
-updated: 2026-11-26
+updated: 2026-12-01
 tags: [i18n, settings, shell]
 dependsOn: []
 capabilities: [rxdb:US-911]
@@ -54,8 +54,8 @@ capabilities: [rxdb:US-911]
 | 阶段 | 交付                                                               | 状态 |
 | ---- | ------------------------------------------------------------------ | ---- |
 | 1    | 框架接线 + 外壳/设置面目录化 + 语言与地区分区 + e2e 钉语言与语言组 | ✅   |
-| 2    | 30 个内置应用与错误消息目录化、应用显示名、格式化接线              | ⚠️   |
-| 3    | 旧库升级账本、构建体积自查、verify 全绿与发布                      | ⚠️   |
+| 2    | 30 个内置应用与错误消息目录化、应用显示名、格式化接线              | ✅   |
+| 3    | 旧库升级账本、构建体积自查、verify 全绿与发布                      | ✅   |
 
 ## 验收标准
 
@@ -86,15 +86,15 @@ capabilities: [rxdb:US-911]
 
 | #   | 前置条件           | 操作                                         | 预期结果                                                           | 状态 |
 | --- | ------------------ | -------------------------------------------- | ------------------------------------------------------------------ | ---- |
-| 14  | 阶段 1 完成        | 用旧构建建库、带数据升级到含 i18n 实体的构建 | i18n 四表由连接补建，旧数据保留，schema 指纹快照更新，回滚目标不变 | ⬜   |
+| 14  | 阶段 1 完成        | 用旧构建建库、带数据升级到含 i18n 实体的构建 | i18n 四表由连接补建，旧数据保留，schema 指纹快照更新，回滚目标不变 | ✅   |
 | 15  | 阶段 2 完成        | 正式构建后测量 initial 体积                  | initial ≤ 1.3mb 警告线                                             | ✅   |
-| 16  | 全部 AC 有同层证据 | `pnpm nx run aiao-desktop:verify`            | 全绿（含 requirements-check 认可本故事）                           | ⚠️   |
+| 16  | 全部 AC 有同层证据 | `pnpm nx run aiao-desktop:verify`            | 全绿（含 requirements-check 认可本故事）                           | ✅   |
 
-AC13 待接：`shared/format.ts` 的 DAYS/MONS3 英文星期/月份与日期拼接（菜单栏时钟、日历小组件、锁屏日期、FaceTime 通话记录、照片分组标题等显示点）；zh 下星期与日期仍为英文格式。AC15 实测：initial 原始字节 1.43 MB / gzip 465 KB——高于 1.3 MB 警告线（改动前已越线，存量问题）；zh 目录已拆为懒加载 chunk（否则会到 1.59 MB 超 1.5 MB 硬限），进一步压体积与发布由阶段 3 收口。AC16 见 verify 运行记录。
+AC13 已接：菜单栏时钟、锁屏日期与时间、Dock 日历角标、桌面小组件、Clock、Finder 日期与 FaceTime 相对时间走 `i18n.formatDate` / `formatRelativeTime`（Intl），日历快速添加的 `parseDate` 认中文数字月份与当前语言的月份名。AC15 的口径是 Angular `initial` 预算（脚本静态闭包加全局样式的原始字节，1.3 MB = 1,300,000 B）：目录化后一度到 1.49 MB，收口办法见技术笔记「首屏体积」；余量很小，之后往首屏加代码要同时挪出等量。阶段 3 的「发布」：线上生产已是含 i18n 的构建（schema `2026112601`），AC15 的体积收口随下一次发布上线。带日期的测量与运行记录见[验收台账](../../verification-report.md)。
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：AC1 见 `desktop-i18n.spec.ts` 与 `settings-data.spec.ts`；AC2-6 见 `apps/e2e/src/groups/language.mjs`（正式构建冒烟全绿）与 `settings-workflow.mjs`；AC7 见 verify 全量冒烟（含 settings-workflow 与全部既有英文断言）；AC8-9 见 shell-interaction/a11y/dock 组（en 原文案零扰动回归）与 language 组 shellLocalized（Apple 菜单与锁屏 zh）；data-problem 参数消息由 data-problem.spec 经真实目录覆盖，目录 key 成对性由 desktop-i18n.spec 门禁；AC10-12 见 `desktop-i18n-coverage.spec.ts`（源码每个 t() 用到的 key 必须同时存在中英目录）、各应用 spec 经英文目录零扰动回归（`testing/fake-i18n.ts` 委托随包 en 目录）、AC12 另由 `services/desktop-app-name.spec.ts`（appDisplayName 按 nameKey 取显示名、无 nameKey 品牌名回退）覆盖，应用冒烟组与 language 组的 en/zh 运行见各次提交的冒烟记录；AC13-16 见验收台账。带日期的运行记录见 PR 描述与各次提交。桌面行为的证据是正式构建上的浏览器冒烟。
+验收证据：AC1 见 `desktop-i18n.spec.ts` 与 `settings-data.spec.ts`；AC2-6 见 `apps/e2e/src/groups/language.mjs`（正式构建冒烟全绿）与 `settings-workflow.mjs`；AC7 见 verify 全量冒烟（含 settings-workflow 与全部既有英文断言）；AC8-9 见 shell-interaction/a11y/dock 组（en 原文案零扰动回归）与 language 组 shellLocalized（Apple 菜单与锁屏 zh）；data-problem 参数消息由 data-problem.spec 经真实目录覆盖，目录 key 成对性由 desktop-i18n.spec 门禁；AC10-12 见 `desktop-i18n-coverage.spec.ts`（源码每个 t() 用到的 key 必须同时存在中英目录）、各应用 spec 经英文目录零扰动回归（`testing/fake-i18n.ts` 委托随包 en 目录）、AC12 另由 `services/desktop-app-name.spec.ts`（appDisplayName 按 nameKey 取显示名、无 nameKey 品牌名回退）覆盖，应用冒烟组与 language 组的 en/zh 运行见各次提交的冒烟记录；AC13 见 language 组 formatsLocalized（zh 下锁屏日期与菜单栏时钟按区域格式）与 `calendar-input.spec.ts`（中文数字年月日的快速添加输入）；AC14 见 `apps/e2e/src/groups/upgrade-previous.mjs`（以具备降级保护、早于 i18n 的固定生产部署为起点：补建的表只增不减、再开不报缺表、切回起点被降级保护拒写且不写库、切回当前数据完整）与 `schema-fingerprint.spec.ts`（快照随 `2026112601` 更新），升级起点登记见 [ADESK-US-106](ADESK-US-106-database-upgrade-path.md)；AC15 见 `pnpm nx run aiao-desktop-web:build` 的预算输出与 `aiao-desktop-e2e:compare-initial`，lazy-loading 组 `startupLoadsOnlyShellScripts` 守住适配器边界按需加载、Quick Look 与「显示简介」面板不进首屏；AC16 见 `pnpm nx run aiao-desktop:verify --skip-nx-cache`。带日期的运行记录见[验收台账](../../verification-report.md)、PR 描述与各次提交。桌面行为的证据是正式构建上的浏览器冒烟。
 
 ## 技术笔记
 
@@ -105,6 +105,7 @@ AC13 待接：`shared/format.ts` 的 DAYS/MONS3 英文星期/月份与日期拼�
 - **语言与地区分区**：`SETTINGS_GROUPS` 新增 `language-region` 分区（general 之后），面板 `panes/language-region-pane.ts`；`effectiveLanguageOf(locale)` 把 zh* 归一为 zh-Hans、其余归 en；语言列表固定 English / 简体中文，点击 `setLocale`。
 - **zh 术语规范**：以 Apple 官方简体中文界面译名为准——访达 Finder、系统设置 System Settings、聚焦 Spotlight、启动台 Launchpad、废纸篓 Trash、程序坞 Dock、墙纸 Wallpaper、通用 General、外观 Appearance、显示器 Displays、声音 Sound、电池 Battery、通知 Notifications、隐私与安全性 Privacy & Security、语言与地区 Language & Region、关于本机 About This Mac、储存空间 Storage、隔空投送与接力 AirDrop & Handoff、登录项与扩展 Login Items & Extensions、日期与时间 Date & Time、共享 Sharing、时间机器 Time Machine、首选语言 Preferred Languages、首选 Primary。
 - **已知例外**：I18nSettings 首建写发生在桌面写前守卫启用之前，是启动期写守卫的一处已知例外（守卫只拦业务写）。
+- **首屏体积（AC15）**：sqlite-wasm 适配器连同 sqlite-core 只经 `data/desktop-sqlite.ts` 进入桌面，其他模块一律经 `loadDesktopSqlite()`（`desktop-database.ts`）取用——第一次连库时下载、之后复用同一个 Promise、下载失败下次重试；适配器工厂把它与 OPFS 探测并行。Quick Look 与「显示简介」面板经弹出层的组件加载器按需下载（`quick-look-launcher.ts`、`info-panel-launcher.ts`），`diskKindLabel` 直接取自 `shared/disk-kind-label.ts`，不再经 Quick Look 模块转手。别处要用适配器的值（类、函数）时加进边界模块，不要从包里静态导入，否则适配器回到首屏。
 
 ## 实现文件
 
@@ -115,6 +116,8 @@ AC13 待接：`shared/format.ts` 的 DAYS/MONS3 英文星期/月份与日期拼�
 - `aiao-desktop/apps/web/src/app/testing/fake-i18n.ts` — 单测英文目录运行时（en 逐字基线，既有断言零扰动）
 - `aiao-desktop/apps/web/src/app/apps/*`、`components/*`、`services/*` — 各应用文案与面向用户错误消息目录化（AC10-11）
 - `aiao-desktop/apps/e2e/src/harness/session.mjs`、`src/groups/language.mjs` — e2e 钉语言与语言组
+- `aiao-desktop/apps/web/src/app/data/desktop-sqlite.ts`、`desktop-database.ts`（`loadDesktopSqlite`）、`components/overlays/quick-look-launcher.ts`、`info-panel-launcher.ts` — 首屏体积收口（AC15）
+- `aiao-desktop/apps/e2e/src/groups/upgrade-previous.mjs`、`groups/lazy-loading.mjs`、`harness/chunks.mjs`（`sqliteAdapterScripts`） — 旧库升级与按需加载边界的验收（AC14、AC15）
 
 ## References
 

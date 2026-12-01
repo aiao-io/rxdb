@@ -8,6 +8,17 @@ import { traced } from '../harness/host-calls.mjs';
 const expect = playwrightExpect.configure({ timeout: 15_000 });
 const TABLE = 'desktop$calendar_event';
 
+/**
+ * 当月某一天的 `YYYY-MM-DD`：日历打开时显示当月，事件要落在当月才看得见。写死某月的日期在月份变了之后会找不到事件
+ * （2026-12-01 起写死的 2026-11-17 就失效过）；每个月都有 17、18 日。
+ */
+function dayOfThisMonth(day) {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+const EVENT_DATE = dayOfThisMonth(17);
+const NEXT_DATE = dayOfThisMonth(18);
+
 export const calendarDrafts = {
   name: 'calendar-drafts',
   description: '日历严格输入、失败草稿、关闭等待、并发冲突与副本恢复',
@@ -53,7 +64,7 @@ export const calendarDrafts = {
     await panel().getByRole('button', { name: 'Add', exact: true }).click();
     await expect(panel().getByRole('alert')).toContainText('valid date');
     await expect(field('Date')).toHaveValue('2026-02-30');
-    await field('Date').fill('2026-11-17');
+    await field('Date').fill(EVENT_DATE);
     await expect(panel().getByRole('alert')).toContainText('valid start time');
     await field('Start time').fill('9:00 AM');
     await expect(panel().getByRole('alert')).toContainText('valid end time');
@@ -63,7 +74,7 @@ export const calendarDrafts = {
     result.invalidInputIsRejected = true;
 
     await newEvent('failed-calendar');
-    await field('Date').fill('2026-11-17');
+    await field('Date').fill(EVENT_DATE);
     await field('Start time').fill('9:00 AM');
     await field('End time').fill('10:00 AM');
     await field('Location').fill('Room 3');
@@ -112,7 +123,7 @@ export const calendarDrafts = {
     result.retryCreatesOneEvent = true;
 
     await newEvent('pending-calendar');
-    await field('Date').fill('2026-11-17');
+    await field('Date').fill(EVENT_DATE);
     await field('Start time').fill('11:00 AM');
     await field('End time').fill('12:00 PM');
     await page.evaluate(
@@ -202,7 +213,7 @@ export const calendarDrafts = {
     await page.keyboard.press('Enter');
     await expect(panel()).toBeVisible();
     await field('Event title').fill('keyboard-calendar');
-    await field('Date').fill('2026-11-18');
+    await field('Date').fill(NEXT_DATE);
     await field('Start time').fill('2:00 PM');
     await field('End time').fill('3:15 PM');
     await page.keyboard.press('Enter');

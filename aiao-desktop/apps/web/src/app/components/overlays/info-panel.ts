@@ -5,41 +5,11 @@ import { extensionOf } from '../../disk/disk-kinds';
 import { parentOf } from '../../disk/disk-path';
 import { FileOpener } from '../../services/file-opener';
 import { FsNode } from '../../services/file-system';
-import { PopoverCloseReason, PopoverService, RETURNS_FOCUS } from '../../services/popover';
+import { PopoverService } from '../../services/popover';
 import { Toast } from '../../services/toast';
+import { diskKindLabel } from '../../shared/disk-kind-label';
 import { finderDate } from '../../shared/format';
 import { Icon } from '../../shared/icon';
-import { diskKindLabel } from './quick-look';
-
-/**
- * 打开「显示简介」面板；没有给坐标时放在窗口中央偏上。
- * 键盘打开的（菜单栏 ⌘I、条目上按菜单键选 Get Info）焦点进入面板，关闭时回到打开前聚焦的元素。
- */
-export function showInfoPanel(
-  popover: PopoverService,
-  node: FsNode,
-  point?: Readonly<{ x: number; y: number }>,
-  keyboard = false
-): void {
-  const anchor = keyboard && document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  popover.openComponent(
-    InfoPanel,
-    {
-      x: point?.x ?? Math.max(8, Math.round(innerWidth / 2 - 170)),
-      y: point?.y ?? Math.round(innerHeight / 2.6),
-      origin: 'top left',
-      ...(keyboard ?
-        {
-          focus: true,
-          onClose: (reason: PopoverCloseReason) => {
-            if (RETURNS_FOCUS.has(reason)) anchor?.focus();
-          }
-        }
-      : {})
-    },
-    { node }
-  );
-}
 
 /**
  * 「显示简介」面板（ADESK-US-212）：名称、种类、大小、所在位置与修改时间，

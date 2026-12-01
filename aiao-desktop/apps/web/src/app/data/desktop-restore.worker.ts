@@ -5,10 +5,11 @@ import { DesktopFile } from '../disk/desktop-file.entity';
 import { MAX_DESKTOP_BACKUP_BYTES, decodeDesktopBackup } from './desktop-backup-archive';
 import { dataLocation, requireRestoreGeneration } from './desktop-data-location';
 import { DESKTOP_ADAPTER, createDesktopDatabase } from './desktop-database';
+import { adapterInspector } from './desktop-sqlite';
 import { assertCompletedDiskState, auditDesktopStorage } from './desktop-storage-audit';
 import { collectDesktopBodies, matchDesktopBodies, writeDesktopBodies } from './desktop-storage-io';
 import { DESKTOP_ENTITIES } from './entities';
-import { adapterInspector, probeSchema } from './schema-probe';
+import { probeSchema } from './schema-probe';
 import { DESKTOP_SCHEMA_VERSION, planSchema } from './schema-version';
 import { SystemPreference } from './system-preference.entity';
 

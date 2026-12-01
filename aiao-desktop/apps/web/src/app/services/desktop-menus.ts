@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ApplicationRegistry } from './application-registry';
 
 import { FinderClipboard } from '../apps/finder/finder-clipboard';
-import { showInfoPanel } from '../components/overlays/info-panel';
+import { showInfoPanel } from '../components/overlays/info-panel-launcher';
 import { DESKTOP, finderPathOf } from '../disk/disk-path';
 import { DesktopAppDefinition, DesktopAppId } from './desktop-apps';
 import { DesktopItems } from './desktop-items';

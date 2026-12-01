@@ -37,9 +37,9 @@ import {
 } from '../../services/spotlight-queries';
 import { ThemeService } from '../../services/theme';
 import { WindowManager } from '../../services/window-manager';
+import { diskKindLabel } from '../../shared/disk-kind-label';
 import { clamp } from '../../shared/format';
 import { Icon } from '../../shared/icon';
-import { diskKindLabel } from './quick-look';
 
 interface SpotlightHit {
   readonly name: string;

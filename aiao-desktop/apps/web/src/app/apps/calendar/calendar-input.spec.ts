@@ -30,6 +30,20 @@ describe('严格日期与时间输入', () => {
   ])('有效日期按本地年月日解析：%s', (value, expected) => {
     expect(parseDate(String(value))).toEqual(expected);
   });
+  /* ADESK-US-132 AC13：zh 界面的日历快速添加认中文数字年月日。 */
+  it.each([
+    ['2026年11月17日', [2026, 10, 17]],
+    ['2026 年 11 月 17 日', [2026, 10, 17]],
+    ['2028年2月29日', [2028, 1, 29]]
+  ])('中文数字年月日按本地年月日解析：%s', (value, expected) => {
+    expect(parseDate(String(value), 'zh-Hans')).toEqual(expected);
+  });
+  it('中文只写月日时取今年', () => {
+    expect(parseDate('11月17日', 'zh-Hans')).toEqual([new Date().getFullYear(), 10, 17]);
+  });
+  it.each(['2026年2月30日', '2026年13月1日', '11月', '十一月十七日'])('无效的中文日期不回退：%s', value => {
+    expect(parseDate(value, 'zh-Hans')).toBeNull();
+  });
   it.each(['24:00', '9:60', '13pm', '0am', '9m', '', 'later', '9:3'])('无效时间不回退：%s', value => {
     expect(parseClock(value)).toBeNull();
   });

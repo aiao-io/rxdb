@@ -1,11 +1,11 @@
 ---
 id: ADESK-US-212
 title: 文件简介与打开方式
-status: In Progress
+status: Done
 priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-24
-updated: 2026-11-24
+updated: 2026-12-01
 tags: [desktop, files, finder, safari, preview]
 dependsOn: [ADESK-US-110, ADESK-US-130]
 capabilities: []
@@ -38,34 +38,32 @@ capabilities: []
 
 | #   | 前置条件                          | 操作                                   | 预期结果                                                                                | 状态 |
 | --- | --------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------- | ---- |
-| 1   | Finder 或桌面有文件/文件夹        | 右键 Get Info 或按 ⌘I（菜单栏）        | 面板显示名称、图标、种类、大小（文件）、所在位置与修改时间；Esc 或点外部关闭            | ⬜   |
-| 2   | Finder 前台、未选中条目           | 菜单栏 ⌘I                              | 显示当前文件夹的简介，无「打开方式」区                                                  | ⬜   |
-| 3   | 虚拟磁盘有 .html 文件             | 双击打开；右键 Open With… 选 TextEdit  | 双击用 Safari 渲染文件内容（沙盒 iframe，脚本可运行）；Open With 选 TextEdit 用文本打开 | ⬜   |
-| 4   | 简介面板打开一个 .html 文件       | Open with 选 TextEdit 后点 Change All… | 之后双击其他 html 与刷新后都用 TextEdit 打开，Safari 仍是可选候选                       | ⬜   |
-| 5   | Finder 选中文件                   | Open With… 勾选 Always Open With       | 所选应用成为该类文件的默认打开方式，双击、聚焦搜索与终端 `open` 一致生效                | ⬜   |
-| 6   | 虚拟磁盘有内置指南 PDF 与真实 PDF | 双击打开                               | Preview 按页渲染版式，逐页导航可用；分享/打印可用提取的文本                             | ⬜   |
-| 7   | 未知扩展名、文件夹、.app 包       | 右键菜单与简介                         | 行为与 US-110 一致：未知类型提示打不开，文件夹与程序包无打开方式区                      | ⬜   |
-| 8   | 新面板与对话框                    | 纯键盘操作与 Esc                       | 焦点进入并约束于面板，关闭回原条目，axe 无违规                                          | ⬜   |
+| 1   | Finder 或桌面有文件/文件夹        | 右键 Get Info 或按 ⌘I（菜单栏）        | 面板显示名称、图标、种类、大小（文件）、所在位置与修改时间；Esc 或点外部关闭            | ✅   |
+| 2   | Finder 前台、未选中条目           | 菜单栏 ⌘I                              | 显示当前文件夹的简介，无「打开方式」区                                                  | ✅   |
+| 3   | 虚拟磁盘有 .html 文件             | 双击打开；右键 Open With… 选 TextEdit  | 双击用 Safari 渲染文件内容（沙盒 iframe，脚本可运行）；Open With 选 TextEdit 用文本打开 | ✅   |
+| 4   | 简介面板打开一个 .html 文件       | Open with 选 TextEdit 后点 Change All… | 之后双击其他 html 与刷新后都用 TextEdit 打开，Safari 仍是可选候选                       | ✅   |
+| 5   | Finder 选中文件                   | Open With… 勾选 Always Open With       | 所选应用成为该类文件的默认打开方式，双击、聚焦搜索与终端 `open` 一致生效                | ✅   |
+| 6   | 虚拟磁盘有内置指南 PDF 与真实 PDF | 双击打开                               | Preview 按页渲染版式，逐页导航可用；分享/打印可用提取的文本                             | ✅   |
+| 7   | 未知扩展名、文件夹、.app 包       | 右键菜单与简介                         | 行为与 US-110 一致：未知类型提示打不开，文件夹与程序包无打开方式区                      | ✅   |
+| 8   | 新面板与对话框                    | 纯键盘操作与 Esc                       | 焦点进入并约束于面板，关闭回原条目，axe 无违规                                          | ✅   |
 
 ## 验收证据
 
-`2026-11-24`，012-web-desktop-product 分支，Node 26.12.0 / headless Chromium，门禁 `pnpm nx run aiao-desktop:verify --skip-nx-cache`，检查组 `node apps/e2e/src/smoke.mjs --group=file-management`。
+桌面行为的证据是正式构建上的浏览器冒烟：`node apps/e2e/src/smoke.mjs --group=file-management --parallel=1`（在 `aiao-desktop/` 下；完整门禁 `pnpm nx run aiao-desktop:verify --skip-nx-cache`）。带日期的运行记录见[验收台账](../../verification-report.md)。
 
-- AC1/AC8：`fileManagement.getInfoShowsPanel`——⌘I 打开 renamed.txt 的简介面板，显示名称、种类、大小、位置与修改时间，打开方式下拉默认应用正确；面板 axe 扫描无违规；Esc 关闭。键盘打开的面板焦点进入面板内部（showInfoPanel 的 focus + 关闭回焦点到条目）。
-- AC2：同一检查里清空选择后 ⌘I 显示 Desktop 文件夹的简介，无打开方式区。
-- AC3：`fileManagement.safariOpensHtml`——双击 index.html 用内置 Safari 渲染（沙盒框 `sandbox="allow-scripts"`，框内 origin 为 `null`、够不到 parent，两道断言守护隔离边界）；Open With 选 TextEdit 用文本打开（沿用 US-110 的 `openWithOpensSelectedFile`）。
-- AC4：`fileManagement.openWithAlwaysSetsDefault`（勾选 Always Open With 后刷新仍生效）与 `fileManagement.getInfoChangeAllSetsDefault`（Change All… 改回 Safari 后双击回 Safari）。
-- AC5：终端与聚焦搜索共用 FileOpener 契约由 `file-opener.spec.ts` 覆盖（关联查询、默认优先序、html 默认、setDefaultApp 校验、openApp 白名单、打不开的文件不进 Recents、空关联用模块级常量避免连锁重算）。
-- AC6：`fileManagement.previewRendersPdf`——内置指南 PDF 与导入的真实压缩 PDF（FlateDecode）按页渲染、翻页导航可用；`pdf-viewer.spec.ts` 在 Node 侧验证文本提取与分页。
-- AC7：未知类型、文件夹与程序包的行为回归由 `file-opener.spec.ts` 与 file-management 组既有检查覆盖。
-- 门禁：aiao-desktop-web 全量单测、typecheck、lint 与 `requirements-check`（48/54 已交付）通过。
-
-补充（Open With 子菜单与竞态修复后）：`fileManagement.openWithSubmenuOpensApp` 覆盖子菜单直选；侧栏与条目的 cdk-drag 拖拽污染（开窗动画期间真实按下越过拖动阈值）由合成 click/dblclick 消除，closeWin 等窗口移除再刷新，下拉选择由 linkedSignal 的 computation 保留（不受无关偏好写入重算覆盖）。file-management 冒烟整组曾完整通过（80.6s，全部检查含 axe）；剩余偶发时序抖动在本机多会话并发环境下出现，以 CI e2e lane 的干净 runner 结果为准。
+- AC1：`fileManagement.getInfoShowsPanel`——Finder 条目右键 Get Info 与菜单栏 ⌘I 打开面板，图标、名称、种类、大小、位置与修改时间都在；Esc 关闭，点面板外面（弹出层遮罩）也关闭。
+- AC2：同一检查里清空选择后 ⌘I 显示当前文件夹（Desktop）的简介，没有打开方式区。
+- AC3：`fileManagement.safariOpensHtml`——双击 index.html 用内置 Safari 在沙盒框（`sandbox="allow-scripts"`）里渲染，框内 origin 为 `null`、够不到 parent；`fileManagement.openWithSubmenuOpensApp`——Open With 子菜单直选 TextEdit 用文本打开。
+- AC4：`fileManagement.getInfoChangeAllSetsDefault`（简介面板 Change All… 改默认应用后双击生效，Safari 仍是候选）与 `fileManagement.openWithAlwaysSetsDefault`（关联刷新后仍生效）。
+- AC5：`fileManagement.openWithAlwaysSetsDefault`——勾选 Always Open With 选 TextEdit 后，双击另一个 html、刷新后再双击、聚焦搜索选中 index.html、终端 `open ~/Desktop/Projects/desktop-web/index.html` 都用 TextEdit 打开；FileOpener 的分派契约另由 `file-opener.spec.ts` 覆盖（关联查询、默认优先序、html 默认、setDefaultApp 校验、openApp 白名单、打不开的文件不进 Recents）。
+- AC6：`fileManagement.previewRendersPdf`——内置指南 PDF 与导入的真实压缩 PDF（FlateDecode）按页渲染、显示页码导航；`pdf-viewer.spec.ts` 在 Node 侧验证文本提取与分页。
+- AC7：未知类型、文件夹与程序包的行为由 `file-opener.spec.ts` 与 file-management 组既有检查（`openWithOpensSelectedFile` 等）覆盖。
+- AC8：`fileManagement.getInfoShowsPanel`——键盘打开的面板焦点进入面板，Tab / Shift+Tab 在面板内循环不漏出，Esc 关闭后焦点回到原条目；面板 axe 扫描无违规。Open With… 对话框的键盘路径沿用 US-110 的检查。
 
 ## 实现文件
 
 - `aiao-desktop/apps/web/src/app/services/file-opener.ts`（关联、候选与分派）
-- `aiao-desktop/apps/web/src/app/components/overlays/info-panel.ts`（显示简介面板）
+- `aiao-desktop/apps/web/src/app/components/overlays/info-panel.ts`（显示简介面板）、`info-panel-launcher.ts`（按需加载的打开入口）
 - `aiao-desktop/apps/web/src/app/apps/finder/finder.ts`、`file-operation-dialog.ts`（入口与 Always Open With）
 - `aiao-desktop/apps/web/src/app/components/desktop-surface.ts`、`services/desktop-menus.ts`（桌面与菜单栏入口）
 - `aiao-desktop/apps/web/src/app/apps/safari/`（本地 html 渲染）

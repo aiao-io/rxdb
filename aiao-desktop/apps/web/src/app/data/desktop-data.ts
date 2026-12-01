@@ -1,8 +1,8 @@
 import { EntityType, IRepository, RxDB, TransactionExecutor } from '@aiao/rxdb';
-import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import type { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { Service, inject, signal } from '@angular/core';
 
-import { DESKTOP_ADAPTER, locationGuardOf, schemaGuardOf, tabSyncOf } from './desktop-database';
+import { DESKTOP_ADAPTER, loadDesktopSqlite, locationGuardOf, schemaGuardOf, tabSyncOf } from './desktop-database';
 import {
   beginDesktopErase,
   browserEraseHost,
@@ -15,7 +15,7 @@ import { DATA_WRITE_LOCK } from './desktop-location-guard';
 import { RESTORE_LOCK } from './desktop-restore';
 import { DESKTOP_ENTITIES } from './entities';
 import { DesktopSchemaStaleError } from './schema-guard';
-import { adapterInspector, probeSchema } from './schema-probe';
+import { probeSchema } from './schema-probe';
 import { DESKTOP_SCHEMA_VERSION, SCHEMA_RECORD_KEY, SchemaPlan, planSchema, runUpgrade } from './schema-version';
 import { DataDomain, DataSeed, domainOf } from './seeds';
 import { SystemPreference } from './system-preference.entity';
@@ -208,9 +208,11 @@ export class DesktopData {
   }
 
   private async sqliteAdapter(): Promise<RxDBAdapterSqlite> {
-    const adapter = await this.rxdb.getAdapter(DESKTOP_ADAPTER);
-    if (!(adapter instanceof RxDBAdapterSqlite)) throw new Error('桌面的本地适配器不是 sqlite-wasm');
-    return adapter;
+    const [adapter, { requireSqliteAdapter }] = await Promise.all([
+      this.rxdb.getAdapter(DESKTOP_ADAPTER),
+      loadDesktopSqlite()
+    ]);
+    return requireSqliteAdapter(adapter, '桌面的本地适配器不是 sqlite-wasm');
   }
 
   private unavailable(error: unknown): DataProblem {
@@ -235,6 +237,7 @@ export class DesktopData {
     this.locationGuard.assertCurrent();
     const adapter = await this.sqliteAdapter();
     await adapter.connect();
+    const { adapterInspector } = await loadDesktopSqlite();
     const inspector = adapterInspector(adapter);
     const plan = planSchema(await probeSchema(inspector, DESKTOP_ENTITIES));
     const problem = problemOf(plan);

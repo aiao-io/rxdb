@@ -630,7 +630,24 @@ export const fileManagement = {
     await openItem('index.html');
     await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('desktop-web');
     await closeWin('textedit');
-    result.openWithAlwaysSetsDefault = true;
+    /* AC5：聚焦搜索与终端 `open` 与双击走同一套分派，同样按默认关联打开（此时 html 的默认是 TextEdit）。 */
+    await helpers.spotlight('index.html');
+    const spotlightHit = page
+      .locator('#spot-results [role="option"]')
+      .filter({ has: page.locator('.nm', { hasText: /^index\.html$/ }) })
+      .first();
+    await expect(spotlightHit).toBeVisible();
+    await spotlightHit.click();
+    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText(/desktop-web|aurora-synth/);
+    await closeWin('textedit');
+    await helpers.openTerminal();
+    const shellReady = await helpers.runInShell('echo FM_OPEN_READY', /FM_OPEN_READY[\s\S]*FM_OPEN_READY/);
+    await helpers.runInShell('open ~/Desktop/Projects/desktop-web/index.html');
+    await expect(helpers.win('textedit').locator('[data-te-doc]')).toContainText('desktop-web');
+    await closeWin('textedit');
+    /* 只关掉这一段开的终端；工作窗（Finder）不动，后面的检查按窗口 id 绑定它，刷新后恢复出的窗口 id 也要对得上。 */
+    await closeWin('terminal');
+    result.openWithAlwaysSetsDefault = shellReady;
 
     /* 简介面板的 Change All… 改回 Safari，双击验证默认已回。 */
     await place('Desktop');
@@ -663,10 +680,24 @@ export const fileManagement = {
     await expect(renamedPanel).toContainText('renamed.txt');
     await expect(renamedPanel).toContainText('Plain text');
     await expect(renamedPanel).toContainText('/Desktop');
+    /* 图标、大小与修改时间三行都在（AC1）。 */
+    await expect(renamedPanel.locator('.pic svg')).toBeVisible();
+    await expect(renamedPanel.locator('dt', { hasText: /^Size$/ })).toBeVisible();
+    await expect(renamedPanel.locator('dt', { hasText: /^Modified$/ })).toBeVisible();
     await expect(renamedPanel.locator('[data-ip-app]')).toHaveValue('textedit');
     const panelAxe = await new AxeBuilder({ page }).include('app-info-panel').analyze();
+    /* 键盘打开的面板：焦点进入面板，Tab / Shift+Tab 在面板里循环不漏出（AC8）。 */
+    const focusInPanel = () => page.locator('app-info-panel').evaluate(host => host.contains(document.activeElement));
+    await expect.poll(focusInPanel).toBe(true);
+    let focusTrapped = true;
+    for (const key of ['Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+      await page.keyboard.press(key);
+      focusTrapped &&= await focusInPanel();
+    }
     await page.keyboard.press('Escape');
     await expect(infoPanel()).toHaveCount(0);
+    /* Esc 关闭后焦点回到打开前的条目（AC8）。 */
+    await expect(item('renamed.txt')).toBeFocused();
     /* 未选中条目时 ⌘I 显示当前文件夹（Desktop）的简介，没有打开方式区（AC2）。 */
     await finder()
       .locator('[data-body]')
@@ -677,9 +708,16 @@ export const fileManagement = {
     await expect(desktopPanel).toContainText('Desktop');
     await expect(desktopPanel).toContainText('Folder');
     await expect(desktopPanel.locator('[data-ip-open-with]')).toHaveCount(0);
-    await page.keyboard.press('Escape');
+    /* 点面板外面关闭（AC1）：点在面板右下方的空白处，落在弹出层的遮罩上。 */
+    const desktopPanelBox = await desktopPanel.boundingBox();
+    if (!desktopPanelBox) throw new Error('Cannot measure the Get Info panel');
+    const viewport = page.viewportSize() ?? { width: 1440, height: 900 };
+    await page.mouse.click(
+      Math.min(viewport.width - 4, desktopPanelBox.x + desktopPanelBox.width + 40),
+      Math.min(viewport.height - 120, desktopPanelBox.y + desktopPanelBox.height + 40)
+    );
     await expect(infoPanel()).toHaveCount(0);
-    result.getInfoShowsPanel = panelAxe.violations.length === 0;
+    result.getInfoShowsPanel = panelAxe.violations.length === 0 && focusTrapped;
 
     /* PDF：内置指南按页渲染；导入的真实 PDF（FlateDecode）同样能渲染。 */
     await openItem('Interface Guidelines.pdf');

@@ -96,6 +96,15 @@ export function diskImageSeedScripts(distRoot) {
   return scriptClosure(distRoot, encoders.keys());
 }
 
+/**
+ * 通过产物保留的模块导出名定位桌面 sqlite 适配器边界（`desktop-sqlite.ts`）与它的静态依赖。
+ * 适配器不在首屏静态闭包里，开机连库时才按需下载，属于壳层（ADESK-US-132 AC15）。
+ */
+export function sqliteAdapterScripts(distRoot) {
+  const boundary = declarations(distRoot, /\bexport\s*\{[^{}]*\bas\s+(DesktopSqliteAdapter)\b[^{}]*\}/g);
+  return scriptClosure(distRoot, boundary.keys());
+}
+
 /** 声明表里声明了 `name` 的脚本。 */
 export const scriptsDeclaring = (table, name) =>
   [...table].filter(([, names]) => names.includes(name)).map(([script]) => script);

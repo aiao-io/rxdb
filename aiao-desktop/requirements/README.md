@@ -1,6 +1,6 @@
 # Aiao Desktop 产品需求
 
-当前交付：[49/56 已交付]。2 条进行中、1 条待评审、4 条待开发。状态真相源为 `stories/<domain>/ADESK-US-*.md` 的 YAML `status`，其余视图由故事派生。
+当前交付：[51/56 已交付]。0 条进行中、1 条待评审、4 条待开发。状态真相源为 `stories/<domain>/ADESK-US-*.md` 的 YAML `status`，其余视图由故事派生。
 
 ## 产品定位
 
@@ -17,6 +17,8 @@ Aiao Desktop 当前是在浏览器里运行的 macOS 风格桌面，把本地文
 「像真正的系统」「完整的桌面」描述的是设计方向，不是完成条件；完成条件是上面的任务、各故事的验收标准，以及能力矩阵里写明的边界。
 
 ## 当前范围
+
+2026-12-01 关闭 [ADESK-US-132 界面多语言](stories/desktop/ADESK-US-132-desktop-i18n.md)与 [ADESK-US-212 文件简介与打开方式](stories/desktop/ADESK-US-212-file-info-and-open-with.md)：旧库带数据升级到含 i18n 实体的构建已用早于 i18n 的固定生产部署实测，首屏 initial 回到 1.3 MB 告警线以内，完整门禁通过。
 
 [ADESK-US-130 桌面冷启动与首次使用时加载](stories/desktop/ADESK-US-130-desktop-on-demand.md)已通过生产构建验收。默认桌面只加载当前所需内容，首次打开的应用与面板在同页重开时复用脚本。
 [ADESK-US-131 设置里的退出与重置本地数据](stories/desktop/ADESK-US-131-settings-sign-out-data-reset.md)已通过生产构建验收。设置头像的账户菜单提供确认后抹掉全部本地数据并刷新的退出入口，localStorage 不可用时也能清理。
@@ -44,6 +46,8 @@ Aiao Desktop 当前是在浏览器里运行的 macOS 风格桌面，把本地文
 - **GitHub 开发工作台**：GitHub 作为预装内置应用提供独立 OPFS Git 工作区，支持本地 Git 闭环、OAuth / PAT、公开和私有仓库、拉取、推送及远端冲突处理（[ADESK-EPIC-004](epics/ADESK-EPIC-004.md)、[ADESK-US-209](stories/application/ADESK-US-209-github-opfs-workbench.md)）。
 - **仓库跨应用编辑**：在终端建仓后，从 Finder 拖入 GitHub Desktop 或用 `open -a "GitHub Desktop" .` 打开。可配置 `origin`、同步 GitHub 分支，或用 Open in Aiao Code 编辑同一仓库。见 [ADESK-US-211 终端、GitHub Desktop 与 Aiao Code 共用仓库](stories/application/ADESK-US-211-git-terminal-workspace.md)。
 - **PWA**：本地正式构建支持安装为独立窗口、缓存完成后的离线重开、内置应用与 SQLite 数据、用户刷新后切换已缓存新版；终端大资源按需缓存，远程内容仍需联网。本次没有生产发布（[ADESK-US-009](stories/platform/ADESK-US-009-pwa.md)、[验收证据](evidence/2026-11-16/pwa.md)）。
+- **界面语言**：界面跟随系统语言（中文系统显示中文，其余回退英文），「系统设置 → 语言与地区」即时切换并持久保存、跨标签页跟随；日期与数字按当前语言格式显示（[ADESK-US-132](stories/desktop/ADESK-US-132-desktop-i18n.md)、[D-29](decisions.md#d-29界面多语言中英双语与切换方式)）。
+- **文件简介与打开方式**：右键与 ⌘I 的「显示简介」面板，按扩展名设置默认打开应用（Change All 与 Always Open With）；html 默认交给内置 Safari 在沙盒框里渲染，Preview 按页渲染 PDF（[ADESK-US-212](stories/desktop/ADESK-US-212-file-info-and-open-with.md)、[D-28](decisions.md#d-28文件类型关联与打开方式)）。
 - **发布**：Cloudflare Pages 上的静态站点，一键发布并线上对账（[ADESK-US-003](stories/platform/ADESK-US-003-cloudflare-pages-deploy.md)、[D-16](decisions.md#d-16发布到-cloudflare-pages一键发布命令)）。
 
 ### 本轮收尾与验收保留

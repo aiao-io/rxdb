@@ -288,7 +288,7 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 
 ## D-29：界面多语言中英双语与切换方式
 
-状态：已接受，尚未实现（[ADESK-US-132](stories/desktop/ADESK-US-132-desktop-i18n.md)）。2026-11-26 立项，方案见 [plans/2026-11-24-desktop-i18n.md](plans/2026-11-24-desktop-i18n.md)。
+2026-11-26 立项，2026-12-01 随 [ADESK-US-132](stories/desktop/ADESK-US-132-desktop-i18n.md) 交付并验收；方案见 [plans/2026-11-24-desktop-i18n.md](plans/2026-11-24-desktop-i18n.md)。
 
 - 界面语言首批中英双语：目录注册 zh / zh-Hans / en 三份，zh 与 zh-Hans 是同一份中文消息的双注册（BCP 47 父链 zh-CN→zh 推不出 zh-Hans）；`defaultLocale:'en'`——中文系统自动中文，其他语言系统回退英文。
 - 跟随系统用 macOS 传统语义：首次建行冻结 `deviceLocale`（navigator.language），系统语言变更重登录后生效；应用内「语言与地区」分区覆盖即时生效并持久化（`devicePreferredLocale`），跨标签页经 RxDBTabsGateway 跟随。

@@ -2,6 +2,18 @@
 
 2026-11-14：本轮覆盖22个已立项故事。状态只见[状态总览](status-overview.md)，原始结果见[验收台账](verification-report.md)与[证据索引](evidence/2026-11-14/README.md)。未立项方向留在[后续方向](future-requirements.md)。
 
+## 当前顺序（2026-12-01）
+
+[ADESK-US-132 界面多语言](stories/desktop/ADESK-US-132-desktop-i18n.md)与 [ADESK-US-212 文件简介与打开方式](stories/desktop/ADESK-US-212-file-info-and-open-with.md)已按 AC 关闭，结果见[状态总览](status-overview.md)与[验收台账](verification-report.md)。往后按下面的顺序推进，前一项不阻塞后一项的地方单独写明：
+
+1. **发布本次构建**：线上生产已是含 i18n 的构建（schema `2026112601`）；本次首屏体积收口（sqlite 适配器、Quick Look 与「显示简介」面板改为按需加载）尚未发布。发布按 [D-16](decisions.md#d-16发布到-cloudflare-pages一键发布命令) 的一键命令执行并做线上对账，需要用户放行。schema 未变，回滚目标的边界与 [US-106](stories/desktop/ADESK-US-106-database-upgrade-path.md) 的登记一致。
+2. **[US-108](stories/desktop/ADESK-US-108-accessibility.md) VoiceOver 实际播报**：只剩 AC#6 的人工验收（V01～V14），需要用户在真实 VoiceOver 下执行，按 2026-11-15 的指示延期。
+3. **A06 剩余内置应用流程**：按[逐应用台账](plans/2026-11-17-builtin-workflows.md)的 B03～B08 推进（媒体、书架、帮助与数据说明、其余搜索筛选），每项先立故事再验收；A07～A09 见[自动完成计划](plans/2026-11-17-autonomous-completion.md)。与第 4、5 项互不阻塞。
+4. **[ADESK-EPIC-005](epics/ADESK-EPIC-005.md) Tauri 安装版**：依赖顺序 US-010（安装与首次启动）→ US-011（本地工作区与显式迁移）→ US-012（升级、卸载与故障恢复）；开工前先定真实设备的验收口径。
+5. **[ADESK-EPIC-006](epics/ADESK-EPIC-006.md) 远程应用仿真与调度**：US-210 仍在 Backlog，是扩大使用范围的立项入口，排在 Tauri 之后评估。
+
+首屏 initial 预算（1.3 MB 告警线）只剩约 2 KB 余量：之后往首屏加代码，要在同一个改动里挪出等量（做法见 US-132 技术笔记「首屏体积」），否则构建重新告警。
+
 ## 自动完成增量（2026-11-17）
 
 按[自动完成计划](plans/2026-11-17-autonomous-completion.md)推进全部可自动完成的缺口。先实施 [ADESK-US-109 文档保存与关闭保护](stories/desktop/ADESK-US-109-document-workflow.md)，接续 [ADESK-US-110 文件管理](stories/desktop/ADESK-US-110-file-management.md)，再推进 [ADESK-US-111 数据保障](stories/desktop/ADESK-US-111-backup-and-storage-health.md) 与 [ADESK-US-207 批准目录及版本生命周期](stories/application/ADESK-US-207-approved-app-catalog.md)，再实施 [ADESK-US-112 运行状态与隐藏资源管理](stories/desktop/ADESK-US-112-runtime-activity.md)和 [ADESK-US-113 离线资源与真实网络状态](stories/desktop/ADESK-US-113-offline-resources.md)，最后汇总两个产品的自动验收。人工读屏和用户研究保留原证据要求。
@@ -43,7 +55,7 @@
 
 ## 文件简介与打开方式（2026-11-24）
 
-[ADESK-US-212 文件简介与打开方式](stories/desktop/ADESK-US-212-file-info-and-open-with.md) 已立项：右键与 ⌘I 的「显示简介」面板、扩展名级默认打开方式（Change All 与 Always Open With）、Safari 打开本地 html（沙盒框）与 Preview 按页渲染 PDF（pdf.js）。决策见 D-28。
+[ADESK-US-212 文件简介与打开方式](stories/desktop/ADESK-US-212-file-info-and-open-with.md) 已关闭：右键与 ⌘I 的「显示简介」面板、扩展名级默认打开方式（Change All 与 Always Open With）、Safari 打开本地 html（沙盒框）与 Preview 按页渲染 PDF（pdf.js）。决策见 D-28。
 
 ## GitHub 开发工作台（2026-11-21）
 
@@ -95,4 +107,4 @@ A06 已建立[逐应用台账](plans/2026-11-17-builtin-workflows.md)，[US-114 
 
 ## 界面多语言增量（2026-11-26）
 
-[ADESK-US-132 界面多语言（跟随系统 + 语言与地区切换）](stories/desktop/ADESK-US-132-desktop-i18n.md) 基于仓库已交付的 rxdb:US-911 运行时接入中英双语：中文系统自动中文、其余回退英文，「语言与地区」分区即时切换并持久化，跨标签页跟随；设置分区名与搜索本地化。阶段 1（框架接线与设置面）先行，随后是内置应用与错误消息（阶段 2）、旧库升级账本与体积收口（阶段 3）。方案见 [plans/2026-11-24-desktop-i18n.md](plans/2026-11-24-desktop-i18n.md)。
+[ADESK-US-132 界面多语言（跟随系统 + 语言与地区切换）](stories/desktop/ADESK-US-132-desktop-i18n.md) 基于仓库已交付的 rxdb:US-911 运行时接入中英双语：中文系统自动中文、其余回退英文，「语言与地区」分区即时切换并持久化，跨标签页跟随；设置分区名与搜索本地化。三个阶段依次交付：框架接线与设置面（阶段 1）、内置应用与错误消息（阶段 2）、旧库升级账本与体积收口（阶段 3），2026-12-01 全部关闭。方案见 [plans/2026-11-24-desktop-i18n.md](plans/2026-11-24-desktop-i18n.md)。

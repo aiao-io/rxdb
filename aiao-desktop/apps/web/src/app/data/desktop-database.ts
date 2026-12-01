@@ -1,5 +1,5 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rxdb';
-import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
+import type { SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { checkOPFSAvailable } from '@aiao/utils';
@@ -33,32 +33,22 @@ async function localOptions(baseHref: string, options: DesktopDatabaseOptions): 
   return { vfs: 'idb', wasmUrl: `${baseHref}sqlite-wasm/wa-sqlite-async.wasm` };
 }
 
-/** 适配器事务的回调类型（取自基类的签名，免得再依赖 sqlite-core 包）。 */
-type SqliteTransactionFun = Parameters<RxDBAdapterSqlite['transaction']>[0];
+/** sqlite 适配器边界模块（`desktop-sqlite.ts`）的形状。 */
+export type DesktopSqliteModule = typeof import('./desktop-sqlite');
+
+let desktopSqlite: Promise<DesktopSqliteModule> | undefined;
 
 /**
- * 桌面的 sqlite-wasm 适配器：每次写库（事务）之前先过 {@link SchemaGuard}。另一个标签页把库升到比本构建更新的
- * schema 之后，这里拒绝写入（ADESK-US-106）；读不受影响。
+ * 取 sqlite 适配器边界模块（ADESK-US-132 AC15）：适配器不在首屏静态闭包里，第一次调用时下载，之后复用同一个
+ * Promise——连库、探测、备份与 `PRAGMA` 读取都经这里，不各自 `import()`，时序与静态导入时一致。下载失败不缓存，
+ * 下次调用重新下载。
  */
-class DesktopSqliteAdapter extends RxDBAdapterSqlite {
-  constructor(
-    rxdb: RxDB,
-    options: SqliteOptions,
-    private readonly guard: SchemaGuard,
-    private readonly location: DesktopLocationGuard
-  ) {
-    super(rxdb, options);
-  }
-
-  override async transaction<T extends SqliteTransactionFun>(
-    transactionFun: T,
-    transactionLog = true
-  ): Promise<Awaited<ReturnType<T>>> {
-    return await this.location.write(async () => {
-      await this.guard.assertWritable();
-      return super.transaction(transactionFun, transactionLog);
-    });
-  }
+export function loadDesktopSqlite(): Promise<DesktopSqliteModule> {
+  desktopSqlite ??= import('./desktop-sqlite').catch((error: unknown) => {
+    desktopSqlite = undefined;
+    throw error;
+  });
+  return desktopSqlite;
 }
 
 const GUARDS = new WeakMap<RxDB, SchemaGuard>();
@@ -110,10 +100,14 @@ export function createDesktopDatabase(baseHref: string, options: DesktopDatabase
   rxdb
     .use(rxDBPluginTree)
     .use(rxDBPluginStorage, { rootDir: location.location.filesRoot })
-    .adapter(
-      DESKTOP_ADAPTER,
-      async db => new DesktopSqliteAdapter(db, await localOptions(baseHref, options), guard, location)
-    );
+    .adapter(DESKTOP_ADAPTER, async db => {
+      /* 适配器按需下载（AC15）：与 OPFS 探测并行，开机画面期间第一次连库时才取。 */
+      const [{ DesktopSqliteAdapter }, sqliteOptions] = await Promise.all([
+        loadDesktopSqlite(),
+        localOptions(baseHref, options)
+      ]);
+      return new DesktopSqliteAdapter(db, sqliteOptions, guard, location);
+    });
   GUARDS.set(rxdb, guard);
   LOCATIONS.set(rxdb, location);
   TABS.set(rxdb, new TabSync());

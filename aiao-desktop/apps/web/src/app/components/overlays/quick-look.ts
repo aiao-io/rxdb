@@ -16,19 +16,11 @@ import type { RenderTask } from 'pdfjs-dist';
 import type { OpenedPdf } from '../../apps/preview/pdf-viewer';
 import { extensionOf, isTextName } from '../../disk/disk-kinds';
 import { FileSystem, FsNode, describeDiskError } from '../../services/file-system';
-import { PopoverCloseReason, PopoverService, RETURNS_FOCUS } from '../../services/popover';
+import { PopoverService } from '../../services/popover';
 import { diskKindLabel } from '../../shared/disk-kind-label';
 import { finderDate } from '../../shared/format';
 import { Icon } from '../../shared/icon';
 import { imageDataUrl } from '../../shared/image-url';
-
-export { diskKindLabel };
-
-/** Quick Look 面板的固定宽度（CSS 像素），`showQuickLook` 据此在视口里居中。 */
-export const QUICK_LOOK_WIDTH = 720;
-
-/** Quick Look 面板的固定高度（CSS 像素），`showQuickLook` 据此在视口里居中。 */
-export const QUICK_LOOK_HEIGHT = 520;
 
 /** 预览缩放的最小倍率（25%）。 */
 export const ZOOM_MIN = 0.25;
@@ -95,28 +87,6 @@ export function zoomBy(current: number, direction: -1 | 1 | 0): number {
 /** 文本预览：超出 {@link TEXT_PREVIEW_LIMIT} 的只留开头部分并加省略号。 */
 export function previewText(text: string): string {
   return text.length <= TEXT_PREVIEW_LIMIT ? text : `${text.slice(0, TEXT_PREVIEW_LIMIT)}…`;
-}
-
-/**
- * 打开 Quick Look 浮层：在视口中央预览 `node`（图片 / PDF / 文本 / 视频占位）。
- * `siblings` 是同一批预览的条目（例如 Finder 当前目录里的文件），方向键与工具条的上/下一项在它们之间循环切换；
- * Esc、点外面与空格关闭（前两者由弹出层基础设施处理），⌘+/⌘−/⌘0 缩放图片与 PDF。
- */
-export function showQuickLook(popover: PopoverService, node: FsNode, siblings?: readonly FsNode[]): void {
-  const anchor = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  popover.openComponent(
-    QuickLook,
-    {
-      x: Math.max(8, Math.round((innerWidth - QUICK_LOOK_WIDTH) / 2)),
-      y: Math.max(8, Math.round((innerHeight - QUICK_LOOK_HEIGHT) / 2)),
-      origin: 'top left',
-      focus: true,
-      onClose: (reason: PopoverCloseReason) => {
-        if (RETURNS_FOCUS.has(reason)) anchor?.focus();
-      }
-    },
-    { node, siblings: siblings ?? [] }
-  );
 }
 
 /** Quick Look 浮层里显示什么：读取中、图片、逐页渲染的 PDF、文本、影片占位、无预览或读不了的原因。 */
