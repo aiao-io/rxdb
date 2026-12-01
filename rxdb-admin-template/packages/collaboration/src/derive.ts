@@ -141,7 +141,7 @@ export function pathOf(rows: readonly LinkRow[], from: string, until: string | n
   while (cursor !== null && cursor !== until) {
     const row = byId.get(cursor);
     if (!row) return { links, reached: false };
-    demand(links.length <= byId.size, 'ancestry', '提交图不能包含环');
+    demand(links.length <= byId.size, 'ancestry', '版本图不能包含环');
     links.push({ id: row.id, parent: row.parent_id, kind: row.kind });
     cursor = row.parent_id;
   }
@@ -153,13 +153,13 @@ export function pathOf(rows: readonly LinkRow[], from: string, until: string | n
  */
 export function lineageOf(rows: readonly LinkRow[], id: string): Lineage {
   const byId = new Map(rows.map(row => [row.id, row]));
-  demand(byId.has(id), 'not_found', '提交不存在');
+  demand(byId.has(id), 'not_found', '版本不存在');
   const links: Link[] = [];
   let cursor: string | null = id;
   while (cursor !== null) {
     const row = byId.get(cursor);
     demand(row, 'ancestry', '找不到可信共同起点');
-    demand(links.length <= byId.size, 'ancestry', '提交图不能包含环');
+    demand(links.length <= byId.size, 'ancestry', '版本图不能包含环');
     const link = { id: row.id, parent: row.parent_id, kind: row.kind };
     if (isSharedKind(row.kind)) return { links, anchor: link };
     links.push(link);
@@ -295,7 +295,7 @@ export function commitSummary(meta: CommitSummary): CommitSummary {
 /** 一个提交的完整内容：元数据、它自身的单元与推导出的整份记录；未知 ID 返回 `not_found`。 */
 export async function commitContent(source: ContentSource, shared: SharedBranch, id: string): Promise<CommitContent> {
   const meta = (await source.commits([id])).get(id);
-  demand(meta, 'not_found', '提交不存在');
+  demand(meta, 'not_found', '版本不存在');
   const records = await commitRecords(source, shared, meta);
   const changes = (await source.changes([id])).get(id) ?? [];
   return { ...commitSummary(meta), changes, records: sortRecords(records) };
@@ -330,11 +330,11 @@ export async function historyPage(
   const found = await source.commits([query.before, branch.head]);
   const cursor = found.get(query.before);
   const head = found.get(branch.head);
-  demand(cursor, 'not_found', '提交不存在');
+  demand(cursor, 'not_found', '版本不存在');
   if (!head) throw new Error(`The head ${branch.head} of the history branch is missing`);
   const from = cursor.parentIds[0] ?? null;
   const commits = await readHistory(source, branch, from, limit);
-  demand(onBranch(branch, head, cursor, from, commits, limit), 'not_found', '提交不存在');
+  demand(onBranch(branch, head, cursor, from, commits, limit), 'not_found', '版本不存在');
   return pageOf(commits, limit);
 }
 /** 从 `from` 沿第一父读到分支终点之前，多读一个用来判断是否还有更早的。 */

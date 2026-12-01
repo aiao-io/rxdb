@@ -228,7 +228,7 @@ describe('authoritative collaboration transactions', () => {
       expectedSource: 'commit1',
       expectedTarget: state.root
     };
-    await expect(act(state, merge)).rejects.toThrow(/要求修改/);
+    await expect(act(state, merge)).rejects.toThrow(/退回修改/);
     await act(state, {
       type: 'dismiss',
       prId: 'pr1',
@@ -354,13 +354,13 @@ describe('governance, discussion and identity regressions', () => {
       expectedRevision: 0
     };
     await expect(act(state, { ...review, expectedSource: 'outdated' }, reviewer)).rejects.toThrow(/版本/);
-    await expect(act(state, { ...review, decision: 'approve' }, reviewer)).rejects.toThrow(/候选/);
+    await expect(act(state, { ...review, decision: 'approve' }, reviewer)).rejects.toThrow(/合并预览/);
     await act(state, review, reviewer);
     expect(state.reviews[0]).toMatchObject({ candidateId: null, source: 'commit1', decision: 'request_changes' });
     await act(state, { type: 'candidate', prId: 'pr1', expectedRevision: state.prs.pr1.revision, resolutions: [] });
     const candidateId = state.prs.pr1.candidateId!;
     const merge = { type: 'merge', prId: 'pr1', candidateId, expectedSource: 'commit1', expectedTarget: state.root };
-    await expect(act(state, merge)).rejects.toThrow(/要求修改/);
+    await expect(act(state, merge)).rejects.toThrow(/退回修改/);
     await approve(state, 'pr1', candidateId, reviewer, 1);
     await act(state, merge);
     expect(state.prs.pr1.status).toBe('merged');
@@ -664,7 +664,7 @@ describe('governance, discussion and identity regressions', () => {
         description: '',
         target: 'other'
       })
-    ).rejects.toThrow(/共享分支/);
+    ).rejects.toThrow(/主干/);
   });
 
   it('reopens resolved required threads only when the anchored result changes in a new candidate', async () => {
@@ -755,7 +755,7 @@ describe('cross-feature acceptance boundaries', () => {
       expectedSource: candidate.source,
       expectedTarget: state.root
     };
-    await expect(act(state, merge)).rejects.toThrow(/要求修改/);
+    await expect(act(state, merge)).rejects.toThrow(/退回修改/);
     await expect(
       act(
         state,
@@ -1261,7 +1261,7 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
       const state = create();
       await invite(state);
       const merge = await blocked(state);
-      await expect(act(state, merge)).rejects.toThrow(/要求修改/);
+      await expect(act(state, merge)).rejects.toThrow(/退回修改/);
       await act(state, { type: 'member', userId: reviewer.id, ...change, expectedGeneration: 1 });
       expect((await space(state).summary(admin)).governance[0].blockers, JSON.stringify(change)).toEqual([]);
       expect(
@@ -1284,7 +1284,7 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
       active: true,
       expectedGeneration: 1
     });
-    await expect(act(state, merge)).rejects.toThrow(/要求修改/);
+    await expect(act(state, merge)).rejects.toThrow(/退回修改/);
   });
   it('成员管理不能授予自己没有的权限（给自己或给别人都不行），有效成员必须保留查看权限', async () => {
     const state = create();

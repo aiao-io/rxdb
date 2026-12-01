@@ -26,18 +26,18 @@ export const requestBodyLimit = 4 * 1024 * 1024;
  * 单元的毛病说「变更格式错误」，空批次沿用「一次同步需要 1～100 个提交」，其余都是请求字段不合法。枚举原样放进 `details`。
  */
 const batchMessages: Readonly<Record<CommitImportBatchProblem, string>> = {
-  empty_batch: '一次同步需要 1～100 个提交',
+  empty_batch: '一次推送需要 1～100 个版本',
   invalid_commit_id: '请求字段不合法',
   duplicate_commit: '请求字段不合法',
   invalid_kind: '请求字段不合法',
-  invalid_parents: '提交父链不连续',
+  invalid_parents: '版本的父链不连续',
   invalid_message: '请求字段不合法',
   invalid_author: '请求字段不合法',
   invalid_created_at: '请求字段不合法',
   invalid_units: '请求字段不合法',
   invalid_unit: '变更格式错误',
-  not_topological: '提交父链不连续',
-  unreachable_from_head: '提交父链不连续'
+  not_topological: '版本的父链不连续',
+  unreachable_from_head: '版本的父链不连续'
 };
 
 /** 平台的严格 JSON 解析：不合格时转成 `invalid`，只带问题枚举、位置与提交 ID（平台的错误本身就不带内容）。 */
@@ -87,7 +87,7 @@ function assertProductRules(commit: Commit): void {
  */
 export function parseCommits(input: unknown): Commit[] {
   demand(Array.isArray(input), 'invalid', '请求字段不合法');
-  demand(input.length <= commitBatchLimit, 'invalid', '一次同步需要 1～100 个提交');
+  demand(input.length <= commitBatchLimit, 'invalid', '一次推送需要 1～100 个版本');
   const records = input.map(parseRecord);
   const finding = checkCommitExchangeBatch(records);
   if (finding)
@@ -114,7 +114,7 @@ export function verifyFingerprints(commits: readonly Commit[]): void {
     demand(
       computeCommitExchangeRecordFingerprint(commit) === commit.contentFingerprint,
       'invalid',
-      '提交指纹与内容不一致',
+      '版本指纹与内容不一致',
       { commitId: commit.commitId }
     );
 }

@@ -20,10 +20,10 @@ describe('按钮', () => {
   it('外观对应 daisyUI 的实心语义色；只显示图标时文字改作可访问名称与悬停提示', () => {
     expect([...button('合并', () => undefined, false, { tone: 'primary' }).classList]).toContain('btn-primary');
     expect([...button('删除', () => undefined, false, { tone: 'danger' }).classList]).toContain('btn-error');
-    const refresh = button('刷新团队状态', () => undefined, false, { icon: 'refresh-cw', iconOnly: true });
+    const refresh = button('拉取最新状态', () => undefined, false, { icon: 'refresh-cw', iconOnly: true });
     expect(refresh.textContent).toBe('');
-    expect(refresh.getAttribute('aria-label')).toBe('刷新团队状态');
-    expect(refresh.title).toBe('刷新团队状态');
+    expect(refresh.getAttribute('aria-label')).toBe('拉取最新状态');
+    expect(refresh.title).toBe('拉取最新状态');
     expect(refresh.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
   it('执行期间禁用并显示加载标记，结束后恢复成给定的可用状态', async () => {
@@ -87,7 +87,7 @@ describe('对话框', () => {
     expect(first.dialog.getAttribute('aria-labelledby')).toBe(first.dialog.querySelector('h2')?.id);
     first.dialog.dispatchEvent(new Event('cancel'));
     expect(first.dialog.isConnected).toBe(false);
-    const second = modal('放弃草稿');
+    const second = modal('放弃修改');
     second.dialog.showModal();
     second.close();
     expect(second.dialog.isConnected).toBe(false);
@@ -95,9 +95,9 @@ describe('对话框', () => {
   it('面板卸载时 closeModals 关闭并移除还开着的对话框，页面上别的 dialog 不受影响', () => {
     const other = document.createElement('dialog');
     document.body.append(other);
-    const first = modal('另存为新任务');
+    const first = modal('另存为新分支');
     first.dialog.showModal();
-    const second = modal('接受团队邀请');
+    const second = modal('接受空间邀请');
     closeModals();
     expect(first.dialog.isConnected).toBe(false);
     expect(first.dialog.hasAttribute('open')).toBe(false);

@@ -412,7 +412,7 @@ export class CollaborationReader {
       columns: [...candidateSummaryColumns, 'changes'],
       where: { ...this.scope(workspace), id: { eq: id } }
     });
-    demand(row, 'not_found', '候选不存在');
+    demand(row, 'not_found', '合并预览不存在');
     return candidateContent(this.content(workspace, shared.head), shared, candidateOf(row));
   }
   /**
@@ -436,7 +436,7 @@ export class CollaborationReader {
       p_limit: pageLimit(limit, exchangePageSize)
     });
     demand(found !== null, 'forbidden', '当前用户没有操作权限');
-    demand(found.head !== null, 'not_found', '任务不存在');
+    demand(found.head !== null, 'not_found', '分支不存在');
     return { head: found.head, more: found.more, commits: found.commits.map(json => parseCommitExchangeRecord(json)) };
   }
   /** 提交历史的一页（从新到旧，只含元数据）：分支从 `range.head` 走到 `range.until`（不含），`before` 接着上一页往前读。 */

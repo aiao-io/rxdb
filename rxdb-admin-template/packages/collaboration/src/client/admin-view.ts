@@ -29,7 +29,7 @@ import { tx } from './translate.js';
 
 export const permissionLabels: Record<Permission, string> = {
   read: '查看',
-  edit: '编辑与提交',
+  edit: '编辑',
   comment: '评论',
   review: '审核',
   merge: '合并',
@@ -81,7 +81,7 @@ function membersTable(controller: CollaborationController, perform: Perform): HT
   const data = controller.snapshot!;
   const view = section('成员与权限', {
     icon: 'users',
-    description: '勾选权限后点「保存权限」；移除成员会立即撤销他在这个团队的全部权限'
+    description: '勾选权限后点「保存权限」；移除成员会立即撤销他在这个空间的全部权限'
   });
   const frame = element('div', '', 'overflow-x-auto rounded-box border border-base-300');
   const table = element('table', '', 'table table-sm');
@@ -149,7 +149,7 @@ function memberRow(controller: CollaborationController, perform: Perform, member
 function confirmRemove(controller: CollaborationController, perform: Perform, member: Member): void {
   const { dialog, box, close } = modal('移除成员', {
     icon: 'trash-2',
-    description: tx('移除 {v0} 后，他会立即失去这个团队的全部权限，页面随即锁定；他本机的草稿保留但不能再同步。', {
+    description: tx('移除 {v0} 后，他会立即失去这个空间的全部权限，页面随即锁定；他本机的修改保留但不能再推送。', {
       v0: member.email
     })
   });
@@ -382,9 +382,10 @@ function reportInvalidStage(container: HTMLElement): boolean {
 function policyView(controller: CollaborationController, perform: Perform) {
   const data = controller.snapshot!;
   const draft = policyDraft(controller, data.policy);
-  const view = section(tx('审批策略 v{v0}', { v0: draft.base }), {
+  const view = section(tx('主干保护修订号 {v0}', { v0: draft.base }), {
     icon: 'shield-check',
-    description: '按顺序添加审批阶段；并行阶段不选择前置条件。免审批只跳过批准人数，不会跳过检查、冲突或阻塞意见。'
+    description:
+      '按顺序添加审批阶段；并行阶段不选择前置条件。没有审批阶段时只跳过批准人数，不会跳过检查、冲突或阻塞意见。'
   });
   const key = JSON.stringify([draft.scope, draft.base]);
   const stages = draft.stages;
@@ -392,7 +393,7 @@ function policyView(controller: CollaborationController, perform: Perform) {
   const draw = () => {
     container.replaceChildren();
     if (!stages.length)
-      container.append(alert('没有审批阶段：PR 免审批，但仍要通过检查，且没有冲突与阻塞意见', 'info'));
+      container.append(alert('没有审批阶段：变更请求不需要批准，但仍要通过检查，且没有冲突与阻塞意见', 'info'));
     stages.forEach((stage, index) => container.append(stageEditor(data.members, stages, stage, index, key, draw)));
   };
   draw();
@@ -409,7 +410,7 @@ function policyView(controller: CollaborationController, perform: Perform) {
       { icon: 'plus' }
     ),
     button(
-      '保存审批策略',
+      '保存主干保护',
       () => (reportInvalidStage(container) ? undefined : perform(() => savePolicy(controller, draft))),
       false,
       { tone: 'primary', icon: 'check' }

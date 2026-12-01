@@ -269,7 +269,7 @@ describe('挂载与卸载', () => {
     });
     expect(controller.initialize).toHaveBeenCalledTimes(1);
     expect(editors).toHaveLength(1);
-    const dialog = modal('另存为新任务');
+    const dialog = modal('另存为新分支');
     dialog.dialog.showModal();
     dispose();
     expect(editors[0].dispose).toHaveBeenCalledTimes(1);
@@ -287,13 +287,13 @@ describe('挂载与卸载', () => {
     sessionStorage.setItem('admin-collaboration-form:[null,null,null]', '{oops');
     const { controller, host } = setup();
     expect(controller.initialize).toHaveBeenCalledTimes(1);
-    expect(host.textContent).toContain('登录后使用团队协作');
+    expect(host.textContent).toContain('登录后进入团队空间');
     expect(sessionStorage.getItem('admin-collaboration-form:[null,null,null]')).toBeNull();
   });
   it('未登录时也显示最近一条提示：初始化失败（离线时缓存授权已过期等）的原因不被吞掉', async () => {
     const { controller, host } = setup();
-    await controller.failure(new Error('请联网验证身份后再使用团队草稿'));
-    expect(host.textContent).toContain('请联网验证身份后再使用团队草稿');
+    await controller.failure(new Error('请联网验证身份后再打开空间里的修改'));
+    expect(host.textContent).toContain('请联网验证身份后再打开空间里的修改');
   });
 });
 

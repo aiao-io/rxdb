@@ -47,7 +47,7 @@ describe('审计归档策略的解析（ADMIN-US-217 AC#6）', () => {
       expect(() => auditArchivePolicy(env), JSON.stringify(env)).toThrow(
         expect.objectContaining({
           code: 'configuration',
-          message: '审计归档策略至少要按天数或按条数之一',
+          message: '审计归档规则至少要按天数或按条数之一',
           details: { variables: ['ADMIN_AUDIT_ARCHIVE_AFTER_DAYS', 'ADMIN_AUDIT_KEEP_LATEST'] }
         })
       );

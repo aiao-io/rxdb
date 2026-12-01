@@ -522,7 +522,7 @@ describe('登记新的数据模式版本', () => {
       .map(entity => ({ ...entity, fields: entity.fields.filter(field => field.field !== 'tag') }));
     await expect(act(workspace, { type: 'schema', schema: withoutTags, expectedVersion: 1 })).rejects.toMatchObject({
       code: 'checks',
-      message: '共享数据不符合新的数据模式',
+      message: '主干数据不符合新的数据模式',
       details: { checks: [{ recordId: 't1', field: '$record', message: '实体不受支持' }], total: 1 }
     });
     // 新版本把项目代号改成必填：两个项目都没有代号

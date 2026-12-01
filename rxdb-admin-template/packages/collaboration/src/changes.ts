@@ -6,7 +6,7 @@ type Fields = Record<string, Value>;
 /** 实体名到命名空间（由数据模式清单给出，见 `schema.ts` 的 `namespaceOf`）：字段级变更的 `namespace` 按它填写。 */
 export type NamespaceOf = (entity: string) => string;
 
-const mismatch = '提交内容与其父提交不一致';
+const mismatch = '版本内容与其父版本不一致';
 
 const sameValue = (a: Value | undefined, b: Value | undefined) => canonical(a) === canonical(b);
 const insertOf = (entityId: string, row: DataRow, namespaceOf: NamespaceOf): ChangeSet => ({

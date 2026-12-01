@@ -123,17 +123,17 @@ describe('任务提交：平台交换记录，首个新提交的第一父是任�
     const cases: [Commit, Record<string, unknown>][] = [
       [
         resealed({ ...good, kind: 'merge', parentIds: [root, 'x'] }),
-        { code: 'invalid', message: '任务提交必须是普通提交' }
+        { code: 'invalid', message: '分支上的版本必须是普通版本' }
       ],
-      [resealed({ ...good, parentIds: [] }), { code: 'ancestry', message: '提交父链不连续' }],
-      [resealed({ ...good, parentIds: ['elsewhere'] }), { code: 'ancestry', message: '提交父链不连续' }],
+      [resealed({ ...good, parentIds: [] }), { code: 'ancestry', message: '版本的父链不连续' }],
+      [resealed({ ...good, parentIds: ['elsewhere'] }), { code: 'ancestry', message: '版本的父链不连续' }],
       [
         await commitOf(space, 'a', root, category('电脑'), other),
-        { code: 'forbidden', message: '新提交作者必须是当前用户' }
+        { code: 'forbidden', message: '新版本的作者必须是当前用户' }
       ],
       [
         { ...good, message: 'tampered' },
-        { code: 'invalid', message: '提交指纹与内容不一致', details: { commitId: 'a' } }
+        { code: 'invalid', message: '版本指纹与内容不一致', details: { commitId: 'a' } }
       ],
       [
         resealed({ ...good, units: [{ ...unit, patch: { unknown: 'x' } }] }),
@@ -142,7 +142,7 @@ describe('任务提交：平台交换记录，首个新提交的第一父是任�
       [resealed({ ...good, units: [{ ...unit, namespace: 'other' }] }), { code: 'invalid', message: '实体不受支持' }],
       [
         resealed({ ...good, units: [{ ...unit, operation: 'update', inversePatch: { name: '台式机' } }] }),
-        { code: 'invalid', message: '提交内容与其父提交不一致' }
+        { code: 'invalid', message: '版本内容与其父版本不一致' }
       ]
     ];
     for (const [commit, error] of cases)

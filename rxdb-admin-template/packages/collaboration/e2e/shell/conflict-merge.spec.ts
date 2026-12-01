@@ -32,10 +32,10 @@ test('非零冲突合并：作者逐项选择冲突取值生成合并预览，�
   const conflicts = page.getByRole('heading', { name: /^冲突：/ });
   await expect(conflicts).toHaveCount(1);
   await expect(conflicts).toHaveText(`冲突：${baseline.recordId} / status`);
-  await expect(page.getByRole('button', { name: '批准当前候选', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '合并到共享数据', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '批准当前合并预览', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '合并到主干', exact: true })).toHaveCount(0);
   await page.getByLabel('冲突处理', { exact: true }).selectOption('source');
-  await page.getByRole('button', { name: '生成合并候选并检查', exact: true }).click();
+  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   // 审核者打开同一 PR：没有改冲突取值的控件；批准当前候选
   await selectTeam(reviewerSide.page, space.name);
@@ -43,14 +43,14 @@ test('非零冲突合并：作者逐项选择冲突取值生成合并预览，�
   await reviewerSide.page.getByRole('tab', { name: '数据变更', exact: true }).click();
   await expect(reviewerSide.page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   await expect(reviewerSide.page.getByLabel('冲突处理', { exact: true })).toHaveCount(0);
-  await expect(reviewerSide.page.getByRole('button', { name: '生成合并候选并检查', exact: true })).toHaveCount(0);
-  await reviewerSide.page.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await expect(reviewerSide.page.getByRole('button', { name: '生成合并预览并检查', exact: true })).toHaveCount(0);
+  await reviewerSide.page.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewerSide.page.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   // 合并者合并
   await selectTeam(mergerSide.page, space.name);
   await openPr(mergerSide.page, `${baseline.pr.title} · 待审核`);
   await mergerSide.page.getByRole('tab', { name: '数据变更', exact: true }).click();
-  await mergerSide.page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
+  await mergerSide.page.getByRole('button', { name: '合并到主干', exact: true }).click();
   await expect
     .poll(async () => (await state(page, fixture, space)).prs.find(pr => pr.id === baseline.pr.id)?.candidateId)
     .not.toBeNull();

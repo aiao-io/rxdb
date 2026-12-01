@@ -67,7 +67,7 @@ function setup(state: Partial<CollaborationController> = {}) {
 describe('页面顶栏', () => {
   it('还没进团队：只有标题；连接状态在外壳顶栏的同步组里，账号与退出在全局账号菜单里，页头都不重复', () => {
     const { header, button } = setup({ user: alice });
-    expect(header.querySelector('h1')?.textContent).toBe('团队协作');
+    expect(header.querySelector('h1')?.textContent).toBe('团队空间');
     expect(header.querySelector('[role="status"]')).toBeNull();
     expect(header.querySelector('a')).toBeNull();
     expect(header.querySelector('[data-testid="team-switcher"]')).toBeNull();
@@ -87,9 +87,9 @@ describe('页面顶栏', () => {
     ];
     const { header, actions } = setup({ user: alice, snapshot: snapshot(), workspace: workspaces[0], workspaces });
     const switcher = header.querySelector<HTMLDetailsElement>('[data-testid="team-switcher"]')!;
-    expect(switcher.querySelector('summary')?.getAttribute('aria-label')).toBe('切换团队：团队甲');
+    expect(switcher.querySelector('summary')?.getAttribute('aria-label')).toBe('切换空间：团队甲');
     const items = [...switcher.querySelectorAll('ul button')];
-    expect(items.map(node => node.textContent)).toEqual(['团队甲', '团队乙', '接受团队邀请…']);
+    expect(items.map(node => node.textContent)).toEqual(['团队甲', '团队乙', '接受空间邀请…']);
     expect(items.map(node => node.getAttribute('aria-current'))).toEqual(['true', null, null]);
     switcher.open = true;
     (items[1] as HTMLButtonElement).click();
@@ -117,17 +117,17 @@ describe('页面顶栏', () => {
     expect(items.map(item => item.dataset['userId'])).toEqual(['alice', 'bob']);
     expect(items[0].textContent).toContain('alice@example.test（你）');
     expect(items[0].textContent).toContain('在线');
-    expect(items[1].textContent).toContain('正在查看 PR：Rename');
+    expect(items[1].textContent).toContain('正在查看变更请求：Rename');
   });
   it('刷新团队状态只在进入团队且在线时提供', async () => {
     const workspace = { teamId: 'team', appId: 'assets', name: '团队甲' };
     const online = setup({ user: alice, snapshot: snapshot(), workspace, workspaces: [workspace] });
-    online.button('刷新团队状态')!.click();
+    online.button('拉取最新状态')!.click();
     await vi.waitFor(() => expect(online.controller.refresh).toHaveBeenCalledTimes(1));
     expect(
-      setup({ user: alice, snapshot: snapshot(), workspace, online: false }).button('刷新团队状态')
+      setup({ user: alice, snapshot: snapshot(), workspace, online: false }).button('拉取最新状态')
     ).toBeUndefined();
-    expect(setup({ user: alice, workspace }).button('刷新团队状态')).toBeUndefined();
+    expect(setup({ user: alice, workspace }).button('拉取最新状态')).toBeUndefined();
   });
 });
 
@@ -136,7 +136,7 @@ describe('分区页签', () => {
     ({ user: alice, snapshot: snapshot({ members }) }) as unknown as CollaborationController;
   it('列出工作区、数据 PR（进行中的数量）、历史与审计、通知（未读数）；成员管理者另有成员与权限', () => {
     const tabs = [...viewTabs(controller(), 'workspace', vi.fn()).querySelectorAll('[role="tab"]')];
-    expect(tabs.map(tab => tab.textContent)).toEqual(['工作区', '数据 PR 2', '历史与审计', '通知 2', '成员与权限']);
+    expect(tabs.map(tab => tab.textContent)).toEqual(['分支', '变更请求 2', '历史与审计', '通知 2', '成员与权限']);
     expect(tabs.map(tab => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false', 'false']);
     const reader = controller([{ ...snapshot().members[0], permissions: ['read'] }]);
     expect(canManage(reader)).toBe(false);

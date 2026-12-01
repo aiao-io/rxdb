@@ -135,7 +135,7 @@ describe('pending form inputs across asynchronous refresh', () => {
       (key, values) => `${key.replace('collaboration.', 'translated:')}:${Object.values(values).join(',')}`
     );
     expect(input('名称').control.getAttribute('aria-label')).toBe('translated:名称:');
-    expect(section('团队协作').textContent).toBe('translated:团队协作:');
+    expect(section('团队空间').textContent).toBe('translated:团队空间:');
     expect(tx('任务：{v0}', { v0: 'User task' })).toBe('translated:任务：{v0}:User task');
     expect(element('h3', '保存全部', '', true).textContent).toBe('保存全部');
     expect(element('td', '保存全部').textContent).toBe('保存全部');

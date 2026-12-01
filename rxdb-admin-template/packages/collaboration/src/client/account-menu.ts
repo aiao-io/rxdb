@@ -77,7 +77,7 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     const collaboration = element('li');
     const link = element('button', '');
     link.type = 'button';
-    link.append(icon('users'), element('span', '团队协作'));
+    link.append(icon('users'), element('span', '团队空间'));
     link.addEventListener('click', () => {
       details.open = false;
       options.navigate(options.collaborationPath ?? '/collaboration');

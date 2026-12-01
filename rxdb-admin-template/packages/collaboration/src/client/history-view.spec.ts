@@ -139,7 +139,7 @@ describe('历史与审计视图', () => {
   it('折叠时只显示审计总数与提交摘要：不渲染事件，也不请求或渲染任何提交内容', () => {
     const { draw, details, requested, reveal } = setup();
     const root = draw();
-    expect(root.querySelector('h2')?.textContent).toBe('共享分支历史');
+    expect(root.querySelector('h2')?.textContent).toBe('主干历史');
     const audit = details(root, 'audit');
     expect(audit.querySelector('summary')?.textContent).toContain('6 条审计事件');
     expect(audit.querySelector('table')).toBeNull();
@@ -155,8 +155,8 @@ describe('历史与审计视图', () => {
       expect(item.querySelector('table')).toBeNull();
       expect(item.querySelector('[data-loading]')).toBeNull();
     }
-    expect(details(root, 'shared-commit:a').querySelector('summary')?.textContent).toContain('父提交：空');
-    expect(details(root, 'shared-commit:b').querySelector('summary')?.textContent).toContain('父提交：a');
+    expect(details(root, 'shared-commit:a').querySelector('summary')?.textContent).toContain('父版本：空');
+    expect(details(root, 'shared-commit:b').querySelector('summary')?.textContent).toContain('父版本：a');
     expect(requested).toEqual([]);
     expect(root.querySelectorAll('table')).toHaveLength(0);
     expect(reveal).not.toHaveBeenCalled();
@@ -168,7 +168,7 @@ describe('历史与审计视图', () => {
     const rows = [...audit.querySelectorAll<HTMLTableRowElement>('tbody tr')];
     expect(rows.map(row => row.dataset['auditId'])).toEqual(['e4', 'e5', 'e6']);
     expect(rows[0].children[1].textContent).toBe('u1@example.test');
-    expect(rows[0].children[2].textContent).toBe('新建任务');
+    expect(rows[0].children[2].textContent).toBe('新建分支');
     expect(rows[0].querySelector('pre')?.textContent).toContain('"id": "task-4"');
     expect(rows[2].querySelector('pre')?.textContent).toContain('"id": "task-6"');
     const load = button(audit, '加载更早的审计事件')!;
@@ -201,7 +201,7 @@ describe('历史与审计视图', () => {
   });
   it('折叠的提交里也有恢复按钮；点击按这个提交恢复到新任务（平台 restore()），任务名取提交消息，不先读提交内容', async () => {
     const { draw, details, button, calls, failures } = setup();
-    const restore = button(details(draw(), 'shared-commit:b'), '从此版本创建恢复草稿')!;
+    const restore = button(details(draw(), 'shared-commit:b'), '从此版本恢复为新分支的修改')!;
     expect(restore).toBeDefined();
     restore.click();
     await flush();
@@ -211,7 +211,7 @@ describe('历史与审计视图', () => {
   it('恢复被拒（例如侧枝上的版本）时把原因交给统一的报错路径', async () => {
     const failed = setup();
     failed.store.failure = new CollaborationError('restore', '所选版本只在合并带进来的侧枝上，无法直接恢复');
-    failed.button(failed.details(failed.draw(), 'shared-commit:a'), '从此版本创建恢复草稿')!.click();
+    failed.button(failed.details(failed.draw(), 'shared-commit:a'), '从此版本恢复为新分支的修改')!.click();
     await flush();
     expect(failed.failures).toEqual([
       expect.objectContaining({ message: '所选版本只在合并带进来的侧枝上，无法直接恢复' })
@@ -236,13 +236,13 @@ describe('历史与审计视图', () => {
   it('有更早的提交时在提交列表末尾提供「加载更早的提交」，点击读取下一页；没有时不显示', async () => {
     const { draw, details, button, calls } = setup({ commitsEarlier: true });
     const root = draw();
-    const load = button(root, '加载更早的提交')!;
+    const load = button(root, '加载更早的版本')!;
     expect(load).toBeDefined();
     expect(load.previousElementSibling?.lastElementChild).toBe(details(root, 'shared-commit:a'));
     load.click();
     await flush();
     expect(calls).toEqual(['earlier-commits:{"branch":"shared"}']);
-    expect(button(setup().draw(), '加载更早的提交')).toBeUndefined();
+    expect(button(setup().draw(), '加载更早的版本')).toBeUndefined();
   });
   it('展开后在记录表之外列出这个提交的字段级变更：变更类型、记录、字段、合并前、合并后', () => {
     const { draw, details, open, store } = setup();
@@ -262,7 +262,7 @@ describe('历史与审计视图', () => {
   });
   it('没有编辑权限的成员看不到恢复按钮', () => {
     const { draw, details, button } = setup({ permissions: ['read'] });
-    expect(button(details(draw(), 'shared-commit:a'), '从此版本创建恢复草稿')).toBeUndefined();
+    expect(button(details(draw(), 'shared-commit:a'), '从此版本恢复为新分支的修改')).toBeUndefined();
   });
 });
 

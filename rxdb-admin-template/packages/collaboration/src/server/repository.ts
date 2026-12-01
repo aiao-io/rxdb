@@ -80,7 +80,7 @@ export class CollaborationRepository {
             existing.initial_admin_id === input.admin.id &&
             existing.name === input.name,
           'idempotency',
-          '初始化参数与已有团队归属不一致'
+          '初始化参数与已有空间归属不一致'
         );
         return { teamId: input.teamId, appId: input.appId };
       }

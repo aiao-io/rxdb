@@ -118,7 +118,7 @@ async function task(space: MemoryWorkspace, act: ReturnType<typeof memoryCommand
 
 // 每个用例都要起 PGlite（WASM）：全量并行跑时冷启动会超过默认的 5 秒
 vi.setConfig({ testTimeout: 30000 });
-describe('打开任务：镜像共享分支、从共同起点建任务分支、导入任务的已有提交', () => {
+describe('打开分支：镜像共享分支、从共同起点建任务分支、导入任务的已有提交', () => {
   it('第二台设备打开同一任务：提交 ID、父链与作者与服务端一致，工作树干净，不记成拉取者的新提交（AC#1）', async () => {
     const { space, act, download } = await workspace();
     const remote = await task(space, act, 't');
@@ -199,7 +199,7 @@ describe('已保存、已提交、已同步三种状态与上传', () => {
     expect(first?.commits.map(commit => commit.commitId)).toEqual([commitId]);
     expect(first?.commits[0]).toMatchObject({ authorId: admin.id, parentIds: [space.state.root], kind: 'normal' });
     await expect(tasks.acknowledge(context, first!.upload.operationId, 'other', tasks.epoch)).rejects.toThrow(
-      '服务端回执与提交不一致'
+      '服务端回执与版本不一致'
     );
     const accepted = await act(admin, {
       type: 'upload',
@@ -291,8 +291,8 @@ describe('另存为新任务与跟随远端（ADMIN-US-206 AC#8、AC#9）', () =
     await sync(deviceB, context, act, '乙');
     await update(deviceA, 'AssetCategory', category, { name: '设备甲版本' });
     await deviceA.commit(context, '甲');
-    await expect(upload(deviceA, context, act)).rejects.toThrow('任务已分叉，请另存为新任务');
-    await expect(deviceA.fastForward(context, download)).rejects.toThrow('本机有修改，请先保留或另存为新任务');
+    await expect(upload(deviceA, context, act)).rejects.toThrow('此分支已分叉，请另存为新分支');
+    await expect(deviceA.fastForward(context, download)).rejects.toThrow('本机有修改，请先保留或另存为新分支');
 
     const plan = await deviceA.forkPlan(context);
     expect(plan.expectedHead).toBe(start);
@@ -343,7 +343,7 @@ describe('匿名数据导入与会话锁定', () => {
     await create(tasks, 'AssetCategory', { name: '保留的草稿' });
     await tasks.logout();
     expect(tasks.database).toBeUndefined();
-    expect(() => tasks.assert(context)).toThrow('团队草稿已锁定');
+    expect(() => tasks.assert(context)).toThrow('空间里的修改已锁定');
     expect(tasks.ledger.list(admin.id).map(entry => entry.locked)).toEqual([true]);
     expect(await tasks.coldRestore(admin.id, Date.now() + 60000, Date.now())).toEqual([]);
     await expect(tasks.coldRestore(admin.id, 1, Date.now())).rejects.toThrow('会话已过期，请联网登录');
@@ -408,7 +408,7 @@ async function memoryDevice() {
 const failingTask =
   (download: ExchangeDownload): ExchangeDownload =>
   async (branch, known) => {
-    if ('taskId' in branch) throw new CollaborationError('unavailable', '读取团队数据失败，请稍后重试');
+    if ('taskId' in branch) throw new CollaborationError('unavailable', '读取空间数据失败，请稍后重试');
     return download(branch, known);
   };
 /** 捕获位对不上时 `commit()` 的结果。 */
@@ -487,7 +487,7 @@ describe('下发违约与失败回滚：不留孤儿分支，账本与库保持�
   it('下发接口说还有更多却交回空页或同一页时按响应格式不正确拒绝，不抛裸异常也不无限重读', async () => {
     const { tasks, remote, context } = await memoryDevice();
     const empty: ExchangeDownload = async () => ({ head: remote.base, more: true, commits: [] });
-    const protocol = { code: 'invalid', message: '团队协作服务尚未配置或响应格式不正确' };
+    const protocol = { code: 'invalid', message: '协作服务尚未配置或响应格式不正确' };
     await expect(tasks.prepare(context, remote, empty)).rejects.toMatchObject(protocol);
     const record = exchangeRecordOf(
       taskCommit({ id: uuidv7(), parent: remote.base, authorId: admin.id, message: '远端', changes: [] })

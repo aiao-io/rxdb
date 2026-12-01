@@ -300,7 +300,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       body.removeAttribute('aria-labelledby');
     }
     editorVisible = layout.editor;
-    editorHost.setAttribute('aria-label', tx('编辑任务数据'));
+    editorHost.setAttribute('aria-label', tx('编辑分支数据'));
     showEditor();
     if (prs.focusThread) focusThread(prs.focusThread);
     formDrafts.restore(
@@ -349,7 +349,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function signedOut(): HTMLElement {
     const actions =
       options.signIn ? [button('去登录', options.signIn, false, { tone: 'primary', icon: 'log-in' })] : [];
-    return emptyState('lock', '登录后使用团队协作', '登录状态已失效或已退出，重新登录后回到这里。', actions);
+    return emptyState('lock', '登录后进入团队空间', '登录状态已失效或已退出，重新登录后回到这里。', actions);
   }
   function chooseView(next: CollaborationView, focus: boolean) {
     view = next;
@@ -431,7 +431,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         })
       );
     } else {
-      content.append(element('p', '上次请求已超过回执保留期，无法确认是否已生效，请核对团队状态后重新发送或放弃'));
+      content.append(element('p', '上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃'));
       actions.append(
         button('重新发送上次请求', () => perform(() => controller.resendPending()), false, { icon: 'send' }),
         button('放弃上次请求', () => perform(async () => controller.discardPending()), false, { tone: 'ghost' })

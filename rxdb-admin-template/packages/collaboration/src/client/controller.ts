@@ -62,7 +62,7 @@ const teamKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'tasks'
 const detailKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'shared'];
 /** 只在上下文内生效、不入队列的命令：标记已读与订阅通知。 */
 const lightweight = ['read_notice', 'subscribe'];
-const realtimeUnavailable = '实时连接暂不可用，可刷新团队状态';
+const realtimeUnavailable = '实时连接暂不可用，可点「拉取」查看最新状态';
 const teamReadRetryPolicy = { attempts: 4, baseDelayMs: 500, maxDelayMs: 10_000 };
 /** 一组在线会话的比较键：与顺序无关，会话、成员或查看位置任一变化都会改变它。 */
 const presenceKey = (sessions: readonly Presence[]) =>
@@ -75,10 +75,10 @@ const presenceKey = (sessions: readonly Presence[]) =>
 type RestoreRejection = Extract<WorkingTreeRestoreResult, { ok: false }>['reason'];
 /** 历史恢复被拒的成因到协作词条：以成因联合为键，平台新增成因时这里编译不过，不会漏掉词条。 */
 const restoreRejections: Readonly<Record<RestoreRejection, string>> = {
-  conflict: '其他页面已修改草稿，请保留输入后重新打开',
-  dirty_working_tree: '先提交或放弃当前改动再恢复',
+  conflict: '其他页面已改动这条分支，请保留输入后重新打开',
+  dirty_working_tree: '先推送或放弃当前修改再恢复',
   incompatible_schema: '所选版本含有本应用不认识的数据，无法恢复',
-  unreachable_target: '所选版本不在这个任务的历史里，无法恢复',
+  unreachable_target: '所选版本不在这条分支的历史里，无法恢复',
   side_branch_target: '所选版本只在合并带进来的侧枝上，无法直接恢复'
 };
 
@@ -316,7 +316,7 @@ export class CollaborationController extends EventTarget {
    */
   async selectWorkspace(workspace: WorkspaceEntry): Promise<void> {
     this.assertSaved();
-    demand(this.user, 'locked', '先登录并选择团队');
+    demand(this.user, 'locked', '先登录并选择空间');
     const user = this.user;
     const epoch = ++this.generation;
     this.feed?.stop();
@@ -451,7 +451,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 放弃上次未确认的请求：只清掉本机记录，不向服务端发送任何内容。 */
   discardPending(): void {
-    demand(this.user, 'locked', '先登录并选择团队');
+    demand(this.user, 'locked', '先登录并选择空间');
     sessionStorage.removeItem(`admin-collaboration-pending:${this.user.id}`);
     this.changed();
   }
@@ -483,7 +483,7 @@ export class CollaborationController extends EventTarget {
   /** 基于当前共享版本新建任务并打开。 */
   async createTask(name: string): Promise<void> {
     this.assertSaved();
-    demand(this.snapshot, 'locked', '先选择团队');
+    demand(this.snapshot, 'locked', '先选择空间');
     const id = crypto.randomUUID();
     await this.run({ type: 'task', id, name, expectedHead: this.snapshot.head });
     await this.openTask(id);
@@ -494,11 +494,11 @@ export class CollaborationController extends EventTarget {
    */
   async openTask(id: string): Promise<void> {
     this.assertSaved();
-    demand(this.user && this.workspace && this.snapshot, 'locked', '先选择团队');
+    demand(this.user && this.workspace && this.snapshot, 'locked', '先选择空间');
     await this.current(this.refresh());
     const task = this.snapshot.tasks.find(t => t.id === id);
     const member = this.snapshot.members.find(m => m.id === this.user?.id);
-    demand(task?.ownerId === this.user.id && member?.permissions.includes('edit'), 'forbidden', '没有此任务编辑权限');
+    demand(task?.ownerId === this.user.id && member?.permissions.includes('edit'), 'forbidden', '没有此分支的编辑权限');
     const workspace = this.workspace;
     const context = { userId: this.user.id, teamId: workspace.teamId, appId: workspace.appId, taskId: task.id };
     this.closeTask();
@@ -570,24 +570,24 @@ export class CollaborationController extends EventTarget {
    */
   async fork(name: string): Promise<void> {
     this.assertSaved();
-    demand(this.task, 'missing', '先打开任务');
+    demand(this.task, 'missing', '先打开分支');
     const original = this.task;
     await this.current(this.tasks.commit(original.context, original.name));
     const plan = await this.current(this.tasks.forkPlan(original.context));
     const id = crypto.randomUUID();
     await this.run({ type: 'fork', id, name, taskId: original.context.taskId, ...plan });
     await this.openTask(id);
-    this.notify('已另存为新任务，原任务与 PR 保持原远端版本', 'success');
+    this.notify('已另存为新分支，原分支与变更请求保持云端版本', 'success');
     this.changed();
   }
   /** 放弃草稿（ADMIN-US-221 AC#3）：工作树退回任务头，业务表一起退回，列表与表单随即读到任务头的数据。 */
   async discardDraft(): Promise<void> {
     this.assertSaved();
-    demand(this.task, 'missing', '先打开任务');
+    demand(this.task, 'missing', '先打开分支');
     const context = this.task.context;
     await this.current(this.tasks.discard(context));
     await this.refreshTask();
-    this.notify('已放弃草稿，任务回到上次提交的版本', 'success');
+    this.notify('已放弃修改，分支回到上一个版本', 'success');
     this.changed();
   }
   /**
@@ -596,15 +596,13 @@ export class CollaborationController extends EventTarget {
    */
   async restoreVersion(commitId: string, name: string): Promise<void> {
     await this.createTask(name);
-    demand(this.task, 'missing', '先打开任务');
+    demand(this.task, 'missing', '先打开分支');
     const result = await this.current(this.tasks.restore(this.task.context, commitId));
     await this.refreshTask();
     if (!result.ok)
       throw new CollaborationError('restore', restoreRejections[result.reason], { reason: result.reason });
     this.message =
-      result.restoredCount ? '已从历史版本形成未提交改动，同步后进入审核' : (
-        '所选版本与当前共享版本相同，没有需要恢复的改动'
-      );
+      result.restoredCount ? '已把历史版本恢复为修改，推送后送审' : '所选版本与当前共享版本相同，没有需要恢复的改动';
     this.changed();
   }
   /**
@@ -615,10 +613,10 @@ export class CollaborationController extends EventTarget {
   async importRecords(name: string, records: Records, schema: SchemaManifest): Promise<void> {
     assertImportFits(Object.keys(records).length);
     await this.createTask(name);
-    demand(this.task, 'missing', '先打开任务');
+    demand(this.task, 'missing', '先打开分支');
     await this.current(this.tasks.write(this.task.context, records, importOrder(schema)));
     await this.refreshTask();
-    this.notify('已复制到任务工作树，尚未提交或同步', 'success');
+    this.notify('已复制到分支，尚未推送', 'success');
     this.changed();
   }
   /** 退出账号：先锁定本机草稿，再经全局会话通知其他页面并清除本机会话。 */
@@ -701,7 +699,7 @@ export class CollaborationController extends EventTarget {
    */
   async fetchRemote(): Promise<void> {
     this.assertSaved();
-    demand(this.task && this.workspace, 'missing', '先打开任务');
+    demand(this.task && this.workspace, 'missing', '先打开分支');
     const context = this.task.context;
     const workspace = this.workspace;
     const epoch = this.generation;
@@ -709,7 +707,7 @@ export class CollaborationController extends EventTarget {
     demand(
       this.snapshot?.tasks.some(value => value.id === context.taskId),
       'missing',
-      '任务不存在'
+      '分支不存在'
     );
     const view = await this.current(this.tasks.fastForward(context, this.download(workspace)), epoch);
     this.task = view;
@@ -771,7 +769,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 等待当前工作区的数据模式清单加载完成（摘要里的当前版本）。 */
   loadSchema(): Promise<SchemaManifest> {
-    demand(this.snapshot, 'missing', '先选择团队');
+    demand(this.snapshot, 'missing', '先选择空间');
     return this.schemas.load(String(this.snapshot.schemaVersion));
   }
   /**
@@ -806,7 +804,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 等待共享分支的记录加载完成；头还是共享分支根时没有记录，直接返回空记录。 */
   async loadSharedRecords(): Promise<Records> {
-    demand(this.snapshot, 'missing', '先选择团队');
+    demand(this.snapshot, 'missing', '先选择空间');
     const { head, root } = this.snapshot;
     return head === root ? {} : (await this.shared.load(head)).records;
   }
@@ -828,7 +826,7 @@ export class CollaborationController extends EventTarget {
   /** 加载更早的一页审计事件并接到时间线最前面；期间时间线已被重置或重新开始则丢弃这一页。 */
   async loadEarlierAudit(): Promise<void> {
     const cursor = this.timeline.cursor;
-    demand(cursor !== undefined, 'missing', '先选择团队');
+    demand(cursor !== undefined, 'missing', '先选择空间');
     const page = await this.current(this.reader.audit(this.activeWorkspace(), { before: cursor }));
     if (this.timeline.prepend(cursor, page.events)) this.changed();
   }
@@ -865,7 +863,7 @@ export class CollaborationController extends EventTarget {
     return { ...this.windows, taskIds: taskId ? [taskId] : [], prIds: this.prIds };
   }
   private async loadTeam(workspace: WorkspaceEntry, window = this.teamWindow()): Promise<WorkspaceSummary> {
-    demand(this.user, 'locked', '先登录并选择团队');
+    demand(this.user, 'locked', '先登录并选择空间');
     for (let attempt = 1; ; attempt++) {
       try {
         return this.compose(await this.reader.team(workspace, this.user.id, window));
@@ -954,7 +952,7 @@ export class CollaborationController extends EventTarget {
     if (!this.task || !this.snapshot) return;
     const task = this.snapshot.tasks.find(t => t.id === this.task?.context.taskId);
     const member = this.snapshot.members.find(m => m.id === this.user?.id);
-    demand(task?.ownerId === this.user?.id && member?.permissions.includes('edit'), 'forbidden', '任务编辑权限已撤销');
+    demand(task?.ownerId === this.user?.id && member?.permissions.includes('edit'), 'forbidden', '分支编辑权限已撤销');
   }
   /** 失效通知到达：排队，按到达顺序合并处理，处理期间到达的通知合进下一批。 */
   private onSignal(signal: WorkspaceSignal): void {
@@ -1026,7 +1024,7 @@ export class CollaborationController extends EventTarget {
   /** 撤权事件：自己被撤权立即锁定（停止接收频道消息、锁定团队上下文）；他人被撤权立即从在线列表移除。 */
   private onRevoked(signal: RevocationSignal): void {
     if (this.user && signal.userIds.includes(this.user.id)) {
-      void this.failure(new CollaborationError('forbidden', '你已不是这个团队的成员，团队草稿已锁定'));
+      void this.failure(new CollaborationError('forbidden', '你已不是这个空间的成员，空间里的修改已锁定'));
       return;
     }
     for (const id of signal.userIds) this.revokedUsers.set(id, signal.revision);
@@ -1106,7 +1104,7 @@ export class CollaborationController extends EventTarget {
     // 重放会切到请求所属的团队（关闭打开着的任务）：编辑界面里有未保存的输入时先拦下，不能接受邀请之后才发现切不过去
     this.assertSaved();
     const pending = this.pending();
-    demand(pending && this.user, 'missing', '没有待确认请求');
+    demand(pending && this.user, 'missing', '没有结果不确定的请求');
     if (pending.command.type === 'accept_invite') {
       await this.executeCommand(pending.command, pending.command.operationId, pending.workspace, confirmed);
       this.workspaces = await this.current(this.reader.workspaces());
@@ -1141,7 +1139,7 @@ export class CollaborationController extends EventTarget {
     return next;
   }
   private activeWorkspace(): WorkspaceEntry {
-    demand(this.workspace, 'missing', '先选择团队');
+    demand(this.workspace, 'missing', '先选择空间');
     return this.workspace;
   }
   /** 读取一个 PR 的详情：以团队页里的 PR、成员与策略推导审批进度；PR 已不在团队页里时按版本已变化处理。 */
@@ -1200,7 +1198,7 @@ export class CollaborationController extends EventTarget {
     workspaceOverride?: WorkspaceEntry,
     confirmed = false
   ): Promise<Record<string, unknown>> {
-    demand((workspaceOverride ?? this.workspace) && this.user, 'locked', '先登录并选择团队');
+    demand((workspaceOverride ?? this.workspace) && this.user, 'locked', '先登录并选择空间');
     const workspace = workspaceOverride ?? this.workspace!;
     const epoch = this.generation;
     const request = { ...command, operationId } as Command;
@@ -1229,7 +1227,7 @@ export class CollaborationController extends EventTarget {
         demand(
           confirmed || !retryWindowPassed(createdAt),
           'expired',
-          '上次请求已超过回执保留期，无法确认是否已生效，请核对团队状态后重新发送或放弃'
+          '上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃'
         );
         result = await this.api.command(workspace, request);
         acknowledged = true;
@@ -1270,7 +1268,7 @@ export class CollaborationController extends EventTarget {
     const identity = this.session.user;
     if (!identity) {
       if (this.user || this.workspace || this.offlineDrafts.length) await this.lock();
-      demand(this.session.online, 'locked', '请联网验证身份后再使用团队草稿');
+      demand(this.session.online, 'locked', '请联网验证身份后再打开空间里的修改');
       return;
     }
     if (this.user && this.user.id !== identity.id) await this.lock();
@@ -1318,10 +1316,10 @@ export class CollaborationController extends EventTarget {
    * 本机账本里没有原任务时没有可带走的本机提交，什么都不做，新任务打开时按服务端的提交导入。
    */
   private async archiveFork(command: Extract<Command, { type: 'fork' }>): Promise<void> {
-    demand(this.user && this.workspace && this.snapshot, 'locked', '先选择团队');
+    demand(this.user && this.workspace && this.snapshot, 'locked', '先选择空间');
     const task = this.snapshot.tasks.find(value => value.id === command.taskId);
     const member = this.snapshot.members.find(value => value.id === this.user?.id);
-    demand(task?.ownerId === this.user.id && member?.permissions.includes('edit'), 'forbidden', '没有此任务编辑权限');
+    demand(task?.ownerId === this.user.id && member?.permissions.includes('edit'), 'forbidden', '没有此分支的编辑权限');
     const head = command.commits.at(-1)?.commitId;
     demand(head, 'invalid', '分叉回执缺少版本');
     const context = {
@@ -1336,7 +1334,7 @@ export class CollaborationController extends EventTarget {
     await this.current(this.tasks.adoptFork(context, { id: command.id, name: command.name }, head));
   }
   private async upload(confirmExpired: boolean): Promise<void> {
-    demand(this.task && this.workspace, 'missing', '先打开任务');
+    demand(this.task && this.workspace, 'missing', '先打开分支');
     const context = this.task.context;
     const workspace = this.workspace;
     const epoch = this.tasks.epoch;
@@ -1345,7 +1343,7 @@ export class CollaborationController extends EventTarget {
     this.task = await this.current(this.tasks.view(context), viewEpoch);
     this.changed();
     if (!navigator.onLine) {
-      this.notify('已形成提交，联网验证后可同步', 'info');
+      this.notify('已存成版本，联网验证后可推送', 'info');
       this.changed();
       return;
     }
@@ -1360,12 +1358,12 @@ export class CollaborationController extends EventTarget {
         receipt.status === 'accepted' ? receipt.value : await this.sendUpload(workspace, context, next, confirmExpired);
       demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
       const head = result?.['head'];
-      demand(typeof head === 'string', 'invalid', '同步回执缺少版本');
+      demand(typeof head === 'string', 'invalid', '推送回执缺少版本');
       this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
       this.changed();
     }
     await this.current(this.refresh(), viewEpoch);
-    this.notify('当前提交已同步；后续编辑仍需另行同步', 'success');
+    this.notify('当前版本已推送；之后的修改还要再推送', 'success');
     this.changed();
   }
   /**
@@ -1383,7 +1381,7 @@ export class CollaborationController extends EventTarget {
     if (confirmed || !retryWindowPassed(upload.createdAt))
       return this.api.command(workspace, uploadCommand(context.taskId, upload, commits));
     const remote = this.snapshot?.tasks.find(task => task.id === context.taskId)?.head;
-    demand(remote === upload.head, 'expired', '待上传提交已超过回执保留期，请核对远端版本后确认同步');
+    demand(remote === upload.head, 'expired', '待上传版本已超过回执保留期，请核对云端版本后确认推送');
     return { taskId: context.taskId, head: upload.head };
   }
   /** 下发接口绑定到一个团队：读这个团队的共享分支或某个任务分支。 */

@@ -71,7 +71,7 @@ describe('通知', () => {
     expect(items[0].textContent).toContain('讨论里有新的意见或提及了你');
     expect(items[0].textContent).toContain('未读');
     expect(items[0].querySelector('.status')).not.toBeNull();
-    expect(items[1].textContent).toContain('你订阅的 PR 有新动态');
+    expect(items[1].textContent).toContain('你订阅的变更请求有新动态');
     expect(items[1].textContent).toContain('已读');
     expect(items[1].querySelector('.status')).toBeNull();
   });
@@ -85,7 +85,7 @@ describe('通知', () => {
     const prId = '01937c5e-7f1a-7000-8000-00000000abcd';
     const { view } = setup([notice('n1', { prId })]);
     const title = view.querySelector('ul button')!.textContent!;
-    expect(title).toContain('较早的数据 PR 0000abcd');
+    expect(title).toContain('较早的变更请求 0000abcd');
     expect(title).not.toContain(prId);
   });
   it('点开窗口之外 PR 的通知：按标识把它读进团队页（不逐窗往前读），再打开；之后重绘显示它的真实标题与状态', async () => {
@@ -108,7 +108,7 @@ describe('通知', () => {
     view.querySelector<HTMLButtonElement>('ul button')!.click();
     await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(calls).toEqual(['read_notice:n1', 'load_pr:gone', 'open:n1']);
-    expect(render().querySelector('ul button')!.textContent).toContain('较早的数据 PR gone');
+    expect(render().querySelector('ul button')!.textContent).toContain('较早的变更请求 gone');
   });
   it('没有通知时显示空状态；窗口之外还有更早的通知时提供加载入口', async () => {
     expect(setup([]).view.textContent).toContain('暂无通知');

@@ -129,7 +129,7 @@ export class TeamTasks {
     demand(
       this.userId === context.userId && this.unlocked.has(contextKey(context)) && epoch === this.generation,
       'locked',
-      '团队草稿已锁定，请重新验证身份与权限'
+      '空间里的修改已锁定，请重新验证身份与权限'
     );
   }
   /** 关闭当前团队库（切换团队、退出或锁定时）。 */
@@ -197,7 +197,7 @@ export class TeamTasks {
         });
         if (result.ok) return result.commitId;
       }
-      throw new CollaborationError('stale', '其他页面已修改草稿，请保留输入后重新打开');
+      throw new CollaborationError('stale', '其他页面已改动这条分支，请保留输入后重新打开');
     });
   }
   /**
@@ -231,8 +231,8 @@ export class TeamTasks {
       this.assert(context, epoch);
       this.ledger.write(context, current => {
         const pending = current?.uploads[0];
-        demand(current && pending?.operationId === operationId, 'stale', '同步队列已变化');
-        demand(pending.head === head, 'invalid', '服务端回执与提交不一致');
+        demand(current && pending?.operationId === operationId, 'stale', '推送队列已变化');
+        demand(pending.head === head, 'invalid', '服务端回执与版本不一致');
         return { ...current, remoteHead: head, uploads: [] };
       });
       return this.read(this.databaseOf(context), context);
@@ -256,7 +256,7 @@ export class TeamTasks {
           !status.restoring &&
           (archived || (head === entry.remoteHead && !entry.uploads.length)),
         'dirty',
-        '本机有修改，请先保留或另存为新任务'
+        '本机有修改，请先保留或另存为新分支'
       );
       const fresh = head !== entry.remoteHead;
       const branchId = fresh ? taskBranchId(context.taskId) : entry.branchId;
@@ -282,7 +282,7 @@ export class TeamTasks {
     return this.exclusive(async () => {
       const entry = this.entryOf(context);
       const { commits } = await this.databaseOf(context).tree.exportCommits({ afterCommitId: entry.remoteHead });
-      demand(commits.length, 'empty', '没有本机分叉提交');
+      demand(commits.length, 'empty', '没有本机分叉的版本');
       return {
         expectedHead: entry.remoteHead,
         commits: parseCommits(uploadChunk(commits).map(serializeCommitExchangeRecord))
@@ -329,7 +329,7 @@ export class TeamTasks {
       const database = this.databaseOf(context);
       const status = await this.branchStatus(database, context);
       const result = await database.tree.discard(credentials(status));
-      demand(result.ok, 'stale', '其他页面已修改草稿，请保留输入后重新打开');
+      demand(result.ok, 'stale', '其他页面已改动这条分支，请保留输入后重新打开');
       return result.discardedCount;
     });
   }
@@ -402,19 +402,19 @@ export class TeamTasks {
   private async branchAt(database: TeamDatabase, branchId: string, commitId: string): Promise<void> {
     const created = await database.tree.createBranchFromCommit(branchId, commitId);
     if (!created.ok)
-      throw new CollaborationError('internal', '无法在本机建立任务分支', { reason: created.reason, commitId });
+      throw new CollaborationError('internal', '无法在本机建立分支', { reason: created.reason, commitId });
   }
   /** 待确认上传的那一批提交：`expectedHead` 之后到 `head` 为止（任务分支是线性的，由提交图唯一确定）。 */
   private async between(database: TeamDatabase, upload: PendingUpload): Promise<Commit[]> {
     const { commits } = await database.tree.exportCommits({ afterCommitId: upload.expectedHead });
     const end = commits.findIndex(commit => commit.commitId === upload.head);
-    demand(end >= 0, 'stale', '同步队列已变化');
+    demand(end >= 0, 'stale', '推送队列已变化');
     return parseCommits(commits.slice(0, end + 1).map(serializeCommitExchangeRecord));
   }
   /** 当前分支的工作树摘要；当前分支不是任务的分支（另一个标签页切走了）时拒绝，免得改到别的任务。 */
   private async branchStatus(database: TeamDatabase, context: Context): Promise<TreeStatus> {
     const status = await database.tree.status();
-    demand(status.branchId === this.entryOf(context).branchId, 'stale', '其他页面已修改草稿，请保留输入后重新打开');
+    demand(status.branchId === this.entryOf(context).branchId, 'stale', '其他页面已改动这条分支，请保留输入后重新打开');
     return status;
   }
   /** 读出任务状态：工作树摘要、共同起点之后的本机提交与账本里的同步元数据。 */
@@ -448,13 +448,17 @@ export class TeamTasks {
   }
   private entryOf(context: Context): TaskEntry {
     const entry = this.ledger.read(context);
-    demand(entry, 'missing', '任务不存在');
+    demand(entry, 'missing', '分支不存在');
     return entry;
   }
   /** 当前团队库，且它正是任务所在的作用域。 */
   private databaseOf(context: Context): TeamDatabase {
     const database = this.current;
-    demand(database && sameScope(database.scope, scopeOf(context)), 'locked', '团队草稿已锁定，请重新验证身份与权限');
+    demand(
+      database && sameScope(database.scope, scopeOf(context)),
+      'locked',
+      '空间里的修改已锁定，请重新验证身份与权限'
+    );
     return database;
   }
   /** 串行执行：前一个动作结束（成功或失败）之后才开始下一个。 */
@@ -531,7 +535,7 @@ async function pull(
     if (page.commits.length) await importPage(database, page.commits);
     if (!page.more) return page.head;
     const last = page.commits.at(-1)?.commitId;
-    demand(last !== undefined && !seen.includes(last), 'invalid', '团队协作服务尚未配置或响应格式不正确');
+    demand(last !== undefined && !seen.includes(last), 'invalid', '协作服务尚未配置或响应格式不正确');
     seen.push(last);
   }
 }
@@ -540,8 +544,8 @@ async function importPage(database: TeamDatabase, commits: readonly CommitExchan
   const status = await database.tree.status();
   const result = await database.tree.importCommits(commits, credentials(status));
   if (result.ok) return;
-  demand(result.reason !== 'dirty_working_tree', 'dirty', '本机有修改，请先保留或另存为新任务');
-  throw new CollaborationError('conflict', '本机历史与服务端不一致，无法导入远端提交', importDetails(result));
+  demand(result.reason !== 'dirty_working_tree', 'dirty', '本机有修改，请先保留或另存为新分支');
+  throw new CollaborationError('conflict', '本机历史与服务端不一致，无法导入云端版本', importDetails(result));
 }
 /** 导入被拒时附带的诊断：成因与平台给出的提交或问题枚举，不含任何补丁内容。 */
 function importDetails(result: Exclude<CommitImportResult, { ok: true }>): Record<string, unknown> {

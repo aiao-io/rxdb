@@ -102,7 +102,7 @@ export function pgReads(pool: Pool) {
       demand(selectors.length === 1, 'invalid', '请求字段不合法');
       const taskId = query.taskId ?? view.prs.find(pr => pr.id === query.prId)?.taskId;
       const task = view.tasks.find(item => item.id === taskId);
-      demand(query.branch !== undefined || task, 'not_found', '任务不存在');
+      demand(query.branch !== undefined || task, 'not_found', '分支不存在');
       const range =
         query.branch !== undefined ? { head: view.head, until: view.root } : { head: task!.head, until: task!.base };
       return reader(user).history(entry(teamId, appId), range, { before: query.before, limit: query.limit });

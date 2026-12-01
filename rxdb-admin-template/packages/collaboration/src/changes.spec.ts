@@ -120,16 +120,16 @@ describe('field-level change sets', () => {
     const insert = diffAssets({}, { c: category('One') });
     const update = diffAssets({ c: category('One') }, { c: category('Two') });
     const remove = diffAssets({ c: category('One') }, {});
-    expect(() => applyChanges({ c: category('One') }, insert)).toThrow(/父提交/);
-    expect(() => applyChanges({}, update)).toThrow(/父提交/);
-    expect(() => applyChanges({}, remove)).toThrow(/父提交/);
-    expect(() => revertChanges({}, insert)).toThrow(/父提交/);
-    expect(() => revertChanges({}, update)).toThrow(/父提交/);
-    expect(() => revertChanges({ c: category('One') }, remove)).toThrow(/父提交/);
+    expect(() => applyChanges({ c: category('One') }, insert)).toThrow(/父版本/);
+    expect(() => applyChanges({}, update)).toThrow(/父版本/);
+    expect(() => applyChanges({}, remove)).toThrow(/父版本/);
+    expect(() => revertChanges({}, insert)).toThrow(/父版本/);
+    expect(() => revertChanges({}, update)).toThrow(/父版本/);
+    expect(() => revertChanges({ c: category('One') }, remove)).toThrow(/父版本/);
   });
   it('treats a row of another entity as a mismatch rather than editing it', () => {
     const update = diffAssets({ c: category('One') }, { c: category('Two') });
-    expect(() => applyChanges({ c: { entity: 'Asset', fields: { name: 'One' } } }, update)).toThrow(/父提交/);
+    expect(() => applyChanges({ c: { entity: 'Asset', fields: { name: 'One' } } }, update)).toThrow(/父版本/);
   });
 });
 
@@ -154,19 +154,19 @@ describe('verified application of uploaded change sets', () => {
   });
   it('rejects an insert of an existing record, and an update or delete of a missing one or of another entity', () => {
     expect(() => applyVerified(structuredClone(parent), diffAssets({}, { c: category('One') }), model)).toThrow(
-      /父提交/
+      /父版本/
     );
-    expect(() => applyVerified({}, [update({ name: 'Two' }, { name: 'One' })], model)).toThrow(/父提交/);
-    expect(() => applyVerified({}, diffAssets(parent, {}), model)).toThrow(/父提交/);
+    expect(() => applyVerified({}, [update({ name: 'Two' }, { name: 'One' })], model)).toThrow(/父版本/);
+    expect(() => applyVerified({}, diffAssets(parent, {}), model)).toThrow(/父版本/);
     const asset: Records = { c: { entity: 'Asset', fields: { name: 'One', description: 'Old' } } };
-    expect(() => applyVerified(asset, [update({ name: 'Two' }, { name: 'One' })], model)).toThrow(/父提交/);
+    expect(() => applyVerified(asset, [update({ name: 'Two' }, { name: 'One' })], model)).toThrow(/父版本/);
   });
   it('requires the inverse of an update to match the old values, and newly added fields to be absent', () => {
     expect(() => applyVerified(structuredClone(parent), [update({ name: 'Two' }, { name: 'Zero' })], model)).toThrow(
-      /父提交/
+      /父版本/
     );
-    expect(() => applyVerified(structuredClone(parent), [update({}, { status: 'gone' })], model)).toThrow(/父提交/);
-    expect(() => applyVerified(structuredClone(parent), [update({ description: 'New' }, {})], model)).toThrow(/父提交/);
+    expect(() => applyVerified(structuredClone(parent), [update({}, { status: 'gone' })], model)).toThrow(/父版本/);
+    expect(() => applyVerified(structuredClone(parent), [update({ description: 'New' }, {})], model)).toThrow(/父版本/);
     same(applyVerified(structuredClone(parent), [update({ status: 'added' }, {})], model), {
       c: category('One', { description: 'Old', status: 'added' })
     });
@@ -176,7 +176,7 @@ describe('verified application of uploaded change sets', () => {
     const partial: ChangeSet = { ...diffAssets(parent, {})[0], inversePatch: { name: 'One' } };
     const altered: ChangeSet = { ...diffAssets(parent, {})[0], inversePatch: { name: 'One', description: 'New' } };
     for (const change of [partial, altered])
-      expect(() => applyVerified(structuredClone(parent), [change], model)).toThrow(/父提交/);
+      expect(() => applyVerified(structuredClone(parent), [change], model)).toThrow(/父版本/);
     same(applyVerified(structuredClone(parent), diffAssets(parent, {}), model), {});
   });
 });
@@ -213,14 +213,14 @@ describe('verification reads the stored form of working-tree units (sqlite-wasm)
     same(applyVerified(structuredClone(server), [unit('delete', null, device)], model), {});
     expect(() =>
       applyVerified(structuredClone(server), [unit('delete', null, { ...device, description: '别的' })], model)
-    ).toThrow(/父提交/);
+    ).toThrow(/父版本/);
     expect(() =>
       applyVerified(
         structuredClone(server),
         [unit('update', { name: '笔记本' }, { name: '台式机', updatedAt: device.updatedAt })],
         model
       )
-    ).toThrow(/父提交/);
+    ).toThrow(/父版本/);
   });
   it('keeps the new value of every field, system fields included, when inserting a whole captured row', () => {
     const inserted = { ...unit('insert', device, null), entityId: 'd' };

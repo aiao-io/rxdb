@@ -134,7 +134,7 @@ export class CollaborationApi {
     if (!result)
       throw new CollaborationError(
         command ? 'uncertain' : 'configuration',
-        command ? '请求结果不确定，请确认或重试原请求' : '团队协作服务尚未配置或响应格式不正确'
+        command ? '请求结果不确定，请确认或重试原请求' : '协作服务尚未配置或响应格式不正确'
       );
     // 平台层（网关、Edge Runtime）的 JSON 错误不是本服务的格式，消息不在词条表里，统一显示「请求失败」
     if (!reply.ok)

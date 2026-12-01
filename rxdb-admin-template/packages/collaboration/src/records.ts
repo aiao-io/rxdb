@@ -43,7 +43,7 @@ export const isIdentifier = (value: unknown): value is string =>
 /** 验证网络输入的记录结构（与实体无关）；实体与字段是否在数据模式清单里、业务完整性由清单检查负责。 */
 export function assertRecords(input: unknown): asserts input is Records {
   demand(input !== null && typeof input === 'object' && !Array.isArray(input), 'invalid', '记录格式错误');
-  demand(Object.keys(input).length <= 10000, 'limit', '单个任务最多包含 10000 条记录');
+  demand(Object.keys(input).length <= 10000, 'limit', '单个分支最多包含 10000 条记录');
   for (const [id, value] of Object.entries(input)) {
     demand(safeKey(id), 'invalid', '记录标识格式错误');
     assertRow(value);
@@ -77,7 +77,7 @@ function assertFields(fields: unknown): asserts fields is Record<string, Value> 
  * 实体、命名空间与字段是否在数据模式清单里，以及单元能否应用到父提交的内容，由服务端在上传时按工作区的清单裁决。
  */
 export function assertUnits(units: readonly ChangeUnit[]): void {
-  demand(units.length <= maxChanges, 'limit', '单个提交最多包含 10000 项变更');
+  demand(units.length <= maxChanges, 'limit', '单个版本最多包含 10000 项变更');
   for (const unit of units) {
     demand(safeKey(unit.unitId), 'invalid', '变更格式错误');
     demand(isIdentifier(unit.namespace) && isIdentifier(unit.entity), 'invalid', '实体不受支持');

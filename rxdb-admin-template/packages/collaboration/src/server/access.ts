@@ -10,21 +10,21 @@ export function authorize(state: Workspace, user: Identity, permission: Permissi
 }
 export function taskFor(state: Workspace, id: string): Task {
   const task = state.tasks[id];
-  demand(task, 'not_found', '任务不存在');
+  demand(task, 'not_found', '分支不存在');
   return task;
 }
 export function editTask(state: Workspace, user: Identity, task: Task): void {
   authorize(state, user, 'edit');
-  demand(task.ownerId === user.id, 'forbidden', '只有任务所有者可以编辑此任务');
+  demand(task.ownerId === user.id, 'forbidden', '只有分支所有者可以编辑这条分支');
 }
 export function prFor(state: Workspace, id: string): PullRequest {
   const pr = state.prs[id];
-  demand(pr, 'not_found', 'PR 不存在');
+  demand(pr, 'not_found', '变更请求不存在');
   return pr;
 }
 export function openPr(state: Workspace, id: string): PullRequest {
   const pr = prFor(state, id);
-  demand(pr.status !== 'closed' && pr.status !== 'merged', 'state', 'PR 已关闭或合并');
+  demand(pr.status !== 'closed' && pr.status !== 'merged', 'state', '变更请求已关闭或合并');
   return pr;
 }
 export function managePr(state: Workspace, user: Identity, pr: PullRequest): void {
@@ -33,7 +33,7 @@ export function managePr(state: Workspace, user: Identity, pr: PullRequest): voi
     (pr.authorId === user.id && state.members[user.id].permissions.includes('edit')) ||
       state.members[user.id].permissions.includes('merge'),
     'forbidden',
-    '没有管理此 PR 的权限'
+    '没有管理此变更请求的权限'
   );
 }
 export function expected(actual: number | string | null, wanted: number | string | null): void {

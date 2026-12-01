@@ -35,7 +35,7 @@ export function teamPicker(controller: CollaborationController, actions: TeamPic
   const view = element('div', '', 'mx-auto w-full max-w-3xl space-y-6 py-2 sm:py-4');
   const intro = element('div', '', 'space-y-1');
   intro.append(
-    element('h2', '选择团队', 'text-xl font-semibold'),
+    element('h2', '选择空间', 'text-xl font-semibold'),
     element('p', '进入团队后可以浏览共享数据、新建任务并参与数据 PR 审核', 'text-sm text-base-content/70')
   );
   view.append(intro);
@@ -115,7 +115,7 @@ function invitationForm(actions: TeamPickerActions, done?: () => void): HTMLElem
 
 /** 选择团队页上的「接受团队邀请」卡片。 */
 function invitationCard(actions: TeamPickerActions): HTMLElement {
-  const card = section('接受团队邀请', {
+  const card = section('接受空间邀请', {
     icon: 'user-plus',
     description: '邀请链接由团队管理员创建，只对受邀邮箱有效；接受后即进入该团队'
   });
@@ -125,7 +125,7 @@ function invitationCard(actions: TeamPickerActions): HTMLElement {
 
 /** 已经在某个团队里时，从团队切换菜单打开的「接受团队邀请」对话框。 */
 export function openInvitationDialog(actions: TeamPickerActions): void {
-  const { dialog, box, close } = modal('接受团队邀请', {
+  const { dialog, box, close } = modal('接受空间邀请', {
     icon: 'user-plus',
     description: '邀请链接由团队管理员创建，只对受邀邮箱有效；接受后即进入该团队'
   });

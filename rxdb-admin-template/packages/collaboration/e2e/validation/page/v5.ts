@@ -171,7 +171,7 @@ export async function runV5Browser(): Promise<{ name: string; outcome: string; m
   for (const scenario of scenarios()) {
     const space = await openSpace({ userId, teamId: `v5-${crypto.randomUUID()}`, appId: 'assets' }, 'v5');
     try {
-      const root = exchangeRecord(crypto.randomUUID(), null, null, '共享分支起点', {}, {});
+      const root = exchangeRecord(crypto.randomUUID(), null, null, '主干起点', {}, {});
       const base = exchangeRecord(crypto.randomUUID(), root.commitId, userId, 'B', {}, stamped(scenario.base));
       const target = exchangeRecord(
         crypto.randomUUID(),

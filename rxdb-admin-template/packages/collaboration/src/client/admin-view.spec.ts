@@ -168,7 +168,7 @@ describe('成员与权限', () => {
   });
   it('审批策略：阶段的审核人从成员里勾选（没有审核权限的成员另有标注），可以加减阶段，保存提交整份阶段', async () => {
     const { view, controller, button } = setup();
-    expect(view.textContent).toContain('审批策略 v4');
+    expect(view.textContent).toContain('主干保护修订号 4');
     const stage = () => view.querySelector('ol li')!;
     expect(stage().textContent).toContain('alice@example.test（无审核权限）');
     const reviewer = [...stage().querySelectorAll('label')].find(label => label.textContent === 'bob@example.test')!;
@@ -177,7 +177,7 @@ describe('成员与权限', () => {
     check.dispatchEvent(new Event('change'));
     button(view, '添加审批阶段').click();
     await vi.waitFor(() => expect(view.querySelectorAll('ol li')).toHaveLength(2));
-    button(view, '保存审批策略').click();
+    button(view, '保存主干保护').click();
     await vi.waitFor(() => expect(controller.run).toHaveBeenCalled());
     const command = controller.run.mock.calls[0][0] as { stages: { reviewers: string[]; name: string }[] };
     expect(command).toMatchObject({ type: 'policy', expectedVersion: 4 });
@@ -200,7 +200,7 @@ describe('成员与权限', () => {
     expect(check.disabled).toBe(false);
     check.checked = false;
     check.dispatchEvent(new Event('change'));
-    button(view, '保存审批策略').click();
+    button(view, '保存主干保护').click();
     await vi.waitFor(() => expect(controller.run).toHaveBeenCalled());
     const command = controller.run.mock.calls[0][0] as { stages: { reviewers: string[] }[] };
     expect(command.stages[0].reviewers).toEqual(['bob']);
@@ -225,13 +225,13 @@ describe('成员与权限', () => {
     stageName(before).dispatchEvent(new Event('input'));
     snapshot.policy = { version: 5, stages: [{ id: 's1', name: '复核', minimum: 2, reviewers: [], after: [] }] };
     const concurrent = render();
-    expect(concurrent.textContent).toContain('审批策略 v4');
+    expect(concurrent.textContent).toContain('主干保护修订号 4');
     expect(stageName(concurrent).value).toBe('初审');
     controller.run.mockRejectedValueOnce(new CollaborationError('stale', '版本已变化，请刷新后重试'));
-    button(concurrent, '保存审批策略').click();
+    button(concurrent, '保存主干保护').click();
     await vi.waitFor(() => expect(controller.run).toHaveBeenCalledTimes(1));
     expect(controller.run.mock.calls[0][0]).toMatchObject({ type: 'policy', expectedVersion: 4 });
-    await vi.waitFor(() => expect(render().textContent).toContain('审批策略 v5'));
+    await vi.waitFor(() => expect(render().textContent).toContain('主干保护修订号 5'));
     expect(stageName(render()).value).toBe('复核');
   });
   it('审批策略：自己保存成功后草稿以新版本为基准，之后他人的保存照常载入', async () => {
@@ -240,11 +240,11 @@ describe('成员与权限', () => {
     const view = render();
     stageName(view).value = '初审';
     stageName(view).dispatchEvent(new Event('input'));
-    button(view, '保存审批策略').click();
+    button(view, '保存主干保护').click();
     await vi.waitFor(() => expect(controller.run).toHaveBeenCalledTimes(1));
     const saved = controller.run.mock.calls[0][0] as { stages: WorkspaceSummary['policy']['stages'] };
     snapshot.policy = { version: 5, stages: structuredClone(saved.stages) };
-    expect(render().textContent).toContain('审批策略 v5');
+    expect(render().textContent).toContain('主干保护修订号 5');
     expect(stageName(render()).value).toBe('初审');
     snapshot.policy = { version: 6, stages: [{ id: 's1', name: '复核', minimum: 1, reviewers: [], after: [] }] };
     expect(stageName(render()).value).toBe('复核');
@@ -266,13 +266,13 @@ describe('成员与权限', () => {
     for (const value of ['', '0', '2.5', '101']) {
       minimum.value = value;
       minimum.dispatchEvent(new Event('input'));
-      button(latest, '保存审批策略').click();
+      button(latest, '保存主干保护').click();
     }
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(controller.run).not.toHaveBeenCalled();
     minimum.value = '2';
     minimum.dispatchEvent(new Event('input'));
-    button(latest, '保存审批策略').click();
+    button(latest, '保存主干保护').click();
     await vi.waitFor(() => expect(controller.run).toHaveBeenCalledTimes(1));
     expect(controller.run.mock.calls[0][0]).toMatchObject({ expectedVersion: 5, stages: [{ minimum: 2 }] });
   });

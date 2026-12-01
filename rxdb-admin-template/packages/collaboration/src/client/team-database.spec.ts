@@ -118,17 +118,17 @@ describe('团队库的库名：用户 × 团队 × 应用', () => {
     expect(`${name}@0_1.sqlite.db-journal`.length).toBeLessThanOrEqual(63);
     expect(name).not.toContain(':');
     expect(() => teamDatabaseName('x'.repeat(21), { userId: uuid(), teamId: uuid(), appId: 'assets' })).toThrow(
-      '团队库配置不正确'
+      '空间库配置不正确'
     );
     expect(() => teamDatabaseName('admin:workbench', { userId: uuid(), teamId: uuid(), appId: 'assets' })).toThrow(
-      '团队库配置不正确'
+      '空间库配置不正确'
     );
   });
   it('长度按路径的 UTF-8 字节数算：非 ASCII 前缀字符数不多、字节数超了同样拒绝', () => {
     const given = { userId: uuid(), teamId: uuid(), appId: 'assets' };
     // 20 个字节恰好放得下；7 个汉字只有 7 个码元，却是 21 个字节
     expect(teamDatabaseName('x'.repeat(20), given)).toHaveLength(41);
-    expect(() => teamDatabaseName('团'.repeat(7), given)).toThrow('团队库配置不正确');
+    expect(() => teamDatabaseName('团'.repeat(7), given)).toThrow('空间库配置不正确');
     const journal = `${teamDatabaseName('团'.repeat(6), given)}@0_1.sqlite.db-journal`;
     expect(new TextEncoder().encode(journal).length).toBeLessThanOrEqual(63);
   });
@@ -159,7 +159,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
       openTeamDatabase(create, scope, { ...identity, subject: crypto.randomUUID() }, grantsSession(scope).session)
     ).rejects.toMatchObject({
       code: 'configuration',
-      message: '团队库配置不正确'
+      message: '空间库配置不正确'
     });
     expect(create).not.toHaveBeenCalled();
   });
@@ -227,7 +227,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
   ])('不合约定的工厂一律拒绝：%s', async (_label, change) => {
     await expect(open(factory(change))).rejects.toMatchObject({
       code: 'configuration',
-      message: '团队库配置不正确'
+      message: '空间库配置不正确'
     });
   });
   it('拒绝时关闭已经建立的连接', async () => {

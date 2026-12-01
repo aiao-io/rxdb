@@ -23,9 +23,9 @@ export function historyView(
   disclosures: Disclosures
 ): HTMLElement {
   const view = element('div', '', 'space-y-4');
-  const commits = section('共享分支历史', {
+  const commits = section('主干历史', {
     icon: 'history',
-    description: '每次合并都在共享分支上形成一个提交；可以从任一版本创建恢复草稿，共享数据与历史都不会被改动'
+    description: '每次合并都在主干上形成一个版本；可以把任一版本恢复为新分支的修改，主干与历史都不会被改动'
   });
   const history = controller.commitHistory(shared);
   if (!history) commits.append(loading());
@@ -38,7 +38,7 @@ export function historyView(
     commits.append(list);
     if (history.hasEarlier)
       commits.append(
-        button('加载更早的提交', () => perform(() => controller.loadEarlierCommits(shared)), false, {
+        button('加载更早的版本', () => perform(() => controller.loadEarlierCommits(shared)), false, {
           tone: 'ghost',
           size: 'xs'
         })
@@ -166,7 +166,7 @@ function commitHistory(
     element('span', personName(controller.snapshot?.members ?? [], commit.authorId, controller.user), '', true),
     timeElement(commit.createdAt),
     // 第一父是上一个共享头；第一次合并的第一父是共享分支根，显示为「空」，与没有任何合并时一致
-    element('span', tx('父提交：{v0}', { v0: parentText(controller, commit) }), '', true)
+    element('span', tx('父版本：{v0}', { v0: parentText(controller, commit) }), '', true)
   );
   text.append(element('p', commit.message, 'truncate font-medium', true), meta);
   summary.append(
@@ -182,7 +182,7 @@ function commitHistory(
     const schema = controller.schema();
     if (content && schema)
       body.append(
-        element('h4', '本次提交的改动', 'text-sm font-semibold'),
+        element('h4', '这个版本的改动', 'text-sm font-semibold'),
         changeTable(content.changes, schema, content.records),
         element('h4', '这个版本的完整数据', 'text-sm font-semibold'),
         readOnlyRecords(content.records, schema)
@@ -192,7 +192,7 @@ function commitHistory(
   if (canEdit)
     body.append(
       button(
-        '从此版本创建恢复草稿',
+        '从此版本恢复为新分支的修改',
         () => perform(() => controller.restoreVersion(commit.id, tx('恢复 {v0}', { v0: commit.message }))),
         false,
         { icon: 'undo-2' }

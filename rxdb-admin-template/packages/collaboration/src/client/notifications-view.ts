@@ -21,10 +21,10 @@ export function notificationsView(
   const data = controller.snapshot!;
   const view = section(tx('通知（{v0} 条未读）', { v0: data.unread }), {
     icon: 'bell',
-    description: '订阅的 PR 有新动态、或有人在讨论里提及你时收到通知'
+    description: '订阅的变更请求有新动态、或有人在讨论里提及你时收到通知'
   });
   if (!data.notifications.length) {
-    view.append(emptyState('inbox', '暂无通知', '订阅一个数据 PR，或等其他成员在讨论里提及你'));
+    view.append(emptyState('inbox', '暂无通知', '订阅一条变更请求，或等其他成员在讨论里提及你'));
     return view;
   }
   const list = element('ul', '', 'divide-y divide-base-300 rounded-box border border-base-300');
@@ -42,7 +42,7 @@ export function notificationsView(
     title.append(
       element(
         'span',
-        pr?.title ?? tx('较早的数据 PR {v0}', { v0: shortId(notice.prId) }),
+        pr?.title ?? tx('较早的变更请求 {v0}', { v0: shortId(notice.prId) }),
         notice.read ? 'break-words' : 'break-words font-semibold',
         true
       ),
@@ -50,7 +50,7 @@ export function notificationsView(
     );
     const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
     meta.append(
-      element('span', notice.threadId ? '讨论里有新的意见或提及了你' : '你订阅的 PR 有新动态'),
+      element('span', notice.threadId ? '讨论里有新的意见或提及了你' : '你订阅的变更请求有新动态'),
       element('span', '·', '', true),
       timeElement(notice.at)
     );

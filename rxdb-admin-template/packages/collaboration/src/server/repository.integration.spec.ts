@@ -991,7 +991,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const honest = signed('c1', root, {}, { a: { entity: 'AssetCategory', fields: { name: 'A' } } });
       await expect(
         op({ type: 'upload', taskId: 'task', expectedHead: root, commits: [{ ...honest, message: 'Tampered' }] })
-      ).rejects.toMatchObject({ code: 'invalid', message: '提交指纹与内容不一致' });
+      ).rejects.toMatchObject({ code: 'invalid', message: '版本指纹与内容不一致' });
       const taskCommits = 'SELECT count(*)::int AS count FROM admin_private.commits WHERE team_id = $1 AND kind = $2';
       expect((await pool.query(taskCommits, [seed.teamId, 'normal'])).rows[0].count).toBe(0);
       await op({ type: 'upload', taskId: 'task', expectedHead: root, commits: [honest] });
@@ -1916,7 +1916,7 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const rejected = await errorOf(
         op({ type: 'upload', taskId: 'task', expectedHead: 'c1', commits: [fine, forged] })
       );
-      expect(rejected).toMatchObject({ code: 'invalid', message: '提交内容与其父提交不一致' });
+      expect(rejected).toMatchObject({ code: 'invalid', message: '版本内容与其父版本不一致' });
       const stored = await pool.query(
         "SELECT id FROM admin_private.commits WHERE team_id = $1 AND kind = 'normal' ORDER BY id",
         [seed.teamId]

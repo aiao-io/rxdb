@@ -24,7 +24,7 @@ export interface HeaderActions {
 export function pageHeader(controller: CollaborationController, actions: HeaderActions): HTMLElement {
   const header = element('header', '', 'flex flex-wrap items-center gap-x-4 gap-y-3');
   const brand = element('div', '', 'flex min-w-0 items-center gap-2');
-  brand.append(iconTile('users'), element('h1', '团队协作', 'text-lg font-semibold'));
+  brand.append(iconTile('users'), element('h1', '团队空间', 'text-lg font-semibold'));
   if (controller.user && controller.snapshot)
     brand.append(element('span', '/', 'text-base-content/70', true), teamSwitcher(controller, actions));
   const tools = element('div', '', 'ms-auto flex flex-wrap items-center gap-2');
@@ -33,7 +33,7 @@ export function pageHeader(controller: CollaborationController, actions: HeaderA
   if (controller.snapshot) tools.append(presence(controller));
   if (controller.workspace && controller.online && controller.snapshot)
     tools.append(
-      button('刷新团队状态', () => actions.perform(() => controller.refresh()), false, {
+      button('拉取最新状态', () => actions.perform(() => controller.refresh()), false, {
         tone: 'ghost',
         icon: 'refresh-cw',
         iconOnly: true
@@ -55,13 +55,13 @@ export function viewTabs(
   const data = controller.snapshot!;
   const open = data.prs.filter(pr => pr.status === 'draft' || pr.status === 'review').length;
   const items: TabItem<CollaborationView>[] = [
-    { id: 'workspace', label: '工作区', icon: 'layout-dashboard' },
-    { id: 'prs', label: '数据 PR', icon: 'git-pull-request', count: open },
+    { id: 'workspace', label: '分支', icon: 'layout-dashboard' },
+    { id: 'prs', label: '变更请求', icon: 'git-pull-request', count: open },
     { id: 'history', label: '历史与审计', icon: 'history' },
     { id: 'notifications', label: '通知', icon: 'bell', count: data.unread, tone: 'primary' }
   ];
   if (canManage(controller)) items.push({ id: 'members', label: '成员与权限', icon: 'shield-check' });
-  return tabList('团队协作分区', 'collaboration', items, current, choose);
+  return tabList('团队空间分区', 'collaboration', items, current, choose);
 }
 
 /** 当前用户在当前团队是否有成员管理权限。 */
@@ -105,10 +105,10 @@ function teamSwitcher(controller: CollaborationController, actions: HeaderAction
   );
   details.dataset['disclosureKey'] = 'team-switcher';
   details.setAttribute('data-testid', 'team-switcher');
-  const label = current?.name ?? tx('选择团队');
-  summary.setAttribute('aria-label', tx('切换团队：{v0}', { v0: label }));
+  const label = current?.name ?? tx('选择空间');
+  summary.setAttribute('aria-label', tx('切换空间：{v0}', { v0: label }));
   summary.append(element('span', label, 'max-w-48 truncate', true), icon('chevron-down', 'size-3.5'));
-  panel.append(element('li', '团队', 'menu-title text-base-content/70'));
+  panel.append(element('li', '团队空间', 'menu-title text-base-content/70'));
   for (const workspace of controller.workspaces) {
     const same = workspace.teamId === current?.teamId && workspace.appId === current?.appId;
     const item = menuButton(
@@ -126,7 +126,7 @@ function teamSwitcher(controller: CollaborationController, actions: HeaderAction
   panel.append(
     divider,
     menuButton(
-      '接受团队邀请…',
+      '接受空间邀请…',
       () => {
         closeDropdown(summary);
         actions.openInvitation();
@@ -183,7 +183,7 @@ function presence(controller: CollaborationController): HTMLElement {
 /** 在线成员正在查看的位置：PR（显示标题）、记录，或只是在线。 */
 function location(controller: CollaborationController, person: Presence): string {
   const pr = person.prId ? controller.snapshot?.prs.find(item => item.id === person.prId) : undefined;
-  if (person.prId) return tx('正在查看 PR：{v0}', { v0: pr?.title ?? person.prId });
+  if (person.prId) return tx('正在查看变更请求：{v0}', { v0: pr?.title ?? person.prId });
   if (person.recordId) return tx('正在查看记录：{v0}', { v0: person.recordId });
   return tx('在线');
 }

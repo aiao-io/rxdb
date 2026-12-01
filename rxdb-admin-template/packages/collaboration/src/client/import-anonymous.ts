@@ -79,7 +79,7 @@ export function assertImportFits(count: number): void {
   demand(
     count <= importLimit,
     'limit',
-    tx('本机记录超过单个提交的上限（{v0} 条），请先在本机工作台分批整理后再导入', { v0: importLimit })
+    tx('本机记录超过单个版本的上限（{v0} 条），请先在本机工作台分批整理后再导入', { v0: importLimit })
   );
 }
 

@@ -83,9 +83,9 @@ describe('全局登录页', () => {
   });
   it('会话建不起来（例如读不到公开配置）时原因显示在卡片里', async () => {
     const fake = new FakeSession();
-    fake.initialize.mockRejectedValueOnce(new Error('团队协作服务尚未配置或响应格式不正确'));
+    fake.initialize.mockRejectedValueOnce(new Error('协作服务尚未配置或响应格式不正确'));
     const { host } = setup(fake);
-    await vi.waitFor(() => expect(host.textContent).toContain('团队协作服务尚未配置或响应格式不正确'));
+    await vi.waitFor(() => expect(host.textContent).toContain('协作服务尚未配置或响应格式不正确'));
   });
   it('离线首开建不起会话：联网后自动重新建立，清掉过时的失败提示，按钮随之可用', async () => {
     const fake = new FakeSession();

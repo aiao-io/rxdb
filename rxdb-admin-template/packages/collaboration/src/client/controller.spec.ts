@@ -230,7 +230,7 @@ describe('session verification and access recovery', () => {
   });
   it('退出时清掉上一个账号留下的提示：未登录面板也渲染提示条，不能把退出前的成功提示带过去', async () => {
     const { controller } = await initialized();
-    controller.notify('已复制到任务工作树，尚未提交或同步', 'success');
+    controller.notify('已复制到分支，尚未推送', 'success');
     await controller.logout();
     expect(controller.message).toBe('');
   });
@@ -298,7 +298,7 @@ describe('session verification and access recovery', () => {
     await controller.sync();
     expect(controller.user?.id).toBe('alice');
     expect(controller.task).toMatchObject({ saved: 0, unpushed: 1 });
-    expect(controller.message).toBe('已形成提交，联网验证后可同步');
+    expect(controller.message).toBe('已存成版本，联网验证后可推送');
     await controller.logout();
     expect(controller.user).toBeNull();
     expect(controller.task).toBeNull();
@@ -311,7 +311,7 @@ describe('session verification and access recovery', () => {
     expect(ledger.list('alice')[0].locked).toBe(true);
     expect(database.closed).toBe(true);
     expect(controller.tasks.database).toBeUndefined();
-    expect(() => controller.tasks.assert(aliceTask)).toThrow('团队草稿已锁定');
+    expect(() => controller.tasks.assert(aliceTask)).toThrow('空间里的修改已锁定');
   });
   it('restores a cached offline context without issuing requests and rejects an expired grant', async () => {
     const { controller, storage, databases, database } = await initialized();
@@ -515,7 +515,7 @@ describe('client concurrency and recovery', () => {
     expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[1][1]).toEqual(first);
     expect(controller.task).toMatchObject({ uploads: [], remoteHead: commit.commitId, unpushed: 0 });
-    expect(controller.message).toBe('当前提交已同步；后续编辑仍需另行同步');
+    expect(controller.message).toBe('当前版本已推送；之后的修改还要再推送');
   });
   it('uploads every unsynced local commit in order after offline commits, not only the latest', async () => {
     const { controller, database } = await setup();
@@ -818,7 +818,7 @@ describe('on-demand content', () => {
     const request = vi.spyOn(controller.reader, 'commit');
     expect(controller.commitContent('c1')).toBeUndefined();
     expect(controller.candidateContent('k1')).toBeUndefined();
-    await vi.waitFor(() => expect(controller.message).toBe('先选择团队'));
+    await vi.waitFor(() => expect(controller.message).toBe('先选择空间'));
     expect(controller.user?.id).toBe('alice');
     expect(request).not.toHaveBeenCalled();
   });
@@ -917,7 +917,7 @@ describe('on-demand content', () => {
 });
 
 describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', () => {
-  it('新设备打开任务：镜像共享分支、从共同起点建分支，再导入任务已有的提交，提交 ID、父链与作者与服务端一致（AC#1）', async () => {
+  it('新设备打开分支：镜像共享分支、从共同起点建分支，再导入任务已有的提交，提交 ID、父链与作者与服务端一致（AC#1）', async () => {
     const { controller, space, exchange, databases } = await setup();
     const remote = await uploadFromAnotherDevice(space);
     space.state.tasks['task2'] = {
@@ -970,8 +970,8 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       originTaskId: null
     };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
-    exchange.mockRejectedValue(new CollaborationError('unavailable', '读取团队数据失败，请稍后重试'));
-    await expect(controller.openTask('task2')).rejects.toMatchObject({ message: '读取团队数据失败，请稍后重试' });
+    exchange.mockRejectedValue(new CollaborationError('unavailable', '读取空间数据失败，请稍后重试'));
+    await expect(controller.openTask('task2')).rejects.toMatchObject({ message: '读取空间数据失败，请稍后重试' });
     expect(controller.task).toBeNull();
     expect(ledger.list('alice').map(entry => entry.context.taskId)).toEqual(['task']);
   });
@@ -1003,7 +1003,7 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     await controller.discardDraft();
     expect(database.log.at(-1)).toBe('discard');
     expect(controller.task).toMatchObject({ saved: 0, restoring: false });
-    expect(controller.message).toBe('已放弃草稿，任务回到上次提交的版本');
+    expect(controller.message).toBe('已放弃修改，分支回到上一个版本');
   });
   it('保存之后自动重读任务状态：团队库的本地写入触发一次重读，同一轮里的多次写入合并成一次', async () => {
     const { controller, database } = await setup();
@@ -1026,7 +1026,7 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       saved: 1,
       restoring: true
     });
-    expect(controller.message).toBe('已从历史版本形成未提交改动，同步后进入审核');
+    expect(controller.message).toBe('已把历史版本恢复为修改，推送后送审');
     expect(space.state.head).toBe(merged);
     expect(send.mock.calls.map(([, command]) => command.type)).toEqual(['task']);
     await controller.restoreVersion(merged, '恢复 当前');
@@ -1057,7 +1057,7 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     expect(databases.of().writes).toEqual([{ records, order: ['AssetCategory', 'Asset', 'AssetEvent'] }]);
     expect(controller.task).toMatchObject({ name: '导入本机资产', saved: 2, unpushed: 0 });
     expect(send.mock.calls.map(([, command]) => command.type)).toEqual(['task']);
-    expect(controller.message).toBe('已复制到任务工作树，尚未提交或同步');
+    expect(controller.message).toBe('已复制到分支，尚未推送');
   });
   it('切换到另一个团队：先关闭任务（编辑界面卸载），再关上一个团队库；回到原团队重开同一个库', async () => {
     const { controller, database } = await setup();
@@ -1414,7 +1414,7 @@ describe('requests older than the receipt retention period', () => {
     );
     return send;
   }
-  const expiredMessage = '上次请求已超过回执保留期，无法确认是否已生效，请核对团队状态后重新发送或放弃';
+  const expiredMessage = '上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃';
   it('records when a pending request was first sent, keeps that time across retries and out of the command', async () => {
     const { controller } = await setup();
     const before = Date.now();
@@ -1493,7 +1493,7 @@ describe('requests older than the receipt retention period', () => {
 
 describe('queued uploads older than the receipt retention period', () => {
   const day = 86_400_000;
-  const uploadMessage = '待上传提交已超过回执保留期，请核对远端版本后确认同步';
+  const uploadMessage = '待上传版本已超过回执保留期，请核对云端版本后确认推送';
   /** 任务里留下一个上传结果未知的提交。 */
   async function queued(controller: CollaborationController, database: MemoryTeamDatabase) {
     database.edit('queued');
@@ -1774,7 +1774,7 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
   it('Supabase 查询暂不可用时提示并保留会话、任务与待上传的提交，恢复后补齐，不伪报同步成功', async () => {
     const { controller, team, ledger, database } = await joined();
     await controller.openTask('task');
-    team.mockRejectedValue(new CollaborationError('unavailable', '读取团队数据失败，请稍后重试'));
+    team.mockRejectedValue(new CollaborationError('unavailable', '读取空间数据失败，请稍后重试'));
     const send = vi.spyOn(controller.api, 'command');
     database.edit();
     // 团队页读取按退避有限重试（500 + 1000 + 2000 毫秒）：假时钟一次走完，用例不真的等 3.5 秒
@@ -1785,14 +1785,14 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     await failed;
     vi.useRealTimers();
     expect(team).toHaveBeenCalledTimes(reads + 4);
-    expect(controller.message).toBe('读取团队数据失败，请稍后重试');
+    expect(controller.message).toBe('读取空间数据失败，请稍后重试');
     expect(controller.user?.id).toBe('alice');
     expect(controller.task).toMatchObject({ saved: 0, unpushed: 1 });
     expect(send).not.toHaveBeenCalled();
     team.mockResolvedValue(teamPageOf(controller.snapshot!));
     send.mockImplementation(async () => ({ taskId: 'task', head: pendingUpload(ledger).head }));
     await controller.sync();
-    expect(controller.message).toBe('当前提交已同步；后续编辑仍需另行同步');
+    expect(controller.message).toBe('当前版本已推送；之后的修改还要再推送');
     expect(controller.task).toMatchObject({ uploads: [], unpushed: 0 });
   });
 });
@@ -1850,7 +1850,7 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     expect(controller.user?.id).toBe('alice');
     const client = vi.mocked(createClient).mock.results.at(-1)!.value as { removeChannel: ReturnType<typeof vi.fn> };
     revoke(['alice']);
-    await vi.waitFor(() => expect(controller.message).toBe('你已不是这个团队的成员，团队草稿已锁定'));
+    await vi.waitFor(() => expect(controller.message).toBe('你已不是这个空间的成员，空间里的修改已锁定'));
     expect(controller.snapshot).toBeNull();
     expect(controller.workspace).toBeNull();
     expect(controller.task).toBeNull();
@@ -1869,7 +1869,7 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     await vi.waitFor(() => expect(version).toHaveBeenCalledTimes(1));
     expect(team).not.toHaveBeenCalled();
     status('CHANNEL_ERROR');
-    expect(controller.message).toBe('实时连接暂不可用，可刷新团队状态');
+    expect(controller.message).toBe('实时连接暂不可用，可点「拉取」查看最新状态');
     team.mockResolvedValue(teamPageOf({ ...controller.snapshot!, revision: revision + 4 }));
     await vi.waitFor(() => expect(controller.snapshot?.revision).toBe(revision + 4));
     status('CHANNEL_ERROR');
@@ -1912,7 +1912,7 @@ describe('团队库的授权快照随成员变化重读，界面判定读它（A
     expect(atLock).toEqual([false]);
     expect(database.log).toContain('grants:read');
     expect(controller.task).toBeNull();
-    expect(controller.message).toBe('任务编辑权限已撤销');
+    expect(controller.message).toBe('分支编辑权限已撤销');
   });
   it('成员有变化而本人权限不变：照样重读快照，任务保持打开；别的通知不重读', async () => {
     const { controller, signal, revision, team, databases } = await joined();
@@ -2046,7 +2046,7 @@ describe('评审回归：同步、回执、离线读取、通知修订号、撤�
     const { controller, database } = await setup();
     database.edit();
     vi.mocked(controller.reader.receipt).mockResolvedValue({ status: 'accepted' });
-    await expect(controller.sync()).rejects.toMatchObject({ code: 'invalid', message: '同步回执缺少版本' });
+    await expect(controller.sync()).rejects.toMatchObject({ code: 'invalid', message: '推送回执缺少版本' });
   });
   it('还没有团队页（离线打开本机任务）时讨论历史与其他读取入口一样直接没有，不发请求也不提示', async () => {
     const { controller } = await setup();

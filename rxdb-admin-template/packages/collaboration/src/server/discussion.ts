@@ -121,8 +121,8 @@ function threadGuards(state: Workspace, user: Identity, command: Extract<Command
       '标记必须处理需要审核或合并权限'
     );
   if (command.candidateId)
-    demand(state.candidates[command.candidateId]?.prId === pr.id, 'not_found', '候选不属于此 PR');
-  demand(!command.recordId || command.candidateId, 'invalid', '记录讨论必须绑定候选版本');
+    demand(state.candidates[command.candidateId]?.prId === pr.id, 'not_found', '合并预览不属于此变更请求');
+  demand(!command.recordId || command.candidateId, 'invalid', '记录讨论必须绑定合并预览');
   demand(!command.field || command.recordId, 'invalid', '字段讨论必须绑定记录');
   demand(!state.threads[command.id] && command.body.trim(), 'invalid', '讨论已存在或内容为空');
   return pr;

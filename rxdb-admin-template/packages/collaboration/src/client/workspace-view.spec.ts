@@ -60,19 +60,19 @@ describe('工作区左栏「我的任务」', () => {
   it('按输入的名称新建任务，回车与点击都可以', async () => {
     const { view, controller, perform, button } = setup();
     const panel = tasksPanel(view, perform);
-    const name = panel.querySelector<HTMLInputElement>('input[aria-label="任务名称"]')!;
+    const name = panel.querySelector<HTMLInputElement>('input[aria-label="分支名称"]')!;
     name.value = '采购电脑';
-    button(panel, '新建任务')!.click();
+    button(panel, '新建分支')!.click();
     await vi.waitFor(() => expect(controller.createTask).toHaveBeenCalledWith('采购电脑'));
     // 上一次点击执行完、按钮恢复可用之后再按回车
-    await vi.waitFor(() => expect(button(panel, '新建任务')!.disabled).toBe(false));
+    await vi.waitFor(() => expect(button(panel, '新建分支')!.disabled).toBe(false));
     name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await vi.waitFor(() => expect(controller.createTask).toHaveBeenCalledTimes(2));
   });
   it('只列出本人的任务，新的在上；打开着的那个标为当前；点击打开任务', async () => {
     const { view, controller, perform } = setup({ current: 't1' });
     const items = [...tasksPanel(view, perform).querySelectorAll<HTMLButtonElement>('ul button')];
-    expect(items.map(node => node.getAttribute('aria-label'))).toEqual(['打开任务：新的任务', '打开任务：较早的任务']);
+    expect(items.map(node => node.getAttribute('aria-label'))).toEqual(['打开分支：新的任务', '打开分支：较早的任务']);
     expect(items.map(node => node.getAttribute('aria-current'))).toEqual([null, 'true']);
     items[0].click();
     await vi.waitFor(() => expect(controller.openTask).toHaveBeenCalledWith('t2'));
@@ -138,7 +138,7 @@ describe('预览匿名数据导入', () => {
     );
     await importPreview(view, perform, async () => many);
     const dialog = document.querySelector('dialog')!;
-    expect(dialog.textContent).toContain('本机记录超过单个提交的上限');
+    expect(dialog.textContent).toContain('本机记录超过单个版本的上限');
     const confirm = [...dialog.querySelectorAll('button')].find(node => node.textContent === '确认复制到新任务')!;
     expect(confirm.disabled).toBe(true);
   });

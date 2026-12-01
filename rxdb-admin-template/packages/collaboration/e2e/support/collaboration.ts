@@ -15,7 +15,7 @@ export async function syncTask(page: Page) {
   await expect(page.locator('.collaboration')).toHaveAttribute('aria-busy', 'true');
   await expect(page.locator('.collaboration')).toHaveAttribute('aria-busy', 'false');
   await expect(taskState(page)).toHaveAttribute('data-task-state', 'synced');
-  await expect(page.getByText('当前提交已同步；后续编辑仍需另行同步', { exact: true })).toBeVisible();
+  await expect(page.getByText('当前版本已推送；之后的修改还要再推送', { exact: true })).toBeVisible();
 }
 /** 本机提交历史（任务状态条下方的折叠项）：展开后逐个提交的「消息 · 作者 ID · 提交 ID」（ID 取自 data 属性，界面上只显示短 ID 与邮箱）。 */
 export async function localCommits(page: Page) {
@@ -37,28 +37,28 @@ export async function selectTeam(page: Page, name: string) {
   await page.getByRole('button', { name, exact: true }).click();
 }
 /** 切到顶栏下方的分区页签；页签名后面可能带计数（「数据 PR 2」「通知 1」），按前缀匹配。 */
-export async function openView(page: Page, name: '工作区' | '数据 PR' | '历史与审计' | '通知' | '成员与权限') {
+export async function openView(page: Page, name: '分支' | '变更请求' | '历史与审计' | '通知' | '成员与权限') {
   const tab = page.getByRole('tab', { name: new RegExp(`^${name}`) });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 /** 在工作区的「我的任务」里新建任务（基于当前共享版本），等它打开。 */
 export async function createTask(page: Page, name: string) {
-  await openView(page, '工作区');
-  await fillSettled(page.getByLabel('任务名称', { exact: true }), name);
-  await page.getByRole('button', { name: '新建任务', exact: true }).click();
+  await openView(page, '分支');
+  await fillSettled(page.getByLabel('分支名称', { exact: true }), name);
+  await page.getByRole('button', { name: '新建分支', exact: true }).click();
   await expect(page.getByRole('heading', { name: `任务：${name}`, exact: true })).toBeVisible();
 }
 /** 在数据 PR 分区里打开一个 PR：列表项的名称是「标题 · 状态」。 */
 export async function openPr(page: Page, name: string | RegExp) {
-  await openView(page, '数据 PR');
+  await openView(page, '变更请求');
   await page.getByRole('button', { name, exact: true }).click();
 }
 /** 在任务状态条上发起数据 PR：对话框里标题默认是任务名，可选地填说明；创建后页面切到这个 PR。 */
 export async function createPr(page: Page, description?: string) {
-  await page.getByRole('button', { name: '创建 PR…', exact: true }).click();
-  if (description !== undefined) await fillSettled(page.getByLabel('PR 说明', { exact: true }), description);
-  await page.getByRole('button', { name: '创建 PR', exact: true }).click();
+  await page.getByRole('button', { name: '创建变更请求…', exact: true }).click();
+  if (description !== undefined) await fillSettled(page.getByLabel('变更请求说明', { exact: true }), description);
+  await page.getByRole('button', { name: '创建变更请求', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 80_000 });
 }
 /** 顶栏「在线成员」下拉里的列表（Realtime Presence）；下拉收起时内容仍在文档里。 */
@@ -84,7 +84,7 @@ export async function accept(
   id = fixture.invitation,
   token = fixture.token
 ) {
-  await page.getByText('接受团队邀请', { exact: true }).click();
+  await page.getByText('接受空间邀请', { exact: true }).click();
   await page.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture, id, token));
   await page.getByRole('button', { name: '接受邀请', exact: true }).click();
   // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员

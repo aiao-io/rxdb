@@ -76,55 +76,55 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await expectList(page, '资产分类', 'name', ['电脑']);
   await page.reload();
   await selectTeam(page, fixture.name);
-  await page.getByRole('button', { name: '打开任务：采购电脑', exact: true }).click();
+  await page.getByRole('button', { name: '打开分支：采购电脑', exact: true }).click();
   await expect(taskState(page)).toHaveText('有已保存未提交的改动（3 项）');
   expect(await recordValue(page, '资产', ['name', '工作站'], '购入价')).toBe('120');
   await page.context().setOffline(true);
   await editRecord(page, '资产', ['name', '工作站'], { 购入价: ['120', '130'] });
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
   await page.getByRole('button', { name: '同步', exact: true }).click();
-  await expect(page.getByText('已形成提交，联网验证后可同步', { exact: true })).toBeVisible();
+  await expect(page.getByText('已存成版本，联网验证后可推送', { exact: true })).toBeVisible();
   await expect(taskState(page)).toHaveText('有已提交未同步的提交（1 个）');
   await page.context().setOffline(false);
   await syncTask(page);
   await expect(taskState(page)).toHaveText('已同步：本机与远端确认的版本一致');
   // 「创建 PR…」打开对话框：标题默认是任务名，目标是团队共享分支
-  await page.getByRole('button', { name: '创建 PR…', exact: true }).click();
-  await expect(page.getByLabel('PR 标题', { exact: true })).toHaveValue('采购电脑');
-  await fillSettled(page.getByLabel('PR 说明', { exact: true }), '整单采购与安装');
+  await page.getByRole('button', { name: '创建变更请求…', exact: true }).click();
+  await expect(page.getByLabel('变更请求标题', { exact: true })).toHaveValue('采购电脑');
+  await fillSettled(page.getByLabel('变更请求说明', { exact: true }), '整单采购与安装');
   await expect(page.getByLabel('目标分支', { exact: true })).toHaveValue('shared');
-  await page.getByRole('button', { name: '创建 PR', exact: true }).click();
-  await page.getByRole('button', { name: '请求审核', exact: true }).click();
+  await page.getByRole('button', { name: '创建变更请求', exact: true }).click();
+  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: '采购电脑 · 待审核', exact: true })).toBeVisible();
   await expect(page.getByText('整单采购与安装', { exact: true })).toBeVisible();
   const reviewContext = await browser.newContext({ baseURL });
   const reviewPage = await reviewContext.newPage();
   await login(reviewPage, fixture.reviewer);
-  await reviewPage.getByText('接受团队邀请', { exact: true }).click();
+  await reviewPage.getByText('接受空间邀请', { exact: true }).click();
   await reviewPage.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture));
   await reviewPage.getByRole('button', { name: '接受邀请', exact: true }).click();
   await openPr(reviewPage, '采购电脑 · 待审核');
-  await expect(reviewPage.getByRole('button', { name: '批准当前候选', exact: true })).toBeDisabled();
+  await expect(reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true })).toBeDisabled();
   await fillSettled(reviewPage.getByLabel('审核或撤销理由', { exact: true }), '请先确认采购范围');
-  await reviewPage.getByRole('button', { name: '要求修改', exact: true }).click();
+  await reviewPage.getByRole('button', { name: '退回修改', exact: true }).click();
   // 阻塞意见显示审核者的邮箱，不显示账号 ID
   await expect(
-    reviewPage.getByText(`要求修改：${fixture.reviewer.email} — 请先确认采购范围`, { exact: true })
+    reviewPage.getByText(`退回修改：${fixture.reviewer.email} — 请先确认采购范围`, { exact: true })
   ).toBeVisible();
-  await page.getByRole('button', { name: '生成合并候选并检查', exact: true }).click();
+  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-  for (const tab of ['讨论', '提交', '检查', '数据变更']) {
+  for (const tab of ['讨论', '版本', '检查', '数据变更']) {
     await page.getByRole('tab', { name: tab, exact: true }).click();
     await expect(page.getByRole('tab', { name: tab, exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel', { name: tab, exact: true })).toBeVisible();
   }
 
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
-  await expect(page.getByText('存在未解除的要求修改', { exact: true })).toBeVisible();
-  await reviewPage.getByRole('button', { name: '刷新团队状态', exact: true }).click();
-  await reviewPage.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await expect(page.getByText('存在未解除的退回修改', { exact: true })).toBeVisible();
+  await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
-  await expect(reviewPage.getByRole('button', { name: '合并到共享数据', exact: true })).toHaveCount(0);
+  await expect(reviewPage.getByRole('button', { name: '合并到主干', exact: true })).toHaveCount(0);
   await selectTeam(page, fixture.name);
   await openPr(page, '采购电脑 · 待审核');
   await page.getByRole('tab', { name: '讨论', exact: true }).click();
@@ -137,9 +137,9 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await expect(adminComment).toContainText(fixture.admin.email);
   await expect(page.getByText('请核对整单采购', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '数据变更', exact: true }).click();
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
   await expect(page.getByText('必须处理的讨论尚未解决', { exact: true })).toBeVisible();
-  await reviewPage.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+  await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   // 通知分区里新的在上：最新一条是被提及的那条讨论，点开即切到 PR 的讨论页签
   await openView(reviewPage, '通知');
   await reviewPage
@@ -171,10 +171,10 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await expect(adminText).toHaveCount(0);
   await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('current');
   await expect(reviewPage.getByRole('button', { name: '重新打开讨论', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '刷新团队状态', exact: true }).click();
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
+  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
   await expect(page.getByRole('button', { name: '采购电脑 · 已合并', exact: true })).toBeVisible();
-  await openView(page, '工作区');
+  await openView(page, '分支');
   const shared = page
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: `共享数据 · ${fixture.name}`, exact: true }) })
@@ -186,12 +186,12 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await openView(page, '历史与审计');
   const restore = page
     .locator('details')
-    .filter({ has: page.getByRole('button', { name: '从此版本创建恢复草稿', exact: true, includeHidden: true }) })
+    .filter({ has: page.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true, includeHidden: true }) })
     .first();
   await restore.locator(':scope > summary').click();
-  await page.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await expect(restore).toHaveAttribute('open', '');
-  await restore.getByRole('button', { name: '从此版本创建恢复草稿', exact: true }).click();
+  await restore.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true }).click();
   await expect(page.getByRole('heading', { name: /任务：恢复 / })).toBeVisible();
   expect(await recordValue(page, '资产', ['name', '工作站'], '购入价')).toBe('130');
   await expect(page.getByText(/待上传提交：0 · 已保存未提交：/)).toBeVisible();
@@ -201,17 +201,17 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
   await syncTask(page);
   await createPr(page);
-  await page.getByRole('button', { name: '请求审核', exact: true }).click();
+  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: /^恢复 .* · 待审核$/ })).toBeVisible();
-  await page.getByRole('button', { name: '生成合并候选并检查', exact: true }).click();
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
-  await expect(page.getByText('缺少当前候选的有效批准', { exact: true })).toBeVisible();
-  await reviewPage.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
+  await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await openPr(reviewPage, /^恢复 .* · 待审核$/);
-  await reviewPage.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '刷新团队状态', exact: true }).click();
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
+  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
   await expect(page.getByRole('button', { name: /^恢复 .* · 已合并$/ })).toBeVisible();
   const finalHistory = await state(page, fixture);
   const otherHistory = await state(reviewPage, fixture);
@@ -270,7 +270,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
   await syncTask(page);
   await createPr(page);
-  await page.getByRole('button', { name: '请求审核', exact: true }).click();
+  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: '级联删除预览 · 待审核', exact: true })).toBeVisible();
   const candidateRequests: string[] = [];
   await page.route('**/collaboration-api/workspaces/*/*/commands', async route => {
@@ -285,10 +285,10 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
       });
     await route.continue();
   });
-  await page.getByRole('button', { name: '生成合并候选并检查', exact: true }).click();
+  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(page.getByText('服务暂时不可用，请稍后按原请求重试', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '检查', exact: true }).click();
-  await expect(page.getByText('尚未生成最终候选，检查未通过', { exact: true })).toBeVisible();
+  await expect(page.getByText('尚未生成最终合并预览，检查未通过', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '确认或重试上次请求', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   expect(candidateRequests).toHaveLength(2);
@@ -372,7 +372,7 @@ test('离线冷启动只恢复有效授权上下文；过期和退出会锁定�
   await page.reload();
   await expect(page).toHaveURL(/\/collaboration$/);
   await selectTeam(page, fixture.name);
-  await page.getByRole('button', { name: '打开任务：离线保留', exact: true }).click();
+  await page.getByRole('button', { name: '打开分支：离线保留', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['离线机密草稿']);
   await logout(page);
   await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
@@ -400,7 +400,7 @@ test('离线冷启动只恢复有效授权上下文；过期和退出会锁定�
 test('错误账号不能消费邀请；验证码不可重复登录', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await page.getByText('接受团队邀请', { exact: true }).click();
+  await page.getByText('接受空间邀请', { exact: true }).click();
   const link = invitationLink(baseURL, fixture);
   await page.getByLabel('邀请链接', { exact: true }).fill(link);
   await page.getByRole('button', { name: '接受邀请', exact: true }).click();
@@ -408,7 +408,7 @@ test('错误账号不能消费邀请；验证码不可重复登录', async ({ pa
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
-  await other.getByText('接受团队邀请', { exact: true }).click();
+  await other.getByText('接受空间邀请', { exact: true }).click();
   await other.getByLabel('邀请链接', { exact: true }).fill(link);
   await other.getByRole('button', { name: '接受邀请', exact: true }).click();
   await expect(other.getByText('邀请已接受', { exact: true })).toBeVisible();
@@ -466,7 +466,7 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   // 用户数据恰好与产品文案同名：语言切换只翻译产品文案，记录原样显示
   await createRecord(page, '资产分类', { 分类名: '同步' });
   // 协作面板里还没提交的输入在语言切换重绘之后保留
-  await fillSettled(page.getByLabel('任务名称', { exact: true }), '保留的输入');
+  await fillSettled(page.getByLabel('分支名称', { exact: true }), '保留的输入');
   await page.getByTestId('admin-widget-language').click();
   await page.getByRole('menuitemradio', { name: 'English', exact: true }).click();
   await expect(
@@ -484,7 +484,7 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await expect(page.getByRole('heading', { name: '同步', exact: true })).toBeVisible();
   await page.getByTestId('admin-widget-language').click();
   await page.getByRole('menuitemradio', { name: /简体中文/ }).click();
-  await openView(page, '工作区');
+  await openView(page, '分支');
   await expect(page.getByRole('button', { name: '同步', exact: true })).toBeVisible();
   await expectList(page, '资产分类', 'name', ['同步']);
 });
@@ -500,26 +500,26 @@ test('跨设备分叉另存后可恢复原任务远端，两个版本均保留',
   const other = await otherContext.newPage();
   await other.goto('/collaboration');
   await selectTeam(other, fixture.name);
-  await other.getByRole('button', { name: '打开任务：双设备任务', exact: true }).click();
+  await other.getByRole('button', { name: '打开分支：双设备任务', exact: true }).click();
   await expect(other.getByRole('heading', { name: '任务：双设备任务', exact: true })).toBeVisible(firstOpenOnNewDevice);
   await editRecord(other, '资产分类', ['name', '共同起点'], { 分类名: ['共同起点', '设备乙版本'] });
   await syncTask(other);
   await editRecord(page, '资产分类', ['name', '共同起点'], { 分类名: ['共同起点', '设备甲版本'] });
   await page.getByRole('button', { name: '同步', exact: true }).click();
-  await expect(page.getByText('任务已分叉，请另存为新任务', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '拉取远端版本', exact: true })).toBeVisible();
+  await expect(page.getByText('此分支已分叉，请另存为新分支', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '拉取', exact: true })).toBeVisible();
   // 「另存为新任务…」打开对话框，名称默认是「原任务名（分叉）」
   await page.getByRole('button', { name: '另存为新任务…', exact: true }).click();
   await expect(page.getByLabel('另存任务名称', { exact: true })).toHaveValue('双设备任务（分叉）');
   await fillSettled(page.getByLabel('另存任务名称', { exact: true }), '保留设备甲');
-  await page.getByRole('button', { name: '另存为新任务', exact: true }).click();
+  await page.getByRole('button', { name: '另存为新分支', exact: true }).click();
   await expect(page.getByRole('heading', { name: '任务：保留设备甲', exact: true })).toBeVisible();
   await expectList(page, '资产分类', 'name', ['设备甲版本']);
-  await page.getByRole('button', { name: '打开任务：双设备任务', exact: true }).click();
+  await page.getByRole('button', { name: '打开分支：双设备任务', exact: true }).click();
   await expect(page.getByRole('heading', { name: '任务：双设备任务', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '拉取远端版本', exact: true }).click();
+  await page.getByRole('button', { name: '拉取', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['设备乙版本']);
-  await page.getByRole('button', { name: '打开任务：保留设备甲', exact: true }).click();
+  await page.getByRole('button', { name: '打开分支：保留设备甲', exact: true }).click();
   await expect(page.getByRole('heading', { name: '任务：保留设备甲', exact: true })).toBeVisible();
   await expectList(page, '资产分类', 'name', ['设备甲版本']);
   await createPr(page);
@@ -542,47 +542,47 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await page.getByRole('button', { name: '添加审批阶段', exact: true }).click();
   await page.getByLabel('阶段名称', { exact: true }).nth(1).fill('财务复核');
   await page.getByLabel('等待前面所有阶段', { exact: true }).nth(1).check();
-  await page.getByRole('button', { name: '保存审批策略', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '审批策略 v2', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '保存主干保护', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '主干保护修订号 2', exact: true })).toBeVisible();
   await createTask(page, '分级采购');
   await createRecord(page, '资产分类', { 分类名: '已核对分类' });
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
   await syncTask(page);
   await createPr(page);
-  await page.getByRole('button', { name: '请求审核', exact: true }).click();
+  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: '分级采购 · 待审核', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '生成合并候选并检查', exact: true }).click();
+  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(page.getByText('财务复核：0/1 待批准', { exact: true })).toBeVisible();
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
-  await other.getByText('接受团队邀请', { exact: true }).click();
+  await other.getByText('接受空间邀请', { exact: true }).click();
   await other.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture));
   await other.getByRole('button', { name: '接受邀请', exact: true }).click();
   await openPr(other, '分级采购 · 待审核');
   await other.getByLabel('审批阶段', { exact: true }).selectOption({ label: '财务复核' });
-  await other.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(other.getByText('前置审批阶段尚未完成', { exact: true })).toBeVisible();
   await other.getByLabel('审批阶段', { exact: true }).selectOption({ label: '审核' });
-  await other.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(other.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await expect(page.getByText('审核：1/1 已满足', { exact: true })).toBeVisible({ timeout: 10000 });
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
-  await expect(page.getByText('缺少当前候选的有效批准', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   await other.getByLabel('审批阶段', { exact: true }).selectOption({ label: '财务复核' });
-  await other.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(other.getByText('财务复核：1/1 已满足', { exact: true })).toBeVisible();
-  await expect(other.getByRole('button', { name: '合并到共享数据', exact: true })).toHaveCount(0);
+  await expect(other.getByRole('button', { name: '合并到主干', exact: true })).toHaveCount(0);
   await expect
     .poll(
       async () => {
-        await page.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+        await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
         return presence(page).textContent();
       },
       { timeout: 20000, intervals: [1000] }
     )
     .toContain(fixture.reviewer.email);
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
   await expect(page.getByRole('button', { name: '分级采购 · 已合并', exact: true })).toBeVisible();
   await context.close();
 });
@@ -595,7 +595,7 @@ test('双团队切换保留本机任务并隔离查询、通知与在线成员',
   await createRecord(page, '资产分类', { 分类名: '仅甲团队可见' });
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
   await selectTeam(page, fixture.secondary.name);
-  await expect(page.getByRole('button', { name: '打开任务：甲团队草稿', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '打开分支：甲团队草稿', exact: true })).toHaveCount(0);
   await expect(editor(page)).toHaveCount(0);
   await createTask(page, '乙团队任务');
   // 乙团队是另一个团队库：甲团队的草稿不在这里
@@ -604,7 +604,7 @@ test('双团队切换保留本机任务并隔离查询、通知与在线成员',
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
   await syncTask(page);
   await selectTeam(page, fixture.name);
-  await page.getByRole('button', { name: '打开任务：甲团队草稿', exact: true }).click();
+  await page.getByRole('button', { name: '打开分支：甲团队草稿', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['仅甲团队可见']);
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
   const context = await browser.newContext({ baseURL });
@@ -635,7 +635,7 @@ test('双团队切换保留本机任务并隔离查询、通知与在线成员',
   await expect(presence(page)).toContainText(fixture.reviewer.email);
   await selectTeam(page, fixture.secondary.name);
   await expect(presence(page)).not.toContainText(fixture.reviewer.email);
-  await page.getByRole('button', { name: '打开任务：乙团队任务', exact: true }).click();
+  await page.getByRole('button', { name: '打开分支：乙团队任务', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['仅乙团队可见']);
   expect((await state(page, fixture)).tasks.map(task => task.name)).toEqual(['甲团队草稿']);
   expect((await state(page, fixture, fixture.secondary)).tasks.map(task => task.name)).toEqual(['乙团队任务']);
@@ -691,16 +691,16 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
       active: true,
       expectedGeneration: generation++
     });
-    await other.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+    await other.getByRole('button', { name: '拉取最新状态', exact: true }).click();
     await openPr(other, 'permission · 待审核');
   };
   await grants(['read']);
   await other.getByRole('tab', { name: '讨论', exact: true }).click();
-  for (const label of ['发表评论', '发送回复', '标记已解决', '批准当前候选', '合并到共享数据'])
+  for (const label of ['发表评论', '发送回复', '标记已解决', '批准当前合并预览', '合并到主干'])
     await expect(other.getByRole('button', { name: label, exact: true })).toHaveCount(0);
   // 只读：工作区没有「我的任务」与新建任务，也没有成员与权限分区
-  await openView(other, '工作区');
-  await expect(other.getByRole('button', { name: '新建任务', exact: true })).toHaveCount(0);
+  await openView(other, '分支');
+  await expect(other.getByRole('button', { name: '新建分支', exact: true })).toHaveCount(0);
   await expect(other.getByRole('tab', { name: /^成员与权限/ })).toHaveCount(0);
   const operations: Record<string, Record<string, unknown>> = {
     edit: { type: 'task', id: 'reviewer-task', name: 'Reviewer task', expectedHead: root },
@@ -754,9 +754,9 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   ).toBe(403);
   /** 每项权限对应的界面入口：按钮与它所在的分区（PR 详情里的讨论页签，或工作区、成员与权限分区）。 */
   const buttons: Record<string, { label: string; where: () => Promise<void> }> = {
-    edit: { label: '新建任务', where: () => openView(other, '工作区') },
+    edit: { label: '新建分支', where: () => openView(other, '分支') },
     comment: { label: '发送回复', where: () => other.getByRole('tab', { name: '讨论', exact: true }).click() },
-    review: { label: '批准当前候选', where: async () => undefined },
+    review: { label: '批准当前合并预览', where: async () => undefined },
     manage: { label: '创建邀请链接', where: () => openView(other, '成员与权限') }
   };
   for (const [permission, { label, where }] of Object.entries(buttons)) {
@@ -767,7 +767,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   }
   await grants(['read', 'merge']);
   await other.getByRole('tab', { name: '数据变更', exact: true }).click();
-  await expect(other.getByRole('button', { name: '合并到共享数据', exact: true })).toBeVisible();
+  await expect(other.getByRole('button', { name: '合并到主干', exact: true })).toBeVisible();
   expect((await api(other, fixture, operations['merge'])).status).toBe(409);
   await act(page, fixture, { type: 'policy', stages: [], expectedVersion: 1 });
   const current = await state(page, fixture);
@@ -816,7 +816,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   const parallel = await prepare('parallel', before.head, {
     category: { entity: 'AssetCategory', fields: { name: 'permission' } }
   });
-  await other.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+  await other.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await openPr(other, 'parallel · 待审核');
   await expect(other.getByLabel('审批阶段', { exact: true }).locator('option')).toHaveText(['两人会签']);
   expect(
@@ -833,12 +833,12 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
       })
     ).status
   ).toBe(403);
-  await second.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+  await second.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await openPr(second, 'parallel · 待审核');
   await second.getByLabel('审批阶段', { exact: true }).selectOption('risk');
-  await second.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await second.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(second.getByText('指定复核：1/1 已满足', { exact: true })).toBeVisible();
-  await other.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(other.getByText('两人会签：1/2 待批准', { exact: true })).toBeVisible();
   const merge = {
     type: 'merge',
@@ -849,7 +849,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   };
   expect((await api(page, fixture, merge)).status).toBe(409);
   await second.getByLabel('审批阶段', { exact: true }).selectOption('cost');
-  await second.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await second.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(second.getByText('两人会签：2/2 已满足', { exact: true })).toBeVisible();
   await act(page, fixture, merge);
   await act(page, fixture, {
@@ -862,11 +862,11 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   // 撤权事务里广播撤权事件，被撤权方的页面收到即锁定团队（回到团队列表），刷新按钮随之消失；尚未锁定时再手动刷新。
   // 账号保持登录：顶栏账号菜单还在
   await expect(async () => {
-    const refresh = other.getByRole('button', { name: '刷新团队状态', exact: true });
+    const refresh = other.getByRole('button', { name: '拉取最新状态', exact: true });
     if (await refresh.isVisible()) await refresh.click({ timeout: 1000 });
-    await expect(other.getByRole('heading', { name: '选择团队', exact: true })).toBeVisible({ timeout: 1000 });
+    await expect(other.getByRole('heading', { name: '选择空间', exact: true })).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15000 });
-  await expect(other.getByRole('heading', { name: '数据 PR', exact: true })).toHaveCount(0);
+  await expect(other.getByRole('heading', { name: '变更请求', exact: true })).toHaveCount(0);
   await expect(other.getByRole('button', { name: fixture.name, exact: true })).toHaveCount(0);
   await expect(accountMenu(other)).toContainText(fixture.reviewer.email);
   // 被撤成员的令牌仍在本机，但只读投影按成员资格裁决：什么也读不到
@@ -903,8 +903,8 @@ test('Broadcast 驱动刷新：他人的 PR、成员、讨论与通知不点刷�
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);
-  await openView(page, '数据 PR');
-  await expect(page.getByRole('heading', { name: '数据 PR', exact: true })).toBeVisible();
+  await openView(page, '变更请求');
+  await expect(page.getByRole('heading', { name: '变更请求', exact: true })).toBeVisible();
   // 页面打开之后才经命令入口建出的 PR：失效通知（prs 类别）到达即重读团队页
   await preparePr(page, fixture, 'live');
   await expect(page.getByRole('button', { name: 'live · 待审核', exact: true })).toBeVisible();
@@ -956,7 +956,7 @@ test('Presence 显示在线成员与查看位置，离开后消失，不写数�
   await expect(presence(page)).toContainText(fixture.reviewer.email);
   await openPr(other, 'seen · 待审核');
   // 在线成员面板里，这个成员的那一项显示他正在查看的 PR（显示 PR 标题）
-  await expect(presenceOf(page, fixture.reviewer.id)).toContainText('正在查看 PR：seen');
+  await expect(presenceOf(page, fixture.reviewer.id)).toContainText('正在查看变更请求：seen');
   // 在线状态只在 Realtime 里：没有命令、没有审计、没有任何表的写入（审计里只多了接受邀请一条）
   expect((await state(page, fixture)).audit.length).toBe(before + 1);
   await context.close();
@@ -1003,8 +1003,8 @@ test('撤权：被撤成员立即从在线列表消失并锁定，令牌刷新�
     });
     // 撤权事件：管理者的在线列表立即移除该成员；被撤成员的页面不点刷新即锁定团队、回到团队列表并说明，账号保持登录
     await expect(presence(page)).not.toContainText(fixture.reviewer.email);
-    await expect(other.getByText('你已不是这个团队的成员，团队草稿已锁定', { exact: true })).toBeVisible();
-    await expect(other.getByRole('heading', { name: '选择团队', exact: true })).toBeVisible();
+    await expect(other.getByText('你已不是这个空间的成员，空间里的修改已锁定', { exact: true })).toBeVisible();
+    await expect(other.getByRole('heading', { name: '选择空间', exact: true })).toBeVisible();
     await expect(accountMenu(other)).toContainText(fixture.reviewer.email);
     // 令牌刷新：Realtime 按 realtime.messages 的 RLS 重新鉴权，频道被服务端关闭。
     // GoTrue 的访问令牌按秒记 iat、不带 jti：与上一枚同一秒内刷新拿到的是逐字节相同的令牌，supabase-js 与 realtime-js
@@ -1062,12 +1062,12 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
   await expect(
     page.locator('section').filter({ has: page.getByRole('heading', { name: '成员与权限', exact: true }) })
   ).toContainText(fixture.reviewer.email);
-  await openView(page, '数据 PR');
+  await openView(page, '变更请求');
   // 断开：掉线时页面按修订号补齐一次（读一次工作区行），等这次读取结束再让别人发评论
   const caughtUp = page.waitForResponse(response => response.url().includes('/rest/v1/admin_workspaces'));
   blocked = true;
   for (const socket of sockets.splice(0)) await socket.close();
-  await expect(page.getByText('实时连接暂不可用，可刷新团队状态', { exact: true })).toBeVisible();
+  await expect(page.getByText('实时连接暂不可用，可点「拉取」查看最新状态', { exact: true })).toBeVisible();
   await caughtUp;
   await act(other, fixture, {
     type: 'thread',
@@ -1082,13 +1082,13 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
   });
   // 断线期间没有通知可收：页面停在断开前的版本，界面照常可用（切换页签不报错）
   const missed = page.getByText('断线期间的评论', { exact: true });
-  await page.getByRole('tab', { name: '提交', exact: true }).click();
+  await page.getByRole('tab', { name: '版本', exact: true }).click();
   await page.getByRole('tab', { name: '讨论', exact: true }).click();
   await expect(missed).toHaveCount(0);
   blocked = false;
   // 频道重连成功后按修订号补齐：工作区行的修订号比手里的新，整页重读，漏掉的评论出现，不需要手动刷新
   await expect(missed).toBeVisible({ timeout: 30000 });
-  await expect(page.getByText('实时连接暂不可用，可刷新团队状态', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('实时连接暂不可用，可点「拉取」查看最新状态', { exact: true })).toHaveCount(0);
   await context.close();
 });
 
@@ -1116,7 +1116,7 @@ test('跨设备续作：第二台设备导入同一任务，提交 ID、父链�
   const other = await otherContext.newPage();
   await other.goto('/collaboration');
   await selectTeam(other, fixture.name);
-  await other.getByRole('button', { name: '打开任务：续作任务', exact: true }).click();
+  await other.getByRole('button', { name: '打开分支：续作任务', exact: true }).click();
   await expect(other.getByRole('heading', { name: '任务：续作任务', exact: true })).toBeVisible(firstOpenOnNewDevice);
   // 导入的就是服务端那个提交：本机头、远端确认与本机提交历史都是原提交 ID 与原作者；工作树干净，没有记成拉取者的新提交
   const versions = other.locator('[data-local-head]');
@@ -1157,23 +1157,23 @@ test('放弃草稿：列表与表单立即回到任务头的数据，不残留�
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);
-  await createTask(page, '放弃草稿');
+  await createTask(page, '放弃修改');
   await createRecord(page, '资产分类', { 分类名: '已提交的分类' });
   await syncTask(page);
   await editRecord(page, '资产分类', ['name', '已提交的分类'], { 分类名: ['已提交的分类', '放弃前的改名'] });
   await createRecord(page, '资产分类', { 分类名: '放弃前的新分类' });
   await expectList(page, '资产分类', 'name', ['放弃前的改名', '放弃前的新分类']);
   await expect(taskState(page)).toHaveText('有已保存未提交的改动（2 项）');
-  await page.getByRole('button', { name: '放弃草稿', exact: true }).click();
+  await page.getByRole('button', { name: '放弃修改', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: '确认放弃', exact: true }).click();
-  await expect(page.getByText('已放弃草稿，任务回到上次提交的版本', { exact: true })).toBeVisible();
+  await expect(page.getByText('已放弃修改，分支回到上一个版本', { exact: true })).toBeVisible();
   // 不刷新、不重开任务：列表与表单立即读到任务头的数据
   await expectList(page, '资产分类', 'name', ['已提交的分类']);
   expect(await recordValue(page, '资产分类', ['name', '已提交的分类'], '分类名')).toBe('已提交的分类');
   await expect(taskState(page)).toHaveText('已同步：本机与远端确认的版本一致');
   await page.reload();
   await selectTeam(page, fixture.name);
-  await page.getByRole('button', { name: '打开任务：放弃草稿', exact: true }).click();
+  await page.getByRole('button', { name: '打开分支：放弃草稿', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['已提交的分类']);
   await expect(page.getByText(/待上传提交：0 · 已保存未提交：无/)).toBeVisible();
 });
@@ -1193,11 +1193,11 @@ test('恢复历史版本：形成未提交改动，同步、审批后合并，�
   const syncAndMerge = async (title: string) => {
     await syncTask(page);
     await createPr(page);
-    await page.getByRole('button', { name: '请求审核', exact: true }).click();
+    await page.getByRole('button', { name: '送审', exact: true }).click();
     await expect(page.getByRole('button', { name: `${title} · 待审核`, exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '生成合并候选并检查', exact: true }).click();
+    await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
     await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
+    await page.getByRole('button', { name: '合并到主干', exact: true }).click();
     await expect(page.getByRole('button', { name: `${title} · 已合并`, exact: true })).toBeVisible();
   };
   await createTask(page, '第一版');
@@ -1217,7 +1217,7 @@ test('恢复历史版本：形成未提交改动，同步、审批后合并，�
   await openView(page, '历史与审计');
   const version = page.locator(`details[data-commit-id="${first}"]`);
   await version.locator(':scope > summary').click();
-  await version.getByRole('button', { name: '从此版本创建恢复草稿', exact: true }).click();
+  await version.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true }).click();
   await expect(page.getByRole('heading', { name: /^任务：恢复 Merge 第一版/ })).toBeVisible();
   await expectList(page, '资产分类', 'name', ['第一版名称']);
   await expect(taskState(page)).toHaveText('有已保存未提交的改动（1 项）');
@@ -1232,24 +1232,24 @@ test('恢复历史版本：形成未提交改动，同步、审批后合并，�
     authorId: fixture.admin.id
   });
   await createPr(page);
-  await page.getByRole('button', { name: '请求审核', exact: true }).click();
+  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: /^恢复 Merge 第一版.* · 待审核$/ })).toBeVisible();
-  await page.getByRole('button', { name: '生成合并候选并检查', exact: true }).click();
+  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
-  await expect(page.getByText('缺少当前候选的有效批准', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   const reviewContext = await browser.newContext({ baseURL });
   const reviewer = await reviewContext.newPage();
   await login(reviewer, fixture.reviewer);
   await accept(reviewer, fixture, baseURL);
   await openPr(reviewer, /^恢复 Merge 第一版.* · 待审核$/);
-  await reviewer.getByRole('button', { name: '批准当前候选', exact: true }).click();
+  await reviewer.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewer.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '刷新团队状态', exact: true }).click();
-  await page.getByRole('button', { name: '合并到共享数据', exact: true }).click();
+  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
   await expect(page.getByRole('button', { name: /^恢复 Merge 第一版.* · 已合并$/ })).toBeVisible();
   const merged = await state(page, fixture);
-  await openView(page, '工作区');
+  await openView(page, '分支');
   const shared = page
     .locator('section')
     .filter({ has: page.getByRole('heading', { name: `共享数据 · ${fixture.name}`, exact: true }) })
@@ -1317,7 +1317,7 @@ test('团队库经标准适配器读授权快照：编辑者照常写入、连�
     active: true,
     expectedGeneration: 1
   });
-  await member.getByRole('button', { name: '刷新团队状态', exact: true }).click();
+  await member.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await createTask(member, '成员的任务');
   await expect(editor(member)).toBeVisible();
   // AC#1：有 edit 时新增、编辑与删除入口都在，写入进入任务工作树
@@ -1349,7 +1349,7 @@ test('团队库经标准适配器读授权快照：编辑者照常写入、连�
     active: true,
     expectedGeneration: 2
   });
-  await expect(member.getByText('任务编辑权限已撤销', { exact: true })).toBeVisible();
+  await expect(member.getByText('分支编辑权限已撤销', { exact: true })).toBeVisible();
   await expect(editor(member)).toHaveCount(0);
   await expect(member.getByRole('button', { name: '+ 新增', exact: true })).toHaveCount(0);
   expect(traffic.calls().length).toBeGreaterThan(granted.length);

@@ -50,7 +50,7 @@ function setting(env: Readonly<Record<string, string | undefined>>, key: keyof t
 export function auditArchivePolicy(env: Readonly<Record<string, string | undefined>>): AuditArchivePolicy {
   const afterDays = setting(env, 'afterDays');
   const keepLatest = setting(env, 'keepLatest');
-  demand(afterDays !== null || keepLatest !== null, 'configuration', '审计归档策略至少要按天数或按条数之一', {
+  demand(afterDays !== null || keepLatest !== null, 'configuration', '审计归档规则至少要按天数或按条数之一', {
     variables: [variables.afterDays, variables.keepLatest]
   });
   return { afterDays, keepLatest, batch: setting(env, 'batch') ?? defaultArchiveBatch };

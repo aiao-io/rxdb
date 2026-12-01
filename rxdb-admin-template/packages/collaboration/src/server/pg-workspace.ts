@@ -578,7 +578,7 @@ export class PgWorkspaceWriter {
   /** 推进任务引用：按期望的旧头比较交换，失败时给出与「任务已分叉」相同的冲突错误和远端头。 */
   private async advanceTask(taskId: string, move: HeadMove): Promise<void> {
     const current = await advance(this.client, this.scope, taskRef(taskId), move);
-    demand(current === undefined, 'diverged', '任务已分叉，请另存为新任务', { remoteHead: current ?? null });
+    demand(current === undefined, 'diverged', '此分支已分叉，请另存为新分支', { remoteHead: current ?? null });
   }
   /**
    * 推进共享引用并同步公开的共享头投影；比较交换失败时给出「版本已变化」。

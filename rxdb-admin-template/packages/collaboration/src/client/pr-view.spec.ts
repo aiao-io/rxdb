@@ -204,7 +204,7 @@ describe('三方合并预览的冲突处理', () => {
       ...setupValue,
       choice: control<HTMLSelectElement>('select[aria-label="冲突处理"]'),
       custom: control<HTMLInputElement>('input[aria-label="自定义结果（JSON 值）"]'),
-      submit: setupValue.buttons(root, '生成合并候选并检查')[0]
+      submit: setupValue.buttons(root, '生成合并预览并检查')[0]
     };
   }
   it('未处理的冲突不产生选择；采用来源与自定义值按所选方式提交', async () => {
@@ -248,14 +248,14 @@ describe('合并预览等内容加载完成再显示', () => {
     expect(requested).toEqual(expect.arrayContaining(['commit:base', 'commit:source', 'shared']));
     expect(root.querySelector('[data-loading]')).not.toBeNull();
     expect(root.textContent).toContain('正在加载…');
-    expect(buttons(root, '生成合并候选并检查')).toHaveLength(0);
+    expect(buttons(root, '生成合并预览并检查')).toHaveLength(0);
     store.commits['base'] = commit('base', 'root', 'Base');
     store.commits['source'] = commit('source', 'base', 'Source');
     root = draw();
-    expect(buttons(root, '生成合并候选并检查')).toHaveLength(0);
+    expect(buttons(root, '生成合并预览并检查')).toHaveLength(0);
     store.shared = records('Target');
     root = draw();
-    expect(buttons(root, '生成合并候选并检查')).toHaveLength(1);
+    expect(buttons(root, '生成合并预览并检查')).toHaveLength(1);
     expect(root.querySelector('select[aria-label="冲突处理"]')).not.toBeNull();
   });
   it('尚无最终候选时，来源提交变化先显示占位，两个提交都加载后才画出差异表', () => {
@@ -265,7 +265,7 @@ describe('合并预览等内容加载完成再显示', () => {
     store.commits['source'] = commit('source', 'base', 'Source');
     store.shared = records('Target');
     const root = draw();
-    expect(root.textContent).toContain('来源提交变化（尚未形成最终候选）');
+    expect(root.textContent).toContain('来源版本的改动（尚未形成最终合并预览）');
     expect(root.querySelectorAll('table')).toHaveLength(1);
     expect(root.querySelector('table')?.textContent).toContain('Source');
   });
@@ -290,7 +290,7 @@ describe('提交历史按展开按需渲染', () => {
     expect(item.dataset['commitId']).toBe('source');
     expect(item.querySelector('summary')?.textContent).toContain('u1@example.test');
     expect(item.querySelector('summary code')?.textContent).toBe('source');
-    expect(item.textContent).toContain('父提交：base');
+    expect(item.textContent).toContain('父版本：base');
     expect(item.querySelector('table')).toBeNull();
     expect(item.querySelector('[data-loading]')).toBeNull();
     expect(requested.filter(entry => entry.startsWith('commit:'))).toEqual([]);
@@ -354,7 +354,7 @@ describe('提交历史按展开按需渲染', () => {
     view.tab = 'commits';
     store.history = { ...store.history!, hasEarlier: true };
     const root = draw();
-    const [load] = buttons(root, '加载更早的提交');
+    const [load] = buttons(root, '加载更早的版本');
     expect(load).toBeDefined();
     expect(load.previousElementSibling?.lastElementChild).toBe(details(root, 'source-commit:source'));
     expect(load.nextElementSibling).toBe(details(root, 'candidate-history:pr'));
@@ -362,7 +362,7 @@ describe('提交历史按展开按需渲染', () => {
     await flush();
     expect(calls).toEqual(['earlier-commits:{"prId":"pr"}']);
     store.history = { ...store.history!, hasEarlier: false };
-    expect(buttons(draw(), '加载更早的提交')).toHaveLength(0);
+    expect(buttons(draw(), '加载更早的版本')).toHaveLength(0);
   });
   it('历史候选折叠时不生成子项；展开后每个候选按各自的展开状态加载内容', () => {
     const { draw, view, open, requested, store, loadAll } = setup({ candidate: true });
@@ -390,9 +390,9 @@ describe('最终候选与讨论的按需内容', () => {
   it('候选的摘要信息与合并按钮立即显示；差异表与记录导航等内容加载后才出现', () => {
     const { draw, store, buttons, requested } = setup({ candidate: true });
     let root = draw();
-    expect(root.textContent).toContain('候选 cand · 策略 v1 · 当前版本');
+    expect(root.textContent).toContain('合并预览 cand · 主干保护修订号 1 · 当前版本');
     expect(root.textContent).toContain('未解决冲突：0 · 检查错误：0');
-    expect(buttons(root, '合并到共享数据')).toHaveLength(1);
+    expect(buttons(root, '合并到主干')).toHaveLength(1);
     expect(requested).toEqual(expect.arrayContaining(['candidate:cand', 'commit:target']));
     expect(content(root).querySelector('[data-loading]')).not.toBeNull();
     expect(picker(root)).toBeNull();
@@ -430,7 +430,7 @@ describe('最终候选与讨论的按需内容', () => {
     root = draw();
     expect(content(root).querySelector('[data-loading]')).toBeNull();
     expect(picker(root)).not.toBeNull();
-    expect(buttons(root, '合并到共享数据')).toHaveLength(1);
+    expect(buttons(root, '合并到主干')).toHaveLength(1);
   });
   it('「查看最终完整数据」只在展开后渲染记录表', () => {
     const { draw, open, store, loadAll } = setup({ candidate: true });
@@ -475,7 +475,7 @@ describe('PR 详情按 PR 读取（ADMIN-US-219）', () => {
       view.tab = tab;
       const root = draw();
       expect(root.querySelector('#pr-panel [data-loading]'), tab).not.toBeNull();
-      expect(buttons(root, '批准当前候选'), tab).toHaveLength(0);
+      expect(buttons(root, '批准当前合并预览'), tab).toHaveLength(0);
       expect(buttons(root, '发表评论'), tab).toHaveLength(0);
     }
     expect(requested.filter(entry => entry.startsWith('candidate:') || entry.startsWith('commit:'))).toEqual([]);
@@ -483,11 +483,11 @@ describe('PR 详情按 PR 读取（ADMIN-US-219）', () => {
   });
   it('团队页窗口之外还有更早的 PR 时提供加载入口', async () => {
     const { draw, buttons, calls, view } = setup();
-    expect(buttons(draw(), '加载更早的 PR')).toHaveLength(0);
+    expect(buttons(draw(), '加载更早的变更请求')).toHaveLength(0);
     const snapshot = (view as unknown as { controller: { snapshot: { earlier: { prs: boolean } } } }).controller
       .snapshot;
     snapshot.earlier.prs = true;
-    const [load] = buttons(draw(), '加载更早的 PR');
+    const [load] = buttons(draw(), '加载更早的变更请求');
     load.click();
     await flush();
     expect(calls).toContain('earlier-prs');
@@ -500,23 +500,23 @@ describe('PR 列表、创建与审核区', () => {
     const snapshot = (view as unknown as { controller: { snapshot: { prs: object[] } } }).controller.snapshot;
     snapshot.prs.push({ ...(snapshot.prs[0] as object), id: 'later', title: 'Later', status: 'draft' });
     const items = [...draw().querySelectorAll('ul.menu button')];
-    expect(items.map(node => node.textContent)).toEqual(['Later · 草稿', 'Rename · 待审核']);
+    expect(items.map(node => node.textContent)).toEqual(['Later · 未送审', 'Rename · 待审核']);
     expect(items.map(node => node.getAttribute('aria-current'))).toEqual([null, 'true']);
   });
   it('没有选中的 PR 时右侧提示先选一个', () => {
     const { draw, view } = setup();
     view.selected = null;
-    expect(draw().textContent).toContain('选择一个数据 PR 查看详情');
+    expect(draw().textContent).toContain('选择一条变更请求查看详情');
   });
   it('创建 PR 对话框：按填写的标题、说明与目标分支建 PR，成功后关闭对话框并选中新 PR', async () => {
     const { view, run } = setup();
     const created = vi.fn();
     view.openCreate({ id: 't', name: 'Task', remoteHead: 'source' }, created);
     const dialog = document.querySelector('dialog')!;
-    expect(dialog.querySelector<HTMLInputElement>('input[aria-label="PR 标题"]')!.value).toBe('Task');
-    dialog.querySelector<HTMLTextAreaElement>('textarea[aria-label="PR 说明"]')!.value = 'Why';
+    expect(dialog.querySelector<HTMLInputElement>('input[aria-label="变更请求标题"]')!.value).toBe('Task');
+    dialog.querySelector<HTMLTextAreaElement>('textarea[aria-label="变更请求说明"]')!.value = 'Why';
     expect(dialog.querySelector<HTMLSelectElement>('select[aria-label="目标分支"]')!.value).toBe('shared');
-    [...dialog.querySelectorAll('button')].find(node => node.textContent === '创建 PR')!.click();
+    [...dialog.querySelectorAll('button')].find(node => node.textContent === '创建变更请求')!.click();
     await vi.waitFor(() => expect(created).toHaveBeenCalledTimes(1));
     const command = run.mock.calls[0][0] as { id: string };
     expect(command).toMatchObject({ type: 'pr', title: 'Task', description: 'Why', target: 'shared', taskId: 't' });
@@ -526,14 +526,14 @@ describe('PR 列表、创建与审核区', () => {
   });
   it('创建 PR 失败时对话框不关，原因显示在对话框里，同时交给统一的报错路径', async () => {
     const { view, run, failures } = setup();
-    run.mockRejectedValueOnce(new Error('先同步任务变更再创建 PR'));
+    run.mockRejectedValueOnce(new Error('先推送分支的修改再创建变更请求'));
     const created = vi.fn();
     view.openCreate({ id: 't', name: 'Task', remoteHead: 'source' }, created);
     const dialog = document.querySelector('dialog')!;
-    [...dialog.querySelectorAll('button')].find(node => node.textContent === '创建 PR')!.click();
+    [...dialog.querySelectorAll('button')].find(node => node.textContent === '创建变更请求')!.click();
     await vi.waitFor(() => expect(failures).toHaveLength(1));
     expect(dialog.isConnected).toBe(true);
-    expect(dialog.querySelector('[role="status"]')?.textContent).toContain('先同步任务变更再创建 PR');
+    expect(dialog.querySelector('[role="status"]')?.textContent).toContain('先推送分支的修改再创建变更请求');
     expect(created).not.toHaveBeenCalled();
   });
   it('审核区的阻塞意见显示审核者的邮箱；阶段进度逐项列出', () => {
@@ -553,7 +553,7 @@ describe('PR 列表、创建与审核区', () => {
       } as unknown as PullRequestDetail['governance']
     };
     const root = draw();
-    expect(root.textContent).toContain('要求修改：r1@example.test — 请先确认采购范围');
+    expect(root.textContent).toContain('退回修改：r1@example.test — 请先确认采购范围');
     expect(root.textContent).toContain('审核：0/1 待批准');
   });
   it('评论显示作者邮箱与正文；自己的评论可以展开编辑', () => {

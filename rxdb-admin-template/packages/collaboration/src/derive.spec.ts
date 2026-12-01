@@ -26,7 +26,7 @@ describe('任务提交的血缘还原', () => {
   });
   it('真正的环才报提交图不能包含环；要还原的提交本身不存在报 not_found', () => {
     expect(() => lineageOf([row('a', 'b'), row('b', 'a')], 'a')).toThrow(
-      expect.objectContaining({ code: 'ancestry', message: '提交图不能包含环' })
+      expect.objectContaining({ code: 'ancestry', message: '版本图不能包含环' })
     );
     expect(() => lineageOf([row('a', null)], 'missing')).toThrow(expect.objectContaining({ code: 'not_found' }));
   });

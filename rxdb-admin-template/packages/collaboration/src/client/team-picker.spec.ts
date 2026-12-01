@@ -45,10 +45,10 @@ function setup(state: Partial<CollaborationController> = {}) {
   return { view, actions, button };
 }
 
-describe('选择团队', () => {
+describe('选择空间', () => {
   it('每个可访问的团队一张卡片（可访问名称就是团队名），点击进入该团队', async () => {
     const { view, actions, button } = setup();
-    expect(view.querySelector('h2')?.textContent).toBe('选择团队');
+    expect(view.querySelector('h2')?.textContent).toBe('选择空间');
     button(view, '团队乙').click();
     await vi.waitFor(() => expect(actions.selectWorkspace).toHaveBeenCalledWith(workspaces[1]));
   });

@@ -60,7 +60,7 @@ export function schemaCommand(
   const schema = schemaGuards(state, user, command);
   const records = preloaded(run.facts.records, 'shared records');
   const found = violations(schema, records);
-  demand(!found.length, 'checks', '共享数据不符合新的数据模式', {
+  demand(!found.length, 'checks', '主干数据不符合新的数据模式', {
     checks: found.slice(0, reportedViolations),
     total: found.length
   });

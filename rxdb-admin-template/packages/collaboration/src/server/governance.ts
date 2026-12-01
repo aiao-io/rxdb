@@ -33,7 +33,7 @@ export function currentCandidate(state: Workspace, pr: PullRequest, id: string):
       candidate.policyVersion === state.policy.version &&
       candidate.schemaVersion === state.schemaVersion,
     'stale',
-    '候选已过期，请重新预览、检查和审核'
+    '合并预览已过期，请重新预览、检查和审核'
   );
   return candidate;
 }
@@ -149,7 +149,7 @@ function candidateGuards(state: Workspace, user: Identity, command: Extract<Comm
   managePr(state, user, pr);
   expected(pr.revision, command.expectedRevision);
   const task = taskFor(state, pr.taskId);
-  demand(task.head !== task.base, 'empty', '任务没有已同步提交');
+  demand(task.head !== task.base, 'empty', '分支没有已推送的版本');
   return { pr, task, source: task.head };
 }
 /** 已解决的必须处理线程所锚定的记录，按它们当时对应的候选归并；新候选里这些记录变化了线程才会重新打开。 */
@@ -187,7 +187,7 @@ function makeCandidate(
   // 只存最终结果相对目标版本 T 的字段级变更；整份记录在读取时由 T 加变更推导。
   // 合并提交的单元就是这些变更，与客户端上传的提交同受单个提交的变更数上限，超限的合并提交别的设备无法按同一规则导入
   const changes = diffRecords(inputs.target, merged.records, namespaceOf(state.schema));
-  demand(changes.length <= maxChanges, 'limit', '单个提交最多包含 10000 项变更');
+  demand(changes.length <= maxChanges, 'limit', '单个版本最多包含 10000 项变更');
   const id = env.id();
   state.candidates[id] = {
     id,
@@ -237,11 +237,11 @@ function mergeInputs(facts: Facts): MergeInputs {
 function review(state: Workspace, user: Identity, command: Extract<Command, { type: 'review' }>, env: Environment) {
   const member = authorize(state, user, 'review');
   const pr = openPr(state, command.prId);
-  demand(pr.status === 'review', 'state', '先请求审核');
+  demand(pr.status === 'review', 'state', '先送审');
   const source = taskFor(state, pr.taskId).head;
   expected(source, command.expectedSource);
   expected(reviewRevision(state, pr.id, user.id), command.expectedRevision);
-  demand(pr.authorId !== user.id, 'forbidden', '不能审核自己的 PR');
+  demand(pr.authorId !== user.id, 'forbidden', '不能审核自己的变更请求');
   const assigned = state.policy.stages.find(stage => stage.id === command.stageId);
   demand(
     state.policy.stages.length === 0 ||
@@ -252,7 +252,7 @@ function review(state: Workspace, user: Identity, command: Extract<Command, { ty
   if (command.decision === 'approve') assertStage(state, pr, command, user);
   else {
     if (command.candidateId) currentCandidate(state, pr, command.candidateId);
-    demand(command.reason.trim(), 'invalid', '要求修改必须填写原因');
+    demand(command.reason.trim(), 'invalid', '退回修改必须填写原因');
   }
   const entry: Review = {
     id: env.id(),
@@ -276,7 +276,7 @@ function assertStage(
   command: Extract<Command, { type: 'review' }>,
   user: Identity
 ): void {
-  demand(command.candidateId, 'candidate', '尚未生成最终候选，检查未通过');
+  demand(command.candidateId, 'candidate', '尚未生成最终合并预览，检查未通过');
   const candidate = checkedCandidate(state, pr, command.candidateId);
   if (state.policy.stages.length === 0) {
     demand(command.stageId === 'review', 'forbidden', '没有此审批阶段的权限');
@@ -295,11 +295,11 @@ function assertStage(
 function mergeGuards(state: Workspace, user: Identity, command: Extract<Command, { type: 'merge' }>) {
   authorize(state, user, 'merge');
   const pr = prFor(state, command.prId);
-  demand(pr.status === 'review', 'state', 'PR 不在可合并状态');
+  demand(pr.status === 'review', 'state', '变更请求不在可合并状态');
   const candidate = checkedCandidate(state, pr, command.candidateId);
   expected(candidate.source, command.expectedSource);
   expected(candidate.target, command.expectedTarget);
-  demand(!blockers(state, pr.id).length, 'review', '存在未解除的要求修改');
+  demand(!blockers(state, pr.id).length, 'review', '存在未解除的退回修改');
   demand(
     !Object.values(state.threads).some(t => t.prId === pr.id && t.required && !t.resolved),
     'thread',
@@ -309,7 +309,7 @@ function mergeGuards(state: Workspace, user: Identity, command: Extract<Command,
   demand(
     stages.every(stage => stage.complete),
     'approval',
-    '缺少当前候选的有效批准',
+    '缺少当前合并预览的有效批准',
     { stages }
   );
   return { pr, candidate };
@@ -332,7 +332,7 @@ function mergeCommit(
   head: string,
   env: Environment
 ) {
-  demand(candidate.source !== state.head, 'empty', '任务没有已同步提交');
+  demand(candidate.source !== state.head, 'empty', '分支没有已推送的版本');
   return withFingerprint({
     commitId: head,
     parentIds: [state.head, candidate.source],
@@ -367,7 +367,7 @@ function merge(
       !resultChecks(state.schema, inputs, result.records, run.checks).length &&
       canonical(result.records) === canonical(final),
     'checks',
-    '候选内容与重新检查的结果不一致'
+    '合并预览与重新检查的结果不一致'
   );
   const head = env.id();
   const changedIds = [...new Set(candidate.changes.map(change => change.entityId))];

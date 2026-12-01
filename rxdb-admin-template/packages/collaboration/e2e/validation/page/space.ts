@@ -125,7 +125,7 @@ export class Trunk {
 
   /** 根与一个插入全部种子记录的版本：`categories` 个分类，其余是资产，共 `total` 条。 */
   seed(total: number, categories = 10): CommitExchangeRecord[] {
-    const root = exchangeRecord(crypto.randomUUID(), null, null, '共享分支起点', {}, {});
+    const root = exchangeRecord(crypto.randomUUID(), null, null, '主干起点', {}, {});
     const now = new Date().toISOString();
     const system = { createdAt: now, updatedAt: now, createdBy: this.authorId, updatedBy: this.authorId };
     const next: Records = {};

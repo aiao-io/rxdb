@@ -31,12 +31,12 @@ export function tasksPanel(
   importAnonymous?: () => Promise<void>
 ): HTMLElement {
   const data = controller.snapshot!;
-  const panel = section('我的任务', {
+  const panel = section('我的分支', {
     icon: 'git-branch',
     description: '任务是共享数据的分支，审核合并后才进入共享数据'
   });
-  const name = input('任务名称', '', 'text', { placeholder: '例如：采购电脑' });
-  const create = button('新建任务', () => perform(() => controller.createTask(name.control.value)), false, {
+  const name = input('分支名称', '', 'text', { placeholder: '例如：采购电脑' });
+  const create = button('新建分支', () => perform(() => controller.createTask(name.control.value)), false, {
     tone: 'primary',
     icon: 'plus'
   });
@@ -52,7 +52,7 @@ export function tasksPanel(
       const current = controller.task?.context.taskId === task.id;
       const node = element('button', '', current ? 'menu-active' : '');
       node.type = 'button';
-      node.setAttribute('aria-label', tx('打开任务：{v0}', { v0: task.name }));
+      node.setAttribute('aria-label', tx('打开分支：{v0}', { v0: task.name }));
       if (current) node.setAttribute('aria-current', 'true');
       node.append(icon('git-branch'), element('span', task.name, 'min-w-0 flex-1 truncate', true));
       node.addEventListener('click', () => void perform(() => controller.openTask(task.id)));
@@ -157,7 +157,7 @@ export async function importPreview(
   }
   if (count > importLimit)
     box.append(
-      alert(tx('本机记录超过单个提交的上限（{v0} 条），请先在本机工作台分批整理后再导入', { v0: importLimit }), 'error')
+      alert(tx('本机记录超过单个版本的上限（{v0} 条），请先在本机工作台分批整理后再导入', { v0: importLimit }), 'error')
     );
   const table = element('div', '', 'max-h-80 overflow-auto rounded-box border border-base-300');
   table.append(readOnlyRecords(records, schema));

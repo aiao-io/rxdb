@@ -22,7 +22,7 @@ import { schemaCommand, schemaPlan } from './schemas.js';
 import { taskCommand, taskPlan } from './tasks.js';
 
 /** 共享分支根的提交消息：平台要求系统根节点的消息非空，界面不列出根。 */
-export const rootMessage = '共享分支起点';
+export const rootMessage = '主干起点';
 /**
  * 共享分支的根：平台交换记录的 `baseline` 种类——没有父、没有作者、没有单元，消息非空，内容指纹由平台函数计算。
  * 初始化时写下一次，此后不变；任务都从真实提交分叉，每次合并因此都有两个父，第二台设备第一次导入共享分支时链就从它开始。
@@ -57,7 +57,7 @@ export function bootstrap(
   env: Environment
 ): { state: Workspace; root: Commit } {
   demand(input.admin.verified, 'forbidden', '初始管理员必须有已验证邮箱');
-  demand(!input.teamId.includes(':') && !input.appId.includes(':'), 'invalid', '团队与应用标识不能包含冒号');
+  demand(!input.teamId.includes(':') && !input.appId.includes(':'), 'invalid', '空间与应用标识不能包含冒号');
   const schema = parseSchemaManifest(input.schema);
   const root = rootCommit(env);
   const state: Workspace = {

@@ -45,7 +45,7 @@ import { tx } from './translate.js';
 
 /** PR 状态在界面上的写法：文字、徽标颜色与图标。 */
 export const prStatus: Record<PullRequest['status'], { label: string; tone: BadgeTone; icon: IconName }> = {
-  draft: { label: '草稿', tone: 'ghost', icon: 'git-pull-request-draft' },
+  draft: { label: '未送审', tone: 'ghost', icon: 'git-pull-request-draft' },
   review: { label: '待审核', tone: 'primary', icon: 'git-pull-request' },
   closed: { label: '已关闭', tone: 'neutral', icon: 'git-pull-request-closed' },
   merged: { label: '已合并', tone: 'success', icon: 'git-merge' }
@@ -54,13 +54,13 @@ export const prStatus: Record<PullRequest['status'], { label: string; tone: Badg
 type DetailTab = 'discussion' | 'commits' | 'changes' | 'checks';
 /** PR 的状态操作：请求审核、重开为草稿与关闭。 */
 const stateActions = {
-  review: { label: '请求审核', icon: 'send' },
-  draft: { label: '重开为草稿', icon: 'git-pull-request-draft' },
-  closed: { label: '关闭 PR', icon: 'git-pull-request-closed' }
+  review: { label: '送审', icon: 'send' },
+  draft: { label: '重开为未送审', icon: 'git-pull-request-draft' },
+  closed: { label: '关闭变更请求', icon: 'git-pull-request-closed' }
 } as const satisfies Record<string, { label: string; icon: IconName }>;
 const tabLabels: Record<DetailTab, string> = {
   discussion: '讨论',
-  commits: '提交',
+  commits: '版本',
   changes: '数据变更',
   checks: '检查'
 };
@@ -110,8 +110,8 @@ export class PullRequestView {
         this.detail(pr)
       : emptyState(
           'git-pull-request',
-          '选择一个数据 PR 查看详情',
-          '任务同步之后，在任务栏点「创建 PR…」发起；审核通过并通过检查后合并进共享数据。'
+          '选择一条变更请求查看详情',
+          '分支推送之后，在分支状态条点「创建变更请求…」发起；审核通过并通过检查后合并进主干。'
         )
     );
     return layout;
@@ -124,15 +124,15 @@ export class PullRequestView {
   }
   /** 打开「创建 PR」对话框：来源是任务的远端版本；创建后选中新 PR。 */
   openCreate(task: { id: string; name: string; remoteHead: string }, created: (id: string) => void): void {
-    const { dialog, box, close } = modal('创建数据 PR', {
+    const { dialog, box, close } = modal('新建变更请求', {
       icon: 'git-pull-request',
-      description: tx('审核来源为远端版本 {v0}；本机未保存、未提交或排队内容不会自动纳入。', {
+      description: tx('审核来源为云端版本 {v0}；本机未保存或未推送的修改不会纳入。', {
         v0: shortId(task.remoteHead)
       })
     });
-    const title = input('PR 标题', task.name, 'text', { size: 'md' });
-    const description = textarea('PR 说明', '', { placeholder: '说明这次改了什么、为什么改' });
-    const target = select('目标分支', [{ value: 'shared', label: tx('团队共享分支') }], 'shared', 'md');
+    const title = input('变更请求标题', task.name, 'text', { size: 'md' });
+    const description = textarea('变更请求说明', '', { placeholder: '说明这次改了什么、为什么改' });
+    const target = select('目标分支', [{ value: 'shared', label: tx('空间主干') }], 'shared', 'md');
     // 失败时对话框不关，原因同时显示在对话框里（页面上的提示被模态层挡住）
     const failure = element('div', '', 'empty:hidden');
     box.append(
@@ -143,7 +143,7 @@ export class PullRequestView {
       modalActions(
         button('取消', close, false, { tone: 'ghost' }),
         button(
-          '创建 PR',
+          '创建变更请求',
           () =>
             this.perform(async () => {
               const id = crypto.randomUUID();
@@ -178,10 +178,14 @@ export class PullRequestView {
   }
   private list(): HTMLElement {
     const data = this.controller.snapshot!;
-    const view = section('数据 PR', { icon: 'git-pull-request', description: '任务同步后发起，审核并通过检查后合并' });
+    const view = section('变更请求', { icon: 'git-pull-request', description: '分支推送后发起，审核并通过检查后合并' });
     if (!data.prs.length)
       view.append(
-        element('p', '还没有数据 PR：任务同步之后，在任务栏点「创建 PR…」发起', 'text-sm text-base-content/70')
+        element(
+          'p',
+          '还没有变更请求：分支推送之后，在分支状态条点「创建变更请求…」发起',
+          'text-sm text-base-content/70'
+        )
       );
     const list = element('ul', '', 'menu w-full gap-1 p-0');
     for (const pr of [...data.prs].reverse()) {
@@ -208,7 +212,7 @@ export class PullRequestView {
     view.append(list);
     if (data.earlier.prs)
       view.append(
-        button('加载更早的 PR', () => this.perform(() => this.controller.loadEarlierPrs()), false, {
+        button('加载更早的变更请求', () => this.perform(() => this.controller.loadEarlierPrs()), false, {
           tone: 'ghost',
           size: 'xs'
         })
@@ -222,7 +226,7 @@ export class PullRequestView {
     const tabs = element('div', '', 'border-b border-base-300 px-2 pt-1');
     tabs.append(
       tabList(
-        'PR 详情',
+        '变更请求详情',
         'pr',
         (Object.keys(tabLabels) as DetailTab[]).map(id => ({ id, label: tabLabels[id], icon: tabIcons[id] })),
         this.tab,
@@ -264,10 +268,10 @@ export class PullRequestView {
       line,
       element(
         'p',
-        tx('{v0} 发起 · 修订 {v1} · 目标：{v2} · 来源任务：{v3}', {
+        tx('{v0} 发起 · 修订 {v1} · 目标：{v2} · 来源分支：{v3}', {
           v0: this.who(pr.authorId),
           v1: pr.revision,
-          v2: tx('团队共享分支'),
+          v2: tx('空间主干'),
           v3: task?.name ?? shortId(pr.taskId)
         }),
         'text-sm text-base-content/70 break-words',
@@ -312,7 +316,7 @@ export class PullRequestView {
       const task = this.controller.snapshot!.tasks.find(value => value.id === pr.taskId)!;
       const group = element('div', '', 'space-y-2');
       group.append(
-        element('h4', '来源提交变化（尚未形成最终候选）', 'text-sm font-semibold'),
+        element('h4', '来源版本的改动（尚未形成最终合并预览）', 'text-sm font-semibold'),
         this.sourceChanges(task)
       );
       parts.push(group);
@@ -323,14 +327,16 @@ export class PullRequestView {
   }
   /** 「检查」页签：最终候选的完整性与唯一性检查结果；还没有候选时说明检查尚未通过。 */
   private checks(pr: PullRequest, detail: PullRequestDetail): HTMLElement[] {
-    if (!pr.candidateId) return [alert('尚未生成最终候选，检查未通过', 'warning')];
+    if (!pr.candidateId) return [alert('尚未生成最终合并预览，检查未通过', 'warning')];
     const candidate = detail.candidates[pr.candidateId];
     const parts: HTMLElement[] = [];
     if (!candidate.checks.length && !candidate.conflicts.length) parts.push(alert('检查全部通过', 'success'));
     if (candidate.conflicts.length)
       parts.push(
         alert(
-          tx('有 {v0} 处冲突尚未处理：在「数据变更」里选择处理方式后重新生成候选', { v0: candidate.conflicts.length }),
+          tx('有 {v0} 处冲突尚未处理：在「数据变更」里选择处理方式后重新生成合并预览', {
+            v0: candidate.conflicts.length
+          }),
           'error'
         )
       );
@@ -356,7 +362,7 @@ export class PullRequestView {
   /** 「提交」页签：按 PR 分页读取来源任务在起点之后的提交，从新到旧列出，末尾可加载更早的提交；之后是历史候选。 */
   private commits(pr: PullRequest, detail: PullRequestDetail) {
     const view = element('div', '', 'space-y-3');
-    view.append(element('h4', '提交历史', 'text-sm font-semibold'));
+    view.append(element('h4', '版本历史', 'text-sm font-semibold'));
     const branch = { prId: pr.id };
     const history = this.controller.commitHistory(branch);
     if (!history) view.append(loading());
@@ -381,7 +387,7 @@ export class PullRequestView {
       body.append(
         element(
           'p',
-          tx('父提交：{v0}', { v0: this.versionText(commit.parentIds[0]) }),
+          tx('父版本：{v0}', { v0: this.versionText(commit.parentIds[0]) }),
           'text-xs text-base-content/70',
           true
         )
@@ -393,7 +399,7 @@ export class PullRequestView {
     view.append(list);
     if (history?.hasEarlier)
       view.append(
-        button('加载更早的提交', () => this.perform(() => this.controller.loadEarlierCommits(branch)), false, {
+        button('加载更早的版本', () => this.perform(() => this.controller.loadEarlierCommits(branch)), false, {
           tone: 'ghost',
           size: 'xs'
         })
@@ -411,7 +417,7 @@ export class PullRequestView {
     );
     summary.append(
       icon('chevron-down', 'size-4 -rotate-90 transition group-open/candidates:rotate-0'),
-      element('span', '历史候选与审核')
+      element('span', '历史合并预览与审核')
     );
     history.append(summary);
     if (!open) return history;
@@ -500,7 +506,7 @@ export class PullRequestView {
     const view = section('三方合并预览', {
       icon: 'git-compare',
       level: 3,
-      description: '按共同起点、来源与目标三个版本预览合并结果；有冲突时逐项选择处理方式，再生成合并候选并检查'
+      description: '按共同起点、来源与目标三个版本预览合并结果；有冲突时逐项选择处理方式，再生成合并预览并检查'
     });
     view.classList.replace('bg-base-100', 'bg-base-200/40');
     const data = this.controller.snapshot!;
@@ -529,7 +535,7 @@ export class PullRequestView {
       )
     );
     view.append(versions);
-    if (!preview.conflicts.length) view.append(alert('没有冲突：可以直接生成合并候选', 'success'));
+    if (!preview.conflicts.length) view.append(alert('没有冲突：可以直接生成合并预览', 'success'));
     for (const conflict of preview.conflicts) {
       const field = element('article', '', 'space-y-3 rounded-box border border-warning/60 bg-base-100 p-3');
       field.append(
@@ -582,7 +588,7 @@ export class PullRequestView {
     }
     view.append(
       button(
-        '生成合并候选并检查',
+        '生成合并预览并检查',
         () =>
           // 选择在 perform 内才读取：非法的自定义值会走统一的报错路径，而不是在点击回调里静默抛出
           this.runLazily(() => ({
@@ -602,7 +608,7 @@ export class PullRequestView {
     const candidate = detail.candidates[pr.candidateId!];
     const view = element('div', '', 'space-y-3');
     view.dataset['candidate'] = candidate.id;
-    view.append(element('h4', tx('最终合并候选 {v0}', { v0: shortId(candidate.id) }), 'text-sm font-semibold', true));
+    view.append(element('h4', tx('最终合并预览 {v0}', { v0: shortId(candidate.id) }), 'text-sm font-semibold', true));
     const content = this.controller.candidateContent(candidate.id);
     const target = this.recordsAt(candidate.target);
     const schema = this.controller.schema();
@@ -690,7 +696,7 @@ export class PullRequestView {
       checklist.append(
         item(
           current ? 'ok' : 'bad',
-          tx('候选 {v0} · 策略 v{v1} · {v2}', {
+          tx('合并预览 {v0} · 主干保护修订号 {v1} · {v2}', {
             v0: shortId(candidate.id),
             v1: candidate.policyVersion,
             v2: current ? tx('当前版本') : tx('已过期，必须重新生成并审核')
@@ -701,9 +707,9 @@ export class PullRequestView {
           tx('未解决冲突：{v0} · 检查错误：{v1}', { v0: candidate.conflicts.length, v1: candidate.checks.length })
         )
       );
-    } else checklist.append(item('pending', tx('尚未生成最终候选')));
+    } else checklist.append(item('pending', tx('尚未生成最终合并预览')));
     const governance = detail.governance;
-    if (!governance.stages.length) checklist.append(item('ok', tx('免审批：仍要通过检查，且没有冲突与阻塞意见')));
+    if (!governance.stages.length) checklist.append(item('ok', tx('没有审批阶段：仍要通过检查，且没有冲突与阻塞意见')));
     governance.stages.forEach(stage =>
       checklist.append(
         item(
@@ -725,7 +731,7 @@ export class PullRequestView {
       entry.append(
         element(
           'p',
-          tx('要求修改：{v0} — {v1}', { v0: this.who(blocker.reviewerId), v1: blocker.reason }),
+          tx('退回修改：{v0} — {v1}', { v0: this.who(blocker.reviewerId), v1: blocker.reason }),
           'text-sm break-words',
           true
         )
@@ -757,7 +763,7 @@ export class PullRequestView {
     if (candidate && this.has('merge') && pr.status === 'review')
       view.append(
         button(
-          '合并到共享数据',
+          '合并到主干',
           () =>
             this.run({
               type: 'merge',
@@ -802,12 +808,12 @@ export class PullRequestView {
     actions.append(
       stage.wrapper,
       button(
-        '批准当前候选',
+        '批准当前合并预览',
         () => review('approve'),
         !current || !!candidate?.checks.length || !!candidate?.conflicts.length || noStage,
         { tone: 'success', icon: 'check' }
       ),
-      button('要求修改', () => review('request_changes'), noStage, { tone: 'warning', icon: 'circle-alert' })
+      button('退回修改', () => review('request_changes'), noStage, { tone: 'warning', icon: 'circle-alert' })
     );
     return actions;
   }
@@ -1000,8 +1006,8 @@ export class PullRequestView {
     if (!this.has('comment') || ['closed', 'merged'].includes(pr.status)) return view;
     const form = section('发表评论', { icon: 'message-square', level: 3 });
     form.classList.replace('bg-base-100', 'bg-base-200/40');
-    const body = textarea('新评论', '', { placeholder: '对这个 PR、某条记录或某个字段发表意见' });
-    const record = input('记录标识（留空为 PR 讨论）', this.selectedRecord ?? '');
+    const body = textarea('新评论', '', { placeholder: '对这条变更请求、某条记录或某个字段发表意见' });
+    const record = input('记录标识（留空为变更请求讨论）', this.selectedRecord ?? '');
     const field = input('字段名（可选）');
     const required = checkbox('必须处理');
     const mention = select('提及成员', [
@@ -1041,30 +1047,30 @@ export class PullRequestView {
 function reviewLabel(decision: string): string {
   return (
     decision === 'approve' ? '批准'
-    : decision === 'request_changes' ? '要求修改'
+    : decision === 'request_changes' ? '退回修改'
     : decision
   );
 }
 
 /** 审计动作（即命令类型）在界面上的写法；不认识的动作原样显示。 */
 export const auditLabels: Record<string, string> = {
-  bootstrap: '初始化团队',
+  bootstrap: '初始化空间',
   invite: '创建邀请',
   revoke_invite: '撤销邀请',
   accept_invite: '接受邀请',
   member: '更新成员权限',
-  policy: '更新审批策略',
+  policy: '更新主干保护',
   schema: '登记数据模式',
-  task: '新建任务',
-  fork: '另存为新任务',
-  upload: '同步提交',
-  pr: '创建 PR',
-  pr_state: '更改 PR 状态',
+  task: '新建分支',
+  fork: '另存为新分支',
+  upload: '推送版本',
+  pr: '创建变更请求',
+  pr_state: '更改变更请求状态',
   subscribe: '订阅通知',
-  candidate: '生成合并候选',
+  candidate: '生成合并预览',
   review: '审核',
   dismiss: '撤销阻塞意见',
-  merge: '合并到共享数据',
+  merge: '合并到主干',
   thread: '发表评论',
   reply: '回复讨论',
   edit_comment: '编辑评论',

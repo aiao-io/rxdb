@@ -89,14 +89,14 @@ describe('任务视图把已保存未提交、已提交未同步与已同步分�
     expect(view.querySelector<HTMLElement>('[data-task-state]')?.dataset['taskState']).toBe('saved');
     expect(texts()).toContain('本地版本：空 · 远端确认：空 · 待上传提交：0 · 已保存未提交：有');
     expect(texts()).toContain('表单里的输入点「保存」之后才进入任务工作树；同步只提交已保存的改动');
-    expect(buttons('放弃草稿')).toHaveLength(1);
+    expect(buttons('放弃修改')).toHaveLength(1);
   });
   it('工作树干净、远端头之后还有本机提交：已提交未同步，没有可放弃的草稿', () => {
     const { view, texts, buttons } = setup(open({ localHead: 'c1', unpushed: 1 }));
     expect(view.querySelector('[role="status"]')?.textContent).toBe('有已提交未同步的提交（1 个）');
     expect(view.querySelector<HTMLElement>('[data-task-state]')?.dataset['taskState']).toBe('committed');
     expect(texts()).toContain('本地版本：c1 · 远端确认：空 · 待上传提交：1 · 已保存未提交：无');
-    expect(buttons('放弃草稿')).toHaveLength(0);
+    expect(buttons('放弃修改')).toHaveLength(0);
   });
   it('工作树干净、没有未同步提交：已同步', () => {
     const { view } = setup(open({ localHead: 'c1', remoteHead: 'c1' }));
@@ -106,7 +106,7 @@ describe('任务视图把已保存未提交、已提交未同步与已同步分�
   it('来自历史恢复的工作树单独标出，恢复会话期间也能放弃', () => {
     const { texts, buttons } = setup(open({ saved: 1, restoring: true }));
     expect(texts()).toContain('工作树来自历史版本的恢复，同步后形成新的提交');
-    expect(buttons('放弃草稿')).toHaveLength(1);
+    expect(buttons('放弃修改')).toHaveLength(1);
   });
   it('编辑界面里有未保存的输入时另起一行标出，三种状态照常显示：未保存的输入与已保存的工作树分开（AC#5）', () => {
     const { view } = setup(open({ saved: 2 }), { unsaved: true });
@@ -134,22 +134,22 @@ describe('任务视图把已保存未提交、已提交未同步与已同步分�
 describe('任务视图的动作', () => {
   it('同步按当前状态发起；待确认的上传过期时另给「确认同步过期提交」，点击按用户确认同步', async () => {
     const fresh = setup(open({ unpushed: 1, localHead: 'c1' }));
-    expect(fresh.buttons('确认同步过期提交')).toHaveLength(0);
+    expect(fresh.buttons('确认推送过期的版本')).toHaveLength(0);
     fresh.buttons('同步')[0].click();
     await vi.waitFor(() => expect(fresh.controller.sync).toHaveBeenCalledWith());
     const expired = setup(open({ unpushed: 1, localHead: 'c1' }), { expired: true });
-    expired.buttons('确认同步过期提交')[0].click();
+    expired.buttons('确认推送过期的版本')[0].click();
     await vi.waitFor(() => expect(expired.controller.sync).toHaveBeenCalledWith(true));
   });
   it('放弃草稿先确认：取消什么都不做，确认之后才放弃', async () => {
     const { buttons, controller } = setup(open({ saved: 1 }));
-    buttons('放弃草稿')[0].click();
+    buttons('放弃修改')[0].click();
     const dialog = () => document.querySelector('dialog');
     expect(dialog()?.textContent).toContain('列表与表单回到任务上次提交的版本');
     [...dialog()!.querySelectorAll('button')].find(node => node.textContent === '取消')!.click();
     await vi.waitFor(() => expect(dialog()).toBeNull());
     expect(controller.discardDraft).not.toHaveBeenCalled();
-    buttons('放弃草稿')[0].click();
+    buttons('放弃修改')[0].click();
     [...dialog()!.querySelectorAll('button')].find(node => node.textContent === '确认放弃')!.click();
     await vi.waitFor(() => expect(controller.discardDraft).toHaveBeenCalledTimes(1));
   });
@@ -163,27 +163,27 @@ describe('任务视图的动作', () => {
     const name = dialog.querySelector<HTMLInputElement>('input[aria-label="另存任务名称"]')!;
     expect(name.value).toBe('采购（分叉）');
     name.value = '保留本机';
-    [...dialog.querySelectorAll('button')].find(node => node.textContent === '另存为新任务')!.click();
+    [...dialog.querySelectorAll('button')].find(node => node.textContent === '另存为新分支')!.click();
     await vi.waitFor(() => expect(controller.fork).toHaveBeenCalledWith('保留本机'));
     expect(document.querySelector('dialog')).toBeNull();
-    buttons('拉取远端版本')[0].click();
+    buttons('拉取')[0].click();
     await vi.waitFor(() => expect(controller.fetchRemote).toHaveBeenCalledTimes(1));
     expect(setup(open(), { online: false }).buttons('另存为新任务…')[0].disabled).toBe(true);
-    expect(setup(open()).buttons('拉取远端版本')).toHaveLength(0);
+    expect(setup(open()).buttons('拉取')).toHaveLength(0);
   });
   it('挂载方给出创建入口时显示「创建 PR…」；任务已有进行中的 PR 时改为「查看 PR」；都不给时两者都没有', async () => {
     const createPr = vi.fn();
     const showPr = vi.fn();
     const creatable = setup(open(), { pr: { createPr } });
-    expect(creatable.buttons('查看 PR')).toHaveLength(0);
-    creatable.buttons('创建 PR…')[0].click();
+    expect(creatable.buttons('查看变更请求')).toHaveLength(0);
+    creatable.buttons('创建变更请求…')[0].click();
     await vi.waitFor(() => expect(createPr).toHaveBeenCalledTimes(1));
     const existing = setup(open(), { pr: { createPr, showPr, openPr: { id: 'p1', title: '采购' } } });
-    expect(existing.buttons('创建 PR…')).toHaveLength(0);
-    existing.buttons('查看 PR')[0].click();
+    expect(existing.buttons('创建变更请求…')).toHaveLength(0);
+    existing.buttons('查看变更请求')[0].click();
     await vi.waitFor(() => expect(showPr).toHaveBeenCalledWith('p1'));
     const none = setup(open());
-    expect([...none.buttons('创建 PR…'), ...none.buttons('查看 PR')]).toHaveLength(0);
+    expect([...none.buttons('创建变更请求…'), ...none.buttons('查看变更请求')]).toHaveLength(0);
   });
   it('有要同步的内容时「同步」是主按钮，已同步时是普通按钮', () => {
     const tone = (task: TaskView) => setup(task).buttons('同步')[0].classList.contains('btn-primary');
@@ -209,7 +209,7 @@ describe('本机提交历史（ADMIN-US-221 AC#1）', () => {
       ['c1', 'alice']
     ]);
     // 每项：提交消息、作者（显示成员邮箱）、短 ID、第一父（共享分支根显示「空」）与同步状态
-    expect(items[0].textContent).toBe('采购alice@example.testc2父提交：c1待上传');
-    expect(items[1].textContent).toBe('采购alice@example.testc1父提交：空已同步');
+    expect(items[0].textContent).toBe('采购alice@example.testc2父版本：c1待上传');
+    expect(items[1].textContent).toBe('采购alice@example.testc1父版本：空已同步');
   });
 });

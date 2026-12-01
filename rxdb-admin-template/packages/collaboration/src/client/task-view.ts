@@ -152,20 +152,18 @@ function actions(controller: TaskViewController, perform: Perform, pr: TaskPrAct
   // 待确认的上传已超过自动重试期限：同步不会自动重发，用户核对远端版本后在这里确认
   if (controller.uploadExpired())
     bar.append(
-      button('确认同步过期提交', () => perform(() => controller.sync(true)), controller.syncing, {
+      button('确认推送过期的版本', () => perform(() => controller.sync(true)), controller.syncing, {
         tone: 'warning',
         icon: 'triangle-alert'
       })
     );
   if (pr.openPr && pr.showPr) {
     const target = pr.openPr.id;
-    bar.append(button('查看 PR', () => pr.showPr!(target), false, { icon: 'git-pull-request' }));
-  } else if (pr.createPr) bar.append(button('创建 PR…', pr.createPr, false, { icon: 'git-pull-request' }));
+    bar.append(button('查看变更请求', () => pr.showPr!(target), false, { icon: 'git-pull-request' }));
+  } else if (pr.createPr) bar.append(button('创建变更请求…', pr.createPr, false, { icon: 'git-pull-request' }));
   const remote = controller.snapshot?.tasks.find(item => item.id === task.context.taskId);
   if (remote && remote.head !== task.remoteHead)
-    bar.append(
-      button('拉取远端版本', () => perform(() => controller.fetchRemote()), false, { icon: 'cloud-download' })
-    );
+    bar.append(button('拉取', () => perform(() => controller.fetchRemote()), false, { icon: 'cloud-download' }));
   bar.append(
     button('另存为新任务…', () => openFork(controller, perform), !controller.online, {
       tone: 'ghost',
@@ -173,14 +171,14 @@ function actions(controller: TaskViewController, perform: Perform, pr: TaskPrAct
     })
   );
   if (task.saved || task.restoring)
-    bar.append(button('放弃草稿', () => confirmDiscard(controller, perform), false, { tone: 'ghost', icon: 'undo-2' }));
+    bar.append(button('放弃修改', () => confirmDiscard(controller, perform), false, { tone: 'ghost', icon: 'undo-2' }));
   return bar;
 }
 
 /** 另存为新任务：先把已保存的改动形成提交，再以远端头为分叉起点另存；原任务与 PR 保持原远端版本。 */
 function openFork(controller: TaskViewController, perform: Perform): void {
   const task = controller.task!;
-  const { dialog, box, close } = modal('另存为新任务', {
+  const { dialog, box, close } = modal('另存为新分支', {
     icon: 'git-fork',
     description:
       '已保存的改动先形成提交，再另存为一个新任务；原任务与它的 PR 保持原来的远端版本，之后可以拉取远端版本跟随。'
@@ -191,7 +189,7 @@ function openFork(controller: TaskViewController, perform: Perform): void {
     modalActions(
       button('取消', close, false, { tone: 'ghost' }),
       button(
-        '另存为新任务',
+        '另存为新分支',
         () => {
           close();
           return perform(() => controller.fork(name.control.value));
@@ -206,7 +204,7 @@ function openFork(controller: TaskViewController, perform: Perform): void {
 
 /** 放弃草稿前确认：已保存未提交的改动会全部撤回，列表与表单回到任务头；已形成的提交不受影响。 */
 function confirmDiscard(controller: TaskViewController, perform: Perform): void {
-  const { dialog, box, close } = modal('放弃草稿', {
+  const { dialog, box, close } = modal('放弃修改', {
     icon: 'undo-2',
     description: '已保存未提交的改动会全部撤回，列表与表单回到任务上次提交的版本；已形成的提交不受影响。'
   });
@@ -257,7 +255,7 @@ function localHistory(controller: TaskViewController, disclosures: Disclosures):
     line.append(
       element('span', personName(controller.snapshot?.members ?? [], commit.authorId, controller.user), '', true),
       code(shortId(commit.id), commit.id),
-      element('span', tx('父提交：{v0}', { v0: versionText(controller, commit.parentId) }), '', true)
+      element('span', tx('父版本：{v0}', { v0: versionText(controller, commit.parentId) }), '', true)
     );
     body.append(element('p', commit.message, 'truncate text-sm font-medium', true), line);
     item.append(

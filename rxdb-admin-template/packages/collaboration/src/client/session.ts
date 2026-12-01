@@ -303,7 +303,7 @@ export class AuthSession extends EventTarget {
     });
     if (!loaded) return this.cachedConfig();
     const config = authConfigOf(loaded);
-    demand(config, 'configuration', '团队协作服务尚未配置或响应格式不正确');
+    demand(config, 'configuration', '协作服务尚未配置或响应格式不正确');
     localStorage.setItem(this.configKey(), JSON.stringify(config));
     return config;
   }

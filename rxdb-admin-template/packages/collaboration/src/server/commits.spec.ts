@@ -85,7 +85,7 @@ describe('content fingerprint verification', () => {
     const before = structuredClone(workspace.state);
     await expect(
       act(workspace, { type: 'upload', taskId: 't', expectedHead: workspace.state.root, commits: [forged] })
-    ).rejects.toMatchObject({ code: 'invalid', message: '提交指纹与内容不一致' });
+    ).rejects.toMatchObject({ code: 'invalid', message: '版本指纹与内容不一致' });
     expect(workspace.state).toEqual(before);
     expect((await workspace.store.commits(['c1'])).size).toBe(0);
   });
@@ -114,7 +114,7 @@ describe('content fingerprint verification', () => {
     for (const forged of forgeries)
       await expect(
         act(workspace, { type: 'upload', taskId: 't', expectedHead: workspace.state.root, commits: [first, forged] })
-      ).rejects.toMatchObject({ code: 'invalid', message: '提交指纹与内容不一致' });
+      ).rejects.toMatchObject({ code: 'invalid', message: '版本指纹与内容不一致' });
     expect((await workspace.store.commits(['c1', 'c2'])).size).toBe(0);
     expect(workspace.state.tasks['t'].head).toBe(workspace.state.root);
   });
@@ -231,9 +231,9 @@ describe('retransmitted commits', () => {
     const loop = taskCommit({ id: 'c2', parent: 'c2', authorId: admin.id, message: 'c2', changes: [] });
     const orphan = taskCommit({ id: 'c3', parent: 'nowhere', authorId: admin.id, message: 'c3', changes: [] });
     const chains: [string, Commit[], { code: string; message: string }][] = [
-      ['repeat', [first, again], { code: 'idempotency', message: '相同提交 ID 不能修改内容或作者' }],
-      ['loop', [loop], { code: 'ancestry', message: '提交父链不连续' }],
-      ['orphan', [orphan], { code: 'ancestry', message: '提交父链不连续' }]
+      ['repeat', [first, again], { code: 'idempotency', message: '相同版本 ID 不能修改内容或作者' }],
+      ['loop', [loop], { code: 'ancestry', message: '版本的父链不连续' }],
+      ['orphan', [orphan], { code: 'ancestry', message: '版本的父链不连续' }]
     ];
     for (const [name, commits, rejection] of chains)
       await expect(
@@ -263,7 +263,7 @@ describe('the engine decides only on data the repository preloaded', () => {
       content: { shared: { head: root, root }, base: root, head: root, touched: ['a'] }
     });
     expect(() => plan(workspace.state, { ...admin, id: 'stranger' }, upload)).toThrow(/权限/);
-    expect(() => plan(workspace.state, admin, { ...upload, taskId: 'missing' } as Command)).toThrow(/任务不存在/);
+    expect(() => plan(workspace.state, admin, { ...upload, taskId: 'missing' } as Command)).toThrow(/分支不存在/);
     await workspace.run(admin, upload, env());
     expect(plan(workspace.state, admin, upload)).toEqual({ type: 'none' });
   });

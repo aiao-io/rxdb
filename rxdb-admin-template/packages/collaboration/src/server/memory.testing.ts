@@ -108,7 +108,7 @@ export class MemoryCommitStore implements CommitStore {
     let cursor: string | null = id;
     while (cursor !== null) {
       const row = this.rows.get(cursor);
-      demand(row, 'not_found', '提交不存在');
+      demand(row, 'not_found', '版本不存在');
       this.stats.rows++;
       const link = this.link(row.record);
       if (isSharedKind(link.kind)) return Promise.resolve({ links, anchor: link });
@@ -173,7 +173,7 @@ export class MemoryCommitStore implements CommitStore {
     demand(
       record.parentIds.every(parent => this.rows.has(parent)),
       'ancestry',
-      '提交父链不连续'
+      '版本的父链不连续'
     );
     this.rows.set(record.commitId, structuredClone(commit));
   }
@@ -414,7 +414,7 @@ export class MemoryWorkspace {
   /** 一个合并候选的完整内容；需要 read 权限，未知 ID 返回 `not_found`。 */
   async candidate(user: Identity, id: string): Promise<Candidate> {
     authorize(this.state, user, 'read');
-    demand(Object.hasOwn(this.state.candidates, id), 'not_found', '候选不存在');
+    demand(Object.hasOwn(this.state.candidates, id), 'not_found', '合并预览不存在');
     return structuredClone(await candidateContent(this.store, this.branch(), this.state.candidates[id]));
   }
   /** 提交历史的一页：共享分支、任务分支或 PR 的来源任务三者恰好取一；需要 read 权限。 */
@@ -449,7 +449,7 @@ export class MemoryWorkspace {
     if (changes.schema) demand(!this.schemas.has(changes.schema.schemaVersion), 'exists', '数据模式版本必须递增');
     for (const [taskId, move] of Object.entries(changes.heads)) {
       const remoteHead = Object.hasOwn(state.tasks, taskId) ? state.tasks[taskId].head : null;
-      demand(remoteHead === move.from, 'diverged', '任务已分叉，请另存为新任务', { remoteHead });
+      demand(remoteHead === move.from, 'diverged', '此分支已分叉，请另存为新分支', { remoteHead });
     }
     if (changes.shared)
       demand(state.head === changes.shared.from, 'stale', '版本已变化，请刷新后重试', { current: state.head });

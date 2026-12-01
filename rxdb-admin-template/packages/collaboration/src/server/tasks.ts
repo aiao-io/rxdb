@@ -32,7 +32,7 @@ export function taskCommand(
   if (command.type === 'task') {
     authorize(state, user, 'edit');
     expected(state.head, command.expectedHead);
-    demand(!state.tasks[command.id], 'exists', '任务标识已存在');
+    demand(!state.tasks[command.id], 'exists', '分支标识已存在');
     state.tasks[command.id] = {
       id: command.id,
       name: command.name,
@@ -46,15 +46,15 @@ export function taskCommand(
   if (command.type === 'upload') return upload(state, user, command, run);
   if (command.type === 'fork') return fork(state, user, command, run);
   if (command.type === 'pr') {
-    demand(command.target === 'shared', 'invalid', 'PR 目标必须是共享分支');
+    demand(command.target === 'shared', 'invalid', '变更请求的目标必须是主干');
     const task = taskFor(state, command.taskId);
     editTask(state, user, task);
-    demand(task.head !== task.base, 'empty', '先同步任务变更再创建 PR');
-    demand(!state.prs[command.id], 'exists', 'PR 标识已存在');
+    demand(task.head !== task.base, 'empty', '先推送分支的修改再创建变更请求');
+    demand(!state.prs[command.id], 'exists', '变更请求标识已存在');
     demand(
       !Object.values(state.prs).some(pr => pr.taskId === task.id && ['draft', 'review'].includes(pr.status)),
       'exists',
-      '任务已有打开的 PR'
+      '分支已有打开的变更请求'
     );
     state.prs[command.id] = {
       id: command.id,
@@ -74,13 +74,13 @@ export function taskCommand(
     const pr = prFor(state, command.prId);
     managePr(state, user, pr);
     expected(pr.revision, command.expectedRevision);
-    demand(pr.status !== 'merged', 'state', '合并后的 PR 不能重开');
+    demand(pr.status !== 'merged', 'state', '已合并的变更请求不能重开');
     demand(
       !Object.values(state.prs).some(
         other => other.id !== pr.id && other.taskId === pr.taskId && ['draft', 'review'].includes(other.status)
       ) || command.status === 'closed',
       'exists',
-      '任务已有打开的 PR'
+      '分支已有打开的变更请求'
     );
     pr.status = command.status;
     pr.revision++;
@@ -92,11 +92,11 @@ export function taskCommand(
 function upload(state: Workspace, user: Identity, command: Extract<Command, { type: 'upload' }>, run: Run) {
   const task = taskFor(state, command.taskId);
   editTask(state, user, task);
-  demand(task.head === command.expectedHead, 'diverged', '任务已分叉，请另存为新任务', { remoteHead: task.head });
+  demand(task.head === command.expectedHead, 'diverged', '此分支已分叉，请另存为新分支', { remoteHead: task.head });
   demand(
     !Object.values(state.prs).some(pr => pr.taskId === task.id && pr.status === 'merged'),
     'state',
-    '已合并任务请开始新任务'
+    '此分支已合并，请新建分支'
   );
   // 起点就是任务头，而任务头沿父链必然回到共同起点（建任务与每次上传都保持这一点），无需再回溯整条链
   const head = acceptChain(state, user, command.expectedHead, command.commits, run);
@@ -110,7 +110,7 @@ function upload(state: Workspace, user: Identity, command: Extract<Command, { ty
 function fork(state: Workspace, user: Identity, command: Extract<Command, { type: 'fork' }>, run: Run) {
   const original = taskFor(state, command.taskId);
   editTask(state, user, original);
-  demand(!state.tasks[command.id], 'exists', '任务标识已存在');
+  demand(!state.tasks[command.id], 'exists', '分支标识已存在');
   // 分叉起点必须落在原任务头到共同起点（含）之间
   demand(preloaded(run.facts.path, 'fork path').has(command.expectedHead), 'ancestry', '无法确认分叉起点');
   const head = acceptChain(state, user, command.expectedHead, command.commits, run);
@@ -135,23 +135,23 @@ function fork(state: Workspace, user: Identity, command: Extract<Command, { type
  * 新 ID 的提交不可能成环（此前没有任何提交引用它），所以不需要沿祖先链回溯环检测。
  */
 function acceptChain(state: Workspace, user: Identity, start: string, commits: readonly Commit[], run: Run): string {
-  demand(commits.length > 0 && commits.length <= commitBatchLimit, 'invalid', '一次同步需要 1～100 个提交');
+  demand(commits.length > 0 && commits.length <= commitBatchLimit, 'invalid', '一次推送需要 1～100 个版本');
   const known = new Map(preloaded(run.facts.existing, 'existing commits'));
   const path = preloaded(run.facts.path, 'commit ancestry');
   const content = structuredClone(preloaded(run.facts.content, 'parent content'));
   const model = schemaModel(state.schema);
   let head = start;
   for (const commit of commits) {
-    demand(commit.kind === 'normal', 'invalid', '任务提交必须是普通提交');
-    demand(commit.parentIds.length === 1 && commit.parentIds[0] === head, 'ancestry', '提交父链不连续');
+    demand(commit.kind === 'normal', 'invalid', '分支上的版本必须是普通版本');
+    demand(commit.parentIds.length === 1 && commit.parentIds[0] === head, 'ancestry', '版本的父链不连续');
     const existing = known.get(commit.commitId);
     demand(
       !existing || existing.contentFingerprint === commit.contentFingerprint,
       'idempotency',
-      '相同提交 ID 不能修改内容或作者'
+      '相同版本 ID 不能修改内容或作者'
     );
-    demand(existing || commit.authorId === user.id, 'forbidden', '新提交作者必须是当前用户');
-    demand(!existing || path.has(commit.commitId), 'ancestry', '不能接管其他任务的提交');
+    demand(existing || commit.authorId === user.id, 'forbidden', '新版本的作者必须是当前用户');
+    demand(!existing || path.has(commit.commitId), 'ancestry', '不能接管其他分支的版本');
     if (!existing) {
       assertChangesFit(state.schema, commit.units);
       demand(content, 'ancestry', '找不到可信共同起点');

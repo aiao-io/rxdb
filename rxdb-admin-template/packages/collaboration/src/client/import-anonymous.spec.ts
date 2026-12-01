@@ -114,7 +114,7 @@ describe('explicit anonymous import boundary', () => {
       readAnonymousRecords(source, [AssetCategory, Asset, Unrelated] as EntityType[], assetSchema)
     ).rejects.toMatchObject({
       code: 'limit',
-      message: `本机记录超过单个提交的上限（${importLimit} 条），请先在本机工作台分批整理后再导入`
+      message: `本机记录超过单个版本的上限（${importLimit} 条），请先在本机工作台分批整理后再导入`
     });
     expect(findAll).not.toHaveBeenCalled();
     // 清单之外的实体不计数：只差一条到上限时照常读取

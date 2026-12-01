@@ -53,7 +53,7 @@ describe('顶栏账号菜单', () => {
     expect(summary.querySelector('.avatar, [aria-hidden="true"]')?.textContent).toBe('A');
     expect(details()!.textContent).toContain('已登录');
     details()!.open = true;
-    item('团队协作').click();
+    item('团队空间').click();
     expect(details()!.open).toBe(false);
     expect(navigate).toHaveBeenCalledWith('/collaboration');
   });

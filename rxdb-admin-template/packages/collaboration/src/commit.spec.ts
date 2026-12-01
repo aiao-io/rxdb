@@ -62,10 +62,10 @@ describe('线上格式：上传的一批交换记录（严格解析与批次形�
   it('批次形状按平台的 checkCommitExchangeBatch 判（与 importCommits 判 invalid_batch 同一个函数），问题枚举映射到现有词条', () => {
     const orphan = taskCommit({ id: 'commit-3', parent: 'commit-9', authorId: 'alice', message: 'Third', changes });
     const cases: [Commit[], string, string][] = [
-      [[], 'empty_batch', '一次同步需要 1～100 个提交'],
-      [[second, first], 'not_topological', '提交父链不连续'],
-      [[first, orphan], 'unreachable_from_head', '提交父链不连续'],
-      [[{ ...first, parentIds: [root, root] }], 'invalid_parents', '提交父链不连续'],
+      [[], 'empty_batch', '一次推送需要 1～100 个版本'],
+      [[second, first], 'not_topological', '版本的父链不连续'],
+      [[first, orphan], 'unreachable_from_head', '版本的父链不连续'],
+      [[{ ...first, parentIds: [root, root] }], 'invalid_parents', '版本的父链不连续'],
       [[first, first], 'duplicate_commit', '请求字段不合法'],
       [[{ ...first, message: '  ' }], 'invalid_message', '请求字段不合法'],
       [[{ ...first, authorId: null }], 'invalid_author', '请求字段不合法'],
@@ -108,7 +108,7 @@ describe('线上格式：上传的一批交换记录（严格解析与批次形�
     }
     expect(rejected(wire(Array.from({ length: 101 }, () => first)))).toMatchObject({
       code: 'invalid',
-      message: '一次同步需要 1～100 个提交'
+      message: '一次推送需要 1～100 个版本'
     });
     expect(rejected({ commits: [] })).toMatchObject({ code: 'invalid', message: '请求字段不合法' });
   });
@@ -154,7 +154,7 @@ describe('内容指纹：平台的 computeCommitExchangeRecordFingerprint', () =
     for (const commit of forged)
       expect(failure(() => verifyFingerprints([first, commit]))).toMatchObject({
         code: 'invalid',
-        message: '提交指纹与内容不一致',
+        message: '版本指纹与内容不一致',
         details: { commitId: 'commit-2' }
       });
   });

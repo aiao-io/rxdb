@@ -340,7 +340,7 @@ describe('缓存的公开配置', () => {
     await create().session.initialize();
     const misconfigured = vi
       .fn()
-      .mockRejectedValue(new CollaborationError('configuration', '团队协作服务尚未配置或响应格式不正确'));
+      .mockRejectedValue(new CollaborationError('configuration', '协作服务尚未配置或响应格式不正确'));
     await expect(create('/test', misconfigured).session.initialize()).rejects.toMatchObject({ code: 'configuration' });
   });
 });

@@ -40,7 +40,7 @@ describe('命令文本字段', () => {
       expect(codeOf({ ...thread, body }), JSON.stringify(body)).toBe('invalid');
     for (const [label, command] of [
       ['PR 描述', { ...pr, description: 'x\u0000' }],
-      ['PR 标题', { ...pr, title: 'x\ud800' }],
+      ['变更请求标题', { ...pr, title: 'x\ud800' }],
       [
         '邀请邮箱',
         {
