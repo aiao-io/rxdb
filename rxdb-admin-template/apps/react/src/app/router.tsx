@@ -1,4 +1,5 @@
 import { useI18n } from '@aiao/rxdb-i18n-react';
+import { spaceRoutes } from '@rxdb-admin-template/collaboration/auth';
 import { useRouteError, type LazyRouteFunction, type RouteObject } from 'react-router-dom';
 import AppLayout from './app';
 import LoginPage from './pages/login-page';
@@ -70,7 +71,20 @@ export const routes: RouteObject[] = [
           return null;
         }
       },
-      { path: 'collaboration', lazy: lazyRoute(() => import('./pages/collaboration-page')) },
+      // 空间列表页与空间子树（ADMIN-US-237）：子树的段由协作包的路由清单生成，三端同一份；同一个页面按地址挂分区，
+      // 不带段或段不在清单里时替换成第一段
+      { path: 's', lazy: lazyRoute(() => import('./pages/space-page')) },
+      {
+        path: 's/:space',
+        lazy: lazyRoute(() => import('./pages/space-page')),
+        children: [
+          { index: true, element: null },
+          ...spaceRoutes.map(route => ({ path: route.path, element: null })),
+          { path: '*', element: null }
+        ]
+      },
+      // 旧地址重定向到最近空间或空间列表页（保留邀请片段）
+      { path: 'collaboration', lazy: lazyRoute(() => import('./pages/collaboration-redirect')) },
       { path: 'backup', lazy: lazyRoute(() => import('./pages/backup-page')) }
     ]
   }

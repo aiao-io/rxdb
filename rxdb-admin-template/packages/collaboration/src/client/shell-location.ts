@@ -8,6 +8,8 @@
  */
 import type { Role } from '../roles.js';
 import { element } from './elements.js';
+import { icon } from './icons.js';
+import type { SpaceSwitcherOptions } from './space-switcher.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 /** 位置：本机数据，或某个空间。 */
@@ -89,29 +91,95 @@ export interface ShellLocationOptions {
   readonly signal?: ShellLocationSignal;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
+  /**
+   * 应用的路由导航（ADMIN-US-237）：给出时位置标识是空间切换器的开关，展开后动态导入清单面板；不给时只显示位置文字。
+   */
+  readonly navigate?: (path: string) => void;
+  /** 全局会话（切换器读本人的空间清单）；与 `navigate` 一起给出 */
+  readonly session?: SpaceSwitcherOptions['session'];
 }
 
 /**
- * 挂载位置标识（外壳顶栏的 `headerStart`，`data-testid="shell-location"`）；ADMIN-US-237 把它做成空间切换器的开关。
+ * 挂载位置标识（外壳顶栏的 `headerStart`，`data-testid="shell-location"`）；给出导航时它是空间切换器的开关
+ * （下拉面板 `data-testid="space-switcher"`）：Enter 或点击展开，Esc 或点在外面收起、焦点回到开关。
  *
  * @param host - 容器元素；卸载时清空
- * @param options - 位置信号、翻译与语言订阅
+ * @param options - 位置信号、翻译、语言订阅，以及切换器要的导航与会话
  * @returns 卸载函数
  */
 export function mountShellLocation(host: HTMLElement, options: ShellLocationOptions = {}): () => void {
   useTranslation(options.translate);
   const signal = options.signal ?? shellLocation;
-  const render = () => {
-    const node = element('span', shellLocationLabel(signal.value), 'truncate text-sm font-medium', true);
-    node.dataset['testid'] = 'shell-location';
-    host.replaceChildren(node);
+  const { navigate, session } = options;
+  if (!navigate || !session) {
+    const render = () => {
+      const node = element('span', shellLocationLabel(signal.value), 'truncate text-sm font-medium', true);
+      node.dataset['testid'] = 'shell-location';
+      host.replaceChildren(node);
+    };
+    const unsubscribe = signal.subscribe(render);
+    const unsubscribeLanguage = options.subscribeLanguage?.(render);
+    render();
+    return () => {
+      unsubscribe();
+      unsubscribeLanguage?.();
+      host.replaceChildren();
+    };
+  }
+  const menu = element('details', '', 'dropdown');
+  const toggle = element('summary', '', 'btn btn-ghost btn-sm max-w-64 gap-1 font-medium');
+  toggle.dataset['testid'] = 'shell-location';
+  const label = element('span', '', 'truncate');
+  toggle.append(label, icon('chevron-down', 'size-3.5 opacity-70'));
+  const panel = element(
+    'div',
+    '',
+    'dropdown-content z-50 mt-1 rounded-box border border-base-300 bg-base-100 shadow-lg'
+  );
+  panel.dataset['testid'] = 'space-switcher';
+  menu.append(toggle, panel);
+  host.replaceChildren(menu);
+  let stop: (() => void) | undefined;
+  const close = () => {
+    menu.open = false;
   };
-  const unsubscribe = signal.subscribe(render);
-  const unsubscribeLanguage = options.subscribeLanguage?.(render);
-  render();
+  const drawLabel = () => {
+    label.textContent = shellLocationLabel(signal.value);
+  };
+  const opened = () => {
+    stop?.();
+    stop = undefined;
+    if (!menu.open) {
+      panel.replaceChildren();
+      return;
+    }
+    const location = signal.value;
+    void import('./space-switcher.js').then(module => {
+      if (menu.open) stop = module.renderSpaceSwitcher(panel, { session, location, navigate, close });
+    });
+  };
+  const escape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !menu.open) return;
+    close();
+    toggle.focus();
+  };
+  const outside = (event: Event) => {
+    if (menu.open && !(event.target instanceof Node && menu.contains(event.target))) close();
+  };
+  menu.addEventListener('toggle', opened);
+  menu.addEventListener('keydown', escape);
+  document.addEventListener('click', outside);
+  const unsubscribe = signal.subscribe(drawLabel);
+  const unsubscribeLanguage = options.subscribeLanguage?.(() => {
+    drawLabel();
+    if (menu.open) opened();
+  });
+  drawLabel();
   return () => {
+    stop?.();
     unsubscribe();
     unsubscribeLanguage?.();
+    document.removeEventListener('click', outside);
     host.replaceChildren();
   };
 }

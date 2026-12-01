@@ -198,6 +198,15 @@ export class CollaborationController extends EventTarget {
   user: Identity | null = null;
   /** 当前账号可访问的团队与应用。 */
   workspaces: WorkspaceEntry[] = [];
+  /**
+   * 可访问的空间清单本次登录已在线读到过（ADMIN-US-237）：之后清单里没有某个空间就是「无权访问或空间不存在」；
+   * 还没读到（离线、初始化中）时不下这个结论。
+   */
+  directoryLoaded = false;
+  /** 正在进入当前空间：此设备的首次载入进行中（ADMIN-US-237）；期间不显示任何记录，顶栏不挂同步组。 */
+  spaceLoading = false;
+  /** 当前空间的首次载入失败（ADMIN-US-237）：停在「载入失败」页，只由用户点「重试」再载入。 */
+  spaceLoadFailed = false;
   /** 当前选中的团队与应用。 */
   workspace: WorkspaceEntry | null = null;
   /** 当前工作区的团队页；尚未选择团队或处于离线任务模式时为 null。 */
@@ -266,7 +275,13 @@ export class CollaborationController extends EventTarget {
   }
   /** 当前打开着的任务所在的团队库（编辑界面读写它）；没有打开任务时为 undefined。 */
   teamDatabase(): TeamDatabase | undefined {
-    return this.task ? this.tasks.database : undefined;
+    const database = this.tasks.database;
+    if (!database) return undefined;
+    if (this.task) return database;
+    // 进入空间即开库（ADMIN-US-237）：没打开分支时也交出当前空间的库，首次载入完成之前不交出
+    const here = this.workspace;
+    const same = !!here && database.scope.teamId === here.teamId && database.scope.appId === here.appId;
+    return same && !this.spaceLoading && !this.spaceLoadFailed ? database : undefined;
   }
   /**
    * 当前用户在当前团队有没有某项权限（界面显隐用）：当前团队的团队库已打开时读它的授权快照（ADMIN-US-224，离线一致），
@@ -329,8 +344,33 @@ export class CollaborationController extends EventTarget {
     this.adopt(data);
     this.feed?.start(workspace, { userId: user.id, sessionId: this.sessionId });
     this.changed();
-    const open = this.tasks.database?.scope;
-    if (open && (open.teamId !== workspace.teamId || open.appId !== workspace.appId)) await this.tasks.detach();
+    await this.loadSpace(workspace, user, epoch);
+  }
+  /**
+   * 首次载入失败之后重试（ADMIN-US-237）：只由用户点「重试」发起，重连与回到前台不自动重试（C07 不允许由重连导入版本）。
+   */
+  async retrySpaceLoad(): Promise<void> {
+    demand(this.workspace && this.user, 'missing', '先选择空间');
+    await this.loadSpace(this.workspace, this.user, this.generation);
+  }
+  /**
+   * 离开当前空间（ADMIN-US-237：地址离开空间子树，到了空间列表页）：离开实时频道、关闭打开着的任务并丢弃团队页；
+   * 团队库在后台关闭，本机数据都保留。编辑界面里有未保存的输入时拒绝（`unsaved`）。
+   */
+  async leaveWorkspace(): Promise<void> {
+    this.assertSaved();
+    this.generation++;
+    this.feed?.stop();
+    this.sessions = [];
+    this.revokedUsers.clear();
+    this.signals = [];
+    this.prIds = [];
+    this.closeTask();
+    this.workspace = null;
+    this.snapshot = null;
+    this.resetContents();
+    this.changed();
+    await this.tasks.detach();
   }
   /** 网络恢复后刷新会话（全局会话重新确认身份）与团队页（按修订号补齐离线期间的变化）；离线时只更新在线状态。 */
   async reconnect(): Promise<void> {
@@ -474,6 +514,7 @@ export class CollaborationController extends EventTarget {
     );
     const workspaces = await this.current(this.reader.workspaces(), epoch);
     this.workspaces = workspaces;
+    this.directoryLoaded = true;
     await this.selectWorkspace(workspace);
   }
   /** 基于当前共享版本新建任务并打开。 */
@@ -612,6 +653,7 @@ export class CollaborationController extends EventTarget {
     this.workspace = null;
     this.offlineDrafts = [];
     this.workspaces = [];
+    this.directoryLoaded = false;
     this.sessions = [];
     this.signals = [];
     this.prIds = [];
@@ -644,7 +686,10 @@ export class CollaborationController extends EventTarget {
     const epoch = this.generation;
     try {
       const workspaces = await this.reader.workspaces();
-      if (epoch === this.generation) this.workspaces = workspaces;
+      if (epoch === this.generation) {
+        this.workspaces = workspaces;
+        this.directoryLoaded = true;
+      }
     } catch (error) {
       this.notify(error instanceof Error ? error.message : '操作失败', 'error');
     }
@@ -1130,6 +1175,7 @@ export class CollaborationController extends EventTarget {
     if (pending.command.type === 'accept_invite') {
       await this.executeCommand(pending.command, pending.command.operationId, pending.workspace, confirmed);
       this.workspaces = await this.current(this.reader.workspaces());
+      this.directoryLoaded = true;
       await this.selectWorkspace(pending.workspace);
       return;
     }
@@ -1307,8 +1353,31 @@ export class CollaborationController extends EventTarget {
     if (epoch !== this.authGeneration) return;
     const workspaces = await this.current(this.reader.workspaces(), this.generation, epoch);
     this.workspaces = workspaces;
+    this.directoryLoaded = true;
     this.online = true;
     this.changed();
+  }
+  /**
+   * 进入空间即开库（ADMIN-US-237）：此设备首次进入时载入主干，期间 {@link CollaborationController.spaceLoading}；
+   * 失败时记 {@link CollaborationController.spaceLoadFailed} 并提示原因，不放行到页面。
+   */
+  private async loadSpace(workspace: WorkspaceEntry, user: Identity, epoch: number): Promise<void> {
+    const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
+    this.spaceLoading = !this.tasks.ledger.spaceLoaded(scope);
+    this.spaceLoadFailed = false;
+    this.changed();
+    try {
+      await this.current(this.tasks.enterSpace(scope, this.download(workspace)), epoch);
+    } catch (error) {
+      if (error instanceof CollaborationError && error.code === 'cancelled') throw error;
+      this.spaceLoadFailed = true;
+      this.notify(error instanceof Error ? error.message : '操作失败', 'error');
+    } finally {
+      if (epoch === this.generation) {
+        this.spaceLoading = false;
+        this.changed();
+      }
+    }
   }
   private async current<T>(request: Promise<T>, epoch = this.generation, authEpoch?: number): Promise<T> {
     try {

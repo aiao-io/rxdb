@@ -45,18 +45,32 @@ export async function pullBranch(page: Page) {
   await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
 }
 /**
- * 进入团队：还没进团队时点团队卡片；已经在团队里时经顶栏的团队切换菜单——与重新进入同一个团队一样，会关闭打开着的任务、回到工作区。
+ * 进入空间（ADMIN-US-237）：经外壳顶栏的空间切换器选它，等位置标识换成空间名。切换器在线读空间清单，
+ * 已经在这个空间里时同样经切换器回到它（回到上次停留的页面）。
  */
 export async function selectTeam(page: Page, name: string) {
-  const switcher = page.getByTestId('team-switcher');
-  if (await switcher.count()) await switcher.locator('summary').click();
-  await page.getByRole('button', { name, exact: true }).click();
+  await page.getByTestId('shell-location').click();
+  const item = page
+    .getByTestId('space-switcher')
+    .getByTestId('space-switcher-space')
+    .filter({ has: page.locator('[data-user-content]', { hasText: new RegExp(`^${escapeRegExp(name)}$`) }) });
+  await item.click();
+  await expect(page.getByTestId('shell-location')).toHaveText(name, firstOpenOnNewDevice);
 }
-/** 切到顶栏下方的分区页签；页签名后面可能带计数（「数据 PR 2」「通知 1」），按前缀匹配。 */
-export async function openView(page: Page, name: '分支' | '变更请求' | '历史与审计' | '通知' | '成员与权限') {
-  const tab = page.getByRole('tab', { name: new RegExp(`^${name}`) });
-  await tab.click();
-  await expect(tab).toHaveAttribute('aria-selected', 'true');
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** 空间分区与侧栏菜单项、地址段的对应（ADMIN-US-237 的路由清单）。 */
+const sections = {
+  分支: { testid: 'space-workspace', segment: 'workspace' },
+  变更请求: { testid: 'space-changes', segment: 'changes' },
+  历史与审计: { testid: 'space-history', segment: 'history' },
+  通知: { testid: 'space-notifications', segment: 'notifications' },
+  成员与权限: { testid: 'space-members', segment: 'members' }
+} as const;
+/** 经侧栏的空间菜单切到一个分区，等地址换过去。 */
+export async function openView(page: Page, name: keyof typeof sections) {
+  const { testid, segment } = sections[name];
+  await page.getByTestId(testid).click();
+  await expect(page).toHaveURL(new RegExp(`/${segment}(/|$)`));
 }
 /** 在工作区的「我的任务」里新建任务（基于当前共享版本），等它打开。 */
 export async function createTask(page: Page, name: string) {

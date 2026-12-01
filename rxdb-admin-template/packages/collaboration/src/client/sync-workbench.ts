@@ -468,7 +468,14 @@ export class SyncWorkbench {
     const signal = this.#deps.location ?? shellLocation;
     signal.set(
       space ?
-        { kind: 'space', ...space, role: this.#access.role, permissions: this.#access.permissions, loading: false }
+        {
+          kind: 'space',
+          ...space,
+          role: this.#access.role,
+          permissions: this.#access.permissions,
+          // 首次载入期间位置带「载入中」：同步组宿主见到它不挂同步组（ADMIN-US-237）
+          loading: !!this.#controller?.spaceLoading
+        }
       : { kind: 'local' }
     );
   }

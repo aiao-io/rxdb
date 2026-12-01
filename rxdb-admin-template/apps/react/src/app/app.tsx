@@ -3,9 +3,15 @@ import type { MenuNode } from '@aiao/rxdb-admin';
 import { AdminLayout, AdminShellProvider } from '@aiao/rxdb-admin-react';
 import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
 import { RxDBProvider, useCount, useRxDB } from '@aiao/rxdb-react';
-import { authSession } from '@rxdb-admin-template/collaboration/auth';
+import {
+  authSession,
+  parseSpacePath,
+  sameSpace,
+  shellLocation,
+  SpaceLocations
+} from '@rxdb-admin-template/collaboration/auth';
 import { Database } from 'lucide-react';
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
 import setup_rxdb from './rxdb/setup_rxdb';
@@ -14,7 +20,7 @@ import { loginUrl } from './shell/auth-gate';
 import { createRecordSearchSource } from './shell/record-search';
 import { ShellLocation } from './shell/shell-location';
 import { SyncSlot } from './shell/sync-slot';
-import { buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
+import { buildSpaceMenu, buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
 import { workbenchShell } from './shell/workbench-shell';
 
 const db = setup_rxdb();
@@ -49,13 +55,26 @@ function AppLayout() {
   const location = useLocation();
   const navigation = useNavigation();
   const navigate = useNavigate();
-  const menu: MenuNode<ReactNode>[] = buildWorkbenchMenu(rxdb.config.entities, t);
+  // 空间子树里侧栏换成空间菜单（ADMIN-US-237）；成员页等按位置信号里的权限决定
+  const here = useSyncExternalStore(shellLocation.subscribe.bind(shellLocation), () => shellLocation.value);
+  const inSpace = parseSpacePath(location.pathname);
+  const permissions = inSpace && here.kind === 'space' && sameSpace(here, inSpace.space) ? here.permissions : [];
+  const menu: MenuNode<ReactNode>[] =
+    inSpace ? buildSpaceMenu(inSpace.space, permissions, t) : buildWorkbenchMenu(rxdb.config.entities, t);
   const entries = useMemo(() => visibleEntityEntries(rxdb.config.entities), [rxdb]);
 
-  useEffect(
-    () => workbenchShell.palette.registerSource(createRecordSearchSource(rxdb, url => void navigate(url), t)),
-    [rxdb, navigate, t, locale]
-  );
+  // 命令面板的记录搜索查的是本机数据库：空间子树里不登记，免得跳转离开空间（空间内搜索归 ADMIN-US-247）
+  const spaceRoute = !!inSpace;
+  useEffect(() => {
+    if (spaceRoute) return;
+    return workbenchShell.palette.registerSource(createRecordSearchSource(rxdb, url => void navigate(url), t));
+  }, [rxdb, navigate, t, locale, spaceRoute]);
+
+  // 上次位置（ADMIN-US-237）：每次停留都记下，切换器与旧地址按它回到原页面
+  useEffect(() => {
+    const user = authSession().user;
+    if (user) new SpaceLocations(window.localStorage, user.id).visit(location.pathname);
+  }, [location.pathname]);
 
   // 退出账号或会话失效：带着当前地址回到登录页。会话换成了另一个账号（别的页面登录了别人）：本页的工作台库还是原账号的，
   // 重新载入，换到那个账号自己的库（ADMIN-US-222）

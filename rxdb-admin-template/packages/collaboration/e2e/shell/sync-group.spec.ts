@@ -56,7 +56,7 @@ test('顶栏同步组：每页都在、轮次跨页保持；在线状态不刷�
 
   // 换页前后轮次号相同
   const round = await header.getAttribute('data-sync-round');
-  await page.getByRole('link', { name: '资产分类', exact: true }).first().click();
+  await page.getByTestId('space-history').click();
   await expect(group(page)).toHaveAttribute('data-sync-round', round!);
   await expect(page.getByTestId('shell-location')).toHaveText(/./);
 

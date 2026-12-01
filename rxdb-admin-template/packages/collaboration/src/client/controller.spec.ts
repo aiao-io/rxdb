@@ -1081,7 +1081,29 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     await controller.selectWorkspace({ teamId: 'other', appId: 'assets', name: 'Other' });
     expect(controller.task).toBeNull();
     expect(database.closed).toBe(true);
-    expect(controller.tasks.database).toBeUndefined();
+    // 进入空间即开库（ADMIN-US-237）：换到的空间的库随即打开，此设备首次进入时载入它的主干
+    expect(controller.tasks.database?.scope).toMatchObject({ teamId: 'other', appId: 'assets' });
+    expect(controller.spaceLoading).toBe(false);
+  });
+});
+
+describe('进入空间即开库（ADMIN-US-237）', () => {
+  it('首次载入失败：记下失败并提示原因，库不交给页面；用户点重试再载入，成功后交出这个空间的库', async () => {
+    const { controller, exchange } = await setup();
+    vi.mocked(controller.reader.team).mockResolvedValue({
+      ...teamPageOf(controller.snapshot!),
+      teamId: 'other',
+      name: 'Other'
+    });
+    exchange.mockRejectedValueOnce(new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试'));
+    await controller.selectWorkspace({ teamId: 'other', appId: 'assets', name: 'Other' });
+    expect(controller.spaceLoadFailed).toBe(true);
+    expect(controller.spaceLoading).toBe(false);
+    expect(controller.teamDatabase()).toBeUndefined();
+    expect(controller.message).toBe('服务暂时不可用，请稍后按原请求重试');
+    await controller.retrySpaceLoad();
+    expect(controller.spaceLoadFailed).toBe(false);
+    expect(controller.teamDatabase()?.scope).toMatchObject({ teamId: 'other', appId: 'assets' });
   });
 });
 

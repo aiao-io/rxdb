@@ -1,6 +1,7 @@
-import { mountCollaboration, readAnonymousRecords } from '@rxdb-admin-template/collaboration';
+import { mountCollaboration, readAnonymousRecords, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
 import { authSession } from '@rxdb-admin-template/collaboration/auth';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import { ENTITIES } from '../entities/workbench-entities';
 import setupRxdb from '../rxdb/setup_rxdb';
@@ -8,13 +9,25 @@ import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { workbenchShell } from '../shell/workbench-shell';
 import { renderTeamEditor } from './team-editor-renderer';
-export default function CollaborationPage() {
+
+/**
+ * 空间列表页 `/s` 与空间子树 `/s/:space/…`（ADMIN-US-237）：一个宿主挂协作界面，空间、分区与变更请求来自地址
+ * （经协作包的路由桥）；子树里的段不在路由清单里时替换成第一段。
+ */
+export default function SpacePage() {
   const host = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // 路由桥只用绝对地址导航，挂载时取一次 navigate 即可
+  const [bridge] = useState(
+    () => new SpaceRouteBridge(location.pathname, (path, replace) => void navigate(path, { replace }))
+  );
+  useEffect(() => bridge.follow(location.pathname), [bridge, location.pathname]);
   useEffect(() => {
     if (!host.current) return;
     return mountCollaboration(host.current, {
       session: authSession(),
-      signIn: () => workbenchShell.navigate(loginUrl('/collaboration')),
+      signIn: () => workbenchShell.navigate(loginUrl(window.location.pathname)),
       translate: (key, values) => workbenchShell.i18n.t(key, values),
       subscribeLanguage: listener => {
         const sub = workbenchShell.i18n.changes$.subscribe(listener);
@@ -23,8 +36,9 @@ export default function CollaborationPage() {
       importAnonymous: schema => readAnonymousRecords(setupRxdb(), ENTITIES, schema),
       labels: collaborationLabels,
       createTeamDatabase,
-      renderEditor: renderTeamEditor
+      renderEditor: renderTeamEditor,
+      route: bridge
     });
-  }, []);
+  }, [bridge]);
   return <div ref={host} />;
 }

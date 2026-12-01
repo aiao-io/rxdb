@@ -9,10 +9,11 @@ import type {
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, type App } from 'vue';
+import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
-import CollaborationPage from './collaboration-page.vue';
+import SpacePage from './space-page.vue';
 
 const mocks = vi.hoisted(() => ({
   database: { name: 'workbench-database' },
@@ -23,7 +24,8 @@ const mocks = vi.hoisted(() => ({
   createTeamDatabase: vi.fn<TeamDatabaseFactory>()
 }));
 
-vi.mock('@rxdb-admin-template/collaboration', () => ({
+vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
+  ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
   mountCollaboration: mocks.mount,
   readAnonymousRecords: mocks.readAnonymousRecords
 }));
@@ -99,13 +101,24 @@ function fill(text: string, values: Record<string, string>): string {
   return text.replace(PLACEHOLDER, (_match, name: string) => values[name] ?? `{${name}}`);
 }
 
-describe('协作页面接线', () => {
+describe('空间页接线（ADMIN-US-237）', () => {
   let container: HTMLElement;
   let app: App | undefined;
+  let router: Router;
+
+  /** 任意地址都落到空的路由上：空间页自己按地址挂协作界面。 */
+  function memoryRouter(): Router {
+    return createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:all(.*)*', component: { render: () => null } }]
+    });
+  }
 
   /** 把页面挂到文档里，返回应用实例供用例卸载。 */
   function mountPage(): App {
-    app = createApp(CollaborationPage);
+    router ??= memoryRouter();
+    app = createApp(SpacePage);
+    app.use(router);
     app.mount(container);
     return app;
   }
@@ -117,6 +130,7 @@ describe('协作页面接线', () => {
   }
 
   beforeEach(() => {
+    router = memoryRouter();
     container = document.createElement('div');
     document.body.append(container);
     mocks.shell.i18n = createWorkbenchI18n();
@@ -254,5 +268,20 @@ describe('协作页面接线', () => {
 
     unmountPage();
     expect(mocks.dispose).toHaveBeenCalledTimes(2);
+  });
+
+  it('空间、分区与变更请求来自地址；协作界面经路由桥导航后位置跟着变；段不在路由清单里时替换成第一段', async () => {
+    await router.push('/s/a~app/changes/p1');
+    mountPage();
+    const { route } = lastMount().options;
+    expect(route.current()).toEqual({ space: { teamId: 'a', appId: 'app' }, section: 'changes', changeId: 'p1' });
+    const listener = vi.fn();
+    route.subscribe(listener);
+    route.navigate('/s/a~app/history');
+    await vi.waitFor(() => expect(route.current().section).toBe('history'));
+    expect(listener).toHaveBeenCalled();
+    route.navigate('/s/a~app/retired');
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/s/a~app/workspace'));
+    expect(route.current().section).toBe('workspace');
   });
 });

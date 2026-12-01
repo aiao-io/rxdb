@@ -1,6 +1,6 @@
 import type { Notice, Records, SchemaManifest } from '../model.js';
 import { adminView } from './admin-view.js';
-import { canManage, pageHeader, viewTabs, type CollaborationView, type HeaderActions } from './chrome.js';
+import { canManage, pageHeader, type CollaborationView, type HeaderActions } from './chrome.js';
 import type { WorkspaceEntry } from './controller.js';
 import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState } from './elements.js';
@@ -12,12 +12,21 @@ import { notificationsView } from './notifications-view.js';
 import { prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { authSession, type AuthSession } from './session.js';
+import {
+  encodeSpaceId,
+  sameSpace,
+  SpaceLocations,
+  spacePath,
+  type SpaceKey,
+  type SpaceSection
+} from './space-directory.js';
+import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
 import { defaultSyncWorkbench } from './sync-workbench.js';
 import type { TaskEntry } from './task-ledger.js';
 import { taskView, type TaskPrActions } from './task-view.js';
 import type { TeamDatabaseFactory } from './team-database.js';
 import type { RenderTeamEditor } from './team-editor.js';
-import { openInvitationDialog, teamPicker, type TeamPickerActions } from './team-picker.js';
+import { teamPicker, type TeamPickerActions } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
 import { importPreview, noTaskNotice, sharedPanel, tasksPanel } from './workspace-view.js';
@@ -47,16 +56,46 @@ export interface CollaborationOptions {
   createTeamDatabase: TeamDatabaseFactory;
   /** 任务的编辑界面（ADMIN-US-221 AC#4）：应用用模型驱动组件渲染团队库的实体列表与表单，约定见 {@link RenderTeamEditor}。 */
   renderEditor: RenderTeamEditor;
+  /**
+   * 路由（ADMIN-US-237）：空间与分区来自地址。界面里进入空间、换分区与选中变更请求都经它导航，
+   * 地址变了再按新地址重绘；空间为 null 是空间列表页。
+   */
+  route: CollaborationRoute;
 }
 
-/** 一次重绘里各区域的内容：顶栏、提示、左栏、主栏（编辑区上方与下方），以及编辑区与分区页签是否显示。 */
+/** 地址解析出的位置（ADMIN-US-237）。 */
+export interface SpaceRouteState {
+  /** 地址里的空间；空间列表页为 null */
+  readonly space: SpaceKey | null;
+  /** 空间子树里的分区；空间列表页时不读 */
+  readonly section: SpaceSection;
+  /** `changes/:id` 里的变更请求标识 */
+  readonly changeId: string | null;
+}
+
+/** 应用交给协作界面的路由：读当前位置、订阅地址变化、导航到站内地址。 */
+export interface CollaborationRoute {
+  readonly current: () => SpaceRouteState;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly navigate: (path: string) => void;
+}
+
+/** 分区与界面内视图的对应。 */
+const sectionViews: Readonly<Record<SpaceSection, CollaborationView>> = {
+  workspace: 'workspace',
+  changes: 'prs',
+  history: 'history',
+  notifications: 'notifications',
+  members: 'members'
+};
+
+/** 一次重绘里各区域的内容：顶栏、提示、左栏、主栏（编辑区上方与下方），以及编辑区是否显示。 */
 interface Regions {
   top: HTMLElement[];
   aside: HTMLElement[];
   main: HTMLElement[];
   bottom: HTMLElement[];
   editor: boolean;
-  tabs: boolean;
 }
 
 /**
@@ -110,8 +149,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   let editor: { key: string; dispose: () => void } | undefined;
   let busy = 0;
   let disposed = false;
-  /** 进入团队后当前的分区。 */
-  let view: CollaborationView = 'workspace';
+  /** 当前地址与它对应的分区（ADMIN-US-237：空间与分区来自地址）。 */
+  let route = options.route.current();
+  let view: CollaborationView = sectionViews[route.section];
   /** 这次重绘里编辑区是否该显示（工作区分区、或离线打开的任务）。 */
   let editorVisible = false;
   const render = () => {
@@ -155,23 +195,97 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       await work();
       leavePr();
     });
+  /** 进入空间的地址：上次在这个空间停留的页面，没有则第一个页面。 */
+  const entryOf = (space: SpaceKey) =>
+    controller.user ? new SpaceLocations(window.localStorage, controller.user.id).entry(space) : spacePath(space);
   const acceptInvitation = async (link: string) => {
     const invite = parseInvitationLink(link);
     await controller.acceptInvitation(invite.teamId, invite.appId, invite.id, invite.token);
     leavePr();
     history.replaceState(null, '', location.pathname);
     controller.notify('邀请已接受', 'success');
+    options.route.navigate(spacePath(invite));
   };
   const pickerActions: TeamPickerActions = {
     perform,
-    selectWorkspace: (workspace: WorkspaceEntry) => switchContext(() => controller.selectWorkspace(workspace)),
-    openOffline: (entry: TaskEntry) => switchContext(() => controller.openOffline(entry)),
+    // 进入空间由地址驱动：导航到它的地址，地址变了再进入
+    selectWorkspace: async (workspace: WorkspaceEntry) => options.route.navigate(entryOf(workspace)),
+    openOffline: (entry: TaskEntry) =>
+      switchContext(async () => {
+        await controller.openOffline(entry);
+        options.route.navigate(spacePath(entry.context));
+      }),
     acceptInvitation
   };
-  const headerActions: HeaderActions = {
-    perform,
-    selectWorkspace: pickerActions.selectWorkspace,
-    openInvitation: () => openInvitationDialog(pickerActions)
+  const headerActions: HeaderActions = { perform };
+  /** 正在进入的空间（空间标识）：同一个空间的进入不重复发起。 */
+  let entering: string | null = null;
+  /**
+   * 让控制器跟上地址里的空间：在空间列表页时离开当前空间；地址里的空间在可访问的清单里、又不是当前空间时进入它。
+   * 清单还没读到（离线、初始化中）时什么都不做，读到之后的变化会再走到这里。
+   */
+  const enterRoute = () => {
+    const target = route.space;
+    if (!controller.user || !controller.online) return;
+    if (!target) {
+      if (controller.workspace) void perform(() => controller.leaveWorkspace());
+      return;
+    }
+    if (controller.workspace && sameSpace(controller.workspace, target)) return;
+    const entry = controller.workspaces.find(workspace => sameSpace(workspace, target));
+    const key = entry ? encodeSpaceId(entry) : null;
+    if (!entry || entering === key) return;
+    entering = key;
+    // 换了上下文的那次重绘按地址取分区与选中态（见 renderPage）
+    void perform(() => controller.selectWorkspace(entry)).finally(() => {
+      if (entering === key) entering = null;
+    });
+  };
+  /** 分区与变更请求的选中态按地址取：地址变了、或换了空间之后。 */
+  const fromRoute = () => {
+    view = sectionViews[route.section];
+    const id = route.section === 'changes' ? route.changeId : null;
+    if (id === prs.selected) return;
+    if (id) prs.show(id);
+    else {
+      prs.selected = null;
+      prs.selectedRecord = null;
+    }
+  };
+  /** 地址变了：按新地址换分区与选中的变更请求，再让控制器跟上空间。 */
+  const applyRoute = () => {
+    route = options.route.current();
+    fromRoute();
+    enterRoute();
+    render();
+  };
+  /** 地址里的空间不在可访问的清单里（清单已在线读到）：无权访问或空间不存在。 */
+  const unreachable = () => {
+    const target = route.space;
+    return (
+      !!target && controller.directoryLoaded && !controller.workspaces.some(workspace => sameSpace(workspace, target))
+    );
+  };
+  /** 不可进入页：同一种原因在重绘之间复用同一个元素，换原因或离开时卸载。 */
+  let unavailable: { reason: SpaceUnavailableReason; node: HTMLElement; dispose: () => void } | undefined;
+  const unavailablePage = (reason: SpaceUnavailableReason): HTMLElement => {
+    if (unavailable?.reason === reason) return unavailable.node;
+    unavailable?.dispose();
+    const node = element('div');
+    const dispose = mountSpaceUnavailable(node, {
+      reason,
+      actions: {
+        toSpaces: () => options.route.navigate('/s'),
+        signIn: () => options.signIn?.(),
+        retry: () => void perform(() => controller.retrySpaceLoad())
+      }
+    });
+    unavailable = { reason, node, dispose };
+    return node;
+  };
+  const dropUnavailable = () => {
+    unavailable?.dispose();
+    unavailable = undefined;
   };
   const showEditor = () => {
     editorHost.hidden = !editor || !editorVisible;
@@ -193,7 +307,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       return;
     }
     discardedInput = false;
-    view = 'workspace';
+    // 离线打开的任务没有团队页，留在空间列表页之外的地址上；在线时打开任务回到分支分区
+    if (controller.snapshot) view = 'workspace';
     editorVisible = true;
     const container = element('div');
     editorHost.append(container);
@@ -221,6 +336,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 指针按着：这次失焦多半由点击引起，补的重绘等点击落定再做，免得换掉正被点击的按钮。 */
   let pressing = false;
   const change = () => {
+    enterRoute();
     syncEditor();
     if (controller.user && !busy && typing()) {
       stale = true;
@@ -268,7 +384,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const context = JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId]);
     if (context !== renderedContext) {
       renderedContext = context;
-      leavePr();
+      // 换了账号或空间：上一个上下文的选中态作废，按地址重新取
+      prs.selected = null;
+      prs.selectedRecord = null;
+      fromRoute();
     }
     if (view === 'members' && !canManage(controller)) view = 'workspace';
     // 在线状态经 Realtime Presence 上报当前查看的 PR 与记录（只在 PR 分区里），只在变化时发送，不调用命令接口
@@ -281,9 +400,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const selection = typed?.selectionStart ?? null;
     const layout = regions();
     top.className =
-      layout.tabs ?
-        'sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b border-base-300 bg-base-100/95 px-4 pt-4 backdrop-blur md:-mx-6 md:px-6'
-      : 'sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b border-base-300 bg-base-100/95 px-4 py-4 backdrop-blur md:-mx-6 md:px-6';
+      'sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b border-base-300 bg-base-100/95 px-4 py-4 backdrop-blur md:-mx-6 md:px-6';
     top.replaceChildren(...layout.top);
     alerts.replaceChildren(...notices());
     aside.replaceChildren(...layout.aside);
@@ -292,13 +409,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     aside.hidden = !layout.aside.length;
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
-    if (layout.tabs) {
-      body.setAttribute('role', 'tabpanel');
-      body.setAttribute('aria-labelledby', `collaboration-tab-${view}`);
-    } else {
-      body.removeAttribute('role');
-      body.removeAttribute('aria-labelledby');
-    }
     editorVisible = layout.editor;
     editorHost.setAttribute('aria-label', tx('编辑分支数据'));
     showEditor();
@@ -315,27 +425,59 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     );
     if (focusLabel) restoreFocus(focusLabel, selection);
     if (disclosure) formDrafts.focusDisclosure(disclosure);
+    reconcileRoute();
   }
-  /** 按登录与团队状态决定各区域的内容。 */
+  /**
+   * 界面里换了分区或选中的变更请求（打开任务、点开通知、建好变更请求、没有成员管理权时回到第一个页面）：
+   * 把地址带过去。导航放到下一个微任务，免得在这次重绘里重入。
+   */
+  function reconcileRoute() {
+    const target = route.space;
+    const current = controller.workspace;
+    if (!target || !controller.snapshot || !current || !sameSpace(current, target)) return;
+    const desired =
+      view === 'prs' ?
+        prs.selected ?
+          `changes/${prs.selected}`
+        : 'changes'
+      : sectionOf(view);
+    const shown = route.section === 'changes' && route.changeId ? `changes/${route.changeId}` : route.section;
+    if (desired !== shown) queueMicrotask(() => options.route.navigate(spacePath(target, desired)));
+  }
+  /** 按登录状态与地址决定各区域的内容。 */
   function regions(): Regions {
     const top = [pageHeader(controller, headerActions)];
-    const empty = { aside: [], bottom: [], editor: false, tabs: false };
+    const empty = { aside: [], bottom: [], editor: false };
     if (!controller.user) return { ...empty, top, main: [signedOut()] };
-    if (!controller.snapshot) {
-      // 离线打开的本机任务：没有团队页，只有任务状态与编辑区
-      if (controller.task) return { ...empty, top, main: [taskView(controller, perform)], editor: true };
+    if (!route.space) {
+      dropUnavailable();
       return { ...empty, top, main: [teamPicker(controller, pickerActions)] };
     }
-    top.push(viewTabs(controller, view, chooseView));
+    if (unreachable()) return { ...empty, top: [], main: [unavailablePage('no-access')] };
+    const current = controller.workspace;
+    const here = !!controller.snapshot && !!current && sameSpace(current, route.space);
+    // 首次载入失败：停在载入失败页，给出重试；载入中不显示任何记录（ADMIN-US-237 AC#2）
+    if (here && controller.spaceLoadFailed) return { ...empty, top: [], main: [unavailablePage('load-failed')] };
+    dropUnavailable();
+    if (here && controller.spaceLoading)
+      return {
+        ...empty,
+        top,
+        main: [emptyState('refresh-cw', '正在载入空间…', '此设备第一次进入这个空间，正在载入主干')]
+      };
+    if (!here) {
+      // 离线打开的本机任务：没有团队页，只有任务状态与编辑区
+      if (controller.task) return { ...empty, top, main: [taskView(controller, perform)], editor: true };
+      return { ...empty, top, main: [emptyState('refresh-cw', '正在进入空间…')] };
+    }
     if (view === 'workspace') {
       const read = options.importAnonymous;
       const aside =
         controller.permits('edit') ?
           [tasksPanel(controller, perform, read && (() => importPreview(controller, perform, read)))]
         : [];
-      const main =
-        controller.task ? [taskView(controller, perform, taskPr())] : [noTaskNotice(controller)];
-      return { top, aside, main, bottom: [sharedPanel(controller)], editor: true, tabs: true };
+      const main = controller.task ? [taskView(controller, perform, taskPr())] : [noTaskNotice(controller)];
+      return { top, aside, main, bottom: [sharedPanel(controller)], editor: true };
     }
     const content = {
       prs: () => prs.view(),
@@ -343,18 +485,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       notifications: () => notificationsView(controller, perform, openNotice),
       members: () => adminView(controller, perform)
     }[view]();
-    return { ...empty, top, main: [content], tabs: true };
+    return { ...empty, top, main: [content] };
   }
   /** 会话失效或已退出（应用的路由随后会带到登录页）：说明并提供「去登录」。 */
   function signedOut(): HTMLElement {
     const actions =
       options.signIn ? [button('去登录', options.signIn, false, { tone: 'primary', icon: 'log-in' })] : [];
     return emptyState('lock', '登录后进入团队空间', '登录状态已失效或已退出，重新登录后回到这里。', actions);
-  }
-  function chooseView(next: CollaborationView, focus: boolean) {
-    view = next;
-    render();
-    if (focus) document.getElementById(`collaboration-tab-${next}`)?.focus();
   }
   function dismissMessage() {
     controller.notify('');
@@ -420,20 +557,44 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    * 无法再确认它是否生效，说明原因并由用户选择重新发送或放弃。
    */
   function pendingView() {
+    const pending = controller.pending()!;
     const content = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
     const actions = element('div', '', 'flex flex-wrap gap-2');
+    /** 确认或重发之前先回到请求所属的空间：地址与控制器停在同一个空间（ADMIN-US-237）。 */
+    const inItsSpace = (work: () => Promise<unknown>) =>
+      perform(async () => {
+        if (!route.space || !sameSpace(route.space, pending.workspace))
+          options.route.navigate(entryOf(pending.workspace));
+        await work();
+      });
     if (!controller.pendingExpired()) {
-      content.append(element('p', '上次请求还没有得到确认：可以按原请求确认结果或重试'));
+      content.append(
+        element(
+          'p',
+          tx('空间「{v0}」里的上次请求还没有得到确认：可以按原请求确认结果或重试', { v0: pending.workspace.name }),
+          '',
+          true
+        )
+      );
       actions.append(
-        button('确认或重试上次请求', () => perform(() => controller.retryPending()), false, {
+        button('确认或重试上次请求', () => inItsSpace(() => controller.retryPending()), false, {
           tone: 'primary',
           icon: 'refresh-cw'
         })
       );
     } else {
-      content.append(element('p', '上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃'));
+      content.append(
+        element(
+          'p',
+          tx('空间「{v0}」里的上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃', {
+            v0: pending.workspace.name
+          }),
+          '',
+          true
+        )
+      );
       actions.append(
-        button('重新发送上次请求', () => perform(() => controller.resendPending()), false, { icon: 'send' }),
+        button('重新发送上次请求', () => inItsSpace(() => controller.resendPending()), false, { icon: 'send' }),
         button('放弃上次请求', () => perform(async () => controller.discardPending()), false, { tone: 'ghost' })
       );
     }
@@ -463,12 +624,16 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         if (!disposed) void controller.failure(error);
       });
   }
+  enterRoute();
   render();
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
+  const unsubscribeRoute = options.route.subscribe(applyRoute);
   refreshOfflineShell();
   return () => {
     disposed = true;
     unsubscribeLanguage?.();
+    unsubscribeRoute();
+    dropUnavailable();
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);
     controller.removeEventListener('change', change);
@@ -485,4 +650,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     closeModals();
     host.replaceChildren();
   };
+}
+
+/** 界面内视图对应的地址段（变更请求另带标识，由调用方处理）。 */
+function sectionOf(view: CollaborationView): SpaceSection {
+  return (Object.keys(sectionViews) as SpaceSection[]).find(section => sectionViews[section] === view)!;
 }

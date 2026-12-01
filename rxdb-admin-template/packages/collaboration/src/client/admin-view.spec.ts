@@ -146,7 +146,7 @@ describe('成员与权限', () => {
     });
     const link = dialog().querySelector<HTMLInputElement>('input[aria-label="邀请链接（发送给目标邮箱用户）"]')!;
     expect(link.readOnly).toBe(true);
-    expect(link.value).toContain('/collaboration#join=');
+    expect(link.value).toContain('https://app.example/s#join=');
     expect(decodeURIComponent(link.value)).toContain(command.tokenHash);
     expect(decodeURIComponent(link.value)).toContain(command.id);
   });

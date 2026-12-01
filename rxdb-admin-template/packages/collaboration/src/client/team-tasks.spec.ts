@@ -539,3 +539,28 @@ describe('下发违约与失败回滚：不留孤儿分支，账本与库保持�
     expect(followed.forkArchive).toBeUndefined();
   });
 });
+
+describe('进入空间即开库（ADMIN-US-237）', () => {
+  it('此设备首次进入时把主干载入本机主干镜像并记下已载入；再进入不再下载；中途失败不记，下次进入按首次处理', async () => {
+    const { download } = await workspace();
+    const storage = memoryStorage();
+    const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+    const failing = await device(assetEntities, storage);
+    const broken: ExchangeDownload = vi.fn(async () => {
+      throw new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试');
+    });
+    await expect(failing.enterSpace(scope, broken)).rejects.toMatchObject({ code: 'unavailable' });
+    expect(failing.ledger.spaceLoaded(scope)).toBe(false);
+    await failing.logout();
+
+    const first = await device(assetEntities, storage);
+    const counted = vi.fn(download);
+    await expect(first.enterSpace(scope, counted)).resolves.toEqual({ firstLoad: true });
+    expect(counted).toHaveBeenCalled();
+    expect(first.ledger.spaceLoaded(scope)).toBe(true);
+    expect(await first.database!.currentBranch()).toBe('main');
+    counted.mockClear();
+    await expect(first.enterSpace(scope, counted)).resolves.toEqual({ firstLoad: false });
+    expect(counted).not.toHaveBeenCalled();
+  });
+});

@@ -11,6 +11,7 @@ import {
   Injector,
   input,
   runInInjectionContext,
+  signal,
   type OnInit
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -23,7 +24,13 @@ import {
   RouterOutlet
 } from '@angular/router';
 import { LucideDatabase as Database, LucideDynamicIcon } from '@lucide/angular';
-import { authSession } from '@rxdb-admin-template/collaboration/auth';
+import {
+  authSession,
+  parseSpacePath,
+  sameSpace,
+  shellLocation,
+  SpaceLocations
+} from '@rxdb-admin-template/collaboration/auth';
 import { filter, map } from 'rxjs';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
 import { AccountMenu } from './shell/account-menu';
@@ -31,7 +38,7 @@ import { loginUrl } from './shell/auth-gate';
 import { createRecordSearchSource } from './shell/record-search';
 import { ShellLocation } from './shell/shell-location';
 import { SyncSlot } from './shell/sync-slot';
-import { buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
+import { buildSpaceMenu, buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
 import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell';
 
 @Component({
@@ -102,10 +109,13 @@ export class App {
   private readonly db = useRxDB();
   private readonly router = inject(Router);
   private readonly i18n = useI18n();
+  /** 外壳的位置信号（ADMIN-US-227）：侧栏的空间菜单按它里面的权限决定成员页（ADMIN-US-237）。 */
+  private readonly here = signal(shellLocation.value);
+  /** 当前地址所在的空间（空间子树之外为 null）。 */
+  private readonly inSpace = computed(() => parseSpacePath(new URL(this.url(), 'https://app.invalid').pathname));
   readonly Database = Database;
   readonly entries = visibleEntityEntries(this.db.config.entities);
   readonly entryOfMenuId = entryOfMenuId;
-  readonly menu = computed(() => buildWorkbenchMenu(this.db.config.entities, this.i18n.t));
   readonly url = toSignal(
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
@@ -113,6 +123,14 @@ export class App {
     ),
     { initialValue: this.router.url }
   );
+  /** 空间子树里侧栏换成空间菜单，其余地址是本机数据菜单。 */
+  readonly menu = computed(() => {
+    const inSpace = this.inSpace();
+    if (!inSpace) return buildWorkbenchMenu(this.db.config.entities, this.i18n.t);
+    const here = this.here();
+    const permissions = here.kind === 'space' && sameSpace(here, inSpace.space) ? here.permissions : [];
+    return buildSpaceMenu(inSpace.space, permissions, this.i18n.t);
+  });
   /** 登录页在后台外壳之外单独渲染。 */
   readonly loginPage = computed(() => this.url().startsWith('/login'));
   readonly navigating = toSignal(
@@ -143,8 +161,10 @@ export class App {
     };
     session.addEventListener('identity', follow);
     inject(DestroyRef).onDestroy(() => session.removeEventListener('identity', follow));
+    // 命令面板的记录搜索查的是本机数据库：空间子树里不登记，免得跳转离开空间（空间内搜索归 ADMIN-US-247）
     const stop = effect(onCleanup => {
       this.i18n.locale();
+      if (this.inSpace()) return;
       onCleanup(
         workbenchShell.palette.registerSource(
           createRecordSearchSource(this.db, url => void this.router.navigateByUrl(url), this.i18n.t)
@@ -152,5 +172,14 @@ export class App {
       );
     });
     inject(DestroyRef).onDestroy(() => stop.destroy());
+    const unsubscribeHere = shellLocation.subscribe(() => this.here.set(shellLocation.value));
+    inject(DestroyRef).onDestroy(unsubscribeHere);
+    // 上次位置（ADMIN-US-237）：每次停留都记下，切换器与旧地址按它回到原页面
+    const visits = effect(() => {
+      const pathname = new URL(this.url(), 'https://app.invalid').pathname;
+      const user = authSession().user;
+      if (user) new SpaceLocations(window.localStorage, user.id).visit(pathname);
+    });
+    inject(DestroyRef).onDestroy(() => visits.destroy());
   }
 }

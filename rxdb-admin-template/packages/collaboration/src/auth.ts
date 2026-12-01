@@ -15,6 +15,22 @@ export {
   type ShellLocation,
   type ShellLocationOptions
 } from './client/shell-location.js';
+export {
+  SpaceLocations,
+  decodeSpaceId,
+  encodeSpaceId,
+  isSpaceRoute,
+  parseSpacePath,
+  sameSpace,
+  spaceListPath,
+  spacePath,
+  spaceRouteOf,
+  spaceRoutes,
+  type SpaceKey,
+  type SpaceRoute,
+  type SpaceRouteLocation,
+  type SpaceSection
+} from './client/space-directory.js';
 export { mountSyncSlot, type SyncSlotModule, type SyncSlotOptions } from './client/sync-slot.js';
 
 /** 判断回跳地址是否还在本站用的假想源：按浏览器同一套 URL 规则解析后，源不变才算本站路径。 */

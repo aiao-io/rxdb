@@ -15,12 +15,11 @@ export interface AccountMenuOptions {
   navigate: (url: string) => void;
   /** 当前地址（路径 + 查询 + 片段）：未登录时点「登录」，登录后回到这里。 */
   currentUrl: () => string;
-  /** 「团队协作」入口的应用内地址，默认 `/collaboration`。 */
-  collaborationPath?: string;
 }
 
 /**
- * 后台外壳顶栏右侧的账号菜单（全局认证的入口）：未登录时是「登录」，登录后是头像 + 邮箱，展开后有账号信息、「团队协作」与「退出账号」。
+ * 后台外壳顶栏右侧的账号菜单（全局认证的入口）：未登录时是「登录」，登录后是头像 + 邮箱，展开后有账号信息与「退出账号」。
+ * 进入团队空间改在顶栏的空间切换器里（ADMIN-US-237）。
  *
  * @remarks
  * 退出经全局会话：先跑登记过的退出前检查（例如团队协作的编辑界面还有没保存的输入），被拒绝时原因显示在菜单里；
@@ -74,16 +73,6 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     text.append(element('p', email, 'truncate text-sm font-medium', true), status);
     identity.append(avatar(email, 'md'), text);
     const list = element('ul', '', 'menu w-full p-0');
-    const collaboration = element('li');
-    const link = element('button', '');
-    link.type = 'button';
-    link.append(icon('users'), element('span', '团队空间'));
-    link.addEventListener('click', () => {
-      details.open = false;
-      options.navigate(options.collaborationPath ?? '/collaboration');
-    });
-    collaboration.append(link);
-    list.append(collaboration);
     const logout = element('li');
     const out = element('button', '');
     out.type = 'button';

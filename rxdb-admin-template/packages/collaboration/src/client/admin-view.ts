@@ -195,7 +195,13 @@ async function invite(
     expiresAt: Date.now() + invitationLifetime,
     expectedVersion: target.expectedVersion ?? 0
   });
-  return createInvitationLink(location.href, { teamId: data.teamId, appId: data.appId, id, token });
+  // 受邀人还不是成员：链接落到空间列表页（带出邀请），不指向空间地址（ADMIN-US-237）
+  return createInvitationLink(new URL('/s', location.origin).href, {
+    teamId: data.teamId,
+    appId: data.appId,
+    id,
+    token
+  });
 }
 
 /** 邀请创建好之后：显示链接并提供复制。 */

@@ -1,18 +1,8 @@
 import type { CollaborationController, WorkspaceEntry } from './controller.js';
-import {
-  alert,
-  avatar,
-  button,
-  element,
-  emptyState,
-  input,
-  modal,
-  modalActions,
-  section,
-  type Perform
-} from './elements.js';
+import { alert, avatar, button, element, emptyState, input, section, type Perform } from './elements.js';
 import { icon } from './icons.js';
 import { carriesInvitation } from './invitation-link.js';
+import { invitationInputTestId } from './space-switcher.js';
 import type { TaskEntry } from './task-ledger.js';
 import { tx } from './translate.js';
 
@@ -89,23 +79,19 @@ function offlineTasks(entries: readonly TaskEntry[], actions: TeamPickerActions)
 }
 
 /** 接受邀请的表单：邀请链接 + 「接受邀请」；页面地址就是邀请链接时预先填好并提示。 */
-function invitationForm(actions: TeamPickerActions, done?: () => void): HTMLElement {
+function invitationForm(actions: TeamPickerActions): HTMLElement {
   const form = element('div', '', 'space-y-3');
   const carried = carriesInvitation(location.href);
   if (carried) form.append(alert('已从当前地址读取邀请链接，确认后点「接受邀请」', 'info'));
   const link = input('邀请链接', carried ? location.href : '', 'text', {
     placeholder: '粘贴管理员发来的邀请链接'
   });
-  const accept = button(
-    '接受邀请',
-    () =>
-      actions.perform(async () => {
-        await actions.acceptInvitation(link.control.value);
-        done?.();
-      }),
-    false,
-    { tone: 'primary', icon: 'check' }
-  );
+  // 切换器的「接受邀请…」导航到空间列表页后把焦点放到这里（ADMIN-US-237）
+  link.control.dataset['testid'] = invitationInputTestId;
+  const accept = button('接受邀请', () => actions.perform(() => actions.acceptInvitation(link.control.value)), false, {
+    tone: 'primary',
+    icon: 'check'
+  });
   const row = element('div', '', 'flex flex-col gap-2 sm:flex-row sm:items-end');
   link.wrapper.classList.add('flex-1');
   row.append(link.wrapper, accept);
@@ -121,14 +107,4 @@ function invitationCard(actions: TeamPickerActions): HTMLElement {
   });
   card.append(invitationForm(actions));
   return card;
-}
-
-/** 已经在某个团队里时，从团队切换菜单打开的「接受团队邀请」对话框。 */
-export function openInvitationDialog(actions: TeamPickerActions): void {
-  const { dialog, box, close } = modal('接受空间邀请', {
-    icon: 'user-plus',
-    description: '邀请链接由团队管理员创建，只对受邀邮箱有效；接受后即进入该团队'
-  });
-  box.append(invitationForm(actions, close), modalActions(button('取消', close, false, { tone: 'ghost' })));
-  dialog.showModal();
 }

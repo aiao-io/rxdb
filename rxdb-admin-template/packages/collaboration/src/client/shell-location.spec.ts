@@ -6,6 +6,8 @@ let window: Window;
 beforeEach(() => {
   window = new Window();
   vi.stubGlobal('document', window.document);
+  for (const name of ['HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
+  vi.stubGlobal('window', window);
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -52,5 +54,36 @@ describe('外壳的位置信号（ADMIN-US-227）', () => {
     expect(label()).toBe('资产团队');
     dispose();
     expect(host.childElementCount).toBe(0);
+  });
+
+  it('给出导航时是空间切换器的开关：展开才渲染清单，Esc 收起、焦点回到开关，选一项后收起并导航（ADMIN-US-237 AC#1）', async () => {
+    const signal = new ShellLocationSignal();
+    signal.set(space);
+    const host = document.createElement('div') as unknown as HTMLElement;
+    document.body.append(host as never);
+    const navigate = vi.fn();
+    const dispose = mountShellLocation(host, {
+      signal,
+      navigate,
+      session: { user: null, online: false, auth: undefined }
+    });
+    const menu = host.querySelector('details')!;
+    const toggle = host.querySelector<HTMLElement>('[data-testid="shell-location"]')!;
+    const panel = host.querySelector<HTMLElement>('[data-testid="space-switcher"]')!;
+    expect(toggle.textContent).toBe('资产团队');
+    expect(panel.childElementCount).toBe(0);
+    menu.open = true;
+    menu.dispatchEvent(new window.Event('toggle') as unknown as Event);
+    await vi.waitFor(() => expect(panel.querySelectorAll('button').length).toBeGreaterThan(0));
+    menu.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape' }) as unknown as Event);
+    expect(menu.open).toBe(false);
+    expect(document.activeElement).toBe(toggle);
+    menu.open = true;
+    menu.dispatchEvent(new window.Event('toggle') as unknown as Event);
+    await vi.waitFor(() => expect(panel.querySelector('[data-testid="space-switcher-local"]')).not.toBeNull());
+    panel.querySelector<HTMLElement>('[data-testid="space-switcher-local"]')!.click();
+    expect(navigate).toHaveBeenCalledWith('/');
+    expect(menu.open).toBe(false);
+    dispose();
   });
 });

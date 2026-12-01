@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import { spaceRoutes } from '@rxdb-admin-template/collaboration/auth';
 import LoginPage from './pages/login-page';
 import { requireLogin } from './shell/auth-gate';
 export const routes: Routes = [
@@ -18,7 +19,20 @@ export const routes: Routes = [
         children: [{ path: ':namespace/:name', loadComponent: () => import('./pages/entity-list-page') }]
       },
       { path: 'search', loadComponent: () => import('./pages/search-page') },
-      { path: 'collaboration', loadComponent: () => import('./pages/collaboration-page') },
+      // 空间列表页与空间子树（ADMIN-US-237）：子树的段由协作包的路由清单生成，三端同一份；同一个页面按地址挂分区，
+      // 不带段或段不在清单里时替换成第一段
+      { path: 's', loadComponent: () => import('./pages/space-page') },
+      {
+        path: 's/:space',
+        loadComponent: () => import('./pages/space-page'),
+        children: [
+          { path: '', children: [] },
+          ...spaceRoutes.map(route => ({ path: route.path, children: [] })),
+          { path: '**', children: [] }
+        ]
+      },
+      // 旧地址重定向到最近空间或空间列表页（保留邀请片段）
+      { path: 'collaboration', loadComponent: () => import('./pages/collaboration-redirect') },
       { path: 'backup', loadComponent: () => import('./pages/backup-page') }
     ]
   }

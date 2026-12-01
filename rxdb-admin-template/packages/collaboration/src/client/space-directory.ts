@@ -142,6 +142,31 @@ export function isSpaceRoute(path: string): boolean {
   });
 }
 
+/** 地址解析出的协作位置：空间（空间列表页为 null）、分区与 `changes/:id` 里的变更请求。 */
+export interface SpaceRouteLocation {
+  readonly space: SpaceKey | null;
+  readonly section: SpaceSection;
+  readonly changeId: string | null;
+}
+
+/**
+ * 三端共用的地址解析：空间子树里的段不在路由清单里（含不带段）时给出改去的地址（清单里的第一段），
+ * 三端路由按它替换当前地址。
+ *
+ * @param pathname - 站内地址
+ * @returns 位置，以及要替换成的地址（不需要时为 null）
+ */
+export function spaceRouteOf(pathname: string): { location: SpaceRouteLocation; redirect: string | null } {
+  const parsed = parseSpacePath(pathname);
+  const first = spaceRoutes[0].section;
+  if (!parsed) return { location: { space: null, section: first, changeId: null }, redirect: null };
+  if (!isSpaceRoute(parsed.path))
+    return { location: { space: parsed.space, section: first, changeId: null }, redirect: spacePath(parsed.space) };
+  const [segment, id] = parsed.path.split('/');
+  const route = spaceRoutes.find(item => item.path.split('/')[0] === segment)!;
+  return { location: { space: parsed.space, section: route.section, changeId: id ?? null }, redirect: null };
+}
+
 /** `localStorage` 的最小接口。 */
 export interface DirectoryStorage {
   getItem(key: string): string | null;

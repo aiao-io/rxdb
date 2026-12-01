@@ -1,7 +1,21 @@
 import type { EntityType } from '@aiao/rxdb';
 import type { MenuNode } from '@aiao/rxdb-admin';
 import type { I18n } from '@aiao/rxdb-i18n';
-import { ArchiveRestore, Boxes, Flag, FolderKanban, LayoutDashboard, Search, Tags, Users, Wrench } from 'lucide-react';
+import { spacePath, spaceRoutes, type SpaceKey } from '@rxdb-admin-template/collaboration/auth';
+import {
+  ArchiveRestore,
+  Bell,
+  Boxes,
+  Flag,
+  FolderKanban,
+  GitPullRequest,
+  History,
+  LayoutDashboard,
+  Search,
+  Tags,
+  Users,
+  Wrench
+} from 'lucide-react';
 import type { JSX, ReactNode } from 'react';
 import { entityDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries, type WorkbenchEntityEntry } from '../entities/entity-registry';
@@ -68,13 +82,6 @@ export function buildWorkbenchMenu(entities: readonly EntityType[], translate?: 
           testId: 'search-nav-link'
         },
         {
-          id: 'collaboration',
-          label: label('nav.collaboration'),
-          icon: <Users size={16} />,
-          route: '/collaboration',
-          testId: 'collaboration-nav-link'
-        },
-        {
           id: 'backup',
           label: label('nav.backup'),
           icon: <ArchiveRestore size={16} />,
@@ -96,4 +103,49 @@ export function entryOfMenuId(entries: readonly WorkbenchEntityEntry[], id: stri
   if (!id.startsWith(ENTITY_MENU_PREFIX)) return undefined;
   const key = id.slice(ENTITY_MENU_PREFIX.length);
   return entries.find(entry => `${entry.namespace}/${entry.name}` === key);
+}
+
+/** 空间菜单项的图标：按路由清单里的图标名映射。 */
+const SPACE_ICONS: Record<string, JSX.Element> = {
+  'layout-dashboard': <LayoutDashboard size={16} />,
+  'git-pull-request': <GitPullRequest size={16} />,
+  history: <History size={16} />,
+  bell: <Bell size={16} />,
+  users: <Users size={16} />
+};
+
+/**
+ * 空间子树里的侧栏（ADMIN-US-237）：按协作包的路由清单生成，菜单项的标识与顺序和清单相同；需要权限的项（成员）
+ * 只对持有它的成员出现。
+ * @param space - 当前空间。
+ * @param permissions - 我在这个空间持有的权限（位置信号里的授权快照）。
+ * @param translate - 当前应用的翻译函数（协作词条以 `collaboration.` 为前缀）。
+ * @returns 菜单树。
+ */
+export function buildSpaceMenu(
+  space: SpaceKey,
+  permissions: readonly string[],
+  translate?: I18n['t']
+): MenuNode<ReactNode>[] {
+  const label = (text: string): string => translate?.(`collaboration.${text}`) ?? text;
+  return [
+    {
+      id: 'space',
+      label: label('团队空间'),
+      expanded: true,
+      children: spaceRoutes.flatMap(route =>
+        route.menu && (!route.permission || permissions.includes(route.permission)) ?
+          [
+            {
+              id: route.menu.key,
+              label: label(route.menu.label),
+              icon: SPACE_ICONS[route.menu.icon],
+              route: spacePath(space, route.path),
+              testId: route.menu.key
+            }
+          ]
+        : []
+      )
+    }
+  ];
 }

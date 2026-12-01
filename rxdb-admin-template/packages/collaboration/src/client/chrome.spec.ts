@@ -1,7 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSummary } from '../model.js';
-import { canManage, pageHeader, viewTabs, type HeaderActions } from './chrome.js';
+import { canManage, pageHeader, type HeaderActions } from './chrome.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
 import { useTranslation } from './translate.js';
@@ -55,7 +55,7 @@ function setup(state: Partial<CollaborationController> = {}) {
   const perform: Perform = async work => {
     await work();
   };
-  const actions: HeaderActions = { perform, selectWorkspace: vi.fn(async () => undefined), openInvitation: vi.fn() };
+  const actions: HeaderActions = { perform };
   const header = pageHeader(controller, actions);
   const button = (name: string) =>
     [...header.querySelectorAll('button')].find(
@@ -80,29 +80,12 @@ describe('页面顶栏', () => {
     expect(header.querySelector('[role="status"]')).toBeNull();
     expect(header.textContent).not.toContain('离线');
   });
-  it('进入团队后：团队切换列出可访问的团队并标出当前团队，选别的团队即切换并收起下拉', async () => {
-    const workspaces = [
-      { teamId: 'team', appId: 'assets', name: '团队甲' },
-      { teamId: 'other', appId: 'assets', name: '团队乙' }
-    ];
-    const { header, actions } = setup({ user: alice, snapshot: snapshot(), workspace: workspaces[0], workspaces });
-    const switcher = header.querySelector<HTMLDetailsElement>('[data-testid="team-switcher"]')!;
-    expect(switcher.querySelector('summary')?.getAttribute('aria-label')).toBe('切换空间：团队甲');
-    const items = [...switcher.querySelectorAll('ul button')];
-    expect(items.map(node => node.textContent)).toEqual(['团队甲', '团队乙', '接受空间邀请…']);
-    expect(items.map(node => node.getAttribute('aria-current'))).toEqual(['true', null, null]);
-    switcher.open = true;
-    (items[1] as HTMLButtonElement).click();
-    expect(switcher.open).toBe(false);
-    await vi.waitFor(() => expect(actions.selectWorkspace).toHaveBeenCalledWith(workspaces[1]));
-    (items[2] as HTMLButtonElement).click();
-    expect(actions.openInvitation).toHaveBeenCalledTimes(1);
-  });
-  it('团队名是用户数据：与产品文案同名时也不翻译', () => {
+  it('进入空间后：标题旁是当前空间名（换空间在外壳的空间切换器里，ADMIN-US-237），空间名是用户数据、不翻译', () => {
     useTranslation(key => `<${key.replace('collaboration.', '')}>`);
     const workspace = { teamId: 'team', appId: 'assets', name: '同步' };
     const { header } = setup({ user: alice, snapshot: snapshot({ name: '同步' }), workspace, workspaces: [workspace] });
-    expect(header.querySelector('[data-testid="team-switcher"] summary span')?.textContent).toBe('同步');
+    expect(header.querySelector('[data-testid="team-switcher"]')).toBeNull();
+    expect(header.textContent).toContain('/同步');
   });
   it('在线成员：每人一项（同一人多个页面合并，优先显示正在查看的位置），标出自己', () => {
     const presence = [
@@ -131,25 +114,11 @@ describe('页面顶栏', () => {
   });
 });
 
-describe('分区页签', () => {
-  const controller = (members = snapshot().members) =>
-    ({ user: alice, snapshot: snapshot({ members }) }) as unknown as CollaborationController;
-  it('列出工作区、数据 PR（进行中的数量）、历史与审计、通知（未读数）；成员管理者另有成员与权限', () => {
-    const tabs = [...viewTabs(controller(), 'workspace', vi.fn()).querySelectorAll('[role="tab"]')];
-    expect(tabs.map(tab => tab.textContent)).toEqual(['分支', '变更请求 2', '历史与审计', '通知 2', '成员与权限']);
-    expect(tabs.map(tab => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false', 'false']);
-    const reader = controller([{ ...snapshot().members[0], permissions: ['read'] }]);
-    expect(canManage(reader)).toBe(false);
-    expect([...viewTabs(reader, 'workspace', vi.fn()).querySelectorAll('[role="tab"]')]).toHaveLength(4);
-  });
-  it('点击选中，左右方向键移动并要求把焦点交给新页签', () => {
-    const choose = vi.fn();
-    const tabs = [...viewTabs(controller(), 'prs', choose).querySelectorAll<HTMLElement>('[role="tab"]')];
-    tabs[2].click();
-    expect(choose).toHaveBeenLastCalledWith('history', false);
-    tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    expect(choose).toHaveBeenLastCalledWith('history', true);
-    tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-    expect(choose).toHaveBeenLastCalledWith('members', true);
+describe('成员管理权', () => {
+  it('持有 manage 才算成员管理者（成员页的菜单与回跳按它判定）', () => {
+    const controller = (members = snapshot().members) =>
+      ({ user: alice, snapshot: snapshot({ members }) }) as unknown as CollaborationController;
+    expect(canManage(controller())).toBe(true);
+    expect(canManage(controller([{ ...snapshot().members[0], permissions: ['read'] }]))).toBe(false);
   });
 });

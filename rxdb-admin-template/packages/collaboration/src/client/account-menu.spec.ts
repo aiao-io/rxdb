@@ -45,17 +45,16 @@ describe('顶栏账号菜单', () => {
     item('登录').click();
     expect(navigate).toHaveBeenCalledWith('/login?redirect=%2Fdashboard%3Ftab%3D1%23top');
   });
-  it('登录后是头像 + 邮箱，展开后有账号信息、团队协作入口与退出账号', () => {
-    const { details, item, navigate } = setup();
+  it('登录后是头像 + 邮箱，展开后有账号信息与退出账号；进入空间在空间切换器里，菜单里没有团队空间入口（ADMIN-US-237）', () => {
+    const { details, item } = setup();
     const summary = details()!.querySelector('summary')!;
     expect(summary.getAttribute('aria-label')).toBeNull();
     expect(summary.textContent).toBe('账号：Aalice@example.test');
     expect(summary.querySelector('.avatar, [aria-hidden="true"]')?.textContent).toBe('A');
     expect(details()!.textContent).toContain('已登录');
     details()!.open = true;
-    item('团队空间').click();
-    expect(details()!.open).toBe(false);
-    expect(navigate).toHaveBeenCalledWith('/collaboration');
+    expect(item('团队空间')).toBeUndefined();
+    expect(item('退出账号')).toBeDefined();
   });
   it('离线时说明正在使用上次验证过的身份', () => {
     const fake = new FakeSession();

@@ -333,6 +333,17 @@ export const collaborationEnglish: Record<string, string> = {
     'The first load of this space did not finish; partially loaded data is not shown on this device. You can retry.',
   回到空间列表: 'Back to spaces',
   需要联网后重新登录: 'Connect to sign in again',
+  '这是上次更新的空间列表（{v0}）': 'This is the space list from the last update ({v0})',
+  空间列表需要联网后才能取到: 'Connect to get the space list',
+  当前: 'Current',
+  '接受邀请…': 'Accept invitation…',
+  '空间「{v0}」里的上次请求还没有得到确认：可以按原请求确认结果或重试':
+    'The last request in space “{v0}” is not confirmed yet: confirm its result or retry the original request',
+  '空间「{v0}」里的上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃':
+    'The last request in space “{v0}” is past the receipt retention period and its outcome cannot be confirmed. Check the space, then resend or discard it',
+  '正在进入空间…': 'Entering the space…',
+  '正在载入空间…': 'Loading the space…',
+  '此设备第一次进入这个空间，正在载入主干': 'This device is entering the space for the first time and is loading main',
   说明已随上次存成的版本固定: 'The description was fixed when the version was saved',
   分支的起点不在主干的历史上: 'The branch base is not in the history of main',
   登记信息与云端的分支不一致: 'The registration does not match the branch in the cloud',
@@ -590,8 +601,6 @@ export const collaborationEnglish: Record<string, string> = {
   '离线时无法登录，联网后再试': 'You cannot sign in while offline. Try again once connected',
   暂时连不上认证服务: 'The sign-in service cannot be reached right now',
   重试: 'Retry',
-  '上次请求还没有得到确认：可以按原请求确认结果或重试':
-    'Your last request has not been confirmed yet. Confirm its result or retry the original request',
   '订阅的变更请求有新动态、或有人在讨论里提及你时收到通知':
     'You get notified when a change request you follow changes or someone mentions you in a discussion',
   暂无通知: 'No notifications',

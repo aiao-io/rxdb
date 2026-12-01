@@ -108,6 +108,17 @@ export class TaskLedger {
     this.storage.setItem(storageKey(context.userId), JSON.stringify(entries));
     return structuredClone(next);
   }
+  /**
+   * 这个空间在此设备上的首次载入是否已完成（ADMIN-US-237）：最后一页主干导入成功之后才记下。空间级记录用单独的键，
+   * 不与分支条目共用（ADMIN-US-249 把分支条目改为按条目分键）。
+   */
+  spaceLoaded(scope: SpaceScope): boolean {
+    return this.storage.getItem(spaceKey(scope)) === 'loaded';
+  }
+  /** 记下这个空间的首次载入已完成。 */
+  markSpaceLoaded(scope: SpaceScope): void {
+    this.storage.setItem(spaceKey(scope), 'loaded');
+  }
   /** 锁定一个用户的全部条目（退出账号）：条目与团队库都保留，离线冷启动不再解锁它们，直到联网重新验证。 */
   lock(userId: string): void {
     const entries = this.list(userId).map(entry => ({ ...entry, locked: true }));
@@ -124,6 +135,16 @@ function parseEntries(value: string): TaskEntry[] {
     return [];
   }
 }
+
+/** 空间级记录的作用域：用户 × 团队 × 应用。 */
+export interface SpaceScope {
+  readonly userId: string;
+  readonly teamId: string;
+  readonly appId: string;
+}
+/** 空间级首次载入标记的存储键。 */
+const spaceKey = (scope: SpaceScope) =>
+  `admin-collaboration-space-loaded-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 
 /** 账本的存储键：格式版本加用户。 */
 const storageKey = (userId: string) => `admin-collaboration-tasks-v1:${userId}`;

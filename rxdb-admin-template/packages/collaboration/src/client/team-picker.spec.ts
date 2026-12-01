@@ -2,8 +2,9 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
+import { invitationInputTestId } from './space-switcher.js';
 import type { TaskEntry } from './task-ledger.js';
-import { openInvitationDialog, teamPicker, type TeamPickerActions } from './team-picker.js';
+import { teamPicker, type TeamPickerActions } from './team-picker.js';
 
 let window: Window;
 function stub(url: string) {
@@ -82,14 +83,8 @@ describe('选择空间', () => {
     expect(carried.view.querySelector<HTMLInputElement>('input[aria-label="邀请链接"]')!.value).toContain('#join=');
     expect(carried.view.textContent).toContain('已从当前地址读取邀请链接');
   });
-  it('团队切换菜单里的「接受团队邀请」对话框：接受成功后关闭', async () => {
-    const { actions } = setup();
-    openInvitationDialog(actions);
-    const dialog = document.querySelector('dialog')!;
-    expect(dialog.getAttribute('aria-labelledby')).toBe(dialog.querySelector('h2')?.id);
-    dialog.querySelector<HTMLInputElement>('input[aria-label="邀请链接"]')!.value = 'link';
-    [...dialog.querySelectorAll('button')].find(node => node.textContent === '接受邀请')!.click();
-    await vi.waitFor(() => expect(document.querySelector('dialog')).toBeNull());
-    expect(actions.acceptInvitation).toHaveBeenCalledWith('link');
+  it('邀请链接输入框带标识：切换器的「接受邀请…」导航到空间列表页后把焦点放到它上面（ADMIN-US-237）', () => {
+    const { view } = setup();
+    expect(view.querySelector(`[data-testid="${invitationInputTestId}"]`)?.getAttribute('aria-label')).toBe('邀请链接');
   });
 });

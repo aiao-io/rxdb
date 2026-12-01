@@ -1,3 +1,4 @@
+import { spaceRoutes } from '@rxdb-admin-template/collaboration/auth';
 import { ref } from 'vue';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import LoginPage from './pages/login-page.vue';
@@ -16,7 +17,20 @@ export const routes: RouteRecordRaw[] = [
     children: [{ path: ':namespace/:name', component: () => import('./pages/entity-list-page.vue') }]
   },
   { path: '/search', component: () => import('./pages/search-page.vue') },
-  { path: '/collaboration', component: () => import('./pages/collaboration-page.vue') },
+  // 空间列表页与空间子树（ADMIN-US-237）：子树的段由协作包的路由清单生成，三端同一份；同一个页面按地址挂分区，
+  // 不带段或段不在清单里时替换成第一段
+  { path: '/s', component: () => import('./pages/space-page.vue') },
+  {
+    path: '/s/:space',
+    component: () => import('./pages/space-page.vue'),
+    children: [
+      { path: '', component: { render: () => null } },
+      ...spaceRoutes.map(route => ({ path: route.path, component: { render: () => null } })),
+      { path: ':rest(.*)*', component: { render: () => null } }
+    ]
+  },
+  // 旧地址重定向到最近空间或空间列表页（保留邀请片段）
+  { path: '/collaboration', component: () => import('./pages/collaboration-redirect.vue') },
   { path: '/backup', component: () => import('./pages/backup-page.vue') }
 ];
 export const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes });

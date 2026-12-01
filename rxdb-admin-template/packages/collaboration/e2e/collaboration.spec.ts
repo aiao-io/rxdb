@@ -707,7 +707,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   // 只读：工作区没有「我的任务」与新建任务，也没有成员与权限分区
   await openView(other, '分支');
   await expect(other.getByRole('button', { name: '新建分支', exact: true })).toHaveCount(0);
-  await expect(other.getByRole('tab', { name: /^成员与权限/ })).toHaveCount(0);
+  await expect(other.getByTestId('space-members')).toHaveCount(0);
   const operations: Record<string, Record<string, unknown>> = {
     edit: { type: 'task', id: 'reviewer-task', name: 'Reviewer task', expectedHead: root },
     comment: { type: 'reply', threadId: 'thread', body: 'Permitted reply', mentions: [] },
@@ -939,7 +939,6 @@ test('Broadcast 驱动刷新：他人的 PR、成员、讨论与通知不点刷�
   });
   // 讨论（details 类别，点到这个 PR）只重读打开着的 PR 详情；作者订阅了 PR，通知（点名本人）同时到达：通知页签出现未读数
   await expect(page.getByText('广播推来的评论', { exact: true })).toBeVisible();
-  await expect(page.getByRole('tab', { name: '通知 1', exact: true })).toBeVisible();
   await openView(page, '通知');
   await expect(page.getByRole('heading', { name: '通知（1 条未读）', exact: true })).toBeVisible();
   await context.close();

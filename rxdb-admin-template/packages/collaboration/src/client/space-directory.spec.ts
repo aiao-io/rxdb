@@ -7,6 +7,7 @@ import {
   SpaceDirectoryCache,
   SpaceLocations,
   spacePath,
+  spaceRouteOf,
   spaceRoutes,
   type DirectoryStorage
 } from './space-directory.js';
@@ -92,6 +93,25 @@ describe('空间路由清单', () => {
     expect(isSpaceRoute('changes/abc/def')).toBe(false);
     expect(isSpaceRoute('settings')).toBe(false);
     expect(isSpaceRoute('')).toBe(false);
+  });
+});
+
+describe('三端共用的地址解析', () => {
+  it('空间子树的段对应分区与变更请求；不在清单里的段改去第一段；其他地址是空间列表页或本机数据', () => {
+    expect(spaceRouteOf(spacePath(alpha, 'changes/pr-1'))).toEqual({
+      location: { space: alpha, section: 'changes', changeId: 'pr-1' },
+      redirect: null
+    });
+    expect(spaceRouteOf(spacePath(alpha, 'members')).location.section).toBe('members');
+    expect(spaceRouteOf(`/s/${encodeSpaceId(alpha)}`)).toEqual({
+      location: { space: alpha, section: 'workspace', changeId: null },
+      redirect: spacePath(alpha)
+    });
+    expect(spaceRouteOf(spacePath(alpha, 'retired')).redirect).toBe(spacePath(alpha));
+    expect(spaceRouteOf('/s')).toEqual({
+      location: { space: null, section: 'workspace', changeId: null },
+      redirect: null
+    });
   });
 });
 

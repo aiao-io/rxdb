@@ -8,12 +8,13 @@ import type {
 } from '@rxdb-admin-template/collaboration';
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { act, cleanup, render } from '@testing-library/react';
-import { StrictMode } from 'react';
+import { StrictMode, type ReactNode } from 'react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
-import CollaborationPage from './collaboration-page';
+import SpacePage from './space-page';
 
 const mocks = vi.hoisted(() => ({
   database: { name: 'workbench-database' },
@@ -24,7 +25,8 @@ const mocks = vi.hoisted(() => ({
   createTeamDatabase: vi.fn<TeamDatabaseFactory>()
 }));
 
-vi.mock('@rxdb-admin-template/collaboration', () => ({
+vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
+  ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
   mountCollaboration: mocks.mount,
   readAnonymousRecords: mocks.readAnonymousRecords
 }));
@@ -39,6 +41,19 @@ vi.mock('./team-editor', async () => {
 
 /** 协作界面交给匿名导入的数据模式清单：接线只原样转交，用一个最小的清单即可。 */
 const schema = { schemaVersion: 1, entities: [] };
+
+/** 在路由里渲染空间页（任意地址都落到它），`wrap` 可再包一层（严格模式）。 */
+function page(path = '/s', wrap: (node: ReactNode) => ReactNode = node => node) {
+  return render(
+    wrap(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path='*' element={<SpacePage />} />
+        </Routes>
+      </MemoryRouter>
+    )
+  );
+}
 
 /** 取最近一次挂载收到的宿主元素与接线选项。 */
 function lastMount(): { host: HTMLElement; options: CollaborationOptions } {
@@ -96,7 +111,7 @@ function fill(text: string, values: Record<string, string>): string {
   return text.replace(PLACEHOLDER, (_match, name: string) => values[name] ?? `{${name}}`);
 }
 
-describe('协作页面接线', () => {
+describe('空间页接线（ADMIN-US-237）', () => {
   beforeEach(() => {
     mocks.shell.i18n = createWorkbenchI18n();
     mocks.mount.mockReset().mockReturnValue(mocks.dispose);
@@ -110,7 +125,7 @@ describe('协作页面接线', () => {
   });
 
   it('挂载后把页面自己的宿主元素交给协作界面', () => {
-    const view = render(<CollaborationPage />);
+    const view = page();
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     const { host } = lastMount();
     expect(host.tagName).toBe('DIV');
@@ -119,7 +134,7 @@ describe('协作页面接线', () => {
   });
 
   it('翻译委托工作台运行时，语言切换后输出对应语言并原样传递占位参数', async () => {
-    render(<CollaborationPage />);
+    page();
     const { translate } = lastMount().options;
     const plain = plainEntry();
     const withValues = placeholderEntry();
@@ -138,7 +153,7 @@ describe('协作页面接线', () => {
   });
 
   it('语言订阅在切换语言时通知监听器，退订后不再通知并释放运行时订阅', async () => {
-    render(<CollaborationPage />);
+    page();
     const { subscribeLanguage } = lastMount().options;
     if (!subscribeLanguage) throw new Error('缺少语言订阅接线');
     const listener = vi.fn();
@@ -159,7 +174,7 @@ describe('协作页面接线', () => {
   it('匿名导入用工作台数据库和全部预置实体读取资产，并原样返回读取结果', async () => {
     const records = { 'asset-1': { entity: 'Asset', fields: { name: '研发笔记本' } } };
     mocks.readAnonymousRecords.mockResolvedValue(records);
-    render(<CollaborationPage />);
+    page();
     const { importAnonymous } = lastMount().options;
     if (!importAnonymous) throw new Error('缺少匿名导入接线');
 
@@ -172,17 +187,17 @@ describe('协作页面接线', () => {
   });
 
   it('把应用的实体与字段标签交给协作界面', () => {
-    render(<CollaborationPage />);
+    page();
     expect(lastMount().options.labels).toBe(collaborationLabels);
   });
 
   it('把本端的团队库工厂交给协作界面', () => {
-    render(<CollaborationPage />);
+    page();
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
   });
 
   it('编辑界面经协作界面给出的渲染回调进入容器，卸载函数卸干净', async () => {
-    render(<CollaborationPage />);
+    page();
     const { renderEditor } = lastMount().options;
     const database = new RxDB({
       dbName: 'collaboration-page-spec-team',
@@ -209,13 +224,13 @@ describe('协作页面接线', () => {
   it('匿名导入读取失败时把原始错误交还协作界面处理', async () => {
     const failure = new Error('匿名库不可用');
     mocks.readAnonymousRecords.mockRejectedValue(failure);
-    render(<CollaborationPage />);
+    page();
 
     await expect(lastMount().options.importAnonymous?.(schema)).rejects.toBe(failure);
   });
 
   it('卸载时释放协作界面，且只释放一次', () => {
-    const view = render(<CollaborationPage />);
+    const view = page();
     expect(mocks.dispose).not.toHaveBeenCalled();
 
     view.unmount();
@@ -223,15 +238,24 @@ describe('协作页面接线', () => {
   });
 
   it('严格模式下重复挂载前先释放上一次挂载，卸载后挂载与释放成对', () => {
-    const view = render(
-      <StrictMode>
-        <CollaborationPage />
-      </StrictMode>
-    );
+    const view = page('/s', node => <StrictMode>{node}</StrictMode>);
     expect(mocks.mount).toHaveBeenCalledTimes(2);
     expect(mocks.dispose).toHaveBeenCalledTimes(1);
 
     view.unmount();
     expect(mocks.dispose).toHaveBeenCalledTimes(2);
+  });
+
+  it('空间、分区与变更请求来自地址；协作界面经路由桥导航后位置跟着变；段不在路由清单里时替换成第一段', async () => {
+    page('/s/a~app/changes/p1');
+    const { route } = lastMount().options;
+    expect(route.current()).toEqual({ space: { teamId: 'a', appId: 'app' }, section: 'changes', changeId: 'p1' });
+    const listener = vi.fn();
+    route.subscribe(listener);
+    await act(async () => route.navigate('/s/a~app/history'));
+    expect(listener).toHaveBeenCalled();
+    expect(route.current()).toEqual({ space: { teamId: 'a', appId: 'app' }, section: 'history', changeId: null });
+    await act(async () => route.navigate('/s/a~app/retired'));
+    expect(route.current().section).toBe('workspace');
   });
 });

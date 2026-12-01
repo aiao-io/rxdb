@@ -132,6 +132,23 @@ export class TeamTasks {
       '空间里的修改已锁定，请重新验证身份与权限'
     );
   }
+  /**
+   * 进入空间（ADMIN-US-237）：打开这个空间的团队库（持有查看权的成员都会进来）；此设备还没完成首次载入时把主干载入
+   * 本机主干镜像，逐页导入，最后一页导入成功之后才记下「已载入完成」。之后再进入不再下载，只由用户点拉取（C07）。
+   * 中途失败时不记标记，下次进入按首次处理，已导入的版本不重下（以本机主干头为已知版本）。
+   *
+   * @returns 这次是不是首次载入
+   */
+  enterSpace(scope: TeamScope, download: ExchangeDownload): Promise<{ readonly firstLoad: boolean }> {
+    return this.exclusive(async () => {
+      const database = await this.attach(scope);
+      if (this.ledger.spaceLoaded(scope)) return { firstLoad: false };
+      if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+      await pull(database, download, { branch: 'shared' }, await headOf(database));
+      this.ledger.markSpaceLoaded(scope);
+      return { firstLoad: true };
+    });
+  }
   /** 关闭当前团队库（切换团队、退出或锁定时）。 */
   detach(): Promise<void> {
     return this.exclusive(async () => {

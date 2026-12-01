@@ -1,32 +1,31 @@
 import type { Presence } from '../model.js';
-import type { CollaborationController, WorkspaceEntry } from './controller.js';
-import { avatar, button, dropdown, element, iconTile, tabList, type Perform, type TabItem } from './elements.js';
+import type { CollaborationController } from './controller.js';
+import { avatar, button, dropdown, element, iconTile, type Perform } from './elements.js';
 import { personName } from './format.js';
-import { icon, type IconName } from './icons.js';
 import { tx } from './translate.js';
 
-/** 团队协作页登录并选好团队之后的分区，对应顶栏下方的页签。 */
+/** 进入空间之后的分区，对应空间路由清单里的段（ADMIN-US-237）。 */
 export type CollaborationView = 'workspace' | 'prs' | 'history' | 'notifications' | 'members';
 
-/** 顶栏用到的动作，由挂载方提供。 */
+/** 页头用到的动作，由挂载方提供。 */
 export interface HeaderActions {
   perform: Perform;
-  /** 切换到另一个团队（挂载方顺带清掉 PR 的选中状态）。 */
-  selectWorkspace: (workspace: WorkspaceEntry) => Promise<void>;
-  /** 打开「接受团队邀请」对话框。 */
-  openInvitation: () => void;
 }
 
 /**
- * 团队协作的页头：标题与团队切换在左；在线成员与刷新在右。连接状态在外壳顶栏的同步组里（ADMIN-US-227），账号与退出在全局账号菜单里。
- * 团队切换与在线成员是 `details` 下拉，展开状态经 `data-disclosure-key` 在整块重绘之间保留。
+ * 团队空间的页头：标题与当前空间名在左；在线成员与刷新在右。换空间在外壳顶栏的空间切换器里、换分区在侧栏里（ADMIN-US-237），
+ * 连接状态在外壳顶栏的同步组里（ADMIN-US-227），账号与退出在全局账号菜单里。在线成员是 `details` 下拉，展开状态经
+ * `data-disclosure-key` 在整块重绘之间保留。
  */
 export function pageHeader(controller: CollaborationController, actions: HeaderActions): HTMLElement {
   const header = element('header', '', 'flex flex-wrap items-center gap-x-4 gap-y-3');
   const brand = element('div', '', 'flex min-w-0 items-center gap-2');
   brand.append(iconTile('users'), element('h1', '团队空间', 'text-lg font-semibold'));
-  if (controller.user && controller.snapshot)
-    brand.append(element('span', '/', 'text-base-content/70', true), teamSwitcher(controller, actions));
+  if (controller.user && controller.snapshot && controller.workspace)
+    brand.append(
+      element('span', '/', 'text-base-content/70', true),
+      element('span', controller.workspace.name, 'max-w-64 truncate font-medium', true)
+    );
   const tools = element('div', '', 'ms-auto flex flex-wrap items-center gap-2');
   // 有操作在进行时（宿主的 aria-busy）显示一个小转圈；连接状态只在顶栏同步组显示一处（ADMIN-US-227）
   tools.append(element('span', '', 'loading loading-spinner loading-xs hidden group-aria-busy:inline-block'));
@@ -43,98 +42,9 @@ export function pageHeader(controller: CollaborationController, actions: HeaderA
   return header;
 }
 
-/**
- * 顶栏下方的分区页签：工作区、数据 PR（进行中的数量）、历史与审计、通知（未读数）与成员与权限（只有成员管理者有）。
- * 计数进入页签的可访问名称（例如「通知 2」）。
- */
-export function viewTabs(
-  controller: CollaborationController,
-  current: CollaborationView,
-  choose: (view: CollaborationView, focus: boolean) => void
-): HTMLElement {
-  const data = controller.snapshot!;
-  const open = data.prs.filter(pr => pr.status === 'draft' || pr.status === 'review').length;
-  const items: TabItem<CollaborationView>[] = [
-    { id: 'workspace', label: '分支', icon: 'layout-dashboard' },
-    { id: 'prs', label: '变更请求', icon: 'git-pull-request', count: open },
-    { id: 'history', label: '历史与审计', icon: 'history' },
-    { id: 'notifications', label: '通知', icon: 'bell', count: data.unread, tone: 'primary' }
-  ];
-  if (canManage(controller)) items.push({ id: 'members', label: '成员与权限', icon: 'shield-check' });
-  return tabList('团队空间分区', 'collaboration', items, current, choose);
-}
-
 /** 当前用户在当前团队是否有成员管理权限。 */
 export function canManage(controller: Pick<CollaborationController, 'snapshot' | 'user'>): boolean {
   return !!controller.snapshot?.members.find(m => m.id === controller.user?.id)?.permissions.includes('manage');
-}
-
-/** 下拉菜单里的一项：菜单样式由 daisyUI 的 `.menu` 负责。 */
-function menuButton(
-  text: string,
-  action: () => void,
-  options: { icon?: IconName; literal?: boolean; current?: boolean } = {}
-): HTMLLIElement {
-  const item = element('li');
-  const node = element('button', '', options.current ? 'menu-active' : '');
-  node.type = 'button';
-  if (options.icon) node.append(icon(options.icon));
-  node.append(element('span', text, 'min-w-0 flex-1 truncate text-start', options.literal));
-  if (options.current) {
-    node.setAttribute('aria-current', 'true');
-    node.append(icon('check'));
-  }
-  node.addEventListener('click', action);
-  item.append(node);
-  return item;
-}
-
-/** 关掉下拉（点了其中一项之后），重绘时也保持关闭。 */
-function closeDropdown(node: HTMLElement): void {
-  const details = node.closest('details');
-  if (details) details.open = false;
-}
-
-/** 团队切换：当前团队名 + 下拉，列出可访问的团队与「接受团队邀请…」。 */
-function teamSwitcher(controller: CollaborationController, actions: HeaderActions): HTMLElement {
-  const current = controller.workspace;
-  const { details, summary, panel } = dropdown(
-    'btn btn-ghost btn-sm gap-1.5 text-sm font-medium',
-    'ul',
-    'menu z-30 w-72 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg'
-  );
-  details.dataset['disclosureKey'] = 'team-switcher';
-  details.setAttribute('data-testid', 'team-switcher');
-  const label = current?.name ?? tx('选择空间');
-  summary.setAttribute('aria-label', tx('切换空间：{v0}', { v0: label }));
-  summary.append(element('span', label, 'max-w-48 truncate', true), icon('chevron-down', 'size-3.5'));
-  panel.append(element('li', '团队空间', 'menu-title text-base-content/70'));
-  for (const workspace of controller.workspaces) {
-    const same = workspace.teamId === current?.teamId && workspace.appId === current?.appId;
-    const item = menuButton(
-      workspace.name,
-      () => {
-        closeDropdown(summary);
-        void actions.selectWorkspace(workspace);
-      },
-      { icon: 'users', literal: true, current: same }
-    );
-    panel.append(item);
-  }
-  const divider = element('li', '', 'my-1 h-px bg-base-300');
-  divider.setAttribute('aria-hidden', 'true');
-  panel.append(
-    divider,
-    menuButton(
-      '接受空间邀请…',
-      () => {
-        closeDropdown(summary);
-        actions.openInvitation();
-      },
-      { icon: 'user-plus' }
-    )
-  );
-  return details;
 }
 
 /** 每个成员一项：同一成员开了多个页面时取正在查看某个 PR 或记录的那个会话。 */
