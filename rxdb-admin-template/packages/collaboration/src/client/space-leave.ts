@@ -1,7 +1,7 @@
 /**
  * 离开空间的拦截（ADMIN-US-237 AC#8）：在轻量入口里，三端的导航守卫（React 的 `useBlocker`、Angular 的
  * `canActivateChild`、Vue 的 `beforeEach`）只问这里，不导入协作界面；协作界面挂在空间子树里时登记判定函数。
- * 编辑界面还有未保存的输入时，换空间、去本机数据与后退离开空间都被拦下。
+ * 实体页还有未保存的输入时，换空间、去本机数据、空间里的另一个菜单与后退都被拦下（ADMIN-US-238 AC#4）。
  */
 
 /** 判定函数：去这个站内地址是否放行。 */
@@ -58,5 +58,18 @@ export function registerSpaceUnsavedSink(next: SpaceUnsavedSink): () => void {
  * @param dirty - 有没有未保存的输入
  */
 export function reportSpaceUnsaved(dirty: boolean): void {
+  unsavedAt = dirty ? location.pathname : null;
   sink?.(dirty);
+}
+
+let unsavedAt: string | null = null;
+
+/**
+ * 报告未保存输入时实体页所在的路径（ADMIN-US-238 AC#4）：有未保存的输入时，只有留在这个路径上（只换查询参数）才放行。
+ * 记在报告时，所以浏览器后退时地址栏已经变了也认得出原来的页面。
+ *
+ * @returns 路径；没有未保存的输入时为 null
+ */
+export function spaceUnsavedPath(): string | null {
+  return unsavedAt;
 }

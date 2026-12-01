@@ -5,6 +5,18 @@
 export { mountAccount, type AccountMenuOptions } from './client/account-menu.js';
 export { carriesInvitation } from './client/invitation-link.js';
 export { mountLogin, type LoginPageOptions } from './client/login-page.js';
+export {
+  recordFilterParam,
+  recordFilterParamLimit,
+  recordIdsFilter,
+  recordListOf,
+  recordListParam,
+  recordListSearch,
+  showAllSearch,
+  type QueryParams,
+  type RecordIdsFilter,
+  type RecordListState
+} from './client/record-filter.js';
 export { AuthSession, authSession, type AuthConfig, type MessageTone } from './client/session.js';
 export {
   ShellLocationSignal,
@@ -41,8 +53,8 @@ export {
   type SpaceLeaveGuard,
   type SpaceUnsavedSink
 } from './client/space-leave.js';
-export { roleLabel, type Role } from './roles.js';
 export { mountSyncSlot, type SyncSlotModule, type SyncSlotOptions } from './client/sync-slot.js';
+export { roleLabel, type Role } from './roles.js';
 
 /** 判断回跳地址是否还在本站用的假想源：按浏览器同一套 URL 规则解析后，源不变才算本站路径。 */
 const sameSite = 'https://same-site.invalid';

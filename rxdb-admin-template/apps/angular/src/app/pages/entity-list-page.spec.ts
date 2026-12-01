@@ -1,0 +1,93 @@
+import { EntityListComponent } from '@aiao/rxdb-model-angular';
+import { Component, computed, input, output, provideZonelessChangeDetection } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { recordIdsFilter, recordListSearch } from '@rxdb-admin-template/collaboration/auth';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import EntityListPage from './entity-list-page';
+
+vi.mock('@aiao/rxdb-i18n-angular', () => ({
+  useI18n: () => ({ t: (key: string, values?: object) => (values ? `${key}:${JSON.stringify(values)}` : key) })
+}));
+vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => ({ config: { entities: [] } }) }));
+vi.mock('../entities/entity-registry', () => ({ findWorkbenchEntity: () => ({}) }));
+
+/** 实体列表的替身：把收到的初始筛选与固定条件写出来。 */
+@Component({
+  // 替身替换页面模板里的平台组件，必须与它同一个选择器
+  // eslint-disable-next-line @angular-eslint/component-selector
+  selector: 'rxdb-entity-list',
+  template: `<pre data-testid="entity-list-probe">{{ state() }}</pre>`
+})
+class EntityListProbe {
+  readonly name = input('');
+  readonly namespace = input('');
+  readonly fixedQuery = input<unknown>(undefined);
+  readonly initialFilter = input<string | undefined>(undefined);
+  readonly dirtyChange = output<boolean>();
+  readonly state = computed(() =>
+    JSON.stringify({ initialFilter: this.initialFilter() ?? null, fixedQuery: this.fixedQuery() ?? null })
+  );
+}
+
+/** 400 个记录标识：编码后超过放进地址的阈值。 */
+const many = Array.from({ length: 400 }, (_, index) => `record-${index}`);
+
+/** 导航到实体页，返回页面根元素与读实体列表入参的函数。 */
+async function page(url: string) {
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl(url);
+  const root = harness.routeNativeElement as HTMLElement;
+  const probe = () =>
+    JSON.parse(root.querySelector('[data-testid="entity-list-probe"]')?.textContent ?? '{}') as {
+      initialFilter: string | null;
+      fixedQuery: unknown;
+    };
+  return { harness, root, probe };
+}
+
+describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([{ path: 's/:space/entities/:namespace/:name', component: EntityListPage }])
+      ]
+    });
+    TestBed.overrideComponent(EntityListPage, {
+      remove: { imports: [EntityListComponent] },
+      add: { imports: [EntityListProbe] }
+    });
+  });
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('地址的 filter 参数原样作为列表的初始筛选，没有固定条件与记录清单的说明', async () => {
+    const { root, probe } = await page(`/s/a~app/entities/assets/Asset${recordListSearch(['a', 'missing'])}`);
+    expect(probe()).toEqual({ initialFilter: JSON.stringify(recordIdsFilter(['a', 'missing'])), fixedQuery: null });
+    expect(root.querySelector('[data-testid="space-entity-record-list"]')).toBeNull();
+  });
+
+  it('经内核暂存的记录清单：只列出清单里的记录并写明条数；点「显示全部」去掉清单，列出全部记录', async () => {
+    const search = recordListSearch(many, () => 'spec-key');
+    const { harness, root, probe } = await page(`/s/a~app/entities/assets/Asset${search}`);
+    expect(probe().fixedQuery).toEqual(recordIdsFilter(many));
+    const notice = root.querySelector('[data-testid="space-entity-record-list"]');
+    expect(notice?.getAttribute('role')).toBe('status');
+    expect(notice?.textContent).toContain('"count":400');
+    root.querySelector<HTMLButtonElement>('[data-testid="space-entity-show-all"]')?.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/s/a~app/entities/assets/Asset');
+    expect(root.querySelector('[data-testid="space-entity-record-list"]')).toBeNull();
+    expect(probe().fixedQuery).toBeNull();
+  });
+
+  it('刷新后（暂存里已没有这份清单）列出全部记录，并提示这份记录清单已失效', async () => {
+    const { root, probe } = await page('/s/a~app/entities/assets/Asset?records=gone');
+    expect(probe().fixedQuery).toBeNull();
+    expect(root.querySelector('[data-testid="space-entity-record-list-expired"]')?.textContent?.trim()).toBe(
+      'space.recordListExpired'
+    );
+    expect(root.querySelector('[data-testid="space-entity-show-all"]')).toBeNull();
+  });
+});

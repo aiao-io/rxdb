@@ -7,15 +7,17 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   31 |
-| 🚧 In Progress |    1 |
+| 🚧 In Progress |    3 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   47 |
+| 📝 Backlog     |   45 |
 | 🚫 Blocked     |    1 |
 | **合计**       |   80 |
 
-## 进行中（1 条）
+## 进行中（3 条）
 
 - [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)：步骤一、步骤二已合入（三端用例通过）；AC#4 的客户端登记随 ADMIN-US-249，AC#7 的超限分批是步骤三
+- [ADMIN-US-237 空间切换器、空间路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)：三步都已有实现（路由与进入、切换器与切换、离线进入）；待三端复验、双团队切换用例迁移与英文一遍
+- [ADMIN-US-238 团队空间的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)：实体页、只读说明、未保存拦截、筛选入参与记录清单、从本机数据导入、授权未知已实现；待三端复验与英文一遍
 
 ## 待评审（0 条）
 
@@ -87,8 +89,8 @@
 
 ### ADMIN-EPIC-007 空间与按角色显隐
 
-- ⬜ [ADMIN-US-237 空间切换器、空间路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)
-- ⬜ [ADMIN-US-238 团队空间的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)
+- 🚧 [ADMIN-US-237 空间切换器、空间路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)
+- 🚧 [ADMIN-US-238 团队空间的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)
 - ⬜ [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)
 - ⬜ [ADMIN-US-240 首次使用引导与空态](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)
 - ⬜ [ADMIN-US-241 角色预设与成员管理](stories/collaboration/ADMIN-US-241-role-presets-member-management.md)

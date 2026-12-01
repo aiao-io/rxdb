@@ -432,11 +432,11 @@ test('匿名资产只在预览确认后复制到任务，原库与共享分支�
   await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
   await page.goto('/collaboration');
   await selectTeam(page, fixture.name);
-  await expect(page.getByRole('heading', { name: '任务：导入本机资产', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: '预览匿名数据导入', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '任务：从本机数据导入', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: '从本机数据导入…', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('1 条本机记录');
   await expect(page.getByRole('dialog')).toContainText('匿名保留分类');
-  await page.getByRole('button', { name: '确认复制到新任务', exact: true }).click();
+  await page.getByRole('button', { name: '导入到新分支', exact: true }).click();
   // 匿名记录作为普通编辑写进新任务的工作树：已保存、未提交，也没有上传
   await expectList(page, '资产分类', 'name', ['匿名保留分类']);
   await expect(taskState(page)).toHaveText('有已保存未提交的改动（1 项）');
@@ -1060,7 +1060,9 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
   await expect(
     page.locator('section').filter({ has: page.getByRole('heading', { name: '成员与权限', exact: true }) })
   ).toContainText(fixture.reviewer.email);
+  // 菜单打开的是变更请求列表（地址 /changes），再选中这条变更请求
   await openView(page, '变更请求');
+  await openPr(page, 'gap · 待审核');
   // 断开：掉线时页面按修订号补齐一次（读一次工作区行），等这次读取结束再让别人发评论
   const caughtUp = page.waitForResponse(response => response.url().includes('/rest/v1/admin_workspaces'));
   blocked = true;
@@ -1354,37 +1356,35 @@ test('授权快照还没取到时写入口全关、联网取到即放开；断�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
-  // 授权来源连不上（请求发不出去）：团队库照常打开，快照从没取到。页面由离线外壳的 Service Worker 控制，它不接手的请求
-  // 回落到网络，Playwright 的 route 拦不到这种回落；改在浏览器的网络层（渲染进程发请求之前）挡下授权函数这一个地址。
+  // 授权来源连不上（请求发不出去）：进入空间即开库（ADMIN-US-237），所以在第一次进入之前挡下。页面由离线外壳的 Service Worker
+  // 控制，它不接手的请求回落到网络，Playwright 的 route 拦不到这种回落；改在浏览器的网络层（渲染进程发请求之前）挡下授权函数这一个地址。
   // 这个会话只在打开团队库的这一段挂着：它的网络代理还在时，离线刷新之后页面读到的 navigator.onLine 不再是离线
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.enable');
   await cdp.send('Network.setBlockedURLs', {
     urls: [new URL('/rest/v1/rpc/rxdb_caller_grants', fixture.supabaseUrl).href]
   });
-  await createTask(page, '授权未知');
+  await selectTeam(page, fixture.name);
   await expect(editor(page)).toBeVisible();
   await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');
   await expect(addButton(page)).toHaveCount(0);
   await cdp.detach();
-  // AC#3：从没取到过快照就离线冷启动，写入口照样全关，原因是授权未知
+  // AC#3：从没取到过快照就离线冷启动，离线进入此设备载入过的空间，写入口照样全关，原因是授权未知
   await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
   await page.context().setOffline(true);
   await page.reload();
-  await page.getByRole('button', { name: '离线任务：授权未知', exact: true }).click();
   await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');
   await expect(addButton(page)).toHaveCount(0);
-  // 联网：会话重新确认身份、补齐团队状态时团队库先连上授权来源取到快照，不刷新页面写入口即放开
+  // 联网：会话重新确认身份、补齐空间状态时团队库先连上授权来源取到快照，不刷新页面写入口即放开
   await page.context().setOffline(false);
   await expect(writeBlocked(page)).toHaveCount(0);
   await expect(addButton(page)).toBeVisible();
+  await createTask(page, '授权已知');
   await createRecord(page, '资产分类', { 分类名: '取到授权之后' });
-  // AC#4：断网冷启动沿用上次在线取到的快照，显隐与断网前一致，照样能写
+  // AC#4：断网冷启动沿用上次在线取到的快照，回到库里当前的分支，显隐与断网前一致，照样能写
   await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
   await page.context().setOffline(true);
   await page.reload();
-  await page.getByRole('button', { name: '离线任务：授权未知', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['取到授权之后']);
   await expect(writeBlocked(page)).toHaveCount(0);
   await expect(addButton(page)).toBeVisible();

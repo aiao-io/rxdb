@@ -7,7 +7,7 @@ import { modal } from './elements.js';
 import { createInvitationLink } from './invitation-link.js';
 import { mountCollaboration, type SpaceRouteState } from './mount.js';
 import type { AuthSession } from './session.js';
-import { parseSpacePath, spacePath, type SpaceSection } from './space-directory.js';
+import { parseSpacePath, sameSpace, spacePath, type SpaceSection } from './space-directory.js';
 import { canLeaveSpace, reportSpaceUnsaved } from './space-leave.js';
 import { resetSyncWorkbenches } from './sync-workbench.js';
 import type { TeamPickerActions } from './team-picker.js';
@@ -72,6 +72,12 @@ const h = vi.hoisted(() => {
       this.changed();
     });
     openOffline = vi.fn(async () => undefined);
+    offlineDrafts: unknown[] = [];
+    spaceLoadedOnDevice = vi.fn<(space: WorkspaceEntry) => boolean>(() => false);
+    enterSpaceOffline = vi.fn(async (space: WorkspaceEntry) => {
+      this.workspace = { teamId: space.teamId, appId: space.appId, name: space.teamId };
+      this.changed();
+    });
     acceptInvitation = vi.fn(async (teamId: string, appId: string) =>
       this.selectWorkspace({ teamId, appId, name: teamId })
     );
@@ -118,6 +124,7 @@ const h = vi.hoisted(() => {
     prs,
     state,
     header: undefined as HeaderActions | undefined,
+    perform: undefined as ((work: () => Promise<unknown>) => Promise<void>) | undefined,
     picker: undefined as TeamPickerActions | undefined,
     openNotice: undefined as ((notice: Notice) => void) | undefined
   };
@@ -134,6 +141,12 @@ vi.mock('./chrome.js', () => ({
   }
 }));
 vi.mock('./team-picker.js', () => ({
+  offlineTasks: (entries: { name: string }[]) => {
+    const node = document.createElement('div');
+    node.dataset['view'] = 'offline-tasks';
+    node.textContent = entries.map(entry => entry.name).join('、');
+    return node;
+  },
   teamPicker: (_controller: unknown, actions: TeamPickerActions) => {
     h.picker = actions;
     const node = document.createElement('div');
@@ -168,7 +181,13 @@ vi.mock('./task-view.js', () => ({
     return node;
   }
 }));
-vi.mock('./history-view.js', () => ({ historyView: () => document.createElement('div') }));
+vi.mock('./history-view.js', () => ({
+  // 历史分区：留下 perform，用来模拟「从此版本恢复为新分支的修改」这类在分区里打开分支的操作
+  historyView: (_controller: unknown, perform: (work: () => Promise<unknown>) => Promise<void>) => {
+    h.perform = perform;
+    return document.createElement('div');
+  }
+}));
 vi.mock('./admin-view.js', () => ({ adminView: () => document.createElement('div') }));
 vi.mock('./notifications-view.js', () => ({
   notificationsView: (_controller: unknown, _perform: unknown, open: (notice: Notice) => void) => {
@@ -327,6 +346,30 @@ describe('地址驱动空间与分区（ADMIN-US-237）', () => {
     // 中途的重绘不把旧空间的变更请求当作在线状态报给新空间
     expect(controller.trackPresence.mock.calls.every(([prId]) => prId === null)).toBe(true);
   });
+  it('在分区里打开了另一条分支（如从历史恢复）：回到实体页；进入空间时回到原来的分支不跳，留在地址指向的页面', async () => {
+    const page = setup(member, spacePath(teamA, 'history'));
+    await settle();
+    page.controller.task = { context: { taskId: 't1' }, branchId: 'b1' };
+    page.route.navigate.mockClear();
+    await h.perform!(async () => {
+      page.controller.task = { context: { taskId: 't2' }, branchId: 'b2' };
+    });
+    await settle();
+    expect(page.route.navigate).toHaveBeenLastCalledWith(spacePath(teamA, 'entities'));
+    // 换到空间 B 的历史页：进入时控制器回到 B 里原来的分支，地址不变
+    page.controller.selectWorkspace.mockImplementationOnce(async (workspace: WorkspaceEntry) => {
+      page.controller.workspace = workspace;
+      page.controller.task = { context: { taskId: 't3' }, branchId: 'b3' };
+      page.controller.changed();
+    });
+    page.route.go(spacePath(teamB, 'history'));
+    await settle();
+    page.route.navigate.mockClear();
+    page.controller.changed();
+    await settle();
+    expect(page.route.navigate).not.toHaveBeenCalled();
+    expect(page.route.current().section).toBe('history');
+  });
   it('进入被拦下（编辑界面还有未保存的输入）：交给 failure()，控制器留在原空间', async () => {
     const { controller, route } = await inPullRequest();
     controller.selectWorkspace.mockRejectedValueOnce(unsaved);
@@ -400,17 +443,25 @@ describe('地址驱动空间与分区（ADMIN-US-237）', () => {
     expect(page.host.querySelector('[data-testid="space-unavailable"]')).toBeNull();
     expect(page.view()).toBe('no-task');
   });
-  it('编辑界面有未保存的输入时，换空间、去本机数据与后退离开空间都被拦下并提示；同一空间里换分区放行；卸载后不再拦（AC#8）', async () => {
-    const { controller, dispose } = setup(member, spacePath(teamA));
+  it('实体页有未保存的输入时，换空间、去本机数据、空间里的另一个菜单与后退都被拦下并提示；只换查询参数放行；输入保存或取消后放行；卸载后不再拦（ADMIN-US-237 AC#8、ADMIN-US-238 AC#4）', async () => {
+    const entity = `${spacePath(teamA, 'entities')}/assets/Asset`;
+    const { controller, dispose } = setup(member, entity);
     await settle();
+    history.replaceState(null, '', entity);
     expect(canLeaveSpace('/dashboard')).toBe(true);
     reportSpaceUnsaved(true);
     expect(canLeaveSpace(spacePath(teamB))).toBe(false);
     expect(canLeaveSpace('/dashboard')).toBe(false);
+    expect(canLeaveSpace(spacePath(teamA, 'history'))).toBe(false);
+    expect(canLeaveSpace(`${spacePath(teamA, 'entities')}/assets/AssetCategory`)).toBe(false);
     expect(controller.failure).toHaveBeenCalledWith(expect.objectContaining({ code: 'unsaved' }));
+    expect(canLeaveSpace(`${entity}?filter=x`)).toBe(true);
+    reportSpaceUnsaved(false);
     expect(canLeaveSpace(spacePath(teamA, 'history'))).toBe(true);
+    reportSpaceUnsaved(true);
     dispose();
     expect(canLeaveSpace('/dashboard')).toBe(true);
+    history.replaceState(null, '', '/');
   });
   it('刚才还在的空间不可访问了（被移出、失去查看权）：去空间列表页，不显示无权访问页', async () => {
     const { controller, route, host } = setup(member, spacePath(teamA));
@@ -436,6 +487,48 @@ describe('地址驱动空间与分区（ADMIN-US-237）', () => {
     expect(location.hash).toBe('');
     expect(route.navigate).toHaveBeenLastCalledWith(spacePath({ teamId: 'b', appId: 'app' }));
     expect(host.textContent).toContain('邀请已接受');
+  });
+});
+
+describe('离线打开空间地址（ADMIN-US-237 AC#5）', () => {
+  /** 已登录（身份来自本机缓存）但离线。 */
+  const offline = (loaded: boolean) => (controller: FakeController) => {
+    controller.user = alice;
+    controller.online = false;
+    controller.spaceLoadedOnDevice.mockImplementation(space => loaded && sameSpace(space, teamA));
+  };
+  it('此设备载入过的空间：不联网进入，实体页上方列出这个空间里离线可继续的分支', async () => {
+    const page = setup(
+      controller => {
+        offline(true)(controller);
+        controller.offlineDrafts = [
+          { context: { ...teamA, userId: 'alice', taskId: 't1' }, name: '甲的分支', branchId: 'b1' },
+          { context: { ...teamB, userId: 'alice', taskId: 't2' }, name: '乙的分支', branchId: 'b2' }
+        ];
+      },
+      `${spacePath(teamA, 'entities')}/assets/Asset`
+    );
+    await settle();
+    expect(page.controller.enterSpaceOffline).toHaveBeenCalledWith({ teamId: teamA.teamId, appId: teamA.appId });
+    expect(page.controller.selectWorkspace).not.toHaveBeenCalled();
+    expect(page.host.dataset['section']).toBe('entities');
+    expect(page.host.textContent).toContain('甲的分支');
+    expect(page.host.textContent).not.toContain('乙的分支');
+  });
+  it('没载入过的空间：说明首次进入需要联网，不进入', async () => {
+    const page = setup(offline(false), spacePath(teamB));
+    await settle();
+    expect(page.controller.enterSpaceOffline).not.toHaveBeenCalled();
+    expect(page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')?.dataset['reason']).toBe(
+      'offline-first-entry'
+    );
+  });
+  it('离线且身份已过期（没有可用身份）：说明需要联网重新登录', async () => {
+    const page = setup(controller => {
+      controller.online = false;
+    }, spacePath(teamA));
+    await settle();
+    expect(page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')?.dataset['reason']).toBe('locked');
   });
 });
 

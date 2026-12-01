@@ -15,7 +15,7 @@ import {
   type RxDBIdentity,
   type RxDBOptions
 } from '@aiao/rxdb';
-import { RxDBAdapterSupabase } from '@aiao/rxdb-adapter-supabase';
+import { RxDBAdapterSupabase, SupabaseDataError } from '@aiao/rxdb-adapter-supabase';
 import type { VersionManager } from '@aiao/rxdb-plugin-history';
 import {
   rxDBPluginWorkingTree,
@@ -294,8 +294,8 @@ export interface TeamDatabase {
  * 并关闭已打开的连接。库里绑定的是别的身份时，连接按平台 US-035 报身份不匹配，本地数据不动。
  *
  * 授权来源是 `RxDBAdapterSupabase`（平台 US-238 的只接身份与授权：只调 `rxdb_caller_grants()`，不做日志表自检、不订阅变更频道），
- * 用全局会话的同一个客户端；首次在线打开时连不上它不挡打开，沿用库里的快照（平台 US-029），快照还没有时写入口全关。
- * 授权函数没部署这类配置错误让打开失败。
+ * 用全局会话的同一个客户端；首次在线打开时连不上它、或授权函数这次答不上来（服务端回错误）都不挡打开，沿用库里的快照
+ * （平台 US-029），快照还没有时写入口全关，下一次刷新再连。授权函数没部署这类配置错误让打开失败。
  * @param identity 本机库的身份（ADMIN-US-222），主体必须是 `scope.userId`。
  * @param session 全局会话：交出 Supabase 客户端与在线状态（见 {@link TeamGrantsSession}）。
  */
@@ -320,12 +320,28 @@ export async function openTeamDatabase(
     demand(versions, 'configuration', '空间库配置不正确');
     const enabled = await rxdb.workingTree.enableIfEmpty();
     demand(enabled.kind !== 'not_empty', 'configuration', '空间库配置不正确');
-    if (remoteConnected) await rxdb.connect(TEAM_GRANTS_ADAPTER);
+    const connected = remoteConnected && (await connectGrants(rxdb));
+    return rxdbTeamDatabase(rxdb, scope, session, connected);
   } catch (error) {
     await rxdb.destroy();
     throw error;
   }
-  return rxdbTeamDatabase(rxdb, scope, session, remoteConnected);
+}
+
+/**
+ * 连上授权来源，连接时读一次授权快照。授权函数这次答不上来（服务端回了错误，如 503：`SupabaseDataError`）时不挡打开，
+ * 快照保持原样——从没取到过就是授权未知，写入口全关，实体列表写明「还没取到授权」——下一次刷新再连（ADMIN-US-238 AC#9）。
+ * 没部署授权函数（`SupabaseConfigError`）与身份不匹配照常抛出。
+ * @returns 是否连上了
+ */
+async function connectGrants(rxdb: RxDB): Promise<boolean> {
+  try {
+    await rxdb.connect(TEAM_GRANTS_ADAPTER);
+    return true;
+  } catch (error) {
+    if (error instanceof SupabaseDataError) return false;
+    throw error;
+  }
 }
 
 /**
@@ -414,9 +430,8 @@ function rxdbTeamDatabase(
     async refreshGrants() {
       if (!session.online) return;
       if (!connected) {
-        // 连接时读一次快照，连不上就沿用库里的（平台 US-029）
-        await rxdb.connect(TEAM_GRANTS_ADAPTER);
-        connected = true;
+        // 连接时读一次快照，连不上或这次答不上来就沿用库里的（平台 US-029），下一次刷新再连
+        connected = await connectGrants(rxdb);
         return;
       }
       try {

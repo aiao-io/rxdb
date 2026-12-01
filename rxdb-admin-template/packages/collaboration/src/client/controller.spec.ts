@@ -20,6 +20,7 @@ import { importLimit } from './import-anonymous.js';
 import { TaskLedger, type Context } from './task-ledger.js';
 import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
+import { sharedBranchId } from './team-tasks.js';
 import { MemoryTeamDatabase, memoryStorage } from './team.testing.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
@@ -356,6 +357,34 @@ describe('session verification and access recovery', () => {
     await expect(expired.initialize()).rejects.toMatchObject({ code: 'locked' });
     expect(expired.user).toBeNull();
     expect(expired.offlineDrafts).toEqual([]);
+  });
+  it('离线进入载入过的空间：不发请求打开团队库、回到库里当前的分支，空间名取切换器缓存；没载入过的空间要求联网（ADMIN-US-237 AC#5）', async () => {
+    const { controller, storage, databases, database, ledger } = await initialized();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    localStorage.setItem(
+      'admin-collaboration-spaces:alice',
+      JSON.stringify({ entries: [{ teamId: 'team', appId: 'assets', name: '团队甲', role: 'admin' }], fetchedAt: 1 })
+    );
+    database.edit();
+    controller.dispose();
+    vi.stubGlobal('navigator', { onLine: false });
+    const cold = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(cold);
+    await cold.initialize();
+    const exchange = vi.spyOn(cold.reader, 'exchange');
+    const team = vi.spyOn(cold.reader, 'team');
+    await expect(cold.enterSpaceOffline({ teamId: 'other', appId: 'assets' })).rejects.toMatchObject({
+      code: 'offline'
+    });
+    expect(cold.spaceLoadedOnDevice({ teamId: 'team', appId: 'assets' })).toBe(true);
+    expect(cold.spaceLoadedOnDevice({ teamId: 'other', appId: 'assets' })).toBe(false);
+    await cold.enterSpaceOffline({ teamId: 'team', appId: 'assets' });
+    expect(cold.workspace).toEqual({ teamId: 'team', appId: 'assets', name: '团队甲' });
+    expect(cold.snapshot).toBeNull();
+    expect(cold.teamDatabase()).toBe(database);
+    expect(cold.task).toMatchObject({ saved: 1, branchId: database.active });
+    expect(exchange).not.toHaveBeenCalled();
+    expect(team).not.toHaveBeenCalled();
   });
   it('同步工作台在身份变化时释放控制器并锁定本机任务；普通释放（页面卸载）不锁', async () => {
     const { controller, ledger, database } = await initialized();
@@ -965,7 +994,6 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     database.edit('kept');
     const branchId = controller.task!.branchId;
     await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
-    expect(controller.task).toBeNull();
     exchange.mockClear();
     await controller.openTask('task');
     expect(exchange).not.toHaveBeenCalled();
@@ -1088,6 +1116,32 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
 });
 
 describe('进入空间即开库（ADMIN-US-237）', () => {
+  it('刷新后回到原位：空间库当前的分支承载本人的分支时，进入空间即打开它，内容原样、不下发；当前是主干镜像时不打开', async () => {
+    const { controller, exchange, database, ledger } = await setup();
+    // 此设备早已完成过这个空间的首次载入（真实流程里先进空间、再打开分支）
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    database.edit('kept');
+    const branchId = controller.task!.branchId;
+    exchange.mockClear();
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.task).toMatchObject({ branchId, saved: 1 });
+    expect(exchange).not.toHaveBeenCalled();
+    await database.switchBranch(sharedBranchId);
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.task).toBeNull();
+  });
+  it('没有编辑权限（被降权）时不打开当前分支，进入空间照常完成', async () => {
+    const { controller, database, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    const branchId = controller.task!.branchId;
+    const revoked = structuredClone(controller.snapshot!);
+    revoked.members[0]!.permissions = ['read'];
+    vi.mocked(controller.reader.team).mockResolvedValue(teamPageOf(revoked));
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.task).toBeNull();
+    expect(await database.currentBranch()).toBe(branchId);
+    expect(controller.teamDatabase()).toBe(database);
+  });
   it('首次载入失败：记下失败并提示原因，库不交给页面；用户点重试再载入，成功后交出这个空间的库', async () => {
     const { controller, exchange } = await setup();
     vi.mocked(controller.reader.team).mockResolvedValue({

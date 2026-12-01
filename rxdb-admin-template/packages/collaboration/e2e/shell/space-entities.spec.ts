@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type CDPSession, type Page, type Request } from '@playwright/test';
 import { encodeSpaceId } from '../../src/client/space-directory.js';
 import { roleFixture } from '../fixtures.js';
 import {
@@ -7,9 +7,14 @@ import {
   deleteRecord,
   editor,
   editRecord,
+  entityTab,
   expectForbidden,
   expectList,
+  fillField,
+  freshOtp,
+  listRecords,
   login,
+  logout,
   selectTeam,
   syncGroup
 } from '../support/index.js';
@@ -19,6 +24,11 @@ import {
  */
 
 const badge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
+const addButton = (page: Page) => editor(page).getByRole('button', { name: '+ 新增', exact: true });
+const writeBlocked = (page: Page) => editor(page).getByTestId('entity-write-blocked');
+/** 侧栏菜单里的一项（页签栏里可能有同名的页签）。 */
+const menuLink = (page: Page, name: string) =>
+  page.getByRole('complementary', { name: '主导航' }).getByRole('link', { name, exact: true });
 
 /** 记下页面发往命令入口的请求（只看 POST）。 */
 function commandLog(page: Page) {
@@ -29,7 +39,43 @@ function commandLog(page: Page) {
   return sent;
 }
 
-test('每个实体各有地址，是本机数据同一套列表；浏览不产生修改；空间里没有的实体显示失败态（AC#1）', async ({ page }) => {
+/** 列表里当前列出的分类名（不重选实体，保留地址里的筛选）。 */
+async function listedNames(page: Page): Promise<unknown[]> {
+  return ((await listRecords(page, ['name'])) ?? []).map(record => record['name']).sort();
+}
+
+/**
+ * 让授权函数答 503（ADMIN-US-238 AC#9）：页面由离线外壳的 Service Worker 控制，Playwright 的 route 拦不到回落到网络的请求，
+ * 改在浏览器的网络层拦下授权函数的 POST。返回放开拦截的函数。
+ */
+async function failGrants(page: Page): Promise<() => Promise<void>> {
+  const cdp: CDPSession = await page.context().newCDPSession(page);
+  let failing = true;
+  cdp.on('Fetch.requestPaused', event => {
+    const request = event.request as { method: string };
+    if (failing && request.method === 'POST')
+      void cdp.send('Fetch.fulfillRequest', {
+        requestId: event.requestId,
+        responseCode: 503,
+        responseHeaders: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Access-Control-Allow-Origin', value: '*' }
+        ],
+        body: Buffer.from(JSON.stringify({ message: 'Service Unavailable' })).toString('base64')
+      });
+    else void cdp.send('Fetch.continueRequest', { requestId: event.requestId });
+  });
+  await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/rxdb_caller_grants*' }] });
+  return async () => {
+    failing = false;
+    await cdp.send('Fetch.disable');
+    await cdp.detach();
+  };
+}
+
+test('每个实体各有地址，是本机数据同一套列表；浏览不产生修改；断网后同样可用；空间里没有的实体显示失败态（AC#1）', async ({
+  page
+}) => {
   const fixture = await roleFixture(page.request);
   const space = fixture.spaces.review;
   await login(page, fixture.accounts.viewer);
@@ -42,6 +88,15 @@ test('每个实体各有地址，是本机数据同一套列表；浏览不产�
     await expect(editor(page).locator('canvas').first()).toBeVisible();
   }
   await expect(badge(page)).toHaveCount(0);
+  // 断网后冷启动同一个实体页：不联网进入此设备载入过的空间，列表照常可用
+  await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
+  const here = page.url();
+  await page.context().setOffline(true);
+  await page.reload();
+  await expect(editor(page).locator('canvas').first()).toBeVisible();
+  expect(page.url()).toBe(here);
+  await expect(badge(page)).toHaveCount(0);
+  await page.context().setOffline(false);
   // 空间里没有的实体（planning 夹具只在本机数据里）：失败态，不落到本机数据的同名实体
   await page.goto(`/s/${encodeSpaceId(space)}/entities/planning/Project`);
   await expect(page.getByTestId('entity-load-failed')).toBeVisible();
@@ -67,16 +122,25 @@ test('在自己的分支上保存：每次立即生效、不推送，↑N 按记
   await expect(badge(page)).toHaveText('1');
 });
 
-test('只读成员：没有新增入口、列表上方常驻写明角色的只读说明；绕过界面上传被服务端拒绝（AC#3）', async ({ page }) => {
+test('只读成员与审核者：没有新增入口、列表上方常驻写明角色的只读说明；绕过界面上传被服务端拒绝（AC#3）', async ({
+  page
+}) => {
   const fixture = await roleFixture(page.request);
   const space = fixture.spaces.review;
-  await login(page, fixture.accounts.viewer);
-  await selectTeam(page, space.name);
-  await expect(editor(page).locator('canvas').first()).toBeVisible();
-  const notice = page.getByTestId('space-entity-readonly');
-  await expect(notice).toContainText('只读成员');
-  await expect(notice).toHaveAttribute('role', 'status');
-  await expect(editor(page).getByRole('button', { name: '+ 新增', exact: true })).toHaveCount(0);
+  for (const [role, label] of [
+    ['viewer', '只读成员'],
+    ['reviewer', '审核者']
+  ] as const) {
+    await login(page, fixture.accounts[role]);
+    await selectTeam(page, space.name);
+    await expect(editor(page).locator('canvas').first()).toBeVisible();
+    const notice = page.getByTestId('space-entity-readonly');
+    await expect(notice).toContainText(label);
+    await expect(notice).toHaveAttribute('role', 'status');
+    await expect(addButton(page)).toHaveCount(0);
+    await logout(page);
+  }
+  await login(page, await freshOtp(page.request, fixture.accounts.viewer));
   await expectForbidden(page, { supabaseUrl: fixture.supabaseUrl, supabaseKey: fixture.supabaseKey }, space, {
     type: 'task',
     id: crypto.randomUUID(),
@@ -84,6 +148,103 @@ test('只读成员：没有新增入口、列表上方常驻写明角色的只�
     expectedHead: 'unknown',
     operationId: crypto.randomUUID()
   });
+});
+
+test('编辑表单有未保存的输入：离开前浏览器提示；点侧栏另一个菜单与后退都被拦下、焦点回到表单并提示；有未保存的标记；取消后可以离开（AC#4）', async ({
+  page
+}) => {
+  const fixture = await roleFixture(page.request);
+  const space = fixture.spaces.review;
+  await login(page, fixture.accounts.editor);
+  await selectTeam(page, space.name);
+  await createTask(page, '未保存的输入');
+  await entityTab(page, '资产');
+  await entityTab(page, '资产分类');
+  await addButton(page).click();
+  await fillField(page, '分类名', '还没保存');
+  const marker = page.locator('[data-testid="space-entities"] [data-unsaved-input]');
+  await expect(marker).toBeVisible();
+  // 刷新或关页：离开提示由 beforeunload 的默认行为被取消触发
+  expect(
+    await page.evaluate(() => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    })
+  ).toBe(true);
+  const here = page.url();
+  const inDialog = () => page.evaluate(() => !!document.activeElement?.closest('dialog[open]'));
+  // 对话框是模态的：鼠标点不到侧栏，这里直接派发点击
+  await menuLink(page, '变更请求').dispatchEvent('click');
+  await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true }).first()).toBeVisible();
+  expect(page.url()).toBe(here);
+  expect(await inDialog()).toBe(true);
+  await page.goBack();
+  expect(page.url()).toBe(here);
+  await expect(marker).toBeVisible();
+  await page.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(marker).toHaveCount(0);
+  await menuLink(page, '变更请求').click();
+  await expect(page).toHaveURL(/\/changes$/);
+});
+
+test('带记录标识筛选条件的地址：只列出存在的记录，筛选区有可清除的条件；清除后列出全部，不存在的标识不报错（AC#5）', async ({
+  page
+}) => {
+  const fixture = await roleFixture(page.request);
+  const space = fixture.spaces.direct;
+  await login(page, fixture.accounts.editor);
+  await selectTeam(page, space.name);
+  await createTask(page, '筛选入参');
+  await createRecord(page, '资产分类', { 分类名: '甲分类' });
+  await createRecord(page, '资产分类', { 分类名: '乙分类' });
+  await expectList(page, '资产分类', 'name', ['甲分类', '乙分类']);
+  const records = (await listRecords(page, ['id', 'name'])) ?? [];
+  const kept = records.find(record => record['name'] === '甲分类')?.['id'];
+  expect(typeof kept).toBe('string');
+  const filter = { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: [kept, 'missing-record'] }] };
+  const path = new URL(page.url()).pathname;
+  await page.goto(`${path}?filter=${encodeURIComponent(JSON.stringify(filter))}`);
+  await expect.poll(() => listedNames(page)).toEqual(['甲分类']);
+  const clear = editor(page).getByTestId('clear-filter');
+  await expect(clear).toBeVisible();
+  await clear.click();
+  await expect.poll(() => listedNames(page)).toEqual(['乙分类', '甲分类']);
+  await expect(page.getByTestId('entity-load-failed')).toHaveCount(0);
+});
+
+test('从本机数据导入：预览条数后按所填名称新建分支并切过去，↑N 等于导入条数、不推送；只读成员没有入口；界面不出现「匿名」（AC#6）', async ({
+  page
+}) => {
+  const fixture = await roleFixture(page.request);
+  const space = fixture.spaces.direct;
+  await login(page, fixture.accounts.editor, '/entities/assets/AssetCategory');
+  await page.getByRole('button', { name: '+ 新增', exact: true }).click();
+  await page.getByRole('group', { name: '分类名' }).getByRole('textbox').fill('本机的分类');
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
+  await selectTeam(page, space.name);
+  const sent = commandLog(page);
+  await page.getByRole('button', { name: '从本机数据导入…', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('1 条本机记录');
+  await expect(dialog).toContainText('本机的分类');
+  await expect(page.locator('body')).not.toContainText('匿名');
+  await dialog.getByLabel('新分支名称', { exact: true }).fill('导入的分支');
+  await dialog.getByRole('button', { name: '导入到新分支', exact: true }).click();
+  await expect(page.getByRole('button', { name: '打开分支：导入的分支', exact: true })).toHaveAttribute(
+    'aria-current',
+    'true'
+  );
+  await expectList(page, '资产分类', 'name', ['本机的分类']);
+  await expect(badge(page)).toHaveText('1');
+  // 新建分支登记了一次（命令入口），之后的写入都不推送
+  expect(sent.length).toBeLessThanOrEqual(1);
+  await logout(page);
+  await login(page, fixture.accounts.viewer);
+  await selectTeam(page, space.name);
+  await expect(editor(page).locator('canvas').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: '从本机数据导入…', exact: true })).toHaveCount(0);
 });
 
 test('内嵌编辑区与主干只读表都不在了；分支面板与状态条在实体页上方，创建变更请求、另存为新分支、放弃修改仍可用（AC#7）', async ({
@@ -101,4 +262,25 @@ test('内嵌编辑区与主干只读表都不在了；分支面板与状态条�
   await expect(page.getByRole('button', { name: '另存为新任务…', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '放弃修改', exact: true })).toBeVisible();
   await expect(editor(page)).toBeVisible();
+});
+
+test('有编辑权的成员首次在此设备进入空间、授权读取失败：可以浏览、没有写入口，写明还没取到授权、不显示角色说明；放开后不刷新即出现写入口（AC#9）', async ({
+  page
+}) => {
+  const fixture = await roleFixture(page.request);
+  const space = fixture.spaces.direct;
+  await login(page, fixture.accounts.editor);
+  const release = await failGrants(page);
+  await selectTeam(page, space.name);
+  await expect(editor(page).locator('canvas').first()).toBeVisible();
+  await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');
+  await expect(page.getByTestId('space-entity-readonly')).toHaveCount(0);
+  await expect(addButton(page)).toHaveCount(0);
+  await release();
+  // 触发重连：联网后补齐空间状态时团队库连上授权来源，不刷新页面
+  await page.context().setOffline(true);
+  await page.context().setOffline(false);
+  await expect(writeBlocked(page)).toHaveCount(0);
+  await expect(addButton(page)).toBeVisible();
+  await expect(page.getByTestId('space-entity-readonly')).toHaveCount(0);
 });

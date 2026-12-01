@@ -19,19 +19,19 @@ import { readOnlyRecords } from './records-view.js';
 import { tx } from './translate.js';
 
 /**
- * 工作区左栏「我的任务」：新建任务（基于当前共享版本）、本人的任务列表（新的在上，打开着的那个高亮）、更早的任务与匿名数据导入。
- * 只有有编辑权限的成员才有这一栏。
- * @param importAnonymous 预览匿名数据导入；应用没提供匿名库读取时为 undefined，不显示入口。
+ * 实体页上方上下文区的「我的分支」：新建分支（基于当前主干）、本人的分支列表（新的在上，打开着的那条高亮）、更早的分支与
+ * 「从本机数据导入…」（ADMIN-US-238 AC#6）。只有有编辑权限的成员才有这一栏。
+ * @param importLocal 预览从本机数据导入；应用没提供本机数据读取时为 undefined，不显示入口。
  */
 export function tasksPanel(
   controller: CollaborationController,
   perform: Perform,
-  importAnonymous?: () => Promise<void>
+  importLocal?: () => Promise<void>
 ): HTMLElement {
   const data = controller.snapshot!;
   const panel = section('我的分支', {
     icon: 'git-branch',
-    description: '任务是共享数据的分支，审核合并后才进入共享数据'
+    description: '修改先存在分支上，推送后经变更请求合并才进入主干'
   });
   const name = input('分支名称', '', 'text', { placeholder: '例如：采购电脑' });
   const create = button('新建分支', () => perform(() => controller.createTask(name.control.value)), false, {
@@ -59,17 +59,17 @@ export function tasksPanel(
       list.append(item);
     }
     panel.append(list);
-  } else panel.append(element('p', '还没有任务：新建一个任务开始修改', 'text-sm text-base-content/70'));
+  } else panel.append(element('p', '还没有分支：新建一条分支来修改数据', 'text-sm text-base-content/70'));
   if (data.earlier.tasks)
     panel.append(
-      button('加载更早的任务', () => perform(() => controller.loadEarlierTasks()), false, {
+      button('加载更早的分支', () => perform(() => controller.loadEarlierTasks()), false, {
         tone: 'ghost',
         size: 'xs'
       })
     );
-  if (importAnonymous)
+  if (importLocal)
     panel.append(
-      button('预览匿名数据导入', () => perform(importAnonymous), false, {
+      button('从本机数据导入…', () => perform(importLocal), false, {
         tone: 'ghost',
         icon: 'import',
         className: 'w-full justify-start'
@@ -78,24 +78,21 @@ export function tasksPanel(
   return panel;
 }
 
-/** 工作区主栏在没有打开任务时的提示：有编辑权限就引导新建或打开任务，否则说明只读。 */
-export function noTaskNotice(controller: CollaborationController): HTMLElement {
-  if (!controller.permits('edit'))
-    return alert(
-      '你在这个团队没有「编辑与提交」权限：可以浏览共享数据与历史、参与数据 PR；修改数据需要管理员授予该权限',
-      'info'
-    );
+/**
+ * 上下文区在有编辑权限、还没打开分支时的提示：引导新建或打开分支。没有编辑权限的成员不用它，实体页上方常驻写明角色的只读说明。
+ */
+export function noTaskNotice(): HTMLElement {
   return emptyState(
     'git-branch',
-    '还没有打开的任务',
-    '在左侧新建任务或打开已有任务。修改先保存在任务里，同步并发起数据 PR，审核合并后才进入共享数据。'
+    '还没有打开的分支',
+    '在左侧新建分支或打开已有分支；修改先存在分支上，推送后经变更请求合并才进入主干。'
   );
 }
 
 /**
- * 预览匿名数据导入：数量、同 ID 记录与完整性冲突，确认后复制到新任务的工作树（不提交、不上传）。
- * 记录数超过单个提交的变更上限时不能确认：工作树一次提交整棵，超过的同步不上去。
- * @param read 读取匿名本机库里属于工作区数据模式清单的全部记录（只读）。
+ * 预览从本机数据导入（ADMIN-US-238 AC#6）：数量、同 ID 记录与完整性冲突，确认后新建一条以所填名称命名的分支、切过去并写进它的工作树
+ * （不推送）。记录数超过单个版本的上限时不能确认：写明本次的条数与上限，先在本机数据里分批整理。
+ * @param read 读取本机数据里属于空间数据模式清单的全部记录（只读）。
  */
 export async function importPreview(
   controller: CollaborationController,
@@ -109,9 +106,9 @@ export async function importPreview(
   const count = Object.keys(records).length;
   const collisions = Object.keys(records).filter(id => Object.hasOwn(shared, id));
   const checks = checkRecords(schema, { ...shared, ...records });
-  const { dialog, box, close } = modal('预览匿名数据导入', {
+  const { dialog, box, close } = modal('从本机数据导入', {
     icon: 'import',
-    description: '原匿名库保持原样；导入不会直接同步或修改共享数据。',
+    description: '本机数据保持原样；导入不会推送，也不会改动主干。',
     wide: true
   });
   const stats = element('div', '', 'flex flex-wrap gap-2');
@@ -121,7 +118,7 @@ export async function importPreview(
     badge(tx('冲突 {v0} 条', { v0: checks.length }), checks.length ? 'error' : 'ghost', true)
   );
   box.append(
-    element('p', tx('将 {v0} 条本机记录复制到 {v1} 的新任务', { v0: count, v1: data.name }), 'font-medium', true),
+    element('p', tx('将 {v0} 条本机记录复制到 {v1} 的新分支', { v0: count, v1: data.name }), 'font-medium', true),
     stats
   );
   if (collisions.length || checks.length) {
@@ -136,18 +133,24 @@ export async function importPreview(
   }
   if (count > importLimit)
     box.append(
-      alert(tx('本机记录超过单个版本的上限（{v0} 条），请先在本机工作台分批整理后再导入', { v0: importLimit }), 'error')
+      alert(
+        tx('本次 {v0} 条，超过单个版本的上限 {v1} 条：请先在本机数据里分批整理后再导入', {
+          v0: count,
+          v1: importLimit
+        }),
+        'error'
+      )
     );
   const table = element('div', '', 'max-h-80 overflow-auto rounded-box border border-base-300');
   table.append(readOnlyRecords(records, schema));
-  const name = input('导入任务名称', '导入本机资产');
+  const name = input('新分支名称', '从本机数据导入');
   box.append(
     table,
     name.wrapper,
     modalActions(
       button('取消', close, false, { tone: 'ghost' }),
       button(
-        '确认复制到新任务',
+        '导入到新分支',
         () => {
           close();
           return perform(() => controller.importRecords(name.control.value, records, schema));

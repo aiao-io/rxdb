@@ -14,20 +14,19 @@ import { PullRequestView } from './pr-view.js';
 import { authSession, type AuthSession } from './session.js';
 import {
   encodeSpaceId,
-  parseSpacePath,
   sameSpace,
   SpaceLocations,
   spacePath,
   type SpaceKey,
   type SpaceSection
 } from './space-directory.js';
-import { registerSpaceLeaveGuard, registerSpaceUnsavedSink } from './space-leave.js';
+import { registerSpaceLeaveGuard, registerSpaceUnsavedSink, spaceUnsavedPath } from './space-leave.js';
 import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
 import { defaultSyncWorkbench } from './sync-workbench.js';
 import type { TaskEntry } from './task-ledger.js';
 import { taskView, type TaskPrActions } from './task-view.js';
 import type { TeamDatabaseFactory } from './team-database.js';
-import { teamPicker, type TeamPickerActions } from './team-picker.js';
+import { offlineTasks, teamPicker, type TeamPickerActions } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
 import { importPreview, noTaskNotice, tasksPanel } from './workspace-view.js';
@@ -44,7 +43,7 @@ export interface CollaborationOptions {
   /** 订阅应用的语言切换，收到通知后重新渲染；返回取消订阅函数，卸载界面时调用。 */
   subscribeLanguage?: (listener: () => void) => () => void;
   /**
-   * 读取匿名本机库里属于工作区数据模式清单的全部记录，供「预览匿名数据导入」使用；不传则不显示该入口。
+   * 读取本机数据里属于空间数据模式清单的全部记录，供「从本机数据导入…」使用；不传则不显示该入口。
    * `schema` 是当前工作区的清单（决定读哪些实体与字段）。只读取，不修改匿名库。
    */
   importAnonymous?: (schema: SchemaManifest) => Promise<Records>;
@@ -154,11 +153,22 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     render();
   });
   const unregisterUnsaved = registerSpaceUnsavedSink(unsaved.open());
+  /** 打开着的分支与所在空间的标识：比较一次操作前后有没有换分支、换空间。 */
+  const taskKey = () => {
+    const task = controller.task;
+    return task ? `${task.context.taskId}|${task.branchId}` : '';
+  };
+  const spaceKey = () => (controller.workspace ? encodeSpaceId(controller.workspace) : '');
   const perform = async (work: () => Promise<unknown>) => {
     busy++;
     host.setAttribute('aria-busy', 'true');
+    const task = taskKey();
+    const space = spaceKey();
     try {
       await work();
+      // 在同一个空间里打开了另一条分支（新建、打开、从历史恢复、另存、导入）：在线时回到实体页，分支面板与状态条在它上方；
+      // 进入空间时回到原来的分支（换了空间）不跳，留在地址指向的页面
+      if (taskKey() && taskKey() !== task && spaceKey() === space && controller.snapshot) view = 'workspace';
     } catch (error) {
       await controller.failure(error);
     } finally {
@@ -225,7 +235,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    */
   const enterRoute = () => {
     const target = route.space;
-    if (!controller.user || !controller.online) return;
+    if (!controller.user) return;
+    if (!controller.online) {
+      enterOffline(target);
+      return;
+    }
     // 刚才还在这个空间里、现在它不在可访问的清单里了（被移出、失去查看权）：去空间列表页，原因由提示说明（ADMIN-US-233 的去向）
     if (target && entered && sameSpace(entered, target) && unreachable()) {
       entered = null;
@@ -243,6 +257,19 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     entering = key;
     // 换了上下文的那次重绘按地址取分区与选中态（见 renderPage）
     void perform(() => controller.selectWorkspace(entry)).finally(() => {
+      if (entering === key) entering = null;
+    });
+  };
+  /**
+   * 离线时按地址进入空间（ADMIN-US-237 AC#5）：此设备载入过的空间不访问网络打开它的库；没载入过的由页面说明首次进入需要联网。
+   */
+  const enterOffline = (target: SpaceKey | null) => {
+    if (!target || (controller.workspace && sameSpace(controller.workspace, target))) return;
+    if (!controller.spaceLoadedOnDevice(target)) return;
+    const key = encodeSpaceId(target);
+    if (entering === key) return;
+    entering = key;
+    void perform(() => controller.enterSpaceOffline(target)).finally(() => {
       if (entering === key) entering = null;
     });
   };
@@ -373,7 +400,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const selection = typed?.selectionStart ?? null;
     const layout = regions();
     // 实体页上方的上下文区只占它需要的高度，下面是应用的实体页（ADMIN-US-238）；其余分区占满页面
-    const contextArea = !!route.space && view === 'workspace' && !!controller.snapshot;
+    const inSpace = !!route.space && !!controller.workspace && sameSpace(controller.workspace, route.space);
+    const contextArea = inSpace && view === 'workspace' && (!!controller.snapshot || !controller.online);
     host.className =
       contextArea ?
         'collaboration group max-h-[45vh] shrink-0 overflow-auto'
@@ -424,7 +452,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function regions(): Regions {
     const top = [pageHeader(controller, headerActions)];
     const empty = { aside: [] };
-    if (!controller.user) return { ...empty, top, main: [signedOut()] };
+    if (!controller.user) {
+      // 离线打开空间地址、身份已过期：说明需要联网重新登录，登录入口离线时停用（ADMIN-US-237 AC#5）
+      if (route.space && !controller.online) return { ...empty, top: [], main: [unavailablePage('locked')] };
+      return { ...empty, top, main: [signedOut()] };
+    }
     if (!route.space) {
       dropUnavailable();
       return { ...empty, top, main: [teamPicker(controller, pickerActions)] };
@@ -443,10 +475,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         main: [emptyState('refresh-cw', '正在载入空间…', '此设备第一次进入这个空间，正在载入主干')]
       };
     if (!here) {
-      // 离线打开的本机任务：没有团队页，只有任务状态与编辑区
-      if (controller.task) return { ...empty, top, main: [taskView(controller, perform)] };
-      // 离线打开空间地址、还没打开分支：列出此设备上离线可继续的分支（ADMIN-US-237 步骤三之前沿用空间列表页的那一节）
-      if (!controller.online) return { ...empty, top, main: [teamPicker(controller, pickerActions)] };
+      if (!controller.online) return offlineRegions(route.space, top);
       return { ...empty, top, main: [emptyState('refresh-cw', '正在进入空间…')] };
     }
     if (view === 'workspace') {
@@ -455,7 +484,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         controller.permits('edit') ?
           [tasksPanel(controller, perform, read && (() => importPreview(controller, perform, read)))]
         : [];
-      const main = controller.task ? [taskView(controller, perform, taskPr())] : [noTaskNotice(controller)];
+      // 没有编辑权限的成员：实体页上方常驻写明角色的只读说明，上下文区不再重复
+      const idle = controller.permits('edit') ? [noTaskNotice()] : [];
+      const main = controller.task ? [taskView(controller, perform, taskPr())] : idle;
       return { top, aside, main };
     }
     const content = {
@@ -465,6 +496,20 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       members: () => adminView(controller, perform)
     }[view]();
     return { ...empty, top, main: [content] };
+  }
+  /**
+   * 离线时的空间页（ADMIN-US-237 AC#5）：载入过的空间进入后，实体页上方是打开着的分支的状态条，或此设备上这个空间里离线可继续的分支；
+   * 没载入过的空间说明首次进入需要联网。
+   */
+  function offlineRegions(space: SpaceKey, top: HTMLElement[]): Regions {
+    const inside = !!controller.workspace && sameSpace(controller.workspace, space);
+    if (!inside && !controller.spaceLoadedOnDevice(space))
+      return { aside: [], top: [], main: [unavailablePage('offline-first-entry')] };
+    dropUnavailable();
+    if (!inside) return { aside: [], top, main: [emptyState('refresh-cw', '正在进入空间…')] };
+    if (controller.task) return { aside: [], top, main: [taskView(controller, perform)] };
+    const drafts = controller.offlineDrafts.filter(entry => sameSpace(entry.context, space));
+    return { aside: [], top, main: drafts.length ? [offlineTasks(drafts, pickerActions)] : [] };
   }
   /** 会话失效或已退出（应用的路由随后会带到登录页）：说明并提供「去登录」。 */
   function signedOut(): HTMLElement {
@@ -604,9 +649,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const unsubscribeRoute = options.route.subscribe(applyRoute);
   // 离开空间（换空间、去本机数据、后退）之前：编辑界面还有未保存的输入就拦下，提示先保存或取消并把焦点放回表单
   const unregisterLeave = registerSpaceLeaveGuard(pathname => {
-    const from = route.space;
-    const target = parseSpacePath(pathname)?.space;
-    if (!from || (target && sameSpace(target, from)) || !controller.unsavedInput) return true;
+    // 有未保存的输入时只放行留在那个实体页上的导航（只换查询参数）；去别的页面一律拦下，焦点回到打开着的表单
+    if (!controller.unsavedInput || pathname === spaceUnsavedPath()) return true;
     void controller.failure(new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入'));
     document.querySelector<HTMLElement>('dialog[open] input, dialog[open] textarea, dialog[open] select')?.focus();
     return false;

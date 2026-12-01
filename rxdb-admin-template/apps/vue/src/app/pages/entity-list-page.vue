@@ -4,23 +4,29 @@
  *
  * 空间子树里（ADMIN-US-238）同一个页面读写空间库：未保存状态报给协作界面（拦下推送、切换与离开空间，离开页面前提示），
  * 根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
+ * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
+ * 清单已失效（刷新过）时列出全部并提示。
  */
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { EntityList } from '@aiao/rxdb-model-vue';
 import { useRxDB } from '@aiao/rxdb-vue';
 import {
   parseSpacePath,
+  recordFilterParam,
+  recordListOf,
+  recordListParam,
   reportSpaceUnsaved,
   roleLabel,
   sameSpace,
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
 import { computed, onUnmounted, ref, shallowRef } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { findWorkbenchEntity } from '../entities/entity-registry';
 const db = useRxDB();
 const { t } = useI18n();
 const route = useRoute();
+const router = useRouter();
 const namespace = computed(() => String(route.params['namespace'] ?? ''));
 const name = computed(() => String(route.params['name'] ?? ''));
 const found = computed(() => findWorkbenchEntity(db.config.entities, namespace.value, name.value));
@@ -30,6 +36,18 @@ const stopHere = shellLocation.subscribe(() => {
   here.value = shellLocation.value;
 });
 const dirty = ref(false);
+/** 按名取地址的查询参数（同 URLSearchParams 的 get）。 */
+const queryParam = (key: string): string | null => {
+  const value = route.query[key];
+  return typeof value === 'string' ? value : null;
+};
+/** 地址的 `filter` 参数：列表的初始筛选。 */
+const initialFilter = computed(() => queryParam(recordFilterParam) ?? undefined);
+/** 地址里暂存的记录清单（同一个查询读出同一份，交给列表的固定条件不随重绘变化）。 */
+const records = computed(() => recordListOf({ get: queryParam }));
+const fixedQuery = computed(() => (records.value.kind === 'list' ? records.value.filter : undefined));
+/** 「显示全部」：去掉地址里记录清单的键，其余参数保留。 */
+const showAll = () => void router.push({ query: { ...route.query, [recordListParam]: undefined } });
 /** 授权已知（有角色）且没有编辑权时的角色：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。 */
 const readonly = computed(() => {
   const space = inSpace.value;
@@ -53,6 +71,25 @@ onUnmounted(() => {
     class="page-host"
     :data-unsaved-input="inSpace && dirty ? 'true' : undefined"
     ><p
+      v-if="records.kind === 'list'"
+      class="alert alert-info alert-soft mx-4 mt-2 text-sm"
+      role="status"
+      data-testid="space-entity-record-list"
+      ><span>{{ t('space.recordList', { count: records.ids.length }) }}</span
+      ><button
+        class="btn btn-ghost btn-xs"
+        type="button"
+        data-testid="space-entity-show-all"
+        @click="showAll"
+        >{{ t('space.showAll') }}</button
+      ></p
+    ><p
+      v-else-if="records.kind === 'expired'"
+      class="alert alert-warning alert-soft mx-4 mt-2 text-sm"
+      role="status"
+      data-testid="space-entity-record-list-expired"
+      >{{ t('space.recordListExpired') }}</p
+    ><p
       v-if="readonly"
       class="alert alert-info alert-soft mx-4 mt-2 text-sm"
       role="status"
@@ -62,6 +99,8 @@ onUnmounted(() => {
       :key="`${namespace}/${name}`"
       :namespace="namespace"
       :name="name"
+      :initial-filter="initialFilter"
+      :fixed-query="fixedQuery"
       @dirty-change="report"
   /></div>
   <div

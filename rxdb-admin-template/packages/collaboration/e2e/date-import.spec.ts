@@ -50,6 +50,6 @@ test('review-date-import: anonymous records with persisted dates can be previewe
   await expect(page.getByTestId('entity-empty-state')).toHaveCount(0);
   await page.goto('/collaboration');
   await page.getByRole('button', { name: fixture.name, exact: true }).click();
-  await page.getByRole('button', { name: '预览匿名数据导入', exact: true }).click();
+  await page.getByRole('button', { name: '从本机数据导入…', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('3 条本机记录');
 });

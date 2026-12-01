@@ -1,4 +1,5 @@
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { fixtures } from '../fixtures.js';
 import type { Account } from './types.js';
 
 /**
@@ -11,6 +12,14 @@ export async function login(page: Page, account: Account, target = '/collaborati
   await page.getByRole('button', { name: '登录', exact: true }).click();
   // 登录后整页载入目标地址，顶栏的账号菜单随外壳异步挂上：几个浏览器上下文同时登录时会超过默认的 5 秒
   await expect(accountMenu(page)).toContainText(account.email, { timeout: 15_000 });
+}
+/**
+ * 同一个账号再登录一次要用新的验证码（验证码用过即失效）：向夹具服务为它签出一个新的。
+ */
+export async function freshOtp<T extends Account>(request: APIRequestContext, account: T): Promise<T> {
+  const response = await request.get(`${fixtures}/__otp?email=${encodeURIComponent(account.email)}`);
+  const { otp } = (await response.json()) as { otp: string };
+  return { ...account, otp };
 }
 /** 外壳顶栏的全局账号菜单（展开它的开关）。 */
 export const accountMenu = (page: Page) => page.getByTestId('account-menu').locator('summary');

@@ -23,7 +23,8 @@ export async function pushRound(page: Page, message?: string) {
   await expect(sheet).toBeVisible();
   if (message !== undefined) await fillSettled(sheet.getByTestId('push-confirm-message'), message);
   await sheet.getByTestId('push-confirm-submit').click();
-  await expect(group).toHaveAttribute('data-sync-round', String(round + 1));
+  // 一轮推送是一串命令（Edge 模式下还可能碰上函数冷启动）：整轮负载下会超过默认的 5 秒，只放宽等它结束的时间
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   return page.getByTestId('sync-result');
 }
 /**
@@ -116,6 +117,8 @@ export async function accept(
   id = fixture.invitation,
   token = fixture.token
 ) {
+  // 旧地址 /collaboration 先跳到空间列表页：等跳完再填，免得填在随即被替换的页面上（Angular 的路由会重建页面）
+  await expect(page).not.toHaveURL(/\/collaboration(?:[/?#]|$)/);
   await page.getByText('接受空间邀请', { exact: true }).click();
   await page.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture, id, token));
   await page.getByRole('button', { name: '接受邀请', exact: true }).click();

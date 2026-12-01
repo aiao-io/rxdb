@@ -6,6 +6,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   parseSpacePath,
+  recordFilterParam,
+  recordListOf,
+  recordListParam,
   reportSpaceUnsaved,
   roleLabel,
   sameSpace,
@@ -19,6 +22,8 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
  * @remarks
  * 空间子树里（ADMIN-US-238）同一个页面读写空间库：列表按实体重建；未保存状态报给协作界面（拦下推送、切换与离开空间，
  * 离开页面前提示），根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
+ * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
+ * 清单已失效（刷新过）时列出全部并提示。
  */
 @Component({
   selector: 'app-entity-list-page',
@@ -26,6 +31,34 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
   imports: [EntityListComponent],
   template: ` @if (found()) {
       <div class="page-host" [attr.data-unsaved-input]="inSpace() && dirty() ? 'true' : null">
+        @switch (records().kind) {
+          @case ('list') {
+            <p
+              class="alert alert-info alert-soft mx-4 mt-2 text-sm"
+              data-testid="space-entity-record-list"
+              role="status"
+            >
+              <span>{{ t('space.recordList', { count: recordCount() }) }}</span>
+              <button
+                class="btn btn-ghost btn-xs"
+                (click)="showAll()"
+                data-testid="space-entity-show-all"
+                type="button"
+              >
+                {{ t('space.showAll') }}
+              </button>
+            </p>
+          }
+          @case ('expired') {
+            <p
+              class="alert alert-warning alert-soft mx-4 mt-2 text-sm"
+              data-testid="space-entity-record-list-expired"
+              role="status"
+            >
+              {{ t('space.recordListExpired') }}
+            </p>
+          }
+        }
         @if (readonly(); as role) {
           <p class="alert alert-info alert-soft mx-4 mt-2 text-sm" data-testid="space-entity-readonly" role="status">
             {{ t('space.entityReadonly', { role: t('collaboration.' + roleLabel(role)) }) }}
@@ -33,10 +66,21 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
         }
         @if (inSpace()) {
           @for (entity of [key()]; track entity) {
-            <rxdb-entity-list [name]="name()" [namespace]="namespace()" (dirtyChange)="report($event)" />
+            <rxdb-entity-list
+              [fixedQuery]="fixedQuery()"
+              [initialFilter]="initialFilter()"
+              [name]="name()"
+              [namespace]="namespace()"
+              (dirtyChange)="report($event)"
+            />
           }
         } @else {
-          <rxdb-entity-list [name]="name()" [namespace]="namespace()" />
+          <rxdb-entity-list
+            [fixedQuery]="fixedQuery()"
+            [initialFilter]="initialFilter()"
+            [name]="name()"
+            [namespace]="namespace()"
+          />
         }
       </div>
     } @else {
@@ -48,7 +92,9 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
 })
 export default class EntityListPage {
   private readonly db = useRxDB();
-  private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.paramMap, { requireSync: true });
+  private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
   private readonly router = inject(Router);
   private readonly here = signal(shellLocation.value);
   readonly namespace = computed(() => this.params().get('namespace') ?? '');
@@ -56,6 +102,18 @@ export default class EntityListPage {
   readonly key = computed(() => `${this.namespace()}/${this.name()}`);
   readonly found = computed(() => findWorkbenchEntity(this.db.config.entities, this.namespace(), this.name()));
   readonly dirty = signal(false);
+  /** 地址的 `filter` 参数：列表的初始筛选。 */
+  readonly initialFilter = computed(() => this.query().get(recordFilterParam) ?? undefined);
+  /** 地址里暂存的记录清单（同一个查询读出同一份，交给列表的固定条件不随变更检测变化）。 */
+  readonly records = computed(() => recordListOf(this.query()));
+  readonly recordCount = computed(() => {
+    const records = this.records();
+    return records.kind === 'list' ? records.ids.length : 0;
+  });
+  readonly fixedQuery = computed(() => {
+    const records = this.records();
+    return records.kind === 'list' ? records.filter : undefined;
+  });
   readonly t = useI18n().t;
   readonly roleLabel = roleLabel;
   /** 当前地址所在的空间（本机数据页为 null）。 */
@@ -76,6 +134,14 @@ export default class EntityListPage {
     // 离开这个页面：未保存的输入随页面一起作废
     destroy.onDestroy(() => {
       if (this.inSpace()) reportSpaceUnsaved(false);
+    });
+  }
+  /** 「显示全部」：去掉地址里记录清单的键，其余参数保留。 */
+  showAll(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [recordListParam]: null },
+      queryParamsHandling: 'merge'
     });
   }
   /** 实体列表报来的未保存状态：标在根元素上并交给协作界面。 */

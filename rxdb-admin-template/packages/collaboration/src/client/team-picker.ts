@@ -60,8 +60,12 @@ function teamCard(workspace: WorkspaceEntry, actions: TeamPickerActions): HTMLLI
   return item;
 }
 
-/** 离线冷启动时可以继续编辑的本机任务（原用户上次在线验证过、未锁定的）。 */
-function offlineTasks(entries: readonly TaskEntry[], actions: TeamPickerActions): HTMLElement {
+/**
+ * 离线冷启动时可以继续编辑的本机任务（原用户上次在线验证过、未锁定的）：空间列表页列出全部，离线进入的空间页只列这个空间的。
+ * @param entries 可继续的任务
+ * @param actions 打开离线任务的动作
+ */
+export function offlineTasks(entries: readonly TaskEntry[], actions: TeamPickerActions): HTMLElement {
   const view = section('离线可继续的任务', {
     icon: 'cloud-off',
     description: '离线时只能打开上次在线验证过、仍然解锁的本机任务；联网后才能同步与审核'

@@ -66,8 +66,10 @@ export function grantsSession(
   let granted = [...permissions];
   let online = true;
   let reachable = true;
+  let unavailable = false;
   const grantsRpc = () =>
-    server.deployed === false ?
+    unavailable ? { data: null, error: { message: 'Service Unavailable' }, status: 503 }
+    : server.deployed === false ?
       {
         data: null,
         error: { code: 'PGRST202', message: 'Could not find the function public.rxdb_caller_grants' },
@@ -122,6 +124,10 @@ export function grantsSession(
     /** 会话刚在线确认过身份，网络随即断开：请求发不出去 */
     dropNetwork() {
       reachable = false;
+    },
+    /** 授权函数暂时答不上来（服务端回 503）；`true` 恢复之前一直如此 */
+    grantsUnavailable(value = true) {
+      unavailable = value;
     }
   };
 }

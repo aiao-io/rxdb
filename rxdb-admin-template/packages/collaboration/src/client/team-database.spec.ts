@@ -446,6 +446,24 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(unreachable.requests).toEqual(['rpc:rxdb_caller_grants']);
     expect(first.rxdb.grants.snapshot.status).toBe('unknown');
   });
+  it('授权读取失败（服务端回 503）：照常打开，授权未知、写入被拒；服务端恢复后刷新即取到快照、可以写，不重开库（ADMIN-US-238 AC#9）', async () => {
+    const other: TeamScope = { ...scope, userId: crypto.randomUUID() };
+    const grants = grantsSession(other);
+    grants.grantsUnavailable();
+    const database = await open(undefined, other, grants);
+    opened.push(database);
+    expect(database.grantsStatus()).toBe('unknown');
+    expect(database.permits('edit')).toBe(false);
+    expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['grants-unknown']);
+    // 仍答不上来：刷新不报错，仍未知
+    await database.refreshGrants();
+    expect(database.grantsStatus()).toBe('unknown');
+    grants.grantsUnavailable(false);
+    await database.refreshGrants();
+    expect(database.grantsStatus()).toBe('known');
+    expect(database.permits('edit')).toBe(true);
+    await database.writeRecords(category(), ['AssetCategory']);
+  });
   it('团队项目没部署授权函数：打开失败（配置错误）并关闭已建立的连接', async () => {
     const destroy = vi.spyOn(RxDB.prototype, 'destroy');
     await expect(

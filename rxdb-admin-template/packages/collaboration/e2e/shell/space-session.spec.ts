@@ -1,14 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
+import { encodeSpaceId } from '../../src/client/space-directory.js';
 import { roleFixture } from '../fixtures.js';
 import {
+  createRecord,
   createTask,
   editor,
   entityTab,
+  expectList,
   fillField,
+  freshOtp,
   login,
   logout,
   openView,
   selectTeam,
+  syncGroup,
   unsavedInput
 } from '../support/index.js';
 
@@ -33,6 +38,38 @@ function tabUrls(page: Page) {
     return urls;
   });
 }
+
+test('离线：此设备载入过的空间在新标签页可用、顶栏写明离线，没载入过的空间写明首次进入需要联网；已退出时先登录再回到该地址，未推送的修改仍在（AC#5）', async ({
+  page
+}) => {
+  const fixture = await roleFixture(page.request);
+  const { review, direct } = fixture.spaces;
+  await login(page, fixture.accounts.editor);
+  await selectTeam(page, review.name);
+  await createTask(page, '离线进入');
+  await createRecord(page, '资产分类', { 分类名: '未推送的分类' });
+  const here = page.url();
+  await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
+  // 第一种：离线，本机记下的身份未过期
+  await page.context().setOffline(true);
+  const tab = await page.context().newPage();
+  await tab.goto(here);
+  await expectList(tab, '资产分类', 'name', ['未推送的分类']);
+  await expect(syncGroup(tab)).toContainText('离线');
+  // 此设备从没进入过的空间：写明首次进入需要联网，不空白、不报错
+  await tab.goto(`/s/${encodeSpaceId(direct)}/entities`);
+  await expect(tab.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'offline-first-entry');
+  await tab.close();
+  await page.context().setOffline(false);
+  // 第三种：在线，已主动退出：先到登录页，登录后回到该地址，未推送的修改仍在
+  await logout(page);
+  await page.goto(here);
+  await expect(page).toHaveURL(/\/login\?redirect=/);
+  await login(page, await freshOtp(page.request, fixture.accounts.editor), new URL(here).pathname);
+  await expect(page).toHaveURL(here);
+  await expectList(page, '资产分类', 'name', ['未推送的分类']);
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+});
 
 test('编辑界面有未保存的输入：换空间、去本机数据与后退都被拦下并提示，仍停在空间里；取消输入后切换成功（AC#8）', async ({
   page
@@ -82,7 +119,8 @@ test('退出后在同一浏览器登录另一个账号：页签栏里没有空�
   await login(page, fixture.accounts.viewer, '/dashboard');
   expect((await tabUrls(page)).filter(url => url.startsWith('/s/'))).toEqual([]);
   await logout(page);
-  await login(page, fixture.accounts.admin, '/dashboard');
+  // 同一个账号再登录：验证码用过即失效，签出一个新的
+  await login(page, await freshOtp(page.request, fixture.accounts.admin), '/dashboard');
   expect((await tabUrls(page)).filter(url => url.startsWith('/s/'))).toEqual([]);
   await selectTeam(page, space.name);
   await expect(page).toHaveURL(/\/history$/);
@@ -95,6 +133,10 @@ test('本机数据路由离线可用：在线打开过实体页与 /search 后�
   await login(page, fixture.accounts.admin, '/search');
   await page.goto('/entities/assets/AssetCategory');
   await expect(page.getByRole('button', { name: '+ 新增', exact: true })).toBeVisible();
+  // 在线时打开过一次新增对话框：Angular 的详情对话框是按需加载的代码块，离线外壳只缓存在线时取到过的资源
+  await page.getByRole('button', { name: '+ 新增', exact: true }).click();
+  await expect(page.getByRole('group', { name: '分类名' })).toBeVisible();
+  await page.getByRole('button', { name: '取消', exact: true }).click();
   // 等离线外壳缓存好外壳文档（工作台库连上之后才准备）
   await expect
     .poll(() =>

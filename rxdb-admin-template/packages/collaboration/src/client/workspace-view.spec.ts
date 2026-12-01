@@ -56,7 +56,7 @@ function setup(options: { permissions?: string[]; head?: string; earlier?: boole
   return { controller, view: controller as unknown as CollaborationController, perform, button };
 }
 
-describe('工作区左栏「我的任务」', () => {
+describe('上下文区「我的分支」', () => {
   it('按输入的名称新建任务，回车与点击都可以', async () => {
     const { view, controller, perform, button } = setup();
     const panel = tasksPanel(view, perform);
@@ -77,44 +77,44 @@ describe('工作区左栏「我的任务」', () => {
     items[0].click();
     await vi.waitFor(() => expect(controller.openTask).toHaveBeenCalledWith('t2'));
   });
-  it('有更早的任务时提供加载入口；应用提供匿名库读取时才有导入入口', async () => {
+  it('有更早的分支时提供加载入口；应用提供本机数据读取时才有「从本机数据导入…」入口', async () => {
     const { view, controller, perform, button } = setup({ earlier: true });
     const importAnonymous = vi.fn(async () => undefined);
     const panel = tasksPanel(view, perform, importAnonymous);
-    button(panel, '加载更早的任务')!.click();
+    button(panel, '加载更早的分支')!.click();
     await vi.waitFor(() => expect(controller.loadEarlierTasks).toHaveBeenCalledTimes(1));
-    button(panel, '预览匿名数据导入')!.click();
+    button(panel, '从本机数据导入…')!.click();
     await vi.waitFor(() => expect(importAnonymous).toHaveBeenCalledTimes(1));
-    expect(button(tasksPanel(view, perform), '预览匿名数据导入')).toBeUndefined();
+    expect(button(tasksPanel(view, perform), '从本机数据导入…')).toBeUndefined();
   });
 });
 
 describe('工作区主栏', () => {
-  it('没有打开的任务：有编辑权限时引导新建或打开，没有编辑权限的成员看到权限说明', () => {
-    expect(noTaskNotice(setup().view).textContent).toContain('还没有打开的任务');
-    expect(noTaskNotice(setup({ permissions: ['read'] }).view).textContent).toContain('没有「编辑与提交」权限');
+  it('还没打开分支：引导新建或打开分支', () => {
+    expect(noTaskNotice().textContent).toContain('还没有打开的分支');
   });
 });
 
-describe('预览匿名数据导入', () => {
+describe('从本机数据导入（ADMIN-US-238 AC#6）', () => {
   const local: Records = {
-    a: { entity: 'AssetCategory', fields: { name: '匿名分类' } },
-    b: { entity: 'AssetCategory', fields: { name: '匿名分类' } }
+    a: { entity: 'AssetCategory', fields: { name: '本机分类' } },
+    b: { entity: 'AssetCategory', fields: { name: '本机分类' } }
   };
-  it('对话框列出条数、同 ID 记录与冲突，确认后按填写的任务名复制到新任务', async () => {
+  it('对话框列出条数、同 ID 记录与冲突，确认后按填写的名称新建分支并复制进去；界面不出现「匿名」', async () => {
     const { view, controller, perform } = setup();
     controller.loadSharedRecords.mockResolvedValue({ a: { entity: 'AssetCategory', fields: { name: '共享' } } });
     await importPreview(view, perform, async () => local);
     const dialog = document.querySelector('dialog')!;
-    expect(dialog.textContent).toContain('将 2 条本机记录复制到 团队甲 的新任务');
+    expect(dialog.textContent).toContain('将 2 条本机记录复制到 团队甲 的新分支');
+    expect(dialog.textContent).not.toContain('匿名');
     expect(dialog.textContent).toContain('同 ID 记录 1 条');
     expect(dialog.textContent).toContain('同 ID 记录将采用本机内容：a');
-    dialog.querySelector<HTMLInputElement>('input[aria-label="导入任务名称"]')!.value = '整理分类';
-    [...dialog.querySelectorAll('button')].find(node => node.textContent === '确认复制到新任务')!.click();
+    dialog.querySelector<HTMLInputElement>('input[aria-label="新分支名称"]')!.value = '整理分类';
+    [...dialog.querySelectorAll('button')].find(node => node.textContent === '导入到新分支')!.click();
     await vi.waitFor(() => expect(controller.importRecords).toHaveBeenCalledWith('整理分类', local, assetSchema));
     expect(document.querySelector('dialog')).toBeNull();
   });
-  it('超过单个提交的上限时说明原因，不能确认', async () => {
+  it('超过单个版本的上限时写明本次条数、上限与先在本机数据里分批整理，不能确认', async () => {
     const { view, perform } = setup();
     const many: Records = Object.fromEntries(
       Array.from({ length: importLimit + 1 }, (_, index) => [
@@ -124,8 +124,10 @@ describe('预览匿名数据导入', () => {
     );
     await importPreview(view, perform, async () => many);
     const dialog = document.querySelector('dialog')!;
-    expect(dialog.textContent).toContain('本机记录超过单个版本的上限');
-    const confirm = [...dialog.querySelectorAll('button')].find(node => node.textContent === '确认复制到新任务')!;
+    expect(dialog.textContent).toContain(
+      `本次 ${importLimit + 1} 条，超过单个版本的上限 ${importLimit} 条：请先在本机数据里分批整理后再导入`
+    );
+    const confirm = [...dialog.querySelectorAll('button')].find(node => node.textContent === '导入到新分支')!;
     expect(confirm.disabled).toBe(true);
   });
   it('完整性冲突如实列出条数与明细，确认按钮仍然可用：草稿允许不合格，合并时再拦', async () => {
@@ -141,10 +143,12 @@ describe('预览匿名数据导入', () => {
     expect(issues).toEqual(
       expect.arrayContaining(['orphan / categoryId：关联记录不存在', 'blank / name：必填文本不能为空'])
     );
-    const confirm = [...dialog.querySelectorAll('button')].find(node => node.textContent === '确认复制到新任务')!;
+    const confirm = [...dialog.querySelectorAll('button')].find(node => node.textContent === '导入到新分支')!;
     expect(confirm.disabled).toBe(false);
     confirm.click();
-    await vi.waitFor(() => expect(controller.importRecords).toHaveBeenCalledWith('导入本机资产', broken, assetSchema));
+    await vi.waitFor(() =>
+      expect(controller.importRecords).toHaveBeenCalledWith('从本机数据导入', broken, assetSchema)
+    );
   });
   it('取消关闭对话框，不复制任何记录', async () => {
     const { view, controller, perform } = setup();
