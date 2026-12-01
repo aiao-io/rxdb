@@ -63,8 +63,6 @@ interface SwitchAttemptPlan extends SwitchActionsFreshnessPlan {
   readonly preconditions: RxDBBranchSwitchPreconditions | undefined;
   /** 适配器是否调过前置钩子 */
   readonly probe: { prepared: boolean };
-  /** 声明这次写是分支物化（每笔事务前都要声明一次） */
-  readonly declare: () => void;
 }
 
 /**
@@ -400,16 +398,7 @@ export class VersionManager {
         tableSet,
         currentBranchId: currentBranch?.id ?? null,
         preconditions,
-        probe,
-        // 切分支重写的是实体表的**投影**，不是用户的编辑：矩阵行 4 要求它不产生工作树单元。
-        // 不声明的话挂载点只看见「有人在调 switchBranch」，与 undo/redo（行 6，必须产生单元）
-        // 完全同形，切一次分支就会把整批物化写记成一批未提交变更。每次重来都要重新声明（取用即清除）。
-        declare: () =>
-          declareTrustedWrite(adapter, {
-            file: 'VersionManager.ts',
-            symbol: 'switchBranch',
-            intent: TrustedWriteIntent.branch_materialization
-          })
+        probe
       });
       // 适配器的 switchBranch 内部包了事务（见各适配器 version/switch_branch.ts），
       // 走到这里说明已提交。此后任何失败都不该再发 Rollback —— 分支确实切过去了。
@@ -738,7 +727,14 @@ export class VersionManager {
     plan: SwitchAttemptPlan,
     attempt: number
   ): Promise<void> {
-    plan.declare();
+    // 切分支重写的是实体表的投影，不是用户的编辑：矩阵行 4 要求它不产生工作树单元。
+    // 不声明的话挂载点只看见「有人在调 switchBranch」，与 undo/redo（行 6，必须产生单元）
+    // 完全同形，切一次分支就会把整批物化写记成一批未提交变更。每次重来都要重新声明（取用即清除）。
+    declareTrustedWrite(adapter, {
+      file: 'VersionManager.ts',
+      symbol: '#switch_once',
+      intent: TrustedWriteIntent.branch_materialization
+    });
     return adapter.switchBranch({
       branchId: plan.branchId,
       actions,

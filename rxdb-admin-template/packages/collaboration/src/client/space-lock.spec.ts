@@ -89,7 +89,11 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
   it('独占段的 end 带上发起页结束时的位置，等跟随方回执再放锁：跟随方拿到锁时取到它；没收到 end 时为 undefined', async () => {
     const { a, b } = tabs();
     let release: () => void = () => undefined;
-    const running = a.exclusive('switch', () => new Promise<void>(resolve => (release = resolve)), async () => 'branch-2');
+    const running = a.exclusive(
+      'switch',
+      () => new Promise<void>(resolve => (release = resolve)),
+      async () => 'branch-2'
+    );
     await new Promise(resolve => setTimeout(resolve, 0));
     const turn = b.waitTurn();
     release();
@@ -98,7 +102,11 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     // 取走之后再等一次：没有新的 end
     await expect(b.waitTurn()).resolves.toBeUndefined();
     // 读位置失败按 null
-    await a.exclusive('pull', async () => undefined, () => Promise.reject(new Error('closed')));
+    await a.exclusive(
+      'pull',
+      async () => undefined,
+      () => Promise.reject(new Error('closed'))
+    );
     await expect(b.waitTurn()).resolves.toBeNull();
   });
 

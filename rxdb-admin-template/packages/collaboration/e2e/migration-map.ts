@@ -113,13 +113,14 @@ export const caseMigrations: Readonly<Record<string, CaseFate>> = {
     title: 'Realtime 断开期间页面照常可用，恢复后按修订号补齐变化（ADMIN-US-219 AC#7）',
     by: 'ADMIN-US-230'
   },
-  '跨设备续作：第二台设备导入同一任务，提交 ID、父链与作者与服务端一致，之后的提交接在原提交之后（ADMIN-US-221 AC#1）': {
-    fate: 'keep',
-    file: 'e2e/collaboration.spec.ts',
-    title:
-      '跨设备续作：第二台设备取回同一分支，版本 ID、父链与作者与服务端一致，之后的版本接在原版本之后（ADMIN-US-221 AC#1）',
-    by: 'ADMIN-US-249'
-  },
+  '跨设备续作：第二台设备导入同一任务，提交 ID、父链与作者与服务端一致，之后的提交接在原提交之后（ADMIN-US-221 AC#1）':
+    {
+      fate: 'keep',
+      file: 'e2e/collaboration.spec.ts',
+      title:
+        '跨设备续作：第二台设备取回同一分支，版本 ID、父链与作者与服务端一致，之后的版本接在原版本之后（ADMIN-US-221 AC#1）',
+      by: 'ADMIN-US-249'
+    },
   '放弃草稿：列表与表单立即回到任务头的数据，不残留已放弃的编辑（ADMIN-US-221 AC#3）': {
     fate: 'keep',
     file: 'e2e/collaboration.spec.ts',

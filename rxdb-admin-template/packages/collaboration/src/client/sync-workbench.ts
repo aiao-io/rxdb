@@ -176,9 +176,7 @@ export interface SyncWorkbenchDependencies {
 }
 
 /** 一轮的执行体返回值：成功的文案、分支头与拉取摘要；`restart` 表示这一轮不算（捕获位过期，要重新确认）。 */
-type RoundOutcome =
-  | Pick<SyncRoundResult, 'message' | 'branchHead' | 'mainHead' | 'pull'>
-  | 'restart';
+type RoundOutcome = Pick<SyncRoundResult, 'message' | 'branchHead' | 'mainHead' | 'pull'> | 'restart';
 
 const permissionNames = ['read', 'edit', 'comment', 'review', 'merge', 'manage'] as const;
 

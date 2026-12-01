@@ -993,7 +993,14 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
   });
   it('取回此设备还没有的分支：它建在比本机主干更新的版本上时拒绝并写明先拉取几个版本，位置不变（ADMIN-US-249 AC#14）', async () => {
     const { controller, space, ledger } = await setup();
-    space.state.tasks['task3'] = { id: 'task3', name: '丁', ownerId: 'alice', base: 'newer', head: 'newer', originTaskId: null };
+    space.state.tasks['task3'] = {
+      id: 'task3',
+      name: '丁',
+      ownerId: 'alice',
+      base: 'newer',
+      head: 'newer',
+      originTaskId: null
+    };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
     ledger.setMainHead(scope, 'older');

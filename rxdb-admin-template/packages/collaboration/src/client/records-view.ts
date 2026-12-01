@@ -69,7 +69,8 @@ function entityTable(
     const name = userElement('td', titleOf(entityModel, id, row), 'font-medium');
     name.title = id;
     line.append(name);
-    for (const field of fields) line.append(userElement('td', cellText(schema, records, entity, field, row.fields[field])));
+    for (const field of fields)
+      line.append(userElement('td', cellText(schema, records, entity, field, row.fields[field])));
     body.append(line);
   }
   table.append(head, body);

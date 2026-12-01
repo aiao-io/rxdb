@@ -1,9 +1,9 @@
 import type { BranchMenuItem, CollaborationController } from './controller.js';
 import { alert, button, element, input, modal, modalActions, userElement, withUserContent } from './elements.js';
 import { icon } from './icons.js';
+import { focusOpenForm } from './space-leave.js';
 import type { SyncBranch, SyncBranchState, SyncWorkbench } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
-import { focusOpenForm } from './space-leave.js';
 
 /** 挂载顶栏分支芯片的选项；约定同顶栏账号菜单（`mountAccount`）。 */
 export interface BranchChipOptions {

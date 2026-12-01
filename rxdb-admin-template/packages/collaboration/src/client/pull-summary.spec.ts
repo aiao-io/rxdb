@@ -1,22 +1,23 @@
 import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { describe, expect, it } from 'vitest';
-import { spacePath } from './space-directory.js';
-import { recordListOf } from './record-filter.js';
 import { summarizePull, updatesPath } from './pull-summary.js';
+import { recordListOf } from './record-filter.js';
+import { spacePath } from './space-directory.js';
 
 type Unit = CommitExchangeRecord['units'][number];
 
-const unit = (entity: string, entityId: string, operation: Unit['operation']): Unit => ({
-  unitId: `${entity}-${entityId}-${operation}`,
-  transactionId: null,
-  namespace: 'assets',
-  entity,
-  entityId,
-  operation,
-  patch: operation === 'delete' ? null : { name: entityId },
-  inversePatch: operation === 'insert' ? null : { name: 'old' },
-  origin: 'local'
-} as Unit);
+const unit = (entity: string, entityId: string, operation: Unit['operation']): Unit =>
+  ({
+    unitId: `${entity}-${entityId}-${operation}`,
+    transactionId: null,
+    namespace: 'assets',
+    entity,
+    entityId,
+    operation,
+    patch: operation === 'delete' ? null : { name: entityId },
+    inversePatch: operation === 'insert' ? null : { name: 'old' },
+    origin: 'local'
+  }) as Unit;
 
 const commit = (
   commitId: string,
@@ -40,11 +41,11 @@ describe('拉取结果摘要（ADMIN-US-230 AC#2、AC#11）', () => {
     const commits = [
       commit('b1', ['m0'], [unit('AssetCategory', 'x', 'insert')]),
       commit('m1', ['m0', 'b1'], [unit('AssetCategory', 'x', 'insert'), unit('Asset', 'a', 'update')]),
-      commit('m2', ['m1', 'b2'], [
-        unit('AssetCategory', 'x', 'update'),
-        unit('AssetCategory', 'y', 'insert'),
-        unit('Asset', 'gone', 'delete')
-      ]),
+      commit(
+        'm2',
+        ['m1', 'b2'],
+        [unit('AssetCategory', 'x', 'update'), unit('AssetCategory', 'y', 'insert'), unit('Asset', 'gone', 'delete')]
+      ),
       commit('b2', ['m1'], [unit('AssetCategory', 'y', 'insert')])
     ];
     const summary = summarizePull(commits, 'm2', 'm0');

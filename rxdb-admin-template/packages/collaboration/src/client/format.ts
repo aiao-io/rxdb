@@ -94,7 +94,8 @@ export function versionLabel(
   fallback?: { id: string; email: string } | null
 ): VersionLabel {
   const merged = version.kind === 'merge';
-  const title = merged && version.message.startsWith(mergePrefix) ? version.message.slice(mergePrefix.length) : version.message;
+  const title =
+    merged && version.message.startsWith(mergePrefix) ? version.message.slice(mergePrefix.length) : version.message;
   return {
     merged,
     title,

@@ -50,7 +50,9 @@ describe('落后主干的常驻提示（ADMIN-US-230 AC#3、AC#4）', () => {
     expect(node.dataset).toMatchObject({ testid: 'branch-behind', behind: '2' });
     expect(node.getAttribute('role')).toBe('status');
     expect(node.textContent).toContain('正在显示旧主干加你的修改，还有 2 个主干版本未并入');
-    expect(node.textContent).toContain('可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择');
+    expect(node.textContent).toContain(
+      '可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择'
+    );
     node.querySelector<HTMLButtonElement>('[data-testid="branch-behind-view-main"]')!.click();
     expect(viewMain).toHaveBeenCalledOnce();
   });

@@ -782,7 +782,10 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     expect(back).toMatchObject({ nameSource: 'unnamed', base: tasks.ledger.mainHead(scope), saved: 0 });
     expect(back.branchId).not.toBe(rebuilt.branchId);
     expect(await tasks.database!.branchIds()).not.toContain(rebuilt.branchId);
-    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name']).sort()).toEqual(['又一个', '合并进来的']);
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name']).sort()).toEqual([
+      '又一个',
+      '合并进来的'
+    ]);
   });
 
   it('拉取到一半断网：已落地的版本不回退，本机主干头与落后数照记，停在原分支、修改都在；再拉只补剩下的（ADMIN-US-230 AC#7）', async () => {

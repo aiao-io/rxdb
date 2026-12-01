@@ -39,7 +39,9 @@ function files(root: string, keep: (path: string) => boolean): string[] {
 
 const isSource = (path: string) =>
   /\.(ts|tsx|vue|html)$/.test(path) && !/\.(spec|test|testing)\.tsx?$/.test(path) && !/\.d\.ts$/.test(path);
-const sources = sourceRoots.flatMap(root => files(join(repoRoot, root), isSource)).map(path => readFileSync(path, 'utf8'));
+const sources = sourceRoots
+  .flatMap(root => files(join(repoRoot, root), isSource))
+  .map(path => readFileSync(path, 'utf8'));
 const e2eDir = join(packageRoot, 'e2e');
 const e2eFiles = files(e2eDir, path => path.endsWith('.ts') && !path.endsWith('migration-map.ts'));
 const e2eTexts = e2eFiles.map(path => ({ path: relative(packageRoot, path), text: readFileSync(path, 'utf8') }));
@@ -113,6 +115,10 @@ describe('testid 迁移清单（ADMIN-US-228 AC#7）', () => {
       if (item.fate === 'replaced') return [...item.to];
       return [];
     });
-    for (const id of present) expect(sources.some(text => mentions(text, id)), `${id} 不在源码里`).toBe(true);
+    for (const id of present)
+      expect(
+        sources.some(text => mentions(text, id)),
+        `${id} 不在源码里`
+      ).toBe(true);
   });
 });

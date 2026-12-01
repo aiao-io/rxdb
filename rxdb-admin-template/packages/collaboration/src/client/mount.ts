@@ -512,7 +512,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       const idle = !controller.task && controller.permits('edit') ? [noTaskNotice()] : [];
       const branch = workbench.state.branch;
       const context = branchContext(branch);
-      const behind = branch && branchBehind(branch, () => void perform(() => controller.switchBranch(null, branch.unpushed)));
+      const behind =
+        branch && branchBehind(branch, () => void perform(() => controller.switchBranch(null, branch.unpushed)));
       const diverged = branchDiverged(workbench.state.attention, controller.task?.context.taskId ?? null);
       // 位置确定之前（进入空间的独占段还在进行）不给导入入口：导入要落在确定的分支上，遮罩也会盖住刚打开的预览
       const importing =

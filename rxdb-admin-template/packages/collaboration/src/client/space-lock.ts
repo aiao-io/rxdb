@@ -221,7 +221,9 @@ export const channelName = (database: string) => `admin-collaboration-space:${da
  * @returns 两者都有
  */
 export function spaceLocksSupported(): boolean {
-  return !!(globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks && typeof BroadcastChannel !== 'undefined';
+  return (
+    !!(globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks && typeof BroadcastChannel !== 'undefined'
+  );
 }
 
 /** 本页的标识：同一浏览器里区分各标签页发的消息。 */

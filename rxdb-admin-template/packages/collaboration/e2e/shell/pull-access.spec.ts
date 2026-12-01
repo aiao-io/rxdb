@@ -53,7 +53,13 @@ test('只读成员拉取成功、不产生修改；被移出的成员与不属�
   await viewerSide.context.close();
   // 被移出空间的成员（审核者）与不属于这个空间的账号
   const reviewerSide = await accountContext(browser, baseURL, reviewer);
-  await act(page, space, { type: 'member', userId: reviewer.id, permissions: [], active: false, expectedGeneration: 1 });
+  await act(page, space, {
+    type: 'member',
+    userId: reviewer.id,
+    permissions: [],
+    active: false,
+    expectedGeneration: 1
+  });
   const outsider = await accountContext(browser, baseURL, fixture.extra[0]!);
   const scope = { p_team_id: space.teamId, p_app_id: space.appId };
   const { head } = await state(page, fixture, space);
@@ -71,9 +77,9 @@ test('只读成员拉取成功、不产生修改；被移出的成员与不属�
       p_until: null,
       p_limit: 100
     }).catch((error: unknown) => ({ rejected: String(error) }));
-    expect(history === null || (Array.isArray(history) && history.length === 0) || 'rejected' in (history as object)).toBe(
-      true
-    );
+    expect(
+      history === null || (Array.isArray(history) && history.length === 0) || 'rejected' in (history as object)
+    ).toBe(true);
   }
   await reviewerSide.context.close();
   await outsider.context.close();

@@ -1,9 +1,9 @@
 import type { CommitImportResult, WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import { serializeCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
-import { summarizePull, type PullSummary } from './pull-summary.js';
 import { commitBatchLimit, parseCommits, requestBodyLimit } from '../commit.js';
 import { CollaborationError, demand, type Commit, type CommitExchangePage, type Records } from '../model.js';
 import type { ExchangeBranch } from '../reader.js';
+import { summarizePull, type PullSummary } from './pull-summary.js';
 import type { SpaceLock, SpaceMessage, SpaceOperation } from './space-lock.js';
 import {
   contextKey,

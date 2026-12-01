@@ -70,7 +70,9 @@ export function branchBehind(branch: SyncBranch | null, viewMain: () => void): H
 /** 落后时的下一步：已合并的分支不再写「继续修改并推送」。 */
 function behindNext(branch: SyncBranch): string {
   if (branch.state === 'merged')
-    return tx('这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续');
+    return tx(
+      '这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续'
+    );
   return tx('可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择');
 }
 

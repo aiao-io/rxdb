@@ -1170,7 +1170,10 @@ test('跨设备续作：第二台设备取回同一分支，版本 ID、父链�
   await otherContext.close();
 });
 
-test('放弃修改：列表与表单立即回到分支上次存成的版本，不残留已放弃的编辑（ADMIN-US-221 AC#3）', async ({ page, request }) => {
+test('放弃修改：列表与表单立即回到分支上次存成的版本，不残留已放弃的编辑（ADMIN-US-221 AC#3）', async ({
+  page,
+  request
+}) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);

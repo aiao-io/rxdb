@@ -210,15 +210,19 @@ export interface TrustedCallsite {
  * 2026-11-27 晚（分支深度评审之后）又刷新了 #2 / #4 / #8 / #9 / #10 / #11：都还在容差之内，但与 epic-006 那张表
  * 一起停在了旧行号上，#4 是本分支改 `undo-redo-apply.ts` 带的，#8 是外键成环拉取的修复带的。调用点与键都没变，
  * 只核对了这六行，表头日期照旧。
+ *
+ * 2026-12-01 #1 的键改了：切换重来循环抽出 `#switch_with_fresh_actions` / `#switch_once` 后，声明随调用点
+ * 移进 `#switch_once`（原来由 plan 上的闭包间接声明，漂移门禁在词法层看不见）。登记键取实际发起写的函数，
+ * 符号由 `switchBranch` 改为 `#switch_once`，存档行号随之刷新。epic-006 那张表同改。
  */
 export const TRUSTED_CALLSITE_REGISTRY: readonly TrustedCallsite[] = [
   {
     file: 'VersionManager.ts',
-    symbol: 'switchBranch',
+    symbol: '#switch_once',
     writePrimitive: 'adapter.switchBranch',
     intent: TrustedWriteIntent.branch_materialization,
     entrance: 'projection_rewrite',
-    verifiedAtLine: 376
+    verifiedAtLine: 733
   },
   {
     file: 'restore-entity.ts',

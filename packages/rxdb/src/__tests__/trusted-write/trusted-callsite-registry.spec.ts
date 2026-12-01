@@ -528,7 +528,7 @@ describe('登记表与 epic-006「受信调用点登记表」的表格逐行一�
     ]);
     const viaSwitchBranch = TRUSTED_CALLSITE_REGISTRY.filter(row => row.writePrimitive === 'adapter.switchBranch');
     expect(viaSwitchBranch.map(row => row.symbol)).toEqual([
-      'switchBranch',
+      '#switch_once',
       'invalidateRedoStack',
       'applyUndoRedoHistories',
       'switchWithMaterialization'
