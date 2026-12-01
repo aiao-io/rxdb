@@ -52,18 +52,7 @@ export function decodeSpaceId(segment: string): SpaceKey | null {
 }
 
 /** 工作台路由清单里一段对应的协作分区。 */
-export type SpaceSection =
-  | 'entities'
-  | 'my-changes'
-  | 'changes'
-  | 'branches'
-  | 'history'
-  | 'audit'
-  | 'notifications'
-  | 'members'
-  | 'invite'
-  | 'invitations'
-  | 'protection';
+export type SpaceSection = 'entities' | 'changes' | 'history' | 'notifications' | 'members';
 
 /** 侧栏里的分组（改动清单「信息架构」）：顶层（我的修改）、协作、设置。 */
 export type SpaceMenuGroup = 'top' | 'collaboration' | 'settings';
@@ -324,10 +313,10 @@ export function pickWorkbench<T extends SpaceKey>(workspaces: readonly T[]): T |
   return sorted[0] ?? null;
 }
 
-/** 空间清单里的一项：稳定键加上显示名与本人角色。 */
+/** 空间清单里的一项：稳定键加上显示名与本人角色（没读到成员行时角色未知）。 */
 export interface DirectoryEntry extends SpaceKey {
   readonly name: string;
-  readonly role: Role;
+  readonly role: Role | null;
 }
 
 /** 轻量键值存储（浏览器 `localStorage` 或测试替身）。 */
