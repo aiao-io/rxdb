@@ -85,7 +85,7 @@ test('共享助手：双账号各自的上下文、同账号第二标签页、�
   await expect(accountMenu(tab)).toContainText(editor.email);
   expect(tab.url()).not.toContain('/login');
   await selectTeam(tab, space.name);
-  await expect(tab.getByTestId('team-switcher')).toContainText(space.name);
+  await expect(tab.getByTestId('shell-location')).toHaveText(space.name);
   await tab.close();
   const branch = () => ({ type: 'task', id: randomUUID(), name: '助手自检', expectedHead: '' });
   const before = await spaceSnapshot(page, fixture, space);

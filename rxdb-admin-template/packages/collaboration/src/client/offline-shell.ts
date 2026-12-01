@@ -1,5 +1,10 @@
-/** 只接管协作页面本身，不拦截应用其余页面，也不与宿主应用自己的 Service Worker 争抢控制权。 */
-const scope = '/collaboration';
+/**
+ * 站点根范围（ADMIN-US-237）：Service Worker 只应答空间地址与本机数据的路由（见 `collaboration-sw.js`），
+ * 其余地址照常走网络。旧版注册在 `/collaboration` 范围，升级后注销。
+ */
+const scope = '/';
+/** 旧版的注册范围。 */
+const retiredScope = '/collaboration';
 
 /** 等 Service Worker 进入终态：激活则完成，安装失败（redundant）则报错。 */
 function activation(worker: ServiceWorker): Promise<void> {
@@ -28,9 +33,13 @@ async function activeWorker(registration: ServiceWorkerRegistration): Promise<Se
   return worker;
 }
 
-/** 只缓存协作页面与静态资源，业务请求始终经过真实服务端或明确离线分支。 */
+/** 只缓存外壳文档与静态资源，业务请求始终经过真实服务端或明确离线分支。 */
 export async function prepareOfflineShell(): Promise<void> {
   if (!navigator.onLine || !('serviceWorker' in navigator)) return;
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(
+    registrations.filter(item => new URL(item.scope).pathname === retiredScope).map(item => item.unregister())
+  );
   const registration = await navigator.serviceWorker.register('/collaboration-sw.js', { scope });
   const worker = await activeWorker(registration);
   await new Promise<void>((resolve, reject) => {

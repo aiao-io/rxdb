@@ -1,5 +1,16 @@
-const CACHE = 'admin-collaboration-shell-v1';
-const shell = new URL('/collaboration', self.location.origin).href;
+/**
+ * 离线外壳（ADMIN-US-237）：站点根范围，只应答两类导航——空间地址（/s/…）与本机数据的路由（/、/dashboard、/entities/…、
+ * /search、/backup），共用一份外壳文档、一个固定的缓存键；空间列表页 /s、旧地址 /collaboration、登录页与其他地址不应答。
+ * 资源只缓存同源、不带查询参数的静态资源，协作接口与其他业务请求不经缓存。
+ */
+const CACHE = 'admin-collaboration-shell-v2';
+const shell = new URL('/', self.location.origin).href;
+const localRoutes = ['/', '/dashboard', '/search', '/backup'];
+const navigable = url =>
+  (url.pathname.startsWith('/s/') && url.pathname.length > 3) ||
+  localRoutes.includes(url.pathname) ||
+  url.pathname === '/entities' ||
+  url.pathname.startsWith('/entities/');
 const asset = url =>
   url.origin === self.location.origin &&
   !url.pathname.startsWith('/collaboration-api') &&
@@ -9,7 +20,18 @@ self.addEventListener('install', event => {
   event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', event => {
-  event.waitUntil(self.clients.claim());
+  // 升版后清掉旧版的外壳缓存（旧范围 /collaboration 时期的 v1）
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names
+          .filter(name => name.startsWith('admin-collaboration-shell') && name !== CACHE)
+          .map(name => caches.delete(name))
+      );
+      await self.clients.claim();
+    })()
+  );
 });
 /** 只信任带字符串 url 的同源客户端；MessagePort、ServiceWorker 等来源没有 url，一律忽略。 */
 const fromOwnOrigin = source => {
@@ -67,8 +89,7 @@ async function networkFirst(event, key) {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  const navigation =
-    event.request.mode === 'navigate' && url.origin === self.location.origin && url.pathname === '/collaboration';
+  const navigation = event.request.mode === 'navigate' && url.origin === self.location.origin && navigable(url);
   if (!navigation && !asset(url)) return;
   event.respondWith(networkFirst(event, navigation ? shell : event.request));
 });

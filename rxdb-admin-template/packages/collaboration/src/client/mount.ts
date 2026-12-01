@@ -1,4 +1,4 @@
-import type { Notice, Records, SchemaManifest } from '../model.js';
+import { CollaborationError, type Notice, type Records, type SchemaManifest } from '../model.js';
 import { adminView } from './admin-view.js';
 import { canManage, pageHeader, type CollaborationView, type HeaderActions } from './chrome.js';
 import type { WorkspaceEntry } from './controller.js';
@@ -14,12 +14,14 @@ import { PullRequestView } from './pr-view.js';
 import { authSession, type AuthSession } from './session.js';
 import {
   encodeSpaceId,
+  parseSpacePath,
   sameSpace,
   SpaceLocations,
   spacePath,
   type SpaceKey,
   type SpaceSection
 } from './space-directory.js';
+import { registerSpaceLeaveGuard } from './space-leave.js';
 import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
 import { defaultSyncWorkbench } from './sync-workbench.js';
 import type { TaskEntry } from './task-ledger.js';
@@ -220,6 +222,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const headerActions: HeaderActions = { perform };
   /** 正在进入的空间（空间标识）：同一个空间的进入不重复发起。 */
   let entering: string | null = null;
+  /** 这个界面里已经进入过的当前空间：它随后不可访问了就去空间列表页，而不是显示无权访问页。 */
+  let entered: SpaceKey | null = null;
   /**
    * 让控制器跟上地址里的空间：在空间列表页时离开当前空间；地址里的空间在可访问的清单里、又不是当前空间时进入它。
    * 清单还没读到（离线、初始化中）时什么都不做，读到之后的变化会再走到这里。
@@ -227,6 +231,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const enterRoute = () => {
     const target = route.space;
     if (!controller.user || !controller.online) return;
+    // 刚才还在这个空间里、现在它不在可访问的清单里了（被移出、失去查看权）：去空间列表页，原因由提示说明（ADMIN-US-233 的去向）
+    if (target && entered && sameSpace(entered, target) && unreachable()) {
+      entered = null;
+      queueMicrotask(() => options.route.navigate('/s'));
+      return;
+    }
     if (!target) {
       if (controller.workspace) void perform(() => controller.leaveWorkspace());
       return;
@@ -456,6 +466,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (unreachable()) return { ...empty, top: [], main: [unavailablePage('no-access')] };
     const current = controller.workspace;
     const here = !!controller.snapshot && !!current && sameSpace(current, route.space);
+    if (here) entered = route.space;
     // 首次载入失败：停在载入失败页，给出重试；载入中不显示任何记录（ADMIN-US-237 AC#2）
     if (here && controller.spaceLoadFailed) return { ...empty, top: [], main: [unavailablePage('load-failed')] };
     dropUnavailable();
@@ -468,6 +479,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (!here) {
       // 离线打开的本机任务：没有团队页，只有任务状态与编辑区
       if (controller.task) return { ...empty, top, main: [taskView(controller, perform)], editor: true };
+      // 离线打开空间地址、还没打开分支：列出此设备上离线可继续的分支（ADMIN-US-237 步骤三之前沿用空间列表页的那一节）
+      if (!controller.online) return { ...empty, top, main: [teamPicker(controller, pickerActions)] };
       return { ...empty, top, main: [emptyState('refresh-cw', '正在进入空间…')] };
     }
     if (view === 'workspace') {
@@ -628,11 +641,21 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   render();
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
   const unsubscribeRoute = options.route.subscribe(applyRoute);
+  // 离开空间（换空间、去本机数据、后退）之前：编辑界面还有未保存的输入就拦下，提示先保存或取消并把焦点放回表单
+  const unregisterLeave = registerSpaceLeaveGuard(pathname => {
+    const from = route.space;
+    const target = parseSpacePath(pathname)?.space;
+    if (!from || (target && sameSpace(target, from)) || !controller.unsavedInput) return true;
+    void controller.failure(new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入'));
+    document.querySelector<HTMLElement>('dialog[open] input, dialog[open] textarea, dialog[open] select')?.focus();
+    return false;
+  });
   refreshOfflineShell();
   return () => {
     disposed = true;
     unsubscribeLanguage?.();
     unsubscribeRoute();
+    unregisterLeave();
     dropUnavailable();
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);

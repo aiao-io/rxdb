@@ -1,7 +1,7 @@
 import { mountCollaboration, readAnonymousRecords, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
-import { authSession } from '@rxdb-admin-template/collaboration/auth';
+import { authSession, canLeaveSpace } from '@rxdb-admin-template/collaboration/auth';
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useBlocker, useLocation, useNavigate } from 'react-router-dom';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import { ENTITIES } from '../entities/workbench-entities';
 import setupRxdb from '../rxdb/setup_rxdb';
@@ -23,6 +23,14 @@ export default function SpacePage() {
     () => new SpaceRouteBridge(location.pathname, (path, replace) => void navigate(path, { replace }))
   );
   useEffect(() => bridge.follow(location.pathname), [bridge, location.pathname]);
+  // 离开空间之前（换空间、去本机数据、后退）：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      currentLocation.pathname !== nextLocation.pathname && !canLeaveSpace(nextLocation.pathname)
+  );
+  useEffect(() => {
+    if (blocker.state === 'blocked') blocker.reset();
+  }, [blocker]);
   useEffect(() => {
     if (!host.current) return;
     return mountCollaboration(host.current, {

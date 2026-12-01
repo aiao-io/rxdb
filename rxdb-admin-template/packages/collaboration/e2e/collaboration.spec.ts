@@ -144,12 +144,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   // 通知分区里新的在上：最新一条是被提及的那条讨论，点开即切到 PR 的讨论页签
   await openView(reviewPage, '通知');
-  await reviewPage
-    .getByRole('tabpanel', { name: /^通知/ })
-    .getByRole('button')
-    .filter({ hasText: '采购电脑' })
-    .first()
-    .click();
+  await reviewPage.locator('.collaboration').getByRole('button').filter({ hasText: '采购电脑' }).first().click();
   await expect(reviewPage.getByRole('tab', { name: '讨论', exact: true })).toHaveAttribute('aria-selected', 'true');
   const adminText = reviewPage.getByText('请核对整单采购', { exact: true });
   await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('required');
@@ -911,7 +906,7 @@ test('Broadcast 驱动刷新：他人的 PR、成员、讨论与通知不点刷�
   await login(page, fixture.admin);
   await selectTeam(page, fixture.name);
   await openView(page, '变更请求');
-  await expect(page.getByRole('heading', { name: '变更请求', exact: true })).toBeVisible();
+  await expect(page.locator('.collaboration').getByRole('heading', { name: '变更请求', exact: true })).toBeVisible();
   // 页面打开之后才经命令入口建出的 PR：失效通知（prs 类别）到达即重读团队页
   await preparePr(page, fixture, 'live');
   await expect(page.getByRole('button', { name: 'live · 待审核', exact: true })).toBeVisible();

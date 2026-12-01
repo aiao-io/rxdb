@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Router, type CanActivateChildFn } from '@angular/router';
-import { authSession } from '@rxdb-admin-template/collaboration/auth';
+import { authSession, canLeaveSpace } from '@rxdb-admin-template/collaboration/auth';
 import setupRxdb from '../rxdb/setup_rxdb';
 
 /** 登录页地址：带上登录之后要回到的地址（路径 + 查询 + 片段）。 */
@@ -33,3 +33,9 @@ export const requireLogin: CanActivateChildFn = async (_route, state) => {
   if (!session.user) return router.parseUrl(loginUrl(state.url));
   return setupRxdb().config.identity?.subject === session.user.id ? true : reloadForConfirmedAccount();
 };
+
+/**
+ * 离开空间的拦截（外壳路由的 `canActivateChild`，排在登录门禁之后，ADMIN-US-237 AC#8）：空间页里的编辑界面还有未保存的输入时，
+ * 换空间、去本机数据与后退离开空间都不放行，留在原地。
+ */
+export const requireSpaceLeave: CanActivateChildFn = (_route, state) => canLeaveSpace(state.url);

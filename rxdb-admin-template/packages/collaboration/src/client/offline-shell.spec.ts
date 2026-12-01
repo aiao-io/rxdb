@@ -27,9 +27,17 @@ interface Slots {
 }
 
 /** `ready` 永不 resolve：它按页面创建时的 URL 匹配 scope，从其他路由经 SPA 导航进入协作页时就是这样。 */
-function stubBrowser(slots: Slots, online = true) {
+function stubBrowser(
+  slots: Slots,
+  online = true,
+  registrations: { scope: string; unregister: () => Promise<boolean> }[] = []
+) {
   const register = vi.fn().mockResolvedValue({ active: null, installing: null, waiting: null, ...slots });
-  vi.stubGlobal('navigator', { onLine: online, serviceWorker: { register, ready: new Promise(() => undefined) } });
+  const getRegistrations = vi.fn().mockResolvedValue(registrations);
+  vi.stubGlobal('navigator', {
+    onLine: online,
+    serviceWorker: { register, getRegistrations, ready: new Promise(() => undefined) }
+  });
   vi.stubGlobal('performance', { getEntriesByType: () => [{ name: 'https://app.example/assets/app.js' }] });
   return register;
 }
@@ -39,11 +47,15 @@ afterEach(() => {
 });
 
 describe('离线页面外壳的准备', () => {
-  it('只在 /collaboration 范围内注册 Service Worker，并把已加载的资源清单交给它缓存', async () => {
+  it('在站点根范围注册 Service Worker、注销旧版 /collaboration 范围的注册，并把已加载的资源清单交给它缓存（ADMIN-US-237）', async () => {
     const { worker } = fakeWorker();
-    const register = stubBrowser({ active: worker });
+    const retired = { scope: 'https://app.example/collaboration', unregister: vi.fn().mockResolvedValue(true) };
+    const other = { scope: 'https://app.example/', unregister: vi.fn().mockResolvedValue(true) };
+    const register = stubBrowser({ active: worker }, true, [retired, other]);
     await prepareOfflineShell();
-    expect(register).toHaveBeenCalledWith('/collaboration-sw.js', { scope: '/collaboration' });
+    expect(retired.unregister).toHaveBeenCalledTimes(1);
+    expect(other.unregister).not.toHaveBeenCalled();
+    expect(register).toHaveBeenCalledWith('/collaboration-sw.js', { scope: '/' });
     expect(worker.postMessage).toHaveBeenCalledWith(
       { type: 'cache-shell', urls: ['https://app.example/assets/app.js'] },
       [expect.anything()]

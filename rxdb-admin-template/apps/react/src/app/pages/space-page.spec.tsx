@@ -2,14 +2,14 @@ import { RxDB, SyncType } from '@aiao/rxdb';
 import type { I18n } from '@aiao/rxdb-i18n';
 import type {
   CollaborationOptions,
+  mountCollaboration,
   TeamDatabaseFactory,
-  TeamEditorContext,
-  mountCollaboration
+  TeamEditorContext
 } from '@rxdb-admin-template/collaboration';
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { act, cleanup, render } from '@testing-library/react';
 import { StrictMode, type ReactNode } from 'react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import { ENTITIES } from '../entities/workbench-entities';
@@ -42,17 +42,10 @@ vi.mock('./team-editor', async () => {
 /** 协作界面交给匿名导入的数据模式清单：接线只原样转交，用一个最小的清单即可。 */
 const schema = { schemaVersion: 1, entities: [] };
 
-/** 在路由里渲染空间页（任意地址都落到它），`wrap` 可再包一层（严格模式）。 */
+/** 在数据路由里渲染空间页（任意地址都落到它，`useBlocker` 需要数据路由），`wrap` 可再包一层（严格模式）。 */
 function page(path = '/s', wrap: (node: ReactNode) => ReactNode = node => node) {
-  return render(
-    wrap(
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path='*' element={<SpacePage />} />
-        </Routes>
-      </MemoryRouter>
-    )
-  );
+  const router = createMemoryRouter([{ path: '*', element: <SpacePage /> }], { initialEntries: [path] });
+  return render(wrap(<RouterProvider router={router} />));
 }
 
 /** 取最近一次挂载收到的宿主元素与接线选项。 */

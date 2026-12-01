@@ -11,7 +11,11 @@ function loadWorker() {
   const handlers = new Map<string, Handler>();
   const fetcher = vi.fn();
   const cache = { addAll: vi.fn().mockResolvedValue(undefined), put: vi.fn(), match: vi.fn() };
-  const caches = { open: vi.fn().mockResolvedValue(cache) };
+  const caches = {
+    open: vi.fn().mockResolvedValue(cache),
+    keys: vi.fn().mockResolvedValue([] as string[]),
+    delete: vi.fn().mockResolvedValue(true)
+  };
   const scope = {
     location: { origin },
     addEventListener: (type: string, handler: Handler) => handlers.set(type, handler),
@@ -64,14 +68,10 @@ describe('协作页面的离线 Service Worker', () => {
       'https://cdn.example/lib.js',
       42
     ];
-    const { event, port, settled } = cacheShell({ url: `${origin}/collaboration` }, urls);
+    const { event, port, settled } = cacheShell({ url: `${origin}/s/team~app/workspace` }, urls);
     handlers.get('message')!(event);
     await settled();
-    expect(cache.addAll).toHaveBeenCalledWith([
-      `${origin}/collaboration`,
-      `${origin}/assets/app.js`,
-      `${origin}/assets/app.css`
-    ]);
+    expect(cache.addAll).toHaveBeenCalledWith([`${origin}/`, `${origin}/assets/app.js`, `${origin}/assets/app.css`]);
     expect(port.postMessage).toHaveBeenCalledWith({ ok: true });
   });
 
@@ -120,27 +120,44 @@ describe('协作页面的离线 Service Worker', () => {
 });
 
 describe('协作页面的离线 Service Worker：请求拦截', () => {
-  const shell = `${origin}/collaboration`;
+  const shell = `${origin}/`;
+  const spacePage = `${origin}/s/team~app/changes/pr-1`;
 
-  it('对 /collaboration 的导航网络优先，成功就刷新缓存的页面外壳', async () => {
+  it.each([
+    ['空间地址', spacePage],
+    ['本机数据首页', `${origin}/`],
+    ['本机数据的实体页', `${origin}/entities/assets/Asset`],
+    ['概览', `${origin}/dashboard`],
+    ['搜索', `${origin}/search`],
+    ['备份', `${origin}/backup`]
+  ])('对%s的导航网络优先，成功就以固定的键刷新缓存的外壳文档（ADMIN-US-237）', async (_name, url) => {
     const { handlers, cache, fetcher } = loadWorker();
     fetcher.mockResolvedValue(new Response('<html>online</html>'));
-    const { event, answer } = request(shell, { mode: 'navigate' });
+    const { event, answer } = request(url, { mode: 'navigate' });
     handlers.get('fetch')!(event);
     expect(await (await answer())!.text()).toBe('<html>online</html>');
     expect(cache.put).toHaveBeenCalledWith(shell, expect.any(Response));
+  });
+
+  it('激活时清掉旧版的外壳缓存，只留当前版本', async () => {
+    const { handlers, caches } = loadWorker();
+    caches.keys.mockResolvedValue(['admin-collaboration-shell-v1', 'admin-collaboration-shell-v2', 'other-cache']);
+    const tasks: Promise<unknown>[] = [];
+    handlers.get('activate')!({ waitUntil: (task: Promise<unknown>) => tasks.push(task) });
+    await Promise.all(tasks);
+    expect(caches.delete.mock.calls).toEqual([['admin-collaboration-shell-v1']]);
   });
 
   it('离线时用缓存的页面外壳回应导航；没有缓存就原样抛出网络错误', async () => {
     const { handlers, cache, fetcher } = loadWorker();
     fetcher.mockRejectedValue(new TypeError('offline'));
     cache.match.mockResolvedValueOnce(new Response('<html>cached</html>'));
-    const cached = request(shell, { mode: 'navigate' });
+    const cached = request(spacePage, { mode: 'navigate' });
     handlers.get('fetch')!(cached.event);
     expect(await (await cached.answer())!.text()).toBe('<html>cached</html>');
     expect(cache.match).toHaveBeenCalledWith(shell);
     cache.match.mockResolvedValueOnce(undefined);
-    const empty = request(shell, { mode: 'navigate' });
+    const empty = request(spacePage, { mode: 'navigate' });
     handlers.get('fetch')!(empty.event);
     await expect(empty.answer()).rejects.toThrow('offline');
   });
@@ -194,8 +211,10 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
   });
 
   it.each([
-    ['应用其余页面的导航', `${origin}/entities`, { mode: 'navigate' }],
-    ['/collaboration 的子路径导航', `${origin}/collaboration/extra`, { mode: 'navigate' }],
+    ['空间列表页', `${origin}/s`, { mode: 'navigate' }],
+    ['旧地址 /collaboration', `${origin}/collaboration`, { mode: 'navigate' }],
+    ['登录页', `${origin}/login`, { mode: 'navigate' }],
+    ['其他地址', `${origin}/settings`, { mode: 'navigate' }],
     ['非 GET 请求', shell, { method: 'POST', mode: 'navigate' }],
     ['协作接口', `${origin}/collaboration-api/assets.js`, {}],
     ['带查询串的资源', `${origin}/assets/app.js?v=1`, {}],

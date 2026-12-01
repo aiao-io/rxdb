@@ -6,7 +6,9 @@ import {
   createRecord,
   createTask,
   expectForbidden,
+  firstOpenOnNewDevice,
   login,
+  openView,
   pushBranch,
   rows,
   scope,
@@ -61,6 +63,7 @@ test('切换器：列出本机数据与我加入的空间及角色，当前一�
   await expect(spaces.first()).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/s\/[^/]+\/workspace$/);
+  await expect(toggle(page)).not.toHaveText('本机数据（未同步）', firstOpenOnNewDevice);
   const current = (await toggle(page).textContent())!;
   expect([fixture.spaces.review.name, fixture.spaces.direct.name]).toContain(current);
   // 空间页面上展开：当前空间有标记；「接受邀请…」去空间列表页，焦点落在邀请链接输入框
@@ -113,7 +116,9 @@ test('刷新与新标签页回到同一空间、同一条变更请求与同一�
   await createPr(page);
   await expect(page).toHaveURL(/\/changes\/[^/]+$/);
   const address = new URL(page.url()).pathname;
+  await openView(page, '分支');
   await createRecord(page, '资产分类', { 分类名: '未推送的' });
+  await page.goto(address);
   await page.reload();
   await expect(page).toHaveURL(new RegExp(`${address}$`));
   await expect(toggle(page)).toHaveText(space.name);

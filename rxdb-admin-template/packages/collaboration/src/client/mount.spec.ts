@@ -8,6 +8,7 @@ import { createInvitationLink } from './invitation-link.js';
 import { mountCollaboration, type SpaceRouteState } from './mount.js';
 import type { AuthSession } from './session.js';
 import { parseSpacePath, spacePath, type SpaceSection } from './space-directory.js';
+import { canLeaveSpace } from './space-leave.js';
 import { resetSyncWorkbenches } from './sync-workbench.js';
 import type { TeamPickerActions } from './team-picker.js';
 
@@ -410,6 +411,39 @@ describe('地址驱动空间与分区（ADMIN-US-237）', () => {
     page.controller.changed();
     expect(page.host.querySelector('[data-testid="space-unavailable"]')).toBeNull();
     expect(page.view()).toBe('no-task');
+  });
+  it('编辑界面有未保存的输入时，换空间、去本机数据与后退离开空间都被拦下并提示；同一空间里换分区放行；卸载后不再拦（AC#8）', async () => {
+    const { controller, dispose, editors } = setup(controller => {
+      member(controller);
+      controller.task = { context: { taskId: 't1' }, branchId: 'task/t1', name: 'T1' };
+      controller.database = {
+        scope: { teamId: 'a', appId: 'app' },
+        rxdb: {},
+        onWrite: () => () => undefined,
+        grantsStatus: () => 'unknown',
+        permits: () => false
+      };
+    }, spacePath(teamA));
+    await settle();
+    expect(canLeaveSpace('/dashboard')).toBe(true);
+    editors[0].reportDirty(true);
+    expect(canLeaveSpace(spacePath(teamB))).toBe(false);
+    expect(canLeaveSpace('/dashboard')).toBe(false);
+    expect(controller.failure).toHaveBeenCalledWith(expect.objectContaining({ code: 'unsaved' }));
+    expect(canLeaveSpace(spacePath(teamA, 'history'))).toBe(true);
+    dispose();
+    expect(canLeaveSpace('/dashboard')).toBe(true);
+  });
+  it('刚才还在的空间不可访问了（被移出、失去查看权）：去空间列表页，不显示无权访问页', async () => {
+    const { controller, route, host } = setup(member, spacePath(teamA));
+    await settle();
+    controller.workspace = null;
+    controller.snapshot = null;
+    controller.workspaces = [teamB];
+    controller.changed();
+    await settle();
+    expect(route.navigate).toHaveBeenLastCalledWith('/s');
+    expect(host.querySelector('[data-testid="space-unavailable"]')).toBeNull();
   });
   it('接受邀请被拒时停在空间列表页；接受成功后清掉地址里的邀请并导航到该空间', async () => {
     const { controller, host, route } = setup(member);

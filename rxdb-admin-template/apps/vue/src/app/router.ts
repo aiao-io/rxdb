@@ -1,4 +1,4 @@
-import { spaceRoutes } from '@rxdb-admin-template/collaboration/auth';
+import { canLeaveSpace, spaceRoutes } from '@rxdb-admin-template/collaboration/auth';
 import { ref } from 'vue';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import LoginPage from './pages/login-page.vue';
@@ -35,6 +35,8 @@ export const routes: RouteRecordRaw[] = [
 ];
 export const router = createRouter({ history: createWebHistory(import.meta.env.BASE_URL), routes });
 router.beforeEach(to => {
+  // 离开空间之前（换空间、去本机数据、后退）：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
+  if (!canLeaveSpace(to.fullPath)) return false;
   navigating.value = true;
   return requireLogin(to);
 });
