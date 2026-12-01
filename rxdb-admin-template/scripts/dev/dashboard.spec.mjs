@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer, request as httpRequest } from 'node:http';
 import { createServer as createTcpServer } from 'node:net';
 import { describe, it } from 'node:test';
-import { deployedWorkspace, directPushWorkspace } from '../../deploy/scripts/lib/paths.mjs';
+import { deployedWorkspace } from '../../deploy/scripts/lib/paths.mjs';
 import { developmentAccounts } from './accounts.mjs';
 import {
   accountCodes,
@@ -63,12 +63,12 @@ function request(port, target, { method = 'GET', host = `127.0.0.1:${port}` } = 
 }
 
 describe('开发导航页', () => {
-  it('列出三端入口、团队空间入口、后端服务与常用命令，不留占位符', async () => {
+  it('列出三端入口（工作台与本机数据）、后端服务与常用命令，不留占位符', async () => {
     const html = await renderDashboard(values);
     assert.match(html, /<title>RxDB Admin Template 开发导航<\/title>/);
     for (const app of apps) {
       assert.ok(html.includes(`href="http://127.0.0.1:${app.port}/"`), app.id);
-      assert.ok(html.includes(`href="http://127.0.0.1:${app.port}/collaboration"`), app.id);
+      assert.ok(html.includes(`href="http://127.0.0.1:${app.port}/local"`), app.id);
     }
     for (const href of [`${apiUrl}/health`, stack.studio, stack.mail, `${stack.collector}/events`])
       assert.ok(html.includes(`href="${href}`), href);
@@ -92,16 +92,18 @@ describe('开发导航页', () => {
     assert.ok(html.includes(deployedWorkspace.name));
   });
 
-  it('两个空间各占一行：名称、稳定键与主干保护（需要审核 / 直接推送）（ADMIN-US-225）', async () => {
+  it('只列一个工作台：名称、稳定键与主干保护（需要审核）；入口是站点根与本机数据，没有团队空间页（ADMIN-US-237，D-25）', async () => {
     const html = await renderDashboard(values);
     const rows = [...html.matchAll(/<tr data-space="([^"]+)">(.*?)<\/tr>/g)].map(([, key, row]) => ({ key, row }));
     assert.deepEqual(
       rows.map(item => item.key),
-      [deployedWorkspace.teamId, directPushWorkspace.teamId]
+      [deployedWorkspace.teamId]
     );
     assert.ok(rows[0].row.includes(deployedWorkspace.name) && rows[0].row.includes('需要审核'));
-    assert.ok(rows[1].row.includes(directPushWorkspace.name) && rows[1].row.includes('直接推送'));
-    for (const { row } of rows) assert.ok(row.includes('<code>assets</code>'));
+    assert.ok(rows[0].row.includes('<code>assets</code>'));
+    assert.ok(!html.includes('/collaboration"'));
+    assert.ok(!html.includes('团队空间'));
+    assert.ok(html.includes('/local'));
   });
 
   it('给出数据库连接与公开 anon key，不放 service role key、JWT 密钥、专用角色口令与初始化密钥', async () => {

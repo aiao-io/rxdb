@@ -11,7 +11,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { databaseUrl, loadEnv } from '../../deploy/scripts/lib/env.mjs';
-import { deployedWorkspace, directPushWorkspace, workspaceRoot } from '../../deploy/scripts/lib/paths.mjs';
+import { deployedWorkspace, workspaceRoot } from '../../deploy/scripts/lib/paths.mjs';
 import { developmentAccounts } from './accounts.mjs';
 import { untilStopped } from './lifecycle.mjs';
 import { latestCode } from './mail.mjs';
@@ -41,13 +41,10 @@ function accountRows(accounts) {
     .join('\n');
 }
 
-/** 本地开发的两个空间与各自的主干保护（ADMIN-US-225）：种子把直接推送空间的审批阶段清空。 */
-const developmentSpaceRows = [
-  { space: deployedWorkspace, protection: '需要审核（一个审核阶段）' },
-  { space: directPushWorkspace, protection: '直接推送（零审批阶段）' }
-];
+/** 本地开发的工作台与它的主干保护（ADMIN-US-237，D-25：一个部署一个工作台；可信初始化的默认档是需要审核）。 */
+const developmentSpaceRows = [{ space: deployedWorkspace, protection: '需要审核（一个审核阶段）' }];
 
-/** 空间表的行：名称、稳定键与主干保护，每个取值都先转义。 */
+/** 工作台表的行：名称、稳定键与主干保护，每个取值都先转义。 */
 function spaceRows(rows) {
   return rows
     .map(({ space, protection }) =>
