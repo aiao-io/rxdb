@@ -6,7 +6,12 @@
  * 调用方用它渲染自己的同步组，再把容器交给 {@link assertSyncGroupContract}。
  */
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
-import { installSyncWorkbench, type SyncCenterPanel, type SyncWorkbenchState } from './sync-workbench.js';
+import {
+  installSyncWorkbench,
+  type SpaceAccessState,
+  type SyncCenterPanel,
+  type SyncWorkbenchState
+} from './sync-workbench.js';
 
 /** 可操纵的现场：停用原因的输入、轮次与结果、折叠级别。 */
 export interface SyncGroupFixtureState extends SyncReasonState {
@@ -66,7 +71,7 @@ export function installSyncGroupFixture(): SyncGroupFixture {
     get state() {
       return snapshot;
     },
-    get access() {
+    get access(): SpaceAccessState {
       return { space: null, status: 'unknown', permissions: [], role: null, can: () => false };
     },
     get centerPanel() {

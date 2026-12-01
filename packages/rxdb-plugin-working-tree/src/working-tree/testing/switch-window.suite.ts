@@ -149,9 +149,7 @@ export const workingTreeSwitchWindowConformanceSuite = (context: WorkingTreeConf
       const { noteId, sourceBranchId } = await branchOffWithNote('原值');
       // 让切换真的改写这一行：切换后派发的事件才会落到手里这个实体上
       await rename(noteId, '分支上改的');
-      const [note] = await firstValueFrom(
-        database.entityManager.getRepository(ConformanceNote).find({ where: byId(noteId), limit: 1 })
-      );
+      const note = await firstValueFrom(database.entityManager.getRepository(ConformanceNote).get(noteId));
       note.title = '还没保存的';
 
       await database.versionManager.switchBranch(sourceBranchId);

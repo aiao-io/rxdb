@@ -13,6 +13,7 @@ const unit = (entityId: string): CommitChangeUnitContent => ({
   entity: 'Asset',
   entityId,
   operation: 'update',
+  origin: 'local',
   patch: { name: entityId },
   inversePatch: { name: 'old' }
 });

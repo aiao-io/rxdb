@@ -260,13 +260,15 @@ describe('内置同步组通过 testid 契约用例（ADMIN-US-227 AC#6）', () 
     const mediaListeners = new Set<() => void>();
     mountSyncGroup(host, {
       workbench: defaultSyncWorkbench(),
-      matchMedia: () => ({
-        get matches() {
-          return narrow;
-        },
-        addEventListener: (_type: string, listener: () => void) => void mediaListeners.add(listener),
-        removeEventListener: (_type: string, listener: () => void) => void mediaListeners.delete(listener)
-      }),
+      // 只实现同步组用到的成员；MediaQueryList 的监听签名有多个重载，替身按最简单的那个写
+      matchMedia: () =>
+        ({
+          get matches() {
+            return narrow;
+          },
+          addEventListener: (_type: string, listener: () => void) => void mediaListeners.add(listener),
+          removeEventListener: (_type: string, listener: () => void) => void mediaListeners.delete(listener)
+        }) as unknown as MediaQueryList,
       mobile: {
         get value() {
           return mobile;

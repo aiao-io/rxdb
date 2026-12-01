@@ -18,7 +18,8 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/**/*.testing.ts",
-    "src/**/*.d.ts"
+    "src/**/*.d.ts",
+    "src/testing.ts"
   ],
   "references": [
     {
