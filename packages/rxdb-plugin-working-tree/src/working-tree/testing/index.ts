@@ -9,6 +9,7 @@ export {
   WORKING_TREE_CONFORMANCE_USER_ID
 } from './conformance-entities.js';
 export type { WorkingTreeConformanceSuiteContext, WorktreeConformanceSuiteContext } from './suite-context.js';
+export { workingTreeSwitchWindowConformanceSuite } from './switch-window.suite.js';
 export {
   CREDENTIALS,
   IMPORT_OK,

@@ -34,7 +34,11 @@ import type { RxDB } from '@aiao/rxdb';
 import type { AdapterCleanupTarget } from '@aiao/rxdb-adapter-sqlite-core/testing';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
-import { ConformanceNote, workingTreeCommitConformanceSuite } from '@aiao/rxdb-plugin-working-tree/testing';
+import {
+  ConformanceNote,
+  workingTreeCommitConformanceSuite,
+  workingTreeSwitchWindowConformanceSuite
+} from '@aiao/rxdb-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
 import { sqliteaiFactory } from './sqliteai-factory.js';
@@ -49,7 +53,7 @@ afterEach(async () => {
   }
 });
 
-workingTreeCommitConformanceSuite({
+const context = {
   name: 'sqliteai',
   createDatabase: async (): Promise<RxDB> => {
     const adapter = await sqliteaiFactory.createAdapter<AdapterCleanupTarget>({
@@ -60,4 +64,8 @@ workingTreeCommitConformanceSuite({
     await adapter.rxdb.workingTree.enable();
     return adapter.rxdb;
   }
-});
+};
+
+workingTreeCommitConformanceSuite(context);
+// 同一个库再问一件事：切分支算完增量之后、切换事务开始之前落进来的写入不丢、不串分支
+workingTreeSwitchWindowConformanceSuite(context);
