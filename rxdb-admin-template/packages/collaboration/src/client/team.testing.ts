@@ -24,6 +24,10 @@ import type { TeamDatabase, TeamScope, TeamWorkingTree, TreeStatus } from './tea
 export function memoryStorage() {
   const map = new Map<string, string>();
   return {
+    get length() {
+      return map.size;
+    },
+    key: (index: number) => [...map.keys()][index] ?? null,
     getItem: (key: string) => map.get(key) ?? null,
     setItem: (key: string, value: string) => void map.set(key, value),
     removeItem: (key: string) => void map.delete(key),
@@ -143,6 +147,9 @@ export class MemoryTeamDatabase implements TeamDatabase {
   /** 像真实库一样拒绝删除 `main` 与当前分支。 */
   resetSessionState() {
     this.sessionResets++;
+  }
+  async branchIds() {
+    return [...this.branches.keys()];
   }
   async removeBranch(branchId: string) {
     if (branchId === 'main' || branchId === this.active) throw new Error(`Cannot remove branch '${branchId}'`);

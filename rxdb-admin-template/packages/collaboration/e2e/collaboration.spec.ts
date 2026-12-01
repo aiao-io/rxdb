@@ -350,7 +350,7 @@ test('离线冷启动只恢复有效授权上下文；过期和退出会锁定�
   await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
   await page.context().setOffline(true);
   await page.reload();
-  await page.getByRole('button', { name: '离线任务：离线保留', exact: true }).click();
+  // 离线进入此设备载入过的空间，直接回到库里当前的分支（ADMIN-US-237 AC#5、ADMIN-US-249）
   await expectList(page, '资产分类', 'name', ['离线机密草稿']);
   await page.evaluate(() => {
     // 平台会话层（US-237）的本机身份记录
@@ -369,8 +369,7 @@ test('离线冷启动只恢复有效授权上下文；过期和退出会锁定�
   await page.context().setOffline(false);
   await page.reload();
   await expect(page).toHaveURL(/\/s\/[^/]+\/entities/);
-  await selectTeam(page, fixture.name);
-  await page.getByRole('button', { name: '打开分支：离线保留', exact: true }).click();
+  // 直接回到原位：空间与分支都不用重新选
   await expectList(page, '资产分类', 'name', ['离线机密草稿']);
   await logout(page);
   await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
@@ -378,10 +377,12 @@ test('离线冷启动只恢复有效授权上下文；过期和退出会锁定�
   // 退出只锁定、不删除：团队库（按用户 × 团队 × 应用散列命名的 sqlite-wasm IndexedDB 库）与本机任务账本都还在，账本里的任务已锁定
   const kept = await page.evaluate(async userId => {
     const databases = await indexedDB.databases();
-    const ledger = JSON.parse(localStorage.getItem(`admin-collaboration-tasks-v1:${userId}`) ?? '[]') as {
-      name: string;
-      locked: boolean;
-    }[];
+    // 本机分支记录每条分支一个键（ADMIN-US-249）；「主干」位置（未命名）不算分支
+    const prefix = `admin-collaboration-branch-v1:${JSON.stringify([userId]).slice(0, -1)},`;
+    const ledger = Object.keys(localStorage)
+      .filter(key => key.startsWith(prefix))
+      .map(key => JSON.parse(localStorage.getItem(key)!) as { name: string; locked: boolean })
+      .filter(entry => entry.name);
     return {
       team: databases.some(database => /-[0-9a-f]{20}@0_1\.sqlite\.db$/.test(database.name ?? '')),
       tasks: ledger.map(entry => [entry.name, entry.locked])
@@ -634,7 +635,8 @@ test('双团队切换保留本机任务并隔离查询、通知与在线成员',
   await expect(presence(page)).not.toContainText(fixture.reviewer.email);
   await page.getByRole('button', { name: '打开分支：乙团队任务', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['仅乙团队可见']);
-  expect((await state(page, fixture)).tasks.map(task => task.name)).toEqual(['甲团队草稿']);
+  // 分支只在本机建、第一次推送才登记（ADMIN-US-249）：甲团队的草稿没推送过，云端没有它
+  expect((await state(page, fixture)).tasks.map(task => task.name)).toEqual([]);
   expect((await state(page, fixture, fixture.secondary)).tasks.map(task => task.name)).toEqual(['乙团队任务']);
   await context.close();
 });
@@ -1343,7 +1345,7 @@ test('团队库经标准适配器读授权快照：编辑者照常写入、连�
     expectedGeneration: 2
   });
   await expect(member.getByText('分支编辑权限已撤销', { exact: true })).toBeVisible();
-  await expect(editor(member)).toHaveCount(0);
+  // 只读成员仍可浏览实体页（ADMIN-US-238），写入口一并消失
   await expect(member.getByRole('button', { name: '+ 新增', exact: true })).toHaveCount(0);
   expect(traffic.calls().length).toBeGreaterThan(granted.length);
   expect(new Set(traffic.calls())).toEqual(new Set(['rpc/rxdb_caller_grants']));

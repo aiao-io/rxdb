@@ -10,7 +10,7 @@ import { CollaborationError, type Identity, type Records, type SchemaManifest } 
 import { assetSchema } from '../schema.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
 import { importOrder } from './import-anonymous.js';
-import { TaskLedger, type Context } from './task-ledger.js';
+import { TaskLedger, uploadCommand, type Context } from './task-ledger.js';
 import { openTeamDatabase, type TeamWorkingTree } from './team-database.js';
 import { assetEntities, manifestOf, planningEntities } from './team-entities.testing.js';
 import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
@@ -562,5 +562,138 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     counted.mockClear();
     await expect(first.enterSpace(scope, counted)).resolves.toEqual({ firstLoad: false });
     expect(counted).not.toHaveBeenCalled();
+  });
+});
+
+describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-249 阶段 A）', () => {
+  const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+  /** 进入空间并确定位置。 */
+  async function entered() {
+    const { download } = await workspace();
+    const tasks = await device();
+    await tasks.enterSpace(scope, download);
+    return { tasks, download };
+  }
+
+  it('本机主干头上建一条未命名、未登记的工作分支并切过去；再进入回到同一条，不再新建', async () => {
+    const { tasks } = await entered();
+    const first = await tasks.locate(scope);
+    expect(first).toMatchObject({ name: '', nameSource: 'unnamed', registered: false, saved: 0, unpushed: 0 });
+    expect(first.remoteHead).toBe(first.base);
+    expect(await tasks.database!.currentBranch()).toBe(first.branchId);
+    const again = await tasks.locate(scope);
+    expect(again.context.taskId).toBe(first.context.taskId);
+    expect(tasks.ledger.list(admin.id)).toHaveLength(1);
+  });
+
+  it('保存即得名：未命名且有修改时写上「<显示名>的修改」（系统起名），与我已有的分支重名时加序号；没有修改时不改名', async () => {
+    const { tasks } = await entered();
+    const position = await tasks.locate(scope);
+    expect((await tasks.nameOnSave(position.context, 'admin')).nameSource).toBe('unnamed');
+    await create(tasks, 'AssetCategory', { name: '甲' });
+    const named = await tasks.nameOnSave(position.context, 'admin');
+    expect(named).toMatchObject({ name: 'admin的修改', nameSource: 'system', saved: 1 });
+    // 再保存一次：名称不变
+    await create(tasks, 'AssetCategory', { name: '乙' });
+    expect((await tasks.nameOnSave(position.context, 'admin')).name).toBe('admin的修改');
+    // 另一条本机分支也得名：与已有的重名，加序号
+    const other = await tasks.createLocal(scope, '', 'unnamed');
+    await create(tasks, 'AssetCategory', { name: '丙' });
+    expect((await tasks.nameOnSave(other.context, 'admin')).name).toBe('admin的修改 2');
+  });
+
+  it('新建本机分支：在本机主干头建，起点与远端头都是本机主干头，不登记；原分支的修改留在原分支', async () => {
+    const { tasks } = await entered();
+    const position = await tasks.locate(scope);
+    await create(tasks, 'AssetCategory', { name: '留在原分支' });
+    const created = await tasks.createLocal(scope, '调价', 'user');
+    expect(created).toMatchObject({ name: '调价', nameSource: 'user', registered: false, saved: 0 });
+    expect(created.base).toBe(position.base);
+    expect(await rows(tasks, 'AssetCategory', ['name'])).toEqual([]);
+    await tasks.resume(position.context);
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name'])).toEqual(['留在原分支']);
+  });
+
+  it('记录缺失时的找回：激活的是记录不认识、有修改的平台分支时补一条「找回的修改」并留在上面；没有修改的不找回', async () => {
+    const { tasks } = await entered();
+    const position = await tasks.locate(scope);
+    await create(tasks, 'AssetCategory', { name: '找回' });
+    tasks.ledger.remove(position.context);
+    const recovered = await tasks.locate(scope);
+    expect(recovered).toMatchObject({
+      name: '找回的修改',
+      nameSource: 'system',
+      registered: false,
+      branchId: position.branchId,
+      saved: 1
+    });
+    expect(recovered.context.taskId).toBe(position.context.taskId);
+    // 没有修改的平台分支：不找回，按下一条新建工作分支
+    const blank = await tasks.createLocal(scope, '', 'unnamed');
+    tasks.ledger.remove(blank.context);
+    const fresh = await tasks.locate(scope);
+    expect(fresh.branchId).not.toBe(blank.branchId);
+    expect(fresh.nameSource).toBe('unnamed');
+  });
+
+  it('未登记的本机分支第一次推送带上名称与起点，服务端登记之后远端头前进、记为已登记；之后的推送不再带登记信息（ADMIN-US-229 AC#4）', async () => {
+    const { space, act, download } = await workspace();
+    const tasks = await device();
+    await tasks.enterSpace(scope, download);
+    const position = await tasks.locate(scope);
+    await create(tasks, 'AssetCategory', { name: '首次推送' });
+    await tasks.nameOnSave(position.context, 'admin');
+    const first = await tasks.commit(position.context, '首次推送');
+    const next = await tasks.nextUpload(position.context);
+    expect(next?.upload).toMatchObject({
+      expectedHead: position.base,
+      register: { name: 'admin的修改', base: position.base }
+    });
+    // 待确认的上传重试交出同一份登记信息
+    expect((await tasks.nextUpload(position.context))?.upload).toEqual(next?.upload);
+    const accepted = await act(admin, { ...uploadCommand(position.context.taskId, next!.upload, next!.commits) });
+    const synced = await tasks.acknowledge(
+      position.context,
+      next!.upload.operationId,
+      String(accepted['head']),
+      tasks.epoch
+    );
+    expect(synced).toMatchObject({ registered: true, remoteHead: first, unpushed: 0 });
+    expect(space.state.tasks[position.context.taskId]).toMatchObject({ name: 'admin的修改', base: position.base });
+    await create(tasks, 'AssetCategory', { name: '第二次' });
+    await tasks.commit(position.context, '第二次');
+    expect((await tasks.nextUpload(position.context))?.upload.register).toBeNull();
+  });
+
+  it('修改清零：系统起名、没登记的分支没有修改也没有版本时回到未命名；用户起名的保留名称；还有修改时不动（AC#5、AC#6）', async () => {
+    const { tasks } = await entered();
+    const position = await tasks.locate(scope);
+    await create(tasks, 'AssetCategory', { name: '要放弃' });
+    await tasks.nameOnSave(position.context, 'admin');
+    expect((await tasks.settleName(position.context)).nameSource).toBe('system');
+    await tasks.discard(position.context);
+    expect(await tasks.settleName(position.context)).toMatchObject({ name: '', nameSource: 'unnamed', saved: 0 });
+    const named = await tasks.createLocal(scope, '调价', 'user');
+    await create(tasks, 'AssetCategory', { name: '也放弃' });
+    await tasks.discard(named.context);
+    expect(await tasks.settleName(named.context)).toMatchObject({ name: '调价', nameSource: 'user' });
+  });
+
+  it('未命名记录指向的平台分支不存在（建分支中途被打断）：删掉这条记录，另建工作分支', async () => {
+    const { tasks } = await entered();
+    const position = await tasks.locate(scope);
+    const dangling = { ...position.context, taskId: crypto.randomUUID() };
+    tasks.ledger.write(dangling, () => ({
+      ...tasks.ledger.read(position.context)!,
+      context: dangling,
+      branchId: `task/${dangling.taskId}/dead`,
+      createdAt: Date.now() + 1
+    }));
+    tasks.ledger.remove(position.context);
+    await tasks.database!.switchBranch('main');
+    const next = await tasks.locate(scope);
+    expect(tasks.ledger.read(dangling)).toBeUndefined();
+    expect(next.nameSource).toBe('unnamed');
+    expect(await tasks.database!.currentBranch()).toBe(next.branchId);
   });
 });

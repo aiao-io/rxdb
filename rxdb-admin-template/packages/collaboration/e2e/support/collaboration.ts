@@ -57,6 +57,9 @@ export async function selectTeam(page: Page, name: string) {
     .filter({ has: page.locator('[data-user-content]', { hasText: new RegExp(`^${escapeRegExp(name)}$`) }) });
   await item.click();
   await expect(page.getByTestId('shell-location')).toHaveText(name, firstOpenOnNewDevice);
+  // 等进入完成：首次载入与开库结束之后顶栏才出现同步组（ADMIN-US-237 AC#2），协作界面不再忙；之前就开始填表会被随后的重绘清空
+  await expect(syncGroup(page)).toBeVisible(firstOpenOnNewDevice);
+  await expect(page.locator('.collaboration')).not.toHaveAttribute('aria-busy', 'true', firstOpenOnNewDevice);
 }
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** 空间分区与侧栏菜单项、地址段的对应（ADMIN-US-237 的路由清单）。 */
@@ -120,8 +123,14 @@ export async function accept(
   // 旧地址 /collaboration 先跳到空间列表页：等跳完再填，免得填在随即被替换的页面上（Angular 的路由会重建页面）
   await expect(page).not.toHaveURL(/\/collaboration(?:[/?#]|$)/);
   await page.getByText('接受空间邀请', { exact: true }).click();
-  await page.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture, id, token));
-  await page.getByRole('button', { name: '接受邀请', exact: true }).click();
+  // 登录之后页面可能还会重绘或因确认身份整页重载一次，填好的链接随之清空：填到按钮可用为止再点
+  const input = page.getByLabel('邀请链接', { exact: true });
+  const submit = page.getByRole('button', { name: '接受邀请', exact: true });
+  await expect(async () => {
+    await input.fill(invitationLink(baseURL, fixture, id, token));
+    await expect(submit).toBeEnabled({ timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
+  await submit.click();
   // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员
   await expect(page.getByText('邀请已接受', { exact: true })).toBeVisible();
 }

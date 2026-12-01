@@ -1,5 +1,6 @@
 import { CollaborationError, type Notice, type Records, type SchemaManifest } from '../model.js';
 import { adminView } from './admin-view.js';
+import { branchContext } from './branch-context.js';
 import { canManage, pageHeader, type CollaborationView, type HeaderActions } from './chrome.js';
 import type { WorkspaceEntry } from './controller.js';
 import type { Disclosures } from './disclosure.js';
@@ -484,9 +485,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         controller.permits('edit') ?
           [tasksPanel(controller, perform, read && (() => importPreview(controller, perform, read)))]
         : [];
-      // 没有编辑权限的成员：实体页上方常驻写明角色的只读说明，上下文区不再重复
-      const idle = controller.permits('edit') ? [noTaskNotice()] : [];
-      const main = controller.task ? [taskView(controller, perform, taskPr())] : idle;
+      // 「主干」位置（未命名的工作分支，ADMIN-US-249）没有状态条：直接在实体页编辑，保存即得名；没有编辑权限的成员由实体页上方
+      // 常驻的只读说明负责，上下文区不再重复；还没有位置（离线时分支已锁定）时引导打开分支
+      const named = controller.task && controller.task.nameSource !== 'unnamed';
+      const idle = !controller.task && controller.permits('edit') ? [noTaskNotice()] : [];
+      const context = branchContext(workbench.state.branch);
+      const main = [...(context ? [context] : []), ...(named ? [taskView(controller, perform, taskPr())] : idle)];
       return { top, aside, main };
     }
     const content = {
@@ -652,7 +656,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 有未保存的输入时只放行留在那个实体页上的导航（只换查询参数）；去别的页面一律拦下，焦点回到打开着的表单
     if (!controller.unsavedInput || pathname === spaceUnsavedPath()) return true;
     void controller.failure(new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入'));
-    document.querySelector<HTMLElement>('dialog[open] input, dialog[open] textarea, dialog[open] select')?.focus();
+    // 焦点回到打开着的表单：原生对话框或 ARIA 对话框（三端实体列表的详情对话框不一定是 <dialog>）
+    document
+      .querySelector<HTMLElement>(
+        ':is(dialog[open], [role="dialog"]) :is(input, textarea, select):not([type="hidden"]):not([disabled])'
+      )
+      ?.focus();
     return false;
   });
   refreshOfflineShell();

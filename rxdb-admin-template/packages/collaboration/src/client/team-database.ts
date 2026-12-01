@@ -8,6 +8,7 @@ import {
   getEntityMetadata,
   getEntityPermissionRule,
   isNetworkError,
+  RxDBBranch,
   SyncType,
   type EntityPermissionOptions,
   type EntityType,
@@ -37,6 +38,7 @@ import {
   type WorkingTreeRestoreTarget,
   type WorkingTreeStatus
 } from '@aiao/rxdb-plugin-working-tree';
+import { firstValueFrom } from 'rxjs';
 import { demand, teamAccessScope, type DataRow, type Permission, type Records } from '../model.js';
 import type { AuthSession } from './session.js';
 
@@ -259,6 +261,8 @@ export interface TeamDatabase {
    * 不在团队库里留下孤儿分支。当前分支、`main` 与还有子分支的分支不能删，平台拒绝时原样抛出。
    */
   removeBranch(branchId: string): Promise<void>;
+  /** 团队库里现有的全部平台分支的标识（ADMIN-US-249：本机记录指向的分支还在不在）。 */
+  branchIds(): Promise<string[]>;
   /** 清撤销栈（全部分支）：推送成功之后调用（ADMIN-US-229、D-16），已推送的修改不能再从本页撤销。 */
   resetSessionState(): void;
   /**
@@ -404,6 +408,11 @@ function rxdbTeamDatabase(
     },
     switchBranch: branchId => rxdb.versionManager.switchBranch(branchId),
     removeBranch: branchId => rxdb.versionManager.removeBranch(branchId),
+    async branchIds() {
+      const all = { where: { combinator: 'and' as const, rules: [] } };
+      const branches = await firstValueFrom(rxdb.entityManager.getRepository(RxDBBranch).findAll(all));
+      return branches.map(branch => String(branch.id));
+    },
     resetSessionState: () => rxdb.versionManager.resetSessionState(),
     async writeRecords(records, order) {
       demand(

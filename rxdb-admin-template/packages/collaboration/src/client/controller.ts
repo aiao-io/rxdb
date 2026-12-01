@@ -85,6 +85,8 @@ const restoreRejections: Readonly<Record<RestoreRejection, string>> = {
 
 /** 只取空间的两项标识（地址解析出的空间可能带着别的字段）。 */
 const pick = (space: SpaceKey): SpaceKey => ({ teamId: space.teamId, appId: space.appId });
+/** 成员显示名：今天只有邮箱，取 @ 之前的部分（ADMIN-US-249 默认分支名）。 */
+const displayNameOf = (user: Identity): string => user.email.split('@')[0] ?? user.email;
 
 /**
  * 协作界面的状态与动作中枢：持有认证会话、团队页、团队库（团队任务落在平台 working-tree 上）与实时频道，界面监听 `change` 事件重绘。
@@ -521,13 +523,18 @@ export class CollaborationController extends EventTarget {
     this.directoryLoaded = true;
     await this.selectWorkspace(workspace);
   }
-  /** 基于当前共享版本新建任务并打开。 */
+  /** 在本机主干头新建一条分支并切过去（ADMIN-US-249：不先登记，第一次推送才登记）。 */
   async createTask(name: string): Promise<void> {
     this.assertSaved();
-    demand(this.snapshot, 'locked', '先选择空间');
-    const id = crypto.randomUUID();
-    await this.run({ type: 'task', id, name, expectedHead: this.snapshot.head });
-    await this.openTask(id);
+    demand(this.user && this.workspace && this.snapshot, 'locked', '先选择空间');
+    const label = name.trim();
+    demand(label, 'invalid', '名称不能为空');
+    const scope = { userId: this.user.id, teamId: this.workspace.teamId, appId: this.workspace.appId };
+    this.closeTask();
+    this.changed();
+    const epoch = ++this.generation;
+    // 只在本机建，第一次推送才登记（ADMIN-US-249、ADMIN-US-229）
+    this.showTask(await this.current(this.tasks.createLocal(scope, label, 'user'), epoch));
   }
   /**
    * 打开自己的任务：校验编辑权限后在团队库里切到它的分支。本机还没有这个任务的分支时，先镜像共享分支、从任务的共同起点建分支，
@@ -537,16 +544,39 @@ export class CollaborationController extends EventTarget {
     this.assertSaved();
     demand(this.user && this.workspace && this.snapshot, 'locked', '先选择空间');
     await this.current(this.refresh());
-    const task = this.snapshot.tasks.find(t => t.id === id);
-    const member = this.snapshot.members.find(m => m.id === this.user?.id);
-    demand(task?.ownerId === this.user.id && member?.permissions.includes('edit'), 'forbidden', '没有此分支的编辑权限');
     const workspace = this.workspace;
-    const context = { userId: this.user.id, teamId: workspace.teamId, appId: workspace.appId, taskId: task.id };
+    const context = { userId: this.user.id, teamId: workspace.teamId, appId: workspace.appId, taskId: id };
+    // 本机记录里的分支（含还没登记的）照常打开；云端的分支要是本人的
+    const local = this.tasks.ledger.read(context);
+    const remote = this.snapshot.tasks.find(t => t.id === id);
+    const member = this.snapshot.members.find(m => m.id === this.user?.id);
+    const owned = remote ? remote.ownerId === this.user.id : !!local;
+    demand(owned && member?.permissions.includes('edit'), 'forbidden', '没有此分支的编辑权限');
+    const task = remote ?? { id, name: local!.name, ownerId: this.user.id, base: local!.base, head: local!.remoteHead };
     this.closeTask();
     this.changed();
     const epoch = ++this.generation;
     const view = await this.current(this.tasks.prepare(context, task, this.download(workspace)), epoch);
     this.showTask(view);
+  }
+  /**
+   * 我在当前空间的分支（ADMIN-US-249）：本机记录里已命名、还没登记的排在前面（建分支时间新的在上），然后是云端登记的、本人的分支
+   * （新的在上）。「主干」位置（未命名的工作分支）不列出。
+   */
+  myBranches(): { readonly id: string; readonly name: string; readonly local: boolean }[] {
+    const user = this.user;
+    const workspace = this.workspace;
+    if (!user || !workspace) return [];
+    const local = this.tasks.ledger
+      .list(user.id)
+      .filter(entry => sameSpace(entry.context, workspace) && !entry.registered && entry.nameSource !== 'unnamed')
+      .reverse()
+      .map(entry => ({ id: entry.context.taskId, name: entry.name, local: true }));
+    const remote = (this.snapshot?.tasks ?? [])
+      .filter(task => task.ownerId === user.id)
+      .reverse()
+      .map(task => ({ id: task.id, name: task.name, local: false }));
+    return [...local, ...remote];
   }
   /** 此设备有没有完成过这个空间的首次载入（ADMIN-US-237）：离线时只有完成过的空间能进入。 */
   spaceLoadedOnDevice(space: SpaceKey): boolean {
@@ -571,11 +601,9 @@ export class CollaborationController extends EventTarget {
     await this.current(this.tasks.enterSpace({ userId: user.id, ...pick(space) }, this.download(workspace)), epoch);
     this.workspace = workspace;
     this.changed();
-    const database = this.tasks.database;
-    if (!database) return;
-    const branchId = await this.current(database.currentBranch(), epoch);
-    const entry = this.offlineDrafts.find(draft => draft.branchId === branchId && sameSpace(draft.context, space));
-    if (entry) this.showTask(await this.current(this.tasks.resume(entry.context), epoch));
+    this.showTask(
+      await this.current(this.tasks.locate({ userId: user.id, ...pick(space) }, { verified: false }), epoch)
+    );
   }
   /** 离线时打开一个已解锁的本机任务：团队库切到它的分支，不读服务端内容。 */
   async openOffline(entry: TaskEntry) {
@@ -632,7 +660,20 @@ export class CollaborationController extends EventTarget {
     const context = this.task.context;
     await this.current(this.tasks.discard(context));
     await this.refreshTask();
+    await this.settleName();
     this.notify('已放弃修改，分支回到上一个版本', 'success');
+    this.changed();
+  }
+  /**
+   * 修改清零（ADMIN-US-249 AC#5～#7）：系统起名、没登记的当前分支没有修改也没有版本时回到「主干」位置；放弃修改之后与 ↑N 重算为 0
+   * 时调用（实体页的撤销不经写入事件，由内核的重算发现）。
+   */
+  async settleName(): Promise<void> {
+    const open = this.task;
+    if (!open || open.nameSource !== 'system' || open.registered) return;
+    const view = await this.current(this.tasks.settleName(open.context));
+    if (this.task?.context.taskId !== open.context.taskId || view.nameSource === open.nameSource) return;
+    this.task = view;
     this.changed();
   }
   /**
@@ -640,7 +681,12 @@ export class CollaborationController extends EventTarget {
    * 到所选提交，旧内容成为未提交改动；共享头与历史都不动，之后照常同步、审核与合并。平台拒绝时按成因提示。
    */
   async restoreVersion(commitId: string, name: string): Promise<void> {
-    await this.createTask(name);
+    // 恢复要在分支历史里有那个版本：沿用在云端头登记分支、取回主干的旧路径，直到 ADMIN-US-258 改写版本恢复
+    this.assertSaved();
+    demand(this.snapshot, 'locked', '先选择空间');
+    const id = crypto.randomUUID();
+    await this.run({ type: 'task', id, name, expectedHead: this.snapshot.head });
+    await this.openTask(id);
     demand(this.task, 'missing', '先打开分支');
     const result = await this.current(this.tasks.restore(this.task.context, commitId));
     await this.refreshTask();
@@ -1049,10 +1095,12 @@ export class CollaborationController extends EventTarget {
   }
   /** 已打开的任务必须仍属于本人且本人仍有编辑权限，否则锁定（撤权、移交或降权之后）。 */
   private assertDraftAccess(): void {
-    if (!this.task || !this.snapshot) return;
+    // 「主干」位置（未命名的工作分支，ADMIN-US-249）不是谁的分支，只读成员也停在这里
+    if (!this.task || !this.snapshot || this.task.nameSource === 'unnamed') return;
     const task = this.snapshot.tasks.find(t => t.id === this.task?.context.taskId);
     const member = this.snapshot.members.find(m => m.id === this.user?.id);
-    demand(task?.ownerId === this.user?.id && member?.permissions.includes('edit'), 'forbidden', '分支编辑权限已撤销');
+    const owned = this.task.registered ? task?.ownerId === this.user?.id : true;
+    demand(owned && member?.permissions.includes('edit'), 'forbidden', '分支编辑权限已撤销');
   }
   /** 失效通知到达：排队，按到达顺序合并处理，处理期间到达的通知合进下一批。 */
   private onSignal(signal: WorkspaceSignal): void {
@@ -1411,29 +1459,11 @@ export class CollaborationController extends EventTarget {
         this.changed();
       }
     }
-    if (!this.spaceLoadFailed && epoch === this.generation) await this.restoreBranch(workspace, user, epoch);
-  }
-  /**
-   * 回到原位（ADMIN-US-237 的上下文恢复）：此设备该空间库里当前的分支承载本人的一个分支（本机账本里有、空间里还在、仍有编辑权限）时打开它，
-   * 刷新、新开标签页之后不用再选一次；当前是主干镜像或别的情形时什么都不做。
-   */
-  private async restoreBranch(workspace: WorkspaceEntry, user: Identity, epoch: number): Promise<void> {
-    const database = this.tasks.database;
-    const data = this.snapshot;
-    if (this.task || !database || !data) return;
-    const branchId = await this.current(database.currentBranch(), epoch);
-    const entry = this.tasks.ledger
-      .list(user.id)
-      .find(
-        item =>
-          item.branchId === branchId &&
-          item.context.teamId === workspace.teamId &&
-          item.context.appId === workspace.appId
-      );
-    const member = data.members.find(m => m.id === user.id);
-    const task = entry && data.tasks.find(t => t.id === entry.context.taskId && t.ownerId === user.id);
-    if (!task || !member?.permissions.includes('edit')) return;
-    await this.openTask(task.id);
+    if (!this.spaceLoadFailed && epoch === this.generation) {
+      const editable = !!this.snapshot?.members.find(m => m.id === user.id)?.permissions.includes('edit');
+      const scope = { userId: user.id, ...pick(workspace) };
+      this.showTask(await this.current(this.tasks.locate(scope, { editable }), epoch));
+    }
   }
   private async current<T>(request: Promise<T>, epoch = this.generation, authEpoch?: number): Promise<T> {
     try {
@@ -1508,9 +1538,18 @@ export class CollaborationController extends EventTarget {
     this.unwatch = this.tasks.database?.onWrite(() => {
       this.taskRefresh ??= Promise.resolve().then(async () => {
         this.taskRefresh = undefined;
-        await this.refreshTask().catch(error => this.failure(error));
+        await this.afterWrite().catch(error => this.failure(error));
       });
     });
+    this.changed();
+  }
+  /** 本机写入之后：「主干」位置有了修改就得名（ADMIN-US-249 保存即得名，不发云端请求），再重读状态。 */
+  private async afterWrite(): Promise<void> {
+    const open = this.task;
+    if (open?.nameSource !== 'unnamed' || !this.user) return this.refreshTask();
+    const view = await this.current(this.tasks.nameOnSave(open.context, displayNameOf(this.user)));
+    if (this.task?.context.taskId !== open.context.taskId) return;
+    this.task = view;
     this.changed();
   }
   /** 不再显示打开着的任务：取消写入订阅。调用方随后派发 `change`，界面据此先卸载编辑界面。 */

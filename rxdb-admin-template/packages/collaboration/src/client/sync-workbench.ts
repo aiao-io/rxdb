@@ -51,9 +51,18 @@ export interface SyncSpace {
 }
 
 /** 当前分支（ADMIN-US-249 填充）。 */
+/** 芯片上的位置状态（ADMIN-US-249）：主干、仅在此设备、已推送、审核中、已合并。 */
+export type SyncBranchState = 'trunk' | 'local' | 'pushed' | 'in-review' | 'merged';
+
+/**
+ * 当前位置（ADMIN-US-249 填充）：分支的云端标识、名称（主干位置为空）、状态、未推送条数（与 ↑N 同口径）与落后的主干版本数。
+ */
 export interface SyncBranch {
   readonly id: string;
   readonly name: string;
+  readonly state: SyncBranchState;
+  readonly unpushed: number;
+  readonly behind: number;
 }
 
 /** 一轮推送或拉取的结果。 */
@@ -469,6 +478,8 @@ export class SyncWorkbench {
     if (generation !== this.#generation || pushable === this.#pushable) return;
     this.#pushable = pushable;
     this.#publish();
+    // 实体页的撤销与重做不经写入事件：修改撤到 0 时由这里发现，系统起名的分支回到「主干」（ADMIN-US-249 AC#7）
+    if (!pushable) await controller?.settleName().catch(error => controller.failure(error));
   }
 
   #publish(): void {
@@ -520,7 +531,7 @@ export class SyncWorkbench {
     const workspace = controller?.workspace;
     return Object.freeze({
       space: workspace ? { teamId: workspace.teamId, appId: workspace.appId, name: workspace.name } : null,
-      branch: null,
+      branch: branchOf(controller, this.#pushable),
       online,
       session: sessionExpired ? 'expired' : 'active',
       running: this.#running,
@@ -569,6 +580,26 @@ function failureMessage(command: SyncCommand, error: unknown): string {
   if (code === 'diverged')
     return tx('推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备，可以在分支信息里「另存为新分支…」');
   return tx('推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次', { v0: reason });
+}
+
+/**
+ * 当前位置（ADMIN-US-249 的「状态与计数的来源」）：未命名的工作分支是「主干」；已命名、云端未登记是「仅在此设备」；
+ * 已登记的按它最近的变更请求：待审核是「审核中」，已合并是「已合并」，其余（没有、草稿、已关闭）是「已推送」。
+ * 未推送条数与 ↑N 同口径，落后数取本机记录（ADMIN-US-230 拉取落地时累加）。
+ */
+function branchOf(controller: CollaborationController | undefined, pushable: number): SyncBranch | null {
+  const task = controller?.task;
+  if (!controller || !task) return null;
+  const id = task.context.taskId;
+  if (task.nameSource === 'unnamed') return { id, name: '', state: 'trunk', unpushed: 0, behind: 0 };
+  const prs = controller.snapshot?.prs.filter(pr => pr.taskId === id) ?? [];
+  const latest = prs.find(pr => pr.status === 'review') ?? prs.find(pr => pr.status === 'merged');
+  const state: SyncBranchState =
+    !task.registered ? 'local'
+    : latest?.status === 'review' ? 'in-review'
+    : latest?.status === 'merged' ? 'merged'
+    : 'pushed';
+  return { id, name: task.name, state, unpushed: pushable, behind: task.behind };
 }
 
 /** 推送成功的结果：推了几项到哪条分支、主干不变，以及下一步（这条分支有没有进行中的变更请求）。 */

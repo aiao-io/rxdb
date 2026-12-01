@@ -439,6 +439,28 @@ export const collaborationEnglish: Record<string, string> = {
   空分支: 'Empty branch',
   分支名称: 'Branch name',
   '打开分支：{v0}': 'Open branch: {v0}',
+  名称不能为空: 'The name cannot be empty',
+  主干: 'Main',
+  '修改保存在此设备；推送后本空间有查看权的成员可以看到，合并后才进入主干':
+    'Changes are saved on this device. After you push, members who can view this space can see them; they reach Main once merged',
+  '已推送的版本成员可见；未推送 {v0} 项，只存在于此设备':
+    'Pushed versions are visible to members; {v0} unpushed changes exist only on this device',
+  '已推送的版本成员可见；合并后才进入主干': 'Pushed versions are visible to members; they reach Main once merged',
+  '这条分支的变更请求在审核中；再次推送会更新变更请求':
+    'The change request for this branch is in review; pushing again updates the change request',
+  '此分支已合并，不能再推送。在分支芯片的下拉里选「主干」回到主干；还有未推送的修改时用「另存为新分支…」继续':
+    'This branch has been merged and cannot be pushed again. Choose Main in the branch chip menu to return to Main; use Save as new branch… to keep unpushed changes',
+  '当前位置：主干': 'Current position: Main',
+  '分支：{v0}': 'Branch: {v0}',
+  仅在此设备: 'Only on this device',
+  已推送: 'Pushed',
+  审核中: 'In review',
+  '未推送 {v0}': 'Unpushed {v0}',
+  '落后 {v0}': 'Behind {v0}',
+  '未推送 {v0} 条记录': '{v0} unpushed records',
+  '落后 {v0} 个主干版本': '{v0} Main versions behind',
+  '{v0}的修改': 'Changes by {v0}',
+  找回的修改: 'Recovered changes',
   '从本机数据导入…': 'Import from local data…',
   从本机数据导入: 'Import from local data',
   新分支名称: 'New branch name',

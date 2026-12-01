@@ -59,7 +59,11 @@ export function renderSpaceSwitcher(panel: HTMLElement, options: SpaceSwitcherOp
   const online = options.session.online && navigator.onLine;
   const draw = () => {
     if (stopped) return;
+    // 读到新清单时整份重绘：键盘正停在清单里的某一项上就把焦点放回同一位置的那一项
+    const items = () => [...panel.querySelectorAll<HTMLElement>('button')];
+    const focused = items().findIndex(item => item === document.activeElement);
     panel.replaceChildren(...content(cache?.read() ?? null, !online || failed));
+    if (focused >= 0) items()[Math.min(focused, items().length - 1)]?.focus();
   };
   draw();
   if (userId && online) {

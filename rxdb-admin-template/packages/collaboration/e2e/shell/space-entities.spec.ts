@@ -26,9 +26,8 @@ import {
 const badge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
 const addButton = (page: Page) => editor(page).getByRole('button', { name: '+ 新增', exact: true });
 const writeBlocked = (page: Page) => editor(page).getByTestId('entity-write-blocked');
-/** 侧栏菜单里的一项（页签栏里可能有同名的页签）。 */
-const menuLink = (page: Page, name: string) =>
-  page.getByRole('complementary', { name: '主导航' }).getByRole('link', { name, exact: true });
+/** 侧栏空间菜单里的「变更请求」（模态对话框打开时侧栏不在无障碍树里，按标识找）。 */
+const changesLink = (page: Page) => page.getByTestId('space-changes').first();
 
 /** 记下页面发往命令入口的请求（只看 POST）。 */
 function commandLog(page: Page) {
@@ -173,18 +172,18 @@ test('编辑表单有未保存的输入：离开前浏览器提示；点侧栏�
     })
   ).toBe(true);
   const here = page.url();
-  const inDialog = () => page.evaluate(() => !!document.activeElement?.closest('dialog[open]'));
+  const inDialog = () => page.evaluate(() => !!document.activeElement?.closest('dialog[open], [role="dialog"]'));
   // 对话框是模态的：鼠标点不到侧栏，这里直接派发点击
-  await menuLink(page, '变更请求').dispatchEvent('click');
+  await changesLink(page).dispatchEvent('click');
   await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true }).first()).toBeVisible();
   expect(page.url()).toBe(here);
   expect(await inDialog()).toBe(true);
   await page.goBack();
-  expect(page.url()).toBe(here);
+  await expect(page).toHaveURL(here);
   await expect(marker).toBeVisible();
   await page.getByRole('button', { name: '取消', exact: true }).click();
   await expect(marker).toHaveCount(0);
-  await menuLink(page, '变更请求').click();
+  await changesLink(page).click();
   await expect(page).toHaveURL(/\/changes$/);
 });
 

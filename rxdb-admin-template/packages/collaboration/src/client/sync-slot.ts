@@ -1,6 +1,7 @@
 /**
  * 顶栏同步组的宿主槽位（ADMIN-US-227），在轻量入口里：只订阅外壳的位置信号，在某个空间且首次载入已完成时才动态导入
- * 协作包主入口、挂上同步组；位置变回本机数据或变为载入中时卸载。三端的薄宿主都调它，内核与同步组的代码因此不进首屏。
+ * 协作包主入口、挂上分支芯片（ADMIN-US-249）与同步组；位置变回本机数据或变为载入中时卸载。三端的薄宿主都调它，
+ * 内核、芯片与同步组的代码因此不进首屏。
  */
 import { shellLocation, showsSyncGroup, type ShellLocationSignal } from './shell-location.js';
 import type { MobileSignal } from './sync-group.js';
@@ -9,6 +10,7 @@ import type { Translate } from './translate.js';
 /** 动态导入后用到的主入口成员。 */
 export interface SyncSlotModule {
   mountSyncGroup: typeof import('./sync-group.js').mountSyncGroup;
+  mountBranchChip: typeof import('./branch-chip.js').mountBranchChip;
   defaultSyncWorkbench: typeof import('./sync-workbench.js').defaultSyncWorkbench;
 }
 
@@ -49,12 +51,25 @@ export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}):
     const current = ++attempt;
     void load().then(module => {
       if (disposed || current !== attempt || unmount || !showsSyncGroup(signal.value)) return;
-      unmount = module.mountSyncGroup(host, {
-        workbench: module.defaultSyncWorkbench(),
-        translate: options.translate,
-        subscribeLanguage: options.subscribeLanguage,
+      // 分支芯片排在同步组之前（ADMIN-US-249），两者各占一个不参与布局的容器
+      const chip = document.createElement('div');
+      const group = document.createElement('div');
+      chip.className = group.className = 'contents';
+      host.replaceChildren(chip, group);
+      const workbench = module.defaultSyncWorkbench();
+      const { translate, subscribeLanguage } = options;
+      const unmountChip = module.mountBranchChip(chip, { workbench, translate, subscribeLanguage });
+      const unmountGroup = module.mountSyncGroup(group, {
+        workbench,
+        translate,
+        subscribeLanguage,
         mobile: options.mobile
       });
+      unmount = () => {
+        unmountChip();
+        unmountGroup();
+        host.replaceChildren();
+      };
     });
   };
   const unsubscribe = signal.subscribe(update);

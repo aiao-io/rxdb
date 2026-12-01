@@ -3,8 +3,16 @@ import { serializeCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/
 import { commitBatchLimit, parseCommits, requestBodyLimit } from '../commit.js';
 import { CollaborationError, demand, type Commit, type CommitExchangePage, type Records } from '../model.js';
 import type { ExchangeBranch } from '../reader.js';
-import { contextKey, type Context, type PendingUpload, type TaskEntry, type TaskLedger } from './task-ledger.js';
+import {
+  contextKey,
+  type Context,
+  type NameSource,
+  type PendingUpload,
+  type TaskEntry,
+  type TaskLedger
+} from './task-ledger.js';
 import type { TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
+import { tx } from './translate.js';
 
 /** 打开团队库的函数：生产里是 `scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`，单测里交出内存桩。 */
 export type TeamOpener = (scope: TeamScope) => Promise<TeamDatabase>;
@@ -35,6 +43,12 @@ export interface LocalCommit {
 export interface TaskView {
   readonly context: Context;
   readonly name: string;
+  /** 名称的来源：未命名即界面上的「主干」位置（ADMIN-US-249）。 */
+  readonly nameSource: NameSource;
+  /** 云端是否已登记这条分支：未登记的第一次推送带上名称与起点（ADMIN-US-229）。 */
+  readonly registered: boolean;
+  /** 起点之后已经落到本机主干的版本数（ADMIN-US-230 拉取落地时累加）。 */
+  readonly behind: number;
   readonly base: string;
   readonly branchId: string;
   /** 服务端最近确认的任务头。 */
@@ -179,6 +193,87 @@ export class TeamTasks {
       return this.read(database, context);
     });
   }
+  /**
+   * 进入空间时确定位置（ADMIN-US-249）：库里激活的分支在本机记录里就是当前位置；激活的是记录不认识、有修改的平台分支时补一条
+   * 「找回的修改」（系统起名、未登记）留在上面；其余情形复用这个空间里未命名的工作分支，没有就在本机主干头新建一条并切过去。
+   * 先删掉指向不存在分支的未命名记录（建分支中途被打断）。位置解锁并记下验证时间。
+   * @param options.verified 身份刚联网确认过（默认）；离线进入时为 false，已命名的分支要在本会话解锁过（离线冷启动）才能停上去，
+   *   退出时锁定的分支要等联网重新验证。
+   * @param options.editable 有编辑权（默认）；没有时只停在未命名的「主干」位置，不停在自己以前的分支上（ADMIN-US-249 AC#11）。
+   */
+  locate(
+    scope: TeamScope,
+    options: { readonly verified?: boolean; readonly editable?: boolean } = {}
+  ): Promise<TaskView> {
+    const { verified = true, editable = true } = options;
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    return this.exclusive(async () => {
+      const database = await this.attach(scope);
+      const existing = new Set(await database.branchIds());
+      for (const entry of this.entriesOf(scope))
+        if (entry.nameSource === 'unnamed' && !existing.has(entry.branchId)) this.ledger.remove(entry.context);
+      const current = await database.currentBranch();
+      const mine = this.entriesOf(scope);
+      const here = mine.find(item => item.branchId === current);
+      const entry =
+        (here && (editable || here.nameSource === 'unnamed') ? here : undefined) ??
+        (editable ? await this.recover(database, scope, current) : undefined) ??
+        mine.find(item => item.nameSource === 'unnamed') ??
+        (await this.createWorkingBranch(database, scope, '', 'unnamed'));
+      demand(
+        verified || entry.nameSource === 'unnamed' || this.unlocked.has(contextKey(entry.context)),
+        'locked',
+        '空间里的修改已锁定，请重新验证身份与权限'
+      );
+      return this.enter(database, entry, verified);
+    });
+  }
+  /**
+   * 在本机主干头新建一条本机分支并切过去（ADMIN-US-249）：不登记，第一次推送才登记；原分支的修改留在原分支。
+   * @param name 名称；未命名时为空串。
+   * @param source 名称来源。
+   */
+  createLocal(scope: TeamScope, name: string, source: NameSource): Promise<TaskView> {
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    return this.exclusive(async () => {
+      const database = await this.attach(scope);
+      return this.enter(database, await this.createWorkingBranch(database, scope, name, source));
+    });
+  }
+  /**
+   * 保存即得名（ADMIN-US-249）：当前位置未命名且工作树有修改时写上「<显示名>的修改」（系统起名），与我在这个空间已有的分支重名时
+   * 在末尾加序号。只写本机记录，不发云端请求；已得名或没有修改时原样返回。
+   * @param displayName 成员显示名（邮箱 @ 之前的部分）。
+   */
+  nameOnSave(context: Context, displayName: string): Promise<TaskView> {
+    this.assert(context);
+    return this.exclusive(async () => {
+      const database = this.databaseOf(context);
+      const entry = this.entryOf(context);
+      if (entry.nameSource !== 'unnamed' || !(await this.branchStatus(database, context)).entryCount)
+        return this.read(database, context);
+      const taken = new Set(this.entriesOf(scopeOf(context)).map(item => item.name));
+      const stem = tx('{v0}的修改', { v0: displayName });
+      let name = stem;
+      for (let index = 2; taken.has(name); index++) name = `${stem} ${index}`;
+      this.ledger.write(context, current => ({ ...current!, name, nameSource: 'system' }));
+      return this.read(database, context);
+    });
+  }
+  /**
+   * 修改清零（ADMIN-US-249）：系统起名、云端没登记的分支没有修改、也没有起点之后的版本时回到未命名（界面显示「主干」，条目保留、
+   * 名称清空）；用户起名的、已登记的与还有修改的原样不动。放弃修改之后、写入之后与 ↑N 重算为 0 时调用。
+   */
+  settleName(context: Context): Promise<TaskView> {
+    this.assert(context);
+    return this.exclusive(async () => {
+      const database = this.databaseOf(context);
+      const view = await this.read(database, context);
+      if (view.nameSource !== 'system' || view.registered || view.saved || view.commits.length) return view;
+      this.ledger.write(context, current => ({ ...current!, name: '', nameSource: 'unnamed' }));
+      return this.read(database, context);
+    });
+  }
   /** 离线打开一个已解锁的任务：切到它的分支。 */
   resume(context: Context): Promise<TaskView> {
     this.assert(context);
@@ -256,7 +351,8 @@ export class TeamTasks {
         operationId: crypto.randomUUID(),
         expectedHead: entry.remoteHead,
         head: chunk[chunk.length - 1].commitId,
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        register: entry.registered ? null : { name: entry.name, base: entry.base }
       };
       this.ledger.write(context, current => ({ ...current!, uploads: [upload] }));
       return { upload, commits: parseCommits(chunk.map(serializeCommitExchangeRecord)) };
@@ -271,7 +367,7 @@ export class TeamTasks {
         const pending = current?.uploads[0];
         demand(current && pending?.operationId === operationId, 'stale', '推送队列已变化');
         demand(pending.head === head, 'invalid', '服务端回执与版本不一致');
-        return { ...current, remoteHead: head, uploads: [] };
+        return { ...current, remoteHead: head, registered: true, uploads: [] };
       });
       return this.read(this.databaseOf(context), context);
     });
@@ -346,9 +442,14 @@ export class TeamTasks {
       this.ledger.write(forked, () => ({
         context: forked,
         name: fork.name,
+        nameSource: 'user',
         base: entry.base,
         branchId,
         remoteHead: forkHead,
+        registered: true,
+        createdAt: Date.now(),
+        unpushed: 0,
+        behind: 0,
         uploads: [],
         locked: false,
         verifiedAt: Date.now()
@@ -428,9 +529,14 @@ export class TeamTasks {
     return {
       context,
       name: task.name,
+      nameSource: 'user',
       base: task.base,
       branchId,
       remoteHead,
+      registered: true,
+      createdAt: Date.now(),
+      unpushed: 0,
+      behind: 0,
       uploads: [],
       locked: false,
       verifiedAt: 0
@@ -456,6 +562,48 @@ export class TeamTasks {
     return status;
   }
   /** 读出任务状态：工作树摘要、共同起点之后的本机提交与账本里的同步元数据。 */
+  /** 我在这个空间的本机分支记录。 */
+  private entriesOf(scope: TeamScope): TaskEntry[] {
+    return this.ledger.list(scope.userId).filter(entry => sameScope(scopeOf(entry.context), scope));
+  }
+  /**
+   * 找回记录缺失的分支（ADMIN-US-249 AC#9）：激活的平台分支不是主干镜像、工作树有修改时补一条记录留在上面；云端标识取自分支标识
+   * （`task/<云端标识>/<后缀>`），起点取它的头。没有修改的不找回。
+   */
+  private async recover(database: TeamDatabase, scope: TeamScope, branchId: string): Promise<TaskEntry | undefined> {
+    if (branchId === sharedBranchId) return undefined;
+    const status = await database.tree.status();
+    if (!status.entryCount) return undefined;
+    const head = await headOf(database);
+    const context = { ...scope, taskId: /^task\/([^/]+)\//.exec(branchId)?.[1] ?? crypto.randomUUID() };
+    return this.ledger.write(context, () => localEntry(context, branchId, head, tx('找回的修改'), 'system'));
+  }
+  /**
+   * 在本机主干头建一条本机分支并切过去：先写记录再建分支、切换（中途被打断时下次进入发现记录指向的分支不存在就删掉记录）。
+   * `createBranchFromCommit()` 只接受当前分支历史里的版本，所以先切到主干镜像。
+   */
+  private async createWorkingBranch(
+    database: TeamDatabase,
+    scope: TeamScope,
+    name: string,
+    source: NameSource
+  ): Promise<TaskEntry> {
+    await database.switchBranch(sharedBranchId);
+    const head = await headOf(database);
+    const context = { ...scope, taskId: crypto.randomUUID() };
+    const branchId = taskBranchId(context.taskId);
+    const entry = this.ledger.write(context, () => localEntry(context, branchId, head, name, source));
+    await this.branchAt(database, branchId, head);
+    await database.switchBranch(branchId);
+    return entry;
+  }
+  /** 停到一条分支上：切过去（需要时）、在本会话解锁；身份刚联网确认过时解除锁定并记下验证时间。交回它的状态。 */
+  private async enter(database: TeamDatabase, entry: TaskEntry, verified = true): Promise<TaskView> {
+    if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
+    if (verified) this.ledger.write(entry.context, current => ({ ...current!, locked: false, verifiedAt: Date.now() }));
+    this.unlocked.add(contextKey(entry.context));
+    return this.read(database, entry.context);
+  }
   private async read(database: TeamDatabase, context: Context): Promise<TaskView> {
     const entry = this.entryOf(context);
     const status = await this.branchStatus(database, context);
@@ -466,6 +614,9 @@ export class TeamTasks {
     return {
       context: entry.context,
       name: entry.name,
+      nameSource: entry.nameSource,
+      registered: entry.registered,
+      behind: entry.behind,
       base: entry.base,
       branchId: entry.branchId,
       remoteHead: entry.remoteHead,
@@ -518,6 +669,22 @@ const scopeOf = (context: Context): TeamScope => ({
 });
 const sameScope = (a: TeamScope, b: TeamScope) => a.userId === b.userId && a.teamId === b.teamId && a.appId === b.appId;
 /** 任务的本机分支 ID：任务 ID 加一段随机后缀。另存之后原任务跟随远端要另起分支，后缀让新旧分支互不冲突。 */
+/** 一条本机新建、未登记的分支记录：起点与远端头都是建分支时的本机主干头。 */
+const localEntry = (context: Context, branchId: string, head: string, name: string, source: NameSource): TaskEntry => ({
+  context,
+  name,
+  nameSource: source,
+  base: head,
+  branchId,
+  remoteHead: head,
+  registered: false,
+  createdAt: Date.now(),
+  unpushed: 0,
+  behind: 0,
+  uploads: [],
+  locked: false,
+  verifiedAt: Date.now()
+});
 const taskBranchId = (taskId: string) => `task/${taskId}/${crypto.randomUUID().slice(0, 8)}`;
 /** 工作树三个捕获位组成的凭据。 */
 const credentials = (status: TreeStatus) => ({

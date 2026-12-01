@@ -22,6 +22,9 @@ function open(overrides: Partial<TaskView> = {}): TaskView {
   return {
     context: { userId: 'alice', teamId: 'team', appId: 'assets', taskId: 'task' },
     name: '采购',
+    nameSource: 'user',
+    registered: true,
+    behind: 0,
     base: root,
     branchId: 'task/task/1',
     remoteHead: root,

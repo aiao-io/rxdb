@@ -1095,20 +1095,30 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     };
     await controller.importRecords('导入本机资产', records, assetSchema);
     expect(databases.of().writes).toEqual([{ records, order: ['AssetCategory', 'Asset', 'AssetEvent'] }]);
-    expect(controller.task).toMatchObject({ name: '导入本机资产', saved: 2, unpushed: 0 });
-    expect(send.mock.calls.map(([, command]) => command.type)).toEqual(['task']);
+    expect(controller.task).toMatchObject({
+      name: '导入本机资产',
+      nameSource: 'user',
+      registered: false,
+      saved: 2,
+      unpushed: 0
+    });
+    // 新分支只在本机建，第一次推送才登记（ADMIN-US-249）：没有发出任何命令
+    expect(send).not.toHaveBeenCalled();
     expect(controller.message).toBe('已复制到分支，尚未推送');
   });
-  it('切换到另一个团队：先关闭任务（编辑界面卸载），再关上一个团队库；回到原团队重开同一个库', async () => {
+  it('切换到另一个团队：先关闭任务（编辑界面卸载），再关上一个团队库，停在新空间的「主干」位置', async () => {
     const { controller, database } = await setup();
     vi.mocked(controller.reader.team).mockResolvedValue({
       ...teamPageOf(controller.snapshot!),
       teamId: 'other',
       name: 'Other'
     });
+    const previous = controller.task!.context.taskId;
     await controller.selectWorkspace({ teamId: 'other', appId: 'assets', name: 'Other' });
-    expect(controller.task).toBeNull();
     expect(database.closed).toBe(true);
+    // 进入新空间即停在它的「主干」位置（未命名的工作分支，ADMIN-US-249），不是原空间的分支
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed', context: { teamId: 'other' } });
+    expect(controller.task!.context.taskId).not.toBe(previous);
     // 进入空间即开库（ADMIN-US-237）：换到的空间的库随即打开，此设备首次进入时载入它的主干
     expect(controller.tasks.database?.scope).toMatchObject({ teamId: 'other', appId: 'assets' });
     expect(controller.spaceLoading).toBe(false);
@@ -1116,7 +1126,7 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
 });
 
 describe('进入空间即开库（ADMIN-US-237）', () => {
-  it('刷新后回到原位：空间库当前的分支承载本人的分支时，进入空间即打开它，内容原样、不下发；当前是主干镜像时不打开', async () => {
+  it('刷新后回到原位：空间库当前的分支承载本人的分支时，进入空间即停在它上面，内容原样、不下发；当前是主干镜像时停在「主干」位置', async () => {
     const { controller, exchange, database, ledger } = await setup();
     // 此设备早已完成过这个空间的首次载入（真实流程里先进空间、再打开分支）
     ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
@@ -1126,11 +1136,52 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
     expect(controller.task).toMatchObject({ branchId, saved: 1 });
     expect(exchange).not.toHaveBeenCalled();
+    // 库里激活的是主干镜像：停到「主干」位置（新建未命名的工作分支），不打开原分支
     await database.switchBranch(sharedBranchId);
     await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
-    expect(controller.task).toBeNull();
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed', saved: 0 });
+    expect(controller.task!.branchId).not.toBe(branchId);
   });
-  it('没有编辑权限（被降权）时不打开当前分支，进入空间照常完成', async () => {
+  it('保存即得名：「主干」位置有了修改就写上「<邮箱 @ 之前的部分>的修改」（系统起名），不发任何命令（ADMIN-US-249 AC#2）', async () => {
+    const { controller, space, database, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    const send = live(controller, space);
+    await database.switchBranch(sharedBranchId);
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.task).toMatchObject({ name: '', nameSource: 'unnamed', registered: false });
+    database.edit('first');
+    await vi.waitFor(() =>
+      expect(controller.task).toMatchObject({
+        name: `${alice.email.split('@')[0]}的修改`,
+        nameSource: 'system',
+        saved: 1
+      })
+    );
+    expect(send).not.toHaveBeenCalled();
+  });
+  it('新建分支只在本机建、不发命令；我的分支里本机未登记的排在前面，然后是云端本人的分支，「主干」位置不列出（ADMIN-US-249）', async () => {
+    const { controller, space } = await setup();
+    const send = live(controller, space);
+    await controller.createTask('  本机的分支  ');
+    expect(controller.task).toMatchObject({ name: '本机的分支', nameSource: 'user', registered: false, saved: 0 });
+    expect(send).not.toHaveBeenCalled();
+    expect(controller.myBranches()).toEqual([
+      { id: controller.task!.context.taskId, name: '本机的分支', local: true },
+      { id: 'task', name: 'Task', local: false }
+    ]);
+    await expect(controller.createTask('   ')).rejects.toMatchObject({ code: 'invalid' });
+  });
+  it('修改清零：系统起名的分支放弃修改之后回到「主干」位置（ADMIN-US-249 AC#5）', async () => {
+    const { controller, database, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    await database.switchBranch(sharedBranchId);
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    database.edit('first');
+    await vi.waitFor(() => expect(controller.task).toMatchObject({ nameSource: 'system', saved: 1 }));
+    await controller.discardDraft();
+    expect(controller.task).toMatchObject({ name: '', nameSource: 'unnamed', saved: 0 });
+  });
+  it('没有编辑权限（被降权）时不停在原来的分支上，停在「主干」位置，进入空间照常完成', async () => {
     const { controller, database, ledger } = await setup();
     ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
     const branchId = controller.task!.branchId;
@@ -1138,8 +1189,9 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     revoked.members[0]!.permissions = ['read'];
     vi.mocked(controller.reader.team).mockResolvedValue(teamPageOf(revoked));
     await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
-    expect(controller.task).toBeNull();
-    expect(await database.currentBranch()).toBe(branchId);
+    // 没有编辑权：只停在「主干」位置，不停在自己以前的分支上（ADMIN-US-249 AC#11），原分支留在库里
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed' });
+    expect(controller.task!.branchId).not.toBe(branchId);
     expect(controller.teamDatabase()).toBe(database);
   });
   it('首次载入失败：记下失败并提示原因，库不交给页面；用户点重试再载入，成功后交出这个空间的库', async () => {

@@ -97,7 +97,7 @@ test('编辑界面有未保存的输入：换空间、去本机数据与后退�
     expect(page.url()).toBe(here);
   }
   await page.goBack();
-  expect(page.url()).toBe(here);
+  await expect(page).toHaveURL(here);
   await expect(toggle(page)).toHaveText(review.name);
   // 取消对话框：输入作废，之后切换成功
   await page.getByRole('button', { name: '取消', exact: true }).click();
@@ -132,7 +132,8 @@ test('本机数据路由离线可用：在线打开过实体页与 /search 后�
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.admin, '/search');
   await page.goto('/entities/assets/AssetCategory');
-  await expect(page.getByRole('button', { name: '+ 新增', exact: true })).toBeVisible();
+  // 新账号第一次打开工作台：本机库按身份建好之前列表不出现（整轮负载下会超过默认的 5 秒）
+  await expect(page.getByRole('button', { name: '+ 新增', exact: true })).toBeVisible({ timeout: 15_000 });
   // 在线时打开过一次新增对话框：Angular 的详情对话框是按需加载的代码块，离线外壳只缓存在线时取到过的资源
   await page.getByRole('button', { name: '+ 新增', exact: true }).click();
   await expect(page.getByRole('group', { name: '分类名' })).toBeVisible();

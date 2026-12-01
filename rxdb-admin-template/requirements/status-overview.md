@@ -7,17 +7,18 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   31 |
-| 🚧 In Progress |    3 |
+| 🚧 In Progress |    4 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   45 |
+| 📝 Backlog     |   44 |
 | 🚫 Blocked     |    1 |
 | **合计**       |   80 |
 
-## 进行中（3 条）
+## 进行中（4 条）
 
 - [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)：步骤一、步骤二已合入（三端用例通过）；AC#4 的客户端登记随 ADMIN-US-249，AC#7 的超限分批是步骤三
 - [ADMIN-US-237 空间切换器、空间路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)：三步都已有实现（路由与进入、切换器与切换、离线进入）；待三端复验、双团队切换用例迁移与英文一遍
 - [ADMIN-US-238 团队空间的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)：实体页、只读说明、未保存拦截、筛选入参与记录清单、从本机数据导入、授权未知已实现；待三端复验与英文一遍
+- [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)：阶段 A 进行中（位置模型、保存即得名、第一次推送登记、芯片与上下文条）；阶段 B、C 未开工
 
 ## 待评审（0 条）
 
@@ -107,7 +108,7 @@
 
 ### ADMIN-EPIC-008 分支与工作树
 
-- ⬜ [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)
+- 🚧 [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)
 - ⬜ [ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)
 - ⬜ [ADMIN-US-251 升级后存量分支与变更请求照常可用](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)
 - ⬜ [ADMIN-US-252 离线开工](stories/collaboration/ADMIN-US-252-offline-start.md)

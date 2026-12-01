@@ -95,6 +95,20 @@ describe('空间切换器（ADMIN-US-237 AC#1）', () => {
     expect(view.panel.querySelector('[data-testid="space-switcher-unavailable"]')).not.toBeNull();
   });
 
+  it('读到新清单重绘时，焦点留在原来的那一项上（键盘正在清单里移动）', async () => {
+    let resolve: (entries: DirectoryEntry[]) => void = () => undefined;
+    const view = render({ online: true, read: () => new Promise(done => (resolve = done)) });
+    document.body.append(view.panel);
+    view.run(cache => cache.write([alpha, beta], 1));
+    view.items()[1].focus();
+    expect(document.activeElement?.textContent).toBe('甲空间管理员');
+    const before = view.items()[1];
+    resolve([alpha, beta]);
+    // 读到之后整份重绘：等那一项换成新节点
+    await vi.waitFor(() => expect(view.items()[1]).not.toBe(before));
+    expect(document.activeElement).toBe(view.items()[1]);
+  });
+
   it('在线读取失败：沿用缓存并标时间', async () => {
     const view = render({ online: true, read: () => Promise.reject(new Error('boom')) });
     view.run(cache => cache.write([beta], 1));

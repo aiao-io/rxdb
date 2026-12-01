@@ -43,7 +43,7 @@ export async function anotherDevice(browser: Browser, page: Page, baseURL: strin
   const state = await page.context().storageState();
   const origins = state.origins.map(origin => ({
     ...origin,
-    localStorage: origin.localStorage.filter(item => !item.name.startsWith('admin-collaboration-tasks-v1:'))
+    localStorage: origin.localStorage.filter(item => !item.name.startsWith('admin-collaboration-branch-v1:'))
   }));
   return browser.newContext({ baseURL, storageState: { ...state, origins } });
 }

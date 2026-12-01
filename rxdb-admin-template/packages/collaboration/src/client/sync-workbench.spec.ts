@@ -42,7 +42,15 @@ class FakeController extends EventTarget {
   online = true;
   user: { id: string } | null = { id: 'u1' };
   workspace: { teamId: string; appId: string; name: string } | null = null;
-  task: { context: { taskId: string }; name: string; remoteHead: string; unpushed: number } | null = null;
+  task: {
+    context: { taskId: string };
+    name: string;
+    remoteHead: string;
+    unpushed: number;
+    nameSource?: 'unnamed' | 'system' | 'user';
+    registered?: boolean;
+    behind?: number;
+  } | null = null;
   snapshot: { tasks: { id: string; head: string }[]; prs: Pick<PullRequest, 'taskId' | 'status'>[] } | null = null;
   database: MemoryTeamDatabase | undefined;
   pendingRequest: object | null = null;
@@ -58,6 +66,7 @@ class FakeController extends EventTarget {
   readonly reconnect = vi.fn(async () => undefined);
   readonly dispose = vi.fn();
   readonly ensureSaved = vi.fn();
+  readonly settleName = vi.fn(async () => undefined);
   changed() {
     this.dispatchEvent(new Event('change'));
   }
@@ -168,6 +177,45 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controllers[0].changed();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(workbench.state.pushable).toBe(4);
+  });
+
+  it('快照的 branch：未命名是主干；已命名未登记是仅在此设备；已登记的按变更请求是已推送、审核中或已合并；未推送与 ↑N 同口径（ADMIN-US-249）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    const base = { context: { taskId: 'task-1' }, name: '调价', remoteHead: 'r', unpushed: 0, behind: 1 };
+    const branch = async (task: NonNullable<FakeController['task']>, prs: { status: PullRequest['status'] }[] = []) => {
+      controller.task = task;
+      controller.snapshot = { tasks: [], prs: prs.map(pr => ({ taskId: 'task-1', status: pr.status })) };
+      controller.changed();
+      await new Promise(resolve => setTimeout(resolve, 0));
+      return workbench.state.branch;
+    };
+    expect(await branch({ ...base, name: '', nameSource: 'unnamed', registered: false })).toEqual({
+      id: 'task-1',
+      name: '',
+      state: 'trunk',
+      unpushed: 0,
+      behind: 0
+    });
+    expect(await branch({ ...base, nameSource: 'system', registered: false })).toEqual({
+      id: 'task-1',
+      name: '调价',
+      state: 'local',
+      unpushed: 2,
+      behind: 1
+    });
+    expect((await branch({ ...base, nameSource: 'user', registered: true }))?.state).toBe('pushed');
+    expect((await branch({ ...base, nameSource: 'user', registered: true }, [{ status: 'draft' }]))?.state).toBe(
+      'pushed'
+    );
+    expect((await branch({ ...base, nameSource: 'user', registered: true }, [{ status: 'review' }]))?.state).toBe(
+      'in-review'
+    );
+    expect((await branch({ ...base, nameSource: 'user', registered: true }, [{ status: 'merged' }]))?.state).toBe(
+      'merged'
+    );
   });
 
   it('推送一轮：确认后按打开时的捕获位存版本再上传；进行中两个命令都不可用；成功后清撤销栈、轮次加一并写明下一步', async () => {

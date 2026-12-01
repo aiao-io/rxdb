@@ -21,31 +21,47 @@ export interface PendingUpload {
   expectedHead: string;
   head: string;
   createdAt: number;
+  /** 未登记分支第一次推送的登记信息（名称与起点，ADMIN-US-229）；重试原样带上，已登记时为 null。 */
+  register: { name: string; base: string } | null;
 }
 
+/** 分支名称的来源（ADMIN-US-249）：未命名（界面显示「主干」）、系统起名（保存即得名）、用户起名；决定修改清零后的去留。 */
+export type NameSource = 'unnamed' | 'system' | 'user';
+
 /**
- * 本机任务账本里的一条：同步与解锁需要的元数据。记录、工作树与提交都在团队库里（平台 working-tree），这里没有任何记录取值。
- * - `base` 是任务的共同起点（共享分支上的提交），`branchId` 是团队库里承载这个任务的分支；
- * - `remoteHead` 是服务端最近一次确认的任务头，团队库里一定有这个提交，「已提交未同步」就是它之后的本机提交；
- * - `uploads` 至多一条，是正在确认中的上传；`forkArchive` 记下另存为新任务时带走的本机头，原任务之后可以跟随远端；
- * - `locked` 与 `verifiedAt` 决定离线冷启动能不能解锁它：退出账号即锁定，只有联网验证过、未锁定的任务可以离线打开。
+ * 本机分支记录里的一条：同步与解锁需要的元数据。记录、工作树与提交都在团队库里（平台 working-tree），这里没有任何记录取值。
+ * - `context.taskId` 是分支的云端标识：本机建工作分支时生成，第一次推送才登记（`registered`，ADMIN-US-229）；
+ * - `base` 是建分支时的本机主干头（已登记的分支是云端记下的起点），`branchId` 是团队库里承载这条分支的平台分支；
+ * - `remoteHead` 是服务端最近一次确认的分支头，团队库里一定有这个提交；没登记时等于 `base`；
+ * - `name` 未命名时为空串，`nameSource` 写明来源；`createdAt` 是本机建这条分支（含取回）的时间；
+ * - `unpushed` 是离开这条分支时记下的未推送条数，`behind` 是起点之后已经落到本机主干的版本数（ADMIN-US-230 累加）；
+ * - `uploads` 至多一条，是正在确认中的上传；`forkArchive` 记下另存为新分支时带走的本机头，原分支之后可以跟随远端；
+ * - `locked` 与 `verifiedAt` 决定离线冷启动能不能解锁它：退出账号即锁定，只有联网验证过、未锁定的分支可以离线打开。
  */
 export interface TaskEntry {
   context: Context;
   name: string;
+  nameSource: NameSource;
   base: string;
   branchId: string;
   remoteHead: string;
+  registered: boolean;
+  createdAt: number;
+  unpushed: number;
+  behind: number;
   uploads: PendingUpload[];
   forkArchive?: { taskId: string; head: string };
   locked: boolean;
   verifiedAt: number;
 }
 
-/** 账本用的键值存储（浏览器里是 `localStorage`，单测里是内存实现）。 */
+/** 账本用的键值存储（浏览器里是 `localStorage`，单测里是内存实现）：按键读写、删除与按序号枚举键。 */
 export interface LedgerStorage {
+  readonly length: number;
+  key(index: number): string | null;
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 }
 
 /**
@@ -57,7 +73,10 @@ export const autoRetryWindowMs = receiptRetentionMs - 86_400_000;
 export function retryWindowPassed(createdAt: number | undefined, now = Date.now()): boolean {
   return createdAt === undefined || !Number.isFinite(createdAt) || now - createdAt >= autoRetryWindowMs;
 }
-/** 待确认的上传还原成上传命令：只取命令字段，本机记账用的 `createdAt` 与 `head` 不随请求发出（服务端拒绝多余字段）。 */
+/**
+ * 待确认的上传还原成上传命令：只取命令字段，本机记账用的 `createdAt` 与 `head` 不随请求发出（服务端拒绝多余字段）；
+ * 登记信息原样带上（服务端按整条命令的指纹比对回执）。
+ */
 export function uploadCommand(
   taskId: string,
   upload: PendingUpload,
@@ -65,7 +84,7 @@ export function uploadCommand(
 ): Extract<Command, { type: 'upload' }> {
   return {
     type: 'upload',
-    register: null,
+    register: upload.register,
     taskId,
     operationId: upload.operationId,
     expectedHead: upload.expectedHead,
@@ -74,43 +93,47 @@ export function uploadCommand(
 }
 
 /**
- * 本机任务账本：每个用户一个存储键（`admin-collaboration-tasks-v1:<用户>`），值是这个用户全部任务条目的 JSON 数组。
- * 读改写是同步的一次 `getItem` / `setItem`，同一页面内不会交错；跨标签页的并发写以后写者为准，
- * 账本里的每一项都能从团队库与服务端重新得到（远端头可重读，上传按幂等键与提交 ID 去重），不会因此丢失已保存的编辑。
+ * 本机分支记录（ADMIN-US-249）：每条分支一个存储键（格式版本、用户、空间与分支的云端标识），读改写只碰这一条，
+ * 列出时按键前缀枚举、按建分支时间排序。两个标签页交错改写不同分支不会盖掉对方；同一条分支的并发写以后写者为准，
+ * 每一项都能从团队库与服务端重新得到（远端头可重读，上传按幂等键与提交 ID 去重），不会因此丢失已保存的编辑。
+ * 升级前每个用户一个键的旧账本不转换、不读（ADMIN-US-251）。
  */
 export class TaskLedger {
   constructor(private readonly storage: LedgerStorage) {}
-  /**
-   * 某个用户的全部条目，按写入顺序。存储里的值损坏（不是 JSON 或不是数组）时按空账本处理：
-   * 条目都能从团队库与服务端重新得到，下一次写入即覆盖坏值。
-   */
+  /** 某个用户的全部条目，按建分支时间（相同时按键）。存储里损坏的条目（不是 JSON 对象）按没有处理，下一次写入即覆盖坏值。 */
   list(userId: string): TaskEntry[] {
-    const value = this.storage.getItem(storageKey(userId));
-    return value ? parseEntries(value) : [];
+    const prefix = userPrefix(userId);
+    const keys: string[] = [];
+    for (let index = 0; index < this.storage.length; index++) {
+      const key = this.storage.key(index);
+      if (key?.startsWith(prefix)) keys.push(key);
+    }
+    return keys
+      .sort()
+      .flatMap(key => parseEntry(this.storage.getItem(key)) ?? [])
+      .sort((a, b) => a.createdAt - b.createdAt);
   }
-  /** 读一个任务的条目（副本）；没有时为 undefined。 */
+  /** 读一条分支的条目（副本）；没有时为 undefined。 */
   read(context: Context): TaskEntry | undefined {
-    const key = contextKey(context);
-    return this.list(context.userId).find(entry => contextKey(entry.context) === key);
+    return parseEntry(this.storage.getItem(entryKey(context)));
   }
   /**
-   * 改写一个任务的条目：`change` 收到当前条目（没有时为 undefined）并交回新条目，新条目的上下文必须与 `context` 一致。
+   * 改写一条分支的条目：`change` 收到当前条目（没有时为 undefined）并交回新条目，新条目的上下文必须与 `context` 一致。
    * @returns 写入后的条目（副本）。
    */
   write(context: Context, change: (current: TaskEntry | undefined) => TaskEntry): TaskEntry {
-    const key = contextKey(context);
-    const entries = this.list(context.userId);
-    const index = entries.findIndex(entry => contextKey(entry.context) === key);
-    const next = change(index < 0 ? undefined : entries[index]);
-    demand(contextKey(next.context) === key, 'invalid', '本地上下文不匹配');
-    if (index < 0) entries.push(next);
-    else entries[index] = next;
-    this.storage.setItem(storageKey(context.userId), JSON.stringify(entries));
+    const next = change(this.read(context));
+    demand(contextKey(next.context) === contextKey(context), 'invalid', '本地上下文不匹配');
+    this.storage.setItem(entryKey(context), JSON.stringify(next));
     return structuredClone(next);
+  }
+  /** 删除一条分支的条目（未命名分支建到一半被打断、修改清零后不再保留的条目）。 */
+  remove(context: Context): void {
+    this.storage.removeItem(entryKey(context));
   }
   /**
    * 这个空间在此设备上的首次载入是否已完成（ADMIN-US-237）：最后一页主干导入成功之后才记下。空间级记录用单独的键，
-   * 不与分支条目共用（ADMIN-US-249 把分支条目改为按条目分键）。
+   * 不与分支条目共用。
    */
   spaceLoaded(scope: SpaceScope): boolean {
     return this.storage.getItem(spaceKey(scope)) === 'loaded';
@@ -121,18 +144,18 @@ export class TaskLedger {
   }
   /** 锁定一个用户的全部条目（退出账号）：条目与团队库都保留，离线冷启动不再解锁它们，直到联网重新验证。 */
   lock(userId: string): void {
-    const entries = this.list(userId).map(entry => ({ ...entry, locked: true }));
-    this.storage.setItem(storageKey(userId), JSON.stringify(entries));
+    for (const entry of this.list(userId)) this.write(entry.context, current => ({ ...current!, locked: true }));
   }
 }
 
-/** 存储里的账本值还原成条目数组；不是 JSON 或不是数组时为空账本。 */
-function parseEntries(value: string): TaskEntry[] {
+/** 存储里的一条还原成条目；没有、不是 JSON 或不是对象时为 undefined。 */
+function parseEntry(value: string | null): TaskEntry | undefined {
+  if (value === null) return undefined;
   try {
-    const entries: unknown = JSON.parse(value);
-    return Array.isArray(entries) ? (entries as TaskEntry[]) : [];
+    const entry: unknown = JSON.parse(value);
+    return entry && typeof entry === 'object' && !Array.isArray(entry) ? (entry as TaskEntry) : undefined;
   } catch {
-    return [];
+    return undefined;
   }
 }
 
@@ -146,5 +169,9 @@ export interface SpaceScope {
 const spaceKey = (scope: SpaceScope) =>
   `admin-collaboration-space-loaded-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 
-/** 账本的存储键：格式版本加用户。 */
-const storageKey = (userId: string) => `admin-collaboration-tasks-v1:${userId}`;
+/** 分支条目的键前缀（格式版本）。 */
+const entryPrefix = 'admin-collaboration-branch-v1:';
+/** 一条分支条目的存储键：格式版本加上下文的比较键。 */
+const entryKey = (context: Context) => `${entryPrefix}${contextKey(context)}`;
+/** 一个用户全部条目的键前缀：比较键的 JSON 数组以用户开头。 */
+const userPrefix = (userId: string) => `${entryPrefix}${JSON.stringify([userId]).slice(0, -1)},`;

@@ -43,10 +43,10 @@ export function tasksPanel(
   });
   panel.append(name.wrapper, create);
   create.classList.add('w-full');
-  const mine = data.tasks.filter(task => task.ownerId === controller.user?.id);
+  const mine = controller.myBranches();
   if (mine.length) {
     const list = element('ul', '', 'menu w-full gap-0.5 p-0');
-    for (const task of [...mine].reverse()) {
+    for (const task of mine) {
       const current = controller.task?.context.taskId === task.id;
       const node = element('button', '', current ? 'menu-active' : '');
       node.type = 'button';
