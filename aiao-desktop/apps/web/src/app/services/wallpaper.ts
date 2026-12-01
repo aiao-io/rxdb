@@ -18,38 +18,38 @@ export const WALLPAPERS: Readonly<Record<WallpaperKey, WallpaperInfo>> = {
   tahoe: {
     name: 'shell.wallpaper.alpineLake',
     ink: 'dark',
-    url: 'wallpapers/tahoe.jpg',
-    thumbnail: 'wallpapers/tahoe-thumb.jpg'
+    url: 'wallpapers/tahoe.webp',
+    thumbnail: 'wallpapers/tahoe-thumb.webp'
   },
   ridges: {
     name: 'shell.wallpaper.blueRidges',
     ink: 'dark',
-    url: 'wallpapers/ridges.jpg',
-    thumbnail: 'wallpapers/ridges-thumb.jpg'
+    url: 'wallpapers/ridges.webp',
+    thumbnail: 'wallpapers/ridges-thumb.webp'
   },
   summit: {
     name: 'shell.wallpaper.aboveClouds',
     ink: 'dark',
-    url: 'wallpapers/summit.jpg',
-    thumbnail: 'wallpapers/summit-thumb.jpg'
+    url: 'wallpapers/summit.webp',
+    thumbnail: 'wallpapers/summit-thumb.webp'
   },
   valley: {
     name: 'shell.wallpaper.glacierBay',
     ink: 'dark',
-    url: 'wallpapers/valley.jpg',
-    thumbnail: 'wallpapers/valley-thumb.jpg'
+    url: 'wallpapers/valley.webp',
+    thumbnail: 'wallpapers/valley-thumb.webp'
   },
   forest: {
     name: 'shell.wallpaper.redwoods',
     ink: 'light',
-    url: 'wallpapers/forest.jpg',
-    thumbnail: 'wallpapers/forest-thumb.jpg'
+    url: 'wallpapers/forest.webp',
+    thumbnail: 'wallpapers/forest-thumb.webp'
   },
   night: {
     name: 'shell.wallpaper.nightSky',
     ink: 'light',
-    url: 'wallpapers/night.jpg',
-    thumbnail: 'wallpapers/night-thumb.jpg'
+    url: 'wallpapers/night.webp',
+    thumbnail: 'wallpapers/night-thumb.webp'
   }
 };
 

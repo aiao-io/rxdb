@@ -513,7 +513,7 @@
     "pwa.workerControlsDesktop",
     "pwa.installable",
     "pwa.desktopPrecached",
-    "pwa.wallpapersPrecached",
+    "pwa.wallpapersLazy",
     "pwa.largeResourcesLazy",
     "pwa.lazyResourceOffline",
     "pwa.offlineReload",

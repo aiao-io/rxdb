@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { outputRoot } from '../desktop-server.mjs';
 import {
+  bootFootprint,
   componentScripts,
   diskImageSeedScripts,
   initialFootprint,
@@ -15,7 +18,9 @@ import {
   seedScripts,
   sqliteAdapterScripts,
   staticImports,
-  terminalRuntimeScripts
+  terminalRuntimeScripts,
+  workerScripts,
+  zhCatalogScripts
 } from './chunks.mjs';
 
 test('只认静态 import，动态 import 不算', () => {
@@ -150,3 +155,101 @@ test('initial 体积包含静态脚本闭包与样式，逐文件 gzip，不计�
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('workerScripts 只收 worker- 前缀脚本与它的静态闭包，不含 main 与 service worker', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'worker-chunks-spec-'));
+  try {
+    await writeFile(join(root, 'worker-A.js'), 'import"./worker-chunk-X.js";');
+    await writeFile(join(root, 'worker-chunk-X.js'), 'import"./worker-chunk-Y.js";');
+    await writeFile(join(root, 'worker-chunk-Y.js'), 'export{};');
+    await writeFile(join(root, 'worker-basic.min.js'), 'self.addEventListener("install",()=>{});');
+    await writeFile(join(root, 'main-M.js'), 'import"./worker-chunk-X.js";');
+    await writeFile(join(root, 'ngsw-worker.js'), 'export{};');
+    assert.deepEqual([...workerScripts(root)].sort(), [
+      'worker-A.js',
+      'worker-basic.min.js',
+      'worker-chunk-X.js',
+      'worker-chunk-Y.js'
+    ]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('zh 目录 chunk 按 DESKTOP_MESSAGES_ZH 导出定位，含它的静态依赖', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'zh-catalog-chunks-spec-'));
+  try {
+    await writeFile(join(root, 'catalog.js'), 'import"./shared-phrases.js";var e={};export{e as DESKTOP_MESSAGES_ZH};');
+    await writeFile(join(root, 'shared-phrases.js'), 'export{x};');
+    await writeFile(join(root, 'main.js'), 'const{load}=()=>import("./catalog.js");');
+    assert.deepEqual([...zhCatalogScripts(root)].sort(), ['catalog.js', 'shared-phrases.js']);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('boot 体积含 sqlite 适配器、工作线程、zh 目录闭包与 sqlite-wasm 下的 wasm，文件名带子目录', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'boot-bytes-spec-'));
+  try {
+    await writeFile(join(root, 'boundary.js'), 'import"./sqlite-core.js";export{A as DesktopSqliteAdapter};');
+    await writeFile(join(root, 'sqlite-core.js'), 'export{q};');
+    await writeFile(join(root, 'worker-W.js'), 'export{};');
+    await writeFile(join(root, 'catalog.js'), 'var e={};export{e as DESKTOP_MESSAGES_ZH};');
+    await writeFile(join(root, 'main.js'), 'export{};');
+    await mkdir(join(root, 'sqlite-wasm'));
+    await writeFile(join(root, 'sqlite-wasm', 'wa-sqlite.wasm'), Buffer.from([0, 97, 115, 109]));
+    await writeFile(join(root, 'sqlite-wasm', 'wa-sqlite-async.wasm'), Buffer.from([0, 97, 115, 109, 1]));
+    const boot = bootFootprint(root);
+    assert.deepEqual(boot.files.map(file => file.name).sort(), [
+      'boundary.js',
+      'catalog.js',
+      'sqlite-core.js',
+      'sqlite-wasm/wa-sqlite-async.wasm',
+      'sqlite-wasm/wa-sqlite.wasm',
+      'worker-W.js'
+    ]);
+    assert.equal(
+      boot.rawBytes,
+      boot.files.reduce((sum, file) => sum + file.bytes, 0)
+    );
+    assert.equal(
+      boot.gzipBytes,
+      boot.files.reduce((sum, file) => sum + file.gzipBytes, 0)
+    );
+    assert.ok(boot.files.every(file => file.bytes > 0 && file.gzipBytes > 0 && /^[a-f0-9]{64}$/.test(file.sha256)));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+// 真实构建产物的只读断言：dist 未构建（如干净 CI 检出）时跳过，本地跑 build 后生效。
+const distRoot = outputRoot;
+const distPresent = existsSync(join(distRoot, 'index.html'));
+
+test(
+  'boot 体积覆盖当前构建产物：两个 wasm、zh 目录 chunk、sqlite 适配器闭包与 worker 前缀脚本',
+  { skip: distPresent ? false : `dist 未构建（${distRoot} 不存在，先跑 aiao-desktop-web:build）` },
+  () => {
+    const boot = bootFootprint(distRoot);
+    const names = new Set(boot.files.map(file => file.name));
+    assert.ok(names.has('sqlite-wasm/wa-sqlite.wasm'), 'boot 应包含 wa-sqlite.wasm');
+    assert.ok(names.has('sqlite-wasm/wa-sqlite-async.wasm'), 'boot 应包含 wa-sqlite-async.wasm');
+    for (const name of zhCatalogScripts(distRoot)) {
+      assert.ok(names.has(name), `boot 应包含 zh 目录脚本 ${name}`);
+    }
+    for (const name of sqliteAdapterScripts(distRoot)) {
+      assert.ok(names.has(name), `boot 应包含 sqlite 适配器脚本 ${name}`);
+    }
+    const workers = workerScripts(distRoot);
+    assert.ok(workers.size > 0, 'boot 链应有工作线程脚本');
+    for (const name of workers) {
+      assert.ok(name.startsWith('worker-'), `${name} 应以 worker- 开头`);
+      assert.ok(!name.startsWith('main-'), `${name} 不应是 main 脚本`);
+    }
+    assert.ok(boot.files.every(file => file.bytes > 0 && file.gzipBytes > 0 && /^[a-f0-9]{64}$/.test(file.sha256)));
+    assert.equal(
+      boot.rawBytes,
+      boot.files.reduce((sum, file) => sum + file.bytes, 0)
+    );
+  }
+);

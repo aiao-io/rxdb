@@ -105,6 +105,32 @@ export function sqliteAdapterScripts(distRoot) {
   return scriptClosure(distRoot, boundary.keys());
 }
 
+/**
+ * 开机连库链里的工作线程脚本：产物根目录下所有以 `worker-` 开头的脚本（含 `worker-chunk-*.js`）
+ * 及其静态 import 闭包。PWA 的 `ngsw-worker.js` / `safety-worker.js` 不以 `worker-` 开头，不计入。
+ *
+ * @param {string} distRoot web 的构建产物目录
+ * @returns {Set<string>} 文件名集合
+ */
+export function workerScripts(distRoot) {
+  return scriptClosure(
+    distRoot,
+    readdirSync(distRoot).filter(name => name.endsWith('.js') && name.startsWith('worker-'))
+  );
+}
+
+/**
+ * 中文界面文案目录 chunk（`DESKTOP_MESSAGES_ZH` 导出）及其静态 import 闭包。
+ * 开机连库后按语言按需下载，与 sqlite 适配器一样属于官方 initialFootprint 口径之外的 boot 链字节。
+ *
+ * @param {string} distRoot web 的构建产物目录
+ * @returns {Set<string>} 文件名集合
+ */
+export function zhCatalogScripts(distRoot) {
+  const catalog = declarations(distRoot, /\bexport\s*\{[^{}]*\bas\s+(DESKTOP_MESSAGES_ZH)\b[^{}]*\}/g);
+  return scriptClosure(distRoot, catalog.keys());
+}
+
 /** 声明表里声明了 `name` 的脚本。 */
 export const scriptsDeclaring = (table, name) =>
   [...table].filter(([, names]) => names.includes(name)).map(([script]) => script);
@@ -114,6 +140,40 @@ export function initialFootprint(distRoot) {
   const html = readFileSync(join(distRoot, 'index.html'), 'utf8');
   const styles = [...html.matchAll(/<link\b[^>]*href="([^"/]+\.css)"/g)].map(match => match[1]);
   const files = [...new Set([...initialScripts(distRoot), ...styles])].sort().map(name => {
+    const content = readFileSync(join(distRoot, name));
+    return {
+      name,
+      bytes: content.byteLength,
+      gzipBytes: gzipSync(content, { level: 9 }).byteLength,
+      sha256: createHash('sha256').update(content).digest('hex')
+    };
+  });
+  return {
+    files,
+    rawBytes: files.reduce((sum, file) => sum + file.bytes, 0),
+    gzipBytes: files.reduce((sum, file) => sum + file.gzipBytes, 0)
+  };
+}
+
+/**
+ * 开机连库链的体积：sqlite 适配器闭包、工作线程闭包、中文文案目录 chunk 与 `sqlite-wasm/` 下的 wasm。
+ * 这些文件不在 index.html 的静态闭包里，官方 initialFootprint 口径不含它们，单独门禁
+ * （当前构建约 3.9MB raw / 1.5MB gzip，其中两个 wasm 约占 2.5MB raw）。
+ * wasm 的文件名带 `sqlite-wasm/` 子目录前缀，与产物根目录下的脚本区分。
+ *
+ * @param {string} distRoot web 的构建产物目录
+ * @returns {{ files: Array<{ name: string, bytes: number, gzipBytes: number, sha256: string }>, rawBytes: number, gzipBytes: number }} 文件清单与汇总
+ */
+export function bootFootprint(distRoot) {
+  const scripts = new Set([
+    ...sqliteAdapterScripts(distRoot),
+    ...workerScripts(distRoot),
+    ...zhCatalogScripts(distRoot)
+  ]);
+  const wasm = readdirSync(join(distRoot, 'sqlite-wasm'))
+    .filter(name => name.endsWith('.wasm'))
+    .map(name => `sqlite-wasm/${name}`);
+  const files = [...new Set([...scripts, ...wasm])].sort().map(name => {
     const content = readFileSync(join(distRoot, name));
     return {
       name,

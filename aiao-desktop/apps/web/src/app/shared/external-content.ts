@@ -51,22 +51,6 @@ export const EXTERNAL_CONTENT_NOTICE: readonly string[] = [
  */
 export const EXTERNAL_CONTENT: readonly ExternalContentEntry[] = [
   {
-    host: 'fonts.googleapis.com',
-    purpose: 'Google Fonts stylesheet for the Inter and JetBrains Mono typefaces.',
-    sends: 'The font families and weights the desktop asks for.',
-    trigger: 'on-open',
-    when: 'Loads with the page, before anything else.',
-    apps: ['Every app']
-  },
-  {
-    host: 'fonts.gstatic.com',
-    purpose: 'The font files that the Google Fonts stylesheet points to.',
-    sends: 'Which font file is wanted.',
-    trigger: 'on-open',
-    when: 'Loads with the page, as soon as a typeface is needed.',
-    apps: ['Every app']
-  },
-  {
     host: 'api.open-meteo.com',
     purpose: 'Current conditions and the seven-day forecast in the Weather widget and the Weather app.',
     sends:

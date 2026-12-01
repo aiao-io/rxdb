@@ -26,8 +26,16 @@ const zhCatalogs: Promise<readonly MessageCatalog[]> = import('./messages-zh').t
   { locale: 'zh-Hans', namespace: DESKTOP_I18N_NAMESPACE, messages: DESKTOP_MESSAGES_ZH }
 ]);
 
-/** 预热 zh 目录 chunk：`main.ts` 在 bootstrap 前 await，运行时创建时注册即刻生效（zh 设备首屏中文）。 */
+/** 预热 zh 目录 chunk：zh 系设备由 `main.ts` 在 bootstrap 前 await（见 `shouldAwaitZhCatalog`），注册即刻生效（首屏中文）。 */
 export const warmDesktopZhCatalog = (): Promise<void> => zhCatalogs.then(() => undefined);
+
+/**
+ * 设备语言是否需要 bootstrap 前阻塞等 zh 目录（ADESK-US-132 AC6）：仅 zh 系 BCP47 语言首屏即中文，
+ * 其余语言回退英文基线、zh 目录改为后台预热（语言切换仍即时）。
+ * 匹配 `zh`、`zh-CN`、`zh-Hans`、`zh-TW` 等 BCP47 写法与 `zh_CN` 老式下划线写法；`zho` 之类
+ * 非 BCP47 语言标签不命中。
+ */
+export const shouldAwaitZhCatalog = (language: string): boolean => /^zh([-_]|$)/i.test(language);
 
 /**
  * 桌面的 i18n 运行时：持久模式，语言偏好存库内 I18nSettings 实体（SyncType.None，不进撤销/分支历史）。

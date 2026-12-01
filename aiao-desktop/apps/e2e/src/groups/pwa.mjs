@@ -51,7 +51,7 @@ export const pwa = {
     'pwa.installable',
     'pwa.workerControlsDesktop',
     'pwa.desktopPrecached',
-    'pwa.wallpapersPrecached',
+    'pwa.wallpapersLazy',
     'pwa.wallpapersOffline',
     'pwa.noWallpaperNetwork',
     'pwa.largeResourcesLazy',
@@ -119,7 +119,44 @@ export const pwa = {
       paths.includes('/sqlite-wasm/wa-sqlite.wasm') &&
       paths.includes('/sqlite-wasm/wa-sqlite-async.wasm');
     const wallpapers = config.assetGroups.find(group => group.name === 'wallpapers');
-    result.wallpapersPrecached = wallpapers.urls.length === 13 && wallpapers.urls.every(url => paths.includes(url));
+    result.wallpapersLazy = wallpapers.installMode === 'lazy' && wallpapers.updateMode === 'lazy' && wallpapers.urls.length === 13;
+    /* 壁纸按需缓存（D-24，2026-12-01 用户拍板：离线不是关键功能、不主动预加载）：在线走一遍真实 UI 的
+       壁纸切换验证 webp 渲染，离线只验证已用过的当前壁纸还能显示（cache-first），不要求离线首开面板可用。 */
+    await helpers.launch('System Settings');
+    const settings = helpers.win('settings');
+    await settings.locator('[data-sec="wallpaper"]').click();
+    const choices = settings.locator('[data-wp]');
+    await choices.first().waitFor();
+    assert.equal(await choices.count(), 6);
+    const keys = await choices.evaluateAll(nodes => nodes.map(node => node.dataset.wp));
+    for (const key of keys) {
+      await settings.locator(`[data-wp="${key}"]`).click();
+      await page.waitForFunction(key => {
+        const layer = document.querySelector(`#wall .photo.on[data-full][data-key="${key}"]`);
+        return (
+          layer &&
+          getComputedStyle(layer).opacity === '1' &&
+          getComputedStyle(layer).backgroundImage.includes(`/wallpapers/${key}.webp`)
+        );
+      }, key);
+    }
+    assert.equal(
+      await choices.evaluateAll(async nodes => {
+        const decoded = await Promise.all(
+          nodes.map(async node => {
+            const url = getComputedStyle(node).backgroundImage.slice(5, -2);
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            return image.naturalWidth === 640;
+          })
+        );
+        return decoded.every(Boolean);
+      }),
+      true,
+      '在线切换后壁纸缩略图应完整解码'
+    );
+    await helpers.closeAll();
     result.largeResourcesLazy = ![...paths, ...requests].some(
       path => path.startsWith('/vendor/') || path.startsWith('/assets/')
     );
@@ -138,6 +175,15 @@ export const pwa = {
     const offlineResponse = await page.reload({ waitUntil: 'load' });
     await helpers.restored();
     result.offlineReload = offlineResponse.fromServiceWorker() && (await page.locator('#dock').isVisible());
+    /* 离线重载后当前壁纸（在线时用过的）仍应显示：按需缓存组的 cache-first 语义。 */
+    result.wallpapersOffline = await page.evaluate(() => {
+      const layer = document.querySelector('#wall .photo.on[data-full]');
+      return (
+        layer !== null &&
+        getComputedStyle(layer).backgroundImage.includes('/wallpapers/') &&
+        getComputedStyle(layer).backgroundImage.includes('.webp')
+      );
+    });
     result.offlineIcons =
       (await showsIconAsset(page.locator('#dock [data-app="finder"] .art svg'), 'app-finder.png')) &&
       (await showsIconAsset(page.locator('#menubar .mb-item.apple svg'), 'g-apple.svg'));
@@ -152,7 +198,6 @@ export const pwa = {
     );
     result.offlineDataIntact = userDataIntact(await readUserData(page, helpers));
     await helpers.launch('System Settings');
-    const settings = helpers.win('settings');
     result.accountAvatarOffline = await settings
       .locator('.st-row img')
       .first()
@@ -160,34 +205,6 @@ export const pwa = {
         await image.decode();
         return image.currentSrc === new URL('profile/steve-jobs.jpg', document.baseURI).href;
       });
-    await settings.locator('[data-sec="wallpaper"]').click();
-    const choices = settings.locator('[data-wp]');
-    await choices.first().waitFor();
-    assert.equal(await choices.count(), 6);
-    const keys = await choices.evaluateAll(nodes => nodes.map(node => node.dataset.wp));
-    for (const key of keys) {
-      await settings.locator(`[data-wp="${key}"]`).click();
-      await page.waitForFunction(key => {
-        const layer = document.querySelector(`#wall .photo.on[data-full][data-key="${key}"]`);
-        return (
-          layer &&
-          getComputedStyle(layer).opacity === '1' &&
-          getComputedStyle(layer).backgroundImage.includes(`/wallpapers/${key}.jpg`)
-        );
-      }, key);
-    }
-    result.wallpapersOffline = await choices.evaluateAll(async nodes => {
-      const decoded = await Promise.all(
-        nodes.map(async node => {
-          const url = getComputedStyle(node).backgroundImage.slice(5, -2);
-          const image = new Image();
-          image.src = url;
-          await image.decode();
-          return image.naturalWidth === 640;
-        })
-      );
-      return decoded.every(Boolean);
-    });
     result.noWallpaperNetwork = remoteWallpapers.length === 0;
     await page.screenshot({ path: '/tmp/aiao-wallpapers-offline.png' });
     await context.setOffline(false);

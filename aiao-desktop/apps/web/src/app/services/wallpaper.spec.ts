@@ -92,7 +92,7 @@ afterEach(() => {
 });
 
 describe('壁纸表', () => {
-  it('十二份本地图像与来源摘要一致，均列入安装预缓存', () => {
+  it('十二份本地图像与来源摘要一致，壁纸组为 lazy 按需安装', () => {
     const root = resolve(import.meta.dirname, '../../../public');
     const manifest = JSON.parse(readFileSync(resolve(root, 'wallpapers/sources.json'), 'utf8')) as {
       assets: { file: string; source: string; sha256: string; bytes: number }[];
@@ -100,7 +100,7 @@ describe('壁纸表', () => {
     expect(manifest.assets).toHaveLength(12);
     for (const key of WALLPAPER_KEYS) {
       for (const file of [WALLPAPERS[key].url, wallpaperThumb(WALLPAPERS[key])]) {
-        expect(file).toMatch(/^wallpapers\/[a-z-]+\.jpg$/);
+        expect(file).toMatch(/^wallpapers\/[a-z-]+\.webp$/);
         const entry = manifest.assets.find(item => `wallpapers/${item.file}` === file);
         expect(entry).toBeDefined();
         const bytes = readFileSync(resolve(root, file));
@@ -115,15 +115,16 @@ describe('壁纸表', () => {
     expect(config.assetGroups).toContainEqual(
       expect.objectContaining({
         name: 'wallpapers',
-        installMode: 'prefetch',
+        installMode: 'lazy',
+        updateMode: 'lazy',
         resources: { files: ['/wallpapers/**'] }
       })
     );
   });
   it('六张壁纸，缩略图用同一张图的小尺寸版本', () => {
     expect(WALLPAPER_KEYS).toEqual(['tahoe', 'ridges', 'summit', 'valley', 'forest', 'night']);
-    expect(wallpaperThumb(WALLPAPERS.tahoe)).toBe('wallpapers/tahoe-thumb.jpg');
-    expect(WALLPAPERS.tahoe.url).toBe('wallpapers/tahoe.jpg');
+    expect(wallpaperThumb(WALLPAPERS.tahoe)).toBe('wallpapers/tahoe-thumb.webp');
+    expect(WALLPAPERS.tahoe.url).toBe('wallpapers/tahoe.webp');
   });
 });
 

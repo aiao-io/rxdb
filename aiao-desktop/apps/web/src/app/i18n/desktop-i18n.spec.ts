@@ -1,7 +1,12 @@
 import { I18n } from '@aiao/rxdb-i18n';
 import { describe, expect, it } from 'vitest';
 
-import { DESKTOP_CATALOGS_EN, DESKTOP_DEFAULT_LOCALE, DESKTOP_I18N_NAMESPACE } from './desktop-i18n';
+import {
+  DESKTOP_CATALOGS_EN,
+  DESKTOP_DEFAULT_LOCALE,
+  DESKTOP_I18N_NAMESPACE,
+  shouldAwaitZhCatalog
+} from './desktop-i18n';
 import { DESKTOP_MESSAGES_EN } from './messages-en';
 import { DESKTOP_MESSAGES_ZH } from './messages-zh';
 
@@ -66,5 +71,15 @@ describe('desktop 目录回退链', () => {
     const en = Object.keys(DESKTOP_MESSAGES_EN).sort();
     const zh = Object.keys(DESKTOP_MESSAGES_ZH).sort();
     expect(zh).toEqual(en);
+  });
+});
+
+describe('shouldAwaitZhCatalog（zh 设备首屏预热判定，ADESK-US-132 AC6）', () => {
+  it.each(['zh', 'zh-CN', 'zh-Hans', 'zh-TW', 'zh_CN'])('%s 设备 bootstrap 前阻塞等 zh 目录', locale => {
+    expect(shouldAwaitZhCatalog(locale)).toBe(true);
+  });
+
+  it.each(['en-US', 'zho', ''])('非 zh 设备后台预热：%s 返回 false', locale => {
+    expect(shouldAwaitZhCatalog(locale)).toBe(false);
   });
 });

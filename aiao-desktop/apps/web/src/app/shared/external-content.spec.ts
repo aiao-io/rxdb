@@ -41,8 +41,6 @@ const D04_HOSTS = [
   'nominatim.openstreetmap.org',
   'api.open-meteo.com',
   'icons.duckduckgo.com',
-  'fonts.googleapis.com',
-  'fonts.gstatic.com',
   'www.youtube.com'
 ];
 
@@ -114,18 +112,11 @@ describe('源码里的外网主机与清单对账', () => {
     const fake = [
       "fetch('https://en.wikipedia.org/w/api.php');",
       'const tile = `https://${sub}.basemaps.cartocdn.com/${z}/${x}/${y}.png`;',
-      '<link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet" />',
       'open http://localhost:3000 and give it a second',
       'xmlns="http://www.w3.org/2000/svg"',
       'const id = `https://${host}/path`; // 主机完全由用户输入决定，没有固定的一段，不在对账范围'
     ].join('\n');
-    expect(hostsIn(fake)).toEqual([
-      'en.wikipedia.org',
-      'basemaps.cartocdn.com',
-      'fonts.googleapis.com',
-      'localhost',
-      'www.w3.org'
-    ]);
+    expect(hostsIn(fake)).toEqual(['en.wikipedia.org', 'basemaps.cartocdn.com', 'localhost', 'www.w3.org']);
     expect(unregisteredHosts(fake)).toEqual([]);
   });
 });
@@ -163,6 +154,12 @@ describe('外网内容清单本身', () => {
   it('D-04 点名的每个外网主机都在清单里', () => {
     const hosts = EXTERNAL_CONTENT.map(entry => entry.host);
     expect(D04_HOSTS.filter(host => !hosts.includes(host))).toEqual([]);
+  });
+
+  it('不再加载 Google Fonts：清单里没有字体主机（字体栈落到系统字体）', () => {
+    const hosts = EXTERNAL_CONTENT.map(entry => entry.host);
+    expect(hosts).not.toContain('fonts.googleapis.com');
+    expect(hosts).not.toContain('fonts.gstatic.com');
   });
 
   it('地名搜索点名了会发送的内容，且只在用户操作后请求', () => {

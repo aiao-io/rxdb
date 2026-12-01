@@ -22,6 +22,8 @@ Aiao Desktop 使用 `ADESK-US-*` / `ADESK-EPIC-*` 编号，在本目录独立统
 
 2026-11-16 按用户要求移除 Safari 阅读模式与 `r.jina.ai` 依赖。普通网址直接由 `credentialless iframe` 加载，使用独立临时会话；桌面保留 COOP/COEP。窗口里持续提供“Open in Browser”链接，用户可访问原站或使用已有登录状态。站点自己的 X-Frame-Options / CSP 限制仍然有效，不从白名单或 iframe 的 load 事件推断是否加载成功。
 
+2026-12-01 拍板移除 Google Fonts（首屏优化 P1-2 选项 A）：index.html 不再加载 fonts.googleapis.com / fonts.gstatic.com 的 preconnect 与样式表，字体栈落到系统字体；网页字体不再属于外网内容，[external-content.ts](../apps/web/src/app/shared/external-content.ts) 清单同步删去两条字体主机。
+
 ## D-05：终端依赖跨源隔离
 
 终端用 `@vivari/core` 在页面里运行 Node、npm 与 Python，要求页面处于 `crossOriginIsolated`：托管 web 产物的服务必须返回 `Cross-Origin-Opener-Policy: same-origin` 与 `Cross-Origin-Embedder-Policy: require-corp`。开发服务器的 development 配置、`serve-static` 与冒烟里的静态服务器都带这两个响应头；production 配置的开发服务器不带。Vivari 的 worker 与运行时资源由构建从 `node_modules/@vivari/core/dist/assets` 复制到产物的 `assets/`。 npm/npx、pnpm、Yarn 与 Corepack 的延迟加载还依赖同源 `/vendor/*-pack.bin`；`aiao-desktop-web:prepare-vendor` 按 [固定清单](../scripts/vivari/tools.json)校验源发布包的 SHA-512 并生成资源，是构建与开发的前置任务。发布前校验资源版本与完整性，不能把 SPA 回退的 HTML 当作工具资源。 Python / pip、Ruff 与 `node:sqlite` / `bun:sqlite` 的资源按[运行时清单](../scripts/vivari/runtimes.json)同源托管，输出逐文件校验 SHA-256；TypeScript 7 使用固定 tsgo-wasm 发布包，按上游规则提取 Go 引擎。Python 锁文件保留完整 Pyodide 索引，常用库与传递依赖同源提供，其余索引包需要网络。所有资源按首次命令或 import 加载。Web 服务的预览路由尚未接入，资源齐全不等于全部 SDK 界面能力可用。同一份托管响应头还包含防嵌入的 `X-Frame-Options: SAMEORIGIN`（[D-16](#d-16发布到-cloudflare-pages一键发布命令)）：`serve-static`、冒烟里托管桌面的服务器与生产的 `_headers` 一致；开发服务器只带跨源隔离，因为 IDE 内置预览要用 iframe 打开 localhost；托管集成应用的夹具服务器也只带跨源隔离，因为桌面要嵌入它们。
@@ -241,7 +243,7 @@ Worker 在桌面稳定后注册，最长等待 30 秒；安装时预缓存桌面
 
 2026-11-17，依据用户自动完成授权实施 [US-113](stories/desktop/ADESK-US-113-offline-resources.md)，本地正式构建自动验收完成，未发布。
 
-- 原有六张壁纸及缩略图在构建中本地分发；来源、取得时间、大小和 SHA-256 记录在 `apps/web/public/wallpapers/sources.json`。独立预缓存组覆盖这些资源，不扩大终端大资源的预加载范围。桌面不再运行时请求 Unsplash。
+- 原有六张壁纸及缩略图在构建中本地分发；来源、取得时间、大小和 SHA-256 记录在 `apps/web/public/wallpapers/sources.json`。独立 lazy 缓存组按需覆盖这些资源，不扩大终端大资源的预加载范围。桌面不再运行时请求 Unsplash。
 - 天气没有成功响应时不生成数字；只在会话内保存同城市成功响应。显示来源当地时间与取得时间，刷新失败保留真实旧值并标陈旧。HTTP 错误、坏数据、超时和无城市有明确状态；城市变化与销毁取消在途请求，迟到结果不能污染新城市。
 - 地图瓦片与搜索仍需外网。失败不推断为断网，也不作为没有搜索结果；提供可聚焦的重试入口。响应校验与取消遵循当前请求身份。
 - 模拟天气和地图响应只用于失败路径验收，不声称是实际天气或真实地图显示。壁纸离线能力以真实 Service Worker 的断网检查证明。

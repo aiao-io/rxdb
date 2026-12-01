@@ -50,7 +50,7 @@ capabilities: []
 
 ## 技术笔记
 
-- 现状清单来自对源码的检索，实现时以检索结果为准：`images.unsplash.com`（壁纸）、`upload.wikimedia.org` 与 `commons.wikimedia.org`（照片）、`basemaps.cartocdn.com`（地图瓦片）、`nominatim.openstreetmap.org`（地名搜索）、`api.open-meteo.com`（天气）、`icons.duckduckgo.com`（网站图标）、`fonts.googleapis.com` 与 `fonts.gstatic.com`（网页字体）、`www.youtube.com`（Safari 里的视频嵌入）。种子内容里还有一些网址（维基百科、MDN、Apple 等），是否发请求取决于 Safari 里的操作，实现时逐个确认归入「清单」还是「只是链接」。
+- 现状清单来自对源码的检索，实现时以检索结果为准：`images.unsplash.com`（壁纸）、`upload.wikimedia.org` 与 `commons.wikimedia.org`（照片）、`basemaps.cartocdn.com`（地图瓦片）、`nominatim.openstreetmap.org`（地名搜索）、`api.open-meteo.com`（天气）、`icons.duckduckgo.com`（网站图标）、`www.youtube.com`（Safari 里的视频嵌入）。种子内容里还有一些网址（维基百科、MDN、Apple 等），是否发请求取决于 Safari 里的操作，实现时逐个确认归入「清单」还是「只是链接」。2026-12-01 首屏优化移除 Google Fonts 加载（拍板选项 A），字体主机不再请求，清单与 index.html 同步删去。
 - 站点已公开托管（[ADESK-US-003](ADESK-US-003-cloudflare-pages-deploy.md)），所以本故事不等绑定自定义域名（[ADESK-US-004](ADESK-US-004-custom-domain.md)）。
 - 外网内容拿不到时桌面照常工作（D-04）。2026-11-16 按用户要求移除阅读代理，同时更新说明页的当前行为。
 
