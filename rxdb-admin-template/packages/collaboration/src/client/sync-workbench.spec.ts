@@ -406,7 +406,8 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     const pushing = workbench.state.push();
     await vi.waitFor(() => expect(workbench.state.running).toBe('push'));
     session.switchTo('u2');
-    expect(controllers[0].dispose).toHaveBeenCalledOnce();
+    // 换账号：释放控制器并锁定原账号的本机任务（控制器自己的身份监听在内核之后，来不及锁）
+    expect(controllers[0].dispose).toHaveBeenCalledExactlyOnceWith({ lockTasks: true });
     expect(workbench.state).toMatchObject({ space: null, round: 0, running: null, lastResult: null, pushable: 0 });
     release();
     await pushing;

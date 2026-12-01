@@ -128,8 +128,6 @@ export class CollaborationController extends EventTarget {
    * 修订号晚于撤权的团队页里他又有读权限（重新加入）时解除。
    */
   private readonly revokedUsers = new Map<string, number>();
-  /** 在途的同步：再点「同步」共享它，在途期间确认同步过期提交的那一次排在它后面。 */
-  private syncRun?: Promise<void>;
   /** 团队页的窗口：PR、本人任务与通知各读最近多少条。 */
   private windows = { prs: teamWindowSize, tasks: teamWindowSize, notices: teamWindowSize };
   /** PR 窗口之外也要带上的 PR（{@link CollaborationController.loadPr} 记下的）：切换团队或锁定时清空。 */
@@ -214,8 +212,6 @@ export class CollaborationController extends EventTarget {
   message = '';
   /** 最近一条提示的语气：界面据此选提示条的图标与颜色。 */
   messageTone: MessageTone = 'info';
-  /** 是否正在上传任务提交。 */
-  syncing = false;
   /**
    * 编辑界面里有没有未保存的输入（ADMIN-US-205 AC#5），挂载方按应用的报告更新：对话框里还没点保存的表单取值不在任务工作树里，
    * 同步带不上它，编辑界面一卸载它就丢了，而协作包没法替用户保存它。为 true 时，会卸载编辑界面或改写任务的动作一律拒绝并说明
@@ -532,33 +528,8 @@ export class CollaborationController extends EventTarget {
     this.changed();
   }
   /**
-   * 把已保存的改动形成提交并上传：工作树有条目时先 `commit()`（作者是当前用户），再把远端头之后的本机提交按批上传，
-   * 离线时只形成提交、排队等联网。待确认的上传已超过自动重试期限时不再自动发送（见 {@link CollaborationController.uploadExpired}），
-   * 用户核对远端版本后以 `confirmExpired` 为 true 再同步，才按原幂等键与原提交发送。表单里尚未保存的输入不在工作树里，不会被提交。
-   * 开始即置 {@link CollaborationController.syncing} 并派发 `change`（界面随即禁用同步按钮）；在途期间再次同步共享在途的那一次，
-   * 在途期间确认同步过期提交则等在途那次落定后按确认再同步一次，确认不会被丢弃。
-   */
-  async sync(confirmExpired = false): Promise<void> {
-    this.assertSaved();
-    const running = this.syncRun;
-    if (running && !confirmExpired) return running;
-    const run = this.syncAfter(running, confirmExpired);
-    this.syncRun = run;
-    this.syncing = true;
-    this.changed();
-    try {
-      await run;
-    } finally {
-      if (this.syncRun === run) {
-        this.syncRun = undefined;
-        this.syncing = false;
-        this.changed();
-      }
-    }
-  }
-  /**
    * 打开着的任务的待确认上传是否已超过自动重试期限（比服务端回执保留期早一天）：服务端可能已清理回执，
-   * 同步时先核对远端任务头，确认不了就交给用户确认后再发送。
+   * 推送时先核对远端任务头，确认不了就交给用户在确认条里确认后再发送（ADMIN-US-229）。
    */
   uploadExpired(): boolean {
     const first = this.task?.uploads[0];
@@ -747,8 +718,10 @@ export class CollaborationController extends EventTarget {
       const receipt = await this.reader.receipt(workspace, next.upload.operationId);
       demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
       const result =
-        receipt.status === 'accepted' ? receipt.value : await this.sendUpload(workspace, context, next, confirmExpired);
-      demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
+        receipt.status === 'accepted' ?
+          receipt.value
+          // 发送期间换了账号或上下文：结果与拒绝都按已取消处理，不提示给新上下文
+        : await this.current(this.sendUpload(workspace, context, next, confirmExpired), viewEpoch);
       const head = result?.['head'];
       demand(typeof head === 'string', 'invalid', '推送回执缺少版本');
       this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
@@ -761,15 +734,20 @@ export class CollaborationController extends EventTarget {
   ensureSaved(): void {
     demand(!this.unsavedInput, 'unsaved', '先在编辑界面里保存或取消未保存的输入');
   }
-  /** 释放实时频道与团队库，不再跟随全局会话（自建的会话一并释放）；之后控制器不再响应任何结果。 */
-  dispose() {
+  /**
+   * 释放实时频道与团队库，不再跟随全局会话（自建的会话一并释放）；之后控制器不再响应任何结果。
+   * @param options.lockTasks - 同时锁定本机任务（与退出相同）：同步工作台在换账号或退出时先于控制器听到身份变化并直接释放它，
+   * 这时要锁；页面卸载与测试里的释放不锁，离线重开仍能按缓存授权恢复
+   */
+  dispose(options: { readonly lockTasks?: boolean } = {}) {
     this.disposed = true;
     this.generation++;
     this.authGeneration++;
     this.feed?.stop();
     this.resetContents();
     this.closeTask();
-    this.tasks.dispose();
+    if (options.lockTasks) void this.tasks.logout();
+    else this.tasks.dispose();
     this.session.removeEventListener('identity', this.identityChanged);
     if (this.ownsSession) this.session.dispose();
   }
@@ -1209,11 +1187,6 @@ export class CollaborationController extends EventTarget {
   private fetchShared(head: string): Promise<SharedRecords> {
     return this.reader.records(this.activeWorkspace(), head);
   }
-  /** 等前一次同步落定（它的结果交给它自己的调用方）再上传。 */
-  private async syncAfter(previous: Promise<void> | undefined, confirmExpired: boolean): Promise<void> {
-    await previous?.catch(() => undefined);
-    await this.current(this.upload(confirmExpired));
-  }
   /** 读取讨论线程的全部处理事件：逐页向前读到头，再翻成时间正序。 */
   private async fetchThreadEvents(threadId: string): Promise<Audit[]> {
     const workspace = this.activeWorkspace();
@@ -1376,39 +1349,6 @@ export class CollaborationController extends EventTarget {
     // 刷新页面之后重放时，原任务还没在本会话解锁、团队库也可能没打开：先按联网验证打开它（切到它的分支），再落地新任务
     await this.current(this.tasks.prepare(context, task, this.download(this.workspace)));
     await this.current(this.tasks.adoptFork(context, { id: command.id, name: command.name }, head));
-  }
-  private async upload(confirmExpired: boolean): Promise<void> {
-    demand(this.task && this.workspace, 'missing', '先打开分支');
-    const context = this.task.context;
-    const workspace = this.workspace;
-    const epoch = this.tasks.epoch;
-    const viewEpoch = this.generation;
-    await this.current(this.tasks.commit(context, this.task.name), viewEpoch);
-    this.task = await this.current(this.tasks.view(context), viewEpoch);
-    this.changed();
-    if (!navigator.onLine) {
-      this.notify('已存成版本，联网验证后可推送', 'info');
-      this.changed();
-      return;
-    }
-    await this.current(this.refresh(), viewEpoch);
-    for (;;) {
-      this.tasks.assert(context, epoch);
-      const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
-      if (!next) break;
-      const receipt = await this.reader.receipt(workspace, next.upload.operationId);
-      demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
-      const result =
-        receipt.status === 'accepted' ? receipt.value : await this.sendUpload(workspace, context, next, confirmExpired);
-      demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
-      const head = result?.['head'];
-      demand(typeof head === 'string', 'invalid', '推送回执缺少版本');
-      this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
-      this.changed();
-    }
-    await this.current(this.refresh(), viewEpoch);
-    this.notify('当前版本已推送；之后的修改还要再推送', 'success');
-    this.changed();
   }
   /**
    * 发送待确认的上传（回执已查不到）。未超过自动重试期限、或用户已确认时，按原幂等键与同一批提交发送。

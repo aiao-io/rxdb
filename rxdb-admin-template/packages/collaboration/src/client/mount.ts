@@ -323,7 +323,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (!controller.user) return { ...empty, top, main: [signedOut()] };
     if (!controller.snapshot) {
       // 离线打开的本机任务：没有团队页，只有任务状态与编辑区
-      if (controller.task) return { ...empty, top, main: [taskView(controller, perform, disclosures)], editor: true };
+      if (controller.task) return { ...empty, top, main: [taskView(controller, perform)], editor: true };
       return { ...empty, top, main: [teamPicker(controller, pickerActions)] };
     }
     top.push(viewTabs(controller, view, chooseView));
@@ -334,7 +334,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           [tasksPanel(controller, perform, read && (() => importPreview(controller, perform, read)))]
         : [];
       const main =
-        controller.task ? [taskView(controller, perform, disclosures, taskPr())] : [noTaskNotice(controller)];
+        controller.task ? [taskView(controller, perform, taskPr())] : [noTaskNotice(controller)];
       return { top, aside, main, bottom: [sharedPanel(controller)], editor: true, tabs: true };
     }
     const content = {

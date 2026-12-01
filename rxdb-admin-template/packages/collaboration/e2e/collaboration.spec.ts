@@ -33,13 +33,15 @@ import {
   firstOpenOnNewDevice,
   invitationLink,
   listRecords,
-  localCommits,
   login,
   logout,
   openPr,
   openView,
   presence,
   presenceOf,
+  pullBranch,
+  pushBranch,
+  pushRound,
   recordValue,
   rest,
   rowOf,
@@ -47,7 +49,7 @@ import {
   scope,
   selectTeam,
   state,
-  syncTask,
+  syncGroup,
   taskState,
   unsavedInput,
   type Fixture
@@ -81,12 +83,12 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   expect(await recordValue(page, '资产', ['name', '工作站'], '购入价')).toBe('120');
   await page.context().setOffline(true);
   await editRecord(page, '资产', ['name', '工作站'], { 购入价: ['120', '130'] });
-  await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
-  await page.getByRole('button', { name: '同步', exact: true }).click();
-  await expect(page.getByText('已存成版本，联网验证后可推送', { exact: true })).toBeVisible();
-  await expect(taskState(page)).toHaveText('有已提交未同步的提交（1 个）');
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
+  // 离线：推送停用，不存版本、不排队（ADMIN-US-229 AC#5）
+  await expect(syncGroup(page).getByTestId('sync-push')).toHaveAttribute('aria-disabled', 'true');
   await page.context().setOffline(false);
-  await syncTask(page);
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
+  await pushBranch(page);
   await expect(taskState(page)).toHaveText('已同步：本机与远端确认的版本一致');
   // 「创建 PR…」打开对话框：标题默认是任务名，目标是团队共享分支
   await page.getByRole('button', { name: '创建变更请求…', exact: true }).click();
@@ -199,7 +201,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   const firstHistory = await state(page, fixture);
   await editRecord(page, '资产', ['name', '工作站'], { 购入价: ['130', '125'] });
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
-  await syncTask(page);
+  await pushBranch(page);
   await createPr(page);
   await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: /^恢复 .* · 待审核$/ })).toBeVisible();
@@ -268,7 +270,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await deleteRecord(page, '资产分类', ['name', '电脑']);
   await expectList(page, '资产分类', 'name', []);
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
-  await syncTask(page);
+  await pushBranch(page);
   await createPr(page);
   await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: '级联删除预览 · 待审核', exact: true })).toBeVisible();
@@ -311,16 +313,19 @@ test('对话框里没保存的输入：面板单独标出、同步被拦下、�
   await createTask(page, '未保存输入');
   await expect(editor(page)).toBeVisible();
   await expect(unsavedInput(page)).toHaveCount(0);
-  // 对话框里填了值、没点保存：面板在三种状态之外另起一行标出，已保存的工作树仍是已同步
+  await createRecord(page, '资产分类', { 分类名: '已保存的分类' });
+  await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('1');
+  // 对话框里填了值、没点保存：面板在三种状态之外另起一行标出，已保存的工作树照常显示
   await entityTab(page, '资产分类');
   await editor(page).getByRole('button', { name: '+ 新增', exact: true }).click();
   await fillField(page, '分类名', '还没保存的分类');
-  await expect(unsavedInput(page)).toHaveText('有未保存的输入：先在编辑界面里保存或取消，才能同步或切换任务');
-  await expect(taskState(page)).toHaveText('已同步：本机与远端确认的版本一致');
-  // 同步被拦下并说明：对话框是模态的，鼠标点不到面板，键盘仍可能把焦点移过去，这里直接派发点击
-  await page.getByRole('button', { name: '同步', exact: true, includeHidden: true }).dispatchEvent('click');
+  await expect(unsavedInput(page)).toHaveText('有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支');
+  await expect(taskState(page)).toHaveText('有已保存未提交的改动（1 项）');
+  // 推送被拦下并说明，确认条不打开（ADMIN-US-229 AC#5）：对话框是模态的，鼠标点不到顶栏，这里直接派发点击
+  await syncGroup(page).getByTestId('sync-push').dispatchEvent('click');
   await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true })).toBeVisible();
-  await expect(taskState(page)).toHaveText('已同步：本机与远端确认的版本一致');
+  await expect(page.getByTestId('push-confirm')).toHaveCount(0);
+  await expect(taskState(page)).toHaveText('有已保存未提交的改动（1 项）');
   // 离开页面：浏览器先问一句（beforeunload），选择留下，页面与输入都还在
   const prompts: string[] = [];
   page.on('dialog', async dialog => {
@@ -335,7 +340,7 @@ test('对话框里没保存的输入：面板单独标出、同步被拦下、�
   await page.getByRole('button', { name: '取消', exact: true }).click();
   await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
   await expect(unsavedInput(page)).toHaveCount(0);
-  await expectList(page, '资产分类', 'name', []);
+  await expectList(page, '资产分类', 'name', ['已保存的分类']);
   await page.close({ runBeforeUnload: true });
   await expect.poll(() => page.isClosed()).toBe(true);
   expect(prompts).toEqual(['beforeunload']);
@@ -469,23 +474,21 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await fillSettled(page.getByLabel('分支名称', { exact: true }), '保留的输入');
   await page.getByTestId('admin-widget-language').click();
   await page.getByRole('menuitemradio', { name: 'English', exact: true }).click();
-  await expect(
-    page.locator('.collaboration').getByRole('heading', { name: 'Team collaboration', exact: true })
-  ).toBeVisible();
-  await expect(page.getByLabel('Task name', { exact: true })).toHaveValue('保留的输入');
+  await expect(page.locator('.collaboration').getByRole('heading', { name: 'Team spaces', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Branch name', { exact: true })).toHaveValue('保留的输入');
   await expect(taskState(page)).toHaveText('Saved but uncommitted changes (1)');
   // 编辑界面的实体与字段标签来自实体元数据，随应用语言切换
   await expectList(page, 'Asset categories', 'name', ['同步']);
-  await page.getByRole('button', { name: 'Sync', exact: true }).click();
-  await expect(page.getByText('Current commits synced; later edits still need syncing', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Create PR…', exact: true }).click();
-  await page.getByLabel('PR title', { exact: true }).fill('同步');
-  await page.getByRole('button', { name: 'Create PR', exact: true }).click();
+  await pushBranch(page);
+  await expect(page.getByTestId('sync-result')).toContainText('main is unchanged');
+  await page.getByRole('button', { name: 'Create change request…', exact: true }).click();
+  await page.getByLabel('Change request title', { exact: true }).fill('同步');
+  await page.getByRole('button', { name: 'Create change request', exact: true }).click();
   await expect(page.getByRole('heading', { name: '同步', exact: true })).toBeVisible();
   await page.getByTestId('admin-widget-language').click();
   await page.getByRole('menuitemradio', { name: /简体中文/ }).click();
   await openView(page, '分支');
-  await expect(page.getByRole('button', { name: '同步', exact: true })).toBeVisible();
+  await expect(syncGroup(page).getByTestId('sync-push')).toContainText('推送');
   await expectList(page, '资产分类', 'name', ['同步']);
 });
 
@@ -495,7 +498,7 @@ test('跨设备分叉另存后可恢复原任务远端，两个版本均保留',
   await selectTeam(page, fixture.name);
   await createTask(page, '双设备任务');
   await createRecord(page, '资产分类', { 分类名: '共同起点' });
-  await syncTask(page);
+  await pushBranch(page);
   const otherContext = await anotherDevice(browser, page, baseURL);
   const other = await otherContext.newPage();
   await other.goto('/collaboration');
@@ -503,11 +506,13 @@ test('跨设备分叉另存后可恢复原任务远端，两个版本均保留',
   await other.getByRole('button', { name: '打开分支：双设备任务', exact: true }).click();
   await expect(other.getByRole('heading', { name: '任务：双设备任务', exact: true })).toBeVisible(firstOpenOnNewDevice);
   await editRecord(other, '资产分类', ['name', '共同起点'], { 分类名: ['共同起点', '设备乙版本'] });
-  await syncTask(other);
+  await pushBranch(other);
   await editRecord(page, '资产分类', ['name', '共同起点'], { 分类名: ['共同起点', '设备甲版本'] });
-  await page.getByRole('button', { name: '同步', exact: true }).click();
+  // 云端这条分支已被另一台设备推进：推送被拒，结果写明原因并指向另存为新分支（ADMIN-US-229 AC#6）
+  const rejected = await pushRound(page);
+  await expect(rejected).toHaveAttribute('data-kind', 'failure');
+  await expect(rejected).toContainText('这条分支在另一台设备上已有新版本');
   await expect(page.getByText('此分支已分叉，请另存为新分支', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '拉取', exact: true })).toBeVisible();
   // 「另存为新任务…」打开对话框，名称默认是「原任务名（分叉）」
   await page.getByRole('button', { name: '另存为新任务…', exact: true }).click();
   await expect(page.getByLabel('另存任务名称', { exact: true })).toHaveValue('双设备任务（分叉）');
@@ -517,7 +522,7 @@ test('跨设备分叉另存后可恢复原任务远端，两个版本均保留',
   await expectList(page, '资产分类', 'name', ['设备甲版本']);
   await page.getByRole('button', { name: '打开分支：双设备任务', exact: true }).click();
   await expect(page.getByRole('heading', { name: '任务：双设备任务', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '拉取', exact: true }).click();
+  await pullBranch(page);
   await expectList(page, '资产分类', 'name', ['设备乙版本']);
   await page.getByRole('button', { name: '打开分支：保留设备甲', exact: true }).click();
   await expect(page.getByRole('heading', { name: '任务：保留设备甲', exact: true })).toBeVisible();
@@ -547,7 +552,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await createTask(page, '分级采购');
   await createRecord(page, '资产分类', { 分类名: '已核对分类' });
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
-  await syncTask(page);
+  await pushBranch(page);
   await createPr(page);
   await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: '分级采购 · 待审核', exact: true })).toBeVisible();
@@ -602,7 +607,7 @@ test('双团队切换保留本机任务并隔离查询、通知与在线成员',
   await expectList(page, '资产分类', 'name', []);
   await createRecord(page, '资产分类', { 分类名: '仅乙团队可见' });
   await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
-  await syncTask(page);
+  await pushBranch(page);
   await selectTeam(page, fixture.name);
   await page.getByRole('button', { name: '打开分支：甲团队草稿', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['仅甲团队可见']);
@@ -1105,7 +1110,7 @@ test('跨设备续作：第二台设备导入同一任务，提交 ID、父链�
   await selectTeam(page, fixture.name);
   await createTask(page, '续作任务');
   await createRecord(page, '资产分类', { 分类名: '设备甲录入' });
-  await syncTask(page);
+  await pushBranch(page);
   const synced = await state(page, fixture);
   const task = synced.tasks.find(item => item.name === '续作任务')!;
   expect(await commitOf(page, fixture, task.head)).toEqual({
@@ -1120,14 +1125,10 @@ test('跨设备续作：第二台设备导入同一任务，提交 ID、父链�
   await selectTeam(other, fixture.name);
   await other.getByRole('button', { name: '打开分支：续作任务', exact: true }).click();
   await expect(other.getByRole('heading', { name: '任务：续作任务', exact: true })).toBeVisible(firstOpenOnNewDevice);
-  // 导入的就是服务端那个提交：本机头、远端确认与本机提交历史都是原提交 ID 与原作者；工作树干净，没有记成拉取者的新提交
-  const versions = other.locator('[data-local-head]');
-  await expect(versions).toHaveAttribute('data-local-head', task.head);
-  await expect(versions).toHaveAttribute('data-remote-head', task.head);
-  await expect(versions).toContainText('待上传提交：0 · 已保存未提交：无');
+  // 导入的就是服务端那个提交：工作树干净、没有待推送的修改，没有记成拉取者的新提交；提交 ID、父链与作者经下发接口核对，
+  // 续作推送的版本以它为父（服务端核对父链），所以本机导入的提交 ID 与服务端一致
   await expect(taskState(other)).toHaveText('已同步：本机与远端确认的版本一致');
-  // 提交历史展开后异步渲染：轮询到列表出现为止，比对的内容不变
-  await expect.poll(() => localCommits(other)).toEqual([`续作任务 · ${fixture.admin.id} · ${task.head}`]);
+  await expect(syncGroup(other).getByTestId('sync-pushable-count')).toHaveCount(0);
   await expectList(other, '资产分类', 'name', ['设备甲录入']);
   // 经下发接口核对：服务端这个任务的交换记录就是本机历史里的那一个
   const download = await rpc(other, fixture, 'admin_commit_exchange', {
@@ -1144,9 +1145,10 @@ test('跨设备续作：第二台设备导入同一任务，提交 ID、父链�
   ]);
 
   await editRecord(other, '资产分类', ['name', '设备甲录入'], { 分类名: ['设备甲录入', '设备乙续作'] });
-  await syncTask(other);
+  const pushedHead = await pushBranch(other);
   const continued = (await state(page, fixture)).tasks.find(item => item.id === task.id)!;
   expect(continued.head).not.toBe(task.head);
+  expect(pushedHead).toBe(continued.head);
   expect(await commitOf(page, fixture, continued.head)).toEqual({
     parentIds: [task.head],
     kind: 'normal',
@@ -1161,7 +1163,7 @@ test('放弃草稿：列表与表单立即回到任务头的数据，不残留�
   await selectTeam(page, fixture.name);
   await createTask(page, '放弃修改');
   await createRecord(page, '资产分类', { 分类名: '已提交的分类' });
-  await syncTask(page);
+  await pushBranch(page);
   await editRecord(page, '资产分类', ['name', '已提交的分类'], { 分类名: ['已提交的分类', '放弃前的改名'] });
   await createRecord(page, '资产分类', { 分类名: '放弃前的新分类' });
   await expectList(page, '资产分类', 'name', ['放弃前的改名', '放弃前的新分类']);
@@ -1175,9 +1177,9 @@ test('放弃草稿：列表与表单立即回到任务头的数据，不残留�
   await expect(taskState(page)).toHaveText('已同步：本机与远端确认的版本一致');
   await page.reload();
   await selectTeam(page, fixture.name);
-  await page.getByRole('button', { name: '打开分支：放弃草稿', exact: true }).click();
+  await page.getByRole('button', { name: '打开分支：放弃修改', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['已提交的分类']);
-  await expect(page.getByText(/待上传提交：0 · 已保存未提交：无/)).toBeVisible();
+  await expect(taskState(page)).toHaveText('已同步：本机与远端确认的版本一致');
 });
 
 test('恢复历史版本：形成未提交改动，同步、审批后合并，共享头只前进、历史保留（ADMIN-US-221 AC#5、ADMIN-US-213）', async ({
@@ -1193,7 +1195,7 @@ test('恢复历史版本：形成未提交改动，同步、审批后合并，�
   await act(page, fixture, { type: 'policy', stages: [], expectedVersion: 1 });
   /** 在当前任务上同步、建 PR、请求审核、生成候选并合并（免审批）。 */
   const syncAndMerge = async (title: string) => {
-    await syncTask(page);
+    await pushBranch(page);
     await createPr(page);
     await page.getByRole('button', { name: '送审', exact: true }).click();
     await expect(page.getByRole('button', { name: `${title} · 待审核`, exact: true })).toBeVisible();
@@ -1226,7 +1228,7 @@ test('恢复历史版本：形成未提交改动，同步、审批后合并，�
   await expect(page.getByText('工作树来自历史版本的恢复，同步后形成新的提交', { exact: true })).toBeVisible();
   // 恢复只改了任务的工作树：共享头没动
   expect((await state(page, fixture)).head).toBe(second.head);
-  await syncTask(page);
+  await pushBranch(page);
   const restoreTask = (await state(page, fixture)).tasks.find(task => task.name.startsWith('恢复 Merge 第一版'))!;
   expect(await commitOf(page, fixture, restoreTask.head)).toEqual({
     parentIds: [second.head],

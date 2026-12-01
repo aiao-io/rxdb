@@ -208,8 +208,6 @@ export const collaborationEnglish: Record<string, string> = {
   日期: 'Date',
   所属资产: 'Asset',
   '任务：{v0}': 'Task: {v0}',
-  '本地版本：{v0} · 远端确认：{v1} · 待上传提交：{v2} · 已保存未提交：{v3}':
-    'Local version: {v0} · Acknowledged: {v1} · Queued commits: {v2} · Uncommitted changes: {v3}',
   空: 'Empty',
   有: 'Yes',
   无: 'No',
@@ -320,6 +318,8 @@ export const collaborationEnglish: Record<string, string> = {
   '已推送 {v0} 项到分支「{v1}」，主干未变。{v2}': 'Pushed {v0} items to branch “{v1}”; main is unchanged. {v2}',
   '上次的推送已超过自动重试期限，请先核对云端版本；确认推送即按原请求再发一次':
     'The last push is past its automatic retry window. Check the cloud version first; confirming sends the original request again',
+  '有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支':
+    'Unsaved input: save or cancel it in the editor before pushing or switching branches',
   说明已随上次存成的版本固定: 'The description was fixed when the version was saved',
   分支的起点不在主干的历史上: 'The branch base is not in the history of main',
   登记信息与云端的分支不一致: 'The registration does not match the branch in the cloud',
@@ -443,8 +443,6 @@ export const collaborationEnglish: Record<string, string> = {
   未读: 'Unread',
   '在线成员：{v0}': 'Online members: {v0}',
   暂无: 'None',
-  '已存成版本，联网验证后可推送': 'Version saved; reconnect and verify your session to push',
-  '当前版本已推送；之后的修改还要再推送': 'Current versions pushed; later changes still need to be pushed',
   '验证码已发送，请检查邮箱': 'Code sent. Check your email.',
   '验证码已过期或无效，请重新获取': 'The code has expired or is invalid. Request a new one.',
   邮箱地址无效: 'The email address is invalid',
@@ -470,7 +468,6 @@ export const collaborationEnglish: Record<string, string> = {
   放弃上次请求: 'Discard previous request',
   '待上传版本已超过回执保留期，请核对云端版本后确认推送':
     'Unsent versions are older than the receipt retention period. Check the cloud version, then confirm the push.',
-  确认推送过期的版本: 'Confirm pushing expired versions',
   空间与应用标识不能包含冒号: 'Space and application IDs cannot contain a colon',
   身份校验必须且只能配置一种签名密钥: 'Configure exactly one token signing key source',
   签名密钥地址格式错误: 'The signing key URL is invalid',
@@ -485,11 +482,9 @@ export const collaborationEnglish: Record<string, string> = {
   '已把历史版本恢复为修改，推送后送审': 'The past version is now changes; push them, then submit for review',
   '已保存未提交的改动会全部撤回，列表与表单回到任务上次提交的版本；已形成的提交不受影响。':
     'All saved but uncommitted changes will be reverted and the lists and forms return to the last committed version of the task. Existing commits are kept.',
-  已同步: 'Synced',
   '已同步：本机与远端确认的版本一致': 'Synced: this device matches the version confirmed by the server',
   '已复制到分支，尚未推送': 'Copied into the branch; not pushed yet',
   '已放弃修改，分支回到上一个版本': 'Changes discarded; the branch is back at its last version',
-  待上传: 'Pending upload',
   '所选版本不在这条分支的历史里，无法恢复':
     "The selected version is not in this branch's history and cannot be restored",
   '所选版本与当前共享版本相同，没有需要恢复的改动':
@@ -501,20 +496,15 @@ export const collaborationEnglish: Record<string, string> = {
   放弃修改: 'Discard changes',
   无法在本机建立分支: 'Could not create the branch on this device',
   '有已保存未提交的改动（{v0} 项）': 'Saved but uncommitted changes ({v0})',
-  '有未保存的输入：先在编辑界面里保存或取消，才能同步或切换任务':
-    'Unsaved input: save or cancel it in the editor before syncing or switching tasks',
   先在编辑界面里保存或取消未保存的输入: 'Save or cancel the unsaved input in the editor first',
   '编辑界面已关闭，其中还没保存的输入已丢弃': 'The editor was closed and its unsaved input was discarded',
   '有已提交未同步的提交（{v0} 个）': 'Committed but unsynced commits ({v0})',
   '本机历史与服务端不一致，无法导入云端版本':
     'The local history does not match the server, so cloud versions cannot be imported',
-  '本机提交历史（{v0} 个）': 'Local commit history ({v0})',
   '本机记录超过单个版本的上限（{v0} 条），请先在本机工作台分批整理后再导入':
     'The local records exceed the per-version limit ({v0}). Split them in the local workbench before importing',
   确认放弃: 'Discard',
   编辑分支数据: 'Edit branch data',
-  '表单里的输入点「保存」之后才进入任务工作树；同步只提交已保存的改动':
-    'Form inputs enter the task working tree only after you click Save; syncing commits saved changes only',
   加载更早的变更请求: 'Load earlier change requests',
   加载更早的任务: 'Load earlier tasks',
   加载更早的通知: 'Load earlier notifications',
@@ -654,7 +644,6 @@ export const collaborationEnglish: Record<string, string> = {
   '另存为新任务…': 'Save as new task…',
   '已保存的改动先形成提交，再另存为一个新任务；原任务与它的 PR 保持原来的远端版本，之后可以拉取远端版本跟随。':
     'Saved changes are committed first and then saved as a new task; the original task and its PR keep their remote version, and you can pull the remote version later to follow it.',
-  共同起点之后还没有提交: 'No commits since the common base',
   '进入团队后可以浏览共享数据、新建任务并参与数据 PR 审核':
     'Inside a team you can browse shared data, create tasks and review data PRs',
   离线可继续的任务: 'Tasks available offline',

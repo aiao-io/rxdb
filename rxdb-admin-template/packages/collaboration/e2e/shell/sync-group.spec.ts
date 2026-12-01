@@ -56,7 +56,7 @@ test('顶栏同步组：每页都在、轮次跨页保持；在线状态不刷�
 
   // 换页前后轮次号相同
   const round = await header.getAttribute('data-sync-round');
-  await page.getByRole('link', { name: '概览', exact: true }).first().click();
+  await page.getByRole('link', { name: '资产分类', exact: true }).first().click();
   await expect(group(page)).toHaveAttribute('data-sync-round', round!);
   await expect(page.getByTestId('shell-location')).toHaveText(/./);
 
@@ -70,8 +70,9 @@ test('顶栏同步组：每页都在、轮次跨页保持；在线状态不刷�
   await expect(group(page)).toHaveAttribute('data-sync-round', round!);
   expect(commands.slice(before).filter(type => type === 'upload' || type === 'download')).toEqual([]);
 
-  // 推送一轮：进行中两个按钮都不可用；结束后轮次加一，结果写明推送与数量，徽标消失
+  // 推送一轮：确认条确认后才推送；结束后轮次加一，结果写明推送与数量，徽标消失
   await part(page, 'sync-push').click();
+  await page.getByTestId('push-confirm-submit').click();
   await expect(group(page)).toHaveAttribute('data-sync-round', String(Number(round) + 1));
   const result = page.getByTestId('sync-result');
   await expect(result).toHaveAttribute('data-kind', 'success');
@@ -89,13 +90,13 @@ test('失败的一轮：结果写明原因与下一步，待推送数不变（AD
   await editorWithOneEdit(page);
   const round = Number(await group(page).getAttribute('data-sync-round'));
   // 拉取读团队页走只读投影：让下一次读取失败
-  await page.route(
-    '**/rest/v1/**',
-    route => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' }),
-    { times: 1 }
+  // 这一轮期间的读取都失败（后台的读取可能先用掉只失败一次的路由），轮次结束后撤掉
+  await page.route('**/rest/v1/**', route =>
+    route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' })
   );
   await part(page, 'sync-pull').click();
   await expect(group(page)).toHaveAttribute('data-sync-round', String(round + 1));
+  await page.unroute('**/rest/v1/**');
   const result = page.getByTestId('sync-result');
   await expect(result).toHaveAttribute('data-kind', 'failure');
   await expect(result).toHaveAttribute('role', 'alert');
@@ -154,8 +155,11 @@ test('只读成员：去掉推送按钮的停用标记后点击，被内核按�
   await selectTeam(page, fixture.spaces.review.name);
   const push = part(page, 'sync-push');
   await expect(push).toHaveAttribute('aria-disabled', 'true');
-  await push.evaluate(node => node.removeAttribute('aria-disabled'));
-  await push.click();
+  // 去掉停用标记与点击在同一个任务里完成：同步组重绘会换掉按钮、标记随之回来
+  await push.evaluate(node => {
+    node.removeAttribute('aria-disabled');
+    (node as HTMLElement).click();
+  });
   await expect(group(page)).toHaveAttribute('data-sync-round', '0');
   expect(commands.filter(type => type === 'upload' || type === 'task')).toEqual([]);
 });

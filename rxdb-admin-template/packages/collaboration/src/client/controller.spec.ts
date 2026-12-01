@@ -218,6 +218,18 @@ async function reload(
 /** 待确认的上传（账本里任务 `task` 的那一条）。 */
 const pendingUpload = (ledger: TaskLedger) => ledger.read(aliceTask)!.uploads[0];
 
+/** 推送（ADMIN-US-229）：工作树有条目时按当前捕获位存成一个版本，再上传本机未确认的版本——内核在确认条确认之后做的两步。 */
+async function push(controller: CollaborationController, confirmExpired = false): Promise<void> {
+  await saveVersion(controller);
+  await controller.uploadVersions(confirmExpired);
+}
+/** 只存版本、不上传：按当前捕获位，说明是分支名（同旧版的固定说明）。 */
+async function saveVersion(controller: CollaborationController): Promise<void> {
+  controller.ensureSaved();
+  const status = await controller.teamDatabase()?.tree.status();
+  if (status?.entryCount) await controller.commitConfirmed(controller.task!.name, status);
+}
+
 describe('session verification and access recovery', () => {
   it('verifies online identity, caches a bounded offline grant and uses provider OTP APIs', async () => {
     const { controller, auth } = await initialized();
@@ -302,10 +314,9 @@ describe('session verification and access recovery', () => {
     vi.stubGlobal('navigator', { onLine: false });
     emit('SIGNED_OUT', null);
     database.edit();
-    await controller.sync();
+    await saveVersion(controller);
     expect(controller.user?.id).toBe('alice');
     expect(controller.task).toMatchObject({ saved: 0, unpushed: 1 });
-    expect(controller.message).toBe('已存成版本，联网验证后可推送');
     await controller.logout();
     expect(controller.user).toBeNull();
     expect(controller.task).toBeNull();
@@ -345,6 +356,12 @@ describe('session verification and access recovery', () => {
     await expect(expired.initialize()).rejects.toMatchObject({ code: 'locked' });
     expect(expired.user).toBeNull();
     expect(expired.offlineDrafts).toEqual([]);
+  });
+  it('同步工作台在身份变化时释放控制器并锁定本机任务；普通释放（页面卸载）不锁', async () => {
+    const { controller, ledger, database } = await initialized();
+    database.edit();
+    controller.dispose({ lockTasks: true });
+    expect(ledger.list('alice').map(entry => entry.locked)).toEqual([true]);
   });
   it('refuses a revoked editing grant while retaining local work for future authorized recovery', async () => {
     const { controller, ledger, database } = await setup();
@@ -469,7 +486,7 @@ describe('client concurrency and recovery', () => {
           finish = resolve;
         })
     );
-    const syncing = controller.sync();
+    const syncing = push(controller);
     await vi.waitFor(() => expect(send).toHaveBeenCalled());
     const { head } = pendingUpload(ledger);
     await controller.logout();
@@ -491,7 +508,7 @@ describe('client concurrency and recovery', () => {
           finish = resolve;
         })
     );
-    const syncing = controller.sync();
+    const syncing = push(controller);
     await vi.waitFor(() => expect(send).toHaveBeenCalled());
     const { head } = pendingUpload(ledger);
     database.edit('newer');
@@ -507,7 +524,7 @@ describe('client concurrency and recovery', () => {
     database.edit('d');
     const units = structuredClone(database.branch().entries);
     const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
-    await expect(controller.sync()).rejects.toThrow('network');
+    await expect(push(controller)).rejects.toThrow('network');
     const first = send.mock.calls[0][1];
     if (first.type !== 'upload') throw new Error('expected an upload');
     expect(first).toMatchObject({ taskId: 'task', expectedHead: root });
@@ -518,43 +535,31 @@ describe('client concurrency and recovery', () => {
     expect(commit.contentFingerprint).toBe(computeCommitExchangeRecordFingerprint(commit));
     expect(controller.task).toMatchObject({ saved: 0, unpushed: 1 });
     send.mockResolvedValueOnce({ head: commit.commitId });
-    await controller.sync();
+    await push(controller);
     expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[1][1]).toEqual(first);
     expect(controller.task).toMatchObject({ uploads: [], remoteHead: commit.commitId, unpushed: 0 });
-    expect(controller.message).toBe('当前版本已推送；之后的修改还要再推送');
   });
-  it('uploads every unsynced local commit in order after offline commits, not only the latest', async () => {
+  it('uploads every unsynced local version in order, not only the latest', async () => {
     const { controller, database } = await setup();
-    vi.stubGlobal('navigator', { onLine: false });
     database.edit('a');
-    await controller.sync();
+    await saveVersion(controller);
     database.edit('b');
-    await controller.sync();
+    await saveVersion(controller);
     expect(controller.task?.unpushed).toBe(2);
-    vi.stubGlobal('navigator', { onLine: true });
     const send = vi.spyOn(controller.api, 'command').mockImplementation(async (_workspace, command) => ({
       head: command.type === 'upload' ? command.commits.at(-1)?.commitId : undefined
     }));
-    await controller.sync();
+    await push(controller);
     const [upload] = send.mock.calls.map(([, command]) => command);
     if (upload.type !== 'upload') throw new Error('expected an upload');
     expect(upload.commits.map(commit => commit.parentIds[0])).toEqual([root, upload.commits[0].commitId]);
     expect(controller.task).toMatchObject({ unpushed: 0, remoteHead: upload.commits[1].commitId });
   });
-  it('queues offline commits without attempting a cloud request', async () => {
-    const { controller, database } = await setup();
-    database.edit();
-    vi.stubGlobal('navigator', { onLine: false });
-    const send = vi.spyOn(controller.api, 'command');
-    await controller.sync();
-    expect(send).not.toHaveBeenCalled();
-    expect(controller.task).toMatchObject({ saved: 0, unpushed: 1, uploads: [] });
-  });
   it('syncs nothing for an empty working tree without unsynced commits and never forms an empty commit', async () => {
     const { controller, database } = await setup();
     const send = vi.spyOn(controller.api, 'command');
-    await controller.sync();
+    await push(controller);
     expect(send).not.toHaveBeenCalled();
     expect(database.log.filter(entry => entry.startsWith('commit:'))).toEqual([]);
   });
@@ -568,7 +573,7 @@ describe('client concurrency and recovery', () => {
           reject = failure;
         })
     );
-    const syncing = controller.sync().catch(error => controller.failure(error));
+    const syncing = push(controller).catch(error => controller.failure(error));
     await vi.waitFor(() => expect(send).toHaveBeenCalled());
     await controller.logout();
     controller.user = { id: 'bob', email: 'bob@example.test', verified: true };
@@ -1088,12 +1093,11 @@ describe('编辑界面里有未保存的输入时，会卸载编辑界面或改�
     database.edit();
     await controller.refreshTask();
     controller.unsavedInput = true;
-    await expect(controller.sync()).rejects.toMatchObject(unsaved);
-    await expect(controller.sync(true)).rejects.toMatchObject(unsaved);
+    await expect(push(controller)).rejects.toMatchObject(unsaved);
+    await expect(push(controller, true)).rejects.toMatchObject(unsaved);
     await expect(controller.fork('保留本机')).rejects.toMatchObject(unsaved);
     await expect(controller.fetchRemote()).rejects.toMatchObject(unsaved);
     await expect(controller.discardDraft()).rejects.toMatchObject(unsaved);
-    expect(controller.syncing).toBe(false);
     expect(send).not.toHaveBeenCalled();
     expect(database.log).not.toContain('discard');
     expect(controller.task).toMatchObject({ context: aliceTask, saved: 1, unpushed: 0 });
@@ -1505,7 +1509,7 @@ describe('queued uploads older than the receipt retention period', () => {
   async function queued(controller: CollaborationController, database: MemoryTeamDatabase) {
     database.edit('queued');
     const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
-    await expect(controller.sync()).rejects.toThrow('network');
+    await expect(push(controller)).rejects.toThrow('network');
     return send;
   }
   /** 把待确认上传的形成时间改成 `ms` 毫秒之前；`undefined` 模拟没有有效形成时间的记录。 */
@@ -1525,7 +1529,7 @@ describe('queued uploads older than the receipt retention period', () => {
     publish(controller, summary => {
       summary.tasks[0].head = item.head;
     });
-    await controller.sync();
+    await push(controller);
     expect(send).toHaveBeenCalledTimes(1);
     expect(controller.task).toMatchObject({ uploads: [], remoteHead: item.head, unpushed: 0 });
     expect(controller.uploadExpired()).toBe(false);
@@ -1535,17 +1539,16 @@ describe('queued uploads older than the receipt retention period', () => {
     const send = await queued(controller, database);
     await ageUpload(controller, ledger, 31 * day);
     expect(controller.uploadExpired()).toBe(true);
-    await expect(controller.sync()).rejects.toMatchObject({ code: 'expired', message: uploadMessage });
+    await expect(push(controller)).rejects.toMatchObject({ code: 'expired', message: uploadMessage });
     expect(send).toHaveBeenCalledTimes(1);
     expect(controller.task?.uploads).toHaveLength(1);
-    expect(controller.syncing).toBe(false);
   });
   it('treats a queued upload without a valid creation time as expired', async () => {
     const { controller, ledger, database } = await setup();
     const send = await queued(controller, database);
     await ageUpload(controller, ledger, undefined);
     expect(controller.uploadExpired()).toBe(true);
-    await expect(controller.sync()).rejects.toMatchObject({ code: 'expired' });
+    await expect(push(controller)).rejects.toMatchObject({ code: 'expired' });
     expect(send).toHaveBeenCalledTimes(1);
   });
   it('sends an expired upload on confirmation with the same operation and commits, never its creation time', async () => {
@@ -1554,7 +1557,7 @@ describe('queued uploads older than the receipt retention period', () => {
     const first = send.mock.calls[0][1];
     const item = await ageUpload(controller, ledger, 31 * day);
     send.mockResolvedValueOnce({ head: item.head });
-    await controller.sync(true);
+    await push(controller, true);
     expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[1][1]).toEqual(first);
     expect(send.mock.calls[1][1]).not.toHaveProperty('createdAt');
@@ -1566,7 +1569,7 @@ describe('queued uploads older than the receipt retention period', () => {
     const send = await queued(controller, database);
     expect(controller.uploadExpired()).toBe(false);
     send.mockResolvedValueOnce({ head: pendingUpload(ledger).head });
-    await controller.sync();
+    await push(controller);
     expect(send).toHaveBeenCalledTimes(2);
     expect(controller.task?.uploads).toEqual([]);
   });
@@ -1787,7 +1790,7 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     // 团队页读取按退避有限重试（500 + 1000 + 2000 毫秒）：假时钟一次走完，用例不真的等 3.5 秒
     const reads = team.mock.calls.length;
     vi.useFakeTimers({ toFake: ['setTimeout'] });
-    const failed = controller.sync().catch(error => controller.failure(error));
+    const failed = push(controller).catch(error => controller.failure(error));
     await vi.advanceTimersByTimeAsync(3500);
     await failed;
     vi.useRealTimers();
@@ -1798,8 +1801,7 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     expect(send).not.toHaveBeenCalled();
     team.mockResolvedValue(teamPageOf(controller.snapshot!));
     send.mockImplementation(async () => ({ taskId: 'task', head: pendingUpload(ledger).head }));
-    await controller.sync();
-    expect(controller.message).toBe('当前版本已推送；之后的修改还要再推送');
+    await push(controller);
     expect(controller.task).toMatchObject({ uploads: [], unpushed: 0 });
   });
 });
@@ -2006,54 +2008,11 @@ describe('团队页窗口：「加载更早的…」每次多读一窗（ADMIN-U
 });
 
 describe('评审回归：同步、回执、离线读取、通知修订号、撤权与导入上限', () => {
-  it('同步一开始就重绘（界面随即禁用同步按钮）；在途期间再点同步共享这一次，不另发请求', async () => {
-    const { controller, database, ledger } = await setup();
-    database.edit();
-    const gate = Promise.withResolvers<Record<string, unknown>>();
-    const send = vi.spyOn(controller.api, 'command').mockReturnValue(gate.promise);
-    const redraws: boolean[] = [];
-    controller.addEventListener('change', () => redraws.push(controller.syncing));
-    const first = controller.sync();
-    expect(redraws).toEqual([true]);
-    const second = controller.sync();
-    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-    gate.resolve({ head: pendingUpload(ledger).head });
-    await Promise.all([first, second]);
-    expect(send).toHaveBeenCalledTimes(1);
-    expect(controller.syncing).toBe(false);
-    expect(controller.task).toMatchObject({ uploads: [], unpushed: 0 });
-  });
-  it('在途同步期间确认同步过期提交：确认不被丢弃，等在途那次落定后按确认再同步', async () => {
-    const { controller, database, ledger } = await setup();
-    database.edit('queued');
-    const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
-    await expect(controller.sync()).rejects.toThrow('network');
-    ledger.write(aliceTask, current => ({
-      ...current!,
-      uploads: [{ ...current!.uploads[0], createdAt: Date.now() - 31 * 86_400_000 }]
-    }));
-    await controller.refreshTask();
-    expect(controller.uploadExpired()).toBe(true);
-    const team = vi.mocked(controller.reader.team);
-    const reads = team.mock.calls.length;
-    const gate = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
-    team.mockReturnValueOnce(gate.promise);
-    const plain = controller.sync();
-    await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(reads + 1));
-    send.mockResolvedValueOnce({ head: pendingUpload(ledger).head });
-    const confirmed = controller.sync(true);
-    gate.resolve(teamPageOf(controller.snapshot!));
-    await expect(plain).rejects.toMatchObject({ code: 'expired' });
-    await confirmed;
-    expect(send).toHaveBeenCalledTimes(2);
-    expect(controller.task).toMatchObject({ uploads: [], unpushed: 0 });
-    expect(controller.syncing).toBe(false);
-  });
   it('上传的回执显示已接受却没有结果时按「同步回执缺少版本」拒绝，不抛裸异常', async () => {
     const { controller, database } = await setup();
     database.edit();
     vi.mocked(controller.reader.receipt).mockResolvedValue({ status: 'accepted' });
-    await expect(controller.sync()).rejects.toMatchObject({ code: 'invalid', message: '推送回执缺少版本' });
+    await expect(push(controller)).rejects.toMatchObject({ code: 'invalid', message: '推送回执缺少版本' });
   });
   it('还没有团队页（离线打开本机任务）时讨论历史与其他读取入口一样直接没有，不发请求也不提示', async () => {
     const { controller } = await setup();

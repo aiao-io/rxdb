@@ -389,20 +389,23 @@ export class SyncWorkbench {
     };
   }
 
-  /** 换账号或退出：关闭控制器与团队库、清空快照；迟到的结果按代次丢弃。需要处理条目只清内存，不删本机记录。 */
+  /**
+   * 换账号或退出：关闭控制器与团队库并锁定原账号的本机任务、清空快照；迟到的结果按代次丢弃。
+   * 需要处理条目只清内存，不删本机记录。
+   */
   readonly #identityChanged = (): void => {
     const userId = this.#deps.session.user?.id ?? null;
     if (userId === this.#userId) return;
     this.#userId = userId;
-    this.#reset();
+    this.#reset(true);
     this.#publish();
   };
 
-  #reset(): void {
+  #reset(lockTasks = false): void {
     this.#generation++;
     this.#detach?.();
     this.#detach = undefined;
-    this.#controller?.dispose();
+    this.#controller?.dispose({ lockTasks });
     this.#controller = undefined;
     this.#attention?.unsubscribe();
     this.#attention = undefined;

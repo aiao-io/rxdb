@@ -1,32 +1,48 @@
 import { expect, type Page } from '@playwright/test';
 import { fillSettled } from './editor.js';
+import { firstOpenOnNewDevice } from './session.js';
 import type { Fixture } from './types.js';
 
 /** 任务状态：已保存未提交、已提交未同步与已同步三种之一（任务视图里的状态行，`data-task-state` 标出是哪一种）。 */
 export const taskState = (page: Page) => page.locator('[data-task-state]');
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
 export const unsavedInput = (page: Page) => page.locator('[data-unsaved-input]');
+/** 顶栏同步组（ADMIN-US-227）。 */
+export const syncGroup = (page: Page) => page.getByTestId('workbench-sync-group');
 /**
- * 点「同步」并等它真的完成：提示可能还停在上一次同步的「当前提交已同步」，所以另外等任务状态变成已同步
- * （本机没有已保存未提交的改动，也没有远端头之后的本机提交）。
+ * 经顶栏推送一轮（ADMIN-US-229）：等 ↑N 可推送后点「推送」，在确认条里可改说明再确认，等轮次号加一。
+ * @returns 这一轮的结果提示（`sync-result`，成功或失败由调用方断言）
  */
-export async function syncTask(page: Page) {
-  await page.getByRole('button', { name: '同步', exact: true }).click();
-  await expect(page.locator('.collaboration')).toHaveAttribute('aria-busy', 'true');
-  await expect(page.locator('.collaboration')).toHaveAttribute('aria-busy', 'false');
-  await expect(taskState(page)).toHaveAttribute('data-task-state', 'synced');
-  await expect(page.getByText('当前版本已推送；之后的修改还要再推送', { exact: true })).toBeVisible();
+export async function pushRound(page: Page, message?: string) {
+  const group = syncGroup(page);
+  const push = group.getByTestId('sync-push');
+  await expect(push).not.toHaveAttribute('aria-disabled', 'true');
+  const round = Number(await group.getAttribute('data-sync-round'));
+  await push.click();
+  const sheet = page.getByTestId('push-confirm');
+  await expect(sheet).toBeVisible();
+  if (message !== undefined) await fillSettled(sheet.getByTestId('push-confirm-message'), message);
+  await sheet.getByTestId('push-confirm-submit').click();
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1));
+  return page.getByTestId('sync-result');
 }
-/** 本机提交历史（任务状态条下方的折叠项）：展开后逐个提交的「消息 · 作者 ID · 提交 ID」（ID 取自 data 属性，界面上只显示短 ID 与邮箱）。 */
-export async function localCommits(page: Page) {
-  const history = page.locator('details').filter({ has: page.locator('summary', { hasText: /^本机提交历史/ }) });
-  if ((await history.getAttribute('open')) === null) await history.locator(':scope > summary').click();
-  return history.locator('[data-commit-id]').evaluateAll(nodes =>
-    nodes.map(node => {
-      const item = node as HTMLElement;
-      return `${item.querySelector('p')?.textContent} · ${item.dataset['authorId']} · ${item.dataset['commitId']}`;
-    })
-  );
+/**
+ * 经顶栏推送并等它成功：结果提示为成功，任务状态变成已同步（本机没有已保存未提交的改动，也没有远端头之后的本机提交）。
+ * @returns 云端确认后的分支头（结果提示的 `data-branch-head`）
+ */
+export async function pushBranch(page: Page, message?: string): Promise<string> {
+  const result = await pushRound(page, message);
+  await expect(result).toHaveAttribute('data-kind', 'success');
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'synced');
+  return (await result.getAttribute('data-branch-head'))!;
+}
+/** 经顶栏拉取一轮并等它成功。 */
+export async function pullBranch(page: Page) {
+  const group = syncGroup(page);
+  const round = Number(await group.getAttribute('data-sync-round'));
+  await group.getByTestId('sync-pull').click();
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1));
+  await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
 }
 /**
  * 进入团队：还没进团队时点团队卡片；已经在团队里时经顶栏的团队切换菜单——与重新进入同一个团队一样，会关闭打开着的任务、回到工作区。
@@ -47,7 +63,8 @@ export async function createTask(page: Page, name: string) {
   await openView(page, '分支');
   await fillSettled(page.getByLabel('分支名称', { exact: true }), name);
   await page.getByRole('button', { name: '新建分支', exact: true }).click();
-  await expect(page.getByRole('heading', { name: `任务：${name}`, exact: true })).toBeVisible();
+  // 账号在这台设备上第一次建分支要先打开团队库，与新设备首次打开同一个等待上限
+  await expect(page.getByRole('heading', { name: `任务：${name}`, exact: true })).toBeVisible(firstOpenOnNewDevice);
 }
 /** 在数据 PR 分区里打开一个 PR：列表项的名称是「标题 · 状态」。 */
 export async function openPr(page: Page, name: string | RegExp) {
