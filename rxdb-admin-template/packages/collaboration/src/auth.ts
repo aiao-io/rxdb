@@ -3,6 +3,7 @@
  * 三端应用的外壳（路由守卫、顶栏）在首屏就要用到它们，从这里导入不会把团队协作的其余代码带进首屏。
  */
 export { mountAccount, type AccountMenuOptions } from './client/account-menu.js';
+export { mountLocalDataBanner, type LocalDataBannerOptions } from './client/local-data-banner.js';
 export { carriesInvitation } from './client/invitation-link.js';
 export { mountLogin, type LoginPageOptions } from './client/login-page.js';
 export {
@@ -31,15 +32,22 @@ export {
   SpaceLocations,
   closeSpaceTabs,
   decodeSpaceId,
+  deliveredSpaceRoutes,
   encodeSpaceId,
+  isLocalDataPath,
   isSpaceRoute,
+  legacyWorkbenchPath,
+  localDataPath,
   parseSpacePath,
   sameSpace,
   spaceListPath,
+  spaceMenuGroupLabels,
   spacePath,
   spaceRouteOf,
   spaceRoutes,
+  workbenchPath,
   type SpaceKey,
+  type SpaceMenuGroup,
   type SpaceRoute,
   type SpaceRouteLocation,
   type SpaceSection,
