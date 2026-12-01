@@ -287,6 +287,15 @@ export const collaborationEnglish: Record<string, string> = {
   '推送没有完成：{v0}。修改仍保留在此设备，可以再推送一次':
     'Push did not finish: {v0}. Your changes are still on this device; you can push again',
   '拉取没有完成：{v0}。可以再拉取一次': 'Pull did not finish: {v0}. You can pull again',
+  推送与拉取: 'Push and pull',
+  拉取: 'Pull',
+  推送: 'Push',
+  同步中: 'Syncing',
+  同步中心: 'Sync center',
+  '推送与拉取：待推送 {v0} 条记录，待拉取尚未检查':
+    'Push and pull: {v0} records to push; incoming versions not checked yet',
+  '推送与拉取：待推送 {v0} 条记录，待拉取 {v1} 个版本': 'Push and pull: {v0} records to push, {v1} versions to pull',
+  '{v0}。{v1}': '{v0}. {v1}',
   '自定义结果（JSON 值）': 'Custom result (JSON value)',
   生成合并候选并检查: 'Create and check merge candidate',
   最终合并候选: 'Final merge candidate',

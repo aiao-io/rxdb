@@ -13,6 +13,13 @@ export type { RenderTeamEditor, TeamEditorContext } from './client/team-editor.j
 export * from './model.js';
 // 同步工作台内核（ADMIN-US-227）：三端绑定与顶栏同步组从这里取状态与命令
 export {
+  mountSyncGroup,
+  syncGroupCollapseWidth,
+  type MobileSignal,
+  type SyncGroupOptions,
+  type SyncGroupSource
+} from './client/sync-group.js';
+export {
   syncDisabledReason,
   syncReasonCodes,
   type SyncCommand,
