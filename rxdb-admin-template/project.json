@@ -20,6 +20,22 @@
         "command": "node --test scripts/check-requirements.spec.mjs"
       }
     },
+    "ac-continuity-check": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "rxdb-admin-template",
+        "command": "node scripts/check-ac-continuity.mjs"
+      }
+    },
+    "ac-continuity-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "rxdb-admin-template",
+        "command": "node --test scripts/check-ac-continuity.spec.mjs"
+      }
+    },
     "secrets-test": {
       "executor": "nx:run-commands",
       "cache": false,
@@ -266,7 +282,15 @@
     },
     "test": {
       "executor": "nx:noop",
-      "dependsOn": ["requirements-check", "requirements-test", "secrets-test", "deploy-test", "dev-test"]
+      "dependsOn": [
+        "requirements-check",
+        "requirements-test",
+        "ac-continuity-check",
+        "ac-continuity-test",
+        "secrets-test",
+        "deploy-test",
+        "dev-test"
+      ]
     },
     "lint": {
       "executor": "nx:run-commands",
