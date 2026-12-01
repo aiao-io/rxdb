@@ -59,21 +59,8 @@ const key = name => {
   if (!value) throw new Error(`Missing fixture ${name}`);
   return value;
 };
-// 标准 CI 栈模式：e2e job 经 .github/actions/supabase 直接 `docker compose up`
-// （容器名与端口都是 compose 的默认值），没有隔离 test-env 的状态文件可读。
-// 由 ADMIN_E2E_SUPABASE_URL 显式进入：URL 由调用方给出，容器名取 compose 文件
-// 自己声明的默认值——两样都不猜（RV-036 的不兜底原则只适用于隔离流程）。
-// 空串视同未设置：GitHub 表达式没法输出「不存在的 env」，矩阵里非本项目的条目拿到的是 ''。
-const standardStack = Boolean(process.env['ADMIN_E2E_SUPABASE_URL']);
-const composeDefault = name => {
-  const value = compose.match(new RegExp(`\\$\\{${name}:-([^}]+)\\}`))?.[1];
-  if (!value) throw new Error(`Missing compose default for ${name}`);
-  return value;
-};
 const supabaseUrl = localSupabaseUrl(
-  standardStack ?
-    process.env['ADMIN_E2E_SUPABASE_URL']
-  : (await exec('bash', [path.join(root, 'docker/supabase-ci-url.sh')])).stdout.trim()
+  (await exec('bash', [path.join(root, 'docker/supabase-ci-url.sh')])).stdout.trim()
 );
 const supabaseKey = key('SUPABASE_ANON_KEY');
 const auth = createClient(supabaseUrl, key('SUPABASE_SERVICE_KEY'), {
@@ -81,8 +68,8 @@ const auth = createClient(supabaseUrl, key('SUPABASE_SERVICE_KEY'), {
 });
 const stackId =
   process.env['SUPABASE_CI_ID'] ?? createHash('sha256').update(path.resolve(root)).digest('hex').slice(0, 10);
-const stackDatabase = standardStack ? composeDefault('SUPABASE_DB_CONTAINER') : `rxdb-supabase-db-${stackId}`;
-const stackGateway = standardStack ? composeDefault('SUPABASE_KONG_CONTAINER') : `rxdb-supabase-kong-${stackId}`;
+const stackDatabase = `rxdb-supabase-db-${stackId}`;
+const stackGateway = `rxdb-supabase-kong-${stackId}`;
 const mode = process.env['ADMIN_E2E_COMMANDS'] ?? 'node';
 if (mode !== 'node' && mode !== 'edge') throw new Error(`ADMIN_E2E_COMMANDS must be node or edge, got ${mode}`);
 /** ADMIN-US-226 的验证项目（`ADMIN_E2E_VALIDATION=1`）：另开 8311 托管测试专用页（`dist/validation-page`），不进三端产物。 */

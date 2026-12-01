@@ -75,7 +75,7 @@ describe('epic-006 受信调用点登记表第 7 列：产生工作树单元', (
       row => `${row.file}·${row.symbol}`
     );
     expect(notProducing).toEqual([
-      'VersionManager.ts·switchBranch',
+      'VersionManager.ts·#switch_once',
       'HistoryManager.ts·invalidateRedoStack',
       'materialize-branch.ts·switchWithMaterialization',
       'materialize-branch.ts·applyMaterializedActions',
