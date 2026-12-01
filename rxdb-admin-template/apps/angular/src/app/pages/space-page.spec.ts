@@ -122,7 +122,9 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     const { host } = lastMount();
     expect(host.tagName).toBe('DIV');
-    expect(host).toBe((fixture.nativeElement as HTMLElement).querySelector('[data-testid="space-page"]')?.firstElementChild);
+    expect(host).toBe(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="space-page"]')?.firstElementChild
+    );
     expect(host.isConnected).toBe(true);
   });
 
@@ -213,7 +215,9 @@ describe('空间页接线（ADMIN-US-237）', () => {
     const alive = await renderPage();
 
     expect(mocks.mount).toHaveBeenCalledTimes(1);
-    expect(lastMount().host).toBe((alive.nativeElement as HTMLElement).querySelector('[data-testid="space-page"]')?.firstElementChild);
+    expect(lastMount().host).toBe(
+      (alive.nativeElement as HTMLElement).querySelector('[data-testid="space-page"]')?.firstElementChild
+    );
     expect(mocks.dispose).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,4 @@
 {
-  "measuredAt": "2026-12-01T03:14:09.142Z",
   "data": [
     {
       "name": "target-deleted-source-modified",
@@ -26,5 +25,6 @@
       "outcome": "written",
       "matches": true
     }
-  ]
+  ],
+  "measuredAt": "2026-12-01T03:14:09.142Z"
 }

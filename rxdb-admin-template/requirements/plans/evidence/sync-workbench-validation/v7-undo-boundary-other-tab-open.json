@@ -1,5 +1,4 @@
 {
-  "measuredAt": "2026-12-01T02:28:15.846Z",
   "data": {
     "withReset": {
       "prepared": {
@@ -8,11 +7,7 @@
           "085402b8-843d-4125-8c3d-ac45d6d3404c",
           "085402b8-843d-4125-8c3d-ac45d6d3404c"
         ],
-        "undoableBeforeStep": [
-          1,
-          1,
-          1
-        ],
+        "undoableBeforeStep": [1, 1, 1],
         "undoCountAfter": 0
       },
       "afterRefresh": {
@@ -38,11 +33,7 @@
           "eaff84af-af2c-4ef0-8412-89e01ff28b29",
           "eaff84af-af2c-4ef0-8412-89e01ff28b29"
         ],
-        "undoableBeforeStep": [
-          1,
-          2,
-          3
-        ],
+        "undoableBeforeStep": [1, 2, 3],
         "undoCountAfter": 0
       },
       "afterRefresh": {
@@ -63,5 +54,6 @@
     },
     "passesWithoutReopenReset": false,
     "passesWithReopenReset": true
-  }
+  },
+  "measuredAt": "2026-12-01T02:28:15.846Z"
 }

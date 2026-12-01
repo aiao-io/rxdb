@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T03:07:13.734Z",
+  "criteria": "5000 条一档里请求体不超过 4 MiB 的各组：CPU ≤ 1500 毫秒、内存 ≤ 128 MB",
   "environment": {
     "edgeRuntime": "supabase/edge-runtime:v1.74.0",
     "limits": {
@@ -8,8 +8,21 @@
       "memoryMb": 256
     }
   },
+  "generatedAt": "2026-12-01T03:07:13.734Z",
+  "mergePushed": {
+    "label": "merge-pushed(10000)",
+    "status": 546,
+    "requestBytes": 756,
+    "wallMs": 2709,
+    "cpuMs": 2016,
+    "reason": "CPUTime",
+    "memoryTotalMb": 46.4,
+    "memoryHeapMb": 40.3,
+    "steps": [546],
+    "count": 10000,
+    "merged": false
+  },
   "method": "测量专用入口在同一个请求、同一个 worker 里依次执行各步命令（每步经部署的处理函数，认证、授权与事务与线上相同）；cpuMs 为该 worker 的 cpu_time_used（含冷启动、建连与认证），memory 为关闭时的占用",
-  "criteria": "5000 条一档里请求体不超过 4 MiB 的各组：CPU ≤ 1500 毫秒、内存 ≤ 128 MB",
   "samples": [
     {
       "label": "direct-push(100, one-field)",
@@ -20,14 +33,7 @@
       "reason": "EarlyDrop",
       "memoryTotalMb": 13.5,
       "memoryHeapMb": 10.5,
-      "steps": [
-        200,
-        200,
-        200,
-        200,
-        200,
-        200
-      ],
+      "steps": [200, 200, 200, 200, 200, 200],
       "count": 100,
       "mode": "one-field",
       "uploadBytes": 23979,
@@ -43,14 +49,7 @@
       "reason": "EarlyDrop",
       "memoryTotalMb": 13.5,
       "memoryHeapMb": 10.5,
-      "steps": [
-        200,
-        200,
-        200,
-        200,
-        200,
-        200
-      ],
+      "steps": [200, 200, 200, 200, 200, 200],
       "count": 100,
       "mode": "all-fields",
       "uploadBytes": 99851,
@@ -66,14 +65,7 @@
       "reason": "EarlyDrop",
       "memoryTotalMb": 13.7,
       "memoryHeapMb": 10.7,
-      "steps": [
-        200,
-        200,
-        200,
-        200,
-        200,
-        200
-      ],
+      "steps": [200, 200, 200, 200, 200, 200],
       "count": 1000,
       "mode": "one-field",
       "uploadBytes": 235383,
@@ -89,14 +81,7 @@
       "reason": "EarlyDrop",
       "memoryTotalMb": 13.7,
       "memoryHeapMb": 10.7,
-      "steps": [
-        200,
-        200,
-        200,
-        200,
-        200,
-        200
-      ],
+      "steps": [200, 200, 200, 200, 200, 200],
       "count": 1000,
       "mode": "all-fields",
       "uploadBytes": 1053734,
@@ -112,14 +97,7 @@
       "reason": "EarlyDrop",
       "memoryTotalMb": 27,
       "memoryHeapMb": 24,
-      "steps": [
-        200,
-        200,
-        200,
-        200,
-        200,
-        200
-      ],
+      "steps": [200, 200, 200, 200, 200, 200],
       "count": 5000,
       "mode": "one-field",
       "uploadBytes": 1174939,
@@ -135,10 +113,7 @@
       "reason": "EarlyDrop",
       "memoryTotalMb": 12.7,
       "memoryHeapMb": 9.7,
-      "steps": [
-        200,
-        409
-      ],
+      "steps": [200, 409],
       "count": 5000,
       "mode": "all-fields",
       "uploadBytes": 5554838,
@@ -154,9 +129,7 @@
       "reason": "CPUTime",
       "memoryTotalMb": 43.3,
       "memoryHeapMb": 39.5,
-      "steps": [
-        546
-      ],
+      "steps": [546],
       "count": 10000,
       "mode": "one-field",
       "uploadBytes": 2375022,
@@ -172,10 +145,7 @@
       "reason": "EarlyDrop",
       "memoryTotalMb": 12.7,
       "memoryHeapMb": 9.7,
-      "steps": [
-        200,
-        409
-      ],
+      "steps": [200, 409],
       "count": 10000,
       "mode": "all-fields",
       "uploadBytes": 10282944,
@@ -183,20 +153,5 @@
       "merged": false
     }
   ],
-  "mergePushed": {
-    "label": "merge-pushed(10000)",
-    "status": 546,
-    "requestBytes": 756,
-    "wallMs": 2709,
-    "cpuMs": 2016,
-    "reason": "CPUTime",
-    "memoryTotalMb": 46.4,
-    "memoryHeapMb": 40.3,
-    "steps": [
-      546
-    ],
-    "count": 10000,
-    "merged": false
-  },
   "verdict": "fail"
 }

@@ -1,5 +1,4 @@
 {
-  "measuredAt": "2026-12-01T03:18:43.092Z",
   "data": {
     "backfillMs": 788.5,
     "records": 10000,
@@ -233,9 +232,8 @@
     "observation": {
       "reopenWithoutSearch": "ok",
       "reopenWithSearch": "ok",
-      "writtenWithoutPluginFound": [
-        "e6be5f1b-77fe-4f9f-9964-e69042bfbb61"
-      ]
+      "writtenWithoutPluginFound": ["e6be5f1b-77fe-4f9f-9964-e69042bfbb61"]
     }
-  }
+  },
+  "measuredAt": "2026-12-01T03:18:43.092Z"
 }
