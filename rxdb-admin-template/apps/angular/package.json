@@ -25,6 +25,8 @@
     "@angular/router": "22.2.4",
     "@lucide/angular": "1.77.0",
     "@rxdb-admin-template/collaboration": "workspace:*",
+    "@ui-sdk/angular": "0.1.0-beta.23",
+    "@ui-sdk/core": "0.1.0-beta.23",
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
