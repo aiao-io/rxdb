@@ -1,0 +1,2017 @@
+{
+  "measuredAt": "2026-12-01T02:43:58.680Z",
+  "data": {
+    "rounds": [
+      {
+        "saveOffset": 35,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 45,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 4,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 9,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 1,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 47,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 47,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "on-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -6,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 37,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -5,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 40,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 22,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 45,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 29,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -9,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 4,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 18,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 11,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -9,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 8,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 38,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 35,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 37,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -6,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -8,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 11,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 13,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 15,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -3,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 44,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 21,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 46,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 48,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 15,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -1,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -5,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -10,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 27,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -1,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -4,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 42,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 49,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -1,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 19,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 41,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 19,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 5,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 21,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 25,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -8,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 7,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -2,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 15,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 29,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 27,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 8,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 6,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 2,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -2,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 7,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 10,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 11,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 44,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 6,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 37,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 19,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -6,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -10,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 10,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 48,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 25,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 6,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 26,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 21,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 9,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 0,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 6,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 38,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 23,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 23,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 43,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 41,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 11,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 38,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 34,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 29,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 11,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 23,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 20,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -4,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 44,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 23,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 12,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -4,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 27,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 41,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 22,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 15,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 42,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 48,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 27,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -9,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 5,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 37,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -7,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -10,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 46,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 30,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 0,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 50,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 16,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 28,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 14,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 48,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 18,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 42,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 36,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -3,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 26,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 44,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 17,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 14,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 2,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 1,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 8,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 13,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 3,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 36,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 20,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 4,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 49,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 9,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -3,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 38,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 15,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 39,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 2,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 37,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 36,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 23,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 13,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 46,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 1,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 48,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 15,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 33,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 7,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 13,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 26,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 29,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 20,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 14,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 21,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 28,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 33,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 35,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 14,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 37,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 31,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 41,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 22,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 38,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 21,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 38,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 11,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 30,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 43,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 29,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 14,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 26,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 2,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 19,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 22,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 29,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 15,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 40,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 37,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 19,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 43,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 39,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -2,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 10,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -3,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 24,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 0,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 36,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 47,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 50,
+        "checks": 1,
+        "repaired": 2,
+        "saveLandedOnMain": true,
+        "savePhase": "switching-to-main->on-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 44,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 13,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 12,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 15,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 42,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 17,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 0,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 16,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 0,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": -3,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "before->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 30,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      },
+      {
+        "saveOffset": 50,
+        "checks": 1,
+        "repaired": 1,
+        "saveLandedOnMain": false,
+        "savePhase": "switching-to-main->switching-to-main",
+        "mainClean": true,
+        "mainHeadMatches": true
+      }
+    ],
+    "detected": 266,
+    "lost": [
+      {
+        "id": "4bb13e12-e813-4e1d-a195-717ebb012b91",
+        "expected": "保存-12",
+        "actual": "在用"
+      },
+      {
+        "id": "97ec48d9-a380-4f89-8c64-498fdce1b457",
+        "expected": "保存-38",
+        "actual": "在用"
+      },
+      {
+        "id": "8930b713-5bce-414d-ac03-828d94122553",
+        "expected": "保存-46",
+        "actual": "在用"
+      },
+      {
+        "id": "9ba4fa0a-7d96-4885-be8e-3f6fe8b600ef",
+        "expected": "保存-49",
+        "actual": "在用"
+      },
+      {
+        "id": "26492452-1310-4b8b-a697-86eb217726f6",
+        "expected": "保存-54",
+        "actual": "在用"
+      },
+      {
+        "id": "ac918d7b-e537-4e12-a428-58e080148c65",
+        "expected": "保存-65",
+        "actual": "在用"
+      },
+      {
+        "id": "52fc373d-9cc1-49b5-8843-5302b767ae11",
+        "expected": "保存-71",
+        "actual": "在用"
+      },
+      {
+        "id": "84374677-2ac5-43a1-8320-8f7c5ea90cf5",
+        "expected": "保存-73",
+        "actual": "在用"
+      },
+      {
+        "id": "c84f8555-288c-47e1-859c-d02de3dd114a",
+        "expected": "保存-74",
+        "actual": "在用"
+      },
+      {
+        "id": "9fc085f2-3be5-4d8b-948f-56be26f14480",
+        "expected": "保存-79",
+        "actual": "在用"
+      },
+      {
+        "id": "369c86d9-5f1e-403a-b633-1d6c02f935f8",
+        "expected": "保存-80",
+        "actual": "在用"
+      },
+      {
+        "id": "6f838045-dd00-42a6-bb3b-ee619d511fde",
+        "expected": "保存-82",
+        "actual": "在用"
+      },
+      {
+        "id": "32759620-cec7-46b2-a692-e6ac8c4f5e56",
+        "expected": "保存-89",
+        "actual": "在用"
+      },
+      {
+        "id": "fe7b1398-dd2c-4f45-83bd-dcd715a32596",
+        "expected": "保存-92",
+        "actual": "在用"
+      },
+      {
+        "id": "a8ac6dcb-4257-4057-9c27-b4206bb5f80d",
+        "expected": "保存-95",
+        "actual": "在用"
+      },
+      {
+        "id": "238ea7da-c3b6-4b9b-b895-8e558f16e2b1",
+        "expected": "保存-97",
+        "actual": "在用"
+      },
+      {
+        "id": "3cad715d-ef8c-4d7d-b235-046e9f76c353",
+        "expected": "保存-101",
+        "actual": "在用"
+      },
+      {
+        "id": "37274890-a774-4568-8fd3-df9e1bec3f7e",
+        "expected": "保存-108",
+        "actual": "在用"
+      },
+      {
+        "id": "99af6925-a2b4-490d-88b6-9e5ff3479bc0",
+        "expected": "保存-112",
+        "actual": "在用"
+      },
+      {
+        "id": "00a150ff-2a28-494d-93cf-afaa35f36e71",
+        "expected": "保存-114",
+        "actual": "在用"
+      },
+      {
+        "id": "8340aab9-9227-48a9-860f-12e2a60ede59",
+        "expected": "保存-121",
+        "actual": "在用"
+      },
+      {
+        "id": "c951bb7b-3379-4c5a-abdd-27de9a25b859",
+        "expected": "保存-148",
+        "actual": "在用"
+      },
+      {
+        "id": "f4b19963-e6a5-4a97-825d-c9c7c0969bc0",
+        "expected": "保存-149",
+        "actual": "在用"
+      },
+      {
+        "id": "3c7a6734-1824-4ae3-82a8-02c53305b146",
+        "expected": "保存-150",
+        "actual": "在用"
+      },
+      {
+        "id": "2ec4c7eb-0d54-4015-88ca-5546d4672dcd",
+        "expected": "保存-154",
+        "actual": "在用"
+      },
+      {
+        "id": "4da7a8cd-2045-4cc4-8acf-faa22bf25b0e",
+        "expected": "保存-155",
+        "actual": "在用"
+      },
+      {
+        "id": "ebd606e0-a4a0-43cb-9170-b0fffe16a913",
+        "expected": "保存-164",
+        "actual": "在用"
+      },
+      {
+        "id": "042ff94d-6c3e-46f8-91af-ef911b6333ec",
+        "expected": "保存-166",
+        "actual": "在用"
+      },
+      {
+        "id": "d1c478dd-06a8-4158-a1db-048eb547b728",
+        "expected": "保存-167",
+        "actual": "在用"
+      },
+      {
+        "id": "4cca0908-1184-4ab2-8850-3e1dad3144ac",
+        "expected": "保存-170",
+        "actual": "在用"
+      },
+      {
+        "id": "6722ba9e-fc8c-4dc6-8d88-a0307db1f953",
+        "expected": "保存-184",
+        "actual": "在用"
+      },
+      {
+        "id": "58edf634-6e6e-44cb-a9fa-cd2c981eecc8",
+        "expected": "保存-186",
+        "actual": "在用"
+      },
+      {
+        "id": "8e5ce661-45c7-41d6-a200-f1c9c6a4e168",
+        "expected": "保存-189",
+        "actual": "在用"
+      },
+      {
+        "id": "dced4507-7850-46ae-943f-6c6335844db4",
+        "expected": "保存-193",
+        "actual": "在用"
+      },
+      {
+        "id": "655b6dbf-8142-471d-8935-ab864d1a54a6",
+        "expected": "保存-199",
+        "actual": "在用"
+      },
+      {
+        "id": "4fadbbc1-214b-4f11-8760-705545628672",
+        "expected": "保存-200",
+        "actual": "在用"
+      }
+    ],
+    "mainEntries": 0,
+    "mainHeadMatches": true,
+    "summary": {
+      "rounds": 200,
+      "detected": 266,
+      "inFlightSavesLandedOnMain": 66,
+      "inFlightSavesOnBranch": 134,
+      "lost": 36,
+      "byPhase": {
+        "switching-to-main->on-main": {
+          "saves": 65,
+          "lost": 0
+        },
+        "switching-to-main->switching-to-main": {
+          "saves": 106,
+          "lost": 36
+        },
+        "on-main->on-main": {
+          "saves": 1,
+          "lost": 0
+        },
+        "before->switching-to-main": {
+          "saves": 28,
+          "lost": 0
+        }
+      }
+    }
+  }
+}
