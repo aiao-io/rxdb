@@ -3,10 +3,24 @@
  * 用 esbuild 打包（`scripts/build-validation-page.mjs`），只在验证项目运行时由 `scripts/browser-server.mjs` 另开端口托管。
  */
 import { runV2 } from './v2.js';
+import { v3Close, v3Open, v3Pull, v3Save, v3Setup, v3Verify } from './v3.js';
 import { runV4 } from './v4.js';
 import { v7Check, v7Hold, v7HoldRelease, v7Prepare } from './v7.js';
 
-const validation = { runV2, runV4, v7Prepare, v7Check, v7Hold, v7HoldRelease };
+const validation = {
+  runV2,
+  v3Open,
+  v3Close,
+  v3Setup,
+  v3Save,
+  v3Pull,
+  v3Verify,
+  runV4,
+  v7Prepare,
+  v7Check,
+  v7Hold,
+  v7HoldRelease
+};
 export type ValidationApi = typeof validation;
 (globalThis as unknown as { validation: ValidationApi }).validation = validation;
 document.body.dataset['ready'] = 'true';
