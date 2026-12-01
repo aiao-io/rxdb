@@ -6,3 +6,10 @@ export { openTeamDatabase, type TeamDatabase } from './client/team-database.js';
 export { grantsSession, pgliteTeamFactory, teamIdentity } from './client/team-fixture.testing.js';
 /** Node 里能跑的本地适配器（PGlite）：验证用例给本机库换用，应用不直接依赖它。 */
 export { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';
+/** 三端同名绑定的契约断言（ADMIN-US-227 AC#5）：三端的绑定单测调用它。 */
+export {
+  assertSpaceAccessBinding,
+  assertSyncWorkbenchBinding,
+  type BindingUnderTest
+} from './client/sync-workbench-contract.testing.js';
+export { resetSyncWorkbenches } from './client/sync-workbench.js';

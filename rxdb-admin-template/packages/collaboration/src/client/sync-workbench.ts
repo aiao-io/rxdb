@@ -8,8 +8,8 @@
  */
 import { roleOf, type Role } from '../roles.js';
 import { AttentionStore, type AttentionItem, type AttentionStorage } from './attention.js';
-import type { CollaborationController } from './controller.js';
-import type { AuthSession } from './session.js';
+import { CollaborationController } from './controller.js';
+import { authSession, type AuthSession } from './session.js';
 import { syncDisabledReason, type SyncCommand, type SyncDisabledReason } from './sync-reasons.js';
 import { openTeamDatabase, type TeamDatabase, type TeamDatabaseFactory, type TeamScope } from './team-database.js';
 import { tx } from './translate.js';
@@ -481,6 +481,12 @@ async function countPushable(controller: CollaborationController): Promise<numbe
 
 const workbenches = new Map<string, SyncWorkbench>();
 
+/** 命令键：三端绑定里都是普通函数，其余键是各端的响应式容器。 */
+export const syncWorkbenchCommandKeys = ['push', 'pull', 'toggleCenter'] as const;
+
+/** `useSpaceAccess()` 的命令键。 */
+export const spaceAccessCommandKeys = ['can'] as const;
+
 /**
  * 某个接口前缀上的同步工作台（单例），写法同 `authSession(base)`。
  *
@@ -501,4 +507,25 @@ export function syncWorkbench(base: string, build: () => SyncWorkbenchDependenci
 export function resetSyncWorkbenches(): void {
   for (const workbench of workbenches.values()) workbench.dispose();
   workbenches.clear();
+}
+
+/**
+ * 浏览器里的同步工作台：用全局会话、协作控制器、`localStorage` 与 `window` / `document` 组装（三端绑定与协作页共用）。
+ *
+ * @param base - 协作接口前缀
+ * @param session - 全局会话；缺省 `authSession(base)`
+ * @returns 该前缀上的工作台（单例）
+ */
+export function defaultSyncWorkbench(
+  base = '/collaboration-api',
+  session: AuthSession = authSession(base)
+): SyncWorkbench {
+  return syncWorkbench(base, () => ({
+    session,
+    createController: open => new CollaborationController(base, open, undefined, session),
+    storage: window.localStorage,
+    events: window,
+    visibility: document,
+    schedule: callback => window.requestAnimationFrame(callback)
+  }));
 }

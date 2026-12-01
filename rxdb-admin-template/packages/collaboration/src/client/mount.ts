@@ -1,7 +1,7 @@
 import type { Notice, Records, SchemaManifest } from '../model.js';
 import { adminView } from './admin-view.js';
 import { canManage, pageHeader, viewTabs, type CollaborationView, type HeaderActions } from './chrome.js';
-import { CollaborationController, type WorkspaceEntry } from './controller.js';
+import type { WorkspaceEntry } from './controller.js';
 import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState } from './elements.js';
 import { FormDrafts } from './form-drafts.js';
@@ -12,7 +12,7 @@ import { notificationsView } from './notifications-view.js';
 import { prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { authSession, type AuthSession } from './session.js';
-import { syncWorkbench } from './sync-workbench.js';
+import { defaultSyncWorkbench } from './sync-workbench.js';
 import type { TaskEntry } from './task-ledger.js';
 import { taskView, type TaskPrActions } from './task-view.js';
 import type { TeamDatabaseFactory } from './team-database.js';
@@ -84,14 +84,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   // 控制器由应用级的同步工作台内核持有（ADMIN-US-227）：初始化、联网监听与退出拦截都在内核里，页面卸载只卸界面。
   // 团队库的身份取自全局会话、主体是作用域里的用户；会话换了人时按会话失效处理（ADMIN-US-222），
   // 授权快照经全局会话的同一个客户端读（ADMIN-US-224）。
-  const workbench = syncWorkbench(apiBase, () => ({
-    session,
-    createController: open => new CollaborationController(apiBase, open, undefined, session),
-    storage: window.localStorage,
-    events: window,
-    visibility: document,
-    schedule: callback => window.requestAnimationFrame(callback)
-  }));
+  const workbench = defaultSyncWorkbench(apiBase, session);
   workbench.registerTeamDatabaseFactory(options.createTeamDatabase);
   const controller = workbench.controller();
   const formDrafts = new FormDrafts(host);
