@@ -1,0 +1,124 @@
+/**
+ * 术语表常量（ADMIN-US-228）：与契约 C07 的词汇逐行对应——每个概念一个中文词、一个英文词、若干停用的旧说法，
+ * 以及允许的固定搭配；另有分支状态与变更请求状态的固定词。停用词门禁（`messages.spec.ts`、三端 `workbench-i18n.spec.ts`
+ * 与 e2e 走查）都从这里取。
+ *
+ * @remarks
+ * 判定按「停用说法 + 允许的固定搭配」：文本里出现某个停用说法，且这一处不落在任何一个允许的固定搭配里，即为违规。
+ * 「团队」只允许出现在「团队空间」「团队分支」里；「同步」只允许出现在「同步中心」「同步中」「未同步」里。
+ */
+
+/** 一个概念。 */
+export interface GlossaryTerm {
+  /** 中文用户词 */
+  readonly zh: string;
+  /** 英文用户词 */
+  readonly en: string;
+  /** 停用的中文旧说法 */
+  readonly retiredZh: readonly string[];
+  /** 停用的英文旧说法（按词匹配，不区分大小写） */
+  readonly retiredEn: readonly string[];
+}
+
+/** C07 的词汇表。 */
+export const glossary: readonly GlossaryTerm[] = [
+  { zh: '空间', en: 'Space', retiredZh: ['团队', '工作区'], retiredEn: ['team', 'workspace'] },
+  { zh: '主干', en: 'Main', retiredZh: ['共享数据', '共享分支'], retiredEn: ['shared data', 'shared branch'] },
+  { zh: '分支', en: 'Branch', retiredZh: ['任务', '开始修改'], retiredEn: ['task'] },
+  { zh: '修改', en: 'Changes', retiredZh: ['已保存未提交', '已提交未同步', '草稿'], retiredEn: ['draft'] },
+  { zh: '版本', en: 'Version', retiredZh: ['提交'], retiredEn: ['commit'] },
+  { zh: '推送', en: 'Push', retiredZh: ['同步'], retiredEn: ['sync'] },
+  { zh: '拉取', en: 'Pull', retiredZh: ['拉取远端版本', '刷新团队状态'], retiredEn: [] },
+  { zh: '送审', en: 'Submit for review', retiredZh: ['创建 PR', '请求审核'], retiredEn: [] },
+  { zh: '变更请求', en: 'Change request', retiredZh: ['PR'], retiredEn: ['pull request', 'PR'] },
+  { zh: '合并预览', en: 'Merge preview', retiredZh: ['候选'], retiredEn: ['candidate'] },
+  { zh: '退回修改', en: 'Send back', retiredZh: ['要求修改'], retiredEn: ['request changes'] },
+  {
+    zh: '主干保护',
+    en: 'Branch protection for main',
+    retiredZh: ['审批策略', '免审批'],
+    retiredEn: ['approval policy']
+  },
+  { zh: '合并权', en: 'Merge permission', retiredZh: ['发布权', '合并到共享数据', '编辑与提交'], retiredEn: [] },
+  { zh: '需要处理', en: 'Needs attention', retiredZh: ['待确认请求'], retiredEn: [] }
+];
+
+/** 允许的固定搭配：停用说法落在这些词里不算违规。 */
+export const allowedPhrasesZh: readonly string[] = ['团队空间', '团队分支', '同步中心', '同步中', '未同步'];
+
+/** 英文的允许搭配。 */
+export const allowedPhrasesEn: readonly string[] = [
+  'team space',
+  'team branch',
+  'sync center',
+  'syncing',
+  'not synced'
+];
+
+/** 分支状态的六个固定词（C09）：「仅在此设备」只作分支状态，不修饰修改。 */
+export const branchStateWords: readonly string[] = ['仅在此设备', '已推送', '审核中', '已合并', '已接替', '已归档'];
+
+/** 变更请求状态的四个固定词（C07）。 */
+export const changeRequestStateWords: readonly string[] = ['未送审', '审核中', '已关闭', '已合并'];
+
+/** 一处违规：哪个停用说法，在文本的哪个位置。 */
+export interface RetiredTermHit {
+  readonly retired: string;
+  readonly index: number;
+}
+
+/**
+ * 找出中文文本里的停用说法（去掉落在允许搭配里的那些）。
+ *
+ * @param text - 文本
+ * @returns 每一处违规
+ */
+export function retiredTermsZh(text: string): RetiredTermHit[] {
+  const allowed = coveredRanges(text, allowedPhrasesZh);
+  return glossary.flatMap(term =>
+    term.retiredZh.flatMap(retired =>
+      occurrences(text, retired)
+        .filter(index => !covered(allowed, index, retired.length))
+        .map(index => ({ retired, index }))
+    )
+  );
+}
+
+/**
+ * 找出英文文本里的停用说法（按词边界、不区分大小写，去掉落在允许搭配里的那些）。
+ *
+ * @param text - 文本
+ * @returns 每一处违规
+ */
+export function retiredTermsEn(text: string): RetiredTermHit[] {
+  const lower = text.toLowerCase();
+  const allowed = coveredRanges(lower, allowedPhrasesEn);
+  return glossary.flatMap(term =>
+    term.retiredEn.flatMap(retired => {
+      const pattern = new RegExp(`\\b${escape(retired.toLowerCase())}s?\\b`, 'g');
+      return [...lower.matchAll(pattern)]
+        .filter(match => !covered(allowed, match.index, match[0].length))
+        .map(match => ({ retired, index: match.index }));
+    })
+  );
+}
+
+function occurrences(text: string, needle: string): number[] {
+  const found: number[] = [];
+  for (let index = text.indexOf(needle); index !== -1; index = text.indexOf(needle, index + 1)) found.push(index);
+  return found;
+}
+
+function coveredRanges(text: string, phrases: readonly string[]): [number, number][] {
+  return phrases.flatMap(phrase =>
+    occurrences(text, phrase).map(index => [index, index + phrase.length] as [number, number])
+  );
+}
+
+function covered(ranges: readonly [number, number][], index: number, length: number): boolean {
+  return ranges.some(([start, end]) => index >= start && index + length <= end);
+}
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}

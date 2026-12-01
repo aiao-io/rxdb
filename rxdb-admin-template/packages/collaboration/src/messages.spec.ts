@@ -2,7 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { retiredTermsEn, retiredTermsZh } from './glossary.js';
 import { collaborationEnglish, collaborationEnMessages, collaborationZhMessages } from './messages.js';
+import { retiredTermExemptions } from './retired-term-exemptions.js';
 
 const sourceRoot = fileURLToPath(new URL('.', import.meta.url));
 const han = /\p{Script=Han}/u;
@@ -66,17 +68,20 @@ function findProblems(file: string, source: string, catalog: Record<string, stri
   return problems;
 }
 
-/** 扫描 src 下所有非测试源文件（`*.spec.ts` 与测试支撑文件 `*.testing.ts` 都不是界面源码）；英文目录本身与类型声明不在其内。 */
+/** 扫描 src 下所有非测试源文件（`*.spec.ts` 与测试支撑文件 `*.testing.ts` 都不是界面源码）；英文目录、术语表与豁免清单、类型声明不在其内。 */
 function scanSources(catalog: Record<string, string>): string[] {
-  return readdirSync(sourceRoot, { recursive: true, encoding: 'utf8' })
-    .map(path => path.replaceAll('\\', '/'))
-    .filter(
-      path =>
-        path.endsWith('.ts') && !path.endsWith('.d.ts') && !path.endsWith('.spec.ts') && !path.endsWith('.testing.ts')
-    )
-    .filter(path => path !== 'messages.ts')
-    .sort()
-    .flatMap(path => findProblems(path, readFileSync(`${sourceRoot}${path}`, 'utf8'), catalog));
+  return (
+    readdirSync(sourceRoot, { recursive: true, encoding: 'utf8' })
+      .map(path => path.replaceAll('\\', '/'))
+      .filter(
+        path =>
+          path.endsWith('.ts') && !path.endsWith('.d.ts') && !path.endsWith('.spec.ts') && !path.endsWith('.testing.ts')
+      )
+      // 目录本身、术语表与它的豁免清单是数据，不是界面文案
+      .filter(path => !['messages.ts', 'glossary.ts', 'retired-term-exemptions.ts'].includes(path))
+      .sort()
+      .flatMap(path => findProblems(path, readFileSync(`${sourceRoot}${path}`, 'utf8'), catalog))
+  );
 }
 
 describe('协作界面词条门禁', () => {
@@ -140,5 +145,32 @@ describe('英文目录一致性', () => {
       .filter(([zh, en]) => !en.trim() || placeholders(zh).join() !== placeholders(en).join())
       .map(([zh]) => zh);
     expect(mismatched).toEqual([]);
+  });
+});
+
+/** 目录里含停用说法的词条（中文键或英文值），不看豁免。 */
+function retiredEntries(catalog: Record<string, string>): string[] {
+  return Object.entries(catalog)
+    .filter(([zh, en]) => retiredTermsZh(zh).length > 0 || retiredTermsEn(en).length > 0)
+    .map(([zh]) => zh);
+}
+
+describe('停用词门禁（ADMIN-US-228）', () => {
+  it('目录里的词条都不含停用说法，豁免清单里登记的除外', () => {
+    const offenders = retiredEntries(collaborationEnglish).filter(key => !Object.hasOwn(retiredTermExemptions, key));
+    expect(offenders).toEqual([]);
+  });
+
+  it('豁免清单不留陈旧行：每条都还在目录里、仍含停用说法，并写明由哪条故事替换', () => {
+    const violating = new Set(retiredEntries(collaborationEnglish));
+    const stale = Object.keys(retiredTermExemptions).filter(key => !violating.has(key));
+    expect(stale).toEqual([]);
+    expect(Object.values(retiredTermExemptions).every(reason => /ADMIN-US-\d{3}/.test(reason))).toBe(true);
+  });
+
+  it('向目录加回一条含停用说法的词条，门禁变红', () => {
+    const tainted = { ...collaborationEnglish, 新建任务并同步: 'Create a task and sync' };
+    const offenders = retiredEntries(tainted).filter(key => !Object.hasOwn(retiredTermExemptions, key));
+    expect(offenders).toEqual(['新建任务并同步']);
   });
 });
