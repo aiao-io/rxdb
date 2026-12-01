@@ -31,6 +31,9 @@ afterEach(cleanup);
 it('另开资产分类标准弹窗，取消不选中，保存后回填新记录 ID', async () => {
   const select = vi.fn();
   render(<AssetCategoryCreate select={select} />);
+  const button = screen.getByRole('button', { name: '新建分类' });
+  expect(button.textContent?.trim()).toBe('');
+  expect(button.querySelector('svg')).not.toBeNull();
   expect(agent.snapshot().some(entry => entry.label === '新建分类')).toBe(true);
   await act(async () => {
     const result = await agent.act({ steps: [{ ref: '新建分类', action: 'press' }] });

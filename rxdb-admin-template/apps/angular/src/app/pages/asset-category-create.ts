@@ -4,16 +4,24 @@ import { buildFormFields } from '@aiao/rxdb-model';
 import { openEntityCreateDialog } from '@aiao/rxdb-model-angular';
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, inject, input } from '@angular/core';
+import { LucidePlus } from '@lucide/angular';
 import { Button } from '@ui-sdk/angular/button';
 import { AssetCategory } from '../entities/asset-entities';
 
 @Component({
   selector: 'app-asset-category-create',
   host: { class: 'shrink-0' },
-  imports: [Button],
+  imports: [Button, LucidePlus],
   template: `
-    <button class="btn btn-outline shrink-0 whitespace-nowrap" (action)="open()" uiButton>
-      {{ t('asset.category.create') }}
+    @let label = t('asset.category.create');
+    <button
+      class="btn btn-outline btn-square shrink-0"
+      [attr.aria-label]="label"
+      [title]="label"
+      (action)="open()"
+      uiButton
+    >
+      <svg [size]="16" aria-hidden="true" lucidePlus></svg>
     </button>
   `
 })

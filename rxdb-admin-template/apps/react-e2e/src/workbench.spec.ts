@@ -256,6 +256,8 @@ test.describe('模型驱动数据工作台', () => {
     const assetName = await fillField(page, '名称', '实验室打印机');
     const category = page.getByRole('group', { name: /^分类(?:\s*\*)?$/ });
     const create = category.getByRole('button', { name: '新建分类', exact: true });
+    await expect(create).toHaveText('');
+    await expect(create.locator('svg')).toBeVisible();
     const address = page.url();
     const sameRow = () =>
       category.evaluate(field => {

@@ -3,6 +3,7 @@ import { useI18n } from '@aiao/rxdb-i18n-react';
 import { buildFormFields } from '@aiao/rxdb-model';
 import { EntityCreateDialog } from '@aiao/rxdb-model-react';
 import { Button } from '@ui-sdk/react/button';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { AssetCategory } from '../entities/asset-entities';
 
@@ -12,11 +13,17 @@ const formFields = buildFormFields(metadata, 'create');
 export function AssetCategoryCreate({ select }: { select: (id: string) => void }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const label = t('asset.category.create');
 
   return (
     <>
-      <Button className='btn btn-outline shrink-0 whitespace-nowrap' onClick={() => setOpen(true)}>
-        {t('asset.category.create')}
+      <Button
+        aria-label={label}
+        className='btn btn-outline btn-square shrink-0'
+        onClick={() => setOpen(true)}
+        title={label}
+      >
+        <Plus aria-hidden='true' size={16} />
       </Button>
       {open && (
         <EntityCreateDialog
