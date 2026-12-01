@@ -14,7 +14,7 @@ owner: jimmy
 
 ## 为什么单列一个 Epic
 
-- [epic-015](epic-015-identity-scoped-sync.md) 的写入模式目标「实体声明只读、直写或仅经 PR」里，仅经 PR **尚无故事认领**；同一个 epic 的非目标又排除了「改写 Admin 现有的 PR 协作链路」。把 Admin 的链路做成可复用能力是另一件事，单列。
+- [epic-015](epic-015-identity-scoped-sync.md) 的写入模式目标「实体声明只读、直写或仅经 PR」里，仅经 PR **尚无故事认领**；同一个 epic 把 Admin 协作链路的演进留给 Admin 自己（Admin D-14）。把这条链路做成可复用能力是另一件事，单列。
 - [epic-014](epic-014-commit-graph-remote-exchange.md) 只交付了本地一半（导入远端提交、回写式 discard / restore），非目标写明推送协议与服务端由使用方负责（Admin 见其协作包），三方字段级合并「平台需要时另立故事」。
 - 今天仓库里唯一的实现在 Admin 协作包（`private: true`）：纯 TypeScript 领域引擎、`admin_private` 下的表、RLS 只读投影、Edge Function 与 Node 两个命令入口；规则在 Admin [协作契约](../../rxdb-admin-template/requirements/collaboration-contract.md) C01～C06 里逐条验收过。
 
@@ -26,9 +26,9 @@ owner: jimmy
 
 - **日志同步不替代提交图。** 日志同步按行传最终状态，不保留提交 ID、父链与原作者，也表达不了「只有合并能改共享数据」；同一份团队数据不同时走日志同步与提交交换（epic-015 非目标）。
 - **服务端权威。** 共享数据、共享头与合并审计只在服务端事务里写；本地判定只是快速失败。
-- **规则以 Admin 协作契约为准。** C02 保存与提交、C03 双设备分叉、C04 最终合并候选、C05 审核聚合、C06 共享数据唯一写入口是验收依据；平台化不放宽其中任何一条。
-- **先有平台、后迁 Admin。** 本 Epic 的故事交付之前，Admin 协作包保持现状；迁移由 Admin 另立故事。
-- **以上两条待修订。** Admin 已定案 D-14「单一数据通道」（`rxdb-admin-template/requirements/decisions.md`）：协作私有包按新蓝图演进，不再等本 Epic；契约「下一版规则」按 D-15、D-16、D-19、D-20 修订 C02、C03、C05，随对应故事交付生效。D-14 提请改写本节对 C02～C06 的引用与「先有平台、后迁 Admin」，由 ADMIN-US-226 在根需求改写，产品负责人与平台负责人签字后生效，签字前这两条仍是平台侧依据。
+- **规则以 Admin 协作契约的现行版本与下一版规则为准。** 现行版本 C01～C06 是 Admin 已交付的行为；[下一版规则](../../rxdb-admin-template/requirements/collaboration-contract.md#下一版规则)修订 C01～C06（C02、C03、C05 按 Admin D-15、D-16、D-19、D-20）并新增 C07～C11，随 Admin 对应故事交付生效。平台故事按验收时契约的生效版本取规则；审核绑定合并预览、审核聚合与共享数据唯一写入口（C04～C06）不被便捷入口放宽（Admin D-19）。[ADMIN-US-264](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md) 的「保留已有批准」是按空间显式开启、默认关闭的选项（D-19），平台化时同样只作选项、不作默认。
+- **Admin 不等平台。** Admin 定案单一数据通道（[Admin 决策](../../rxdb-admin-template/requirements/decisions.md#d-14单一数据通道) D-14）：全产品数据只走提交交换 + 服务端权威合并，协作私有包按同步工作台重做蓝图继续演进；本 Epic 的故事不是 Admin 的前置，平台交付后迁不迁、怎么迁由 Admin 另立故事评估。
+- **迁移成本随 Admin 下一版规则增长。** 平台化今天要承接的是 C01～C06；Admin 下一版规则落地后，迁移面还包括 C07～C11（同步词汇与计量、空间与角色、分支生命周期与可见性、主干保护与直接推送、工作树），以及接替（D-20）、合并预览惰性重算与批准的阶段归入（D-19）、自助建空间的定义者函数（D-21）与个人空间。这些先落在 Admin 私有协作包里，每多交付一条，迁到平台的工作量只增不减；协作包提交通道的字段类型限制也随之带入（Admin 由 ADMIN-US-246 在启动期报出）。三条平台故事（US-321、US-322、US-239）不因此改变范围，迁移面在解锁时按当时的契约生效版本重新评审。
 
 ## 目标
 

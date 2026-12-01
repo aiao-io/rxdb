@@ -5,7 +5,7 @@ status: Backlog
 priority: Low
 epic: epic-015-identity-scoped-sync
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-01
 tags: [framework, angular, react, vue, identity]
 ---
 
@@ -25,6 +25,16 @@ tags: [framework, angular, react, vue, identity]
 
 - 三端绑定里注入的 RxDB 实例在应用的生命周期内固定：Angular 的 `provideRxDB()` 只解析一次（[`rxdb.provider.ts`](../../../packages/rxdb-angular/src/rxdb.provider.ts)），Vue 的 `provide` 同样固定；React 的 `RxDBProvider` 可以由应用换 `key` 重挂。
 - 应用里拿到实例的地方都在构造时取一次：dev-rxdb-supabase 有 14 个文件这样用，仓储、活查询与订阅都绑在那一个实例上。
+
+## Admin 场景的验证：在路由子树里换绑
+
+Admin [ADMIN-US-226](../../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V1（平台缺口 15）验证了三端在**路由子树**里覆盖注入的实例，结论是通过、三端一致，平台缺口 15 只在这里登记证据：
+
+- 三端各在本机库与两个空间库之间往返 20 次，列表、详情对话框、关联选择器与保存都读写该路由对应的库，另两个库不变；切走后旧空间库已 `destroy()`（再连接即被拒）；每次进入都克隆出一套新的实体类，不报重复注册。
+- 做法不改三端绑定：React 嵌套 `RxDBProvider`，Angular 在组件级 providers 里重新提供 `RxDB` 与 `Dialog`，Vue 由以空间为 key 的包裹组件调 `provideRxDB()`。
+- 对本故事的意义：子树级换绑今天就能做，Admin 的 ADMIN-US-237、ADMIN-US-238 按原设计交付，不受本故事阻塞。本故事要的「应用根注入的实例不整页刷新地换成另一个身份的库」（含构造时取一次实例的服务）不在 V1 覆盖之内，仍按下方解锁条件留在立项池。
+
+复验：三端各一份同名组件用例，`pnpm nx run rxdb-admin-template-<端>:test`（文件 `apps/<端>/src/app/validation/space-rebind.validation.spec.*`）；数据与结论见 Admin 的[阶段 0 验证记录](../../../rxdb-admin-template/requirements/plans/sync-workbench-validation-verification.md)。
 
 ## 解锁条件
 

@@ -52,14 +52,14 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 ### 范围边界
 
 - **不做分支远程删除保护。** 平台和产品都没有远程删除分支的功能，有了再谈。
-- **Admin 现有协作链路不动。** 团队共享数据保持 `SyncType.None` + 提交交换 + 仅经 PR 合并（admin-template 分支 `rxdb-admin-template/requirements/decisions.md` 的 D-06、协作契约 C06）。Admin 连接层（会话、身份、授权快照）改走本 Epic 的平台能力；把仅经 PR 的链路做成可复用能力登记在 [epic-017](epic-017-pr-only-team-data.md)，不在本 Epic。本条待修订：Admin 已定案 D-14「单一数据通道」（`rxdb-admin-template/requirements/decisions.md`），协作私有包按新蓝图演进，并提请改写本条与非目标「改写 Admin 现有的 PR 协作链路」；由 ADMIN-US-226 在根需求改写，产品负责人与平台负责人签字后生效，签字前本条仍是平台侧依据。
+- **Admin 的数据只走提交交换，协作链路由 Admin 自己演进。** Admin 定案单一数据通道（[Admin 决策](../../rxdb-admin-template/requirements/decisions.md#d-14单一数据通道) D-14）：全产品数据只走提交交换 + 服务端权威合并，不部署日志同步与 RLS 直写，个人空间同样走这条通道；团队数据的实体保持 `SyncType.None`，共享数据仍只经合并改变（Admin 协作契约 C06）。协作私有包按 Admin 的同步工作台重做蓝图演进，不等平台。Admin 连接层（会话、身份、授权快照）走本 Epic 的平台能力；把提交交换与仅经 PR 的链路做成可复用能力登记在 [epic-017](epic-017-pr-only-team-data.md)，不在本 Epic。
 
 ## 目标
 
 - [ ] 两用户、两租户的公共包契约测试：同一远端、一个直写实体，覆盖首次同步、成员关系变化而业务行未写、换号时在途的拉取与推送、离线待推与重连，以服务端按该身份的查询结果作对照（只读部分由 [US-033](../stories/core/US-033-identity-scoped-read-sync.md) 认领，写入待后续故事）
 - [ ] 实体声明隔离范围：元数据声明租户键或作用域；声明了隔离而后端不具备按身份读取时，连接即报错，不降级为普通 `Filter`（写入作用域的声明，以及远端缺授权函数时连接即报错，由 [US-029](../stories/core/US-029-rbac-owner-role-permission.md) 认领；读取隔离的声明**尚无故事认领**）
 - [ ] 失权移除：授权代次变化时锁住旧投影，按当前身份重建后原子替换，中途再次变权就废弃本轮；待推变更与可读投影分开保留，重新授权前不重放（**尚无故事认领**）
-- [ ] 本机数据按账号隔离：库名使用不含 PII 的不透明键，打开后校验库内记录的作用域与当前会话一致；切换账号时多标签页广播锁定代次，迟到的回调按会话代次丢弃；提供「从此设备移除此账户数据」（库名、打开时与同步前的身份校验、换身份时在途响应的丢弃由 [US-035](../stories/core/US-035-identity-bound-local-database.md) 认领；多标签页的身份变化广播与按代次丢弃迟到回调由 [US-237](../stories/adapter/US-237-supabase-session-layer.md) 认领；「从此设备移除此账户数据」**尚无故事认领**；恢复归档时按身份核对、别的身份的备份恢复不进来由 [US-040](../stories/core/US-040-restore-identity-binding.md) 认领；Admin 本机工作台库的按账号隔离由 ADMIN-US-222 承接）
+- [ ] 本机数据按账号隔离：库名使用不含 PII 的不透明键，打开后校验库内记录的作用域与当前会话一致；切换账号时多标签页广播锁定代次，迟到的回调按会话代次丢弃；提供「从此设备移除此账户数据」（库名、打开时与同步前的身份校验、换身份时在途响应的丢弃由 [US-035](../stories/core/US-035-identity-bound-local-database.md) 认领；多标签页的身份变化广播与按代次丢弃迟到回调由 [US-237](../stories/adapter/US-237-supabase-session-layer.md) 认领；「从此设备移除此账户数据」（含 Admin 本机工作台库的移除）由 [US-042](../stories/core/US-042-remove-account-data-from-device.md) 认领，按库读取占用与不建库判断存在由 [US-242](../stories/adapter/US-242-per-database-storage-usage.md)、[US-243](../stories/adapter/US-243-local-database-exists-without-creating.md) 认领；恢复归档时按身份核对、别的身份的备份恢复不进来由 [US-040](../stories/core/US-040-restore-identity-binding.md) 认领；Admin 本机工作台库的按账号隔离由 ADMIN-US-222 承接）
 - [ ] 区内细分的权限：同一个区里成员可读的列不同时，正文按当前身份从业务表读（由 [US-033](../stories/core/US-033-identity-scoped-read-sync.md) 认领）；同一个区里可读的行不同时，分区日志会让成员看到自己读不到的行的 id 与变更时间，要先评估这层元数据（**尚无故事认领**）
 - [ ] 规则之外的公开数据：立项目标是没登录的用户能看到全部公开数据，而分区同步只落地规则选中的行；同一个实体的同步类型互斥，不能同时走 QueryCache 在线浏览其余公开行（另声明一个只读浏览实体的做法由 [US-036](../stories/core/US-036-browse-public-data-outside-sync-rule.md) 认领；一个实体既同步又在线浏览**尚无故事认领**）
 - [ ] 写入模式：实体声明只读、直写或仅经 PR；直接 REST、RxDB 推送、离线重放与服务端命令执行同一模式（直写模式下分区实体的本地写入、撤销/重做与推送由 [US-034](../stories/core/US-034-bucketed-entity-local-writes.md) 认领；按成员权限的只读即员工，服务端与演示由 [US-234](../stories/adapter/US-234-supabase-tenant-member-permissions.md) 认领，本地判定与界面由 [US-029](../stories/core/US-029-rbac-owner-role-permission.md) 认领，整库属于一个作用域时的判定与界面由 [US-039](../stories/core/US-039-instance-access-scope.md) 认领；仅经 PR 登记在 [epic-017](epic-017-pr-only-team-data.md)，价值待证）
@@ -86,6 +86,9 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 - [US-040 恢复归档时核对身份绑定：别的身份的备份恢复不进当前身份的库，没有绑定的旧备份照常恢复](../stories/core/US-040-restore-identity-binding.md) (High)
 - [US-041 授权快照的取得时间不借用 updatedAt：刷新改写那一行之后读回的仍是取得时间，交错的刷新按开始的先后定胜负](../stories/core/US-041-grant-snapshot-taken-time.md) (Low) — 立项池，实现前先定做法
 - [US-240 换号不整页刷新：三端绑定支持把注入的 RxDB 实例换成另一个身份的库](../stories/framework/US-240-swap-rxdb-instance-on-identity-change.md) (Low) — 立项池，价值待证
+- [US-042 从此设备移除此账户数据：dropStorage 登记为受支持的移除入口，按身份移除本机的全部库](../stories/core/US-042-remove-account-data-from-device.md) (Medium) — 开工前冻结待冻结决策 2 的前三项
+- [US-242 按库读取本机存储占用：「此设备上的数据」能列出每个库各占多少](../stories/adapter/US-242-per-database-storage-usage.md) (Low)
+- [US-243 不建库判断本机库是否存在、有无内容](../stories/adapter/US-243-local-database-exists-without-creating.md) (Low)
 
 前置的访问底线 [US-225](../stories/adapter/US-225-supabase-sync-protocol-access-baseline.md) 归 epic-004。
 
@@ -123,7 +126,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 ## 待冻结的决策
 
 1. 首批纳入的实体，以及每个实体的 `sync.type` 与写入模式；不默认所有表都适合双向同步或整行缓存。不阻塞 US-033，它用专门的测试夹具实体验收；**阻塞第一个产品实体的接入与三端验收**。
-2. 锁定后保留的本机数据保留多久、无待发送内容时的自动清理条件、共享设备是否退出即清理、备份导出规则。不阻塞 US-033 与 US-035，随「从此设备移除此账户数据」的故事定。
+2. 锁定后保留的本机数据保留多久、无待发送内容时的自动清理条件、共享设备是否退出即清理、备份导出规则。不阻塞 US-033 与 US-035；前三项随 [US-042](../stories/core/US-042-remove-account-data-from-device.md)（从此设备移除此账户数据）定，在它开工前冻结，备份导出规则另随 US-217 / US-040 一线定。Admin 的做法作为输入：不自动清理，保留到用户在「此设备上的数据」手动移除（[ADMIN-US-234](../../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-234-device-only-content-protection.md)）。
 3. 重新对账的代价上限：加入一个区或实体规则被改写时，要按「区 × 实体」重拉快照并对账；数据量到多少时改为分批或后台进行。用试点实体的首次同步字节数、重连耗时与每轮扫描行数来定。**阻塞 US-033 阶段 B 的关闭**；起点数据见 [US-033 的试验记录](../stories/core/US-033-bucket-log-spike.md)的量级表。
 4. 授权代次从哪里来：成员关系表的版本号、令牌声明，还是服务端接口。US-033 用不到它，每轮同步取一次能读的区、与本地比较即可；**阻塞「失权移除」与写入故事**。
 
@@ -131,7 +134,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 
 - 分支远程删除保护。
 - GitHub 式 read / write / maintain / admin 四级角色。
-- 改写 Admin 现有的 PR 协作链路，或对同一份团队数据再开日志同步双写（前半句待按 Admin D-14 修订，见范围边界「Admin 现有协作链路不动」）。
+- 对同一份团队数据同时走日志同步与提交交换（双通道）。Admin 协作链路怎么演进由 Admin 自己的需求管理（D-14），不在本 Epic 范围内，见范围边界「Admin 的数据只走提交交换」。
 - 由实体配置自动生成 RLS 策略；任意 SQL RLS 也不能反推成前端 ACL。
 - CRDT 与自动合并：同步冲突按 git 方式由用户裁决（见 [livestore-research](../livestore-research.md) 结论表）。
 - 在浏览器使用 `service_role` 或其他绕过 RLS 的凭据。

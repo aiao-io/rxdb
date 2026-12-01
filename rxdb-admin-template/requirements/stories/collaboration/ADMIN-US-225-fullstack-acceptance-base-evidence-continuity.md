@@ -64,7 +64,7 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据（2026-12-01，本地一次性栈；复验 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -c edge`；运行摘要在 [plans/evidence/fullstack-acceptance-base-2026-12-01/](../../plans/evidence/fullstack-acceptance-base-2026-12-01/full-node-run.txt)）：
+验收证据（本地一次性栈；复验 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e` 与 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -c edge`；运行摘要在 [plans/evidence/fullstack-acceptance-base/](../../plans/evidence/fullstack-acceptance-base/full-node-run.txt)）：
 
 - AC#1：完整入口一轮 72 项全部通过（协作用例 60 项、外壳用例 12 项），三端比对一致，栈上只有产品迁移（`full-node-run.txt`）；`e2e/shell/acceptance-base.spec.ts`「角色夹具：五个角色账号在两个空间都是有效成员…」三端通过，夹具 `/__roles?extra=2` 的五个账号在两个空间的权限等于 `scripts/dev/accounts.mjs` 的角色预设，审批阶段分别为 1 与 0，七个账号都在登录页用验证码登录，追加的两个账号登录后是空团队列表。故意失败的一次（临时用例，验证后删除）以退出码 1 结束、留下 trace 与截图，栈容器为 0（`ac1-deliberate-failure-run.txt`）；栈以 `down -v` 整栈删除，测试账号与空间数据随之清除。
 - AC#2：本地开发栈上 `node scripts/dev/prepare.mjs` 运行两次，中间管理员经命令在直接推送空间把只读成员改为 read + comment、加回一个审核阶段；第二次退出码 0，账号、成员与空间不增，改动保持（`ac2-seed-run1.log`、`ac2-seed-run2.log`、`ac2-state-after-change.txt` 与 `ac2-state-after-run2.txt` 逐行相同）。单测 `scripts/dev/accounts.spec.mjs`（五个角色预设与合并者）、`prepare.spec.mjs`（两个空间、`stale` 视为已处理、其他错误照常报出）、`dashboard.spec.mjs`（开发导航的空间表）。说明：本机这套开发栈已有发布预演团队与四个账号，第一次运行新增了合并者与直接推送空间，验证完把那两项手工改动改回种子的取值。

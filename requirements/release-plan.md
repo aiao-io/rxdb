@@ -5,7 +5,7 @@
 ## 现在的处境（一屏）
 
 - 发布由 owner 手工执行，发布时间由 owner 决定；没有自动发布 workflow。
-- 已发布基线为 `v0.0.28`（`23d8a098`），系统 schema 为 **7**；当前源码 schema 为 **8**，codec 均为 **1**。
+- 已发布基线为 `v0.0.28`（`23d8a098`），系统 schema 为 **7**；当前源码 schema 为 **8**，codec 均为 **1**（源码常量已是 9，与本文不一致，待平台负责人改正，见[开项](#开项系统-schema-版本号与源码常量不一致)）。
 - 下一次发布必须是 **schema 7→8 的迁移发布**，桥接锚点为 `v0.0.28`。版本号与旧 bundle 隔离策略在发布前定案。
 - `migration-release.json` 保留已发布 `0.0.28` 的原始声明（`normal`、升级位 false）；产物的 3→7 升级已在 CHANGELOG 追认。历史清单不追改为下一次发布。
 - 当前清单检查通过只说明历史声明可读取，不说明下一次迁移发布已就绪。开发、测试、合入不受发布时点阻塞。
@@ -22,6 +22,25 @@
 | Angular peer 范围             | 7 个 Angular 包的 `@angular/*` peer 为精确版本；下次统一发版前决定兼容范围，不能把工作区版本相同当消费兼容 |
 
 旧产物无法靠修改源码修复。不要重打历史 tag，也不要把“新版本覆盖”写成原坏版本已经修复。
+
+## 开项：系统 schema 版本号与源码常量不一致
+
+源码常量 `RXDB_SYSTEM_SCHEMA_VERSION`（`packages/rxdb/src/system/migration.ts`）为 **9**：9 号水位给 `RxDBSync` 补可空列 `remoteBackendId`，
+记下游标所属的远端身份；该常量的 TSDoc 写明 8 尚未发布也照样抬号。下表各处仍写「源码 8」「7→8」，与常量不一致。
+Admin [ADMIN-US-226](../rxdb-admin-template/requirements/stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md) 立项时登记，**由平台负责人改正**：
+下一次迁移发布的跨度、`release.systemSchemaUpgrade` 的注记与发布说明按常量重写，各处一并改。
+
+| 位置                                                                                                                                                                                  | 现写                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| 本文「现在的处境」第 2、3 条，「③ 已知影响」，「下一次发布：迁移发布（schema 7→8）」标题与 `release.systemSchemaUpgrade` 一行，「门禁 tag 钩子的状态」，「迁移发布的关闭条件」第 4 行 | 源码 8、7→8          |
+| [US-314](stories/collaboration/US-314-writable-worktrees.md) 技术笔记「当前存储与分支合同」第 1 条与实现文件                                                                          | 系统 schema 8、7 → 8 |
+| [US-303](stories/collaboration/US-303-bigint-binary-change-codec.md) 开头的提示                                                                                                       | 源码 8、7 → 8        |
+| [roadmap](roadmap.md) 排期约束 5                                                                                                                                                      | 已发布 7、源码 8     |
+| [epic-006](epics/epic-006-working-tree-commits.md)「依赖顺序」第 1 步                                                                                                                 | 源码已到 8、7 → 8    |
+| `website/docs/plugins/rxdb-plugin-working-tree/README.md`（检出位不保证降级）、`website/docs/migration/v1.md`                                                                         | 系统 schema 8、7 → 8 |
+
+改「下一次发布」一节的标题时，US-314 与 US-303 里指向 `#下一次发布迁移发布schema-78` 的锚点随同改。
+复验：`grep -n "export const RXDB_SYSTEM_SCHEMA_VERSION" packages/rxdb/src/system/migration.ts`；已发布基线用 `git show v0.0.28:packages/rxdb/src/system/migration.ts` 核对为 7。
 
 ## 开项：迁移发布须承接的发布说明
 
