@@ -33,7 +33,7 @@ function sidebarKeys(page: Page) {
     .evaluateAll(nodes =>
       nodes
         .map(node => (node as HTMLElement).dataset['testid']!)
-        .filter(id => /^space-(workspace|changes|history|notifications|members)$/.test(id))
+        .filter(id => /^space-(changes|history|notifications|members)$/.test(id))
     );
 }
 
@@ -62,7 +62,7 @@ test('切换器：列出本机数据与我加入的空间及角色，当前一�
   await page.keyboard.press('Tab');
   await expect(spaces.first()).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/s\/[^/]+\/workspace$/);
+  await expect(page).toHaveURL(/\/s\/[^/]+\/entities\//);
   await expect(toggle(page)).not.toHaveText('本机数据（未同步）', firstOpenOnNewDevice);
   const current = (await toggle(page).textContent())!;
   expect([fixture.spaces.review.name, fixture.spaces.direct.name]).toContain(current);
@@ -88,8 +88,10 @@ test('进入空间：地址含空间标识，侧栏换成空间菜单、与路�
   const space = fixture.spaces.review;
   await login(page, fixture.accounts.admin);
   await selectTeam(page, space.name);
-  await expect(page).toHaveURL(new RegExp(`${spaceUrl(space)}/workspace$`.replaceAll('~', '\\~')));
-  expect(await sidebarKeys(page)).toEqual(menuKeys);
+  await expect(page).toHaveURL(new RegExp(`${spaceUrl(space)}/entities/`.replaceAll('~', '\\~')));
+  // 菜单随授权快照出现成员页：等空间库打开、权限读到
+  await expect.poll(() => sidebarKeys(page)).toEqual(menuKeys);
+  await expect(page.getByTestId('space-entity-nav-link')).toHaveCount(3);
   await expect(page.getByTestId('team-switcher')).toHaveCount(0);
   await expect(page.locator('.collaboration [role="tablist"]')).toHaveCount(0);
   await expect(page.getByTestId('collaboration-nav-link')).toHaveCount(0);
@@ -98,7 +100,7 @@ test('进入空间：地址含空间标识，侧栏换成空间菜单、与路�
   const viewer = await viewerContext.newPage();
   await login(viewer, fixture.accounts.viewer);
   await selectTeam(viewer, space.name);
-  expect(await sidebarKeys(viewer)).toEqual(menuKeys.filter(key => key !== 'space-members'));
+  await expect.poll(() => sidebarKeys(viewer)).toEqual(menuKeys.filter(key => key !== 'space-members'));
   await viewerContext.close();
 });
 

@@ -25,7 +25,15 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('./pages/space-page.vue'),
     children: [
       { path: '', component: { render: () => null } },
-      ...spaceRoutes.map(route => ({ path: route.path, component: { render: () => null } })),
+      // 实体页（ADMIN-US-238）：与本机数据同一套实体壳与列表页，库由空间页的出口组件提供（空间库）
+      {
+        path: 'entities',
+        component: () => import('./pages/entity-shell.vue'),
+        children: [{ path: ':namespace/:name', component: () => import('./pages/entity-list-page.vue') }]
+      },
+      ...spaceRoutes
+        .filter(route => route.section !== 'entities')
+        .map(route => ({ path: route.path, component: { render: () => null } })),
       { path: ':rest(.*)*', component: { render: () => null } }
     ]
   },

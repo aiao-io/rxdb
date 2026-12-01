@@ -27,7 +27,15 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/space-page'),
         children: [
           { path: '', children: [] },
-          ...spaceRoutes.map(route => ({ path: route.path, children: [] })),
+          // 实体页（ADMIN-US-238）：与本机数据同一套实体壳与列表页，库由空间页的出口组件重新提供（空间库）
+          {
+            path: 'entities',
+            loadComponent: () => import('./pages/entity-shell'),
+            children: [{ path: ':namespace/:name', loadComponent: () => import('./pages/entity-list-page') }]
+          },
+          ...spaceRoutes
+            .filter(route => route.section !== 'entities')
+            .map(route => ({ path: route.path, children: [] })),
           { path: '**', children: [] }
         ]
       },

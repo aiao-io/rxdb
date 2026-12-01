@@ -1,16 +1,44 @@
 import { useRxDB } from '@aiao/rxdb-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { EntityListComponent } from '@aiao/rxdb-model-angular';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  parseSpacePath,
+  reportSpaceUnsaved,
+  roleLabel,
+  sameSpace,
+  shellLocation
+} from '@rxdb-admin-template/collaboration/auth';
 import { findWorkbenchEntity } from '../entities/entity-registry';
+
+/**
+ * 实体列表页：路由参数命名的实体经 rxdb-model 的实体列表渲染，未注册或不可见的实体给出失败态。
+ *
+ * @remarks
+ * 空间子树里（ADMIN-US-238）同一个页面读写空间库：列表按实体重建；未保存状态报给协作界面（拦下推送、切换与离开空间，
+ * 离开页面前提示），根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
+ */
 @Component({
   selector: 'app-entity-list-page',
   host: { style: 'display: contents' },
   imports: [EntityListComponent],
   template: ` @if (found()) {
-      <div class="page-host"><rxdb-entity-list [name]="name()" [namespace]="namespace()" /></div>
+      <div class="page-host" [attr.data-unsaved-input]="inSpace() && dirty() ? 'true' : null">
+        @if (readonly(); as role) {
+          <p class="alert alert-info alert-soft mx-4 mt-2 text-sm" data-testid="space-entity-readonly" role="status">
+            {{ t('space.entityReadonly', { role: t('collaboration.' + roleLabel(role)) }) }}
+          </p>
+        }
+        @if (inSpace()) {
+          @for (entity of [key()]; track entity) {
+            <rxdb-entity-list [name]="name()" [namespace]="namespace()" (dirtyChange)="report($event)" />
+          }
+        } @else {
+          <rxdb-entity-list [name]="name()" [namespace]="namespace()" />
+        }
+      </div>
     } @else {
       <div class="page-host items-center justify-center gap-2 p-8" data-testid="entity-load-failed" role="alert">
         <span class="text-error font-semibold">{{ t('entity.loadFailed') }}</span>
@@ -21,8 +49,38 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
 export default class EntityListPage {
   private readonly db = useRxDB();
   private readonly params = toSignal(inject(ActivatedRoute).paramMap, { requireSync: true });
+  private readonly router = inject(Router);
+  private readonly here = signal(shellLocation.value);
   readonly namespace = computed(() => this.params().get('namespace') ?? '');
   readonly name = computed(() => this.params().get('name') ?? '');
+  readonly key = computed(() => `${this.namespace()}/${this.name()}`);
   readonly found = computed(() => findWorkbenchEntity(this.db.config.entities, this.namespace(), this.name()));
+  readonly dirty = signal(false);
   readonly t = useI18n().t;
+  readonly roleLabel = roleLabel;
+  /** 当前地址所在的空间（本机数据页为 null）。 */
+  readonly inSpace = computed(() => {
+    this.params();
+    return parseSpacePath(this.router.url.split(/[?#]/, 1)[0]);
+  });
+  /** 授权已知（有角色）且没有编辑权时的角色：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。 */
+  readonly readonly = computed(() => {
+    const inSpace = this.inSpace();
+    const here = this.here();
+    if (!inSpace || here.kind !== 'space' || !sameSpace(here, inSpace.space) || !here.role) return null;
+    return here.permissions.includes('edit') ? null : here.role;
+  });
+  constructor() {
+    const destroy = inject(DestroyRef);
+    destroy.onDestroy(shellLocation.subscribe(() => this.here.set(shellLocation.value)));
+    // 离开这个页面：未保存的输入随页面一起作废
+    destroy.onDestroy(() => {
+      if (this.inSpace()) reportSpaceUnsaved(false);
+    });
+  }
+  /** 实体列表报来的未保存状态：标在根元素上并交给协作界面。 */
+  report(dirty: boolean): void {
+    this.dirty.set(dirty);
+    reportSpaceUnsaved(dirty);
+  }
 }

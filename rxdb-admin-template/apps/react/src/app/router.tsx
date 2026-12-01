@@ -79,7 +79,15 @@ export const routes: RouteObject[] = [
         lazy: lazyRoute(() => import('./pages/space-page')),
         children: [
           { index: true, element: null },
-          ...spaceRoutes.map(route => ({ path: route.path, element: null })),
+          // 实体页（ADMIN-US-238）：与本机数据同一套实体壳与列表页，库来自空间页的 RxDBProvider（空间库）
+          {
+            path: 'entities',
+            lazy: lazyRoute(() => import('./pages/entity-shell')),
+            children: [{ path: ':namespace/:name', lazy: lazyRoute(() => import('./pages/entity-list-page')) }]
+          },
+          ...spaceRoutes
+            .filter(route => route.section !== 'entities')
+            .map(route => ({ path: route.path, element: null })),
           { path: '*', element: null }
         ]
       },

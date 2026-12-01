@@ -6,7 +6,7 @@ import type { Fixture } from './types.js';
 /** 任务状态：已保存未提交、已提交未同步与已同步三种之一（任务视图里的状态行，`data-task-state` 标出是哪一种）。 */
 export const taskState = (page: Page) => page.locator('[data-task-state]');
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
-export const unsavedInput = (page: Page) => page.locator('[data-unsaved-input]');
+export const unsavedInput = (page: Page) => page.locator('.collaboration [data-unsaved-input]');
 /** 顶栏同步组（ADMIN-US-227）。 */
 export const syncGroup = (page: Page) => page.getByTestId('workbench-sync-group');
 /**
@@ -60,7 +60,8 @@ export async function selectTeam(page: Page, name: string) {
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** 空间分区与侧栏菜单项、地址段的对应（ADMIN-US-237 的路由清单）。 */
 const sections = {
-  分支: { testid: 'space-workspace', segment: 'workspace' },
+  // 分支面板在实体页上方（ADMIN-US-238）：打开「数据」组里的第一个实体页
+  分支: { testid: 'space-entity-nav-link', segment: 'entities' },
   变更请求: { testid: 'space-changes', segment: 'changes' },
   历史与审计: { testid: 'space-history', segment: 'history' },
   通知: { testid: 'space-notifications', segment: 'notifications' },
@@ -69,7 +70,7 @@ const sections = {
 /** 经侧栏的空间菜单切到一个分区，等地址换过去。 */
 export async function openView(page: Page, name: keyof typeof sections) {
   const { testid, segment } = sections[name];
-  await page.getByTestId(testid).click();
+  await page.getByTestId(testid).first().click();
   await expect(page).toHaveURL(new RegExp(`/${segment}(/|$)`));
 }
 /** 在工作区的「我的任务」里新建任务（基于当前共享版本），等它打开。 */

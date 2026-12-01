@@ -26,11 +26,13 @@ import {
 import { LucideDatabase as Database, LucideDynamicIcon } from '@lucide/angular';
 import {
   authSession,
+  closeSpaceTabs,
   parseSpacePath,
   sameSpace,
   shellLocation,
   SpaceLocations
 } from '@rxdb-admin-template/collaboration/auth';
+import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
 import { filter, map } from 'rxjs';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
 import { AccountMenu } from './shell/account-menu';
@@ -151,7 +153,12 @@ export class App {
     // 退出账号或会话失效：带着当前地址回到登录页。会话换成了另一个账号（别的页面登录了别人）：本页的工作台库还是原账号的，
     // 重新载入，换到那个账号自己的库（ADMIN-US-222）。登录页自己会在登录之后整页跳转，这里不插手
     const session = authSession();
+    let previous = session.user?.id ?? null;
     const follow = () => {
+      // 退出或换成另一个账号：关掉空间地址的页签（页签栏按设备共用，ADMIN-US-237 AC#9）
+      const next = session.user?.id ?? null;
+      if (previous && next !== previous) closeSpaceTabs(workbenchShell.tabs);
+      previous = next;
       if (this.router.url.startsWith('/login')) return;
       if (!session.user)
         void this.router.navigateByUrl(
@@ -174,6 +181,14 @@ export class App {
     inject(DestroyRef).onDestroy(() => stop.destroy());
     const unsubscribeHere = shellLocation.subscribe(() => this.here.set(shellLocation.value));
     inject(DestroyRef).onDestroy(unsubscribeHere);
+    // 离线外壳（ADMIN-US-237 AC#10）：工作台库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面离线也打得开。
+    // 只含它的轻量子入口，不把协作代码带进首屏
+    const adapter = this.db.config.sync.local?.adapter;
+    if (adapter)
+      void this.db
+        .connect(adapter)
+        .then(() => prepareOfflineShell())
+        .catch((error: unknown) => console.error('离线外壳准备失败', error));
     // 上次位置（ADMIN-US-237）：每次停留都记下，切换器与旧地址按它回到原页面
     const visits = effect(() => {
       const pathname = new URL(this.url(), 'https://app.invalid').pathname;

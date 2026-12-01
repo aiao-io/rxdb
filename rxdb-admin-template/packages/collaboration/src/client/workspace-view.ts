@@ -8,13 +8,11 @@ import {
   element,
   emptyState,
   input,
-  loading,
   modal,
   modalActions,
   section,
   type Perform
 } from './elements.js';
-import { shortId } from './format.js';
 import { icon } from './icons.js';
 import { importLimit } from './import-anonymous.js';
 import { readOnlyRecords } from './records-view.js';
@@ -92,25 +90,6 @@ export function noTaskNotice(controller: CollaborationController): HTMLElement {
     '还没有打开的任务',
     '在左侧新建任务或打开已有任务。修改先保存在任务里，同步并发起数据 PR，审核合并后才进入共享数据。'
   );
-}
-
-/**
- * 共享数据（默认只读）：当前共享版本（还没有任何合并时是「空分支」）与按实体分组的记录表；内容按需读取，读到之前显示占位。
- */
-export function sharedPanel(controller: CollaborationController): HTMLElement {
-  const data = controller.snapshot!;
-  const shared = controller.sharedRecords();
-  const schema = controller.schema();
-  // 头还是共享分支根：还没有任何合并
-  const version = data.head === data.root ? tx('空分支') : shortId(data.head);
-  const panel = section(tx('共享数据 · {v0}', { v0: data.name }), {
-    icon: 'database',
-    description: tx('共享版本：{v0} · 默认只读', { v0: version }),
-    actions: [badge('只读', 'ghost')]
-  });
-  panel.dataset['sharedHead'] = data.head;
-  panel.append(shared && schema ? readOnlyRecords(shared, schema) : loading());
-  return panel;
 }
 
 /**

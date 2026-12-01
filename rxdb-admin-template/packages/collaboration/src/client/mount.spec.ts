@@ -8,13 +8,13 @@ import { createInvitationLink } from './invitation-link.js';
 import { mountCollaboration, type SpaceRouteState } from './mount.js';
 import type { AuthSession } from './session.js';
 import { parseSpacePath, spacePath, type SpaceSection } from './space-directory.js';
-import { canLeaveSpace } from './space-leave.js';
+import { canLeaveSpace, reportSpaceUnsaved } from './space-leave.js';
 import { resetSyncWorkbenches } from './sync-workbench.js';
 import type { TeamPickerActions } from './team-picker.js';
 
 /**
  * mount.ts 只做编排：控制器与各分区视图都换成替身，用例只看编排本身——重绘时机、界面上下文（分区与 PR 选中态）、
- * 编辑界面的生命周期、提示条与卸载清理。
+ * 空间实体页报来的未保存输入、提示条与卸载清理。
  */
 const h = vi.hoisted(() => {
   const controllers: FakeController[] = [];
@@ -148,15 +148,15 @@ vi.mock('./workspace-view.js', () => ({
     node.dataset['view'] = 'no-task';
     return node;
   },
-  tasksPanel: () => document.createElement('div'),
-  sharedPanel: () => {
+  // 左栏「我的分支」：放一个面板上的输入框，用来模拟用户在面板上打字
+  tasksPanel: () => {
     const node = document.createElement('div');
-    node.dataset['view'] = 'shared';
+    node.dataset['view'] = 'branches';
     if (!h.state.sharedInput) return node;
     const input = document.createElement('input');
-    input.setAttribute('aria-label', '筛选共享记录');
+    input.setAttribute('aria-label', '分支名称');
     const press = document.createElement('button');
-    press.textContent = '筛选';
+    press.textContent = '新建分支';
     node.append(input, press);
     return node;
   }
@@ -226,13 +226,17 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 /** 应用路由的替身：导航即按地址改位置并通知订阅者（同真实路由，地址变了才重绘）。 */
 class FakeRoute {
-  state: SpaceRouteState = { space: null, section: 'workspace', changeId: null };
+  state: SpaceRouteState = { space: null, section: 'entities', changeId: null };
   readonly listeners = new Set<() => void>();
   readonly navigate = vi.fn((path: string) => this.go(path));
   go(path: string) {
     const parsed = parseSpacePath(path);
-    const [section, changeId] = (parsed?.path ?? 'workspace').split('/');
-    this.state = { space: parsed?.space ?? null, section: section as SpaceSection, changeId: changeId ?? null };
+    const [section, changeId] = (parsed?.path || 'entities').split('/');
+    this.state = {
+      space: parsed?.space ?? null,
+      section: section as SpaceSection,
+      changeId: section === 'changes' ? (changeId ?? null) : null
+    };
     for (const listener of [...this.listeners]) listener();
   }
   readonly current = () => this.state;
@@ -245,7 +249,6 @@ class FakeRoute {
 function setup(prepare: (controller: FakeController) => void = () => undefined, path = '/s') {
   const host = document.createElement('div');
   document.body.append(host);
-  const editors: { reportDirty: (dirty: boolean) => void; dispose: ReturnType<typeof vi.fn> }[] = [];
   const session = new EventTarget() as unknown as AuthSession;
   Object.assign(session, { guardLogout: vi.fn(() => () => undefined) });
   const route = new FakeRoute();
@@ -254,19 +257,14 @@ function setup(prepare: (controller: FakeController) => void = () => undefined, 
     session,
     signIn: vi.fn(),
     createTeamDatabase: vi.fn(),
-    renderEditor: (_container, context) => {
-      const editor = { reportDirty: context.reportDirty, dispose: vi.fn() };
-      editors.push(editor);
-      return editor.dispose;
-    },
     route
   });
   const controller = h.controllers[0];
   const prs = h.prs[0];
   prepare(controller);
   controller.changed();
-  const view = () => host.querySelector<HTMLElement>('[data-view]:not([data-view="shared"])')?.dataset['view'];
-  return { host, controller, prs, dispose, editors, view, route };
+  const view = () => host.querySelector<HTMLElement>('[data-view]:not([data-view="branches"])')?.dataset['view'];
+  return { host, controller, prs, dispose, view, route };
 }
 /** 已登录、可访问 A 与 B 两个空间。 */
 function member(controller: FakeController) {
@@ -285,24 +283,14 @@ async function inPullRequest() {
 }
 
 describe('挂载与卸载', () => {
-  it('挂载即初始化控制器；未登录时内容区是登录提示；卸载后移除监听、卸载编辑界面、关闭还开着的对话框并清空容器', async () => {
-    const { host, controller, dispose, editors } = setup(controller => {
+  it('挂载即初始化控制器；卸载后移除监听、关闭还开着的对话框并清空容器', async () => {
+    const { host, controller, dispose } = setup(controller => {
       controller.user = alice;
-      controller.task = { context: { taskId: 't1' }, branchId: 'task/t1', name: 'T1' };
-      controller.database = {
-        scope: { teamId: 'a', appId: 'app' },
-        rxdb: {},
-        onWrite: () => () => undefined,
-        grantsStatus: () => 'unknown',
-        permits: () => false
-      };
     });
     expect(controller.initialize).toHaveBeenCalledTimes(1);
-    expect(editors).toHaveLength(1);
     const dialog = modal('另存为新分支');
     dialog.dialog.showModal();
     dispose();
-    expect(editors[0].dispose).toHaveBeenCalledTimes(1);
     // 页面卸载只卸界面：控制器由同步工作台内核持有，不随页面释放（ADMIN-US-227）
     expect(controller.dispose).not.toHaveBeenCalled();
     expect(dialog.dialog.isConnected).toBe(false);
@@ -413,20 +401,10 @@ describe('地址驱动空间与分区（ADMIN-US-237）', () => {
     expect(page.view()).toBe('no-task');
   });
   it('编辑界面有未保存的输入时，换空间、去本机数据与后退离开空间都被拦下并提示；同一空间里换分区放行；卸载后不再拦（AC#8）', async () => {
-    const { controller, dispose, editors } = setup(controller => {
-      member(controller);
-      controller.task = { context: { taskId: 't1' }, branchId: 'task/t1', name: 'T1' };
-      controller.database = {
-        scope: { teamId: 'a', appId: 'app' },
-        rxdb: {},
-        onWrite: () => () => undefined,
-        grantsStatus: () => 'unknown',
-        permits: () => false
-      };
-    }, spacePath(teamA));
+    const { controller, dispose } = setup(member, spacePath(teamA));
     await settle();
     expect(canLeaveSpace('/dashboard')).toBe(true);
-    editors[0].reportDirty(true);
+    reportSpaceUnsaved(true);
     expect(canLeaveSpace(spacePath(teamB))).toBe(false);
     expect(canLeaveSpace('/dashboard')).toBe(false);
     expect(controller.failure).toHaveBeenCalledWith(expect.objectContaining({ code: 'unsaved' }));
@@ -453,6 +431,8 @@ describe('地址驱动空间与分区（ADMIN-US-237）', () => {
     expect(route.navigate).not.toHaveBeenCalled();
     history.replaceState(null, '', '/s#join=x');
     await h.picker!.perform(() => h.picker!.acceptInvitation(link));
+    // 接受期间控制器进入新空间、地址还在空间列表页：不能因此离开空间（否则接受被静默取消）
+    expect(controller.leaveWorkspace).not.toHaveBeenCalled();
     expect(location.hash).toBe('');
     expect(route.navigate).toHaveBeenLastCalledWith(spacePath({ teamId: 'b', appId: 'app' }));
     expect(host.textContent).toContain('邀请已接受');
@@ -465,7 +445,7 @@ describe('打字期间的重绘', () => {
     h.state.sharedInput = true;
     const { controller, host } = setup(member, spacePath(teamA));
     await vi.advanceTimersByTimeAsync(0);
-    const input = host.querySelector<HTMLInputElement>('input[aria-label="筛选共享记录"]')!;
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="分支名称"]')!;
     input.focus();
     controller.notify('团队访问已撤销', 'error');
     controller.changed();
@@ -479,8 +459,8 @@ describe('打字期间的重绘', () => {
     h.state.sharedInput = true;
     const { controller, host } = setup(member, spacePath(teamA));
     await vi.advanceTimersByTimeAsync(0);
-    const input = host.querySelector<HTMLInputElement>('input[aria-label="筛选共享记录"]')!;
-    const press = [...host.querySelectorAll('button')].find(node => node.textContent === '筛选')!;
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="分支名称"]')!;
+    const press = [...host.querySelectorAll('button')].find(node => node.textContent === '新建分支')!;
     input.focus();
     controller.notify('团队访问已撤销', 'error');
     controller.changed();
@@ -524,31 +504,23 @@ describe('点开通知定位讨论线程', () => {
   });
 });
 
-describe('编辑界面的生命周期', () => {
-  it('任务关闭时卸载编辑界面；卸载时还有没保存的输入就说明它们已丢弃，直到再打开一个编辑界面', async () => {
-    const task = (id: string) => ({ context: { taskId: id }, branchId: `task/${id}`, name: id });
-    const { controller, editors, host } = setup(controller => {
-      controller.user = alice;
-      controller.task = task('t1');
-      controller.database = {
-        scope: { teamId: 'a', appId: 'app' },
-        rxdb: {},
-        onWrite: () => () => undefined,
-        grantsStatus: () => 'unknown',
-        permits: () => false
-      };
-    });
-    editors[0].reportDirty(true);
+describe('空间实体页报来的未保存输入（ADMIN-US-238）', () => {
+  it('报 true 时控制器拦下推送与切换、挂离开提示；报 false 或卸载后撤下；卸载之后的报告不再算数', async () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
+    const { controller, dispose } = setup(member, spacePath(teamA));
+    await settle();
+    reportSpaceUnsaved(true);
     expect(controller.unsavedInput).toBe(true);
-    controller.task = null;
-    controller.changed();
-    expect(editors[0].dispose).toHaveBeenCalledTimes(1);
+    expect(add).toHaveBeenCalledWith('beforeunload', expect.any(Function));
+    reportSpaceUnsaved(false);
     expect(controller.unsavedInput).toBe(false);
-    expect(host.querySelector('[data-discarded-input]')).not.toBeNull();
-    controller.task = task('t2');
-    controller.changed();
-    expect(editors).toHaveLength(2);
-    expect(host.querySelector('[data-discarded-input]')).toBeNull();
+    expect(remove).toHaveBeenCalledWith('beforeunload', expect.any(Function));
+    reportSpaceUnsaved(true);
+    dispose();
+    controller.unsavedInput = false;
+    reportSpaceUnsaved(true);
+    expect(controller.unsavedInput).toBe(false);
   });
 });
 

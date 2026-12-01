@@ -5,7 +5,7 @@ import { assetSchema } from '../schema.testing.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
 import { importLimit } from './import-anonymous.js';
-import { importPreview, noTaskNotice, sharedPanel, tasksPanel } from './workspace-view.js';
+import { importPreview, noTaskNotice, tasksPanel } from './workspace-view.js';
 
 let window: Window;
 beforeEach(() => {
@@ -93,20 +93,6 @@ describe('工作区主栏', () => {
   it('没有打开的任务：有编辑权限时引导新建或打开，没有编辑权限的成员看到权限说明', () => {
     expect(noTaskNotice(setup().view).textContent).toContain('还没有打开的任务');
     expect(noTaskNotice(setup({ permissions: ['read'] }).view).textContent).toContain('没有「编辑与提交」权限');
-  });
-  it('共享数据：团队名、共享版本（还没有合并时是空分支）与只读标记；记录读到之前显示占位', () => {
-    const { view, controller } = setup();
-    let panel = sharedPanel(view);
-    expect(panel.querySelector('h2')?.textContent).toBe('共享数据 · 团队甲');
-    expect(panel.textContent).toContain('共享版本：空分支 · 默认只读');
-    expect(panel.querySelector('[data-loading]')).not.toBeNull();
-    controller.sharedRecords.mockReturnValue({ c: { entity: 'AssetCategory', fields: { name: '电脑' } } });
-    panel = sharedPanel(view);
-    expect(panel.querySelector('[data-loading]')).toBeNull();
-    expect(panel.querySelector('table')?.textContent).toContain('电脑');
-    const merged = sharedPanel(setup({ head: '01970a3b-0000-7000-8000-00000000abcd' }).view);
-    expect(merged.textContent).toContain('共享版本：0000abcd · 默认只读');
-    expect(merged.dataset['sharedHead']).toBe('01970a3b-0000-7000-8000-00000000abcd');
   });
 });
 

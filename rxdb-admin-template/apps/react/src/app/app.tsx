@@ -5,11 +5,13 @@ import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
 import { RxDBProvider, useCount, useRxDB } from '@aiao/rxdb-react';
 import {
   authSession,
+  closeSpaceTabs,
   parseSpacePath,
   sameSpace,
   shellLocation,
   SpaceLocations
 } from '@rxdb-admin-template/collaboration/auth';
+import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
 import { Database } from 'lucide-react';
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';
@@ -70,6 +72,17 @@ function AppLayout() {
     return workbenchShell.palette.registerSource(createRecordSearchSource(rxdb, url => void navigate(url), t));
   }, [rxdb, navigate, t, locale, spaceRoute]);
 
+  // 离线外壳（ADMIN-US-237 AC#10）：工作台库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面离线也打得开。
+  // 只含它的轻量子入口，不把协作代码带进首屏
+  useEffect(() => {
+    const adapter = rxdb.config.sync.local?.adapter;
+    if (!adapter) return;
+    void rxdb
+      .connect(adapter)
+      .then(() => prepareOfflineShell())
+      .catch((error: unknown) => console.error('离线外壳准备失败', error));
+  }, [rxdb]);
+
   // 上次位置（ADMIN-US-237）：每次停留都记下，切换器与旧地址按它回到原页面
   useEffect(() => {
     const user = authSession().user;
@@ -80,7 +93,12 @@ function AppLayout() {
   // 重新载入，换到那个账号自己的库（ADMIN-US-222）
   useEffect(() => {
     const session = authSession();
+    let previous = session.user?.id ?? null;
     const follow = () => {
+      // 退出或换成另一个账号：关掉空间地址的页签（页签栏按设备共用，ADMIN-US-237 AC#9）
+      const next = session.user?.id ?? null;
+      if (previous && next !== previous) closeSpaceTabs(workbenchShell.tabs);
+      previous = next;
       if (!session.user)
         void navigate(loginUrl(`${window.location.pathname}${window.location.search}${window.location.hash}`));
       else if (session.user.id !== rxdb.config.identity?.subject) window.location.reload();

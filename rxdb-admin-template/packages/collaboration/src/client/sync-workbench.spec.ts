@@ -417,4 +417,15 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     workbench.controller();
     expect(controllers).toHaveLength(2);
   });
+
+  it('当前空间的本机库与有没有打开着的分支（ADMIN-US-238）：不建立控制器；进空间并打开分支后交出库', async () => {
+    const { workbench, controllers } = setup();
+    expect(workbench.spaceDatabase).toBeUndefined();
+    expect(workbench.branchOpen).toBe(false);
+    expect(controllers).toHaveLength(0);
+    workbench.controller();
+    await enterWithEdits(controllers[0], []);
+    expect(workbench.spaceDatabase).toBe(controllers[0].database!.rxdb);
+    expect(workbench.branchOpen).toBe(true);
+  });
 });

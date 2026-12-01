@@ -35,6 +35,7 @@ import {
   listRecords,
   login,
   logout,
+  mainRecords,
   openPr,
   openView,
   presence,
@@ -171,14 +172,11 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await page.getByRole('button', { name: '合并到主干', exact: true }).click();
   await expect(page.getByRole('button', { name: '采购电脑 · 已合并', exact: true })).toBeVisible();
-  await openView(page, '分支');
-  const shared = page
-    .locator('section')
-    .filter({ has: page.getByRole('heading', { name: `共享数据 · ${fixture.name}`, exact: true }) })
-    .first();
-  await expect(shared).toContainText('工作站');
-  await expect(shared).toContainText('130');
-  await expect(shared).toContainText('安装系统');
+  // 主干上的内容：主干只读表随 ADMIN-US-238 下线，经只读读取函数核对
+  const main = await mainRecords(page, fixture, fixture);
+  expect(main).toContain('工作站');
+  expect(main).toContain('130');
+  expect(main).toContain('安装系统');
   // 历史与审计里新的在上：最新一次合并
   await openView(page, '历史与审计');
   const restore = page
@@ -192,7 +190,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await expect(page.getByRole('heading', { name: /任务：恢复 / })).toBeVisible();
   expect(await recordValue(page, '资产', ['name', '工作站'], '购入价')).toBe('130');
   await expect(taskState(page)).not.toHaveAttribute('data-task-state', 'committed');
-  await expect(shared).toContainText('130');
+  expect(await mainRecords(page, fixture, fixture)).toContain('130');
   const firstHistory = await state(page, fixture);
   await editRecord(page, '资产', ['name', '工作站'], { 购入价: ['130', '125'] });
   await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
@@ -367,10 +365,10 @@ test('离线冷启动只恢复有效授权上下文；过期和退出会锁定�
   await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
   await expect(page.getByText('离线机密草稿', { exact: true })).toHaveCount(0);
   await expect(editor(page)).toHaveCount(0);
-  // 联网后本机会话仍有效：登录页确认身份后直接回到团队协作
+  // 联网后本机会话仍有效：登录页确认身份后直接回到原来的空间地址（ADMIN-US-237）
   await page.context().setOffline(false);
   await page.reload();
-  await expect(page).toHaveURL(/\/collaboration$/);
+  await expect(page).toHaveURL(/\/s\/[^/]+\/entities/);
   await selectTeam(page, fixture.name);
   await page.getByRole('button', { name: '打开分支：离线保留', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['离线机密草稿']);
@@ -442,7 +440,6 @@ test('匿名资产只在预览确认后复制到任务，原库与共享分支�
   // 匿名记录作为普通编辑写进新任务的工作树：已保存、未提交，也没有上传
   await expectList(page, '资产分类', 'name', ['匿名保留分类']);
   await expect(taskState(page)).toHaveText('有已保存未提交的改动（1 项）');
-  await expect(page.getByText('共享版本：空分支 · 默认只读', { exact: true })).toBeVisible();
   await page.goto('/entities/assets/AssetCategory');
   await expect
     .poll(() =>
@@ -1247,13 +1244,9 @@ test('恢复历史版本：形成未提交改动，同步、审批后合并，�
   await page.getByRole('button', { name: '合并到主干', exact: true }).click();
   await expect(page.getByRole('button', { name: /^恢复 Merge 第一版.* · 已合并$/ })).toBeVisible();
   const merged = await state(page, fixture);
-  await openView(page, '分支');
-  const shared = page
-    .locator('section')
-    .filter({ has: page.getByRole('heading', { name: `共享数据 · ${fixture.name}`, exact: true }) })
-    .first();
-  await expect(shared).toContainText('第一版名称');
-  await expect(shared).not.toContainText('第二版名称');
+  const main = await mainRecords(page, fixture, fixture);
+  expect(main).toContain('第一版名称');
+  expect(main).not.toContain('第二版名称');
   // 共享头只前进：新的合并提交以上一个共享头为第一父，两个旧版本的合并都还在历史里
   expect((await commitOf(page, fixture, merged.head)).parentIds).toEqual([second.head, restoreTask.head]);
   const history = await rpc(page, fixture, 'admin_commit_exchange', {

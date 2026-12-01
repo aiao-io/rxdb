@@ -55,17 +55,23 @@ describe('工作台导航国际化', () => {
     expect(items.find(item => item.id === 'entity:planning/Milestone')?.icon).toBe(LucideFlag);
   });
 
-  it('空间菜单按路由清单生成：标识与顺序和清单相同，成员页只对持有 manage 的成员出现（ADMIN-US-237）', () => {
+  it('空间菜单：「数据」组是空间库里的实体，其后按路由清单生成、标识与顺序和清单相同，成员页只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {
     const space = { teamId: 'team', appId: 'assets' };
     const keys = spaceRoutes.flatMap(route => (route.menu ? [route.menu.key] : []));
-    const admin = buildSpaceMenu(space, ['read', 'edit', 'manage'])[0]?.children ?? [];
+    const [data, collaboration] = buildSpaceMenu(space, ['read', 'edit', 'manage']);
+    // 「数据」组（ADMIN-US-238）：空间库里的实体，各指向空间里的实体页
+    expect(data?.children?.map(item => item.route)).toEqual(
+      ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent'].map(path => spacePath(space, `entities/${path}`))
+    );
+    expect(data?.children?.every(item => item.testId === 'space-entity-nav-link')).toBe(true);
+    const admin = collaboration?.children ?? [];
     expect(admin.map(item => item.id)).toEqual(keys);
     expect(admin.map(item => item.testId)).toEqual(keys);
     expect(admin.map(item => item.route)).toEqual(
       spaceRoutes.filter(route => route.menu).map(route => spacePath(space, route.path))
     );
     expect(admin.every(item => item.icon !== undefined)).toBe(true);
-    const viewer = buildSpaceMenu(space, ['read'])[0]?.children ?? [];
+    const viewer = buildSpaceMenu(space, ['read'])[1]?.children ?? [];
     expect(viewer.map(item => item.id)).toEqual(keys.filter(key => key !== 'space-members'));
   });
 });

@@ -50,7 +50,7 @@ export function decodeSpaceId(segment: string): SpaceKey | null {
 }
 
 /** 空间路由子树里一段对应的协作分区。 */
-export type SpaceSection = 'workspace' | 'changes' | 'history' | 'notifications' | 'members';
+export type SpaceSection = 'entities' | 'changes' | 'history' | 'notifications' | 'members';
 
 /** 空间路由清单的一项。 */
 export interface SpaceRoute {
@@ -64,14 +64,11 @@ export interface SpaceRoute {
   readonly permission: 'manage' | null;
 }
 
-/** 空间路由子树的段，按菜单顺序；进入子树不带段时到第一段。 */
+/** 空间路由子树的段，按菜单顺序；进入子树不带段时到第一段（实体页，应用再转到第一个实体）。 */
 export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
-  {
-    path: 'workspace',
-    section: 'workspace',
-    menu: { key: 'space-workspace', label: '分支', icon: 'layout-dashboard' },
-    permission: null
-  },
+  // 实体页（ADMIN-US-238）：菜单项由应用按空间库里的实体生成（侧栏的「数据」组），这里不带菜单项
+  { path: 'entities', section: 'entities', menu: null, permission: null },
+  { path: 'entities/:namespace/:name', section: 'entities', menu: null, permission: null },
   {
     path: 'changes',
     section: 'changes',
@@ -164,7 +161,30 @@ export function spaceRouteOf(pathname: string): { location: SpaceRouteLocation; 
     return { location: { space: parsed.space, section: first, changeId: null }, redirect: spacePath(parsed.space) };
   const [segment, id] = parsed.path.split('/');
   const route = spaceRoutes.find(item => item.path.split('/')[0] === segment)!;
-  return { location: { space: parsed.space, section: route.section, changeId: id ?? null }, redirect: null };
+  const changeId = route.section === 'changes' ? (id ?? null) : null;
+  return { location: { space: parsed.space, section: route.section, changeId }, redirect: null };
+}
+
+/** 外壳页签栏里关页签要用到的部分（平台 `TabsStore`）。 */
+export interface SpaceTabs {
+  readonly value: {
+    readonly tabs: readonly { readonly key: string; readonly url: string; readonly pinned: boolean }[];
+  };
+  close(key: string): unknown;
+  togglePin(key: string): void;
+}
+
+/**
+ * 关掉页签栏里全部空间地址（`/s/…`）的页签，本机数据的页签不动（ADMIN-US-237 AC#9）：页签栏按设备共用，
+ * 空间地址里有空间标识与变更请求标识，退出账号或换成另一个账号时不能留给下一个人。固定的空间页签先取消固定再关。
+ *
+ * @param tabs - 外壳的页签栏
+ */
+export function closeSpaceTabs(tabs: SpaceTabs): void {
+  for (const tab of tabs.value.tabs.filter(item => item.url.startsWith(`${spaceListPath}/`))) {
+    if (tab.pinned) tabs.togglePin(tab.key);
+    tabs.close(tab.key);
+  }
 }
 
 /** `localStorage` 的最小接口。 */

@@ -9,6 +9,7 @@ beforeEach(() => {
   window = new Window();
   for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
   vi.stubGlobal('window', window);
+  vi.stubGlobal('navigator', { onLine: true });
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -99,5 +100,13 @@ describe('空间切换器（ADMIN-US-237 AC#1）', () => {
     view.run(cache => cache.write([beta], 1));
     await vi.waitFor(() => expect(view.panel.querySelector('[data-testid="space-switcher-cached"]')).not.toBeNull());
     expect(view.text()).toEqual(['本机数据（未同步）当前', '乙空间只读成员', '接受邀请…']);
+  });
+
+  it('会话还没跟上、浏览器已报离线：按离线呈现缓存，不去读', () => {
+    vi.stubGlobal('navigator', { onLine: false });
+    const view = render({ online: true, location: inAlpha });
+    view.run(cache => cache.write([alpha], 5));
+    expect(view.read).not.toHaveBeenCalled();
+    expect(view.panel.querySelector('[data-testid="space-switcher-cached"]')).not.toBeNull();
   });
 });

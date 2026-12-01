@@ -5,12 +5,14 @@ import { useRxDB } from '@aiao/rxdb-vue';
 import { Database } from '@lucide/vue';
 import {
   authSession,
+  closeSpaceTabs,
   parseSpacePath,
   sameSpace,
   shellLocation,
   SpaceLocations
 } from '@rxdb-admin-template/collaboration/auth';
 import { computed, onUnmounted, shallowRef, watch, watchEffect } from 'vue';
+import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
 import { RouterView, useRoute, useRouter } from 'vue-router';
 import { visibleEntityEntries } from './entities/entity-registry';
 import AccountMenu from './shell/account-menu.vue';
@@ -48,6 +50,14 @@ watchEffect(onCleanup => {
   if (inSpace.value) return;
   onCleanup(workbenchShell.palette.registerSource(createRecordSearchSource(db, url => void router.push(url), t)));
 });
+// 离线外壳（ADMIN-US-237 AC#10）：工作台库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面离线也打得开。
+// 只含它的轻量子入口，不把协作代码带进首屏
+const adapter = db.config.sync.local?.adapter;
+if (adapter)
+  void db
+    .connect(adapter)
+    .then(() => prepareOfflineShell())
+    .catch((error: unknown) => console.error('离线外壳准备失败', error));
 // 上次位置（ADMIN-US-237）：每次停留都记下，切换器与旧地址按它回到原页面
 watch(
   () => route.path,
@@ -60,7 +70,12 @@ watch(
 // 退出账号或会话失效：带着当前地址回到登录页。会话换成了另一个账号（别的页面登录了别人）：本页的工作台库还是原账号的，
 // 重新载入，换到那个账号自己的库（ADMIN-US-222）
 const session = authSession();
+let previous = session.user?.id ?? null;
 const follow = () => {
+  // 退出或换成另一个账号：关掉空间地址的页签（页签栏按设备共用，ADMIN-US-237 AC#9）
+  const next = session.user?.id ?? null;
+  if (previous && next !== previous) closeSpaceTabs(workbenchShell.tabs);
+  previous = next;
   if (!session.user)
     void router.push(loginUrl(`${window.location.pathname}${window.location.search}${window.location.hash}`));
   else if (session.user.id !== db.config.identity?.subject) window.location.reload();

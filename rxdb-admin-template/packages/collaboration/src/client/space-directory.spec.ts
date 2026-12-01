@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  closeSpaceTabs,
   decodeSpaceId,
   encodeSpaceId,
   isSpaceRoute,
@@ -57,9 +58,10 @@ describe('空间标识（ADMIN-US-237）', () => {
 });
 
 describe('空间路由清单', () => {
-  it('子树的段按菜单顺序：分支、变更请求、历史与审计、通知、成员；带参数的段没有菜单项', () => {
+  it('子树的段：实体页（ADMIN-US-238，菜单由应用按实体生成）、变更请求、历史与审计、通知、成员；带参数的段没有菜单项', () => {
     expect(spaceRoutes.map(route => route.path)).toEqual([
-      'workspace',
+      'entities',
+      'entities/:namespace/:name',
       'changes',
       'changes/:id',
       'history',
@@ -67,7 +69,6 @@ describe('空间路由清单', () => {
       'members'
     ]);
     expect(spaceRoutes.filter(route => route.menu).map(route => route.menu!.key)).toEqual([
-      'space-workspace',
       'space-changes',
       'space-history',
       'space-notifications',
@@ -77,7 +78,7 @@ describe('空间路由清单', () => {
   });
 
   it('地址的生成与解析：不带段时到第一段；空间列表页与其他地址不是空间地址', () => {
-    expect(spacePath(alpha)).toBe(`/s/${encodeSpaceId(alpha)}/workspace`);
+    expect(spacePath(alpha)).toBe(`/s/${encodeSpaceId(alpha)}/entities`);
     expect(spacePath(alpha, 'changes/pr-1')).toBe(`/s/${encodeSpaceId(alpha)}/changes/pr-1`);
     expect(parseSpacePath(`/s/${encodeSpaceId(alpha)}/changes/pr-1`)).toEqual({ space: alpha, path: 'changes/pr-1' });
     expect(parseSpacePath(`/s/${encodeSpaceId(alpha)}`)).toEqual({ space: alpha, path: '' });
@@ -103,13 +104,17 @@ describe('三端共用的地址解析', () => {
       redirect: null
     });
     expect(spaceRouteOf(spacePath(alpha, 'members')).location.section).toBe('members');
+    expect(spaceRouteOf(spacePath(alpha, 'entities/assets/Asset'))).toEqual({
+      location: { space: alpha, section: 'entities', changeId: null },
+      redirect: null
+    });
     expect(spaceRouteOf(`/s/${encodeSpaceId(alpha)}`)).toEqual({
-      location: { space: alpha, section: 'workspace', changeId: null },
+      location: { space: alpha, section: 'entities', changeId: null },
       redirect: spacePath(alpha)
     });
     expect(spaceRouteOf(spacePath(alpha, 'retired')).redirect).toBe(spacePath(alpha));
     expect(spaceRouteOf('/s')).toEqual({
-      location: { space: null, section: 'workspace', changeId: null },
+      location: { space: null, section: 'entities', changeId: null },
       redirect: null
     });
   });
@@ -157,5 +162,23 @@ describe('空间清单缓存', () => {
     expect(new SpaceDirectoryCache(storage, 'bob').read()).toBeNull();
     cache.clear();
     expect(cache.read()).toBeNull();
+  });
+});
+
+describe('换账号时关掉空间页签（ADMIN-US-237 AC#9）', () => {
+  it('关掉全部 /s/ 开头的页签（固定的先取消固定），本机数据与空间列表页的页签不动', () => {
+    const state = {
+      tabs: [
+        { key: 'a', url: spacePath(alpha, 'changes/p1'), pinned: false },
+        { key: 'b', url: '/entities/assets/Asset', pinned: false },
+        { key: 'c', url: spacePath(beta), pinned: true },
+        { key: 'd', url: '/s', pinned: false }
+      ]
+    };
+    const closed: string[] = [];
+    const unpinned: string[] = [];
+    closeSpaceTabs({ value: state, close: key => closed.push(key), togglePin: key => unpinned.push(key) });
+    expect(closed).toEqual(['a', 'c']);
+    expect(unpinned).toEqual(['c']);
   });
 });

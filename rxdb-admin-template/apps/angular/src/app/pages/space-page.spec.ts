@@ -1,14 +1,8 @@
-import { RxDB, SyncType } from '@aiao/rxdb';
 import type { I18n } from '@aiao/rxdb-i18n';
-import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import type {
-  CollaborationOptions,
-  mountCollaboration,
-  TeamDatabaseFactory,
-  TeamEditorContext
-} from '@rxdb-admin-template/collaboration';
+import type { CollaborationOptions, mountCollaboration, TeamDatabaseFactory } from '@rxdb-admin-template/collaboration';
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collaborationLabels } from '../entities/collaboration-labels';
@@ -28,18 +22,18 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
   ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
   mountCollaboration: mocks.mount,
-  readAnonymousRecords: mocks.readAnonymousRecords
+  readAnonymousRecords: mocks.readAnonymousRecords,
+  // 同步工作台内核的替身：还没进空间，没有空间库
+  defaultSyncWorkbench: () => ({
+    spaceDatabase: undefined,
+    branchOpen: false,
+    access: { can: () => false },
+    subscribe: () => () => undefined
+  })
 }));
 vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => mocks.database }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
-// 编辑组件本身由 team-editor.spec 覆盖，这里只看渲染回调把它渲染进容器
-vi.mock('./team-editor', async () => {
-  const { Component: component } = await import('@angular/core');
-  @component({ selector: 'app-team-editor', template: '<p data-testid="team-editor-stub"></p>' })
-  class TeamEditor {}
-  return { default: TeamEditor };
-});
 
 /** 协作界面交给匿名导入的数据模式清单：接线只原样转交，用一个最小的清单即可。 */
 const schema = { schemaVersion: 1, entities: [] };
@@ -128,7 +122,7 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     const { host } = lastMount();
     expect(host.tagName).toBe('DIV');
-    expect(host).toBe((fixture.nativeElement as HTMLElement).firstElementChild);
+    expect(host).toBe((fixture.nativeElement as HTMLElement).querySelector('[data-testid="space-page"]')?.firstElementChild);
     expect(host.isConnected).toBe(true);
   });
 
@@ -195,29 +189,6 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
   });
 
-  it('编辑界面经协作界面给出的渲染回调进入容器，卸载函数卸干净', async () => {
-    await renderPage();
-    const { renderEditor } = lastMount().options;
-    const database = new RxDB({
-      dbName: 'collaboration-page-spec-team',
-      entities: [],
-      sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
-    });
-    const context: TeamEditorContext = { database, task: { id: 'task-1', name: '年度盘点' }, reportDirty: vi.fn() };
-    const container = document.body.appendChild(document.createElement('div'));
-    try {
-      const unmount = renderEditor(container, context);
-      await TestBed.inject(ApplicationRef).whenStable();
-      expect(container.querySelectorAll('[data-testid="team-editor-stub"]')).toHaveLength(1);
-
-      unmount();
-      expect(container.childElementCount).toBe(0);
-    } finally {
-      container.remove();
-      await database.destroy();
-    }
-  });
-
   it('匿名导入读取失败时把原始错误交还协作界面处理', async () => {
     const failure = new Error('匿名库不可用');
     mocks.readAnonymousRecords.mockRejectedValue(failure);
@@ -242,7 +213,7 @@ describe('空间页接线（ADMIN-US-237）', () => {
     const alive = await renderPage();
 
     expect(mocks.mount).toHaveBeenCalledTimes(1);
-    expect(lastMount().host).toBe((alive.nativeElement as HTMLElement).firstElementChild);
+    expect(lastMount().host).toBe((alive.nativeElement as HTMLElement).querySelector('[data-testid="space-page"]')?.firstElementChild);
     expect(mocks.dispose).not.toHaveBeenCalled();
   });
 
@@ -270,7 +241,7 @@ describe('空间页接线（ADMIN-US-237）', () => {
     await vi.waitFor(() => expect(route.current().section).toBe('history'));
     expect(listener).toHaveBeenCalled();
     route.navigate('/s/a~app/retired');
-    await vi.waitFor(() => expect(router.url).toBe('/s/a~app/workspace'));
-    expect(route.current().section).toBe('workspace');
+    await vi.waitFor(() => expect(router.url).toBe('/s/a~app/entities'));
+    expect(route.current().section).toBe('entities');
   });
 });

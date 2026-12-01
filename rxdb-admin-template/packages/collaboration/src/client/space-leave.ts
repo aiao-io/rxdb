@@ -31,3 +31,32 @@ export function registerSpaceLeaveGuard(guard: SpaceLeaveGuard): () => void {
 export function canLeaveSpace(to: string): boolean {
   return current ? current(new URL(to, 'https://app.invalid').pathname) : true;
 }
+
+/** 接收空间实体页未保存状态的一方（协作界面挂在空间里时登记）。 */
+export type SpaceUnsavedSink = (dirty: boolean) => void;
+
+let sink: SpaceUnsavedSink | null = null;
+
+/**
+ * 登记接收方（ADMIN-US-238）：空间实体页把 `EntityList` 的未保存状态报到这里，协作界面据此标出、离开前提示，
+ * 并拦下推送、拉取、切换分支与切换空间。
+ *
+ * @param next - 接收方
+ * @returns 撤销登记
+ */
+export function registerSpaceUnsavedSink(next: SpaceUnsavedSink): () => void {
+  sink = next;
+  return () => {
+    if (sink === next) sink = null;
+  };
+}
+
+/**
+ * 空间实体页报告未保存的输入（React 的 `onDirtyChange`、Angular 的 `dirtyChange`、Vue 的 `dirty-change` 原样转过来）；
+ * 页面卸载时报一次 false。没有接收方（不在空间里）时什么都不做。
+ *
+ * @param dirty - 有没有未保存的输入
+ */
+export function reportSpaceUnsaved(dirty: boolean): void {
+  sink?.(dirty);
+}

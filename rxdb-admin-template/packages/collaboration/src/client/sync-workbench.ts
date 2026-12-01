@@ -168,6 +168,22 @@ export class SyncWorkbench {
     return this.#access;
   }
 
+  /**
+   * 当前空间的本机库（ADMIN-US-238）：空间子树把它交给实体页（React 的 `RxDBProvider`、Angular 的注入、Vue 的 `provideRxDB`）。
+   * 还没进空间、首次载入没完成或载入失败时为 undefined；不建立控制器。
+   */
+  get spaceDatabase(): TeamDatabase['rxdb'] | undefined {
+    return this.#controller?.teamDatabase()?.rxdb;
+  }
+
+  /**
+   * 当前空间里有没有打开着的分支（ADMIN-US-238）：没有时实体页停在主干镜像上，写入口整体停用，提示先新建或打开分支
+   * （ADMIN-US-249 交付后进入空间即停在工作分支上，这一条自然成立）。
+   */
+  get branchOpen(): boolean {
+    return !!this.#controller?.task;
+  }
+
   /** 同步中心面板是否已登记（没有登记时开关不出现）。 */
   get centerPanel(): SyncCenterPanel | undefined {
     return this.#panel;

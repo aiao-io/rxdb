@@ -51,7 +51,8 @@ export const pageZhMessages = {
   'entity.loadFailed': '加载失败',
   'entity.notFound': '未找到实体 {namespace}/{name}，请从左侧导航选择可见实体。',
   'entity.none': '没有可见实体',
-  'teamEditor.entities': '任务数据',
+  'space.entityBlocked': '先在上方新建或打开一条分支，才能修改这个空间里的数据',
+  'space.entityReadonly': '你在这个空间是{role}：可以浏览，不能新增、编辑或删除。需要修改时请联系空间的管理员。',
   'backup.title': '备份',
   'backup.description':
     '把工作台的全部数据导出为一致性归档文件。换设备或浏览器清数据后，可在空工作台用下方「恢复」导入。',
@@ -144,7 +145,8 @@ export const pageEnMessages: Record<keyof typeof pageZhMessages, string> = {
   'entity.loadFailed': 'Loading failed',
   'entity.notFound': 'Entity {namespace}/{name} was not found. Choose a visible entity from the navigation.',
   'entity.none': 'No visible entities',
-  'teamEditor.entities': 'Task data',
+  'space.entityBlocked': 'Create or open a branch above before changing data in this space',
+  'space.entityReadonly': 'You are {role} in this space: you can browse but cannot add, edit or delete. Contact a space admin if you need changes.',
   'backup.title': 'Backup',
   'backup.description':
     'Export all workbench data as a consistent archive. Restore it into an unused workbench after changing devices or clearing browser data.',

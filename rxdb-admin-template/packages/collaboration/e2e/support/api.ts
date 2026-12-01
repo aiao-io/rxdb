@@ -235,3 +235,19 @@ export async function expectForbidden(
   expect(response.body['error']).toBe('forbidden');
   expect(await spaceSnapshot(page, stack, workspace)).toEqual(before);
 }
+
+/**
+ * 主干的记录（经只读读取函数 `admin_shared_records`，与页面同一条读取路径）：主干只读表随 ADMIN-US-238 下线后，
+ * 用例经它核对合并之后主干上的内容。
+ * @returns 主干记录的字段值文本（按记录展开、便于按值断言）
+ */
+export async function mainRecords(page: Page, fixture: StackKeys, workspace: WorkspaceKey): Promise<string> {
+  const response = await rpc(page, fixture, 'admin_shared_records', {
+    p_team_id: workspace.teamId,
+    p_app_id: workspace.appId,
+    p_record_ids: null
+  });
+  expect(response.status, JSON.stringify(response.body)).toBe(200);
+  const body = response.body as { records: { fields: Record<string, unknown> }[] };
+  return body.records.map(record => Object.values(record.fields).map(String).join(' ')).join('\n');
+}

@@ -13,13 +13,15 @@ export async function fillSettled(target: Locator, value: string) {
     await expect(target).toHaveValue(value, { timeout: 1000 });
   }).toPass({ timeout: 15000 });
 }
-/** 团队任务的编辑界面：应用用模型驱动组件（rxdb-model 的实体列表与表单）渲染团队库，标签来自实体元数据。 */
-export const editor = (page: Page) => page.getByTestId('team-editor');
-/** 切到编辑界面里某个实体的页签（页签名是实体元数据的显示名）。 */
+/** 空间里的实体页（ADMIN-US-238）：应用用模型驱动组件渲染空间库，标签来自实体元数据。 */
+export const editor = (page: Page) => page.getByTestId('space-entities');
+/** 经侧栏空间菜单的「数据」组打开某个实体的实体页（菜单名是实体元数据的显示名），等列表出现。 */
 export async function entityTab(page: Page, label: string) {
-  const tab = editor(page).getByRole('tab', { name: label, exact: true });
-  await tab.click();
-  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  const link = page.getByTestId('space-entity-nav-link').and(page.getByRole('link', { name: label, exact: true }));
+  const target = await link.getAttribute('href');
+  await link.click();
+  if (target) await expect.poll(() => new URL(page.url()).pathname).toBe(target);
+  await expect(editor(page).locator('canvas').first()).toBeVisible();
 }
 /** 模型驱动对话框里的一个字段（按字段的显示名定位分组；必填字段的分组名带「 *」）。 */
 export const field = (page: Page, label: string) => page.getByRole('group', { name: new RegExp(`^${label}( \\*)?$`) });
@@ -83,7 +85,7 @@ export interface SceneNode {
   globalAABBBounds: { x1: number; x2: number; y1: number; y2: number };
   forEachChildren(cb: (child: SceneNode) => void): void;
 }
-/** 编辑界面列表里当前实体的记录（VTable 画在画布上，记录从表格实例读）；只取给定字段，表格还没挂上时为 null。 */
+/** 实体页列表里当前实体的记录（VTable 画在画布上，记录从表格实例读）；只取给定字段，表格还没挂上时为 null。 */
 export async function listRecords(page: Page, fields: readonly string[]): Promise<Record<string, unknown>[] | null> {
   return editor(page)
     .locator('canvas')

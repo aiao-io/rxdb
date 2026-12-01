@@ -19,6 +19,7 @@ import {
 import { spacePath, spaceRoutes, type SpaceKey } from '@rxdb-admin-template/collaboration/auth';
 import { entityDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries, type WorkbenchEntityEntry } from '../entities/entity-registry';
+import { COLLABORATION_ENTITIES } from '../entities/workbench-entities';
 import { domainZhMessages } from '../i18n/domain-messages';
 
 /** 实体图标（按实体名映射，未知实体用通用盒子图标）。 */
@@ -115,8 +116,8 @@ const SPACE_ICONS: Record<string, AdminIcon> = {
 };
 
 /**
- * 空间子树里的侧栏（ADMIN-US-237）：按协作包的路由清单生成，菜单项的标识与顺序和清单相同；需要权限的项（成员）
- * 只对持有它的成员出现。
+ * 空间子树里的侧栏（ADMIN-US-237）：「数据」组是空间库里的实体（ADMIN-US-238），其后按协作包的路由清单生成，
+ * 菜单项的标识与顺序和清单相同；需要权限的项（成员）只对持有它的成员出现。
  * @param space - 当前空间。
  * @param permissions - 我在这个空间持有的权限（位置信号里的授权快照）。
  * @param translate - 当前应用的翻译函数（协作词条以 `collaboration.` 为前缀）。
@@ -128,7 +129,21 @@ export function buildSpaceMenu(
   translate?: I18n['t']
 ): MenuNode<AdminIcon>[] {
   const label = (text: string): string => translate?.(`collaboration.${text}`) ?? text;
+  const domain = (key: keyof typeof domainZhMessages): string => translate?.(key) ?? domainZhMessages[key];
   return [
+    // 「数据」组（ADMIN-US-238）：空间库里注册的实体，各一个空间里的实体页地址；不带记录数徽标（徽标数的是本机库）
+    {
+      id: 'space-data',
+      label: domain('nav.data'),
+      expanded: true,
+      children: visibleEntityEntries(COLLABORATION_ENTITIES).map(entry => ({
+        id: `space-entity:${entry.namespace}/${entry.name}`,
+        label: entityDisplayName(entry, translate),
+        icon: ENTITY_ICONS[entry.name] ?? Boxes,
+        route: spacePath(space, `entities/${entry.namespace}/${entry.name}`),
+        testId: 'space-entity-nav-link'
+      }))
+    },
     {
       id: 'space',
       label: label('团队空间'),

@@ -12,7 +12,6 @@ export {
   type TeamDatabaseFactory,
   type TeamScope
 } from './client/team-database.js';
-export type { RenderTeamEditor, TeamEditorContext } from './client/team-editor.js';
 export * from './model.js';
 // 同步工作台内核（ADMIN-US-227）：三端绑定与顶栏同步组从这里取状态与命令
 export type { AttentionItem } from './client/attention.js';

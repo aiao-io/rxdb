@@ -23,7 +23,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。与 [ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-250](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 同批交付。
 - 承接的旧验收：ADMIN-US-205 AC#1、AC#3、AC#6；ADMIN-US-221 AC#2。旧故事保持 Done 留档，本故事交付时在对应旧 AC 旁注明接替关系。
-- 现状：团队数据的编辑区嵌在协作页的工作区里。三端的 `pages/team-editor.*` 用实体页签加 `EntityList`，高度固定 32rem（[team-editor.tsx](../../../apps/react/src/app/pages/team-editor.tsx) 的 `EDITOR_HEIGHT`），由协作包经 `renderEditor` 回调渲染成独立的 React 根、Angular 动态组件或 Vue 应用（`pages/team-editor-renderer.*`）。只有打开了自己的任务才出现；它没有地址，不进外壳的页签栏与面包屑。
+- 现状：团队数据的编辑区嵌在协作页的工作区里。三端的 `pages/team-editor.*` 用实体页签加 `EntityList`，高度固定 32rem（`team-editor.tsx`（已随 ADMIN-US-238 删除） 的 `EDITOR_HEIGHT`），由协作包经 `renderEditor` 回调渲染成独立的 React 根、Angular 动态组件或 Vue 应用（`pages/team-editor-renderer.*`）。只有打开了自己的任务才出现；它没有地址，不进外壳的页签栏与面包屑。
 - 现状：主干是另一块只读表。`client/workspace-view.ts` 的 `sharedPanel()` 向服务端读全部记录（`admin_shared_records`）后整表渲染，没有筛选、排序与详情，离线不可用；只读成员与审核者只能看这张表。
 - 本机数据的实体页（三端 `pages/entity-list-page.*`）用的是同一个 `EntityList`，库取自最近的 Provider。[ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 把空间路由子树里的库换成空间库之后，同一个页面组件就能读写团队数据。
 - 写权限已经在本机生效：空间库的实体是业务实体的克隆，增删改要求 `edit`（`client/team-database.ts` 的 `teamDatabaseOptions()`，[ADMIN-US-224](ADMIN-US-224-team-database-standard-grants.md)），`EntityList` 随授权快照显隐入口。缺的是原因说明：平台只在「只读实例」与「还没取到授权」两种情形下显示提示条，没有 `edit` 时只是把入口藏起来。

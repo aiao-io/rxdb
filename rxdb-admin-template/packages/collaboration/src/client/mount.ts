@@ -21,17 +21,16 @@ import {
   type SpaceKey,
   type SpaceSection
 } from './space-directory.js';
-import { registerSpaceLeaveGuard } from './space-leave.js';
+import { registerSpaceLeaveGuard, registerSpaceUnsavedSink } from './space-leave.js';
 import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
 import { defaultSyncWorkbench } from './sync-workbench.js';
 import type { TaskEntry } from './task-ledger.js';
 import { taskView, type TaskPrActions } from './task-view.js';
 import type { TeamDatabaseFactory } from './team-database.js';
-import type { RenderTeamEditor } from './team-editor.js';
 import { teamPicker, type TeamPickerActions } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
-import { importPreview, noTaskNotice, sharedPanel, tasksPanel } from './workspace-view.js';
+import { importPreview, noTaskNotice, tasksPanel } from './workspace-view.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 export interface CollaborationOptions {
   /** 协作 HTTP 接口的路径前缀，默认 `/collaboration-api`（开发与预览服务器把它代理到真实服务端）。 */
@@ -56,8 +55,6 @@ export interface CollaborationOptions {
    * 协作包在第一次打开任务时打开它（装上 working-tree 并在空库上启用），切换团队、退出或锁定时关闭。
    */
   createTeamDatabase: TeamDatabaseFactory;
-  /** 任务的编辑界面（ADMIN-US-221 AC#4）：应用用模型驱动组件渲染团队库的实体列表与表单，约定见 {@link RenderTeamEditor}。 */
-  renderEditor: RenderTeamEditor;
   /**
    * 路由（ADMIN-US-237）：空间与分区来自地址。界面里进入空间、换分区与选中变更请求都经它导航，
    * 地址变了再按新地址重绘；空间为 null 是空间列表页。
@@ -84,38 +81,34 @@ export interface CollaborationRoute {
 
 /** 分区与界面内视图的对应。 */
 const sectionViews: Readonly<Record<SpaceSection, CollaborationView>> = {
-  workspace: 'workspace',
+  // 实体页：协作界面只渲染实体页上方的上下文区（ADMIN-US-238）
+  entities: 'workspace',
   changes: 'prs',
   history: 'history',
   notifications: 'notifications',
   members: 'members'
 };
 
-/** 一次重绘里各区域的内容：顶栏、提示、左栏、主栏（编辑区上方与下方），以及编辑区是否显示。 */
+/** 一次重绘里各区域的内容：顶栏、提示、左栏与主栏。 */
 interface Regions {
   top: HTMLElement[];
   aside: HTMLElement[];
   main: HTMLElement[];
-  bottom: HTMLElement[];
-  editor: boolean;
 }
 
 /**
  * 三端共享的协作界面，所有用户内容均通过文本节点渲染。
  *
  * @remarks
- * 页面结构：吸顶的顶栏（标题、团队切换、连接状态、在线成员与账号，进入团队后下面是分区页签）、提示条，以及内容区。
- * 未登录时内容区是居中的登录卡片；登录后还没进团队时是团队卡片与接受邀请；进入团队后按页签分为工作区（左栏「我的任务」，
- * 主栏是任务状态条、编辑区与共享数据）、数据 PR、历史与审计、通知与成员与权限。
+ * 空间与分区来自地址（ADMIN-US-237）。页面结构：吸顶的页头（标题、当前空间名、在线成员与刷新）、提示条，以及内容区。
+ * 未登录时内容区是登录提示；空间列表页是空间卡片与接受邀请；进入空间后按分区：实体页上方的上下文区（左栏「我的分支」，主栏是
+ * 分支状态条，ADMIN-US-238；实体页本身由应用在空间子树里渲染）、变更请求、历史与审计、通知与成员。各区域每次变化整块重绘。
  *
- * 除编辑区外，各区域每次变化整块重绘；编辑区交给应用的 `renderEditor`，在同一个任务打开期间保持不动，不随面板重绘而重建，
- * 切到其他页签时只隐藏、不卸载。任务切换、关闭或会话锁定时，先卸载编辑界面，控制器才切分支或关库；打开新任务时自动回到工作区。
- *
- * 编辑界面经 `reportDirty` 报告对话框里还没保存的输入（ADMIN-US-205 AC#5）：有的时候任务状态里另起一行标出，离开页面前浏览器提示，
- * 控制器拦下同步、切换与退出；会话失效引起的锁定拦不住，编辑界面随之卸载、输入丢弃，面板上说明这一点。
+ * 空间实体页经轻量入口报告对话框里还没保存的输入（`reportSpaceUnsaved`）：有的时候分支状态里另起一行标出，离开页面前浏览器提示，
+ * 推送、切换与离开空间都被拦下。
  * @param host 承载界面的容器元素；卸载时会清空其内容。
- * @param options 团队库工厂、编辑界面，以及接口前缀、翻译与匿名数据导入等可选项。
- * @returns 卸载函数：移除全部监听、卸载编辑界面、关闭还开着的对话框并清空容器；控制器由同步工作台内核持有（ADMIN-US-227），不随界面释放。
+ * @param options 团队库工厂、路由，以及接口前缀、翻译与匿名数据导入等可选项。
+ * @returns 卸载函数：移除全部监听、关闭还开着的对话框并清空容器；控制器由同步工作台内核持有（ADMIN-US-227），不随界面释放。
  */
 export function mountCollaboration(host: HTMLElement, options: CollaborationOptions): () => void {
   useTranslation(options.translate);
@@ -139,33 +132,28 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const aside = element('aside', '', 'flex min-w-0 flex-col gap-4');
   const main = element('div', '', 'flex min-w-0 flex-col gap-4');
   const mainTop = element('div', '', 'flex min-w-0 flex-col gap-4 empty:hidden');
-  const editorHost = element('section', '', 'min-w-0 rounded-box border border-base-300 bg-base-100 p-3 sm:p-4');
-  const mainBottom = element('div', '', 'flex min-w-0 flex-col gap-4 empty:hidden');
-  editorHost.hidden = true;
-  main.append(mainTop, editorHost, mainBottom);
+  main.append(mainTop);
   body.append(aside, main);
   frame.append(top, alerts, body);
   host.className = 'collaboration page-host group overflow-auto';
   host.replaceChildren(frame);
-  /** 正在显示的编辑界面：任务与分支组成的键，以及应用交回的卸载函数。 */
-  let editor: { key: string; dispose: () => void } | undefined;
   let busy = 0;
   let disposed = false;
   /** 当前地址与它对应的分区（ADMIN-US-237：空间与分区来自地址）。 */
   let route = options.route.current();
   let view: CollaborationView = sectionViews[route.section];
-  /** 这次重绘里编辑区是否该显示（工作区分区、或离线打开的任务）。 */
-  let editorVisible = false;
   const render = () => {
     if (!disposed) renderPage();
   };
-  /** 编辑界面里未保存的输入：报告改变状态时同步给控制器（它据此拦下同步与切换）并重绘任务状态。 */
+  /**
+   * 空间实体页里未保存的输入（ADMIN-US-238）：实体页经轻量入口报上来，同步给控制器（它据此拦下推送与切换）、
+   * 有输入时挂离开提示，并重绘分支状态。
+   */
   const unsaved = new UnsavedInput(window, dirty => {
     controller.unsavedInput = dirty;
     render();
   });
-  /** 上一个编辑界面卸载时还有没保存的输入、随之丢弃了（会话失效引起的锁定拦不住）：面板上说明，直到再打开一个编辑界面。 */
-  let discardedInput = false;
+  const unregisterUnsaved = registerSpaceUnsavedSink(unsaved.open());
   const perform = async (work: () => Promise<unknown>) => {
     busy++;
     host.setAttribute('aria-busy', 'true');
@@ -200,9 +188,16 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 进入空间的地址：上次在这个空间停留的页面，没有则第一个页面。 */
   const entryOf = (space: SpaceKey) =>
     controller.user ? new SpaceLocations(window.localStorage, controller.user.id).entry(space) : spacePath(space);
+  /** 正在接受邀请：控制器随之进入新空间，这期间地址还停在空间列表页，不能因此离开空间（见 {@link enterRoute}）。 */
+  let accepting = false;
   const acceptInvitation = async (link: string) => {
     const invite = parseInvitationLink(link);
-    await controller.acceptInvitation(invite.teamId, invite.appId, invite.id, invite.token);
+    accepting = true;
+    try {
+      await controller.acceptInvitation(invite.teamId, invite.appId, invite.id, invite.token);
+    } finally {
+      accepting = false;
+    }
     leavePr();
     history.replaceState(null, '', location.pathname);
     controller.notify('邀请已接受', 'success');
@@ -238,7 +233,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       return;
     }
     if (!target) {
-      if (controller.workspace) void perform(() => controller.leaveWorkspace());
+      if (controller.workspace && !accepting) void perform(() => controller.leaveWorkspace());
       return;
     }
     if (controller.workspace && sameSpace(controller.workspace, target)) return;
@@ -297,49 +292,18 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     unavailable?.dispose();
     unavailable = undefined;
   };
-  const showEditor = () => {
-    editorHost.hidden = !editor || !editorVisible;
-  };
-  /** 编辑界面跟随打开着的任务：任务或分支变了先卸载旧的，再在同一个编辑区里渲染新的；打开新任务时回到工作区。 */
-  const syncEditor = () => {
-    const task = controller.task;
+  /** 已交给离线外壳缓存过的空间库：空间库打开之后才懒加载的资源（sqlite-wasm 等）也要缓存，离线冷启动才打得开。 */
+  let offlinePrepared: unknown;
+  const prepareOffline = () => {
     const database = controller.teamDatabase();
-    const key = task && database ? JSON.stringify([database.scope, task.context.taskId, task.branchId]) : '';
-    if (editor?.key === key) return;
-    // 先作废旧编辑界面的报告入口再卸载它：卸载时实体列表补报的 false 不再触发重绘，重绘会再走到这里
-    if (unsaved.close()) discardedInput = true;
-    controller.unsavedInput = false;
-    editor?.dispose();
-    editor = undefined;
-    editorHost.replaceChildren();
-    if (!task || !database) {
-      showEditor();
-      return;
-    }
-    discardedInput = false;
-    // 离线打开的任务没有团队页，留在空间列表页之外的地址上；在线时打开任务回到分支分区
-    if (controller.snapshot) view = 'workspace';
-    editorVisible = true;
-    const container = element('div');
-    editorHost.append(container);
-    editor = {
-      key,
-      dispose: options.renderEditor(container, {
-        database: database.rxdb,
-        task: { id: task.context.taskId, name: task.name },
-        reportDirty: unsaved.open()
-      })
-    };
-    showEditor();
-    // 团队库打开之后才懒加载的资源（sqlite-wasm 等）也交给离线外壳缓存，离线冷启动才能打开这个任务
+    if (!database || database === offlinePrepared) return;
+    offlinePrepared = database;
     refreshOfflineShell();
   };
-  /** 焦点在编辑区之外的输入控件里：用户正在面板上打字，整块重绘会打断输入。 */
+  /** 焦点在面板的输入控件里：用户正在打字，整块重绘会打断输入。 */
   const typing = () => {
     const active = document.activeElement;
-    return (
-      !!active && host.contains(active) && !editorHost.contains(active) && active.matches('input, select, textarea')
-    );
+    return !!active && host.contains(active) && active.matches('input, select, textarea');
   };
   /** 打字期间收到变化、跳过了重绘：焦点离开输入控件之后补上，免得面板停在过期的画面上。 */
   let stale = false;
@@ -347,7 +311,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   let pressing = false;
   const change = () => {
     enterRoute();
-    syncEditor();
+    prepareOffline();
     if (controller.user && !busy && typing()) {
       stale = true;
       return;
@@ -390,7 +354,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   host.addEventListener('keydown', escapeMenus);
   function renderPage() {
     stale = false;
-    syncEditor();
     const context = JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId]);
     if (context !== renderedContext) {
       renderedContext = context;
@@ -406,22 +369,25 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const disclosure = formDrafts.focusedDisclosure();
     const active = document.activeElement;
     const typed = active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement ? active : null;
-    const focusLabel = typed && !editorHost.contains(typed) ? typed.getAttribute('aria-label') : null;
+    const focusLabel = typed ? typed.getAttribute('aria-label') : null;
     const selection = typed?.selectionStart ?? null;
     const layout = regions();
+    // 实体页上方的上下文区只占它需要的高度，下面是应用的实体页（ADMIN-US-238）；其余分区占满页面
+    const contextArea = !!route.space && view === 'workspace' && !!controller.snapshot;
+    host.className =
+      contextArea ?
+        'collaboration group max-h-[45vh] shrink-0 overflow-auto'
+      : 'collaboration page-host group overflow-auto';
+    host.dataset['section'] = contextArea ? 'entities' : view;
     top.className =
       'sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b border-base-300 bg-base-100/95 px-4 py-4 backdrop-blur md:-mx-6 md:px-6';
     top.replaceChildren(...layout.top);
     alerts.replaceChildren(...notices());
     aside.replaceChildren(...layout.aside);
     mainTop.replaceChildren(...layout.main);
-    mainBottom.replaceChildren(...layout.bottom);
     aside.hidden = !layout.aside.length;
     body.className =
       layout.aside.length ? 'grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]' : 'flex flex-col gap-4';
-    editorVisible = layout.editor;
-    editorHost.setAttribute('aria-label', tx('编辑分支数据'));
-    showEditor();
     if (prs.focusThread) focusThread(prs.focusThread);
     formDrafts.restore(
       JSON.stringify([
@@ -457,7 +423,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 按登录状态与地址决定各区域的内容。 */
   function regions(): Regions {
     const top = [pageHeader(controller, headerActions)];
-    const empty = { aside: [], bottom: [], editor: false };
+    const empty = { aside: [] };
     if (!controller.user) return { ...empty, top, main: [signedOut()] };
     if (!route.space) {
       dropUnavailable();
@@ -478,7 +444,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       };
     if (!here) {
       // 离线打开的本机任务：没有团队页，只有任务状态与编辑区
-      if (controller.task) return { ...empty, top, main: [taskView(controller, perform)], editor: true };
+      if (controller.task) return { ...empty, top, main: [taskView(controller, perform)] };
       // 离线打开空间地址、还没打开分支：列出此设备上离线可继续的分支（ADMIN-US-237 步骤三之前沿用空间列表页的那一节）
       if (!controller.online) return { ...empty, top, main: [teamPicker(controller, pickerActions)] };
       return { ...empty, top, main: [emptyState('refresh-cw', '正在进入空间…')] };
@@ -490,7 +456,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           [tasksPanel(controller, perform, read && (() => importPreview(controller, perform, read)))]
         : [];
       const main = controller.task ? [taskView(controller, perform, taskPr())] : [noTaskNotice(controller)];
-      return { top, aside, main, bottom: [sharedPanel(controller)], editor: true };
+      return { top, aside, main };
     }
     const content = {
       prs: () => prs.view(),
@@ -551,17 +517,12 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (thread || view !== 'prs' || prs.tab !== 'discussion' || prs.selected !== focusPr) prs.focusThread = null;
   }
   /**
-   * 页头下方的提示：最近一条提示、丢弃输入的说明与待确认的请求。最近一条提示在未登录时也显示：
+   * 页头下方的提示：最近一条提示与待确认的请求。最近一条提示在未登录时也显示：
    * 初始化失败（离线时缓存授权已过期等）的原因只在这里。
    */
   function notices(): HTMLElement[] {
     const list: HTMLElement[] = [];
     if (controller.message) list.push(alert(controller.message, controller.messageTone, dismissMessage));
-    if (discardedInput) {
-      const notice = alert('编辑界面已关闭，其中还没保存的输入已丢弃', 'warning');
-      notice.dataset['discardedInput'] = 'true';
-      list.push(notice);
-    }
     if (controller.user && controller.pending()) list.push(pendingView());
     return list;
   }
@@ -618,7 +579,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const candidates = [
       ...host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[aria-label], textarea[aria-label]')
     ];
-    const target = candidates.find(node => node.getAttribute('aria-label') === label && !editorHost.contains(node));
+    const target = candidates.find(node => node.getAttribute('aria-label') === label);
     if (!target) return;
     target.focus({ preventScroll: true });
     // email、number 等类型的输入框不支持选区，调用 setSelectionRange 会抛错
@@ -666,10 +627,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     document.removeEventListener('pointercancel', release);
     host.removeEventListener('input', formDrafts.remember);
     host.removeEventListener('change', formDrafts.remember);
-    // 撤下离开提示：协作界面整个卸载了，编辑界面随之卸载
+    // 撤下离开提示与未保存输入的接收：协作界面整个卸载了
+    unregisterUnsaved();
     unsaved.close();
-    editor?.dispose();
-    editor = undefined;
     closeModals();
     host.replaceChildren();
   };

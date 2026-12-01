@@ -1,11 +1,8 @@
 import { RxDB, SyncType } from '@aiao/rxdb';
 import type { I18n } from '@aiao/rxdb-i18n';
-import type {
-  CollaborationOptions,
-  mountCollaboration,
-  TeamDatabaseFactory,
-  TeamEditorContext
-} from '@rxdb-admin-template/collaboration';
+import { I18nProvider } from '@aiao/rxdb-i18n-react';
+import { useRxDB } from '@aiao/rxdb-react';
+import type { CollaborationOptions, mountCollaboration, TeamDatabaseFactory } from '@rxdb-admin-template/collaboration';
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { act, cleanup, render } from '@testing-library/react';
 import { StrictMode, type ReactNode } from 'react';
@@ -18,6 +15,13 @@ import SpacePage from './space-page';
 
 const mocks = vi.hoisted(() => ({
   database: { name: 'workbench-database' },
+  /** 同步工作台内核的替身：空间库、能否编辑与有没有打开着的分支。 */
+  workbench: {
+    spaceDatabase: undefined as unknown,
+    branchOpen: false,
+    canEdit: false,
+    listeners: new Set<() => void>()
+  },
   shell: { i18n: undefined as unknown as I18n },
   dispose: vi.fn<() => void>(),
   mount: vi.fn<typeof mountCollaboration>(),
@@ -28,24 +32,52 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
   ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
   mountCollaboration: mocks.mount,
-  readAnonymousRecords: mocks.readAnonymousRecords
+  readAnonymousRecords: mocks.readAnonymousRecords,
+  defaultSyncWorkbench: () => ({
+    get spaceDatabase() {
+      return mocks.workbench.spaceDatabase;
+    },
+    get branchOpen() {
+      return mocks.workbench.branchOpen;
+    },
+    access: { can: () => mocks.workbench.canEdit },
+    subscribe: (listener: () => void) => {
+      mocks.workbench.listeners.add(listener);
+      return () => mocks.workbench.listeners.delete(listener);
+    }
+  })
 }));
 vi.mock('../rxdb/setup_rxdb', () => ({ default: () => mocks.database }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
-// 编辑组件本身由 team-editor.spec 覆盖，这里只看渲染回调把它渲染进容器
-vi.mock('./team-editor', async () => {
-  const { createElement } = await import('react');
-  return { default: () => createElement('p', { 'data-testid': 'team-editor-stub' }) };
-});
+
+/** 实体页出口里的探针：读出最近的 RxDBProvider 交给它的库名。 */
+function EntityProbe() {
+  return <p data-testid='entity-probe'>{useRxDB().config.dbName}</p>;
+}
 
 /** 协作界面交给匿名导入的数据模式清单：接线只原样转交，用一个最小的清单即可。 */
 const schema = { schemaVersion: 1, entities: [] };
 
 /** 在数据路由里渲染空间页（任意地址都落到它，`useBlocker` 需要数据路由），`wrap` 可再包一层（严格模式）。 */
 function page(path = '/s', wrap: (node: ReactNode) => ReactNode = node => node) {
-  const router = createMemoryRouter([{ path: '*', element: <SpacePage /> }], { initialEntries: [path] });
-  return render(wrap(<RouterProvider router={router} />));
+  const router = createMemoryRouter(
+    [
+      {
+        path: '*',
+        element: <SpacePage />,
+        children: [{ path: '*', element: <EntityProbe /> }]
+      }
+    ],
+    { initialEntries: [path] }
+  );
+  return render(
+    wrap(
+      <I18nProvider value={mocks.shell.i18n}>
+        <RouterProvider router={router} />
+      </I18nProvider>
+    )
+  );
 }
 
 /** 取最近一次挂载收到的宿主元素与接线选项。 */
@@ -122,7 +154,7 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     const { host } = lastMount();
     expect(host.tagName).toBe('DIV');
-    expect(host).toBe(view.container.firstElementChild);
+    expect(host).toBe(view.getByTestId('space-page').firstElementChild);
     expect(host.isConnected).toBe(true);
   });
 
@@ -145,20 +177,18 @@ describe('空间页接线（ADMIN-US-237）', () => {
     );
   });
 
-  it('语言订阅在切换语言时通知监听器，退订后不再通知并释放运行时订阅', async () => {
+  it('语言订阅在切换语言时通知监听器，退订后不再通知', async () => {
     page();
     const { subscribeLanguage } = lastMount().options;
     if (!subscribeLanguage) throw new Error('缺少语言订阅接线');
     const listener = vi.fn();
     const unsubscribe = subscribeLanguage(listener);
-    expect(mocks.shell.i18n.changes$.observed).toBe(true);
 
     listener.mockClear();
     await act(async () => mocks.shell.i18n.setLocale('en'));
     expect(listener).toHaveBeenCalled();
 
     unsubscribe();
-    expect(mocks.shell.i18n.changes$.observed).toBe(false);
     listener.mockClear();
     await act(async () => mocks.shell.i18n.setLocale('zh-Hans'));
     expect(listener).not.toHaveBeenCalled();
@@ -189,27 +219,29 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
   });
 
-  it('编辑界面经协作界面给出的渲染回调进入容器，卸载函数卸干净', async () => {
-    page();
-    const { renderEditor } = lastMount().options;
+  it('实体页的出口包在空间库的 RxDBProvider 里；有编辑权但还没打开分支时出口停用并提示先新建或打开分支（ADMIN-US-238）', async () => {
     const database = new RxDB({
-      dbName: 'collaboration-page-spec-team',
+      dbName: 'space-page-spec-team',
       entities: [],
       sync: { local: { adapter: 'sqlite-wasm' }, type: SyncType.None }
     });
-    const context: TeamEditorContext = { database, task: { id: 'task-1', name: '年度盘点' }, reportDirty: vi.fn() };
-    const container = document.body.appendChild(document.createElement('div'));
     try {
-      let unmount: () => void = () => undefined;
-      await act(async () => {
-        unmount = renderEditor(container, context);
-      });
-      expect(container.querySelectorAll('[data-testid="team-editor-stub"]')).toHaveLength(1);
-
-      await act(async () => unmount());
-      expect(container.childElementCount).toBe(0);
+      mocks.workbench.spaceDatabase = database;
+      mocks.workbench.canEdit = true;
+      mocks.workbench.branchOpen = false;
+      const view = page('/s/a~app/entities/assets/Asset');
+      expect(view.getByTestId('entity-probe').textContent).toContain('space-page-spec-team');
+      expect(view.getByTestId('space-entity-blocked')).toBeTruthy();
+      expect(view.getByTestId('entity-probe').closest('[inert]')).not.toBeNull();
+      mocks.workbench.branchOpen = true;
+      await act(async () => mocks.workbench.listeners.forEach(listener => listener()));
+      expect(view.queryByTestId('space-entity-blocked')).toBeNull();
+      expect(view.getByTestId('entity-probe').closest('[inert]')).toBeNull();
+      // 其他分区（变更请求）不渲染实体页出口
+      cleanup();
+      expect(page('/s/a~app/changes').queryByTestId('entity-probe')).toBeNull();
     } finally {
-      container.remove();
+      mocks.workbench.spaceDatabase = undefined;
       await database.destroy();
     }
   });
@@ -249,6 +281,6 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(listener).toHaveBeenCalled();
     expect(route.current()).toEqual({ space: { teamId: 'a', appId: 'app' }, section: 'history', changeId: null });
     await act(async () => route.navigate('/s/a~app/retired'));
-    expect(route.current().section).toBe('workspace');
+    expect(route.current().section).toBe('entities');
   });
 });

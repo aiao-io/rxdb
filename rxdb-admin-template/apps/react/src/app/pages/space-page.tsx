@@ -1,20 +1,44 @@
-import { mountCollaboration, readAnonymousRecords, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
-import { authSession, canLeaveSpace } from '@rxdb-admin-template/collaboration/auth';
-import { useEffect, useRef, useState } from 'react';
-import { useBlocker, useLocation, useNavigate } from 'react-router-dom';
+import type { RxDB } from '@aiao/rxdb';
+import { useI18n } from '@aiao/rxdb-i18n-react';
+import { RxDBProvider } from '@aiao/rxdb-react';
+import {
+  defaultSyncWorkbench,
+  mountCollaboration,
+  readAnonymousRecords,
+  SpaceRouteBridge
+} from '@rxdb-admin-template/collaboration';
+import { authSession, canLeaveSpace, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Outlet, useBlocker, useLocation, useNavigate } from 'react-router-dom';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import { ENTITIES } from '../entities/workbench-entities';
 import setupRxdb from '../rxdb/setup_rxdb';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { workbenchShell } from '../shell/workbench-shell';
-import { renderTeamEditor } from './team-editor-renderer';
+
+/** 库实例的页面键：换空间或重新打开空间库之后，实体页整体卸载再挂上，不留旧库的引用（ADMIN-US-237）。 */
+const databaseKeys = new WeakMap<RxDB, number>();
+let nextDatabaseKey = 0;
+function keyOf(database: RxDB): number {
+  let key = databaseKeys.get(database);
+  if (key === undefined) {
+    key = ++nextDatabaseKey;
+    databaseKeys.set(database, key);
+  }
+  return key;
+}
 
 /**
  * 空间列表页 `/s` 与空间子树 `/s/:space/…`（ADMIN-US-237）：一个宿主挂协作界面，空间、分区与变更请求来自地址
  * （经协作包的路由桥）；子树里的段不在路由清单里时替换成第一段。
+ *
+ * @remarks
+ * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口包在空间库的 `RxDBProvider` 里，
+ * 本机数据同一套实体壳与列表页读写空间库。有编辑权但还没打开分支时（停在主干镜像上），出口整体停用并提示先新建或打开分支。
  */
 export default function SpacePage() {
+  const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -22,6 +46,10 @@ export default function SpacePage() {
   const [bridge] = useState(
     () => new SpaceRouteBridge(location.pathname, (path, replace) => void navigate(path, { replace }))
   );
+  const [workbench] = useState(() => defaultSyncWorkbench());
+  const subscribe = (listener: () => void) => workbench.subscribe(listener);
+  const database = useSyncExternalStore(subscribe, () => workbench.spaceDatabase);
+  const blocked = useSyncExternalStore(subscribe, () => workbench.access.can('edit') && !workbench.branchOpen);
   useEffect(() => bridge.follow(location.pathname), [bridge, location.pathname]);
   // 离开空间之前（换空间、去本机数据、后退）：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
   const blocker = useBlocker(
@@ -44,9 +72,31 @@ export default function SpacePage() {
       importAnonymous: schema => readAnonymousRecords(setupRxdb(), ENTITIES, schema),
       labels: collaborationLabels,
       createTeamDatabase,
-      renderEditor: renderTeamEditor,
       route: bridge
     });
   }, [bridge]);
-  return <div ref={host} />;
+  const entities = spaceRouteOf(location.pathname).location.section === 'entities' && !!database;
+  return (
+    <div className='flex min-h-0 flex-1 flex-col' data-testid='space-page'>
+      <div ref={host} />
+      {entities && (
+        <div className='flex min-h-0 flex-1 flex-col' data-testid='space-entities'>
+          {blocked && (
+            <p
+              className='alert alert-warning alert-soft mx-4 mt-2 text-sm'
+              role='status'
+              data-testid='space-entity-blocked'
+            >
+              {t('space.entityBlocked')}
+            </p>
+          )}
+          <div className='flex min-h-0 flex-1 flex-col' inert={blocked}>
+            <RxDBProvider key={keyOf(database)} db={database}>
+              <Outlet />
+            </RxDBProvider>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

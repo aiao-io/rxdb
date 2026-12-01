@@ -17,6 +17,7 @@ export {
 } from './client/shell-location.js';
 export {
   SpaceLocations,
+  closeSpaceTabs,
   decodeSpaceId,
   encodeSpaceId,
   isSpaceRoute,
@@ -29,9 +30,18 @@ export {
   type SpaceKey,
   type SpaceRoute,
   type SpaceRouteLocation,
-  type SpaceSection
+  type SpaceSection,
+  type SpaceTabs
 } from './client/space-directory.js';
-export { canLeaveSpace, registerSpaceLeaveGuard, type SpaceLeaveGuard } from './client/space-leave.js';
+export {
+  canLeaveSpace,
+  registerSpaceLeaveGuard,
+  registerSpaceUnsavedSink,
+  reportSpaceUnsaved,
+  type SpaceLeaveGuard,
+  type SpaceUnsavedSink
+} from './client/space-leave.js';
+export { roleLabel, type Role } from './roles.js';
 export { mountSyncSlot, type SyncSlotModule, type SyncSlotOptions } from './client/sync-slot.js';
 
 /** 判断回跳地址是否还在本站用的假想源：按浏览器同一套 URL 规则解析后，源不变才算本站路径。 */

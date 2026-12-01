@@ -55,12 +55,14 @@ export function renderSpaceSwitcher(panel: HTMLElement, options: SpaceSwitcherOp
   const locations = userId ? new SpaceLocations(storage, userId) : null;
   let stopped = false;
   let failed = false;
+  // 会话层跟随联网状态有延迟：浏览器已经报离线时直接按离线呈现，不去读（读不到也要等重试）
+  const online = options.session.online && navigator.onLine;
   const draw = () => {
     if (stopped) return;
-    panel.replaceChildren(...content(cache?.read() ?? null, !options.session.online || failed));
+    panel.replaceChildren(...content(cache?.read() ?? null, !online || failed));
   };
   draw();
-  if (userId && options.session.online) {
+  if (userId && online) {
     const read = options.read ?? (id => readDirectory(options.session, id));
     void read(userId)
       .then(entries => cache?.write(entries, (options.now ?? Date.now)()))
@@ -111,7 +113,7 @@ export function renderSpaceSwitcher(panel: HTMLElement, options: SpaceSwitcherOp
   }
 
   function noteOf(snapshot: ReturnType<SpaceDirectoryCache['read']>, stale: boolean): HTMLElement | null {
-    if (!snapshot && !options.session.online) return note('空间列表需要联网后才能取到', 'space-switcher-unavailable');
+    if (!snapshot && !online) return note('空间列表需要联网后才能取到', 'space-switcher-unavailable');
     if (snapshot && stale)
       return note(
         tx('这是上次更新的空间列表（{v0}）', { v0: dateTime(snapshot.fetchedAt) }),

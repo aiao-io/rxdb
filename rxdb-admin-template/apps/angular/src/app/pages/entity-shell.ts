@@ -2,6 +2,7 @@ import { useRxDB } from '@aiao/rxdb-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { Component, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
+import { parseSpacePath, spacePath } from '@rxdb-admin-template/collaboration/auth';
 import { visibleEntityEntries } from '../entities/entity-registry';
 @Component({
   selector: 'app-entity-shell',
@@ -21,7 +22,19 @@ export default class EntityShell {
   constructor() {
     const router = inject(Router);
     const first = this.entries[0];
-    if (first && router.url.split(/[?#]/, 1)[0] === '/entities')
-      void router.navigateByUrl(`/entities/${first.namespace}/${first.name}`, { replaceUrl: true });
+    const path = router.url.split(/[?#]/, 1)[0];
+    const base = entityBase(path);
+    if (first && path === base)
+      void router.navigateByUrl(`${base}/${first.namespace}/${first.name}`, { replaceUrl: true });
   }
+}
+
+/**
+ * 实体页的基地址（ADMIN-US-238）：本机数据是 `/entities`，空间子树里是 `/s/<空间标识>/entities`。
+ * @param pathname - 当前地址
+ * @returns 基地址（不带结尾斜杠）
+ */
+export function entityBase(pathname: string): string {
+  const inSpace = parseSpacePath(pathname);
+  return inSpace ? spacePath(inSpace.space, 'entities') : '/entities';
 }
