@@ -1,11 +1,10 @@
 /**
- * 工作台目录（ADMIN-US-237，D-25 改写）：工作台路由清单、旧地址的重定向、页签清理与本机数据子树。
+ * 工作台目录（ADMIN-US-237，D-25 改写）：工作台路由清单、空间地址的生成与解析、页签清理与本机数据子树。
  *
  * @remarks
- * 一个部署一个工作台（契约 C12「一个工作台」）：工作台占用站点根下的业务路由，工作台标识不进地址。三端的路由表与侧栏都从
- * {@link spaceRoutes} 生成，清单一次登记信息架构里的全部段，页面与侧栏入口随各自的故事交付（`page`）。旧地址 `/s`、
- * `/s/:空间/<段>` 与 `/collaboration` 重定向到工作台的同名页面（{@link legacyWorkbenchPath}）。分支不进地址（C08）：恢复的是
- * 工作台库里当前激活的分支。本机数据（未同步）在 `/local/…` 子树（{@link localDataPath}），本机工作台库下线时连同子树删去。
+ * 一个部署一个工作台（契约 C12「一个工作台」）：空间地址仍用 `/s/:空间/<段>`（{@link spacePath}）——页签与存储键靠它定位，
+ * 旧地址 `/collaboration` 与站点根重定向由 {@link legacyWorkbenchPath} 承接。三端的路由表与侧栏都从 {@link spaceRoutes}
+ * 生成。分支不进地址（C08）：恢复的是工作台库里当前激活的分支。本机数据（未同步）在 `/local/…` 子树（{@link localDataPath}）。
  * 服务端的工作区维度保留：工作台仍是「团队标识 × 应用标识」一行，{@link SpaceKey} 是它的稳定键。
  */
 
@@ -91,8 +90,7 @@ export interface SpaceRoute {
   /** 需要的权限；没有时所有可读成员都可见（ADMIN-US-242 改为功能键） */
   readonly permission: 'manage' | null;
   /**
-   * 页面已交付：三端路由表与侧栏只收录已交付的段。未交付的段登记在清单里（改动清单「信息架构」），页面随各自的故事交付，
-   * 打开它的地址时回到工作台的第一个页面。
+   * 页面已交付：三端路由表与侧栏只收录已交付的段。
    */
   readonly page: boolean;
 }
@@ -103,13 +101,6 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
   { path: 'entities', section: 'entities', menu: null, permission: null, page: true },
   { path: 'entities/:namespace/:name', section: 'entities', menu: null, permission: null, page: true },
   {
-    path: 'my-changes',
-    section: 'my-changes',
-    menu: { key: 'space-my-changes', label: '我的修改', icon: 'file-diff', group: 'top' },
-    permission: null,
-    page: false
-  },
-  {
     path: 'changes',
     section: 'changes',
     menu: { key: 'space-changes', label: '变更请求', icon: 'git-pull-request', group: 'collaboration' },
@@ -118,25 +109,11 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
   },
   { path: 'changes/:id', section: 'changes', menu: null, permission: null, page: true },
   {
-    path: 'branches',
-    section: 'branches',
-    menu: { key: 'space-branches', label: '分支', icon: 'git-branch', group: 'collaboration' },
-    permission: null,
-    page: false
-  },
-  {
     path: 'history',
     section: 'history',
     menu: { key: 'space-history', label: '历史与审计', icon: 'history', group: 'collaboration' },
     permission: null,
     page: true
-  },
-  {
-    path: 'audit',
-    section: 'audit',
-    menu: { key: 'space-audit', label: '审计', icon: 'scroll-text', group: 'collaboration' },
-    permission: null,
-    page: false
   },
   {
     path: 'notifications',
@@ -151,27 +128,6 @@ export const spaceRoutes: readonly SpaceRoute[] = Object.freeze([
     menu: { key: 'space-members', label: '成员', icon: 'users', group: 'settings' },
     permission: 'manage',
     page: true
-  },
-  {
-    path: 'invite',
-    section: 'invite',
-    menu: { key: 'space-invite', label: '邀请成员', icon: 'user-plus', group: 'settings' },
-    permission: 'manage',
-    page: false
-  },
-  {
-    path: 'invitations',
-    section: 'invitations',
-    menu: { key: 'space-invitations', label: '邀请记录', icon: 'mail', group: 'settings' },
-    permission: 'manage',
-    page: false
-  },
-  {
-    path: 'protection',
-    section: 'protection',
-    menu: { key: 'space-protection', label: '主干保护', icon: 'shield', group: 'settings' },
-    permission: 'manage',
-    page: false
   }
 ] satisfies SpaceRoute[]);
 
@@ -211,11 +167,11 @@ export function isLocalDataPath(pathname: string): boolean {
   return pathname === localDataRoot || pathname.startsWith(`${localDataRoot}/`);
 }
 
-/** 清单里各段的第一级（含未交付的段）。 */
+/** 清单里各段的第一级。 */
 const workbenchSegments = new Set(spaceRoutes.map(route => route.path.split('/')[0]));
 
 /**
- * 地址是否属于工作台：站点根，或第一级是清单里的段（含未交付的段）。本机数据、登录页与旧地址不属于工作台。
+ * 地址是否属于工作台：站点根，或第一级是清单里的段。本机数据、登录页与旧地址不属于工作台。
  *
  * @param pathname - 站内地址（不带查询与片段）
  * @returns 是否工作台地址
@@ -242,6 +198,48 @@ function routeOf(path: string): SpaceRoute | undefined {
 }
 
 /**
+ * 段是否在清单里（带参数的段按形状匹配）。
+ *
+ * @param path - 相对站点根的段
+ * @returns 段对得上清单里的某一项
+ */
+export function isSpaceRoute(path: string): boolean {
+  return routeOf(path) !== undefined;
+}
+
+/** 空间地址的前缀：空间地址仍是 `/s/:空间/…`（页签与存储键靠它定位）。 */
+const spacePrefix = '/s';
+
+/** 空间列表页地址。 */
+export const spaceListPath = spacePrefix;
+
+/**
+ * 一个空间的地址（ADMIN-US-237）：`/s/:空间/entities` 起，进入空间时回到上次停留的段（见 {@link SpaceLocations.entry}）。
+ *
+ * @param space - 空间
+ * @param path - 空间内的段（不带前导斜杠）；缺省为第一段
+ * @returns 空间地址，如 `/s/018f2b9e…~assets/changes/pr-1`
+ */
+export function spacePath(space: SpaceKey, path: string = spaceRoutes[0].path): string {
+  const base = `${spacePrefix}/${encodeSpaceId(space)}`;
+  return path ? `${base}/${path}` : base;
+}
+
+/**
+ * 解析空间地址：`/s/:空间` 或 `/s/:空间/<段>`；`/s`（空间列表页）、形状不对的段与其他地址都不是空间地址。
+ *
+ * @param url - 站内地址（不带查询与片段）
+ * @returns 空间与空间内的段；不是空间地址时为 null
+ */
+export function parseSpacePath(url: string): { space: SpaceKey; path: string } | null {
+  const match = /^\/s\/([^/]+)(?:\/(.*))?$/.exec(url.replace(/\/+$/, ''));
+  if (!match) return null;
+  const space = decodeSpaceId(match[1]);
+  if (!space) return null;
+  return { space, path: match[2] ?? '' };
+}
+
+/**
  * 旧地址的去向（ADMIN-US-237 AC#6）：`/collaboration`、`/s` 与 `/s/:空间` 到站点根，`/s/:空间/<段>` 到工作台的同名段
  * （空间标识不再解析）。调用方保留查询参数与邀请片段。
  *
@@ -256,27 +254,28 @@ export function legacyWorkbenchPath(pathname: string): string | null {
   return rest ? `/${rest}` : '/';
 }
 
-/** 地址解析出的协作位置：分区与 `changes/:id` 里的变更请求。 */
+/** 地址解析出的协作位置：所在空间、分区与 `changes/:id` 里的变更请求。 */
 export interface SpaceRouteLocation {
+  readonly space: SpaceKey | null;
   readonly section: SpaceSection;
   readonly changeId: string | null;
 }
 
 /**
- * 三端共用的地址解析：工作台里的段不在清单里、或页面尚未交付时给出改去的地址（第一段），三端路由按它替换当前地址。
+ * 三端共用的地址解析：空间地址里的段不在清单里时给出改去的地址（该空间的第一段）；空间列表页与工作台根地址按第一段。
  *
- * @param pathname - 站内地址（工作台地址；站点根按第一段）
+ * @param pathname - 站内地址（不带查询与片段）
  * @returns 位置，以及要替换成的地址（不需要时为 null）
  */
 export function spaceRouteOf(pathname: string): { location: SpaceRouteLocation; redirect: string | null } {
-  const path = pathname.replace(/^\/+/, '').replace(/\/+$/, '');
-  const first: SpaceRouteLocation = { section: spaceRoutes[0].section, changeId: null };
-  if (!path) return { location: first, redirect: null };
-  const route = routeOf(path);
-  if (!route?.page) return { location: first, redirect: workbenchPath() };
-  const id = path.split('/')[1];
+  const first: SpaceRouteLocation = { space: null, section: spaceRoutes[0].section, changeId: null };
+  const parsed = parseSpacePath(pathname);
+  if (parsed === null) return { location: first, redirect: null };
+  const route = routeOf(parsed.path);
+  if (!route) return { location: { ...first, space: parsed.space }, redirect: spacePath(parsed.space) };
+  const id = parsed.path.split('/')[1];
   const changeId = route.section === 'changes' ? (id ?? null) : null;
-  return { location: { section: route.section, changeId }, redirect: null };
+  return { location: { space: parsed.space, section: route.section, changeId }, redirect: null };
 }
 
 /** 外壳页签栏里关页签要用到的部分（平台 `TabsStore`）。 */
@@ -289,17 +288,14 @@ export interface SpaceTabs {
 }
 
 /**
- * 关掉页签栏里全部工作台地址（站点根、清单里的段与旧地址）的页签，本机数据的页签不动（ADMIN-US-237 AC#9）：页签栏按设备共用，
- * 工作台地址里有变更请求标识与记录筛选，退出账号或换成另一个账号时不能留给下一个人。固定的页签先取消固定再关。
+ * 关掉页签栏里全部空间地址（`/s/:空间/…`）的页签，本机数据、空间列表页（`/s`）与工作台根地址的页签不动（ADMIN-US-237 AC#9）：
+ * 页签栏按设备共用，空间地址里有变更请求标识与记录筛选，退出账号或换成另一个账号时不能留给下一个人。固定的页签先取消固定再关。
  *
  * @param tabs - 外壳的页签栏
  */
 export function closeSpaceTabs(tabs: SpaceTabs): void {
-  const workbench = (url: string) => {
-    const pathname = new URL(url, 'https://tabs.invalid').pathname;
-    return isWorkbenchPath(pathname) || legacyWorkbenchPath(pathname) !== null;
-  };
-  for (const tab of tabs.value.tabs.filter(item => workbench(item.url))) {
+  const spaceTab = (url: string) => new URL(url, 'https://tabs.invalid').pathname.startsWith('/s/');
+  for (const tab of tabs.value.tabs.filter(item => spaceTab(item.url))) {
     if (tab.pinned) tabs.togglePin(tab.key);
     tabs.close(tab.key);
   }
@@ -326,4 +322,156 @@ export function sameSpace(a: SpaceKey, b: SpaceKey): boolean {
 export function pickWorkbench<T extends SpaceKey>(workspaces: readonly T[]): T | null {
   const sorted = [...workspaces].sort((a, b) => a.teamId.localeCompare(b.teamId) || a.appId.localeCompare(b.appId));
   return sorted[0] ?? null;
+}
+
+/** 空间清单里的一项：稳定键加上显示名与本人角色。 */
+export interface DirectoryEntry extends SpaceKey {
+  readonly name: string;
+  readonly role: Role;
+}
+
+/** 轻量键值存储（浏览器 `localStorage` 或测试替身）。 */
+export interface DirectoryStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+/** 角色：预设角色或自定义角色。 */
+type Role = 'admin' | 'merger' | 'editor' | 'reviewer' | 'viewer' | 'custom';
+
+const locationsKey = (account: string, space: SpaceKey) =>
+  `admin-collaboration-locations-v1:${account}:${encodeSpaceId(space)}`;
+const localLocationKey = (account: string) => `admin-collaboration-locations-v1:${account}:local`;
+const recentSpacesKey = (account: string) => `admin-collaboration-locations-v1:${account}:recent`;
+const directoryKey = (account: string) => `admin-collaboration-spaces:${account}`;
+
+/**
+ * 上次位置（ADMIN-US-237）：按用户记下每个空间里最后停留的段、最近进入的空间与本机数据的最后位置，进入空间时回到上次的段。
+ */
+export class SpaceLocations {
+  readonly #storage: DirectoryStorage;
+  readonly #account: string;
+
+  constructor(storage: DirectoryStorage, account: string) {
+    this.#storage = storage;
+    this.#account = account;
+  }
+
+  /**
+   * 进入一个空间时的地址：上次停留的段；没记过、或记下的段已不在清单里时到第一段。
+   *
+   * @param space - 空间
+   * @returns 空间地址
+   */
+  entry(space: SpaceKey): string {
+    const stored = this.#storage.getItem(locationsKey(this.#account, space));
+    return stored && isSpaceRoute(stored) ? spacePath(space, stored) : spacePath(space);
+  }
+
+  /**
+   * 记下一次访问：空间地址记进对应空间的条目（并推进最近空间），空间列表页不记，其他地址记为本机数据的最后位置。
+   *
+   * @param url - 站内地址（不带查询与片段）
+   */
+  visit(url: string): void {
+    const parsed = parseSpacePath(url);
+    if (parsed === null) {
+      if (url !== spaceListPath) this.#storage.setItem(localLocationKey(this.#account), url);
+      return;
+    }
+    this.#storage.setItem(locationsKey(this.#account, parsed.space), parsed.path);
+    const segment = encodeSpaceId(parsed.space);
+    const recent = this.#readRecent().filter(item => item !== segment);
+    recent.unshift(segment);
+    this.#storage.setItem(recentSpacesKey(this.#account), JSON.stringify(recent));
+  }
+
+  /**
+   * 启动时的去向：最近进入且仍可访问的空间（回到它的上次位置）；一个都没有时到空间列表页。
+   *
+   * @param accessible - 账号可访问的空间
+   * @returns 站内地址
+   */
+  resume(accessible: readonly SpaceKey[]): string {
+    const available = new Set(accessible.map(encodeSpaceId));
+    const picked = this.#readRecent().find(segment => available.has(segment));
+    if (!picked) return spaceListPath;
+    const space = decodeSpaceId(picked);
+    return space ? this.entry(space) : spaceListPath;
+  }
+
+  /**
+   * 本机数据的最后位置；没记过时为站点根。
+   *
+   * @returns 站内地址
+   */
+  local(): string {
+    return this.#storage.getItem(localLocationKey(this.#account)) ?? '/';
+  }
+
+  #readRecent(): string[] {
+    const raw = this.#storage.getItem(recentSpacesKey(this.#account));
+    if (!raw) return [];
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+}
+
+/**
+ * 空间清单缓存（ADMIN-US-237）：在线读到的清单连同取到时间按用户缓存；缓存只决定界面呈现，不作为授权（C08）。
+ */
+export class SpaceDirectoryCache {
+  readonly #storage: DirectoryStorage;
+  readonly #account: string;
+
+  constructor(storage: DirectoryStorage, account: string) {
+    this.#storage = storage;
+    this.#account = account;
+  }
+
+  /**
+   * 写入清单与取到的时间。
+   *
+   * @param entries - 空间清单
+   * @param fetchedAt - 取到的毫秒时间戳
+   */
+  write(entries: readonly DirectoryEntry[], fetchedAt: number): void {
+    this.#storage.setItem(directoryKey(this.#account), JSON.stringify({ entries, fetchedAt }));
+  }
+
+  /**
+   * 读缓存；没写过或写坏了时为 null。
+   *
+   * @returns 清单与取到的时间
+   */
+  read(): { entries: readonly DirectoryEntry[]; fetchedAt: number } | null {
+    const raw = this.#storage.getItem(directoryKey(this.#account));
+    if (!raw) return null;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        'entries' in parsed &&
+        Array.isArray(parsed.entries) &&
+        'fetchedAt' in parsed &&
+        typeof parsed.fetchedAt === 'number'
+      ) {
+        return { entries: parsed.entries as DirectoryEntry[], fetchedAt: parsed.fetchedAt };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** 清掉缓存。 */
+  clear(): void {
+    this.#storage.removeItem(directoryKey(this.#account));
+  }
 }
