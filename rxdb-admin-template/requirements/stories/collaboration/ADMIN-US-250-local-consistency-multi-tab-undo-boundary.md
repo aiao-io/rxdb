@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-250
 title: 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界
-status: Backlog
+status: Blocked
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
@@ -21,6 +21,7 @@ capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302]
 
 ## 背景
 
+- **阻塞（2026-12-01）**：[ADMIN-US-226](ADMIN-US-226-tech-validation-platform-gap-stories.md) 的 V4 不通过（[阶段 0 技术验证记录](../../plans/sync-workbench-validation-verification.md)），按技术笔记「V3 的结论与降级」最后一条标 Blocked，等平台交付分支级写保护或导入到非激活分支（缺口 1）。V3 通过：解除阻塞后多标签页按本故事的锁与广播交付，回执等待上限取 300 毫秒（实测往返最长约 0.1 秒）。V7 通过但需要「每次打开空间库后也清一次」：AC#11 的撤销边界按「导入、推送成功、切换分支之后清栈，并且每次打开空间库后也清一次」交付。
 - 交付阶段：阶段 1，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)。不承接旧验收。与 [ADMIN-US-249](ADMIN-US-249-working-branch-and-branch-chip.md)、[ADMIN-US-238](ADMIN-US-238-team-space-entity-pages.md)、[ADMIN-US-229](ADMIN-US-229-explicit-push.md)、[ADMIN-US-230](ADMIN-US-230-explicit-pull-visible.md) 同批交付：它们的推送、拉取与切换都在本故事的锁与遮罩里执行。
 - 现状：同一账号的两个标签页打开同一个空间时共用一个本机库，也共用「当前在哪条分支」这一个库级状态。一个标签页切了分支，另一个标签页读到的数据随之改变，但平台不通知它：多标签页网关只转发记录的新建、修改、删除（`packages/rxdb/src/gateway/RxDBTabsGateway.ts`），切换分支的事件不跨标签页。协作包自己没有用 Web Locks，也没有跨标签页广播；本机记录存在 `localStorage`，后写者为准（`client/task-ledger.ts`，路径前缀 `rxdb-admin-template/packages/collaboration/src/`，本节同）。
 - 现状：今天的兜底只挡得住协作包自己的命令。`client/team-tasks.ts` 的 `branchStatus()` 发现当前分支不是任务的分支时报「其他页面已修改草稿，请保留输入后重新打开」；实体列表的保存不经过它。平台在保存的事务里现读当前分支（`packages/rxdb-plugin-working-tree/src/working-tree/capture-hook.ts` 的 `#capture()`），另一个标签页切走之后，这一页的保存落在那条分支上，界面没有任何提示。
