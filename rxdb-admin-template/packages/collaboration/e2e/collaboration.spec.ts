@@ -73,7 +73,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await editor(page).getByRole('button', { name: '+ 新增', exact: true }).click();
   await fillSettled(field(page, '分类名').locator('input'), '没有保存的分类');
   await expect(taskState(page)).toHaveText('有已保存未提交的改动（3 项）');
-  await page.getByRole('button', { name: '关闭', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
   await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
   await expectList(page, '资产分类', 'name', ['电脑']);
   await page.reload();
@@ -196,11 +196,11 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await restore.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true }).click();
   await expect(page.getByRole('heading', { name: /任务：恢复 / })).toBeVisible();
   expect(await recordValue(page, '资产', ['name', '工作站'], '购入价')).toBe('130');
-  await expect(page.getByText(/待上传提交：0 · 已保存未提交：/)).toBeVisible();
+  await expect(taskState(page)).not.toHaveAttribute('data-task-state', 'committed');
   await expect(shared).toContainText('130');
   const firstHistory = await state(page, fixture);
   await editRecord(page, '资产', ['name', '工作站'], { 购入价: ['130', '125'] });
-  await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
   await pushBranch(page);
   await createPr(page);
   await page.getByRole('button', { name: '送审', exact: true }).click();
@@ -269,7 +269,7 @@ test('真实身份、任务保存、离线同步、非作者审批和原子合�
   await deleteRecord(page, '资产', ['name', '工作站']);
   await deleteRecord(page, '资产分类', ['name', '电脑']);
   await expectList(page, '资产分类', 'name', []);
-  await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
   await pushBranch(page);
   await createPr(page);
   await page.getByRole('button', { name: '送审', exact: true }).click();
@@ -352,7 +352,7 @@ test('离线冷启动只恢复有效授权上下文；过期和退出会锁定�
   await selectTeam(page, fixture.name);
   await createTask(page, '离线保留');
   await createRecord(page, '资产分类', { 分类名: '离线机密草稿' });
-  await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
   // 打开任务时团队库才懒加载 sqlite-wasm：离线外壳在那之后重新缓存一次，冷启动才打得开团队库
   await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
   await page.context().setOffline(true);
@@ -528,7 +528,7 @@ test('跨设备分叉另存后可恢复原任务远端，两个版本均保留',
   await expect(page.getByRole('heading', { name: '任务：保留设备甲', exact: true })).toBeVisible();
   await expectList(page, '资产分类', 'name', ['设备甲版本']);
   await createPr(page);
-  await expect(page.getByRole('button', { name: '保留设备甲 · 草稿', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '保留设备甲 · 未送审', exact: true })).toBeVisible();
   const forked = await state(page, fixture);
   const forkTask = forked.tasks.find(task => task.name === '保留设备甲')!;
   const originalTask = forked.tasks.find(task => task.name === '双设备任务')!;
@@ -551,7 +551,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await expect(page.getByRole('heading', { name: '主干保护修订号 2', exact: true })).toBeVisible();
   await createTask(page, '分级采购');
   await createRecord(page, '资产分类', { 分类名: '已核对分类' });
-  await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
   await pushBranch(page);
   await createPr(page);
   await page.getByRole('button', { name: '送审', exact: true }).click();
@@ -598,7 +598,7 @@ test('双团队切换保留本机任务并隔离查询、通知与在线成员',
   await selectTeam(page, fixture.name);
   await createTask(page, '甲团队草稿');
   await createRecord(page, '资产分类', { 分类名: '仅甲团队可见' });
-  await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
   await selectTeam(page, fixture.secondary.name);
   await expect(page.getByRole('button', { name: '打开分支：甲团队草稿', exact: true })).toHaveCount(0);
   await expect(editor(page)).toHaveCount(0);
@@ -606,12 +606,12 @@ test('双团队切换保留本机任务并隔离查询、通知与在线成员',
   // 乙团队是另一个团队库：甲团队的草稿不在这里
   await expectList(page, '资产分类', 'name', []);
   await createRecord(page, '资产分类', { 分类名: '仅乙团队可见' });
-  await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
   await pushBranch(page);
   await selectTeam(page, fixture.name);
   await page.getByRole('button', { name: '打开分支：甲团队草稿', exact: true }).click();
   await expectList(page, '资产分类', 'name', ['仅甲团队可见']);
-  await expect(page.getByText(/已保存未提交：有/)).toBeVisible();
+  await expect(taskState(page)).toHaveAttribute('data-task-state', 'saved');
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);

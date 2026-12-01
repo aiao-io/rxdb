@@ -6,7 +6,7 @@
  * 打开后焦点落在标题上，关闭后焦点回到打开它的按钮。单组超过 100 行时先渲染 100 行，其余经「显示更多」每次追加 100 行。
  */
 import type { SchemaManifest } from '../model.js';
-import { schemaModel } from '../schema.js';
+import { schemaModel, systemFieldOf } from '../schema.js';
 import { button, element, modal, modalActions } from './elements.js';
 import { displayValue, entityText, fieldText } from './labels.js';
 import type { PendingOperation, PendingRow } from './pending-rows.js';
@@ -30,6 +30,9 @@ export interface PushConfirmInput {
   readonly expired?: boolean;
 }
 
+/** 摘要里操作的先后：新增、修改、删除、新增后删除（与记录标识的顺序无关）。 */
+const operationOrder: readonly PendingOperation[] = ['insert', 'update', 'delete', 'insert-delete'];
+
 const operationLabels: Readonly<Record<PendingOperation, string>> = {
   insert: '新增',
   update: '修改',
@@ -52,9 +55,9 @@ export function pushSummary(rows: readonly PendingRow[]): string {
   }
   return [...byEntity.entries()]
     .map(([entity, counts]) => {
-      const parts = [...counts.entries()].map(([operation, count]) =>
-        tx('{v0} {v1}', { v0: tx(operationLabels[operation]), v1: count })
-      );
+      const parts = operationOrder
+        .filter(operation => counts.has(operation))
+        .map(operation => tx('{v0} {v1}', { v0: tx(operationLabels[operation]), v1: counts.get(operation)! }));
       return tx('{v0}：{v1}', { v0: entityText(entity), v1: parts.join(tx('、')) });
     })
     .join(tx('；'));
@@ -176,11 +179,14 @@ function changes(row: PendingRow, schema: SchemaManifest | undefined): HTMLEleme
     list.append(element('li', '推送后云端不留这条记录'));
     return list;
   }
-  if (row.unchanged) {
+  // 系统字段（更新时间等）不算改动，不列出；只剩系统字段变化时同样写明没有字段差异
+  const system = schema ? systemFieldOf(schema) : () => false;
+  const fields = row.fields.filter(name => !system(row.entity, name));
+  if (row.unchanged || !fields.length) {
     list.append(element('li', '没有字段差异'));
     return list;
   }
-  for (const name of row.fields) {
+  for (const name of fields) {
     const label = schema ? fieldText(schema, row.entity, name) : name;
     const before = row.before ? show(schema, row.entity, name, row.before[name]) : '—';
     const after = row.after ? show(schema, row.entity, name, row.after[name]) : '—';

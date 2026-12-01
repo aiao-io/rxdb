@@ -1,5 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { assetSchema } from '../schema.testing.js';
 import { foldPending, type PendingUnit } from './pending-rows.js';
 import { confirmPush, pushConfirmPageSize, pushSummary } from './push-confirm.js';
 
@@ -99,5 +100,25 @@ describe('推送确认条（ADMIN-US-229 AC#1、AC#10）', () => {
     expect(q('push-confirm-expired')?.textContent).toContain('超过自动重试期限');
     q('push-confirm-submit')!.click();
     await expect(result).resolves.toEqual({ message: pushSummary(rows) });
+  });
+
+  it('字段差异不列系统字段（更新时间等）；只有系统字段变了的记录写明没有字段差异', async () => {
+    const touched = foldPending([
+      unit(
+        'AssetCategory',
+        'c2',
+        'update',
+        { name: '新', updatedAt: '2026-12-02' },
+        { name: '旧', updatedAt: '2026-12-01' }
+      ),
+      unit('AssetCategory', 'c3', 'update', { updatedAt: '2026-12-02' }, { updatedAt: '2026-12-01' })
+    ]);
+    const result = confirmPush({ rows: touched, branchName: '调整报价', schema: assetSchema });
+    const [named, onlySystem] = [...document.querySelectorAll<HTMLElement>('[data-testid="push-confirm-row"]')];
+    expect(named.textContent).toContain('：旧 → 新');
+    expect(named.textContent).not.toContain('更新时间');
+    expect(onlySystem.textContent).toContain('没有字段差异');
+    q('push-confirm-cancel')!.click();
+    await expect(result).resolves.toBeNull();
   });
 });

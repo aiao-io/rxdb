@@ -181,7 +181,8 @@ export async function recordValue(page: Page, entity: string, find: [string, unk
   const input = field(page, label).locator('input');
   await expect(input).not.toHaveValue('');
   const value = await input.inputValue();
-  await page.getByRole('button', { name: '关闭', exact: true }).click();
+  // 只点详情对话框里的「关闭」：顶栏的结果提示也有一个
+  await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
   await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
   return value;
 }

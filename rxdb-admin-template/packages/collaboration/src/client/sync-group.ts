@@ -80,6 +80,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     if (collapse === 2) group.append(collapsed(state, parts));
     else group.append(...parts);
     const result = resultNotice(state);
+    host.classList.add('relative');
     host.replaceChildren(group, ...(result ? [result] : []));
     if (keepFocus) host.querySelector<HTMLElement>(`[data-testid="${keepFocus}"]`)?.focus();
   };
@@ -215,10 +216,11 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const resultNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const result = state.lastResult;
     if (!result || state.running || result.round <= dismissedRound) return undefined;
+    // 浮在同步组下方（不占顶栏一行的宽度）：结果文字可能很长，放进顶栏的弹性行会把其他部件挤出视口
     const node = element(
       'div',
       '',
-      `alert alert-soft mt-1 flex items-start gap-2 text-sm ${result.kind === 'success' ? 'alert-success' : 'alert-error'}`
+      `alert alert-soft absolute right-0 top-full z-40 mt-1 flex w-80 max-w-[calc(100vw-2rem)] items-start gap-2 text-sm shadow-lg ${result.kind === 'success' ? 'alert-success' : 'alert-error'}`
     );
     node.dataset['testid'] = 'sync-result';
     node.dataset['source'] = `sync-round-${result.round}`;

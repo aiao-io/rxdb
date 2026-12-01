@@ -34,7 +34,7 @@ test('顶栏同步组：每页都在、轮次跨页保持；在线状态不刷�
   page
 }) => {
   const commands = commandLog(page);
-  await editorWithOneEdit(page);
+  const { space } = await editorWithOneEdit(page);
   const header = group(page);
   await expect(header).toHaveAttribute('role', 'group');
   await expect(header).toHaveAccessibleName('推送与拉取');
@@ -80,8 +80,9 @@ test('顶栏同步组：每页都在、轮次跨页保持；在线状态不刷�
   await expect(result).toContainText('1');
   await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
 
-  // 新标签页的轮次号从 0 起
-  const tab = await secondTab(page);
+  // 新标签页的轮次号从 0 起（内核随协作页懒加载：新标签页先进空间；按地址直接进空间随 ADMIN-US-237 交付）
+  const tab = await secondTab(page, '/collaboration');
+  await selectTeam(tab, space.name);
   await expect(group(tab)).toHaveAttribute('data-sync-round', '0');
   await tab.close();
 });
