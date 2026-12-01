@@ -1,6 +1,6 @@
+import { TestBed } from '@angular/core/testing';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { TestBed } from '@angular/core/testing';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AdminPlatformConfigComponent } from './admin-platform-config';
 import { ProductRequestError } from './product-client';
@@ -76,7 +76,7 @@ it('图片目录为空时可以只粘贴 MiniMax 配置并预览', async () => {
 
 it('只编辑媒体目录时预览保留图片模型，保存时只提交媒体目录内容', async () => {
   const catalog = { revision: 1, models: [{ id: 'existing', credentialsConfigured: true }], capabilities: [] };
-  const admin = vi.fn(async (_path: string, method?: string) => method === 'PUT' ? { revision: 2 } : catalog);
+  const admin = vi.fn(async (_path: string, method?: string) => (method === 'PUT' ? { revision: 2 } : catalog));
   const { root, fixture, button, enter } = await render(admin);
   const config = readFileSync(resolve(import.meta.dirname, '../../../api/examples/minimax-tts.json'), 'utf8');
   enter('capabilitiesJson', config);
@@ -86,7 +86,10 @@ it('只编辑媒体目录时预览保留图片模型，保存时只提交媒体�
   button('确认保存并启用').click();
   await fixture.whenStable();
   expect(admin).toHaveBeenCalledWith('platform-config', 'PUT', {
-    revision: 1, requestId: expect.any(String), models: null, capabilities: JSON.parse(config)
+    revision: 1,
+    requestId: expect.any(String),
+    models: null,
+    capabilities: JSON.parse(config)
   });
 });
 
@@ -182,4 +185,153 @@ it('首次读取的目录缺少修订号时阻止预览，重新读取成功后�
   button('预览变更').click();
   await fixture.whenStable();
   expect(root.querySelector('[aria-label="目录变更预览"]')?.textContent).toMatch(/移除[^]*current/);
+});
+
+it('已有 TTS 时单独新增 ASR，改积分保留密钥，确认删除只提交目标身份', async () => {
+  const storedTts = {
+    modelId: 'minimax-speech-hd',
+    operation: 'text-to-speech',
+    label: '已有 MiniMax 配音',
+    credentialsConfigured: true
+  };
+  const catalog = { revision: 3, models: [], capabilities: [storedTts] as Record<string, unknown>[] };
+  const commands: Record<string, unknown>[] = [];
+  const admin = vi.fn(async (path: string, method?: string, body?: Record<string, unknown>) => {
+    if (method !== 'PUT' || !body) return structuredClone(catalog);
+    expect(path).toBe('platform-capability');
+    expect(body['revision']).toBe(catalog.revision);
+    const entry = body['entry'] as Record<string, unknown>;
+    const action = body['action'];
+    const target = {
+      providerInstanceId: '20000000-0000-4000-8000-000000000002',
+      providerRevision: action === 'delete' ? 2 : 1,
+      modelId: 'asr-1.0',
+      operation: 'speech-to-text'
+    };
+    if (action === 'create') {
+      expect(Boolean(entry['apiKey'])).toBe(true);
+      expect('providerInstanceId' in entry || 'providerRevision' in entry).toBe(false);
+      expect(entry['input']).toEqual({ mediaTypes: ['audio/wav'], maxBytes: 16 * 1024 * 1024, maxDurationMs: 500000 });
+      const { label, kind, credits, input, parameters, output } = entry;
+      catalog.capabilities.push({
+        ...target,
+        label,
+        kind,
+        credits,
+        input,
+        parameters,
+        output,
+        credentialsConfigured: true
+      });
+    } else {
+      expect(entry['target']).toEqual(target);
+      if (action === 'update') {
+        expect(entry['changes']).toEqual({ credits: 5 });
+        Object.assign(catalog.capabilities[1], { credits: 5, providerRevision: 2 });
+      } else {
+        expect(action).toBe('delete');
+        expect(entry).not.toHaveProperty('changes');
+        catalog.capabilities.pop();
+      }
+    }
+    commands.push({ action });
+    return { revision: ++catalog.revision };
+  });
+  const { fixture, root, button } = await render(admin);
+  const settle = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  button('新增能力').click();
+  await settle();
+  const fill = (input: HTMLInputElement, value: string) => {
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new Event('change'));
+  };
+  expect(root.querySelector<HTMLInputElement>('[name="upstreamModel"]')?.value).toBe('asr-1.0');
+  expect(root.querySelector<HTMLInputElement>('[name="providerPath"]')?.value).toBe('/speech_to_text');
+  fill(root.querySelector<HTMLInputElement>('input[type=password]')!, crypto.randomUUID());
+  button('保存能力').click();
+  await settle();
+  expect(commands.map(value => value['action'])).toEqual(['create']);
+  button('重新读取').click();
+  await settle();
+  const asrRow = () => Array.from(root.querySelectorAll('tr')).find(row => row.textContent?.includes('asr-1.0'))!;
+  asrRow().querySelector<HTMLButtonElement>('button')!.click();
+  await settle();
+  expect(root.textContent).toContain('密钥已配置');
+  expect(root.querySelector('input[type=password]')).toBeNull();
+  const field = Array.from(root.querySelectorAll('fieldset')).find(item =>
+    item.querySelector('legend')?.textContent?.includes('每次积分')
+  )!;
+  fill(field.querySelector('input')!, '5');
+  button('保存能力').click();
+  await settle();
+  expect(commands.map(value => value['action'])).toEqual(['create', 'update']);
+  asrRow().querySelectorAll<HTMLButtonElement>('button')[1].click();
+  await settle();
+  expect(commands).toHaveLength(2);
+  button('确认删除').click();
+  await settle();
+  expect(commands.map(value => value['action'])).toEqual(['create', 'update', 'delete']);
+  expect(asrRow()).toBeUndefined();
+  expect(root.querySelector('table')?.textContent).toContain('minimax-speech-hd');
+});
+
+it('单条删除回执丢失时，重试沿用原请求 ID；遇到冲突须重新读取', async () => {
+  const row = { providerInstanceId: 'demo', providerRevision: 1, modelId: 'voice', operation: 'text-to-speech' };
+  const catalog = { revision: 1, models: [], capabilities: [row] };
+  const ids: string[] = [];
+  const admin = vi.fn(async (_path: string, method?: string, body?: { requestId: string }) => {
+    if (method !== 'PUT' || !body) return catalog;
+    ids.push(body.requestId);
+    if (ids.length === 1) throw new Error('连接中断');
+    throw new ProductRequestError(409, '冲突');
+  });
+  const { fixture, root, button } = await render(admin);
+  button('删除').click();
+  await fixture.whenStable();
+  button('确认删除').click();
+  await fixture.whenStable();
+  expect(root.querySelector('[role=alert]')?.textContent).toContain('重试');
+  button('确认删除').click();
+  await fixture.whenStable();
+  expect(ids).toHaveLength(2);
+  expect(ids[1]).toBe(ids[0]);
+  expect(root.querySelector('[role=alert]')?.textContent).toContain('重新读取');
+  expect(button('新增能力').disabled).toBe(true);
+  button('重新读取').click();
+  await fixture.whenStable();
+  expect(button('新增能力').disabled).toBe(false);
+});
+
+it('未修正的小数积分不能按旧积分保存，改成整数后可重试', async () => {
+  let writes = 0;
+  const catalog = { revision: 0, models: [], capabilities: [] };
+  const { fixture, root, button } = await render(async (_path, method) => {
+    if (method !== 'PUT') return catalog;
+    writes++;
+    return { revision: 1 };
+  });
+  button('新增能力').click();
+  await fixture.whenStable();
+  const key = root.querySelector<HTMLInputElement>('input[type=password]')!;
+  key.value = crypto.randomUUID();
+  key.dispatchEvent(new Event('input'));
+  const field = Array.from(root.querySelectorAll('fieldset')).find(
+    item => item.querySelector('legend')?.textContent?.includes('每次积分') && item.classList.contains('fieldset')
+  )!;
+  const credits = field.querySelector('input')!;
+  credits.value = '1.5';
+  credits.dispatchEvent(new Event('change'));
+  button('保存能力').click();
+  await fixture.whenStable();
+  expect(writes).toBe(0);
+  expect(root.querySelector('[role=alert]')?.textContent).toContain('每次积分');
+  credits.value = '3';
+  credits.dispatchEvent(new Event('change'));
+  button('保存能力').click();
+  await fixture.whenStable();
+  expect(writes).toBe(1);
 });

@@ -6,7 +6,7 @@ status: In Progress
 priority: High
 epic: MEDIA-EPIC-003
 created: 2026-11-15
-updated: 2026-11-21
+updated: 2026-12-01
 dependsOn: [MEDIA-US-201, MEDIA-US-203]
 tags: [supabase, auth, admin, edge-function, rls]
 ---
@@ -30,6 +30,7 @@ tags: [supabase, auth, admin, edge-function, rls]
 - 普通 RPC 从 `auth.uid()` 和管理员 membership 判断操作者，不信任浏览器传入的 `userId`、`p_actor` 或角色字段。
 - 用户列表、封禁/解禁、Auth Admin API、修改 `auth.users` 和其他 service role 操作由 Supabase Edge Function 提供。
 - Edge Function 验证请求用户 JWT、管理员权限和账号状态，并在函数内部使用 secret/service role。
+- 「媒体平台」支持按条新增、修改和确认删除。修改积分沿用目标凭据，其余能力及图片配置保持可用。每次只发送目标变更，服务端分配内部标识和修订。批量 JSON 导入保留变更预览。
 - 管理员写操作保留 `request_id` 幂等、revision/CAS 和审计记录。
 - 迁移期间保留旧 `/api/admin/*` 兼容路径，直到所有调用方切换完成。
 

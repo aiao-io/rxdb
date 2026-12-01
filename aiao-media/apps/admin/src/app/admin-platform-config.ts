@@ -1,6 +1,9 @@
-import { AUDIO_TEXT_MAX_LENGTH } from '@aiao-media/api-contracts';
+import { AUDIO_TEXT_MAX_LENGTH, validateMediaCapabilityCatalog } from '@aiao-media/api-contracts';
+import { structuralEqual } from '@aiao/rxdb-model';
 import { Component, effect, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AdminCapabilityEditorComponent, type CapabilityCommand } from './admin-capability-editor';
+import { capabilityTarget, type CapabilitySummary } from './admin-capability-fields';
 import { ProductRequestError, type ProductClient } from './product-client';
 
 interface PlatformConfigurationResponse {
@@ -124,7 +127,7 @@ const capabilityExample = JSON.stringify(
 
 @Component({
   selector: 'app-admin-platform-config',
-  imports: [FormsModule],
+  imports: [FormsModule, AdminCapabilityEditorComponent],
   template: `
     <section class="platform-config" aria-labelledby="platform-config-title">
       <header class="page-header">
@@ -163,7 +166,19 @@ const capabilityExample = JSON.stringify(
               <p class="section-kicker">公开目录</p>
               <h3 id="catalog-title">已发布能力</h3>
             </div>
-            <button class="btn btn-ghost btn-sm" [disabled]="loading()" (click)="load()" type="button">重新读取</button>
+            <div class="actions">
+              <button
+                class="btn btn-primary btn-sm"
+                [disabled]="!catalogLoaded() || savingItem()"
+                (click)="editItem(null)"
+                type="button"
+              >
+                新增能力
+              </button>
+              <button class="btn btn-ghost btn-sm" [disabled]="savingItem()" (click)="load()" type="button">
+                重新读取
+              </button>
+            </div>
           </div>
           @if (models().length || capabilities().length) {
             <div class="table-scroll">
@@ -174,6 +189,7 @@ const capabilityExample = JSON.stringify(
                     <th>标识</th>
                     <th>能力</th>
                     <th>凭据</th>
+                    <th>操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -185,6 +201,7 @@ const capabilityExample = JSON.stringify(
                       </td>
                       <td>{{ model['protocol'] }} · {{ model['credits'] }} 积分</td>
                       <td>{{ model['credentialsConfigured'] ? '已配置' : '未配置' }}</td>
+                      <td></td>
                     </tr>
                   }
                   @for (
@@ -203,7 +220,25 @@ const capabilityExample = JSON.stringify(
                         {{ capability['modelId'] }}<small>{{ capability['label'] }}</small>
                       </td>
                       <td>{{ capability['kind'] }} · {{ capability['credits'] }} 积分</td>
-                      <td>{{ capability['credentialsConfigured'] ? '已配置' : '未配置' }}</td>
+                      <td>{{ capability['credentialsConfigured'] ? '密钥已配置' : '未配置' }}</td>
+                      <td>
+                        <button
+                          class="btn btn-ghost btn-sm"
+                          [disabled]="!catalogLoaded() || savingItem()"
+                          (click)="editItem(capability)"
+                          type="button"
+                        >
+                          编辑
+                        </button>
+                        <button
+                          class="btn btn-ghost btn-sm text-error"
+                          [disabled]="!catalogLoaded() || savingItem()"
+                          (click)="askDelete(capability)"
+                          type="button"
+                        >
+                          删除
+                        </button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -214,65 +249,87 @@ const capabilityExample = JSON.stringify(
           }
         </section>
 
-        <form class="editor" (ngSubmit)="previewChanges()">
-          <div class="section-heading">
-            <div>
-              <p class="section-kicker">服务端配置</p>
-              <h3>编辑模型与媒体目录</h3>
+        @if (editor(); as item) {
+          <fieldset [disabled]="savingItem() || !catalogLoaded()">
+            <app-admin-capability-editor [row]="item.row" (cancelled)="closeItem()" (saved)="writeItem($event)" />
+          </fieldset>
+        } @else if (deleting(); as item) {
+          <section class="editor" aria-label="确认删除能力">
+            <p>删除「{{ item['label'] }}」后，用户将无法再选择这项能力。</p>
+            <div class="actions">
+              <button
+                class="btn btn-error"
+                [disabled]="savingItem() || !catalogLoaded()"
+                (click)="deleteItem(item)"
+                type="button"
+              >
+                确认删除
+              </button>
+              <button class="btn" [disabled]="savingItem()" (click)="closeItem()" type="button">取消</button>
             </div>
-            <span class="revision">保存基于 r{{ revision() }}</span>
-          </div>
-          @if (preview(); as review) {
-            <section class="editor" aria-label="目录变更预览">
-              <h3>目录变更预览 · r{{ review.revision }}</h3>
-              <p>仅替换本次填写的目录，留空目录中的配置和密钥均会保留。</p>
-              @for (group of review.groups; track group.label) {
+          </section>
+        } @else {
+          <details class="catalog">
+            <summary>批量导入 JSON</summary>
+            <form class="editor" (ngSubmit)="previewChanges()">
+              <div class="section-heading">
                 <div>
-                  <strong>{{ group.label }}（{{ group.entries.length }}）</strong>
-                  <ul>
-                    @for (entry of group.entries; track entry) {
-                      <li>{{ entry }}</li>
-                    }
-                  </ul>
+                  <p class="section-kicker">服务端配置</p>
+                  <h3>编辑模型与媒体目录</h3>
+                </div>
+                <span class="revision">保存基于 r{{ revision() }}</span>
+              </div>
+              @if (preview(); as review) {
+                <section class="editor" aria-label="目录变更预览">
+                  <h3>目录变更预览 · r{{ review.revision }}</h3>
+                  <p>仅替换本次填写的目录，留空目录中的配置和密钥均会保留。</p>
+                  @for (group of review.groups; track group.label) {
+                    <div>
+                      <strong>{{ group.label }}（{{ group.entries.length }}）</strong>
+                      <ul>
+                        @for (entry of group.entries; track entry) {
+                          <li>{{ entry }}</li>
+                        }
+                      </ul>
+                    </div>
+                  }
+                  <div class="actions">
+                    <button class="btn btn-primary" (click)="save()" type="button">确认保存并启用</button>
+                    <button class="btn btn-ghost" (click)="preview.set(null)" type="button">返回编辑</button>
+                  </div>
+                </section>
+              } @else {
+                <p class="hint">只填写要更新的目录。留空会保留该目录及其密钥，填写 [] 会清空该目录。</p>
+                <label>
+                  图片模型 JSON
+                  <textarea
+                    [(ngModel)]="modelsJson"
+                    [placeholder]="modelExample"
+                    name="modelsJson"
+                    rows="14"
+                    spellcheck="false"
+                  ></textarea>
+                </label>
+                <label>
+                  ASR / TTS / 音乐 / 视频 JSON
+                  <textarea
+                    [(ngModel)]="capabilitiesJson"
+                    [placeholder]="capabilityExample"
+                    name="capabilitiesJson"
+                    rows="18"
+                    spellcheck="false"
+                  ></textarea>
+                </label>
+                <div class="actions">
+                  <button class="btn btn-primary" [disabled]="!catalogLoaded()" type="submit">预览变更</button>
+                  <button class="btn btn-ghost" [disabled]="loading()" (click)="clearEditor()" type="button">
+                    清空输入
+                  </button>
                 </div>
               }
-              <div class="actions">
-                <button class="btn btn-primary" (click)="save()" type="button">确认保存并启用</button>
-                <button class="btn btn-ghost" (click)="preview.set(null)" type="button">返回编辑</button>
-              </div>
-            </section>
-          } @else {
-            <p class="hint">
-              只填写要更新的目录。留空会保留该目录及其密钥，填写 [] 会清空该目录。
-            </p>
-            <label>
-              图片模型 JSON
-              <textarea
-                [(ngModel)]="modelsJson"
-                [placeholder]="modelExample"
-                name="modelsJson"
-                rows="14"
-                spellcheck="false"
-              ></textarea>
-            </label>
-            <label>
-              ASR / TTS / 音乐 / 视频 JSON
-              <textarea
-                [(ngModel)]="capabilitiesJson"
-                [placeholder]="capabilityExample"
-                name="capabilitiesJson"
-                rows="18"
-                spellcheck="false"
-              ></textarea>
-            </label>
-            <div class="actions">
-              <button class="btn btn-primary" [disabled]="!catalogLoaded()" type="submit">预览变更</button>
-              <button class="btn btn-ghost" [disabled]="loading()" (click)="clearEditor()" type="button">
-                清空输入
-              </button>
-            </div>
-          }
-        </form>
+            </form>
+          </details>
+        }
       }
     </section>
   `,
@@ -397,6 +454,7 @@ const capabilityExample = JSON.stringify(
   `
 })
 export class AdminPlatformConfigComponent {
+  private pendingItem: { command: CapabilityCommand; requestId: string } | null = null;
   readonly client = input.required<ProductClient>();
   readonly loading = signal(false);
   readonly message = signal<string | null>(null);
@@ -408,6 +466,9 @@ export class AdminPlatformConfigComponent {
   readonly capabilityExample = capabilityExample;
   readonly preview = signal<CatalogPreview | null>(null);
   readonly catalogLoaded = signal(false);
+  readonly editor = signal<{ row: CapabilitySummary | null } | null>(null);
+  readonly deleting = signal<Record<string, unknown> | null>(null);
+  readonly savingItem = signal(false);
   modelsJson = '';
   capabilitiesJson = '';
 
@@ -419,7 +480,8 @@ export class AdminPlatformConfigComponent {
   }
 
   async load(client = this.client()): Promise<void> {
-    if (this.loading()) return;
+    if (this.loading() || this.savingItem()) return;
+    this.closeItem();
     this.loading.set(true);
     this.catalogLoaded.set(false);
     this.preview.set(null);
@@ -430,6 +492,83 @@ export class AdminPlatformConfigComponent {
       this.error.set(error instanceof Error ? error.message : '平台配置读取失败。');
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  closeItem(): void {
+    this.editor.set(null);
+    this.deleting.set(null);
+    this.pendingItem = null;
+  }
+
+  editItem(row: Record<string, unknown> | null): void {
+    this.closeItem();
+    this.error.set(null);
+    this.message.set(null);
+    this.preview.set(null);
+    if (!row) {
+      this.editor.set({ row: null });
+      return;
+    }
+    const { credentialsConfigured, ...publicRow } = row;
+    try {
+      const [capability] = validateMediaCapabilityCatalog({
+        revision: this.revision(),
+        capabilities: [publicRow]
+      }).capabilities;
+      this.editor.set({ row: { ...capability, credentialsConfigured: credentialsConfigured === true } });
+    } catch {
+      this.error.set('这条能力的公开字段无效。请用批量导入修正配置，或删除后重新新增。');
+    }
+  }
+
+  askDelete(row: Record<string, unknown>): void {
+    this.closeItem();
+    this.error.set(null);
+    this.message.set(null);
+    this.preview.set(null);
+    this.deleting.set(row);
+  }
+
+  deleteItem(row: Record<string, unknown>): void {
+    void this.writeItem({ action: 'delete', entry: { target: capabilityTarget(row) } });
+  }
+
+  async writeItem(command: CapabilityCommand): Promise<void> {
+    if (this.savingItem() || !this.catalogLoaded()) return;
+    if (!this.pendingItem || !structuralEqual(this.pendingItem.command, command))
+      this.pendingItem = { command: structuredClone(command), requestId: crypto.randomUUID() };
+    this.savingItem.set(true);
+    this.message.set(null);
+    this.error.set(null);
+    try {
+      const receipt = record(
+        await this.client().admin('platform-capability', 'PUT', {
+          revision: this.revision(),
+          requestId: this.pendingItem.requestId,
+          ...command
+        })
+      );
+      if (receipt?.['revision'] !== this.revision() + 1) throw new Error('平台配置回执无效。');
+      this.revision.set(this.revision() + 1);
+      this.catalogLoaded.set(false);
+      this.closeItem();
+      try {
+        this.apply(await this.read(this.client()));
+        this.message.set(command.action === 'delete' ? '能力已删除。' : '能力已保存。');
+      } catch {
+        this.message.set('更改已保存，但目录刷新失败，请点击“重新读取”。');
+      }
+    } catch (error) {
+      if (error instanceof ProductRequestError && error.status === 409) {
+        this.catalogLoaded.set(false);
+        this.closeItem();
+        this.error.set('配置版本已变化，请重新读取后再编辑。');
+      } else {
+        this.error.set(error instanceof ProductRequestError ? error.message : '能力保存失败，请检查连接后重试。');
+      }
+    } finally {
+      this.savingItem.set(false);
     }
   }
 
@@ -447,7 +586,11 @@ export class AdminPlatformConfigComponent {
       const capabilities = parseCatalogInput(this.capabilitiesJson, 'ASR / TTS / 音乐 / 视频 JSON');
       if (models === null && capabilities === null) throw new Error('请至少填写一份目录。');
       const revision = this.revision();
-      const next = response({ revision, models: models ?? this.models(), capabilities: capabilities ?? this.capabilities() });
+      const next = response({
+        revision,
+        models: models ?? this.models(),
+        capabilities: capabilities ?? this.capabilities()
+      });
       const before = catalogEntries(this.models(), this.capabilities());
       const after = catalogEntries(next.models, next.capabilities);
       this.preview.set({

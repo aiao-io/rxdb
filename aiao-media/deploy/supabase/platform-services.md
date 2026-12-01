@@ -13,7 +13,8 @@
 
 ## 平台模型与任务配置
 
-- 平台模型、ASR、TTS、音乐和视频能力由 Admin「媒体平台」页面保存到 `media_platform_configuration`。管理员提交完整目录和 API Key 后，服务端校验协议、供应商地址、上游模型及能力边界，再递增配置修订号。
+- 在 Admin「媒体平台」列表新增、编辑或删除一项 ASR、TTS、音乐或视频能力。编辑时只在更换供应商密钥时输入 Key。图片模型或整组能力可通过 JSON 导入，提交前核对预览的移除项。
+- 既有 schema 28 使用安装页的 `upgrade-platform-capability.sql` 升到 29。新旧 Admin 都可使用 `media_admin_platform_configuration_self_write`，三参数版本通过 `p_change` 标识单条操作。数据库在同一把目录锁内比对修订、合并目标并写入审计。遇到版本冲突，重新读取后再修改。
 - `media_platform_configuration` 仅授予服务端 `service_role` 读取权限；普通管理员只能通过受保护 RPC 保存配置并读取去除私密字段的摘要。API Key、供应商地址、上游型号和请求路径不会进入 RxDB 同步表、浏览器产物或公开 `/api/models`、`/api/media/capabilities` 响应。
 - 图片模型的 `sizes/aspectRatios/qualities/complexities/counts`、Gemini 的 `imageOptions/thinkingLevels`，以及 ASR、TTS、音乐、视频的输入输出限制都由后台目录声明。未配置或停用能力时，接口明确返回不可用。
 - Cloudflare 配置 `RELAY_TASKS` Durable Object 与私有 `RELAY_RESULTS` R2 bucket。不开公开访问，配置 1 天生命周期规则；应用 24 小时清理前先确认账本终态，账本故障保留任务与密文并重试释放。国内 Node 使用持久 SQLite 与加密文件目录，启动时恢复 alarm。
