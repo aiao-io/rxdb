@@ -6,7 +6,8 @@ import type { SyncBranch } from './sync-workbench.js';
 let window: Window;
 beforeEach(() => {
   window = new Window();
-  for (const name of ['document', 'HTMLElement', 'Node', 'SVGElement'] as const) vi.stubGlobal(name, window[name]);
+  for (const name of ['document', 'HTMLElement', 'Node', 'SVGElement', 'KeyboardEvent'] as const)
+    vi.stubGlobal(name, window[name]);
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -65,5 +66,104 @@ describe('顶栏分支芯片（ADMIN-US-249）', () => {
     dispose();
     expect(listeners.size).toBe(0);
     expect(host.children).toHaveLength(0);
+  });
+});
+
+describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
+  /** 带控制器的内核替身：下拉读分支清单，动作交给控制器。 */
+  function withController(branch: SyncBranch, running: string | null = null, canEdit = true) {
+    const controller = {
+      snapshot: { earlier: { tasks: true } },
+      branchMenu: vi.fn(() => [
+        { id: 'b', name: '调价', state: 'local', unpushed: 2, fetched: true },
+        { id: 'd', name: '丁', state: 'pushed', unpushed: 0, fetched: false },
+        { id: 'c', name: '丙', state: 'merged', unpushed: 0, fetched: true }
+      ]),
+      switchBranch: vi.fn(async () => undefined),
+      renameBranch: vi.fn(async (name: string) => {
+        if (name === '盘点') throw Object.assign(new Error('与我已有的分支重名'), { code: 'conflict' });
+      }),
+      createBranch: vi.fn(async () => undefined),
+      loadEarlierTasks: vi.fn(async () => undefined),
+      failure: vi.fn(async () => undefined)
+    };
+    const workbench = {
+      state: { branch, running },
+      subscribe: () => () => undefined,
+      controller: () => controller,
+      access: { can: () => canEdit }
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never });
+    const open = () => host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    return { host, controller, open };
+  }
+  beforeEach(() => {
+    const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
+      HTMLDialogElement: { prototype: HTMLDialogElement };
+    };
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+  });
+
+  it('下拉第一行是完整描述；列出主干、我的分支（状态、未推送数、未取回）、已合并分组、加载更早、新建与改名；当前位置有标记', () => {
+    const { host, open } = withController(local);
+    open();
+    expect(host.querySelector('[data-testid="branch-chip"]')?.getAttribute('aria-expanded')).toBe('true');
+    const menu = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
+    expect(menu.getAttribute('role')).toBe('menu');
+    expect(menu.querySelector('.menu-title')?.textContent).toBe(describeBranch(local));
+    const items = [...menu.querySelectorAll<HTMLElement>('[data-testid="branch-menu-item"]')];
+    expect(items.map(item => item.textContent)).toEqual([
+      '主干',
+      '调价 · 仅在此设备 · 未推送 2',
+      '丁 · 已推送 · 未取回',
+      '丙 · 已合并'
+    ]);
+    expect(items[1]!.getAttribute('aria-current')).toBe('true');
+    expect(items[3]!.getAttribute('aria-disabled')).toBe('true');
+    expect(menu.querySelector('[data-testid="branch-earlier"]')).not.toBeNull();
+    expect(menu.querySelector('[data-testid="branch-new"]')).not.toBeNull();
+    expect(menu.querySelector('[data-testid="branch-rename"]')).not.toBeNull();
+    // 焦点落在第一项上，方向键移动，Esc 收起、焦点回到芯片
+    expect(document.activeElement).toBe(items[0]);
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(items[1]);
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
+    expect(document.activeElement).toBe(host.querySelector('[data-testid="branch-chip"]'));
+  });
+
+  it('选一项就切换（离开的分支带上当前的未推送数）；推送进行中时切换、新建与改名停用、可聚焦并写明原因（AC#13、AC#18）', async () => {
+    const { host, controller, open } = withController(local);
+    open();
+    host.querySelector<HTMLElement>('[data-branch-id="d"]')!.click();
+    await vi.waitFor(() => expect(controller.switchBranch).toHaveBeenCalledWith('d', 2));
+    const busy = withController(local, 'push');
+    busy.open();
+    const trunk = busy.host.querySelector<HTMLElement>('[data-branch-id="trunk"]')!;
+    expect(trunk.getAttribute('aria-disabled')).toBe('true');
+    expect(trunk.title).toBe('正在推送，结束后可以切换分支');
+    trunk.click();
+    expect(busy.controller.switchBranch).not.toHaveBeenCalled();
+    expect(busy.host.querySelector('[data-testid="branch-new"]')?.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('改名：重名时在对话框里写明原因、对话框保留；没有编辑权时没有新建入口；主干位置没有改名入口（AC#4、AC#11）', async () => {
+    const { host, controller, open } = withController(local);
+    open();
+    host.querySelector<HTMLElement>('[data-testid="branch-rename"]')!.click();
+    const dialog = await vi.waitFor(() => document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!);
+    dialog.querySelector<HTMLInputElement>('input')!.value = '盘点';
+    [...dialog.querySelectorAll('button')].find(node => node.textContent === '保存名称')!.click();
+    await vi.waitFor(() => expect(dialog.textContent).toContain('与我已有的分支重名'));
+    expect(dialog.isConnected).toBe(true);
+    expect(controller.renameBranch).toHaveBeenCalledWith('盘点');
+    const viewer = withController(trunk, null, false);
+    viewer.open();
+    expect(viewer.host.querySelector('[data-testid="branch-new"]')).toBeNull();
+    expect(viewer.host.querySelector('[data-testid="branch-rename"]')).toBeNull();
   });
 });

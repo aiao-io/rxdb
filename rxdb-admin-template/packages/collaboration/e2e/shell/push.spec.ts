@@ -7,6 +7,7 @@ import {
   editRecord,
   fillSettled,
   login,
+  openBranch,
   pushBranch,
   pushRound,
   rows,
@@ -200,7 +201,7 @@ test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认
   const first = sent.at(-1)!;
   await page.reload();
   await selectTeam(page, space.name);
-  await page.getByRole('button', { name: '打开分支：回应丢失', exact: true }).click();
+  await openBranch(page, '回应丢失');
   await expect(badge(page)).toHaveText('1');
   await pushBranch(page);
   // 刷新之后的再一次推送：同一个幂等键、同一个版本（或回执已在，直接确认）

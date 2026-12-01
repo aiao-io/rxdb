@@ -158,7 +158,8 @@ export class TeamTasks {
       const database = await this.attach(scope);
       if (this.ledger.spaceLoaded(scope)) return { firstLoad: false };
       if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
-      await pull(database, download, { branch: 'shared' }, await headOf(database));
+      const head = await pull(database, download, { branch: 'shared' }, await headOf(database));
+      this.ledger.setMainHead(scope, head);
       this.ledger.markSpaceLoaded(scope);
       return { firstLoad: true };
     });
@@ -259,6 +260,106 @@ export class TeamTasks {
       this.ledger.write(context, current => ({ ...current!, name, nameSource: 'system' }));
       return this.read(database, context);
     });
+  }
+  /**
+   * 改名（ADMIN-US-249 AC#4）：只对仅在此设备的分支，只改本机记录，来源改为用户起名。去掉首尾空白后不能为空，不超过 10000 个字符
+   * （与服务端登记时的规则一致），不与我在这个空间已有的分支重名；第一次推送已发出、回执未确认时停用（登记信息里带着原名称，
+   * 服务端按整条命令的指纹比对回执）。
+   * @param others 云端登记的、我的分支名称（本机记录里没有的也算重名）。
+   */
+  rename(context: Context, name: string, others: readonly string[] = []): Promise<TaskView> {
+    this.assert(context);
+    return this.exclusive(async () => {
+      const entry = this.entryOf(context);
+      const label = name.trim();
+      demand(label && label.length <= 10_000, 'invalid', '名称不能为空');
+      demand(!entry.registered, 'forbidden', '已推送的分支不能在这里改名');
+      demand(!entry.uploads.some(upload => upload.register), 'pending', '上次推送的结果尚未确认');
+      const mine = this.entriesOf(scopeOf(context)).filter(item => contextKey(item.context) !== contextKey(context));
+      demand(!mine.some(item => item.name === label) && !others.includes(label), 'conflict', '与我已有的分支重名');
+      this.ledger.write(context, current => ({ ...current!, name: label, nameSource: 'user' }));
+      return this.read(this.databaseOf(context), context);
+    });
+  }
+  /**
+   * 新建分支并把当前的修改带过去（ADMIN-US-249 AC#20、AC#21），只对仅在此设备的分支：不搬数据，当前这条改用新名称（用户起名）。
+   * 原名称是用户起的，就在本机主干头另建一条空分支保留原名称（结果与修改清零后用户起名的那条相同）；系统起的不再单独列出。
+   * @param others 云端登记的、我的分支名称。
+   */
+  carry(context: Context, name: string, others: readonly string[] = []): Promise<TaskView> {
+    this.assert(context);
+    return this.exclusive(async () => {
+      const entry = this.entryOf(context);
+      const label = name.trim();
+      demand(label && label.length <= 10_000, 'invalid', '名称不能为空');
+      demand(!entry.registered, 'forbidden', '已推送分支上的修改不能带到新分支，可以留在原分支');
+      const mine = this.entriesOf(scopeOf(context));
+      demand(!mine.some(item => item.name === label) && !others.includes(label), 'conflict', '与我已有的分支重名');
+      const database = this.databaseOf(context);
+      if (entry.nameSource === 'user') {
+        const keep = await this.createWorkingBranch(database, scopeOf(context), entry.name, 'user');
+        await database.switchBranch(entry.branchId);
+        this.unlocked.add(contextKey(keep.context));
+      }
+      this.ledger.write(context, current => ({ ...current!, name: label, nameSource: 'user' }));
+      return this.read(database, context);
+    });
+  }
+  /**
+   * 拉取主干（ADMIN-US-230）：把云端主干在本机主干头之后的版本落到主干镜像。停在「主干」位置（未命名、没有修改也没有版本）时在新的
+   * 本机主干头重建它（建新的、切过去、删掉旧的平台分支），停在分支上时切回原分支、修改原样保留，这个空间里已命名的分支落后数都加上
+   * 这次落地的版本数。下载或导入中途失败时切回原分支，已落地的版本不回退。
+   * @returns 这次落地的版本数与当前位置。
+   */
+  pullMain(context: Context, download: ExchangeDownload): Promise<{ landed: number; view: TaskView }> {
+    this.assert(context);
+    return this.exclusive(async () => {
+      const database = this.databaseOf(context);
+      const entry = this.entryOf(context);
+      const trunk = entry.nameSource === 'unnamed' && !(await this.branchStatus(database, context)).entryCount;
+      await database.switchBranch(sharedBranchId);
+      const before = await headOf(database);
+      try {
+        await pull(database, download, { branch: 'shared' }, before);
+      } catch (error) {
+        await database.switchBranch(entry.branchId);
+        throw error;
+      }
+      const head = await headOf(database);
+      this.ledger.setMainHead(scopeOf(context), head);
+      const { commits } = await database.tree.exportCommits({ afterCommitId: before });
+      const landed = mainVersions(commits, head, before);
+      if (trunk && head !== entry.base) {
+        const branchId = taskBranchId(context.taskId);
+        await this.branchAt(database, branchId, head);
+        await database.switchBranch(branchId);
+        await database.removeBranch(entry.branchId);
+        this.ledger.write(context, current => ({ ...current!, branchId, base: head, remoteHead: head }));
+      } else await database.switchBranch(entry.branchId);
+      if (landed)
+        for (const item of this.entriesOf(scopeOf(context)).filter(value => value.nameSource !== 'unnamed'))
+          this.ledger.write(item.context, current => ({ ...current!, behind: current!.behind + landed }));
+      return { landed, view: await this.read(database, context) };
+    });
+  }
+  /**
+   * 回到「主干」位置（ADMIN-US-249）：复用这个空间里未命名的工作分支并切过去，没有（或它的平台分支已不在）就在本机主干头新建一条。
+   * @param leaving 离开的分支与它此刻的未推送条数（↑N），记进它的本机记录，供下拉显示非当前分支的数字。
+   */
+  trunk(scope: TeamScope, leaving?: { readonly context: Context; readonly unpushed: number }): Promise<TaskView> {
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    return this.exclusive(async () => {
+      const database = await this.attach(scope);
+      this.remember(leaving);
+      const existing = new Set(await database.branchIds());
+      const reuse = this.entriesOf(scope).find(entry => entry.nameSource === 'unnamed' && existing.has(entry.branchId));
+      return this.enter(database, reuse ?? (await this.createWorkingBranch(database, scope, '', 'unnamed')));
+    });
+  }
+  /** 离开一条分支时记下它的未推送条数（本机记录里没有这条时什么都不做）。 */
+  remember(leaving?: { readonly context: Context; readonly unpushed: number }): void {
+    if (!leaving || !this.ledger.read(leaving.context)) return;
+    this.ledger.write(leaving.context, current => ({ ...current!, unpushed: leaving.unpushed }));
   }
   /**
    * 修改清零（ADMIN-US-249）：系统起名、云端没登记的分支没有修改、也没有起点之后的版本时回到未命名（界面显示「主干」，条目保留、
@@ -590,6 +691,7 @@ export class TeamTasks {
   ): Promise<TaskEntry> {
     await database.switchBranch(sharedBranchId);
     const head = await headOf(database);
+    this.ledger.setMainHead(scope, head);
     const context = { ...scope, taskId: crypto.randomUUID() };
     const branchId = taskBranchId(context.taskId);
     const entry = this.ledger.write(context, () => localEntry(context, branchId, head, name, source));
@@ -597,9 +699,14 @@ export class TeamTasks {
     await database.switchBranch(branchId);
     return entry;
   }
-  /** 停到一条分支上：切过去（需要时）、在本会话解锁；身份刚联网确认过时解除锁定并记下验证时间。交回它的状态。 */
+  /**
+   * 停到一条分支上：切过去（需要时）、在本会话解锁；身份刚联网确认过时解除锁定并记下验证时间。交回它的状态。
+   * 期间退出了（会话纪元变了）就不再解锁，按已取消处理：退出锁定的记录不能被迟到的进入改回去。
+   */
   private async enter(database: TeamDatabase, entry: TaskEntry, verified = true): Promise<TaskView> {
+    const epoch = this.generation;
     if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
+    demand(epoch === this.generation && entry.context.userId === this.userId, 'cancelled', '上下文已切换');
     if (verified) this.ledger.write(entry.context, current => ({ ...current!, locked: false, verifiedAt: Date.now() }));
     this.unlocked.add(contextKey(entry.context));
     return this.read(database, entry.context);
@@ -669,6 +776,13 @@ const scopeOf = (context: Context): TeamScope => ({
 });
 const sameScope = (a: TeamScope, b: TeamScope) => a.userId === b.userId && a.teamId === b.teamId && a.appId === b.appId;
 /** 任务的本机分支 ID：任务 ID 加一段随机后缀。另存之后原任务跟随远端要另起分支，后缀让新旧分支互不冲突。 */
+/** 主干上 `before` 之后到 `head` 的版本数：沿第一父链数（合并带进来的分支上的提交不算主干版本）。 */
+function mainVersions(commits: readonly CommitExchangeRecord[], head: string, before: string): number {
+  const byId = new Map(commits.map(commit => [commit.commitId, commit]));
+  let count = 0;
+  for (let id: string | undefined = head; id && id !== before && byId.has(id); id = byId.get(id)?.parentIds[0]) count++;
+  return count;
+}
 /** 一条本机新建、未登记的分支记录：起点与远端头都是建分支时的本机主干头。 */
 const localEntry = (context: Context, branchId: string, head: string, name: string, source: NameSource): TaskEntry => ({
   context,

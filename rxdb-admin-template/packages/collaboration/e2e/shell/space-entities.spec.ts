@@ -2,6 +2,7 @@ import { expect, test, type CDPSession, type Page, type Request } from '@playwri
 import { encodeSpaceId } from '../../src/client/space-directory.js';
 import { roleFixture } from '../fixtures.js';
 import {
+  branchChip,
   createRecord,
   createTask,
   deleteRecord,
@@ -231,10 +232,7 @@ test('从本机数据导入：预览条数后按所填名称新建分支并切�
   await expect(page.locator('body')).not.toContainText('匿名');
   await dialog.getByLabel('新分支名称', { exact: true }).fill('导入的分支');
   await dialog.getByRole('button', { name: '导入到新分支', exact: true }).click();
-  await expect(page.getByRole('button', { name: '打开分支：导入的分支', exact: true })).toHaveAttribute(
-    'aria-current',
-    'true'
-  );
+  await expect(branchChip(page)).toContainText('分支：导入的分支');
   await expectList(page, '资产分类', 'name', ['本机的分类']);
   await expect(badge(page)).toHaveText('1');
   // 新建分支登记了一次（命令入口），之后的写入都不推送

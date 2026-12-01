@@ -61,6 +61,9 @@ class FakeController extends EventTarget {
   });
   readonly refresh = vi.fn(async () => undefined);
   readonly fetchRemote = vi.fn(async () => undefined);
+  readonly pullMain = vi.fn(async () => 0);
+  readonly pendingMain = vi.fn(async (): Promise<number | null> => null);
+  readonly localMainHead = vi.fn(() => 'local-main');
   readonly failure = vi.fn(async () => undefined);
   readonly initialize = vi.fn(async () => undefined);
   readonly reconnect = vi.fn(async () => undefined);
@@ -177,6 +180,25 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controllers[0].changed();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(workbench.state.pushable).toBe(4);
+  });
+
+  it('↓N：空间里云端主干头或本机主干头变了才重算一次；读不出来时保留上一次的值（ADMIN-US-230 AC#1）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    controller.pendingMain.mockResolvedValue(2);
+    controller.workspace = { teamId: 't1', appId: 'assets', name: '资产团队' };
+    controller.snapshot = { tasks: [], prs: [], head: 'cloud-1' } as never;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pullable).toBe(2));
+    controller.changed();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(controller.pendingMain).toHaveBeenCalledOnce();
+    controller.pendingMain.mockRejectedValueOnce(new Error('offline'));
+    controller.snapshot = { tasks: [], prs: [], head: 'cloud-2' } as never;
+    controller.changed();
+    await vi.waitFor(() => expect(controller.pendingMain).toHaveBeenCalledTimes(2));
+    expect(workbench.state.pullable).toBe(2);
   });
 
   it('快照的 branch：未命名是主干；已命名未登记是仅在此设备；已登记的按变更请求是已推送、审核中或已合并；未推送与 ↑N 同口径（ADMIN-US-249）', async () => {
@@ -359,7 +381,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.pushable).toBe(1);
   });
 
-  it('拉取：重读团队页，云端分支头与本机记录不同时再取远端版本', async () => {
+  it('拉取：重读团队页，主干落地到本机；云端分支头与本机记录不同时再取远端版本', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], []);
@@ -371,6 +393,12 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     await workbench.state.pull();
     expect(controllers[0].fetchRemote).toHaveBeenCalledOnce();
     expect(workbench.state.round).toBe(2);
+    // 主干落地到本机（ADMIN-US-230）：结果写明拉取了几个主干版本，没有新版本时写「已是最新」
+    expect(controllers[0].pullMain).toHaveBeenCalledTimes(2);
+    expect(workbench.state.lastResult?.message).toBe('已是最新');
+    controllers[0].pullMain.mockResolvedValueOnce(2);
+    await workbench.state.pull();
+    expect(workbench.state.lastResult?.message).toBe('已拉取 2 个主干版本');
   });
 
   it('离线时推送与拉取按「离线」停用；结果不确定的请求只停推送', async () => {

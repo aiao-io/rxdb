@@ -1165,9 +1165,9 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     await controller.createTask('  本机的分支  ');
     expect(controller.task).toMatchObject({ name: '本机的分支', nameSource: 'user', registered: false, saved: 0 });
     expect(send).not.toHaveBeenCalled();
-    expect(controller.myBranches()).toEqual([
-      { id: controller.task!.context.taskId, name: '本机的分支', local: true },
-      { id: 'task', name: 'Task', local: false }
+    expect(controller.branchMenu()).toEqual([
+      { id: controller.task!.context.taskId, name: '本机的分支', state: 'local', unpushed: 0, fetched: true },
+      { id: 'task', name: 'Task', state: 'pushed', unpushed: 0, fetched: true }
     ]);
     await expect(controller.createTask('   ')).rejects.toMatchObject({ code: 'invalid' });
   });
@@ -1180,6 +1180,68 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     await vi.waitFor(() => expect(controller.task).toMatchObject({ nameSource: 'system', saved: 1 }));
     await controller.discardDraft();
     expect(controller.task).toMatchObject({ name: '', nameSource: 'unnamed', saved: 0 });
+  });
+  it('芯片下拉：我的分支带状态、未推送数与有没有在此设备；切回主干记下离开的分支的未推送数，再切回原分支修改都在；改名只改本机（ADMIN-US-249 AC#4、AC#12、AC#13）', async () => {
+    const { controller, space, database } = await setup();
+    const send = live(controller, space);
+    database.edit('kept');
+    await controller.createTask('调价');
+    const local = controller.task!.context.taskId;
+    expect(controller.branchMenu()).toEqual([
+      { id: local, name: '调价', state: 'local', unpushed: 0, fetched: true },
+      { id: 'task', name: 'Task', state: 'pushed', unpushed: 0, fetched: true }
+    ]);
+    await controller.renameBranch('补货');
+    expect(controller.task).toMatchObject({ name: '补货', nameSource: 'user' });
+    await expect(controller.renameBranch('Task')).rejects.toMatchObject({ code: 'conflict' });
+    await controller.switchBranch(null, 0);
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed' });
+    await controller.switchBranch('task', 0);
+    expect(controller.task).toMatchObject({ context: { taskId: 'task' }, saved: 1 });
+    await controller.switchBranch(local, 1);
+    expect(controller.branchMenu().find(item => item.id === 'task')?.unpushed).toBe(1);
+    expect(send).not.toHaveBeenCalled();
+  });
+  it('新建分支：主干位置只给工作分支写上名称；有修改时留在原分支或带到新分支，重名拦下；都不发命令（ADMIN-US-249 AC#20～#24）', async () => {
+    const { controller, space, database, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    const send = live(controller, space);
+    await database.switchBranch(sharedBranchId);
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    const trunk = controller.task!.context.taskId;
+    await controller.createBranch('调价', 'stay');
+    expect(controller.task).toMatchObject({ context: { taskId: trunk }, name: '调价', nameSource: 'user' });
+    database.edit('a');
+    await vi.waitFor(() => expect(controller.task).toMatchObject({ saved: 1 }));
+    await expect(controller.createBranch('Task', 'stay')).rejects.toMatchObject({ code: 'conflict' });
+    await controller.createBranch('补货', 'stay', 1);
+    expect(controller.task).toMatchObject({ name: '补货', saved: 0 });
+    expect(controller.branchMenu().find(item => item.name === '调价')?.unpushed).toBe(1);
+    await controller.switchBranch(trunk, 0);
+    await controller.createBranch('盘点', 'carry');
+    expect(controller.task).toMatchObject({ name: '盘点', saved: 1 });
+    expect(controller.branchMenu().map(item => item.name)).toEqual(expect.arrayContaining(['调价', '盘点', '补货']));
+    // 已推送分支上的修改不能带到新分支
+    await controller.switchBranch('task', 0);
+    await expect(controller.createBranch('另一个', 'carry')).rejects.toMatchObject({ code: 'forbidden' });
+    expect(send).not.toHaveBeenCalled();
+  });
+  it('↓N：没记下本机主干头时未知；与云端主干头相同为 0；不同时沿第一父链数到本机主干头（ADMIN-US-230 AC#1）', async () => {
+    const { controller, ledger } = await setup();
+    const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+    expect(await controller.pendingMain()).toBeNull();
+    ledger.setMainHead(scope, controller.snapshot!.head);
+    expect(await controller.pendingMain()).toBe(0);
+    ledger.setMainHead(scope, 'older');
+    const history = vi
+      .spyOn(controller.reader, 'history')
+      .mockResolvedValue({ commits: [{}, {}] as never, nextBefore: null });
+    expect(await controller.pendingMain()).toBe(2);
+    expect(history).toHaveBeenCalledWith(
+      expect.objectContaining({ teamId: 'team' }),
+      { head: controller.snapshot!.head, until: 'older' },
+      { limit: 100 }
+    );
   });
   it('没有编辑权限（被降权）时不停在原来的分支上，停在「主干」位置，进入空间照常完成', async () => {
     const { controller, database, ledger } = await setup();
@@ -1986,8 +2048,15 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     expect(controller.snapshot!.presence.map(item => item.userId)).toEqual(['alice']);
     expect(controller.user?.id).toBe('alice');
     const client = vi.mocked(createClient).mock.results.at(-1)!.value as { removeChannel: ReturnType<typeof vi.fn> };
+    // 离开空间之后到重读空间清单之前，被移出的空间不再列为可访问：界面回到空间列表，不按地址重新进入它
+    const reentrant: boolean[] = [];
+    vi.mocked(controller.reader.workspaces).mockResolvedValue([]);
+    controller.addEventListener('change', () =>
+      reentrant.push(!controller.workspace && controller.workspaces.some(entry => entry.teamId === 'team'))
+    );
     revoke(['alice']);
     await vi.waitFor(() => expect(controller.message).toBe('你已不是这个空间的成员，空间里的修改已锁定'));
+    expect(reentrant).not.toContain(true);
     expect(controller.snapshot).toBeNull();
     expect(controller.workspace).toBeNull();
     expect(controller.task).toBeNull();

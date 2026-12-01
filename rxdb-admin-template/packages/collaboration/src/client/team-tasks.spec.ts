@@ -679,6 +679,101 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     expect(await tasks.settleName(named.context)).toMatchObject({ name: '调价', nameSource: 'user' });
   });
 
+  it('改名只对仅在此设备的分支：去掉首尾空白，空白与和我已有的分支重名都拦下并写明原因；第一次推送的结果未确认时停用（AC#4）', async () => {
+    const { tasks } = await entered();
+    await tasks.createLocal(scope, '盘点', 'user');
+    const current = await tasks.createLocal(scope, '', 'unnamed');
+    await create(tasks, 'AssetCategory', { name: '改名' });
+    await tasks.nameOnSave(current.context, 'admin');
+    expect(await tasks.rename(current.context, '  调价 ')).toMatchObject({
+      name: '调价',
+      nameSource: 'user',
+      saved: 1
+    });
+    await expect(tasks.rename(current.context, '')).rejects.toMatchObject({ code: 'invalid', message: '名称不能为空' });
+    await expect(tasks.rename(current.context, '   ')).rejects.toMatchObject({ code: 'invalid' });
+    await expect(tasks.rename(current.context, '盘点')).rejects.toMatchObject({
+      code: 'conflict',
+      message: '与我已有的分支重名'
+    });
+    expect(tasks.ledger.read(current.context)?.name).toBe('调价');
+    // 第一次推送已发出、回执未确认：登记信息里带着原名称，改名停用
+    await tasks.commit(current.context, '调价');
+    await tasks.nextUpload(current.context);
+    await expect(tasks.rename(current.context, '新名')).rejects.toMatchObject({
+      code: 'pending',
+      message: '上次推送的结果尚未确认'
+    });
+  });
+
+  it('回到「主干」位置：复用这个空间里未命名的工作分支并切过去，离开的分支记下未推送条数；没有就新建一条', async () => {
+    const { tasks } = await entered();
+    const trunk = await tasks.locate(scope);
+    const branch = await tasks.createLocal(scope, '调价', 'user');
+    await create(tasks, 'AssetCategory', { name: '留在调价' });
+    const back = await tasks.trunk(scope, { context: branch.context, unpushed: 1 });
+    expect(back.context.taskId).toBe(trunk.context.taskId);
+    expect(await rows(tasks, 'AssetCategory', ['name'])).toEqual([]);
+    expect(tasks.ledger.read(branch.context)?.unpushed).toBe(1);
+    tasks.ledger.remove(trunk.context);
+    await tasks.resume(branch.context);
+    const fresh = await tasks.trunk(scope);
+    expect(fresh.nameSource).toBe('unnamed');
+    expect(fresh.context.taskId).not.toBe(trunk.context.taskId);
+  });
+
+  it('新建分支把修改带过去：系统起名的原分支改名、不再单独列出；用户起名的原分支名称留在一条新建的空分支上（AC#20、AC#21）', async () => {
+    const { tasks } = await entered();
+    const system = await tasks.locate(scope);
+    await create(tasks, 'AssetCategory', { name: '带走' });
+    await tasks.nameOnSave(system.context, 'admin');
+    const carried = await tasks.carry(system.context, '调价');
+    expect(carried).toMatchObject({ name: '调价', nameSource: 'user', saved: 1, branchId: system.branchId });
+    expect(tasks.ledger.list(admin.id).map(entry => entry.name)).toEqual(['调价']);
+    const carriedAgain = await tasks.carry(carried.context, '补货');
+    expect(carriedAgain).toMatchObject({ name: '补货', saved: 1, branchId: system.branchId });
+    const kept = tasks.ledger.list(admin.id).find(entry => entry.name === '调价')!;
+    expect(kept.branchId).not.toBe(system.branchId);
+    expect(kept).toMatchObject({ nameSource: 'user', registered: false, unpushed: 0 });
+    await expect(tasks.carry(carriedAgain.context, '调价')).rejects.toMatchObject({ code: 'conflict' });
+  });
+
+  it('拉取主干：版本落到主干镜像；停在「主干」位置时在新的本机主干头重建它，看到合并进来的数据；停在分支上时修改原样保留、落后数增加（ADMIN-US-230）', async () => {
+    const { space, act, download } = await workspace();
+    const tasks = await device();
+    await tasks.enterSpace(scope, download);
+    const trunk = await tasks.locate(scope);
+    // 另一台设备在云端合并了一个版本
+    const other = await device();
+    const remote = await task(space, act, 'r');
+    await other.prepare(contextOf('r'), remote, download);
+    await create(other, 'AssetCategory', { name: '合并进来的' });
+    await sync(other, contextOf('r'), act, '合并进来的');
+    const mergedHead = await merge(space, act, 'r');
+    expect(await tasks.pullMain(trunk.context, download)).toMatchObject({ landed: 1 });
+    const rebuilt = await tasks.view(trunk.context);
+    expect(rebuilt).toMatchObject({ base: mergedHead, remoteHead: mergedHead, nameSource: 'unnamed', saved: 0 });
+    expect(rebuilt.branchId).not.toBe(trunk.branchId);
+    expect(await tasks.database!.branchIds()).not.toContain(trunk.branchId);
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name'])).toEqual(['合并进来的']);
+    // 停在分支上：修改原样保留，落后数增加
+    const branch = await tasks.createLocal(scope, '调价', 'user');
+    await create(tasks, 'AssetCategory', { name: '我的修改' });
+    const second = await task(space, act, 'r2');
+    await other.prepare(contextOf('r2'), second, download);
+    await create(other, 'AssetCategory', { name: '又一个' });
+    await sync(other, contextOf('r2'), act, '又一个');
+    await merge(space, act, 'r2');
+    const pulled = await tasks.pullMain(branch.context, download);
+    expect(pulled.landed).toBe(1);
+    expect(pulled.view).toMatchObject({ name: '调价', saved: 1, behind: 1, base: mergedHead });
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name']).sort()).toEqual([
+      '合并进来的',
+      '我的修改'
+    ]);
+    expect((await tasks.pullMain(branch.context, download)).landed).toBe(0);
+  });
+
   it('未命名记录指向的平台分支不存在（建分支中途被打断）：删掉这条记录，另建工作分支', async () => {
     const { tasks } = await entered();
     const position = await tasks.locate(scope);

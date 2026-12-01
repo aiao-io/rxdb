@@ -142,6 +142,14 @@ export class TaskLedger {
   markSpaceLoaded(scope: SpaceScope): void {
     this.storage.setItem(spaceKey(scope), 'loaded');
   }
+  /** 此设备这个空间的本机主干头（ADMIN-US-230）：首次载入与每次拉取落地之后记下；没记过时为 null。 */
+  mainHead(scope: SpaceScope): string | null {
+    return this.storage.getItem(mainHeadKey(scope));
+  }
+  /** 记下这个空间的本机主干头。 */
+  setMainHead(scope: SpaceScope, head: string): void {
+    this.storage.setItem(mainHeadKey(scope), head);
+  }
   /** 锁定一个用户的全部条目（退出账号）：条目与团队库都保留，离线冷启动不再解锁它们，直到联网重新验证。 */
   lock(userId: string): void {
     for (const entry of this.list(userId)) this.write(entry.context, current => ({ ...current!, locked: true }));
@@ -165,6 +173,9 @@ export interface SpaceScope {
   readonly teamId: string;
   readonly appId: string;
 }
+/** 空间级本机主干头的存储键。 */
+const mainHeadKey = (scope: SpaceScope) =>
+  `admin-collaboration-main-head-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 /** 空间级首次载入标记的存储键。 */
 const spaceKey = (scope: SpaceScope) =>
   `admin-collaboration-space-loaded-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;

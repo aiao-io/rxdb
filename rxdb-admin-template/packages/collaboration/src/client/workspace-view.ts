@@ -1,81 +1,19 @@
 import { checkRecords } from '../checks.js';
 import type { Records, SchemaManifest } from '../model.js';
 import type { CollaborationController } from './controller.js';
-import {
-  alert,
-  badge,
-  button,
-  element,
-  emptyState,
-  input,
-  modal,
-  modalActions,
-  section,
-  type Perform
-} from './elements.js';
-import { icon } from './icons.js';
+import { alert, badge, button, element, emptyState, input, modal, modalActions, type Perform } from './elements.js';
 import { importLimit } from './import-anonymous.js';
 import { readOnlyRecords } from './records-view.js';
 import { tx } from './translate.js';
 
 /**
- * 实体页上方上下文区的「我的分支」：新建分支（基于当前主干）、本人的分支列表（新的在上，打开着的那条高亮）、更早的分支与
- * 「从本机数据导入…」（ADMIN-US-238 AC#6）。只有有编辑权限的成员才有这一栏。
- * @param importLocal 预览从本机数据导入；应用没提供本机数据读取时为 undefined，不显示入口。
+ * 上下文区的「从本机数据导入…」（ADMIN-US-238 AC#6）：只有有编辑权限的成员、在线时才有这个入口。
+ * @param open 打开导入预览。
  */
-export function tasksPanel(
-  controller: CollaborationController,
-  perform: Perform,
-  importLocal?: () => Promise<void>
-): HTMLElement {
-  const data = controller.snapshot!;
-  const panel = section('我的分支', {
-    icon: 'git-branch',
-    description: '修改先存在分支上，推送后经变更请求合并才进入主干'
-  });
-  const name = input('分支名称', '', 'text', { placeholder: '例如：采购电脑' });
-  const create = button('新建分支', () => perform(() => controller.createTask(name.control.value)), false, {
-    tone: 'primary',
-    icon: 'plus'
-  });
-  name.control.addEventListener('keydown', event => {
-    if (event.key === 'Enter') create.click();
-  });
-  panel.append(name.wrapper, create);
-  create.classList.add('w-full');
-  const mine = controller.myBranches();
-  if (mine.length) {
-    const list = element('ul', '', 'menu w-full gap-0.5 p-0');
-    for (const task of mine) {
-      const current = controller.task?.context.taskId === task.id;
-      const node = element('button', '', current ? 'menu-active' : '');
-      node.type = 'button';
-      node.setAttribute('aria-label', tx('打开分支：{v0}', { v0: task.name }));
-      if (current) node.setAttribute('aria-current', 'true');
-      node.append(icon('git-branch'), element('span', task.name, 'min-w-0 flex-1 truncate', true));
-      node.addEventListener('click', () => void perform(() => controller.openTask(task.id)));
-      const item = element('li');
-      item.append(node);
-      list.append(item);
-    }
-    panel.append(list);
-  } else panel.append(element('p', '还没有分支：新建一条分支来修改数据', 'text-sm text-base-content/70'));
-  if (data.earlier.tasks)
-    panel.append(
-      button('加载更早的分支', () => perform(() => controller.loadEarlierTasks()), false, {
-        tone: 'ghost',
-        size: 'xs'
-      })
-    );
-  if (importLocal)
-    panel.append(
-      button('从本机数据导入…', () => perform(importLocal), false, {
-        tone: 'ghost',
-        icon: 'import',
-        className: 'w-full justify-start'
-      })
-    );
-  return panel;
+export function importEntry(open: () => void): HTMLElement {
+  const entry = button('从本机数据导入…', open, false, { tone: 'ghost', icon: 'import', size: 'sm' });
+  entry.dataset['testid'] = 'import-local';
+  return entry;
 }
 
 /**

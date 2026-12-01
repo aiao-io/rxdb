@@ -83,6 +83,16 @@ const restoreRejections: Readonly<Record<RestoreRejection, string>> = {
   side_branch_target: '所选版本只在合并带进来的侧枝上，无法直接恢复'
 };
 
+/** 芯片下拉里「我的分支」的一项（ADMIN-US-249）。 */
+export interface BranchMenuItem {
+  readonly id: string;
+  readonly name: string;
+  readonly state: 'local' | 'pushed' | 'in-review' | 'merged';
+  readonly unpushed: number;
+  /** 此设备有没有这条分支（没有的点选时取回） */
+  readonly fetched: boolean;
+}
+
 /** 只取空间的两项标识（地址解析出的空间可能带着别的字段）。 */
 const pick = (space: SpaceKey): SpaceKey => ({ teamId: space.teamId, appId: space.appId });
 /** 成员显示名：今天只有邮箱，取 @ 之前的部分（ADMIN-US-249 默认分支名）。 */
@@ -560,23 +570,96 @@ export class CollaborationController extends EventTarget {
     this.showTask(view);
   }
   /**
-   * 我在当前空间的分支（ADMIN-US-249）：本机记录里已命名、还没登记的排在前面（建分支时间新的在上），然后是云端登记的、本人的分支
-   * （新的在上）。「主干」位置（未命名的工作分支）不列出。
+   * 芯片下拉里「我的分支」（ADMIN-US-249）：仅在此设备的排在前面（建分支时间新的在上），然后是云端登记的、本人的分支（新的在上），
+   * 各带状态、未推送条数（当前分支由内核现算，其余取离开时记下的数）与此设备有没有它（没有的标「未取回」）。
    */
-  myBranches(): { readonly id: string; readonly name: string; readonly local: boolean }[] {
+  branchMenu(): BranchMenuItem[] {
     const user = this.user;
     const workspace = this.workspace;
     if (!user || !workspace) return [];
-    const local = this.tasks.ledger
-      .list(user.id)
-      .filter(entry => sameSpace(entry.context, workspace) && !entry.registered && entry.nameSource !== 'unnamed')
+    const entries = this.tasks.ledger.list(user.id).filter(entry => sameSpace(entry.context, workspace));
+    const local = entries
+      .filter(entry => !entry.registered && entry.nameSource !== 'unnamed')
       .reverse()
-      .map(entry => ({ id: entry.context.taskId, name: entry.name, local: true }));
+      .map(entry => ({
+        id: entry.context.taskId,
+        name: entry.name,
+        state: 'local' as const,
+        unpushed: entry.unpushed,
+        fetched: true
+      }));
+    const prs = this.snapshot?.prs ?? [];
     const remote = (this.snapshot?.tasks ?? [])
       .filter(task => task.ownerId === user.id)
       .reverse()
-      .map(task => ({ id: task.id, name: task.name, local: false }));
+      .map(task => {
+        const entry = entries.find(item => item.context.taskId === task.id);
+        const own = prs.filter(pr => pr.taskId === task.id);
+        const state =
+          own.some(pr => pr.status === 'review') ? ('in-review' as const)
+          : own.some(pr => pr.status === 'merged') ? ('merged' as const)
+          : ('pushed' as const);
+        return { id: task.id, name: task.name, state, unpushed: entry?.unpushed ?? 0, fetched: !!entry };
+      });
     return [...local, ...remote];
+  }
+  /**
+   * 在芯片下拉里切换位置（ADMIN-US-249）：`null` 回到「主干」位置，否则切到那条分支（此设备没有的先取回）。离开的分支记下此刻的
+   * 未推送条数。编辑界面里有未保存的输入时拒绝。
+   * @param leaving 当前分支此刻的 ↑N（内核现算）。
+   */
+  async switchBranch(id: string | null, leaving = 0): Promise<void> {
+    this.assertSaved();
+    demand(this.user && this.workspace, 'locked', '先选择空间');
+    const open = this.task;
+    if (open && open.context.taskId === id) return;
+    const left = open ? { context: open.context, unpushed: leaving } : undefined;
+    if (id) {
+      this.tasks.remember(left);
+      await this.openTask(id);
+      return;
+    }
+    const scope = { userId: this.user.id, ...pick(this.workspace) };
+    this.closeTask();
+    this.changed();
+    const epoch = ++this.generation;
+    this.showTask(await this.current(this.tasks.trunk(scope, left), epoch));
+  }
+  /**
+   * 芯片下拉里的「新建分支…」（ADMIN-US-249 阶段 C）：都只在本机，不发云端请求。当前是「主干」位置（没有修改）时只给工作分支写上
+   * 名称；当前有修改时按用户的选择——`carry` 把这些修改带到新分支（只对仅在此设备的分支），`stay` 修改留在原分支、在本机主干头新建。
+   * @param leaving 当前分支此刻的 ↑N（留在原分支时记进它的本机记录）。
+   */
+  async createBranch(name: string, mode: 'carry' | 'stay', leaving = 0): Promise<void> {
+    this.assertSaved();
+    demand(this.task && this.user && this.workspace, 'missing', '先打开分支');
+    const open = this.task;
+    const others = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === this.user?.id).map(task => task.name);
+    const label = name.trim();
+    demand(label, 'invalid', '名称不能为空');
+    if (open.nameSource === 'unnamed' || mode === 'carry') {
+      const view = await this.current(
+        open.nameSource === 'unnamed' ?
+          this.tasks.rename(open.context, label, others)
+        : this.tasks.carry(open.context, label, others)
+      );
+      this.task = view;
+      this.changed();
+      return;
+    }
+    demand(!this.branchMenu().some(item => item.name === label), 'conflict', '与我已有的分支重名');
+    this.tasks.remember({ context: open.context, unpushed: leaving });
+    await this.createTask(label);
+  }
+  /** 给当前分支改名（只对仅在此设备的分支，ADMIN-US-249 AC#4）：不发云端请求。 */
+  async renameBranch(name: string): Promise<void> {
+    demand(this.task && this.user, 'missing', '先打开分支');
+    const open = this.task;
+    const others = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === this.user?.id).map(task => task.name);
+    const view = await this.current(this.tasks.rename(open.context, name, others));
+    if (this.task?.context.taskId !== open.context.taskId) return;
+    this.task = view;
+    this.changed();
   }
   /** 此设备有没有完成过这个空间的首次载入（ADMIN-US-237）：离线时只有完成过的空间能进入。 */
   spaceLoadedOnDevice(space: SpaceKey): boolean {
@@ -744,14 +827,17 @@ export class CollaborationController extends EventTarget {
    * 锁定团队上下文（团队访问被撤销或越权：`forbidden`、`locked`）：离开实时频道、关闭任务与团队库、清空团队状态并锁定本机草稿，
    * 账号保持登录，回到团队列表并重读可访问的团队。草稿要等联网验证身份与权限之后重新打开才解锁。
    */
-  async lockTeam(): Promise<void> {
+  async lockTeam(revoked = false): Promise<void> {
     const user = this.user;
+    const left = this.workspace;
     this.feed?.stop();
     this.generation++;
     this.snapshot = null;
     this.resetContents();
     this.closeTask();
     this.workspace = null;
+    // 被移出空间：在重读空间清单之前先把它从可访问的清单里去掉，界面随即回到空间列表，不再按地址重新进入它
+    if (revoked && left) this.workspaces = this.workspaces.filter(entry => !sameSpace(entry, left));
     this.offlineDrafts = [];
     this.sessions = [];
     this.signals = [];
@@ -783,10 +869,48 @@ export class CollaborationController extends EventTarget {
     if (error instanceof CollaborationError && error.code === 'unauthenticated') {
       this.session.signOut();
       await this.lock();
-    } else if (error instanceof CollaborationError && ['forbidden', 'locked'].includes(error.code))
-      await this.lockTeam();
+    } else if (error instanceof CollaborationError && ['forbidden', 'locked', 'revoked'].includes(error.code))
+      await this.lockTeam(error.code === 'revoked');
     this.notify(error instanceof Error ? error.message : '操作失败', 'error');
     this.changed();
+  }
+  /** 此设备当前空间的本机主干头（ADMIN-US-230）；没进入空间或没记下时为 null。 */
+  localMainHead(): string | null {
+    const user = this.user;
+    const workspace = this.workspace;
+    return user && workspace ? this.tasks.ledger.mainHead({ userId: user.id, ...pick(workspace) }) : null;
+  }
+  /**
+   * 待拉取的主干版本数 ↓N（ADMIN-US-230）：云端主干头沿第一父链走到本机主干头之间的版本数，最多数到 100；离线、还没进入空间或
+   * 此设备没记下本机主干头时为 null（未知）。只读，不落地任何版本。
+   */
+  async pendingMain(): Promise<number | null> {
+    const user = this.user;
+    const workspace = this.workspace;
+    const data = this.snapshot;
+    if (!user || !workspace || !data || !this.online) return null;
+    const local = this.localMainHead();
+    if (!local) return null;
+    if (local === data.head) return 0;
+    const page = await this.reader.history(workspace, { head: data.head, until: local }, { limit: 100 });
+    return page.commits.length;
+  }
+  /**
+   * 拉取主干（ADMIN-US-230）：云端主干在本机主干头之后的版本落到本机；停在「主干」位置时随之看到新数据，停在分支上时修改原样保留。
+   * @returns 这次落地的主干版本数。
+   */
+  async pullMain(): Promise<number> {
+    this.assertSaved();
+    demand(this.task && this.workspace, 'missing', '先打开分支');
+    const open = this.task;
+    const epoch = this.generation;
+    const { landed, view } = await this.current(
+      this.tasks.pullMain(open.context, this.download(this.workspace)),
+      epoch
+    );
+    if (this.task?.context.taskId === open.context.taskId) this.task = view;
+    this.changed();
+    return landed;
   }
   /**
    * 把本机任务快进到远端最新版本（ADMIN-US-206 AC#6）：本机有已保存未提交、未同步或待确认的提交时拒绝，
@@ -1172,7 +1296,7 @@ export class CollaborationController extends EventTarget {
   /** 撤权事件：自己被撤权立即锁定（停止接收频道消息、锁定团队上下文）；他人被撤权立即从在线列表移除。 */
   private onRevoked(signal: RevocationSignal): void {
     if (this.user && signal.userIds.includes(this.user.id)) {
-      void this.failure(new CollaborationError('forbidden', '你已不是这个空间的成员，空间里的修改已锁定'));
+      void this.failure(new CollaborationError('revoked', '你已不是这个空间的成员，空间里的修改已锁定'));
       return;
     }
     for (const id of signal.userIds) this.revokedUsers.set(id, signal.revision);

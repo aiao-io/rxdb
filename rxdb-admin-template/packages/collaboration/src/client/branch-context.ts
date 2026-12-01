@@ -11,7 +11,7 @@ import { tx } from './translate.js';
  */
 export function branchContext(branch: SyncBranch | null): HTMLElement | null {
   if (!branch || branch.state === 'trunk') return null;
-  const node = element('p', text(branch), 'alert alert-soft alert-info text-sm', true);
+  const node = element('p', text(branch), 'rounded-box border border-base-300 bg-base-200 px-3 py-2 text-sm', true);
   node.setAttribute('role', 'status');
   node.dataset['testid'] = 'branch-context';
   node.dataset['branchState'] = branch.state;

@@ -1,5 +1,5 @@
 import type { CollaborationController } from './controller.js';
-import { alert, button, element, iconTile, input, modal, modalActions, statusDot, type Perform } from './elements.js';
+import { alert, button, element, input, modal, modalActions, type Perform } from './elements.js';
 import { icon } from './icons.js';
 import { tx } from './translate.js';
 
@@ -19,36 +19,19 @@ export interface TaskPrActions {
   showPr?: (id: string) => void;
 }
 
-type TaskState = 'saved' | 'committed' | 'synced';
-
 /**
- * 打开着的团队任务的状态条（ADMIN-US-205 AC#3～5、ADMIN-US-206）：任务名、三种可见状态之一——已保存未提交（工作树有条目）、
- * 已提交未同步（远端头之后有本机提交）、已同步——以及创建或查看变更请求、另存为新分支与放弃修改。推送与拉取在顶栏同步组里
- * （ADMIN-US-229 起，旧的「同步」「拉取」、过期上传的确认按钮、版本信息行与本机提交历史下线）。记录的新增、修改与删除在应用渲染的
- * 模型驱动编辑界面里，每次保存都进入任务工作树。表单里还没点保存的输入属于编辑界面，不在工作树里，推送也不会带上它：
- * 编辑界面报告有这样的输入时（ADMIN-US-205 AC#5），在三种状态之外另起一行标出；这时推送与切换都会被拦下，要先在编辑界面里保存或取消。
+ * 当前分支的操作条（ADMIN-US-249 起位置与状态在顶栏分支芯片与上下文条里，这里不再写分支名与状态行）：创建或查看变更请求、
+ * 另存为新分支与放弃修改，以及「有未保存的输入」与历史恢复的说明。推送与拉取在顶栏同步组里（ADMIN-US-229）。记录的新增、修改与删除在
+ * 应用渲染的实体页里，每次保存都进入分支工作树；表单里还没点保存的输入不在工作树里，编辑界面报告有这样的输入时（ADMIN-US-205 AC#5）
+ * 另起一行标出，这时推送与切换都会被拦下。
  */
 export function taskView(controller: TaskViewController, perform: Perform, pr: TaskPrActions = {}): HTMLElement {
   const task = controller.task!;
-  const view = element('section', '', 'rounded-box border border-base-300 bg-base-100');
-  const top = element('div', '', 'flex flex-wrap items-start justify-between gap-4 p-4 sm:p-5');
-  const title = element('div', '', 'flex min-w-0 items-start gap-3');
-  const text = element('div', '', 'min-w-0 space-y-1');
-  const heading = element('h2', tx('任务：{v0}', { v0: task.name }), 'text-base font-semibold break-all', true);
-  const kind = stateKind(controller);
-  const stateRow = element('div', '', 'flex items-center gap-2 text-sm');
-  const state = element('p', stateText(controller), 'font-medium', true);
-  state.setAttribute('role', 'status');
-  state.dataset['taskState'] = kind;
-  stateRow.append(statusDot(kind === 'synced' ? 'success' : 'warning'), state);
-  text.append(heading, stateRow);
-  title.append(iconTile('git-branch'), text);
-  top.append(title, actions(controller, perform, pr));
-  view.append(top);
-  const notices = element('div', '', 'space-y-2 px-4 pb-4 empty:hidden sm:px-5');
-  if (controller.unsavedInput) notices.append(unsavedLine());
-  if (task.restoring) notices.append(alert('工作树来自历史版本的恢复，同步后形成新的提交', 'info'));
-  view.append(notices);
+  const view = element('section', '', 'space-y-2');
+  view.dataset['testid'] = 'branch-actions';
+  view.append(actions(controller, perform, pr));
+  if (controller.unsavedInput) view.append(unsavedLine());
+  if (task.restoring) view.append(alert('工作树来自历史版本的恢复，同步后形成新的提交', 'info'));
   return view;
 }
 
@@ -66,19 +49,6 @@ function unsavedLine(): HTMLElement {
   return box;
 }
 
-/** 三种状态之一：已保存未提交（`saved`）优先，其次已提交未同步（`committed`），否则已同步（`synced`）。 */
-function stateKind(controller: TaskViewController): TaskState {
-  const task = controller.task!;
-  if (task.saved || task.restoring) return 'saved';
-  return task.unpushed ? 'committed' : 'synced';
-}
-/** 状态行的文案，与 {@link stateKind} 一一对应。 */
-function stateText(controller: TaskViewController): string {
-  const task = controller.task!;
-  if (task.saved || task.restoring) return tx('有已保存未提交的改动（{v0} 项）', { v0: task.saved });
-  if (task.unpushed) return tx('有已提交未同步的提交（{v0} 个）', { v0: task.unpushed });
-  return tx('已同步：本机与远端确认的版本一致');
-}
 function actions(controller: TaskViewController, perform: Perform, pr: TaskPrActions): HTMLElement {
   const task = controller.task!;
   const bar = element('div', '', 'flex flex-wrap items-center gap-2');

@@ -441,6 +441,25 @@ export const collaborationEnglish: Record<string, string> = {
   '打开分支：{v0}': 'Open branch: {v0}',
   名称不能为空: 'The name cannot be empty',
   主干: 'Main',
+  '已拉取 {v0} 个主干版本': 'Pulled {v0} Main versions',
+  已是最新: 'Already up to date',
+  '正在推送，结束后可以切换分支': 'A push is in progress; you can switch branches when it finishes',
+  '正在拉取，结束后可以切换分支': 'A pull is in progress; you can switch branches when it finishes',
+  已合并的分支只读: 'Merged branches are read-only',
+  加载更早的分支: 'Load earlier branches',
+  '新建分支…': 'New branch…',
+  '改名…': 'Rename…',
+  未取回: 'Not fetched',
+  改名: 'Rename',
+  保存名称: 'Save name',
+  '当前有 {v0} 项未推送的修改，选择怎么处理': 'There are {v0} unpushed changes. Choose what to do with them',
+  把这些修改带到新分支: 'Carry these changes to the new branch',
+  留在原分支: 'Leave them on the current branch',
+  '已推送分支上的修改不能带到新分支，可以留在原分支':
+    'Changes on a pushed branch cannot be carried to a new branch; you can leave them on the original branch',
+  已推送的分支不能在这里改名: 'A pushed branch cannot be renamed here',
+  与我已有的分支重名: 'You already have a branch with this name',
+  上次推送的结果尚未确认: 'The result of the last push is not confirmed yet',
   '修改保存在此设备；推送后本空间有查看权的成员可以看到，合并后才进入主干':
     'Changes are saved on this device. After you push, members who can view this space can see them; they reach Main once merged',
   '已推送的版本成员可见；未推送 {v0} 项，只存在于此设备':
@@ -470,7 +489,6 @@ export const collaborationEnglish: Record<string, string> = {
   导入到新分支: 'Import to a new branch',
   '本次 {v0} 条，超过单个版本的上限 {v1} 条：请先在本机数据里分批整理后再导入':
     'This import has {v0} records, over the per-version limit of {v1}. Split them in local data before importing',
-  加载更早的分支: 'Load earlier branches',
   '修改先存在分支上，推送后经变更请求合并才进入主干':
     'Changes stay on the branch; after you push, they reach Main once a change request is merged',
   '还没有分支：新建一条分支来修改数据': 'No branches yet: create one to change data',

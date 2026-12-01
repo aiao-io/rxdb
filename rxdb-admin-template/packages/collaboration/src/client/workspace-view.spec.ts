@@ -5,7 +5,7 @@ import { assetSchema } from '../schema.testing.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
 import { importLimit } from './import-anonymous.js';
-import { importPreview, noTaskNotice, tasksPanel } from './workspace-view.js';
+import { importEntry, importPreview, noTaskNotice } from './workspace-view.js';
 
 let window: Window;
 beforeEach(() => {
@@ -39,11 +39,6 @@ function setup(options: { permissions?: string[]; head?: string; earlier?: boole
     // 界面判定的来源（团队库的授权快照或在线成员列表）由控制器决定，见 controller.spec.ts
     permits: (permission: string) => (options.permissions ?? ['read', 'edit']).includes(permission),
     task: options.current ? { context: { taskId: options.current } } : null,
-    // 我的分支：控制器合并本机未登记的与云端登记的（新的在上），见 controller.spec.ts
-    myBranches: () => [
-      { id: 't2', name: '新的任务', local: false },
-      { id: 't1', name: '较早的任务', local: false }
-    ],
     createTask: vi.fn(async () => undefined),
     openTask: vi.fn(async () => undefined),
     loadEarlierTasks: vi.fn(async () => undefined),
@@ -61,36 +56,14 @@ function setup(options: { permissions?: string[]; head?: string; earlier?: boole
   return { controller, view: controller as unknown as CollaborationController, perform, button };
 }
 
-describe('上下文区「我的分支」', () => {
-  it('按输入的名称新建任务，回车与点击都可以', async () => {
-    const { view, controller, perform, button } = setup();
-    const panel = tasksPanel(view, perform);
-    const name = panel.querySelector<HTMLInputElement>('input[aria-label="分支名称"]')!;
-    name.value = '采购电脑';
-    button(panel, '新建分支')!.click();
-    await vi.waitFor(() => expect(controller.createTask).toHaveBeenCalledWith('采购电脑'));
-    // 上一次点击执行完、按钮恢复可用之后再按回车
-    await vi.waitFor(() => expect(button(panel, '新建分支')!.disabled).toBe(false));
-    name.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-    await vi.waitFor(() => expect(controller.createTask).toHaveBeenCalledTimes(2));
-  });
-  it('只列出本人的任务，新的在上；打开着的那个标为当前；点击打开任务', async () => {
-    const { view, controller, perform } = setup({ current: 't1' });
-    const items = [...tasksPanel(view, perform).querySelectorAll<HTMLButtonElement>('ul button')];
-    expect(items.map(node => node.getAttribute('aria-label'))).toEqual(['打开分支：新的任务', '打开分支：较早的任务']);
-    expect(items.map(node => node.getAttribute('aria-current'))).toEqual([null, 'true']);
-    items[0].click();
-    await vi.waitFor(() => expect(controller.openTask).toHaveBeenCalledWith('t2'));
-  });
-  it('有更早的分支时提供加载入口；应用提供本机数据读取时才有「从本机数据导入…」入口', async () => {
-    const { view, controller, perform, button } = setup({ earlier: true });
-    const importAnonymous = vi.fn(async () => undefined);
-    const panel = tasksPanel(view, perform, importAnonymous);
-    button(panel, '加载更早的分支')!.click();
-    await vi.waitFor(() => expect(controller.loadEarlierTasks).toHaveBeenCalledTimes(1));
-    button(panel, '从本机数据导入…')!.click();
-    await vi.waitFor(() => expect(importAnonymous).toHaveBeenCalledTimes(1));
-    expect(button(tasksPanel(view, perform), '从本机数据导入…')).toBeUndefined();
+describe('上下文区的「从本机数据导入…」（ADMIN-US-238 AC#6）', () => {
+  it('一个按钮，点它打开导入预览；新建、打开与切换分支在顶栏分支芯片的下拉里（ADMIN-US-249）', () => {
+    const open = vi.fn();
+    const entry = importEntry(open);
+    expect(entry.textContent).toBe('从本机数据导入…');
+    expect(entry.dataset['testid']).toBe('import-local');
+    entry.click();
+    expect(open).toHaveBeenCalledOnce();
   });
 });
 

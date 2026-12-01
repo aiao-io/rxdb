@@ -159,6 +159,9 @@ export class SyncWorkbench {
   #running: SyncCommand | null = null;
   #lastResult: SyncRoundResult | null = null;
   #pushable = 0;
+  /** ↓N 与算它时的依据（空间、云端主干头、本机主干头）；依据不变不重算。 */
+  #pullable: number | null = null;
+  #pullableKey = '';
   #centerOpen = false;
   #panel: SyncCenterPanel | undefined;
   #generation = 0;
@@ -326,14 +329,18 @@ export class SyncWorkbench {
     return restart;
   }
 
-  /** 拉取：重读团队页，云端分支头与本机记录不同时再取远端版本；ADMIN-US-230 在同一命令上替换执行体。 */
+  /**
+   * 拉取：重读团队页，主干落地到本机（ADMIN-US-230）；当前分支已登记、云端分支头与本机记录不同时再取远端版本。
+   */
   readonly #pull = (): Promise<void> =>
     this.#run('pull', async controller => {
       await controller.refresh(true);
+      const landed = await controller.pullMain();
       const task = controller.task;
       const remote = task && controller.snapshot?.tasks.find(item => item.id === task.context.taskId);
       if (task && remote && remote.head !== task.remoteHead) await controller.fetchRemote();
-      return { message: tx('已拉取'), branchHead: null };
+      const message = landed ? tx('已拉取 {v0} 个主干版本', { v0: landed }) : tx('已是最新');
+      return { message, branchHead: null };
     });
 
   readonly #toggleCenter = (): void => {
@@ -377,6 +384,7 @@ export class SyncWorkbench {
       this.#followAttention(controller);
       this.#publish();
       this.#queueRecount();
+      void this.#recountPullable(controller);
     };
     const connectivity = () => {
       controller.online = navigator.onLine;
@@ -438,6 +446,8 @@ export class SyncWorkbench {
     this.#running = null;
     this.#lastResult = null;
     this.#pushable = 0;
+    this.#pullable = null;
+    this.#pullableKey = '';
     this.#centerOpen = false;
     this.#panel?.setOpen(false);
   }
@@ -468,6 +478,28 @@ export class SyncWorkbench {
       this.#recountQueued = false;
       void this.#recount();
     });
+  }
+
+  /**
+   * 重算 ↓N（ADMIN-US-230）：空间、云端主干头或本机主干头变了才读一次；读不出来时保留上一次的值，离线时保留并由同步组标明上次检查。
+   */
+  async #recountPullable(controller: CollaborationController): Promise<void> {
+    const workspace = controller.workspace;
+    const head = controller.snapshot?.head;
+    const key = JSON.stringify([
+      workspace?.teamId,
+      workspace?.appId,
+      head,
+      controller.localMainHead(),
+      controller.online
+    ]);
+    if (key === this.#pullableKey) return;
+    this.#pullableKey = key;
+    const generation = this.#generation;
+    const pullable = await controller.pendingMain().catch(() => this.#pullable);
+    if (generation !== this.#generation || key !== this.#pullableKey || pullable === this.#pullable) return;
+    this.#pullable = pullable;
+    this.#publish();
   }
 
   /** 重算 ↑N；读不出来（例如版本图损坏）时保留上一次的值。 */
@@ -537,7 +569,7 @@ export class SyncWorkbench {
       running: this.#running,
       round: this.#round,
       pushable: this.#pushable,
-      pullable: null,
+      pullable: this.#pullable,
       checkedAt: null,
       lastResult: this.#lastResult,
       attention: Object.freeze(this.#attention?.store.list() ?? []),

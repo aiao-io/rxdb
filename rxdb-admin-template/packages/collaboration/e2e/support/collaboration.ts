@@ -3,8 +3,36 @@ import { fillSettled } from './editor.js';
 import { firstOpenOnNewDevice } from './session.js';
 import type { Fixture } from './types.js';
 
-/** 任务状态：已保存未提交、已提交未同步与已同步三种之一（任务视图里的状态行，`data-task-state` 标出是哪一种）。 */
-export const taskState = (page: Page) => page.locator('[data-task-state]');
+/** 顶栏分支芯片（ADMIN-US-249）：当前位置与状态。 */
+export const branchChip = (page: Page) => page.getByTestId('branch-chip');
+/** 芯片上的未推送数（与 ↑N 同口径，为 0 时不渲染）。 */
+export const unpushedCount = (page: Page) => page.getByTestId('branch-chip-unpushed');
+/** 断言芯片上的未推送数：`count` 为 0 时没有这个数，省略时只要求有。 */
+export async function expectUnpushed(page: Page, count?: number) {
+  if (count === 0) await expect(unpushedCount(page)).toHaveCount(0);
+  else if (count === undefined) await expect(unpushedCount(page)).toBeVisible();
+  else await expect(unpushedCount(page)).toHaveText(` · 未推送 ${count}`);
+}
+/** 芯片下拉里「我的分支」的名称（打开下拉读出后收起）。 */
+export async function branchMenuNames(page: Page): Promise<string[]> {
+  await branchChip(page).click();
+  const items = page.getByTestId('branch-menu').getByTestId('branch-menu-item');
+  await expect(items.first()).toBeVisible();
+  const texts = await items.allTextContents();
+  await page.keyboard.press('Escape');
+  return texts.slice(1).map(text => text.split(' · ')[0] ?? '');
+}
+/** 经芯片下拉切到一条分支（此设备没有的先取回），等芯片显示它。 */
+export async function openBranch(page: Page, name: string) {
+  await branchChip(page).click();
+  await page
+    .getByTestId('branch-menu')
+    .getByTestId('branch-menu-item')
+    .filter({ hasText: new RegExp(`^${escapeRegExp(name)} · `) })
+    .click();
+  await expect(branchChip(page)).toContainText(`分支：${name}`, firstOpenOnNewDevice);
+}
+
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
 export const unsavedInput = (page: Page) => page.locator('.collaboration [data-unsaved-input]');
 /** 顶栏同步组（ADMIN-US-227）。 */
@@ -34,7 +62,7 @@ export async function pushRound(page: Page, message?: string) {
 export async function pushBranch(page: Page, message?: string): Promise<string> {
   const result = await pushRound(page, message);
   await expect(result).toHaveAttribute('data-kind', 'success');
-  await expect(taskState(page)).toHaveAttribute('data-task-state', 'synced');
+  await expectUnpushed(page, 0);
   return (await result.getAttribute('data-branch-head'))!;
 }
 /** 经顶栏拉取一轮并等它成功。 */
@@ -57,9 +85,10 @@ export async function selectTeam(page: Page, name: string) {
     .filter({ has: page.locator('[data-user-content]', { hasText: new RegExp(`^${escapeRegExp(name)}$`) }) });
   await item.click();
   await expect(page.getByTestId('shell-location')).toHaveText(name, firstOpenOnNewDevice);
-  // 等进入完成：首次载入与开库结束之后顶栏才出现同步组（ADMIN-US-237 AC#2），协作界面不再忙；之前就开始填表会被随后的重绘清空
+  // 等进入完成：首次载入与开库结束之后顶栏才出现同步组（ADMIN-US-237 AC#2），位置确定之后才有分支芯片（ADMIN-US-249）；
+  // 之前就开始填表会被随后的重绘清空
   await expect(syncGroup(page)).toBeVisible(firstOpenOnNewDevice);
-  await expect(page.locator('.collaboration')).not.toHaveAttribute('aria-busy', 'true', firstOpenOnNewDevice);
+  await expect(page.getByTestId('branch-chip')).toBeVisible(firstOpenOnNewDevice);
 }
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** 空间分区与侧栏菜单项、地址段的对应（ADMIN-US-237 的路由清单）。 */
@@ -77,13 +106,21 @@ export async function openView(page: Page, name: keyof typeof sections) {
   await page.getByTestId(testid).first().click();
   await expect(page).toHaveURL(new RegExp(`/${segment}(/|$)`));
 }
-/** 在工作区的「我的任务」里新建任务（基于当前共享版本），等它打开。 */
+/**
+ * 经顶栏分支芯片的「新建分支…」在本机主干头新建一条分支（只在本机，ADMIN-US-249）：当前有未推送的修改时选「留在原分支」，
+ * 等芯片显示它。先回到实体页：上下文区在实体页上方。
+ */
 export async function createTask(page: Page, name: string) {
   await openView(page, '分支');
-  await fillSettled(page.getByLabel('分支名称', { exact: true }), name);
-  await page.getByRole('button', { name: '新建分支', exact: true }).click();
+  await branchChip(page).click();
+  await page.getByTestId('branch-new').click();
+  const dialog = page.getByTestId('branch-dialog');
+  await fillSettled(dialog.getByLabel('分支名称', { exact: true }), name);
+  const stay = dialog.getByTestId('branch-carry-stay');
+  if (await stay.count()) await stay.check();
+  await dialog.getByRole('button', { name: '新建分支', exact: true }).click();
   // 账号在这台设备上第一次建分支要先打开团队库，与新设备首次打开同一个等待上限
-  await expect(page.getByRole('heading', { name: `任务：${name}`, exact: true })).toBeVisible(firstOpenOnNewDevice);
+  await expect(branchChip(page)).toContainText(`分支：${name}`, firstOpenOnNewDevice);
 }
 /** 在数据 PR 分区里打开一个 PR：列表项的名称是「标题 · 状态」。 */
 export async function openPr(page: Page, name: string | RegExp) {

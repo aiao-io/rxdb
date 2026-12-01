@@ -72,6 +72,10 @@ const h = vi.hoisted(() => {
       this.changed();
     });
     openOffline = vi.fn(async () => undefined);
+    // 同步工作台内核读的（ADMIN-US-230 ↓N、ADMIN-US-249 修改清零）
+    localMainHead = vi.fn((): string | null => null);
+    pendingMain = vi.fn(async (): Promise<number | null> => null);
+    settleName = vi.fn(async () => undefined);
     offlineDrafts: unknown[] = [];
     spaceLoadedOnDevice = vi.fn<(space: WorkspaceEntry) => boolean>(() => false);
     enterSpaceOffline = vi.fn(async (space: WorkspaceEntry) => {
@@ -156,15 +160,11 @@ vi.mock('./team-picker.js', () => ({
 }));
 vi.mock('./workspace-view.js', () => ({
   importPreview: vi.fn(),
+  importEntry: () => document.createElement('button'),
+  // 上下文区的提示：放一个输入框与按钮，用来模拟用户在上下文区里打字、点按钮
   noTaskNotice: () => {
     const node = document.createElement('div');
     node.dataset['view'] = 'no-task';
-    return node;
-  },
-  // 左栏「我的分支」：放一个面板上的输入框，用来模拟用户在面板上打字
-  tasksPanel: () => {
-    const node = document.createElement('div');
-    node.dataset['view'] = 'branches';
     if (!h.state.sharedInput) return node;
     const input = document.createElement('input');
     input.setAttribute('aria-label', '分支名称');
@@ -282,7 +282,7 @@ function setup(prepare: (controller: FakeController) => void = () => undefined, 
   const prs = h.prs[0];
   prepare(controller);
   controller.changed();
-  const view = () => host.querySelector<HTMLElement>('[data-view]:not([data-view="branches"])')?.dataset['view'];
+  const view = () => host.querySelector<HTMLElement>('[data-view]')?.dataset['view'];
   return { host, controller, prs, dispose, view, route };
 }
 /** 已登录、可访问 A 与 B 两个空间。 */
@@ -533,7 +533,7 @@ describe('离线打开空间地址（ADMIN-US-237 AC#5）', () => {
 });
 
 describe('打字期间的重绘', () => {
-  it('在面板的输入框里打字时收到变化先不重绘；焦点离开输入框之后补上', async () => {
+  it('在上下文区的输入框里打字时收到变化先不重绘；焦点离开输入框之后补上', async () => {
     vi.useFakeTimers();
     h.state.sharedInput = true;
     const { controller, host } = setup(member, spacePath(teamA));

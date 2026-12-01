@@ -30,7 +30,7 @@ import type { TeamDatabaseFactory } from './team-database.js';
 import { offlineTasks, teamPicker, type TeamPickerActions } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
-import { importPreview, noTaskNotice, tasksPanel } from './workspace-view.js';
+import { importEntry, importPreview, noTaskNotice } from './workspace-view.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 export interface CollaborationOptions {
   /** 协作 HTTP 接口的路径前缀，默认 `/collaboration-api`（开发与预览服务器把它代理到真实服务端）。 */
@@ -481,17 +481,22 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     }
     if (view === 'workspace') {
       const read = options.importAnonymous;
-      const aside =
-        controller.permits('edit') ?
-          [tasksPanel(controller, perform, read && (() => importPreview(controller, perform, read)))]
-        : [];
-      // 「主干」位置（未命名的工作分支，ADMIN-US-249）没有状态条：直接在实体页编辑，保存即得名；没有编辑权限的成员由实体页上方
-      // 常驻的只读说明负责，上下文区不再重复；还没有位置（离线时分支已锁定）时引导打开分支
+      // 新建、打开与切换分支在顶栏分支芯片的下拉里（ADMIN-US-249），上下文区只留上下文条、当前分支的操作与「从本机数据导入…」。
+      // 「主干」位置（未命名的工作分支）没有操作条：直接在实体页编辑，保存即得名；没有编辑权限的成员由实体页上方常驻的只读说明负责，
+      // 上下文区不再重复；还没有位置（离线时分支已锁定）时引导打开分支
       const named = controller.task && controller.task.nameSource !== 'unnamed';
       const idle = !controller.task && controller.permits('edit') ? [noTaskNotice()] : [];
       const context = branchContext(workbench.state.branch);
-      const main = [...(context ? [context] : []), ...(named ? [taskView(controller, perform, taskPr())] : idle)];
-      return { top, aside, main };
+      const importing =
+        read && controller.permits('edit') && controller.online ?
+          [importEntry(() => perform(() => importPreview(controller, perform, read)))]
+        : [];
+      const main = [
+        ...(context ? [context] : []),
+        ...(named ? [taskView(controller, perform, taskPr())] : idle),
+        ...importing
+      ];
+      return { top, aside: [], main };
     }
     const content = {
       prs: () => prs.view(),
