@@ -1,6 +1,6 @@
 # Admin 应用模板孵化
 
-`rxdb-admin-template-react` 在当前 Nx 工作区内孵化为可复用的 Admin 应用模板。它同时承担后台框架的贯穿验证：默认资产样例提供分类、资产和维护记录，保留录入、编辑、筛选、搜索、持久化与备份恢复闭环。
+`rxdb-admin-template-react` 在当前 Nx 仓库内孵化为可复用的 Admin 应用模板。它同时承担后台框架的贯穿验证：默认资产样例提供分类、资产和维护记录，保留录入、编辑、筛选、搜索、持久化与备份恢复闭环。
 
 当前交付范围以[产品需求](../../requirements/README.md)为准。独立仓库模板是长期目标；当前启动和验证均使用本仓库，不提供复制或导出流程。
 
@@ -8,7 +8,7 @@
 
 `/dashboard` 展示资产样例与 planning 夹具的统计、最近 5 个操作单元和快捷入口。最近活动按事务合并，读取当前分支里这些实体的日志，刷新后保留；操作、实体名称和日期随中英文切换。首页继续保留连接前恢复备份的入口。统计入口见 [dashboard-model.ts](src/app/pages/dashboard-model.ts)，活动查询见 [dashboard-activity-source.ts](src/app/pages/dashboard-activity-source.ts)；接入新业务时在统计卡清单里补卡片，见[产品 README](../../README.md#接入一组新业务)。
 
-三端优化进度与剩余任务见 [实施清单](../../requirements/plans/nexus-template-optimization-tasks.md)，已执行结果见 [Dashboard 验收记录](../../requirements/plans/nexus-dashboard-verification.md)。
+三端优化进度与剩余事项见 [实施清单](../../requirements/plans/nexus-template-optimization-tasks.md)，已执行结果见 [Dashboard 验收记录](../../requirements/plans/nexus-dashboard-verification.md)。
 
 ## 启动与验证
 
@@ -43,7 +43,7 @@ Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面�
 | 菜单及样例图标                                         | [workbench-menu.tsx](src/app/shell/workbench-menu.tsx) 的 `buildWorkbenchMenu`                              | 实体列表仍从注册表派生                                                                                                                    |
 | 偏好扩展、主题与旧键迁移                               | [workbench-shell.ts](src/app/shell/workbench-shell.ts) 的 `workbenchShell` / `readLegacyPreferences`        | 主题列表与 [styles.css](src/styles.css) 中 daisyUI 主题保持一致                                                                           |
 | 本地数据库与插件                                       | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                                                                 | 当前使用 sqlite-wasm 主线程 + IndexedDB，搜索和备份依赖此组合                                                                             |
-| 本机匿名身份                                           | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts) 的 `ANONYMOUS_LOCAL_USER_ID`                                    | 审计字段的取值，保持 `'userId'`；库按账号分开（ADMIN-US-222）；团队协作的云端身份来自 `/collaboration` 的真实会话，接入真实身份时不得复用 |
+| 本机匿名身份                                           | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts) 的 `ANONYMOUS_LOCAL_USER_ID`                                    | 审计字段的取值，保持 `'userId'`；库按账号分开（ADMIN-US-222）；团队空间的云端身份来自 `/collaboration` 的真实会话，接入真实身份时不得复用 |
 
 接入新业务的完整路径见[产品 README](../../README.md#接入一组新业务)，验收见 [ADMIN-US-101](../../requirements/stories/domain/ADMIN-US-101-replace-sample-domain.md)；Dashboard 页面扩展验收见 [ADMIN-US-102](../../requirements/stories/domain/ADMIN-US-102-custom-pages-navigation.md)。只改 `ENTITIES` 不够：可见命名空间、中英文显示名、图标与 Dashboard 统计卡都要跟着补。
 
@@ -51,7 +51,7 @@ Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面�
 
 应用通过一个 `@aiao/rxdb-i18n` 运行时与 `@aiao/rxdb-i18n-react` provider 共享中英文状态。目录包含 `rxdb-admin` 外壳、`rxdb-model` 模型组件及应用的 `workbench` 命名空间；自有目录集中在 `src/app/i18n/`。顶栏语言按钮更新外壳 `app.locale`，既有偏好存储负责刷新恢复与同源跨 Tab 通知。
 
-标题、描述、品牌、导航、已打开页签、搜索、备份恢复、无障碍文案和实体显示名随语言更新。模型组件默认中文目录来自 `modelMessages`，英文显式注册 `modelEnMessages`；扩展实体时，应同步补齐实体、属性及关系的中英文显示名。用户输入与已存记录保持原值，包括资产默认状态「在用」。
+标题、描述、品牌、导航、已打开页签、搜索、备份恢复、无障碍文案和实体显示名随语言更新。模型组件默认中文目录来自 `modelMessages`，英文显式注册 `modelEnMessages`；扩展实体时，应一并补齐实体、属性及关系的中英文显示名。用户输入与已存记录保持原值，包括资产默认状态「在用」。
 
 应用标识的英文版本配置在 `app.config.json` 的 `locales.en`。实体显示目录位于 `domain-messages.ts`，使用 `rxdb-model` 命名空间：实体名为 `entity.<namespace>.<entity>.displayName`，字段为 `entity.<namespace>.<entity>.property.<field>`，关系为 `entity.<namespace>.<entity>.relation.<relation>`。这些 key 只控制显示，原始 schema 仍声明默认显示名。
 
@@ -61,6 +61,6 @@ Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面�
 
 ## 能力边界
 
-这是单人、本地优先的 Web 应用。本机工作台每个登录账号一个本机库（ADMIN-US-222），审计字段的 `userId` 仍是 `ANONYMOUS_LOCAL_USER_ID`，不代表真实账号，团队协作页使用 [ADMIN-US-201](../../requirements/stories/collaboration/ADMIN-US-201-supabase-email-otp-session.md) 的真实会话身份；锁屏属于本机交互；账号认证、服务端授权、多用户隔离和跨设备协作需要独立设计与验收。公共包继续遵守 Angular / React / Vue API 对称要求，本需求目录以 React 为孵化源，Angular / React / Vue 三端使用共享浏览器契约分别验收。
+这是单人、本地优先的 Web 应用。本机工作台每个登录账号一个本机库（ADMIN-US-222），审计字段的 `userId` 仍是 `ANONYMOUS_LOCAL_USER_ID`，不代表真实账号，团队空间页使用 [ADMIN-US-201](../../requirements/stories/collaboration/ADMIN-US-201-supabase-email-otp-session.md) 的真实会话身份；锁屏属于本机交互；账号认证、服务端授权、多用户隔离和跨设备协作需要独立设计与验收。公共包继续遵守 Angular / React / Vue API 对称要求，本需求目录以 React 为孵化源，Angular / React / Vue 三端使用共享浏览器契约分别验收。
 
 平台后台能力由根 [epic-010](../../../requirements/epics/epic-010-model-driven-admin-framework.md) 管理；应用产品范围、定制体验与验收在本应用独立管理。

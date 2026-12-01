@@ -4,7 +4,7 @@
 
 `/dashboard` 展示资产样例与 planning 夹具的统计、最近 5 个操作单元和快捷入口。最近活动按事务合并，读取当前分支里这些实体的日志，刷新后保留；操作、实体名称和日期随中英文切换。首页继续保留连接前恢复备份的入口。统计入口见 [dashboard-model.ts](src/app/pages/dashboard-model.ts)，活动查询见 [dashboard-activity-source.ts](src/app/pages/dashboard-activity-source.ts)；接入新业务时在统计卡清单里补卡片，见[产品 README](../../README.md#接入一组新业务)。
 
-产品根目录见 [rxdb-admin-template](../../README.md)。三端优化进度与剩余任务见 [实施清单](../../requirements/plans/nexus-template-optimization-tasks.md)，已执行结果见 [Dashboard 验收记录](../../requirements/plans/nexus-dashboard-verification.md)。
+产品根目录见 [rxdb-admin-template](../../README.md)。三端优化进度与剩余事项见 [实施清单](../../requirements/plans/nexus-template-optimization-tasks.md)，已执行结果见 [Dashboard 验收记录](../../requirements/plans/nexus-dashboard-verification.md)。
 
 在仓库根目录执行，环境要求沿用根 `package.json`：
 
@@ -37,7 +37,7 @@ Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面�
 | 本机匿名身份 `ANONYMOUS_LOCAL_USER_ID`             | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                     |
 | 备份恢复互斥、错误与清理状态                       | [backup-controller.ts](src/app/backup/backup-controller.ts)     |
 
-`ANONYMOUS_LOCAL_USER_ID` 是本机工作台审计字段的取值，保持 `'userId'`；库已按账号分开，归属由库本身的身份表达（ADMIN-US-222）；团队协作的云端身份来自 `/collaboration` 的真实会话，接入真实身份时不得复用。修改已有应用的数据库名和偏好前缀需要数据迁移方案。接入新业务按[产品 README](../../README.md#接入一组新业务)的步骤，同步检查关系、可搜索字段、中英文目录、图标与 Dashboard 统计卡；主题清单与 `src/styles.css` 保持一致。
+`ANONYMOUS_LOCAL_USER_ID` 是本机工作台审计字段的取值，保持 `'userId'`；库已按账号分开，归属由库本身的身份表达（ADMIN-US-222）；团队空间的云端身份来自 `/collaboration` 的真实会话，接入真实身份时不得复用。修改已有应用的数据库名和偏好前缀需要数据迁移方案。接入新业务按[产品 README](../../README.md#接入一组新业务)的步骤，一并检查关系、可搜索字段、中英文目录、图标与 Dashboard 统计卡；主题清单与 `src/styles.css` 保持一致。
 
 数据库沿用 sqlite-wasm 主线程 + IndexedDB，满足浏览器备份恢复和 FTS5 搜索。外壳在连接数据库之前初始化，导航计数只在数据库连接后挂载，保留空库恢复入口。
 
@@ -45,4 +45,4 @@ Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面�
 
 Angular 使用独立组件、signals、懒加载路由与 `@angular/build:application`。`prepare-html` 从应用配置生成 `.generated/index.html` 和首屏主题恢复脚本，`serve` / `build` 自动执行；请修改根 `index.html` 模板。
 
-开发服务器会把 `node_modules` 依赖交给 Vite 预打包，并从仓库根目录解析；产品私有包只链接在本应用的 `node_modules` 中，因此 `serve` 的 `prebundle.exclude` 列出了 `@rxdb-admin-template/collaboration`，让它随应用代码直接打包。新增产品私有包时同步加入该列表，否则开发服务器会报 `Failed to resolve import`；生产构建不受影响。
+开发服务器会把 `node_modules` 依赖交给 Vite 预打包，并从仓库根目录解析；产品私有包只链接在本应用的 `node_modules` 中，因此 `serve` 的 `prebundle.exclude` 列出了 `@rxdb-admin-template/collaboration`，让它随应用代码直接打包。新增产品私有包时一并加入该列表，否则开发服务器会报 `Failed to resolve import`；生产构建不受影响。

@@ -41,7 +41,7 @@ rxdb-admin-template/
 pnpm nx dev rxdb-admin-template
 ```
 
-一条命令依次完成：检查固定端口 → 起本地 Supabase 栈（与[发布预演](deploy/README.md)共用，含 Studio 与本地收件服务）→ 执行迁移、设协作专用角色口令、初始化团队「本地预演团队」并预置测试账号 → 起协作命令服务与三端开发服务器 → 全部就绪后自动打开[开发导航](http://127.0.0.1:4209/)。每一步都幂等，再次启动保留已有数据。
+一条命令依次完成：检查固定端口 → 起本地 Supabase 栈（与[发布预演](deploy/README.md)共用，含 Studio 与本地收件服务）→ 执行迁移、设协作专用角色口令、按稳定键初始化两个空间（需要审核的与直接推送的）并预置测试账号 → 起协作命令服务与三端开发服务器 → 全部就绪后自动打开[开发导航](http://127.0.0.1:4209/)。每一步都幂等，再次启动保留已有数据。
 
 开发导航集中展示各服务的入口与运行状态、测试账号与每个账号收到的最新验证码、数据库连接信息、常用命令与文档入口，只监听 `127.0.0.1`，不进入任何构建产物。登录是邮箱验证码，没有密码；验证码邮件发到本地收件服务，不会发出真实邮件：
 
@@ -102,7 +102,7 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 4. **显示名**：`i18n/domain-messages.ts` 的 `domainModelZhMessages` / `domainModelEnMessages` 补实体、属性与关系（`entity.<命名空间>.<实体>.displayName`、`.property.<字段>`、`.relation.<关系>`）；`entity-labels.spec.ts` 核对每个可见实体的中英文都齐。
 5. **图标**：`shell/workbench-menu.*` 的 `ENTITY_ICONS` 按实体名补图标（React `lucide-react`、Angular `@lucide/angular` 的 `Lucide*`、Vue `@lucide/vue`），没补的用通用盒子图标。
 6. **Dashboard**：`pages/dashboard-model.ts` 的 `DASHBOARD_METRICS` 补统计卡（命名空间、实体名、标题键、路由），`i18n/page-messages.ts` 补标题，三端 Dashboard 页面各补一条计数（`useCount`）。最近活动按统计卡里的（命名空间, 实体）对读日志，查询不用另改。
-7. **团队空间**（要的话）：并进 `COLLABORATION_ENTITIES`，重新生成 `schema/collaboration-schema.json` 并把 `schemaVersion` 加一（三端 `schema-manifest.spec.ts` 核对清单就是这些实体的 `describeEntityFields()` 输出），`entities/collaboration-labels.ts` 补协作界面的实体标签；已有工作区由成员管理者以 `schema` 命令登记新版本，登记前共享数据要能通过新清单的检查。planning 夹具只在本机工作台里，没有走这一步。
+7. **团队空间**（要的话）：并进 `COLLABORATION_ENTITIES`，重新生成 `schema/collaboration-schema.json` 并把 `schemaVersion` 加一（三端 `schema-manifest.spec.ts` 核对清单就是这些实体的 `describeEntityFields()` 输出），`entities/collaboration-labels.ts` 补协作界面的实体标签；已有空间由成员管理者以 `schema` 命令登记新的修订号，登记前主干数据要能通过新清单的检查。planning 夹具只在本机工作台里，没有走这一步。
 8. **验收**：浏览器用例写进 `apps/react-e2e/src/`（三端共用同一份用例），覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复（planning 的用例是 `planning-domain.spec.ts`）；资产样例的用例照常要过。
 
 ## 产品需求边界
