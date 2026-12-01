@@ -61,6 +61,8 @@ export const MUSIC_AUDIO_MAX_BYTES = 32 * 1024 * 1024;
 export const MUSIC_DURATION_MAX_MS = 300_000;
 export const ASR_AUDIO_MAX_BYTES = 16 * 1024 * 1024;
 export const ASR_AUDIO_DURATION_MAX_MS = 600_000;
+/** MiniMax speech_to_text 单次输入最长 500 秒。 */
+export const MINIMAX_ASR_MAX_DURATION_MS = 500_000;
 interface AudioJobSelection {
   kind: 'audio';
   operation: 'text-to-speech';

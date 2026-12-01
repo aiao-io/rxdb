@@ -202,6 +202,83 @@ test('后台配音配置通过校验，页面任务向 MiniMax 提交所选参�
   assert.equal(t.calls.length, 1);
 });
 
+const miniMaxAsr = {
+  ...JSON.parse(fixtureMediaEnvironment().MEDIA_PLATFORM_CAPABILITIES).capabilities.find(
+    item => item.operation === 'speech-to-text'
+  ),
+  protocol: 'minimax',
+  path: '/speech_to_text',
+  model: 'asr-1.0',
+  parameters: { languages: ['zh', 'en', 'en-US'] }
+};
+
+async function submitMiniMaxAsr(context, wav, language) {
+  const t = mediaSetup(context, () => Response.json({ text: '转写文本', duration: 0.2, trace_id: 'asr_01' }), [
+    miniMaxAsr
+  ]);
+  t.env.MEDIA_INPUTS = r2Bucket();
+  const uploaded = await worker.fetch(
+    new Request(`${origin}/api/media/inputs`, {
+      method: 'POST',
+      headers: { origin, authorization: 'Bearer fixture-session', 'content-type': 'audio/wav' },
+      body: wav
+    }),
+    t.env
+  );
+  assert.equal(uploaded.status, 201);
+  const accepted = await t.create({
+    kind: 'audio',
+    operation: 'speech-to-text',
+    providerInstanceId: miniMaxAsr.providerInstanceId,
+    providerRevision: 1,
+    modelId: miniMaxAsr.modelId,
+    input: await uploaded.json(),
+    language
+  });
+  return { t, accepted };
+}
+
+test('已导入宽松目录时仍在调用 MiniMax 之前拒绝超过 500 秒的 WAV', async context => {
+  const wav = fixtureWav(125_010);
+  const header = new DataView(wav.buffer);
+  header.setUint32(24, 8000, true);
+  header.setUint32(28, 16000, true);
+  const { t, accepted } = await submitMiniMaxAsr(context, wav, null);
+  assert.equal(accepted.status, 400);
+  assert.equal(t.calls.length, 0);
+});
+
+for (const [language, expectedHeader] of [
+  [null, null],
+  ['zh', 'zh'],
+  ['en-US', 'en']
+]) {
+  test(`MiniMax ASR 用 WAV multipart 转写，语言选择为 ${language ?? '自动'}`, async context => {
+    const wav = fixtureWav(200);
+    const { t, accepted } = await submitMiniMaxAsr(context, wav, language);
+    assert.equal(accepted.status, 202);
+    await t.settled();
+    assert.equal(t.calls.length, 1);
+    const { url, init } = t.calls[0];
+    assert.equal(url, miniMaxAsr.baseUrl + '/speech_to_text');
+    const headers = new Headers(init.headers);
+    assert.equal(headers.get('language'), expectedHeader);
+    assert.ok(headers.has('authorization'));
+    assert.equal(init.body.get('language'), null);
+    assert.equal(init.body.get('response_format'), 'json');
+    assert.equal(init.body.get('model'), 'asr-1.0');
+    const file = init.body.get('file');
+    assert.equal(file.type, 'audio/wav');
+    assert.deepEqual(new Uint8Array(await file.arrayBuffer()), wav);
+    const view = await t.view();
+    assert.equal(view.status, 'received');
+    assert.equal(view.providerRequestId, 'asr_01');
+    assert.equal(view.result.text, '转写文本');
+    assert.equal(view.result.language, language ?? 'und');
+    assert.equal(view.result.detectedLanguage, false);
+  });
+}
+
 for (const [label, envelope, status, credit] of [
   ['凭据无效', { base_resp: { status_code: 2049 } }, 'rejected', 'released'],
   ['上游超时', { base_resp: { status_code: 1001 } }, 'needs_review', 'reserved'],

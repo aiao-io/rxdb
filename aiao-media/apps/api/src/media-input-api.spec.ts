@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureWav } from './media-fixtures.ts';
-import { readMediaInput, removeStoredMediaInput, type MediaInputReference } from './media-input-api.ts';
+import { parseWav, readMediaInput, removeStoredMediaInput, type MediaInputReference } from './media-input-api.ts';
 import type { RelayResultStore, WorkerEnv } from './worker-env.ts';
 
 function inputStore(): RelayResultStore {
@@ -29,6 +29,16 @@ async function digest(bytes: Uint8Array): Promise<string> {
 }
 
 describe('ASR 临时输入所有权', () => {
+  it('拒绝 RIFF 声明长度不匹配或带有残缺尾块的 WAV', () => {
+    const wav = fixtureWav(100);
+    const truncated = new Uint8Array(wav.length + 3);
+    truncated.set(wav);
+    new DataView(truncated.buffer).setUint32(4, truncated.length - 8, true);
+    new DataView(wav.buffer).setUint32(4, wav.length, true);
+    expect(() => parseWav(wav)).toThrow('WAV');
+    expect(() => parseWav(truncated)).toThrow('WAV');
+  });
+
   it('只允许上传者读取和删除输入对象', async () => {
     const store = inputStore();
     const env = { MEDIA_INPUTS: store } as WorkerEnv;

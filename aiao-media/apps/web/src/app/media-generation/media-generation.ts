@@ -61,12 +61,6 @@ type MediaTask =
   | (VideoGenerationJobSummary & MediaTaskState);
 type MediaResult = AudioGenerationJobSummary['result'] | VideoResultMetadata | TranscriptResult;
 type MediaSettlement = Pick<MediaRelayResult, 'confirm' | 'discard'>;
-type InputDigest = { bytes: number; durationMs: number; sha256: string };
-
-const digest = async (bytes: Uint8Array): Promise<string> =>
-  Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)), byte =>
-    byte.toString(16).padStart(2, '0')
-  ).join('');
 const mediaTicket = (ticket: RelayTicket | undefined): ticket is MediaRelayTicket => ticket?.kind === 'media';
 const isAudioResult = (value: MediaResult | null): value is AudioResultMetadata =>
   !!value && 'mediaType' in value && value.mediaType === 'audio/wav';
@@ -164,7 +158,7 @@ export class MediaGeneration implements OnDestroy {
   readonly canSubmit = computed(() => {
     const capability = this.selectedCapability();
     if (!capability || !this.authReady() || !this.store() || this.busy()) return false;
-    if (this.operation() === 'speech-to-text') return this.inputReference() !== null;
+    if (this.operation() === 'speech-to-text') return !this.inputBusy() && this.inputReference() !== null;
     const maxLength = this.textMaxLength();
     return maxLength !== null && this.text().trim().length > 0 && this.text().trim().length <= maxLength;
   });
@@ -250,13 +244,14 @@ export class MediaGeneration implements OnDestroy {
         redirect: 'error',
         signal: this.lifetime.signal
       });
-      if (!response.ok) throw new Error('媒体能力目录暂不可用，请刷新重试。');
+      if (!response.ok) throw new Error();
       const catalog = validateMediaCapabilityCatalog(await response.json());
       this.capabilities.set(catalog);
       this.resetOperationDefaults(this.selectedCapability());
-    } catch (error) {
-      if (!this.lifetime.signal.aborted)
-        this.capabilityMessage.set(error instanceof Error ? error.message : '媒体能力目录暂不可用。');
+    } catch {
+      if (this.lifetime.signal.aborted) return;
+      this.capabilities.set(null);
+      this.capabilityMessage.set('媒体能力目录读取失败，请检查网络后重新读取。');
     } finally {
       this.capabilityBusy.set(false);
     }
@@ -288,9 +283,11 @@ export class MediaGeneration implements OnDestroy {
     try {
       const capability = this.capabilities()?.capabilities.find(item => item.operation === 'speech-to-text');
       if (!capability || capability.operation !== 'speech-to-text') throw new Error('ASR 能力目录不可用。');
-      const parsed = await this.readWav(file);
-      if (parsed.bytes > capability.input.maxBytes || parsed.durationMs > capability.input.maxDurationMs)
-        throw new Error('音频超过当前 ASR 能力的大小或时长限制。');
+      if (file.size > capability.input.maxBytes)
+        throw new Error(`音频超过 ${capability.input.maxBytes} 字节限制，请剪短后重新上传。`);
+      const durationMs = await this.wavDurationMs(file);
+      if (durationMs > capability.input.maxDurationMs)
+        throw new Error(`音频超过 ${capability.input.maxDurationMs / 1000} 秒限制，请剪短后重新上传。`);
       const access = await this.client().authorization();
       const response = await fetch(apiEndpoint('/api/media/inputs'), {
         method: 'POST',
@@ -305,12 +302,11 @@ export class MediaGeneration implements OnDestroy {
       const reference = validateAudioInputReference(await response.json());
       this.inputReference.set(reference);
       this.inputName.set(file.name);
-      this.language.set('');
       this.inputMessage.set(`已上传 ${file.name}，${Math.round(reference.durationMs / 1000)} 秒`);
     } catch (error) {
       this.inputReference.set(null);
       this.inputName.set('');
-      this.inputMessage.set(error instanceof Error ? error.message : '音频上传失败。');
+      this.error.set(error instanceof Error ? error.message : '音频上传失败，请重试。');
     } finally {
       this.inputBusy.set(false);
     }
@@ -726,6 +722,7 @@ export class MediaGeneration implements OnDestroy {
 
   private resetOperationDefaults(capability: MediaCapability | null): void {
     if (!capability) return;
+    if (capability.operation === 'speech-to-text') this.language.set('');
     if (capability.operation === 'text-to-speech') {
       this.language.set(capability.parameters.languages[0] ?? '');
       this.voiceId.set(capability.parameters.voices[0]?.id ?? '');
@@ -742,24 +739,26 @@ export class MediaGeneration implements OnDestroy {
     }
   }
 
-  private async readWav(file: File): Promise<InputDigest> {
-    if (file.type !== 'audio/wav') throw new Error('ASR 仅支持 audio/wav。');
+  private async wavDurationMs(file: File): Promise<number> {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes.byteLength < 46) throw new Error('WAV 文件过短。');
+    if (bytes.byteLength < 46) throw new Error('WAV 文件过短，请重新导出完整的 PCM WAV 音频。');
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const text = (offset: number, length: number) => new TextDecoder().decode(bytes.subarray(offset, offset + length));
-    if (text(0, 4) !== 'RIFF' || text(8, 4) !== 'WAVE') throw new Error('ASR 仅支持有效的 WAV 文件。');
+    if (text(0, 4) !== 'RIFF' || text(8, 4) !== 'WAVE')
+      throw new Error('无法识别 WAV 文件，请将音频导出为 PCM WAV 后上传。');
+    if (view.getUint32(4, true) !== bytes.length - 8) throw new Error('WAV 文件长度不完整，请重新导出 PCM WAV。');
     let sampleRate = 0;
     let channels = 0;
     let bits = 0;
     let dataBytes = 0;
-    for (let offset = 12; offset + 8 <= bytes.length;) {
+    for (let offset = 12; offset < bytes.length;) {
+      if (offset + 8 > bytes.length) throw new Error('WAV 数据块不完整，请重新导出完整的 PCM WAV 音频。');
       const size = view.getUint32(offset + 4, true);
       const next = offset + 8 + size + (size % 2);
-      if (next > bytes.length) throw new Error('WAV 数据块不完整。');
+      if (next > bytes.length) throw new Error('WAV 数据块不完整，请重新导出完整的 PCM WAV 音频。');
       const type = text(offset, 4);
       if (type === 'fmt ' && size >= 16) {
-        if (view.getUint16(offset + 8, true) !== 1) throw new Error('ASR 只支持 PCM WAV。');
+        if (view.getUint16(offset + 8, true) !== 1) throw new Error('请将音频编码为 PCM WAV 后重新上传。');
         channels = view.getUint16(offset + 10, true);
         sampleRate = view.getUint32(offset + 12, true);
         bits = view.getUint16(offset + 22, true);
@@ -768,10 +767,11 @@ export class MediaGeneration implements OnDestroy {
       offset = next;
     }
     if (!sampleRate || ![1, 2].includes(channels) || ![8, 16, 24, 32].includes(bits) || !dataBytes)
-      throw new Error('WAV 音频格式不受支持。');
+      throw new Error('WAV 音频格式不受支持，请重新导出单声道或双声道的 PCM WAV。');
     const durationMs = Math.round((dataBytes / ((sampleRate * channels * bits) / 8)) * 1000);
-    if (!Number.isSafeInteger(durationMs) || durationMs <= 0) throw new Error('无法读取 WAV 时长。');
-    return { bytes: bytes.byteLength, durationMs, sha256: await digest(bytes) };
+    if (!Number.isSafeInteger(durationMs) || durationMs <= 0)
+      throw new Error('无法读取 WAV 时长，请重新导出含音频数据的 PCM WAV。');
+    return durationMs;
   }
 
   private setResult(value: MediaResult, blob: Blob, settlement: MediaSettlement): void {

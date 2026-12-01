@@ -1,5 +1,6 @@
 import {
   AUDIO_DURATION_MAX_MS,
+  MINIMAX_ASR_MAX_DURATION_MS,
   MUSIC_DURATION_MAX_MS,
   VIDEO_DURATION_MAX_MS,
   pcmWavDurationMs,
@@ -129,6 +130,11 @@ function validateSelection(request: GenerationJobRequest, capability: PrivateMed
       value.input.durationMs > selected.input.maxDurationMs
     )
       reject(400, 'ASR 参数或输入不受当前能力支持。');
+    if (
+      nativeMiniMaxAsr(value.operation, capability.protocol, capability.path ?? '') &&
+      value.input.durationMs > MINIMAX_ASR_MAX_DURATION_MS
+    )
+      reject(400, 'MiniMax 语音转文字最多支持 500 秒，请剪短后重新上传。');
     if (Date.parse(value.input.expiresAt) <= Date.now()) reject(400, 'ASR 输入已过期，请重新上传。');
     return;
   }
@@ -159,6 +165,10 @@ function validateSelection(request: GenerationJobRequest, capability: PrivateMed
 function nativeMiniMaxSpeech(operation: string, protocol: string, url: string): boolean {
   return operation === 'text-to-speech' && protocol === 'minimax' && url.endsWith('/t2a_v2');
 }
+function nativeMiniMaxAsr(operation: string, protocol: string, url: string): boolean {
+  return operation === 'speech-to-text' && protocol === 'minimax' && url.endsWith('/speech_to_text');
+}
+
 function upstreamBody(request: GenerationJobRequest, capability: PrivateMediaCapability, url: string): unknown {
   const model = capability.model;
   if (request.operation === 'text-to-speech') {
@@ -199,12 +209,13 @@ function upstreamBody(request: GenerationJobRequest, capability: PrivateMediaCap
     };
   }
   const value = request as AsrJobRequest;
+  const nativeAsr = nativeMiniMaxAsr(value.operation, capability.protocol, url);
+  const fields =
+    nativeAsr ? { model, response_format: 'json' } : { model, ...(value.language && { language: value.language }) };
   return {
     _format: 'media-input',
-    fields: {
-      model,
-      ...(value.language ? { language: value.language } : {})
-    },
+    fields,
+    ...(nativeAsr && value.language && { languageHeader: value.language.split('-', 1)[0].toLowerCase() }),
     input: value.input
   };
 }
@@ -479,15 +490,18 @@ export async function normalizeMediaResponse(
     const value = object(parsed);
     const text = typeof value['text'] === 'string' ? value['text'].trim() : '';
     if (!text) reject(502, '媒体供应商返回空 Transcript。');
+    const request = dispatch.request;
+    const nativeAsr = nativeMiniMaxAsr(dispatch.operation, dispatch.protocol, dispatch.url);
     const language =
-      typeof value['language'] === 'string' ? value['language']
+      nativeAsr && request.operation === 'speech-to-text' ? (request.language ?? 'und')
+      : typeof value['language'] === 'string' ? value['language']
       : typeof value['language_code'] === 'string' ? value['language_code']
       : 'und';
     const manifest = validateTranscriptResult({
       kind: 'transcript',
       text,
       language,
-      detectedLanguage: value['detectedLanguage'] === true || value['detected_language'] === true,
+      detectedLanguage: !nativeAsr && (value['detectedLanguage'] === true || value['detected_language'] === true),
       characters: Array.from(text).length,
       sha256: await digest(encoder.encode(text))
     });

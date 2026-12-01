@@ -42,9 +42,12 @@
 
   @if (capabilityBusy()) {
     <p class="media-status" aria-live="polite" role="status">正在读取媒体能力目录…</p>
-  }
-  @if (capabilityMessage()) {
+  } @else if (capabilityMessage()) {
     <p class="media-error" role="alert">{{ capabilityMessage() }}</p>
+    <button class="secondary" (click)="loadCapabilities()" type="button">重新读取</button>
+  } @else if (operation() === 'speech-to-text' && capabilities() && !speechToTextCapability()) {
+    <p class="media-status" role="status">平台尚未配置语音转文字能力，请联系管理员在后台「媒体平台」添加后重新读取。</p>
+    <button class="secondary" (click)="loadCapabilities()" type="button">重新读取</button>
   }
 
   <div class="media-workspace">
@@ -77,9 +80,9 @@
             <span>{{ inputLabel() }}</span>
             <input
               id="media-audio-file"
-              [disabled]="inputBusy() || busy()"
+              [disabled]="!speechToTextCapability() || capabilityBusy() || inputBusy() || busy()"
               (change)="selectFile($event)"
-              accept="audio/wav"
+              accept=".wav,audio/wav,audio/x-wav"
               name="media-audio-file"
               type="file"
             />

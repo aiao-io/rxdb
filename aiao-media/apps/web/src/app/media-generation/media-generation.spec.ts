@@ -11,6 +11,7 @@ import type {
 import { validateGenerationJobSummary } from '@aiao-media/api-contracts';
 import type { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { File as NodeFile } from 'node:buffer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LocalMediaStore } from '../../local-data';
 import type { ProductClient } from '../product-client';
@@ -40,6 +41,24 @@ const timestamps = {
   createdAt: '2026-11-20T00:00:00.000Z',
   updatedAt: '2026-11-20T00:00:00.000Z'
 };
+
+const asrCatalog = {
+  revision: 1,
+  capabilities: [
+    {
+      providerInstanceId,
+      providerRevision: 1,
+      kind: 'audio',
+      operation: 'speech-to-text',
+      label: 'Fixture ASR',
+      modelId: 'fixture-asr',
+      credits: 1,
+      input: { mediaTypes: ['audio/wav'], maxBytes: 16 * 1024 * 1024, maxDurationMs: 600_000 },
+      parameters: { languages: ['zh-CN'] },
+      output: { mediaTypes: ['application/json'] }
+    }
+  ]
+} satisfies MediaCapabilityCatalog;
 
 function storeStub() {
   const preferences = new Map<string, { payload: string; revision: number }>();
@@ -180,6 +199,84 @@ describe('多模态媒体独立页面配置', () => {
     expect(fixture.nativeElement.querySelector('.media-modes')).toBeNull();
   });
 
+  it('区分 ASR 目录读取失败和未配置，两种状态均禁止上传', async () => {
+    const fetcher = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(Response.json({ revision: 1, capabilities: [] }));
+    const fixture = TestBed.createComponent(MediaGeneration);
+    fixture.componentRef.setInput('client', {} as ProductClient);
+    fixture.componentRef.setInput('initialOperation', 'speech-to-text');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(fixture.componentInstance.capabilityBusy()).toBe(false));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('目录读取失败');
+    expect(fixture.nativeElement.querySelector('input[type=file]').disabled).toBe(true);
+    const retry = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).find(
+      button => button.textContent.trim() === '重新读取'
+    );
+    expect(retry).toBeDefined();
+    retry?.click();
+    await vi.waitFor(() => expect(fixture.componentInstance.capabilityBusy()).toBe(false));
+    fixture.detectChanges();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fixture.nativeElement.textContent).toContain('请联系管理员');
+    expect(fixture.nativeElement.textContent).not.toContain('目录读取失败');
+    expect(fixture.nativeElement.querySelector('input[type=file]').disabled).toBe(true);
+  });
+
+  it('非法 WAV 提示重新导出，合法 WAV 按内容验证并保留上传前选择的语言', async () => {
+    vi.spyOn(MediaGeneration.prototype, 'loadCapabilities').mockResolvedValue();
+    const fixture = TestBed.createComponent(MediaGeneration);
+    fixture.componentRef.setInput('client', { authorization: vi.fn(async () => access) } as unknown as ProductClient);
+    fixture.componentRef.setInput('initialOperation', 'speech-to-text');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    page.capabilities.set(asrCatalog);
+    page.language.set('zh-CN');
+    const wav = new Uint8Array(108);
+    const selectClip = () => {
+      const file = new NodeFile([wav], 'clip.wav', { type: 'audio/x-wav' });
+      return page.selectFile({ target: { files: [file], value: '' } } as unknown as Event);
+    };
+    const upload = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      Response.json({
+        id: taskId,
+        mediaType: 'audio/wav',
+        bytes: wav.length,
+        durationMs: 1,
+        sha256: 'a'.repeat(64),
+        expiresAt: new Date(Date.now() + 60000).toISOString()
+      })
+    );
+    await selectClip();
+    expect(page.error()).toContain('PCM WAV');
+    expect(upload).not.toHaveBeenCalled();
+    const header = new DataView(wav.buffer);
+    wav.set(new TextEncoder().encode('RIFF'));
+    wav.set(new TextEncoder().encode('WAVEfmt '), 8);
+    wav.set(new TextEncoder().encode('data'), 36);
+    header.setUint32(16, 16, true);
+    header.setUint16(20, 1, true);
+    header.setUint16(22, 1, true);
+    header.setUint32(24, 32000, true);
+    header.setUint32(28, 64000, true);
+    header.setUint16(32, 2, true);
+    header.setUint16(34, 16, true);
+    header.setUint32(40, 64, true);
+    await selectClip();
+    expect(page.error()).toContain('WAV');
+    expect(upload).not.toHaveBeenCalled();
+    header.setUint32(4, 100, true);
+    await selectClip();
+    expect(page.error()).toBe('');
+    expect(page.inputName()).toBe('clip.wav');
+    expect(page.language()).toBe('zh-CN');
+    expect(upload).toHaveBeenCalledOnce();
+  });
+
   it('ASR 上传引用变化后会重新计算提交状态', async () => {
     vi.spyOn(MediaGeneration.prototype, 'loadCapabilities').mockResolvedValue();
     const fixture = TestBed.createComponent(MediaGeneration);
@@ -190,23 +287,7 @@ describe('多模态媒体独立页面配置', () => {
     fixture.componentRef.setInput('initialOperation', 'speech-to-text');
     fixture.detectChanges();
     await fixture.whenStable();
-    fixture.componentInstance.capabilities.set({
-      revision: 1,
-      capabilities: [
-        {
-          providerInstanceId,
-          providerRevision: 1,
-          kind: 'audio',
-          operation: 'speech-to-text',
-          label: 'Fixture ASR',
-          modelId: 'fixture-asr',
-          credits: 1,
-          input: { mediaTypes: ['audio/wav'], maxBytes: 16 * 1024 * 1024, maxDurationMs: 600_000 },
-          parameters: { languages: ['zh-CN'] },
-          output: { mediaTypes: ['application/json'] }
-        }
-      ]
-    } satisfies MediaCapabilityCatalog);
+    fixture.componentInstance.capabilities.set(asrCatalog);
 
     const component = fixture.componentInstance as unknown as {
       inputReference: WritableSignal<AudioInputReference | null>;

@@ -27,9 +27,11 @@ export function parseWav(bytes: Uint8Array): ParsedWav {
   if (bytes.byteLength < 46 || text(bytes, 0, 4) !== 'RIFF' || text(bytes, 8, 4) !== 'WAVE')
     reject(400, 'ASR 仅支持有效的 WAV 音频。');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (read32(view, 4) !== bytes.length - 8) reject(400, 'WAV 文件长度不完整，请重新导出 PCM WAV。');
   let format: { channels: number; sampleRate: number; bitsPerSample: number } | null = null;
   let dataBytes = 0;
-  for (let offset = 12; offset + 8 <= bytes.byteLength;) {
+  for (let offset = 12; offset < bytes.byteLength;) {
+    if (offset + 8 > bytes.byteLength) reject(400, 'WAV 音频块不完整，请重新导出 PCM WAV。');
     const size = read32(view, offset + 4);
     const next = offset + 8 + size + (size % 2);
     if (next > bytes.byteLength) reject(400, 'WAV 音频块无效。');

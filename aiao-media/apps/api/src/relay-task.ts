@@ -356,7 +356,10 @@ export class RelayTask {
         method: 'POST',
         redirect: 'manual',
         signal: AbortSignal.timeout(relayTaskLimits.upstreamMs),
-        headers: { authorization },
+        headers: {
+          authorization,
+          ...(typeof body['languageHeader'] === 'string' && { language: body['languageHeader'] })
+        },
         body: form
       });
     }
