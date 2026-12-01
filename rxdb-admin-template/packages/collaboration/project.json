@@ -161,6 +161,9 @@
         "description": "ADMIN-US-226 V6: direct-push composite command (branch, upload, change request, preview with checks, merge) inside one Edge Function request on 10k records / 1000 commits, measured with a measurement-only entry"
       }
     },
+    "e2e": {
+      "dependsOn": ["build-server"]
+    },
     "e2e-deployed": {
       "executor": "nx:run-commands",
       "cache": false,
