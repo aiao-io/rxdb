@@ -1,16 +1,28 @@
 /**
- * 离线外壳（ADMIN-US-237）：站点根范围，只应答两类导航——空间地址（/s/…）与本机数据的路由（/、/dashboard、/entities/…、
- * /search、/backup），共用一份外壳文档、一个固定的缓存键；空间列表页 /s、旧地址 /collaboration、登录页与其他地址不应答。
- * 资源只缓存同源、不带查询参数的静态资源，协作接口与其他业务请求不经缓存。
+ * 离线外壳（ADMIN-US-237，D-25 改写）：站点根范围，应答三类导航——工作台路由（站点根与路由清单里的段，含
+ * `/dashboard`、`/search`、`/backup` 这几个工作台页面的地址）、本机数据子树 `/local/…`，以及空间地址 `/s/…`
+ * （空间列表页 `/s` 与旧地址 `/collaboration` 由客户端重定向，这里不拦截），共用一份外壳文档、一个固定的缓存键；
+ * 登录页与其他地址不应答。资源只缓存同源、不带查询参数的静态资源，协作接口与其他业务请求不经缓存。
  */
 const CACHE = 'admin-collaboration-shell-v2';
 const shell = new URL('/', self.location.origin).href;
-const localRoutes = ['/', '/dashboard', '/search', '/backup'];
+/** 工作台路由的第一级段：与 client/space-directory.ts 的路由清单一致（单测逐段核对），外加工作台页面的地址。 */
+const workbenchSegments = [
+  'entities',
+  'changes',
+  'history',
+  'notifications',
+  'members',
+  'dashboard',
+  'search',
+  'backup'
+];
+const under = (pathname, root) => pathname === root || pathname.startsWith(`${root}/`);
 const navigable = url =>
-  (url.pathname.startsWith('/s/') && url.pathname.length > 3) ||
-  localRoutes.includes(url.pathname) ||
-  url.pathname === '/entities' ||
-  url.pathname.startsWith('/entities/');
+  url.pathname === '/' ||
+  workbenchSegments.includes(url.pathname.split('/')[1]) ||
+  under(url.pathname, '/local') ||
+  url.pathname.startsWith('/s/');
 const asset = url =>
   url.origin === self.location.origin &&
   !url.pathname.startsWith('/collaboration-api') &&

@@ -769,7 +769,12 @@ export const collaborationEnglish: Record<string, string> = {
   去登录: 'Sign in',
   登录后进入团队空间: 'Sign in to use team spaces',
   '登录状态已失效或已退出，重新登录后回到这里。':
-    'You signed out or your session expired. Sign in again to come back here.'
+    'You signed out or your session expired. Sign in again to come back here.',
+  协作: 'Collaboration',
+  设置: 'Settings',
+  回到工作台: 'Back to workbench',
+  '这些数据只在此设备上，不会进入工作台，其他成员也看不到。':
+    'This data stays on this device only — it never enters the workbench, and other members cannot see it.'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(
