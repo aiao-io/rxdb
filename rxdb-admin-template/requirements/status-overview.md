@@ -7,15 +7,15 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   31 |
-| 🚧 In Progress |    0 |
+| 🚧 In Progress |    1 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   48 |
+| 📝 Backlog     |   47 |
 | 🚫 Blocked     |    1 |
 | **合计**       |   80 |
 
-## 进行中（0 条）
+## 进行中（1 条）
 
-当前没有进行中的故事。
+- [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)：步骤一、步骤二已合入（三端用例通过）；AC#4 的客户端登记随 ADMIN-US-249，AC#7 的超限分批是步骤三
 
 ## 待评审（0 条）
 
@@ -76,7 +76,7 @@
 - ⬜ [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)
 - ⬜ [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
 - ⬜ [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)
-- ⬜ [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)
+- 🚧 [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)
 - ⬜ [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)
 - ⬜ [ADMIN-US-231 同步中心](stories/collaboration/ADMIN-US-231-sync-center.md)
 - ⬜ [ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)
