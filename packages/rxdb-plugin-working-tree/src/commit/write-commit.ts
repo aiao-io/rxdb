@@ -50,6 +50,9 @@ import { readCommitBranchRef } from './list-commits.js';
  *
  * 两条文案必须互不相同——同一条文案会让 FR-044 的物化屏障认不出 `branch_baseline`。
  *
+ * 文案只是本机写路径的产物，**不是识别依据**：导入的系统根节点（US-319）带的是写下它那台设备的文案，而消息进内容指纹，
+ * 导入时改写不得。认系统根节点一律按 `kind`，不按文案匹配。
+ *
  * 键是 {@link SystemCommitKind} 而不是「`normal` 之外的全部」：合并提交有用户消息与作者，不该有固定文案。
  */
 export const SYSTEM_COMMIT_MESSAGES: Readonly<Record<SystemCommitKind, string>> = {
@@ -67,7 +70,7 @@ export type CommitValidationReason =
   | 'missing_operation_id'
   /** 普通 commit 没有任何变更单元 */
   | 'empty_commit'
-  /** 系统根节点带上了用户作者或用户消息 */
+  /** 系统根节点带上了用户作者、用户消息或变更单元 */
   | 'user_authored_system_commit';
 
 /**
@@ -150,7 +153,7 @@ export interface WriteCommitInput {
   readonly author: string | null;
   /** 调用方给的操作 id；同一次逻辑提交的重试必须带同一个值 */
   readonly operationId: string;
-  /** 本次要提交的全部变更单元 */
+  /** 本次要提交的全部变更单元；系统根节点必须为空 */
   readonly units: readonly CommitChangeUnitContent[];
 }
 
@@ -228,7 +231,10 @@ export const buildAdvanceHeadCas = (tableRef: string, input: CommitHeadCasTarget
  *
  * @remarks
  * 两种系统根节点是 FR-008 / FR-009 的**唯一**例外，而例外只放宽「允许为空」：
- * 带上用户作者或用户消息就是在走私一个普通 commit，必须拒。
+ * 带上用户作者、用户消息或变更单元就是在走私一个普通 commit，必须拒。
+ *
+ * 单元这一条与交换契约是同一条规则（`import-batch.ts` 的 `KIND_RULES`：系统根节点零单元）：本地放行的话，
+ * 带单元的根节点写得下、却在 `exportCommits()` 交出去之后被对面按 `invalid_units` 整批拒绝，永远同步不了。
  */
 const assertValidCommitInput = (input: WriteCommitInput): void => {
   const { kind } = input;
@@ -239,7 +245,7 @@ const assertValidCommitInput = (input: WriteCommitInput): void => {
     if (input.units.length === 0) throw new CommitValidationError('empty_commit', kind);
     return;
   }
-  if (input.message !== null || input.author !== null) {
+  if (input.message !== null || input.author !== null || input.units.length > 0) {
     throw new CommitValidationError('user_authored_system_commit', kind);
   }
 };

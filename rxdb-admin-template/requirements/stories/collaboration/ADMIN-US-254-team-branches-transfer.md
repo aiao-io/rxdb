@@ -5,7 +5,7 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, branch, team, transfer, presence, collaboration]
 dependsOn: [ADMIN-US-215, ADMIN-US-232, ADMIN-US-233, ADMIN-US-241, ADMIN-US-242, ADMIN-US-253, ADMIN-US-272]
 capabilities: [rxdb:US-314, rxdb:US-319]
@@ -106,7 +106,7 @@ AC 按交付阶段排列：AC#1～AC#3 属步骤一，AC#4～AC#15 属步骤二�
 未带前缀的路径相对协作包源码 `rxdb-admin-template/packages/collaboration/src/`；以 `packages/`、`apps/`、`rxdb-admin-template/` 开头的是仓库根路径。服务端代码里分支仍叫 task。
 
 - **团队分支的读取**。不新增读面：`admin_tasks` 已对有查看权的成员返回全部分支。在 ADMIN-US-253 的列表读取上增加「所有者不是本人、未删除、未归档、未合并、未被接替、不是隐式分支」的窗口（已合并与已被接替的进「已归档」分区的「全部成员」筛选），领先、落后与关联的变更请求用同一个概览读取函数。待我接收的移交在这个窗口的行上标出。仅在其设备的分支云端没有登记，自然读不到。离线时不发读取请求，分区显示离线说明；本次会话里读到过的行保留并标明读取时间，不落盘。
-- **查看改动**。全部读云端，不把同事的分支导入本机：沿分支起点到云端分支头取版本链（`admin_commit_path()`）与各版本的改动（`admin_commit_changes()`），用 `derive.ts` 的 `sharedRecordsAt()`、`taskRecordsAt()` 只取改动到的记录在起点与分支头的内容，再用 `changes.ts` 的 `diffRecords()` 得出逐字段差异（这段「分支净改动」与 ADMIN-US-253 共用，先交付的故事实现）。渲染用 `client/diff-table.ts` 的 `changeTable()`；[ADMIN-US-255](ADMIN-US-255-readable-diff-conflict-resolution.md) 交付后它输出记录显示名与字段标签，本故事不另写差异渲染。版本列表用现有的 `reader.history()`。成本只与这条分支自己的版本数和改动量有关。
+- **查看改动**。全部读云端，不把同事的分支导入本机：沿分支起点到云端分支头取版本链（`admin_commit_path()`）与各版本的改动（`admin_commit_changes()`），用 `derive.ts` 的 `sharedRecordsAt()`、`taskRecordsAt()` 只取改动到的记录在起点与分支头的内容，再用 `changes.ts` 的 `diffRecords()` 得出逐字段差异（这段「分支净改动」与 ADMIN-US-253 共用，先交付的故事实现）。渲染用 `client/diff-table.ts` 的 `changeTable()`；[ADMIN-US-255](ADMIN-US-255-readable-diff-conflict-resolution.md) 交付后它输出记录显示名与字段标签，本故事不另写差异渲染。版本列表用现有的 `reader.history()`。成本只与这条分支自己的版本数和改动量有关。`admin_commit_path()` 沿第一父链走完全程、没有上限（ADMIN-US-230 的现状一节已把它列为不合用），长期推送的分支会让单次响应无界增长，所以版本链按页读：每页至多 100 个版本（与 230 新增读取函数同一口径），单次响应只与页大小有关；带页大小的版本链读取随本故事的迁移新增（「分支净改动」与 ADMIN-US-253 共用，先交付的故事实现）。超过一页的分支，面板显示读取进度，各页读完再给出净改动；版本列表先显示最近一页、可继续加载。
 - **服务端：移交的三条命令**（`server/input.ts`、`model.ts`、`server/tasks.ts`、`server/scope.ts`）。
   - 发起：字段为分支标识、接收方、预期的状态修订号。裁决：调用者是当前所有者且有 `edit`，或持有 `manage`；接收方是有效成员、同时有 `read` 与 `edit`，且不是当前所有者；分支未删除、未合并、未被接替（已归档的可以移交，状态不变）；这条分支没有尚未答复的移交。写回 ADMIN-US-253 的状态行：记下待接收的接收方、发起人与发起时间，所有者不变。接收方就是发起人本人（管理员移交给自己）时不进入待接收，按「接收」一并完成。
   - 答复：字段为分支标识、接收或拒绝、预期的状态修订号。只有待接收的接收方本人能答复，答复时他仍须同时有 `read` 与 `edit`。拒绝：清掉待接收，所有者与名单不变。接收：所有者换成接收方，并把接收方追加进历任所有者，清掉待接收。
@@ -160,7 +160,7 @@ AC 按交付阶段排列：AC#1～AC#3 属步骤一，AC#4～AC#15 属步骤二�
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 分区、对话框、通知、条目与拒绝原因的词条
 - `rxdb-admin-template/packages/collaboration/src/server/engine.spec.ts` —— 三条移交命令的授权矩阵、作废；四类人不能批准、已有批准不再计入（含只是版本作者、从未持有分支的人：经另存带来的版本；手动填写取值的提交人只对那份预览被排除，只做二选一的提交人照常计入；拒绝与撤回不进名单）；遗留通知的收件人与数量
 - `rxdb-admin-template/packages/collaboration/src/server/repository.integration.spec.ts` —— 接收与上传、建变更请求并发时的裁决；名单回填
-- `rxdb-admin-template/packages/collaboration/src/server/read-projections.integration.spec.ts` —— `admin_tasks` 新列对成员、只读成员、被移出成员、跨空间的可见性
+- `rxdb-admin-template/packages/collaboration/src/server/read-projections.integration.spec.ts` —— `admin_tasks` 新列对成员、只读成员、被移出成员、跨空间的可见性；超过 100 个版本的分支按页读版本链，每页行数不超过页大小
 - `rxdb-admin-template/packages/collaboration/src/client/workspace-feed.spec.ts` —— 载荷的校验与只上报已登记分支
 - `rxdb-admin-template/packages/collaboration/src/client/pr-view.spec.ts` —— 批准入口的显隐与原因
 - `rxdb-admin-template/packages/collaboration/e2e/shell/team-branches.spec.ts`（新增）—— 三端同一份浏览器用例；目录由 ADMIN-US-225 建立

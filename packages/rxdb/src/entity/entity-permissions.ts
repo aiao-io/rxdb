@@ -107,6 +107,20 @@ export const getEntityAccessScope = (metadata: Pick<EntityMetadata, 'access'>): 
   return { kind: 'property', property: scope.property, prefix: scope.prefix ?? '' };
 };
 
+/** 报错里描述一个值：字符串带引号原样给出，其余只给类型——描述本身不序列化，环状对象与 BigInt 也不会让它抛错 */
+const describeShallow = (value: unknown): string =>
+  typeof value === 'string' ? JSON.stringify(value)
+  : value === null ? 'null'
+  : typeof value;
+
+/** 报错里描述收到的 `access`：普通对象逐个键给出值的描述，只看一层 */
+const describeAccess = (access: unknown): string =>
+  isPlainRecord(access) ?
+    `{ ${Object.entries(access)
+      .map(([key, value]) => `${key}: ${describeShallow(value)}`)
+      .join(', ')} }`
+  : describeShallow(access);
+
 /**
  * 校验实例的库级作用域选项（US-039）：恰好一个 `scope` 键、值是非空字符串
  *
@@ -120,9 +134,7 @@ export function assertRxDBAccessOptions(access: unknown): asserts access is { re
   const scope = isPlainRecord(access) ? access['scope'] : undefined;
   if (keys.length === 1 && typeof scope === 'string' && scope.length > 0) return;
   throw new RxDBError(
-    `RxDBOptions.access must be { scope } with one non-empty string, e.g. { scope: 'team:<teamId>' }; got ${String(
-      JSON.stringify(access)
-    )}`
+    `RxDBOptions.access must be { scope } with one non-empty string, e.g. { scope: 'team:<teamId>' }; got ${describeAccess(access)}`
   );
 }
 

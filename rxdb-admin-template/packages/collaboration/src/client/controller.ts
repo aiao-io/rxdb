@@ -1,3 +1,4 @@
+import type { WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { SharedBranch } from '../derive.js';
 import {
@@ -23,12 +24,12 @@ import {
   type WorkspaceSummary
 } from '../model.js';
 import { supabaseReadSource, type ReadSource } from '../read-source.js';
-import { CollaborationReader, type TeamPage, type WorkspaceEntry } from '../reader.js';
+import { CollaborationReader, type TeamPage, type TeamWindow, type WorkspaceEntry } from '../reader.js';
 import { CollaborationApi } from './api.js';
 import { AuditTimeline } from './audit-timeline.js';
 import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
 import { ContentCache } from './content-cache.js';
-import { importOrder } from './import-anonymous.js';
+import { assertImportFits, importOrder } from './import-anonymous.js';
 import { AuthSession, type MessageTone } from './session.js';
 import {
   retryWindowPassed,
@@ -63,7 +64,6 @@ const detailKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'shar
 const lightweight = ['read_notice', 'subscribe'];
 const realtimeUnavailable = '实时连接暂不可用，可刷新团队状态';
 const teamReadRetryPolicy = { attempts: 4, baseDelayMs: 500, maxDelayMs: 10_000 };
-type TeamWindows = { prs: number; tasks: number; notices: number };
 /** 一组在线会话的比较键：与顺序无关，会话、成员或查看位置任一变化都会改变它。 */
 const presenceKey = (sessions: readonly Presence[]) =>
   sessions
@@ -71,8 +71,10 @@ const presenceKey = (sessions: readonly Presence[]) =>
     .sort()
     .join('\n');
 
-/** 历史恢复被平台拒绝的成因到协作词条（平台的 `WorkingTreeRestoreResult`）。 */
-const restoreRejections: Readonly<Record<string, string>> = {
+/** 历史恢复被平台拒绝的成因（平台 `WorkingTreeRestoreResult` 的 `reason`）。 */
+type RestoreRejection = Extract<WorkingTreeRestoreResult, { ok: false }>['reason'];
+/** 历史恢复被拒的成因到协作词条：以成因联合为键，平台新增成因时这里编译不过，不会漏掉词条。 */
+const restoreRejections: Readonly<Record<RestoreRejection, string>> = {
   conflict: '其他页面已修改草稿，请保留输入后重新打开',
   dirty_working_tree: '先提交或放弃当前改动再恢复',
   incompatible_schema: '所选版本含有本应用不认识的数据，无法恢复',
@@ -98,12 +100,14 @@ export class CollaborationController extends EventTarget {
   private source?: ReadSource;
   private authGeneration = 0;
   private mutations?: { epoch: number; settled: Promise<void> };
-  /** 同一上下文与读取窗口只保留一个团队页请求，避免命令刷新与实时通知重复并发读取。 */
+  /**
+   * 同一上下文与取数窗口只保留一个团队页请求，避免命令刷新与实时通知重复并发读取；`key` 是取数窗口
+   * （三个窗口、要带上的任务与 PR）的比较键，任一变化都另发请求。
+   */
   private teamLoad?: {
     epoch: number;
     workspace: WorkspaceEntry;
-    taskId: string | undefined;
-    windows: TeamWindows;
+    key: string;
     force: boolean;
     promise: Promise<WorkspaceSummary>;
   };
@@ -119,10 +123,17 @@ export class CollaborationController extends EventTarget {
   private readonly sessionId = crypto.randomUUID();
   /** 频道上最近一次 Presence 全集（未按成员过滤）。 */
   private sessions: Presence[] = [];
-  /** 撤权事件里已失去读权限的成员：立即从在线列表移除，不等成员列表重读。 */
-  private readonly revokedUsers = new Set<string>();
+  /**
+   * 撤权事件里已失去读权限的成员与撤权时的修订号：立即从在线列表移除，不等成员列表重读；
+   * 修订号晚于撤权的团队页里他又有读权限（重新加入）时解除。
+   */
+  private readonly revokedUsers = new Map<string, number>();
+  /** 在途的同步：再点「同步」共享它，在途期间确认同步过期提交的那一次排在它后面。 */
+  private syncRun?: Promise<void>;
   /** 团队页的窗口：PR、本人任务与通知各读最近多少条。 */
   private windows = { prs: teamWindowSize, tasks: teamWindowSize, notices: teamWindowSize };
+  /** PR 窗口之外也要带上的 PR（{@link CollaborationController.loadPr} 记下的）：切换团队或锁定时清空。 */
+  private prIds: readonly string[] = [];
   /** 待处理的失效通知（按到达顺序）与正在处理它们的任务。 */
   private signals: WorkspaceSignal[] = [];
   private draining?: Promise<void>;
@@ -313,6 +324,7 @@ export class CollaborationController extends EventTarget {
     this.revokedUsers.clear();
     this.signals = [];
     this.windows = { prs: teamWindowSize, tasks: teamWindowSize, notices: teamWindowSize };
+    this.prIds = [];
     this.closeTask();
     const data = await this.current(this.loadTeamRequest(workspace, epoch), epoch);
     if (epoch !== this.generation) return;
@@ -372,6 +384,18 @@ export class CollaborationController extends EventTarget {
   async loadEarlierNotices(): Promise<void> {
     this.windows = { ...this.windows, notices: this.windows.notices + teamWindowSize };
     await this.refresh();
+  }
+  /**
+   * 把 PR 窗口之外的一个 PR 读进团队页（例如通知指向的较早 PR），之后它的标题、状态与详情照常可读：已在团队页里时什么都不做；
+   * 否则记下它的标识、整页重读——不放大 PR 窗口，之后的重读一直按标识带上它，切换团队或锁定时不再带。
+   * 读不到（已删除或无权访问）时团队页里照旧没有它，之后也不再带它。
+   * @param prId PR 标识。
+   */
+  async loadPr(prId: string): Promise<void> {
+    if (this.snapshot?.prs.some(pr => pr.id === prId)) return;
+    this.prIds = [...this.prIds, prId];
+    await this.refresh();
+    if (!this.snapshot?.prs.some(pr => pr.id === prId)) this.prIds = this.prIds.filter(id => id !== prId);
   }
   /** 上报本页面当前查看的 PR 与记录（Realtime Presence）；与上次相同时不发送。只是协作提示，不授予任何权限。 */
   trackPresence(prId: string | null, recordId: string | null): void {
@@ -511,16 +535,25 @@ export class CollaborationController extends EventTarget {
    * 把已保存的改动形成提交并上传：工作树有条目时先 `commit()`（作者是当前用户），再把远端头之后的本机提交按批上传，
    * 离线时只形成提交、排队等联网。待确认的上传已超过自动重试期限时不再自动发送（见 {@link CollaborationController.uploadExpired}），
    * 用户核对远端版本后以 `confirmExpired` 为 true 再同步，才按原幂等键与原提交发送。表单里尚未保存的输入不在工作树里，不会被提交。
+   * 开始即置 {@link CollaborationController.syncing} 并派发 `change`（界面随即禁用同步按钮）；在途期间再次同步共享在途的那一次，
+   * 在途期间确认同步过期提交则等在途那次落定后按确认再同步一次，确认不会被丢弃。
    */
   async sync(confirmExpired = false): Promise<void> {
     this.assertSaved();
-    if (this.syncing) return;
+    const running = this.syncRun;
+    if (running && !confirmExpired) return running;
+    const run = this.syncAfter(running, confirmExpired);
+    this.syncRun = run;
     this.syncing = true;
+    this.changed();
     try {
-      await this.current(this.upload(confirmExpired));
+      await run;
     } finally {
-      this.syncing = false;
-      this.changed();
+      if (this.syncRun === run) {
+        this.syncRun = undefined;
+        this.syncing = false;
+        this.changed();
+      }
     }
   }
   /**
@@ -576,9 +609,11 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 把预览确认过的匿名记录复制到新任务（ADMIN-US-204 AC#2）：新建任务，按引用顺序把记录作为普通编辑写进它的分支，
-   * 经捕获进入工作树；不提交、不上传，也不改共享数据。
+   * 经捕获进入工作树；不提交、不上传，也不改共享数据。记录数超过单个提交的上限（`importLimit`）时在新建任务之前拒绝（`limit`），
+   * 不经预览直接调用也一样。
    */
   async importRecords(name: string, records: Records, schema: SchemaManifest): Promise<void> {
+    assertImportFits(Object.keys(records).length);
     await this.createTask(name);
     demand(this.task, 'missing', '先打开任务');
     await this.current(this.tasks.write(this.task.context, records, importOrder(schema)));
@@ -593,13 +628,14 @@ export class CollaborationController extends EventTarget {
     await this.session.logout();
   }
   /**
-   * 锁定会话（身份不再成立：退出、会话失效、换了账号）：离开实时频道，清空账号与团队状态，锁定本机任务并关闭团队库
-   * （编辑界面先卸载，之后才关库）。团队库里的已保存改动与提交保留，联网重新验证后可再打开。
+   * 锁定会话（身份不再成立：退出、会话失效、换了账号）：离开实时频道，清空账号、团队状态与上一个账号留下的提示，
+   * 锁定本机任务并关闭团队库（编辑界面先卸载，之后才关库）。团队库里的已保存改动与提交保留，联网重新验证后可再打开。
    */
   async lock(): Promise<void> {
     this.feed?.stop();
     this.generation++;
     this.authGeneration++;
+    this.notify('');
     this.user = null;
     this.snapshot = null;
     this.resetContents();
@@ -609,6 +645,7 @@ export class CollaborationController extends EventTarget {
     this.workspaces = [];
     this.sessions = [];
     this.signals = [];
+    this.prIds = [];
     this.live = false;
     this.changed();
     await this.tasks.logout();
@@ -628,6 +665,7 @@ export class CollaborationController extends EventTarget {
     this.offlineDrafts = [];
     this.sessions = [];
     this.signals = [];
+    this.prIds = [];
     this.live = false;
     this.changed();
     await this.tasks.logout();
@@ -736,8 +774,12 @@ export class CollaborationController extends EventTarget {
     demand(this.snapshot, 'missing', '先选择团队');
     return this.schemas.load(String(this.snapshot.schemaVersion));
   }
-  /** 读取讨论线程的处理历史（同步，时间正序）；工作区修订号变化后重新读取。 */
+  /**
+   * 读取讨论线程的处理历史（同步，时间正序）；工作区修订号变化后重新读取。还没有团队页（离线打开任务）时为 undefined，
+   * 与其他只读入口一样不发请求。
+   */
   threadEvents(threadId: string): Audit[] | undefined {
+    if (!this.snapshot) return undefined;
     return this.threads.peek(threadId);
   }
   /**
@@ -790,27 +832,19 @@ export class CollaborationController extends EventTarget {
     const page = await this.current(this.reader.audit(this.activeWorkspace(), { before: cursor }));
     if (this.timeline.prepend(cursor, page.events)) this.changed();
   }
-  /** 读取团队页：窗口之外还要带上打开着的任务，免得编辑权限校验看不到它。 */
+  /** 读取团队页：取数窗口见 {@link CollaborationController.teamWindow}；同一上下文与取数窗口共享在途的那一次。 */
   private loadTeamRequest(
     workspace: WorkspaceEntry,
     epoch = this.generation,
     force = false
   ): Promise<WorkspaceSummary> {
-    const taskId = this.task?.context.taskId;
-    const windows = { ...this.windows };
+    const window = this.teamWindow();
+    const key = JSON.stringify(window);
     const current = this.teamLoad;
-    if (
-      current?.epoch === epoch &&
-      current.workspace === workspace &&
-      current.taskId === taskId &&
-      current.windows.prs === windows.prs &&
-      current.windows.tasks === windows.tasks &&
-      current.windows.notices === windows.notices &&
-      (!force || current.force)
-    )
+    if (current?.epoch === epoch && current.workspace === workspace && current.key === key && (!force || current.force))
       return current.promise;
-    const promise = this.loadTeam(workspace, windows, taskId);
-    const request = { epoch, workspace, taskId, windows, force, promise };
+    const promise = this.loadTeam(workspace, window);
+    const request = { epoch, workspace, key, force, promise };
     this.teamLoad = request;
     void promise.then(
       () => {
@@ -822,16 +856,19 @@ export class CollaborationController extends EventTarget {
     );
     return promise;
   }
-  private async loadTeam(
-    workspace: WorkspaceEntry,
-    windows = this.windows,
-    taskId = this.task?.context.taskId
-  ): Promise<WorkspaceSummary> {
+  /**
+   * 团队页的取数窗口：PR、本人任务与通知的窗口，加上窗口之外也要带上的打开着的任务（免得编辑权限校验看不到它）
+   * 与 {@link CollaborationController.loadPr} 记下的 PR。
+   */
+  private teamWindow(): TeamWindow {
+    const taskId = this.task?.context.taskId;
+    return { ...this.windows, taskIds: taskId ? [taskId] : [], prIds: this.prIds };
+  }
+  private async loadTeam(workspace: WorkspaceEntry, window = this.teamWindow()): Promise<WorkspaceSummary> {
     demand(this.user, 'locked', '先登录并选择团队');
-    const taskIds = taskId ? [taskId] : [];
     for (let attempt = 1; ; attempt++) {
       try {
-        return this.compose(await this.reader.team(workspace, this.user.id, { ...windows, taskIds }));
+        return this.compose(await this.reader.team(workspace, this.user.id, window));
       } catch (error) {
         if (
           !(error instanceof CollaborationError) ||
@@ -888,7 +925,16 @@ export class CollaborationController extends EventTarget {
       this.recentAudit
     ])
       cache.retry();
+    this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
+  }
+  /** 修订号晚于撤权的团队页里又是有读权限的成员：已重新加入，不再从在线列表里扣掉。 */
+  private forgetRejoined(data: Pick<WorkspaceSummary, 'members' | 'revision'>): void {
+    for (const member of data.members) {
+      const revoked = this.revokedUsers.get(member.id);
+      if (revoked !== undefined && revoked < data.revision && member.permissions.includes('read'))
+        this.revokedUsers.delete(member.id);
+    }
   }
   /** 在线会话里当前有效、未被撤权的成员；同一份 Presence 全集随成员列表变化重新过滤。 */
   private visibleSessions(data: Pick<WorkspaceSummary, 'members'>): Presence[] {
@@ -930,6 +976,7 @@ export class CollaborationController extends EventTarget {
   /**
    * 处理一批失效通知：已反映的修订号忽略；与当前修订号连续时只重读变化的部分——团队页（成员、策略、数据模式、任务、PR、共享头
    * 有变化时）或只读工作区行、点到的 PR 详情（标为过期，显示中的随即重读）、本人通知（被点名时）；修订号跳号说明漏了通知，整页重读。
+   * 团队页读取可能复用了通知到达之前就在途的那一次：读到的修订号落后于通知时它早于事件，再读一次，不让旧内容顶着新修订号。
    */
   private async applySignals(batch: WorkspaceSignal[]): Promise<void> {
     const data = this.snapshot;
@@ -949,7 +996,7 @@ export class CollaborationController extends EventTarget {
     else this.details.invalidate(fresh.flatMap(signal => signal.prIds));
     const noticed = fresh.some(signal => signal.noticeUserIds.includes(user.id));
     const teamChanged = teamKinds.some(kind => kinds.has(kind));
-    const [team, version, notices] = await this.current(
+    const [shared, version, notices] = await this.current(
       Promise.all([
         teamChanged ? this.loadTeamRequest(workspace, epoch) : undefined,
         teamChanged ? undefined : this.reader.version(workspace),
@@ -957,6 +1004,7 @@ export class CollaborationController extends EventTarget {
       ]),
       epoch
     );
+    const team = shared && shared.revision < revision ? await this.current(this.loadTeam(workspace), epoch) : shared;
     const now = this.snapshot;
     if (!now || epoch !== this.generation || now.revision >= revision) return;
     if (team) this.adopt({ ...team, revision });
@@ -981,7 +1029,7 @@ export class CollaborationController extends EventTarget {
       void this.failure(new CollaborationError('forbidden', '你已不是这个团队的成员，团队草稿已锁定'));
       return;
     }
-    for (const id of signal.userIds) this.revokedUsers.add(id);
+    for (const id of signal.userIds) this.revokedUsers.set(id, signal.revision);
     if (this.snapshot) this.snapshot = { ...this.snapshot, presence: this.visibleSessions(this.snapshot) };
     this.changed();
   }
@@ -1118,6 +1166,11 @@ export class CollaborationController extends EventTarget {
   /** 读取共享记录；服务端的共享头已不是摘要的头时按「版本已变化」处理，等下一次刷新后再读。 */
   private fetchShared(head: string): Promise<SharedRecords> {
     return this.reader.records(this.activeWorkspace(), head);
+  }
+  /** 等前一次同步落定（它的结果交给它自己的调用方）再上传。 */
+  private async syncAfter(previous: Promise<void> | undefined, confirmExpired: boolean): Promise<void> {
+    await previous?.catch(() => undefined);
+    await this.current(this.upload(confirmExpired));
   }
   /** 读取讨论线程的全部处理事件：逐页向前读到头，再翻成时间正序。 */
   private async fetchThreadEvents(threadId: string): Promise<Audit[]> {
@@ -1304,15 +1357,11 @@ export class CollaborationController extends EventTarget {
       const receipt = await this.reader.receipt(workspace, next.upload.operationId);
       demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
       const result =
-        receipt.status === 'accepted' ?
-          receipt.value!
-        : await this.sendUpload(workspace, context, next, confirmExpired);
+        receipt.status === 'accepted' ? receipt.value : await this.sendUpload(workspace, context, next, confirmExpired);
       demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
-      demand(typeof result['head'] === 'string', 'invalid', '同步回执缺少版本');
-      this.task = await this.current(
-        this.tasks.acknowledge(context, next.upload.operationId, result['head'], epoch),
-        viewEpoch
-      );
+      const head = result?.['head'];
+      demand(typeof head === 'string', 'invalid', '同步回执缺少版本');
+      this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
       this.changed();
     }
     await this.current(this.refresh(), viewEpoch);

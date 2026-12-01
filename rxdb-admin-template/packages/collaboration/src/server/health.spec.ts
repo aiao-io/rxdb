@@ -11,6 +11,9 @@ const latency = expect.any(Number) as number;
 afterEach(() => {
   vi.useRealTimers();
 });
+/** 记录数据库探针发出的查询（pg 的查询配置：文本与客户端等应答的上限）。 */
+const probeQuery = () =>
+  vi.fn<(config: { text: string; query_timeout: number }) => Promise<{ rows: unknown[] }>>(async () => ({ rows: [] }));
 
 describe('健康检查', () => {
   it('数据库与 Auth 都可用时为 ok，带入口与发布标识', async () => {
@@ -79,9 +82,53 @@ describe('健康检查', () => {
     expect(report.checks.auth.status).toBe('ok');
   });
   it('数据库探针以专用角色读一行治理表：连接、认证与授权都在其中', async () => {
-    const query = vi.fn(async () => ({ rows: [] }));
+    const query = probeQuery();
     await databaseProbe({ query })(new AbortController().signal);
-    expect(query).toHaveBeenCalledWith('SELECT team_id FROM admin_private.workspaces LIMIT 1');
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0][0].text).toMatch(/; SELECT team_id FROM admin_private\.workspaces LIMIT 1$/);
+  });
+  it('数据库探针的工作本身有界：超时后不长期占用连接池（pg 的查询不接受 signal）', async () => {
+    const query = probeQuery();
+    await databaseProbe({ query })(new AbortController().signal);
+    const [{ text, query_timeout: readTimeout }] = query.mock.calls[0];
+    // 服务端：语句时限只作用于这次探测（同一条多语句查询的隐式事务，结束即失效），数据库挂起或等锁时由数据库取消语句
+    const statementTimeout = Number(/^SET LOCAL statement_timeout = (\d+);/.exec(text)?.[1]);
+    expect(statementTimeout).toBeGreaterThan(0);
+    expect(statementTimeout).toBeLessThanOrEqual(3000);
+    // 客户端：连接黑洞时等应答的上限，到时 pg 以错误结束查询，连接池销毁这条连接、归还槽位
+    expect(readTimeout).toBeGreaterThanOrEqual(statementTimeout);
+    expect(readTimeout).toBeLessThanOrEqual(5000);
+  });
+  it('并发与短时间内的重复请求共用同一次探测：未鉴权的 /health 放大不到数据库与 Auth', async () => {
+    let clock = 0;
+    const calls = { database: 0, auth: 0 };
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>(resolve => (release = resolve));
+    const check = healthCheck({
+      entry: 'edge',
+      release: null,
+      probes: {
+        database: async () => {
+          calls.database++;
+          await gate;
+        },
+        auth: async () => {
+          calls.auth++;
+        }
+      },
+      now: () => clock
+    });
+    const concurrent = [check(), check(), check()];
+    release();
+    const reports = await Promise.all(concurrent);
+    expect(reports.every(report => report.status === 'ok')).toBe(true);
+    expect(calls).toEqual({ database: 1, auth: 1 });
+    clock += 500;
+    await check();
+    expect(calls).toEqual({ database: 1, auth: 1 });
+    clock += 1000;
+    await check();
+    expect(calls).toEqual({ database: 2, auth: 2 });
   });
   it('Auth 探针带公开 key 访问 GoTrue 的健康接口，2xx 即可用', async () => {
     const requests: Request[] = [];

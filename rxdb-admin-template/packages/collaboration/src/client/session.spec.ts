@@ -287,6 +287,64 @@ describe('全局登录会话', () => {
   });
 });
 
+describe('缓存的公开配置', () => {
+  const CONFIG_KEY = 'admin-collaboration-config:/test';
+  it('缓存值损坏（不是 JSON）或形状不对时视为没有缓存：构造不抛错、清掉坏值，离线首开按「首次使用」拒绝', async () => {
+    for (const broken of [
+      '{"supabaseUrl": "http://auth',
+      '"hello"',
+      '{}',
+      'null',
+      '{"supabaseUrl":"http://auth.test","supabaseKey":1}'
+    ]) {
+      localStorage.setItem(CONFIG_KEY, broken);
+      const { session } = create();
+      expect(session.databaseIdentity(), broken).toBeNull();
+      expect(localStorage.getItem(CONFIG_KEY), broken).toBeNull();
+    }
+    localStorage.setItem(CONFIG_KEY, '{oops');
+    vi.stubGlobal('navigator', { onLine: false });
+    await expect(create().session.initialize()).rejects.toMatchObject({ code: 'offline' });
+    expect(localStorage.getItem(CONFIG_KEY)).toBeNull();
+  });
+  it('命令入口给出的公开配置形状不对时按「未配置」拒绝，不写进缓存', async () => {
+    authClient();
+    const config = vi.fn(async () => ({ supabaseUrl: 'http://auth.test' }) as never);
+    await expect(create('/test', config).session.initialize()).rejects.toMatchObject({ code: 'configuration' });
+    expect(createClient).not.toHaveBeenCalled();
+    expect(localStorage.getItem(CONFIG_KEY)).toBeNull();
+  });
+  it('浏览器自认在线但命令入口连不上（假在线）：沿用缓存的公开配置，交给会话层按离线沿用未过期的本机身份', async () => {
+    authClient('alice');
+    await create().session.initialize();
+    const { auth } = authClient('alice');
+    auth.getSession.mockResolvedValue({
+      data: { session: null },
+      error: Object.assign(new Error('Failed to fetch'), { name: 'AuthRetryableFetchError', status: 0 })
+    } as never);
+    const unreachable = vi
+      .fn()
+      .mockRejectedValue(new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试'));
+    const { session, events } = create('/test', unreachable);
+    await session.initialize();
+    expect(unreachable).toHaveBeenCalledTimes(1);
+    expect([session.user?.id, session.online]).toEqual(['alice', false]);
+    expect(events).toEqual(['alice']);
+  });
+  it('命令入口连不上且本机没有缓存配置时照常报错；服务明确答复的失败（未配置等）不改用缓存', async () => {
+    const unreachable = vi
+      .fn()
+      .mockRejectedValue(new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试'));
+    await expect(create('/test', unreachable).session.initialize()).rejects.toMatchObject({ code: 'unavailable' });
+    authClient('alice');
+    await create().session.initialize();
+    const misconfigured = vi
+      .fn()
+      .mockRejectedValue(new CollaborationError('configuration', '团队协作服务尚未配置或响应格式不正确'));
+    await expect(create('/test', misconfigured).session.initialize()).rejects.toMatchObject({ code: 'configuration' });
+  });
+});
+
 describe('本机库的身份（ADMIN-US-222）', () => {
   it('确认身份之后：后端是 Supabase 项目 URL 的 origin，主体是账号 id；退出之后没有身份', async () => {
     authClient('bob');

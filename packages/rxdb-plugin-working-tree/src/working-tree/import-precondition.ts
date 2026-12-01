@@ -52,6 +52,7 @@ import { isEqual } from '@aiao/utils';
 import type { CommitChangeUnitContent, CommitChangeUnitOperation } from '../commit/change-unit.js';
 import { decodeCommitChangeSetUnit } from '../commit/commit-codec.js';
 import type { CommitWriteContext } from '../commit/commit-context.js';
+import { chunksOf } from '../commit/list-commits.js';
 import type { VersionedDomain } from './versioned-domain.js';
 import type { WorkingTreePatchCodecContext } from './working-tree-patch-codec.js';
 
@@ -401,16 +402,6 @@ export const preImageSelectSqlOf = (
   return `SELECT ${selectList} FROM ${tableRef} WHERE ${id} IN (${ids.map(idLiteralOf).join(', ')})`;
 };
 
-/** 一条 `SELECT` 里最多放多少个主键：字面量不占绑定参数，限住的是语句长度。 */
-const IDS_PER_SELECT = 500;
-
-/** 按每条语句的上限切开。 */
-const chunksOf = <T>(items: readonly T[], size: number): T[][] => {
-  const chunks: T[][] = [];
-  for (let start = 0; start < items.length; start += size) chunks.push(items.slice(start, start + size));
-  return chunks;
-};
-
 /** 读一个实体上要核对的那些行，摊成每一行此刻的样子；没读回来的行就是不在。 */
 const readEntityRows = async (executor: TransactionExecutor, read: EntityRead): Promise<Map<string, RowState>> => {
   const idColumn = getEntityColumnName(read.metadata, 'id');
@@ -420,7 +411,8 @@ const readEntityRows = async (executor: TransactionExecutor, read: EntityRead): 
   const states = new Map<string, RowState>(
     [...read.ids.keys()].map(key => [key, { exists: false, values: new Map() }])
   );
-  for (const ids of chunksOf([...read.ids.values()], IDS_PER_SELECT)) {
+  // 主键内联成字面量、不占绑定参数，切段限住的是语句长度
+  for (const ids of chunksOf([...read.ids.values()])) {
     const sql = preImageSelectSqlOf(
       tableRef,
       idColumn,
@@ -441,7 +433,7 @@ const readEntityRows = async (executor: TransactionExecutor, read: EntityRead): 
  * 导入之前的业务表：批次碰到的每一行此刻在不在、参与比对的列是什么值。
  *
  * @remarks
- * 每个实体一条 `SELECT … IN`（超过 {@link IDS_PER_SELECT} 个主键再切），批次之外的行一行都不读。
+ * 每个实体一条 `SELECT … IN`（超过 `IDS_PER_IN_QUERY`（`list-commits.ts`）个主键再切），批次之外的行一行都不读。
  */
 const readCurrentRows = async (
   executor: TransactionExecutor,
@@ -468,6 +460,9 @@ const fieldTypeOf = (
  * 适配器插入时给没给值的列补上属性的默认值；默认值是函数的（如时间戳、id）在写入那一刻才求值，这里不知道它会是什么，
  * 记一个与任何值都不等的 `Symbol`——之后真有单元拿它核对，就判成对不上，而不是猜一个值放过去。外键列没有默认值，没给即 `null`。
  * 补丁里认不出的列不记：之后拿它核对的单元在 {@link preImageFieldOf} 那一步就判成 `unknown` 了。
+ *
+ * 「给没给」只认补丁的自有键（`Object.hasOwn`），不用 `in`、也不直接按键取值：补丁的原型是 `Object.prototype`，列名恰好叫
+ * `valueOf` / `constructor` 时，`in` 与取值读到的是继承来的函数，之后拿它核对的单元与任何真实值都不等，整批被误拒。
  */
 const insertedValuesOf = (
   codec: WorkingTreePatchCodecContext,
@@ -480,10 +475,14 @@ const insertedValuesOf = (
       typeof property.default === 'function' ?
         Symbol('default-evaluated-at-write')
       : comparablePreImageValue(property.type, property.default, 'unit');
-    values.set(name, name in patch ? comparablePreImageValue(property.type, patch[name], 'unit') : unwritten);
+    values.set(
+      name,
+      Object.hasOwn(patch, name) ? comparablePreImageValue(property.type, patch[name], 'unit') : unwritten
+    );
   }
   for (const name of metadata.foreignKeyRelationMap.keys()) {
-    values.set(name, comparablePreImageValue(foreignKeyTypeOf(codec, metadata, name), patch[name], 'unit'));
+    const given = Object.hasOwn(patch, name) ? patch[name] : null;
+    values.set(name, comparablePreImageValue(foreignKeyTypeOf(codec, metadata, name), given, 'unit'));
   }
   return values;
 };

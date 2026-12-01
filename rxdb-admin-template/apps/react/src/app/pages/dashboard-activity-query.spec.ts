@@ -138,6 +138,23 @@ describe('Dashboard SQLite 操作单元聚合', () => {
     expect(query(rows).find(row => row.changeId === 2)?.createdAt).toEqual(rows[1]?.createdAt);
   });
 
+  it('跨命名空间的同一事务合成一个操作单元，计数包含所有命名空间的成员', () => {
+    const rows = [
+      change(1, { transactionId: 'cross', entity: 'Asset' }),
+      change(2, { transactionId: 'cross', namespace: 'planning', entity: 'Project' }),
+      change(3, { transactionId: 'cross' }),
+      change(4, { transactionId: 'cross', namespace: 'planning', entity: 'Milestone' }),
+      change(5)
+    ];
+    expect(query(rows)).toEqual(normalizeDashboardChanges(rows));
+    expect(query(rows).find(row => row.changeId === 4)).toMatchObject({
+      type: 'TRANSACTION',
+      namespace: 'planning',
+      entity: 'Milestone',
+      count: 4
+    });
+  });
+
   it('按时间再按 ID 排序，不能按日志 ID 提前停止；隔离分支和实体', () => {
     const rows = Array.from({ length: 20 }, (_, index) => change(index + 1));
     rows.push(
@@ -155,7 +172,8 @@ describe('Dashboard SQLite 操作单元聚合', () => {
     const rows = Array.from({ length: 2000 }, (_, index) =>
       change(index + 1, {
         branchId: index % 19 === 0 ? 'branch-b' : 'branch-a',
-        entity: index % 11 === 0 ? 'Other' : ['Asset', 'AssetCategory', 'AssetEvent'][index % 3]!,
+        namespace: index % 5 < 3 ? 'assets' : 'planning',
+        entity: index % 11 === 0 ? 'Other' : ['Asset', 'AssetCategory', 'AssetEvent', 'Project', 'Milestone'][index % 5]!,
         transactionId: index % 8 < 6 ? `transaction-${Math.floor(index / 8)}` : null,
         createdAt: new Date(1_700_000_000_000 + ((index * 37) % 211)),
         type: ['INSERT', 'UPDATE', 'DELETE'][index % 3] as Change['type'],

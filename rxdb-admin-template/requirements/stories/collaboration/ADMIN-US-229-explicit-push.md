@@ -5,9 +5,9 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, sync, push, collaboration]
-dependsOn: [ADMIN-US-206, ADMIN-US-227, ADMIN-US-230, ADMIN-US-249, ADMIN-US-250]
+dependsOn: [ADMIN-US-206, ADMIN-US-227, ADMIN-US-230, ADMIN-US-249, ADMIN-US-250, ADMIN-US-226]
 capabilities: [rxdb:US-306, rxdb:US-319, rxdb:US-320]
 ---
 

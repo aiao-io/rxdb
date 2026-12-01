@@ -58,10 +58,10 @@ export const memoryReceiptSweep = 20;
  * `stats` 记录读取方法的调用、读到的提交数与读到的共享记录（含键索引命中）数，用来断言读取成本不随提交总数、共享记录总数增长。
  */
 export class MemoryCommitStore implements CommitStore {
-  private readonly rows = new Map<string, NewCommit>();
+  private rows = new Map<string, NewCommit>();
   private records: Records = {};
   /** 键索引：每条共享记录的键。 */
-  private readonly keys = new Map<string, IndexedKey[]>();
+  private keys = new Map<string, IndexedKey[]>();
   /** 读取方法的调用名（按调用顺序）、读到的提交行数与读到的共享记录及键索引行数。 */
   readonly stats = { calls: [] as string[], rows: 0, records: 0 };
 
@@ -197,6 +197,20 @@ export class MemoryCommitStore implements CommitStore {
   /** 键索引的全部行（测试核对索引与共享记录一致用），按记录标识排序。 */
   indexRows(): IndexedKey[] {
     return [...this.keys.keys()].sort().flatMap(id => structuredClone(this.keys.get(id)!));
+  }
+  /**
+   * 记下此刻的提交、共享记录与键索引，返回的函数把它们恢复成这一刻的样子，相当于数据库事务的回滚。
+   * 提交只追加、共享记录与键索引都是整条替换（从不原地修改已存的行），所以浅拷贝就足够。
+   */
+  checkpoint(): () => void {
+    const rows = new Map(this.rows);
+    const records = { ...this.records };
+    const keys = new Map(this.keys);
+    return () => {
+      this.rows = rows;
+      this.records = records;
+      this.keys = keys;
+    };
   }
   /** 清零读取统计，用来只统计接下来这一条命令的读取。 */
   resetStats(): void {
@@ -359,7 +373,10 @@ export class MemoryWorkspace {
     workspace.store.add({ record: root, candidateId: null });
     return workspace;
   }
-  /** 执行一条命令；失败时状态与存储保持原样（只在引擎成功之后才写回）。 */
+  /**
+   * 执行一条命令，与 PostgreSQL 的命令事务一样要么全部生效、要么全部不生效：引擎在副本上裁决，
+   * 写回先做完全部比较交换再动状态；任一步失败（含写回时的比较交换）都把之前写进存储的提交与共享记录一并撤销。
+   */
   async run(user: Identity, command: Command, env: Environment): Promise<Record<string, unknown>> {
     const loader = new MemoryLoader(this.state);
     const store: CommandStore = {
@@ -370,8 +387,12 @@ export class MemoryWorkspace {
         return Promise.resolve();
       }
     };
+    const rollback = this.store.checkpoint();
     try {
       return await runCommand(store, user, command, env, this.options);
+    } catch (error) {
+      rollback();
+      throw error;
     } finally {
       this.lastLoaded = loader.state;
     }
@@ -415,33 +436,39 @@ export class MemoryWorkspace {
     demand(schema, 'not_found', '数据模式不存在');
     return structuredClone(schema);
   }
-  /** 把局部状态的差异写回完整状态：只动差异列出的行，引用按期望头比较交换，与 PostgreSQL 写回的语义一致。 */
   /** 共享分支的头与根：推导内容用。 */
   private branch(): SharedBranch {
     return { head: this.state.head, root: this.state.root };
   }
+  /**
+   * 写回之前的全部比较交换：数据模式版本不能已存在、任务头与共享头都还是期望的旧头（任务不存在时远端头为 null），
+   * 与 PostgreSQL 写回的错误一致。全部通过之后才开始改动状态，失败时状态一行都没动。
+   */
+  private assertSavable(changes: WorkspaceChanges): void {
+    const state = this.state;
+    if (changes.schema) demand(!this.schemas.has(changes.schema.schemaVersion), 'exists', '数据模式版本必须递增');
+    for (const [taskId, move] of Object.entries(changes.heads)) {
+      const remoteHead = Object.hasOwn(state.tasks, taskId) ? state.tasks[taskId].head : null;
+      demand(remoteHead === move.from, 'diverged', '任务已分叉，请另存为新任务', { remoteHead });
+    }
+    if (changes.shared)
+      demand(state.head === changes.shared.from, 'stale', '版本已变化，请刷新后重试', { current: state.head });
+  }
+  /** 把局部状态的差异写回完整状态：只动差异列出的行，引用按期望头比较交换（见 {@link assertSavable}），与 PostgreSQL 写回的语义一致。 */
   private save(changes: WorkspaceChanges, effects: Effects, now: number): void {
+    this.assertSavable(changes);
     const state = this.state;
     for (const member of changes.members) state.members[member.id] = structuredClone(member);
     for (const invitation of changes.invitations) state.invitations[invitation.id] = structuredClone(invitation);
     if (changes.policy) state.policy = structuredClone(changes.policy);
     if (changes.schema) {
-      demand(!this.schemas.has(changes.schema.schemaVersion), 'exists', '数据模式版本必须递增');
       this.schemas.set(changes.schema.schemaVersion, structuredClone(changes.schema));
       state.schema = structuredClone(changes.schema);
       state.schemaVersion = changes.schema.schemaVersion;
     }
     for (const task of changes.tasks) state.tasks[task.id] = structuredClone(task);
-    for (const [taskId, move] of Object.entries(changes.heads)) {
-      demand(state.tasks[taskId].head === move.from, 'diverged', '任务已分叉，请另存为新任务', {
-        remoteHead: state.tasks[taskId].head
-      });
-      state.tasks[taskId].head = move.to;
-    }
-    if (changes.shared) {
-      demand(state.head === changes.shared.from, 'stale', '版本已变化，请刷新后重试', { current: state.head });
-      state.head = changes.shared.to;
-    }
+    for (const [taskId, move] of Object.entries(changes.heads)) state.tasks[taskId].head = move.to;
+    if (changes.shared) state.head = changes.shared.to;
     for (const pr of [...changes.prs.created, ...changes.prs.updated]) state.prs[pr.id] = structuredClone(pr);
     for (const candidate of changes.candidates) state.candidates[candidate.id] = structuredClone(candidate);
     state.reviews.push(...structuredClone(changes.reviews));

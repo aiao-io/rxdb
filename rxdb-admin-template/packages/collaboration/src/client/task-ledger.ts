@@ -73,10 +73,13 @@ export function uploadCommand(
  */
 export class TaskLedger {
   constructor(private readonly storage: LedgerStorage) {}
-  /** 某个用户的全部条目，按写入顺序。 */
+  /**
+   * 某个用户的全部条目，按写入顺序。存储里的值损坏（不是 JSON 或不是数组）时按空账本处理：
+   * 条目都能从团队库与服务端重新得到，下一次写入即覆盖坏值。
+   */
   list(userId: string): TaskEntry[] {
     const value = this.storage.getItem(storageKey(userId));
-    return value ? (JSON.parse(value) as TaskEntry[]) : [];
+    return value ? parseEntries(value) : [];
   }
   /** 读一个任务的条目（副本）；没有时为 undefined。 */
   read(context: Context): TaskEntry | undefined {
@@ -102,6 +105,16 @@ export class TaskLedger {
   lock(userId: string): void {
     const entries = this.list(userId).map(entry => ({ ...entry, locked: true }));
     this.storage.setItem(storageKey(userId), JSON.stringify(entries));
+  }
+}
+
+/** 存储里的账本值还原成条目数组；不是 JSON 或不是数组时为空账本。 */
+function parseEntries(value: string): TaskEntry[] {
+  try {
+    const entries: unknown = JSON.parse(value);
+    return Array.isArray(entries) ? (entries as TaskEntry[]) : [];
+  } catch {
+    return [];
   }
 }
 

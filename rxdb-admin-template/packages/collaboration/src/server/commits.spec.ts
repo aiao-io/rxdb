@@ -230,10 +230,16 @@ describe('retransmitted commits', () => {
     const again = taskCommit({ id: 'c1', parent: 'c1', authorId: admin.id, message: 'c1', changes: [] });
     const loop = taskCommit({ id: 'c2', parent: 'c2', authorId: admin.id, message: 'c2', changes: [] });
     const orphan = taskCommit({ id: 'c3', parent: 'nowhere', authorId: admin.id, message: 'c3', changes: [] });
-    for (const commits of [[first, again], [loop], [orphan]])
+    const chains: [string, Commit[], { code: string; message: string }][] = [
+      ['repeat', [first, again], { code: 'idempotency', message: '相同提交 ID 不能修改内容或作者' }],
+      ['loop', [loop], { code: 'ancestry', message: '提交父链不连续' }],
+      ['orphan', [orphan], { code: 'ancestry', message: '提交父链不连续' }]
+    ];
+    for (const [name, commits, rejection] of chains)
       await expect(
-        act(workspace, { type: 'upload', taskId: 't', expectedHead: workspace.state.root, commits })
-      ).rejects.toThrow();
+        act(workspace, { type: 'upload', taskId: 't', expectedHead: workspace.state.root, commits }),
+        name
+      ).rejects.toMatchObject(rejection);
     expect((await workspace.store.commits(['c1', 'c2', 'c3'])).size).toBe(0);
   });
 });

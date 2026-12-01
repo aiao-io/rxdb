@@ -199,7 +199,9 @@ const pick = (source: Readonly<Record<string, unknown>>, fields: readonly string
  * 算在这一行最终落库的那份 `patch` 上。
  *
  * UPDATE 行的两份补丁按对象读：撤销一条 UPDATE 给出的两份都是历史单元里的对象，「删了又重建」折成的 UPDATE
- * 两份都是整行。真读到一份空补丁，说明历史单元本身已经坏了——当场抛，而不是把它静默当成「这一行没有差异」。
+ * 两份都是整行。一列不剩就统一交回 `[]`，**不抛**：值级归零（两侧逐字段相等——捕获不做事前归零，历史单元里本就会有
+ * 这种 UPDATE，US-307 US1-AC7）与一份被改坏成 `{}` 的空补丁在这里不可区分，抛的话误伤的是前者这种正常形态。
+ * 后者要静默丢掉一行，还得同时改对指纹列才过得了 `commit-graph-guard.ts` 的复核，而 restore 在这之前先跑了那道守卫。
  */
 const netDeltaOf = (row: WorkingTreeEntryRow): WorkingTreeEntryRow[] => {
   if (row.operation !== 'update') return [{ ...row, fingerprint: fingerprintOf(row.operation, row.patch) }];

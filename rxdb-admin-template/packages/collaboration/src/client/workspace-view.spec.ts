@@ -142,4 +142,30 @@ describe('预览匿名数据导入', () => {
     const confirm = [...dialog.querySelectorAll('button')].find(node => node.textContent === '确认复制到新任务')!;
     expect(confirm.disabled).toBe(true);
   });
+  it('完整性冲突如实列出条数与明细，确认按钮仍然可用：草稿允许不合格，合并时再拦', async () => {
+    const { view, controller, perform } = setup();
+    const broken: Records = {
+      orphan: { entity: 'Asset', fields: { name: '没有分类的资产', categoryId: 'missing' } },
+      blank: { entity: 'AssetCategory', fields: { description: '缺名称' } }
+    };
+    await importPreview(view, perform, async () => broken);
+    const dialog = document.querySelector('dialog')!;
+    expect(dialog.textContent).toContain('冲突 2 条');
+    const issues = [...dialog.querySelectorAll('li')].map(node => node.textContent);
+    expect(issues).toEqual(
+      expect.arrayContaining(['orphan / categoryId：关联记录不存在', 'blank / name：必填文本不能为空'])
+    );
+    const confirm = [...dialog.querySelectorAll('button')].find(node => node.textContent === '确认复制到新任务')!;
+    expect(confirm.disabled).toBe(false);
+    confirm.click();
+    await vi.waitFor(() => expect(controller.importRecords).toHaveBeenCalledWith('导入本机资产', broken, assetSchema));
+  });
+  it('取消关闭对话框，不复制任何记录', async () => {
+    const { view, controller, perform } = setup();
+    await importPreview(view, perform, async () => local);
+    const dialog = document.querySelector('dialog')!;
+    [...dialog.querySelectorAll('button')].find(node => node.textContent === '取消')!.click();
+    expect(document.querySelector('dialog')).toBeNull();
+    expect(controller.importRecords).not.toHaveBeenCalled();
+  });
 });

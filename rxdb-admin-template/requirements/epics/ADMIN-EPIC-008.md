@@ -22,7 +22,7 @@ owner: jimmy
 - [ ] 分支可整理、可交接：改名、归档、恢复、删除、移交，看见同事在改什么（[ADMIN-US-253](../stories/collaboration/ADMIN-US-253-branch-management.md)、[ADMIN-US-254](../stories/collaboration/ADMIN-US-254-team-branches-transfer.md)）
 - [ ] 更新分支与看得懂的冲突处理：同字段冲突用业务语言逐项选择；已送审的分支更新后变更请求随接替分支保留，覆盖与差异留痕（[ADMIN-US-255](../stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md)、[ADMIN-US-256](../stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md)、[ADMIN-US-257](../stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md)）
 - [ ] 版本历史可回看、可对比、可恢复（[ADMIN-US-258](../stories/collaboration/ADMIN-US-258-version-history-compare-restore.md)）
-- [ ] 工作树：为另一条分支开独立编辑位并集中管理；D-22 的三项前置全部通过才交付，否则保持 Blocked（[ADMIN-US-260](../stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)）
+- [ ] 工作树：为另一条分支开独立编辑位并集中管理；D-22 的三项前置全部通过才交付，否则标为 Blocked（[ADMIN-US-260](../stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md)）
 
 ## 故事
 

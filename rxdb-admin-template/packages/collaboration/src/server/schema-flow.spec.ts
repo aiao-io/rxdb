@@ -3,7 +3,7 @@ import { diffRecords } from '../changes.js';
 import { checkRecords, type RecordCheck } from '../checks.js';
 import { taskCommit } from '../commit.testing.js';
 import type { ChangeSet, Command, Commit, DataRow, Identity, Records, SchemaManifest } from '../model.js';
-import { manifestOf, Milestone, planningSchema, Project, Tag } from '../planning.testing.js';
+import { manifestOf, Milestone, planningSchema, Project, Tag, uniqueFormsSchema } from '../planning.testing.js';
 import { namespaceOf, recordKeys } from '../schema.js';
 import { assetSchema } from '../schema.testing.js';
 import type { EngineOptions } from './engine.js';
@@ -560,6 +560,23 @@ describe('登记新的数据模式版本', () => {
       }
     ]);
     expect(issues((await candidateOf(workspace, 'colors')).checks)).toEqual(['t2.color: 取值必须唯一']);
+  });
+  it('唯一的日期与布尔按归一后的取值判重：键索引、合并预读与检查同一口径', async () => {
+    const workspace = await open(uniqueFormsSchema);
+    const seeded: Records = { s1: { entity: 'Slot', fields: { startsAt: '2026-03-01', pinned: 1 } } };
+    await started(workspace, 'seed', [seeded]);
+    await merge(workspace, 'seed');
+    expect(workspace.store.indexRows().map(key => `${key.recordId}:${key.field}=${key.value}`)).toEqual([
+      's1:startsAt="2026-03-01T00:00:00.000Z"',
+      's1:pinned=true'
+    ]);
+    await started(workspace, 'same', [
+      { ...seeded, s2: { entity: 'Slot', fields: { startsAt: '2026-03-01T08:00:00+08:00', pinned: true } } }
+    ]);
+    expect(issues((await candidateOf(workspace, 'same')).checks)).toEqual([
+      's2.startsAt: 取值必须唯一',
+      's2.pinned: 取值必须唯一'
+    ]);
   });
   it('清单的格式严格解析，资产清单与非资产清单都能登记', async () => {
     const workspace = await open();

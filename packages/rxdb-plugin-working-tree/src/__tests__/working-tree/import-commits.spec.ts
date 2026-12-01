@@ -297,6 +297,18 @@ describe('被拒是返回值，零写入（AC#3 / AC#4 / AC#5）', () => {
     expect(writesOf(scene)).toEqual([]);
   });
 
+  it('entryCount 冗余列停在 0、条目行却在：抛 WorkingTreeEntryCountMismatchError，不当成 clean 把本地草稿并进服务端历史', async () => {
+    const scene = sceneAtH();
+    scene.addEntry();
+    // 冗余列与实际行数分岔：`status()` 报干净，条目表里却躺着一条未提交编辑
+    stateRowOf(scene).entryCount = 0;
+
+    await expect(importOnce(scene, [recordOf({ commitId: R1, parentIds: [H] })])).rejects.toMatchObject({
+      name: 'WorkingTreeEntryCountMismatchError'
+    });
+    expect(writesOf(scene)).toEqual([]);
+  });
+
   it('有未结束的恢复会话（条目已经折没了）：同样是 dirty_working_tree', async () => {
     // HEAD 一动，这个会话就成了一个谁都没造出来的 conflicted 会话
     const scene = sceneAtH();

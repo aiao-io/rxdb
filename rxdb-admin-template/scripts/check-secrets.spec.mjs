@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { scanArtifacts, scanFiles, SERVER_ONLY_VARIABLES } from './check-secrets.mjs';
+import { parseArgs, scanArtifacts, scanFiles, SERVER_ONLY_VARIABLES } from './check-secrets.mjs';
 
 // 假密钥一律在运行时拼出来：本文件被 git 跟踪，`--tracked` 扫描会扫到它自己，
 // 字面量写在源码里就会让门禁永远红（也会招来托管平台的密钥扫描告警）。
@@ -109,4 +109,10 @@ test('skips binary files instead of matching inside them', async () => {
 test('fails loudly when an artifact directory has not been built', async () => {
   const missing = path.join(os.tmpdir(), `admin-secrets-missing-${process.pid}`);
   await assert.rejects(scanArtifacts([missing]), /产物目录不存在/);
+});
+
+test('rejects --artifact without a directory instead of crashing on undefined or swallowing the next flag', () => {
+  for (const argv of [['--artifact'], ['--artifact', '--tracked'], ['--tracked', '--artifact']])
+    assert.throws(() => parseArgs(argv), /--artifact 需要一个目录/);
+  assert.deepEqual(parseArgs(['--tracked', '--artifact', 'dist']), { tracked: true, artifacts: ['dist'] });
 });

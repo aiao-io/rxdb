@@ -28,7 +28,7 @@ import type {
   RxDBMutationsMap,
   SwitchVersionActions
 } from '@aiao/rxdb';
-import { getEntityMetadata, getSyncConfig, RxDBAdapterRemoteBase, tryGetEntityStatus } from '@aiao/rxdb';
+import { getEntityMetadata, getSyncConfig, needsPull, RxDBAdapterRemoteBase, tryGetEntityStatus } from '@aiao/rxdb';
 import {
   createClient,
   RealtimeChannel,
@@ -1429,7 +1429,8 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
   #assertEntitySupported(EntityType: EntityType): void {
     const metadata = getEntityMetadata(EntityType);
     const sync = getSyncConfig(metadata, this.rxdb.entitySync);
-    if (sync?.remote?.adapter !== ADAPTER_NAME) return;
+    // 与 supabaseSyncedEntities 同一口径：不从远端拉取的实体（两侧都声明的 SyncType.None）从不碰远端，不查
+    if (sync?.remote?.adapter !== ADAPTER_NAME || !needsPull(metadata, this.rxdb.entitySync)) return;
 
     const property = getUnsupportedProperty(metadata, (entity, namespace) =>
       this.rxdb.schemaManager.getEntityMetadata(entity, namespace)

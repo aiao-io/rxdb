@@ -21,17 +21,12 @@ const hit = (id: string, entity: string, snippet: string): SearchResult =>
 /**
  * 和真实搜索状态机同构的假句柄：`state$` / `results$` 派生自同一个 BehaviorSubject。
  * 结算时一次 emit 先后经过两条派生流——把两条流 `combineLatest` 会在状态已变、结果还是旧值的瞬间取到快照。
- * `settle` 返回 `undefined` 表示这次查询一直在途，不会结算；
- * `completeOnDestroy` 让销毁像真实句柄那样完成状态流，在途的结算等待随之以 EmptyError 收场。
+ * 零防抖下 `setQuery` 同步开查：`settle` 返回 `'unsearchable'` 表示不可编译的查询被短路回 idle（idle→idle 不再发射），
+ * 返回 `'pending'` 表示这次查询一直在途；销毁像真实句柄那样完成状态流。
  */
-function createHandle(
-  settle: (query: string) => FakeSnapshot | undefined,
-  { completeOnDestroy = false }: { completeOnDestroy?: boolean } = {}
-) {
+function createHandle(settle: (query: string) => FakeSnapshot | 'unsearchable' | 'pending') {
   const subject = new BehaviorSubject<FakeSnapshot>({ state: 'idle', results: [] });
-  const destroy = vi.fn(() => {
-    if (completeOnDestroy) subject.complete();
-  });
+  const destroy = vi.fn(() => subject.complete());
   return {
     destroy,
     handle: {
@@ -44,11 +39,13 @@ function createHandle(
         distinctUntilChanged()
       ),
       setQuery(query: string): void {
+        const outcome = settle(query);
+        if (outcome === 'unsearchable') {
+          subject.next({ state: 'idle', results: [] });
+          return;
+        }
         subject.next({ state: 'loading', results: subject.value.results });
-        queueMicrotask(() => {
-          const snapshot = settle(query);
-          if (snapshot) subject.next(snapshot);
-        });
+        if (outcome !== 'pending') queueMicrotask(() => subject.next(outcome));
       },
       destroy
     }
@@ -82,7 +79,10 @@ function runSearch(
 
 describe('record-search', () => {
   it('命令搜索的实体和字段标签随语言变化，用户记录原样保留', async () => {
-    const { handle } = createHandle(() => ({ state: 'success', results: [hit('1', 'AssetCategory', '办公设备')] }));
+    const { rxdb, search } = createRxdb(true, undefined);
+    search.mockImplementation(
+      () => createHandle(() => ({ state: 'success', results: [hit('1', 'AssetCategory', '办公设备')] })).handle
+    );
     const runtime = new I18n({
       locale: 'en',
       catalogs: [
@@ -90,7 +90,7 @@ describe('record-search', () => {
         { locale: 'zh-Hans', namespace: 'rxdb-model', messages: domainModelZhMessages }
       ]
     });
-    const source = createRecordSearchSource(createRxdb(true, handle).rxdb, () => undefined, runtime.t);
+    const source = createRecordSearchSource(rxdb, () => undefined, runtime.t);
     const english = await runSearch(source, '办公');
     expect(english[0]).toMatchObject({ label: '办公设备', sublabel: 'Asset categories · Category name' });
     await runtime.setLocale('zh-Hans');
@@ -175,8 +175,22 @@ describe('record-search', () => {
     expect(destroy).not.toHaveBeenCalled();
   });
 
-  it('查询在途时被中止，立即销毁句柄而不等结算', async () => {
-    const { handle, destroy } = createHandle(() => undefined, { completeOnDestroy: true });
+  it('不可编译的查询被状态机短路回 idle 时返回空结果并销毁句柄，不让面板 loading 永久挂起', async () => {
+    const { handle, destroy } = createHandle(() => 'unsearchable');
+    const { rxdb, search } = createRxdb(true, handle);
+
+    const items = await runSearch(
+      createRecordSearchSource(rxdb, () => undefined),
+      '\u200b'
+    );
+
+    expect(items).toEqual([]);
+    expect(search).toHaveBeenCalledTimes(1);
+    expect(destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('查询在途时被中止，立即销毁句柄并返回空结果（不把状态流完成当作搜索失败）', async () => {
+    const { handle, destroy } = createHandle(() => 'pending');
     const { rxdb, search } = createRxdb(true, handle);
     const abort = new AbortController();
     const pending = runSearch(
@@ -190,7 +204,7 @@ describe('record-search', () => {
     abort.abort();
 
     expect(destroy).toHaveBeenCalledTimes(1);
-    await expect(pending).rejects.toThrow();
+    await expect(pending).resolves.toEqual([]);
   });
 
   it('中止监听只登记一次，查询结算后移除，之后再中止不会重复销毁', async () => {

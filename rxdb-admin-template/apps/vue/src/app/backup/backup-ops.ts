@@ -28,9 +28,9 @@ export async function collectBackup(adapter: BackupAdapterLike): Promise<Collect
   const chunks: Uint8Array<ArrayBuffer>[] = [];
   const sink = new WritableStream<Uint8Array>({
     write(chunk) {
-      // 流契约只声明 Uint8Array<ArrayBufferLike>；Blob 只收 ArrayBuffer 视图。
-      // 适配器实际写入的都是 ArrayBuffer 支撑的普通字节块，此处收窄类型。
-      chunks.push(chunk as Uint8Array<ArrayBuffer>);
+      // 流契约是 Uint8Array<ArrayBufferLike>，Blob 拒收共享内存视图：拷进独立的 ArrayBuffer 再收，
+      // 也不受写入方在 write 结算后复用缓冲的影响。
+      chunks.push(chunk.slice());
     }
   });
   const result = await adapter.backup(sink);

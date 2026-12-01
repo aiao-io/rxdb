@@ -86,6 +86,8 @@ export class ContentCache<T> {
         this.values.set(key, value);
         if ((this.marks.get(key) ?? 0) === mark) this.stale.delete(key);
         this.failures.delete(key);
+        // 先撤下进行中的登记再通知：通知触发的重绘读到读取期间又过期的键时立即重读，而不是停在过期状态等下一次无关事件
+        this.release(key, request);
         this.loaded();
         return value;
       },
@@ -95,10 +97,13 @@ export class ContentCache<T> {
       }
     );
     this.pending.set(key, request);
-    const settled = () => {
-      if (this.pending.get(key) === request) this.pending.delete(key);
-    };
+    const settled = () => this.release(key, request);
     void request.then(settled, settled);
     return request;
+  }
+
+  /** 撤下一次读取的进行中登记；同键已被新的读取取代时不动别人的登记。 */
+  private release(key: string, request: Promise<T>): void {
+    if (this.pending.get(key) === request) this.pending.delete(key);
   }
 }

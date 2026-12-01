@@ -22,16 +22,21 @@ function loadWorker() {
   return { handlers, cache, caches, fetcher };
 }
 
-/** 构造 fetch 事件；respondWith 收到的 Promise 通过 answer() 取得，没有调用则说明请求不由 Service Worker 处理。 */
+/**
+ * 构造 fetch 事件；respondWith 收到的 Promise 通过 answer() 取得，没有调用则说明请求不由 Service Worker 处理。
+ * waitUntil 登记的后台任务（如写缓存）通过 background() 取得。
+ */
 function request(url: string, { method = 'GET', mode = 'no-cors' } = {}) {
   let answer: Promise<Response> | undefined;
+  const tasks: Promise<unknown>[] = [];
   const event = {
     request: { url, method, mode },
     respondWith: (response: Promise<Response>) => {
       answer = response;
-    }
+    },
+    waitUntil: (task: Promise<unknown>) => tasks.push(task)
   };
-  return { event, answer: () => answer };
+  return { event, answer: () => answer, background: () => Promise.allSettled(tasks) };
 }
 
 /** 构造发给 Service Worker 的 cache-shell 消息；返回需要等待的 waitUntil 任务与应答端口。 */
@@ -103,6 +108,15 @@ describe('协作页面的离线 Service Worker', () => {
     await settled();
     expect(port.postMessage).toHaveBeenCalledWith({ ok: false });
   });
+
+  it('urls 里有无法解析的字符串时应答失败，而不是抛出未捕获异常让页面等到超时', async () => {
+    const { handlers, cache } = loadWorker();
+    const { event, port, settled } = cacheShell({ url: `${origin}/collaboration` }, ['http://']);
+    expect(() => handlers.get('message')!(event)).not.toThrow();
+    await settled();
+    expect(cache.addAll).not.toHaveBeenCalled();
+    expect(port.postMessage).toHaveBeenCalledWith({ ok: false });
+  });
 });
 
 describe('协作页面的离线 Service Worker：请求拦截', () => {
@@ -143,6 +157,40 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
     const offline = request(`${origin}/assets/app.js`);
     handlers.get('fetch')!(offline.event);
     expect(await (await offline.answer())!.text()).toBe('cached script');
+  });
+
+  it('非 2xx 响应不写入缓存，但原样返回给页面', async () => {
+    const { handlers, cache, fetcher } = loadWorker();
+    fetcher.mockResolvedValue(new Response('<html>boom</html>', { status: 500 }));
+    const { event, answer } = request(shell, { mode: 'navigate' });
+    handlers.get('fetch')!(event);
+    const response = (await answer())!;
+    expect(response.status).toBe(500);
+    expect(await response.text()).toBe('<html>boom</html>');
+    expect(cache.put).not.toHaveBeenCalled();
+  });
+
+  it('网络成功但写缓存失败（如配额超限）时仍返回网络响应，写缓存的失败留给后台任务', async () => {
+    const { handlers, cache, fetcher } = loadWorker();
+    fetcher.mockResolvedValue(new Response('<html>online</html>'));
+    cache.put.mockRejectedValue(new DOMException('quota', 'QuotaExceededError'));
+    const { event, answer, background } = request(shell, { mode: 'navigate' });
+    handlers.get('fetch')!(event);
+    expect(await (await answer())!.text()).toBe('<html>online</html>');
+    expect(cache.match).not.toHaveBeenCalled();
+    const [task] = await background();
+    expect(task).toMatchObject({ status: 'rejected', reason: expect.objectContaining({ name: 'QuotaExceededError' }) });
+  });
+
+  it('网络成功但打不开缓存时仍返回网络响应', async () => {
+    const { handlers, caches, fetcher } = loadWorker();
+    fetcher.mockResolvedValue(new Response('script'));
+    caches.open.mockRejectedValue(new Error('storage disabled'));
+    const { event, answer, background } = request(`${origin}/assets/app.js`);
+    handlers.get('fetch')!(event);
+    expect(await (await answer())!.text()).toBe('script');
+    const [task] = await background();
+    expect(task).toMatchObject({ status: 'rejected' });
   });
 
   it.each([

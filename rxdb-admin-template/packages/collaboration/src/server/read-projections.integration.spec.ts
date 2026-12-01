@@ -499,6 +499,95 @@ describe('ADMIN-US-219 public read projections and private channel authorization
       await expect(download(who, { branch: 'shared' }, []), who.email).rejects.toMatchObject({ code: 'forbidden' });
   });
 
+  it('pages exchange records by whole merge groups on a multi-group chain: every limit downloads each commit once, parents first', async () => {
+    // 独立的工作区：根之后三次合并，侧枝分别有 3、2、1 个任务提交，分组是 [根]、[a1 a2 a3 mA]、[b1 b2 mB]、[c1 mC]
+    const chain = { teamId: randomUUID(), appId: 'assets' };
+    await repository.initialize({ ...chain, name: 'Chain', bootstrapKey: randomUUID(), admin, schema: assetSchema });
+    await op(admin, { type: 'policy', stages: [], expectedVersion: 1 }, chain);
+    const start = (
+      await pool.query<{ id: string }>(
+        "SELECT id FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND kind = 'baseline'",
+        [chain.teamId, chain.appId]
+      )
+    ).rows[0].id;
+    const groups: string[][] = [[start]];
+    let head = start;
+    let records: Records = {};
+    for (const [task, size] of [
+      ['a', 3],
+      ['b', 2],
+      ['c', 1]
+    ] as const) {
+      await op(admin, { type: 'task', id: task, name: task, expectedHead: head }, chain);
+      const group: string[] = [];
+      let parent = head;
+      for (let index = 1; index <= size; index++) {
+        const after: Records = {
+          ...records,
+          [`${task}${index}`]: { entity: 'AssetCategory', fields: { name: `${task} ${index}` } }
+        };
+        const next = taskCommit({
+          id: `${task}${index}`,
+          parent,
+          authorId: admin.id,
+          message: `${task}${index}`,
+          changes: diffAssets(records, after)
+        });
+        await op(admin, { type: 'upload', taskId: task, expectedHead: parent, commits: [next] }, chain);
+        records = after;
+        parent = next.commitId;
+        group.push(next.commitId);
+      }
+      await op(admin, { type: 'pr', id: task, taskId: task, title: task, description: '', target: 'shared' }, chain);
+      await op(admin, { type: 'pr_state', prId: task, status: 'review', expectedRevision: 0 }, chain);
+      const candidate = await op(admin, { type: 'candidate', prId: task, expectedRevision: 1, resolutions: [] }, chain);
+      const merged = await op(
+        admin,
+        {
+          type: 'merge',
+          prId: task,
+          candidateId: candidate['candidateId'],
+          expectedSource: parent,
+          expectedTarget: head
+        },
+        chain
+      );
+      head = String(merged['head']);
+      groups.push([...group, head]);
+    }
+    const entry = { ...chain, name: 'Chain' };
+    const reader = new CollaborationReader(() => pgReadSource(pool, admin.id));
+    const everything = groups.flat();
+    const whole = await reader.exchange(entry, { branch: 'shared' }, [], 100);
+    expect(whole.more).toBe(false);
+    expect(whole.commits.map(commit => commit.commitId)).toEqual(everything);
+    expect(checkCommitExchangeBatch(whole.commits)).toBeUndefined();
+    /** 预期的分页：整组整组地装，累计不超过上限；第一组本身超过上限时这一页就是这一组。 */
+    const expectedPages = (limit: number) => {
+      const pages: string[][] = [];
+      for (const group of groups) {
+        const last = pages.at(-1);
+        if (last && last.length + group.length <= limit) last.push(...group);
+        else pages.push([...group]);
+      }
+      return pages;
+    };
+    for (const limit of [1, 2, 3, 4, 5, 6, 7, 9, 10]) {
+      const pages: string[][] = [];
+      const known: string[] = [];
+      for (let more = true; more;) {
+        const page = await reader.exchange(entry, { branch: 'shared' }, known, limit);
+        expect(checkCommitExchangeBatch(page.commits), `limit ${limit}`).toBeUndefined();
+        pages.push(page.commits.map(commit => commit.commitId));
+        known.push(...pages.at(-1)!);
+        more = page.more;
+        expect(pages.length, `limit ${limit}`).toBeLessThanOrEqual(groups.length);
+      }
+      expect(pages, `limit ${limit}`).toEqual(expectedPages(limit));
+      expect(known, `limit ${limit}`).toEqual(everything);
+    }
+  });
+
   it('lets only readable members receive broadcasts and presence, and only report presence, on their private channel', async () => {
     const channels = [own, otherTeam, otherApp].map(topic);
     // 与 Realtime 的鉴权方式相同：先以服务端身份写入试探行，再以登录用户身份读；写入则直接以登录用户身份试插
@@ -687,7 +776,7 @@ describe('ADMIN-US-219 broadcast invalidation in the command transaction', () =>
 
 describe('ADMIN-US-218 AC#6 / ADMIN-US-219 AC#1: the team page does not grow with collaboration activity', () => {
   const reader = (who: Identity) => new CollaborationReader(() => pgReadSource(pool, who.id));
-  const window = { prs: 50, tasks: 50, notices: 50, taskIds: [] };
+  const window = { prs: 50, tasks: 50, notices: 50, taskIds: [], prIds: [] };
   const entry = { ...own, name: 'Matrix' };
   /** 团队页的字节数：去掉随命令数增长的计数（修订号、审计总数、未读数）之后序列化。 */
   const bytes = async () => {

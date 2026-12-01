@@ -5,9 +5,10 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, sync, local-first, device, sign-out, export, collaboration]
-dependsOn: [ADMIN-US-223, ADMIN-US-231, ADMIN-US-232, ADMIN-US-237]
+dependsOn:
+  [ADMIN-US-223, ADMIN-US-231, ADMIN-US-232, ADMIN-US-237, ADMIN-US-227, ADMIN-US-229, ADMIN-US-249, ADMIN-US-250]
 capabilities: [rxdb:US-237, rxdb:US-035, rxdb:US-306, rxdb:US-319]
 ---
 

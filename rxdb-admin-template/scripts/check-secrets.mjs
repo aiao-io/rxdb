@@ -128,11 +128,22 @@ function trackedFiles(cwd) {
     .map(file => path.join(cwd, file));
 }
 
-function parseArgs(argv) {
+/** `--artifact` 后面必须跟一个目录；缺值或紧跟另一个参数时直接报错，不 push undefined、也不把下一个参数当目录。 */
+function artifactDir(value) {
+  if (!value || value.startsWith('--')) throw new Error('--artifact 需要一个目录：--artifact <dir>');
+  return value;
+}
+
+/**
+ * 解析命令行：`--tracked` 扫描仓库跟踪的文件，`--artifact <dir>` 可重复，扫描构建产物目录。
+ * @param {string[]} argv - 去掉 node 与脚本路径后的参数
+ * @returns {{ tracked: boolean, artifacts: string[] }} 扫描范围
+ */
+export function parseArgs(argv) {
   const options = { tracked: false, artifacts: [] };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--tracked') options.tracked = true;
-    else if (argv[i] === '--artifact') options.artifacts.push(argv[(i += 1)]);
+    else if (argv[i] === '--artifact') options.artifacts.push(artifactDir(argv[(i += 1)]));
     else throw new Error(`未知参数：${argv[i]}`);
   }
   if (!options.tracked && options.artifacts.length === 0) throw new Error('至少指定 --tracked 或一个 --artifact <dir>');

@@ -5,7 +5,7 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, sync, pull, collaboration]
 dependsOn: [ADMIN-US-206, ADMIN-US-219, ADMIN-US-226, ADMIN-US-227, ADMIN-US-249, ADMIN-US-250]
 capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-314]
@@ -153,8 +153,8 @@ ADMIN-US-227 交付时内核的 `pull` 执行今天的 `refresh(true)`，云端�
 **需在 ADMIN-US-226 验证**
 
 - V5（重放结果与服务端合并预览逐字一致）不通过：步骤四不在本轮，自动带入不交付（C07「拉取的落地」：一律按第三行处理）。开工前先把 AC#3 改按常驻提示验收、AC#10 改按分叉条目验收，再按改写后的 AC 交付并标 Done，不用 ⚠️ 也不标 Blocked。
-- V2（万级数据下完整拉取的延迟）：只是重建与重放超时，去掉自动带入，一律按常驻提示落地（C07），AC#3、AC#10 照上一条改写；切换与导入本身超时，本故事保持 Blocked，等平台交付导入到非激活分支。
-- V4（拉取窗口内在途的保存不留在主干镜像上）不通过：本故事保持 Blocked，等平台交付导入到非激活分支或分支级写保护。
+- V2（万级数据下完整拉取的延迟）：只是重建与重放超时，去掉自动带入，一律按常驻提示落地（C07），AC#3、AC#10 照上一条改写；切换与导入本身超时，本故事标为 Blocked，等平台交付导入到非激活分支。
+- V4（拉取窗口内在途的保存不留在主干镜像上）不通过：本故事标为 Blocked，等平台交付导入到非激活分支或分支级写保护。
 - V3（两个标签页共用主检出位）不通过：按 ADMIN-US-250 的处置执行，本故事的步骤不变。
 
 **旧实现的去向**

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CollaborationApi } from './api.js';
+import { CollaborationApi, retryPolicy } from './api.js';
 const workspace = { teamId: 'team/one', appId: 'assets', name: 'Team' };
 const task = { type: 'task' as const, id: 'task', name: 'Task', expectedHead: 'root', operationId: 'op' };
 afterEach(() => {
@@ -251,5 +251,147 @@ describe('retryable unavailability (ADMIN-US-220 AC#5)', () => {
     );
     await expect(api.command(workspace, task)).rejects.toMatchObject({ code: 'cancelled' });
     expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('网络层失败与超时（fetch 拒绝、请求挂起、响应体损坏）', () => {
+  const noWait = async () => undefined;
+  it('fetch 本身被拒绝（断网、连接被重置）时按退避用同一个请求重发，恢复后照常返回', async () => {
+    const fetcher = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(Response.json({ head: 'head' }));
+    vi.stubGlobal('fetch', fetcher);
+    const delays: number[] = [];
+    const api = new CollaborationApi(
+      '/api',
+      async () => 'token',
+      () => undefined,
+      async ms => void delays.push(ms)
+    );
+    await expect(api.command(workspace, task)).resolves.toEqual({ head: 'head' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    for (const call of fetcher.mock.calls) expect(call[1].body).toBe(JSON.stringify(task));
+    expect(delays).toEqual([500]);
+  });
+  it('网络一直不通：重发用尽后抛稳定的 unavailable，而不是原生 TypeError', async () => {
+    const fetcher = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.stubGlobal('fetch', fetcher);
+    const api = new CollaborationApi(
+      '/api',
+      async () => 'token',
+      () => undefined,
+      noWait
+    );
+    await expect(api.command(workspace, task)).rejects.toMatchObject({
+      name: 'CollaborationError',
+      code: 'unavailable',
+      message: '服务暂时不可用，请稍后按原请求重试'
+    });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    await expect(api.config()).rejects.toMatchObject({ code: 'unavailable' });
+  });
+  it('请求挂起（服务端接受连接后不回包）时按客户端超时中止并重发，不会让命令队列永远等下去', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_, reject) => {
+            init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+          })
+      );
+      vi.stubGlobal('fetch', fetcher);
+      const api = new CollaborationApi(
+        '/api',
+        async () => 'token',
+        () => undefined,
+        noWait
+      );
+      const pending = api.command(workspace, task);
+      const settled = expect(pending).rejects.toMatchObject({ code: 'unavailable' });
+      for (let attempt = 0; attempt < retryPolicy.attempts; attempt++)
+        await vi.advanceTimersByTimeAsync(retryPolicy.timeoutMs);
+      await settled;
+      expect(fetcher).toHaveBeenCalledTimes(retryPolicy.attempts);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('公开配置很小，超时上限比命令短得多：假在线时尽快报 unavailable', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_, reject) => {
+            init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+          })
+      );
+      vi.stubGlobal('fetch', fetcher);
+      const api = new CollaborationApi(
+        '/api',
+        async () => 'token',
+        () => undefined,
+        noWait
+      );
+      const settled = expect(api.config()).rejects.toMatchObject({ code: 'unavailable' });
+      expect(retryPolicy.configTimeoutMs).toBeLessThan(retryPolicy.timeoutMs);
+      for (let attempt = 0; attempt < retryPolicy.attempts; attempt++)
+        await vi.advanceTimersByTimeAsync(retryPolicy.configTimeoutMs);
+      await settled;
+      expect(fetcher).toHaveBeenCalledTimes(retryPolicy.attempts);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('超时之后服务恢复：重发成功即返回结果', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi
+        .fn()
+        .mockImplementationOnce(
+          (_url: string, init: RequestInit) =>
+            new Promise<Response>((_, reject) => {
+              init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+            })
+        )
+        .mockResolvedValueOnce(Response.json({ head: 'head' }));
+      vi.stubGlobal('fetch', fetcher);
+      const api = new CollaborationApi(
+        '/api',
+        async () => 'token',
+        () => undefined,
+        noWait
+      );
+      const pending = api.command(workspace, task);
+      await vi.advanceTimersByTimeAsync(retryPolicy.timeoutMs);
+      await expect(pending).resolves.toEqual({ head: 'head' });
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it('声明为 JSON 但响应体损坏：命令按「结果不确定」、公开配置按「未配置」、可重试响应按 unavailable 报错，不漏出原生 SyntaxError', async () => {
+    const broken = (status: number) =>
+      new Response('{"head": "trunc', { status, headers: { 'Content-Type': 'application/json' } });
+    const fetcher = vi.fn().mockImplementation(async () => broken(200));
+    vi.stubGlobal('fetch', fetcher);
+    const api = new CollaborationApi(
+      '/api',
+      async () => 'token',
+      () => undefined,
+      noWait
+    );
+    await expect(api.command(workspace, task)).rejects.toMatchObject({ code: 'uncertain' });
+    await expect(api.config()).rejects.toMatchObject({ code: 'configuration' });
+    fetcher.mockImplementation(async () => broken(503));
+    await expect(api.command(workspace, task)).rejects.toMatchObject({
+      code: 'unavailable',
+      message: '服务暂时不可用，请稍后按原请求重试'
+    });
+    fetcher.mockImplementation(
+      async () => new Response('null', { status: 500, headers: { 'Content-Type': 'application/json' } })
+    );
+    await expect(api.command(workspace, task)).rejects.toMatchObject({ code: 'uncertain' });
   });
 });

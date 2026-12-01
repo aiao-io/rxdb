@@ -23,9 +23,21 @@ describe('暂时不可用的识别（ADMIN-US-220 AC#5）', () => {
     ['事务空闲超时', database('25P03', 'terminating connection due to idle-in-transaction timeout'), 'timeout'],
     ['连接异常', database('08006'), 'connection'],
     ['数据库正在关闭', database('57P01', 'terminating connection due to administrator command'), 'connection'],
+    [
+      '数据库崩溃恢复中断连接',
+      database('57P02', 'terminating connection due to crash of another server process'),
+      'connection'
+    ],
+    ['数据库正在启动', database('57P03', 'the database system is starting up'), 'connection'],
     ['连接被拒', socket('ECONNREFUSED'), 'connection'],
     ['连接被重置', socket('ECONNRESET'), 'connection'],
+    ['连接被中止', socket('ECONNABORTED'), 'connection'],
+    ['连接超时', socket('ETIMEDOUT'), 'connection'],
     ['写入已断开的连接', socket('EPIPE'), 'connection'],
+    ['域名解析不到', socket('ENOTFOUND'), 'connection'],
+    ['域名解析暂时失败', socket('EAI_AGAIN'), 'connection'],
+    ['主机不可达', socket('EHOSTUNREACH'), 'connection'],
+    ['网络不可达', socket('ENETUNREACH'), 'connection'],
     ['连接意外中断', new Error('Connection terminated unexpectedly'), 'connection'],
     ['连接已不可用', new Error('Client has encountered a connection error and is not queryable'), 'connection'],
     ['序列化失败', database('40001'), 'conflict'],
@@ -51,5 +63,7 @@ describe('暂时不可用的识别（ADMIN-US-220 AC#5）', () => {
       details: { reason: 'pool', retryAfter: 1 }
     });
     expect(unavailable('timeout').details).toEqual({ reason: 'timeout', retryAfter: 2 });
+    expect(unavailable('connection').details).toEqual({ reason: 'connection', retryAfter: 2 });
+    expect(unavailable('conflict').details).toEqual({ reason: 'conflict', retryAfter: 1 });
   });
 });

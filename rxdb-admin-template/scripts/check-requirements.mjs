@@ -89,16 +89,33 @@ function collectDocuments(documents, folder, errors) {
       )
     )
   );
-  return documents
-    .filter(
-      doc =>
-        doc.rel.startsWith(`${folder}/`) &&
-        (doc.text.startsWith('---') ||
-          declared.has(doc.file) ||
-          /^# 用户故事[：:]/m.test(doc.text) ||
-          /^ADMIN-EPIC-\d{3}\.md$/.test(path.basename(doc.file)))
-    )
-    .map(doc => parseDocument(doc, errors));
+  const inFolder = documents.filter(doc => doc.rel.startsWith(`${folder}/`));
+  const collected = inFolder.filter(
+    doc =>
+      doc.text.startsWith('---') ||
+      declared.has(doc.file) ||
+      /^# 用户故事[：:]/m.test(doc.text) ||
+      /^ADMIN-EPIC-\d{3}\.md$/.test(path.basename(doc.file))
+  );
+  checkUntracked(
+    inFolder.filter(doc => !collected.includes(doc)),
+    linkedFiles(documents),
+    errors
+  );
+  return collected.map(doc => parseDocument(doc, errors));
+}
+
+/**
+ * 没被收集的文件里，文件名是故事编号、又没有任何文档链接它的：多半是丢了 frontmatter 又被移出索引的故事，
+ * 不能无声地退出追踪。同编号的辅助文档（如验收记录）由所属故事链接，不受影响。
+ */
+function checkUntracked(skipped, linked, errors) {
+  for (const doc of skipped) {
+    if (/^ADMIN-US-\d{3}-/.test(path.basename(doc.file)) && !linked.has(doc.file))
+      errors.push(
+        `${doc.rel}: 文件名是故事编号，却既没有 YAML frontmatter 也没有被任何文档链接（故事补回 frontmatter，辅助文档从所属故事链接它）`
+      );
+  }
 }
 
 function validDate(value) {
@@ -286,9 +303,45 @@ function headings(text) {
   return slugs;
 }
 
+/** 文档里（代码之外）的全部链接目标，原样未解码。 */
+function linkTargets(doc) {
+  return [...maskCode(doc.text).matchAll(/\]\((?:<([^>]+)>|([^\s)]+))(?:\s+"[^"]*")?\)/g)].map(
+    match => match[1] ?? match[2]
+  );
+}
+
+const EXTERNAL_LINK = /^(?:[a-z][\w+.-]*:|\/\/)/i;
+
+/** decodeURI 遇到非法百分号序列（如 `50%.md`）会抛 URIError；这里返回 null，由调用方按无效链接处理。 */
+function decodeLink(raw) {
+  try {
+    return decodeURI(raw);
+  } catch {
+    return null;
+  }
+}
+
+/** 全部文档的本地链接指向的文件（绝对路径）；编码无效的链接由 checkLink 报错，不计入。 */
+function linkedFiles(documents) {
+  return new Set(
+    documents.flatMap(doc =>
+      linkTargets(doc)
+        .filter(raw => !EXTERNAL_LINK.test(raw))
+        .map(decodeLink)
+        .filter(target => target !== null)
+        .map(target => path.resolve(path.dirname(doc.file), target.split('#')[0]))
+    )
+  );
+}
+
 async function checkLink(doc, raw, errors) {
-  if (/^(?:[a-z][\w+.-]*:|\/\/)/i.test(raw)) return;
-  const [target, anchor] = decodeURI(raw).split('#');
+  if (EXTERNAL_LINK.test(raw)) return;
+  const decoded = decodeLink(raw);
+  if (decoded === null) {
+    errors.push(`${doc.rel}: 链接目标的百分号编码无效（字面 % 须写成 %25）→ ${raw}`);
+    return;
+  }
+  const [target, anchor] = decoded.split('#');
   const file = target ? path.resolve(path.dirname(doc.file), target) : doc.file;
   let handle;
   try {
@@ -308,10 +361,7 @@ async function checkLink(doc, raw, errors) {
 
 async function checkLinks(documents, errors) {
   for (const doc of documents) {
-    const targets = [...maskCode(doc.text).matchAll(/\]\((?:<([^>]+)>|([^\s)]+))(?:\s+"[^"]*")?\)/g)].map(
-      match => match[1] ?? match[2]
-    );
-    for (const target of targets) await checkLink(doc, target, errors);
+    for (const target of linkTargets(doc)) await checkLink(doc, target, errors);
   }
 }
 

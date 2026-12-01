@@ -91,7 +91,10 @@ async function findActionIcon(page: Page, iconName: string, row = 1): Promise<Ac
 /** 等第 `row` 行的操作列图标出现并返回其坐标；图标不存在时抛错。 */
 export async function expectActionIcon(page: Page, iconName: string, row = 1): Promise<ActionIconHit> {
   await settleAnimations(page);
-  await expect.poll(async () => findActionIcon(page, iconName, row), { timeout: 15000 }).not.toBeNull();
+  // expect.poll 的取值函数抛错不重试：画布重建的瞬间读不到表格实例或操作列，把错误当作取值继续轮询，超时时报出最后的原因
+  await expect
+    .poll(() => findActionIcon(page, iconName, row).catch((error: unknown) => String(error)), { timeout: 15000 })
+    .toEqual(expect.objectContaining({ recordId: expect.any(String) }));
   // 页面切换有进入动画（位移），画布坐标要等动画结束后再换算，否则点击会落空
   await settleAnimations(page);
   const hit = await findActionIcon(page, iconName, row);

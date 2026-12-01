@@ -703,12 +703,33 @@ test('AC 状态明确标为候选或移出时必须登记 candidate_acs，各故
       const current = {
         rel: 'US-001.md',
         fm: { status },
-        text: `## 验收标准\n\n| 1 | 待准入范围 | 操作 | 结果 | ${label} |\n`
+        text: `## 验收标准\n\n| 1 | 当前范围 | 操作 | 结果 | ✅ |\n| 2 | 待准入范围 | 操作 | 结果 | ${label} |\n`
       };
-      assert.match(checkAcSymbols([current]).join('\n'), /AC#1.*candidate_acs/);
-      assert.deepEqual(checkAcSymbols([{ ...current, fm: { status, candidate_acs: '[1]' } }]), []);
+      assert.match(checkAcSymbols([current]).join('\n'), /AC#2.*candidate_acs/);
+      assert.deepEqual(checkAcSymbols([{ ...current, fm: { status, candidate_acs: '[2]' } }]), []);
     }
   }
+});
+
+test('全部 AC 都登记为候选（当前承诺为空）的 In Review / Done 故事被抓出：不能靠候选同时绕开两条状态规则', () => {
+  const text =
+    '## 验收标准\n\n| 1 | 候选阶段 | 操作 | 结果 | ⬜ 候选 |\n| 2 | 候选阶段 | 操作 | 结果 | ⚠️ 移出承诺范围 |\n';
+  for (const status of ['In Review', 'Done']) {
+    const story = { rel: 'US-001.md', fm: { status, candidate_acs: '[1, 2]' }, text };
+    assert.match(checkAcSymbols([story]).join('\n'), new RegExp(`US-001\\.md: ${status} 故事的 AC 全部登记为候选`));
+  }
+
+  // 还没进入交付的状态可以整表都是候选。
+  for (const status of ['Backlog', 'In Progress'])
+    assert.deepEqual(checkAcSymbols([{ rel: 'US-001.md', fm: { status, candidate_acs: '[1, 2]' }, text }]), []);
+
+  // 有一条当前承诺 AC 就不是空承诺，回到原来的两条状态规则。
+  const withCurrent = {
+    rel: 'US-001.md',
+    fm: { status: 'In Review', candidate_acs: '[2]' },
+    text: text.replace('⬜ 候选', '⬜')
+  };
+  assert.deepEqual(checkAcSymbols([withCurrent]), []);
 });
 
 test('AC 证据说明提及其他候选编号时不要求把当前 AC 也登记为候选', () => {

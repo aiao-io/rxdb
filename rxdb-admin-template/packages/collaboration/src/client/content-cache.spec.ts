@@ -178,6 +178,29 @@ describe('on-demand content cache', () => {
     cache.invalidate(['missing']);
     expect(fetch).toHaveBeenCalledTimes(3);
   });
+  it('re-reads a still-stale key from the redraw its own load triggers, instead of idling with nothing in flight', async () => {
+    const source = deferred();
+    const shown: (string | undefined)[] = [];
+    const cache: ContentCache<string> = new ContentCache<string>(
+      source.fetch,
+      () => shown.push(cache.peek('pr')),
+      vi.fn()
+    );
+    cache.peek('pr');
+    source.requests[0].resolve('v1');
+    await settle();
+    cache.invalidate(['pr']);
+    cache.peek('pr');
+    cache.invalidate(['pr']);
+    source.requests[1].resolve('v2');
+    await settle();
+    expect(source.fetch).toHaveBeenCalledTimes(3);
+    source.requests[2].resolve('v3');
+    await settle();
+    expect(shown).toEqual(['v1', 'v2', 'v3']);
+    expect(cache.peek('pr')).toBe('v3');
+    expect(source.fetch).toHaveBeenCalledTimes(3);
+  });
   it('treats an empty string as a normal cached value', async () => {
     const { cache, fetch, requests } = setup();
     cache.peek('a');

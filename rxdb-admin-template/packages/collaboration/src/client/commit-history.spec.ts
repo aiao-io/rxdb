@@ -152,6 +152,29 @@ describe('按分支与头提交缓存的提交历史', () => {
     expect(failed).toHaveBeenCalledTimes(1);
     expect(ids(history.peek(shared, 'm1'))).toEqual(['m1']);
   });
+  it('头变化后旧头的第一页晚到：不写回过期条目、不通知重绘，失败也不报告', async () => {
+    const { history, fetch, loaded, failed } = setup();
+    const late = Promise.withResolvers<CommitPage>();
+    fetch.mockReturnValueOnce(late.promise).mockResolvedValueOnce(page(['m2', 'm1'], null));
+    history.peek(shared, 'm1');
+    history.peek(shared, 'm2');
+    await vi.waitFor(() => expect(loaded).toHaveBeenCalledTimes(1));
+    late.resolve(page(['m1'], null));
+    await settle();
+    expect(loaded).toHaveBeenCalledTimes(1);
+    expect(failed).not.toHaveBeenCalled();
+    expect(ids(history.peek(shared, 'm2'))).toEqual(['m2', 'm1']);
+
+    const again = setup();
+    const lost = Promise.withResolvers<CommitPage>();
+    again.fetch.mockReturnValueOnce(lost.promise).mockResolvedValueOnce(page(['m2'], null));
+    again.history.peek(shared, 'm1');
+    again.history.peek(shared, 'm2');
+    await vi.waitFor(() => expect(again.loaded).toHaveBeenCalledTimes(1));
+    lost.reject(new Error('old head down'));
+    await settle();
+    expect(again.failed).not.toHaveBeenCalled();
+  });
   it('重置丢弃全部历史，进行中的第一页读取结果不再写入也不再通知', async () => {
     const { history, fetch, loaded, failed } = setup();
     const late = Promise.withResolvers<CommitPage>();

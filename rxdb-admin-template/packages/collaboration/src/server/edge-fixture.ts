@@ -38,11 +38,15 @@ export interface EdgeFunction {
   stop(): Promise<void>;
 }
 
-const exists = async (target: string) =>
-  access(target).then(
-    () => true,
-    () => false
-  );
+/** 只有「路径不存在」（ENOENT，或途中某段是文件的 ENOTDIR）算缺失；权限不足等其他错误照常抛出，不被误当成缺失。 */
+const absent = (error: unknown): undefined => {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (code === 'ENOENT' || code === 'ENOTDIR') return undefined;
+  throw error;
+};
+/** 路径是否存在：判定口径见 {@link absent}。 */
+export const exists = async (target: string): Promise<boolean> =>
+  (await access(target).then(() => true, absent)) ?? false;
 /** 从本模块所在目录向上找到协作包的根（源码与编译产物都在包里，层级不同）。 */
 async function packageRoot(from: string = path.dirname(fileURLToPath(import.meta.url))): Promise<string> {
   for (let current = from; ; current = path.dirname(current)) {
@@ -62,10 +66,15 @@ export async function edgePaths() {
   };
 }
 
-async function healthy(origin: string): Promise<void> {
-  const deadline = Date.now() + 30_000;
+/** 每次健康探测等应答的上限：服务接受连接却不应答时，这一次探测按失败计，轮询继续并按时限判定。 */
+const healthAttemptMs = 1000;
+/** 等主服务可用，最多 `timeoutMs`（默认 30 秒）；超时抛错，错误里带主服务地址。 */
+export async function healthy(origin: string, timeoutMs = 30_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
   for (;;) {
-    const ok = await fetch(`${origin}/_internal/health`).then(
+    const ok = await fetch(`${origin}/_internal/health`, {
+      signal: AbortSignal.timeout(Math.min(healthAttemptMs, timeoutMs))
+    }).then(
       response => response.ok,
       () => false
     );
@@ -78,7 +87,7 @@ async function healthy(origin: string): Promise<void> {
 /** 起函数容器并等到主服务可用；函数本身在第一个请求时冷启动。产物不存在时抛错，提示先构建。 */
 export async function startEdgeFunction(options: EdgeFunctionOptions): Promise<EdgeFunction> {
   const paths = await edgePaths();
-  if (!options.functions && !(await stat(paths.bundle).catch(() => undefined))?.isFile())
+  if (!options.functions && !(await stat(paths.bundle).catch(absent))?.isFile())
     throw new Error(`Missing ${paths.bundle}; run \`pnpm nx run admin-collaboration:build-edge\` first`);
   const functions = options.functions ?? paths.functions;
   const container = `admin-edge-${randomUUID().slice(0, 8)}`;

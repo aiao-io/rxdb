@@ -148,7 +148,7 @@ class PgWorkspaceRows {
     const row = found.rows[0];
     if (!row) return false;
     const rest = await this.query<{
-      stages: Workspace['policy']['stages'];
+      stages: Workspace['policy']['stages'] | null;
       schema: unknown;
       head: string | null;
       root: string | null;
@@ -165,7 +165,8 @@ class PgWorkspaceRows {
       [row.policy_version, row.schema_version]
     );
     const { stages, schema, head, root, members } = rest.rows[0];
-    // 当前版本的清单、共享引用与共享分支根都随初始化写入，缺了说明数据已损坏，按内部错误处理
+    // 当前版本的策略与清单、共享引用与共享分支根都随初始化写入，缺了说明数据已损坏，按内部错误处理
+    if (stages === null) throw new Error(`The policy ${row.policy_version} of ${this.teamId}/${this.appId} is missing`);
     if (schema === null) throw new Error(`The schema ${row.schema_version} of ${this.teamId}/${this.appId} is missing`);
     if (head === null || root === null)
       throw new Error(`The shared branch of ${this.teamId}/${this.appId} has no head or root`);
@@ -443,11 +444,12 @@ export class PgWorkspaceWriter {
   /**
    * 写事务的最后一条语句：版本行加一，并以新的修订号广播失效通知；有成员失去读权限时同一条语句再广播撤权事件。
    * 广播只是往 realtime.messages 插一行（Realtime 提交后从 WAL 读取），不另开往返，版本行的持锁时间因此不变。
+   * 版本行随初始化写入，缺了说明数据已损坏：语句不产出行（不加修订号也不广播），按内部错误回滚整个事务。
    */
   private async publish(changes: WorkspaceChanges): Promise<void> {
     const { changed, revoked } = broadcastOf(changes);
     const [teamId, appId] = this.scope;
-    await this.client.query(
+    const published = await this.client.query(
       `WITH version AS (
          UPDATE public.admin_workspace_versions SET revision = revision + 1, audit_count = audit_count + $3
          WHERE team_id = $1 AND app_id = $2 RETURNING revision
@@ -468,6 +470,7 @@ export class PgWorkspaceWriter {
         ...(revoked.length ? [JSON.stringify(revoked)] : [])
       ]
     );
+    if (!published.rows.length) throw new Error(`The workspace version of ${teamId}/${appId} is missing`);
   }
   /** 成员变更：写回成员行。失去读权限的成员由撤权事件通知各端移出在线列表（见 {@link PgWorkspaceWriter.publish}）。 */
   private async members(members: Member[]): Promise<void> {
@@ -577,14 +580,18 @@ export class PgWorkspaceWriter {
     const current = await advance(this.client, this.scope, taskRef(taskId), move);
     demand(current === undefined, 'diverged', '任务已分叉，请另存为新任务', { remoteHead: current ?? null });
   }
-  /** 推进共享引用并同步公开的共享头投影；比较交换失败时给出「版本已变化」。 */
+  /**
+   * 推进共享引用并同步公开的共享头投影；比较交换失败时给出「版本已变化」。
+   * 投影行随初始化写入，缺了说明数据已损坏，按内部错误回滚，不让浏览器读到的共享头停在旧值。
+   */
   private async advanceShared(move: HeadMove): Promise<void> {
     const current = await advance(this.client, this.scope, sharedRef, move);
     demand(current === undefined, 'stale', '版本已变化，请刷新后重试', { current: current ?? null });
-    await this.client.query('UPDATE public.admin_shared SET head = $3 WHERE team_id = $1 AND app_id = $2', [
-      ...this.scope,
-      move.to
-    ]);
+    const projected = await this.client.query(
+      'UPDATE public.admin_shared SET head = $3 WHERE team_id = $1 AND app_id = $2',
+      [...this.scope, move.to]
+    );
+    if (!projected.rowCount) throw new Error(`The shared head projection of ${this.scope.join('/')} is missing`);
   }
   private async prs(prs: RowChanges<PullRequest>): Promise<void> {
     await insertRows(

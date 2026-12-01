@@ -197,6 +197,16 @@ const mutations = [
   ],
   ['排期遗漏', f => f.put('roadmap.md', '# 排期\n'), /roadmap.*ADMIN-US-002/],
   ['本地死链', f => f.edit('README.md', text => `${text}\n[失效](missing.md)\n`), /链接目标不存在/],
+  [
+    '含裸 % 的链接（decodeURI 会抛 URIError）',
+    f => f.edit('README.md', text => `${text}\n[百分比](50%.md)\n[坏编码](a%zz.md)\n`),
+    /README\.md: 链接目标的百分号编码无效.*50%\.md[\s\S]*a%zz\.md/
+  ],
+  [
+    '既无 frontmatter 也未被链接的故事文件',
+    f => f.put('stories/platform/ADMIN-US-003-orphan.md', '# 失去 frontmatter 的故事\n\n## 验收标准\n'),
+    /stories\/platform\/ADMIN-US-003-orphan\.md: 文件名是故事编号/
+  ],
   ['失效标题锚点', f => f.edit('README.md', text => `${text}\n[锚点](roadmap.md#不存在)\n`), /标题锚点/],
   [
     '代码块里的伪标题',

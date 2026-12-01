@@ -4,12 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Identity, Records, SchemaManifest } from '../model.js';
+import { commitBatchLimit, uuidv7 } from '../commit.js';
+import { taskCommit } from '../commit.testing.js';
+import { CollaborationError, type Identity, type Records, type SchemaManifest } from '../model.js';
 import { assetSchema } from '../schema.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
 import { importOrder } from './import-anonymous.js';
 import { TaskLedger, type Context } from './task-ledger.js';
-import { openTeamDatabase } from './team-database.js';
+import { openTeamDatabase, type TeamWorkingTree } from './team-database.js';
 import {
   assetEntities,
   grantsSession,
@@ -19,8 +21,8 @@ import {
   teamIdentity
 } from './team-entities.testing.js';
 import { memoryCommand, memoryDownload } from './team-server.testing.js';
-import { TeamTasks } from './team-tasks.js';
-import { memoryStorage } from './team.testing.js';
+import { TeamTasks, type ExchangeDownload, type RemoteTask } from './team-tasks.js';
+import { exchangeRecordOf, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 
 /**
  * 团队任务在真实平台 working-tree 上的本机动作（Node + PGlite 内存库 + history + working-tree），服务端是内存实现
@@ -391,5 +393,152 @@ describe('换一套业务实体：协作代码不改即可编辑、同步与合�
     expect(await rows(other, 'Milestone', ['label', 'points', 'projectId'])).toMatchObject([
       { label: '冻结', points: 3, projectId: project }
     ]);
+  });
+});
+
+/**
+ * 内存团队库上的一台设备（不起 PGlite）：提交重试、上传分批、下发协议违约与失败回滚这些路径要桩来驱动。
+ * 任务 `t` 从本机基线起步，远端还没有提交；`download` 是一直交回空页的下发接口。
+ */
+async function memoryDevice() {
+  const database = new MemoryTeamDatabase({ userId: admin.id, teamId: 'team', appId: 'assets' });
+  const tasks = new TeamTasks(new TaskLedger(memoryStorage()), async () => database);
+  opened.push(tasks);
+  await tasks.login(admin.id);
+  const base = database.branch().head;
+  const remote: RemoteTask = { id: 't', name: 't', base, head: base };
+  const download: ExchangeDownload = async () => ({ head: base, more: false, commits: [] });
+  return { database, tasks, remote, download, context: contextOf('t') };
+}
+/** 下发接口读任务分支时失败（网络断开），共享分支照常。 */
+const failingTask =
+  (download: ExchangeDownload): ExchangeDownload =>
+  async (branch, known) => {
+    if ('taskId' in branch) throw new CollaborationError('unavailable', '读取团队数据失败，请稍后重试');
+    return download(branch, known);
+  };
+/** 捕获位对不上时 `commit()` 的结果。 */
+const conflicted = {
+  ok: false,
+  conflict: { kind: 'working_tree_revision', expected: 1, actual: 2, branchId: 'stale' }
+} as unknown as Awaited<ReturnType<TeamWorkingTree['commit']>>;
+/** 在当前分支记下 `count` 条每条约 9 KB 的未提交插入，凑出体积大的提交（单个字段不超过 10000 个字符）。 */
+function bulky(database: MemoryTeamDatabase, count: number) {
+  for (let index = 0; index < count; index++) database.edit(`bulk-${uuidv7()}`);
+  database.branch().entries = database.branch().entries.map(unit => ({ ...unit, patch: { name: 'x'.repeat(9000) } }));
+}
+
+describe('提交重试与上传分批（内存团队库）', () => {
+  it('捕获位对不上时重读状态再试，同一次逻辑提交的重试带同一个 operationId；重读后工作树已干净就不提交', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await tasks.prepare(context, remote, download);
+    database.edit('a');
+    const commit = vi.spyOn(database.tree, 'commit').mockResolvedValueOnce(conflicted);
+    const id = await tasks.commit(context, '一');
+    expect(id).toBe(database.branch().head);
+    expect(commit).toHaveBeenCalledTimes(2);
+    expect(commit.mock.calls[1][1].operationId).toBe(commit.mock.calls[0][1].operationId);
+    database.edit('b');
+    // 两次尝试之间另一个页面提交了全部改动：重读之后没有可提交的
+    commit.mockImplementationOnce(async () => {
+      database.branch().entries = [];
+      return conflicted;
+    });
+    expect(await tasks.commit(context, '二')).toBeUndefined();
+    expect(database.branch().head).toBe(id);
+  });
+  it('三次都对不上按草稿已被修改拒绝，工作树原样保留', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await tasks.prepare(context, remote, download);
+    database.edit('a');
+    const commit = vi.spyOn(database.tree, 'commit').mockResolvedValue(conflicted);
+    await expect(tasks.commit(context, '一')).rejects.toMatchObject({ code: 'stale' });
+    expect(commit).toHaveBeenCalledTimes(3);
+    expect(database.branch().entries).toHaveLength(1);
+  });
+  it('一次上传最多 100 个提交，从最早的开始，多出的留到下一批', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await tasks.prepare(context, remote, download);
+    for (let index = 0; index <= commitBatchLimit; index++) {
+      database.edit(`r${index}`);
+      await tasks.commit(context, `第 ${index} 个`);
+    }
+    const next = await tasks.nextUpload(context);
+    expect(next?.commits).toHaveLength(commitBatchLimit);
+    expect(next?.commits[0].parentIds).toEqual([remote.base]);
+    expect(next?.upload).toMatchObject({ expectedHead: remote.base, head: next?.commits.at(-1)?.commitId });
+  });
+  it('一次上传的请求不超过 4 MiB：按字节截断到放得下的提交，单个提交就放不下时明确拒绝', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await tasks.prepare(context, remote, download);
+    bulky(database, 300);
+    const first = await tasks.commit(context, '大一');
+    bulky(database, 300);
+    await tasks.commit(context, '大二');
+    const next = await tasks.nextUpload(context);
+    expect(next?.commits.map(commit => commit.commitId)).toEqual([first]);
+
+    const other = await memoryDevice();
+    await other.tasks.prepare(other.context, other.remote, other.download);
+    bulky(other.database, 480);
+    await other.tasks.commit(other.context, '太大');
+    await expect(other.tasks.nextUpload(other.context)).rejects.toMatchObject({
+      code: 'limit',
+      message: '请求不能超过 4 MiB'
+    });
+  });
+});
+
+describe('下发违约与失败回滚：不留孤儿分支，账本与库保持一致（内存团队库）', () => {
+  it('下发接口说还有更多却交回空页或同一页时按响应格式不正确拒绝，不抛裸异常也不无限重读', async () => {
+    const { tasks, remote, context } = await memoryDevice();
+    const empty: ExchangeDownload = async () => ({ head: remote.base, more: true, commits: [] });
+    const protocol = { code: 'invalid', message: '团队协作服务尚未配置或响应格式不正确' };
+    await expect(tasks.prepare(context, remote, empty)).rejects.toMatchObject(protocol);
+    const record = exchangeRecordOf(
+      taskCommit({ id: uuidv7(), parent: remote.base, authorId: admin.id, message: '远端', changes: [] })
+    );
+    let calls = 0;
+    const repeating: ExchangeDownload = async () => {
+      calls++;
+      if (calls > 5) throw new Error('同一页被反复读取');
+      return { head: record.commitId, more: true, commits: [record] };
+    };
+    await expect(tasks.prepare(context, remote, repeating)).rejects.toMatchObject(protocol);
+    expect(calls).toBe(2);
+  });
+  it('首次打开时任务分支下发失败或被取消：切回共享分支、删掉刚建的分支，账本里没有它；之后照常打开', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await expect(tasks.prepare(context, remote, failingTask(download))).rejects.toMatchObject({ code: 'unavailable' });
+    expect([...database.branches.keys()]).toEqual(['main']);
+    expect(database.active).toBe('main');
+    expect(tasks.ledger.read(context)).toBeUndefined();
+    const cancelling: ExchangeDownload = async (branch, known) => {
+      if ('taskId' in branch) void tasks.logout();
+      return download(branch, known);
+    };
+    await expect(tasks.prepare(context, remote, cancelling)).rejects.toMatchObject({ code: 'cancelled' });
+    expect([...database.branches.keys()]).toEqual(['main']);
+    expect(tasks.ledger.read(context)).toBeUndefined();
+    await tasks.login(admin.id);
+    const view = await tasks.prepare(context, remote, download);
+    expect([...database.branches.keys()]).toEqual(['main', view.branchId]);
+  });
+  it('另存之后跟随远端时新分支下发失败：切回原分支、删掉新分支，之后照常读状态，联网后照常跟随', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await tasks.prepare(context, remote, download);
+    database.edit('kept');
+    const head = await tasks.commit(context, '本机');
+    await tasks.adoptFork(context, { id: 'f', name: '另存' }, head!);
+    const original = tasks.ledger.read(context)!.branchId;
+    const branches = [...database.branches.keys()];
+    await expect(tasks.fastForward(context, failingTask(download))).rejects.toMatchObject({ code: 'unavailable' });
+    expect([...database.branches.keys()]).toEqual(branches);
+    expect(database.active).toBe(original);
+    expect(await tasks.view(context)).toMatchObject({ branchId: original, localHead: head, forkArchive: { head } });
+    const followed = await tasks.fastForward(context, download);
+    expect(followed).toMatchObject({ localHead: remote.base, remoteHead: remote.base, unpushed: 0 });
+    expect(followed.branchId).not.toBe(original);
+    expect(followed.forkArchive).toBeUndefined();
   });
 });

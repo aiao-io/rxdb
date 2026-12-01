@@ -2,7 +2,7 @@
 #   /auth/v1/*、/rest/v1/*、/realtime/v1/* 要求 apikey（anon 或 service role），与托管一致；
 #   /functions/v1/* 不在网关校验（相当于 `supabase functions deploy --no-verify-jwt`），命令入口自己本地验签；
 #   /auth/v1/.well-known/jwks.json 公开（托管 Supabase 的 JWKS 地址同样不要求 apikey），命令入口按它验 ES256 令牌。
-# `${ANON_KEY}`、`${SERVICE_ROLE_KEY}` 由 deploy/scripts/local-stack.mjs 从 .env.local 填入，生成的 .state/kong.yml 不进仓库。
+# `${ANON_KEY}`、`${SERVICE_ROLE_KEY}` 由 deploy/scripts/local-stack.mjs 从 .env.local 填入，生成的 .state/private/kong.yml 不进仓库。
 _format_version: '3.0'
 _transform: true
 

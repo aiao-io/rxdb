@@ -5,9 +5,10 @@ status: Backlog
 priority: Low
 epic: ADMIN-EPIC-009
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, review, approval, policy, collaboration]
-dependsOn: [ADMIN-US-209, ADMIN-US-212, ADMIN-US-216, ADMIN-US-243, ADMIN-US-254, ADMIN-US-262, ADMIN-US-263]
+dependsOn:
+  [ADMIN-US-209, ADMIN-US-212, ADMIN-US-216, ADMIN-US-243, ADMIN-US-254, ADMIN-US-262, ADMIN-US-263, ADMIN-US-259]
 capabilities: []
 ---
 
@@ -67,6 +68,7 @@ capabilities: []
 | 5   | 开关已开启；多级审批的空间，两个阶段各需 1 人，甲的批准计入第一阶段，第二阶段还差 1 人                                                                                                                                                                                                                                                           | 主干无冲突前进并刷新预览；乙批准；再让主干前进一次，这次改到了同一字段                                                                                                             | 第一次前进后，甲的批准沿用并仍只计入第一阶段，第二阶段仍差 1 人；乙批准后两个阶段都满足。第二次前进后两个阶段的批准一并失效，不存在只沿用其中一个阶段的情形                                                                                                                                                                                                            | ⬜   |
 | 6   | 合并者（不是管理员）与编辑者各有一个有效会话；另有一个已开启开关的需要审核的空间                                                                                                                                                                                                                                                                 | 两人查找开关，并绕过界面直接调用修改命令；管理员把另一个空间改为直接推送，查看开关，并直接调用把它打开；再改回需要审核；任一成员绕过界面，在生成合并预览或批准的请求里附带沿用声明 | 非管理员没有空间设置的入口，直接调用被服务端以无权限拒绝，策略修订与审计不变。改为直接推送的那次保存同时把开关关闭，确认框写明这一点；之后开关停用并写明这一档不需要批准，直接调用打开被拒；改回需要审核后开关仍是关闭的。沿用关系只由服务端在生成合并预览时写下：附带沿用声明的请求被拒绝，批准是否计入不受影响                                                       | ⬜   |
 | 7   | 三端（Angular / React / Vue）；ADMIN-US-225 预置的角色账号                                                                                                                                                                                                                                                                                       | 运行同一份用例，分开关关闭与开启两组，界面语言中文与英文各一遍                                                                                                                     | 结果、文案与 testid 一致，开关与沿用标注只用键盘可以操作与读到，没有未翻译的文字，任一端缺入口即失败；关闭一组的断言与 ADMIN-US-209、ADMIN-US-212、ADMIN-US-216 的现行用例相同（216 的多阶段用例取 ADMIN-US-263 改为多名审核者之后的版本）                                                                                                                             | ⬜   |
+| 8   | 步骤一（判定与记法）已合入                                                                                                                                                                                                                                                                                                                       | 按仓库的评审规则对技术笔记「安全评审」所列范围逐项评审                                                                                                                             | 每一项都有结论；发现的问题都已登记为仓库根 `requirements/reviews/admin-collaboration/` 下的 review 并已 Resolved；评审范围、所评提交与逐项结论（含「通过」）写进本故事的验收证据。有未关闭的发现时不进入步骤三                                                                                                                                                         | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -75,7 +77,7 @@ capabilities: []
 ## 交付阶段
 
 1. 判定与记法：共享的批准有效性规则、服务端生成预览时的沿用判定、迁移。这一步合入后 `policy` 命令仍拒绝把开关设为是，服务端用例经内存夹具直接设置策略；界面入口不出现。对应 AC#2～AC#5 的服务端断言。
-2. 安全评审：范围见技术笔记；有未关闭的发现不进入第 3 步。
+2. 安全评审：范围见技术笔记；有未关闭的发现不进入第 3 步。对应 AC#8。
 3. `policy` 命令放开开关，设置页开关、清单与审核历史的呈现、审计文案、三端用例。对应 AC#1、AC#6、AC#7。
 
 ## 技术笔记
@@ -163,7 +165,8 @@ capabilities: []
 - 前置：[ADMIN-US-212 有权限合并与原子提交](ADMIN-US-212-authorized-atomic-merge.md)
 - 前置：[ADMIN-US-216 多级审批与可配置合并规则](ADMIN-US-216-multi-level-approval.md)
 - 前置：[ADMIN-US-243 空间设置：主干保护与审批阶段配置](ADMIN-US-243-space-settings-protection-stages.md)
+- 前置：[ADMIN-US-259 空间审计日志](ADMIN-US-259-space-audit-log.md)（事件文案登记表）
 - 相关：[ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](ADMIN-US-263-single-screen-review-merge-checklist.md)（清单、阶段归入、自动合并的触发）
 - 相关：[ADMIN-US-254 团队分支：看见同事在改什么，并能移交](ADMIN-US-254-team-branches-transfer.md)（审核资格的排除名单）、[ADMIN-US-257 接替已送审的分支并留痕](ADMIN-US-257-succeed-reviewed-branch-with-trace.md)（接替后批准失效）
-- 相关：[ADMIN-US-259 空间审计日志](ADMIN-US-259-space-audit-log.md)（事件文案登记表）、[ADMIN-US-241 角色预设与成员管理](ADMIN-US-241-role-presets-member-management.md)（成员命令使已有批准失效）、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（根 epic-017 的改写清单）、[ADMIN-US-225 三端全栈验收基座、角色预置账号与旧验收证据连续性](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
+- 相关：[ADMIN-US-241 角色预设与成员管理](ADMIN-US-241-role-presets-member-management.md)（成员命令使已有批准失效）、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（根 epic-017 的改写清单）、[ADMIN-US-225 三端全栈验收基座、角色预置账号与旧验收证据连续性](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
 - 根需求：[epic-017 仅经 PR 的团队数据](../../../../requirements/epics/epic-017-pr-only-team-data.md)（「不放宽其中任何一条」的措辞由 ADMIN-US-226 的改写清单修订）

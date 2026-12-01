@@ -252,19 +252,16 @@ describe('两种系统根节点是唯一例外（FR-008/009）', () => {
     });
   }
 
-  it('系统根节点带变更单元时照常写 ChangeSet——例外只放宽「允许为空」', async () => {
-    const scene = createScene();
-
-    const outcome = await writeCommit(
-      scene.probe.executor,
-      scene.context,
-      createWriteInput({ kind: 'branch_baseline', message: null, author: null, units: [createUnit()] })
-    );
-
-    if (outcome.status !== 'committed') throw new Error(`expected committed, got ${outcome.status}`);
-    expect(outcome.commit.changeSetCount).toBe(1);
-    expect(scene.probe.rowsOf(CommitChangeSet)).toHaveLength(1);
-  });
+  for (const kind of ['baseline', 'branch_baseline'] as const) {
+    it(`${kind} 带变更单元时被拒——交换契约要求系统根节点零单元，带单元的根节点写得下、却永远导不出去`, async () => {
+      // 与 `checkCommitExchangeBatch()` 的 `invalid_units` 同一条规则：本地放行而交换拒绝，两边单测各绿、节点永久同步不了
+      await expectRejectedBeforeWriting(
+        createScene(),
+        createWriteInput({ kind, message: null, author: null, units: [createUnit()] }),
+        'user_authored_system_commit'
+      );
+    });
+  }
 
   it('SYSTEM_COMMIT_MESSAGES 只覆盖两种系统根节点，且两条文案互不相同', () => {
     // 同一条文案 = 两种根节点在历史里长得一样，FR-044 的物化屏障就认不出 branch_baseline。

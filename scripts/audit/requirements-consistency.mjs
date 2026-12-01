@@ -902,12 +902,17 @@ function candidateAcIds({ rel, fm, text }, offenders) {
  */
 const AC_STATUS_CELL = /^\s*(✅|⚠️|⬜)/u;
 
+/** 已经交付或在交付评审里的状态：必须有当前承诺的 AC，不能整表都是候选。 */
+const COMMITTED_STATUSES = new Set(['In Review', 'Done']);
+
 /**
  * story 状态与 AC 符号的对应关系。候选 AC 由 candidate_acs 显式登记，保留未验状态，不参与下面两条：
  *
  * - `Done` 的当前承诺 AC 必须全部 ✅：残留 ⬜ 或 ⚠️ 都阻断；
  * - `In Review` 至少要有一条未 ✅ 的当前承诺 AC 说明还差什么。全部 ✅ 就在实现 PR 内直接标 `Done`——
  *   等合并后再开一个 PR 补标，这一步没人做，状态就停在 In Review。
+ * - `In Review` / `Done` 至少要有一条当前承诺 AC：整表都登记为候选时上面两条都判不到，
+ *   故事能无限期停在 In Review，或带着零条已验证的 AC 标 Done。
  *
  * 候选编号不存在、重复或提前标 ✅ 同样阻断，避免候选范围成为隐藏未完成工作的缺口。
  *
@@ -950,6 +955,10 @@ export function checkAcSymbols(stories) {
     if (fm.status === 'In Review' && current > 0 && open === 0)
       offenders.push(
         `${rel}: In Review 故事的当前承诺 AC 已全部 ✅（在实现 PR 内直接标 Done；确有待办就保留一条未 ✅ 的 AC 写明还差什么）`
+      );
+    if (COMMITTED_STATUSES.has(fm.status) && current === 0 && candidates.size > 0)
+      offenders.push(
+        `${rel}: ${fm.status} 故事的 AC 全部登记为候选，当前承诺为空（至少保留一条当前承诺 AC 写明这次交付什么；确实没有就退回 Backlog）`
       );
   }
   return offenders;

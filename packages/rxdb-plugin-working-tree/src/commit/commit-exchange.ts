@@ -23,7 +23,7 @@ import type { CommitChangeUnitContent } from './change-unit.js';
 import { collectReachableCommitIds } from './commit-ancestry.js';
 import { CommitChangeSet } from './commit-change-set.entity.js';
 import type { Commit, CommitKind } from './commit.entity.js';
-import { listReachableCommits, loadCommitsByIds, readCommitBranchRef } from './list-commits.js';
+import { chunksOf, listReachableCommits, loadCommitsByIds, readCommitBranchRef } from './list-commits.js';
 
 /**
  * 一个提交的交换记录：导入的入参、导出的产物（US-319）。
@@ -155,7 +155,8 @@ const toStoredUnit = (row: CommitChangeSet): CommitChangeUnitContent => ({
  * @throws {@link RxDBError} 查回来的行指向这批之外的提交时（`in` 条件被改坏了）
  *
  * @remarks
- * 一次 `in` 查完，不逐个提交各查一次：导出一段历史的往返数不该随提交数涨。排序在 JS 侧做，不依赖后端返回顺序——
+ * 按 `in` 批量查，不逐个提交各查一次：导出一段历史的往返数不该随提交数涨。每条至多 `IDS_PER_IN_QUERY`（`list-commits.ts`）个 id——
+ * 首次上传是整条可达历史，一条语句装不下时抛的是驱动错误。排序在 JS 侧做，不依赖后端返回顺序——
  * `sequence` 决定重放次序，也决定指纹的合成次序。桶先按入参铺好，空 ChangeSet 的提交（系统根节点）拿到的是空数组；
  * 行落不进任何桶就抛，理由同损坏守卫的 `bucketOf`：安静丢掉它等于让一条写错的 where 继续伪装成正确的。
  */
@@ -163,14 +164,15 @@ const readStoredUnitsOf = async (
   executor: TransactionExecutor,
   commits: readonly Commit[]
 ): Promise<CommitChangeUnitContent[][]> => {
-  if (commits.length === 0) return [];
   const buckets = new Map<string, CommitChangeSet[]>(commits.map(commit => [commit.id, []]));
-  const rows = await executor.getRepository(CommitChangeSet).find({
-    where: {
-      combinator: 'and',
-      rules: [{ field: 'commitId', operator: 'in', value: commits.map(commit => commit.id) }]
-    }
-  });
+  const rows: CommitChangeSet[] = [];
+  for (const chunk of chunksOf(commits.map(commit => commit.id))) {
+    rows.push(
+      ...(await executor.getRepository(CommitChangeSet).find({
+        where: { combinator: 'and', rules: [{ field: 'commitId', operator: 'in', value: chunk }] }
+      }))
+    );
+  }
   for (const row of rows) {
     const bucket = buckets.get(row.commitId);
     if (!bucket) throw new RxDBError(`Change set row of commit '${row.commitId}' is outside the exported batch.`);

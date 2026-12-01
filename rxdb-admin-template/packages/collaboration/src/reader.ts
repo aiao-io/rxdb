@@ -43,7 +43,7 @@ import {
   type SharedRecords,
   type Task
 } from './model.js';
-import { readPageSize, type Filter, type ReadSource, type RowQuery } from './read-source.js';
+import { readPageSize, type Filter, type ReadSource } from './read-source.js';
 import { sortRecords } from './records.js';
 import {
   candidateOf,
@@ -71,12 +71,17 @@ import { parseSchemaManifest } from './schema.js';
 
 /** 一个可访问的团队与应用；`name` 是展示名。 */
 export type WorkspaceEntry = { teamId: string; appId: string; name: string };
-/** 团队页的取数窗口：最近多少个 PR、本人最近多少个任务与多少条通知，以及无论窗口如何都要带上的任务（例如当前草稿的任务）。 */
+/**
+ * 团队页的取数窗口：最近多少个 PR、本人最近多少个任务与多少条通知，以及无论窗口如何都要带上的任务（例如当前草稿的任务）
+ * 与 PR（例如通知指向的较早 PR）。
+ */
 export interface TeamWindow {
   prs: number;
   tasks: number;
   notices: number;
   taskIds: readonly string[];
+  /** 窗口之外也要带上的 PR：不在窗口里的按标识补读、按写入顺序并入，读不到（已删除或无权访问）的不出现在结果里。 */
+  prIds: readonly string[];
 }
 /** 团队页的元数据：成员、策略、引用与 PR 列表元数据、管理者可见的邀请与审计总数。 */
 export interface TeamPage {
@@ -215,23 +220,32 @@ export class CollaborationReader {
   /** @param source 返回当前的读取来源；浏览器里随认证客户端建立，测试里直连数据库。 */
   constructor(private readonly source: () => ReadSource) {}
 
-  /** 当前账号可访问的团队与应用。 */
+  /**
+   * 当前账号可访问的团队与应用，按团队、应用排序。工作区投影没有写入顺序列，按偏移每页 {@link readPageSize} 行翻页，
+   * 不足一页即读完；行数以账号所在的团队计。
+   */
   async workspaces(): Promise<WorkspaceEntry[]> {
-    const rows = await this.all<WorkspaceRow>(
-      'admin_workspaces',
-      {},
-      ['team_id', 'app_id', 'name'],
-      [
-        ['team_id', 'asc'],
-        ['app_id', 'asc']
-      ]
-    );
-    return rows.map(row => ({ teamId: row.team_id, appId: row.app_id, name: row.name }));
+    const found: WorkspaceRow[] = [];
+    for (;;) {
+      const page = await this.source().rows<WorkspaceRow>('admin_workspaces', {
+        columns: ['team_id', 'app_id', 'name'],
+        where: {},
+        order: [
+          ['team_id', 'asc'],
+          ['app_id', 'asc']
+        ],
+        offset: found.length,
+        limit: readPageSize
+      });
+      found.push(...page);
+      if (page.length < readPageSize)
+        return found.map(row => ({ teamId: row.team_id, appId: row.app_id, name: row.name }));
+    }
   }
   /**
    * 团队页：工作区行之后，成员、邀请（只有管理者读得到）、最近的 PR、本人最近的任务与通知并行读取，
-   * 再补读这些 PR 的来源任务与 `window.taskIds` 里不在窗口内的任务。体积只与窗口大小、成员数有关，
-   * 与讨论、审核、通知与提交的总条数无关。
+   * 再按标识补读 `window.prIds` 里不在窗口内的 PR，最后补读这些 PR 的来源任务与 `window.taskIds` 里不在窗口内的任务。
+   * 体积只与窗口大小、成员数与要带上的标识数有关，与讨论、审核、通知与提交的总条数无关。
    */
   async team(workspace: WorkspaceEntry, userId: string, window: TeamWindow): Promise<TeamPage> {
     const row = await this.workspaceRow(workspace);
@@ -248,8 +262,16 @@ export class CollaborationReader {
       ),
       this.notices(workspace, window.notices)
     ]);
+    const listed = new Set(prs.rows.map(pr => pr.id));
+    const pinned = await this.byIds<PrRow & Sequenced>(
+      'admin_prs',
+      scope,
+      [...prColumns, 'seq'],
+      [...new Set(window.prIds)].filter(id => !listed.has(id))
+    );
+    const prRows = [...prs.rows, ...pinned].sort((a, b) => Number(a.seq) - Number(b.seq));
     const known = new Set(mine.rows.map(task => task.id));
-    const wanted = [...new Set([...prs.rows.map(pr => pr.task_id), ...window.taskIds])].filter(id => !known.has(id));
+    const wanted = [...new Set([...prRows.map(pr => pr.task_id), ...window.taskIds])].filter(id => !known.has(id));
     const others = await this.byIds<TaskRow & Sequenced>('admin_tasks', scope, taskColumns, wanted);
     const tasks = [...mine.rows, ...others].sort((a, b) => Number(a.seq) - Number(b.seq));
     return {
@@ -270,7 +292,7 @@ export class CollaborationReader {
       })),
       invitations: invitations.map(invitationOf),
       tasks: tasks.map(taskOf),
-      prs: prs.rows.map(prOf),
+      prs: prRows.map(prOf),
       earlier: { prs: prs.earlier, tasks: mine.earlier },
       notices,
       auditCount: Number(row.audit_count)
@@ -311,7 +333,7 @@ export class CollaborationReader {
       ),
       governance: {
         prId: pr.id,
-        blockers: activeBlockers(list, pr.id),
+        blockers: activeBlockers(members, list, pr.id),
         stages: current ? stageProgress(team.policy, members, list, pr, current) : []
       }
     };
@@ -453,31 +475,20 @@ export class CollaborationReader {
     return row;
   }
   /**
-   * 读出全部匹配的行（默认按写入顺序）：每页 {@link readPageSize} 行，不足一页即读完。这些投影只追加、不删除，
-   * 按升序翻页时新写入的行只会出现在末尾，不会让已读的页错位。
+   * 读出全部匹配的行，按写入顺序：与 {@link window} 一样按 seq 游标从新到旧一页页往前读（每页 {@link readPageSize} 行，
+   * 不足一页即读完），再恢复成正序。投影并不都只追加（成员被移除时成员投影少一行），按游标读不受行数变化影响，
+   * 不会像按偏移翻页那样错位漏读或重读；翻页期间新写入的行比游标新，不会读到。`columns` 必须含 `seq`。
    */
-  private async all<T extends object>(
+  private async all<T extends Sequenced>(
     view: string,
     where: Readonly<Record<string, Filter>>,
-    columns: readonly string[],
-    order: RowQuery['order'] = [['seq', 'asc']]
+    columns: readonly string[]
   ): Promise<T[]> {
-    const found: T[] = [];
-    for (;;) {
-      const page = await this.source().rows<T>(view, {
-        columns,
-        where,
-        order,
-        offset: found.length,
-        limit: readPageSize
-      });
-      found.push(...page);
-      if (page.length < readPageSize) return found;
-    }
+    return (await this.window<T>(view, where, columns, Number.POSITIVE_INFINITY)).rows;
   }
   /**
    * 最近的 `limit` 行（按 seq 从新到旧读，返回时恢复成正序），以及窗口之外是否还有更早的行。
-   * 窗口超过一页时按 seq 往前接着读。
+   * 窗口超过一页时按 seq 往前接着读；`limit` 为无穷大即读出全部（见 {@link all}）。
    */
   private async window<T extends Sequenced>(
     view: string,

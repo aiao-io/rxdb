@@ -1,7 +1,7 @@
 import type { Notice } from '../model.js';
 import type { CollaborationController } from './controller.js';
 import { badge, button, element, emptyState, section, statusDot, type Perform } from './elements.js';
-import { timeElement } from './format.js';
+import { shortId, timeElement } from './format.js';
 import { icon } from './icons.js';
 import { prStatus } from './pr-view.js';
 import { tx } from './translate.js';
@@ -9,6 +9,8 @@ import { tx } from './translate.js';
 /**
  * 「通知」分区：本人的站内通知（订阅的 PR 有新动态、或在讨论里被提及），新的在上；未读的带圆点与加粗。
  * 点一条通知即标为已读并打开对应的 PR——有讨论线程时打开讨论并定位到它，否则打开检查。
+ * 通知与 PR 分开分页：通知指向已加载窗口之外的 PR 时，标题显示「较早的数据 PR」加短标识；点开时按标识把它读进团队页
+ * （{@link CollaborationController.loadPr}，不放大 PR 窗口），之后重绘显示它的真实标题与状态。读不到（已删除或无权访问）时照常打开。
  * @param open 打开通知对应的 PR（挂载方切到 PR 分区并选中它）。
  */
 export function notificationsView(
@@ -38,7 +40,12 @@ export function notificationsView(
     const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
     const title = element('span', '', 'flex flex-wrap items-center gap-2');
     title.append(
-      element('span', pr?.title ?? notice.prId, notice.read ? 'break-words' : 'break-words font-semibold', true),
+      element(
+        'span',
+        pr?.title ?? tx('较早的数据 PR {v0}', { v0: shortId(notice.prId) }),
+        notice.read ? 'break-words' : 'break-words font-semibold',
+        true
+      ),
       ...(pr ? [badge(prStatus[pr.status].label, prStatus[pr.status].tone)] : [])
     );
     const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
@@ -59,6 +66,7 @@ export function notificationsView(
       () =>
         void perform(async () => {
           await controller.run({ type: 'read_notice', id: notice.id });
+          await controller.loadPr(notice.prId);
           open(notice);
         })
     );

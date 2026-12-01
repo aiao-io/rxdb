@@ -94,9 +94,10 @@ export async function signInAnonymousUser(session: Pick<DemoSessionControl, 'sig
  *
  * @param session - 会话层：登录经它确认身份之后才算完成
  * @param account - 预置账号
- * @param onSignedUp - 注册成功、会话层确认身份之后调用（加入默认租户）；之后再登录不再调用，
+ * @param onSignedUp - 注册拿到会话之后、交给会话层确认身份之前调用（加入默认租户）。不等确认：确认失败
+ *   （连不上 Auth 等）之后重试登录走的是已有账号，不会再注册，加入就再也补不上。之后再登录不再调用，
  *   演示过程中退出的租户不会因为重新登录又加回来
- * @throws 登录失败但不是凭据错误时原样抛出；注册后拿不到会话（部署要求邮箱确认）时报错
+ * @throws 登录失败但不是凭据错误时原样抛出；注册后拿不到会话（部署要求邮箱确认）时报错；加入默认租户失败时原样抛出
  */
 export async function signInDemoAccount(
   session: Pick<DemoSessionControl, 'signIn'>,
@@ -104,7 +105,6 @@ export async function signInDemoAccount(
   onSignedUp: () => Promise<void>
 ): Promise<void> {
   const credentials = { email: account.email, password: account.password };
-  let signedUp = false;
   await session.signIn(async auth => {
     const signedIn = await auth.signInWithPassword(credentials);
     if (!signedIn.error || signedIn.error.code !== 'invalid_credentials') return signedIn;
@@ -115,8 +115,7 @@ export async function signInDemoAccount(
         `${account.email} 注册后没有拿到会话：Supabase 项目开启了邮箱确认，演示账号需要关闭它（或开启自动确认）`
       );
     }
-    signedUp = true;
+    await onSignedUp();
     return created;
   });
-  if (signedUp) await onSignedUp();
 }

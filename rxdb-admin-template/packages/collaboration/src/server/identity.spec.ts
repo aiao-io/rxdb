@@ -241,8 +241,47 @@ describe('非对称签名密钥（JWKS）的本地验签', () => {
   it('取 JWKS 失败按服务暂不可用处理，不放行也不改用别的校验方式', async () => {
     const fetch = vi.fn(async () => new Response('unavailable', { status: 503 }));
     const identities = createIdentities({ rules, auth: noAuth, now: () => now, fetch });
-    await expect(identities.verify(signedBy(es256(ec.privateKey), { alg: 'ES256', kid: 'ec-1' }))).rejects.toThrow();
+    expect(await codeOf(() => identities.verify(signedBy(es256(ec.privateKey), { alg: 'ES256', kid: 'ec-1' })))).toBe(
+      'unavailable'
+    );
     expect(noAuth.getUser).not.toHaveBeenCalled();
+  });
+  it('JWKS 端点接受连接却不应答时按时限中止，按服务暂不可用处理', async () => {
+    let signal: AbortSignal | null | undefined;
+    const hanging = vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          signal = init?.signal;
+          signal?.addEventListener('abort', () => reject(signal?.reason));
+        })
+    );
+    const identities = createIdentities({ rules, auth: noAuth, now: () => now, fetch: hanging, timeoutMs: 20 });
+    expect(await codeOf(() => identities.verify(signedBy(es256(ec.privateKey), { alg: 'ES256', kid: 'ec-1' })))).toBe(
+      'unavailable'
+    );
+    expect(signal?.aborted).toBe(true);
+  });
+  it('JWKS 返回 2xx 但不是 JSON（网关错误页）时按服务暂不可用处理；失败后冷却期内不反复重取，冷却后恢复', async () => {
+    let clock = now;
+    let published: () => Response = () => new Response('<html>bad gateway</html>', { status: 200 });
+    const fetch = vi.fn(async () => published());
+    const identities = createIdentities({ rules, auth: noAuth, now: () => clock, fetch });
+    const verify = () => identities.verify(signedBy(es256(ec.privateKey), { alg: 'ES256', kid: 'ec-1' }));
+    expect(await codeOf(verify)).toBe('unavailable');
+    // 冷启动期间 JWKS 坏掉：伪造或真实的 kid 都不能让每个请求都去取一次
+    for (let i = 0; i < 3; i++) expect(await codeOf(verify)).toBe('unavailable');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    published = () => new Response(JSON.stringify({ keys: [jwk(ec.publicKey, 'ec-1', 'ES256')] }));
+    clock += 5_000;
+    await expect(verify()).resolves.toMatchObject({ id: user });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it('JWKS 里有不可导入的公钥时按服务暂不可用处理，不按内部错误返回', async () => {
+    const broken = { kty: 'EC', crv: 'P-256', kid: 'ec-1', alg: 'ES256', use: 'sig', x: 'not-a-point', y: 'AA' };
+    const identities = createIdentities({ rules, auth: noAuth, now: () => now, fetch: jwks([broken]) });
+    expect(await codeOf(() => identities.verify(signedBy(es256(ec.privateKey), { alg: 'ES256', kid: 'ec-1' })))).toBe(
+      'unavailable'
+    );
   });
 });
 

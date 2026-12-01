@@ -16,7 +16,7 @@ import {
   type StoredCandidate,
   type Workspace
 } from '../model.js';
-import { canonical, mergeRecords, rowAt } from '../records.js';
+import { canonical, maxChanges, mergeRecords, rowAt } from '../records.js';
 import { assertRecordsFit, namespaceOf, recordKeys, systemFieldOf } from '../schema.js';
 import { authorize, expected, managePr, openPr, prFor, taskFor } from './access.js';
 import { preloaded, type Facts, type MergeInputs, type Plan, type Reopen, type Run } from './plan.js';
@@ -49,7 +49,7 @@ export function reviewRevision(state: Workspace, prId: string, reviewerId: strin
 }
 /** 仍然生效的要求修改，规则见 `approval.ts`。 */
 export function blockers(state: Workspace, prId: string): Review[] {
-  return activeBlockers(state.reviews, prId);
+  return activeBlockers(state.members, state.reviews, prId);
 }
 /** 当前候选在各审批阶段的进度，规则见 `approval.ts`。 */
 export function progress(state: Workspace, pr: PullRequest, candidate: StoredCandidate): StageProgress[] {
@@ -184,6 +184,10 @@ function makeCandidate(
     systemFieldOf(state.schema)
   );
   const checks = resultChecks(state.schema, inputs, merged.records, run.checks);
+  // 只存最终结果相对目标版本 T 的字段级变更；整份记录在读取时由 T 加变更推导。
+  // 合并提交的单元就是这些变更，与客户端上传的提交同受单个提交的变更数上限，超限的合并提交别的设备无法按同一规则导入
+  const changes = diffRecords(inputs.target, merged.records, namespaceOf(state.schema));
+  demand(changes.length <= maxChanges, 'limit', '单个提交最多包含 10000 项变更');
   const id = env.id();
   state.candidates[id] = {
     id,
@@ -198,8 +202,7 @@ function makeCandidate(
     checks,
     actorId: user.id,
     at: env.now,
-    // 只存最终结果相对目标版本 T 的字段级变更；整份记录在读取时由 T 加变更推导
-    changes: diffRecords(inputs.target, merged.records, namespaceOf(state.schema))
+    changes
   };
   const touched = new Set(inputs.touched);
   // 锚定的记录没改动时，新结果里的取值就是 T 的（已按需预读）
@@ -311,6 +314,8 @@ function mergeGuards(state: Workspace, user: Identity, command: Extract<Command,
   );
   return { pr, candidate };
 }
+/** 合并提交的消息：`Merge <PR 标题>`。PR 标题的长度上限据此让出前缀，生成的消息因此不超过提交消息的上限（见 `input.ts`）。 */
+export const mergeMessage = (title: string) => `Merge ${title}`;
 /**
  * 服务端合成的合并提交（平台交换记录）：种类 `merge`，第一父是共享头、第二父是任务头（两者总是不同：建 PR 与生成候选
  * 都要求任务头不是它的共同起点，任务头因此是任务提交，不会是共享分支上的提交）；作者是合并人，消息 `Merge <PR 标题>`。
@@ -332,7 +337,7 @@ function mergeCommit(
     commitId: head,
     parentIds: [state.head, candidate.source],
     kind: 'merge',
-    message: `Merge ${pr.title}`,
+    message: mergeMessage(pr.title),
     authorId: user.id,
     createdAt: new Date(env.now).toISOString(),
     units: candidate.changes.map(change => ({

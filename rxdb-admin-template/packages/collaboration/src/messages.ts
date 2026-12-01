@@ -369,6 +369,8 @@ export const collaborationEnglish: Record<string, string> = {
   从此版本创建恢复草稿: 'Create restore draft from this version',
   '恢复 {v0}': 'Restore {v0}',
   '通知（{v0} 条未读）': 'Notifications ({v0} unread)',
+  '较早的数据 PR {v0}': 'Earlier data PR {v0}',
+  '已移出的成员 {v0}': 'Removed member {v0}',
   '{v0} · {v1}': '{v0} · {v1}',
   已读: 'Read',
   未读: 'Unread',
@@ -516,6 +518,8 @@ export const collaborationEnglish: Record<string, string> = {
   继续使用匿名本机工作台: 'Continue with the anonymous local workspace',
   '正在连接认证服务…': 'Connecting to the sign-in service…',
   '离线时无法登录，联网后再试': 'You cannot sign in while offline. Try again once connected',
+  暂时连不上认证服务: 'The sign-in service cannot be reached right now',
+  重试: 'Retry',
   '上次请求还没有得到确认：可以按原请求确认结果或重试':
     'Your last request has not been confirmed yet. Confirm its result or retry the original request',
   '订阅的 PR 有新动态、或有人在讨论里提及你时收到通知':

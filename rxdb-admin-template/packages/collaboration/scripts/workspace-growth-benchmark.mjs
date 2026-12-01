@@ -74,7 +74,7 @@ const seed = {
 };
 /** 读取用的工作区与团队页窗口（与浏览器的默认窗口一致）。 */
 const workspace = { teamId: seed.teamId, appId: seed.appId, name: seed.name };
-const teamWindow = { prs: 50, tasks: 50, notices: 50, taskIds: [] };
+const teamWindow = { prs: 50, tasks: 50, notices: 50, taskIds: [], prIds: [] };
 
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 const command = data => ({ operationId: randomUUID(), ...data });
@@ -225,7 +225,8 @@ async function measureBulk(context) {
   };
 }
 
-async function startDatabase() {
+/** 起数据库容器并装好迁移。容器与连接池一建好就登记进 cleanups：后续步骤（装 Realtime、迁移）失败时也能清理，不泄漏容器。 */
+async function startDatabase(cleanups) {
   const container = `admin-collaboration-bench-${randomUUID()}`;
   const password = randomUUID();
   await run('docker', [
@@ -240,6 +241,7 @@ async function startDatabase() {
     '127.0.0.1::5432',
     image
   ]);
+  cleanups.unshift(() => run('docker', ['stop', container]));
   const { stdout } = await run('docker', ['port', container, '5432']);
   const port = Number(stdout.trim().split(':').at(-1));
   const pool = new pg.Pool({
@@ -250,11 +252,15 @@ async function startDatabase() {
     database: 'postgres',
     max: readers + 2
   });
-  for (let attempt = 0; attempt < 90; attempt++) {
+  // 后端断开空闲连接时池会发出 'error'：没有监听就成了未捕获异常，整个基准进程连同已测的结果一起崩掉
+  pool.on('error', error => console.error(`Idle database connection closed: ${error.message}`));
+  cleanups.unshift(() => pool.end());
+  for (let attempt = 1; ; attempt++) {
     try {
       await pool.query('SELECT 1');
       break;
-    } catch {
+    } catch (error) {
+      if (attempt === 90) throw new Error('数据库 45 秒内未就绪', { cause: error });
       await new Promise(resolve => setTimeout(resolve, 500));
     }
   }
@@ -267,7 +273,7 @@ async function startDatabase() {
     await superuser.end();
   }
   await applyMigrations(pool);
-  return { container, pool };
+  return pool;
 }
 
 async function timed(work) {
@@ -520,8 +526,9 @@ async function inviteReviewer(repository) {
 }
 
 async function main() {
-  const { container, pool } = await startDatabase();
+  const cleanups = [];
   try {
+    const pool = await startDatabase(cleanups);
     const repository = new CollaborationRepository(pool);
     const reader = new CollaborationReader(() => pgReadSource(pool, admin.id));
     await repository.initialize(seed);
@@ -605,8 +612,7 @@ async function main() {
     };
     if (process.env['BENCH_OUT']) await writeFile(process.env['BENCH_OUT'], `${JSON.stringify(report, null, 2)}\n`);
   } finally {
-    await pool.end();
-    await run('docker', ['stop', container]);
+    for (const cleanup of cleanups) await cleanup();
   }
 }
 

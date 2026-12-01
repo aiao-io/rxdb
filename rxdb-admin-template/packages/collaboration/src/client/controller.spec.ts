@@ -16,6 +16,7 @@ import {
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
 import { CollaborationController } from './controller.js';
+import { importLimit } from './import-anonymous.js';
 import { TaskLedger, type Context } from './task-ledger.js';
 import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
@@ -89,6 +90,7 @@ async function setup() {
   return { controller, storage, ledger, space, exchange, databases, database: databases.of() };
 }
 afterEach(() => {
+  vi.useRealTimers();
   controllers.splice(0).forEach(c => c.dispose());
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
@@ -225,6 +227,12 @@ describe('session verification and access recovery', () => {
     await controller.logout();
     expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(localStorage.getItem('admin-collaboration-session:/test:identity')).toBeNull();
+  });
+  it('退出时清掉上一个账号留下的提示：未登录面板也渲染提示条，不能把退出前的成功提示带过去', async () => {
+    const { controller } = await initialized();
+    controller.notify('已复制到任务工作树，尚未提交或同步', 'success');
+    await controller.logout();
+    expect(controller.message).toBe('');
   });
   it('keeps token refresh enabled after an offline cold start and refreshes on reconnect', async () => {
     vi.mocked(createClient).mockClear();
@@ -1769,7 +1777,14 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     team.mockRejectedValue(new CollaborationError('unavailable', '读取团队数据失败，请稍后重试'));
     const send = vi.spyOn(controller.api, 'command');
     database.edit();
-    await controller.sync().catch(error => controller.failure(error));
+    // 团队页读取按退避有限重试（500 + 1000 + 2000 毫秒）：假时钟一次走完，用例不真的等 3.5 秒
+    const reads = team.mock.calls.length;
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    const failed = controller.sync().catch(error => controller.failure(error));
+    await vi.advanceTimersByTimeAsync(3500);
+    await failed;
+    vi.useRealTimers();
+    expect(team).toHaveBeenCalledTimes(reads + 4);
     expect(controller.message).toBe('读取团队数据失败，请稍后重试');
     expect(controller.user?.id).toBe('alice');
     expect(controller.task).toMatchObject({ saved: 0, unpushed: 1 });
@@ -1947,5 +1962,191 @@ describe('团队库的授权快照随成员变化重读，界面判定读它（A
     expect(controller.permits('edit')).toBe(false);
     await controller.tasks.detach();
     expect(controller.permits('edit')).toBe(true);
+  });
+});
+
+describe('团队页窗口：「加载更早的…」每次多读一窗（ADMIN-US-219）', () => {
+  it('PR、本人任务与通知的窗口各自放大，重读带上新窗口，团队页带回更多内容；切换团队后回到一窗', async () => {
+    const { controller, team } = await joined();
+    const windowOf = () => team.mock.calls.at(-1)![2];
+    team.mockResolvedValue(teamPageOf({ ...controller.snapshot!, prs: [openPr('older'), openPr('newer')] }));
+    await controller.loadEarlierPrs();
+    expect(windowOf()).toMatchObject({ prs: 100, tasks: 50, notices: 50 });
+    expect(controller.snapshot!.prs.map(pr => pr.id)).toEqual(['older', 'newer']);
+    await controller.loadEarlierTasks();
+    expect(windowOf()).toMatchObject({ prs: 100, tasks: 100, notices: 50 });
+    await controller.loadEarlierNotices();
+    expect(windowOf()).toMatchObject({ prs: 100, tasks: 100, notices: 100 });
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(windowOf()).toMatchObject({ prs: 50, tasks: 50, notices: 50 });
+  });
+  it('放大窗口之后的重读不复用在途的旧窗口读取', async () => {
+    const { controller, team } = await joined();
+    const old = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
+    const wider = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
+    team.mockReturnValueOnce(old.promise).mockReturnValueOnce(wider.promise);
+    const refresh = controller.refresh();
+    await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(1));
+    const earlier = controller.loadEarlierPrs();
+    await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(2));
+    expect(team.mock.calls.map(call => call[2].prs)).toEqual([50, 100]);
+    old.resolve(teamPageOf(controller.snapshot!));
+    await refresh;
+    wider.resolve(teamPageOf({ ...controller.snapshot!, prs: [openPr('older')] }));
+    await earlier;
+    expect(controller.snapshot!.prs.map(pr => pr.id)).toEqual(['older']);
+  });
+});
+
+describe('评审回归：同步、回执、离线读取、通知修订号、撤权与导入上限', () => {
+  it('同步一开始就重绘（界面随即禁用同步按钮）；在途期间再点同步共享这一次，不另发请求', async () => {
+    const { controller, database, ledger } = await setup();
+    database.edit();
+    const gate = Promise.withResolvers<Record<string, unknown>>();
+    const send = vi.spyOn(controller.api, 'command').mockReturnValue(gate.promise);
+    const redraws: boolean[] = [];
+    controller.addEventListener('change', () => redraws.push(controller.syncing));
+    const first = controller.sync();
+    expect(redraws).toEqual([true]);
+    const second = controller.sync();
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    gate.resolve({ head: pendingUpload(ledger).head });
+    await Promise.all([first, second]);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(controller.syncing).toBe(false);
+    expect(controller.task).toMatchObject({ uploads: [], unpushed: 0 });
+  });
+  it('在途同步期间确认同步过期提交：确认不被丢弃，等在途那次落定后按确认再同步', async () => {
+    const { controller, database, ledger } = await setup();
+    database.edit('queued');
+    const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.sync()).rejects.toThrow('network');
+    ledger.write(aliceTask, current => ({
+      ...current!,
+      uploads: [{ ...current!.uploads[0], createdAt: Date.now() - 31 * 86_400_000 }]
+    }));
+    await controller.refreshTask();
+    expect(controller.uploadExpired()).toBe(true);
+    const team = vi.mocked(controller.reader.team);
+    const reads = team.mock.calls.length;
+    const gate = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
+    team.mockReturnValueOnce(gate.promise);
+    const plain = controller.sync();
+    await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(reads + 1));
+    send.mockResolvedValueOnce({ head: pendingUpload(ledger).head });
+    const confirmed = controller.sync(true);
+    gate.resolve(teamPageOf(controller.snapshot!));
+    await expect(plain).rejects.toMatchObject({ code: 'expired' });
+    await confirmed;
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(controller.task).toMatchObject({ uploads: [], unpushed: 0 });
+    expect(controller.syncing).toBe(false);
+  });
+  it('上传的回执显示已接受却没有结果时按「同步回执缺少版本」拒绝，不抛裸异常', async () => {
+    const { controller, database } = await setup();
+    database.edit();
+    vi.mocked(controller.reader.receipt).mockResolvedValue({ status: 'accepted' });
+    await expect(controller.sync()).rejects.toMatchObject({ code: 'invalid', message: '同步回执缺少版本' });
+  });
+  it('还没有团队页（离线打开本机任务）时讨论历史与其他读取入口一样直接没有，不发请求也不提示', async () => {
+    const { controller } = await setup();
+    const audit = vi.spyOn(controller.reader, 'audit');
+    controller.snapshot = null;
+    expect(controller.threadEvents('t1')).toBeUndefined();
+    await settle();
+    expect(audit).not.toHaveBeenCalled();
+    expect(controller.message).toBe('');
+  });
+  it('通知复用的在途团队页读取早于事件（读到的修订号落后于通知）时再读一次，旧内容不顶着新修订号', async () => {
+    const { controller, signal, revision, team } = await joined();
+    const stale = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
+    team
+      .mockReturnValueOnce(stale.promise)
+      .mockResolvedValueOnce(teamPageOf({ ...controller.snapshot!, revision: revision + 1, name: 'Renamed' }));
+    const refresh = controller.refresh();
+    signal({ revision: revision + 1, kinds: ['prs'] });
+    expect(team).toHaveBeenCalledTimes(1);
+    stale.resolve(teamPageOf(controller.snapshot!));
+    await refresh;
+    await vi.waitFor(() => expect(controller.snapshot!.name).toBe('Renamed'));
+    expect(controller.snapshot!.revision).toBe(revision + 1);
+    expect(team).toHaveBeenCalledTimes(2);
+  });
+  it('被撤权的成员重新加入之后重新显示在线；撤权之前读到的团队页不让他回来', async () => {
+    const { controller, presence, revoke, revision, team } = await joined();
+    const bob = { id: 'bob', email: 'bob@example.test', permissions: ['read' as const], generation: 1, active: true };
+    const members = [...controller.snapshot!.members, bob];
+    controller.snapshot = { ...controller.snapshot!, members };
+    presence({
+      s1: [{ userId: 'alice', prId: null, recordId: null }],
+      s2: [{ userId: 'bob', prId: null, recordId: null }]
+    });
+    revoke(['bob']);
+    const online = () => controller.snapshot!.presence.map(item => item.userId);
+    expect(online()).toEqual(['alice']);
+    team.mockResolvedValueOnce(teamPageOf({ ...controller.snapshot!, members }));
+    await controller.refresh();
+    expect(online()).toEqual(['alice']);
+    team.mockResolvedValueOnce(teamPageOf({ ...controller.snapshot!, revision: revision + 2, members }));
+    await controller.refresh();
+    expect(online()).toEqual(['alice', 'bob']);
+  });
+  it('导入超过单个提交上限的记录时在新建任务之前拒绝：绕过预览弹层也不留下同步不上去的工作树', async () => {
+    const { controller, space } = await setup();
+    const send = live(controller, space);
+    const many: Records = Object.fromEntries(
+      Array.from({ length: importLimit + 1 }, (_, index) => [
+        `r${index}`,
+        { entity: 'AssetCategory', fields: { name: `分类 ${index}` } }
+      ])
+    );
+    await expect(controller.importRecords('导入', many, assetSchema)).rejects.toMatchObject({ code: 'limit' });
+    expect(send).not.toHaveBeenCalled();
+    expect(controller.task?.context.taskId).toBe('task');
+  });
+});
+
+describe('按标识读进 PR 窗口之外的 PR（通知指向较早的 PR）', () => {
+  it('不在窗口里时带上它的标识重读团队页，PR 窗口不放大；之后的重读一直带着它，已在团队页里不再读，切换团队后不再带', async () => {
+    const { controller, team } = await joined();
+    const windowOf = () => team.mock.calls.at(-1)![2];
+    team.mockImplementation(async (_workspace, _user, window) =>
+      teamPageOf({ ...controller.snapshot!, prs: window.prIds.includes('old') ? [openPr('old')] : [] })
+    );
+    await controller.loadPr('old');
+    expect(windowOf()).toMatchObject({ prs: 50, tasks: 50, notices: 50, prIds: ['old'] });
+    expect(controller.snapshot!.prs.map(pr => pr.id)).toEqual(['old']);
+    await controller.refresh();
+    expect(windowOf().prIds).toEqual(['old']);
+    const reads = team.mock.calls.length;
+    await controller.loadPr('old');
+    expect(team).toHaveBeenCalledTimes(reads);
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(windowOf().prIds).toEqual([]);
+    expect(controller.snapshot!.prs).toEqual([]);
+  });
+  it('读不到的 PR（已删除或无权访问）照常结束，之后的重读不再带它', async () => {
+    const { controller, team } = await joined();
+    await controller.loadPr('gone');
+    expect(team.mock.calls.at(-1)![2].prIds).toEqual(['gone']);
+    expect(controller.snapshot!.prs).toEqual([]);
+    await controller.refresh();
+    expect(team.mock.calls.at(-1)![2].prIds).toEqual([]);
+  });
+  it('多带一个 PR 的重读不复用在途的、没带它的团队页读取', async () => {
+    const { controller, team } = await joined();
+    const old = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
+    const pinned = Promise.withResolvers<ReturnType<typeof teamPageOf>>();
+    team.mockReturnValueOnce(old.promise).mockReturnValueOnce(pinned.promise);
+    const refresh = controller.refresh();
+    await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(1));
+    const loading = controller.loadPr('old');
+    await vi.waitFor(() => expect(team).toHaveBeenCalledTimes(2));
+    expect(team.mock.calls.map(call => call[2].prIds)).toEqual([[], ['old']]);
+    old.resolve(teamPageOf(controller.snapshot!));
+    await refresh;
+    pinned.resolve(teamPageOf({ ...controller.snapshot!, prs: [openPr('old')] }));
+    await loading;
+    expect(controller.snapshot!.prs.map(pr => pr.id)).toEqual(['old']);
   });
 });

@@ -123,7 +123,7 @@ function acceptUpload(body: { readonly commits: readonly unknown[] }) {
   `computeChangeUnitFingerprint(unit)`、`computeCommitContentFingerprint(input)`；
 - 批次形状：`checkCommitExchangeBatch(commits)`，交出第一处毛病 `{ problem, commitId }`，合格时为 `undefined`；只判形状，指纹要自己复算核对；
 - JSON：`parseCommitExchangeRecord(json)` / `serializeCommitExchangeRecord(record)`，`createdAt` 在 JSON 里是 `toISOString()` 的串。
-  解析严格：缺字段、多字段、类型或取值不对、`createdAt` 换了写法、补丁里有 JSON 表示不了的值，都抛 `CommitExchangeJsonError`（`problem` / `path` / `commitId`），不修正；
+  解析严格：缺字段、多字段、类型或取值不对、`createdAt` 换了写法、补丁里有 JSON 表示不了的值（含嵌套超过 1000 层），都抛 `CommitExchangeJsonError`（`problem` / `path` / `commitId`），不修正；
 - 类型：`CommitExchangeRecord`、`CommitExchangeRecordJson`、`CommitChangeUnitContent` 等交换格式的全部类型。
 
 完整说明（严格解析的理由、合成合并提交的写法）见文档站插件页「导入与导出远端提交」的「服务端：`./exchange` 子路径」。

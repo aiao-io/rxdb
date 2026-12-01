@@ -24,7 +24,7 @@
  * `switchBranch`，#11 是屏障在那次切换的 `prepare` 里落投影的 `mergeChanges`；漏掉任何一行，
  * 那一半物化面就会被挂载点按 `crud` 或拒绝处理。
  *
- * **`writePrimitive` 一列里 `mergeChanges` 的 11 行全是 `executor.`，没有 `adapter.`。** 声明的作用域
+ * **`writePrimitive` 一列里 `mergeChanges` 的 13 行全是 `executor.`，没有 `adapter.`。** 声明的作用域
  * 每次只存一条，而 `mergeChanges` 的取用发生在排队拿到事务之后，绑适配器实例就留下一个并发覆盖
  * 窗口（见 {@link declareTrustedWrite} 所在文件的头注）。这一列因此也是一条不变量，不只是说明。
  *

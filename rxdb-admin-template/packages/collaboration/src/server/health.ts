@@ -34,6 +34,11 @@ export interface HealthOptions {
   probes: { database: HealthProbe; auth: HealthProbe };
   /** 每个探针的时限，默认 3000 毫秒。 */
   timeoutMs?: number;
+  /**
+   * 一次探测结果的复用时长（毫秒），默认 1000，从探测结束算起：探测进行中与结束后这段时间里的请求共用同一份报告。
+   * `/health` 不要求令牌（部署探针直接访问），复用使它无论被调用多频繁，每个进程同时最多只有一次探测占用连接池与出站 Auth 请求。
+   */
+  reuseMs?: number;
   /** 取当前毫秒数，测试注入。 */
   now?: () => number;
 }
@@ -82,11 +87,15 @@ async function measure(probe: HealthProbe, timeoutMs: number, now: () => number)
   }
 }
 
-/** 建出健康检查：每次调用并行探测数据库与 Auth，返回 {@link HealthReport}。 */
+/**
+ * 建出健康检查：并行探测数据库与 Auth，返回 {@link HealthReport}。探测进行中与结束后 `reuseMs` 内的调用共用同一份报告
+ * （见 {@link HealthOptions.reuseMs}）；探针从不抛错（失败都折算成报告），共用的 Promise 因此总能结算。
+ */
 export function healthCheck(options: HealthOptions): () => Promise<HealthReport> {
   const timeoutMs = options.timeoutMs ?? 3000;
+  const reuseMs = options.reuseMs ?? 1000;
   const now = options.now ?? (() => Date.now());
-  return async () => {
+  const probe = async (): Promise<HealthReport> => {
     const [database, auth] = await Promise.all([
       measure(options.probes.database, timeoutMs, now),
       measure(options.probes.auth, timeoutMs, now)
@@ -98,15 +107,38 @@ export function healthCheck(options: HealthOptions): () => Promise<HealthReport>
       checks: { database, auth }
     };
   };
+  let latest: { report: Promise<HealthReport>; until: number } | undefined;
+  return () => {
+    if (latest && now() < latest.until) return latest.report;
+    const current = { report: probe(), until: Number.POSITIVE_INFINITY };
+    void current.report.then(() => {
+      current.until = now() + reuseMs;
+    });
+    latest = current;
+    return current.report;
+  };
 }
 
 /**
- * 数据库探针：以命令入口自己的连接池（协作专用角色，生产经 Supavisor）读一行治理表，连通、认证与授权都在其中——
- * 迁移把授权弄坏、口令不对或连接池不可达，都会在这里显出来。
+ * 数据库探针的时限。pg 的查询不接受 AbortSignal，超时后探测仍会占着连接，所以探测自己有界：
+ * 服务端语句时限只作用于这次探测（与查询同一条多语句消息，在其隐式事务里 `SET LOCAL`，结束即失效），数据库挂起或等锁时由数据库取消语句；
+ * 客户端等应答的上限覆盖连接黑洞（数据库收不到取消也回不了话），到时 pg 以错误结束查询，连接池随之销毁这条连接、归还槽位。
  */
-export function databaseProbe(pool: { query(sql: string): Promise<unknown> }): HealthProbe {
+const databaseProbeLimits = { statementTimeoutMs: 3000, readTimeoutMs: 4000 };
+
+/**
+ * 数据库探针：以命令入口自己的连接池（协作专用角色，生产经 Supavisor）读一行治理表，连通、认证与授权都在其中——
+ * 迁移把授权弄坏、口令不对或连接池不可达，都会在这里显出来。探测的工作本身有界（{@link databaseProbeLimits}），
+ * 不因健康检查先超时返回而长期占用命令共用的连接池。
+ */
+export function databaseProbe(pool: {
+  query(config: { text: string; query_timeout: number }): Promise<unknown>;
+}): HealthProbe {
   return async () => {
-    await pool.query('SELECT team_id FROM admin_private.workspaces LIMIT 1');
+    await pool.query({
+      text: `SET LOCAL statement_timeout = ${databaseProbeLimits.statementTimeoutMs}; SELECT team_id FROM admin_private.workspaces LIMIT 1`,
+      query_timeout: databaseProbeLimits.readTimeoutMs
+    });
   };
 }
 

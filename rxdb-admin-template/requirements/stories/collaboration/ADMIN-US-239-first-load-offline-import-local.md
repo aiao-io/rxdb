@@ -5,9 +5,10 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, space, offline, import, collaboration]
-dependsOn: [ADMIN-US-204, ADMIN-US-229, ADMIN-US-230, ADMIN-US-238, ADMIN-US-249, ADMIN-US-250]
+dependsOn:
+  [ADMIN-US-204, ADMIN-US-229, ADMIN-US-230, ADMIN-US-238, ADMIN-US-249, ADMIN-US-250, ADMIN-US-225, ADMIN-US-237]
 capabilities: [rxdb:US-319, rxdb:US-306]
 ---
 
@@ -115,7 +116,7 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 - 实体页本身不依赖数据模式清单：列表与表单的标签来自应用代码里的实体元数据。离线缺的是资源与清单两样。
 - 资源：载入完成后，依次触发空间子树各懒加载路由的 `import()`（不渲染），再调用 `prepareOfflineShell()` 把它们交给离线外壳；全部缓存完成后空间布局的 `data-offline-ready` 才为 true，界面据此提示「此空间已可离线使用」；缓存失败时提示写明离线时可能打不开没访问过的页面，不影响在线使用。三端各自列出自己的懒加载路由，清单来自 ADMIN-US-237 的路由清单。
 - 就绪标记按应用版本记：离线外壳是网络优先、按请求缓存，发布新版本后带哈希的分包换了文件名，没访问过的新分包不在缓存里。所以就绪标记记下预取时的应用版本（构建时注入的版本标识），每次在线进入空间时比对：版本不同则重新预取，完成之前 `data-offline-ready` 为 false、不提示可离线使用；离线外壳的资源缓存按应用版本分代，新一代预取完成后删去上一代，缓存不随发布无限增长（AC#12）；本机数据路由的资源随之在下一次在线打开时重新缓存（ADMIN-US-237 的离线外壳）。
-- `prepareOfflineShell()` 交给离线外壳的是 `performance.getEntriesByType('resource')` 的条目。浏览器的资源计时缓冲默认只留 250 条，满了之后的请求不再记录，懒加载分包与 sqlite-wasm 资源可能因此漏缓存；`collaboration-sw.js` 也不缓存带查询参数的资源。实现时调大缓冲（`performance.setResourceTimingBufferSize()`）或改为显式列出要缓存的地址，AC#4 的「联网时没打开过的页面」用例覆盖这一点。
+- `prepareOfflineShell()` 交给离线外壳的是 `performance.getEntriesByType('resource')` 的条目。浏览器的资源计时缓冲默认只留 250 条，满了之后的请求不再记录，懒加载分包与 sqlite-wasm 资源可能因此漏缓存；`collaboration-sw.js` 也不缓存带查询参数的资源。实现时调大缓冲（`performance.setResourceTimingBufferSize()`）或改为显式列出要缓存的地址，AC#4 的「联网时没打开过的页面」用例覆盖这一点。首版 `collaboration-sw.js` 的缓存名固定、激活时不清理，按请求缓存的带哈希资源随每次发布累积、不淘汰；在显式列出地址或调大缓冲之前，不能按页面交来的资源列表删缓存，列表被缓冲截断时会误删已缓存的懒加载分包，所以清理只按上文的应用版本分代做。`cache.addAll()` 任一地址失败即整批失败，Service Worker 如实回 `ok: false`，按上文「缓存失败时」的提示呈现。不分代之前，累积到站点存储配额后写缓存失败、离线可用的范围缩小（在线请求不受影响）。
 - 清单：数据模式清单随本机副本落盘（按版本号存，版本不可变），离线导入的预览与 [ADMIN-US-231](ADMIN-US-231-sync-center.md) 的字段标签都读它。落盘由本故事交付，ADMIN-US-231 以本故事为前置、只读它；AC#5 的离线冷启动那次验证预览里的字段标签读得到。
 - 依赖云端的页面（变更请求、历史与审计、通知、成员）在离线且没有已加载内容时显示一份统一的「需要联网」说明，不发请求。入口的离线停用原因归 [ADMIN-US-232](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)。
 - 授权沿用上次在线取到的快照（ADMIN-US-224 AC#4，保留）；会话按 C01 的矩阵判定（ADMIN-US-237）。
@@ -142,7 +143,7 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 
 - 进度页、预览对话框与分批进度是协作包里的一份原生 DOM（预览沿用 `importPreview()` 的 `modal()`）；入口按钮在 ADMIN-US-238 的实体页上下文区；预取懒加载路由的那几行各端原生。浏览器用例一份，放在 ADMIN-US-225 的三端外壳用例目录。
 - 标识登记进 ADMIN-US-227 的 testid 契约：进度页 `space-loading`（`data-state` 取 `running`、`paused`、`failed`，`data-loaded`、`data-total`），其上的 `space-loading-retry`；需要联网的说明 `space-online-required`；导入预览 `import-preview`，其中按实体的行 `import-preview-entity`（`data-entity`、`data-count`）、不导入的实体 `import-preview-skipped`、同标识记录 `import-preview-duplicate`（`data-choice` 取 `overwrite`、`skip` 或空）、对全部同标识记录的一次选择 `import-preview-choose-all`、完整性冲突 `import-preview-check`、分批说明 `import-preview-batches`、确认 `import-preview-confirm`；分批进度 `import-progress`（`data-batch`、`data-batches`、`data-imported`）。
-- AC#1～AC#3 需要一个主干版本多于两页的空间：由 ADMIN-US-225 的夹具服务直接造版本，不经界面逐个合并。AC#2 的断网用共享助手；关闭页面是在同一个浏览器上下文里关掉再重开。
+- AC#1～AC#3 需要一个主干版本多于两页的空间：本故事在 ADMIN-US-225 的夹具服务（`scripts/e2e-fixtures.mjs` 的 `fixtureService()`）上加一条造版本路由，在 225 的直接推送空间里经现有命令（`task`、`upload`、`pr`、`candidate`、`merge`，命令形态见 `src/model.ts`；ADMIN-US-261 交付后可换成直接推送命令）写出指定数量的主干版本，不经界面逐个合并，也不新增服务端命令与迁移。AC#2 的断网用共享助手；关闭页面是在同一个浏览器上下文里关掉再重开。
 - AC#6 需要一万条以上的本机记录：由用例直接写进本机数据库，不经界面录入。切批是纯函数，另有单测。中途写入失败在协作包对真实 RxDB 的单测里用桩让第 2 批的写入抛错；浏览器用例验证完整导入、续做、放弃与第二个标签页的遮罩。AC#11 的存储写不下同样用桩让某一页导入抛配额错误。AC#12 在同一个源地址上先后托管同一端的两次构建（第二次只改版本标识与一个实体页分包），用同一个浏览器上下文访问。第二个标签页在同一个浏览器上下文里打开，做法同 ADMIN-US-250 的双标签页用例；超限导入耗时最长，遮罩在这里能稳定观察到。
 
 **用例迁移**
@@ -167,6 +168,7 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 - `rxdb-admin-template/packages/collaboration/src/server/read-projections.integration.spec.ts` —— 剩余版本数的口径（含合并带进来的侧枝版本，与逐页下发的版本数之和一致）与非成员调用返回 NULL。
 - `rxdb-admin-template/packages/collaboration/src/client/team-exchange.integration.spec.ts` —— 载入中断后的续传。
 - `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts`、`rxdb-admin-template/packages/collaboration/e2e/date-import.spec.ts` —— 导入用例改断言。
+- `rxdb-admin-template/packages/collaboration/scripts/e2e-fixtures.mjs` —— 造主干版本的夹具路由（AC#1～AC#3 的前置）。
 
 ## References
 
@@ -180,7 +182,9 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 - 前置：[ADMIN-US-230 顶栏显式拉取](ADMIN-US-230-explicit-pull-visible.md)（↓N）
 - 前置：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（当前分支）
 - 前置：[ADMIN-US-250 本机一致性保护](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段、清撤销栈）
-- 相关：[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（首次载入的触发、空间级本机记录、离线外壳）、[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)（清单落盘、放弃修改）、[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（主干位置上的修改）、[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（导入入口改查功能权限表）
+- 前置：[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（首次载入的触发、空间级本机记录、离线外壳）
+- 前置：[ADMIN-US-225 三端全栈验收基座、角色预置账号与冲突基线用例](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)（夹具服务与直接推送空间，本故事在其上加造版本路由）
+- 相关：[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)（清单落盘、放弃修改）、[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（主干位置上的修改）、[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（导入入口改查功能权限表）
 - 边界相邻：[ADMIN-US-252 离线开工](ADMIN-US-252-offline-start.md)、[ADMIN-US-248 空间规模、配额与保留](ADMIN-US-248-space-scale-quota-retention.md)、[ADMIN-US-236 本机副本自检与修复](ADMIN-US-236-local-copy-self-check-repair.md)、[ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](ADMIN-US-234-device-only-content-protection.md)、[ADMIN-US-240 首次使用引导与空态](ADMIN-US-240-first-use-guidance-empty-states.md)、[ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)
 - 相关旧故事：[ADMIN-US-222 本机库按账号隔离](ADMIN-US-222-identity-bound-local-databases.md)、[ADMIN-US-210 数据差异展示与合并前检查](ADMIN-US-210-diff-checks.md)、[ADMIN-US-217 协作服务生产部署与运维闭环](ADMIN-US-217-production-deployment-operations.md)
 - 平台能力：[US-319 导入远端提交：保留提交身份并快进分支头](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)

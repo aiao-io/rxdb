@@ -137,6 +137,12 @@ export class MemoryTeamDatabase implements TeamDatabase {
     if (branchId !== this.active) this.branches.get(branchId)!.activation++;
     this.active = branchId;
   }
+  /** 像真实库一样拒绝删除 `main` 与当前分支。 */
+  async removeBranch(branchId: string) {
+    if (branchId === 'main' || branchId === this.active) throw new Error(`Cannot remove branch '${branchId}'`);
+    if (!this.branches.delete(branchId)) throw new Error(`Branch '${branchId}' not found`);
+    this.log.push(`remove:${branchId}`);
+  }
   async writeRecords(records: Records, order: readonly string[]) {
     this.writes.push({ records: structuredClone(records), order: [...order] });
     for (const id of Object.keys(records)) this.edit(id);

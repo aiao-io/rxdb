@@ -143,17 +143,20 @@ export class TeamTasks {
   /**
    * 联网验证之后打开任务：本机没有这个任务的分支时，先镜像共享分支、从任务的共同起点建分支并切过去，再导入任务在服务端已有的提交
    * （提交 ID、父链、作者与服务端一致，ADMIN-US-206 AC#2）；已有分支时只切过去，内容原样保留（远端有新版本时由用户拉取）。
-   * 之后解锁任务、记下验证时间。
+   * 之后解锁任务、记下验证时间。新建的分支没用上（下发失败、期间退出或切换）时切回共享分支并删掉它，不留孤儿分支。
    */
   prepare(context: Context, task: RemoteTask, download: ExchangeDownload): Promise<TaskView> {
     demand(context.userId === this.userId, 'locked', '账号不匹配');
     const epoch = this.generation;
+    const current = (): void => {
+      demand(epoch === this.generation && context.userId === this.userId, 'cancelled', '上下文已切换');
+    };
     return this.exclusive(async () => {
       const database = await this.attach(scopeOf(context));
       const existing = this.ledger.read(context);
-      const entry = existing ?? (await this.createTaskBranch(database, context, task, download));
+      const entry = existing ?? (await this.createTaskBranch(database, context, task, download, current));
       if (existing) await database.switchBranch(existing.branchId);
-      demand(epoch === this.generation && context.userId === this.userId, 'cancelled', '上下文已切换');
+      current();
       this.ledger.write(context, () => ({ ...entry, locked: false, verifiedAt: Date.now() }));
       this.unlocked.add(contextKey(context));
       return this.read(database, context);
@@ -175,20 +178,22 @@ export class TeamTasks {
   }
   /**
    * 把工作树的全部已保存改动形成一个普通提交（作者是当前用户，消息是任务名）；工作树干净时什么都不做。
-   * 期间若有别的写入让捕获位对不上，重读后重试，仍对不上就按草稿已被修改拒绝。
+   * 期间若有别的写入让捕获位对不上，重读后重试，仍对不上就按草稿已被修改拒绝。重试是同一次逻辑提交，带同一个 `operationId`
+   * （平台的幂等约定）。
    * @returns 新提交的 ID；没有改动时为 undefined。
    */
   commit(context: Context, message: string): Promise<string | undefined> {
     this.assert(context);
     return this.exclusive(async () => {
       const database = this.databaseOf(context);
+      const operationId = crypto.randomUUID();
       for (let attempt = 0; attempt < 3; attempt++) {
         const status = await this.branchStatus(database, context);
         if (status.entryCount === 0) return undefined;
         const result = await database.tree.commit(message, {
           ...credentials(status),
           authorId: context.userId,
-          operationId: crypto.randomUUID()
+          operationId
         });
         if (result.ok) return result.commitId;
       }
@@ -235,7 +240,8 @@ export class TeamTasks {
   }
   /**
    * 把本机任务快进到服务端的任务头：工作树必须干净、没有未确认或未同步的本机提交，除非这些提交已另存为新任务——
-   * 那时从远端头另起一条分支再导入（working-tree 不改写历史，原分支留作新任务的来源）。
+   * 那时从远端头另起一条分支再导入（working-tree 不改写历史，原分支留作新任务的来源）；导入失败时切回原分支并删掉新分支，
+   * 账本与库的当前分支保持一致。
    */
   fastForward(context: Context, download: ExchangeDownload): Promise<TaskView> {
     this.assert(context);
@@ -252,13 +258,11 @@ export class TeamTasks {
         'dirty',
         '本机有修改，请先保留或另存为新任务'
       );
-      let branchId = entry.branchId;
-      if (head !== entry.remoteHead) {
-        branchId = taskBranchId(context.taskId);
-        await this.branchAt(database, branchId, entry.remoteHead);
-        await database.switchBranch(branchId);
-      }
-      const remoteHead = await pull(database, download, { taskId: context.taskId }, entry.remoteHead);
+      const fresh = head !== entry.remoteHead;
+      const branchId = fresh ? taskBranchId(context.taskId) : entry.branchId;
+      const follow = () => pull(database, download, { taskId: context.taskId }, entry.remoteHead);
+      if (fresh) await this.branchAt(database, branchId, entry.remoteHead);
+      const remoteHead = fresh ? await onNewBranch(database, branchId, entry.branchId, follow) : await follow();
       this.ledger.write(context, current => ({
         ...current!,
         branchId,
@@ -363,19 +367,26 @@ export class TeamTasks {
     this.current = database;
     return database;
   }
-  /** 新设备（或第一次）打开任务：镜像共享分支、从共同起点建分支、切过去并导入任务的已有提交。 */
+  /**
+   * 新设备（或第一次）打开任务：镜像共享分支、从共同起点建分支、切过去并导入任务的已有提交。
+   * @param current 导入之后核对上下文没有切换（退出、换账号），切换了就抛出 `cancelled`，新分支随之删掉。
+   */
   private async createTaskBranch(
     database: TeamDatabase,
     context: Context,
     task: RemoteTask,
-    download: ExchangeDownload
+    download: ExchangeDownload,
+    current: () => void
   ): Promise<TaskEntry> {
     await database.switchBranch(sharedBranchId);
     await pull(database, download, { branch: 'shared' }, await headOf(database));
     const branchId = taskBranchId(task.id);
     await this.branchAt(database, branchId, task.base);
-    await database.switchBranch(branchId);
-    const remoteHead = await pull(database, download, { taskId: task.id }, task.base);
+    const remoteHead = await onNewBranch(database, branchId, sharedBranchId, async () => {
+      const head = await pull(database, download, { taskId: task.id }, task.base);
+      current();
+      return head;
+    });
     return {
       context,
       name: task.name,
@@ -472,6 +483,25 @@ const credentials = (status: TreeStatus) => ({
   expectedHeadRevision: status.headRevision,
   expectedWorkingTreeRevision: status.workingTreeRevision
 });
+/**
+ * 切到刚建好的分支上做 `work`：失败（含被取消）时切回 `previous` 并删掉这条分支再原样抛出——团队库里不留孤儿分支，
+ * 当前分支也仍是账本记着的那条。
+ */
+async function onNewBranch<T>(
+  database: TeamDatabase,
+  branchId: string,
+  previous: string,
+  work: () => Promise<T>
+): Promise<T> {
+  try {
+    await database.switchBranch(branchId);
+    return await work();
+  } catch (error) {
+    await database.switchBranch(previous);
+    await database.removeBranch(branchId);
+    throw error;
+  }
+}
 /** 当前分支的头提交（启用之后每条分支都有根节点，头不会为空）。 */
 async function headOf(database: TeamDatabase): Promise<string> {
   const { headCommitId } = await database.tree.listCommits({ limit: 1 });
@@ -485,6 +515,7 @@ function ownCommits(entries: readonly TreeLogEntry[], base: string): readonly Tr
 }
 /**
  * 逐页导入一条分支在服务端的提交，直到下发接口说没有更多：每一页原样交给 `importCommits()`，`more` 时把这一页的头加进已知提交。
+ * 说还有更多的页必须带来没见过的页尾提交；空页或重复的页说明下发接口违约，按响应格式不正确拒绝（`invalid`），不原地重读。
  * @param known 本机已有的提交（通常是当前头）。
  * @returns 服务端此刻的分支头（导入之后就是本机分支的头）。
  */
@@ -499,7 +530,9 @@ async function pull(
     const page = await download(branch, seen);
     if (page.commits.length) await importPage(database, page.commits);
     if (!page.more) return page.head;
-    seen.push(page.commits[page.commits.length - 1].commitId);
+    const last = page.commits.at(-1)?.commitId;
+    demand(last !== undefined && !seen.includes(last), 'invalid', '团队协作服务尚未配置或响应格式不正确');
+    seen.push(last);
   }
 }
 /** 导入一页提交；平台拒绝时按成因报错（工作树不干净时提示先处理本机修改，其余是本机与服务端的历史对不上）。 */

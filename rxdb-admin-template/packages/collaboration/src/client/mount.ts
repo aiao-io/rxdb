@@ -3,7 +3,7 @@ import { adminView } from './admin-view.js';
 import { canManage, pageHeader, viewTabs, type CollaborationView, type HeaderActions } from './chrome.js';
 import { CollaborationController, type WorkspaceEntry } from './controller.js';
 import type { Disclosures } from './disclosure.js';
-import { alert, button, element, emptyState } from './elements.js';
+import { alert, button, closeModals, element, emptyState } from './elements.js';
 import { FormDrafts } from './form-drafts.js';
 import { historyView } from './history-view.js';
 import { parseInvitationLink } from './invitation-link.js';
@@ -73,7 +73,7 @@ interface Regions {
  * 控制器拦下同步、切换与退出；会话失效引起的锁定拦不住，编辑界面随之卸载、输入丢弃，面板上说明这一点。
  * @param host 承载界面的容器元素；卸载时会清空其内容。
  * @param options 团队库工厂、编辑界面，以及接口前缀、翻译与匿名数据导入等可选项。
- * @returns 卸载函数：移除全部监听、卸载编辑界面、离开实时频道、释放控制器并清空容器。
+ * @returns 卸载函数：移除全部监听、卸载编辑界面、关闭还开着的对话框、离开实时频道、释放控制器并清空容器。
  */
 export function mountCollaboration(host: HTMLElement, options: CollaborationOptions): () => void {
   useTranslation(options.translate);
@@ -142,20 +142,26 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   };
   const disclosures: Disclosures = { isOpen: key => formDrafts.isOpen(key), reveal: render };
   const prs = new PullRequestView(controller, perform, render, disclosures);
-  /** 换团队或换上下文：清掉 PR 的选中状态，回到工作区。 */
-  const switchContext = (work: () => Promise<void>) =>
-    perform(async () => {
-      prs.selected = null;
-      prs.selectedRecord = null;
-      view = 'workspace';
-      await work();
-    });
-  const acceptInvitation = async (link: string) => {
-    const invite = parseInvitationLink(link);
+  /** 回到工作区并清掉 PR 的选中状态。 */
+  const leavePr = () => {
     prs.selected = null;
     prs.selectedRecord = null;
     view = 'workspace';
+  };
+  /** 通知要定位的讨论线程属于哪个 PR：离开这个 PR 的讨论就不再定位。 */
+  let focusPr: string | null = null;
+  /** 上一次重绘的账号 × 团队 × 应用：变了，PR 的选中状态就属于上一个上下文。 */
+  let renderedContext = '';
+  /** 换团队或换上下文（含重新进入同一个团队）：成功之后回到工作区；被拦下或失败时界面上下文不动。 */
+  const switchContext = (work: () => Promise<void>) =>
+    perform(async () => {
+      await work();
+      leavePr();
+    });
+  const acceptInvitation = async (link: string) => {
+    const invite = parseInvitationLink(link);
     await controller.acceptInvitation(invite.teamId, invite.appId, invite.id, invite.token);
+    leavePr();
     history.replaceState(null, '', location.pathname);
     controller.notify('邀请已接受', 'success');
   };
@@ -206,15 +212,44 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 团队库打开之后才懒加载的资源（sqlite-wasm 等）也交给离线外壳缓存，离线冷启动才能打开这个任务
     refreshOfflineShell();
   };
+  /** 焦点在编辑区之外的输入控件里：用户正在面板上打字，整块重绘会打断输入。 */
+  const typing = () => {
+    const active = document.activeElement;
+    return (
+      !!active && host.contains(active) && !editorHost.contains(active) && active.matches('input, select, textarea')
+    );
+  };
+  /** 打字期间收到变化、跳过了重绘：焦点离开输入控件之后补上，免得面板停在过期的画面上。 */
+  let stale = false;
+  /** 指针按着：这次失焦多半由点击引起，补的重绘等点击落定再做，免得换掉正被点击的按钮。 */
+  let pressing = false;
   const change = () => {
     syncEditor();
-    const active = document.activeElement;
-    const typing =
-      !!active && host.contains(active) && !editorHost.contains(active) && active.matches('input, select, textarea');
-    if (controller.user && !busy && typing) return;
+    if (controller.user && !busy && typing()) {
+      stale = true;
+      return;
+    }
     render();
   };
+  const catchUp = () => {
+    if (stale && !pressing && !typing()) render();
+  };
+  // 失焦时焦点还没落到下一个控件上：等这一轮事件处理完再看
+  const leaveInput = () => setTimeout(catchUp);
+  const press = () => {
+    pressing = true;
+  };
+  // pointerup 与随后的 click 在同一个任务里派发：下一个任务里点击已经落定
+  const release = () =>
+    setTimeout(() => {
+      pressing = false;
+      catchUp();
+    });
   controller.addEventListener('change', change);
+  host.addEventListener('focusout', leaveInput);
+  host.addEventListener('pointerdown', press);
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
   const connectivity = () => {
     controller.online = navigator.onLine;
     controller.changed();
@@ -238,7 +273,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   document.addEventListener('click', closeMenus);
   host.addEventListener('keydown', escapeMenus);
   function renderPage() {
+    stale = false;
     syncEditor();
+    const context = JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId]);
+    if (context !== renderedContext) {
+      renderedContext = context;
+      leavePr();
+    }
     if (view === 'members' && !canManage(controller)) view = 'workspace';
     // 在线状态经 Realtime Presence 上报当前查看的 PR 与记录（只在 PR 分区里），只在变化时发送，不调用命令接口
     controller.trackPresence(view === 'prs' ? prs.selected : null, view === 'prs' ? prs.selectedRecord : null);
@@ -271,10 +312,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     editorVisible = layout.editor;
     editorHost.setAttribute('aria-label', tx('编辑任务数据'));
     showEditor();
-    if (prs.focusThread) {
-      host.querySelector(`#thread-${CSS.escape(prs.focusThread)}`)?.scrollIntoView({ block: 'center' });
-      prs.focusThread = null;
-    }
+    if (prs.focusThread) focusThread(prs.focusThread);
     formDrafts.restore(
       JSON.stringify([
         controller.user?.id,
@@ -359,14 +397,26 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function openNotice(notice: Notice) {
     prs.show(notice.prId, notice.threadId ? 'discussion' : 'checks');
     prs.focusThread = notice.threadId;
+    focusPr = notice.prId;
     prs.filter = 'all';
     view = 'prs';
   }
-  /** 页头下方的提示：最近一条提示、丢弃输入的说明与待确认的请求。 */
+  /**
+   * 滚动到通知要定位的讨论线程。线程要等 PR 详情加载完才出现在讨论里：没找到就留到下一次重绘，
+   * 离开这个 PR 的讨论才放弃。
+   */
+  function focusThread(threadId: string) {
+    const thread = host.querySelector(`#thread-${CSS.escape(threadId)}`);
+    thread?.scrollIntoView({ block: 'center' });
+    if (thread || view !== 'prs' || prs.tab !== 'discussion' || prs.selected !== focusPr) prs.focusThread = null;
+  }
+  /**
+   * 页头下方的提示：最近一条提示、丢弃输入的说明与待确认的请求。最近一条提示在未登录时也显示：
+   * 初始化失败（离线时缓存授权已过期等）的原因只在这里。
+   */
   function notices(): HTMLElement[] {
     const list: HTMLElement[] = [];
-    if (controller.user && controller.message)
-      list.push(alert(controller.message, controller.messageTone, dismissMessage));
+    if (controller.message) list.push(alert(controller.message, controller.messageTone, dismissMessage));
     if (discardedInput) {
       const notice = alert('编辑界面已关闭，其中还没保存的输入已丢弃', 'warning');
       notice.dataset['discardedInput'] = 'true';
@@ -436,12 +486,17 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);
     controller.removeEventListener('change', change);
+    host.removeEventListener('focusout', leaveInput);
+    host.removeEventListener('pointerdown', press);
+    document.removeEventListener('pointerup', release);
+    document.removeEventListener('pointercancel', release);
     host.removeEventListener('input', formDrafts.remember);
     host.removeEventListener('change', formDrafts.remember);
     // 撤下离开提示：协作界面整个卸载了，编辑界面随之卸载
     unsaved.close();
     editor?.dispose();
     editor = undefined;
+    closeModals();
     controller.dispose();
     host.replaceChildren();
   };

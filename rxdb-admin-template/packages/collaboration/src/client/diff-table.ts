@@ -1,5 +1,5 @@
 import type { ChangeSet, Records, SchemaManifest, Value } from '../model.js';
-import { canonical } from '../records.js';
+import { canonical, rowAt } from '../records.js';
 import { schemaModel } from '../schema.js';
 import { badge, element, type BadgeTone } from './elements.js';
 import { fieldText } from './labels.js';
@@ -70,26 +70,25 @@ function appendDiff(
   }
 }
 
-/** 两份记录逐记录、逐字段的差异表，记录按标识排序：新增、删除与修改各自标出；取值按清单显示。 */
+/**
+ * 两份记录逐记录、逐字段的差异表，记录按标识排序：新增、删除与修改各自标出；取值按清单显示。
+ * 记录按自有属性取（{@link rowAt}）：`toString` 之类的记录标识不会取到原型上的成员。
+ */
 export function diffTable(before: Records, after: Records, schema: SchemaManifest): HTMLElement {
   const { frame, body } = table();
   const model = schemaModel(schema);
   const both = { ...before, ...after };
   for (const id of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()) {
+    const old = rowAt(before, id);
+    const next = rowAt(after, id);
     const kind: Kind =
-      !before[id] ? 'insert'
-      : !after[id] ? 'delete'
+      !old ? 'insert'
+      : !next ? 'delete'
       : 'update';
-    const row = after[id] ?? before[id];
+    // 标识取自两边的自有键，至少一边有这条记录
+    const row = (next ?? old)!;
     const name = titleOf(model.entity(row.entity), id, row);
-    appendDiff(
-      body,
-      schema,
-      both,
-      { id, name, entity: row.entity, kind },
-      before[id]?.fields ?? {},
-      after[id]?.fields ?? {}
-    );
+    appendDiff(body, schema, both, { id, name, entity: row.entity, kind }, old?.fields ?? {}, next?.fields ?? {});
   }
   if (!body.children.length) return noChanges();
   return frame;
@@ -105,7 +104,7 @@ export function changeTable(changes: readonly ChangeSet[], schema: SchemaManifes
   const model = schemaModel(schema);
   for (const change of changes) {
     const fields = { ...change.inversePatch, ...change.patch };
-    const row = records[change.entityId] ?? { entity: change.entity, fields };
+    const row = rowAt(records, change.entityId) ?? { entity: change.entity, fields };
     const name = titleOf(model.entity(change.entity), change.entityId, row);
     const target = { id: change.entityId, name, entity: change.entity, kind: change.operation };
     appendDiff(body, schema, records, target, change.inversePatch ?? {}, change.patch ?? {});

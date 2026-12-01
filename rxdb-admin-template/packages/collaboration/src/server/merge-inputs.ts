@@ -6,6 +6,7 @@ import {
   recordKeys,
   recordKeyText,
   schemaModel,
+  uniqueValue,
   type EntityModel,
   type RecordField,
   type RecordKey,
@@ -65,7 +66,12 @@ function fieldKeys(entity: EntityModel, field: RecordField, values: readonly (Va
     if (isMissing(value)) return [];
     const keys: RecordKey[] = [];
     if (field.descriptor.unique)
-      keys.push({ kind: 'unique', entity: entity.entity, field: field.name, value: canonical(value) });
+      keys.push({
+        kind: 'unique',
+        entity: entity.entity,
+        field: field.name,
+        value: canonical(uniqueValue(field, value!))
+      });
     if (field.target !== undefined && typeof value === 'string')
       keys.push({ kind: 'reference', entity: entity.entity, field: field.name, value });
     return keys;

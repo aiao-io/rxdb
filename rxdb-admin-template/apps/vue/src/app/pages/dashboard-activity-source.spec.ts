@@ -7,7 +7,7 @@ import {
   SyncType,
   type RawQueryResult
 } from '@aiao/rxdb';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ENTITIES } from '../entities/workbench-entities';
 import { dashboardActivityParameters } from './dashboard-activity-query';
@@ -33,13 +33,13 @@ async function createScene() {
   const adapter = new RxDBAdapterSqlite(db, { vfs: 'idb' });
   vi.spyOn(db, 'getAdapter').mockResolvedValue(adapter);
   const branch$ = new BehaviorSubject<RxDBBranch | null>(Object.assign(new RxDBBranch(), { id: 'branch-a' }));
-  vi.spyOn(db.entityManager.getRepository(RxDBBranch), 'findOne').mockReturnValue(branch$);
+  const findBranch = vi.spyOn(db.entityManager.getRepository(RxDBBranch), 'findOne').mockReturnValue(branch$);
   const fullQuery = vi.spyOn(db.entityManager.getRepository(RxDBChange), 'findAll').mockReturnValue(of([]));
   const query = vi.spyOn(adapter, 'rawQuery').mockResolvedValue(result);
   const addListener = vi.spyOn(db, 'addEventListener');
   const removeListener = vi.spyOn(db, 'removeEventListener');
   const states: DashboardActivityState[] = [];
-  return { db, branch$, query, fullQuery, states, addListener, removeListener };
+  return { db, branch$, findBranch, query, fullQuery, states, addListener, removeListener };
 }
 
 function notifyChange(db: RxDB, namespace = 'rxdb', entity = 'RxDBChange') {
@@ -169,5 +169,23 @@ describe('Dashboard 持久化活动', () => {
       expect(scene.states.at(-1)).toMatchObject({ activities: [{ changeId: 1 }], loading: false, error: null })
     );
     subscription.unsubscribe();
+  });
+
+  it('读取当前分支失败后显示错误并保留事件监听，后续写入重新读取分支并恢复', async () => {
+    const scene = await createScene();
+    scene.findBranch.mockReturnValueOnce(throwError(() => new Error('分支读取失败')));
+    const subscription = observeDashboardActivities(scene.db).subscribe(state => scene.states.push(state));
+    await vi.waitFor(() =>
+      expect(scene.states.at(-1)).toEqual({ activities: [], loading: false, error: '分支读取失败' })
+    );
+    expect(subscription.closed).toBe(false);
+    notifyChange(scene.db);
+    await vi.waitFor(() =>
+      expect(scene.states.at(-1)).toMatchObject({ activities: [{ changeId: 1 }], loading: false, error: null })
+    );
+    expect(scene.findBranch).toHaveBeenCalledTimes(2);
+    subscription.unsubscribe();
+    for (const [event, listener] of scene.addListener.mock.calls)
+      expect(scene.removeListener).toHaveBeenCalledWith(event, listener);
   });
 });

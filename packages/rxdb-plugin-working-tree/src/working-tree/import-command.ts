@@ -92,6 +92,7 @@ import { checkCommitExchangeBatch, type CommitImportBatchProblem } from './impor
 import { findImportPreconditionMismatch, type ImportApplyingCommit } from './import-precondition.js';
 import { hasProjectionWrites, projectionActionsOf } from './projection-actions.js';
 import { readActiveRestoreSessionRow } from './restore-session-transitions.js';
+import { assertWorkingTreeEntryCountIntact } from './status.js';
 import type { VersionedDomain } from './versioned-domain.js';
 import { buildWorkingTreeImportTransitionSql } from './working-tree-state-sql.js';
 import { WorkingTreeState } from './working-tree-state.entity.js';
@@ -752,6 +753,7 @@ const writeImport = async (
  * @param options - 见 {@link CommitImportOptions}；三个捕获位全部必填
  * @returns 见 {@link CommitImportResult}
  * @throws {@link CommitGraphCorruptedError} 当前分支的提交图已损坏时（FR-051）
+ * @throws {@link WorkingTreeEntryCountMismatchError} 工作树的 `entryCount` 冗余列与实际条目行数对不上时
  * @throws {@link CommitEncryptedAtRestError} 某个单元的加密列里躺着明文时
  * @throws {@link RxDBError} 某个补丁里有落不进 JSON 列的值时（复算指纹时抛）
  *
@@ -761,7 +763,10 @@ const writeImport = async (
  * 1. **先判检出位**：挂在可写检出位上时，后面那些「当前分支」读到的是检出位持有的那一条，判得再对也不能导。
  * 2. **损坏守卫先于一切**：反过来的话，一条自己都校验不过的链上会被接上一段新历史（FR-051）。
  * 3. **三个捕获位、clean**：工作树有条目时业务表不等于当前头，叠上去的增量落在错的起点上；有未结束的恢复会话时，
- *    HEAD 一动它就成了一个谁都没造出来的 `conflicted` 会话——两者都先 commit 或 discard。
+ *    HEAD 一动它就成了一个谁都没造出来的 `conflicted` 会话——两者都先 commit 或 discard。判脏之前先核对 `entryCount`
+ *    冗余列与实际条目行数（{@link assertWorkingTreeEntryCountIntact}）：冗余列停在 0 而条目还在时，只信冗余列会让
+ *    HEAD 快进、基线挪走，残留条目描述的却是旧基准上的编辑，本地草稿被静默并进服务端历史。导入一台设备一次同步才走一回，
+ *    多一次 `count` 换的是不在分岔的库上写；分岔本身是损坏，抛出来，不折成 `dirty_working_tree`。
  * 4. **批次形状、内容、快进、实体、前像**，全部是只读判定，任一不过即返回被拒出口，此时没有任何东西需要回滚。
  *    前像排在最后：它要读业务表，而读哪些行、按哪条链的顺序读，要等快进判定交出那一段之后才知道。
  * 5. **CAS、写节点、叠业务表、记分叉点、推基线**，全在调用方那一个事务里（见 {@link writeImport}）。
@@ -784,6 +789,7 @@ export const importWorkingTreeCommits = async (
     workingTreeRevision: state.workingTreeRevision
   });
   if (conflict) return { ok: false, reason: 'conflict', conflict };
+  await assertWorkingTreeEntryCountIntact(executor, token.branchId);
   if (state.entryCount !== 0 || (await readActiveRestoreSessionRow(executor, token.branchId))) {
     return { ok: false, reason: 'dirty_working_tree' };
   }

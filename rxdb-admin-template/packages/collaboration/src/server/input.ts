@@ -1,9 +1,30 @@
 import { parseCommits } from '../commit.js';
 import { demand, permissions, type AuditQuery, type Command, type HistoryQuery } from '../model.js';
 import { parseSchemaManifest } from '../schema.js';
+import { mergeMessage } from './governance.js';
 type Rule = (value: unknown) => boolean;
-const text: Rule = value => typeof value === 'string' && value.length <= 10000;
+/** 命令文本的长度上限，与提交消息的上限相同。 */
+const maxText = 10000;
+/**
+ * 能存进 jsonb 的文本：不含 U+0000 与孤立代理项（U+D800–U+DFFF 不成对）。命令文本与冲突选择原样进审计、候选等 jsonb 列，
+ * PostgreSQL 的 jsonb 存不下这两种字符，收下了要到写库时才以内部错误失败，同一请求重试也永远失败
+ * （与 `records.ts` 对记录字段值拒绝 U+0000 同一个理由）。
+ */
+const storableText: Rule = value => typeof value === 'string' && value.isWellFormed() && !value.includes('\u0000');
+/**
+ * 能存进 jsonb 的冲突选择取值：其中每个文本（含对象的键）都满足 {@link storableText}。取值是字段值或整条记录
+ * （`{ entity, fields }`），嵌套不超过三层，更深的不可能是合法取值，直接拒绝，也免得深层嵌套的请求把检查递归撑爆。
+ */
+function storable(value: unknown, depth = 0): boolean {
+  if (typeof value === 'string') return storableText(value);
+  if (value === null || typeof value !== 'object') return true;
+  return depth < 3 && Object.entries(value).every(([key, item]) => storableText(key) && storable(item, depth + 1));
+}
+/** 命令文本：能存进 jsonb（{@link storableText}），且不超过 {@link maxText} 个字符。 */
+const text: Rule = value => storableText(value) && (value as string).length <= maxText;
 const label: Rule = value => text(value) && (value as string).trim().length > 0;
+/** PR 标题：合并提交的消息由它生成（见 `governance.ts` 的 {@link mergeMessage}），生成的消息也不能超过上限。 */
+const title: Rule = value => label(value) && mergeMessage(value as string).length <= maxText;
 const id: Rule = value =>
   typeof value === 'string' &&
   /^[a-zA-Z0-9_-]{1,128}$/.test(value) &&
@@ -45,7 +66,8 @@ const resolution: Rule = value => {
     Object.keys(record).every(key => ['key', 'choice', 'value'].includes(key)) &&
     typeof record['key'] === 'string' &&
     /^[a-zA-Z0-9_-]+\/(\$record|[a-zA-Z0-9_]+)$/.test(record['key']) &&
-    oneOf('source', 'target', 'custom')(record['choice'])
+    oneOf('source', 'target', 'custom')(record['choice']) &&
+    storable(record['value'])
   );
 };
 const shapes: Record<Command['type'], Record<string, Rule>> = {
@@ -73,7 +95,7 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   task: { id, name: label, expectedHead: id },
   upload: { taskId: id, expectedHead: id, commits },
   fork: { id, name: label, taskId: id, expectedHead: id, commits },
-  pr: { id, taskId: id, title: label, description: text, target: oneOf('shared') },
+  pr: { id, taskId: id, title, description: text, target: oneOf('shared') },
   pr_state: { prId: id, status: oneOf('draft', 'review', 'closed'), expectedRevision: integer },
   candidate: { prId: id, expectedRevision: integer, resolutions: list(resolution, 10000) },
   review: {

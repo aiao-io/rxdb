@@ -5,10 +5,10 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, sync, recovery, working-tree, multi-tab, collaboration]
 dependsOn: [ADMIN-US-230, ADMIN-US-232, ADMIN-US-234, ADMIN-US-239, ADMIN-US-250]
-capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-320, rxdb:US-305]
+capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-320, rxdb:US-305, rxdb:US-313]
 ---
 
 # 用户故事：本机副本自检与修复

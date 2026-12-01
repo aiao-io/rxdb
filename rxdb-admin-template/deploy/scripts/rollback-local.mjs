@@ -26,7 +26,11 @@ import { activateFunction, functionHealth, migrationNotes, servesRelease } from 
 
 async function main() {
   const args = process.argv.slice(2);
-  const requested = args.includes('--to') ? args[args.indexOf('--to') + 1] : undefined;
+  const toIndex = args.indexOf('--to');
+  const requested = toIndex === -1 ? undefined : args[toIndex + 1];
+  // 显式写了 --to 却缺值或不是发布 ID 时报错，不静默落到「回滚到上一版」
+  if (toIndex !== -1 && !releasePattern.test(requested ?? ''))
+    throw new Error(`--to 需要一个发布 ID（形如 r20261130-120000-abcdef0），收到：${requested ?? '（缺值）'}`);
   const secrets = await loadEnv();
   const records = await readRecords(deploymentsFile);
   const current = await linkedRelease(siteRoot, 'current');

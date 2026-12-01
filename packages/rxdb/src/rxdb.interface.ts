@@ -75,13 +75,6 @@ export interface RxDBContext {
 }
 
 /**
- * RxDB 顶层配置
- *
- * `RxDB` 构造器消费的形状。**dbName + entities** 是初始化前置条件，
- * 其余字段缺省时走合理兜底：没有 `migrations` 等同于空数组；
- * `sync` 必填是因为不同步的 RxDB 几乎无业务价值。
- */
-/**
  * 本库所属的作用域（US-039）
  *
  * @remarks
@@ -98,6 +91,13 @@ export interface RxDBAccessOptions {
   readonly scope: string;
 }
 
+/**
+ * RxDB 顶层配置
+ *
+ * `RxDB` 构造器消费的形状。**dbName + entities** 是初始化前置条件，
+ * 其余字段缺省时走合理兜底：没有 `migrations` 等同于空数组；
+ * `sync` 必填是因为不同步的 RxDB 几乎无业务价值。
+ */
 export interface RxDBOptions {
   /**
    * 数据库名称

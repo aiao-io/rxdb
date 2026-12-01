@@ -15,17 +15,37 @@ const file = '/var/log/collector/errors.jsonl';
 /** 单条报告的上限：命令入口的报告不超过几 KB，超大的请求直接拒绝，防止把日志汇写满。 */
 const limit = 64 * 1024;
 
-async function events(): Promise<unknown[]> {
+async function readLog(): Promise<string> {
   try {
-    const text = await Deno.readTextFile(file);
-    return text
-      .split('\n')
-      .filter(Boolean)
-      .map(line => JSON.parse(line) as unknown);
+    return await Deno.readTextFile(file);
   } catch (error) {
-    if (error instanceof Deno.errors.NotFound) return [];
+    if (error instanceof Deno.errors.NotFound) return '';
     throw error;
   }
+}
+
+function isJson(line: string): boolean {
+  try {
+    JSON.parse(line);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 按行交回全部报告。某行不是合法 JSON（写入被硬杀撕裂，或宿主机上手工改过）时以 500 报出行号，
+ * 让读取方知道是单条数据损坏而不是收集器故障；不跳过坏行，免得报告无声丢失。
+ */
+async function events(): Promise<Response> {
+  const lines = (await readLog()).split('\n');
+  const corrupt = lines.findIndex(line => line !== '' && !isJson(line));
+  if (corrupt !== -1)
+    return Response.json(
+      { error: 'corrupt_line', file: '.state/monitor/errors.jsonl', line: corrupt + 1 },
+      { status: 500 }
+    );
+  return Response.json(lines.filter(Boolean).map(line => JSON.parse(line) as unknown));
 }
 
 async function ingest(request: Request): Promise<Response> {
@@ -45,7 +65,7 @@ async function ingest(request: Request): Promise<Response> {
 Deno.serve({ port: 9000 }, async request => {
   const { pathname } = new URL(request.url);
   if (request.method === 'POST' && pathname === '/ingest') return ingest(request);
-  if (request.method === 'GET' && pathname === '/events') return Response.json(await events());
+  if (request.method === 'GET' && pathname === '/events') return events();
   if (request.method === 'GET' && pathname === '/health') return Response.json({ status: 'ok' });
   return Response.json({ error: 'not_found' }, { status: 404 });
 });

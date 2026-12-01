@@ -235,7 +235,8 @@ CREATE INDEX IF NOT EXISTS admin_audit_pr ON public.admin_audit (team_id, app_id
 CREATE INDEX IF NOT EXISTS admin_audit_thread ON public.admin_audit (team_id, app_id, thread_id, seq)
   WHERE thread_id IS NOT NULL;
 
--- 版本行：全局修订号与审计条数，每个写事务在提交前的最后一步加一；客户端经 Realtime 订阅它的变化。
+-- 版本行：全局修订号与审计条数，每个写事务在提交前的最后一步加一；版本变化的通知自 202611170004 起由命令事务经
+-- Realtime Broadcast（realtime.send()）下发，版本行不再经 Postgres Changes 发布。
 -- 写事务之间只在这最后一步排队（持锁时间只覆盖提交本身），其余步骤按各自涉及的行并行。
 ALTER TABLE public.admin_workspace_versions ADD COLUMN IF NOT EXISTS audit_count bigint NOT NULL DEFAULT 0;
 

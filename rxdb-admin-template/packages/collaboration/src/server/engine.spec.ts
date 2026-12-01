@@ -5,6 +5,7 @@ import {
   CollaborationError,
   type Command,
   type Commit,
+  type HistoryQuery,
   type Identity,
   type Records,
   type Workspace
@@ -1204,5 +1205,400 @@ describe('audit pages', () => {
       expect(await codeOf(() => auditPage(state, admin, { limit }))).toBe('invalid');
     expect(await codeOf(() => auditPage(state, admin, { limit: 1 }))).toBe('none');
     expect(await codeOf(() => auditPage(state, admin, { limit: 100 }))).toBe('none');
+  });
+});
+
+describe('评审修复：成员、审批、审计与历史的边界', () => {
+  const day = 86_400_000;
+  /** 经邀请加入的第二名管理者：默认只有查看与成员管理权限，没有合并与审核权限。 */
+  async function manager(state: Workspace, permissions = ['read', 'manage']) {
+    const user: Identity = { id: 'manager', email: 'manager@example.test', verified: true };
+    await act(state, {
+      type: 'invite',
+      id: 'manager-invite',
+      email: user.email,
+      permissions,
+      tokenHash: 'manager-token',
+      expiresAt: 5000,
+      expectedVersion: 0
+    });
+    await act(state, { type: 'accept_invite', id: 'manager-invite', tokenHash: 'manager-token' }, user);
+    return user;
+  }
+  /** 审核人对 pr1 的当前候选要求修改，随后改成免审批策略并重新生成候选：合并只剩阻塞意见这一道门。 */
+  async function blocked(state: Workspace) {
+    const candidate = await ready(state);
+    await act(
+      state,
+      {
+        type: 'review',
+        expectedSource: 'commit1',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        stageId: 'review',
+        decision: 'request_changes',
+        reason: 'Wrong price',
+        expectedRevision: 0
+      },
+      reviewer
+    );
+    await act(state, { type: 'policy', stages: [], expectedVersion: 1 });
+    await act(state, { type: 'candidate', prId: 'pr1', expectedRevision: state.prs.pr1.revision, resolutions: [] });
+    return {
+      type: 'merge',
+      prId: 'pr1',
+      candidateId: state.prs.pr1.candidateId!,
+      expectedSource: 'commit1',
+      expectedTarget: state.root
+    };
+  }
+
+  it('要求修改的审核人被移除或失去审核权后，阻塞意见随之失效，与批准的失效规则对称', async () => {
+    for (const change of [
+      { permissions: ['read'], active: true },
+      { permissions: [], active: false }
+    ]) {
+      const state = create();
+      await invite(state);
+      const merge = await blocked(state);
+      await expect(act(state, merge)).rejects.toThrow(/要求修改/);
+      await act(state, { type: 'member', userId: reviewer.id, ...change, expectedGeneration: 1 });
+      expect((await space(state).summary(admin)).governance[0].blockers, JSON.stringify(change)).toEqual([]);
+      expect(
+        await codeOf(() =>
+          act(state, { type: 'dismiss', prId: 'pr1', reviewerId: reviewer.id, reason: 'Left', expectedRevision: 1 })
+        )
+      ).toBe('state');
+      await act(state, merge);
+      expect(state.prs.pr1.status, JSON.stringify(change)).toBe('merged');
+    }
+  });
+  it('仍有审核权的审核人的阻塞意见在授权代次变化后照样生效', async () => {
+    const state = create();
+    await invite(state);
+    const merge = await blocked(state);
+    await act(state, {
+      type: 'member',
+      userId: reviewer.id,
+      permissions: ['read', 'review'],
+      active: true,
+      expectedGeneration: 1
+    });
+    await expect(act(state, merge)).rejects.toThrow(/要求修改/);
+  });
+  it('成员管理不能授予自己没有的权限（给自己或给别人都不行），有效成员必须保留查看权限', async () => {
+    const state = create();
+    await invite(state);
+    const lead = await manager(state);
+    for (const userId of [lead.id, reviewer.id])
+      expect(
+        await codeOf(() =>
+          act(
+            state,
+            { type: 'member', userId, permissions: ['read', 'manage', 'merge'], active: true, expectedGeneration: 1 },
+            lead
+          )
+        ),
+        userId
+      ).toBe('forbidden');
+    expect(
+      await codeOf(() =>
+        act(state, {
+          type: 'member',
+          userId: reviewer.id,
+          permissions: ['review'],
+          active: true,
+          expectedGeneration: 1
+        })
+      )
+    ).toBe('invalid');
+    expect(state.members[lead.id]).toMatchObject({ permissions: ['read', 'manage'], generation: 1 });
+    expect(state.members[reviewer.id].generation).toBe(1);
+    // 授予自己拥有的权限、停用成员时不带任何权限，都照常生效
+    await act(
+      state,
+      { type: 'member', userId: reviewer.id, permissions: ['read', 'manage'], active: true, expectedGeneration: 1 },
+      lead
+    );
+    await act(state, { type: 'member', userId: reviewer.id, permissions: [], active: false, expectedGeneration: 2 });
+    expect(state.members[reviewer.id]).toMatchObject({ permissions: [], active: false });
+  });
+  it('最后管理员守护只看有效成员：停用但保留管理权限的成员可以降级、可以只读重新启用', async () => {
+    const state = create();
+    const lead = await manager(state);
+    await act(state, {
+      type: 'member',
+      userId: lead.id,
+      permissions: ['read', 'manage'],
+      active: false,
+      expectedGeneration: 1
+    });
+    // 只剩一名有效管理员：他仍不能去掉自己的管理权限
+    expect(
+      await codeOf(() =>
+        act(state, { type: 'member', userId: admin.id, permissions: ['read'], active: true, expectedGeneration: 1 })
+      )
+    ).toBe('state');
+    await act(state, { type: 'member', userId: lead.id, permissions: ['read'], active: false, expectedGeneration: 2 });
+    await act(state, { type: 'member', userId: lead.id, permissions: ['read'], active: true, expectedGeneration: 3 });
+    expect(state.members[lead.id]).toMatchObject({ active: true, permissions: ['read'], generation: 4 });
+  });
+  it('撤掉阶段指定审核人的审核权限照常生效（移除成员不受审批策略阻挡）；卡住的阶段由合并报出，改审批策略即可解开', async () => {
+    const state = create();
+    await invite(state);
+    await act(state, {
+      type: 'policy',
+      expectedVersion: 1,
+      stages: [{ id: 'cost', name: 'Cost', minimum: 1, reviewers: [reviewer.id], after: [] }]
+    });
+    const candidate = await ready(state);
+    await act(
+      state,
+      {
+        type: 'review',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        expectedSource: candidate.source,
+        stageId: 'cost',
+        decision: 'approve',
+        reason: '',
+        expectedRevision: 0
+      },
+      reviewer
+    );
+    await act(state, {
+      type: 'member',
+      userId: reviewer.id,
+      permissions: ['read'],
+      active: true,
+      expectedGeneration: 1
+    });
+    expect(state.members[reviewer.id]).toMatchObject({ permissions: ['read'], generation: 2 });
+    const merge = {
+      type: 'merge',
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      expectedTarget: state.root
+    };
+    await expect(act(state, merge)).rejects.toMatchObject({
+      code: 'approval',
+      details: { stages: [expect.objectContaining({ id: 'cost', approved: 0, complete: false })] }
+    });
+    // 指定审核人已不能审核：policy 命令不允许再把他列进阶段；管理者改成免审批（或换审核人）后重新生成候选即可合并
+    expect(
+      await codeOf(() =>
+        act(state, {
+          type: 'policy',
+          expectedVersion: 2,
+          stages: [{ id: 'cost', name: 'Cost', minimum: 1, reviewers: [reviewer.id], after: [] }]
+        })
+      )
+    ).toBe('invalid');
+    await act(state, { type: 'policy', expectedVersion: 2, stages: [] });
+    await act(state, { type: 'candidate', prId: 'pr1', expectedRevision: state.prs.pr1.revision, resolutions: [] });
+    await act(state, { ...merge, candidateId: state.prs.pr1.candidateId! });
+    expect(state.prs.pr1.status).toBe('merged');
+  });
+  it('审批策略拒绝重复阶段、越界或非整数人数、引用自身或后置阶段、没有审核权限或不存在的审核人', async () => {
+    const state = create();
+    await invite(state);
+    const lead = await manager(state);
+    const stage = { id: 'a', name: 'A', minimum: 1, reviewers: [] as string[], after: [] as string[] };
+    const invalid = [
+      [stage, { ...stage }],
+      [{ ...stage, minimum: 0 }],
+      [{ ...stage, minimum: 101 }],
+      [{ ...stage, minimum: 1.5 }],
+      [{ ...stage, after: ['a'] }],
+      [
+        { ...stage, after: ['b'] },
+        { ...stage, id: 'b' }
+      ],
+      [{ ...stage, reviewers: [lead.id] }],
+      [{ ...stage, reviewers: ['ghost'] }]
+    ];
+    for (const stages of invalid)
+      expect(
+        await codeOf(() => act(state, { type: 'policy', stages, expectedVersion: 1 })),
+        JSON.stringify(stages)
+      ).toBe('invalid');
+    expect(state.policy.version).toBe(1);
+    await act(state, {
+      type: 'policy',
+      expectedVersion: 1,
+      stages: [stage, { ...stage, id: 'b', minimum: 100, reviewers: [reviewer.id], after: ['a'] }]
+    });
+    expect(state.policy.version).toBe(2);
+  });
+  it('邀请校验邮箱格式、有效期（七天，另容许五分钟时钟偏差）与权限范围，且不能重发已接受的邀请', async () => {
+    const state = create();
+    await invite(state);
+    const lead = await manager(state);
+    const skew = 5 * 60_000;
+    const base = {
+      type: 'invite',
+      id: 'new',
+      email: 'new@example.test',
+      permissions: ['read'],
+      tokenHash: 'new-token',
+      expiresAt: 1000 + day,
+      expectedVersion: 0
+    };
+    const cases: [Record<string, unknown>, string, Identity][] = [
+      [{ email: 'not-an-email' }, 'invalid', admin],
+      [{ email: 'two@@example.test' }, 'invalid', admin],
+      [{ expiresAt: 1000 }, 'invalid', admin],
+      [{ expiresAt: 1000 + 7 * day + skew + 1 }, 'invalid', admin],
+      [{ permissions: ['edit'] }, 'forbidden', admin],
+      [{ permissions: ['read', 'merge'] }, 'forbidden', lead],
+      [{ id: 'invite', expectedVersion: 1 }, 'state', admin]
+    ];
+    for (const [change, code, actor] of cases)
+      expect(await codeOf(() => act(state, { ...base, ...change }, actor)), JSON.stringify(change)).toBe(code);
+    expect(Object.keys(state.invitations).sort()).toEqual(['invite', 'manager-invite']);
+    // 客户端按本机时钟算「现在 + 七天」，本机时钟比服务端快几分钟时仍被接受
+    await act(state, { ...base, expiresAt: 1000 + 7 * day + skew });
+    expect(state.invitations['new']).toMatchObject({ state: 'pending', expiresAt: 1000 + 7 * day + skew });
+  });
+  it('候选的审计详情只记冲突选择的条数，不收录选择内容：审计不随单次合并的改动量增长', async () => {
+    const { state } = await merged();
+    await ready(state, '2', 120);
+    const third = await ready(state, '3', 110);
+    await approve(state, 'pr3', third.id);
+    await act(state, {
+      type: 'merge',
+      prId: 'pr3',
+      candidateId: third.id,
+      expectedSource: 'commit3',
+      expectedTarget: state.head
+    });
+    const bulky = 'x'.repeat(5000);
+    await act(state, {
+      type: 'candidate',
+      prId: 'pr2',
+      expectedRevision: state.prs.pr2.revision,
+      resolutions: [{ key: 'asset/purchasePrice', choice: 'custom', value: bulky }]
+    });
+    const event = state.audit.at(-1)!;
+    expect(event.action).toBe('candidate');
+    expect(event.details).not.toHaveProperty('resolutions');
+    expect(event.details).toMatchObject({ prId: 'pr2', resolutionCount: 1 });
+    expect(JSON.stringify(event.details).length).toBeLessThan(500);
+    // 选择内容完整保留在候选里，审计结果里的候选 ID 足以定位
+    const stored = state.candidates[state.prs.pr2.candidateId!];
+    expect(stored.resolutions).toEqual([{ key: 'asset/purchasePrice', choice: 'custom', value: bulky }]);
+  });
+  it('内存工作区的写回与数据库事务一样原子：写回时比较交换失败，提交、共享记录、键索引与状态都保持原样', async () => {
+    let interfere = false;
+    const workspace: MemoryWorkspace = MemoryWorkspace.create(
+      { teamId: 'team', appId: 'assets', name: 'Team', bootstrapKey: 'seed', admin, schema: assetSchema },
+      env(),
+      {
+        // 在引擎执行与写回之间改动共享头，模拟写回时的比较交换失败
+        checks: () => {
+          if (interfere) workspace.state.head = 'elsewhere';
+          return [];
+        }
+      }
+    );
+    spaces.set(workspace.state, workspace);
+    const state = workspace.state;
+    await invite(state);
+    const candidate = await ready(state);
+    await approve(state, 'pr1', candidate.id);
+    const head = state.head;
+    const records = await shared(state);
+    const index = workspace.store.indexRows();
+    const before = structuredClone(state);
+    const ids: string[] = [];
+    const merge = {
+      type: 'merge',
+      prId: 'pr1',
+      candidateId: candidate.id,
+      expectedSource: 'commit1',
+      expectedTarget: head,
+      operationId: 'merge'
+    } as Command;
+    interfere = true;
+    await expect(
+      workspace.run(admin, merge, { now: 1000, id: () => ids[ids.push(`tx-${ids.length}`) - 1] })
+    ).rejects.toMatchObject({ code: 'stale' });
+    interfere = false;
+    state.head = head;
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(workspace.store.record(id), id).toBeUndefined();
+    expect(await shared(state)).toEqual(records);
+    expect(workspace.store.indexRows()).toEqual(index);
+    expect(workspace.changeLog).toEqual([]);
+    expect(state).toEqual(before);
+    await workspace.run(admin, merge, env());
+    expect(state.prs.pr1.status).toBe('merged');
+  });
+  it('合并结果相对共享分支的变更超过单个提交的变更数上限时拒绝生成候选，不合成超限的合并提交', async () => {
+    const state = create();
+    await invite(state);
+    const categories = (prefix: string, count: number): Records =>
+      Object.fromEntries(
+        Array.from({ length: count }, (_, index) => [
+          `${prefix}${index}`,
+          { entity: 'AssetCategory' as const, fields: { name: `${prefix} ${index}` } }
+        ])
+      );
+    /** 从共享头开一个任务，按顺序提交给出的各份记录，建 PR 并请求审核。 */
+    async function proposed(id: string, steps: Records[]) {
+      await act(state, { type: 'task', id, name: id, expectedHead: state.head });
+      let parent = state.head;
+      for (const [index, after] of steps.entries()) {
+        const next = await commit(state, `${id}-${index}`, parent, after);
+        await act(state, { type: 'upload', taskId: id, expectedHead: parent, commits: [next] });
+        parent = next.commitId;
+      }
+      await act(state, { type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
+      await act(state, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
+      return { type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] };
+    }
+    // 共享分支先有 5001 条记录；随后的任务删掉它们并另建 5000 条：存活记录没有超限，变更却有 10001 项
+    await act(state, await proposed('seed', [categories('old', 5001)]));
+    const seeded = state.candidates[state.prs['seed'].candidateId!];
+    await approve(state, 'seed', seeded.id);
+    await act(state, {
+      type: 'merge',
+      prId: 'seed',
+      candidateId: seeded.id,
+      expectedSource: seeded.source,
+      expectedTarget: state.root
+    });
+    const candidate = await proposed('wipe', [{}, categories('new', 5000)]);
+    expect(await codeOf(() => act(state, candidate))).toBe('limit');
+    expect(state.prs['wipe'].candidateId).toBeNull();
+  }, 60_000);
+  it('提交历史的游标必须在所查的分支上：别的分支上的提交按不存在拒绝，不静默返回无关提交', async () => {
+    const { state } = await merged();
+    const base = state.head;
+    await act(state, { type: 'task', id: 'next', name: 'Next', expectedHead: base });
+    await act(state, {
+      type: 'upload',
+      taskId: 'next',
+      expectedHead: base,
+      commits: [await commit(state, 'n1', base, records(300))]
+    });
+    await act(state, {
+      type: 'upload',
+      taskId: 'next',
+      expectedHead: 'n1',
+      commits: [await commit(state, 'n2', 'n1', records(400))]
+    });
+    const history = (query: HistoryQuery) => space(state).history(admin, query);
+    expect((await history({ taskId: 'next', before: 'n2' })).commits.map(item => item.id)).toEqual(['n1']);
+    expect(await history({ branch: 'shared', before: base })).toEqual({ commits: [], nextBefore: null });
+    const offBranch: [HistoryQuery, string][] = [
+      [{ taskId: 'next', before: base }, '任务分支上传共享分支的提交'],
+      [{ taskId: 'next', before: state.root }, '任务分支上传根'],
+      [{ taskId: 'task1', before: 'n2' }, '任务分支上传另一个任务的提交'],
+      [{ branch: 'shared', before: 'n2' }, '共享分支上传任务提交'],
+      [{ branch: 'shared', before: 'commit1' }, '共享分支上传已合并的任务提交']
+    ];
+    for (const [query, label] of offBranch) expect(await codeOf(() => history(query)), label).toBe('not_found');
   });
 });

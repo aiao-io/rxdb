@@ -84,9 +84,50 @@ export function isMissing(value: Value | undefined): boolean {
   return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
 }
 
-/** 唯一键在查询与映射里用的文本形式：实体、字段与规范化取值三者的 JSON 数组。 */
-export function uniqueKey(entity: string, field: string, value: Value): string {
-  return JSON.stringify([entity, field, canonical(value)]);
+/**
+ * 记录里的日期是 JSON 文本：必须以 `YYYY-MM-DD` 开头、能被解析、且日期部分是真实存在的日子，才解码成 `Date`
+ * 交给平台校验；其余取值（含数字时间戳与其他格式的文本）一律判为无效日期，不做隐式转换。
+ */
+export function decodeDate(value: Value): Date | null {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(value)) return null;
+  const time = Date.parse(value);
+  if (!Number.isFinite(time)) return null;
+  const day = value.slice(0, 10);
+  const date = new Date(`${day}T00:00:00.000Z`);
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === day ? new Date(time) : null;
+}
+
+/**
+ * 记录里的布尔按落库形态解读：SQLite 系后端（三端应用用的 sqlite-wasm）的变更日志把布尔列写成 0 / 1，
+ * JSON 原生的 true / false 照收；其余取值原样交给平台校验（报「必须为布尔值」）。只用于检查，记录里的取值不改写。
+ */
+export function decodeBoolean(value: Value): Value {
+  if (value === 0) return false;
+  return value === 1 ? true : value;
+}
+
+/**
+ * 有确定时刻的 ISO 日期文本：只有日期（按 UTC 零点），或带 `Z` / `±HH:mm` 时区的日期时间（ECMAScript 日期时间格式）。
+ * 不带时区的日期时间按各环境的本地时间解读，同一段文本在客户端与服务端可能是不同时刻，不在其中。
+ */
+const zonedDate = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{3})?)?(?:Z|[+-]\d{2}:\d{2}))?$/;
+
+/**
+ * 唯一性比较与键索引用的取值：同一取值在不同后端的落库形态归为一种，三层（检查、键索引、合并预读）同一口径。
+ * 布尔的 0 / 1 归为 false / true（与 {@link decodeBoolean} 一致）；有确定时刻的日期文本归为同一时刻的 `toISOString()` 形态。
+ * 不带时区的日期时间与其他写法时刻不确定，原样比较——它们与归一后的形态不可能相同，不会误判重复。其余取值原样。
+ * 仓库迁移 `202612010001_normalize_unique_keys.sql` 按同一规则重建已有的键，两处必须一起改。
+ */
+export function uniqueValue(field: RecordField, value: Value): Value {
+  if (field.target !== undefined) return value;
+  if (field.descriptor.valueType === 'boolean') return decodeBoolean(value);
+  if (field.descriptor.valueType !== 'date' || typeof value !== 'string' || !zonedDate.test(value)) return value;
+  return decodeDate(value)?.toISOString() ?? value;
+}
+
+/** 唯一键在查询与映射里用的文本形式：实体、字段名与归一后的规范化取值（{@link uniqueValue}）三者的 JSON 数组。 */
+export function uniqueKey(entity: string, field: RecordField, value: Value): string {
+  return JSON.stringify([entity, field.name, canonical(uniqueValue(field, value))]);
 }
 /** {@link RecordKey}（`unique`）对应的唯一键文本，与 {@link uniqueKey} 一致。 */
 export const recordKeyText = (key: RecordKey) => JSON.stringify([key.entity, key.field, key.value]);
@@ -103,8 +144,8 @@ function parseEntity(value: unknown, index: number): EntityFieldsDescriptor {
 /**
  * 解析并校验数据模式清单（不可信输入：初始化读到的文件、成员管理者登记新版本的命令、客户端读到的响应）。
  * 顶层只接受 `schemaVersion`（≥ 1 的安全整数）与 `entities`；每个实体的字段描述交给平台的 `parseEntityFieldsDescriptor()`
- * 严格解析（未知键丢弃，已知键严格校验）。另外要求实体名唯一、实体名与记录字段名是安全标识、单值关联的目标实体在清单里、
- * 记录字段的取值类型是协作能承载的类型。任何一项不满足都以 `invalid` 拒绝整份清单。
+ * 严格解析（未知键丢弃，已知键严格校验）。另外要求实体名唯一，实体名、命名空间与记录字段名是安全标识（与变更单元同一字符集），
+ * 单值关联的目标实体在清单里，记录字段的取值类型是协作能承载的类型。任何一项不满足都以 `invalid` 拒绝整份清单。
  * @returns 全新构造的清单，只含已知键。
  */
 export function parseSchemaManifest(value: unknown): SchemaManifest {
@@ -136,7 +177,7 @@ const systemName = (descriptor: EntityFieldDescriptor): string | undefined =>
 function entityModel(descriptor: EntityFieldsDescriptor): EntityModel {
   const location = { entity: descriptor.entity };
   demand(
-    isIdentifier(descriptor.entity) && descriptor.fields.length <= limits.fields,
+    isIdentifier(descriptor.entity) && isIdentifier(descriptor.namespace) && descriptor.fields.length <= limits.fields,
     'invalid',
     formatError,
     location
@@ -260,7 +301,12 @@ export function recordKeys(manifest: SchemaManifest, row: DataRow): RecordKey[] 
     const value = row.fields[field.name];
     if (isMissing(value)) continue;
     if (field.descriptor.unique)
-      keys.push({ kind: 'unique', entity: entity.entity, field: field.name, value: canonical(value) });
+      keys.push({
+        kind: 'unique',
+        entity: entity.entity,
+        field: field.name,
+        value: canonical(uniqueValue(field, value))
+      });
     if (field.target !== undefined && typeof value === 'string')
       keys.push({ kind: 'reference', entity: entity.entity, field: field.name, value });
   }

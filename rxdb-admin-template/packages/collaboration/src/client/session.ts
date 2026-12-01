@@ -42,6 +42,23 @@ function authFailure(error: Error & { code?: unknown; status?: unknown }): Colla
   });
 }
 
+/** 公开配置的形状：两个字段都是非空字符串才算；缓存值来自本机存储，命令入口的答复也可能来自未配置的部署，都不能直接信任。 */
+function authConfigOf(value: unknown): AuthConfig | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { supabaseUrl, supabaseKey } = value as Record<keyof AuthConfig, unknown>;
+  if (typeof supabaseUrl !== 'string' || typeof supabaseKey !== 'string' || !supabaseUrl || !supabaseKey) return null;
+  return { supabaseUrl, supabaseKey };
+}
+
+/** 本机缓存里的公开配置；不是 JSON 时与形状不对一样按没有缓存处理。 */
+function parseConfig(cached: string): AuthConfig | null {
+  try {
+    return authConfigOf(JSON.parse(cached));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 验证码登录失败的协作词条：会话层的确认失败按类别给，邮箱没验证按会话失效处理；其余是 GoTrue 交回的错误。
  */
@@ -207,7 +224,10 @@ export class AuthSession extends EventTarget {
     this.changed();
   }
 
-  /** 网络恢复后刷新会话并重新确认身份；离线、未初始化或未登录时只更新在线状态，刷新时连不上 Auth 也只标为离线。 */
+  /**
+   * 网络恢复后刷新会话并重新确认身份；离线、未初始化或已在线确认过的访客只更新在线状态，
+   * 身份尚未经 Auth 确认的会话照样刷新确认，刷新时连不上 Auth 也只标为离线。
+   */
   async reconnect(): Promise<void> {
     if (!this.ready || !this.platform) {
       this.changed();
@@ -247,10 +267,13 @@ export class AuthSession extends EventTarget {
     return `admin-collaboration-config:${this.base}`;
   }
 
-  /** 本机缓存的公开配置：最近一次联网读到的；没有时为 null。 */
+  /** 本机缓存的公开配置：最近一次联网读到的；没有时为 null。损坏或形状不对的缓存值清掉，按没有缓存处理。 */
   private readConfig(): AuthConfig | null {
     const cached = localStorage.getItem(this.configKey());
-    return cached ? (JSON.parse(cached) as AuthConfig) : null;
+    if (cached === null) return null;
+    const config = parseConfig(cached);
+    if (!config) localStorage.removeItem(this.configKey());
+    return config;
   }
 
   /** 首屏之前就要按身份建库（ADMIN-US-222）：有缓存的公开配置就建会话层，它给出本机记下的最近一次身份。 */
@@ -267,13 +290,25 @@ export class AuthSession extends EventTarget {
     this.refresh();
   }
 
-  /** 在线时经命令入口读公开配置并缓存；离线时只能用缓存的那份，首次使用必须联网。 */
+  /**
+   * 在线时经命令入口读公开配置并缓存；离线时只能用缓存的那份，首次使用必须联网。
+   * 浏览器自认在线、命令入口却连不上（`unavailable`：断网、超时、服务暂不可用）时与离线一样用缓存的那份，
+   * 身份随后由会话层按「连不上 Auth 按离线处理」判定；服务明确答复的失败照常抛出。
+   */
   private async resolveConfig(): Promise<AuthConfig> {
-    if (navigator.onLine) {
-      const config = await this.loadConfig();
-      localStorage.setItem(this.configKey(), JSON.stringify(config));
-      return config;
-    }
+    if (!navigator.onLine) return this.cachedConfig();
+    const loaded = await this.loadConfig().catch((error: unknown) => {
+      if (error instanceof CollaborationError && error.code === 'unavailable' && this.readConfig()) return null;
+      throw error;
+    });
+    if (!loaded) return this.cachedConfig();
+    const config = authConfigOf(loaded);
+    demand(config, 'configuration', '团队协作服务尚未配置或响应格式不正确');
+    localStorage.setItem(this.configKey(), JSON.stringify(config));
+    return config;
+  }
+
+  private cachedConfig(): AuthConfig {
     const cached = this.readConfig();
     demand(cached, 'offline', '首次使用需要联网登录');
     return cached;

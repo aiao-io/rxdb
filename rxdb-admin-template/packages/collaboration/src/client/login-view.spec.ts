@@ -16,7 +16,7 @@ afterEach(() => {
 /** 认证客户端只当作「已就绪」的记号，登录视图不直接调用它。 */
 const client = {} as unknown as SupabaseClient;
 function setup(
-  options: { online?: boolean; ready?: boolean; message?: string; invited?: boolean } = {},
+  options: { online?: boolean; ready?: boolean; message?: string; invited?: boolean; retry?: () => void } = {},
   draft: LoginDraft = { email: '', token: '' }
 ) {
   const controller: LoginViewController = {
@@ -31,7 +31,7 @@ function setup(
     await work();
   };
   const dismiss = vi.fn();
-  const view = loginView(controller, perform, draft, { invited: options.invited, dismiss });
+  const view = loginView(controller, perform, draft, { invited: options.invited, dismiss, retry: options.retry });
   const button = (name: string) => [...view.querySelectorAll('button')].find(node => node.textContent === name)!;
   const field = (label: string) =>
     [...view.querySelectorAll('label')].find(node => node.textContent?.startsWith(label))!.querySelector('input')!;
@@ -89,6 +89,18 @@ describe('邮箱验证码登录', () => {
   it('按钮不可用时说明原因：认证服务还没连上，或离线', () => {
     expect(setup({ ready: false }).view.textContent).toContain('正在连接认证服务…');
     expect(setup({ online: false }).view.textContent).toContain('离线时无法登录，联网后再试');
+  });
+  it('认证服务连接失败（给了重试）时不再转圈：说明连不上并提供「重试」；离线时仍只说明联网后再试', () => {
+    const retry = vi.fn();
+    const { view, button } = setup({ ready: false, retry });
+    expect(view.textContent).not.toContain('正在连接认证服务…');
+    expect(view.querySelector('.loading')).toBeNull();
+    expect(view.textContent).toContain('暂时连不上认证服务');
+    button('重试').click();
+    expect(retry).toHaveBeenCalledTimes(1);
+    const offline = setup({ ready: false, online: false, retry });
+    expect(offline.view.textContent).toContain('离线时无法登录，联网后再试');
+    expect(offline.button('重试')).toBeUndefined();
   });
   it('全站都要登录：没有匿名工作台入口，说明登录不会上传本机数据', () => {
     const { view } = setup();

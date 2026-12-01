@@ -5,9 +5,9 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, diff, conflict, collaboration]
-dependsOn: [ADMIN-US-210, ADMIN-US-211, ADMIN-US-225]
+dependsOn: [ADMIN-US-210, ADMIN-US-211, ADMIN-US-225, ADMIN-US-226]
 capabilities: []
 ---
 

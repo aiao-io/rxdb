@@ -1,4 +1,13 @@
-import { permissions, type InvitationSummary, type Member, type Permission, type Stage } from '../model.js';
+import {
+  CollaborationError,
+  permissions,
+  type InvitationSummary,
+  type Member,
+  type Permission,
+  type Policy,
+  type Stage
+} from '../model.js';
+import { canonical } from '../records.js';
 import type { CollaborationController } from './controller.js';
 import {
   alert,
@@ -14,7 +23,7 @@ import {
   type BadgeTone,
   type Perform
 } from './elements.js';
-import { dateTime } from './format.js';
+import { dateTime, shortId } from './format.js';
 import { createInvitationLink } from './invitation-link.js';
 import { tx } from './translate.js';
 
@@ -26,7 +35,19 @@ export const permissionLabels: Record<Permission, string> = {
   merge: '合并',
   manage: '成员管理'
 };
-const policyDrafts = new WeakMap<CollaborationController, { key: string; stages: Stage[] }>();
+/** 审批策略的编辑草稿：所属账号与团队、所基于的策略版本、基于的阶段（规范化 JSON，用来判断有没有未保存的编辑）与正在编辑的阶段。 */
+interface PolicyDraft {
+  scope: string;
+  base: number;
+  original: string;
+  stages: Stage[];
+}
+const policyDrafts = new WeakMap<CollaborationController, PolicyDraft>();
+/**
+ * 邀请有效期。服务端要求到期时间晚于它的此刻、且不超过它的此刻加 7 天，到期时间却只能按本机时钟算：
+ * 少算一小时，给本机时钟偏快留出余量，免得时钟稍快的管理员每次创建或重发邀请都被拒。
+ */
+const invitationLifetime = 7 * 86_400_000 - 3_600_000;
 
 /** 一组权限复选框：每个权限一个，`key` 区分表单草稿；`values()` 读出勾选的权限。 */
 function permissionChecks(values: readonly Permission[], key: string, describe: (label: string) => string) {
@@ -171,7 +192,7 @@ async function invite(
     email: target.email,
     permissions: target.permissions,
     tokenHash: token,
-    expiresAt: Date.now() + 7 * 86400000,
+    expiresAt: Date.now() + invitationLifetime,
     expectedVersion: target.expectedVersion ?? 0
   });
   return createInvitationLink(location.href, { teamId: data.teamId, appId: data.appId, id, token });
@@ -318,22 +339,55 @@ function invitationsTable(controller: CollaborationController, perform: Perform)
   return view;
 }
 
+/**
+ * 取审批策略的编辑草稿。换账号或团队时重建；策略版本前进时，没有未保存的编辑就换成最新策略，
+ * 有未保存的编辑则保留——他人并发保存不会静默清掉它，保存时按它所基于的版本提交，由服务端判定版本已变化。
+ */
+function policyDraft(controller: CollaborationController, policy: Policy): PolicyDraft {
+  const scope = JSON.stringify([controller.user?.id, controller.workspace?.teamId, controller.workspace?.appId]);
+  const kept = policyDrafts.get(controller);
+  if (kept?.scope === scope && (policy.version <= kept.base || canonical(kept.stages) !== kept.original)) return kept;
+  const draft = {
+    scope,
+    base: policy.version,
+    original: canonical(policy.stages),
+    stages: structuredClone(policy.stages)
+  };
+  policyDrafts.set(controller, draft);
+  return draft;
+}
+
+/** 按草稿所基于的版本保存审批策略：成功后草稿以新版本为基准；版本已变化（他人先保存）时丢弃草稿，重绘时载入最新策略。 */
+async function savePolicy(controller: CollaborationController, draft: PolicyDraft): Promise<void> {
+  const stages = structuredClone(draft.stages);
+  try {
+    await controller.run({ type: 'policy', stages, expectedVersion: draft.base });
+  } catch (error) {
+    if (error instanceof CollaborationError && error.code === 'stale') policyDrafts.delete(controller);
+    throw error;
+  }
+  draft.base++;
+  draft.original = canonical(stages);
+}
+
+/** 按服务端同样的规则预检批准人数（1～100 的整数）：有不合规的就地提示并返回 true，此时不发命令。 */
+function reportInvalidStage(container: HTMLElement): boolean {
+  const invalid = [...container.querySelectorAll<HTMLInputElement>('input[type="number"]')].find(
+    control => !control.checkValidity()
+  );
+  invalid?.reportValidity();
+  return invalid !== undefined;
+}
+
 function policyView(controller: CollaborationController, perform: Perform) {
   const data = controller.snapshot!;
-  const policy = data.policy;
-  const view = section(tx('审批策略 v{v0}', { v0: policy.version }), {
+  const draft = policyDraft(controller, data.policy);
+  const view = section(tx('审批策略 v{v0}', { v0: draft.base }), {
     icon: 'shield-check',
     description: '按顺序添加审批阶段；并行阶段不选择前置条件。免审批只跳过批准人数，不会跳过检查、冲突或阻塞意见。'
   });
-  const key = JSON.stringify([
-    controller.user?.id,
-    controller.workspace?.teamId,
-    controller.workspace?.appId,
-    policy.version
-  ]);
-  if (policyDrafts.get(controller)?.key !== key)
-    policyDrafts.set(controller, { key, stages: structuredClone(policy.stages) });
-  const stages = policyDrafts.get(controller)!.stages;
+  const key = JSON.stringify([draft.scope, draft.base]);
+  const stages = draft.stages;
   const container = element('ol', '', 'space-y-3');
   const draw = () => {
     container.replaceChildren();
@@ -356,7 +410,7 @@ function policyView(controller: CollaborationController, perform: Perform) {
     ),
     button(
       '保存审批策略',
-      () => perform(() => controller.run({ type: 'policy', stages, expectedVersion: policy.version })),
+      () => (reportInvalidStage(container) ? undefined : perform(() => savePolicy(controller, draft))),
       false,
       { tone: 'primary', icon: 'check' }
     )
@@ -381,7 +435,8 @@ function stageEditor(
   const ordered = checkbox('等待前面所有阶段', stage.after.length > 0, true);
   for (const [field, control] of Object.entries({ name, minimum, ordered }))
     control.control.dataset['formKey'] = `${key}:${stage.id}:${field}`;
-  minimum.control.min = '1';
+  // 与服务端相同的约束：1～100 的整数；保存前据此预检
+  Object.assign(minimum.control, { min: '1', max: '100', step: '1', required: true });
   name.control.oninput = () => {
     stage.name = name.control.value;
   };
@@ -418,6 +473,8 @@ function stageEditor(
     const control = element('input', '', 'checkbox checkbox-sm');
     control.type = 'checkbox';
     control.checked = stage.reviewers.includes(member.id);
+    // 服务端只接受有审核权限的审核人：没有权限的成员不能新勾选，已勾选的（后来失去权限）仍可取消
+    control.disabled = !member.permissions.includes('review') && !control.checked;
     control.dataset['formKey'] = `${key}:${stage.id}:reviewer:${member.id}`;
     control.onchange = () => {
       stage.reviewers =
@@ -428,7 +485,27 @@ function stageEditor(
       choice.append(element('span', '（无审核权限）', 'text-xs text-base-content/70'));
     choices.append(choice);
   }
+  const listed = new Set(members.map(member => member.id));
+  for (const id of stage.reviewers) if (!listed.has(id)) choices.append(removedReviewer(stage, id, key));
   reviewers.append(choices);
   item.append(fields, reviewers);
   return item;
+}
+
+/**
+ * 已被移出团队、仍留在阶段里的审核人：成员列表只含有效成员，不单独列出就取消不了，而服务端拒绝带着他的策略，
+ * 该阶段也凑不够批准。列为已勾选、只能取消（取消即从阶段移除），不能再勾回。
+ */
+function removedReviewer(stage: Stage, id: string, key: string): HTMLElement {
+  const choice = element('label', '', 'flex cursor-pointer items-center gap-2 text-sm');
+  const control = element('input', '', 'checkbox checkbox-sm');
+  control.type = 'checkbox';
+  control.checked = true;
+  control.dataset['formKey'] = `${key}:${stage.id}:reviewer:${id}`;
+  control.onchange = () => {
+    stage.reviewers = stage.reviewers.filter(reviewer => reviewer !== id);
+    control.disabled = true;
+  };
+  choice.append(control, element('span', tx('已移出的成员 {v0}', { v0: shortId(id) }), 'break-all', true));
+  return choice;
 }

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { taskCommit } from '../commit.testing.js';
 import { CollaborationError, type Identity } from '../model.js';
 import { diffAssets } from '../schema.testing.js';
-import { collaborationServer, type RepositoryApi } from './http.js';
+import { closeServer, collaborationServer, listenPort, nodeServer, type RepositoryApi } from './http.js';
 import { createIdentities, type AuthLookup, type Identities } from './identity.js';
 const user: Identity = { id: 'user', email: 'user@example.test', verified: true };
 const confirmed: Identity = { id: 'user', email: 'confirmed@example.test', verified: true };
@@ -250,6 +250,46 @@ describe('HTTP request hygiene', () => {
     expect(server.headersTimeout).toBeLessThanOrEqual(server.requestTimeout);
     expect(checking).toBeGreaterThan(0);
     expect(checking).toBeLessThanOrEqual(5_000);
+  });
+});
+
+describe('Node 入口的监听端口与优雅停机', () => {
+  const failureOf = (work: () => unknown) => {
+    try {
+      work();
+      return undefined;
+    } catch (failure) {
+      return failure;
+    }
+  };
+  it('ADMIN_API_PORT 未设置或为空串时用 8088，其余必须是 1～65535 的十进制整数，否则按配置错误拒绝启动', () => {
+    expect(listenPort({})).toBe(8088);
+    expect(listenPort({ ADMIN_API_PORT: '' })).toBe(8088);
+    expect(listenPort({ ADMIN_API_PORT: '9000' })).toBe(9000);
+    expect(listenPort({ ADMIN_API_PORT: '65535' })).toBe(65535);
+    for (const value of ['0', 'abc', '80.5', '65536', ' 9000', '-1', '1e3', '0x50']) {
+      const failure = failureOf(() => listenPort({ ADMIN_API_PORT: value }));
+      expect(failure).toBeInstanceOf(CollaborationError);
+      expect(failure).toMatchObject({ code: 'configuration', details: { variables: ['ADMIN_API_PORT'] } });
+    }
+  });
+  it('停机时等在途请求结束；超过宽限期仍未结束的连接强制断开，服务器随之关闭', async () => {
+    let arrived: () => void = () => undefined;
+    const received = new Promise<void>(resolve => (arrived = resolve));
+    const node = nodeServer(() => {
+      arrived();
+      return new Promise<Response>(() => undefined);
+    });
+    await new Promise<void>(resolve => node.listen(0, '127.0.0.1', resolve));
+    const hanging = fetch(`http://127.0.0.1:${(node.address() as AddressInfo).port}/slow`).catch(
+      (failure: unknown) => failure
+    );
+    await received;
+    const started = Date.now();
+    await closeServer(node, 50);
+    expect(Date.now() - started).toBeLessThan(2000);
+    expect(node.listening).toBe(false);
+    expect(await hanging).toBeInstanceOf(TypeError);
   });
 });
 

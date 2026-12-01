@@ -63,6 +63,19 @@ describe('本机任务账本：只记同步与解锁需要的元数据，记录�
     expect(ledger.list('alice').map(item => item.locked)).toEqual([true, true]);
     expect(ledger.list('bob').map(item => item.locked)).toEqual([false]);
   });
+
+  it('存储里的账本损坏（不是 JSON、不是数组）时按空账本处理：离线冷启动与退出不再报错，下一次写入覆盖坏值', () => {
+    for (const broken of ['[{"context"', '{"a":1}', 'null', '"text"']) {
+      const storage = memoryStorage();
+      storage.setItem('admin-collaboration-tasks-v1:alice', broken);
+      const ledger = new TaskLedger(storage);
+      expect(ledger.list('alice'), broken).toEqual([]);
+      expect(ledger.read(context('a')), broken).toBeUndefined();
+      expect(() => ledger.lock('alice'), broken).not.toThrow();
+      ledger.write(context('a'), () => entry('a'));
+      expect(ledger.list('alice'), broken).toEqual([entry('a')]);
+    }
+  });
 });
 
 describe('自动重试期限：比服务端回执保留期早一天', () => {

@@ -108,6 +108,29 @@ export const readCommitBranchRef = async (
 };
 
 /**
+ * 一条 `in` 查询（或内联主键的 `SELECT … IN`）里最多放多少个值。
+ *
+ * @remarks
+ * SQLite 家族把 `in` 的每个值绑成一个参数，而一条语句的参数个数有上限（常见 32766，老构建低至 999）；提交数、批次长度都没有上限，
+ * 整段塞进一条语句，超过的那天抛的是驱动错误，不是分页。500 落在最低的那个上限之下，也限住了内联字面量的语句长度
+ * （导入前像核对那条 `SELECT`）。全包按 id 批量读的地方共用这一个数，不各写一份。
+ */
+export const IDS_PER_IN_QUERY = 500;
+
+/**
+ * 按每条查询的上限把一列值切成段，顺序不变。
+ *
+ * @param items - 要切的值
+ * @param size - 每段至多多少个；缺省 {@link IDS_PER_IN_QUERY}
+ * @returns 各段；空输入交回空数组（一条查询都不发）
+ */
+export const chunksOf = <T>(items: readonly T[], size: number = IDS_PER_IN_QUERY): T[][] => {
+  const chunks: T[][] = [];
+  for (let start = 0; start < items.length; start += size) chunks.push(items.slice(start, start + size));
+  return chunks;
+};
+
+/**
  * 按一批 id 取 commit，并还原成请求时的顺序。
  *
  * @param executor - 当前事务执行器
@@ -120,13 +143,20 @@ export const readCommitBranchRef = async (
  * 那是 `assertCommitGraphIntact()`（FR-051）。读路径自己抛，会让一次普通的历史浏览
  * 因为另一条分支上的损坏而失败。
  *
+ * 超过 {@link IDS_PER_IN_QUERY} 个 id 分段查：导入整批核对同一性、合并图的宽层都可能一次给出上千个。
+ *
  * 导出是给守卫复用的：它需要的是同一条查询加上「少一行就是损坏」的判定，而不是另一条
  * 长得差不多的查询——两条 `in` 查询各自演化，迟早在「用哪个字段当 commit 主键」上分叉。
  */
 export const loadCommitsByIds = async (executor: TransactionExecutor, ids: readonly string[]): Promise<Commit[]> => {
-  const rows = await executor.getRepository(Commit).find({
-    where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: [...ids] }] }
-  });
+  const rows: Commit[] = [];
+  for (const chunk of chunksOf(ids)) {
+    rows.push(
+      ...(await executor.getRepository(Commit).find({
+        where: { combinator: 'and', rules: [{ field: 'id', operator: 'in', value: chunk }] }
+      }))
+    );
+  }
   const byId = new Map(rows.map(row => [row.id, row]));
   return ids.map(id => byId.get(id)).filter((row): row is Commit => row !== undefined);
 };

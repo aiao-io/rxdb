@@ -62,6 +62,10 @@ const audience = 'authenticated';
 const asymmetric = ['ES256', 'RS256'] as const;
 /** 遇到未知 kid 时重新取 JWKS 的最短间隔：轮换密钥能及时生效，伪造的 kid 也不会把每个请求都变成一次 JWKS 请求。 */
 const refetchInterval = 30_000;
+/** 取 JWKS 失败后的冷却时间：期间要取密钥的请求直接按暂不可用返回，故障端点不会被每个请求各打一次（冷启动时同样成立）。 */
+const failureCooldown = 5_000;
+/** 等 JWKS 端点应答（含读完响应体）的默认上限：端点挂起时按时中止，按暂不可用返回，而不是拖到入口的请求时限。 */
+const defaultJwksTimeoutMs = 5_000;
 
 const configured = (value: string | undefined) => (value === undefined || value === '' ? undefined : value);
 /**
@@ -176,19 +180,25 @@ const algorithmOf = (jwk: Jwk): PublicKey['alg'] | undefined => {
   return undefined;
 };
 const unavailable = () => new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试');
-/** 按 kid 缓存的 JWKS：未知 kid 时最多每 {@link refetchInterval} 重取一次，取失败按服务暂不可用处理。 */
+/**
+ * 按 kid 缓存的 JWKS：未知 kid 时最多每 {@link refetchInterval} 重取一次。取失败（不可达、超时、非 2xx、响应体不是 JSON、
+ * 公钥无法导入）按服务暂不可用处理，已缓存的公钥照常使用；失败后 {@link failureCooldown} 内不再重取。
+ */
 class KeySet {
   private keys = new Map<string, PublicKey>();
   private fetchedAt: number | undefined;
+  private failedAt: number | undefined;
   private pending: Promise<void> | undefined;
   constructor(
     private readonly url: string,
     private readonly fetch: typeof globalThis.fetch,
-    private readonly now: () => number
+    private readonly now: () => number,
+    private readonly timeoutMs: number
   ) {}
   async find(kid: string): Promise<PublicKey> {
     const known = this.keys.get(kid);
     if (known) return known;
+    if (this.failedAt !== undefined && this.now() - this.failedAt < failureCooldown) throw unavailable();
     if (this.fetchedAt === undefined || this.now() - this.fetchedAt >= refetchInterval) await this.refresh();
     const found = this.keys.get(kid);
     if (!found) throw rejected();
@@ -201,8 +211,20 @@ class KeySet {
     return this.pending;
   }
   private async load(): Promise<void> {
-    const response = await this.fetch(this.url, { headers: { accept: 'application/json' } }).catch(() => {
+    try {
+      this.keys = await this.download();
+      this.fetchedAt = this.now();
+      this.failedAt = undefined;
+    } catch {
+      this.failedAt = this.now();
       throw unavailable();
+    }
+  }
+  /** 取一次 JWKS 并导入其中可用于验签的公钥；任何一步失败都抛出，由 {@link KeySet.load} 统一按暂不可用处理。 */
+  private async download(): Promise<Map<string, PublicKey>> {
+    const response = await this.fetch(this.url, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(this.timeoutMs)
     });
     if (!response.ok) throw unavailable();
     const body = (await response.json()) as { keys?: unknown };
@@ -215,8 +237,7 @@ class KeySet {
         key: await crypto.subtle.importKey('jwk', jwk, algorithms[alg].key, false, ['verify'])
       });
     }
-    this.keys = keys;
-    this.fetchedAt = this.now();
+    return keys;
   }
 }
 async function verifyAsymmetric(token: Token, keys: KeySet): Promise<void> {
@@ -232,18 +253,21 @@ async function verifyAsymmetric(token: Token, keys: KeySet): Promise<void> {
 
 /**
  * 按规则建出命令入口的身份校验。`auth` 只在 {@link Identities.confirm}（接受邀请）时使用；
- * `fetch` 取 JWKS（只在 JWKS 模式下、启动后首次与遇到未知 kid 时调用），`now` 供测试注入时钟。
- * 共享密钥在第一次验签时导入为 WebCrypto 密钥，之后复用。
+ * `fetch` 取 JWKS（只在 JWKS 模式下、启动后首次与遇到未知 kid 时调用），`timeoutMs` 是等 JWKS 应答的上限（默认 5000 毫秒），
+ * `now` 供测试注入时钟。共享密钥在第一次验签时导入为 WebCrypto 密钥，之后复用。
  */
 export function createIdentities(options: {
   rules: TokenRules;
   auth: AuthLookup;
   fetch?: typeof globalThis.fetch;
+  timeoutMs?: number;
   now?: () => number;
 }): Identities {
   const now = options.now ?? Date.now;
   const { rules } = options;
-  const keys = rules.keys.kind === 'jwks' ? new KeySet(rules.keys.url, options.fetch ?? fetch, now) : undefined;
+  const timeoutMs = options.timeoutMs ?? defaultJwksTimeoutMs;
+  const keys =
+    rules.keys.kind === 'jwks' ? new KeySet(rules.keys.url, options.fetch ?? fetch, now, timeoutMs) : undefined;
   let hmac: Promise<CryptoKey> | undefined;
   const secretKey = (secret: string) =>
     (hmac ??= crypto.subtle.importKey('raw', utf8(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']));

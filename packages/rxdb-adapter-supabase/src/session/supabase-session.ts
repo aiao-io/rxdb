@@ -175,6 +175,8 @@ export class SupabaseSession {
   start(): Promise<SupabaseSessionSnapshot> {
     this.#started ??= this.#start().catch((error: unknown) => {
       this.#started = undefined;
+      // 失败可能发生在挂上监听之后：先撤掉这一次的，重试时再挂，不留两份
+      this.#unlisten();
       throw error;
     });
     return this.#started;
@@ -240,12 +242,15 @@ export class SupabaseSession {
   /**
    * 网络恢复后刷新会话并重新确认身份。
    *
-   * @remarks 离线或没有登录用户时只更新在线状态；刷新时连不上 Auth 只标为离线、保留身份；Auth 明确拒绝才退出。
+   * @remarks 离线时只更新在线状态；在线确认过的访客或未登录也只更新在线状态。身份还没经 Auth 确认的访客或未登录
+   *   （例如登录交回了会话、确认身份时连不上 Auth）照样刷新会话重新确认。刷新时连不上 Auth 只标为离线、保留身份；
+   *   Auth 明确拒绝才退出。
    */
   async reconnect(): Promise<void> {
     const client = this.client;
-    if (!this.snapshot.user || !this.#isOnline()) {
-      this.#set({ ...this.#stateOf(this.snapshot), online: this.#isOnline() && !this.snapshot.user });
+    const { user, online } = this.snapshot;
+    if (!this.#isOnline() || (!user && online)) {
+      this.#set({ ...this.#stateOf(this.snapshot), online: this.#isOnline() && !user });
       return;
     }
     const { data, error } = await client.auth.refreshSession();
@@ -292,14 +297,15 @@ export class SupabaseSession {
   dispose(): void {
     if (this.#disposed) return;
     this.#disposed = true;
-    this.#unsubscribe?.();
-    this.#channel?.close();
+    this.#unlisten();
     this.#snapshot$.complete();
     this.#identityChange$.complete();
   }
 
   async #start(): Promise<SupabaseSessionSnapshot> {
     const client = await this.#createClient(this.#url, this.#key, this.#clientOptions);
+    // 等待途中被释放（例如严格模式双挂载）：不挂监听、不确认，迟到的结果不改写后来者记下的本机身份与共用的会话
+    if (this.#disposed) return this.snapshot;
     this.#client = client;
     this.#listen(client);
     if (!this.#isOnline()) {
@@ -307,6 +313,7 @@ export class SupabaseSession {
       return this.snapshot;
     }
     const { data, error } = await client.auth.getSession();
+    if (this.#disposed) return this.snapshot;
     if (error && unreachable(error)) this.#restore();
     else if (error) await this.#reject();
     else await this.#accept(data.session);
@@ -319,6 +326,13 @@ export class SupabaseSession {
     const channel = this.#createChannel(this.#channelName);
     channel.addEventListener('message', event => this.#onChannelMessage(event.data));
     this.#channel = channel;
+  }
+
+  #unlisten(): void {
+    this.#unsubscribe?.();
+    this.#channel?.close();
+    this.#unsubscribe = undefined;
+    this.#channel = undefined;
   }
 
   #onAuthEvent(event: AuthChangeEvent, session: Session | null): void {
@@ -335,8 +349,13 @@ export class SupabaseSession {
   }
 
   #onChannelMessage(data: unknown): void {
-    if (this.#disposed || !isSignOutMessage(data)) return;
-    if (this.snapshot.user?.id === data.subject) this.#signedOut();
+    if (this.#disposed || !isSignOutMessage(data) || this.snapshot.user?.id !== data.subject) return;
+    this.#signedOut();
+    // 本标签页的 supabase-js 会话也要注销：会话存储按标签页隔离（sessionStorage、persistSession: false）时它还活着，
+    // 随后的 TOKEN_REFRESHED 会把刚退出的账号确认回来。本机会话在请求之前就清掉，连不上 Auth 只是没吊销服务端的刷新令牌
+    this.client.auth.signOut({ scope: 'local' }).then(({ error }) => {
+      if (error && !unreachable(error)) rethrowLater(error);
+    }, rethrowLater);
   }
 
   /** 确认一份会话：在线经 Auth `getUser` 确认并记下身份；离线或连不上 Auth 沿用本机记录；Auth 拒绝即退出。 */
@@ -400,6 +419,13 @@ export class SupabaseSession {
     this.#set(this.#guestState(this.#isOnline()));
   }
 
+  /**
+   * 启动之前的快照：本机记下的最近一次身份，到期了也照用。
+   *
+   * @remarks
+   * 记下的到期时刻是访问令牌的，刷新令牌通常还有效：在线启动多半确认回同一个人，首屏按它建库就不用再换一次库。
+   * 离线启动能不能沿用，由 {@link SupabaseSession.start} 按到期时刻判定。
+   */
   #initialState(): SessionState {
     const record = readSessionRecord(this.#storage, this.#recordKey);
     const state = record ? this.#signedInState(record.user, false, record.expiresAt) : this.#guestState(false);

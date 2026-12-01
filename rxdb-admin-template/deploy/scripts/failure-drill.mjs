@@ -13,9 +13,24 @@ import { run } from './lib/process.mjs';
 import { linkedRelease, readRecords } from './lib/releases.mjs';
 import { functionHealth, servesRelease } from './lib/stack.mjs';
 
+/** 发布流水线的全部步骤号（与 deploy-local.mjs 的 parseFailStep(…, 8) 一致）。 */
+const allSteps = [1, 2, 3, 4, 5, 6, 7, 8];
+
+/**
+ * 解析 `--steps`：缺值或含流水线之外的步骤号时立即报错——否则 deploy-local 会在写发布记录之前退出，
+ * 演练拿上一次的陈旧发布记录做比对，证据与本次执行不符。
+ */
+function parseSteps(argv) {
+  const index = argv.indexOf('--steps');
+  if (index === -1) return allSteps;
+  const steps = (argv[index + 1] ?? '').split(',').map(Number);
+  if (!steps.every(step => allSteps.includes(step)))
+    throw new Error(`--steps 需要逗号分隔的步骤号（1～${allSteps.length}），例如 --steps 3,7,8`);
+  return steps;
+}
+
 async function main() {
-  const index = process.argv.indexOf('--steps');
-  const steps = index === -1 ? [1, 2, 3, 4, 5, 6, 7, 8] : process.argv[index + 1].split(',').map(Number);
+  const steps = parseSteps(process.argv);
   const online = await linkedRelease(siteRoot, 'current');
   if (!online) throw new Error('还没有在线的发布：先 deploy-local');
   const drills = [];

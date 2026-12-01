@@ -47,7 +47,7 @@
 import type { SwitchVersionActions, TransactionExecutor } from '@aiao/rxdb';
 import { declareTrustedWrite, TrustedWriteIntent, uuid } from '@aiao/rxdb';
 import { resolveFirstParentReplayPath } from '../commit/commit-ancestry.js';
-import { CommitChangeSet } from '../commit/commit-change-set.entity.js';
+import type { CommitChangeSet } from '../commit/commit-change-set.entity.js';
 import { decodeCommitChangeSetUnit } from '../commit/commit-codec.js';
 import type { CommitWriteContext } from '../commit/commit-context.js';
 import { assertCommitGraphIntact } from '../commit/commit-graph-guard.js';
@@ -61,7 +61,7 @@ import {
   type WorkingTreeProjectionUnit
 } from './projection-actions.js';
 import {
-  findFirstReplayIncompatibility,
+  readReplayPathChangeSets,
   type RestoreIncompatibility,
   type WorkingTreeRestoreTarget
 } from './restore-precheck.js';
@@ -171,21 +171,6 @@ export type WorkingTreeRestoreResult =
       readonly reason: 'side_branch_target';
     };
 
-/**
- * 读一个 commit 的全部 ChangeSet，按 `sequence` 升序。
- *
- * @remarks
- * 与 `restore-precheck.ts` 里那份同形而**各自一份**：那一份是私有的，把它导出来给这里用等于让
- * 预检的内部实现变成两个模块之间的契约。排序在 JS 侧做、不依赖后端默认返回顺序：`sequence`
- * 决定重放次序，撤销要倒着走它。
- */
-const readChangeSetsOf = async (executor: TransactionExecutor, commitId: string): Promise<CommitChangeSet[]> => {
-  const rows = await executor.getRepository(CommitChangeSet).find({
-    where: { combinator: 'and', rules: [{ field: 'commitId', operator: '=', value: commitId }] }
-  });
-  return [...rows].sort((left, right) => left.sequence - right.sequence);
-};
-
 /** 三段身份拼成的比较键；空格不会出现在任何一段里，所以拼接不歧义。 */
 const identityKeyOf = (row: { namespace: string; entity: string; entityId: string }): string =>
   `${row.namespace} ${row.entity} ${row.entityId}`;
@@ -231,9 +216,15 @@ const restoreUnitOf = (context: CommitWriteContext, row: CommitChangeSet): Worki
 };
 
 /**
- * 读重放路径上的全部单元，按**撤销顺序**排好：HEAD 那个提交在前，提交内按 `sequence` 倒序。
+ * 把重放路径上的全部 ChangeSet 摊成单元，按**撤销顺序**排好：HEAD 那个提交在前，提交内按 `sequence` 倒序。
+ *
+ * @param context - 解码与重新编码用的上下文
+ * @param changeSets - 兼容性预检读过的行（`readReplayPathChangeSets()`）：与路径同序，提交内按 `sequence` 升序
+ * @returns 撤销顺序的单元，本客户端的落库形态
  *
  * @remarks
+ * 行取预检读过的那一批，不按提交再读一遍：两遍之间没有任何东西能变（同一个事务），再读就是恢复到 N 步之前多出 N 次顺序查询。
+ *
  * 路径是 HEAD 沿**第一父链**回溯到目标之前的那些提交（`resolveFirstParentReplayPath()`，US-319），它的次序就是撤销次序：
  * 每个提交的 ChangeSet 是相对第一父的增量，撤掉 HEAD 那一份业务表就等于第一父的数据，再撤下一份，依此类推。
  * 合并提交在这条路上与普通提交没有区别——撤掉它就回到它的第一父；它带进来的侧枝不在路上，侧枝的 ChangeSet
@@ -243,18 +234,11 @@ const restoreUnitOf = (context: CommitWriteContext, row: CommitChangeSet): Worki
  * 提交内今天每个身份至多一条单元（本地提交取的是工作树条目），倒着走 `sequence` 让「一个提交里同一行写了
  * 两次」也撤得对——导入的提交不保证这一点，服务端的合并结果可以对同一行写两条。
  */
-const readUnitsToUndo = async (
-  executor: TransactionExecutor,
+const unitsToUndoOf = (
   context: CommitWriteContext,
-  path: readonly string[]
-): Promise<WorkingTreeProjectionUnit[]> => {
-  const units: WorkingTreeProjectionUnit[] = [];
-  for (const commitId of path) {
-    const rows = await readChangeSetsOf(executor, commitId);
-    for (const row of rows.reverse()) units.push(restoreUnitOf(context, row));
-  }
-  return units;
-};
+  changeSets: readonly (readonly CommitChangeSet[])[]
+): WorkingTreeProjectionUnit[] =>
+  changeSets.flatMap(rows => [...rows].reverse().map(row => restoreUnitOf(context, row)));
 
 /** {@link toRestoredEntry} 里那两个与行无关的值，单列成型只为把参数表压短。 */
 interface RestoredEntryIdentity {
@@ -319,14 +303,13 @@ interface RestorePlan {
  * 回写由条目推出来，而不是另跑一遍逆向折叠：业务表叠上的必须**恰好**是工作树里记下的那份差异，
  * 冷重放（`HEAD + 条目 = 业务表`）才在恢复之后成立。
  */
-const planRestore = async (
-  executor: TransactionExecutor,
+const planRestore = (
   context: CommitWriteContext,
   branchId: string,
-  path: readonly string[],
+  changeSets: readonly (readonly CommitChangeSet[])[],
   entities: WorkingTreeRestoreTarget['entities']
-): Promise<RestorePlan> => {
-  const units = selectTargetUnits(await readUnitsToUndo(executor, context, path), entities);
+): RestorePlan => {
+  const units = selectTargetUnits(unitsToUndoOf(context, changeSets), entities);
   const identity: RestoredEntryIdentity = { branchId, unitId: uuid() };
   const entries = foldRestoreDelta(units, identity).map(row => toRestoredEntry(context, identity, row));
   const actions = projectionActionsOf(
@@ -528,10 +511,10 @@ export const restoreWorkingTree = async (
   const { path } = resolved;
   if (path.length === 0) return noopRestore(state);
 
-  const incompatible = await findFirstReplayIncompatibility(executor, context.codec, path);
-  if (incompatible) return { ok: false, reason: 'incompatible_schema', incompatible };
+  const replay = await readReplayPathChangeSets(executor, context.codec, path);
+  if (!replay.ok) return { ok: false, reason: 'incompatible_schema', incompatible: replay.incompatible };
 
-  const plan = await planRestore(executor, context, token.branchId, path, target.entities);
+  const plan = planRestore(context, token.branchId, replay.changeSets, target.entities);
   if (plan.entries.length === 0) return noopRestore(state);
   return writeRestore(executor, context, {
     branchId: token.branchId,

@@ -25,7 +25,8 @@ export interface LoginPageOptions {
  *
  * @remarks
  * 全站必须登录后才能使用（三端的路由守卫把未登录的访问带到这里，并在 `redirect` 参数里记下原来的地址）。
- * 打开时会话还没建好就先建（读公开配置、恢复本机会话）；已经登录、或登录成功之后调用 `signedIn` 交给应用跳转。
+ * 打开时会话还没建好就先建（读公开配置、恢复本机会话）；建不起来时卡片里给出「重试」，联网时自动重试。
+ * 已经登录、或登录成功之后调用 `signedIn` 交给应用跳转。
  * 登录相关的提示（验证码已发送、验证码错误等）显示在卡片里；重绘之间保留输入与键盘焦点。
  * @param host 承载登录页的容器元素；卸载时清空。
  * @param options 会话、翻译与跳转回调。
@@ -52,6 +53,29 @@ export function mountLogin(host: HTMLElement, options: LoginPageOptions): () => 
   const dismiss = () => {
     session.notify('');
     render();
+  };
+  /** 正在建立会话（读公开配置、恢复本机会话）：期间按钮旁转圈；失败后给出「重试」，联网时自动重试。 */
+  let connecting = false;
+  const connect = () => {
+    connecting = true;
+    render();
+    void perform(async () => {
+      try {
+        await session.initialize();
+      } finally {
+        connecting = false;
+      }
+    });
+  };
+  /** 重新建立会话：上一次失败的提示已经过时，先清掉。 */
+  const retry = () => {
+    session.notify('');
+    connect();
+  };
+  /** 联网、断网：会话还没建起来且没在连时重新连接，其余只重绘。 */
+  const connectivity = () => {
+    if (navigator.onLine && !session.auth && !connecting) retry();
+    else render();
   };
   function render() {
     if (disposed) return;
@@ -83,7 +107,7 @@ export function mountLogin(host: HTMLElement, options: LoginPageOptions): () => 
       },
       perform,
       draft,
-      { invited: options.invited, dismiss }
+      { invited: options.invited, dismiss, retry: connecting ? undefined : retry }
     );
     card.classList.replace('py-4', 'py-0');
     main.append(brand, card);
@@ -94,16 +118,15 @@ export function mountLogin(host: HTMLElement, options: LoginPageOptions): () => 
   }
   host.className = 'collaboration-login page-host overflow-auto';
   session.addEventListener('change', render);
-  window.addEventListener('online', render);
-  window.addEventListener('offline', render);
+  window.addEventListener('online', connectivity);
+  window.addEventListener('offline', connectivity);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
-  render();
-  void perform(() => session.initialize());
+  connect();
   return () => {
     disposed = true;
     session.removeEventListener('change', render);
-    window.removeEventListener('online', render);
-    window.removeEventListener('offline', render);
+    window.removeEventListener('online', connectivity);
+    window.removeEventListener('offline', connectivity);
     unsubscribeLanguage?.();
     host.replaceChildren();
   };

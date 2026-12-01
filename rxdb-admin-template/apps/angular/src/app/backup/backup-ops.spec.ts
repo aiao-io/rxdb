@@ -38,6 +38,37 @@ describe('collectBackup', () => {
     expect(collected.sha256).toBe('abc123');
     expect(collected.bytes).toBe(payload.length);
   });
+
+  it('共享内存支撑的字节块拷进独立缓冲再拼归档（浏览器的 Blob 拒收共享内存视图）', async () => {
+    const NativeBlob = Blob;
+    vi.stubGlobal(
+      'Blob',
+      class extends NativeBlob {
+        constructor(parts: BlobPart[]) {
+          if (parts.some(part => ArrayBuffer.isView(part) && !(part.buffer instanceof ArrayBuffer)))
+            throw new TypeError('The provided ArrayBufferView value must not be shared.');
+          super(parts);
+        }
+      }
+    );
+    const shared = new Uint8Array(new SharedArrayBuffer(4));
+    shared.set([1, 2, 3, 4]);
+    const adapter = {
+      backup: async (sink: WritableStream<Uint8Array>) => {
+        const writer = sink.getWriter();
+        await writer.write(shared);
+        await writer.close();
+        return { sha256: 'shared', bytes: shared.length };
+      },
+      restore: async () => ({ sha256: '' })
+    };
+    try {
+      const collected = await collectBackup(adapter);
+      expect(new Uint8Array(await collected.blob.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3, 4]));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('backupDownloadName', () => {

@@ -5,7 +5,7 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, branch, working-tree, header, collaboration]
 dependsOn: [ADMIN-US-226, ADMIN-US-227, ADMIN-US-238]
 capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-314]
@@ -268,7 +268,7 @@ AC 按交付阶段排列：AC#1～AC#11 属阶段 A，AC#12～AC#19 属阶段 B�
 - [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)
 - 前置：[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)
 - 前置：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
-- 同批：[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段、遮罩、清撤销栈）
+- 同批：[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段、遮罩、清撤销栈）。不写进 dependsOn：250 的跟随与位置自检要用本故事的芯片与进入步骤，已声明 250 → 249，反向再加一条边即成环；本故事的切换、新建与取回要用的独占段在 250 的步骤一交付，两条同在阶段 1 交付。
 - 同批：[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)（云端登记）、[ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](ADMIN-US-230-explicit-pull-visible.md)（落后数、工作分支的重建）、[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（进入空间、空间级解锁）
 - 旧故事：[ADMIN-US-205 任务草稿与连续编辑](ADMIN-US-205-task-draft-continuous-editing.md)（AC#2、AC#4、AC#7 由本故事接替）、[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](ADMIN-US-221-task-drafts-on-working-tree.md)（AC#6 由本故事接替）、[ADMIN-US-206 草稿云同步、跨设备续作与离线恢复](ADMIN-US-206-draft-sync-offline-recovery.md)（取回分支沿用其 AC#2 的行为）
 - 后续：[ADMIN-US-273 新建分支时带走已推送分支上的未推送修改](ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md)、[ADMIN-US-251 升级后存量分支与变更请求照常可用](ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md)、[ADMIN-US-252 离线开工](ADMIN-US-252-offline-start.md)、[ADMIN-US-253 分支管理](ADMIN-US-253-branch-management.md)（「已合并」分组下线、删除仅在此设备的分支）、[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)、[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（主干位置的上下文条）

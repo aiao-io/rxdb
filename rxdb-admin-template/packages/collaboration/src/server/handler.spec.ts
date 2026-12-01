@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import { taskCommit } from '../commit.testing.js';
 import { CollaborationError, type Identity } from '../model.js';
+import { maxChanges } from '../records.js';
+import { diffAssets } from '../schema.testing.js';
 import { unavailable } from './availability.js';
 import { bodyLimit, commandHandler, errorResponse, type HandlerOptions, type RepositoryApi } from './handler.js';
 import type { HealthReport } from './health.js';
@@ -149,13 +152,47 @@ describe('fetch 风格的命令处理函数', () => {
     expect(timed(config)).toBeGreaterThanOrEqual(0);
   });
   it('上限装得下一个改动一万条资产记录的提交（交换格式约 2.3 MiB）', async () => {
-    const operation = vi.fn(async () => ({}));
+    const operation = vi.fn(async () => ({ head: 'big' }));
     const handle = setup(operation);
+    const records = Object.fromEntries(
+      Array.from({ length: maxChanges }, (_, index) => [
+        `asset-${index}`,
+        { entity: 'Asset' as const, fields: { name: `Laptop ${index}`, purchasePrice: index, categoryId: 'category' } }
+      ])
+    );
+    const big = taskCommit({
+      id: 'big',
+      parent: 'root',
+      authorId: user.id,
+      message: 'Big',
+      changes: diffAssets({}, records)
+    });
+    const body = JSON.stringify({
+      type: 'upload',
+      operationId: 'op',
+      taskId: 'task',
+      expectedHead: 'root',
+      commits: [big]
+    });
+    expect(body.length).toBeGreaterThan(2 * 1024 * 1024);
+    expect(body.length).toBeLessThan(bodyLimit);
+    const uploaded = await handle(command('http://edge.test/workspaces/team/assets/commands', body));
+    expect([uploaded.status, await uploaded.json()]).toEqual([200, { head: 'big' }]);
+    expect(operation).toHaveBeenCalledWith(
+      user,
+      'team',
+      'assets',
+      expect.objectContaining({ type: 'upload', commits: [expect.objectContaining({ commitId: 'big' })] })
+    );
+    // 上限以内的大请求体被完整读完、交给命令校验：超长的名称由输入校验以 invalid 拒绝，而不是在体积这一关报 limit
     const bulky = JSON.stringify({ ...task, name: 'x'.repeat(3 * 1024 * 1024) });
-    const accepted = await handle(command('http://edge.test/workspaces/team/assets/commands', bulky));
-    // 请求体被完整读完、交给了命令校验（名称超长由输入校验拒绝），而不是在体积这一关就被拒。
-    expect(await accepted.json()).not.toMatchObject({ error: 'limit' });
-  });
+    const rejected = await handle(command('http://edge.test/workspaces/team/assets/commands', bulky));
+    expect([rejected.status, await rejected.json()]).toEqual([
+      409,
+      { error: 'invalid', message: '请求字段不合法', details: {} }
+    ]);
+    expect(operation).toHaveBeenCalledTimes(1);
+  }, 30_000);
   it('请求体超过 4 MiB 时停止读取并拒绝；声明的长度超限时不读请求体', async () => {
     const operation = vi.fn(async () => ({}));
     const handle = setup(operation);

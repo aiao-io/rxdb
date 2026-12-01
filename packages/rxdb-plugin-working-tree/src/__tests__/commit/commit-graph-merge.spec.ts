@@ -31,7 +31,7 @@ import { readCommitExportPage } from '../../commit/commit-exchange.js';
 import { CommitForkPoint } from '../../commit/commit-fork-point.entity.js';
 import type { CommitKind } from '../../commit/commit.entity.js';
 import { Commit } from '../../commit/commit.entity.js';
-import { listCommits } from '../../commit/list-commits.js';
+import { listCommits, loadCommitsByIds } from '../../commit/list-commits.js';
 import { buildCommitRows } from '../../commit/write-commit.js';
 import { planBranchFromCommit } from '../../working-tree/branch-from-commit.js';
 import { restoreWorkingTree, type WorkingTreeRestoreResult } from '../../working-tree/restore-command.js';
@@ -96,6 +96,38 @@ const mergedScene = (): WorkingTreeScene => {
 };
 
 const idsOf = (commits: readonly { readonly id: string }[]): string[] => commits.map(commit => commit.id);
+
+/**
+ * 一条 1201 个提交的线性历史，HEAD 停在最后一个：比一条 `in` 查询的 id 上限（500）多出两段还有零头。
+ *
+ * @remarks
+ * SQLite 家族把 `in` 的每个值绑成一个参数，而语句的参数个数有上限；整段历史塞进一条语句，超过上限的那天抛的是驱动错误。
+ */
+const longLinearScene = (): { readonly scene: WorkingTreeScene; readonly ids: string[] } => {
+  const ids = Array.from({ length: 1201 }, (_, index) => `L${String(index).padStart(4, '0')}`);
+  const scene = createWorkingTreeScene({ headCommitId: ids[ids.length - 1], headRevision: ids.length });
+  ids.forEach((id, index) => seed(scene, id, index === 0 ? [] : [ids[index - 1]], index));
+  return { scene, ids };
+};
+
+/** 某张表上每一条 `in` 查询各带了多少个值，按查询顺序。 */
+const inSizesOf = (scene: WorkingTreeScene, EntityClass: typeof Commit | typeof CommitChangeSet): number[] =>
+  scene.probe.finds
+    .filter(call => call.entity === getEntityMetadata(EntityClass).name)
+    .flatMap(call => call.where.rules as readonly { readonly operator?: string; readonly value?: unknown }[])
+    .flatMap(rule => (rule.operator === 'in' && Array.isArray(rule.value) ? [rule.value.length] : []));
+
+describe('loadCommitsByIds()：一条 in 查询里的 id 有上限', () => {
+  it('超过 500 个 id 分段查，交回的仍按请求顺序', async () => {
+    const { scene, ids } = longLinearScene();
+    const wanted = [...ids].reverse();
+
+    const loaded = await loadCommitsByIds(scene.probe.executor, wanted);
+
+    expect(idsOf(loaded)).toEqual(wanted);
+    expect(inSizesOf(scene, Commit)).toEqual([500, 500, 201]);
+  });
+});
 
 describe('listCommits()：合并图上子先于父（US-319 AC#6）', () => {
   it('每个可达提交恰好一次，任何祖先都不排在它的子前面', async () => {
@@ -259,6 +291,16 @@ describe('导出：某个提交之后的提交，父先于子、落库形态（U
       contentFingerprint: stored.contentFingerprint,
       units: [unitOf('M')]
     });
+  });
+
+  it('首次全量导出一段长历史：变更集按每条 500 个提交 id 分段读，每个提交的单元一个不少', async () => {
+    const { scene, ids } = longLinearScene();
+
+    const page = await readCommitExportPage(scene.probe.executor, SCENE_BRANCH_ID);
+
+    expect(page.commits.map(record => record.commitId)).toEqual(ids);
+    expect(page.commits.slice(1).every(record => record.units.length === 1)).toBe(true);
+    expect(inSizesOf(scene, CommitChangeSet)).toEqual([500, 500, 201]);
   });
 
   it('afterCommitId 就是 HEAD：空页；本库里没有的提交：抛错，而不是从头导出', async () => {

@@ -1,6 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Notice, WorkspaceSummary } from '../model.js';
+import type { Notice, PullRequest, WorkspaceSummary } from '../model.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
 import { notificationsView } from './notifications-view.js';
@@ -21,11 +21,23 @@ const notice = (id: string, overrides: Partial<Notice> = {}): Notice => ({
   at: Date.now(),
   ...overrides
 });
-function setup(notifications: Notice[], earlier = false) {
+const pullRequest = (id: string, title: string, status: PullRequest['status'] = 'review'): PullRequest => ({
+  id,
+  taskId: 't1',
+  authorId: 'alice',
+  title,
+  description: '',
+  target: 'shared',
+  status,
+  revision: 1,
+  candidateId: null,
+  subscribers: ['alice']
+});
+function setup(notifications: Notice[], earlier = false, prs: PullRequest[] = [pullRequest('p1', '采购电脑')]) {
   const snapshot = {
     unread: notifications.filter(item => !item.read).length,
     notifications,
-    prs: [{ id: 'p1', title: '采购电脑', status: 'review' }],
+    prs,
     earlier: { prs: false, tasks: false, notices: earlier }
   } as unknown as WorkspaceSummary;
   const calls: string[] = [];
@@ -35,14 +47,17 @@ function setup(notifications: Notice[], earlier = false) {
       calls.push(`${command.type}:${command.id}`);
       return {};
     }),
-    loadEarlierNotices: vi.fn(async () => undefined)
+    loadEarlierNotices: vi.fn(async () => undefined),
+    loadPr: vi.fn(async (prId: string) => {
+      calls.push(`load_pr:${prId}`);
+    })
   };
   const perform: Perform = async work => {
     await work();
   };
   const open = vi.fn((item: Notice) => calls.push(`open:${item.id}`));
-  const view = notificationsView(controller as unknown as CollaborationController, perform, open);
-  return { view, controller, open, calls };
+  const render = () => notificationsView(controller as unknown as CollaborationController, perform, open);
+  return { view: render(), render, controller, open, calls };
 }
 
 describe('通知', () => {
@@ -60,11 +75,40 @@ describe('通知', () => {
     expect(items[1].textContent).toContain('已读');
     expect(items[1].querySelector('.status')).toBeNull();
   });
-  it('点一条通知：先标为已读，再交给挂载方打开对应的 PR', async () => {
+  it('点一条通知：先标为已读，再按标识把它指向的 PR 读进团队页，然后交给挂载方打开', async () => {
     const { view, calls, open } = setup([notice('n1')]);
     view.querySelector<HTMLButtonElement>('ul button')!.click();
     await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
-    expect(calls).toEqual(['read_notice:n1', 'open:n1']);
+    expect(calls).toEqual(['read_notice:n1', 'load_pr:p1', 'open:n1']);
+  });
+  it('通知指向已加载窗口之外的 PR：标题是「较早的数据 PR」加短标识，不是裸 UUID', () => {
+    const prId = '01937c5e-7f1a-7000-8000-00000000abcd';
+    const { view } = setup([notice('n1', { prId })]);
+    const title = view.querySelector('ul button')!.textContent!;
+    expect(title).toContain('较早的数据 PR 0000abcd');
+    expect(title).not.toContain(prId);
+  });
+  it('点开窗口之外 PR 的通知：按标识把它读进团队页（不逐窗往前读），再打开；之后重绘显示它的真实标题与状态', async () => {
+    const prId = '01937c5e-7f1a-7000-8000-00000000abcd';
+    const { view, render, controller, open, calls } = setup([notice('n1', { prId })], false, []);
+    controller.loadPr.mockImplementation(async (id: string) => {
+      calls.push(`load_pr:${id}`);
+      controller.snapshot = { ...controller.snapshot, prs: [pullRequest(prId, '去年的 PR', 'merged')] };
+    });
+    view.querySelector<HTMLButtonElement>('ul button')!.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(calls).toEqual(['read_notice:n1', `load_pr:${prId}`, 'open:n1']);
+    const title = render().querySelector('ul button')!.textContent!;
+    expect(title).toContain('去年的 PR');
+    expect(title).toContain('已合并');
+    expect(title).not.toContain('较早的数据 PR');
+  });
+  it('读不到通知指向的 PR（已删除或无权访问）时照常交给挂载方打开，标题仍是「较早的数据 PR」', async () => {
+    const { view, render, open, calls } = setup([notice('n1', { prId: 'gone' })], false, []);
+    view.querySelector<HTMLButtonElement>('ul button')!.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(calls).toEqual(['read_notice:n1', 'load_pr:gone', 'open:n1']);
+    expect(render().querySelector('ul button')!.textContent).toContain('较早的数据 PR gone');
   });
   it('没有通知时显示空状态；窗口之外还有更早的通知时提供加载入口', async () => {
     expect(setup([]).view.textContent).toContain('暂无通知');

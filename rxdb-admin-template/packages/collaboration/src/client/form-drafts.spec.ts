@@ -179,4 +179,36 @@ describe('pending form inputs across asynchronous refresh', () => {
     new FormDrafts(host).restore('view', 'bob/team/task');
     expect(restored.control.value).toBe('');
   });
+  it('存储里的持久草稿损坏（不是 JSON、形状不对）时按没有草稿处理并清掉坏值，重绘照常进行', () => {
+    for (const broken of ['[["k"', 'null', '{"a":1}', '[["自定义结果（JSON 值）:0", null]]', '[1]']) {
+      sessionStorage.setItem('admin-collaboration-form:alice/team/task', broken);
+      const host = document.createElement('div');
+      const restored = input('自定义结果（JSON 值）');
+      restored.control.dataset['persistentDraft'] = 'true';
+      host.append(restored.wrapper);
+      const state = new FormDrafts(host);
+      expect(() => state.restore('view', 'alice/team/task'), broken).not.toThrow();
+      expect(restored.control.value, broken).toBe('');
+      expect(sessionStorage.getItem('admin-collaboration-form:alice/team/task'), broken).toBeNull();
+    }
+  });
+  it('存储被禁用（写入抛错）时记住输入不抛错：本页重绘仍保留输入，只是不跨刷新', () => {
+    const host = document.createElement('div');
+    const state = new FormDrafts(host);
+    host.addEventListener('input', state.remember);
+    state.restore('view', 'alice/team/task');
+    const decision = input('自定义结果（JSON 值）');
+    decision.control.dataset['persistentDraft'] = 'true';
+    host.append(decision.wrapper);
+    vi.spyOn(sessionStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    decision.control.value = '999';
+    expect(() => state.remember({ target: decision.control } as unknown as Event)).not.toThrow();
+    const restored = input('自定义结果（JSON 值）');
+    restored.control.dataset['persistentDraft'] = 'true';
+    host.replaceChildren(restored.wrapper);
+    state.restore('view', 'alice/team/task');
+    expect(restored.control.value).toBe('999');
+  });
 });

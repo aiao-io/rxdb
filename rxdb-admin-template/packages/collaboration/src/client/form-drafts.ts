@@ -1,5 +1,33 @@
 /** 表单草稿管理的控件：输入框、多行文本框与下拉选择。 */
 type DraftControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+/** 一个控件的草稿：取值与勾选状态。 */
+interface Draft {
+  value: string;
+  checked: boolean;
+}
+
+const isDraftEntry = (entry: unknown): entry is [string, Draft] => {
+  if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== 'string') return false;
+  const draft = entry[1] as Partial<Draft> | null;
+  return typeof draft?.value === 'string' && typeof draft.checked === 'boolean';
+};
+
+/**
+ * 读出 sessionStorage 里的持久草稿。值不可信（同一上下文的多个标签页共用这个键，旧版本可能写下别的形状）：
+ * 不是 JSON 或形状不对时清掉坏值，按没有草稿处理。
+ */
+function savedDrafts(keyName: string): [string, Draft][] {
+  const saved = sessionStorage.getItem(keyName);
+  if (!saved) return [];
+  try {
+    const entries: unknown = JSON.parse(saved);
+    if (Array.isArray(entries) && entries.every(isDraftEntry)) return entries;
+  } catch {
+    // 不是 JSON：与形状不对一样清掉
+  }
+  sessionStorage.removeItem(keyName);
+  return [];
+}
 
 /**
  * 协作面板重绘时保留面板里尚未提交的输入（任务名称、评论、回复、冲突处理选择等）与 details 的展开状态；跨账号或任务不复用。
@@ -8,10 +36,10 @@ type DraftControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 export class FormDrafts {
   private context = '';
   private readonly disclosures = new Map<string, boolean>();
-  private readonly values = new Map<string, { value: string; checked: boolean }>();
+  private readonly values = new Map<string, Draft>();
   private keyName = '';
   private persistentContext = '';
-  private readonly persistent = new Map<string, { value: string; checked: boolean }>();
+  private readonly persistent = new Map<string, Draft>();
   constructor(private readonly host: HTMLElement) {}
   remember = (event: Event): void => {
     const target = event.target;
@@ -27,7 +55,11 @@ export class FormDrafts {
     this.values.set(key, value);
     if (!target.dataset['persistentDraft']) return;
     this.persistent.set(key, value);
-    sessionStorage.setItem(this.keyName, JSON.stringify([...this.persistent]));
+    try {
+      sessionStorage.setItem(this.keyName, JSON.stringify([...this.persistent]));
+    } catch {
+      // 存储被禁用或已满：草稿只留在本页内存里，重绘照常恢复，只是不跨刷新
+    }
   };
   rememberDisclosures(): void {
     for (const details of this.host.querySelectorAll<HTMLDetailsElement>('details[data-disclosure-key]'))
@@ -54,10 +86,7 @@ export class FormDrafts {
       this.persistent.clear();
       this.persistentContext = persistentContext;
       this.keyName = `admin-collaboration-form:${persistentContext}`;
-      const saved = sessionStorage.getItem(this.keyName);
-      if (saved)
-        for (const [key, value] of JSON.parse(saved) as [string, { value: string; checked: boolean }][])
-          this.persistent.set(key, value);
+      for (const [key, value] of savedDrafts(this.keyName)) this.persistent.set(key, value);
     }
     if (this.context !== context) {
       this.values.clear();

@@ -2,6 +2,8 @@ import { validateFieldValue, type FieldFormat, type FieldValidationRule } from '
 import type { Check, DataRow, Records, SchemaManifest, Value } from './model.js';
 import { rowAt } from './records.js';
 import {
+  decodeBoolean,
+  decodeDate,
   fitRow,
   isMissing,
   schemaModel,
@@ -100,28 +102,6 @@ export function checkMessage(rule: CheckRule, field: RecordField, entity: Entity
   }
 }
 
-/**
- * 记录里的日期是 JSON 文本：必须以 `YYYY-MM-DD` 开头、能被解析、且日期部分是真实存在的日子，才解码成 `Date`
- * 交给平台校验；其余取值（含数字时间戳与其他格式的文本）一律判为无效日期，不做隐式转换。
- */
-export function decodeDate(value: Value): Date | null {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(value)) return null;
-  const time = Date.parse(value);
-  if (!Number.isFinite(time)) return null;
-  const day = value.slice(0, 10);
-  const date = new Date(`${day}T00:00:00.000Z`);
-  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === day ? new Date(time) : null;
-}
-
-/**
- * 记录里的布尔按落库形态解读：SQLite 系后端（三端应用用的 sqlite-wasm）的变更日志把布尔列写成 0 / 1，
- * JSON 原生的 true / false 照收；其余取值原样交给平台校验（报「必须为布尔值」）。只用于检查，记录里的取值不改写。
- */
-export function decodeBoolean(value: Value): Value {
-  if (value === 0) return false;
-  return value === 1 ? true : value;
-}
-
 /** 属性取值的规则：日期与布尔先按落库形态解码，再交给平台的 `validateFieldValue()`；通过返回 null。 */
 function valueRule(field: RecordField, value: Value): CheckRule | null {
   const descriptor = field.descriptor;
@@ -173,7 +153,7 @@ function recordChecks(model: SchemaModel, id: string, row: DataRow, lookup: Look
   for (const field of entity.fields) {
     const value = row.fields[field.name];
     if (!field.descriptor.unique || !comparable(field, value)) continue;
-    if (lookup.holders(uniqueKey(entity.entity, field.name, value))[0] !== id) add(field, 'unique');
+    if (lookup.holders(uniqueKey(entity.entity, field, value))[0] !== id) add(field, 'unique');
   }
   for (const field of entity.fields) {
     if (field.target === undefined) continue;
@@ -199,7 +179,7 @@ function holdersOf(model: SchemaModel, records: Records, ids: readonly string[])
     for (const field of entity.fields) {
       const value = records[id].fields[field.name];
       if (!field.descriptor.unique || !comparable(field, value)) continue;
-      const key = uniqueKey(entity.entity, field.name, value);
+      const key = uniqueKey(entity.entity, field, value);
       holders.set(key, [...(holders.get(key) ?? []), id]);
     }
   }

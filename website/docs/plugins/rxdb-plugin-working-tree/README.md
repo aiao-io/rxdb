@@ -663,7 +663,7 @@ const json = mergeCommitJson({
 - **多出来的字段**拒（`unknown_field`）：丢掉它，发送方以为它被传达了；多出来的常是协议漂移的第一个信号（捕获期的 `fingerprint` / `baseFingerprint`、`CommitChangeSet` 的 `sequence` 被一并带了过来），而它们都不进指纹，收下也核对不了；
 - **缺了的字段**拒（`missing_field`）：没有能补的默认值——`authorId` 补成 `null` 就成了缺作者的提交，`transactionId` 补成 `null` 就把一笔事务拆成了几笔，两者都改变指纹；
 - **`createdAt`** 只收 `toISOString()` 写得出来的那一种（`2026-11-18T03:04:05.678Z`，再写一遍逐字相同）。只有日期、没有毫秒、带时区偏移的写法都拒：`Date` 的构造器认得它们，有的按本地时区解读，有的把不存在的日子顺延（`2026-02-30` 成了 3 月 2 日）。时间不进指纹，这里放过去的错，指纹核对兜不住；
-- **补丁里有 JSON 表示不了的值**拒（`not_json_value`）：`undefined`、`NaN` 与无穷、`bigint`、函数、`Date`、`Map`、字节数组、类实例、循环引用、稀疏数组的空位——`JSON.stringify` 会把它们丢掉或改写成别的值。
+- **补丁里有 JSON 表示不了的值**拒（`not_json_value`）：`undefined`、`NaN` 与无穷、`bigint`、函数、`Date`、`Map`、字节数组、类实例、循环引用、稀疏数组的空位——`JSON.stringify` 会把它们丢掉或改写成别的值；容器嵌套超过 1000 层（与 SQLite JSON 函数的嵌套上限同数）同样拒，再深核对与指纹的递归就会栈溢出。
 
 序列化逐字段挑出交换格式的字段（单元可以是带着捕获期指纹的对象，那两列不上线），再按解析的规则把产物过一遍：`serializeCommitExchangeRecord()` 交得出来的，对面的 `parseCommitExchangeRecord()` 一定收得下，收回来与原记录逐字段相等。
 

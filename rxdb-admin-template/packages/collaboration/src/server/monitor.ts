@@ -1,7 +1,8 @@
 /**
  * 错误监控（ADMIN-US-217 AC#7）：命令入口里的未处理错误（请求处理中抛出的非业务错误、连接池里空闲连接的错误）交给可插拔的上报器。
- * 报告先脱敏再交出：不含 access / refresh token、API key、连接串口令、验证码、邀请令牌摘要与邮箱（含受邀邮箱）；
- * 只带排障需要的错误名、消息、SQLSTATE、详情、堆栈与请求的方法和路径，不带查询串、请求头、请求体、SQL 文本与绑定参数。
+ * 报告先脱敏再交出：不含 access token（JWT）、Authorization 头与键值形式里的令牌（含 refresh token）、API key、连接串口令、验证码、
+ * 邀请令牌摘要与邮箱（含受邀邮箱）。命令入口只收 access token，不经手 refresh token；脱离上下文的裸不透明串与普通标识无从区分，不做猜测替换。
+ * 报告只带排障需要的错误名、消息、SQLSTATE、详情、堆栈与请求的方法和路径，不带查询串、请求头、请求体、SQL 文本与绑定参数。
  * 两种上报器：控制台（每条一行 `ADMIN_ERROR <JSON>`，由平台或容器的日志汇收集）与 HTTP 收集器（`ADMIN_ERROR_REPORT_URL`）。
  * 只用 fetch 与标准库，Node 入口与 Edge Function（Deno）跑同一份代码。
  */

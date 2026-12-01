@@ -19,6 +19,7 @@ const branchKey = (branch: HistoryBranch) => ('prId' in branch ? `pr:${branch.pr
  * 按「分支 + 头提交」缓存的提交历史，供视图同步读取。提交链不可变，同一个头下读到的页永远有效；
  * 头变化即换键，从第一页重新读，旧头的页随之丢弃。
  * - {@link CommitHistory.peek}：命中同步返回；未命中返回 undefined 并在后台读第一页，同一键只读一次，读完通知 `loaded`。
+ *   读完时分支的头已经换走（视图最近一次读的不是这个头），这一页作废：不写入、不通知，失败也不报告。
  * - 失败：记录该键，之后的 `peek` 不再自动重试，避免失败请求在重绘里形成重试风暴；{@link CommitHistory.retry} 清除记录后再试。
  * - {@link CommitHistory.loadEarlier}：用户操作，用最后一页的 `nextBefore` 读下一页并接在后面，失败抛给调用方。
  * - {@link CommitHistory.reset}：丢弃全部历史并使进行中的读取失效，其结果不再写入，也不再通知。
@@ -30,6 +31,8 @@ export class CommitHistory {
   private readonly pending = new Map<string, Promise<void>>();
   /** 第一页读取失败过的 `${分支}@${头}`。 */
   private readonly failures = new Set<string>();
+  /** 每条分支最近一次被读取的 `${分支}@${头}`：第一页读完时分支已换到别的头，结果作废。 */
+  private readonly heads = new Map<string, string>();
   private epoch = 0;
 
   /**
@@ -46,7 +49,9 @@ export class CommitHistory {
   /** 同步读取分支在 `head` 下的历史；`head` 为 null（空分支、任务还没有提交）时是空列表，不发请求。 */
   peek(branch: HistoryBranch, head: string | null): HistoryView | undefined {
     if (head === null) return { commits: [], hasEarlier: false };
-    const slot = `${branchKey(branch)}@${head}`;
+    const key = branchKey(branch);
+    const slot = `${key}@${head}`;
+    this.heads.set(key, slot);
     const entry = this.entries.get(slot);
     if (entry) return { commits: entry.commits, hasEarlier: entry.nextBefore !== null };
     if (this.pending.has(slot) || this.failures.has(slot)) return undefined;
@@ -88,19 +93,22 @@ export class CommitHistory {
     this.entries.clear();
     this.pending.clear();
     this.failures.clear();
+    this.heads.clear();
   }
 
-  /** 后台读第一页：成功写入并通知，失败记下该键并报告一次；期间被重置则两者都不做。 */
+  /** 后台读第一页：成功写入并通知，失败记下该键并报告一次；期间被重置或分支已换到别的头则两者都不做。 */
   private first(branch: HistoryBranch, slot: string): Promise<void> {
     const epoch = this.epoch;
+    const key = branchKey(branch);
+    const current = () => epoch === this.epoch && this.heads.get(key) === slot;
     return this.fetch(branch, undefined).then(
       page => {
-        if (epoch !== this.epoch) return;
+        if (!current()) return;
         this.entries.set(slot, { commits: page.commits, nextBefore: page.nextBefore });
         this.loaded();
       },
       (error: unknown) => {
-        if (epoch !== this.epoch) return;
+        if (!current()) return;
         this.failures.add(slot);
         this.failed(error);
       }

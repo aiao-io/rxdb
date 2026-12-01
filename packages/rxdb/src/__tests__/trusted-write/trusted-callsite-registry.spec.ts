@@ -771,7 +771,7 @@ describe('扫描排除（epic-006「受信调用点登记表」的排除段）',
     expect(SCANNED_FILES.filter(file => !isScannedSourcePath(file.path)).map(file => file.path)).toEqual([]);
   });
 
-  it('登记表点名的 13 个文件一个都不在核心的扫描清单里', () => {
+  it('登记表点名的 15 个文件一个都不在核心的扫描清单里', () => {
     // 反过来断言：抽包之后它们**应该**全部不在。哪天有一个回到核心而登记表没跟着改，
     // 这里会红——而 T066 那一侧不会，它按基名找，找得到就算数，不问在哪个包。
     const scanned = new Set(SCANNED_FILES.map(file => file.path.split('/').pop()));

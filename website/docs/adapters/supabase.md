@@ -611,10 +611,10 @@ release();
 
 `databaseName(baseName, { maxBytes })` 在算名字时就按本地后端的上限校验，超出时报错写明上限、实际长度与基础名最多多长，不用等到打开库那一刻报不透明的失败。名字比基础名多 17 个字节，后端看到的库名（`rxdb.config.dbName`）再多 `@0_1` 4 个字节：
 
-| 本地后端            | 库名上限（含 `@0_1`） | 基础名最多 | 常量                                      |
-| ------------------- | --------------------- | ---------- | ----------------------------------------- |
-| wa-sqlite 内置 VFS  | 49 字节               | 28 字节    | `WA_SQLITE_MAX_DATABASE_NAME_BYTES`       |
-| sqlite-wasm idb VFS | 46 字节               | 25 字节    | `SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES` |
+| 本地后端                         | 库名上限（含 `@0_1`） | 基础名最多 | 常量                                      |
+| -------------------------------- | --------------------- | ---------- | ----------------------------------------- |
+| wa-sqlite 内置 VFS               | 49 字节               | 28 字节    | `WA_SQLITE_MAX_DATABASE_NAME_BYTES`       |
+| sqlite-wasm idb / idb-memory VFS | 46 字节               | 25 字节    | `SQLITE_WASM_IDB_MAX_DATABASE_NAME_BYTES` |
 
 两个适配器连接时也按同一个上限校验。
 

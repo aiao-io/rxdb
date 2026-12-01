@@ -23,17 +23,18 @@ const fromOwnOrigin = source => {
 self.addEventListener('message', event => {
   if (event.origin !== self.location.origin || event.data?.type !== 'cache-shell' || !fromOwnOrigin(event.source))
     return;
-  const urls =
-    Array.isArray(event.data.urls) ?
-      event.data.urls
-        .filter(value => typeof value === 'string')
-        .map(value => new URL(value, self.location.origin))
-        .filter(asset)
-        .map(url => url.href)
-    : [];
   event.waitUntil(
     (async () => {
       try {
+        // 解析放在 try 内：无法解析的条目（如 'http://'）也应答失败，页面不必等到超时
+        const urls =
+          Array.isArray(event.data.urls) ?
+            event.data.urls
+              .filter(value => typeof value === 'string')
+              .map(value => new URL(value, self.location.origin))
+              .filter(asset)
+              .map(url => url.href)
+          : [];
         const cache = await caches.open(CACHE);
         await cache.addAll([...new Set([shell, ...urls])]);
         event.ports[0]?.postMessage({ ok: true });
@@ -43,25 +44,31 @@ self.addEventListener('message', event => {
     })()
   );
 });
+/**
+ * 网络优先：只有网络失败才回放缓存。写缓存是附带动作，交给 waitUntil 在后台完成——
+ * 打不开缓存或写入失败（如配额超限）不能把已经成功的网络响应变成错误。
+ */
+async function networkFirst(event, key) {
+  let response;
+  try {
+    response = await fetch(event.request);
+  } catch (error) {
+    const cached = await (await caches.open(CACHE)).match(key);
+    if (cached) return cached;
+    throw error;
+  }
+  if (response.ok) {
+    // 先同步克隆：页面开始读取响应体后再克隆会失败
+    const copy = response.clone();
+    event.waitUntil(caches.open(CACHE).then(cache => cache.put(key, copy)));
+  }
+  return response;
+}
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   const navigation =
     event.request.mode === 'navigate' && url.origin === self.location.origin && url.pathname === '/collaboration';
   if (!navigation && !asset(url)) return;
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE);
-      const key = navigation ? shell : event.request;
-      try {
-        const response = await fetch(event.request);
-        if (response.ok) await cache.put(key, response.clone());
-        return response;
-      } catch (error) {
-        const cached = await cache.match(key);
-        if (cached) return cached;
-        throw error;
-      }
-    })()
-  );
+  event.respondWith(networkFirst(event, navigation ? shell : event.request));
 });

@@ -81,8 +81,9 @@ async function main() {
   console.info(
     `对部署地址跑协作 E2E：发布 ${release}（函数 ${functions}），三端 ${Object.values(local.web).join('、')}`
   );
-  if (otpSeconds) await setOtpExpiry(secrets, functions ?? 'none', otpSeconds);
   try {
+    // 放在 try 内：auth 容器已按短有效期重建、但健康等待超时时，finally 仍会恢复为 1 小时
+    if (otpSeconds) await setOtpExpiry(secrets, functions ?? 'none', otpSeconds);
     await nx(
       ['run', 'admin-collaboration:e2e-deployed', '--output-style=stream', '--', ...projects, ...playwrightArgs],
       {

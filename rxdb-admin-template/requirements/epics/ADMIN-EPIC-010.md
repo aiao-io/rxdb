@@ -20,7 +20,7 @@ owner: jimmy
 
 - [ ] 每个账号自带一个能上云的个人空间，固定为直接推送，只有本人（[ADMIN-US-266](../stories/collaboration/ADMIN-US-266-personal-space.md)）
 - [ ] 旧本机数据由用户预览后搬入个人空间，不自动上传；246、247 交付后工作台库下线，既有用例在个人空间上复验（[ADMIN-US-267](../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)）
-- [ ] 备份恢复之后与云端有明确的对账步骤；V9 通过后开工，不通过保持 Blocked（[ADMIN-US-268](../stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)）
+- [ ] 备份恢复之后与云端有明确的对账步骤；V9 通过后开工，不通过时标为 Blocked（[ADMIN-US-268](../stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)）
 
 ## 故事
 

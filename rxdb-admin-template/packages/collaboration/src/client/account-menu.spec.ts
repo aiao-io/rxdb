@@ -83,4 +83,25 @@ describe('顶栏账号菜单', () => {
     host.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(details()!.open).toBe(false);
   });
+  it('焦点已经 Tab 出菜单（或重绘后落在 body 上）时 Esc 仍能收起，且不把焦点从别处抢回开关', () => {
+    const { details, dispose } = setup();
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    details()!.open = true;
+    outside.focus();
+    outside.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(details()!.open).toBe(false);
+    expect(document.activeElement).toBe(outside);
+    details()!.open = true;
+    const item = details()!.querySelector<HTMLButtonElement>('ul button')!;
+    item.focus();
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(details()!.open).toBe(false);
+    expect(document.activeElement).toBe(details()!.querySelector('summary'));
+    dispose();
+    details()?.setAttribute('open', '');
+    expect(() =>
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    ).not.toThrow();
+  });
 });

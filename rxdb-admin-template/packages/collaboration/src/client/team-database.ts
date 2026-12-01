@@ -136,12 +136,13 @@ export function teamDatabaseOptions(
 export type TeamGrantsSession = Pick<AuthSession, 'auth' | 'online'>;
 
 /**
- * 团队库名的长度上限。sqlite-wasm 的 IndexedDB 文件系统（wa-sqlite 的 `FacadeVFS`）的 `mxPathname` 是 64：
+ * 团队库名的长度上限（UTF-8 字节数）。sqlite-wasm 的 IndexedDB 文件系统（wa-sqlite 的 `FacadeVFS`）的 `mxPathname` 是 64：
  * 打开的文件是 `<库名>@0_1.sqlite.db`（RxDB 给库名加 `@0_1`，适配器加 `.sqlite`，IndexedDB 存储再加 `.db`），
  * 回滚日志再加 `-journal`；日志路径超过上限时 `sqlite3_open_v2` 直接失败（浏览器实测：日志路径 62 字节可以、65 字节不行），
- * 所以库名至多 41 个字符，日志路径不超过 63 字节。
+ * 所以库名至多 41 个字节，日志路径不超过 63 字节。限制按路径的字节数算，非 ASCII 前缀一个字符占多个字节。
  */
 const teamDatabaseNameLimit = 41;
+const utf8 = new TextEncoder();
 
 /**
  * 团队库的库名：`<前缀>-<作用域的 80 位散列>`（20 位十六进制）。用户、团队、应用三项按 JSON 数组参与散列，
@@ -151,13 +152,17 @@ const teamDatabaseNameLimit = 41;
  * 不把三项原样拼进库名：两个 UUID 加应用 ID 远超 sqlite-wasm 的路径上限（见 {@link teamDatabaseNameLimit}），
  * 而且文件系统用 `new URL(库名, 'file://')` 解析路径，带冒号的库名会被当成 URL 协议。散列不用于防伪：
  * 一台设备上只有寥寥几个作用域，80 位的意外碰撞概率可以忽略，不同作用域因此不会共库（ADMIN-US-204）。
- * 前缀太长、放不下散列（三端的前缀至多 20 个字符）或含冒号时抛出 `configuration`。
+ * 前缀太长、放不下散列（三端的前缀至多 20 个字节，按 UTF-8 计）或含冒号时抛出 `configuration`。
  * @param prefix 应用给出的前缀，通常是它的本机库名；不能含冒号。
  * @param scope 用户 × 团队 × 应用。
  */
 export function teamDatabaseName(prefix: string, scope: TeamScope): string {
   const name = `${prefix}-${scopeHash(JSON.stringify([scope.userId, scope.teamId, scope.appId]))}`;
-  demand(name.length <= teamDatabaseNameLimit && !prefix.includes(':'), 'configuration', '团队库配置不正确');
+  demand(
+    utf8.encode(name).length <= teamDatabaseNameLimit && !prefix.includes(':'),
+    'configuration',
+    '团队库配置不正确'
+  );
   return name;
 }
 
@@ -242,8 +247,13 @@ export interface TeamDatabase {
   /** 切到另一条分支；不要求当前分支干净（工作树属于分支，切回来时原样还在）。 */
   switchBranch(branchId: string): Promise<void>;
   /**
+   * 删除一条不再使用的分支（连同它名下的提交行与工作树）：打开任务或跟随远端时新建的分支没用上（下发失败、被取消）时调用，
+   * 不在团队库里留下孤儿分支。当前分支、`main` 与还有子分支的分支不能删，平台拒绝时原样抛出。
+   */
+  removeBranch(branchId: string): Promise<void>;
+  /**
    * 把一批记录作为普通编辑写进当前分支（经 RxDB 写入，因此进入工作树）：记录标识保留，`order` 给出实体的写入顺序
-   * （被引用的实体在前），同一个事务里写完。
+   * （被引用的实体在前），同一个事务里写完。有记录的实体不在 `order` 里时整批按请求不合法拒绝（`invalid`），一条都不写。
    */
   writeRecords(records: Records, order: readonly string[]): Promise<void>;
   /** 订阅本地写入（新建、修改、删除记录）；返回取消订阅函数。工作树没有变更流，界面靠它重读状态。 */
@@ -365,7 +375,13 @@ function rxdbTeamDatabase(
       return branch.id;
     },
     switchBranch: branchId => rxdb.versionManager.switchBranch(branchId),
+    removeBranch: branchId => rxdb.versionManager.removeBranch(branchId),
     async writeRecords(records, order) {
+      demand(
+        Object.values(records).every(row => order.includes(row.entity)),
+        'invalid',
+        '实体不受支持'
+      );
       const instances = order.flatMap(entity => {
         const type = entityType(rxdb, entity);
         return Object.entries(records)

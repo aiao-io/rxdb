@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: epic-014-commit-graph-remote-exchange
 created: 2026-11-17
-updated: 2026-11-19
+updated: 2026-12-01
 tags: [collaboration, working-tree, commit-graph, remote, tri-framework]
 evidence: ./US-319-evidence.md
 ---
@@ -80,7 +80,7 @@ evidence: ./US-319-evidence.md
 - 只按第一父链快进：头在合并提交非第一父一侧的设备直接导入得到 `not_fast_forward`，需按文档的恢复路径（从分叉提交建分支、切过去再导入）收敛。
 - 加密列不能跨设备交换（各库密钥环不同，叠业务表时整笔回滚）；交换的实体须配 `SyncType.None`，导入在入口拒绝走通用同步的实体。
 - 只测了同后端两台设备之间的交换，没测 PGlite 与 SQLite 之间。
-- 有合并时 `listCommits({ limit })`、`exportCommits()` 与重复导入的 no-op 判定都要走整段历史，整批导入在一个事务里、不分页。
+- 有合并时 `listCommits({ limit })`、`exportCommits()` 与重复导入的 no-op 判定都要走整段历史，整批导入在一个事务里、不分页。何时必须处理、处理前要定的设计（按分支水位、generation number、导入上限、导出流式化）见路线图[「working-tree 交换与重放路径评审顺延的项」](../../roadmap.md#working-tree-交换与重放路径评审顺延的项)。
 
 ## References
 

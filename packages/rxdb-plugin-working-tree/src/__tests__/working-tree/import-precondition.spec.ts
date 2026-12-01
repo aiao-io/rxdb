@@ -11,11 +11,14 @@
  *    单元那一侧是解码之后的落库形态（布尔、ISO 串、嵌入的 JSON、`bigint`、字节）。两侧按列类型归到同一个刻度再比。
  */
 
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, SyncType } from '@aiao/rxdb';
+import type { TransactionExecutor } from '@aiao/rxdb';
+import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rxdb';
 import { isEqual } from '@aiao/utils';
 import { describe, expect, it } from 'vitest';
+import type { CommitWriteContext } from '../../commit/commit-context.js';
 import {
   comparablePreImageValue,
+  findImportPreconditionMismatch,
   preImageFieldOf,
   preImageSelectSqlOf
 } from '../../working-tree/import-precondition.js';
@@ -205,5 +208,75 @@ describe('comparablePreImageValue：业务行与单元放到同一个刻度上',
     expect(sameOnScale(PropertyType.integer, 3, 3)).toBe(true);
     expect(sameOnScale(PropertyType.integer, 3, null)).toBe(false);
     expect(sameOnScale(PropertyType.string, 'H', 'H ')).toBe(false);
+  });
+});
+
+/** 一个列名撞上 `Object.prototype` 成员（`valueOf`）的实体。 */
+@Entity({
+  name: 'PreImageInherited',
+  namespace: 'app',
+  tableName: 'pre_image_inherited',
+  properties: [
+    { name: 'title', type: PropertyType.string },
+    { name: 'valueOf', type: PropertyType.string, nullable: true }
+  ]
+})
+class PreImageInherited extends EntityBase {}
+
+const INHERITED = getEntityMetadata(PreImageInherited);
+
+// 注册进一个库：读业务行时按元数据取回实体类（`getEntityType`），那个反向引用是库初始化时挂上的
+new RxDB({
+  dbName: 'pre-image-inherited',
+  entities: [PreImageInherited],
+  sync: { local: { adapter: 'local' }, type: SyncType.None }
+}).init();
+
+describe('findImportPreconditionMismatch：批内插入的行没给的列', () => {
+  /** 一个只认这一张表的执行器：表里一行都没有，读回来的都是空结果集。 */
+  const emptyTableExecutor = { tableRef: () => '"pre_image_inherited"', query: async () => ({ rows: [] }) };
+
+  /** 解析得到 {@link INHERITED} 的上下文；前像核对只用得到 `codec`。 */
+  const context = { codec: { resolveTargetMetadata: () => INHERITED } };
+
+  /** 这一个实体的版本化域。 */
+  const domain = buildVersionedDomain([
+    {
+      entityName: INHERITED.name,
+      namespace: INHERITED.namespace,
+      physicalTableNames: [INHERITED.tableName],
+      syncType: SyncType.None
+    }
+  ]);
+
+  /** 这一行上的一个单元。 */
+  const unitOf = (
+    operation: 'insert' | 'update',
+    patch: Record<string, unknown>,
+    inversePatch: Record<string, unknown> | null
+  ) => ({
+    unitId: `unit-${operation}`,
+    transactionId: null,
+    namespace: INHERITED.namespace,
+    entity: INHERITED.name,
+    entityId: 'row-1',
+    operation,
+    patch,
+    inversePatch,
+    origin: 'local' as const
+  });
+
+  it('列名撞上 Object.prototype 成员（valueOf）且插入时没给：按默认值（null）核对，不读到继承来的函数而误拒整批', async () => {
+    const mismatch = await findImportPreconditionMismatch(
+      emptyTableExecutor as unknown as TransactionExecutor,
+      context as unknown as CommitWriteContext,
+      domain,
+      [
+        { commitId: 'c1', units: [unitOf('insert', { title: 'a' }, null)] },
+        { commitId: 'c2', units: [unitOf('update', { valueOf: 'v' }, { valueOf: null })] }
+      ]
+    );
+
+    expect(mismatch).toBeUndefined();
   });
 });

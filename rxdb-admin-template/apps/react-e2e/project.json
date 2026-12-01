@@ -8,6 +8,22 @@
   "targets": {
     "e2e": {
       "dependsOn": ["rxdb-admin-template-react:build"]
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "rxdb-admin-template/apps/react-e2e",
+        "command": "eslint . --max-warnings=0"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "dependsOn": [],
+      "inputs": ["{projectRoot}/auth/**/*"],
+      "options": {
+        "cwd": "rxdb-admin-template/apps/react-e2e",
+        "command": "node --test auth/e2e-auth-server.spec.mjs"
+      }
     }
   }
 }

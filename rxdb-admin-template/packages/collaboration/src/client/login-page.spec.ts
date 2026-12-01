@@ -87,6 +87,53 @@ describe('全局登录页', () => {
     const { host } = setup(fake);
     await vi.waitFor(() => expect(host.textContent).toContain('团队协作服务尚未配置或响应格式不正确'));
   });
+  it('离线首开建不起会话：联网后自动重新建立，清掉过时的失败提示，按钮随之可用', async () => {
+    const fake = new FakeSession();
+    fake.auth = undefined;
+    vi.stubGlobal('navigator', { onLine: false });
+    fake.initialize.mockRejectedValueOnce(new Error('首次使用需要联网登录'));
+    const { host, button } = setup(fake);
+    await vi.waitFor(() => expect(host.textContent).toContain('首次使用需要联网登录'));
+    expect(button('登录').disabled).toBe(true);
+    fake.initialize.mockImplementationOnce(async () => {
+      fake.auth = {};
+    });
+    vi.stubGlobal('navigator', { onLine: true });
+    window.dispatchEvent(new window.Event('online'));
+    await vi.waitFor(() => expect(fake.initialize).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(button('登录').disabled).toBe(false));
+    expect(host.textContent).not.toContain('首次使用需要联网登录');
+  });
+  it('在线时连不上认证服务：不再一直转圈，点「重试」重新建立会话', async () => {
+    const fake = new FakeSession();
+    fake.auth = undefined;
+    let fail!: (error: Error) => void;
+    fake.initialize.mockImplementationOnce(
+      () =>
+        new Promise<undefined>((_, reject) => {
+          fail = reject;
+        })
+    );
+    const { host, button } = setup(fake);
+    expect(host.textContent).toContain('正在连接认证服务…');
+    expect(button('重试')).toBeUndefined();
+    fail(new Error('服务暂时不可用，请稍后按原请求重试'));
+    await vi.waitFor(() => expect(button('重试')).toBeDefined());
+    expect(host.textContent).not.toContain('正在连接认证服务…');
+    fake.initialize.mockImplementationOnce(async () => {
+      fake.auth = {};
+    });
+    button('重试').click();
+    await vi.waitFor(() => expect(button('登录').disabled).toBe(false));
+    expect(fake.initialize).toHaveBeenCalledTimes(2);
+  });
+  it('已经建好会话时联网事件只重绘，不重复建立', async () => {
+    const { fake } = setup();
+    await vi.waitFor(() => expect(fake.initialize).toHaveBeenCalledTimes(1));
+    window.dispatchEvent(new window.Event('online'));
+    await Promise.resolve();
+    expect(fake.initialize).toHaveBeenCalledTimes(1);
+  });
   it('卸载后不再随会话重绘并清空容器', () => {
     const { host, fake, dispose } = setup();
     dispose();

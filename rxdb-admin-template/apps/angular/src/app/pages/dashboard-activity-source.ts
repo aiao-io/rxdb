@@ -9,9 +9,10 @@ import {
   type EntityLocalRemovedEvent,
   type EntityLocalUpdatedEvent,
   type IRxDBAdapter,
-  type RxDB
+  type RxDB,
+  type WorktreeHeldBranchWhere
 } from '@aiao/rxdb';
-import { Observable, auditTime, catchError, defer, map, of, startWith, switchMap } from 'rxjs';
+import { Observable, auditTime, catchError, concat, defer, map, of, startWith, switchMap, take } from 'rxjs';
 import {
   dashboardActivityParameters,
   dashboardActivitySql,
@@ -78,15 +79,25 @@ function observeBranchActivities(db: RxDB, branchId: string): Observable<Dashboa
   );
 }
 
+/**
+ * 读取工作树持有的分支并跟随它的活动；分支读取或适配器出错时先显示错误，
+ * 保留日志写入监听，下一次写入时重新读取分支——一次瞬时失败不能让最近活动永久停在错误态。
+ */
+function observeHeldBranchActivities(db: RxDB, where: WorktreeHeldBranchWhere): Observable<DashboardActivityState> {
+  return defer(() => db.entityManager.getRepository(RxDBBranch).findOne({ where })).pipe(
+    switchMap(branch =>
+      branch ? observeBranchActivities(db, branch.id) : of({ activities: [], loading: false, error: null })
+    ),
+    catchError((cause: unknown, caught) =>
+      concat(of(activityError(cause)), dashboardChangeEvents(db).pipe(take(1), switchMap(() => caught)))
+    )
+  );
+}
+
 /** 在 SQLite 中聚合当前分支持久化日志，只把五个完整操作单元交给页面。 */
 export function observeDashboardActivities(db: RxDB): Observable<DashboardActivityState> {
   return defer(() =>
-    db.worktreeTableSet$.pipe(
-      switchMap(tableSet => db.entityManager.getRepository(RxDBBranch).findOne({ where: tableSet.heldBranchWhere })),
-      switchMap(branch =>
-        branch ? observeBranchActivities(db, branch.id) : of({ activities: [], loading: false, error: null })
-      )
-    )
+    db.worktreeTableSet$.pipe(switchMap(tableSet => observeHeldBranchActivities(db, tableSet.heldBranchWhere)))
   ).pipe(
     startWith(DASHBOARD_ACTIVITY_LOADING),
     catchError((cause: unknown) => of(activityError(cause)))

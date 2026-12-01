@@ -70,7 +70,8 @@ export type CommitExchangeRecordJson = Omit<CommitExchangeRecord, 'createdAt'> &
  *   `parentIds` / `units` 不是数组、`kind` / `operation` / `origin` 不在取值域里、补丁不是 JSON 对象也不是 `null`
  * - `invalid_created_at`：解析时 `createdAt` 不是 `toISOString()` 写出的那种串；序列化时不是有效的 `Date`
  * - `not_json_value`：补丁里有 JSON 表示不了的值：`undefined`、`NaN` 与无穷、`bigint`、函数、`symbol`、`Date`、`Map`、
- *   字节数组、类实例、循环引用、稀疏数组的空位——`JSON.stringify` 会把它们丢掉、改写成别的值，或者直接抛
+ *   字节数组、类实例、循环引用、稀疏数组的空位——`JSON.stringify` 会把它们丢掉、改写成别的值，或者直接抛；
+ *   以及嵌套超过 1000 层的容器（核对与指纹都按层递归，再深就是栈溢出）
  *
  * @public
  */
@@ -184,20 +185,34 @@ const childrenOf = (container: object, cursor: Cursor): readonly (readonly [stri
 };
 
 /**
- * 断言一个值是 JSON 值：字符串、有限数、布尔、`null`、数组、JSON 对象，层层如此。
+ * 补丁里的容器（对象与数组各算一层，补丁本身是第一层）最多嵌套多少层。
  *
- * @param ancestors - 当前递归路径上的容器；**是路径而不是已访问集合**：`{ a: shared, b: shared }` 里同一个对象出现两次不是环
+ * @remarks
+ * 这里的核对与指纹规范化（`change-unit.ts` 的 `canonicalize`）都按层递归，而 `JSON.parse` 收得下上百万层：不设上限，
+ * 一份几千层的补丁抛出来的就是栈溢出，绕过本文件承诺的 {@link CommitExchangeJsonError}。取 1000，与 SQLite JSON 函数的
+ * 嵌套上限（`JSON_MAX_DEPTH`）同一个数——远深于任何实体列的真实嵌套，又远浅于这两处递归炸栈的深度。
+ */
+const MAX_JSON_DEPTH = 1000;
+
+/**
+ * 断言一个值是 JSON 值：字符串、有限数、布尔、`null`、数组、JSON 对象，层层如此，容器至多嵌套 {@link MAX_JSON_DEPTH} 层。
+ *
+ * @param ancestors - 当前递归路径上的容器，进入时加、离开时删；**是路径而不是已访问集合**：`{ a: shared, b: shared }`
+ *   里同一个对象出现两次不是环。它的大小就是当前深度
  *
  * @remarks
  * 不交给 `JSON.stringify` 去兜：它对 `undefined` 与函数是丢掉、对 `NaN` 是写成 `null`、对 `Date` 是写成串、对 `Map` 是写成 `{}`，
- * 每一种都悄悄换了内容；循环引用要拦在这里，否则抛出来的是栈溢出，而不是本文件承诺的 {@link CommitExchangeJsonError}。
+ * 每一种都悄悄换了内容；循环引用与过深的嵌套要拦在这里，否则抛出来的是栈溢出，而不是本文件承诺的 {@link CommitExchangeJsonError}。
  */
-const assertJsonValue = (value: unknown, cursor: Cursor, ancestors: ReadonlySet<object> = new Set()): void => {
+const assertJsonValue = (value: unknown, cursor: Cursor, ancestors: Set<object> = new Set()): void => {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
   if (typeof value === 'number' && Number.isFinite(value)) return;
-  if (typeof value !== 'object' || ancestors.has(value)) return fail('not_json_value', cursor);
-  const path = new Set(ancestors).add(value);
-  for (const [key, child] of childrenOf(value, cursor)) assertJsonValue(child, at(cursor, key), path);
+  if (typeof value !== 'object' || ancestors.has(value) || ancestors.size >= MAX_JSON_DEPTH) {
+    return fail('not_json_value', cursor);
+  }
+  ancestors.add(value);
+  for (const [key, child] of childrenOf(value, cursor)) assertJsonValue(child, at(cursor, key), ancestors);
+  ancestors.delete(value);
 };
 
 /**
@@ -301,26 +316,47 @@ export const parseCommitExchangeRecord = (json: unknown): CommitExchangeRecord =
 const isoInstantOf = (value: unknown, cursor: Cursor): string =>
   value instanceof Date && !Number.isNaN(value.getTime()) ? value.toISOString() : fail('invalid_created_at', cursor);
 
-/** 单元的九列，逐字段挑：传进来的可能是带 `baseFingerprint` / `fingerprint` 的 `CommitChangeUnit`，那两列不属于交换格式。 */
-const unitJsonOf = (unit: CommitChangeUnitContent): CommitChangeUnitContent => ({
-  unitId: unit.unitId,
-  transactionId: unit.transactionId,
-  namespace: unit.namespace,
-  entity: unit.entity,
-  entityId: unit.entityId,
-  operation: unit.operation,
-  patch: unit.patch,
-  inversePatch: unit.inversePatch,
-  origin: unit.origin
-});
+/**
+ * 单元的九列，逐字段挑：传进来的可能是带 `baseFingerprint` / `fingerprint` 的 `CommitChangeUnit`，那两列不属于交换格式。
+ *
+ * @remarks
+ * 入参按 `unknown` 读，理由同 {@link isoInstantOf}：不是对象的单元报 `not_object`，与解析同一个口径，而不是在取字段时抛裸 `TypeError`。
+ */
+const unitJsonOf = (raw: unknown, cursor: Cursor): CommitChangeUnitContent => {
+  if (typeof raw !== 'object' || raw === null) return fail('not_object', cursor);
+  const unit = raw as CommitChangeUnitContent;
+  return {
+    unitId: unit.unitId,
+    transactionId: unit.transactionId,
+    namespace: unit.namespace,
+    entity: unit.entity,
+    entityId: unit.entityId,
+    operation: unit.operation,
+    patch: unit.patch,
+    inversePatch: unit.inversePatch,
+    origin: unit.origin
+  };
+};
+
+/**
+ * 单元数组：不是数组报 `invalid_field`，与解析同一个口径。
+ *
+ * @remarks
+ * `Array.from` 而不是 `map`，理由同 `readStringList`：`map` 跳过稀疏数组的空位，这里空位读成 `undefined`、随即报 `not_object`。
+ */
+const unitsJsonOf = (raw: unknown, cursor: Cursor): CommitChangeUnitContent[] =>
+  Array.isArray(raw) ?
+    Array.from(raw, (unit: unknown, index) => unitJsonOf(unit, at(cursor, index)))
+  : fail('invalid_field', cursor);
 
 /**
  * 把交换记录写成 JSON 值：`createdAt` 换成 ISO 串，其余字段逐字段挑出、原样保留。
  *
  * @param record - 内存里的记录，如 `exportCommits()` 的 `commits` 或服务端自己合成的合并提交
  * @returns 一个 JSON 值（不是 JSON 文本）：交给 `JSON.stringify` 或任何会自己序列化的客户端
- * @throws {@link CommitExchangeJsonError} `createdAt` 不是有效的 `Date`（`invalid_created_at`），补丁里有 JSON 表示不了的值
- *   （`not_json_value`），或别的字段过不了 {@link parseCommitExchangeRecord}
+ * @throws {@link CommitExchangeJsonError} `createdAt` 不是有效的 `Date`（`invalid_created_at`），`units` 不是数组
+ *   （`invalid_field`）或某个单元不是对象（`not_object`），补丁里有 JSON 表示不了的值（`not_json_value`），
+ *   或别的字段过不了 {@link parseCommitExchangeRecord}
  *
  * @remarks
  * 产物交出去之前按解析的规则过一遍：`serializeCommitExchangeRecord()` 交得出来的，`parseCommitExchangeRecord()` 一定收得下，
@@ -337,15 +373,16 @@ const unitJsonOf = (unit: CommitChangeUnitContent): CommitChangeUnitContent => (
  * @public
  */
 export const serializeCommitExchangeRecord = (record: CommitExchangeRecord): CommitExchangeRecordJson => {
+  const root = rootOf(record);
   const json: CommitExchangeRecordJson = {
     commitId: record.commitId,
     parentIds: record.parentIds,
     kind: record.kind,
     message: record.message,
     authorId: record.authorId,
-    createdAt: isoInstantOf(record.createdAt, at(rootOf(record), 'createdAt')),
+    createdAt: isoInstantOf(record.createdAt, at(root, 'createdAt')),
     contentFingerprint: record.contentFingerprint,
-    units: record.units.map(unitJsonOf)
+    units: unitsJsonOf(record.units, at(root, 'units'))
   };
   parseCommitExchangeRecord(json);
   return json;

@@ -1,6 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { alert, avatar, button, dropdown, modal, tabList, tabPanel } from './elements.js';
+import { alert, avatar, button, closeModals, dropdown, modal, tabList, tabPanel } from './elements.js';
 
 let window: Window;
 beforeEach(() => {
@@ -91,6 +91,18 @@ describe('对话框', () => {
     second.dialog.showModal();
     second.close();
     expect(second.dialog.isConnected).toBe(false);
+  });
+  it('面板卸载时 closeModals 关闭并移除还开着的对话框，页面上别的 dialog 不受影响', () => {
+    const other = document.createElement('dialog');
+    document.body.append(other);
+    const first = modal('另存为新任务');
+    first.dialog.showModal();
+    const second = modal('接受团队邀请');
+    closeModals();
+    expect(first.dialog.isConnected).toBe(false);
+    expect(first.dialog.hasAttribute('open')).toBe(false);
+    expect(second.dialog.isConnected).toBe(false);
+    expect(other.isConnected).toBe(true);
   });
 });
 

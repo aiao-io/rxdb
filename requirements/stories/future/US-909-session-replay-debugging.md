@@ -5,7 +5,7 @@ status: Done
 priority: Medium
 epic: epic-004-future-features
 created: 2026-09-18
-updated: 2026-11-16
+updated: 2026-12-01
 tags: [future, replay, debugging, e2e, playwright-trace, working-tree, rrweb]
 ---
 
@@ -188,8 +188,8 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 
   **第二连接合同**：`failure-archive.spec.ts` 验证导出前后结构文本、业务表行数与 `status()` 一致，
   以及归档恢复后的行数、`entryCount` 与 HEAD。`connect()` 不承诺完全不写库：
-  [`RxDBAdapterSqliteBase`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 的事务会调用
-  `switch_transaction_id` 重写触发器，`PRAGMA schema_version` / `data_version` 可变；AC#4 只承诺逻辑内容不变。
+  [`RxDBAdapterSqliteBase`](../../../packages/rxdb-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts) 的事务会经
+  `generate_table_set_trigger_sql()` 重写触发器，`PRAGMA schema_version` / `data_version` 可变；AC#4 只承诺逻辑内容不变。
   owner 接受备份窗口内主实例写入可能返回 `database is locked`，该限制须保留在 fixture TSDoc；
   失败归档发生在用例体结束后，不能扩展为任意并发写入下的透明备份。
 

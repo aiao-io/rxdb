@@ -1,5 +1,25 @@
-import { demand, permissions, type Command, type Environment, type Identity, type Workspace } from '../model.js';
+import {
+  demand,
+  permissions,
+  type Command,
+  type Environment,
+  type Identity,
+  type Member,
+  type Permission,
+  type Workspace
+} from '../model.js';
 import { authorize, expected } from './access.js';
+
+/** 邀请的最长有效期：七天。 */
+const inviteLifetime = 7 * 86_400_000;
+/**
+ * 邀请到期时刻允许超出七天的余量：客户端按本机时钟取「现在 + 七天」，本机时钟比服务端快几分钟时不应被拒；
+ * 余量之外仍按超期拒绝，邀请链接最多比七天多有效这么久。
+ */
+const inviteClockSkew = 5 * 60_000;
+/** 成员（或成员命令给出的新状态）此刻是否以有效身份持有某项权限：停用成员存储的权限不算。 */
+const holds = (member: Pick<Member, 'active' | 'permissions'>, permission: Permission) =>
+  member.active && member.permissions.includes(permission);
 
 export function membershipCommand(
   state: Workspace,
@@ -19,6 +39,8 @@ export function membershipCommand(
     invitation.version++;
     return { invitationId: invitation.id };
   }
+  // 撤权与停用不因审批策略受阻：移除成员（尤其是被盗用的账号）必须随时生效。被撤掉的成员若是某阶段的指定审核人，
+  // 该阶段凑不够批准时合并以 approval 拒绝、详情里指出卡住的阶段，管理者改审批策略即可解开
   if (command.type === 'member') {
     const actor = authorize(state, user, 'manage');
     const member = state.members[command.userId];
@@ -30,11 +52,9 @@ export function membershipCommand(
       '不能授予自己没有的权限'
     );
     demand(!command.active || command.permissions.includes('read'), 'invalid', '有效成员必须有查看权限');
-    const managers = Object.values(state.members).filter(m => m.active && m.permissions.includes('manage'));
+    const managers = Object.values(state.members).filter(m => holds(m, 'manage'));
     demand(
-      managers.length > 1 ||
-        !member.permissions.includes('manage') ||
-        (command.active && command.permissions.includes('manage')),
+      managers.length > 1 || !holds(member, 'manage') || holds(command, 'manage'),
       'state',
       '不能移除最后一名管理员'
     );
@@ -59,7 +79,7 @@ export function membershipCommand(
         '审批前置阶段必须位于当前阶段之前'
       );
       demand(
-        stage.reviewers.every(id => state.members[id]?.active && state.members[id].permissions.includes('review')),
+        stage.reviewers.every(id => Object.hasOwn(state.members, id) && holds(state.members[id], 'review')),
         'invalid',
         '阶段审核人没有审核权限'
       );
@@ -82,7 +102,7 @@ function invite(state: Workspace, user: Identity, command: Extract<Command, { ty
     '邀请权限超出可授予范围'
   );
   demand(
-    command.expiresAt > env.now && command.expiresAt <= env.now + 7 * 86400000,
+    command.expiresAt > env.now && command.expiresAt <= env.now + inviteLifetime + inviteClockSkew,
     'invalid',
     '邀请有效期必须在七天内'
   );

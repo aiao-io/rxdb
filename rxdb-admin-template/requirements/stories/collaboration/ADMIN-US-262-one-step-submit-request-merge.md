@@ -5,7 +5,7 @@ status: Backlog
 priority: High
 epic: ADMIN-EPIC-009
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, review, change-request, merge-preview, collaboration]
 dependsOn: [ADMIN-US-207, ADMIN-US-229, ADMIN-US-233, ADMIN-US-242, ADMIN-US-243, ADMIN-US-257, ADMIN-US-259]
 capabilities: []
@@ -105,7 +105,7 @@ capabilities: []
 
 - 离线时除「查看变更请求」外一律停用，原因取 ADMIN-US-227 的 `offline`。推送本身被停用时（分叉、结果不确定等），「推送并送审」「推送并请求合并」随之停用并沿用推送的原因码；超过配额不停用推送（ADMIN-US-248：由服务端拒绝后进「需要处理」），组合动作在推送那一步被拒时停在原地，不发送审命令。
 - 停用原因登记进 ADMIN-US-227 的停用原因表（`client/sync-reasons.ts`）。本故事新增一个原因码 `nothing-to-submit`（没有已推送的版本也没有未推送修改，文案写明保存修改后可送审），适用于送审与请求合并，排在表末、ADMIN-US-261 的 `nothing-to-merge` 之后（261 不进入本轮时排在 `nothing-to-push` 之后）。表中已有的 `session-expired`、`offline`、`grants-unknown`、`restore-unreconciled`（ADMIN-US-268 已登记）、`running`、`pending-request` 同样适用于送审与请求合并，登记时在这几行的适用命令里加上它们。`space-archived` 不适用：送审与请求合并需要 `edit`，空间归档期间授权快照不含 `edit`（ADMIN-US-271），按 C08 功能权限表里这一行「无权时入口不出现」处理，判定表第一行命中，送审、推送并送审、请求合并、推送并请求合并与「合并到主干」都不出现，由空间布局顶部的归档说明解释（ADMIN-US-242、ADMIN-US-271 的归档判定）；变更请求仍从侧栏「变更请求」进入。
-- `client/mount.ts` 的 `taskPr()` 与它的 `ready` 判断删除，改用这份判定；它渲染的「创建或查看变更请求」入口在阶段 1 由 ADMIN-US-238 挂进实体页上方的上下文区，本故事交付时从那里撤下，由顶栏主动作接替，并在 ADMIN-US-238 AC#7 旁写明这个入口由本故事接替。状态条里的其余部分不动，ADMIN-US-228 定为锚点的「本机提交历史」（`data-commit-id`、`data-author-id`）留在原处。服务端送审命令的拒绝条件取同一张表里它能知道的部分（未推送条数只有本机知道）。
+- `client/mount.ts` 的 `taskPr()` 与它的 `ready` 判断删除，改用这份判定；它渲染的「创建或查看变更请求」入口在阶段 1 由 ADMIN-US-238 挂进实体页上方的上下文区，本故事交付时从那里撤下，由顶栏主动作接替，并在 ADMIN-US-238 AC#7 旁写明这个入口由本故事接替。任务状态条的版本信息行与「本机提交历史」已由 ADMIN-US-229 下线，版本标识、父链与作者的锚点由 229 的 `sync-result`（`data-branch-head`）与 [ADMIN-US-230](ADMIN-US-230-explicit-pull-visible.md) 的 `pull-version` 接替；ADMIN-US-228 保留的 `data-commit-id`（历史分区与变更请求版本页签）与 `data-author-id`（讨论评论）不受本故事影响。服务端送审命令的拒绝条件取同一张表里它能知道的部分（未推送条数只有本机知道）。
 - ADMIN-US-249 的状态推导（`client/branch-state.ts`）已把升级前的草稿归为「已推送」，只有待审核的变更请求让分支显示「审核中」，与本表一致，不用改。
 
 **服务端：送审命令（暂名 `submit`）**

@@ -103,6 +103,22 @@ export class Tag extends EntityBase {
   color?: string;
 }
 
+/** 唯一的日期与布尔字段：同一取值在不同后端有不同的落库形态（日期的 ISO 写法、SQLite 上布尔的 0 / 1）。 */
+@Entity({
+  name: 'Slot',
+  namespace: 'planning',
+  tableName: 'slot',
+  displayName: '时段',
+  properties: [
+    { name: 'startsAt', type: PropertyType.date, unique: true, nullable: true, displayName: '开始时刻' },
+    { name: 'pinned', type: PropertyType.boolean, unique: true, nullable: true, displayName: '置顶' }
+  ]
+})
+export class Slot extends EntityBase {
+  startsAt?: string;
+  pinned?: boolean;
+}
+
 /** 由实体类生成清单：与三端应用生成产品清单的做法相同（`describeEntityFields()` 加同一组实体的解析器）。 */
 export function manifestOf(entities: readonly EntityType[], schemaVersion: number): SchemaManifest {
   const metadata = entities.map(entity => getEntityMetadata(entity));
@@ -116,3 +132,5 @@ export function manifestOf(entities: readonly EntityType[], schemaVersion: numbe
 export const planningSchema = manifestOf([Project, Milestone, Tag], 1);
 /** 非资产夹具的命名空间（`planning`）。 */
 export const planningNamespaces = namespaceOf(planningSchema);
+/** 唯一日期与布尔字段的清单（版本 1）：只有 {@link Slot}。 */
+export const uniqueFormsSchema = manifestOf([Slot], 1);

@@ -5,9 +5,20 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-008
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, history, compare, restore, collaboration]
-dependsOn: [ADMIN-US-213, ADMIN-US-230, ADMIN-US-231, ADMIN-US-235, ADMIN-US-242, ADMIN-US-249, ADMIN-US-250]
+dependsOn:
+  [
+    ADMIN-US-213,
+    ADMIN-US-230,
+    ADMIN-US-231,
+    ADMIN-US-235,
+    ADMIN-US-242,
+    ADMIN-US-249,
+    ADMIN-US-250,
+    ADMIN-US-227,
+    ADMIN-US-237
+  ]
 capabilities: [rxdb:US-306, rxdb:US-307, rxdb:US-308, rxdb:US-320, rxdb:US-314]
 ---
 
@@ -158,7 +169,9 @@ capabilities: [rxdb:US-306, rxdb:US-307, rxdb:US-308, rxdb:US-320, rxdb:US-314]
 - 前置：[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（`space-features.ts`：历史页与恢复入口的登记）
 - 前置：[ADMIN-US-231 同步中心](ADMIN-US-231-sync-center.md)（恢复后的修改清单；待拉取清单的直接推送呈现，`client/sync-center.ts`）
 - 前置：[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)（合并后结果提示的直接推送呈现，`client/merge-landing.ts`）
-- 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（历史分区的地址）、[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（功能权限表）、[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)（工作树内恢复入口停用）
+- 前置：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
+- 前置：[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（历史分区的地址）
+- 相关：[ADMIN-US-260 工作树：为另一条分支开独立编辑位并集中管理](ADMIN-US-260-worktree-parallel-editing-management.md)（工作树内恢复入口停用）
 - 相关：[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](ADMIN-US-253-branch-management.md)、[ADMIN-US-254 团队分支：看见同事在改什么，并能移交](ADMIN-US-254-team-branches-transfer.md)（分支列表与净改动）、[ADMIN-US-255 看得懂的差异与冲突处理](ADMIN-US-255-readable-diff-conflict-resolution.md)（差异的呈现）、[ADMIN-US-259 空间审计日志](ADMIN-US-259-space-audit-log.md)、[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（直接推送的版本）
 - 旧故事：[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](ADMIN-US-221-task-drafts-on-working-tree.md)（AC#5 恢复落在工作树，保留）、[ADMIN-US-218 差量提交与有界命令成本](ADMIN-US-218-delta-commits-bounded-cost.md)
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)（`status()`）

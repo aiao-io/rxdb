@@ -7,6 +7,8 @@ import type { Audit } from '../model.js';
 export class AuditTimeline {
   private loaded: Audit[] = [];
   private total = 0;
+  /** 上一次接受的摘要窗口：同一个窗口与总数再次传入时时间线不变，直接沿用，事件数组保持同一引用。 */
+  private window: readonly Audit[] | undefined;
 
   /** 已加载的事件，时间正序。 */
   get events(): readonly Audit[] {
@@ -24,8 +26,11 @@ export class AuditTimeline {
   /**
    * 接受新摘要里的最近事件。窗口与已加载的事件相接时保留更早的部分、并入新事件；
    * 窗口已越过已加载的部分（期间新增事件超过一个窗口）时从窗口重新开始，避免时间线中间出现缺口。
+   * 视图每次重绘都会传入缓存里的同一个窗口，窗口与总数都没变时什么也不做。
    */
   accept(window: readonly Audit[], total: number): void {
+    if (window === this.window && total === this.total) return;
+    this.window = window;
     const first = window[0];
     const at = first ? this.loaded.findIndex(event => event.id === first.id) : -1;
     this.loaded = at < 0 ? [...window] : [...this.loaded.slice(0, at), ...window];
@@ -44,5 +49,6 @@ export class AuditTimeline {
   reset(): void {
     this.loaded = [];
     this.total = 0;
+    this.window = undefined;
   }
 }

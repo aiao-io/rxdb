@@ -123,7 +123,8 @@ const connection = (host, port, user, password) => {
   return url.href;
 };
 
-async function startDatabase(network) {
+/** 起数据库容器并装好迁移。容器与连接池一建好就登记进 cleanups：后续步骤（装 Realtime、迁移）失败时也能清理，不泄漏容器与网络。 */
+async function startDatabase(network, cleanups) {
   const container = `admin-edge-bench-db-${randomUUID().slice(0, 8)}`;
   const password = randomUUID();
   await run(
@@ -136,9 +137,13 @@ async function startDatabase(network) {
       image
     ])
   );
+  cleanups.unshift(() => run('docker', ['rm', '-f', container]));
   const { stdout } = await run('docker', ['port', container, '5432/tcp']);
   const port = Number(stdout.trim().split('\n')[0].split(':').at(-1));
   const owner = new pg.Pool({ connectionString: connection('127.0.0.1', port, 'postgres', password), max: 4 });
+  // 后端断开空闲连接时池会发出 'error'：没有监听就成了未捕获异常，整个基准进程连同已测的结果一起崩掉
+  owner.on('error', error => console.error(`Idle database connection closed: ${error.message}`));
+  cleanups.unshift(() => owner.end());
   for (let attempt = 0; ; attempt++) {
     try {
       await owner.query('SELECT 1');
@@ -158,7 +163,7 @@ async function startDatabase(network) {
   await applyMigrations(owner);
   const servicePassword = randomUUID();
   await owner.query(await servicePasswordStatement(servicePassword));
-  return { container, owner, service: connection('db', 5432, serviceRole, servicePassword) };
+  return { owner, service: connection('db', 5432, serviceRole, servicePassword) };
 }
 
 /**
@@ -342,11 +347,7 @@ async function main() {
   await run('docker', ['network', 'create', network]);
   const cleanups = [() => run('docker', ['network', 'rm', network])];
   try {
-    const database = await startDatabase(network);
-    cleanups.unshift(
-      () => run('docker', ['rm', '-f', database.container]),
-      () => database.owner.end()
-    );
+    const database = await startDatabase(network, cleanups);
     const repository = new CollaborationRepository(database.owner);
     const seeding = performance.now();
     const state = await seedWorkspace(repository, database.owner);

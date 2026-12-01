@@ -5,7 +5,7 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, space, schema, customization, deployment, collaboration]
 dependsOn:
   [ADMIN-US-217, ADMIN-US-218, ADMIN-US-227, ADMIN-US-238, ADMIN-US-239, ADMIN-US-242, ADMIN-US-244, ADMIN-US-250]
@@ -138,7 +138,7 @@ capabilities: [rxdb:US-012, rxdb:US-319, rxdb:US-313]
 
 **客户端判定与呈现**
 
-- 比较的两边：应用内置的编号，与空间当前编号（`admin_workspaces.schema_version`，即团队页摘要的 `schemaVersion`，`CollaborationController` 已在读）。内置大于空间为应用较新，小于为应用较旧；相等时再比对内容指纹（空间的清单经 `CollaborationReader.schema()` 读 `admin_schemas`），不同按应用较旧处理并在控制台报配置错误。
+- 比较的两边：应用内置的编号，与空间当前编号（`admin_workspaces.schema_version`，即团队页摘要的 `schemaVersion`，`CollaborationController` 已在读）。内置大于空间为应用较新，小于为应用较旧；相等时再比对内容指纹（空间的清单经 `CollaborationReader.schema()` 读 `admin_schemas`），不同按应用较旧处理（停拉取，停用原因仍是 `schema-mismatch`），并在控制台报配置错误。这种情形刷新解除不了：刷新载入的仍是同一份内置编号与指纹，真实原因是部署方发布的清单内容变了而编号没提高（绕过了清单门禁）。所以常驻说明不写「刷新页面后可用」，改写「此空间的数据模式与应用内置的不一致，请联系部署方核对」。
 - 空间编号的上次已知值随本机副本保存，离线沿用：ADMIN-US-239 已让数据模式清单随本机副本落盘（按编号存），当前编号与它存在一起。`schema` 类别的实时通知到达、重连、回到前台时重读（属元数据自动刷新，C07）。
 - 接入 ADMIN-US-227 的停用原因 `schema-mismatch`：应用较新时停推送，较旧时停拉取，优先级按该故事的停用原因表。应用较旧时首次载入空间同样被拦下，不导入部分版本；`importPage()` 里 `unsupported_entity` 的报错文案同步改为刷新提示。
 - 应用较旧时不停推送：服务端按空间的数据模式校验上传，不通过时照常返回原因。

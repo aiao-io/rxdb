@@ -52,7 +52,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 ### 范围边界
 
 - **不做分支远程删除保护。** 平台和产品都没有远程删除分支的功能，有了再谈。
-- **Admin 现有协作链路不动。** 团队共享数据保持 `SyncType.None` + 提交交换 + 仅经 PR 合并（admin-template 分支 `rxdb-admin-template/requirements/decisions.md` 的 D-06、协作契约 C06）。Admin 连接层（会话、身份、授权快照）改走本 Epic 的平台能力；把仅经 PR 的链路做成可复用能力登记在 [epic-017](epic-017-pr-only-team-data.md)，不在本 Epic。
+- **Admin 现有协作链路不动。** 团队共享数据保持 `SyncType.None` + 提交交换 + 仅经 PR 合并（admin-template 分支 `rxdb-admin-template/requirements/decisions.md` 的 D-06、协作契约 C06）。Admin 连接层（会话、身份、授权快照）改走本 Epic 的平台能力；把仅经 PR 的链路做成可复用能力登记在 [epic-017](epic-017-pr-only-team-data.md)，不在本 Epic。本条待修订：Admin 已定案 D-14「单一数据通道」（`rxdb-admin-template/requirements/decisions.md`），协作私有包按新蓝图演进，并提请改写本条与非目标「改写 Admin 现有的 PR 协作链路」；由 ADMIN-US-226 在根需求改写，产品负责人与平台负责人签字后生效，签字前本条仍是平台侧依据。
 
 ## 目标
 
@@ -131,7 +131,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 
 - 分支远程删除保护。
 - GitHub 式 read / write / maintain / admin 四级角色。
-- 改写 Admin 现有的 PR 协作链路，或对同一份团队数据再开日志同步双写。
+- 改写 Admin 现有的 PR 协作链路，或对同一份团队数据再开日志同步双写（前半句待按 Admin D-14 修订，见范围边界「Admin 现有协作链路不动」）。
 - 由实体配置自动生成 RLS 策略；任意 SQL RLS 也不能反推成前端 ACL。
 - CRDT 与自动合并：同步冲突按 git 方式由用户裁决（见 [livestore-research](../livestore-research.md) 结论表）。
 - 在浏览器使用 `service_role` 或其他绕过 RLS 的凭据。

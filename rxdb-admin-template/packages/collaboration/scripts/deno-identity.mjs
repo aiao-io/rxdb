@@ -39,14 +39,22 @@ await writeFile(
   "import './identity.spec.js';\nfor (const { name, fn } of globalThis.__collaborationTests) Deno.test(name, fn);\n"
 );
 const deno = process.env['DENO_BIN'] || 'deno';
-// 不读仓库里的任何配置（Deno 会沿目录向上找 package.json / tsconfig 并据此解析），只跑这一个自包含的产物
+// 不读仓库里的任何配置（Deno 会沿目录向上找 package.json / tsconfig 并据此解析），只跑这一个自包含的产物。
+// Deno.test 没有单用例超时：给整个 deno test 进程设上限，挂起的用例到时被终止并报超时，而不是让目标永久挂起
+const localTimeoutMs = 120_000;
 const local = await run(deno, ['test', '--no-config', '--quiet', driver], {
   cwd: output,
-  env: { ...process.env, NO_COLOR: '1' }
+  env: { ...process.env, NO_COLOR: '1' },
+  timeout: localTimeoutMs
 }).catch(error => error);
 process.stdout.write(local.stdout ?? '');
 process.stderr.write(local.stderr ?? '');
-if (local instanceof Error) throw new Error('identity.spec.ts failed under deno test');
+if (local instanceof Error)
+  throw new Error(
+    local.killed ?
+      `identity.spec.ts timed out under deno test after ${localTimeoutMs / 1000}s`
+    : 'identity.spec.ts failed under deno test'
+  );
 
 // 2. Edge Runtime：一个只用来跑用例的函数，收到请求时依次执行全部用例并返回结果
 const functions = path.join(output, 'functions');

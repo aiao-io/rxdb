@@ -357,6 +357,28 @@ describe('会话恢复与离线身份（AC#4、AC#11）', () => {
     expect(session.snapshot).toMatchObject({ status: 'signed-out', identity: null });
   });
 
+  it('登录交回了会话、确认身份时连不上 Auth：联网后刷新这份会话重新确认，不一直卡在访客', async () => {
+    const supabase = fakeSupabase();
+    const { session } = tab(browser(), supabase, { visitor: true });
+    await session.start();
+    // 在线确认过的访客：没有待确认的会话，联网只更新在线状态
+    await session.reconnect();
+    expect(supabase.auth.refreshSession).not.toHaveBeenCalled();
+
+    supabase.auth.getUser.mockResolvedValueOnce({ data: { user: null }, error: retryable() });
+    await expect(
+      session.signIn(async () => {
+        supabase.store(sessionOf(ALICE));
+        return { data: { session: sessionOf(ALICE) }, error: null };
+      })
+    ).rejects.toMatchObject({ code: 'unreachable' });
+    expect(session.snapshot).toMatchObject({ status: 'visitor', user: null, online: false });
+
+    await session.reconnect();
+    expect(supabase.auth.refreshSession).toHaveBeenCalledOnce();
+    expect(session.snapshot).toMatchObject({ status: 'signed-in', online: true, identity: { subject: ALICE } });
+  });
+
   it('离线时 supabase-js 报会话自然过期（SIGNED_OUT）：已确认的身份留着；在线时随之退出', async () => {
     const place = browser();
     const supabase = fakeSupabase(sessionOf(ALICE));
@@ -437,6 +459,23 @@ describe('跨标签页（AC#6）', () => {
     expect(second.changes.slice(started).map(change => change.identity?.subject)).toEqual([RXDB_ANONYMOUS_SUBJECT]);
     expect(second.session.snapshot.status).toBe('visitor');
     expect(aliceDatabase).toBe(getRxDBIdentityDatabaseName('todo', { scope: SCOPE, subject: ALICE }));
+  });
+
+  it('一个标签页退出：其他标签页也注销自己的 supabase-js 会话，按标签页隔离的会话存储里随后的令牌刷新不会把账号确认回来', async () => {
+    const place = browser();
+    const first = tab(place, fakeSupabase(sessionOf(ALICE)));
+    // 各标签页各存一份会话（sessionStorage、persistSession: false）：第一个标签页的注销清不掉第二个的
+    const secondSupabase = fakeSupabase(sessionOf(ALICE));
+    const second = tab(place, secondSupabase);
+    await first.session.start();
+    await second.session.start();
+
+    await first.session.signOut();
+    expect(secondSupabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+
+    secondSupabase.emit('TOKEN_REFRESHED', sessionOf(ALICE));
+    await settle();
+    expect(second.session.snapshot).toMatchObject({ status: 'signed-out', identity: null });
   });
 
   it('一个标签页换成 B：supabase-js 把登录广播到另一个标签页，另一个确认之后收到同一个身份变化', async () => {
@@ -567,5 +606,78 @@ describe('首屏之前', () => {
     supabase.emit('SIGNED_IN', sessionOf(BOB));
     await settle();
     expect(second.changes.slice(started)).toEqual([]);
+  });
+
+  it('建客户端途中释放（严格模式双挂载）：不挂监听、不确认，后来的会话对象记下的身份留着', async () => {
+    const place = browser();
+    const stale = fakeSupabase();
+    let release: (client: never) => void = () => undefined;
+    const first = tab(place, stale, {
+      createClient: () =>
+        new Promise(resolve => {
+          release = resolve;
+        })
+    });
+    const starting = first.session.start();
+    first.session.dispose();
+    await tab(place, fakeSupabase(sessionOf(ALICE))).session.start();
+    const records = [...place.map.entries()];
+    expect(records).toHaveLength(1);
+
+    release(stale.client as never);
+    await starting;
+    expect(stale.auth.onAuthStateChange).not.toHaveBeenCalled();
+    expect(stale.auth.getSession).not.toHaveBeenCalled();
+    expect([...place.map.entries()]).toEqual(records);
+  });
+
+  it('确认途中释放：迟到的确认结果不清本机身份、不注销 supabase-js 会话，监听随释放撤掉', async () => {
+    const place = browser();
+    const stale = fakeSupabase();
+    let answer: (result: { data: { session: Session | null }; error: unknown }) => void = () => undefined;
+    stale.auth.getSession.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          answer = resolve;
+        })
+    );
+    const first = tab(place, stale);
+    const starting = first.session.start();
+    await settle();
+    first.session.dispose();
+    await tab(place, fakeSupabase(sessionOf(ALICE))).session.start();
+    const records = [...place.map.entries()];
+
+    answer({ data: { session: null }, error: null });
+    await starting;
+    expect([...place.map.entries()]).toEqual(records);
+    expect(stale.auth.signOut).not.toHaveBeenCalled();
+    expect(stale.auth.onAuthStateChange.mock.results[0]?.value.data.subscription.unsubscribe).toHaveBeenCalled();
+  });
+
+  it('启动失败后重试：上一次挂上的认证监听与跨标签页通道先撤掉，不留两份', async () => {
+    const place = browser();
+    const supabase = fakeSupabase(sessionOf(ALICE));
+    supabase.auth.getSession.mockRejectedValueOnce(new Error('storage blocked'));
+    const closed = vi.fn();
+    const createChannel = (name: string): SupabaseSessionChannel => {
+      const channel = place.createChannel(name);
+      return {
+        ...channel,
+        close: () => {
+          closed();
+          channel.close();
+        }
+      };
+    };
+    const { session } = tab(place, supabase, { createChannel });
+
+    await expect(session.start()).rejects.toThrow('storage blocked');
+    await session.start();
+
+    expect(supabase.auth.onAuthStateChange).toHaveBeenCalledTimes(2);
+    expect(supabase.auth.onAuthStateChange.mock.results[0]?.value.data.subscription.unsubscribe).toHaveBeenCalled();
+    expect(closed).toHaveBeenCalledOnce();
+    expect(session.snapshot).toMatchObject({ status: 'signed-in', identity: { subject: ALICE } });
   });
 });

@@ -122,7 +122,7 @@ async function teamPage(secrets, token, workspace, userId) {
   const { fetch, stats: counted } = countingFetch();
   const reader = readerFor(secrets, token, fetch);
   const started = performance.now();
-  const page = await reader.team(workspace, userId, { prs: 50, tasks: 50, notices: 50, taskIds: [] });
+  const page = await reader.team(workspace, userId, { prs: 50, tasks: 50, notices: 50, taskIds: [], prIds: [] });
   return {
     ms: Math.round(performance.now() - started),
     pageBytes: Buffer.byteLength(JSON.stringify(page)),
@@ -176,7 +176,7 @@ async function main() {
     };
     // 一个 PR（通知与审计的归属）与一条讨论线程
     const reader = readerFor(secrets, token);
-    const root = (await reader.team(workspace, userId, { prs: 1, tasks: 1, notices: 1, taskIds: [] })).head;
+    const root = (await reader.team(workspace, userId, { prs: 1, tasks: 1, notices: 1, taskIds: [], prIds: [] })).head;
     await act({ type: 'task', id: 'retention-task', name: '保留期预演', expectedHead: root });
     const commit = taskCommit({
       id: 'retention-commit',

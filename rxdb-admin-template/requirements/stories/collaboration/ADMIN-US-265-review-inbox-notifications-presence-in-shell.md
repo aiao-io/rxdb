@@ -5,7 +5,7 @@ status: Backlog
 priority: Medium
 epic: ADMIN-EPIC-009
 created: 2026-11-29
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, notification, presence, shell, collaboration]
 dependsOn:
   [
@@ -17,7 +17,10 @@ dependsOn:
     ADMIN-US-237,
     ADMIN-US-254,
     ADMIN-US-262,
-    ADMIN-US-263
+    ADMIN-US-263,
+    ADMIN-US-243,
+    ADMIN-US-245,
+    ADMIN-US-248
   ]
 capabilities: []
 ---
@@ -81,6 +84,7 @@ capabilities: []
 | 7   | 我在线打开过铃铛。三种情形：断网；实时连接中断而页面仍在线，期间有 2 条给我的新通知；离线冷启动进入此设备进入过的空间                                                                                                                                                                                         | 断网时查看铃铛与在线成员，并点一条未读通知；实时连接恢复或页面回到前台；冷启动后查看铃铛                                                                                                       | 断网：铃铛显示断网前读到的列表，写明离线与读取时间；点通知可以打开目标页，但不标为已读、不排队；在线成员写明离线时无法显示，不显示成 0 人在线。恢复后不需任何点击，未读数与列表补齐那 2 条，徽标数等于「未读」筛选的行数。冷启动：铃铛不显示数字，面板写明联网后显示通知                                                                                                                                                                                                                                                                                                                                                               | ⬜   |
 | 8   | 同一账号开着三个标签页：两个在空间甲，一个在空间乙；空间甲有 2 条未读通知。另一情形：我的变更请求被合并时，这台设备在该分支上还有未推送修改                                                                                                                                                                   | 在空间甲的一个标签页点开一条通知；把这个标签页切到空间乙。另一情形下先不刷新查看铃铛与同步中心，再点拉取后查看一次                                                                             | 空间甲的另一个标签页不刷新，未读数同步减一；空间乙的标签页没有变化。切到空间乙后，铃铛、待我审核与在线成员都换成空间乙的，此后到达空间甲的通知不在当前页面出现。另一情形：拉取前后这次合并都只出现在「需要处理」里，铃铛的未读数与列表不含它；条目关闭后它也不再算作未读                                                                                                                                                                                                                                                                                                                                                               | ⬜   |
 | 9   | 三端（Angular / React / Vue）；ADMIN-US-225 预置的角色账号                                                                                                                                                                                                                                                    | 运行同一份铃铛、列表分组、切换器计数与在线成员用例，界面语言中文与英文各一遍                                                                                                                   | 结果、文案与 testid 一致；新通知到达时读屏以不打断的方式读出未读数的变化；没有未翻译的文字；任一端缺入口即失败                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | ⬜   |
+| 10  | 需要审核的空间：管理员丁与编辑者戊都在线；另一名管理员把主干保护由直接推送改为需要审核；丁发出的一份邀请被受邀人拒绝；空间用量越过配额的 80%                                                                                                                                                                  | 丁与戊各自打开铃铛，依次点开收到的每条通知                                                                                                                                                     | 丁收到主干保护变更、邀请被拒绝、用量接近上限各一条（ADMIN-US-243、245、248 写入），各按登记表显示图标与一句话；点开分别进入空间设置的主干保护分区、成员页的邀请记录与空间设置的用量与配额分区，各自标为已读。戊只收到主干保护变更一条（另两类只发给持有 manage 的成员）：点开在面板里展开调整人、原档与新档，地址不变，不出现无权访问页，这条标为已读                                                                                                                                                                                                                                                                                  | ⬜   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -88,7 +92,7 @@ capabilities: []
 
 ## 交付阶段
 
-1. 铃铛与在线成员进顶栏、类别登记表、旧入口下线：不含迁移与新命令。对应 AC#1、AC#3、AC#5、AC#7，以及 AC#8 中待我审核以外的部分。
+1. 铃铛与在线成员进顶栏、类别登记表、旧入口下线：不含迁移与新命令。对应 AC#1、AC#3、AC#5、AC#7、AC#10，以及 AC#8 中待我审核以外的部分。
 2. 待我审核读取函数、列表分组、铃铛筛选与切换器计数：一条迁移。对应 AC#2、AC#4、AC#6，以及 AC#8 中待我审核的部分。
 
 两步可以分开合入；全部 AC 通过后故事才标 Done。
@@ -202,8 +206,9 @@ capabilities: []
 - 前置（阶段 6 内的顺序）：[ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](ADMIN-US-263-single-screen-review-merge-checklist.md)（被提及、被退回修改、已合并、后续阶段可以审核了与自动合并已失效的写入；通知的落点）
 - 相关：[ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](ADMIN-US-264-keep-approvals-on-clean-advance.md)（待我审核按批准基准判断）
 - 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（内核、`headerEnd`、折叠级别与 testid 契约）
+- 前置（阶段 3、4）：[ADMIN-US-243 空间设置：主干保护与审批阶段配置](ADMIN-US-243-space-settings-protection-stages.md)、[ADMIN-US-245 邀请：按角色、落地卡片一键加入](ADMIN-US-245-role-based-invite-landing-card.md)（主干保护变更、邀请被拒绝的通知类别）、[ADMIN-US-248 空间规模、配额与保留](ADMIN-US-248-space-scale-quota-retention.md)（列表读取的规模预算、用量接近上限通知）
 - 前置（阶段 4）：[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)（隐式变更请求的标记；不进本轮时 AC#2 的隐式部分不适用）
-- 相关：[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（通知去向按功能权限表判定）、[ADMIN-US-248 空间规模、配额与保留](ADMIN-US-248-space-scale-quota-retention.md)（列表读取的规模预算、用量接近上限通知）、[ADMIN-US-247 团队空间的搜索、概览与命令面板](ADMIN-US-247-team-space-search-dashboard.md)（概览读同一个待我审核数）
-- 相关：[ADMIN-US-243 空间设置：主干保护与审批阶段配置](ADMIN-US-243-space-settings-protection-stages.md)、[ADMIN-US-244 自助创建团队空间与空间生命周期](ADMIN-US-244-self-serve-team-space-lifecycle.md)、[ADMIN-US-245 邀请：按角色、落地卡片一键加入](ADMIN-US-245-role-based-invite-landing-card.md)（各自的通知类别）、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)（个人空间不出现铃铛）
+- 相关：[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（通知去向按功能权限表判定）、[ADMIN-US-247 团队空间的搜索、概览与命令面板](ADMIN-US-247-team-space-search-dashboard.md)（概览读同一个待我审核数）
+- 相关：[ADMIN-US-244 自助创建团队空间与空间生命周期](ADMIN-US-244-self-serve-team-space-lifecycle.md)（通知类别）、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)（个人空间不出现铃铛）
 - 相关：[ADMIN-US-228 术语一次切换与协作用例迁移](ADMIN-US-228-terminology-switch-e2e-migration.md)、[ADMIN-US-225 三端全栈验收基座、角色预置账号与旧验收证据连续性](ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)、[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)
 - 旧故事：[ADMIN-US-219 协作读取、实时与身份校验改用 Supabase 原生能力](ADMIN-US-219-supabase-native-read-realtime.md)（广播、Presence 与补齐机制，不变）

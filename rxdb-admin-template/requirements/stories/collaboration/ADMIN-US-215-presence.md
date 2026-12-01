@@ -5,7 +5,7 @@ status: Done
 priority: Low
 epic: ADMIN-EPIC-003
 created: 2026-11-16
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, data-pr, presence, realtime, future]
 dependsOn: [ADMIN-US-204, ADMIN-US-207]
 capabilities: []
@@ -52,7 +52,7 @@ Presence 数据应使用短生命周期 Realtime channel 或等价临时存储�
 
 ## 实现文件
 
-本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口：`rxdb-admin-template/packages/collaboration/src/server/discussion.ts`、`src/client/mount.ts`、`src/client/pr-view.ts`。
+本故事的产品实现位于私有包 `rxdb-admin-template/packages/collaboration/`，三端通过 `/collaboration` 路由接入同一共享 UI。具体入口（在线状态走私有频道的 Realtime Presence，见 ADMIN-US-219）：`rxdb-admin-template/packages/collaboration/src/client/workspace-feed.ts`（频道订阅与在线成员载荷 `sessionsOf()`）、`src/client/controller.ts`（`trackPresence()` 上报当前查看位置）、`src/client/mount.ts`（只在 PR 分区里按变化上报）、`src/client/chrome.ts`（在线成员下拉 `presence()`）。
 
 首版实现与验收的历史记录见 [协作实现与验收记录](../../plans/collaboration-implementation.md)；现行实现边界见[协作包 README](../../../packages/collaboration/README.md)。
 

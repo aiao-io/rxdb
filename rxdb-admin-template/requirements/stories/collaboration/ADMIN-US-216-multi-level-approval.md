@@ -5,7 +5,7 @@ status: Done
 priority: Low
 epic: ADMIN-EPIC-003
 created: 2026-11-16
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [admin, data-pr, approval, policy, future]
 dependsOn: [ADMIN-US-209, ADMIN-US-212]
 capabilities: []
@@ -24,6 +24,7 @@ capabilities: []
 ### In Scope
 
 - 支持多个审批阶段、并行或顺序审批，以及每阶段所需角色和人数。
+- 每个阶段可指定审核人名单（`src/model.ts` 的 `Stage.reviewers`）：名单非空时只有名单内持有审核权的成员能提交该阶段的审核结果，名单为空时不限定（`src/server/governance.ts` 的 `assertStage()`）；AC#5 的「只有部分阶段审核权」即由它表达。
 - 审批策略按团队配置，并在 PR 中显示当前进度。
 - 延续 C04/C05：来源、目标、冲突结果或规则变化生成新候选，所有依赖旧候选的阶段批准失效；未解除的要求修改继续阻塞。
 - 合并服务端根据当前策略原子判断，不接受前端拼出的“已批准”结果。

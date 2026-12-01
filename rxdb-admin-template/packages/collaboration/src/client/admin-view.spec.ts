@@ -1,6 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { WorkspaceSummary } from '../model.js';
+import { CollaborationError, type WorkspaceSummary } from '../model.js';
 import { adminView } from './admin-view.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
@@ -15,10 +15,18 @@ beforeEach(() => {
   };
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 const day = 86_400_000;
-function setup() {
+/** 吞掉失败的执行入口：用于断言命令被拒之后的界面状态（真实的 perform 会把错误显示为提示）。 */
+const ignoreFailure: Perform = async work => {
+  await work().catch(() => undefined);
+};
+const strict: Perform = async work => {
+  await work();
+};
+function setup(perform: Perform = strict) {
   const snapshot = {
     teamId: 'team',
     appId: 'assets',
@@ -74,13 +82,11 @@ function setup() {
     snapshot,
     run: vi.fn<(command: Record<string, unknown>) => Promise<Record<string, unknown>>>(async () => ({}))
   };
-  const perform: Perform = async work => {
-    await work();
-  };
-  const view = adminView(controller as unknown as CollaborationController, perform);
+  const render = () => adminView(controller as unknown as CollaborationController, perform);
+  const view = render();
   const button = (root: ParentNode, name: string) =>
     [...root.querySelectorAll('button')].find(node => node.textContent === name)!;
-  return { view, controller, button };
+  return { view, controller, button, render, snapshot };
 }
 const dialog = () => document.querySelector('dialog')!;
 
@@ -177,5 +183,97 @@ describe('成员与权限', () => {
     expect(command).toMatchObject({ type: 'policy', expectedVersion: 4 });
     expect(command.stages.map(item => item.reviewers)).toEqual([['bob'], []]);
     expect(command.stages[1].name).toBe('新阶段');
+  });
+  it('审批策略：已被移出团队的审核人（成员列表里没有）仍列在阶段里、只能取消；取消后保存不再带他，否则策略永远保存不了', async () => {
+    const { controller, button, render, snapshot } = setup();
+    snapshot.policy = {
+      version: 5,
+      stages: [{ id: 's1', name: '审核', minimum: 1, reviewers: ['bob', 'carol-0123456789'], after: [] }]
+    };
+    const view = render();
+    const removed = [...view.querySelectorAll('ol li label')].find(label =>
+      label.textContent?.includes('已移出的成员')
+    )!;
+    expect(removed.textContent).toContain('已移出的成员 carol-01');
+    const check = removed.querySelector('input')!;
+    expect(check.checked).toBe(true);
+    expect(check.disabled).toBe(false);
+    check.checked = false;
+    check.dispatchEvent(new Event('change'));
+    button(view, '保存审批策略').click();
+    await vi.waitFor(() => expect(controller.run).toHaveBeenCalled());
+    const command = controller.run.mock.calls[0][0] as { stages: { reviewers: string[] }[] };
+    expect(command.stages[0].reviewers).toEqual(['bob']);
+  });
+  it('邀请有效期给本机时钟偏快留出余量：本机比服务端快几分钟，服务端的七天窗口仍接受', async () => {
+    const serverNow = Date.UTC(2026, 11, 1);
+    vi.spyOn(Date, 'now').mockReturnValue(serverNow + 10 * 60_000);
+    const { view, controller, button } = setup();
+    view.querySelector<HTMLInputElement>('input[aria-label="邀请邮箱"]')!.value = 'new@example.test';
+    button(view, '创建邀请链接').click();
+    await vi.waitFor(() => expect(controller.run).toHaveBeenCalled());
+    const { expiresAt } = controller.run.mock.calls[0][0] as { expiresAt: number };
+    // 与服务端邀请校验相同的窗口：晚于服务端此刻，且不超过服务端此刻 + 7 天
+    expect(expiresAt).toBeGreaterThan(serverNow);
+    expect(expiresAt).toBeLessThanOrEqual(serverNow + 7 * day);
+  });
+  it('审批策略：他人并发保存后，未保存的阶段编辑仍在；按草稿所基于的版本保存被拒后丢弃草稿、载入最新策略', async () => {
+    const { controller, button, render, snapshot } = setup(ignoreFailure);
+    const stageName = (root: ParentNode) => root.querySelector<HTMLInputElement>('input[aria-label="阶段名称"]')!;
+    const before = render();
+    stageName(before).value = '初审';
+    stageName(before).dispatchEvent(new Event('input'));
+    snapshot.policy = { version: 5, stages: [{ id: 's1', name: '复核', minimum: 2, reviewers: [], after: [] }] };
+    const concurrent = render();
+    expect(concurrent.textContent).toContain('审批策略 v4');
+    expect(stageName(concurrent).value).toBe('初审');
+    controller.run.mockRejectedValueOnce(new CollaborationError('stale', '版本已变化，请刷新后重试'));
+    button(concurrent, '保存审批策略').click();
+    await vi.waitFor(() => expect(controller.run).toHaveBeenCalledTimes(1));
+    expect(controller.run.mock.calls[0][0]).toMatchObject({ type: 'policy', expectedVersion: 4 });
+    await vi.waitFor(() => expect(render().textContent).toContain('审批策略 v5'));
+    expect(stageName(render()).value).toBe('复核');
+  });
+  it('审批策略：自己保存成功后草稿以新版本为基准，之后他人的保存照常载入', async () => {
+    const { controller, button, render, snapshot } = setup();
+    const stageName = (root: ParentNode) => root.querySelector<HTMLInputElement>('input[aria-label="阶段名称"]')!;
+    const view = render();
+    stageName(view).value = '初审';
+    stageName(view).dispatchEvent(new Event('input'));
+    button(view, '保存审批策略').click();
+    await vi.waitFor(() => expect(controller.run).toHaveBeenCalledTimes(1));
+    const saved = controller.run.mock.calls[0][0] as { stages: WorkspaceSummary['policy']['stages'] };
+    snapshot.policy = { version: 5, stages: structuredClone(saved.stages) };
+    expect(render().textContent).toContain('审批策略 v5');
+    expect(stageName(render()).value).toBe('初审');
+    snapshot.policy = { version: 6, stages: [{ id: 's1', name: '复核', minimum: 1, reviewers: [], after: [] }] };
+    expect(stageName(render()).value).toBe('复核');
+  });
+  it('审批阶段保存前预检：没有审核权限的成员不能新勾选为审核人；批准人数须为 1～100 的整数，不合规时不发命令', async () => {
+    const { view, controller, button, render, snapshot } = setup();
+    const reviewer = (root: ParentNode, email: string) =>
+      [...root.querySelectorAll('ol li label')]
+        .find(label => label.textContent?.startsWith(email))!
+        .querySelector('input')!;
+    expect(reviewer(view, 'alice@example.test').disabled).toBe(true);
+    expect(reviewer(view, 'bob@example.test').disabled).toBe(false);
+    // 已经是审核人、但后来失去审核权限的成员仍可取消勾选，否则策略永远保存不了
+    snapshot.policy = { version: 5, stages: [{ id: 's1', name: '审核', minimum: 1, reviewers: ['alice'], after: [] }] };
+    const latest = render();
+    expect(reviewer(latest, 'alice@example.test').checked).toBe(true);
+    expect(reviewer(latest, 'alice@example.test').disabled).toBe(false);
+    const minimum = latest.querySelector<HTMLInputElement>('input[aria-label="批准人数"]')!;
+    for (const value of ['', '0', '2.5', '101']) {
+      minimum.value = value;
+      minimum.dispatchEvent(new Event('input'));
+      button(latest, '保存审批策略').click();
+    }
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(controller.run).not.toHaveBeenCalled();
+    minimum.value = '2';
+    minimum.dispatchEvent(new Event('input'));
+    button(latest, '保存审批策略').click();
+    await vi.waitFor(() => expect(controller.run).toHaveBeenCalledTimes(1));
+    expect(controller.run.mock.calls[0][0]).toMatchObject({ expectedVersion: 5, stages: [{ minimum: 2 }] });
   });
 });

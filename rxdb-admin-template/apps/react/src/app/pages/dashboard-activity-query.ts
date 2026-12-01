@@ -42,7 +42,7 @@ export function dashboardActivitySql(tableName: string): string {
     GROUP_CONCAT(member.id, ':' ORDER BY member.id DESC) AS ids
   FROM latest JOIN ${table} AS first ON first.id = latest.changeId
     JOIN ${table} AS member ON member.id BETWEEN COALESCE(latest.lowerId + 1, -9223372036854775808) AND latest.changeId
-  WHERE member.branchId = first.branchId AND member.namespace = first.namespace
+  WHERE member.branchId = first.branchId
     AND (member.namespace, member.entity) IN (VALUES ${entityPairs})
   GROUP BY latest.changeId
   ORDER BY JULIANDAY(first.createdAt) DESC, latest.changeId DESC`;

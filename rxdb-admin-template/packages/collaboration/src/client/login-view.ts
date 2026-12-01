@@ -21,6 +21,11 @@ export interface LoginViewOptions {
   invited?: boolean;
   /** 关闭卡片里的提示。 */
   dismiss?: () => void;
+  /**
+   * 重新连接认证服务：上一次建立会话失败、眼下没有在连时由挂载方给出。给出时按钮旁说明连不上并显示「重试」，不再转圈；
+   * 不给出表示正在连接。
+   */
+  retry?: () => void;
 }
 
 /**
@@ -92,7 +97,7 @@ export function loginView(
   emailRow.append(email.wrapper, send);
   const form = element('div', '', 'space-y-4');
   form.append(emailRow, token.wrapper, login);
-  if (unavailable) form.append(unavailableHint(controller.online));
+  if (unavailable) form.append(unavailableHint(controller.online, options.retry));
   const note = element('p', '', 'flex items-start gap-2 border-t border-base-300 pt-4 text-xs text-base-content/70');
   note.append(icon('lock', 'mt-0.5 size-3.5'), element('span', '登录不会上传本机数据。团队草稿在会话确认前保持锁定。'));
   card.append(form, note);
@@ -100,12 +105,17 @@ export function loginView(
   return view;
 }
 
-/** 两个按钮为什么不可用：离线，或认证服务还没连上。 */
-function unavailableHint(online: boolean): HTMLElement {
+/** 两个按钮为什么不可用：离线，认证服务正在连接，或连接失败（可重试）。 */
+function unavailableHint(online: boolean, retry: (() => void) | undefined): HTMLElement {
   const hint = element('p', '', 'flex items-center gap-2 text-sm text-base-content/70');
   hint.setAttribute('role', 'status');
-  if (online)
-    hint.append(element('span', '', 'loading loading-spinner loading-xs'), element('span', '正在连接认证服务…'));
-  else hint.append(icon('cloud-off'), element('span', '离线时无法登录，联网后再试'));
+  if (!online) hint.append(icon('cloud-off'), element('span', '离线时无法登录，联网后再试'));
+  else if (retry)
+    hint.append(
+      icon('cloud-off'),
+      element('span', '暂时连不上认证服务'),
+      button('重试', retry, false, { tone: 'ghost', size: 'xs', icon: 'refresh-cw' })
+    );
+  else hint.append(element('span', '', 'loading loading-spinner loading-xs'), element('span', '正在连接认证服务…'));
   return hint;
 }

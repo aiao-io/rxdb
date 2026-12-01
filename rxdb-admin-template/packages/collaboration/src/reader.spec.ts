@@ -132,7 +132,13 @@ describe('团队页只读取团队页需要的元数据，窗口外的不读', (
       ]
     });
     const reader = new CollaborationReader(() => source);
-    const team = await reader.team(workspace, 'alice', { prs: 2, tasks: 1, notices: 2, taskIds: ['task-a'] });
+    const team = await reader.team(workspace, 'alice', {
+      prs: 2,
+      tasks: 1,
+      notices: 2,
+      taskIds: ['task-a'],
+      prIds: []
+    });
     expect(queries[0]).toMatchObject({ view: 'admin_workspaces', query: { where: { team_id: { eq: 'team' } } } });
     expect(team).toMatchObject({
       revision: 12,
@@ -159,19 +165,120 @@ describe('团队页只读取团队页需要的元数据，窗口外的不读', (
   it('工作区行读不到（不是成员、被撤权或工作区不存在）即按无权访问处理', async () => {
     const reader = new CollaborationReader(() => memorySource({ admin_workspaces: [] }).source);
     await expect(
-      reader.team(workspace, 'alice', { prs: 50, tasks: 50, notices: 50, taskIds: [] })
+      reader.team(workspace, 'alice', { prs: 50, tasks: 50, notices: 50, taskIds: [], prIds: [] })
     ).rejects.toMatchObject({ code: 'forbidden' });
     await expect(reader.version(workspace)).rejects.toMatchObject({ code: 'forbidden' });
   });
-  it('全量读取按页接着读，直到不足一页', async () => {
+  it('全量读取按写入顺序的游标一页页接着读，直到不足一页，结果按写入顺序', async () => {
     const members = Array.from({ length: readPageSize + 3 }, (_, index) => member(`user-${index}`, index));
     const { source, queries } = memorySource({ admin_workspaces: [workspaceRow], admin_members: members });
     const reader = new CollaborationReader(() => source);
-    const team = await reader.team(workspace, 'alice', { prs: 1, tasks: 1, notices: 1, taskIds: [] });
-    expect(team.members).toHaveLength(readPageSize + 3);
-    expect(
-      queries.filter(entry => entry.view === 'admin_members').map(entry => (entry.query as RowQuery).offset)
-    ).toEqual([0, readPageSize]);
+    const team = await reader.team(workspace, 'alice', { prs: 1, tasks: 1, notices: 1, taskIds: [], prIds: [] });
+    expect(team.members.map(item => item.id)).toEqual(members.map(item => item.user_id));
+    const pages = queries.filter(entry => entry.view === 'admin_members').map(entry => entry.query as RowQuery);
+    expect(pages.map(query => [query.where['seq'], query.offset, query.limit])).toEqual([
+      [undefined, undefined, readPageSize],
+      [{ lt: 3 }, undefined, readPageSize]
+    ]);
+  });
+  it('翻页期间有已读到的成员被移除（从成员投影里消失）时，其余成员一个不缺、一个不重', async () => {
+    const members = Array.from({ length: readPageSize + 3 }, (_, index) => member(`user-${index}`, index));
+    const tables = { admin_workspaces: [workspaceRow], admin_members: [...members] };
+    const { source } = memorySource(tables);
+    const rows = source.rows.bind(source);
+    let removed: string | undefined;
+    source.rows = async <T extends object>(view: string, query: RowQuery) => {
+      const page = await rows<T>(view, query);
+      if (view === 'admin_members' && removed === undefined)
+        removed = String(tables.admin_members.splice(10, 1)[0].user_id);
+      return page;
+    };
+    const team = await new CollaborationReader(() => source).team(workspace, 'alice', {
+      prs: 1,
+      tasks: 1,
+      notices: 1,
+      taskIds: [],
+      prIds: []
+    });
+    const ids = team.members.map(item => item.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.filter(id => id !== removed)).toEqual(members.map(item => item.user_id).filter(id => id !== removed));
+  });
+  it('窗口超过一页时按写入顺序的游标往前接着读，窗口外还有更早的行才标记 earlier', async () => {
+    const prs = Array.from({ length: readPageSize + 5 }, (_, index) => pr(`pr-${index}`, index, 'task-a'));
+    for (const [window, earlier] of [
+      [readPageSize + 2, true],
+      [readPageSize + 5, false],
+      [readPageSize + 50, false]
+    ] as const) {
+      const { source, queries } = memorySource({
+        admin_workspaces: [workspaceRow],
+        admin_members: [],
+        admin_invitations: [],
+        admin_prs: prs,
+        admin_tasks: [task('task-a', 1)],
+        admin_notifications: []
+      });
+      const team = await new CollaborationReader(() => source).team(workspace, 'alice', {
+        prs: window,
+        tasks: 1,
+        notices: 1,
+        taskIds: [],
+        prIds: []
+      });
+      const expected = prs.slice(-Math.min(window, prs.length)).map(item => item.id);
+      expect(
+        team.prs.map(item => item.id),
+        String(window)
+      ).toEqual(expected);
+      expect(team.earlier.prs, String(window)).toBe(earlier);
+      const pages = queries.filter(entry => entry.view === 'admin_prs').map(entry => entry.query as RowQuery);
+      expect(
+        pages.map(query => [query.where['seq'], query.limit]),
+        String(window)
+      ).toEqual([
+        [undefined, readPageSize],
+        [{ lt: 5 }, Math.min(readPageSize, window + 1 - readPageSize)]
+      ]);
+    }
+  });
+  it('窗口之外也要带上的 PR 按标识补读、按写入顺序并入，来源任务一并补读；已在窗口里的与重复的标识不再读，读不到的标识不报错', async () => {
+    const { source, queries } = memorySource({
+      admin_workspaces: [workspaceRow],
+      admin_members: [member('alice', 1)],
+      admin_invitations: [],
+      admin_prs: [pr('pr-1', 1, 'task-a'), pr('pr-2', 2, 'task-b'), pr('pr-3', 3, 'task-c'), pr('pr-4', 4, 'task-c')],
+      admin_tasks: [task('task-a', 1, 'bob'), task('task-b', 2, 'bob'), task('task-c', 3, 'bob')],
+      admin_notifications: []
+    });
+    const reader = new CollaborationReader(() => source);
+    const byId = () =>
+      queries
+        .filter(entry => entry.view === 'admin_prs')
+        .map(entry => (entry.query as RowQuery).where['id'])
+        .filter(filter => filter !== undefined);
+    // 「gone」已删除或无权访问：只读投影里读不到，结果里没有它
+    const team = await reader.team(workspace, 'alice', {
+      prs: 2,
+      tasks: 1,
+      notices: 1,
+      taskIds: [],
+      prIds: ['pr-1', 'pr-4', 'gone', 'pr-1']
+    });
+    expect(team.prs.map(item => item.id)).toEqual(['pr-1', 'pr-3', 'pr-4']);
+    expect(team.earlier.prs).toBe(true);
+    expect(team.tasks.map(item => item.id)).toEqual(['task-a', 'task-c']);
+    expect(byId()).toEqual([{ in: ['pr-1', 'gone'] }]);
+    queries.length = 0;
+    const inWindow = await reader.team(workspace, 'alice', {
+      prs: 2,
+      tasks: 1,
+      notices: 1,
+      taskIds: [],
+      prIds: ['pr-3']
+    });
+    expect(inWindow.prs.map(item => item.id)).toEqual(['pr-3', 'pr-4']);
+    expect(byId()).toEqual([]);
   });
 });
 
@@ -211,7 +318,12 @@ describe('PR 详情与内容推导', () => {
     });
     const { source } = memorySource({
       admin_candidates: [candidate],
-      admin_reviews: [review('r1', 'bob', 'approve', 1), review('r2', 'carol', 'request_changes', 2)],
+      admin_reviews: [
+        review('r1', 'bob', 'approve', 1),
+        review('r2', 'carol', 'request_changes', 2),
+        // 已被移除的成员（不在团队页的成员里）的要求修改不再阻塞
+        review('r3', 'dave', 'request_changes', 3)
+      ],
       admin_threads: [
         {
           ...scope,

@@ -49,6 +49,7 @@ beforeEach(() => {
   const window = new Window();
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('Event', window.Event);
+  vi.stubGlobal('sessionStorage', window.sessionStorage);
 });
 afterEach(() => {
   vi.unstubAllGlobals();

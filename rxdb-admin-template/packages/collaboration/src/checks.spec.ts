@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { checkMerged, checkMessage, checkRecords, type CheckRule, type MergeView } from './checks.js';
 import { collaborationEnglish } from './messages.js';
 import type { Records, SchemaManifest } from './model.js';
-import { planningSchema } from './planning.testing.js';
+import { planningSchema, uniqueFormsSchema } from './planning.testing.js';
 import { choose, pick, seeded } from './random.testing.js';
 import { rowAt } from './records.js';
 import { isMissing, recordKeys, recordKeyText, schemaModel } from './schema.js';
@@ -170,6 +170,27 @@ describe('非资产清单（项目 / 里程碑 / 标签）的检查', () => {
         m5: { entity: 'Milestone', fields: { name: 'M5', dueOn: '2026-03-01', projectId: 'p1', done: 2 } }
       })
     ).toEqual(['m5.done: 必须为布尔值']);
+  });
+});
+
+describe('唯一性按归一后的取值比较', () => {
+  it('布尔的 0 / 1 与 false / true、同一时刻的不同 ISO 写法判为同值；不带时区的日期时间时刻不确定，原样比较', () => {
+    expect(
+      describeChecks(uniqueFormsSchema, {
+        a: { entity: 'Slot', fields: { startsAt: '2026-03-01', pinned: 1 } },
+        b: { entity: 'Slot', fields: { startsAt: '2026-03-01T00:00:00.000Z', pinned: true } },
+        c: { entity: 'Slot', fields: { startsAt: '2026-03-01T08:00:00+08:00', pinned: 0 } },
+        d: { entity: 'Slot', fields: { startsAt: '2026-03-01T00:00Z', pinned: false } },
+        e: { entity: 'Slot', fields: { startsAt: '2026-03-01T00:00:00' } },
+        f: { entity: 'Slot', fields: { startsAt: '2026-03-01T08:30:00.000Z' } }
+      })
+    ).toEqual([
+      'b.startsAt: 取值必须唯一',
+      'b.pinned: 取值必须唯一',
+      'c.startsAt: 取值必须唯一',
+      'd.startsAt: 取值必须唯一',
+      'd.pinned: 取值必须唯一'
+    ]);
   });
 });
 

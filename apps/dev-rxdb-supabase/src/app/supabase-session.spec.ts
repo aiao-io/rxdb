@@ -17,11 +17,15 @@ function authError(code: string, message = code): Error {
   return Object.assign(new Error(message), { code });
 }
 
-/** 会话层的替身：`signIn` 拿 `auth` 跑应用给的登录方式，交回的错误原样抛出（与会话层同一个约定）。 */
-function sessionWith(auth: Record<string, unknown>) {
+/**
+ * 会话层的替身：`signIn` 拿 `auth` 跑应用给的登录方式，交回的错误原样抛出（与会话层同一个约定），
+ * 之后按 `confirm` 确认身份（会话层确认失败时这里抛错）。
+ */
+function sessionWith(auth: Record<string, unknown>, confirm: () => void = () => undefined) {
   const signIn = vi.fn(async (action: SupabaseSignInAction) => {
     const { error } = await action(auth as never);
     if (error) throw error;
+    confirm();
     return {} as SupabaseSessionSnapshot;
   });
   const signOut = vi.fn(async () => undefined);
@@ -96,17 +100,49 @@ describe('signInDemoAccount', () => {
     expect(onSignedUp).not.toHaveBeenCalled();
   });
 
-  it('第一次用：注册拿到会话、会话层确认身份之后，再加入默认租户', async () => {
+  it('第一次用：注册拿到会话就加入默认租户，再交给会话层确认身份', async () => {
     const signInWithPassword = vi.fn(async () => ({ data: {}, error: authError('invalid_credentials') }));
     const signUp = vi.fn(async () => ({ data: { session: {} }, error: null }));
     const onSignedUp = vi.fn(async () => undefined);
-    const { session, signIn } = sessionWith({ signInWithPassword, signUp });
+    const confirm = vi.fn();
+    const { session } = sessionWith({ signInWithPassword, signUp }, confirm);
 
     await signInDemoAccount(session, ALICE, onSignedUp);
 
     expect(signUp).toHaveBeenCalledWith({ email: ALICE.email, password: ALICE.password });
     expect(onSignedUp).toHaveBeenCalledOnce();
-    expect(signIn.mock.invocationCallOrder[0]).toBeLessThan(onSignedUp.mock.invocationCallOrder[0] ?? 0);
+    expect(onSignedUp.mock.invocationCallOrder[0]).toBeLessThan(confirm.mock.invocationCallOrder[0] ?? 0);
+  });
+
+  it('注册成功、会话层确认身份失败（例如连不上 Auth）：默认租户已经加入，重试登录不再走注册也不缺这一步', async () => {
+    const signInWithPassword = vi.fn(async () => ({ data: {}, error: authError('invalid_credentials') }));
+    const signUp = vi.fn(async () => ({ data: { session: {} }, error: null }));
+    const onSignedUp = vi.fn(async () => undefined);
+    const unreachable = authError('unreachable');
+    const { session } = sessionWith({ signInWithPassword, signUp }, () => {
+      throw unreachable;
+    });
+
+    await expect(signInDemoAccount(session, ALICE, onSignedUp)).rejects.toBe(unreachable);
+
+    expect(onSignedUp).toHaveBeenCalledOnce();
+  });
+
+  it('注册成功、加入默认租户失败：错误原样抛出，不再把会话交给会话层确认', async () => {
+    const joinFailed = new Error('demo_tenant_members insert denied');
+    const confirm = vi.fn();
+    const { session } = sessionWith(
+      {
+        signInWithPassword: vi.fn(async () => ({ data: {}, error: authError('invalid_credentials') })),
+        signUp: vi.fn(async () => ({ data: { session: {} }, error: null }))
+      },
+      confirm
+    );
+
+    const onSignedUp = vi.fn(() => Promise.reject(joinFailed));
+
+    await expect(signInDemoAccount(session, ALICE, onSignedUp)).rejects.toBe(joinFailed);
+    expect(confirm).not.toHaveBeenCalled();
   });
 
   it('登录失败但不是凭据错误（例如网络、限流）：原样抛出，不去注册', async () => {

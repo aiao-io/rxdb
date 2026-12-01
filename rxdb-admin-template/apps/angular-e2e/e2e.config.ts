@@ -25,8 +25,8 @@ export default defineConfig({
     baseURL,
     locale: 'zh-CN',
     trace: { mode: 'retain-on-failure', screenshots: false },
-    actionTimeout: 10000,
-    navigationTimeout: 15000
+    actionTimeout: isCI ? 20000 : 10000,
+    navigationTimeout: isCI ? 30000 : 15000
   },
   reporter: [['html', { open: 'never' }]],
   webServer: {

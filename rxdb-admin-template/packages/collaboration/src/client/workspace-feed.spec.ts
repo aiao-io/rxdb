@@ -114,7 +114,11 @@ describe('私有频道上的失效通知、撤权与在线状态', () => {
       'session-2': [{ userId: 'bob', prId: 'pr', recordId: 'record-1', presence_ref: 'b' }],
       'session-3': [{ userId: 'carol', prId: '<script>', recordId: null, presence_ref: 'c' }],
       'session-4': [{ prId: null, recordId: null, presence_ref: 'd' }],
-      'bad key!': [{ userId: 'dave', prId: null, recordId: null, presence_ref: 'e' }]
+      'bad key!': [{ userId: 'dave', prId: null, recordId: null, presence_ref: 'e' }],
+      // 成员标识与会话标识同一规则：含非法字符或超过 128 个字符的自报标识整条丢弃
+      'session-5': [{ userId: 'eve<img>', prId: null, recordId: null, presence_ref: 'f' }],
+      'session-6': [{ userId: 'm'.repeat(129), prId: null, recordId: null, presence_ref: 'g' }],
+      'session-7': [{ userId: '', prId: null, recordId: null, presence_ref: 'h' }]
     };
     channels[0].sync();
     expect(events.presence).toHaveBeenCalledWith([

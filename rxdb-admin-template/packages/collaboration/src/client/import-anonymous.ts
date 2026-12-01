@@ -8,6 +8,7 @@ import { tx } from './translate.js';
 /**
  * 仅在用户明确预览导入时连接匿名库，读取属于工作区数据模式清单的实体，保留原记录标识与关系，不写入原库。
  * 每条记录只取清单里的记录字段（普通属性与单值关联的外键），清单之外的实体与字段不读；日期写成 ISO 时刻文本。
+ * 读取之前先只数行数：清单里的实体合计超过 {@link importLimit} 时抛出 `limit`，不把整张表读进内存再拒绝。
  * @param entities 匿名库注册的实体类；不在清单里的跳过。
  * @param schema 当前工作区的数据模式清单。
  */
@@ -17,13 +18,17 @@ export async function readAnonymousRecords(
   schema: SchemaManifest
 ): Promise<Records> {
   const model = schemaModel(schema);
-  const records: Records = {};
-  for (const entity of entities) {
+  const sources = entities.flatMap(entity => {
     const found = model.entity(getEntityMetadata(entity).name);
-    if (!found) continue;
-    const rows = await firstValueFrom(
-      database.entityManager.getRepository(entity).findAll({ where: { combinator: 'and', rules: [] } })
-    );
+    return found ? [{ found, repository: database.entityManager.getRepository(entity) }] : [];
+  });
+  let count = 0;
+  for (const { repository } of sources)
+    count += await firstValueFrom(repository.count({ where: { combinator: 'and', rules: [] } }));
+  assertImportFits(count);
+  const records: Records = {};
+  for (const { found, repository } of sources) {
+    const rows = await firstValueFrom(repository.findAll({ where: { combinator: 'and', rules: [] } }));
     for (const row of rows) {
       const values = row as unknown as Record<string, unknown>;
       const data = Object.fromEntries(
@@ -66,8 +71,22 @@ function serializeValue(field: RecordField, value: unknown): Value {
 export const importLimit = maxChanges;
 
 /**
- * 匿名记录写进团队库的实体顺序：被单值关联引用的实体排在引用方前面（外键指向的记录先写），同一层按清单顺序；
- * 关联成环的实体（例如自引用）放在最后，按清单顺序。
+ * 一次导入的记录数不超过 {@link importLimit}，否则抛出 `limit`：读取匿名库之前与写进任务之前各查一次，
+ * 绕过预览直接导入同样拒绝，不留下一份同步不上去的工作树。
+ * @param count 要导入的记录数。
+ */
+export function assertImportFits(count: number): void {
+  demand(
+    count <= importLimit,
+    'limit',
+    tx('本机记录超过单个提交的上限（{v0} 条），请先在本机工作台分批整理后再导入', { v0: importLimit })
+  );
+}
+
+/**
+ * 匿名记录写进团队库的实体顺序：被单值关联引用的实体排在引用方前面（外键指向的记录先写），同一层按清单顺序。
+ * 自引用不算先后依赖（同一实体内的记录按读取顺序写入），自引用的实体按它的其他关联排序，没有其他关联时在第一批；
+ * 互相引用成环的实体排不出先后，连同依赖它们的实体一起按清单顺序排在最后。
  */
 export function importOrder(schema: SchemaManifest): string[] {
   const entities = schemaModel(schema).entities;

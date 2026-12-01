@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChangeSet, Records, SchemaManifest } from './model.js';
-import { planningSchema } from './planning.testing.js';
+import { planningSchema, uniqueFormsSchema } from './planning.testing.js';
 import {
   assertChangesFit,
   assertRecordsFit,
@@ -58,6 +58,23 @@ describe('数据模式清单', () => {
     ['关联指向清单外的实体', edited(value => value.entities.splice(2, 1))]
   ])('拒绝不合法的清单：%s', (_name, manifest) => {
     expect(() => parseSchemaManifest(manifest)).toThrow(expect.objectContaining({ code: 'invalid' }));
+  });
+
+  it('命名空间与实体名、变更单元同一字符集：连同指向它的关联一起改成不安全的标识也被拒绝', () => {
+    for (const namespace of ['bad/name', 'has space', '1leading', '__proto__']) {
+      const manifest = edited(value => {
+        for (const entity of value.entities) {
+          entity['namespace'] = namespace;
+          for (const field of entity['fields'] as Record<string, unknown>[]) {
+            const relation = field['relation'] as Record<string, unknown> | undefined;
+            if (relation) relation['namespace'] = namespace;
+          }
+        }
+      });
+      expect(() => parseSchemaManifest(manifest), namespace).toThrow(
+        expect.objectContaining({ code: 'invalid', details: { entity: 'Project' } })
+      );
+    }
   });
 
   it('拒绝协作记录无法承载的字段类型（数组、键值、JSON 等）', () => {
@@ -162,5 +179,25 @@ describe('数据模式清单', () => {
     expect(recordKeys(planningSchema, { entity: 'Project', fields: { title: 'Alpha', code: ' ', budget: 1 } })).toEqual(
       [{ kind: 'unique', entity: 'Project', field: 'title', value: '"Alpha"' }]
     );
+  });
+
+  it('唯一键按归一后的取值收录：布尔 0 / 1 记为 false / true，有确定时刻的 ISO 日期记为该时刻的 toISOString 形态', () => {
+    const keys = (fields: Record<string, string | number | boolean>) =>
+      recordKeys(uniqueFormsSchema, { entity: 'Slot', fields }).map(key => `${key.field}=${key.value}`);
+    expect(keys({ startsAt: '2026-03-01T08:00:00+08:00', pinned: 1 })).toEqual([
+      'startsAt="2026-03-01T00:00:00.000Z"',
+      'pinned=true'
+    ]);
+    expect(keys({ startsAt: '2026-03-01', pinned: 0 })).toEqual([
+      'startsAt="2026-03-01T00:00:00.000Z"',
+      'pinned=false'
+    ]);
+    expect(keys({ startsAt: '0050-01-01T23:59:59.999-00:30', pinned: false })).toEqual([
+      'startsAt="0050-01-02T00:29:59.999Z"',
+      'pinned=false'
+    ]);
+    // 不带时区的日期时间与其他写法按各环境的本地时间解读，时刻不确定：原样收录
+    expect(keys({ startsAt: '2026-03-01T08:00:00' })).toEqual(['startsAt="2026-03-01T08:00:00"']);
+    expect(keys({ startsAt: '2026-03-01 08:00:00Z' })).toEqual(['startsAt="2026-03-01 08:00:00Z"']);
   });
 });

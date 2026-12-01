@@ -105,23 +105,25 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     const details = host.querySelector('details');
     if (details?.open && !(event.target instanceof Node && details.contains(event.target))) details.open = false;
   };
+  /** Esc 收起：挂在 document 上，焦点 Tab 出菜单或重绘后落到 body 上也能收起；焦点原本在菜单里时才交回开关。 */
   const escape = (event: KeyboardEvent) => {
     const details = host.querySelector('details');
     if (event.key !== 'Escape' || !details?.open) return;
+    const inside = event.target instanceof Node && details.contains(event.target);
     details.open = false;
-    details.querySelector<HTMLElement>('summary')?.focus();
+    if (inside) details.querySelector<HTMLElement>('summary')?.focus();
   };
   host.className = 'contents';
   session.addEventListener('change', render);
   document.addEventListener('click', close);
-  host.addEventListener('keydown', escape);
+  document.addEventListener('keydown', escape);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
   render();
   return () => {
     disposed = true;
     session.removeEventListener('change', render);
     document.removeEventListener('click', close);
-    host.removeEventListener('keydown', escape);
+    document.removeEventListener('keydown', escape);
     unsubscribeLanguage?.();
     host.replaceChildren();
   };

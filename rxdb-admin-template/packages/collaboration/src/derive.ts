@@ -147,7 +147,10 @@ export function pathOf(rows: readonly LinkRow[], from: string, until: string | n
   }
   return { links, reached: cursor === until };
 }
-/** 由血缘查询的行还原任务提交 `id` 的血缘：一直走到第一个共享分支提交（它是锚点，不计入）；走到头也没有即不可信。 */
+/**
+ * 由血缘查询的行还原任务提交 `id` 的血缘：一直走到第一个共享分支提交（它是锚点，不计入）；
+ * 走到头也没有、或中途缺了父提交的行，都是链没有接到共享分支上（找不到可信共同起点），遇环即拒绝。
+ */
 export function lineageOf(rows: readonly LinkRow[], id: string): Lineage {
   const byId = new Map(rows.map(row => [row.id, row]));
   demand(byId.has(id), 'not_found', '提交不存在');
@@ -155,7 +158,8 @@ export function lineageOf(rows: readonly LinkRow[], id: string): Lineage {
   let cursor: string | null = id;
   while (cursor !== null) {
     const row = byId.get(cursor);
-    demand(row && links.length <= byId.size, 'ancestry', '提交图不能包含环');
+    demand(row, 'ancestry', '找不到可信共同起点');
+    demand(links.length <= byId.size, 'ancestry', '提交图不能包含环');
     const link = { id: row.id, parent: row.parent_id, kind: row.kind };
     if (isSharedKind(row.kind)) return { links, anchor: link };
     links.push(link);
@@ -314,6 +318,7 @@ export interface HistoryBranchRange {
 /**
  * 提交历史的一页（从新到旧，只含元数据）。`before` 是上一页的 `nextBefore`，从它的第一父接着读；未知的 `before`
  * 返回 `not_found`。只沿第一父读本页的提交（多读一个判断是否还有更早的），成本只与页大小有关。
+ * `before` 不在这条分支上（例如别的分支的游标）同样返回 `not_found`，不把别处的提交当作本分支的历史，见 {@link onBranch}。
  */
 export async function historyPage(
   source: ContentSource,
@@ -321,13 +326,43 @@ export async function historyPage(
   query: { before?: string; limit?: number }
 ): Promise<CommitPage> {
   const limit = pageLimit(query.limit, historyPageSize);
-  let from: string | null = branch.head;
-  if (query.before !== undefined) {
-    const cursor = (await source.commits([query.before])).get(query.before);
-    demand(cursor, 'not_found', '提交不存在');
-    from = cursor.parentIds[0] ?? null;
-  }
-  const commits = from === null || from === branch.until ? [] : await source.history(from, branch.until, limit + 1);
+  if (query.before === undefined) return pageOf(await readHistory(source, branch, branch.head, limit), limit);
+  const found = await source.commits([query.before, branch.head]);
+  const cursor = found.get(query.before);
+  const head = found.get(branch.head);
+  demand(cursor, 'not_found', '提交不存在');
+  if (!head) throw new Error(`The head ${branch.head} of the history branch is missing`);
+  const from = cursor.parentIds[0] ?? null;
+  const commits = await readHistory(source, branch, from, limit);
+  demand(onBranch(branch, head, cursor, from, commits, limit), 'not_found', '提交不存在');
+  return pageOf(commits, limit);
+}
+/** 从 `from` 沿第一父读到分支终点之前，多读一个用来判断是否还有更早的。 */
+function readHistory(source: ContentSource, branch: HistoryBranchRange, from: string | null, limit: number) {
+  return from === null || from === branch.until ? Promise.resolve([]) : source.history(from, branch.until, limit + 1);
+}
+/** 读到的提交切成一页：多读到的那一个说明还有更早的，`nextBefore` 是本页最旧的提交。 */
+function pageOf(commits: readonly CommitSummary[], limit: number): CommitPage {
   const page = commits.slice(0, limit);
   return { commits: page, nextBefore: commits.length > limit ? page[page.length - 1].id : null };
+}
+/**
+ * 游标接着读出的这一段是否属于这条分支，只用已读到的元数据判断，不额外走图：分支的第一父链上种类一致——
+ * 共享分支从头到根之前都是合并提交，任务分支从头到共同起点之前都是任务提交——所以游标与读到的提交都要与分支头同类；
+ * 读到了末页，最后一个提交的第一父还必须正是分支的终点 `until`。分支为空（头就是终点）时没有任何游标属于它。
+ * 同一共同起点上另一个任务的提交在形状上无法与本任务区分，这一种不在判断范围内。
+ */
+function onBranch(
+  branch: HistoryBranchRange,
+  head: CommitSummary,
+  cursor: CommitSummary,
+  from: string | null,
+  commits: readonly CommitSummary[],
+  limit: number
+): boolean {
+  const shared = isSharedKind(head.kind);
+  const end = commits.length > limit || (commits.at(-1)?.parentIds[0] ?? from) === branch.until;
+  return (
+    branch.head !== branch.until && end && [cursor, ...commits].every(commit => isSharedKind(commit.kind) === shared)
+  );
 }

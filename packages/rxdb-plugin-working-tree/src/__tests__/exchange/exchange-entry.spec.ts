@@ -531,6 +531,48 @@ describe('JSON 编解码：serializeCommitExchangeRecord / parseCommitExchangeRe
     });
   });
 
+  /** 嵌套 `depth` 层的对象（`{ d: { d: … { d: 0 } } }`）：最外层就是第一层。 */
+  const nestedOf = (depth: number): Record<string, unknown> => {
+    let node: Record<string, unknown> = { d: 0 };
+    for (let level = 1; level < depth; level += 1) node = { d: node };
+    return node;
+  };
+
+  it('补丁嵌套几千层（JSON.parse 收得下、递归核对会炸栈）：解析与序列化都报 not_json_value，不漏出 RangeError', () => {
+    const units = [unitOf({ patch: nestedOf(5000) })];
+    // 第 1001 层是第一个超限的容器：补丁本身是第 1 层，往下每一层多一个 `.d`
+    const path = `$.units[0].patch${'.d'.repeat(1000)}`;
+
+    expect(rejectionOf(() => parseCommitExchangeRecord({ ...wireRecord(), units }))).toEqual({
+      problem: 'not_json_value',
+      path,
+      commitId: A
+    });
+    expect(rejectionOf(() => serializeCommitExchangeRecord({ ...RICH, units }))).toEqual({
+      problem: 'not_json_value',
+      path,
+      commitId: A
+    });
+  });
+
+  it('补丁嵌套恰好 1000 层照收：上限卡的是递归深度，不是正常的嵌套 JSON', () => {
+    const patch = nestedOf(1000);
+
+    expect(parseCommitExchangeRecord({ ...wireRecord(), units: [unitOf({ patch })] }).units[0].patch).toBe(patch);
+  });
+
+  it.each<readonly [string, unknown, CommitExchangeJsonProblem, string]>([
+    ['null', null, 'invalid_field', '$.units'],
+    ['对象', { 0: DOC_UNIT }, 'invalid_field', '$.units'],
+    ['串', 'unit-t1', 'invalid_field', '$.units'],
+    ['单元是 null', [null], 'not_object', '$.units[0]'],
+    ['单元是数', [42], 'not_object', '$.units[0]']
+  ])('序列化：units 误传（%s）报 CommitExchangeJsonError，不漏出裸 TypeError', (_label, units, problem, path) => {
+    const record = { ...RICH, units } as unknown as CommitExchangeRecord;
+
+    expect(rejectionOf(() => serializeCommitExchangeRecord(record))).toEqual({ problem, path, commitId: A });
+  });
+
   it.each<readonly [string, unknown]>([
     ['无效的 Date', new Date(Number.NaN)],
     ['串', '2026-11-18T03:04:05.678Z'],

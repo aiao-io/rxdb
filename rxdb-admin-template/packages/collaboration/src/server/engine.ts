@@ -195,14 +195,18 @@ function requestFingerprint(command: Command): string {
 /**
  * 审计详情会随摘要与审计分页发给所有可读成员，并写入成员可读的 admin_audit，因此不收录：
  * 邀请令牌摘要（tokenHash）、受邀邮箱（email，只有管理者能经摘要的 invitations 查看）、完整提交内容（commits）、
- * 数据模式清单全文（schema，结果里的 schemaVersion 足以定位，清单经只读接口按版本读取）。
+ * 数据模式清单全文（schema，结果里的 schemaVersion 足以定位，清单经只读接口按版本读取）、
+ * 候选的冲突选择（resolutions，最多一万条、自定义取值不限大小，只记条数 `resolutionCount`；选择内容完整存在候选里，
+ * 结果里的候选 ID 足以定位）。
+ * 邀请授予的权限与有效期有意保留：它们是授权变更的问责记录，与成员命令记下的新权限一样对全体可读成员公开。
  * 各命令的 result 本身不含邮箱，原样保留；合并改动的记录前后值不在 result 里，只由变更表（admin_changes）承载，
  * 审计因此不随单次合并的改动量增长。
  */
-const auditExcluded = ['tokenHash', 'email', 'commits', 'schema'];
+const auditExcluded = ['tokenHash', 'email', 'commits', 'schema', 'resolutions'];
 function auditDetails(command: Command, result: Record<string, unknown>): Record<string, unknown> {
   const details: Record<string, unknown> = { ...command, result };
   for (const key of auditExcluded) delete details[key];
+  if (command.type === 'candidate') details['resolutionCount'] = command.resolutions.length;
   return details;
 }
 

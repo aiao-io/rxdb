@@ -27,6 +27,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { CommitChangeUnit, CommitChangeUnitContent } from '../../commit/change-unit.js';
 import { computeChangeUnitFingerprint } from '../../commit/change-unit.js';
 import { fingerprintOf } from '../../working-tree/capture-runtime.js';
+import { foldRestoreDelta } from '../../working-tree/projection-actions.js';
 import {
   restoreWorkingTree,
   type WorkingTreeRestoreOptions,
@@ -594,5 +595,25 @@ describe('兼容性预检只看真正被读的那些节点', () => {
       'app:Note:note-a': { operation: 'delete', patch: null, inversePatch: { title: 'A1' } }
     });
     expect(result.restoredCount).toBe(1);
+  });
+});
+
+describe('foldRestoreDelta：UPDATE 一列不剩时交回空，不抛', () => {
+  /** 一条撤销顺序上的 UPDATE 单元。 */
+  const updateOf = (patch: Record<string, unknown>, inversePatch: Record<string, unknown>) => ({
+    namespace: NOTE.namespace,
+    entity: NOTE.name,
+    entityId: 'note-a',
+    operation: 'update' as const,
+    patch,
+    inversePatch
+  });
+
+  it('值级归零（两侧逐字段相等）：没有差异，不留条目', () => {
+    expect(foldRestoreDelta([updateOf({ title: 'A' }, { title: 'A' })], { unitId: 'restore-unit' })).toEqual([]);
+  });
+
+  it('两份都是空补丁：与归零不可区分，同样交回空——抛的话误伤的是归零这种正常形态', () => {
+    expect(foldRestoreDelta([updateOf({}, {})], { unitId: 'restore-unit' })).toEqual([]);
   });
 });

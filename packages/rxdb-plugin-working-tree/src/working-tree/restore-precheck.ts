@@ -208,6 +208,65 @@ const readChangeSetsOf = async (executor: TransactionExecutor, commitId: string)
   return [...rows].sort((left, right) => left.sequence - right.sequence);
 };
 
+/** 一条解析不到目标实体的 ChangeSet 落成的不兼容描述；只取身份，不带补丁。 */
+const incompatibilityOf = (commitId: string, unresolved: CommitChangeSet): RestoreIncompatibility => ({
+  commitId,
+  direction: 'reverse',
+  namespace: unresolved.namespace,
+  entity: unresolved.entity,
+  manifest: { codecVersion: RXDB_CHANGE_CODEC_VERSION, entityResolved: false }
+});
+
+/**
+ * {@link readReplayPathChangeSets} 的结论：整条路径的 ChangeSet，或首个不兼容节点。
+ *
+ * @remarks
+ * 判别式联合，理由同 {@link RestoreCompatibility}。
+ */
+export type ReplayPathChangeSets =
+  | {
+      /** 整条路径都兼容 */
+      readonly ok: true;
+      /** 每个节点的全部 ChangeSet，与路径同序（重放顺序），节点内按 `sequence` 升序；**未解码** */
+      readonly changeSets: readonly (readonly CommitChangeSet[])[];
+    }
+  | {
+      /** 路径上有节点不兼容 */
+      readonly ok: false;
+      /** 首个不兼容节点，见 {@link RestoreIncompatibility} */
+      readonly incompatible: RestoreIncompatibility;
+    };
+
+/**
+ * 沿一条**已选定**的路径逐个节点读 ChangeSet 并做兼容性预检，全兼容时把读到的行一并交回。
+ *
+ * @param executor - 当前事务执行器
+ * @param codec - 元数据解析上下文；这里只用到 `resolveTargetMetadata`
+ * @param path - 重放路径，按重放顺序
+ * @returns 见 {@link ReplayPathChangeSets}
+ *
+ * @remarks
+ * 命中即返回，**不继续读后面的节点**——FR-050 那句「检查期间不得解码或写入后续 ChangeSet」
+ * 在这里的物理含义就是这个 `return`；交回的行也**未解码**，解码等调用方确认整条路径兼容之后再做。
+ *
+ * 交回读过的行是给 `restore-command.ts` 用的：撤销要的正是这一批行，再按提交逐个读一遍，恢复到 N 步之前就是 2N 次
+ * 顺序查询，而两遍之间没有任何东西能变（同一个事务）。
+ */
+export const readReplayPathChangeSets = async (
+  executor: TransactionExecutor,
+  codec: WorkingTreePatchCodecContext,
+  path: readonly string[]
+): Promise<ReplayPathChangeSets> => {
+  const changeSets: CommitChangeSet[][] = [];
+  for (const commitId of path) {
+    const rows = await readChangeSetsOf(executor, commitId);
+    const unresolved = firstUnresolvedChangeSet(rows, codec.resolveTargetMetadata);
+    if (unresolved) return { ok: false, incompatible: incompatibilityOf(commitId, unresolved) };
+    changeSets.push(rows);
+  }
+  return { ok: true, changeSets };
+};
+
 /**
  * 沿一条**已选定**的路径找首个不兼容节点。
  *
@@ -217,11 +276,10 @@ const readChangeSetsOf = async (executor: TransactionExecutor, commitId: string)
  * @returns 首个不兼容节点，全兼容则 `undefined`
  *
  * @remarks
- * 命中即返回，**不继续读后面的节点**——FR-050 那句「检查期间不得解码或写入后续 ChangeSet」
- * 在这里的物理含义就是这个 `return`。
+ * 只要结论、不要行的那一种用法（提交视图），读法与 {@link readReplayPathChangeSets} 是同一份。
  *
- * 单独导出是给 `restore-command.ts` 用的：它已经为「目标可不可达」调过一次
- * {@link selectRestoreReplayPath}，再走一遍 {@link checkRestoreCompatibility} 会把整条父链
+ * 单独导出的理由：调用方已经为「目标可不可达」调过一次 {@link selectRestoreReplayPath}（或
+ * `resolveFirstParentReplayPath()`），再走一遍 {@link checkRestoreCompatibility} 会把整条父链
  * 重新遍历一次，而那两次遍历之间没有任何东西能变（同一个事务）。
  */
 export const findFirstReplayIncompatibility = async (
@@ -229,19 +287,8 @@ export const findFirstReplayIncompatibility = async (
   codec: WorkingTreePatchCodecContext,
   path: readonly string[]
 ): Promise<RestoreIncompatibility | undefined> => {
-  for (const commitId of path) {
-    const rows = await readChangeSetsOf(executor, commitId);
-    const unresolved = firstUnresolvedChangeSet(rows, codec.resolveTargetMetadata);
-    if (!unresolved) continue;
-    return {
-      commitId,
-      direction: 'reverse',
-      namespace: unresolved.namespace,
-      entity: unresolved.entity,
-      manifest: { codecVersion: RXDB_CHANGE_CODEC_VERSION, entityResolved: false }
-    };
-  }
-  return undefined;
+  const read = await readReplayPathChangeSets(executor, codec, path);
+  return read.ok ? undefined : read.incompatible;
 };
 
 /**

@@ -3,6 +3,7 @@ import {
   getEntityMetadata,
   PermissionDeniedError,
   RxDB,
+  RxDBBranch,
   RxDBIdentityMismatchError,
   SyncType,
   type RxDBIdentity
@@ -14,6 +15,7 @@ import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { teamAccessScope } from '../model.js';
 import {
@@ -120,6 +122,14 @@ describe('团队库的库名：用户 × 团队 × 应用', () => {
     expect(() => teamDatabaseName('admin:workbench', { userId: uuid(), teamId: uuid(), appId: 'assets' })).toThrow(
       '团队库配置不正确'
     );
+  });
+  it('长度按路径的 UTF-8 字节数算：非 ASCII 前缀字符数不多、字节数超了同样拒绝', () => {
+    const given = { userId: uuid(), teamId: uuid(), appId: 'assets' };
+    // 20 个字节恰好放得下；7 个汉字只有 7 个码元，却是 21 个字节
+    expect(teamDatabaseName('x'.repeat(20), given)).toHaveLength(41);
+    expect(() => teamDatabaseName('团'.repeat(7), given)).toThrow('团队库配置不正确');
+    const journal = `${teamDatabaseName('团'.repeat(6), given)}@0_1.sqlite.db-journal`;
+    expect(new TextEncoder().encode(journal).length).toBeLessThanOrEqual(63);
   });
 });
 
@@ -255,6 +265,35 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
       code: 'invalid',
       message: '实体不受支持'
     });
+  });
+  it('记录的实体不在写入顺序里时整批拒绝，不静默丢掉那几条', async () => {
+    const database = await open();
+    opened.push(database);
+    const records = {
+      [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } },
+      [crypto.randomUUID()]: { entity: 'Asset', fields: { name: '笔记本' } }
+    };
+    await expect(database.writeRecords(records, ['AssetCategory'])).rejects.toMatchObject({
+      code: 'invalid',
+      message: '实体不受支持'
+    });
+    expect(await database.tree.status()).toMatchObject({ entryCount: 0 });
+  });
+  it('删除一条不再使用的分支：连同它导入的提交一起删掉；当前分支不能删', async () => {
+    const database = await open();
+    opened.push(database);
+    const { headCommitId } = await database.tree.listCommits({ limit: 1 });
+    expect(await database.tree.createBranchFromCommit('task/t/orphan', headCommitId!)).toMatchObject({ ok: true });
+    const branches = async () =>
+      (
+        await firstValueFrom(
+          database.rxdb.entityManager.getRepository(RxDBBranch).findAll({ where: { combinator: 'and', rules: [] } })
+        )
+      ).map(branch => branch.id);
+    expect(await branches()).toContain('task/t/orphan');
+    await database.removeBranch('task/t/orphan');
+    expect(await branches()).not.toContain('task/t/orphan');
+    await expect(database.removeBranch(await database.currentBranch())).rejects.toThrow();
   });
 });
 

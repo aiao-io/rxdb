@@ -67,6 +67,24 @@ describe('audit timeline', () => {
     expect(timeline.events).toEqual([]);
     expect(timeline.cursor).toBeUndefined();
   });
+  it('keeps the same events array while the summary window and total are unchanged', () => {
+    const timeline = new AuditTimeline();
+    const window = range(70, 120);
+    timeline.accept(window, 120);
+    const first = timeline.events;
+    timeline.accept(window, 120);
+    expect(timeline.events).toBe(first);
+    timeline.prepend('e70', range(20, 70).reverse());
+    const extended = timeline.events;
+    timeline.accept(window, 120);
+    expect(timeline.events).toBe(extended);
+    expect(timeline.events).toEqual(range(20, 120));
+    timeline.accept(range(80, 130), 130);
+    expect(timeline.events).toEqual(range(20, 130));
+    timeline.reset();
+    timeline.accept(window, 120);
+    expect(timeline.events).toEqual(window);
+  });
   it('accepts an empty earlier page without changing anything', () => {
     const timeline = new AuditTimeline();
     timeline.accept(range(0, 5), 5);

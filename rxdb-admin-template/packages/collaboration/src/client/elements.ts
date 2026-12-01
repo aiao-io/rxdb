@@ -471,12 +471,13 @@ export interface Modal {
 
 /**
  * 模态对话框：挂在 `document.body` 上（协作面板整块重绘不会冲掉它），标题即对话框的可访问名称；
- * Esc 关闭时一并移除。调用方填好内容后调用 `dialog.showModal()`。
+ * Esc 关闭时一并移除。调用方填好内容后调用 `dialog.showModal()`。它不随面板卸载，面板卸载时由 {@link closeModals} 移除。
  */
 export function modal(title: string, options: { icon?: IconName; description?: string; wide?: boolean } = {}): Modal {
   const id = `collaboration-dialog-${++dialogs}`;
   const dialog = element('dialog', '', 'modal');
   dialog.setAttribute('aria-labelledby', id);
+  dialog.dataset['collaborationModal'] = 'true';
   const box = element('div', '', options.wide ? 'modal-box max-w-4xl space-y-4' : 'modal-box max-w-lg space-y-4');
   const header = element('header', '', 'flex items-start gap-3');
   if (options.icon) header.append(iconTile(options.icon));
@@ -498,6 +499,16 @@ export function modal(title: string, options: { icon?: IconName; description?: s
       dialog.remove();
     }
   };
+}
+
+/**
+ * 关闭并移除所有还开着的 {@link modal} 对话框：协作面板卸载时调用，免得对话框带着指向已释放控制器的按钮留在下一个页面上。
+ */
+export function closeModals(): void {
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-collaboration-modal]')) {
+    dialog.close();
+    dialog.remove();
+  }
 }
 
 /** 对话框底部的动作行：次要动作在左、主动作在右。 */

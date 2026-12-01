@@ -7,10 +7,16 @@ export { carriesInvitation } from './client/invitation-link.js';
 export { mountLogin, type LoginPageOptions } from './client/login-page.js';
 export { AuthSession, authSession, type AuthConfig, type MessageTone } from './client/session.js';
 
+/** 判断回跳地址是否还在本站用的假想源：按浏览器同一套 URL 规则解析后，源不变才算本站路径。 */
+const sameSite = 'https://same-site.invalid';
+
 /**
- * 登录之后回到哪里：只接受本站的绝对路径（以单个 `/` 开头），其余一律回首页，防止 `redirect` 参数被用来跳到别的站点。
+ * 登录之后回到哪里：只接受本站的绝对路径（以 `/` 开头），其余一律回首页，防止 `redirect` 参数被用来跳到别的站点。
+ * 按浏览器的 URL 规则解析后再判断：协议相对地址（`//`）、反斜杠变体（`/\`），以及解析时会删掉的制表符与换行拼出来的
+ * 协议相对地址（`/<Tab>/evil`）都会离开本站。
  * @param value 登录页地址里的 `redirect` 参数。
  */
 export function redirectTarget(value: string | null | undefined): string {
-  return value && value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\') ? value : '/';
+  if (!value?.startsWith('/') || !URL.canParse(value, sameSite)) return '/';
+  return new URL(value, sameSite).origin === sameSite ? value : '/';
 }

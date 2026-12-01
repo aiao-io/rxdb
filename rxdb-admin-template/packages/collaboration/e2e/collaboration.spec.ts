@@ -47,9 +47,20 @@ async function logout(page: Page) {
   await page.getByTestId('account-menu').getByRole('button', { name: '退出账号', exact: true }).click();
   await expect(page).toHaveURL(/\/login\?redirect=/);
 }
+/**
+ * 把页面里请求拿回的状态码与正文解析为 JSON。正文不是 JSON（如网关返回的 HTML 错误页）时带上请求、状态码与正文开头报错，
+ * 而不是抛出无从定位的 SyntaxError。
+ */
+function parsed<T>(label: string, { status, text }: { status: number; text: string }): { status: number; body: T } {
+  try {
+    return { status, body: JSON.parse(text) as T };
+  } catch {
+    throw new Error(`${label} 返回 ${status}，正文不是 JSON：${text.slice(0, 200)}`);
+  }
+}
 /** 以页面里的会话向协作命令入口提交一条命令（唯一的写路径）。 */
 async function api(page: Page, workspace: { teamId: string; appId: string }, command: Record<string, unknown>) {
-  return page.evaluate(
+  const response = await page.evaluate(
     async ({ workspace, command }) => {
       const key = Object.keys(localStorage).find(key => key.startsWith('admin-collaboration-auth:'));
       if (!key) throw new Error('Missing authenticated test session');
@@ -59,10 +70,11 @@ async function api(page: Page, workspace: { teamId: string; appId: string }, com
         headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...command, operationId: crypto.randomUUID() })
       });
-      return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+      return { status: response.status, text: await response.text() };
     },
     { workspace, command }
   );
+  return parsed<Record<string, unknown>>(`命令 ${String(command['type'])}`, response);
 }
 async function act(page: Page, workspace: { teamId: string; appId: string }, command: Record<string, unknown>) {
   const response = await api(page, workspace, command);
@@ -74,7 +86,7 @@ async function act(page: Page, workspace: { teamId: string; appId: string }, com
  * 与浏览器界面的读取同一条路径（读取不经协作命令入口）。
  */
 async function rest(page: Page, fixture: Fixture, path: string) {
-  return page.evaluate(
+  const response = await page.evaluate(
     async ({ url, key, path }) => {
       const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
       if (!storage) throw new Error('Missing authenticated test session');
@@ -82,14 +94,15 @@ async function rest(page: Page, fixture: Fixture, path: string) {
       const response = await fetch(`${url}/rest/v1/${path}`, {
         headers: { apikey: key, Authorization: `Bearer ${session.access_token}` }
       });
-      return { status: response.status, body: (await response.json()) as unknown };
+      return { status: response.status, text: await response.text() };
     },
     { url: fixture.supabaseUrl, key: fixture.supabaseKey, path }
   );
+  return parsed<unknown>(`GET /rest/v1/${path}`, response);
 }
 /** 以页面里的会话调用一个读取函数（与浏览器的读取同样经 PostgREST 的 `rpc`，POST 带 JSON 参数）。 */
 async function rpc(page: Page, fixture: Fixture, fn: string, args: Record<string, unknown>) {
-  return page.evaluate(
+  const response = await page.evaluate(
     async ({ url, key, fn, args }) => {
       const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
       if (!storage) throw new Error('Missing authenticated test session');
@@ -99,10 +112,11 @@ async function rpc(page: Page, fixture: Fixture, fn: string, args: Record<string
         headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify(args)
       });
-      return { status: response.status, body: (await response.json()) as unknown };
+      return { status: response.status, text: await response.text() };
     },
     { url: fixture.supabaseUrl, key: fixture.supabaseKey, fn, args }
   );
+  return parsed<unknown>(`POST /rest/v1/rpc/${fn}`, response);
 }
 /**
  * 手工形成一个任务提交（平台 working-tree 的交换记录）：普通提交，唯一的父是 `parent`，全部单元共用提交 ID、
@@ -188,7 +202,6 @@ async function commitOf(page: Page, fixture: Fixture, id: string) {
   expect(row, `commit ${id}`).toBeDefined();
   return { parentIds: row.parent_ids, kind: row.kind, authorId: row.author_id };
 }
-/** 邀请令牌只放在 URL fragment（`#join=<转义后的 JSON>`），不进查询参数，避免落入代理日志与 Referer。 */
 /**
  * 填值并确认当前输入框里确实是这个值。
  *
@@ -465,6 +478,7 @@ async function createPr(page: Page, description?: string) {
 const presence = (page: Page) => page.getByTestId('presence');
 /** 在线成员列表里某个成员的那一项（含他正在查看的位置）。 */
 const presenceOf = (page: Page, userId: string) => presence(page).locator(`li[data-user-id="${userId}"]`);
+/** 邀请令牌只放在 URL fragment（`#join=<转义后的 JSON>`），不进查询参数，避免落入代理日志与 Referer。 */
 function invitationLink(baseURL: string | undefined, fixture: Fixture, id = fixture.invitation, token = fixture.token) {
   const link = new URL('/collaboration', baseURL);
   const ticket = { teamId: fixture.teamId, appId: fixture.appId, id, token };

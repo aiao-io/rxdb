@@ -48,15 +48,18 @@ function parseRevocation(payload: Record<string, unknown>): RevocationSignal | u
   const { revision, userIds } = payload;
   return revisionOf(revision) && strings(userIds) ? { revision, userIds } : undefined;
 }
-/** Presence 的全集按会话展开；载荷由各会话自己上报，只保留形状合规的会话。 */
+/**
+ * Presence 的全集按会话展开；载荷由各会话自己上报，只保留形状合规的会话：会话、成员、PR 与记录标识都按 {@link identifier}。
+ * 形状合规不等于身份可信——成员标识是自报的，只是协作提示，不授予任何权限，也不据此判断是谁在看。
+ */
 function sessionsOf(state: Record<string, Record<string, unknown>[]>): Presence[] {
   const sessions: Presence[] = [];
   for (const [sessionId, metas] of Object.entries(state)) {
     const meta = metas.at(-1);
-    if (!meta || !identifier(sessionId) || typeof meta['userId'] !== 'string') continue;
-    const { prId, recordId } = meta;
-    if (!nullableIdentifier(prId) || !nullableIdentifier(recordId)) continue;
-    sessions.push({ userId: meta['userId'], sessionId, prId, recordId });
+    if (!meta || !identifier(sessionId)) continue;
+    const { userId, prId, recordId } = meta;
+    if (!identifier(userId) || !nullableIdentifier(prId) || !nullableIdentifier(recordId)) continue;
+    sessions.push({ userId, sessionId, prId, recordId });
   }
   return sessions;
 }

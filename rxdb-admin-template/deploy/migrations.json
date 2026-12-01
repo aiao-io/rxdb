@@ -81,6 +81,15 @@
       "dataImpact": "不存数据；删除后团队库连接报 SupabaseConfigError（没有授权函数），团队任务打不开",
       "rollback": "可以回滚（DROP FUNCTION public.rxdb_caller_grants()），前提是前端已回到团队库不连适配器的发布；通常不需要",
       "forwardFix": "函数是 CREATE OR REPLACE，修正后重跑迁移即可"
+    },
+    {
+      "name": "202612010001_normalize_unique_keys.sql",
+      "summary": "键索引里唯一的布尔与日期键按归一后的取值改写（0 / 1 记为 false / true，有确定时刻的 ISO 日期记为 toISOString 形态），与协作包 uniqueValue() 同一规则；辅助函数在同一事务里建、用完即删",
+      "reversible": false,
+      "previousRelease": "不兼容：上一版服务端按落库原始形态记键、查键；回到上一版时已归一的布尔与日期键对不上它算出的键，这两类字段的重复取值会漏检",
+      "dataImpact": "只改写 admin_private.record_keys 的 value，共享记录与提交不动；改写后键相同的记录本来就是重复取值，不删不报，之后改动其中任一条的合并报「取值必须唯一」",
+      "rollback": "不回滚。若必须回到上一版，对受影响的工作区登记同内容的新清单版本，由上一版服务端按它的规则重建键索引",
+      "forwardFix": "规则修正时与 uniqueValue() 一起改，写新的幂等迁移重算；单个工作区的键索引异常时登记同内容的新清单版本触发重建"
     }
   ]
 }

@@ -507,18 +507,24 @@ describe('ADMIN-US-217 AC#6：审计按策略归档且仍可查询', () => {
       do {
         scanned.reset();
         const page = await measured.audit(entry(bulky), before === null ? { limit } : { limit, before });
+        // 采集自检：读出的事件必然来自扫描过的行，扫描行数不少于本页事件数；执行计划没采到时这里就失败，不让上界断言真空通过
+        expect(scanned.rows(), `page ${perPage.length}`).toBeGreaterThanOrEqual(page.events.length);
         perPage.push(scanned.rows());
         before = page.nextBefore;
       } while (before !== null);
       expect(perPage.length).toBeGreaterThan(30);
+      expect(Math.min(...perPage), JSON.stringify(perPage)).toBeGreaterThan(0);
       expect(Math.max(...perPage), JSON.stringify(perPage)).toBeLessThanOrEqual(bound);
       for (const query of [{ prId: 'pr-bulky' }, { threadId: 'thread-bulky' }]) {
         scanned.reset();
-        await measured.audit(entry(bulky), { ...query, limit });
+        const page = await measured.audit(entry(bulky), { ...query, limit });
+        expect(page.events.length, JSON.stringify(query)).toBeGreaterThan(0);
+        expect(scanned.rows(), JSON.stringify(query)).toBeGreaterThanOrEqual(page.events.length);
         expect(scanned.rows(), JSON.stringify(query)).toBeLessThanOrEqual(bound);
       }
       scanned.reset();
       expect(await measured.recentAudit(entry(bulky))).toHaveLength(50);
+      expect(scanned.rows()).toBeGreaterThanOrEqual(50);
       expect(scanned.rows()).toBeLessThanOrEqual(2 * 50 + 4);
     } finally {
       await scanned.pool.end();

@@ -420,9 +420,10 @@ describe.each(entries)('命令契约：%s 入口', entry => {
       outsider: [403, 'forbidden'],
       readOnlyMember: [403, 'forbidden'],
       otherTeam: [403, 'forbidden'],
-      foreignOrigin: [403, 'forbidden']
+      foreignOrigin: [403, 'forbidden'],
+      // 登录邮箱与邀请不符：按无权拒绝，不能是内部错误
+      wrongInvitee: [403, 'forbidden']
     });
-    expect(Number(results['wrongInvitee'][0])).toBeGreaterThanOrEqual(400);
     // 被拒的请求什么都不写：只有前面的邀请与接受邀请生效
     expect(await facts(space)).toMatchObject({ tasks: 0, receipts: 3, revision: 3 });
     const config = await fetch(`${stack.bases[entry]}/config`, { headers: { origin: contractOrigin } });

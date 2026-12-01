@@ -58,7 +58,18 @@ export * from './raw-write-judgment.js';
 // 预检要导出，是因为 `RestoreIncompatibility` 是 `restore()` 失败出口的**载荷**——调用方不 import
 // 它就只能在 `reason === 'incompatible_schema'` 之后靠鸭子类型读字段，而那正是漂移的起点。
 export * from './restore-command.js';
-export * from './restore-precheck.js';
+// 逐个点名而不是 `export *`：`readReplayPathChangeSets` 是 restore 命令体与预检共用的包内读法，不上公开面
+export {
+  checkRestoreCompatibility,
+  findFirstReplayIncompatibility,
+  selectRestoreReplayPath,
+  type RestoreCompatibility,
+  type RestoreIncompatibility,
+  type RestoreReplayDirection,
+  type RestoreVersionManifest,
+  type WorkingTreeRestoreEntityRef,
+  type WorkingTreeRestoreTarget
+} from './restore-precheck.js';
 export * from './status.js';
 // 切换分支的两道前置（US-308）。选项类型与 `WorkingTreeDirtyError` 必须在公开面上：
 // 前者是 `switchBranch(id, options)` 的**入参**，后者是它唯一的失败出口——调用方 import

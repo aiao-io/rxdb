@@ -36,7 +36,8 @@ export function pgReads(pool: Pool) {
         prs: readPageSize,
         tasks: readPageSize,
         notices: readPageSize,
-        taskIds: []
+        taskIds: [],
+        prIds: []
       });
       const details = await Promise.all(team.prs.map(pr => reader(user).prDetail(workspace, pr, team)));
       const notices = team.notices;
@@ -80,7 +81,8 @@ export function pgReads(pool: Pool) {
         prs: 1,
         tasks: 1,
         notices: 1,
-        taskIds: []
+        taskIds: [],
+        prIds: []
       });
       return { head: team.head, root: team.root };
     },

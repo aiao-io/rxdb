@@ -113,9 +113,18 @@ async function body(request) {
 
 /**
  * 处理一个请求：认证与配置接口返回模拟结果；托管产物时其余 GET 请求按文件返回，找不到的回落到 index.html。
+ * 读不懂的请求（请求体不是 JSON、路径的百分号编码非法）返回 400：三端 e2e 共用这一个进程，未捕获的拒绝会让它整个退出。
  * @param {string | undefined} directory 托管的产物目录。
  */
 export function handler(directory) {
+  const respond = route(directory);
+  return (request, response) =>
+    respond(request, response).catch(cause =>
+      send(response, 400, { message: cause instanceof Error ? cause.message : String(cause) })
+    );
+}
+
+function route(directory) {
   return async (request, response) => {
     const url = new URL(request.url ?? '/', `http://${request.headers.host}`);
     if (request.method === 'OPTIONS') return send(response, 204);

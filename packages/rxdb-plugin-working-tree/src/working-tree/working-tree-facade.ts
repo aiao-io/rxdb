@@ -478,6 +478,7 @@ export class WorkingTreeManager {
    * @returns 见 {@link CommitImportResult}；被拒的每一种都是 `ok: false` 的**返回值**，持久状态零变化
    * @throws {@link WorkingTreeCapabilityDisabledError} 这个库还没启用提交能力
    * @throws {@link CommitGraphCorruptedError} 当前分支的提交图已损坏（FR-051）
+   * @throws {@link WorkingTreeEntryCountMismatchError} 工作树的 `entryCount` 冗余列与实际条目行数对不上
    * @throws {@link CommitEncryptedAtRestError} 某个单元的加密列里躺着明文时
    *
    * @remarks
