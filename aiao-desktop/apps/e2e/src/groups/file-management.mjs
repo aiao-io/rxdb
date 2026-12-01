@@ -316,7 +316,10 @@ export const fileManagement = {
       working = page.locator(`#${await locator.getAttribute('id')}`);
     };
     const frontFinder = async () => {
-      if (!working) {
+      /* 慢机时序下工作窗可能在两次调用之间被关光（组内契约本就允许窗口关光后换绑）：绑定窗口已不在
+         DOM 时按同一规则重绑最新的普通 Finder 窗口，不把「刚绑定的窗口恰好被关」算作组失败。 */
+      const bound = working ? await working.count() : 0;
+      if (!bound) {
         const normal = page.locator('.win[data-app="finder"]:not(.closing):not([aria-label="Trash"])').last();
         await expect(normal).toBeVisible();
         await bindWorking(normal);

@@ -72,6 +72,24 @@ export async function runGroup(group, { browser, origin, serve, distRoot, engine
     }
   } catch (error) {
     outcome.crashed = describeError(error);
+    /* 失败现场的窗口清单：窗口消失/未开这类时序挂点，直接看到当时 DOM 里的窗口状态。 */
+    try {
+      const windows = await session.page.evaluate(() => ({
+        windows: [...document.querySelectorAll('.win')].map(node => ({
+          id: node.id,
+          app: node.getAttribute('data-app'),
+          aria: node.getAttribute('aria-label'),
+          closing: node.classList.contains('closing'),
+          opening: node.classList.contains('opening'),
+          front: node.classList.contains('front')
+        })),
+        dataProblem: !!document.querySelector('app-data-problem'),
+        navigations: performance.getEntriesByType('navigation').map(entry => entry.type)
+      }));
+      outcome.crashed = `${outcome.crashed}；窗口清单 ${JSON.stringify(windows)}`;
+    } catch {
+      /* 页面已不可用（崩溃/已导航）时取不到清单，保留原异常。 */
+    }
     outcome.missingKeys.push(...group.keys);
     outcome.problems.push(`检查组异常：${outcome.crashed}`);
   } finally {
