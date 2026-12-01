@@ -139,6 +139,18 @@
         "command": "node scripts/edge-resource-benchmark.mjs"
       }
     },
+    "benchmark-direct-push": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": ["build-server"],
+      "options": {
+        "cwd": "rxdb-admin-template/packages/collaboration",
+        "command": "node scripts/direct-push-benchmark.mjs"
+      },
+      "metadata": {
+        "description": "ADMIN-US-226 V6: direct-push composite command (branch, upload, change request, preview with checks, merge) inside one Edge Function request on 10k records / 1000 commits, measured with a measurement-only entry"
+      }
+    },
     "e2e-deployed": {
       "executor": "nx:run-commands",
       "cache": false,

@@ -5,6 +5,7 @@
 import { runV2 } from './v2.js';
 import { v3Close, v3Open, v3Pull, v3Save, v3Setup, v3Verify } from './v3.js';
 import { runV4 } from './v4.js';
+import { runV5Browser } from './v5.js';
 import { v7Check, v7Hold, v7HoldRelease, v7Prepare } from './v7.js';
 
 const validation = {
@@ -16,6 +17,7 @@ const validation = {
   v3Pull,
   v3Verify,
   runV4,
+  runV5Browser,
   v7Prepare,
   v7Check,
   v7Hold,

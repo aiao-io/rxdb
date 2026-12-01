@@ -14,6 +14,7 @@ import { execFile } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import pg from 'pg';
 import { diffRecords } from '../dist/server/changes.js';
@@ -40,9 +41,9 @@ const batchSize = 50;
 const schema = parseSchemaManifest(
   JSON.parse(await readFile(new URL('../../../schema/collaboration-schema.json', import.meta.url), 'utf8'))
 );
-const namespaces = namespaceOf(schema);
-const admin = { id: randomUUID(), email: 'edge-bench@example.test', verified: true };
-const seed = {
+export const namespaces = namespaceOf(schema);
+export const admin = { id: randomUUID(), email: 'edge-bench@example.test', verified: true };
+export const seed = {
   teamId: randomUUID(),
   appId: 'assets',
   name: 'Edge 资源测量',
@@ -51,12 +52,12 @@ const seed = {
   schema
 };
 const secret = `bench-${randomUUID()}-${randomUUID()}`;
-const command = data => ({ operationId: randomUUID(), ...data });
+export const command = data => ({ operationId: randomUUID(), ...data });
 /**
  * 一个任务提交（平台 working-tree 的交换记录，ADMIN-US-221）：普通提交，唯一的父是 `parent`，全部单元共用提交 ID、
  * 不属于任何事务、来源 local，内容指纹由平台函数计算（经 `withFingerprint`，与客户端形成提交的做法相同）。
  */
-function taskCommit(parent, message, changes) {
+export function taskCommit(parent, message, changes) {
   const commitId = uuidv7();
   return withFingerprint({
     commitId,
@@ -70,7 +71,7 @@ function taskCommit(parent, message, changes) {
 }
 
 /** 资产样例（与容量基准相同）：一成分类、七成资产、两成维护记录。 */
-function initialRecords() {
+export function initialRecords() {
   const records = {};
   const categories = Math.max(1, Math.round(recordCount * 0.1));
   const assets = Math.max(1, Math.round(recordCount * 0.7));
@@ -105,7 +106,7 @@ function bulkEdit(shared, count, round) {
   }
   return records;
 }
-function token(who) {
+export function token(who) {
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
   const input = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({
     sub: who.id,
@@ -116,7 +117,7 @@ function token(who) {
   })}`;
   return `${input}.${createHmac('sha256', secret).update(input).digest('base64url')}`;
 }
-const connection = (host, port, user, password) => {
+export const connection = (host, port, user, password) => {
   const url = new URL(`postgres://${host}:${port}/postgres`);
   url.username = user;
   url.password = password;
@@ -124,7 +125,7 @@ const connection = (host, port, user, password) => {
 };
 
 /** 起数据库容器并装好迁移。容器与连接池一建好就登记进 cleanups：后续步骤（装 Realtime、迁移）失败时也能清理，不泄漏容器与网络。 */
-async function startDatabase(network, cleanups) {
+export async function startDatabase(network, cleanups) {
   const container = `admin-edge-bench-db-${randomUUID().slice(0, 8)}`;
   const password = randomUUID();
   await run(
@@ -170,7 +171,7 @@ async function startDatabase(network, cleanups) {
  * 种子：免审批策略下从共享分支的根（初始化时写下的 baseline 提交）合并出共享记录，再在一个长任务上上传 `commitCount` 个提交
  * （每个改 5 条记录）。全部经仓储直接写入。
  */
-async function seedWorkspace(repository, owner) {
+export async function seedWorkspace(repository, owner) {
   const operation = data => repository.operation(admin, seed.teamId, seed.appId, command(data));
   await repository.initialize(seed);
   const root = (
@@ -220,7 +221,7 @@ async function seedWorkspace(repository, owner) {
 }
 
 /** 等到容器日志里出现第 `count` 个关闭事件，返回它。 */
-async function shutdownEvent(edge, count) {
+export async function shutdownEvent(edge, count) {
   const deadline = Date.now() + 60_000;
   for (;;) {
     const events = (await edge.logs())
@@ -235,9 +236,10 @@ async function shutdownEvent(edge, count) {
 }
 
 /** 一个测量通道：一个开着测量模式的函数容器，按顺序发请求并取每个请求的关闭事件。 */
-async function channel(network, service, runtime = {}) {
+export async function channel(network, service, runtime = {}, functions = undefined) {
   const edge = await startEdgeFunction({
     network,
+    ...(functions ? { functions } : {}),
     events: true,
     env: {
       SUPABASE_URL: 'http://auth.invalid',
@@ -252,10 +254,10 @@ async function channel(network, service, runtime = {}) {
   let shutdowns = 0;
   return {
     edge,
-    async send(label, data, bytes) {
-      const body = JSON.stringify(command(data));
+    async send(label, data, bytes, route = `/workspaces/${seed.teamId}/${seed.appId}/commands`) {
+      const body = JSON.stringify(route.endsWith('/commands') ? command(data) : data);
       const started = performance.now();
-      const response = await fetch(`${edge.url}/workspaces/${seed.teamId}/${seed.appId}/commands`, {
+      const response = await fetch(`${edge.url}${route}`, {
         method: 'POST',
         headers: { authorization: `Bearer ${token(admin)}`, 'content-type': 'application/json' },
         body
@@ -449,4 +451,5 @@ async function main() {
   }
 }
 
-await main();
+// 被直接执行时才跑测量；直接推送的测量（`direct-push-benchmark.mjs`）只取用上面导出的种子、建栈与测量通道
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

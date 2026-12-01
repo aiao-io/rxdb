@@ -1,0 +1,106 @@
+{
+  "measuredAt": "2026-12-01T03:08:12.308Z",
+  "data": [
+    {
+      "name": "target-deleted-source-modified",
+      "conflictsBeforeChoice": 1,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written"
+    },
+    {
+      "name": "source-deleted-target-modified",
+      "conflictsBeforeChoice": 1,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "unique-collision",
+      "conflictsBeforeChoice": 0,
+      "conflicts": 0,
+      "checks": 1,
+      "replay": "refused-by-checks"
+    },
+    {
+      "name": "dangling-reference",
+      "conflictsBeforeChoice": 0,
+      "conflicts": 0,
+      "checks": 1,
+      "replay": "refused-by-checks"
+    },
+    {
+      "name": "same-field-with-choice",
+      "conflictsBeforeChoice": 1,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "random-1",
+      "conflictsBeforeChoice": 4,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "random-2",
+      "conflictsBeforeChoice": 2,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "random-3",
+      "conflictsBeforeChoice": 1,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "random-4",
+      "conflictsBeforeChoice": 2,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "random-5",
+      "conflictsBeforeChoice": 2,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "random-6",
+      "conflictsBeforeChoice": 2,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "random-7",
+      "conflictsBeforeChoice": 3,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    },
+    {
+      "name": "random-8",
+      "conflictsBeforeChoice": 4,
+      "conflicts": 0,
+      "checks": 0,
+      "replay": "written",
+      "pushed": "accepted-clean"
+    }
+  ]
+}
