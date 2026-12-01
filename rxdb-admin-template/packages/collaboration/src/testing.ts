@@ -1,0 +1,8 @@
+/**
+ * 只给测试用的子入口 `@rxdb-admin-template/collaboration/testing`：三端应用的验证与契约用例从这里取团队库的 Node 夹具
+ * 与打开团队库的例程，不进任何生产入口。
+ */
+export { openTeamDatabase, type TeamDatabase } from './client/team-database.js';
+export { grantsSession, pgliteTeamFactory, teamIdentity } from './client/team-fixture.testing.js';
+/** Node 里能跑的本地适配器（PGlite）：验证用例给本机库换用，应用不直接依赖它。 */
+export { RxDBAdapterPGlite } from '@aiao/rxdb-adapter-pglite';

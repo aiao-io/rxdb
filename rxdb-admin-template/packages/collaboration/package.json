@@ -16,6 +16,11 @@
       "import": "./src/auth.ts",
       "default": "./src/auth.ts"
     },
+    "./testing": {
+      "types": "./src/testing.ts",
+      "import": "./src/testing.ts",
+      "default": "./src/testing.ts"
+    },
     "./package.json": "./package.json",
     "./tailwind.css": "./tailwind.css",
     "./messages": {
