@@ -1,6 +1,6 @@
 # 远程编码客户端可行性研究
 
-2026-12-01。本文回答「能不能做、用什么做法、主要风险」；对应的产品承诺见 [ADESK-US-213 远程编码客户端](../stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md) 与 Aiao Code 侧的 [US-413 远程代码变更回显](../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md)。
+2026-12-01。本文回答「能不能做、用什么做法、主要风险」；对应的产品承诺见 [ADESK-US-213 远程编码客户端](../stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md)、[ADESK-US-215 远程终端](../stories/application/ADESK-US-215-remote-terminal.md) 与 Aiao Code 侧的 [US-413 远程代码变更回显](../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md)。
 
 结论的复验方式：两个参考仓库的浅克隆在 `/tmp/ref-cc-web` 与 `/tmp/ref-claude-web-ui`（2026-12-01 克隆），SDK 与 Codex 结论来自官方文档（URL 见各节）；本仓库相关代码的断言以符号名与文件路径锚定。
 
@@ -8,8 +8,9 @@
 
 - **可行，路线明确。** 驱动层用 `@anthropic-ai/claude-agent-sdk` 进程内驱动（结构化事件、`canUseTool` 权限回调、会话恢复与中断），不做 PTY 解析；远程执行靠自研 agent 网关（部署在远程目标上的 Node 进程）承载 SDK 与 WebSocket 通道。
 - **两个参考仓库都不可直接复用**：cc-web 是 MIT，可以借鉴设计；claude-web-ui 是 AGPL-3.0，只能参考不能搬代码。两者都**不做**编辑器回显；cc-web 有 rsync 式的未提交文件同步（文件级镜像、自注不安全、无冲突裁决），claude-web-ui 没有。结构化 overlay（可查询、可裁决、提交后显式清理）仍是我们的差异化。
-- **回显通道已有现成侵入点**：Aiao Code 的 `WorkbenchSession.applyExternalFiles()` 已承接导入、终端回写等四路外部变更；缺的只是「宿主 → 应用」的推送事件（Orbit 协议扩展一个事件 + 只读拉取）。
+- **回显通道已有现成侵入点**：Aiao Code 的 `WorkbenchSession.applyExternalFiles()` 已承接桌面文件导入、终端回写、Markdown 写回三路外部变更；缺的是推送通道——首选复用工作台既有的远程宿主页模式（`runtime-host-frame.ts` 的 iframe + MessagePort 握手），连接建立先按「仓库 + 路径 + 版本」拉全量再注册 watch；Orbit 现有 `workspace` 通道无 overlay 操作与宿主推送，协议扩展待立项。
 - **overlay 同步用自家 RxDB**：未提交变更以「仓库 + 路径」为粒度做双向复制，提交后软删 + 清扫；冲突语义对齐本仓库已接受的「同步冲突与 git 一致」决策。
+- **远程控制面落在桌面现有软件内**：远程编码客户端（Claude 会话）+ 远程终端 + Aiao Code 回显 + GitHub 工作台，各自独立窗口、共用远程目标登记，不新建独立站点；低延迟按各故事 AC 的口径验收（客户端流式 P95 ≤ 200ms 本机 / 300ms 局域网，overlay 可见 P95 ≤ 500ms 本机 / 1s 局域网，终端回显 P95 ≤ 200ms 本机 / 300ms 局域网）。
 - **多引擎放第二阶段**：Codex 的 app-server（JSON-RPC）是官方推荐的程序化接口，但权限模型与文本粒度与 Claude 差异大；事件模型按超集 schema 设计，UI 只消费归一化事件。
 
 ## 参考仓库对比
@@ -50,7 +51,7 @@
 
 ## Aiao Code 回显通道
 
-- 现成侵入点：`apps/aiao-vscode/src/workbench/session.ts` 的 `WorkbenchSession.applyExternalFiles(files, removedPaths)` —— 与在途保存串行化 → CAS 保存 → 合并快照（保留未保存缓冲与标签），状态变化自动刷新文件树与已打开编辑器。现调用方：导入文件夹、桌面文件导入、终端回写（`workbench-terminal.ts`）、Markdown 扩展写回。
+- 现成侵入点：`apps/aiao-vscode/src/workbench/session.ts` 的 `WorkbenchSession.applyExternalFiles(files, removedPaths)` —— 与在途保存串行化 → CAS 保存 → 合并快照（保留未保存缓冲与标签），状态变化自动刷新文件树与已打开编辑器。现调用方三处：桌面文件导入（`mount.ts`）、终端回写（`workbench-terminal.ts`）、Markdown 扩展二进制写回（`mount.ts`）。远程回显通道新增 `adjudicate` 冲突模式，既有三路保持 `merge` 语义不动。
 - 通道（已核实）：Orbit 的 `workspace` 通道是纯请求/响应（60s 时限、全文件 base64），没有宿主 → 应用的推送事件，不适合实时回显；首选复用工作台既有的远程宿主页模式（`runtime-host-frame.ts` 的 iframe + MessagePort 握手，Vivari/Nodepod 同款），独立部署同样成立。第一期冻结协议形态「仓库 + 路径 + 版本 + 全内容」。
 - 边界：外部变更与本地未保存草稿同路径时走明确裁决，不静默覆盖；正被编辑文件的外部变更只落已保存快照、缓冲保留；编辑器全量刷新会丢光标与撤销历史（实现注释声明，不在 v1 承诺）。
 
@@ -70,7 +71,7 @@
 3. 许可证：claude-web-ui 为 AGPL，只参考设计；cc-web 为 MIT，可借鉴（仍以自研为主，避免照搬其「PTY 为中心」的消息契约）。「借设计不抄代码」的合规红线在开发前定案。
 4. 变更日志 append-only、仓库无 purge/compaction：内容字节一旦进日志就无法物理清理，直接违背「上 git 后清理」的承诺——内容必须外置载荷，这是立项前的硬约束。
 5. 引擎无逐实体冲突挂起存储（`MERGE`/`DEFER` 整轮 fail-closed）：v1 冲突走应用层裁决，不依赖引擎 conflictResolver；默认 LWW 按 `createdAt` 决胜，overlay 行须避开该路径。
-6. 可达范围与证书：纯前端浏览器页不接受自签 wss（无钉扎例外入口）；v1 限定本机/局域网或用户自有域隧道，公网直连需域名证书与 Origin 白名单。
+6. 可达范围与证书：纯前端浏览器页不接受自签 wss（无钉扎例外入口）；v1 限定本机/局域网或用户自有域隧道，公网直连需域名证书与 Origin 白名单。回显宿主页另有嵌入前提：宿主页需受信 HTTPS + COEP/CORP 才能被线上工作台 iframe 并激活 `crossOriginIsolated`（`runtime-host-frame.ts` 的要求），局域网明文 http 网关页不可直嵌——「宿主页可嵌入」是阶段 B 回显的准入条件。
 7. 大文件与高变更频率的复制性能（上限 + 收敛 + 批处理）。
 8. overlay 与 git 的边界：重命名、CRLF、`.gitignore` 外文件、提交清理的幂等性（blob-oid 相等判定对 rebase/amend 稳健，立项时以用例实证）。
 9. 回显保真度：全量刷新丢光标与撤销栈（协议冻结「全内容」，增量 diff 二期）。

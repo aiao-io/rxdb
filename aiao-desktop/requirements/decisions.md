@@ -304,3 +304,4 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 - 内容载荷与清理语义：overlay 只同步元数据，文件字节走外置载荷通道按需传输（p2p files 式 manifest + 字节区间拉取）。本 fork 变更日志 append-only、无 purge/compaction，「git 提交后清理 overlay 数据」要求内容不进日志。
 - 同步方向：双向。本地编辑经 overlay 回写远程工作树，基线 CAS 与冲突裁决按 [ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md) 的 AC 验收。
 - 引擎范围：一期只接 Claude Code（Agent SDK 驱动）；事件信封按引擎无关的超集 schema 设计，Codex 二期经 app-server 接入（[ADESK-US-213](stories/application/ADESK-US-213-remote-coding-client.md) 候选阶段 C）。
+- 注入落点与存储域边界：overlay 回显通道是对 [D-25](#d-25aiao-code-显式文件复制与嵌入边界)「显式复制、两个独立存储域」的扩展——v1 仅限 workbench 自有 OPFS git 项目与嵌入桌面的工作区绑定会话；工作区绑定会话的注入写入桌面侧仓库工作树（出现在 GitHub 工作台 SCM 与 git 面板、可被本地暂存与提交）；桌面文件夹绑定会话不接收注入（除非用户显式确认）；github: 虚拟仓库会话不支持。注入落点与资格以 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的落点 AC 为准。

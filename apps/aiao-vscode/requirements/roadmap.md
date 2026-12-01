@@ -16,7 +16,7 @@
 | US-409 运行时对比        | 阶段 D：almostnode、burrow 最薄适配，按各自声称的能力跑冒烟，失败记入兼容性矩阵；随后阶段 E 全矩阵同时段交替复测并出推荐                                   | 分层接入：vivari、Nodepod 完整适配，almostnode、burrow 只冒烟；非 WebContainer 运行时一律放独立源宿主 iframe，不注册在工作台源上；只出数据与推荐，改默认运行时另立项                                                                   |
 | US-410 嵌入 Aiao Desktop | 已发布到 vscode.aiao.io（部署 `408194ed`）并通过桌面线上验收，待代码评审；以后每次发布后跑 `aiao-desktop-e2e:verify-aiao-code`                             | 桌面方需求 [ADESK-US-203](../../../aiao-desktop/requirements/stories/application/ADESK-US-203-aiao-code.md)；直接访问的启动流程不变；发布后跑 `aiao-desktop-e2e:verify-aiao-code`                                                      |
 | US-411 透明窗口          | 已发布（部署 `22477575`）并通过桌面线上验收 9 项，待代码评审                                                                                               | 桌面方需求 [ADESK-US-204](../../../aiao-desktop/requirements/stories/application/ADESK-US-204-transparent-window.md)；窗口接口在 `@aiao/orbit/window`，参考 Tauri 的 `getCurrentWindow()`                                              |
-| US-413 远程代码变更回显  | 未开始；待桌面侧 ADESK-US-213 阶段 A（本机 agent 网关）与 ADESK-US-214 阶段 B（overlay 复制通道）先行                                                      | 桌面侧需求 [ADESK-US-214](../../../aiao-desktop/requirements/stories/application/ADESK-US-214-working-tree-overlay-sync.md)；通道复用 `runtime-host-frame` 的 iframe + MessagePort 模式，协议第一期冻结「仓库 + 路径 + 版本 + 全内容」 |
+| US-413 远程代码变更回显  | 未开始；待桌面侧 ADESK-US-213 阶段 A（本机 agent 网关）与 ADESK-US-214 阶段 B（overlay 复制通道）先行，与 214 阶段 C 同一交付批次联合关闭                  | 桌面侧需求 [ADESK-US-214](../../../aiao-desktop/requirements/stories/application/ADESK-US-214-working-tree-overlay-sync.md)；通道复用 `runtime-host-frame` 的 iframe + MessagePort 模式，协议第一期冻结「仓库 + 路径 + 版本 + 全内容」 |
 
 ## 边界备忘
 
