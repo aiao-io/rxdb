@@ -7,6 +7,8 @@ import { gzipSync } from 'node:zlib';
 const workspace = fileURLToPath(new URL('../../../../', import.meta.url));
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const engines = /(?:@subframe7536\/sqlite-wasm|rxdb-adapter-sqlite-wasm\/src\/(?:index|RxDBAdapterSqlite)\.)/;
+/** 同步工作台内核与顶栏同步组（ADMIN-US-227 AC#2）：外壳只经轻量入口的槽位按需导入它们，不得进首屏静态图。 */
+const syncWorkbench = /collaboration\/src\/client\/(?:sync-workbench|sync-group)\.ts$/;
 
 for (const framework of ['angular', 'react', 'vue']) {
   const root = resolve(
@@ -49,6 +51,7 @@ for (const framework of ['angular', 'react', 'vue']) {
   assert(lazyBackend && !initial.has(lazyBackend), `${framework}: SQLite 后端必须独立按需加载`);
   const sources = [...initial].flatMap(file => readJson(resolve(root, `${file}.map`)).sources);
   assert(!sources.some(source => engines.test(source)), `${framework}: 首屏包含 SQLite 引擎或适配器入口`);
+  assert(!sources.some(source => syncWorkbench.test(source)), `${framework}: 首屏包含同步工作台内核或顶栏同步组`);
   const chunks = [...initial].map(file => readFileSync(resolve(root, file)));
   console.log(
     JSON.stringify({
