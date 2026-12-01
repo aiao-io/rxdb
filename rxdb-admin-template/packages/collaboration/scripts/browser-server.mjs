@@ -63,7 +63,8 @@ const key = name => {
 // （容器名与端口都是 compose 的默认值），没有隔离 test-env 的状态文件可读。
 // 由 ADMIN_E2E_SUPABASE_URL 显式进入：URL 由调用方给出，容器名取 compose 文件
 // 自己声明的默认值——两样都不猜（RV-036 的不兜底原则只适用于隔离流程）。
-const standardStack = process.env['ADMIN_E2E_SUPABASE_URL'] !== undefined;
+// 空串视同未设置：GitHub 表达式没法输出「不存在的 env」，矩阵里非本项目的条目拿到的是 ''。
+const standardStack = Boolean(process.env['ADMIN_E2E_SUPABASE_URL']);
 const composeDefault = name => {
   const value = compose.match(new RegExp(`\\$\\{${name}:-([^}]+)\\}`))?.[1];
   if (!value) throw new Error(`Missing compose default for ${name}`);
