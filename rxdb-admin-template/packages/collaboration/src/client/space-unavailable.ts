@@ -10,7 +10,7 @@ import type { IconName } from './icons.js';
 import { tx } from './translate.js';
 
 /** 不能进入的原因。 */
-export type SpaceUnavailableReason = 'no-access' | 'offline-first-entry' | 'locked' | 'load-failed';
+export type SpaceUnavailableReason = 'no-access' | 'offline-first-entry' | 'locked' | 'load-failed' | 'locks-unavailable';
 
 /** 说明页的下一步。 */
 export interface SpaceUnavailableActions {
@@ -47,6 +47,11 @@ const content: Record<SpaceUnavailableReason, { icon: IconName; title: string; t
     icon: 'lock',
     title: '需要重新登录验证',
     text: '这个空间在此设备上的数据已锁定：联网登录同一账号、确认仍是成员后解锁。'
+  },
+  'locks-unavailable': {
+    icon: 'circle-x',
+    title: '浏览器不支持',
+    text: '这个浏览器缺少多标签页协调所需的能力（Web Locks），无法进入空间。请换用较新的浏览器。'
   },
   'load-failed': {
     icon: 'triangle-alert',
@@ -92,7 +97,7 @@ export function mountSpaceUnavailable(host: HTMLElement, options: SpaceUnavailab
   function next(): HTMLElement {
     if (reason === 'no-access') return action('回到空间列表', actions.toSpaces, 'users', 'space-unavailable-to-spaces');
     if (reason === 'load-failed') return action('重试', actions.retry, 'refresh-cw', 'space-unavailable-retry');
-    if (reason === 'offline-first-entry')
+    if (reason === 'offline-first-entry' || reason === 'locks-unavailable')
       return action('回到空间列表', actions.toSpaces, 'users', 'space-unavailable-to-spaces');
     const wrapper = element('div', '', 'flex flex-col items-center gap-1');
     const login = action(

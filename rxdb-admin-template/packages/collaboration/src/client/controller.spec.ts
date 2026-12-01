@@ -991,6 +991,23 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     ]);
     expect(remote).not.toBe(second);
   });
+  it('取回此设备还没有的分支：它建在比本机主干更新的版本上时拒绝并写明先拉取几个版本，位置不变（ADMIN-US-249 AC#14）', async () => {
+    const { controller, space, ledger } = await setup();
+    space.state.tasks['task3'] = { id: 'task3', name: '丁', ownerId: 'alice', base: 'newer', head: 'newer', originTaskId: null };
+    vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
+    const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+    ledger.setMainHead(scope, 'older');
+    vi.spyOn(controller.reader, 'history').mockResolvedValue({
+      commits: [{ id: 'newest' }, { id: 'newer' }] as never,
+      nextBefore: null
+    });
+    const before = controller.task!.branchId;
+    await expect(controller.openTask('task3')).rejects.toMatchObject({
+      code: 'behind',
+      message: '这条分支建在更新的主干版本上：先点「拉取」拉取 1 个主干版本，再打开它'
+    });
+    expect(controller.task!.branchId).toBe(before);
+  });
   it('已有本机分支的任务只切过去，内容原样保留，不下发也不覆盖', async () => {
     const { controller, exchange, database } = await setup();
     database.edit('kept');

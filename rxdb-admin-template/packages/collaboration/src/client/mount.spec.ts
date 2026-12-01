@@ -34,6 +34,7 @@ const h = vi.hoisted(() => {
     directoryLoaded = false;
     spaceLoading = false;
     spaceLoadFailed = false;
+    spaceLocksMissing = false;
     retrySpaceLoad = vi.fn(async () => undefined);
     workspace: WorkspaceEntry | null = null;
     snapshot: unknown = null;
@@ -425,6 +426,19 @@ describe('地址驱动空间与分区（ADMIN-US-237）', () => {
     page.controller.changed();
     const unavailable = page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')!;
     expect(unavailable.dataset['reason']).toBe('no-access');
+    expect(page.controller.selectWorkspace).not.toHaveBeenCalled();
+    unavailable.querySelector<HTMLElement>('[data-testid="space-unavailable-to-spaces"]')!.click();
+    expect(page.route.navigate).toHaveBeenLastCalledWith('/s');
+  });
+  it('浏览器没有 Web Locks：空间地址显示不支持页，不进入空间，给出回到空间列表（ADMIN-US-250）', async () => {
+    const page = setup(controller => {
+      member(controller);
+      controller.spaceLocksMissing = true;
+    }, spacePath(teamA));
+    await settle();
+    const unavailable = page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')!;
+    expect(unavailable.dataset['reason']).toBe('locks-unavailable');
+    expect(unavailable.textContent).toContain('浏览器不支持');
     expect(page.controller.selectWorkspace).not.toHaveBeenCalled();
     unavailable.querySelector<HTMLElement>('[data-testid="space-unavailable-to-spaces"]')!.click();
     expect(page.route.navigate).toHaveBeenLastCalledWith('/s');

@@ -489,6 +489,11 @@ export const collaborationEnglish: Record<string, string> = {
   '这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续':
     'This branch has been merged, and the Main versions not merged in include that merge. Use “View Main” to see the merged data; use “Save as new branch…” to keep unpushed changes',
   查看主干: 'View Main',
+  浏览器不支持: 'Browser not supported',
+  '这个浏览器缺少多标签页协调所需的能力（Web Locks），无法进入空间。请换用较新的浏览器。':
+    'This browser lacks what is needed to coordinate tabs (Web Locks), so spaces cannot be opened. Use a newer browser.',
+  '这条分支建在更新的主干版本上：先点「拉取」拉取 {v0} 个主干版本，再打开它':
+    'This branch starts from a newer Main version: click “Pull” to pull {v0} Main versions first, then open it',
   '这条分支在另一台设备上推送了 {v0} 个版本，本机也有 {v1} 项云端没有的修改':
     'This branch got {v0} versions pushed from another device, and this device has {v1} changes that are not in the cloud',
   '下一步：用「另存为新分支…」把本机的内容另存成一条新分支，原分支随后再拉取就跟上云端':

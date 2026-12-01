@@ -85,7 +85,12 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
       }),
       createBranch: vi.fn(async () => undefined),
       loadEarlierTasks: vi.fn(async () => undefined),
-      failure: vi.fn(async () => undefined)
+      failure: vi.fn(async () => undefined),
+      unsavedInput: false,
+      ensureSaved: vi.fn(function ensureSaved(this: { unsavedInput: boolean }) {
+        if (this.unsavedInput)
+          throw Object.assign(new Error('先在编辑界面里保存或取消未保存的输入'), { code: 'unsaved' });
+      })
     };
     const workbench = {
       state: { branch, running },
@@ -106,6 +111,23 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute('open', '');
     };
+  });
+
+  it('有未保存的输入时「新建分支…」不打开对话框：交给控制器提示，焦点回到打开着的表单（AC#19）', async () => {
+    const { host, controller, open } = withController(local);
+    const form = document.createElement('div');
+    form.setAttribute('role', 'dialog');
+    const input = document.createElement('input');
+    form.append(input);
+    document.body.append(form);
+    controller.unsavedInput = true;
+    open();
+    host.querySelector<HTMLElement>('[data-testid="branch-new"]')!.click();
+    await vi.waitFor(() => expect(controller.failure).toHaveBeenCalledWith(expect.objectContaining({ code: 'unsaved' })));
+    expect(document.querySelector('[data-testid="branch-dialog"]')).toBeNull();
+    expect(controller.createBranch).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(input);
+    form.remove();
   });
 
   it('下拉第一行是完整描述；列出主干、我的分支（状态、未推送数、未取回）、已合并分组、加载更早、新建与改名；当前位置有标记', () => {

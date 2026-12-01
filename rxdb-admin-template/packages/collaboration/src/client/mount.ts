@@ -265,6 +265,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       return;
     }
     if (controller.workspace && sameSpace(controller.workspace, target)) return;
+    if (controller.spaceLocksMissing) return;
     const entry = controller.workspaces.find(workspace => sameSpace(workspace, target));
     const key = entry ? encodeSpaceId(entry) : null;
     if (!entry || entering === key) return;
@@ -484,6 +485,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       return { ...empty, top, main: [teamPicker(controller, pickerActions)] };
     }
     if (unreachable()) return { ...empty, top: [], main: [unavailablePage('no-access')] };
+    // 浏览器不支持空间级协调（Web Locks、BroadcastChannel）：不进入空间（ADMIN-US-250）
+    if (controller.spaceLocksMissing) return { ...empty, top: [], main: [unavailablePage('locks-unavailable')] };
     const current = controller.workspace;
     const here = !!controller.snapshot && !!current && sameSpace(current, route.space);
     if (here) entered = route.space;

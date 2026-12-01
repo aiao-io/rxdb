@@ -1237,14 +1237,14 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   const version = page.locator(`details[data-commit-id="${first}"]`);
   await version.locator(':scope > summary').click();
   await version.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true }).click();
-  await expect(branchChip(page)).toContainText('分支：恢复 Merge 第一版');
+  await expect(branchChip(page)).toContainText('分支：恢复 第一版');
   await expectList(page, '资产分类', 'name', ['第一版名称']);
   await expectUnpushed(page, 1);
   await expect(page.getByText('修改来自历史版本的恢复，推送后形成新的版本', { exact: true })).toBeVisible();
   // 恢复只改了任务的工作树：共享头没动
   expect((await state(page, fixture)).head).toBe(second.head);
   await pushBranch(page);
-  const restoreTask = (await state(page, fixture)).tasks.find(task => task.name.startsWith('恢复 Merge 第一版'))!;
+  const restoreTask = (await state(page, fixture)).tasks.find(task => task.name.startsWith('恢复 第一版'))!;
   expect(await commitOf(page, fixture, restoreTask.head)).toEqual({
     parentIds: [second.head],
     kind: 'normal',
@@ -1252,7 +1252,7 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   });
   await createPr(page);
   await page.getByRole('button', { name: '送审', exact: true }).click();
-  await expect(page.getByRole('button', { name: /^恢复 Merge 第一版.* · 待审核$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^恢复 第一版.* · 待审核$/ })).toBeVisible();
   await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '合并到主干', exact: true }).click();
@@ -1261,12 +1261,12 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   const reviewer = await reviewContext.newPage();
   await login(reviewer, fixture.reviewer);
   await accept(reviewer, fixture, baseURL);
-  await openPr(reviewer, /^恢复 Merge 第一版.* · 待审核$/);
+  await openPr(reviewer, /^恢复 第一版.* · 待审核$/);
   await reviewer.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewer.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await page.getByRole('button', { name: '合并到主干', exact: true }).click();
-  await expect(page.getByRole('button', { name: /^恢复 Merge 第一版.* · 已合并$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^恢复 第一版.* · 已合并$/ })).toBeVisible();
   const merged = await state(page, fixture);
   const main = await mainRecords(page, fixture, fixture);
   expect(main).toContain('第一版名称');

@@ -7,19 +7,21 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   31 |
-| 🚧 In Progress |    6 |
+| 🚧 In Progress |    8 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   42 |
+| 📝 Backlog     |   40 |
 | 🚫 Blocked     |    1 |
 | **合计**       |   80 |
 
-## 进行中（6 条）
+## 进行中（8 条）
 
+- [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)：三个步骤都已有实现（内核与绑定、顶栏同步组、替换示例与契约）；部分停用情形与首屏场景的浏览器用例未做
+- [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)：步骤一已合入（术语表、停用词门禁、留存文案、种子与文档）；步骤二豁免清单已清空，历史分区接上主干版本格式化函数，用例与 testid 迁移清单及其校验已合入；停用词走查与英文一遍未做
 - [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)：步骤一、步骤二已合入（三端用例通过）；AC#4 的客户端登记随 ADMIN-US-249，AC#7 的超限分批是步骤三
-- [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)：拉取主干落地与 ↓N 已合入（随 ADMIN-US-249）；结果提示的版本清单、常驻提示、分支快进与分叉、中途断网与越权读取未做
+- [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)：拉取主干落地、↓N 与上次检查时间、结果摘要与「查看本次更新」、落后常驻提示、分叉条目、未保存拦截与中途断网续拉已实现；已推送与冲突两种落地、跨设备与越权读取的浏览器用例未做
 - [ADMIN-US-237 空间切换器、空间路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)：三步都已有实现（路由与进入、切换器与切换、离线进入）；待三端复验、双团队切换用例迁移与英文一遍
 - [ADMIN-US-238 团队空间的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)：实体页、只读说明、未保存拦截、筛选入参与记录清单、从本机数据导入、授权未知已实现；待三端复验与英文一遍
-- [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)：阶段 A 进行中（位置模型、保存即得名、第一次推送登记、芯片与上下文条）；阶段 B、C 未开工
+- [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)：阶段 A、B、C 都已有实现（位置模型、保存即得名、芯片下拉、改名、新建分支与带走修改）；其余 AC 的浏览器用例、窄屏与英文一遍未做
 - [ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：锁、通道、遮罩与跟随已有实现（单测）；双标签页浏览器用例、事后核对与刷新后的撤销边界未做
 
 ## 待评审（0 条）
@@ -79,8 +81,8 @@
 - ✅ [ADMIN-US-225 三端全栈验收基座、角色预置账号与冲突基线用例](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)
 - ⬜ [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)
 - ⬜ [ADMIN-US-226 阶段 0 技术验证与平台缺口立项](stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)
-- ⬜ [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
-- ⬜ [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)
+- 🚧 [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)
+- 🚧 [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)
 - 🚧 [ADMIN-US-229 顶栏显式推送](stories/collaboration/ADMIN-US-229-explicit-push.md)
 - 🚧 [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)
 - ⬜ [ADMIN-US-231 同步中心](stories/collaboration/ADMIN-US-231-sync-center.md)

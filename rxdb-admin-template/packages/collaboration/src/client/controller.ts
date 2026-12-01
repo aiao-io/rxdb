@@ -32,7 +32,7 @@ import { ContentCache } from './content-cache.js';
 import { assertImportFits, importOrder } from './import-anonymous.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { sameSpace, SpaceDirectoryCache, type SpaceKey } from './space-directory.js';
-import { browserSpaceLock, type SpaceOperation } from './space-lock.js';
+import { browserSpaceLock, spaceLocksSupported, type SpaceOperation } from './space-lock.js';
 import {
   retryWindowPassed,
   TaskLedger,
@@ -257,6 +257,11 @@ export class CollaborationController extends EventTarget {
    * 没有时为 null。
    */
   gate: SpaceGate | null = null;
+  /**
+   * 用浏览器的空间协调、而运行时没有 Web Locks 或 BroadcastChannel（ADMIN-US-250）：页面显示 `locks-unavailable`，不进入空间。
+   * 注入了别的协调方式（单测）时为 false。
+   */
+  readonly spaceLocksMissing: boolean;
   /** 跟随另一个标签页换了位置之后的常驻提示（ADMIN-US-250 AC#1）；点「知道了」或再次换位置时清掉。 */
   followed: string | null = null;
   /** 是否在线：随浏览器网络状态与最近一次云端请求更新。 */
@@ -295,6 +300,7 @@ export class CollaborationController extends EventTarget {
     this.ownsSession = !session;
     this.session = session ?? new AuthSession(base, () => this.api.config());
     this.tasks = new TeamTasks(ledger, open, coordinate);
+    this.spaceLocksMissing = coordinate === browserSpaceLock && !spaceLocksSupported();
     this.tasks.onSpace(event => void this.onSpaceEvent(event).catch(error => this.failure(error)));
     this.api = new CollaborationApi(
       base,
@@ -594,6 +600,13 @@ export class CollaborationController extends EventTarget {
     const owned = remote ? remote.ownerId === this.user.id : !!local;
     demand(owned && member?.permissions.includes('edit'), 'forbidden', '没有此分支的编辑权限');
     const task = remote ?? { id, name: local!.name, ownerId: this.user.id, base: local!.base, head: local!.remoteHead };
+    // 取回此设备还没有的分支（ADMIN-US-249 AC#14）：它建在比本机主干更新的版本上时先拉取，位置不变
+    const ahead = local ? 0 : await this.current(this.mainAhead(task.base));
+    if (ahead)
+      throw new CollaborationError(
+        'behind',
+        tx('这条分支建在更新的主干版本上：先点「拉取」拉取 {v0} 个主干版本，再打开它', { v0: ahead })
+      );
     this.closeTask();
     this.changed();
     const epoch = ++this.generation;
@@ -1632,6 +1645,19 @@ export class CollaborationController extends EventTarget {
       const scope = { userId: user.id, ...pick(workspace) };
       this.showTask(await this.current(this.locateOrGate(scope, { editable }), epoch));
     }
+  }
+  /**
+   * 一个主干版本比本机主干头新几个版本（ADMIN-US-249 AC#14）：在云端主干头到本机主干头之间（第一父链，最多 100 个）就是要先拉取的数量，
+   * 不在其间（本机已有它）为 0。
+   * @param version - 主干上的版本（远端分支的起点）
+   */
+  private async mainAhead(version: string): Promise<number> {
+    const local = this.localMainHead();
+    const data = this.snapshot;
+    if (!local || !data || !this.workspace || version === local || data.head === local) return 0;
+    const page = await this.reader.history(this.workspace, { head: data.head, until: local }, { limit: 100 });
+    const index = page.commits.findIndex(commit => commit.id === version);
+    return index === -1 ? 0 : page.commits.length - index;
   }
   /**
    * 确定位置；位置自检发现主干镜像上有本机修改时（ADMIN-US-250 AC#7）起 `mirror-dirty` 遮罩、不停到任何分支上，

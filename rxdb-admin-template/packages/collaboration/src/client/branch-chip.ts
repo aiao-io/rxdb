@@ -186,6 +186,11 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
   }
   /** 新建分支对话框：当前位置有未推送修改时要求在两种处置里选一种，没有默认选中项（AC#20～#24）。 */
   function newBranchDialog(branch: SyncBranch, controller: CollaborationController): void {
+    // 有未保存的输入时不打开对话框：与切换同样拦下，焦点回到表单（AC#19）
+    if (controller.unsavedInput) {
+      act(async current => current.ensureSaved());
+      return;
+    }
     toggle(false);
     const choices = branch.unpushed && branch.state !== 'trunk' ? branch : null;
     void ask('新建分支', '', choices, async (value: string, mode?: 'carry' | 'stay') =>

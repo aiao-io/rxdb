@@ -206,6 +206,15 @@ export const pushLockName = (database: string) => `admin-collaboration-space-pus
 /** 空间的通道名。 */
 export const channelName = (database: string) => `admin-collaboration-space:${database}`;
 
+/**
+ * 运行时有没有空间级协调要用的 Web Locks 与 BroadcastChannel（ADMIN-US-250）：没有时空间不可进入，不做替代实现。
+ *
+ * @returns 两者都有
+ */
+export function spaceLocksSupported(): boolean {
+  return !!(globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks && typeof BroadcastChannel !== 'undefined';
+}
+
 /** 本页的标识：同一浏览器里区分各标签页发的消息。 */
 const tabId = typeof crypto === 'undefined' ? 'tab' : crypto.randomUUID();
 
