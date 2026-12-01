@@ -40,6 +40,7 @@
   },
   "devDependencies": {
     "@aiao/rxdb-adapter-pglite": "workspace:*",
-    "@aiao/rxdb-adapter-sqlite-wasm": "workspace:*"
+    "@aiao/rxdb-adapter-sqlite-wasm": "workspace:*",
+    "@aiao/rxdb-plugin-search": "workspace:*"
   }
 }

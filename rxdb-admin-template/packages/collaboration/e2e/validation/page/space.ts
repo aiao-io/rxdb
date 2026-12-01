@@ -50,13 +50,26 @@ function grantsClient(scope: TeamScope, permissions: readonly string[]): Supabas
   } as unknown as SupabaseClient;
 }
 
+/** {@link openSpace} 的可选项。 */
+export interface SpaceOptions {
+  /** history 之外再装的插件（V8 的搜索与活动索引），在连接之前装上。 */
+  plugins?: (database: RxDB) => RxDB;
+  /** 打开之前先把这份备份归档恢复进（空的）库里（V9）：适配器建好、连接之前恢复，与三端备份页的顺序相同。 */
+  restore?: Blob;
+}
+
 /** 打开一个空间库；`prefix` 区分不同验证的库名（库名至多 41 字节，前缀要短）。 */
-export async function openSpace(scope: TeamScope, prefix: string): Promise<TeamDatabase> {
+export async function openSpace(scope: TeamScope, prefix: string, options: SpaceOptions = {}): Promise<TeamDatabase> {
   const identity: RxDBIdentity = { scope: 'https://team.test', subject: scope.userId };
+  const plugins = options.plugins ?? ((database: RxDB) => database);
   const factory = (teamScope: TeamScope, teamIdentity: RxDBIdentity) =>
-    new RxDB(teamDatabaseOptions(prefix, teamScope, teamIdentity, assetEntities, 'sqlite-wasm'))
+    plugins(new RxDB(teamDatabaseOptions(prefix, teamScope, teamIdentity, assetEntities, 'sqlite-wasm')))
       .use(rxDBPluginHistory)
-      .adapter('sqlite-wasm', async db => new RxDBAdapterSqlite(db, { vfs: 'idb', wasmUrl }));
+      .adapter('sqlite-wasm', async db => {
+        const adapter = new RxDBAdapterSqlite(db, { vfs: 'idb', wasmUrl });
+        if (options.restore) await adapter.restore(options.restore.stream());
+        return adapter;
+      });
   return openTeamDatabase(factory, scope, identity, {
     auth: grantsClient(scope, ['read', 'edit', 'comment', 'review', 'merge', 'manage']),
     online: true
