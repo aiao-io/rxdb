@@ -4,6 +4,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 
 import { DesktopData } from '../../data/desktop-data';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
+import { localWriteFailureMessage } from '../../data/local-write-error';
 import { Clock } from '../../services/clock';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
@@ -60,6 +61,10 @@ export class FaceTimeApp {
   private readonly pickedId = signal<string | null>(null);
   /** 刚拨出、已经落库但还没出现在通话记录里的那条的 id：出现之后才选中它并开始通话，界面不会空一下。 */
   private readonly dialing = signal<string | null>(null);
+  private readonly pendingRecord = signal<{ call: FaceTimeCall; duration: number; startedAt: Date } | null>(null);
+  protected readonly saving = signal(false);
+  protected readonly saveError = signal('');
+  protected readonly recordPending = computed(() => this.pendingRecord() !== null);
   protected readonly i18n = useI18n();
 
   /** 新的在前；时间文字随桌面时钟更新（`Just now` 过一分钟就变成钟点）。 */
@@ -118,16 +123,41 @@ export class FaceTimeApp {
   }
 
   protected start(): void {
+    this.muted.set(false);
+    this.camera.set(false);
     this.live.set(true);
     this.seconds.set(0);
     this.session.update(session => session + 1);
   }
 
   protected end(): void {
+    const call = this.rows().find(row => row.id === this.current()?.id);
+    if (!call || !this.live()) return;
     this.live.set(false);
-    const seconds = this.seconds();
-    void this.record(seconds);
-    this.toast.show('apps.facetime.callEnded', { time: mmss(seconds) });
+    const duration = this.seconds();
+    this.pendingRecord.set({ call, duration, startedAt: new Date(Date.now() - duration * 1000) });
+    void this.saveRecord();
+  }
+
+  protected async saveRecord(): Promise<void> {
+    const pending = this.pendingRecord();
+    if (!pending || this.saving()) return;
+    this.saving.set(true);
+    try {
+      const repo = await this.data.repository(FaceTimeCall);
+      await repo.update(pending.call, { kind: 'Outgoing', duration: pending.duration, startedAt: pending.startedAt });
+      this.discardRecord();
+      this.toast.show('apps.facetime.callEnded', { time: mmss(pending.duration) });
+    } catch (error) {
+      this.saveError.set(localWriteFailureMessage(error, key => this.i18n.t(key)));
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  protected discardRecord(): void {
+    this.pendingRecord.set(null);
+    this.saveError.set('');
   }
 
   protected toggleMute(): void {
@@ -143,26 +173,12 @@ export class FaceTimeApp {
     const rect = anchor.getBoundingClientRect();
     this.popover.openComponent(
       NewFaceTime,
-      { x: rect.left, y: rect.bottom + 6, origin: 'top left' },
-      { dial: (name: string) => void this.dial(name) }
+      { x: rect.left, y: rect.bottom + 6, origin: 'top left', focus: true },
+      { dial: (name: string) => this.dial(name) }
     );
   }
 
-  /** 通话结束：选中的那条记成一次打出的、通了这么久的通话。 */
-  private async record(seconds: number): Promise<void> {
-    const id = this.current()?.id;
-    const call = this.rows().find(row => row.id === id);
-    if (!call) throw new Error('通话结束时没有选中的通话记录');
-    const startedAt = new Date(Date.now() - seconds * 1000);
-    await (await this.data.repository(FaceTimeCall)).update(call, { kind: 'Outgoing', duration: seconds, startedAt });
-  }
-
   private async dial(name: string): Promise<void> {
-    if (!name) {
-      this.toast.show('error.facetime.enterNameToCall');
-      return;
-    }
-    this.popover.close();
     const call = this.data.instantiate(FaceTimeCall, { name, kind: 'Outgoing', duration: 0, startedAt: new Date() });
     const saved = await (await this.data.repository(FaceTimeCall)).create(call);
     this.dialing.set(saved.id);

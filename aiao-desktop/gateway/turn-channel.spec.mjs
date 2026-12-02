@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { modelFixture, textReply, toolReply } from './test-support/model-fixture.mjs';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { checkTool } from './workspace-check.mjs';
+import { privateWorkspace } from './workspace-path.mjs';
+import { turnChannel } from './turn-channel.mjs';
+
+test('收到完成事件即可立即提交下个回合', { timeout: 20000 }, async t => {
+  const config = await modelFixture(t, textReply);
+  const results = [];
+  const done = Promise.withResolvers();
+  const channel = turnChannel(config, frame => {
+    if (frame.kind === 'error' || frame.kind === 'failed') return done.reject(new Error(JSON.stringify(events)));
+    if (frame.kind !== 'complete') return;
+    results.push(frame);
+    if (results.length === 1) channel.command({ kind: 'prompt', text: 'Second turn' });
+    else done.resolve();
+  });
+  try {
+    channel.command({ kind: 'prompt', text: 'First turn' });
+    await done.promise;
+    assert.equal(results.length, 2);
+    assert.notEqual(results[0].turnId, results[1].turnId);
+  } finally {
+    await channel.cancel();
+  }
+});
+
+test('真实 SDK 的检查许可只在当前连接和续聊中复用，下一段对话重新询问', { timeout: 20000 }, async t => {
+  const config = await modelFixture(t, (body, res) => {
+    if (body.messages.at(-1).content.some(block => block.type === 'tool_result')) return textReply(body, res);
+    return toolReply(body, res, checkTool, { name: 'review.js' }, `toolu_${crypto.randomUUID()}`);
+  });
+  const root = await privateWorkspace(config.cwd);
+  await writeFile(join(root, 'review.js'), 'throw Error("never execute")');
+  const events = [];
+  let done;
+  const channel = turnChannel(config, frame => {
+    events.push(frame);
+    if (frame.kind === 'question') channel.command({ kind: 'answer', turnId: frame.turnId, questionId: frame.questionId,
+      answers: { action: 'allow', name: frame.file.name, remember: true } });
+    if (frame.kind === 'complete') done.resolve(frame.sessionId);
+    if (frame.kind === 'failed' || frame.kind === 'error') done.reject(new Error(JSON.stringify(events)));
+  });
+  async function submit(resume) {
+    done = Promise.withResolvers();
+    channel.command({ kind: 'prompt', text: 'Check this script', resume });
+    return done.promise;
+  }
+  try {
+    const session = await submit();
+    await submit(session);
+    await submit();
+    assert.equal(events.filter(frame => frame.kind === 'question').length, 2);
+    assert.deepEqual(events.filter(frame => frame.kind === 'tool_result').map(frame => frame.summary), Array(3).fill('review.js: syntax OK'));
+  } finally {
+    await channel.cancel();
+  }
+});
+
+test('配对通道只读取操作者选择的工作树身份，不能由客户端指定路径', async () => {
+  const events = [];
+  const identity = { origin: 'https://github.com/example/notebook', branch: 'main', baseCommit: 'a'.repeat(40) };
+  let reads = 0;
+  const readRepository = async (...args) => {
+    assert.equal(args.length, 0);
+    reads++;
+    if (reads === 2) throw new Error('private path');
+    return identity;
+  };
+  const channel = turnChannel({ readRepository }, event => events.push(event));
+  await channel.command({ kind: 'repository', directory: 'untrusted' });
+  await channel.command({ kind: 'repository' });
+  const disabled = turnChannel({}, event => events.push(event));
+  await disabled.command({ kind: 'repository' });
+  assert.deepEqual(events, [
+    { kind: 'repository', identity }, { kind: 'repository', error: 'unavailable' }, { kind: 'repository', error: 'disabled' }
+  ]);
+});

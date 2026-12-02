@@ -1,0 +1,194 @@
+<div class="tb" data-drag>
+  <div class="tbz"><app-traffic-lights /></div>
+  <div class="title">{{ i18n.t('apps.coding.name') }}</div>
+</div>
+<section [attr.aria-label]="i18n.t('apps.coding.name')">
+  <p role="status">{{ statusText(chat.status()) }}</p>
+  @if (target(); as current) {
+    <p data-connected-target>{{ current.name }} · {{ current.system }} · {{ current.address }}</p>
+  }
+  @if (!chat.ready()) {
+    <form (submit)="$event.preventDefault(); connect(port, code)">
+      @if (codingTargets().length) {
+        <label>{{ i18n.t('apps.coding.target') }}
+          <select #targetChoice [value]="selectedTarget()" (change)="selectedTarget.set(targetChoice.value)">
+            <option value="">{{ i18n.t('apps.coding.localGateway') }}</option>
+            @for (item of codingTargets(); track item.id) { <option [value]="item.id">{{ item.name }} · {{ item.address }}</option> }
+          </select>
+        </label>
+      }
+      <label [style.display]="selectedTarget() ? 'none' : null">
+        {{ i18n.t('apps.coding.port') }}
+        <input #port inputmode="numeric" maxlength="5" [disabled]="!!selectedTarget()" required />
+      </label>
+      <label>
+        {{ i18n.t('apps.coding.code') }}
+        <input #code autocomplete="off" required type="password" />
+      </label>
+      <button [disabled]="chat.status() === 'connecting'" type="submit">{{ i18n.t('apps.coding.connect') }}</button>
+    </form>
+  } @else {
+    <button (click)="chat.disconnect()" type="button">{{ i18n.t('apps.coding.disconnect') }}</button>
+  }
+  <p>{{ i18n.t(target() || selectedTarget() ? 'apps.coding.registeredScope' : 'apps.coding.scope') }}</p>
+  @if (chat.ready()) {
+    <p>{{ i18n.t(chat.historyRetained() ? 'apps.coding.historyRetained' : 'apps.coding.historyTemporary') }}</p>
+  }
+  @if (chat.canInspect()) {
+    <button type="button" [disabled]="chat.repositoryStatus() === 'loading'" (click)="chat.inspectRepository()">{{ i18n.t('apps.coding.inspectRepository') }}</button>
+    <div aria-live="polite">
+      @if (chat.repository(); as repository) {
+        <p>{{ repository.origin }} · {{ repository.branch }} · <code>{{ repository.baseCommit }}</code></p>
+        <ul>
+          @for (project of matchingProjects(); track project.projectId) {
+            <li>{{ project.name }} · {{ project.rootPath?.join('/') ?? project.projectId }}</li>
+          } @empty { <li>{{ i18n.t('apps.coding.noLocalRepository') }}</li> }
+        </ul>
+        @if (matchingProjects().length && chat.canSyncOverlay()) {
+          <button type="button" [disabled]="syncing()" (click)="refreshOverlay()">{{ i18n.t('apps.coding.refreshOverlay') }}</button>
+          <label><input #live type="checkbox" [checked]="liveScope() === scope()" (change)="liveScope.set(live.checked ? scope() : null)" />{{ i18n.t('apps.coding.liveOverlay') }}</label>
+          @if (overlayError()) { <p role="alert">{{ i18n.t('apps.coding.repositoryUnavailable') }}</p> }
+          @for (row of overlayRows(); track row.path) {
+            <p [attr.data-overlay-path]="row.path" [attr.data-overlay-captured]="row.capturedAt">{{ row.path }} · {{ statusText(row.change) }} <code>{{ row.oid }}</code>
+              @if (row.remoteMissing) { {{ i18n.t('apps.coding.checkLocalHead') }} }
+              @else if (row.oid && row.size <= previewLimit) {
+                <button type="button" [disabled]="syncing()" (click)="openPreview(row)">{{ i18n.t('apps.coding.previewFile') }}</button>
+              } @else if (row.size > previewLimit) { {{ i18n.t('apps.coding.previewLimit') }} }
+            </p>
+            @if (preview(); as file) {
+              @if (!row.remoteMissing && file.scope === scope() && file.version === row.version) { <pre data-overlay-preview>{{ file.text }}</pre> }
+            }
+          }
+        }
+      } @else if (chat.repositoryStatus() === 'missing') {
+        <p>{{ i18n.t('apps.coding.noRepositoryIdentity') }}</p>
+      } @else if (chat.repositoryStatus() === 'unavailable') {
+        <p>{{ i18n.t('apps.coding.repositoryUnavailable') }}</p>
+      }
+    </div>
+  }
+  @for (reply of chat.replies(); track $index) {
+    <article>
+      <p>{{ reply.prompt }}</p>
+      @for (block of reply.thinking; track $index) {
+        <details><summary>{{ i18n.t('apps.coding.thinking') }}</summary><pre>{{ block }}</pre></details>
+      }
+      @for (tool of reply.tools; track tool.id) {
+        <div data-tool>
+          <small>{{ tool.name }}: {{ statusText(tool.status) }}</small>
+          <dl>
+            @if (tool.input) {
+              <dt>{{ i18n.t('apps.coding.toolInput') }}</dt><dd>{{ tool.input }}</dd>
+            }
+            @if (tool.summary) {
+              <dt>{{ i18n.t('apps.coding.toolResult') }}</dt><dd>{{ tool.summary }}</dd>
+            }
+          </dl>
+        </div>
+      }
+      <pre data-reply>{{ reply.text }}</pre>
+      @if (reply.usage) {
+        <small data-usage>
+          {{ i18n.t('apps.coding.usage', { input: reply.usage.input, output: reply.usage.output }) }}
+        </small>
+      }
+      @if (reply.result) {
+        <small>{{ statusText(reply.reason ?? reply.result) }}</small>
+      }
+      @if (reply.sessionId && chat.ready()) {
+        <button type="button" [disabled]="chat.busy()" [attr.aria-pressed]="chat.continuation() === reply.sessionId"
+          (click)="chat.continuation.set(chat.continuation() === reply.sessionId ? null : reply.sessionId)">
+          {{ i18n.t('apps.coding.continue') }}
+        </button>
+      }
+    </article>
+  }
+  @if (chat.pending(); as pending) {
+    @if (pending.file; as file) {
+      <form #choices (submit)="$event.preventDefault(); chat.answer({ action: 'allow', name: filename.value, content: content.value, remember: remember.checked })">
+        <fieldset>
+          <legend>{{ i18n.t(file.operation === 'check' ? 'apps.coding.checkScript' : 'apps.coding.createFile') }}</legend>
+          <label>{{ i18n.t('apps.coding.filename') }}<input #filename [value]="file.name" maxlength="120" required /></label>
+          <label [hidden]="file.operation === 'check'">{{ i18n.t('apps.coding.fileContent') }}<textarea #content [value]="file.content" maxlength="8192"></textarea></label>
+          <label><input #remember type="checkbox" />{{ i18n.t('apps.coding.remember') }}</label>
+          <label>{{ i18n.t('apps.coding.refusal') }}<input #reason maxlength="512" /></label>
+          <p>{{ i18n.t('apps.coding.questionTimeout') }}</p>
+          <button type="submit">{{ i18n.t(file.operation === 'check' ? 'apps.coding.allowCheck' : 'apps.coding.allow') }}</button>
+          <button type="button" (click)="chat.answer({ action: 'deny', reason: reason.value })">{{ i18n.t('apps.coding.decline') }}</button>
+        </fieldset>
+      </form>
+    } @else {
+    <form #choices (submit)="$event.preventDefault(); answer(choices)">
+      <p>{{ i18n.t('apps.coding.questionTimeout') }}</p>
+      @for (q of pending.questions; track $index; let qi = $index) {
+        <fieldset>
+          <legend>{{ q.question }}</legend>
+          @for (opt of q.options; track $index) {
+            <label>
+              <input
+                [name]="'q' + qi"
+                [required]="!q.multiSelect"
+                [type]="q.multiSelect ? 'checkbox' : 'radio'"
+                [value]="opt.label"
+              />
+              {{ opt.label }}
+            </label>
+          }
+        </fieldset>
+      }
+      <button type="submit">{{ i18n.t('apps.coding.answer') }}</button>
+      <button (click)="chat.answer(null)" type="button">{{ i18n.t('apps.coding.decline') }}</button>
+    </form>
+    }
+  }
+  @if (chat.ready()) {
+    <button type="button" [disabled]="chat.loadingHistory()" (click)="chat.listSessions()">{{ i18n.t('apps.coding.sessions') }}</button>
+    @if (chat.recoveryMissing()) { <p role="alert">{{ i18n.t('apps.coding.recoveryMissing') }}</p> }
+    @if (chat.historyError()) { <p role="alert">{{ i18n.t('apps.coding.historyError') }}</p> }
+    @if (chat.sessions(); as sessions) {
+      @for (session of sessions; track session.id) {
+        <button type="button" [disabled]="chat.loadingHistory()" (click)="chat.readSession(session.id)">{{ session.title }}</button>
+      } @empty { <p>{{ i18n.t('apps.coding.empty') }}</p> }
+      @if (chat.moreSessions()) {
+        <button type="button" [disabled]="chat.loadingHistory()" (click)="chat.listSessions(sessions.length)">{{ i18n.t('apps.coding.more') }}</button>
+      }
+    }
+    @if (chat.selected(); as id) {
+      <section [attr.aria-label]="i18n.t('apps.coding.playback')">
+        @for (row of chat.playback(); track $index) {
+          <p>{{ row.role }}</p>
+          @for (block of row.thinking; track $index) {
+            <details><summary>{{ i18n.t('apps.coding.thinking') }}</summary><pre>{{ block }}</pre></details>
+          }
+          @for (tool of row.tools; track tool.id) {
+            <div data-history-tool>
+              <small>{{ tool.name }}: {{ statusText(tool.status) }}</small>
+              <p>{{ tool.input }}</p>
+              @if (tool.summary) { <p>{{ tool.summary }}</p> }
+            </div>
+          }
+          <pre>{{ row.text }}</pre>
+          @if (row.usage) { <small data-history-usage>{{ i18n.t('apps.coding.usage', { input: row.usage.input, output: row.usage.output }) }}</small> }
+          @if (row.interrupted) { <small role="status">{{ i18n.t('apps.coding.interrupted') }}</small> }
+          @if (row.reason) { <p>{{ statusText(row.reason) }}</p> }
+          @if (row.outcome) { <small data-outcome>{{ statusText(row.outcome) }}</small> }
+        }
+        @if (chat.moreMessages()) {
+          <button type="button" [disabled]="chat.loadingHistory()" (click)="chat.readSession(id, chat.playback().length)">{{ i18n.t('apps.coding.more') }}</button>
+        }
+        <button type="button" [disabled]="chat.busy() || chat.loadingHistory()" [attr.aria-pressed]="chat.continuation() === id"
+          (click)="chat.continuation.set(id)">{{ i18n.t('apps.coding.continue') }}</button>
+      </section>
+    }
+    <form (submit)="$event.preventDefault(); chat.submit(message.value); message.value = ''">
+      <label>
+        {{ i18n.t('apps.coding.message') }}
+        <textarea #message [disabled]="chat.busy()" maxlength="8192" required></textarea>
+      </label>
+      <button [disabled]="chat.busy()" type="submit">{{ i18n.t('apps.coding.send') }}</button>
+      @if (chat.busy()) {
+        <button (click)="chat.cancel()" type="button">{{ i18n.t('apps.coding.cancel') }}</button>
+      }
+    </form>
+  }
+</section>

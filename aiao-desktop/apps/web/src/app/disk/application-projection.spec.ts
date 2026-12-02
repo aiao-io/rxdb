@@ -69,6 +69,34 @@ const expectedDirs = (manifests: DesktopAppManifests = DESKTOP_APP_MANIFESTS): s
     .sort((a, b) => a.localeCompare(b));
 
 describe('reconcileApplications：全新的库', () => {
+  it('空目录分批创建独立包，写入失败时等待同批结束再释放磁盘锁', async () => {
+    const store = new MemoryDiskStore();
+    const original = store.write.bind(store);
+    const started = new Set<string>();
+    const finished = new Set<string>();
+    let active = 0;
+    let peak = 0;
+    store.write = async (path, bytes) => {
+      if (path.at(-1) !== 'Info.plist') return original(path, bytes);
+      const dir = path[1];
+      started.add(dir);
+      const first = started.size === 1;
+      peak = Math.max(peak, ++active);
+      try {
+        if (first) throw new Error('write interrupted');
+        await new Promise(resolve => setTimeout(resolve, 5));
+        await original(path, bytes);
+      } finally {
+        active--;
+        finished.add(dir);
+      }
+    };
+    await expect(reconcileApplications(store, DESKTOP_APP_MANIFESTS)).rejects.toThrow('write interrupted');
+    expect(started.size).toBe(4);
+    expect(peak).toBeGreaterThan(1);
+    expect(finished).toEqual(started);
+  });
+
   it('空盘补出清单里所有 showInApplications 的 .app，Info.plist 带标识与稳定的包标识，另有 PkgInfo', async () => {
     const store = new MemoryDiskStore();
     const report = await reconcileApplications(store, DESKTOP_APP_MANIFESTS);
@@ -184,6 +212,15 @@ describe('reconcileApplications：旧种子建成的库', () => {
 });
 
 describe('reconcileApplications：同名条目占着位置', () => {
+  it('已有文件名只有大小写不同，仍能挂载其他应用并保留用户文件', async () => {
+    const store = new MemoryDiskStore();
+    await store.write(bundle('mAiL.APP'), text('my file'));
+    const report = await reconcileApplications(store, DESKTOP_APP_MANIFESTS);
+    expect(report.conflicts).toEqual([{ appId: 'mail', dir: 'Mail.app', reason: 'occupied' }]);
+    expect(decode(await store.read(bundle('mAiL.APP')))).toBe('my file');
+    expect(report.owned.get('Safari.app')).toBe('safari');
+  });
+
   it('同名的普通文件：不覆盖，记为 occupied，应用没有包', async () => {
     const store = new MemoryDiskStore();
     await store.write(bundle('Mail.app'), text('not a bundle'));
@@ -235,6 +272,14 @@ describe('reconcileApplications：清单改名', () => {
     expect(report.owned.has('Safari.app')).toBe(false);
 
     expect((await reconcileApplications(store, renamed)).changed).toBe(false);
+  });
+
+  it('只调整自己的包名大小写时仍可改名，再次对账时保持稳定', async () => {
+    const store = new MemoryDiskStore();
+    await reconcileApplications(store, DESKTOP_APP_MANIFESTS);
+    const next = patched('safari', { name: 'SAFARI' });
+    expect((await reconcileApplications(store, next)).owned.get('SAFARI.app')).toBe('safari');
+    expect((await reconcileApplications(store, next)).changed).toBe(false);
   });
 
   it('改名的目标被同名条目占着：保持原名，记为 rename-blocked，占位的条目不动', async () => {

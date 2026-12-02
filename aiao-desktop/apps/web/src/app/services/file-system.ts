@@ -40,7 +40,6 @@ import {
   samePath,
   uniqueName
 } from '../disk/disk-path';
-import { buildSeed, writeSeed } from '../disk/disk-seed';
 import { DiskError, DiskStore } from '../disk/disk-store';
 import { FileRow, FsNode, buildTree, emptyVolume, nodeAt as findNode, searchNodes } from '../disk/disk-tree';
 import { DiskMarker, DiskSeeder, DiskVolume, eraseVolume, openVolume } from '../disk/disk-volume';
@@ -526,8 +525,6 @@ export class FileSystem {
       this.marker = await eraseVolume(this.mountedVolume(), this.seeder(), Date.now);
       this.history.clear();
       this.historyVersion.update(version => version + 1);
-      /* 抹掉后由应用清单重新生成 /Applications 里的预装包（D-17）。 */
-      await this.catalog.reconcile(this.mountedRawStore());
     });
     this.notifyChanges(DISK_ROOTS.map(root => [root]));
   }
@@ -716,10 +713,7 @@ export class FileSystem {
       this.marker = await this.data.tabs.exclusive(async () => {
         await store.refresh();
         await recoverDiskBatch(new ProtectedDiskStore(store, () => this.catalog.ownedPackages()), this.batchJournal());
-        const marker = await openVolume(volume, this.seeder(), Date.now);
-        /* 应用清单是唯一真相源：首次建库、升级旧库与每次启动都走这条幂等对账，补齐缺的预装包（D-17）。 */
-        await this.reconcileCurrent(store);
-        return marker;
+        return openVolume(volume, this.seeder(), Date.now);
       });
       if (store.revision > 0) this.data.tabs.notify('disk');
       this.store = store;
@@ -796,7 +790,9 @@ export class FileSystem {
         const row = await markerRow();
         if (row) await (await markers()).remove(row);
       },
+      reconcile: () => this.reconcileCurrent(store),
       wipe: async () => {
+        this.applicationSignature = '';
         for (const entry of await store.list([])) await store.remove([entry.name]);
         await this.data.database.storage.clear(BLOB_DIR);
         await this.thumbnails.clear();
@@ -845,7 +841,10 @@ export class FileSystem {
 
   private seeder(): DiskSeeder {
     return async store => {
-      const { photoEncoder } = await import('./photo-encoder');
+      const [{ buildSeed, writeSeed }, { photoEncoder }] = await Promise.all([
+        import('../disk/disk-seed'),
+        import('./photo-encoder')
+      ]);
       await writeSeed(store, buildSeed(), photoEncoder(this.injector));
     };
   }

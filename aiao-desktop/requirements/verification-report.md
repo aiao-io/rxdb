@@ -1,5 +1,192 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-02 登记目标的连接与重连
+
+本机正式桌面在设置中配对登记目标，编码窗口显示登记身份并通过同一连接收发消息。回复途中撤销连接后，用户重新配对，客户端自动打开原会话并显示已送达文字和中断状态。[连接与目标身份](evidence/2026-12-02/remote-target-session.txt) · [中断回归](evidence/2026-12-02/remote-target-catchup.txt)
+
+## 2026-12-02 US-210 目标登记
+
+设置的网络面板支持登记名称、操作系统、网关来源和授权能力。登记成功后显示未连接。正式桌面验证了同意、重复地址拒绝和刷新后的身份保留。[登记与持久化回归](evidence/2026-12-02/remote-target-registration.txt)
+
+## 2026-12-02 US-213 本机阶段 A
+
+重新配对后，历史保留原对话、每轮用量、工具结果和失败原因。文件创建和脚本语法检查支持确认、修改参数、拒绝和记住对话规则。阶段 A 的关闭判据通过。US-213 整条故事继续等待阶段 B 的跨机连接和断线追赶验收。[本机回归](evidence/2026-12-02/coding-stage-a.txt) · [本机延迟](evidence/2026-12-02/coding-stage-a-latency.json)
+
+## 2026-12-02 编码工具权限
+
+正式桌面验证经确认的新建文件和 `node --check`。用户可以编辑文件名和内容、说明拒绝原因或记住当前连接中本对话的同名工具操作。47 项网关测试、5 项 Chromium 回归通过，文件权限卡本机 P95 为 20.51 ms。本机 AC#5、#7、#8 已通过。[命令与文件回归](evidence/2026-12-02/coding-script-permission.txt) · [延迟样本](evidence/2026-12-02/coding-permission-latency-script.json)
+
+## 2026-12-02 网关中断后的工具回放
+
+在正式桌面提交新建文件并等待确认时强制终止网关。新进程配对后，历史显示文件名和中断状态，过期的确认已失效。当前构建通过 44 项网关测试、5 项 Chromium 回归、2712 项网页测试、lint 与类型检查。文件权限确认卡的本机 P95 复测为 20.02 ms。[回放回归](evidence/2026-12-02/coding-tool-replay.txt) · [30 个样本](evidence/2026-12-02/coding-permission-latency-replay.json)
+
+## 2026-12-02 网关文件权限
+
+本机网关和正式桌面已验证文件请求的允许、拒绝原因、修改文件名和目录越界拒绝。确认表单在长对话中会滚入视口。30 次文件权限请求的本机 P95 为 25.91 ms。局域网复测与命令操作仍待验收。[网关与浏览器证据](evidence/2026-12-02/coding-file-permission.txt) · [原始样本](evidence/2026-12-02/coding-permission-latency.json)
+
+## 2026-12-02 首屏体积复核
+
+照片应用专用的 64 个键移入按需加载的中英文目录，启动台仍可直接读取应用名称。两份正式构建的静态依赖闭包比较，首屏原始字节由 1,300,728 B 降至 1,297,703 B，逐文件 gzip 由 405,005 B 降至 404,377 B。已通过中文首次打开图库、英文收藏、恢复、删除和失败重试的 Chromium 回归。[构建指纹与结果](evidence/2026-12-02/photos-lazy-budget.txt)
+
+## 2026-12-02 编码客户端思考摘要
+
+模型提供的公开摘要与正文分别显示。浏览器验证键盘展开、收起，以及从历史列表重新打开；独立进程验证两块摘要在中途终止后仍可按顺序回放。SDK 的签名与不透明内容均未发送至桌面。US-213 本机 AC#4 已通过。[网关与浏览器记录](evidence/2026-12-02/coding-thinking.txt)
+
+## 2026-12-02 编码工具卡和提问超时
+
+本机桌面的 `AskUserQuestion` 工具卡显示原问题及模型实际收到的答复。60 秒未作答时，网关发送拒绝原因并撤下表单，用户仍可取消该回合。独立正式构建 Chromium 4 项、网关 32 项、网页 2710 项、类型检查和 lint 通过。[工具卡与真实超时回归](evidence/2026-12-02/coding-tool-outcomes.txt)
+
+限时会话到期时，已认证的真实 WebSocket 自动关闭，旧令牌无法重连或读取会话。US-213 的本机 AC#15 已验收。[租期边界](evidence/2026-12-02/coding-lease-expiry.txt)
+
+## 2026-12-02 网关重启后的回放
+
+本机模型夹具与真实 SDK 子进程：一轮完成后强制终止网关，新进程拒绝旧凭据，重新配对后能回放并继续。另一轮在文本发送途中强制终止，修复前 SDK 转录缺少已送达的两个字；修复后 Chromium 在新网关的历史页显示原文及中断标记。这是普通文本的本机恢复，不是跨机或所有工具事件的恢复验收。[红绿测试与构建](evidence/2026-12-02/coding-gateway-restart.txt)
+
+同一桌面在重启前分别取消请求、收到模型拒绝和经历网关强制退出；重新配对后，三段历史各自只显示对应终态。撤销配对会停止模型并记为中断，不算用户主动取消。旧版 SQLite 日志可以先读后升级，已有文本保留。网关 29 项、正式产物 Chromium 3 项、网页 2709 项通过，网页类型检查和 lint 通过。
+
+## 2026-12-02 编码客户端历史分页和断线清理
+
+产品门禁发现 `coding-session.ts` 的语句覆盖率为 78.04%。补测两页会话列表、两页消息回放、读取失败重试、断线后的迟到消息和续聊选择清理后，语句覆盖达到 192/205（93.65%）。网页 2708 项单测、类型检查及 lint 通过。[门禁摘录](evidence/2026-12-02/coding-history-coverage.txt)
+
+## 2026-12-02 全仓受影响门禁
+
+相对 `main` 的受影响项目共 112 个。`pnpm test-all --parallel=1` 用时 11 分 43 秒，退出码 1。SQLite WASM 的 Worker 加载和备份恢复两项超过 5 秒。Electron 的 PGlite 恢复等测试超过 60 秒。Electron 单独复跑通过 1411 项，跳过 8 项。SQLite WASM 默认并行复跑仍有两项超时，关闭测试文件间并行后 36 个文件全部通过，1099 项通过，26 项跳过。[失败用例与复跑记录](evidence/2026-12-02/affected-first-run.txt)
+
+完整桌面门禁复跑耗时 31 分 14 秒。闹钟加载两个已替换的 JS 文件返回 404，多标签页遇到 OPFS 句柄占用，GitHub 工作台终端读取文件超时。固定构建副本后，三组串行全部通过。全仓门禁中单独超时的 Board 覆盖率和 DevTools 面板分别复跑通过 181 和 215 项。[两轮门禁及复跑摘录](evidence/2026-12-02/full-gates-followup.txt)
+
+上一轮产品 `verify` 在 39 分 40 秒后失败：默认构建目录缺入口和分块，冒烟出现 404；旧版网页覆盖率也未达门槛。持久浏览器夹具在初始化失败后未关闭进程的问题已用红测复现并修复。新一轮冒烟使用固定网页产物副本，单项复验不代替整轮通过。[失败与夹具回归](evidence/2026-12-02/full-gates-followup.txt)
+
+固定产物的产品门禁与全仓门禁分别用时 31 分 13 秒、32 分 54 秒。产品门禁在旧网页上执行了后来新增的网关浏览器断言，存储故障组在活动桌面上写入损坏指针，记录了异步读库错误。全仓门禁中一个 Git 历史断言超时，文件操作组的焦点断言失败。存储夹具现从同源空页写入损坏指针后重新启动桌面，Finder 焦点断言等待实际元素取得焦点。存储故障、无障碍和工作台提交用例分别通过定向复验。[门禁与三个复验摘录](evidence/2026-12-02/full-gates-followup.txt)
+
+## 2026-12-02 内置应用搜索、筛选与分享
+
+在正式构建上以大写标题和正文片段分别查找笔记，两个查询都命中同一条。无匹配时列表为空，清空查询后恢复全部原有条目。六组回归还验证了提醒事项筛选、字体和联系人搜索、Finder 分享到邮件草稿，以及消息会话搜索和本地范围。[Chromium 六组结果](evidence/2026-12-02/builtin-search-and-share.txt)
+
+Safari 起始页查找已实测从 Edit 菜单进入，查询命中可见标题，查无结果时移除高亮，Escape 关闭。访问独立站点时会显示页内查找的可用范围。[浏览器结果](evidence/2026-12-02/safari-page-find.txt)
+
+## 2026-12-02 冒烟基准复核
+
+历史比较脚本曾加载后来扩充的 927 项清单。现已从归档的六个样本核回当时的 92 项，另存现行默认组的 993 项。脚手架校验历史六轮的键集合、当前默认组清单及组间唯一性。重跑历史性能比较仍需当时两个提交的工作树和相同构建产物。[清单回归](evidence/2026-12-02/smoke-key-contract.txt)
+
+## 2026-12-02 远程编码窗口本机续聊
+
+在同一配对连接内选择「继续这段对话」后发送，网关通过 SDK 的 `resume` 重开该会话。桌面测试从模型实际收到的第二轮请求中核对了第一轮提示词、选择的主题和第二轮问题。用户断开连接后，已显示的回复保留，续聊入口消失。重新配对后打开历史列表，已实测回放两轮内容、问答工具的提问及回答，以及恢复后将历史传给模型。此轮未重启网关；2026-12-02 随后完成的本机重启验证见本页「网关重启后的回放」。[历史索引与回放](evidence/2026-12-02/coding-history.txt) [驱动与浏览器复验](evidence/2026-12-02/coding-resume.txt)
+
+## 2026-12-02 连续回合与本机文本延迟
+
+收到完成帧后立即发送下一条提示词，旧网关返回 `turn_active`。网关现在等 SDK 退出、释放回合再发送终态，文本和问答仍实时传递。21 项网关测试、2 项 Chromium 测试通过。[红测与复验](evidence/2026-12-02/coding-consecutive-turns.txt)
+
+真实 SDK 子进程消费回环模型夹具的 30 个连续单字符增量。接收端在网关取得 SDK 文本时打点，桌面端用 MutationObserver 记录对应字符出现在 DOM 的时间。Chromium 159.0.8154.6，P95 为 1.30 ms，最大值 4.60 ms。该轮只测文本，局域网档待测。[30 个原始样本](evidence/2026-12-02/coding-text-latency.json)
+
+浏览器在模型拒绝请求时显示具体失败原因和 SDK 报告的 token 用量，并允许在同一连接继续提交。真实 SDK 消费 HTTP 400 的模型夹具时报告输入和输出均为 0。随后提交的回合可正常取消。[失败复现和修复结果](evidence/2026-12-02/coding-model-failure.txt)
+
+产品 `verify` 在网关夹具清理后复跑通过，71 项任务中 52 项命中缓存，耗时 26 分 59 秒。64 个 Chromium 默认组、Aiao Code 文件组和夹具组均通过。此次构建早于随后交付的 Safari、Settings 和 SDK 计时改动。[产品门禁摘录](evidence/2026-12-02/product-verify-64.txt)
+
+## 2026-12-02 系统设置保存与重试
+
+系统设置写盘失败后，设置窗口保留用户选择并显示重试按钮。正式 Chromium 测试通过设置面板切换 Wi-Fi 样例网络，SQLite 拒写后用键盘重试，查询库验证网络名已经保存，刷新后面板恢复相同选择。设置存储的 18 项单测还覆盖首次读库、跨页更新和写入途中改回原值。[失败用例与浏览器复验](evidence/2026-12-02/settings-retry.txt)
+
+设置中的外观、Dock、显示、声音、蓝牙、电池和壁纸均从界面修改，数据库快照与七个选择一致。通知开关写入单独的偏好键，拒写会保留原状态并显示错误，用空格键重试可成功开启。硬件相关面板新增设备模拟说明。Settings 与 Safari 四组相关回归均通过。[正式构建回归](evidence/2026-12-02/settings-panels.txt)
+
+## 2026-12-02 Safari 分享链接
+
+浏览器拒绝写剪贴板时，旧版 Safari 仍显示复制成功。现在分享通过窗口的内容操作服务执行，写入完成后才提示成功。空页分享、拒写时保留原剪贴板、用 Enter 重试后读回当前链接均已通过。正式构建上的内容操作与外网导航两组检查通过。[失败复现与回归结果](evidence/2026-12-02/safari-clipboard.txt)
+
+SQLite 拒绝写入 Safari 历史时，旧版会抛出未处理的异常。现在历史和收藏写入失败均会提示重试。收藏在写入事务内检查重复地址。定向浏览器测试验证了两个失败提示，恢复写入后重复收藏会得到已有提示，刷新后两个表各有一条对应记录。[存储回归](evidence/2026-12-02/safari-storage.txt)
+
+## 2026-12-02 WebKit 文件操作与网关回收
+
+Playwright WebKit 使用持久浏览器配置，以本机 HTTP 来源打开正式产物。文档流程 16 项通过。Finder 反向拖拽的旧测试在视口外释放鼠标，命中列表为空。将落点限制在可见区域后，文件管理 56 项通过，包括废纸篓拖回、冲突恢复、文件内容和跨标签页可见性。[WebKit 实测](evidence/2026-12-02/webkit-storage.txt)
+
+在 macOS 27.2.1 上独立运行系统 WKWebView。HTTP 和 `tauri://localhost` 两个来源的测试文件在宿主进程重开后均能读回，同步 OPFS 句柄在 Worker 中也可用。自定义协议上 `crossOriginIsolated` 为真，页面与 Worker 均缺少 `SharedArrayBuffer`，Service Worker 注册失败。安装版的原生适配和安装包验收仍待完成。[完整能力表](evidence/2026-12-02/native-wk-storage.json)
+
+此前完整 `aiao-desktop:verify` 用时 39 分 17 秒，退出码 1。桌面冒烟失败于 Activity Monitor 和 GitHub 两组。网关测试清理 SDK 临时目录时遇到 `ENOTEMPTY`，测试子进程继续占用回环端口超过 12 分钟，随后被手动终止。修正夹具关闭顺序并为临时目录清理增加有界重试后，独立网关测试 20 项通过。[完整门禁结果与网关复跑](evidence/2026-12-02/gateway-teardown.txt)
+
+## 2026-12-02 产品冒烟复跑
+
+含本地媒体应用的正式构建通过了 `storage-faults`。全套冒烟中 `runtime-activity` 在寻找 Close Calculator 的键盘路径上失败，`github-app` 在终端执行 `cat note.txt` 时超时。两个失败组在含壁纸修复的构建上串行复跑通过。网页 2705 项单测、冒烟脚手架 85 项、两项目 lint 和 typecheck 通过。[完整冒烟失败位置与两组复跑](evidence/2026-12-02/media-verify-repeat.txt)
+
+## 2026-12-02 桌面启动耗时
+
+在现行正式构建上采集 30 次冷启动和 30 次计算器热打开。新浏览器上下文禁用缓存与 Service Worker，网络限速 10 Mbit/s 并注入 30 ms 延迟。从导航到 Finder 内容和 Dock 可见的 p95 为 9283 ms。从点击 Dock 到已预热的计算器显示屏可见的 p95 为 55 ms。运行时本机也在执行产品回归。复现命令为 `pnpm nx run aiao-desktop-e2e:measure-launch-latency`。[环境与 60 个原始样本](evidence/2026-12-02/launch-latency.json)
+
+相同限速下的资源跟踪发现菜单栏墨色取样与壁纸显示分别下载了同一张原图。现在两者共享已加载的图像。各一次跟踪中，Finder 就绪前的同源页面资源从 108 条、4,405,332 B 降至 107 条、3,321,538 B，默认壁纸从两次传输降至一次。此处计量范围为页面 Resource Timing。[修复前](evidence/2026-12-02/startup-resources.json) · [修复后](evidence/2026-12-02/startup-resources-shared-image.json)
+
+修复后按同一流程再采集 30 次冷启动与 30 次热打开，p95 分别为 8381 ms 和 51 ms。两轮均在同机执行其他回归时采样。[复测原始数据](evidence/2026-12-02/launch-latency-shared-image.json)
+
+默认壁纸现按视口与设备像素密度选择资源。1440×900 的 Chromium 使用 327,826 B 的版本，DPR 2 使用 3200 像素原图，PWA 离线重载通过。五轮交替实验的冷启动中位数由 7325 ms 降至 6837 ms。正式构建另测 30 轮，冷启动 P95 从 8381 ms 降至 7407 ms，目标 3000 ms，热打开 P95 为 53 ms。一次独立诊断中，复制初始卷耗时 1008 ms，生成应用包耗时 1807 ms。[尺寸与启动阶段实验](evidence/2026-12-02/startup-wallpaper-comparison.json) · [正式构建 30 轮样本](evidence/2026-12-02/launch-latency-responsive-wallpaper.json)
+
+2026-12-02 复测。初始卷示例按需加载，空应用目录每批生成四个独立应用包。相对本次调整前的固定构建，五轮交替采样的冷启动中位数由 7845 ms 降到 7050 ms。30 轮冷启动 P95 为 8092 ms，热打开 P95 为 55 ms，冷启动目标为 3000 ms。本机同时运行产品回归。[交替样本与产物指纹](evidence/2026-12-02/initial-volume-comparison.json) · [30 轮原始样本](evidence/2026-12-02/launch-latency-projection-drained.json)
+
+
+
+同一构建上同时打开 20 个 Finder 窗口，分别执行 34 次拖动、缩放和前台切换。首次由自动化脚本在输入后观察，得到 153 ms。复测在输入前注册页面内的逐帧探针，从输入事件计至首帧可见变化，102 次采样的 p95 为 147 ms。复现命令为 `pnpm nx run aiao-desktop-e2e:measure-window-input`。[首次采样](evidence/2026-12-02/window-input.json) · [页面内逐帧复测](evidence/2026-12-02/window-input-frames.json)
+
+再次使用相同产物运行 Chromium 默认图形配置，102 次输入的 p95 为 150 ms。CDP 返回 SwiftShader 渲染器，合成与光栅化均使用软件。此轮使用软件渲染。[浏览器图形配置和原始样本](evidence/2026-12-02/window-input-default-graphics.json)
+
+使用本机安装的 Chrome 158.0.8127.89 复测，CDP 确认 Apple M1 Max Metal，合成和光栅化均已启用。最初的探针在上一轮拖动仍在滑行时按下了缩放手柄，视窗横移而宽度未变，本轮失败未计入采样。修复探针后，每次输入前先核对手柄稳定可命中，计时仍从输入事件开始。20 个 Finder、102 次实际输入的 P95 为 **51 ms**，通过固定情景 100 ms 门槛。分类 P95 为移动 17 ms、缩放 13 ms、切换 56 ms。复现命令为 `pnpm nx run aiao-desktop-e2e:measure-window-input --channel=chrome`。[硬件配置和 102 个原始样本](evidence/2026-12-02/window-input-metal.json)
+
+## 2026-12-02 照片收藏、恢复与永久删除
+
+在正式构建中，SQLite 拒绝收藏写入后出现可重试错误。恢复写入后，可从收藏筛选找到同一张照片。照片可以在图库和最近删除之间往返。永久删除时令废纸篓偏好更新失败，直接查询确认原照片仍在库中。确认框保留，重试后原行清除，刷新后列表正确。关联检查验证了真实图片地址的复制。网页 2704 项、冒烟脚手架 85 项，以及 lint 和 typecheck 均通过。[四组浏览器回归](evidence/2026-12-02/photo-workflows.txt) · [门禁摘录](evidence/2026-12-02/world-photo-gates.txt)
+
+照片导入补验使用受控的 Wikimedia Commons 响应。搜索失败后保留查询并可重试，键盘可选中和导入结果。SQLite 拒写时未留下照片，重试后导入目录在刷新后仍有且只有一条对应记录。[导入结果](evidence/2026-12-02/photo-import.txt)
+
+## 2026-12-02 世界时钟、秒表与计时器
+
+Chromium 将设备时区固定为檀香山。伦敦在 UTC 中午的冬季读数为正午，夏季读数为下午 1 点，两次同时检查表针坐标。加尔各答显示半小时时差。纽约夏季显示上午 8 点，数据库拒绝城市添加或删除时保留原列表并可重试。秒表完成启动、停止、归零，计时器拒绝非法时长并可取消有效倒计时。[浏览器结果](evidence/2026-12-02/world-clock.txt)
+
+## 2026-12-02 闹钟保存与失败重试
+
+Clock 的闹钟增删和启停通过跨标签页偏好写锁更新，界面读取已保存的列表。Chromium 实测 SQLite 拒写时保留输入，恢复写入后只有一份闹钟。刷新后仍可读取，禁用操作写入失败时保留原状态，随后成功禁用并删除。网页与冒烟脚手架的 lint、typecheck 和 test 通过。[浏览器结果](evidence/2026-12-02/clock-alarms.txt)
+
+## 2026-12-02 窗口回收与文档站消费测试
+
+在当前桌面正式构建中预热一次计算器，再从启动台连续打开并关闭 30 轮。每轮等待计算器窗口离开 DOM，主动执行 GC，再从 Chromium 页面的 CDP 会话采样。第 30 轮与基线同为 1,449 个 DOM 节点、676 个事件监听器和 42 个文档。JS 堆从 13,080,728 B 升至 14,773,740 B，增加 1,693,012 B。此次采样覆盖页面 isolate，增长来源仍待保留引用分析。复现用 `pnpm nx run aiao-desktop-e2e:measure-window-recovery`。[全部 30 轮与构建指纹](evidence/2026-12-02/window-recovery.json)
+
+另一次 30 轮采样在预热后与最后一轮各取一份堆快照。净增浅大小最高的是 V8 指令流（766,208 B）。快照还显示新建 `Date` 对象由实体的 `createdAt`、`updatedAt` 与补丁引用，抽样强引用路径经实体代理和 Map 到达 MessagePort 监听器。113 条新变更记录的 `entity` 均为 `SystemPreference`。按补丁值的字段区分，其中 55 条记录标签页窗口布局，55 条记录浏览器恢复布局，3 条记录标签页活跃状态。339 个新 Set 由对应的实体状态保留。复现时设置 `AIAO_DESKTOP_HEAP_DIR` 指向本机私有目录即可保留原始快照。窗口历史长期保留多少条仍需验证。[构建指纹、逐轮计数与引用路径](evidence/2026-12-02/window-recovery-retainers.json)
+
+120 轮复测中，系统偏好表始终有 8 行。每 30 轮读取一次 SQLite，偏好变更历史从基线的 12 行依次增至 125、237、349、466 行，补丁总字符数由 3744 增至 173626。第 120 轮 GC 后 DOM 节点仍为 1451 个，页面事件监听器仍为 678 个，页面 JS 堆从 13054668 B 增至 16730220 B。复现参数为 `measure-window-recovery --args=--history-growth`。[120 轮逐轮记录与数据库计数](evidence/2026-12-02/window-history-growth.json)
+
+
+`pnpm nx run website:test` 通过 101 项测试，覆盖主题切换、宿主与子应用的路由传递，以及站点配置。正式站点在本地预览中通过三框架浏览器验证。分别从宿主 `/todo` 深链打开子应用，从子应用切到 `/todo-cursor` 后宿主地址同步更新。宿主按钮从深色切到浅色，子应用按钮切回深色，两侧主题均跟随。[三端浏览器记录](evidence/2026-12-02/website-orbit-browser.json) [文档站测试摘录](evidence/2026-12-02/website-consumer-tests.txt)
+
+## 2026-12-02 本地媒体与三框架绑定回归
+
+B04 本地媒体核查已完成。Podcasts、TV 和 Books 可按标题和说明筛选样例，打开用户选择的本机文件。三端都用损坏文件触发可见错误，再读入有效文件，分别播放 WAV、播放 MP4 和阅读含中文与 HTML 字面量的 UTF-8 文本。关闭文件后播放器或文本退出。Music 的设备初始化失败可重试，重试后观察到真实振荡器完成发声调度、播放时间推进，暂停、最小化与关闭后音频上下文均已关闭。音频验证使用受控浏览器，实际扬声器和麦克风体验待人工复验。[四组 Chromium 回归](evidence/2026-12-02/media-workflows.txt)
+
+A07 增量通过 Orbit 的 lint、typecheck、build 与 262 项测试，包括浏览器中的三个框架绑定。桌面网页通过 2704 项单测，冒烟脚手架 85 项，两个项目的 lint 和 typecheck 通过。消费者站点回归、性能与堆测量另列。[门禁摘录](evidence/2026-12-02/media-and-orbit-gates.txt)
+
+## 2026-12-02 语音备忘录与完整门禁复跑记录
+
+在正式 Chromium 构建中，用 Web Audio 生成可控音源，实际录制编码、保存、刷新并解码播放。浏览器验证了拒绝授权、取消后迟到的音轨释放、最小化后停止、丢弃、旧样例提示，以及 SQLite 写入失败后保留草稿并成功重试。真机麦克风体验待验。网页 2704 项单测通过，录音控制器分支覆盖率 80.76%，两个项目的 lint、typecheck、test 均通过。[浏览器结果](evidence/2026-12-02/voice-recording.txt) · [门禁摘录](evidence/2026-12-02/voice-gates.txt)
+
+前一版本完整 `aiao-desktop:verify` 耗时 27 分 2 秒，唯一失败目标为桌面 E2E。`storage-faults` 中恢复写入被导航中断后，等待 pending 标记清除超过 20 秒。随后在含录音功能的正式产物上单独复跑，12 项通过。完整门禁仍待复验。[失败位置与复跑结果](evidence/2026-12-02/storage-verify-retry.txt)
+
+## 2026-12-02 A06：桌面帮助、本地通信边界、Preview 视频
+
+- B07：从 Finder 的帮助菜单搜索剪贴板权限，支持即时筛选、无结果与清空恢复。从应用菜单仅用键盘打开快捷键说明并关闭，焦点回到窗口；面板 axe 无违规。五类说明涵盖备份、抹掉/重置差异、远程服务与权限。[帮助、语言及相关应用回归](evidence/2026-12-02/help-and-local-apps.txt)。
+- B05：在 Chromium 中实际保存本地 FaceTime 练习记录；分别令 SQLite 拒绝创建和更新，重试后只有一条记录且保存实际计时。观察这一流程未请求麦克风、摄像头或 WebRTC 连接，也未把测试联系人标记发送到网络。[FaceTime 原始结果](evidence/2026-12-02/facetime-local.txt)。Mail、Messages、Stocks 的原有流程一起复跑；不声称接通任何远程通信或行情服务。
+- B04 部分完成：由 Finder 导入生成的 80×48、4 秒 MP4，Preview 从卷读取字节，Chromium 实际解码、播放、暂停，关窗撤销对象 URL；损坏的 MOV 报错，不再显示预设的 1920×1080 / H.264。[视频及原内容操作回归](evidence/2026-12-02/preview-video.txt)。不承诺所有编解码器，也不是录音或硬件验收。
+
+最终复验：含上述全部改动的[八组 Chromium 回归](evidence/2026-12-02/a06-chromium.txt)验证了中文查询帮助和远程编码的费用说明。帮助与远程编码专用目录随懒加载界面注册，正式构建未调高 1.30 MB 首屏预算，只有原有 xterm 样式预算告警。网页 2698 项、冒烟脚手架 85 项、两项目 lint 与 typecheck、网关浏览器回归、需求门禁通过（[结果摘录](evidence/2026-12-02/a06-gates.txt)）。这些定向结果不代表整个产品 `verify` 或已发布。
+
+## 2026-12-02 US-213：桌面窗口接通本机网关
+
+[Chromium 实测记录](evidence/2026-12-02/coding-browser-test.txt)：在正式 Angular 构建从启动台打开 Remote Coding，提交错误码被拒绝，重新配对后发起提问、用键盘回答，核对下一次 SDK 请求带上所选答案。窗口显示最终文本与输入/输出 token，第二轮流式输出可取消，操作者撤销令连接断开。真实浏览器、HTTP/WebSocket 与 SDK 子进程，合成模型响应，无实际账户调用。不是发布或跨机验收。复现方法见[本机网关说明](../gateway/README.md)。
+
+增量复验：[网关 20 项与覆盖率](evidence/2026-12-02/gateway-channel-test.txt)、[网页 2697 项单测](evidence/2026-12-02/coding-web-unit.txt)、[操作者终端](evidence/2026-12-02/operator-terminal.txt)。浏览器还核对工具由执行中变为完成、关闭重开保留本页用量但不自动连接。先前产品全量 `verify` 的 `apps` 组关闭窗口超时；[新产物单组复跑](evidence/2026-12-02/coding-apps-smoke.txt)通过，不能代替整组门禁。
+
+## 2026-12-02 US-213：本机 Claude 驱动验证
+
+固定 Agent SDK `0.3.333`，使用随包提供的 Claude Code 进程、临时工作目录与独立配置。模型端用本机 HTTP 夹具返回固定的流和错误，不使用账户、真实仓库或付费模型。`pnpm nx run aiao-desktop:gateway-test` 的 [14 项检查及覆盖率](evidence/2026-12-02/claude-driver-test.txt)包含：接收两段中文增量并取最终用量；服务拒绝时不报成功；半途取消和预取消；允许或拒绝一次 `AskUserQuestion` 后，核对下一次模型请求确实携带同一调用 ID 的结果。另验超时、断开与迟到回答不会继续授权。
+
+实测发现：精简模式下提问工具不进入模型的工具清单，不能用它证明权限回调可用；普通模式配显式工具清单并关闭工具搜索，夹具才收到仅含 `AskUserQuestion` 的声明。这不是通用命令权限验收。尚无浏览器客户端、付费模型、子代理组合或真实远程目标的验证。
+
+## 2026-12-02 远程编码客户端阶段 A：本机配对边界
+
+`b434af9bc` 加工作区改动。Node 26.12.0；`pnpm nx run aiao-desktop:gateway-test`，先因缺少实现失败，再通过 4 项凭据生命周期单测与 1 项真实回环 HTTP 集成测试（[原始结果与覆盖率](evidence/2026-12-02/gateway-test.txt)）。覆盖精确 Host / Origin、一次性配对、限时会话、撤销与重放拒绝。未调用 Claude，未执行远程命令，不是桌面浏览器或远程机器端到端验收。US-213 保持进行中。
+
 ## 2026-12-01 界面多语言收口与文件简介关闭（ADESK-US-132、ADESK-US-212）
 
 在 `33e1b164` 加本次工作区改动的正式构建上验收，三份冒烟报告的 `source.changes` 记录了改动文件清单；这批改动随后整体提交为 `c59767e0`，代码与验收时一致，尚未发布。环境：Apple M1 Max，macOS 27.2.1（Darwin 27.2.0 arm64），Node 26.12.0，无头 Chromium 159.0.8154.6；冒烟拦截外部请求，下文注明的升级起点除外。
@@ -333,3 +520,17 @@ ADESK-US-109 自动验收完成：15 项文档浏览器检查、30 项跨页检�
 本轮只交付 US-009 的本地代码与自动验收；没有生产发布、原生安装对话框或物理键盘实测。现有线上发布结果与 US-108 的 VoiceOver 保留不变。
 
 2026-11-17 A04 增量：[US-207](stories/application/ADESK-US-207-approved-app-catalog.md) 已完成。批准目录与版本管理 15 项生命周期检查、9 组关联回归、1481 条单测、原覆盖率门槛和 lint/typecheck/需求检查通过，见[当日证据](evidence/2026-11-17/README.md#a04-批准应用目录与版本管理adesk-us-207)。正式目录为空，实际发布版本由运营提供；schema 已升至 2026111703，本次未发布。
+
+## US-108 本机读屏验收记录
+
+### 2026-11-14 自动验收
+
+纯键盘导航、Finder菜单路径、窗口切换/最小化/还原、role/name与ARIA树更新由 `a11y` 验收。本轮先固定最小化动画中途的红测试，再修复 busy 吞掉还原和旧完成回调隐藏窗口的问题；三组并发回归通过。
+
+原始记录：[animation-restore-red.json](evidence/2026-11-14/animation-restore-red.json)、[animation-restore-green.json](evidence/2026-11-14/animation-restore-green.json)、[focus-red.txt](evidence/2026-11-14/focus-red.txt)、[focus-green.txt](evidence/2026-11-14/focus-green.txt)、[Chromium最终聚合检查](evidence/2026-11-14/chromium-verify.json)；执行环境、命令和证据边界见[证据索引](evidence/2026-11-14/README.md)与[验收台账](#us-108-本机读屏验收记录)。
+
+AC#6 仍缺真实VoiceOver逐条播报记录。已提供14步操作清单；2026-11-14检查时VoiceOver未运行，启动尝试没有形成实际播报证据。
+
+### 2026-11-15 人工验收延期
+
+用户明确要求「VoiceOver 跳过 未来再说」，本轮停止 AC#6 的真实读屏验收，V01～V14 未执行。故事保持 In Review，AC#6 保持未验收；该决定不豁免验收标准，也不构成读屏通过的证据。后续按 [VOICEOVER.md](../apps/e2e/VOICEOVER.md) 重新记录环境、初始设置与逐条实际播报，见[延期记录](evidence/2026-11-15/voiceover-deferral.json)。

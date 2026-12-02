@@ -110,7 +110,6 @@ export const pwa = {
     const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
     result.installable = installabilityErrors.length === 0;
     assert.deepEqual(installabilityErrors, [], '浏览器判定 PWA 不可安装');
-    await cdp.detach();
     const config = JSON.parse(await readFile(join(distRoot, 'ngsw.json'), 'utf8'));
     const paths = await cachedPaths(page);
     const shell = config.assetGroups.find(group => group.name === 'desktop');
@@ -120,7 +119,7 @@ export const pwa = {
       paths.includes('/sqlite-wasm/wa-sqlite-async.wasm');
     const wallpapers = config.assetGroups.find(group => group.name === 'wallpapers');
     result.wallpapersLazy =
-      wallpapers.installMode === 'lazy' && wallpapers.updateMode === 'lazy' && wallpapers.urls.length === 13;
+      wallpapers.installMode === 'lazy' && wallpapers.updateMode === 'lazy' && wallpapers.urls.length === 14 && wallpapers.urls.includes('/wallpapers/tahoe-medium.webp');
     /* 壁纸按需缓存（D-24，2026-12-01 用户拍板：离线不是关键功能、不主动预加载）：在线走一遍真实 UI 的
        壁纸切换验证 webp 渲染，离线只验证已用过的当前壁纸还能显示（cache-first），不要求离线首开面板可用。 */
     await helpers.launch('System Settings');
@@ -137,10 +136,20 @@ export const pwa = {
         return (
           layer &&
           getComputedStyle(layer).opacity === '1' &&
-          getComputedStyle(layer).backgroundImage.includes(`/wallpapers/${key}.webp`)
+          getComputedStyle(layer).backgroundImage.includes(`/wallpapers/${key === 'tahoe' ? 'tahoe-medium' : key}.webp`)
         );
       }, key);
     }
+    const viewport = page.viewportSize();
+    await cdp.send('Emulation.setDeviceMetricsOverride', { ...viewport, deviceScaleFactor: 2, mobile: false });
+    await settings.locator('[data-wp="tahoe"]').click();
+    await page.waitForFunction(() => {
+      const layer = document.querySelector('#wall .photo.on[data-full][data-key="tahoe"]');
+      return layer && getComputedStyle(layer).backgroundImage.includes('/wallpapers/tahoe.webp');
+    });
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+    await cdp.detach();
+    await settings.locator('[data-wp="night"]').click();
     assert.equal(
       await choices.evaluateAll(async nodes => {
         const decoded = await Promise.all(

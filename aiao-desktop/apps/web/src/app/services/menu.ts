@@ -24,6 +24,7 @@ export interface MenuHeading {
 /** 帮助菜单顶部的搜索框。 */
 export interface MenuSearchField {
   readonly field: string;
+  readonly search: (query: string) => void;
 }
 
 /** 菜单条目；`'-'` 是分隔线。 */

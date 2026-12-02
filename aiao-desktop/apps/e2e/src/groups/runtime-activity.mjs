@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect as playwrightExpect } from 'playwright/test';
 
-import { pressUntil } from '../harness/a11y.mjs';
+import { brief, pressUntil } from '../harness/a11y.mjs';
 import { traced } from '../harness/host-calls.mjs';
 
 const expect = playwrightExpect.configure({ timeout: 15_000 });
@@ -16,12 +16,14 @@ export async function checkActivityAccessibility(session) {
   await expect(monitor.getByRole('table', { name: 'Running desktop windows' })).toBeVisible();
   const axe = await new AxeBuilder({ page }).include('.win[data-app="activity"]').analyze();
   const show = await pressUntil(page, focus => focus.name === 'Show Calculator');
-  expect(show.found).toBe(true);
+  expect(show.found, show.stops.map(brief).join(' → ')).toBe(true);
   await page.keyboard.press('Enter');
   await expect(helpers.win('calculator')).toHaveClass(/front/);
   await helpers.launch('Activity Monitor');
+  await expect(monitor).toHaveClass(/front/);
+  await expect(monitor.getByRole('button', { name: 'Close Calculator', exact: true })).toBeVisible();
   const close = await pressUntil(page, focus => focus.name === 'Close Calculator');
-  expect(close.found).toBe(true);
+  expect(close.found, close.stops.map(brief).join(' → ')).toBe(true);
   await page.keyboard.press('Enter');
   /* 结束确认（macOS 语义）：确认后才关窗口。 */
   await page.locator('[data-aclose-confirm]').click();

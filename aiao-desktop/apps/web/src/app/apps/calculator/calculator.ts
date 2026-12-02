@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useCalculatorI18n } from '../../i18n/calculator-catalog';
 import { Component, computed, inject, signal } from '@angular/core';
 
 import { DesktopMenus } from '../../services/desktop-menus';
@@ -83,6 +83,8 @@ const KEYBOARD: Readonly<Record<string, CalcKey>> = {
             [class.w2]="button.wide"
             (click)="press(button.key)"
             (pointerdown)="pressed.set(button.key)"
+            tabindex="0"
+            type="button"
           >
             {{ button.key === 'ac' ? clearLabel() : button.label }}
           </button>
@@ -97,7 +99,7 @@ export class CalculatorApp {
   private readonly toast = inject(Toast);
   private readonly state = signal(CALC_RESET);
 
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useCalculatorI18n();
   protected readonly buttons = BUTTONS;
   protected readonly pressed = signal<CalcKey | null>(null);
 
@@ -148,6 +150,7 @@ export class CalculatorApp {
   protected keyboard(event: KeyboardEvent): void {
     if (this.wm.front() !== this.win) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) return;
     const key: CalcKey | undefined = /^[0-9]$/.test(event.key) ? (`n${event.key}` as CalcKey) : KEYBOARD[event.key];
     if (!key) return;
     event.preventDefault();

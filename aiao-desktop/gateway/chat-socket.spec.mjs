@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { on, once } from 'node:events';
+import { test } from 'node:test';
+import WebSocket from 'ws';
+import { modelGateway, questionReply, textReply } from './test-support/model-fixture.mjs';
+
+const origin = 'http://127.0.0.1:4411';
+
+async function open(t, gateway, source = origin, route = '/chat') {
+  const socket = new WebSocket(gateway.url.replace(/^http/u, 'ws') + route, { origin: source });
+  t.after(() => socket.terminate());
+  await once(socket, 'open', { signal: AbortSignal.timeout(3000) });
+  const rows = on(socket, 'message', { signal: AbortSignal.timeout(25_000) });
+  t.after(() => rows.return());
+  return {
+    socket,
+    send: frame => socket.send(JSON.stringify(frame)),
+    read: async () => JSON.parse((await rows.next()).value[0])
+  };
+}
+
+async function pair(gateway) {
+  const response = await fetch(gateway.url + '/pair', {
+    method: 'POST',
+    headers: { origin, Authorization: `Bearer ${gateway.issue()}` }
+  });
+  assert.equal(response.status, 200);
+  return (await response.json()).token;
+}
+
+async function accept(t, gateway) {
+  const client = await open(t, gateway);
+  client.send({ kind: 'auth', token: await pair(gateway) });
+  assert.deepEqual(await client.read(), { kind: 'ready' });
+  return client;
+}
+
+test('unapproved origins, URL credentials and unauthenticated commands never reach the engine', async t => {
+  const { gateway, requests } = await modelGateway(t, origin, textReply);
+  await assert.rejects(open(t, gateway, 'null'), /403/u);
+  await assert.rejects(open(t, gateway, origin, '/chat?token=invalid'), /403/u);
+  for (const frame of [
+    { kind: 'prompt', text: 'no' },
+    { kind: 'auth', token: 'invalid' }
+  ]) {
+    const client = await open(t, gateway);
+    const closed = once(client.socket, 'close');
+    client.send(frame);
+    assert.equal((await closed)[0], 1008);
+  }
+  assert.equal(requests.length, 0);
+});
+
+test('会话到期自动关闭已配对的 WebSocket，旧令牌不能重连或读取会话', async t => {
+  const start = Date.now();
+  let now = start;
+  t.mock.method(Date, 'now', () => now);
+  const { gateway, requests } = await modelGateway(t, origin, textReply);
+  const token = await pair(gateway);
+  now = start + 3_600_000 - 100;
+  const client = await open(t, gateway);
+  const expired = once(client.socket, 'close', { signal: AbortSignal.timeout(5000) });
+  client.send({ kind: 'auth', token });
+  assert.deepEqual(await client.read(), { kind: 'ready' });
+  now += 100;
+  assert.equal((await expired)[0], 1008);
+  const stale = await open(t, gateway);
+  const rejected = once(stale.socket, 'close');
+  stale.send({ kind: 'auth', token });
+  assert.equal((await rejected)[0], 1008);
+  const probe = await fetch(gateway.url + '/session', { headers: { origin, Authorization: `Bearer ${token}` } });
+  assert.equal(probe.status, 401);
+  assert.equal(requests.length, 0);
+});
+
+test('paired client exchanges a question and receives one ordered SDK result over the socket', async t => {
+  const { gateway, requests } = await modelGateway(t, origin, (body, res) => {
+    if (body.messages.some(m => Array.isArray(m.content) && m.content.some(c => c.type === 'tool_result')))
+      return textReply(body, res);
+    questionReply(body, res);
+  });
+  const client = await accept(t, gateway);
+  client.send({ kind: 'prompt', text: 'Ask about the theme.' });
+  const started = await client.read();
+  assert.equal(started.kind, 'started');
+  let text = '';
+  let answered = false;
+  for (;;) {
+    const event = await client.read();
+    assert.equal(event.turnId, started.turnId);
+    if (event.kind === 'question') {
+      assert.equal(event.questions[0].question, 'Which theme?');
+      client.send({
+        kind: 'answer',
+        turnId: event.turnId,
+        questionId: event.questionId,
+        answers: { 'Which theme?': 'Dark' }
+      });
+      answered = true;
+    }
+    if (event.kind === 'text') text += event.text;
+    if (event.kind === 'complete') break;
+    assert.notEqual(event.kind, 'failed');
+  }
+  assert.equal(answered, true);
+  assert.equal(text, '桌面');
+  assert.match(JSON.stringify(requests.at(-1).messages), /Dark/u);
+});
+
+test('revoking a paired client cuts off an active SDK stream at the model endpoint', async t => {
+  const closedAtModel = Promise.withResolvers();
+  const { gateway } = await modelGateway(t, origin, (body, res) => {
+    res.on('close', () => closedAtModel.resolve());
+    textReply(body, res, false);
+  });
+  const client = await accept(t, gateway);
+  client.send({ kind: 'prompt', text: 'Keep streaming' });
+  assert.equal((await client.read()).kind, 'started');
+  assert.equal((await client.read()).kind, 'text');
+  const closed = once(client.socket, 'close', { signal: AbortSignal.timeout(3000) });
+  gateway.revoke();
+  assert.equal((await closed)[0], 1008);
+  await closedAtModel.promise;
+  const next = await accept(t, gateway);
+  next.send({ kind: 'sessions' });
+  const { rows: [session] } = await next.read();
+  next.send({ kind: 'messages', id: session.id });
+  const { rows } = await next.read();
+  assert.equal(rows.at(-1).interrupted, true);
+  assert.equal(rows.at(-1).outcome, undefined);
+});
+
+test('control frames are scoped to the active turn and prompt; bad frames never grant permissions', async t => {
+  const { gateway, requests } = await modelGateway(t, origin, (body, res) => {
+    if (body.messages.some(m => Array.isArray(m.content) && m.content.some(c => c.type === 'tool_result')))
+      return textReply(body, res);
+    questionReply(body, res);
+  });
+  const client = await accept(t, gateway);
+  async function reject(frame, reason) {
+    client.send(frame);
+    assert.deepEqual(await client.read(), { kind: 'error', reason });
+  }
+  await reject({ kind: 'prompt', text: ' ' }, 'invalid_prompt');
+  await reject({ kind: 'cancel', turnId: 'old' }, 'unknown_turn');
+  client.send({ kind: 'prompt', text: 'Ask about my theme' });
+  const { turnId } = await client.read();
+  let q;
+  do {
+    q = await client.read();
+  } while (q.kind !== 'question');
+  await reject({ kind: 'prompt', text: 'duplicate' }, 'turn_active');
+  await reject({ kind: 'answer', turnId, questionId: 'old', answers: null }, 'unknown_question');
+  await reject({ kind: 'answer', turnId, questionId: q.questionId, answers: 'invalid' }, 'invalid_answers');
+  client.send({ kind: 'answer', turnId, questionId: q.questionId, answers: null });
+  let final;
+  do {
+    final = await client.read();
+  } while (final.kind !== 'complete');
+  const result = requests
+    .at(-1)
+    .messages.flatMap(m => m.content)
+    .find(b => b.type === 'tool_result');
+  assert.equal(result.is_error, true);
+  const closed = once(client.socket, 'close');
+  client.socket.send('not json');
+  assert.equal((await closed)[0], 1008);
+});

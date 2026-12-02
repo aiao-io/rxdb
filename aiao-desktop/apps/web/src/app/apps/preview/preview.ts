@@ -16,7 +16,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 
 import { diskKindLabel } from '../../shared/disk-kind-label';
 
-import { extensionOf, fileKind } from '../../disk/disk-kinds';
+import { extensionOf, fileKind, mimeTypeOf } from '../../disk/disk-kinds';
 import { ContentActions } from '../../services/content-actions';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
@@ -36,12 +36,12 @@ import { PdfLayerSpan, PdfSearchResult, findPageHits, layerSpans, markMatches, s
 /** pdf.js 的 worker 由构建配置随应用发布（`pdfjs/pdf.worker.min.mjs`）。 */
 GlobalWorkerOptions.workerSrc = new URL('pdfjs/pdf.worker.min.mjs', document.baseURI).href;
 
-/** 预览窗口里显示什么：读取中、按页渲染的 PDF、图片、视频占位，或打不开的原因。 */
+/** 预览窗口里显示什么：读取中、按页渲染的 PDF、图片、本地视频，或打不开的原因。 */
 type PreviewView =
   | { readonly kind: 'loading' }
   | { readonly kind: 'pdf' }
   | { readonly kind: 'image'; readonly url: string }
-  | { readonly kind: 'video' }
+  | { readonly kind: 'video'; readonly url: string }
   | { readonly kind: 'failed'; readonly reason: string };
 
 const IMAGE_TYPES: Readonly<Record<string, string>> = {
@@ -57,7 +57,7 @@ const MAX_SCALE = 2.5;
 /** 缩略图宽度（CSS 像素）。 */
 const THUMB_WIDTH = 72;
 
-/** 预览：PDF 按页渲染（D-28），图片直接显示，影片是占位；支持缩放、旋转、缩略图、键盘翻页与 PDF 文本查找。 */
+/** 预览：PDF 按页渲染（D-28），图片直接显示，影片交给浏览器解码；支持缩放、旋转、缩略图、键盘翻页与 PDF 文本查找。 */
 @Component({
   selector: 'app-preview',
   imports: [Icon, TrafficLights],
@@ -81,6 +81,8 @@ export class PreviewApp {
   private readonly pdfBox = viewChild<ElementRef<HTMLElement>>('pdfBox');
   private readonly pageInput = viewChild<ElementRef<HTMLInputElement>>('pageInput');
   private readonly thumbs = viewChildren<ElementRef<HTMLCanvasElement>>('thumb');
+  private readonly movie = viewChild<ElementRef<HTMLVideoElement>>('movie');
+  private videoUrl: string | null = null;
   private opened: OpenedPdf | null = null;
   private renderTask: RenderTask | null = null;
   private renderToken = 0;
@@ -109,6 +111,7 @@ export class PreviewApp {
     return (typeof file === 'string' ? file : file?.name) || this.i18n.t('apps.preview.untitled');
   })();
   protected readonly view = signal<PreviewView>({ kind: 'loading' });
+  protected readonly frameSize = signal('');
   protected readonly finding = signal(false);
   protected readonly page = signal(1);
   protected readonly pageCount = signal(0);
@@ -163,14 +166,14 @@ export class PreviewApp {
         })
       )
     );
-    this.win.beforeClose.subscribe(() => {
+    const close = (): void => {
+      if (this.closed) return;
       this.closed = true;
+      this.releaseVideo();
       void this.opened?.destroy();
-    });
-    destroyRef.onDestroy(() => {
-      this.closed = true;
-      void this.opened?.destroy();
-    });
+    };
+    this.win.beforeClose.subscribe(close);
+    destroyRef.onDestroy(close);
     afterRenderEffect(() => {
       if (this.view().kind !== 'pdf') return;
       this.page();
@@ -308,6 +311,11 @@ export class PreviewApp {
   }
 
   /** 解码不了的图片（例如占位的 HEIC）改为说明打不开。 */
+  protected videoFailed(): void {
+    this.releaseVideo();
+    this.view.set({ kind: 'failed', reason: this.i18n.t('error.preview.videoDecode') });
+  }
+
   protected imageFailed(): void {
     this.view.set({ kind: 'failed', reason: this.i18n.t('error.preview.imageDecode') });
   }
@@ -353,10 +361,6 @@ export class PreviewApp {
   /** 图片显示文件本身（由 storage 插件读出的字节）；PDF 交给 pdf.js；读不了的说明原因。 */
   private async load(): Promise<void> {
     const extension = extensionOf(this.name);
-    if (extension === 'mp4' || extension === 'mov') {
-      this.view.set({ kind: 'video' });
-      return;
-    }
     const path = this.win.options.node?.path;
     if (!path) {
       this.view.set({ kind: 'failed', reason: this.i18n.t('error.preview.notOnHd') });
@@ -364,6 +368,7 @@ export class PreviewApp {
     }
     try {
       const bytes = await this.fs.read(path);
+      if (this.closed) return;
       if (extension === 'pdf') await this.loadPdf(bytes);
       else this.view.set(this.describe(extension, bytes));
     } catch (error) {
@@ -490,7 +495,19 @@ export class PreviewApp {
     }
   }
 
+  private releaseVideo(): void {
+    if (!this.videoUrl) return;
+    this.movie()?.nativeElement.pause();
+    URL.revokeObjectURL(this.videoUrl);
+    this.videoUrl = null;
+  }
+
   private describe(extension: string, bytes: Uint8Array): PreviewView {
+    const mime = mimeTypeOf(this.name);
+    if (mime.startsWith('video/')) {
+      this.videoUrl = URL.createObjectURL(new Blob([bytes.slice()], { type: mime }));
+      return { kind: 'video', url: this.videoUrl };
+    }
     const type = IMAGE_TYPES[extension];
     if (type) return { kind: 'image', url: imageDataUrl(bytes, type) };
     return {

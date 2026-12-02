@@ -10,9 +10,11 @@ Aiao Desktop 使用 `ADESK-US-*` / `ADESK-EPIC-*` 编号，在本目录独立统
 
 产品根保留 `aiao-desktop` 这个 Nx 项目名，承载需求门禁、安全门禁与聚合验证 `verify`；子项目名加后缀（`aiao-desktop-web`、`aiao-desktop-e2e`）。e2e 只通过 web 的构建产物验证行为，不 import web 的源码。眼下没有跨应用共用的代码，不建产品私有包；出现真实的共用需要时，按治理办法建 `@aiao-desktop/*` 私有包。
 
+US-213 的阶段 A 驱动原型位于 `gateway/`，归产品根 Nx 目标验收；产品根的私有 manifest 声明 Node 专用依赖。它与浏览器运行时独立，不变更既有 web、e2e 的依赖方向。
+
 ## D-03：只有前端，不带任何密钥
 
-产品没有服务端、账号，也不调用需要授权的第三方接口，前端产物里不能出现任何密钥。`aiao-desktop:audit-secrets` 扫描 web 的构建产物，命中密钥形状即失败，只报文件与类型，不回显取值。以后要接入需要密钥的服务，先立故事加服务端应用，密钥只放服务端。
+已交付的浏览器版没有服务端、账号，也不调用需要授权的第三方接口，前端产物里不能出现任何密钥。`aiao-desktop:audit-secrets` 扫描 web 的构建产物，命中密钥形状即失败，只报文件与类型，不回显取值。以后要接入需要密钥的服务，先立故事加服务端应用，密钥只放服务端。
 
 ## D-04：外网内容可缺失
 
@@ -302,10 +304,16 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 
 ## D-30：远程编码客户端的目标形态
 
-状态：已接受，尚未实现（[ADESK-US-213](stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md)）。2026-12-01 立项，四项由用户拍板（各选项与依据见[可行性研究](plans/remote-coding-client-feasibility.md)「开放决策点」）：
+状态：已接受，尚未实现（[ADESK-US-210](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)、[ADESK-US-213](stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md)、[ADESK-US-215](stories/application/ADESK-US-215-remote-terminal.md)）。2026-12-01 用户拍板：先做 US-213 阶段 A；US-214 v1 采用网关协议，不用 RxDB 变更日志复制，且仅远程到本地；US-210 收窄为远程目标登记与连接底座。其余已接受选项与依据见[可行性研究](plans/remote-coding-client-feasibility.md)「开放决策点」：
 
 - 客户端形态：登记为桌面内置应用（builtin 组件），从 Dock 与启动台打开；agent 网关是独立可部署产物（远程目标上跑的 Node 进程），客户端本体不写死桌面耦合，后续可提取为独立 B/S 产品。
-- 内容载荷与清理语义：overlay 只同步元数据，文件字节走外置载荷通道按需传输（p2p files 式 manifest + 字节区间拉取）。本 fork 变更日志 append-only、无 purge/compaction，「git 提交后清理 overlay 数据」要求内容不进日志。
-- 同步方向：双向。本地编辑经 overlay 回写远程工作树，基线 CAS 与冲突裁决按 [ADESK-US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md) 的 AC 验收。
+- overlay 协议与存储：US-214 v1 由远程网关通过应用层协议发送快照、带版本号的增量与回执；桌面以本地 RxDB 实体持久化，不把远端网关当作 RxDB replication backend。RxDB 网关远端角色另随平台 US-712 阶段 B 立项。文件字节不进入变更日志，按需走外置载荷通道（manifest + 字节区间拉取），以支持提交后清理。
+- 同步方向：US-214 v1 只回显远程未提交变更到本地，提供冲突提示与裁决；本地变更回写远程工作树不在 v1，列为候选阶段，另行评审后才可实施。
 - 引擎范围：一期只接 Claude Code（Agent SDK 驱动）；事件信封按引擎无关的超集 schema 设计，Codex 二期经 app-server 接入（[ADESK-US-213](stories/application/ADESK-US-213-remote-coding-client.md) 候选阶段 C）。
-- 注入落点与存储域边界：overlay 回显通道是对 [D-25](#d-25aiao-code-显式文件复制与嵌入边界)「显式复制、两个独立存储域」的扩展——v1 仅限 workbench 自有 OPFS git 项目与嵌入桌面的工作区绑定会话；工作区绑定会话的注入写入桌面侧仓库工作树（出现在 GitHub 工作台 SCM 与 git 面板、可被本地暂存与提交）；桌面文件夹绑定会话不接收注入（除非用户显式确认）；github: 虚拟仓库会话不支持。注入落点与资格以 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的落点 AC 为准。
+- 注入落点与存储域边界（Q5 待确认，以下为待评审设计，不能作为授权写入 Finder 的依据）：overlay 回显通道是对 [D-25](#d-25aiao-code-显式文件复制与嵌入边界)「显式复制、两个独立存储域」的扩展——v1 仅限 workbench 自有 OPFS git 项目与嵌入桌面的工作区绑定会话；工作区绑定会话的注入写入桌面侧仓库工作树（出现在 GitHub 工作台 SCM 与 git 面板、可被本地暂存与提交）；桌面文件夹绑定会话不接收注入（除非用户显式确认）；github: 虚拟仓库会话不支持。注入落点与资格以 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的落点 AC 为准。
+
+## D-31：远程网关的授权边界
+
+阶段 A 的编码网关只监听回环地址。每条连接都要核对精确的桌面来源与目标身份；来源校验不能代替用户配对。一次性配对码短期有效，换取的会话可以过期、撤销，不能出现在 URL、日志或桌面备份里。断线重连重新检查授权，未配对或已撤销时不得执行任何操作。
+
+连接成功不等于获得文件或命令权限。引擎运行在用户授权的隔离工作区中；没有可验证的 OS 隔离时不开放 shell。桌面不接收或中转 Claude.ai 登录凭据。阶段 B 的真实远程连接需额外验证传输加密、目标身份与权限撤销，不沿用本机 HTTP 的信任条件。

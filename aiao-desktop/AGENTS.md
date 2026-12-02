@@ -12,6 +12,8 @@
 | `apps/web` | `aiao-desktop-web` | `scope:aiao-desktop` `type:app` `layer:ui` `angular-app` | Angular 桌面（浏览器）                                               |
 | `apps/e2e` | `aiao-desktop-e2e` | `scope:aiao-desktop` `type:e2e`                          | 对 web 正式构建跑的 Chromium 冒烟                                    |
 
+`gateway/` 是 US-213 的 Node 侧开发入口，由产品根 `gateway-test` 和 `gateway-browser-test` 验证。操作者入口直接从交互终端运行，见[本机试用](gateway/README.md)。产品根私有 manifest 只为网关安装固定版本的 Agent SDK 与 WebSocket 服务端；web、e2e 和浏览器构建不得导入网关模块或打入 SDK 可执行文件。
+
 ## 依赖方向
 
 ```text

@@ -711,16 +711,6 @@ export const dock = {
        放大收敛后峰值必须在指针正下方、tooltip 显示 Maps。 */
     await page.mouse.move(720, 120);
     await page.waitForTimeout(650);
-    /* 防御性开放大（默认开，但偏好可能被写关）：右键玻璃读菜单标签，关着就点开，开着按 Esc 关掉菜单。 */
-    await page.click('#dock', { button: 'right', position: { x: 3, y: 30 } });
-    await page.locator('#layer-menu .pop .mi').first().waitFor();
-    const magItems = await page
-      .locator('#layer-menu .pop .mi')
-      .evaluateAll(nodes => nodes.map(node => ({ act: node.dataset.act, label: node.textContent.trim() })));
-    const magOn = magItems.some(item => item.act === 'mag' && item.label.endsWith('Off'));
-    if (magOn) await page.keyboard.press('Escape');
-    else await page.locator('#layer-menu .pop .mi[data-act="mag"]').click();
-    await page.waitForTimeout(300);
     const magShape = await dockPage.geometry();
     const target = dockPage.at(magShape, 'maps');
     await page.mouse.move(target.x, target.y);

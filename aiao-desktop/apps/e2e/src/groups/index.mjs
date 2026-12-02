@@ -8,12 +8,17 @@ import { approvedCatalog } from './approved-catalog.mjs';
 import { apps } from './apps.mjs';
 import { backupStorage } from './backup-storage.mjs';
 import { browserSessionRestore } from './browser-session-restore.mjs';
+import { calculatorInput } from './calculator-input.mjs';
 import { calendarDrafts } from './calendar-drafts.mjs';
+import { worldClock } from './world-clock.mjs';
+import { clockAlarms } from './clock-alarms.mjs';
 import { contacts } from './contacts.mjs';
 import { contentActions } from './content-actions.mjs';
+import { desktopHelp } from './desktop-help.mjs';
 import { diskTerminal } from './disk-terminal.mjs';
 import { dock } from './dock.mjs';
 import { documentWorkflow } from './document-workflow.mjs';
+import { safariStorage } from './safari-storage.mjs';
 import { externalContent } from './external-content.mjs';
 import { fileManagement } from './file-management.mjs';
 import { finderSidebarResize } from './finder-sidebar-resize.mjs';
@@ -29,16 +34,21 @@ import { imageThumbnails } from './image-thumbnails.mjs';
 import { integratedApp } from './integrated-app.mjs';
 import { language } from './language.mjs';
 import { lazyLoading } from './lazy-loading.mjs';
+import { localFaceTime } from './local-facetime.mjs';
 import { localMail } from './local-mail.mjs';
 import { localMessages } from './local-messages.mjs';
+import { mediaShelves } from './media-shelves.mjs';
 import { multiTabStartup } from './multi-tab-startup.mjs';
 import { multiTab } from './multi-tab.mjs';
+import { musicPlayback } from './music-playback.mjs';
 import { narrowScreen } from './narrow-screen.mjs';
 import { noteDrafts } from './note-drafts.mjs';
 import { notesActions } from './notes-actions.mjs';
 import { notesFolders } from './notes-folders.mjs';
 import { offlineResources } from './offline-resources.mjs';
 import { persistence } from './persistence.mjs';
+import { photoWrites } from './photo-writes.mjs';
+import { previewVideo } from './preview-video.mjs';
 import { pwa } from './pwa.mjs';
 import { reminderDrafts } from './reminder-drafts.mjs';
 import { reminderFilters } from './reminder-filters.mjs';
@@ -54,6 +64,7 @@ import { transparentWindow } from './transparent-window.mjs';
 import { upgradeLegacy } from './upgrade-legacy.mjs';
 import { upgradePrevious } from './upgrade-previous.mjs';
 import { upgradeProtection } from './upgrade-protection.mjs';
+import { voiceRecording } from './voice-recording.mjs';
 import { windowLayout } from './window-layout.mjs';
 
 /**
@@ -106,6 +117,17 @@ export const GROUPS = [
   { ...applicationsProtection, weight: 50 },
   { ...applicationsUpgrade, weight: 50 },
   { ...externalContent, weight: 8 },
+  { ...safariStorage, weight: 8 },
+  { ...desktopHelp, weight: 8 },
+  { ...photoWrites, weight: 12 },
+  { ...previewVideo, weight: 8 },
+  { ...calculatorInput, weight: 8 },
+  { ...worldClock, weight: 12 },
+  { ...clockAlarms, weight: 10 },
+  { ...musicPlayback, weight: 12 },
+  { ...mediaShelves, weight: 12 },
+  { ...voiceRecording, weight: 12 },
+  { ...localFaceTime, weight: 8 },
   { ...lazyLoading, weight: 25 },
   { ...appLifecycle, weight: 30 },
   { ...hostCapabilities, weight: 45 },

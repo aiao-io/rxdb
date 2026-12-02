@@ -1,6 +1,6 @@
 import type { DesktopAppManifest, DesktopAppManifests } from '../services/desktop-apps';
 import { runtimeOf } from '../services/desktop-apps';
-import { DiskPath, isWithin, samePath } from './disk-path';
+import { DiskPath, foldName, isWithin, samePath } from './disk-path';
 import { DiskEntry, DiskError, DiskStore } from './disk-store';
 import { ParsedBundleInfo, infoPlist, parseInfoPlist } from './formats/plist';
 
@@ -150,7 +150,7 @@ export function planProjection(
   entries: readonly DiskEntry[],
   facts: readonly BundleFacts[]
 ): ProjectionPlan {
-  const names = new Set(entries.map(entry => entry.name));
+  const names = new Set(entries.map(entry => foldName(entry.name)));
   const owned = claimBundles(manifests, facts);
   const ownedByApp = new Map(owned.map(bundle => [bundle.appId, bundle]));
   const ops: ProjectionOp[] = [];
@@ -162,10 +162,12 @@ export function planProjection(
 
   for (const app of wanted) {
     const dir = bundleDirName(app);
+    const key = foldName(dir);
     const existing = ownedByApp.get(app.id);
     if (!existing) {
-      if (names.has(dir)) conflicts.push({ appId: app.id, dir, reason: 'occupied' });
+      if (names.has(key)) conflicts.push({ appId: app.id, dir, reason: 'occupied' });
       else {
+        names.add(key);
         ops.push({ op: 'create', appId: app.id, dir });
         result.set(dir, app.id);
       }
@@ -173,13 +175,13 @@ export function planProjection(
     }
     let current = existing.dir;
     if (existing.dir !== dir) {
-      if (names.has(dir)) conflicts.push({ appId: app.id, dir, reason: 'rename-blocked' });
+      if (key !== foldName(existing.dir) && names.has(key)) conflicts.push({ appId: app.id, dir, reason: 'rename-blocked' });
       else {
         ops.push({ op: 'rename', appId: app.id, from: existing.dir, to: dir });
         result.delete(existing.dir);
         result.set(dir, app.id);
-        names.delete(existing.dir);
-        names.add(dir);
+        names.delete(foldName(existing.dir));
+        names.add(key);
         current = dir;
       }
     }
@@ -266,7 +268,16 @@ export async function reconcileApplications(
 ): Promise<ProjectionReport> {
   const { entries, facts } = await readApplications(store);
   const plan = planProjection(manifests, entries, facts);
-  for (const op of plan.ops) await applyOp(store, manifests, op);
+  if (entries.length) {
+    for (const op of plan.ops) await applyOp(store, manifests, op);
+  } else {
+    for (let start = 0; start < plan.ops.length; start += 4) {
+      const batch = plan.ops.slice(start, start + 4);
+      const writes = await Promise.allSettled(batch.map(op => applyOp(store, manifests, op)));
+      const failed = writes.find(write => write.status === 'rejected');
+      if (failed) throw failed.reason;
+    }
+  }
   return { ...plan, changed: plan.ops.length > 0 };
 }
 

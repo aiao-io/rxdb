@@ -316,6 +316,21 @@ export class GithubWorkspace {
     });
   }
 
+  /** 在同一工作区锁内读取检出分支的提交，只使用已登记的本地 Git 对象。 */
+  overlayHead(id: string, identity: { origin: string; branch: string }) {
+    return this.lock(id, async () => {
+      const record = await this.registered(id);
+      const url = await this.git.origin(id);
+      const address = url && parseGithubRemote(url);
+      if (!address || `https://github.com/${address.owner.toLowerCase()}/${address.repo.toLowerCase()}` !== identity.origin) return null;
+      const status = await this.git.status(id);
+      if (!status.head || status.branch !== identity.branch) return null;
+      const snapshot = await this.git.committed(id);
+      const base = branchBaseOf(record, status.branch);
+      return { files: snapshot.files, head: status.head, upstream: base?.localHead === status.head ? base.head : null };
+    });
+  }
+
   async configureRemote(id: string, url: string | null, expectedOrigin?: string | null) {
     return this.lock(id, async () => {
       const record = await this.registered(id);

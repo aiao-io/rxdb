@@ -3,10 +3,7 @@ import { Entity, EntityBase, EntityType, PropertyType } from '@aiao/rxdb';
 // 字段一律用 `declare`：读写由 RxDB 的实体代理接管，写成 `name!: string` 在 `useDefineForClassFields` 下会
 // 真的定义一个值为 `undefined` 的自有属性，把代理的取值器盖掉。
 
-/**
- * 一条语音备忘录的元数据。应用还没有录音功能，也就没有音频内容，所以只存标题、时间和时长；
- * 波形与播放进度是界面上现算的运行时状态，不进库。
- */
+/** 仅保留旧版样例元数据。真实录音是桌面 Music 目录里的音频文件。 */
 @Entity({
   name: 'VoiceMemo',
   tableName: 'voice_memo',

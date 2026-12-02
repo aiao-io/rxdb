@@ -15,7 +15,7 @@ tags: [aiao-vscode, remote, sync, workbench, orbit]
 **我想要** 远程 Claude Code 改动的代码实时出现在我的文件树与编辑器里，与我的未保存内容互不破坏
 **以便** 我直接在编辑器里看到并继续远程的修改，不用手动刷新或重新导入。
 
-与桌面侧 [ADESK-US-214](../../../../aiao-desktop/requirements/stories/application/ADESK-US-214-working-tree-overlay-sync.md)（工作区未提交变更的 RxDB 同步与提交清理）配套实施：本故事承接 Aiao Code 一侧的变更注入与编辑边界，同步与清理语义以上述故事为准；两故事与 214 阶段 C 同一交付批次联合关闭（本故事用假 overlay 通道独立验收，真实端到端证据只在 214 的 AC#9）。可行性研究见桌面产品的 [远程编码客户端可行性研究](../../../../aiao-desktop/requirements/plans/remote-coding-client-feasibility.md)。
+与桌面侧 [ADESK-US-214](../../../../aiao-desktop/requirements/stories/application/ADESK-US-214-working-tree-overlay-sync.md)（工作区未提交变更回显与提交清理）配套实施：本故事承接 Aiao Code 一侧的变更注入与编辑边界，同步与清理语义以上述故事为准；两故事与 214 阶段 C 同一交付批次联合关闭（本故事用假 overlay 通道独立验收，真实端到端证据只在 214 的 AC#9）。可行性研究见桌面产品的 [远程编码客户端可行性研究](../../../../aiao-desktop/requirements/plans/remote-coding-client-feasibility.md)。
 
 ## 范围
 
@@ -25,6 +25,8 @@ tags: [aiao-vscode, remote, sync, workbench, orbit]
 - **推送通道**：第一期冻结协议形态「仓库 + 路径 + 版本 + 全内容」（增量 diff 保光标/撤销为二期）。首选通道复用工作台既有的远程宿主页模式（`runtime-host-frame.ts` 的 iframe + MessagePort 握手，Vivari/Nodepod 同款）：网关侧提供宿主页，工作台持 MessagePort 收 `change` 事件、按路径拉取内容；连接建立时先按「仓库 + 路径 + 版本」拉当前 overlay 全量（批量注入）再注册 watch，重载与切项目后的重放责任由工作台重连触发。被桌面嵌入时经 Orbit 握手把远程目标连接信息传给工作台；Orbit 现有 `workspace` 通道是纯请求/响应（60s 时限 + 全文件 base64）且无 overlay 操作与宿主推送，兜底通道待立项（新增 Orbit overlay 通道或宿主 → 工作台推送，归属与 D-18 能力清单变更、D-11 向后兼容评估一并立项）。
 - **编辑边界**：外部变更与本地未保存草稿同路径时按冲突模式裁决。`applyExternalFiles` 增加冲突模式参数：既有三路（桌面文件导入、终端回写、Markdown 写回）保持 `merge` 语义（缓冲保留、已保存快照接受外部内容，[US-408](US-408-browser-terminal.md) 契约不变）；远程回显通道用新增的 `adjudicate` 模式（保存 / 丢弃 / 保留双方提示），不静默覆盖。正被编辑的文件外部变更只落已保存快照、编辑缓冲保留。外部刷新后编辑器全量更新会丢光标与撤销栈，作为已知限制记入实现注释，不在本期承诺。
 - **独立部署边界**：通道机制与部署形态无关，但 v1 仅在嵌入桌面（或显式配置网关源的部署）激活；直接访问不激活时行为与现状一致（变更只来自本地终端回写与导入）。
+
+v1 只接收远程变更；本地冲突裁决不向远程写文件。
 
 不在范围：双向合并编辑、光标与撤销历史在外部刷新后的保留（技术限制记入工作台实现注释，增量 diff 协议二期再议）、远程仓库的整体挂载与文件复制（复制走 [US-412](US-412-desktop-file-copy.md) 的显式路径，两个存储域保持独立）、github: 虚拟仓库会话的回显（见会话资格）。
 

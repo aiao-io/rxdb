@@ -56,6 +56,8 @@ AC#1～#5 ✅，AC#6 ⬜，符合「In Review 至少一条当前 AC 未 ✅」�
 | 108-2 | 低     | 11-14 验收后新增了交互面：US-129 列表 / 分栏虚拟滚动、US-212「显示简介」与 Open With 对话框、US-131 账户页、US-132 语言分区。自动 `a11y` 组随每次验证运行，AC#1～#5 仍有覆盖；但 V08 只走目录列表，虚拟滚动下读屏能否读到条目位置与总数没有对应步骤 | US-129、US-212 故事；`VOICEOVER.md` V08                                                                    | 恢复时补一行「列表视图 + 虚拟滚动」的播报检查（条目名称、第 N 项共 M 项）                |
 | 108-3 | 低     | 技术笔记仍把 tabindex 整改写成待办，约定已在 `aiao-desktop/AGENTS.md:41-42` 落地；正文「本轮验收（2026-11-14）」「本轮延期（2026-11-15）」两节是带日期的过程记录，按产品 CONVENTIONS 属于验收台账                                                   | 故事技术笔记与末两节                                                                                       | 下次改故事时把技术笔记改成现状，两节并入台账，故事只留证据入口                           |
 
+2026-12-02 复核：操作清单已指定 English，V08 已要求越过首屏记录条目位置与总数。故事技术笔记已对齐现行焦点约定，两段过程记录已移入[验收台账](../verification-report.md#us-108-本机读屏验收记录)。108-1～108-3 已处理，AC#6 仍按 2026-11-15 决定延期。
+
 ## 二、ADESK-EPIC-005 Tauri 安装版（US-010 / 011 / 012）
 
 仓库已有一条验收过的 Tauri 2 链路：`packages/rxdb-adapter-tauri`（rusqlite、每会话真事务、原生文件宿主）与 `apps/dev-rxdb-tauri`，平台故事 rxdb:US-210、US-505（Tauri 文件存储）、US-217（备份恢复）都已 Done，三个操作系统的发布二进制在 CI 上跑自检。但这条链路只服务演示应用，Aiao Desktop 要接入，下面这些前提都还没定。
@@ -96,6 +98,10 @@ AC#1～#5 ✅，AC#6 ⬜，符合「In Review 至少一条当前 AC 未 ✅」�
 | 012-4 | 低     | AC#1「查看并执行手动升级」含义不清：应用内「检查更新」需要 updater 插件与更新签名密钥，到官网下载新安装包则不需要                                                                                                                                                                                                                                        | US-012 AC#1                                                                                                                 | 明确首版形态；若是应用内检查，写清发布清单格式                                                                      |
 
 开工前要 spike 的未知项：WKWebView 下 COOP / COEP 能否得到 `crossOriginIsolated`；`<a download>` 真实落盘；WKWebView 自定义协议下的 Service Worker；WebKit 的 `credentialless`；Tauri IPC 在 Worker 里是否可用；.dmg / NSIS / MSI 的卸载与 WebView2 运行时安装行为。
+
+2026-12-02 前期实测使用 Playwright WebKit 持久配置。正式网页产物通过 16 项文档保存与恢复检查和 56 项 Finder 文件操作检查。安装版仍需验证系统 WKWebView、自定义协议、原生文件宿主和安装包升级行为。[原始检查结果](../evidence/2026-12-02/webkit-storage.txt)
+
+macOS 27.2.1 的系统 WKWebView 已通过独立探针实测。回环 HTTP 与 `tauri://localhost` 使用同一套 COOP 和 COEP 响应头，分别在两个宿主进程中写入和读回 IndexedDB、OPFS 及 Worker 同步文件。两个来源的 `crossOriginIsolated` 都为真。HTTP 的主线程和 Worker 均提供 `SharedArrayBuffer`，Service Worker 能注册并在重开后激活。自定义协议的两个执行环境均缺少 `SharedArrayBuffer`，注册 Service Worker 返回要求 HTTP 或 HTTPS 的 `TypeError`。运行命令为 `pnpm nx run aiao-desktop:probe-macos-webview`。正式 Tauri 宿主、原生文件桥接、安装和升级按对应 AC 另验。[逐进程原始结果](../evidence/2026-12-02/native-wk-storage.json)
 
 ## 三、ADESK-US-210 远程应用仿真与调度
 

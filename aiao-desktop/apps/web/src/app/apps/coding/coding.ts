@@ -1,0 +1,128 @@
+import { PlatformLocation } from '@angular/common';
+import { DesktopData } from '../../data/desktop-data';
+import { overlayDatabase, type OverlayRow } from './overlay-store';
+import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
+import { overlayChanges } from './overlay-protocol';
+import { useCodingI18n } from '../../i18n/coding-catalog';
+import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
+import { DesktopAppServices } from '../../services/desktop-app-services';
+import { GithubRepositoryStore } from '../../services/github-repository';
+import { RemoteTargets } from '../../services/remote-targets';
+import { TrafficLights } from '../../shared/traffic-lights';
+import { CodingSession } from './coding-session';
+
+@Component({
+  selector: 'app-remote-coding',
+  imports: [TrafficLights],
+  providers: [RemoteTargets],
+  templateUrl: './coding.html',
+  styleUrl: './coding.scss'
+})
+export class RemoteCodingApp {
+  private readonly base = inject(PlatformLocation).getBaseHrefFromDOM();
+  private readonly data = inject(DesktopData);
+  private store?: ReturnType<typeof overlayDatabase>;
+  private readonly result = signal<{ scope: string; cursor: string; rows: readonly (OverlayRow & { remoteMissing: boolean })[] } | null>(null);
+  private readonly choices = viewChild<ElementRef<HTMLFormElement>>('choices');
+  private readonly services = inject(DesktopAppServices);
+  private readonly repositories = computed(() => this.chat.canInspect() ? this.services.get(GithubRepositoryStore) : null);
+  protected readonly scope = computed(() => {
+    const repository = this.chat.repository();
+    return repository && this.matchingProjects().length ? JSON.stringify([this.chat.connectionId(), repository.origin, repository.branch]) : null;
+  });
+  protected readonly liveScope = signal<string | null>(null);
+  protected readonly previewLimit = OVERLAY_PREVIEW_BYTES;
+  protected readonly preview = signal<{ scope: string; version: string; text: string } | null>(null);
+  protected readonly syncing = signal(false);
+  protected readonly overlayError = signal(false);
+  protected readonly overlayRows = computed(() => this.result()?.scope === this.scope() ? this.result()?.rows ?? [] : []);
+  protected readonly registry = inject(RemoteTargets);
+  protected readonly selectedTarget = signal('');
+  protected readonly i18n = useCodingI18n();
+  protected readonly chat = inject(CodingSession);
+
+  protected readonly target = computed(() => this.registry.entries().find(target => target.id === this.chat.targetId()));
+  protected readonly codingTargets = computed(() => this.registry.entries().filter(target => target.capabilities.includes('coding')));
+
+  protected readonly matchingProjects = computed(() => {
+    const identity = this.chat.repository();
+    if (!identity) return [];
+    return this.repositories()?.records().filter(row => row.owner && row.repo && row.branch === identity.branch &&
+      `https://github.com/${row.owner.toLowerCase()}/${row.repo.toLowerCase()}` === identity.origin) ?? [];
+  });
+
+  constructor() {
+    effect(onCleanup => {
+      const scope = this.scope();
+      if (!scope || this.liveScope() !== scope) return;
+      const timer = setInterval(() => void this.refreshOverlay(), 250);
+      onCleanup(() => clearInterval(timer));
+    });
+    afterRenderEffect(() => this.choices()?.nativeElement.scrollIntoView({ block: 'nearest' }));
+    inject(DestroyRef).onDestroy(() => {
+      this.chat.disconnect();
+      void this.store?.close();
+    });
+  }
+
+  protected async openPreview(row: OverlayRow): Promise<void> {
+    const scope = this.scope();
+    if (!scope || this.syncing()) return;
+    this.preview.set(null);
+    this.syncing.set(true);
+    this.overlayError.set(false);
+    try {
+      const bytes = await readOverlayContent(row, (offset, length) => this.chat.readOverlay(row.path, row.version, offset, length));
+      if (this.scope() === scope) this.preview.set({ scope, version: row.version, text: new TextDecoder().decode(bytes) });
+    } catch {
+      this.overlayError.set(true);
+    } finally {
+      this.syncing.set(false);
+    }
+  }
+
+  protected async refreshOverlay(): Promise<void> {
+    const scope = this.scope();
+    const repository = this.chat.repository();
+    if (!scope || !repository || this.syncing()) return;
+    this.syncing.set(true);
+    this.overlayError.set(false);
+    try {
+      const cursor = this.result()?.scope === scope ? this.result()?.cursor : undefined;
+      const changes = overlayChanges(await this.chat.pullOverlay(cursor), repository);
+      if (this.scope() !== scope) return;
+      const store = this.store ??= overlayDatabase(this.base, this.data.locationGuard);
+      const key = JSON.stringify([this.chat.targetId(), repository.origin, repository.branch]);
+      const unchanged = !changes.full && !changes.rows.length && !changes.removed.length;
+      const rows = unchanged ? this.result()?.rows ?? [] : await store.apply(key, changes.full, changes.rows, changes.removed);
+      if (this.scope() !== scope) return;
+      this.result.set({ scope, cursor: changes.cursor, rows });
+      this.chat.confirmOverlay(changes.cursor);
+    } catch {
+      this.liveScope.set(null);
+      this.overlayError.set(true);
+    } finally {
+      this.syncing.set(false);
+    }
+  }
+
+  protected statusText(key: string): string {
+    return this.i18n.t(`apps.coding.${key}`);
+  }
+
+  protected connect(port: HTMLInputElement, code: HTMLInputElement): void {
+    const value = code.value;
+    code.value = '';
+    const id = this.selectedTarget();
+    if (id) void this.chat.connectTarget(this.registry, id, value);
+    else void this.chat.connect(port.value, value);
+  }
+
+  protected answer(form: HTMLFormElement): void {
+    const data = new FormData(form);
+    const answers = Object.fromEntries(
+      (this.chat.pending()?.questions ?? []).map((q, i) => [q.question, data.getAll(`q${i}`).join(', ')])
+    );
+    if (Object.values(answers).every(Boolean)) this.chat.answer(answers);
+  }
+}

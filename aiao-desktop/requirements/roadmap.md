@@ -2,15 +2,15 @@
 
 2026-11-14：本轮覆盖22个已立项故事。状态只见[状态总览](status-overview.md)，原始结果见[验收台账](verification-report.md)与[证据索引](evidence/2026-11-14/README.md)。未立项方向留在[后续方向](future-requirements.md)。
 
-## 当前顺序（2026-12-01）
+## 当前顺序（2026-12-02）
 
 [ADESK-US-132 界面多语言](stories/desktop/ADESK-US-132-desktop-i18n.md)与 [ADESK-US-212 文件简介与打开方式](stories/desktop/ADESK-US-212-file-info-and-open-with.md)已按 AC 关闭，结果见[状态总览](status-overview.md)与[验收台账](verification-report.md)。往后按下面的顺序推进，前一项不阻塞后一项的地方单独写明：
 
 1. **发布本次构建**：线上生产已是含 i18n 的构建（schema `2026112601`）；本次首屏体积收口（sqlite 适配器、Quick Look 与「显示简介」面板改为按需加载）尚未发布。发布按 [D-16](decisions.md#d-16发布到-cloudflare-pages一键发布命令) 的一键命令执行并做线上对账，需要用户放行。schema 未变，回滚目标的边界与 [US-106](stories/desktop/ADESK-US-106-database-upgrade-path.md) 的登记一致。
 2. **[US-108](stories/desktop/ADESK-US-108-accessibility.md) VoiceOver 实际播报**：只剩 AC#6 的人工验收（V01～V14），需要用户在真实 VoiceOver 下执行，按 2026-11-15 的指示延期。
-3. **A06 剩余内置应用流程**：按[逐应用台账](plans/2026-11-17-builtin-workflows.md)的 B03～B08 推进（媒体、书架、帮助与数据说明、其余搜索筛选），每项先立故事再验收；A07～A09 见[自动完成计划](plans/2026-11-17-autonomous-completion.md)。与第 4、5 项互不阻塞。
-4. **[ADESK-EPIC-005](epics/ADESK-EPIC-005.md) Tauri 安装版**：依赖顺序 US-010（安装与首次启动）→ US-011（本地工作区与显式迁移）→ US-012（升级、卸载与故障恢复）；开工前先定真实设备的验收口径。
-5. **[ADESK-EPIC-006](epics/ADESK-EPIC-006.md) 远程应用仿真与调度**：US-210 仍在 Backlog，是扩大使用范围的立项入口，排在 Tauri 之后评估。
+3. **A06 内置应用验收**已完成 B03～B07。B08 等待产品和全仓门禁，A07 继续缩短冷启动时间。[逐应用台账](plans/2026-11-17-builtin-workflows.md) · [自动完成计划](plans/2026-11-17-autonomous-completion.md)
+4. **[远程编码](epics/ADESK-EPIC-006.md)**：US-213 阶段 A 已完成。下一步在真实授权设备上验收 US-210 的连接和 US-213 的恢复及延迟。
+5. **[Tauri 安装版](epics/ADESK-EPIC-005.md)**：引擎矩阵、签名渠道和设备证据来源待定，再按 US-010 → US-011 → US-012 推进。
 
 首屏 initial 预算（1.3 MB 告警线）只剩约 2 KB 余量：之后往首屏加代码，要在同一个改动里挪出等量（做法见 US-132 技术笔记「首屏体积」），否则构建重新告警。
 
@@ -63,9 +63,9 @@
 
 ## 远程应用仿真与调度
 
-[ADESK-US-210 远程应用仿真与调度](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md) 已进入 Backlog，归入 [ADESK-EPIC-006](epics/ADESK-EPIC-006.md)。范围先覆盖远程目标和会话、操作与结果回传、Claude 工具、远程 Finder、远程网络应用、任务调度、断线恢复和权限审计。该故事是产品未来扩大使用范围的立项入口，当前浏览器版和 PWA 不提供远程执行能力。
+[ADESK-US-210 远程目标登记、能力声明与连接会话](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md) 已开始目标登记开发，归入 [ADESK-EPIC-006](epics/ADESK-EPIC-006.md)。US-210 只负责目标登记、能力与连接；Finder、网络应用和通用调度留待后续阶段。该故事是产品未来扩大使用范围的立项入口，当前浏览器版和 PWA 不提供远程执行能力。
 
-同一 Epic 下新立项 [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)（连接远程目标上的 agent 网关，聊天式界面与实时状态）、[ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)（git 同步之外的未提交 overlay 同步）与 [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)（Terminal 连接远程目标执行命令）。三者都先经阶段 A 在本机端到端验证，再接入远程目标；排序上 213 先于 214/215，214 的阶段 C 依赖 Aiao Code 侧 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的回显注入。低延迟按各故事的 AC 口径验收（客户端流式 P95 ≤ 200ms 本机、overlay 可见 P95 ≤ 1s 局域网、终端回显 P95 ≤ 300ms 局域网）。可行性研究见 [远程编码客户端可行性研究](plans/remote-coding-client-feasibility.md)。
+同一 Epic 下新立项 [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)（连接远程目标上的 agent 网关，聊天式界面与实时状态）、[ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)（git 同步之外的未提交 overlay 同步）与 [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)（Terminal 连接远程目标执行命令）。三者都先经阶段 A 在本机端到端验证，再接入远程目标；排序上 213 先于 214/215，214 的阶段 C 依赖 Aiao Code 侧 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的回显注入。低延迟按各故事的 AC 口径验收（客户端流式 P95 ≤ 200ms 本机、overlay 可见 P95 ≤ 1s 局域网、终端回显 P95 ≤ 300ms 局域网）。可行性研究见 [远程编码客户端可行性研究](plans/remote-coding-client-feasibility.md)。
 
 ## 扩大使用范围的条件
 

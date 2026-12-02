@@ -853,8 +853,7 @@ export const fileManagement = {
     const trashItemBox = await trashItem.boundingBox();
     /* 反向拖拽只把条目送回嵌套窗口本体（落点=当前文件夹），不触发弹簧：悬停在 body 的空角落，
        标题保持 nested 不变（若悬到文件夹条目上会导航，标题断言就会抓出来）。 */
-    const reverseBodyBox = await sourceFinder.locator('[data-body]').boundingBox();
-    if (!trashTitleBeforeReverseDrag || !trashItemBox || !reverseBodyBox)
+    if (!trashTitleBeforeReverseDrag || !trashItemBox)
       throw new Error('Reverse Finder drag targets are not measurable');
     await page.mouse.click(
       trashTitleBeforeReverseDrag.x + trashTitleBeforeReverseDrag.width / 2,
@@ -864,7 +863,13 @@ export const fileManagement = {
     await page.mouse.move(trashItemBox.x + trashItemBox.width / 2, trashItemBox.y + trashItemBox.height / 2);
     await page.mouse.down();
     await page.mouse.move(trashItemBox.x + 20, trashItemBox.y + 20, { steps: 4 });
-    await page.mouse.move(reverseBodyBox.x + 40, reverseBodyBox.y + reverseBodyBox.height - 40, { steps: 16 });
+    const reverseDrop = await sourceFinder.locator('[data-body]').evaluate(body => {
+      const box = body.getBoundingClientRect();
+      const left = Math.max(0, box.left);
+      const bottom = Math.min(innerHeight, box.bottom);
+      return { x: left + 40, y: bottom - 40 };
+    });
+    await page.mouse.move(reverseDrop.x, reverseDrop.y, { steps: 16 });
     await page.waitForTimeout(800);
     await expect(trashTitle).toHaveText('Trash');
     await expect(sourceFinder.locator('[data-title]')).toHaveText('nested');

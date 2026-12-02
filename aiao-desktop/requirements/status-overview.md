@@ -1,6 +1,6 @@
 # Aiao Desktop 状态总览
 
-2026-12-01 更新。状态真相源是故事 YAML；AC验收、依赖关闭与生产发布分别记录。当前51条Done、0条In Progress、1条In Review、7条Backlog。浏览器范围按[D-19](decisions.md#d-19只验收桌面-chrome)只验收桌面Chrome。ADESK-US-132 界面多语言与 ADESK-US-212 文件简介与打开方式已关闭；仍未关闭的是 US-108 的 VoiceOver 实际播报（按用户 2026-11-15 指示延期）与七条待开发故事。运行记录见[验收台账](verification-report.md)。
+2026-12-02 更新。状态真相源是故事 YAML；AC验收、依赖关闭与生产发布分别记录。当前51条Done、3条In Progress、1条In Review、4条Backlog。浏览器范围按[D-19](decisions.md#d-19只验收桌面-chrome)只验收桌面Chrome。ADESK-US-132 界面多语言与 ADESK-US-212 文件简介与打开方式已关闭；仍未关闭的是 US-108 的 VoiceOver 实际播报（按用户 2026-11-15 指示延期）、US-210 和 US-213 的远程连接验收、US-214 的工作树配对和四条待开发故事。运行记录见[验收台账](verification-report.md)。
 
 2026-11-16 新增 PWA 安装、离线桌面与版本更新的本地正式构建验收已完成（US-009），[证据](evidence/2026-11-16/pwa.md)与既有线上发布分开记录；本次没有生产发布。
 
@@ -9,34 +9,34 @@
 | 状态           | 数量 |
 | -------------- | ---- |
 | ✅ Done        | 51   |
-| 🚧 In Progress | 0    |
+| 🚧 In Progress | 3    |
 | 👀 In Review   | 1    |
-| 📝 Backlog     | 7    |
+| 📝 Backlog     | 4    |
 | 🚫 Blocked     | 0    |
 | **合计**       | 59   |
 
 ## 自动完成计划
 
-A01～A05 已完成并归档，包括 US-112、US-113 与 US-208；A06 已完成 US-114～US-127 的本地自动验收，剩余应用主要流程和 A07～A09 继续推进，见[计划](plans/2026-11-17-autonomous-completion.md)。
+A01～A05 已归档。A06 的内置应用流程、媒体和书架、搜索分享、帮助与数据范围说明均已通过定向验收。B08 等待产品 `verify` 和全仓 affected 通过后关闭 A06。[逐应用台账](plans/2026-11-17-builtin-workflows.md)
 
-US-119 Calendar、US-120 Contacts、US-122 Reminders、US-123 Notes 文件夹、US-124 Freeform、US-125 Stocks、US-126 Font Book 和 US-127 Settings 已完成，A06 台账仍保留媒体、书架、其他搜索筛选和主要操作等未核查应用流程。
+A07 已完成三框架回归和性能采样。冷启动 P95 为 8092 ms，目标为 3000 ms。A08 和 A09 继续跟踪全量验证与证据复核。[自动完成计划](plans/2026-11-17-autonomous-completion.md)
 
-## 进行中（0 条）
+## 进行中（3 条）
 
-暂无。
+- [ADESK-US-210 远程目标登记、能力声明与连接会话](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)：登记授权目标、能力声明与连接会话，供远程应用共用。
+- [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)已通过本机阶段 A。跨机连接和断线追赶继续验收。[阶段 A 回归](evidence/2026-12-02/coding-stage-a.txt)
+
+- [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)已验证工作树配对、实时增量刷新、本地 RxDB 持久化、内容校验和备份隔离。本机 30 次 P95 为 103 ms，后续为提交清理、局域网采样与编辑器注入。[配对实测](evidence/2026-12-02/overlay-pairing.txt)
 
 ## 待评审（1 条）
 
 - [ADESK-US-108 无障碍：读屏与纯键盘路径](stories/desktop/ADESK-US-108-accessibility.md)：VoiceOver V01～V14 实际播报验收按用户要求延期，AC#6 保持未验收。
 
-## 待开发（7 条）
+## 待开发（4 条）
 
 - [ADESK-US-010 Tauri 安装版与首次启动](stories/platform/ADESK-US-010-tauri-install-and-launch.md)：先建立 macOS / Windows 的独立安装和启动入口。
 - [ADESK-US-011 Tauri 本地工作区与显式迁移](stories/platform/ADESK-US-011-tauri-local-workspace-migration.md)：在安装版中保存本地工作区，并通过显式备份迁移已有成果。
 - [ADESK-US-012 Tauri 升级、卸载与故障恢复](stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)：定义升级失败、卸载保留和重新安装恢复路径。
-- [ADESK-US-210 远程应用仿真与调度](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)：在本地桌面操作授权的远程 Claude 工具、Finder 和网络应用，接收远程结果并维护任务调度与权限边界。
-- [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)：连接远程目标上的 agent 网关，聊天式界面、实时状态（思考/工具调用/token）、权限确认与会话管理；阶段 A 本机端到端，阶段 B 远程目标接入。
-- [ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)：远程未提交变更经 RxDB 双向同步，git 提交后清理 overlay 数据，冲突按 git 语义裁决。
 - [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)：在桌面 Terminal 里连接远程目标执行命令、交互与低延迟输出，与客户端、编辑器回显共同组成远程控制面。
 
 ## 按 Epic 索引
@@ -126,7 +126,7 @@ US-119 Calendar、US-120 Contacts、US-122 Reminders、US-123 Notes 文件夹、
 
 ### ADESK-EPIC-006 远程应用仿真与调度
 
-- ⬜ [ADESK-US-210 远程应用仿真与调度](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)
-- ⬜ [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)
-- ⬜ [ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)
+- 🚧 [ADESK-US-210 远程目标登记、能力声明与连接会话](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)
+- 🚧 [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)
+- 🚧 [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)
 - ⬜ [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)

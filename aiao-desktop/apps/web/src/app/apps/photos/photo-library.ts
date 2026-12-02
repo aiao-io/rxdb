@@ -76,9 +76,15 @@ export class PhotoLibrary {
   }
 
   /** 永久删除：行和废纸篓记录一起清掉。 */
-  async remove(photo: PhotoAsset): Promise<void> {
-    await (await this.data.repository(PhotoAsset)).remove(photo);
-    await this.clearTrash(photo.id);
+  remove(photo: PhotoAsset): Promise<void> {
+    return this.preferences.update(
+      PHOTOS_TRASH_KEY,
+      isIdList,
+      ids => (ids ?? []).filter(id => id !== photo.id),
+      async executor => {
+        await executor.getRepository(PhotoAsset).remove(photo);
+      }
+    );
   }
 
   /** 导入的照片排在最前，进「Imported」相簿；第一次导入时同时建出这个相簿。 */

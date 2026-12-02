@@ -18,6 +18,7 @@ export const contentActions = {
     'contentActions.imageNameAndPrint',
     'contentActions.mailTextAndPrint',
     'contentActions.photoAddressInClipboard',
+    'contentActions.safariShareFailureAndRetry',
     'contentActions.keyboardMenu',
     'contentActions.noViolations'
   ],
@@ -203,6 +204,33 @@ export const contentActions = {
     expect((await clipboard()).replace(/\/\d+px-/, '/')).toBe(imageSource.replace(/\/\d+px-/, '/'));
     result.photoAddressInClipboard = true;
     await helpers.closeAll();
+    await helpers.launch('Safari');
+    const safari = helpers.win('safari');
+    const share = safari.locator('[data-share]');
+    await share.click();
+    await expect(page.locator('#toast')).toHaveText('Nothing to share');
+    const target = 'https://share.example.test/article';
+    await context.route(target, route => route.fulfill({ contentType: 'text/html', body: '<p>Article</p>' }));
+    const address = safari.locator('[data-url]');
+    await address.fill(target);
+    await address.press('Enter');
+    const previous = await clipboard();
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => {
+        throw new Error('Clipboard write denied');
+      };
+    });
+    await share.focus();
+    await share.press('Enter');
+    await expect(page.locator('#toast')).toContainText('Clipboard write denied');
+    expect(await clipboard()).toBe(previous);
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = window.__originalContentCopy;
+    });
+    await share.press('Enter');
+    await expect.poll(clipboard).toBe(target);
+    await expect(page.locator('#toast')).toHaveText('Copied link to clipboard');
+    result.safariShareFailureAndRetry = true;
     return { contentActions: result };
   }
 };

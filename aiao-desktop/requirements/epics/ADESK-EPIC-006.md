@@ -1,6 +1,6 @@
 ---
 id: ADESK-EPIC-006
-status: Backlog
+status: In Progress
 startDate: TBD
 targetDate: TBD
 owner: jimmy
@@ -19,20 +19,17 @@ Aiao Desktop 作为本地控制面和仿真显示面，让用户在当前桌面�
 ## 目标
 
 - [ ] 建立授权远程目标、能力声明和可恢复连接会话（[ADESK-US-210](../stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)）。
-- [ ] 把本地用户操作交给远程真实应用执行，并把状态、进度、结果和失败反馈到本地仿真窗口（[ADESK-US-210](../stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)）。
-- [ ] 验证 Claude 工具、远程 Finder 和远程网络浏览三个代表性场景（[ADESK-US-210](../stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)）。
-- [ ] 支持任务排队、目标选择、取消、重连、结果追踪和敏感操作授权（[ADESK-US-210](../stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)）。
 - [ ] 提供连接远程 Claude Code 的客户端应用：聊天式界面、实时状态（思考/工具调用/token）、权限确认与会话管理（[ADESK-US-213](../stories/application/ADESK-US-213-remote-coding-client.md)）。
-- [ ] 同步远程工作区未提交变更，git 提交后清理 overlay 数据（[ADESK-US-214](../stories/application/ADESK-US-214-working-tree-overlay-sync.md)）。
+- [ ] 仅向本地回显远程工作区未提交变更，git 提交后清理 overlay 数据（[ADESK-US-214](../stories/application/ADESK-US-214-working-tree-overlay-sync.md)）。
 - [ ] 在桌面 Terminal 里连接远程目标执行命令，与客户端、编辑器回显共同组成远程控制面（[ADESK-US-215](../stories/application/ADESK-US-215-remote-terminal.md)）。
 
 ## 故事
 
 > 本清单只列范围，**不带状态**。状态见 [status-overview](../status-overview.md)（真相源是各 story 的 YAML `status`）。
 
-- [ADESK-US-210 远程应用仿真与调度](../stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md) (High)
+- [ADESK-US-210 远程目标登记、能力声明与连接会话](../stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md) (High)
 - [ADESK-US-213 远程编码客户端](../stories/application/ADESK-US-213-remote-coding-client.md) (High)
-- [ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md) (High)
+- [ADESK-US-214 工作区未提交变更回显与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md) (High)
 - [ADESK-US-215 远程终端](../stories/application/ADESK-US-215-remote-terminal.md) (High)
 
 ## 非目标

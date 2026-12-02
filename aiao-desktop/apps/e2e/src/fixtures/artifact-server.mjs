@@ -1,5 +1,6 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createServer as createHttpsServer } from 'node:https';
 import { extname, join, normalize } from 'node:path';
 
 export const contentTypes = {
@@ -48,11 +49,11 @@ function requestPathOf(request) {
  *
  * `headers` 默认是桌面的整套托管响应头 {@link desktopHeaders}；托管集成应用的夹具要显式传入自己的（不带防嵌入）。
  *
- * @param {{ root: string, port?: number, headers?: Record<string, string> }} options
+ * @param {{ root: string, port?: number, headers?: Record<string, string>, tls?: import('node:https').ServerOptions }} options
  */
-export async function startArtifactServer({ root, port = 0, headers = desktopHeaders }) {
+export async function startArtifactServer({ root, port = 0, headers = desktopHeaders, tls }) {
   let current = normalize(root);
-  const server = createServer((request, response) => {
+  const handle = (request, response) => {
     const requestPath = requestPathOf(request);
     if (requestPath === undefined) {
       response.writeHead(400);
@@ -72,7 +73,8 @@ export async function startArtifactServer({ root, port = 0, headers = desktopHea
       ...headers
     });
     createReadStream(filePath).pipe(response);
-  });
+  };
+  const server = tls ? createHttpsServer(tls, handle) : createServer(handle);
   await new Promise((resolveServer, rejectServer) => {
     server.once('error', rejectServer);
     server.listen(port, '127.0.0.1', resolveServer);
@@ -80,7 +82,7 @@ export async function startArtifactServer({ root, port = 0, headers = desktopHea
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('Failed to start the artifact server');
   return {
-    origin: `http://127.0.0.1:${address.port}`,
+    origin: `${tls ? 'https' : 'http'}://127.0.0.1:${address.port}`,
     port: address.port,
     /** 当前托管的目录。 */
     root: () => current,

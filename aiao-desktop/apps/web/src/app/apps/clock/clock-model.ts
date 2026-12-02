@@ -1,13 +1,13 @@
-/** 世界时钟可添加的固定城市目录；时差沿用种子口径（与 Kolkata 的演示时差）。 */
+/** 城市按 IANA 时区显示。offsetHours 沿用旧库字段。 */
 export const WORLD_CLOCK_DIRECTORY = [
-  { city: 'Cupertino', offsetHours: -12.5 },
-  { city: 'Kolkata', offsetHours: 0 },
-  { city: 'London', offsetHours: -4.5 },
-  { city: 'Tokyo', offsetHours: 3.5 },
-  { city: 'New York', offsetHours: -9.5 },
-  { city: 'Paris', offsetHours: -3.5 },
-  { city: 'Sydney', offsetHours: 4.5 },
-  { city: 'Singapore', offsetHours: 2.5 }
+  { city: 'Cupertino', offsetHours: -12.5, timeZone: 'America/Los_Angeles' },
+  { city: 'Kolkata', offsetHours: 0, timeZone: 'Asia/Kolkata' },
+  { city: 'London', offsetHours: -4.5, timeZone: 'Europe/London' },
+  { city: 'Tokyo', offsetHours: 3.5, timeZone: 'Asia/Tokyo' },
+  { city: 'New York', offsetHours: -9.5, timeZone: 'America/New_York' },
+  { city: 'Paris', offsetHours: -3.5, timeZone: 'Europe/Paris' },
+  { city: 'Sydney', offsetHours: 4.5, timeZone: 'Australia/Sydney' },
+  { city: 'Singapore', offsetHours: 2.5, timeZone: 'Asia/Singapore' }
 ] as const;
 
 /** 新世界时钟城市排到末尾；空列表从 0 开始。 */

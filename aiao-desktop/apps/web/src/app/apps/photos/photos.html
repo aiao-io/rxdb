@@ -65,6 +65,7 @@
         <button
           class="tbtn"
           [class.on]="!!current()?.favourite"
+          [disabled]="writing()"
           [title]="i18n.t('apps.photos.favourite')"
           (click)="toggleFavourite()"
           data-nodrag
@@ -107,6 +108,9 @@
           />
         </div>
       </div>
+      @if (writeError() && !confirmDelete()) {
+        <p role="alert">{{ writeError() }}</p>
+      }
       @if (actions.error()) {
         <p
           data-content-error
@@ -158,15 +162,23 @@
                     <span>{{ photo.album }}</span>
                   </div>
                   <div class="acts">
-                    <button class="btn" [class.pri]="photo.favourite" (click)="toggleFavourite()" data-pfav>
+                    <button
+                      class="btn"
+                      [class.pri]="photo.favourite"
+                      [disabled]="writing()"
+                      (click)="toggleFavourite()"
+                      data-pfav
+                    >
                       {{ photo.favourite ? i18n.t('apps.photos.favourited') : i18n.t('apps.photos.favourite') }}
                     </button>
                     @if (view() === recentlyDeleted) {
-                      <button class="btn pri" (click)="recover(photo)" data-prestore>
+                      <button class="btn pri" [disabled]="writing()" (click)="recover(photo)" data-prestore>
                         {{ i18n.t('apps.photos.recover') }}
                       </button>
                     }
-                    <button class="btn" (click)="remove()" data-pdel>{{ i18n.t('apps.photos.delete') }}</button>
+                    <button class="btn" [disabled]="writing()" (click)="remove()" data-pdel>
+                      {{ i18n.t('apps.photos.delete') }}
+                    </button>
                   </div>
                   <p class="lic">{{ i18n.t('apps.photos.wikimediaCredit') }}</p>
                 </aside>
@@ -240,6 +252,11 @@
                 <b>{{ i18n.t('apps.photos.wikimediaCommons') }}</b>
                 <span>{{ webHeading() }}</span>
               </div>
+              @if (results.error) {
+                <button class="btn" (click)="searchWeb()" tabindex="0" type="button">
+                  {{ i18n.t('apps.photos.retrySearch') }}
+                </button>
+              }
               @if (results.loading) {
                 <div class="ph-grid" style="grid-template-columns: repeat(auto-fill, minmax(126px, 1fr))">
                   @for (n of skeletons; track n) {
@@ -249,17 +266,19 @@
               } @else if (results.items.length) {
                 <div class="ph-grid" style="grid-template-columns: repeat(auto-fill, minmax(126px, 1fr))">
                   @for (item of results.items; track $index) {
-                    <figure
+                    <button
                       class="ph-cell web"
+                      [attr.aria-label]="item.title"
                       [attr.data-padd]="$index"
+                      [disabled]="writing()"
                       [title]="item.title"
                       (click)="add($index)"
-                      (keydown.enter)="add($index)"
-                      tabindex="-1"
+                      tabindex="0"
+                      type="button"
                     >
-                      <img [alt]="item.title" [appPhotoSrc]="item.thumb" decoding="async" />
+                      <img [appPhotoSrc]="item.thumb" alt="" decoding="async" />
                       <span class="plus"><svg appIcon="g-plus"></svg></span>
-                    </figure>
+                    </button>
                   }
                 </div>
               }
@@ -319,11 +338,14 @@
           view() === recentlyDeleted ? i18n.t('apps.photos.deleteMessage') : i18n.t('apps.photos.moveToRecentlyMessage')
         }}
       </p>
+      @if (writeError()) {
+        <p role="alert">{{ writeError() }}</p>
+      }
       <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px">
-        <button class="btn" (click)="cancelDelete()" data-autofocus tabindex="0" type="button">
+        <button class="btn" [disabled]="writing()" (click)="cancelDelete()" data-autofocus tabindex="0" type="button">
           {{ i18n.t('apps.photos.cancel') }}
         </button>
-        <button class="btn pri" (click)="deletePhoto()" tabindex="0" type="button">
+        <button class="btn pri" [disabled]="writing()" (click)="deletePhoto()" tabindex="0" type="button">
           {{ view() === recentlyDeleted ? i18n.t('apps.photos.delete') : i18n.t('apps.photos.remove') }}
         </button>
       </div>

@@ -235,22 +235,26 @@
       }
     }
     @case ('video') {
-      <div
-        style="
-          width: min(520px, 100%);
-          aspect-ratio: 16/9;
-          border-radius: 8px;
-          background: #0c0c0e;
-          display: grid;
-          place-items: center;
-          box-shadow: 0 20px 60px -18px rgba(0, 0, 0, 0.6);
+      <video
+        #movie
+        [attr.aria-label]="name"
+        [src]="viewState.url"
+        (error)="videoFailed()"
+        (loadedmetadata)="
+          frameSize.set(movie.videoWidth && movie.videoHeight ? movie.videoWidth + ' × ' + movie.videoHeight : '')
         "
-      >
-        <button class="btn pri" style="height: 44px; width: 44px; padding: 0; border-radius: 50%">
-          <svg appIcon="g-play"></svg>
-        </button>
+        controls
+        playsinline
+        preload="metadata"
+        style="max-width: 100%; max-height: 78%"
+        tabindex="0"
+      ></video>
+      <div>
+        {{ name }}
+        @if (frameSize()) {
+          · {{ frameSize() }}
+        }
       </div>
-      <div style="margin-top: 14px; font-size: 12px; color: var(--txt-2)">{{ name }} — 1920×1080 · H.264</div>
     }
     @case ('image') {
       @if (viewState.kind === 'image') {

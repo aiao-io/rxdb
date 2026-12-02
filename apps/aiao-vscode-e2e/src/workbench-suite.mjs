@@ -212,7 +212,9 @@ export async function runWorkbenchCase(page, expect, template, testInfo) {
     await expect(root.locator('[data-action="workspace"]')).toHaveAttribute('data-project-id', projectId, {
       timeout: 30000
     });
+    await expect(root.locator('[data-action="workspace"]')).toBeEnabled({ timeout: 30000 });
     await root.getByRole('button', { name: '切换 Git 视图', exact: true }).click();
+    await expect(root.locator('[data-action="refresh-tree"]').first()).toBeEnabled({ timeout: 30000 });
     await expect(root.locator('[data-slot="history"]')).toContainText(commit);
     await runPreview(page, expect, marker, fixture);
     if (template === 'vanilla') await verifyArchive(page, expect, root, fixture, marker, projectId, testInfo);

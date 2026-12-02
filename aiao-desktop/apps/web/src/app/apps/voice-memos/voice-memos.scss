@@ -1,0 +1,44 @@
+.sbar {
+  width: min(40%, 260px);
+}
+.list,
+.memo {
+  overflow: auto;
+}
+.list,
+.search,
+.memo {
+  padding: 10px 14px;
+}
+.search,
+input {
+  display: block;
+}
+input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.si {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  text-align: start;
+  color: inherit;
+}
+.si b {
+  overflow-wrap: anywhere;
+}
+.btn {
+  margin: 4px;
+}
+audio {
+  display: block;
+  max-width: 100%;
+}
+.memo {
+  flex: 1;
+  user-select: text;
+}

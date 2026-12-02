@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useAboutI18n } from '../../i18n/about-catalog';
 import { Component } from '@angular/core';
 
 import {
@@ -73,7 +73,7 @@ import {
   `
 })
 export class ExternalContentPage {
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useAboutI18n();
   protected readonly entries = EXTERNAL_CONTENT;
   protected readonly notice = EXTERNAL_CONTENT_NOTICE;
   protected readonly triggerInfo = EXTERNAL_TRIGGERS;

@@ -6,6 +6,15 @@
   "sourceRoot": "aiao-desktop",
   "tags": ["scope:aiao-desktop"],
   "targets": {
+    "probe-macos-webview": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [],
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node scripts/dev/wkwebview/probe.mjs"
+      }
+    },
     "requirements-check": {
       "executor": "nx:run-commands",
       "cache": false,
@@ -30,6 +39,14 @@
         "command": "node --test scripts/check-web-secrets.spec.mjs"
       }
     },
+    "gateway-test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node --test --experimental-test-coverage --test-coverage-include=\"**/gateway/{pairing,loopback,tls-listener,operator,operator-workspace,overlay-capture,overlay-channel,overlay-feed,overlay-repository,history-reader,history-worker,delivery-journal,chat-socket,turn-channel,text-turn,tool-description,question-permission,workspace-file,workspace-server,workspace-path,workspace-check,workspace-grant}.mjs\" --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 gateway/*.spec.mjs"
+      }
+    },
     "audit-secrets": {
       "executor": "nx:run-commands",
       "cache": false,
@@ -50,6 +67,7 @@
         "requirements-check",
         "requirements-test",
         "security-test",
+        "gateway-test",
         "dev-test",
         "deploy-test",
         "runtime-test",
@@ -66,6 +84,7 @@
         "requirements-check",
         "requirements-test",
         "security-test",
+        "gateway-test",
         "dev-test",
         "deploy-test",
         "runtime-test",
@@ -101,7 +120,8 @@
         {
           "projects": ["aiao-desktop-e2e"],
           "target": "e2e-aiao-code-files"
-        }
+        },
+        "gateway-browser-test"
       ]
     },
     "dev-ports": {
@@ -198,6 +218,34 @@
         "coverage": {
           "command": "node --test --experimental-test-coverage --test-coverage-include=\"**/scripts/vivari/prepare.mjs\" --test-coverage-include=\"**/scripts/vivari/runtimes.mjs\" --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 scripts/vivari/*.spec.mjs"
         }
+      }
+    },
+    "gateway-browser-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node --test --test-concurrency=1 gateway/browser/*.spec.mjs"
+      },
+      "dependsOn": [
+        {
+          "projects": ["aiao-desktop-web"],
+          "target": "build"
+        }
+      ]
+    },
+    "gateway-restart-browser-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [
+        {
+          "projects": ["aiao-desktop-web"],
+          "target": "build"
+        }
+      ],
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node --test gateway/browser/restart.spec.mjs"
       }
     }
   }

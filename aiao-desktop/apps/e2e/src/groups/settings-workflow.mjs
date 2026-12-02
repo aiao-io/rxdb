@@ -1,5 +1,6 @@
 import { expect as playwrightExpect } from 'playwright/test';
 
+import { surgery } from '../harness/database.mjs';
 import { traced } from '../harness/host-calls.mjs';
 
 const expect = playwrightExpect.configure({ timeout: 15_000 });
@@ -13,6 +14,10 @@ export const settingsWorkflow = {
     'settingsWorkflow.emptySearch',
     'settingsWorkflow.clearsSearch',
     'settingsWorkflow.sectionFollowsSelection',
+    'settingsWorkflow.preferenceRetry',
+    'settingsWorkflow.panelWrites',
+    'settingsWorkflow.hardwareScope',
+    'settingsWorkflow.notificationWriteRetry',
     'settingsWorkflow.accountMenu',
     'settingsWorkflow.accountMenuKeyboard',
     'settingsWorkflow.signOutConfirmCancel',
@@ -57,6 +62,92 @@ export const settingsWorkflow = {
     await rows().filter({ hasText: 'General' }).click();
     await expect(title).toHaveText('General');
     result.sectionFollowsSelection = true;
+
+    await window.locator('[data-sec="wifi"]').click();
+    const network = 'CoffeeHouse Guest';
+    const sql = statement => surgery(session, db => db.shell.execute(statement));
+    for (const operation of ['INSERT', 'UPDATE']) {
+      await sql(
+        `CREATE TRIGGER reject_settings_${operation} BEFORE ${operation} ON "desktop$system_preference" WHEN NEW.key = 'system:settings' BEGIN SELECT RAISE(ABORT,'settings write refused'); END`
+      );
+    }
+    await window.locator(`[data-net="${network}"]`).click();
+    const unsaved = window.locator('[data-settings-unsaved]');
+    await expect(unsaved).toContainText('could not be saved');
+    for (const operation of ['INSERT', 'UPDATE']) await sql(`DROP TRIGGER reject_settings_${operation}`);
+    await unsaved.getByRole('button', { name: 'Try Again' }).press('Enter');
+    await expect
+      .poll(() =>
+        surgery(
+          session,
+          async db =>
+            (
+              await db.shell.rows(
+                `SELECT json_extract(value, '$.wifiName') FROM "desktop$system_preference" WHERE key = 'system:settings'`
+              )
+            )[0]?.[0]
+        )
+      )
+      .toBe(network);
+    await page.reload();
+    await helpers.restored();
+    if (!(await window.count())) await helpers.launch('Settings');
+    await window.locator('[data-sec="wifi"]').click();
+    await expect(window.locator('app-wifi-pane .st-group').nth(1)).toContainText(network);
+    result.preferenceRetry = true;
+
+    await window.locator('[data-sec="notifications"]').click();
+    for (const operation of ['INSERT', 'UPDATE']) {
+      await sql(
+        `CREATE TRIGGER reject_notification_${operation} BEFORE ${operation} ON "desktop$system_preference" WHEN NEW.key = 'focus:dnd' BEGIN SELECT RAISE(ABORT,'DND write refused'); END`
+      );
+    }
+    const dnd = window.getByRole('switch', { name: 'Do Not Disturb' });
+    await dnd.press('Enter');
+    await expect(window.getByRole('alert')).toContainText('could not be saved');
+    await expect(dnd).toHaveAttribute('aria-checked', 'false');
+    for (const operation of ['INSERT', 'UPDATE']) await sql(`DROP TRIGGER reject_notification_${operation}`);
+    await dnd.press('Space');
+    await expect(dnd).toHaveAttribute('aria-checked', 'true');
+    await expect(window.getByRole('alert')).toHaveCount(0);
+    result.notificationWriteRetry = true;
+
+    const select = id => window.locator(`[data-sec="${id}"]`).click();
+    for (const [section, selector] of [
+      ['appearance', '[data-accent="green"]'],
+      ['dock', '[data-k="ind"]'],
+      ['displays', '[data-k="tt"]'],
+      ['sound', '[data-k="ui"]'],
+      ['bluetooth', '[data-k="bt"]'],
+      ['battery', '[data-k="obc"]'],
+      ['wallpaper', '[data-wp="forest"]']
+    ]) {
+      await select(section);
+      await window.locator(selector).click();
+    }
+    await expect
+      .poll(() =>
+        surgery(session, async db =>
+          JSON.parse(
+            (await db.shell.rows(`SELECT value FROM "desktop$system_preference" WHERE key = 'system:settings'`))[0][0]
+          )
+        )
+      )
+      .toMatchObject({
+        accent: 'green',
+        dockShowIndicators: false,
+        trueTone: false,
+        uiSounds: false,
+        bluetooth: false,
+        optimisedCharging: false,
+        wallpaper: 'forest'
+      });
+    result.panelWrites = true;
+    for (const section of ['wifi', 'bluetooth', 'network', 'battery', 'privacy', 'general']) {
+      await select(section);
+      await expect(window.locator('[data-settings-device-scope]')).toContainText('Aiao Desktop');
+    }
+    result.hardwareScope = true;
 
     /* 头像账户详情页（ADESK-US-131）：点头像进 Apple Account 分区，内容信息在上、退出按钮在页尾。 */
     const account = window.locator('[data-account]');

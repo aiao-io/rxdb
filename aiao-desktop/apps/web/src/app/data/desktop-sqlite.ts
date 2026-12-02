@@ -13,6 +13,8 @@ import { SystemPreference } from './system-preference.entity';
  * 开机画面期间第一次连库时才下载。别的模块要用适配器的值（类、函数），加在这里，不要直接从包里静态导入。
  */
 
+export { RxDBAdapterSqlite };
+
 /** 适配器事务的回调类型（取自基类的签名，免得再依赖 sqlite-core 包）。 */
 type SqliteTransactionFun = Parameters<RxDBAdapterSqlite['transaction']>[0];
 

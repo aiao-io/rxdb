@@ -65,7 +65,7 @@ export class SafariBrowsers {
   /** 记一次访问：地址已在历史里就只刷新访问时刻，超出上限的最旧地址被淘汰。 */
   record(url: string): void {
     if (!url.trim()) return;
-    void this.remember(url);
+    void this.remember(url).catch(() => this.toast.show('apps.safari.toast.historyWriteFailed'));
   }
 
   toggleFavouritesBar(): void {
@@ -81,16 +81,14 @@ export class SafariBrowsers {
       this.toast.show('apps.safari.toast.nothingToBookmark');
       return;
     }
-    if (this.favourites().some(fav => fav.url === url)) {
-      this.toast.show('apps.safari.toast.alreadyInFavourites');
-      return;
-    }
-    void this.createBookmark(url);
+    void this.createBookmark(url).catch(() => this.toast.show('apps.safari.toast.bookmarkWriteFailed'));
   }
 
   private async createBookmark(url: string): Promise<void> {
-    await this.data.transaction(async executor => {
+    const added = await this.data.transaction(async executor => {
       const bookmarks = executor.getRepository(SafariBookmark);
+      const [existing] = await bookmarks.find({ where: urlIs(url), limit: 1 });
+      if (existing) return false;
       await bookmarks.create(
         this.data.instantiate(SafariBookmark, {
           /* 书签名是数据：存进库里的名字保持英文标题，不随界面语言变化。 */
@@ -100,8 +98,9 @@ export class SafariBrowsers {
           position: this.favourites().length
         })
       );
+      return true;
     });
-    this.toast.show('apps.safari.toast.addedToFavourites');
+    this.toast.show(added ? 'apps.safari.toast.addedToFavourites' : 'apps.safari.toast.alreadyInFavourites');
   }
 
   private async remember(url: string): Promise<void> {

@@ -10,8 +10,8 @@ import { DesktopAppDefinition, DesktopAppId } from './desktop-apps';
 import { DesktopItems } from './desktop-items';
 import { FileSystem, HOME_PATH, PLACES } from './file-system';
 import { FinderPreferences } from './finder-preferences';
-import { MenuEntry, MenuSection, section } from './menu';
-import { PopoverService } from './popover';
+import { MenuEntry, MenuSearchField, MenuSection, section } from './menu';
+import { PopoverService, RETURNS_FOCUS } from './popover';
 import { Session } from './session';
 import { SystemState } from './system-state';
 import { Toast } from './toast';
@@ -268,12 +268,12 @@ export class DesktopMenus {
       ]),
       section(this.t('shell.menu.sectionWindow'), this.window()),
       section(this.t('shell.menu.sectionHelp'), [
-        { field: this.t('shell.menu.search') },
+        this.helpSearch(),
         {
           id: 'h',
-          label: this.t('shell.menu.macosHelp'),
+          label: this.t('shell.help.title'),
           key: '⌘?',
-          run: () => this.toast.show('shell.menu.oneHtmlFile')
+          run: () => this.showHelp()
         },
         { id: 'n', label: this.t('shell.menu.newFeatures'), run: () => this.wm.open('about') }
       ])
@@ -515,7 +515,7 @@ export class DesktopMenus {
           }
         ],
         [help]: [
-          { field: this.t('shell.menu.search') },
+          this.helpSearch(),
           {
             id: 'report-issue',
             label: this.t('apps.github.reportIssue'),
@@ -560,16 +560,16 @@ export class DesktopMenus {
       ],
       [this.t('shell.menu.sectionWindow')]: this.window(),
       [this.t('shell.menu.sectionHelp')]: [
-        { field: this.t('shell.menu.search') },
+        this.helpSearch(),
         {
           id: 'h',
-          label: this.t('shell.menu.appHelp', { name: this.displayName(this.apps()[appId]) }),
-          run: () => this.toast.show('shell.menu.noHelpNeeded')
+          label: this.t('shell.help.title'),
+          run: () => this.showHelp()
         },
         {
           id: 'k',
           label: this.t('shell.menu.keyboardShortcuts'),
-          run: () => this.toast.show('shell.menu.shortcutHints')
+          run: () => this.showHelp(this.t('shell.help.shortcuts.title'))
         }
       ],
       ...overrides
@@ -589,6 +589,26 @@ export class DesktopMenus {
   private t(key: string, params: Record<string, unknown> = {}): string {
     this.locale();
     return this.i18nRuntime.t(key, params);
+  }
+
+  private helpSearch(): MenuSearchField {
+    return { field: this.t('shell.menu.search'), search: query => this.showHelp(query) };
+  }
+
+  private showHelp(initialQuery = ''): void {
+    this.popover.openComponent(
+      { load: () => import('../components/menubar/desktop-help').then(m => m.DesktopHelp) },
+      {
+        x: Math.max(6, (innerWidth - 480) / 2),
+        y: 45,
+        origin: 'top center',
+        focus: true,
+        onClose: reason => {
+          if (RETURNS_FOCUS.has(reason)) this.wm.focusFront();
+        }
+      },
+      { initialQuery }
+    );
   }
 
   private forceQuitPanel(): void {

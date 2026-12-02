@@ -1,0 +1,87 @@
+✗ clock-alarms  36.9s
+✗ multi-tab  66.9s
+✗ github-app  103.7s
+检查组 65 个，总耗时 1796.8s（引擎 chromium，并行 1）
+  [github-app] 检查组异常：Terminal did not finish cat note.txt
+  [multi-tab] 页面错误：Failed to execute 'createSyncAccessHandle' on 'FileSystemFileHandle': Access Handles cannot be created if there is another open Access Handle or Writable stream associated with the same file.
+  [clock-alarms] 页面错误：Failed to load resource: the server responded with a status of 404 (Not Found)（/chunk-D5zB4PbQ.js:0）
+  [clock-alarms] 页面错误：Failed to load resource: the server responded with a status of 404 (Not Found)（/chunk-DJhFS13M.js:0）
+  [clock-alarms] 页面错误：ERROR C: NG0750
+检查组 1 个，总耗时 28.6s（引擎 chromium，并行 3）
+检查组 1 个，总耗时 11.6s（引擎 chromium，并行 3）
+Failed tasks:
+- aiao-desktop-e2e:e2e
+  Run duration:      31m 14s
+
+ FAIL  |rxdb-plugin-board| src/__tests__/board-full-collections.node.spec.ts > 看板完整集合回归 > 板内第101个任务仍可查询且整列可删除
+Failed tasks:
+  Run duration:      3m 28s
+      Tests  181 passed (181)
+ NX   Successfully ran target coverage for project rxdb-plugin-board and 20 tasks it depends on
+      Tests  181 passed (181)
+      Tests  181 passed (181)
+ FAIL  |rxdb-devtools-panel| src/panel-assembly.spec.ts > panel assembly on a fake host > renders /database through the real router
+Failed tasks:
+  Run duration:      3m 49s
+
+ Test Files  29 passed (29)
+      Tests  215 passed (215)
+ NX   Successfully ran target test for project rxdb-devtools-panel and 22 tasks it depends on
+
+✓ clock-alarms  8.2s
+✓ multi-tab  67.0s
+✓ github-app  79.3s
+检查组 3 个，总耗时 154.5s（引擎 chromium，并行 1）
+ NX   Successfully ran target e2e for project aiao-desktop-e2e and 25 tasks it depends on
+
+产品 verify（旧产物；失败，39 分 40 秒）
+Failed tasks:
+
+- aiao-desktop-web:test
+- aiao-desktop-e2e:e2e
+- aiao-desktop-e2e:e2e-aiao-code-files
+- aiao-desktop-e2e:e2e-fixtures
+- aiao-desktop-e2e:test
+- aiao-desktop:gateway-browser-test
+- aiao-desktop:audit-secrets
+网页测试当时的 coding-session.ts 语句覆盖 78.04%。默认 dist 的 /?boot=0、/icons/desktop/g-grid.svg 和懒加载 JS 出现 404；运行结束时默认 browser/index.html 不存在。65 个默认组用时 1823.2s。浏览器残留进程手动释放，此轮不作通过。
+持久 Chromium profile 清理回归：红测发现打开第二个 context 后直接 dispose 不会关闭它。修复后 aiao-desktop-e2e:test、lint 通过；88 项中 87 项通过、1 项跳过。
+
+12 月 2 日 06:06 复核。固定旧版网页的产品 verify 耗时 31 分 13 秒，65 个默认组中 storage-faults 报活动数据指针损坏，gateway-browser-test 在旧网页上找不到随后新增的工具卡和思考摘要。全仓 affected 耗时 32 分 54 秒，失败项为 aiao-vscode-e2e:e2e（vanilla 刷新后 5 秒内未读到已提交历史）与 aiao-desktop-e2e:e2e（文件操作焦点）。
+
+Aiao Code 独立复验
+  ✓  1 apps/aiao-vscode-e2e/src/workbench.spec.ts:14:5 › 浏览器开发工作台：aiao-vscode 应用 › vanilla：编辑、运行、保存重开与 Git 提交 (17.7s)
+  1 passed (19.4s)
+ NX   Successfully ran target e2e for project aiao-vscode-e2e
+  Run duration:      20.0s
+✓ storage-faults  38.1s
+检查组 1 个，总耗时 38.1s（引擎 chromium，并行 1）
+ NX   Successfully ran target e2e for project aiao-desktop-e2e
+  Run duration:      39.2s
+✓ a11y  92.6s
+检查组 1 个，总耗时 92.6s（引擎 chromium，并行 1）
+ NX   Successfully ran target e2e for project aiao-desktop-e2e
+  Run duration:      1m 33s
+
+06:35 产品 verify 跑完，耗时 28 分 24 秒。65 个默认 Chromium 组全部通过，耗时 1552.3 秒。唯一失败目标为 gateway-browser-test。该次 verify 在加入文件授权卡之前启动，固定了旧页面，随后运行的新用例查找 File name 失败。用代码一致的正式构建单独重跑，5 项通过，详见 coding-stage-a.txt。全仓 affected 已启动。
+
+07:03 全仓 affected 的 65 个桌面组耗时 1619.0 秒，唯一失败目标是 aiao-desktop-e2e:e2e。Dock 组在查找 mag 菜单项时超时。用例通过固定边缘坐标打开菜单，随后把任何非关闭标签都当成需要启用放大。新上下文默认已启用放大，之前的步骤只改布局。删除这段准备操作，继续用真实指针验证 Maps 的峰值、位置、宽度和提示。修改前固定产物单独复跑成功，修改后在 catchup 产物跑 Dock 全组耗时 58.4 秒，所有断言通过。Aiao Code 的 10 项 e2e 通过。新默认壁纸在另一份正式产物上验证普通与双倍密度、切换与离线重载，PWA 组耗时 29.3 秒。
+
+固定 catchup 构建的产品门禁历时 27 分 43 秒。65 组默认 Chromium 冒烟历时 1497.6 秒。app-lifecycle、host-capabilities、host-filesystem 与独立 aiao-code-files 都因测试夹具将远程登记的 capabilities 数组视为宿主清单而失败。multi-tab 报 OPFS 同步句柄争用。网关浏览器的两项延迟用例在等待首个输出时超时。
+夹具按 Aiao Code 的 web 地址选中候选数组，并继续验证登记上下文、能力全集和唯一性。新增同包共存用例先失败后通过。修复后四组定向验收全部通过，host-filesystem 31.4 秒，host-capabilities 31.7 秒，app-lifecycle 14.8 秒，multi-tab 72.8 秒。
+独立 aiao-code-files 组复验通过，耗时 45.0 秒。网关浏览器用例按文件串行后 6/6 通过，保留原延迟门槛。
+应用包目录按磁盘规则判重。用户已有 mAiL.APP 时，旧版会把 Mail.app 排入待创建清单，写盘因名称冲突失败。回归先呈现 1 失败、2719 通过。修复后 2720 项网页测试和 lint、typecheck 通过。目录对账能报告 occupied 并保留用户内容，应用自身只调整包名大小写时可改名，第二次对账没有改动。dist/adesk-app-collision/browser 正式构建的 approved-catalog 组使用 .APP 占位文件，安装冲突、取消、重新命名占位文件和重试安装等步骤通过，共 44.7 秒。
+
+07:47 全仓 affected 中，Aiao Code 的 Vue 工作台刷新后等待提交消息超时，另外 9 项通过。trace 显示 git HEAD 和提交消息已持久化、浏览器没有错误，界面仍在读取更改。刷新用例改为依次等待工作区就绪、Git 刷新结束，再核对消息。Vue 定向复验 1 项通过，Playwright 耗时 17.2 秒。10 项工作台用例仍待整组复验。
+
+回环网关的对话按端口隔离。切换端口的回归先失败，旧对话仍出现在新连接中。修复后，同一端口重新配对保留本页对话，换端口清空对话。网页 2721 项测试、lint 和类型检查通过。
+
+首次建卷与抹盘时，预装包的 Contents 目录已创建、Info.plist 写入中断，两个故障注入用例均复现 seed:disk 标记过早写入。卷现于持锁期间完成目录对账，最后写标记。两个用例均在同一数据库重开桌面，重新生成所有预装包。网页 203 个测试文件、2723 项测试通过，语句覆盖率 93.80%，分支 86.73%，lint、类型检查及 dist/adesk-init-mark 正式构建通过。针对该产物的产品 verify 和全仓 affected 已排队串行执行。
+
+固定 responsive-wallpaper 的 affected 已结束。Nx 报告 28 分 23 秒，缓存 396/443。失败目标为 aiao-vscode-e2e:e2e 和 aiao-desktop-e2e:e2e。65 组桌面冒烟耗时 1628.5 秒，其中 backup-storage 的跨来源恢复在页面重载时读取 localStorage，执行上下文已销毁。两个恢复路径现在都在点击恢复前监听 load，再读取新页面的活动代次。固定 init-mark 构建的 backup-storage 全组复验通过，耗时 31.1 秒。
+
+初始磁盘示例内容改为建卷时加载。正式构建验证已有卷重开跳过示例文件和图片编码器。仅做磁盘拆分时，五轮空库交替采样中位数由 7093 ms 降到 6735 ms，连库所需文件的 gzip 总量增加 130 B。计算器和关于本机的专用文案改随应用加载后，相对 init-mark 的静态首屏减少 19473 B，单文件 gzip 累计减少 8175 B。连库所需文件的原始字节减少 1262 B，gzip 总量减少 377 B。语言、按需加载、外部内容和计算器输入四个浏览器组通过，共 60.8 秒。
+
+空 Applications 目录的创建操作每批最多四个包。已存在条目时按对账顺序执行。故障用例验证任一创建写入失败后，对账等待同批其他写入结束才返回。网页 2725 项测试、网页与冒烟 lint 及类型检查、正式构建通过。
+
+固定 init-mark 构建的产品 verify 有两个失败目标。aiao-desktop-e2e:e2e 中 apps 与 multi-tab 在先数关闭按钮、再点击之间遇到按钮消失。两组现共用一次页面任务内的查询与点击。固定 overlay-pair 构建定向复验，apps 用时 31.5 秒，multi-tab 用时 69.5 秒，均通过。gateway-browser-test 在打开 Repository Settings 时菜单仍为禁用态。配对用例现等工作台同步按钮可用后打开菜单。固定 init-mark 的全仓 affected 已启动。

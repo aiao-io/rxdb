@@ -40,5 +40,12 @@ test('匹配到的不是 Aiao Code 当前的最小清单（清单已经被改过
   const widened = manifest('`').replace('`clipboard:write`', '`clipboard:write`,`notification`');
   assert.throws(() => rewriteCapabilities([script('main-X.js', widened)], FULL), /不是 Aiao Code 的最小清单/);
   const other = manifest('`').replaceAll('vscode', 'notes').replace('Aiao Code', 'Notes');
-  assert.throws(() => rewriteCapabilities([script('main-X.js', other)], FULL), /前面看不到 Aiao Code 的登记/);
+  assert.throws(() => rewriteCapabilities([script('main-X.js', other)], FULL), /找到 0 处/);
+});
+
+test('远程登记能力和其他应用清单可以共存，只修改 Aiao Code 的清单', () => {
+  const other = manifest('`').replaceAll('vscode', 'notes').replace('Aiao Code', 'Notes');
+  const suffix = `;var registered={capabilities:[...new Set(o)]};${other}`;
+  const result = rewriteCapabilities([script('main.js', manifest('`') + suffix)], FULL);
+  assert.ok(result.source.endsWith(suffix));
 });

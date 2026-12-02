@@ -1,96 +1,103 @@
 <div class="wb">
-  <div class="sbar" data-drag style="width: 260px; padding-top: 0">
-    <div style="display: flex; align-items: center; height: 38px; padding: 0 12px"><app-traffic-lights /></div>
-    <div style="padding: 0 10px 8px">
-      <div class="sfield" data-nodrag>
-        <span><svg appIcon="g-search"></svg></span>
-        <input [placeholder]="i18n.t('apps.voice.search')" />
-      </div>
-    </div>
-    <div style="overflow: auto; padding: 0 8px">
-      @for (item of memos(); track item.id; let i = $index) {
-        <div
+  <div class="sbar" data-drag>
+    <div class="sb-top"><app-traffic-lights /></div>
+    <label class="search" data-nodrag>
+      {{ i18n.t('apps.voice.search') }}
+      <input #search [value]="query()" (input)="query.set(search.value)" type="search" />
+    </label>
+    <div class="list" data-nodrag>
+      @for (item of entries(); track item.key) {
+        <button
           class="si"
-          [attr.data-vi]="i"
-          [class.on]="i === index()"
-          (click)="select(i)"
-          (keydown.enter)="select(i)"
-          style="height: 44px; align-items: center"
-          tabindex="-1"
+          [attr.aria-pressed]="active() === item.key"
+          [class.on]="active() === item.key"
+          (click)="pick(item.key)"
+          tabindex="0"
+          type="button"
         >
-          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column">
-            <b
-              style="font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"
-            >
-              {{ item.title }}
-            </b>
-            <span style="font-size: 11px; color: var(--txt-2)">{{ item.recordedLabel }}</span>
-          </span>
-          <span style="font-size: 11.5px; color: var(--txt-3); font-variant-numeric: tabular-nums">
-            {{ clock(item.duration) }}
-          </span>
-        </div>
+          <b>{{ item.title }}</b>
+          <small>{{ item.detail }}</small>
+        </button>
+      } @empty {
+        <p role="status">{{ i18n.t('voice.noResults') }}</p>
       }
     </div>
   </div>
   <div class="wmain">
-    <div class="tbar" data-drag style="height: 52px">
-      <div class="fx-title" data-vname>{{ memo()?.title }}</div>
+    <div class="tbar" data-drag>
+      <div class="fx-title">{{ i18n.t('apps.voice.name') }}</div>
     </div>
-    <div
-      data-vbody
-      style="
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 18px;
-        padding: 20px 30px;
-      "
-    >
-      <div style="font-size: 19px; font-weight: 600; letter-spacing: -0.02em">{{ memo()?.title }}</div>
-      <div style="font-size: 12px; color: var(--txt-2); margin-top: -12px">{{ memo()?.recordedLabel }}</div>
-      <div class="wave" data-vwave>
-        @for (bar of bars; track $index; let k = $index) {
-          <i [style.height.%]="bar" [style.opacity]="k / bars.length <= fraction() ? '1' : '.32'"></i>
+    <section class="memo">
+      <h2>{{ i18n.t('voice.heading') }}</h2>
+      <p>{{ i18n.t('voice.scope') }}</p>
+      @switch (capture.stage()) {
+        @case ('idle') {
+          <button class="btn pri" (click)="record()" tabindex="0" type="button">{{ i18n.t('voice.record') }}</button>
         }
-      </div>
-      <div
-        style="
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          width: 100%;
-          max-width: 420px;
-          font-size: 11px;
-          color: var(--txt-2);
-          font-variant-numeric: tabular-nums;
-        "
-      >
-        <span data-vcur>{{ elapsed() }}</span>
-        <div class="sl" (pointerdown)="scrub($event)" data-vbar style="flex: 1">
-          <i [style.width.%]="fraction() * 100"></i>
-          <b [style.left.%]="fraction() * 100"></b>
-        </div>
-        <span>{{ clock(duration()) }}</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 26px; margin-top: 4px">
-        <button class="tbtn" [title]="i18n.t('apps.voice.back5s')" (click)="skip(-5)" data-vskip="-5">
-          <svg appIcon="g-bwd"></svg>
+        @case ('requesting') {
+          <p role="status">{{ i18n.t('voice.requesting') }}</p>
+          <button class="btn" (click)="discard()" tabindex="0" type="button">{{ i18n.t('voice.cancel') }}</button>
+        }
+        @case ('recording') {
+          <p role="status">{{ i18n.t('voice.recording') }}</p>
+          <span data-record-elapsed>{{ clock(capture.seconds()) }}</span>
+          <button class="btn pri" (click)="capture.stop()" tabindex="0" type="button">
+            {{ i18n.t('voice.stop') }}
+          </button>
+        }
+        @case ('stopping') {
+          <p role="status">{{ i18n.t('voice.stopping') }}</p>
+        }
+        @case ('draft') {
+          <form (submit)="$event.preventDefault(); save()">
+            <label>
+              {{ i18n.t('voice.name') }}
+              <input
+                #name
+                [disabled]="saving()"
+                [value]="title()"
+                (input)="title.set(name.value)"
+                maxlength="200"
+                required
+              />
+            </label>
+            <button class="btn pri" [disabled]="saving()" tabindex="0" type="submit">{{ i18n.t('voice.save') }}</button>
+            <button class="btn" [disabled]="saving()" (click)="discard()" tabindex="0" type="button">
+              {{ i18n.t('voice.discard') }}
+            </button>
+          </form>
+        }
+      }
+      @if (capture.error(); as code) {
+        <p role="alert">{{ i18n.t(errorKeys[code]) }}</p>
+      }
+      @if (notice()) {
+        <p role="alert">{{ notice() }}</p>
+      }
+      @if (active().startsWith('sample:')) {
+        <p>{{ i18n.t('voice.noSampleAudio') }}</p>
+      }
+      @if (playback(); as src) {
+        <h3>{{ currentFile()?.name }}</h3>
+        <audio
+          #player
+          [attr.aria-label]="currentFile()?.name"
+          [src]="src"
+          (error)="playError.set(true)"
+          controls
+          preload="auto"
+          tabindex="0"
+        ></audio>
+        <button class="btn" [disabled]="playError()" (click)="seek(player, -5)" tabindex="0" type="button">
+          {{ i18n.t('apps.voice.back5s') }}
         </button>
-        <button
-          class="btn pri"
-          (click)="togglePlay()"
-          data-vplay
-          style="width: 46px; height: 46px; border-radius: 50%; padding: 0; display: grid; place-items: center"
-        >
-          <svg [appIcon]="playing() ? 'g-pause' : 'g-play'" style="width: 17px; height: 17px"></svg>
+        <button class="btn" [disabled]="playError()" (click)="seek(player, 5)" tabindex="0" type="button">
+          {{ i18n.t('apps.voice.forward5s') }}
         </button>
-        <button class="tbtn" [title]="i18n.t('apps.voice.forward5s')" (click)="skip(5)" data-vskip="5">
-          <svg appIcon="g-fwd"></svg>
-        </button>
-      </div>
-    </div>
+      }
+      @if (playError()) {
+        <p role="alert">{{ i18n.t('voice.decode') }}</p>
+      }
+    </section>
   </div>
 </div>

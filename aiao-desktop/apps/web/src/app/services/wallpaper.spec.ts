@@ -15,12 +15,18 @@ class FakeImage {
   private address = '';
   static readonly instances: FakeImage[] = [];
   decoding = '';
-  crossOrigin = '';
+  sizes = '';
+  srcset = '';
+  selected?: string;
   naturalWidth = 3200;
   naturalHeight = 2000;
   onload: (() => void) | null = null;
   onerror: (() => void) | null = null;
   readonly decode = vi.fn(async () => undefined);
+
+  get currentSrc(): string {
+    return this.selected ?? this.src;
+  }
 
   get src(): string {
     return this.address;
@@ -30,16 +36,11 @@ class FakeImage {
     this.address = value;
     FakeImage.instances.push(this);
   }
-
-  get isProbe(): boolean {
-    return this.crossOrigin === 'anonymous';
-  }
 }
 
-/** 找到给定地址上的加载器（用来显示的那张）或探针（用来取样菜单栏墨色的那张）。 */
-const imageFor = (url: string, probe = false): FakeImage => {
-  const found = FakeImage.instances.find(image => image.src === url && image.isProbe === probe);
-  if (!found) throw new Error(`没有为 ${url} 创建${probe ? '探针' : '加载器'}`);
+const imageFor = (url: string): FakeImage => {
+  const found = FakeImage.instances.find(image => image.src === url);
+  if (!found) throw new Error(`没有为 ${url} 创建加载器`);
   return found;
 };
 
@@ -92,14 +93,15 @@ afterEach(() => {
 });
 
 describe('壁纸表', () => {
-  it('十二份本地图像与来源摘要一致，壁纸组为 lazy 按需安装', () => {
+  it('每份本地图像与来源摘要一致，壁纸组为 lazy 按需安装', () => {
     const root = resolve(import.meta.dirname, '../../../public');
     const manifest = JSON.parse(readFileSync(resolve(root, 'wallpapers/sources.json'), 'utf8')) as {
       assets: { file: string; source: string; sha256: string; bytes: number }[];
     };
-    expect(manifest.assets).toHaveLength(12);
+    expect(manifest.assets).toHaveLength(13);
     for (const key of WALLPAPER_KEYS) {
-      for (const file of [WALLPAPERS[key].url, wallpaperThumb(WALLPAPERS[key])]) {
+      const info = WALLPAPERS[key];
+      for (const file of [info.url, wallpaperThumb(info), ...(info.medium ? [info.medium] : [])]) {
         expect(file).toMatch(/^wallpapers\/[a-z-]+\.webp$/);
         const entry = manifest.assets.find(item => `wallpapers/${item.file}` === file);
         expect(entry).toBeDefined();
@@ -129,6 +131,18 @@ describe('壁纸表', () => {
 });
 
 describe('WallpaperService 切换壁纸', () => {
+  it('默认壁纸按铺满视口所需像素选择，淡入与锁屏复用实际解码的地址', async () => {
+    const { wallpaper } = setup();
+    wallpaper.set('tahoe');
+    const image = imageFor(WALLPAPERS.tahoe.url);
+    expect(image.srcset).toBe('wallpapers/tahoe-medium.webp 1600w, wallpapers/tahoe.webp 3200w');
+    expect(image.sizes).toBe('max(100vw, 150vh)');
+    image.selected = 'https://desktop.example/wallpapers/tahoe-medium.webp';
+    await finishLoading(WALLPAPERS.tahoe.url);
+    await vi.advanceTimersByTimeAsync(32);
+    expect(wallpaper.liveImage()).toBe(`url("${image.selected}")`);
+  });
+
   it('没有加载好的图时，锁屏用当前选择的壁纸地址', () => {
     const { wallpaper } = setup();
     expect(wallpaper.layers()).toEqual([]);
@@ -239,38 +253,43 @@ describe('WallpaperService 切换壁纸', () => {
 });
 
 describe('WallpaperService 菜单栏墨色', () => {
+  it('显示和墨色取样共用一个原图请求', () => {
+    const { wallpaper } = setup();
+    wallpaper.set('tahoe');
+    expect(FakeImage.instances.filter(image => image.src === WALLPAPERS.tahoe.url)).toHaveLength(1);
+  });
   it('按菜单栏下方那一条的平均亮度取样：亮图用深色字，暗图用浅色字', async () => {
     const bright = setup(BRIGHT);
     bright.wallpaper.set('forest');
-    imageFor(WALLPAPERS.forest.url, true).onload?.();
+    await finishLoading(WALLPAPERS.forest.url);
     expect(inkOf(bright.dom)).toBe('dark');
     expect(bright.canvas.drawImage).toHaveBeenCalledTimes(1);
 
     const dark = setup(DARK);
     dark.wallpaper.set('tahoe');
-    imageFor(WALLPAPERS.tahoe.url, true).onload?.();
+    await finishLoading(WALLPAPERS.tahoe.url);
     expect(inkOf(dark.dom)).toBe('light');
   });
 
-  it('取样用的画布按宽 48 缩小，高度保持原图比例', () => {
+  it('取样用的画布按宽 48 缩小，高度保持原图比例', async () => {
     const { wallpaper, canvas } = setup();
     wallpaper.set('tahoe');
-    const probe = imageFor(WALLPAPERS.tahoe.url, true);
+    const probe = imageFor(WALLPAPERS.tahoe.url);
     probe.naturalWidth = 4800;
     probe.naturalHeight = 2400;
-    probe.onload?.();
+    await finishLoading(WALLPAPERS.tahoe.url);
     expect(canvas.drawImage).toHaveBeenCalledExactlyOnceWith(probe, 0, 0, 48, 24);
   });
 
-  it('画布不可用，或图片跨域污染了画布时，保留预设的墨色', () => {
+  it('画布不可用，或图片跨域污染了画布时，保留预设的墨色', async () => {
     const noContext = setup({ ...BRIGHT, context: false });
     noContext.wallpaper.set('night');
-    imageFor(WALLPAPERS.night.url, true).onload?.();
+    await finishLoading(WALLPAPERS.night.url);
     expect(inkOf(noContext.dom)).toBe('light');
 
     const tainted = setup({ ...BRIGHT, tainted: true });
     tainted.wallpaper.set('tahoe');
-    imageFor(WALLPAPERS.tahoe.url, true).onload?.();
+    await finishLoading(WALLPAPERS.tahoe.url);
     expect(inkOf(tainted.dom)).toBe('dark');
   });
 });

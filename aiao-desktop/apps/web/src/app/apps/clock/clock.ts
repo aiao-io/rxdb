@@ -4,6 +4,7 @@ import { useI18n } from '@aiao/rxdb-i18n-angular';
 
 import { DesktopData } from '../../data/desktop-data';
 import { ALL_ROWS, liveQuery } from '../../data/live-query';
+import { localWriteFailureMessage } from '../../data/local-write-error';
 import { Preferences } from '../../data/preferences';
 import { Clock } from '../../services/clock';
 import { DesktopMenus } from '../../services/desktop-menus';
@@ -75,6 +76,9 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
         </div>
       </div>
     </div>
+    @if (writeError()) {
+      <p role="alert">{{ writeError() }}</p>
+    }
     @switch (tab()) {
       @case ('world') {
         <div
@@ -92,6 +96,7 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
             <button
               class="btn"
               [attr.aria-label]="i18n.t('apps.clock.addCityAria')"
+              [disabled]="writing()"
               (click)="openAddCity($event)"
               data-cadd
               data-nodrag
@@ -128,6 +133,7 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
                 <button
                   class="tbtn"
                   [attr.aria-label]="i18n.t('apps.clock.removeCityAria', { city: zone.city })"
+                  [disabled]="writing()"
                   [title]="i18n.t('apps.clock.removeCity')"
                   (click)="removeCity(zone.id)"
                   data-ccity-remove
@@ -138,7 +144,7 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
                   <svg appIcon="g-x" style="width: 10px; height: 10px; margin: auto"></svg>
                 </button>
                 <div [attr.data-cw]="zone.offset" style="width: 104px; height: 104px">
-                  <app-analog-clock [size]="104" [time]="zone.time" />
+                  <app-analog-clock [size]="104" [time]="zone.time" [timeZone]="zone.timeZone" />
                 </div>
                 <div style="font-size: 13px; font-weight: 600">{{ zone.city }}</div>
                 <div [attr.data-ct]="zone.offset" style="font-size: 11.5px; color: var(--txt-2)">{{ zone.label }}</div>
@@ -167,7 +173,14 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
               "
               type="time"
             />
-            <button class="btn pri" (click)="addAlarm(alarmTime.value)" data-calarm-add tabindex="0" type="button">
+            <button
+              class="btn pri"
+              [disabled]="writing()"
+              (click)="addAlarm(alarmTime.value)"
+              data-calarm-add
+              tabindex="0"
+              type="button"
+            >
               {{ i18n.t('apps.clock.addAlarm') }}
             </button>
           </div>
@@ -188,6 +201,7 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
                 <button
                   [attr.aria-checked]="alarm.enabled"
                   [attr.aria-label]="i18n.t('apps.clock.enableAlarmAria', { time: alarmLabel(alarm) })"
+                  [disabled]="writing()"
                   [style.background]="alarm.enabled ? '#30d158' : 'var(--txt-3)'"
                   (click)="toggleAlarm(alarm.id)"
                   role="switch"
@@ -225,6 +239,7 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
                 <button
                   class="tbtn"
                   [attr.aria-label]="i18n.t('apps.clock.deleteAlarmAria', { time: alarmLabel(alarm) })"
+                  [disabled]="writing()"
                   (click)="removeAlarm(alarm.id)"
                   tabindex="0"
                   type="button"
@@ -282,9 +297,10 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
             <div style="display: flex; gap: 8px; align-items: center">
               <input
                 #timerInput
+                [attr.aria-invalid]="timerInvalid()"
                 [attr.aria-label]="i18n.t('apps.clock.timerDuration')"
                 [value]="timerInputValue()"
-                (input)="timerInputValue.set(timerInput.value)"
+                (input)="timerInputValue.set(timerInput.value); timerInvalid.set(false)"
                 data-timer-input
                 placeholder="5:00"
                 style="
@@ -309,7 +325,9 @@ const TABS: readonly { id: ClockTab; label: string; key: string }[] = [
                 {{ i18n.t('apps.clock.start') }}
               </button>
             </div>
-            <div style="font-size: 12px; color: var(--txt-2)">{{ i18n.t('apps.clock.timerHint') }}</div>
+            <div [attr.role]="timerInvalid() ? 'alert' : null" style="font-size: 12px; color: var(--txt-2)">
+              {{ i18n.t('apps.clock.timerHint') }}
+            </div>
           }
         </div>
       }
@@ -326,8 +344,6 @@ export class ClockApp {
     [],
     WorldClock
   );
-  private readonly alarmsState = signal<readonly Alarm[]>([]);
-  private readonly restoredAlarms = signal(false);
   private readonly lastRung = new Map<string, string>();
   private readonly stopwatchStarted = signal<number | null>(null);
   private readonly stopwatchAccumulated = signal(0);
@@ -336,19 +352,25 @@ export class ClockApp {
   protected readonly tabs = TABS;
   protected readonly i18n = useI18n();
   protected readonly tab = signal<ClockTab>('world');
-  protected readonly alarms = this.alarmsState.asReadonly();
+  protected readonly alarms = computed(() => this.preferences.get(ALARMS_KEY, isAlarmList) ?? []);
+  protected readonly writing = signal(false);
+  protected readonly writeError = signal('');
+  protected readonly timerInvalid = signal(false);
   protected readonly timerInputValue = signal('5:00');
   /** 模板里直接用的纯函数。 */
   protected readonly alarmLabel = alarmLabel;
   protected readonly zones = computed(() =>
     this.worldClocks().map(({ id, city, offsetHours }) => {
-      const time = new Date(this.clock.now().getTime() + offsetHours * HOUR);
+      const timeZone = WORLD_CLOCK_DIRECTORY.find(entry => entry.city === city)?.timeZone;
+      const now = this.clock.now();
+      const time = timeZone ? now : new Date(now.getTime() + offsetHours * HOUR);
       return {
         id,
         city,
         offset: offsetHours,
         time,
-        label: this.i18n.formatDate(time, { hour: 'numeric', minute: '2-digit' })
+        timeZone,
+        label: this.i18n.formatDate(time, { timeZone, hour: 'numeric', minute: '2-digit' })
       };
     })
   );
@@ -382,24 +404,10 @@ export class ClockApp {
         })
       )
     );
-    /* 启动时恢复闹钟列表；之后每次改动写回偏好。 */
-    this.preferences.ready.then(
-      () => {
-        const saved = this.preferences.get(ALARMS_KEY, isAlarmList);
-        if (saved) this.alarmsState.set(saved);
-        this.restoredAlarms.set(true);
-      },
-      () => undefined
-    );
-    effect(() => {
-      const alarms = this.alarmsState();
-      if (!this.restoredAlarms()) return;
-      untracked(() => void this.preferences.set(ALARMS_KEY, alarms).catch(() => undefined));
-    });
     /* 每秒检查一次：到点的闹钟响铃，倒计时归零也响。 */
     effect(() => {
       const now = this.clock.now();
-      for (const alarm of this.alarmsState()) {
+      for (const alarm of this.alarms()) {
         if (!shouldRing(alarm, now, this.lastRung.get(alarm.id))) continue;
         this.lastRung.set(alarm.id, minuteKey(now));
         playAlarmTone();
@@ -430,43 +438,46 @@ export class ClockApp {
   }
 
   protected async addCity(city: string, offsetHours: number): Promise<void> {
-    await this.data.ensureSeeded(WorldClock);
-    await this.data.transaction(async executor => {
-      await executor.getRepository(WorldClock).create(
-        this.data.instantiate(WorldClock, {
-          city,
-          offsetHours,
-          position: nextWorldClockPosition(this.worldClocks().map(clock => clock.position))
-        })
-      );
+    await this.write(async () => {
+      await this.data.ensureSeeded(WorldClock);
+      await this.data.transaction(async executor => {
+        await executor.getRepository(WorldClock).create(
+          this.data.instantiate(WorldClock, {
+            city,
+            offsetHours,
+            position: nextWorldClockPosition(this.worldClocks().map(clock => clock.position))
+          })
+        );
+      });
     });
   }
 
   protected removeCity(id: string): void {
     const city = this.worldClocks().find(clock => clock.id === id);
     if (!city) return;
-    void this.data.transaction(async executor => {
-      await executor.getRepository(WorldClock).remove(city);
-    });
+    void this.write(() =>
+      this.data.transaction(async executor => {
+        await executor.getRepository(WorldClock).remove(city);
+      })
+    );
   }
 
   protected addAlarm(value: string): void {
     const time = parseAlarmTime(value);
     if (!time) return;
-    this.alarmsState.update(alarms =>
+    void this.changeAlarms(alarms =>
       upsertAlarm(alarms, { id: crypto.randomUUID(), hour: time.hour, minute: time.minute, enabled: true })
     );
   }
 
   protected toggleAlarm(id: string): void {
-    this.alarmsState.update(alarms =>
+    void this.changeAlarms(alarms =>
       alarms.map(alarm => (alarm.id === id ? { ...alarm, enabled: !alarm.enabled } : alarm))
     );
   }
 
   protected removeAlarm(id: string): void {
-    this.lastRung.delete(id);
-    this.alarmsState.update(alarms => removeAlarm(alarms, id));
+    void this.changeAlarms(alarms => removeAlarm(alarms, id));
   }
 
   protected stopwatchToggle(): void {
@@ -486,11 +497,29 @@ export class ClockApp {
 
   protected timerStart(value: string): void {
     const seconds = parseDurationSeconds(value);
+    this.timerInvalid.set(seconds === null);
     if (seconds === null) return;
     this.timerEnds.set(Date.now() + seconds * 1000);
   }
 
   protected timerCancel(): void {
     this.timerEnds.set(null);
+  }
+
+  private async changeAlarms(update: (alarms: readonly Alarm[]) => readonly Alarm[]): Promise<void> {
+    await this.write(() => this.preferences.update(ALARMS_KEY, isAlarmList, current => update(current ?? [])));
+  }
+
+  private async write(operation: () => Promise<void>): Promise<void> {
+    if (this.writing()) return;
+    this.writing.set(true);
+    this.writeError.set('');
+    try {
+      await operation();
+    } catch (error) {
+      this.writeError.set(localWriteFailureMessage(error, key => this.i18n.t(key)));
+    } finally {
+      this.writing.set(false);
+    }
   }
 }

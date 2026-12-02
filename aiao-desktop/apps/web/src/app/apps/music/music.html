@@ -53,6 +53,10 @@
         <div class="mu-hd">
           <h2 data-mtitle>{{ title() }}</h2>
           <span data-mcount>{{ count() }}</span>
+          <p>{{ i18n.t('apps.music.localSource') }}</p>
+          @if (audioFailed()) {
+            <p role="alert">{{ i18n.t('apps.music.audioFailed') }}</p>
+          }
         </div>
         <div data-mbody style="flex: 1; display: flex; flex-direction: column; min-height: 0">
           @if (body() === 'search' && !rows().length) {
@@ -128,11 +132,21 @@
     </div>
     <div class="mu-bar">
       <div class="ctl">
-        <button (click)="skip(-1)" data-c="prev"><svg appIcon="g-bwd"></svg></button>
-        <button class="big" (click)="toggle()" data-c="play">
+        <button [attr.aria-label]="i18n.t('apps.music.previous')" (click)="skip(-1)" data-c="prev" tabindex="0">
+          <svg appIcon="g-bwd"></svg>
+        </button>
+        <button
+          class="big"
+          [attr.aria-label]="playing() ? i18n.t('apps.music.pause') : i18n.t('apps.music.play')"
+          (click)="toggle()"
+          data-c="play"
+          tabindex="0"
+        >
           <svg [appIcon]="playing() ? 'g-pause' : 'g-play'"></svg>
         </button>
-        <button (click)="skip(1)" data-c="next"><svg appIcon="g-fwd"></svg></button>
+        <button [attr.aria-label]="i18n.t('apps.music.next')" (click)="skip(1)" data-c="next" tabindex="0">
+          <svg appIcon="g-fwd"></svg>
+        </button>
       </div>
       @if (song(); as current) {
         <div class="cv" data-npcv><app-album-art [index]="current.album" /></div>

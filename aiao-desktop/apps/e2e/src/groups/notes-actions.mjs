@@ -9,7 +9,7 @@ const TABLE = 'desktop$note';
 export const notesActions = {
   name: 'notes-actions',
   description: 'Notes 置顶与取消置顶写入本地 SQLite',
-  keys: ['notesActions.pinPersists', 'notesActions.unpinPersists'],
+  keys: ['notesActions.pinPersists', 'notesActions.unpinPersists', 'notesActions.searchAndClear'],
   async run(session) {
     const { closeAll, launch, win } = session.helpers;
     await session.openDesktop();
@@ -21,6 +21,18 @@ export const notesActions = {
     const result = traced('notes-actions');
     const note = rows().filter({ hasText: 'Window shadow recipe' });
     await expect(note).toHaveCount(1);
+    const search = window.getByRole('textbox', { name: 'Search notes' });
+    const initialCount = await rows().count();
+    for (const query of ['WINDOW SHADOW RECIPE', 'hairline that defines the edge']) {
+      await search.fill(query);
+      await expect(rows()).toHaveCount(1);
+      await expect(note).toBeVisible();
+    }
+    await search.fill('missing-note-73392');
+    await expect(rows()).toHaveCount(0);
+    await search.fill('');
+    await expect(rows()).toHaveCount(initialCount);
+    result.searchAndClear = true;
     await note.click();
     await window.locator('[data-pin]').click();
     result.pinPersists =

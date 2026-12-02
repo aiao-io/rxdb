@@ -2,20 +2,20 @@ import { Component, ElementRef, computed, inject, input, signal } from '@angular
 
 import { MenuItemAria, menuItemAria } from '../services/aria';
 import { typeaheadIndex } from '../services/focus-order';
-import { MenuCommand, MenuEntry, isMenuCommand } from '../services/menu';
+import { MenuCommand, MenuEntry, MenuSearchField, isMenuCommand } from '../services/menu';
 import { PopoverService } from '../services/popover';
 import { Icon } from './icon';
 
 type MenuRow =
   | { readonly type: 'sep' }
   | { readonly type: 'head'; readonly text: string }
-  | { readonly type: 'field'; readonly placeholder: string }
+  | { readonly type: 'field'; readonly field: MenuSearchField }
   | { readonly type: 'item'; readonly command: MenuCommand; readonly aria: MenuItemAria };
 
 const toRow = (entry: MenuEntry): MenuRow => {
   if (entry === '-') return { type: 'sep' };
   if ('head' in entry) return { type: 'head', text: entry.head };
-  if ('field' in entry) return { type: 'field', placeholder: entry.field };
+  if ('field' in entry) return { type: 'field', field: entry };
   return { type: 'item', command: entry, aria: menuItemAria(entry) };
 };
 
@@ -116,7 +116,13 @@ interface MenuGroup {
           } @else if (row.type === 'field') {
             <div class="mfield sfield">
               <svg appIcon="g-search"></svg
-              ><input [attr.aria-label]="row.placeholder" [placeholder]="row.placeholder" spellcheck="false" />
+              ><input
+                #query
+                [attr.aria-label]="row.field.field"
+                [placeholder]="row.field.field"
+                (keydown.enter)="submitSearch($event, row.field, query.value)"
+                spellcheck="false"
+              />
             </div>
           } @else {
             <div
@@ -213,6 +219,14 @@ export class MenuList {
   }
 
   /** 点击、回车或空格：子菜单项展开下一层，其余执行命令。 */
+  protected submitSearch(event: Event, field: MenuSearchField, query: string): void {
+    if ((event as KeyboardEvent).isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.popover.close(false, 'command');
+    setTimeout(() => field.search(query), 0);
+  }
+
   protected activate(command: MenuCommand, event?: Event): void {
     if (command.disabled) return;
     if (command.submenu?.length) {

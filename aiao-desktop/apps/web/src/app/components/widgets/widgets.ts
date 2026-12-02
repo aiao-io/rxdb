@@ -92,7 +92,7 @@ export class WeatherWidget {
   host: { class: 'wgt', '(dblclick)': "wm.open('stocks')" },
   template: `
     <div class="wh">
-      <span class="t">{{ i18n.t('apps.stocks.title') }}</span><span class="s">{{ stamp() }}</span>
+      <span class="t">{{ i18n.t('apps.stocks.title') }}</span><span class="s">{{ i18n.t('apps.stocks.demoLabel') }}</span>
     </div>
     <div class="stk">
       @for (ticker of tickers(); track ticker.s; let i = $index) {
@@ -120,5 +120,4 @@ export class StocksWidget {
   protected readonly wm = inject(WindowManager);
   protected readonly i18n = useI18n();
   protected readonly tickers = computed(() => this.watchlist().map(toTicker));
-  protected readonly stamp = computed(() => this.i18n.formatDate(new Date(), { hour: 'numeric', minute: '2-digit' }));
 }

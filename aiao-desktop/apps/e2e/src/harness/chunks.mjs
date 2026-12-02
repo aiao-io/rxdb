@@ -90,10 +90,10 @@ export const terminalRuntimeScripts = distRoot => [
   ...declarations(distRoot, /\bthis\.name\s*=\s*[`"](VivariError)[`"]/g).keys()
 ];
 
-/** 通过产物保留的模块导出名定位磁盘图片种子编码器与它的静态依赖。 */
+/** 通过产物保留的模块导出名定位初始磁盘内容、图片编码器及其静态依赖。 */
 export function diskImageSeedScripts(distRoot) {
-  const encoders = declarations(distRoot, /\bexport\s*\{[^{}]*\bas\s+(photoEncoder)\b[^{}]*\}/g);
-  return scriptClosure(distRoot, encoders.keys());
+  const seeds = declarations(distRoot, /\bexport\s*\{[^{}]*\bas\s+(photoEncoder|buildSeed)\b[^{}]*\}/g);
+  return scriptClosure(distRoot, seeds.keys());
 }
 
 /**

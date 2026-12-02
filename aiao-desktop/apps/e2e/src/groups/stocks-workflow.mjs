@@ -14,7 +14,8 @@ export const stocksWorkflow = {
     'stocksWorkflow.emptySearch',
     'stocksWorkflow.clearsSearch',
     'stocksWorkflow.detailFollowsSelection',
-    'stocksWorkflow.declaresDemoData'
+    'stocksWorkflow.declaresDemoData',
+    'stocksWorkflow.widgetDeclaresDemo'
   ],
   async run(session) {
     const { helpers } = session;
@@ -22,6 +23,10 @@ export const stocksWorkflow = {
 
     await session.openDesktop();
     await helpers.closeAll();
+    const widget = session.page.locator('#dwidgets app-stocks-widget');
+    await expect(widget.locator('.stk .row')).toHaveCount(3);
+    await expect(widget.locator('.wh .s')).toHaveText('Demo data');
+    result.widgetDeclaresDemo = true;
     await helpers.launch('Stocks');
 
     const window = helpers.win('stocks');

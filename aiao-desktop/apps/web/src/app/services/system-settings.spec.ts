@@ -1,4 +1,3 @@
-import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,14 +37,12 @@ function setup({ saved, ready = Promise.resolve(), write = async () => undefined
     external.next(keys);
   };
   const wallpaper = { set: vi.fn() };
-  const errors = { handleError: vi.fn() };
   configureServices([
     SystemSettingsStore,
     SystemState,
     ThemeService,
     { provide: WallpaperService, useValue: wallpaper },
-    { provide: Preferences, useValue: preferences },
-    { provide: ErrorHandler, useValue: errors }
+    { provide: Preferences, useValue: preferences }
   ]);
   const store = TestBed.inject(SystemSettingsStore);
   return {
@@ -54,8 +51,7 @@ function setup({ saved, ready = Promise.resolve(), write = async () => undefined
     theme: TestBed.inject(ThemeService),
     preferences,
     wallpaper,
-    remote,
-    errors
+    remote
   };
 }
 
@@ -207,7 +203,7 @@ describe('SystemSettingsStore 写回', () => {
     const [key, snapshot] = preferences.set.mock.calls[0] as unknown as [string, Record<string, unknown>];
     expect(key).toBe(SETTINGS_KEY);
     expect(snapshot).toMatchObject({ accent: 'green', appearance: 'light', volume: 0.65, wallpaper: 'tahoe' });
-    expect(Object.keys(snapshot)).toHaveLength(26);
+    expect(Object.keys(snapshot)).toHaveLength(27);
   });
 
   it('拖滑块时只在停手后写一次，写的是最后的值', async () => {
@@ -234,20 +230,39 @@ describe('SystemSettingsStore 写回', () => {
     expect(preferences.set).not.toHaveBeenCalled();
   });
 
-  it('写回失败交给 ErrorHandler 报告（不吞掉），也不影响后续的改动', async () => {
-    const failure = new Error('磁盘满了');
-    const write = vi.fn().mockRejectedValueOnce(failure).mockResolvedValue(undefined);
-    const { system, preferences, errors } = setup({ write });
+  it('写回失败保留本地选择，显式重试将同一份设置持久化', async () => {
+    const write = vi.fn().mockRejectedValueOnce(new Error('磁盘满了')).mockResolvedValue(undefined);
+    const { store, system, preferences, remote } = setup({ write });
     await settle();
-    system.wifi.set(false);
+    system.wifiName.set('CoffeeHouse Guest');
     TestBed.tick();
     await vi.advanceTimersByTimeAsync(400);
-    expect(errors.handleError).toHaveBeenCalledExactlyOnceWith(failure);
+    expect(store.saveFailed()).toBe(true);
+    remote({ wifiName: 'Prasen 5G' });
+    expect(system.wifiName()).toBe('CoffeeHouse Guest');
+    store.retry();
+    await vi.advanceTimersByTimeAsync(400);
+    expect(store.saveFailed()).toBe(false);
+    expect(preferences.set).toHaveBeenCalledTimes(2);
+    expect(preferences.set.mock.calls[1][1]).toMatchObject({ wifiName: 'CoffeeHouse Guest' });
+  });
+
+  it('写入途中改回默认值，完成后仍按最终选择写回', async () => {
+    const first = Promise.withResolvers<void>();
+    const write = vi.fn().mockReturnValueOnce(first.promise).mockResolvedValue(undefined);
+    const { system, preferences } = setup({ write });
+    await settle();
     system.bluetooth.set(false);
     TestBed.tick();
     await vi.advanceTimersByTimeAsync(400);
-    expect(preferences.set).toHaveBeenCalledTimes(2);
-    expect(errors.handleError).toHaveBeenCalledTimes(1);
+    system.bluetooth.set(true);
+    TestBed.tick();
+    first.resolve();
+    await vi.advanceTimersByTimeAsync(401);
+    expect(preferences.set.mock.calls.map(([, value]) => value)).toEqual([
+      expect.objectContaining({ bluetooth: false }),
+      expect.objectContaining({ bluetooth: true })
+    ]);
   });
 });
 
@@ -336,6 +351,7 @@ describe('SystemSettingsStore 多标签页（ADESK-US-105）', () => {
       muted: true,
       brightness: 0.5,
       wifi: false,
+      wifiName: 'Prasen 5G',
       bluetooth: false,
       dockSize: 70,
       dockMag: 1.8,

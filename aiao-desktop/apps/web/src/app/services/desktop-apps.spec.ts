@@ -61,7 +61,8 @@ describe('应用登记表', () => {
       ids.filter(id => DESKTOP_APP_MANIFESTS[id as keyof typeof DESKTOP_APP_MANIFESTS].kind === kind);
     expect(byKind('system')).toEqual(['launchpad', 'trash']);
     expect(byKind('web')).toEqual(['vscode']);
-    expect(byKind('builtin')).toHaveLength(32);
+    expect(byKind('builtin')).toHaveLength(33);
+    expect(DESKTOP_APP_MANIFESTS.coding).toMatchObject({ kind: 'builtin', single: true, name: 'Remote Coding' });
   });
 
   it('Aiao Code 登记为单窗口的集成应用，指向线上地址，授予跨源隔离与剪贴板', () => {

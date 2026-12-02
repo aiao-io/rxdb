@@ -21,6 +21,7 @@ const BUILTIN_LOADERS: Readonly<Record<BuiltinAppId, AppLoader>> = {
   finder: async () => FinderApp,
   terminal: () => import('./terminal/terminal').then(m => m.TerminalApp),
   github: loadGithubApp,
+  coding: () => import('./coding/coding').then(m => m.RemoteCodingApp),
   calculator: () => import('./calculator/calculator').then(m => m.CalculatorApp),
   about: () => import('./about/about').then(m => m.AboutApp),
   textedit: () => import('./textedit/textedit').then(m => m.TextEditApp),

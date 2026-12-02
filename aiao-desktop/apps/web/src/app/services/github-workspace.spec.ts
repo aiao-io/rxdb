@@ -94,6 +94,24 @@ describe('桌面共享 Git 仓库', () => {
     journal.read.mockResolvedValue(null);
   });
 
+  it('核对回显仅使用匹配 origin 和检出分支的已提交文件，并区分远程与本地提交号', async () => {
+    rows.set(id, { ...initial, owner: 'Example', repo: 'Repo', remoteHead: 'r1', remoteTree: 'tree', localHead: 'abc' });
+    git.origin.mockResolvedValue('https://github.com/example/repo.git');
+    git.status.mockResolvedValue({ branch: 'main', head: 'abc', entries: [] });
+    git.committed.mockResolvedValue(snapshot);
+    const identity = { origin: 'https://github.com/example/repo', branch: 'main' };
+    expect(await workspace.overlayHead(id, identity)).toMatchObject({ head: 'abc', upstream: 'r1', files: [original] });
+    git.status.mockResolvedValue({ branch: 'main', head: 'new-local' });
+    expect((await workspace.overlayHead(id, identity))?.upstream).toBeNull();
+    git.status.mockResolvedValue({ branch: 'other', head: 'abc' });
+    expect(await workspace.overlayHead(id, identity)).toBeNull();
+    git.status.mockResolvedValue({ branch: 'main', head: 'abc' });
+    git.origin.mockResolvedValue('https://github.com/another/repo');
+    expect(await workspace.overlayHead(id, identity)).toBeNull();
+    expect(git.save).not.toHaveBeenCalled();
+    expect(remote.fetchHead).not.toHaveBeenCalled();
+  });
+
   it('按最深目录查找仓库，打开已有目录不创建仓库，同名导入会先拒绝', async () => {
     const nested = { ...initial, projectId: 'nested', rootPath: [...root, 'nested'] };
     rows.set('nested', nested);

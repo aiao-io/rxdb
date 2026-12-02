@@ -1,4 +1,4 @@
-import { DestroyRef, ErrorHandler, Service, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Service, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
@@ -74,7 +74,8 @@ export class SystemSettingsStore {
   private readonly theme = inject(ThemeService);
   private readonly wallpaper = inject(WallpaperService);
   private readonly preferences = inject(Preferences);
-  private readonly errors = inject(ErrorHandler);
+  private readonly lifecycle = inject(DestroyRef);
+  private writing = false;
   /** 启动恢复做完了；是 signal，所以恢复完成本身也会让写回的 effect 再看一遍（补写恢复之前的改动）。 */
   private readonly restored = signal(false);
   /** 有改动正在等防抖、尚未写出。 */
@@ -83,6 +84,8 @@ export class SystemSettingsStore {
   /** 字段清单与构造时的默认值在构造函数里取：那时公共信号都已初始化，清单才能抓到它们。 */
   private readonly fields: readonly SettingField[];
   private readonly defaults: Settings;
+
+  readonly saveFailed = signal(false);
 
   /** 提示音选择（无播放，只存选择）。 */
   readonly alertSound = signal<AlertSoundKey>('boop');
@@ -115,7 +118,11 @@ export class SystemSettingsStore {
         takeUntilDestroyed()
       )
       .subscribe(() => this.adoptRemote());
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
+    this.lifecycle.onDestroy(() => clearTimeout(this.timer));
+  }
+
+  retry(): void {
+    if (this.saveFailed()) this.schedule(this.snapshot());
   }
 
   /** 别的标签页写了设置：恢复到库里的现状。启动恢复还没做、或本标签页有没写出的改动时不动。 */
@@ -140,15 +147,27 @@ export class SystemSettingsStore {
   }
 
   private schedule(snapshot: Settings): void {
+    if (this.writing || this.lifecycle.destroyed) return;
     clearTimeout(this.timer);
     /* 与库里一样就不必写：刚从库里恢复、刚采用了别的标签页的设置、改了又改回去、或库里还没有设置而用户什么也没改（基线是默认值）。 */
     const baseline = this.preferences.get(SETTINGS_KEY, isSettings) ?? this.defaults;
     this.pending = !sameSettings(baseline, snapshot);
-    if (!this.pending) return;
-    this.timer = setTimeout(() => {
+    this.saveFailed.set(false);
+    if (this.pending) this.timer = setTimeout(() => void this.save(snapshot), SAVE_DELAY);
+  }
+
+  private async save(snapshot: Settings): Promise<void> {
+    this.writing = true;
+    try {
+      await this.preferences.set(SETTINGS_KEY, snapshot);
       this.pending = false;
-      this.preferences.set(SETTINGS_KEY, snapshot).catch((error: unknown) => this.errors.handleError(error));
-    }, SAVE_DELAY);
+    } catch {
+      this.saveFailed.set(true);
+    } finally {
+      this.writing = false;
+    }
+    const current = this.snapshot();
+    if (!sameSettings(current, snapshot)) this.schedule(current);
   }
 
   private describeFields(): readonly SettingField[] {
@@ -192,6 +211,7 @@ export class SystemSettingsStore {
         apply: value => system.setBrightness(value as number)
       },
       plain('wifi', system.wifi, isBoolean),
+      plain('wifiName', system.wifiName, value => typeof value === 'string' && value.length > 0),
       plain('bluetooth', system.bluetooth, isBoolean),
       plain('dockSize', system.dockSize, isNumber),
       plain('dockMag', system.dockMag, isNumber),

@@ -1,3 +1,5 @@
+import { expect } from 'playwright/test';
+
 /** 地名搜索和 GitHub 授权由用户触发，说明页里必须列出对应主机。 */
 const NAMED_HOSTS = ['nominatim.openstreetmap.org', 'github.com'];
 
@@ -43,6 +45,7 @@ export const externalContent = {
     'safari.noReader',
     'safari.liveWebsite',
     'safari.formsWork',
+    'safari.findScope',
     'safari.navigation',
     'safari.credentialless',
     'safari.isolationPreserved',
@@ -127,12 +130,27 @@ async function verifySafari(session) {
     await address.fill(url);
     await address.press('Enter');
   };
+  const find = safari.getByRole('textbox', { name: 'Find on page' });
+  const showFind = async () => {
+    await page.getByRole('menubar').getByRole('menuitem', { name: 'Edit', exact: true }).click();
+    await page.getByRole('menuitem', { name: /^Find…/ }).click();
+    await expect(find).toBeFocused();
+  };
+  await showFind();
+  await find.fill('Favourites');
+  await expect(safari.locator('[data-page] mark')).toHaveText('Favourites');
+  await expect(safari.locator('[data-sf-findcount]')).toHaveText('1 of 1');
+  await find.fill('absent-query-89268');
+  await expect(safari.locator('[data-page] mark')).toHaveCount(0);
+  await find.press('Escape');
+  await expect(find).toHaveCount(0);
   const pagesBefore = context.pages().length;
   await open(first);
   const result = {
     noReader: (await safari.locator('[data-reader], [data-reader-disclosure], .rdr').count()) === 0,
     liveWebsite: false,
     formsWork: false,
+    findScope: false,
     navigation: false,
     credentialless: false,
     isolationPreserved: await page.evaluate(() => crossOriginIsolated && typeof SharedArrayBuffer === 'function'),
@@ -144,6 +162,12 @@ async function verifySafari(session) {
   await content.getByRole('heading', { name: 'Live website' }).waitFor();
   result.liveWebsite = (await frame.getAttribute('src')) === first && context.pages().length === pagesBefore;
   result.credentialless = (await frame.getAttribute('credentialless')) !== null && !navigations[0].headers.cookie;
+  await showFind();
+  await find.fill('Live website');
+  await expect(page.locator('#toast')).toHaveText('Find works on the Start Page and local pages only.');
+  await expect(safari.locator('[data-page] mark')).toHaveCount(0);
+  await find.press('Escape');
+  result.findScope = true;
   await content.getByRole('textbox', { name: 'Search web' }).fill('aiao desktop');
   const submitted = page.waitForRequest(request => new URL(request.url()).searchParams.get('wd') === 'aiao desktop');
   await content.getByRole('button', { name: 'Search', exact: true }).click();

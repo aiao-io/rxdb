@@ -5,7 +5,7 @@ status: Backlog
 priority: High
 epic: ADESK-EPIC-006
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [application, remote, terminal, gateway, shell]
 dependsOn: [ADESK-US-213]
 capabilities: []
@@ -31,7 +31,7 @@ capabilities: []
 - **标识与区分**：远程 shell 明确标出远程目标身份，与本地终端在视觉上可区分；连接失败显示原因与重试入口。
 - **断线恢复**：连接中断后重连，输出追赶不丢；不可恢复时状态明确。
 - **低延迟**：按键到回显、命令输出到显示的低延迟验收（见 AC#6 的口径）。
-- **权限边界**：远程 shell 执行范围受网关第二道闸约束（同 [ADESK-US-213](ADESK-US-213-remote-coding-client.md) AC#8 的目录白名单与敏感路径黑名单）。
+- **权限边界**：远程 shell 只允许在隔离的低权限 OS 环境中运行；隔离不可用时不得启动，不能靠过滤命令文本保护宿主。
 
 ### Out of Scope
 
@@ -40,6 +40,13 @@ capabilities: []
 - 在终端里直接编辑远程文件（编辑经 Aiao Code 回显与 [ADESK-US-214](ADESK-US-214-working-tree-overlay-sync.md) 的 overlay 同步承接）。
 - 未经授权的远程目标、任意公网代理与隐藏转发。
 
+## 交付阶段
+
+| 阶段 | 范围                   | 关闭判据   | 依赖                                       |
+| ---- | ---------------------- | ---------- | ------------------------------------------ |
+| A    | 本机网关远程 shell     | AC#1～AC#4 | US-213 阶段 A                              |
+| B    | 登记目标接入与断线恢复 | AC#5～AC#6 | 阶段 A；ADESK-US-210 阶段 A；US-213 阶段 B |
+
 ## 验收标准
 
 | #   | 前置条件                                             | 操作                       | 预期结果                                                                                                                                                      | 状态 |
@@ -47,7 +54,7 @@ capabilities: []
 | 1   | 已登记远程目标且网关可达                             | 在 Terminal 打开远程 shell | shell 在远程主机执行命令，输出按序流式显示，命令结果与在远程主机本地执行一致                                                                                  | ⬜   |
 | 2   | 远程 shell 与本地终端并存                            | 查看两者标识               | 远程 shell 标出远程目标身份，与本地终端可区分                                                                                                                 | ⬜   |
 | 3   | 远程 shell 运行中                                    | 缩放窗口、按 Ctrl+C        | TTY 尺寸变化对远程命令生效；中断作用于远程命令并显示状态                                                                                                      | ⬜   |
-| 4   | 远程命令超出网关允许范围（如访问敏感路径）           | 在远程 shell 执行          | 网关独立拒绝并显示原因，不执行                                                                                                                                | ⬜   |
+| 4   | 远程命令超出网关允许范围（如访问敏感路径）           | 在远程 shell 执行          | 操作系统隔离拒绝访问且终端反馈失败；隔离不可用则拒绝创建 shell                                                                                                | ⬜   |
 | 5   | shell 会话进行中连接中断、网关重启                   | 重连并继续                 | 输出追赶不丢；不可恢复的会话有明确状态与处理入口                                                                                                              | ⬜   |
 | 6   | 远程 shell 运行中，产生交互与输出（单条输出 ≤ 4KiB） | 观察按键回显与输出延迟     | 按键到回显、命令输出到显示：本机 P95 ≤ 200ms、局域网 P95 ≤ 300ms（连续采样 30 次取 P95；起算点=网关收到按键/命令输出、终点=界面显示；网络中断样本单列不计入） | ⬜   |
 
@@ -69,6 +76,6 @@ capabilities: []
 
 - [ADESK-EPIC-006 远程应用仿真与调度](../../epics/ADESK-EPIC-006.md)
 - [ADESK-US-213 远程编码客户端](ADESK-US-213-remote-coding-client.md)
-- [ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](ADESK-US-214-working-tree-overlay-sync.md)
-- [ADESK-US-210 远程应用仿真与调度](ADESK-US-210-remote-app-simulation-and-scheduling.md)
+- [ADESK-US-214 工作区未提交变更回显与提交清理](ADESK-US-214-working-tree-overlay-sync.md)
+- [ADESK-US-210 远程目标登记、能力声明与连接会话](ADESK-US-210-remote-app-simulation-and-scheduling.md)
 - [远程编码客户端可行性研究](../../plans/remote-coding-client-feasibility.md)

@@ -83,3 +83,12 @@ describe('shouldAwaitZhCatalog（zh 设备首屏预热判定，ADESK-US-132 AC6�
     expect(shouldAwaitZhCatalog(locale)).toBe(false);
   });
 });
+
+it('首屏包含启动台与菜单标签，但不携带仅在打开帮助与远程编码时使用的正文', () => {
+  for (const messages of [DESKTOP_MESSAGES_EN, DESKTOP_MESSAGES_ZH]) {
+    expect(messages['shell.help.title']).toBeTruthy();
+    expect(messages['apps.coding.name']).toBeTruthy();
+    expect(messages['shell.help.erase.text']).toBeUndefined();
+    expect(messages['apps.coding.scope']).toBeUndefined();
+  }
+});

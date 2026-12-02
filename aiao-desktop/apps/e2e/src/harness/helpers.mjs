@@ -5,6 +5,24 @@ export const passes = promise =>
     () => false
   );
 
+/** 关闭按钮会随窗口动画消失，在同一次页面任务内选择并点击。 */
+export async function closeWindows(page, selector) {
+  for (let guard = 0; guard < 40; guard++) {
+    const clicked = await page.evaluate(target => {
+      const close = document.querySelector(target);
+      if (!close) return false;
+      close.click();
+      return true;
+    }, selector);
+    if (!clicked) return;
+    await page.waitForTimeout(240);
+    const discard = page.getByRole('alertdialog', { name: 'Save changes before closing?' })
+      .getByRole('button', { name: 'Don’t Save', exact: true });
+    if (await discard.isVisible()) await discard.click();
+  }
+  throw new Error(`Windows still open after 40 close attempts: ${selector}`);
+}
+
 /**
  * 桌面页面的常用操作与等待。每个检查组用自己页面创建一份，互不共享状态。
  *
@@ -14,18 +32,7 @@ export function createHelpers(page) {
   /** 某个应用的窗口（不含正在关闭的）。 */
   const win = id => page.locator(`.win[data-app="${id}"]:not(.closing)`);
 
-  const closeAll = async () => {
-    for (let guard = 0; guard < 40; guard++) {
-      const close = page.locator('.win:not(.closing) .tl .c');
-      if ((await close.count()) === 0) return;
-      await close.first().dispatchEvent('click');
-      await page.waitForTimeout(240);
-      const discard = page
-        .getByRole('alertdialog', { name: 'Save changes before closing?' })
-        .getByRole('button', { name: 'Don’t Save', exact: true });
-      if (await discard.isVisible()) await discard.click();
-    }
-  };
+  const closeAll = () => closeWindows(page, '.win:not(.closing) .tl .c');
 
   /**
    * 等桌面启动时的窗口恢复结束（ADESK-US-104）：至少有一个窗口、窗口数连续 `stable` 毫秒不变、没有窗口还在「Opening…」。

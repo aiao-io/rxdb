@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
+import { ContentActions } from '../../services/content-actions';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { FileSystem, describeDiskError } from '../../services/file-system';
@@ -100,6 +101,7 @@ const exec = (command: string): void => {
 @Component({
   selector: 'app-safari',
   imports: [Icon, NgTemplateOutlet, TrafficLights],
+  providers: [ContentActions],
   host: { style: 'display: contents' },
   templateUrl: './safari.html'
 })
@@ -133,6 +135,7 @@ export class SafariApp {
   private findHint = false;
   /** 正在拖动的标签下标；没有拖动时为 null。 */
   private dragFrom: number | null = null;
+  protected readonly actions = inject(ContentActions);
   protected readonly i18n = useI18n();
 
   protected readonly system = inject(SystemState);
@@ -252,10 +255,9 @@ export class SafariApp {
 
   protected share(): void {
     const url = this.tab().url;
-    /* 本地文件的地址本身就是 file:// 链接，照原样复制，不补 https 前缀。 */
+    if (!url) return this.toast.show('apps.safari.toast.nothingToShare');
     const target = kindOf(url) === 'file' ? url : externalUrl(url);
-    if (navigator.clipboard && url) void navigator.clipboard.writeText(target).catch(() => undefined);
-    this.toast.show(url ? 'apps.safari.toast.copiedLink' : 'apps.safari.toast.nothingToShare');
+    void this.actions.copy(target, 'apps.safari.toast.copiedLink');
   }
 
   protected newTab(): void {

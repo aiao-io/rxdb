@@ -1,3 +1,4 @@
+import type { IRepository, TransactionExecutor } from '@aiao/rxdb';
 import { ErrorHandler, Service, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, merge } from 'rxjs';
@@ -61,18 +62,25 @@ export class Preferences {
   update<T>(
     key: string,
     guard: (value: unknown) => value is T,
-    updater: (current: T | undefined) => unknown
+    updater: (current: T | undefined) => unknown,
+    relatedWrite?: (executor: TransactionExecutor) => Promise<void>
   ): Promise<void> {
     return this.enqueue(async () => {
       await this.ready;
-      const saved = await this.data.tabs.exclusive(async () => {
-        const repository = await this.data.repository(SystemPreference);
+      const apply = async (repository: IRepository<typeof SystemPreference>) => {
         const [existing] = await repository.find({ where: keyIs(key), limit: 1 });
         const current = existing && guard(existing.value) ? existing.value : undefined;
         const value = updater(current);
         return existing ?
             repository.update(existing, { value })
           : repository.create(this.data.instantiate(SystemPreference, { key, value }));
+      };
+      const saved = await this.data.tabs.exclusive(async () => {
+        if (!relatedWrite) return apply(await this.data.repository(SystemPreference));
+        return this.data.transaction(async executor => {
+          await relatedWrite(executor);
+          return apply(executor.getRepository(SystemPreference));
+        });
       }, PREFERENCES_LOCK);
       this.known.set(key, fingerprint(saved.value));
       this.rows.update(rows => new Map(rows).set(key, saved));

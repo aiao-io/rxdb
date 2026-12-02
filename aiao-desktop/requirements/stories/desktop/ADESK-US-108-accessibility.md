@@ -47,12 +47,11 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：第 1～5 条由冒烟的无障碍树断言与键盘驱动用例覆盖（`aiao-desktop-e2e:e2e` 新增 `a11y` 检查组）；第 6 条是只在本机跑的读屏实测，不进 CI，结论记录在验收台账。
+验收证据：第 1～5 条由冒烟的无障碍树断言与键盘驱动用例覆盖（`aiao-desktop-e2e:e2e` 新增 `a11y` 检查组）；第 6 条是只在本机跑的读屏实测，不进 CI，结论记录在[验收台账](../../verification-report.md#us-108-本机读屏验收记录)。恢复人工验收时按[操作清单](../../../apps/e2e/VOICEOVER.md)填写 V01～V14。
 
 ## 技术笔记
 
-- 外壳组件多为自绘（窗口框架、Dock、菜单、浮层），需要补 role/aria 与焦点管理；自定义浮层（popover/overlay）的焦点陷阱与恢复要自建。
-- 外壳模板里现有的 `tabindex="-1"`（让可点击的非 button 元素满足 lint 的交互规则、又不让鼠标点击出现焦点环）不在 Tab 顺序里，与 AC#1 直接冲突。要改成可聚焦（`tabindex="0"` 或直接用 `button`），焦点环用 `:focus-visible` 只在键盘操作时显示，并把这条约定写进 [AGENTS.md](../../../AGENTS.md)，否则新代码会再写回去。
+- 菜单栏、Dock、窗口和浮层的键盘停靠点、方向键移动、浮层关闭后的焦点归还及 `:focus-visible` 约定见[前端可访问性约定](../../../AGENTS.md#前端约定可访问性)。
 - 窗口层叠是无障碍的关键点：后台窗口对读屏隐藏（aria-hidden 或等价手段），只暴露前台窗口的内容。
 - Playwright 的无障碍树断言可以进 CI；VoiceOver 实测只能在本机 macOS 上跑，作为人工证据。
 
@@ -61,18 +60,6 @@ capabilities: []
 - `aiao-desktop/apps/web/src/app/components/` — 窗口框架、Dock、菜单栏、浮层的 role/aria 与焦点管理。
 - `aiao-desktop/apps/e2e/src/smoke.mjs` — `a11y` 检查组。
 - `aiao-desktop/requirements/verification-report.md` — 读屏实测结论。
-
-## 本轮验收（2026-11-14）
-
-纯键盘导航、Finder菜单路径、窗口切换/最小化/还原、role/name与ARIA树更新由 `a11y` 验收。本轮先固定最小化动画中途的红测试，再修复 busy 吞掉还原和旧完成回调隐藏窗口的问题；三组并发回归通过。
-
-原始记录：[animation-restore-red.json](../../evidence/2026-11-14/animation-restore-red.json)、[animation-restore-green.json](../../evidence/2026-11-14/animation-restore-green.json)、[focus-red.txt](../../evidence/2026-11-14/focus-red.txt)、[focus-green.txt](../../evidence/2026-11-14/focus-green.txt)、[Chromium最终聚合检查](../../evidence/2026-11-14/chromium-verify.json)；执行环境、命令和证据边界见[证据索引](../../evidence/2026-11-14/README.md)与[验收台账](../../verification-report.md)。
-
-AC#6 仍缺真实VoiceOver逐条播报记录。已提供14步操作清单；2026-11-14检查时VoiceOver未运行，启动尝试没有形成实际播报证据。
-
-## 本轮延期（2026-11-15）
-
-用户明确要求「VoiceOver 跳过 未来再说」，本轮停止 AC#6 的真实读屏验收，V01～V14 未执行。故事保持 In Review，AC#6 保持未验收；该决定不豁免验收标准，也不构成读屏通过的证据。后续按 [VOICEOVER.md](../../../apps/e2e/VOICEOVER.md) 重新记录环境、初始设置与逐条实际播报，见[延期记录](../../evidence/2026-11-15/voiceover-deferral.json)。
 
 ## References
 

@@ -1,4 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
+import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { Component, computed, inject, signal } from '@angular/core';
 
 import { Preferences } from '../../../data/preferences';
 
@@ -18,6 +19,9 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
   imports: [],
   host: { style: 'display: contents' },
   template: `
+    @if (saveFailed()) {
+      <p role="alert">{{ i18n.t('settings.saveFailed') }}</p>
+    }
     <div class="st-label">Focus</div>
     <div class="st-group">
       <div class="st-item">
@@ -26,17 +30,16 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
           <div class="hint">While on, notifications go to Notification Centre without banners or sounds.</div>
         </div>
         <div class="rt">
-          <div
+          <button
             class="sw"
             [attr.aria-checked]="dnd()"
             [class.on]="dnd()"
             (click)="setDnd(!dnd())"
-            (keydown.enter)="setDnd(!dnd())"
             aria-label="Do Not Disturb"
             data-k="dnd"
             role="switch"
-            tabindex="0"
-          ></div>
+            type="button"
+          ></button>
         </div>
       </div>
     </div>
@@ -48,17 +51,16 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
           <div class="hint">Banners appear in the top-right corner and dismiss after a few seconds.</div>
         </div>
         <div class="rt">
-          <div
+          <button
             class="sw"
             [attr.aria-checked]="banners()"
             [class.on]="banners()"
             (click)="setBanners(!banners())"
-            (keydown.enter)="setBanners(!banners())"
             aria-label="Show notification banners"
             data-k="banners"
             role="switch"
-            tabindex="0"
-          ></div>
+            type="button"
+          ></button>
         </div>
       </div>
     </div>
@@ -67,16 +69,28 @@ const isBoolean = (value: unknown): value is boolean => typeof value === 'boolea
 export class NotificationsPane {
   private readonly preferences = inject(Preferences);
 
+  protected readonly i18n = useI18n();
+  protected readonly saveFailed = signal(false);
+
   /** 免打扰状态；库里还没有这个键时默认关闭。 */
   protected readonly dnd = computed(() => this.preferences.get(FOCUS_DND_KEY, isBoolean) ?? false);
   /** 横幅开关；库里还没有这个键时默认开启。 */
   protected readonly banners = computed(() => this.preferences.get(NOTIFICATION_BANNERS_KEY, isBoolean) ?? true);
 
   protected setDnd(on: boolean): void {
-    void this.preferences.set(FOCUS_DND_KEY, on);
+    void this.save(FOCUS_DND_KEY, on);
   }
 
   protected setBanners(on: boolean): void {
-    void this.preferences.set(NOTIFICATION_BANNERS_KEY, on);
+    void this.save(NOTIFICATION_BANNERS_KEY, on);
+  }
+
+  private async save(key: string, on: boolean): Promise<void> {
+    try {
+      await this.preferences.set(key, on);
+      this.saveFailed.set(false);
+    } catch {
+      this.saveFailed.set(true);
+    }
   }
 }

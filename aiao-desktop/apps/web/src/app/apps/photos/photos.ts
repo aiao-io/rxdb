@@ -11,8 +11,8 @@ import {
   viewChild
 } from '@angular/core';
 
-import { useI18n } from '@aiao/rxdb-i18n-angular';
-
+import { localWriteFailureMessage } from '../../data/local-write-error';
+import { usePhotosI18n } from '../../i18n/photos-catalog';
 import { ContentActions } from '../../services/content-actions';
 import { DesktopAppServices } from '../../services/desktop-app-services';
 import { DesktopMenus } from '../../services/desktop-menus';
@@ -118,7 +118,9 @@ export class PhotosApp {
   private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
   private destroyed = false;
 
-  protected readonly i18n = useI18n();
+  protected readonly i18n = usePhotosI18n();
+  protected readonly writing = signal(false);
+  protected readonly writeError = signal('');
   protected readonly actions = inject(ContentActions);
   protected readonly libraryViews = LIBRARY_VIEWS;
   protected readonly groups = GROUPS;
@@ -352,7 +354,8 @@ export class PhotosApp {
       this.toast.show('apps.photos.selectPhotoFirst');
       return;
     }
-    const favourite = await this.library.toggleFavourite(photo);
+    const favourite = await this.write(() => this.library.toggleFavourite(photo));
+    if (favourite === undefined) return;
     this.toast.show(favourite ? 'apps.photos.addedToFavourites' : 'apps.photos.removedFromFavourites');
   }
 
@@ -363,38 +366,42 @@ export class PhotosApp {
       this.toast.show('apps.photos.selectPhotoFirst');
       return;
     }
+    this.writeError.set('');
     this.confirmDelete.set(photo);
   }
 
   protected cancelDelete(): void {
+    if (this.writing()) return;
+    this.writeError.set('');
     this.confirmDelete.set(null);
   }
 
   /** 确认删除：普通视图移进废纸篓，废纸篓视图里永久删除。 */
   protected async deletePhoto(): Promise<void> {
     const photo = this.confirmDelete();
-    this.confirmDelete.set(null);
     if (!photo) return;
-    if (this.view() === RECENTLY_DELETED) {
-      const title = photo.title;
-      await this.library.remove(photo);
+    const permanent = this.view() === RECENTLY_DELETED;
+    const title = photo.title;
+    await this.write(async () => {
+      if (permanent) await this.library.remove(photo);
+      else await this.library.trashPhoto(photo);
+      this.confirmDelete.set(null);
       this.opened.set(null);
       this.picked.set(null);
-      this.toast.show('apps.photos.deletedPermanently', { name: title });
-    } else {
-      await this.library.trashPhoto(photo);
-      this.opened.set(null);
-      this.picked.set(null);
-      this.toast.show('apps.photos.movedToRecentlyDeleted', { name: photo.title });
-    }
+      this.toast.show(permanent ? 'apps.photos.deletedPermanently' : 'apps.photos.movedToRecentlyDeleted', {
+        name: title
+      });
+    });
   }
 
   /** 废纸篓里恢复一张照片。 */
   protected async recover(photo: PhotoAsset): Promise<void> {
-    await this.library.restorePhoto(photo);
-    this.opened.set(null);
-    this.picked.set(null);
-    this.toast.show('apps.photos.recovered', { name: photo.title });
+    await this.write(async () => {
+      await this.library.restorePhoto(photo);
+      this.opened.set(null);
+      this.picked.set(null);
+      this.toast.show('apps.photos.recovered', { name: photo.title });
+    });
   }
 
   /** 网格与详情图的右键菜单：收藏、复制地址与删除。 */
@@ -478,7 +485,8 @@ export class PhotosApp {
   protected async add(index: number): Promise<void> {
     const item = this.web()?.items[index];
     if (!item) return;
-    const photo = await this.library.add(item);
+    const photo = await this.write(() => this.library.add(item));
+    if (!photo) return;
     this.picked.set(photo.id);
     this.toast.show('apps.photos.addedToLibrary', { name: photo.title });
   }
@@ -519,6 +527,20 @@ export class PhotosApp {
       ],
       { keyboard: event.detail === 0, label: this.i18n.t('apps.photos.sharingAria') }
     );
+  }
+
+  private async write<T>(operation: () => Promise<T>): Promise<T | undefined> {
+    if (this.writing()) return;
+    this.writing.set(true);
+    this.writeError.set('');
+    try {
+      return await operation();
+    } catch (error) {
+      this.writeError.set(localWriteFailureMessage(error, key => this.i18n.t(key)));
+      return undefined;
+    } finally {
+      this.writing.set(false);
+    }
   }
 
   private keyStep(event: KeyboardEvent, delta: number): void {

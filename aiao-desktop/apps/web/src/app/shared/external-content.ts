@@ -38,10 +38,13 @@ export interface ExternalContentEntry {
   readonly apps: readonly string[];
 }
 
+export const LOOPBACK_GATEWAY_HOST = '127.0.0.1';
+
 /** 对清单里每一项都成立的事实，说明页开头统一写明；第一句是所有请求共有的：第三方至少看到用户的 IP。 */
 export const EXTERNAL_CONTENT_NOTICE: readonly string[] = [
   'Every request below lets that host see your IP address and the usual browser details, such as the User-Agent. “Sends” lists only what goes out on top of that.',
   'The requests go straight from your browser to each host. The desktop has no server or account of its own in between.',
+  `Remote Coding is separate: it pairs with your local gateway (${LOOPBACK_GATEWAY_HOST}). When you send a request, the gateway sends the prompt and your answers to Claude using the operator’s account. Usage may incur charges.`,
   'If a host can’t be reached, the desktop keeps working: that picture, map or forecast is simply missing.'
 ];
 

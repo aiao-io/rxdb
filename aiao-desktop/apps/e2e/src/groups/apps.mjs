@@ -25,6 +25,7 @@ export const OPENED_APPS = [
   'weather',
   'clock',
   'terminal',
+  'coding',
   'activity',
   'diskutil',
   'fontbook',

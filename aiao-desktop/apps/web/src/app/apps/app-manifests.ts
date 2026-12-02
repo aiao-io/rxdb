@@ -95,6 +95,20 @@ export const DESKTOP_APP_MANIFESTS = {
     minH: 480,
     single: false
   },
+  coding: {
+    id: 'coding',
+    name: 'Remote Coding',
+    nameKey: 'apps.coding.name',
+    icon: 'app-terminal',
+    kind: 'builtin',
+    bundleId: 'io.aiao.desktop.coding',
+    ...preinstalled,
+    w: 760,
+    h: 540,
+    minW: 440,
+    minH: 320,
+    single: true
+  },
   calculator: {
     id: 'calculator',
     name: 'Calculator',

@@ -17,7 +17,7 @@ export const DESKTOP_ADAPTER = 'sqlite-wasm' as const;
 export const FILES_ROOT = 'aiao-desktop-files';
 
 /** 和 dev-rxdb-angular 相同的选择：OPFS 可用时库文件落在 OPFS（必须在专用 Worker 里），否则用 IndexedDB。 */
-async function localOptions(baseHref: string, options: DesktopDatabaseOptions): Promise<SqliteOptions> {
+export async function localOptions(baseHref: string, options: DesktopDatabaseOptions): Promise<SqliteOptions> {
   if (options.inWorker) return { vfs: 'opfs', wasmUrl: `${baseHref}sqlite-wasm/wa-sqlite.wasm` };
   if (await checkOPFSAvailable())
     return {

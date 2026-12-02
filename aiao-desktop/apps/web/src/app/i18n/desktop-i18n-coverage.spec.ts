@@ -5,8 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { DESKTOP_APP_MANIFESTS } from '../apps/app-manifests';
+import { ABOUT_EN, ABOUT_ZH } from './about-catalog';
+import { CALCULATOR_EN, CALCULATOR_ZH } from './calculator-catalog';
+import { CODING_EN, CODING_ZH } from './coding-catalog';
+import { HELP_EN, HELP_ZH } from './help-catalog';
 import { DESKTOP_MESSAGES_EN } from './messages-en';
 import { DESKTOP_MESSAGES_ZH } from './messages-zh';
+import { PHOTOS_EN, PHOTOS_ZH } from './photos-catalog';
+import { SHELF_EN, SHELF_ZH } from './shelf-catalog';
+import { TARGETS_EN, TARGETS_ZH } from './targets-catalog';
+import { VOICE_EN, VOICE_ZH } from './voice-catalog';
 
 /**
  * ADESK-US-132 阶段 2 门禁：源码里每个经 t() 使用的目录 key 都必须同时存在于中英目录。
@@ -46,10 +54,37 @@ const usedKeys = (): Set<string> => {
 
 describe('desktop 目录覆盖门禁', () => {
   it('源码里 t() 用到的每个 key 都同时存在于中英目录', () => {
-    const en = new Set(Object.keys(DESKTOP_MESSAGES_EN));
-    const zh = new Set(Object.keys(DESKTOP_MESSAGES_ZH));
+    const en = new Set([
+      ...Object.keys(DESKTOP_MESSAGES_EN),
+      ...Object.keys(HELP_EN),
+      ...Object.keys(ABOUT_EN),
+      ...Object.keys(CALCULATOR_EN),
+      ...Object.keys(CODING_EN),
+      ...Object.keys(PHOTOS_EN),
+      ...Object.keys(SHELF_EN),
+      ...Object.keys(TARGETS_EN),
+      ...Object.keys(VOICE_EN)
+    ]);
+    const zh = new Set([
+      ...Object.keys(DESKTOP_MESSAGES_ZH),
+      ...Object.keys(HELP_ZH),
+      ...Object.keys(ABOUT_ZH),
+      ...Object.keys(CALCULATOR_ZH),
+      ...Object.keys(CODING_ZH),
+      ...Object.keys(PHOTOS_ZH),
+      ...Object.keys(SHELF_ZH),
+      ...Object.keys(TARGETS_ZH),
+      ...Object.keys(VOICE_ZH)
+    ]);
     const missing = [...usedKeys()].filter(key => !en.has(key) || !zh.has(key)).sort();
     expect(missing).toEqual([]);
+  });
+
+  it('壳层保留启动台名称与帮助窗口共用的完成按钮', () => {
+    for (const catalog of [DESKTOP_MESSAGES_EN, DESKTOP_MESSAGES_ZH]) {
+      expect(Object.keys(catalog).filter(key => key.startsWith('apps.about.'))).toEqual(['apps.about.done', 'apps.about.name']);
+      expect(Object.keys(catalog).filter(key => key.startsWith('apps.calculator.'))).toEqual(['apps.calculator.name']);
+    }
   });
 
   it('应用清单的每个 nameKey 都同时存在于中英目录', () => {

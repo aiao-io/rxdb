@@ -127,21 +127,22 @@ export const approvedCatalog = {
       await helpers.launch('Finder');
       const finder = helpers.win('finder');
       await finder.locator('[data-place="Applications"]').click();
+      const occupied = `${name.toLowerCase()}.APP`;
       await finder
         .locator('input[type="file"]')
         .setInputFiles([
-          { name: `${name}.app`, mimeType: 'text/plain', buffer: Buffer.from('user item, not an application') }
+          { name: occupied, mimeType: 'text/plain', buffer: Buffer.from('user item, not an application') }
         ]);
-      await expect.poll(() => diskCount(session, `${name}.app`)).toBe(1);
+      await expect.poll(() => diskCount(session, occupied)).toBe(1);
       await showStore();
       await card().getByRole('button', { name: 'Install…', exact: true }).click();
       await modal().getByRole('button', { name: 'Install', exact: true }).click();
       await expect(modal().getByRole('alert')).toContainText('already exists');
       expect(await installed()).toEqual([]);
-      expect(await diskText(session, `${name}.app`)).toBe('user item, not an application');
+      expect(await diskText(session, occupied)).toBe('user item, not an application');
       await modal().getByRole('button', { name: 'Cancel', exact: true }).click();
       await helpers.launch('Finder');
-      await finder.locator(`[role="option"][data-name="${name}.app"]`).click({ button: 'right' });
+      await finder.locator(`[role="option"][data-name="${occupied}"]`).click({ button: 'right' });
       await page.getByRole('menuitem', { name: 'Rename', exact: true }).click();
       const renameInput = finder.locator('[data-rename-input]');
       await renameInput.fill('catalog-conflict-kept.txt');

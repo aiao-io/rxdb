@@ -4,6 +4,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
+import { SystemSettingsStore } from '../../services/system-settings';
 import { SystemState } from '../../services/system-state';
 import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -23,6 +24,8 @@ import { SoundPane } from './panes/sound-pane';
 import { WallpaperPane } from './panes/wallpaper-pane';
 import { WifiPane } from './panes/wifi-pane';
 import { filterSettingsGroups, findSection, SETTINGS_GROUPS } from './settings-data';
+
+const DEVICE_PANELS = new Set(['wifi', 'bluetooth', 'network', 'general', 'displays', 'sound', 'battery', 'privacy']);
 
 /** 系统设置：侧栏选分区，右侧按分区换面板。 */
 @Component({
@@ -61,8 +64,10 @@ export class SettingsApp {
     filterSettingsGroups(SETTINGS_GROUPS, this.query(), name => this.i18n.t(name))
   );
   protected readonly system = inject(SystemState);
+  protected readonly store = inject(SystemSettingsStore);
   protected readonly avatar = USER_PROFILE.avatar;
   protected readonly section = computed(() => findSection(this.selected()));
+  protected readonly devicePanel = computed(() => DEVICE_PANELS.has(this.section().id));
   /** 面板重绘：编号一变，面板的元素整块重建，只改外观的开关回到初始值。 */
   protected readonly renders = computed(() => [{ id: this.generation() }]);
 

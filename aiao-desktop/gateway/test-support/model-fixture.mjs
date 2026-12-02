@@ -1,0 +1,131 @@
+import { once } from 'node:events';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { startGateway } from '../loopback.mjs';
+
+/** 模型替身：接受 SDK 的真实请求，只发送固定的 Messages API 响应。 */
+export async function modelFixture(t, reply) {
+  const cwd = await mkdtemp(join(tmpdir(), 'adesk-model-'));
+  t.after(() => rm(cwd, { recursive: true, force: true, maxRetries: 4 }));
+  const requests = [];
+  const server = createServer(async (req, res) => {
+    if (req.method !== 'POST' || new URL(req.url, 'http://localhost').pathname !== '/v1/messages') {
+      res.writeHead(404).end();
+      return;
+    }
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = JSON.parse(Buffer.concat(chunks).toString());
+    requests.push(body);
+    reply(body, res);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(async () => {
+    server.closeAllConnections();
+    await server[Symbol.asyncDispose]();
+  });
+  const env = {
+    PATH: process.env.PATH,
+    ...(process.platform === 'win32' && { SystemRoot: process.env.SystemRoot, TEMP: cwd, TMP: cwd }),
+    HOME: cwd,
+    USERPROFILE: cwd,
+    CLAUDE_CONFIG_DIR: join(cwd, '.claude'),
+    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+    CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+    ANTHROPIC_API_KEY: 'fixture-not-a-credential',
+    ANTHROPIC_BASE_URL: `http://127.0.0.1:${server.address().port}`,
+    NO_PROXY: '127.0.0.1,localhost',
+    HTTPS_PROXY: 'http://127.0.0.1:1',
+    HTTP_PROXY: 'http://127.0.0.1:1'
+  };
+  return { cwd, env, requests };
+}
+
+/** 先关闭使用临时目录的网关，再清理模型替身的目录。 */
+export async function modelGateway(t, origin, reply, tls) {
+  const cleanup = new AsyncDisposableStack();
+  t.after(() => cleanup.disposeAsync());
+  const config = await modelFixture(t, reply);
+  const gateway = await startGateway(origin, config, tls);
+  cleanup.defer(() => gateway.close());
+  return { gateway, requests: config.requests };
+}
+
+export function startReply(body, res) {
+  res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+  const send = event => res.write(`event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`);
+  send({
+    type: 'message_start',
+    message: {
+      id: 'msg_fixture',
+      type: 'message',
+      role: 'assistant',
+      model: body.model,
+      content: [],
+      stop_reason: null,
+      stop_sequence: null,
+      usage: { input_tokens: 17, output_tokens: 0 }
+    }
+  });
+  return send;
+}
+
+export function thinkingSummary(send) {
+  send({ type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } });
+  for (const thinking of ['Comparing ', 'the options.']) {
+    send({ type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking } });
+  }
+  send({ type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'fixture-opaque-signature' } });
+  send({ type: 'content_block_stop', index: 0 });
+  send({ type: 'content_block_start', index: 1, content_block: { type: 'redacted_thinking', data: 'fixture-opaque-bytes' } });
+  send({ type: 'content_block_stop', index: 1 });
+}
+
+export function textReply(body, res, finish = true, withThinking = false) {
+  const send = startReply(body, res);
+  if (withThinking) thinkingSummary(send);
+  const index = withThinking ? 2 : 0;
+  send({ type: 'content_block_start', index, content_block: { type: 'text', text: '' } });
+  for (const text of ['桌', '面']) send({ type: 'content_block_delta', index, delta: { type: 'text_delta', text } });
+  if (!finish) return;
+  send({ type: 'content_block_stop', index });
+  send({ type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 2 } });
+  send({ type: 'message_stop' });
+  res.end();
+}
+
+export function questionReply(body, res) {
+  const questions = [
+    {
+      header: 'Theme',
+      question: 'Which theme?',
+      multiSelect: false,
+      options: [
+        { label: 'Light', description: 'Light theme' },
+        { label: 'Dark', description: 'Dark theme' }
+      ]
+    }
+  ];
+  return toolReply(body, res, 'AskUserQuestion', { questions });
+}
+
+export function toolReply(body, res, name, input, id = 'toolu_theme') {
+  const send = startReply(body, res);
+  send({
+    type: 'content_block_start',
+    index: 0,
+    content_block: { type: 'tool_use', id, name, input: {} }
+  });
+  send({
+    type: 'content_block_delta',
+    index: 0,
+    delta: { type: 'input_json_delta', partial_json: JSON.stringify(input) }
+  });
+  send({ type: 'content_block_stop', index: 0 });
+  send({ type: 'message_delta', delta: { stop_reason: 'tool_use', stop_sequence: null }, usage: { output_tokens: 4 } });
+  send({ type: 'message_stop' });
+  res.end();
+}

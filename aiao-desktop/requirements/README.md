@@ -1,6 +1,6 @@
 # Aiao Desktop 产品需求
 
-当前交付：[51/59 已交付]。0 条进行中、1 条待评审、7 条待开发。状态真相源为 `stories/<domain>/ADESK-US-*.md` 的 YAML `status`，其余视图由故事派生。
+当前交付：[51/59 已交付]。2 条进行中、1 条待评审、5 条待开发。状态真相源为 `stories/<domain>/ADESK-US-*.md` 的 YAML `status`，其余视图由故事派生。
 
 ## 产品定位
 
@@ -11,7 +11,7 @@ Aiao Desktop 当前是在浏览器里运行的 macOS 风格桌面，把本地文
   1. 创建文件，在 Finder、TextEdit 与终端之间处理，保存、关闭、再次打开后内容不变。
   2. 独立启动 Aiao Code 后新建、修改并运行自己的项目。从桌面仓库打开 Aiao Code 时，保存回同一桌面仓库。
   3. 从启动台或聚焦搜索找到应用，完成一次操作，关闭后再次进入仍能继续工作。
-- **当前交付不支持**：账号与跨设备同步、远程机器连接与远程应用仿真、远程 Finder、远程网络出口、移动端的专门设计（窄屏只承诺最低限度的可用，见 [ADESK-US-005](stories/platform/ADESK-US-005-cross-browser-smoke.md)）以及浏览器之外的原生应用能力；除上面的任务外，其余内置应用只有演示内容，不承诺完整的业务功能。Tauri 原生安装版已单列为 [ADESK-EPIC-005](epics/ADESK-EPIC-005.md)，远程应用仿真与调度已单列为 [ADESK-EPIC-006](epics/ADESK-EPIC-006.md)，两者仍处于 Backlog，不改变当前浏览器版和 PWA 的交付边界。
+- **当前交付不支持**：账号与跨设备同步、远程机器连接与远程应用仿真、远程 Finder、远程网络出口、移动端的专门设计（窄屏只承诺最低限度的可用，见 [ADESK-US-005](stories/platform/ADESK-US-005-cross-browser-smoke.md)）以及浏览器之外的原生应用能力；除上面的任务外，其余内置应用只有演示内容，不承诺完整的业务功能。Tauri 原生安装版已单列为 [ADESK-EPIC-005](epics/ADESK-EPIC-005.md)，远程应用仿真与调度已单列为 [ADESK-EPIC-006](epics/ADESK-EPIC-006.md)，两者均未交付，不改变当前浏览器版和 PWA 的交付边界。
 - **扩大使用范围的条件**：见[路线图](roadmap.md#扩大使用范围的条件)。三条任务现在各自闭环到哪一步，看下面的「当前范围」和[能力矩阵](capability-matrix.md)。
 
 「像真正的系统」「完整的桌面」描述的是设计方向，不是完成条件；完成条件是上面的任务、各故事的验收标准，以及能力矩阵里写明的边界。
@@ -27,11 +27,13 @@ Aiao Desktop 当前是在浏览器里运行的 macOS 风格桌面，把本地文
 
 2026-11-20 新增并完成 [US-129 Finder 仿真文件操作、虚拟列表与本地邮件分享](stories/desktop/ADESK-US-129-finder-parity-and-mail.md)，覆盖拖动移动/复制、剪切粘贴、列表与分栏虚拟滚动、列宽调整及 Finder Share 本地草稿。
 
-远程应用仿真与调度目前处于 Backlog，见 [ADESK-US-210](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)。未来用户可以在本地桌面操作授权的远程 Claude 工具、读取远程 Finder，并使用远程机器的网络环境；本地保存远程会话投影和操作记录，远程应用数据仍由远程机器负责。同一方向新立项 [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)与 [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)，三者与 Aiao Code 回显、GitHub 工作台共同组成桌面现有软件里的远程控制面，可行性研究见 [远程编码客户端可行性研究](plans/remote-coding-client-feasibility.md)。
+[US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)已有[本机试用入口](../gateway/README.md)：桌面窗口可配对、收发流式消息、回答提问和取消；回环模型夹具已通过验证。网关已支持操作者指定局域网地址上的 HTTPS/WSS，真实设备的配对、断线恢复与延迟仍待验收。[US-210](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)负责授权目标登记、能力声明与连接；[US-214](stories/application/ADESK-US-214-working-tree-overlay-sync.md) v1 只把远程未提交变更回显到本地，不回写；[US-215](stories/application/ADESK-US-215-remote-terminal.md)负责远程终端。远程 Finder 和网络浏览是后续方向，不是本次配对原型的能力。
 
 2026-11-17 按用户“完成所有不需要人工干预的任务”的授权启动[自动完成计划](plans/2026-11-17-autonomous-completion.md)，首先实施 [US-109 文档保存与内容保护](stories/desktop/ADESK-US-109-document-workflow.md)。A01～A03 已完成，见 [US-110 文件管理](stories/desktop/ADESK-US-110-file-management.md)与 [US-111 完整备份恢复](stories/desktop/ADESK-US-111-backup-and-storage-health.md)。已完成 [US-207 批准应用目录](stories/application/ADESK-US-207-approved-app-catalog.md)。已完成本地正式构建验收的 [US-112 运行状态](stories/desktop/ADESK-US-112-runtime-activity.md)与 [US-113 离线资源和真实网络状态](stories/desktop/ADESK-US-113-offline-resources.md)。[US-208 Aiao Code 显式文件复制](stories/application/ADESK-US-208-aiao-code-file-copy.md)已完成本地自动验收，A01～A05 完成。A06 的 [US-114 实际复制与打印](stories/desktop/ADESK-US-114-content-actions.md)、[US-115 提醒草稿保护](stories/desktop/ADESK-US-115-reminder-drafts.md)、[US-116 备忘录编辑保护](stories/desktop/ADESK-US-116-note-drafts.md)、[US-117 本地会话草稿保护](stories/desktop/ADESK-US-117-local-messages.md)、[US-118 本地邮件草稿](stories/desktop/ADESK-US-118-local-mail-drafts.md)、[US-119 日历事件草稿](stories/desktop/ADESK-US-119-calendar-drafts.md)、[US-120 联系人搜索与本地编辑](stories/desktop/ADESK-US-120-contacts-workflow.md)、[US-121 备忘录置顶](stories/desktop/ADESK-US-121-notes-pin.md)、[US-122 提醒事项筛选](stories/desktop/ADESK-US-122-reminder-filters.md)和 [US-123 备忘录新建文件夹](stories/desktop/ADESK-US-123-notes-folders.md)、[US-124 Freeform 笔迹保存与失败保护](stories/desktop/ADESK-US-124-freeform-workflow.md)和 [US-125 Stocks 本地搜索与演示数据声明](stories/desktop/ADESK-US-125-stocks-search-and-demo-data.md)和 [US-126 Font Book 字体族搜索](stories/desktop/ADESK-US-126-fontbook-search.md)和 [US-127 Settings 分区搜索](stories/desktop/ADESK-US-127-settings-search.md)已完成本地自动验收；媒体、书架等应用的主要流程、A07～A09 和人工验收仍按计划继续。
 
-浏览器范围按[D-19](decisions.md#d-19只验收桌面-chrome)收敛为桌面Chrome，两项历史基线例外已按[D-20](decisions.md#d-20接受两项回溯基线例外并批准本次正式发布)接受，本次正式发布与线上对账已完成，物理键盘已逐项记录并关闭 US-107。当前只剩 US-108 的 VoiceOver AC，按用户要求延期；US-128 与 US-209 的本地正式构建验收已完成，详见[验收台账](verification-report.md)。
+2026-12-02：A06 中的 B05（本地通信与演示边界）和 B07（可搜索的桌面帮助）已通过正式构建回归；Preview 可播放导入的本地影片并报告解码失败。详见[逐应用台账](plans/2026-11-17-builtin-workflows.md)。
+
+浏览器范围按[D-19](decisions.md#d-19只验收桌面-chrome)收敛为桌面Chrome，两项历史基线例外已按[D-20](decisions.md#d-20接受两项回溯基线例外并批准本次正式发布)接受，本次正式发布与线上对账已完成，物理键盘已逐项记录并关闭 US-107。该轮的 US-108 VoiceOver AC 按用户要求延期；US-128 与 US-209 的本地正式构建验收已完成，详见[验收台账](verification-report.md)。
 
 ### 已验收能力
 

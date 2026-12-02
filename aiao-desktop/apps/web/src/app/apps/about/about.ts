@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useAboutI18n } from '../../i18n/about-catalog';
 import { Component, inject, signal } from '@angular/core';
 
 import { WindowManager } from '../../services/window-manager';
@@ -75,7 +75,7 @@ type AboutPage = 'overview' | 'external-content';
 })
 export class AboutApp {
   protected readonly wm = inject(WindowManager);
-  protected readonly i18n = useI18n();
+  protected readonly i18n = useAboutI18n();
   protected readonly display = `${innerWidth * 2} × ${innerHeight * 2} @ 120 Hz`;
   protected readonly page = signal<AboutPage>('overview');
 }

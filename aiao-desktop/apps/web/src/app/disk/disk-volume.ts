@@ -15,6 +15,8 @@ export interface DiskVolume {
   readMarker(): Promise<DiskMarker | null>;
   writeMarker(marker: DiskMarker): Promise<void>;
   clearMarker(): Promise<void>;
+  /** 在持锁期间把系统投影与清单对齐。 */
+  reconcile?(): Promise<void>;
   /** 清空卷内全部内容。 */
   wipe(): Promise<void>;
   /** 独占执行：同一来源的多个标签页同时打开时，只有一个在复制。 */
@@ -23,9 +25,13 @@ export interface DiskVolume {
 
 export type DiskSeeder = (store: DiskStore) => Promise<void>;
 
-async function reseed(volume: DiskVolume, seed: DiskSeeder, now: () => number): Promise<DiskMarker> {
-  await volume.wipe();
-  await seed(volume.store);
+async function prepareVolume(volume: DiskVolume, seed: DiskSeeder, now: () => number, existing: DiskMarker | null): Promise<DiskMarker> {
+  if (!existing) {
+    await volume.wipe();
+    await seed(volume.store);
+  }
+  await volume.reconcile?.();
+  if (existing) return existing;
   const marker: DiskMarker = { version: SEED_VERSION, seededAt: now() };
   await volume.writeMarker(marker);
   return marker;
@@ -33,13 +39,13 @@ async function reseed(volume: DiskVolume, seed: DiskSeeder, now: () => number): 
 
 /** 打开卷：首次打开（或上次复制被打断）时清空后复制内置内容；之后原样保留磁盘上的改动。 */
 export function openVolume(volume: DiskVolume, seed: DiskSeeder, now: () => number): Promise<DiskMarker> {
-  return volume.exclusive(async () => (await volume.readMarker()) ?? reseed(volume, seed, now));
+  return volume.exclusive(async () => prepareVolume(volume, seed, now, await volume.readMarker()));
 }
 
 /** 抹掉卷并恢复内置内容（磁盘工具的「抹掉」）。先清标记，抹到一半中断也会在下次打开时重新复制。 */
 export function eraseVolume(volume: DiskVolume, seed: DiskSeeder, now: () => number): Promise<DiskMarker> {
   return volume.exclusive(async () => {
     await volume.clearMarker();
-    return reseed(volume, seed, now);
+    return prepareVolume(volume, seed, now, null);
   });
 }

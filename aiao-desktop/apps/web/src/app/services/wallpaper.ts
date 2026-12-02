@@ -12,6 +12,7 @@ export interface WallpaperInfo {
   readonly ink: 'dark' | 'light';
   readonly url: string;
   readonly thumbnail: string;
+  readonly medium?: string;
 }
 
 export const WALLPAPERS: Readonly<Record<WallpaperKey, WallpaperInfo>> = {
@@ -19,6 +20,7 @@ export const WALLPAPERS: Readonly<Record<WallpaperKey, WallpaperInfo>> = {
     name: 'shell.wallpaper.alpineLake',
     ink: 'dark',
     url: 'wallpapers/tahoe.webp',
+    medium: 'wallpapers/tahoe-medium.webp',
     thumbnail: 'wallpapers/tahoe-thumb.webp'
   },
   ridges: {
@@ -90,20 +92,23 @@ export class WallpaperService {
     if (this.want === key && current?.key === key) return;
     this.want = key;
     const ticket = ++this.gen;
-    this.pickInk(info);
+    this.root.dataset['mbInk'] = info.ink;
 
     let done = false;
     this.load(
       info.url,
-      () => {
+      image => {
         done = true;
-        this.paint(ticket, key, info.url, true);
+        if (ticket !== this.gen) return;
+        this.sampleInk(image);
+        this.paint(ticket, key, image.currentSrc, true);
       },
       () => {
         done = true;
         if (ticket === this.gen && !this.layersState().some(layer => layer.on()))
           this.toast.show('error.wallpaper.loadFailed', { name: this.i18n ? this.i18n.t(info.name) : info.name });
-      }
+      },
+      info.medium
     );
     /* 原图先跑 140ms；慢网下先用缓存里的小图顶上，模糊总比空白强。 */
     setTimeout(() => {
@@ -143,23 +148,22 @@ export class WallpaperService {
     this.layersState.update(layers => layers.filter(item => item !== layer));
   }
 
-  private load(src: string, ok: () => void, fail: () => void = () => undefined): void {
+  private load(src: string, ok: (image: HTMLImageElement) => void, fail: () => void = () => undefined, medium?: string): void {
     const image = new Image();
     image.decoding = 'async';
     image.onerror = fail;
-    image.onload = () => void image.decode().then(ok, ok);
+    image.onload = () => {
+      const ready = () => ok(image);
+      void image.decode().then(ready, ready);
+    };
+    if (medium) {
+      image.sizes = 'max(100vw, 150vh)';
+      image.srcset = `${medium} 1600w, ${src} 3200w`;
+    }
     image.src = src;
   }
 
   /* AppKit 按菜单栏下方的像素挑墨色：把图缩小，平均菜单栏覆盖那一条的亮度。 */
-  private pickInk(info: WallpaperInfo): void {
-    this.root.dataset['mbInk'] = info.ink;
-    const probe = new Image();
-    probe.crossOrigin = 'anonymous';
-    probe.onload = () => this.sampleInk(probe);
-    probe.src = info.url;
-  }
-
   private sampleInk(probe: HTMLImageElement): void {
     const width = 48;
     const height = Math.max(2, Math.round((48 * probe.naturalHeight) / probe.naturalWidth));

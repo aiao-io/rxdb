@@ -33,6 +33,7 @@ export const language = {
     'language.formatsLocalized',
     'language.appNamesLocalized',
     'language.zhSearchBySection',
+    'language.lazyHelpAndCoding',
     'language.reloadKeepsChinese',
     'language.secondTabFollows',
     'language.zhDeviceFirstBoot'
@@ -115,6 +116,18 @@ export const language = {
     const facetimeWin = helpers.win('facetime');
     await expect(facetimeWin).toBeVisible();
     await expect(facetimeWin).toContainText('今天');
+    await expect(facetimeWin).toContainText('不会使用麦克风或摄像头');
+    await page.getByRole('menubar').getByRole('menuitem', { name: '帮助', exact: true }).click();
+    await page.getByRole('menuitem', { name: '桌面帮助', exact: true }).click();
+    const help = page.getByRole('dialog', { name: '桌面帮助' });
+    const filter = help.getByRole('searchbox', { name: '搜索帮助' });
+    await filter.fill('剪贴板');
+    await expect(help.getByRole('heading', { level: 3 })).toHaveText(['权限']);
+    await filter.press('Escape');
+    await expect(help).toBeHidden();
+    await helpers.launch('远程编码');
+    await expect(helpers.win('coding')).toContainText('可能产生费用');
+    result.lazyHelpAndCoding = true;
     await helpers.closeAll();
 
     /* 第二标签页跟随（同一上下文、同一库，经 RxDBTabsGateway 同步）。 */
@@ -148,6 +161,10 @@ export const language = {
       await zhWin.locator('[data-sec]').filter({ hasText: '语言与地区' }).click();
       await expect(zhWin.locator('[data-sttitle]')).toHaveText('语言与地区');
       await expect(zhWin.locator('[data-language-region] [data-lang="zh-Hans"] [data-primary]')).toBeVisible();
+      await launchFromLaunchpad(zhPage, '照片');
+      const photos = zhPage.locator('.win[data-app="photos"]');
+      await expect(photos.locator('[data-pv="Library"]')).toContainText('图库');
+      await expect(photos.locator('[data-pv="Recently Deleted"]')).toContainText('最近删除');
       result.zhDeviceFirstBoot = true;
     } finally {
       await zhContext.close();

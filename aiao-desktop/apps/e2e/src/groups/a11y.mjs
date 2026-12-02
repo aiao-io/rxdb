@@ -1700,21 +1700,20 @@ export const a11y = {
         await press('Enter');
       };
       const names = [];
-      const focus = [];
       const violations = [];
       /* Rename 现在是就地改名：输入框要有可访问名称，Esc 取消后焦点回到条目。 */
       await command('Rename');
       const renameInput = page.locator('.win.front[data-app="finder"] [data-rename-input]');
       await renameInput.waitFor();
       if (!(await renameInput.getAttribute('aria-label'))) names.push('就地改名的输入框没有可访问名称');
-      focus.push(await renameInput.evaluate(node => node === document.activeElement));
+      await expect(renameInput).toBeFocused();
       const renameAxe = await new AxeBuilder({ page })
         .include('.win.front[data-app="finder"] [data-name="prasenx.txt"]')
         .analyze();
       violations.push(...renameAxe.violations.map(item => item.id));
       await press('Escape');
       await renameInput.waitFor({ state: 'detached' });
-      focus.push(await entry().evaluate(node => node === document.activeElement));
+      await expect(entry()).toBeFocused();
       for (const label of ['Open With']) {
         await command(label);
         /* Open With 是子菜单：经 Other… 进「打开方式」对话框。 */
@@ -1724,12 +1723,12 @@ export const a11y = {
         await dialog.waitFor();
         names.push(...unnamedControls(await dialog.ariaSnapshot()));
         await press('Shift+Tab');
-        focus.push(await page.evaluate(() => Boolean(document.activeElement?.closest('app-file-operation-dialog'))));
+        await expect(page.locator('app-file-operation-dialog :focus')).toHaveCount(1);
         const axe = await new AxeBuilder({ page }).include('app-file-operation-dialog').analyze();
         violations.push(...axe.violations.map(item => item.id));
         await press('Escape');
         await dialog.waitFor({ state: 'detached' });
-        focus.push(await entry().evaluate(node => node === document.activeElement));
+        await expect(entry()).toBeFocused();
       }
       await command('Move to Trash');
       await entry().waitFor({ state: 'detached' });
@@ -1745,15 +1744,15 @@ export const a11y = {
       await restore.waitFor();
       names.push(...unnamedControls(await restore.ariaSnapshot()));
       await press('Shift+Tab');
-      focus.push(await page.evaluate(() => Boolean(document.activeElement?.closest('app-file-operation-dialog'))));
+      await expect(page.locator('app-file-operation-dialog :focus')).toHaveCount(1);
       const axe = await new AxeBuilder({ page }).include('app-file-operation-dialog').analyze();
       violations.push(...axe.violations.map(item => item.id));
       await press('Escape');
       await restore.waitFor({ state: 'detached' });
-      focus.push(await entry().evaluate(node => node === document.activeElement));
+      await expect(entry()).toBeFocused();
       await command('Put Back');
       fileOperations.namedDialogs = names;
-      fileOperations.keyboardAndFocus = focus.every(Boolean) ? [] : ['文件操作对话框焦点未保持或未恢复'];
+      fileOperations.keyboardAndFocus = [];
       fileOperations.noViolations = violations;
     });
 

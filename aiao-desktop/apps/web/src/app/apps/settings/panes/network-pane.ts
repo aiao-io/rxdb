@@ -1,11 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
 
+import { RemoteTargetPane } from './remote-target-pane';
 import { SystemState } from '../../../services/system-state';
 
 /** 网络：几个网络服务的连接状态（静态信息），Wi‑Fi 一行跟着当前网络名走。 */
 @Component({
   selector: 'app-network-pane',
-  imports: [],
+  imports: [RemoteTargetPane],
   host: { style: 'display: contents' },
   template: `
     <div class="st-group">
@@ -28,6 +29,7 @@ import { SystemState } from '../../../services/system-state';
         <div class="rt"><span style="font-size: 12px; color: var(--txt-2)">On</span></div>
       </div>
     </div>
+    <app-remote-target-pane />
   `
 })
 export class NetworkPane {

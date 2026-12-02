@@ -146,6 +146,24 @@
         "command": "node src/compare-initial.mjs"
       }
     },
+    "measure-window-input": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": { "cwd": "aiao-desktop/apps/e2e", "command": "node src/measure-window-input.mjs" }
+    },
+    "measure-launch-latency": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": { "cwd": "aiao-desktop/apps/e2e", "command": "node src/measure-launch-latency.mjs" }
+    },
+    "measure-window-recovery": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": { "cwd": "aiao-desktop/apps/e2e", "command": "node src/measure-window-recovery.mjs" }
+    },
     "benchmark-smoke": {
       "executor": "nx:run-commands",
       "cache": false,

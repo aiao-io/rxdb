@@ -12,7 +12,7 @@ export const AIAO_CODE_CAPABILITIES = Object.freeze([
 ]);
 
 /** 产物里清单的 `capabilities` 数组字面量；压缩后引号可能是反引号、双引号或单引号。 */
-const ARRAY = /capabilities:\[([^\]]*)\]/g;
+const ARRAY = /capabilities:\[([^\]]*)\](?=,web:\{url:["'`]https:\/\/vscode\.aiao\.io\/["'`])/g;
 /** 清单对象里数组前面这一段应当能认出是 Aiao Code 的登记（登记 id 与显示名）。 */
 const CONTEXT_WINDOW = 800;
 

@@ -9,6 +9,7 @@ export type BuiltinDesktopAppId =
   | 'terminal'
   | 'vscode'
   | 'github'
+  | 'coding'
   | 'calculator'
   | 'about'
   | 'textedit'
@@ -259,6 +260,7 @@ export const LAUNCH_ORDER: readonly DesktopAppId[] = [
   'terminal',
   'vscode',
   'github',
+  'coding',
   'activity',
   'diskutil',
   'fontbook',

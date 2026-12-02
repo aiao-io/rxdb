@@ -35,6 +35,8 @@ export default defineConfig({
       include: [
         'src/app/{services,disk,vm,data}/**/*.ts',
         'src/app/apps/finder/finder-sidebar-order.ts',
+        'src/app/apps/coding/coding-session.ts',
+        'src/app/apps/voice-memos/voice-capture.ts',
         'src/app/apps/textedit/text-document.ts',
         'src/app/apps/reminders/reminder-drafts.ts',
         'src/app/apps/notes/note-document.ts',

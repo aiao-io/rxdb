@@ -1,4 +1,5 @@
 packages:
+  - 'aiao-desktop'
   - 'packages/*'
   - 'apps/*'
   # modules/ 其余成员只靠 tsconfig paths 被消费，不必进 workspace；orbit 与 recipes-domain 是例外：

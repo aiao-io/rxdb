@@ -28,6 +28,7 @@ const SHELL_MARKERS = ['seed:disk', ...SHELL_DOMAINS.map(domain => `seed:${domai
 const APP_SELECTORS = [
   'app-app-store',
   'app-github',
+  'app-remote-coding',
   'app-notes',
   'app-calculator',
   'app-calendar',

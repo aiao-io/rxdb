@@ -96,6 +96,8 @@ export class MusicApp {
   private readonly history = signal<readonly string[]>(['Recently Added']);
   /** 拖动进度条时只动标签，松手再重新起音，免得合成器每次指针移动都拆了重建。 */
   private scrubbing = false;
+  private generation = 0;
+  private starting = false;
 
   protected readonly i18n = useI18n();
   protected readonly system = inject(SystemState);
@@ -110,6 +112,7 @@ export class MusicApp {
   protected readonly query = signal('');
   protected readonly index = this.nowPlaying.index;
   protected readonly pos = this.nowPlaying.pos;
+  protected readonly audioFailed = signal(false);
   protected readonly playing = signal(false);
   protected readonly shuffle = signal(false);
   protected readonly repeat = signal(false);
@@ -206,11 +209,18 @@ export class MusicApp {
       });
     });
 
-    /* 走带：播放时读音频时钟，只有浏览器完全没有 AudioContext 时才按墙钟一秒一秒加。 */
+    effect(() => {
+      if (this.win.hidden() || this.win.minimized()) untracked(() => this.stopAll());
+    });
+    const onVisibility = () => {
+      if (document.hidden) this.stopAll();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     const timer = setInterval(() => this.advance(), 1000);
     inject(DestroyRef).onDestroy(() => {
       clearInterval(timer);
-      this.synth.dispose();
+      document.removeEventListener('visibilitychange', onVisibility);
+      this.stopAll();
     });
   }
 
@@ -232,21 +242,15 @@ export class MusicApp {
 
   protected toggle(): void {
     if (!this.song()) return;
-    const playing = !this.playing();
-    this.playing.set(playing);
-    if (playing) this.startSynth(this.pos());
-    else {
-      this.pos.set(this.synth.position() ?? this.pos());
-      this.synth.stop();
-    }
+    if (this.playing() || this.starting) this.stopAll();
+    else void this.startSynth(this.pos());
     this.picked.set(null);
   }
 
   protected play(index: number, from = 0): void {
     this.index.set(clamp(index, 0, this.songs().length - 1));
     this.pos.set(from);
-    this.playing.set(true);
-    this.startSynth(from);
+    void this.startSynth(from);
     this.picked.set(null);
   }
 
@@ -322,23 +326,47 @@ export class MusicApp {
     const at = clamp(fraction, 0, 0.999) * this.duration();
     this.scrubbing = false;
     this.pos.set(at);
-    if (this.playing()) this.startSynth(at);
+    if (this.playing() || this.starting) void this.startSynth(at);
   }
 
   /** 合成器按歌曲序号和所属专辑的次序推出音符。 */
-  private startSynth(from: number): void {
+  private async startSynth(from: number): Promise<void> {
     const song = this.song();
-    if (song) this.synth.start(this.index(), song.album, from);
+    if (!song) return;
+    const generation = ++this.generation;
+    this.starting = true;
+    this.audioFailed.set(false);
+    try {
+      const ready = await this.synth.start(this.index(), song.album, from);
+      if (generation !== this.generation) return;
+      if (!ready) return this.failAudio();
+      this.playing.set(true);
+    } catch {
+      if (generation === this.generation) this.failAudio();
+    } finally {
+      if (generation === this.generation) this.starting = false;
+    }
+  }
+
+  private failAudio(): void {
+    this.stopAll();
+    this.audioFailed.set(true);
   }
 
   private stopAll(): void {
+    this.generation++;
+    this.starting = false;
+    const at = this.synth.position();
+    if (at !== null) this.pos.set(at);
     this.playing.set(false);
-    this.synth.stop();
+    this.synth.dispose();
   }
 
   private advance(): void {
-    if (!this.playing()) return;
-    this.pos.set(this.synth.position() ?? this.pos() + 1);
+    if (!this.playing() || this.starting || this.scrubbing) return;
+    const at = this.synth.position();
+    if (at === null) return this.failAudio();
+    this.pos.set(at);
     if (this.pos() >= this.duration()) this.skip(1);
   }
 }

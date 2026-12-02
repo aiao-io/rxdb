@@ -41,8 +41,8 @@ export class ContentActions {
     inject(DestroyRef).onDestroy(() => this.controller.abort());
   }
 
-  copy(text: string): Promise<void> {
-    return this.perform('error.content.copyFailed', () => this.browser.copyText(text), 'shell.toast.copied');
+  copy(text: string, success = 'shell.toast.copied'): Promise<void> {
+    return this.perform('error.content.copyFailed', () => this.browser.copyText(text), success);
   }
 
   print(content: PrintableContent): Promise<void> {

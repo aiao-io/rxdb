@@ -8,6 +8,7 @@ import {
   EXTERNAL_TRIGGERS,
   ExternalContentEntry,
   LINK_ONLY_HOSTS,
+  LOOPBACK_GATEWAY_HOST,
   SAFARI_ENTERED_SITES
 } from './external-content';
 
@@ -55,6 +56,7 @@ const hostsIn = (source: string): string[] => [...source.matchAll(URL_HOST)].map
 const REGISTERED: ReadonlySet<string> = new Set([
   ...EXTERNAL_CONTENT.map(entry => entry.host),
   ...LINK_ONLY_HOSTS.map(entry => entry.host),
+  LOOPBACK_GATEWAY_HOST,
   ...Object.keys(NOT_A_REQUEST)
 ]);
 
@@ -85,6 +87,14 @@ describe('源码里的外网主机与清单对账', () => {
   it('src 里出现的每个外网主机都登记过：在清单里、在「只是链接」名单里，或明确不是请求', () => {
     const unregistered = sourceFiles().flatMap(file => unregisteredHosts(read(file)).map(host => `${host}（${file}）`));
     expect(unregistered).toEqual([]);
+  });
+
+  it('只豁免已披露的回环网关，不豁免其他本机或局域网地址', () => {
+    expect(unregisteredHosts('ws://127.0.0.1:9000/chat http://127.0.0.2 http://192.168.0.1')).toEqual([
+      '127.0.0.2',
+      '192.168.0.1'
+    ]);
+    expect(EXTERNAL_CONTENT_NOTICE.join(' ')).toContain(LOOPBACK_GATEWAY_HOST);
   });
 
   it('扫描确实读到了源码：登记过的主机在 src 里都有出处，清单里没有陈旧条目', () => {

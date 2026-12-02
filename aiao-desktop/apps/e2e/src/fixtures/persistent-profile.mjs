@@ -19,11 +19,22 @@ export async function createPersistentProfile({
   contextOptions = {}
 } = {}) {
   const userDataDir = directory ?? (await mkdtemp(join(tmpdir(), 'aiao-desktop-profile-')));
+  let active;
   return {
     userDataDir,
     /** 启动浏览器并返回持久上下文；关闭它才会把数据写盘。 */
-    open: () => engineOf(engine).launchPersistentContext(userDataDir, { headless, viewport, ...contextOptions }),
+    open: async () => {
+      const context = await engineOf(engine).launchPersistentContext(userDataDir, { headless, viewport, ...contextOptions });
+      active = context;
+      context.once('close', () => {
+        if (active === context) active = undefined;
+      });
+      return context;
+    },
     /** 删除 profile 目录。 */
-    dispose: () => rm(userDataDir, { recursive: true, force: true })
+    dispose: async () => {
+      await active?.close();
+      await rm(userDataDir, { recursive: true, force: true });
+    }
   };
 }

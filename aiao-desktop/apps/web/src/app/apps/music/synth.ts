@@ -194,6 +194,7 @@ class Voices {
  * 音量随系统音量与静音状态走。
  */
 export class Synth {
+  private generation = 0;
   private graph: Graph | null = null;
   private voices: Voices | null = null;
   private rec: Recipe | null = null;
@@ -211,11 +212,13 @@ export class Synth {
   }
 
   /** 从 `from` 秒附近的小节线开始播（`album` 是这首歌所属专辑的次序）；浏览器没有 AudioContext 时返回 false。 */
-  start(songIndex: number, album: number, from = 0): boolean {
+  async start(songIndex: number, album: number, from = 0): Promise<boolean> {
+    const generation = ++this.generation;
     const graph = this.ensure();
     if (!graph) return false;
     const { ctx } = graph;
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (ctx.state !== 'running') await ctx.resume();
+    if (generation !== this.generation || ctx.state !== 'running') return false;
     this.clearTimer();
     const rec = recipeFor(songIndex, album);
     this.rec = rec;
@@ -233,20 +236,16 @@ export class Synth {
     return true;
   }
 
-  /** 淡出而不是硬切，否则每次暂停都带一声咔哒。 */
-  stop(): void {
-    this.clearTimer();
-    if (this.graph) this.graph.master.gain.setTargetAtTime(0, this.graph.ctx.currentTime, 0.02);
-  }
-
   /** 当前听到的位置（秒）；没在播或没有 AudioContext 时为 null。 */
   position(): number | null {
-    if (!this.graph || this.timer === null) return null;
-    return this.offset + (this.graph.ctx.currentTime - this.startAt);
+    if (this.graph?.ctx.state !== 'running' || this.timer === null) return null;
+    return Math.max(0, this.offset + this.graph.ctx.currentTime - this.startAt);
   }
 
   /** 窗口销毁时释放音频设备。 */
   dispose(): void {
+    this.generation++;
+    this.voices = null;
     this.clearTimer();
     const ctx = this.graph?.ctx;
     this.graph = null;

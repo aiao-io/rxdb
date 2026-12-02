@@ -439,16 +439,18 @@ describe('DesktopMenus Finder 菜单', () => {
   });
 
   it('Window 菜单与独立的窗口菜单一致；Help 带搜索框', () => {
-    const { menus, toast, wm } = setup();
+    const { menus, popover, wm } = setup();
     const sections = menus.finder(finderTarget());
     expect(sectionOf(sections, 'Window').map(item => (isMenuCommand(item) ? item.id : item))).toEqual(
       menus.window().map(item => (isMenuCommand(item) ? item.id : item))
     );
     const help = sectionOf(sections, 'Help');
-    expect(help[0]).toEqual({ field: 'Search' });
+    expect(help[0]).toMatchObject({ field: 'Search', search: expect.any(Function) });
     click(help, 'h');
     click(help, 'n');
-    expect(toast.show).toHaveBeenCalledExactlyOnceWith('shell.menu.oneHtmlFile');
+    expect(popover.openComponent).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ focus: true }), {
+      initialQuery: ''
+    });
     expect(wm.open).toHaveBeenCalledExactlyOnceWith('about');
   });
 });
@@ -582,16 +584,19 @@ describe('DesktopMenus 标准菜单', () => {
     expect(execCommand.mock.calls).toEqual([['undo'], ['redo'], ['cut'], ['copy'], ['paste'], ['selectAll']]);
   });
 
-  it('View：全屏就是缩放最前窗口；Help 带应用名并提示', () => {
-    const { menus, wm, toast } = setup();
+  it('View：全屏就是缩放最前窗口；Help 和快捷键打开可查的说明', () => {
+    const { menus, wm, popover } = setup();
     const sections = menus.standard('notes');
     click(sectionOf(sections, 'View'), 'f');
     expect(wm.zoomFront).toHaveBeenCalledTimes(1);
     const help = sectionOf(sections, 'Help');
-    expect(help.find(item => isMenuCommand(item) && item.id === 'h')).toMatchObject({ label: 'Notes Help' });
+    expect(help.find(item => isMenuCommand(item) && item.id === 'h')).toMatchObject({ label: 'Desktop Help' });
     click(help, 'h');
     click(help, 'k');
-    expect(toast.show.mock.calls).toEqual([['shell.menu.noHelpNeeded'], ['shell.menu.shortcutHints']]);
+    expect(popover.openComponent.mock.calls.map(call => call[2])).toEqual([
+      { initialQuery: '' },
+      { initialQuery: 'Keyboard and menu alternatives' }
+    ]);
   });
 
   it('应用可以覆盖其中某个菜单，也可以追加自己的菜单', () => {

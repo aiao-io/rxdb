@@ -327,13 +327,16 @@ export const storageFaults = {
       (await count('keep.txt')) === 0 && (await surgery(session, db => db.count('desktop$note'))) === notesBefore;
 
     const oldRoots = await desktopRoots(page);
+    const offlinePage = `${session.origin}/storage-fault-fixture.html`;
+    await page.route(offlinePage, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), { times: 1 });
+    await page.goto(offlinePage);
     await page.evaluate(async () => {
       const root = await navigator.storage.getDirectory();
       await root.getDirectoryHandle('unrelated-game', { create: true });
       localStorage.setItem('game:test', 'keep');
       localStorage.setItem('aiao-desktop:data-location', 'damaged');
     });
-    await page.reload({ waitUntil: 'load' });
+    await page.goto(`${session.origin}/?boot=0`, { waitUntil: 'load' });
     await expect(page.locator('[data-data-problem]')).toBeVisible();
     await page.locator('[data-dp-ask-erase]').click();
     await expect(page.locator('[data-dp-confirm]')).toContainText('Games');

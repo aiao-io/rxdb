@@ -1,14 +1,16 @@
 # Aiao Desktop 内容架构盘点
 
-盘点日期为 2026-11-20。依据当前工作区源码、Nx 项目配置和仓库验收记录。应用按主要用户流程归类，带有初始示例数据的应用仍按它实际能完成的任务判断。[产品约定](AGENTS.md) · [内置应用验收台账](requirements/plans/2026-11-17-builtin-workflows.md)
+应用入口更新于 2026-12-02，其余盘点日期为 2026-11-20。依据当前工作区源码、Nx 项目配置和仓库验收记录。应用按主要用户流程归类，带有初始示例数据的应用仍按它实际能完成的任务判断。[产品约定](AGENTS.md) · [内置应用验收台账](requirements/plans/2026-11-17-builtin-workflows.md)
 
 ## 应用数量与入口
 
-- **34 条固定登记**。31 个内置应用、1 个远程集成应用 Aiao Code、2 个系统入口 Launchpad 和 Trash。32 个应用可从启动台和聚焦搜索启动，其中 30 个是 Angular 组件应用、1 个是同源 HTML 游戏、1 个是远程 Web 应用。清单 `name` 是英文基线名，`nameKey`（`apps.<id>.name`）经 `services/desktop-app-name.ts` 在界面显示点取本地化显示名（ADESK-US-132 AC12：访达/系统设置/废纸篓…，品牌名不译回退 `name`）。[应用清单](apps/web/src/app/apps/app-manifests.ts) · [运行来源与启动顺序](apps/web/src/app/services/desktop-apps.ts)
-- **30 个 `/Applications` 应用包**。Finder 和 About This Mac 与两个系统入口均在该目录之外。`about` 的清单显示名也是 `Finder`，因此在启动台看到两个同名条目时可用 ID 区分。首次使用时 Dock 固定 15 项，其中 Trash 单独位于分隔线之后。[应用清单](apps/web/src/app/apps/app-manifests.ts) · [Applications 验收](apps/e2e/src/groups/applications.mjs)
-- **23 个已实现当前产品范围的实际功能应用**。这些应用的核心工作流已在本地或桌面范围落地，外部账号、同步和设备能力仍按各自说明标注边界。
-- **8 个演示、模拟或样例驱动应用，等待真实实现**。Podcasts、TV、Books 目前展示预置内容；FaceTime 和 Voice Memos 是交互模拟；Music、Stocks、Font Book 已实现局部交互，但仍依赖样例曲库、演示行情或预置字体。另有 1 个随产品发布的已实现可玩游戏。[组件绑定](apps/web/src/app/apps/registry.ts) · [内置应用验收台账](requirements/plans/2026-11-17-builtin-workflows.md)
+- **36 条固定登记**。33 个内置应用、1 个远程集成应用 Aiao Code、2 个系统入口 Launchpad 和 Trash。34 个应用可从启动台和聚焦搜索启动，其中 32 个是 Angular 组件应用、1 个是同源 HTML 游戏、1 个是远程 Web 应用。清单 `name` 是英文基线名，`nameKey`（`apps.<id>.name`）经 `services/desktop-app-name.ts` 在界面显示点取本地化显示名（ADESK-US-132 AC12：访达/系统设置/废纸篓…，品牌名不译回退 `name`）。[应用清单](apps/web/src/app/apps/app-manifests.ts) · [运行来源与启动顺序](apps/web/src/app/services/desktop-apps.ts)
+- **32 个 `/Applications` 应用包**。Finder 和 About This Mac 与两个系统入口均在该目录之外。`about` 的清单显示名也是 `Finder`，因此在启动台看到两个同名条目时可用 ID 区分。首次使用时 Dock 固定 16 项，其中 Trash 单独位于分隔线之后。[应用清单](apps/web/src/app/apps/app-manifests.ts) · [Applications 验收](apps/e2e/src/groups/applications.mjs)
+- **28 个已实现当前产品范围的实际功能应用**。这些应用的核心工作流已在本地或桌面范围落地，外部账号、同步和设备能力仍按各自说明标注边界。
+- **4 个演示、模拟或样例驱动应用，等待真实实现**。FaceTime 是本地通话模拟；Music、Stocks、Font Book 已实现局部交互，但仍依赖样例曲库、演示行情或预置字体。另有 1 个随产品发布的已实现可玩游戏。[组件绑定](apps/web/src/app/apps/registry.ts) · [内置应用验收台账](requirements/plans/2026-11-17-builtin-workflows.md)
 - **0 个可选应用版本**。当前随构建发布的批准目录为空。App Store 的安装、更新、回滚和卸载流程已经实现，安装后才会将 `catalog:*` 条目并入运行时登记表。上面的数量按固定清单统计。[正式目录](apps/web/public/approved-apps.json) · [运行时登记表](apps/web/src/app/services/application-registry.ts) · [批准目录验收](requirements/stories/application/ADESK-US-207-approved-app-catalog.md)
+
+另有 1 个进行中的应用：Remote Coding 仅完成本机网关链路。
 
 状态标记如下。
 
@@ -59,22 +61,28 @@ aiao-desktop/
 
 `aiao-desktop` 是产品聚合项目。`apps/web` 构建到仓库的 `dist/aiao-desktop/apps/web`，`apps/e2e` 从产物侧验收。数据由仓库根的 `@aiao/rxdb` 等平台包提供，集成协议由 `@aiao/orbit` 提供。Aiao Code 源码在仓库的 `apps/aiao-vscode/`，本产品通过已登记的远程地址加载它。[依赖方向](AGENTS.md#依赖方向) · [产品拆分决策](requirements/decisions.md#d-02产品根目录与应用拆分)
 
-`apps/web/src/app/apps/` 有 30 个子目录。`shelf/` 共用一个组件承载 Podcasts、TV、Books 三个 ID，`web-app/` 承载 Aiao Code 和将来安装的远程应用。Launchpad 与 Trash 在桌面外壳处理。[组件绑定](apps/web/src/app/apps/registry.ts) · [运行时登记表](apps/web/src/app/services/application-registry.ts) · [系统入口](apps/web/src/app/services/app-launcher.ts)
+`apps/web/src/app/apps/` 有 32 个子目录。`shelf/` 共用一个组件承载 Podcasts、TV、Books 三个 ID，`web-app/` 承载 Aiao Code 和将来安装的远程应用。Launchpad 与 Trash 在桌面外壳处理。[组件绑定](apps/web/src/app/apps/registry.ts) · [运行时登记表](apps/web/src/app/services/application-registry.ts) · [系统入口](apps/web/src/app/services/app-launcher.ts)
 
-## 已实现应用（当前产品范围，23）
+## 已实现应用（当前产品范围，28）
 
 | ID           | 应用             | 状态                  | 已有能力和范围                                                                                                   | 入口或验收                                                                                                                                                 |
 | ------------ | ---------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `finder`     | Finder           | ✅ 已实现（当前范围） | 管理桌面虚拟磁盘。目录导航、搜索、导入导出、重命名、移动、废纸篓恢复与按文件类型打开。文件体存浏览器 OPFS。      | [源码](apps/web/src/app/apps/finder/finder.ts) · [文件管理](apps/e2e/src/groups/file-management.mjs)                                                       |
+| `github` | GitHub Desktop | ✅ 已实现（当前范围） | 浏览器工作区的版本管理，与 Terminal、Aiao Code 共用仓库。 | [故事](requirements/stories/application/ADESK-US-209-github-opfs-workbench.md) |
+| `coding` | Remote Coding | 🚧 本机链路已接通 | 独立聊天请求、提问回答与取消；不是远程终端，也不能编辑仓库。 | [试用](gateway/README.md) |
+| `podcasts` | Podcasts | ✅ 已实现（当前范围） | 搜索样例节目，在本地音频播放器中打开自己的文件。 | [本地书架验收](apps/e2e/src/groups/media-shelves.mjs) |
+| `tv` | TV | ✅ 已实现（当前范围） | 搜索样例影视目录，打开本机影片，解码失败后可重选。 | [本地书架验收](apps/e2e/src/groups/media-shelves.mjs) |
+| `books` | Books | ✅ 已实现（当前范围） | 搜索样例书目，阅读本机 UTF-8 文本和 Markdown 原文。 | [本地书架验收](apps/e2e/src/groups/media-shelves.mjs) |
+| `voice` | Voice Memos | ✅ 已实现（当前范围） | 点击录音申请麦克风，保存到桌面 Music，可按名称搜索、重开和播放。四条旧样例仅有元数据。 | [录音验收](apps/e2e/src/groups/voice-recording.mjs) |
 | `terminal`   | Terminal         | ✅ 已实现（当前范围） | xterm 界面与 Vivari 浏览器虚拟机，可运行 Node、Bun、Python、SQLite 等，与 Finder 对同一虚拟磁盘读写。            | [源码](apps/web/src/app/apps/terminal/terminal.ts) · [运行时验收](apps/e2e/src/groups/terminal-runtimes.mjs)                                               |
 | `textedit`   | TextEdit         | ✅ 已实现（当前范围） | 文本编辑、保存和另存，处理文件版本冲突及关闭前的未保存改动。                                                     | [源码](apps/web/src/app/apps/textedit/textedit.ts) · [文档流程](apps/e2e/src/groups/document-workflow.mjs)                                                 |
-| `preview`    | Preview          | ✅ 已实现（当前范围） | 从磁盘读图片和受支持的文本 PDF，支持复制、打印等内容操作。MP4/MOV 显示视频占位界面。                             | [源码](apps/web/src/app/apps/preview/preview.ts) · [内容操作](apps/e2e/src/groups/content-actions.mjs)                                                     |
+| `preview`    | Preview          | ✅ 已实现（当前范围） | 从磁盘读图片和受支持的文本 PDF，支持复制、打印等内容操作。MP4/MOV 从虚拟卷读取，用浏览器解码播放；未知编码或损坏时显示错误，不显示虚构规格。                             | [源码](apps/web/src/app/apps/preview/preview.ts) · [内容操作](apps/e2e/src/groups/content-actions.mjs)                                                     |
 | `diskutil`   | Disk Utility     | ✅ 已实现（当前范围） | 查看虚拟卷与存储健康、抹掉卷、导出完整备份并从备份恢复。                                                         | [源码](apps/web/src/app/apps/disk-utility/disk-utility.ts) · [备份与恢复](apps/e2e/src/groups/backup-storage.mjs)                                          |
 | `activity`   | Activity Monitor | ✅ 已实现（当前范围） | 读取已打开的桌面窗口、应用运行及资源状态。观察范围是当前桌面实例。                                               | [源码](apps/web/src/app/apps/activity-monitor/activity-monitor.ts) · [运行状态](apps/e2e/src/groups/runtime-activity.mjs)                                  |
 | `settings`   | System Settings  | ✅ 已实现（当前范围） | 分区搜索、主题、壁纸与 Dock 等桌面配置。Wi‑Fi、蓝牙等面板读写桌面状态并展示预置列表。                            | [源码](apps/web/src/app/apps/settings/settings.ts) · [面板](apps/web/src/app/apps/settings/panes/) · [设置流程](apps/e2e/src/groups/settings-workflow.mjs) |
 | `about`      | About This Mac   | ✅ 已实现（当前范围） | 浏览器桌面简介与实际外部内容来源、用途和触发方式说明。                                                           | [源码](apps/web/src/app/apps/about/about.ts) · [外部内容](apps/e2e/src/groups/external-content.mjs)                                                        |
 | `calculator` | Calculator       | ✅ 已实现（当前范围） | 基本运算、百分比与键盘输入。计算范围是基础模式。                                                                 | [计算引擎](apps/web/src/app/apps/calculator/calculator-engine.ts)                                                                                          |
-| `clock`      | Clock            | ✅ 已实现（当前范围） | 根据当前时间与预置偏移更新世界时钟。城市来自初始清单。                                                           | [源码](apps/web/src/app/apps/clock/clock.ts)                                                                                                               |
+| `clock`      | Clock            | ✅ 已实现（当前范围） | 按城市时区显示表针和数字时间，支持城市增删、闹钟、秒表与倒计时。                                                           | [源码](apps/web/src/app/apps/clock/clock.ts)                                                                                                               |
 | `notes`      | Notes            | ✅ 已实现（当前范围） | 本地笔记和文件夹、搜索、保存、复制、置顶。编辑失败和冲突时保留内容。                                             | [源码](apps/web/src/app/apps/notes/notes.ts) · [草稿验收](apps/e2e/src/groups/note-drafts.mjs) · [文件夹验收](apps/e2e/src/groups/notes-folders.mjs)       |
 | `calendar`   | Calendar         | ✅ 已实现（当前范围） | 本地日历视图、事件增删改、草稿与并发冲突保护。范围限当前浏览器的日历数据。                                       | [源码](apps/web/src/app/apps/calendar/calendar.ts) · [事件草稿](apps/e2e/src/groups/calendar-drafts.mjs)                                                   |
 | `reminders`  | Reminders        | ✅ 已实现（当前范围） | 本地提醒事项编辑、完成、标旗、动态筛选与保存失败保护。                                                           | [源码](apps/web/src/app/apps/reminders/reminders.ts) · [列表筛选](apps/e2e/src/groups/reminder-filters.mjs)                                                |
@@ -89,15 +97,11 @@ aiao-desktop/
 | `vscode`     | Aiao Code        | ✅ 已实现（当前范围） | 从清单配置的 `https://vscode.aiao.io/` 通过 Orbit 打开代码编辑器。桌面侧提供透明窗口与经用户授权的显式文件复制。 | [窗口宿主](apps/web/src/app/apps/web-app/web-app.ts) · [文件复制](requirements/stories/application/ADESK-US-208-aiao-code-file-copy.md)                    |
 | `appstore`   | App Store        | ✅ 已实现（当前范围） | 批准目录、权限确认、安装、打开、更新、回滚和卸载。安装记录保存在本地，应用页面仍由各发布方提供。                 | [源码](apps/web/src/app/apps/app-store/app-store.ts) · [生命周期验收](apps/e2e/src/groups/approved-catalog.mjs)                                            |
 
-## 演示、模拟与样例驱动应用（等待真实实现，8）
+## 演示、模拟与样例驱动应用（等待真实实现，4）
 
 | ID         | 应用        | 状态                  | 范围                                                                                                                    | 入口或数据                                                                                                                                          |
 | ---------- | ----------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `podcasts` | Podcasts    | 🟠 演示，等待真实实现 | **内容展示。** 浏览预置节目和剧集卡片。搜索框为装饰，页面交互限书架浏览。                                               | [通用书架](apps/web/src/app/apps/shelf/shelf.ts) · [样例内容](apps/web/src/app/apps/shelf/shelf-data.ts)                                            |
-| `tv`       | TV          | 🟠 演示，等待真实实现 | **内容展示。** 浏览预置影视卡片和「继续观看」陈列。                                                                     | [通用书架](apps/web/src/app/apps/shelf/shelf.ts)                                                                                                    |
-| `books`    | Books       | 🟠 演示，等待真实实现 | **内容展示。** 浏览预置阅读清单和书籍卡片。                                                                             | [通用书架](apps/web/src/app/apps/shelf/shelf.ts)                                                                                                    |
-| `facetime` | FaceTime    | 🟠 演示，等待真实实现 | **通话模拟。** 拨号后计时，静音切换界面状态，通话记录保存在本地。交互范围限日志和界面状态。                             | [界面逻辑](apps/web/src/app/apps/facetime/facetime.ts) · [记录样例](apps/web/src/app/apps/facetime/facetime-log.ts)                                 |
-| `voice`    | Voice Memos | 🟠 演示，等待真实实现 | **播放模拟。** 预置标题和时长、生成波形、计时、暂停和进度拖动。数据只含备忘录元数据。                                   | [界面逻辑](apps/web/src/app/apps/voice-memos/voice-memos.ts) · [记录样例](apps/web/src/app/apps/voice-memos/voice-memos-data.ts)                    |
+| `facetime` | FaceTime    | 🟠 演示，等待真实实现 | **通话模拟。** 只保存本地记录与时长，写入失败可重试；不连接联系人，不启用摄像头或麦克风。                             | [界面逻辑](apps/web/src/app/apps/facetime/facetime.ts) · [记录样例](apps/web/src/app/apps/facetime/facetime-log.ts)                                 |
 | `music`    | Music       | 🟠 演示，等待真实实现 | **样例曲库。** 预置专辑和歌单可浏览，Web Audio 合成器确实发声并支持播放控制。音源是内置合成曲目。                       | [播放器](apps/web/src/app/apps/music/music.ts) · [曲库](apps/web/src/app/apps/music/music-data.ts) · [合成器](apps/web/src/app/apps/music/synth.ts) |
 | `stocks`   | Stocks      | 🟠 演示，等待真实实现 | **演示行情。** 本地股票和公司名搜索、详情切换可用，报价为种子值，走势图和部分指标由本地计算生成。桌面有同域股票小组件。 | [数据](apps/web/src/app/apps/stocks/stocks-data.ts) · [演示声明验收](apps/e2e/src/groups/stocks-workflow.mjs)                                       |
 | `fontbook` | Font Book   | 🟠 演示，等待真实实现 | **预置字体样本。** 可搜索 8 个预置字体族并预览 CSS 排版效果。数据来源是内置清单，由浏览器解析字体栈。                   | [源码](apps/web/src/app/apps/font-book/font-book.ts) · [字体清单](apps/web/src/app/apps/font-book/font-book.seed.ts)                                |

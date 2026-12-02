@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { request as httpRequest } from 'node:http';
+import { test } from 'node:test';
+import { startLoopback } from './loopback.mjs';
+
+const origin = 'http://127.0.0.1:4411';
+
+test('operator pairs a browser on loopback, probes the session, then revokes it', async t => {
+  const gateway = await startLoopback(origin);
+  t.after(() => gateway.close());
+  const request = (route, method, source, secret) =>
+    fetch(new URL(route, gateway.url), {
+      method,
+      headers: { Origin: source, Authorization: `Bearer ${secret}` }
+    });
+  const code = gateway.issue();
+  const wrongOrigin = await request('/pair', 'POST', 'null', code);
+  assert.equal(wrongOrigin.status, 403);
+  assert.equal(wrongOrigin.headers.get('access-control-allow-origin'), null);
+  const wrongHost = await new Promise((resolve, reject) => {
+    httpRequest(
+      gateway.url + '/pair',
+      {
+        method: 'POST',
+        headers: { Origin: origin, Host: 'example.invalid', Authorization: `Bearer ${code}` }
+      },
+      res => {
+        res.resume();
+        resolve(res.statusCode);
+      }
+    )
+      .on('error', reject)
+      .end();
+  });
+  assert.equal(wrongHost, 403);
+  assert.equal((await fetch(gateway.url + '/session')).status, 403);
+  const preflight = await request('/pair', 'OPTIONS', origin, '');
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
+  assert.match(preflight.headers.get('access-control-allow-headers'), /authorization/i);
+  const paired = await request('/pair', 'POST', origin, code);
+  assert.equal(paired.status, 200);
+  assert.equal(paired.headers.get('cache-control'), 'no-store');
+  const { token } = await paired.json();
+  assert.ok(token);
+  assert.equal((await request('/pair', 'POST', origin, code)).status, 401);
+  assert.equal((await request('/session', 'GET', origin, code)).status, 401);
+  assert.equal((await request('/session', 'GET', origin, token)).status, 200);
+  assert.equal((await request('/session', 'GET', 'null', token)).status, 403);
+  assert.equal((await request('/session?token=' + token, 'GET', origin, '')).status, 404);
+  assert.equal((await request('/pair', 'GET', origin, token)).status, 405);
+  gateway.revoke();
+  assert.equal((await request('/session', 'GET', origin, token)).status, 401);
+});

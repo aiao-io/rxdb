@@ -83,6 +83,8 @@ function setup({ data = new FakeDesktopData(), readyError, recents }: Options = 
 
 /** 推进假时钟：活查询合并同一批写入的 30ms 窗口过去，树才会刷新。 */
 const flush = async (): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(0);
+  await vi.dynamicImportSettled();
   await vi.advanceTimersByTimeAsync(40);
 };
 
@@ -155,6 +157,28 @@ describe('FileSystem 挂载', () => {
 
     const marker = data.table(SystemPreference).rows.find(row => row['key'] === 'seed:disk');
     expect(marker?.['value']).toEqual({ version: SEED_VERSION, seededAt: NOW.getTime() });
+  });
+
+  it.each(['首次挂载', '抹掉'])('%s 写入预装包中断，重启重新完成初始化', async phase => {
+    const data = new FakeDesktopData();
+    const previous = phase === '抹掉' ? await mounted({ data }) : null;
+    const original = RxdbDiskStore.prototype.write;
+    const write = vi.spyOn(RxdbDiskStore.prototype, 'write').mockImplementation(async function (this: RxdbDiskStore, path, bytes) {
+      if (path.at(-1) !== 'Info.plist') return original.call(this, path, bytes);
+      await this.mkdir(path.slice(0, -1));
+      throw new Error('interrupted package write');
+    });
+    try {
+      if (previous) await expect(previous.fs.erase()).rejects.toThrow('interrupted package write');
+      else expect((await mounted({ data })).fs.state()).toBe('failed');
+      expect(data.table(SystemPreference).rows.some(row => row['key'] === 'seed:disk')).toBe(false);
+    } finally {
+      write.mockRestore();
+    }
+    const reopened = await mounted({ data });
+    expect(reopened.fs.state()).toBe('ready');
+    expect(reopened.catalog.owned().size).toBe(bundleDirs().length);
+    expect(data.table(SystemPreference).rows.some(row => row['key'] === 'seed:disk')).toBe(true);
   });
 
   it('再次挂载同一个库：保留用户的改动，不重新复制内置内容', async () => {

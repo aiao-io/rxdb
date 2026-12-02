@@ -1,5 +1,5 @@
 import { surgery } from '../harness/database.mjs';
-import { passes } from '../harness/helpers.mjs';
+import { closeWindows, passes } from '../harness/helpers.mjs';
 
 /** 同步时限（ADESK-US-105）：同一浏览器上下文里的可见标签页，正常负载，从写入提交算起。超过即失败，不写成「数秒内大概出现」。 */
 export const SYNC_LIMIT = 5_000;
@@ -60,18 +60,7 @@ const saved = page =>
     3_000
   );
 
-async function closeTextEdit(page) {
-  for (let guard = 0; guard < 10; guard++) {
-    const close = page.locator('.win[data-app="textedit"]:not(.closing) .tl .c');
-    if ((await close.count()) === 0) return;
-    await close.first().dispatchEvent('click');
-    await sleep(260);
-    const discard = page
-      .getByRole('alertdialog', { name: 'Save changes before closing?' })
-      .getByRole('button', { name: 'Don’t Save', exact: true });
-    if (await discard.isVisible()) await discard.click();
-  }
-}
+const closeTextEdit = page => closeWindows(page, '.win[data-app="textedit"]:not(.closing) .tl .c');
 
 /** 打开桌面上的文件，等 TextEdit 把内容读出来。 */
 async function openInTextEdit(page, helpers, name, expected) {

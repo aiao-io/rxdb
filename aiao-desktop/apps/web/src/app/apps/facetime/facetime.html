@@ -2,7 +2,14 @@
   <div class="sbar" data-drag style="width: 270px; padding-top: 0">
     <div class="sb-top"><app-traffic-lights /></div>
     <div style="padding: 0 10px 10px">
-      <button class="btn pri" #newButton (click)="openNew(newButton)" data-ftnew style="width: 100%; height: 28px">
+      <button
+        class="btn pri"
+        #newButton
+        [disabled]="recordPending()"
+        (click)="openNew(newButton)"
+        data-ftnew
+        style="width: 100%; height: 28px"
+      >
         {{ i18n.t('apps.facetime.newFaceTime') }}
       </button>
     </div>
@@ -43,6 +50,18 @@
         padding-bottom: 20px;
       "
     >
+      <p data-ftscope style="color: #eee; text-align: center; padding-inline: 12px">
+        {{ i18n.t('apps.facetime.scope') }}
+      </p>
+      @if (saveError(); as message) {
+        <div role="alert">{{ message }}</div>
+        <button class="btn" [disabled]="saving()" (click)="saveRecord()" type="button">
+          {{ i18n.t('apps.facetime.retryRecord') }}
+        </button>
+        <button class="btn" [disabled]="saving()" (click)="discardRecord()" type="button">
+          {{ i18n.t('apps.facetime.discardDuration') }}
+        </button>
+      }
       @if (current(); as active) {
         @if (live()) {
           <div
@@ -72,6 +91,7 @@
           <div style="display: flex; gap: 12px; margin-top: 6px">
             <button
               class="btn"
+              [attr.aria-pressed]="muted()"
               [style.background]="muted() ? '#fff' : '#2c2c30'"
               [style.color]="muted() ? '#111' : '#fff'"
               [title]="muted() ? i18n.t('apps.facetime.unmute') : i18n.t('apps.facetime.mute')"
@@ -98,6 +118,7 @@
             </button>
             <button
               class="btn"
+              [attr.aria-pressed]="camera()"
               [style.background]="camera() ? '#fff' : '#2c2c30'"
               [style.color]="camera() ? '#111' : '#fff'"
               [title]="camera() ? i18n.t('apps.facetime.turnOffVideo') : i18n.t('apps.facetime.turnOnVideo')"
@@ -130,6 +151,7 @@
           </div>
           <button
             class="btn pri"
+            [disabled]="recordPending()"
             (click)="start()"
             data-ftcall
             style="height: 34px; padding: 0 22px; border-radius: 17px; margin-top: 4px"

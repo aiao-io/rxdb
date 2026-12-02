@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { access, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { operatorGateway } from './operator.mjs';
+
+const origin = 'http://127.0.0.1:4411';
+
+test('operator startup requires a local API key; pairing does not trigger inference', async t => {
+  await assert.rejects(operatorGateway(origin, ''), /ANTHROPIC_API_KEY/u);
+  const gateway = await operatorGateway(origin, 'fixture-not-a-credential');
+  t.after(() => gateway.close());
+  await access(gateway.directory);
+  const res = await fetch(gateway.url + '/pair', {
+    method: 'POST',
+    headers: { origin, Authorization: `Bearer ${gateway.issue()}` }
+  });
+  assert.equal(res.status, 200);
+  await gateway.close();
+  await assert.rejects(access(gateway.directory), { code: 'ENOENT' });
+});
+
+test('operator refuses redirected output without printing a code', () => {
+  const file = fileURLToPath(new URL('./operator-cli.mjs', import.meta.url));
+  const result = spawnSync(process.execPath, [file], { env: {}, encoding: 'utf8', timeout: 10_000 });
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /interactive terminal/u);
+});
+
+
+test('操作者选择历史目录后，同一来源的重启复用目录并重新配对', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'adesk-retained-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const open = async (source = origin) => {
+    const gateway = await operatorGateway(source, 'fixture-not-a-credential', { historyRoot: root });
+    t.after(() => gateway.close());
+    return gateway;
+  };
+  const first = await open();
+  const res = await fetch(first.url + '/pair', { method: 'POST', headers: { origin, Authorization: `Bearer ${first.issue()}` } });
+  const { token } = await res.json();
+  await first.close();
+  const second = await open();
+  assert.equal(second.directory, first.directory);
+  assert.equal((await fetch(second.url + '/session', { headers: { origin, Authorization: `Bearer ${token}` } })).status, 401);
+  await assert.rejects(open(), /database is locked|database is busy/iu);
+  const other = await open('http://127.0.0.1:4412');
+  assert.notEqual(other.directory, second.directory);
+});

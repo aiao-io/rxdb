@@ -101,6 +101,7 @@ export default defineConfig(() => ({
   },
   test: {
     name: 'rxdb-adapter-sqlite-wasm',
+    fileParallelism: false,
     watch: false,
     globals: true,
     testTimeout: process.env.CI ? 30000 : 5000,

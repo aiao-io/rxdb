@@ -28,6 +28,15 @@ function changedManifest(archive, edit) {
   ]);
 }
 
+async function restoreAndWaitForReload(page, panel) {
+  await Promise.all([
+    page.waitForEvent('load', { timeout: 30_000 }),
+    panel.getByRole('button', { name: 'Restore Desktop', exact: true }).click()
+  ]);
+  const generation = await page.evaluate(() => JSON.parse(localStorage.getItem('aiao-desktop:data-location'))?.active);
+  expect(generation).toMatch(/^[a-f0-9]{12}$/);
+}
+
 export const backupStorage = {
   name: 'backup-storage',
   description: '完整备份、校验拒绝、独立恢复与真实存储检查',
@@ -220,24 +229,7 @@ export const backupStorage = {
     await helpers.launch('Disk Utility');
     const accessibility = await new AxeBuilder({ page }).include('app-backup-panel').analyze();
     result.backupControlsAccessible = accessibility.violations.map(issue => `${issue.id}: ${issue.help}`);
-    await disk().getByRole('button', { name: 'Restore Desktop', exact: true }).click();
-    /* Restore 触发整页导航：poll 的 evaluate 落在导航窗口里会抛「Execution context destroyed」，
-       expect.poll 取值抛错不重试——catch 转 null 让它继续轮询到导航结束。 */
-    await expect
-      .poll(
-        () =>
-          page
-            .evaluate(
-              () =>
-                JSON.parse(localStorage.getItem('aiao-desktop:data-location') ?? 'null')?.active ??
-                document.querySelector('app-backup-panel [role=alert]')?.textContent ??
-                'pending'
-            )
-            .catch(() => null),
-        { timeout: 30_000 }
-      )
-      .toMatch(/^[a-f0-9]{12}$/);
-    await page.waitForLoadState('load');
+    await restoreAndWaitForReload(page, disk());
     await expect(page.locator('#stage')).toBeVisible();
     await helpers.launch('Disk Utility');
     await expect(old.page.locator('[data-data-replaced]')).toBeVisible();
@@ -273,18 +265,7 @@ export const backupStorage = {
         buffer: archive
       });
       await expect(target().getByRole('button', { name: 'Restore Desktop', exact: true })).toBeEnabled();
-      await target().getByRole('button', { name: 'Restore Desktop', exact: true }).click();
-      await expect
-        .poll(() =>
-          other.page.evaluate(
-            () =>
-              JSON.parse(localStorage.getItem('aiao-desktop:data-location') ?? 'null')?.active ??
-              document.querySelector('app-backup-panel [role=alert]')?.textContent ??
-              'pending'
-          )
-        )
-        .toMatch(/^[a-f0-9]{12}$/);
-      await other.page.waitForLoadState('load');
+      await restoreAndWaitForReload(other.page, target());
       await expect(other.page.locator('html')).toHaveAttribute('data-theme', 'dark');
       const notes = await surgery(other, db =>
         db.shell.rows('SELECT COUNT(*) FROM "desktop$note" WHERE "body" LIKE ?', ['%backup-note-body%'])

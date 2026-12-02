@@ -4,7 +4,12 @@ import { MenuEntry, isMenuCommand, section } from './menu';
 
 describe('菜单条目', () => {
   it('isMenuCommand 只认带 id 的可点击项：分隔线、小标题与搜索框都不是', () => {
-    const entries: MenuEntry[] = [{ id: 'new', label: 'New' }, '-', { head: 'Recent' }, { field: 'Search' }];
+    const entries: MenuEntry[] = [
+      { id: 'new', label: 'New' },
+      '-',
+      { head: 'Recent' },
+      { field: 'Search', search: () => undefined }
+    ];
     expect(entries.map(isMenuCommand)).toEqual([true, false, false, false]);
   });
 

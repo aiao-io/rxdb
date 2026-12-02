@@ -266,6 +266,7 @@
     }
   },
   "workspaces": [
+    "aiao-desktop",
     "packages/*",
     "apps/*",
     "modules/orbit",

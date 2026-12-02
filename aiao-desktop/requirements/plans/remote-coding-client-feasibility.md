@@ -1,5 +1,7 @@
 # 远程编码客户端可行性研究
 
+> 历史研究稿，下述备选不作为实现依据。2026-12-01 Q1～Q4 已确认：US-213 阶段 A 优先；US-210 只管目标登记与连接；US-214 用网关快照与版本增量，本地 RxDB 存储，v1 不回写。以 [D-30](../decisions.md#d-30远程编码客户端的目标形态) 为准。本文原先提出的代收 OAuth 凭证方案不采用。
+
 2026-12-01。本文回答「能不能做、用什么做法、主要风险」；对应的产品承诺见 [ADESK-US-213 远程编码客户端](../stories/application/ADESK-US-213-remote-coding-client.md)、[ADESK-US-214 工作区未提交变更的 RxDB 同步与提交清理](../stories/application/ADESK-US-214-working-tree-overlay-sync.md)、[ADESK-US-215 远程终端](../stories/application/ADESK-US-215-remote-terminal.md) 与 Aiao Code 侧的 [US-413 远程代码变更回显](../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md)。
 
 结论的复验方式：两个参考仓库的浅克隆在 `/tmp/ref-cc-web` 与 `/tmp/ref-claude-web-ui`（2026-12-01 克隆），SDK 与 Codex 结论来自官方文档（URL 见各节）；本仓库相关代码的断言以符号名与文件路径锚定。

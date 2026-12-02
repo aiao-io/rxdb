@@ -70,14 +70,30 @@ const TICKS = Array.from({ length: 60 }, (_, i) => {
   `
 })
 export class AnalogClock {
+  private readonly zonedFormatter = computed(() => {
+    const timeZone = this.timeZone();
+    return timeZone ?
+        new Intl.DateTimeFormat('en-GB', {
+          timeZone,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hourCycle: 'h23'
+        })
+      : null;
+  });
   protected readonly ticks = TICKS;
   protected readonly hands = computed(() => {
     const d = this.time();
-    const s = d.getSeconds();
-    const m = d.getMinutes() + s / 60;
-    const h = (d.getHours() % 12) + m / 60;
+    const time = this.zonedFormatter()?.formatToParts(d);
+    const part = (name: Intl.DateTimeFormatPartTypes, local: number): number =>
+      time ? Number(time.find(value => value.type === name)?.value) : local;
+    const s = part('second', d.getSeconds());
+    const m = part('minute', d.getMinutes()) + s / 60;
+    const h = (part('hour', d.getHours()) % 12) + m / 60;
     return { hour: hand(h * 30, -4, 25), minute: hand(m * 6, -6, 36), second: hand(s * 6, -9, 38) };
   });
   readonly time = input.required<Date>();
+  readonly timeZone = input<string>();
   readonly size = input(130);
 }
