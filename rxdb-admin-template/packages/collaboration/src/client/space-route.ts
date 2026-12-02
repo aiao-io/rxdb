@@ -3,7 +3,7 @@
  * 与框架无关，三端同一份；同一个位置不重复通知。工作台不进地址（D-25），位置只有分区与选中的变更请求。
  */
 import type { CollaborationRoute, SpaceRouteState } from './mount.js';
-import { spaceRouteOf } from './space-directory.js';
+import { spaceRouteOf, type WorkbenchPageEntry } from './space-directory.js';
 
 /** 一个工作台布局的路由桥。 */
 export class SpaceRouteBridge implements CollaborationRoute {
@@ -13,12 +13,14 @@ export class SpaceRouteBridge implements CollaborationRoute {
   /**
    * @param pathname - 挂载时的站内地址
    * @param go - 应用的路由导航（`replace` 为替换当前地址）
+   * @param pages - 登记进工作台的自定义页面（ADMIN-US-242 AC#6）：它们的段不被替换成第一段
    */
   constructor(
     pathname: string,
-    private readonly go: (path: string, replace: boolean) => void
+    private readonly go: (path: string, replace: boolean) => void,
+    private readonly pages: readonly WorkbenchPageEntry[] = []
   ) {
-    this.#state = spaceRouteOf(pathname).location;
+    this.#state = spaceRouteOf(pathname, pages).location;
   }
 
   readonly current = (): SpaceRouteState => this.#state;
@@ -36,7 +38,7 @@ export class SpaceRouteBridge implements CollaborationRoute {
    * @param pathname - 新的站内地址（不带查询与片段）
    */
   follow(pathname: string): void {
-    const { location, redirect } = spaceRouteOf(pathname);
+    const { location, redirect } = spaceRouteOf(pathname, this.pages);
     if (redirect) {
       this.go(redirect, true);
       return;

@@ -55,6 +55,12 @@ export function taskCommand(
     demand(command.target === 'shared', 'invalid', '变更请求的目标必须是主干');
     const task = taskFor(state, command.taskId);
     editTask(state, user, task);
+    // 合并之后来源分支是终态（C09、C12）：不能再在它上面建变更请求，与推送同一句
+    demand(
+      !Object.values(state.prs).some(pr => pr.taskId === task.id && pr.status === 'merged'),
+      'state',
+      '此分支已合并，请新建分支'
+    );
     demand(task.head !== task.base, 'empty', '先推送分支的修改再创建变更请求');
     demand(!state.prs[command.id], 'exists', '变更请求标识已存在');
     demand(

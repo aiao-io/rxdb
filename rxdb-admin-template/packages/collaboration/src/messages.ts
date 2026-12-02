@@ -20,7 +20,9 @@ export const collaborationEnglish: Record<string, string> = {
   不能审核自己的变更请求: 'You cannot review your own change request',
   不能授予自己没有的权限: 'You cannot grant permissions you do not have',
   不能接管其他分支的版本: 'You cannot adopt versions from another branch',
-  不能移除最后一名管理员: 'The last administrator cannot be removed',
+  '工作台里至少要保留一名管理员（六项权限俱全）':
+    'The workbench must keep at least one administrator who holds all six permissions',
+  不能调整权限比自己多的成员: 'You cannot change a member who has more permissions than you',
   分支不存在: 'Branch not found',
   版本不存在: 'Version not found',
   合并预览不存在: 'Merge preview not found',
@@ -33,6 +35,9 @@ export const collaborationEnglish: Record<string, string> = {
   '会话已失效，请重新登录': 'Your session is invalid. Sign in again',
   合并预览不属于此变更请求: 'The merge preview does not belong to this change request',
   合并预览与重新检查的结果不一致: 'The merge preview differs from the verified result',
+  // 压缩合并（ADMIN-US-275）：合并预览没有改动时没有可写进主干的版本
+  '合并预览没有改动：分支上的修改已全部在主干上，可以关闭这条变更请求':
+    'The merge preview has no changes: everything on this branch is already on main. You can close this change request',
   '合并预览已过期，请重新预览、检查和审核': 'This merge preview is stale. Preview, check and review it again',
   先推送分支的修改再创建变更请求: 'Push the branch changes before creating a change request',
   先打开分支: 'Open a branch first',
@@ -77,7 +82,6 @@ export const collaborationEnglish: Record<string, string> = {
   新版本的作者必须是当前用户: 'The current user must be the author of new versions',
   无权读取此回执: 'You do not have permission to read this receipt',
   无法确认分叉起点: 'The fork ancestor could not be verified',
-  旧邀请不能恢复已移除的成员: 'An old invitation cannot restore a removed member',
   最终结果检查未通过: 'The final result did not pass checks',
   有效成员必须有查看权限: 'Active members must have read permission',
   '服务暂时不可用，请稍后按原请求重试': 'The service is unavailable. Retry the original request later',
@@ -120,8 +124,6 @@ export const collaborationEnglish: Record<string, string> = {
   还有未解决的冲突: 'Unresolved conflicts remain',
   通知不存在: 'Notification not found',
   邀请不存在: 'Invitation not found',
-  邀请人的授权已失效: 'The inviter is no longer authorized',
-  邀请已过期或撤销: 'The invitation expired or was revoked',
   邀请有效期必须在七天内: 'Invitation expiry must be within seven days',
   邀请权限超出可授予范围: 'Invitation permissions exceed the allowed scope',
   邮箱尚未验证: 'The email is not verified',
@@ -245,6 +247,13 @@ export const collaborationEnglish: Record<string, string> = {
   编辑者: 'Editor',
   审核者: 'Reviewer',
   只读成员: 'Viewer',
+  '管理成员、权限与主干保护，并拥有合并者的全部能力':
+    'Manage members, permissions and branch protection for main, plus everything a merger can do',
+  '编辑、评论、审核，并能把修改合并到主干': 'Edit, comment and review, and merge changes into main',
+  '编辑数据、推送自己的分支并送审，可以评论':
+    'Edit data, push your own branches and submit them for review; can comment',
+  '查看与评论，批准或退回修改，不能编辑': 'View and comment, approve or send back changes; cannot edit',
+  只能查看: 'View only',
   会话已过期: 'Your session has expired',
   '未推送的修改只存在于此设备，不会丢失；联网并重新登录后继续':
     'Unpushed changes exist only on this device and will not be lost. Go online and sign in again to continue',
@@ -256,6 +265,17 @@ export const collaborationEnglish: Record<string, string> = {
   '联网后自动确认，确认后即可推送': 'They are confirmed automatically once you are online; then you can push',
   '你在工作台是{v0}，没有编辑权': 'You are {v0} in the workbench and cannot edit',
   需要修改时联系管理员: 'Ask an admin if you need to make changes',
+  // 按角色显隐（ADMIN-US-242）：路由的门的无权访问页、授权未知的常驻说明与审核资格
+  没有权限打开这个页面: "You don't have permission to open this page",
+  '这个页面需要{v0}的角色。你当前是{v1}，可以请管理员调整你的角色':
+    'This page needs the {v0} role. Your role is {v1}; ask an admin to change your role',
+  '{v0}或{v1}': '{v0} or {v1}',
+  还没取到你的权限: 'Your permissions have not loaded yet',
+  '还没取到你在工作台的权限，联网后自动恢复，不需要刷新':
+    'Your permissions in the workbench have not loaded yet. They load automatically once you are online; no need to reload',
+  '还没取到你在工作台的权限：可以浏览，修改数据的入口都已关闭；联网后自动恢复':
+    'Your permissions in the workbench have not loaded yet: you can browse, but everything that changes data is off until they load once you are online',
+  你不在任何审批阶段的审核人名单里: 'You are not a reviewer in any approval stage',
   应用版本比工作台的数据旧: 'This app is older than the data in the workbench',
   '应用有更新，刷新页面后可用': 'An app update is available; reload the page to continue',
   工作台的数据还没升级到应用的版本: 'The data in the workbench has not been upgraded to this app version yet',
@@ -381,7 +401,6 @@ export const collaborationEnglish: Record<string, string> = {
   合并: 'Merge',
   成员管理: 'Manage members',
   成员与权限: 'Members and permissions',
-  保存权限: 'Save permissions',
   移除成员: 'Remove member',
   邀请邮箱: 'Invitation email',
   '邀请链接（发送给目标邮箱用户）': 'Invitation link (share with the invited user)',
@@ -390,17 +409,78 @@ export const collaborationEnglish: Record<string, string> = {
   创建邀请链接: 'Create invitation link',
   重发邀请: 'Resend invitation',
   撤销邀请: 'Revoke invitation',
-  '主干保护修订号 {v0}': 'Branch protection revision {v0}',
-  '按顺序添加审批阶段；并行阶段不选择前置条件。没有审批阶段时只跳过批准人数，不会跳过检查、冲突或阻塞意见。':
-    'Add approval stages in order. Leave prerequisites empty for parallel stages. Without approval stages only the approval count is skipped; checks, conflicts and blockers still apply.',
   阶段名称: 'Stage name',
-  批准人数: 'Required approvals',
   等待前面所有阶段: 'Wait for all previous stages',
   '审核人 ID（逗号分隔，留空为所有审核者）': 'Reviewer IDs (comma-separated; empty allows all reviewers)',
   删除阶段: 'Remove stage',
   添加审批阶段: 'Add approval stage',
   新阶段: 'New stage',
   保存主干保护: 'Save branch protection for main',
+  // 主干保护：三档与审批阶段配置（ADMIN-US-243）
+  '不需要审核。修改推送到分支并发起变更请求后，由有合并权的成员直接合并到主干；仍要通过检查、解决冲突并处理退回修改':
+    'No review needed. After changes are pushed to a branch and a change request is opened, a member with merge permission merges it straight into main. Checks, conflicts and send-backs still apply',
+  '修改先推送到分支并送审，至少一名不是作者的审核者批准后，由有合并权的成员合并；仍要通过检查、解决冲突并处理退回修改':
+    'Changes are pushed to a branch and submitted for review. Once at least one reviewer who is not the author approves, a member with merge permission merges them. Checks, conflicts and send-backs still apply',
+  '按阶段审核：可以设置阶段名、所需人数、指定审核人与先后，全部阶段满足后由有合并权的成员合并；仍要通过检查、解决冲突并处理退回修改':
+    'Review in stages: set each stage’s name, required approvals, designated reviewers and order. Once every stage is satisfied, a member with merge permission merges. Checks, conflicts and send-backs still apply',
+  '离线时不能修改主干保护，联网后可用':
+    'Branch protection for main cannot be changed offline. It works again once you are online',
+  '决定修改怎样进入主干：三档里选一档；需要更细的规则时选「多级审批」并配置审批阶段':
+    'Decides how changes reach main: pick one of the three levels; for finer rules choose “Multi-stage approval” and configure approval stages',
+  '修订 {v0}': 'Revision {v0}',
+  '保存被拒：主干保护已在别处被修改（现为修订 {v0}）。你没保存的修改还在，载入最新后可以在其上重新修改':
+    'Save rejected: branch protection for main was changed elsewhere (now revision {v0}). Your unsaved changes are still here. Load the latest to edit on top of it',
+  '主干保护已在别处被修改（现为修订 {v0}）。你没保存的修改还在，但直接保存会被拒绝；载入最新后可以在其上重新修改':
+    'Branch protection for main was changed elsewhere (now revision {v0}). Your unsaved changes are still here, but saving them as they are will be rejected. Load the latest to edit on top of it',
+  载入最新: 'Load latest',
+  '没有成员能批准变更请求：这一档下变更请求都得不到批准':
+    'No member can approve change requests: no change request can be approved at this level',
+  '能批准变更请求的只有 {v0} 1 人，{v0} 自己发起的变更请求在这一档下没有人能批准':
+    'Only {v0} can approve change requests, so nobody can approve the change requests {v0} opens at this level',
+  '去「邀请成员」邀请审核者、合并者或管理员': 'Go to “Invite a member” to invite a reviewer, merger or administrator',
+  '到「成员与权限」调整角色': 'Adjust roles in “Members and permissions”',
+  改为无需审核: 'Switch to No review required',
+  '至多 20 个审批阶段': 'At most 20 approval stages',
+  阶段名不能为空: 'The stage name cannot be empty',
+  所需人数: 'Required approvals',
+  '人数须为 1～100 的整数': 'Must be a whole number from 1 to 100',
+  '多级审批至少要有一个审批阶段；不需要审核时选「无需审核」':
+    'Multi-stage approval needs at least one approval stage. Choose “No review required” when no review is needed',
+  '只等待这些阶段：{v0}': 'Waits only for these stages: {v0}',
+  '指定审核人（不选即所有有审核权的成员）': 'Designated reviewers (none selected means every member who can review)',
+  '（已没有审核权：移除他或恢复他的审核权后才能保存）':
+    '(can no longer review: remove them or restore their review permission before saving)',
+  '（没有审核权）': '(cannot review)',
+  '已离开的成员 {v0}': 'Member who left {v0}',
+  '（移除后才能保存）': '(remove before saving)',
+  '合格审核者 {v0} 人，少于所需的 {v1} 人：这一阶段凑不齐批准，仍可以保存':
+    '{v0} eligible reviewers, fewer than the {v1} required: this stage cannot collect enough approvals. You can still save',
+  '合格审核者恰好 {v0} 人：他们自己发起的变更请求在这一阶段凑不齐人数（不能审核自己的变更请求）':
+    'Exactly {v0} eligible reviewers: change requests they open cannot collect enough approvals at this stage (nobody reviews their own change request)',
+  '指定审核人里有已没有审核权或已离开的成员：移除他们或恢复审核权后才能保存':
+    'Some designated reviewers can no longer review or have left: remove them or restore their review permission before saving',
+  没有改动: 'No changes',
+  '主干保护仍为「{v0}」，审批阶段的配置会更新':
+    'Branch protection for main stays “{v0}”; the approval stage settings will be updated',
+  '主干保护将由「{v0}」改为「{v1}」': 'Branch protection for main changes from “{v0}” to “{v1}”',
+  '这份配置与「{v0}」相同，保存后显示为「{v0}」': 'These settings match “{v0}”, so it shows as “{v0}” after saving',
+  '将被替换掉的阶段：{v0}': 'Stages to be replaced: {v0}',
+  '{v0} 条进行中的变更请求的合并预览与已有批准会过期，之后由分支所有者或有合并权的成员重新生成合并预览':
+    'The merge previews and approvals of {v0} open change requests will expire; the branch owner or a member with merge permission then regenerates each merge preview',
+  没有进行中的变更请求受影响: 'No open change request is affected',
+  保存后通知工作台的其他成员: 'Other workbench members are notified after saving',
+  确认保存: 'Confirm and save',
+  '主干保护需要联网才能查看与修改，联网后自动载入':
+    'Branch protection for main needs a connection to view and change. It loads automatically once you are online',
+  '上次在线读取于 {v0}': 'Last read online at {v0}',
+  '所需人数 {v0}': 'Required approvals {v0}',
+  '指定审核人 {v0} 人': '{v0} designated reviewers',
+  不限审核人: 'Any reviewer',
+  '第 {v0} 阶段：{v1}': 'Stage {v0}: {v1}',
+  不等待其他阶段: 'Does not wait for other stages',
+  主干保护已调整: 'Branch protection for main changed',
+  '{v0} 把主干保护由「{v1}」改为「{v2}」（修订 {v3}）':
+    '{v0} changed branch protection for main from “{v1}” to “{v2}” (revision {v3})',
   退出账号: 'Sign out',
   确认或重试上次请求: 'Confirm or retry previous request',
   邮箱验证码登录: 'Sign in with email code',
@@ -489,6 +569,17 @@ export const collaborationEnglish: Record<string, string> = {
   已推送的分支不能在这里改名: 'A pushed branch cannot be renamed here',
   与我已有的分支重名: 'You already have a branch with this name',
   上次推送的结果尚未确认: 'The result of the last push is not confirmed yet',
+  // 把已推送分支上的未推送修改带到新分支（ADMIN-US-273）：带不走时的说明与停用原因
+  '上次推送的结果尚未确认，先重试或确认上次推送':
+    'The result of the last push is not confirmed yet. Retry or confirm the last push first',
+  '这些修改都没有带走，仍留在原分支上':
+    'None of these changes were carried over; all of them stay on the original branch',
+  '「{v0}」的修改依赖本分支已推送的内容': 'The change to “{v0}” depends on content already pushed on this branch',
+  '「{v0}」的「{v1}」与本机主干不一致': '“{v1}” of “{v0}” differs from Main on this device',
+  '「{v0}」与本机主干不一致': '“{v0}” differs from Main on this device',
+  '可以改选「留在原分支」': 'You can choose “Leave them on the current branch” instead',
+  '可以留在原分支，之后用「更新分支」处理': 'Leave them on the current branch, then resolve this with “Update branch”',
+  没能把修改完整写到新分支: 'Could not write all of the changes to the new branch',
   '修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干':
     'Changes are saved on this device. After you push, members who can view the workbench can see them; they reach Main once merged',
   '已推送的版本成员可见；未推送 {v0} 项，只存在于此设备':
@@ -534,7 +625,6 @@ export const collaborationEnglish: Record<string, string> = {
   '恢复 {v0}': 'Restore {v0}',
   '通知（{v0} 条未读）': 'Notifications ({v0} unread)',
   '较早的变更请求 {v0}': 'Earlier change request {v0}',
-  '已移出的成员 {v0}': 'Removed member {v0}',
   '{v0} · {v1}': '{v0} · {v1}',
   已读: 'Read',
   未读: 'Unread',
@@ -591,14 +681,59 @@ export const collaborationEnglish: Record<string, string> = {
   确认放弃: 'Discard',
   加载更早的变更请求: 'Load earlier change requests',
   加载更早的通知: 'Load earlier notifications',
-  '勾选权限后点「保存权限」；移除成员会立即撤销他在工作台的全部权限':
-    'Tick permissions and click Save permissions; removing a member immediately revokes all of their permissions in the workbench',
+  '给每名成员选一个角色，保存前会写明这次改动的后果；移除成员会立即撤销他在工作台的全部权限':
+    'Choose a role for each member. The confirmation spells out what the change does. Removing a member immediately revokes all of their permissions in the workbench',
   成员: 'Member',
+  角色: 'Role',
   操作: 'Actions',
   你: 'You',
   '{v0} 的权限：{v1}': '{v0} permission: {v1}',
-  '移除 {v0} 后，他会立即失去工作台的全部权限，页面随即锁定；他本机的修改保留但不能再推送。':
-    'After removing {v0}, they immediately lose all permissions in the workbench and their page locks; their local changes are kept but can no longer be pushed.',
+  '{v0} 的角色': 'Role of {v0}',
+  '我的角色：{v0}': 'My role: {v0}',
+  角色未知: 'Role unknown',
+  '自定义…': 'Custom…',
+  自定义权限: 'Custom permissions',
+  查看权限必须保留: 'View permission is always kept',
+  保存: 'Save',
+  '离线时不能修改成员与权限，联网后可用':
+    'You are offline, so members and permissions cannot be changed. This works again once you are online',
+  '工作台里至少要保留一名管理员（六项权限俱全），要先把另一名成员设为管理员':
+    'The workbench must keep at least one administrator who holds all six permissions. Make another member an administrator first',
+  '成员与权限需要联网，联网后自动载入名单':
+    'Members and permissions need a connection. The list loads automatically once you are online',
+  '已被其他管理员修改，显示的是最新角色，你的操作没有生效；你的选择还在，核对后可以重新保存':
+    'Another administrator changed this member first. The latest role is shown and your change did not apply. Your selection is kept, so you can save it again after checking',
+  '已被其他管理员修改，显示的是最新角色，你的操作没有生效':
+    'Another administrator changed this member first. The latest role is shown and your change did not apply',
+  修改角色: 'Change role',
+  确认修改: 'Confirm change',
+  '{v0} 的角色将从「{v1}」改为「{v2}」': 'The role of {v0} changes from “{v1}” to “{v2}”',
+  '新的权限：{v0}': 'New permissions: {v0}',
+  '{v0} 将失去工作台的全部权限，账号仍可登录':
+    '{v0} loses all permissions in the workbench. Their account can still sign in',
+  '{v0} 将不能编辑与推送；对方设备上未推送的修改会保留':
+    '{v0} will no longer be able to edit or push. Changes not yet pushed from their device are kept',
+  '{v0} 设备上未推送的修改不会上传，锁定保留在那台设备上':
+    'Changes not yet pushed from the device of {v0} will not be uploaded; they stay locked on that device',
+  '{v0} 已有的批准会失效': 'Approvals {v0} has already given become invalid',
+  '{v0} 已有的批准会失效；之后改回原角色，原来的批准也不会恢复':
+    'Approvals {v0} has already given become invalid, and switching back to the old role does not restore them',
+  '{v0} 是阶段「{v1}」的指定审核人，改后该阶段还剩 {v2} 名合格审核者':
+    '{v0} is a designated reviewer of the “{v1}” stage. After this change the stage has {v2} qualified reviewers left',
+  '{v0} 是阶段「{v1}」的指定审核人，移除后该阶段还剩 {v2} 名合格审核者':
+    '{v0} is a designated reviewer of the “{v1}” stage. After removal the stage has {v2} qualified reviewers left',
+  '阶段「{v0}」不限审核人，改后该阶段还剩 {v1} 名合格审核者':
+    'The “{v0}” stage accepts any reviewer. After this change it has {v1} qualified reviewers left',
+  '阶段「{v0}」不限审核人，移除后该阶段还剩 {v1} 名合格审核者':
+    'The “{v0}” stage accepts any reviewer. After removal it has {v1} qualified reviewers left',
+  '该阶段需要 {v0} 人批准，将没有足够的人能批准':
+    'This stage needs {v0} approvals, so not enough people will be able to approve',
+  去调整审批阶段: 'Adjust approval stages',
+  保存后你将不能再管理成员与主干保护:
+    'After saving you will no longer be able to manage members or branch protection for main',
+  名下没有进行中的分支与变更请求: 'There are no branches or change requests in progress under their name',
+  '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求（已合并的不计入），不会自动处置：变更请求可以由有合并权的成员在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供':
+    'They have {v0} branches and {v1} change requests in progress (merged ones are not counted). Nothing is handled automatically: a member with merge permission can close the change requests on the change requests page; branches stay as they are with their content intact, and handing them over will be provided later',
   确认移除: 'Remove member',
   '把链接发给 {v0}；对方用这个邮箱登录后即可接受邀请，链接 7 天内有效。':
     'Send this link to {v0}; they can accept after signing in with that email. The link is valid for 7 days.',
@@ -617,11 +752,7 @@ export const collaborationEnglish: Record<string, string> = {
   邀请记录: 'Invitations',
   权限: 'Permissions',
   有效期至: 'Valid until',
-  '没有审批阶段：变更请求不需要批准，但仍要通过检查，且没有冲突与阻塞意见':
-    'No approval stages: change requests need no approval, but checks must still pass with no conflicts or blocking feedback',
   '第 {v0} 阶段': 'Stage {v0}',
-  '审核人（不选即所有有审核权限的成员）': 'Reviewers (none selected means every member who can review)',
-  '（无审核权限）': '(cannot review)',
   分支: 'Branch',
   通知: 'Notifications',
   在线: 'Online',
@@ -756,6 +887,57 @@ export const collaborationEnglish: Record<string, string> = {
   '上次请求已超过回执保留期，无法确认是否已生效，请核对工作台状态后重新发送或放弃':
     'Your last request is past the receipt retention period and its result cannot be confirmed. Check the workbench, then resend or discard it',
   我的修改: 'My changes',
+  // 「我的修改」页（ADMIN-US-231）
+  历史: 'History',
+  需要处理: 'Needs attention',
+  没有需要处理的事项: 'Nothing needs attention',
+  '出路：{v0}': 'Ways forward: {v0}',
+  还没有检查过更新: 'Not checked for updates yet',
+  未推送的修改: 'Unpushed changes',
+  没有未推送的修改: 'No unpushed changes',
+  '保存的修改会列在这里，推送之前可以逐条核对': 'Saved changes appear here so you can review them before pushing',
+  '你在工作台是{v0}，不能修改数据': 'You are {v0} in this workbench and cannot change data',
+  '你现在是{v0}，修改保留在此设备；恢复编辑权后可以推送':
+    'You are now {v0}. Your changes stay on this device and can be pushed once your edit permission is restored',
+  修改详情: 'Change details',
+  '选一条修改，查看字段的改前与改后': 'Select a change to see each field before and after',
+  这条记录在上次未完成上传的版本里也有修改: 'This record also has changes in the version that did not finish uploading',
+  '打开这条记录所在的实体页，只看这一条': 'Open the entity page filtered to this record',
+  改前: 'Before',
+  改后: 'After',
+  返回列表: 'Back to list',
+  继续载入: 'Load more',
+  上次未完成上传的版本: 'Versions that did not finish uploading',
+  '上次的推送已超过自动重试期限，请先核对云端版本；重试即按原请求再发一次':
+    'The last push is past the automatic retry period. Check the cloud versions first; retrying sends the original request again',
+  '存成于 {v0} · {v1} 条记录': 'Saved {v0} · {v1} records',
+  '还没存成版本的修改会全部撤回，列表与表单回到这条分支上次存成的版本；放弃后不能恢复。':
+    'All changes not yet saved as a version are reverted, and lists and forms return to the last version of this branch. This cannot be undone.',
+  '将丢失 {v0} 条记录的修改：': 'Changes to {v0} records will be lost:',
+  '（在上次未完成上传的版本里另有修改，放弃后仍计入待推送）':
+    ' (also changed in the version that did not finish uploading; still counted as unpushed after discarding)',
+  '上次未完成上传的版本不受影响，仍计入待推送':
+    'Versions that did not finish uploading are not affected and still count as unpushed',
+  '清单在你核对之后有变化，已换成最新的修改；核对后再点一次推送':
+    'The list changed after you reviewed it and now shows the latest changes. Review it, then push again',
+  推送说明: 'Push description',
+  '推送到分支「{v0}」，工作台里有查看权的成员都能看到；主干不变':
+    'Pushes to branch “{v0}”. Workbench members with view access can see it; main does not change',
+  待拉取的版本: 'Versions to pull',
+  当前分支: 'Current branch',
+  '当前离线：显示的是离线前检查到的结果': 'Offline: showing what was found before going offline',
+  '当前离线，联网后可以查看待拉取的版本': 'Offline. Go online to see the versions to pull',
+  '另有 {v0} 个更早的版本': '{v0} earlier versions not shown',
+  还有更早的版本: 'There are earlier versions',
+  版本详情: 'Version details',
+  '选一个待拉取的版本，查看它的说明、人物与时间': 'Select a version to pull to see its description, person and time',
+  版本标识: 'Version ID',
+  最近活动: 'Recent activity',
+  '还没有推送、拉取或检查更新的记录': 'No pushes, pulls or update checks yet',
+  成功: 'Succeeded',
+  失败: 'Failed',
+  '{v0} 条记录': '{v0} records',
+  '{v0} 个版本': '{v0} versions',
   审计: 'Audit',
   主干保护: 'Main protection',
   还不是成员: 'Not a member yet',
@@ -775,7 +957,178 @@ export const collaborationEnglish: Record<string, string> = {
   粘贴工作台管理员发来的邀请链接: 'Paste the invitation link from a workbench administrator',
   接受工作台邀请: 'Accept a workbench invitation',
   '邀请链接由工作台管理员创建，只对受邀邮箱有效；接受后即进入工作台':
-    'Invitation links are created by workbench administrators and work only for the invited email. Accepting opens the workbench'
+    'Invitation links are created by workbench administrators and work only for the invited email. Accepting opens the workbench',
+  // 邀请：按角色、落地卡片一键加入（ADMIN-US-245）
+  '邀请已失效，请管理员重新邀请': 'This invitation is no longer valid. Ask an administrator to invite you again',
+  '邀请已过期，请管理员重发邀请': 'This invitation has expired. Ask an administrator to resend it',
+  '邀请已被拒绝，如需加入请管理员重发邀请': 'This invitation was declined. To join, ask an administrator to resend it',
+  邀请只能授予五个预设角色之一: 'An invitation can only grant one of the five preset roles',
+  '对方已是工作台成员，要改角色请在「成员与权限」页调整':
+    'This person is already a workbench member. To change their role, use “Members and permissions”',
+  '正在查看邀请…': 'Checking the invitation…',
+  '这份邀请已过期，请管理员重发邀请': 'This invitation has expired. Ask an administrator to resend it',
+  '过期的邀请不能加入，也不能拒绝。': 'An expired invitation can be neither accepted nor declined.',
+  '这份邀请已被拒绝，如需加入请管理员重发邀请':
+    'This invitation was declined. To join, ask an administrator to resend it',
+  '拒绝之后不会成为工作台的成员。': 'Declining does not make you a member of the workbench.',
+  '这份邀请已失效，请管理员重新邀请': 'This invitation is no longer valid. Ask an administrator to invite you again',
+  '失效的邀请不能加入，也不能拒绝。': 'An invalid invitation can be neither accepted nor declined.',
+  查看邀请需要联网: 'Viewing an invitation needs a connection',
+  '联网后会自动显示这份邀请，不会消耗它。':
+    'The invitation appears automatically once you are online. It is not used up.',
+  邀请人: 'Invited by',
+  这份邀请的角色: 'Role in this invitation',
+  '拒绝后这份邀请作废，需要管理员重发才能再加入。':
+    'Declining voids this invitation. An administrator has to resend it before you can join.',
+  确认拒绝: 'Confirm decline',
+  加入: 'Join',
+  拒绝: 'Decline',
+  '邀请你加入工作台「{v0}」': 'You are invited to join the workbench “{v0}”',
+  '你已是工作台「{v0}」的成员': 'You are already a member of the workbench “{v0}”',
+  '当前角色：{v0}。这份邀请不会改变你的角色。': 'Your current role is {v0}. This invitation does not change your role.',
+  '这份邀请无效，或不属于当前登录的邮箱': 'This invitation is invalid or does not belong to the signed-in email',
+  '可以换用受邀的邮箱登录，或向发来链接的人索取最新的邀请链接。':
+    'Sign in with the invited email, or ask whoever sent the link for the latest invitation link.',
+  换用其他账号: 'Use another account',
+  '没能确认是否已加入工作台，请重试；重试不会重复加入。':
+    'We could not confirm whether you joined the workbench. Retry; retrying never joins twice.',
+  '没能确认是否已拒绝这份邀请，请重试；重试只会拒绝一次。':
+    'We could not confirm whether the invitation was declined. Retry; retrying declines it only once.',
+  '暂时读不到这份邀请，请重试。': 'The invitation cannot be read right now. Retry.',
+  结果未确认: 'Result not confirmed',
+  查看邀请: 'View invitation',
+  '这份邀请是升级前发出的自定义权限组合，重发时须改选一个角色':
+    'This invitation was issued before the upgrade with a custom set of permissions. Pick a role to resend it',
+  '对方已是成员，可以撤销这份邀请': 'The invitee is already a member. You can revoke this invitation',
+  已拒绝: 'Declined',
+  '每份邀请的角色与状态；明文链接只在创建或重发之后显示一次，这里不能再次显示':
+    'Each invitation’s role and status. The link is shown once, right after creating or resending, and cannot be shown again here',
+  '重发邀请：选择角色': 'Resend invitation: choose a role',
+  '{v0} 邀请你加入工作台「{v1}」，角色是{v2}。\n打开链接查看并加入：{v3}\n链接在 {v4} 前有效，须用受邀邮箱登录（{v5}）。':
+    '{v0} invited you to join the workbench “{v1}” as {v2}.\nOpen the link to review and join: {v3}\nThe link is valid until {v4}. Sign in with the invited email ({v5}).',
+  邀请已生效: 'Invitation already created',
+  '没能确认邀请是否已创建，请重试；重试不会重复创建。':
+    'We could not confirm whether the invitation was created. Retry; retrying never creates it twice.',
+  '邀请已经创建，但链接没能显示出来。请在「邀请记录」里点「重发邀请」生成新链接。':
+    'The invitation was created, but its link could not be shown. Open “Invitations” and choose “Resend invitation” to generate a new link.',
+  '把链接发给 {v0}；对方用受邀邮箱登录后，在落地卡片上加入或拒绝。链接 7 天内有效，关闭这个对话框后不能再显示。':
+    'Send the link to {v0}. After signing in with the invited email they can join or decline on the invitation card. The link is valid for 7 days and cannot be shown again once this dialog is closed.',
+  邀请文案: 'Invitation text',
+  '浏览器不允许直接复制，已选中文字，请手动复制':
+    'The browser does not allow copying directly. The text is selected; copy it manually',
+  复制邀请文案: 'Copy invitation text',
+  '为一个邮箱选一个角色并创建一次性邀请链接（7 天内有效）；对方用受邀邮箱登录后，在落地卡片上加入或拒绝':
+    'Pick a role for one email and create a one-time invitation link (valid for 7 days). After signing in with the invited email, they join or decline on the invitation card',
+  '不能授予自己没有的权限：{v0}': 'You cannot grant permissions you do not have: {v0}',
+  '默认角色是{v0}（主干保护为「{v1}」），可以改选':
+    'The default role is {v0} (main protection: {v1}). You can change it',
+  '默认角色是{v0}（主干保护为「{v1}」），你没有{v2}，所以改为{v3}':
+    'The default role is {v0} (main protection: {v1}), but you do not have {v2}, so {v3} is preselected',
+  前往成员表里的这一行: 'Go to this row in the member table',
+  查看权: 'View permission',
+  编辑权: 'Edit permission',
+  评论权: 'Comment permission',
+  审核权: 'Review permission',
+  合并权: 'Merge permission',
+  成员管理权: 'Member management permission',
+  无需审核: 'No review required',
+  需要审核: 'Review required',
+  多级审批: 'Multi-stage approval',
+  '离线时不能创建、重发与撤销邀请，联网后可用':
+    'Invitations cannot be created, resent or revoked offline. They work again once you are online',
+  邀请被拒绝: 'Invitation declined',
+  '受邀人拒绝了这份邀请，可以在「邀请记录」里重发':
+    'The invitee declined this invitation. You can resend it from “Invitations”',
+  拒绝邀请: 'Declined invitation',
+  '粘贴邀请链接后会显示这份邀请的内容，由你决定加入或拒绝；邀请只对受邀邮箱有效':
+    'Paste an invitation link to see what it offers, then decide whether to join or decline. An invitation only works for the invited email',
+  // 需要处理：分叉、结果不确定与会话过期（ADMIN-US-232）
+  放弃本机修改并跟上: 'Discard local changes and catch up',
+  确认结果: 'Confirm result',
+  重新发送: 'Resend',
+  放弃: 'Discard',
+  '云端新版本：{v0}': 'New version in the cloud: {v0}',
+  '当前离线。联网后可用；离线时不会发出请求':
+    'You are offline. Available once you are online; nothing is sent while offline',
+  技术详情: 'Technical details',
+  评论的修改: 'Comment edit',
+  讨论的处理: 'Discussion resolution',
+  审核结论: 'Review decision',
+  审核结论的撤销: 'Review dismissal',
+  成员的修改: 'Member change',
+  主干保护的修改: 'Branch protection change',
+  数据模式的修改: 'Data schema change',
+  撤回邀请: 'Invitation revocation',
+  变更请求的状态修改: 'Change request status change',
+  合并预览的生成: 'Merge preview generation',
+  登记分支: 'Branch registration',
+  云端操作: 'Cloud operation',
+  错误码: 'Error code',
+  幂等键: 'Idempotency key',
+  '{v0}已超过可自动确认的期限，结果无法确认：核对云端后重新发送，或放弃（版本仍留在此设备）':
+    '{v0}: past the automatic confirmation window, so the result cannot be confirmed. Check the cloud, then resend or discard (the version stays on this device)',
+  '{v0}已超过可自动确认的期限，结果无法确认：重新发送可能重复生效，先核对云端现状':
+    '{v0}: past the automatic confirmation window, so the result cannot be confirmed. Resending may apply it twice, so check the cloud first',
+  '服务端没有收到这次{v0}：可以按原请求重试':
+    'The server never received this request ({v0}). You can retry the original request',
+  '{v0}还没收到结果：可能已生效，也可能没有送到。确认结果，或按原请求重试':
+    'No result yet for {v0}: it may have taken effect, or it may not have arrived. Confirm the result, or retry the original request',
+  '网络中断：请求没有送到，联网后可以重试':
+    'Network interrupted: the request did not get through. You can retry once you are online',
+  '操作没有完成：发生了未预期的错误，可以再试一次':
+    'The operation did not finish because of an unexpected error. You can try again',
+  '这条分支上一次发往云端的操作还没收到结果：先在「我的修改」页的需要处理里确认结果或重试':
+    'The last cloud operation on this branch has no result yet. First confirm the result or retry it under Needs attention on the My changes page',
+  '当前离线：联网后再试，离线时不会发出请求':
+    'You are offline. Try again once you are online; nothing is sent while offline',
+  '已另存为新分支，原分支已跟上云端，原变更请求仍对应原分支；下一步是为新分支创建变更请求':
+    'Saved as a new branch. The original branch now matches the cloud and its change request still points to it. Next: create a change request for the new branch',
+  '已放弃本机修改，这条分支已跟上云端': 'Local changes discarded. This branch now matches the cloud',
+  '这条分支在本机已有变化，无法按原请求重试':
+    'This branch has changed on this device, so the original request cannot be retried',
+  还没进入工作台: 'You have not entered the workbench yet',
+  '已另存为新分支「{v0}」，原分支已跟上云端，原变更请求仍对应原分支。下一步：为新分支创建变更请求':
+    'Saved as new branch "{v0}". The original branch now matches the cloud and its change request still points to it. Next: create a change request for the new branch',
+  '已放弃本机修改，分支「{v0}」已跟上云端': 'Local changes discarded. Branch "{v0}" now matches the cloud',
+  '已放弃确认这次{v0}；没有向服务端发送任何内容':
+    'Stopped confirming this request ({v0}). Nothing was sent to the server',
+  '{v0}已完成': '{v0}: done',
+  云端版本: 'Cloud version',
+  本机记下的云端版本: 'Cloud version recorded on this device',
+  '推送结果未确认：{v0}。修改都在此设备；在「我的修改」页的需要处理里确认结果或重试':
+    'Push result not confirmed: {v0}. Your changes are on this device; confirm the result or retry under Needs attention on the My changes page',
+  '推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备；在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上':
+    'Push did not finish: this branch already has a new version from another device. Your changes are on this device; under Needs attention on the My changes page, save them as a new branch or discard them and catch up',
+  '推送没有完成：登录已失效。重新登录后回到这里，可以在「我的修改」页重试上次未完成上传的版本':
+    'Push did not finish: your sign-in expired. Sign in again to come back here, then retry the unfinished version on the My changes page',
+  '没有完成：{v0}': 'Not finished: {v0}',
+  '正在处理另一项，结束后可用': 'Another item is being handled. Available when it finishes',
+  '先在分支菜单里切到分支「{v0}」，再在这里处理':
+    'Switch to branch "{v0}" in the branch menu first, then handle it here',
+  '这条分支上一次发往云端的操作还没收到结果：先确认结果或重试那一条':
+    'The last cloud operation on this branch has no result yet. Confirm or retry that item first',
+  '将把这条分支上 {v0} 项未推送的修改上传成一条新分支，并切到新分支；新分支一经上传，工作台里有查看权的成员都能看到。原分支随后跟上云端，原变更请求仍对应原分支。':
+    'The {v0} unpushed changes on this branch will be uploaded as a new branch, and you will switch to it. Once uploaded, every workbench member with read access can see the new branch. The original branch then catches up with the cloud, and its change request still points to it.',
+  '这条分支在此设备上的修改与没推送的版本都会丢掉，分支跟上云端；云端这条分支上的版本保留。放弃后不能恢复，不会向云端发送任何修改。':
+    'The changes and unpushed versions of this branch on this device will be lost and the branch catches up with the cloud; the versions of this branch in the cloud are kept. This cannot be undone, and nothing is sent to the cloud.',
+  放弃并跟上: 'Discard and catch up',
+  '这次{v0}可能已经生效：重新发送可能让它重复生效（例如重复发表同一条评论）。先查看云端现状再决定。':
+    'This request ({v0}) may already have taken effect. Resending may apply it twice (for example, posting the same comment twice). Check the cloud before you decide.',
+  查看该讨论: 'View the discussion',
+  这条分支上一次发往云端的操作还没收到结果: 'The last cloud operation on this branch has no result yet',
+  '在「我的修改」页的需要处理里确认结果或重试':
+    'Confirm the result or retry under Needs attention on the My changes page',
+  此分支已分叉: 'This branch has diverged',
+  '在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上':
+    'Under Needs attention on the My changes page, save as a new branch, or discard local changes and catch up',
+  '当前离线，重新登录需要先联网': 'You are offline; signing in again needs a connection',
+  重新登录: 'Sign in again',
+  需要先联网才能重新登录: 'Connect to the internet to sign in again',
+  前往需要处理: 'Go to Needs attention',
+  '需要处理 {v0} 项': '{v0} need attention',
+  '错误码：{v0}': 'Error code: {v0}',
+  '上次推送没有完成：修改都在此设备，可以在「我的修改」页的「上次未完成上传的版本」里重试':
+    'Your last push did not finish. Your changes are on this device; retry it under Versions that did not finish uploading on the My changes page'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

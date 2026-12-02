@@ -3,6 +3,7 @@ import type {
   CandidateSummary,
   Command,
   Comment,
+  Permission,
   PullRequest,
   PullRequestDetail,
   Records,
@@ -12,6 +13,7 @@ import type {
 } from '../model.js';
 import { mergeRecords } from '../records.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
+import type { SpaceFeatureKey } from '../space-features.js';
 import type { CollaborationController } from './controller.js';
 import { diffTable } from './diff-table.js';
 import { lazyDetails, type Disclosures } from './disclosure.js';
@@ -280,7 +282,7 @@ export class PullRequestView {
       )
     );
     const actions = element('div', '', 'flex flex-wrap items-center gap-2');
-    const canManage = (pr.authorId === user.id && this.has('edit')) || this.has('merge');
+    const canManage = this.managesPr(pr);
     if (canManage && pr.status !== 'merged')
       actions.append(
         ...(['review', 'draft', 'closed'] as const)
@@ -290,7 +292,11 @@ export class PullRequestView {
               stateActions[next].label,
               () => this.run({ type: 'pr_state', prId: pr.id, status: next, expectedRevision: pr.revision }),
               false,
-              { tone: next === 'review' ? 'primary' : 'ghost', icon: stateActions[next].icon }
+              {
+                tone: next === 'review' ? 'primary' : 'ghost',
+                icon: stateActions[next].icon,
+                testid: 'pr-state-action'
+              }
             )
           )
       );
@@ -311,8 +317,7 @@ export class PullRequestView {
   /** 「数据变更」页签：三方合并预览（可管理时）、尚无候选时的来源变化，或最终候选相对目标版本的差异。 */
   private changes(pr: PullRequest, detail: PullRequestDetail): HTMLElement[] {
     const parts: HTMLElement[] = [];
-    const canManage = (pr.authorId === this.controller.user!.id && this.has('edit')) || this.has('merge');
-    if (canManage && !['closed', 'merged'].includes(pr.status)) parts.push(this.previewControls(pr, detail));
+    if (this.managesPr(pr) && !['closed', 'merged'].includes(pr.status)) parts.push(this.previewControls(pr, detail));
     if (!pr.candidateId) {
       const task = this.controller.snapshot!.tasks.find(value => value.id === pr.taskId)!;
       const group = element('div', '', 'space-y-2');
@@ -486,12 +491,32 @@ export class PullRequestView {
   private runLazily(command: () => Omit<Command, 'operationId'> | Record<string, unknown>) {
     return this.perform(() => this.controller.run(command()));
   }
-  private has(permission: string) {
-    return (
-      this.controller.snapshot?.members
-        .find(member => member.id === this.controller.user?.id)
-        ?.permissions.some(item => item === permission) ?? false
-    );
+  /** 一个入口此刻可不可用：查功能权限表（ADMIN-US-242），读工作台本机库的授权快照，不读成员列表。 */
+  private allows(key: SpaceFeatureKey): boolean {
+    return this.controller.feature(key).state === 'available';
+  }
+  /**
+   * 对象级条件里要看的单项权限（有没有合并权、审核权）：读同一份授权快照。只在入口经 {@link PullRequestView.allows} 判为可用之后
+   * 叠加，不单独决定入口出不出现。
+   */
+  private holds(permission: Permission): boolean {
+    return this.controller.grants().permissions.includes(permission);
+  }
+  /** 生成合并预览、撤回或关闭（`managePr()`）：功能可用，且没有合并权时须是作者（对象级条件）。 */
+  private managesPr(pr: PullRequest): boolean {
+    return this.allows('manage-change-request') && (pr.authorId === this.controller.user!.id || this.holds('merge'));
+  }
+  /**
+   * 有审核权但不合格的原因（C08、ADMIN-US-242）：作者本人不能审核自己的变更请求；有审批阶段时不在任何阶段的审核人名单里也不行。
+   * 合格时为 null。
+   */
+  private reviewIneligible(pr: PullRequest): 'author' | 'not-assigned' | null {
+    const userId = this.controller.user!.id;
+    if (pr.authorId === userId) return 'author';
+    const stages = this.controller.snapshot!.policy.stages;
+    if (stages.length && !stages.some(stage => !stage.reviewers.length || stage.reviewers.includes(userId)))
+      return 'not-assigned';
+    return null;
   }
   /** 候选是否仍是当前版本：来源、目标、策略与数据模式都没有变。 */
   private isCurrent(candidate: CandidateSummary, task: Task): boolean {
@@ -509,6 +534,7 @@ export class PullRequestView {
       level: 3,
       description: '按共同起点、来源与目标三个版本预览合并结果；有冲突时逐项选择处理方式，再生成合并预览并检查'
     });
+    view.dataset['testid'] = 'pr-preview';
     view.classList.replace('bg-base-100', 'bg-base-200/40');
     const data = this.controller.snapshot!;
     const task = data.tasks.find(t => t.id === pr.taskId)!;
@@ -720,8 +746,11 @@ export class PullRequestView {
       )
     );
     view.append(checklist);
-    const canReview = this.has('review') && pr.authorId !== userId && pr.status === 'review';
-    const canDismiss = this.has('manage') && this.has('review');
+    // 批准、退回修改：有审核权且合格（不是作者、在审批阶段的名单内）；有审核权但不合格时写明原因（ADMIN-US-242）
+    const ineligible = this.allows('review') && pr.status === 'review' ? this.reviewIneligible(pr) : null;
+    const canReview = this.allows('review') && pr.authorId !== userId && pr.status === 'review' && !ineligible;
+    const canDismiss = this.allows('dismiss-blocker');
+    if (ineligible) view.append(ineligibleNote(ineligible));
     const reason = input('审核或撤销理由', '', 'text', { placeholder: '写给作者与其他审核者' });
     governance.blockers.forEach(blocker => {
       const entry = element(
@@ -750,7 +779,7 @@ export class PullRequestView {
                 reason: reason.control.value
               }),
             false,
-            { tone: 'ghost', size: 'xs', icon: 'x' }
+            { tone: 'ghost', size: 'xs', icon: 'x', testid: 'pr-dismiss' }
           )
         );
       view.append(entry);
@@ -761,7 +790,7 @@ export class PullRequestView {
       if (canReview) form.append(this.reviewActions(pr, detail, reason.control, current));
       view.append(form);
     }
-    if (candidate && this.has('merge') && pr.status === 'review')
+    if (candidate && this.allows('merge') && pr.status === 'review')
       view.append(
         button(
           '合并到主干',
@@ -774,7 +803,7 @@ export class PullRequestView {
               expectedTarget: candidate.target
             }),
           !current,
-          { tone: 'primary', icon: 'git-merge', size: 'md', className: 'w-full sm:w-auto' }
+          { tone: 'primary', icon: 'git-merge', size: 'md', className: 'w-full sm:w-auto', testid: 'pr-merge' }
         )
       );
     return view;
@@ -812,9 +841,13 @@ export class PullRequestView {
         '批准当前合并预览',
         () => review('approve'),
         !current || !!candidate?.checks.length || !!candidate?.conflicts.length || noStage,
-        { tone: 'success', icon: 'check' }
+        { tone: 'success', icon: 'check', testid: 'pr-approve' }
       ),
-      button('退回修改', () => review('request_changes'), noStage, { tone: 'warning', icon: 'circle-alert' })
+      button('退回修改', () => review('request_changes'), noStage, {
+        tone: 'warning',
+        icon: 'circle-alert',
+        testid: 'pr-request-changes'
+      })
     );
     return actions;
   }
@@ -875,10 +908,11 @@ export class PullRequestView {
     const editable =
       comment.authorId === userId &&
       !comment.deleted &&
-      this.has('comment') &&
+      this.allows('comment') &&
       !['closed', 'merged'].includes(pr.status);
     if (editable) {
       const editor = element('details', '', 'text-sm');
+      editor.dataset['testid'] = 'pr-comment-edit';
       editor.dataset['disclosureKey'] = `comment-edit:${comment.id}`;
       editor.append(element('summary', '编辑', 'cursor-pointer text-xs font-medium text-base-content/70'));
       const edit = input('编辑我的评论', comment.body);
@@ -938,28 +972,37 @@ export class PullRequestView {
       extras.append(this.anchoredVersion(thread, thread.candidateId, thread.recordId));
     extras.append(this.threadHistory(thread));
     box.append(extras);
-    if (this.has('comment') && !['closed', 'merged'].includes(pr.status)) {
+    if (this.allows('comment') && !['closed', 'merged'].includes(pr.status)) {
       const reply = textarea('回复', '', { placeholder: '回复这条讨论' });
       reply.control.dataset['formKey'] = `reply:${thread.id}`;
       const actions = element('div', '', 'flex flex-wrap justify-end gap-2');
+      // 处理讨论：功能可用，且没有审核权与合并权时须是讨论的发起者（对象级条件，ADMIN-US-242）
+      const initiator = thread.comments[0]?.authorId === this.controller.user!.id;
+      if (this.allows('resolve-thread') && (initiator || this.holds('review') || this.holds('merge')))
+        actions.append(
+          button(
+            thread.resolved ? '重新打开讨论' : '标记已解决',
+            () =>
+              this.run({
+                type: 'resolve_thread',
+                threadId: thread.id,
+                resolved: !thread.resolved,
+                expectedRevision: thread.revision
+              }),
+            false,
+            {
+              tone: 'ghost',
+              icon: thread.resolved ? 'circle-dot' : 'circle-check',
+              testid: 'pr-resolve-thread'
+            }
+          )
+        );
       actions.append(
-        button(
-          thread.resolved ? '重新打开讨论' : '标记已解决',
-          () =>
-            this.run({
-              type: 'resolve_thread',
-              threadId: thread.id,
-              resolved: !thread.resolved,
-              expectedRevision: thread.revision
-            }),
-          false,
-          { tone: 'ghost', icon: thread.resolved ? 'circle-dot' : 'circle-check' }
-        ),
         button(
           '发送回复',
           () => this.run({ type: 'reply', threadId: thread.id, body: reply.control.value, mentions: [] }),
           false,
-          { icon: 'send' }
+          { icon: 'send', testid: 'pr-reply' }
         )
       );
       const form = element('div', '', 'space-y-2 border-t border-base-300 pt-3');
@@ -999,13 +1042,14 @@ export class PullRequestView {
     );
     if (!visible.length) view.append(element('p', '没有符合筛选的讨论', 'text-sm text-base-content/70'));
     visible.forEach(thread => view.append(this.thread(pr, detail, thread)));
-    if (!this.has('comment') || ['closed', 'merged'].includes(pr.status)) return view;
+    if (!this.allows('comment') || ['closed', 'merged'].includes(pr.status)) return view;
     const form = section('发表评论', { icon: 'message-square', level: 3 });
     form.classList.replace('bg-base-100', 'bg-base-200/40');
     const body = textarea('新评论', '', { placeholder: '对这条变更请求、某条记录或某个字段发表意见' });
     const record = input('记录标识（留空为变更请求讨论）', this.selectedRecord ?? '');
     const field = input('字段名（可选）');
     const required = checkbox('必须处理');
+    required.wrapper.dataset['testid'] = 'pr-comment-required';
     const mention = select('提及成员', [
       { value: '', label: tx('不提及') },
       ...data.members.map(m => ({ value: m.id, label: m.email }))
@@ -1014,7 +1058,7 @@ export class PullRequestView {
     anchors.append(record.wrapper, field.wrapper, mention.wrapper);
     const actions = element('div', '', 'flex flex-wrap items-center justify-between gap-3');
     actions.append(
-      this.has('review') || this.has('merge') ? required.wrapper : element('span'),
+      this.allows('mark-required') ? required.wrapper : element('span'),
       button(
         '发表评论',
         () =>
@@ -1030,7 +1074,7 @@ export class PullRequestView {
             mentions: mention.control.value ? [mention.control.value] : []
           }),
         false,
-        { tone: 'primary', icon: 'send' }
+        { tone: 'primary', icon: 'send', testid: 'pr-comment' }
       )
     );
     form.append(body.wrapper, anchors, actions);
@@ -1054,6 +1098,7 @@ export const auditLabels: Record<string, string> = {
   invite: '创建邀请',
   revoke_invite: '撤销邀请',
   accept_invite: '接受邀请',
+  decline_invite: '拒绝邀请',
   member: '更新成员权限',
   policy: '更新主干保护',
   schema: '登记数据模式',
@@ -1077,4 +1122,17 @@ export const auditLabels: Record<string, string> = {
 /** 审计动作的中文原文（未翻译）。 */
 export function auditLabel(action: string): string {
   return auditLabels[action] ?? action;
+}
+
+/** 有审核权但不合格时的说明（ADMIN-US-242，C08「对不合格者写明原因」）：批准与退回修改不出现，写明为什么。 */
+function ineligibleNote(reason: 'author' | 'not-assigned'): HTMLElement {
+  const node = element(
+    'p',
+    reason === 'author' ? '不能审核自己的变更请求' : '你不在任何审批阶段的审核人名单里',
+    'rounded-box bg-base-200 px-3 py-2 text-sm text-base-content/70'
+  );
+  node.setAttribute('role', 'note');
+  node.dataset['testid'] = 'pr-review-ineligible';
+  node.dataset['reason'] = reason;
+  return node;
 }

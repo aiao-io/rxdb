@@ -21,7 +21,9 @@ export function notify(
       threadId,
       candidateId: pr.candidateId,
       read: false,
-      at: env.now
+      at: env.now,
+      kind: 'change-request',
+      details: {}
     });
   }
 }

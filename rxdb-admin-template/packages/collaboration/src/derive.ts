@@ -17,30 +17,44 @@ import { sortRecords } from './records.js';
 
 /**
  * 提交图里的一个节点：走图只需要的信息。`parent` 是第一父（根为 null）：每个提交的单元是相对第一父的增量，
- * 推导内容只沿第一父链走，合并提交的第二父（被合并的任务头）不在走图路径上。
+ * 推导内容只沿第一父链走，升级前双父合并版本的第二父（被合并的任务头）不在走图路径上。
+ * `candidateId` 是合并版本依据的合并预览（其余为 null），与种类一起判定它是不是主干上的版本（见 {@link onTrunk}）。
  */
 export interface Link {
   id: string;
   parent: string | null;
   kind: CommitKind;
+  candidateId: string | null;
 }
-/** 共享分支上的提交（合并提交与根）：任务提交的血缘走到它为止。 */
-export const isSharedKind = (kind: CommitKind) => kind === 'merge' || kind === 'baseline';
+/**
+ * 主干上的版本（ADMIN-US-275，契约 C12「压缩合并」）：种类不是 `normal`（升级前的双父合并版本 `merge` 与共享分支根
+ * `baseline`），或带合并预览标识（压缩合并写下的单父 `normal` 版本）。分支上的版本是不带合并预览标识的 `normal`，
+ * 分支血缘走到第一个主干版本为止。迁移里的 `admin_commit_lineage()` 与 PostgreSQL 存储的血缘查询按同一判定截断。
+ *
+ * @param commit - 版本的种类与合并预览标识（走图的节点或提交摘要）
+ * @returns 是不是主干上的版本
+ */
+export const onTrunk = (commit: { readonly kind: CommitKind; readonly candidateId?: string | null }): boolean =>
+  commit.kind !== 'normal' || typeof commit.candidateId === 'string';
 /** 沿第一父走出的一段路径：`links` 从新到旧，`reached` 表示走到了目标（目标是 null 时指走到了根）。 */
 export interface Path {
   links: Link[];
   reached: boolean;
 }
-/** 一个任务提交的血缘：任务提交从新到旧，直到最近的共享分支提交（合并提交或根，不含），`anchor` 就是它。 */
+/** 一个任务提交的血缘：任务提交从新到旧，直到最近的主干版本（合并版本或根，不含），`anchor` 就是它。 */
 export interface Lineage {
   links: Link[];
   anchor: Link;
 }
-/** 走图查询返回的一行（PostgreSQL 的递归查询与公开读取函数同一形状）：`parent_id` 是第一父。 */
+/**
+ * 走图查询返回的一行（PostgreSQL 的递归查询与公开读取函数同一形状）：`parent_id` 是第一父，`candidate_id` 是合并版本
+ * 依据的合并预览（其余为 null）。
+ */
 export interface LinkRow {
   id: string;
   parent_id: string | null;
   kind: CommitKind;
+  candidate_id: string | null;
 }
 /** 提交元数据的一行（提交表与公开投影 `admin_commits` 同名列）；`created_at` 是 `toISOString()` 写法的文本。 */
 export interface CommitRow {
@@ -133,6 +147,13 @@ export function changesOf(rows: readonly ChangeRow[]): Map<string, ChangeUnit[]>
   }
   return found;
 }
+/** 走图的一行还原成节点。 */
+const linkOf = (row: LinkRow): Link => ({
+  id: row.id,
+  parent: row.parent_id,
+  kind: row.kind,
+  candidateId: row.candidate_id
+});
 /** 由走图查询的行还原从 `from` 到 `until` 的路径：从 `from` 起逐个按第一父找，缺行即未到达，遇环即拒绝。 */
 export function pathOf(rows: readonly LinkRow[], from: string, until: string | null): Path {
   const byId = new Map(rows.map(row => [row.id, row]));
@@ -142,14 +163,14 @@ export function pathOf(rows: readonly LinkRow[], from: string, until: string | n
     const row = byId.get(cursor);
     if (!row) return { links, reached: false };
     demand(links.length <= byId.size, 'ancestry', '版本图不能包含环');
-    links.push({ id: row.id, parent: row.parent_id, kind: row.kind });
+    links.push(linkOf(row));
     cursor = row.parent_id;
   }
   return { links, reached: cursor === until };
 }
 /**
- * 由血缘查询的行还原任务提交 `id` 的血缘：一直走到第一个共享分支提交（它是锚点，不计入）；
- * 走到头也没有、或中途缺了父提交的行，都是链没有接到共享分支上（找不到可信共同起点），遇环即拒绝。
+ * 由血缘查询的行还原任务提交 `id` 的血缘：一直走到第一个主干版本（它是锚点，不计入，见 {@link onTrunk}）；
+ * 走到头也没有、或中途缺了父提交的行，都是链没有接到主干上（找不到可信共同起点），遇环即拒绝。
  */
 export function lineageOf(rows: readonly LinkRow[], id: string): Lineage {
   const byId = new Map(rows.map(row => [row.id, row]));
@@ -160,8 +181,8 @@ export function lineageOf(rows: readonly LinkRow[], id: string): Lineage {
     const row = byId.get(cursor);
     demand(row, 'ancestry', '找不到可信共同起点');
     demand(links.length <= byId.size, 'ancestry', '版本图不能包含环');
-    const link = { id: row.id, parent: row.parent_id, kind: row.kind };
-    if (isSharedKind(row.kind)) return { links, anchor: link };
+    const link = linkOf(row);
+    if (onTrunk(link)) return { links, anchor: link };
     links.push(link);
     cursor = row.parent_id;
   }
@@ -239,14 +260,15 @@ export async function taskRecordsAt(
   return start && forwardTask(source, start, commit, base, ids);
 }
 /**
- * 一个提交的完整记录：根是空记录；合并提交取共享分支在它那一刻的记录；任务提交取它最近的共享分支提交祖先的记录加上其间的任务单元。
+ * 一个提交的完整记录：根是空记录；主干上的合并版本（{@link onTrunk}）取共享分支在它那一刻的记录；
+ * 任务提交取它最近的主干版本祖先的记录加上其间的任务单元。
  */
 export async function commitRecords(
   source: ContentSource,
   shared: SharedBranch,
-  meta: Pick<CommitSummary, 'id' | 'kind'>
+  meta: Pick<CommitSummary, 'id' | 'kind' | 'candidateId'>
 ): Promise<Records> {
-  if (isSharedKind(meta.kind)) {
+  if (onTrunk(meta)) {
     const records = await sharedRecordsAt(source, shared, meta.id);
     demand(records, 'ancestry', '找不到可信共同起点');
     return records;
@@ -347,9 +369,9 @@ function pageOf(commits: readonly CommitSummary[], limit: number): CommitPage {
   return { commits: page, nextBefore: commits.length > limit ? page[page.length - 1].id : null };
 }
 /**
- * 游标接着读出的这一段是否属于这条分支，只用已读到的元数据判断，不额外走图：分支的第一父链上种类一致——
- * 共享分支从头到根之前都是合并提交，任务分支从头到共同起点之前都是任务提交——所以游标与读到的提交都要与分支头同类；
- * 读到了末页，最后一个提交的第一父还必须正是分支的终点 `until`。分支为空（头就是终点）时没有任何游标属于它。
+ * 游标接着读出的这一段是否属于这条分支，只用已读到的元数据判断，不额外走图：分支的第一父链上同属一边——
+ * 共享分支从头到根之前都是主干上的合并版本（{@link onTrunk}），任务分支从头到共同起点之前都是任务提交——所以游标与读到的提交
+ * 都要与分支头同属一边；读到了末页，最后一个提交的第一父还必须正是分支的终点 `until`。分支为空（头就是终点）时没有任何游标属于它。
  * 同一共同起点上另一个任务的提交在形状上无法与本任务区分，这一种不在判断范围内。
  */
 function onBranch(
@@ -360,9 +382,7 @@ function onBranch(
   commits: readonly CommitSummary[],
   limit: number
 ): boolean {
-  const shared = isSharedKind(head.kind);
+  const trunk = onTrunk(head);
   const end = commits.length > limit || (commits.at(-1)?.parentIds[0] ?? from) === branch.until;
-  return (
-    branch.head !== branch.until && end && [cursor, ...commits].every(commit => isSharedKind(commit.kind) === shared)
-  );
+  return branch.head !== branch.until && end && [cursor, ...commits].every(commit => onTrunk(commit) === trunk);
 }

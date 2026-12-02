@@ -8,6 +8,7 @@ import { commitBatchLimit, uuidv7 } from '../commit.js';
 import { taskCommit } from '../commit.testing.js';
 import { CollaborationError, type Identity, type Records, type SchemaManifest } from '../model.js';
 import { assetSchema } from '../schema.testing.js';
+import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
 import { importOrder } from './import-anonymous.js';
 import { TaskLedger, uploadCommand, type Context } from './task-ledger.js';
@@ -17,6 +18,7 @@ import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.t
 import { memoryCommand, memoryDownload } from './team-server.testing.js';
 import { TeamTasks, type ExchangeDownload, type RemoteTask } from './team-tasks.js';
 import { exchangeRecordOf, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
+import { testPointsKey } from './test-points.js';
 
 /**
  * 团队任务在真实平台 working-tree 上的本机动作（Node + PGlite 内存库 + history + working-tree），服务端是内存实现
@@ -257,7 +259,7 @@ describe('放弃与恢复回写业务表', () => {
     expect(await tasks.view(context)).toMatchObject({ saved: 0, restoring: false, unpushed: 0 });
   });
 
-  it('恢复历史版本：业务表变成那个版本的数据，差异成为未提交改动，任务头不动；侧枝上的提交被平台拒绝（AC#5）', async () => {
+  it('恢复历史版本：业务表变成那个版本的数据，差异成为未提交改动，任务头不动；分支上的版本不随压缩合并下发，平台按不可达拒绝（AC#5）', async () => {
     const { space, act, download } = await workspace();
     const first = await device();
     await first.prepare(contextOf('t'), await task(space, act, 't'), download);
@@ -275,7 +277,8 @@ describe('放弃与恢复回写业务表', () => {
     expect(await rows(restorer, 'AssetCategory', ['name'])).toEqual([]);
     expect(await restorer.view(context)).toMatchObject({ saved: 1, restoring: true, localHead: opened.localHead });
     await restorer.discard(context);
-    expect(await restorer.restore(context, taskCommit)).toEqual({ ok: false, reason: 'side_branch_target' });
+    // 压缩合并（ADMIN-US-275）：分支上的版本不进主干的祖先链，本机主干镜像里没有它；升级前合并带进来的侧枝见下面 AC#6 的用例
+    expect(await restorer.restore(context, taskCommit)).toEqual({ ok: false, reason: 'unreachable_target' });
   });
 });
 
@@ -312,6 +315,34 @@ describe('另存为新任务与跟随远端（ADMIN-US-206 AC#8、AC#9）', () =
     expect(followed).toMatchObject({ localHead: space.state.tasks['t'].head, unpushed: 0, uploads: [] });
     expect(followed.forkArchive).toBeUndefined();
     expect(await rows(deviceA, 'AssetCategory', ['name'])).toEqual([{ id: category, name: '设备乙版本' }]);
+  });
+
+  it('放弃本机修改并跟上（ADMIN-US-232 AC#3）：工作树有修改、另有未上传的版本时照样跟上云端分支头；不发命令，修改与版本都丢掉，本机记录不再引用原本机分支', async () => {
+    const { space, act, download } = await workspace();
+    const context = contextOf('t');
+    const deviceA = await device();
+    await deviceA.prepare(context, await task(space, act, 't'), download);
+    const category = await create(deviceA, 'AssetCategory', { name: '共同起点' });
+    await sync(deviceA, context, act, '起点');
+    const deviceB = await device();
+    await deviceB.prepare(context, space.state.tasks['t'], download);
+    await update(deviceB, 'AssetCategory', category, { name: '设备乙版本' });
+    await sync(deviceB, context, act, '乙');
+    // 设备甲：1 个未上传的版本（另一条记录）加 2 条工作树修改
+    await create(deviceA, 'AssetCategory', { name: '甲的版本里' });
+    await deviceA.commit(context, '甲');
+    await update(deviceA, 'AssetCategory', category, { name: '设备甲改的' });
+    await create(deviceA, 'AssetCategory', { name: '甲没存成版本的' });
+    const before = (await deviceA.view(context)).branchId;
+    const remoteHead = space.state.tasks['t'].head;
+    const followed = await deviceA.follow(context, download);
+    expect(followed).toMatchObject({ localHead: remoteHead, remoteHead, unpushed: 0, saved: 0, uploads: [] });
+    expect(followed.branchId).not.toBe(before);
+    expect(await rows(deviceA, 'AssetCategory', ['name'])).toEqual([{ id: category, name: '设备乙版本' }]);
+    // 平台不删还有子分支的分支（新分支建在它的历史上）：它留在库里，但本机记录已不引用它
+    expect(deviceA.ledger.list(context.userId).map(entry => entry.branchId)).not.toContain(before);
+    // 云端这条分支上的版本保留，头不变
+    expect(space.state.tasks['t'].head).toBe(remoteHead);
   });
 });
 
@@ -749,11 +780,16 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     await other.prepare(contextOf('r'), remote, download);
     await create(other, 'AssetCategory', { name: '合并进来的' });
     await sync(other, contextOf('r'), act, '合并进来的');
+    const before = space.state.head;
     const mergedHead = await merge(space, act, 'r');
     const first = (await tasks.pullMain(trunk.context, download)).summary;
     expect(first.versions).toHaveLength(1);
-    expect(first.versions[0]).toMatchObject({ id: mergedHead, kind: 'merge' });
+    // 压缩合并（ADMIN-US-275 AC#5）：单父的 normal 版本，父是合并前的主干头
+    expect(first.versions[0]).toMatchObject({ id: mergedHead, kind: 'normal', parentId: before });
     expect(first.versions[0].message.startsWith('Merge ')).toBe(true);
+    // 本机库里这一版本的父只有前一个主干版本，分支上的版本没有随它导入
+    const landed = (await tasks.database!.tree.exportCommits({ afterCommitId: before })).commits;
+    expect(landed.map(commit => [commit.commitId, commit.parentIds])).toEqual([[mergedHead, [before]]]);
     expect(first).toMatchObject({ added: 1, modified: 0, removed: 0 });
     expect([...first.updated.keys()]).toHaveLength(1);
     const rebuilt = await tasks.view(trunk.context);
@@ -786,6 +822,48 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
       '又一个',
       '合并进来的'
     ]);
+  });
+
+  it('升级前的双父合并版本与压缩合并版本同在主干上：停在更早主干头的设备照常拉取导入，本机的父与服务端一致；跨两种版本恢复成立，旧合并带进来的侧枝照旧按侧枝拒绝（ADMIN-US-275 AC#6）', async () => {
+    const { space, act, download } = await workspace();
+    const tasks = await device();
+    await tasks.enterSpace(scope, download);
+    const trunk = await tasks.locate(scope);
+    const root = space.state.head;
+    const other = await device();
+    // 升级前：旧形状的合并（两个父，第二父是分支头）
+    await other.prepare(contextOf('old'), await task(space, act, 'old'), download);
+    await create(other, 'AssetCategory', { name: '旧合并带来的' });
+    await sync(other, contextOf('old'), act, '旧合并带来的');
+    const side = space.state.tasks['old'].head;
+    await act(admin, { type: 'pr', id: 'old-pr', taskId: 'old', title: 'old', description: '', target: 'shared' });
+    await act(admin, { type: 'pr_state', prId: 'old-pr', status: 'review', expectedRevision: 0 });
+    await act(admin, { type: 'candidate', prId: 'old-pr', expectedRevision: 1, resolutions: [] });
+    const legacy = await legacyMerge(space, 'old-pr', admin, crypto.randomUUID());
+    // 升级后：压缩合并
+    await other.prepare(contextOf('new'), await task(space, act, 'new'), download);
+    await create(other, 'AssetCategory', { name: '压缩合并带来的' });
+    await sync(other, contextOf('new'), act, '压缩合并带来的');
+    const squash = await merge(space, act, 'new');
+    const pulled = await tasks.pullMain(trunk.context, download);
+    expect(pulled.summary.versions.map(version => [version.id, version.kind, version.parentId])).toEqual([
+      [squash, 'normal', legacy],
+      [legacy, 'merge', root]
+    ]);
+    const landed = (await tasks.database!.tree.exportCommits({ afterCommitId: root })).commits;
+    expect(Object.fromEntries(landed.map(commit => [commit.commitId, commit.parentIds]))).toEqual({
+      [side]: [root],
+      [legacy]: [root, side],
+      [squash]: [legacy]
+    });
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name']).sort()).toEqual(
+      ['压缩合并带来的', '旧合并带来的'].sort()
+    );
+    // 从旧版本恢复：沿第一父撤销压缩合并版本，回到旧合并之后的数据
+    expect(await tasks.restore(trunk.context, legacy)).toMatchObject({ ok: true, restoredCount: 1 });
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name'])).toEqual(['旧合并带来的']);
+    await tasks.discard(trunk.context);
+    expect(await tasks.restore(trunk.context, side)).toEqual({ ok: false, reason: 'side_branch_target' });
   });
 
   it('拉取到一半断网：已落地的版本不回退，本机主干头与落后数照记，停在原分支、修改都在；再拉只补剩下的（ADMIN-US-230 AC#7）', async () => {
@@ -864,5 +942,234 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     expect(tasks.ledger.read(dangling)).toBeUndefined();
     expect(next.nameSource).toBe('unnamed');
     expect(await tasks.database!.currentBranch()).toBe(next.branchId);
+  });
+});
+
+describe('把已推送分支上的未推送修改带到新分支（ADMIN-US-273）', () => {
+  const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+  /**
+   * 主干上先有「办公」（另一台设备合并进来），此设备首次进入空间，在本机主干头建分支「乙」、新增「乙的分类」并推送（已登记）。
+   */
+  async function pushedBranch() {
+    const { space, act, download } = await workspace();
+    const other = await device();
+    await other.prepare(contextOf('seed'), await task(space, act, 'seed'), download);
+    const office = await create(other, 'AssetCategory', { name: '办公', description: '旧说明' });
+    await sync(other, contextOf('seed'), act, '办公');
+    await merge(space, act, 'seed');
+    const tasks = await device();
+    await tasks.enterSpace(scope, download);
+    await tasks.locate(scope);
+    const branch = (await tasks.createLocal(scope, '乙', 'user')).context;
+    const pushed = await create(tasks, 'AssetCategory', { name: '乙的分类' });
+    await tasks.commit(branch, '乙');
+    const next = await tasks.nextUpload(branch);
+    const accepted = await act(admin, { ...uploadCommand(branch.taskId, next!.upload, next!.commits) });
+    await tasks.acknowledge(branch, next!.upload.operationId, String(accepted['head']), tasks.epoch);
+    return { space, act, download, other, tasks, branch, office, pushed };
+  }
+  /** 零变化的核对口径：平台分支、当前分支、本机记录、原分支的状态与它上面的分类。 */
+  async function snapshot(tasks: TeamTasks, context: Context) {
+    return {
+      branches: (await tasks.database!.branchIds()).sort(),
+      current: await tasks.database!.currentBranch(),
+      entries: tasks.ledger.list(admin.id),
+      view: await tasks.view(context),
+      rows: await rows(tasks, 'AssetCategory', ['name', 'description'])
+    };
+  }
+  const pick = (found: Record<string, unknown>[], ids: readonly string[]) =>
+    found.filter(row => ids.includes(String(row['id'])));
+
+  it('整组带走：新分支建在本机主干头，两项修改都在上面、取值与带走之前相同，仅在此设备；原分支回到已推送的版本、未推送 0，云端不变（AC#1）', async () => {
+    const { space, tasks, branch, office, pushed } = await pushedBranch();
+    const remoteHead = space.state.tasks[branch.taskId].head;
+    const pushedRows = await rows(tasks, 'AssetCategory', ['name', 'description']);
+    await update(tasks, 'AssetCategory', office, { description: '我的说明' });
+    const fresh = await create(tasks, 'AssetCategory', { name: '新增的' });
+    const original = await tasks.view(branch);
+    expect(original).toMatchObject({ registered: true, saved: 2, unpushed: 0 });
+    const carriedRows = pick(await rows(tasks, 'AssetCategory', ['name', 'description']), [office, fresh]);
+    const carried = await tasks.carryPushed(branch, '  调价 ', [], assetSchema);
+    expect(carried).toMatchObject({
+      name: '调价',
+      nameSource: 'user',
+      registered: false,
+      saved: 2,
+      base: tasks.ledger.mainHead(scope),
+      remoteHead: tasks.ledger.mainHead(scope)
+    });
+    expect(carried.branchId).not.toBe(original.branchId);
+    expect(await tasks.database!.currentBranch()).toBe(carried.branchId);
+    // 新分支上：本机主干的数据加这两项修改，不带本分支已推送的「乙的分类」
+    const landed = await rows(tasks, 'AssetCategory', ['name', 'description']);
+    expect(pick(landed, [office, fresh])).toEqual(carriedRows);
+    expect(landed.map(row => row['id'])).not.toContain(pushed);
+    // 原分支：回到已推送的版本，未推送 0，仍是已登记；进行中标记已清
+    const back = await tasks.resume(branch);
+    expect(back).toMatchObject({ registered: true, saved: 0, unpushed: 0, remoteHead });
+    expect(await rows(tasks, 'AssetCategory', ['name', 'description'])).toEqual(pushedRows);
+    expect(tasks.ledger.read(branch)).toMatchObject({ unpushed: 0, registered: true });
+    expect(tasks.ledger.read(branch)?.carrying).toBeUndefined();
+    // 没有向云端发命令：云端乙不变，也没有登记新分支
+    expect(space.state.tasks[branch.taskId].head).toBe(remoteHead);
+    expect(space.state.tasks[carried.context.taskId]).toBeUndefined();
+  });
+
+  it('改的是本分支已推送的版本里才新增的那条：不建分支、零变化，用记录显示名写明依赖已推送的内容（AC#2）', async () => {
+    const { tasks, branch, pushed } = await pushedBranch();
+    await update(tasks, 'AssetCategory', pushed, { description: '改了说明' });
+    const before = await snapshot(tasks, branch);
+    await expect(tasks.carryPushed(branch, '调价', [], assetSchema)).rejects.toMatchObject({
+      code: 'carry',
+      details: { problems: [{ kind: 'depends', recordId: pushed, name: '乙的分类' }] }
+    });
+    expect(await snapshot(tasks, branch)).toEqual(before);
+  });
+
+  it('两项里一项依赖已推送的内容：整组都不带、零变化，只写明那一项，另一项也留在原分支上（AC#3）', async () => {
+    const { tasks, branch, pushed } = await pushedBranch();
+    await update(tasks, 'AssetCategory', pushed, { description: '改了说明' });
+    await create(tasks, 'AssetCategory', { name: '新增的' });
+    const before = await snapshot(tasks, branch);
+    const refused = await tasks.carryPushed(branch, '调价', [], assetSchema).catch((error: unknown) => error);
+    expect(refused).toMatchObject({ code: 'carry' });
+    expect((refused as CollaborationError).details['problems']).toEqual([
+      { kind: 'depends', entity: 'AssetCategory', recordId: pushed, name: '乙的分类' }
+    ]);
+    expect(await snapshot(tasks, branch)).toEqual(before);
+    expect(before.view.saved).toBe(2);
+  });
+
+  it('与本机主干同一字段取值不同：零变化，写明记录与字段；只改了本机主干没改的字段时照常带走（AC#4）', async () => {
+    const { space, act, download, other, tasks, branch, office } = await pushedBranch();
+    // 另一台设备把「办公」的说明改成「主干说明」并合并；此设备拉取：本机主干上是新说明，乙还在旧主干上
+    await other.prepare(contextOf('seed2'), await task(space, act, 'seed2'), download);
+    await update(other, 'AssetCategory', office, { description: '主干说明' });
+    await sync(other, contextOf('seed2'), act, '主干说明');
+    await merge(space, act, 'seed2');
+    await tasks.pullMain(branch, download);
+    await update(tasks, 'AssetCategory', office, { description: '我的说明' });
+    await create(tasks, 'AssetCategory', { name: '新增的' });
+    const before = await snapshot(tasks, branch);
+    await expect(tasks.carryPushed(branch, '调价', [], assetSchema)).rejects.toMatchObject({
+      code: 'carry',
+      details: { problems: [{ kind: 'field', recordId: office, name: '办公', label: '说明' }] }
+    });
+    expect(await snapshot(tasks, branch)).toEqual(before);
+    // 放弃之后只改名称（本机主干没改它）：照常带走，新分支上是本机主干的说明加我改的名称
+    await tasks.discard(branch);
+    await update(tasks, 'AssetCategory', office, { name: '办公室' });
+    const carried = await tasks.carryPushed(branch, '调价', [], assetSchema);
+    expect(carried.saved).toBe(1);
+    expect(pick(await rows(tasks, 'AssetCategory', ['name', 'description']), [office])).toEqual([
+      { id: office, name: '办公室', description: '主干说明' }
+    ]);
+  });
+
+  it('有存成了却没确认上传的版本：拒绝并写明先重试或确认上次推送，零变化（AC#5）', async () => {
+    const { tasks, branch } = await pushedBranch();
+    await create(tasks, 'AssetCategory', { name: '已存成的' });
+    await tasks.commit(branch, '已存成的');
+    await tasks.nextUpload(branch);
+    await create(tasks, 'AssetCategory', { name: '另一项' });
+    const before = await snapshot(tasks, branch);
+    await expect(tasks.carryPushed(branch, '调价', [], assetSchema)).rejects.toMatchObject({
+      code: 'pending',
+      message: '上次推送的结果尚未确认，先重试或确认上次推送'
+    });
+    expect(await snapshot(tasks, branch)).toEqual(before);
+  });
+
+  it('写入被本机库拒绝（新分支上撞了唯一键）：删掉新分支与它的记录、回到原分支，零变化', async () => {
+    const { space, act, download, other, tasks, branch } = await pushedBranch();
+    // 本机主干后来有了「同名」；乙还在旧主干上，在乙上也新增一条「同名」：判定不管唯一键，写到新分支时被拒
+    await other.prepare(contextOf('seed2'), await task(space, act, 'seed2'), download);
+    await create(other, 'AssetCategory', { name: '同名' });
+    await sync(other, contextOf('seed2'), act, '同名');
+    await merge(space, act, 'seed2');
+    await tasks.pullMain(branch, download);
+    await create(tasks, 'AssetCategory', { name: '同名' });
+    const before = await snapshot(tasks, branch);
+    const writes = vi.spyOn(tasks.database!, 'writeChanges');
+    const failed = await tasks.carryPushed(branch, '调价', [], assetSchema).catch((error: unknown) => error);
+    expect(failed).not.toMatchObject({ code: 'carry' });
+    expect(writes).toHaveBeenCalledOnce();
+    await expect(writes.mock.results[0]!.value).rejects.toBe(failed);
+    expect(await snapshot(tasks, branch)).toEqual(before);
+  });
+
+  it('新分支已写入、原分支尚未放弃时被打断：下次进入补做放弃并停到新分支，没有一项修改丢失或重复（AC#6）', async () => {
+    const { space, download, tasks, branch, office } = await pushedBranch();
+    const pushedRows = await rows(tasks, 'AssetCategory', ['name', 'description']);
+    await update(tasks, 'AssetCategory', office, { description: '我的说明' });
+    const fresh = await create(tasks, 'AssetCategory', { name: '新增的' });
+    const carriedRows = pick(await rows(tasks, 'AssetCategory', ['name', 'description']), [office, fresh]);
+    const database = tasks.database!;
+    // 注入点停在「新分支已写入」：这个会话停在那里不再动库，像页面被关掉一样
+    const reached = new Promise<void>(resolve => {
+      Reflect.set(globalThis, testPointsKey, {
+        'carry-written': () => {
+          resolve();
+          return new Promise(() => undefined);
+        }
+      });
+    });
+    try {
+      void tasks.carryPushed(branch, '调价', [], assetSchema);
+      await reached;
+    } finally {
+      Reflect.deleteProperty(globalThis, testPointsKey);
+    }
+    const marker = tasks.ledger.read(branch)?.carrying;
+    expect(marker).toMatchObject({ count: 2 });
+    tasks.dispose();
+    opened.splice(opened.indexOf(tasks), 1);
+    // 重新打开同一空间：同一份本机记录与本机库
+    const again = new TeamTasks(tasks.ledger, async () => database);
+    opened.push(again);
+    await again.login(admin.id);
+    await again.enterSpace(scope, download);
+    const located = await again.locate(scope);
+    expect(located).toMatchObject({ name: '调价', registered: false, saved: 2, branchId: marker!.branchId });
+    expect(pick(await rows(again, 'AssetCategory', ['name', 'description']), [office, fresh])).toEqual(carriedRows);
+    expect(again.ledger.read(branch)?.carrying).toBeUndefined();
+    // 切回乙（本会话联网打开已登记的分支）：回到已推送的版本
+    const back = await again.prepare(branch, space.state.tasks[branch.taskId], download);
+    expect(back).toMatchObject({ registered: true, saved: 0, unpushed: 0 });
+    expect(await rows(again, 'AssetCategory', ['name', 'description'])).toEqual(pushedRows);
+    expect(again.ledger.list(admin.id).filter(entry => ['乙', '调价'].includes(entry.name))).toHaveLength(2);
+  });
+
+  it('被打断时新分支还没写完或还没建：下次进入删掉新分支与它的记录，修改都还在原分支上（AC#6）', async () => {
+    const { tasks, branch, office } = await pushedBranch();
+    await update(tasks, 'AssetCategory', office, { description: '我的说明' });
+    const database = tasks.database!;
+    const original = tasks.ledger.read(branch)!;
+    /** 打断在写入之前：原分支上有标记、新分支的记录已写；`built` 时新分支已在本机主干头建好（空的）。 */
+    async function interrupted(built: boolean) {
+      const carried = { ...branch, taskId: crypto.randomUUID() };
+      const branchId = `task/${carried.taskId}/cut`;
+      tasks.ledger.write(branch, current => ({
+        ...current!,
+        carrying: { taskId: carried.taskId, branchId, count: 1 }
+      }));
+      tasks.ledger.write(carried, () => ({ ...original, context: carried, name: '调价', registered: false, branchId }));
+      if (built) {
+        await database.switchBranch('main');
+        const head = (await database.tree.listCommits({ limit: 1 })).headCommitId!;
+        expect(await database.tree.createBranchFromCommit(branchId, head)).toMatchObject({ ok: true });
+        await database.switchBranch(branchId);
+      }
+      return { carried, branchId };
+    }
+    for (const built of [true, false]) {
+      const { carried, branchId } = await interrupted(built);
+      const located = await tasks.locate(scope);
+      expect(located).toMatchObject({ name: '乙', registered: true, saved: 1 });
+      expect(await database.branchIds()).not.toContain(branchId);
+      expect(tasks.ledger.read(carried)).toBeUndefined();
+      expect(tasks.ledger.read(branch)?.carrying).toBeUndefined();
+    }
   });
 });

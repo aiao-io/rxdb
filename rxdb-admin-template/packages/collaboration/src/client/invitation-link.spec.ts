@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { carriesInvitation, createInvitationLink, parseInvitationLink } from './invitation-link.js';
+import {
+  carriesInvitation,
+  createInvitationLink,
+  invitationFragment,
+  parseInvitationLink,
+  tokenDigest
+} from './invitation-link.js';
 
 const ticket = { teamId: 'team-1', appId: 'assets', id: 'invite-1', token: 'secret-token-0123456789' };
 const encoded = (value: unknown) => encodeURIComponent(JSON.stringify(value));
@@ -57,5 +63,38 @@ describe('邀请链接', () => {
     expect(carriesInvitation('https://admin.example/collaboration#other=1')).toBe(false);
     expect(carriesInvitation(`https://admin.example/collaboration?join=${encoded(ticket)}`)).toBe(false);
     expect(carriesInvitation('not a url')).toBe(false);
+  });
+});
+
+describe('令牌摘要与地址片段（ADMIN-US-245）', () => {
+  it('摘要是明文令牌的 SHA-256 十六进制小写，与服务端的 sha256Hex 逐字相同；明文不出现在摘要里', async () => {
+    const { sha256Hex } = await import('../server/encoding.js');
+    for (const token of [
+      'secret-token-0123456789',
+      '',
+      '中文 token?x=1&y=2',
+      crypto.randomUUID() + crypto.randomUUID()
+    ]) {
+      const digest = await tokenDigest(token);
+      expect(digest).toMatch(/^[0-9a-f]{64}$/);
+      expect(digest).toBe(await sha256Hex(token));
+      if (token) expect(digest).not.toContain(token);
+    }
+  });
+
+  it('邀请链接的片段原样取出，不是邀请链接时为 null', () => {
+    const link = createInvitationLink('https://admin.example/', ticket);
+    expect(invitationFragment(link)).toBe(new URL(link).hash);
+    expect(invitationFragment(link)).toMatch(/^#join=/);
+    expect(invitationFragment('https://admin.example/#other=1')).toBeNull();
+    expect(invitationFragment('not a url')).toBeNull();
+  });
+
+  it('登录页地址（查询里只有回跳路径，邀请留在自己的片段里）也被识别为带邀请', () => {
+    const fragment = new URL(createInvitationLink('https://admin.example/', ticket)).hash;
+    expect(carriesInvitation(`https://admin.example/login?redirect=${encodeURIComponent('/')}${fragment}`)).toBe(true);
+    expect(carriesInvitation(`https://admin.example/login?redirect=${encodeURIComponent(`/${fragment}`)}`)).toBe(false);
+    // 站内相对路径不是绝对地址：三端登录页要对自己的 location.href 调用，不能交相对路径
+    expect(carriesInvitation(`/login?redirect=%2F${fragment}`)).toBe(false);
   });
 });

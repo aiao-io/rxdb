@@ -19,6 +19,8 @@ import { authSession, spaceRouteOf } from '@rxdb-admin-template/collaboration/au
 import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { loginUrl } from '../shell/auth-gate';
+import SpaceAccessGate from '../shell/space-access-gate.vue';
+import { SPACE_PAGES } from '../space-pages';
 import { ENTITIES } from '../entities/workbench-entities';
 import { collaborationLabels } from '../entities/collaboration-labels';
 import setupRxdb from '../rxdb/setup_rxdb';
@@ -27,9 +29,13 @@ import SpaceDatabase from './space-database.vue';
 const host = useTemplateRef<HTMLDivElement>('host');
 const route = useRoute();
 const router = useRouter();
-const bridge = new SpaceRouteBridge(route.path, (path, replace) => {
-  void (replace ? router.replace(path) : router.push(path));
-});
+const bridge = new SpaceRouteBridge(
+  route.path,
+  (path, replace) => {
+    void (replace ? router.replace(path) : router.push(path));
+  },
+  SPACE_PAGES
+);
 watch(
   () => route.path,
   path => bridge.follow(path),
@@ -40,7 +46,8 @@ const database = shallowRef<RxDB | undefined>(workbench.spaceDatabase);
 const blocked = shallowRef(false);
 const follow = () => {
   database.value = workbench.spaceDatabase;
-  blocked.value = workbench.access.can('edit') && !workbench.branchOpen;
+  // 写数据查功能权限表（ADMIN-US-242）：有写权限但还没打开分支时出口停用
+  blocked.value = workbench.access.feature('write').state === 'available' && !workbench.branchOpen;
 };
 const unsubscribe = workbench.subscribe(follow);
 /** 库实例的页面键：重新打开工作台库之后，实体页整体重建（ADMIN-US-237）。 */
@@ -54,7 +61,8 @@ const keyOf = (value: RxDB) => {
   }
   return key;
 };
-const entities = computed(() => spaceRouteOf(route.path).location.section === 'entities');
+// 实体页与登记进工作台的自定义页面（ADMIN-US-242 AC#6）都渲染在工作台库的出口里
+const entities = computed(() => ['entities', 'page'].includes(spaceRouteOf(route.path, SPACE_PAGES).location.section));
 let dispose: (() => void) | undefined;
 onMounted(() => {
   if (host.value)
@@ -69,7 +77,9 @@ onMounted(() => {
       importAnonymous: schema => readAnonymousRecords(setupRxdb(), ENTITIES, schema),
       labels: collaborationLabels,
       createTeamDatabase,
-      route: bridge
+      route: bridge,
+      // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
+      mobile: workbenchShell.isMobile
     });
   follow();
 });
@@ -79,14 +89,16 @@ onUnmounted(() => {
 });
 </script>
 <template>
+  <!-- 路由的门（ADMIN-US-242）：包住协作界面与实体页出口；不放行时内容区是无权访问页，地址不变 -->
   <div
     class="flex min-h-0 flex-1 flex-col"
     data-testid="space-page"
-    ><div ref="host"></div
-    ><SpaceDatabase
-      v-if="entities && database"
-      :key="keyOf(database)"
-      :database="database"
-      :blocked="blocked"
-  /></div>
+    ><SpaceAccessGate :ready="!!database"
+      ><div ref="host"></div
+      ><SpaceDatabase
+        v-if="entities && database"
+        :key="keyOf(database)"
+        :database="database"
+        :blocked="blocked" /></SpaceAccessGate
+  ></div>
 </template>

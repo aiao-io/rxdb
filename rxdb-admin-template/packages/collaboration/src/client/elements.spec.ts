@@ -1,6 +1,17 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { alert, avatar, button, closeModals, dropdown, modal, tabList, tabPanel } from './elements.js';
+import {
+  alert,
+  avatar,
+  button,
+  closeModals,
+  dropdown,
+  modal,
+  select,
+  tabList,
+  tabPanel,
+  withUserContent
+} from './elements.js';
 
 let window: Window;
 beforeEach(() => {
@@ -25,6 +36,10 @@ describe('按钮', () => {
     expect(refresh.getAttribute('aria-label')).toBe('拉取最新状态');
     expect(refresh.title).toBe('拉取最新状态');
     expect(refresh.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('功能权限表登记的入口带测试标识（ADMIN-US-242）；不给时不带', () => {
+    expect(button('合并到主干', () => undefined, false, { testid: 'pr-merge' }).dataset['testid']).toBe('pr-merge');
+    expect(button('合并', () => undefined).hasAttribute('data-testid')).toBe(false);
   });
   it('执行期间禁用并显示加载标记，结束后恢复成给定的可用状态', async () => {
     let finish!: () => void;
@@ -138,5 +153,46 @@ describe('下拉菜单', () => {
       'group-open/dropdown:motion-safe:animate-[dropdown_0.2s]'
     ]);
     expect(dropdown('btn', 'div', '').panel.classList.contains('start-0')).toBe(true);
+  });
+});
+
+describe('下拉选择', () => {
+  it('选项可以停用：停用的选项仍列在下拉里、文字原样（原因由调用方写进文字），不能被选中', () => {
+    const { control } = select(
+      '角色',
+      [
+        { value: 'viewer', label: '只读成员' },
+        { value: 'admin', label: '管理员（不能授予自己没有的权限）', disabled: true }
+      ],
+      'viewer'
+    );
+    const options = [...control.options];
+    expect(options.map(option => [option.value, option.textContent, option.disabled])).toEqual([
+      ['viewer', '只读成员', false],
+      ['admin', '管理员（不能授予自己没有的权限）', true]
+    ]);
+    expect(control.value).toBe('viewer');
+  });
+});
+
+describe('嵌着用户内容的产品文案', () => {
+  it('多个参数是用户内容时各自包成 data-user-content，其余参数照常替换，模板里同一参数出现两次也都替换', () => {
+    const node = withUserContent(
+      '{v0} 是阶段「{v1}」的指定审核人，共 {v2} 人；{v0}',
+      { v0: 'a@example.test', v1: '复核', v2: 2 },
+      ['v0', 'v1']
+    );
+    expect(node.textContent).toBe('a@example.test 是阶段「复核」的指定审核人，共 2 人；a@example.test');
+    expect([...node.querySelectorAll('[data-user-content]')].map(item => item.textContent)).toEqual([
+      'a@example.test',
+      '复核',
+      'a@example.test'
+    ]);
+  });
+  it('单个参数的写法照旧', () => {
+    const node = withUserContent('分支：{v0}', { v0: '补货' }, 'v0', 'truncate');
+    expect(node.textContent).toBe('分支：补货');
+    expect(node.className).toBe('truncate');
+    expect(node.querySelector('[data-user-content]')?.textContent).toBe('补货');
   });
 });

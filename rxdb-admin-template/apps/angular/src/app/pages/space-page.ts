@@ -14,7 +14,9 @@ import { collaborationLabels } from '../entities/collaboration-labels';
 import { ENTITIES } from '../entities/workbench-entities';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
+import { SpaceAccessGate } from '../shell/space-access-gate';
 import { workbenchShell } from '../shell/workbench-shell';
+import { SPACE_PAGES } from '../space-pages';
 import { SpaceDatabase } from './space-database';
 
 /** 路由地址里的路径部分（不带查询与片段）。 */
@@ -43,14 +45,17 @@ function keyOf(database: RxDB): number {
 @Component({
   selector: 'app-space-page',
   host: { style: 'display: contents' },
-  imports: [SpaceDatabase],
+  imports: [SpaceAccessGate, SpaceDatabase],
+  // 路由的门（ADMIN-US-242）：包住协作界面与实体页出口；不放行时内容区是无权访问页，地址不变
   template: `<div class="flex min-h-0 flex-1 flex-col" data-testid="space-page">
-    <div #host></div>
-    @if (entities()) {
-      @for (database of databases(); track keyOf(database)) {
-        <app-space-database [blocked]="blocked()" [database]="database" />
+    <app-space-access-gate [ready]="databases().length > 0">
+      <div #host></div>
+      @if (entities()) {
+        @for (database of databases(); track keyOf(database)) {
+          <app-space-database [blocked]="blocked()" [database]="database" />
+        }
       }
-    }
+    </app-space-access-gate>
   </div>`
 })
 export default class SpacePage {
@@ -62,8 +67,11 @@ export default class SpacePage {
   private readonly database = signal(this.workbench.spaceDatabase);
   readonly blocked = signal(false);
   readonly keyOf = keyOf;
-  /** 当前地址是不是实体页。 */
-  readonly entities = computed(() => spaceRouteOf(this.path()).location.section === 'entities');
+  /** 当前地址是不是实体页或登记进工作台的自定义页面（ADMIN-US-242 AC#6）：都渲染在工作台库的出口里。 */
+  readonly entities = computed(() => {
+    const section = spaceRouteOf(this.path(), SPACE_PAGES).location.section;
+    return section === 'entities' || section === 'page';
+  });
   /** 0 或 1 个库：按库实例重建出口。 */
   readonly databases = computed(() => {
     const database = this.database();
@@ -71,9 +79,13 @@ export default class SpacePage {
   });
   constructor() {
     const destroy = inject(DestroyRef);
-    const bridge = new SpaceRouteBridge(this.path(), (path, replace) => {
-      void this.router.navigateByUrl(path, { replaceUrl: replace });
-    });
+    const bridge = new SpaceRouteBridge(
+      this.path(),
+      (path, replace) => {
+        void this.router.navigateByUrl(path, { replaceUrl: replace });
+      },
+      SPACE_PAGES
+    );
     const sub = this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
       this.path.set(pathOf(event.urlAfterRedirects));
       bridge.follow(this.path());
@@ -82,7 +94,8 @@ export default class SpacePage {
     bridge.follow(this.path());
     const follow = () => {
       this.database.set(this.workbench.spaceDatabase);
-      this.blocked.set(this.workbench.access.can('edit') && !this.workbench.branchOpen);
+      // 写数据查功能权限表（ADMIN-US-242）：有写权限但还没打开分支时出口停用
+      this.blocked.set(this.workbench.access.feature('write').state === 'available' && !this.workbench.branchOpen);
     };
     destroy.onDestroy(this.workbench.subscribe(follow));
     afterNextRender(() => {
@@ -97,7 +110,9 @@ export default class SpacePage {
         importAnonymous: schema => readAnonymousRecords(this.local, ENTITIES, schema),
         labels: collaborationLabels,
         createTeamDatabase,
-        route: bridge
+        route: bridge,
+        // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
+        mobile: workbenchShell.isMobile
       });
       follow();
       destroy.onDestroy(dispose);

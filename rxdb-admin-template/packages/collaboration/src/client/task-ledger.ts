@@ -1,4 +1,5 @@
-import { demand, receiptRetentionMs, type Command, type Commit } from '../model.js';
+import { demand, receiptRetentionMs, type Command, type Commit, type Stage } from '../model.js';
+import type { PendingRequest } from './pending-requests.js';
 
 /** 一个本机任务的身份：用户 × 团队 × 应用 × 任务。进账本键、团队库名与解锁集合，不只存在于框架内存里（ADMIN-US-204）。 */
 export interface Context {
@@ -36,6 +37,7 @@ export type NameSource = 'unnamed' | 'system' | 'user';
  * - `name` 未命名时为空串，`nameSource` 写明来源；`createdAt` 是本机建这条分支（含取回）的时间；
  * - `unpushed` 是离开这条分支时记下的未推送条数，`behind` 是起点之后已经落到本机主干的版本数（ADMIN-US-230 累加）；
  * - `uploads` 至多一条，是正在确认中的上传；`forkArchive` 记下另存为新分支时带走的本机头，原分支之后可以跟随远端；
+ * - `carrying` 是把这条已推送分支上的修改带到新分支的进行中标记（{@link CarryMarker}），放弃完成后清除；
  * - `locked` 与 `verifiedAt` 决定离线冷启动能不能解锁它：退出账号即锁定，只有联网验证过、未锁定的分支可以离线打开。
  */
 export interface TaskEntry {
@@ -51,8 +53,22 @@ export interface TaskEntry {
   behind: number;
   uploads: PendingUpload[];
   forkArchive?: { taskId: string; head: string };
+  carrying?: CarryMarker;
   locked: boolean;
   verifiedAt: number;
+}
+
+/**
+ * 「带到新分支」的进行中标记（ADMIN-US-273）：开始往新分支写入之前记在原分支的条目上，原分支放弃这些修改之后清除。
+ * 先复制后放弃，中途被打断时下次进入工作台按它续做：新分支上的条目数等于 `count` 就补做放弃，否则删掉新分支与它的条目。
+ */
+export interface CarryMarker {
+  /** 新分支的云端标识（本机记录的键）。 */
+  taskId: string;
+  /** 新分支的平台分支 ID。 */
+  branchId: string;
+  /** 写到新分支的修改条数：写完之后新分支工作树里应有的条目数。 */
+  count: number;
 }
 
 /** 账本用的键值存储（浏览器里是 `localStorage`，单测里是内存实现）：按键读写、删除与按序号枚举键。 */
@@ -173,9 +189,84 @@ export class TaskLedger {
     const { teamId, appId, name } = workbench;
     this.storage.setItem(workbenchKey(userId), JSON.stringify({ teamId, appId, name }));
   }
+  /**
+   * 此设备上次在线读到的主干保护（ADMIN-US-243）：每次读到工作区行时记下修订号、阶段配置与读取时间，离线时「主干保护」页
+   * 只读显示它。没有记过、或存储里的值损坏时为 null。
+   */
+  protection(scope: SpaceScope): CachedProtection | null {
+    const raw = this.storage.getItem(protectionKey(scope));
+    if (raw === null) return null;
+    try {
+      const value: unknown = JSON.parse(raw);
+      return cachedProtection(value) ? value : null;
+    } catch {
+      return null;
+    }
+  }
+  /** 记下这个空间在线读到的主干保护。 */
+  rememberProtection(scope: SpaceScope, value: CachedProtection): void {
+    this.storage.setItem(protectionKey(scope), JSON.stringify(value));
+  }
   /** 锁定一个用户的全部条目（退出账号）：条目与团队库都保留，离线冷启动不再解锁它们，直到联网重新验证。 */
   lock(userId: string): void {
     for (const entry of this.list(userId)) this.write(entry.context, current => ({ ...current!, locked: true }));
+  }
+  /**
+   * 这个工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；每条单独成键（按幂等键），多个标签页交错写不互相覆盖。
+   * 存储里损坏的记录按没有处理并清掉。
+   */
+  pendingRequests(scope: SpaceScope): PendingRequest[] {
+    const prefix = pendingPrefix(scope);
+    const keys: string[] = [];
+    for (let index = 0; index < this.storage.length; index++) {
+      const key = this.storage.key(index);
+      if (key?.startsWith(prefix)) keys.push(key);
+    }
+    const requests: PendingRequest[] = [];
+    for (const key of keys) {
+      const request = parsePending(this.storage.getItem(key));
+      if (request) requests.push(request);
+      else this.storage.removeItem(key);
+    }
+    return requests.sort((a, b) => a.createdAt - b.createdAt || a.operationId.localeCompare(b.operationId));
+  }
+  /** 读一条待确认请求；没有或损坏时为 undefined。 */
+  pendingRequest(scope: SpaceScope, operationId: string): PendingRequest | undefined {
+    return parsePending(this.storage.getItem(pendingPrefix(scope) + operationId));
+  }
+  /** 记下（或改写）一条待确认请求。 */
+  writePending(scope: SpaceScope, request: PendingRequest): void {
+    this.storage.setItem(pendingPrefix(scope) + request.operationId, JSON.stringify(request));
+  }
+  /** 清掉一条待确认请求；没有时什么也不做。 */
+  removePending(scope: SpaceScope, operationId: string): void {
+    this.storage.removeItem(pendingPrefix(scope) + operationId);
+  }
+}
+
+/** 待确认请求的键前缀（格式版本加 用户 × 工作台）；其他标签页按它过滤 `storage` 事件。 */
+export const pendingPrefix = (scope: SpaceScope) =>
+  `admin-collaboration-pending-v2:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}:`;
+/** 存储里的一条待确认请求；形状不完整（存储里的值不可信）时为 undefined。 */
+function parsePending(value: string | null): PendingRequest | undefined {
+  if (value === null) return undefined;
+  try {
+    const record: unknown = JSON.parse(value);
+    if (!record || typeof record !== 'object') return undefined;
+    const { operationId, type, branchId, createdAt, code, missing } = record as Partial<
+      Record<keyof PendingRequest, unknown>
+    >;
+    const valid =
+      typeof operationId === 'string' &&
+      typeof type === 'string' &&
+      (branchId === null || typeof branchId === 'string') &&
+      typeof createdAt === 'number' &&
+      Number.isFinite(createdAt) &&
+      typeof code === 'string' &&
+      typeof missing === 'boolean';
+    return valid ? (record as PendingRequest) : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -204,6 +295,34 @@ export interface WorkbenchRecord {
 }
 /** 身份进入过的工作台的存储键。 */
 const workbenchKey = (userId: string) => `admin-collaboration-workbench-v1:${JSON.stringify([userId])}`;
+/** 上次在线读到的主干保护（ADMIN-US-243）：策略修订号、阶段配置与读取时间（毫秒时间戳）。 */
+export interface CachedProtection {
+  readonly version: number;
+  readonly stages: readonly Stage[];
+  readonly readAt: number;
+}
+/** 空间级主干保护缓存的存储键。 */
+const protectionKey = (scope: SpaceScope) =>
+  `admin-collaboration-protection-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
+const isTextList = (value: unknown) => Array.isArray(value) && value.every(item => typeof item === 'string');
+/** 一个阶段的形状是否完整（存储里的值不可信）。 */
+function isStage(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const { id, name, minimum, reviewers, after } = value as Partial<Record<keyof Stage, unknown>>;
+  return (
+    typeof id === 'string' &&
+    typeof name === 'string' &&
+    typeof minimum === 'number' &&
+    isTextList(reviewers) &&
+    isTextList(after)
+  );
+}
+/** 存储里读出的主干保护缓存形状是否完整。 */
+function cachedProtection(value: unknown): value is CachedProtection {
+  if (!value || typeof value !== 'object') return false;
+  const { version, stages, readAt } = value as Partial<Record<keyof CachedProtection, unknown>>;
+  return typeof version === 'number' && typeof readAt === 'number' && Array.isArray(stages) && stages.every(isStage);
+}
 /** 空间级本机主干头的存储键。 */
 const mainHeadKey = (scope: SpaceScope) =>
   `admin-collaboration-main-head-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;

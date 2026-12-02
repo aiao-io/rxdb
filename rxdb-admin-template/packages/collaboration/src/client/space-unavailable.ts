@@ -3,8 +3,10 @@
  *
  * @remarks
  * `not-member` 就是「还不是成员」页（契约 C12「一个工作台」）：读不到部署的工作区，此设备也没有该身份锁定的副本；页面里是
- * 接受邀请的表单（挂载方经 `extra` 传入），ADMIN-US-240 换成「还不是成员」的说明，ADMIN-US-245 换成粘贴框与落地卡片。
- * `no-access` 是曾是成员、此设备留有该身份锁定的副本，ADMIN-US-233 补上保留的未推送项数与出路。每种原因都给出下一步；
+ * 邀请的落地卡片（挂载方经 `lead` 传入，显示在说明之上）与粘贴邀请链接的框（经 `extra`，在说明之下，ADMIN-US-245）。
+ * ADMIN-US-240 把说明换成「还不是成员」的引导。
+ * `no-access` 是曾是成员、此设备留有该身份锁定的副本，ADMIN-US-233 补上保留的未推送项数与出路；这一页同样给出落地卡片与粘贴框
+ * （ADMIN-US-240：两页都给出从邀请链接加入的路径，被移出的人再收到新邀请时从这里重新加入）。每种原因都给出下一步；
  * 后续故事在同一组件上追加原因（ADMIN-US-242、ADMIN-US-250、ADMIN-US-234）。
  */
 import { button, element, emptyState } from './elements.js';
@@ -27,8 +29,10 @@ export interface SpaceUnavailableActions {
 export interface SpaceUnavailableOptions {
   readonly reason: SpaceUnavailableReason;
   readonly actions: SpaceUnavailableActions;
-  /** 说明之后追加的内容（「还不是成员」页的接受邀请表单） */
+  /** 说明之后追加的内容（「还不是成员」页的粘贴邀请链接框） */
   readonly extra?: HTMLElement;
+  /** 放在说明之前的内容（「还不是成员」页上的邀请落地卡片，ADMIN-US-245）；元素自己决定显示与否，始终是同一个元素 */
+  readonly lead?: HTMLElement;
   /** `online` / `offline` 事件的来源（浏览器里是 `window`），登录入口随联网状态启停、不需刷新 */
   readonly events?: EventTarget;
   /** 当前是否联网；缺省读 `navigator.onLine` */
@@ -85,7 +89,7 @@ export function mountSpaceUnavailable(host: HTMLElement, options: SpaceUnavailab
   page.dataset['testid'] = 'space-unavailable';
   page.dataset['reason'] = reason;
   if (options.extra) page.append(options.extra);
-  host.replaceChildren(page);
+  host.replaceChildren(...(options.lead ? [options.lead, page] : [page]));
   const signIn = page.querySelector<HTMLButtonElement>('[data-testid="space-unavailable-sign-in"]');
   const note = page.querySelector<HTMLElement>('[data-testid="space-unavailable-offline-note"]');
   /** 登录入口离线时可聚焦但停用并写明需要联网；恢复联网后不刷新即可用。 */
@@ -105,8 +109,8 @@ export function mountSpaceUnavailable(host: HTMLElement, options: SpaceUnavailab
   };
 
   /**
-   * 页面上的下一步按钮：载入失败给「重试」，锁定给登录入口；其余原因的下一步写在说明里（`not-member` 的接受邀请表单经 `extra`
-   * 传入，`no-access` 的出路由 ADMIN-US-233 给出，`offline-first-entry` 写明首次进入需要联网）。
+   * 页面上的下一步按钮：载入失败给「重试」，锁定给登录入口；其余原因的下一步写在说明里（`not-member` 与 `no-access` 的粘贴邀请链接框经 `extra`
+   * 传入，`no-access` 的其余出路由 ADMIN-US-233 给出，`offline-first-entry` 写明首次进入需要联网）。
    */
   function next(): HTMLElement | null {
     if (reason === 'load-failed') return action('重试', actions.retry, 'refresh-cw', 'space-unavailable-retry');

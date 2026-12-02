@@ -31,6 +31,7 @@ import {
   type CommitPage,
   type CommitSummary,
   type DataRow,
+  type InvitationPreview,
   type InvitationSummary,
   type Member,
   type Notice,
@@ -101,6 +102,11 @@ export interface TeamPage {
   earlier: { prs: boolean; tasks: boolean };
   notices: NoticeWindow;
   auditCount: number;
+}
+/** 某成员名下进行中的工作（{@link CollaborationReader.ownedWork}）：进行中的分支数与进行中的变更请求数。 */
+export interface OwnedWork {
+  branches: number;
+  requests: number;
 }
 /** 本人通知的一个窗口：最近的若干条（时间正序）、窗口之外是否还有更早的，以及未读总数。 */
 export interface NoticeWindow {
@@ -271,6 +277,47 @@ export class CollaborationReader {
     }
   }
   /**
+   * 某成员名下进行中的分支数与进行中的变更请求数（ADMIN-US-241 移除成员的确认框，C09 的口径）。不用团队页窗口内的列表：
+   * 窗口之外的会漏，所以现读——分支按 `owner_id` 翻页读完只读投影 `admin_tasks` 的标识，减去其中已有已合并变更请求的
+   * （按任务标识分批读 `admin_prs` 的状态）；变更请求按作者与状态（未送审、审核中）计数。分支被接替、移交与归档随
+   * ADMIN-US-256、ADMIN-US-254 交付后改读分支状态行。
+   *
+   * @param workspace - 工作台
+   * @param userId - 成员的用户标识
+   * @returns 进行中的分支数与变更请求数
+   */
+  async ownedWork(workspace: WorkspaceEntry, userId: string): Promise<OwnedWork> {
+    const scope = this.scope(workspace);
+    const [owned, requests] = await Promise.all([
+      this.all<Sequenced & { id: string }>('admin_tasks', { ...scope, owner_id: { eq: userId } }, ['id', 'seq']),
+      this.source().count('admin_prs', {
+        ...scope,
+        author_id: { eq: userId },
+        status: { in: ['draft', 'review'] }
+      })
+    ]);
+    const ids = owned.map(task => task.id);
+    const merged = new Set<string>();
+    for (let start = 0; start < ids.length; start += idsPerRequest) {
+      const rows = await this.source().rows<{ task_id: string }>('admin_prs', {
+        columns: ['task_id'],
+        where: { ...scope, task_id: { in: ids.slice(start, start + idsPerRequest) }, status: { eq: 'merged' } }
+      });
+      for (const row of rows) merged.add(row.task_id);
+    }
+    return { branches: ids.filter(id => !merged.has(id)).length, requests };
+  }
+  /**
+   * 进行中的变更请求数（ADMIN-US-243 保存主干保护前的确认框）：未送审与审核中的变更请求，改档会让它们的合并预览与已有批准过期。
+   * 只读计数（只读投影 `admin_prs` 按状态计数），不用团队页窗口内的列表：窗口之外的会漏。
+   *
+   * @param workspace - 工作台
+   * @returns 进行中的变更请求数
+   */
+  openRequests(workspace: WorkspaceEntry): Promise<number> {
+    return this.source().count('admin_prs', { ...this.scope(workspace), status: { in: ['draft', 'review'] } });
+  }
+  /**
    * 团队页：工作区行之后，成员、邀请（只有管理者读得到）、最近的 PR、本人最近的任务与通知并行读取，
    * 再按标识补读 `window.prIds` 里不在窗口内的 PR，最后补读这些 PR 的来源任务与 `window.taskIds` 里不在窗口内的任务。
    * 体积只与窗口大小、成员数与要带上的标识数有关，与讨论、审核、通知与提交的总条数无关。
@@ -406,6 +453,25 @@ export class CollaborationReader {
     const events = rows.slice(0, limit).map(row => row.details);
     return { events, nextBefore: rows.length > limit ? events[events.length - 1].id : null };
   }
+  /**
+   * 邀请预览（读取函数 `admin_invitation_preview`，ADMIN-US-245）：受邀人还不是成员，工作区投影读不到，这是第一个对非成员开放的
+   * 读面。入参是令牌摘要（SHA-256 的十六进制小写，由浏览器求出；摘要不能用来加入，加入要明文令牌）。
+   * 身份不满足（邀请标识或令牌不对、登录邮箱与受邀邮箱不同或未验证）时返回 null，不区分原因；其余按
+   * {@link InvitationPreview} 的状态返回，只有可加入与已是成员两种带内容。
+   *
+   * @param workspace - 邀请所属的工作区
+   * @param id - 邀请标识
+   * @param tokenDigest - 令牌的 SHA-256 摘要
+   * @returns 预览；身份不满足时为 null
+   */
+  invitationPreview(workspace: WorkspaceEntry, id: string, tokenDigest: string): Promise<InvitationPreview | null> {
+    return this.source().call<InvitationPreview>('admin_invitation_preview', {
+      p_team_id: workspace.teamId,
+      p_app_id: workspace.appId,
+      p_invitation_id: id,
+      p_token_hash: tokenDigest
+    });
+  }
   /** 幂等回执：只读得到本人的、保留期内的回执；读不到即 `unknown`。 */
   async receipt(
     workspace: WorkspaceEntry,
@@ -442,6 +508,18 @@ export class CollaborationReader {
     });
     demand(row, 'not_found', '合并预览不存在');
     return candidateContent(this.content(workspace, shared.head), shared, candidateOf(row));
+  }
+  /**
+   * 合并预览所属的变更请求（ADMIN-US-275 AC#2）：主干上的合并版本经它的合并预览找回变更请求，只读这一列。
+   * 不可读或不存在的合并预览返回 `not_found`。
+   */
+  async candidatePr(workspace: WorkspaceEntry, candidateId: string): Promise<string> {
+    const [row] = await this.source().rows<{ pr_id: string }>('admin_candidates', {
+      columns: ['pr_id'],
+      where: { ...this.scope(workspace), id: { eq: candidateId } }
+    });
+    demand(row, 'not_found', '合并预览不存在');
+    return row.pr_id;
   }
   /**
    * 下发接口（只读函数 `admin_commit_exchange`）：`known` 是客户端已有的提交（连同它们的全部祖先都不再下发），返回其后到分支头

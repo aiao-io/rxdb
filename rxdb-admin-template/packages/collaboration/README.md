@@ -17,7 +17,7 @@
 
 | 变量（Node 服务 / Edge Function）          | 用途                                                                                                                                                                                                                          |
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SUPABASE_URL`                             | 命令入口访问 Supabase 的地址（接受邀请时向 Auth 确认邮箱），也是下发给浏览器的地址。Edge Function 里由平台注入                                                                                                                |
+| `SUPABASE_URL`                             | 命令入口访问 Supabase 的地址（接受或拒绝邀请时向 Auth 确认邮箱），也是下发给浏览器的地址。Edge Function 里由平台注入                                                                                                          |
 | `SUPABASE_ANON_KEY`                        | 公开 anon / publishable key；启动时拒绝 service role key。Edge Function 里由平台注入                                                                                                                                          |
 | `ADMIN_PUBLIC_SUPABASE_URL`                | 可选：只有命令入口访问 Supabase 的地址与浏览器不同（自托管时函数经内部网络访问网关）才设置，作为下发给浏览器的地址                                                                                                            |
 | `SUPABASE_JWKS_URL` / `ADMIN_JWKS_URL`     | 生产：非对称签名密钥的 JWKS 地址（`<SUPABASE_URL>/auth/v1/.well-known/jwks.json`），与下一项**恰好配置一个**                                                                                                                  |
@@ -35,7 +35,7 @@ Edge Function 的三个身份校验变量用 `ADMIN_` 前缀：Supabase 不接�
 
 ### 身份校验与运维须知
 
-命令入口在本进程里验签（`server/identity.ts`）：生产按 kid 从 JWKS 取 ES256 / RS256 公钥（缓存；遇到未知 kid 至多每 30 秒重取一次，取失败按服务暂不可用返回 503），本机隔离栈用 HS256 共享密钥；JWKS 模式只接受非对称算法、共享密钥模式只接受 HS256。逐项校验签名、`iss`、`aud`（含 `authenticated`）、`exp`（与 `nbf`）、`sub` 非空，且 `role` 必须是 `authenticated`；任一项不合格都只回 401「会话已失效，请重新登录」，不透露原因。稳态下每个命令请求都**不访问 Auth**；只有接受邀请时调用一次 Auth 的 `getUser`，确认账号仍存在、邮箱已验证、与令牌是同一账号，并以 Auth 返回的邮箱与邀请比对，成员行里记的就是这个经 Auth 确认的邮箱。成员关系与权限仍由每条命令在服务端事务里按成员表裁决。
+命令入口在本进程里验签（`server/identity.ts`）：生产按 kid 从 JWKS 取 ES256 / RS256 公钥（缓存；遇到未知 kid 至多每 30 秒重取一次，取失败按服务暂不可用返回 503），本机隔离栈用 HS256 共享密钥；JWKS 模式只接受非对称算法、共享密钥模式只接受 HS256。逐项校验签名、`iss`、`aud`（含 `authenticated`）、`exp`（与 `nbf`）、`sub` 非空，且 `role` 必须是 `authenticated`；任一项不合格都只回 401「会话已失效，请重新登录」，不透露原因。稳态下每个命令请求都**不访问 Auth**；只有接受邀请与拒绝邀请时调用一次 Auth 的 `getUser`，确认账号仍存在、邮箱已验证、与令牌是同一账号，并以 Auth 返回的邮箱与邀请比对，成员行里记的就是这个经 Auth 确认的邮箱（创建邀请只取令牌摘要、不确认）。成员关系与权限仍由每条命令在服务端事务里按成员表裁决。
 
 运维须知三点：
 
@@ -55,7 +55,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:migrate
 NX_NO_CLOUD=true pnpm nx run admin-collaboration:service-role
 ```
 
-然后执行一次初始化，额外提供 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ADMIN_INITIAL_USER_ID`、`ADMIN_TEAM_ID`、`ADMIN_APP_ID`、`ADMIN_TEAM_NAME`、`ADMIN_BOOTSTRAP_KEY`，以及 `ADMIN_SCHEMA_FILE`（数据模式清单文件，产品的清单是 `rxdb-admin-template/schema/collaboration-schema.json`，见下文「数据模式清单」）。初始用户必须已在 Supabase 验证邮箱；初始化只创建空主干、管理员、默认主干保护和数据模式的第一个修订号，不导入样例数据。之后起命令入口（Node 服务如下，Edge Function 见「只部署 Supabase」）：
+然后执行一次初始化，额外提供 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ADMIN_INITIAL_USER_ID`、`ADMIN_TEAM_ID`、`ADMIN_APP_ID`、`ADMIN_TEAM_NAME`、`ADMIN_BOOTSTRAP_KEY`，以及 `ADMIN_SCHEMA_FILE`（数据模式清单文件，产品的清单是 `rxdb-admin-template/schema/collaboration-schema.json`，见下文「数据模式清单」）。可选的 `ADMIN_INITIAL_PROTECTION` 给出初始主干保护：`review`（需要审核，不给时的缺省：一个审核阶段、1 人、不指定审核人）或 `none`（无需审核，零个审批阶段）；多级审批没有规范形态，初始化之后由管理员在「主干保护」页配置（ADMIN-US-243）。初始档直接写成第一版策略（修订 1），不经 `policy` 命令，所以没有另一条主干保护变更的审计与通知。初始用户必须已在 Supabase 验证邮箱；初始化只创建空主干、管理员、初始主干保护和数据模式的第一个修订号，不导入样例数据。之后起命令入口（Node 服务如下，Edge Function 见「只部署 Supabase」）：
 
 ```bash
 NX_NO_CLOUD=true pnpm nx run admin-collaboration:bootstrap
@@ -139,7 +139,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 **主干的根**：初始化在同一个事务里写下一个 `baseline` 版本——没有父、没有作者、没有单元，消息「主干起点」，指纹同样由平台函数计算——主干头的初值就是它，工作台行带上它（`admin_workspaces.root`），每个工作台只有一个（部分唯一索引 `commits_root`），重复初始化不再写。分支从根或之后的合并版本起步，版本图里不再有「没有父」的分支版本；还没有合并时头等于根，界面按「空」「空分支」显示，根的内容是空记录表。第二台设备第一次导入主干时，链就从这个根开始。
 
-**合并版本**（`server/governance.ts` 的 `mergeCommit`）：`kind: 'merge'`，`parentIds` 是 `[T, S]`（合并前的主干头 T、分支头 S），作者字段（`authorId`）是合并人，消息 `Merge <变更请求标题>`，`createdAt` 是合并时刻；单元是合并预览相对第一父 T 的变更，全部单元共用合并版本的 ID 作 `unitId`（一次合并是一个原子边界），`transactionId` 为 null，`origin` 为 `local`；内容指纹由 `computeCommitExchangeRecordFingerprint()` 计算。合并版本另存它依据的合并预览（`candidate_id`，产品自己的元数据，不进交换记录与指纹）。两个父必不相同：分支头要么是分支的共同起点（还没有版本，建不了变更请求），要么是普通版本，而主干头总是合并版本或根，所以分支头不会等于主干头；合并前仍按 `empty`（「分支没有已推送的版本」）守住这一条（平台要求合并版本的父互不相同）。内容推导只沿第一父走：任意版本的内容是根加上第一父链上各版本的单元。
+**合并版本**（`server/governance.ts` 的 `mergeCommit`，压缩合并，ADMIN-US-275）：`kind: 'normal'`，`parentIds` 是 `[T]`（事务内读到的主干头 T），不以分支头为父，分支上的版本因此不进入主干的祖先链，经变更请求追溯；作者字段（`authorId`）是合并人，消息 `Merge <变更请求标题>`，`createdAt` 是合并时刻；单元是合并预览相对 T 的变更，全部单元共用合并版本的 ID 作 `unitId`（一次合并是一个原子边界），`transactionId` 为 null，`origin` 为 `local`；内容指纹由 `computeCommitExchangeRecordFingerprint()` 计算。合并版本另存它依据的合并预览（`candidate_id`，产品自己的元数据，不进交换记录与指纹），服务端与界面按它认出主干上的合并版本：「主干上的版本」是种类不是 `normal`、或带合并预览标识的版本（`derive.ts` 的 `onTrunk()`，SQL 走图同一判定）。平台要求 `normal` 版本至少一个单元，合并预览没有改动（分支上的修改已全部在主干上）时合并以 `empty` 拒绝，变更请求可以关闭。升级前写下的合并版本保持原样：`kind: 'merge'`、`parentIds` 是 `[T, S]`（S 是分支头），读面对两种形状都成立。内容推导只沿第一父走：任意版本的内容是根加上第一父链上各版本的单元。
 
 **落库形态**（单元与记录里的取值）：单元是写下它的那台设备的落库形态，服务端原样保存、原样下发，内容指纹覆盖的就是这一份，检查与推导只解读、不归一化。221-B 起团队分支的版本来自平台 working-tree 在 sqlite-wasm 上的捕获，它的形态由代码确定：
 
@@ -168,7 +168,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `admin_private.prs` / `candidates` / `reviews`         | 变更请求的状态与修订号；不可变的合并预览（含相对 T 的变更）；只追加的审核记录                                                                                                                                                                                                                                        | 变更请求命令（变更请求行排他锁）   |
 | `admin_private.threads` / `comments` / `notifications` | 讨论线程与定位；评论；按接收者的站内通知与已读标记                                                                                                                                                                                                                                                                   | 讨论命令；通知只追加加已读标记     |
 | `admin_private.operations`                             | 幂等回执：操作者、请求指纹、结果与时间，保留 30 天                                                                                                                                                                                                                                                                   | 命令事务，过期按批清理             |
-| `admin_private.commits` / `commit_changes`             | 完整的交换记录：有序的父（`parent_ids`，按位置展开成 `first_parent` / `merge_parent` 两列，各带外键）、种类、消息、作者（根为 NULL）、记录里的时间与内容指纹，合并版本另带合并预览；变更表按版本与序号存单元的九列。检查约束：分支上的版本恰好一个父，合并版本恰好两个不同的父且带合并预览，根没有父与作者，消息非空 | 只追加                             |
+| `admin_private.commits` / `commit_changes`             | 完整的交换记录：有序的父（`parent_ids`，按位置展开成 `first_parent` / `merge_parent` 两列，各带外键）、种类、消息、作者（根为 NULL）、记录里的时间与内容指纹，合并版本另带合并预览；变更表按版本与序号存单元的九列。检查约束：分支版本单父，合并版本带合并预览且单父（升级前为两个不同父），根没有父与作者，消息非空 | 只追加                             |
 | `public.shared_records`                                | 主干头的记录，每条记录一行；可读成员经 RLS 只读，客户端角色没有任何写权限                                                                                                                                                                                                                                            | 只经合并事务                       |
 | `admin_private.schemas`                                | 数据模式清单，按修订号只追加；治理行的 `schema_version` 指向当前修订号                                                                                                                                                                                                                                               | 初始化与 `schema` 命令             |
 | `admin_private.record_keys`                            | 主干记录的键索引：唯一字段的取值与单值关联指向的记录，唯一与关联检查按键查询                                                                                                                                                                                                                                         | 与主干记录同一合并事务             |
@@ -183,7 +183,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 - 上传：只按命令里的版本 ID 查一次已存在的版本（指纹相等与归属校验），新 ID 不可能成环（父必须已存在，外键也守着），不做祖先链的环检测；父内容只按新版本改动到的记录推导（见上），读取分支头到共同起点的路径与这几条记录的变更；另存分叉再读一次原分支头到共同起点的路径。
 - 主干头 T 取自 `shared_records`；合并基 B 由 T 反向应用主干上 B 之后各合并版本的 `inversePatch` 得到；分支头 S 由 B 加分支在 B 之后的变更得到；任意版本的内容同理（浏览器经读取函数走版本图，用同一份 `src/derive.ts` 推导）。
-- 合并预览与合并只读合并基以来任一侧改动过的记录（`server/merge-inputs.ts`）：主干在合并基之后各合并版本的变更、分支在合并基之后各版本的变更，涉及的记录就是改动过的记录；T 只读这些记录，B 由 T 反向应用主干上的变更得到，S 由 B 加上分支的变更得到，其余记录三方相同、合并结果就是 T。三方合并（`mergeRecords`）只在改动过的记录上进行，检查按清单定向进行（`checks.ts` 的 `checkMerged`），结果与在整份合并结果上检查（`checkRecords`）完全一致，见下文「数据模式清单」。合并把合并预览的变更应用到主干头，生成以 T 为第一父、S 为第二父的合并版本，同一事务里推进主干引用、更新 `shared_records`、键索引与 `admin_shared.head`，并把改动记录的前后值写进 `admin_changes`。命令结果、回执与审计详情不再带这些前后值（`result.changes` 已移除），审计因此不随单次合并的改动量增长。合并基是根（第一次合并之前起步的分支）时 B 没有记录，T 的每条记录都算改动过。
+- 合并预览与合并只读合并基以来任一侧改动过的记录（`server/merge-inputs.ts`）：主干在合并基之后各合并版本的变更、分支在合并基之后各版本的变更，涉及的记录就是改动过的记录；T 只读这些记录，B 由 T 反向应用主干上的变更得到，S 由 B 加上分支的变更得到，其余记录三方相同、合并结果就是 T。三方合并（`mergeRecords`）只在改动过的记录上进行，检查按清单定向进行（`checks.ts` 的 `checkMerged`），结果与在整份合并结果上检查（`checkRecords`）完全一致，见下文「数据模式清单」。合并把合并预览的变更应用到主干头，生成唯一的父是 T 的压缩合并版本，同一事务里推进主干引用、更新 `shared_records`、键索引与 `admin_shared.head`，并把改动记录的前后值写进 `admin_changes`。命令结果、回执与审计详情不再带这些前后值（`result.changes` 已移除），审计因此不随单次合并的改动量增长。合并基是根（第一次合并之前起步的分支）时 B 没有记录，T 的每条记录都算改动过。
 - 返回的记录表按记录标识排序，冲突按记录与字段标识排序，结果只取决于内容。
 
 ## 团队分支：工作台库与 working-tree
@@ -246,6 +246,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - **工作台页**只读工作台行、成员、邀请、最近 50 个变更请求、本人最近 50 个分支（另带这些变更请求的来源分支与当前有修改的分支）与本人最近 50 条通知（另读未读总数），体积不随讨论、审核、通知与版本的条数增长，更早的变更请求、分支与通知各有「加载更早的…」入口。读取先发工作台行，其余部分都不早于其中的修订号。
 - **变更请求详情**（合并预览、冲突、检查、审核、讨论与评论，阻塞意见与阶段进度按 `src/approval.ts` 的同一份规则推导）在打开变更请求时才读，失效通知点到它时重读；**审计时间线**在展开时才读最近 50 条，更早的按游标分页；**版本与合并预览的内容**由版本图在浏览器里推导（与服务端同一份 `src/derive.ts`），推导时核对主干头，已变化即按「版本已变化」等下一次刷新。
 - **下发接口** `admin_commit_exchange(p_team_id, p_app_id, p_ref, p_known, p_limit)`（浏览器经 `CollaborationReader.exchange(workspace, branch, known, limit?)` 调用，`branch` 是 `{ branch: 'shared' }` 或 `{ taskId }`）：`p_ref` 是 `shared`（主干）或 `tasks/<分支 ID>`，`p_known` 是客户端已有的版本（它们连同全部祖先都不再下发，不认识的忽略——只可能是还没上传的本地版本），返回 `{ head, more, commits }`：`head` 是分支此刻的头，`commits` 是这一页的交换记录 JSON，顺序就是平台 `importCommits()` 收的批次——父先于子，最后一个是这一页的头，合并版本经第二父带进来的分支版本（侧枝）排在它前面，侧枝归到最早把它带进来的那个合并版本。每页 1～100 个版本（默认 100），只在第一父链上的版本处断开，合并版本与它的侧枝不拆开（一组本身超过上限时这一页就是这一组）；`more` 为 true 时把这一页的头加进已知版本接着读。`reader.exchange` 逐条经平台的 `parseCommitExchangeRecord()` 解析，不可读报 `forbidden`，分支不存在报 `not_found`。集成测试把它的输出原样交给 `checkCommitExchangeBatch()` 并逐个复算指纹（`read-projections.integration.spec.ts`），三端浏览器测试经 PostgREST 再验一次（`e2e/collaboration.spec.ts`）。
+- **邀请预览** `admin_invitation_preview(p_team_id, p_app_id, p_invitation_id, p_token_hash)`（ADMIN-US-245，浏览器经 `CollaborationReader.invitationPreview(workspace, id, tokenDigest)` 调用，令牌摘要由浏览器的 WebCrypto 求出，明文令牌不进请求地址）：受邀人还不是成员时落地卡片的数据。先核对身份（令牌摘要与已验证的登录邮箱都匹配，写法与 `rxdb_caller_grants` 相同），不满足返回 NULL、不抛错；满足时返回 `joinable`（工作台名、邀请人、权限、有效期）、`member`（调用者已是有效成员，带当前权限与邀请授予的权限），或只有状态的 `expired`、`declined`、`voided`（已撤销、邀请人已失权、已被使用而调用者已不是成员，三者不区分）。判定顺序与接受邀请一致（状态、有效期、邀请人当下的授权）；SECURITY DEFINER，只授予 authenticated。
 - PostgREST 的 `max-rows` 不得小于 500（Supabase 默认 1000）：读取按 500 行一页，不足一页即认为读完。
 - 读取全部不加锁、不写库：投影与读取函数都是 STABLE 的只读查询。PostgREST 或 Realtime 暂不可用时，已解锁的分支照常本地编辑与排队，推送在读取失败时停止并提示，不伪报成功；恢复后按修订号补齐。
 
@@ -289,6 +290,54 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `sync-result`                                | 每轮的结果提示                                       | `data-source="sync-round-<轮次>"`，`data-kind` 区分成功与失败；只在推送、拉取一轮结束时出现 |
 
 之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
+
+### 邀请落地卡片与邀请页的标识（ADMIN-US-245）
+
+落地卡片（`src/client/invitation-card.ts`，三端同一份原生 DOM）出现在「还不是成员」页与无权访问页（曾是成员、此设备留有锁定副本）的说明上方，已是成员时出现在落地页面的内容区上方；
+它的状态只信预览函数 `admin_invitation_preview()` 的返回，裁决只信命令。
+
+- `invite-card`：卡片，`data-state` 取 `loading`、`joinable`、`member`、`expired`、`declined`、`voided`、`invalid`、`offline`、`uncertain` 之一。只有 `joinable` 与 `member` 显示工作台名；`voided` 是已撤销、邀请人已失权、已被使用三种原因的同一种呈现；`invalid` 是身份不符（邮箱不匹配、未验证）或链接被改动，不显示工作台名、邀请人、角色与受邀邮箱。
+- 卡片内：`invite-join`（加入）、`invite-decline` 与 `invite-decline-confirm`（拒绝与二次确认）、`invite-enter-workbench`（已是成员时只导航，不发加入命令）、`invite-switch-account`（换用其他账号，回到带着邀请片段的登录页）、`invite-retry`（结果未确认时重试，沿用原幂等键与令牌）、`invite-close`、`invite-role-name`（角色名）。
+- 两页上的粘贴框：`invite-paste`（输入）与 `invite-paste-open`（打开）；粘贴有效的邀请链接会打开同一张卡片，并把邀请片段写到地址上。
+- 邀请成员页：`invite-page`、`invite-email`、`invite-role`（角色下拉；超出自己权限的角色选项 `disabled`，原因写在选项说明里）、`invite-role-list`（五个角色各一句说明）、`invite-role-default`（带 `data-default-role` 与 `data-preselected`）、`invite-create`（离线时 `aria-disabled`，经 `aria-describedby` 指向 `invite-offline-note`）、`invite-exists` 与 `invite-goto-member`（给现有成员发邀请在表单内被拦下）。
+- 创建结果框 `invite-result`（`data-state` 取 `created`、`applied`、`uncertain`）：只读的 `invite-link`、`invite-copy-link`、`invite-copy-text`、`invite-text` 与 `invite-retry`。
+- 邀请记录页：`invitations-page`、`invitation-resend`、`invitation-revoke`、`invitation-member-note`（对方已是成员的标注）、`invitations-offline-note`；重发升级前发出的自定义权限邀请时的角色对话框 `invitation-role-dialog`、`invitation-role-select`、`invitation-role-confirm`。
+
+邀请令牌的去向：明文令牌只在邀请链接的片段、页面内存与创建、加入、拒绝命令的请求体里；服务端只保存 SHA-256 摘要，预览函数只收摘要。
+令牌不进请求地址、本机存储（含登录回跳地址的查询参数与外壳页签栏存的地址）、日志与审计详情。
+
+### 成员与权限页与账号菜单的标识（ADMIN-US-241）
+
+| 标识                                 | 元素                                                 | 说明                                                                                                                                                                                                                           |
+| ------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `member-row`                         | 成员表的一行                                         | 带 `data-member-id` 与 `data-role`（服务端记着的角色键：`admin`、`merger`、`editor`、`reviewer`、`viewer`，权限组合不等于任何预设时是 `custom`）                                                                               |
+| `member-role`                        | 行内的角色下拉                                       | 取值是角色键或 `custom`；停用时 `aria-disabled="true"` 并经 `aria-describedby` 指向原因，不可选的角色选项 `disabled` 且选项文字里带原因                                                                                        |
+| `member-custom`、`member-permission` | 「自定义…」折叠区（`details`）与里面的六个权限勾选框 | 折叠区只在显示为自定义的行里；勾选框带 `data-permission`，查看恒为勾选且不能取消                                                                                                                                               |
+| `member-reason`                      | 停用原因的文字                                       | 一行可有几条，被停用的控件经 `aria-describedby` 指向各自的那条                                                                                                                                                                 |
+| `member-stale`                       | 并发提示                                             | 另一名管理员先改了这名成员之后出现，写明这一行显示的是最新角色                                                                                                                                                                 |
+| `member-save`、`member-remove`       | 保存与移除成员按钮                                   | 没有改动时保存是原生停用；其余停用用 `aria-disabled`；自己那一行没有移除                                                                                                                                                       |
+| `member-confirm`                     | 改角色与移除的确认框（`dialog`）                     | 内含 `member-confirm-effect`（每条后果一行，带 `data-effect`：`no-edit`、`approvals`、`stage`、`self-manage`、`owned`）、`member-confirm-protection`（调整审批阶段的入口）、`member-confirm-submit` 与 `member-confirm-cancel` |
+| `members-offline`                    | 离线冷启动时的说明                                   | 页面没有成员名单，只写明成员与权限需要联网                                                                                                                                                                                     |
+| `account-role`                       | 账号菜单里的「我的角色」行                           | 带 `data-role`（角色键，授权未知时是 `unknown`），读位置信号里工作台的角色                                                                                                                                                     |
+
+### 主干保护页的标识（ADMIN-US-243）
+
+| 标识                                                                  | 元素                                                     | 说明                                                                                                                                                                                 |
+| --------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `protection-page`                                                     | 「主干保护」页（`/protection`）                          | 页面按分区登记表组织，没有登记的分区不渲染                                                                                                                                           |
+| `settings-section`                                                    | 一个分区                                                 | 带 `data-section`（本故事是 `protection`）                                                                                                                                           |
+| `protection-level`、`protection-level-option`                         | 三档单选组与其中一档                                     | 一档带 `data-level`：`none`（无需审核）、`review`（需要审核）、`staged`（多级审批）；单选的说明经 `aria-describedby` 读出                                                            |
+| `protection-revision`                                                 | 主干保护的修订号                                         | 文字为「修订 N」                                                                                                                                                                     |
+| `stage-card`、`stage-add`、`stage-remove`                             | 阶段卡片、添加与删除阶段                                 | 卡片带 `data-stage-id`；离线只读时阶段清单的每一项也是 `stage-card`；最后一个阶段的删除用 `aria-disabled` 保留焦点                                                                   |
+| `stage-reviewer`                                                      | 指定审核人的勾选框                                       | 带 `data-member-id`；不合格时带 `data-ineligible`：`no-review`（没有审核权）、`left`（已离开的成员）                                                                                 |
+| `stage-field-error`                                                   | 阶段名与所需人数的行内错误                               | 人数须为 1～100 的整数、阶段名不能为空                                                                                                                                               |
+| `stage-shortfall`、`protection-reviewer-hint`                         | 合格审核者不足的警告（阶段卡片上、「需要审核」一档下方） | 带 `data-severity`：`shortfall`（少于所需人数）、`self-review`（恰好等于）；出路是 `protection-outlet`（带 `data-outlet`：`invite`、`members`、`none`），不拦保存                    |
+| `settings-save`、`protection-reason`                                  | 保存按钮与它停用的原因                                   | 停用用 `aria-disabled` 保留焦点，`aria-describedby` 指向原因（没有改动、配置问题、离线）                                                                                             |
+| `settings-confirm`                                                    | 保存前的确认框（`dialog`）                               | 内含 `settings-confirm-effect`（带 `data-effect`：`level`、`shown-as`、`replaced`、`requests`（带 `data-count`）、`notify`）、`settings-confirm-submit` 与 `settings-confirm-cancel` |
+| `settings-stale`、`settings-reload`                                   | 配置已在别处被修改的提示条与「载入最新」                 | 没保存的输入仍在；按旧修订号保存被拒之后提示条写明保存被拒                                                                                                                           |
+| `settings-read-at`、`protection-offline-reason`、`protection-offline` | 离线只读时的读取时间与原因；从未在线读到过时的说明       | 读取时间带 `data-read-at`（ISO 时间）；三档与保存经 `aria-describedby` 读出离线原因                                                                                                  |
+
+主干保护变更的通知行带 `data-notice-kind="protection"`，写明调整人、原档与新档（含新修订号）和新档的说明。
 
 ## 验证
 

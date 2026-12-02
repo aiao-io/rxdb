@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { permissions, teamAccessScope, type Command, type Identity, type Member, type Permission } from '../model.js';
+import { roleOf } from '../roles.js';
 import { assetSchema } from '../schema.testing.js';
 import { authorize } from './access.js';
 import { applyMigrations } from './migrate.js';
@@ -177,15 +178,18 @@ beforeAll(async () => {
       schema: assetSchema
     });
   }
+  // 邀请只接受五个预设角色（ADMIN-US-245）：矩阵里不是预设的权限组合，先以只读成员加入，再由管理员用成员命令改成所需的权限
+  // （改完成员的代数是 2）
   const join = async (who: Identity, granted: string[], workspace = own) => {
     const id = randomUUID();
+    const custom = roleOf(granted as Permission[]) === 'custom';
     await op(
       admin,
       {
         type: 'invite',
         id,
         email: who.email,
-        permissions: granted,
+        permissions: custom ? ['read'] : granted,
         tokenHash: `token-hash-${id}`,
         expiresAt: Date.now() + 3600000,
         expectedVersion: 0
@@ -193,6 +197,12 @@ beforeAll(async () => {
       workspace
     );
     await op(who, { type: 'accept_invite', id, tokenHash: `token-hash-${id}` }, workspace);
+    if (custom)
+      await op(
+        admin,
+        { type: 'member', userId: who.id, permissions: granted, active: true, expectedGeneration: 1 },
+        workspace
+      );
   };
   await join(editor, ['read', 'edit']);
   await join(reviewer, ['read', 'comment', 'review']);
@@ -207,7 +217,7 @@ beforeAll(async () => {
     userId: revoked.id,
     permissions: ['read', 'edit'],
     active: false,
-    expectedGeneration: 1
+    expectedGeneration: 2
   });
   // 只有 edit、没有 read 的成员行：引擎与授权函数都不放行（can_read 为假）
   await pool.query(

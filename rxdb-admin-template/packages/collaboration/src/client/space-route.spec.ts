@@ -28,4 +28,20 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
     expect(go).toHaveBeenLastCalledWith('/entities', true);
     expect(listener).not.toHaveBeenCalled();
   });
+
+  it('登记进工作台的自定义页面（ADMIN-US-242 AC#6）：它的段不被替换成第一段，位置是自定义页面', () => {
+    const go = vi.fn();
+    const pages = [
+      { segment: 'report', menu: { key: 'space-report', label: '报表', group: 'collaboration' as const } }
+    ];
+    const bridge = new SpaceRouteBridge('/report', go, pages);
+    expect(bridge.current()).toEqual({ section: 'page', changeId: null });
+    bridge.follow('/history');
+    bridge.follow('/report');
+    expect(go).not.toHaveBeenCalled();
+    expect(bridge.current().section).toBe('page');
+    // 没有登记的段照旧回到第一段
+    new SpaceRouteBridge('/report', go).follow('/report');
+    expect(go).toHaveBeenLastCalledWith('/entities', true);
+  });
 });

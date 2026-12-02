@@ -172,7 +172,7 @@ pnpm nx run rxdb-admin-template:migration-check
 - 配置了 `ADMIN_ERROR_REPORT_URL` 时另发 HTTP 收集器（JSON POST，2 秒超时；投递失败只记一行 `ADMIN_ERROR_DELIVERY_FAILED <原因>`，不带收集器地址）。本地预演发给 `collector`（4505，`GET /events` 读回），生产换成真正的监控服务；
 - 报告只带时刻、入口、发布 ID、来源（请求或连接池）、请求的方法与路径（不含查询串、请求头与请求体）、错误名、消息、SQLSTATE、详情与堆栈，**全部先脱敏**：JWT（access token 与 API key）、`Bearer` / `Basic` 凭据、`sb_secret_` / `sb_publishable_` key、URL 里的口令、`token` / `password` / `secret` / `apikey` / `otp` 等键值、邮箱（含受邀邮箱）、32 位以上的十六进制串（令牌摘要）与 6～10 位数字（验证码）；保留 UUID 标识、SQLSTATE 与压缩产物里的堆栈行列号。SQL 文本与绑定参数从不进入报告。单测见 `monitor.spec.ts`。
 
-**演练**：`pnpm nx run rxdb-admin-template:monitor-drill`——健康检查（直连网关与经三端改写）、停连接池与停 Auth 时的 503 与恢复、以迁移所有者临时装一个让邀请插入抛出「带受邀邮箱、6 位数字与令牌形状串」异常的触发器，再以真实会话发邀请：断言 500 `internal`、收集器与函数日志各有这次报告、发布 ID 与路径正确、任何地方都不含 access token、验证码、受邀邮箱与密钥原值，最后删掉触发器。
+**演练**：`pnpm nx run rxdb-admin-template:monitor-drill`——健康检查（直连网关与经三端改写）、停连接池与停 Auth 时的 503 与恢复、以迁移所有者临时装一个让邀请写入抛出「带受邀邮箱、6 位数字与令牌形状串」异常的触发器，再以真实会话发邀请、以受邀人的会话发拒绝邀请（请求体带明文邀请令牌，ADMIN-US-245）：断言各是 500 `internal`、收集器与函数日志各有这两次报告、发布 ID 与路径正确、任何地方都不含 access token、验证码、受邀邮箱、明文邀请令牌与它的摘要和密钥原值，最后删掉触发器。
 
 其余要监控的（生产）：Realtime 的 `realtime.send` WARNING（它不抛错，客户端靠修订号跳号补齐）、`realtime.messages` 的分区清理、Supavisor 的排队与连接数、Edge Function 的 546 / 503 比例与 CPU 时间、PostgREST 的 5xx。
 

@@ -147,10 +147,12 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
 
   it('工作台路由清单里的每一段（含页面尚未交付的段）都应答（ADMIN-US-237：清单增段时 Service Worker 跟上）', async () => {
     for (const segment of new Set(spaceRoutes.map(route => route.path.split('/')[0]))) {
-      const { handlers } = loadWorker();
+      const { handlers, fetcher } = loadWorker();
+      fetcher.mockResolvedValue(new Response('<html>online</html>'));
       const { event, answer } = request(`${origin}/${segment}`, { mode: 'navigate' });
       handlers.get('fetch')!(event);
       expect(answer(), segment).toBeDefined();
+      expect(await (await answer())!.text(), segment).toBe('<html>online</html>');
     }
   });
 

@@ -11,7 +11,8 @@ import { MemoryWorkspace } from './memory.testing.js';
 
 /**
  * 协作提交协议切换为平台 working-tree 交换格式（ADMIN-US-221 第一部分）：共享分支从 baseline 根起步，
- * 任务提交是普通提交，合并提交有两个父，服务端存的、下发的都是同一份交换记录，并且都过得了平台导入的批次规则。
+ * 任务提交是普通提交，合并是单父的压缩合并版本（ADMIN-US-275），服务端存的、下发的都是同一份交换记录，
+ * 并且都过得了平台导入的批次规则。
  */
 const admin: Identity = { id: 'admin', email: 'admin@example.test', verified: true };
 const other: Identity = { id: 'other', email: 'other@example.test', verified: true };
@@ -183,17 +184,18 @@ describe('任务提交：平台交换记录，首个新提交的第一父是任�
   });
 });
 
-describe('合并提交：两个父，单元相对第一父（共享头），平台函数算指纹', () => {
-  it('第一次合并以根为第一父、任务头为第二父；与任务提交一起过得了平台导入的批次规则', async () => {
+describe('合并版本：压缩合并写单父的 normal 版本，单元相对主干头，平台函数算指纹（ADMIN-US-275）', () => {
+  it('第一次合并唯一的父是根，不以任务头为父；单独一个版本就过得了平台导入的批次规则', async () => {
     const space = await create();
     const { base, commit, merge } = await mergedTask(space, 't', category('电脑'));
     const record = space.store.record(merge)!;
     expect(record).toMatchObject({
-      kind: 'merge',
-      parentIds: [base, commit.commitId],
+      kind: 'normal',
+      parentIds: [base],
       authorId: admin.id,
       message: 'Merge t'
     });
+    expect(record.parentIds).not.toContain(commit.commitId);
     expect(record.contentFingerprint).toBe(computeCommitExchangeRecordFingerprint(record));
     // 单元相对第一父：根是空记录，所以这次合并就是新增这条分类；整次合并是一笔原子写
     expect(record.units).toEqual([
@@ -210,19 +212,19 @@ describe('合并提交：两个父，单元相对第一父（共享头），平�
       }
     ]);
     const root = space.store.record(base)!;
-    expect(checkCommitExchangeBatch(asRecords([root, commit, record]))).toBeUndefined();
+    expect(checkCommitExchangeBatch(asRecords([root, record]))).toBeUndefined();
     expect(space.state.head).toBe(merge);
   });
-  it('后续合并以上一个共享头为第一父；单元是合并结果相对它的增量', async () => {
+  it('后续合并唯一的父是上一个主干头；单元是合并结果相对它的增量', async () => {
     const space = await create();
     const first = await mergedTask(space, 't', category('电脑'));
     const second = await mergedTask(space, 'u', category('笔记本'));
     const record = space.store.record(second.merge)!;
-    expect(record.parentIds).toEqual([first.merge, second.commit.commitId]);
+    expect(record.parentIds).toEqual([first.merge]);
     expect(record.units.map(({ operation, patch, inversePatch }) => ({ operation, patch, inversePatch }))).toEqual([
       { operation: 'update', patch: { name: '笔记本' }, inversePatch: { name: '电脑' } }
     ]);
-    expect(checkCommitExchangeBatch(asRecords([second.commit, record]))).toBeUndefined();
+    expect(checkCommitExchangeBatch(asRecords([record]))).toBeUndefined();
   });
 });
 

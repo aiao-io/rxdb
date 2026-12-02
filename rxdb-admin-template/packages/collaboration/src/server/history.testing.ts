@@ -260,13 +260,22 @@ export async function replayHistory(seed: number, driver: HistoryDriver, rounds 
     }
     if (candidate.checks.length) stats.checks++;
     if (candidate.conflicts.length || candidate.checks.length) return;
-    const merged = await driver.run({
+    const merge = {
       type: 'merge',
       prId: task.pr,
       candidateId: candidate.id,
       expectedSource: candidate.source,
       expectedTarget: candidate.target
-    });
+    };
+    // 合并预览没有改动（分支上的修改已全部在主干上）：压缩合并没有可写的单元，合并被拒，主干不变；关闭这条变更请求（ADMIN-US-275）
+    if (canonical(candidate.records) === canonical(shared)) {
+      await expect(driver.run(merge)).rejects.toMatchObject({ code: 'empty' });
+      const revision = (await driver.summary()).prs.find(pr => pr.id === task.pr)!.revision;
+      await driver.run({ type: 'pr_state', prId: task.pr, status: 'closed', expectedRevision: revision });
+      tasks.splice(tasks.indexOf(task), 1);
+      return;
+    }
+    const merged = await driver.run(merge);
     head = String(merged['head']);
     mergeHeads.unshift(head);
     shared = structuredClone(candidate.records);

@@ -1,4 +1,5 @@
 import { createBootstrapScript, createMemoryStorage } from '@aiao/rxdb-admin';
+import { validateSpaceAccess } from '@rxdb-admin-template/collaboration/auth';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -6,6 +7,7 @@ import { createServer } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import { appHtmlPlugin } from '../../app-html-plugin';
 import { appConfig, type AppConfig } from './app-config';
+import { SPACE_ACCESS, WORKBENCH_ACCESS_TARGETS } from './entities/workbench-entities';
 import { createWorkbenchDatabase } from './rxdb/setup_rxdb';
 import { createWorkbenchShell } from './shell/workbench-shell';
 
@@ -79,5 +81,27 @@ describe('应用配置接线', () => {
     } finally {
       await server.close();
     }
+  });
+});
+
+describe('所需权限的声明（ADMIN-US-242 AC#6，三端同一组正负例）', () => {
+  it('默认模板不声明任何项；合法的声明（工作台实体或登记的页面、六项之内的权限）原样通过', () => {
+    expect(appConfig.spaceAccess).toBeUndefined();
+    expect(SPACE_ACCESS).toEqual({});
+    expect(validateSpaceAccess({ 'assets/AssetCategory': { requires: ['merge'] } }, WORKBENCH_ACCESS_TARGETS)).toEqual({
+      'assets/AssetCategory': { requires: ['merge'] }
+    });
+  });
+
+  it('指向不存在的实体（含只在本机数据里的实体）、权限名不在六项之内、形状不对时启动即报错并指出是哪一项', () => {
+    expect(() =>
+      validateSpaceAccess({ 'planning/Project': { requires: ['merge'] } }, WORKBENCH_ACCESS_TARGETS)
+    ).toThrow('spaceAccess["planning/Project"]: no workbench entity or registered page with this key');
+    expect(() =>
+      validateSpaceAccess({ 'assets/AssetCategory': { requires: ['publish'] } }, WORKBENCH_ACCESS_TARGETS)
+    ).toThrow('spaceAccess["assets/AssetCategory"].requires: "publish" is not a permission');
+    expect(() => validateSpaceAccess({ 'assets/AssetCategory': ['merge'] }, WORKBENCH_ACCESS_TARGETS)).toThrow(
+      'spaceAccess["assets/AssetCategory"]: must be an object'
+    );
   });
 });

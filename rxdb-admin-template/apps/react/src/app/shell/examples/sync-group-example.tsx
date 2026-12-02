@@ -23,7 +23,7 @@ const faces = {
 } as const satisfies Record<SyncAction, unknown>;
 
 /**
- * 顶栏同步组的 React 替换示例：状态标识、唯一的同步按钮与只有「检查更新」的下拉，以及每轮的结果提示。
+ * 顶栏同步组的 React 替换示例：唯一的同步按钮与只有「检查更新」的下拉，以及每轮的结果提示（状态标识在底部状态栏）。
  *
  * @returns 同步组容器与结果提示
  */
@@ -59,10 +59,6 @@ export function SyncGroupExample() {
     setMenuOpen(false);
     toggleRef.current?.focus();
   };
-  const status =
-    sync.running ? '同步中'
-    : sync.online ? '在线'
-    : '离线';
   const result = sync.lastResult && !sync.running && sync.lastResult.round > dismissedRound ? sync.lastResult : null;
   const reasonId = `${id}-reason`;
 
@@ -81,9 +77,6 @@ export function SyncGroupExample() {
           }
         }}
       >
-        <span data-testid='sync-status' role='status' className='badge badge-ghost badge-sm whitespace-nowrap'>
-          {label(status)}
-        </span>
         <button
           type='button'
           data-testid='sync-action'

@@ -24,15 +24,20 @@ import {
 } from '@lucide/angular';
 import {
   deliveredSpaceRoutes,
+  filterSpaceMenu,
   localDataPath,
+  spaceEntityMenuPrefix,
   spaceMenuGroupLabels,
+  spaceRoutes,
   workbenchPath,
+  type SpaceGrants,
   type SpaceMenuGroup
 } from '@rxdb-admin-template/collaboration/auth';
 import { entityDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries, type WorkbenchEntityEntry } from '../entities/entity-registry';
-import { COLLABORATION_ENTITIES } from '../entities/workbench-entities';
+import { COLLABORATION_ENTITIES, SPACE_ACCESS } from '../entities/workbench-entities';
 import { domainZhMessages } from '../i18n/domain-messages';
+import { SPACE_PAGES } from '../space-pages';
 
 /** 实体图标（按实体名映射，未知实体用通用盒子图标）。 */
 const ENTITY_ICONS: Record<string, AdminIcon> = {
@@ -118,6 +123,22 @@ export function entryOfMenuId(entries: readonly WorkbenchEntityEntry[], id: stri
   return entries.find(entry => `${entry.namespace}/${entry.name}` === key);
 }
 
+/** 工作台「数据」组实体菜单项 id 的前缀（ADMIN-US-238）：协作包的同一个常量（所需权限声明按它找到实体）。 */
+export const SPACE_ENTITY_MENU_PREFIX = spaceEntityMenuPrefix;
+
+/** 「我的修改」入口的菜单项 id：路由清单里的菜单键。 */
+const MY_CHANGES_MENU_ID = spaceRoutes.find(route => route.section === 'my-changes')?.menu?.key;
+
+/**
+ * 工作台菜单项上挂哪个未推送条数（ADMIN-US-231）：「我的修改」入口挂 ↑N，「数据」组的实体挂该实体的未推送数，其余不挂。
+ * @param id - 菜单项 id。
+ * @returns 徽标的目标（实体为 `命名空间/实体名`，「我的修改」入口不带实体）；不挂时为 `undefined`。
+ */
+export function pushableBadgeOf(id: string): { readonly entity?: string } | undefined {
+  if (id === MY_CHANGES_MENU_ID) return {};
+  return id.startsWith(SPACE_ENTITY_MENU_PREFIX) ? { entity: id.slice(SPACE_ENTITY_MENU_PREFIX.length) } : undefined;
+}
+
 /** 工作台菜单项的图标：按路由清单里的图标名映射。 */
 const SPACE_ICONS: Record<string, AdminIcon> = {
   'layout-dashboard': LayoutDashboard,
@@ -135,18 +156,19 @@ const SPACE_ICONS: Record<string, AdminIcon> = {
 
 /**
  * 工作台的侧栏（ADMIN-US-237，D-25 改写）：「数据」组是工作台库里的实体（ADMIN-US-238），其后按协作包的路由清单生成——
- * 只收录页面已交付的段，顶层的项（我的修改）直接列出，其余按「协作」「设置」分组，菜单项的标识与顺序和清单相同；需要权限的项
- * （设置组）只对持有它的成员出现，组里没有可见的项时整组不出现。
- * @param permissions - 我在工作台持有的权限（位置信号里的授权快照）。
+ * 只收录页面已交付的段，顶层的项（我的修改）直接列出，其余按「协作」「设置」分组，菜单项的标识与顺序和清单相同；登记进工作台的
+ * 自定义页面（`space-pages.ts`）接在各自的分组末尾。交给外壳之前经协作包的同一个过滤函数按功能权限表与所需权限的声明去掉无权的项，
+ * 空分组一并去掉（ADMIN-US-242）：没有 manage 的成员「设置」组整组不出现，命令面板读的是同一份菜单。
+ * @param grants - 我在工作台的授权（位置信号里的授权快照，`locationGrants()`）。
  * @param translate - 当前应用的翻译函数（协作词条以 `collaboration.` 为前缀）。
  * @returns 菜单树。
  */
-export function buildSpaceMenu(permissions: readonly string[], translate?: I18n['t']): MenuNode<AdminIcon>[] {
+export function buildSpaceMenu(grants: SpaceGrants, translate?: I18n['t']): MenuNode<AdminIcon>[] {
   const label = (text: string): string => translate?.(`collaboration.${text}`) ?? text;
   const domain = (key: keyof typeof domainZhMessages): string => translate?.(key) ?? domainZhMessages[key];
-  const items = (group: SpaceMenuGroup): MenuNode<AdminIcon>[] =>
-    deliveredSpaceRoutes.flatMap(route =>
-      route.menu?.group === group && (!route.permission || permissions.includes(route.permission)) ?
+  const items = (group: SpaceMenuGroup): MenuNode<AdminIcon>[] => [
+    ...deliveredSpaceRoutes.flatMap(route =>
+      route.menu?.group === group ?
         [
           {
             id: route.menu.key,
@@ -157,21 +179,30 @@ export function buildSpaceMenu(permissions: readonly string[], translate?: I18n[
           }
         ]
       : []
-    );
+    ),
+    // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）接在分组末尾；菜单标识就是所需权限声明的键
+    ...SPACE_PAGES.filter(page => page.menu.group === group).map(page => ({
+      id: page.menu.key,
+      label: translate?.(page.menu.label) ?? page.menu.label,
+      icon: LayoutDashboard,
+      route: workbenchPath(page.segment),
+      testId: page.menu.key
+    }))
+  ];
   const groups = (['collaboration', 'settings'] as const).flatMap((group): MenuNode<AdminIcon>[] => {
     const children = items(group);
     return children.length ?
         [{ id: `space-${group}`, label: label(spaceMenuGroupLabels[group]), expanded: true, children }]
       : [];
   });
-  return [
+  const menu: MenuNode<AdminIcon>[] = [
     // 「数据」组（ADMIN-US-238）：工作台库里注册的实体，各一个工作台的实体页地址；不带记录数徽标（徽标数的是本机库）
     {
       id: 'space-data',
       label: domain('nav.data'),
       expanded: true,
       children: visibleEntityEntries(COLLABORATION_ENTITIES).map(entry => ({
-        id: `space-entity:${entry.namespace}/${entry.name}`,
+        id: `${SPACE_ENTITY_MENU_PREFIX}${entry.namespace}/${entry.name}`,
         label: entityDisplayName(entry, translate),
         icon: ENTITY_ICONS[entry.name] ?? Boxes,
         route: workbenchPath(`entities/${entry.namespace}/${entry.name}`),
@@ -181,4 +212,6 @@ export function buildSpaceMenu(permissions: readonly string[], translate?: I18n[
     ...items('top'),
     ...groups
   ];
+  // 交给外壳之前按功能权限表与所需权限的声明过滤（ADMIN-US-242）：三端同一个函数，空分组一并去掉
+  return filterSpaceMenu(menu, grants, SPACE_ACCESS);
 }

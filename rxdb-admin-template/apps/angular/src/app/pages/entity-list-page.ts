@@ -6,12 +6,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   isLocalDataPath,
+  locationGrants,
   recordFilterParam,
   recordListOf,
   recordListParam,
   reportSpaceUnsaved,
   roleLabel,
-  shellLocation
+  shellLocation,
+  spaceFeatureState
 } from '@rxdb-admin-template/collaboration/auth';
 import { findWorkbenchEntity } from '../entities/entity-registry';
 import { AssetCategoryCreateComponent } from './asset-category-create';
@@ -131,10 +133,14 @@ export default class EntityListPage {
     return !isLocalDataPath(this.router.url.split(/[?#]/, 1)[0]);
   });
   /** 授权已知（有角色）且没有编辑权时的角色：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。 */
+  /**
+   * 「写数据」行判为缺权限时的角色（ADMIN-US-242：查功能权限表）：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。
+   */
   readonly readonly = computed(() => {
     const here = this.here();
-    if (!this.inSpace() || here.kind !== 'space' || !here.role) return null;
-    return here.permissions.includes('edit') ? null : here.role;
+    if (!this.inSpace() || here.kind !== 'space') return null;
+    const write = spaceFeatureState('write', locationGrants(here));
+    return write.state !== 'available' && write.reason === 'missing-permission' ? here.role : null;
   });
   constructor() {
     const destroy = inject(DestroyRef);

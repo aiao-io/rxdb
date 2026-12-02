@@ -17,8 +17,8 @@ import {
   type CommitExchangeRecord
 } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { uuidv7 } from '../commit.js';
-import type { Commit, Permission, Records } from '../model.js';
-import type { TeamDatabase, TeamScope, TeamWorkingTree, TreeStatus } from './team-database.js';
+import { CollaborationError, type Commit, type Permission, type Records, type Value } from '../model.js';
+import type { RecordChange, TeamDatabase, TeamScope, TeamWorkingTree, TreeStatus } from './team-database.js';
 
 /** 内存里的键值存储（`localStorage` 的替身），另交出全部键供断言。 */
 export function memoryStorage() {
@@ -70,6 +70,8 @@ export class MemoryTeamDatabase implements TeamDatabase {
   readonly branches = new Map<string, StubBranch>();
   /** 按记录写入的批次（匿名导入）。 */
   readonly writes: { records: Records; order: readonly string[] }[] = [];
+  /** 按变更写入的批次（带到新分支）。 */
+  readonly changes: { changes: readonly RecordChange[]; order: readonly string[] }[] = [];
   /** 依次发生的分支与提交动作，供断言顺序。 */
   readonly log: string[] = [];
   active = 'main';
@@ -159,6 +161,34 @@ export class MemoryTeamDatabase implements TeamDatabase {
   async writeRecords(records: Records, order: readonly string[]) {
     this.writes.push({ records: structuredClone(records), order: [...order] });
     for (const id of Object.keys(records)) this.edit(id);
+  }
+  /** 当前分支上这些记录此刻的取值：桩不建模业务表，记录由根到头的提交单元与工作树条目依次推出。 */
+  async readRecords(entity: string, ids: readonly string[], fields: readonly string[]): Promise<Records> {
+    const rows = this.rows();
+    const found: Records = {};
+    for (const id of ids) {
+      const row = rows.get(id);
+      if (row?.entity === entity)
+        found[id] = {
+          entity,
+          fields: Object.fromEntries(fields.map(field => [field, (row.fields[field] ?? null) as Value]))
+        };
+    }
+    return found;
+  }
+  /** 像真实库一样整批写进工作树（新增、按字段修改、删除各记一条未提交单元）并通知本地写入；实体或记录对不上时一条都不写。 */
+  async writeChanges(changes: readonly RecordChange[], order: readonly string[]) {
+    if (!changes.every(change => order.includes(change.entity)))
+      throw new CollaborationError('invalid', '实体不受支持');
+    const rows = this.rows();
+    if (changes.some(change => change.operation !== 'insert' && !rows.has(change.id)))
+      throw new CollaborationError('missing', '记录不存在');
+    if (!changes.length) return;
+    this.changes.push({ changes: structuredClone(changes), order: [...order] });
+    const branch = this.branch();
+    for (const change of changes) branch.entries.push(unitOf(change, rows.get(change.id)?.fields));
+    branch.workingTreeRevision++;
+    this.listeners.forEach(listener => listener());
   }
   onWrite(listener: () => void) {
     this.listeners.add(listener);
@@ -322,6 +352,14 @@ export class MemoryTeamDatabase implements TeamDatabase {
     this.log.push(`branch:${branchId}@${commitId}`);
     return { ok: true as const };
   }
+  /** 当前分支上的全部记录：沿第一父链从根到头套用提交里的单元，再套用工作树条目。 */
+  private rows(): Map<string, StubRow> {
+    const rows = new Map<string, StubRow>();
+    const chain = this.firstParents(this.branch().head).reverse();
+    for (const unit of [...chain.flatMap(id => this.commits.get(id)!.units), ...this.branch().entries])
+      applyUnit(rows, unit);
+    return rows;
+  }
   /** 从 `head` 沿第一父链到根的提交 ID（含 `head`）。 */
   private firstParents(head: string): string[] {
     return firstParentsIn(this.commits, head);
@@ -340,6 +378,36 @@ export class MemoryTeamDatabase implements TeamDatabase {
   }
 }
 
+/** 桩里推出的一条记录：实体与字段（单元里的取值原样）。 */
+interface StubRow {
+  entity: string;
+  fields: Record<string, unknown>;
+}
+/** 把一个单元套到记录上：新增整行、修改合并字段、删除去掉这条。 */
+function applyUnit(rows: Map<string, StubRow>, unit: CommitChangeUnitContent): void {
+  const before = rows.get(unit.entityId);
+  if (unit.operation === 'delete') rows.delete(unit.entityId);
+  else rows.set(unit.entityId, { entity: unit.entity, fields: { ...before?.fields, ...unit.patch } });
+}
+/** 按变更写入的一项记成未提交单元：修改与删除的逆向补丁取这条记录写入之前的取值。 */
+function unitOf(change: RecordChange, before: Record<string, unknown> | undefined): CommitChangeUnitContent {
+  const fields = change.operation === 'delete' ? null : { ...change.fields };
+  const inverse =
+    change.operation === 'insert' ? null
+    : change.operation === 'delete' ? { ...before }
+    : Object.fromEntries(Object.keys(change.fields).map(field => [field, before?.[field] ?? null]));
+  return {
+    unitId: uuidv7(),
+    transactionId: null,
+    namespace: 'test',
+    entity: change.entity,
+    entityId: change.id,
+    operation: change.operation,
+    patch: fields,
+    inversePatch: inverse,
+    origin: 'local'
+  };
+}
 /** 记录补上平台算的内容指纹。 */
 function sealed(record: Omit<CommitExchangeRecord, 'contentFingerprint'>): CommitExchangeRecord {
   return { ...record, contentFingerprint: computeCommitExchangeRecordFingerprint(record) };

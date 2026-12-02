@@ -294,23 +294,26 @@ describe('ADMIN-US-226 V1（Vue）：实体列表在路由子树里换绑到空�
           expect(element).not.toBeNull();
           return element!;
         });
-        const select = await until(() => {
-          const element = group(pane, '分类').querySelector('select')!;
-          expect([...element.options].map(option => option.textContent?.trim())).toContain(`${place}-分类`);
-          return element;
-        });
-        expect(
-          [...select.options].map(option => option.textContent?.trim()).filter(text => text?.endsWith('-分类'))
-        ).toEqual([`${place}-分类`]);
         const name = `${place}-新增-${round}`;
         const input = group(pane, '名称').querySelector('input')!;
         input.value = name;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
         input.dispatchEvent(new Event('blur'));
-        const option = [...select.options].find(item => item.textContent?.trim() === `${place}-分类`)!;
-        select.value = option.value;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
+        // 关联选择器是下拉（`[role=combobox]`），候选在它 aria-controls 指向的列表里
+        const trigger = group(pane, '分类').querySelector<HTMLElement>('[role=combobox]')!;
+        trigger.click();
+        await nextTick();
+        const options = await until(() => {
+          const list = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+          const items = [...(list?.querySelectorAll<HTMLElement>('[role=option]') ?? [])];
+          expect(items.map(item => item.textContent?.trim())).toContain(`${place}-分类`);
+          return items;
+        });
+        expect(options.map(item => item.textContent?.trim()).filter(text => text?.endsWith('-分类'))).toEqual([
+          `${place}-分类`
+        ]);
+        options.find(item => item.textContent?.trim() === `${place}-分类`)!.click();
         await nextTick();
         buttonIn(pane, '保存', true)!.click();
         await until(() => expect(document.querySelector('.rxdb-dialog-pane')).toBeNull());

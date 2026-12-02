@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { receiptRetentionMs } from '../model.js';
-import { autoRetryWindowMs, contextKey, retryWindowPassed, TaskLedger, type TaskEntry } from './task-ledger.js';
+import type { PendingRequest } from './pending-requests.js';
+import {
+  autoRetryWindowMs,
+  contextKey,
+  pendingPrefix,
+  retryWindowPassed,
+  TaskLedger,
+  type TaskEntry
+} from './task-ledger.js';
 import { memoryStorage } from './team.testing.js';
 
 const context = (taskId: string, userId = 'alice', teamId = 'team') => ({ userId, teamId, appId: 'app', taskId });
@@ -142,5 +150,57 @@ describe('自动重试期限：比服务端回执保留期早一天', () => {
     expect(retryWindowPassed(now - autoRetryWindowMs, now)).toBe(true);
     expect(retryWindowPassed(undefined, now)).toBe(true);
     expect(retryWindowPassed(Number.NaN, now)).toBe(true);
+  });
+});
+
+describe('待确认请求按 用户 × 工作台、按幂等键各自成键（ADMIN-US-232）', () => {
+  const scope = { userId: 'alice', teamId: 'team', appId: 'app' };
+  const request = (operationId: string, createdAt: number): PendingRequest => ({
+    operationId,
+    type: 'upload',
+    branchId: 'branch-a',
+    branchName: '甲',
+    createdAt,
+    command: null,
+    range: { expectedHead: 'h0', head: 'h1' },
+    code: 'unavailable',
+    missing: false
+  });
+
+  it('按首次发出时间列出；关掉重开（新建实例读同一份存储）仍在；别的工作台与别的用户看不到', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    ledger.writePending(scope, request('b', 20));
+    ledger.writePending(scope, request('a', 10));
+    expect(new TaskLedger(storage).pendingRequests(scope).map(item => item.operationId)).toEqual(['a', 'b']);
+    expect(ledger.pendingRequests({ ...scope, teamId: 'other' })).toEqual([]);
+    expect(ledger.pendingRequests({ ...scope, userId: 'bob' })).toEqual([]);
+    expect(ledger.pendingRequest(scope, 'a')).toMatchObject({ createdAt: 10 });
+    expect(ledger.list('alice')).toEqual([]);
+  });
+
+  it('同一个幂等键再写即改写；清掉一条不碰别的；两个实例交错写不互相覆盖', () => {
+    const storage = memoryStorage();
+    const first = new TaskLedger(storage);
+    const second = new TaskLedger(storage);
+    first.writePending(scope, request('a', 10));
+    second.writePending(scope, request('b', 20));
+    first.writePending(scope, { ...request('a', 10), missing: true });
+    second.removePending(scope, 'b');
+    expect(first.pendingRequests(scope)).toEqual([{ ...request('a', 10), missing: true }]);
+  });
+
+  it('损坏的记录（不是 JSON、缺字段、首次发出时间无效）按没有处理并清掉', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    ledger.writePending(scope, request('ok', 1));
+    const prefix = pendingPrefix(scope);
+    storage.setItem(`${prefix}broken`, '{not json');
+    storage.setItem(`${prefix}partial`, JSON.stringify({ operationId: 'partial', type: 'upload' }));
+    storage.setItem(`${prefix}nan`, JSON.stringify({ ...request('nan', 1), createdAt: 'yesterday' }));
+    expect(ledger.pendingRequests(scope).map(item => item.operationId)).toEqual(['ok']);
+    expect(storage.getItem(`${prefix}broken`)).toBeNull();
+    expect(storage.getItem(`${prefix}partial`)).toBeNull();
+    expect(ledger.pendingRequest(scope, 'nan')).toBeUndefined();
   });
 });

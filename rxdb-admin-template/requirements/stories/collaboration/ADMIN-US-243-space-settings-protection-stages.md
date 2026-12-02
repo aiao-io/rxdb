@@ -159,6 +159,10 @@ capabilities: []
 - 不依赖平台新能力，没有需要在 ADMIN-US-226 验证的假设。
 - `client/admin-view.spec.ts` 的「审批策略：阶段的审核人从成员里勾选…」迁到「主干保护」页的用例。`packages/collaboration/e2e/collaboration.spec.ts` 的「两阶段审批、在线成员和越权合并拒绝」里配置阶段的步骤改走「主干保护」页，断言不变。
 
+**AC#9「乙页面上的档位与说明显示新档」（2026-12-02 产品负责人拍板）**
+
+- 主干保护页只对管理员开放，编辑者看不到它。新档在两处对所有成员呈现：主干保护变更的通知行带新档徽标与一句说明；变更请求页（送审与合并区域）常驻显示当前档位与一句说明，随策略修订不刷新即更新。
+
 ## 实现文件
 
 - `rxdb-admin-template/packages/collaboration/src/protection.ts`（新增）—— `protectionOf()` 与 `stagesFor()`，客户端与服务端共用

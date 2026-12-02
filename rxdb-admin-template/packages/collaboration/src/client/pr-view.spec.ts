@@ -1,7 +1,8 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Audit, Candidate, CommitContent, PullRequestDetail, Records, Thread } from '../model.js';
+import type { Audit, Candidate, CommitContent, Permission, PullRequestDetail, Records, Thread } from '../model.js';
 import { assetSchema } from '../schema.testing.js';
+import { spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
 import { PullRequestView } from './pr-view.js';
@@ -66,7 +67,20 @@ const event: Audit = { id: 'event', actorId: 'u1', action: 'reply', operationId:
  * 起点、来源、目标对同一字段各改一次，预览里恰有一个字段冲突 c/name。
  * 内容由 `store` 提供：没放进去的就是「尚未加载」，控制器的同步读取此时返回 undefined。
  */
-function setup(options: { candidate?: boolean; base?: string | null; target?: string | null } = {}) {
+function setup(
+  options: {
+    candidate?: boolean;
+    base?: string | null;
+    target?: string | null;
+    /** 我在工作台的授权快照里的权限（ADMIN-US-242：入口经功能权限表读它，不读成员列表） */
+    permissions?: Permission[];
+    /** 变更请求的作者；缺省是我 */
+    author?: string;
+    /** 审批阶段；缺省没有阶段 */
+    stages?: { id: string; name: string; minimum: number; reviewers: string[]; after: string[] }[];
+  } = {}
+) {
+  const grants = { status: 'known' as const, permissions: options.permissions ?? ['read', 'edit', 'merge', 'comment'] };
   // null 表示空分支：共享分支根
   const base = options.base === undefined ? 'base' : (options.base ?? 'root');
   const target = options.target === undefined ? 'target' : (options.target ?? 'root');
@@ -97,6 +111,8 @@ function setup(options: { candidate?: boolean; base?: string | null; target?: st
     user: { id: 'u1', email: 'u1@example.test', verified: true },
     draft: null,
     run,
+    grants: () => grants,
+    feature: (key: SpaceFeatureKey) => spaceFeatureState(key, grants),
     commitContent: (id: string) => {
       requested.push(`commit:${id}`);
       return store.commits[id];
@@ -127,7 +143,7 @@ function setup(options: { candidate?: boolean; base?: string | null; target?: st
     snapshot: {
       head: target,
       root: 'root',
-      policy: { version: 1, stages: [] },
+      policy: { version: 1, stages: options.stages ?? [] },
       schemaVersion: 1,
       members: [
         { id: 'u1', email: 'u1@example.test', permissions: ['read', 'edit', 'merge', 'comment'], generation: 1 }
@@ -137,7 +153,7 @@ function setup(options: { candidate?: boolean; base?: string | null; target?: st
         {
           id: 'pr',
           taskId: 't',
-          authorId: 'u1',
+          authorId: options.author ?? 'u1',
           title: 'Rename',
           description: '',
           target: 'shared',
@@ -564,5 +580,118 @@ describe('PR 列表、创建与审核区', () => {
     expect(comment.textContent).toContain('u1@example.test');
     expect(comment.textContent).toContain('Check the name');
     expect(comment.querySelector('details input[aria-label="编辑我的评论"]')).not.toBeNull();
+  });
+});
+
+describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1、AC#2）', () => {
+  /** 一个标识的入口个数。 */
+  const count = (root: Element, testid: string) => root.querySelectorAll(`[data-testid="${testid}"]`).length;
+  /** 打开审核区与讨论各画一遍。 */
+  function draw(options: Parameters<typeof setup>[0]) {
+    const value = setup({ candidate: true, ...options });
+    value.loadAll();
+    const review = value.draw();
+    value.view.tab = 'discussion';
+    return { review, discussion: value.draw() };
+  }
+
+  it('只读成员：没有评论、批准、退回修改、合并到主干与管理变更请求的入口', () => {
+    const { review, discussion } = draw({ permissions: ['read'], author: 'u2' });
+    for (const testid of [
+      'pr-approve',
+      'pr-request-changes',
+      'pr-merge',
+      'pr-dismiss',
+      'pr-state-action',
+      'pr-preview'
+    ])
+      expect(count(review, testid), testid).toBe(0);
+    for (const testid of ['pr-comment', 'pr-reply', 'pr-resolve-thread', 'pr-comment-required'])
+      expect(count(discussion, testid), testid).toBe(0);
+  });
+
+  it('审核者：有评论、批准与退回修改，可以标为必须处理；没有合并到主干', () => {
+    const { review, discussion } = draw({ permissions: ['read', 'comment', 'review'], author: 'u2' });
+    expect(count(review, 'pr-approve')).toBe(1);
+    expect(count(review, 'pr-request-changes')).toBe(1);
+    expect(count(review, 'pr-merge')).toBe(0);
+    expect(count(discussion, 'pr-comment')).toBe(1);
+    expect(count(discussion, 'pr-comment-required')).toBe(1);
+    // 不是讨论的发起者，但有审核权：可以处理讨论
+    expect(count(discussion, 'pr-resolve-thread')).toBe(1);
+  });
+
+  it('编辑者：有评论、能回复；不是讨论的发起者时不能处理讨论，也不能标为必须处理；没有批准与合并到主干', () => {
+    const { review, discussion } = draw({ permissions: ['read', 'edit', 'comment'], author: 'u2' });
+    expect(count(review, 'pr-approve')).toBe(0);
+    expect(count(review, 'pr-merge')).toBe(0);
+    // 不是作者、也没有合并权：不能管理别人的变更请求
+    expect(count(review, 'pr-state-action')).toBe(0);
+    expect(count(discussion, 'pr-reply')).toBe(1);
+    expect(count(discussion, 'pr-comment-required')).toBe(0);
+    // 示例讨论由 u1（我）发起：发起者只要有评论权就能处理
+    expect(count(discussion, 'pr-resolve-thread')).toBe(1);
+  });
+
+  it('讨论由别人发起时：只有评论权的成员不能处理它，有审核权或合并权的可以', () => {
+    const others = (permissions: Permission[]) => {
+      const value = setup({ candidate: true, permissions, author: 'u2' });
+      value.loadAll();
+      value.store.detail = {
+        ...value.store.detail!,
+        threads: [
+          {
+            ...value.store.detail!.threads[0],
+            comments: [{ ...value.store.detail!.threads[0].comments[0], authorId: 'u2' }]
+          }
+        ]
+      };
+      value.view.tab = 'discussion';
+      return value.draw();
+    };
+    expect(count(others(['read', 'edit', 'comment']), 'pr-resolve-thread')).toBe(0);
+    expect(count(others(['read', 'comment', 'review']), 'pr-resolve-thread')).toBe(1);
+    expect(count(others(['read', 'comment', 'merge']), 'pr-resolve-thread')).toBe(1);
+  });
+
+  it('合并者在自己发起的变更请求上：没有批准与退回修改，写明不能审核自己的变更请求；合并到主干照常', () => {
+    const { review } = draw({ permissions: ['read', 'edit', 'comment', 'review', 'merge'] });
+    expect(count(review, 'pr-approve')).toBe(0);
+    expect(count(review, 'pr-request-changes')).toBe(0);
+    const note = review.querySelector<HTMLElement>('[data-testid="pr-review-ineligible"]');
+    expect(note?.dataset['reason']).toBe('author');
+    expect(note?.textContent).toBe('不能审核自己的变更请求');
+    expect(count(review, 'pr-merge')).toBe(1);
+  });
+
+  it('有审核权但不在任何审批阶段的审核人名单里：不出现批准与退回修改，写明原因', () => {
+    const stages = [{ id: 'legal', name: '法务', minimum: 1, reviewers: ['u9'], after: [] }];
+    const { review } = draw({ permissions: ['read', 'comment', 'review'], author: 'u2', stages });
+    expect(count(review, 'pr-approve')).toBe(0);
+    const note = review.querySelector<HTMLElement>('[data-testid="pr-review-ineligible"]');
+    expect(note?.dataset['reason']).toBe('not-assigned');
+    expect(note?.textContent).toBe('你不在任何审批阶段的审核人名单里');
+  });
+
+  it('自定义成员（查看、评论、合并权）：有评论与合并到主干，没有批准；有合并权可以管理别人的变更请求', () => {
+    const { review, discussion } = draw({ permissions: ['read', 'comment', 'merge'], author: 'u2' });
+    expect(count(review, 'pr-merge')).toBe(1);
+    expect(count(review, 'pr-approve')).toBe(0);
+    expect(count(review, 'pr-state-action')).toBeGreaterThan(0);
+    expect(count(discussion, 'pr-comment')).toBe(1);
+  });
+
+  it('撤销阻塞意见要管理员（管理与审核权）', () => {
+    const blocked = (permissions: Permission[]) => {
+      const value = setup({ candidate: true, permissions, author: 'u2' });
+      value.loadAll();
+      value.store.detail = {
+        ...value.store.detail!,
+        governance: { prId: 'pr', blockers: [{ reviewerId: 'r1', reason: '再看看' }], stages: [] }
+      } as unknown as PullRequestDetail;
+      return value.draw();
+    };
+    expect(count(blocked(['read', 'edit', 'comment', 'review', 'merge', 'manage']), 'pr-dismiss')).toBe(1);
+    expect(count(blocked(['read', 'edit', 'comment', 'review', 'merge']), 'pr-dismiss')).toBe(0);
   });
 });

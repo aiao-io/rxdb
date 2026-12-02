@@ -154,7 +154,8 @@ describe('content fingerprint verification', () => {
     const head = String(merged['head']);
     const stored = workspace.store.record(head)!;
     expect(stored.contentFingerprint).toBe(computeCommitExchangeRecordFingerprint(stored));
-    expect(stored).toMatchObject({ kind: 'merge', parentIds: [root, 't-c1'], authorId: 'admin', message: 'Merge t' });
+    // 压缩合并（ADMIN-US-275）：单父的 normal 版本，父是合并时的主干头，版本行带合并预览
+    expect(stored).toMatchObject({ kind: 'normal', parentIds: [root], authorId: 'admin', message: 'Merge t' });
     expect((await workspace.store.commits([head])).get(head)).toMatchObject({ candidateId: expect.any(String) });
   });
 });

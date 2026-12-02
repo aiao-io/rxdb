@@ -52,7 +52,7 @@ test('停用词走查：分支上有未推送的修改、芯片下拉与新建�
   await expectNoRetiredTerms(page);
   await page.keyboard.press('Escape');
   await page.context().setOffline(true);
-  await expect(syncGroup(page).getByTestId('sync-status')).toHaveText('离线');
+  await expect(page.getByTestId('sync-status')).toHaveText('离线');
   await expectNoRetiredTerms(page);
   await page.context().setOffline(false);
 });

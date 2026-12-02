@@ -8,12 +8,14 @@ import {
   getEntityMetadata,
   getEntityPermissionRule,
   isNetworkError,
+  PropertyType,
   RxDBBranch,
   SyncType,
   type EntityPermissionOptions,
   type EntityType,
   type RxDB,
   type RxDBIdentity,
+  type RxDBMutationsMap,
   type RxDBOptions
 } from '@aiao/rxdb';
 import { RxDBAdapterSupabase, SupabaseDataError } from '@aiao/rxdb-adapter-supabase';
@@ -39,7 +41,7 @@ import {
   type WorkingTreeStatus
 } from '@aiao/rxdb-plugin-working-tree';
 import { firstValueFrom } from 'rxjs';
-import { demand, teamAccessScope, type DataRow, type Permission, type Records } from '../model.js';
+import { demand, teamAccessScope, type DataRow, type Permission, type Records, type Value } from '../model.js';
 import type { AuthSession } from './session.js';
 
 /** 团队库的作用域：用户 × 团队 × 应用。不同作用域绝不共用一个库（ADMIN-US-204 的本机隔离）。 */
@@ -242,6 +244,19 @@ export interface TeamWorkingTree {
 }
 
 /**
+ * 按变更写入的一项（{@link TeamDatabase.writeChanges}）：新增带这条记录的全部记录字段，修改只带要改的字段，删除不带字段。
+ * 取值是记录形态：日期是 ISO 时刻文本，其余是 JSON 原生的标量。
+ */
+export type RecordChange =
+  | {
+      readonly operation: 'insert' | 'update';
+      readonly entity: string;
+      readonly id: string;
+      readonly fields: Readonly<Record<string, Value>>;
+    }
+  | { readonly operation: 'delete'; readonly entity: string; readonly id: string };
+
+/**
  * 协作对团队库的全部依赖：working-tree 的提交与工作树、history 的分支、按记录写入、本地写入的通知与授权快照。
  * 生产里由 {@link openTeamDatabase} 包装真实的 RxDB，单测里换成内存桩（`team.testing.ts`）。
  */
@@ -270,6 +285,17 @@ export interface TeamDatabase {
    * （被引用的实体在前），同一个事务里写完。有记录的实体不在 `order` 里时整批按请求不合法拒绝（`invalid`），一条都不写。
    */
   writeRecords(records: Records, order: readonly string[]): Promise<void>;
+  /**
+   * 当前分支上一批记录此刻的取值（ADMIN-US-273）：按实体与记录标识读，只取给定的记录字段；日期写成 ISO 时刻文本，没有取值的
+   * 字段记为 null，其余取值是实体读出的形态。不在当前分支上的记录不出现。
+   */
+  readRecords(entity: string, ids: readonly string[], fields: readonly string[]): Promise<Records>;
+  /**
+   * 按变更写入当前分支（ADMIN-US-229 技术笔记「重放用的写入口」，ADMIN-US-273 首个交付）：新增、按字段修改与删除在同一个事务里
+   * 写完，经 RxDB 写入因此进入工作树。`order` 给出实体的写入顺序（被引用的实体在前，删除按相反的顺序）。有变更的实体不在
+   * `order` 里时按请求不合法拒绝（`invalid`），要改或要删的记录不在当前分支上时按记录不存在拒绝（`missing`），都是一条都不写。
+   */
+  writeChanges(changes: readonly RecordChange[], order: readonly string[]): Promise<void>;
   /** 订阅本地写入（新建、修改、删除记录）；返回取消订阅函数。工作树没有变更流，界面靠它重读状态。 */
   onWrite(listener: () => void): () => void;
   /**
@@ -312,6 +338,19 @@ export async function openTeamDatabase(
   demand(identity.subject === scope.userId, 'configuration', '工作台副本配置不正确');
   const client = session.auth;
   demand(client, 'configuration', '认证未配置');
+  // 另一个标签页的连接正在写（同一个工作台库两条连接，ADMIN-US-250）：连接时迁移系统表、按当前分支重建捕获触发器都要写锁，
+  // 撞上就稍后整体重来；每次由工厂新建实例，撞锁的那次已在 openOnce 里关闭
+  return retryBusy(() => openOnce(factory, scope, identity, session, client));
+}
+
+/** 打开一次团队库（见 {@link openTeamDatabase}）：失败时关闭已建立的连接再抛出。 */
+async function openOnce(
+  factory: TeamDatabaseFactory,
+  scope: TeamScope,
+  identity: RxDBIdentity,
+  session: TeamGrantsSession,
+  client: NonNullable<TeamGrantsSession['auth']>
+): Promise<TeamDatabase> {
   const rxdb = factory(scope, identity);
   const adapter = assertTeamContract(rxdb, scope, identity);
   rxdb.use(rxDBPluginWorkingTree);
@@ -428,6 +467,30 @@ function rxdbTeamDatabase(
       });
       if (instances.length) await rxdb.entityManager.saveMany(instances);
     },
+    async readRecords(entity, ids, fields) {
+      const found = await findByIds(rxdb, entityType(rxdb, entity), ids);
+      return Object.fromEntries(
+        found.map(values => [
+          String(values['id']),
+          { entity, fields: Object.fromEntries(fields.map(field => [field, recordValue(values[field])])) }
+        ])
+      );
+    },
+    async writeChanges(changes, order) {
+      demand(
+        changes.every(change => order.includes(change.entity)),
+        'invalid',
+        '实体不受支持'
+      );
+      const batch: RxDBMutationsMap = { create: new Map(), update: new Map(), remove: new Map() };
+      for (const entity of order) {
+        const own = changes.filter(change => change.entity === entity);
+        if (own.length) await stageChanges(rxdb, batch, entityType(rxdb, entity), own);
+      }
+      // 删除按写入顺序的相反顺序：引用方先删，被引用的记录后删
+      batch.remove = new Map([...batch.remove].reverse());
+      if (changes.length) await rxdb.entityManager.mutations(batch);
+    },
     onWrite(listener) {
       for (const type of writeEvents) rxdb.addEventListener(type, listener);
       return () => {
@@ -466,6 +529,70 @@ function initialData(id: string, row: DataRow): Record<string, unknown> {
   return { ...row.fields, id };
 }
 
+/** 一次按标识读的记录数：SQLite 一条语句的参数个数有上限，标识按批放进 `in` 条件。 */
+const idsPerRead = 500;
+
+/** 按标识读出一个实体的记录（实体实例上的取值），标识按批读；不在当前分支上的不出现。 */
+async function findByIds(rxdb: RxDB, type: EntityType, ids: readonly string[]): Promise<Record<string, unknown>[]> {
+  const found: Record<string, unknown>[] = [];
+  for (let start = 0; start < ids.length; start += idsPerRead) {
+    const rules = [{ field: 'id', operator: 'in' as const, value: ids.slice(start, start + idsPerRead) }];
+    const rows = await firstValueFrom(
+      rxdb.entityManager.getRepository(type).findAll({ where: { combinator: 'and', rules } } as never)
+    );
+    found.push(...rows.map(row => row as unknown as Record<string, unknown>));
+  }
+  return found;
+}
+
+/** 实体读出的取值换成记录取值：`Date` 写成 ISO 时刻文本，没有取值记为 null，其余只接受 JSON 原生的标量。 */
+function recordValue(value: unknown): Value {
+  if (value instanceof Date) {
+    demand(!Number.isNaN(value.getTime()), 'invalid', '字段值格式错误');
+    return value.toISOString();
+  }
+  if (value === undefined) return null;
+  demand(value === null || ['string', 'number', 'boolean'].includes(typeof value), 'invalid', '字段值格式错误');
+  return value as Value;
+}
+
+/** 记录取值换回实体取值：日期属性的 ISO 时刻文本换成 `Date`（与用户在表单里保存的写法相同），其余原样。 */
+function entityValues(type: EntityType, fields: Readonly<Record<string, Value>>): Record<string, unknown> {
+  const properties = getEntityMetadata(type).propertyMap;
+  return Object.fromEntries(
+    Object.entries(fields).map(([field, value]) => [
+      field,
+      properties.get(field)?.type === PropertyType.date && typeof value === 'string' ? new Date(value) : value
+    ])
+  );
+}
+
+/**
+ * 把一个实体的变更放进批次：新增按给定字段建实体，修改与删除先读出当前分支上的实体（一个都不能少），修改只改给定的字段。
+ */
+async function stageChanges(
+  rxdb: RxDB,
+  batch: RxDBMutationsMap,
+  type: EntityType,
+  changes: readonly RecordChange[]
+): Promise<void> {
+  const existing = changes.filter(change => change.operation !== 'insert').map(change => change.id);
+  const found = new Map(
+    (await findByIds(rxdb, type, existing)).map(instance => [String(instance['id']), instance] as const)
+  );
+  demand(found.size === existing.length, 'missing', '记录不存在');
+  const staged = { create: new Set<object>(), update: new Set<object>(), remove: new Set<object>() };
+  for (const change of changes) {
+    if (change.operation === 'insert')
+      staged.create.add(rxdb.entityManager.instantiate(type, { ...entityValues(type, change.fields), id: change.id }));
+    else if (change.operation === 'update')
+      staged.update.add(Object.assign(found.get(change.id)!, entityValues(type, change.fields)));
+    else staged.remove.add(found.get(change.id)!);
+  }
+  for (const kind of ['create', 'update', 'remove'] as const)
+    if (staged[kind].size) batch[kind].set(type, staged[kind] as Set<never>);
+}
+
 /** 撞上另一条连接的写锁时的重试间隔（毫秒），依次用完即放弃。 */
 const busyBackoff = [50, 100, 200, 300, 500, 800, 1200] as const;
 
@@ -492,7 +619,11 @@ export async function retryBusy<T>(
   return work();
 }
 
-/** 另一条连接持有写锁时 SQLite 的报错。 */
+/**
+ * 另一条连接持有写锁时的报错：SQLite 的「database is locked」，或连接开头系统表迁移拿不到独占锁（核心的
+ * `RxDBSystemMigrationLockError`，核心按设计不重试，由打开工作台库的这一层稍后重来）。
+ */
 function isBusy(error: unknown): boolean {
+  if (error instanceof Error && error.name === 'RxDBSystemMigrationLockError') return true;
   return /database is locked|SQLITE_BUSY/i.test(error instanceof Error ? error.message : String(error));
 }

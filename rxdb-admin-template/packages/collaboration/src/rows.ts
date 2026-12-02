@@ -3,6 +3,7 @@ import type {
   Invitation,
   InvitationSummary,
   Notice,
+  NoticeKind,
   Permission,
   PullRequest,
   Review,
@@ -101,7 +102,7 @@ export interface NoticeRow {
   candidate_id: string | null;
   read: boolean;
   at: string | number;
-  kind: Notice['kind'];
+  kind: NoticeKind;
   details: Notice['details'];
 }
 /** 邀请行；公开投影里没有令牌摘要。 */
@@ -251,17 +252,19 @@ export const threadOf = (row: ThreadRow, comments: Comment[]): Thread => ({
   comments
 });
 /** 通知行转模型。 */
-export const noticeOf = (row: NoticeRow): Notice => ({
-  id: row.id,
-  userId: row.user_id,
-  prId: row.pr_id,
-  threadId: row.thread_id,
-  candidateId: row.candidate_id,
-  read: row.read,
-  at: asNumber(row.at),
-  kind: row.kind,
-  details: row.details
-});
+export const noticeOf = (row: NoticeRow): Notice =>
+  // 类别决定有没有变更请求（迁移里的检查约束保证变更请求类的 pr_id 非空）：行是类别与变更请求的联合，这里是唯一一处按类别收窄
+  ({
+    id: row.id,
+    userId: row.user_id,
+    prId: row.pr_id,
+    threadId: row.thread_id,
+    candidateId: row.candidate_id,
+    read: row.read,
+    at: asNumber(row.at),
+    kind: row.kind,
+    details: row.details
+  }) as Notice;
 /** 邀请行转管理者可见的邀请视图（不含令牌摘要）。 */
 export const invitationOf = (row: InvitationRow): InvitationSummary => ({
   id: row.id,

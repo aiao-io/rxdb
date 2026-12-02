@@ -90,6 +90,24 @@
       "dataImpact": "只改写 admin_private.record_keys 的 value，共享记录与提交不动；改写后键相同的记录本来就是重复取值，不删不报，之后改动其中任一条的合并报「取值必须唯一」",
       "rollback": "不回滚。若必须回到上一版，对受影响的工作区登记同内容的新清单版本，由上一版服务端按它的规则重建键索引",
       "forwardFix": "规则修正时与 uniqueValue() 一起改，写新的幂等迁移重算；单个工作区的键索引异常时登记同内容的新清单版本触发重建"
+    },
+    {
+      "name": "202612020245_invitation_preview_decline.sql",
+      "summary": "邀请预览与拒绝邀请（ADMIN-US-245）：邀请状态约束加「已拒绝」；通知表变更请求列放开非空并加类别列 kind 与详情列 details，投影 admin_notifications 带出新列；新增只授给 authenticated 的邀请预览读取函数 public.admin_invitation_preview()（先核令牌摘要与已验证邮箱，只有可加入的邀请与已是成员的调用者得到内容，其余只有状态码）",
+      "reversible": true,
+      "previousRelease": "兼容：上一版服务端不写已拒绝的邀请与非变更请求类通知，新增的函数、列与状态它都不读；回到上一版之前先按下面的步骤清掉已拒绝的邀请与邀请被拒绝的通知，否则上一版的邀请记录把已拒绝显示成待接受，通知列表里没有变更请求的通知点开会失败",
+      "dataImpact": "不改已有数据：通知表已有的行取默认类别 change-request 与空详情；已拒绝的邀请与邀请被拒绝的通知是之后才产生的行",
+      "rollback": "可以回滚（通常不需要）：先把已拒绝的邀请改回已撤销（UPDATE admin_private.invitations SET state = 'revoked' WHERE state = 'declined'），删掉没有变更请求的通知（DELETE FROM admin_private.notifications WHERE pr_id IS NULL），再恢复约束与列（DROP FUNCTION public.admin_invitation_preview(text, text, text, text)；通知投影去掉 kind 与 details 后 DROP 两列并 SET NOT NULL pr_id；状态约束改回 pending、revoked、accepted 三种）",
+      "forwardFix": "函数与投影是 CREATE OR REPLACE，状态约束与列都是幂等的，修正后重跑迁移即可；预览口径要改时与 server/membership.ts 的 accept() 一起改"
+    },
+    {
+      "name": "202612020275_squash_merge.sql",
+      "summary": "压缩合并（ADMIN-US-275）：提交表形状约束 commits_exchange_shape 放宽，normal 版本允许带合并预览标识 candidate_id（单父的压缩合并版本）；读取函数 admin_commit_path() 与 admin_commit_lineage() 的行带出 candidate_id，血缘只穿过不带合并预览标识的 normal 版本，走到第一个主干版本（含它）为止",
+      "reversible": false,
+      "previousRelease": "不兼容：上一版服务端写双父的 merge 版本、只按种类认主干版本；上一版前端经新的 admin_commit_lineage() 读以压缩合并版本为起点的分支版本内容时报「找不到可信共同起点」，历史里压缩合并版本显示服务端的原始说明与「作者」",
+      "dataImpact": "不改已有数据：升级前的双父合并版本保持原样，新约束比旧约束宽，已有的行都满足；此后的合并写入单父的 normal 版本（带合并预览标识）",
+      "rollback": "不回滚：写入过压缩合并版本之后，旧约束（normal 不许带合并预览标识）加不回去，改写这些版本就是改写主干历史。若必须回到上一版，把两个读取函数改回 202611180002 的写法（血缘只停在 merge 与 baseline）：上一版沿第一父穿过压缩合并版本走到根，内容照样算得对、只是更慢；压缩合并版本在上一版的历史里显示为原始说明「Merge 〈标题〉」",
+      "forwardFix": "约束先删后加、函数 CREATE OR REPLACE，都幂等，修正后重跑迁移即可；判定要改时与 src/derive.ts 的 onTrunk()、server/pg-store.ts 的 lineage() 一起改"
     }
   ]
 }

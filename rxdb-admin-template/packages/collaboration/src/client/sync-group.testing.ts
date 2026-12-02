@@ -6,9 +6,11 @@
  * 被测的同步组只经内核取状态与命令：契约在缺省接口前缀上装一个可操纵的内核替身（{@link installSyncGroupFixture}），
  * 调用方用它渲染自己的同步组，再把容器交给 {@link assertSyncGroupContract}。
  */
+import { unknownGrants } from '../space-features.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
 import {
   installSyncWorkbench,
+  spaceAccessOf,
   syncActionOf,
   type SpaceAccessState,
   type SyncWorkbenchState
@@ -39,6 +41,7 @@ const initial: SyncGroupFixtureState = {
   schema: 'ok',
   running: null,
   pendingRequest: false,
+  diverged: false,
   branchClosed: null,
   pushable: 3,
   pullable: null,
@@ -70,7 +73,8 @@ export function installSyncGroupFixture(): SyncGroupFixture {
       return snapshot;
     },
     get access(): SpaceAccessState {
-      return { space: null, status: 'unknown', permissions: [], role: null, can: () => false };
+      // 与内核同形（ADMIN-US-242 加了按功能判定的键）：授权未知
+      return spaceAccessOf(null, unknownGrants);
     },
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -102,11 +106,13 @@ function compose(
     running: state.running,
     round: state.round,
     pushable: state.pushable,
+    // 按实体的未推送数（ADMIN-US-231）：替身里全记在一个实体上，各项之和等于 ↑N
+    pushableByEntity: Object.freeze<Record<string, number>>(state.pushable ? { 'fixture/Item': state.pushable } : {}),
     pullable: state.pullable,
     checkedAt: null,
     lastResult: state.lastResult,
     attention: [],
-    action: syncActionOf(state.pullable, state.pushable),
+    action: syncActionOf(state.pullable, state.pushable, state.diverged),
     pushDisabledReason: syncDisabledReason('push', state),
     pullDisabledReason: syncDisabledReason('pull', state),
     ...commands
@@ -144,10 +150,11 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   expectTrue(!!group, '标识与属性：没有 workbench-sync-group');
   expectTrue(group!.getAttribute('role') === 'group', '标识与属性：容器不是 role="group"');
   expectTrue(group!.getAttribute('aria-label') === '推送与拉取', '标识与属性：容器的可访问名称不是「推送与拉取」');
-  for (const testid of ['sync-status', 'sync-action', 'sync-action-menu'])
-    expectTrue(!!q(testid), `标识与属性：没有 ${testid}`);
+  for (const testid of ['sync-action', 'sync-action-menu']) expectTrue(!!q(testid), `标识与属性：没有 ${testid}`);
   for (const testid of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed'])
     expectTrue(!q(testid), `标识与属性：取消的 ${testid} 还在`);
+  // 状态标识随分支芯片改挂底部状态栏（ADMIN-US-249 候选阶段 D），不在同步组里
+  expectTrue(!q('sync-status'), '标识与属性：状态标识 sync-status 应在底部状态栏，不在同步组里');
   expectTrue(!group!.hasAttribute('data-collapse'), '标识与属性：取消的 data-collapse 还在');
   expectTrue(q('sync-pushable-count')?.textContent === '3', '标识与属性：sync-pushable-count 不是 3');
   expectTrue(!q('sync-pullable-count'), '标识与属性：↓N 未知时不该渲染 sync-pullable-count');

@@ -71,6 +71,18 @@ describe('命令文本字段', () => {
   });
 });
 
+describe('拒绝邀请命令的字段（ADMIN-US-245）', () => {
+  const decline = { type: 'decline_invite', operationId: 'op', id: 'invite', tokenHash: 'plain-token' };
+  it('只接受邀请标识与令牌，缺字段、多字段与不合规的标识都拒绝', () => {
+    expect(codeOf(decline)).toBe('none');
+    expect(codeOf({ ...decline, tokenHash: undefined })).toBe('invalid');
+    expect(codeOf({ ...decline, tokenHash: '  ' })).toBe('invalid');
+    expect(codeOf({ ...decline, id: 'bad id' })).toBe('invalid');
+    expect(codeOf({ ...decline, email: 'a@example.test' })).toBe('invalid');
+    expect(codeOf({ ...decline, userId: 'someone-else' })).toBe('invalid');
+  });
+});
+
 describe('冲突选择的取值', () => {
   const candidate = (value: unknown) => ({
     type: 'candidate',
@@ -101,5 +113,47 @@ describe('冲突选择的取值', () => {
         resolutions: [{ key: 'asset/name', choice: 'source' }]
       })
     ).toBe('none');
+  });
+});
+
+describe('权限集合按集合处理（ADMIN-US-241）', () => {
+  const member = (granted: unknown) => ({
+    type: 'member',
+    operationId: 'op',
+    userId: 'user',
+    permissions: granted,
+    active: true,
+    expectedGeneration: 1
+  });
+  const invite = (granted: unknown) => ({
+    type: 'invite',
+    operationId: 'op',
+    id: 'invite',
+    email: 'a@example.test',
+    permissions: granted,
+    tokenHash: 'token',
+    expiresAt: 1,
+    expectedVersion: 0
+  });
+  it('member 与 invite 都拒绝权限里的重复项：同一项写两遍不是另一个集合', () => {
+    for (const granted of [
+      ['read', 'read'],
+      ['read', 'edit', 'read'],
+      ['manage', 'manage', 'manage']
+    ])
+      for (const [label, command] of [
+        ['member', member(granted)],
+        ['invite', invite(granted)]
+      ] as const)
+        expect(codeOf(command), `${label} ${JSON.stringify(granted)}`).toBe('invalid');
+  });
+  it('互不相同的权限、六项俱全与停用成员的空集合照常接受；不认识的权限与非数组仍拒绝', () => {
+    for (const granted of [['read'], ['edit', 'read'], ['read', 'edit', 'comment', 'review', 'merge', 'manage']])
+      for (const command of [member(granted), invite(granted)])
+        expect(codeOf(command), JSON.stringify(granted)).toBe('none');
+    expect(codeOf(member([]))).toBe('none');
+    for (const granted of [['read', 'delete'], 'read', null, [['read']]])
+      for (const command of [member(granted), invite(granted)])
+        expect(codeOf(command), JSON.stringify(granted)).toBe('invalid');
   });
 });

@@ -239,7 +239,7 @@ describe('团队库与服务端交换提交（ADMIN-US-221，真实 PostgreSQL �
     const { head } = await pgReads(pool).branch(admin, teamId, appId);
     await op({ type: 'task', id: 'mirror', name: 'Mirror', expectedHead: head });
     const tasks = await device();
-    // 每页一个提交：共享分支要分两页（根；两个任务提交与把它们带进来的合并提交是一组，不拆开）
+    // 每页一个提交：共享分支要分两页（根；压缩合并版本——ADMIN-US-275：单父，分支上的两个版本不随它下发）
     const pages = vi.fn(download(1));
     const view = await tasks.prepare(contextOf('mirror'), await remoteTask('mirror'), pages);
     expect(pages.mock.calls.filter(([branch]) => 'branch' in branch)).toHaveLength(2);

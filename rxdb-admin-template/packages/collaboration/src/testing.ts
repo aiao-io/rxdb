@@ -11,8 +11,10 @@ export {
   assertSpaceAccessBinding,
   assertSyncWorkbenchBinding,
   installSpaceAccessFixture,
+  installSpaceAccessSwitch,
   spaceAccessFixtures,
-  type BindingUnderTest
+  type BindingUnderTest,
+  type SpaceAccessSwitch
 } from './client/sync-workbench-contract.testing.js';
 export { resetSyncWorkbenches } from './client/sync-workbench.js';
 /** 顶栏同步组的 testid 契约用例（ADMIN-US-227 AC#6）：内置同步组与三端替换示例跑同一份。 */
@@ -24,3 +26,10 @@ export {
   type SyncGroupUnderTest
 } from './client/sync-group.testing.js';
 export { installSyncWorkbench, type SyncWorkbenchView } from './client/sync-workbench.js';
+/** 三端工作台菜单的契约断言（ADMIN-US-242 AC#7、AC#8）：三端的 workbench-menu 单测调用它。 */
+export {
+  assertSpaceMenuContract,
+  expectedSpaceMenuIds,
+  spaceMenuFixtures,
+  type SpaceMenuLike
+} from './client/space-menu-contract.testing.js';

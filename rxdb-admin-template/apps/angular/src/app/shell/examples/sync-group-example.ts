@@ -1,138 +1,119 @@
 /**
- * 顶栏同步组的 Angular 替换示例（ADMIN-US-227 AC#6）：用 Angular 原生组件实现与内置同步组同一份 testid 契约。
+ * 顶栏同步组的 Angular 替换示例（ADMIN-US-227 AC#6，D-26 改为单按钮）：用 Angular 原生组件实现与内置同步组同一份 testid 契约。
  *
  * @remarks
- * 状态与命令只经 `useSyncWorkbench()` 取；同步中心的面板登记点不在绑定的键里，直接读内核的 `centerPanel`。
- * 折叠级别与内置同步组相同：外壳判为移动端为 2，视口窄于 `syncGroupCollapseWidth` 为 1，其余为 0。
+ * 状态与命令只经 `useSyncWorkbench()` 取。按钮的动作（先拉取，其次推送，都没有时检查更新）由内核的 `action` 给出，停用原因
+ * 按协作包的 `syncActionReason()` 取；外壳判为移动端时按钮只显示图标与徽标，可访问名称带单位读出待推送与待拉取。
  * 文案沿用协作词条（`collaboration.<中文原文>`），经应用的 i18n 运行时翻译。
  * 本文件不被任何路由或根组件引用，因此不进生产包；要替换内置同步组时，把它放进 `AdminLayout` 的 `headerEnd`、排在账号菜单之前。
  */
 import { injectAdminStore } from '@aiao/rxdb-admin-angular';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { Component, computed, DestroyRef, inject, signal, type Signal } from '@angular/core';
+import { Component, computed, ElementRef, signal, viewChild } from '@angular/core';
 import {
+  LucideCheck,
+  LucideChevronDown,
   LucideCloudDownload,
   LucideCloudUpload,
   LucideDynamicIcon,
-  LucideLayoutDashboard,
-  LucideRefreshCw,
   LucideX
 } from '@lucide/angular';
-import {
-  defaultSyncWorkbench,
-  syncGroupCollapseWidth,
-  type SyncCenterPanel,
-  type SyncCommand,
-  type SyncDisabledReason
-} from '@rxdb-admin-template/collaboration';
+import { syncActionReason, type SyncAction, type SyncDisabledReason } from '@rxdb-admin-template/collaboration';
 import { useSyncWorkbench } from '../sync-workbench';
 import { workbenchShell } from '../workbench-shell';
 
-/** 折叠级别 1 的媒体查询：视口宽小于 `syncGroupCollapseWidth`。 */
-const narrowQuery = `(max-width: ${syncGroupCollapseWidth - 0.02}px)`;
-
-/** 拉取、推送两个按钮各自的标识、文案与图标。 */
-const commands = [
-  { command: 'pull', testid: 'sync-pull', countTestid: 'sync-pullable-count', text: '拉取', icon: LucideCloudDownload },
-  { command: 'push', testid: 'sync-push', countTestid: 'sync-pushable-count', text: '推送', icon: LucideCloudUpload }
-] as const;
+/** 同步按钮在各动作下的文字与图标。 */
+const faces = {
+  pull: { text: '拉取', icon: LucideCloudDownload },
+  push: { text: '推送', icon: LucideCloudUpload },
+  check: { text: '已是最新', icon: LucideCheck }
+} as const satisfies Record<SyncAction, unknown>;
 
 let sequence = 0;
 
-/** 视口是否窄于 1024 像素，须在注入上下文里调用；注入上下文销毁时停止监听。 */
-function injectNarrow(): Signal<boolean> {
-  const media = window.matchMedia(narrowQuery);
-  const narrow = signal(media.matches);
-  const onChange = (): void => narrow.set(media.matches);
-  media.addEventListener('change', onChange);
-  inject(DestroyRef).onDestroy(() => media.removeEventListener('change', onChange));
-  return narrow.asReadonly();
-}
-
-/** 内核上登记的同步中心面板，须在注入上下文里调用；没有登记时不渲染开关。 */
-function injectCenterPanel(): Signal<SyncCenterPanel | undefined> {
-  const workbench = defaultSyncWorkbench();
-  const panel = signal(workbench.centerPanel);
-  inject(DestroyRef).onDestroy(workbench.subscribe(() => panel.set(workbench.centerPanel)));
-  return panel.asReadonly();
-}
-
-/** 顶栏同步组的 Angular 替换示例：状态标识、「拉取」、「推送」、同步中心开关（面板登记之后）与每轮的结果提示。 */
+/** 顶栏同步组的 Angular 替换示例：唯一的同步按钮与只有「检查更新」的下拉，以及每轮的结果提示（状态标识在底部状态栏）。 */
 @Component({
   selector: 'app-sync-group-example',
-  imports: [LucideDynamicIcon, LucideLayoutDashboard, LucideRefreshCw, LucideX],
+  imports: [LucideDynamicIcon, LucideChevronDown, LucideX],
   host: { style: 'display: contents' },
   template: `
     <div
       class="relative flex items-center gap-1.5"
       [attr.aria-label]="label('推送与拉取')"
-      [attr.data-collapse]="collapse()"
       [attr.data-sync-round]="sync.round()"
+      (keydown.escape)="escape($event)"
       data-testid="workbench-sync-group"
       role="group"
     >
-      @if (collapse() === 2) {
-        <button
-          class="btn btn-sm btn-ghost btn-square gap-1.5 text-sm font-medium"
-          [attr.aria-expanded]="expanded()"
-          [attr.aria-label]="pending()"
-          [title]="label('推送与拉取')"
-          (click)="expanded.set(!expanded())"
-          data-testid="sync-collapsed"
-          type="button"
-        >
-          <svg class="size-4" aria-hidden="true" lucideRefreshCw></svg>
-          @if (total() > 0) {
-            <span class="badge badge-primary badge-sm">{{ total() }}</span>
-          }
-        </button>
+      @let current = reason();
+      <button
+        class="btn btn-sm btn-ghost gap-1.5 text-sm font-medium"
+        [attr.aria-busy]="sync.running() ? 'true' : null"
+        [attr.aria-describedby]="current ? id + '-reason' : null"
+        [attr.aria-disabled]="current ? 'true' : null"
+        [attr.aria-label]="name()"
+        [attr.data-action]="sync.action()"
+        [attr.title]="current ? reasonText(current) : null"
+        [class.btn-disabled]="!!current"
+        [class.pointer-events-auto]="!!current"
+        (click)="run()"
+        data-testid="sync-action"
+        type="button"
+      >
+        <svg class="size-4" [lucideIcon]="face().icon" aria-hidden="true"></svg>
+        @if (!compact()) {
+          {{ label(face().text) }}
+        }
+        @if (sync.running()) {
+          <span class="loading loading-spinner loading-xs"></span>
+        }
+        @if (sync.pullable()) {
+          <span class="badge badge-primary badge-sm gap-0.5" aria-hidden="true"
+            >↓<span data-testid="sync-pullable-count">{{ sync.pullable() }}</span></span
+          >
+        }
+        @if (sync.pushable()) {
+          <span class="badge badge-primary badge-sm gap-0.5" aria-hidden="true"
+            >↑<span data-testid="sync-pushable-count">{{ sync.pushable() }}</span></span
+          >
+        }
+      </button>
+      <button
+        #toggle
+        class="btn btn-sm btn-ghost btn-square"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="label('更多操作')"
+        [title]="label('更多操作')"
+        (click)="setMenu(!menuOpen())"
+        aria-haspopup="menu"
+        data-testid="sync-action-menu"
+        type="button"
+      >
+        <svg class="size-4" aria-hidden="true" lucideChevronDown></svg>
+      </button>
+      @if (current) {
+        <span class="sr-only" [id]="id + '-reason'">{{ reasonText(current) }}</span>
       }
-      @if (collapse() !== 2 || expanded()) {
-        <div [class]="collapse() === 2 ? panelClass : 'contents'">
-          <span class="badge badge-ghost badge-sm whitespace-nowrap" data-testid="sync-status" role="status">
-            {{ label(status()) }}
-          </span>
-          @for (entry of commands; track entry.testid) {
-            @let reason = reasonOf(entry.command);
-            @let count = entry.command === 'push' ? sync.pushable() : sync.pullable();
+      @if (menuOpen()) {
+        @let checkReason = sync.pullDisabledReason();
+        <ul
+          class="menu dropdown-content absolute right-0 top-full z-50 mt-1 w-56 rounded-box bg-base-100 p-1 shadow-lg"
+          role="menu"
+        >
+          <li role="none">
             <button
-              class="btn btn-sm btn-ghost gap-1.5 text-sm font-medium"
-              [attr.aria-describedby]="reason ? id + '-' + entry.testid + '-reason' : null"
-              [attr.aria-disabled]="reason ? 'true' : null"
-              [attr.data-testid]="entry.testid"
-              [attr.title]="reason ? reasonText(reason) : null"
-              [class.btn-disabled]="!!reason"
-              [class.pointer-events-auto]="!!reason"
-              (click)="run(entry.command)"
+              #check
+              [attr.aria-disabled]="checkReason ? 'true' : null"
+              [attr.title]="checkReason ? reasonText(checkReason) : null"
+              (click)="runCheck()"
+              data-testid="sync-check"
+              role="menuitem"
               type="button"
             >
-              <svg class="size-4" [lucideIcon]="entry.icon" aria-hidden="true"></svg>
-              {{ label(entry.text) }}
-              @if (sync.running() === entry.command) {
-                <span class="loading loading-spinner loading-xs"></span>
-              }
-              @if (count) {
-                <span class="badge badge-primary badge-sm" [attr.data-testid]="entry.countTestid">{{ count }}</span>
-              }
+              {{ label('检查更新') }}
             </button>
-            @if (reason) {
-              <span class="sr-only" [id]="id + '-' + entry.testid + '-reason'">{{ reasonText(reason) }}</span>
-            }
-          }
-          @if (panel(); as registered) {
-            <button
-              class="btn btn-sm btn-ghost gap-1.5 text-sm font-medium"
-              [attr.aria-controls]="registered.id"
-              [attr.aria-expanded]="sync.centerOpen()"
-              (click)="sync.toggleCenter()"
-              data-testid="sync-center-toggle"
-              type="button"
-            >
-              <svg class="size-4" aria-hidden="true" lucideLayoutDashboard></svg>
-              {{ label('同步中心') }}
-            </button>
-          }
-        </div>
+          </li>
+        </ul>
       }
     </div>
     @if (result(); as current) {
@@ -161,38 +142,34 @@ function injectCenterPanel(): Signal<SyncCenterPanel | undefined> {
 })
 export class SyncGroupExample {
   private readonly t = useI18n().t;
-  private readonly mobile = injectAdminStore(workbenchShell.isMobile);
-  private readonly narrow = injectNarrow();
+  private readonly toggle = viewChild<ElementRef<HTMLButtonElement>>('toggle');
+  private readonly check = viewChild<ElementRef<HTMLButtonElement>>('check');
+  protected readonly compact = injectAdminStore(workbenchShell.isMobile);
   protected readonly sync = useSyncWorkbench();
-  protected readonly panel = injectCenterPanel();
-  protected readonly commands = commands;
   protected readonly id = `sync-group-example-${++sequence}`;
-  /** 级别 2 展开后的浮层。 */
-  protected readonly panelClass =
-    'absolute right-0 top-full z-50 mt-1 flex items-center gap-1.5 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg';
-  protected readonly expanded = signal(false);
+  protected readonly menuOpen = signal(false);
   protected readonly dismissedRound = signal(0);
 
-  /** 折叠级别：外壳判为移动端为 2，视口窄于 1024 像素为 1，其余为 0。 */
-  protected readonly collapse = computed((): 0 | 1 | 2 => {
-    if (this.mobile()) return 2;
-    return this.narrow() ? 1 : 0;
-  });
+  protected readonly face = computed(() => faces[this.sync.action()]);
 
-  protected readonly status = computed(() => {
-    if (this.sync.running()) return '同步中';
-    return this.sync.online() ? '在线' : '离线';
-  });
+  /** 同步按钮此刻的停用原因：推送看推送的，拉取与检查更新看拉取的。 */
+  protected readonly reason = computed(() =>
+    syncActionReason({
+      action: this.sync.action(),
+      pushDisabledReason: this.sync.pushDisabledReason(),
+      pullDisabledReason: this.sync.pullDisabledReason()
+    })
+  );
 
-  protected readonly total = computed(() => this.sync.pushable() + (this.sync.pullable() ?? 0));
-
-  /** 级别 2 合并按钮的可访问名称：带单位读出待推送与待拉取，待拉取未知时写明尚未检查。 */
-  protected readonly pending = computed(() => {
+  /** 同步按钮的可访问名称：动作名加带单位的待推送与待拉取。 */
+  protected readonly name = computed(() => {
     const pullable = this.sync.pullable();
     const pushable = this.sync.pushable();
-    return pullable === null ?
-        this.label('推送与拉取：待推送 {v0} 条记录，待拉取尚未检查', { v0: pushable })
-      : this.label('推送与拉取：待推送 {v0} 条记录，待拉取 {v1} 个版本', { v0: pushable, v1: pullable });
+    const counts =
+      pullable === null ?
+        this.label('待推送 {v0} 条记录，待拉取尚未检查', { v0: pushable })
+      : this.label('待推送 {v0} 条记录，待拉取 {v1} 个版本', { v0: pushable, v1: pullable });
+    return this.label('{v0}：{v1}', { v0: this.label(this.face().text), v1: counts });
   });
 
   /** 本轮的结果提示：保留到下一轮开始或被关闭。 */
@@ -211,12 +188,25 @@ export class SyncGroupExample {
     return this.label('{v0}。{v1}', { v0: reason.reason, v1: reason.next });
   }
 
-  protected reasonOf(command: SyncCommand): SyncDisabledReason | null {
-    return command === 'push' ? this.sync.pushDisabledReason() : this.sync.pullDisabledReason();
+  /** 点击时再按停用原因判一次：被拦下不调用命令。 */
+  protected run(): void {
+    if (!this.reason()) void this.sync[this.sync.action()]();
   }
 
-  /** 点击时再按停用原因判一次：被拦下不调用命令。 */
-  protected run(command: SyncCommand): void {
-    if (!this.reasonOf(command)) void this.sync[command]();
+  /** 展开或收起下拉；展开后焦点进「检查更新」，收起时焦点回到开关。 */
+  protected setMenu(open: boolean): void {
+    this.menuOpen.set(open);
+    queueMicrotask(() => (open ? this.check() : this.toggle())?.nativeElement.focus());
+  }
+
+  protected runCheck(): void {
+    this.setMenu(false);
+    if (!this.sync.pullDisabledReason()) void this.sync.check();
+  }
+
+  protected escape(event: Event): void {
+    if (!this.menuOpen()) return;
+    event.preventDefault();
+    this.setMenu(false);
   }
 }

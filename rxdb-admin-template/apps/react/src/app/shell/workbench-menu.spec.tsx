@@ -1,5 +1,7 @@
 import { I18n } from '@aiao/rxdb-i18n';
+import type { Permission } from '@rxdb-admin-template/collaboration';
 import { deliveredSpaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
+import { assertSpaceMenuContract } from '@rxdb-admin-template/collaboration/testing';
 import { Flag, FolderKanban } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { ENTITIES } from '../entities/workbench-entities';
@@ -10,6 +12,9 @@ import {
   domainZhMessages
 } from '../i18n/domain-messages';
 import { buildLocalMenu, buildSpaceMenu } from './workbench-menu';
+
+/** 已知授权：查看权加给出的权限（ADMIN-US-242：菜单按授权快照查功能权限表）。 */
+const grants = (...held: Permission[]) => ({ status: 'known' as const, permissions: ['read', ...held] });
 
 describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
   it('中英文切换只改变显示名，保持菜单身份、实体与路由；链接都在 /local 下', async () => {
@@ -58,9 +63,17 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
   });
 
   it('工作台菜单：「数据」组是工作台库里的实体，其后按路由清单的已交付段生成、标识与顺序和清单相同，分「协作」「设置」两组；设置组只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {
-    const menu = buildSpaceMenu(['read', 'edit', 'manage']);
-    expect(menu.map(group => group.id)).toEqual(['space-data', 'space-collaboration', 'space-settings']);
-    const [data, collaboration, settings] = menu;
+    const menu = buildSpaceMenu(grants('edit', 'manage'));
+    // 顶层的「我的修改」（ADMIN-US-231）排在「数据」组之后、各分组之前
+    expect(menu.map(group => group.id)).toEqual([
+      'space-data',
+      'space-my-changes',
+      'space-collaboration',
+      'space-settings'
+    ]);
+    const [data, myChanges, collaboration, settings] = menu;
+    expect(myChanges).toMatchObject({ route: workbenchPath('my-changes'), testId: 'space-my-changes' });
+    expect(myChanges?.icon).toBeDefined();
     // 「数据」组（ADMIN-US-238）：工作台库里的实体，各指向站点根下的实体页
     expect(data?.children?.map(item => item.route)).toEqual(
       ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent'].map(path => workbenchPath(`entities/${path}`))
@@ -80,8 +93,24 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
     );
     expect(all.every(item => item.icon !== undefined)).toBe(true);
     // 没有 manage 的成员：设置组整组不出现
-    expect(buildSpaceMenu(['read']).map(group => group.id)).toEqual(['space-data', 'space-collaboration']);
+    expect(buildSpaceMenu(grants()).map(group => group.id)).toEqual([
+      'space-data',
+      'space-my-changes',
+      'space-collaboration'
+    ]);
     // 页面尚未交付的段不进侧栏
     expect(all.find(item => item.id === 'space-audit')).toBeUndefined();
+  });
+
+  it('按功能权限表过滤：五个预设、一名自定义成员与授权未知下的菜单标识与协作包的参照逐项相同，多出或缺少一项即失败（ADMIN-US-242 AC#7、AC#8）', () => {
+    assertSpaceMenuContract('react/shell/workbench-menu.tsx', access => buildSpaceMenu(access));
+  });
+
+  it('授权未知时可以浏览：「数据」组、我的修改与协作组照常，「设置」组不出现（ADMIN-US-242 AC#4）', () => {
+    expect(buildSpaceMenu({ status: 'unknown', permissions: [] }).map(group => group.id)).toEqual([
+      'space-data',
+      'space-my-changes',
+      'space-collaboration'
+    ]);
   });
 });

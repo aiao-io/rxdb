@@ -1,4 +1,4 @@
-import { candidateContent, commitContent, historyPage, isSharedKind, type SharedBranch } from '../derive.js';
+import { candidateContent, commitContent, historyPage, onTrunk, type SharedBranch } from '../derive.js';
 import {
   CollaborationError,
   demand,
@@ -84,7 +84,7 @@ export class MemoryCommitStore implements CommitStore {
       const row = this.rows.get(cursor);
       if (!row) return Promise.resolve({ links, reached: false });
       this.stats.rows++;
-      links.push(this.link(row.record));
+      links.push(this.link(row));
       cursor = row.record.parentIds[0] ?? null;
     }
     return Promise.resolve({ links, reached: cursor === until });
@@ -110,8 +110,8 @@ export class MemoryCommitStore implements CommitStore {
       const row = this.rows.get(cursor);
       demand(row, 'not_found', '版本不存在');
       this.stats.rows++;
-      const link = this.link(row.record);
-      if (isSharedKind(link.kind)) return Promise.resolve({ links, anchor: link });
+      const link = this.link(row);
+      if (onTrunk(link)) return Promise.resolve({ links, anchor: link });
       links.push(link);
       cursor = link.parent;
     }
@@ -236,8 +236,8 @@ export class MemoryCommitStore implements CommitStore {
   private meta(row: NewCommit): CommitMeta {
     return { ...this.summary(row), contentFingerprint: row.record.contentFingerprint };
   }
-  private link(record: Commit): Link {
-    return { id: record.commitId, parent: record.parentIds[0] ?? null, kind: record.kind };
+  private link({ record, candidateId }: NewCommit): Link {
+    return { id: record.commitId, parent: record.parentIds[0] ?? null, kind: record.kind, candidateId };
   }
 }
 

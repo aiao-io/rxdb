@@ -15,12 +15,16 @@ const shared = { branch: 'shared' } as const;
 /**
  * 「历史与审计」：共享分支的提交历史与审计日志。提交历史按页从服务端读取，新的在上，还有更早的提交时在列表末尾提供加载入口；
  * 第一页读到之前显示占位。每一项的内容都只在它的 details 展开（含恢复为展开）时才生成：提交展开后经控制器按需读取内容，
- * 读到之前显示占位；审计日志展开后逐条列出已加载的事件。
+ * 读到之前显示占位；审计日志展开后逐条列出已加载的事件。合并版本带「查看变更请求」：经合并预览找回变更请求并打开，
+ * 分支上的版本与作者在变更请求的「版本」页签里（ADMIN-US-275 AC#2）。
+ *
+ * @param openChangeRequest - 打开一条已读进团队页的变更请求（切到变更请求分区并选中它）
  */
 export function historyView(
   controller: CollaborationController,
   perform: Perform,
-  disclosures: Disclosures
+  disclosures: Disclosures,
+  openChangeRequest: (prId: string) => void
 ): HTMLElement {
   const view = element('div', '', 'space-y-4');
   const commits = section('主干历史', {
@@ -30,9 +34,11 @@ export function historyView(
   const history = controller.commitHistory(shared);
   if (!history) commits.append(loading());
   else {
-    const canEdit = controller.permits('edit');
+    // 恢复到某个版本：查功能权限表（ADMIN-US-242），读授权快照
+    const canEdit = controller.feature('restore-version').state === 'available';
     const list = element('div', '', 'divide-y divide-base-300 rounded-box border border-base-300');
-    for (const commit of history.commits) list.append(commitHistory(controller, perform, disclosures, commit, canEdit));
+    for (const commit of history.commits)
+      list.append(commitHistory(controller, perform, disclosures, commit, { canEdit, openChangeRequest }));
     if (!history.commits.length)
       list.append(element('p', '还没有任何合并', 'px-4 py-6 text-center text-sm text-base-content/70'));
     commits.append(list);
@@ -143,14 +149,15 @@ function parentText(controller: CollaborationController, commit: CommitSummary):
  * 一个共享提交：摘要（消息、作者、时间、短 ID 与父提交）始终显示；展开后才生成内容：该时刻的记录表，以及这个提交自身的字段级变更表
  * （合并提交就是这次合并对共享数据的改动，取自服务端变更表，不再出现在审计详情里）。
  * 恢复按钮总是在：从当前共享版本新建任务，在它的分支上把业务表恢复成这个提交的数据（平台 `restore()`），
- * 差异成为未提交改动；共享头与历史都不动（ADMIN-US-213 AC#4）。
+ * 差异成为未提交改动；共享头与历史都不动（ADMIN-US-213 AC#4）。带合并预览的版本（升级前的双父合并版本与压缩合并版本）
+ * 另有「查看变更请求」：分支上的版本不进主干的祖先链，经变更请求追溯（ADMIN-US-275 AC#2）。
  */
 function commitHistory(
   controller: CollaborationController,
   perform: Perform,
   disclosures: Disclosures,
   commit: CommitSummary,
-  canEdit: boolean
+  actions: { readonly canEdit: boolean; readonly openChangeRequest: (prId: string) => void }
 ) {
   const { details, open } = lazyDetails(`shared-commit:${commit.id}`, disclosures);
   details.className = 'group/commit';
@@ -175,7 +182,8 @@ function commitHistory(
   text.append(title, meta);
   summary.append(
     icon('chevron-down', 'size-4 -rotate-90 transition group-open/commit:rotate-0'),
-    icon(commit.kind === 'merge' ? 'git-merge' : 'git-commit-horizontal', 'size-4 text-base-content/70'),
+    // 图标按版本说明的同一判定（压缩合并版本的种类是 normal，按合并预览认出）
+    icon(label.merged ? 'git-merge' : 'git-commit-horizontal', 'size-4 text-base-content/70'),
     text,
     code(shortId(commit.id), commit.id)
   );
@@ -193,13 +201,23 @@ function commitHistory(
       );
     else body.append(loading());
   }
-  if (canEdit)
+  const candidateId = commit.candidateId;
+  if (candidateId !== undefined)
+    body.append(
+      button(
+        '查看变更请求',
+        () => perform(async () => actions.openChangeRequest(await controller.changeRequestOf(candidateId))),
+        false,
+        { icon: 'git-pull-request' }
+      )
+    );
+  if (actions.canEdit)
     body.append(
       button(
         '从此版本恢复为新分支的修改',
         () => perform(() => controller.restoreVersion(commit.id, tx('恢复 {v0}', { v0: label.title }))),
         false,
-        { icon: 'undo-2' }
+        { icon: 'undo-2', testid: 'history-restore' }
       )
     );
   details.append(body);

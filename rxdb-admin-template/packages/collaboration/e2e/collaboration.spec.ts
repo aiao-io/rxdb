@@ -35,7 +35,6 @@ import {
   fillField,
   fillSettled,
   firstOpenOnNewDevice,
-  invitationLink,
   listRecords,
   login,
   logout,
@@ -54,6 +53,7 @@ import {
   rpc,
   scope,
   state,
+  syncAction,
   syncGroup,
   unsavedInput,
   type Fixture
@@ -89,7 +89,8 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await editRecord(page, '资产', ['name', '工作站'], { 购入价: ['120', '130'] });
   await expectUnpushed(page);
   // 离线：推送停用，不存版本、不排队（ADMIN-US-229 AC#5）
-  await expect(syncGroup(page).getByTestId('sync-push')).toHaveAttribute('aria-disabled', 'true');
+  await expect(syncAction(page)).toHaveAttribute('data-action', 'push');
+  await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
   await page.context().setOffline(false);
   await expectUnpushed(page);
   await pushBranch(page);
@@ -106,9 +107,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   const reviewContext = await browser.newContext({ baseURL });
   const reviewPage = await reviewContext.newPage();
   await login(reviewPage, fixture.reviewer);
-  await reviewPage.getByText('接受工作台邀请', { exact: true }).click();
-  await reviewPage.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture));
-  await reviewPage.getByRole('button', { name: '接受邀请', exact: true }).click();
+  await accept(reviewPage, fixture, baseURL);
   await openPr(reviewPage, '采购电脑 · 待审核');
   await expect(reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true })).toBeDisabled();
   await fillSettled(reviewPage.getByLabel('审核或撤销理由', { exact: true }), '请先确认采购范围');
@@ -180,6 +179,8 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   expect(main).toContain('工作站');
   expect(main).toContain('130');
   expect(main).toContain('安装系统');
+  // 从历史恢复会在最新的主干上新建分支：先把合并进来的主干版本拉取到本机（D-26 先拉取）
+  await pullBranch(page);
   // 历史与审计里新的在上：最新一次合并
   await openView(page, '历史与审计');
   const restore = page
@@ -217,13 +218,12 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   expect(otherHistory.head).toBe(finalHistory.head);
   expect(otherHistory.audit).toEqual(finalHistory.audit);
   expect(finalHistory.head).not.toBe(firstHistory.head);
-  // 合并提交有两个父：第一父是合并前的共享头，第二父是任务头
+  // 压缩合并（ADMIN-US-275）：合并版本是单父的 normal 版本，唯一的父是合并前的主干头，不以分支头为父
   const finalMerge = await commitOf(page, fixture, finalHistory.head);
-  expect(finalMerge.kind).toBe('merge');
-  expect(finalMerge.parentIds).toHaveLength(2);
-  expect(finalMerge.parentIds[0]).toBe(firstHistory.head);
+  expect(finalMerge.kind).toBe('normal');
+  expect(finalMerge.parentIds).toEqual([firstHistory.head]);
   // 下发接口经 PostgREST：共享分支从零下发的一页交换记录能原样交给平台导入（批次形状合格、每个提交的指纹复算一致），
-  // 从根起步、以共享头结束，两次合并带进来的任务提交都在
+  // 从根起步、以共享头结束，只有主干上的版本——分支上的版本不进主干的祖先链，不随合并下发
   const download = await rpc(page, fixture, 'admin_commit_exchange', {
     p_team_id: fixture.teamId,
     p_app_id: fixture.appId,
@@ -238,11 +238,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   for (const commit of exchanged)
     expect(computeCommitExchangeRecordFingerprint(commit), commit.commitId).toBe(commit.contentFingerprint);
   expect(exchange).toMatchObject({ head: finalHistory.head, more: false });
-  expect(exchanged.map(commit => commit.kind).filter(kind => kind !== 'normal')).toEqual([
-    'baseline',
-    'merge',
-    'merge'
-  ]);
+  expect(exchanged.map(commit => commit.kind)).toEqual(['baseline', 'normal', 'normal']);
   expect(exchanged[0].commitId).toBe(finalHistory.root);
   expect(exchanged.at(-1)?.commitId).toBe(finalHistory.head);
   const merges = finalHistory.audit.filter(event => event.action === 'merge');
@@ -290,7 +286,13 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(page.getByText('服务暂时不可用，请稍后按原请求重试', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '检查', exact: true }).click();
   await expect(page.getByText('尚未生成最终合并预览，检查未通过', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '确认或重试上次请求', exact: true }).click();
+  // 结果不确定的请求是「我的修改」页需要处理里的一条（ADMIN-US-232）：在条目上按原幂等键重试，再回到变更请求
+  await openView(page, '我的修改');
+  const uncertain = page.locator('[data-testid="attention-item"][data-kind="uncertain"]');
+  await uncertain.locator('[data-testid="attention-action"][data-action="retry"]').click();
+  await expect(uncertain).toHaveCount(0);
+  await page.goBack();
+  await page.getByRole('tab', { name: '检查', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   expect(candidateRequests).toHaveLength(2);
   expect(candidateRequests[1]).toBe(candidateRequests[0]);
@@ -321,7 +323,7 @@ test('对话框里没保存的输入：单独标出、推送被拦下、离开�
   await expect(unsavedInput(page)).toHaveText('有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支');
   await expectUnpushed(page, 1);
   // 推送被拦下并说明，确认条不打开（ADMIN-US-229 AC#5）：对话框是模态的，鼠标点不到顶栏，这里直接派发点击
-  await syncGroup(page).getByTestId('sync-push').dispatchEvent('click');
+  await syncAction(page).dispatchEvent('click');
   await expect(page.getByText('先在编辑界面里保存或取消未保存的输入', { exact: true })).toBeVisible();
   await expect(page.getByTestId('push-confirm')).toHaveCount(0);
   await expectUnpushed(page, 1);
@@ -371,11 +373,11 @@ test('离线冷启动只恢复有效授权的空间；过期和退出会锁定�
   await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
   await expect(page.getByText('离线机密草稿', { exact: true })).toHaveCount(0);
   await expect(editor(page)).toHaveCount(0);
-  // 联网后本机会话仍有效：登录页确认身份后直接回到原来的空间地址（ADMIN-US-237）
+  // 联网后本机会话仍有效：登录页确认身份后直接回到原来的工作台地址（ADMIN-US-237）
   await page.context().setOffline(false);
   await page.reload();
-  await expect(page).toHaveURL(/\/s\/[^/]+\/entities/);
-  // 直接回到原位：空间与分支都不用重新选
+  await expect(page).toHaveURL(/\/entities\/[^/]+\/[^/?#]+/);
+  // 直接回到原位：分支不用重新选
   await expectList(page, '资产分类', 'name', ['离线机密草稿']);
   await logout(page);
   await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
@@ -406,18 +408,14 @@ test('错误账号不能消费邀请；验证码不可重复登录', async ({ pa
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await enterWorkbench(page);
-  // 已是成员的账号在界面上没有接受邀请的表单（只在「还不是成员」页，ADMIN-US-237）：绕过界面直接用别人的邀请，服务端拒绝
-  const link = invitationLink(baseURL, fixture);
+  // 已是成员的账号在界面上没有接受邀请的入口（只在「还不是成员」页的落地卡片上，ADMIN-US-237、ADMIN-US-245）：绕过界面直接用别人的邀请，服务端拒绝
   const misused = await api(page, fixture, { type: 'accept_invite', id: fixture.invitation, tokenHash: fixture.token });
   expect(misused.status).not.toBe(200);
   expect(JSON.stringify(misused.body)).toContain('邀请无效或登录邮箱不匹配');
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
-  await other.getByText('接受工作台邀请', { exact: true }).click();
-  await other.getByLabel('邀请链接', { exact: true }).fill(link);
-  await other.getByRole('button', { name: '接受邀请', exact: true }).click();
-  await expect(other.getByText('邀请已接受', { exact: true })).toBeVisible();
+  await accept(other, fixture, baseURL);
   await logout(other);
   await expect(other.getByRole('button', { name: '登录', exact: true })).toBeVisible();
   await other.getByLabel('邮箱', { exact: true }).fill(fixture.reviewer.email);
@@ -487,7 +485,7 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await expect(page.getByRole('heading', { name: '同步', exact: true })).toBeVisible();
   await chooseLocale(page, 'zh-Hans');
   await openView(page, '分支');
-  await expect(syncGroup(page).getByTestId('sync-push')).toContainText('推送');
+  await expect(syncAction(page)).toContainText('已是最新');
   await expectList(page, '资产分类', 'name', ['同步']);
 });
 
@@ -507,21 +505,25 @@ test('跨设备分叉另存为新分支后原分支跟上云端，两边的版�
   await editRecord(other, '资产分类', ['name', '共同起点'], { 分类名: ['共同起点', '设备乙版本'] });
   await pushBranch(other);
   await editRecord(page, '资产分类', ['name', '共同起点'], { 分类名: ['共同起点', '设备甲版本'] });
-  // 云端这条分支已被另一台设备推进：推送被拒，结果写明原因并指向另存为新分支（ADMIN-US-229 AC#6）
+  // 云端这条分支已被另一台设备推进：推送被拒，结果写明原因并指向需要处理（ADMIN-US-229 AC#6，ADMIN-US-232 AC#1）
   const rejected = await pushRound(page);
   await expect(rejected).toHaveAttribute('data-kind', 'failure');
   await expect(rejected).toContainText('这条分支在另一台设备上已有新版本');
-  await expect(page.getByText('此分支已分叉，请另存为新分支', { exact: true })).toBeVisible();
-  // 「另存为新分支…」打开对话框，名称默认是「原分支名（分叉）」
-  await page.getByRole('button', { name: '另存为新分支…', exact: true }).click();
-  await expect(page.getByLabel('新分支名称', { exact: true })).toHaveValue('双设备任务（分叉）');
-  await fillSettled(page.getByLabel('新分支名称', { exact: true }), '保留设备甲');
-  await page.getByRole('button', { name: '另存为新分支', exact: true }).click();
+  // 出路在「我的修改」页需要处理的分叉条目上（ADMIN-US-232 AC#2）：名称默认是「原分支名（分叉）」
+  await openView(page, '我的修改');
+  const diverged = page.locator('[data-testid="attention-item"][data-kind="diverged"]');
+  await diverged.locator('[data-testid="attention-action"][data-action="fork"]').click();
+  const dialog = page.getByTestId('attention-fork-dialog');
+  await expect(dialog.getByTestId('attention-fork-name')).toHaveValue('双设备任务（分叉）');
+  await fillSettled(dialog.getByTestId('attention-fork-name'), '保留设备甲');
+  await dialog.getByTestId('attention-fork-confirm').click();
   await expect(branchChip(page)).toContainText('分支：保留设备甲');
+  await expect(diverged).toHaveCount(0);
+  await openView(page, '分支');
   await expectList(page, '资产分类', 'name', ['设备甲版本']);
+  // 原分支在本机已跟上云端分支头，不用再拉取
   await openBranch(page, '双设备任务');
   await expect(branchChip(page)).toContainText('分支：双设备任务');
-  await pullBranch(page);
   await expectList(page, '资产分类', 'name', ['设备乙版本']);
   await openBranch(page, '保留设备甲');
   await expect(branchChip(page)).toContainText('分支：保留设备甲');
@@ -542,12 +544,16 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
   await enterWorkbench(page);
+  // 阶段配置在「主干保护」页（ADMIN-US-243）：选多级审批后以默认的审核阶段为起点，加一个等待前面所有阶段的「财务复核」
   await openView(page, '主干保护');
-  await page.getByRole('button', { name: '添加审批阶段', exact: true }).click();
-  await page.getByLabel('阶段名称', { exact: true }).nth(1).fill('财务复核');
-  await page.getByLabel('等待前面所有阶段', { exact: true }).nth(1).check();
-  await page.getByRole('button', { name: '保存主干保护', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '主干保护修订号 2', exact: true })).toBeVisible();
+  await page.getByRole('radio', { name: '多级审批', exact: true }).check();
+  await page.getByTestId('stage-add').click();
+  const finance = page.getByTestId('stage-card').nth(1);
+  await finance.getByLabel('阶段名称', { exact: true }).fill('财务复核');
+  await finance.getByLabel('等待前面所有阶段', { exact: true }).check();
+  await page.getByTestId('settings-save').click();
+  await page.getByTestId('settings-confirm-submit').click();
+  await expect(page.getByTestId('protection-revision')).toHaveText('修订 2');
   await createTask(page, '分级采购');
   await createRecord(page, '资产分类', { 分类名: '已核对分类' });
   await expectUnpushed(page);
@@ -560,9 +566,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
-  await other.getByText('接受工作台邀请', { exact: true }).click();
-  await other.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture));
-  await other.getByRole('button', { name: '接受邀请', exact: true }).click();
+  await accept(other, fixture, baseURL);
   await openPr(other, '分级采购 · 待审核');
   await other.getByLabel('审批阶段', { exact: true }).selectOption({ label: '财务复核' });
   await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
@@ -617,8 +621,18 @@ test('工作台与本机数据之间往返：本机数据看不到工作台的�
   await expect(page.getByRole('button', { name: '+ 新增', exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
   await expect(page.getByTestId('branch-chip')).toHaveCount(0);
+  // 本机数据的列表在本机数据的实体壳里（不在工作台的实体页容器里）：直接读它的表格
   await expect
-    .poll(() => listRecords(page, ['name']).then(records => (records ?? []).map(record => record['name'])))
+    .poll(() =>
+      page
+        .getByTestId('entity-shell')
+        .locator('canvas')
+        .first()
+        .evaluate(canvas => {
+          const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
+          return table?.records?.map(record => record.name) ?? null;
+        })
+    )
     .toEqual([]);
   // 回到工作台：两条未推送的修改都在，分支仍是原来那条
   await page.getByTestId('local-data-back').click();
@@ -820,7 +834,8 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     type: 'invite',
     id: 'second',
     email: fixture.secondReviewer.email,
-    permissions: ['read', 'review'],
+    // 邀请只接受预设角色（ADMIN-US-245）：审核者
+    permissions: ['read', 'comment', 'review'],
     tokenHash: 'second-token',
     expiresAt: Date.now() + 60000,
     expectedVersion: 0
@@ -890,12 +905,12 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     active: false,
     expectedGeneration: generation++
   });
-  // 撤权事务里广播撤权事件，被撤权方的页面收到即锁定团队（回到团队列表），刷新按钮随之消失；尚未锁定时再手动刷新。
+  // 撤权事务里广播撤权事件，被撤权方的页面收到即锁定并离开工作台（D-25：显示无权访问页），刷新按钮随之消失；尚未锁定时再手动刷新。
   // 账号保持登录：顶栏账号菜单还在
   await expect(async () => {
     const refresh = other.getByRole('button', { name: '拉取最新状态', exact: true });
     if (await refresh.isVisible()) await refresh.click({ timeout: 1000 });
-    await expect(other.getByRole('heading', { name: '选择空间', exact: true })).toBeVisible({ timeout: 1000 });
+    await expect(other.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'no-access', { timeout: 1000 });
   }).toPass({ timeout: 15000 });
   await expect(other.getByRole('heading', { name: '变更请求', exact: true })).toHaveCount(0);
   await expect(other.getByRole('button', { name: fixture.name, exact: true })).toHaveCount(0);
@@ -1032,10 +1047,10 @@ test('撤权：被撤成员立即从在线列表消失并锁定，令牌刷新�
       active: false,
       expectedGeneration: 1
     });
-    // 撤权事件：管理者的在线列表立即移除该成员；被撤成员的页面不点刷新即锁定团队、回到团队列表并说明，账号保持登录
+    // 撤权事件：管理者的在线列表立即移除该成员；被撤成员的页面不点刷新即锁定并离开工作台、显示无权访问页并说明，账号保持登录
     await expect(presence(page)).not.toContainText(fixture.reviewer.email);
-    await expect(other.getByText('你已不是这个空间的成员，空间里的修改已锁定', { exact: true })).toBeVisible();
-    await expect(other.getByRole('heading', { name: '选择空间', exact: true })).toBeVisible();
+    await expect(other.getByText('你已不是工作台的成员，工作台里的修改已锁定', { exact: true })).toBeVisible();
+    await expect(other.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'no-access');
     await expect(accountMenu(other)).toContainText(fixture.reviewer.email);
     // 令牌刷新：Realtime 按 realtime.messages 的 RLS 重新鉴权，频道被服务端关闭。
     // GoTrue 的访问令牌按秒记 iat、不带 jti：与上一枚同一秒内刷新拿到的是逐字节相同的令牌，supabase-js 与 realtime-js
@@ -1197,10 +1212,12 @@ test('放弃修改：列表与表单立即回到分支上次存成的版本，�
   await createRecord(page, '资产分类', { 分类名: '放弃前的新分类' });
   await expectList(page, '资产分类', 'name', ['放弃前的改名', '放弃前的新分类']);
   await expectUnpushed(page, 2);
-  await page.getByRole('button', { name: '放弃修改', exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: '确认放弃', exact: true }).click();
+  // 入口在「我的修改」页（ADMIN-US-231 AC#8 接替上下文区里的入口）
+  await openView(page, '我的修改');
+  await page.getByTestId('my-changes-discard').click();
+  await page.getByTestId('my-changes-discard-dialog').getByTestId('my-changes-discard-confirm').click();
   await expect(page.getByText('已放弃修改，分支回到上一个版本', { exact: true })).toBeVisible();
-  // 不刷新、不重开任务：列表与表单立即读到任务头的数据
+  // 不刷新、不重开任务：回到实体页，列表与表单立即读到任务头的数据
   await expectList(page, '资产分类', 'name', ['已提交的分类']);
   expect(await recordValue(page, '资产分类', ['name', '已提交的分类'], '分类名')).toBe('已提交的分类');
   await expectUnpushed(page, 0);
@@ -1248,6 +1265,8 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
     stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }],
     expectedVersion: 2
   });
+  // 从历史恢复会在最新的主干上新建分支：先把第二次合并的主干版本拉取到本机（D-26 先拉取）
+  await pullBranch(page);
   // 历史与审计里第一次合并的那个版本（界面上显示短 ID，完整 ID 在 data 属性里）：从它创建恢复草稿
   await openView(page, '历史与审计');
   const version = page.locator(`details[data-commit-id="${first}"]`);
@@ -1287,8 +1306,8 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   const main = await mainRecords(page, fixture, fixture);
   expect(main).toContain('第一版名称');
   expect(main).not.toContain('第二版名称');
-  // 共享头只前进：新的合并提交以上一个共享头为第一父，两个旧版本的合并都还在历史里
-  expect((await commitOf(page, fixture, merged.head)).parentIds).toEqual([second.head, restoreTask.head]);
+  // 共享头只前进：新的合并版本唯一的父是上一个主干头（压缩合并，ADMIN-US-275），两个旧版本的合并都还在历史里
+  expect((await commitOf(page, fixture, merged.head)).parentIds).toEqual([second.head]);
   const history = await rpc(page, fixture, 'admin_commit_exchange', {
     p_team_id: fixture.teamId,
     p_app_id: fixture.appId,
@@ -1393,15 +1412,15 @@ test('授权快照还没取到时写入口全关、联网取到即放开；断�
   request
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
-  await login(page, fixture.admin);
-  // 授权来源连不上（请求发不出去）：进入空间即开库（ADMIN-US-237），所以在第一次进入之前挡下。页面由离线外壳的 Service Worker
-  // 控制，它不接手的请求回落到网络，Playwright 的 route 拦不到这种回落；改在浏览器的网络层（渲染进程发请求之前）挡下授权函数这一个地址。
-  // 这个会话只在打开团队库的这一段挂着：它的网络代理还在时，离线刷新之后页面读到的 navigator.onLine 不再是离线
+  // 授权来源连不上（请求发不出去）：登录后直接进入工作台并开库（ADMIN-US-237，D-25），所以在登录之前挡下。页面由离线外壳的
+  // Service Worker 控制，它不接手的请求回落到网络，Playwright 的 route 拦不到这种回落；改在浏览器的网络层（渲染进程发请求之前）
+  // 挡下授权函数这一个地址。这个会话只在打开团队库的这一段挂着：它的网络代理还在时，离线刷新之后页面读到的 navigator.onLine 不再是离线
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.enable');
   await cdp.send('Network.setBlockedURLs', {
     urls: [new URL('/rest/v1/rpc/rxdb_caller_grants', fixture.supabaseUrl).href]
   });
+  await login(page, fixture.admin);
   await enterWorkbench(page);
   await expect(editor(page)).toBeVisible();
   await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');

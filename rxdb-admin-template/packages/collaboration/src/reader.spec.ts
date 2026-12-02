@@ -427,11 +427,12 @@ describe('PR 详情与内容推导', () => {
       commit('m2', ['m1', 's2'], 'merge', 'alice', 'k2'),
       commit('t1', ['m1'], 'normal', 'bob', null)
     ];
-    const links: Record<string, { id: string; parent_id: string | null; kind: string }> = {
-      r: { id: 'r', parent_id: null, kind: 'baseline' },
-      m1: { id: 'm1', parent_id: 'r', kind: 'merge' },
-      m2: { id: 'm2', parent_id: 'm1', kind: 'merge' },
-      t1: { id: 't1', parent_id: 'm1', kind: 'normal' }
+    // 读取函数的行带出合并预览标识（迁移 202612020275），与提交元数据同一列
+    const links: Record<string, { id: string; parent_id: string | null; kind: string; candidate_id: string | null }> = {
+      r: { id: 'r', parent_id: null, kind: 'baseline', candidate_id: null },
+      m1: { id: 'm1', parent_id: 'r', kind: 'merge', candidate_id: 'k1' },
+      m2: { id: 'm2', parent_id: 'm1', kind: 'merge', candidate_id: 'k2' },
+      t1: { id: 't1', parent_id: 'm1', kind: 'normal', candidate_id: null }
     };
     const walk = (from: string, until: string | null) => {
       const rows = [];
@@ -496,6 +497,110 @@ describe('PR 详情与内容推导', () => {
     // 根的内容是空记录，不沿共享分支回退
     await expect(reader.commit(workspace, shared, 'r')).resolves.toMatchObject({ kind: 'baseline', records: {} });
     await expect(reader.commit(workspace, shared, 'missing')).rejects.toMatchObject({ code: 'not_found' });
+  });
+  it('压缩合并版本（单父 normal、带合并预览）按主干版本推导；分支血缘截断在它上面，读取函数不必交回更早的行（ADMIN-US-275）', async () => {
+    // 主干：根 r → 升级前的合并 m1（第二父 s1）→ 压缩合并 q2（唯一的父 m1）；任务提交 t1 从 q2 起步
+    const row = (id: string, parents: string[], kind: string, author: string | null, candidate: string | null) => ({
+      ...scope,
+      id,
+      parent_ids: parents,
+      kind,
+      author_id: author,
+      message: id,
+      candidate_id: candidate,
+      created_at: '2026-11-18T00:00:00.000Z'
+    });
+    const commits = [
+      row('r', [], 'baseline', null, null),
+      row('m1', ['r', 's1'], 'merge', 'alice', 'k1'),
+      row('q2', ['m1'], 'normal', 'alice', 'k2'),
+      row('t1', ['q2'], 'normal', 'bob', null)
+    ];
+    const links = Object.fromEntries(
+      commits.map(commit => [
+        commit.id,
+        { id: commit.id, parent_id: commit.parent_ids[0] ?? null, kind: commit.kind, candidate_id: commit.candidate_id }
+      ])
+    );
+    const walk = (from: string, until: string | null) => {
+      const rows = [];
+      for (let cursor: string | null = from; cursor && cursor !== until; cursor = links[cursor].parent_id)
+        rows.push(links[cursor]);
+      return rows;
+    };
+    /** 与迁移里的 admin_commit_lineage() 一样：只穿过不带合并预览标识的 normal，含停下的那一个。 */
+    const lineage = (id: string) => {
+      const rows = [links[id]];
+      while (rows.at(-1)!.kind === 'normal' && rows.at(-1)!.candidate_id === null)
+        rows.push(links[rows.at(-1)!.parent_id!]);
+      return rows;
+    };
+    const unit = { unit_id: 'u', transaction_id: null, origin: 'local', sequence: 0 };
+    const changes = [
+      {
+        ...unit,
+        commit_id: 'q2',
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entity_id: 'a',
+        operation: 'update',
+        patch: { name: 'A2' },
+        inverse_patch: { name: 'A1' }
+      },
+      {
+        ...unit,
+        commit_id: 't1',
+        namespace: 'assets',
+        entity: 'AssetCategory',
+        entity_id: 'b',
+        operation: 'insert',
+        patch: { name: 'B' },
+        inverse_patch: null
+      }
+    ];
+    const calls: string[] = [];
+    const { source } = memorySource(
+      { admin_commits: commits, admin_candidates: [{ ...scope, id: 'k2', pr_id: 'pr-2' }] },
+      {
+        admin_shared_records: () => ({
+          head: 'q2',
+          records: [{ record_id: 'a', entity: 'AssetCategory', fields: { name: 'A2' } }]
+        }),
+        admin_commit_path: args => walk(String(args['p_from']), (args['p_until'] as string | null) ?? null),
+        admin_commit_lineage: args => {
+          calls.push(String(args['p_id']));
+          return lineage(String(args['p_id']));
+        },
+        admin_commit_changes: args =>
+          changes.filter(change => (args['p_commit_ids'] as string[]).includes(change.commit_id))
+      }
+    );
+    const reader = new CollaborationReader(() => source);
+    const shared = { head: 'q2', root: 'r' };
+    await expect(reader.commit(workspace, shared, 'q2')).resolves.toMatchObject({
+      id: 'q2',
+      parentIds: ['m1'],
+      kind: 'normal',
+      candidateId: 'k2',
+      records: { a: { entity: 'AssetCategory', fields: { name: 'A2' } } }
+    });
+    await expect(reader.commit(workspace, shared, 'm1')).resolves.toMatchObject({
+      kind: 'merge',
+      records: { a: { entity: 'AssetCategory', fields: { name: 'A1' } } }
+    });
+    // 主干版本不走血缘；分支版本的血缘只有 t1 与锚点 q2
+    expect(calls).toEqual([]);
+    await expect(reader.commit(workspace, shared, 't1')).resolves.toMatchObject({
+      records: {
+        a: { entity: 'AssetCategory', fields: { name: 'A2' } },
+        b: { entity: 'AssetCategory', fields: { name: 'B' } }
+      }
+    });
+    expect(calls).toEqual(['t1']);
+    expect(lineage('t1').map(link => link.id)).toEqual(['t1', 'q2']);
+    // 经合并预览找回变更请求
+    await expect(reader.candidatePr(workspace, 'k2')).resolves.toBe('pr-2');
+    await expect(reader.candidatePr(workspace, 'missing')).rejects.toMatchObject({ code: 'not_found' });
   });
 });
 
@@ -642,5 +747,139 @@ describe('本人在各空间的成员行（ADMIN-US-237）', () => {
       expect.objectContaining({ where: { user_id: { eq: 'alice' } }, offset: 0 }),
       expect.objectContaining({ where: { user_id: { eq: 'alice' } }, offset: readPageSize })
     ]);
+  });
+});
+
+describe('成员名下进行中的分支与变更请求（ADMIN-US-241 移除成员的确认框）', () => {
+  const owned = (id: string, seq: number, owner = 'dave', extra: Row = {}) => ({ ...task(id, seq, owner), ...extra });
+  const request = (id: string, seq: number, taskId: string, status: string, author = 'dave', extra: Row = {}) => ({
+    ...pr(id, seq, taskId),
+    author_id: author,
+    status,
+    ...extra
+  });
+
+  it('名下进行中的分支是没有已合并变更请求的分支，进行中的变更请求是作者名下未送审或审核中的：已合并的分支不计入', async () => {
+    const { source } = memorySource({
+      admin_tasks: [
+        owned('t1', 1),
+        owned('t2', 2),
+        owned('t3', 3),
+        owned('t4', 4, 'erin'),
+        owned('t5', 5, 'dave', { team_id: 'other-team' })
+      ],
+      admin_prs: [
+        request('p1', 1, 't1', 'review'),
+        request('p3', 2, 't3', 'merged'),
+        request('p4', 3, 't4', 'review', 'erin'),
+        request('p5', 4, 't5', 'review', 'dave', { team_id: 'other-team' })
+      ]
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 2,
+      requests: 1
+    });
+  });
+
+  it('被关闭的变更请求不计入进行中，但它的分支没有合并就仍是进行中的分支；未送审的算进行中', async () => {
+    const { source } = memorySource({
+      admin_tasks: [owned('t1', 1), owned('t2', 2), owned('t3', 3)],
+      admin_prs: [request('p1', 1, 't1', 'closed'), request('p2', 2, 't2', 'draft'), request('p3', 3, 't3', 'merged')]
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 2,
+      requests: 1
+    });
+  });
+
+  it('没有分支也没有变更请求时两个数都是 0，不发多余的变更请求查询', async () => {
+    const { source, queries } = memorySource({ admin_tasks: [], admin_prs: [] });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 0,
+      requests: 0
+    });
+    expect(queries.filter(item => item.view === 'admin_prs' && 'columns' in item.query)).toEqual([]);
+  });
+
+  it('名下的分支超过一页时翻页读完，已合并的分支按每批 50 个标识分批核对，分批读的结果合并计数', async () => {
+    const total = readPageSize + 70;
+    const tasks = Array.from({ length: total }, (_, index) => owned(`t${index}`, index + 1));
+    const merged = [3, 60, 120, total - 1].map(index => request(`p${index}`, index + 1, `t${index}`, 'merged'));
+    const { source, queries } = memorySource({ admin_tasks: tasks, admin_prs: merged });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: total - merged.length,
+      requests: 0
+    });
+    const lookups = queries.filter(item => item.view === 'admin_prs' && 'columns' in item.query);
+    expect(lookups).toHaveLength(Math.ceil(total / 50));
+    for (const { query } of lookups)
+      expect(query).toMatchObject({
+        columns: ['task_id'],
+        where: { team_id: { eq: 'team' }, app_id: { eq: 'assets' }, status: { eq: 'merged' } }
+      });
+    const sizes = lookups.map(({ query }) =>
+      'columns' in query ? (query.where['task_id'] as { in: string[] }).in.length : 0
+    );
+    expect(sizes.slice(0, -1).every(size => size === 50)).toBe(true);
+    expect(sizes.reduce((sum, size) => sum + size, 0)).toBe(total);
+  });
+
+  it('变更请求的计数按作者与状态在工作台范围内读，只读计数不读行', async () => {
+    const { source, queries } = memorySource({ admin_tasks: [], admin_prs: [request('p1', 1, 't1', 'review')] });
+    await new CollaborationReader(() => source).ownedWork(workspace, 'dave');
+    expect(queries.find(item => 'count' in item.query)).toEqual({
+      view: 'admin_prs',
+      query: {
+        count: {
+          team_id: { eq: 'team' },
+          app_id: { eq: 'assets' },
+          author_id: { eq: 'dave' },
+          status: { in: ['draft', 'review'] }
+        }
+      }
+    });
+  });
+});
+
+describe('邀请预览（ADMIN-US-245）', () => {
+  it('以令牌摘要调读取函数：入参只有工作区、邀请标识与摘要，原样返回函数的结果；身份不满足时为 null', async () => {
+    const joinable = {
+      status: 'joinable',
+      workbench: '资产工作台',
+      inviter: 'admin@example.test',
+      permissions: ['read', 'edit', 'comment'],
+      expiresAt: 5000
+    };
+    const { source, queries } = memorySource(
+      {},
+      { admin_invitation_preview: args => (args['p_token_hash'] === 'digest' ? joinable : null) }
+    );
+    const reader = new CollaborationReader(() => source);
+    expect(await reader.invitationPreview(workspace, 'invite', 'digest')).toEqual(joinable);
+    expect(await reader.invitationPreview(workspace, 'invite', 'other')).toBeNull();
+    expect(queries.map(item => item.view)).toEqual(['admin_invitation_preview', 'admin_invitation_preview']);
+  });
+
+  it('经 PostgREST 走 POST 的函数调用：参数在请求体里，不在请求地址里', async () => {
+    const requests: { url: string; method: string; body: string }[] = [];
+    const client = createClient('https://project.supabase.test', 'public-key', {
+      global: {
+        fetch: async (input, init) => {
+          requests.push({ url: String(input), method: init?.method ?? 'GET', body: String(init?.body ?? '') });
+          return new Response('{"status":"voided"}', { headers: { 'content-type': 'application/json' } });
+        }
+      }
+    });
+    const reader = new CollaborationReader(() => supabaseReadSource(client));
+    expect(await reader.invitationPreview(workspace, 'invite', 'a'.repeat(64))).toEqual({ status: 'voided' });
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({ method: 'POST' });
+    expect(requests[0].url).toBe('https://project.supabase.test/rest/v1/rpc/admin_invitation_preview');
+    expect(JSON.parse(requests[0].body)).toEqual({
+      p_team_id: 'team',
+      p_app_id: 'assets',
+      p_invitation_id: 'invite',
+      p_token_hash: 'a'.repeat(64)
+    });
   });
 });

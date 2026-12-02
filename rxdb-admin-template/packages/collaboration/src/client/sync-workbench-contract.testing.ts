@@ -4,14 +4,18 @@
  */
 import type { Permission } from '../model.js';
 import { roleIds, rolePresets, type Role } from '../roles.js';
+import { unknownGrants } from '../space-features.js';
 import type { CollaborationController } from './controller.js';
 import type { AuthSession } from './session.js';
 import {
+  installSyncWorkbench,
   spaceAccessCommandKeys,
   spaceAccessKeys,
+  spaceAccessOf,
   syncWorkbench,
   syncWorkbenchCommandKeys,
   syncWorkbenchKeys,
+  type SpaceAccessState,
   type SyncWorkbench
 } from './sync-workbench.js';
 
@@ -100,7 +104,7 @@ export function installSpaceAccessFixture(granted: readonly Permission[]): SyncW
     failure: async () => undefined,
     dispose: () => undefined,
     ensureSaved: () => undefined,
-    pending: () => null,
+    pendingRequests: () => [],
     localMainHead: () => null,
     pendingMain: async () => null,
     changed: () => controller.dispatchEvent(new Event('change')),
@@ -133,4 +137,50 @@ export function installSpaceAccessFixture(granted: readonly Permission[]): SyncW
   workbench.controller();
   controller.changed();
   return workbench;
+}
+
+/** 门组件单测用的授权替身（ADMIN-US-242）：换授权并通知订阅者。 */
+export interface SpaceAccessSwitch {
+  /**
+   * 换成新的授权：权限数组为已知授权，null 为授权未知。
+   *
+   * @param granted - 新的授权
+   */
+  set(granted: readonly Permission[] | null): void;
+}
+
+/**
+ * 在缺省接口前缀上装一个只带授权的内核替身（三端门组件的单测用）：`useSpaceAccess()` 读到的快照经 `spaceAccessOf()` 构造，与内核同形；
+ * 替身没有同步状态，读 `state` 直接报错。用例结束调 `resetSyncWorkbenches()`。
+ *
+ * @param granted - 起始授权：权限数组为已知授权，null 为授权未知
+ * @returns 换授权的入口
+ */
+export function installSpaceAccessSwitch(granted: readonly Permission[] | null): SpaceAccessSwitch {
+  const listeners = new Set<() => void>();
+  const space = { teamId: 'fixture-team', appId: 'fixture-app', name: '夹具工作台' };
+  const accessOf = (next: readonly Permission[] | null): SpaceAccessState =>
+    spaceAccessOf(space, next ? { status: 'known', permissions: next } : unknownGrants);
+  let access = accessOf(granted);
+  installSyncWorkbench('/collaboration-api', {
+    get state(): never {
+      throw new Error('installSpaceAccessSwitch: the access fixture has no sync state');
+    },
+    get access() {
+      return access;
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    dispose() {
+      listeners.clear();
+    }
+  });
+  return {
+    set(next) {
+      access = accessOf(next);
+      for (const listener of [...listeners]) listener();
+    }
+  };
 }

@@ -1,14 +1,16 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Perform } from './elements.js';
+import { createInvitationLink } from './invitation-link.js';
 import type { TaskEntry } from './task-ledger.js';
-import { invitationCard, invitationInputTestId, offlineTasks, type TeamPickerActions } from './team-picker.js';
+import { invitationEntry, offlineTasks, type TeamPickerActions } from './team-picker.js';
 
 let window: Window;
 function stub(url: string) {
   window = new Window({ url });
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('location', window.location);
+  vi.stubGlobal('Event', window.Event);
 }
 beforeEach(() => stub('https://app.example/'));
 afterEach(() => {
@@ -19,11 +21,7 @@ function setup() {
   const perform: Perform = async work => {
     await work();
   };
-  const actions: TeamPickerActions = {
-    perform,
-    openOffline: vi.fn(async () => undefined),
-    acceptInvitation: vi.fn(async () => undefined)
-  };
+  const actions: TeamPickerActions = { perform, openOffline: vi.fn(async () => undefined) };
   /** 按可访问名称找按钮：对辅助技术隐藏的图标不算在名称里。 */
   const button = (root: ParentNode, name: string) =>
     [...root.querySelectorAll('button')].find(node => {
@@ -34,26 +32,24 @@ function setup() {
   return { actions, button };
 }
 
-describe('「还不是成员」页的接受邀请（ADMIN-US-237，D-25 改写）', () => {
-  it('按填写的邀请链接接受；当前地址就是邀请链接时预先填好并提示', async () => {
-    const plain = setup();
-    const card = invitationCard(plain.actions);
-    expect(card.textContent).toContain('接受工作台邀请');
-    const link = card.querySelector<HTMLInputElement>('input[aria-label="邀请链接"]')!;
-    expect(link.value).toBe('');
-    link.value = 'https://app.example/#join=x';
-    plain.button(card, '接受邀请').click();
-    await vi.waitFor(() => expect(plain.actions.acceptInvitation).toHaveBeenCalledWith('https://app.example/#join=x'));
-    const ticket = encodeURIComponent(JSON.stringify({ teamId: 'team', appId: 'assets', id: 'i', token: 't' }));
-    stub(`https://app.example/#join=${ticket}`);
-    const carried = invitationCard(setup().actions);
-    expect(carried.querySelector<HTMLInputElement>('input[aria-label="邀请链接"]')!.value).toContain('#join=');
-    expect(carried.textContent).toContain('已从当前地址读取邀请链接');
+describe('「还不是成员」页的邀请入口（ADMIN-US-245）', () => {
+  it('只有粘贴邀请链接的框，没有「接受邀请」按钮：加入与拒绝都在落地卡片上', () => {
+    const entry = invitationEntry(vi.fn());
+    expect(entry.textContent).toContain('接受工作台邀请');
+    expect(entry.querySelector('[data-testid="invite-paste"]')?.getAttribute('aria-label')).toBe('邀请链接');
+    const names = [...entry.querySelectorAll('button')].map(node => node.textContent);
+    expect(names).toEqual(['查看邀请']);
+    expect(names).not.toContain('接受邀请');
   });
 
-  it('邀请链接输入框带标识', () => {
-    const card = invitationCard(setup().actions);
-    expect(card.querySelector(`[data-testid="${invitationInputTestId}"]`)?.getAttribute('aria-label')).toBe('邀请链接');
+  it('粘贴有效的邀请链接：交给挂载方打开落地卡片', () => {
+    const open = vi.fn();
+    const entry = invitationEntry(open);
+    const link = createInvitationLink('https://app.example/', { teamId: 'team', appId: 'assets', id: 'i', token: 't' });
+    const input = entry.querySelector<HTMLInputElement>('[data-testid="invite-paste"]')!;
+    input.value = link;
+    input.dispatchEvent(new window.Event('input') as unknown as Event);
+    expect(open).toHaveBeenCalledWith(link);
   });
 });
 

@@ -12,11 +12,12 @@ const ready: SyncReasonState = {
   schema: 'ok',
   running: null,
   pendingRequest: false,
+  diverged: false,
   branchClosed: null,
   pushable: 3
 };
 
-/** 本故事九种情形各自的现场（只改一处）。 */
+/** 九种情形（ADMIN-US-227）与 ADMIN-US-232 的分叉各自的现场（只改一处）。 */
 const situations: Record<string, Partial<SyncReasonState>> = {
   'session-expired': { online: false, sessionExpired: true },
   offline: { online: false },
@@ -25,12 +26,13 @@ const situations: Record<string, Partial<SyncReasonState>> = {
   'schema-mismatch': { schema: 'app-newer' },
   running: { running: 'pull' },
   'pending-request': { pendingRequest: true },
+  diverged: { diverged: true },
   'branch-closed': { branchClosed: 'merged' },
   'nothing-to-push': { pushable: 0 }
 };
 
 describe('停用原因表（ADMIN-US-227 AC#4）', () => {
-  it('表的次序就是优先级，九个原因码齐全', () => {
+  it('表的次序就是优先级，九个原因码与分叉（ADMIN-US-232）齐全', () => {
     expect(syncReasonCodes).toEqual([
       'session-expired',
       'offline',
@@ -39,6 +41,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       'schema-mismatch',
       'running',
       'pending-request',
+      'diverged',
       'branch-closed',
       'nothing-to-push'
     ]);
@@ -49,7 +52,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
     expect(syncDisabledReason('pull', ready)).toBeNull();
   });
 
-  it('九种情形各自让推送停用，原因码对应，文案写明原因与下一步、互不相同', () => {
+  it('十种情形各自让推送停用，原因码对应，文案写明原因与下一步、互不相同', () => {
     const texts = new Set<string>();
     for (const [code, change] of Object.entries(situations)) {
       const reason = syncDisabledReason('push', { ...ready, ...change });
@@ -58,7 +61,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       expect(reason?.next, code).not.toBe('');
       texts.add(`${reason?.reason}${reason?.next}`);
     }
-    expect(texts.size).toBe(9);
+    expect(texts.size).toBe(10);
   });
 
   it('拉取只因会话过期、离线、应用较旧与进行中停用；没有可拉取的版本时照样可点', () => {
@@ -72,6 +75,7 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       { grants: 'unknown' as const, canEdit: false },
       { canEdit: false },
       { pendingRequest: true },
+      { diverged: true },
       { branchClosed: 'merged' as const },
       { pushable: 0 }
     ]) {
@@ -119,5 +123,21 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
   it('空间库还没打开（进入空间、确定位置还在进行）时拉取按进行中停用，写明正在进入空间（ADMIN-US-230）', () => {
     const reason = syncDisabledReason('pull', { ...ready, databaseOpen: false });
     expect(reason).toMatchObject({ code: 'running', reason: '正在进入工作台', next: '结束后可用' });
+  });
+
+  it('分叉（ADMIN-US-232）：只停推送，排在结果不确定的请求之后、分支已合并之前；原因与下一步都指向「我的修改」页的需要处理', () => {
+    const reason = syncDisabledReason('push', { ...ready, diverged: true });
+    expect(reason).toEqual({
+      code: 'diverged',
+      reason: '此分支已分叉',
+      next: '在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上'
+    });
+    expect(syncDisabledReason('push', { ...ready, diverged: true, pendingRequest: true })?.code).toBe(
+      'pending-request'
+    );
+    expect(syncDisabledReason('push', { ...ready, diverged: true, branchClosed: 'merged' })?.code).toBe('diverged');
+    expect(syncDisabledReason('push', { ...ready, pendingRequest: true })?.next).toBe(
+      '在「我的修改」页的需要处理里确认结果或重试'
+    );
   });
 });

@@ -43,19 +43,19 @@ function setup(
     online?: boolean;
     unsaved?: boolean;
     pr?: TaskPrActions;
+    fork?: boolean;
   } = {}
 ) {
   const controller = {
     task,
     online: options.online ?? true,
     unsavedInput: options.unsaved ?? false,
-    discardDraft: vi.fn(async () => undefined),
     fork: vi.fn(async () => undefined)
   } satisfies TaskViewController;
   const perform: Perform = async work => {
     await work();
   };
-  const view = taskView(controller, perform, options.pr);
+  const view = taskView(controller, perform, options.pr, { fork: options.fork ?? true });
   const buttons = (name: string) => [...view.querySelectorAll('button')].filter(node => node.textContent === name);
   const texts = () => [...view.querySelectorAll('p')].map(node => node.textContent);
   return { controller, view, buttons, texts };
@@ -69,14 +69,13 @@ describe('当前分支的操作条（ADMIN-US-249 起位置与状态在芯片与
     expect(view.textContent).not.toContain('任务：');
     expect(view.dataset['testid']).toBe('branch-actions');
   });
-  it('工作树有条目时可以放弃修改；没有条目、只有没推送的版本时没有放弃入口', () => {
-    expect(setup(open({ saved: 2 })).buttons('放弃修改')).toHaveLength(1);
-    expect(setup(open({ localHead: 'c1', unpushed: 1 })).buttons('放弃修改')).toHaveLength(0);
+  it('「放弃修改」迁到「我的修改」页（ADMIN-US-231 AC#8）：上下文区不论有没有修改都没有这个入口', () => {
+    expect(setup(open({ saved: 2 })).buttons('放弃修改')).toHaveLength(0);
+    expect(setup(open({ saved: 1, restoring: true })).buttons('放弃修改')).toHaveLength(0);
   });
-  it('来自历史恢复的工作树单独标出，恢复会话期间也能放弃', () => {
-    const { texts, buttons } = setup(open({ saved: 1, restoring: true }));
+  it('来自历史恢复的工作树单独标出', () => {
+    const { texts } = setup(open({ saved: 1, restoring: true }));
     expect(texts()).toContain('修改来自历史版本的恢复，推送后形成新的版本');
-    expect(buttons('放弃修改')).toHaveLength(1);
   });
   it('编辑界面里有未保存的输入时另起一行标出（ADMIN-US-205 AC#5）；没有时不显示', () => {
     const { view } = setup(open({ saved: 2 }), { unsaved: true });
@@ -88,7 +87,7 @@ describe('当前分支的操作条（ADMIN-US-249 起位置与状态在芯片与
   it('产品文案经词条表翻译', () => {
     useTranslation(key => `<${key.replace('collaboration.', '')}>`);
     const { buttons } = setup(open({ saved: 1 }));
-    expect(buttons('<放弃修改>')).toHaveLength(1);
+    expect(buttons('<另存为新分支…>')).toHaveLength(1);
   });
 });
 
@@ -100,17 +99,9 @@ describe('任务视图的动作', () => {
     expect(view.querySelector('[data-commit-id]')).toBeNull();
     expect(view.querySelector('details')).toBeNull();
   });
-  it('放弃草稿先确认：取消什么都不做，确认之后才放弃', async () => {
-    const { buttons, controller } = setup(open({ saved: 1 }));
-    buttons('放弃修改')[0].click();
-    const dialog = () => document.querySelector('dialog');
-    expect(dialog()?.textContent).toContain('列表与表单回到这条分支上次存成的版本');
-    [...dialog()!.querySelectorAll('button')].find(node => node.textContent === '取消')!.click();
-    await vi.waitFor(() => expect(dialog()).toBeNull());
-    expect(controller.discardDraft).not.toHaveBeenCalled();
-    buttons('放弃修改')[0].click();
-    [...dialog()!.querySelectorAll('button')].find(node => node.textContent === '确认放弃')!.click();
-    await vi.waitFor(() => expect(controller.discardDraft).toHaveBeenCalledTimes(1));
+  it('分叉时的另存在需要处理的条目上（ADMIN-US-232 AC#2 接替）：操作条只在已合并的分支上给「另存为新分支…」', () => {
+    expect(setup(open(), { fork: false }).buttons('另存为新分支…')).toHaveLength(0);
+    expect(setup(open(), { fork: true }).buttons('另存为新分支…')).toHaveLength(1);
   });
   it('另存为新分支在对话框里填名称，带上输入的名称另存；离线时不可用', async () => {
     const { buttons, controller } = setup(open({ remoteHead: 'c1', localHead: 'c2', unpushed: 1 }));

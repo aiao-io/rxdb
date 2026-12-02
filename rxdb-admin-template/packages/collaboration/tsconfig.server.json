@@ -16,6 +16,8 @@
     "src/derive.ts",
     "src/rows.ts",
     "src/approval.ts",
+    "src/roles.ts",
+    "src/protection.ts",
     "src/reader.ts",
     "src/read-source.ts"
   ],

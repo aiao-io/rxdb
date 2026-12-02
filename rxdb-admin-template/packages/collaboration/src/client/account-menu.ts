@@ -1,6 +1,8 @@
+import { roleLabel, type Role } from '../roles.js';
 import { alert, avatar, button, dropdown, element, statusDot } from './elements.js';
 import { icon } from './icons.js';
 import { authSession, type AuthSession } from './session.js';
+import { shellLocation, type ShellLocationSignal } from './shell-location.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 /** 挂载顶栏账号菜单时的选项；三端应用传入的内容对称。 */
@@ -20,13 +22,18 @@ export interface AccountMenuOptions {
    * ADMIN-US-267 下线本机工作台库时不再给出。
    */
   localDataPath?: string;
+  /** 外壳的位置信号（ADMIN-US-227），默认是全应用共用的 {@link shellLocation}：「我的角色」读其中工作台的角色。 */
+  location?: ShellLocationSignal;
 }
 
 /**
  * 后台外壳顶栏右侧的账号菜单（全局认证的入口）：未登录时是「登录」，登录后只显示头像（D-26：可访问名称与悬停提示带邮箱），
- * 展开后有邮箱与登录状态、「本机数据（未同步）」入口（ADMIN-US-237）与「退出账号」。登录后直接进入工作台，没有空间清单（D-25）。
+ * 展开后有邮箱、登录状态与我的角色（ADMIN-US-241）、「本机数据（未同步）」入口（ADMIN-US-237）与「退出账号」。
+ * 登录后直接进入工作台，没有空间清单（D-25）。
  *
  * @remarks
+ * 「我的角色」只订阅轻量入口里的位置信号，不导入同步工作台内核（菜单首屏就加载）：信号里的角色来自工作台本机库的授权快照，
+ * 快照变化时内核改写它，菜单随之重绘；在本机数据里没有这一行，授权未知（角色为空）时显示「角色未知」。
  * 退出经全局会话：先跑登记过的退出前检查（例如团队协作的编辑界面还有没保存的输入），被拒绝时原因显示在菜单里；
  * 退出成功之后由应用的路由把页面带到登录页。点在菜单外或按 Esc 收起菜单。
  * @param host 承载菜单的容器元素（外壳顶栏的扩展位）；卸载时清空。
@@ -36,6 +43,7 @@ export interface AccountMenuOptions {
 export function mountAccount(host: HTMLElement, options: AccountMenuOptions): () => void {
   useTranslation(options.translate);
   const session = options.session ?? authSession();
+  const where = options.location ?? shellLocation;
   let failure = '';
   let disposed = false;
   function render() {
@@ -78,6 +86,8 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
       element('span', session.online ? '已登录' : '离线 · 使用上次验证过的身份')
     );
     text.append(element('p', email, 'truncate text-sm font-medium', true), status);
+    const here = where.value;
+    if (here.kind === 'space') text.append(roleRow(here.role));
     identity.append(avatar(email, 'md'), text);
     const list = element('ul', '', 'menu w-full p-0');
     if (options.localDataPath) list.append(localData(options.localDataPath));
@@ -97,6 +107,18 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     panel.append(identity, element('div', '', 'h-px bg-base-300'), list);
     if (failure) panel.append(alert(failure, 'warning'));
     return details;
+  }
+  /** 「我的角色」：读位置信号里工作台的角色（授权快照），授权未知时写明角色未知（ADMIN-US-241）。 */
+  function roleRow(role: Role | null): HTMLElement {
+    const row = element(
+      'p',
+      role ? tx('我的角色：{v0}', { v0: tx(roleLabel(role)) }) : tx('角色未知'),
+      'text-xs text-base-content/70',
+      true
+    );
+    row.dataset['testid'] = 'account-role';
+    row.dataset['role'] = role ?? 'unknown';
+    return row;
   }
   /** 「本机数据（未同步）」：到本机数据子树，收起菜单（ADMIN-US-237 AC#12）。 */
   function localData(path: string): HTMLLIElement {
@@ -127,6 +149,7 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
   };
   host.className = 'contents';
   session.addEventListener('change', render);
+  const unsubscribeLocation = where.subscribe(render);
   document.addEventListener('click', close);
   document.addEventListener('keydown', escape);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
@@ -134,6 +157,7 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
   return () => {
     disposed = true;
     session.removeEventListener('change', render);
+    unsubscribeLocation();
     document.removeEventListener('click', close);
     document.removeEventListener('keydown', escape);
     unsubscribeLanguage?.();

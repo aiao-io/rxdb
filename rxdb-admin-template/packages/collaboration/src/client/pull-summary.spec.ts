@@ -62,6 +62,27 @@ describe('拉取结果摘要（ADMIN-US-230 AC#2、AC#11）', () => {
     });
   });
 
+  it('压缩合并写下的单父 normal 版本与升级前的双父合并版本混在主干上：第一父链上的都列出，分支上的版本不再随合并下发（ADMIN-US-275）', () => {
+    const squash = (commitId: string, parent: string, units: Unit[]) =>
+      commit(commitId, [parent], units, { message: `Merge 调价 ${commitId}`, authorId: 'user-merger' });
+    const commits = [
+      commit('b1', ['m0'], [unit('AssetCategory', 'x', 'insert')]),
+      commit('m1', ['m0', 'b1'], [unit('AssetCategory', 'x', 'insert')]),
+      squash('s2', 'm1', [unit('AssetCategory', 'y', 'insert')]),
+      squash('s3', 's2', [unit('AssetCategory', 'x', 'update'), unit('Asset', 'a', 'insert')])
+    ];
+    const summary = summarizePull(commits, 's3', 'm0');
+    expect(summary.versions.map(version => [version.id, version.kind, version.parentId])).toEqual([
+      ['s3', 'normal', 's2'],
+      ['s2', 'normal', 'm1'],
+      ['m1', 'merge', 'm0']
+    ]);
+    expect(summary.versions[0]).toMatchObject({ message: 'Merge 调价 s3', authorId: 'user-merger' });
+    expect(summary).toMatchObject({ added: 3, modified: 0, removed: 0 });
+    // 从压缩合并版本之后拉取：只有它们自己
+    expect(summarizePull(commits.slice(2), 's3', 'm1').versions.map(version => version.id)).toEqual(['s3', 's2']);
+  });
+
   it('先新增后删除的记录不计入；本机主干头就是云端头时什么都没有', () => {
     const commits = [
       commit('m1', ['m0', 'b1'], [unit('Asset', 'tmp', 'insert')]),

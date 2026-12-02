@@ -2,7 +2,12 @@ import { RxDB, SyncType } from '@aiao/rxdb';
 import type { I18n } from '@aiao/rxdb-i18n';
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import { useRxDB } from '@aiao/rxdb-react';
-import type { CollaborationOptions, mountCollaboration, TeamDatabaseFactory } from '@rxdb-admin-template/collaboration';
+import {
+  spaceAccessOf,
+  type CollaborationOptions,
+  type mountCollaboration,
+  type TeamDatabaseFactory
+} from '@rxdb-admin-template/collaboration';
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { act, cleanup, render } from '@testing-library/react';
 import { StrictMode, type ReactNode } from 'react';
@@ -22,6 +27,8 @@ const mocks = vi.hoisted(() => ({
     canEdit: false,
     listeners: new Set<() => void>()
   },
+  /** 授权快照的替身（ADMIN-US-242：写数据与路由的门都查功能权限表），载入模块之后装上。 */
+  access: undefined as unknown as (canEdit: boolean) => unknown,
   shell: { i18n: undefined as unknown as I18n },
   dispose: vi.fn<() => void>(),
   mount: vi.fn<typeof mountCollaboration>(),
@@ -40,7 +47,9 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
     get branchOpen() {
       return mocks.workbench.branchOpen;
     },
-    access: { can: () => mocks.workbench.canEdit },
+    get access() {
+      return mocks.access(mocks.workbench.canEdit);
+    },
     subscribe: (listener: () => void) => {
       mocks.workbench.listeners.add(listener);
       return () => mocks.workbench.listeners.delete(listener);
@@ -48,6 +57,16 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
   })
 }));
 vi.mock('../rxdb/setup_rxdb', () => ({ default: () => mocks.database }));
+// 同内核：授权没变时交出同一个快照（`useSyncExternalStore` 要求快照稳定）
+const accessSnapshots = new Map<boolean, unknown>();
+mocks.access = canEdit => {
+  if (!accessSnapshots.has(canEdit))
+    accessSnapshots.set(
+      canEdit,
+      spaceAccessOf(null, { status: 'known', permissions: canEdit ? ['read', 'edit'] : ['read'] })
+    );
+  return accessSnapshots.get(canEdit);
+};
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
 
@@ -154,7 +173,9 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     const { host } = lastMount();
     expect(host.tagName).toBe('DIV');
-    expect(host).toBe(view.getByTestId('space-page').firstElementChild);
+    // 宿主在路由的门里（ADMIN-US-242）：门包住协作界面与实体页出口
+    expect(host.parentElement?.parentElement).toBe(view.getByTestId('space-access-gate'));
+    expect(view.getByTestId('space-page').contains(host)).toBe(true);
     expect(host.isConnected).toBe(true);
   });
 

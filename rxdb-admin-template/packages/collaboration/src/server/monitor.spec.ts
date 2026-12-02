@@ -40,6 +40,19 @@ describe('脱敏', () => {
     expect(clean).toContain('Key (email)=([email]) already exists');
     expect(clean).toContain('otp [digits] for user');
   });
+  it('拒绝与加入邀请的请求体里的令牌同样被脱敏：整条请求体出现在错误里时不露出明文令牌（ADMIN-US-245）', () => {
+    for (const type of ['decline_invite', 'accept_invite']) {
+      const body = JSON.stringify({ type, operationId: 'op', id: 'invite', tokenHash: secrets.rawToken });
+      const clean = redact(`failed to process ${body}`);
+      expect(leaks(clean), type).toEqual([]);
+      expect(clean).toContain(`"type":"${type}"`);
+      expect(clean).toContain('"tokenHash":"[redacted]');
+    }
+    const nested = redact(
+      `{"command":{"type":"decline_invite","tokenHash":"${secrets.rawToken}"},"email":"${secrets.email}"}`
+    );
+    expect(leaks(nested)).toEqual([]);
+  });
   it('保留排障需要的内容：UUID 标识、SQLSTATE、短数字与压缩产物里的堆栈行列号', () => {
     const text =
       'team 0b4f8a8e-5c6f-4b44-9d43-97e34cbb6c21 failed with 23505 after 3 retries\n' +

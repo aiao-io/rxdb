@@ -1,4 +1,5 @@
-import type { Member } from '../model.js';
+import { onTrunk } from '../derive.js';
+import type { CommitKind, Member } from '../model.js';
 import { userElement, withUserContent } from './elements.js';
 import { tx } from './translate.js';
 
@@ -81,19 +82,56 @@ export interface VersionLabel {
 }
 
 /**
- * 版本说明的格式化：拉取结果、历史分区等经它呈现版本，不直接显示服务端写下的说明。
+ * 要呈现的版本：种类、说明与作者；经服务端读到的合并版本另带它依据的合并预览（`CommitSummary.candidateId`）。
+ */
+export interface VersionSource {
+  readonly kind: CommitKind;
+  readonly message: string;
+  readonly authorId: string | null;
+  readonly candidateId?: string;
+}
+
+/**
+ * 版本说明的格式化：拉取结果、历史分区等经它呈现版本，不直接显示服务端写下的说明。主干上的合并版本按服务端同一判定认出
+ * （`derive.ts` 的 `onTrunk()`）：升级前的双父合并版本按种类，压缩合并写下的单父版本按合并预览标识（ADMIN-US-275）。
  *
- * @param version - 版本的种类、说明与作者
+ * @param version - 版本的种类、说明、作者与合并预览标识
  * @param members - 成员列表（取显示名）
  * @param fallback - 不在成员列表里时用的身份（见 {@link personName}）
  * @returns 呈现用的说明与人物
  */
 export function versionLabel(
-  version: { readonly kind: string; readonly message: string; readonly authorId: string | null },
+  version: VersionSource,
   members: readonly Pick<Member, 'id' | 'email'>[],
   fallback?: { id: string; email: string } | null
 ): VersionLabel {
-  const merged = version.kind === 'merge';
+  return labelOf(version, onTrunk(version), members, fallback);
+}
+
+/**
+ * 已知在主干上的版本的说明（ADMIN-US-275）：拉取摘要列的是本机主干镜像第一父链上的版本，它们都是合并进主干的版本
+ * （C12：主干上的版本一律呈现为「合并：〈标题〉」，只标合并人）；交换记录不带合并预览标识，压缩合并版本的种类又是 `normal`，
+ * 只能按位置认，不能按 {@link versionLabel} 的判定认。
+ *
+ * @param version - 版本的说明与作者
+ * @param members - 成员列表（取显示名）
+ * @param fallback - 不在成员列表里时用的身份（见 {@link personName}）
+ * @returns 呈现用的说明与人物
+ */
+export function trunkVersionLabel(
+  version: Pick<VersionSource, 'message' | 'authorId'>,
+  members: readonly Pick<Member, 'id' | 'email'>[],
+  fallback?: { id: string; email: string } | null
+): VersionLabel {
+  return labelOf(version, true, members, fallback);
+}
+
+function labelOf(
+  version: Pick<VersionSource, 'message' | 'authorId'>,
+  merged: boolean,
+  members: readonly Pick<Member, 'id' | 'email'>[],
+  fallback: { id: string; email: string } | null | undefined
+): VersionLabel {
   const title =
     merged && version.message.startsWith(mergePrefix) ? version.message.slice(mergePrefix.length) : version.message;
   return {

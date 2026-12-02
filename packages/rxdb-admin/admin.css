@@ -119,14 +119,18 @@
     --size-selector: 0.1875rem;
   }
 
-  /* ── 根布局 ── */
+  /*
+   * ── 根布局 ──
+   * 外壳本身从不滚动（滚动在内容区里）：用 clip 而不是 hidden。hidden 的容器仍能被程序滚动，状态栏纵向不裁剪，
+   * 里面的元素（如分支芯片的焦点环）略高出底边时，聚焦会把整个外壳滚上去几像素，状态栏随之离开窗口底边。
+   */
   .admin-shell {
     position: relative;
     display: flex;
     width: 100%;
     height: 100%;
     min-height: 0;
-    overflow: hidden;
+    overflow: clip;
     background: var(--color-base-100);
     color: var(--color-base-content);
   }

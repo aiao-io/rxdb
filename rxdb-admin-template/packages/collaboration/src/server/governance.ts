@@ -291,7 +291,11 @@ function assertStage(
     '前置审批阶段尚未完成'
   );
 }
-/** 合并前的授权与状态校验：候选当前且检查通过、来源与目标符合预期、没有阻塞意见与未处理线程、审批阶段全部满足。 */
+/**
+ * 合并前的授权与状态校验：候选当前且检查通过、来源与目标符合预期、候选有改动、没有阻塞意见与未处理线程、审批阶段全部满足。
+ * 候选没有改动（分支上的修改已全部在主干上）时压缩合并没有可写的单元（平台的 `normal` 版本至少一个单元），
+ * 先于审批拒绝：这条变更请求可以关闭，等批准也合不进去（ADMIN-US-275）。
+ */
 function mergeGuards(state: Workspace, user: Identity, command: Extract<Command, { type: 'merge' }>) {
   authorize(state, user, 'merge');
   const pr = prFor(state, command.prId);
@@ -299,6 +303,7 @@ function mergeGuards(state: Workspace, user: Identity, command: Extract<Command,
   const candidate = checkedCandidate(state, pr, command.candidateId);
   expected(candidate.source, command.expectedSource);
   expected(candidate.target, command.expectedTarget);
+  demand(candidate.changes.length > 0, 'empty', '合并预览没有改动：分支上的修改已全部在主干上，可以关闭这条变更请求');
   demand(!blockers(state, pr.id).length, 'review', '存在未解除的退回修改');
   demand(
     !Object.values(state.threads).some(t => t.prId === pr.id && t.required && !t.resolved),
@@ -317,11 +322,12 @@ function mergeGuards(state: Workspace, user: Identity, command: Extract<Command,
 /** 合并提交的消息：`Merge <PR 标题>`。PR 标题的长度上限据此让出前缀，生成的消息因此不超过提交消息的上限（见 `input.ts`）。 */
 export const mergeMessage = (title: string) => `Merge ${title}`;
 /**
- * 服务端合成的合并提交（平台交换记录）：种类 `merge`，第一父是共享头、第二父是任务头（两者总是不同：建 PR 与生成候选
- * 都要求任务头不是它的共同起点，任务头因此是任务提交，不会是共享分支上的提交）；作者是合并人，消息 `Merge <PR 标题>`。
- * 单元就是候选存储的变更——合并结果相对第一父（目标版本 T，即此刻的共享头）的增量；整次合并是一笔原子写，
- * 全部单元共用 `unitId`（取合并提交 ID，生产环境是 UUIDv7），`transactionId` 为 null，来源 `local`。
- * 任务的改动已全部在共享分支上时候选没有变更，合并提交就没有单元（平台允许只记祖先关系的合并）。
+ * 服务端合成的压缩合并版本（平台交换记录，ADMIN-US-275、契约 C12「压缩合并」）：种类 `normal`，唯一的父是事务内读到的
+ * 主干头，不以来源分支的头为父，分支上的版本因此不进入主干的祖先链；作者是合并人，消息 `Merge <变更请求标题>`。
+ * 单元就是候选存储的变更——合并结果相对主干头（目标版本 T）的增量；整次合并是一笔原子写，全部单元共用 `unitId`
+ * （取版本 ID，生产环境是 UUIDv7），`transactionId` 为 null，来源 `local`。平台要求 `normal` 至少一个单元，候选没有改动的合并
+ * 在 {@link mergeGuards} 里就被拒绝。版本行另记候选标识（不在交换记录里），服务端与界面按它认出主干上的合并版本
+ * （`derive.ts` 的 `onTrunk()`）；升级前写下的双父 `merge` 版本保持原样，照旧按种类认出。
  * 内容指纹用平台的 `computeCommitExchangeRecordFingerprint()` 计算。
  */
 function mergeCommit(
@@ -332,11 +338,10 @@ function mergeCommit(
   head: string,
   env: Environment
 ) {
-  demand(candidate.source !== state.head, 'empty', '分支没有已推送的版本');
   return withFingerprint({
     commitId: head,
-    parentIds: [state.head, candidate.source],
-    kind: 'merge',
+    parentIds: [state.head],
+    kind: 'normal',
     message: mergeMessage(pr.title),
     authorId: user.id,
     createdAt: new Date(env.now).toISOString(),
@@ -387,9 +392,11 @@ function merge(
   state.head = head;
   pr.status = 'merged';
   pr.revision++;
+  // 结果即审计详情：来源分支、合并时的来源头与合并预览，历史与审计经它们追溯分支上的版本（ADMIN-US-275 AC#2）
   return {
     head,
     prId: pr.id,
+    taskId: pr.taskId,
     candidateId: candidate.id,
     source: candidate.source,
     policy: structuredClone(state.policy),

@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { AttentionStore, type AttentionItem, type AttentionStorage } from './attention.js';
+import {
+  attentionActions,
+  attentionKinds,
+  AttentionStore,
+  mergeAttention,
+  type AttentionItem,
+  type AttentionStorage
+} from './attention.js';
 
 /** 内存里的 `localStorage`：按插入顺序列键。 */
 class MemoryStorage implements AttentionStorage {
@@ -26,9 +33,13 @@ const item = (id: string, createdAt: number, branchId: string | null = 'b1'): At
   id,
   kind: 'diverged',
   branchId,
+  branchName: branchId ? '调价' : null,
   createdAt,
   reason: '此分支已分叉',
-  ways: ['fork', 'discard-follow']
+  actions: [attentionActions.fork, attentionActions['discard-follow']],
+  details: [{ label: '错误码', value: 'diverged' }],
+  blocks: true,
+  relatesTo: null
 });
 
 describe('需要处理条目的存储（ADMIN-US-227）', () => {
@@ -96,5 +107,57 @@ describe('需要处理条目的存储（ADMIN-US-227）', () => {
     unsubscribe();
     store.register(item('b', 20));
     expect(listener).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('条目形状的扩展、类型表与合集（ADMIN-US-232）', () => {
+  it('动作带标识、词条与是否需要在线：放弃只清本机记录，不需要联网；类型表登记分叉（落盘）与结果不确定（派生）', () => {
+    expect(Object.values(attentionActions).map(action => [action.id, action.online])).toEqual([
+      ['fork', true],
+      ['discard-follow', true],
+      ['confirm', true],
+      ['retry', true],
+      ['resend', true],
+      ['abandon', false]
+    ]);
+    expect(attentionKinds).toEqual({
+      diverged: { source: 'stored', blocks: true },
+      uncertain: { source: 'derived', blocks: false }
+    });
+  });
+
+  it('落盘的条目带子类、技术详情与对应事件，刷新后原样读回；形状不完整（阶段 1 的旧形状、没有动作）的跳过并清掉', () => {
+    const storage = new MemoryStorage();
+    const store = new AttentionStore(storage, space);
+    store.register({ ...item('a', 10), subkind: 'mirror', relatesTo: 'pr-1' });
+    expect(new AttentionStore(storage, space).list()[0]).toMatchObject({
+      subkind: 'mirror',
+      relatesTo: 'pr-1',
+      details: [{ label: '错误码', value: 'diverged' }]
+    });
+    storage.setItem(
+      `${store.keyPrefix}old`,
+      JSON.stringify({ id: 'old', kind: 'diverged', createdAt: 1, reason: 'x', ways: ['fork'] })
+    );
+    storage.setItem(`${store.keyPrefix}empty`, JSON.stringify({ ...item('empty', 2), actions: [] }));
+    expect(store.list().map(entry => entry.id)).toEqual(['a']);
+    expect(storage.getItem(`${store.keyPrefix}old`)).toBeNull();
+  });
+
+  it('合集：落盘与派生的条目按产生时间并列，同一标识只留先出现的那条', () => {
+    const merged = mergeAttention([item('b', 20), item('a', 30)], [item('c', 10), item('b', 5)]);
+    expect(merged.map(entry => [entry.id, entry.createdAt])).toEqual([
+      ['c', 10],
+      ['b', 20],
+      ['a', 30]
+    ]);
+  });
+
+  it('移除不存在的条目不通知订阅者', () => {
+    const store = new AttentionStore(new MemoryStorage(), space);
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.remove('missing');
+    expect(listener).not.toHaveBeenCalled();
   });
 });

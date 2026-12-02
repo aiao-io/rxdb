@@ -1,6 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Identity, Notice } from '../model.js';
+import { CollaborationError, type Identity, type InvitationPreview, type Notice } from '../model.js';
+import { snapshotGrants, spaceFeatureState } from '../space-features.js';
 import type { HeaderActions } from './chrome.js';
 import type { WorkspaceEntry } from './controller.js';
 import { modal } from './elements.js';
@@ -10,13 +11,17 @@ import type { AuthSession } from './session.js';
 import { pickWorkbench, sameSpace, spaceRouteOf } from './space-directory.js';
 import { canLeaveSpace, reportSpaceUnsaved } from './space-leave.js';
 import { resetSyncWorkbenches } from './sync-workbench.js';
-import type { TeamPickerActions } from './team-picker.js';
 
 /**
  * mount.ts 只做编排：控制器与各分区视图都换成替身，用例只看编排本身——进入唯一的工作台、重绘时机、界面上下文（分区与
  * PR 选中态）、工作台实体页报来的未保存输入、提示条与卸载清理。
  */
 const h = vi.hoisted(() => {
+  /** 功能权限表的判定在用例模块载入之后装上（`vi.hoisted` 里不能静态导入）。 */
+  const judge = {} as {
+    snapshotGrants: (typeof import('../space-features.js'))['snapshotGrants'];
+    spaceFeatureState: (typeof import('../space-features.js'))['spaceFeatureState'];
+  };
   const controllers: FakeController[] = [];
   const prs: FakePrs[] = [];
   const state = {
@@ -24,8 +29,11 @@ const h = vi.hoisted(() => {
     threads: [] as string[],
     /** 共享数据区里放一个面板上的输入框（编辑区之外），用来模拟用户在面板上打字。 */
     sharedInput: false,
-    /** 我在工作台有没有成员管理权。 */
-    canManage: true
+    /** 工作台本机库的授权快照（ADMIN-US-242：入口与门都经功能权限表读它）；缺省六项俱全。 */
+    grants: { status: 'known', permissions: ['read', 'edit', 'comment', 'review', 'merge', 'manage'] } as {
+      status: 'unknown' | 'known';
+      permissions: string[];
+    }
   };
   /** 控制器替身：只有 mount.ts 直接用到的状态与方法。 */
   class FakeController extends EventTarget {
@@ -62,12 +70,8 @@ const h = vi.hoisted(() => {
     });
     ensureSaved = vi.fn();
     trackPresence = vi.fn();
-    permits = vi.fn(() => true);
-    pending = vi.fn((): unknown => null);
-    pendingExpired = vi.fn(() => false);
-    retryPending = vi.fn(async () => undefined);
-    resendPending = vi.fn(async () => undefined);
-    discardPending = vi.fn();
+    pendingRequests = vi.fn((): unknown[] => []);
+    messageDetail: { code: string; raw: string } | null = null;
     selectWorkspace = vi.fn(async (workspace: WorkspaceEntry) => {
       this.workspace = workspace;
       this.snapshot = { prs: [{ id: 'p1', taskId: 't1', title: 'PR', status: 'review' }], root: 'root' };
@@ -96,10 +100,29 @@ const h = vi.hoisted(() => {
       this.workspace = { teamId: space.teamId, appId: space.appId, name: space.teamId };
       this.changed();
     });
-    acceptInvitation = vi.fn(async (teamId: string, appId: string) =>
-      this.selectWorkspace({ teamId, appId, name: teamId })
-    );
-    teamDatabase = vi.fn(() => (this.task ? this.database : undefined));
+    acceptInvitation = vi.fn<
+      (teamId: string, appId: string, id: string, token: string, operationId?: string) => Promise<void>
+    >(async (teamId, appId) => this.selectWorkspace({ teamId, appId, name: teamId }));
+    declineInvitation = vi.fn<
+      (teamId: string, appId: string, id: string, token: string, operationId?: string) => Promise<void>
+    >(async () => undefined);
+    previewInvitation = vi.fn<(ticket: unknown) => Promise<InvitationPreview | null>>(async () => null);
+    enterIfMember = vi.fn<(teamId: string, appId: string) => Promise<boolean>>(async () => false);
+    logout = vi.fn(async () => undefined);
+    /** 进入工作台即开库（ADMIN-US-237）：替身库只带授权快照与写入订阅，授权取自 `state.grants`。 */
+    teamDatabase = vi.fn(() => {
+      if (this.task) return this.database;
+      if (!this.workspace) return undefined;
+      return {
+        grantsStatus: () => state.grants.status,
+        permits: (permission: string) =>
+          state.grants.status === 'known' && state.grants.permissions.includes(permission),
+        onWrite: () => () => undefined
+      };
+    });
+    /** 同真实控制器：经同一个读法读授权快照，按功能权限表判定（ADMIN-US-242）。 */
+    grants = vi.fn(() => judge.snapshotGrants(this.teamDatabase() as never));
+    feature = vi.fn((key: string) => judge.spaceFeatureState(key as never, this.grants()));
     dispose = vi.fn();
     constructor() {
       super();
@@ -138,13 +161,19 @@ const h = vi.hoisted(() => {
   return {
     FakeController,
     FakePrs,
+    judge,
     controllers,
     prs,
     state,
     header: undefined as HeaderActions | undefined,
     perform: undefined as ((work: () => Promise<unknown>) => Promise<void>) | undefined,
-    picker: undefined as TeamPickerActions | undefined,
-    openNotice: undefined as ((notice: Notice) => void) | undefined
+    /** 「还不是成员」页的粘贴框解析成功之后调的函数（挂载方传给邀请入口的）。 */
+    openInvitation: undefined as ((link: string) => void) | undefined,
+    openNotice: undefined as ((notice: Notice) => void) | undefined,
+    /** 成员页拿到的应用内跳转（确认框里「去调整审批阶段」用，ADMIN-US-241）。 */
+    membersNavigate: undefined as ((path: string) => void) | undefined,
+    /** 主干保护页拿到的应用内跳转（合格审核者不足时的出路用，ADMIN-US-243）。 */
+    protectionNavigate: undefined as ((path: string) => void) | undefined
   };
 });
 type FakeController = InstanceType<typeof h.FakeController>;
@@ -152,8 +181,6 @@ type FakeController = InstanceType<typeof h.FakeController>;
 vi.mock('./controller.js', () => ({ CollaborationController: h.FakeController }));
 vi.mock('./pr-view.js', () => ({ PullRequestView: h.FakePrs }));
 vi.mock('./chrome.js', () => ({
-  settingsViews: ['members', 'invite', 'invitations', 'protection'],
-  canManage: () => h.state.canManage,
   pageHeader: (_controller: unknown, actions: HeaderActions) => {
     h.header = actions;
     return document.createElement('header');
@@ -166,8 +193,8 @@ vi.mock('./team-picker.js', () => ({
     node.textContent = entries.map(entry => entry.name).join('、');
     return node;
   },
-  invitationCard: (actions: TeamPickerActions) => {
-    h.picker = actions;
+  invitationEntry: (open: (link: string) => void) => {
+    h.openInvitation = open;
     const node = document.createElement('div');
     node.dataset['view'] = 'invitation';
     return node;
@@ -203,10 +230,37 @@ vi.mock('./history-view.js', () => ({
     return document.createElement('div');
   }
 }));
-vi.mock('./members-view.js', () => ({ membersView: () => document.createElement('div') }));
+vi.mock('./members-view.js', () => ({
+  membersView: (_controller: unknown, _perform: unknown, options?: { navigate?: (path: string) => void }) => {
+    h.membersNavigate = options?.navigate;
+    const node = document.createElement('div');
+    node.dataset['view'] = 'members';
+    return node;
+  }
+}));
 vi.mock('./invite-view.js', () => ({ inviteView: () => document.createElement('div') }));
 vi.mock('./invitations-view.js', () => ({ invitationsView: () => document.createElement('div') }));
-vi.mock('./protection-view.js', () => ({ protectionView: () => document.createElement('div') }));
+vi.mock('./protection-view.js', () => ({
+  protectionView: (_controller: unknown, _perform: unknown, options: { navigate: (path: string) => void }) => {
+    h.protectionNavigate = options.navigate;
+    const node = document.createElement('div');
+    node.dataset['view'] = 'protection';
+    return node;
+  }
+}));
+/** 「我的修改」页（ADMIN-US-231）的替身：记下每次挂载与卸载。 */
+const myChangesMounts = vi.hoisted(() => [] as { host: HTMLElement; options: unknown; disposed: boolean }[]);
+vi.mock('./my-changes.js', () => ({
+  mountMyChanges: (host: HTMLElement, options: unknown) => {
+    const mounted = { host, options, disposed: false };
+    myChangesMounts.push(mounted);
+    host.dataset['view'] = 'my-changes';
+    return () => {
+      mounted.disposed = true;
+    };
+  },
+  myChangesPath: (tab: string) => (tab === 'history' ? '/my-changes?tab=history' : '/my-changes')
+}));
 vi.mock('./notifications-view.js', () => ({
   notificationsView: (_controller: unknown, _perform: unknown, open: (notice: Notice) => void) => {
     h.openNotice = open;
@@ -218,6 +272,9 @@ vi.mock('./notifications-view.js', () => ({
 vi.mock('./offline-shell.js', () => ({ prepareOfflineShell: vi.fn(async () => undefined) }));
 vi.mock('./team-database.js', () => ({ openTeamDatabase: vi.fn() }));
 vi.mock('./session.js', () => ({ authSession: vi.fn() }));
+
+h.judge.snapshotGrants = snapshotGrants;
+h.judge.spaceFeatureState = spaceFeatureState;
 
 let window: Window;
 beforeEach(() => {
@@ -246,7 +303,7 @@ beforeEach(() => {
   h.prs.length = 0;
   h.state.threads = [];
   h.state.sharedInput = false;
-  h.state.canManage = true;
+  h.state.grants = { status: 'known', permissions: ['read', 'edit', 'comment', 'review', 'merge', 'manage'] };
 });
 afterEach(() => {
   // 控制器由同步工作台内核持有（按接口前缀单例）：每条用例结束释放，下一条重新建
@@ -258,7 +315,6 @@ afterEach(() => {
 const alice: Identity = { id: 'alice', email: 'alice@example.test', verified: true };
 const teamA: WorkspaceEntry = { teamId: 'a', appId: 'app', name: 'A' };
 const teamB: WorkspaceEntry = { teamId: 'b', appId: 'app', name: 'B' };
-const unsaved = Object.assign(new Error('先在编辑界面里保存或取消未保存的输入'), { code: 'unsaved' });
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 
 /** 应用路由的替身：导航即按站点根下的地址改位置并通知订阅者（同真实路由，地址变了才重绘）。 */
@@ -312,6 +368,32 @@ async function inPullRequest() {
   expect(page.prs.selected).toBe('p1');
   return page;
 }
+
+describe('「我的修改」页（ADMIN-US-231）', () => {
+  it('地址 /my-changes 挂上页面、不挂工作台的页头；重绘之间是同一个元素、不摘下再插回；页签经路由记进地址；离开分区时卸载', async () => {
+    myChangesMounts.length = 0;
+    const { host, controller, route } = setup(member, '/my-changes');
+    await settle();
+    expect(myChangesMounts).toHaveLength(1);
+    const [mounted] = myChangesMounts;
+    expect(host.contains(mounted.host)).toBe(true);
+    expect(host.dataset['section']).toBe('my-changes');
+    const parent = mounted.host.parentElement!;
+    const moved = vi.spyOn(parent, 'replaceChildren');
+    controller.changed();
+    await settle();
+    expect(myChangesMounts).toHaveLength(1);
+    expect(moved).not.toHaveBeenCalled();
+    expect(host.contains(mounted.host)).toBe(true);
+    (mounted.options as { selectTab: (tab: string) => void }).selectTab('history');
+    expect(route.navigate).toHaveBeenLastCalledWith('/my-changes?tab=history');
+    expect(myChangesMounts).toHaveLength(1);
+    route.go('/changes');
+    await settle();
+    expect(mounted.disposed).toBe(true);
+    expect(host.contains(mounted.host)).toBe(false);
+  });
+});
 
 describe('挂载与卸载', () => {
   it('挂载即初始化控制器；卸载后移除监听、关闭还开着的对话框并清空容器', async () => {
@@ -384,13 +466,87 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     await settle();
     expect(route.navigate).toHaveBeenLastCalledWith('/changes/p1');
   });
-  it('没有成员管理权时成员页的地址回到第一个页面', async () => {
-    h.state.canManage = false;
+  it('点开邀请被拒绝的通知进入「邀请记录」，不选变更请求（ADMIN-US-245）', async () => {
+    const { controller, prs, route } = setup(member, '/notifications');
+    await settle();
+    h.openNotice!({
+      id: 'n1',
+      userId: 'alice',
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: 1,
+      kind: 'invite-declined',
+      details: { invitationId: 'i1' }
+    });
+    controller.changed();
+    await settle();
+    expect(route.navigate).toHaveBeenLastCalledWith('/invitations');
+    expect(prs.selected).toBeNull();
+  });
+  it('登记进工作台的自定义页面（ADMIN-US-242 AC#6）：协作界面只渲染实体页上方的上下文区，不把地址带回实体页', async () => {
+    const page = setup(member, '/entities');
+    await settle();
+    page.route.navigate.mockClear();
+    page.route.state = { section: 'page', changeId: null };
+    for (const listener of [...page.route.listeners]) listener();
+    page.controller.changed();
+    await settle();
+    expect(page.host.dataset['section']).toBe('entities');
+    expect(page.route.navigate).not.toHaveBeenCalled();
+  });
+  it('没有成员管理权时成员页停在原地址，协作界面不渲染成员页；无权访问页由三端的门组件显示（ADMIN-US-242 AC#3）', async () => {
+    h.state.grants = { status: 'known', permissions: ['read', 'edit', 'comment'] };
+    const page = setup(member, '/members');
+    await settle();
+    expect(page.view()).toBeUndefined();
+    expect(h.membersNavigate).toBeUndefined();
+    expect(page.route.navigate).not.toHaveBeenCalled();
+    // 授权未知时同样不渲染「设置」组的页面，地址不变
+    h.state.grants = { status: 'unknown', permissions: [] };
+    page.route.go('/invitations');
+    await settle();
+    expect(page.view()).toBeUndefined();
+    expect(page.route.navigate).not.toHaveBeenCalled();
+    // 角色中途变成管理员：不刷新即渲染
+    h.state.grants = { status: 'known', permissions: ['read', 'edit', 'comment', 'review', 'merge', 'manage'] };
+    page.route.go('/members');
+    page.controller.changed();
+    await settle();
+    expect(page.view()).toBe('members');
+  });
+  it('成员页拿到应用内跳转：确认框里调整审批阶段的入口经路由去主干保护页（ADMIN-US-241 AC#4）', async () => {
     const { route } = setup(member, '/members');
     await settle();
-    expect(route.navigate).toHaveBeenLastCalledWith('/entities');
+    expect(h.membersNavigate).toBeTypeOf('function');
+    h.membersNavigate!('/protection');
+    expect(route.navigate).toHaveBeenLastCalledWith('/protection');
   });
-  it('读不到部署的工作区：清单还没读到时不下结论；此设备没有副本是「还不是成员」页并带接受邀请，留有副本是无权访问页', async () => {
+  it('主干保护页拿到应用内跳转（合格审核者不足时去邀请成员）；主干保护变更的通知让管理员进入主干保护页，其他成员留在通知页（ADMIN-US-243）', async () => {
+    const page = setup(member, '/protection');
+    await settle();
+    expect(page.view()).toBe('protection');
+    h.protectionNavigate!('/invite');
+    expect(page.route.navigate).toHaveBeenLastCalledWith('/invite');
+    const notice = { id: 'n1', kind: 'protection', prId: null, threadId: null } as unknown as Notice;
+    page.route.go('/notifications');
+    await settle();
+    h.openNotice!(notice);
+    page.controller.changed();
+    await settle();
+    expect(page.route.navigate).toHaveBeenLastCalledWith('/protection');
+    h.state.grants = { status: 'known', permissions: ['read', 'edit', 'comment'] };
+    page.route.go('/notifications');
+    await settle();
+    page.route.navigate.mockClear();
+    h.openNotice!(notice);
+    page.controller.changed();
+    await settle();
+    expect(page.view()).toBe('notifications');
+    expect(page.route.navigate).not.toHaveBeenCalled();
+  });
+  it('读不到部署的工作区：清单还没读到时不下结论；此设备没有副本是「还不是成员」页，留有副本是无权访问页，两页都带粘贴邀请链接的框与落地卡片（ADMIN-US-240、ADMIN-US-245）', async () => {
     const page = setup(controller => {
       controller.user = alice;
     }, '/changes');
@@ -401,11 +557,15 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     const unavailable = () => page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]');
     expect(unavailable()?.dataset['reason']).toBe('not-member');
     expect(unavailable()?.querySelector('[data-view="invitation"]')).not.toBeNull();
+    // 落地卡片没有邀请时隐藏
+    expect(page.host.querySelector<HTMLElement>('[data-testid="invite-card"]')?.hidden).toBe(true);
     expect(page.controller.selectWorkspace).not.toHaveBeenCalled();
     page.controller.hasDeviceCopy.mockReturnValue(true);
     page.controller.changed();
     expect(unavailable()?.dataset['reason']).toBe('no-access');
-    expect(unavailable()?.querySelector('[data-view="invitation"]')).toBeNull();
+    // 曾是成员的账号拿到新的邀请链接也要能加入：无权访问页同样给出粘贴框与落地卡片
+    expect(unavailable()?.querySelector('[data-view="invitation"]')).not.toBeNull();
+    expect(page.host.querySelector<HTMLElement>('[data-testid="invite-card"]')?.hidden).toBe(true);
     // 两种页面都不出现回到空间列表的入口（D-25 没有空间列表）
     expect(page.host.querySelector('[data-testid="space-unavailable-to-spaces"]')).toBeNull();
   });
@@ -471,28 +631,202 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     expect(canLeaveSpace('/local')).toBe(true);
     history.replaceState(null, '', '/');
   });
-  it('「还不是成员」页接受邀请：被拒时不导航；接受成功后清掉地址里的邀请、进入工作台并回到站点根', async () => {
-    const { controller, host, route } = setup(controller => {
-      controller.user = alice;
-      controller.directoryLoaded = true;
-    });
+});
+
+/** 邀请的落地卡片（ADMIN-US-245）：真实的卡片挂在「还不是成员」页上，控制器是替身。 */
+describe('邀请的落地卡片', () => {
+  const ticket = { teamId: 'b', appId: 'app', id: 'i', token: 'secret-token' };
+  const link = createInvitationLink('https://app.test/', ticket);
+  const joinable: InvitationPreview = {
+    status: 'joinable',
+    workbench: 'B 工作台',
+    inviter: 'admin@example.test',
+    permissions: ['read', 'edit', 'comment'],
+    expiresAt: Date.now() + 86_400_000
+  };
+  const outsider = (controller: FakeController) => {
+    controller.user = alice;
+    controller.directoryLoaded = true;
+    controller.previewInvitation.mockResolvedValue(joinable);
+  };
+  /** 页面地址带着邀请：happy-dom 在 replaceState 改了地址片段之后异步派发 hashchange（浏览器不派发），等它过去再挂载。 */
+  const openAddress = async () => {
+    history.replaceState(null, '', `/${new URL(link).hash}`);
     await settle();
-    expect(h.picker).toBeDefined();
-    const link = createInvitationLink('https://app.test/', { teamId: 'b', appId: 'app', id: 'i', token: 't' });
-    controller.acceptInvitation.mockRejectedValueOnce(unsaved);
-    await expect(h.picker!.acceptInvitation(link)).rejects.toBe(unsaved);
+  };
+  const card = (host: HTMLElement) => host.querySelector<HTMLElement>('[data-testid="invite-card"]')!;
+  /** 卡片此刻在页面上显示着（收起后要么隐藏，要么已不在页面里）。 */
+  const shown = (host: HTMLElement) => {
+    const node = host.querySelector<HTMLElement>('[data-testid="invite-card"]');
+    return !!node && !node.hidden;
+  };
+  const action = (host: HTMLElement, testid: string) =>
+    host.querySelector<HTMLButtonElement>(`[data-testid="${testid}"]`)!;
+
+  it('粘贴框解析成功：把邀请片段写到地址上、读预览并在说明之上显示卡片；加入被拒时不导航，卡片按预览换呈现', async () => {
+    const { controller, host, route } = setup(outsider);
+    await settle();
+    expect(card(host).hidden).toBe(true);
+    h.openInvitation!(link);
+    expect(location.hash).toMatch(/^#join=/);
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('joinable'));
+    expect(controller.previewInvitation).toHaveBeenCalledWith(ticket);
+    // 卡片是说明页的第一个孩子，在「还不是成员」的说明之上
+    const unavailable = host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')!;
+    expect(unavailable.previousElementSibling).toBe(card(host));
+    controller.previewInvitation.mockResolvedValue({ status: 'voided' });
+    controller.acceptInvitation.mockRejectedValueOnce(
+      new CollaborationError('unsaved', '先在编辑界面里保存或取消未保存的输入')
+    );
+    action(host, 'invite-join').click();
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('voided'));
     expect(route.navigate).not.toHaveBeenCalled();
-    history.replaceState(null, '', '/#join=x');
+    expect(controller.workspace).toBeNull();
+  });
+
+  it('加入成功：令牌与幂等键交给控制器，清掉地址里的邀请、进入工作台并回到站点根，卡片随之收起', async () => {
+    const { controller, host, route } = setup(outsider);
+    await settle();
+    h.openInvitation!(link);
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('joinable'));
     controller.acceptInvitation.mockImplementationOnce(async (teamId: string, appId: string) => {
       controller.workspaces = [{ teamId, appId, name: 'B' }];
       await controller.selectWorkspace({ teamId, appId, name: 'B' });
     });
-    await h.picker!.perform(() => h.picker!.acceptInvitation(link));
+    action(host, 'invite-join').click();
+    await vi.waitFor(() => expect(route.navigate).toHaveBeenLastCalledWith('/'));
+    expect(controller.acceptInvitation).toHaveBeenCalledWith('b', 'app', 'i', 'secret-token', expect.any(String));
     // 接受期间清单还没重读：不能因此离开工作台（否则接受被静默取消）
     expect(controller.leaveWorkspace).not.toHaveBeenCalled();
     expect(location.hash).toBe('');
-    expect(route.navigate).toHaveBeenLastCalledWith('/');
     expect(host.textContent).toContain('邀请已接受');
+    await vi.waitFor(() => expect(shown(host)).toBe(false));
+  });
+
+  it('拒绝：命令带令牌与幂等键，卡片显示已拒绝，仍停在「还不是成员」页，不选工作台', async () => {
+    const { controller, host } = setup(outsider);
+    await settle();
+    h.openInvitation!(link);
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('joinable'));
+    action(host, 'invite-decline').click();
+    await vi.waitFor(() => expect(action(host, 'invite-decline-confirm')).not.toBeNull());
+    action(host, 'invite-decline-confirm').click();
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('declined'));
+    expect(controller.declineInvitation).toHaveBeenCalledWith('b', 'app', 'i', 'secret-token', expect.any(String));
+    expect(controller.selectWorkspace).not.toHaveBeenCalled();
+    expect(host.querySelector('[data-testid="space-unavailable"]')).not.toBeNull();
+    expect(location.hash).toBe('');
+  });
+
+  it('页面地址带着邀请（打开链接、登录之后回来）：登录之后自动读预览并显示卡片，同一个账号只开一次', async () => {
+    await openAddress();
+    const { controller, host } = setup(outsider);
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('joinable'));
+    controller.changed();
+    controller.changed();
+    await settle();
+    expect(controller.previewInvitation).toHaveBeenCalledTimes(1);
+    expect(location.hash).toMatch(/^#join=/);
+  });
+
+  it('未登录时不读预览：登录之后才读', async () => {
+    await openAddress();
+    const { controller } = setup();
+    await settle();
+    expect(controller.previewInvitation).not.toHaveBeenCalled();
+    outsider(controller);
+    controller.changed();
+    await vi.waitFor(() => expect(controller.previewInvitation).toHaveBeenCalledTimes(1));
+  });
+
+  it('曾是成员、此设备留有锁定副本（无权访问页）：页面地址带着邀请时同样在说明之上显示卡片，旧链接只有已失效、没有加入入口（ADMIN-US-240、AC#6）', async () => {
+    await openAddress();
+    const { host } = setup(prepared => {
+      outsider(prepared);
+      prepared.hasDeviceCopy.mockReturnValue(true);
+      prepared.previewInvitation.mockResolvedValue({ status: 'voided' });
+    });
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('voided'));
+    const unavailable = host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')!;
+    expect(unavailable.dataset['reason']).toBe('no-access');
+    expect(unavailable.previousElementSibling).toBe(card(host));
+    expect(action(host, 'invite-join')).toBeNull();
+    expect(host.textContent).not.toContain('B 工作台');
+  });
+
+  it('已是成员：卡片显示在工作台内容区上方，写明已是成员与当前角色；「进入工作台」只导航，不发加入命令', async () => {
+    await openAddress();
+    const { controller, host, route } = setup(prepared => {
+      member(prepared);
+      prepared.previewInvitation.mockResolvedValue({
+        status: 'member',
+        workbench: 'A',
+        currentPermissions: ['read', 'edit', 'comment'],
+        permissions: ['read', 'edit', 'comment', 'review', 'merge']
+      });
+    });
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('member'));
+    expect(card(host).textContent).toContain('你已是工作台「A」的成员');
+    const region = card(host).parentElement!;
+    expect(region.firstElementChild).toBe(card(host));
+    route.navigate.mockClear();
+    action(host, 'invite-enter-workbench').click();
+    expect(controller.acceptInvitation).not.toHaveBeenCalled();
+    expect(route.navigate).toHaveBeenCalledWith('/');
+    expect(location.hash).toBe('');
+    expect(shown(host)).toBe(false);
+  });
+
+  it('离线：粘贴框仍在，卡片写明查看邀请需要联网，不读预览；联网后不用刷新即显示内容', async () => {
+    const { controller, host } = setup(outsider);
+    await settle();
+    controller.online = false;
+    vi.stubGlobal('navigator', { onLine: false });
+    controller.changed();
+    expect(host.querySelector('[data-view="invitation"]')).not.toBeNull();
+    h.openInvitation!(link);
+    expect(card(host).dataset['state']).toBe('offline');
+    expect(controller.previewInvitation).not.toHaveBeenCalled();
+    vi.stubGlobal('navigator', { onLine: true });
+    window.dispatchEvent(new window.Event('online'));
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('joinable'));
+  });
+
+  it('「换用其他账号」退出当前账号：地址里的邀请片段留着，登录页回得来', async () => {
+    await openAddress();
+    const { controller, host } = setup(prepared => {
+      outsider(prepared);
+      prepared.previewInvitation.mockResolvedValue(null);
+    });
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('invalid'));
+    action(host, 'invite-switch-account').click();
+    await vi.waitFor(() => expect(controller.logout).toHaveBeenCalledTimes(1));
+    expect(location.hash).toMatch(/^#join=/);
+  });
+
+  it('页面已经打开时地址的片段换成另一份邀请（在地址栏里再打开一条链接）：卡片重新读预览；卸载后不再响应', async () => {
+    const { controller, host, dispose } = setup(outsider);
+    await settle();
+    h.openInvitation!(link);
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('joinable'));
+    const next = createInvitationLink('https://app.test/', { ...ticket, id: 'other' });
+    history.replaceState(null, '', `/${new URL(next).hash}`);
+    window.dispatchEvent(new window.Event('hashchange'));
+    await vi.waitFor(() => expect(controller.previewInvitation).toHaveBeenLastCalledWith({ ...ticket, id: 'other' }));
+    dispose();
+    controller.previewInvitation.mockClear();
+    window.dispatchEvent(new window.Event('hashchange'));
+    await settle();
+    expect(controller.previewInvitation).not.toHaveBeenCalled();
+  });
+
+  it('卸载时卡片一并清理', async () => {
+    const { host, dispose } = setup(outsider);
+    await settle();
+    h.openInvitation!(link);
+    await vi.waitFor(() => expect(card(host).dataset['state']).toBe('joinable'));
+    dispose();
+    expect(host.childElementCount).toBe(0);
   });
 });
 
@@ -533,6 +867,29 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     }, '/entities');
     await settle();
     expect(page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')?.dataset['reason']).toBe('locked');
+  });
+  it('离线冷启动打开成员页：按此设备留存的授权快照判定（不读成员名单），成员页自己写明需要联网（ADMIN-US-241 AC#1、ADMIN-US-242 AC#4）', async () => {
+    // 授权快照随库落盘：离线照样知道我有成员管理权；地址不被带走
+    const page = setup(offline(true), '/members');
+    await settle();
+    expect(page.controller.enterSpaceOffline).toHaveBeenCalledWith(teamA);
+    expect(page.view()).toBe('members');
+    expect(page.route.navigate).not.toHaveBeenCalled();
+  });
+  it('离线冷启动打开主干保护页：按留存的授权快照判定，不退回实体页，主干保护页自己只读显示此设备上次读到的配置（ADMIN-US-243 AC#8）', async () => {
+    const page = setup(offline(true), '/protection');
+    await settle();
+    expect(page.controller.enterSpaceOffline).toHaveBeenCalledWith(teamA);
+    expect(page.view()).toBe('protection');
+    expect(page.route.navigate).not.toHaveBeenCalled();
+  });
+  it('此设备没载入过工作台时，成员页的地址同样只说明首次进入需要联网，不显示成员页（ADMIN-US-241 AC#1）', async () => {
+    const page = setup(offline(false), '/members');
+    await settle();
+    expect(page.view()).toBeUndefined();
+    expect(page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')?.dataset['reason']).toBe(
+      'offline-first-entry'
+    );
   });
 });
 
@@ -718,28 +1075,29 @@ describe('空间实体页报来的未保存输入（ADMIN-US-238）', () => {
   });
 });
 
-describe('待确认的请求', () => {
-  it('期限内按原幂等键确认或重试；超过回执保留期后可以重新发送或放弃', async () => {
-    const { controller, host, route } = setup(controller => {
+describe('结果不确定的请求与失败提示（ADMIN-US-232）', () => {
+  it('全局的待确认提示下线：结果不确定的请求是「我的修改」页需要处理里的条目，页头下方不再有「确认或重试上次请求」', async () => {
+    const { host } = setup(controller => {
       member(controller);
-      controller.pending.mockReturnValue({ workspace: teamA, command: {}, createdAt: 1 });
+      controller.pendingRequests.mockReturnValue([{ operationId: 'op', type: 'thread', branchId: null }]);
     });
-    const button = (name: string) => [...host.querySelectorAll('button')].find(node => node.textContent === name);
-    // 一个部署一个工作台：提示不再写所属空间，确认前不用先换地址（ADMIN-US-237）
-    expect(host.textContent).toContain('上次请求还没有得到确认');
-    expect(host.textContent).not.toContain('空间');
-    button('确认或重试上次请求')!.click();
     await settle();
-    expect(route.navigate).not.toHaveBeenCalled();
-    expect(controller.retryPending).toHaveBeenCalledTimes(1);
-    controller.pendingExpired.mockReturnValue(true);
+    expect(host.textContent).not.toContain('上次请求还没有得到确认');
+    expect([...host.querySelectorAll('button')].some(node => node.textContent === '确认或重试上次请求')).toBe(false);
+  });
+
+  it('失败提示不显示原始错误消息：正文是可读的说法，错误码与原始消息在默认折叠的技术详情里（AC#8）', async () => {
+    const { controller, host } = setup(member);
+    await settle();
+    controller.message = '网络中断：请求没有送到，联网后可以重试';
+    controller.messageTone = 'error';
+    controller.messageDetail = { code: 'network', raw: 'TypeError: Failed to fetch' };
     controller.changed();
-    expect(button('确认或重试上次请求')).toBeUndefined();
-    button('放弃上次请求')!.click();
     await settle();
-    expect(controller.discardPending).toHaveBeenCalledTimes(1);
-    button('重新发送上次请求')!.click();
-    await settle();
-    expect(controller.resendPending).toHaveBeenCalledTimes(1);
+    const details = host.querySelector<HTMLDetailsElement>('[data-testid="notice-details"]')!;
+    expect(details.open).toBe(false);
+    expect(details.textContent).toContain('错误码：network');
+    expect(details.textContent).toContain('TypeError: Failed to fetch');
+    expect(host.textContent).toContain('网络中断：请求没有送到，联网后可以重试');
   });
 });

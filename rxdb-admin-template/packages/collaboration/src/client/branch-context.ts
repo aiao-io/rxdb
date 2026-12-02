@@ -1,4 +1,3 @@
-import type { AttentionItem } from './attention.js';
 import { button, element } from './elements.js';
 import type { SyncBranch } from './sync-workbench.js';
 import { tx } from './translate.js';
@@ -74,29 +73,4 @@ function behindNext(branch: SyncBranch): string {
       '这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续'
     );
   return tx('可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择');
-}
-
-/**
- * 当前分支的分叉说明（ADMIN-US-230）：内核里登记的分叉条目呈现在实体页上方，写明另一台设备推送了几个版本、本机有几项修改，
- * 出路是上下文区的「另存为新分支…」。阶段 2 的需要处理条目接手后下线（ADMIN-US-232）。
- *
- * @param items - 内核快照里的需要处理条目
- * @param branchId - 当前分支（任务标识）；没有位置时为 null
- * @returns 分叉说明（标识 `branch-diverged`，内含 `attention-item`）；这条分支没有分叉条目时为 null
- */
-export function branchDiverged(items: readonly AttentionItem[], branchId: string | null): HTMLElement | null {
-  const item = items.find(value => value.kind === 'diverged' && value.branchId === branchId);
-  if (!item) return null;
-  const node = element('div', '', 'alert alert-warning alert-soft items-start text-sm');
-  node.setAttribute('role', 'status');
-  node.dataset['testid'] = 'branch-diverged';
-  const card = element('div', '', 'min-w-0 flex-1 space-y-1');
-  card.dataset['testid'] = 'attention-item';
-  card.dataset['kind'] = item.kind;
-  card.append(
-    element('p', tx(item.reason, item.values), 'font-medium', true),
-    element('p', tx('下一步：用「另存为新分支…」把本机的内容另存成一条新分支，原分支随后再拉取就跟上云端'), '', true)
-  );
-  node.append(card);
-  return node;
 }

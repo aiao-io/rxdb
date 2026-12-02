@@ -12,12 +12,14 @@ import { EntityList } from '@aiao/rxdb-model-vue';
 import { useRxDB } from '@aiao/rxdb-vue';
 import {
   isLocalDataPath,
+  locationGrants,
   recordFilterParam,
   recordListOf,
   recordListParam,
   reportSpaceUnsaved,
   roleLabel,
-  shellLocation
+  shellLocation,
+  spaceFeatureState
 } from '@rxdb-admin-template/collaboration/auth';
 import { computed, onUnmounted, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -49,11 +51,14 @@ const records = computed(() => recordListOf({ get: queryParam }));
 const fixedQuery = computed(() => (records.value.kind === 'list' ? records.value.filter : undefined));
 /** 「显示全部」：去掉地址里记录清单的键，其余参数保留。 */
 const showAll = () => void router.push({ query: { ...route.query, [recordListParam]: undefined } });
-/** 授权已知（有角色）且没有编辑权时的角色：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。 */
+/**
+ * 「写数据」行判为缺权限时的角色（ADMIN-US-242：查功能权限表）：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。
+ */
 const readonly = computed(() => {
   const current = here.value;
-  if (!inSpace.value || current.kind !== 'space' || !current.role) return null;
-  return current.permissions.includes('edit') ? null : current.role;
+  if (!inSpace.value || current.kind !== 'space') return null;
+  const write = spaceFeatureState('write', locationGrants(current));
+  return write.state !== 'available' && write.reason === 'missing-permission' ? current.role : null;
 });
 const report = (value: boolean) => {
   dirty.value = value;

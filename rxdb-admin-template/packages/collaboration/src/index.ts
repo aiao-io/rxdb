@@ -2,6 +2,18 @@ export * from './auth.js';
 export * from './client/import-anonymous.js';
 export type { CollaborationLabels } from './client/labels.js';
 export * from './client/mount.js';
+// 「我的修改」页（ADMIN-US-231）：协作界面按工作台路由 `/my-changes` 挂载；也可单独挂
+export type { SyncActivity } from './client/activity-log.js';
+export {
+  mountMyChanges,
+  myChangesPageSize,
+  myChangesPath,
+  myChangesTabOf,
+  type MyChangesController,
+  type MyChangesOptions,
+  type MyChangesTab,
+  type MyChangesWorkbench
+} from './client/my-changes.js';
 // 工作台路由（ADMIN-US-237）：三端工作台布局把地址交给协作界面
 export { SpaceRouteBridge } from './client/space-route.js';
 export {
@@ -12,6 +24,8 @@ export {
   type TeamScope
 } from './client/team-database.js';
 export * from './model.js';
+// 主干保护的三档（ADMIN-US-243）：档位由阶段配置推导，可信初始化、邀请的默认角色与一步送审都用这两个函数
+export { protectionOf, stagesFor, type ProtectionLevel } from './protection.js';
 // 同步工作台内核（ADMIN-US-227）：三端绑定与顶栏同步组从这里取状态与命令
 export type { AttentionItem } from './client/attention.js';
 // 顶栏分支芯片（ADMIN-US-249）：经同步组槽位挂载
@@ -24,6 +38,9 @@ export {
   type SyncGroupOptions,
   type SyncGroupSource
 } from './client/sync-group.js';
+export { mountSyncStatus, syncStatusText, type SyncStatusOptions } from './client/sync-status.js';
+// 路由的门（ADMIN-US-242）：三端的门组件在内容区挂无权访问页与「还没取到授权」的常驻说明
+export { mountSpaceGate, type SpaceGateOptions, type SpaceGateView } from './client/space-gate.js';
 export {
   syncDisabledReason,
   syncReasonCodes,
@@ -35,6 +52,7 @@ export {
   defaultSyncWorkbench,
   spaceAccessCommandKeys,
   spaceAccessKeys,
+  spaceAccessOf,
   syncActionOf,
   syncWorkbench,
   syncWorkbenchCommandKeys,
@@ -42,6 +60,8 @@ export {
   type SpaceAccessState,
   type SyncAction,
   type SyncBranch,
+  type SyncPushOutcome,
+  type SyncPushRequest,
   type SyncRoundResult,
   type SyncSpace,
   type SyncWorkbenchDependencies,

@@ -12,6 +12,7 @@ import {
   type CommitContent,
   type CommitPage,
   type Identity,
+  type InvitationPreview,
   type Permission,
   type Presence,
   type PullRequestDetail,
@@ -25,11 +26,28 @@ import {
 } from '../model.js';
 import { supabaseReadSource, type ReadSource } from '../read-source.js';
 import { CollaborationReader, type TeamPage, type TeamWindow, type WorkspaceEntry } from '../reader.js';
+import {
+  snapshotGrants,
+  spaceFeatureState,
+  type SpaceFeatureKey,
+  type SpaceFeatureState,
+  type SpaceGrants
+} from '../space-features.js';
 import { CollaborationApi } from './api.js';
 import { AuditTimeline } from './audit-timeline.js';
+import { carryBlocker } from './carry.js';
 import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
 import { ContentCache } from './content-cache.js';
+import { readableError } from './error-text.js';
 import { assertImportFits, importOrder } from './import-anonymous.js';
+import { tokenDigest, type InvitationTicket } from './invitation-link.js';
+import {
+  blocksCommand,
+  declareUnrecorded,
+  pendingRecord,
+  recordsPending,
+  type PendingRequest
+} from './pending-requests.js';
 import type { PullSummary } from './pull-summary.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
@@ -58,12 +76,7 @@ export type { WorkspaceEntry } from '../reader.js';
 
 export type { MessageTone } from './session.js';
 
-/** 尚未得到确认的云端请求：所属团队、原请求（含幂等键）与首次发出的时间。 */
-export interface PendingRequest {
-  workspace: WorkspaceEntry;
-  command: Command;
-  createdAt: number;
-}
+export type { PendingRequest } from './pending-requests.js';
 
 /** 团队页里 PR、本人任务与通知的窗口大小；「加载更早的…」每次再多读这么多。 */
 export const teamWindowSize = 50;
@@ -73,6 +86,23 @@ const teamKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'tasks'
 const detailKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'shared'];
 /** 只在上下文内生效、不入队列的命令：标记已读与订阅通知。 */
 const lightweight = ['read_notice', 'subscribe'];
+/**
+ * 请求体里带明文令牌的命令（创建与重发、加入、拒绝邀请，ADMIN-US-245）：不写待确认记录，也不产生「需要处理」条目——记录会把明文令牌
+ * 长期留在本机存储里。幂等键与令牌只留在发起它的对话框或卡片的内存里，结果不确定时由它们按成员投影、预览或邀请记录核对、重试。
+ */
+const tokenCommands = ['invite', 'accept_invite', 'decline_invite'];
+declareUnrecorded(...tokenCommands);
+/**
+ * 发出之后结果不确定的错误码（ADMIN-US-232）：响应不是 JSON、服务暂不可用（连同自动重发共 4 次）、服务端内部错误、发送途中换了
+ * 上下文，以及网络异常（`network`）。这些留下待确认记录；明确的业务拒绝（含 `unauthenticated`、`diverged`）不留。
+ */
+const uncertainCodes = ['internal', 'uncertain', 'unavailable', 'cancelled', 'network'];
+/** 这条分支上一次发往云端的操作还没收到结果时，新命令被拦下的说法（指向需要处理里的那一条）。 */
+const pendingBlocked = '这条分支上一次发往云端的操作还没收到结果：先在「我的修改」页的需要处理里确认结果或重试';
+/** 离线时云端命令被拦下的说法：不发出请求，也不留待确认记录。 */
+const offlineBlocked = '当前离线：联网后再试，离线时不会发出请求';
+/** 受邀人发出的命令：发起人还不是成员，读不到回执，也没有工作台要刷新。 */
+const inviteeCommands = ['accept_invite', 'decline_invite'];
 const realtimeUnavailable = '实时连接暂不可用，可点「拉取」查看最新状态';
 const teamReadRetryPolicy = { attempts: 4, baseDelayMs: 500, maxDelayMs: 10_000 };
 /** 一组在线会话的比较键：与顺序无关，会话、成员或查看位置任一变化都会改变它。 */
@@ -270,6 +300,8 @@ export class CollaborationController extends EventTarget {
   message = '';
   /** 最近一条提示的语气：界面据此选提示条的图标与颜色。 */
   messageTone: MessageTone = 'info';
+  /** 最近一条失败提示的技术详情（错误码与原始消息，默认折叠，ADMIN-US-232）；协作错误与其余提示为 null。 */
+  messageDetail: { readonly code: string; readonly raw: string } | null = null;
   /**
    * 编辑界面里有没有未保存的输入（ADMIN-US-205 AC#5），挂载方按应用的报告更新：对话框里还没点保存的表单取值不在任务工作树里，
    * 同步带不上它，编辑界面一卸载它就丢了，而协作包没法替用户保存它。为 true 时，会卸载编辑界面或改写任务的动作一律拒绝并说明
@@ -325,6 +357,7 @@ export class CollaborationController extends EventTarget {
   notify(message: string, tone: MessageTone = 'info'): void {
     this.message = message;
     this.messageTone = tone;
+    this.messageDetail = null;
   }
   /** 当前打开着的任务所在的团队库（编辑界面读写它）；没有打开任务时为 undefined。 */
   teamDatabase(): TeamDatabase | undefined {
@@ -337,15 +370,25 @@ export class CollaborationController extends EventTarget {
     return same && !this.spaceLoading && !this.spaceLoadFailed ? database : undefined;
   }
   /**
-   * 当前用户在当前团队有没有某项权限（界面显隐用）：当前团队的团队库已打开时读它的授权快照（ADMIN-US-224，离线一致），
-   * 与三端实体列表的显隐同一个来源；团队库没打开时按在线读到的成员列表。只是界面判定，命令照旧由服务端裁决。
+   * 当前用户在工作台的授权（ADMIN-US-242，契约 C08「授权来源」）：只读工作台本机库的授权快照（ADMIN-US-224，随库落盘、离线沿用），
+   * 与同步工作台内核的 `useSpaceAccess()`、三端实体列表的显隐同一个来源与读法；库没打开或快照从没取到过时为未知。
+   * 不读在线成员列表。只是界面判定，命令照旧由服务端裁决。
    */
+  grants(): SpaceGrants {
+    return snapshotGrants(this.teamDatabase());
+  }
+  /**
+   * 按功能判定一个入口（ADMIN-US-242）：协作页里的入口一律经它查功能权限表，对象级条件由页面在判为可用之后叠加。
+   *
+   * @param key - 功能键
+   * @returns 可用、停用及原因码或隐藏
+   */
+  feature(key: SpaceFeatureKey): SpaceFeatureState {
+    return spaceFeatureState(key, this.grants());
+  }
+  /** 当前用户在工作台有没有某项权限（只读授权快照，同 {@link CollaborationController.grants}）。 */
   permits(permission: Permission): boolean {
-    const database = this.tasks.database;
-    const workspace = this.workspace;
-    if (database && workspace && database.scope.teamId === workspace.teamId && database.scope.appId === workspace.appId)
-      return database.permits(permission);
-    return !!this.snapshot?.members.find(m => m.id === this.user?.id)?.permissions.includes(permission);
+    return this.grants().permissions.includes(permission);
   }
   /**
    * 等全局会话建好认证客户端并恢复身份，再接上只读投影与实时频道、跟随会话的身份（见 {@link CollaborationController.adoptIdentity}）。
@@ -455,6 +498,8 @@ export class CollaborationController extends EventTarget {
     await this.session.reconnect();
     await this.identity;
     await this.refresh();
+    // 会话刷新、权限重新验证之后，按原幂等键自动查一次每条待确认请求的回执；不自动重发（D-15，C01 修订第 ⑤ 项）
+    await this.confirmPendingRequests();
   }
   /**
    * 整页重读团队页：较旧的结果被丢弃，已加载的 PR 详情标为过期（显示中的那个随即重读）；
@@ -506,63 +551,77 @@ export class CollaborationController extends EventTarget {
     await this.refresh();
     if (!this.snapshot?.prs.some(pr => pr.id === prId)) this.prIds = this.prIds.filter(id => id !== prId);
   }
+  /**
+   * 主干上的合并版本对应的变更请求（ADMIN-US-275 AC#2）：经版本的合并预览找回变更请求，读进团队页（{@link loadPr}）后返回它的标识，
+   * 历史页由此打开变更请求，查看分支上的版本与作者。
+   * @param candidateId 合并版本依据的合并预览（`CommitSummary.candidateId`）。
+   */
+  async changeRequestOf(candidateId: string): Promise<string> {
+    demand(this.workspace, 'missing', '先进入工作台');
+    const prId = await this.reader.candidatePr(this.workspace, candidateId);
+    await this.loadPr(prId);
+    return prId;
+  }
   /** 上报本页面当前查看的 PR 与记录（Realtime Presence）；与上次相同时不发送。只是协作提示，不授予任何权限。 */
   trackPresence(prId: string | null, recordId: string | null): void {
     this.feed?.view(prId, recordId);
   }
+  /** 当前工作台的待确认请求（ADMIN-US-232），按首次发出时间排列；没登录或没进入工作台时为空。 */
+  pendingRequests(): PendingRequest[] {
+    const scope = this.pendingScope();
+    return scope ? this.tasks.ledger.pendingRequests(scope) : [];
+  }
   /**
-   * 读取尚未得到确认的云端请求（刷新页面后仍保留在 sessionStorage），含首次发出的时间；
-   * 记录损坏（含没有有效的首次发出时间）时清理并返回 null。
+   * 某条分支上会拦下 `type` 的待确认请求（ADMIN-US-232）：同一条分支，两边都是推送、另存为新分支、放弃并跟上或合并之一；
+   * 没有时为 undefined。
+   * @param branchId 分支（任务标识）；不带分支时为 null，什么都不拦
+   * @param type 新命令的类型，缺省推送
    */
-  pending(): PendingRequest | null {
-    if (!this.user) return null;
-    const key = `admin-collaboration-pending:${this.user.id}`;
-    const value = sessionStorage.getItem(key);
-    if (!value) return null;
-    try {
-      const pending = JSON.parse(value) as { workspace?: unknown; command?: unknown; createdAt?: unknown };
-      const workspace = pending.workspace as Partial<WorkspaceEntry> | undefined;
-      const command = pending.command as Partial<Command> | undefined;
-      demand(
-        !!workspace &&
-          typeof workspace.teamId === 'string' &&
-          typeof workspace.appId === 'string' &&
-          typeof workspace.name === 'string' &&
-          !!command &&
-          typeof command.type === 'string' &&
-          typeof command.operationId === 'string' &&
-          typeof pending.createdAt === 'number' &&
-          Number.isFinite(pending.createdAt),
-        'invalid',
-        '上次请求记录损坏，已清理'
-      );
-      return { workspace: workspace as WorkspaceEntry, command: command as Command, createdAt: pending.createdAt };
-    } catch {
-      sessionStorage.removeItem(key);
-      return null;
+  blockingRequest(branchId: string | null, type = 'upload'): PendingRequest | undefined {
+    return this.pendingRequests().find(request => blocksCommand(request, type, branchId));
+  }
+  /**
+   * 「确认结果」（ADMIN-US-232）：只按原幂等键查回执，不重发。已被接受的按成功处理（推送按已推送记账，另存在本机落地并跟上），
+   * 记录清掉；查不到时记录保留并写明服务端没有收到。离线时不查（`offline`）。
+   * @returns `accepted` 或 `missing`
+   */
+  async confirmRequest(operationId: string): Promise<'accepted' | 'missing'> {
+    const { scope, workspace, request } = this.pendingOf(operationId);
+    demand(this.online, 'offline', offlineBlocked);
+    const receipt = await this.reader.receipt(workspace, operationId);
+    if (receipt.status !== 'accepted' || !('value' in receipt) || !receipt.value) {
+      this.tasks.ledger.writePending(scope, { ...request, missing: true });
+      this.changed();
+      return 'missing';
     }
+    this.tasks.ledger.removePending(scope, operationId);
+    await this.settleAccepted(request, receipt.value);
+    this.changed();
+    return 'accepted';
+  }
+  /** 「重试」（ADMIN-US-232）：按原幂等键先查回执再发送，送出的仍是原来那个请求；超过自动重试期限且查不到回执时不重发（`expired`）。 */
+  async retryRequest(operationId: string): Promise<void> {
+    await this.replayRequest(operationId, false);
+  }
+  /** 「重新发送」：用户核对后确认，不再检查自动重试期限；送出的仍是原请求与原版本（服务端按版本标识去重）。 */
+  async resendRequest(operationId: string): Promise<void> {
+    await this.replayRequest(operationId, true);
   }
   /**
-   * 上次未确认的请求是否已超过自动重试期限（比服务端回执保留期早一天）：服务端可能已清理它的回执，
-   * 回执查不到时无法再判断它是否生效，不再自动重发，由用户选择重新发送或放弃。
+   * 「放弃」：只清本机的待确认记录，不向服务端发送任何内容。推送放弃后版本仍是这条分支的未推送修改、计入 ↑N，列在「我的修改」页
+   * 「上次未完成上传的版本」里，可以重试。
    */
-  pendingExpired(): boolean {
-    const pending = this.pending();
-    return !!pending && retryWindowPassed(pending.createdAt);
-  }
-  /** 用原幂等键确认或重试上次未得到确认的请求；已超过自动重试期限且查不到回执时不重发，抛出 `expired`。 */
-  async retryPending(): Promise<void> {
-    await this.replayPending(false);
-  }
-  /** 用户核对后确认重新发送上次请求：同 {@link CollaborationController.retryPending}，但不再检查自动重试期限。 */
-  async resendPending(): Promise<void> {
-    await this.replayPending(true);
-  }
-  /** 放弃上次未确认的请求：只清掉本机记录，不向服务端发送任何内容。 */
-  discardPending(): void {
-    demand(this.user, 'locked', '先登录并进入工作台');
-    sessionStorage.removeItem(`admin-collaboration-pending:${this.user.id}`);
+  abandonRequest(operationId: string): void {
+    const { scope } = this.pendingOf(operationId);
+    this.tasks.ledger.removePending(scope, operationId);
     this.changed();
+  }
+  /**
+   * 联网恢复后（会话刷新、权限重新验证之后）对每条待确认请求自动「确认结果」一次（契约 C01 修订第 ⑤ 项）：只读，不自动重发；
+   * 查不到的保留并写明服务端没有收到。
+   */
+  async confirmPendingRequests(): Promise<void> {
+    for (const request of this.pendingRequests()) await this.confirmRequest(request.operationId);
   }
   /**
    * 提交一条云端命令并返回结果。变更类命令按队列串行，先查回执再执行，同一幂等键不会重复生效；read_notice、subscribe 不排队。
@@ -575,20 +634,71 @@ export class CollaborationController extends EventTarget {
   ): Promise<Record<string, unknown>> {
     return this.enqueue(command, operationId, false);
   }
-  /** 用邀请令牌加入团队并选中它。 */
-  async acceptInvitation(teamId: string, appId: string, id: string, token: string): Promise<void> {
+  /**
+   * 用邀请令牌加入工作台并进入它。令牌与幂等键不写本机存储（`tokenCommands`），由调用方（落地卡片）在内存里持有，
+   * 结果不确定时用同一个 `operationId` 重试，服务端按幂等返回原结果。
+   * @param operationId 这一次尝试的幂等键；重试同一次尝试时传入原值。
+   */
+  async acceptInvitation(
+    teamId: string,
+    appId: string,
+    id: string,
+    token: string,
+    operationId: string = crypto.randomUUID()
+  ): Promise<void> {
     // 接受之后会切到新团队：先拦下，不能邀请已经消费了才发现切不过去
     this.assertSaved();
     const workspace = { teamId, appId, name: teamId };
     const epoch = this.generation;
     await this.current(
-      this.executeCommand({ type: 'accept_invite', id, tokenHash: token }, crypto.randomUUID(), workspace),
+      this.executeCommand({ type: 'accept_invite', id, tokenHash: token }, operationId, workspace),
       epoch
     );
+    await this.enterJoined(workspace, epoch);
+  }
+  /**
+   * 拒绝邀请：邀请作废，管理员收到通知，不建立成员关系。与加入一样不写待确认记录（令牌不落盘），结果不确定时由调用方
+   * 重读邀请预览核对，或用同一个 `operationId` 重试。
+   * @param operationId 这一次尝试的幂等键；重试同一次尝试时传入原值。
+   */
+  async declineInvitation(
+    teamId: string,
+    appId: string,
+    id: string,
+    token: string,
+    operationId: string = crypto.randomUUID()
+  ): Promise<void> {
+    const workspace = { teamId, appId, name: teamId };
+    const epoch = this.generation;
+    await this.current(
+      this.executeCommand({ type: 'decline_invite', id, tokenHash: token }, operationId, workspace),
+      epoch
+    );
+  }
+  /**
+   * 读邀请预览（落地卡片）：只带令牌摘要，明文令牌不进请求地址；身份不满足（邀请或令牌不对、登录邮箱与受邀邮箱不同或未验证）
+   * 时为 null。预览是呈现用的读模型，不是授权，加入由命令裁决。
+   * @param ticket 邀请链接里的四个字段。
+   */
+  async previewInvitation(ticket: InvitationTicket): Promise<InvitationPreview | null> {
+    demand(this.user, 'locked', '先登录');
+    const workspace = { teamId: ticket.teamId, appId: ticket.appId, name: ticket.teamId };
+    return this.reader.invitationPreview(workspace, ticket.id, await tokenDigest(ticket.token));
+  }
+  /**
+   * 重读成员投影核对加入是否已生效（加入的结果不确定时）：这个工作台已在可访问的清单里就是已是有效成员，随即进入它并返回 true；
+   * 不在清单里返回 false。读取本身失败时抛出，调用方按「核对不出」处理。
+   * @param teamId 邀请所属的团队标识。
+   * @param appId 邀请所属的应用标识。
+   */
+  async enterIfMember(teamId: string, appId: string): Promise<boolean> {
+    demand(this.user, 'locked', '先登录');
+    const workspace = { teamId, appId, name: teamId };
+    const epoch = this.generation;
     const workspaces = await this.current(this.reader.workspaces(), epoch);
-    this.workspaces = workspaces;
-    this.directoryLoaded = true;
-    await this.selectWorkspace(workspaces.find(entry => sameSpace(entry, workspace)) ?? workspace);
+    if (!workspaces.some(entry => sameSpace(entry, workspace))) return false;
+    await this.enterJoined(workspace, epoch, workspaces);
+    return true;
   }
   /** 在本机主干头新建一条分支并切过去（ADMIN-US-249：不先登记，第一次推送才登记）。 */
   async createTask(name: string): Promise<void> {
@@ -691,7 +801,8 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 芯片下拉里的「新建分支…」（ADMIN-US-249 阶段 C）：都只在本机，不发云端请求。当前是「主干」位置（没有修改）时只给工作分支写上
-   * 名称；当前有修改时按用户的选择——`carry` 把这些修改带到新分支（只对仅在此设备的分支），`stay` 修改留在原分支、在本机主干头新建。
+   * 名称；当前有修改时按用户的选择——`carry` 把这些修改带到新分支（仅在此设备的分支只改记录；已推送的分支经三方判定整组搬过去，
+   * ADMIN-US-273），`stay` 修改留在原分支、在本机主干头新建。
    * @param leaving 当前分支此刻的 ↑N（留在原分支时记进它的本机记录）。
    */
   async createBranch(name: string, mode: 'carry' | 'stay', leaving = 0): Promise<void> {
@@ -701,6 +812,7 @@ export class CollaborationController extends EventTarget {
     const others = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === this.user?.id).map(task => task.name);
     const label = name.trim();
     demand(label, 'invalid', '名称不能为空');
+    if (mode === 'carry' && open.registered) return this.carryPushed(open, label, others);
     if (open.nameSource === 'unnamed' || mode === 'carry') {
       const view = await this.current(
         open.nameSource === 'unnamed' ?
@@ -714,6 +826,13 @@ export class CollaborationController extends EventTarget {
     demand(!this.branchMenu().some(item => item.name === label), 'conflict', '与我已有的分支重名');
     this.tasks.remember({ context: open.context, unpushed: leaving });
     await this.createTask(label);
+  }
+  /**
+   * 新建分支对话框里「把这些修改带到新分支」此刻为什么不能选（ADMIN-US-273 AC#5）：当前分支已推送、还有存成了却没确认上传的版本时
+   * 是原因（中文原文，界面经词条表翻译）；可以选时为 null。
+   */
+  carryBlocker(): string | null {
+    return this.task ? carryBlocker(this.task) : null;
   }
   /** 给当前分支改名（只对仅在此设备的分支，ADMIN-US-249 AC#4）：不发云端请求。 */
   async renameBranch(name: string): Promise<void> {
@@ -799,8 +918,24 @@ export class CollaborationController extends EventTarget {
     const plan = await this.current(this.tasks.forkPlan(original.context));
     const id = crypto.randomUUID();
     await this.run({ type: 'fork', id, name, taskId: original.context.taskId, ...plan });
-    await this.openTask(id);
-    this.notify('已另存为新分支，原分支与变更请求保持云端版本', 'success');
+    await this.landFork(original.context, id);
+  }
+  /**
+   * 放弃本机修改并跟上（ADMIN-US-232 AC#3）：纯本机动作，不发任何变更命令。在云端已确认的头处另起本机分支、切过去、导入云端
+   * 新版本，本机分支记录改指新分支并清掉这条分支的待确认上传；原本机分支随即删掉。要下载云端版本，离线不可用；这条分支有
+   * 结果不确定的推送或另存时拦下（`pending`）。
+   */
+  async discardAndFollow(): Promise<void> {
+    this.assertSaved();
+    demand(this.task && this.workspace, 'missing', '先打开分支');
+    demand(this.online, 'offline', offlineBlocked);
+    const context = this.task.context;
+    demand(!this.blockingRequest(context.taskId, 'discard-follow'), 'pending', pendingBlocked);
+    const epoch = this.generation;
+    await this.current(this.refresh(), epoch);
+    const view = await this.current(this.tasks.follow(context, this.download(this.workspace)), epoch);
+    this.task = view;
+    this.notify('已放弃本机修改，这条分支已跟上云端', 'success');
     this.changed();
   }
   /** 放弃草稿（ADMIN-US-221 AC#3）：工作树退回任务头，业务表一起退回，列表与表单随即读到任务头的数据。 */
@@ -938,7 +1073,9 @@ export class CollaborationController extends EventTarget {
       await this.lock();
     } else if (error instanceof CollaborationError && ['forbidden', 'locked', 'revoked'].includes(error.code))
       await this.lockTeam(error.code === 'revoked');
-    this.notify(error instanceof Error ? error.message : '操作失败', 'error');
+    const readable = readableError(error);
+    this.notify(readable.message, 'error');
+    this.messageDetail = readable.raw ? { code: readable.code, raw: readable.raw } : null;
     this.changed();
   }
   /** 点常驻提示的「知道了」。 */
@@ -1273,6 +1410,12 @@ export class CollaborationController extends EventTarget {
       cache.retry();
     this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
+    // 主干保护进此设备的缓存（ADMIN-US-243）：离线时「主干保护」页只读显示上次读到的配置与读取时间
+    if (this.user)
+      this.tasks.ledger.rememberProtection(
+        { userId: this.user.id, teamId: data.teamId, appId: data.appId },
+        { version: data.policy.version, stages: data.policy.stages, readAt: Date.now() }
+      );
   }
   /** 修订号晚于撤权的团队页里又是有读权限的成员：已重新加入，不再从在线列表里扣掉。 */
   private forgetRejoined(data: Pick<WorkspaceSummary, 'members' | 'revision'>): void {
@@ -1451,22 +1594,102 @@ export class CollaborationController extends EventTarget {
     const task = pr && data.tasks.find(item => item.id === pr.taskId);
     return task ? { head: task.head, until: task.base } : undefined;
   }
-  /** 重放上次未确认的请求；`confirmed` 表示用户已核对并确认重发，不再检查自动重试期限。 */
-  private async replayPending(confirmed: boolean): Promise<void> {
-    // 重放会切到请求所属的团队（关闭打开着的任务）：编辑界面里有未保存的输入时先拦下，不能接受邀请之后才发现切不过去
+  /** 加入之后：重读可访问的工作台清单（已读过时直接用）并选中它。 */
+  private async enterJoined(
+    workspace: WorkspaceEntry,
+    epoch: number,
+    known?: readonly WorkspaceEntry[]
+  ): Promise<void> {
+    const workspaces = known ? [...known] : await this.current(this.reader.workspaces(), epoch);
+    this.workspaces = workspaces;
+    this.directoryLoaded = true;
+    await this.selectWorkspace(workspaces.find(entry => sameSpace(entry, workspace)) ?? workspace);
+  }
+  /** 待确认记录的作用域（用户 × 工作台）；没登录或没进入工作台时为 undefined。 */
+  private pendingScope(): { userId: string; teamId: string; appId: string } | undefined {
+    const user = this.user;
+    const workspace = this.workspace;
+    return user && workspace ? { userId: user.id, ...pick(workspace) } : undefined;
+  }
+  /** 当前工作台里的一条待确认记录；没有时按 `missing` 拒绝。 */
+  private pendingOf(operationId: string) {
+    const scope = this.pendingScope();
+    const workspace = this.workspace;
+    const request = scope && this.tasks.ledger.pendingRequest(scope, operationId);
+    demand(scope && workspace && request, 'missing', '没有结果不确定的请求');
+    return { scope, workspace, request };
+  }
+  /**
+   * 重放一条待确认请求（ADMIN-US-232）：推送与另存先停到所在分支（要从本机库重新导出同一批版本），再按原幂等键发送；其余命令原样
+   * 重发。`confirmed` 表示用户已核对并确认重发，不再检查自动重试期限。
+   */
+  private async replayRequest(operationId: string, confirmed: boolean): Promise<void> {
     this.assertSaved();
-    const pending = this.pending();
-    demand(pending && this.user, 'missing', '没有结果不确定的请求');
-    if (pending.command.type === 'accept_invite') {
-      await this.executeCommand(pending.command, pending.command.operationId, pending.workspace, confirmed);
-      this.workspaces = await this.current(this.reader.workspaces());
-      this.directoryLoaded = true;
-      await this.selectWorkspace(pending.workspace);
+    const { scope, request } = this.pendingOf(operationId);
+    demand(this.online, 'offline', offlineBlocked);
+    if (request.type !== 'upload' && request.type !== 'fork') {
+      demand(request.command, 'invalid', '上次请求记录损坏，已清理');
+      await this.enqueue(request.command, operationId, confirmed);
       return;
     }
-    await this.selectWorkspace(pending.workspace);
-    await this.enqueue(pending.command, pending.command.operationId, confirmed);
-    if (pending.command.type === 'fork') await this.openTask(pending.command.id);
+    const branchId = request.branchId;
+    demand(branchId, 'invalid', '上次请求记录损坏，已清理');
+    if (this.task?.context.taskId !== branchId) await this.openTask(branchId);
+    if (request.type === 'fork') {
+      await this.replayFork(request, confirmed);
+      return;
+    }
+    // 本机已没有这次上传（已在别处确认或放弃后重新推送过）：记录不再有意义
+    if (this.tasks.ledger.read({ ...scope, taskId: branchId })?.uploads[0]?.operationId !== operationId) {
+      this.tasks.ledger.removePending(scope, operationId);
+      this.changed();
+      return;
+    }
+    await this.uploadVersions(confirmed);
+  }
+  /** 重放另存：从本机库重新导出原分支云端头之后的版本，必须正是记录里的那一段，再按原幂等键发出、落地并跟上。 */
+  private async replayFork(request: PendingRequest, confirmed: boolean): Promise<void> {
+    const original = this.task;
+    const command = request.command as Omit<Extract<Command, { type: 'fork' }>, 'operationId' | 'commits'> | null;
+    demand(original && command && request.range, 'invalid', '上次请求记录损坏，已清理');
+    const plan = await this.current(this.tasks.forkPlan(original.context));
+    demand(
+      plan.expectedHead === request.range.expectedHead && plan.commits.at(-1)?.commitId === request.range.head,
+      'stale',
+      '这条分支在本机已有变化，无法按原请求重试'
+    );
+    await this.enqueue({ ...command, commits: plan.commits }, request.operationId, confirmed);
+    await this.landFork(original.context, command.id);
+  }
+  /**
+   * 「确认结果」查到已被接受：推送按已推送记账（不是当前分支时只改本机记录），另存在本机落地、原分支跟上云端并切到新分支，
+   * 其余命令只重读工作台。
+   */
+  private async settleAccepted(request: PendingRequest, value: Record<string, unknown>): Promise<void> {
+    const scope = this.pendingScope();
+    demand(scope, 'locked', '先进入工作台');
+    if (request.type === 'upload' && request.branchId && request.range) {
+      const context = { ...scope, taskId: request.branchId };
+      const head = typeof value['head'] === 'string' ? value['head'] : request.range.head;
+      if (this.task?.context.taskId === request.branchId)
+        this.task = await this.current(this.tasks.acknowledge(context, request.operationId, head, this.tasks.epoch));
+      else
+        this.tasks.ledger.write(context, current => {
+          demand(current, 'missing', '分支不存在');
+          const uploads = current.uploads.filter(upload => upload.operationId !== request.operationId);
+          return { ...current, remoteHead: head, registered: true, uploads };
+        });
+    }
+    await this.refresh(true);
+    const fork = request.type === 'fork' ? (request.command as { id?: unknown; name?: unknown } | null) : null;
+    if (fork && typeof fork.id === 'string' && typeof fork.name === 'string' && request.branchId && request.range) {
+      const original = { ...scope, taskId: request.branchId };
+      if (this.task?.context.taskId !== request.branchId) await this.openTask(request.branchId);
+      await this.current(
+        this.archiveFork({ id: fork.id, name: fork.name, taskId: request.branchId }, request.range.head)
+      );
+      await this.landFork(original, fork.id);
+    }
   }
   /** 变更类命令进入串行队列，read_notice、subscribe 直接执行；`confirmed` 的含义同 executeCommand。 */
   private enqueue(
@@ -1536,9 +1759,11 @@ export class CollaborationController extends EventTarget {
     void this.failure(error);
   }
   /**
-   * 执行一条命令：变更类命令先把原请求与首次发出时间记进 sessionStorage，查回执，已接受就用回执结果，否则发送。
-   * 回执查不到、且这个请求已超过自动重试期限时，服务端可能已清理回执，重发可能让它生效两次（例如重复评论），
-   * 所以不再自动发送，保留记录并抛出 `expired`，由用户核对后选择重新发送（`confirmed` 为 true）或放弃。
+   * 执行一条命令（ADMIN-US-232 起按分支的待确认记录）：离线时不发出、也不留记录；同一条分支上有会拦同分支命令的待确认请求时拦下
+   * （`pending`），其余命令照常。先查回执，已接受就用回执结果，否则发送；回执查不到、且这个请求已超过自动重试期限时，服务端可能已
+   * 清理回执，重发可能让它生效两次（例如重复评论），所以不再自动发送、保留记录并抛出 `expired`，由用户核对后重新发送
+   * （`confirmed` 为 true）或放弃。发出之后结果不确定（含已被接受、但之后的刷新或落地失败）时记下或保留待确认记录；得到明确结果时
+   * 清掉。带明文令牌的命令不写记录（{@link declareUnrecorded}）。
    */
   private async executeCommand(
     command: Omit<Command, 'operationId'> | Record<string, unknown>,
@@ -1547,23 +1772,25 @@ export class CollaborationController extends EventTarget {
     confirmed = false
   ): Promise<Record<string, unknown>> {
     demand((workspaceOverride ?? this.workspace) && this.user, 'locked', '先登录并进入工作台');
+    demand(this.online, 'offline', offlineBlocked);
     const workspace = workspaceOverride ?? this.workspace!;
+    const scope = { userId: this.user.id, ...pick(workspace) };
     const epoch = this.generation;
     const request = { ...command, operationId } as Command;
     const durable = !lightweight.includes(request.type);
-    // 回执只对成员可读；接受邀请时用户还不是成员，只能直接重发，由服务端按 operationId 幂等返回原结果
-    const readsReceipt = durable && request.type !== 'accept_invite';
-    const key = `admin-collaboration-pending:${this.user.id}`;
-    const previous = this.pending();
-    demand(
-      !durable || !previous || previous.command.operationId === operationId,
-      'pending',
-      '先确认或重试上次请求，再执行新的云端变更'
-    );
+    const recorded = durable && recordsPending(request.type);
+    // 回执只对成员可读；接受与拒绝邀请时用户还不是成员，只能直接重发，由服务端按 operationId 幂等返回原结果
+    const readsReceipt = durable && !inviteeCommands.includes(request.type);
+    const branch = this.commandBranch(request);
+    const previous = recorded ? this.tasks.ledger.pendingRequest(scope, operationId) : undefined;
+    const blocked = this.tasks.ledger
+      .pendingRequests(scope)
+      .some(item => item.operationId !== operationId && blocksCommand(item, request.type, branch.id));
+    demand(!durable || !blocked, 'pending', pendingBlocked);
     // 重试同一请求时沿用首次发出的时间，自动重试期限从第一次发出算起
-    const createdAt = previous?.command.operationId === operationId ? previous.createdAt : Date.now();
-    if (durable) sessionStorage.setItem(key, JSON.stringify({ workspace, command: request, createdAt }));
+    const createdAt = previous?.createdAt ?? Date.now();
     let acknowledged = false;
+    let sent = false;
     try {
       const receipt = readsReceipt ? await this.reader.receipt(workspace, operationId) : { status: 'unknown' };
       demand(epoch === this.generation, 'cancelled', '上下文已切换');
@@ -1577,26 +1804,36 @@ export class CollaborationController extends EventTarget {
           'expired',
           '上次请求已超过回执保留期，无法确认是否已生效，请核对工作台状态后重新发送或放弃'
         );
+        sent = true;
         result = await this.api.command(workspace, request);
         acknowledged = true;
       }
       demand(epoch === this.generation, 'cancelled', '上下文已切换');
-      if (request.type !== 'accept_invite') await this.current(this.refresh(true), epoch);
-      if (request.type === 'fork') await this.current(this.archiveFork(request), epoch);
-      if (durable) sessionStorage.removeItem(key);
+      if (!inviteeCommands.includes(request.type)) await this.current(this.refresh(true), epoch);
+      if (request.type === 'fork')
+        await this.current(this.archiveFork(request, request.commits.at(-1)?.commitId), epoch);
+      if (previous) this.tasks.ledger.removePending(scope, operationId);
       return result;
     } catch (error) {
+      const code = readableError(error).code;
+      // 发出之后结果不确定、或已被接受但之后没走完：记下（或保留）待确认记录；发出之后得到明确拒绝：清掉
+      if (recorded && (acknowledged || (sent && uncertainCodes.includes(code)))) {
+        this.tasks.ledger.writePending(scope, pendingRecord(request, branch, createdAt, code));
+        this.changed();
+      } else if (previous && sent) this.tasks.ledger.removePending(scope, operationId);
       demand(epoch === this.generation, 'cancelled', '上下文已切换');
-      // 结果不确定、已取消、服务暂不可用或因超过自动重试期限而没有发送的请求保留记录，留给用户确认
-      if (
-        durable &&
-        error instanceof CollaborationError &&
-        !['internal', 'uncertain', 'cancelled', 'expired', 'unavailable'].includes(error.code) &&
-        !acknowledged
-      )
-        sessionStorage.removeItem(key);
       throw error;
     }
+  }
+  /** 命令所在的分支：推送与另存是它的任务，合并是变更请求的来源分支；其余不带分支。 */
+  private commandBranch(request: Command): { id: string | null; name: string | null } {
+    const taskId =
+      request.type === 'upload' || request.type === 'fork' ? request.taskId
+      : request.type === 'merge' ? (this.snapshot?.prs.find(pr => pr.id === request.prId)?.taskId ?? null)
+      : null;
+    if (!taskId) return { id: null, name: null };
+    const name = this.snapshot?.tasks.find(task => task.id === taskId)?.name ?? this.task?.name ?? null;
+    return { id: taskId, name };
   }
   /** 全局会话的身份确认或变化了：跟随它（串行，后到的等前一个落定）。 */
   private readonly identityChanged = () => {
@@ -1759,9 +1996,11 @@ export class CollaborationController extends EventTarget {
   }
   /** 推送段里的上传：逐个确认待上传的版本（回执查得到就按已接受处理）。 */
   private async upload(confirmExpired: boolean): Promise<void> {
-    demand(this.task && this.workspace, 'missing', '先打开分支');
+    demand(this.task && this.workspace && this.user, 'missing', '先打开分支');
+    demand(this.online, 'offline', offlineBlocked);
     const context = this.task.context;
     const workspace = this.workspace;
+    const scope = { userId: this.user.id, ...pick(workspace) };
     const epoch = this.tasks.epoch;
     const viewEpoch = this.generation;
     await this.current(this.refresh(), viewEpoch);
@@ -1769,16 +2008,15 @@ export class CollaborationController extends EventTarget {
       this.tasks.assert(context, epoch);
       const next = await this.current(this.tasks.nextUpload(context), viewEpoch);
       if (!next) break;
-      const receipt = await this.reader.receipt(workspace, next.upload.operationId);
-      demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
-      const result =
-        receipt.status === 'accepted' ?
-          receipt.value
-          // 发送期间换了账号或上下文：结果与拒绝都按已取消处理，不提示给新上下文
-        : await this.current(this.sendUpload(workspace, context, next, confirmExpired), viewEpoch);
+      const blocked = this.tasks.ledger
+        .pendingRequests(scope)
+        .some(item => item.operationId !== next.upload.operationId && blocksCommand(item, 'upload', context.taskId));
+      demand(!blocked, 'pending', pendingBlocked);
+      const result = await this.sendTracked(workspace, context, next, confirmExpired, viewEpoch);
       const head = result?.['head'];
       demand(typeof head === 'string', 'invalid', '推送回执缺少版本');
       this.task = await this.current(this.tasks.acknowledge(context, next.upload.operationId, head, epoch), viewEpoch);
+      this.tasks.ledger.removePending(scope, next.upload.operationId);
       this.changed();
     }
     await this.current(this.refresh(), viewEpoch);
@@ -1803,15 +2041,47 @@ export class CollaborationController extends EventTarget {
     }
   }
   /**
+   * 「带到新分支」，当前分支已推送（ADMIN-US-273）：编辑界面先卸载（期间团队库要切到本机主干镜像与新分支），判定与重放都在内核里。
+   * 整组带走之后停到新分支上；带不走（`carry`）、有未确认的推送（`pending`）或中途失败时内核已回到原分支，这里重挂原分支，
+   * 再把原因交给调用方（新建分支对话框写明、对话框保留）。
+   */
+  private async carryPushed(open: TaskView, label: string, others: readonly string[]): Promise<void> {
+    const schema = await this.current(this.loadSchema());
+    this.closeTask();
+    this.changed();
+    const epoch = ++this.generation;
+    try {
+      this.showTask(await this.current(this.tasks.carryPushed(open.context, label, others, schema), epoch));
+    } catch (error) {
+      this.showTask(await this.current(this.tasks.view(open.context), epoch));
+      throw error;
+    }
+  }
+  /**
+   * 另存被接受、本机已落地之后（ADMIN-US-232 AC#2）：原分支在本机跟上云端分支头（原变更请求仍指向原分支），再切到新分支。
+   * @param original 原分支
+   * @param forkId 新分支的标识
+   */
+  private async landFork(original: Context, forkId: string): Promise<void> {
+    demand(this.workspace, 'locked', '先进入工作台');
+    if (this.tasks.ledger.read(original)?.forkArchive)
+      await this.current(this.tasks.follow(original, this.download(this.workspace)));
+    await this.openTask(forkId);
+    this.notify('已另存为新分支，原分支已跟上云端，原变更请求仍对应原分支；下一步是为新分支创建变更请求', 'success');
+    this.changed();
+  }
+  /**
    * 服务端接受了另存分叉（含按原幂等键重放的那一次）之后在本机落地：新任务从原任务分支的头另起分支，原任务记下被带走的头。
    * 本机账本里没有原任务时没有可带走的本机提交，什么都不做，新任务打开时按服务端的提交导入。
    */
-  private async archiveFork(command: Extract<Command, { type: 'fork' }>): Promise<void> {
+  private async archiveFork(
+    command: Pick<Extract<Command, { type: 'fork' }>, 'id' | 'name' | 'taskId'>,
+    head: string | undefined
+  ): Promise<void> {
     demand(this.user && this.workspace && this.snapshot, 'locked', '先进入工作台');
     const task = this.snapshot.tasks.find(value => value.id === command.taskId);
     const member = this.snapshot.members.find(value => value.id === this.user?.id);
     demand(task?.ownerId === this.user.id && member?.permissions.includes('edit'), 'forbidden', '没有此分支的编辑权限');
-    const head = command.commits.at(-1)?.commitId;
     demand(head, 'invalid', '分叉回执缺少版本');
     const context = {
       userId: this.user.id,
@@ -1823,6 +2093,56 @@ export class CollaborationController extends EventTarget {
     // 刷新页面之后重放时，原任务还没在本会话解锁、团队库也可能没打开：先按联网验证打开它（切到它的分支），再落地新任务
     await this.current(this.tasks.prepare(context, task, this.download(this.workspace)));
     await this.current(this.tasks.adoptFork(context, { id: command.id, name: command.name }, head));
+  }
+  /**
+   * 推送的一批（ADMIN-US-232）：先查回执，查不到再发送。发出之后结果不确定时记成待确认请求（只存幂等键与版本范围，不存版本内容），
+   * 得到明确拒绝时清掉；服务端以 `diverged` 拒绝、而带回的云端头就是这一批的最后一个版本或在它之后时，它早已被接受（回执已查不到），
+   * 按已推送记账、不登记分叉。
+   */
+  private async sendTracked(
+    workspace: WorkspaceEntry,
+    context: Context,
+    next: { upload: PendingUpload; commits: Commit[] },
+    confirmed: boolean,
+    viewEpoch: number
+  ): Promise<Record<string, unknown> | undefined> {
+    const { upload } = next;
+    const scope = { userId: context.userId, teamId: context.teamId, appId: context.appId };
+    const receipt = await this.reader.receipt(workspace, upload.operationId);
+    demand(viewEpoch === this.generation, 'cancelled', '上下文已切换');
+    if (receipt.status === 'accepted') return receipt.value;
+    try {
+      // 发送期间换了账号或上下文：结果与拒绝都按已取消处理，不提示给新上下文
+      return await this.current(this.sendUpload(workspace, context, next, confirmed), viewEpoch);
+    } catch (error) {
+      const code = readableError(error).code;
+      if (code === 'diverged' && (await this.landedBefore(workspace, upload, error)))
+        return { taskId: context.taskId, head: upload.head };
+      if (uncertainCodes.includes(code))
+        this.tasks.ledger.writePending(scope, {
+          operationId: upload.operationId,
+          type: 'upload',
+          branchId: context.taskId,
+          branchName: this.task?.name ?? null,
+          createdAt: upload.createdAt,
+          command: null,
+          range: { expectedHead: upload.expectedHead, head: upload.head },
+          code,
+          missing: false
+        });
+      // 没有发出（超过自动重试期限、等用户确认）时记录原样保留
+      else if (code !== 'expired') this.tasks.ledger.removePending(scope, upload.operationId);
+      this.changed();
+      throw error;
+    }
+  }
+  /** 以 `diverged` 被拒的这一批是否早已被接受：云端头就是它的最后一个版本，或沿第一父链在它之后（最多看 100 个）。 */
+  private async landedBefore(workspace: WorkspaceEntry, upload: PendingUpload, error: unknown): Promise<boolean> {
+    const remote = error instanceof CollaborationError ? error.details['remoteHead'] : undefined;
+    if (typeof remote !== 'string') return false;
+    if (remote === upload.head) return true;
+    const page = await this.reader.history(workspace, { head: remote, until: upload.expectedHead }, { limit: 100 });
+    return page.commits.some(commit => commit.id === upload.head);
   }
   /**
    * 发送待确认的上传（回执已查不到）。未超过自动重试期限、或用户已确认时，按原幂等键与同一批提交发送。

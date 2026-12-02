@@ -38,13 +38,29 @@ export async function openBranch(page: Page, name: string) {
 export const unsavedInput = (page: Page) => page.locator('.collaboration [data-unsaved-input]');
 /** 顶栏同步组（ADMIN-US-227）。 */
 export const syncGroup = (page: Page) => page.getByTestId('workbench-sync-group');
+/** 同步组里唯一的同步按钮（ADMIN-US-227，D-26）：`data-action` 为 `pull`、`push` 或 `check`。 */
+export const syncAction = (page: Page) => syncGroup(page).getByTestId('sync-action');
 /**
- * 经顶栏推送一轮（ADMIN-US-229）：等 ↑N 可推送后点「推送」，在确认条里可改说明再确认，等轮次号加一。
+ * 经同步按钮旁的下拉「检查更新」一轮（ADMIN-US-227 AC#12）：只重读元数据与 ↓N，等轮次号加一。
+ * @returns 这一轮的结果提示
+ */
+export async function checkUpdates(page: Page) {
+  const group = syncGroup(page);
+  const round = Number(await group.getAttribute('data-sync-round'));
+  await group.getByTestId('sync-action-menu').click();
+  await group.getByTestId('sync-check').click();
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
+  return page.getByTestId('sync-result');
+}
+/**
+ * 经顶栏推送一轮（ADMIN-US-229）：等同步按钮变成可用的「推送」（有待拉取的版本时按钮先是拉取，调用方先拉取），点它，在确认条里
+ * 可改说明再确认，等轮次号加一。
  * @returns 这一轮的结果提示（`sync-result`，成功或失败由调用方断言）
  */
 export async function pushRound(page: Page, message?: string) {
   const group = syncGroup(page);
-  const push = group.getByTestId('sync-push');
+  const push = syncAction(page);
+  await expect(push).toHaveAttribute('data-action', 'push');
   await expect(push).not.toHaveAttribute('aria-disabled', 'true');
   const round = Number(await group.getAttribute('data-sync-round'));
   await push.click();
@@ -66,14 +82,22 @@ export async function pushBranch(page: Page, message?: string): Promise<string> 
   await expectUnpushed(page, 0);
   return (await result.getAttribute('data-branch-head'))!;
 }
-/** 经顶栏拉取一轮并等它成功（拉取可用之后才点）。 */
+/**
+ * 经顶栏拉取一轮并等它成功（拉取可用之后才点）：同步按钮不是「拉取」时（↓N 还没跟上）先「检查更新」一次，之后是「拉取」才点；
+ * 检查之后仍没有待拉取的版本时不再拉取。
+ */
 export async function pullBranch(page: Page) {
   const group = syncGroup(page);
-  // 进入空间、确定位置还在进行时拉取按「正在进入空间」停用：等它可用再点
-  await expect(group.getByTestId('sync-pull')).not.toHaveAttribute('aria-disabled', 'true', firstOpenOnNewDevice);
+  const action = syncAction(page);
+  // 进入工作台、确定位置还在进行时同步按钮按「正在进入工作台」停用：等它可用再点
+  await expect(action).not.toHaveAttribute('aria-disabled', 'true', firstOpenOnNewDevice);
+  if ((await action.getAttribute('data-action')) !== 'pull') {
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+    if ((await action.getAttribute('data-action')) !== 'pull') return;
+  }
   const round = Number(await group.getAttribute('data-sync-round'));
-  await group.getByTestId('sync-pull').click();
-  await expect(group).toHaveAttribute('data-sync-round', String(round + 1));
+  await action.click();
+  await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
 }
 /** 地址是否在工作台里（站点根下的业务路由，不是本机数据子树与登录页）。 */
@@ -96,6 +120,8 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&
 const sections = {
   // 分支面板在实体页上方（ADMIN-US-238）：打开「数据」组里的第一个实体页
   分支: { testid: 'space-entity-nav-link', segment: 'entities' },
+  // 「我的修改」页（ADMIN-US-231）：侧栏顶层的入口
+  我的修改: { testid: 'space-my-changes', segment: 'my-changes' },
   变更请求: { testid: 'space-changes', segment: 'changes' },
   历史与审计: { testid: 'space-history', segment: 'history' },
   通知: { testid: 'space-notifications', segment: 'notifications' },
@@ -129,6 +155,8 @@ export async function createTask(page: Page, name: string) {
 }
 /** 在数据 PR 分区里打开一个 PR：列表项的名称是「标题 · 状态」。 */
 export async function openPr(page: Page, name: string | RegExp) {
+  // 刚接受邀请或刚登录时首次载入还在进行，列表随进度重绘、点不到：先等进入工作台完成
+  await enterWorkbench(page);
   await openView(page, '变更请求');
   await page.getByRole('button', { name, exact: true }).click();
 }
@@ -159,6 +187,10 @@ export function invitationLink(
   link.hash = `join=${encodeURIComponent(JSON.stringify(ticket))}`;
   return link.toString();
 }
+/**
+ * 受邀人在「还不是成员」页上经落地卡片加入（ADMIN-US-245）：在粘贴框里粘贴邀请链接，卡片显示可加入之后点「加入」，等
+ * 「邀请已接受」的提示与进入工作台完成。
+ */
 export async function accept(
   page: Page,
   fixture: Fixture,
@@ -166,21 +198,19 @@ export async function accept(
   id = fixture.invitation,
   token = fixture.token
 ) {
-  // 不是成员：守卫带到「还不是成员」页（ADMIN-US-237）；等它出现再填，免得填在随即被替换的页面上（Angular 的路由会重建页面）
+  // 不是成员：守卫带到「还不是成员」页（ADMIN-US-237）；等它出现再粘贴，免得粘在随即被替换的页面上（Angular 的路由会重建页面）。
+  // 登录之后页面可能还会重绘或因确认身份整页重载一次，粘贴的链接随之清空：粘到卡片出现为止再点「加入」
   await expect(page.getByTestId('space-unavailable')).toHaveAttribute(
     'data-reason',
     'not-member',
     firstOpenOnNewDevice
   );
-  await page.getByText(t('接受工作台邀请'), { exact: true }).click();
-  // 登录之后页面可能还会重绘或因确认身份整页重载一次，填好的链接随之清空：填到按钮可用为止再点
-  const input = page.getByLabel(t('邀请链接'), { exact: true });
-  const submit = page.getByRole('button', { name: t('接受邀请'), exact: true });
   await expect(async () => {
-    await input.fill(invitationLink(baseURL, fixture, id, token));
-    await expect(submit).toBeEnabled({ timeout: 1000 });
+    await page.getByTestId('invite-paste').fill(invitationLink(baseURL, fixture, id, token));
+    await expect(page.getByTestId('invite-card')).toHaveAttribute('data-state', 'joinable', { timeout: 3000 });
   }).toPass({ timeout: 20_000 });
-  await submit.click();
-  // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员
+  await page.getByTestId('invite-join').click();
+  // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员；再等进入工作台完成（首次载入与开库结束之后才有同步按钮）
   await expect(page.getByText(t('邀请已接受'), { exact: true })).toBeVisible();
+  await enterWorkbench(page);
 }

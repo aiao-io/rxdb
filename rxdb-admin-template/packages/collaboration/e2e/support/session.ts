@@ -1,4 +1,6 @@
-import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { fixtures } from '../fixtures.js';
 import { t } from './i18n.js';
 import type { Account } from './types.js';
@@ -8,12 +10,21 @@ import type { Account } from './types.js';
  * 账号菜单即登录完成（菜单只显示头像，可访问名称带邮箱）。
  */
 export async function login(page: Page, account: Account, target = '/') {
-  await page.goto(`/login?redirect=${encodeURIComponent(target)}`);
+  // 目标里的片段（邀请链接的 `#join=…`）原样放在登录页自己地址的片段里，不编码进 redirect（ADMIN-US-245，与应用的 loginUrl 同形）
+  const [path, ...fragment] = target.split('#');
+  await page.goto(`/login?redirect=${encodeURIComponent(path)}${fragment.length ? `#${fragment.join('#')}` : ''}`);
+  await submitLogin(page, account);
+  // 登录后整页载入目标地址，顶栏的账号菜单随外壳异步挂上：几个浏览器上下文同时登录时会超过默认的 5 秒
+  await expect(accountMenu(page)).toContainText(account.email, { timeout: 15_000 });
+}
+/**
+ * 在当前的登录页上填邮箱与验证码并点「登录」（不先打开登录页）：受邀人从邀请链接被带到登录页，或在落地卡片上点「换用其他账号」之后，
+ * 登录页已经在眼前，只差这一步。
+ */
+export async function submitLogin(page: Page, account: Account) {
   await page.getByLabel(t('邮箱'), { exact: true }).fill(account.email);
   await page.getByLabel(t('验证码'), { exact: true }).fill(account.otp);
   await page.getByRole('button', { name: t('登录'), exact: true }).click();
-  // 登录后整页载入目标地址，顶栏的账号菜单随外壳异步挂上：几个浏览器上下文同时登录时会超过默认的 5 秒
-  await expect(accountMenu(page)).toContainText(account.email, { timeout: 15_000 });
 }
 /**
  * 同一个账号再登录一次要用新的验证码（验证码用过即失效）：向夹具服务为它签出一个新的。
@@ -37,6 +48,27 @@ export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en') {
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
 }
+/**
+ * 当前 Playwright 项目对应应用的外壳偏好存储键：`<storagePrefix>.preferences`，前缀取该应用的 `app.config.json`
+ * （三端各不相同；英文项目与中文项目是同一个应用）。
+ */
+function preferencesKey(): string {
+  const app = test.info().project.name.replace(/-en$/, '');
+  const config = JSON.parse(
+    readFileSync(fileURLToPath(new URL(`../../../../apps/${app}/app.config.json`, import.meta.url)), 'utf8')
+  ) as { storagePrefix: string };
+  return `${config.storagePrefix}.preferences`;
+}
+/**
+ * 在页面每次载入之前预置外壳偏好（只写与默认值不同的部分，如布局模式、页脚），之后的载入都按它渲染。
+ * @param values - 偏好差异，结构同外壳偏好（`{ app: { layout: 'header-nav' } }`）
+ */
+export async function presetPreferences(page: Page, values: Record<string, unknown>) {
+  await page.addInitScript(
+    ({ key, stored }) => window.localStorage.setItem(key, JSON.stringify({ version: 1, values: stored })),
+    { key: preferencesKey(), stored: values }
+  );
+}
 /** 外壳顶栏的全局账号菜单（展开它的开关）。 */
 export const accountMenu = (page: Page) => page.getByTestId('account-menu').locator('summary');
 /** 经顶栏账号菜单退出账号，回到登录页。 */
@@ -54,15 +86,20 @@ export async function logout(page: Page) {
  * 只放宽「等它打开」的时间，打开之后的断言一条不变。
  */
 export const firstOpenOnNewDevice = { timeout: 20_000 };
+/** 跟着登录会话走的本机键（登录会话、会话层的离线身份与公开配置）；协作的其余本机记录都属于这台设备。 */
+const sessionKeys = ['admin-collaboration-auth:', 'admin-collaboration-session:', 'admin-collaboration-config:'];
 /**
- * 另一台设备：带上同一个登录会话（Supabase 的会话在 localStorage），但不带本机任务账本——真实的另一台设备上没有它，
- * 团队库（IndexedDB）也不随 storageState 复制。
+ * 另一台设备：带上同一个登录会话（Supabase 的会话在 localStorage），但不带这台设备的协作本机记录——分支账本、首次载入完成的标记、
+ * 本机主干头、记住的工作台、需要处理与最近活动等，真实的另一台设备上都没有；团队库（IndexedDB）也不随 storageState 复制。
+ * 带过去的话新设备会以为首次载入已经完成、本机主干已在某个版本上，跳过载入（ADMIN-US-237）。
  */
 export async function anotherDevice(browser: Browser, page: Page, baseURL: string | undefined) {
   const state = await page.context().storageState();
+  const deviceRecord = (name: string) =>
+    name.startsWith('admin-collaboration-') && !sessionKeys.some(prefix => name.startsWith(prefix));
   const origins = state.origins.map(origin => ({
     ...origin,
-    localStorage: origin.localStorage.filter(item => !item.name.startsWith('admin-collaboration-branch-v1:'))
+    localStorage: origin.localStorage.filter(item => !deviceRecord(item.name))
   }));
   return browser.newContext({ baseURL, storageState: { ...state, origins } });
 }

@@ -1,13 +1,16 @@
 import {
   demand,
-  permissions,
   type Command,
   type Environment,
   type Identity,
+  type Invitation,
   type Member,
   type Permission,
+  type Stage,
   type Workspace
 } from '../model.js';
+import { protectionOf } from '../protection.js';
+import { canAdjustMember, canGrant, dropsLastFullMember, roleOf, rolePresets } from '../roles.js';
 import { authorize, expected } from './access.js';
 
 /** 邀请的最长有效期：七天。 */
@@ -28,6 +31,7 @@ export function membershipCommand(
   env: Environment
 ): Record<string, unknown> | undefined {
   if (command.type === 'accept_invite') return accept(state, user, command, env);
+  if (command.type === 'decline_invite') return decline(state, user, command, env);
   if (command.type === 'invite') return invite(state, user, command, env);
   if (command.type === 'revoke_invite') {
     authorize(state, user, 'manage');
@@ -46,71 +50,134 @@ export function membershipCommand(
     const member = state.members[command.userId];
     demand(member, 'not_found', '成员不存在');
     expected(member.generation, command.expectedGeneration);
+    // 不能调整或移除权限比自己多的成员（与「不能授予自己没有的权限」是同一个子集判断）；停用成员存储的权限不算
+    // （ADMIN-US-241，契约 C08）。调整自己不受影响：自己的权限总是自己的子集
     demand(
-      command.permissions.every(permission => actor.permissions.includes(permission)),
+      canAdjustMember(actor.permissions, member.active ? member.permissions : []),
       'forbidden',
-      '不能授予自己没有的权限'
+      '不能调整权限比自己多的成员'
     );
+    demand(canGrant(actor.permissions, command.permissions), 'forbidden', '不能授予自己没有的权限');
     demand(!command.active || command.permissions.includes('read'), 'invalid', '有效成员必须有查看权限');
-    const managers = Object.values(state.members).filter(m => holds(m, 'manage'));
+    // 不能让工作台失去最后一名六项俱全的有效成员：授予任何一项都要授予者本人持有它，没有这样的成员时
+    // merge 与 review 再也无法授予，主干永久无人能合并。只持有成员管理的自定义成员不算；只拦「从有到无」，
+    // 升级前就没有这类成员的工作台照常调整成员（见 dropsLastFullMember）
     demand(
-      managers.length > 1 || !holds(member, 'manage') || holds(command, 'manage'),
+      !dropsLastFullMember(Object.values(state.members), {
+        userId: member.id,
+        active: command.active,
+        permissions: command.permissions
+      }),
       'state',
-      '不能移除最后一名管理员'
+      '工作台里至少要保留一名管理员（六项权限俱全）'
     );
+    // 结果带上变更前的权限集合与启用状态：审计详情与回执都保存它，能还原「原角色 → 新角色」（ADMIN-US-233、ADMIN-US-259 读同一份）
+    const before = { previousPermissions: [...member.permissions], previousActive: member.active };
     member.active = command.active;
     member.permissions = [...command.permissions];
     member.generation++;
-    return { userId: member.id, generation: member.generation };
+    return { userId: member.id, generation: member.generation, ...before };
   }
-  if (command.type === 'policy') {
-    authorize(state, user, 'manage');
-    expected(state.policy.version, command.expectedVersion);
-    const seen = new Set<string>();
-    for (const stage of command.stages) {
-      demand(
-        !seen.has(stage.id) && stage.minimum > 0 && Number.isInteger(stage.minimum) && stage.minimum <= 100,
-        'invalid',
-        '审批阶段或人数无效'
-      );
-      demand(
-        stage.after.every(id => seen.has(id)),
-        'invalid',
-        '审批前置阶段必须位于当前阶段之前'
-      );
-      demand(
-        stage.reviewers.every(id => Object.hasOwn(state.members, id) && holds(state.members[id], 'review')),
-        'invalid',
-        '阶段审核人没有审核权限'
-      );
-      seen.add(stage.id);
-    }
-    state.policy = { version: state.policy.version + 1, stages: structuredClone(command.stages) };
-    return { policyVersion: state.policy.version };
-  }
+  if (command.type === 'policy') return policy(state, user, command, env);
   return undefined;
 }
+/** 阶段配置的服务端校验：标识不重复、人数是 1～100 的整数、前置阶段排在前面、指定审核人是有效且持有审核权的成员。 */
+function assertStages(state: Workspace, stages: readonly Stage[]): void {
+  const seen = new Set<string>();
+  for (const stage of stages) {
+    demand(
+      !seen.has(stage.id) && stage.minimum > 0 && Number.isInteger(stage.minimum) && stage.minimum <= 100,
+      'invalid',
+      '审批阶段或人数无效'
+    );
+    demand(
+      stage.after.every(id => seen.has(id)),
+      'invalid',
+      '审批前置阶段必须位于当前阶段之前'
+    );
+    demand(
+      stage.reviewers.every(id => Object.hasOwn(state.members, id) && holds(state.members[id], 'review')),
+      'invalid',
+      '阶段审核人没有审核权限'
+    );
+    seen.add(stage.id);
+  }
+}
+/**
+ * 修改主干保护（ADMIN-US-243，契约 C10「修改保护级别」）：只有成员管理者，带预期的策略修订号，过期即拒；配置不合法时被拒，
+ * 修订号不变。每次修改都产生新的策略修订（内容相同也一样，旧合并预览与批准随之过期）。
+ *
+ * @remarks
+ * 结果带上变更前的修订号与阶段配置，以及由 {@link protectionOf} 推导的原档与新档：审计详情是命令加结果，因此同时有新旧两份配置。
+ * 给除操作者之外、有效且持有查看权的成员各写一条主干保护变更通知，详情只有调整人、原档、新档与新修订号，不含业务内容；
+ * 它不进「需要处理」（不影响本机未推送的内容，C07）。
+ */
+function policy(state: Workspace, user: Identity, command: Extract<Command, { type: 'policy' }>, env: Environment) {
+  authorize(state, user, 'manage');
+  expected(state.policy.version, command.expectedVersion);
+  assertStages(state, command.stages);
+  const previous = state.policy;
+  state.policy = { version: previous.version + 1, stages: structuredClone(command.stages) };
+  const details = {
+    actorId: user.id,
+    from: protectionOf(previous.stages),
+    to: protectionOf(state.policy.stages),
+    policyVersion: state.policy.version
+  };
+  for (const member of Object.values(state.members).filter(item => item.id !== user.id && effective(item, 'read')))
+    state.notifications.push({
+      id: env.id(),
+      userId: member.id,
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: env.now,
+      kind: 'protection',
+      details: { ...details }
+    });
+  return {
+    policyVersion: state.policy.version,
+    previousVersion: previous.version,
+    previousStages: previous.stages,
+    from: details.from,
+    to: details.to
+  };
+}
+/** 失效类拒绝（已撤销、邀请人失权、已被使用）共用的消息：绕过界面直接调用也看不出是哪一种（ADMIN-US-245）。 */
+const voidedMessage = '邀请已失效，请管理员重新邀请';
+/** 一个有效成员此刻是否持有某项权限（有效成员必有查看权，除查看外的权限以它为前提）。 */
+const effective = (member: Member | undefined, permission: Permission): member is Member =>
+  !!member && holds(member, 'read') && holds(member, permission);
 function invite(state: Workspace, user: Identity, command: Extract<Command, { type: 'invite' }>, env: Environment) {
   const member = authorize(state, user, 'manage');
   const previous = state.invitations[command.id];
   expected(previous?.version ?? 0, command.expectedVersion);
   demand(!previous || previous.state !== 'accepted', 'state', '已接受的邀请不能重发');
   demand(
-    command.permissions.includes('read') &&
-      command.permissions.every(p => permissions.includes(p) && member.permissions.includes(p)),
+    command.permissions.includes('read') && canGrant(member.permissions, command.permissions),
     'forbidden',
     '邀请权限超出可授予范围'
   );
+  const role = roleOf(command.permissions);
+  demand(role !== 'custom', 'invalid', '邀请只能授予五个预设角色之一');
   demand(
     command.expiresAt > env.now && command.expiresAt <= env.now + inviteLifetime + inviteClockSkew,
     'invalid',
     '邀请有效期必须在七天内'
   );
   demand(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(command.email), 'invalid', '邮箱格式无效');
+  const email = command.email.trim().toLowerCase();
+  // 邀请只用于加入：对方已是有效成员时改角色只有成员表一条路径，这里不写邀请行也不留审计
+  demand(
+    !Object.values(state.members).some(item => item.active && item.email.trim().toLowerCase() === email),
+    'exists',
+    '对方已是工作台成员，要改角色请在「成员与权限」页调整'
+  );
   state.invitations[command.id] = {
     id: command.id,
-    email: command.email.trim().toLowerCase(),
-    permissions: [...command.permissions],
+    email,
+    permissions: [...rolePresets[role]],
     inviterId: user.id,
     tokenHash: command.tokenHash,
     version: (previous?.version ?? 0) + 1,
@@ -120,12 +187,8 @@ function invite(state: Workspace, user: Identity, command: Extract<Command, { ty
   };
   return { invitationId: command.id, version: state.invitations[command.id].version };
 }
-function accept(
-  state: Workspace,
-  user: Identity,
-  command: Extract<Command, { type: 'accept_invite' }>,
-  env: Environment
-) {
+/** 受邀人的身份核对：认证服务确认的邮箱已验证、令牌摘要相同、邮箱与邀请相同；任何一项不满足都是同一句拒绝，不区分原因。 */
+function invitationOf(state: Workspace, user: Identity, command: { id: string; tokenHash: string }): Invitation {
   const invitation = state.invitations[command.id];
   demand(
     user.verified &&
@@ -135,20 +198,36 @@ function accept(
     'forbidden',
     '邀请无效或登录邮箱不匹配，请切换账号'
   );
-  const existing = state.members[user.id];
-  if (invitation.state === 'accepted') {
-    demand(invitation.acceptedBy === user.id && existing?.active, 'forbidden', '旧邀请不能恢复已移除的成员');
-    return { userId: user.id, teamId: state.teamId };
-  }
-  demand(invitation.state === 'pending' && invitation.expiresAt > env.now, 'expired', '邀请已过期或撤销');
+  return invitation;
+}
+/**
+ * 邀请此刻能否使用（接受与拒绝共用，与预览函数 `public.admin_invitation_preview()` 同一组判断）：待接受、未过期，
+ * 且邀请人当下仍是有效的成员管理者、仍持有邀请里的每一项权限。已撤销、邀请人失权、已被使用三者共用同一个错误码与同一句消息，
+ * 绕过界面直接调用也推知不了邀请人被降权或移出；已拒绝与已过期各单独一句。判断顺序先看状态再看有效期，最后才看邀请人。
+ */
+function demandUsable(state: Workspace, invitation: Invitation, env: Environment): void {
+  demand(invitation.state !== 'declined', 'declined', '邀请已被拒绝，如需加入请管理员重发邀请');
+  demand(invitation.state === 'pending', 'voided', voidedMessage);
+  demand(invitation.expiresAt > env.now, 'expired', '邀请已过期，请管理员重发邀请');
   const inviter = state.members[invitation.inviterId];
   demand(
-    inviter?.active &&
-      inviter.permissions.includes('manage') &&
-      invitation.permissions.every(p => inviter.permissions.includes(p)),
-    'forbidden',
-    '邀请人的授权已失效'
+    effective(inviter, 'manage') && canGrant(inviter.permissions, invitation.permissions),
+    'voided',
+    voidedMessage
   );
+}
+function accept(
+  state: Workspace,
+  user: Identity,
+  command: Extract<Command, { type: 'accept_invite' }>,
+  env: Environment
+) {
+  const invitation = invitationOf(state, user, command);
+  const existing = state.members[user.id];
+  // 同用户重复接受已成功的邀请返回原结果；其余已接受的邀请（含成员后来被移除）与已撤销同样是已失效
+  if (invitation.state === 'accepted' && invitation.acceptedBy === user.id && existing?.active)
+    return { userId: user.id, teamId: state.teamId };
+  demandUsable(state, invitation, env);
   if (!existing?.active)
     state.members[user.id] = {
       id: user.id,
@@ -160,4 +239,34 @@ function accept(
   invitation.state = 'accepted';
   invitation.acceptedBy = user.id;
   return { userId: user.id, teamId: state.teamId };
+}
+/**
+ * 受邀人拒绝邀请：只对待接受、未过期且邀请人仍有权的邀请生效（失效类拒绝同接受）；邀请作废为已拒绝，管理员可以重发。
+ * 给当时全部持有成员管理权的有效成员各写一条「邀请被拒绝」通知，详情只有邀请标识。同一人对已拒绝的邀请再次拒绝按邀请状态
+ * 返回原结果，不再通知。
+ */
+function decline(
+  state: Workspace,
+  user: Identity,
+  command: Extract<Command, { type: 'decline_invite' }>,
+  env: Environment
+) {
+  const invitation = invitationOf(state, user, command);
+  const result = { invitationId: invitation.id };
+  if (invitation.state === 'declined') return result;
+  demandUsable(state, invitation, env);
+  invitation.state = 'declined';
+  for (const manager of Object.values(state.members).filter(item => effective(item, 'manage')))
+    state.notifications.push({
+      id: env.id(),
+      userId: manager.id,
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: env.now,
+      kind: 'invite-declined',
+      details: { invitationId: invitation.id }
+    });
+  return result;
 }

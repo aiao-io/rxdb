@@ -3,7 +3,13 @@ import type { MenuNode } from '@aiao/rxdb-admin';
 import { AdminLayout, AdminShellProvider } from '@aiao/rxdb-admin-react';
 import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
 import { RxDBProvider, useCount, useRxDB } from '@aiao/rxdb-react';
-import { authSession, closeSpaceTabs, isLocalDataPath, shellLocation } from '@rxdb-admin-template/collaboration/auth';
+import {
+  authSession,
+  closeSpaceTabs,
+  isLocalDataPath,
+  locationGrants,
+  shellLocation
+} from '@rxdb-admin-template/collaboration/auth';
 import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
 import { Database } from 'lucide-react';
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -12,9 +18,10 @@ import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } 
 import setup_rxdb from './rxdb/setup_rxdb';
 import { AccountMenu } from './shell/account-menu';
 import { loginUrl } from './shell/auth-gate';
+import { PushableBadge } from './shell/pushable-badge';
 import { createRecordSearchSource } from './shell/record-search';
 import { SyncSlot } from './shell/sync-slot';
-import { buildLocalMenu, buildSpaceMenu, entryOfMenuId } from './shell/workbench-menu';
+import { buildLocalMenu, buildSpaceMenu, entryOfMenuId, pushableBadgeOf } from './shell/workbench-menu';
 import { workbenchShell } from './shell/workbench-shell';
 
 const db = setup_rxdb();
@@ -49,12 +56,12 @@ function AppLayout() {
   const location = useLocation();
   const navigation = useNavigation();
   const navigate = useNavigate();
-  // 侧栏（ADMIN-US-237）：本机数据子树里是本机数据的菜单，其余是工作台的菜单；成员页等按位置信号里的权限决定
+  // 侧栏（ADMIN-US-237）：本机数据子树里是本机数据的菜单，其余是工作台的菜单；工作台的菜单按位置信号里的授权快照查功能权限表
+  // （ADMIN-US-242），命令面板读同一份菜单
   const here = useSyncExternalStore(shellLocation.subscribe.bind(shellLocation), () => shellLocation.value);
   const local = isLocalDataPath(location.pathname);
-  const permissions = here.kind === 'space' ? here.permissions : [];
   const menu: MenuNode<ReactNode>[] =
-    local ? buildLocalMenu(rxdb.config.entities, t) : buildSpaceMenu(permissions, t);
+    local ? buildLocalMenu(rxdb.config.entities, t) : buildSpaceMenu(locationGrants(here), t);
   const entries = useMemo(() => visibleEntityEntries(rxdb.config.entities), [rxdb]);
 
   // 命令面板的记录搜索查的是本机数据库：只在本机数据子树里登记（工作台的搜索归 ADMIN-US-247）
@@ -105,9 +112,15 @@ function AppLayout() {
           <AccountMenu />
         </>
       }
+      // 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间；本机数据子树里没有
+      statusBarStart={local ? undefined : <SyncSlot part='branch' />}
+      statusBarEnd={local ? undefined : <SyncSlot part='status' />}
       renderMenuExtra={node => {
         const entry = entryOfMenuId(entries, node.id);
-        return entry ? <EntityCountBadge entry={entry} /> : null;
+        if (entry) return <EntityCountBadge entry={entry} />;
+        // 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数
+        const pushable = pushableBadgeOf(node.id);
+        return pushable ? <PushableBadge entity={pushable.entity} /> : null;
       }}
     >
       <Suspense

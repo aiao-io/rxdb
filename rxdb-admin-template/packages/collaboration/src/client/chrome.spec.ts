@@ -1,7 +1,8 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSummary } from '../model.js';
-import { canManage, pageHeader, type HeaderActions } from './chrome.js';
+import * as chrome from './chrome.js';
+import { pageHeader, type HeaderActions } from './chrome.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
 import { useTranslation } from './translate.js';
@@ -114,11 +115,8 @@ describe('页面顶栏', () => {
   });
 });
 
-describe('成员管理权', () => {
-  it('持有 manage 才算成员管理者（成员页的菜单与回跳按它判定）', () => {
-    const controller = (members = snapshot().members) =>
-      ({ user: alice, snapshot: snapshot({ members }) }) as unknown as CollaborationController;
-    expect(canManage(controller())).toBe(true);
-    expect(canManage(controller([{ ...snapshot().members[0], permissions: ['read'] }]))).toBe(false);
+describe('成员管理权的判定已并进功能权限表（ADMIN-US-242）', () => {
+  it('页头模块不再导出读在线成员列表判定权限的 canManage 与「设置」组清单', () => {
+    expect(Object.keys(chrome).sort()).toEqual(['pageHeader']);
   });
 });

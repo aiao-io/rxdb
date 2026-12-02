@@ -1,8 +1,10 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError, type Identity } from '../model.js';
+import type { Role } from '../roles.js';
 import { mountAccount } from './account-menu.js';
 import type { AuthSession } from './session.js';
+import { ShellLocationSignal, type ShellLocation } from './shell-location.js';
 
 let window: Window;
 beforeEach(() => {
@@ -22,12 +24,17 @@ class FakeSession extends EventTarget {
     this.dispatchEvent(new Event('change'));
   });
 }
-function setup(fake = new FakeSession(), localDataPath: string | null = '/local') {
+function setup(
+  fake = new FakeSession(),
+  localDataPath: string | null = '/local',
+  location = new ShellLocationSignal()
+) {
   const host = document.createElement('span');
   document.body.append(host);
   const navigate = vi.fn();
   const dispose = mountAccount(host, {
     session: fake as unknown as AuthSession,
+    location,
     navigate,
     currentUrl: () => '/dashboard?tab=1#top',
     localDataPath: localDataPath ?? undefined
@@ -121,5 +128,76 @@ describe('顶栏账号菜单', () => {
     expect(() =>
       document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     ).not.toThrow();
+  });
+});
+
+describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', () => {
+  /** 位置信号里的工作台：角色来自工作台本机库的授权快照，授权未知时为空。 */
+  const workbench = (role: Role | null): ShellLocation => ({
+    kind: 'space',
+    teamId: 'team',
+    appId: 'assets',
+    name: '工作台甲',
+    role,
+    permissions: [],
+    loading: false
+  });
+  const roleRow = (host: HTMLElement) => host.querySelector<HTMLElement>('[data-testid="account-role"]');
+
+  it('在工作台里显示我的角色，读位置信号里的授权快照；角色行在邮箱与登录状态之后，邮箱仍是菜单里第一行文字', () => {
+    const signal = new ShellLocationSignal();
+    signal.set(workbench('editor'));
+    const { host, details } = setup(new FakeSession(), '/local', signal);
+    expect(roleRow(host)?.textContent).toBe('我的角色：编辑者');
+    expect(roleRow(host)?.dataset['role']).toBe('editor');
+    expect(details()!.querySelector('p')?.textContent).toBe('alice@example.test');
+    expect(details()!.textContent).toContain('已登录');
+  });
+
+  it('授权快照变化时不刷新即重绘：编辑者被改为只读成员，角色行随之变化，菜单的展开状态不变', () => {
+    const signal = new ShellLocationSignal();
+    signal.set(workbench('editor'));
+    const { host, details } = setup(new FakeSession(), '/local', signal);
+    details()!.open = true;
+    signal.set(workbench('viewer'));
+    expect(roleRow(host)?.textContent).toBe('我的角色：只读成员');
+    expect(roleRow(host)?.dataset['role']).toBe('viewer');
+    expect(details()!.open).toBe(true);
+    signal.set(workbench('custom'));
+    expect(roleRow(host)?.textContent).toBe('我的角色：自定义');
+  });
+
+  it('授权未知（角色为空）时显示「角色未知」，不臆造角色', () => {
+    const signal = new ShellLocationSignal();
+    signal.set(workbench(null));
+    const { host } = setup(new FakeSession(), '/local', signal);
+    expect(roleRow(host)?.textContent).toBe('角色未知');
+    expect(roleRow(host)?.dataset['role']).toBe('unknown');
+    signal.set(workbench('admin'));
+    expect(roleRow(host)?.textContent).toBe('我的角色：管理员');
+  });
+
+  it('在本机数据（不在工作台）时没有角色行；回到工作台后出现', () => {
+    const signal = new ShellLocationSignal();
+    const { host } = setup(new FakeSession(), '/local', signal);
+    expect(roleRow(host)).toBeNull();
+    signal.set(workbench('merger'));
+    expect(roleRow(host)?.textContent).toBe('我的角色：合并者');
+    signal.set({ kind: 'local' });
+    expect(roleRow(host)).toBeNull();
+  });
+
+  it('未登录时没有角色行；卸载之后位置信号的变化不再重绘菜单', () => {
+    const signal = new ShellLocationSignal();
+    signal.set(workbench('editor'));
+    const fake = new FakeSession();
+    fake.user = null;
+    const signedOut = setup(fake, '/local', signal);
+    expect(roleRow(signedOut.host)).toBeNull();
+    const { host, dispose } = setup(new FakeSession(), '/local', signal);
+    expect(roleRow(host)?.textContent).toBe('我的角色：编辑者');
+    dispose();
+    expect(() => signal.set(workbench('viewer'))).not.toThrow();
+    expect(host.children).toHaveLength(0);
   });
 });

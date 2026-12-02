@@ -18,18 +18,23 @@ const mocks = vi.hoisted(() => ({
   createTeamDatabase: vi.fn<TeamDatabaseFactory>()
 }));
 
-vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
-  ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
-  mountCollaboration: mocks.mount,
-  readAnonymousRecords: mocks.readAnonymousRecords,
-  // 同步工作台内核的替身：还没打开工作台库
-  defaultSyncWorkbench: () => ({
-    spaceDatabase: undefined,
-    branchOpen: false,
-    access: { can: () => false },
-    subscribe: () => () => undefined
-  })
-}));
+vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
+  const original = await importOriginal<typeof import('@rxdb-admin-template/collaboration')>();
+  // 授权快照的替身与内核同形（ADMIN-US-242：写数据与路由的门都查功能权限表）；还没打开工作台库，授权未知
+  const access = original.spaceAccessOf(null, { status: 'unknown', permissions: [] });
+  return {
+    ...original,
+    mountCollaboration: mocks.mount,
+    readAnonymousRecords: mocks.readAnonymousRecords,
+    // 同步工作台内核的替身：还没打开工作台库
+    defaultSyncWorkbench: () => ({
+      spaceDatabase: undefined,
+      branchOpen: false,
+      access,
+      subscribe: () => () => undefined
+    })
+  };
+});
 vi.mock('../rxdb/setup_rxdb', () => ({ default: () => mocks.database }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
@@ -142,7 +147,9 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     const { host } = lastMount();
     expect(host.tagName).toBe('DIV');
-    expect(host).toBe(container.querySelector('[data-testid="space-page"]')?.firstElementChild);
+    // 宿主在路由的门里（ADMIN-US-242）：门包住协作界面与实体页出口
+    expect(host.parentElement?.parentElement).toBe(container.querySelector('[data-testid="space-access-gate"]'));
+    expect(container.querySelector('[data-testid="space-page"]')?.contains(host)).toBe(true);
     expect(host.isConnected).toBe(true);
   });
 

@@ -3,8 +3,8 @@
  *
  * @remarks
  * 纯函数，不读任何全局状态；内核把当前现场整理成 {@link SyncReasonState} 交进来，界面只显示这里给出的原因与下一步，
- * 不在各自的界面里另写提示。表可扩展：之后的故事在 {@link table} 里按约定的位置登记原因码（例如 ADMIN-US-232 的 `diverged`、
- * ADMIN-US-236 的 `local-copy`），或扩展已有原因码适用的命令，同批改本文件的单测。
+ * 不在各自的界面里另写提示。表可扩展：之后的故事在 {@link table} 里按约定的位置登记原因码（例如 ADMIN-US-236 的 `local-copy`），
+ * 或扩展已有原因码适用的命令，同批改本文件的单测。ADMIN-US-232 登记了 `diverged`，并把 `pending-request` 收窄为当前分支。
  */
 import { roleLabel, type Role } from '../roles.js';
 import { tx } from './translate.js';
@@ -22,7 +22,7 @@ export interface SyncReasonState {
   readonly databaseOpen: boolean;
   /** 授权快照的状态 */
   readonly grants: 'unknown' | 'known';
-  /** 授权快照里有 edit */
+  /** 授权快照满足功能权限表「推送」行的所需权限（ADMIN-US-242：内核经 `useSpaceAccess().feature('push')` 判定，不直接看单项权限） */
   readonly canEdit: boolean;
   /** 我在这个空间的角色（「没有编辑权」的文案写明它） */
   readonly role: Role;
@@ -30,8 +30,10 @@ export interface SyncReasonState {
   readonly schema: 'ok' | 'app-newer' | 'app-older';
   /** 进行中的命令 */
   readonly running: SyncCommand | null;
-  /** 当前分支有结果不确定的请求（已发出、没收到回执） */
+  /** 当前分支有会拦同分支命令的结果不确定的请求（已发出、没收到回执，ADMIN-US-232 起按分支判定） */
   readonly pendingRequest: boolean;
+  /** 当前分支有分叉条目（ADMIN-US-232）：本机与云端各有对方没有的版本 */
+  readonly diverged: boolean;
   /** 分支已合并或已归档；状态由 ADMIN-US-249、ADMIN-US-253 接入 */
   readonly branchClosed: 'merged' | 'archived' | null;
   /** ↑N：当前分支尚未推送的修改涉及的记录数 */
@@ -116,8 +118,16 @@ const table = [
     code: 'pending-request',
     applies: (command, state) => pushOnly(command) && state.pendingRequest,
     text: () => ({
-      reason: tx('上一次发往云端的操作还没收到结果'),
-      next: tx('先确认它是否生效，或重试')
+      reason: tx('这条分支上一次发往云端的操作还没收到结果'),
+      next: tx('在「我的修改」页的需要处理里确认结果或重试')
+    })
+  },
+  {
+    code: 'diverged',
+    applies: (command, state) => pushOnly(command) && state.diverged,
+    text: () => ({
+      reason: tx('此分支已分叉'),
+      next: tx('在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上')
     })
   },
   {

@@ -94,7 +94,7 @@ capabilities: [rxdb:US-029, rxdb:US-039, rxdb:US-306]
 - AC#4 ⚠️：同文件「编辑表单有未保存的输入……（AC#4）」；离开守卫按「报告未保存输入时的实体页路径」放行（`src/client/space-leave.ts` 的 `spaceUnsavedPath()`，单测 `src/client/mount.spec.ts`）。
 - AC#5 ⚠️：同文件「带记录标识筛选条件的地址……（AC#5）」；地址的 `filter` 参数交给 `initialFilter`（三端 `pages/entity-list-page.*`，组件用例 `pages/entity-list-page.spec.*`）。
 - AC#6 ⚠️：同文件「从本机数据导入……（AC#6）」；对话框文案与超限说明 `src/client/workspace-view.spec.ts`、`src/client/import-anonymous.spec.ts`。
-- AC#7：同文件「内嵌编辑区与主干只读表都不在了……（AC#7）」；`team-editor`、`renderEditor`、`sharedPanel()` 已删除。
+- AC#7：同文件「内嵌编辑区与主干只读表都不在了……（AC#7）」；`team-editor`、`renderEditor`、`sharedPanel()` 已删除。「放弃修改」入口由 [ADMIN-US-231](ADMIN-US-231-sync-center.md) AC#8 接替（D-26：修改独立成页），实体页上方不再有它，用例改为在「我的修改」页断言 `my-changes-discard`；另外两个入口仍在实体页上方。
 - AC#8：`src/client/team-database.spec.ts` 的「AC#5 没有 edit 的成员绕过界面写……」（ADMIN-US-224 的同一条单测，真实 RxDB）。
 - AC#9 ⚠️：同文件「有编辑权的成员首次在此设备进入空间、授权读取失败……（AC#9）」（浏览器网络层让授权函数答 503）；工作台本机库打开时授权函数答不上来不挡打开、下一次刷新再连（`src/client/team-database.spec.ts` 的「授权读取失败（服务端回 503）……」）。
 - AC#10：三端组件用例 `apps/<react|angular|vue>/src/app/pages/entity-list-page.spec.*`（经内核暂存清单、「显示全部」、刷新后失效）；分界判定与暂存 `src/client/record-filter.spec.ts`。

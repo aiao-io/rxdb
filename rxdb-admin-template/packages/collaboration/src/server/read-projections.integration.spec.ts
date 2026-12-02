@@ -9,12 +9,16 @@ import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { taskCommit } from '../commit.testing.js';
+import { withFingerprint } from '../commit.js';
+import { taskCommit, unitsOf } from '../commit.testing.js';
 import type { Command, Commit, Identity, Records } from '../model.js';
 import { CollaborationReader, type ExchangeBranch } from '../reader.js';
+import { recordKeys } from '../schema.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
+import { mergeMessage } from './governance.js';
 import { applyMigrations } from './migrate.js';
 import { pgReadSource } from './pg-read.js';
+import { PgCommitStore } from './pg-store.js';
 import { emptyState, PgWorkspaceWriter } from './pg-workspace.js';
 import { noEffects } from './plan.js';
 import { installRealtime } from './realtime-fixture.js';
@@ -47,6 +51,56 @@ const topic = (workspace: { teamId: string; appId: string }) => `collab:${worksp
 const command = (data: Record<string, unknown>) => ({ operationId: randomUUID(), ...data }) as Command;
 const op = (actor: Identity, data: Record<string, unknown>, workspace = own) =>
   repository.operation(actor, workspace.teamId, workspace.appId, command(data));
+
+/**
+ * 写下一个升级前形状的合并版本（ADMIN-US-275 AC#6 的旧数据）：与压缩合并之前的合并命令写下的一样——种类 merge，第一父是主干头、
+ * 第二父是分支头，带合并预览，单元是合并结果相对主干头的增量；共享记录、键索引与共享头随之推进。现行的合并命令只写压缩合并版本，
+ * 所以经提交存储直接写入。
+ */
+async function legacyMerge(
+  workspace: { teamId: string; appId: string },
+  input: { head: string; source: string; candidateId: string; title: string; before: Records; after: Records }
+): Promise<string> {
+  const id = randomUUID();
+  const changes = diffAssets(input.before, input.after);
+  const record = withFingerprint({
+    commitId: id,
+    parentIds: [input.head, input.source],
+    kind: 'merge',
+    message: mergeMessage(input.title),
+    authorId: admin.id,
+    createdAt: new Date().toISOString(),
+    units: unitsOf(changes, id)
+  });
+  const touched = new Set(changes.map(change => change.entityId));
+  const upsert = Object.fromEntries(Object.entries(input.after).filter(([recordId]) => touched.has(recordId)));
+  const scope = [workspace.teamId, workspace.appId, id];
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const store = new PgCommitStore(client, workspace.teamId, workspace.appId);
+    await store.append([{ record, candidateId: input.candidateId }]);
+    await store.apply({
+      upsert,
+      remove: [],
+      keys: Object.entries(upsert).flatMap(([recordId, row]) =>
+        recordKeys(assetSchema, row).map(key => ({ ...key, recordId }))
+      )
+    });
+    await client.query(
+      "UPDATE admin_private.refs SET head = $3, revision = revision + 1 WHERE team_id = $1 AND app_id = $2 AND ref = 'shared'",
+      scope
+    );
+    await client.query('UPDATE public.admin_shared SET head = $3 WHERE team_id = $1 AND app_id = $2', scope);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+  return id;
+}
 
 /**
  * 以 PostgREST 的方式在一个只读事务里扮演某个身份：登录用户为 authenticated 角色加 JWT 声明，未登录为 anon。
@@ -469,16 +523,18 @@ describe('ADMIN-US-219 public read projections and private channel authorization
         expect(computeCommitExchangeRecordFingerprint(commit), commit.commitId).toBe(commit.contentFingerprint);
       return commits.map(commit => commit.commitId);
     };
-    // 共享分支从零下发：根、合并经第二父带进来的任务提交、合并提交——侧枝提交排在把它带进来的合并提交前面
+    // 共享分支从零下发：根与压缩合并版本（ADMIN-US-275：合并版本单父，分支上的版本不进主干的祖先链，不再随它下发）
     const shared = await download(admin, { branch: 'shared' }, []);
     expect(shared).toMatchObject({ head: sharedHead, more: false });
-    expect(importable(shared.commits)).toEqual([root, 'commit-1', sharedHead]);
-    expect(shared.commits.map(commit => commit.kind)).toEqual(['baseline', 'normal', 'merge']);
-    expect(shared.commits[2].parentIds).toEqual([root, 'commit-1']);
-    // 上传的任务提交原样交回：时间、作者、单元九列与指纹都是上传时的那一份
-    expect(serializeCommitExchangeRecord(shared.commits[1])).toEqual(uploaded['commit-1']);
+    expect(importable(shared.commits)).toEqual([root, sharedHead]);
+    expect(shared.commits.map(commit => commit.kind)).toEqual(['baseline', 'normal']);
+    expect(shared.commits[1].parentIds).toEqual([root]);
+    // 上传的任务提交按它所在的分支原样交回：时间、作者、单元九列与指纹都是上传时的那一份
+    const merged = await download(admin, { taskId: 'task' }, []);
+    expect(importable(merged.commits)).toEqual([root, 'commit-1']);
+    expect(serializeCommitExchangeRecord(merged.commits[1])).toEqual(uploaded['commit-1']);
     // 已知的提交连同祖先都不再下发；不认识的已知提交忽略（只可能是客户端还没上传的）
-    expect(importable((await download(admin, { branch: 'shared' }, [root])).commits)).toEqual(['commit-1', sharedHead]);
+    expect(importable((await download(admin, { branch: 'shared' }, [root])).commits)).toEqual([sharedHead]);
     expect((await download(admin, { branch: 'shared' }, [sharedHead])).commits).toEqual([]);
     expect(importable((await download(admin, { branch: 'shared' }, ['unknown'])).commits)).toEqual(
       importable(shared.commits)
@@ -490,17 +546,16 @@ describe('ADMIN-US-219 public read projections and private channel authorization
     expect(serializeCommitExchangeRecord(task.commits[0])).toEqual(uploaded['commit-2']);
     expect(importable((await download(admin, { taskId: 'task-2' }, [])).commits)).toEqual([
       root,
-      'commit-1',
       sharedHead,
       'commit-2'
     ]);
-    // 分页：只在第一父链上的提交处断开，合并提交与它的侧枝不拆开（一组超过上限时这一页就是这一组）
+    // 分页：只在第一父链上的版本处断开；压缩合并版本自成一组（升级前合并版本连同侧枝成组，见下一条用例）
     const first = await download(admin, { branch: 'shared' }, [], 1);
     expect(first.more).toBe(true);
     expect(importable(first.commits)).toEqual([root]);
     const rest = await download(admin, { branch: 'shared' }, importable(first.commits), 1);
     expect(rest.more).toBe(false);
-    expect(importable(rest.commits)).toEqual(['commit-1', sharedHead]);
+    expect(importable(rest.commits)).toEqual([sharedHead]);
     // 页大小越界、不存在的任务、非成员与被撤成员
     for (const limit of [0, 101, 1.5])
       await expect(download(admin, { branch: 'shared' }, [], limit), String(limit)).rejects.toMatchObject({
@@ -511,8 +566,10 @@ describe('ADMIN-US-219 public read projections and private channel authorization
       await expect(download(who, { branch: 'shared' }, []), who.email).rejects.toMatchObject({ code: 'forbidden' });
   });
 
-  it('pages exchange records by whole merge groups on a multi-group chain: every limit downloads each commit once, parents first', async () => {
-    // 独立的工作区：根之后三次合并，侧枝分别有 3、2、1 个任务提交，分组是 [根]、[a1 a2 a3 mA]、[b1 b2 mB]、[c1 mC]
+  it('pages exchange records by whole merge groups on a chain mixing upgrade-era merges and squash merges: every limit downloads each commit once, parents first', async () => {
+    // 独立的工作区：根之后三次合并。前两次是升级前形状的双父合并版本（ADMIN-US-275 AC#6 的旧数据），侧枝分别有 3、2 个任务提交；
+    // 第三次是现行的压缩合并，单父、不带侧枝。分组是 [根]、[a1 a2 a3 mA]、[b1 b2 mB]、[mC]：旧合并版本与它的侧枝不拆开，
+    // 压缩合并版本自成一组，c 分支上的版本不下发
     const chain = { teamId: randomUUID(), appId: 'assets' };
     await repository.initialize({ ...chain, name: 'Chain', bootstrapKey: randomUUID(), admin, schema: assetSchema });
     await op(admin, { type: 'policy', stages: [], expectedVersion: 1 }, chain);
@@ -530,6 +587,7 @@ describe('ADMIN-US-219 public read projections and private channel authorization
       ['b', 2],
       ['c', 1]
     ] as const) {
+      const before = records;
       await op(admin, { type: 'task', id: task, name: task, expectedHead: head }, chain);
       const group: string[] = [];
       let parent = head;
@@ -553,20 +611,30 @@ describe('ADMIN-US-219 public read projections and private channel authorization
       await op(admin, { type: 'pr', id: task, taskId: task, title: task, description: '', target: 'shared' }, chain);
       await op(admin, { type: 'pr_state', prId: task, status: 'review', expectedRevision: 0 }, chain);
       const candidate = await op(admin, { type: 'candidate', prId: task, expectedRevision: 1, resolutions: [] }, chain);
-      const merged = await op(
-        admin,
-        {
-          type: 'merge',
-          prId: task,
-          candidateId: candidate['candidateId'],
-          expectedSource: parent,
-          expectedTarget: head
-        },
-        chain
-      );
-      head = String(merged['head']);
-      groups.push([...group, head]);
+      const legacy = task !== 'c';
+      const merge = { type: 'merge', prId: task, candidateId: candidate['candidateId'], expectedSource: parent };
+      head =
+        legacy ?
+          await legacyMerge(chain, {
+            head,
+            source: parent,
+            candidateId: String(candidate['candidateId']),
+            title: task,
+            before,
+            after: records
+          })
+        : String((await op(admin, { ...merge, expectedTarget: head }, chain))['head']);
+      groups.push(legacy ? [...group, head] : [head]);
     }
+    // 压缩合并版本单父，c 分支上的版本不在主干的祖先链里
+    expect(
+      (
+        await pool.query<{ parent_ids: string[] }>(
+          'SELECT parent_ids FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND id = $3',
+          [chain.teamId, chain.appId, head]
+        )
+      ).rows[0].parent_ids
+    ).toEqual([groups[2].at(-1)]);
     const entry = { ...chain, name: 'Chain' };
     const reader = new CollaborationReader(() => pgReadSource(pool, admin.id));
     const everything = groups.flat();
@@ -711,10 +779,11 @@ describe('ADMIN-US-219 broadcast invalidation in the command transaction', () =>
     await op(admin, { type: 'policy', stages: [], expectedVersion: 2 });
     const sent = (await messages(own)).slice(before).map(message => message.payload);
     sent.forEach(assertSignal);
+    // 修改主干保护会通知其他成员（ADMIN-US-243 AC#9），这一条带上 notices
     expect(sent.map(payload => payload['kinds'])).toEqual([
       ['tasks', 'audit'],
       ['prs', 'audit'],
-      ['policy', 'audit']
+      ['policy', 'notices', 'audit']
     ]);
     const revisions = sent.map(payload => Number(payload['revision']));
     expect(revisions).toEqual([revisions[0], revisions[0] + 1, revisions[0] + 2]);

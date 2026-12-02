@@ -1,8 +1,10 @@
+import { CollaborationError } from '../model.js';
+import { carryAdvice, carryRefusedLead, problemParts, type CarryProblem } from './carry.js';
 import type { BranchMenuItem, CollaborationController } from './controller.js';
 import { alert, button, element, input, modal, modalActions, userElement, withUserContent } from './elements.js';
 import { icon } from './icons.js';
 import { focusOpenForm } from './space-leave.js';
-import type { SyncBranch, SyncBranchState, SyncWorkbench } from './sync-workbench.js';
+import type { SpaceAccessState, SyncBranch, SyncBranchState, SyncWorkbench } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 /** 挂载顶栏分支芯片的选项；约定同顶栏账号菜单（`mountAccount`）。 */
@@ -11,7 +13,8 @@ export interface BranchChipOptions {
   readonly workbench: Pick<SyncWorkbench, 'state' | 'subscribe'> & {
     /** 下拉里的分支清单与切换、新建、改名动作；单测可不给，只渲染芯片 */
     readonly controller?: () => CollaborationController;
-    readonly access?: { can(permission: 'edit'): boolean };
+    /** 按功能判定（ADMIN-US-242）：「新建分支…」查功能权限表的「新建分支」行 */
+    readonly access?: Pick<SpaceAccessState, 'feature'>;
   };
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
@@ -45,6 +48,7 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     const focused =
       host.contains(document.activeElement) ? document.activeElement?.getAttribute('data-menu-key') : null;
     host.replaceChildren(...(branch ? [dropdown(branch)] : []));
+    placeMenu();
     if (focused) host.querySelector<HTMLElement>(`[data-menu-key="${focused}"]`)?.focus();
   };
   /**
@@ -82,15 +86,24 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       pullFocus();
     }
   };
-  /** 执行下拉里的一个动作：收起下拉，失败交给控制器提示；被未保存的输入拦下时焦点回到那张表单（AC#19）。 */
+  /**
+   * 执行下拉里的一个动作：收起下拉，失败交给控制器提示；被未保存的输入拦下时焦点回到那张表单（AC#19）。动作完成之后再把焦点拉回
+   * 芯片一次：切换期间位置未定时芯片不渲染、遮罩会拿走焦点，收起时拉回的那一下保不住（AC#13）。
+   */
   const act = (work: (controller: CollaborationController) => Promise<void>) => {
     const controller = workbench.controller?.();
     if (!controller) return;
     toggle(false, true);
-    void work(controller).catch(async (error: unknown) => {
-      await controller.failure(error);
-      if ((error as { code?: string }).code === 'unsaved') focusOpenForm();
-    });
+    void work(controller).then(
+      () => {
+        refocus = 60;
+        pullFocus();
+      },
+      async (error: unknown) => {
+        await controller.failure(error);
+        if ((error as { code?: string }).code === 'unsaved') focusOpenForm();
+      }
+    );
   };
   // 点在下拉之外即收起；展开下拉的那次点击冒泡到文档时芯片已经重绘过，按事件本身认出来
   let toggling: Event | null = null;
@@ -99,6 +112,26 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     if (open && !(event.target instanceof Node && host.contains(event.target))) toggle(false);
   };
   document.addEventListener('click', outside);
+  /**
+   * 下拉用固定定位贴着芯片展开（D-26：芯片在底部状态栏里）：状态栏横向裁剪溢出，绝对定位的下拉会被裁掉、并落到视口之外。
+   * 芯片在视口下半部时向上展开，否则向下；左边与芯片对齐，不超出视口。
+   */
+  function placeMenu(): void {
+    const list = host.querySelector<HTMLElement>('[data-testid="branch-menu"]');
+    const chip = host.querySelector<HTMLElement>('[data-testid="branch-chip"]');
+    const view = host.ownerDocument.defaultView;
+    if (!list || !chip || !view) return;
+    const rect = chip.getBoundingClientRect();
+    const upward = rect.top > view.innerHeight / 2;
+    list.style.left = `${Math.max(8, Math.min(rect.left, view.innerWidth - list.offsetWidth - 8))}px`;
+    list.style.top = upward ? '' : `${rect.bottom + 4}px`;
+    list.style.bottom = upward ? `${view.innerHeight - rect.top + 4}px` : '';
+  }
+  /** 视口变化时收起下拉（固定定位的位置按打开时的芯片算）。 */
+  const resize = () => {
+    if (open) toggle(false);
+  };
+  host.ownerDocument.defaultView?.addEventListener('resize', resize);
   function dropdown(branch: SyncBranch): HTMLElement {
     const wrapper = element('div', '', 'relative');
     const node = chip(branch);
@@ -132,7 +165,7 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     const list = element(
       'ul',
       '',
-      'menu dropdown-content absolute right-0 z-50 mt-1 w-80 rounded-box bg-base-100 p-1 shadow-lg'
+      'menu dropdown-content fixed z-50 max-h-[70vh] w-80 flex-nowrap overflow-y-auto rounded-box bg-base-100 p-1 shadow-lg'
     );
     list.setAttribute('role', 'menu');
     list.dataset['testid'] = 'branch-menu';
@@ -169,7 +202,7 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       list.append(
         item('加载更早的分支', 'earlier', '', false, '', () => act(c => c.loadEarlierTasks()), 'branch-earlier')
       );
-    if (workbench.access?.can('edit'))
+    if (workbench.access?.feature('create-branch').state === 'available')
       list.append(item('新建分支…', 'new', '', false, busy, () => newBranchDialog(branch, controller), 'branch-new'));
     if (branch.state === 'local')
       list.append(item('改名…', 'rename', '', false, busy, () => renameDialog(branch), 'branch-rename'));
@@ -221,7 +254,10 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       return;
     }
     toggle(false);
-    const choices = branch.unpushed && branch.state !== 'trunk' ? branch : null;
+    const choices =
+      branch.unpushed && branch.state !== 'trunk' ?
+        { unpushed: branch.unpushed, blocked: controller.carryBlocker() }
+      : null;
     void ask('新建分支', '', choices, async (value: string, mode?: 'carry' | 'stay') =>
       controller.createBranch(value, mode ?? 'stay', branch.unpushed)
     ).catch((error: unknown) => controller.failure(error));
@@ -234,6 +270,7 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     unsubscribe();
     unsubscribeLanguage?.();
     document.removeEventListener('click', outside);
+    host.ownerDocument.defaultView?.removeEventListener('resize', resize);
     host.replaceChildren();
   };
 }
@@ -248,15 +285,21 @@ function label(entry: BranchMenuItem): HTMLElement {
   return node;
 }
 
+/** 新建分支时当前未推送修改的去向：项数，与「带到新分支」此刻不能选的原因（中文原文，可以选时为 null）。 */
+interface CarryChoices {
+  readonly unpushed: number;
+  readonly blocked: string | null;
+}
+
 /**
  * 名称对话框：确认时调用 `submit`，失败（空白、重名、带不过去）时在对话框里写明原因并保留对话框；取消时零变化。
- * @param choices 当前分支（有未推送修改时多一组「带到新分支 / 留在原分支」的单选，没有默认选中项）。
+ * @param choices 当前分支有未推送修改时多一组「带到新分支 / 留在原分支」的单选，没有默认选中项。
  * @returns 确认后的名称；取消时为 null。
  */
 function ask(
   title: string,
   value: string,
-  choices: SyncBranch | null,
+  choices: CarryChoices | null,
   submit: (name: string, mode?: 'carry' | 'stay') => Promise<void>
 ): Promise<string | null> {
   return new Promise(resolve => {
@@ -297,7 +340,7 @@ function ask(
         close();
         resolve(name.control.value.trim());
       } catch (error) {
-        problem.replaceChildren(alert(error instanceof Error ? error.message : '操作失败', 'error'));
+        problem.replaceChildren(failureNote(error));
       }
     }
     dialog.showModal();
@@ -305,17 +348,44 @@ function ask(
   });
 }
 
-/** 「把这些修改带到新分支 / 留在原分支」：写明项数；已推送的分支上「带到新分支」停用并写明原因（AC#23）。 */
-function carryChoices(branch: SyncBranch, chose: (mode: 'carry' | 'stay') => void): HTMLElement {
+/**
+ * 对话框里的失败说明：带不走（`carry`，ADMIN-US-273）时写明整组都没带走、逐项写原因（记录显示名是用户内容）与出路，标识
+ * `branch-carry-problem`，每一项是带 `data-kind` 与 `data-record-id` 的 `branch-carry-problem-item`；其余写错误消息。
+ */
+function failureNote(error: unknown): HTMLElement {
+  if (!(error instanceof CollaborationError) || error.code !== 'carry')
+    return alert(error instanceof Error ? error.message : '操作失败', 'error');
+  const problems = error.details['problems'] as readonly CarryProblem[];
+  const list = element('ul', '', 'list-disc space-y-1 ps-5');
+  for (const problem of problems) {
+    const { template, values } = problemParts(problem);
+    const item = element('li');
+    item.dataset['testid'] = 'branch-carry-problem-item';
+    item.dataset['kind'] = problem.kind;
+    item.dataset['recordId'] = problem.recordId;
+    item.append(withUserContent(template, values, 'v0'));
+    list.append(item);
+  }
+  const body = element('div', '', 'space-y-1');
+  body.append(element('p', carryRefusedLead), list, element('p', carryAdvice(problems)));
+  const note = alert(body, 'error');
+  note.dataset['testid'] = 'branch-carry-problem';
+  return note;
+}
+
+/**
+ * 「把这些修改带到新分支 / 留在原分支」：写明项数；「带到新分支」此刻不能选时（已推送的分支上有未确认的推送，ADMIN-US-273 AC#5）
+ * 停用、可聚焦并写明原因。
+ */
+function carryChoices(choices: CarryChoices, chose: (mode: 'carry' | 'stay') => void): HTMLElement {
   const group = element('fieldset', '', 'space-y-2');
   const legend = element(
     'legend',
-    tx('当前有 {v0} 项未推送的修改，选择怎么处理', { v0: branch.unpushed }),
+    tx('当前有 {v0} 项未推送的修改，选择怎么处理', { v0: choices.unpushed }),
     'text-sm',
     true
   );
   group.append(legend);
-  const pushed = branch.state !== 'local';
   for (const [mode, text] of [
     ['carry', '把这些修改带到新分支'],
     ['stay', '留在原分支']
@@ -326,9 +396,10 @@ function carryChoices(branch: SyncBranch, chose: (mode: 'carry' | 'stay') => voi
     radio.name = 'branch-carry';
     radio.value = mode;
     radio.dataset['testid'] = `branch-carry-${mode}`;
-    if (mode === 'carry' && pushed) {
+    if (mode === 'carry' && choices.blocked) {
       radio.setAttribute('aria-disabled', 'true');
-      radio.setAttribute('aria-description', tx('已推送分支上的修改不能带到新分支，可以留在原分支'));
+      radio.setAttribute('aria-description', tx(choices.blocked));
+      radio.title = tx(choices.blocked);
       radio.addEventListener('click', event => event.preventDefault());
     } else radio.addEventListener('change', () => chose(mode));
     row.append(radio, element('span', text));

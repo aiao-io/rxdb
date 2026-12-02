@@ -7,13 +7,16 @@ import { isWorkbenchPath, workbenchPath } from './space-directory.js';
  * （相对第一父的增量）统计，按「实体 + 记录标识」去重后分新增、修改、删除三类。
  */
 
-/** 一个拉取到的主干版本。 */
+/**
+ * 一个拉取到的主干版本：都是合并进主干的版本——升级前的双父 `merge` 版本，或压缩合并写下的单父 `normal` 版本（ADMIN-US-275）；
+ * 交换记录不带合并预览标识，按位置认（界面经 `trunkVersionLabel()` 呈现）。
+ */
 export interface PulledVersion {
   readonly id: string;
   /** 第一父 */
   readonly parentId: string | null;
   readonly kind: CommitExchangeRecord['kind'];
-  /** 服务端写下的说明，原样（合并版本带服务端固定的英文前缀，界面经 `versionLabel()` 呈现） */
+  /** 服务端写下的说明，原样（合并版本带服务端固定的英文前缀，界面经 `trunkVersionLabel()` 呈现） */
   readonly message: string;
   readonly authorId: string | null;
   readonly createdAt: number;
@@ -33,7 +36,7 @@ export interface PullSummary {
 /**
  * 从本次导入的交换记录算出摘要：从云端主干头沿第一父链走到拉取前的本机主干头。
  *
- * @param commits - 本次导入的交换记录（本机主干头之后的全部版本，含被合并进来的分支版本）
+ * @param commits - 本次导入的交换记录（本机主干头之后的全部版本；升级前的合并版本会带进被合并的分支版本，压缩合并不带）
  * @param head - 落地后的本机主干头
  * @param before - 拉取前的本机主干头
  * @returns 摘要；两个头相同时为空

@@ -24,15 +24,22 @@ import {
   RouterOutlet
 } from '@angular/router';
 import { LucideDatabase as Database, LucideDynamicIcon } from '@lucide/angular';
-import { authSession, closeSpaceTabs, isLocalDataPath, shellLocation } from '@rxdb-admin-template/collaboration/auth';
+import {
+  authSession,
+  closeSpaceTabs,
+  isLocalDataPath,
+  locationGrants,
+  shellLocation
+} from '@rxdb-admin-template/collaboration/auth';
 import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
 import { filter, map } from 'rxjs';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
 import { AccountMenu } from './shell/account-menu';
 import { loginUrl } from './shell/auth-gate';
+import { PushableBadge } from './shell/pushable-badge';
 import { createRecordSearchSource } from './shell/record-search';
 import { SyncSlot } from './shell/sync-slot';
-import { buildLocalMenu, buildSpaceMenu, entryOfMenuId } from './shell/workbench-menu';
+import { buildLocalMenu, buildSpaceMenu, entryOfMenuId, pushableBadgeOf } from './shell/workbench-menu';
 import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell';
 
 @Component({
@@ -79,21 +86,33 @@ export class EntityCount {
     LucideDynamicIcon,
     EntityCount,
     AccountMenu,
-    SyncSlot
+    SyncSlot,
+    PushableBadge
   ],
   template: `@if (loginPage()) {
       <router-outlet />
     } @else {
-      <rxdb-admin-layout [menu]="menu()" [menuExtra]="menuExtra" [navigating]="navigating()" [url]="url()">
+      <rxdb-admin-layout [menu]="menu()" [menuExtra]="menuExtra" [navigating]="navigating()" [url]="layoutUrl()">
         <svg [lucideIcon]="Database" [size]="16" aria-hidden="true" brandIcon></svg>
         <ng-template #menuExtra let-node>
           @if (entryOfMenuId(entries, node.id); as entry) {
             <app-entity-count [entry]="entry" />
           }
+          <!-- 工作台菜单（ADMIN-US-231）：「我的修改」入口与「数据」组各实体上的未推送条数 -->
+          @if (pushableBadgeOf(node.id); as badge) {
+            <app-pushable-badge [entity]="badge.entity" />
+          }
         </ng-template>
         <!-- 本机数据（未同步）的页面上没有同步组（ADMIN-US-237 AC#3、AC#12）；内核仍留在工作台，回执与通知照收 -->
         @if (!local()) {
           <app-sync-slot headerEnd />
+        }
+        <!-- 底部状态栏（ADMIN-US-249 候选阶段 D）：左侧分支芯片，右侧状态标识与上次检查时间；本机数据子树里没有 -->
+        @if (!local()) {
+          <app-sync-slot part="branch" statusBarStart />
+        }
+        @if (!local()) {
+          <app-sync-slot part="status" statusBarEnd />
         }
         <app-account-menu headerEnd />
         <router-outlet *rxdbAdminPage />
@@ -111,6 +130,7 @@ export class App {
   readonly Database = Database;
   readonly entries = visibleEntityEntries(this.db.config.entities);
   readonly entryOfMenuId = entryOfMenuId;
+  readonly pushableBadgeOf = pushableBadgeOf;
   readonly url = toSignal(
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
@@ -118,12 +138,19 @@ export class App {
     ),
     { initialValue: this.router.url }
   );
-  /** 侧栏（ADMIN-US-237）：本机数据子树里是本机数据的菜单，其余是工作台的菜单；成员页等按位置信号里的权限决定。 */
+  /**
+   * 侧栏（ADMIN-US-237）：本机数据子树里是本机数据的菜单，其余是工作台的菜单；工作台的菜单按位置信号里的授权快照查功能权限表
+   * （ADMIN-US-242），命令面板读同一份菜单。
+   */
   readonly menu = computed(() => {
     if (this.local()) return buildLocalMenu(this.db.config.entities, this.i18n.t);
-    const here = this.here();
-    return buildSpaceMenu(here.kind === 'space' ? here.permissions : [], this.i18n.t);
+    return buildSpaceMenu(locationGrants(this.here()), this.i18n.t);
   });
+  /**
+   * 交给外壳页签栏的地址：不含片段。页签栏把地址存进本机存储，邀请链接的片段（`#join=…`）里是明文令牌，
+   * 不能留在那里（ADMIN-US-245）。
+   */
+  readonly layoutUrl = computed(() => this.url().split('#')[0]);
   /** 登录页在后台外壳之外单独渲染。 */
   readonly loginPage = computed(() => this.url().startsWith('/login'));
   readonly navigating = toSignal(

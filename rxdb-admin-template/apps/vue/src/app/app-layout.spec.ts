@@ -37,7 +37,8 @@ vi.mock('@aiao/rxdb-admin-vue', async () => {
               .flatMap((group: { children?: { route?: string }[] }) => group.children ?? [])
               .map((item: { route?: string }) => item.route)
               .join(','),
-            'data-slots': Object.keys(slots).sort().join(',')
+            'data-slots': Object.keys(slots).sort().join(','),
+            'data-url': props['url']
           },
           [slots['header-end']?.(), slots['default']?.()]
         )
@@ -132,6 +133,12 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
     shellLocation.set({ kind: 'local' });
   });
 
+  it('交给外壳页签栏的地址不含片段：邀请链接的片段里是明文令牌，页签栏会把地址存进本机存储（ADMIN-US-245）', async () => {
+    await mountAt('/changes?view=x#join=%7B%22token%22%3A%22secret-token%22%7D');
+    expect(layout()?.dataset['url']).toBe('/changes?view=x');
+    expect(container.innerHTML).not.toContain('secret-token');
+  });
+
   describe('侧栏', () => {
     it('本机数据子树里是本机数据的菜单，链接都在 /local 下', async () => {
       await mountAt('/local/dashboard');
@@ -141,18 +148,19 @@ describe('外壳布局：工作台与本机数据子树（ADMIN-US-237）', () =
 
     it('其余地址是工作台的菜单，链接在站点根下；设置组按位置信号里的授权出现', async () => {
       await mountAt('/entities/assets/Asset');
-      expect(groups()).toEqual(['space-data', 'space-collaboration']);
+      // 顶层的「我的修改」（ADMIN-US-231）在「数据」组之后
+      expect(groups()).toEqual(['space-data', 'space-my-changes', 'space-collaboration']);
       expect(routes().every(route => !route.startsWith('/local'))).toBe(true);
       expect(routes()).toContain('/changes');
 
       enterWorkbench(['read', 'edit', 'manage']);
       await nextTick();
-      expect(groups()).toEqual(['space-data', 'space-collaboration', 'space-settings']);
+      expect(groups()).toEqual(['space-data', 'space-my-changes', 'space-collaboration', 'space-settings']);
       expect(routes()).toContain('/members');
 
       enterWorkbench(['read']);
       await nextTick();
-      expect(groups()).toEqual(['space-data', 'space-collaboration']);
+      expect(groups()).toEqual(['space-data', 'space-my-changes', 'space-collaboration']);
     });
 
     it('在工作台与本机数据之间往返，侧栏跟着换', async () => {

@@ -2,17 +2,21 @@
  * 顶栏同步组（ADMIN-US-227，D-26 改写）：一份原生 DOM，三端各用一个薄宿主挂到 `headerEnd`、排在账号菜单之前。
  *
  * @remarks
- * 组内自左向右：状态标识（平台状态栏接上之前留在顶栏）、唯一的同步按钮 `sync-action` 与它旁边的下拉开关 `sync-action-menu`。
+ * 组内是唯一的同步按钮 `sync-action` 与它旁边的下拉开关 `sync-action-menu`；状态标识与上次检查时间在底部状态栏
+ * （`sync-status.ts`，ADMIN-US-249 候选阶段 D 同批改挂）。
  * 按钮照 GitHub Desktop 先拉取：有待拉取的版本时为「拉取 ↓M」并一并显示 ↑N，只有未推送的修改时为「推送 ↑N」（点它打开推送
  * 确认条），都没有时为「已是最新」并显示上次检查时间（点它检查一次）；`data-action` 取 `pull`、`push`、`check`。下拉里只有
  * 「检查更新」（`sync-check`）。不可用的按钮用 `aria-disabled` 保留焦点，经 `aria-describedby` 读出原因与下一步；点击时再按
  * 原因表判一次，被拦下不发请求、不计一轮；进行中另带 `aria-busy="true"`。每轮结束（成功或失败）`data-sync-round` 加一，并出一条
  * 带轮次号的结果提示，保留到下一轮开始或被关闭。外壳判为移动端时按钮只显示图标与徽标，可访问名称带单位读出待推送与待拉取。
+ * 当前分支分叉或有结果不确定的请求时（原因码 `diverged`、`pending-request`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的
+ * 入口 `sync-attention-link`。
  */
 import { button, element } from './elements.js';
 import { relativeTime, timeElement, versionTitle } from './format.js';
 import type { IconName } from './icons.js';
 import { updatesPath } from './pull-summary.js';
+import { workbenchPath } from './space-directory.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
 import type { SyncAction, SyncPullDetail, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
@@ -101,23 +105,15 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', tx('推送与拉取'));
     group.dataset['syncRound'] = String(state.round);
-    group.append(status(state), actionButton(state), menuToggle(), ...reasons(state));
+    group.append(actionButton(state), menuToggle(), ...reasons(state), ...attentionLink(state));
     if (menuOpen) group.append(menu(state));
     const result = resultNotice(state);
-    host.classList.add('relative');
-    host.replaceChildren(group, ...(result ? [result] : []));
+    // 结果提示贴在同步组下方：放进一个参与布局的相对定位容器（宿主多是 `display: contents`，定位会落到整页，
+    // 提示就跑到外壳之外、把页面撑高，底部状态栏随之离开窗口底边）
+    const box = element('div', '', 'relative flex items-center');
+    box.append(group, ...(result ? [result] : []));
+    host.replaceChildren(box);
     if (keepFocus) host.querySelector<HTMLElement>(`[data-testid="${keepFocus}"]`)?.focus();
-  };
-
-  const status = (state: SyncWorkbenchState): HTMLElement => {
-    const text =
-      state.running ? '同步中'
-      : state.online ? '在线'
-      : '离线';
-    const node = element('span', text, 'badge badge-ghost badge-sm whitespace-nowrap');
-    node.dataset['testid'] = 'sync-status';
-    node.setAttribute('role', 'status');
-    return node;
   };
 
   /** 点同步按钮：再按原因表判一次，被拦下不调用命令。 */
@@ -143,19 +139,21 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     if (state.pushable) node.append(countBadge('↑', state.pushable, 'sync-pushable-count'));
     if (state.action === 'check' && state.checkedAt !== null && !compact)
       node.append(element('span', relativeTime(state.checkedAt), 'text-xs font-normal text-base-content/70', true));
-    if (state.checkedAt !== null) {
-      const checked = tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) });
+    const checked =
+      state.checkedAt === null ? null : tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) });
+    if (state.checkedAt !== null && checked) {
       node.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();
       node.setAttribute('aria-description', checked);
-      node.title = checked;
     }
     const reason = syncActionReason(state);
     if (reason) {
       node.setAttribute('aria-disabled', 'true');
       node.setAttribute('aria-describedby', `${id}-reason`);
-      node.title = reasonText(reason);
       node.classList.add('btn-disabled', 'pointer-events-auto');
     }
+    // 悬停提示：停用原因在前，上次检查时间在后（离线停用时两者都要看得到，ADMIN-US-230 AC#6）
+    const tips = [...(reason ? [reasonText(reason)] : []), ...(checked ? [checked] : [])];
+    if (tips.length) node.title = tips.join(' ');
     return node;
   };
 
@@ -209,6 +207,23 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     render();
     if (menuOpen) host.querySelector<HTMLElement>('[data-testid="sync-check"]')?.focus();
     else if (focusToggle) host.querySelector<HTMLElement>('[data-testid="sync-action-menu"]')?.focus();
+  };
+
+  /**
+   * 停用原因指向需要处理时（此分支已分叉、上一次的请求结果不确定，ADMIN-US-232）：前往「我的修改」页需要处理的入口。没有导航时不给。
+   */
+  const attentionLink = (state: SyncWorkbenchState): HTMLElement[] => {
+    const code = syncActionReason(state)?.code;
+    const navigate = options.navigate;
+    if (!navigate || (code !== 'diverged' && code !== 'pending-request')) return [];
+    const node = button('前往需要处理', () => navigate(workbenchPath('my-changes')), false, {
+      tone: 'ghost',
+      size: 'xs',
+      icon: 'triangle-alert'
+    });
+    node.dataset['testid'] = 'sync-attention-link';
+    node.dataset['code'] = code;
+    return [node];
   };
 
   /** 原因文本：读屏经 `aria-describedby` 读出，视觉上隐藏。 */

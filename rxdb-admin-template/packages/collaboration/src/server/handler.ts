@@ -1,5 +1,5 @@
 import { requestBodyLimit } from '../commit.js';
-import { CollaborationError, demand, type Identity } from '../model.js';
+import { CollaborationError, demand, type Command, type Identity } from '../model.js';
 import { fromUtf8, sha256Hex } from './encoding.js';
 import type { HealthReport } from './health.js';
 import type { Identities } from './identity.js';
@@ -121,8 +121,14 @@ async function readJson(request: Request): Promise<unknown> {
   }
 }
 
+/** 请求体里带明文令牌的命令：创建（重发）、接受与拒绝邀请；`tokenHash` 在进入引擎前由明文换成 SHA-256 摘要。 */
+const carriesToken = (
+  command: Command
+): command is Extract<Command, { type: 'invite' | 'accept_invite' | 'decline_invite' }> =>
+  command.type === 'invite' || command.type === 'accept_invite' || command.type === 'decline_invite';
+
 /**
- * 唯一的业务接口：`POST /workspaces/:teamId/:appId/commands`。接受邀请前先向 Auth 确认邮箱（以 Auth 的已验证邮箱为准），
+ * 唯一的业务接口：`POST /workspaces/:teamId/:appId/commands`。接受与拒绝邀请前先向 Auth 确认邮箱（以 Auth 的已验证邮箱为准），
  * 其余命令直接使用本地验签得到的身份，成员关系与权限由仓储在命令事务里按成员表裁决。
  */
 async function route(request: Request, path: string[], token: string, user: Identity, options: HandlerOptions) {
@@ -139,9 +145,9 @@ async function route(request: Request, path: string[], token: string, user: Iden
   const [, teamId, appId] = path;
   demand(request.headers.get('content-type')?.split(';')[0] === 'application/json', 'invalid', '需要 JSON 请求');
   const command = parseCommand(await readJson(request));
-  if (command.type === 'invite' || command.type === 'accept_invite')
-    command.tokenHash = await sha256Hex(command.tokenHash);
-  const actor = command.type === 'accept_invite' ? await options.identities.confirm(token, user) : user;
+  if (carriesToken(command)) command.tokenHash = await sha256Hex(command.tokenHash);
+  const confirmed = command.type === 'accept_invite' || command.type === 'decline_invite';
+  const actor = confirmed ? await options.identities.confirm(token, user) : user;
   return options.repository.operation(actor, teamId, appId, command);
 }
 

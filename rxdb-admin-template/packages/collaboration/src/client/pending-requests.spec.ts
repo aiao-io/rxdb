@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import {
+  blocksCommand,
+  commandName,
+  declareUnrecorded,
+  operationIdOf,
+  pendingRecord,
+  recordsPending,
+  uncertainItem,
+  type PendingRequest
+} from './pending-requests.js';
+import { autoRetryWindowMs } from './task-ledger.js';
+
+const now = Date.UTC(2026, 11, 2, 9, 0);
+const request = (overrides: Partial<PendingRequest> = {}): PendingRequest => ({
+  operationId: 'op-1',
+  type: 'upload',
+  branchId: 'branch-a',
+  branchName: '甲',
+  createdAt: now - 1000,
+  command: null,
+  range: { expectedHead: 'h0', head: 'h2' },
+  code: 'unavailable',
+  missing: false,
+  ...overrides
+});
+
+describe('待确认请求（ADMIN-US-232）', () => {
+  it('只拦同一条分支、两边都是推送、另存、放弃并跟上或合并的命令；不带分支的记录什么都不拦（AC#4）', () => {
+    const push = request();
+    expect(blocksCommand(push, 'upload', 'branch-a')).toBe(true);
+    expect(blocksCommand(push, 'merge', 'branch-a')).toBe(true);
+    expect(blocksCommand(push, 'fork', 'branch-a')).toBe(true);
+    expect(blocksCommand(push, 'discard-follow', 'branch-a')).toBe(true);
+    expect(blocksCommand(push, 'upload', 'branch-b')).toBe(false);
+    expect(blocksCommand(push, 'thread', 'branch-a')).toBe(false);
+    expect(blocksCommand(push, 'review', null)).toBe(false);
+    const comment = request({ type: 'thread', branchId: null, command: { type: 'thread' }, range: null });
+    expect(blocksCommand(comment, 'upload', 'branch-a')).toBe(false);
+    expect(blocksCommand(comment, 'thread', null)).toBe(false);
+  });
+
+  it('期限内的条目：说明还没收到结果，动作是确认结果与重试；带分支的推送拦同分支命令，评论不拦；技术详情有错误码、幂等键与版本标识', () => {
+    const item = uncertainItem(request(), now);
+    expect(item).toMatchObject({
+      id: 'uncertain:op-1',
+      kind: 'uncertain',
+      branchId: 'branch-a',
+      branchName: '甲',
+      createdAt: now - 1000,
+      terms: { v0: '推送' },
+      blocks: true,
+      relatesTo: null
+    });
+    expect(item.reason).toBe('{v0}还没收到结果：可能已生效，也可能没有送到。确认结果，或按原请求重试');
+    expect(item.actions.map(action => action.id)).toEqual(['confirm', 'retry']);
+    expect(item.details).toEqual([
+      { label: '错误码', value: 'unavailable' },
+      { label: '幂等键', value: 'op-1' },
+      { label: '版本标识', value: 'h2' }
+    ]);
+    expect(operationIdOf(item)).toBe('op-1');
+    const comment = uncertainItem(request({ type: 'thread', branchId: null, branchName: null, range: null }), now);
+    expect(comment.blocks).toBe(false);
+    expect(comment.details.map(detail => detail.label)).toEqual(['错误码', '幂等键']);
+  });
+
+  it('确认过、服务端没有收到时写明这一点，条目保留（AC#12）', () => {
+    expect(uncertainItem(request({ missing: true }), now).reason).toBe('服务端没有收到这次{v0}：可以按原请求重试');
+  });
+
+  it('首次发出超过自动重试期限：动作改为重新发送与放弃，不自动重发；推送写明版本仍留在此设备，评论写明可能重复生效（AC#13）', () => {
+    const old = now - autoRetryWindowMs;
+    const push = uncertainItem(request({ createdAt: old }), now);
+    expect(push.actions.map(action => action.id)).toEqual(['resend', 'abandon']);
+    expect(push.reason).toContain('版本仍留在此设备');
+    const comment = uncertainItem(request({ type: 'thread', branchId: null, createdAt: old, range: null }), now);
+    expect(comment.reason).toContain('重新发送可能重复生效');
+  });
+
+  it('记下的记录：带版本的命令不存版本内容，只存其余字段与版本范围；其余命令存请求体（不含幂等键）', () => {
+    const fork = pendingRecord(
+      {
+        type: 'fork',
+        operationId: 'op-fork',
+        id: 'new-branch',
+        name: '保留本机',
+        taskId: 'branch-a',
+        expectedHead: 'h0',
+        commits: [{ commitId: 'h1' }, { commitId: 'h2' }]
+      } as never,
+      { id: 'branch-a', name: '甲' },
+      now,
+      'uncertain'
+    );
+    expect(fork).toEqual({
+      operationId: 'op-fork',
+      type: 'fork',
+      branchId: 'branch-a',
+      branchName: '甲',
+      createdAt: now,
+      command: { type: 'fork', id: 'new-branch', name: '保留本机', taskId: 'branch-a', expectedHead: 'h0' },
+      range: { expectedHead: 'h0', head: 'h2' },
+      code: 'uncertain',
+      missing: false
+    });
+    const comment = pendingRecord(
+      { type: 'thread', operationId: 'op-c', prId: 'pr-1', body: '看一下' } as never,
+      { id: null, name: null },
+      now,
+      'network'
+    );
+    expect(comment.command).toEqual({ type: 'thread', prId: 'pr-1', body: '看一下' });
+    expect(comment.range).toBeNull();
+    expect(comment.command).not.toHaveProperty('operationId');
+    expect(fork.command).not.toHaveProperty('commits');
+  });
+
+  it('声明为不落盘的命令类型（请求体带明文令牌）不写记录；命令的说法有兜底的统称', () => {
+    declareUnrecorded('fixture-token-command');
+    expect(recordsPending('fixture-token-command')).toBe(false);
+    expect(recordsPending('thread')).toBe(true);
+    expect(commandName('merge')).toBe('合并');
+    expect(commandName('something-new')).toBe('云端操作');
+  });
+});

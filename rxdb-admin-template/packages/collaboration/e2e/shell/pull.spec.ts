@@ -12,6 +12,7 @@ import {
   openBranch,
   pullBranch,
   pushBranch,
+  syncAction,
   syncGroup
 } from '../support/index.js';
 
@@ -61,7 +62,7 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   await expect(version).not.toContainText('Merge');
   await expect(version.locator('time')).toHaveCount(1);
   await expect(version).toHaveAttribute('data-version-id', (await result.getAttribute('data-main-head'))!);
-  await expect(syncGroup(viewer).getByTestId('sync-pull')).toHaveAttribute('data-checked-at', /T/);
+  await expect(syncAction(viewer)).toHaveAttribute('data-checked-at', /T/);
   // 「查看本次更新」：当前列表只显示本次新增或修改的记录
   await result.getByTestId('pull-show-updates').click();
   await expect(viewer).toHaveURL(/[?&]filter=/);
@@ -75,7 +76,7 @@ test('↓0 时点拉取：提示「已是最新」并更新上次检查时间，
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
-  const pull = syncGroup(page).getByTestId('sync-pull');
+  const pull = syncAction(page);
   await expect(pull).toHaveAttribute('data-checked-at', /T/, { timeout: 30_000 });
   const before = (await pull.getAttribute('data-checked-at'))!;
   await pullBranch(page);

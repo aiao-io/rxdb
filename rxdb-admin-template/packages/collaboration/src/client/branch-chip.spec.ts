@@ -1,6 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { describe as describeBranch, mountBranchChip } from './branch-chip.js';
+import { carryRefusal } from './carry.js';
 import type { SyncBranch } from './sync-workbench.js';
 
 let window: Window;
@@ -96,7 +97,11 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
       state: { branch, running },
       subscribe: () => () => undefined,
       controller: () => controller,
-      access: { can: () => canEdit }
+      // 新建分支查功能权限表（ADMIN-US-242）
+      access: {
+        feature: () =>
+          canEdit ? ({ state: 'available' } as const) : ({ state: 'hidden', reason: 'missing-permission' } as const)
+      }
     };
     const host = document.createElement('div');
     document.body.append(host);
@@ -175,6 +180,66 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     expect(busy.host.querySelector('[data-testid="branch-new"]')?.getAttribute('aria-disabled')).toBe('true');
   });
 
+  /** 会重绘的内核替身：切换分支的动作挂起，直到测试调用 `finish()`。 */
+  function switching() {
+    const listeners = new Set<() => void>();
+    let finish: () => void = () => undefined;
+    const controller = {
+      snapshot: { earlier: { tasks: true } },
+      branchMenu: () => [{ id: 'b', name: '调价', state: 'local', unpushed: 2, fetched: true }],
+      switchBranch: vi.fn(
+        () =>
+          new Promise<void>(resolve => {
+            finish = resolve;
+          })
+      ),
+      failure: vi.fn(async () => undefined),
+      ensureSaved: vi.fn()
+    };
+    const workbench = {
+      state: { branch: local as SyncBranch | null, running: null },
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+      controller: () => controller,
+      access: { feature: () => ({ state: 'available' }) as const }
+    };
+    const set = (branch: SyncBranch | null) => {
+      workbench.state = { branch, running: null };
+      listeners.forEach(listener => listener());
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never });
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    host.querySelector<HTMLElement>('[data-branch-id="trunk"]')!.click();
+    return { host, set, finish: () => finish(), chip: () => host.querySelector('[data-testid="branch-chip"]') };
+  }
+
+  it('切换期间芯片消失又重绘、焦点落回页面：动作完成之后焦点回到芯片（AC#13）', async () => {
+    const { set, finish, chip } = switching();
+    // 切换中：位置未定时芯片不渲染，焦点随之落回页面
+    set(null);
+    set(trunk);
+    expect(document.activeElement).not.toBe(chip());
+    finish();
+    await vi.waitFor(() => expect(document.activeElement).toBe(chip()));
+  });
+
+  it('切换期间用户把焦点移到了别处：动作完成之后不抢焦点', async () => {
+    const { set, finish, chip } = switching();
+    set(null);
+    const elsewhere = document.createElement('button');
+    document.body.append(elsewhere);
+    elsewhere.focus();
+    set(trunk);
+    finish();
+    await new Promise(resolve => setTimeout(resolve, 120));
+    expect(document.activeElement).toBe(elsewhere);
+    expect(document.activeElement).not.toBe(chip());
+  });
+
   it('改名：重名时在对话框里写明原因、对话框保留；没有编辑权时没有新建入口；主干位置没有改名入口（AC#4、AC#11）', async () => {
     const { host, controller, open } = withController(local);
     open();
@@ -189,5 +254,106 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
     viewer.open();
     expect(viewer.host.querySelector('[data-testid="branch-new"]')).toBeNull();
     expect(viewer.host.querySelector('[data-testid="branch-rename"]')).toBeNull();
+  });
+});
+
+describe('新建分支：把已推送分支上的修改带过去（ADMIN-US-273）', () => {
+  beforeEach(() => {
+    const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
+      HTMLDialogElement: { prototype: HTMLDialogElement };
+    };
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+  });
+  const pushed: SyncBranch = { id: 'p', name: '乙', state: 'pushed', unpushed: 2, behind: 0 };
+  /** 在已推送的分支上打开「新建分支…」对话框；`blocked` 是控制器给的停用原因。 */
+  function dialogFor(blocked: string | null, createBranch: () => Promise<void> = async () => undefined) {
+    const controller = {
+      snapshot: { earlier: { tasks: false } },
+      branchMenu: () => [],
+      unsavedInput: false,
+      carryBlocker: vi.fn(() => blocked),
+      createBranch: vi.fn(createBranch),
+      failure: vi.fn(async () => undefined),
+      ensureSaved: vi.fn()
+    };
+    const workbench = {
+      state: { branch: pushed, running: null },
+      subscribe: () => () => undefined,
+      controller: () => controller,
+      access: { feature: () => ({ state: 'available' }) as const }
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never });
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    host.querySelector<HTMLElement>('[data-testid="branch-new"]')!.click();
+    const dialog = document.querySelector<HTMLDialogElement>('[data-testid="branch-dialog"]')!;
+    dialog.querySelector<HTMLInputElement>('input[type="text"], input:not([type])')!.value = '调价';
+    const radio = (mode: 'carry' | 'stay') =>
+      dialog.querySelector<HTMLInputElement>(`[data-testid="branch-carry-${mode}"]`)!;
+    const confirm = () => [...dialog.querySelectorAll('button')].find(node => node.textContent === '新建分支')!;
+    return { controller, dialog, radio, confirm };
+  }
+
+  it('已推送的分支：「把这些修改带到新分支」可以选，确认后按带走交给控制器（AC#1）', async () => {
+    const { controller, dialog, radio, confirm } = dialogFor(null);
+    expect(dialog.textContent).toContain('当前有 2 项未推送的修改，选择怎么处理');
+    expect(radio('carry').getAttribute('aria-disabled')).toBeNull();
+    expect(confirm().disabled).toBe(true);
+    radio('carry').click();
+    expect(confirm().disabled).toBe(false);
+    confirm().click();
+    await vi.waitFor(() => expect(controller.createBranch).toHaveBeenCalledWith('调价', 'carry', 2));
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+  });
+
+  it('有存成了却没确认上传的版本：「带到新分支」停用、可聚焦并读出原因，只能选「留在原分支」（AC#5）', () => {
+    const reason = '上次推送的结果尚未确认，先重试或确认上次推送';
+    const { radio, confirm } = dialogFor(reason);
+    const carry = radio('carry');
+    expect(carry.getAttribute('aria-disabled')).toBe('true');
+    expect(carry.getAttribute('aria-description')).toBe(reason);
+    expect(carry.title).toBe(reason);
+    expect(carry.disabled).toBe(false);
+    carry.focus();
+    expect(document.activeElement).toBe(carry);
+    carry.click();
+    expect(confirm().disabled).toBe(true);
+    radio('stay').click();
+    expect(confirm().disabled).toBe(false);
+  });
+
+  it('带不走：对话框保留，写明整组都没带走、逐项原因（记录名是用户内容）与出路；改选「留在原分支」后照常新建（AC#2～#4）', async () => {
+    const refusal = carryRefusal([
+      { kind: 'depends', entity: 'AssetCategory', recordId: 'a', name: '戊的分类' },
+      { kind: 'field', entity: 'AssetCategory', recordId: 'b', name: '办公', label: '说明' }
+    ]);
+    let calls = 0;
+    const { controller, dialog, radio, confirm } = dialogFor(null, async () => {
+      if (calls++ === 0) throw refusal;
+    });
+    radio('carry').click();
+    confirm().click();
+    const note = await vi.waitFor(() => {
+      const found = dialog.querySelector<HTMLElement>('[data-testid="branch-carry-problem"]');
+      expect(found).not.toBeNull();
+      return found!;
+    });
+    expect(note.textContent).toContain('这些修改都没有带走，仍留在原分支上');
+    const items = [...note.querySelectorAll<HTMLElement>('[data-testid="branch-carry-problem-item"]')];
+    expect(items.map(item => [item.dataset['kind'], item.dataset['recordId'], item.textContent])).toEqual([
+      ['depends', 'a', '「戊的分类」的修改依赖本分支已推送的内容'],
+      ['field', 'b', '「办公」的「说明」与本机主干不一致']
+    ]);
+    expect(items.map(item => item.querySelector('[data-user-content]')?.textContent)).toEqual(['戊的分类', '办公']);
+    expect(note.textContent).toContain('可以留在原分支，之后用「更新分支」处理');
+    expect(dialog.isConnected).toBe(true);
+    expect(controller.failure).not.toHaveBeenCalled();
+    radio('stay').click();
+    confirm().click();
+    await vi.waitFor(() => expect(controller.createBranch).toHaveBeenLastCalledWith('调价', 'stay', 2));
+    await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
   });
 });

@@ -16,11 +16,13 @@ export async function fillSettled(target: Locator, value: string) {
 }
 /** 空间里的实体页（ADMIN-US-238）：应用用模型驱动组件渲染空间库，标签来自实体元数据。 */
 export const editor = (page: Page) => page.getByTestId('space-entities');
+/** 按显示名开头匹配的正则：菜单项有未推送的修改时可访问名称后面跟着「未推送 N 条记录」（ADMIN-US-231）。 */
+const leading = (label: string) => new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`);
 /**
  * 经侧栏工作台菜单的「数据」组打开某个实体的实体页（菜单名是实体元数据的显示名，写中文原文、按项目语言取文案），等列表出现。
  */
 export async function entityTab(page: Page, label: string) {
-  const link = page.getByTestId('space-entity-nav-link').and(page.getByRole('link', { name: t(label), exact: true }));
+  const link = page.getByTestId('space-entity-nav-link').and(page.getByRole('link', { name: leading(t(label)) }));
   const target = await link.getAttribute('href');
   await link.click();
   if (target) await expect.poll(() => new URL(page.url()).pathname).toBe(target);

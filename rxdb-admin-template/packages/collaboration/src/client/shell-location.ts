@@ -8,6 +8,7 @@
  * 信号保留（ADMIN-US-237），取值为工作台（`kind: 'space'`，沿用内部名）或本机数据。
  */
 import type { Role } from '../roles.js';
+import { unknownGrants, type SpaceGrants } from '../space-features.js';
 
 /** 位置：本机数据，或工作台。 */
 export type ShellLocation =
@@ -71,6 +72,18 @@ export const shellLocation = new ShellLocationSignal();
  */
 export function showsSyncGroup(location: ShellLocation): boolean {
   return location.kind === 'space' && !location.loading;
+}
+
+/**
+ * 信号里的授权（ADMIN-US-242）：侧栏与实体页的只读说明经它查功能权限表，与 `useSpaceAccess()` 读的是同一份授权快照（内核写入信号）。
+ * 授权未知时内核写入的角色为空、权限为空；本机数据里没有工作台的授权。
+ *
+ * @param location - 位置
+ * @returns 授权状态与权限集合
+ */
+export function locationGrants(location: ShellLocation): SpaceGrants {
+  if (location.kind !== 'space' || location.role === null) return unknownGrants;
+  return { status: 'known', permissions: location.permissions };
 }
 
 function sameLocation(a: ShellLocation, b: ShellLocation): boolean {

@@ -2,9 +2,21 @@ import { authSession } from '@rxdb-admin-template/collaboration/auth';
 import type { RouteLocationNormalized, RouteLocationRaw } from 'vue-router';
 import setupRxdb from '../rxdb/setup_rxdb';
 
-/** 登录页地址：带上登录之后要回到的地址（路径 + 查询 + 片段）。 */
+/**
+ * 登录页地址：`redirect` 只带登录之后要回到的路径与查询；地址里的片段（邀请链接的 `#join=…`）原样放在登录页自己地址的片段里
+ * （`/login?redirect=%2F#join=…`），不编码进查询参数——令牌因此不会出现在登录页的请求行与代理日志里（ADMIN-US-245）。
+ */
 export function loginUrl(target: string): string {
-  return `/login?redirect=${encodeURIComponent(target)}`;
+  const [path, ...fragment] = target.split('#');
+  return `/login?redirect=${encodeURIComponent(path)}${fragment.length ? `#${fragment.join('#')}` : ''}`;
+}
+
+/**
+ * 登录成功之后整页载入的地址：目标路径接上登录页自己地址里的片段（邀请片段），回到「还不是成员」页上的落地卡片。
+ * 目标本身带片段（旧形态的登录页地址）时保持原样。
+ */
+export function returnTo(target: string, fragment: string): string {
+  return target.includes('#') ? target : `${target}${fragment}`;
 }
 
 /**

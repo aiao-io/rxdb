@@ -1,0 +1,409 @@
+import { expect, test, type Browser, type CDPSession, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { diffRecords } from '../../src/changes.js';
+import type { Permission } from '../../src/model.js';
+import { roleLabel, type RoleId } from '../../src/roles.js';
+import { spaceFeatureState, type SpaceFeatureKey } from '../../src/space-features.js';
+import { roleFixture, type RoleFixture } from '../fixtures.js';
+import {
+  accountContext,
+  accountMenu,
+  act,
+  bilingual,
+  branchChip,
+  createRecord,
+  enterWorkbench,
+  exchangeCommit,
+  login,
+  offlineShellCached,
+  openView,
+  rows,
+  scope,
+  secondTab,
+  syncAction,
+  t,
+  type Account
+} from '../support/index.js';
+
+/**
+ * 按角色显隐（ADMIN-US-242）的三端用例：三个 Playwright 项目跑同一份文件，全部带 `@bilingual` 标签，在英文项目里再跑一遍（AC#8）。
+ * 界面文案一律经 `t()` 取当前项目语言的写法；入口按 testid 与属性断言（功能权限表登记的标识），用户录入的内容不经翻译。
+ * 夹具是 ADMIN-US-225 的五个角色账号；自定义成员由管理员会话调用改角色命令临时生成。每个账号该看到什么，按功能权限表
+ * （`spaceFeatureState()`）对它的权限算出来，逐项比对——不在用例里另写一份口径。
+ */
+
+/** 侧栏「设置」组的四个菜单项（功能权限表的四行）。 */
+const settingsMenu = ['space-members', 'space-invite', 'space-invitations', 'space-protection'] as const;
+/** 变更请求页里按角色显隐的入口与它们的功能键。 */
+const prEntries: readonly (readonly [string, SpaceFeatureKey])[] = [
+  ['pr-approve', 'review'],
+  ['pr-request-changes', 'review'],
+  ['pr-merge', 'merge'],
+  ['pr-dismiss', 'dismiss-blocker']
+];
+
+/** 一组权限下某个功能可不可用（与界面同一个判定函数）。 */
+const allows = (held: readonly Permission[], key: SpaceFeatureKey) =>
+  spaceFeatureState(key, { status: 'known', permissions: held }).state === 'available';
+
+/**
+ * 经命令建一条待审核、带当前合并预览的变更请求（与界面上推送、送审同一条写路径），审核者随后退回修改，留下一条阻塞意见（撤销阻塞意见的对象）。
+ * @returns 变更请求的标识
+ */
+async function submittedPr(author: Page, authorId: string, fixture: RoleFixture, critic?: Page) {
+  const space = fixture.workbench;
+  const [workspace] = await rows<{ head: string }>(author, fixture, `admin_workspaces?${scope(space)}&select=head`);
+  const head = workspace.head;
+  const id = `visible-${randomUUID().slice(0, 8)}`;
+  await act(author, space, { type: 'task', id, name: id, expectedHead: head });
+  await act(author, space, {
+    type: 'upload',
+    register: null,
+    taskId: id,
+    expectedHead: head,
+    commits: [
+      exchangeCommit(
+        `commit-${id}`,
+        head,
+        authorId,
+        id,
+        diffRecords({}, { [`category-${id}`]: { entity: 'AssetCategory', fields: { name: id } } }, () => 'assets')
+      )
+    ]
+  });
+  await act(author, space, { type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
+  await act(author, space, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
+  const preview = await act(author, space, { type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] });
+  if (critic)
+    await act(critic, space, {
+      type: 'review',
+      prId: id,
+      candidateId: preview['candidateId'],
+      expectedSource: `commit-${id}`,
+      stageId: 'review',
+      decision: 'request_changes',
+      reason: '再核对一下数量',
+      expectedRevision: 0
+    });
+  return id;
+}
+
+/** 打开一条变更请求，等页签与审核区出现（入口的显隐在这之后才有意义）。 */
+async function openChangeRequest(page: Page, prId: string) {
+  await page.goto(`/changes/${prId}`);
+  await expect(page.getByRole('tab', { name: t('检查'), exact: true })).toBeVisible({ timeout: 20_000 });
+}
+
+/** 断言一个账号在侧栏、分支菜单与变更请求页上的入口与功能权限表逐项相符（变更请求由别人发起）。 */
+async function expectEntries(page: Page, held: readonly Permission[], prId: string) {
+  await enterWorkbench(page);
+  for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(allows(held, 'members') ? 1 : 0);
+  await branchChip(page).click();
+  await expect(page.getByTestId('branch-new')).toHaveCount(allows(held, 'create-branch') ? 1 : 0);
+  await page.keyboard.press('Escape');
+  await openChangeRequest(page, prId);
+  // 撤销阻塞意见只在有阻塞意见时出现：用例都让审核者先退回修改
+  for (const [testid, key] of prEntries)
+    await expect(page.getByTestId(testid), testid).toHaveCount(allows(held, key) ? 1 : 0);
+  await page.getByRole('tab', { name: t('讨论'), exact: true }).click();
+  await expect(page.getByTestId('pr-comment')).toHaveCount(allows(held, 'comment') ? 1 : 0);
+  await expect(page.getByTestId('pr-comment-required')).toHaveCount(allows(held, 'mark-required') ? 1 : 0);
+}
+
+/** 让授权来源的读取（`rxdb_caller_grants()`）返回 503，其余读取照常；返回放开拦截的函数（同 space-entities 的做法）。 */
+async function failGrants(page: Page): Promise<() => Promise<void>> {
+  const cdp: CDPSession = await page.context().newCDPSession(page);
+  let failing = true;
+  cdp.on('Fetch.requestPaused', event => {
+    const request = event.request as { method: string };
+    if (failing && request.method === 'POST')
+      void cdp.send('Fetch.fulfillRequest', {
+        requestId: event.requestId,
+        responseCode: 503,
+        responseHeaders: [
+          { name: 'Content-Type', value: 'application/json' },
+          { name: 'Access-Control-Allow-Origin', value: '*' }
+        ],
+        body: Buffer.from(JSON.stringify({ message: 'Service Unavailable' })).toString('base64')
+      });
+    else void cdp.send('Fetch.continueRequest', { requestId: event.requestId });
+  });
+  await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*/rest/v1/rpc/rxdb_caller_grants*' }] });
+  return async () => {
+    failing = false;
+    await cdp.send('Fetch.disable');
+    await cdp.detach();
+  };
+}
+
+/** 无权访问页（门的说明页）。 */
+const deniedPage = (page: Page) => page.getByTestId('space-unavailable');
+
+/** 以一个账号开一个浏览器上下文，进入工作台。 */
+async function enterAs(browser: Browser, baseURL: string | undefined, account: Account) {
+  const opened = await accountContext(browser, baseURL, account);
+  await enterWorkbench(opened.page);
+  return opened;
+}
+
+test(
+  '只读成员：侧栏没有「设置」组；实体页没有新增、行只读并写明原因；分支菜单没有新建分支；变更请求页没有评论、批准、退回修改与合并到主干；「我的修改」页的推送保留、可聚焦但不可用并读出没有编辑权；同步按钮不出现推送；本机库子树里菜单与写入口照常完整（AC#1）',
+  bilingual,
+  async ({ page, browser, baseURL, request }) => {
+    test.slow();
+    const fixture = await roleFixture(request);
+    const author = await enterAs(browser, baseURL, fixture.accounts.editor);
+    const prId = await submittedPr(author.page, fixture.accounts.editor.id, fixture);
+    await login(page, fixture.accounts.viewer);
+    await expectEntries(page, ['read'], prId);
+    // 实体页：行只读并写明原因，没有新增入口
+    await openView(page, '分支');
+    await expect(page.getByTestId('space-entity-readonly')).toContainText(t('只读成员'));
+    await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(0);
+    // 顶栏同步按钮：「拉取 ↓M」或「已是最新」，可用，不出现「推送 ↑N」
+    await expect(syncAction(page)).not.toHaveAttribute('data-action', 'push');
+    await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    // 「我的修改」页可以打开；页底的推送保留、可聚焦但不可用，读屏读出没有编辑权
+    await openView(page, '我的修改');
+    const push = page.getByTestId('my-changes-action');
+    await expect(push).toHaveAttribute('data-action', 'push');
+    await expect(push).toHaveAttribute('aria-disabled', 'true');
+    await expect(push).toHaveAttribute('data-disabled-reason', 'no-edit');
+    await push.focus();
+    await expect(push).toBeFocused();
+    const reason = page.locator(`[id="${await push.getAttribute('aria-describedby')}"]`);
+    await expect(reason).toContainText(t('你在工作台是{v0}，没有编辑权', { v0: t('只读成员') }));
+    // 本机库子树（本机工作台库下线之前）：菜单与写入口照常完整
+    await accountMenu(page).click();
+    await page.getByTestId('account-local-data').click();
+    await expect(page).toHaveURL(/\/local(\/|$)/);
+    await page.getByTestId('entity-nav-link').first().click();
+    await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toBeVisible();
+    await expect(page.getByTestId('space-entity-readonly')).toHaveCount(0);
+    await author.context.close();
+  }
+);
+
+for (const role of ['reviewer', 'editor', 'merger', 'admin'] as const satisfies readonly RoleId[])
+  test(
+    `${roleLabel(role)}进入工作台：侧栏「设置」组、分支菜单的新建分支与变更请求页的批准、退回修改、合并到主干、撤销阻塞意见、评论与标为必须处理逐项与功能权限表相符（AC#2、AC#9）`,
+    bilingual,
+    async ({ page, browser, baseURL, request }) => {
+      test.slow();
+      const fixture = await roleFixture(request);
+      // 变更请求由另一名成员发起（合并者自己发起的另见下一条用例），审核者留下一条阻塞意见
+      const authorAccount = role === 'editor' ? fixture.accounts.merger : fixture.accounts.editor;
+      const author = await enterAs(browser, baseURL, authorAccount);
+      const critic = await enterAs(browser, baseURL, fixture.accounts.reviewer);
+      const prId = await submittedPr(author.page, authorAccount.id, fixture, critic.page);
+      await login(page, fixture.accounts[role]);
+      await expectEntries(page, fixture.permissions[role] as Permission[], prId);
+      await author.context.close();
+      await critic.context.close();
+    }
+  );
+
+test(
+  '自定义成员（查看、评论、合并权）：有评论与合并到主干，没有写入口、批准与「设置」组（AC#2）',
+  bilingual,
+  async ({ page, browser, baseURL, request }) => {
+    test.slow();
+    const fixture = await roleFixture(request);
+    const admin = await enterAs(browser, baseURL, fixture.accounts.admin);
+    const custom: Permission[] = ['read', 'comment', 'merge'];
+    const [member] = await rows<{ generation: number }>(
+      admin.page,
+      fixture,
+      `admin_members?${scope(fixture.workbench)}&user_id=eq.${fixture.accounts.viewer.id}&select=generation`
+    );
+    await act(admin.page, fixture.workbench, {
+      type: 'member',
+      userId: fixture.accounts.viewer.id,
+      permissions: custom,
+      active: true,
+      expectedGeneration: member.generation
+    });
+    const author = await enterAs(browser, baseURL, fixture.accounts.editor);
+    const prId = await submittedPr(author.page, fixture.accounts.editor.id, fixture);
+    await login(page, fixture.accounts.viewer);
+    await expect(page.getByTestId('account-role')).toHaveAttribute('data-role', 'custom', { timeout: 15_000 });
+    await expectEntries(page, custom, prId);
+    await openView(page, '分支');
+    await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(0);
+    await admin.context.close();
+    await author.context.close();
+  }
+);
+
+test(
+  '合并者打开自己发起的变更请求：没有批准与退回修改，写明不能审核自己的变更请求；合并到主干照常（AC#2）',
+  bilingual,
+  async ({ page, request }) => {
+    const fixture = await roleFixture(request);
+    await login(page, fixture.accounts.merger);
+    await enterWorkbench(page);
+    const prId = await submittedPr(page, fixture.accounts.merger.id, fixture);
+    await openChangeRequest(page, prId);
+    await expect(page.getByTestId('pr-approve')).toHaveCount(0);
+    await expect(page.getByTestId('pr-request-changes')).toHaveCount(0);
+    const note = page.getByTestId('pr-review-ineligible');
+    await expect(note).toHaveAttribute('data-reason', 'author');
+    await expect(note).toHaveText(t('不能审核自己的变更请求'));
+    await expect(page.getByTestId('pr-merge')).toHaveCount(1);
+  }
+);
+
+test(
+  '编辑者保存一条修改之后：同步按钮为推送且可用；有写入口与新建分支，没有批准与「设置」组（AC#2）',
+  bilingual,
+  async ({ page, request }) => {
+    const fixture = await roleFixture(request);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await createRecord(page, '资产分类', { 分类名: `编辑者的分类-${randomUUID().slice(0, 6)}` });
+    await expect(syncAction(page)).toHaveAttribute('data-action', 'push', { timeout: 15_000 });
+    await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(0);
+  }
+);
+
+test(
+  '编辑者直达成员与权限：地址不变，内容区是无权访问页，写明需要管理员与当前是编辑者，给出回到工作台的入口；不出现成员表；刷新后仍是无权访问页；命令面板搜不到这个页面（AC#3）',
+  bilingual,
+  async ({ page, request }) => {
+    const fixture = await roleFixture(request);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await page.goto('/members');
+    const check = async () => {
+      await expect(deniedPage(page)).toHaveAttribute('data-reason', 'missing-permission', { timeout: 20_000 });
+      await expect(deniedPage(page)).toHaveAttribute('data-required-role', 'admin');
+      await expect(deniedPage(page)).toHaveAttribute('data-current-role', 'editor');
+      await expect(deniedPage(page)).toContainText(t('没有权限打开这个页面'));
+      await expect(deniedPage(page)).toContainText(
+        t('这个页面需要{v0}的角色。你当前是{v1}，可以请管理员调整你的角色', { v0: t('管理员'), v1: t('编辑者') })
+      );
+      await expect(page.getByTestId('space-access-gate')).toHaveAttribute('data-feature', 'members');
+      await expect(page.getByTestId('member-row')).toHaveCount(0);
+      expect(new URL(page.url()).pathname).toBe('/members');
+    };
+    await check();
+    await page.reload();
+    await check();
+    // 命令面板读的是交给外壳的菜单：搜不到成员与权限
+    await page.keyboard.press('ControlOrMeta+K');
+    await expect(page.getByTestId('admin-palette')).toBeVisible();
+    await page.getByTestId('admin-palette-input').fill(t('成员与权限'));
+    await expect(page.getByTestId('admin-palette-option').filter({ hasText: t('成员与权限') })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    // 回到工作台的第一个页面
+    await deniedPage(page).getByTestId('space-unavailable-home').click();
+    await expect(page).toHaveURL(/\/entities(\/|$)/);
+  }
+);
+
+test(
+  '在线取到过授权之后断网冷启动：菜单与入口同断网之前，同步按钮按离线停用并写明原因（AC#4）',
+  bilingual,
+  async ({ page, request }) => {
+    const fixture = await roleFixture(request);
+    await login(page, fixture.accounts.editor);
+    await enterWorkbench(page);
+    await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true');
+    await offlineShellCached(page);
+    const here = page.url();
+    await page.context().setOffline(true);
+    const tab = await page.context().newPage();
+    await tab.goto(here);
+    await expect(branchChip(tab)).toBeVisible({ timeout: 20_000 });
+    for (const key of settingsMenu) await expect(tab.getByTestId(key), key).toHaveCount(0);
+    await expect(tab.getByTestId('space-changes')).toHaveCount(1);
+    await branchChip(tab).click();
+    await expect(tab.getByTestId('branch-new')).toHaveCount(1);
+    await tab.keyboard.press('Escape');
+    await expect(syncAction(tab)).toHaveAttribute('aria-disabled', 'true');
+    await expect(tab.locator(`[id="${await syncAction(tab).getAttribute('aria-describedby')}"]`)).toContainText(
+      t('当前离线')
+    );
+    await page.context().setOffline(false);
+    await tab.close();
+  }
+);
+
+test(
+  '首次进入时授权读取失败（503）：可以浏览，写入口全部关闭，「设置」组不出现，直达成员与权限写明还没取到授权、页面常驻说明；放开拦截并重连后不刷新即按角色放开（AC#4）',
+  bilingual,
+  async ({ browser, baseURL, request }) => {
+    test.slow();
+    const fixture = await roleFixture(request);
+    const context = await browser.newContext({ baseURL });
+    const page = await context.newPage();
+    const release = await failGrants(page);
+    await login(page, fixture.accounts.admin);
+    await enterWorkbench(page);
+    // 可以浏览：实体页照常打开；写入口全部关闭；「设置」组不出现
+    await openView(page, '分支');
+    await expect(page.getByRole('button', { name: t('+ 新增'), exact: true })).toHaveCount(0);
+    for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(0);
+    // 直达成员与权限：写明还没取到授权，而不是需要某个角色
+    await page.goto('/members');
+    await expect(deniedPage(page)).toHaveAttribute('data-reason', 'grants-unknown', { timeout: 20_000 });
+    await expect(deniedPage(page)).not.toHaveAttribute('data-required-role', /.*/);
+    await expect(deniedPage(page)).toContainText(t('还没取到你在工作台的权限，联网后自动恢复，不需要刷新'));
+    // 其余工作台页面常驻写明还没取到授权
+    await openView(page, '变更请求');
+    await expect(page.getByTestId('grants-unknown-notice')).toHaveText(
+      t('还没取到你在工作台的权限：可以浏览，修改数据的入口都已关闭；联网后自动恢复')
+    );
+    // 放开拦截并触发重连：不刷新即按角色（管理员）放开
+    await release();
+    await context.setOffline(true);
+    await context.setOffline(false);
+    await expect(page.getByTestId('grants-unknown-notice')).toHaveCount(0, { timeout: 30_000 });
+    for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(1);
+    await openView(page, '成员与权限');
+    await expect(deniedPage(page)).toHaveCount(0);
+    await expect(page.getByTestId('member-row').first()).toBeVisible();
+    await context.close();
+  }
+);
+
+test('同一账号在第二个标签页打开工作台：两个标签页的菜单与入口相同（AC#4）', bilingual, async ({ page, request }) => {
+  const fixture = await roleFixture(request);
+  await login(page, fixture.accounts.reviewer);
+  await enterWorkbench(page);
+  const tab = await secondTab(page);
+  await enterWorkbench(tab);
+  const entries = async (target: Page) => {
+    const present: string[] = [];
+    for (const key of [...settingsMenu, 'space-my-changes', 'space-changes', 'space-history', 'space-notifications'])
+      if (await target.getByTestId(key).count()) present.push(key);
+    await branchChip(target).click();
+    if (await target.getByTestId('branch-new').count()) present.push('branch-new');
+    await target.keyboard.press('Escape');
+    return present;
+  };
+  expect(await entries(tab)).toEqual(await entries(page));
+  await tab.close();
+});
+
+test(
+  '管理员的侧栏有「设置」组，四项是成员与权限、邀请成员、邀请记录、主干保护；编辑者整组不出现（AC#9）',
+  bilingual,
+  async ({ page, browser, baseURL, request }) => {
+    const fixture = await roleFixture(request);
+    await login(page, fixture.accounts.admin);
+    await enterWorkbench(page);
+    for (const key of settingsMenu) await expect(page.getByTestId(key), key).toHaveCount(1);
+    for (const [key, label] of [
+      ['space-members', '成员与权限'],
+      ['space-invite', '邀请成员'],
+      ['space-invitations', '邀请记录'],
+      ['space-protection', '主干保护']
+    ] as const)
+      await expect(page.getByTestId(key)).toContainText(t(label));
+    const editor = await enterAs(browser, baseURL, fixture.accounts.editor);
+    for (const key of settingsMenu) await expect(editor.page.getByTestId(key), key).toHaveCount(0);
+    await editor.context.close();
+  }
+);

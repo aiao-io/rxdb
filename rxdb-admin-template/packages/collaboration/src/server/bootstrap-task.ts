@@ -1,5 +1,21 @@
+import type { ProtectionLevel } from '../protection.js';
+
 /** 部署命令行（`bootstrap.ts`）的任务：执行迁移、设置专用角色口令、归档审计，或初始化一个团队工作区。 */
 export type BootstrapTask = 'migrate' | 'service-password' | 'archive-audit' | 'initialize';
+
+/**
+ * 解析初始化的初始主干保护（环境变量 `ADMIN_INITIAL_PROTECTION`，ADMIN-US-243 AC#14）：不给或给空串时为 undefined，由引擎取缺省的
+ * 需要审核；只接受 `none`（无需审核）与 `review`（需要审核）。多级审批没有规范形态，初始化之后由管理员在「主干保护」页配置。
+ * 其余取值直接报错（在连接数据库之前），不能让拼错的取值静默落成缺省档。错误只写到终端，不经 HTTP 返回。
+ *
+ * @param value - 环境变量的取值
+ * @returns 初始档；没有指定时为 undefined
+ */
+export function initialProtection(value: string | undefined): Exclude<ProtectionLevel, 'staged'> | undefined {
+  if (value === undefined || value === '') return undefined;
+  if (value === 'none' || value === 'review') return value;
+  throw new Error(`ADMIN_INITIAL_PROTECTION must be none or review, got: ${value}`);
+}
 
 const flags: Readonly<Record<string, Exclude<BootstrapTask, 'initialize'>>> = {
   '--migrate': 'migrate',

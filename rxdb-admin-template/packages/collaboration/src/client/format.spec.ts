@@ -1,6 +1,15 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dateTime, personName, relativeTime, shortId, timeElement, versionLabel, versionTitle } from './format.js';
+import {
+  dateTime,
+  personName,
+  relativeTime,
+  shortId,
+  timeElement,
+  trunkVersionLabel,
+  versionLabel,
+  versionTitle
+} from './format.js';
 import { useTranslation } from './translate.js';
 
 beforeEach(() => {
@@ -75,5 +84,30 @@ describe('版本说明（ADMIN-US-230）', () => {
     useTranslation((key, values) => (key === 'collaboration.合并：{v0}' ? `Merged: ${values['v0']}` : key));
     const label = versionLabel({ kind: 'merge', message: 'Merge 调价', authorId: 'u-merger' }, members);
     expect(versionTitle(label).textContent).toBe('Merged: 调价');
+  });
+
+  it('压缩合并版本（单父 normal、带合并预览标识）与升级前的双父合并版本呈现相同；不带合并预览标识的 normal 是分支上的版本（ADMIN-US-275）', () => {
+    const merged = { merged: true, title: '调价', text: '合并：调价', role: '合并人', person: 'merger@example.com' };
+    expect(
+      versionLabel({ kind: 'normal', message: 'Merge 调价', authorId: 'u-merger', candidateId: 'k1' }, members)
+    ).toEqual(merged);
+    expect(
+      versionLabel({ kind: 'merge', message: 'Merge 调价', authorId: 'u-merger', candidateId: 'k0' }, members)
+    ).toEqual(merged);
+    expect(versionLabel({ kind: 'normal', message: 'Merge 调价', authorId: 'u-merger' }, members)).toMatchObject({
+      merged: false,
+      text: 'Merge 调价',
+      role: '作者'
+    });
+  });
+
+  it('已知在主干上的版本（拉取摘要按位置认）一律写「合并：〈标题〉」与合并人，交换记录不带合并预览标识也一样（ADMIN-US-275）', () => {
+    expect(trunkVersionLabel({ message: 'Merge 调价', authorId: 'u-merger' }, members)).toEqual({
+      merged: true,
+      title: '调价',
+      text: '合并：调价',
+      role: '合并人',
+      person: 'merger@example.com'
+    });
   });
 });

@@ -111,7 +111,7 @@ const threadSelect = `SELECT th.id, th.pr_id, th.candidate_id, th.record_id, th.
       FROM admin_private.comments c WHERE c.team_id = th.team_id AND c.app_id = th.app_id AND c.thread_id = th.id),
       '[]'::json) AS comments
   FROM admin_private.threads th`;
-const noticeColumns = 'id, user_id, pr_id, thread_id, candidate_id, read, at';
+const noticeColumns = 'id, user_id, pr_id, thread_id, candidate_id, read, at, kind, details';
 const invitationColumns = 'id, email, permissions, inviter_id, token_hash, version, expires_at, state, accepted_by';
 
 const privateInvitationOf = (row: PrivateInvitationRow): Invitation => ({
@@ -719,7 +719,9 @@ export class PgWorkspaceWriter {
         ['thread_id', 'text'],
         ['candidate_id', 'text'],
         ['read', 'boolean'],
-        ['at', 'bigint']
+        ['at', 'bigint'],
+        ['kind', 'text'],
+        ['details', 'jsonb']
       ],
       notifications.created.map(notice => ({
         id: notice.id,
@@ -728,7 +730,9 @@ export class PgWorkspaceWriter {
         thread_id: notice.threadId,
         candidate_id: notice.candidateId,
         read: notice.read,
-        at: notice.at
+        at: notice.at,
+        kind: notice.kind,
+        details: notice.details
       }))
     );
     if (notifications.read.length)

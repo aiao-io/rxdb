@@ -70,13 +70,13 @@ export class PgCommitStore implements CommitStore {
     if (from === until) return { links: [], reached: true };
     const result = await this.client.query<LinkRow>(
       `WITH RECURSIVE chain AS (
-         SELECT id, first_parent AS parent_id, kind FROM admin_private.commits
+         SELECT id, first_parent AS parent_id, kind, candidate_id FROM admin_private.commits
          WHERE team_id = $1 AND app_id = $2 AND id = $3 AND id IS DISTINCT FROM $4::text
          UNION
-         SELECT c.id, c.first_parent, c.kind FROM chain
+         SELECT c.id, c.first_parent, c.kind, c.candidate_id FROM chain
          JOIN admin_private.commits c ON c.team_id = $1 AND c.app_id = $2 AND c.id = chain.parent_id
          WHERE c.id IS DISTINCT FROM $4::text
-       ) SELECT id, parent_id, kind FROM chain`,
+       ) SELECT id, parent_id, kind, candidate_id FROM chain`,
       [this.teamId, this.appId, from, until]
     );
     return pathOf(result.rows, from, until);
@@ -97,16 +97,21 @@ export class PgCommitStore implements CommitStore {
     );
     return result.rows.map(commitSummaryOf);
   }
+  /**
+   * 沿第一父只穿过分支上的版本（`normal` 且不带合并预览标识），走到第一个主干版本（含它）为止：压缩合并版本也是 `normal`，
+   * 不按合并预览截断的话血缘会穿过整条主干一直走到根，成本随主干历史增长（判定见 `derive.ts` 的 `onTrunk()`，
+   * 与读取函数 `admin_commit_lineage()` 一致）。
+   */
   async lineage(id: string): Promise<Lineage> {
     const result = await this.client.query<LinkRow>(
       `WITH RECURSIVE chain AS (
-         SELECT id, first_parent AS parent_id, kind FROM admin_private.commits
+         SELECT id, first_parent AS parent_id, kind, candidate_id FROM admin_private.commits
          WHERE team_id = $1 AND app_id = $2 AND id = $3
          UNION
-         SELECT c.id, c.first_parent, c.kind FROM chain
+         SELECT c.id, c.first_parent, c.kind, c.candidate_id FROM chain
          JOIN admin_private.commits c ON c.team_id = $1 AND c.app_id = $2 AND c.id = chain.parent_id
-         WHERE chain.kind = 'normal'
-       ) SELECT id, parent_id, kind FROM chain`,
+         WHERE chain.kind = 'normal' AND chain.candidate_id IS NULL
+       ) SELECT id, parent_id, kind, candidate_id FROM chain`,
       [this.teamId, this.appId, id]
     );
     return lineageOf(result.rows, id);

@@ -1,13 +1,13 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ShellLocationSignal } from './shell-location.js';
-import { mountSyncSlot, type SyncSlotModule } from './sync-slot.js';
+import { mountBranchSlot, mountStatusSlot, mountSyncSlot, type SyncSlotModule } from './sync-slot.js';
 
 const space = {
   kind: 'space' as const,
   teamId: 't',
   appId: 'a',
-  name: '资产团队',
+  name: '工作台',
   role: null,
   permissions: [],
   loading: false
@@ -16,44 +16,59 @@ const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 beforeEach(() => vi.stubGlobal('document', new Window().document));
 afterEach(() => vi.unstubAllGlobals());
 
-function setup() {
+function setup(mount: typeof mountSyncSlot = mountSyncSlot) {
   const signal = new ShellLocationSignal();
   const unmountGroup = vi.fn();
   const unmountChip = vi.fn();
+  const unmountStatus = vi.fn();
   const module: SyncSlotModule = {
     mountSyncGroup: vi.fn(() => unmountGroup),
     mountBranchChip: vi.fn(() => unmountChip),
+    mountSyncStatus: vi.fn(() => unmountStatus),
     defaultSyncWorkbench: vi.fn(() => ({}) as never)
   };
   const load = vi.fn(async () => module);
   const host = document.createElement('div') as unknown as HTMLElement;
-  const dispose = mountSyncSlot(host, { signal, load });
-  return { signal, module, load, unmountGroup, unmountChip, host, dispose };
+  const dispose = mount(host, { signal, load });
+  return { signal, module, load, unmountGroup, unmountChip, unmountStatus, host, dispose };
 }
 
-describe('同步组槽位（ADMIN-US-227）', () => {
-  it('本机数据时不导入主入口、不挂同步组', async () => {
+describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：分支与状态进底部状态栏）', () => {
+  it('本机数据时不导入主入口、不挂部件', async () => {
     const { load } = setup();
     await flush();
     expect(load).not.toHaveBeenCalled();
   });
 
-  it('进入空间后才导入并挂上：分支芯片在同步组之前（ADMIN-US-249）；回到本机数据时两者都卸载', async () => {
-    const { signal, load, module, unmountGroup, unmountChip, host } = setup();
+  it('顶栏槽位只挂同步组：进入工作台后才导入并挂上，回到本机数据时卸载', async () => {
+    const { signal, load, module, unmountGroup, host } = setup();
     signal.set(space);
     await flush();
     expect(load).toHaveBeenCalledOnce();
     expect(module.mountSyncGroup).toHaveBeenCalledOnce();
-    const [chipHost] = vi.mocked(module.mountBranchChip).mock.calls[0]!;
+    expect(module.mountBranchChip).not.toHaveBeenCalled();
     const [groupHost] = vi.mocked(module.mountSyncGroup).mock.calls[0]!;
-    expect([...host.children]).toEqual([chipHost, groupHost]);
+    expect([...host.children]).toEqual([groupHost]);
     signal.set({ ...space, role: 'editor' });
     await flush();
     expect(module.mountSyncGroup).toHaveBeenCalledOnce();
     signal.set({ kind: 'local' });
     expect(unmountGroup).toHaveBeenCalledOnce();
-    expect(unmountChip).toHaveBeenCalledOnce();
     expect(host.children).toHaveLength(0);
+  });
+
+  it('状态栏左侧槽位挂分支芯片，右侧槽位挂状态标识与上次检查时间；同样只在工作台里', async () => {
+    const branch = setup(mountBranchSlot);
+    const status = setup(mountStatusSlot);
+    for (const slot of [branch, status]) slot.signal.set(space);
+    await flush();
+    expect(branch.module.mountBranchChip).toHaveBeenCalledOnce();
+    expect(branch.module.mountSyncGroup).not.toHaveBeenCalled();
+    expect(status.module.mountSyncStatus).toHaveBeenCalledOnce();
+    expect(status.module.mountBranchChip).not.toHaveBeenCalled();
+    for (const slot of [branch, status]) slot.signal.set({ kind: 'local' });
+    expect(branch.unmountChip).toHaveBeenCalledOnce();
+    expect(status.unmountStatus).toHaveBeenCalledOnce();
   });
 
   it('首次载入期间（载入中）不挂；导入回来时位置已变就不挂', async () => {
@@ -67,7 +82,7 @@ describe('同步组槽位（ADMIN-US-227）', () => {
     expect(module.mountSyncGroup).not.toHaveBeenCalled();
   });
 
-  it('卸载槽位时卸载同步组，之后位置变化不再挂', async () => {
+  it('卸载槽位时卸载部件，之后位置变化不再挂', async () => {
     const { signal, module, unmountGroup, dispose } = setup();
     signal.set(space);
     await flush();

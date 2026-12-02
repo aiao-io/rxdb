@@ -2,7 +2,6 @@ import type { RecordCheck } from '../checks.js';
 import { withFingerprint } from '../commit.js';
 import {
   demand,
-  permissions,
   type Audit,
   type Command,
   type Commit,
@@ -11,7 +10,9 @@ import {
   type SchemaManifest,
   type Workspace
 } from '../model.js';
+import { stagesFor, type ProtectionLevel } from '../protection.js';
 import { canonical } from '../records.js';
+import { rolePresets } from '../roles.js';
 import { parseSchemaManifest } from '../schema.js';
 import { authorize, editTask, taskFor } from './access.js';
 import { discussionCommand, discussionPlan, notify } from './discussion.js';
@@ -25,7 +26,7 @@ import { taskCommand, taskPlan } from './tasks.js';
 export const rootMessage = '主干起点';
 /**
  * 共享分支的根：平台交换记录的 `baseline` 种类——没有父、没有作者、没有单元，消息非空，内容指纹由平台函数计算。
- * 初始化时写下一次，此后不变；任务都从真实提交分叉，每次合并因此都有两个父，第二台设备第一次导入共享分支时链就从它开始。
+ * 初始化时写下一次，此后不变；任务都从真实提交分叉，第二台设备第一次导入共享分支时链就从它开始。
  */
 export function rootCommit(env: Environment): Commit {
   return withFingerprint({
@@ -44,6 +45,9 @@ export function rootCommit(env: Environment): Commit {
  * 共享头的初值就是根（{@link rootCommit}）。同时登记 `schema` 作为第一个数据模式版本（清单重新解析一遍，只保留已知键），
  * 工作区的数据模式版本取清单的版本号。
  * 团队与应用标识不能含冒号：私有频道名 `collab:<团队>:<应用>` 以冒号分隔，含冒号会让两个工作区共用一个频道。
+ * 第一版主干保护（修订 1）由初始档经 {@link stagesFor} 展开（ADMIN-US-243 AC#14，契约 C12「默认值」）：不指定时为需要审核，
+ * 可以指定为无需审核；多级审批没有规范形态，初始化之后由管理员在「主干保护」页配置。它不经 `policy` 命令，所以不多出修订、
+ * 审计与通知，审计里只有初始化一条（详情记下初始档）。
  */
 export function bootstrap(
   input: {
@@ -53,9 +57,12 @@ export function bootstrap(
     bootstrapKey: string;
     admin: Identity;
     schema: SchemaManifest;
+    /** 初始主干保护，缺省为需要审核 */
+    protection?: Exclude<ProtectionLevel, 'staged'>;
   },
   env: Environment
 ): { state: Workspace; root: Commit } {
+  const protection = input.protection ?? 'review';
   demand(input.admin.verified, 'forbidden', '初始管理员必须有已验证邮箱');
   demand(!input.teamId.includes(':') && !input.appId.includes(':'), 'invalid', '工作台与应用标识不能包含冒号');
   const schema = parseSchemaManifest(input.schema);
@@ -71,8 +78,9 @@ export function bootstrap(
     revision: 0,
     head: root.commitId,
     root: root.commitId,
-    policy: { version: 1, stages: [{ id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] }] },
-    members: { [input.admin.id]: { ...input.admin, permissions: [...permissions], generation: 1, active: true } },
+    policy: { version: 1, stages: stagesFor(protection) },
+    // 初始管理员持有管理员预设（角色常量只有一处定义，ADMIN-US-241）
+    members: { [input.admin.id]: { ...input.admin, permissions: [...rolePresets.admin], generation: 1, active: true } },
     tasks: {},
     prs: {},
     candidates: {},
@@ -90,12 +98,18 @@ export function bootstrap(
         // 初始化的幂等比对用的是治理行的 bootstrap_key 列（成员与专用角色都读不到），不靠这里。
         operationId: env.id(),
         at: env.now,
-        details: { initialAdminId: input.admin.id }
+        details: { initialAdminId: input.admin.id, protection }
       }
     ]
   };
   return { state, root };
 }
+
+/**
+ * 受邀人发出的命令（接受与拒绝邀请）：发起人还不是成员，免去「先有查看权」的检查；身份、令牌与邮箱匹配由命令自己核对
+ * （`membership.ts`），命令入口另在进入引擎之前向认证服务确认邮箱（`handler.ts`）。
+ */
+const fromInvitee = (command: Command) => command.type === 'accept_invite' || command.type === 'decline_invite';
 
 /** 命令的执行结果：返回给调用方的 `result`，以及除工作区状态变化之外要落到存储的 `effects`（新提交、共享记录改动、合并变更日志）。 */
 export interface Outcome {
@@ -113,7 +127,7 @@ export interface EngineOptions {
  */
 export function plan(state: Workspace, user: Identity, command: Command): Plan {
   demand(user.verified, 'forbidden', '需要已验证的用户身份');
-  if (command.type !== 'accept_invite') authorize(state, user, 'read');
+  if (!fromInvitee(command)) authorize(state, user, 'read');
   if (state.receipts[command.operationId]) return { type: 'none' };
   return (
     taskPlan(state, user, command) ??
@@ -139,7 +153,7 @@ export function execute(
   demand(user.verified, 'forbidden', '需要已验证的用户身份');
   const effects = noEffects();
   const run = { facts, effects, checks: options.checks };
-  if (command.type !== 'accept_invite') authorize(state, user, 'read');
+  if (!fromInvitee(command)) authorize(state, user, 'read');
   const previous = state.receipts[command.operationId];
   if (previous) return { result: receipt(state, user, command, previous), effects };
   const next = structuredClone(state);
@@ -172,7 +186,8 @@ export function execute(
   return { result: structuredClone(result), effects };
 }
 function receipt(state: Workspace, user: Identity, command: Command, previous: Workspace['receipts'][string]) {
-  authorize(state, user, 'read');
+  // 拒绝邀请的人不是成员：重放只核对操作者与请求指纹，不要求查看权；其余命令的回执只给仍有查看权的成员
+  if (command.type !== 'decline_invite') authorize(state, user, 'read');
   demand(
     previous.actorId === user.id && previous.fingerprint === requestFingerprint(command),
     'idempotency',

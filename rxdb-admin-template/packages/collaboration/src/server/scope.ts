@@ -20,6 +20,7 @@ const exclusive: readonly Command['type'][] = [
   'invite',
   'revoke_invite',
   'accept_invite',
+  'decline_invite',
   'member',
   'policy',
   'schema'
@@ -109,6 +110,7 @@ const gatherers: Gatherers = {
   invite: (loader, command) => loader.invitation(command.id),
   revoke_invite: (loader, command) => loader.invitation(command.id),
   accept_invite: (loader, command) => loader.invitation(command.id),
+  decline_invite: (loader, command) => loader.invitation(command.id),
   member: nothing,
   policy: nothing,
   schema: nothing,

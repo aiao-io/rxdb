@@ -10,12 +10,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function mount(reason: SpaceUnavailableReason, online = true, extra?: HTMLElement) {
+function mount(reason: SpaceUnavailableReason, online = true, extra?: HTMLElement, lead?: HTMLElement) {
   const host = document.createElement('div');
   const events = new EventTarget();
   const state = { online };
   const actions = { signIn: vi.fn(), retry: vi.fn() };
-  const dispose = mountSpaceUnavailable(host, { reason, actions, events, extra, online: () => state.online });
+  const dispose = mountSpaceUnavailable(host, { reason, actions, events, extra, lead, online: () => state.online });
   const page = host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')!;
   const find = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
   return { host, page, find, actions, events, state, dispose };
@@ -30,6 +30,21 @@ describe('不可进入的说明页（ADMIN-US-237，D-25 改写）', () => {
     expect(page.textContent).toContain('还不是成员');
     expect(page.textContent).toContain('登录不会自动成为管理员');
     expect(find('invitation-form')).not.toBeNull();
+  });
+
+  it('说明页之前可以放邀请的落地卡片（ADMIN-US-245）：卡片在说明之上，粘贴框在说明之下，卸载时都清掉', () => {
+    const lead = document.createElement('section');
+    lead.dataset['testid'] = 'invite-card';
+    const extra = document.createElement('div');
+    extra.dataset['testid'] = 'invite-paste-box';
+    const { host, page, dispose } = mount('not-member', true, extra, lead);
+    expect([...host.children].map(child => (child as HTMLElement).dataset['testid'])).toEqual([
+      'invite-card',
+      'space-unavailable'
+    ]);
+    expect(page.lastElementChild).toBe(extra);
+    dispose();
+    expect(host.children).toHaveLength(0);
   });
 
   it('无权访问：写明已不是工作台的成员，不再给出回到空间列表的入口', () => {

@@ -329,13 +329,13 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       expect(summary).not.toHaveProperty('commits');
       expect(summary.candidates[candidateId]).not.toHaveProperty('records');
       const shared = await projected.readHistory(admin, seed.teamId, seed.appId, { branch: 'shared' });
-      // 共享分支的历史走到根为止（不含根）；合并提交的父是共享头与任务头，带上它依据的候选
+      // 共享分支的历史走到根为止（不含根）；压缩合并（ADMIN-US-275）：合并版本唯一的父是合并时的主干头，带上它依据的候选
       expect(shared).toEqual({
         commits: [
           {
             id: head,
-            parentIds: [root, 'commit-1'],
-            kind: 'merge',
+            parentIds: [root],
+            kind: 'normal',
             authorId: admin.id,
             message: 'Merge Review',
             createdAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
@@ -508,8 +508,10 @@ describe('PostgreSQL transaction and RLS boundary', () => {
     expect(after).toEqual(before);
     expect((await pool.query('SELECT head FROM public.admin_shared')).rows).toEqual([{ head: before.root }]);
     expect((await pool.query('SELECT count(*)::int AS count FROM public.shared_records')).rows[0].count).toBe(0);
+    // 合并版本靠合并预览标识认出（压缩合并版本的种类是 normal，ADMIN-US-275）
     expect(
-      (await pool.query("SELECT count(*)::int AS count FROM admin_private.commits WHERE kind = 'merge'")).rows[0].count
+      (await pool.query('SELECT count(*)::int AS count FROM admin_private.commits WHERE candidate_id IS NOT NULL'))
+        .rows[0].count
     ).toBe(0);
     await expect(projected.receipt(admin, input.teamId, input.appId, merge.operationId)).resolves.toEqual({
       status: 'unknown'
@@ -605,6 +607,15 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       });
       await op({ type: 'accept_invite', id: 'invite', tokenHash: 'token' }, user);
       await op({ type: 'policy', stages: [], expectedVersion: 1 });
+      // 唯一六项俱全的管理员不能降级自己（ADMIN-US-241）：撤销管理员合并权的是另一名六项俱全的管理员
+      if (race === 'revoke')
+        await op({
+          type: 'member',
+          userId: user.id,
+          permissions: ['read', 'edit', 'comment', 'review', 'merge', 'manage'],
+          active: true,
+          expectedGeneration: 1
+        });
       const root = await rootOf(seed);
       const readyPr = async (suffix: string) => {
         await op({ type: 'task', id: suffix, name: suffix, expectedHead: root });
@@ -689,7 +700,12 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       const blocker = command(changes[race]);
       const merger = command(merge);
       const results = await Promise.allSettled([
-        repository.operation(['review', 'thread'].includes(race) ? user : admin, seed.teamId, seed.appId, blocker),
+        repository.operation(
+          ['review', 'thread', 'revoke'].includes(race) ? user : admin,
+          seed.teamId,
+          seed.appId,
+          blocker
+        ),
         repository.operation(admin, seed.teamId, seed.appId, merger)
       ]);
       const state = await projected.read(admin, seed.teamId, seed.appId);
@@ -1802,7 +1818,8 @@ describe('PostgreSQL transaction and RLS boundary', () => {
         type: 'invite',
         id: 'invite',
         email: reviewer.email,
-        permissions: ['read', 'review'],
+        // 邀请只接受预设角色（ADMIN-US-245）：审核者
+        permissions: ['read', 'comment', 'review'],
         tokenHash: 'token',
         expiresAt: Date.now() + 60000,
         expectedVersion: 0

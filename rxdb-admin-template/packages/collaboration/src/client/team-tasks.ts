@@ -1,19 +1,38 @@
 import type { CommitImportResult, WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import { serializeCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { commitBatchLimit, parseCommits, requestBodyLimit } from '../commit.js';
-import { CollaborationError, demand, type Commit, type CommitExchangePage, type Records } from '../model.js';
+import {
+  CollaborationError,
+  demand,
+  type Commit,
+  type CommitExchangePage,
+  type Records,
+  type SchemaManifest
+} from '../model.js';
 import type { ExchangeBranch } from '../reader.js';
+import {
+  carryBlocker,
+  carryRefusal,
+  judgeCarry,
+  pushedInserts,
+  readCurrent,
+  readMain,
+  type CarryEntry
+} from './carry.js';
+import { importOrder } from './import-anonymous.js';
 import { summarizePull, type PullSummary } from './pull-summary.js';
 import type { SpaceLock, SpaceMessage, SpaceOperation } from './space-lock.js';
 import {
   contextKey,
+  type CarryMarker,
   type Context,
   type NameSource,
   type PendingUpload,
   type TaskEntry,
   type TaskLedger
 } from './task-ledger.js';
-import type { TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
+import type { RecordChange, TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
+import { reachTestPoint } from './test-points.js';
 import { tx } from './translate.js';
 
 /** 打开团队库的函数：生产里是 `scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`，单测里交出内存桩。 */
@@ -252,6 +271,7 @@ export class TeamTasks {
       const existing = new Set(await database.branchIds());
       for (const entry of this.entriesOf(scope))
         if (entry.nameSource === 'unnamed' && !existing.has(entry.branchId)) this.ledger.remove(entry.context);
+      await this.settleCarries(database, scope);
       const current = await database.currentBranch();
       // 位置自检（ADMIN-US-250）：主干镜像上有本机修改时不切走、不放弃、不推送，交给界面起 mirror-dirty 遮罩
       if (current === sharedBranchId && (await database.tree.status()).entryCount)
@@ -345,6 +365,37 @@ export class TeamTasks {
       }
       this.ledger.write(context, current => ({ ...current!, name: label, nameSource: 'user' }));
       return this.read(database, context);
+    });
+  }
+  /**
+   * 新建分支并把已推送分支上的未推送修改带过去（ADMIN-US-273）：先三方判定（分支头、工作树、本机主干头，{@link judgeCarry}），
+   * 整组能带走才在本机主干头建新分支、切过去按变更写入这些修改，再切回原分支放弃它们，最后停到新分支上；新分支未登记、用户起名，
+   * 原分支未推送回到 0、状态不变，不向云端发命令。任一项带不走就整组都不带、零变化，抛出 `carry`（`details.problems` 逐项写明）；
+   * 有存成了却没确认上传的版本时拒绝（`pending`）。先复制后放弃：写入之前在原分支的记录上记进行中标记，放弃之后清除；任一步失败就
+   * 删掉新分支、回到原分支；中途被打断时下次进入工作台续做（{@link TeamTasks.locate}）。
+   * @param others 云端登记的、我的分支名称（本机记录里没有的也算重名）。
+   * @param schema 工作台的数据模式清单：记录字段、系统字段、标题字段与写入顺序。
+   */
+  carryPushed(context: Context, name: string, others: readonly string[], schema: SchemaManifest): Promise<TaskView> {
+    this.assert(context);
+    return this.guarded(scopeOf(context), 'switch', async () => {
+      const entry = this.entryOf(context);
+      const label = name.trim();
+      demand(label && label.length <= 10_000, 'invalid', '名称不能为空');
+      const mine = this.entriesOf(scopeOf(context));
+      demand(!mine.some(item => item.name === label) && !others.includes(label), 'conflict', '与我已有的分支重名');
+      const database = this.databaseOf(context);
+      demand(
+        !carryBlocker(await this.read(database, context)),
+        'pending',
+        '上次推送的结果尚未确认，先重试或确认上次推送'
+      );
+      const { entries } = await database.tree.diff();
+      const current = await readCurrent(database, schema, entries);
+      const added = await pushedInserts(database, entry.base);
+      const plan = await this.judgeOnMain(database, entry, { schema, entries, current, added });
+      const carried = await this.replay(database, entry, label, { ...plan, order: importOrder(schema) });
+      return this.enter(database, carried);
     });
   }
   /**
@@ -558,6 +609,37 @@ export class TeamTasks {
         uploads: archived ? [] : current!.uploads,
         forkArchive: undefined
       }));
+      return this.read(database, context);
+    });
+  }
+  /**
+   * 跟上云端（ADMIN-US-232）：在云端已确认的头处另起一条本机分支、切过去、导入云端在它之后的版本，本机记录改指新分支并清掉
+   * 待确认的上传与另存标记；原本机分支（连同上面还没推送的修改与版本）不再被记录引用，随即删掉。这是 {@link fastForward} 里
+   * 「已另存之后从远端头另起分支」那段，去掉了「工作树干净、本机版本已另存或不存在」的前提：另存为新分支之后原分支跟上，与
+   * 「放弃本机修改并跟上」共用它。在独占段里执行（切换与新建分支那一类，ADMIN-US-250），结束时清撤销栈。
+   */
+  follow(context: Context, download: ExchangeDownload): Promise<TaskView> {
+    this.assert(context);
+    return this.guarded(scopeOf(context), 'switch', async () => {
+      const database = this.databaseOf(context);
+      const entry = this.entryOf(context);
+      const previous = entry.branchId;
+      if ((await database.currentBranch()) !== previous) await database.switchBranch(previous);
+      const branchId = taskBranchId(context.taskId);
+      await this.branchAt(database, branchId, entry.remoteHead);
+      const follow = () => pull(database, download, { taskId: context.taskId }, entry.remoteHead);
+      const remoteHead = await onNewBranch(database, branchId, previous, follow);
+      this.ledger.write(context, current => ({
+        ...current!,
+        branchId,
+        remoteHead,
+        unpushed: 0,
+        uploads: [],
+        forkArchive: undefined
+      }));
+      // 新分支建在原分支的历史上，平台不删还有子分支的分支：拒绝时留着它（不再被本机记录引用，汇总、移除与自检都只认记录引用的
+      // 分支，ADMIN-US-234、236）；其余情形照常删掉
+      await database.removeBranch(previous).catch(() => undefined);
       return this.read(database, context);
     });
   }
@@ -805,6 +887,104 @@ export class TeamTasks {
   private async dropWorkingBranch(database: TeamDatabase, entry: TaskEntry): Promise<void> {
     await database.removeBranch(entry.branchId);
     this.ledger.remove(entry.context);
+  }
+  /**
+   * 带走之前的判定（ADMIN-US-273）：切到本机主干镜像，读本机主干头与那一侧的取值做三方判定。带不走、或读取失败时切回原分支再抛出，
+   * 零变化；能带走时停在本机主干镜像上（新分支要从它的头建），交回本机主干头与要写入的修改。
+   */
+  private async judgeOnMain(
+    database: TeamDatabase,
+    entry: TaskEntry,
+    input: {
+      readonly schema: SchemaManifest;
+      readonly entries: readonly CarryEntry[];
+      readonly current: Records;
+      readonly added: ReadonlySet<string>;
+    }
+  ): Promise<{ readonly head: string; readonly changes: readonly RecordChange[] }> {
+    await database.switchBranch(sharedBranchId);
+    try {
+      const head = await headOf(database);
+      const main = await readMain(database, input.schema, input.entries, input.current);
+      const judged = judgeCarry({ ...input, main });
+      if (judged.problems.length) throw carryRefusal(judged.problems);
+      this.ledger.setMainHead(scopeOf(entry.context), head);
+      return { head, changes: judged.changes };
+    } catch (error) {
+      await database.switchBranch(entry.branchId);
+      throw error;
+    }
+  }
+  /**
+   * 带走（ADMIN-US-273）：先在原分支的记录上记进行中标记、写新分支的记录，再在本机主干头建新分支、切过去按变更写入，核对新分支上的
+   * 条目数，最后切回原分支放弃这些修改并清掉标记。放弃完成之前任一步失败都删掉新分支与它的记录、回到原分支（零变化）再抛出。
+   * 调用时停在本机主干镜像上，结束时停在原分支上。
+   * @returns 新分支的记录
+   */
+  private async replay(
+    database: TeamDatabase,
+    entry: TaskEntry,
+    label: string,
+    plan: { readonly head: string; readonly changes: readonly RecordChange[]; readonly order: readonly string[] }
+  ): Promise<TaskEntry> {
+    const carried = { ...scopeOf(entry.context), taskId: crypto.randomUUID() };
+    const marker: CarryMarker = {
+      taskId: carried.taskId,
+      branchId: taskBranchId(carried.taskId),
+      count: plan.changes.length
+    };
+    this.ledger.write(entry.context, current => ({ ...current!, carrying: marker }));
+    const created = this.ledger.write(carried, () => localEntry(carried, marker.branchId, plan.head, label, 'user'));
+    try {
+      await this.branchAt(database, marker.branchId, plan.head);
+      await database.switchBranch(marker.branchId);
+      await database.writeChanges(plan.changes, plan.order);
+      demand((await database.tree.status()).entryCount === marker.count, 'internal', '没能把修改完整写到新分支');
+      await reachTestPoint('carry-written');
+      await database.switchBranch(entry.branchId);
+      const discarded = await database.tree.discard(credentials(await database.tree.status()));
+      demand(discarded.ok, 'stale', '其他页面已改动这条分支，请保留输入后重新打开');
+    } catch (error) {
+      await this.abandonCarry(database, entry, marker);
+      throw error;
+    }
+    this.ledger.write(entry.context, current => ({ ...current!, carrying: undefined, unpushed: 0 }));
+    return created;
+  }
+  /** 带走没有完成：回到原分支，删掉新分支（建好了的话）与它的记录，清掉原分支上的进行中标记；原分支的修改原样都在。 */
+  private async abandonCarry(database: TeamDatabase, entry: TaskEntry, marker: CarryMarker): Promise<void> {
+    if ((await database.currentBranch()) !== entry.branchId) await database.switchBranch(entry.branchId);
+    if ((await database.branchIds()).includes(marker.branchId)) await database.removeBranch(marker.branchId);
+    this.ledger.remove({ ...scopeOf(entry.context), taskId: marker.taskId });
+    this.ledger.write(entry.context, current => ({ ...current!, carrying: undefined }));
+  }
+  /**
+   * 续做中断的带走（ADMIN-US-273 AC#6）：原分支的记录上留着进行中标记时，新分支上的条目数等于标记记下的条数就补做放弃并停到新分支上，
+   * 否则删掉新分支与它的记录、回到原分支（{@link TeamTasks.abandonCarry}）。两种都清掉标记：修改要么在新分支上、要么还在原分支上，
+   * 不会两边都没有，也不会两边都有。
+   */
+  private async settleCarries(database: TeamDatabase, scope: TeamScope): Promise<void> {
+    for (const entry of this.entriesOf(scope)) {
+      const marker = entry.carrying;
+      if (!marker) continue;
+      const written =
+        (await database.branchIds()).includes(marker.branchId) &&
+        (await this.entryCountOn(database, marker.branchId)) === marker.count;
+      if (!written) {
+        await this.abandonCarry(database, entry, marker);
+        continue;
+      }
+      await database.switchBranch(entry.branchId);
+      const discarded = await database.tree.discard(credentials(await database.tree.status()));
+      demand(discarded.ok, 'stale', '其他页面已改动这条分支，请保留输入后重新打开');
+      this.ledger.write(entry.context, current => ({ ...current!, carrying: undefined, unpushed: 0 }));
+      await database.switchBranch(marker.branchId);
+    }
+  }
+  /** 一条平台分支工作树里的条目数：切过去读。 */
+  private async entryCountOn(database: TeamDatabase, branchId: string): Promise<number> {
+    if ((await database.currentBranch()) !== branchId) await database.switchBranch(branchId);
+    return (await database.tree.status()).entryCount;
   }
   /**
    * 停到一条分支上：切过去（需要时）、在本会话解锁；身份刚联网确认过时解除锁定并记下验证时间。交回它的状态。

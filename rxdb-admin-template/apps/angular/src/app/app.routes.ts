@@ -11,6 +11,7 @@ import { deliveredSpaceRoutes, workbenchPath } from '@rxdb-admin-template/collab
 import LoginPage from './pages/login-page';
 import { requireLogin, requireSpaceLeave } from './shell/auth-gate';
 import { orUnreachable } from './shell/workbench-unreachable';
+import { SPACE_PAGES } from './space-pages';
 
 /**
  * 回到工作台的第一个页面：站点根与兜底共用。工作台的概览（ADMIN-US-247）交付之前是第一个实体页，保留查询与片段
@@ -60,7 +61,9 @@ export const routes: Routes = [
           entityRoutes(orUnreachable),
           ...deliveredSpaceRoutes
             .filter(route => route.section !== 'entities')
-            .map(route => ({ path: route.path, children: [] }))
+            .map(route => ({ path: route.path, children: [] })),
+          // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）：站点根下的 /<段名>，渲染在工作台库的出口里
+          ...SPACE_PAGES.map(page => ({ path: page.segment, loadComponent: orUnreachable(page.load) }))
         ]
       },
       // 本机数据（未同步）子树（ADMIN-US-237 步骤二）：入口在账号菜单，页面顶部常驻横幅；库是外壳根上的本机数据库，

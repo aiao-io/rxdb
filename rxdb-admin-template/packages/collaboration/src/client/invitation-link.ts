@@ -60,3 +60,26 @@ export function parseInvitationLink(link: string): InvitationTicket {
 export function carriesInvitation(link: string): boolean {
   return !!joinValue(link);
 }
+
+/**
+ * 令牌的 SHA-256 摘要（十六进制小写）：邀请预览只带它，明文令牌只进加入与拒绝两条命令的请求体。摘要不能用来加入——
+ * 加入要明文，由命令入口再求一次摘要。写法与服务端 `server/encoding.ts` 的 `sha256Hex()` 相同（两边的结果逐字相同，单测核对）。
+ *
+ * @param token - 明文令牌
+ * @returns 64 位十六进制小写摘要
+ */
+export async function tokenDigest(token: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)));
+  return [...digest].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * 邀请链接的地址片段（`#join=…`）；不是邀请链接时为 null。粘贴框打开卡片时把它写到当前地址上，
+ * 之后换账号登录、刷新都回到同一张卡片。
+ *
+ * @param link - 邀请链接
+ * @returns 带 `#` 的片段
+ */
+export function invitationFragment(link: string): string | null {
+  return joinValue(link) === null ? null : new URL(link).hash;
+}

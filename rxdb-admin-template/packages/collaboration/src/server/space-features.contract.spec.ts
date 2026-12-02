@@ -1,0 +1,406 @@
+import { describe, expect, it } from 'vitest';
+import { taskCommit } from '../commit.testing.js';
+import { CollaborationError, type Command, type Identity, type Permission } from '../model.js';
+import { rolePresets } from '../roles.js';
+import { assetSchema, diffAssets } from '../schema.testing.js';
+import { satisfiesSpaceRequirement, spaceFeatures, spaceFeatureState, type SpaceFeature } from '../space-features.js';
+import { reviewRevision } from './governance.js';
+import { MemoryWorkspace } from './memory.testing.js';
+
+/**
+ * 功能权限表与引擎授权的契约矩阵（ADMIN-US-242 AC#7，契约 C08「入口所需的权限与命令相同，不得更宽」）：对含查看权的全部 32 种
+ * 权限组合，逐功能、逐命令比对「判定纯函数判为可用」与「命令不以 forbidden 拒绝」。做法同 ADMIN-US-224 AC#7 的
+ * `caller-grants.integration.spec.ts`，在内存引擎上跑完整的命令流程（加载、规划、预读、执行）。
+ *
+ * 对象级条件用夹具满足（{@link SpaceFeature.objects}）：受测成员（`actor`）先以管理员预设建好自己的分支、变更请求与讨论，再由管理员把他
+ * 调成受测的权限组合；需要别人作者身份的命令（审核、合并、撤销阻塞意见）针对作者（`author`）的变更请求，阻塞意见来自审核者（`critic`）。
+ * 新增服务端命令的故事同时在 {@link probes} 里加探针：表里的命令没有探针时，「登记完整」那条用例失败并指出是哪一行的哪条命令。
+ */
+
+let serial = 0;
+const env = () => ({ now: 1000, id: () => `generated-${++serial}` });
+const person = (id: string): Identity => ({ id, email: `${id}@example.test`, verified: true });
+const admin = person('admin');
+const actor = person('actor');
+const author = person('author');
+const critic = person('critic');
+const target = person('target');
+const fresh = (prefix: string) => `${prefix}-${++serial}`;
+
+/** 受测成员的一组权限：查看权加其余五项的一个子集。 */
+const others: readonly Permission[] = ['edit', 'comment', 'review', 'merge', 'manage'];
+const combinations: readonly Permission[][] = Array.from({ length: 2 ** others.length }, (_, mask) => [
+  'read',
+  ...others.filter((_, bit) => mask & (1 << bit))
+]);
+
+/** 一个探针的夹具世界：内存工作区与受测成员的固定对象（分支、变更请求、讨论、待接受的邀请）。 */
+interface World {
+  readonly space: MemoryWorkspace;
+  readonly act: (who: Identity, command: Record<string, unknown>) => Promise<Record<string, unknown>>;
+}
+
+const state = (world: World) => world.space.state;
+/** 一个新增分类的版本（平台交换记录）：建在 `parent` 上，作者是 `by`。 */
+const version = (parent: string, by: Identity) => {
+  const id = fresh('category');
+  return taskCommit({
+    id: fresh('commit'),
+    parent,
+    authorId: by.id,
+    message: id,
+    changes: diffAssets({}, { [id]: { entity: 'AssetCategory', fields: { name: id } } })
+  });
+};
+/** 建一条已推送一个版本的分支。 */
+async function pushedBranch(world: World, who: Identity, id: string) {
+  const head = state(world).head;
+  await world.act(who, { type: 'task', id, name: id, expectedHead: head });
+  await world.act(who, {
+    type: 'upload',
+    register: null,
+    taskId: id,
+    expectedHead: head,
+    commits: [version(head, who)]
+  });
+}
+/** 建一条待审核、带当前合并预览的变更请求。 */
+async function submitted(world: World, who: Identity, id: string) {
+  await pushedBranch(world, who, `${id}-branch`);
+  await world.act(who, { type: 'pr', id, taskId: `${id}-branch`, title: id, description: '', target: 'shared' });
+  await world.act(who, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
+  await world.act(who, { type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] });
+}
+/** 邀请并接受：被邀请人以某个角色预设成为有效成员。 */
+async function join(world: World, who: Identity, role: keyof typeof rolePresets) {
+  await world.act(admin, {
+    type: 'invite',
+    id: `invite-${who.id}`,
+    email: who.email,
+    permissions: rolePresets[role],
+    tokenHash: who.id,
+    expiresAt: 5000,
+    expectedVersion: 0
+  });
+  await world.act(who, { type: 'accept_invite', id: `invite-${who.id}`, tokenHash: who.id });
+}
+
+/**
+ * 夹具世界：受测成员先是管理员预设，建好自己的分支（`actor-branch` 带待审核的变更请求 `actor-pr`、`actor-spare` 已推送但没有
+ * 变更请求）与讨论（在作者的变更请求上）；作者有两条待审核的变更请求（`author-pr` 带审核者的退回修改，`merge-pr` 已被审核者批准、
+ * 可以合并）；另有一名只读成员（调整成员的对象）与一条待接受的邀请。最后管理员把受测成员调成 `granted`。
+ */
+async function world(granted: readonly Permission[]): Promise<World> {
+  const space = MemoryWorkspace.create(
+    { teamId: 'team', appId: 'assets', name: 'Team', bootstrapKey: 'seed', admin, schema: assetSchema },
+    env()
+  );
+  const value: World = {
+    space,
+    act: (who, command) => space.run(who, { ...command, operationId: fresh('op') } as Command, env())
+  };
+  await join(value, actor, 'admin');
+  await join(value, author, 'merger');
+  await join(value, critic, 'reviewer');
+  await join(value, target, 'viewer');
+  await value.act(admin, {
+    type: 'invite',
+    id: 'pending-invite',
+    email: 'pending@example.test',
+    permissions: rolePresets.viewer,
+    tokenHash: 'pending',
+    expiresAt: 5000,
+    expectedVersion: 0
+  });
+  await pushedBranch(value, actor, 'actor-branch');
+  await value.act(actor, {
+    type: 'pr',
+    id: 'actor-pr',
+    taskId: 'actor-branch',
+    title: 'actor',
+    description: '',
+    target: 'shared'
+  });
+  await value.act(actor, { type: 'pr_state', prId: 'actor-pr', status: 'review', expectedRevision: 0 });
+  await pushedBranch(value, actor, 'actor-spare');
+  await submitted(value, author, 'author-pr');
+  await submitted(value, author, 'merge-pr');
+  const reviewOf = (prId: string, decision: 'approve' | 'request_changes') => ({
+    type: 'review',
+    prId,
+    candidateId: state(value).prs[prId].candidateId,
+    expectedSource: state(value).tasks[state(value).prs[prId].taskId].head,
+    stageId: 'review',
+    decision,
+    reason: decision === 'approve' ? '' : 'probe',
+    expectedRevision: 0
+  });
+  await value.act(critic, reviewOf('merge-pr', 'approve'));
+  await value.act(critic, reviewOf('author-pr', 'request_changes'));
+  await value.act(actor, {
+    type: 'thread',
+    id: 'actor-thread',
+    prId: 'author-pr',
+    candidateId: null,
+    recordId: null,
+    field: null,
+    body: 'probe',
+    required: false,
+    mentions: []
+  });
+  await value.act(admin, {
+    type: 'member',
+    userId: actor.id,
+    permissions: [...granted],
+    active: true,
+    expectedGeneration: state(value).members[actor.id].generation
+  });
+  return value;
+}
+
+/** 一条命令的探针：按此刻的夹具世界构造受测成员要发的命令。 */
+type Probe = (world: World) => Record<string, unknown>;
+const thread =
+  (required: boolean): Probe =>
+  () => ({
+    type: 'thread',
+    id: fresh('thread'),
+    prId: 'author-pr',
+    candidateId: null,
+    recordId: null,
+    field: null,
+    body: 'probe',
+    required,
+    mentions: []
+  });
+const upload: Probe = world => {
+  const head = state(world).tasks['actor-branch'].head;
+  return {
+    type: 'upload',
+    register: null,
+    taskId: 'actor-branch',
+    expectedHead: head,
+    commits: [version(head, actor)]
+  };
+};
+const branch: Probe = world => ({ type: 'task', id: fresh('branch'), name: 'probe', expectedHead: state(world).head });
+const invite: Probe = () => ({
+  type: 'invite',
+  id: fresh('invite'),
+  email: `${fresh('someone')}@example.test`,
+  permissions: rolePresets.viewer,
+  tokenHash: 'probe',
+  expiresAt: 5000,
+  expectedVersion: 0
+});
+
+/**
+ * 每个功能的每条命令的探针（满足对象级条件）。键是「功能键 › 命令」：同一条命令在不同的行里对象级条件可能不同（评论与标为必须处理
+ * 都是 `thread`）。
+ */
+const probes: Readonly<Record<string, Probe>> = {
+  'browse-changes › subscribe': () => ({ type: 'subscribe', prId: 'author-pr', subscribed: true }),
+  'write › upload': upload,
+  'import-local › upload': upload,
+  'create-branch › task': branch,
+  'push › task': branch,
+  'push › upload': upload,
+  'create-change-request › pr': () => ({
+    type: 'pr',
+    id: fresh('pr'),
+    taskId: 'actor-spare',
+    title: 'probe',
+    description: '',
+    target: 'shared'
+  }),
+  'manage-change-request › candidate': world => ({
+    type: 'candidate',
+    prId: 'actor-pr',
+    expectedRevision: state(world).prs['actor-pr'].revision,
+    resolutions: []
+  }),
+  'manage-change-request › pr_state': world => ({
+    type: 'pr_state',
+    prId: 'actor-pr',
+    status: 'draft',
+    expectedRevision: state(world).prs['actor-pr'].revision
+  }),
+  'restore-version › task': branch,
+  'comment › thread': thread(false),
+  'comment › reply': () => ({ type: 'reply', threadId: 'actor-thread', body: 'probe', mentions: [] }),
+  'comment › edit_comment': world => {
+    const comment = state(world).threads['actor-thread'].comments[0];
+    return {
+      type: 'edit_comment',
+      threadId: 'actor-thread',
+      commentId: comment.id,
+      body: fresh('edited'),
+      deleted: false,
+      expectedRevision: comment.revision
+    };
+  },
+  'mark-required › thread': thread(true),
+  'resolve-thread › resolve_thread': world => ({
+    type: 'resolve_thread',
+    threadId: 'actor-thread',
+    resolved: !state(world).threads['actor-thread'].resolved,
+    expectedRevision: state(world).threads['actor-thread'].revision
+  }),
+  'review › review': world => {
+    const pr = state(world).prs['author-pr'];
+    return {
+      type: 'review',
+      prId: pr.id,
+      candidateId: pr.candidateId,
+      expectedSource: state(world).tasks[pr.taskId].head,
+      stageId: 'review',
+      decision: 'approve',
+      reason: '',
+      expectedRevision: reviewRevision(state(world), pr.id, actor.id)
+    };
+  },
+  'dismiss-blocker › dismiss': world => ({
+    type: 'dismiss',
+    prId: 'author-pr',
+    reviewerId: critic.id,
+    reason: 'probe',
+    expectedRevision: reviewRevision(state(world), 'author-pr', critic.id)
+  }),
+  'merge › merge': world => {
+    const pr = state(world).prs['merge-pr'];
+    const candidate = state(world).candidates[pr.candidateId!];
+    return {
+      type: 'merge',
+      prId: pr.id,
+      candidateId: candidate.id,
+      expectedSource: candidate.source,
+      expectedTarget: candidate.target
+    };
+  },
+  'members › member': world => ({
+    type: 'member',
+    userId: target.id,
+    permissions: ['read'],
+    active: true,
+    expectedGeneration: state(world).members[target.id].generation
+  }),
+  'invite › invite': invite,
+  'invitations › invite': invite,
+  'invitations › revoke_invite': world => ({
+    type: 'revoke_invite',
+    id: 'pending-invite',
+    expectedVersion: state(world).invitations['pending-invite'].version
+  }),
+  'protection › policy': world => ({
+    type: 'policy',
+    stages: structuredClone(state(world).policy.stages),
+    expectedVersion: state(world).policy.version
+  })
+};
+
+/** 读取投影的探针：受测成员读到行即放行（邀请投影只对持有 manage 的成员返回行）。 */
+const readProbes: Readonly<Record<string, (world: World) => Promise<boolean>>> = {
+  admin_invitations: async world => (await world.space.summary(actor)).invitations.length > 0
+};
+
+/**
+ * 探针的顺序：会让后续夹具过期的命令放在最后——合并改变主干头（其余变更请求的合并预览随之过期），改主干保护换了策略修订号
+ * （全部合并预览随之过期）。
+ */
+const order = (key: string) => ['merge › merge', 'protection › policy'].indexOf(key) + 1;
+
+/**
+ * 表里每一行的每条命令与读取投影都要有探针（登记完整）。
+ *
+ * @param features - 功能权限表
+ * @returns 缺少探针的位置，形如「功能键 › 命令」
+ */
+function unprobed(features: readonly SpaceFeature[]): string[] {
+  return features.flatMap(feature => [
+    ...feature.commands.filter(command => !probes[`${feature.key} › ${command}`]).map(c => `${feature.key} › ${c}`),
+    ...feature.reads.filter(read => !readProbes[read]).map(read => `${feature.key} › ${read}`)
+  ]);
+}
+
+/** 一条命令由受测成员发出时是否被以 forbidden 拒绝（其余错误都不算授权拒绝）。 */
+async function allowed(world: World, probe: Probe): Promise<boolean> {
+  try {
+    await world.act(actor, probe(world));
+    return true;
+  } catch (error) {
+    if (error instanceof CollaborationError && error.code === 'forbidden') return false;
+    return true;
+  }
+}
+
+/** 界面对一行的判定：真实的表走判定纯函数，负例夹具（改过的行）直接按它的所需权限算。 */
+type Judge = (feature: SpaceFeature, granted: readonly Permission[]) => boolean;
+const judgedByTable: Judge = (feature, granted) =>
+  spaceFeatureState(feature.key, { status: 'known', permissions: granted }).state === 'available';
+
+/**
+ * 矩阵：每种权限组合建一个夹具世界，逐行逐命令（合并放在最后）比对界面判定与服务端，读取投影同样比对。
+ *
+ * @param features - 功能权限表（或负例夹具）
+ * @param granted - 要比对的权限组合
+ * @param judge - 界面对一行的判定
+ * @returns 不一致之处，形如「[权限组合] 功能键 › 命令: 界面 …，服务端 …」
+ */
+async function matrix(
+  features: readonly SpaceFeature[],
+  granted: readonly (readonly Permission[])[],
+  judge: Judge
+): Promise<string[]> {
+  const pairs = features
+    .flatMap(feature => feature.commands.map(command => ({ feature, command })))
+    .sort((a, b) => order(`${a.feature.key} › ${a.command}`) - order(`${b.feature.key} › ${b.command}`));
+  const mismatches: string[] = [];
+  for (const held of granted) {
+    const probeWorld = await world(held);
+    const report = (feature: SpaceFeature, what: string, server: boolean) => {
+      const ui = judge(feature, held);
+      if (ui !== server) mismatches.push(`[${held.join(',')}] ${feature.key} › ${what}: 界面 ${ui}，服务端 ${server}`);
+    };
+    for (const { feature, command } of pairs)
+      report(feature, command, await allowed(probeWorld, probes[`${feature.key} › ${command}`]));
+    for (const feature of features)
+      for (const read of feature.reads) report(feature, read, await readProbes[read](probeWorld));
+  }
+  return mismatches;
+}
+
+describe('功能权限表与引擎授权逐项一致（ADMIN-US-242 AC#7）', () => {
+  it('表里每一行的每条命令与读取投影都有探针；新加的命令没有探针时指出是哪一行', () => {
+    expect(unprobed(spaceFeatures)).toEqual([]);
+    const row: SpaceFeature = { ...spaceFeatures[0], key: 'browse', commands: ['schema'], reads: ['admin_audit'] };
+    expect(unprobed([row])).toEqual(['browse › schema', 'browse › admin_audit']);
+  });
+
+  it('含查看权的 32 种权限组合：每个功能的每条命令「判为可用」当且仅当服务端放行，邀请投影只对持有 manage 的成员返回行', async () => {
+    expect(combinations).toHaveLength(32);
+    expect(await matrix(spaceFeatures, combinations, judgedByTable)).toEqual([]);
+  }, 120_000);
+
+  it('夹具满足对象级条件：六项俱全时每个探针都执行成功，没有因状态或参数被拒（矩阵里的「放行」不是别的错误冒充的）', async () => {
+    const probeWorld = await world(rolePresets.admin);
+    const failures: string[] = [];
+    const keys = Object.keys(probes).sort((a, b) => order(a) - order(b));
+    for (const key of keys)
+      await probeWorld.act(actor, probes[key](probeWorld)).catch((error: unknown) => {
+        failures.push(
+          `${key}: ${error instanceof CollaborationError ? `${error.code} ${error.message}` : String(error)}`
+        );
+      });
+    expect(failures).toEqual([]);
+  });
+
+  it('负例：入口比命令宽（把合并到主干放宽成只要评论权）时矩阵指出那一项与权限组合', async () => {
+    const widened = spaceFeatures.map(feature =>
+      feature.key === 'merge' ? { ...feature, requires: [['read', 'comment']] as Permission[][] } : feature
+    );
+    const merge = widened.filter(feature => feature.key === 'merge');
+    expect(
+      await matrix(merge, [['read', 'comment']], (feature, held) => satisfiesSpaceRequirement(feature.requires, held))
+    ).toEqual(['[read,comment] merge › merge: 界面 true，服务端 false']);
+  });
+});

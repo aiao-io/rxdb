@@ -19,18 +19,23 @@ const mocks = vi.hoisted(() => ({
   createTeamDatabase: vi.fn<TeamDatabaseFactory>()
 }));
 
-vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
-  ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
-  mountCollaboration: mocks.mount,
-  readAnonymousRecords: mocks.readAnonymousRecords,
-  // 同步工作台内核的替身：还没进空间，没有空间库
-  defaultSyncWorkbench: () => ({
-    spaceDatabase: undefined,
-    branchOpen: false,
-    access: { can: () => false },
-    subscribe: () => () => undefined
-  })
-}));
+vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
+  const original = await importOriginal<typeof import('@rxdb-admin-template/collaboration')>();
+  // 授权快照的替身与内核同形（ADMIN-US-242：写数据与路由的门都查功能权限表）；还没进工作台，授权未知
+  const access = original.spaceAccessOf(null, { status: 'unknown', permissions: [] });
+  return {
+    ...original,
+    mountCollaboration: mocks.mount,
+    readAnonymousRecords: mocks.readAnonymousRecords,
+    // 同步工作台内核的替身：还没进空间，没有空间库
+    defaultSyncWorkbench: () => ({
+      spaceDatabase: undefined,
+      branchOpen: false,
+      access,
+      subscribe: () => () => undefined
+    })
+  };
+});
 vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => mocks.database }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
@@ -122,9 +127,10 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(mocks.mount).toHaveBeenCalledTimes(1);
     const { host } = lastMount();
     expect(host.tagName).toBe('DIV');
-    expect(host).toBe(
-      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="space-page"]')?.firstElementChild
-    );
+    // 宿主在路由的门里（ADMIN-US-242）：门包住协作界面与实体页出口
+    const root = fixture.nativeElement as HTMLElement;
+    expect(host.parentElement?.parentElement).toBe(root.querySelector('[data-testid="space-access-gate"]'));
+    expect(root.querySelector('[data-testid="space-page"]')?.contains(host)).toBe(true);
     expect(host.isConnected).toBe(true);
   });
 
@@ -215,9 +221,12 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     const alive = await renderPage();
 
     expect(mocks.mount).toHaveBeenCalledTimes(1);
-    expect(lastMount().host).toBe(
-      (alive.nativeElement as HTMLElement).querySelector('[data-testid="space-page"]')?.firstElementChild
-    );
+    // 宿主在路由的门里（ADMIN-US-242）
+    expect(
+      (alive.nativeElement as HTMLElement)
+        .querySelector('[data-testid="space-access-gate"]')
+        ?.contains(lastMount().host)
+    ).toBe(true);
     expect(mocks.dispose).not.toHaveBeenCalled();
   });
 

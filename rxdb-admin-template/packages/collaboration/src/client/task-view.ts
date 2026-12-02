@@ -4,10 +4,7 @@ import { icon } from './icons.js';
 import { tx } from './translate.js';
 
 /** 任务视图用到的控制器部分。 */
-export type TaskViewController = Pick<
-  CollaborationController,
-  'task' | 'online' | 'unsavedInput' | 'discardDraft' | 'fork'
->;
+export type TaskViewController = Pick<CollaborationController, 'task' | 'online' | 'unsavedInput' | 'fork'>;
 
 /** 任务视图里与 PR 相关的入口，由挂载方提供；不传则不显示。 */
 export interface TaskPrActions {
@@ -19,17 +16,32 @@ export interface TaskPrActions {
   showPr?: (id: string) => void;
 }
 
+/** 操作条的可选入口。 */
+export interface TaskViewOptions {
+  /**
+   * 给出「另存为新分支…」：只在这条分支已合并、还留着未推送修改时（ADMIN-US-249 AC#17，归 ADMIN-US-235 改写）。分叉时的另存
+   * 由「我的修改」页需要处理里的分叉条目接替（ADMIN-US-232 AC#2 接替 ADMIN-US-238 AC#7 里的这个入口），同一件事只有一个处置入口。
+   */
+  readonly fork?: boolean;
+}
+
 /**
  * 当前分支的操作条（ADMIN-US-249 起位置与状态在顶栏分支芯片与上下文条里，这里不再写分支名与状态行）：创建或查看变更请求、
- * 另存为新分支与放弃修改，以及「有未保存的输入」与历史恢复的说明。推送与拉取在顶栏同步组里（ADMIN-US-229）。记录的新增、修改与删除在
+ * 已合并分支的另存为新分支，以及「有未保存的输入」与历史恢复的说明。推送与拉取在顶栏同步组里（ADMIN-US-229）；「放弃修改」迁到「我的修改」页
+ * （ADMIN-US-231 AC#8 接替 ADMIN-US-238 AC#7 里的这个入口）。记录的新增、修改与删除在
  * 应用渲染的实体页里，每次保存都进入分支工作树；表单里还没点保存的输入不在工作树里，编辑界面报告有这样的输入时（ADMIN-US-205 AC#5）
  * 另起一行标出，这时推送与切换都会被拦下。
  */
-export function taskView(controller: TaskViewController, perform: Perform, pr: TaskPrActions = {}): HTMLElement {
+export function taskView(
+  controller: TaskViewController,
+  perform: Perform,
+  pr: TaskPrActions = {},
+  options: TaskViewOptions = {}
+): HTMLElement {
   const task = controller.task!;
   const view = element('section', '', 'space-y-2');
   view.dataset['testid'] = 'branch-actions';
-  view.append(actions(controller, perform, pr));
+  view.append(actions(controller, perform, pr, options));
   if (controller.unsavedInput) view.append(unsavedLine());
   if (task.restoring) view.append(alert('修改来自历史版本的恢复，推送后形成新的版本', 'info'));
   return view;
@@ -49,21 +61,25 @@ function unsavedLine(): HTMLElement {
   return box;
 }
 
-function actions(controller: TaskViewController, perform: Perform, pr: TaskPrActions): HTMLElement {
-  const task = controller.task!;
+function actions(
+  controller: TaskViewController,
+  perform: Perform,
+  pr: TaskPrActions,
+  options: TaskViewOptions
+): HTMLElement {
   const bar = element('div', '', 'flex flex-wrap items-center gap-2');
   if (pr.openPr && pr.showPr) {
     const target = pr.openPr.id;
     bar.append(button('查看变更请求', () => pr.showPr!(target), false, { icon: 'git-pull-request' }));
-  } else if (pr.createPr) bar.append(button('创建变更请求…', pr.createPr, false, { icon: 'git-pull-request' }));
-  bar.append(
-    button('另存为新分支…', () => openFork(controller, perform), !controller.online, {
-      tone: 'ghost',
-      icon: 'git-fork'
-    })
-  );
-  if (task.saved || task.restoring)
-    bar.append(button('放弃修改', () => confirmDiscard(controller, perform), false, { tone: 'ghost', icon: 'undo-2' }));
+  } else if (pr.createPr)
+    bar.append(button('创建变更请求…', pr.createPr, false, { icon: 'git-pull-request', testid: 'branch-create-pr' }));
+  if (options.fork)
+    bar.append(
+      button('另存为新分支…', () => openFork(controller, perform), !controller.online, {
+        tone: 'ghost',
+        icon: 'git-fork'
+      })
+    );
   return bar;
 }
 
@@ -88,29 +104,6 @@ function openFork(controller: TaskViewController, perform: Perform): void {
         },
         !controller.online,
         { tone: 'primary', icon: 'git-fork' }
-      )
-    )
-  );
-  dialog.showModal();
-}
-
-/** 放弃草稿前确认：已保存未提交的改动会全部撤回，列表与表单回到任务头；已形成的提交不受影响。 */
-function confirmDiscard(controller: TaskViewController, perform: Perform): void {
-  const { dialog, box, close } = modal('放弃修改', {
-    icon: 'undo-2',
-    description: '还没存成版本的修改会全部撤回，列表与表单回到这条分支上次存成的版本；已存成的版本不受影响。'
-  });
-  box.append(
-    modalActions(
-      button('取消', close, false, { tone: 'ghost' }),
-      button(
-        '确认放弃',
-        () => {
-          close();
-          return perform(() => controller.discardDraft());
-        },
-        false,
-        { tone: 'danger', icon: 'undo-2' }
       )
     )
   );

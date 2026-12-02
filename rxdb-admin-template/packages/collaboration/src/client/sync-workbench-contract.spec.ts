@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { spaceFeatures, spaceFeatureState } from '../space-features.js';
 import {
   assertSpaceAccessBinding,
   assertSyncWorkbenchBinding,
@@ -7,6 +8,7 @@ import {
 } from './sync-workbench-contract.testing.js';
 import {
   resetSyncWorkbenches,
+  spaceAccessCommandKeys,
   spaceAccessKeys,
   syncWorkbenchCommandKeys,
   syncWorkbenchKeys
@@ -66,18 +68,36 @@ describe('三端绑定的契约断言（ADMIN-US-227 AC#5）', () => {
     ).toThrow('状态键 round 不是该端的响应式容器');
   });
 
-  it('useSpaceAccess 的键是 space、status、permissions、role、can', () => {
-    expect(spaceAccessKeys).toEqual(['space', 'status', 'permissions', 'role', 'can']);
+  it('useSpaceAccess 的键是 space、status、permissions、role、can、feature（ADMIN-US-242：按功能判定的键是命令键）', () => {
+    expect(spaceAccessKeys).toEqual(['space', 'status', 'permissions', 'role', 'can', 'feature']);
+    expect(spaceAccessCommandKeys).toEqual(['can', 'feature']);
     const access = {
       space: { value: null },
       status: { value: 'unknown' },
       permissions: { value: [] },
       role: { value: null },
-      can: () => false
+      can: () => false,
+      feature: () => ({ state: 'hidden', reason: 'grants-unknown' })
     };
     expect(() =>
       assertSpaceAccessBinding({ where: 'x', binding: useSyncWorkbench, result: access }, isBox)
     ).not.toThrow();
+    const missing: Partial<typeof access> = { ...access };
+    delete missing.feature;
+    expect(() =>
+      assertSpaceAccessBinding({ where: 'vue › useSpaceAccess', binding: useSyncWorkbench, result: missing }, isBox)
+    ).toThrow('vue › useSpaceAccess: 缺少键 feature');
+  });
+
+  it('六个授权快照夹具下按功能判定的键与功能权限表逐项相同（ADMIN-US-242）', () => {
+    for (const fixture of spaceAccessFixtures) {
+      const workbench = installSpaceAccessFixture(fixture.permissions);
+      for (const feature of spaceFeatures)
+        expect(workbench.access.feature(feature.key), `${fixture.role} › ${feature.key}`).toEqual(
+          spaceFeatureState(feature.key, { status: 'known', permissions: fixture.permissions })
+        );
+      resetSyncWorkbenches();
+    }
   });
 
   it('六个授权快照夹具读到的角色依次为管理员、合并者、编辑者、审核者、只读成员、自定义', () => {

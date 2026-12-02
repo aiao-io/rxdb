@@ -14,16 +14,17 @@ import {
   rows,
   scope,
   state,
+  syncAction,
   syncGroup
 } from '../support/index.js';
 
 /**
  * 顶栏显式推送（ADMIN-US-229）的三端用例：确认条、确认后存成一个版本并上传、推送期间的保存不混进这一次、
- * 结果未确认时再推一次送出同一个版本、只用键盘完成。三端跑同一份（AC#9），文案与 testid 相同。
+ * 结果未确认时在需要处理的条目上重试（ADMIN-US-232）、只用键盘完成。三端跑同一份（AC#9），文案与 testid 相同。
  */
 
 const sheet = (page: Page) => page.getByTestId('push-confirm');
-const pushButton = (page: Page) => syncGroup(page).getByTestId('sync-push');
+const pushButton = (page: Page) => syncAction(page);
 const badge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
 const round = async (page: Page) => Number(await syncGroup(page).getAttribute('data-sync-round'));
 
@@ -97,7 +98,7 @@ test('确认条按实体分组列出每条记录与字段的改前改后，取�
   await pushButton(page).click();
   await expect(sheet(page)).toBeVisible();
   await expect(sheet(page)).toContainText('推送到分支「调整报价」');
-  await expect(sheet(page)).toContainText('推送后本空间有查看权的成员都能看到这个版本；主干不变');
+  await expect(sheet(page)).toContainText('推送后工作台有查看权的成员都能看到这个版本；主干不变');
   const listed = sheet(page).getByTestId('push-confirm-row');
   await expect(listed).toHaveCount(3);
   expect(
@@ -158,8 +159,9 @@ test('推送已确认、上传未完成时再保存 1 条：这次只推确认�
   const start = await round(page);
   await pushButton(page).click();
   await sheet(page).getByTestId('push-confirm-submit').click();
-  // 进行中：拉取停用
-  await expect(syncGroup(page).getByTestId('sync-pull')).toHaveAttribute('aria-disabled', 'true');
+  // 进行中：同步按钮带 aria-busy 并停用
+  await expect(syncAction(page)).toHaveAttribute('aria-busy', 'true');
+  await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
   await createRecord(page, '资产分类', { 分类名: '推送期间新存的' });
   release();
   await expect(syncGroup(page)).toHaveAttribute('data-sync-round', String(start + 1));
@@ -175,7 +177,7 @@ test('推送已确认、上传未完成时再保存 1 条：这次只推确认�
   expect(after.versions.length - before.versions.length).toBe(2);
 });
 
-test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认；再推一次送出同一个版本，云端只多 1 个版本（ADMIN-US-229 AC#6）', async ({
+test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认；再推送按「结果不确定」拦下，在需要处理的条目上点「重试」按原幂等键确认，云端只多 1 个版本（ADMIN-US-229 AC#6，ADMIN-US-232 改为在条目上重试）', async ({
   page
 }) => {
   const sent = uploads(page);
@@ -195,19 +197,26 @@ test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认
   const failed = await pushRound(page);
   await expect(failed).toHaveAttribute('data-kind', 'failure');
   await expect(failed).toContainText('推送结果未确认');
-  await expect(failed).toContainText('修改都在此设备，可以再推送一次');
+  await expect(failed).toContainText('在「我的修改」页的需要处理里确认结果或重试');
   await expect(badge(page)).toHaveText('1');
   await page.unroute('**/collaboration-api/workspaces/*/*/commands');
   const first = sent.at(-1)!;
+  // 刷新之后结果不确定的记录仍在：推送按「结果不确定」停用，入口在需要处理里
   await page.reload();
   await enterWorkbench(page);
   await openBranch(page, '回应丢失');
   await expect(badge(page)).toHaveText('1');
-  await pushBranch(page);
-  // 刷新之后的再一次推送：同一个幂等键、同一个版本（或回执已在，直接确认）
-  const retried = sent.at(-1)!;
-  expect(retried.commits).toEqual(first.commits);
-  expect(retried.operationId).toBe(first.operationId);
+  await expect(pushButton(page)).toHaveAttribute('aria-disabled', 'true');
+  await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveAttribute('data-code', 'pending-request');
+  await syncGroup(page).getByTestId('sync-attention-link').click();
+  const item = page.locator('[data-testid="attention-item"][data-kind="uncertain"]');
+  await item.locator('[data-testid="attention-action"][data-action="retry"]').click();
+  await expect(item).toHaveCount(0);
+  await expect(badge(page)).toHaveCount(0);
+  // 重试沿用同一个幂等键与同一个版本（回执已在时直接确认，不再发送）
+  expect(new Set(sent.filter(item => item.commits.join() === first.commits.join()).map(item => item.operationId))).toEqual(
+    new Set([first.operationId])
+  );
   const after = await branchVersions(page, fixture, space, taskId);
   expect(after.versions.length - before.versions.length).toBe(1);
   expect(after.head).toBe(first.commits.at(-1));

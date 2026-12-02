@@ -40,6 +40,12 @@ const oneOf =
   (...values: unknown[]): Rule =>
   value =>
     values.includes(value);
+/**
+ * 权限集合：六项权限里的互不相同的若干项。同一项写两遍不是另一个集合——`member` 与 `invite` 共用这条规则，
+ * 存进成员行与邀请行、写进审计的权限集合因此都没有重复项（ADMIN-US-241）。
+ */
+const permissionSet: Rule = value =>
+  list(oneOf(...permissions), 6)(value) && new Set(value as unknown[]).size === (value as unknown[]).length;
 const object =
   (rules: Record<string, Rule>): Rule =>
   value => {
@@ -76,14 +82,15 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   invite: {
     id,
     email: label,
-    permissions: list(oneOf(...permissions), 6),
+    permissions: permissionSet,
     tokenHash: label,
     expiresAt: integer,
     expectedVersion: integer
   },
   revoke_invite: { id, expectedVersion: integer },
   accept_invite: { id, tokenHash: label },
-  member: { userId: id, permissions: list(oneOf(...permissions), 6), active: boolean, expectedGeneration: integer },
+  decline_invite: { id, tokenHash: label },
+  member: { userId: id, permissions: permissionSet, active: boolean, expectedGeneration: integer },
   policy: { stages: list(stage, 20), expectedVersion: integer },
   // 新的数据模式清单按格式严格解析（不合法即 invalid）；版本是否递增、共享记录能否通过由引擎裁决
   schema: {

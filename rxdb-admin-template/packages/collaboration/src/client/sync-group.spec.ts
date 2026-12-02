@@ -25,6 +25,7 @@ const reasonState: SyncReasonState = {
   schema: 'ok',
   running: null,
   pendingRequest: false,
+  diverged: false,
   branchClosed: null,
   pushable: 3
 };
@@ -51,11 +52,12 @@ function source(initial: Partial<SyncReasonState> = {}) {
         running: reasons.running,
         round: 0,
         pushable: reasons.pushable,
+        pushableByEntity: {},
         pullable,
         checkedAt: null,
         lastResult: null,
         attention: [],
-        action: syncActionOf(pullable, reasons.pushable),
+        action: syncActionOf(pullable, reasons.pushable, reasons.diverged),
         pushDisabledReason: syncDisabledReason('push', reasons),
         pullDisabledReason: syncDisabledReason('pull', reasons),
         push,
@@ -108,17 +110,16 @@ function mount(initial: Partial<SyncReasonState> = {}, options: { mobile?: boole
 }
 
 describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
-  it('组内自左向右是状态标识、同步按钮与下拉开关；两个按钮、同步中心开关与折叠级别都不在了', () => {
+  it('组内是同步按钮与下拉开关（状态标识在底部状态栏）；两个按钮、同步中心开关与折叠级别都不在了', () => {
     const { q } = mount();
     const group = q('workbench-sync-group')!;
     expect(group.getAttribute('role')).toBe('group');
     expect(group.getAttribute('aria-label')).toBe('推送与拉取');
     const order = [...group.querySelectorAll<HTMLElement>('[data-testid]')].map(node => node.dataset['testid']);
-    expect(order).toEqual(['sync-status', 'sync-action', 'sync-pushable-count', 'sync-action-menu']);
-    for (const retired of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed'])
+    expect(order).toEqual(['sync-action', 'sync-pushable-count', 'sync-action-menu']);
+    for (const retired of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed', 'sync-status'])
       expect(q(retired)).toBeNull();
     expect(group.hasAttribute('data-collapse')).toBe(false);
-    expect(q('sync-status')!.textContent).toBe('在线');
   });
 
   it('先拉取：只有待拉取是「拉取 ↓2」；同时有时仍是拉取并一并显示 ↑3；只有未推送是「推送 ↑3」；都没有是「已是最新」（AC#11）', () => {
@@ -172,13 +173,11 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(reason.textContent).toContain('当前离线');
     button.click();
     expect(workbench.push).not.toHaveBeenCalled();
-    expect(q('sync-status')!.textContent).toBe('离线');
   });
 
-  it('进行中：状态标识写「同步中」；按钮带 aria-busy、停用并写明进行中的动作', () => {
+  it('进行中：按钮带 aria-busy、停用并写明进行中的动作', () => {
     const { q, workbench } = mount();
     workbench.fake.set({ running: 'push' });
-    expect(q('sync-status')!.textContent).toBe('同步中');
     const button = q('sync-action')!;
     expect(button.getAttribute('aria-busy')).toBe('true');
     expect(button.getAttribute('aria-disabled')).toBe('true');
@@ -351,6 +350,33 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(host.childElementCount).toBe(0);
     workbench.fake.set({ pushable: 6 });
     expect(host.childElementCount).toBe(0);
+  });
+});
+
+describe('分叉与结果不确定时指向需要处理（ADMIN-US-232）', () => {
+  it('当前分支分叉：按钮停在推送态并按 diverged 停用（有待拉取也不越过它），读出原因；旁边给出前往「我的修改」页需要处理的入口（AC#1、AC#10）', () => {
+    const navigate = vi.fn();
+    const { q, workbench } = mount({ diverged: true }, { navigate });
+    workbench.fake.set({}, { pullable: 2 });
+    const action = q('sync-action')!;
+    expect(action.dataset['action']).toBe('push');
+    expect(action.getAttribute('aria-disabled')).toBe('true');
+    expect(q('sync-action')!.title).toContain('此分支已分叉');
+    const link = q('sync-attention-link')!;
+    expect(link.dataset['code']).toBe('diverged');
+    link.click();
+    expect(navigate).toHaveBeenCalledWith('/my-changes');
+    action.click();
+    expect(workbench.push).not.toHaveBeenCalled();
+  });
+
+  it('结果不确定的推送同样给出入口；离线等别的原因与没有导航时不给', () => {
+    expect(mount({ pendingRequest: true }, { navigate: vi.fn() }).q('sync-attention-link')?.dataset['code']).toBe(
+      'pending-request'
+    );
+    expect(mount({ diverged: true, online: false }, { navigate: vi.fn() }).q('sync-attention-link')).toBeNull();
+    expect(mount({ diverged: true }).q('sync-attention-link')).toBeNull();
+    expect(mount({}, { navigate: vi.fn() }).q('sync-attention-link')).toBeNull();
   });
 });
 

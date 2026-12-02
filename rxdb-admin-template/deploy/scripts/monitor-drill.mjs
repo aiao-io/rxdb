@@ -5,13 +5,14 @@
  *    数据库与 Auth 都可用；响应里不含 `.env.local` 的任何密钥原值；
  * 2. 依赖不可用：停掉连接池（数据库不可达）→ 503、数据库 unavailable、Auth 仍 ok；恢复后回到 200。停掉 Auth → 503、Auth
  *    unavailable；恢复后回到 200（只操作本栈自己的容器）；
- * 3. 人为触发一次未处理错误：以迁移所有者在邀请表上临时装一个触发器，让插入时抛出带受邀邮箱、6 位数字与令牌形状字符串的异常；
- *    以真实会话发一条邀请命令 → 500 `internal`；错误经 HTTP 上报器进入收集器（`.state/monitor/errors.jsonl`），同时写函数日志
- *    （`ADMIN_ERROR <JSON>`）。断言收集器与日志里各有这次错误、发布 ID 与请求路径正确，且都不含 access token、验证码、受邀邮箱
- *    与任何密钥原值；最后删掉触发器。
+ * 3. 人为触发未处理错误：以迁移所有者在邀请表上临时装一个触发器，让写入时抛出带受邀邮箱、6 位数字与令牌形状字符串的异常；
+ *    以真实会话发一条邀请命令、再以受邀人的会话发一条拒绝邀请命令（请求体带明文邀请令牌，ADMIN-US-245 AC#17）→ 各是 500
+ *    `internal`；错误经 HTTP 上报器进入收集器（`.state/monitor/errors.jsonl`），同时写函数日志（`ADMIN_ERROR <JSON>`）。断言收集器
+ *    与日志里各有这两次错误、发布 ID 与请求路径正确，且都不含 access token、验证码、受邀邮箱、明文邀请令牌与它的摘要和任何密钥原值；
+ *    最后删掉触发器。
  * 结果写到 `.state/acceptance/monitor-<时刻>.json`。
  */
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pg from 'pg';
@@ -81,7 +82,33 @@ async function main() {
   const fakeOtp = String(100000 + Math.floor(Math.random() * 899999));
   // 异常里放一个令牌形状的假串（不把真实 access token 写进数据库日志）；真实令牌在请求头里，同样不得出现在任何报告中
   const fakeToken = `eyJhbGciOiJFUzI1NiJ9.${Buffer.from(JSON.stringify({ sub: randomUUID() })).toString('base64url')}.c2lnbmF0dXJl`;
-  const sensitive = { accessToken: token, fakeToken, invitee, otp: fakeOtp, ...secretValues };
+  // 拒绝邀请的未处理错误（ADMIN-US-245 AC#17）：受邀人的会话与一份真实的待接受邀请要在装触发器之前建好
+  const decliner = `decliner-${randomUUID().slice(0, 8)}@example.com`;
+  const declineToken = `${randomUUID()}${randomUUID()}`;
+  const declineId = `drill-decline-${randomUUID().slice(0, 8)}`;
+  const issued = await command(token, deployedWorkspace, {
+    type: 'invite',
+    id: declineId,
+    email: decliner,
+    permissions: ['read'],
+    tokenHash: declineToken,
+    expiresAt: Date.now() + 3600000,
+    expectedVersion: 0,
+    operationId: randomUUID()
+  });
+  if (issued.status !== 200) throw new Error(`演练的邀请没有建成：${issued.status} ${JSON.stringify(issued.body)}`);
+  const declinerSession = await signIn(secrets, decliner);
+  const sensitive = {
+    accessToken: token,
+    declinerAccessToken: declinerSession.token,
+    invitationToken: declineToken,
+    invitationDigest: createHash('sha256').update(declineToken).digest('hex'),
+    decliner,
+    fakeToken,
+    invitee,
+    otp: fakeOtp,
+    ...secretValues
+  };
   const [, collectorBefore] = await Promise.all([
     owner.query('SELECT 1'),
     (await request(`${local.collectorUrl}/events`)).json()
@@ -108,9 +135,17 @@ async function main() {
       operationId: randomUUID()
     });
     result.fault = { status: failed.status, body: failed.body };
-    const collected = await waitFor('收集器收到这次错误', async () => {
+    // 受邀人拒绝邀请：写邀请行同样触发这个触发器；请求体里的明文令牌不得出现在任何报告里
+    const declined = await command(declinerSession.token, deployedWorkspace, {
+      type: 'decline_invite',
+      id: declineId,
+      tokenHash: declineToken,
+      operationId: randomUUID()
+    });
+    result.declineFault = { status: declined.status, body: declined.body };
+    const collected = await waitFor('收集器收到这两次错误', async () => {
       const events = await (await request(`${local.collectorUrl}/events`)).json();
-      return events.length > collectorBefore.length ? events.slice(collectorBefore.length) : undefined;
+      return events.length >= collectorBefore.length + 2 ? events.slice(collectorBefore.length) : undefined;
     });
     const logs = await run('docker', ['logs', '--since', started.toISOString(), `${composeProject}-functions-1`], {
       capture: true,
@@ -123,19 +158,20 @@ async function main() {
       .filter(line => line.includes('ADMIN_ERROR '))
       .map(line => line.slice(line.indexOf('ADMIN_ERROR ')));
     const report = collected.at(-1).report;
+    const commandPath = `/admin-collaboration/workspaces/${deployedWorkspace.teamId}/${deployedWorkspace.appId}/commands`;
     result.collector = { events: collected.length, report };
     result.logs = { lines: logLines.length, sample: logLines.at(-1) ?? null };
-    const everything = JSON.stringify({ collected, logLines, response: failed.body });
+    const everything = JSON.stringify({ collected, logLines, responses: [failed.body, declined.body] });
     result.checks = {
       returns500Internal: failed.status === 500 && failed.body.error === 'internal',
-      responseHasNoDetails: JSON.stringify(failed.body.details) === '{}',
-      collectorReceived: collected.length === 1,
-      logSinkReceived: logLines.length >= 1,
-      releaseAndPath:
-        report.release === functions &&
-        report.entry === 'edge' &&
-        report.request?.path ===
-          `/admin-collaboration/workspaces/${deployedWorkspace.teamId}/${deployedWorkspace.appId}/commands`,
+      declineReturns500Internal: declined.status === 500 && declined.body.error === 'internal',
+      responseHasNoDetails:
+        JSON.stringify(failed.body.details) === '{}' && JSON.stringify(declined.body.details) === '{}',
+      collectorReceived: collected.length === 2,
+      logSinkReceived: logLines.length >= 2,
+      releaseAndPath: collected.every(
+        ({ report: item }) => item.release === functions && item.entry === 'edge' && item.request?.path === commandPath
+      ),
       redactedPlaceholders: ['[email]', '[digits]', '[jwt]'].every(marker => report.error.message.includes(marker)),
       noSensitiveValues: leaked(everything, sensitive).length === 0,
       healthHasNoSecrets: result.health.leaked.length === 0,

@@ -1,14 +1,28 @@
 import type { Notice } from '../model.js';
 import type { CollaborationController } from './controller.js';
-import { badge, button, element, emptyState, section, statusDot, userElement, type Perform } from './elements.js';
-import { shortId, timeElement } from './format.js';
+import {
+  badge,
+  button,
+  element,
+  emptyState,
+  section,
+  statusDot,
+  userElement,
+  withUserContent,
+  type Perform
+} from './elements.js';
+import { personName, shortId, timeElement } from './format.js';
 import { icon } from './icons.js';
 import { prStatus } from './pr-view.js';
+import { protectionLevelDescriptions, protectionLevelNames } from './protection-view.js';
 import { tx } from './translate.js';
 
+/** 变更请求类的通知（带变更请求标识）。 */
+type RequestNotice = Extract<Notice, { kind: 'change-request' }>;
+
 /**
- * 「通知」分区：本人的站内通知（订阅的 PR 有新动态、或在讨论里被提及），新的在上；未读的带圆点与加粗。
- * 点一条通知即标为已读并打开对应的 PR——有讨论线程时打开讨论并定位到它，否则打开检查。
+ * 「通知」分区：本人的站内通知（订阅的 PR 有新动态、或在讨论里被提及；管理员另有受邀人拒绝了邀请），新的在上；未读的带圆点与加粗。
+ * 点一条通知即标为已读并打开对应的 PR——有讨论线程时打开讨论并定位到它，否则打开检查；邀请被拒绝的通知打开「邀请记录」。
  * 通知与 PR 分开分页：通知指向已加载窗口之外的 PR 时，标题显示「较早的数据 PR」加短标识；点开时按标识把它读进团队页
  * （{@link CollaborationController.loadPr}，不放大 PR 窗口），之后重绘显示它的真实标题与状态。读不到（已删除或无权访问）时照常打开。
  * @param open 打开通知对应的 PR（挂载方切到 PR 分区并选中它）。
@@ -29,51 +43,8 @@ export function notificationsView(
   }
   const list = element('ul', '', 'divide-y divide-base-300 rounded-box border border-base-300');
   for (const notice of [...data.notifications].reverse()) {
-    const pr = data.prs.find(item => item.id === notice.prId);
-    const node = element(
-      'button',
-      '',
-      'flex w-full items-start gap-3 px-4 py-3 text-start transition hover:bg-base-200/60 focus-visible:outline-2 focus-visible:outline-primary'
-    );
-    node.type = 'button';
-    node.dataset['noticeId'] = notice.id;
-    const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
-    const title = element('span', '', 'flex flex-wrap items-center gap-2');
-    title.append(
-      pr ?
-        userElement('span', pr.title, notice.read ? 'break-words' : 'break-words font-semibold')
-      : element(
-          'span',
-          tx('较早的变更请求 {v0}', { v0: shortId(notice.prId) }),
-          notice.read ? 'break-words' : 'break-words font-semibold',
-          true
-        ),
-      ...(pr ? [badge(prStatus[pr.status].label, prStatus[pr.status].tone)] : [])
-    );
-    const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
-    meta.append(
-      element('span', notice.threadId ? '讨论里有新的意见或提及了你' : '你订阅的变更请求有新动态'),
-      element('span', '·', '', true),
-      timeElement(notice.at)
-    );
-    text.append(title, meta);
-    node.append(
-      icon(notice.threadId ? 'message-square' : 'git-pull-request', 'mt-0.5 size-4 text-base-content/70'),
-      text,
-      element('span', notice.read ? '已读' : '未读', notice.read ? 'text-xs text-base-content/70' : 'sr-only')
-    );
-    if (!notice.read) node.append(statusDot('info'));
-    node.addEventListener(
-      'click',
-      () =>
-        void perform(async () => {
-          await controller.run({ type: 'read_notice', id: notice.id });
-          await controller.loadPr(notice.prId);
-          open(notice);
-        })
-    );
     const item = element('li');
-    item.append(node);
+    item.append(rowOf(controller, perform, open, notice));
     list.append(item);
   }
   view.append(list);
@@ -85,4 +56,157 @@ export function notificationsView(
       })
     );
   return view;
+}
+
+/** 按类别取一行通知。 */
+function rowOf(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Notice
+): HTMLButtonElement {
+  if (notice.kind === 'invite-declined') return declinedRow(controller, perform, open, notice);
+  if (notice.kind === 'protection') return protectionRow(controller, perform, open, notice);
+  return requestRow(controller, perform, open, notice);
+}
+
+/**
+ * 主干保护变更的一行（ADMIN-US-243）：写明调整人、原档与新档（含新修订号），以及新档的说明；点开即标为已读
+ * （管理员进入「主干保护」页，其他成员留在通知页）。
+ */
+function protectionRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Extract<Notice, { kind: 'protection' }>
+): HTMLButtonElement {
+  const { actorId, from, to, policyVersion } = notice.details;
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  const title = element('span', '', 'flex flex-wrap items-center gap-2');
+  title.append(
+    element('span', '主干保护已调整', notice.read ? 'break-words' : 'break-words font-semibold'),
+    badge(protectionLevelNames[to], 'info')
+  );
+  const change = withUserContent(
+    '{v0} 把主干保护由「{v1}」改为「{v2}」（修订 {v3}）',
+    {
+      v0: personName(controller.snapshot!.members, actorId, controller.user),
+      v1: tx(protectionLevelNames[from]),
+      v2: tx(protectionLevelNames[to]),
+      v3: policyVersion
+    },
+    'v0',
+    'block text-sm'
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(element('span', protectionLevelDescriptions[to]), element('span', '·', '', true), timeElement(notice.at));
+  text.append(title, change, meta);
+  const node = row(controller, perform, notice, { icon: 'shield-check', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'protection';
+  return node;
+}
+
+/** 一行通知的按钮外壳：未读加圆点，点击先标为已读再做 `follow`。 */
+function row(
+  controller: CollaborationController,
+  perform: Perform,
+  notice: Notice,
+  content: { icon: 'bell' | 'git-pull-request' | 'message-square' | 'user-plus' | 'shield-check'; text: HTMLElement },
+  follow: () => Promise<void>
+): HTMLButtonElement {
+  const node = element(
+    'button',
+    '',
+    'flex w-full items-start gap-3 px-4 py-3 text-start transition hover:bg-base-200/60 focus-visible:outline-2 focus-visible:outline-primary'
+  );
+  node.type = 'button';
+  node.dataset['noticeId'] = notice.id;
+  node.append(
+    icon(content.icon, 'mt-0.5 size-4 text-base-content/70'),
+    content.text,
+    element('span', notice.read ? '已读' : '未读', notice.read ? 'text-xs text-base-content/70' : 'sr-only')
+  );
+  if (!notice.read) node.append(statusDot('info'));
+  node.addEventListener(
+    'click',
+    () =>
+      void perform(async () => {
+        await controller.run({ type: 'read_notice', id: notice.id });
+        await follow();
+      })
+  );
+  return node;
+}
+
+/** 变更请求类的一行：变更请求的标题与状态、讨论里有新意见或提及，点开打开对应的变更请求。 */
+function requestRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: RequestNotice
+): HTMLButtonElement {
+  const data = controller.snapshot!;
+  const pr = data.prs.find(item => item.id === notice.prId);
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  const title = element('span', '', 'flex flex-wrap items-center gap-2');
+  title.append(
+    pr ?
+      userElement('span', pr.title, notice.read ? 'break-words' : 'break-words font-semibold')
+    : element(
+        'span',
+        tx('较早的变更请求 {v0}', { v0: shortId(notice.prId) }),
+        notice.read ? 'break-words' : 'break-words font-semibold',
+        true
+      ),
+    ...(pr ? [badge(prStatus[pr.status].label, prStatus[pr.status].tone)] : [])
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(
+    element('span', notice.threadId ? '讨论里有新的意见或提及了你' : '你订阅的变更请求有新动态'),
+    element('span', '·', '', true),
+    timeElement(notice.at)
+  );
+  text.append(title, meta);
+  return row(
+    controller,
+    perform,
+    notice,
+    { icon: notice.threadId ? 'message-square' : 'git-pull-request', text },
+    async () => {
+      await controller.loadPr(notice.prId);
+      open(notice);
+    }
+  );
+}
+
+/**
+ * 邀请被拒绝的一行（ADMIN-US-245）：写明哪份邀请——通知详情里只有邀请标识，管理员在邀请记录里读得到的邮箱从团队页的邀请里按标识取；
+ * 点开进入「邀请记录」。
+ */
+function declinedRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Notice
+): HTMLButtonElement {
+  const id = String(notice.details['invitationId']);
+  const invitation = controller.snapshot!.invitations.find(item => item.id === id);
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  const title = element('span', '', 'flex flex-wrap items-center gap-2');
+  title.append(
+    element('span', '邀请被拒绝', notice.read ? 'break-words' : 'break-words font-semibold'),
+    invitation ?
+      userElement('span', invitation.email, 'break-all')
+    : element('span', shortId(id), 'font-mono text-xs', true)
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(
+    element('span', '受邀人拒绝了这份邀请，可以在「邀请记录」里重发'),
+    element('span', '·', '', true),
+    timeElement(notice.at)
+  );
+  text.append(title, meta);
+  const node = row(controller, perform, notice, { icon: 'user-plus', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'invite-declined';
+  return node;
 }

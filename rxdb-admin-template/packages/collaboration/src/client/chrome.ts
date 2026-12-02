@@ -7,6 +7,7 @@ import { tx } from './translate.js';
 /** 进入工作台之后的分区，对应工作台路由清单里的段（ADMIN-US-237）。 */
 export type CollaborationView =
   | 'workspace'
+  | 'my-changes'
   | 'prs'
   | 'history'
   | 'notifications'
@@ -14,9 +15,6 @@ export type CollaborationView =
   | 'invite'
   | 'invitations'
   | 'protection';
-
-/** 「设置」组的四页（ADMIN-US-237）：只对持有 manage 的成员显示，没有时回到第一个页面。 */
-export const settingsViews: readonly CollaborationView[] = ['members', 'invite', 'invitations', 'protection'];
 
 /** 页头用到的动作，由挂载方提供。 */
 export interface HeaderActions {
@@ -51,11 +49,6 @@ export function pageHeader(controller: CollaborationController, actions: HeaderA
     );
   header.append(brand, tools);
   return header;
-}
-
-/** 当前用户在当前团队是否有成员管理权限。 */
-export function canManage(controller: Pick<CollaborationController, 'snapshot' | 'user'>): boolean {
-  return !!controller.snapshot?.members.find(m => m.id === controller.user?.id)?.permissions.includes('manage');
 }
 
 /** 每个成员一项：同一成员开了多个页面时取正在查看某个 PR 或记录的那个会话。 */

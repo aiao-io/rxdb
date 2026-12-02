@@ -153,7 +153,7 @@ export function fixtureService(options) {
   /**
    * 角色夹具（ADMIN-US-225，D-25 改写）：五个角色账号（管理员、合并者、编辑者、审核者、只读成员，权限取 `scripts/dev/accounts.mjs`
    * 的角色预设）与一个工作台（一个部署一个工作台，C12）。主干保护默认需要审核（初始化的默认策略：一个审核阶段）；
-   * `?protection=none` 时为无需审核（管理员再发一条 `policy` 命令清空审批阶段），两种进入主干的流程靠切换主干保护覆盖，
+   * `?protection=none` 时为无需审核（可信初始化的初始档，修订 1，ADMIN-US-243 AC#14），两种进入主干的流程靠切换主干保护覆盖，
    * 不再靠两个空间。管理员是初始管理员，其余四个账号经 `invite` 与 `accept_invite` 两条命令加入（与界面上邀请、接受同一条
    * 写路径）。`?extra=n` 另建 n 个不属于任何工作台的账号（新账号、非成员与邮箱不匹配的受邀人）。
    * 只用现有入口，不新增服务端命令与迁移；验证码最后签出，保证交给测试的都还有效。
@@ -180,10 +180,9 @@ export function fixtureService(options) {
       ...workbench,
       bootstrapKey: randomUUID(),
       admin: accounts.admin,
-      schema: options.schema
+      schema: options.schema,
+      protection
     });
-    if (protection === 'none')
-      await command(accounts.admin, workbench, { type: 'policy', stages: [], expectedVersion: 1 });
     for (const role of Object.keys(rolePresets).filter(item => item !== 'admin')) {
       const id = randomUUID();
       const token = randomUUID();

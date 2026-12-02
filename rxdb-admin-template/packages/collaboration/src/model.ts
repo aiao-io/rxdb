@@ -1,5 +1,6 @@
 import type { EntityFieldsDescriptor } from '@aiao/rxdb';
 import type { CommitExchangeRecordJson, CommitKind } from '@aiao/rxdb-plugin-working-tree/exchange';
+import type { ProtectionLevel } from './protection.js';
 
 /** 成员可被授予的全部权限，顺序即界面展示顺序；新成员默认只给查看。 */
 export const permissions = ['read', 'edit', 'comment', 'review', 'merge', 'manage'] as const;
@@ -63,7 +64,8 @@ export interface ChangeUnit extends ChangeSet {
 /**
  * 一次提交：平台 working-tree 的交换记录在 JSON 里的形态（`CommitExchangeRecordJson`，`createdAt` 是 `toISOString()` 的串），
  * 上传、存储与下发都是这一种，中间没有第二种格式。`parentIds` 有序，第 0 个是第一父，单元是相对第一父的增量（合并提交也一样）。
- * 协作用到三种 `kind`：任务提交 `normal`（恰好一个父）、服务端合并 `merge`（第一父是共享头、第二父是任务头）、
+ * 协作用到三种 `kind`：任务提交 `normal`（恰好一个父）；服务端的压缩合并也写 `normal`（唯一的父是合并时的主干头，作者是合并人，
+ * 版本行另带合并预览标识，ADMIN-US-275），升级前写下的合并版本是 `merge`（第一父是共享头、第二父是任务头），保持原样；
  * 初始化写下的共享分支根 `baseline`（没有父、没有作者、没有单元）。`contentFingerprint` 由平台的
  * `computeCommitExchangeRecordFingerprint()` 计算，覆盖种类、父、消息、作者与单元的落库形态，不覆盖提交 ID 与时间。
  */
@@ -72,7 +74,8 @@ export type Commit = Omit<CommitExchangeRecordJson, 'units'> & { readonly units:
 export type { CommitKind };
 /**
  * 提交摘要：交换记录的元数据，不含单元与内容指纹；`id` 就是交换记录的 `commitId`。
- * 合并提交另带它依据的候选（`candidateId`，产品附加的元数据，不在交换记录里）。提交不可变，客户端可按 ID 长期缓存。
+ * 合并提交另带它依据的候选（`candidateId`，产品附加的元数据，不在交换记录里）：压缩合并版本的种类是 `normal`，
+ * 主干上的版本靠它认出（`derive.ts` 的 `onTrunk()`），也经它找回变更请求。提交不可变，客户端可按 ID 长期缓存。
  */
 export interface CommitSummary {
   id: string;
@@ -272,26 +275,42 @@ export interface Invitation {
 /**
  * 通知的类别：通知行的 `kind` 列，库里不加枚举约束，类别由产生它的故事在这里登记（ADMIN-US-233 的通知扩展）。
  * `change-request` 是变更请求类（订阅的变更请求有动态、讨论里被提及，带变更请求标识），`invite-declined` 是受邀人拒绝了邀请
- * （ADMIN-US-245，只写给持有成员管理权的成员，详情只有邀请标识，没有变更请求）。
+ * （ADMIN-US-245，只写给持有成员管理权的成员，详情只有邀请标识，没有变更请求），`protection` 是主干保护变更（ADMIN-US-243，
+ * 写给除调整人之外的全体有效成员，详情见 {@link ProtectionNoticeDetails}，没有变更请求）。
  */
-export const noticeKinds = ['change-request', 'invite-declined'] as const;
+export const noticeKinds = ['change-request', 'invite-declined', 'protection'] as const;
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
-/**
- * 站内通知：只有接收者本人可见。变更请求类带变更请求标识（`prId`），其余类别没有（`prId` 为 null），
- * 由 `kind` 区分并在 `details` 里带自己的标识（不含邮箱、令牌与业务内容）。
- */
-export interface Notice {
+/** 各类通知共有的字段。 */
+interface NoticeBase {
   id: string;
   userId: string;
-  prId: string | null;
   threadId: string | null;
   candidateId: string | null;
   read: boolean;
   at: number;
-  kind: NoticeKind;
+  /** 各类通知自己的标识（不含邮箱、令牌与业务内容）；变更请求类为空对象。 */
   details: Record<string, unknown>;
 }
+/**
+ * 主干保护变更通知的详情（ADMIN-US-243，契约 C07「需要处理与通知」）：调整人、原档、新档与新的策略修订号，不含业务内容。
+ * 档位由 `protection.ts` 的 `protectionOf()` 从变更前后的阶段配置推导。
+ */
+export interface ProtectionNoticeDetails {
+  readonly actorId: string;
+  readonly from: ProtectionLevel;
+  readonly to: ProtectionLevel;
+  readonly policyVersion: number;
+}
+/**
+ * 站内通知：只有接收者本人可见，由 `kind` 区分。变更请求类（订阅的变更请求有动态、讨论里被提及）带变更请求标识（`prId`）；
+ * 邀请被拒绝没有变更请求（`prId` 为 null），详情里只有邀请标识 `invitationId`；主干保护变更也没有变更请求，详情见
+ * {@link ProtectionNoticeDetails}。
+ */
+export type Notice =
+  | (NoticeBase & { kind: 'change-request'; prId: string })
+  | (NoticeBase & { kind: 'invite-declined'; prId: null })
+  | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails });
 /**
  * 邀请预览（`public.admin_invitation_preview()` 的返回，ADMIN-US-245）：受邀人还不是成员时看到的落地卡片内容。
  * 只有两种状态带内容——`joinable`（待接受、未过期、邀请人当下仍有权发出它）与 `member`（调用者已是有效成员）；

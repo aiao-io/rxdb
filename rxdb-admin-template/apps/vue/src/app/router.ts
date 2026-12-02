@@ -16,6 +16,7 @@ import {
 import LoginPage from './pages/login-page.vue';
 import { requireLogin } from './shell/auth-gate';
 import { orUnreachable } from './shell/workbench-unreachable';
+import { SPACE_PAGES } from './space-pages';
 export const navigating = ref(false);
 
 /**
@@ -61,7 +62,9 @@ export const routes: RouteRecordRaw[] = [
       entityRoutes(orUnreachable),
       ...deliveredSpaceRoutes
         .filter(route => route.section !== 'entities')
-        .map(route => ({ path: route.path, component: { render: () => null } }))
+        .map(route => ({ path: route.path, component: { render: () => null } })),
+      // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）：站点根下的 /<段名>，渲染在工作台库的出口里
+      ...SPACE_PAGES.map(page => ({ path: page.segment, component: orUnreachable(page.load) }))
     ]
   },
   // 本机数据（未同步）子树（ADMIN-US-237 步骤二）：入口在账号菜单，页面顶部常驻横幅；库是外壳根上的本机数据库

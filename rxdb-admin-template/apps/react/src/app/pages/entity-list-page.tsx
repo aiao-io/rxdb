@@ -4,12 +4,14 @@ import { EntityList } from '@aiao/rxdb-model-react';
 import { useRxDB } from '@aiao/rxdb-react';
 import {
   isLocalDataPath,
+  locationGrants,
   recordFilterParam,
   recordListOf,
   reportSpaceUnsaved,
   roleLabel,
   shellLocation,
-  showAllSearch
+  showAllSearch,
+  spaceFeatureState
 } from '@rxdb-admin-template/collaboration/auth';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -60,8 +62,9 @@ export default function EntityListPage() {
   }
 
   const space = inSpace && here.kind === 'space' ? here : null;
-  // 授权已知（有角色）且没有编辑权：常驻只读说明；授权未知时由 EntityList 的「还没取到授权」提示条负责
-  const readonly = space?.role && !space.permissions.includes('edit') ? space.role : null;
+  // 「写数据」行判为缺权限（ADMIN-US-242：查功能权限表）：常驻只读说明，写明角色；授权未知时由 EntityList 的「还没取到授权」提示条负责
+  const write = space ? spaceFeatureState('write', locationGrants(space)) : null;
+  const readonly = write?.state !== 'available' && write?.reason === 'missing-permission' ? space?.role : null;
   return (
     <div className='page-host' data-unsaved-input={inSpace && dirty ? 'true' : undefined}>
       {records.kind === 'list' && (

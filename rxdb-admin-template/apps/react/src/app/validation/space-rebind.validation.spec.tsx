@@ -257,21 +257,24 @@ describe('ADMIN-US-226 V1（React）：实体列表在路由子树里换绑到�
         expect(element).not.toBeNull();
         return element!;
       });
-      const select = await waitFor(() => {
-        const element = within(pane).getByRole('group', { name: /^分类/ }).querySelector('select');
-        expect([...element!.options].map(option => option.textContent)).toContain(`${place}-分类`);
-        return element!;
-      });
-      expect([...select.options].map(option => option.textContent).filter(text => text?.endsWith('-分类'))).toEqual([
-        `${place}-分类`
-      ]);
       const name = `${place}-新增-${round}`;
       const input = within(pane).getByRole('group', { name: /^名称/ }).querySelector('input')!;
       fireEvent.input(input, { target: { value: name } });
       fireEvent.change(input, { target: { value: name } });
       fireEvent.blur(input);
-      const option = [...select.options].find(item => item.textContent === `${place}-分类`)!;
-      fireEvent.change(select, { target: { value: option.value } });
+      // 关联选择器是下拉（`[role=combobox]`），候选在它 aria-controls 指向的列表里
+      const trigger = within(pane).getByRole('group', { name: /^分类/ }).querySelector<HTMLElement>('[role=combobox]')!;
+      fireEvent.click(trigger);
+      const options = await waitFor(() => {
+        const list = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+        const items = [...(list?.querySelectorAll<HTMLElement>('[role=option]') ?? [])];
+        expect(items.map(item => item.textContent?.trim())).toContain(`${place}-分类`);
+        return items;
+      });
+      expect(options.map(item => item.textContent?.trim()).filter(text => text?.endsWith('-分类'))).toEqual([
+        `${place}-分类`
+      ]);
+      fireEvent.click(options.find(item => item.textContent?.trim() === `${place}-分类`)!);
       fireEvent.click([...pane.querySelectorAll('button')].find(button => button.textContent?.trim() === '保存')!);
       await waitFor(() => expect(document.querySelector('.rxdb-dialog-pane')).toBeNull(), { timeout: 15_000 });
       saved[place].push(name);

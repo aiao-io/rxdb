@@ -36,24 +36,29 @@ export function userElement<K extends keyof HTMLElementTagNameMap>(
 }
 
 /**
- * 产品文案里嵌着一段用户内容（如「分支：{v0}」）：模板经词条翻译，`key` 处是 {@link userElement}，其余参数照常替换。
+ * 产品文案里嵌着用户内容（如「分支：{v0}」）：模板经词条翻译，`key` 处是 {@link userElement}，其余参数照常替换。
+ * 几个参数都是用户内容（邮箱、阶段名）时 `key` 传数组；同一参数在模板里出现几次都替换。
  *
  * @param template - 词条里的中文原文
  * @param values - 模板参数
- * @param key - 哪个参数是用户内容
+ * @param key - 哪个（或哪几个）参数是用户内容
  * @param className - 外层样式
  * @returns 行内元素
  */
 export function withUserContent(
   template: string,
   values: Readonly<Record<string, unknown>>,
-  key: string,
+  key: string | readonly string[],
   className = ''
 ): HTMLSpanElement {
   const marker = '\u0000';
-  const [before, after] = tx(template, { ...values, [key]: marker }).split(marker);
+  const keys = typeof key === 'string' ? [key] : key;
+  const marked = Object.fromEntries(keys.map(name => [name, `${marker}${name}${marker}`]));
   const node = element('span', '', className, true);
-  node.append(before, userElement('span', String(values[key])), after ?? '');
+  // 按标记切开：偶数位是产品文案，奇数位是用户内容的参数名
+  tx(template, { ...values, ...marked })
+    .split(marker)
+    .forEach((part, index) => node.append(index % 2 === 0 ? part : userElement('span', String(values[part]))));
   return node;
 }
 
@@ -83,6 +88,8 @@ export interface ButtonOptions {
   className?: string;
   /** 文字是用户数据（团队名、任务名等），原样显示，不经词条表。 */
   literal?: boolean;
+  /** 测试标识（`data-testid`）：功能权限表登记的入口带它（ADMIN-US-242）。 */
+  testid?: string;
 }
 
 /**
@@ -104,6 +111,7 @@ export function button(
   const label = options.literal ? text : tx(text);
   node.type = 'button';
   node.disabled = disabled;
+  if (options.testid) node.dataset['testid'] = options.testid;
   if (options.icon) node.append(icon(options.icon, size === 'xs' ? 'size-3.5' : 'size-4'));
   if (iconOnly) {
     node.setAttribute('aria-label', label);
@@ -161,10 +169,13 @@ export function textarea(label: string, value = '', options: FieldOptions = {}) 
   return { wrapper, control };
 }
 
-/** 标签 + 下拉选择，其余约定同 {@link input}；选项的文字由调用方决定是否翻译。 */
+/**
+ * 标签 + 下拉选择，其余约定同 {@link input}；选项的文字由调用方决定是否翻译。
+ * 选项可以停用（`disabled`）：它仍列在下拉里、不能被选中，不可选的原因由调用方写进选项文字，不从下拉里移除。
+ */
 export function select(
   label: string,
-  choices: { value: string; label: string }[],
+  choices: { value: string; label: string; disabled?: boolean }[],
   value = '',
   size: 'sm' | 'md' = 'sm'
 ) {
@@ -175,6 +186,7 @@ export function select(
   for (const choice of choices) {
     const option = element('option', choice.label);
     option.value = choice.value;
+    option.disabled = choice.disabled === true;
     control.append(option);
   }
   control.value = value;

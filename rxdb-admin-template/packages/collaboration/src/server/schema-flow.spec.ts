@@ -495,7 +495,7 @@ describe('登记新的数据模式版本', () => {
       type: 'invite',
       id: 'invite',
       email: editor.email,
-      permissions: ['read', 'edit'],
+      permissions: ['read', 'edit', 'comment'],
       tokenHash: 'token',
       expiresAt: 5000,
       expectedVersion: 0

@@ -497,4 +497,151 @@ describe('另一条连接持有写锁时重试（ADMIN-US-250）', () => {
     await expect(retryBusy(locked, wait)).rejects.toThrow('SQLITE_BUSY');
     expect(locked).toHaveBeenCalledTimes(8);
   });
+  it('第二个标签页打开时撞上另一条连接的写锁（连接时建触发器、或系统表迁移拿不到独占锁）：稍后整体重来，每次由工厂新建实例，撞锁的那次已关闭', async () => {
+    const create = vi.fn(pgliteTeamFactory(assetEntities));
+    const connect = RxDB.prototype.connect;
+    const refusals = [
+      new Error('sqlite-wasm execute() failed for SQL "DROP TRIGGER IF EXISTS": database is locked'),
+      Object.assign(new Error('Cannot acquire the exclusive RxDB system migration lock'), {
+        name: 'RxDBSystemMigrationLockError'
+      })
+    ];
+    const refused = vi.spyOn(RxDB.prototype, 'connect').mockImplementation(function (this: RxDB, adapter: string) {
+      const refusal = refusals.shift();
+      return refusal ? Promise.reject(refusal) : connect.call(this, adapter);
+    } as typeof connect);
+    const destroy = vi.spyOn(RxDB.prototype, 'destroy');
+    try {
+      const database = await openTeamDatabase(create, scope, identity, grantsSession(scope).session);
+      opened.push(database);
+      expect(create).toHaveBeenCalledTimes(3);
+      expect(destroy).toHaveBeenCalledTimes(2);
+      expect(await database.currentBranch()).toBe('main');
+    } finally {
+      refused.mockRestore();
+      destroy.mockRestore();
+    }
+  });
+  it('打开时别的错误不重来：工厂只调用一次', async () => {
+    const create = vi.fn(pgliteTeamFactory(assetEntities));
+    const refused = vi.spyOn(RxDB.prototype, 'connect').mockRejectedValueOnce(new Error('no such table'));
+    try {
+      await expect(openTeamDatabase(create, scope, identity, grantsSession(scope).session)).rejects.toThrow(
+        'no such table'
+      );
+      expect(create).toHaveBeenCalledTimes(1);
+    } finally {
+      refused.mockRestore();
+    }
+  });
+});
+
+describe('按标识读记录与按变更写入（ADMIN-US-273；ADMIN-US-229 技术笔记的重放写入口）', () => {
+  /** 打开团队库，写入两个分类与一项资产并存成版本：之后的写入相对这一版。 */
+  async function seeded() {
+    const database = await open();
+    opened.push(database);
+    const [office, spare, laptop] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+    await database.writeRecords(
+      {
+        [office]: { entity: 'AssetCategory', fields: { name: '办公' } },
+        [spare]: { entity: 'AssetCategory', fields: { name: '备用' } },
+        [laptop]: {
+          entity: 'Asset',
+          fields: { name: '笔记本', purchasePrice: 99, purchaseDate: '2026-11-30T00:00:00.000Z', categoryId: office }
+        }
+      },
+      ['AssetCategory', 'Asset', 'AssetEvent']
+    );
+    const status = await database.tree.status();
+    const committed = await database.tree.commit('起点', {
+      expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },
+      expectedHeadRevision: status.headRevision,
+      expectedWorkingTreeRevision: status.workingTreeRevision,
+      authorId: scope.userId,
+      operationId: crypto.randomUUID()
+    });
+    expect(committed.ok).toBe(true);
+    return { database, office, spare, laptop };
+  }
+
+  it('按标识读：只取给定字段，日期写成 ISO 时刻文本、没有取值记为 null，不在当前分支上的不出现', async () => {
+    const { database, office, laptop } = await seeded();
+    expect(
+      await database.readRecords(
+        'Asset',
+        [laptop, crypto.randomUUID()],
+        ['name', 'status', 'purchaseDate', 'categoryId']
+      )
+    ).toEqual({
+      [laptop]: {
+        entity: 'Asset',
+        fields: { name: '笔记本', status: '在用', purchaseDate: '2026-11-30T00:00:00.000Z', categoryId: office }
+      }
+    });
+    expect(await database.readRecords('AssetCategory', [office], ['name', 'description'])).toEqual({
+      [office]: { entity: 'AssetCategory', fields: { name: '办公', description: null } }
+    });
+  });
+
+  it('按变更写入：新增、按字段修改与删除在同一个事务里写完，经捕获进入工作树并通知订阅者；修改只动给定的字段', async () => {
+    const { database, office, spare, laptop } = await seeded();
+    const written = vi.fn();
+    database.onWrite(written);
+    const fresh = crypto.randomUUID();
+    await database.writeChanges(
+      [
+        {
+          operation: 'update',
+          entity: 'Asset',
+          id: laptop,
+          fields: { name: '新笔记本', purchaseDate: '2026-12-01T00:00:00.000Z' }
+        },
+        { operation: 'delete', entity: 'AssetCategory', id: spare },
+        { operation: 'insert', entity: 'AssetCategory', id: fresh, fields: { name: '新增的', description: '说明' } }
+      ],
+      ['AssetCategory', 'Asset', 'AssetEvent']
+    );
+    await vi.waitFor(() => expect(written).toHaveBeenCalled());
+    expect(await database.tree.status()).toMatchObject({ entryCount: 3 });
+    const entries = (await database.tree.diff()).entries.map(entry => [entry.entityId, entry.operation]);
+    expect(entries.sort()).toEqual(
+      [
+        [laptop, 'update'],
+        [spare, 'delete'],
+        [fresh, 'insert']
+      ].sort()
+    );
+    expect(
+      await database.readRecords('Asset', [laptop], ['name', 'purchasePrice', 'purchaseDate', 'categoryId'])
+    ).toEqual({
+      [laptop]: {
+        entity: 'Asset',
+        fields: { name: '新笔记本', purchasePrice: 99, purchaseDate: '2026-12-01T00:00:00.000Z', categoryId: office }
+      }
+    });
+    expect(Object.keys(await database.readRecords('AssetCategory', [office, spare, fresh], ['name'])).sort()).toEqual(
+      [office, fresh].sort()
+    );
+  });
+
+  it('要改或要删的记录不在当前分支上、有变更的实体不在写入顺序里时整批拒绝，一条都不写', async () => {
+    const { database, office } = await seeded();
+    await expect(
+      database.writeChanges(
+        [
+          { operation: 'update', entity: 'AssetCategory', id: office, fields: { name: '改了' } },
+          { operation: 'delete', entity: 'AssetCategory', id: crypto.randomUUID() }
+        ],
+        ['AssetCategory']
+      )
+    ).rejects.toMatchObject({ code: 'missing', message: '记录不存在' });
+    await expect(
+      database.writeChanges([{ operation: 'delete', entity: 'Asset', id: office }], ['AssetCategory'])
+    ).rejects.toMatchObject({ code: 'invalid', message: '实体不受支持' });
+    expect(await database.tree.status()).toMatchObject({ entryCount: 0 });
+    expect(await database.readRecords('AssetCategory', [office], ['name'])).toEqual({
+      [office]: { entity: 'AssetCategory', fields: { name: '办公' } }
+    });
+  });
 });

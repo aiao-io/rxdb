@@ -11,7 +11,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-const notice = (id: string, overrides: Partial<Notice> = {}): Notice => ({
+const notice = (id: string, overrides: Partial<Extract<Notice, { kind: 'change-request' }>> = {}): Notice => ({
   id,
   userId: 'alice',
   prId: 'p1',
@@ -19,7 +19,21 @@ const notice = (id: string, overrides: Partial<Notice> = {}): Notice => ({
   candidateId: null,
   read: false,
   at: Date.now(),
+  kind: 'change-request',
+  details: {},
   ...overrides
+});
+/** 受邀人拒绝了一份邀请（ADMIN-US-245）：没有变更请求，详情只有邀请标识。 */
+const declined = (id: string, invitationId: string, read = false): Notice => ({
+  id,
+  userId: 'alice',
+  prId: null,
+  threadId: null,
+  candidateId: null,
+  read,
+  at: Date.now(),
+  kind: 'invite-declined',
+  details: { invitationId }
 });
 const pullRequest = (id: string, title: string, status: PullRequest['status'] = 'review'): PullRequest => ({
   id,
@@ -38,6 +52,7 @@ function setup(notifications: Notice[], earlier = false, prs: PullRequest[] = [p
     unread: notifications.filter(item => !item.read).length,
     notifications,
     prs,
+    invitations: [{ id: 'invite-1', email: 'invitee@example.test' }],
     earlier: { prs: false, tasks: false, notices: earlier }
   } as unknown as WorkspaceSummary;
   const calls: string[] = [];
@@ -109,6 +124,28 @@ describe('通知', () => {
     await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(calls).toEqual(['read_notice:n1', 'load_pr:gone', 'open:n1']);
     expect(render().querySelector('ul button')!.textContent).toContain('较早的变更请求 gone');
+  });
+  it('邀请被拒绝的通知（AC#3）：写明哪份邀请（团队页里读得到就写受邀邮箱，读不到写短标识），不当作变更请求；点开标为已读并交给挂载方打开邀请记录，不读变更请求', async () => {
+    const { view, calls, open, controller } = setup([
+      declined('n1', 'invite-1'),
+      declined('n2', '01937c5e-7f1a-7000-8000-00000000abcd', true),
+      notice('n3', { at: 1 })
+    ]);
+    const items = [...view.querySelectorAll<HTMLButtonElement>('ul button')];
+    expect(items.map(item => item.dataset['noticeId'])).toEqual(['n3', 'n2', 'n1']);
+    const known = items.find(item => item.dataset['noticeId'] === 'n1')!;
+    expect(known.dataset['noticeKind']).toBe('invite-declined');
+    expect(known.textContent).toContain('邀请被拒绝');
+    expect(known.textContent).toContain('invitee@example.test');
+    expect(known.textContent).toContain('未读');
+    const unknown = items.find(item => item.dataset['noticeId'] === 'n2')!;
+    expect(unknown.textContent).toContain('0000abcd');
+    expect(unknown.textContent).not.toContain('invitee@example.test');
+    expect(items.find(item => item.dataset['noticeId'] === 'n3')!.dataset['noticeKind']).toBeUndefined();
+    known.click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(calls).toEqual(['read_notice:n1', 'open:n1']);
+    expect(controller.loadPr).not.toHaveBeenCalled();
   });
   it('没有通知时显示空状态；窗口之外还有更早的通知时提供加载入口', async () => {
     expect(setup([]).view.textContent).toContain('暂无通知');

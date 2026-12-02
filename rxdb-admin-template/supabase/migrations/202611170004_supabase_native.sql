@@ -85,10 +85,16 @@ CREATE OR REPLACE VIEW public.admin_comments WITH (security_barrier = true) AS
   FROM admin_private.comments c
   JOIN admin_private.threads t ON t.team_id = c.team_id AND t.app_id = c.app_id AND t.id = c.thread_id
   WHERE admin_private.can_read(c.team_id, c.app_id);
-CREATE OR REPLACE VIEW public.admin_notifications WITH (security_barrier = true) AS
-  SELECT n.team_id, n.app_id, n.id, n.user_id, n.pr_id, n.thread_id, n.candidate_id, n.read, n.at, n.seq
-  FROM admin_private.notifications n
-  WHERE n.user_id = auth.uid()::text AND admin_private.can_read(n.team_id, n.app_id);
+-- 通知投影的类别与详情两列由 202612020245 追加：这里只在投影还不存在时建出最初的样子，按名称顺序重跑时不把追加的列写回去
+-- （CREATE OR REPLACE VIEW 不能删列）
+DO $$ BEGIN
+  IF to_regclass('public.admin_notifications') IS NULL THEN
+    CREATE VIEW public.admin_notifications WITH (security_barrier = true) AS
+      SELECT n.team_id, n.app_id, n.id, n.user_id, n.pr_id, n.thread_id, n.candidate_id, n.read, n.at, n.seq
+      FROM admin_private.notifications n
+      WHERE n.user_id = auth.uid()::text AND admin_private.can_read(n.team_id, n.app_id);
+  END IF;
+END $$;
 -- 回执：只读本人的、保留期内的（30 天，与 model.ts 的 receiptRetentionMs 一致），不含请求指纹
 CREATE OR REPLACE VIEW public.admin_receipts WITH (security_barrier = true) AS
   SELECT o.team_id, o.app_id, o.operation_id, o.result

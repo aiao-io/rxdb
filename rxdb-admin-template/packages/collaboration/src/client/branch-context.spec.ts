@@ -1,6 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { branchBehind, branchContext, branchDiverged } from './branch-context.js';
+import { branchBehind, branchContext } from './branch-context.js';
 import type { SyncBranch } from './sync-workbench.js';
 
 beforeEach(() => {
@@ -61,28 +61,5 @@ describe('落后主干的常驻提示（ADMIN-US-230 AC#3、AC#4）', () => {
     const node = branchBehind({ ...branch('merged', 1), behind: 1 }, vi.fn())!;
     expect(node.textContent).not.toContain('可以继续修改并推送');
     expect(node.textContent).toContain('这条分支已合并');
-  });
-});
-
-describe('分叉说明（ADMIN-US-230 AC#5、AC#10）', () => {
-  const item = {
-    id: 'diverged:task-1',
-    kind: 'diverged' as const,
-    branchId: 'task-1',
-    createdAt: 1,
-    reason: '这条分支在另一台设备上推送了 {v0} 个版本，本机也有 {v1} 项云端没有的修改',
-    values: { v0: 1, v1: 2 },
-    ways: ['fork']
-  };
-
-  it('当前分支有分叉条目时写明两边各有什么与出路；别的分支的条目不显示', () => {
-    expect(branchDiverged([item], 'task-2')).toBeNull();
-    expect(branchDiverged([], 'task-1')).toBeNull();
-    const node = branchDiverged([item], 'task-1')!;
-    expect(node.dataset['testid']).toBe('branch-diverged');
-    const card = node.querySelector<HTMLElement>('[data-testid="attention-item"]')!;
-    expect(card.dataset['kind']).toBe('diverged');
-    expect(card.textContent).toContain('这条分支在另一台设备上推送了 1 个版本，本机也有 2 项云端没有的修改');
-    expect(card.textContent).toContain('另存为新分支…');
   });
 });

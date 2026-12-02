@@ -15,7 +15,9 @@ import { ENTITIES } from '../entities/workbench-entities';
 import setupRxdb from '../rxdb/setup_rxdb';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
+import { SpaceAccessGate } from '../shell/space-access-gate';
 import { workbenchShell } from '../shell/workbench-shell';
+import { SPACE_PAGES } from '../space-pages';
 
 /** 库实例的页面键：重新打开工作台库之后，实体页整体卸载再挂上，不留旧库的引用（ADMIN-US-237）。 */
 const databaseKeys = new WeakMap<RxDB, number>();
@@ -44,12 +46,16 @@ export default function SpacePage() {
   const navigate = useNavigate();
   // 路由桥只用绝对地址导航，挂载时取一次 navigate 即可
   const [bridge] = useState(
-    () => new SpaceRouteBridge(location.pathname, (path, replace) => void navigate(path, { replace }))
+    () => new SpaceRouteBridge(location.pathname, (path, replace) => void navigate(path, { replace }), SPACE_PAGES)
   );
   const [workbench] = useState(() => defaultSyncWorkbench());
   const subscribe = (listener: () => void) => workbench.subscribe(listener);
   const database = useSyncExternalStore(subscribe, () => workbench.spaceDatabase);
-  const blocked = useSyncExternalStore(subscribe, () => workbench.access.can('edit') && !workbench.branchOpen);
+  // 写数据查功能权限表（ADMIN-US-242）：有写权限但还没打开分支时出口停用
+  const blocked = useSyncExternalStore(
+    subscribe,
+    () => workbench.access.feature('write').state === 'available' && !workbench.branchOpen
+  );
   useEffect(() => bridge.follow(location.pathname), [bridge, location.pathname]);
   // 离开工作台之前（去本机数据、后退）与工作台里换页：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
   const blocker = useBlocker(
@@ -72,31 +78,38 @@ export default function SpacePage() {
       importAnonymous: schema => readAnonymousRecords(setupRxdb(), ENTITIES, schema),
       labels: collaborationLabels,
       createTeamDatabase,
-      route: bridge
+      route: bridge,
+      // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
+      mobile: workbenchShell.isMobile
     });
   }, [bridge]);
-  const entities = spaceRouteOf(location.pathname).location.section === 'entities' && !!database;
+  // 实体页与登记进工作台的自定义页面（ADMIN-US-242 AC#6）都渲染在工作台库的出口里
+  const section = spaceRouteOf(location.pathname, SPACE_PAGES).location.section;
+  const entities = (section === 'entities' || section === 'page') && !!database;
   return (
     <div className='flex min-h-0 flex-1 flex-col' data-testid='space-page'>
-      <div ref={host} />
-      {entities && (
-        <div className='flex min-h-0 flex-1 flex-col' data-testid='space-entities'>
-          {blocked && (
-            <p
-              className='alert alert-warning alert-soft mx-4 mt-2 text-sm'
-              role='status'
-              data-testid='space-entity-blocked'
-            >
-              {t('space.entityBlocked')}
-            </p>
-          )}
-          <div className='flex min-h-0 flex-1 flex-col' inert={blocked}>
-            <RxDBProvider key={keyOf(database)} db={database}>
-              <Outlet />
-            </RxDBProvider>
+      {/* 路由的门（ADMIN-US-242）：包住协作界面与实体页出口；不放行时内容区是无权访问页，地址不变 */}
+      <SpaceAccessGate ready={!!database}>
+        <div ref={host} />
+        {entities && (
+          <div className='flex min-h-0 flex-1 flex-col' data-testid='space-entities'>
+            {blocked && (
+              <p
+                className='alert alert-warning alert-soft mx-4 mt-2 text-sm'
+                role='status'
+                data-testid='space-entity-blocked'
+              >
+                {t('space.entityBlocked')}
+              </p>
+            )}
+            <div className='flex min-h-0 flex-1 flex-col' inert={blocked}>
+              <RxDBProvider key={keyOf(database)} db={database}>
+                <Outlet />
+              </RxDBProvider>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </SpaceAccessGate>
     </div>
   );
 }
