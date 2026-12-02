@@ -250,15 +250,22 @@ describe('EntityList（真实组件）', () => {
     const originalFields = tableOf(child).columns.map(column => column['field']);
     const defaultIds = tableOf(child).records.map(record => record['id']);
     const title = String(tableOf(child).columns.find(column => column['field'] === 'title')?.['title']);
+    const button = (text: string) => child.findAll('button').find(item => item.text() === text)!;
+    const open = async (label: string) => {
+      const trigger = child.findAll('button[data-slot=popover-trigger]').find(item => item.text().startsWith(label))!;
+      if (trigger.attributes('aria-expanded') !== 'true') await trigger.trigger('click');
+    };
+    await open('字段');
     const queries = vi.spyOn(repoOf(), 'findByCursor');
-    await child.find(`[aria-label="显示${title}"]`).setValue(false);
+    await child.find(`[aria-label="显示${title}"]`).trigger('click');
     await FLUSH();
     expect(tableOf(child).columns.some(column => column['field'] === 'title')).toBe(false);
     expect(queries).not.toHaveBeenCalled();
     queries.mockRestore();
-    await child.find(`[aria-label="显示${title}"]`).setValue(true);
+    await child.find(`[aria-label="显示${title}"]`).trigger('click');
     await child.find(`[aria-label="拖动${title}排序"]`).trigger('keydown', { key: 'ArrowUp' });
     expect(tableOf(child).columns[0]['field']).toBe('title');
+    await open('排序');
     await child.find('[aria-label="添加排序字段"]').setValue('title');
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['alpha', 'beta']);
@@ -274,6 +281,7 @@ describe('EntityList（真实组件）', () => {
     await child.find(`[aria-label="移除${completedTitle}排序"]`).trigger('click');
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['beta', 'alpha']);
+    await open('分组');
     await child.find('[aria-label="分组字段"]').setValue('completed');
     await FLUSH();
     expect(tableOf(child).options['groupBy']).toEqual(['completed']);
@@ -282,16 +290,20 @@ describe('EntityList（真实组件）', () => {
     await child.find('[aria-label="分组字段"]').setValue('');
     await FLUSH();
     expect(tableOf(child).options['groupBy']).toEqual([]);
-    const button = (text: string) => child.findAll('button').find(item => item.text() === text)!;
+    await open('排序');
     await button('清除排序').trigger('click');
     await FLUSH();
     expect(tableOf(child).records.map(record => record['id'])).toEqual(defaultIds);
-    const fields = child.findAll('input[type="checkbox"]');
-    for (const field of fields.slice(1)) await field.setValue(false);
+    await open('字段');
+    const fields = child.findAll('[role=switch]');
+    for (const field of fields.slice(1)) {
+      if (field.attributes('aria-checked') === 'true') await field.trigger('click');
+    }
     expect((fields[0].element as HTMLInputElement).disabled).toBe(true);
     expect(tableOf(child).columns).toHaveLength(2);
     await button('重置字段').trigger('click');
     expect(tableOf(child).columns.map(column => column['field'])).toEqual(originalFields);
+    await open('分组');
     await child.find('[aria-label="分组字段"]').setValue('completed');
     await wrapper.setProps({ name: 'Task' });
     await FLUSH();
@@ -482,8 +494,11 @@ describe('EntityList（真实组件）', () => {
       expect(component.tableRecords.map(record => record['title'])).toEqual(['匹配合同']);
     });
     component.openCreateDialog();
+    await vi.waitFor(() => expect(document.querySelector('button[data-rxdb-value]')).not.toBeNull());
+    document.querySelector<HTMLButtonElement>('button[data-rxdb-value]')!.click();
+    await wrapper.vm.$nextTick();
     await vi.waitFor(() => {
-      const options = [...document.querySelectorAll('select option')].map(option => option.textContent?.trim());
+      const options = [...document.querySelectorAll('[role=option]')].map(option => option.textContent?.trim());
       expect(options).toContain('候选账户');
     });
   });
@@ -2020,7 +2035,8 @@ describe('EntityList（真实组件）', () => {
       typeTitle('edited-but-closed');
       expect(reportsOf(child)).toEqual([true]);
 
-      document.body.querySelector<HTMLElement>('.rxdb-dialog-overlay')!.click();
+      document.body.querySelector<HTMLElement>('.rxdb-dialog-overlay')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+      document.body.querySelector<HTMLElement>('.rxdb-dialog-overlay')!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
       await vi.waitFor(() => expect(pane()).toBeNull());
       expect(reportsOf(child)).toEqual([true, false]);
       expect(await findTitles()).toEqual(['edit-me']);

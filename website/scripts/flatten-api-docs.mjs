@@ -286,17 +286,6 @@ async function flattenApiDocs() {
     : [];
   await fixHtmlEntities(apiDir, packageNames, mediaPackageNames);
 
-  // en 语言树里的 api 目录是历史遗留的生成物：不在 git、也没有任何生成器再写它（en 构建
-  // 按设计回退到 zh 的 docs/api）。残留的旧树会让 en 构建**逐页影子化**——旧页面优先于
-  // zh 回退被编译，新页里指向新成员的锚点在旧页上不存在，`onBrokenAnchors: 'throw'` 下
-  // en 构建整树报 broken anchor（2026-12-02 EntityCreateDialogProps → relationfieldaction 实测）。
-  // 每次生成后清掉它，en 完整回退到刚生成的 zh 树。
-  const enApiDir = join(__dirname, '..', 'i18n', 'en', 'docusaurus-plugin-content-docs', 'current', 'api');
-  if (existsSync(enApiDir)) {
-    await rm(enApiDir, { recursive: true, force: true });
-    console.log('🗑️  清理陈旧 en api 树（en 构建回退到 zh 生成物）');
-  }
-
   console.log('✅ API 文档结构扁平化完成！');
 }
 

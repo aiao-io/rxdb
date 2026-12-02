@@ -9,8 +9,8 @@
 import { roleLabel, type Role } from '../roles.js';
 import { tx } from './translate.js';
 
-/** 受停用原因约束的命令。 */
-export type SyncCommand = 'push' | 'pull';
+/** 受停用原因约束的命令：推送、拉取与检查更新（检查更新与拉取同一组原因）。 */
+export type SyncCommand = 'push' | 'pull' | 'check';
 
 /** 判定停用原因要用到的现场。 */
 export interface SyncReasonState {
@@ -81,7 +81,7 @@ const table = [
     code: 'grants-unknown',
     applies: (command, state) => pushOnly(command) && state.databaseOpen && state.grants === 'unknown',
     text: () => ({
-      reason: tx('还没确认你在这个空间的权限'),
+      reason: tx('还没确认你在工作台的权限'),
       next: tx('联网后自动确认，确认后即可推送')
     })
   },
@@ -89,24 +89,24 @@ const table = [
     code: 'no-edit',
     applies: (command, state) => pushOnly(command) && state.databaseOpen && state.grants === 'known' && !state.canEdit,
     text: (_command, state) => ({
-      reason: tx('你在这个空间是{v0}，没有编辑权', { v0: tx(roleLabel(state.role)) }),
+      reason: tx('你在工作台是{v0}，没有编辑权', { v0: tx(roleLabel(state.role)) }),
       next: tx('需要修改时联系管理员')
     })
   },
   {
     code: 'schema-mismatch',
     applies: (command, state) =>
-      (command === 'push' && state.schema === 'app-newer') || (command === 'pull' && state.schema === 'app-older'),
+      (command === 'push' && state.schema === 'app-newer') || (command !== 'push' && state.schema === 'app-older'),
     text: (_command, state) =>
       state.schema === 'app-older' ?
-        { reason: tx('应用版本比这个空间的数据旧'), next: tx('应用有更新，刷新页面后可用') }
-      : { reason: tx('这个空间的数据还没升级到应用的版本'), next: tx('等部署方升级这个空间，完成后自动恢复') }
+        { reason: tx('应用版本比工作台的数据旧'), next: tx('应用有更新，刷新页面后可用') }
+      : { reason: tx('工作台的数据还没升级到应用的版本'), next: tx('等部署方升级工作台，完成后自动恢复') }
   },
   {
     code: 'running',
     // 空间库还没打开（进入空间、确定位置还在进行）时拉取同样按进行中停用：没有位置可以回到（ADMIN-US-230）；
     // 推送这时没有可推送的修改，按下面那一行
-    applies: (command, state) => state.running !== null || (command === 'pull' && !state.databaseOpen),
+    applies: (command, state) => state.running !== null || (command !== 'push' && !state.databaseOpen),
     text: (_command, state) => ({
       reason: runningText(state.running),
       next: tx('结束后可用')
@@ -163,5 +163,6 @@ export function syncDisabledReason(command: SyncCommand, state: SyncReasonState)
 function runningText(running: SyncCommand | null): string {
   if (running === 'push') return tx('正在推送');
   if (running === 'pull') return tx('正在拉取');
-  return tx('正在进入空间');
+  if (running === 'check') return tx('正在检查更新');
+  return tx('正在进入工作台');
 }

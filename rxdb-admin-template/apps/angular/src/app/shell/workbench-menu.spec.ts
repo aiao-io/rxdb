@@ -1,7 +1,7 @@
 import { I18n } from '@aiao/rxdb-i18n';
 import '@angular/compiler';
 import { LucideFlag, LucideFolderKanban } from '@lucide/angular';
-import { spacePath, spaceRoutes } from '@rxdb-admin-template/collaboration/auth';
+import { deliveredSpaceRoutes, spaceMenuGroupLabels, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
 import { describe, expect, it } from 'vitest';
 import { ENTITIES } from '../entities/workbench-entities';
 import {
@@ -10,10 +10,10 @@ import {
   domainModelZhMessages,
   domainZhMessages
 } from '../i18n/domain-messages';
-import { buildSpaceMenu, buildWorkbenchMenu } from './workbench-menu';
+import { buildLocalMenu, buildSpaceMenu } from './workbench-menu';
 
-describe('工作台导航国际化', () => {
-  it('中英文切换只改变显示名，保持菜单身份、实体与路由', async () => {
+describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
+  it('中英文切换只改变显示名，保持菜单身份、实体与路由；链接都在 /local 下', async () => {
     const runtime = new I18n({
       locale: 'en',
       catalogs: [
@@ -24,11 +24,14 @@ describe('工作台导航国际化', () => {
       ],
       namespace: 'workbench'
     });
-    const english = buildWorkbenchMenu(ENTITIES, runtime.t);
+    const english = buildLocalMenu(ENTITIES, runtime.t);
     expect(english.map(group => group.label)).toEqual(['Overview', 'Entities', 'Data']);
     expect(english[0]?.children?.map(entry => ({ id: entry.id, route: entry.route }))).toEqual([
-      { id: 'dashboard', route: '/dashboard' }
+      { id: 'dashboard', route: '/local/dashboard' }
     ]);
+    expect(english.flatMap(group => group.children ?? []).every(entry => entry.route?.startsWith('/local/'))).toBe(
+      true
+    );
     expect(english[1]?.children?.map(entry => entry.label)).toEqual([
       'Assets',
       'Asset categories',
@@ -38,7 +41,7 @@ describe('工作台导航国际化', () => {
     ]);
     expect(english[2]?.children?.map(entry => entry.label)).toEqual(['Search', 'Backup / Restore']);
     await runtime.setLocale('zh-Hans');
-    const chinese = buildWorkbenchMenu(ENTITIES, runtime.t);
+    const chinese = buildLocalMenu(ENTITIES, runtime.t);
     expect(chinese[1]?.children?.map(entry => entry.label)).toEqual(['资产', '资产分类', '维护记录', '里程碑', '项目']);
     expect(chinese.map(group => group.children?.map(({ id, route }) => ({ id, route })))).toEqual(
       english.map(group => group.children?.map(({ id, route }) => ({ id, route })))
@@ -47,7 +50,7 @@ describe('工作台导航国际化', () => {
   });
 
   it('每个导航项都带图标；侧栏里不再有「团队协作」入口（ADMIN-US-237）', () => {
-    const items = buildWorkbenchMenu(ENTITIES).flatMap(group => group.children ?? []);
+    const items = buildLocalMenu(ENTITIES).flatMap(group => group.children ?? []);
     expect(items.filter(item => item.icon === undefined).map(item => item.id)).toEqual([]);
     expect(items.find(item => item.id === 'collaboration')).toBeUndefined();
     // planning 夹具（ADMIN-US-101）有自己的图标，不落到通用盒子图标
@@ -55,23 +58,40 @@ describe('工作台导航国际化', () => {
     expect(items.find(item => item.id === 'entity:planning/Milestone')?.icon).toBe(LucideFlag);
   });
 
-  it('空间菜单：「数据」组是空间库里的实体，其后按路由清单生成、标识与顺序和清单相同，成员页只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {
-    const space = { teamId: 'team', appId: 'assets' };
-    const keys = spaceRoutes.flatMap(route => (route.menu ? [route.menu.key] : []));
-    const [data, collaboration] = buildSpaceMenu(space, ['read', 'edit', 'manage']);
-    // 「数据」组（ADMIN-US-238）：空间库里的实体，各指向空间里的实体页
+  it('工作台菜单：「数据」组是工作台库里的实体，其后按路由清单的已交付段生成、标识与顺序和清单相同，分「协作」「设置」两组；设置组只对持有 manage 的成员出现（ADMIN-US-237、ADMIN-US-238）', () => {
+    const menu = buildSpaceMenu(['read', 'edit', 'manage']);
+    expect(menu.map(group => group.id)).toEqual(['space-data', 'space-collaboration', 'space-settings']);
+    const [data, collaboration, settings] = menu;
+    // 「数据」组（ADMIN-US-238）：工作台库里的实体，各指向站点根下的实体页
     expect(data?.children?.map(item => item.route)).toEqual(
-      ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent'].map(path => spacePath(space, `entities/${path}`))
+      ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent'].map(path => workbenchPath(`entities/${path}`))
     );
     expect(data?.children?.every(item => item.testId === 'space-entity-nav-link')).toBe(true);
-    const admin = collaboration?.children ?? [];
-    expect(admin.map(item => item.id)).toEqual(keys);
-    expect(admin.map(item => item.testId)).toEqual(keys);
-    expect(admin.map(item => item.route)).toEqual(
-      spaceRoutes.filter(route => route.menu).map(route => spacePath(space, route.path))
+    const keys = (group: string) =>
+      deliveredSpaceRoutes.flatMap(route => (route.menu?.group === group ? [route.menu.key] : []));
+    expect(collaboration?.children?.map(item => item.id)).toEqual(keys('collaboration'));
+    expect(settings?.children?.map(item => item.id)).toEqual(keys('settings'));
+    const all = [...(collaboration?.children ?? []), ...(settings?.children ?? [])];
+    expect(all.map(item => item.testId)).toEqual(all.map(item => item.id));
+    expect(all.map(item => item.route)).toEqual(
+      deliveredSpaceRoutes
+        .filter(route => route.menu && route.menu.group !== 'top')
+        .sort((a, b) => Number(a.menu!.group === 'settings') - Number(b.menu!.group === 'settings'))
+        .map(route => workbenchPath(route.path))
     );
-    expect(admin.every(item => item.icon !== undefined)).toBe(true);
-    const viewer = buildSpaceMenu(space, ['read'])[1]?.children ?? [];
-    expect(viewer.map(item => item.id)).toEqual(keys.filter(key => key !== 'space-members'));
+    expect(all.every(item => item.icon !== undefined)).toBe(true);
+    // 没有 manage 的成员：设置组整组不出现
+    expect(buildSpaceMenu(['read']).map(group => group.id)).toEqual(['space-data', 'space-collaboration']);
+    // 页面尚未交付的段不进侧栏
+    expect(all.find(item => item.id === 'space-audit')).toBeUndefined();
+  });
+
+  it('工作台菜单的分组标题来自协作包的 spaceMenuGroupLabels，与菜单项一样经 collaboration. 前缀翻译', () => {
+    const translate = ((key: string) => `t(${key})`) as I18n['t'];
+    const [, collaboration, settings] = buildSpaceMenu(['read', 'edit', 'manage'], translate);
+    expect(collaboration?.label).toBe(`t(collaboration.${spaceMenuGroupLabels.collaboration})`);
+    expect(settings?.label).toBe(`t(collaboration.${spaceMenuGroupLabels.settings})`);
+    expect(collaboration?.children?.[0]?.label).toBe('t(collaboration.变更请求)');
+    expect(settings?.children?.[0]?.label).toBe('t(collaboration.成员)');
   });
 });

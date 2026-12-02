@@ -708,7 +708,7 @@ describe('EntityDetail 编辑目标切换（真实组件）', () => {
     fireEvent.click(pane().querySelectorAll('[role="tab"]')[1]);
 
     expect(errorPanel()).toBeNull();
-    expect((pane().querySelectorAll('[role="tab"]')[1] as HTMLInputElement).checked).toBe(true);
+    expect(pane().querySelectorAll('[role="tab"]')[1].getAttribute('aria-selected')).toBe('true');
   });
 
   it('没有 Provider：带关系的实体照常渲染表单、不装配关系列表，保存照常透传', () => {

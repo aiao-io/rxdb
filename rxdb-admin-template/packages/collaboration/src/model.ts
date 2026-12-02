@@ -254,7 +254,10 @@ export interface Thread {
   revision: number;
   comments: Comment[];
 }
-/** 团队邀请。令牌只以 SHA-256 摘要保存（`tokenHash`），明文不进入服务端状态，受邀邮箱以小写保存。 */
+/**
+ * 工作台邀请。令牌只以 SHA-256 摘要保存（`tokenHash`），明文不进入服务端状态，受邀邮箱以小写保存。
+ * 状态：待接受、已撤销、已接受，以及受邀人点了「拒绝」的已拒绝（ADMIN-US-245；已拒绝的邀请可以由管理员重发）。
+ */
 export interface Invitation {
   id: string;
   email: string;
@@ -263,19 +266,59 @@ export interface Invitation {
   tokenHash: string;
   version: number;
   expiresAt: number;
-  state: 'pending' | 'revoked' | 'accepted';
+  state: 'pending' | 'revoked' | 'accepted' | 'declined';
   acceptedBy: string | null;
 }
-/** 站内通知：订阅或被提及时产生，只有接收者本人可见。 */
+/**
+ * 通知的类别：通知行的 `kind` 列，库里不加枚举约束，类别由产生它的故事在这里登记（ADMIN-US-233 的通知扩展）。
+ * `change-request` 是变更请求类（订阅的变更请求有动态、讨论里被提及，带变更请求标识），`invite-declined` 是受邀人拒绝了邀请
+ * （ADMIN-US-245，只写给持有成员管理权的成员，详情只有邀请标识，没有变更请求）。
+ */
+export const noticeKinds = ['change-request', 'invite-declined'] as const;
+/** 通知的类别，见 {@link noticeKinds}。 */
+export type NoticeKind = (typeof noticeKinds)[number];
+/**
+ * 站内通知：只有接收者本人可见。变更请求类带变更请求标识（`prId`），其余类别没有（`prId` 为 null），
+ * 由 `kind` 区分并在 `details` 里带自己的标识（不含邮箱、令牌与业务内容）。
+ */
 export interface Notice {
   id: string;
   userId: string;
-  prId: string;
+  prId: string | null;
   threadId: string | null;
   candidateId: string | null;
   read: boolean;
   at: number;
+  kind: NoticeKind;
+  details: Record<string, unknown>;
 }
+/**
+ * 邀请预览（`public.admin_invitation_preview()` 的返回，ADMIN-US-245）：受邀人还不是成员时看到的落地卡片内容。
+ * 只有两种状态带内容——`joinable`（待接受、未过期、邀请人当下仍有权发出它）与 `member`（调用者已是有效成员）；
+ * 其余只有状态：`expired`（待接受但已过期）、`declined`（已拒绝）、`voided`（已撤销、邀请人已失权、已被使用而调用者已不是成员，
+ * 三者不区分）。身份不满足（令牌或邀请标识不对、邮箱不匹配或未验证）时函数返回空，不是一种状态。
+ */
+export type InvitationPreview =
+  | {
+      status: 'joinable';
+      /** 工作台名 */
+      workbench: string;
+      /** 邀请人的邮箱 */
+      inviter: string;
+      /** 邀请授予的权限 */
+      permissions: Permission[];
+      /** 有效期至（毫秒时间戳） */
+      expiresAt: number;
+    }
+  | {
+      status: 'member';
+      workbench: string;
+      /** 调用者当前的权限（他本来就读得到） */
+      currentPermissions: Permission[];
+      /** 这份邀请授予的权限；进入工作台不会改变角色 */
+      permissions: Permission[];
+    }
+  | { status: 'expired' | 'declined' | 'voided' };
 /**
  * 在线状态：成员的一个页面会话经私有频道的 Realtime Presence 上报的当前查看位置，不写数据库。
  * 会话离开频道（关闭页面、切换团队、退出或断网后被 Realtime 判定离线）即消失；只作协作提示，不授予任何权限。
@@ -486,7 +529,7 @@ interface Operation {
  * 浏览器可提交的全部命令，按 `type` 区分，每条都带幂等键 `operationId`。
  * 涵盖邀请与成员管理、审批策略、数据模式登记、任务与提交同步、PR 与合并候选、审核、讨论与订阅通知；
  * 在线状态不经命令，由私有频道的 Realtime Presence 承载。
- * `invite` 与 `accept_invite` 的 `tokenHash` 由客户端提交明文令牌，HTTP 层在进入引擎前替换为 SHA-256 摘要。
+ * `invite`、`accept_invite` 与 `decline_invite` 的 `tokenHash` 由客户端提交明文令牌，HTTP 层在进入引擎前替换为 SHA-256 摘要。
  */
 export type Command = Operation &
   (
@@ -501,6 +544,7 @@ export type Command = Operation &
       }
     | { type: 'revoke_invite'; id: string; expectedVersion: number }
     | { type: 'accept_invite'; id: string; tokenHash: string }
+    | { type: 'decline_invite'; id: string; tokenHash: string }
     | { type: 'member'; userId: string; permissions: Permission[]; active: boolean; expectedGeneration: number }
     | { type: 'policy'; stages: Stage[]; expectedVersion: number }
     | { type: 'schema'; schema: SchemaManifest; expectedVersion: number }

@@ -1,11 +1,11 @@
 /**
- * 地址与协作界面之间的桥（ADMIN-US-237）：三端的空间页把路由的当前地址写进来，协作界面读它、订阅它，并经它导航。
- * 与框架无关，三端同一份；同一个位置不重复通知。
+ * 地址与协作界面之间的桥（ADMIN-US-237）：三端工作台布局把路由的当前地址写进来，协作界面读它、订阅它，并经它导航。
+ * 与框架无关，三端同一份；同一个位置不重复通知。工作台不进地址（D-25），位置只有分区与选中的变更请求。
  */
 import type { CollaborationRoute, SpaceRouteState } from './mount.js';
-import { sameSpace, spaceRouteOf } from './space-directory.js';
+import { spaceRouteOf } from './space-directory.js';
 
-/** 一个空间页的路由桥。 */
+/** 一个工作台布局的路由桥。 */
 export class SpaceRouteBridge implements CollaborationRoute {
   #state: SpaceRouteState;
   readonly #listeners = new Set<() => void>();
@@ -42,11 +42,7 @@ export class SpaceRouteBridge implements CollaborationRoute {
       return;
     }
     const now = this.#state;
-    const same =
-      now.section === location.section &&
-      now.changeId === location.changeId &&
-      (now.space === location.space || (!!now.space && !!location.space && sameSpace(now.space, location.space)));
-    if (same) return;
+    if (now.section === location.section && now.changeId === location.changeId) return;
     this.#state = location;
     for (const listener of [...this.#listeners]) listener();
   }

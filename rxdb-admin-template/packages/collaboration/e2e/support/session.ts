@@ -1,15 +1,17 @@
 import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 import { fixtures } from '../fixtures.js';
+import { t } from './i18n.js';
 import type { Account } from './types.js';
 
 /**
- * 经全局登录页登录（全站都要登录），登录后回到 `target`（默认团队协作页）；顶栏出现这个账号的账号菜单即登录完成。
+ * 经全局登录页登录（全站都要登录），登录后回到 `target`（默认站点根：工作台的首页，ADMIN-US-237）；顶栏出现这个账号的
+ * 账号菜单即登录完成（菜单只显示头像，可访问名称带邮箱）。
  */
-export async function login(page: Page, account: Account, target = '/collaboration') {
+export async function login(page: Page, account: Account, target = '/') {
   await page.goto(`/login?redirect=${encodeURIComponent(target)}`);
-  await page.getByLabel('邮箱', { exact: true }).fill(account.email);
-  await page.getByLabel('验证码', { exact: true }).fill(account.otp);
-  await page.getByRole('button', { name: '登录', exact: true }).click();
+  await page.getByLabel(t('邮箱'), { exact: true }).fill(account.email);
+  await page.getByLabel(t('验证码'), { exact: true }).fill(account.otp);
+  await page.getByRole('button', { name: t('登录'), exact: true }).click();
   // 登录后整页载入目标地址，顶栏的账号菜单随外壳异步挂上：几个浏览器上下文同时登录时会超过默认的 5 秒
   await expect(accountMenu(page)).toContainText(account.email, { timeout: 15_000 });
 }
@@ -21,12 +23,29 @@ export async function freshOtp<T extends Account>(request: APIRequestContext, ac
   const { otp } = (await response.json()) as { otp: string };
   return { ...account, otp };
 }
+/**
+ * 经偏好抽屉「通用」页签的语言选择切换界面语言（D-26：语言部件默认不在顶栏，ADMIN-US-227），等 `<html lang>` 跟上、抽屉关上。
+ * 页签按位置取（第四个是「通用」），中英文界面下都能用；与 `apps/react-e2e` 的同名助手一致。
+ */
+export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en') {
+  await page.getByTestId('admin-widget-preferences').click();
+  const drawer = page.getByTestId('admin-preferences');
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole('tab').nth(3).click();
+  await drawer.getByTestId('pref-app.locale').selectOption(locale);
+  await expect(page.locator('html')).toHaveAttribute('lang', locale);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+}
 /** 外壳顶栏的全局账号菜单（展开它的开关）。 */
 export const accountMenu = (page: Page) => page.getByTestId('account-menu').locator('summary');
 /** 经顶栏账号菜单退出账号，回到登录页。 */
 export async function logout(page: Page) {
   await accountMenu(page).click();
-  await page.getByTestId('account-menu').getByRole('button', { name: '退出账号', exact: true }).click();
+  await page
+    .getByTestId('account-menu')
+    .getByRole('button', { name: t('退出账号'), exact: true })
+    .click();
   await expect(page).toHaveURL(/\/login\?redirect=/);
 }
 /**
@@ -52,12 +71,7 @@ export async function anotherDevice(browser: Browser, page: Page, baseURL: strin
  * 以一个账号新开浏览器上下文并登录（双账号：每个账号一个上下文，会话、本机库与离线状态互不相通），登录后停在 `target`。
  * 用完由调用方关闭返回的上下文。
  */
-export async function accountContext(
-  browser: Browser,
-  baseURL: string | undefined,
-  account: Account,
-  target = '/collaboration'
-) {
+export async function accountContext(browser: Browser, baseURL: string | undefined, account: Account, target = '/') {
   const context = await browser.newContext({ baseURL });
   const page = await context.newPage();
   await login(page, account, target);
@@ -68,6 +82,26 @@ export async function secondTab(page: Page, target = page.url()) {
   const tab = await page.context().newPage();
   await tab.goto(target);
   return tab;
+}
+/**
+ * 等离线外壳缓存好本页：外壳文档与本次页面加载取过的同源脚本都在缓存里。离线外壳只缓存打开过的页面代码，整页跳到别的地址
+ * 之前要先等它，否则这一页的分包没进缓存，离线时打不开（ADMIN-US-237 AC#10）。
+ */
+export async function offlineShellCached(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const cache = await caches.open('admin-collaboration-shell-v3');
+        if (!(await cache.match(new URL('/', location.origin).href))) return false;
+        const scripts = performance
+          .getEntriesByType('resource')
+          .map(entry => new URL(entry.name))
+          .filter(url => url.origin === location.origin && url.search === '' && url.pathname.endsWith('.js'));
+        const cached = await Promise.all(scripts.map(url => cache.match(url.href)));
+        return cached.every(Boolean);
+      })
+    )
+    .toBe(true);
 }
 /** 让页面所在的浏览器上下文断网，执行 `during` 之后恢复联网（`during` 抛错也恢复）。 */
 export async function whileOffline<T>(page: Page, during: () => Promise<T>): Promise<T> {

@@ -159,14 +159,15 @@ function resultLabels(container: ParentNode): string[] {
 const RouteStub: FunctionalComponent = () => h('div', { 'data-testid': 'route-stub' });
 RouteStub.displayName = 'RouteStub';
 const startRoutes: RouteRecordRaw[] = [
-  { path: '/', component: StartPage },
-  { path: '/entities', component: RouteStub },
-  { path: '/backup', component: RouteStub }
+  { path: '/local', component: StartPage },
+  { path: '/local/entities', component: RouteStub },
+  { path: '/local/backup', component: RouteStub }
 ];
 const searchRoutes: RouteRecordRaw[] = [{ path: '/', component: SearchPage }];
 const entityListRoutes: RouteRecordRaw[] = [{ path: '/entities/:namespace/:name', component: EntityListPage }];
 const entityShellRoutes: RouteRecordRaw[] = [
-  { path: '/entities', component: EntityShell, children: [{ path: ':namespace/:name', component: RouteStub }] }
+  { path: '/entities', component: EntityShell, children: [{ path: ':namespace/:name', component: RouteStub }] },
+  { path: '/local/entities', component: EntityShell, children: [{ path: ':namespace/:name', component: RouteStub }] }
 ];
 
 beforeEach(() => {
@@ -185,18 +186,18 @@ afterEach(() => {
 
 describe('工作台页面国际化', () => {
   it('首页入口随语言即时更新，保持相同路由', async () => {
-    const view = await renderPage(startRoutes);
+    const view = await renderPage(startRoutes, '/local');
     expect(textOf(view.container, 'h2')).toBe('开始使用工作台');
-    expect(linkByText(view.container, '打开工作台')?.getAttribute('href')).toBe('/entities');
-    expect(linkByText(view.container, '从备份恢复')?.getAttribute('href')).toBe('/backup');
+    expect(linkByText(view.container, '打开工作台')?.getAttribute('href')).toBe('/local/entities');
+    expect(linkByText(view.container, '从备份恢复')?.getAttribute('href')).toBe('/local/backup');
 
     await switchLocale(view.runtime, 'en');
     expect(textOf(view.container, 'h2')).toBe('Get started with your workbench');
     expect(textOf(view.container, 'p:nth-of-type(1)')).toBe(
       'Open the workbench in this browser, or restore a backup in a fresh browser profile.'
     );
-    expect(linkByText(view.container, 'Open workbench')?.getAttribute('href')).toBe('/entities');
-    expect(linkByText(view.container, 'Restore from backup')?.getAttribute('href')).toBe('/backup');
+    expect(linkByText(view.container, 'Open workbench')?.getAttribute('href')).toBe('/local/entities');
+    expect(linkByText(view.container, 'Restore from backup')?.getAttribute('href')).toBe('/local/backup');
   });
 
   it('搜索界面和命中字段标签切换语言，记录内容与查询值保持原样', async () => {
@@ -284,6 +285,19 @@ describe('实体页面渲染分支', () => {
     expect(view.container.querySelector('[data-testid="entity-shell"]')).not.toBeNull();
     expect(view.container.querySelector('[data-testid="route-stub"]')).not.toBeNull();
     expect(view.container.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('实体壳的基地址随所在子树：工作台是 /entities，本机数据子树里是 /local/entities（ADMIN-US-237）', async () => {
+    const workbench = await renderPage(entityShellRoutes, '/entities');
+    expect(workbench.router.currentRoute.value.fullPath).toBe('/entities/assets/Asset');
+
+    const local = await renderPage(entityShellRoutes, '/local/entities');
+    expect(local.router.currentRoute.value.fullPath).toBe('/local/entities/assets/Asset');
+  });
+
+  it('转到首个实体时保留查询与片段：邀请链接的 #join=… 要一路带到「还不是成员」页（ADMIN-US-237 AC#6）', async () => {
+    const view = await renderPage(entityShellRoutes, '/entities?tab=1#join=abc');
+    expect(view.router.currentRoute.value.fullPath).toBe('/entities/assets/Asset?tab=1#join=abc');
   });
 });
 

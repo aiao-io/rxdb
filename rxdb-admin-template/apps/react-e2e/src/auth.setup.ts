@@ -12,7 +12,7 @@ function authState(): string {
 const state = authState();
 
 setup('登录 e2e 测试账号', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/local');
   await expect(page).toHaveURL(/\/login\?redirect=/);
   await page.getByLabel('邮箱', { exact: true }).fill('e2e@admin-template.test');
   await page.getByRole('button', { name: '发送验证码', exact: true }).click();

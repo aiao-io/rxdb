@@ -61,5 +61,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "dependencies": {
+    "@ui-sdk/angular": "0.1.0-beta.23",
+    "@ui-sdk/core": "0.1.0-beta.23"
   }
 }

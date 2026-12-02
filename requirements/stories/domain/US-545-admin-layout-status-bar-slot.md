@@ -1,11 +1,11 @@
 ---
 id: US-545
 title: AdminLayout 底部状态栏插槽：所有布局下常驻的位置与状态信息
-status: Backlog
+status: In Progress
 priority: Medium
 epic: epic-010-model-driven-admin-framework
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [domain, admin-framework, admin-shell, layout, tri-framework, admin]
 ---
 
@@ -47,23 +47,52 @@ Admin 进入工作台后顶栏右侧有约 14 个控件。D-26 把分支芯片�
 
 | #   | 前置条件                                          | 操作                           | 预期结果                                                                                               | 状态 |
 | --- | ------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | 三端 `AdminLayout`，左右扩展位各传入一段内容      | 渲染外壳                       | 状态栏贴住窗口底边，左侧内容靠左、右侧内容靠右；不传任何内容时不渲染状态栏                             | ⬜   |
-| 2   | 四种布局模式、内容最大化、窄屏（不大于 768 像素） | 逐一切换                       | 状态栏每一种都显示；内容区高度扣除状态栏，滚到底时最后一行不被遮住；窄屏按文档规则收起，不出现横向滚动 | ⬜   |
-| 3   | 页脚开启（版权与备案号）                          | 渲染外壳                       | 页脚在内容之后，状态栏在页脚之下贴住底边；两者不重叠                                                   | ⬜   |
-| 4   | 键盘与读屏                                        | Tab 遍历整个外壳，读屏浏览地标 | 焦点顺序与视觉顺序一致；状态栏是带可访问名称的地标；axe 零违规                                         | ⬜   |
-| 5   | Angular / React / Vue                             | 跑同名同断言的用例             | 三端结论一致，入参名一致                                                                               | ⬜   |
+| 1   | 三端 `AdminLayout`，左右扩展位各传入一段内容      | 渲染外壳                       | 状态栏贴住窗口底边，左侧内容靠左、右侧内容靠右；不传任何内容时不渲染状态栏                             | ⚠️   |
+| 2   | 四种布局模式、内容最大化、窄屏（不大于 768 像素） | 逐一切换                       | 状态栏每一种都显示；内容区高度扣除状态栏，滚到底时最后一行不被遮住；窄屏按文档规则收起，不出现横向滚动 | ⚠️   |
+| 3   | 页脚开启（版权与备案号）                          | 渲染外壳                       | 页脚在内容之后，状态栏在页脚之下贴住底边；两者不重叠                                                   | ⚠️   |
+| 4   | 键盘与读屏                                        | Tab 遍历整个外壳，读屏浏览地标 | 焦点顺序与视觉顺序一致；状态栏是带可访问名称的地标；axe 零违规                                         | ⚠️   |
+| 5   | Angular / React / Vue                             | 跑同名同断言的用例             | 三端结论一致，入参名一致                                                                               | ⚠️   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：待实现。
+验收证据：见下方「验收证据」。
+
+## 技术笔记
+
+- **显示判定在核心**：[`deriveLayout`](../../../packages/rxdb-admin/src/layout/layout-state.ts) 的输入多了 `hasStatusBar`，输出 `showStatusBar` 只取决于它，不看页脚、内容最大化、布局模式与窄屏——用户关不掉状态栏，所以没有偏好项。`hasStatusBar` 由状态栏组件按左右扩展位是否有内容经 [`ShellUi.setHasStatusBar`](../../../packages/rxdb-admin/src/layout/ui-state.ts) 同步，三端都不在组件里各自判断「显示不显示」。
+- **扩展位有没有内容**：React 看 `statusBarStart` / `statusBarEnd` 是不是空节点（`null`、布尔值、空字符串、空数组不算）；Vue 看有没有提供对应插槽；Angular 的 `<ng-content>` 投影内容无法在模板里探测，没有渲染状态栏时扩展位内容先投影到一个隐藏的暂存容器，每轮渲染之后检查容器里有没有元素再同步给外壳（实现见 `AdminStatusBarComponent` 的 TSDoc）。三端语义一致：传入了就算有，条件显示由应用在传入处决定。
+- **位置与宽度**：状态栏是内容列（`#layout-container`）的最后一个子元素，在页脚之后，内容区是 `flex: 1 1 auto`，高度自动扣除状态栏；`header-sidebar-nav` 的网格里状态栏落在第 5 行并横跨整个窗口，侧栏（`2 / -1`）止于它之上。宽度规则是「与顶栏同宽」：顶栏横跨窗口的布局里它也横跨，侧栏导航布局里它在内容列、侧栏仍占满高度。
+- **窄屏收起规则**（写进三个绑定包 README 与[三端用法](../../../website/docs/admin-shell/frameworks.md)的「底部状态栏」）：始终单行，不换行、不出现横向滚动条；左右两侧各是 `min-width: 0` 的弹性容器，空间不足时先收缩右侧（从右往左被裁掉，直到整侧收起），左侧保持自身宽度、至多占满整行；窄屏收紧左右留白与间距；要省略号的文字由应用自己加 `truncate`。横向用 `overflow-x: clip`、纵向保持可见，键盘焦点环不会被截掉。
+- **地标**：`<section role="region">` + `aria-label`，名称取自外壳文案 `layout.statusBar`（「状态栏」/ "Status bar"），随语言切换；不用 `role="status"`，避免把常驻信息变成实时播报区。
 
 ## 实现文件
 
-- `packages/rxdb-admin/src/layout/layout-state.ts` —— 状态栏的显示判定（不随页脚与最大化隐藏）
-- `packages/rxdb-admin-react/src/layout/admin-layout.tsx` 与新的状态栏组件
-- `packages/rxdb-admin-angular/src/layout/` 的布局组件
-- `packages/rxdb-admin-vue/src/layout/` 的布局组件
-- 三端样式（`admin.css`）里的内容区高度
+- `packages/rxdb-admin/src/layout/layout-state.ts`、`ui-state.ts`、`src/shell/create.ts` —— 状态栏的显示判定（不随页脚与最大化隐藏）与「是否有内容」的同步入口。
+- `packages/rxdb-admin/src/i18n/zh-hans.ts`、`en.ts` —— 地标名称 `layout.statusBar`。
+- `packages/rxdb-admin/admin.css` —— `.admin-status-bar*` 样式、`--admin-status-bar-height`、`header-sidebar-nav` 网格第 5 行、材质主题卡片、窄屏收紧。
+- `packages/rxdb-admin-react/src/layout/status-bar.tsx`、`admin-layout.tsx` —— `StatusBar` 与入参 `statusBarStart` / `statusBarEnd`。
+- `packages/rxdb-admin-angular/src/layout/status-bar.component.ts`、`status-bar.component.html`、`admin-layout.component.html` —— `AdminStatusBarComponent` 与投影 `[statusBarStart]` / `[statusBarEnd]`。
+- `packages/rxdb-admin-vue/src/layout/status-bar.vue`、`admin-layout.vue` —— `StatusBar` 与插槽 `status-bar-start` / `status-bar-end`。
+- 三个绑定包的 README 与 `website/docs/admin-shell/frameworks.md` —— 入参、位置与宽度规则、窄屏收起规则、无障碍。
+
+## 验收证据
+
+复验命令（仓库根目录，Node 26）：
+
+```bash
+pnpm nx test rxdb-admin
+pnpm nx test rxdb-admin-react
+pnpm nx test rxdb-admin-vue
+pnpm nx test rxdb-admin-angular
+```
+
+三端用例在各自 `layout.spec` 的「状态栏」用例组里，标题一一对应（个别框架特有的用例除外）：[React](../../../packages/rxdb-admin-react/src/__tests__/layout.spec.tsx)、[Vue](../../../packages/rxdb-admin-vue/src/__tests__/layout.spec.ts)、[Angular](../../../packages/rxdb-admin-angular/src/__tests__/layout.spec.ts)；核心判定在[布局推导](../../../packages/rxdb-admin/src/__tests__/layout/layout-state.spec.ts)的「状态栏」用例组与[外壳](../../../packages/rxdb-admin/src/__tests__/shell/shell.spec.ts)的派生状态。
+
+- AC#1（⚠️）：单测证明不传任何内容不渲染状态栏、也没有空地标；左右扩展位的内容分别落在左、右容器且 DOM 顺序左先右后；只传一侧时另一侧容器为空；内容后到或撤走时随之出现或卸载。缺口：贴住窗口底边、左侧靠左右侧靠右的几何断言，待 rxdb-admin-template e2e 补。
+- AC#2（⚠️）：单测证明四种布局、内容最大化、窄屏下状态栏都存在，且位于内容列、在内容区与页脚之后；核心 `deriveLayout` 覆盖「四种布局 × 窄屏 × 内容最大化」全矩阵。缺口：内容区高度扣除状态栏、滚到底最后一行不被遮住、不大于 768 像素时按收起规则不出现横向滚动的几何断言，待 rxdb-admin-template e2e 补。
+- AC#3（⚠️）：单测证明页脚开启时状态栏在页脚之后，页脚被内容最大化与全屏内容隐藏时状态栏仍在。缺口：两者不重叠、状态栏贴底的几何断言，待 rxdb-admin-template e2e 补。
+- AC#4（⚠️）：单测证明状态栏是 `region` 地标、名称是本地化文案并随语言切换，焦点顺序（DOM 顺序）依次是页脚链接、状态栏左侧、状态栏右侧且没有正 `tabindex`。缺口：真实浏览器里的 Tab 遍历与 axe 零违规，待 rxdb-admin-template e2e 补。
+- AC#5（⚠️）：三端同名用例、同样的断言、入参名一致（`statusBarStart` / `statusBarEnd`、`status-bar-start` / `status-bar-end`、`[statusBarStart]` / `[statusBarEnd]`）；API 基线含新增导出。缺口：三个模板应用（rxdb-admin-template 的 Angular / React / Vue）的 e2e 同场景复验。
 
 ## References
 

@@ -23,7 +23,7 @@ export function branchContext(branch: SyncBranch | null): HTMLElement | null {
 function text(branch: SyncBranch): string {
   switch (branch.state) {
     case 'local':
-      return tx('修改保存在此设备；推送后本空间有查看权的成员可以看到，合并后才进入主干');
+      return tx('修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干');
     case 'pushed':
       return branch.unpushed ?
           tx('已推送的版本成员可见；未推送 {v0} 项，只存在于此设备', { v0: branch.unpushed })

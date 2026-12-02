@@ -35,12 +35,12 @@ export const syncWorkbenchKeys = [
   'checkedAt',
   'lastResult',
   'attention',
-  'centerOpen',
+  'action',
   'pushDisabledReason',
   'pullDisabledReason',
   'push',
   'pull',
-  'toggleCenter'
+  'check'
 ] as const;
 
 /** `useSpaceAccess()` 的键。 */
@@ -128,12 +128,32 @@ export interface SyncWorkbenchState {
   readonly checkedAt: number | null;
   readonly lastResult: SyncRoundResult | null;
   readonly attention: readonly AttentionItem[];
-  readonly centerOpen: boolean;
+  /**
+   * 同步按钮此刻的动作（ADMIN-US-227，D-26：照 GitHub Desktop 先拉取）：有待拉取的版本时为 `pull`，否则有未推送的修改时为
+   * `push`，都没有时为 `check`（「已是最新」，点它检查一次）。按钮的停用原因：`push` 看推送的，`pull` 与 `check` 看拉取的
+   */
+  readonly action: SyncAction;
   readonly pushDisabledReason: SyncDisabledReason | null;
   readonly pullDisabledReason: SyncDisabledReason | null;
   readonly push: () => Promise<void>;
   readonly pull: () => Promise<void>;
-  readonly toggleCenter: () => void;
+  /** 检查更新：只重读工作台的元数据与 ↓N，不导入版本、不推送，计一轮 */
+  readonly check: () => Promise<void>;
+}
+
+/** 同步按钮的动作。 */
+export type SyncAction = 'pull' | 'push' | 'check';
+
+/**
+ * 同步按钮此刻的动作：待拉取优先，其次未推送，都没有时检查更新。
+ *
+ * @param pullable - ↓N（`null` 为尚未检查）
+ * @param pushable - ↑N
+ * @returns 动作
+ */
+export function syncActionOf(pullable: number | null, pushable: number): SyncAction {
+  if (pullable) return 'pull';
+  return pushable ? 'push' : 'check';
 }
 
 /** `useSpaceAccess()` 读到的授权：只读当前空间库的授权快照，未知时所有权限为否。 */
@@ -143,14 +163,6 @@ export interface SpaceAccessState {
   readonly permissions: readonly string[];
   readonly role: Role | null;
   readonly can: (permission: string) => boolean;
-}
-
-/** 同步中心面板在内核上的登记：开合由内核持有，面板按它显示。 */
-export interface SyncCenterPanel {
-  /** 面板元素的 id（开关的 `aria-controls`） */
-  readonly id: string;
-  /** 开合变化时调用 */
-  readonly setOpen: (open: boolean) => void;
 }
 
 /** 内核的依赖；生产里由 {@link syncWorkbench} 组装，单测换成替身。 */
@@ -200,8 +212,6 @@ export class SyncWorkbench {
   /** ↓N 属于哪个空间：换空间时清掉上一个空间的数值与时间。 */
   #pullableSpace = '';
   #pullableKey = '';
-  #centerOpen = false;
-  #panel: SyncCenterPanel | undefined;
   #generation = 0;
   #recountQueued = false;
   #confirming = false;
@@ -232,11 +242,6 @@ export class SyncWorkbench {
    */
   get branchOpen(): boolean {
     return !!this.#controller?.task;
-  }
-
-  /** 同步中心面板是否已登记（没有登记时开关不出现）。 */
-  get centerPanel(): SyncCenterPanel | undefined {
-    return this.#panel;
   }
 
   constructor(deps: SyncWorkbenchDependencies) {
@@ -285,24 +290,6 @@ export class SyncWorkbench {
   subscribe(listener: () => void): () => void {
     this.#listeners.add(listener);
     return () => this.#listeners.delete(listener);
-  }
-
-  /**
-   * 登记同步中心面板（ADMIN-US-231）；登记之后开关才出现。
-   *
-   * @param panel - 面板
-   * @returns 撤销登记
-   */
-  registerCenterPanel(panel: SyncCenterPanel): () => void {
-    this.#panel = panel;
-    panel.setOpen(this.#centerOpen);
-    this.#publish();
-    return () => {
-      if (this.#panel !== panel) return;
-      this.#panel = undefined;
-      this.#centerOpen = false;
-      this.#publish();
-    };
   }
 
   /** 释放控制器与全部监听（测试与换接口前缀时用）。 */
@@ -436,11 +423,23 @@ export class SyncWorkbench {
     });
   }
 
-  readonly #toggleCenter = (): void => {
-    if (!this.#panel) return;
-    this.#centerOpen = !this.#centerOpen;
-    this.#panel.setOpen(this.#centerOpen);
-    this.#publish();
+  /**
+   * 检查更新（ADMIN-US-227 AC#12）：只重读工作台的元数据与 ↓N，不导入任何版本、不推送；计一轮，结果提示写明待拉取的版本数。
+   * 停用原因与拉取相同。
+   */
+  readonly #check = async (): Promise<void> => {
+    if (!this.#controller || this.#state.pullDisabledReason) return;
+    await this.#run('check', async controller => {
+      await controller.refresh(true);
+      const pending = await controller.pendingMain();
+      this.#pullable = pending;
+      this.#checkedAt = (this.#deps.now ?? Date.now)();
+      const message =
+        pending ? tx('有 {v0} 个待拉取的版本', { v0: pending })
+        : pending === 0 ? tx('已是最新')
+        : tx('还读不到待拉取的版本数');
+      return { message, branchHead: null };
+    });
   };
 
   /** 命令状态机：被停用原因拦下不计一轮；进行中拒绝再次进入；执行体返回 `restart` 不计一轮；其余轮次在结束时加一。 */
@@ -543,8 +542,6 @@ export class SyncWorkbench {
     this.#pullableKey = '';
     this.#pullableSpace = '';
     this.#checkedAt = null;
-    this.#centerOpen = false;
-    this.#panel?.setOpen(false);
   }
 
   /** 当前空间的需要处理条目：换空间时换一份存储并订阅其他标签页的改动。 */
@@ -686,12 +683,12 @@ export class SyncWorkbench {
       checkedAt: this.#checkedAt,
       lastResult: this.#lastResult,
       attention: Object.freeze(this.#attention?.store.list() ?? []),
-      centerOpen: this.#centerOpen,
+      action: syncActionOf(this.#pullable, this.#pushable),
       pushDisabledReason: syncDisabledReason('push', reasonState),
       pullDisabledReason: syncDisabledReason('pull', reasonState),
       push: this.#push,
       pull: this.#pull,
-      toggleCenter: this.#toggleCenter
+      check: this.#check
     });
   }
 
@@ -719,6 +716,7 @@ function failureMessage(command: SyncCommand, error: unknown): string {
   const code = error instanceof CollaborationError ? error.code : null;
   const reason = error instanceof Error && error.message ? error.message : tx('服务暂时不可用');
   if (command === 'pull') return tx('拉取没有完成：{v0}。可以再拉取一次', { v0: reason });
+  if (command === 'check') return tx('检查更新没有完成：{v0}。可以再检查一次', { v0: reason });
   if (code === 'limit') return reason;
   if (code === 'uncertain' || code === 'unavailable')
     return tx('推送结果未确认：{v0}。修改都在此设备，可以再推送一次', { v0: reason });
@@ -789,7 +787,7 @@ async function countPushable(controller: CollaborationController): Promise<numbe
 const workbenches = new Map<string, SyncWorkbench>();
 
 /** 命令键：三端绑定里都是普通函数，其余键是各端的响应式容器。 */
-export const syncWorkbenchCommandKeys = ['push', 'pull', 'toggleCenter'] as const;
+export const syncWorkbenchCommandKeys = ['push', 'pull', 'check'] as const;
 
 /** `useSpaceAccess()` 的命令键。 */
 export const spaceAccessCommandKeys = ['can'] as const;
@@ -811,7 +809,7 @@ export function syncWorkbench(base: string, build: () => SyncWorkbenchDependenci
 }
 
 /** 三端绑定与同步组读的工作台成员；测试替身实现它即可。 */
-export type SyncWorkbenchView = Pick<SyncWorkbench, 'state' | 'access' | 'centerPanel' | 'subscribe' | 'dispose'>;
+export type SyncWorkbenchView = Pick<SyncWorkbench, 'state' | 'access' | 'subscribe' | 'dispose'>;
 
 /**
  * 在某个接口前缀上装一个替身（只给测试用：同步组契约用例与三端示例单测）。之后 `defaultSyncWorkbench(base)` 返回它。

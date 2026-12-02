@@ -36,12 +36,12 @@ export const collaborationEnglish: Record<string, string> = {
   '合并预览已过期，请重新预览、检查和审核': 'This merge preview is stale. Preview, check and review it again',
   先推送分支的修改再创建变更请求: 'Push the branch changes before creating a change request',
   先打开分支: 'Open a branch first',
-  先登录并选择空间: 'Sign in and select a space first',
+  先登录并进入工作台: 'Sign in and open the workbench first',
   先送审: 'Submit for review first',
-  先选择空间: 'Select a space first',
+  先进入工作台: 'Open the workbench first',
   '其他页面已改动这条分支，请保留输入后重新打开': 'Another page changed this branch. Preserve your input and reopen it',
   分叉回执缺少版本: 'The fork receipt is missing its version',
-  初始化参数与已有空间归属不一致: 'Bootstrap settings do not match the existing space',
+  初始化参数与已有工作台归属不一致: 'Bootstrap settings do not match the existing workbench',
   初始管理员必须是认证提供方确认的已验证用户:
     'The initial administrator must be verified by the authentication provider',
   初始管理员必须有已验证邮箱: 'The initial administrator must have a verified email',
@@ -113,7 +113,7 @@ export const collaborationEnglish: Record<string, string> = {
   请求字段不合法: 'Invalid request fields',
   请求格式错误: 'Invalid request format',
   请登录: 'Sign in first',
-  请联网验证身份后再打开空间里的修改: 'Connect and verify your identity before opening changes in a space',
+  请联网验证身份后再打开工作台里的修改: 'Connect and verify your identity before opening changes in the workbench',
   请重新登录: 'Sign in again',
   请重新验证邮箱: 'Verify your email again',
   账号不匹配: 'The account does not match',
@@ -176,7 +176,6 @@ export const collaborationEnglish: Record<string, string> = {
   拉取最新状态: 'Pull latest status',
   变更请求说明: 'Change request description',
   目标分支: 'Target branch',
-  空间主干: 'Space main',
   '目标分支：{v0}': 'Target branch: {v0}',
   查看评论锚定版本: 'View anchored comment version',
   讨论处理历史: 'Thread activity',
@@ -253,14 +252,14 @@ export const collaborationEnglish: Record<string, string> = {
   '联网后可用；修改保留在此设备，联网后不会自动推送，需要再点一次「推送」':
     'Available once you are online. Changes stay on this device and are not pushed automatically; select “Push” again when online',
   联网后可用: 'Available once you are online',
-  还没确认你在这个空间的权限: 'Your permissions in this space are not confirmed yet',
+  还没确认你在工作台的权限: 'Your permissions in the workbench are not confirmed yet',
   '联网后自动确认，确认后即可推送': 'They are confirmed automatically once you are online; then you can push',
-  '你在这个空间是{v0}，没有编辑权': 'You are {v0} in this space and cannot edit',
+  '你在工作台是{v0}，没有编辑权': 'You are {v0} in the workbench and cannot edit',
   需要修改时联系管理员: 'Ask an admin if you need to make changes',
-  应用版本比这个空间的数据旧: 'This app is older than the data in this space',
+  应用版本比工作台的数据旧: 'This app is older than the data in the workbench',
   '应用有更新，刷新页面后可用': 'An app update is available; reload the page to continue',
-  这个空间的数据还没升级到应用的版本: 'The data in this space has not been upgraded to this app version yet',
-  '等部署方升级这个空间，完成后自动恢复': 'Wait for the deployer to upgrade this space; it resumes automatically',
+  工作台的数据还没升级到应用的版本: 'The data in the workbench has not been upgraded to this app version yet',
+  '等部署方升级工作台，完成后自动恢复': 'Wait for the deployer to upgrade the workbench; it resumes automatically',
   正在推送: 'Pushing',
   正在拉取: 'Pulling',
   结束后可用: 'Available when it finishes',
@@ -282,16 +281,20 @@ export const collaborationEnglish: Record<string, string> = {
   拉取: 'Pull',
   推送: 'Push',
   同步中: 'Syncing',
-  同步中心: 'Sync center',
-  '推送与拉取：待推送 {v0} 条记录，待拉取尚未检查':
-    'Push and pull: {v0} records to push; incoming versions not checked yet',
-  '推送与拉取：待推送 {v0} 条记录，待拉取 {v1} 个版本': 'Push and pull: {v0} records to push, {v1} versions to pull',
+  '待推送 {v0} 条记录，待拉取尚未检查': '{v0} records to push, pull not checked yet',
+  '待推送 {v0} 条记录，待拉取 {v1} 个版本': '{v0} records to push, {v1} versions to pull',
+  更多操作: 'More actions',
+  检查更新: 'Check for updates',
+  正在检查更新: 'Checking for updates',
+  '有 {v0} 个待拉取的版本': '{v0} versions to pull',
+  还读不到待拉取的版本数: 'The number of versions to pull is not available yet',
+  '检查更新没有完成：{v0}。可以再检查一次': 'Checking for updates did not finish: {v0}. You can check again',
   '{v0}。{v1}': '{v0}. {v1}',
   '本机数据（未同步）': 'Local data (not synced)',
   新增后删除: 'Added then deleted',
   '推送到分支「{v0}」': 'Push to branch “{v0}”',
-  '推送后本空间有查看权的成员都能看到这个版本；主干不变':
-    'After pushing, members who can view this space see this version; main does not change',
+  '推送后工作台有查看权的成员都能看到这个版本；主干不变':
+    'After pushing, members who can view the workbench see this version; main does not change',
   '共 {v0} 条记录': '{v0} records in total',
   显示更多: 'Show more',
   推送后云端不留这条记录: 'The cloud keeps no copy of this record after pushing',
@@ -317,30 +320,11 @@ export const collaborationEnglish: Record<string, string> = {
     'The last push is past its automatic retry window. Check the cloud version first; confirming sends the original request again',
   '有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支':
     'Unsaved input: save or cancel it in the editor before pushing or switching branches',
-  无权访问或空间不存在: 'No access, or the space does not exist',
-  '这个地址指向的空间不存在，或你不是它的成员。': 'The space at this address does not exist, or you are not a member.',
   首次进入需要联网: 'The first visit needs a connection',
-  '此设备还没有完成这个空间的首次载入，联网后再进入。':
-    'This device has not finished loading this space for the first time. Connect, then enter again.',
   需要重新登录验证: 'Sign in again to verify',
-  '这个空间在此设备上的数据已锁定：联网登录同一账号、确认仍是成员后解锁。':
-    'This space’s data on this device is locked. Sign in to the same account online; it unlocks once your membership is confirmed.',
   载入失败: 'Loading failed',
-  '这个空间的首次载入没有完成，此设备上不显示载入了一半的数据。可以重试。':
-    'The first load of this space did not finish; partially loaded data is not shown on this device. You can retry.',
-  回到空间列表: 'Back to spaces',
   需要联网后重新登录: 'Connect to sign in again',
-  '这是上次更新的空间列表（{v0}）': 'This is the space list from the last update ({v0})',
-  空间列表需要联网后才能取到: 'Connect to get the space list',
   当前: 'Current',
-  '接受邀请…': 'Accept invitation…',
-  '空间「{v0}」里的上次请求还没有得到确认：可以按原请求确认结果或重试':
-    'The last request in space “{v0}” is not confirmed yet: confirm its result or retry the original request',
-  '空间「{v0}」里的上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃':
-    'The last request in space “{v0}” is past the receipt retention period and its outcome cannot be confirmed. Check the space, then resend or discard it',
-  '正在进入空间…': 'Entering the space…',
-  '正在载入空间…': 'Loading the space…',
-  '此设备第一次进入这个空间，正在载入主干': 'This device is entering the space for the first time and is loading main',
   说明已随上次存成的版本固定: 'The description was fixed when the version was saved',
   分支的起点不在主干的历史上: 'The branch base is not in the history of main',
   登记信息与云端的分支不一致: 'The registration does not match the branch in the cloud',
@@ -424,8 +408,6 @@ export const collaborationEnglish: Record<string, string> = {
   验证码: 'Verification code',
   发送验证码: 'Send code',
   登录: 'Sign in',
-  选择空间: 'Select space',
-  接受空间邀请: 'Accept space invitation',
   邀请链接: 'Invitation link',
   接受邀请: 'Accept invitation',
   邀请链接格式错误: 'Invalid invitation link',
@@ -435,17 +417,10 @@ export const collaborationEnglish: Record<string, string> = {
   '打开分支：{v0}': 'Open branch: {v0}',
   名称不能为空: 'The name cannot be empty',
   主干: 'Main',
-  '进入空间后可以浏览主干、在分支上修改，并审核变更请求':
-    'After entering a space you can browse Main, change data on a branch and review change requests',
   离线可继续的分支: 'Branches you can continue offline',
   '离线分支：{v0}': 'Offline branch: {v0}',
   '离线时只能打开上次在线验证过、仍然解锁的本机分支；联网后才能推送与审核':
     'Offline you can only open local branches that were verified online and are still unlocked; push and review need a connection',
-  '邀请链接由空间管理员创建，只对受邀邮箱有效；接受后即进入该空间':
-    'Invitation links are created by space admins and only work for the invited email; accepting takes you into the space',
-  '暂无可访问的空间，请接受邀请。登录不会自动成为管理员。':
-    'No accessible spaces yet. Accept an invitation; signing in does not make you an admin.',
-  粘贴空间管理员发来的邀请链接: 'Paste the invitation link from a space admin',
   '修改来自历史版本的恢复，推送后形成新的版本':
     'These changes come from restoring a past version; pushing creates a new version',
   '另存为新分支…': 'Save as new branch…',
@@ -455,10 +430,10 @@ export const collaborationEnglish: Record<string, string> = {
   '还没存成版本的修改会全部撤回，列表与表单回到这条分支上次存成的版本；已存成的版本不受影响。':
     'Changes not yet stored as a version are all reverted; lists and forms return to the last stored version of this branch. Stored versions are not affected.',
   '本机副本需要修复，修改没有丢': 'The local copy needs repair; your changes are not lost',
-  离开此空间: 'Leave this space',
+  离开工作台: 'Leave the workbench',
   另一个标签页正在拉取: 'Another tab is pulling',
   另一个标签页正在切换分支: 'Another tab is switching branches',
-  另一个标签页正在进入这个空间: 'Another tab is entering this space',
+  另一个标签页正在进入工作台: 'Another tab is entering the workbench',
   另一个标签页正在从本机数据导入: 'Another tab is importing from local data',
   另一个标签页正在推送: 'Another tab is pushing',
   '另一个标签页已切换到分支：{v0}': 'Another tab switched to branch: {v0}',
@@ -467,7 +442,6 @@ export const collaborationEnglish: Record<string, string> = {
   本页: 'This tab',
   '{v0}正在{v1}，结束后自动恢复': '{v0} is running: {v1}. This page resumes when it finishes',
   切换分支: 'Switch branches',
-  进入空间: 'Enter the space',
   从本机数据导入: 'Import from local data',
   '已进行 {v0} 秒': '{v0} seconds elapsed',
   '这张表单是在「{v0}」上打开的，另一个标签页已切到「{v1}」':
@@ -490,10 +464,8 @@ export const collaborationEnglish: Record<string, string> = {
   '这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续':
     'This branch has been merged, and the Main versions not merged in include that merge. Use “View Main” to see the merged data; use “Save as new branch…” to keep unpushed changes',
   查看主干: 'View Main',
-  正在进入空间: 'Opening the space',
+  正在进入工作台: 'Opening the workbench',
   浏览器不支持: 'Browser not supported',
-  '这个浏览器缺少多标签页协调所需的能力（Web Locks），无法进入空间。请换用较新的浏览器。':
-    'This browser lacks what is needed to coordinate tabs (Web Locks), so spaces cannot be opened. Use a newer browser.',
   '这条分支建在更新的主干版本上：先点「拉取」拉取 {v0} 个主干版本，再打开它':
     'This branch starts from a newer Main version: click “Pull” to pull {v0} Main versions first, then open it',
   '这条分支在另一台设备上推送了 {v0} 个版本，本机也有 {v1} 项云端没有的修改':
@@ -517,8 +489,8 @@ export const collaborationEnglish: Record<string, string> = {
   已推送的分支不能在这里改名: 'A pushed branch cannot be renamed here',
   与我已有的分支重名: 'You already have a branch with this name',
   上次推送的结果尚未确认: 'The result of the last push is not confirmed yet',
-  '修改保存在此设备；推送后本空间有查看权的成员可以看到，合并后才进入主干':
-    'Changes are saved on this device. After you push, members who can view this space can see them; they reach Main once merged',
+  '修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干':
+    'Changes are saved on this device. After you push, members who can view the workbench can see them; they reach Main once merged',
   '已推送的版本成员可见；未推送 {v0} 项，只存在于此设备':
     'Pushed versions are visible to members; {v0} unpushed changes exist only on this device',
   '已推送的版本成员可见；合并后才进入主干': 'Pushed versions are visible to members; they reach Main once merged',
@@ -580,28 +552,26 @@ export const collaborationEnglish: Record<string, string> = {
   '会话已过期，请联网登录': 'Session expired. Connect to sign in.',
   '会话已过期，请重新登录': 'Session expired. Sign in again.',
   '上次请求记录损坏，已清理': 'The saved request record was corrupted and has been cleared.',
-  '空间里的修改已锁定，请重新验证身份与权限':
-    'Changes in this space are locked. Verify your identity and permissions again.',
+  '工作台里的修改已锁定，请重新验证身份与权限':
+    'Changes in the workbench are locked. Verify your identity and permissions again.',
   '先确认或重试上次请求，再执行新的云端变更':
     'Confirm or retry the previous request before making another server change.',
   '邀请无效或登录邮箱不匹配，请切换账号': 'Invalid invitation or mismatched email. Switch accounts and try again.',
   协作服务尚未配置或响应格式不正确: 'The collaboration service is not configured or returned an invalid response.',
   加载更早的版本: 'Load earlier versions',
-  '上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃':
-    'The previous request is older than the receipt retention period, so its outcome cannot be confirmed. Check the space status, then resend or discard it.',
   重新发送上次请求: 'Resend previous request',
   放弃上次请求: 'Discard previous request',
   '待上传版本已超过回执保留期，请核对云端版本后确认推送':
     'Unsent versions are older than the receipt retention period. Check the cloud version, then confirm the push.',
-  空间与应用标识不能包含冒号: 'Space and application IDs cannot contain a colon',
+  工作台与应用标识不能包含冒号: 'Workbench and application IDs cannot contain a colon',
   身份校验必须且只能配置一种签名密钥: 'Configure exactly one token signing key source',
   签名密钥地址格式错误: 'The signing key URL is invalid',
   '使用 JWKS 校验令牌时必须配置签发者': 'Configure the token issuer when verifying with JWKS',
-  审计归档规则至少要按天数或按条数之一: 'An audit archive rule needs an age in days, a per-space count, or both',
+  审计归档规则至少要按天数或按条数之一: 'An audit archive rule needs an age in days, a per-workbench count, or both',
   审计归档策略的取值不合法: 'An audit archive policy setting is invalid',
-  '读取空间数据失败，请稍后重试': 'Could not read space data. Try again later',
+  '读取工作台数据失败，请稍后重试': 'Could not read workbench data. Try again later',
   先推送或放弃当前修改再恢复: 'Push or discard your current changes before restoring',
-  空间库配置不正确: 'The space database is not configured correctly',
+  工作台副本配置不正确: 'The workbench database is not configured correctly',
   '已把历史版本恢复为修改，推送后送审': 'The past version is now changes; push them, then submit for review',
   '已复制到分支，尚未推送': 'Copied into the branch; not pushed yet',
   '已放弃修改，分支回到上一个版本': 'Changes discarded; the branch is back at its last version',
@@ -621,14 +591,14 @@ export const collaborationEnglish: Record<string, string> = {
   确认放弃: 'Discard',
   加载更早的变更请求: 'Load earlier change requests',
   加载更早的通知: 'Load earlier notifications',
-  '勾选权限后点「保存权限」；移除成员会立即撤销他在这个空间的全部权限':
-    'Tick permissions and click Save permissions; removing a member immediately revokes all of their permissions in this space',
+  '勾选权限后点「保存权限」；移除成员会立即撤销他在工作台的全部权限':
+    'Tick permissions and click Save permissions; removing a member immediately revokes all of their permissions in the workbench',
   成员: 'Member',
   操作: 'Actions',
   你: 'You',
   '{v0} 的权限：{v1}': '{v0} permission: {v1}',
-  '移除 {v0} 后，他会立即失去这个空间的全部权限，页面随即锁定；他本机的修改保留但不能再推送。':
-    'After removing {v0}, they immediately lose all permissions in this space and their page locks; their local changes are kept but can no longer be pushed.',
+  '移除 {v0} 后，他会立即失去工作台的全部权限，页面随即锁定；他本机的修改保留但不能再推送。':
+    'After removing {v0}, they immediately lose all permissions in the workbench and their page locks; their local changes are kept but can no longer be pushed.',
   确认移除: 'Remove member',
   '把链接发给 {v0}；对方用这个邮箱登录后即可接受邀请，链接 7 天内有效。':
     'Send this link to {v0}; they can accept after signing in with that email. The link is valid for 7 days.',
@@ -656,7 +626,8 @@ export const collaborationEnglish: Record<string, string> = {
   通知: 'Notifications',
   在线: 'Online',
   离线: 'Offline',
-  团队空间: 'Team spaces',
+  工作台: 'Workbench',
+  还没有邀请记录: 'No invitations yet',
   '{v0} 人在线': '{v0} online',
   在线成员: 'Online members',
   '（你）': ' (you)',
@@ -677,8 +648,8 @@ export const collaborationEnglish: Record<string, string> = {
   查看原文: 'View raw details',
   这个版本的改动: 'Changes in this version',
   这个版本的完整数据: 'Full data at this version',
-  '无需密码：用邮箱收到的验证码登录，在团队空间里一起编辑、审核和合并数据':
-    'No password needed: sign in with the code sent to your email to edit, review and merge data together in team spaces',
+  '无需密码：用邮箱收到的验证码登录，在工作台里一起编辑、审核和合并数据':
+    'No password needed: sign in with the code sent to your email to edit, review and merge data together in the workbench',
   '已识别邀请链接：用受邀邮箱登录后即可接受邀请':
     'Invitation link detected: sign in with the invited email to accept it',
   '6 位数字': '6-digit code',
@@ -730,7 +701,7 @@ export const collaborationEnglish: Record<string, string> = {
   没有符合筛选的讨论: 'No discussions match this filter',
   '对这条变更请求、某条记录或某个字段发表意见': 'Comment on this change request, a record or a field',
   批准: 'Approved',
-  初始化空间: 'Initialized space',
+  初始化工作台: 'Initialized workbench',
   创建邀请: 'Created invitation',
   更新成员权限: 'Updated member permissions',
   更新主干保护: 'Updated branch protection for main',
@@ -757,24 +728,54 @@ export const collaborationEnglish: Record<string, string> = {
   '本机记录 {v0} 条': '{v0} local records',
   '同 ID 记录 {v0} 条': '{v0} with the same ID',
   '冲突 {v0} 条': '{v0} conflicts',
-  '你已不是这个空间的成员，空间里的修改已锁定': 'You are no longer a member of this space; its changes are locked',
+  '你已不是工作台的成员，工作台里的修改已锁定': 'You are no longer a member of the workbench; its changes are locked',
   首次使用需要联网登录: 'Connect to sign in the first time',
   '账号：{v0}': 'Account: {v0}',
   已登录: 'Signed in',
   '离线 · 使用上次验证过的身份': 'Offline \u00b7 using the identity verified last time',
-  '无需密码：用邮箱收到的验证码登录，登录后使用本机工作台与团队空间':
-    'No password needed: sign in with the code sent to your email to use the local workbench and team spaces',
-  '登录不会上传本机数据。空间里的修改在会话确认前保持锁定。':
-    'Signing in does not upload local data. Changes in spaces stay locked until your session is confirmed.',
+  '无需密码：用邮箱收到的验证码登录，登录后直接进入工作台':
+    'No password needed: sign in with the code sent to your email and go straight to the workbench',
+  '登录不会上传本机数据。工作台里的修改在会话确认前保持锁定。':
+    'Signing in does not upload local data. Changes in the workbench stay locked until your session is confirmed.',
   去登录: 'Sign in',
-  登录后进入团队空间: 'Sign in to use team spaces',
   '登录状态已失效或已退出，重新登录后回到这里。':
     'You signed out or your session expired. Sign in again to come back here.',
   协作: 'Collaboration',
   设置: 'Settings',
-  回到工作台: 'Back to workbench',
+  回到工作台: 'Back to the workbench',
   '这些数据只在此设备上，不会进入工作台，其他成员也看不到。':
-    'This data stays on this device only — it never enters the workbench, and other members cannot see it.'
+    'This data stays on this device only — it never enters the workbench, and other members cannot see it.',
+  先登录: 'Sign in first',
+  进入工作台: 'open the workbench',
+  '正在载入工作台…': 'Loading the workbench…',
+  '此设备第一次进入工作台，正在载入主干': 'This device is opening the workbench for the first time and is loading main',
+  '正在进入工作台…': 'Opening the workbench…',
+  登录后进入工作台: 'Sign in to open the workbench',
+  '上次请求还没有得到确认：可以按原请求确认结果或重试':
+    'Your last request has not been confirmed yet: confirm its result or retry it with the original request',
+  '上次请求已超过回执保留期，无法确认是否已生效，请核对工作台状态后重新发送或放弃':
+    'Your last request is past the receipt retention period and its result cannot be confirmed. Check the workbench, then resend or discard it',
+  我的修改: 'My changes',
+  审计: 'Audit',
+  主干保护: 'Main protection',
+  还不是成员: 'Not a member yet',
+  '需要先接受工作台管理员发来的邀请。登录不会自动成为管理员。':
+    'Accept an invitation from a workbench administrator first. Signing in does not make you an administrator.',
+  无权访问: 'No access',
+  '你已不是这个工作台的成员，此设备上的工作台副本已锁定。':
+    'You are no longer a member of this workbench. The workbench copy on this device is locked.',
+  '此设备还没有完成工作台的首次载入，联网后再进入。':
+    'This device has not finished loading the workbench for the first time. Go online to open it.',
+  '工作台在此设备上的数据已锁定：联网登录同一账号、确认仍是成员后解锁。':
+    'The workbench data on this device is locked. Sign in to the same account online and confirm your membership to unlock it.',
+  '这个浏览器缺少多标签页协调所需的能力（Web Locks），无法进入工作台。请换用较新的浏览器。':
+    'This browser lacks the multi-tab coordination the workbench needs (Web Locks). Use a newer browser.',
+  '工作台的首次载入没有完成，此设备上不显示载入了一半的数据。可以重试。':
+    'The first load of the workbench did not finish. Partially loaded data is not shown on this device. You can retry.',
+  粘贴工作台管理员发来的邀请链接: 'Paste the invitation link from a workbench administrator',
+  接受工作台邀请: 'Accept a workbench invitation',
+  '邀请链接由工作台管理员创建，只对受邀邮箱有效；接受后即进入工作台':
+    'Invitation links are created by workbench administrators and work only for the invited email. Accepting opens the workbench'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

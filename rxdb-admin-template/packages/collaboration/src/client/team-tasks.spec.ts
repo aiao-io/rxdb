@@ -346,7 +346,7 @@ describe('匿名数据导入与会话锁定', () => {
     await create(tasks, 'AssetCategory', { name: '保留的草稿' });
     await tasks.logout();
     expect(tasks.database).toBeUndefined();
-    expect(() => tasks.assert(context)).toThrow('空间里的修改已锁定');
+    expect(() => tasks.assert(context)).toThrow('工作台里的修改已锁定');
     expect(tasks.ledger.list(admin.id).map(entry => entry.locked)).toEqual([true]);
     expect(await tasks.coldRestore(admin.id, Date.now() + 60000, Date.now())).toEqual([]);
     await expect(tasks.coldRestore(admin.id, 1, Date.now())).rejects.toThrow('会话已过期，请联网登录');
@@ -411,7 +411,7 @@ async function memoryDevice() {
 const failingTask =
   (download: ExchangeDownload): ExchangeDownload =>
   async (branch, known) => {
-    if ('taskId' in branch) throw new CollaborationError('unavailable', '读取空间数据失败，请稍后重试');
+    if ('taskId' in branch) throw new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试');
     return download(branch, known);
   };
 /** 捕获位对不上时 `commit()` 的结果。 */
@@ -808,7 +808,7 @@ describe('位置模型：进入空间即停在一条工作分支上（ADMIN-US-2
     let calls = 0;
     const flaky: ExchangeDownload = async (target, known) => {
       calls++;
-      if (calls > 1) throw new CollaborationError('unavailable', '读取空间数据失败，请稍后重试');
+      if (calls > 1) throw new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试');
       const page = await download(target, known);
       const cut = page.commits.findIndex(commit => commit.commitId === heads[0]);
       return { head: page.head, more: true, commits: page.commits.slice(0, cut + 1) };

@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createAsset, createCategory, expectListHasRows, resetE2eState, settleAnimations } from './e2e-utils.js';
+import {
+  chooseLocale,
+  createAsset,
+  createCategory,
+  expectListHasRows,
+  resetE2eState,
+  settleAnimations
+} from './e2e-utils.js';
 
 async function expectTableFillsContent(page: Page): Promise<void> {
   await expect
@@ -25,9 +32,9 @@ async function expectTableFillsContent(page: Page): Promise<void> {
 test.beforeEach(async ({ page }) => {
   await resetE2eState(page);
   await page.setViewportSize({ width: 1024, height: 720 });
-  await page.goto('/entities/assets/AssetCategory');
+  await page.goto('/local/entities/assets/AssetCategory');
   await createCategory(page, '布局测试分类');
-  await page.goto('/entities/assets/Asset');
+  await page.goto('/local/entities/assets/Asset');
   await expect(page.getByTestId('entity-empty-state')).toBeVisible();
 });
 
@@ -186,9 +193,7 @@ test('操作列根据内容自动计算宽度，并遵守最大宽度设置', as
   const before = await columnWidths(page);
   expect(before).toMatchObject({ width: 'auto', minWidth: undefined, maxWidth: undefined });
 
-  await page.getByTestId('admin-widget-language').click();
-  await page.getByRole('menuitemradio', { name: 'English' }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await chooseLocale(page, 'en');
   await expect.poll(async () => (await columnWidths(page)).actions).toBeGreaterThan(before.actions);
 
   const canvas = page.getByTestId('entity-shell').locator('canvas').first();

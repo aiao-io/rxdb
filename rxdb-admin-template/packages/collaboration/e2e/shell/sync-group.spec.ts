@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { roleFixture } from '../fixtures.js';
-import { createRecord, createTask, login, secondTab, selectTeam } from '../support/index.js';
+import { createRecord, createTask, enterWorkbench, login, secondTab } from '../support/index.js';
 
 /** 顶栏同步组与其中的部件。 */
 const group = (page: Page) => page.getByTestId('workbench-sync-group');
@@ -21,9 +21,9 @@ function commandLog(page: Page) {
 /** 编辑者进入需要审核的空间，新建任务并保存一条记录（↑N 为 1）。 */
 async function editorWithOneEdit(page: Page) {
   const fixture = await roleFixture(page.request);
-  const space = fixture.spaces.review;
+  const space = fixture.workbench;
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, space.name);
+  await enterWorkbench(page);
   await createTask(page, '顶栏同步组');
   await createRecord(page, '资产分类', { 分类名: '顶栏同步组的分类' });
   await expect(part(page, 'sync-pushable-count')).toHaveText('1');
@@ -34,7 +34,7 @@ test('顶栏同步组：每页都在、轮次跨页保持；在线状态不刷�
   page
 }) => {
   const commands = commandLog(page);
-  const { space } = await editorWithOneEdit(page);
+  await editorWithOneEdit(page);
   const header = group(page);
   await expect(header).toHaveAttribute('role', 'group');
   await expect(header).toHaveAccessibleName('推送与拉取');
@@ -58,7 +58,8 @@ test('顶栏同步组：每页都在、轮次跨页保持；在线状态不刷�
   const round = await header.getAttribute('data-sync-round');
   await page.getByTestId('space-history').click();
   await expect(group(page)).toHaveAttribute('data-sync-round', round!);
-  await expect(page.getByTestId('shell-location')).toHaveText(/./);
+  // 顶栏没有位置标识（D-26 顶栏只留全局入口，ADMIN-US-237）
+  await expect(page.getByTestId('shell-location')).toHaveCount(0);
 
   // 断网、恢复：文字依次跟随，恢复联网后不发上传与下载版本的请求，轮次不变
   const before = commands.length;
@@ -80,9 +81,9 @@ test('顶栏同步组：每页都在、轮次跨页保持；在线状态不刷�
   await expect(result).toContainText('1');
   await expect(part(page, 'sync-pushable-count')).toHaveCount(0);
 
-  // 新标签页的轮次号从 0 起（内核随协作页懒加载：新标签页先进空间；按地址直接进空间随 ADMIN-US-237 交付）
-  const tab = await secondTab(page, '/collaboration');
-  await selectTeam(tab, space.name);
+  // 新标签页的轮次号从 0 起（按地址直接进入工作台，ADMIN-US-237）
+  const tab = await secondTab(page, '/');
+  await enterWorkbench(tab);
   await expect(group(tab)).toHaveAttribute('data-sync-round', '0');
   await tab.close();
 });
@@ -131,7 +132,7 @@ test('停用情形：没有可推送的修改、离线、进行中；按钮可�
   const commands = commandLog(page);
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   await createTask(page, '停用情形');
   const push = part(page, 'sync-push');
   await expect(push).toHaveAttribute('aria-disabled', 'true');
@@ -154,7 +155,7 @@ test('只读成员：去掉推送按钮的停用标记后点击，被内核按�
   const commands = commandLog(page);
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.viewer);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   const push = part(page, 'sync-push');
   await expect(push).toHaveAttribute('aria-disabled', 'true');
   // 去掉停用标记与点击在同一个任务里完成：同步组重绘会换掉按钮、标记随之回来

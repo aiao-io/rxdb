@@ -1,6 +1,7 @@
 import type { EntityFormData, FormFieldChangeEvent, FormFieldConfig, FormValidationResult } from '@aiao/rxdb-model';
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { afterEach, describe, expect, it } from 'vitest';
+import { nextTick } from 'vue';
 import EntityForm from '../../entity-form/EntityForm.vue';
 
 /**
@@ -11,6 +12,16 @@ import EntityForm from '../../entity-form/EntityForm.vue';
  * `@aiao/rxdb-model` 的真实 `parseEntityFieldValue` / `validateForm`。
  * 不复制任何组件逻辑到 spec 内。
  */
+
+async function selectOptions(field: HTMLElement): Promise<HTMLElement[]> {
+  field.querySelector<HTMLButtonElement>('[role=combobox]')!.click();
+  await nextTick();
+  const trigger = field.querySelector('[role=combobox]')!;
+  const list = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+  return [...(list?.querySelectorAll<HTMLElement>('[role=option]') ?? [])];
+}
+
+enableAutoUnmount(afterEach);
 
 const FIELDS: FormFieldConfig[] = [
   { field: 'name', displayName: '名称', type: 'string', required: true },
@@ -79,6 +90,7 @@ describe('EntityForm（真实组件）', () => {
     }> = {}
   ) {
     const wrapper = mount(EntityForm, {
+      attachTo: document.body,
       props: {
         fields: inputs.fields ?? FIELDS,
         data: inputs.data ?? DATA,
@@ -123,7 +135,7 @@ describe('EntityForm（真实组件）', () => {
 
     expect(fieldset(wrapper, '名称').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(wrapper, '启用').querySelector('input[type=checkbox]')).toBeTruthy();
-    expect(fieldset(wrapper, '状态').querySelector('select')).toBeTruthy();
+    expect(fieldset(wrapper, '状态').querySelector('[role=combobox]')).toBeTruthy();
     expect(fieldset(wrapper, '截止时间').querySelector('input[type=datetime-local]')).toBeTruthy();
     expect(fieldset(wrapper, '分数').querySelector('input[type=number]')).toBeTruthy();
     expect(fieldset(wrapper, '数量').querySelector('input[type=number]')).toBeTruthy();
@@ -131,14 +143,14 @@ describe('EntityForm（真实组件）', () => {
     expect(fieldset(wrapper, '权重').querySelector('input[type=text]')).toBeTruthy();
     expect(fieldset(wrapper, '元数据').querySelector('textarea')).toBeTruthy();
     expect(fieldset(wrapper, '属性').querySelector('textarea')).toBeTruthy();
-    expect(fieldset(wrapper, '负责人').querySelector('select')).toBeTruthy();
-    expect(fieldset(wrapper, '头像').querySelector('select')).toBeTruthy();
+    expect(fieldset(wrapper, '负责人').querySelector('[role=combobox]')).toBeTruthy();
+    expect(fieldset(wrapper, '头像').querySelector('[role=combobox]')).toBeTruthy();
     expect(fieldset(wrapper, '备注').querySelector('input[type=text]')).toBeTruthy();
   });
 
-  it('enum 渲染全部枚举值，nullable 时带 (空) 选项', () => {
+  it('enum 渲染全部枚举值，nullable 时带 (空) 选项', async () => {
     const { wrapper } = render();
-    const options = [...fieldset(wrapper, '状态').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const options = (await selectOptions(fieldset(wrapper, '状态'))).map(o => o.textContent?.trim());
 
     expect(options).toEqual(['(空)', 'new', 'doing', 'done']);
   });
@@ -155,10 +167,10 @@ describe('EntityForm（真实组件）', () => {
         : [{ id: 'a-1', displayName: 'logo.png' }]
     });
 
-    const ownerOptions = [...fieldset(wrapper, '负责人').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const ownerOptions = (await selectOptions(fieldset(wrapper, '负责人'))).map(o => o.textContent?.trim());
     expect(ownerOptions).toEqual(['(空)', '张三', '李四']);
 
-    const avatarOptions = [...fieldset(wrapper, '头像').querySelectorAll('option')].map(o => o.textContent?.trim());
+    const avatarOptions = (await selectOptions(fieldset(wrapper, '头像'))).map(o => o.textContent?.trim());
     expect(avatarOptions).toEqual(['(空)', 'logo.png']);
   });
 
@@ -179,7 +191,7 @@ describe('EntityForm（真实组件）', () => {
     const { wrapper } = render({ mode: 'view' });
 
     expect(wrapper.element.querySelector('input')).toBeNull();
-    expect(wrapper.element.querySelector('select')).toBeNull();
+    expect(wrapper.element.querySelector('[role=combobox]')).toBeNull();
     expect(wrapper.element.querySelector('textarea')).toBeNull();
     expect(wrapper.element.querySelectorAll('.input-ghost').length).toBe(FIELDS.length - 1);
   });
@@ -240,12 +252,10 @@ describe('EntityForm（真实组件）', () => {
 
   it('枚举变更写入解析后的字符串', async () => {
     const { wrapper, vm } = render();
-    const select = fieldset(wrapper, '状态').querySelector('select') as HTMLSelectElement;
-
-    select.value = 'done';
-    select.dispatchEvent(new Event('change'));
-    await wrapper.vm.$nextTick();
-
+    const options = await selectOptions(fieldset(wrapper, '状态'));
+    const done = options.find(option => option.textContent?.trim() === 'done')!;
+    done.click();
+    await nextTick();
     expect(vm.formData['status']).toBe('done');
   });
 
@@ -378,6 +388,7 @@ describe('EntityForm format 语义控件（真实组件）', () => {
     inputs: Partial<{ fields: FormFieldConfig[]; data: EntityFormData; mode: 'view' | 'edit' | 'create' }> = {}
   ) {
     const wrapper = mount(EntityForm, {
+      attachTo: document.body,
       props: {
         fields: inputs.fields ?? FORMAT_FIELDS,
         data: inputs.data ?? FORMAT_DATA,
@@ -477,11 +488,11 @@ describe('EntityForm format 语义控件（真实组件）', () => {
     expect(fieldChanged()?.[0].value).toEqual(['a', 'b']);
   });
 
-  it('enum options 渲染 label 且 disabled 选项不可选', () => {
+  it('enum options 渲染 label 且 disabled 选项不可选', async () => {
     const { wrapper } = render();
-    const options = [...fieldset(wrapper, '状态二').querySelectorAll('option')];
+    const options = await selectOptions(fieldset(wrapper, '状态二'));
     expect(options.map(o => o.textContent?.trim())).toEqual(['叉', '勾']);
-    expect((options[1] as HTMLOptionElement).disabled).toBe(true);
+    expect(options[1].getAttribute('aria-disabled')).toBe('true');
   });
 
   it('dateTime display=time / datetime 映射对应输入类型与格式', () => {

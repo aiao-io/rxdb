@@ -78,16 +78,10 @@ export const local = {
   /** 三端发布预览的地址。 */
   staged: Object.fromEntries(frameworks.map(name => [name, `http://127.0.0.1:${ports.staged[name]}`]))
 };
-/** 预演工作区：初始化步骤登记的团队（稳定键，初始化幂等）。默认策略一个审核阶段，即「需要审核」的空间。 */
-export const deployedWorkspace = { teamId: 'admin-template-local', appId: 'assets', name: '本地预演团队' };
 /**
- * 本地开发的第二个空间（ADMIN-US-225）：稳定键，初始化后由种子清空审批阶段，即「直接推送」（零审批阶段）的空间。
- * 本阶段合并仍走变更请求；推送即进入主干由 ADMIN-US-261 交付。
+ * 预演与本地开发的工作台（D-25：一个部署一个工作台）：可信初始化登记的工作区（稳定键，初始化幂等）。默认策略一个审核阶段，
+ * 即主干保护为「需要审核」；两种进入主干的流程靠切换主干保护覆盖（ADMIN-US-243），不再有第二个空间。
  */
-export const directPushWorkspace = {
-  teamId: 'admin-template-local-direct',
-  appId: 'assets',
-  name: '本地直接推送空间'
-};
+export const deployedWorkspace = { teamId: 'admin-template-local', appId: 'assets', name: '本地预演团队' };
 /** 初始管理员账号（local-up 在 Auth 里建好并验证邮箱，ID 记在 stack.json）。 */
 export const ownerEmail = 'owner@admin-template.local';

@@ -5,6 +5,7 @@ import {
   openPreferences,
   preferencesStorageKey,
   resetE2eState,
+  showAllHeaderWidgets,
   storedPreferenceValues
 } from './e2e-utils.js';
 
@@ -19,7 +20,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('齿轮打开抽屉，五个页签；Esc 关闭', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const drawer = await openPreferences(page);
     await expect(drawer.getByRole('tab')).toHaveText(['外观', '布局', '快捷键', '通用', '拓展']);
     await page.keyboard.press('Escape');
@@ -27,13 +28,13 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('快捷键 Mod+, 打开抽屉', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await page.keyboard.press('ControlOrMeta+,');
     await expect(page.getByTestId('admin-preferences')).toBeVisible();
   });
 
   test('主题：点击卡片立即生效、刷新保留，重置恢复默认', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const root = page.locator('html');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-theme-dracula').click();
@@ -55,7 +56,7 @@ test.describe('后台外壳：偏好抽屉', () => {
     { name: 'material-dark', label: 'Material Dark', scheme: 'dark', background: 'rgb(20, 22, 24)' }
   ]) {
     test(`${label}：参考配色、大圆角、宽留白，刷新保留，切回浅色恢复布局`, async ({ page }) => {
-      await page.goto('/search');
+      await page.goto('/local/search');
       const root = page.locator('html');
       const shell = page.getByTestId('admin-shell');
       const content = page.locator('.admin-content');
@@ -85,7 +86,7 @@ test.describe('后台外壳：偏好抽屉', () => {
 
   test('Material：窄屏保留留白，侧栏可打开且内容不横向溢出', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/search');
+    await page.goto('/local/search');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-theme-material').click();
     await page.keyboard.press('Escape');
@@ -100,7 +101,9 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('顶栏主题按钮在 系统 / 亮 / 暗 / 各主题 间循环', async ({ page }) => {
-    await page.goto('/search');
+    // 平台部件默认不在顶栏（D-26，ADMIN-US-227）：这条用例专测顶栏上的部件，先在偏好里打开它们
+    await showAllHeaderWidgets(page);
+    await page.goto('/local/search');
     const root = page.locator('html');
     const toggle = page.getByTestId('admin-widget-theme');
     await toggle.click();
@@ -111,7 +114,9 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('顶栏全屏按钮进入全屏，外部退出后状态同步回来', async ({ page }) => {
-    await page.goto('/search');
+    // 平台部件默认不在顶栏（D-26，ADMIN-US-227）：这条用例专测顶栏上的部件，先在偏好里打开它们
+    await showAllHeaderWidgets(page);
+    await page.goto('/local/search');
     const toggle = page.getByTestId('admin-widget-fullscreen');
     await expect(toggle).toHaveAttribute('aria-label', '全屏');
     await toggle.click();
@@ -126,7 +131,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('布局：切到顶栏导航后侧栏消失、顶栏出现水平菜单，刷新保留', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-tab-layout').click();
     await drawer.getByTestId('pref-app.layout-header-nav').click();
@@ -157,7 +162,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('布局：顶栏 + 侧栏模式下顶栏横跨整个宽度，侧栏与页签 / 内容区排在它下面', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-tab-layout').click();
     await drawer.getByTestId('pref-app.layout-header-sidebar-nav').click();
@@ -182,7 +187,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('布局：全屏内容模式没有侧栏与页脚，顶栏保留以便再次打开设置', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-tab-layout').click();
     await drawer.getByTestId('pref-footer.enable').check();
@@ -197,7 +202,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('侧栏折叠为图标轨，悬停临时展开，刷新后保留', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const sidebar = page.getByTestId('admin-sidebar');
     await expect(sidebar).toHaveAttribute('data-collapsed', 'false');
     const expanded = (await sidebar.boundingBox())?.width ?? 0;
@@ -217,7 +222,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('通用：开启水印后出现水印层，开启页脚后出现页脚', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await expect(page.getByTestId('admin-footer')).toHaveCount(0);
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-tab-general').click();
@@ -235,7 +240,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('导入偏好：粘贴 JSON 应用；非法内容给出错误且不改动', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const root = page.locator('html');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-import').click();
@@ -255,7 +260,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('导入非法时区后后台保持可用，刷新后仍能打开偏好', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-import').click();
     await drawer
@@ -275,7 +280,7 @@ test.describe('后台外壳：偏好抽屉', () => {
   });
 
   test('拓展：搜索每页条数即时生效、按应用前缀持久化，刷新保留且可恢复默认', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     for (let i = 1; i <= 6; i++) {
       await createCategory(page, `扩展分页 ${i}`);
     }
@@ -332,15 +337,15 @@ test.describe('后台外壳：持久化与首屏', () => {
       url => /\/(src\/main\.tsx?|assets\/index-[^/]+\.js|main-[^/]+\.js)$/.test(url.pathname),
       route => route.abort()
     );
-    await page.goto('/search');
+    await page.goto('/local/search');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dracula');
     await expect(page.getByTestId('admin-shell')).toHaveCount(0);
   });
 
   test('跨标签同步：另一个标签页改了主题，当前页立即跟随', async ({ page, context }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const other = await context.newPage();
-    await other.goto('/search');
+    await other.goto('/local/search');
     const drawer = await openPreferences(other);
     await drawer.getByTestId('pref-theme-dracula').click();
     await expect(other.locator('html')).toHaveAttribute('data-theme', 'dracula');
@@ -348,7 +353,7 @@ test.describe('后台外壳：持久化与首屏', () => {
   });
 
   test('外观：字号、主色、圆角、灰色模式写入根节点，重置后全部清除', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const root = page.locator('html');
     const style = (name: string): Promise<string> =>
       root.evaluate((element, key) => element.style.getPropertyValue(key), name);
@@ -384,7 +389,7 @@ test.describe('后台外壳：持久化与首屏', () => {
       window.localStorage.setItem('theme', 'dark');
       window.localStorage.setItem('workbench-sidebar-pinned', '0');
     });
-    await page.goto('/search');
+    await page.goto('/local/search');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.getByTestId('admin-sidebar')).toHaveAttribute('data-collapsed', 'true');
     await expectStoredPreferences(page, { theme: { name: 'dark' }, sidebar: { collapsed: true } });
@@ -404,7 +409,7 @@ test.describe('后台外壳：侧栏宽度', () => {
   });
 
   test('拖拽手柄与键盘调整宽度，限制在 160–320，刷新后保留', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const resizer = page.getByTestId('admin-sidebar-resizer');
     await expect(resizer).toHaveAttribute('aria-valuenow', '240');
 
@@ -430,7 +435,7 @@ test.describe('后台外壳：侧栏宽度', () => {
   });
 
   test('拖动中侧栏紧跟指针：宽度过渡关闭、偏好不写入，松手后才提交并恢复过渡', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const resizer = page.getByTestId('admin-sidebar-resizer');
     const slot = page.locator('.admin-sidebar-slot');
     await expect(resizer).toHaveAttribute('aria-valuenow', '240');
@@ -465,7 +470,7 @@ test.describe('后台外壳：侧栏宽度', () => {
       const values = { app: { layout: 'header-sidebar-nav' } };
       window.localStorage.setItem(key, JSON.stringify({ version: 1, values }));
     }, preferencesStorageKey());
-    await page.goto('/search');
+    await page.goto('/local/search');
     await expect(page.getByTestId('admin-shell')).toHaveAttribute('data-layout', 'header-sidebar-nav');
     const slot = page.locator('.admin-sidebar-slot');
     const content = page.locator('#layout-content');
@@ -490,7 +495,7 @@ test.describe('后台外壳：侧栏宽度', () => {
   });
 
   test('菜单撑满侧栏：默认宽度与拖宽之后，菜单宽度都等于侧栏主体扣掉内边距后的可用宽度', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const menu = page.getByTestId('admin-menu');
     // daisyUI 的 .menu 默认 fit-content；admin.css 的 width: 100% 层序更靠前，会输给它，菜单就停在文字宽度、右侧留白
     const shortfall = (): Promise<number> =>
@@ -511,7 +516,7 @@ test.describe('后台外壳：侧栏宽度', () => {
   });
 
   test('菜单文字左侧的留白收紧：没有图标的分组不留图标位，子项只缩进一层', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const menu = page.getByTestId('admin-menu');
     await expect(menu).toBeVisible();
     // 各层元素离侧栏左缘的距离；文字起点用 Range 量文本节点（盒子左缘不含内边距与图标位）
@@ -542,14 +547,14 @@ test.describe('后台外壳：侧栏宽度', () => {
     await page.addInitScript(key => {
       window.localStorage.setItem(key, JSON.stringify({ version: 1, values: { navigation: { styleType: 'plain' } } }));
     }, preferencesStorageKey());
-    await page.goto('/search');
+    await page.goto('/local/search');
     const menu = page.getByTestId('admin-menu');
     await expect(menu).toHaveAttribute('data-style', 'plain');
     await expect(menu.getByRole('link', { name: '搜索' })).toHaveCSS('border-radius', '0px');
   });
 
   test('折叠为图标轨：每个图标在轨道里水平居中，菜单项不被侧栏裁掉', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const sidebar = page.getByTestId('admin-sidebar');
     await page.getByTestId('admin-sidebar-toggle').click();
     await expect(sidebar).toHaveAttribute('data-collapsed', 'true');
@@ -583,7 +588,7 @@ test.describe('后台外壳：侧栏宽度', () => {
       const values = { sidebar: { collapsed: true, collapsedShowTitle: true } };
       window.localStorage.setItem(key, JSON.stringify({ version: 1, values }));
     }, preferencesStorageKey());
-    await page.goto('/search');
+    await page.goto('/local/search');
     await page.mouse.move(800, 400);
     await expect(page.getByTestId('admin-sidebar')).toHaveAttribute('data-show-title', 'true');
 
@@ -611,21 +616,21 @@ test.describe('后台外壳：页签栏', () => {
   });
 
   test('点击品牌返回首页后取消页签高亮，关闭快捷键不删除旧页签', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const tabs = page.getByTestId('admin-tab');
     await expect(tabs).toHaveText(['搜索']);
     const link = tabs.getByRole('link', { name: '搜索', exact: true });
     await expect(link).toHaveAttribute('aria-current', 'page');
     await page.getByRole('link', { name: '工作台', exact: true }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/local$/);
     await expect(link).not.toHaveAttribute('aria-current');
     await page.keyboard.press('Alt+KeyW');
     await expect(tabs).toHaveText(['搜索']);
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/local$/);
   });
 
   test('访问页面生成页签；点击切换、关闭按钮、右键菜单关闭其他', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const tabs = page.getByTestId('admin-tab');
     await expect(tabs).toHaveText(['搜索']);
 
@@ -650,7 +655,7 @@ test.describe('后台外壳：页签栏', () => {
   });
 
   test('同一会话刷新后页签保留', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await page.getByTestId('admin-menu').getByRole('link', { name: '备份 / 恢复' }).click();
     const tabs = page.getByTestId('admin-tab');
     await expect(tabs).toHaveText(['搜索', '备份 / 恢复']);
@@ -659,7 +664,7 @@ test.describe('后台外壳：页签栏', () => {
   });
 
   test('固定页签没有关闭按钮，且不被「关闭其他」带走', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await page.getByTestId('admin-menu').getByRole('link', { name: '备份 / 恢复' }).click();
     const tabs = page.getByTestId('admin-tab');
     await expect(tabs).toHaveCount(2);
@@ -677,7 +682,7 @@ test.describe('后台外壳：页签栏', () => {
   });
 
   test('右键菜单「刷新」重新挂载当前页内容', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const input = page.getByTestId('search-input');
     await input.fill('临时输入');
     await page.getByTestId('admin-tab').first().click({ button: 'right' });
@@ -692,7 +697,7 @@ test.describe('后台外壳：命令面板', () => {
   });
 
   test('Mod+K 打开，按页面名搜索，回车跳转并关闭', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await page.keyboard.press('ControlOrMeta+K');
     const palette = page.getByTestId('admin-palette');
     await expect(palette).toBeVisible();
@@ -704,7 +709,7 @@ test.describe('后台外壳：命令面板', () => {
   });
 
   test('没有图标的命令条目与有图标的页面条目文字对齐', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await page.keyboard.press('ControlOrMeta+K');
     await expect(page.getByTestId('admin-palette-option').first()).toBeVisible();
     const textLeft = (group: string): Promise<number> =>
@@ -721,7 +726,7 @@ test.describe('后台外壳：命令面板', () => {
   });
 
   test('搜索按钮打开；方向键移动选中项；Esc 关闭', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await page.getByTestId('admin-widget-search').click();
     const options = page.getByTestId('admin-palette-option');
     await expect(options.first()).toHaveAttribute('aria-selected', 'true');
@@ -732,7 +737,7 @@ test.describe('后台外壳：命令面板', () => {
   });
 
   test('数据记录来源：全文命中的记录进入「数据记录」分组，回车跳到所属实体列表', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '面板检索样本');
     await page.getByTestId('backup-nav-link').click();
     await page.waitForURL('**/backup');
@@ -754,7 +759,7 @@ test.describe('后台外壳：窄屏', () => {
 
   test('顶栏搜索按钮不显示键帽和文字（手机没有键盘），可访问名称仍含键帽', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/search');
+    await page.goto('/local/search');
     const search = page.getByTestId('admin-widget-search');
     await expect(search).toBeVisible();
     await expect(search.locator('.kbd').first()).toBeHidden();
@@ -769,7 +774,7 @@ test.describe('后台外壳：快捷键', () => {
   });
 
   test('关闭总开关后 Mod+K 失效，搜索按钮仍可打开面板', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-tab-shortcuts').click();
     await drawer.getByTestId('pref-shortcuts.enable').uncheck();
@@ -783,7 +788,7 @@ test.describe('后台外壳：快捷键', () => {
   });
 
   test('单独停用「打开命令面板」后只有它失效', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const drawer = await openPreferences(page);
     await drawer.getByTestId('pref-tab-shortcuts').click();
     await drawer.getByTestId('pref-shortcut-palette').uncheck();
@@ -796,7 +801,7 @@ test.describe('后台外壳：快捷键', () => {
   });
 
   test('Mod+B 折叠 / 展开侧栏', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     const sidebar = page.getByTestId('admin-sidebar');
     await page.keyboard.press('ControlOrMeta+B');
     await expect(sidebar).toHaveAttribute('data-collapsed', 'true');
@@ -811,7 +816,9 @@ test.describe('后台外壳：锁屏', () => {
   });
 
   test('首次要求设置密码；再次锁定后错误密码被拒、正确密码解锁；刷新与 Esc 都不能绕过', async ({ page }) => {
-    await page.goto('/search');
+    // 平台部件默认不在顶栏（D-26，ADMIN-US-227）：这条用例专测顶栏上的部件，先在偏好里打开它们
+    await showAllHeaderWidgets(page);
+    await page.goto('/local/search');
     const lock = page.getByTestId('admin-lock');
     const input = page.getByTestId('admin-lock-input');
     const submit = page.getByTestId('admin-lock-submit');
@@ -840,7 +847,9 @@ test.describe('后台外壳：锁屏', () => {
   });
 
   test('忘记密码：确认重置后解锁，下次锁屏重新要求设置密码', async ({ page }) => {
-    await page.goto('/search');
+    // 平台部件默认不在顶栏（D-26，ADMIN-US-227）：这条用例专测顶栏上的部件，先在偏好里打开它们
+    await showAllHeaderWidgets(page);
+    await page.goto('/local/search');
     const lock = page.getByTestId('admin-lock');
     await page.getByTestId('admin-widget-lock').click();
     await page.getByTestId('admin-lock-input').fill('first-pass');
@@ -863,7 +872,9 @@ test.describe('后台外壳：多语言', () => {
   });
 
   test('切换到 English 后外壳文案随之切换，刷新保留', async ({ page }) => {
-    await page.goto('/search');
+    // 平台部件默认不在顶栏（D-26，ADMIN-US-227）：这条用例专测顶栏上的部件，先在偏好里打开它们
+    await showAllHeaderWidgets(page);
+    await page.goto('/local/search');
     await page.getByTestId('admin-widget-language').click();
     await page.getByRole('menuitemradio', { name: 'English' }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');

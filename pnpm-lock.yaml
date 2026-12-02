@@ -2127,6 +2127,12 @@ importers:
       '@lucide/angular':
         specifier: 1.82.0
         version: 1.82.0(@angular/common@22.2.4(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))
+      '@ui-sdk/angular':
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(@ui-sdk/core@0.1.0-beta.23)
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23
       '@visactor/vtable':
         specifier: ~1.26.9
         version: 1.26.9
@@ -2164,6 +2170,12 @@ importers:
       '@aiao/rxdb-i18n-react':
         specifier: workspace:^
         version: link:../rxdb-i18n-react
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23
+      '@ui-sdk/react':
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@visactor/vtable':
         specifier: ~1.26.9
         version: 1.26.9
@@ -2204,6 +2216,12 @@ importers:
       '@lucide/vue':
         specifier: ^1.77.0
         version: 1.82.0(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23
+      '@ui-sdk/vue':
+        specifier: 0.1.0-beta.23
+        version: 0.1.0-beta.23(@ui-sdk/core@0.1.0-beta.23)(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))
       '@visactor/vtable':
         specifier: ~1.26.9
         version: 1.26.9
@@ -10790,6 +10808,42 @@ packages:
   '@typescript-eslint/visitor-keys@8.74.0':
     resolution: {integrity: sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@ui-sdk/angular@0.1.0-beta.23':
+    resolution: {integrity: sha512-CrJzqN/IR2IZ4rUlbY98g3Q32IuBktD9YoK/qZ+Xbd1DLawkfAcYQnPspsgHGh64ozX1F0GUhZ+YLwtt1z/c3g==}
+    peerDependencies:
+      '@angular/core': 22.2.4
+      '@ui-sdk/core': ^0.1.0-beta.23
+
+  '@ui-sdk/core@0.1.0-beta.23':
+    resolution: {integrity: sha512-lf+hlu/5gijnjXsPL/VtTPTSzzoL18lSt4WJ9jfUg7xdU3QN4WH/AjXs/z6Vdp6+Ctg2gqpliAqidlJkYg8omg==}
+
+  '@ui-sdk/react@0.1.0-beta.23':
+    resolution: {integrity: sha512-3ahRPFjaN5TgVV/lucbZ8mZ8G/vqmaEVPFS2EGAY0u5SsvvhW9BMTr5Mx5iiRcOvF5e/qd1WNmnj7wQs2o1ekQ==}
+    peerDependencies:
+      '@types/react': '>=19.2.10'
+      '@ui-sdk/core': ^0.1.0-beta.23
+      react: ^19.3.0
+      react-dom: ^19.3.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
+  '@ui-sdk/vue@0.1.0-beta.23':
+    resolution: {integrity: sha512-FhLykq3Rp/pPy6f8vhE6VhluNH1sqOI6LxBV1907eTdjVYDaa3lblBmKDzK9m4WSeDcXAS+c0Yf4pzBplbbO2g==}
+    peerDependencies:
+      '@nuxt/kit': ^4.0.0 || ^5.0.0-0
+      '@nuxt/schema': ^4.0.0 || ^5.0.0-0
+      '@ui-sdk/core': ^0.1.0-beta.23
+      nuxt: ^4.0.0 || ^5.0.0-0
+      vue: ^3.5.43
+    peerDependenciesMeta:
+      '@nuxt/kit':
+        optional: true
+      '@nuxt/schema':
+        optional: true
+      nuxt:
+        optional: true
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
@@ -19688,11 +19742,6 @@ packages:
       uglify-js:
         optional: true
 
-  terser@5.51.2:
-    resolution: {integrity: sha512-bWnjSNscmuI+GJze6ZupnHP8G/cTcsJF+bXCeQknk2SHQsgbNJnLrqiH9jZ2W4STPVXH2mDKKRX3iwPhc9Cn/Q==}
-    engines: {node: '>=10'}
-    hasBin: true
-
   terser@5.51.4:
     resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
@@ -28137,7 +28186,7 @@ snapshots:
     dependencies:
       serialize-javascript: 7.1.4
       smob: 1.6.2
-      terser: 5.51.2
+      terser: 5.51.4
     optionalDependencies:
       rollup: 4.67.5
 
@@ -30129,6 +30178,26 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 8.74.0
       eslint-visitor-keys: 5.0.1
+
+  '@ui-sdk/angular@0.1.0-beta.23(@angular/core@22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2))(@ui-sdk/core@0.1.0-beta.23)':
+    dependencies:
+      '@angular/core': 22.2.4(@angular/compiler@22.2.4)(rxjs@7.8.2)
+      '@ui-sdk/core': 0.1.0-beta.23
+
+  '@ui-sdk/core@0.1.0-beta.23': {}
+
+  '@ui-sdk/react@0.1.0-beta.23(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@ui-sdk/core': 0.1.0-beta.23
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.3
+
+  '@ui-sdk/vue@0.1.0-beta.23(@ui-sdk/core@0.1.0-beta.23)(vue@3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb)))':
+    dependencies:
+      '@ui-sdk/core': 0.1.0-beta.23
+      vue: 3.5.46(typescript@6.0.3(patch_hash=ef3c2292deb88eb14130359d5acc1febc0226af46b7b945db6c7250c6cb4efbb))
 
   '@ungap/structured-clone@1.4.0': {}
 
@@ -41213,13 +41282,6 @@ snapshots:
       lightningcss: 1.33.0
       postcss: 8.5.33
       uglify-js: 3.19.3
-
-  terser@5.51.2:
-    dependencies:
-      '@jridgewell/source-map': 0.3.11
-      acorn: 8.19.0
-      commander: 2.20.3
-      source-map-support: 0.5.21
 
   terser@5.51.4:
     dependencies:

@@ -2,9 +2,15 @@ import type { RelationFieldActionContext } from '@aiao/rxdb-model';
 import { EntityListComponent } from '@aiao/rxdb-model-angular';
 import { Component, computed, input, output, provideZonelessChangeDetection, type TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { recordIdsFilter, recordListSearch } from '@rxdb-admin-template/collaboration/auth';
+import {
+  recordIdsFilter,
+  recordListSearch,
+  registerSpaceUnsavedSink,
+  shellLocation
+} from '@rxdb-admin-template/collaboration/auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EntityListPage from './entity-list-page';
 
@@ -49,47 +55,117 @@ async function page(url: string) {
   return { harness, root, probe };
 }
 
-describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideZonelessChangeDetection(),
-        provideRouter([{ path: 's/:space/entities/:namespace/:name', component: EntityListPage }])
-      ]
-    });
-    TestBed.overrideComponent(EntityListPage, {
-      remove: { imports: [EntityListComponent] },
-      add: { imports: [EntityListProbe] }
-    });
+/** 工作台的实体页在站点根下，本机数据的在 `/local` 子树里（ADMIN-US-237）；两处是同一个页面，实体列表换成替身。 */
+function configureEntityRoutes(): void {
+  TestBed.configureTestingModule({
+    providers: [
+      provideZonelessChangeDetection(),
+      provideRouter([
+        { path: 'entities/:namespace/:name', component: EntityListPage },
+        { path: 'local/entities/:namespace/:name', component: EntityListPage }
+      ])
+    ]
   });
+  TestBed.overrideComponent(EntityListPage, {
+    remove: { imports: [EntityListComponent] },
+    add: { imports: [EntityListProbe] }
+  });
+}
+
+describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）', () => {
+  beforeEach(configureEntityRoutes);
   afterEach(() => TestBed.resetTestingModule());
 
   it('地址的 filter 参数原样作为列表的初始筛选，没有固定条件与记录清单的说明', async () => {
-    const { root, probe } = await page(`/s/a~app/entities/assets/Asset${recordListSearch(['a', 'missing'])}`);
+    const { root, probe } = await page(`/entities/assets/Asset${recordListSearch(['a', 'missing'])}`);
     expect(probe()).toEqual({ initialFilter: JSON.stringify(recordIdsFilter(['a', 'missing'])), fixedQuery: null });
     expect(root.querySelector('[data-testid="space-entity-record-list"]')).toBeNull();
   });
 
   it('经内核暂存的记录清单：只列出清单里的记录并写明条数；点「显示全部」去掉清单，列出全部记录', async () => {
     const search = recordListSearch(many, () => 'spec-key');
-    const { harness, root, probe } = await page(`/s/a~app/entities/assets/Asset${search}`);
+    const { harness, root, probe } = await page(`/entities/assets/Asset${search}`);
     expect(probe().fixedQuery).toEqual(recordIdsFilter(many));
     const notice = root.querySelector('[data-testid="space-entity-record-list"]');
     expect(notice?.getAttribute('role')).toBe('status');
     expect(notice?.textContent).toContain('"count":400');
     root.querySelector<HTMLButtonElement>('[data-testid="space-entity-show-all"]')?.click();
     await harness.fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/s/a~app/entities/assets/Asset');
+    expect(TestBed.inject(Router).url).toBe('/entities/assets/Asset');
     expect(root.querySelector('[data-testid="space-entity-record-list"]')).toBeNull();
     expect(probe().fixedQuery).toBeNull();
   });
 
   it('刷新后（暂存里已没有这份清单）列出全部记录，并提示这份记录清单已失效', async () => {
-    const { root, probe } = await page('/s/a~app/entities/assets/Asset?records=gone');
+    const { root, probe } = await page('/entities/assets/Asset?records=gone');
     expect(probe().fixedQuery).toBeNull();
     expect(root.querySelector('[data-testid="space-entity-record-list-expired"]')?.textContent?.trim()).toBe(
       'space.recordListExpired'
     );
     expect(root.querySelector('[data-testid="space-entity-show-all"]')).toBeNull();
+  });
+});
+
+describe('工作台路由与本机数据子树里的同一个页面（ADMIN-US-237、ADMIN-US-238 AC#4）', () => {
+  beforeEach(configureEntityRoutes);
+  afterEach(() => {
+    shellLocation.set({ kind: 'local' });
+    TestBed.resetTestingModule();
+  });
+
+  /** 实体列表替身里报出一次未保存状态。 */
+  function reportDirty(harness: RouterTestingHarness, dirty: boolean): void {
+    const probe = harness.fixture.debugElement.query(By.directive(EntityListProbe))
+      .componentInstance as EntityListProbe;
+    probe.dirtyChange.emit(dirty);
+  }
+
+  it('工作台路由里：未保存状态标在根元素上并报给协作界面，授权已知且没有编辑权时常驻只读说明', async () => {
+    const sink = vi.fn<(dirty: boolean) => void>();
+    const unregister = registerSpaceUnsavedSink(sink);
+    shellLocation.set({
+      kind: 'space',
+      teamId: 'team',
+      appId: 'app',
+      name: '工作台',
+      role: 'viewer',
+      permissions: ['read'],
+      loading: false
+    });
+    try {
+      const { harness, root } = await page('/entities/assets/Asset');
+      expect(root.querySelector('[data-testid="space-entity-readonly"]')).not.toBeNull();
+      expect(root.querySelector('.page-host')?.hasAttribute('data-unsaved-input')).toBe(false);
+      reportDirty(harness, true);
+      await harness.fixture.whenStable();
+      expect(root.querySelector('.page-host')?.getAttribute('data-unsaved-input')).toBe('true');
+      expect(sink).toHaveBeenLastCalledWith(true);
+    } finally {
+      unregister();
+    }
+  });
+
+  it('本机数据子树（/local/entities）里：不标未保存、不报给协作界面，也没有只读说明（不读工作台的授权快照）', async () => {
+    const sink = vi.fn<(dirty: boolean) => void>();
+    const unregister = registerSpaceUnsavedSink(sink);
+    shellLocation.set({
+      kind: 'space',
+      teamId: 'team',
+      appId: 'app',
+      name: '工作台',
+      role: 'viewer',
+      permissions: ['read'],
+      loading: false
+    });
+    try {
+      const { harness, root } = await page('/local/entities/assets/Asset');
+      reportDirty(harness, true);
+      await harness.fixture.whenStable();
+      expect(root.querySelector('.page-host')?.hasAttribute('data-unsaved-input')).toBe(false);
+      expect(root.querySelector('[data-testid="space-entity-readonly"]')).toBeNull();
+      expect(sink).not.toHaveBeenCalled();
+    } finally {
+      unregister();
+    }
   });
 });

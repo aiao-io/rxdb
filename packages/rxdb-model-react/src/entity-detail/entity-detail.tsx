@@ -37,24 +37,13 @@ import {
   validateForm
 } from '@aiao/rxdb-model';
 import { useHasRxDBProvider, useRxDBOptional } from '@aiao/rxdb-react';
-import {
-  Fragment,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type JSX
-} from 'react';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs';
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { Dialog, DialogContext } from '../dialog/dialog';
 import { EntityDialog } from '../entity-dialog/entity-dialog';
 import { EntityForm, type EntityFormProps } from '../entity-form/entity-form';
 import { EntityList, type EntityInstance } from '../entity-list/entity-list';
 import './entity-detail.css';
-
-let nextDetailId = 0;
 
 /** 编辑目标：数据库、实体类、id、表单模式任一变化都是新目标。 */
 interface EditTarget {
@@ -176,7 +165,6 @@ export function EntityDetail({
   const dialog = useContext(DialogContext);
 
   /** 唯一的 radio group name，避免多个 EntityDetail 实例之间的 radio 冲突。 */
-  const [tabGroupName] = useState(() => `detail-tabs-${nextDetailId++}`);
 
   // 根据 namespace + name 查找对应实体类
   const entityCls = useMemo<EntityType | null>(() => {
@@ -450,18 +438,19 @@ export function EntityDetail({
 
   /** 切 tab：create 模式切到关系 tab 前先校验界面上的数据并同步草稿（Angular / Vue 侧同语义）。 */
   const selectTab = useCallback(
-    (key: string): void => {
+    (key: string): boolean => {
       const targetTab = tabs.find(t => t.key === key);
       if (isCreateMode && targetTab?.type === 'table') {
         // 校验的是界面显示的数据：等库期间它含宿主初始值，与 draftFormData 不同
         const result = validateForm(formFieldsValue, formDataValue, modelI18n);
         if (!result.valid) {
           handleValidationErrors(result);
-          return;
+          return false;
         }
         syncDraftEntityRef.current();
       }
       setActiveTabKey(key);
+      return true;
     },
     [tabs, isCreateMode, formFieldsValue, formDataValue, handleValidationErrors, modelI18n]
   );
@@ -640,63 +629,69 @@ export function EntityDetail({
   return (
     <div className='rxdb-entity-detail'>
       <EntityDialog title={dialogTitle} onCloseRequested={handleCancel}>
-        {/* Tab Bar */}
-        <div className='tabs tabs-border min-h-0 flex-1 overflow-x-auto' role='tablist'>
-          {tabs.map(tab => (
-            <Fragment key={tab.key}>
-              <label className='tab'>
-                <input
-                  aria-label={tab.label}
-                  checked={tab.key === activeTabKey}
-                  name={tabGroupName}
-                  role='tab'
-                  type='radio'
-                  onChange={() => selectTab(tab.key)}
-                />
-                {tab.label}
-              </label>
-              <div
-                className={cn(
-                  'tab-content border-base-300 bg-base-100 order-1 flex w-full flex-col',
-                  tab.type === 'form' ? 'overflow-auto p-4' : 'overflow-hidden'
-                )}
-                hidden={tab.key !== activeTabKey}
+        <Tabs
+          value={activeTabKey}
+          onValueChange={(key, details) => {
+            if (key === null || !selectTab(key)) details.cancel();
+          }}
+          className='flex min-h-0 flex-1 flex-col'
+        >
+          <TabsList aria-label={dialogTitle} className='tabs tabs-border shrink-0 flex-nowrap overflow-x-auto'>
+            {tabs.map(tab => (
+              <TabsTab
+                key={tab.key}
+                value={tab.key}
+                aria-label={tab.label}
+                className={cn('tab', tab.key === activeTabKey && 'tab-active')}
               >
-                {/* 关系列表要读库：库未到或没有 Provider 时不装配（Vue 侧 v-if 同语义），换库按代次重建 */}
-                {tab.type === 'form' ?
-                  <EntityForm
-                    data={formDataValue}
-                    fields={formFieldsValue}
-                    mode={formModeValue}
-                    relatedEntityProvider={relatedEntityProvider}
-                    relationFieldAction={relationFieldAction}
-                    showActions={!isCreateMode && !isEditPending}
-                    onFieldChanged={handleFieldChanged}
-                    onFormCancelled={handleFormCancelled}
-                    onFormSubmitted={handleFormSubmitted}
-                    onValidationErrors={handleValidationErrors}
+                {tab.label}
+              </TabsTab>
+            ))}
+          </TabsList>
+          {tabs.map(tab => (
+            <TabsPanel
+              key={tab.key}
+              value={tab.key}
+              keepMounted
+              className={cn(
+                'border-base-300 bg-base-100 flex min-h-0 w-full flex-1 flex-col border-t',
+                tab.type === 'form' ? 'overflow-auto p-4' : 'overflow-hidden'
+              )}
+            >
+              {/* 关系列表要读库：库未到或没有 Provider 时不装配（Vue 侧 v-if 同语义），换库按代次重建 */}
+              {tab.type === 'form' ?
+                <EntityForm
+                  data={formDataValue}
+                  fields={formFieldsValue}
+                  mode={formModeValue}
+                  relatedEntityProvider={relatedEntityProvider}
+                  relationFieldAction={relationFieldAction}
+                  showActions={!isCreateMode && !isEditPending}
+                  onFieldChanged={handleFieldChanged}
+                  onFormCancelled={handleFormCancelled}
+                  onFormSubmitted={handleFormSubmitted}
+                  onValidationErrors={handleValidationErrors}
+                />
+              : rxdb && (
+                  <EntityList
+                    key={relationListKey}
+                    creationChain={creationChainValue}
+                    draftParentEntity={draftEntity}
+                    editChain={editChainValue}
+                    fixedFormData={buildFixedFormData(tab)}
+                    fixedQuery={buildFixedQuery(tab)}
+                    name={tab.relatedEntityName}
+                    namespace={tab.relatedNamespace}
+                    parentEntity={parentEntityForRelation}
+                    parentRelationName={tab.relationName}
+                    relationKind={tab.relationKind}
+                    onDirtyChange={dirty => dirtyTracker.setSource(`relation:${tab.key}`, dirty)}
                   />
-                : rxdb && (
-                    <EntityList
-                      key={relationListKey}
-                      creationChain={creationChainValue}
-                      draftParentEntity={draftEntity}
-                      editChain={editChainValue}
-                      fixedFormData={buildFixedFormData(tab)}
-                      fixedQuery={buildFixedQuery(tab)}
-                      name={tab.relatedEntityName}
-                      namespace={tab.relatedNamespace}
-                      parentEntity={parentEntityForRelation}
-                      parentRelationName={tab.relationName}
-                      relationKind={tab.relationKind}
-                      onDirtyChange={dirty => dirtyTracker.setSource(`relation:${tab.key}`, dirty)}
-                    />
-                  )
-                }
-              </div>
-            </Fragment>
+                )
+              }
+            </TabsPanel>
           ))}
-        </div>
+        </Tabs>
 
         {/* 校验 / 保存错误面板（US-104）：只转发不渲染时用户看不到任何反馈 */}
         {(formErrors !== null || saveError !== null || loadError !== null) && (

@@ -5,6 +5,7 @@ import {
   createTask,
   deleteRecord,
   editRecord,
+  enterWorkbench,
   fillSettled,
   login,
   openBranch,
@@ -12,7 +13,6 @@ import {
   pushRound,
   rows,
   scope,
-  selectTeam,
   state,
   syncGroup
 } from '../support/index.js';
@@ -67,9 +67,9 @@ async function branchVersions(page: Page, fixture: RoleFixture, space: RoleSpace
 /** 编辑者进入需要审核的空间，新建分支并推送两条分类作为起点。 */
 async function editorOnBranch(page: Page, name: string) {
   const fixture = await roleFixture(page.request);
-  const space = fixture.spaces.review;
+  const space = fixture.workbench;
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, space.name);
+  await enterWorkbench(page);
   await createTask(page, name);
   await createRecord(page, '资产分类', { 分类名: '办公' });
   await createRecord(page, '资产分类', { 分类名: '旧分类' });
@@ -200,7 +200,7 @@ test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认
   await page.unroute('**/collaboration-api/workspaces/*/*/commands');
   const first = sent.at(-1)!;
   await page.reload();
-  await selectTeam(page, space.name);
+  await enterWorkbench(page);
   await openBranch(page, '回应丢失');
   await expect(badge(page)).toHaveText('1');
   await pushBranch(page);

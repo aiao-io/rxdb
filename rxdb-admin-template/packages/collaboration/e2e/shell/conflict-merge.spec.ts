@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { roleFixture } from '../fixtures.js';
-import { accountContext, login, openPr, prepareConflict, rpc, selectTeam, state } from '../support/index.js';
+import { accountContext, enterWorkbench, login, openPr, prepareConflict, rpc, state } from '../support/index.js';
 
 test('非零冲突合并：作者逐项选择冲突取值生成合并预览，审核者批准、合并者合并，共享数据取所选的值且双方各自的修改都保留（ADMIN-US-225 AC#4，承载 ADMIN-US-211 AC#3）', async ({
   page,
@@ -10,7 +10,7 @@ test('非零冲突合并：作者逐项选择冲突取值生成合并预览，�
   request
 }) => {
   const fixture = await roleFixture(request);
-  const space = fixture.spaces.review;
+  const space = fixture.workbench;
   const { editor, merger, reviewer } = fixture.accounts;
   await login(page, editor);
   const mergerSide = await accountContext(browser, baseURL, merger);
@@ -26,7 +26,7 @@ test('非零冲突合并：作者逐项选择冲突取值生成合并预览，�
     randomUUID()
   );
   // 作者打开自己的 PR：三方合并预览列出这处冲突，选择之前批准与合并都不可用
-  await selectTeam(page, space.name);
+  await enterWorkbench(page);
   await openPr(page, `${baseline.pr.title} · 待审核`);
   await page.getByRole('tab', { name: '数据变更', exact: true }).click();
   const conflicts = page.getByRole('heading', { name: /^冲突：/ });
@@ -38,7 +38,7 @@ test('非零冲突合并：作者逐项选择冲突取值生成合并预览，�
   await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   // 审核者打开同一 PR：没有改冲突取值的控件；批准当前候选
-  await selectTeam(reviewerSide.page, space.name);
+  await enterWorkbench(reviewerSide.page);
   await openPr(reviewerSide.page, `${baseline.pr.title} · 待审核`);
   await reviewerSide.page.getByRole('tab', { name: '数据变更', exact: true }).click();
   await expect(reviewerSide.page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
@@ -47,7 +47,7 @@ test('非零冲突合并：作者逐项选择冲突取值生成合并预览，�
   await reviewerSide.page.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewerSide.page.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   // 合并者合并
-  await selectTeam(mergerSide.page, space.name);
+  await enterWorkbench(mergerSide.page);
   await openPr(mergerSide.page, `${baseline.pr.title} · 待审核`);
   await mergerSide.page.getByRole('tab', { name: '数据变更', exact: true }).click();
   await mergerSide.page.getByRole('button', { name: '合并到主干', exact: true }).click();

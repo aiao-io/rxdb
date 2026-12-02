@@ -19,7 +19,7 @@ test('绕过界面被拒：只读成员推送、编辑者合并到主干、审�
   request
 }) => {
   const fixture = await roleFixture(request);
-  const space = fixture.spaces.review;
+  const space = fixture.workbench;
   const { editor, merger, reviewer, viewer } = fixture.accounts;
   await login(page, editor);
   const mergerSide = await accountContext(browser, baseURL, merger);

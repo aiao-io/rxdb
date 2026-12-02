@@ -38,6 +38,14 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
           testIgnore: [deployedOnly, validationOnly],
           use: { baseURL: `http://127.0.0.1:${8306 + index}` }
         })),
+        // 英文一遍（各故事 AC 的「界面语言中文与英文各一遍」）：浏览器语言 en-US，只跑带 @bilingual 标签的用例，
+        // 三端比对按语言分组（scripts/framework-parity.mjs）
+        ...frameworks.map((name, index) => ({
+          name: `${name}-en`,
+          grep: /@bilingual/,
+          testIgnore: [deployedOnly, validationOnly],
+          use: { baseURL: `http://127.0.0.1:${8306 + index}`, locale: 'en-US' }
+        })),
         // ADMIN-US-226 的技术验证：只在验证入口（ADMIN_E2E_VALIDATION=1）下出现，打测试专用页，不计入三端比对
         ...(validation ?
           [{ name: 'validation', testMatch: validationOnly, use: { baseURL: 'http://127.0.0.1:8311' } }]

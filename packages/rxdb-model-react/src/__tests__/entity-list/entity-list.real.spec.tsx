@@ -382,26 +382,11 @@ describe('EntityList（真实组件）', () => {
   /** 在筛选弹层里把首条规则的字段切成 title 并把操作符设为「包含」（Todo 首字段是布尔 completed）。 */
   function configureContainsRule(container: HTMLElement): void {
     fireEvent.click(container.querySelector('[aria-label="添加第一个条件"]') as HTMLElement);
-    // happy-dom 无 Popover API：全部弹层打桩 hidePopover
-    for (const p of container.querySelectorAll('[popover]')) {
-      (p as HTMLElement).hidePopover = vi.fn();
-    }
-    // 字段选择器树：选 title 叶子（触发按钮带 popovertarget）
-    const rule = container.querySelector('.rxdb-query-rule') as HTMLElement;
-    fireEvent.click(rule.querySelector('button[popovertarget]') as HTMLElement);
-    const treePopover = rule.querySelectorAll('[popover]')[0] as HTMLElement;
-    fireEvent.click(
-      [...treePopover.querySelectorAll('[role="treeitem"]')].find(i =>
-        i.textContent?.trim().startsWith('title')
-      ) as HTMLElement
-    );
-    // 操作符选择器：选「包含」
-    const opPopover = rule.querySelectorAll('[popover]')[1] as HTMLElement;
-    fireEvent.click(
-      [...opPopover.querySelectorAll('li[role="none"] button[role="option"]')].find(
-        b => b.textContent?.trim() === '包含'
-      ) as HTMLElement
-    );
+    const rule = container.querySelector('.rxdb-query-rule')!;
+    fireEvent.click(rule.querySelector('[data-rxdb-query-picker]')!);
+    fireEvent.click(document.querySelector('[data-rxdb-field="title"]')!);
+    fireEvent.click(rule.querySelectorAll('[data-rxdb-query-picker]')[1]);
+    fireEvent.click(document.querySelector('[data-rxdb-option="contains"]')!);
   }
 
   it.each(['initialFilter', 'fixedQuery'] as const)('%s 只过滤主表，关联下拉保留全部候选', async input => {
@@ -419,8 +404,10 @@ describe('EntityList（真实组件）', () => {
       expect(tableOf().records.map(record => record['title'])).toEqual(['匹配合同']);
     });
     fireEvent.click([...container.querySelectorAll('button')].find(button => button.textContent?.includes('+ 新增'))!);
+    await waitFor(() => expect(document.querySelector('button[data-rxdb-value]')).not.toBeNull());
+    fireEvent.click(document.querySelector('button[data-rxdb-value]')!);
     await waitFor(() => {
-      const options = [...document.querySelectorAll('select option')].map(option => option.textContent);
+      const options = [...document.querySelectorAll('[role=option]')].map(option => option.textContent);
       expect(options).toContain('候选账户');
     });
   });
@@ -431,8 +418,9 @@ describe('EntityList（真实组件）', () => {
     await waitFor(() => {
       expect(document.querySelector('.rxdb-dialog-pane [data-testid="relation-empty-hint"]')).not.toBeNull();
     });
+    fireEvent.click(document.querySelector('.rxdb-dialog-pane button[data-rxdb-value]')!);
     const optionTexts = (): Array<string | null> =>
-      [...document.querySelectorAll('.rxdb-dialog-pane select option')].map(option => option.textContent);
+      [...document.querySelectorAll('[role=option]')].map(option => option.textContent);
 
     const account = new Account({ name: '后到账户' });
     await account.save();

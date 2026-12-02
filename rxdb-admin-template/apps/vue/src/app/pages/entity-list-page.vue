@@ -2,7 +2,7 @@
 /**
  * 实体列表页：路由参数命名的实体经 rxdb-model 的 `EntityList` 渲染，未注册或不可见的实体给出失败态。
  *
- * 空间子树里（ADMIN-US-238）同一个页面读写空间库：未保存状态报给协作界面（拦下推送、切换与离开空间，离开页面前提示），
+ * 工作台路由里（ADMIN-US-238）同一个页面读写工作台库：未保存状态报给协作界面（拦下推送、切换与离开空间，离开页面前提示），
  * 根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
  * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
  * 清单已失效（刷新过）时列出全部并提示。
@@ -11,13 +11,12 @@ import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { EntityList } from '@aiao/rxdb-model-vue';
 import { useRxDB } from '@aiao/rxdb-vue';
 import {
-  parseSpacePath,
+  isLocalDataPath,
   recordFilterParam,
   recordListOf,
   recordListParam,
   reportSpaceUnsaved,
   roleLabel,
-  sameSpace,
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
 import { computed, onUnmounted, ref, shallowRef } from 'vue';
@@ -31,7 +30,8 @@ const router = useRouter();
 const namespace = computed(() => String(route.params['namespace'] ?? ''));
 const name = computed(() => String(route.params['name'] ?? ''));
 const found = computed(() => findWorkbenchEntity(db.config.entities, namespace.value, name.value));
-const inSpace = computed(() => parseSpacePath(route.path));
+// 工作台路由里（不在本机数据子树里）：未保存状态报给协作界面，只读说明按工作台的授权快照
+const inSpace = computed(() => !isLocalDataPath(route.path));
 const here = shallowRef(shellLocation.value);
 const stopHere = shellLocation.subscribe(() => {
   here.value = shellLocation.value;
@@ -51,9 +51,8 @@ const fixedQuery = computed(() => (records.value.kind === 'list' ? records.value
 const showAll = () => void router.push({ query: { ...route.query, [recordListParam]: undefined } });
 /** 授权已知（有角色）且没有编辑权时的角色：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。 */
 const readonly = computed(() => {
-  const space = inSpace.value;
   const current = here.value;
-  if (!space || current.kind !== 'space' || !sameSpace(current, space.space) || !current.role) return null;
+  if (!inSpace.value || current.kind !== 'space' || !current.role) return null;
   return current.permissions.includes('edit') ? null : current.role;
 });
 const report = (value: boolean) => {

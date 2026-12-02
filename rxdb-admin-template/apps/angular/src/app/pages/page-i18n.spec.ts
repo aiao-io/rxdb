@@ -19,7 +19,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import EntityListPage from './entity-list-page';
-import EntityShell from './entity-shell';
+import EntityShell, { entityBase } from './entity-shell';
 import SearchPage from './search-page';
 import StartPage from './start-page';
 
@@ -78,15 +78,17 @@ const ASSET_HIT: SearchResult = {
 @Component({ selector: 'app-route-stub', template: '<div data-testid="route-stub"></div>' })
 class RouteStub {}
 
+/** 本机数据的开始页在 `/local`（ADMIN-US-237），页面里的链接都指向 `/local/…`。 */
 const startRoutes: Routes = [
   { path: '', component: StartPage },
-  { path: 'entities', component: RouteStub },
-  { path: 'backup', component: RouteStub }
+  { path: 'local/entities', component: RouteStub },
+  { path: 'local/backup', component: RouteStub }
 ];
 const searchRoutes: Routes = [{ path: '', component: SearchPage }];
 const entityListRoutes: Routes = [{ path: 'entities/:namespace/:name', component: EntityListPage }];
 const entityShellRoutes: Routes = [
-  { path: 'entities', component: EntityShell, children: [{ path: ':namespace/:name', component: RouteStub }] }
+  { path: 'entities', component: EntityShell, children: [{ path: ':namespace/:name', component: RouteStub }] },
+  { path: 'local/entities', component: EntityShell, children: [{ path: ':namespace/:name', component: RouteStub }] }
 ];
 
 interface RenderedPage {
@@ -187,16 +189,16 @@ describe('工作台页面国际化', () => {
   it('首页入口随语言即时更新，保持相同路由', async () => {
     const view = await renderPage(startRoutes, '/', StartPage);
     expect(textOf(view.root, 'h2')).toBe('开始使用工作台');
-    expect(linkByText(view.root, '打开工作台')?.getAttribute('href')).toBe('/entities');
-    expect(linkByText(view.root, '从备份恢复')?.getAttribute('href')).toBe('/backup');
+    expect(linkByText(view.root, '打开工作台')?.getAttribute('href')).toBe('/local/entities');
+    expect(linkByText(view.root, '从备份恢复')?.getAttribute('href')).toBe('/local/backup');
 
     await switchLocale(view.harness, 'en');
     expect(textOf(view.root, 'h2')).toBe('Get started with your workbench');
     expect(textOf(view.root, 'p:nth-of-type(1)')).toBe(
       'Open the workbench in this browser, or restore a backup in a fresh browser profile.'
     );
-    expect(linkByText(view.root, 'Open workbench')?.getAttribute('href')).toBe('/entities');
-    expect(linkByText(view.root, 'Restore from backup')?.getAttribute('href')).toBe('/backup');
+    expect(linkByText(view.root, 'Open workbench')?.getAttribute('href')).toBe('/local/entities');
+    expect(linkByText(view.root, 'Restore from backup')?.getAttribute('href')).toBe('/local/backup');
   });
 
   it('搜索界面和命中字段标签切换语言，记录内容与查询值保持原样', async () => {
@@ -283,6 +285,26 @@ describe('实体页面渲染分支', () => {
     expect(view.root.querySelector('[data-testid="entity-shell"]')).not.toBeNull();
     expect(view.root.querySelector('[data-testid="route-stub"]')).not.toBeNull();
     expect(view.root.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('实体页的基地址按子树区分：工作台是 /entities，本机数据是 /local/entities（ADMIN-US-237、ADMIN-US-238）', () => {
+    expect(entityBase('/entities')).toBe('/entities');
+    expect(entityBase('/entities/assets/Asset')).toBe('/entities');
+    expect(entityBase('/')).toBe('/entities');
+    expect(entityBase('/local')).toBe('/local/entities');
+    expect(entityBase('/local/entities')).toBe('/local/entities');
+    expect(entityBase('/local/entities/assets/Asset')).toBe('/local/entities');
+  });
+
+  it('本机数据子树里访问实体壳页，重定向到 /local/entities 下的首个实体', async () => {
+    const view = await renderPage(entityShellRoutes, '/local/entities', EntityShell);
+    expect(TestBed.inject(Router).url).toBe('/local/entities/assets/Asset');
+    expect(view.root.querySelector('[data-testid="route-stub"]')).not.toBeNull();
+  });
+
+  it('实体壳页的重定向保留查询参数与片段：邀请链接的 #join=… 一路带到「还不是成员」页（ADMIN-US-237 AC#6）', async () => {
+    await renderPage(entityShellRoutes, '/entities?view=x#join=abc', EntityShell);
+    expect(TestBed.inject(Router).url).toBe('/entities/assets/Asset?view=x#join=abc');
   });
 });
 

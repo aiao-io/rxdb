@@ -35,7 +35,7 @@ export const requireLogin: CanActivateChildFn = async (_route, state) => {
 };
 
 /**
- * 离开空间的拦截（外壳路由的 `canActivateChild`，排在登录门禁之后，ADMIN-US-237 AC#8）：空间页里的编辑界面还有未保存的输入时，
- * 换空间、去本机数据与后退离开空间都不放行，留在原地。
+ * 离开工作台的拦截（外壳路由的 `canActivateChild`，排在登录门禁之后，ADMIN-US-237 AC#8）：工作台里的编辑界面还有未保存的输入时，
+ * 去本机数据、后退离开工作台与工作台里换页都不放行，留在原地。
  */
 export const requireSpaceLeave: CanActivateChildFn = (_route, state) => canLeaveSpace(state.url);

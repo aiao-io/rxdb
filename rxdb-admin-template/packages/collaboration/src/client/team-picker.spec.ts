@@ -1,90 +1,67 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
-import { invitationInputTestId } from './space-switcher.js';
 import type { TaskEntry } from './task-ledger.js';
-import { teamPicker, type TeamPickerActions } from './team-picker.js';
+import { invitationCard, invitationInputTestId, offlineTasks, type TeamPickerActions } from './team-picker.js';
 
 let window: Window;
 function stub(url: string) {
   window = new Window({ url });
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('location', window.location);
-  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
 }
-beforeEach(() => stub('https://app.example/collaboration'));
+beforeEach(() => stub('https://app.example/'));
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-const workspaces = [
-  { teamId: 'team', appId: 'assets', name: '团队甲' },
-  { teamId: 'other', appId: 'assets', name: '团队乙' }
-];
 const offline = { name: '离线保留', context: { userId: 'alice', teamId: 'team', appId: 'assets', taskId: 't' } };
-function setup(state: Partial<CollaborationController> = {}) {
-  const controller = { online: true, workspaces, offlineDrafts: [], ...state } as unknown as CollaborationController;
+function setup() {
   const perform: Perform = async work => {
     await work();
   };
   const actions: TeamPickerActions = {
     perform,
-    selectWorkspace: vi.fn(async () => undefined),
     openOffline: vi.fn(async () => undefined),
     acceptInvitation: vi.fn(async () => undefined)
   };
-  const view = teamPicker(controller, actions);
-  /** 按可访问名称找按钮：对辅助技术隐藏的头像首字母不算在名称里。 */
+  /** 按可访问名称找按钮：对辅助技术隐藏的图标不算在名称里。 */
   const button = (root: ParentNode, name: string) =>
     [...root.querySelectorAll('button')].find(node => {
       const copy = node.cloneNode(true) as HTMLElement;
       copy.querySelectorAll('[aria-hidden="true"]').forEach(hidden => hidden.remove());
       return copy.textContent === name;
     })!;
-  return { view, actions, button };
+  return { actions, button };
 }
 
-describe('选择空间', () => {
-  it('每个可访问的团队一张卡片（可访问名称就是团队名），点击进入该团队', async () => {
-    const { view, actions, button } = setup();
-    expect(view.querySelector('h2')?.textContent).toBe('选择空间');
-    button(view, '团队乙').click();
-    await vi.waitFor(() => expect(actions.selectWorkspace).toHaveBeenCalledWith(workspaces[1]));
+describe('「还不是成员」页的接受邀请（ADMIN-US-237，D-25 改写）', () => {
+  it('按填写的邀请链接接受；当前地址就是邀请链接时预先填好并提示', async () => {
+    const plain = setup();
+    const card = invitationCard(plain.actions);
+    expect(card.textContent).toContain('接受工作台邀请');
+    const link = card.querySelector<HTMLInputElement>('input[aria-label="邀请链接"]')!;
+    expect(link.value).toBe('');
+    link.value = 'https://app.example/#join=x';
+    plain.button(card, '接受邀请').click();
+    await vi.waitFor(() => expect(plain.actions.acceptInvitation).toHaveBeenCalledWith('https://app.example/#join=x'));
+    const ticket = encodeURIComponent(JSON.stringify({ teamId: 'team', appId: 'assets', id: 'i', token: 't' }));
+    stub(`https://app.example/#join=${ticket}`);
+    const carried = invitationCard(setup().actions);
+    expect(carried.querySelector<HTMLInputElement>('input[aria-label="邀请链接"]')!.value).toContain('#join=');
+    expect(carried.textContent).toContain('已从当前地址读取邀请链接');
   });
-  it('没有团队也没有离线任务时说明要先接受邀请', () => {
-    const { view } = setup({ workspaces: [] });
-    expect(view.textContent).toContain('暂无可访问的空间，请接受邀请。登录不会自动成为管理员。');
+
+  it('邀请链接输入框带标识', () => {
+    const card = invitationCard(setup().actions);
+    expect(card.querySelector(`[data-testid="${invitationInputTestId}"]`)?.getAttribute('aria-label')).toBe('邀请链接');
   });
-  it('离线冷启动时列出可继续的本机任务，点击打开', async () => {
-    const { view, actions, button } = setup({
-      online: false,
-      workspaces: [],
-      offlineDrafts: [offline as unknown as TaskEntry]
-    });
+});
+
+describe('离线可继续的分支', () => {
+  it('列出此设备上可继续的本机分支，点击打开', async () => {
+    const { actions, button } = setup();
+    const view = offlineTasks([offline as unknown as TaskEntry], actions);
     button(view, '离线分支：离线保留').click();
     await vi.waitFor(() => expect(actions.openOffline).toHaveBeenCalledWith(offline));
-    // 离线时不能接受邀请
-    expect(view.querySelector('input[aria-label="邀请链接"]')).toBeNull();
-  });
-  it('接受团队邀请：按填写的邀请链接接受；当前地址就是邀请链接时预先填好并提示', async () => {
-    const plain = setup();
-    const link = plain.view.querySelector<HTMLInputElement>('input[aria-label="邀请链接"]')!;
-    expect(link.value).toBe('');
-    link.value = 'https://app.example/collaboration#join=x';
-    plain.button(plain.view, '接受邀请').click();
-    await vi.waitFor(() =>
-      expect(plain.actions.acceptInvitation).toHaveBeenCalledWith('https://app.example/collaboration#join=x')
-    );
-    const ticket = encodeURIComponent(JSON.stringify({ teamId: 'team', appId: 'assets', id: 'i', token: 't' }));
-    stub(`https://app.example/collaboration#join=${ticket}`);
-    const carried = setup();
-    expect(carried.view.querySelector<HTMLInputElement>('input[aria-label="邀请链接"]')!.value).toContain('#join=');
-    expect(carried.view.textContent).toContain('已从当前地址读取邀请链接');
-  });
-  it('邀请链接输入框带标识：切换器的「接受邀请…」导航到空间列表页后把焦点放到它上面（ADMIN-US-237）', () => {
-    const { view } = setup();
-    expect(view.querySelector(`[data-testid="${invitationInputTestId}"]`)?.getAttribute('aria-label')).toBe('邀请链接');
   });
 });

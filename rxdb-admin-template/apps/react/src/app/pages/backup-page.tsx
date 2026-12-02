@@ -81,7 +81,7 @@ export default function BackupPage() {
           {restore.kind === 'success' && (
             <span className='text-success'>
               {t('backup.restored', { sha256: restore.sha256 })}
-              <Link className='link' to='/entities'>
+              <Link className='link' to='/local/entities'>
                 {t('backup.continue')}
               </Link>
             </span>

@@ -22,6 +22,7 @@ import type {
   RelationFieldActionContext
 } from '@aiao/rxdb-model';
 import { computed } from 'vue';
+import FormSelect from './FormSelect.vue';
 import { useEntityForm } from './headless';
 
 const props = withDefaults(
@@ -356,27 +357,21 @@ defineExpose({
             @change="onFieldChange(field, ($event.target as HTMLInputElement).checked)"
           />
         </template>
-        <select
+        <FormSelect
           v-else-if="field.type === 'enum'"
-          class="select"
-          :value="displayInputValue(field)"
-          @change="onFieldChange(field, ($event.target as HTMLSelectElement).value)"
-        >
-          <option
-            v-if="field.nullable"
-            value=""
-          >
-            {{ t('text.98057319c7') }}
-          </option>
-          <option
-            v-for="val in field.enumValues ?? []"
-            :key="val"
-            :disabled="enumOptionDisabled(field, val)"
-            :value="val"
-          >
-            {{ enumOptionLabel(field, val) }}
-          </option>
-        </select>
+          :label="field.displayName"
+          :value="String(displayInputValue(field))"
+          :allow-empty="!!field.nullable"
+          :placeholder="t('text.98057319c7')"
+          :options="
+            (field.enumValues ?? []).map(value => ({
+              value,
+              label: enumOptionLabel(field, value),
+              disabled: enumOptionDisabled(field, value)
+            }))
+          "
+          @value-change="value => onFieldChange(field, value)"
+        />
         <input
           v-else-if="field.type === 'date'"
           class="input"
@@ -496,20 +491,19 @@ defineExpose({
         />
         <template v-else-if="field.type === 'oneToOne' || field.type === 'manyToOne'">
           <div class="flex items-center gap-2">
-            <select
-              class="select min-w-0 flex-1"
-              :value="displayInputValue(field)"
-              @change="onFieldChange(field, ($event.target as HTMLSelectElement).value)"
-            >
-              <option value=""> {{ t('text.98057319c7') }} </option>
-              <option
-                v-for="item in relatedItemsMap.get(field.field) ?? []"
-                :key="item.id"
-                :value="item.id"
-              >
-                {{ item.displayName }}
-              </option>
-            </select>
+            <FormSelect
+              :label="field.displayName"
+              :value="String(displayInputValue(field))"
+              :options="
+                (relatedItemsMap.get(field.field) ?? []).map(({ id, displayName }) => ({
+                  value: id,
+                  label: displayName
+                }))
+              "
+              :placeholder="t('text.98057319c7')"
+              allow-empty
+              @value-change="value => onFieldChange(field, value)"
+            />
             <slot
               name="relationFieldAction"
               :field="field"

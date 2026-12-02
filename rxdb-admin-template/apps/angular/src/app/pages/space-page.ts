@@ -20,7 +20,7 @@ import { SpaceDatabase } from './space-database';
 /** 路由地址里的路径部分（不带查询与片段）。 */
 const pathOf = (url: string) => new URL(url, 'https://app.invalid').pathname;
 
-/** 库实例的页面键：换空间或重新打开空间库之后，实体页整体重建（ADMIN-US-237）。 */
+/** 库实例的页面键：重新打开工作台库之后，实体页整体重建，不留旧库的引用（ADMIN-US-237）。 */
 const databaseKeys = new WeakMap<RxDB, number>();
 let nextDatabaseKey = 0;
 function keyOf(database: RxDB): number {
@@ -33,12 +33,12 @@ function keyOf(database: RxDB): number {
 }
 
 /**
- * 空间列表页 `/s` 与空间子树 `/s/:space/…`（ADMIN-US-237）：一个宿主挂协作界面，空间、分区与变更请求来自地址
- * （经协作包的路由桥）；子树里的段不在路由清单里时替换成第一段。
+ * 工作台布局（ADMIN-US-237，D-25 改写）：站点根下的工作台路由共用一个宿主挂协作界面，分区与变更请求来自地址（经协作包的
+ * 路由桥）；段不在路由清单里或页面尚未交付时替换成第一段。挂载即进入部署里唯一的工作台。
  *
  * @remarks
- * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口在 {@link SpaceDatabase} 里，它重新提供空间库，
- * 本机数据同一套实体壳与列表页读写空间库。
+ * 实体页（ADMIN-US-238）：协作界面只渲染上方的上下文区，下面的路由出口在 {@link SpaceDatabase} 里，它重新提供工作台库，
+ * 本机数据同一套实体壳与列表页读写工作台库。
  */
 @Component({
   selector: 'app-space-page',

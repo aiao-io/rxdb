@@ -10,6 +10,7 @@ import {
   assertSpaceAccessBinding,
   assertSyncWorkbenchBinding,
   installSpaceAccessFixture,
+  installSyncGroupFixture,
   resetSyncWorkbenches,
   spaceAccessFixtures
 } from '@rxdb-admin-template/collaboration/testing';
@@ -61,12 +62,13 @@ describe('Angular 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
     );
   });
 
-  it('内核快照变化时 Signal 跟随：登记同步中心面板后切换，centerOpen 变为 true', () => {
+  it('内核快照变化时 Signal 跟随：待拉取从尚未检查变为 2，同步按钮的动作由推送变为拉取', () => {
+    const fixture = installSyncGroupFixture();
     const workbench = TestBed.runInInjectionContext(() => useSyncWorkbench());
-    expect(workbench.centerOpen()).toBe(false);
-    defaultSyncWorkbench().registerCenterPanel({ id: 'p', setOpen: () => undefined });
-    workbench.toggleCenter();
-    expect(workbench.centerOpen()).toBe(true);
+    expect(workbench.action()).toBe('push');
+    fixture.set({ pullable: 2 });
+    expect(workbench.action()).toBe('pull');
+    expect(workbench.pullable()).toBe(2);
   });
 
   it('六个授权快照夹具下 useSpaceAccess 读到的角色依次为管理员、合并者、编辑者、审核者、只读成员、自定义（AC#5）', () => {
@@ -89,6 +91,7 @@ describe('Angular 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
   });
 
   it('注入器销毁时取消在内核上的订阅，之后 Signal 不再变化', () => {
+    const fixture = installSyncGroupFixture();
     const subscriptions = watchSubscriptions();
     const injector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
     const workbench = injector.runInContext(() => useSyncWorkbench());
@@ -96,9 +99,8 @@ describe('Angular 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
     expect(subscriptions.subscribed()).toBe(2);
     injector.destroy();
     expect(subscriptions.unsubscribed()).toBe(2);
-    defaultSyncWorkbench().registerCenterPanel({ id: 'p', setOpen: () => undefined });
-    defaultSyncWorkbench().state.toggleCenter();
-    expect(workbench.centerOpen()).toBe(false);
+    fixture.set({ pullable: 2 });
+    expect(workbench.action()).toBe('push');
   });
 
   it('不在注入上下文里调用时报错，不留下订阅', () => {

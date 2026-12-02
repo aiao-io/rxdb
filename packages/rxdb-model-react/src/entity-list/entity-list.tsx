@@ -58,6 +58,13 @@ import {
   type ValidationResult
 } from '@aiao/rxdb-model';
 import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/rxdb-react';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle
+} from '@ui-sdk/react/alert-dialog';
 import type { ListTableConstructorOptions } from '@visactor/vtable';
 import type { ColumnDefine } from '@visactor/vtable/es/ts-types/index.js';
 import { Funnel, Redo2, Undo2, X } from 'lucide-react';
@@ -1307,36 +1314,38 @@ export function EntityList({
         </Dialog>
       )}
 
-      {/* 删除确认弹层 */}
-      {deleteConfirm !== null && (
-        <Dialog
-          open
-          onClose={() => setDeleteConfirm(null)}
-          width='min(420px, calc(100vw - 1rem))'
-          className='entity-delete-confirm-dialog'
+      <AlertDialog
+        open={deleteConfirm !== null}
+        onOpenChange={open => {
+          if (!open) setDeleteConfirm(null);
+        }}
+      >
+        <AlertDialogBackdrop className='rxdb-dialog-backdrop' />
+        <AlertDialogContent
+          initialFocus='[data-delete-cancel]'
+          className='entity-delete-confirm-dialog border-base-300 bg-base-100 rounded-box fixed top-1/2 left-1/2 w-[min(420px,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 border p-4 shadow-xl'
         >
-          <EntityDialog title={t('text.fe43bc43c2')} onCloseRequested={() => setDeleteConfirm(null)}>
-            <p className='text-sm'>
-              {t('text.759f1a1020')}
-              {displayName}
-              {t('text.7de9eb2080')}
-            </p>
-            <div className='flex justify-end gap-2 pt-3'>
-              <button className='btn btn-sm' onClick={() => setDeleteConfirm(null)} type='button'>
-                {t('common.cancel')}
-              </button>
-              <button
-                className='btn btn-error btn-sm'
-                data-testid='delete-confirm-submit'
-                onClick={() => void confirmDelete()}
-                type='button'
-              >
-                {t('common.delete')}
-              </button>
-            </div>
-          </EntityDialog>
-        </Dialog>
-      )}
+          <AlertDialogTitle className='mb-2 font-semibold'>{t('text.fe43bc43c2')}</AlertDialogTitle>
+          <AlertDialogDescription className='text-sm'>
+            {t('text.759f1a1020')}
+            {displayName}
+            {t('text.7de9eb2080')}
+          </AlertDialogDescription>
+          <div className='flex justify-end gap-2 pt-3'>
+            <button className='btn btn-sm' data-delete-cancel onClick={() => setDeleteConfirm(null)} type='button'>
+              {t('common.cancel')}
+            </button>
+            <button
+              className='btn btn-error btn-sm'
+              data-testid='delete-confirm-submit'
+              onClick={() => void confirmDelete()}
+              type='button'
+            >
+              {t('common.delete')}
+            </button>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* 保存成功 toast */}
       {saveToastVisible && (

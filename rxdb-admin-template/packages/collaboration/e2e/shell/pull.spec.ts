@@ -5,13 +5,13 @@ import {
   createPr,
   createRecord,
   createTask,
+  enterWorkbench,
   expectList,
   expectUnpushed,
   login,
   openBranch,
   pullBranch,
   pushBranch,
-  selectTeam,
   syncGroup
 } from '../support/index.js';
 
@@ -24,18 +24,17 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   browser,
   baseURL
 }) => {
-  const fixture = await roleFixture(page.request);
-  const space = fixture.spaces.direct;
+  const fixture = await roleFixture(page.request, 0, 'none');
   const context = await browser.newContext({ baseURL });
   const viewer = await context.newPage();
   await login(viewer, fixture.accounts.viewer);
-  await selectTeam(viewer, space.name);
+  await enterWorkbench(viewer);
   await expect(branchChip(viewer)).toHaveAttribute('data-branch-state', 'trunk');
   const pullable = syncGroup(viewer).getByTestId('sync-pullable-count');
   await expect(pullable).toHaveCount(0);
   // 合并者在另一个上下文里保存、推送、发起并合并
   await login(page, fixture.accounts.merger);
-  await selectTeam(page, space.name);
+  await enterWorkbench(page);
   await createRecord(page, '资产分类', { 分类名: '合并后可见' });
   await pushBranch(page);
   await createPr(page);
@@ -75,7 +74,7 @@ test('↓0 时点拉取：提示「已是最新」并更新上次检查时间，
 }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   const pull = syncGroup(page).getByTestId('sync-pull');
   await expect(pull).toHaveAttribute('data-checked-at', /T/, { timeout: 30_000 });
   const before = (await pull.getAttribute('data-checked-at'))!;
@@ -95,17 +94,16 @@ test('分支上有修改时拉取：修改原样保留，芯片显示落后，�
   browser,
   baseURL
 }) => {
-  const fixture = await roleFixture(page.request);
-  const space = fixture.spaces.direct;
+  const fixture = await roleFixture(page.request, 0, 'none');
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, space.name);
+  await enterWorkbench(page);
   await createTask(page, '调价');
   await createRecord(page, '资产分类', { 分类名: '我的修改' });
   // 合并者在另一个上下文里合并一条
   const context = await browser.newContext({ baseURL });
   const merger = await context.newPage();
   await login(merger, fixture.accounts.merger);
-  await selectTeam(merger, space.name);
+  await enterWorkbench(merger);
   await createRecord(merger, '资产分类', { 分类名: '主干的新版本' });
   await pushBranch(merger);
   await createPr(merger);

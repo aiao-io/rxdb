@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { deployedWorkspace, directPushWorkspace, ownerEmail } from '../../deploy/scripts/lib/paths.mjs';
+import { deployedWorkspace, ownerEmail } from '../../deploy/scripts/lib/paths.mjs';
 import { memberAccounts } from './accounts.mjs';
-import { clearApprovalStages, developmentSpaces, prepareDevelopment } from './prepare.mjs';
+import { developmentSpaces, prepareDevelopment } from './prepare.mjs';
 
 const secrets = {
   ANON_KEY: 'anon',
@@ -32,7 +32,6 @@ function steps(overrides = {}) {
       setServicePassword: record('servicePassword'),
       waitForProjections: record('projections'),
       initialize: record('initialize'),
-      clearStages: record('clearStages', true),
       ensureAuthUsers: record(
         'authUsers',
         new Map(memberAccounts.map(account => [account.email, `${account.key}-id`]))
@@ -65,11 +64,7 @@ describe('nx dev 的本地栈准备', () => {
         'servicePassword',
         'projections',
         'initialize',
-        'initialize',
-        'clearStages',
         'authUsers',
-        'members',
-        'memberships',
         'members',
         'memberships'
       ]
@@ -78,11 +73,10 @@ describe('nx dev 的本地栈准备', () => {
     assert.deepEqual(calls.find(([name]) => name === 'projections').slice(1), ['anon']);
   });
 
-  it('两个空间都按稳定键初始化，初始管理员取自本地栈；直接推送空间随后清空审批阶段（ADMIN-US-225）', async () => {
+  it('一个工作台按稳定键初始化，初始管理员取自本地栈，主干保护是可信初始化的默认档，不清空审批阶段（ADMIN-US-237，D-25）', async () => {
     const { calls, steps: injected } = steps();
     await prepareDevelopment(injected);
-    assert.deepEqual(developmentSpaces, [deployedWorkspace, directPushWorkspace]);
-    assert.notEqual(directPushWorkspace.teamId, deployedWorkspace.teamId);
+    assert.deepEqual(developmentSpaces, [deployedWorkspace]);
     assert.deepEqual(
       calls.filter(([name]) => name === 'initialize').map(([, input]) => input),
       developmentSpaces.map(space => ({
@@ -93,10 +87,10 @@ describe('nx dev 的本地栈准备', () => {
         admin: owner
       }))
     );
-    assert.deepEqual(calls.find(([name]) => name === 'clearStages').slice(1), [
-      { teamId: directPushWorkspace.teamId, appId: directPushWorkspace.appId },
-      owner
-    ]);
+    assert.equal(
+      calls.find(([name]) => name === 'clearStages'),
+      undefined
+    );
   });
 
   it('管理员以外的测试账号先在 Auth 里备好，再按账号 ID 与定义的权限交给成员准备', async () => {
@@ -145,52 +139,6 @@ describe('nx dev 的本地栈准备', () => {
     assert.deepEqual(
       calls.map(([name]) => name),
       ['docker', 'stack', 'env', 'owner']
-    );
-  });
-});
-
-describe('直接推送空间清空审批阶段', () => {
-  const workspace = { teamId: directPushWorkspace.teamId, appId: directPushWorkspace.appId };
-  const failure = code => Object.assign(new Error(code), { code });
-
-  it('以管理员发一条只在第一版策略上生效的 policy 命令：stages 为空、expectedVersion 为 1', async () => {
-    const sent = [];
-    const cleared = await clearApprovalStages({
-      operation: async (...args) => void sent.push(args),
-      workspace,
-      owner
-    });
-    assert.equal(cleared, true);
-    assert.equal(sent.length, 1);
-    const [user, teamId, appId, command] = sent[0];
-    assert.deepEqual([user, teamId, appId], [owner, workspace.teamId, workspace.appId]);
-    assert.equal(command.type, 'policy');
-    assert.deepEqual(command.stages, []);
-    assert.equal(command.expectedVersion, 1);
-    assert.match(command.operationId, /^[0-9a-f-]{36}$/);
-  });
-
-  it('策略已被改过（stale）视为已处理，不当作错误，也不覆盖改过的策略', async () => {
-    const cleared = await clearApprovalStages({
-      operation: async () => {
-        throw failure('stale');
-      },
-      workspace,
-      owner
-    });
-    assert.equal(cleared, false);
-  });
-
-  it('其他错误照常报出', async () => {
-    await assert.rejects(
-      clearApprovalStages({
-        operation: async () => {
-          throw failure('forbidden');
-        },
-        workspace,
-        owner
-      }),
-      /forbidden/
     );
   });
 });

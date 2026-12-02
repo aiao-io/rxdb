@@ -156,6 +156,7 @@ const initFixedPane = (): void => {
   currentPane.style.left = rect.left + 'px';
   currentPane.style.top = rect.top + 'px';
   currentPane.style.margin = '0';
+  currentPane.style.translate = 'none';
   currentPane.style.maxWidth = 'none';
   currentPane.style.maxHeight = 'none';
 };

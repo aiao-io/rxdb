@@ -1,12 +1,11 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { versionLabel } from './format.js';
-import { spacePath } from './space-directory.js';
 import { mountSyncGroup, type SyncGroupSource } from './sync-group.js';
 import { assertSyncGroupContract, installSyncGroupFixture } from './sync-group.testing.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
-import type { SyncCenterPanel, SyncWorkbenchState } from './sync-workbench.js';
-import { defaultSyncWorkbench, resetSyncWorkbenches } from './sync-workbench.js';
+import type { SyncWorkbenchState } from './sync-workbench.js';
+import { defaultSyncWorkbench, resetSyncWorkbenches, syncActionOf } from './sync-workbench.js';
 
 let window: Window;
 beforeEach(() => {
@@ -30,43 +29,40 @@ const reasonState: SyncReasonState = {
   pushable: 3
 };
 
-/** 一个可变的内核替身：改 `patch` 后调 `emit()`。 */
+/** 一个可变的内核替身：`set()` 改现场并通知；动作按 ↓N 与 ↑N 推导，与内核同一个函数。 */
 function source(initial: Partial<SyncReasonState> = {}) {
   const listeners = new Set<() => void>();
   const push = vi.fn(async () => undefined);
   const pull = vi.fn(async () => undefined);
-  const toggleCenter = vi.fn();
+  const check = vi.fn(async () => undefined);
   let reasons = { ...reasonState, ...initial };
   let extra: Partial<SyncWorkbenchState> = {};
-  let panel: SyncCenterPanel | undefined;
   const fake: SyncGroupSource & {
     emit(): void;
     set(next: Partial<SyncReasonState>, more?: Partial<SyncWorkbenchState>): void;
   } = {
     get state(): SyncWorkbenchState {
+      const pullable = extra.pullable ?? null;
       return {
-        space: { teamId: 't', appId: 'a', name: '资产团队' },
+        space: { teamId: 't', appId: 'a', name: '工作台' },
         branch: null,
         online: reasons.online,
         session: 'active',
         running: reasons.running,
         round: 0,
         pushable: reasons.pushable,
-        pullable: null,
+        pullable,
         checkedAt: null,
         lastResult: null,
         attention: [],
-        centerOpen: false,
+        action: syncActionOf(pullable, reasons.pushable),
         pushDisabledReason: syncDisabledReason('push', reasons),
         pullDisabledReason: syncDisabledReason('pull', reasons),
         push,
         pull,
-        toggleCenter,
+        check,
         ...extra
       };
-    },
-    get centerPanel() {
-      return panel;
     },
     subscribe(listener) {
       listeners.add(listener);
@@ -81,26 +77,10 @@ function source(initial: Partial<SyncReasonState> = {}) {
       this.emit();
     }
   };
-  return {
-    fake,
-    push,
-    pull,
-    toggleCenter,
-    register(value: SyncCenterPanel) {
-      panel = value;
-      fake.emit();
-    }
-  };
+  return { fake, push, pull, check };
 }
 
-const media =
-  (matches = false) =>
-  () => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() });
-
-function mount(
-  initial: Partial<SyncReasonState> = {},
-  options: { narrow?: boolean; mobile?: boolean; navigate?: (path: string) => void } = {}
-) {
+function mount(initial: Partial<SyncReasonState> = {}, options: { mobile?: boolean; navigate?: (path: string) => void } = {}) {
   const host = document.createElement('div');
   document.body.append(host);
   const workbench = source(initial);
@@ -108,7 +88,6 @@ function mount(
   const mobileListeners = new Set<() => void>();
   const dispose = mountSyncGroup(host, {
     workbench: workbench.fake,
-    matchMedia: media(options.narrow),
     navigate: options.navigate,
     mobile: {
       get value() {
@@ -128,60 +107,130 @@ function mount(
   return { host, workbench, dispose, q, setMobile };
 }
 
-describe('顶栏同步组（ADMIN-US-227）', () => {
-  it('组内自左向右是状态标识、拉取、推送；没有面板登记时没有同步中心开关', () => {
+describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
+  it('组内自左向右是状态标识、同步按钮与下拉开关；两个按钮、同步中心开关与折叠级别都不在了', () => {
     const { q } = mount();
     const group = q('workbench-sync-group')!;
     expect(group.getAttribute('role')).toBe('group');
     expect(group.getAttribute('aria-label')).toBe('推送与拉取');
     const order = [...group.querySelectorAll<HTMLElement>('[data-testid]')].map(node => node.dataset['testid']);
-    expect(order.slice(0, 4)).toEqual(['sync-status', 'sync-pull', 'sync-push', 'sync-pushable-count']);
-    expect(q('sync-center-toggle')).toBeNull();
+    expect(order).toEqual(['sync-status', 'sync-action', 'sync-pushable-count', 'sync-action-menu']);
+    for (const retired of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed'])
+      expect(q(retired)).toBeNull();
+    expect(group.hasAttribute('data-collapse')).toBe(false);
     expect(q('sync-status')!.textContent).toBe('在线');
-    expect(q('sync-pushable-count')!.textContent).toBe('3');
-    expect(q('sync-pullable-count')).toBeNull();
   });
 
-  it('不可用的按钮保留在原位、可聚焦并关联原因；点击不调用命令', () => {
+  it('先拉取：只有待拉取是「拉取 ↓2」；同时有时仍是拉取并一并显示 ↑3；只有未推送是「推送 ↑3」；都没有是「已是最新」（AC#11）', () => {
     const { q, workbench } = mount({ pushable: 0 });
-    const push = q('sync-push')!;
-    expect(push.getAttribute('aria-disabled')).toBe('true');
-    expect((push as HTMLButtonElement).disabled).toBe(false);
-    const describedBy = push.getAttribute('aria-describedby')!;
-    expect(document.getElementById(describedBy)!.textContent).toBe('没有可推送的修改。保存修改后可推送');
-    push.click();
-    expect(workbench.push).not.toHaveBeenCalled();
-    expect(q('sync-pull')!.hasAttribute('aria-disabled')).toBe(false);
-    q('sync-pull')!.click();
+    workbench.fake.set({}, { pullable: 2 });
+    expect(q('sync-action')!.dataset['action']).toBe('pull');
+    expect(q('sync-action')!.textContent).toContain('拉取');
+    expect(q('sync-pullable-count')!.textContent).toBe('2');
+    expect(q('sync-pushable-count')).toBeNull();
+    q('sync-action')!.click();
     expect(workbench.pull).toHaveBeenCalledOnce();
+
+    workbench.fake.set({ pushable: 3 });
+    expect(q('sync-action')!.dataset['action']).toBe('pull');
+    expect(q('sync-pullable-count')!.textContent).toBe('2');
+    expect(q('sync-pushable-count')!.textContent).toBe('3');
+    q('sync-action')!.click();
+    expect(workbench.pull).toHaveBeenCalledTimes(2);
+    expect(workbench.push).not.toHaveBeenCalled();
+
+    workbench.fake.set({}, { pullable: 0 });
+    expect(q('sync-action')!.dataset['action']).toBe('push');
+    expect(q('sync-action')!.textContent).toContain('推送');
+    q('sync-action')!.click();
+    expect(workbench.push).toHaveBeenCalledOnce();
+
+    const at = Date.now() - 120_000;
+    workbench.fake.set({ pushable: 0 }, { checkedAt: at });
+    const button = q('sync-action')!;
+    expect(button.dataset['action']).toBe('check');
+    expect(button.textContent).toContain('已是最新');
+    expect(button.getAttribute('aria-disabled')).toBeNull();
+    expect(button.getAttribute('aria-description')).toContain('上次检查：');
+    button.click();
+    expect(workbench.check).toHaveBeenCalledOnce();
   });
 
-  it('离线时状态标识写「离线」，两个按钮都停用并写明原因', () => {
-    const { q } = mount({ online: false });
+  it('↓N 尚未检查、没有未推送时也是「已是最新」，可访问名称写明待拉取尚未检查', () => {
+    const { q } = mount({ pushable: 0 });
+    expect(q('sync-action')!.dataset['action']).toBe('check');
+    expect(q('sync-action')!.getAttribute('aria-label')).toBe('已是最新：待推送 0 条记录，待拉取尚未检查');
+  });
+
+  it('不可用时保留在原位、可聚焦并关联原因；点击不调用命令（AC#4）', () => {
+    const { q, workbench } = mount({ online: false });
+    const button = q('sync-action')!;
+    expect(button.dataset['action']).toBe('push');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect((button as HTMLButtonElement).disabled).toBe(false);
+    const reason = document.getElementById(button.getAttribute('aria-describedby')!)!;
+    expect(reason.textContent).toContain('当前离线');
+    button.click();
+    expect(workbench.push).not.toHaveBeenCalled();
     expect(q('sync-status')!.textContent).toBe('离线');
-    expect(q('sync-pull')!.getAttribute('aria-disabled')).toBe('true');
-    expect(q('sync-push')!.getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('进行中：状态标识写「同步中」；两个按钮都不可用', () => {
+  it('进行中：状态标识写「同步中」；按钮带 aria-busy、停用并写明进行中的动作', () => {
     const { q, workbench } = mount();
     workbench.fake.set({ running: 'push' });
     expect(q('sync-status')!.textContent).toBe('同步中');
-    expect(q('sync-pull')!.getAttribute('aria-disabled')).toBe('true');
-    expect(q('sync-push')!.getAttribute('aria-disabled')).toBe('true');
+    const button = q('sync-action')!;
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(button.getAttribute('aria-describedby')!)!.textContent).toContain('正在推送');
+    button.click();
+    expect(workbench.push).not.toHaveBeenCalled();
   });
 
-  it('面板登记后出现同步中心开关，排在推送之后，aria-controls 指向面板、aria-expanded 反映开合', () => {
+  it('下拉里只有「检查更新」：点它执行检查并收起；Esc 收起并把焦点还给开关；拉取停用时它也停用并写明原因（AC#12）', () => {
     const { q, workbench } = mount();
-    workbench.register({ id: 'sync-center-panel', setOpen: vi.fn() });
-    const toggle = q('sync-center-toggle')!;
-    expect(toggle.getAttribute('aria-controls')).toBe('sync-center-panel');
+    const toggle = q('sync-action-menu')!;
+    expect(toggle.getAttribute('aria-haspopup')).toBe('menu');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(q('sync-push')!.compareDocumentPosition(toggle) & window.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     toggle.click();
-    expect(workbench.toggleCenter).toHaveBeenCalledOnce();
-    workbench.fake.set({}, { centerOpen: true });
-    expect(q('sync-center-toggle')!.getAttribute('aria-expanded')).toBe('true');
+    expect(q('sync-action-menu')!.getAttribute('aria-expanded')).toBe('true');
+    const items = [...document.querySelectorAll('[role="menuitem"]')];
+    expect(items.map(item => (item as HTMLElement).dataset['testid'])).toEqual(['sync-check']);
+    expect(document.activeElement).toBe(q('sync-check'));
+    q('sync-check')!.click();
+    expect(workbench.check).toHaveBeenCalledOnce();
+    expect(q('sync-check')).toBeNull();
+
+    q('sync-action-menu')!.click();
+    q('sync-check')!.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }) as unknown as Event);
+    expect(q('sync-check')).toBeNull();
+    expect(document.activeElement).toBe(q('sync-action-menu'));
+
+    workbench.fake.set({ online: false });
+    q('sync-action-menu')!.click();
+    expect(q('sync-check')!.getAttribute('aria-disabled')).toBe('true');
+    q('sync-check')!.click();
+    expect(workbench.check).toHaveBeenCalledOnce();
+  });
+
+  it('点在下拉之外即收起', () => {
+    const { q } = mount();
+    q('sync-action-menu')!.click();
+    expect(q('sync-check')).not.toBeNull();
+    document.body.click();
+    expect(q('sync-check')).toBeNull();
+  });
+
+  it('紧凑形态（外壳判为移动端）：只显示图标与徽标，可访问名称带单位读出待推送与待拉取；判定变化时重绘（AC#3）', () => {
+    const { q, setMobile } = mount();
+    expect(q('sync-action')!.textContent).toContain('推送');
+    setMobile(true);
+    const button = q('sync-action')!;
+    expect(button.textContent).not.toContain('推送');
+    expect(q('sync-pushable-count')!.textContent).toBe('3');
+    expect(button.getAttribute('aria-label')).toBe('推送：待推送 3 条记录，待拉取尚未检查');
+    setMobile(false);
+    expect(q('sync-action')!.textContent).toContain('推送');
   });
 
   it('data-sync-round 跟随轮次；结果提示带轮次号与成败，保留到被关闭', () => {
@@ -221,7 +270,7 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
   it('拉取结果：带落地后的主干头，写明增删改条数，逐个列出「合并：〈标题〉」、合并人与时间，标题是用户内容；超出上限写明其余数量；「查看本次更新」跳到实体页的记录清单（ADMIN-US-230 AC#2、AC#11）', () => {
     const navigate = vi.fn();
     const { q, host, workbench } = mount({}, { navigate });
-    const space = spacePath({ teamId: 't', appId: 'a' }, 'entities');
+    const space = '/entities';
     window.happyDOM.setURL(`https://app.test${space}/assets/Asset`);
     const label = versionLabel({ kind: 'merge', message: 'Merge 调价', authorId: 'u2' }, [
       { id: 'u2', email: 'merger@example.com' }
@@ -269,16 +318,16 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
     expect(bare.q('pull-show-updates')).toBeNull();
   });
 
-  it('拉取按钮标明上次检查时间；离线停用时原因与上次检查时间都在，徽标保留上次的数值（ADMIN-US-230 AC#6）', () => {
+  it('离线停用时原因与上次检查时间都在，徽标保留上次的数值（ADMIN-US-230 AC#6）', () => {
     const { q, workbench } = mount();
-    expect(q('sync-pull')!.dataset['checkedAt']).toBeUndefined();
+    expect(q('sync-action')!.dataset['checkedAt']).toBeUndefined();
     const at = Date.now() - 120_000;
     workbench.fake.set({ online: false }, { pullable: 2, checkedAt: at });
-    const pull = q('sync-pull')!;
-    expect(pull.dataset['checkedAt']).toBe(new Date(at).toISOString());
-    expect(pull.title).toContain('离线');
-    expect(pull.title).toContain('上次检查：');
-    expect(pull.getAttribute('aria-description')).toContain('上次检查：');
+    const button = q('sync-action')!;
+    expect(button.dataset['action']).toBe('pull');
+    expect(button.dataset['checkedAt']).toBe(new Date(at).toISOString());
+    expect(button.title).toContain('离线');
+    expect(button.getAttribute('aria-description')).toContain('上次检查：');
     expect(q('sync-pullable-count')!.textContent).toBe('2');
   });
 
@@ -293,35 +342,11 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
     expect(q('sync-result')).toBeNull();
   });
 
-  it('折叠级别：宽屏 0、窄于 1024 为 1（部件不变）、移动端 2（收成一个按钮，徽标为待推送数并读出两个数）', () => {
-    expect(mount().q('workbench-sync-group')!.dataset['collapse']).toBe('0');
-    const narrow = mount({}, { narrow: true });
-    expect(narrow.q('workbench-sync-group')!.dataset['collapse']).toBe('1');
-    expect(narrow.q('sync-push')).not.toBeNull();
-    const phone = mount({}, { mobile: true });
-    expect(phone.q('workbench-sync-group')!.dataset['collapse']).toBe('2');
-    const collapsed = phone.q('sync-collapsed')!;
-    expect(collapsed.textContent).toContain('3');
-    expect(collapsed.getAttribute('aria-label')).toBe('推送与拉取：待推送 3 条记录，待拉取尚未检查');
-    expect(phone.q('sync-push')).toBeNull();
-    collapsed.click();
-    expect(phone.q('sync-push')).not.toBeNull();
-    expect(phone.q('sync-collapsed')!.getAttribute('aria-expanded')).toBe('true');
-  });
-
-  it('移动端判定变化时重绘折叠级别', () => {
-    const { q, setMobile } = mount();
-    setMobile(true);
-    expect(q('workbench-sync-group')!.dataset['collapse']).toBe('2');
-    setMobile(false);
-    expect(q('workbench-sync-group')!.dataset['collapse']).toBe('0');
-  });
-
   it('重绘后焦点留在同名按钮上；卸载后清空容器、不再随内核重绘', () => {
     const { q, host, workbench, dispose } = mount();
-    q('sync-pull')!.focus();
+    q('sync-action')!.focus();
     workbench.fake.set({ pushable: 5 });
-    expect((document.activeElement as HTMLElement).dataset['testid']).toBe('sync-pull');
+    expect((document.activeElement as HTMLElement).dataset['testid']).toBe('sync-action');
     dispose();
     expect(host.childElementCount).toBe(0);
     workbench.fake.set({ pushable: 6 });
@@ -332,25 +357,14 @@ describe('顶栏同步组（ADMIN-US-227）', () => {
 describe('内置同步组通过 testid 契约用例（ADMIN-US-227 AC#6）', () => {
   afterEach(() => resetSyncWorkbenches());
 
-  it('五组断言：标识与属性、停用标记与原因、轮次、折叠级别、键盘可达', async () => {
+  it('六组断言：标识与属性、判定顺序、停用标记与原因、轮次、紧凑形态、键盘可达', async () => {
     const fixture = installSyncGroupFixture();
     const host = document.createElement('div');
     document.body.append(host);
-    let narrow = false;
     let mobile = false;
     const mobileListeners = new Set<() => void>();
-    const mediaListeners = new Set<() => void>();
     mountSyncGroup(host, {
       workbench: defaultSyncWorkbench(),
-      // 只实现同步组用到的成员；MediaQueryList 的监听签名有多个重载，替身按最简单的那个写
-      matchMedia: () =>
-        ({
-          get matches() {
-            return narrow;
-          },
-          addEventListener: (_type: string, listener: () => void) => void mediaListeners.add(listener),
-          removeEventListener: (_type: string, listener: () => void) => void mediaListeners.delete(listener)
-        }) as unknown as MediaQueryList,
       mobile: {
         get value() {
           return mobile;
@@ -365,10 +379,9 @@ describe('内置同步组通过 testid 契约用例（ADMIN-US-227 AC#6）', () 
       host,
       fixture,
       settle: async () => undefined,
-      setCollapse: level => {
-        narrow = level >= 1;
-        mobile = level === 2;
-        for (const listener of [...mediaListeners, ...mobileListeners]) listener();
+      setCompact: compact => {
+        mobile = compact;
+        for (const listener of [...mobileListeners]) listener();
       }
     });
   });

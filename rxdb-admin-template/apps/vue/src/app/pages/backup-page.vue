@@ -70,7 +70,7 @@ function restoreFile(event: Event): void {
           >{{ t('backup.restored', { sha256: state.restore.sha256 })
           }}<RouterLink
             class="link"
-            to="/entities"
+            to="/local/entities"
             >{{ t('backup.continue') }}</RouterLink
           ></span
         >

@@ -47,35 +47,35 @@ describe('Dashboard 数据契约', () => {
         namespace: 'assets',
         entityName: 'AssetCategory',
         titleKey: 'dashboard.metric.categories',
-        route: '/entities/assets/AssetCategory'
+        route: '/local/entities/assets/AssetCategory'
       },
       {
         key: 'assets',
         namespace: 'assets',
         entityName: 'Asset',
         titleKey: 'dashboard.metric.assets',
-        route: '/entities/assets/Asset'
+        route: '/local/entities/assets/Asset'
       },
       {
         key: 'events',
         namespace: 'assets',
         entityName: 'AssetEvent',
         titleKey: 'dashboard.metric.events',
-        route: '/entities/assets/AssetEvent'
+        route: '/local/entities/assets/AssetEvent'
       },
       {
         key: 'projects',
         namespace: 'planning',
         entityName: 'Project',
         titleKey: 'dashboard.metric.projects',
-        route: '/entities/planning/Project'
+        route: '/local/entities/planning/Project'
       },
       {
         key: 'milestones',
         namespace: 'planning',
         entityName: 'Milestone',
         titleKey: 'dashboard.metric.milestones',
-        route: '/entities/planning/Milestone'
+        route: '/local/entities/planning/Milestone'
       }
     ]);
   });

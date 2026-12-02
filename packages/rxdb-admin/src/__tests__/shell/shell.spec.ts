@@ -452,6 +452,17 @@ describe('createAdminShell', () => {
       expect(shell.layout.value.showHeader).toBe(false);
     });
 
+    it('状态栏随应用是否提供内容显示，不受最大化与页脚影响', () => {
+      const { shell } = create({ defaults: { footer: { enable: true } } });
+      expect(shell.layout.value.showStatusBar).toBe(false);
+      shell.ui.setHasStatusBar(true);
+      expect(shell.layout.value.showStatusBar).toBe(true);
+      shell.ui.toggleMaximize();
+      expect(shell.layout.value).toMatchObject({ showFooter: false, showStatusBar: true });
+      shell.ui.setHasStatusBar(false);
+      expect(shell.layout.value.showStatusBar).toBe(false);
+    });
+
     it('面包屑可带首页项', () => {
       const { shell } = create();
       shell.syncRoute('/entities/assets/Asset');

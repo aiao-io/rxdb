@@ -1,7 +1,9 @@
 import { ListViewSettingsController, moveListViewItem, type ListViewField, type ListViewState } from '@aiao/rxdb-model';
 import { useModelI18n } from '../i18n.js';
 
-import { useEffect, useEffectEvent, useId, useRef } from 'react';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
+import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 interface Props {
   fields: ListViewField[];
@@ -15,31 +17,36 @@ const PANEL =
 export function ListViewSettings({ fields, value, onChange }: Props) {
   const { t } = useModelI18n();
 
-  const uid = useId();
+  const drag = useRef<ListViewSettingsController>(null);
   const root = useRef<HTMLDivElement>(null);
   const fieldsForDrag = useEffectEvent(() => fields.map(field => field.field));
   const reorder = useEffectEvent((order: string[]) => onChange({ ...value, fieldOrder: order }));
   useEffect(() => {
-    const controller = new ListViewSettingsController(root.current!, { fields: fieldsForDrag, onReorder: reorder });
-    return () => controller.dispose();
+    const controller = new ListViewSettingsController(root.current!, {
+      fields: fieldsForDrag,
+      onReorder: reorder,
+      positionPopover: false
+    });
+    drag.current = controller;
+    return () => {
+      controller.dispose();
+      drag.current = null;
+    };
   }, []);
   const change = (patch: Partial<ListViewState>) => onChange({ ...value, ...patch });
   const visibleCount = fields.filter(field => !value.hiddenFields.includes(field.field)).length;
   const available = fields.filter(field => field.sortable && !value.sorts.some(sort => sort.field === field.field));
   return (
     <div ref={root} className='flex shrink-0 items-center gap-1' aria-label={t('text.6b86260762')}>
-      <div>
-        <button type='button' popoverTarget={`${uid}-fields`} className='btn btn-ghost btn-sm'>
+      <Popover
+        onOpenChange={open => {
+          if (!open) drag.current?.cancelDrag();
+        }}
+      >
+        <PopoverTrigger type='button' className='btn btn-ghost btn-sm'>
           {t('text.1d83b16aa6')}
-        </button>
-        <div
-          className={PANEL}
-          id={`${uid}-fields`}
-          popover='auto'
-          data-list-view-popover
-          role='group'
-          aria-label={t('text.084463effd')}
-        >
+        </PopoverTrigger>
+        <PopoverContent className={PANEL} sideOffset={4} data-list-view-popover aria-label={t('text.084463effd')}>
           <p className='mb-2 text-xs opacity-60'>{t('text.d6e9f3d96d')}</p>
           <div data-list-view-fields>
             {fields.map(field => (
@@ -59,22 +66,22 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
                 </button>
                 <label className='flex min-w-0 flex-1 items-center justify-between gap-3 text-sm'>
                   <span className='truncate'>{field.title}</span>
-                  <input
-                    type='checkbox'
-                    role='switch'
-                    className='toggle toggle-xs shrink-0'
+                  <Switch
+                    className='border-base-300 aria-checked:border-primary aria-checked:bg-primary bg-base-300 flex h-4 w-7 shrink-0 cursor-pointer items-center rounded-full border px-0.5 disabled:cursor-not-allowed disabled:opacity-50'
                     aria-label={t('text.b79914c1ca', { p0: field.title })}
                     checked={!value.hiddenFields.includes(field.field)}
                     disabled={visibleCount === 1 && !value.hiddenFields.includes(field.field)}
-                    onChange={event =>
+                    onCheckedChange={checked =>
                       change({
                         hiddenFields:
-                          event.target.checked ?
+                          checked ?
                             value.hiddenFields.filter(name => name !== field.field)
                           : [...value.hiddenFields, field.field]
                       })
                     }
-                  />
+                  >
+                    <SwitchThumb className='bg-base-100 size-2.5 rounded-full data-[checked]:translate-x-3' />
+                  </Switch>
                 </label>
               </div>
             ))}
@@ -86,25 +93,14 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
           >
             {t('text.7879eb052a')}
           </button>
-        </div>
-      </div>
-      <div>
-        <button
-          type='button'
-          popoverTarget={`${uid}-sorts`}
-          className={`btn btn-ghost btn-sm ${value.sorts.length ? 'btn-active' : ''}`}
-        >
+        </PopoverContent>
+      </Popover>
+      <Popover>
+        <PopoverTrigger type='button' className={`btn btn-ghost btn-sm ${value.sorts.length ? 'btn-active' : ''}`}>
           {t('text.a96c9a8541')}
           {value.sorts.length ? ` ${value.sorts.length}` : ''}
-        </button>
-        <div
-          className={PANEL}
-          id={`${uid}-sorts`}
-          popover='auto'
-          data-list-view-popover
-          role='group'
-          aria-label={t('text.71b3e13c24')}
-        >
+        </PopoverTrigger>
+        <PopoverContent className={PANEL} sideOffset={4} data-list-view-popover aria-label={t('text.71b3e13c24')}>
           <p className='mb-2 text-xs opacity-60'>{t('text.4562165f63')}</p>
           {value.sorts.map((sort, index) => {
             const title = fields.find(field => field.field === sort.field)?.title ?? sort.field;
@@ -181,25 +177,14 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
           >
             {t('text.cdf8bcd4bf')}
           </button>
-        </div>
-      </div>
-      <div>
-        <button
-          type='button'
-          popoverTarget={`${uid}-group`}
-          className={`btn btn-ghost btn-sm ${value.groupBy ? 'btn-active' : ''}`}
-        >
+        </PopoverContent>
+      </Popover>
+      <Popover>
+        <PopoverTrigger type='button' className={`btn btn-ghost btn-sm ${value.groupBy ? 'btn-active' : ''}`}>
           {t('text.399ee69347')}
           {value.groupBy ? ' 1' : ''}
-        </button>
-        <div
-          className={PANEL}
-          id={`${uid}-group`}
-          popover='auto'
-          data-list-view-popover
-          role='group'
-          aria-label={t('text.0dbd9be387')}
-        >
+        </PopoverTrigger>
+        <PopoverContent className={PANEL} sideOffset={4} data-list-view-popover aria-label={t('text.0dbd9be387')}>
           <label className='mb-2 block text-sm'>
             {t('text.d9c96ad4bd')}
             <select
@@ -219,8 +204,8 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
             </select>
           </label>
           <p className='text-xs opacity-60'>{t('text.02e429a961')}</p>
-        </div>
-      </div>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

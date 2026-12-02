@@ -133,7 +133,7 @@ export class PullRequestView {
     });
     const title = input('变更请求标题', task.name, 'text', { size: 'md' });
     const description = textarea('变更请求说明', '', { placeholder: '说明这次改了什么、为什么改' });
-    const target = select('目标分支', [{ value: 'shared', label: tx('空间主干') }], 'shared', 'md');
+    const target = select('目标分支', [{ value: 'shared', label: tx('主干') }], 'shared', 'md');
     // 失败时对话框不关，原因同时显示在对话框里（页面上的提示被模态层挡住）
     const failure = element('div', '', 'empty:hidden');
     box.append(
@@ -272,7 +272,7 @@ export class PullRequestView {
         tx('{v0} 发起 · 修订 {v1} · 目标：{v2} · 来源分支：{v3}', {
           v0: this.who(pr.authorId),
           v1: pr.revision,
-          v2: tx('空间主干'),
+          v2: tx('主干'),
           v3: task?.name ?? shortId(pr.taskId)
         }),
         'text-sm text-base-content/70 break-words',
@@ -1050,7 +1050,7 @@ function reviewLabel(decision: string): string {
 
 /** 审计动作（即命令类型）在界面上的写法；不认识的动作原样显示。 */
 export const auditLabels: Record<string, string> = {
-  bootstrap: '初始化空间',
+  bootstrap: '初始化工作台',
   invite: '创建邀请',
   revoke_invite: '撤销邀请',
   accept_invite: '接受邀请',

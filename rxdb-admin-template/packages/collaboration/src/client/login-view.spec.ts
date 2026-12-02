@@ -105,6 +105,6 @@ describe('邮箱验证码登录', () => {
   it('全站都要登录：没有匿名工作台入口，说明登录不会上传本机数据', () => {
     const { view } = setup();
     expect(view.querySelector('a')).toBeNull();
-    expect(view.textContent).toContain('登录不会上传本机数据。空间里的修改在会话确认前保持锁定。');
+    expect(view.textContent).toContain('登录不会上传本机数据。工作台里的修改在会话确认前保持锁定。');
   });
 });

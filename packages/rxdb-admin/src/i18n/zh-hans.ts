@@ -240,6 +240,7 @@ export const adminZhHansMessages = {
   'layout.loading': '加载中',
   'layout.skipToContent': '跳到主要内容',
   'layout.copyright': '© {year} {company}',
+  'layout.statusBar': '状态栏',
   // 时区
   'timezone.title': '时区',
   'timezone.region.utc': '协调世界时',

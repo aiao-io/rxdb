@@ -164,7 +164,7 @@ export function teamDatabaseName(prefix: string, scope: TeamScope): string {
   demand(
     utf8.encode(name).length <= teamDatabaseNameLimit && !prefix.includes(':'),
     'configuration',
-    '空间库配置不正确'
+    '工作台副本配置不正确'
   );
   return name;
 }
@@ -309,7 +309,7 @@ export async function openTeamDatabase(
   identity: RxDBIdentity,
   session: TeamGrantsSession
 ): Promise<TeamDatabase> {
-  demand(identity.subject === scope.userId, 'configuration', '空间库配置不正确');
+  demand(identity.subject === scope.userId, 'configuration', '工作台副本配置不正确');
   const client = session.auth;
   demand(client, 'configuration', '认证未配置');
   const rxdb = factory(scope, identity);
@@ -321,9 +321,9 @@ export async function openTeamDatabase(
     await rxdb.connect(adapter);
     // history 插件在连接纪元内挂载 versionManager；没装时读到的是 undefined（核心不做兜底）
     const versions: VersionManager | undefined = rxdb.versionManager;
-    demand(versions, 'configuration', '空间库配置不正确');
+    demand(versions, 'configuration', '工作台副本配置不正确');
     const enabled = await rxdb.workingTree.enableIfEmpty();
-    demand(enabled.kind !== 'not_empty', 'configuration', '空间库配置不正确');
+    demand(enabled.kind !== 'not_empty', 'configuration', '工作台副本配置不正确');
     const connected = remoteConnected && (await connectGrants(rxdb));
     return rxdbTeamDatabase(rxdb, scope, session, connected);
   } catch (error) {
@@ -367,7 +367,7 @@ function assertTeamContract(rxdb: RxDB, scope: TeamScope, identity: RxDBIdentity
       local !== undefined &&
       config.entities.every(entity => isTeamEntity(rxdb, entity)),
     'configuration',
-    '空间库配置不正确'
+    '工作台副本配置不正确'
   );
   return local;
 }

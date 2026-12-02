@@ -29,7 +29,7 @@ describe('上下文条（ADMIN-US-249）', () => {
     expect(local.dataset['testid']).toBe('branch-context');
     expect(local.dataset['branchState']).toBe('local');
     expect(local.textContent).toContain('修改保存在此设备');
-    expect(local.textContent).toContain('推送后本空间有查看权的成员可以看到');
+    expect(local.textContent).toContain('推送后工作台有查看权的成员可以看到');
     expect(branchContext(branch('pushed', 2))!.textContent).toContain('未推送 2 项，只存在于此设备');
     expect(branchContext(branch('pushed'))!.textContent).not.toContain('未推送');
     expect(branchContext(branch('in-review'))!.textContent).toContain('再次推送会更新变更请求');

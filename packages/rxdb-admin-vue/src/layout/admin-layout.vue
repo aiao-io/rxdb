@@ -11,9 +11,10 @@ import Watermark from '../watermark.vue';
 import Footer from './footer.vue';
 import Header from './header.vue';
 import Sidebar from './sidebar.vue';
+import StatusBar from './status-bar.vue';
 
 /**
- * 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。
+ * 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚 / 状态栏，外加偏好抽屉、命令面板、锁屏与水印。
  * 布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。
  * 默认插槽是路由出口，刷新（`ui.refresh()`）会让它整体重建。
  */
@@ -30,6 +31,10 @@ defineSlots<{
   'header-start'?(): unknown;
   /** 顶栏部件区之后的扩展内容。 */
   'header-end'?(): unknown;
+  /** 底部状态栏左侧的扩展内容；两侧都没有内容时不渲染状态栏。 */
+  'status-bar-start'?(): unknown;
+  /** 底部状态栏右侧的扩展内容；窄屏放不下时先于左侧收起。 */
+  'status-bar-end'?(): unknown;
 }>();
 
 const shell = useAdminShell();
@@ -174,6 +179,20 @@ watch(
         </div>
       </main>
       <Footer />
+      <StatusBar>
+        <template
+          v-if="$slots['status-bar-start']"
+          #start
+        >
+          <slot name="status-bar-start" />
+        </template>
+        <template
+          v-if="$slots['status-bar-end']"
+          #end
+        >
+          <slot name="status-bar-end" />
+        </template>
+      </StatusBar>
     </div>
     <Watermark />
     <PreferencesDrawer />

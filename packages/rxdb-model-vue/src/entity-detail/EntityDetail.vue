@@ -38,6 +38,7 @@ import {
   validateForm
 } from '@aiao/rxdb-model';
 import { injectRxDBRef } from '@aiao/rxdb-vue';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/vue/tabs';
 import type { Subscription } from 'rxjs';
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { ENTITY_DIALOG_CONTEXT } from '../entity-dialog/dialog-context';
@@ -388,6 +389,11 @@ const selectTab = (key: string): void => {
   activeTabKey.value = key;
 };
 
+const requestTab = (key: string | null, details: { cancel(): void }): void => {
+  if (key !== null) selectTab(key);
+  if (key !== activeTabKey.value) details.cancel();
+};
+
 const onFormDataChanged = (data: EntityFormData): void => {
   draftFormData.value = data;
 };
@@ -590,71 +596,72 @@ defineExpose({
       :title="dialogTitle ?? ''"
       @close-requested="onCancel"
     >
-      <!-- Tab Bar -->
-      <div
-        class="tabs tabs-border min-h-0 flex-1 overflow-x-auto"
-        role="tablist"
+      <Tabs
+        :value="activeTabKey"
+        class="flex min-h-0 flex-1 flex-col"
+        @value-change="requestTab"
       >
-        <template
+        <TabsList
+          :aria-label="dialogTitle"
+          class="tabs tabs-border shrink-0 flex-nowrap overflow-x-auto"
+        >
+          <TabsTab
+            v-for="tab in tabs"
+            :key="tab.key"
+            :aria-label="tab.label"
+            :value="tab.key"
+            class="tab"
+            :class="{ 'tab-active': tab.key === activeTabKey }"
+            >{{ tab.label }}</TabsTab
+          >
+        </TabsList>
+        <TabsPanel
           v-for="tab in tabs"
           :key="tab.key"
+          :value="tab.key"
+          class="border-base-300 bg-base-100 flex min-h-0 w-full flex-1 flex-col border-t"
+          :class="tab.type === 'form' ? 'overflow-auto p-4' : 'overflow-hidden'"
+          keep-mounted
         >
-          <label class="tab">
-            <input
-              :aria-label="tab.label"
-              :checked="tab.key === activeTabKey"
-              :name="tabGroupName"
-              role="tab"
-              type="radio"
-              @change="selectTab(tab.key)"
-            />
-            {{ tab.label }}
-          </label>
-          <div
-            class="tab-content border-base-300 bg-base-100 order-1 flex w-full flex-col"
-            :class="tab.type === 'form' ? ['overflow-auto', { 'p-4': true }] : 'overflow-hidden'"
-            :hidden="tab.key !== activeTabKey"
+          <EntityForm
+            v-if="tab.type === 'form'"
+            :data="formDataValue"
+            :fields="formFieldsValue"
+            :mode="formModeValue"
+            :related-entity-provider="relatedEntityProviderValue"
+            :show-actions="!isCreateMode && !isEditPending"
+            @field-changed="onFieldChanged"
+            @form-cancelled="onFormCancelled"
+            @form-submitted="onFormSubmitted"
+            @validation-errors="onValidationErrors"
           >
-            <EntityForm
-              v-if="tab.type === 'form'"
-              :data="formDataValue"
-              :fields="formFieldsValue"
-              :mode="formModeValue"
-              :related-entity-provider="relatedEntityProviderValue"
-              :show-actions="!isCreateMode && !isEditPending"
-              @field-changed="onFieldChanged"
-              @form-cancelled="onFormCancelled"
-              @form-submitted="onFormSubmitted"
-              @validation-errors="onValidationErrors"
+            <template
+              v-if="$slots.relationFieldAction"
+              #relationFieldAction="context"
             >
-              <template
-                v-if="$slots.relationFieldAction"
-                #relationFieldAction="context"
-              >
-                <slot
-                  name="relationFieldAction"
-                  v-bind="context"
-                />
-              </template>
-            </EntityForm>
-            <EntityList
-              v-if="tab.type === 'table' && rxdb"
-              :key="relationListKey"
-              :creation-chain="creationChain"
-              :draft-parent-entity="draftEntity"
-              :edit-chain="editChain"
-              :fixed-form-data="buildFixedFormData(tab as DetailTableTab)"
-              :fixed-query="buildFixedQuery(tab as DetailTableTab)"
-              :name="(tab as DetailTableTab).relatedEntityName"
-              :namespace="(tab as DetailTableTab).relatedNamespace"
-              :parent-entity="parentEntityForRelation"
-              :parent-relation-name="(tab as DetailTableTab).relationName"
-              :relation-kind="(tab as DetailTableTab).relationKind"
-              @dirty-change="(dirty: boolean) => dirtyTracker.setSource(`relation:${tab.key}`, dirty)"
-            />
-          </div>
-        </template>
-      </div>
+              <slot
+                name="relationFieldAction"
+                v-bind="context"
+              />
+            </template>
+          </EntityForm>
+          <EntityList
+            v-if="tab.type === 'table' && rxdb"
+            :key="relationListKey"
+            :creation-chain="creationChain"
+            :draft-parent-entity="draftEntity"
+            :edit-chain="editChain"
+            :fixed-form-data="buildFixedFormData(tab as DetailTableTab)"
+            :fixed-query="buildFixedQuery(tab as DetailTableTab)"
+            :name="(tab as DetailTableTab).relatedEntityName"
+            :namespace="(tab as DetailTableTab).relatedNamespace"
+            :parent-entity="parentEntityForRelation"
+            :parent-relation-name="(tab as DetailTableTab).relationName"
+            :relation-kind="(tab as DetailTableTab).relationKind"
+            @dirty-change="(dirty: boolean) => dirtyTracker.setSource(`relation:${tab.key}`, dirty)"
+          />
+        </TabsPanel>
+      </Tabs>
 
       <!-- 校验 / 保存错误面板（US-104）：只转发不渲染时用户看不到任何反馈 -->
       <div

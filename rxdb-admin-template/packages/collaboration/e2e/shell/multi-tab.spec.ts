@@ -5,12 +5,12 @@ import {
   createRecord,
   createTask,
   editor,
+  enterWorkbench,
   entityTab,
   expectList,
   fillField,
   login,
-  openBranch,
-  selectTeam
+  openBranch
 } from '../support/index.js';
 
 /**
@@ -24,7 +24,7 @@ const notice = (page: Page) => page.getByTestId('space-notice');
 async function twoTabs(page: Page) {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   await createTask(page, '补货');
   await createTask(page, '调价');
   await createRecord(page, '资产分类', { 分类名: '调价上的修改' });

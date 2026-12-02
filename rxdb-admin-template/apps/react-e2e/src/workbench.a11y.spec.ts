@@ -13,7 +13,7 @@ test.describe('工作台 a11y 走查', () => {
   });
 
   test('首页 axe 零违规', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/local');
     await expect(page.getByRole('link', { name: '从备份恢复', exact: true })).toBeVisible();
     await settleAnimations(page);
     const results = await new AxeBuilder({ page }).include('#layout-container').analyze();
@@ -21,7 +21,7 @@ test.describe('工作台 a11y 走查', () => {
   });
 
   test('Dashboard 页 axe 零违规', async ({ page }) => {
-    await page.goto('/dashboard');
+    await page.goto('/local/dashboard');
     await expect(page.getByTestId('dashboard-empty')).toBeVisible();
     await settleAnimations(page);
     const results = await new AxeBuilder({ page }).include('#layout-container').analyze();
@@ -29,7 +29,7 @@ test.describe('工作台 a11y 走查', () => {
   });
 
   test('Dashboard 最近活动有数据时 axe 零违规', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '活动无障碍');
     await page.getByTestId('dashboard-nav-link').click();
     await expect(page.getByTestId('dashboard-activity-item')).toHaveCount(1);
@@ -39,7 +39,7 @@ test.describe('工作台 a11y 走查', () => {
   });
 
   test('实体列表页 axe 零违规', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
     await expect(page.getByTestId('entity-shell')).toBeVisible();
     await settleAnimations(page);
@@ -50,7 +50,7 @@ test.describe('工作台 a11y 走查', () => {
   });
 
   test('备份恢复页 axe 零违规', async ({ page }) => {
-    await page.goto('/backup');
+    await page.goto('/local/backup');
     await expect(page.getByTestId('backup-start')).toBeVisible();
     await settleAnimations(page);
     const results = await new AxeBuilder({ page }).include('#layout-container').analyze();
@@ -58,7 +58,7 @@ test.describe('工作台 a11y 走查', () => {
   });
 
   test('搜索页 axe 零违规', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await expect(page.getByTestId('search-input')).toBeVisible();
     await settleAnimations(page);
     const results = await new AxeBuilder({ page }).include('#layout-container').analyze();

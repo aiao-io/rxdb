@@ -74,7 +74,7 @@ export function confirmPush(input: PushConfirmInput): Promise<{ message: string 
   const summary = pushSummary(input.rows);
   const { dialog, box, close } = modal(tx('推送到分支「{v0}」', { v0: input.branchName }), {
     icon: 'cloud-upload',
-    description: tx('推送后本空间有查看权的成员都能看到这个版本；主干不变', {}),
+    description: tx('推送后工作台有查看权的成员都能看到这个版本；主干不变', {}),
     wide: true
   });
   dialog.dataset['testid'] = 'push-confirm';

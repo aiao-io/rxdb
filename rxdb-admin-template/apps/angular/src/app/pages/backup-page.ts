@@ -56,7 +56,7 @@ import { backupErrorMessage } from '../backup/backup-ops';
           @if (restore.kind === 'success') {
             <span class="text-success"
               >{{ t('backup.restored', { sha256: restore.sha256 })
-              }}<a class="link" routerLink="/entities">{{ t('backup.continue') }}</a></span
+              }}<a class="link" routerLink="/local/entities">{{ t('backup.continue') }}</a></span
             >
           }
           @if (restore.kind === 'failed') {

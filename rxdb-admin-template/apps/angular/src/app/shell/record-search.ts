@@ -56,7 +56,7 @@ export function createRecordSearchSource(
             id: `record:${result.collection}:${result.id}`,
             label: result.snippet,
             sublabel: `${entityLabel} · ${fieldLabel}`,
-            run: () => entry && navigate(`/entities/${entry.namespace}/${entry.name}`)
+            run: () => entry && navigate(`/local/entities/${entry.namespace}/${entry.name}`)
           };
         });
       } finally {

@@ -1,9 +1,12 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError, type WorkspaceSummary } from '../model.js';
-import { adminView } from './admin-view.js';
 import type { CollaborationController } from './controller.js';
-import type { Perform } from './elements.js';
+import { element, type Perform } from './elements.js';
+import { invitationsView } from './invitations-view.js';
+import { inviteView } from './invite-view.js';
+import { membersView } from './members-view.js';
+import { protectionView } from './protection-view.js';
 
 beforeEach(() => {
   const window = new Window({ url: 'https://app.example/collaboration' });
@@ -82,7 +85,18 @@ function setup(perform: Perform = strict) {
     snapshot,
     run: vi.fn<(command: Record<string, unknown>) => Promise<Record<string, unknown>>>(async () => ({}))
   };
-  const render = () => adminView(controller as unknown as CollaborationController, perform);
+  // 「设置」组的四页（ADMIN-US-237 拆成各自的路由）一起渲染：断言在各页的内容里找
+  const render = () => {
+    const root = element('div');
+    const host = controller as unknown as CollaborationController;
+    root.append(
+      membersView(host, perform),
+      inviteView(host, perform),
+      invitationsView(host, perform),
+      protectionView(host, perform)
+    );
+    return root;
+  };
   const view = render();
   const button = (root: ParentNode, name: string) =>
     [...root.querySelectorAll('button')].find(node => node.textContent === name)!;
@@ -146,7 +160,7 @@ describe('成员与权限', () => {
     });
     const link = dialog().querySelector<HTMLInputElement>('input[aria-label="邀请链接（发送给目标邮箱用户）"]')!;
     expect(link.readOnly).toBe(true);
-    expect(link.value).toContain('https://app.example/s#join=');
+    expect(link.value).toContain('https://app.example/#join=');
     expect(decodeURIComponent(link.value)).toContain(command.tokenHash);
     expect(decodeURIComponent(link.value)).toContain(command.id);
   });

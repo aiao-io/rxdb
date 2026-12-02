@@ -1,24 +1,26 @@
 <rxdb-entity-dialog [title]="dialogTitle()" (closeRequested)="onCancel()">
-  <!-- Tab Bar -->
-  <div class="tabs tabs-border min-h-0 flex-1 overflow-x-auto" role="tablist">
-    @for (tab of tabs(); track tab.key) {
-      <label class="tab">
-        <input
+  <div class="flex min-h-0 flex-1 flex-col" [value]="activeTabKey()" (beforeValueChange)="requestTab($event)" uiTabs>
+    <div class="tabs tabs-border shrink-0 flex-nowrap overflow-x-auto" [attr.aria-label]="dialogTitle()" uiTabsList>
+      @for (tab of tabs(); track tab.key) {
+        <button
+          class="tab"
           [attr.aria-label]="tab.label"
-          [checked]="tab.key === activeTabKey()"
-          [name]="tabGroupName"
-          (change)="selectTab(tab.key)"
-          role="tab"
-          type="radio"
-        />
-        {{ tab.label }}
-      </label>
+          [class.tab-active]="tab.key === activeTabKey()"
+          [value]="tab.key"
+          uiTabsTab
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </div>
+    @for (tab of tabs(); track tab.key) {
       <div
-        class="tab-content border-base-300 bg-base-100 order-1 flex w-full flex-col"
+        class="border-base-300 bg-base-100 flex min-h-0 w-full flex-1 flex-col border-t"
         [class.overflow-auto]="tab.type === 'form'"
         [class.overflow-hidden]="tab.type === 'table'"
         [class.p-4]="tab.type === 'form'"
-        [hidden]="tab.key !== activeTabKey()"
+        [value]="tab.key"
+        uiTabsPanel
       >
         @if (tab.type === 'form') {
           <rxdb-entity-form

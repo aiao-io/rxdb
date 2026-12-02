@@ -3,6 +3,7 @@ import {
   assertSpaceAccessBinding,
   assertSyncWorkbenchBinding,
   installSpaceAccessFixture,
+  installSyncGroupFixture,
   resetSyncWorkbenches,
   spaceAccessFixtures
 } from '@rxdb-admin-template/collaboration/testing';
@@ -58,14 +59,12 @@ describe('React 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
     );
   });
 
-  it('内核快照变化时重新渲染：登记同步中心面板后切换，centerOpen 变为 true', () => {
+  it('内核快照变化时重新渲染：待拉取从尚未检查变为 2，同步按钮的动作由推送变为拉取', () => {
+    const fixture = installSyncGroupFixture();
     const { result } = renderHook(() => useSyncWorkbench());
-    expect(result.current.centerOpen).toBe(false);
-    act(() => {
-      defaultSyncWorkbench().registerCenterPanel({ id: 'p', setOpen: () => undefined });
-    });
-    act(() => result.current.toggleCenter());
-    expect(result.current.centerOpen).toBe(true);
+    expect(result.current.action).toBe('push');
+    act(() => fixture.set({ pullable: 2 }));
+    expect(result.current).toMatchObject({ action: 'pull', pullable: 2 });
   });
 
   it('六个授权快照夹具下 useSpaceAccess 读到的角色依次为管理员、合并者、编辑者、审核者、只读成员、自定义（AC#5）', () => {

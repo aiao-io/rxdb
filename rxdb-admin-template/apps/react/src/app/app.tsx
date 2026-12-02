@@ -3,14 +3,7 @@ import type { MenuNode } from '@aiao/rxdb-admin';
 import { AdminLayout, AdminShellProvider } from '@aiao/rxdb-admin-react';
 import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
 import { RxDBProvider, useCount, useRxDB } from '@aiao/rxdb-react';
-import {
-  authSession,
-  closeSpaceTabs,
-  parseSpacePath,
-  sameSpace,
-  shellLocation,
-  SpaceLocations
-} from '@rxdb-admin-template/collaboration/auth';
+import { authSession, closeSpaceTabs, isLocalDataPath, shellLocation } from '@rxdb-admin-template/collaboration/auth';
 import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
 import { Database } from 'lucide-react';
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -20,9 +13,8 @@ import setup_rxdb from './rxdb/setup_rxdb';
 import { AccountMenu } from './shell/account-menu';
 import { loginUrl } from './shell/auth-gate';
 import { createRecordSearchSource } from './shell/record-search';
-import { ShellLocation } from './shell/shell-location';
 import { SyncSlot } from './shell/sync-slot';
-import { buildSpaceMenu, buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
+import { buildLocalMenu, buildSpaceMenu, entryOfMenuId } from './shell/workbench-menu';
 import { workbenchShell } from './shell/workbench-shell';
 
 const db = setup_rxdb();
@@ -57,37 +49,30 @@ function AppLayout() {
   const location = useLocation();
   const navigation = useNavigation();
   const navigate = useNavigate();
-  // 空间子树里侧栏换成空间菜单（ADMIN-US-237）；成员页等按位置信号里的权限决定
+  // 侧栏（ADMIN-US-237）：本机数据子树里是本机数据的菜单，其余是工作台的菜单；成员页等按位置信号里的权限决定
   const here = useSyncExternalStore(shellLocation.subscribe.bind(shellLocation), () => shellLocation.value);
-  const inSpace = parseSpacePath(location.pathname);
-  const permissions = inSpace && here.kind === 'space' && sameSpace(here, inSpace.space) ? here.permissions : [];
+  const local = isLocalDataPath(location.pathname);
+  const permissions = here.kind === 'space' ? here.permissions : [];
   const menu: MenuNode<ReactNode>[] =
-    inSpace ? buildSpaceMenu(inSpace.space, permissions, t) : buildWorkbenchMenu(rxdb.config.entities, t);
+    local ? buildLocalMenu(rxdb.config.entities, t) : buildSpaceMenu(permissions, t);
   const entries = useMemo(() => visibleEntityEntries(rxdb.config.entities), [rxdb]);
 
-  // 命令面板的记录搜索查的是本机数据库：空间子树里不登记，免得跳转离开空间（空间内搜索归 ADMIN-US-247）
-  const spaceRoute = !!inSpace;
+  // 命令面板的记录搜索查的是本机数据库：只在本机数据子树里登记（工作台的搜索归 ADMIN-US-247）
   useEffect(() => {
-    if (spaceRoute) return;
+    if (!local) return;
     return workbenchShell.palette.registerSource(createRecordSearchSource(rxdb, url => void navigate(url), t));
-  }, [rxdb, navigate, t, locale, spaceRoute]);
+  }, [rxdb, navigate, t, locale, local]);
 
-  // 离线外壳（ADMIN-US-237 AC#10）：工作台库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面离线也打得开。
-  // 只含它的轻量子入口，不把协作代码带进首屏
+  // 离线外壳（ADMIN-US-237 AC#10）：本机数据子树里，本机数据的库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面
+  // 离线也打得开（工作台路由由协作界面在工作台库打开之后准备）。只含它的轻量子入口，不把协作代码带进首屏
   useEffect(() => {
     const adapter = rxdb.config.sync.local?.adapter;
-    if (!adapter) return;
+    if (!adapter || !local) return;
     void rxdb
       .connect(adapter)
       .then(() => prepareOfflineShell())
       .catch((error: unknown) => console.error('离线外壳准备失败', error));
-  }, [rxdb]);
-
-  // 上次位置（ADMIN-US-237）：每次停留都记下，切换器与旧地址按它回到原页面
-  useEffect(() => {
-    const user = authSession().user;
-    if (user) new SpaceLocations(window.localStorage, user.id).visit(location.pathname);
-  }, [location.pathname]);
+  }, [rxdb, local]);
 
   // 退出账号或会话失效：带着当前地址回到登录页。会话换成了另一个账号（别的页面登录了别人）：本页的工作台库还是原账号的，
   // 重新载入，换到那个账号自己的库（ADMIN-US-222）
@@ -95,7 +80,7 @@ function AppLayout() {
     const session = authSession();
     let previous = session.user?.id ?? null;
     const follow = () => {
-      // 退出或换成另一个账号：关掉空间地址的页签（页签栏按设备共用，ADMIN-US-237 AC#9）
+      // 退出或换成另一个账号：关掉工作台地址的页签（页签栏按设备共用，ADMIN-US-237 AC#9）
       const next = session.user?.id ?? null;
       if (previous && next !== previous) closeSpaceTabs(workbenchShell.tabs);
       previous = next;
@@ -113,10 +98,10 @@ function AppLayout() {
       url={`${location.pathname}${location.search}`}
       navigating={navigation.state !== 'idle'}
       brandIcon={<Database size={16} />}
-      headerStart={<ShellLocation />}
       headerEnd={
         <>
-          <SyncSlot />
+          {/* 本机数据（未同步）的页面上没有同步组（ADMIN-US-237 AC#3、AC#12）；内核仍留在工作台，回执与通知照收 */}
+          {!local && <SyncSlot />}
           <AccountMenu />
         </>
       }

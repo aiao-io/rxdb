@@ -101,7 +101,13 @@ export function createAdminShell<TIcon = unknown>(options: AdminShellOptions<TIc
   };
 
   const layout = derive([preferences, viewport.store, ui, menu], (prefs, isMobile, uiState, nodes) =>
-    deriveLayout({ prefs, isMobile, maximized: uiState.maximized, hasMenu: nodes.length > 0 })
+    deriveLayout({
+      prefs,
+      isMobile,
+      maximized: uiState.maximized,
+      hasMenu: nodes.length > 0,
+      hasStatusBar: uiState.hasStatusBar
+    })
   );
   const resolvedTheme = derive([preferences, systemDark.store], (prefs, dark) =>
     resolveThemeName(prefs.theme.name, dark, themes)

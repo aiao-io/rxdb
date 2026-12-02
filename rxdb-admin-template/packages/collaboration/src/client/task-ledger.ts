@@ -150,6 +150,29 @@ export class TaskLedger {
   setMainHead(scope: SpaceScope, head: string): void {
     this.storage.setItem(mainHeadKey(scope), head);
   }
+  /**
+   * 此设备上这个身份进入过的工作台（契约 C12「一个工作台」）：在线进入时记下，离线进入与「无权访问」的判定读它。
+   * 没有进入过、或存储里的值损坏时为 null。
+   */
+  workbench(userId: string): WorkbenchRecord | null {
+    const raw = this.storage.getItem(workbenchKey(userId));
+    if (raw === null) return null;
+    try {
+      const value: unknown = JSON.parse(raw);
+      if (!value || typeof value !== 'object') return null;
+      const { teamId, appId, name } = value as Partial<WorkbenchRecord>;
+      return typeof teamId === 'string' && typeof appId === 'string' && typeof name === 'string' ?
+          { teamId, appId, name }
+        : null;
+    } catch {
+      return null;
+    }
+  }
+  /** 记下这个身份进入的工作台。 */
+  rememberWorkbench(userId: string, workbench: WorkbenchRecord): void {
+    const { teamId, appId, name } = workbench;
+    this.storage.setItem(workbenchKey(userId), JSON.stringify({ teamId, appId, name }));
+  }
   /** 锁定一个用户的全部条目（退出账号）：条目与团队库都保留，离线冷启动不再解锁它们，直到联网重新验证。 */
   lock(userId: string): void {
     for (const entry of this.list(userId)) this.write(entry.context, current => ({ ...current!, locked: true }));
@@ -173,6 +196,14 @@ export interface SpaceScope {
   readonly teamId: string;
   readonly appId: string;
 }
+/** 此设备上一个身份进入过的工作台。 */
+export interface WorkbenchRecord {
+  readonly teamId: string;
+  readonly appId: string;
+  readonly name: string;
+}
+/** 身份进入过的工作台的存储键。 */
+const workbenchKey = (userId: string) => `admin-collaboration-workbench-v1:${JSON.stringify([userId])}`;
 /** 空间级本机主干头的存储键。 */
 const mainHeadKey = (scope: SpaceScope) =>
   `admin-collaboration-main-head-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;

@@ -5,13 +5,13 @@ import {
   act,
   createPr,
   createRecord,
+  enterWorkbench,
   expectList,
   expectUnpushed,
   login,
   pullBranch,
   pushBranch,
   rpc,
-  selectTeam,
   state,
   syncGroup
 } from '../support/index.js';
@@ -27,12 +27,12 @@ test('只读成员拉取成功、不产生修改；被移出的成员与不属�
   baseURL,
   request
 }) => {
-  const fixture = await roleFixture(request, 1);
-  const space = fixture.spaces.direct;
+  const fixture = await roleFixture(request, 1, 'none');
+  const space = fixture.workbench;
   const { merger, viewer, reviewer } = fixture.accounts;
   // 合并者合并一个版本
   await login(page, merger);
-  await selectTeam(page, space.name);
+  await enterWorkbench(page);
   await createRecord(page, '资产分类', { 分类名: '只读成员拉取' });
   await pushBranch(page);
   await createPr(page);
@@ -45,7 +45,7 @@ test('只读成员拉取成功、不产生修改；被移出的成员与不属�
   await expect(list.getByRole('button', { name: /· 已合并$/ })).toBeVisible();
   // 只读成员：拉取成功，看到新数据，没有修改
   const viewerSide = await accountContext(browser, baseURL, viewer);
-  await selectTeam(viewerSide.page, space.name);
+  await enterWorkbench(viewerSide.page);
   await expect(syncGroup(viewerSide.page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
   await pullBranch(viewerSide.page);
   await expectList(viewerSide.page, '资产分类', 'name', ['只读成员拉取']);

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { t } from './i18n.js';
 
 /**
  * 填值并确认当前输入框里确实是这个值。
@@ -15,21 +16,24 @@ export async function fillSettled(target: Locator, value: string) {
 }
 /** 空间里的实体页（ADMIN-US-238）：应用用模型驱动组件渲染空间库，标签来自实体元数据。 */
 export const editor = (page: Page) => page.getByTestId('space-entities');
-/** 经侧栏空间菜单的「数据」组打开某个实体的实体页（菜单名是实体元数据的显示名），等列表出现。 */
+/**
+ * 经侧栏工作台菜单的「数据」组打开某个实体的实体页（菜单名是实体元数据的显示名，写中文原文、按项目语言取文案），等列表出现。
+ */
 export async function entityTab(page: Page, label: string) {
-  const link = page.getByTestId('space-entity-nav-link').and(page.getByRole('link', { name: label, exact: true }));
+  const link = page.getByTestId('space-entity-nav-link').and(page.getByRole('link', { name: t(label), exact: true }));
   const target = await link.getAttribute('href');
   await link.click();
   if (target) await expect.poll(() => new URL(page.url()).pathname).toBe(target);
   await expect(editor(page).locator('canvas').first()).toBeVisible();
 }
-/** 模型驱动对话框里的一个字段（按字段的显示名定位分组；必填字段的分组名带「 *」）。 */
-export const field = (page: Page, label: string) => page.getByRole('group', { name: new RegExp(`^${label}( \\*)?$`) });
+/** 模型驱动对话框里的一个字段（按字段的显示名定位分组，写中文原文、按项目语言取文案；必填字段的分组名带「 *」）。 */
+export const field = (page: Page, label: string) =>
+  page.getByRole('group', { name: new RegExp(`^${t(label).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\*)?$`) });
 /** 对话框里的关联下拉：选项由活查询异步填充，先等选项出现再按文本选择。 */
 export async function chooseRelation(page: Page, label: string, option: string) {
   const select = field(page, label).getByRole('combobox');
-  await expect.poll(() => select.locator('option').count(), { timeout: 10000 }).toBeGreaterThan(1);
-  await select.selectOption({ label: option });
+  await select.click();
+  await page.getByRole('option', { name: option, exact: true }).click();
 }
 /** 等页面上的有限动画结束（对话框与页签切换有入场动画，画布坐标要等它结束再换算）。 */
 export async function settleAnimations(page: Page) {
@@ -64,12 +68,14 @@ export async function createRecord(
   relations: Record<string, string> = {}
 ) {
   await entityTab(page, entity);
-  await editor(page).getByRole('button', { name: '+ 新增', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toBeVisible();
+  await editor(page)
+    .getByRole('button', { name: t('+ 新增'), exact: true })
+    .click();
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toBeVisible();
   for (const [label, value] of Object.entries(values)) await fillField(page, label, value);
   for (const [label, option] of Object.entries(relations)) await chooseRelation(page, label, option);
-  await page.getByRole('button', { name: '保存', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: t('保存'), exact: true }).click();
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
 }
 export interface TableCanvas {
   __vtable__?: {
@@ -166,26 +172,29 @@ export async function editRecord(
   await entityTab(page, entity);
   const view = await actionIcon(page, 'view-action', await rowOf(page, entity, ...find));
   await page.mouse.click(view.x, view.y);
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toBeVisible();
   for (const [label, [from, to]] of Object.entries(changes)) {
     await expect(field(page, label).locator('input')).toHaveValue(from);
     await fillField(page, label, to);
   }
-  await page.getByRole('button', { name: '保存', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: t('保存'), exact: true }).click();
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
 }
 /** 打开列表里某条记录的详情，读一个字段在表单里的值（只读核对用），再关闭对话框。 */
 export async function recordValue(page: Page, entity: string, find: [string, unknown], label: string) {
   await entityTab(page, entity);
   const view = await actionIcon(page, 'view-action', await rowOf(page, entity, ...find));
   await page.mouse.click(view.x, view.y);
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toBeVisible();
   const input = field(page, label).locator('input');
   await expect(input).not.toHaveValue('');
   const value = await input.inputValue();
   // 只点详情对话框里的「关闭」：顶栏的结果提示也有一个
-  await page.getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: t('关闭'), exact: true })
+    .click();
+  await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
   return value;
 }
 /** 删除列表里的一条记录（经删除确认）。 */

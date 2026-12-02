@@ -6,7 +6,7 @@ import type { PullSummary } from './pull-summary.js';
 import type { PushConfirmInput } from './push-confirm.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal } from './shell-location.js';
-import { SyncWorkbench, syncWorkbenchKeys, type SyncWorkbenchDependencies } from './sync-workbench.js';
+import { SyncWorkbench, syncActionOf, syncWorkbenchKeys, type SyncWorkbenchDependencies } from './sync-workbench.js';
 import { MemoryTeamDatabase } from './team.testing.js';
 
 const unit = (entityId: string): CommitChangeUnitContent => ({
@@ -540,18 +540,54 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(workbench.state.pushDisabledReason?.code).toBe('no-edit');
   });
 
-  it('同步中心开关：没有面板登记时什么也不做；登记后开合并通知面板；撤销登记后复位', () => {
+  it('同步按钮的动作先拉取：有 ↓N 时为拉取，否则有 ↑N 时为推送，都没有（含 ↓N 尚未检查）时为检查更新（ADMIN-US-227 AC#11）', () => {
+    expect(syncActionOf(2, 0)).toBe('pull');
+    expect(syncActionOf(2, 3)).toBe('pull');
+    expect(syncActionOf(0, 3)).toBe('push');
+    expect(syncActionOf(null, 3)).toBe('push');
+    expect(syncActionOf(0, 0)).toBe('check');
+    expect(syncActionOf(null, 0)).toBe('check');
     const { workbench } = setup();
-    workbench.state.toggleCenter();
-    expect(workbench.state.centerOpen).toBe(false);
-    const setOpen = vi.fn();
-    const unregister = workbench.registerCenterPanel({ id: 'panel', setOpen });
-    workbench.state.toggleCenter();
-    expect(workbench.state.centerOpen).toBe(true);
-    expect(setOpen).toHaveBeenLastCalledWith(true);
-    unregister();
-    expect(workbench.state.centerOpen).toBe(false);
-    expect(workbench.centerPanel).toBeUndefined();
+    expect(workbench.state.action).toBe('check');
+  });
+
+  it('检查更新：只重读元数据与 ↓N，不导入版本、不推送；计一轮，结果写明待拉取的版本数并更新上次检查时间（ADMIN-US-227 AC#12）', async () => {
+    let now = 1000;
+    const { workbench, controllers } = setup({ now: () => now });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b', 'c']);
+    controller.pendingMain.mockResolvedValue(1);
+    now = 5000;
+    await workbench.state.check();
+    expect(controller.refresh).toHaveBeenCalledWith(true);
+    expect(controller.pullMain).not.toHaveBeenCalled();
+    expect(controller.fetchRemote).not.toHaveBeenCalled();
+    expect(workbench.state).toMatchObject({ round: 1, pullable: 1, checkedAt: 5000, action: 'pull', pushable: 3 });
+    expect(workbench.state.lastResult).toMatchObject({ command: 'check', kind: 'success', message: '有 1 个待拉取的版本' });
+    controller.pendingMain.mockResolvedValue(0);
+    await workbench.state.check();
+    expect(workbench.state.lastResult?.message).toBe('已是最新');
+    expect(workbench.state.action).toBe('push');
+    controller.pendingMain.mockRejectedValueOnce(new Error('服务端出错'));
+    await workbench.state.check();
+    expect(workbench.state.lastResult).toMatchObject({
+      round: 3,
+      kind: 'failure',
+      message: '检查更新没有完成：服务端出错。可以再检查一次'
+    });
+  });
+
+  it('检查更新与拉取同一组停用原因：离线时被拦下，不发请求、不计一轮', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, []);
+    controller.online = false;
+    controller.changed();
+    await workbench.state.check();
+    expect(controller.refresh).not.toHaveBeenCalled();
+    expect(workbench.state.round).toBe(0);
   });
 
   it('外壳的位置信号跟随当前空间与角色，离开空间与换账号后回到本机数据', async () => {

@@ -5,13 +5,12 @@ import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  parseSpacePath,
+  isLocalDataPath,
   recordFilterParam,
   recordListOf,
   recordListParam,
   reportSpaceUnsaved,
   roleLabel,
-  sameSpace,
   shellLocation
 } from '@rxdb-admin-template/collaboration/auth';
 import { findWorkbenchEntity } from '../entities/entity-registry';
@@ -21,7 +20,7 @@ import { AssetCategoryCreateComponent } from './asset-category-create';
  * 实体列表页：路由参数命名的实体经 rxdb-model 的实体列表渲染，未注册或不可见的实体给出失败态。
  *
  * @remarks
- * 空间子树里（ADMIN-US-238）同一个页面读写空间库：列表按实体重建；未保存状态报给协作界面（拦下推送、切换与离开空间，
+ * 工作台路由里（ADMIN-US-238）同一个页面读写工作台库：列表按实体重建；未保存状态报给协作界面（拦下推送、切换与离开工作台，
  * 离开页面前提示），根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
  * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
  * 清单已失效（刷新过）时列出全部并提示。
@@ -126,16 +125,15 @@ export default class EntityListPage {
   });
   readonly t = useI18n().t;
   readonly roleLabel = roleLabel;
-  /** 当前地址所在的空间（本机数据页为 null）。 */
+  /** 当前地址在不在工作台路由里（不在本机数据子树里）：未保存状态报给协作界面，只读说明按工作台的授权快照。 */
   readonly inSpace = computed(() => {
     this.params();
-    return parseSpacePath(this.router.url.split(/[?#]/, 1)[0]);
+    return !isLocalDataPath(this.router.url.split(/[?#]/, 1)[0]);
   });
   /** 授权已知（有角色）且没有编辑权时的角色：常驻只读说明；授权未知时由实体列表的「还没取到授权」提示条负责。 */
   readonly readonly = computed(() => {
-    const inSpace = this.inSpace();
     const here = this.here();
-    if (!inSpace || here.kind !== 'space' || !sameSpace(here, inSpace.space) || !here.role) return null;
+    if (!this.inSpace() || here.kind !== 'space' || !here.role) return null;
     return here.permissions.includes('edit') ? null : here.role;
   });
   constructor() {

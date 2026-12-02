@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
+import { spaceRoutes } from './space-directory.js';
 
 /** Service Worker 是 public/ 下的纯脚本：在带假全局对象的沙箱里加载，直接驱动它注册的事件处理器。 */
 const script = readFileSync(new URL('../../public/collaboration-sw.js', import.meta.url), 'utf8');
@@ -121,15 +122,20 @@ describe('协作页面的离线 Service Worker', () => {
 
 describe('协作页面的离线 Service Worker：请求拦截', () => {
   const shell = `${origin}/`;
-  const spacePage = `${origin}/s/team~app/changes/pr-1`;
+  const spacePage = `${origin}/changes/pr-1`;
 
   it.each([
-    ['空间地址', spacePage],
-    ['本机数据首页', `${origin}/`],
-    ['本机数据的实体页', `${origin}/entities/assets/Asset`],
+    ['工作台的变更请求', spacePage],
+    ['站点根', `${origin}/`],
+    ['工作台的实体页', `${origin}/entities/assets/Asset`],
     ['概览', `${origin}/dashboard`],
     ['搜索', `${origin}/search`],
-    ['备份', `${origin}/backup`]
+    ['备份', `${origin}/backup`],
+    ['本机数据开始页', `${origin}/local`],
+    ['本机数据的实体页', `${origin}/local/entities/assets/Asset`],
+    ['旧的空间列表页', `${origin}/s`],
+    ['旧的空间地址', `${origin}/s/team~app/changes/pr-1`],
+    ['旧地址 /collaboration', `${origin}/collaboration`]
   ])('对%s的导航网络优先，成功就以固定的键刷新缓存的外壳文档（ADMIN-US-237）', async (_name, url) => {
     const { handlers, cache, fetcher } = loadWorker();
     fetcher.mockResolvedValue(new Response('<html>online</html>'));
@@ -139,13 +145,27 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
     expect(cache.put).toHaveBeenCalledWith(shell, expect.any(Response));
   });
 
+  it('工作台路由清单里的每一段（含页面尚未交付的段）都应答（ADMIN-US-237：清单增段时 Service Worker 跟上）', async () => {
+    for (const segment of new Set(spaceRoutes.map(route => route.path.split('/')[0]))) {
+      const { handlers } = loadWorker();
+      const { event, answer } = request(`${origin}/${segment}`, { mode: 'navigate' });
+      handlers.get('fetch')!(event);
+      expect(answer(), segment).toBeDefined();
+    }
+  });
+
   it('激活时清掉旧版的外壳缓存，只留当前版本', async () => {
     const { handlers, caches } = loadWorker();
-    caches.keys.mockResolvedValue(['admin-collaboration-shell-v1', 'admin-collaboration-shell-v2', 'other-cache']);
+    caches.keys.mockResolvedValue([
+      'admin-collaboration-shell-v1',
+      'admin-collaboration-shell-v2',
+      'admin-collaboration-shell-v3',
+      'other-cache'
+    ]);
     const tasks: Promise<unknown>[] = [];
     handlers.get('activate')!({ waitUntil: (task: Promise<unknown>) => tasks.push(task) });
     await Promise.all(tasks);
-    expect(caches.delete.mock.calls).toEqual([['admin-collaboration-shell-v1']]);
+    expect(caches.delete.mock.calls).toEqual([['admin-collaboration-shell-v1'], ['admin-collaboration-shell-v2']]);
   });
 
   it('离线时用缓存的页面外壳回应导航；没有缓存就原样抛出网络错误', async () => {
@@ -211,9 +231,8 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
   });
 
   it.each([
-    ['空间列表页', `${origin}/s`, { mode: 'navigate' }],
-    ['旧地址 /collaboration', `${origin}/collaboration`, { mode: 'navigate' }],
     ['登录页', `${origin}/login`, { mode: 'navigate' }],
+    ['像本机数据前缀但不是的地址', `${origin}/locale`, { mode: 'navigate' }],
     ['其他地址', `${origin}/settings`, { mode: 'navigate' }],
     ['非 GET 请求', shell, { method: 'POST', mode: 'navigate' }],
     ['协作接口', `${origin}/collaboration-api/assets.js`, {}],

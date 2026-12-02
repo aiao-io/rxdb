@@ -1,6 +1,8 @@
 <ng-template #brandIconSlot><ng-content select="[brandIcon]" /></ng-template>
 <ng-template #headerStartSlot><ng-content select="[headerStart]" /></ng-template>
 <ng-template #headerEndSlot><ng-content select="[headerEnd]" /></ng-template>
+<ng-template #statusBarStartSlot><ng-content select="[statusBarStart]" /></ng-template>
+<ng-template #statusBarEndSlot><ng-content select="[statusBarEnd]" /></ng-template>
 
 <div
   class="admin-shell"
@@ -38,6 +40,7 @@
       </div>
     </main>
     <rxdb-admin-footer />
+    <rxdb-admin-status-bar [end]="statusBarEndSlot" [start]="statusBarStartSlot" />
   </div>
   <rxdb-admin-watermark />
   <rxdb-admin-preferences-drawer />

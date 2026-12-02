@@ -13,7 +13,7 @@ const Probe = defineComponent(() => {
   return () => h('p', { 'data-testid': 'entity-probe' }, db.config.dbName);
 });
 
-describe('空间子树里实体页的出口（ADMIN-US-238）', () => {
+describe('工作台布局里实体页的出口（ADMIN-US-238）', () => {
   let database: RxDB;
   let app: App | undefined;
   let container: HTMLElement;
@@ -33,14 +33,14 @@ describe('空间子树里实体页的出口（ADMIN-US-238）', () => {
 
   async function mount(blocked: boolean) {
     const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/:all(.*)*', component: Probe }] });
-    await router.push('/s/a~app/entities/assets/Asset');
+    await router.push('/entities/assets/Asset');
     app = createApp(() => h(SpaceDatabase, { database, blocked }));
     app.use(router);
     app.mount(container);
     await nextTick();
   }
 
-  it('出口里的页面读写的是空间库', async () => {
+  it('出口里的页面读写的是工作台库', async () => {
     await mount(false);
     expect(container.querySelector('[data-testid="entity-probe"]')?.textContent).toContain('space-database-spec');
     expect(container.querySelector('[data-testid="space-entity-blocked"]')).toBeNull();

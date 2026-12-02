@@ -1,18 +1,24 @@
 /**
  * 离线外壳（ADMIN-US-237，D-25 改写）：站点根范围，应答三类导航——工作台路由（站点根与路由清单里的段，含
- * `/dashboard`、`/search`、`/backup` 这几个工作台页面的地址）、本机数据子树 `/local/…`，以及空间地址 `/s/…`
- * （空间列表页 `/s` 与旧地址 `/collaboration` 由客户端重定向，这里不拦截），共用一份外壳文档、一个固定的缓存键；
- * 登录页与其他地址不应答。资源只缓存同源、不带查询参数的静态资源，协作接口与其他业务请求不经缓存。
+ * `/dashboard`、`/search`、`/backup` 这几个工作台页面的地址）、本机数据子树 `/local/…`，以及旧地址 `/s`、`/s/…`、
+ * `/collaboration`（由客户端重定向），共用一份外壳文档、一个固定的缓存键；登录页与其他地址不应答。
+ * 资源只缓存同源、不带查询参数的静态资源，协作接口与其他业务请求不经缓存。
  */
-const CACHE = 'admin-collaboration-shell-v2';
+const CACHE = 'admin-collaboration-shell-v3';
 const shell = new URL('/', self.location.origin).href;
 /** 工作台路由的第一级段：与 client/space-directory.ts 的路由清单一致（单测逐段核对），外加工作台页面的地址。 */
 const workbenchSegments = [
   'entities',
+  'my-changes',
   'changes',
+  'branches',
   'history',
+  'audit',
   'notifications',
   'members',
+  'invite',
+  'invitations',
+  'protection',
   'dashboard',
   'search',
   'backup'
@@ -22,7 +28,8 @@ const navigable = url =>
   url.pathname === '/' ||
   workbenchSegments.includes(url.pathname.split('/')[1]) ||
   under(url.pathname, '/local') ||
-  url.pathname.startsWith('/s/');
+  under(url.pathname, '/s') ||
+  url.pathname === '/collaboration';
 const asset = url =>
   url.origin === self.location.origin &&
   !url.pathname.startsWith('/collaboration-api') &&
@@ -32,7 +39,7 @@ self.addEventListener('install', event => {
   event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', event => {
-  // 升版后清掉旧版的外壳缓存（旧范围 /collaboration 时期的 v1）
+  // 升版后清掉旧版的外壳缓存（旧范围 /collaboration 时期的 v1、空间子树时期的 v2）
   event.waitUntil(
     (async () => {
       const names = await caches.keys();

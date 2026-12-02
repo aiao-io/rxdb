@@ -238,11 +238,11 @@ describe('Dashboard 页面', () => {
         'milestones'
       ]);
       expect(cards.map(card => card.getAttribute('href'))).toEqual([
-        '/entities/assets/AssetCategory',
-        '/entities/assets/Asset',
-        '/entities/assets/AssetEvent',
-        '/entities/planning/Project',
-        '/entities/planning/Milestone'
+        '/local/entities/assets/AssetCategory',
+        '/local/entities/assets/Asset',
+        '/local/entities/assets/AssetEvent',
+        '/local/entities/planning/Project',
+        '/local/entities/planning/Milestone'
       ]);
       expect(titles()).toEqual(['资产分类', '资产', '维护记录', '项目', '里程碑']);
       expect(cards.map(card => normalize(card.querySelector('strong')?.textContent))).toEqual([
@@ -422,11 +422,19 @@ describe('Dashboard 页面', () => {
       const quick = byTestId(view.root, 'dashboard-quick-actions');
       if (!quick) throw new Error('快捷操作区域未渲染');
       const links = [...quick.querySelectorAll('a')];
-      expect(links.map(link => link.getAttribute('href'))).toEqual(['/entities/assets/Asset', '/search', '/backup']);
+      expect(links.map(link => link.getAttribute('href'))).toEqual([
+        '/local/entities/assets/Asset',
+        '/local/search',
+        '/local/backup'
+      ]);
       expect(links.map(link => normalize(link.textContent))).toEqual(['管理资产', '搜索记录', '备份 / 恢复']);
 
       await switchLocale(view.harness, 'en');
-      expect(links.map(link => link.getAttribute('href'))).toEqual(['/entities/assets/Asset', '/search', '/backup']);
+      expect(links.map(link => link.getAttribute('href'))).toEqual([
+        '/local/entities/assets/Asset',
+        '/local/search',
+        '/local/backup'
+      ]);
       expect(links.map(link => normalize(link.textContent))).toEqual([
         'Manage assets',
         'Search records',

@@ -21,7 +21,7 @@ test('V10：主检出位与可写检出位两个页面互不改动对方，检�
   test.fail(true, 'V10 第二项不通过（2026-12-01）：两个连接同时写同一个库报 database is locked，见验证记录');
   test.setTimeout(600_000);
   const fixture = await roleFixture(request);
-  const space = fixture.spaces.review;
+  const space = fixture.workbench;
   const admin = fixture.accounts.admin;
   const open = async (otp: string): Promise<Page> => {
     const page = await context.newPage();

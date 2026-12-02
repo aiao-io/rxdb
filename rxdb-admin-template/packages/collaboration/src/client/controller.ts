@@ -32,7 +32,7 @@ import { ContentCache } from './content-cache.js';
 import { assertImportFits, importOrder } from './import-anonymous.js';
 import type { PullSummary } from './pull-summary.js';
 import { AuthSession, type MessageTone } from './session.js';
-import { sameSpace, SpaceDirectoryCache, type SpaceKey } from './space-directory.js';
+import { pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
 import { browserSpaceLock, spaceLocksSupported, type SpaceOperation } from './space-lock.js';
 import {
   retryWindowPassed,
@@ -351,6 +351,25 @@ export class CollaborationController extends EventTarget {
    * 等全局会话建好认证客户端并恢复身份，再接上只读投影与实时频道、跟随会话的身份（见 {@link CollaborationController.adoptIdentity}）。
    * 离线且没有可用的缓存授权时拒绝（`locked`）：团队草稿要先联网验证身份。
    */
+  /**
+   * 部署里唯一的工作区（契约 C12「一个工作台」）：账号可见的工作区里取一个；还没在线读到清单、或读到的清单里一个都没有时为 null。
+   * 读到了而为 null 就是不是成员（或已被移出）。
+   */
+  workbench(): WorkspaceEntry | null {
+    return pickWorkbench(this.workspaces);
+  }
+  /** 此设备上当前身份进入过的工作台（离线进入取它）；没有登录或没有进入过时为 null。 */
+  rememberedWorkbench(): WorkspaceEntry | null {
+    return this.user ? this.tasks.ledger.workbench(this.user.id) : null;
+  }
+  /**
+   * 此设备留有当前身份的工作台副本（完成过首次载入）：在线读不到工作区时据此区分「无权访问」（曾是成员）与「还不是成员」
+   * （ADMIN-US-237 的守卫判定）。
+   */
+  hasDeviceCopy(): boolean {
+    const remembered = this.rememberedWorkbench();
+    return !!remembered && this.spaceLoadedOnDevice(remembered);
+  }
   async initialize(): Promise<void> {
     const epoch = ++this.authGeneration;
     await this.current(this.session.initialize(), this.generation, epoch);
@@ -380,7 +399,7 @@ export class CollaborationController extends EventTarget {
    */
   async selectWorkspace(workspace: WorkspaceEntry): Promise<void> {
     this.assertSaved();
-    demand(this.user, 'locked', '先登录并选择空间');
+    demand(this.user, 'locked', '先登录');
     const user = this.user;
     const epoch = ++this.generation;
     this.feed?.stop();
@@ -393,6 +412,7 @@ export class CollaborationController extends EventTarget {
     const data = await this.current(this.loadTeamRequest(workspace, epoch), epoch);
     if (epoch !== this.generation) return;
     this.workspace = workspace;
+    this.tasks.ledger.rememberWorkbench(user.id, workspace);
     this.resetContents();
     this.adopt(data);
     this.feed?.start(workspace, { userId: user.id, sessionId: this.sessionId });
@@ -403,7 +423,7 @@ export class CollaborationController extends EventTarget {
    * 首次载入失败之后重试（ADMIN-US-237）：只由用户点「重试」发起，重连与回到前台不自动重试（C07 不允许由重连导入版本）。
    */
   async retrySpaceLoad(): Promise<void> {
-    demand(this.workspace && this.user, 'missing', '先选择空间');
+    demand(this.workspace && this.user, 'missing', '先进入工作台');
     await this.loadSpace(this.workspace, this.user, this.generation);
   }
   /**
@@ -540,7 +560,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 放弃上次未确认的请求：只清掉本机记录，不向服务端发送任何内容。 */
   discardPending(): void {
-    demand(this.user, 'locked', '先登录并选择空间');
+    demand(this.user, 'locked', '先登录并进入工作台');
     sessionStorage.removeItem(`admin-collaboration-pending:${this.user.id}`);
     this.changed();
   }
@@ -568,12 +588,12 @@ export class CollaborationController extends EventTarget {
     const workspaces = await this.current(this.reader.workspaces(), epoch);
     this.workspaces = workspaces;
     this.directoryLoaded = true;
-    await this.selectWorkspace(workspace);
+    await this.selectWorkspace(workspaces.find(entry => sameSpace(entry, workspace)) ?? workspace);
   }
   /** 在本机主干头新建一条分支并切过去（ADMIN-US-249：不先登记，第一次推送才登记）。 */
   async createTask(name: string): Promise<void> {
     this.assertSaved();
-    demand(this.user && this.workspace && this.snapshot, 'locked', '先选择空间');
+    demand(this.user && this.workspace && this.snapshot, 'locked', '先进入工作台');
     const label = name.trim();
     demand(label, 'invalid', '名称不能为空');
     const scope = { userId: this.user.id, teamId: this.workspace.teamId, appId: this.workspace.appId };
@@ -589,7 +609,7 @@ export class CollaborationController extends EventTarget {
    */
   async openTask(id: string): Promise<void> {
     this.assertSaved();
-    demand(this.user && this.workspace && this.snapshot, 'locked', '先选择空间');
+    demand(this.user && this.workspace && this.snapshot, 'locked', '先进入工作台');
     await this.current(this.refresh());
     const workspace = this.workspace;
     const context = { userId: this.user.id, teamId: workspace.teamId, appId: workspace.appId, taskId: id };
@@ -654,7 +674,7 @@ export class CollaborationController extends EventTarget {
    */
   async switchBranch(id: string | null, leaving = 0): Promise<void> {
     this.assertSaved();
-    demand(this.user && this.workspace, 'locked', '先选择空间');
+    demand(this.user && this.workspace, 'locked', '先进入工作台');
     const open = this.task;
     if (open && open.context.taskId === id) return;
     const left = open ? { context: open.context, unpushed: leaving } : undefined;
@@ -710,21 +730,24 @@ export class CollaborationController extends EventTarget {
     return !!this.user && this.tasks.ledger.spaceLoaded({ userId: this.user.id, ...pick(space) });
   }
   /**
-   * 离线进入空间（ADMIN-US-237 AC#5）：此设备完成过这个空间的首次载入时打开它的团队库，不访问网络，实体页按本机库浏览；
-   * 库里当前的分支承载本人一个离线可继续的分支时回到它。空间名取切换器缓存的清单，没有缓存时用团队标识。
+   * 离线进入工作台（ADMIN-US-237 AC#5）：此设备完成过它的首次载入时打开它的团队库，不访问网络，实体页按本机库浏览；
+   * 库里当前的分支承载本人一个离线可继续的分支时回到它。工作台名取在线进入时记下的（本机记录），没有时用团队标识。
    * 从没完成过首次载入时抛出 `offline`（首次进入需要联网）。
    */
   async enterSpaceOffline(space: SpaceKey): Promise<void> {
     this.assertSaved();
-    demand(this.user, 'locked', '请联网验证身份后再打开空间里的修改');
+    demand(this.user, 'locked', '请联网验证身份后再打开工作台里的修改');
     const user = this.user;
     demand(this.spaceLoadedOnDevice(space), 'offline', '首次进入需要联网');
     const epoch = ++this.generation;
     this.closeTask();
     this.snapshot = null;
     this.resetContents();
-    const named = new SpaceDirectoryCache(localStorage, user.id).read()?.entries.find(entry => sameSpace(entry, space));
-    const workspace = { ...pick(space), name: named?.name ?? space.teamId };
+    const remembered = this.tasks.ledger.workbench(user.id);
+    const workspace = {
+      ...pick(space),
+      name: remembered && sameSpace(remembered, space) ? remembered.name : space.teamId
+    };
     await this.current(this.tasks.enterSpace({ userId: user.id, ...pick(space) }, this.download(workspace)), epoch);
     this.workspace = workspace;
     this.changed();
@@ -810,7 +833,7 @@ export class CollaborationController extends EventTarget {
   async restoreVersion(commitId: string, name: string): Promise<void> {
     // 恢复要在分支历史里有那个版本：沿用在云端头登记分支、取回主干的旧路径，直到 ADMIN-US-258 改写版本恢复
     this.assertSaved();
-    demand(this.snapshot, 'locked', '先选择空间');
+    demand(this.snapshot, 'locked', '先进入工作台');
     const id = crypto.randomUUID();
     await this.run({ type: 'task', id, name, expectedHead: this.snapshot.head });
     await this.openTask(id);
@@ -1094,7 +1117,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 等待当前工作区的数据模式清单加载完成（摘要里的当前版本）。 */
   loadSchema(): Promise<SchemaManifest> {
-    demand(this.snapshot, 'missing', '先选择空间');
+    demand(this.snapshot, 'missing', '先进入工作台');
     return this.schemas.load(String(this.snapshot.schemaVersion));
   }
   /**
@@ -1129,7 +1152,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 等待共享分支的记录加载完成；头还是共享分支根时没有记录，直接返回空记录。 */
   async loadSharedRecords(): Promise<Records> {
-    demand(this.snapshot, 'missing', '先选择空间');
+    demand(this.snapshot, 'missing', '先进入工作台');
     const { head, root } = this.snapshot;
     return head === root ? {} : (await this.shared.load(head)).records;
   }
@@ -1151,7 +1174,7 @@ export class CollaborationController extends EventTarget {
   /** 加载更早的一页审计事件并接到时间线最前面；期间时间线已被重置或重新开始则丢弃这一页。 */
   async loadEarlierAudit(): Promise<void> {
     const cursor = this.timeline.cursor;
-    demand(cursor !== undefined, 'missing', '先选择空间');
+    demand(cursor !== undefined, 'missing', '先进入工作台');
     const page = await this.current(this.reader.audit(this.activeWorkspace(), { before: cursor }));
     if (this.timeline.prepend(cursor, page.events)) this.changed();
   }
@@ -1188,7 +1211,7 @@ export class CollaborationController extends EventTarget {
     return { ...this.windows, taskIds: taskId ? [taskId] : [], prIds: this.prIds };
   }
   private async loadTeam(workspace: WorkspaceEntry, window = this.teamWindow()): Promise<WorkspaceSummary> {
-    demand(this.user, 'locked', '先登录并选择空间');
+    demand(this.user, 'locked', '先登录并进入工作台');
     for (let attempt = 1; ; attempt++) {
       try {
         return this.compose(await this.reader.team(workspace, this.user.id, window));
@@ -1351,7 +1374,7 @@ export class CollaborationController extends EventTarget {
   /** 撤权事件：自己被撤权立即锁定（停止接收频道消息、锁定团队上下文）；他人被撤权立即从在线列表移除。 */
   private onRevoked(signal: RevocationSignal): void {
     if (this.user && signal.userIds.includes(this.user.id)) {
-      void this.failure(new CollaborationError('revoked', '你已不是这个空间的成员，空间里的修改已锁定'));
+      void this.failure(new CollaborationError('revoked', '你已不是工作台的成员，工作台里的修改已锁定'));
       return;
     }
     for (const id of signal.userIds) this.revokedUsers.set(id, signal.revision);
@@ -1469,7 +1492,7 @@ export class CollaborationController extends EventTarget {
     return next;
   }
   private activeWorkspace(): WorkspaceEntry {
-    demand(this.workspace, 'missing', '先选择空间');
+    demand(this.workspace, 'missing', '先进入工作台');
     return this.workspace;
   }
   /** 读取一个 PR 的详情：以团队页里的 PR、成员与策略推导审批进度；PR 已不在团队页里时按版本已变化处理。 */
@@ -1523,7 +1546,7 @@ export class CollaborationController extends EventTarget {
     workspaceOverride?: WorkspaceEntry,
     confirmed = false
   ): Promise<Record<string, unknown>> {
-    demand((workspaceOverride ?? this.workspace) && this.user, 'locked', '先登录并选择空间');
+    demand((workspaceOverride ?? this.workspace) && this.user, 'locked', '先登录并进入工作台');
     const workspace = workspaceOverride ?? this.workspace!;
     const epoch = this.generation;
     const request = { ...command, operationId } as Command;
@@ -1552,7 +1575,7 @@ export class CollaborationController extends EventTarget {
         demand(
           confirmed || !retryWindowPassed(createdAt),
           'expired',
-          '上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃'
+          '上次请求已超过回执保留期，无法确认是否已生效，请核对工作台状态后重新发送或放弃'
         );
         result = await this.api.command(workspace, request);
         acknowledged = true;
@@ -1593,7 +1616,7 @@ export class CollaborationController extends EventTarget {
     const identity = this.session.user;
     if (!identity) {
       if (this.user || this.workspace || this.offlineDrafts.length) await this.lock();
-      demand(this.session.online, 'locked', '请联网验证身份后再打开空间里的修改');
+      demand(this.session.online, 'locked', '请联网验证身份后再打开工作台里的修改');
       return;
     }
     if (this.user && this.user.id !== identity.id) await this.lock();
@@ -1784,7 +1807,7 @@ export class CollaborationController extends EventTarget {
    * 本机账本里没有原任务时没有可带走的本机提交，什么都不做，新任务打开时按服务端的提交导入。
    */
   private async archiveFork(command: Extract<Command, { type: 'fork' }>): Promise<void> {
-    demand(this.user && this.workspace && this.snapshot, 'locked', '先选择空间');
+    demand(this.user && this.workspace && this.snapshot, 'locked', '先进入工作台');
     const task = this.snapshot.tasks.find(value => value.id === command.taskId);
     const member = this.snapshot.members.find(value => value.id === this.user?.id);
     demand(task?.ownerId === this.user.id && member?.permissions.includes('edit'), 'forbidden', '没有此分支的编辑权限');

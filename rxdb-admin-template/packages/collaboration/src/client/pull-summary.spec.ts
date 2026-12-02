@@ -2,7 +2,6 @@ import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchan
 import { describe, expect, it } from 'vitest';
 import { summarizePull, updatesPath } from './pull-summary.js';
 import { recordListOf } from './record-filter.js';
-import { spacePath } from './space-directory.js';
 
 type Unit = CommitExchangeRecord['units'][number];
 
@@ -74,14 +73,13 @@ describe('拉取结果摘要（ADMIN-US-230 AC#2、AC#11）', () => {
 });
 
 describe('「查看本次更新」去哪（ADMIN-US-230 AC#2）', () => {
-  const space = { teamId: 'team-a', appId: 'app-a' };
   const updated = new Map([
     ['assets/AssetCategory', ['x', 'y']],
     ['assets/Asset', ['a']]
   ]);
 
   it('停在实体页时就是这一页，只看本次新增或修改的这类记录', () => {
-    const page = `${spacePath(space, 'entities')}/assets/Asset`;
+    const page = '/entities/assets/Asset';
     const path = updatesPath(page, updated)!;
     expect(path.startsWith(`${page}?`)).toBe(true);
     const search = path.slice(page.length);
@@ -93,10 +91,10 @@ describe('「查看本次更新」去哪（ADMIN-US-230 AC#2）', () => {
     expect(recordListOf(search)).toEqual({ kind: 'none' });
   });
 
-  it('不在实体页时去本次动过的第一个实体；不在空间里时没有去处', () => {
-    const path = updatesPath(spacePath(space, 'history'), updated)!;
-    expect(path.startsWith(`${spacePath(space, 'entities')}/assets/AssetCategory?filter=`)).toBe(true);
-    expect(updatesPath('/settings', updated)).toBeNull();
-    expect(updatesPath(spacePath(space, 'history'), new Map())).toBeNull();
+  it('不在实体页时去本次动过的第一个实体；不在工作台里（本机数据）时没有去处', () => {
+    const path = updatesPath('/history', updated)!;
+    expect(path.startsWith('/entities/assets/AssetCategory?filter=')).toBe(true);
+    expect(updatesPath('/local/entities/assets/Asset', updated)).toBeNull();
+    expect(updatesPath('/history', new Map())).toBeNull();
   });
 });

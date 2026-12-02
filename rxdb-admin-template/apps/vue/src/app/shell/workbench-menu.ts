@@ -5,17 +5,29 @@ import {
   ArchiveRestore,
   Bell,
   Boxes,
+  FileDiff,
   Flag,
   FolderKanban,
+  GitBranch,
   GitPullRequest,
   History,
   LayoutDashboard,
+  Mail,
+  ScrollText,
   Search,
+  Shield,
   Tags,
+  UserPlus,
   Users,
   Wrench
 } from '@lucide/vue';
-import { spacePath, spaceRoutes, type SpaceKey } from '@rxdb-admin-template/collaboration/auth';
+import {
+  deliveredSpaceRoutes,
+  localDataPath,
+  spaceMenuGroupLabels,
+  workbenchPath,
+  type SpaceMenuGroup
+} from '@rxdb-admin-template/collaboration/auth';
 import type { Component as AdminIcon } from 'vue';
 import { entityDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries, type WorkbenchEntityEntry } from '../entities/entity-registry';
@@ -35,13 +47,13 @@ const ENTITY_ICONS: Record<string, AdminIcon> = {
 export const ENTITY_MENU_PREFIX = 'entity:';
 
 /**
- * 工作台导航：概览分组 + 实体分组（由实体注册表派生）+ 数据分组（搜索、备份 / 恢复）。
- * 实体可见性的唯一真相源仍是 entity-registry，不另建菜单配置表。
+ * 本机数据（未同步）的导航（ADMIN-US-237：本机数据移到 `/local/…` 子树）：概览分组 + 实体分组（由实体注册表派生）+
+ * 数据分组（搜索、备份 / 恢复），链接都在 `/local/…` 下。实体可见性的唯一真相源仍是 entity-registry，不另建菜单配置表。
  * @param entities - RxDB 实例注册的实体。
  * @param translate - 当前应用的翻译函数。
  * @returns 菜单树。
  */
-export function buildWorkbenchMenu(entities: readonly EntityType[], translate?: I18n['t']): MenuNode<AdminIcon>[] {
+export function buildLocalMenu(entities: readonly EntityType[], translate?: I18n['t']): MenuNode<AdminIcon>[] {
   const label = (key: keyof typeof domainZhMessages): string => translate?.(key) ?? domainZhMessages[key];
   return [
     {
@@ -53,7 +65,7 @@ export function buildWorkbenchMenu(entities: readonly EntityType[], translate?: 
           id: 'dashboard',
           label: label('nav.dashboard'),
           icon: LayoutDashboard,
-          route: '/dashboard',
+          route: localDataPath('dashboard'),
           testId: 'dashboard-nav-link'
         }
       ]
@@ -66,7 +78,7 @@ export function buildWorkbenchMenu(entities: readonly EntityType[], translate?: 
         id: `${ENTITY_MENU_PREFIX}${entry.namespace}/${entry.name}`,
         label: entityDisplayName(entry, translate),
         icon: ENTITY_ICONS[entry.name] ?? Boxes,
-        route: `/entities/${entry.namespace}/${entry.name}`,
+        route: localDataPath(`entities/${entry.namespace}/${entry.name}`),
         testId: 'entity-nav-link'
       }))
     },
@@ -79,14 +91,14 @@ export function buildWorkbenchMenu(entities: readonly EntityType[], translate?: 
           id: 'search',
           label: label('nav.search'),
           icon: Search,
-          route: '/search',
+          route: localDataPath('search'),
           testId: 'search-nav-link'
         },
         {
           id: 'backup',
           label: label('nav.backup'),
           icon: ArchiveRestore,
-          route: '/backup',
+          route: localDataPath('backup'),
           testId: 'backup-nav-link'
         }
       ]
@@ -106,32 +118,54 @@ export function entryOfMenuId(entries: readonly WorkbenchEntityEntry[], id: stri
   return entries.find(entry => `${entry.namespace}/${entry.name}` === key);
 }
 
-/** 空间菜单项的图标：按路由清单里的图标名映射。 */
+/** 工作台菜单项的图标：按路由清单里的图标名映射。 */
 const SPACE_ICONS: Record<string, AdminIcon> = {
   'layout-dashboard': LayoutDashboard,
+  'file-diff': FileDiff,
   'git-pull-request': GitPullRequest,
+  'git-branch': GitBranch,
   history: History,
+  'scroll-text': ScrollText,
   bell: Bell,
-  users: Users
+  users: Users,
+  'user-plus': UserPlus,
+  mail: Mail,
+  shield: Shield
 };
 
 /**
- * 空间子树里的侧栏（ADMIN-US-237）：「数据」组是空间库里的实体（ADMIN-US-238），其后按协作包的路由清单生成，
- * 菜单项的标识与顺序和清单相同；需要权限的项（成员）只对持有它的成员出现。
- * @param space - 当前空间。
- * @param permissions - 我在这个空间持有的权限（位置信号里的授权快照）。
+ * 工作台的侧栏（ADMIN-US-237，D-25 改写）：「数据」组是工作台库里的实体（ADMIN-US-238），其后按协作包的路由清单生成——
+ * 只收录页面已交付的段，顶层的项（我的修改）直接列出，其余按「协作」「设置」分组，菜单项的标识与顺序和清单相同；需要权限的项
+ * （设置组）只对持有它的成员出现，组里没有可见的项时整组不出现。
+ * @param permissions - 我在工作台持有的权限（位置信号里的授权快照）。
  * @param translate - 当前应用的翻译函数（协作词条以 `collaboration.` 为前缀）。
  * @returns 菜单树。
  */
-export function buildSpaceMenu(
-  space: SpaceKey,
-  permissions: readonly string[],
-  translate?: I18n['t']
-): MenuNode<AdminIcon>[] {
+export function buildSpaceMenu(permissions: readonly string[], translate?: I18n['t']): MenuNode<AdminIcon>[] {
   const label = (text: string): string => translate?.(`collaboration.${text}`) ?? text;
   const domain = (key: keyof typeof domainZhMessages): string => translate?.(key) ?? domainZhMessages[key];
+  const items = (group: SpaceMenuGroup): MenuNode<AdminIcon>[] =>
+    deliveredSpaceRoutes.flatMap(route =>
+      route.menu?.group === group && (!route.permission || permissions.includes(route.permission)) ?
+        [
+          {
+            id: route.menu.key,
+            label: label(route.menu.label),
+            icon: SPACE_ICONS[route.menu.icon],
+            route: workbenchPath(route.path),
+            testId: route.menu.key
+          }
+        ]
+      : []
+    );
+  const groups = (['collaboration', 'settings'] as const).flatMap(group => {
+    const children = items(group);
+    return children.length ?
+        [{ id: `space-${group}`, label: label(spaceMenuGroupLabels[group]), expanded: true, children }]
+      : [];
+  });
   return [
-    // 「数据」组（ADMIN-US-238）：空间库里注册的实体，各一个空间里的实体页地址；不带记录数徽标（徽标数的是本机库）
+    // 「数据」组（ADMIN-US-238）：工作台库里注册的实体，各一个工作台的实体页地址；不带记录数徽标（徽标数的是本机库）
     {
       id: 'space-data',
       label: domain('nav.data'),
@@ -140,27 +174,11 @@ export function buildSpaceMenu(
         id: `space-entity:${entry.namespace}/${entry.name}`,
         label: entityDisplayName(entry, translate),
         icon: ENTITY_ICONS[entry.name] ?? Boxes,
-        route: spacePath(space, `entities/${entry.namespace}/${entry.name}`),
+        route: workbenchPath(`entities/${entry.namespace}/${entry.name}`),
         testId: 'space-entity-nav-link'
       }))
     },
-    {
-      id: 'space',
-      label: label('团队空间'),
-      expanded: true,
-      children: spaceRoutes.flatMap(route =>
-        route.menu && (!route.permission || permissions.includes(route.permission)) ?
-          [
-            {
-              id: route.menu.key,
-              label: label(route.menu.label),
-              icon: SPACE_ICONS[route.menu.icon],
-              route: spacePath(space, route.path),
-              testId: route.menu.key
-            }
-          ]
-        : []
-      )
-    }
+    ...items('top'),
+    ...groups
   ];
 }

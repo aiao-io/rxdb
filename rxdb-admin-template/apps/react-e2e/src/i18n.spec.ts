@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  chooseLocale,
   createCategory,
   expectActionIcon,
   expectListHasRows,
@@ -11,9 +12,8 @@ import {
 const DB_NAME_KEY = '__aiao_e2e_db_name__';
 
 async function setLocale(page: Page, locale: 'zh-Hans' | 'en'): Promise<void> {
-  await page.getByTestId('admin-widget-language').click();
-  await page.getByRole('menuitemradio', { name: locale === 'en' ? 'English' : /简体中文/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', locale);
+  // 语言部件默认不在顶栏（D-26）：经偏好抽屉的语言选择切换
+  await chooseLocale(page, locale);
   await expectStoredPreferences(page, { app: { locale } });
 }
 
@@ -89,7 +89,7 @@ test.describe('英文浏览器的语言偏好', () => {
 
   test('首次访问跟随浏览器，保存中文后刷新，清除后恢复英文', async ({ page }) => {
     await resetE2eState(page);
-    await page.goto('/');
+    await page.goto('/local');
     const language = page.locator('html');
     const description = page.locator('meta[name="description"]');
     const englishHeading = page.getByRole('heading', { name: 'Get started with your workbench', exact: true });
@@ -126,7 +126,7 @@ test.describe('工作台完整国际化', () => {
   });
 
   test('同一语言切换更新首页、品牌、导航、模型字段和扩展偏好', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/local');
     await expect(page.getByRole('heading', { name: '开始使用工作台', exact: true })).toBeVisible();
     const origin = await page.evaluate(() => performance.timeOrigin);
     await setLocale(page, 'en');
@@ -177,9 +177,9 @@ test.describe('工作台完整国际化', () => {
 
     await page.getByRole('button', { name: 'Filter', exact: true }).click();
     await page.getByRole('button', { name: 'Add the first condition', exact: true }).click();
-    await page.locator('.rxdb-query-rule').first().locator('button[popovertarget]').first().click();
-    await expect(page.locator('[role="treeitem"][id$="-item-name"]')).toContainText('Category name');
-    await page.locator('[role="treeitem"][id$="-item-name"]').click();
+    await page.locator('.rxdb-query-rule').first().locator('button[data-rxdb-query-picker]').first().click();
+    await expect(page.locator('[role="treeitem"][data-rxdb-field="name"]')).toContainText('Category name');
+    await page.locator('[role="treeitem"][data-rxdb-field="name"]').click();
     await page.keyboard.press('Escape');
 
     await page.getByTestId('search-nav-link').click();
@@ -203,7 +203,7 @@ test.describe('工作台完整国际化', () => {
   });
 
   test('搜索与既有页签即时翻译，刷新后保留语言', async ({ page }) => {
-    await page.goto('/search');
+    await page.goto('/local/search');
     await expect(page.getByTestId('admin-tabbar')).toContainText('搜索');
     await page.getByTestId('backup-nav-link').click();
     await expect(page.getByTestId('admin-tabbar')).toContainText('备份 / 恢复');
@@ -231,23 +231,24 @@ test.describe('工作台完整国际化', () => {
     await expect(page.getByTestId('admin-tabbar')).toContainText('搜索');
     await expect(page.getByTestId('admin-tabbar')).toContainText('备份 / 恢复');
     await expect(page).toHaveTitle('搜索 · 工作台');
-    await page.goto('/entities/assets/Unknown');
+    await page.goto('/local/entities/assets/Unknown');
     await setLocale(page, 'en');
     await expect(page.getByTestId('entity-load-failed')).toContainText('Loading failed');
     await expect(page.getByTestId('entity-load-failed')).toContainText('Entity assets/Unknown was not found.');
   });
 
   test('跨标签切换更新已打开的表单和标签，保留输入内容和关联选择', async ({ page, context }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '跨标签分类');
     await setLocale(page, 'en');
     const second = await context.newPage();
     await shareDatabase(page, second);
-    await second.goto('/entities/assets/Asset');
+    await second.goto('/local/entities/assets/Asset');
     await expect(second.locator('html')).toHaveAttribute('lang', 'en');
     await second.getByRole('button', { name: '+ New', exact: true }).click();
     await second.getByRole('group', { name: 'Name' }).getByRole('textbox').fill('Untranslated user content');
-    await second.getByRole('group', { name: 'Category' }).getByRole('combobox').selectOption({ label: '跨标签分类' });
+    await second.getByRole('group', { name: 'Category' }).getByRole('combobox').click();
+    await second.getByRole('option', { name: '跨标签分类', exact: true }).click();
 
     await setLocale(page, 'zh-Hans');
     await expect(second.locator('html')).toHaveAttribute('lang', 'zh-Hans');
@@ -256,14 +257,14 @@ test.describe('工作台完整国际化', () => {
     await expect(second.getByRole('group', { name: '名称' }).getByRole('textbox')).toHaveValue(
       'Untranslated user content'
     );
-    await expect(second.getByRole('group', { name: '分类' }).locator('option:checked')).toHaveText('跨标签分类');
+    await expect(second.getByRole('group', { name: '分类' }).getByRole('combobox')).toHaveText('跨标签分类');
     await expect(second.getByRole('group', { name: '状态', exact: true }).getByRole('textbox')).toHaveValue('在用');
     await expect(second.getByTestId('admin-tabbar')).toContainText('资产');
     await second.close();
   });
 
   test('已有恢复错误在切换语言后重新翻译', async ({ page }) => {
-    await page.goto('/backup');
+    await page.goto('/local/backup');
     await setLocale(page, 'en');
     await page.getByTestId('restore-input').setInputFiles({
       name: 'corrupt.rxdb-backup',
@@ -278,16 +279,16 @@ test.describe('工作台完整国际化', () => {
   });
 
   test('首页切换语言并刷新后仍可向空工作台恢复备份', async ({ page, browser }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '恢复后保留的中文内容');
-    await page.goto('/backup');
+    await page.goto('/local/backup');
     const archive = await downloadBackup(page);
     // 全新的浏览器上下文也要带上登录状态：全站都要登录
     const freshContext = await browser.newContext({ storageState: process.env['ADMIN_E2E_AUTH_STATE'] });
     const fresh = await freshContext.newPage();
     try {
       await resetE2eState(fresh);
-      await fresh.goto('/');
+      await fresh.goto('/local');
       await setLocale(fresh, 'en');
       await fresh.reload();
       await expect(fresh.locator('html')).toHaveAttribute('lang', 'en');

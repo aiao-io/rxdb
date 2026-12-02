@@ -1,67 +1,26 @@
-import type { CollaborationController, WorkspaceEntry } from './controller.js';
-import { alert, avatar, button, element, emptyState, input, section, userElement, type Perform } from './elements.js';
-import { icon } from './icons.js';
+/**
+ * 「还不是成员」页上的接受邀请表单与离线可继续的分支（ADMIN-US-237，D-25 改写）。空间列表页与空间卡片随 D-25 下线；
+ * ADMIN-US-245 把接受表单换成粘贴邀请链接的输入框与落地卡片。
+ */
+import { alert, button, element, input, section, type Perform } from './elements.js';
 import { carriesInvitation } from './invitation-link.js';
-import { invitationInputTestId } from './space-switcher.js';
 import type { TaskEntry } from './task-ledger.js';
 import { tx } from './translate.js';
 
-/** 选择团队页用到的动作，由挂载方提供。 */
+/** 邀请链接输入框的标识。 */
+export const invitationInputTestId = 'invitation-link-input';
+
+/** 接受邀请与离线分支用到的动作，由挂载方提供。 */
 export interface TeamPickerActions {
   perform: Perform;
-  /** 进入一个团队（已经包在 `perform` 里）。 */
-  selectWorkspace: (workspace: WorkspaceEntry) => Promise<void>;
   /** 离线时打开一个已解锁的本机任务（已经包在 `perform` 里）。 */
   openOffline: (entry: TaskEntry) => Promise<void>;
-  /** 按邀请链接加入团队；调用方负责包进 `perform`。 */
+  /** 按邀请链接加入工作台；调用方负责包进 `perform`。 */
   acceptInvitation: (link: string) => Promise<void>;
 }
 
 /**
- * 登录之后、还没进入团队时的页面：可访问团队的卡片、离线可继续的本机任务，以及接受团队邀请。
- * 没有任何团队时说明需要先接受邀请（登录不会自动成为管理员）。
- */
-export function teamPicker(controller: CollaborationController, actions: TeamPickerActions): HTMLElement {
-  const view = element('div', '', 'mx-auto w-full max-w-3xl space-y-6 py-2 sm:py-4');
-  const intro = element('div', '', 'space-y-1');
-  intro.append(
-    element('h2', '选择空间', 'text-xl font-semibold'),
-    element('p', '进入空间后可以浏览主干、在分支上修改，并审核变更请求', 'text-sm text-base-content/70')
-  );
-  view.append(intro);
-  if (controller.workspaces.length) {
-    const list = element('ul', '', 'grid gap-3 sm:grid-cols-2');
-    for (const workspace of controller.workspaces) list.append(teamCard(workspace, actions));
-    view.append(list);
-  }
-  if (controller.offlineDrafts.length) view.append(offlineTasks(controller.offlineDrafts, actions));
-  if (!controller.workspaces.length && !controller.offlineDrafts.length)
-    view.append(emptyState('inbox', '暂无可访问的空间，请接受邀请。登录不会自动成为管理员。'));
-  if (controller.online) view.append(invitationCard(actions));
-  return view;
-}
-
-/** 一个团队的卡片：整张卡片是一个按钮，可访问名称就是团队名。 */
-function teamCard(workspace: WorkspaceEntry, actions: TeamPickerActions): HTMLLIElement {
-  const item = element('li');
-  const card = element(
-    'button',
-    '',
-    'group/team flex w-full items-center gap-3 rounded-box border border-base-300 bg-base-100 p-4 text-start transition hover:border-primary hover:shadow-sm focus-visible:outline-2 focus-visible:outline-primary'
-  );
-  card.type = 'button';
-  card.append(
-    avatar(workspace.name, 'md', 'square'),
-    userElement('span', workspace.name, 'min-w-0 flex-1 truncate font-medium'),
-    icon('arrow-right', 'size-4 text-base-content/70 transition group-hover/team:translate-x-0.5')
-  );
-  card.addEventListener('click', () => void actions.selectWorkspace(workspace));
-  item.append(card);
-  return item;
-}
-
-/**
- * 离线冷启动时可以继续编辑的本机任务（原用户上次在线验证过、未锁定的）：空间列表页列出全部，离线进入的空间页只列这个空间的。
+ * 离线冷启动时可以继续编辑的本机任务（原用户上次在线验证过、未锁定的）：离线进入的工作台列出它的。
  * @param entries 可继续的任务
  * @param actions 打开离线任务的动作
  */
@@ -88,9 +47,8 @@ function invitationForm(actions: TeamPickerActions): HTMLElement {
   const carried = carriesInvitation(location.href);
   if (carried) form.append(alert('已从当前地址读取邀请链接，确认后点「接受邀请」', 'info'));
   const link = input('邀请链接', carried ? location.href : '', 'text', {
-    placeholder: '粘贴空间管理员发来的邀请链接'
+    placeholder: '粘贴工作台管理员发来的邀请链接'
   });
-  // 切换器的「接受邀请…」导航到空间列表页后把焦点放到这里（ADMIN-US-237）
   link.control.dataset['testid'] = invitationInputTestId;
   const accept = button('接受邀请', () => actions.perform(() => actions.acceptInvitation(link.control.value)), false, {
     tone: 'primary',
@@ -103,11 +61,14 @@ function invitationForm(actions: TeamPickerActions): HTMLElement {
   return form;
 }
 
-/** 选择团队页上的「接受团队邀请」卡片。 */
-function invitationCard(actions: TeamPickerActions): HTMLElement {
-  const card = section('接受空间邀请', {
+/**
+ * 「还不是成员」页上的「接受工作台邀请」卡片（ADMIN-US-237 的 `not-member`）。
+ * @param actions 接受邀请的动作
+ */
+export function invitationCard(actions: TeamPickerActions): HTMLElement {
+  const card = section('接受工作台邀请', {
     icon: 'user-plus',
-    description: '邀请链接由空间管理员创建，只对受邀邮箱有效；接受后即进入该空间'
+    description: '邀请链接由工作台管理员创建，只对受邀邮箱有效；接受后即进入工作台'
   });
   card.append(invitationForm(actions));
   return card;

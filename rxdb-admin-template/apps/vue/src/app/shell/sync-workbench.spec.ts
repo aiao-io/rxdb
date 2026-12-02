@@ -3,6 +3,7 @@ import {
   assertSpaceAccessBinding,
   assertSyncWorkbenchBinding,
   installSpaceAccessFixture,
+  installSyncGroupFixture,
   resetSyncWorkbenches,
   spaceAccessFixtures
 } from '@rxdb-admin-template/collaboration/testing';
@@ -66,12 +67,13 @@ describe('Vue 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
     );
   });
 
-  it('内核快照变化时计算属性跟随：登记同步中心面板后切换，centerOpen 变为 true', () => {
+  it('内核快照变化时计算属性跟随：待拉取从尚未检查变为 2，同步按钮的动作由推送变为拉取', () => {
+    const fixture = installSyncGroupFixture();
     const workbench = inScope(fresh(), () => useSyncWorkbench());
-    expect(workbench.centerOpen.value).toBe(false);
-    defaultSyncWorkbench().registerCenterPanel({ id: 'p', setOpen: () => undefined });
-    workbench.toggleCenter();
-    expect(workbench.centerOpen.value).toBe(true);
+    expect(workbench.action.value).toBe('push');
+    fixture.set({ pullable: 2 });
+    expect(workbench.action.value).toBe('pull');
+    expect(workbench.pullable.value).toBe(2);
   });
 
   it('六个授权快照夹具下 useSpaceAccess 读到的角色依次为管理员、合并者、编辑者、审核者、只读成员、自定义（AC#5）', () => {
@@ -96,6 +98,7 @@ describe('Vue 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
   });
 
   it('作用域停止时取消在内核上的订阅，之后计算属性不再变化', () => {
+    const fixture = installSyncGroupFixture();
     const subscriptions = watchSubscriptions();
     const active = fresh();
     const workbench = inScope(active, () => useSyncWorkbench());
@@ -103,9 +106,8 @@ describe('Vue 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
     expect(subscriptions.subscribed()).toBe(2);
     active.stop();
     expect(subscriptions.unsubscribed()).toBe(2);
-    defaultSyncWorkbench().registerCenterPanel({ id: 'p', setOpen: () => undefined });
-    defaultSyncWorkbench().state.toggleCenter();
-    expect(workbench.centerOpen.value).toBe(false);
+    fixture.set({ pullable: 2 });
+    expect(workbench.action.value).toBe('push');
   });
 
   it('不在组件 setup 或作用域里调用时报错，不留下订阅', () => {

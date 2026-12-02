@@ -101,7 +101,7 @@ async function renderPage() {
   return fixture;
 }
 
-describe('空间页接线（ADMIN-US-237）', () => {
+describe('工作台布局接线（ADMIN-US-237）', () => {
   beforeEach(() => {
     mocks.shell.i18n = createWorkbenchI18n();
     mocks.mount.mockReset().mockReturnValue(mocks.dispose);
@@ -233,19 +233,26 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(mocks.dispose).toHaveBeenCalledTimes(1);
   });
 
-  it('空间、分区与变更请求来自地址；协作界面经路由桥导航后位置跟着变；段不在路由清单里时替换成第一段', async () => {
+  it('分区与变更请求来自站点根下的地址（工作台不进地址）；协作界面经路由桥导航后位置跟着变；段不在路由清单里或页面未交付时替换成第一段', async () => {
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/s/a~app/changes/p1');
+    await router.navigateByUrl('/changes/p1');
     await renderPage();
     const { route } = lastMount().options;
-    expect(route.current()).toEqual({ space: { teamId: 'a', appId: 'app' }, section: 'changes', changeId: 'p1' });
+    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1' });
     const listener = vi.fn();
     route.subscribe(listener);
-    route.navigate('/s/a~app/history');
+    route.navigate('/history');
     await vi.waitFor(() => expect(route.current().section).toBe('history'));
     expect(listener).toHaveBeenCalled();
-    route.navigate('/s/a~app/retired');
-    await vi.waitFor(() => expect(router.url).toBe('/s/a~app/entities'));
+    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    route.navigate('/retired');
+    await vi.waitFor(() => expect(router.url).toBe('/entities'));
+    expect(route.current().section).toBe('entities');
+    // 清单里登记了、页面尚未交付的段同样替换成第一段
+    route.navigate('/history');
+    await vi.waitFor(() => expect(route.current().section).toBe('history'));
+    route.navigate('/audit');
+    await vi.waitFor(() => expect(router.url).toBe('/entities'));
     expect(route.current().section).toBe('entities');
   });
 });

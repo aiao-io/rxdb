@@ -33,7 +33,7 @@ test.describe('工作台备份与恢复', () => {
 
   test('AC#1 备份成功并下载归档', async ({ page }) => {
     await resetE2eState(page);
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
     const archive = await backupToFile(page, dir);
     expect((await stat(archive)).size).toBeGreaterThan(0);
@@ -41,9 +41,9 @@ test.describe('工作台备份与恢复', () => {
 
   test('AC#2 备份写入失败提示空间不足，仍可重试并继续编辑原数据', async ({ page }) => {
     await resetE2eState(page);
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
-    await page.goto('/backup');
+    await page.goto('/local/backup');
     await expect(page.getByTestId('backup-start')).toBeEnabled();
     await page.evaluate(() => {
       const write = WritableStreamDefaultWriter.prototype.write;
@@ -77,15 +77,15 @@ test.describe('工作台备份与恢复', () => {
 
   test('AC#3 独立环境恢复归档后可继续查询、编辑，刷新重开数据仍在', async ({ page, browser }) => {
     await resetE2eState(page);
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
-    await page.goto('/entities/assets/Asset');
+    await page.goto('/local/entities/assets/Asset');
     await createAsset(page, '笔记本', '办公设备');
     const archive = await backupToFile(page, dir);
 
     const { context, page: fresh } = await freshContextPage(browser);
     try {
-      await fresh.goto('/');
+      await fresh.goto('/local');
       await fresh.getByRole('link', { name: '从备份恢复', exact: true }).click();
       await fresh.getByTestId('restore-input').setInputFiles(archive);
       await expect(fresh.getByTestId('restore-result')).toContainText('恢复成功');
@@ -96,7 +96,7 @@ test.describe('工作台备份与恢复', () => {
       const edit = await expectActionIcon(fresh, 'view-action', 1);
       await fresh.mouse.click(edit.x, edit.y);
       await expect(fresh.getByRole('tab', { name: '基本信息' })).toBeVisible();
-      await expect(fresh.getByRole('group', { name: '分类' }).locator('option:checked')).toHaveText('办公设备');
+      await expect(fresh.getByRole('group', { name: '分类' }).getByRole('combobox')).toHaveText('办公设备');
       await fresh.getByRole('group', { name: '名称' }).getByRole('textbox').fill('工作站');
       await fresh.getByRole('button', { name: '保存', exact: true }).click();
       await expect(fresh.getByRole('tab', { name: '基本信息' })).toHaveCount(0);
@@ -111,12 +111,12 @@ test.describe('工作台备份与恢复', () => {
 
   test('恢复处理中禁止再次选择归档或备份，完成后恢复操作入口', async ({ page, browser }) => {
     await resetE2eState(page);
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '互斥恢复分类');
     const archive = await backupToFile(page, dir);
     const { context, page: fresh } = await freshContextPage(browser);
     try {
-      await fresh.goto('/backup');
+      await fresh.goto('/local/backup');
       await fresh.evaluate(() => {
         const stream = File.prototype.stream;
         File.prototype.stream = function () {
@@ -166,11 +166,11 @@ test.describe('工作台备份与恢复', () => {
 
     const { context, page: fresh } = await freshContextPage(browser);
     try {
-      await fresh.goto('/backup');
+      await fresh.goto('/local/backup');
       await fresh.getByTestId('restore-input').setInputFiles(corrupt);
       await expect(fresh.getByTestId('restore-result')).toContainText('归档文件损坏');
       // 失败后工作台仍可用：实体列表照常打开（空库保持空态）
-      await fresh.goto('/entities/assets/AssetCategory');
+      await fresh.goto('/local/entities/assets/AssetCategory');
       await expectListEmpty(fresh);
     } finally {
       await context.close();
@@ -179,7 +179,7 @@ test.describe('工作台备份与恢复', () => {
 
   test('AC#4 已有数据时恢复被拒并保持数据不变', async ({ page }) => {
     await resetE2eState(page);
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
     const archive = await backupToFile(page, dir);
 
@@ -191,7 +191,7 @@ test.describe('工作台备份与恢复', () => {
     await page.getByTestId('restore-input').setInputFiles(archive);
     await expect(page.getByTestId('restore-result')).toContainText('已初始化');
     await expect(page.getByTestId('restore-result')).toContainText('新浏览器');
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await expectListHasRows(page, { name: '办公设备' });
   });
 });

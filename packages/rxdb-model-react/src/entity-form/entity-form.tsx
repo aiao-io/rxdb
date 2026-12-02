@@ -22,6 +22,7 @@ import {
   type RelationFieldActionContext
 } from '@aiao/rxdb-model';
 import { useMemo, type JSX, type ReactNode } from 'react';
+import { FormSelect } from './form-select.js';
 import { useEntityForm } from './headless.js';
 
 /** {@link EntityForm} 的 props。 */
@@ -299,18 +300,18 @@ export function EntityForm({
         );
       case 'enum':
         return (
-          <select
-            className='select'
-            value={(formData[field.field] as string) ?? ''}
-            onChange={event => onFieldChange(field, event.target.value)}
-          >
-            {field.nullable && <option value=''>{t('text.98057319c7')}</option>}
-            {(field.enumValues ?? []).map(value => (
-              <option key={value} value={value} disabled={field.options?.[value]?.disabled === true}>
-                {field.options?.[value]?.label ?? value}
-              </option>
-            ))}
-          </select>
+          <FormSelect
+            label={field.displayName}
+            placeholder={t('text.98057319c7')}
+            value={String(formData[field.field] ?? '')}
+            allowEmpty={field.nullable}
+            options={(field.enumValues ?? []).map(value => ({
+              value,
+              label: field.options?.[value]?.label ?? value,
+              disabled: field.options?.[value]?.disabled
+            }))}
+            onChange={value => onFieldChange(field, value)}
+          />
         );
       case 'date':
         return (
@@ -422,18 +423,14 @@ export function EntityForm({
         return (
           <>
             <div className='flex items-center gap-2'>
-              <select
-                className='select min-w-0 flex-1'
-                value={(formData[field.field] as string) ?? ''}
-                onChange={event => onFieldChange(field, event.target.value)}
-              >
-                <option value=''>{t('text.98057319c7')}</option>
-                {relatedItems.map(item => (
-                  <option key={item.id} value={item.id}>
-                    {item.displayName}
-                  </option>
-                ))}
-              </select>
+              <FormSelect
+                label={field.displayName}
+                placeholder={t('text.98057319c7')}
+                value={String(formData[field.field] ?? '')}
+                options={relatedItems.map(({ id, displayName }) => ({ value: id, label: displayName }))}
+                onChange={value => onFieldChange(field, value)}
+                allowEmpty
+              />
               {relationFieldAction?.({ field, select: id => onFieldChange(field, id) })}
             </div>
             {relatedItems.length === 0 && (

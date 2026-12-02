@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { roleFixture, type Role } from '../fixtures.js';
-import { createRecord, createTask, login, openView, selectTeam, syncGroup } from '../support/index.js';
+import { createRecord, createTask, enterWorkbench, login, openView, syncGroup } from '../support/index.js';
 import { expectNoRetiredTerms } from '../support/terms.js';
 
 /**
@@ -33,14 +33,14 @@ for (const role of roles)
   }) => {
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts[role]);
-    await selectTeam(page, fixture.spaces.review.name);
+    await enterWorkbench(page);
     await walk(page, role);
   });
 
 test('停用词走查：分支上有未推送的修改、芯片下拉与新建分支对话框、离线时，没有停用说法（AC#1）', async ({ page }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   await createTask(page, '走查');
   await createRecord(page, '资产分类', { 分类名: '走查的记录' });
   await expectNoRetiredTerms(page);

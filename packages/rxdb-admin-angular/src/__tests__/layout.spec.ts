@@ -1,9 +1,11 @@
 import { createAdminI18n } from '@aiao/rxdb-admin';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { LucideHouse } from '@lucide/angular';
 import { describe, expect, it } from 'vitest';
 import { AdminLayoutComponent } from '../layout/admin-layout.component';
 import { AdminPageDirective } from '../layout/admin-page.directive';
+import { AdminStatusBarComponent } from '../layout/status-bar.component';
 import { act, fire, menu, mount, mountComponent, screen, within } from './test-utils';
 
 const slotOf = (): HTMLElement => screen.getByTestId('admin-sidebar').closest('.admin-sidebar-slot') as HTMLElement;
@@ -409,6 +411,127 @@ describe('AdminLayout', () => {
     });
   });
 
+  describe('状态栏', () => {
+    const both = { withStatusBarStart: true, withStatusBarEnd: true };
+    const LAYOUTS = ['sidebar-nav', 'header-sidebar-nav', 'header-nav', 'full-content'] as const;
+    const follows = (earlier: HTMLElement, later: HTMLElement): boolean =>
+      Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+    it('没有传入任何扩展位内容时不渲染状态栏，也不留下空地标', async () => {
+      const { shell } = await mount();
+      expect(screen.queryByTestId('admin-status-bar')).toBeNull();
+      expect(screen.queryByRole('region', { name: '状态栏' })).toBeNull();
+      expect(shell.layout.value.showStatusBar).toBe(false);
+    });
+
+    it('左右扩展位各传入内容：左侧内容在左容器、右侧内容在右容器，DOM 顺序左先右后', async () => {
+      await mount({}, both);
+      const bar = screen.getByTestId('admin-status-bar');
+      const left = within(bar).getByTestId('admin-status-bar-start');
+      const right = within(bar).getByTestId('admin-status-bar-end');
+      expect(within(left).getByTestId('status-start').textContent).toBe('分支：main');
+      expect(within(right).getByTestId('status-end').textContent).toBe('在线');
+      expect(follows(left, right)).toBe(true);
+      expect(bar.className).toBe('admin-status-bar');
+      expect(left.className).toBe('admin-status-bar-start');
+      expect(right.className).toBe('admin-status-bar-end');
+    });
+
+    it('只传入一侧时状态栏照常渲染，另一侧容器为空', async () => {
+      await mount({}, { withStatusBarEnd: true });
+      expect(screen.getByTestId('admin-status-bar-start').childElementCount).toBe(0);
+      expect(within(screen.getByTestId('admin-status-bar-end')).getByTestId('status-end')).toBeTruthy();
+      TestBed.resetTestingModule();
+      await mount({}, { withStatusBarStart: true });
+      expect(within(screen.getByTestId('admin-status-bar-start')).getByTestId('status-start')).toBeTruthy();
+      expect(screen.getByTestId('admin-status-bar-end').childElementCount).toBe(0);
+    });
+
+    it('扩展位内容后到时出现、撤走后消失，状态栏随之渲染与卸载', async () => {
+      const { rerender } = await mount();
+      expect(screen.queryByTestId('admin-status-bar')).toBeNull();
+      await rerender({ withStatusBarEnd: true });
+      expect(screen.getByTestId('admin-status-bar')).toBeTruthy();
+      await rerender({ withStatusBarEnd: false });
+      expect(screen.queryByTestId('admin-status-bar')).toBeNull();
+    });
+
+    it('四种布局模式下都渲染状态栏，且位于内容列、在内容区与页脚之后', async () => {
+      const { shell } = await mount({ defaults: { footer: { enable: true } } }, both);
+      for (const mode of LAYOUTS) {
+        await act(() => shell.preferences.setPath('app.layout', mode));
+        const bar = screen.getByTestId('admin-status-bar');
+        expect(bar.closest('#layout-container'), mode).toBeTruthy();
+        expect(follows(screen.getByTestId('admin-page'), bar), mode).toBe(true);
+        expect(follows(screen.getByTestId('admin-header'), bar), mode).toBe(true);
+      }
+    });
+
+    it('页脚开启时状态栏在页脚之后；内容最大化与全屏内容隐藏页脚，状态栏仍在', async () => {
+      const { shell } = await mount({ defaults: { footer: { enable: true } } }, both);
+      const bar = (): HTMLElement => screen.getByTestId('admin-status-bar');
+      expect(follows(screen.getByTestId('admin-footer'), bar())).toBe(true);
+      await act(() => shell.ui.toggleMaximize());
+      expect(screen.queryByTestId('admin-footer')).toBeNull();
+      expect(bar()).toBeTruthy();
+      await act(() => shell.ui.toggleMaximize());
+      await act(() => shell.preferences.setPath('app.layout', 'full-content'));
+      expect(screen.queryByTestId('admin-footer')).toBeNull();
+      expect(bar()).toBeTruthy();
+    });
+
+    it('窄屏（移动端）下显示状态栏', async () => {
+      const { fakeWindow } = await mount({}, both);
+      await act(() => fakeWindow.setMobile(true));
+      expect(screen.getByTestId('admin-shell').getAttribute('data-mobile')).toBe('true');
+      expect(screen.getByTestId('admin-status-bar')).toBeTruthy();
+      TestBed.resetTestingModule();
+      await mount({}, both, { mobile: true });
+      expect(screen.getByTestId('admin-status-bar')).toBeTruthy();
+    });
+
+    it('状态栏是带可访问名称的 region 地标，名称是本地化文案并随语言切换', async () => {
+      const i18n = createAdminI18n('zh-Hans');
+      await mount({ i18n }, both);
+      const bar = screen.getByRole('region', { name: '状态栏' });
+      expect(bar).toBe(screen.getByTestId('admin-status-bar'));
+      await act(async () => i18n.setLocale('en'));
+      expect(screen.getByRole('region', { name: 'Status bar' })).toBe(bar);
+      expect(screen.queryByRole('region', { name: '状态栏' })).toBeNull();
+    });
+
+    it('焦点顺序与视觉顺序一致：页脚链接之后依次是状态栏左侧、右侧', async () => {
+      await mountComponent(FocusableStatusBarHost, {
+        defaults: { footer: { enable: true }, copyright: { icp: '京ICP备1号', icpLink: 'https://beian.test' } }
+      });
+      const container = document.getElementById('layout-container') as HTMLElement;
+      const tabbable = [...container.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
+      const footerLink = within(screen.getByTestId('admin-footer')).getByRole('link', { name: '京ICP备1号' });
+      const left = within(screen.getByTestId('admin-status-bar-start')).getByRole('button');
+      const right = within(screen.getByTestId('admin-status-bar-end')).getByRole('button');
+      expect(tabbable.slice(-2)).toEqual([left, right]);
+      expect(tabbable.indexOf(footerLink)).toBeLessThan(tabbable.indexOf(left));
+      expect(container.querySelector('[tabindex]:not([tabindex="-1"]):not([tabindex="0"])')).toBeNull();
+    });
+
+    it('状态栏组件可脱离 AdminLayout 单独使用：左右扩展位决定是否渲染', async () => {
+      const { shell } = await mountComponent(StandaloneStatusBarHost);
+      expect(within(screen.getByTestId('admin-status-bar-end')).getByTestId('status-end')).toBeTruthy();
+      expect(shell.layout.value.showStatusBar).toBe(true);
+      TestBed.resetTestingModule();
+      const empty = await mountComponent(EmptyStatusBarHost);
+      expect(screen.queryByTestId('admin-status-bar')).toBeNull();
+      expect(empty.shell.layout.value.showStatusBar).toBe(false);
+    });
+
+    it('布局卸载后状态栏内容标记复位，换一个布局重新挂载不残留', async () => {
+      const { shell, fixture } = await mount({}, both);
+      expect(shell.ui.value.hasStatusBar).toBe(true);
+      fixture.destroy();
+      expect(shell.ui.value.hasStatusBar).toBe(false);
+    });
+  });
+
   describe('页脚与水印', () => {
     it('页脚显示版权，公司名缺省为应用名，备案号带链接', async () => {
       const { shell } = await mount({ defaults: { footer: { enable: true } } });
@@ -489,6 +612,38 @@ class ProjectedPageHost {
 class SlotsHost {
   readonly menu = menu;
 }
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AdminLayoutComponent],
+  template: `
+    <rxdb-admin-layout [menu]="menu" url="/entities/assets/Asset">
+      <button statusBarStart type="button">分支：main</button>
+      <button statusBarEnd type="button">在线</button>
+      <p data-testid="page">页面内容</p>
+    </rxdb-admin-layout>
+  `
+})
+class FocusableStatusBarHost {
+  readonly menu = menu;
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AdminStatusBarComponent],
+  template: `
+    <rxdb-admin-status-bar [end]="endSlot" />
+    <ng-template #endSlot><b data-testid="status-end">在线</b></ng-template>
+  `
+})
+class StandaloneStatusBarHost {}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AdminStatusBarComponent],
+  template: `<rxdb-admin-status-bar />`
+})
+class EmptyStatusBarHost {}
 
 describe('AdminLayout：面包屑', () => {
   it('上级项是链接，点击由外壳接管为 SPA 导航；当前项不是链接', async () => {

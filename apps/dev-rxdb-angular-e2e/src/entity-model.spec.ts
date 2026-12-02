@@ -159,10 +159,10 @@ test.describe('Entity Model Pages', () => {
       // 组一条 title 包含 filter-hit 的规则（Todo 首字段是布尔 completed，需先切字段）
       await page.getByRole('button', { name: '添加第一个条件' }).click();
       const rule = page.locator('.rxdb-query-rule').first();
-      await rule.locator('button[popovertarget]').first().click();
-      await page.locator('[role="treeitem"][id$="-item-title"]').click();
-      await rule.locator('button[popovertarget]').nth(1).click();
-      await page.locator('[role="option"][id$="-opt-contains"]').click();
+      await rule.locator('button[data-rxdb-query-picker]').first().click();
+      await page.locator('[role="treeitem"][data-rxdb-field="title"]').click();
+      await rule.locator('button[data-rxdb-query-picker]').nth(1).click();
+      await page.locator('[role="option"][data-rxdb-option="contains"]').click();
       await rule.locator('input[placeholder="输入值"]').fill('filter-hit');
       await apply.click();
       await expect(page.getByText('1 条记录')).toBeVisible();

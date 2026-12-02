@@ -57,7 +57,7 @@ export function bootstrap(
   env: Environment
 ): { state: Workspace; root: Commit } {
   demand(input.admin.verified, 'forbidden', '初始管理员必须有已验证邮箱');
-  demand(!input.teamId.includes(':') && !input.appId.includes(':'), 'invalid', '空间与应用标识不能包含冒号');
+  demand(!input.teamId.includes(':') && !input.appId.includes(':'), 'invalid', '工作台与应用标识不能包含冒号');
   const schema = parseSchemaManifest(input.schema);
   const root = rootCommit(env);
   const state: Workspace = {

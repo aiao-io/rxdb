@@ -129,7 +129,7 @@ describe('record-search', () => {
     expect(destroy).toHaveBeenCalledTimes(1);
 
     await items[0]?.run();
-    expect(navigate).toHaveBeenCalledWith('/entities/assets/AssetCategory');
+    expect(navigate).toHaveBeenCalledWith('/local/entities/assets/AssetCategory');
   });
 
   it('没有命中时返回空数组', async () => {

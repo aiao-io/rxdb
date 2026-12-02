@@ -212,6 +212,12 @@ describe('EntityListComponent（真实组件）', () => {
     const originalFields = tableOf(fixture).columns.map(column => column['field']);
     const defaultIds = tableOf(fixture).records.map(record => record['id']);
     const title = String(tableOf(fixture).columns.find(column => column['field'] === 'title')?.['title']);
+    const button = (text: string) =>
+      [...root.querySelectorAll('button')].find(item => item.textContent?.trim() === text)!;
+    const open = async (text: string) => {
+      button(text).click();
+      await settle();
+    };
     const control = (label: string) => root.querySelector(`[aria-label="${label}"]`) as HTMLInputElement;
     const settle = async () => {
       fixture.detectChanges();
@@ -224,19 +230,19 @@ describe('EntityListComponent（真实组件）', () => {
       select.dispatchEvent(new Event('change', { bubbles: true }));
       await settle();
     };
+    await open('字段');
     const queries = vi.spyOn(repoOf(), 'findByCursor');
-    control(`显示${title}`).checked = false;
-    control(`显示${title}`).dispatchEvent(new Event('change', { bubbles: true }));
+    control(`显示${title}`).click();
     await settle();
     expect(tableOf(fixture).columns.some(column => column['field'] === 'title')).toBe(false);
     expect(queries).not.toHaveBeenCalled();
     queries.mockRestore();
-    control(`显示${title}`).checked = true;
-    control(`显示${title}`).dispatchEvent(new Event('change', { bubbles: true }));
+    control(`显示${title}`).click();
     await settle();
     control(`拖动${title}排序`).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     await settle();
     expect(tableOf(fixture).columns[0]['field']).toBe('title');
+    await open('排序');
     await change('添加排序字段', 'title');
     expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['alpha', 'beta']);
     await change(`${title}排序方向`, 'desc');
@@ -250,21 +256,19 @@ describe('EntityListComponent（真实组件）', () => {
     control(`移除${completedTitle}排序`).click();
     await settle();
     expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['beta', 'alpha']);
+    await open('分组');
     await change('分组字段', 'completed');
     expect(tableOf(fixture).options['groupBy']).toEqual(['completed']);
     expect(tableOf(fixture).records).toHaveLength(2);
     expect(isRowDragEnabled(tableOf(fixture) as never)).toBe(false);
     await change('分组字段', '');
     expect(tableOf(fixture).options['groupBy']).toEqual([]);
-    const button = (text: string) =>
-      [...root.querySelectorAll('button')].find(item => item.textContent?.trim() === text)!;
     button('清除排序').click();
     await settle();
     expect(tableOf(fixture).records.map(record => record['id'])).toEqual(defaultIds);
-    const fields = [...root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const fields = [...root.querySelectorAll<HTMLButtonElement>('[role=switch]')];
     for (const field of fields.slice(1)) {
-      field.checked = false;
-      field.dispatchEvent(new Event('change', { bubbles: true }));
+      if (field.getAttribute('aria-checked') === 'true') field.click();
       await settle();
     }
     expect(fields[0].disabled).toBe(true);
@@ -272,6 +276,7 @@ describe('EntityListComponent（真实组件）', () => {
     button('重置字段').click();
     await settle();
     expect(tableOf(fixture).columns.map(column => column['field'])).toEqual(originalFields);
+    await open('分组');
     await change('分组字段', 'completed');
     fixture.componentRef.setInput('name', 'Task');
     await settle();
@@ -465,8 +470,11 @@ describe('EntityListComponent（真实组件）', () => {
     });
     component.openCreateDialog();
     fixture.detectChanges();
+    await vi.waitFor(() => expect(document.querySelector('button[data-rxdb-value]')).not.toBeNull());
+    document.querySelector<HTMLButtonElement>('button[data-rxdb-value]')!.click();
+    fixture.detectChanges();
     await vi.waitFor(() => {
-      const options = [...document.querySelectorAll('select option')].map(option => option.textContent?.trim());
+      const options = [...document.querySelectorAll('[role=option]')].map(option => option.textContent?.trim());
       expect(options).toContain('候选账户');
     });
   });
@@ -2002,7 +2010,8 @@ describe('EntityListComponent（真实组件）', () => {
       typeTitle('edited-but-closed');
       expect(reports).toEqual([true]);
 
-      document.body.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click();
+      document.body.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+      document.body.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
       await vi.waitFor(() => expect(dialog()).toBeNull());
       expect(reports).toEqual([true, false]);
       expect(component.tableRecords().map(record => record['title'])).toEqual(['edit-me']);

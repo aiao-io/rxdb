@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { fillSettled } from './editor.js';
+import { t } from './i18n.js';
 import { firstOpenOnNewDevice } from './session.js';
 import type { Fixture } from './types.js';
 
@@ -11,7 +12,7 @@ export const unpushedCount = (page: Page) => page.getByTestId('branch-chip-unpus
 export async function expectUnpushed(page: Page, count?: number) {
   if (count === 0) await expect(unpushedCount(page)).toHaveCount(0);
   else if (count === undefined) await expect(unpushedCount(page)).toBeVisible();
-  else await expect(unpushedCount(page)).toHaveText(` · 未推送 ${count}`);
+  else await expect(unpushedCount(page)).toHaveText(` · ${t('未推送 {v0}', { v0: count })}`);
 }
 /** 芯片下拉里「我的分支」的名称（打开下拉读出后收起）。 */
 export async function branchMenuNames(page: Page): Promise<string[]> {
@@ -30,7 +31,7 @@ export async function openBranch(page: Page, name: string) {
     .getByTestId('branch-menu-item')
     .filter({ hasText: new RegExp(`^${escapeRegExp(name)} · `) })
     .click();
-  await expect(branchChip(page)).toContainText(`分支：${name}`, firstOpenOnNewDevice);
+  await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: name }), firstOpenOnNewDevice);
 }
 
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
@@ -75,34 +76,36 @@ export async function pullBranch(page: Page) {
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1));
   await expect(page.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
 }
+/** 地址是否在工作台里（站点根下的业务路由，不是本机数据子树与登录页）。 */
+const inWorkbench = (url: string) => {
+  const { pathname } = new URL(url);
+  return !/^\/(local|login)(\/|$)/.test(pathname) && !/^\/(s|collaboration)(\/|$)/.test(pathname);
+};
 /**
- * 进入空间（ADMIN-US-237）：经外壳顶栏的空间切换器选它，等位置标识换成空间名。切换器在线读空间清单，
- * 已经在这个空间里时同样经切换器回到它（回到上次停留的页面）。
+ * 进入工作台（ADMIN-US-237，D-25：一个部署一个工作台，登录后直接进入，没有空间切换器）：不在工作台的地址上（本机数据、登录页）
+ * 时打开站点根；已经在工作台里时留在原页面。等进入完成：首次载入与开库结束之后顶栏才出现同步组（ADMIN-US-237 AC#2），
+ * 位置确定之后才有分支芯片（ADMIN-US-249）；之前就开始填表会被随后的重绘清空。
  */
-export async function selectTeam(page: Page, name: string) {
-  await page.getByTestId('shell-location').click();
-  const item = page
-    .getByTestId('space-switcher')
-    .getByTestId('space-switcher-space')
-    .filter({ has: page.locator('[data-user-content]', { hasText: new RegExp(`^${escapeRegExp(name)}$`) }) });
-  await item.click();
-  await expect(page.getByTestId('shell-location')).toHaveText(name, firstOpenOnNewDevice);
-  // 等进入完成：首次载入与开库结束之后顶栏才出现同步组（ADMIN-US-237 AC#2），位置确定之后才有分支芯片（ADMIN-US-249）；
-  // 之前就开始填表会被随后的重绘清空
+export async function enterWorkbench(page: Page) {
+  if (!inWorkbench(page.url())) await page.goto('/');
   await expect(syncGroup(page)).toBeVisible(firstOpenOnNewDevice);
   await expect(page.getByTestId('branch-chip')).toBeVisible(firstOpenOnNewDevice);
 }
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** 空间分区与侧栏菜单项、地址段的对应（ADMIN-US-237 的路由清单）。 */
+/** 工作台分区与侧栏菜单项、地址段的对应（ADMIN-US-237 的路由清单）。 */
 const sections = {
   // 分支面板在实体页上方（ADMIN-US-238）：打开「数据」组里的第一个实体页
   分支: { testid: 'space-entity-nav-link', segment: 'entities' },
   变更请求: { testid: 'space-changes', segment: 'changes' },
   历史与审计: { testid: 'space-history', segment: 'history' },
   通知: { testid: 'space-notifications', segment: 'notifications' },
-  成员与权限: { testid: 'space-members', segment: 'members' }
+  // 侧栏「设置」组的四页（只对持有 manage 的成员显示）
+  成员与权限: { testid: 'space-members', segment: 'members' },
+  邀请成员: { testid: 'space-invite', segment: 'invite' },
+  邀请记录: { testid: 'space-invitations', segment: 'invitations' },
+  主干保护: { testid: 'space-protection', segment: 'protection' }
 } as const;
-/** 经侧栏的空间菜单切到一个分区，等地址换过去。 */
+/** 经侧栏的工作台菜单切到一个分区，等地址换过去。 */
 export async function openView(page: Page, name: keyof typeof sections) {
   const { testid, segment } = sections[name];
   await page.getByTestId(testid).first().click();
@@ -117,12 +120,12 @@ export async function createTask(page: Page, name: string) {
   await branchChip(page).click();
   await page.getByTestId('branch-new').click();
   const dialog = page.getByTestId('branch-dialog');
-  await fillSettled(dialog.getByLabel('分支名称', { exact: true }), name);
+  await fillSettled(dialog.getByLabel(t('分支名称'), { exact: true }), name);
   const stay = dialog.getByTestId('branch-carry-stay');
   if (await stay.count()) await stay.check();
-  await dialog.getByRole('button', { name: '新建分支', exact: true }).click();
+  await dialog.getByRole('button', { name: t('新建分支'), exact: true }).click();
   // 账号在这台设备上第一次建分支要先打开团队库，与新设备首次打开同一个等待上限
-  await expect(branchChip(page)).toContainText(`分支：${name}`, firstOpenOnNewDevice);
+  await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: name }), firstOpenOnNewDevice);
 }
 /** 在数据 PR 分区里打开一个 PR：列表项的名称是「标题 · 状态」。 */
 export async function openPr(page: Page, name: string | RegExp) {
@@ -131,23 +134,27 @@ export async function openPr(page: Page, name: string | RegExp) {
 }
 /** 在任务状态条上发起数据 PR：对话框里标题默认是任务名，可选地填说明；创建后页面切到这个 PR。 */
 export async function createPr(page: Page, description?: string) {
-  await page.getByRole('button', { name: '创建变更请求…', exact: true }).click();
-  if (description !== undefined) await fillSettled(page.getByLabel('变更请求说明', { exact: true }), description);
-  await page.getByRole('button', { name: '创建变更请求', exact: true }).click();
+  await page.getByRole('button', { name: t('创建变更请求…'), exact: true }).click();
+  if (description !== undefined) await fillSettled(page.getByLabel(t('变更请求说明'), { exact: true }), description);
+  await page.getByRole('button', { name: t('创建变更请求'), exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 80_000 });
 }
 /** 顶栏「在线成员」下拉里的列表（Realtime Presence）；下拉收起时内容仍在文档里。 */
 export const presence = (page: Page) => page.getByTestId('presence');
 /** 在线成员列表里某个成员的那一项（含他正在查看的位置）。 */
 export const presenceOf = (page: Page, userId: string) => presence(page).locator(`li[data-user-id="${userId}"]`);
-/** 邀请令牌只放在 URL fragment（`#join=<转义后的 JSON>`），不进查询参数，避免落入代理日志与 Referer。 */
+/**
+ * 邀请令牌只放在 URL fragment（`#join=<转义后的 JSON>`），不进查询参数，避免落入代理日志与 Referer。新邀请链接是站点根加
+ * 邀请片段（ADMIN-US-237 AC#6）；`path` 可换成旧地址（`/collaboration`、`/s`），验证旧链接重定向时保留片段。
+ */
 export function invitationLink(
   baseURL: string | undefined,
   fixture: Fixture,
   id = fixture.invitation,
-  token = fixture.token
+  token = fixture.token,
+  path = '/'
 ) {
-  const link = new URL('/collaboration', baseURL);
+  const link = new URL(path, baseURL);
   const ticket = { teamId: fixture.teamId, appId: fixture.appId, id, token };
   link.hash = `join=${encodeURIComponent(JSON.stringify(ticket))}`;
   return link.toString();
@@ -159,17 +166,21 @@ export async function accept(
   id = fixture.invitation,
   token = fixture.token
 ) {
-  // 旧地址 /collaboration 先跳到空间列表页：等跳完再填，免得填在随即被替换的页面上（Angular 的路由会重建页面）
-  await expect(page).not.toHaveURL(/\/collaboration(?:[/?#]|$)/);
-  await page.getByText('接受空间邀请', { exact: true }).click();
+  // 不是成员：守卫带到「还不是成员」页（ADMIN-US-237）；等它出现再填，免得填在随即被替换的页面上（Angular 的路由会重建页面）
+  await expect(page.getByTestId('space-unavailable')).toHaveAttribute(
+    'data-reason',
+    'not-member',
+    firstOpenOnNewDevice
+  );
+  await page.getByText(t('接受工作台邀请'), { exact: true }).click();
   // 登录之后页面可能还会重绘或因确认身份整页重载一次，填好的链接随之清空：填到按钮可用为止再点
-  const input = page.getByLabel('邀请链接', { exact: true });
-  const submit = page.getByRole('button', { name: '接受邀请', exact: true });
+  const input = page.getByLabel(t('邀请链接'), { exact: true });
+  const submit = page.getByRole('button', { name: t('接受邀请'), exact: true });
   await expect(async () => {
     await input.fill(invitationLink(baseURL, fixture, id, token));
     await expect(submit).toBeEnabled({ timeout: 1000 });
   }).toPass({ timeout: 20_000 });
   await submit.click();
   // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员
-  await expect(page.getByText('邀请已接受', { exact: true })).toBeVisible();
+  await expect(page.getByText(t('邀请已接受'), { exact: true })).toBeVisible();
 }

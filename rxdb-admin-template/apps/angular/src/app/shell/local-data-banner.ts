@@ -1,26 +1,25 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, viewChild } from '@angular/core';
-import { authSession, mountShellLocation } from '@rxdb-admin-template/collaboration/auth';
+import { mountLocalDataBanner } from '@rxdb-admin-template/collaboration/auth';
 import { workbenchShell } from './workbench-shell';
 
-/** 顶栏的位置标识（ADMIN-US-227）：「本机数据（未同步）」或空间名；它也是空间切换器的开关（ADMIN-US-237）。 */
+/** 本机数据（未同步）子树顶部的常驻横幅（ADMIN-US-237）：写明不是工作台的数据，给出「回到工作台」。 */
 @Component({
-  selector: 'app-shell-location',
-  template: '<span #host></span>',
+  selector: 'app-local-data-banner',
+  template: '<div #host class="shrink-0"></div>',
   host: { style: 'display: contents' }
 })
-export class ShellLocation {
-  private readonly host = viewChild.required<ElementRef<HTMLSpanElement>>('host');
+export class LocalDataBanner {
+  private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
   constructor() {
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
-      const dispose = mountShellLocation(this.host().nativeElement, {
+      const dispose = mountLocalDataBanner(this.host().nativeElement, {
         translate: (key, values) => workbenchShell.i18n.t(key, values),
         subscribeLanguage: listener => {
           const sub = workbenchShell.i18n.changes$.subscribe(listener);
           return () => sub.unsubscribe();
         },
-        navigate: path => workbenchShell.navigate(path),
-        session: authSession()
+        navigate: url => workbenchShell.navigate(url)
       });
       destroy.onDestroy(dispose);
     });

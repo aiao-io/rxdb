@@ -50,7 +50,7 @@ export function loginView(
   header.append(
     iconTile('mail', 'lg'),
     element('h2', '邮箱验证码登录', 'text-xl font-semibold'),
-    element('p', '无需密码：用邮箱收到的验证码登录，登录后使用本机工作台与团队空间', 'text-sm text-base-content/70')
+    element('p', '无需密码：用邮箱收到的验证码登录，登录后直接进入工作台', 'text-sm text-base-content/70')
   );
   card.append(header);
   if (options.invited) card.append(alert('已识别邀请链接：用受邀邮箱登录后即可接受邀请', 'info'));
@@ -101,7 +101,7 @@ export function loginView(
   const note = element('p', '', 'flex items-start gap-2 border-t border-base-300 pt-4 text-xs text-base-content/70');
   note.append(
     icon('lock', 'mt-0.5 size-3.5'),
-    element('span', '登录不会上传本机数据。空间里的修改在会话确认前保持锁定。')
+    element('span', '登录不会上传本机数据。工作台里的修改在会话确认前保持锁定。')
   );
   card.append(form, note);
   view.append(card);

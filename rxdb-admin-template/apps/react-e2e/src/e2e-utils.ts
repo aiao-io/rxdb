@@ -163,16 +163,10 @@ export async function expectListHasRows(page: Page, expected: Record<string, unk
     .toEqual(expect.arrayContaining([expect.objectContaining(expected)]));
 }
 
-/**
- * 在关联下拉里选择一条记录：选项由活查询异步填充，且每次资源发射会重建选项列表，
- * selectOption 的重试可能一直撞在重建上——先等选项出现再选择。
- */
+/** 打开关系字段并等待目标候选到达，再按名称选择。 */
 export async function selectRelationOption(page: Page, groupName: string, label: string): Promise<void> {
-  const select = page.getByRole('group', { name: groupName }).getByRole('combobox');
-  await expect
-    .poll(async () => select.evaluate(el => (el as HTMLSelectElement).options.length), { timeout: 10000 })
-    .toBeGreaterThan(1);
-  await select.selectOption({ label });
+  await page.getByRole('group', { name: groupName }).getByRole('combobox').click();
+  await page.getByRole('option', { name: label, exact: true }).click();
 }
 
 /** 应用筛选后的计数徽标文案（如「1 条记录」）。 */
@@ -197,12 +191,36 @@ export async function expectStoredPreferences(page: Page, expected: Record<strin
   else await expect.poll(() => storedPreferenceValues(page)).toMatchObject(expected);
 }
 
+/**
+ * 把顶栏默认收起的平台部件（语言、时区、主题、全屏、刷新、锁屏；D-26，ADMIN-US-227）在这个浏览器上下文里全部打开：
+ * 首次文档加载之前写入偏好差异 `widget.hidden: []`，之后用例照旧点顶栏上的部件。只在还没存过偏好时写，不覆盖用例自己存的偏好。
+ */
+export async function showAllHeaderWidgets(page: Page): Promise<void> {
+  await page.addInitScript(key => {
+    if (window.localStorage.getItem(key) === null)
+      window.localStorage.setItem(key, JSON.stringify({ version: 1, values: { widget: { hidden: [] } } }));
+  }, preferencesStorageKey());
+}
+
 /** 经顶栏齿轮打开偏好抽屉（不依赖平台修饰键）并等它出现。 */
 export async function openPreferences(page: Page): Promise<Locator> {
   await page.getByTestId('admin-widget-preferences').click();
   const drawer = page.getByTestId('admin-preferences');
   await expect(drawer).toBeVisible();
   return drawer;
+}
+
+/**
+ * 经偏好抽屉「通用」页签的语言选择切换界面语言（D-26：语言部件默认不在顶栏，ADMIN-US-227），等 `<html lang>` 跟上、抽屉关上。
+ * 页签按位置取（第四个是「通用」），中英文界面下都能用。
+ */
+export async function chooseLocale(page: Page, locale: 'zh-Hans' | 'en'): Promise<void> {
+  const drawer = await openPreferences(page);
+  await drawer.getByRole('tab').nth(3).click();
+  await drawer.getByTestId('pref-app.locale').selectOption(locale);
+  await expect(page.locator('html')).toHaveAttribute('lang', locale);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
 }
 
 /**
@@ -215,16 +233,20 @@ export async function settleAnimations(page: Page): Promise<void> {
       .getAnimations()
       .filter(
         animation =>
+          animation.playState === 'running' &&
           animation.timeline instanceof DocumentTimeline &&
           animation.effect?.getComputedTiming().iterations !== Infinity
       );
-    await Promise.all(finite.map(animation => animation.finished.catch(() => undefined)));
+    await Promise.race([
+      Promise.all(finite.map(animation => animation.finished.catch(() => undefined))),
+      new Promise(resolve => setTimeout(resolve, 750))
+    ]);
   });
 }
 
 /** 经备份页备份当前库，把下载的归档存进 `dir`，返回文件路径（US-527）。 */
 export async function backupToFile(page: Page, dir: string): Promise<string> {
-  await page.goto('/backup');
+  await page.goto('/local/backup');
   const downloadPromise = page.waitForEvent('download');
   await page.getByTestId('backup-start').click();
   const download = await downloadPromise;

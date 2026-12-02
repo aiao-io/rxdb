@@ -1,6 +1,7 @@
 /**
- * 顶栏同步组的 testid 契约用例（ADMIN-US-227 AC#6）：内置同步组与三端替换示例跑同一份，五组断言——标识与属性、停用标记与原因、
- * 轮次、折叠级别、键盘可达。只给测试用，经 `@rxdb-admin-template/collaboration/testing` 导出；不进词条门禁的扫描范围。
+ * 顶栏同步组的 testid 契约用例（ADMIN-US-227 AC#6，D-26 改写为单按钮）：内置同步组与三端替换示例跑同一份，六组断言——
+ * 标识与属性、判定顺序、停用标记与原因、轮次、紧凑形态、键盘可达。只给测试用，经 `@rxdb-admin-template/collaboration/testing`
+ * 导出；不进词条门禁的扫描范围。
  *
  * 被测的同步组只经内核取状态与命令：契约在缺省接口前缀上装一个可操纵的内核替身（{@link installSyncGroupFixture}），
  * 调用方用它渲染自己的同步组，再把容器交给 {@link assertSyncGroupContract}。
@@ -8,26 +9,24 @@
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
 import {
   installSyncWorkbench,
+  syncActionOf,
   type SpaceAccessState,
-  type SyncCenterPanel,
   type SyncWorkbenchState
 } from './sync-workbench.js';
 
-/** 可操纵的现场：停用原因的输入、轮次与结果、折叠级别。 */
+/** 可操纵的现场：停用原因的输入、↓N、轮次与结果。 */
 export interface SyncGroupFixtureState extends SyncReasonState {
+  readonly pullable: number | null;
   readonly round: number;
   readonly lastResult: SyncWorkbenchState['lastResult'];
-  readonly centerOpen: boolean;
 }
 
 /** 内核替身与操纵它的入口。 */
 export interface SyncGroupFixture {
   /** 改现场并通知订阅者 */
   set(next: Partial<SyncGroupFixtureState>): void;
-  /** 登记一个测试面板（之后才出现同步中心开关） */
-  registerPanel(id: string): void;
-  /** 推送、拉取被调用的次数 */
-  readonly calls: { push: number; pull: number; toggleCenter: number };
+  /** 推送、拉取、检查更新被调用的次数 */
+  readonly calls: { push: number; pull: number; check: number };
 }
 
 const initial: SyncGroupFixtureState = {
@@ -42,9 +41,9 @@ const initial: SyncGroupFixtureState = {
   pendingRequest: false,
   branchClosed: null,
   pushable: 3,
+  pullable: null,
   round: 0,
-  lastResult: null,
-  centerOpen: false
+  lastResult: null
 };
 
 /**
@@ -55,13 +54,12 @@ const initial: SyncGroupFixtureState = {
  */
 export function installSyncGroupFixture(): SyncGroupFixture {
   let current = initial;
-  let panel: SyncCenterPanel | undefined;
   const listeners = new Set<() => void>();
-  const calls = { push: 0, pull: 0, toggleCenter: 0 };
+  const calls = { push: 0, pull: 0, check: 0 };
   const commands = {
     push: async () => void calls.push++,
     pull: async () => void calls.pull++,
-    toggleCenter: () => void calls.toggleCenter++
+    check: async () => void calls.check++
   };
   const emit = () => {
     for (const listener of [...listeners]) listener();
@@ -73,9 +71,6 @@ export function installSyncGroupFixture(): SyncGroupFixture {
     },
     get access(): SpaceAccessState {
       return { space: null, status: 'unknown', permissions: [], role: null, can: () => false };
-    },
-    get centerPanel() {
-      return panel;
     },
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -91,17 +86,13 @@ export function installSyncGroupFixture(): SyncGroupFixture {
       current = { ...current, ...next };
       snapshot = compose(current, commands);
       emit();
-    },
-    registerPanel(id) {
-      panel = { id, setOpen: () => undefined };
-      emit();
     }
   };
 }
 
 function compose(
   state: SyncGroupFixtureState,
-  commands: Pick<SyncWorkbenchState, 'push' | 'pull' | 'toggleCenter'>
+  commands: Pick<SyncWorkbenchState, 'push' | 'pull' | 'check'>
 ): SyncWorkbenchState {
   return Object.freeze({
     space: { teamId: 'fixture-team', appId: 'fixture-app', name: 'fixture' },
@@ -111,30 +102,30 @@ function compose(
     running: state.running,
     round: state.round,
     pushable: state.pushable,
-    pullable: null,
+    pullable: state.pullable,
     checkedAt: null,
     lastResult: state.lastResult,
     attention: [],
-    centerOpen: state.centerOpen,
+    action: syncActionOf(state.pullable, state.pushable),
     pushDisabledReason: syncDisabledReason('push', state),
     pullDisabledReason: syncDisabledReason('pull', state),
     ...commands
   });
 }
 
-/** 契约用例要的被测环境：容器、内核替身，以及让被测同步组进入某个折叠级别的方法。 */
+/** 契约用例要的被测环境：容器、内核替身，以及让被测同步组进入或离开紧凑形态的方法。 */
 export interface SyncGroupUnderTest {
   /** 被测同步组所在的容器（已渲染） */
   readonly host: HTMLElement;
   readonly fixture: SyncGroupFixture;
-  /** 让视口进入某个折叠级别（各端用各自的方式：媒体查询替身、外壳移动端判定） */
-  readonly setCollapse: (level: 0 | 1 | 2) => void | Promise<void>;
+  /** 让同步组进入（true）或离开紧凑形态：各端用各自的方式驱动外壳的移动端判定 */
+  readonly setCompact: (compact: boolean) => void | Promise<void>;
   /** 等被测同步组按最新现场重绘完（框架的变更检测或微任务） */
   readonly settle: () => Promise<void>;
 }
 
 /**
- * 跑五组断言；不符时抛出，消息写明哪一组、哪一处。
+ * 跑六组断言；不符时抛出，消息写明哪一组、哪一处。
  *
  * @param subject - 被测环境
  */
@@ -144,41 +135,64 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   const expectTrue = (condition: boolean, message: string) => {
     if (!condition) throw new Error(`同步组契约：${message}`);
   };
+  const action = () => q('sync-action');
 
   // 一、标识与属性
-  fixture.set({ pushable: 3, running: null, online: true, round: 0, lastResult: null });
+  fixture.set({ pushable: 3, pullable: null, running: null, online: true, round: 0, lastResult: null });
   await settle();
   const group = q('workbench-sync-group');
   expectTrue(!!group, '标识与属性：没有 workbench-sync-group');
   expectTrue(group!.getAttribute('role') === 'group', '标识与属性：容器不是 role="group"');
   expectTrue(group!.getAttribute('aria-label') === '推送与拉取', '标识与属性：容器的可访问名称不是「推送与拉取」');
-  for (const testid of ['sync-status', 'sync-pull', 'sync-push']) expectTrue(!!q(testid), `标识与属性：没有 ${testid}`);
+  for (const testid of ['sync-status', 'sync-action', 'sync-action-menu'])
+    expectTrue(!!q(testid), `标识与属性：没有 ${testid}`);
+  for (const testid of ['sync-pull', 'sync-push', 'sync-center-toggle', 'sync-collapsed'])
+    expectTrue(!q(testid), `标识与属性：取消的 ${testid} 还在`);
+  expectTrue(!group!.hasAttribute('data-collapse'), '标识与属性：取消的 data-collapse 还在');
   expectTrue(q('sync-pushable-count')?.textContent === '3', '标识与属性：sync-pushable-count 不是 3');
   expectTrue(!q('sync-pullable-count'), '标识与属性：↓N 未知时不该渲染 sync-pullable-count');
-  expectTrue(!q('sync-center-toggle'), '标识与属性：没有面板登记时不该有 sync-center-toggle');
-  fixture.registerPanel('contract-panel');
-  await settle();
-  expectTrue(
-    q('sync-center-toggle')?.getAttribute('aria-controls') === 'contract-panel',
-    '标识与属性：sync-center-toggle 的 aria-controls 没有指向面板'
-  );
 
-  // 二、停用标记与原因
-  fixture.set({ pushable: 0 });
+  // 二、判定顺序：先拉取，其次推送，都没有时检查更新；点击按动作调命令
+  const expectAction = async (next: Partial<SyncGroupFixtureState>, expected: string, message: string) => {
+    fixture.set(next);
+    await settle();
+    expectTrue(action()?.dataset['action'] === expected, `判定顺序：${message}时 data-action 不是 ${expected}`);
+  };
+  await expectAction({ pullable: 2, pushable: 0 }, 'pull', '只有待拉取');
+  expectTrue(q('sync-pullable-count')?.textContent === '2', '判定顺序：拉取时 sync-pullable-count 不是 2');
+  await expectAction({ pullable: 2, pushable: 3 }, 'pull', '同时有待拉取与未推送');
+  expectTrue(q('sync-pushable-count')?.textContent === '3', '判定顺序：同时有时没有一并显示 ↑3');
+  action()!.click();
   await settle();
-  const push = q('sync-push')!;
-  expectTrue(
-    push.getAttribute('aria-disabled') === 'true',
-    '停用标记：没有可推送的修改时 sync-push 不是 aria-disabled'
-  );
-  expectTrue(!(push as HTMLButtonElement).disabled, '停用标记：不该用原生 disabled（要保留焦点）');
-  const reason = host.ownerDocument.getElementById(push.getAttribute('aria-describedby') ?? '');
-  expectTrue(!!reason?.textContent?.includes('没有可推送的修改'), '停用标记：aria-describedby 没有指向原因');
-  push.click();
+  expectTrue(fixture.calls.pull === 1 && fixture.calls.push === 0, '判定顺序：同时有时点击没有执行拉取');
+  await expectAction({ pullable: 0, pushable: 3 }, 'push', '只有未推送');
+  action()!.click();
   await settle();
-  expectTrue(fixture.calls.push === 0, '停用标记：停用时点击仍调用了推送');
+  expectTrue(fixture.calls.push === 1, '判定顺序：推送时点击没有调用推送');
+  await expectAction({ pullable: 0, pushable: 0 }, 'check', '都没有');
+  expectTrue(action()?.getAttribute('aria-disabled') !== 'true', '判定顺序：「已是最新」不该是停用的推送');
+  action()!.click();
+  await settle();
+  expectTrue(fixture.calls.check === 1, '判定顺序：「已是最新」时点击没有执行检查');
 
-  // 三、轮次
+  // 三、停用标记与原因
+  fixture.set({ pullable: 0, pushable: 3, online: false });
+  await settle();
+  const disabled = action()!;
+  expectTrue(disabled.getAttribute('aria-disabled') === 'true', '停用标记：离线时 sync-action 不是 aria-disabled');
+  expectTrue(!(disabled as HTMLButtonElement).disabled, '停用标记：不该用原生 disabled（要保留焦点）');
+  const reason = host.ownerDocument.getElementById(disabled.getAttribute('aria-describedby') ?? '');
+  expectTrue(!!reason?.textContent?.includes('当前离线'), '停用标记：aria-describedby 没有指向原因');
+  disabled.click();
+  await settle();
+  expectTrue(fixture.calls.push === 1, '停用标记：停用时点击仍调用了推送');
+  fixture.set({ online: true, running: 'push' });
+  await settle();
+  expectTrue(action()?.getAttribute('aria-busy') === 'true', '停用标记：进行中没有 aria-busy="true"');
+  fixture.set({ running: null });
+  await settle();
+
+  // 四、轮次
   fixture.set({
     round: 2,
     lastResult: { round: 2, command: 'push', kind: 'success', message: '已推送 3 条记录的修改', branchHead: null }
@@ -191,24 +205,34 @@ export async function assertSyncGroupContract(subject: SyncGroupUnderTest): Prom
   );
   expectTrue(q('sync-result')?.dataset['kind'] === 'success', '轮次：sync-result 的 data-kind 不是 success');
 
-  // 四、折叠级别
-  fixture.set({ pushable: 3 });
-  for (const level of [0, 1, 2] as const) {
-    await subject.setCollapse(level);
-    await settle();
-    expectTrue(
-      q('workbench-sync-group')?.dataset['collapse'] === String(level),
-      `折叠级别：data-collapse 不是 ${level}`
-    );
-  }
-  expectTrue(!!q('sync-collapsed'), '折叠级别：级别 2 没有 sync-collapsed');
-  await subject.setCollapse(0);
+  // 五、紧凑形态：只剩图标与徽标，可访问名称带单位
+  fixture.set({ pullable: null, pushable: 3 });
+  await subject.setCompact(true);
   await settle();
+  expectTrue(!action()?.textContent?.includes('推送'), '紧凑形态：按钮上还显示文字');
+  expectTrue(q('sync-pushable-count')?.textContent === '3', '紧凑形态：没有徽标 3');
+  const name = action()?.getAttribute('aria-label') ?? '';
+  expectTrue(
+    name.includes('待推送 3 条记录') && name.includes('待拉取尚未检查'),
+    '紧凑形态：可访问名称没有带单位读出待推送与待拉取'
+  );
+  await subject.setCompact(false);
+  await settle();
+  expectTrue(!!action()?.textContent?.includes('推送'), '紧凑形态：离开紧凑形态后按钮上没有文字');
 
-  // 五、键盘可达：可交互部件都能聚焦
-  for (const testid of ['sync-pull', 'sync-push', 'sync-center-toggle']) {
+  // 六、键盘可达：同步按钮与下拉开关能聚焦，下拉里的「检查更新」能聚焦
+  for (const testid of ['sync-action', 'sync-action-menu']) {
     const node = q(testid)!;
     node.focus();
     expectTrue(host.ownerDocument.activeElement === node, `键盘可达：${testid} 不能聚焦`);
   }
+  q('sync-action-menu')!.click();
+  await settle();
+  const check = q('sync-check');
+  expectTrue(!!check && check.getAttribute('role') === 'menuitem', '键盘可达：下拉里没有菜单项 sync-check');
+  check!.focus();
+  expectTrue(host.ownerDocument.activeElement === check, '键盘可达：sync-check 不能聚焦');
+  check!.click();
+  await settle();
+  expectTrue(fixture.calls.check === 2, '键盘可达：「检查更新」没有执行检查');
 }

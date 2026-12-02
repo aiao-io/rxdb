@@ -14,7 +14,7 @@ import { SyncGroupExample } from './sync-group-example';
 
 /**
  * 视口宽度替身：在任何模块求值之前换掉 `window.matchMedia`，按当前宽度回答 `max-width` 查询并在匹配变化时通知。
- * 外壳的移动端判定（`workbenchShell.isMobile`，`max-width: 768px`）与示例的级别 1 判定（`max-width: 1023.98px`）都读它。
+ * 外壳的移动端判定（`workbenchShell.isMobile`，`max-width: 768px`）读它，紧凑形态随它进出。
  */
 const viewport = vi.hoisted(() => {
   type Listener = (event: { matches: boolean }) => void;
@@ -49,8 +49,8 @@ const viewport = vi.hoisted(() => {
   };
 });
 
-/** AC#3 的三种视口宽：1280、1000、760 像素依次为折叠级别 0、1、2。 */
-const widths = { 0: 1280, 1: 1000, 2: 760 } as const;
+/** AC#3 的视口宽：1280 像素为常规形态，760 像素（外壳的移动端判定）为紧凑形态。 */
+const widths = { regular: 1280, compact: 760 } as const;
 
 /** 应用的 `src/` 目录（本文件 → examples → shell → app → src）。 */
 const srcRoot = resolve(import.meta.dirname, '../../..');
@@ -65,8 +65,7 @@ const ownFiles = new Set([
 function inAct(fixture: SyncGroupFixture): SyncGroupFixture {
   return {
     calls: fixture.calls,
-    set: next => act(() => fixture.set(next)),
-    registerPanel: id => act(() => fixture.registerPanel(id))
+    set: next => act(() => fixture.set(next))
   };
 }
 
@@ -75,11 +74,11 @@ describe('React 同步组替换示例（ADMIN-US-227 AC#6）', () => {
   afterEach(() => {
     cleanup();
     resetSyncWorkbenches();
-    act(() => viewport.resize(widths[0]));
+    act(() => viewport.resize(widths.regular));
     for (const runtime of runtimes.splice(0)) runtime.destroy();
   });
 
-  it('通过 testid 契约用例的五组断言：标识与属性、停用标记与原因、轮次、折叠级别、键盘可达', async () => {
+  it('通过 testid 契约用例的六组断言：标识与属性、判定顺序、停用标记与原因、轮次、紧凑形态、键盘可达', async () => {
     const fixture = installSyncGroupFixture();
     const runtime = createWorkbenchI18n();
     runtimes.push(runtime);
@@ -92,27 +91,26 @@ describe('React 同步组替换示例（ADMIN-US-227 AC#6）', () => {
       host: container,
       fixture: inAct(fixture),
       settle: () => act(async () => undefined),
-      setCollapse: level => act(() => viewport.resize(widths[level]))
+      setCompact: compact => act(() => viewport.resize(compact ? widths.compact : widths.regular))
     });
   });
 
-  it('级别 2 收成一个按钮：徽标为待推送数，可访问名称读出两个数，展开后组内部件可达', async () => {
+  it('三种视口宽下同步组里都只有一个同步按钮；760 像素时只显示图标与徽标 3，可访问名称带单位读出两个数（AC#3）', async () => {
     installSyncGroupFixture();
     const runtime = createWorkbenchI18n();
     runtimes.push(runtime);
-    act(() => viewport.resize(widths[2]));
     const view = render(
       <I18nProvider value={runtime}>
         <SyncGroupExample />
       </I18nProvider>
     );
-    const collapsed = view.getByTestId('sync-collapsed');
-    expect(collapsed.getAttribute('aria-label')).toBe('推送与拉取：待推送 3 条记录，待拉取尚未检查');
-    expect(collapsed.textContent).toBe('3');
-    expect(view.queryByTestId('sync-push')).toBeNull();
-    act(() => collapsed.click());
-    expect(collapsed.getAttribute('aria-expanded')).toBe('true');
-    for (const testid of ['sync-status', 'sync-pull', 'sync-push']) expect(view.getByTestId(testid)).toBeTruthy();
+    for (const width of [1280, 1000, 760]) {
+      act(() => viewport.resize(width));
+      expect(view.getAllByRole('button').filter(node => node.dataset['testid'] === 'sync-action')).toHaveLength(1);
+    }
+    const button = view.getByTestId('sync-action');
+    expect(button.getAttribute('aria-label')).toBe('推送：待推送 3 条记录，待拉取尚未检查');
+    expect(button.textContent).toBe('↑3');
   });
 
   it('示例不被任何路由或根组件引用：src 下除示例自身与本单测外没有文件提到它', () => {

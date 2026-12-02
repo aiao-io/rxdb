@@ -1,6 +1,6 @@
 import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { recordListSearch } from './record-filter.js';
-import { parseSpacePath, spacePath } from './space-directory.js';
+import { isWorkbenchPath, workbenchPath } from './space-directory.js';
 
 /**
  * 拉取结果摘要（ADMIN-US-230）：数据来自本次导入的交换记录本身。主干版本是第一父链上的版本；记录数按主干版本自身的变更
@@ -74,18 +74,17 @@ export function summarizePull(commits: readonly CommitExchangeRecord[], head: st
  *
  * @param pathname - 当前站内地址
  * @param updated - 摘要里按实体分组的记录标识
- * @returns 带记录清单的地址；不在空间里、或本次没有新增与修改时为 null
+ * @returns 带记录清单的地址；不在工作台里（本机数据等）、或本次没有新增与修改时为 null
  */
 export function updatesPath(pathname: string, updated: ReadonlyMap<string, readonly string[]>): string | null {
-  const parsed = parseSpacePath(pathname);
-  if (!parsed || !updated.size) return null;
-  const page = /^entities\/([^/]+)\/([^/]+)$/.exec(parsed.path);
+  if (!isWorkbenchPath(pathname) || !updated.size) return null;
+  const page = /^\/entities\/([^/]+)\/([^/]+)\/?$/.exec(pathname);
   if (page) {
     const ids = updated.get(`${decodeURIComponent(page[1])}/${decodeURIComponent(page[2])}`) ?? [];
     return `${pathname.replace(/\/+$/, '')}${recordListSearch(ids)}`;
   }
   const [entity, ids] = [...updated][0];
-  return `${spacePath(parsed.space, `entities/${entity}`)}${recordListSearch(ids)}`;
+  return `${workbenchPath(`entities/${entity}`)}${recordListSearch(ids)}`;
 }
 
 /** 一条记录在这段版本里的净变化：先新增后删除的不算。 */

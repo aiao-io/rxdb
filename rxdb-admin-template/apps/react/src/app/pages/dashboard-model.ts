@@ -1,7 +1,7 @@
 import type { HistoryItem } from '@aiao/rxdb';
 
 /**
- * Dashboard 的统计卡与对应实体入口：资产样例三张、planning 夹具两张（ADMIN-US-101）。
+ * 本机数据（未同步）Dashboard 的统计卡与对应实体入口（ADMIN-US-237：链接在 /local 下）：资产样例三张、planning 夹具两张（ADMIN-US-101）。
  * 最近活动也只读这些实体的日志（见 `dashboard-activity-query.ts`）；接入新业务时在这里补卡片，
  * 三端 Dashboard 页面各补一条计数。
  */
@@ -11,35 +11,35 @@ export const DASHBOARD_METRICS = [
     namespace: 'assets',
     entityName: 'AssetCategory',
     titleKey: 'dashboard.metric.categories',
-    route: '/entities/assets/AssetCategory'
+    route: '/local/entities/assets/AssetCategory'
   },
   {
     key: 'assets',
     namespace: 'assets',
     entityName: 'Asset',
     titleKey: 'dashboard.metric.assets',
-    route: '/entities/assets/Asset'
+    route: '/local/entities/assets/Asset'
   },
   {
     key: 'events',
     namespace: 'assets',
     entityName: 'AssetEvent',
     titleKey: 'dashboard.metric.events',
-    route: '/entities/assets/AssetEvent'
+    route: '/local/entities/assets/AssetEvent'
   },
   {
     key: 'projects',
     namespace: 'planning',
     entityName: 'Project',
     titleKey: 'dashboard.metric.projects',
-    route: '/entities/planning/Project'
+    route: '/local/entities/planning/Project'
   },
   {
     key: 'milestones',
     namespace: 'planning',
     entityName: 'Milestone',
     titleKey: 'dashboard.metric.milestones',
-    route: '/entities/planning/Milestone'
+    route: '/local/entities/planning/Milestone'
   }
 ] as const;
 

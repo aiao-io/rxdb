@@ -25,6 +25,7 @@ it('Escape 只关闭栈顶弹窗，并将焦点还给父弹窗中的触发按钮
 
   const parent = document.querySelector<HTMLElement>('.rxdb-dialog-pane')!;
   const trigger = parent.querySelector('button')!;
+  await vi.waitFor(() => expect(document.activeElement).toBe(parent));
   trigger.focus();
   trigger.click();
   await nextTick();
@@ -37,7 +38,7 @@ it('Escape 只关闭栈顶弹窗，并将焦点还给父弹窗中的触发按钮
   expect(closeChild).toHaveBeenCalledTimes(1);
   expect(closeParent).not.toHaveBeenCalled();
   expect(child.isConnected).toBe(false);
-  expect(document.activeElement).toBe(trigger);
+  await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
 
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
   expect(closeParent).toHaveBeenCalledTimes(1);

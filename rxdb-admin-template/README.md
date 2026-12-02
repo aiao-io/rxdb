@@ -20,7 +20,7 @@ rxdb-admin-template/
 ├── project.json
 ├── requirements/          # 产品级需求唯一真相源，统一 ADMIN-* 编号
 ├── scripts/               # 产品需求校验
-├── packages/collaboration/ # 三端共享的空间与协作实现
+├── packages/collaboration/ # 三端共享的工作台与协作实现
 ├── supabase/migrations/    # 服务端数据边界与 RLS
 └── apps/
     ├── angular/
@@ -41,7 +41,7 @@ rxdb-admin-template/
 pnpm nx dev rxdb-admin-template
 ```
 
-一条命令依次完成：检查固定端口 → 起本地 Supabase 栈（与[发布预演](deploy/README.md)共用，含 Studio 与本地收件服务）→ 执行迁移、设协作专用角色口令、按稳定键初始化两个空间（需要审核的与直接推送的）并预置测试账号 → 起协作命令服务与三端开发服务器 → 全部就绪后自动打开[开发导航](http://127.0.0.1:4209/)。每一步都幂等，再次启动保留已有数据。
+一条命令依次完成：检查固定端口 → 起本地 Supabase 栈（与[发布预演](deploy/README.md)共用，含 Studio 与本地收件服务）→ 执行迁移、设协作专用角色口令、按稳定键初始化一个工作台（主干保护为需要审核）并预置测试账号 → 起协作命令服务与三端开发服务器 → 全部就绪后自动打开[开发导航](http://127.0.0.1:4209/)。每一步都幂等，再次启动保留已有数据。
 
 开发导航集中展示各服务的入口与运行状态、测试账号与每个账号收到的最新验证码、数据库连接信息、常用命令与文档入口，只监听 `127.0.0.1`，不进入任何构建产物。登录是邮箱验证码，没有密码；验证码邮件发到本地收件服务，不会发出真实邮件：
 
@@ -102,7 +102,7 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 4. **显示名**：`i18n/domain-messages.ts` 的 `domainModelZhMessages` / `domainModelEnMessages` 补实体、属性与关系（`entity.<命名空间>.<实体>.displayName`、`.property.<字段>`、`.relation.<关系>`）；`entity-labels.spec.ts` 核对每个可见实体的中英文都齐。
 5. **图标**：`shell/workbench-menu.*` 的 `ENTITY_ICONS` 按实体名补图标（React `lucide-react`、Angular `@lucide/angular` 的 `Lucide*`、Vue `@lucide/vue`），没补的用通用盒子图标。
 6. **Dashboard**：`pages/dashboard-model.ts` 的 `DASHBOARD_METRICS` 补统计卡（命名空间、实体名、标题键、路由），`i18n/page-messages.ts` 补标题，三端 Dashboard 页面各补一条计数（`useCount`）。最近活动按统计卡里的（命名空间, 实体）对读日志，查询不用另改。
-7. **团队空间**（要的话）：并进 `COLLABORATION_ENTITIES`，重新生成 `schema/collaboration-schema.json` 并把 `schemaVersion` 加一（三端 `schema-manifest.spec.ts` 核对清单就是这些实体的 `describeEntityFields()` 输出），`entities/collaboration-labels.ts` 补协作界面的实体标签；已有空间由成员管理者以 `schema` 命令登记新的修订号，登记前主干数据要能通过新清单的检查。planning 夹具只在本机工作台里，没有走这一步。
+7. **工作台**（要的话）：并进 `COLLABORATION_ENTITIES`，重新生成 `schema/collaboration-schema.json` 并把 `schemaVersion` 加一（三端 `schema-manifest.spec.ts` 核对清单就是这些实体的 `describeEntityFields()` 输出），`entities/collaboration-labels.ts` 补协作界面的实体标签；已有工作台由成员管理者以 `schema` 命令登记新的修订号，登记前主干数据要能通过新清单的检查。planning 夹具目前只在本机数据里，没有走这一步（ADMIN-US-246 接入工作台）。
 8. **验收**：浏览器用例写进 `apps/react-e2e/src/`（三端共用同一份用例），覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复（planning 的用例是 `planning-domain.spec.ts`）；资产样例的用例照常要过。
 
 ## 产品需求边界
@@ -113,8 +113,12 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 
 禁止在子应用重新建立 `requirements/` 副本；产品门禁会拒绝这种分散结构。代码评审仍按实际 Nx 项目名归档到仓库根 `requirements/reviews/<projectKey>/`，共用产品故事编号关联问题。
 
-## 团队空间
+## 共享工作台
 
-三个应用的 `/collaboration` 页面使用同一个产品私有包，支持空间邀请、在分支上修改、双设备分叉恢复、变更请求、字段讨论、合并预览审批和原子合并。登录是全局的：全局登录页、路由守卫与外壳顶栏的账号菜单共用协作包的全局会话（`@rxdb-admin-template/collaboration/auth`），团队空间只跟随它的身份；本机资产工作台与连接前恢复入口登录后照常使用，每个账号打开自己的本机库，换了账号就是另一个库，别的账号导出的备份也恢复不进来（ADMIN-US-222）。
+一个部署一个共享工作台（[D-25](requirements/decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干)）：登录后直接进入，工作台占用站点根下的业务路由——实体页 `/entities/:namespace/:name`、变更请求 `/changes` 与 `/changes/:id`、历史与审计 `/history`、通知 `/notifications`、成员 `/members`，段名来自协作包的路由清单（`client/space-directory.ts`），三端同一份；站点根在概览交付之前落到第一个实体页。旧地址 `/s`、`/s/:空间/<段>` 与 `/collaboration` 重定向到同名页面，保留查询参数与邀请片段。不是成员的账号登录后只看到「还不是成员」页，可以从邀请链接加入；管理员生成的邀请链接是站点根加邀请片段。工作台由部署方经可信初始化建立（[协作包运行说明](packages/collaboration/README.md)），本地开发环境里就是开发导航列出的那一个。
+
+三个应用的工作台页面使用同一个产品私有包，支持按角色邀请、在分支上修改、双设备分叉恢复、变更请求、字段讨论、合并预览审批和原子合并。登录是全局的：全局登录页、路由守卫与外壳顶栏的账号菜单（只显示头像）共用协作包的全局会话（`@rxdb-admin-template/collaboration/auth`），工作台只跟随它的身份。
+
+本机数据（未同步）在 `/local/…` 子树：`/local`、`/local/dashboard`、`/local/entities/…`、`/local/search`、`/local/backup`，入口在账号菜单，页面顶部常驻横幅写明它不进入工作台；`/dashboard`、`/search`、`/backup` 在工作台的概览、搜索与备份交付之前重定向到这里。每个账号打开自己的本机库，换了账号就是另一个库，别的账号导出的备份也恢复不进来（ADMIN-US-222）。本机工作台库在工作台具备它的全部功能之后下线（ADMIN-US-267）。
 
 协作 API 需要 Supabase Auth 与 PostgreSQL。服务配置、迁移、可信初始化、测试入口和当前容量边界见 [协作包运行说明](packages/collaboration/README.md)，首版实现与验收的历史记录见 [协作记录](requirements/plans/collaboration-implementation.md)，现行边界以协作包运行说明为准。

@@ -109,7 +109,8 @@ export function fixtureService(options) {
       })
     });
     if (!invited.ok) throw new Error(`Fixture invitation failed: ${invited.status} ${await invited.text()}`);
-    const secondary = { teamId: randomUUID(), appId, name: `隔离团队-${suffix.slice(0, 8)}` };
+    // 隔离团队的标识排在主工作区之后（`z-` 前缀，C12：账号可见多个工作区时按标识顺序取第一个），管理员进入的工作台稳定是主工作区
+    const secondary = { teamId: `z-${randomUUID()}`, appId, name: `隔离团队-${suffix.slice(0, 8)}` };
     teams.push(secondary.teamId);
     await options.repository.initialize({ ...secondary, bootstrapKey: randomUUID(), admin, schema: options.schema });
     // 可选：同一团队下的另一个应用（RLS 矩阵的跨应用用例），只有管理员
@@ -150,58 +151,59 @@ export function fixtureService(options) {
     return response.json();
   }
   /**
-   * 角色夹具（ADMIN-US-225）：五个角色账号（管理员、合并者、编辑者、审核者、只读成员，权限取 `scripts/dev/accounts.mjs` 的
-   * 角色预设）与两个空间——需要审核（初始化的默认策略：一个审核阶段）与直接推送（管理员再发一条 `policy` 命令清空审批阶段）。
-   * 管理员是两个空间的初始管理员，其余四个账号经 `invite` 与 `accept_invite` 两条命令加入两个空间（与界面上邀请、接受同一条
-   * 写路径），五个账号在两个空间都是有效成员。`?extra=n` 另建 n 个不属于任何空间的账号（新账号、非成员与邮箱不匹配的受邀人）。
+   * 角色夹具（ADMIN-US-225，D-25 改写）：五个角色账号（管理员、合并者、编辑者、审核者、只读成员，权限取 `scripts/dev/accounts.mjs`
+   * 的角色预设）与一个工作台（一个部署一个工作台，C12）。主干保护默认需要审核（初始化的默认策略：一个审核阶段）；
+   * `?protection=none` 时为无需审核（管理员再发一条 `policy` 命令清空审批阶段），两种进入主干的流程靠切换主干保护覆盖，
+   * 不再靠两个空间。管理员是初始管理员，其余四个账号经 `invite` 与 `accept_invite` 两条命令加入（与界面上邀请、接受同一条
+   * 写路径）。`?extra=n` 另建 n 个不属于任何工作台的账号（新账号、非成员与邮箱不匹配的受邀人）。
    * 只用现有入口，不新增服务端命令与迁移；验证码最后签出，保证交给测试的都还有效。
    * @param {string} url 请求路径（带查询串）
    */
   async function roles(url) {
-    const extraCount = Number(new URL(url, 'http://localhost').searchParams.get('extra') ?? '0');
+    const params = new URL(url, 'http://localhost').searchParams;
+    const extraCount = Number(params.get('extra') ?? '0');
     if (!Number.isInteger(extraCount) || extraCount < 0 || extraCount > 10)
       throw new Error(`Fixture extra accounts must be 0-10, got ${extraCount}`);
+    const protection = params.get('protection') ?? 'review';
+    if (!['review', 'none'].includes(protection))
+      throw new Error(`Fixture protection must be review or none, got ${protection}`);
     const suffix = randomUUID();
     const accounts = {};
     for (const role of Object.keys(rolePresets)) accounts[role] = await createAccount(`${role}-${suffix}@example.test`);
     const extra = [];
     for (let index = 0; index < extraCount; index++)
       extra.push(await createAccount(`outsider${index + 1}-${suffix}@example.test`));
-    const spaces = {
-      review: { teamId: randomUUID(), appId: 'assets', name: `需要审核-${suffix.slice(0, 8)}` },
-      direct: { teamId: randomUUID(), appId: 'assets', name: `直接推送-${suffix.slice(0, 8)}` }
-    };
-    for (const space of Object.values(spaces)) {
-      teams.push(space.teamId);
-      await options.repository.initialize({
-        ...space,
-        bootstrapKey: randomUUID(),
-        admin: accounts.admin,
-        schema: options.schema
+    const label = protection === 'none' ? '无需审核' : '需要审核';
+    const workbench = { teamId: randomUUID(), appId: 'assets', name: `${label}-${suffix.slice(0, 8)}` };
+    teams.push(workbench.teamId);
+    await options.repository.initialize({
+      ...workbench,
+      bootstrapKey: randomUUID(),
+      admin: accounts.admin,
+      schema: options.schema
+    });
+    if (protection === 'none')
+      await command(accounts.admin, workbench, { type: 'policy', stages: [], expectedVersion: 1 });
+    for (const role of Object.keys(rolePresets).filter(item => item !== 'admin')) {
+      const id = randomUUID();
+      const token = randomUUID();
+      await command(accounts.admin, workbench, {
+        type: 'invite',
+        id,
+        email: accounts[role].email,
+        permissions: rolePresets[role],
+        tokenHash: token,
+        expiresAt: Date.now() + 3600000,
+        expectedVersion: 0
       });
-    }
-    await command(accounts.admin, spaces.direct, { type: 'policy', stages: [], expectedVersion: 1 });
-    for (const space of Object.values(spaces)) {
-      for (const role of Object.keys(rolePresets).filter(item => item !== 'admin')) {
-        const id = randomUUID();
-        const token = randomUUID();
-        await command(accounts.admin, space, {
-          type: 'invite',
-          id,
-          email: accounts[role].email,
-          permissions: rolePresets[role],
-          tokenHash: token,
-          expiresAt: Date.now() + 3600000,
-          expectedVersion: 0
-        });
-        await command(accounts[role], space, { type: 'accept_invite', id, tokenHash: token });
-      }
+      await command(accounts[role], workbench, { type: 'accept_invite', id, tokenHash: token });
     }
     for (const account of [...Object.values(accounts), ...extra]) account.otp = await newOtp(account.email);
     return {
       accounts,
       extra,
-      spaces,
+      workbench,
+      protection,
       permissions: rolePresets,
       supabaseUrl: options.supabaseUrl,
       supabaseKey: options.supabaseKey

@@ -113,6 +113,27 @@ describe('本机分支记录：只记同步与解锁需要的元数据，记录�
   });
 });
 
+describe('身份进入过的工作台（ADMIN-US-237，C12「一个工作台」）', () => {
+  it('按身份记下，跨实例可读；别的身份读不到；损坏的值按没有处理', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    expect(ledger.workbench('alice')).toBeNull();
+    ledger.rememberWorkbench('alice', { teamId: 'team', appId: 'app', name: '资产工作台' });
+    expect(new TaskLedger(storage).workbench('alice')).toEqual({ teamId: 'team', appId: 'app', name: '资产工作台' });
+    expect(ledger.workbench('bob')).toBeNull();
+    for (const broken of ['{', '[]', '"x"', JSON.stringify({ teamId: 'team' })]) {
+      storage.setItem(`admin-collaboration-workbench-v1:${JSON.stringify(['carol'])}`, broken);
+      expect(ledger.workbench('carol'), broken).toBeNull();
+    }
+  });
+
+  it('不与分支条目共用键：列出分支时看不到它', () => {
+    const ledger = new TaskLedger(memoryStorage());
+    ledger.rememberWorkbench('alice', { teamId: 'team', appId: 'app', name: '资产工作台' });
+    expect(ledger.list('alice')).toEqual([]);
+  });
+});
+
 describe('自动重试期限：比服务端回执保留期早一天', () => {
   it('期限内可以自动重试，到期或没有有效时间时不再自动重试', () => {
     expect(autoRetryWindowMs).toBe(receiptRetentionMs - 86_400_000);

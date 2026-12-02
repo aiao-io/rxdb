@@ -67,7 +67,7 @@ function setup(state: Partial<CollaborationController> = {}) {
 describe('页面顶栏', () => {
   it('还没进团队：只有标题；连接状态在外壳顶栏的同步组里，账号与退出在全局账号菜单里，页头都不重复', () => {
     const { header, button } = setup({ user: alice });
-    expect(header.querySelector('h1')?.textContent).toBe('团队空间');
+    expect(header.querySelector('h1')?.textContent).toBe('工作台');
     expect(header.querySelector('[role="status"]')).toBeNull();
     expect(header.querySelector('a')).toBeNull();
     expect(header.querySelector('[data-testid="team-switcher"]')).toBeNull();

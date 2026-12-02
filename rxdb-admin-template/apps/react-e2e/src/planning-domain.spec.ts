@@ -38,10 +38,10 @@ async function createMilestone(page: Page, label: string, project: string): Prom
 
 /** 两个项目、各一个里程碑。 */
 async function seedPlanning(page: Page): Promise<void> {
-  await page.goto('/entities/planning/Project');
+  await page.goto('/local/entities/planning/Project');
   await createProject(page, '星河改版');
   await createProject(page, '极光迁移');
-  await page.goto('/entities/planning/Milestone');
+  await page.goto('/local/entities/planning/Milestone');
   await createMilestone(page, '灰度上线', '星河改版');
   await createMilestone(page, '数据割接', '极光迁移');
 }
@@ -52,7 +52,7 @@ test.describe('第二组业务：planning 夹具（ADMIN-US-101）', () => {
   });
 
   test('AC#1 导航给出非 assets 命名空间的实体、不暴露系统实体；列表、表单与关联筛选可用', async ({ page }) => {
-    await page.goto('/entities/planning/Project');
+    await page.goto('/local/entities/planning/Project');
     const catalog = page.getByTestId('admin-menu');
     // 计数徽标在适配器连接后并入链接文本（如「项目0」），按子串匹配；导航里只有业务实体，没有 rxdb 命名空间的系统实体
     await expect(catalog.getByTestId('entity-nav-link')).toHaveCount(5);
@@ -70,25 +70,25 @@ test.describe('第二组业务：planning 夹具（ADMIN-US-101）', () => {
     const view = await expectActionIcon(page, 'view-action');
     await page.mouse.click(view.x, view.y);
     await expect(page.getByRole('group', { name: '名称' }).getByRole('textbox')).toHaveValue(/灰度上线|数据割接/);
-    await expect(page.getByRole('group', { name: '项目' }).locator('option:checked')).toHaveText(/星河改版|极光迁移/);
+    await expect(page.getByRole('group', { name: '项目' }).getByRole('combobox')).toHaveText(/星河改版|极光迁移/);
     await page.getByRole('button', { name: '关闭' }).click();
 
     // 关联筛选：按所属项目的项目名定位里程碑
     await page.getByRole('button', { name: '筛选' }).click();
     await page.getByRole('button', { name: '添加第一个条件' }).click();
     const rule = page.locator('.rxdb-query-rule').first();
-    await rule.locator('button[popovertarget]').first().click();
-    await page.locator('[role="treeitem"][id$="-item-project"]').click();
-    await page.locator('[role="treeitem"][id$="-item-project.name"]').click();
-    await rule.locator('button[popovertarget]').nth(1).click();
-    await page.locator('[role="option"][id$="-opt-contains"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').first().click();
+    await page.locator('[role="treeitem"][data-rxdb-field="project"]').click();
+    await page.locator('[role="treeitem"][data-rxdb-field="project.name"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').nth(1).click();
+    await page.locator('[role="option"][data-rxdb-option="contains"]').click();
     await rule.locator('input[placeholder="输入值"]').fill('极光');
     await page.getByRole('button', { name: '确定' }).click();
     await expectFilteredCount(page, 1);
     const filtered = await expectActionIcon(page, 'view-action');
     await page.mouse.click(filtered.x, filtered.y);
     await expect(page.getByRole('group', { name: '名称' }).getByRole('textbox')).toHaveValue('数据割接');
-    await expect(page.getByRole('group', { name: '项目' }).locator('option:checked')).toHaveText('极光迁移');
+    await expect(page.getByRole('group', { name: '项目' }).getByRole('combobox')).toHaveText('极光迁移');
   });
 
   test('AC#2 搜索页与命令面板用新实体的元数据，命中后跳到正确的实体页', async ({ page }) => {
@@ -106,7 +106,7 @@ test.describe('第二组业务：planning 夹具（ADMIN-US-101）', () => {
     const option = page.getByTestId('admin-palette-option').filter({ hasText: '里程碑 · 名称' });
     await expect(option).toContainText('灰度上线');
     await option.click();
-    await expect(page).toHaveURL(/\/entities\/planning\/Milestone$/);
+    await expect(page).toHaveURL(/\/local\/entities\/planning\/Milestone$/);
     await expect(page.getByTestId('admin-palette')).toBeHidden();
     await expectListHasRows(page, { name: '灰度上线' });
   });
@@ -133,7 +133,7 @@ test.describe('第二组业务：planning 夹具（ADMIN-US-101）', () => {
     await expect(page.getByTestId('dashboard-total')).toContainText('记录总数：4');
     await expect(page.getByTestId('dashboard-activity-item').first()).toContainText('更新里程碑');
     await page.locator('[data-testid="dashboard-metric-card"][data-metric="milestones"]').click();
-    await expect(page).toHaveURL(/\/entities\/planning\/Milestone$/);
+    await expect(page).toHaveURL(/\/local\/entities\/planning\/Milestone$/);
 
     // 刷新重开之后数据仍在
     await page.reload();
@@ -145,19 +145,17 @@ test.describe('第二组业务：planning 夹具（ADMIN-US-101）', () => {
       const archive = await backupToFile(page, dir);
       const { context, page: fresh } = await freshContextPage(browser);
       try {
-        await fresh.goto('/');
+        await fresh.goto('/local');
         await fresh.getByRole('link', { name: '从备份恢复', exact: true }).click();
         await fresh.getByTestId('restore-input').setInputFiles(archive);
         await expect(fresh.getByTestId('restore-result')).toContainText('恢复成功');
-        await fresh.goto('/entities/planning/Milestone');
+        await fresh.goto('/local/entities/planning/Milestone');
         await expectListHasRows(fresh, { name: `${original}（已调整）` });
         const restored = await expectActionIcon(fresh, 'view-action');
         await fresh.mouse.click(restored.x, restored.y);
-        await expect(fresh.getByRole('group', { name: '项目' }).locator('option:checked')).toHaveText(
-          /星河改版|极光迁移/
-        );
+        await expect(fresh.getByRole('group', { name: '项目' }).getByRole('combobox')).toHaveText(/星河改版|极光迁移/);
         await fresh.getByRole('button', { name: '关闭' }).click();
-        await fresh.goto('/entities/planning/Project');
+        await fresh.goto('/local/entities/planning/Project');
         await createProject(fresh, '恢复后新建的项目');
         await expectListHasRows(fresh, { name: '恢复后新建的项目' });
       } finally {

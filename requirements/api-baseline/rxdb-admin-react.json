@@ -86,6 +86,14 @@
         "kind": "type"
       },
       {
+        "name": "StatusBar",
+        "kind": "value"
+      },
+      {
+        "name": "StatusBarProps",
+        "kind": "type"
+      },
+      {
         "name": "Tabbar",
         "kind": "value"
       },

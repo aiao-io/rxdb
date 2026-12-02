@@ -1,15 +1,13 @@
 <div class="flex shrink-0 items-center gap-1" #settings [attr.aria-label]="t('text.6b86260762')">
-  <div>
-    <button class="btn btn-ghost btn-sm" [attr.popovertarget]="uid + '-fields'" type="button">
+  <div (openChange)="closeFields($event)" uiPopover>
+    <button class="btn btn-ghost btn-sm" type="button" uiPopoverTrigger>
       {{ t('text.1d83b16aa6') }}
     </button>
     <div
+      *uiPopoverContent="{ sideOffset: 4 }"
       [attr.aria-label]="t('text.084463effd')"
       [class]="panel"
-      [id]="uid + '-fields'"
       data-list-view-popover
-      popover="auto"
-      role="group"
     >
       <p class="mb-2 text-xs opacity-60">{{ t('text.d6e9f3d96d') }}</p>
       <div data-list-view-fields>
@@ -29,15 +27,16 @@
             </button>
             <label class="flex min-w-0 flex-1 items-center justify-between gap-3 text-sm">
               <span class="truncate">{{ field.title }}</span>
-              <input
-                class="toggle toggle-xs shrink-0"
+              <button
+                class="border-base-300 aria-checked:border-primary aria-checked:bg-primary bg-base-300 flex h-4 w-7 shrink-0 cursor-pointer items-center rounded-full border px-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                 [attr.aria-label]="t('text.4e1449e7d5') + field.title"
                 [checked]="!value().hiddenFields.includes(field.field)"
                 [disabled]="visibleCount() === 1 && !value().hiddenFields.includes(field.field)"
-                (change)="toggleField(field.field, $event)"
-                role="switch"
-                type="checkbox"
-              />
+                (checkedChange)="toggleField(field.field, $event)"
+                uiSwitch
+              >
+                <span class="bg-base-100 size-2.5 rounded-full data-[checked]:translate-x-3" uiSwitchThumb></span>
+              </button>
             </label>
           </div>
         }
@@ -47,22 +46,15 @@
       </button>
     </div>
   </div>
-  <div>
-    <button
-      class="btn btn-ghost btn-sm"
-      [attr.popovertarget]="uid + '-sorts'"
-      [class.btn-active]="value().sorts.length > 0"
-      type="button"
-    >
+  <div uiPopover>
+    <button class="btn btn-ghost btn-sm" [class.btn-active]="value().sorts.length > 0" type="button" uiPopoverTrigger>
       {{ t('text.5a02694e20', { p0: value().sorts.length ? ` ${value().sorts.length}` : '' }) }}
     </button>
     <div
+      *uiPopoverContent="{ sideOffset: 4 }"
       [attr.aria-label]="t('text.71b3e13c24')"
       [class]="panel"
-      [id]="uid + '-sorts'"
       data-list-view-popover
-      popover="auto"
-      role="group"
     >
       <p class="mb-2 text-xs opacity-60">{{ t('text.4562165f63') }}</p>
       @for (sort of value().sorts; track sort.field; let index = $index) {
@@ -127,22 +119,15 @@
       </button>
     </div>
   </div>
-  <div>
-    <button
-      class="btn btn-ghost btn-sm"
-      [attr.popovertarget]="uid + '-group'"
-      [class.btn-active]="value().groupBy !== null"
-      type="button"
-    >
+  <div uiPopover>
+    <button class="btn btn-ghost btn-sm" [class.btn-active]="value().groupBy !== null" type="button" uiPopoverTrigger>
       {{ t('text.51cbff10d1', { p0: value().groupBy ? ' 1' : '' }) }}
     </button>
     <div
+      *uiPopoverContent="{ sideOffset: 4 }"
       [attr.aria-label]="t('text.0dbd9be387')"
       [class]="panel"
-      [id]="uid + '-group'"
       data-list-view-popover
-      popover="auto"
-      role="group"
     >
       <label class="mb-2 block text-sm">
         {{ t('text.d9c96ad4bd') }}

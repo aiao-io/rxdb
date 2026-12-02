@@ -92,15 +92,17 @@ export interface CommentRow {
   revision: number;
   at: string | number;
 }
-/** 通知行。 */
+/** 通知行：变更请求类带 `pr_id`，其余类别为空，由 `kind` 区分、`details` 带各类自己的标识。 */
 export interface NoticeRow {
   id: string;
   user_id: string;
-  pr_id: string;
+  pr_id: string | null;
   thread_id: string | null;
   candidate_id: string | null;
   read: boolean;
   at: string | number;
+  kind: Notice['kind'];
+  details: Notice['details'];
 }
 /** 邀请行；公开投影里没有令牌摘要。 */
 export interface InvitationRow {
@@ -158,7 +160,17 @@ export const reviewColumns = [
   'dismissed_reviewer_id'
 ] as const;
 /** 通知行的列。 */
-export const noticeColumns = ['id', 'user_id', 'pr_id', 'thread_id', 'candidate_id', 'read', 'at'] as const;
+export const noticeColumns = [
+  'id',
+  'user_id',
+  'pr_id',
+  'thread_id',
+  'candidate_id',
+  'read',
+  'at',
+  'kind',
+  'details'
+] as const;
 
 /** PR 行转模型。 */
 export const prOf = (row: PrRow): PullRequest => ({
@@ -246,7 +258,9 @@ export const noticeOf = (row: NoticeRow): Notice => ({
   threadId: row.thread_id,
   candidateId: row.candidate_id,
   read: row.read,
-  at: asNumber(row.at)
+  at: asNumber(row.at),
+  kind: row.kind,
+  details: row.details
 });
 /** 邀请行转管理者可见的邀请视图（不含令牌摘要）。 */
 export const invitationOf = (row: InvitationRow): InvitationSummary => ({

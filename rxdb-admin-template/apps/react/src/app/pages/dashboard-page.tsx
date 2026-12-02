@@ -173,13 +173,13 @@ function DashboardContent() {
       <section className='flex flex-col gap-3' data-testid='dashboard-quick-actions'>
         <h2 className='text-base font-semibold'>{t('dashboard.quick.title')}</h2>
         <div className='flex flex-wrap gap-3'>
-          <Link className='btn btn-primary' to='/entities/assets/Asset'>
+          <Link className='btn btn-primary' to='/local/entities/assets/Asset'>
             {t('dashboard.quick.assets')}
           </Link>
-          <Link className='btn btn-outline' to='/search'>
+          <Link className='btn btn-outline' to='/local/search'>
             {t('dashboard.quick.search')}
           </Link>
-          <Link className='btn btn-outline' to='/backup'>
+          <Link className='btn btn-outline' to='/local/backup'>
             {t('dashboard.quick.backup')}
           </Link>
         </div>

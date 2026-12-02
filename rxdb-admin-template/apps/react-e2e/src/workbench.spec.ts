@@ -23,12 +23,12 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('首页可选择打开工作台，刷新后仍可继续编辑已有数据', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/local');
     await page.getByRole('link', { name: '打开工作台', exact: true }).click();
     await page.waitForURL('**/entities/assets/Asset');
     await page.getByTestId('admin-menu').getByRole('link', { name: '资产分类' }).click();
     await createCategory(page, '首页持久化分类');
-    await page.goto('/');
+    await page.goto('/local');
     await page.reload();
     await page.getByRole('link', { name: '打开工作台', exact: true }).click();
     await page.getByTestId('admin-menu').getByRole('link', { name: '资产分类' }).click();
@@ -38,7 +38,7 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('AC#1 导航只显示声明可见的实体，点击切换列表', async ({ page }) => {
-    await page.goto('/entities');
+    await page.goto('/local/entities');
     await page.waitForURL('**/entities/assets/Asset');
     const catalog = page.getByTestId('admin-menu');
     // 计数徽标会在适配器连接后并入链接文本（如「资产0」），用子串匹配而非全文精确匹配
@@ -49,7 +49,7 @@ test.describe('模型驱动数据工作台', () => {
 
   test('移动端导航是抽屉：打开后选择菜单项跳转并自动收起，刷新后入口仍可用', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/backup');
+    await page.goto('/local/backup');
     const menuToggle = page.getByTestId('admin-menu-toggle');
     const sidebar = page.getByTestId('admin-sidebar');
     await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
@@ -67,7 +67,7 @@ test.describe('模型驱动数据工作台', () => {
 
   test('移动端点击遮罩收起导航抽屉', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/backup');
+    await page.goto('/local/backup');
     const menuToggle = page.getByTestId('admin-menu-toggle');
     await menuToggle.click();
     await expect(menuToggle).toHaveAttribute('aria-expanded', 'true');
@@ -77,7 +77,7 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('搜索超过一页时可加载全部结果，更换查询重置分页', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     for (let i = 1; i <= 21; i++) {
       await createCategory(page, `分页分类 ${i}`);
     }
@@ -99,13 +99,13 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('AC#3 空列表显示空态与录入引导', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await expectListEmpty(page);
     await expect(page.getByTestId('entity-empty-state')).toContainText('点击「+ 新增」开始录入第一条资产分类');
   });
 
   test('AC#4 缺少必填字段提交给出可读校验反馈，数据不入库', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await openCreateDialog(page);
     await page.getByRole('button', { name: '保存', exact: true }).click();
     await expect(page.getByText(/是必填项/)).toBeVisible();
@@ -115,11 +115,11 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('AC#2/#5 录入关联实体、详情显示关联字段、编辑与删除', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
     // 保存成功 toast 短暂出现
     await expect(page.getByTestId('save-toast')).toBeVisible();
-    await page.goto('/entities/assets/Asset');
+    await page.goto('/local/entities/assets/Asset');
     await createAsset(page, '笔记本', '办公设备');
 
     // 详情：查看对话框显示字段值与关联信息
@@ -155,9 +155,9 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('删除仍被资产引用的分类：给出失败原因，分类保留', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
-    await page.goto('/entities/assets/Asset');
+    await page.goto('/local/entities/assets/Asset');
     await createAsset(page, '笔记本', '办公设备');
 
     // 资产的「分类」是非空多对一，外键默认 RESTRICT：分类仍被引用时存储层拒绝删除
@@ -174,11 +174,11 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('维护记录：日期选择器与必填关联校验（评审反馈回归）', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
-    await page.goto('/entities/assets/Asset');
+    await page.goto('/local/entities/assets/Asset');
     await createAsset(page, '笔记本', '办公设备');
-    await page.goto('/entities/assets/AssetEvent');
+    await page.goto('/local/entities/assets/AssetEvent');
 
     // 必填关联：不选所属资产提交 → 表单层校验反馈，不打到数据库
     // （事项/日期/所属资产三条必填同时报错，取第一条断言）
@@ -198,7 +198,7 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('空库下必填关联给出创建提示（评审反馈回归）', async ({ page }) => {
-    await page.goto('/entities/assets/AssetEvent');
+    await page.goto('/local/entities/assets/AssetEvent');
     await openCreateDialog(page);
     // 暂无资产可关联：下拉只有 (空)，提示先创建对应记录
     await expect(page.getByTestId('relation-empty-hint')).toContainText('暂无「所属资产」可选');
@@ -207,13 +207,13 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('新增资产时打开标准分类新建弹窗并选中新分类', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await openCreateDialog(page);
     const dialogs = page.locator('.entity-detail-dialog');
     const title = await dialogs.first().getByText('新建资产分类', { exact: true }).innerText();
     await dialogs.first().getByRole('button', { name: '取消', exact: true }).click();
 
-    await page.goto('/entities/assets/Asset');
+    await page.goto('/local/entities/assets/Asset');
     await openCreateDialog(page);
     const assetName = await fillField(page, '名称', '实验室打印机');
     const category = page.getByRole('group', { name: /^分类(?:\s*\*)?$/ });
@@ -223,8 +223,8 @@ test.describe('模型驱动数据工作台', () => {
     const address = page.url();
     const sameRow = () =>
       category.evaluate(field => {
-        const select = field.querySelector('select')?.getBoundingClientRect();
-        const button = field.querySelector('button')?.getBoundingClientRect();
+        const select = field.querySelector('[role=combobox]')?.getBoundingClientRect();
+        const button = field.querySelector('button[aria-label="新建分类"]')?.getBoundingClientRect();
         if (!select || !button) return false;
         const selectCenter = select.top + select.height / 2;
         const buttonCenter = button.top + button.height / 2;
@@ -240,7 +240,7 @@ test.describe('模型驱动数据工作台', () => {
     await page.setViewportSize({ width: 1280, height: 720 });
 
     await create.click();
-    const categoryDialog = dialogs.filter({ has: page.getByText(title, { exact: true }) });
+    const categoryDialog = dialogs.filter({ has: page.getByText(title, { exact: true }) }).last();
     await expect(categoryDialog).toBeVisible();
     await expect.poll(() => categoryDialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
     const categoryName = categoryDialog.getByRole('group', { name: /分类名/ }).getByRole('textbox');
@@ -269,7 +269,7 @@ test.describe('模型驱动数据工作台', () => {
     await description.fill('打印及扫描设备');
     await saveCategory.click();
     await expect(categoryDialog).toBeHidden();
-    await expect(category.locator('option:checked')).toHaveText('打印设备');
+    await expect(category.getByRole('combobox')).toHaveText('打印设备');
     await expect(assetName).toHaveValue('实验室打印机');
     await expect(page).toHaveURL(address);
 
@@ -280,11 +280,11 @@ test.describe('模型驱动数据工作台', () => {
     await expect(categoryName).toHaveValue('打印设备');
     await categoryDialog.getByRole('button', { name: '取消', exact: true }).click();
     await expect(categoryDialog).toBeHidden();
-    await expect(category.locator('option:checked')).toHaveText('打印设备');
+    await expect(category.getByRole('combobox')).toHaveText('打印设备');
 
     const categorySelect = category.getByRole('combobox');
-    await expect(categorySelect).toHaveValue(/\S+/);
-    const categoryId = await categorySelect.inputValue();
+    await expect(categorySelect).toHaveAttribute('data-rxdb-value', /\S+/);
+    const categoryId = await categorySelect.getAttribute('data-rxdb-value');
     await page.getByRole('button', { name: '保存', exact: true }).click();
     await expect(page.getByRole('tab', { name: '基本信息' })).toHaveCount(0);
     await expectListHasRows(page, { name: '实验室打印机', categoryId });
@@ -293,7 +293,7 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('AC#6 查询筛选：按标量字段过滤', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
     await createCategory(page, '家具');
     await expectListHasRows(page, { name: '家具' });
@@ -301,10 +301,10 @@ test.describe('模型驱动数据工作台', () => {
     await page.getByRole('button', { name: '筛选' }).click();
     await page.getByRole('button', { name: '添加第一个条件' }).click();
     const rule = page.locator('.rxdb-query-rule').first();
-    await rule.locator('button[popovertarget]').first().click();
-    await page.locator('[role="treeitem"][id$="-item-name"]').click();
-    await rule.locator('button[popovertarget]').nth(1).click();
-    await page.locator('[role="option"][id$="-opt-contains"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').first().click();
+    await page.locator('[role="treeitem"][data-rxdb-field="name"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').nth(1).click();
+    await page.locator('[role="option"][data-rxdb-option="contains"]').click();
     await rule.locator('input[placeholder="输入值"]').fill('办公');
     await page.getByRole('button', { name: '确定' }).click();
     await expectFilteredCount(page, 1);
@@ -316,21 +316,21 @@ test.describe('模型驱动数据工作台', () => {
   });
 
   test('AC#6 查询筛选：通过关联分类名定位资产', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
     await createCategory(page, '家具');
-    await page.goto('/entities/assets/Asset');
+    await page.goto('/local/entities/assets/Asset');
     await createAsset(page, '笔记本', '办公设备');
     await createAsset(page, '办公椅', '家具');
 
     await page.getByRole('button', { name: '筛选' }).click();
     await page.getByRole('button', { name: '添加第一个条件' }).click();
     const rule = page.locator('.rxdb-query-rule').first();
-    await rule.locator('button[popovertarget]').first().click();
-    await page.locator('[role="treeitem"][id$="-item-category"]').click();
-    await page.locator('[role="treeitem"][id$="-item-category.name"]').click();
-    await rule.locator('button[popovertarget]').nth(1).click();
-    await page.locator('[role="option"][id$="-opt-contains"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').first().click();
+    await page.locator('[role="treeitem"][data-rxdb-field="category"][aria-expanded]').click();
+    await page.locator('[role="treeitem"][data-rxdb-field="category.name"]').click();
+    await rule.locator('button[data-rxdb-query-picker]').nth(1).click();
+    await page.locator('[role="option"][data-rxdb-option="contains"]').click();
     await rule.locator('input[placeholder="输入值"]').fill('办公');
     await page.getByRole('button', { name: '确定' }).click();
     await expectFilteredCount(page, 1);
@@ -338,11 +338,11 @@ test.describe('模型驱动数据工作台', () => {
     const view = await expectActionIcon(page, 'view-action');
     await page.mouse.click(view.x, view.y);
     await expect(page.getByRole('group', { name: '名称' }).getByRole('textbox')).toHaveValue('笔记本');
-    await expect(page.getByRole('group', { name: '分类' }).locator('option:checked')).toHaveText('办公设备');
+    await expect(page.getByRole('group', { name: '分类' }).getByRole('combobox')).toHaveText('办公设备');
   });
 
   test('AC#7 刷新与关闭重开浏览器标签后数据仍在', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');
     await expectListHasRows(page, { name: '办公设备' });
     await page.reload();
@@ -357,14 +357,14 @@ test.describe('模型驱动数据工作台', () => {
     const reopened = await page.context().newPage();
     await reopened.addInitScript(name => window.sessionStorage.setItem('__aiao_e2e_db_name__', name), dbName as string);
     await page.close();
-    await reopened.goto('/entities/assets/AssetCategory');
+    await reopened.goto('/local/entities/assets/AssetCategory');
     const persisted = await expectActionIcon(reopened, 'view-action');
     await reopened.mouse.click(persisted.x, persisted.y);
     await expect(reopened.getByRole('group', { name: '分类名' }).getByRole('textbox')).toHaveValue('办公设备');
   });
 
   test('AC#8 失败态：未注册实体给出可读失败提示', async ({ page }) => {
-    await page.goto('/entities/assets/Unknown');
+    await page.goto('/local/entities/assets/Unknown');
     await expect(page.getByTestId('entity-load-failed')).toBeVisible();
     await expect(page.getByTestId('entity-load-failed')).toContainText('加载失败');
   });

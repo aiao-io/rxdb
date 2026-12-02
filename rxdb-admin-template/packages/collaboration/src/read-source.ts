@@ -36,7 +36,7 @@ const jwtErrors = ['PGRST301', 'PGRST302', 'PGRST303'];
 function readFailure(status: number, code: string | undefined): CollaborationError {
   return status === 401 || (code !== undefined && jwtErrors.includes(code)) ?
       new CollaborationError('unauthenticated', '会话已失效，请重新登录')
-    : new CollaborationError('unavailable', '读取空间数据失败，请稍后重试');
+    : new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试');
 }
 
 /** 浏览器的读取来源：经 supabase-js 访问 PostgREST，会话令牌由 supabase-js 自动带上，RLS 按当前用户裁决。 */

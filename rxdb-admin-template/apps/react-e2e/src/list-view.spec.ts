@@ -43,7 +43,7 @@ async function expectSnapshot(
 
 test('新增对话框拖到视口边缘后仍可取消', async ({ page }) => {
   await resetE2eState(page);
-  await page.goto('/entities/assets/AssetCategory');
+  await page.goto('/local/entities/assets/AssetCategory');
   await openCreateDialog(page);
 
   const dialog = page.getByRole('dialog');
@@ -76,7 +76,7 @@ test('新增对话框拖到视口边缘后仍可取消', async ({ page }) => {
 
 test('字段配置、排序和空值分组在真实表格中可操作，分组后仍可编辑', async ({ page }) => {
   await resetE2eState(page);
-  await page.goto('/entities/assets/AssetCategory');
+  await page.goto('/local/entities/assets/AssetCategory');
   await createCategory(page, 'beta');
   await createCategory(page, 'alpha');
 
@@ -141,7 +141,7 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
 
 test('字段开关和排序分组弹层在桌面及窄屏完整可见，支持 Escape 关闭', async ({ page }) => {
   await resetE2eState(page);
-  await page.goto('/entities/assets/AssetCategory');
+  await page.goto('/local/entities/assets/AssetCategory');
   await createCategory(page, '弹层定位');
   await page.getByTestId('admin-sidebar-toggle').click();
   await page.getByRole('button', { name: '字段配置', exact: true }).click();

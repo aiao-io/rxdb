@@ -50,7 +50,7 @@ export const ackTimeoutMs = 300;
 const busyMessages: Readonly<Record<SpaceOperation | 'push', string>> = {
   pull: '另一个标签页正在拉取',
   switch: '另一个标签页正在切换分支',
-  enter: '另一个标签页正在进入这个空间',
+  enter: '另一个标签页正在进入工作台',
   import: '另一个标签页正在从本机数据导入',
   push: '另一个标签页正在推送'
 };

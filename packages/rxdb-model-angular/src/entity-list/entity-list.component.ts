@@ -71,9 +71,17 @@ import {
   LucideUndo2 as Undo2,
   LucideX as X
 } from '@lucide/angular';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle
+} from '@ui-sdk/angular/alert-dialog';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';
 import { of } from 'rxjs';
 import type { EntityDetailDialogData } from '../entity-detail/entity-detail';
+import { entityDialogContainer } from '../entity-dialog/entity-dialog-container';
 import { EntityDialogComponent } from '../entity-dialog/entity-dialog.component';
 import { QueryTableComponent } from '../entity-table/query-table/query-table.component';
 import { useModelI18n } from '../i18n';
@@ -170,6 +178,11 @@ function parseInitialFilter(raw: string | undefined): FilterQuery | undefined {
   },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertDialog,
+    AlertDialogBackdrop,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogTitle,
     QueryTableComponent,
     ListViewSettingsComponent,
     QueryBuilderComponent,
@@ -191,7 +204,6 @@ export class EntityListComponent implements OnDestroy {
   #m2mDialogRef: DialogRef<unknown, void> | null = null;
   /** 待确认删除的行；非空即弹层打开。 */
   readonly #deleteConfirmRecord = signal<EntityTableRecord | null>(null);
-  #deleteConfirmRef: DialogRef<unknown, void> | null = null;
   #saveToastTimer: ReturnType<typeof setTimeout> | null = null;
   /** 未保存输入（`dirtyChange`）的判定：对话框里的详情与本地草稿各报一个子来源，这里只接线。 */
   readonly #dirty = createEntityDirtyTracker();
@@ -413,6 +425,8 @@ export class EntityListComponent implements OnDestroy {
   });
 
   // ── Route inputs ──────────────────────────────────────────────────────
+  protected readonly deleting = computed(() => this.#deleteConfirmRecord() !== null);
+
   readonly namespace = input.required<string>();
   readonly name = input.required<string>();
   /** 操作列最大宽度；初始宽度随按钮内容自动计算。 */
@@ -572,8 +586,6 @@ export class EntityListComponent implements OnDestroy {
   readonly isM2m = computed(() => this.relationKind() === RelationKind.MANY_TO_MANY);
 
   readonly m2mSelectTpl = viewChild<TemplateRef<void>>('m2mSelectTpl');
-  /** 删除确认弹层模板（误删成本高，撤销入口不显眼）。 */
-  readonly deleteConfirmTpl = viewChild<TemplateRef<void>>('deleteConfirmTpl');
   /** 最近一次删除被存储层拒绝的原因（如仍被其他记录引用）；重新删除或切换实体时清除，`null` 为无错误 */
   readonly deleteError = signal<string | null>(null);
   /** 保存成功 toast（2 秒自动消失）。 */
@@ -656,7 +668,6 @@ export class EntityListComponent implements OnDestroy {
       this.showFilterPopover.set(false);
       this.reorderError.set(null);
       this.deleteError.set(null);
-      this.#deleteConfirmRef?.close();
       this.#deleteConfirmRecord.set(null);
       this.#m2mDialogRef?.close();
       this.#m2mDialogRef = null;
@@ -763,7 +774,6 @@ export class EntityListComponent implements OnDestroy {
     const record = this.#deleteConfirmRecord();
     if (!record) return;
     // 弹层与确认状态在 await 前清空：二次点击被早退挡掉，恢复后也不会误关之后打开的新弹层
-    this.#deleteConfirmRef?.close();
     this.#deleteConfirmRecord.set(null);
     this.deleteError.set(null);
     const id = record['id'] as string;
@@ -786,7 +796,7 @@ export class EntityListComponent implements OnDestroy {
   }
 
   cancelDelete(): void {
-    this.#deleteConfirmRef?.close();
+    this.#deleteConfirmRecord.set(null);
   }
 
   async onRowDeleted(event: EntityTableRecord): Promise<void> {
@@ -849,6 +859,7 @@ export class EntityListComponent implements OnDestroy {
     if (!tpl) return;
 
     const ref = this.#dialog.open(tpl, {
+      ...entityDialogContainer,
       width: 'min(720px, calc(100vw - 1rem))',
       minWidth: 'min(400px, calc(100vw - 1rem))',
       height: '70vh',
@@ -948,19 +959,7 @@ export class EntityListComponent implements OnDestroy {
 
   /** 打开删除确认弹层。 */
   #openDeleteConfirm(record: EntityTableRecord): void {
-    if (this.#deleteConfirmRef) return;
-    const tpl = this.deleteConfirmTpl();
-    if (!tpl) return;
-    this.#deleteConfirmRecord.set(record);
-    const ref = this.#dialog.open(tpl, {
-      width: 'min(420px, calc(100vw - 1rem))',
-      panelClass: 'entity-delete-confirm-dialog'
-    });
-    this.#deleteConfirmRef = ref;
-    ref.closed.subscribe(() => {
-      this.#deleteConfirmRef = null;
-      this.#deleteConfirmRecord.set(null);
-    });
+    if (this.#deleteConfirmRecord() === null) this.#deleteConfirmRecord.set(record);
   }
 
   async #openViewDialog(record: EntityTableRecord): Promise<void> {
@@ -980,6 +979,7 @@ export class EntityListComponent implements OnDestroy {
     if (this.#destroyRef.destroyed) return;
 
     const dialogRef = this.#dialog.open(EntityDetailComponent, {
+      ...entityDialogContainer,
       width: 'min(720px, calc(100vw - 1rem))',
       minWidth: 'min(400px, calc(100vw - 1rem))',
       height: '80vh',

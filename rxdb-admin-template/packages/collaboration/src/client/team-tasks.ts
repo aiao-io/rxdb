@@ -182,7 +182,7 @@ export class TeamTasks {
     demand(
       this.userId === context.userId && this.unlocked.has(contextKey(context)) && epoch === this.generation,
       'locked',
-      '空间里的修改已锁定，请重新验证身份与权限'
+      '工作台里的修改已锁定，请重新验证身份与权限'
     );
   }
   /**
@@ -266,7 +266,7 @@ export class TeamTasks {
       demand(
         verified || entry.nameSource === 'unnamed' || this.unlocked.has(contextKey(entry.context)),
         'locked',
-        '空间里的修改已锁定，请重新验证身份与权限'
+        '工作台里的修改已锁定，请重新验证身份与权限'
       );
       return this.enter(database, entry, verified);
     });
@@ -860,7 +860,7 @@ export class TeamTasks {
     demand(
       database && sameScope(database.scope, scopeOf(context)),
       'locked',
-      '空间里的修改已锁定，请重新验证身份与权限'
+      '工作台里的修改已锁定，请重新验证身份与权限'
     );
     return database;
   }

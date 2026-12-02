@@ -144,9 +144,8 @@ describe('ValueInput（真实组件）', () => {
 
   it('枚举单选经 popover 选择 emit 选中值；多选从 select 读 selectedOptions', () => {
     const singleHost = renderInput({ fieldType: 'string', enumOptions: ['draft', 'published'] });
-    const popover = singleHost.container.querySelector('[popover]') as HTMLElement;
-    popover.hidePopover = vi.fn();
-    const optionBtn = [...singleHost.container.querySelectorAll('li[role="none"] button[role="option"]')].find(
+    fireEvent.click(singleHost.container.querySelector('[data-rxdb-query-picker]')!);
+    const optionBtn = [...document.querySelectorAll('[role="option"]')].find(
       b => b.textContent?.trim() === 'published'
     )!;
     fireEvent.click(optionBtn);

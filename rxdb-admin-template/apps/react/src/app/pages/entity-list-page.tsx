@@ -3,12 +3,11 @@ import type { RelationFieldActionContext } from '@aiao/rxdb-model';
 import { EntityList } from '@aiao/rxdb-model-react';
 import { useRxDB } from '@aiao/rxdb-react';
 import {
-  parseSpacePath,
+  isLocalDataPath,
   recordFilterParam,
   recordListOf,
   reportSpaceUnsaved,
   roleLabel,
-  sameSpace,
   shellLocation,
   showAllSearch
 } from '@rxdb-admin-template/collaboration/auth';
@@ -25,7 +24,7 @@ const renderAssetCategoryAction = ({ field, select }: RelationFieldActionContext
  * 未注册或不可见的实体给出失败态（US-526 AC 的「失败态」落点）。
  *
  * @remarks
- * 空间子树里（ADMIN-US-238）同一个页面读写空间库：列表按实体重建；`EntityList` 的未保存状态报给协作界面
+ * 工作台路由里（ADMIN-US-238）同一个页面读写工作台库：列表按实体重建；`EntityList` 的未保存状态报给协作界面
  * （拦下推送、切换与离开空间，离开页面前提示），根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
  * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
  * 清单已失效（刷新过）时列出全部并提示。
@@ -37,7 +36,8 @@ export default function EntityListPage() {
   const navigate = useNavigate();
   const { namespace = '', name = '' } = useParams();
   const found = findWorkbenchEntity(rxdb.config.entities, namespace, name);
-  const inSpace = parseSpacePath(location.pathname);
+  // 工作台路由里（不在本机数据子树里）：未保存状态报给协作界面，只读说明按工作台的授权快照
+  const inSpace = !isLocalDataPath(location.pathname);
   const here = useSyncExternalStore(shellLocation.subscribe.bind(shellLocation), () => shellLocation.value);
   const [dirty, setDirty] = useState(false);
   const initialFilter = new URLSearchParams(location.search).get(recordFilterParam) ?? undefined;
@@ -59,7 +59,7 @@ export default function EntityListPage() {
     );
   }
 
-  const space = inSpace && here.kind === 'space' && sameSpace(here, inSpace.space) ? here : null;
+  const space = inSpace && here.kind === 'space' ? here : null;
   // 授权已知（有角色）且没有编辑权：常驻只读说明；授权未知时由 EntityList 的「还没取到授权」提示条负责
   const readonly = space?.role && !space.permissions.includes('edit') ? space.role : null;
   return (

@@ -6,7 +6,7 @@
 
 产品根目录见 [rxdb-admin-template](../../README.md)。同功能版本：[Angular](../angular/README.md)（端口 4207）与 [Vue](../vue/README.md)（端口 4208）。三端共用浏览器验收场景，默认数据库与偏好存储分别隔离。
 
-`/dashboard` 展示资产样例与 planning 夹具的统计、最近 5 个操作单元和快捷入口。最近活动按事务合并，读取当前分支里这些实体的日志，刷新后保留；操作、实体名称和日期随中英文切换。首页继续保留连接前恢复备份的入口。统计入口见 [dashboard-model.ts](src/app/pages/dashboard-model.ts)，活动查询见 [dashboard-activity-source.ts](src/app/pages/dashboard-activity-source.ts)；接入新业务时在统计卡清单里补卡片，见[产品 README](../../README.md#接入一组新业务)。
+本机数据（未同步）在 `/local/…` 子树（ADMIN-US-237：工作台占用站点根下的业务路由，本机数据的入口在账号菜单，页面顶部常驻横幅）。`/local/dashboard` 展示资产样例与 planning 夹具的统计、最近 5 个操作单元和快捷入口。最近活动按事务合并，读取当前分支里这些实体的日志，刷新后保留；操作、实体名称和日期随中英文切换。本机数据的开始页 `/local` 继续保留连接前恢复备份的入口。统计入口见 [dashboard-model.ts](src/app/pages/dashboard-model.ts)，活动查询见 [dashboard-activity-source.ts](src/app/pages/dashboard-activity-source.ts)；接入新业务时在统计卡清单里补卡片，见[产品 README](../../README.md#接入一组新业务)。
 
 三端优化进度与剩余事项见 [实施清单](../../requirements/plans/nexus-template-optimization-tasks.md)，已执行结果见 [Dashboard 验收记录](../../requirements/plans/nexus-dashboard-verification.md)。
 
@@ -34,33 +34,33 @@ Dashboard 的页面、懒加载路由、菜单、页签、面包屑、命令面�
 
 ## 定制入口
 
-| 要改什么                                               | 入口                                                                                                        | 约束                                                                                                                                      |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 页面标题、描述、品牌、数据库名、偏好前缀、可见命名空间 | [app.config.json](app.config.json)                                                                          | 现有应用的数据库名和存储前缀承载用户数据，变更须另定迁移方案                                                                              |
-| 样例实体与注册列表                                     | [workbench-entities.ts](src/app/entities/workbench-entities.ts) 的 `ENTITIES`                               | 资产样例在 `asset-entities.ts`、planning 夹具在 `planning-entities.ts`；新业务按产品 README「接入一组新业务」                             |
-| 可见实体与实体查找                                     | [entity-registry.ts](src/app/entities/entity-registry.ts) 的 `visibleEntityEntries` / `findWorkbenchEntity` | 同一份元数据驱动导航与实体页                                                                                                              |
-| 自定义页面与路由                                       | [router.tsx](src/app/router.tsx) 的 `routes`                                                                | 页面置于 `src/app/pages/`，沿用懒加载入口                                                                                                 |
-| 菜单及样例图标                                         | [workbench-menu.tsx](src/app/shell/workbench-menu.tsx) 的 `buildWorkbenchMenu`                              | 实体列表仍从注册表派生                                                                                                                    |
-| 偏好扩展、主题与旧键迁移                               | [workbench-shell.ts](src/app/shell/workbench-shell.ts) 的 `workbenchShell` / `readLegacyPreferences`        | 主题列表与 [styles.css](src/styles.css) 中 daisyUI 主题保持一致                                                                           |
-| 本地数据库与插件                                       | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                                                                 | 当前使用 sqlite-wasm 主线程 + IndexedDB，搜索和备份依赖此组合                                                                             |
-| 本机匿名身份                                           | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts) 的 `ANONYMOUS_LOCAL_USER_ID`                                    | 审计字段的取值，保持 `'userId'`；库按账号分开（ADMIN-US-222）；团队空间的云端身份来自 `/collaboration` 的真实会话，接入真实身份时不得复用 |
+| 要改什么                                               | 入口                                                                                                        | 约束                                                                                                                                            |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 页面标题、描述、品牌、数据库名、偏好前缀、可见命名空间 | [app.config.json](app.config.json)                                                                          | 现有应用的数据库名和存储前缀承载用户数据，变更须另定迁移方案                                                                                    |
+| 样例实体与注册列表                                     | [workbench-entities.ts](src/app/entities/workbench-entities.ts) 的 `ENTITIES`                               | 资产样例在 `asset-entities.ts`、planning 夹具在 `planning-entities.ts`；新业务按产品 README「接入一组新业务」                                   |
+| 可见实体与实体查找                                     | [entity-registry.ts](src/app/entities/entity-registry.ts) 的 `visibleEntityEntries` / `findWorkbenchEntity` | 同一份元数据驱动导航与实体页                                                                                                                    |
+| 自定义页面与路由                                       | [router.tsx](src/app/router.tsx) 的 `routes`                                                                | 页面置于 `src/app/pages/`，沿用懒加载入口                                                                                                       |
+| 菜单及样例图标                                         | [workbench-menu.tsx](src/app/shell/workbench-menu.tsx) 的 `buildWorkbenchMenu`                              | 实体列表仍从注册表派生                                                                                                                          |
+| 偏好扩展、主题与旧键迁移                               | [workbench-shell.ts](src/app/shell/workbench-shell.ts) 的 `workbenchShell` / `readLegacyPreferences`        | 主题列表与 [styles.css](src/styles.css) 中 daisyUI 主题保持一致                                                                                 |
+| 本地数据库与插件                                       | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts)                                                                 | 当前使用 sqlite-wasm 主线程 + IndexedDB，搜索和备份依赖此组合                                                                                   |
+| 本机匿名身份                                           | [setup_rxdb.ts](src/app/rxdb/setup_rxdb.ts) 的 `ANONYMOUS_LOCAL_USER_ID`                                    | 审计字段的取值，保持 `'userId'`；库按账号分开（ADMIN-US-222）；工作台的云端身份来自全局登录会话（站点根下的工作台路由），接入真实身份时不得复用 |
 
 接入新业务的完整路径见[产品 README](../../README.md#接入一组新业务)，验收见 [ADMIN-US-101](../../requirements/stories/domain/ADMIN-US-101-replace-sample-domain.md)；Dashboard 页面扩展验收见 [ADMIN-US-102](../../requirements/stories/domain/ADMIN-US-102-custom-pages-navigation.md)。只改 `ENTITIES` 不够：可见命名空间、中英文显示名、图标与 Dashboard 统计卡都要跟着补。
 
 ## 国际化
 
-应用通过一个 `@aiao/rxdb-i18n` 运行时与 `@aiao/rxdb-i18n-react` provider 共享中英文状态。目录包含 `rxdb-admin` 外壳、`rxdb-model` 模型组件及应用的 `workbench` 命名空间；自有目录集中在 `src/app/i18n/`。顶栏语言按钮更新外壳 `app.locale`，既有偏好存储负责刷新恢复与同源跨 Tab 通知。
+应用通过一个 `@aiao/rxdb-i18n` 运行时与 `@aiao/rxdb-i18n-react` provider 共享中英文状态。目录包含 `rxdb-admin` 外壳、`rxdb-model` 模型组件及应用的 `workbench` 命名空间；自有目录集中在 `src/app/i18n/`。偏好里的语言设置（语言按钮默认不在顶栏，可在偏好里打开，D-26）更新外壳 `app.locale`，既有偏好存储负责刷新恢复与同源跨 Tab 通知。
 
 标题、描述、品牌、导航、已打开页签、搜索、备份恢复、无障碍文案和实体显示名随语言更新。模型组件默认中文目录来自 `modelMessages`，英文显式注册 `modelEnMessages`；扩展实体时，应一并补齐实体、属性及关系的中英文显示名。用户输入与已存记录保持原值，包括资产默认状态「在用」。
 
 应用标识的英文版本配置在 `app.config.json` 的 `locales.en`。实体显示目录位于 `domain-messages.ts`，使用 `rxdb-model` 命名空间：实体名为 `entity.<namespace>.<entity>.displayName`，字段为 `entity.<namespace>.<entity>.property.<field>`，关系为 `entity.<namespace>.<entity>.relation.<relation>`。这些 key 只控制显示，原始 schema 仍声明默认显示名。
 
-这里使用静态目录运行时，语言偏好不写入业务数据库，也不调用持久化 i18n 的 `init()`。因此在首页或「从备份恢复」页切换语言、刷新、跨 Tab 更新，均不会提前初始化空工作台，备份恢复仍遵守先恢复再连接的约束。远端目录与业务内容多语言翻译不属于当前接入范围。
+这里使用静态目录运行时，语言偏好不写入业务数据库，也不调用持久化 i18n 的 `init()`。因此在本机数据开始页或「从备份恢复」页切换语言、刷新、跨 Tab 更新，均不会提前初始化空工作台，备份恢复仍遵守先恢复再连接的约束。远端目录与业务内容多语言翻译不属于当前接入范围。
 
 验收范围见 [ADMIN-US-003](../../requirements/stories/platform/ADMIN-US-003-client-i18n.md)，真实浏览器用例见 [i18n.spec.ts](../react-e2e/src/i18n.spec.ts)。
 
 ## 能力边界
 
-这是单人、本地优先的 Web 应用。本机工作台每个登录账号一个本机库（ADMIN-US-222），审计字段的 `userId` 仍是 `ANONYMOUS_LOCAL_USER_ID`，不代表真实账号，团队空间页使用 [ADMIN-US-201](../../requirements/stories/collaboration/ADMIN-US-201-supabase-email-otp-session.md) 的真实会话身份；锁屏属于本机交互；账号认证、服务端授权、多用户隔离和跨设备协作需要独立设计与验收。公共包继续遵守 Angular / React / Vue API 对称要求，本需求目录以 React 为孵化源，Angular / React / Vue 三端使用共享浏览器契约分别验收。
+这是单人、本地优先的 Web 应用。本机工作台每个登录账号一个本机库（ADMIN-US-222），审计字段的 `userId` 仍是 `ANONYMOUS_LOCAL_USER_ID`，不代表真实账号，工作台使用 [ADMIN-US-201](../../requirements/stories/collaboration/ADMIN-US-201-supabase-email-otp-session.md) 的真实会话身份；锁屏属于本机交互；账号认证、服务端授权、多用户隔离和跨设备协作需要独立设计与验收。公共包继续遵守 Angular / React / Vue API 对称要求，本需求目录以 React 为孵化源，Angular / React / Vue 三端使用共享浏览器契约分别验收。
 
 平台后台能力由根 [epic-010](../../../requirements/epics/epic-010-model-driven-admin-framework.md) 管理；应用产品范围、定制体验与验收在本应用独立管理。

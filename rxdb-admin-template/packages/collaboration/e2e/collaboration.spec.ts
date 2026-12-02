@@ -18,7 +18,7 @@ import {
   anotherDevice,
   api,
   branchChip,
-  branchMenuNames,
+  chooseLocale,
   commitOf,
   createPr,
   createRecord,
@@ -26,6 +26,7 @@ import {
   deleteRecord,
   editor,
   editRecord,
+  enterWorkbench,
   entityTab,
   exchangeCommit,
   expectList,
@@ -52,7 +53,6 @@ import {
   rowOf,
   rpc,
   scope,
-  selectTeam,
   state,
   syncGroup,
   unsavedInput,
@@ -62,7 +62,7 @@ import {
 test('真实身份、分支保存、推送、非作者审批与原子合并', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await createTask(page, '采购电脑');
   await expect(editor(page)).toBeVisible();
   await expectUnpushed(page, 0);
@@ -81,7 +81,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
   await expectList(page, '资产分类', 'name', ['电脑']);
   await page.reload();
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await openBranch(page, '采购电脑');
   await expectUnpushed(page, 3);
   expect(await recordValue(page, '资产', ['name', '工作站'], '购入价')).toBe('120');
@@ -106,7 +106,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   const reviewContext = await browser.newContext({ baseURL });
   const reviewPage = await reviewContext.newPage();
   await login(reviewPage, fixture.reviewer);
-  await reviewPage.getByText('接受空间邀请', { exact: true }).click();
+  await reviewPage.getByText('接受工作台邀请', { exact: true }).click();
   await reviewPage.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture));
   await reviewPage.getByRole('button', { name: '接受邀请', exact: true }).click();
   await openPr(reviewPage, '采购电脑 · 待审核');
@@ -131,7 +131,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await expect(reviewPage.getByRole('button', { name: '合并到主干', exact: true })).toHaveCount(0);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await openPr(page, '采购电脑 · 待审核');
   await page.getByRole('tab', { name: '讨论', exact: true }).click();
   await fillSettled(page.getByLabel('新评论', { exact: true }), '请核对整单采购');
@@ -308,7 +308,7 @@ test('对话框里没保存的输入：单独标出、推送被拦下、离开�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await createTask(page, '未保存输入');
   await expect(editor(page)).toBeVisible();
   await expect(unsavedInput(page)).toHaveCount(0);
@@ -348,7 +348,7 @@ test('对话框里没保存的输入：单独标出、推送被拦下、离开�
 test('离线冷启动只恢复有效授权的空间；过期和退出会锁定保留的修改', async ({ page, request }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await createTask(page, '离线保留');
   await createRecord(page, '资产分类', { 分类名: '离线机密草稿' });
   await expectUnpushed(page);
@@ -395,7 +395,7 @@ test('离线冷启动只恢复有效授权的空间；过期和退出会锁定�
     };
   }, fixture.admin.id);
   expect(kept).toEqual({ team: true, tasks: [['离线保留', true]] });
-  await page.goto('/collaboration');
+  await page.goto('/');
   await expect(page).toHaveURL(/\/login\?redirect=/);
   await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible();
   await expect(page.getByText('离线机密草稿', { exact: true })).toHaveCount(0);
@@ -405,15 +405,16 @@ test('离线冷启动只恢复有效授权的空间；过期和退出会锁定�
 test('错误账号不能消费邀请；验证码不可重复登录', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await page.getByText('接受空间邀请', { exact: true }).click();
+  await enterWorkbench(page);
+  // 已是成员的账号在界面上没有接受邀请的表单（只在「还不是成员」页，ADMIN-US-237）：绕过界面直接用别人的邀请，服务端拒绝
   const link = invitationLink(baseURL, fixture);
-  await page.getByLabel('邀请链接', { exact: true }).fill(link);
-  await page.getByRole('button', { name: '接受邀请', exact: true }).click();
-  await expect(page.getByText('邀请无效或登录邮箱不匹配，请切换账号', { exact: true })).toBeVisible();
+  const misused = await api(page, fixture, { type: 'accept_invite', id: fixture.invitation, tokenHash: fixture.token });
+  expect(misused.status).not.toBe(200);
+  expect(JSON.stringify(misused.body)).toContain('邀请无效或登录邮箱不匹配');
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
-  await other.getByText('接受空间邀请', { exact: true }).click();
+  await other.getByText('接受工作台邀请', { exact: true }).click();
   await other.getByLabel('邀请链接', { exact: true }).fill(link);
   await other.getByRole('button', { name: '接受邀请', exact: true }).click();
   await expect(other.getByText('邀请已接受', { exact: true })).toBeVisible();
@@ -432,13 +433,13 @@ test('错误账号不能消费邀请；验证码不可重复登录', async ({ pa
 test('本机数据只在预览确认后复制到新分支，原库与主干均保持原样', async ({ page, request }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   // 全站都要登录：先登录，再在本机工作台录入（本机库按账号分开，这里是管理员自己的库，ADMIN-US-222）
-  await login(page, fixture.admin, '/entities/assets/AssetCategory');
+  await login(page, fixture.admin, '/local/entities/assets/AssetCategory');
   await page.getByRole('button', { name: '+ 新增', exact: true }).click();
   await page.getByRole('group', { name: '分类名' }).getByRole('textbox').fill('匿名保留分类');
   await page.getByRole('button', { name: '保存', exact: true }).click();
   await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
-  await page.goto('/collaboration');
-  await selectTeam(page, fixture.name);
+  await page.goto('/');
+  await enterWorkbench(page);
   await expect(branchChip(page)).not.toContainText('分支：从本机数据导入');
   await page.getByRole('button', { name: '从本机数据导入…', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('1 条本机记录');
@@ -447,7 +448,7 @@ test('本机数据只在预览确认后复制到新分支，原库与主干均�
   // 匿名记录作为普通编辑写进新任务的工作树：已保存、未提交，也没有上传
   await expectList(page, '资产分类', 'name', ['匿名保留分类']);
   await expectUnpushed(page, 1);
-  await page.goto('/entities/assets/AssetCategory');
+  await page.goto('/local/entities/assets/AssetCategory');
   await expect
     .poll(() =>
       page
@@ -465,16 +466,15 @@ test('本机数据只在预览确认后复制到新分支，原库与主干均�
 test('语言切换保留未保存输入，产品文案与用户数据分离', async ({ page, request }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await createTask(page, '语言草稿');
   // 用户数据恰好与产品文案同名：语言切换只翻译产品文案，记录原样显示
   await createRecord(page, '资产分类', { 分类名: '同步' });
-  // 协作面板里还没提交的输入在语言切换重绘之后保留（成员与权限分区的邀请表单）
-  await openView(page, '成员与权限');
+  // 协作面板里还没提交的输入在语言切换重绘之后保留（「邀请成员」页的邀请表单）
+  await openView(page, '邀请成员');
   await fillSettled(page.getByLabel('邀请邮箱', { exact: true }), 'keep@example.test');
-  await page.getByTestId('admin-widget-language').click();
-  await page.getByRole('menuitemradio', { name: 'English', exact: true }).click();
-  await expect(page.locator('.collaboration').getByRole('heading', { name: 'Team spaces', exact: true })).toBeVisible();
+  await chooseLocale(page, 'en');
+  await expect(page.locator('.collaboration').getByRole('heading', { name: 'Workbench', exact: true })).toBeVisible();
   await expect(page.getByLabel('Invitation email', { exact: true })).toHaveValue('keep@example.test');
   await expect(page.getByTestId('branch-chip-unpushed')).toHaveText(' · Unpushed 1');
   // 编辑界面的实体与字段标签来自实体元数据，随应用语言切换
@@ -485,8 +485,7 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await page.getByLabel('Change request title', { exact: true }).fill('同步');
   await page.getByRole('button', { name: 'Create change request', exact: true }).click();
   await expect(page.getByRole('heading', { name: '同步', exact: true })).toBeVisible();
-  await page.getByTestId('admin-widget-language').click();
-  await page.getByRole('menuitemradio', { name: /简体中文/ }).click();
+  await chooseLocale(page, 'zh-Hans');
   await openView(page, '分支');
   await expect(syncGroup(page).getByTestId('sync-push')).toContainText('推送');
   await expectList(page, '资产分类', 'name', ['同步']);
@@ -495,14 +494,14 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
 test('跨设备分叉另存为新分支后原分支跟上云端，两边的版本均保留', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await createTask(page, '双设备任务');
   await createRecord(page, '资产分类', { 分类名: '共同起点' });
   await pushBranch(page);
   const otherContext = await anotherDevice(browser, page, baseURL);
   const other = await otherContext.newPage();
-  await other.goto('/collaboration');
-  await selectTeam(other, fixture.name);
+  await other.goto('/');
+  await enterWorkbench(other);
   await openBranch(other, '双设备任务');
   await expect(branchChip(other)).toContainText('分支：双设备任务', firstOpenOnNewDevice);
   await editRecord(other, '资产分类', ['name', '共同起点'], { 分类名: ['共同起点', '设备乙版本'] });
@@ -542,8 +541,8 @@ test('跨设备分叉另存为新分支后原分支跟上云端，两边的版�
 test('两阶段审批、在线成员和越权合并拒绝', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
-  await openView(page, '成员与权限');
+  await enterWorkbench(page);
+  await openView(page, '主干保护');
   await page.getByRole('button', { name: '添加审批阶段', exact: true }).click();
   await page.getByLabel('阶段名称', { exact: true }).nth(1).fill('财务复核');
   await page.getByLabel('等待前面所有阶段', { exact: true }).nth(1).check();
@@ -561,7 +560,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
-  await other.getByText('接受空间邀请', { exact: true }).click();
+  await other.getByText('接受工作台邀请', { exact: true }).click();
   await other.getByLabel('邀请链接', { exact: true }).fill(invitationLink(baseURL, fixture));
   await other.getByRole('button', { name: '接受邀请', exact: true }).click();
   await openPr(other, '分级采购 · 待审核');
@@ -592,67 +591,81 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await context.close();
 });
 
-test('两个空间之间切换保留本机分支并隔离查询、通知与在线成员', async ({ page, request, browser, baseURL }) => {
+test('工作台与本机数据之间往返：本机数据看不到工作台的修改、没有同步组与 ↑N；回到工作台未推送的修改都在；另一个标签页始终停在工作台；离开工作台后在线成员不显示过期位置；跨团队读取经 RLS 返回空（ADMIN-US-237 AC#3）', async ({
+  page,
+  request,
+  browser,
+  baseURL
+}) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
-  await createTask(page, '甲团队草稿');
-  await createRecord(page, '资产分类', { 分类名: '仅甲团队可见' });
-  await expectUnpushed(page);
-  await selectTeam(page, fixture.secondary.name);
-  expect(await branchMenuNames(page)).not.toContain('甲团队草稿');
-  // 进入乙即停在乙的「主干」位置（ADMIN-US-249），看不到甲的分支
-  await expect(page.getByTestId('branch-chip')).toHaveAttribute('data-branch-state', 'trunk');
-  await createTask(page, '乙团队任务');
-  // 乙团队是另一个团队库：甲团队的草稿不在这里
-  await expectList(page, '资产分类', 'name', []);
-  await createRecord(page, '资产分类', { 分类名: '仅乙团队可见' });
-  await expectUnpushed(page);
-  await pushBranch(page);
-  await selectTeam(page, fixture.name);
-  await openBranch(page, '甲团队草稿');
-  await expectList(page, '资产分类', 'name', ['仅甲团队可见']);
-  await expectUnpushed(page);
+  await enterWorkbench(page);
+  await createTask(page, '往返草稿');
+  await createRecord(page, '资产分类', { 分类名: '工作台里的甲' });
+  await createRecord(page, '资产分类', { 分类名: '工作台里的乙' });
+  await expectUnpushed(page, 2);
+  const workbenchAddress = page.url();
+  const other = await page.context().newPage();
+  await other.goto(workbenchAddress);
+  await enterWorkbench(other);
+  // 经账号菜单进入本机数据：地址、侧栏与数据都是本机数据的，页面上没有同步组与 ↑N
+  await accountMenu(page).click();
+  await page.getByTestId('account-local-data').click();
+  await expect(page).toHaveURL(/\/local$/);
+  await expect(page.getByTestId('local-data-banner')).toBeVisible();
+  await page.goto('/local/entities/assets/AssetCategory');
+  await expect(page.getByRole('button', { name: '+ 新增', exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('workbench-sync-group')).toHaveCount(0);
+  await expect(page.getByTestId('branch-chip')).toHaveCount(0);
+  await expect
+    .poll(() => listRecords(page, ['name']).then(records => (records ?? []).map(record => record['name'])))
+    .toEqual([]);
+  // 回到工作台：两条未推送的修改都在，分支仍是原来那条
+  await page.getByTestId('local-data-back').click();
+  await enterWorkbench(page);
+  await expect(branchChip(page)).toContainText('分支：往返草稿');
+  await expectUnpushed(page, 2);
+  await expectList(page, '资产分类', 'name', ['工作台里的甲', '工作台里的乙']);
+  // 另一个标签页始终停在工作台
+  await expect(other).toHaveURL(workbenchAddress);
+  await expect(syncGroup(other)).toBeVisible();
+  await other.close();
+  // 跨团队、跨应用读取经 RLS 返回空（不是错误）：受邀者只是本工作台的成员，隔离团队的数据一条也读不到
   const context = await browser.newContext({ baseURL });
-  const other = await context.newPage();
-  await login(other, fixture.reviewer);
-  await expect(other.getByRole('button', { name: fixture.name, exact: true })).toHaveCount(0);
-  await accept(other, fixture, baseURL);
-  await expect(other.getByRole('button', { name: fixture.secondary.name, exact: true })).toHaveCount(0);
-  // 跨团队、跨应用读取经 RLS 返回空（不是错误），乙团队的数据一条也读不到
+  const reviewer = await context.newPage();
+  await login(reviewer, fixture.reviewer);
+  await accept(reviewer, fixture, baseURL);
+  await enterWorkbench(reviewer);
+  // 在线状态经 Realtime Presence：受邀者进入工作台即上报；离开工作台（去本机数据）后不再显示过期位置（ADMIN-US-215 AC#2）
+  await expect(presence(page)).toContainText(fixture.reviewer.email, { timeout: 20_000 });
+  await reviewer.goto('/local');
+  await expect(reviewer.getByTestId('local-data-banner')).toBeVisible();
+  await expect(presence(page)).not.toContainText(fixture.reviewer.email, { timeout: 20_000 });
   for (const view of ['admin_workspaces', 'admin_tasks', 'admin_prs', 'admin_audit', 'shared_records']) {
-    const denied = await rest(other, fixture, `${view}?${scope(fixture.secondary)}&select=*`);
+    const denied = await rest(reviewer, fixture, `${view}?${scope(fixture.secondary)}&select=*`);
     expect(denied, view).toEqual({ status: 200, body: [] });
   }
   const commits = await rest(
-    other,
+    reviewer,
     fixture,
     `rpc/admin_commit_history?p_team_id=${fixture.secondary.teamId}&p_app_id=assets&p_from=x&p_until=y&p_limit=10`
   );
   expect(commits).toEqual({ status: 200, body: null });
   expect(
-    await rest(other, fixture, `admin_workspaces?${scope({ teamId: fixture.teamId, appId: 'other-app' })}&select=*`)
+    await rest(reviewer, fixture, `admin_workspaces?${scope({ teamId: fixture.teamId, appId: 'other-app' })}&select=*`)
   ).toEqual({ status: 200, body: [] });
-  // 在线状态经 Realtime Presence：受邀者的页面进入团队即上报，不调用命令接口（presence 命令已不存在）
+  // 在线状态经 Realtime Presence：命令接口里没有 presence 命令
   expect(
-    (await api(other, fixture, { type: 'presence', sessionId: 'scoped', prId: null, recordId: null, leave: false }))
+    (await api(reviewer, fixture, { type: 'presence', sessionId: 'scoped', prId: null, recordId: null, leave: false }))
       .status
   ).toBe(409);
-  await expect(presence(page)).toContainText(fixture.reviewer.email);
-  await selectTeam(page, fixture.secondary.name);
-  await expect(presence(page)).not.toContainText(fixture.reviewer.email);
-  await openBranch(page, '乙团队任务');
-  await expectList(page, '资产分类', 'name', ['仅乙团队可见']);
-  // 分支只在本机建、第一次推送才登记（ADMIN-US-249）：甲团队的草稿没推送过，云端没有它
-  expect((await state(page, fixture)).tasks.map(task => task.name)).toEqual([]);
-  expect((await state(page, fixture, fixture.secondary)).tasks.map(task => task.name)).toEqual(['乙团队任务']);
   await context.close();
 });
 
 test('六项权限独立生效，指定审核人与并行人数门槛不能绕过', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   // 新工作区还没有合并：共享头就是根
   const { root } = await state(page, fixture);
   /** 以 `current`（共享头 `head` 时的记录）为起点，提交一份把分类改名为 `id` 的字段级变更（平台交换记录）。 */
@@ -771,7 +784,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     },
     comment: { label: '发送回复', where: () => other.getByRole('tab', { name: '讨论', exact: true }).click() },
     review: { label: '批准当前合并预览', where: async () => undefined },
-    manage: { label: '创建邀请链接', where: () => openView(other, '成员与权限') }
+    manage: { label: '创建邀请链接', where: () => openView(other, '邀请成员') }
   };
   for (const [permission, { label, where }] of Object.entries(buttons)) {
     await grants(['read', permission]);
@@ -921,7 +934,7 @@ test('Broadcast 驱动刷新：他人的变更请求、成员、讨论与通知�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await openView(page, '变更请求');
   await expect(page.locator('.collaboration').getByRole('heading', { name: '变更请求', exact: true })).toBeVisible();
   // 页面打开之后才经命令入口建出的 PR：失效通知（prs 类别）到达即重读团队页
@@ -964,7 +977,7 @@ test('Presence 显示在线成员与查看位置，离开后消失，不写数�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await preparePr(page, fixture, 'seen');
   const before = (await state(page, fixture)).audit.length;
   const context = await browser.newContext({ baseURL });
@@ -989,7 +1002,7 @@ test('撤权：被撤成员立即从在线列表消失并锁定，令牌刷新�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
   await login(other, fixture.reviewer);
@@ -1066,7 +1079,7 @@ test('Realtime 断开期间页面照常可用，恢复后按修订号补齐变�
     sockets.push(ws);
   });
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await preparePr(page, fixture, 'gap');
   await openPr(page, 'gap · 待审核');
   await page.getByRole('tab', { name: '讨论', exact: true }).click();
@@ -1120,7 +1133,7 @@ test('跨设备续作：第二台设备取回同一分支，版本 ID、父链�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await createTask(page, '续作任务');
   await createRecord(page, '资产分类', { 分类名: '设备甲录入' });
   await pushBranch(page);
@@ -1134,8 +1147,8 @@ test('跨设备续作：第二台设备取回同一分支，版本 ID、父链�
 
   const otherContext = await anotherDevice(browser, page, baseURL);
   const other = await otherContext.newPage();
-  await other.goto('/collaboration');
-  await selectTeam(other, fixture.name);
+  await other.goto('/');
+  await enterWorkbench(other);
   await openBranch(other, '续作任务');
   await expect(branchChip(other)).toContainText('分支：续作任务', firstOpenOnNewDevice);
   // 导入的就是服务端那个提交：工作树干净、没有待推送的修改，没有记成拉取者的新提交；提交 ID、父链与作者经下发接口核对，
@@ -1176,7 +1189,7 @@ test('放弃修改：列表与表单立即回到分支上次存成的版本，�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await createTask(page, '放弃修改');
   await createRecord(page, '资产分类', { 分类名: '已提交的分类' });
   await pushBranch(page);
@@ -1192,7 +1205,7 @@ test('放弃修改：列表与表单立即回到分支上次存成的版本，�
   expect(await recordValue(page, '资产分类', ['name', '已提交的分类'], '分类名')).toBe('已提交的分类');
   await expectUnpushed(page, 0);
   await page.reload();
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await openBranch(page, '放弃修改');
   await expectList(page, '资产分类', 'name', ['已提交的分类']);
   await expectUnpushed(page, 0);
@@ -1206,7 +1219,7 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   // 先免审批合出两个共享版本，再恢复成第一个版本的数据并走审批
   await act(page, fixture, { type: 'policy', stages: [], expectedVersion: 1 });
   /** 在当前任务上同步、建 PR、请求审核、生成候选并合并（免审批）。 */
@@ -1322,7 +1335,7 @@ test('空间库经标准适配器读授权快照：编辑者照常写入、连�
 }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   const context = await browser.newContext({ baseURL });
   const member = await context.newPage();
   const traffic = rxdbTraffic(member, fixture);
@@ -1389,7 +1402,7 @@ test('授权快照还没取到时写入口全关、联网取到即放开；断�
   await cdp.send('Network.setBlockedURLs', {
     urls: [new URL('/rest/v1/rpc/rxdb_caller_grants', fixture.supabaseUrl).href]
   });
-  await selectTeam(page, fixture.name);
+  await enterWorkbench(page);
   await expect(editor(page)).toBeVisible();
   await expect(writeBlocked(page)).toHaveText('还没取到授权：暂时不能新增、编辑或删除');
   await expect(addButton(page)).toHaveCount(0);

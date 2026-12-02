@@ -4,8 +4,19 @@ import { avatar, button, dropdown, element, iconTile, type Perform } from './ele
 import { personName } from './format.js';
 import { tx } from './translate.js';
 
-/** 进入空间之后的分区，对应空间路由清单里的段（ADMIN-US-237）。 */
-export type CollaborationView = 'workspace' | 'prs' | 'history' | 'notifications' | 'members';
+/** 进入工作台之后的分区，对应工作台路由清单里的段（ADMIN-US-237）。 */
+export type CollaborationView =
+  | 'workspace'
+  | 'prs'
+  | 'history'
+  | 'notifications'
+  | 'members'
+  | 'invite'
+  | 'invitations'
+  | 'protection';
+
+/** 「设置」组的四页（ADMIN-US-237）：只对持有 manage 的成员显示，没有时回到第一个页面。 */
+export const settingsViews: readonly CollaborationView[] = ['members', 'invite', 'invitations', 'protection'];
 
 /** 页头用到的动作，由挂载方提供。 */
 export interface HeaderActions {
@@ -20,7 +31,7 @@ export interface HeaderActions {
 export function pageHeader(controller: CollaborationController, actions: HeaderActions): HTMLElement {
   const header = element('header', '', 'flex flex-wrap items-center gap-x-4 gap-y-3');
   const brand = element('div', '', 'flex min-w-0 items-center gap-2');
-  brand.append(iconTile('users'), element('h1', '团队空间', 'text-lg font-semibold'));
+  brand.append(iconTile('users'), element('h1', '工作台', 'text-lg font-semibold'));
   if (controller.user && controller.snapshot && controller.workspace)
     brand.append(
       element('span', '/', 'text-base-content/70', true),

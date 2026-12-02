@@ -40,6 +40,8 @@ import {
   type InputSignal,
   type OnDestroy
 } from '@angular/core';
+import { Tabs, TabsList, TabsPanel, TabsTab, type TabsValueChange } from '@ui-sdk/angular/tabs';
+import { entityDialogContainer } from '../entity-dialog/entity-dialog-container';
 import { EntityDialogComponent } from '../entity-dialog/entity-dialog.component';
 import { EntityFormComponent } from '../entity-form/rxdb-entity-form-angular';
 import { EntityListComponent } from '../entity-list/entity-list.component';
@@ -96,7 +98,7 @@ const loadErrorMessage = (error: unknown): string =>
  */
 @Component({
   selector: 'rxdb-entity-detail',
-  imports: [EntityFormComponent, EntityListComponent, EntityDialogComponent],
+  imports: [EntityFormComponent, EntityListComponent, EntityDialogComponent, Tabs, TabsList, TabsPanel, TabsTab],
   templateUrl: './entity-detail.html',
   styleUrl: './entity-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -574,6 +576,11 @@ export class EntityDetailComponent implements OnDestroy {
   }
 
   /** 关系页签里的嵌套列表报告它的未保存输入（对话框里的表单、随父实体保存的本地草稿），按页签各记一个来源。 */
+  protected requestTab(change: TabsValueChange): void {
+    if (change.value !== null) this.selectTab(change.value);
+    if (change.value !== this.activeTabKey()) change.cancel();
+  }
+
   protected onRelationDirtyChange(tabKey: string, dirty: boolean): void {
     this.#dirty.setSource(`relation:${tabKey}`, dirty);
   }
@@ -657,6 +664,7 @@ export function openEntityCreateDialog(
   data: Omit<EntityDetailDialogData, 'formMode'>
 ): DialogRef<unknown, EntityDetailComponent> {
   return dialog.open(EntityDetailComponent, {
+    ...entityDialogContainer,
     width: 'min(720px, calc(100vw - 1rem))',
     minWidth: 'min(400px, calc(100vw - 1rem))',
     height: '80vh',

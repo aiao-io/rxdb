@@ -1,18 +1,33 @@
 import { describe, expect, it } from 'vitest';
-import { glossary, retiredTermsEn, retiredTermsZh } from './glossary.js';
+import { glossary, protectionLevelWords, retiredTermsEn, retiredTermsZh } from './glossary.js';
 
-describe('术语表与停用说法判定（ADMIN-US-228）', () => {
-  it('每个概念只有一个中文词和一个英文词', () => {
+describe('术语表与停用说法判定（ADMIN-US-228，D-25 改写）', () => {
+  it('每个概念只有一个中文词和一个英文词；指称这份数据的只有「工作台」（Workbench）', () => {
     const zh = glossary.map(term => term.zh);
     const en = glossary.map(term => term.en.toLowerCase());
     expect(new Set(zh).size).toBe(zh.length);
     expect(new Set(en).size).toBe(en.length);
+    expect(glossary[0]).toMatchObject({ zh: '工作台', en: 'Workbench' });
+    expect(zh).not.toContain('空间');
+  });
+
+  it('主干保护的档名只有无需审核、需要审核、多级审批三个，英文对应三个', () => {
+    expect(Object.values(protectionLevelWords).map(level => level.zh)).toEqual(['无需审核', '需要审核', '多级审批']);
+    expect(Object.values(protectionLevelWords).map(level => level.en)).toEqual([
+      'No review required',
+      'Review required',
+      'Multi-stage approval'
+    ]);
+    for (const level of Object.values(protectionLevelWords)) {
+      expect(retiredTermsZh(level.zh)).toEqual([]);
+      expect(retiredTermsEn(level.en)).toEqual([]);
+    }
   });
 
   it('中文：停用说法报出位置；落在允许搭配里的不算', () => {
     expect(retiredTermsZh('新建任务').map(hit => hit.retired)).toEqual(['任务']);
-    expect(retiredTermsZh('团队空间与团队分支')).toEqual([]);
-    expect(retiredTermsZh('打开同步中心，同步中，未同步')).toEqual([]);
+    expect(retiredTermsZh('团队分支与实体的命名空间')).toEqual([]);
+    expect(retiredTermsZh('同步中，未同步')).toEqual([]);
     expect(
       retiredTermsZh('同步与团队')
         .map(hit => hit.retired)
@@ -25,6 +40,18 @@ describe('术语表与停用说法判定（ADMIN-US-228）', () => {
     ).toEqual(['候选', '共享数据', '合并到共享数据']);
   });
 
+  it('D-25 停用的说法：空间、团队空间、工作区、直接推送、同步中心都报出', () => {
+    expect(retiredTermsZh('进入空间').map(hit => hit.retired)).toEqual(['空间']);
+    expect(
+      retiredTermsZh('团队空间')
+        .map(hit => hit.retired)
+        .sort()
+    ).toEqual(['团队', '空间']);
+    expect(retiredTermsZh('切换工作区').map(hit => hit.retired)).toEqual(['工作区']);
+    expect(retiredTermsZh('直接推送到主干').map(hit => hit.retired)).toContain('直接推送');
+    expect(retiredTermsZh('打开同步中心').map(hit => hit.retired)).toContain('同步中心');
+  });
+
   it('英文：按词边界、不区分大小写；复数也算；允许搭配不算', () => {
     expect(retiredTermsEn('Create a task').map(hit => hit.retired)).toEqual(['task']);
     expect(
@@ -32,8 +59,15 @@ describe('术语表与停用说法判定（ADMIN-US-228）', () => {
         .map(hit => hit.retired)
         .sort()
     ).toEqual(['PR', 'task']);
-    expect(retiredTermsEn('Open the sync center while syncing')).toEqual([]);
+    expect(retiredTermsEn('Open my changes while syncing')).toEqual([]);
     expect(retiredTermsEn('Multitasking')).toEqual([]);
-    expect(retiredTermsEn('Team space and team branch')).toEqual([]);
+    expect(retiredTermsEn('A team branch in the namespace')).toEqual([]);
+    expect(
+      retiredTermsEn('Team spaces')
+        .map(hit => hit.retired)
+        .sort()
+    ).toEqual(['space', 'team']);
+    expect(retiredTermsEn('Open the sync center').map(hit => hit.retired)).toContain('sync center');
+    expect(retiredTermsEn('Direct push to main').map(hit => hit.retired)).toContain('direct push');
   });
 });

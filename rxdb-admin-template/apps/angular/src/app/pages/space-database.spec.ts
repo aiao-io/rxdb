@@ -8,7 +8,7 @@ import { SpaceDatabase } from './space-database';
 
 vi.mock('@aiao/rxdb-i18n-angular', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
-describe('空间子树里实体页的出口（ADMIN-US-238）', () => {
+describe('工作台里实体页的出口（ADMIN-US-238）', () => {
   let database: RxDB;
   beforeEach(() => {
     database = new RxDB({
@@ -23,7 +23,7 @@ describe('空间子树里实体页的出口（ADMIN-US-238）', () => {
     await database.destroy();
   });
 
-  it('在自己的注入器里重新提供空间库与对话框服务：出口里的页面与详情对话框读写的都是空间库', async () => {
+  it('在自己的注入器里重新提供工作台库与对话框服务：出口里的页面与详情对话框读写的都是工作台库', async () => {
     const fixture = TestBed.createComponent(SpaceDatabase);
     fixture.componentRef.setInput('database', database);
     await fixture.whenStable();

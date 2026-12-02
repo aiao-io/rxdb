@@ -14,6 +14,8 @@ export interface ShellUiState {
   readonly refreshKey: number;
   /** 路由导航进行中（驱动顶部进度条与加载遮罩）。 */
   readonly navigating: boolean;
+  /** 应用是否提供了状态栏内容：由状态栏组件按扩展位是否有内容同步。 */
+  readonly hasStatusBar: boolean;
 }
 
 const INITIAL: ShellUiState = {
@@ -22,7 +24,8 @@ const INITIAL: ShellUiState = {
   maximized: false,
   preferencesOpen: false,
   refreshKey: 0,
-  navigating: false
+  navigating: false,
+  hasStatusBar: false
 };
 
 /** 外壳瞬时界面状态的持有者与动作集合。 */
@@ -101,6 +104,14 @@ export class ShellUi implements ReadableStore<ShellUiState> {
    */
   setNavigating(navigating: boolean): void {
     this.#patch({ navigating });
+  }
+
+  /**
+   * 标记应用是否提供了状态栏内容；状态栏组件按左右扩展位是否有内容同步，布局据此决定是否渲染状态栏。
+   * @param hasStatusBar - 是否有内容。
+   */
+  setHasStatusBar(hasStatusBar: boolean): void {
+    this.#patch({ hasStatusBar });
   }
 
   #patch(patch: Partial<ShellUiState>): void {

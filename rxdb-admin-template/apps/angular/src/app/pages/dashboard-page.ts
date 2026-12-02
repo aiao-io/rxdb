@@ -120,9 +120,9 @@ function errorMessage(cause: unknown): string {
     <section class="flex flex-col gap-3" data-testid="dashboard-quick-actions">
       <h2 class="text-base font-semibold">{{ t('dashboard.quick.title') }}</h2>
       <div class="flex flex-wrap gap-3">
-        <a class="btn btn-primary" routerLink="/entities/assets/Asset">{{ t('dashboard.quick.assets') }}</a>
-        <a class="btn btn-outline" routerLink="/search">{{ t('dashboard.quick.search') }}</a>
-        <a class="btn btn-outline" routerLink="/backup">{{ t('dashboard.quick.backup') }}</a>
+        <a class="btn btn-primary" routerLink="/local/entities/assets/Asset">{{ t('dashboard.quick.assets') }}</a>
+        <a class="btn btn-outline" routerLink="/local/search">{{ t('dashboard.quick.search') }}</a>
+        <a class="btn btn-outline" routerLink="/local/backup">{{ t('dashboard.quick.backup') }}</a>
       </div>
     </section>
   `

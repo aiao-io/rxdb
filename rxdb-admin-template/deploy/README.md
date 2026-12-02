@@ -17,7 +17,7 @@ pnpm nx run rxdb-admin-template:local-up -- --studio     # 另起 Studio（4503�
 
 `deploy-local` 依赖 `local-up`，所以停栈之后一条 `pnpm nx run rxdb-admin-template:deploy-local` 就能把栈拉起并发布；`local-down -- --volumes` 之后再执行同一条命令即从零重建。看 Nx 目标的完整输出加 `--output-style=stream`。
 
-本地开发（`pnpm nx dev rxdb-admin-template`，见[产品 README](../README.md#本地整套开发环境)）复用同一套栈：以 `local-up -- --studio` 起栈，再执行迁移、设专用角色口令、按同一稳定键初始化发布预演的空间（另加一个直接推送的空间）并预置测试账号，三端开发服务器（4206～4208）直连网关，命令经本机 Node 协作服务（8088）。网关 CORS 因此另外放行这三个开发来源。做 AC#1 等需要干净栈的验收前，先 `local-down -- --volumes`。
+本地开发（`pnpm nx dev rxdb-admin-template`，见[产品 README](../README.md#本地整套开发环境)）复用同一套栈：以 `local-up -- --studio` 起栈，再执行迁移、设专用角色口令、按同一稳定键初始化发布预演的工作台（一个部署只有这一个工作台，D-25）并预置测试账号，三端开发服务器（4206～4208）直连网关，命令经本机 Node 协作服务（8088）。网关 CORS 因此另外放行这三个开发来源。做 AC#1 等需要干净栈的验收前，先 `local-down -- --volumes`。
 
 compose 项目名 `admin-template-local`：容器、网络与卷都带这个前缀，不与 CI 隔离栈（`rxdb-supabase-*`）或其他产品的栈共用任何资源。端口只发布到 `127.0.0.1`，本预演独占 4500～4529：
 
@@ -88,7 +88,7 @@ pnpm nx run rxdb-admin-template:deploy-local --output-style=stream
 | 1   | 迁移              | `nx run admin-collaboration:migrate`（迁移所有者连接，全部文件按名执行，幂等）                                                                                    | 同一命令，或 `supabase db push`                                                                                            |
 | 2   | 专用角色口令      | `nx run admin-collaboration:service-role`（`ADMIN_SERVICE_PASSWORD`，只发 SCRAM 校验值）                                                                          | 同一命令                                                                                                                   |
 | 3   | 构建并部署函数    | `nx run admin-collaboration:build-edge`，产物拷进发布目录，函数链接指向它，以发布 ID 重建函数容器，等健康检查报出该 ID                                            | `build-edge` 后 `supabase secrets set ADMIN_RELEASE=<ID>`、`supabase functions deploy admin-collaboration --no-verify-jwt` |
-| 4   | 初始化（幂等）    | `nx run admin-collaboration:bootstrap`（稳定键一致时返回既有空间）                                                                                                | 同一命令                                                                                                                   |
+| 4   | 初始化（幂等）    | `nx run admin-collaboration:bootstrap`（稳定键一致时返回既有工作台）                                                                                              | 同一命令                                                                                                                   |
 | 5   | 构建三端产物      | 三个应用的 `build`                                                                                                                                                | 同一命令                                                                                                                   |
 | 6   | 发布 release 目录 | 三端产物拷进 `releases/<发布 ID>/web/`，写 `release.json`（源码的 `git.commit`、迁移清单与各产物摘要），`staged` 指向它                                           | 上传到静态托管的新部署（不切流量）                                                                                         |
 | 7   | 健康检查          | 函数 `/health`（数据库与 Auth、发布 ID）、Auth / REST / Realtime、三端预览：首页、前端路由、脚本、`/collaboration-api/config` 与 `/collaboration-api/health` 改写 | 对预览部署做同样的检查                                                                                                     |
@@ -117,11 +117,11 @@ pnpm nx run rxdb-admin-template:rollback-local -- --to <发布 ID>    # 回到�
 4. **迁移不回退**：列出当前发布有、目标发布没有的迁移，以及 [`migrations.json`](migrations.json) 里它们的回滚与前向修复说明；
 5. 健康检查通过后写发布记录（`result: rolled_back`）。
 
-空间的数据（主干、分支、变更请求与审计）都在数据库里，回滚应用不动它们。前提是每个迁移对上一版代码兼容（只增不删、不改语义）；做不到的迁移必须拆成「先加、再切代码、最后删」几次发布。
+工作台的数据（主干、分支、变更请求与审计）都在数据库里，回滚应用不动它们。前提是每个迁移对上一版代码兼容（只增不删、不改语义）；做不到的迁移必须拆成「先加、再切代码、最后删」几次发布。
 
 命令入口与三端前端必须一起回滚（上面第 2、3 步）：服务端的报错以中文原文经 HTTP 交给前端，由前端的词条目录翻译成界面语言，只回滚命令入口或只回滚前端会让报错文案错位（ADMIN-US-228）。
 
-**演练**：`pnpm nx run rxdb-admin-template:rollback-drill` 在发布 A 上合并一条记录，发布新版 B 并在 B 上再合并一条，回滚到 A，断言函数与三端都回到 A、主干头 / 修订号 / 审计总数 / 主干记录与回滚前完全相同，在 A 上再合并第三条照常成功，最后对三端各跑一遍浏览器冒烟（`e2e/deployed-smoke.spec.ts`：登录、打开演练空间，三条记录都在主干里）。
+**演练**：`pnpm nx run rxdb-admin-template:rollback-drill` 在发布 A 上合并一条记录，发布新版 B 并在 B 上再合并一条，回滚到 A，断言函数与三端都回到 A、主干头 / 修订号 / 审计总数 / 主干记录与回滚前完全相同，在 A 上再合并第三条照常成功，最后对三端各跑一遍浏览器冒烟（`e2e/deployed-smoke.spec.ts`：登录、打开演练工作台，三条记录都在主干里）。
 
 ### 各迁移的回滚说明
 
@@ -137,7 +137,7 @@ pnpm nx run rxdb-admin-template:rollback-local -- --to <发布 ID>    # 回到�
 | `202611180001_service_role`       | 可以     | 不存数据；收回授权会让命令入口全部失败                            | 补 `GRANT` 的新迁移；口令泄露时第 2 步换口令并更新函数密钥  |
 | `202611180002_exchange_commits`   | 否       | 在旧结构上执行会清空协作数据；新结构上重跑不改数据                | 新迁移；部署前确认目标库已是新结构，否则先备份              |
 | `202611180003_audit_archive`      | 可以     | 只新增对象；撤销前先把归档按原 seq 移回热表，否则丢失已归档的审计 | 调整归档策略；函数有误时 `CREATE OR REPLACE`                |
-| `202611290001_rxdb_caller_grants` | 可以     | 不存数据；删除后空间库连接报配置错误、团队空间的分支打不开        | `CREATE OR REPLACE` 后重跑                                  |
+| `202611290001_rxdb_caller_grants` | 可以     | 不存数据；删除后工作台库连接报配置错误、工作台的分支打不开        | `CREATE OR REPLACE` 后重跑                                  |
 
 ## 5. 迁移
 
@@ -179,7 +179,7 @@ pnpm nx run rxdb-admin-template:migration-check
 ## 7. 审计归档与保留期
 
 - **回执**保留 30 天：期内用原操作 ID 重试返回原结果；过期回执由之后的写事务顺手清理（每个写事务至多 20 条，最旧的先清），过期后同一 ID 按新请求裁决。
-- **通知**不修剪，按用户分页读取（空间页只带最近 50 条与未读总数）。
+- **通知**不修剪，按用户分页读取（工作台页只带最近 50 条与未读总数）。
 - **审计归档**（迁移 `202611180003_audit_archive.sql`）：热表 `public.admin_audit` 里满足策略的事件由迁移所有者分批移入归档表 `admin_private.audit_archive`（每列原样保留，含原 seq），只读投影 `public.admin_audit_events` 合并两张表（审计游标按它查），分页与最近一窗经读取函数 `public.admin_audit_page()`：两张表各自按 seq 倒序、带上限地取再合并，每页读的行数只与页大小有关。审计分页、最近一窗与按变更请求 / 线程筛选照常读得到归档的事件，审计总数不变。（预演发现：直接经 security_barrier 投影分页时排序与上限推不进 UNION ALL 的两支，5 万条审计每页约 0.2 秒并随总量线性增长，因此改走读取函数；集成测试以 auto_explain 数出每页扫描的行数不超过两页。）策略二选一或同时给出，满足任一条件即归档：
 
   ```bash
@@ -189,7 +189,7 @@ pnpm nx run rxdb-admin-template:migration-check
 
   每批至多 `ADMIN_AUDIT_ARCHIVE_BATCH`（默认 5000）行、一个短事务，重复到一批不满为止，重跑幂等。生产可在 Supabase 上用 pg_cron 定期执行同一个函数：`SELECT cron.schedule('admin-audit-archive', '17 3 * * *', $$SELECT admin_private.archive_audit(interval '90 days', 20000, 5000)$$);`（一次调用一批；积压时按批多跑几次）。上一版前端只读热表，**归档要在读 `admin_audit_events` 的前端上线之后再启用**。
 
-`pnpm nx run rxdb-admin-template:retention-check`（AC#6）在一个空间里写入预设规模（回执 2 万条在保留期内、5 千条已过期，审计 5 万条分布在 180 天，通知 1 万条；可用 `RETENTION_*` 环境变量调整），测普通命令（发评论、标记已读、订阅，各 100 次）经网关的 p95 耗时（预算 50 ms，另记中位数与最大值）与空间页经 PostgREST 的体积（预算 50 KB），验证保留期内重试返回原结果、超期按新请求裁决、过期回执被清理，再按策略归档并断言归档前后全部审计分页、最近一窗与按变更请求筛选逐条相同，归档后再测一次。
+`pnpm nx run rxdb-admin-template:retention-check`（AC#6）在一个工作台里写入预设规模（回执 2 万条在保留期内、5 千条已过期，审计 5 万条分布在 180 天，通知 1 万条；可用 `RETENTION_*` 环境变量调整），测普通命令（发评论、标记已读、订阅，各 100 次）经网关的 p95 耗时（预算 50 ms，另记中位数与最大值）与工作台页经 PostgREST 的体积（预算 50 KB），验证保留期内重试返回原结果、超期按新请求裁决、过期回执被清理，再按策略归档并断言归档前后全部审计分页、最近一窗与按变更请求筛选逐条相同，归档后再测一次。
 
 ## 8. 验收脚本一览
 
@@ -200,11 +200,11 @@ pnpm nx run rxdb-admin-template:migration-check
 | 3   | `rxdb-admin-template:env-check`、`secrets-check`                                                 | 产物、仓库与容器环境里的密钥                                                                                     |
 | 4   | `rxdb-admin-template:e2e-local -- --otp 20`                                                      | 三端各一遍：真实发信（本地收件服务）、登录、验证码 20 秒过期后被拒、重新请求可用                                 |
 | 5   | `rxdb-admin-template:e2e-local -- --project react --project angular --project vue --project rls` | 三端协作 e2e 打部署地址，加 PostgREST / Realtime 层的 RLS 矩阵，结果与发布 ID 一起记进 `.state/acceptance.jsonl` |
-| 6   | `rxdb-admin-template:retention-check`                                                            | 预设规模下的命令耗时、空间页体积、幂等重试与审计归档                                                             |
+| 6   | `rxdb-admin-template:retention-check`                                                            | 预设规模下的命令耗时、工作台页体积、幂等重试与审计归档                                                           |
 | 7   | `rxdb-admin-template:monitor-drill`                                                              | 健康检查、依赖不可用、未处理错误的脱敏上报                                                                       |
 | 8   | `rxdb-admin-template:rollback-drill`                                                             | 发布新版 → 回滚 → 主干数据不丢、e2e 冒烟                                                                         |
 
-对部署地址跑 e2e 用协作包的「已部署目标」模式（`ADMIN_E2E_TARGET=deployed`，`admin-collaboration:e2e-deployed`）：三端打部署出的前端地址，不起 `browser-server.mjs`，只起 `scripts/deployed-fixtures.mjs`——账号与验证码经部署栈的 Auth 管理接口（service key），空间经初始化步骤（迁移所有者连接），邀请经部署出的命令入口、令牌来自真实的验证码登录。service key 与所有者连接只在测试侧，由运行环境给出（`ADMIN_E2E_SUPABASE_URL`、`ADMIN_E2E_ANON_KEY`、`ADMIN_E2E_SERVICE_KEY`、`ADMIN_E2E_OWNER_DATABASE_URL`、`ADMIN_E2E_COMMANDS_URL`、`ADMIN_E2E_WEB_URLS`、`ADMIN_E2E_FIXTURES_PORT`）；对 staging 跑时由 CI 的密钥提供同样的变量。
+对部署地址跑 e2e 用协作包的「已部署目标」模式（`ADMIN_E2E_TARGET=deployed`，`admin-collaboration:e2e-deployed`）：三端打部署出的前端地址，不起 `browser-server.mjs`，只起 `scripts/deployed-fixtures.mjs`——账号与验证码经部署栈的 Auth 管理接口（service key），工作台经初始化步骤（迁移所有者连接），邀请经部署出的命令入口、令牌来自真实的验证码登录。service key 与所有者连接只在测试侧，由运行环境给出（`ADMIN_E2E_SUPABASE_URL`、`ADMIN_E2E_ANON_KEY`、`ADMIN_E2E_SERVICE_KEY`、`ADMIN_E2E_OWNER_DATABASE_URL`、`ADMIN_E2E_COMMANDS_URL`、`ADMIN_E2E_WEB_URLS`、`ADMIN_E2E_FIXTURES_PORT`）；对 staging 跑时由 CI 的密钥提供同样的变量。
 
 `pnpm nx run rxdb-admin-template:collect-evidence` 把 `.state/` 里各项最近一次的结果写成可以入库的 JSON（每个 AC 一份），写完逐字节搜 `.env.local` 里的每个密钥，出现任何一个就删掉输出并报错。
 
@@ -219,7 +219,7 @@ pnpm nx run rxdb-admin-template:migration-check
 | 3   | 发布 C 的 82 个产物文件、543 个不被 git 忽略的仓库文件、12 个密钥原值：零命中；密钥只在需要它的容器里，函数的连接串与身份设置来自部署环境，三端下发的公开配置只有地址与 anon key；`.env.local` 600、被忽略、未跟踪                                                                               |
 | 4   | 三端各 1 例通过：本地收件服务收到验证码邮件并登录；有效期调成 20 秒，过期的码被拒、重新请求的码可用                                                                                                                                                                                              |
 | 5   | 发布 C：三端协作 e2e 54 例 + PostgREST / Realtime 层 RLS 矩阵 1 例，55/55。发布 A 上的一轮 54/55（Angular 的 Presence 用例登录超过 5 秒断言窗口，截图显示随后已登录，单独重跑通过）                                                                                                              |
-| 6   | 回执 2 万（保留期内）+ 5 千（过期）、审计 5 万、通知 1 万：普通命令服务端耗时 p95 9.6～29.1 ms（端到端 13.4～36.7 ms，预算 50 ms），空间页约 10 KB（预算 50 KB）；29 天前的回执重试返回原结果、31 天前的按新请求裁决；归档 30308 条后全部 50308 条审计逐页相同，翻完全部约 5～9 秒               |
+| 6   | 回执 2 万（保留期内）+ 5 千（过期）、审计 5 万、通知 1 万：普通命令服务端耗时 p95 9.6～29.1 ms（端到端 13.4～36.7 ms，预算 50 ms），工作台页约 10 KB（预算 50 KB）；29 天前的回执重试返回原结果、31 天前的按新请求裁决；归档 30308 条后全部 50308 条审计逐页相同，翻完全部约 5～9 秒             |
 | 7   | 健康检查 200（直连与经三端改写）；停连接池、停 Auth 分别报 503 与对应组件，恢复后 200；人为触发的未处理错误回 500 `internal`，收集器与函数日志各一条报告，邮箱、6 位数字与令牌都已替换，任何地方不含 access token、验证码、受邀邮箱与密钥原值                                                    |
 | 8   | A 上合并一条 → 发布 B 并合并第二条 → 回滚到 A：函数与三端回到 A，主干头、修订号、审计总数与主干记录与回滚前完全相同，在 A 上合并第三条成功，三端浏览器冒烟 3/3                                                                                                                                   |
 
@@ -227,16 +227,16 @@ pnpm nx run rxdb-admin-template:migration-check
 
 文件在 [`evidence/local-preview-2026-11-29/`](evidence/local-preview-2026-11-29/)。从零建栈（没有数据卷与 `.state/`），复验 11-18 之后合入的 ADMIN-US-221～224，含新迁移 `202611290001_rxdb_caller_grants.sql`。发布：A `r20261129-062347-de83d51`，回滚演练里的 B `r20261129-063901-de83d51`。
 
-| AC  | 结果                                                                                                                                                                                                                                                           |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | 干净栈上两次迁移，九项核对全部通过（两次导出逐字节相同、目录与数据不变、产品表全开 RLS、publication 里没有产品表、`realtime.messages` 两条策略、专用角色受限）；目录快照的产品函数补上了空间库的授权快照来源 `public.rxdb_caller_grants()`，定义与授权逐项比对 |
-| 2   | A 八步发布成功；以 A 为线上依次注入第 1～8 步失败，每一步 8 项断言全部通过：停在该步、后面跳过、补偿成功，`current` 与函数仍是 A，三端仍送出 A 的页面                                                                                                          |
-| 3   | `env-check` 与 `secrets-check` 通过：产物、仓库与容器环境里零命中，三端下发的公开配置只有地址与 anon key                                                                                                                                                       |
-| 4   | 三端各 1 例通过：本地收件服务收到验证码并登录，有效期 20 秒，过期的码被拒、重新请求的码可用                                                                                                                                                                    |
-| 5   | A 上三端协作 e2e 60 例（含 ADMIN-US-224 的授权快照两组：连接只调授权函数、降权锁定、授权未知与离线沿用）+ RLS 矩阵 1 例，61/61                                                                                                                                 |
-| 6   | 同一规模（回执 2 万 + 过期 5 千、审计 5 万、通知 1 万）：普通命令服务端 p95 6.0～9.0 ms（端到端 11.0～16.0 ms，预算 50 ms），空间页约 10 KB（预算 50 KB）；保留期内重试返回原结果、过期按新请求裁决；归档 30308 条后 50308 条审计逐页相同                      |
-| 7   | 健康检查 200；停连接池、停 Auth 分别报 503 与对应组件，恢复后 200；未处理错误回 500 `internal`，收集器与函数日志各一条，已脱敏，不含令牌、验证码、受邀邮箱与密钥原值                                                                                           |
-| 8   | A 上合并 → 发布 B 并合并 → 回滚到 A：主干数据与回滚前相同、两次合并都在，回滚后在 A 上继续写入成功，三端冒烟 3/3                                                                                                                                               |
+| AC  | 结果                                                                                                                                                                                                                                                             |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | 干净栈上两次迁移，九项核对全部通过（两次导出逐字节相同、目录与数据不变、产品表全开 RLS、publication 里没有产品表、`realtime.messages` 两条策略、专用角色受限）；目录快照的产品函数补上了工作台库的授权快照来源 `public.rxdb_caller_grants()`，定义与授权逐项比对 |
+| 2   | A 八步发布成功；以 A 为线上依次注入第 1～8 步失败，每一步 8 项断言全部通过：停在该步、后面跳过、补偿成功，`current` 与函数仍是 A，三端仍送出 A 的页面                                                                                                            |
+| 3   | `env-check` 与 `secrets-check` 通过：产物、仓库与容器环境里零命中，三端下发的公开配置只有地址与 anon key                                                                                                                                                         |
+| 4   | 三端各 1 例通过：本地收件服务收到验证码并登录，有效期 20 秒，过期的码被拒、重新请求的码可用                                                                                                                                                                      |
+| 5   | A 上三端协作 e2e 60 例（含 ADMIN-US-224 的授权快照两组：连接只调授权函数、降权锁定、授权未知与离线沿用）+ RLS 矩阵 1 例，61/61                                                                                                                                   |
+| 6   | 同一规模（回执 2 万 + 过期 5 千、审计 5 万、通知 1 万）：普通命令服务端 p95 6.0～9.0 ms（端到端 11.0～16.0 ms，预算 50 ms），工作台页约 10 KB（预算 50 KB）；保留期内重试返回原结果、过期按新请求裁决；归档 30308 条后 50308 条审计逐页相同                      |
+| 7   | 健康检查 200；停连接池、停 Auth 分别报 503 与对应组件，恢复后 200；未处理错误回 500 `internal`，收集器与函数日志各一条，已脱敏，不含令牌、验证码、受邀邮箱与密钥原值                                                                                             |
+| 8   | A 上合并 → 发布 B 并合并 → 回滚到 A：主干数据与回滚前相同、两次合并都在，回滚后在 A 上继续写入成功，三端冒烟 3/3                                                                                                                                                 |
 
 与 11-18 的差距相同，见下一节与「上线前在真实环境要做的事」。
 

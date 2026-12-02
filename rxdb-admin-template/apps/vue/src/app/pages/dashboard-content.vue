@@ -195,17 +195,17 @@ onScopeDispose(() => subscription.unsubscribe());
     <div class="flex flex-wrap gap-3">
       <RouterLink
         class="btn btn-primary"
-        to="/entities/assets/Asset"
+        to="/local/entities/assets/Asset"
         >{{ t('dashboard.quick.assets') }}</RouterLink
       >
       <RouterLink
         class="btn btn-outline"
-        to="/search"
+        to="/local/search"
         >{{ t('dashboard.quick.search') }}</RouterLink
       >
       <RouterLink
         class="btn btn-outline"
-        to="/backup"
+        to="/local/backup"
         >{{ t('dashboard.quick.backup') }}</RouterLink
       >
     </div>

@@ -80,7 +80,8 @@ export const caseMigrations: Readonly<Record<string, CaseFate>> = {
   '双团队切换保留本机任务并隔离查询、通知与在线成员': {
     fate: 'keep',
     file: 'e2e/collaboration.spec.ts',
-    title: '两个空间之间切换保留本机分支并隔离查询、通知与在线成员',
+    title:
+      '工作台与本机数据之间往返：本机数据看不到工作台的修改、没有同步组与 ↑N；回到工作台未推送的修改都在；另一个标签页始终停在工作台；离开工作台后在线成员不显示过期位置；跨团队读取经 RLS 返回空（ADMIN-US-237 AC#3）',
     by: 'ADMIN-US-237'
   },
   '六项权限独立生效，指定审核人与并行人数门槛不能绕过': {
@@ -164,8 +165,9 @@ export const testIdMigrations: Readonly<Record<string, TestIdFate>> = {
   'data-author-id': { fate: 'keep', where: '讨论评论；拉取结果的 pull-version 行', by: 'ADMIN-US-228' },
   'data-user-id': { fate: 'keep', where: '在线成员行', by: 'ADMIN-US-228' },
   'data-unsaved-input': { fate: 'keep', where: '实体页根元素', by: 'ADMIN-US-238' },
-  'data-offline-ready': { fate: 'keep', where: '空间布局根元素', by: 'ADMIN-US-237' },
-  'team-switcher': { fate: 'renamed', to: 'space-switcher', by: 'ADMIN-US-237' },
+  'data-offline-ready': { fate: 'keep', where: '工作台布局根元素', by: 'ADMIN-US-237' },
+  // 团队切换器在空间方向改名为空间切换器，D-25 废除空间后整个下线（一个部署一个工作台，ADMIN-US-237）
+  'team-switcher': { fate: 'retired', by: 'ADMIN-US-237' },
   'data-task-state': { fate: 'replaced', to: ['branch-chip', 'data-branch-state'], by: 'ADMIN-US-249' },
   'data-local-head': { fate: 'replaced', to: ['sync-result', 'data-branch-head'], by: 'ADMIN-US-229' },
   'data-remote-head': {

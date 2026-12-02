@@ -11,13 +11,14 @@ import {
   output,
   viewChild
 } from '@angular/core';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/angular/popover';
+import { Switch, SwitchThumb } from '@ui-sdk/angular/switch';
 import { useModelI18n } from '../i18n';
-
-let uidCounter = 0;
 
 /** 实体列表的字段、排序与分组配置面板。 */
 @Component({
   selector: 'rxdb-list-view-settings',
+  imports: [Popover, PopoverContent, PopoverTrigger, Switch, SwitchThumb],
   templateUrl: './list-view-settings.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -26,7 +27,7 @@ export class ListViewSettingsComponent {
 
   readonly #destroyRef = inject(DestroyRef);
   private readonly root = viewChild.required<ElementRef<HTMLElement>>('settings');
-  readonly uid = `rxdb-list-settings-${++uidCounter}`;
+  #controller?: ListViewSettingsController;
   readonly fields = input.required<ListViewField[]>();
   readonly value = input.required<ListViewState>();
   readonly valueChange = output<ListViewState>();
@@ -51,8 +52,10 @@ export class ListViewSettingsComponent {
     afterNextRender(() => {
       const controller = new ListViewSettingsController(this.root().nativeElement, {
         fields: () => this.fields().map(field => field.field),
-        onReorder: fieldOrder => this.change({ fieldOrder })
+        onReorder: fieldOrder => this.change({ fieldOrder }),
+        positionPopover: false
       });
+      this.#controller = controller;
       this.#destroyRef.onDestroy(() => controller.dispose());
     });
   }
@@ -63,12 +66,10 @@ export class ListViewSettingsComponent {
   titleOf(field: string): string {
     return this.fields().find(item => item.field === field)?.title ?? field;
   }
-  toggleField(field: string, event: Event): void {
+  toggleField(field: string, checked: boolean): void {
     this.change({
       hiddenFields:
-        (event.target as HTMLInputElement).checked ?
-          this.value().hiddenFields.filter(name => name !== field)
-        : [...this.value().hiddenFields, field]
+        checked ? this.value().hiddenFields.filter(name => name !== field) : [...this.value().hiddenFields, field]
     });
   }
   sortDirection(field: string, event: Event): void {
@@ -92,4 +93,8 @@ export class ListViewSettingsComponent {
   group(event: Event): void {
     this.change({ groupBy: (event.target as HTMLSelectElement).value || null });
   }
+  protected closeFields(open: boolean): void {
+    if (!open) this.#controller?.cancelDrag();
+  }
+
 }

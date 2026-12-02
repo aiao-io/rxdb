@@ -1,28 +1,6 @@
-<script lang="ts">
-const dialogStack: Array<() => void> = [];
-
-function onDialogKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Escape') return;
-  const close = dialogStack.at(-1);
-  if (!close) return;
-  event.preventDefault();
-  close();
-}
-</script>
-
 <script lang="ts" setup>
-/**
- * 对话框浮层宿主（`@angular/cdk/dialog` 的包内替代）。
- *
- * 行为对齐 Angular 侧的 CDK Dialog 用法：
- * - Teleport 到 body 顶层渲染，`role="dialog"` + `aria-modal="true"`；
- * - Escape 关闭**最上层**打开的对话框（模块级栈，等价 CDK 的 OverlayKeyboardDispatcher）；
- * - 点击背景（面板外）关闭；面板内点击不关闭；
- * - 面板默认由遮罩层居中，EntityDialog 可通过内联样式调整位置和尺寸。
- *
- * 关闭时 emit `closed` 事件，携带关闭结果（如 `'saved'`）。
- */
-import { onBeforeUnmount, onMounted, provide, useTemplateRef, type CSSProperties } from 'vue';
+import { Dialog, DialogBackdrop, DialogContent } from '@ui-sdk/vue/dialog';
+import { provide, type CSSProperties } from 'vue';
 import { ENTITY_DIALOG_CONTEXT, type EntityDialogContext } from './dialog-context';
 
 const props = withDefaults(
@@ -58,45 +36,26 @@ const paneStyle: CSSProperties = {
   minHeight: props.minHeight
 };
 
-const pane = useTemplateRef<HTMLDivElement>('pane');
-let previouslyFocused: HTMLElement | null = null;
-
-onMounted(() => {
-  previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  if (dialogStack.length === 0) document.addEventListener('keydown', onDialogKeydown);
-  dialogStack.push(close);
-  pane.value?.focus();
-});
-
-onBeforeUnmount(() => {
-  const index = dialogStack.indexOf(close);
-  if (index < 0) return;
-  const wasTop = index === dialogStack.length - 1;
-  dialogStack.splice(index, 1);
-  if (dialogStack.length === 0) document.removeEventListener('keydown', onDialogKeydown);
-  if (wasTop && previouslyFocused?.isConnected) previouslyFocused.focus();
-});
+const onOpenChange = (open: boolean): void => {
+  if (!open) close();
+};
 </script>
 
 <template>
-  <Teleport to="body">
-    <div
-      class="rxdb-dialog-overlay"
-      @click.self="close()"
+  <Dialog
+    :open="true"
+    @open-change="onOpenChange"
+  >
+    <DialogBackdrop class="rxdb-dialog-overlay" />
+    <DialogContent
+      initial-focus="content"
+      class="rxdb-dialog-pane"
+      :class="panelClass"
+      :style="paneStyle"
     >
-      <div
-        ref="pane"
-        class="rxdb-dialog-pane"
-        :class="panelClass"
-        :style="paneStyle"
-        aria-modal="true"
-        role="dialog"
-        tabindex="-1"
-      >
-        <slot />
-      </div>
-    </div>
-  </Teleport>
+      <slot />
+    </DialogContent>
+  </Dialog>
 </template>
 
 <style scoped>
@@ -104,14 +63,14 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: rgb(0 0 0 / 32%);
 }
 
 .rxdb-dialog-pane {
   position: fixed;
+  top: var(--rxdb-dialog-top, 50%);
+  left: var(--rxdb-dialog-left, 50%);
+  translate: var(--rxdb-dialog-translate, -50% -50%);
   display: flex;
   flex-direction: column;
 }

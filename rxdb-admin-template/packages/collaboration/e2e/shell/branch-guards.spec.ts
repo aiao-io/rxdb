@@ -6,6 +6,7 @@ import {
   createRecord,
   createTask,
   editor,
+  enterWorkbench,
   entityTab,
   expectList,
   expectUnpushed,
@@ -15,7 +16,6 @@ import {
   openPr,
   pullBranch,
   pushBranch,
-  selectTeam,
   syncGroup,
   unsavedInput
 } from '../support/index.js';
@@ -32,7 +32,7 @@ test('实体表单里有未保存的输入：在芯片下拉里切换分支与�
 }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   await createTask(page, '调价');
   await entityTab(page, '资产分类');
   await editor(page).getByRole('button', { name: '+ 新增', exact: true }).click();
@@ -72,10 +72,9 @@ test('分支的变更请求被别人合并、本机拉取之后：芯片标「�
   browser,
   baseURL
 }) => {
-  const fixture = await roleFixture(page.request);
-  const space = fixture.spaces.direct;
+  const fixture = await roleFixture(page.request, 0, 'none');
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, space.name);
+  await enterWorkbench(page);
   await createTask(page, '乙');
   await createRecord(page, '资产分类', { 分类名: '已推送的' });
   await pushBranch(page);
@@ -88,7 +87,7 @@ test('分支的变更请求被别人合并、本机拉取之后：芯片标「�
   const context = await browser.newContext({ baseURL });
   const merger = await context.newPage();
   await login(merger, fixture.accounts.merger);
-  await selectTeam(merger, space.name);
+  await enterWorkbench(merger);
   await openPr(merger, '乙 · 待审核');
   await merger.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
   await expect(merger.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();

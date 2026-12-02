@@ -79,6 +79,8 @@
     "access": "public"
   },
   "dependencies": {
-    "@aiao/rxdb-i18n-react": "workspace:^"
+    "@aiao/rxdb-i18n-react": "workspace:^",
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/react": "0.1.0-beta.23"
   }
 }

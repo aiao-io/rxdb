@@ -11,25 +11,29 @@ export const fixtures = fixturesUrl();
 
 /** 五个角色（计划「角色与显隐」）：管理员、合并者、编辑者、审核者、只读成员。 */
 export type Role = 'admin' | 'merger' | 'editor' | 'reviewer' | 'viewer';
-/** 角色夹具里的一个空间。 */
+/** 角色夹具里的工作台（服务端的一个工作区）。 */
 export interface RoleSpace {
   teamId: string;
   appId: string;
   name: string;
 }
-/** 角色夹具（`/__roles`，ADMIN-US-225）：五个角色账号与两个空间，五个账号在两个空间都是有效成员。 */
+/** 主干保护（C12）：需要审核（一个审核阶段，初始化的默认策略）或无需审核（零个审批阶段）。 */
+export type Protection = 'review' | 'none';
+/** 角色夹具（`/__roles`，ADMIN-US-225，D-25 改写）：五个角色账号与一个工作台，五个账号都是它的有效成员。 */
 export interface RoleFixture {
   accounts: Record<Role, { id: string; email: string; otp: string }>;
-  /** 追加的账号：不属于任何空间（新账号、非成员与邮箱不匹配的受邀人）。 */
+  /** 追加的账号：不属于任何工作台（新账号、非成员与邮箱不匹配的受邀人）。 */
   extra: { id: string; email: string; otp: string }[];
-  /** review：需要审核（一个审核阶段）；direct：直接推送（零审批阶段）。 */
-  spaces: { review: RoleSpace; direct: RoleSpace };
+  /** 一个部署一个工作台：五个账号进入的都是它。 */
+  workbench: RoleSpace;
+  /** 工作台的初始主干保护；两种进入主干的流程靠切换主干保护覆盖，不再靠两个空间。 */
+  protection: Protection;
   /** 各角色的权限组合（角色预设）。 */
   permissions: Record<Role, string[]>;
   supabaseUrl: string;
   supabaseKey: string;
 }
-/** 向夹具服务要一组角色夹具，可按需追加 `extra` 个不属于任何空间的账号。 */
+/** 向夹具服务要一组角色夹具，可按需追加 `extra` 个不属于任何工作台的账号，`protection` 选初始主干保护（默认需要审核）。 */
 export async function roleFixture(
   request: {
     get(
@@ -37,10 +41,13 @@ export async function roleFixture(
       options?: { timeout?: number }
     ): Promise<{ ok(): boolean; status(): number; json(): Promise<unknown> }>;
   },
-  extra = 0
+  extra = 0,
+  protection: Protection = 'review'
 ): Promise<RoleFixture> {
-  // 五个账号、两个空间与八次邀请和接受是一串串行的命令，整轮负载下会超过请求的默认时限
-  const response = await request.get(`${fixtures}/__roles?extra=${extra}`, { timeout: 60_000 });
+  // 五个账号、一个工作台与四次邀请和接受是一串串行的命令，整轮负载下会超过请求的默认时限
+  const response = await request.get(`${fixtures}/__roles?extra=${extra}&protection=${protection}`, {
+    timeout: 60_000
+  });
   if (!response.ok()) throw new Error(`Role fixture failed: ${response.status()}`);
   return (await response.json()) as RoleFixture;
 }

@@ -10,24 +10,34 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function mount(reason: SpaceUnavailableReason, online = true) {
+function mount(reason: SpaceUnavailableReason, online = true, extra?: HTMLElement) {
   const host = document.createElement('div');
   const events = new EventTarget();
   const state = { online };
-  const actions = { toSpaces: vi.fn(), signIn: vi.fn(), retry: vi.fn() };
-  const dispose = mountSpaceUnavailable(host, { reason, actions, events, online: () => state.online });
+  const actions = { signIn: vi.fn(), retry: vi.fn() };
+  const dispose = mountSpaceUnavailable(host, { reason, actions, events, extra, online: () => state.online });
   const page = host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')!;
   const find = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
   return { host, page, find, actions, events, state, dispose };
 }
 
-describe('不可进入的说明页（ADMIN-US-237）', () => {
-  it('无权访问与空间不存在同一张页：不含空间名，给出回到空间列表的入口', () => {
-    const { page, find, actions } = mount('no-access');
+describe('不可进入的说明页（ADMIN-US-237，D-25 改写）', () => {
+  it('还不是成员：写明需要先接受邀请、登录不会自动成为管理员，接着是挂载方传入的接受邀请表单', () => {
+    const form = document.createElement('div');
+    form.dataset['testid'] = 'invitation-form';
+    const { page, find } = mount('not-member', true, form);
+    expect(page.dataset['reason']).toBe('not-member');
+    expect(page.textContent).toContain('还不是成员');
+    expect(page.textContent).toContain('登录不会自动成为管理员');
+    expect(find('invitation-form')).not.toBeNull();
+  });
+
+  it('无权访问：写明已不是工作台的成员，不再给出回到空间列表的入口', () => {
+    const { page, find } = mount('no-access');
     expect(page.dataset['reason']).toBe('no-access');
-    expect(page.textContent).toContain('无权访问或空间不存在');
-    find('space-unavailable-to-spaces')!.click();
-    expect(actions.toSpaces).toHaveBeenCalledOnce();
+    expect(page.textContent).toContain('无权访问');
+    expect(page.textContent).toContain('你已不是这个工作台的成员');
+    expect(find('space-unavailable-to-spaces')).toBeNull();
   });
 
   it('离线且此设备没有完成首次载入：写明首次进入需要联网', () => {

@@ -4,11 +4,11 @@ import {
   createRecord,
   createTask,
   editor,
+  enterWorkbench,
   entityTab,
   expectList,
   login,
   openBranch,
-  selectTeam,
   syncGroup
 } from '../support/index.js';
 
@@ -34,7 +34,7 @@ test('编辑者进入空间、本机没有修改：芯片显示「主干」，�
 }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   await expect(chip(page)).toHaveAttribute('data-branch-state', 'trunk');
   await expect(chip(page)).toHaveText('主干');
   await expect(chip(page)).toHaveAttribute('aria-label', '当前位置：主干');
@@ -51,7 +51,7 @@ test('不点任何新建入口、直接保存：不要求先起名，芯片变�
   const fixture = await roleFixture(page.request);
   const account = fixture.accounts.editor;
   await login(page, account);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   const sent = commandLog(page);
   await createRecord(page, '资产分类', { 分类名: '直接保存' });
   const name = `${account.email.split('@')[0]}的修改`;
@@ -69,7 +69,7 @@ test('不点任何新建入口、直接保存：不要求先起名，芯片变�
 test('只读成员：芯片只显示「主干」，实体页没有写入口，↑N 为 0（AC#11）', async ({ page }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.viewer);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   await expect(chip(page)).toHaveAttribute('data-branch-state', 'trunk');
   await expect(editor(page).locator('canvas').first()).toBeVisible();
   await expect(editor(page).getByRole('button', { name: '+ 新增', exact: true })).toHaveCount(0);
@@ -81,7 +81,7 @@ test('芯片下拉：改名只改本机、重名时对话框保留并写明原�
 }) => {
   const fixture = await roleFixture(page.request);
   await login(page, fixture.accounts.editor);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   await createTask(page, '盘点');
   await openBranch(page, '盘点');
   await createRecord(page, '资产分类', { 分类名: '调价前' });
@@ -115,7 +115,7 @@ test('新建分支：有未推送的修改时要求在「带到新分支」与�
   const fixture = await roleFixture(page.request);
   const account = fixture.accounts.editor;
   await login(page, account);
-  await selectTeam(page, fixture.spaces.review.name);
+  await enterWorkbench(page);
   await createRecord(page, '资产分类', { 分类名: '系统起名的修改' });
   const sent = commandLog(page);
   await chip(page).click();

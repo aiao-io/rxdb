@@ -22,7 +22,7 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => ({
   ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration')>()),
   mountCollaboration: mocks.mount,
   readAnonymousRecords: mocks.readAnonymousRecords,
-  // 同步工作台内核的替身：还没进空间，没有空间库
+  // 同步工作台内核的替身：还没打开工作台库
   defaultSyncWorkbench: () => ({
     spaceDatabase: undefined,
     branchOpen: false,
@@ -93,12 +93,12 @@ function fill(text: string, values: Record<string, string>): string {
   return text.replace(PLACEHOLDER, (_match, name: string) => values[name] ?? `{${name}}`);
 }
 
-describe('空间页接线（ADMIN-US-237）', () => {
+describe('工作台布局接线（ADMIN-US-237）', () => {
   let container: HTMLElement;
   let app: App | undefined;
   let router: Router;
 
-  /** 任意地址都落到空的路由上：空间页自己按地址挂协作界面。 */
+  /** 任意地址都落到空的路由上：工作台布局自己按地址挂协作界面。 */
   function memoryRouter(): Router {
     return createRouter({
       history: createMemoryHistory(),
@@ -240,18 +240,25 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(mocks.dispose).toHaveBeenCalledTimes(2);
   });
 
-  it('空间、分区与变更请求来自地址；协作界面经路由桥导航后位置跟着变；段不在路由清单里时替换成第一段', async () => {
-    await router.push('/s/a~app/changes/p1');
+  it('分区与变更请求来自站点根下的地址（工作台不进地址）；协作界面经路由桥导航后位置跟着变；段不在路由清单里或页面未交付时替换成第一段', async () => {
+    await router.push('/changes/p1');
     mountPage();
     const { route } = lastMount().options;
-    expect(route.current()).toEqual({ space: { teamId: 'a', appId: 'app' }, section: 'changes', changeId: 'p1' });
+    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1' });
     const listener = vi.fn();
     route.subscribe(listener);
-    route.navigate('/s/a~app/history');
+    route.navigate('/history');
     await vi.waitFor(() => expect(route.current().section).toBe('history'));
     expect(listener).toHaveBeenCalled();
-    route.navigate('/s/a~app/retired');
-    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/s/a~app/entities'));
+    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    route.navigate('/retired');
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/entities'));
+    expect(route.current().section).toBe('entities');
+    // 清单里登记了、页面还没交付的段同样替换成第一段：先确认路由真的到过它，再等替换完成
+    const visited: string[] = [];
+    router.afterEach(to => void visited.push(to.path));
+    route.navigate('/audit');
+    await vi.waitFor(() => expect(visited).toEqual(['/audit', '/entities']));
     expect(route.current().section).toBe('entities');
   });
 });

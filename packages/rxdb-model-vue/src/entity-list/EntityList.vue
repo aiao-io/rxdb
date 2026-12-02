@@ -68,6 +68,13 @@ import DialogPortal from '../entity-dialog/DialogPortal.vue';
 import EntityDialog from '../entity-dialog/EntityDialog.vue';
 import EntityCreateDialog from '../entity-detail/EntityCreateDialog.vue';
 import EntityDetail from '../entity-detail/EntityDetail.vue';
+import {
+  AlertDialog,
+  AlertDialogBackdrop,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle
+} from '@ui-sdk/vue/alert-dialog';
 import type { EntityDetailDialogData } from '../entity-detail/entity-detail-types';
 import ListViewSettings from './ListViewSettings.vue';
 import QueryTable from '../entity-table/QueryTable.vue';
@@ -1459,36 +1466,39 @@ defineExpose({
       />
     </DialogPortal>
 
-    <!-- 删除确认弹层 -->
-    <DialogPortal
-      v-if="deleteConfirmRecord"
-      panel-class="entity-delete-confirm-dialog"
-      width="min(420px, calc(100vw - 1rem))"
-      @closed="cancelDelete"
+    <AlertDialog
+      :open="deleteConfirmRecord !== null"
+      @open-change="
+        open => {
+          if (!open) cancelDelete();
+        }
+      "
     >
-      <EntityDialog
-        :title="t('text.fe43bc43c2')"
-        @close-requested="cancelDelete"
+      <AlertDialogBackdrop class="fixed inset-0 bg-black/40" />
+      <AlertDialogContent
+        initial-focus="[data-delete-cancel]"
+        class="entity-delete-confirm-dialog border-base-300 bg-base-100 rounded-box fixed top-1/2 left-1/2 w-[min(420px,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 border p-4 shadow-xl"
       >
-        <p class="text-sm">{{ t('text.2ec52fff03', { p0: displayName }) }}</p>
+        <AlertDialogTitle class="mb-2 font-semibold">{{ t('text.fe43bc43c2') }}</AlertDialogTitle>
+        <AlertDialogDescription class="text-sm">{{ t('text.2ec52fff03', { p0: displayName }) }}</AlertDialogDescription>
         <div class="flex justify-end gap-2 pt-3">
           <button
             class="btn btn-sm"
             type="button"
+            data-delete-cancel
             @click="cancelDelete"
             >{{ t('common.cancel') }}</button
           >
           <button
             class="btn btn-error btn-sm"
-            data-testid="delete-confirm-submit"
             type="button"
+            data-testid="delete-confirm-submit"
             @click="confirmDelete"
+            >{{ t('common.delete') }}</button
           >
-            {{ t('common.delete') }}
-          </button>
         </div>
-      </EntityDialog>
-    </DialogPortal>
+      </AlertDialogContent>
+    </AlertDialog>
 
     <!-- M2M Selection Dialog -->
     <DialogPortal

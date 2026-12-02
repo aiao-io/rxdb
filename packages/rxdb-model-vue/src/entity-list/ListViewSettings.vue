@@ -4,19 +4,21 @@ const { t } = useModelI18n();
 import { useModelI18n } from '../i18n';
 
 import { ListViewSettingsController, moveListViewItem, type ListViewField, type ListViewState } from '@aiao/rxdb-model';
-import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover';
+import { Switch, SwitchThumb } from '@ui-sdk/vue/switch';
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 
 const props = defineProps<{ fields: ListViewField[]; value: ListViewState }>();
 const emit = defineEmits<{ change: [value: ListViewState] }>();
 const panel =
   'border-base-300 bg-base-100 m-0 w-80 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-lg border p-3 shadow-xl';
-const uid = `rxdb-list-settings-${useId()}`;
 const settings = useTemplateRef<HTMLElement>('settings');
 let controller: ListViewSettingsController | undefined;
 onMounted(() => {
   controller = new ListViewSettingsController(settings.value!, {
     fields: () => props.fields.map(field => field.field),
-    onReorder: fieldOrder => change({ fieldOrder })
+    onReorder: fieldOrder => change({ fieldOrder }),
+    positionPopover: false
   });
 });
 onBeforeUnmount(() => controller?.dispose());
@@ -29,12 +31,13 @@ const available = computed(() =>
 const sortable = computed(() => props.fields.filter(field => field.sortable));
 const change = (patch: Partial<ListViewState>) => emit('change', { ...props.value, ...patch });
 const titleOf = (field: string) => props.fields.find(item => item.field === field)?.title ?? field;
-const toggleField = (field: string, event: Event) =>
+const closeFields = (open: boolean) => {
+  if (!open) controller?.cancelDrag();
+};
+const toggleField = (field: string, checked: boolean) =>
   change({
     hiddenFields:
-      (event.target as HTMLInputElement).checked ?
-        props.value.hiddenFields.filter(name => name !== field)
-      : [...props.value.hiddenFields, field]
+      checked ? props.value.hiddenFields.filter(name => name !== field) : [...props.value.hiddenFields, field]
   });
 const sortDirection = (field: string, event: Event) =>
   change({
@@ -59,19 +62,16 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
     class="flex shrink-0 items-center gap-1"
     :aria-label="t('text.6b86260762')"
   >
-    <div>
-      <button
+    <Popover @open-change="closeFields">
+      <PopoverTrigger
         type="button"
-        :popovertarget="`${uid}-fields`"
         class="btn btn-ghost btn-sm"
-        >{{ t('text.1d83b16aa6') }}</button
+        >{{ t('text.1d83b16aa6') }}</PopoverTrigger
       >
-      <div
-        :id="`${uid}-fields`"
+      <PopoverContent
         :class="panel"
-        popover="auto"
+        :side-offset="4"
         data-list-view-popover
-        role="group"
         :aria-label="t('text.084463effd')"
       >
         <p class="mb-2 text-xs opacity-60">{{ t('text.d6e9f3d96d') }}</p>
@@ -92,15 +92,14 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
             >
             <label class="flex min-w-0 flex-1 items-center justify-between gap-3 text-sm">
               <span class="truncate">{{ field.title }}</span>
-              <input
-                type="checkbox"
-                role="switch"
-                class="toggle toggle-xs shrink-0"
+              <Switch
+                class="border-base-300 aria-checked:border-primary aria-checked:bg-primary bg-base-300 flex h-4 w-7 shrink-0 cursor-pointer items-center rounded-full border px-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                 :aria-label="t('text.b79914c1ca', { p0: field.title })"
                 :checked="!value.hiddenFields.includes(field.field)"
                 :disabled="visibleCount === 1 && !value.hiddenFields.includes(field.field)"
-                @change="toggleField(field.field, $event)"
-              />
+                @checked-change="toggleField(field.field, $event)"
+                ><SwitchThumb class="bg-base-100 size-2.5 rounded-full data-[checked]:translate-x-3"
+              /></Switch>
             </label>
           </div>
         </div>
@@ -110,22 +109,19 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
           @click="change({ fieldOrder: [], hiddenFields: [] })"
           >{{ t('text.7879eb052a') }}</button
         >
-      </div>
-    </div>
-    <div>
-      <button
+      </PopoverContent>
+    </Popover>
+    <Popover>
+      <PopoverTrigger
         type="button"
-        :popovertarget="`${uid}-sorts`"
         class="btn btn-ghost btn-sm"
         :class="{ 'btn-active': value.sorts.length }"
-        >{{ t('text.5a02694e20', { p0: value.sorts.length ? ` ${value.sorts.length}` : '' }) }}</button
+        >{{ t('text.5a02694e20', { p0: value.sorts.length ? ` ${value.sorts.length}` : '' }) }}</PopoverTrigger
       >
-      <div
-        :id="`${uid}-sorts`"
+      <PopoverContent
         :class="panel"
-        popover="auto"
+        :side-offset="4"
         data-list-view-popover
-        role="group"
         :aria-label="t('text.71b3e13c24')"
       >
         <p class="mb-2 text-xs opacity-60">{{ t('text.4562165f63') }}</p>
@@ -190,22 +186,19 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
           @click="change({ sorts: [] })"
           >{{ t('text.cdf8bcd4bf') }}</button
         >
-      </div>
-    </div>
-    <div>
-      <button
+      </PopoverContent>
+    </Popover>
+    <Popover>
+      <PopoverTrigger
         type="button"
-        :popovertarget="`${uid}-group`"
         class="btn btn-ghost btn-sm"
         :class="{ 'btn-active': value.groupBy }"
-        >{{ t('text.51cbff10d1', { p0: value.groupBy ? ' 1' : '' }) }}</button
+        >{{ t('text.51cbff10d1', { p0: value.groupBy ? ' 1' : '' }) }}</PopoverTrigger
       >
-      <div
-        :id="`${uid}-group`"
+      <PopoverContent
         :class="panel"
-        popover="auto"
+        :side-offset="4"
         data-list-view-popover
-        role="group"
         :aria-label="t('text.0dbd9be387')"
       >
         <label class="mb-2 block text-sm"
@@ -225,7 +218,7 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
           </select>
         </label>
         <p class="text-xs opacity-60">{{ t('text.02e429a961') }}</p>
-      </div>
-    </div>
+      </PopoverContent>
+    </Popover>
   </div>
 </template>

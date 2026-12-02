@@ -1,4 +1,4 @@
-import { createBootstrapScript, createMemoryStorage } from '@aiao/rxdb-admin';
+import { createBootstrapScript, createMemoryStorage, visibleWidgets } from '@aiao/rxdb-admin';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createServer } from 'vite';
@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bindWorkbenchNavigator,
   createWorkbenchShell,
+  HIDDEN_WIDGETS,
   normalizeSearchPageSize,
   readLegacyPreferences,
   SEARCH_PAGE_SIZE_KEY,
@@ -152,6 +153,21 @@ describe('workbench-shell', () => {
     });
     expect(readLegacyPreferences(createMemoryStorage({ theme: 'auto', 'workbench-sidebar-pinned': '1' }))).toBeNull();
     expect(readLegacyPreferences(createMemoryStorage({ theme: 'light' }))).toEqual({ theme: { name: 'light' } });
+  });
+
+  it('顶栏只留全局入口：语言、时区、主题、全屏、刷新、锁屏默认收起，偏好里打开语言后它回到顶栏（D-26，ADMIN-US-227 AC#1）', () => {
+    expect([...HIDDEN_WIDGETS].sort()).toEqual(['fullscreen', 'language', 'lock', 'refresh', 'theme', 'timezone']);
+    const shell = createWorkbenchShell(undefined, { storage: { local: createMemoryStorage() }, host: {} });
+    try {
+      expect(visibleWidgets(shell.preferences.value.widget)).toEqual(['search', 'preferences']);
+      shell.preferences.setPath(
+        'widget.hidden',
+        shell.preferences.value.widget.hidden.filter(key => key !== 'language')
+      );
+      expect(visibleWidgets(shell.preferences.value.widget)).toEqual(['search', 'language', 'preferences']);
+    } finally {
+      shell.destroy();
+    }
   });
 
   it('外壳带搜索条数扩展，默认 20；手风琴默认关闭以保持两组始终展开', () => {

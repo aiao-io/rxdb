@@ -28,7 +28,10 @@ export const menu: MenuNode<AdminIcon>[] = [
 
 // ───────────────────────── 宿主与挂载 ─────────────────────────
 
-/** {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxdbAdminPage` 页面内容（刷新时重建）。 */
+/**
+ * {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxdbAdminPage` 页面内容（刷新时重建）。
+ * `withStatusBarStart` / `withStatusBarEnd` 控制是否投影状态栏左右扩展位，对应 React 的 `statusBarStart` / `statusBarEnd`。
+ */
 @Component({
   selector: 'rxdb-admin-test-host',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +46,12 @@ export const menu: MenuNode<AdminIcon>[] = [
       [navigating]="navigating()"
       [url]="url()"
     >
+      @if (withStatusBarStart()) {
+        <b data-testid="status-start" statusBarStart>分支：main</b>
+      }
+      @if (withStatusBarEnd()) {
+        <b data-testid="status-end" statusBarEnd>在线</b>
+      }
       <p *rxdbAdminPage data-testid="page">页面内容</p>
     </rxdb-admin-layout>
   `
@@ -52,14 +61,18 @@ export class TestHostComponent {
   readonly url = input('/entities/assets/Asset');
   readonly navigating = input(false);
   readonly withMenuExtra = input(false);
+  readonly withStatusBarStart = input(false);
+  readonly withStatusBarEnd = input(false);
 }
 
-/** 宿主输入（对应 React 的 `AdminLayoutProps`；`withMenuExtra` 对应 `renderMenuExtra`）。 */
+/** 宿主输入（对应 React 的 `AdminLayoutProps`；`withMenuExtra` 对应 `renderMenuExtra`，`withStatusBar*` 对应 `statusBar*`）。 */
 export interface HostProps {
   readonly menu: readonly MenuNode<AdminIcon>[];
   readonly url: string;
   readonly navigating: boolean;
   readonly withMenuExtra: boolean;
+  readonly withStatusBarStart: boolean;
+  readonly withStatusBarEnd: boolean;
 }
 
 export interface MountedComponent<T> extends TestShell<AdminIcon> {

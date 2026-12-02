@@ -15,11 +15,16 @@ export interface AccountMenuOptions {
   navigate: (url: string) => void;
   /** 当前地址（路径 + 查询 + 片段）：未登录时点「登录」，登录后回到这里。 */
   currentUrl: () => string;
+  /**
+   * 本机数据（未同步）子树的地址（ADMIN-US-237 AC#12）：给出时菜单里有「本机数据（未同步）」，点它到这里；
+   * ADMIN-US-267 下线本机工作台库时不再给出。
+   */
+  localDataPath?: string;
 }
 
 /**
- * 后台外壳顶栏右侧的账号菜单（全局认证的入口）：未登录时是「登录」，登录后是头像 + 邮箱，展开后有账号信息与「退出账号」。
- * 进入团队空间改在顶栏的空间切换器里（ADMIN-US-237）。
+ * 后台外壳顶栏右侧的账号菜单（全局认证的入口）：未登录时是「登录」，登录后只显示头像（D-26：可访问名称与悬停提示带邮箱），
+ * 展开后有邮箱与登录状态、「本机数据（未同步）」入口（ADMIN-US-237）与「退出账号」。登录后直接进入工作台，没有空间清单（D-25）。
  *
  * @remarks
  * 退出经全局会话：先跑登记过的退出前检查（例如团队协作的编辑界面还有没保存的输入），被拒绝时原因显示在菜单里；
@@ -56,12 +61,14 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     );
     details.setAttribute('data-testid', 'account-menu');
     details.open = open;
-    // 可访问名称由内容给出（「账号：」+ 邮箱）：不用 aria-label，免得与头像首字母这样的可见文字对不上
+    // 顶栏只显示头像（D-26 第 2 项）：可访问名称由内容给出（「账号：」+ 邮箱，后者只给读屏），不用 aria-label，
+    // 免得与头像首字母这样的可见文字对不上；悬停提示是邮箱
+    summary.className = 'btn btn-ghost btn-sm btn-circle';
+    summary.title = email;
     summary.append(
       element('span', tx('账号：{v0}', { v0: '' }), 'sr-only', true),
       avatar(email, 'xs'),
-      element('span', email, 'sr-only lg:not-sr-only lg:inline-block lg:max-w-48 lg:truncate lg:align-middle', true),
-      icon('chevron-down', 'size-3.5')
+      element('span', email, 'sr-only', true)
     );
     const identity = element('div', '', 'flex items-center gap-3 px-2 py-2');
     const text = element('div', '', 'min-w-0');
@@ -73,6 +80,7 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     text.append(element('p', email, 'truncate text-sm font-medium', true), status);
     identity.append(avatar(email, 'md'), text);
     const list = element('ul', '', 'menu w-full p-0');
+    if (options.localDataPath) list.append(localData(options.localDataPath));
     const logout = element('li');
     const out = element('button', '');
     out.type = 'button';
@@ -89,6 +97,21 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     panel.append(identity, element('div', '', 'h-px bg-base-300'), list);
     if (failure) panel.append(alert(failure, 'warning'));
     return details;
+  }
+  /** 「本机数据（未同步）」：到本机数据子树，收起菜单（ADMIN-US-237 AC#12）。 */
+  function localData(path: string): HTMLLIElement {
+    const item = element('li');
+    const link = element('button', '');
+    link.type = 'button';
+    link.dataset['testid'] = 'account-local-data';
+    link.append(icon('hard-drive'), element('span', '本机数据（未同步）'));
+    link.addEventListener('click', () => {
+      const details = host.querySelector('details');
+      if (details) details.open = false;
+      options.navigate(path);
+    });
+    item.append(link);
+    return item;
   }
   const close = (event: Event) => {
     const details = host.querySelector('details');

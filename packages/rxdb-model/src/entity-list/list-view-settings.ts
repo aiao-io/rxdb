@@ -8,6 +8,8 @@ export interface ListViewSettingsControllerOptions {
   fields: () => readonly string[];
   /** 提交字段的新顺序。 */
   onReorder: (fields: string[]) => void;
+  /** 定位由外部弹层接管时，关闭内部的 DOM 弹层监听。 */
+  positionPopover?: boolean;
 }
 
 /** 三框架共用的列表配置弹层定位、指针拖拽与键盘重排。 */
@@ -33,11 +35,13 @@ export class ListViewSettingsController {
         options.onReorder(reordered);
       }
     });
-    root.addEventListener('toggle', this.#onToggle, true);
+    if (options.positionPopover !== false) {
+      root.addEventListener('toggle', this.#onToggle, true);
+      window.addEventListener('resize', this.#position);
+      window.addEventListener('scroll', this.#position, true);
+    }
     root.addEventListener('pointerdown', this.#onPointerDown);
     root.addEventListener('keydown', this.#onKeydown);
-    window.addEventListener('resize', this.#position);
-    window.addEventListener('scroll', this.#position, true);
   }
 
   /** 释放弹层与拖拽监听，取消尚未提交的拖拽。 */
@@ -49,6 +53,11 @@ export class ListViewSettingsController {
     this.#root.removeEventListener('keydown', this.#onKeydown);
     window.removeEventListener('resize', this.#position);
     window.removeEventListener('scroll', this.#position, true);
+  }
+
+  /** 弹层关闭时丢弃尚未提交的拖拽。 */
+  cancelDrag(): void {
+    this.#drag.cancel();
   }
 
   readonly #position = (): void => {
@@ -71,7 +80,7 @@ export class ListViewSettingsController {
       return;
     }
     if (this.#popover !== panel) return;
-    this.#drag.cancel();
+    this.cancelDrag();
     this.#popover = null;
   };
 

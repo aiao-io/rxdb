@@ -332,7 +332,7 @@ describe('session verification and access recovery', () => {
     expect(ledger.list('alice')[0].locked).toBe(true);
     expect(database.closed).toBe(true);
     expect(controller.tasks.database).toBeUndefined();
-    expect(() => controller.tasks.assert(aliceTask)).toThrow('空间里的修改已锁定');
+    expect(() => controller.tasks.assert(aliceTask)).toThrow('工作台里的修改已锁定');
   });
   it('restores a cached offline context without issuing requests and rejects an expired grant', async () => {
     const { controller, storage, databases, database } = await initialized();
@@ -360,13 +360,10 @@ describe('session verification and access recovery', () => {
     expect(expired.user).toBeNull();
     expect(expired.offlineDrafts).toEqual([]);
   });
-  it('离线进入载入过的空间：不发请求打开团队库、回到库里当前的分支，空间名取切换器缓存；没载入过的空间要求联网（ADMIN-US-237 AC#5）', async () => {
+  it('离线进入载入过的工作台：不发请求打开团队库、回到库里当前的分支，工作台名取在线进入时记下的；没载入过的要求联网（ADMIN-US-237 AC#5）', async () => {
     const { controller, storage, databases, database, ledger } = await initialized();
     ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
-    localStorage.setItem(
-      'admin-collaboration-spaces:alice',
-      JSON.stringify({ entries: [{ teamId: 'team', appId: 'assets', name: '团队甲', role: 'admin' }], fetchedAt: 1 })
-    );
+    ledger.rememberWorkbench('alice', { teamId: 'team', appId: 'assets', name: '团队甲' });
     database.edit();
     controller.dispose();
     vi.stubGlobal('navigator', { onLine: false });
@@ -387,6 +384,18 @@ describe('session verification and access recovery', () => {
     expect(cold.task).toMatchObject({ saved: 1, branchId: database.active });
     expect(exchange).not.toHaveBeenCalled();
     expect(team).not.toHaveBeenCalled();
+  });
+  it('部署里唯一的工作区：在线进入时记下这个身份进入的工作台，此设备留有副本；读到的清单里没有时为 null（ADMIN-US-237）', async () => {
+    const { controller, ledger } = await initialized();
+    expect(controller.workbench()).toEqual({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.rememberedWorkbench()).toBeNull();
+    expect(controller.hasDeviceCopy()).toBe(false);
+    await controller.selectWorkspace(controller.workbench()!);
+    expect(ledger.workbench('alice')).toEqual({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.rememberedWorkbench()).toEqual({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.hasDeviceCopy()).toBe(true);
+    controller.workspaces = [];
+    expect(controller.workbench()).toBeNull();
   });
   it('同步工作台在身份变化时释放控制器并锁定本机任务；普通释放（页面卸载）不锁', async () => {
     const { controller, ledger, database } = await initialized();
@@ -861,7 +870,7 @@ describe('on-demand content', () => {
     const request = vi.spyOn(controller.reader, 'commit');
     expect(controller.commitContent('c1')).toBeUndefined();
     expect(controller.candidateContent('k1')).toBeUndefined();
-    await vi.waitFor(() => expect(controller.message).toBe('先选择空间'));
+    await vi.waitFor(() => expect(controller.message).toBe('先进入工作台'));
     expect(controller.user?.id).toBe('alice');
     expect(request).not.toHaveBeenCalled();
   });
@@ -1036,8 +1045,8 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
       originTaskId: null
     };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
-    exchange.mockRejectedValue(new CollaborationError('unavailable', '读取空间数据失败，请稍后重试'));
-    await expect(controller.openTask('task2')).rejects.toMatchObject({ message: '读取空间数据失败，请稍后重试' });
+    exchange.mockRejectedValue(new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试'));
+    await expect(controller.openTask('task2')).rejects.toMatchObject({ message: '读取工作台数据失败，请稍后重试' });
     expect(controller.task).toBeNull();
     expect(ledger.list('alice').map(entry => entry.context.taskId)).toEqual(['task']);
   });
@@ -1641,7 +1650,7 @@ describe('requests older than the receipt retention period', () => {
     );
     return send;
   }
-  const expiredMessage = '上次请求已超过回执保留期，无法确认是否已生效，请核对空间状态后重新发送或放弃';
+  const expiredMessage = '上次请求已超过回执保留期，无法确认是否已生效，请核对工作台状态后重新发送或放弃';
   it('records when a pending request was first sent, keeps that time across retries and out of the command', async () => {
     const { controller } = await setup();
     const before = Date.now();
@@ -2000,7 +2009,7 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
   it('Supabase 查询暂不可用时提示并保留会话、任务与待上传的提交，恢复后补齐，不伪报同步成功', async () => {
     const { controller, team, ledger, database } = await joined();
     await controller.openTask('task');
-    team.mockRejectedValue(new CollaborationError('unavailable', '读取空间数据失败，请稍后重试'));
+    team.mockRejectedValue(new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试'));
     const send = vi.spyOn(controller.api, 'command');
     database.edit();
     // 团队页读取按退避有限重试（500 + 1000 + 2000 毫秒）：假时钟一次走完，用例不真的等 3.5 秒
@@ -2011,7 +2020,7 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     await failed;
     vi.useRealTimers();
     expect(team).toHaveBeenCalledTimes(reads + 4);
-    expect(controller.message).toBe('读取空间数据失败，请稍后重试');
+    expect(controller.message).toBe('读取工作台数据失败，请稍后重试');
     expect(controller.user?.id).toBe('alice');
     expect(controller.task).toMatchObject({ saved: 0, unpushed: 1 });
     expect(send).not.toHaveBeenCalled();
@@ -2081,7 +2090,7 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
       reentrant.push(!controller.workspace && controller.workspaces.some(entry => entry.teamId === 'team'))
     );
     revoke(['alice']);
-    await vi.waitFor(() => expect(controller.message).toBe('你已不是这个空间的成员，空间里的修改已锁定'));
+    await vi.waitFor(() => expect(controller.message).toBe('你已不是工作台的成员，工作台里的修改已锁定'));
     expect(reentrant).not.toContain(true);
     expect(controller.snapshot).toBeNull();
     expect(controller.workspace).toBeNull();

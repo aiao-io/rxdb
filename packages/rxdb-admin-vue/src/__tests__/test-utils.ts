@@ -25,12 +25,17 @@ export const menu: MenuNode<Component>[] = [
   }
 ];
 
-/** {@link AdminLayout} 的插槽，写法对应 React 版的 `brandIcon` / `renderMenuExtra` / `headerStart` / `headerEnd`。 */
+/**
+ * {@link AdminLayout} 的插槽，写法对应 React 版的 `brandIcon` / `renderMenuExtra` / `headerStart` / `headerEnd` /
+ * `statusBarStart` / `statusBarEnd`。
+ */
 export interface LayoutSlots {
   'brand-icon'?: () => VNodeChild;
   'menu-extra'?: (props: { node: MenuNode<Component> }) => VNodeChild;
   'header-start'?: () => VNodeChild;
   'header-end'?: () => VNodeChild;
+  'status-bar-start'?: () => VNodeChild;
+  'status-bar-end'?: () => VNodeChild;
 }
 
 /** 挂载时可改的布局输入，`rerender` 传入同样的形状。 */

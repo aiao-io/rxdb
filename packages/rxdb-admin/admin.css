@@ -89,6 +89,7 @@
     --admin-sidebar-expanded-width: 240px;
     --admin-header-height: 56px;
     --admin-footer-height: 48px;
+    --admin-status-bar-height: 1.75rem;
     --admin-content-max-width: none;
     --admin-content-padding: 0;
     --admin-motion: 240ms;
@@ -176,6 +177,12 @@
   .admin-shell[data-layout='header-sidebar-nav']:not([data-mobile='true']) .admin-footer {
     grid-column: 2;
     grid-row: 4;
+  }
+
+  /* 状态栏与顶栏同宽：横跨整个窗口，落在显式网格之后的第 5 行，侧栏（2 / -1）止于它之上 */
+  .admin-shell[data-layout='header-sidebar-nav']:not([data-mobile='true']) .admin-status-bar {
+    grid-column: 1 / -1;
+    grid-row: 5;
   }
 
   .admin-skip-link {
@@ -741,6 +748,59 @@
     position: sticky;
     inset-block-end: 0;
     z-index: 10;
+  }
+
+  /*
+   * ── 状态栏 ──
+   * 内容列的最后一个子元素：页脚之下、贴住窗口底边，高度固定、不随页脚与最大化隐藏，内容区（flex: 1 1 auto）自动扣除它的高度。
+   * 与顶栏同宽：顶栏横跨整个窗口的布局里它也横跨；侧栏导航布局里在内容列，侧栏仍占满整个高度。
+   *
+   * 窄屏（含放不下的任何宽度）的收起规则：状态栏始终单行，不换行、不出现横向滚动条；左右两侧各是最小宽度为 0 的弹性容器，
+   * 空间不足时先收缩右侧（右侧内容从右往左被裁掉，直到整侧收起），左侧保持自身宽度、至多占满整行。
+   * 只在横向裁剪（overflow-x: clip），纵向保持可见，键盘焦点环不会被截掉。需要省略号的文字由应用在自己的元素上加 truncate。
+   */
+  .admin-status-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    height: var(--admin-status-bar-height);
+    padding-inline: 0.75rem;
+    overflow-x: clip;
+    overflow-y: visible;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    color: var(--color-base-content);
+    border-block-start: 1px solid var(--admin-border);
+    background: var(--color-base-200);
+  }
+
+  .admin-status-bar-start,
+  .admin-status-bar-end {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .admin-status-bar-start {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .admin-status-bar-end {
+    flex: 0 1 auto;
+    margin-inline-start: auto;
+  }
+
+  @media (max-width: 768px) {
+    .admin-status-bar {
+      gap: 0.5rem;
+      padding-inline: 0.5rem;
+    }
   }
 
   /* ── 水印 ── */
@@ -1339,7 +1399,8 @@
     .admin-header,
     .admin-tabbar,
     .admin-content,
-    .admin-footer {
+    .admin-footer,
+    .admin-status-bar {
       border: 0;
       border-radius: var(--radius-box);
     }

@@ -5,7 +5,8 @@
  *
  * @remarks
  * 判定按「停用说法 + 允许的固定搭配」：文本里出现某个停用说法，且这一处不落在任何一个允许的固定搭配里，即为违规。
- * 「团队」只允许出现在「团队空间」「团队分支」里；「同步」只允许出现在「同步中心」「同步中」「未同步」里。
+ * D-25 之后指称这份数据的只有「工作台」（Workbench）：「空间」「团队空间」「工作区」与「直接推送」「同步中心」都停用；
+ * 「团队」只允许出现在「团队分支」里，「空间」只允许出现在「命名空间」里；「同步」只允许出现在「同步中」「未同步」里。
  */
 
 /** 一个概念。 */
@@ -22,12 +23,12 @@ export interface GlossaryTerm {
 
 /** C07 的词汇表。 */
 export const glossary: readonly GlossaryTerm[] = [
-  { zh: '空间', en: 'Space', retiredZh: ['团队', '工作区'], retiredEn: ['team', 'workspace'] },
+  { zh: '工作台', en: 'Workbench', retiredZh: ['空间', '团队', '工作区'], retiredEn: ['space', 'team', 'workspace'] },
   { zh: '主干', en: 'Main', retiredZh: ['共享数据', '共享分支'], retiredEn: ['shared data', 'shared branch'] },
   { zh: '分支', en: 'Branch', retiredZh: ['任务', '开始修改'], retiredEn: ['task'] },
   { zh: '修改', en: 'Changes', retiredZh: ['已保存未提交', '已提交未同步', '草稿'], retiredEn: ['draft'] },
   { zh: '版本', en: 'Version', retiredZh: ['提交'], retiredEn: ['commit'] },
-  { zh: '推送', en: 'Push', retiredZh: ['同步'], retiredEn: ['sync'] },
+  { zh: '推送', en: 'Push', retiredZh: ['同步', '直接推送'], retiredEn: ['sync', 'direct push'] },
   { zh: '拉取', en: 'Pull', retiredZh: ['拉取远端版本', '刷新团队状态'], retiredEn: [] },
   { zh: '送审', en: 'Submit for review', retiredZh: ['创建 PR', '请求审核'], retiredEn: [] },
   { zh: '变更请求', en: 'Change request', retiredZh: ['PR'], retiredEn: ['pull request', 'PR'] },
@@ -40,20 +41,23 @@ export const glossary: readonly GlossaryTerm[] = [
     retiredEn: ['approval policy']
   },
   { zh: '合并权', en: 'Merge permission', retiredZh: ['发布权', '合并到共享数据', '编辑与提交'], retiredEn: [] },
-  { zh: '需要处理', en: 'Needs attention', retiredZh: ['待确认请求'], retiredEn: [] }
+  { zh: '需要处理', en: 'Needs attention', retiredZh: ['待确认请求'], retiredEn: [] },
+  { zh: '我的修改', en: 'My changes', retiredZh: ['同步中心'], retiredEn: ['sync center'] }
 ];
 
-/** 允许的固定搭配：停用说法落在这些词里不算违规。 */
-export const allowedPhrasesZh: readonly string[] = ['团队空间', '团队分支', '同步中心', '同步中', '未同步'];
+/** 允许的固定搭配：停用说法落在这些词里不算违规（「命名空间」是实体的命名空间，不指这份数据）。 */
+export const allowedPhrasesZh: readonly string[] = ['团队分支', '命名空间', '同步中', '未同步'];
 
 /** 英文的允许搭配。 */
-export const allowedPhrasesEn: readonly string[] = [
-  'team space',
-  'team branch',
-  'sync center',
-  'syncing',
-  'not synced'
-];
+export const allowedPhrasesEn: readonly string[] = ['team branch', 'syncing', 'not synced'];
+
+/** 主干保护的三档（C12「主干保护与一键合并」）：中文与英文的档名各只有这三个。 */
+export const protectionLevelWords: Readonly<Record<'none' | 'review' | 'stages', { zh: string; en: string }>> =
+  Object.freeze({
+    none: { zh: '无需审核', en: 'No review required' },
+    review: { zh: '需要审核', en: 'Review required' },
+    stages: { zh: '多级审批', en: 'Multi-stage approval' }
+  });
 
 /** 分支状态的六个固定词（C09）：「仅在此设备」只作分支状态，不修饰修改。 */
 export const branchStateWords: readonly string[] = ['仅在此设备', '已推送', '审核中', '已合并', '已接替', '已归档'];

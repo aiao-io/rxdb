@@ -10,6 +10,7 @@ import { Footer } from './footer.js';
 import { Header } from './header.js';
 import type { RenderMenuExtra } from './menu-tree.js';
 import { Sidebar } from './sidebar.js';
+import { StatusBar } from './status-bar.js';
 
 /** {@link AdminLayout} 的属性。 */
 export interface AdminLayoutProps {
@@ -29,6 +30,10 @@ export interface AdminLayoutProps {
   readonly headerStart?: ReactNode;
   /** 顶栏部件区之后的扩展内容。 */
   readonly headerEnd?: ReactNode;
+  /** 底部状态栏左侧的扩展内容；两侧都没有内容时不渲染状态栏。 */
+  readonly statusBarStart?: ReactNode;
+  /** 底部状态栏右侧的扩展内容；窄屏放不下时先于左侧收起。 */
+  readonly statusBarEnd?: ReactNode;
 }
 
 function restartEnterAnimation(element: HTMLElement): void {
@@ -38,7 +43,7 @@ function restartEnterAnimation(element: HTMLElement): void {
 }
 
 /**
- * 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。
+ * 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚 / 状态栏，外加偏好抽屉、命令面板、锁屏与水印。
  * 布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。
  * @param props - 菜单、当前地址、路由出口与扩展槽。
  * @returns 外壳元素。
@@ -51,7 +56,9 @@ export function AdminLayout({
   brandIcon,
   renderMenuExtra,
   headerStart,
-  headerEnd
+  headerEnd,
+  statusBarStart,
+  statusBarEnd
 }: AdminLayoutProps): ReactElement {
   const shell = useAdminShell();
   const t = useAdminText();
@@ -111,6 +118,7 @@ export function AdminLayout({
           </div>
         </main>
         <Footer />
+        <StatusBar start={statusBarStart} end={statusBarEnd} />
       </div>
       <Watermark />
       <PreferencesDrawer />

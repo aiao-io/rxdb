@@ -2,9 +2,8 @@ export * from './auth.js';
 export * from './client/import-anonymous.js';
 export type { CollaborationLabels } from './client/labels.js';
 export * from './client/mount.js';
-// 空间路由（ADMIN-US-237）：旧地址 /collaboration 的去向
+// 工作台路由（ADMIN-US-237）：三端工作台布局把地址交给协作界面
 export { SpaceRouteBridge } from './client/space-route.js';
-export { collaborationRedirect } from './client/space-switcher.js';
 export {
   TEAM_GRANTS_ADAPTER,
   teamDatabaseName,
@@ -19,7 +18,8 @@ export type { AttentionItem } from './client/attention.js';
 export { describe as describeBranch, mountBranchChip, type BranchChipOptions } from './client/branch-chip.js';
 export {
   mountSyncGroup,
-  syncGroupCollapseWidth,
+  syncActionName,
+  syncActionReason,
   type MobileSignal,
   type SyncGroupOptions,
   type SyncGroupSource
@@ -35,12 +35,13 @@ export {
   defaultSyncWorkbench,
   spaceAccessCommandKeys,
   spaceAccessKeys,
+  syncActionOf,
   syncWorkbench,
   syncWorkbenchCommandKeys,
   syncWorkbenchKeys,
   type SpaceAccessState,
+  type SyncAction,
   type SyncBranch,
-  type SyncCenterPanel,
   type SyncRoundResult,
   type SyncSpace,
   type SyncWorkbenchDependencies,

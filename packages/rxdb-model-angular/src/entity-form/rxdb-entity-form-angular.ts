@@ -14,6 +14,7 @@ import { DatePipe, JsonPipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, type TemplateRef } from '@angular/core';
 import { injectEntityForm } from '../headless/bindings';
 import { useModelI18n } from '../i18n';
+import { FormSelectComponent } from './form-select.component';
 
 /**
  * 元数据驱动表单组件：按字段类型渲染对应输入控件，支持 create / edit / view 三模式；
@@ -21,7 +22,7 @@ import { useModelI18n } from '../i18n';
  */
 @Component({
   selector: 'rxdb-entity-form',
-  imports: [DatePipe, JsonPipe, NgTemplateOutlet],
+  imports: [DatePipe, JsonPipe, NgTemplateOutlet, FormSelectComponent],
   template: `<form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault(); onSubmit()">
     @for (field of editableFields(); track field.field) {
       <fieldset class="fieldset" [class.md:col-span-2]="isWideField(field)">
@@ -44,20 +45,14 @@ import { useModelI18n } from '../i18n';
               />
             }
             @case ('enum') {
-              <select
-                class="select"
-                [value]="formData()[field.field] ?? ''"
-                (change)="onFieldChange(field, $any($event.target).value)"
-              >
-                @if (field.nullable) {
-                  <option value="">{{ t('text.98057319c7') }}</option>
-                }
-                @for (val of field.enumValues ?? []; track val) {
-                  <option [disabled]="enumOptionDisabled(field, val)" [value]="val">
-                    {{ enumOptionLabel(field, val) }}
-                  </option>
-                }
-              </select>
+              <rxdb-form-select
+                [allowEmpty]="!!field.nullable"
+                [label]="field.displayName"
+                [options]="enumSelectOptions(field)"
+                [placeholder]="t('text.98057319c7')"
+                [value]="selectedRelatedId(field)"
+                (valueChange)="onFieldChange(field, $event)"
+              />
             }
             @case ('date') {
               <input
@@ -173,39 +168,17 @@ import { useModelI18n } from '../i18n';
                 (change)="onFieldChange(field, $any($event.target).value)"
               ></textarea>
             }
-            @case ('oneToOne') {
-              @let selectedId = selectedRelatedId(field);
-              <div class="flex items-center gap-2">
-                <select class="select min-w-0 flex-1" (change)="onFieldChange(field, $any($event.target).value)">
-                  <option [selected]="selectedId === ''" value="">{{ t('text.98057319c7') }}</option>
-                  @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
-                    <option [selected]="selectedId === item.id" [value]="item.id">
-                      {{ item.displayName }}
-                    </option>
-                  }
-                </select>
-                <ng-container
-                  [ngTemplateOutlet]="relationFieldAction() ?? null"
-                  [ngTemplateOutletContext]="relationActionContext(field)"
-                />
-              </div>
-              @if ((relatedItemsMap().get(field.field) ?? []).length === 0) {
-                <span class="text-warning text-xs" data-testid="relation-empty-hint">
-                  {{ t('text.5366e25b36', { p0: field.displayName }) }}
-                </span>
-              }
-            }
+            @case ('oneToOne')
             @case ('manyToOne') {
-              @let selectedId = selectedRelatedId(field);
               <div class="flex items-center gap-2">
-                <select class="select min-w-0 flex-1" (change)="onFieldChange(field, $any($event.target).value)">
-                  <option [selected]="selectedId === ''" value="">{{ t('text.98057319c7') }}</option>
-                  @for (item of relatedItemsMap().get(field.field) ?? []; track item.id) {
-                    <option [selected]="selectedId === item.id" [value]="item.id">
-                      {{ item.displayName }}
-                    </option>
-                  }
-                </select>
+                <rxdb-form-select
+                  [allowEmpty]="true"
+                  [label]="field.displayName"
+                  [options]="relatedSelectOptions(field)"
+                  [placeholder]="t('text.98057319c7')"
+                  [value]="selectedRelatedId(field)"
+                  (valueChange)="onFieldChange(field, $event)"
+                />
                 <ng-container
                   [ngTemplateOutlet]="relationFieldAction() ?? null"
                   [ngTemplateOutletContext]="relationActionContext(field)"
@@ -496,6 +469,21 @@ export class EntityFormComponent {
       : [];
     const next = checked ? [...list, value] : list.filter(v => v !== value);
     this.onFieldChange(field, next);
+  }
+
+  protected enumSelectOptions(field: FormFieldConfig) {
+    return (field.enumValues ?? []).map(value => ({
+      value,
+      label: this.enumOptionLabel(field, value),
+      disabled: this.enumOptionDisabled(field, value)
+    }));
+  }
+
+  protected relatedSelectOptions(field: FormFieldConfig) {
+    return (this.relatedItemsMap().get(field.field) ?? []).map(({ id, displayName }) => ({
+      value: id,
+      label: displayName
+    }));
   }
 
   protected selectedRelatedId(field: FormFieldConfig): string {

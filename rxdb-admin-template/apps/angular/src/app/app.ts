@@ -24,23 +24,15 @@ import {
   RouterOutlet
 } from '@angular/router';
 import { LucideDatabase as Database, LucideDynamicIcon } from '@lucide/angular';
-import {
-  authSession,
-  closeSpaceTabs,
-  parseSpacePath,
-  sameSpace,
-  shellLocation,
-  SpaceLocations
-} from '@rxdb-admin-template/collaboration/auth';
+import { authSession, closeSpaceTabs, isLocalDataPath, shellLocation } from '@rxdb-admin-template/collaboration/auth';
 import { prepareOfflineShell } from '@rxdb-admin-template/collaboration/offline-shell';
 import { filter, map } from 'rxjs';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
 import { AccountMenu } from './shell/account-menu';
 import { loginUrl } from './shell/auth-gate';
 import { createRecordSearchSource } from './shell/record-search';
-import { ShellLocation } from './shell/shell-location';
 import { SyncSlot } from './shell/sync-slot';
-import { buildSpaceMenu, buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
+import { buildLocalMenu, buildSpaceMenu, entryOfMenuId } from './shell/workbench-menu';
 import { bindWorkbenchNavigator, workbenchShell } from './shell/workbench-shell';
 
 @Component({
@@ -87,7 +79,6 @@ export class EntityCount {
     LucideDynamicIcon,
     EntityCount,
     AccountMenu,
-    ShellLocation,
     SyncSlot
   ],
   template: `@if (loginPage()) {
@@ -100,8 +91,10 @@ export class EntityCount {
             <app-entity-count [entry]="entry" />
           }
         </ng-template>
-        <app-shell-location headerStart />
-        <app-sync-slot headerEnd />
+        <!-- 本机数据（未同步）的页面上没有同步组（ADMIN-US-237 AC#3、AC#12）；内核仍留在工作台，回执与通知照收 -->
+        @if (!local()) {
+          <app-sync-slot headerEnd />
+        }
         <app-account-menu headerEnd />
         <router-outlet *rxdbAdminPage />
       </rxdb-admin-layout>
@@ -111,10 +104,10 @@ export class App {
   private readonly db = useRxDB();
   private readonly router = inject(Router);
   private readonly i18n = useI18n();
-  /** 外壳的位置信号（ADMIN-US-227）：侧栏的空间菜单按它里面的权限决定成员页（ADMIN-US-237）。 */
+  /** 外壳的位置信号（ADMIN-US-227）：侧栏的工作台菜单按它里面的权限决定成员页等（ADMIN-US-237）。 */
   private readonly here = signal(shellLocation.value);
-  /** 当前地址所在的空间（空间子树之外为 null）。 */
-  private readonly inSpace = computed(() => parseSpacePath(new URL(this.url(), 'https://app.invalid').pathname));
+  /** 当前地址在不在本机数据子树里（`/local/…`）。 */
+  protected readonly local = computed(() => isLocalDataPath(new URL(this.url(), 'https://app.invalid').pathname));
   readonly Database = Database;
   readonly entries = visibleEntityEntries(this.db.config.entities);
   readonly entryOfMenuId = entryOfMenuId;
@@ -125,13 +118,11 @@ export class App {
     ),
     { initialValue: this.router.url }
   );
-  /** 空间子树里侧栏换成空间菜单，其余地址是本机数据菜单。 */
+  /** 侧栏（ADMIN-US-237）：本机数据子树里是本机数据的菜单，其余是工作台的菜单；成员页等按位置信号里的权限决定。 */
   readonly menu = computed(() => {
-    const inSpace = this.inSpace();
-    if (!inSpace) return buildWorkbenchMenu(this.db.config.entities, this.i18n.t);
+    if (this.local()) return buildLocalMenu(this.db.config.entities, this.i18n.t);
     const here = this.here();
-    const permissions = here.kind === 'space' && sameSpace(here, inSpace.space) ? here.permissions : [];
-    return buildSpaceMenu(inSpace.space, permissions, this.i18n.t);
+    return buildSpaceMenu(here.kind === 'space' ? here.permissions : [], this.i18n.t);
   });
   /** 登录页在后台外壳之外单独渲染。 */
   readonly loginPage = computed(() => this.url().startsWith('/login'));
@@ -155,7 +146,7 @@ export class App {
     const session = authSession();
     let previous = session.user?.id ?? null;
     const follow = () => {
-      // 退出或换成另一个账号：关掉空间地址的页签（页签栏按设备共用，ADMIN-US-237 AC#9）
+      // 退出或换成另一个账号：关掉工作台地址的页签（页签栏按设备共用，ADMIN-US-237 AC#9）
       const next = session.user?.id ?? null;
       if (previous && next !== previous) closeSpaceTabs(workbenchShell.tabs);
       previous = next;
@@ -168,10 +159,10 @@ export class App {
     };
     session.addEventListener('identity', follow);
     inject(DestroyRef).onDestroy(() => session.removeEventListener('identity', follow));
-    // 命令面板的记录搜索查的是本机数据库：空间子树里不登记，免得跳转离开空间（空间内搜索归 ADMIN-US-247）
+    // 命令面板的记录搜索查的是本机数据库：只在本机数据子树里登记（工作台的搜索归 ADMIN-US-247）
     const stop = effect(onCleanup => {
       this.i18n.locale();
-      if (this.inSpace()) return;
+      if (!this.local()) return;
       onCleanup(
         workbenchShell.palette.registerSource(
           createRecordSearchSource(this.db, url => void this.router.navigateByUrl(url), this.i18n.t)
@@ -181,20 +172,18 @@ export class App {
     inject(DestroyRef).onDestroy(() => stop.destroy());
     const unsubscribeHere = shellLocation.subscribe(() => this.here.set(shellLocation.value));
     inject(DestroyRef).onDestroy(unsubscribeHere);
-    // 离线外壳（ADMIN-US-237 AC#10）：工作台库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面离线也打得开。
-    // 只含它的轻量子入口，不把协作代码带进首屏
+    // 离线外壳（ADMIN-US-237 AC#10）：本机数据子树里，本机数据的库连上之后把已加载的资源交给离线外壳缓存，本机数据的页面
+    // 离线也打得开（工作台路由由协作界面在工作台库打开之后准备）。只含它的轻量子入口，不把协作代码带进首屏
     const adapter = this.db.config.sync.local?.adapter;
-    if (adapter)
-      void this.db
-        .connect(adapter)
-        .then(() => prepareOfflineShell())
-        .catch((error: unknown) => console.error('离线外壳准备失败', error));
-    // 上次位置（ADMIN-US-237）：每次停留都记下，切换器与旧地址按它回到原页面
-    const visits = effect(() => {
-      const pathname = new URL(this.url(), 'https://app.invalid').pathname;
-      const user = authSession().user;
-      if (user) new SpaceLocations(window.localStorage, user.id).visit(pathname);
-    });
-    inject(DestroyRef).onDestroy(() => visits.destroy());
+    if (adapter) {
+      const prepare = effect(() => {
+        if (!this.local()) return;
+        void this.db
+          .connect(adapter)
+          .then(() => prepareOfflineShell())
+          .catch((error: unknown) => console.error('离线外壳准备失败', error));
+      });
+      inject(DestroyRef).onDestroy(() => prepare.destroy());
+    }
   }
 }

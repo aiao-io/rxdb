@@ -22,6 +22,7 @@ import { AdminHeaderComponent } from './header.component';
 import { type MenuExtraTemplate } from './menu-tree.component';
 import { AdminRemountDirective } from './remount.directive';
 import { AdminSidebarComponent } from './sidebar.component';
+import { AdminStatusBarComponent } from './status-bar.component';
 
 const pathOf = (url: string): string => url.split(/[?#]/, 1)[0];
 
@@ -32,12 +33,13 @@ function restartEnterAnimation(element: HTMLElement): void {
 }
 
 /**
- * 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚，外加偏好抽屉、命令面板、锁屏与水印。
+ * 后台外壳布局：侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚 / 状态栏，外加偏好抽屉、命令面板、锁屏与水印。
  * 布局模式、尺寸、显隐全部由外壳偏好驱动；路由库无关，应用只需传入当前地址并在 `navigate` 回调里跳转。
  *
  * @remarks
  * 内容投影：默认 `<ng-content>` 是页面内容（路由出口）；具名插槽 `[brandIcon]`（没有 Logo 图片时的品牌图标）、
- * `[headerStart]` / `[headerEnd]`（顶栏部件区前 / 后的扩展内容）。菜单项右侧附加内容用 `menuExtra` 模板输入，
+ * `[headerStart]` / `[headerEnd]`（顶栏部件区前 / 后的扩展内容）、`[statusBarStart]` / `[statusBarEnd]`
+ * （底部状态栏左 / 右的扩展内容，两侧都没有内容时不渲染状态栏）。菜单项右侧附加内容用 `menuExtra` 模板输入，
  * 模板上下文是菜单节点（`let-node`）。
  *
  * **刷新 = 重挂载**：React 以 `key={refreshKey}` 重建内容区；Angular 无法重建 `<ng-content>` 投影的内容，
@@ -63,6 +65,7 @@ function restartEnterAnimation(element: HTMLElement): void {
     AdminPreferencesDrawerComponent,
     AdminRemountDirective,
     AdminSidebarComponent,
+    AdminStatusBarComponent,
     AdminTabbarComponent,
     AdminWatermarkComponent,
     NgTemplateOutlet

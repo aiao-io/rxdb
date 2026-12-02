@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { createCategory, expectActionIcon, expectListHasRows, fillField, resetE2eState } from './e2e-utils.js';
+import {
+  chooseLocale,
+  createCategory,
+  expectActionIcon,
+  expectListHasRows,
+  fillField,
+  resetE2eState
+} from './e2e-utils.js';
 
 test.describe('资产工作台 Dashboard', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,12 +18,12 @@ test.describe('资产工作台 Dashboard', () => {
     page.on('request', request => {
       if (new URL(request.url()).pathname.endsWith('.wasm')) wasmRequests.push(request.url());
     });
-    await page.goto('/');
+    await page.goto('/local');
     await expect(page.getByRole('heading', { name: '开始使用工作台', exact: true })).toBeVisible();
     expect(wasmRequests).toEqual([]);
     await expect(page.getByTestId('dashboard-page')).toHaveCount(0);
 
-    await page.goto('/dashboard');
+    await page.goto('/local/dashboard');
     await expect(page.getByTestId('dashboard-connection-status')).toHaveText('数据库已连接');
     await expect(page.getByTestId('dashboard-empty')).toBeVisible();
     await expect(page.getByTestId('dashboard-recent-activity-empty')).toBeVisible();
@@ -25,7 +32,7 @@ test.describe('资产工作台 Dashboard', () => {
     await expect(page.getByTestId('dashboard-metric-card')).toHaveCount(5);
     await expect(page.locator('[data-testid="dashboard-metric-card"][data-metric="categories"]')).toHaveAttribute(
       'href',
-      '/entities/assets/AssetCategory'
+      '/local/entities/assets/AssetCategory'
     );
     await expect(page.getByTestId('dashboard-quick-actions')).toContainText('快捷操作');
 
@@ -35,10 +42,10 @@ test.describe('资产工作台 Dashboard', () => {
   });
 
   test('桌面菜单、页签、面包屑和命令面板共用 Dashboard 路由', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '页面扩展保留分类');
     await page.getByTestId('dashboard-nav-link').click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/local\/dashboard$/);
     await expect(page.getByRole('heading', { name: '资产工作台概览', exact: true })).toBeVisible();
     await expect(page).toHaveTitle('Dashboard · 工作台');
     const breadcrumb = page.getByTestId('admin-breadcrumb');
@@ -49,18 +56,18 @@ test.describe('资产工作台 Dashboard', () => {
     await expect(dashboardTab).toHaveAttribute('aria-current', 'page');
 
     await page.getByTestId('dashboard-quick-actions').getByRole('link', { name: '管理资产', exact: true }).click();
-    await expect(page).toHaveURL(/\/entities\/assets\/Asset$/);
+    await expect(page).toHaveURL(/\/local\/entities\/assets\/Asset$/);
     await expect(page.getByRole('button', { name: '+ 新增', exact: true })).toBeVisible();
     await dashboardTab.click();
     await expect(page.getByTestId('dashboard-total')).toContainText('记录总数：1');
     await page.getByTestId('dashboard-quick-actions').getByRole('link', { name: '备份 / 恢复', exact: true }).click();
-    await expect(page).toHaveURL(/\/backup$/);
+    await expect(page).toHaveURL(/\/local\/backup$/);
     await expect(page.getByTestId('backup-start')).toBeVisible();
 
     await page.keyboard.press('ControlOrMeta+k');
     await page.getByTestId('admin-palette-input').fill('Dashboard');
     await page.getByTestId('admin-palette-option').filter({ hasText: 'Dashboard' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/local\/dashboard$/);
     await expect(page.getByTestId('admin-palette')).toBeHidden();
     await expect(dashboardTab).toHaveAttribute('aria-current', 'page');
     await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText('Dashboard');
@@ -70,23 +77,23 @@ test.describe('资产工作台 Dashboard', () => {
 
   test('移动菜单进入 Dashboard 自动收起，深链刷新后仍可进入实体和备份页', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto('/backup');
+    await page.goto('/local/backup');
     const toggle = page.getByTestId('admin-menu-toggle');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await page.getByTestId('dashboard-nav-link').click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/local\/dashboard$/);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByTestId('dashboard-empty')).toBeVisible();
     await page.reload();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/local\/dashboard$/);
     await expect(page.getByTestId('dashboard-connection-status')).toHaveText('数据库已连接');
     await expect(
       page.getByTestId('admin-tabbar').getByRole('link', { name: 'Dashboard', exact: true })
     ).toHaveAttribute('aria-current', 'page');
     await toggle.click();
     await page.getByTestId('admin-menu').getByRole('link', { name: '资产分类' }).click();
-    await expect(page).toHaveURL(/\/entities\/assets\/AssetCategory$/);
+    await expect(page).toHaveURL(/\/local\/entities\/assets\/AssetCategory$/);
     await expect(page.getByRole('button', { name: '+ 新增', exact: true })).toBeVisible();
     await toggle.click();
     await page.getByTestId('dashboard-nav-link').click();
@@ -96,10 +103,10 @@ test.describe('资产工作台 Dashboard', () => {
   });
 
   test('实体新增后 Dashboard 统计卡和总数自动更新', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, 'Dashboard 分类');
 
-    await page.goto('/dashboard');
+    await page.goto('/local/dashboard');
     await expect(page.getByTestId('dashboard-connection-status')).toHaveText('数据库已连接');
     await expect(page.locator('[data-testid="dashboard-metric-card"][data-metric="categories"]')).toContainText('1');
     await expect(page.getByTestId('dashboard-total')).toContainText('记录总数：1');
@@ -110,7 +117,7 @@ test.describe('资产工作台 Dashboard', () => {
   });
 
   test('最近活动按增删改时间倒序展示五条，刷新后保留', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     for (let index = 1; index <= 4; index += 1) {
       await createCategory(page, `Dashboard 活动 ${index}`);
     }
@@ -145,14 +152,12 @@ test.describe('资产工作台 Dashboard', () => {
   });
 
   test('语言切换同时更新活动、实体和时间，窄屏没有横向溢出', async ({ page }) => {
-    await page.goto('/entities/assets/AssetCategory');
+    await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '活动本地化');
     await page.getByTestId('dashboard-nav-link').click();
     const item = page.getByTestId('dashboard-activity-item');
     await expect(item).toContainText('创建资产分类');
-    await page.getByTestId('admin-widget-language').click();
-    await page.getByRole('menuitemradio', { name: 'English', exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await chooseLocale(page, 'en');
     await expect(page.getByTestId('dashboard-recent-activity')).toContainText('Recent activity');
     await expect(item).toContainText('Created Asset categories');
     await expect(item).not.toContainText('entity.assets');

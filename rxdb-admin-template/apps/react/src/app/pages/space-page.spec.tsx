@@ -59,8 +59,8 @@ function EntityProbe() {
 /** 协作界面交给匿名导入的数据模式清单：接线只原样转交，用一个最小的清单即可。 */
 const schema = { schemaVersion: 1, entities: [] };
 
-/** 在数据路由里渲染空间页（任意地址都落到它，`useBlocker` 需要数据路由），`wrap` 可再包一层（严格模式）。 */
-function page(path = '/s', wrap: (node: ReactNode) => ReactNode = node => node) {
+/** 在数据路由里渲染工作台布局（任意地址都落到它，`useBlocker` 需要数据路由），`wrap` 可再包一层（严格模式）。 */
+function page(path = '/entities', wrap: (node: ReactNode) => ReactNode = node => node) {
   const router = createMemoryRouter(
     [
       {
@@ -136,7 +136,7 @@ function fill(text: string, values: Record<string, string>): string {
   return text.replace(PLACEHOLDER, (_match, name: string) => values[name] ?? `{${name}}`);
 }
 
-describe('空间页接线（ADMIN-US-237）', () => {
+describe('工作台布局接线（ADMIN-US-237）', () => {
   beforeEach(() => {
     mocks.shell.i18n = createWorkbenchI18n();
     mocks.mount.mockReset().mockReturnValue(mocks.dispose);
@@ -219,7 +219,7 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
   });
 
-  it('实体页的出口包在空间库的 RxDBProvider 里；有编辑权但还没打开分支时出口停用并提示先新建或打开分支（ADMIN-US-238）', async () => {
+  it('实体页的出口包在工作台库的 RxDBProvider 里；有编辑权但还没打开分支时出口停用并提示先新建或打开分支（ADMIN-US-238）', async () => {
     const database = new RxDB({
       dbName: 'space-page-spec-team',
       entities: [],
@@ -229,7 +229,7 @@ describe('空间页接线（ADMIN-US-237）', () => {
       mocks.workbench.spaceDatabase = database;
       mocks.workbench.canEdit = true;
       mocks.workbench.branchOpen = false;
-      const view = page('/s/a~app/entities/assets/Asset');
+      const view = page('/entities/assets/Asset');
       expect(view.getByTestId('entity-probe').textContent).toContain('space-page-spec-team');
       expect(view.getByTestId('space-entity-blocked')).toBeTruthy();
       expect(view.getByTestId('entity-probe').closest('[inert]')).not.toBeNull();
@@ -239,7 +239,7 @@ describe('空间页接线（ADMIN-US-237）', () => {
       expect(view.getByTestId('entity-probe').closest('[inert]')).toBeNull();
       // 其他分区（变更请求）不渲染实体页出口
       cleanup();
-      expect(page('/s/a~app/changes').queryByTestId('entity-probe')).toBeNull();
+      expect(page('/changes').queryByTestId('entity-probe')).toBeNull();
     } finally {
       mocks.workbench.spaceDatabase = undefined;
       await database.destroy();
@@ -263,7 +263,7 @@ describe('空间页接线（ADMIN-US-237）', () => {
   });
 
   it('严格模式下重复挂载前先释放上一次挂载，卸载后挂载与释放成对', () => {
-    const view = page('/s', node => <StrictMode>{node}</StrictMode>);
+    const view = page('/entities', node => <StrictMode>{node}</StrictMode>);
     expect(mocks.mount).toHaveBeenCalledTimes(2);
     expect(mocks.dispose).toHaveBeenCalledTimes(1);
 
@@ -271,16 +271,18 @@ describe('空间页接线（ADMIN-US-237）', () => {
     expect(mocks.dispose).toHaveBeenCalledTimes(2);
   });
 
-  it('空间、分区与变更请求来自地址；协作界面经路由桥导航后位置跟着变；段不在路由清单里时替换成第一段', async () => {
-    page('/s/a~app/changes/p1');
+  it('分区与变更请求来自站点根下的地址（工作台不进地址）；协作界面经路由桥导航后位置跟着变；段不在路由清单里或页面未交付时替换成第一段', async () => {
+    page('/changes/p1');
     const { route } = lastMount().options;
-    expect(route.current()).toEqual({ space: { teamId: 'a', appId: 'app' }, section: 'changes', changeId: 'p1' });
+    expect(route.current()).toEqual({ section: 'changes', changeId: 'p1' });
     const listener = vi.fn();
     route.subscribe(listener);
-    await act(async () => route.navigate('/s/a~app/history'));
+    await act(async () => route.navigate('/history'));
     expect(listener).toHaveBeenCalled();
-    expect(route.current()).toEqual({ space: { teamId: 'a', appId: 'app' }, section: 'history', changeId: null });
-    await act(async () => route.navigate('/s/a~app/retired'));
+    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    await act(async () => route.navigate('/retired'));
+    expect(route.current().section).toBe('entities');
+    await act(async () => route.navigate('/audit'));
     expect(route.current().section).toBe('entities');
   });
 });

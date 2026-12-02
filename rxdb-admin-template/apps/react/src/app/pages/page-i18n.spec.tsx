@@ -80,11 +80,12 @@ function renderRoutes(routeObjects: RouteObject[], path: string) {
   };
 }
 
-/** 应用路由表里的搜索路由（含 loader 与 errorElement），连同布局路由的首次加载占位单独渲染。 */
+/** 应用路由表里本机数据子树的搜索路由（含 loader 与 errorElement），连同布局路由的首次加载占位单独渲染。 */
 function searchRoute(): RouteObject {
   const layout = routes.find(entry => entry.path === '/');
-  const route = layout?.children?.find(child => child.path === 'search');
-  if (!layout || !route) throw new Error('应用路由表缺少 search 路由');
+  const local = layout?.children?.find(child => child.path === 'local');
+  const route = local?.children?.find(child => child.path === 'search');
+  if (!layout || !route) throw new Error('应用路由表缺少 local/search 路由');
   return { ...route, path: '/search', HydrateFallback: layout.HydrateFallback } as RouteObject;
 }
 
@@ -131,8 +132,8 @@ describe('工作台页面国际化', () => {
     expect(view.getByRole('heading', { name: '开始使用工作台' })).toBeTruthy();
     await act(async () => view.runtime.setLocale('en'));
     expect(view.getByRole('heading', { name: 'Get started with your workbench' })).toBeTruthy();
-    expect(view.getByRole('link', { name: 'Open workbench' }).getAttribute('href')).toBe('/entities');
-    expect(view.getByRole('link', { name: 'Restore from backup' }).getAttribute('href')).toBe('/backup');
+    expect(view.getByRole('link', { name: 'Open workbench' }).getAttribute('href')).toBe('/local/entities');
+    expect(view.getByRole('link', { name: 'Restore from backup' }).getAttribute('href')).toBe('/local/backup');
   });
 
   it('搜索界面和命中字段标签切换语言，记录内容与查询值保持原样', async () => {

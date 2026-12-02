@@ -438,11 +438,12 @@ describe('EntityDetailComponent（真实组件）', () => {
     expect(component.activeRelationName()).toBe('children');
   });
 
-  it('tab 可见文字随 radio 渲染（input 伪元素不渲染文字回归）', () => {
+  it('页签提供可见文字、选中状态和关联面板', () => {
     const { fixture } = createWithDialog(dialogData());
 
     const tabs = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[role="tab"]')];
-    expect(tabs.map(t => t.closest('label')?.textContent?.trim())).toEqual(['基本信息', '子项']);
+    expect(tabs.map(tab => tab.textContent?.trim())).toEqual(['基本信息', '子项']);
+    expect(tabs.map(tab => tab.getAttribute('aria-selected'))).toEqual(['true', 'false']);
   });
 
   it('buildFixedQuery 覆盖 MANY_TO_MANY 与不支持的关系类型', () => {
