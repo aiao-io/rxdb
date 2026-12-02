@@ -241,20 +241,32 @@ describe('EntityDetail（真实组件）', () => {
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
-  it('校验失败在对话框内给出可读反馈，修改字段后消失（US-104）', async () => {
-    const { wrapper, component } = createWithDialog(dialogData());
+  it('字段校验反馈贴近输入框，修正一个字段时保留其他错误（US-104）', async () => {
+    const data = dialogData();
+    const { wrapper, component } = createWithDialog({
+      ...data,
+      formFields: data.formFields!.map(field => ({ ...field, required: true })),
+      formData: { title: '', count: null }
+    });
     await FLUSH();
+    const title = wrapper.get('fieldset input[type="text"]');
+    const count = wrapper.get('fieldset input[type="number"]');
+    expect(title.attributes('aria-invalid')).toBeUndefined();
 
     component.onSave();
     await FLUSH();
-    const panel = wrapper.find('[data-testid="entity-detail-errors"]');
-    expect(panel.exists()).toBe(true);
-    expect(panel.attributes('role')).toBe('alert');
-    expect(panel.text()).toContain('是必填项');
-
-    component.onFieldChanged({ field: 'title', type: 'string', value: '第一组', previousValue: '' });
-    await FLUSH();
+    for (const input of [title, count]) {
+      const error = input.element.closest('fieldset')?.querySelector('[role="alert"]');
+      expect(error?.textContent).toContain('是必填项');
+      expect(input.attributes('aria-invalid')).toBe('true');
+      expect(input.attributes('aria-describedby')).toBe(error?.id);
+    }
     expect(wrapper.find('[data-testid="entity-detail-errors"]').exists()).toBe(false);
+
+    await title.setValue('第一组');
+    expect(title.element.closest('fieldset')?.querySelector('[role="alert"]')).toBeNull();
+    expect(title.attributes('aria-describedby')).toBeUndefined();
+    expect(count.element.closest('fieldset')?.querySelector('[role="alert"]')?.textContent).toContain('是必填项');
   });
 
   it('保存失败在对话框内给出可读反馈（US-104）', async () => {

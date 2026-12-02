@@ -239,20 +239,31 @@ describe('EntityDetail（真实组件）', () => {
     expect(container.querySelector('[data-detail-save="true"]')).toBeTruthy();
   });
 
-  it('校验失败在对话框内给出可读反馈，修改字段后消失（US-104）', () => {
-    const { container } = renderWithDialog(dialogData());
+  it('字段校验反馈贴近输入框，修正一个字段时保留其他错误（US-104）', () => {
+    const data = dialogData();
+    const { container } = renderWithDialog({
+      ...data,
+      formFields: data.formFields!.map(field => ({ ...field, required: true })),
+      formData: { title: '', count: null }
+    });
+    const title = container.querySelector<HTMLInputElement>('[data-field="title"] input')!;
+    const count = container.querySelector<HTMLInputElement>('[data-field="count"] input')!;
+    expect(title.hasAttribute('aria-invalid')).toBe(false);
 
     fireEvent.click(container.querySelector('[data-detail-save="true"]') as HTMLElement);
 
-    const panel = container.querySelector('[data-testid="entity-detail-errors"]');
-    expect(panel).toBeTruthy();
-    expect(panel!.getAttribute('role')).toBe('alert');
-    expect(panel!.textContent).toContain('是必填项');
-
-    fireEvent.change(container.querySelector('[data-field="title"] input') as HTMLInputElement, {
-      target: { value: '第一组' }
-    });
+    for (const input of [title, count]) {
+      const error = input.closest('fieldset')?.querySelector('[role="alert"]');
+      expect(error?.textContent).toContain('是必填项');
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(input.getAttribute('aria-describedby')).toBe(error?.id);
+    }
     expect(container.querySelector('[data-testid="entity-detail-errors"]')).toBeNull();
+
+    fireEvent.change(title, { target: { value: '第一组' } });
+    expect(title.closest('fieldset')?.querySelector('[role="alert"]')).toBeNull();
+    expect(title.hasAttribute('aria-describedby')).toBe(false);
+    expect(count.closest('fieldset')?.querySelector('[role="alert"]')?.textContent).toContain('是必填项');
   });
 
   it('保存失败在对话框内给出可读反馈（US-104）', async () => {
@@ -517,7 +528,7 @@ describe('EntityDetail（真实组件）', () => {
     expect(container.querySelector('[role="tab"]')).toBeTruthy();
   });
 
-  it('edit 模式校验失败在对话框内给出可读反馈（US-104 AC#2）', async () => {
+  it('edit 模式校验失败在输入框旁给出反馈（US-104 AC#2）', async () => {
     const inst = rxdb.entityManager.instantiate(DetailGroup as unknown as EntityType, { title: '旧标题' });
     await inst.save();
 
@@ -530,15 +541,15 @@ describe('EntityDetail（真实组件）', () => {
       expect((utils.container.querySelector('[data-field="title"] input') as HTMLInputElement).value).toBe('旧标题');
     });
 
-    // 清空必填标题后保存：edit 模式同样走校验面板，不落库、对话框保持打开
+    // 清空必填标题后保存：edit 模式同样显示字段错误，不落库、对话框保持打开
     fireEvent.change(utils.container.querySelector('[data-field="title"] input') as HTMLInputElement, {
       target: { value: '' }
     });
     fireEvent.click([...utils.container.querySelectorAll('button')].find(b => b.textContent?.trim() === '保存')!);
 
     await waitFor(() => {
-      const panel = utils.container.querySelector('[data-testid="entity-detail-errors"]');
-      expect(panel?.textContent).toContain('是必填项');
+      const error = utils.container.querySelector('[data-field="title"] [role="alert"]');
+      expect(error?.textContent).toContain('是必填项');
     });
   });
 
