@@ -26,8 +26,8 @@ owner: jimmy
 本清单只列范围，状态见 [status-overview](../status-overview.md)。
 
 - [ADMIN-US-266 个人空间：每个账号自带、推送即上云](../stories/collaboration/ADMIN-US-266-personal-space.md) (Medium)
-- [ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) (Medium)
-- [ADMIN-US-268 备份恢复与云端对账](../stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md) (Low)
+- [ADMIN-US-267 本机工作台库下线](../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) (Medium)
+- [ADMIN-US-268 工作台的备份恢复与云端对账](../stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md) (Low)
 
 ## 非目标
 

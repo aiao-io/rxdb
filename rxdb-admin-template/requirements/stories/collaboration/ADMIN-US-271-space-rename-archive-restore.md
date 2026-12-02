@@ -129,13 +129,13 @@ capabilities: [rxdb:US-029, rxdb:US-039]
 - [协作共享契约](../../collaboration-contract.md)：C08「本机库与空间上下文」「授权来源」「功能权限表」、C07「需要处理与通知」
 - [决策 D-14～D-24](../../decisions.md#d-14单一数据通道)：D-18、D-21
 - [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)
-- 前置：[ADMIN-US-243 空间设置：主干保护与审批阶段配置](ADMIN-US-243-space-settings-protection-stages.md)（设置页与分区登记表）
+- 前置：[ADMIN-US-243 主干保护：三档与审批阶段配置](ADMIN-US-243-space-settings-protection-stages.md)（设置页与分区登记表）
 - 前置：[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（功能权限表与判定函数）
 - 前置：[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（需要处理条目的派生）
 - 前置：[ADMIN-US-224 团队库接入标准 Supabase 适配器：身份核对、成员授权快照与按权限显隐](ADMIN-US-224-team-database-standard-grants.md)（AC#7 同口径比对加归档一列）
 - 前置：[ADMIN-US-244 自助创建团队空间](ADMIN-US-244-self-serve-team-space-lifecycle.md)（名称规则、已创建数、安全评审的验证记录）
-- 同阶段：[ADMIN-US-272 退出空间与接任](ADMIN-US-272-leave-space-succession.md)、[ADMIN-US-245 邀请：按角色、落地卡片一键加入](ADMIN-US-245-role-based-invite-landing-card.md)（归档期间的卡片与邀请入口）
-- 前序阶段：[ADMIN-US-237 空间切换器、空间路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（切换器与缓存）、[ADMIN-US-238 团队空间的实体页](ADMIN-US-238-team-space-entity-pages.md)（实体页的只读说明）、[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（停用原因表、testid 契约）、[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V1 的补充观测）
-- 后续：[ADMIN-US-259 空间审计日志](ADMIN-US-259-space-audit-log.md)（新事件的可读文案）、[ADMIN-US-248 空间规模、配额与保留](ADMIN-US-248-space-scale-quota-retention.md)（沿用「空间自身变化」广播）、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)（个人空间拒绝这三条命令）
+- 同阶段：[ADMIN-US-272 退出工作台与接任](ADMIN-US-272-leave-space-succession.md)、[ADMIN-US-245 邀请：按角色、落地卡片一键加入](ADMIN-US-245-role-based-invite-landing-card.md)（归档期间的卡片与邀请入口）
+- 前序阶段：[ADMIN-US-237 进入共享工作台、路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（切换器与缓存）、[ADMIN-US-238 工作台的实体页](ADMIN-US-238-team-space-entity-pages.md)（实体页的只读说明）、[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（停用原因表、testid 契约）、[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)、[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V1 的补充观测）
+- 后续：[ADMIN-US-259 审计日志](ADMIN-US-259-space-audit-log.md)（新事件的可读文案）、[ADMIN-US-248 工作台规模、配额与保留](ADMIN-US-248-space-scale-quota-retention.md)（沿用「空间自身变化」广播）、[ADMIN-US-266 个人空间：每个账号自带、推送即上云](ADMIN-US-266-personal-space.md)（个人空间拒绝这三条命令）
 - 平台能力：[US-029 按作用域的成员写权限：实体声明作用域与所需权限，本地写入口快速拒绝，三端按行显隐入口](../../../../requirements/stories/core/US-029-rbac-owner-role-permission.md)
 - 平台能力：[US-039 整库一个作用域：库里每一行都属于同一个团队时，实体不带作用域列也能按授权快照判定写入、三端按权限显隐](../../../../requirements/stories/core/US-039-instance-access-scope.md)

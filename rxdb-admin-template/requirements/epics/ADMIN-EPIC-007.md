@@ -29,21 +29,21 @@ owner: jimmy
 
 本清单只列范围，状态见 [status-overview](../status-overview.md)。
 
-- [ADMIN-US-237 空间切换器、空间路由与上下文恢复](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md) (High)
-- [ADMIN-US-238 团队空间的实体页](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) (High)
+- [ADMIN-US-237 进入共享工作台、路由与上下文恢复](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md) (High)
+- [ADMIN-US-238 工作台的实体页](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) (High)
 - [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md) (Medium)
 - [ADMIN-US-240 首次使用引导与空态](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md) (Medium)
 - [ADMIN-US-241 角色预设与成员管理](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md) (High)
 - [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](../stories/collaboration/ADMIN-US-242-role-based-visibility.md) (High)
-- [ADMIN-US-243 空间设置：主干保护与审批阶段配置](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md) (High)
+- [ADMIN-US-243 主干保护：三档与审批阶段配置](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md) (High)
 - [ADMIN-US-244 自助创建团队空间](../stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md) (High)
 - [ADMIN-US-245 邀请：按角色、落地卡片一键加入](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md) (Medium)
-- [ADMIN-US-246 实体接入空间：声明、启动期校验与数据模式升级](../stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) (Medium)
-- [ADMIN-US-247 团队空间的搜索、概览与命令面板](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md) (Medium)
-- [ADMIN-US-248 空间规模、配额与保留](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md) (High)
-- [ADMIN-US-259 空间审计日志](../stories/collaboration/ADMIN-US-259-space-audit-log.md) (Medium)
+- [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](../stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) (Medium)
+- [ADMIN-US-247 工作台的搜索、概览与命令面板](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md) (Medium)
+- [ADMIN-US-248 工作台规模、配额与保留](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md) (High)
+- [ADMIN-US-259 审计日志](../stories/collaboration/ADMIN-US-259-space-audit-log.md) (Medium)
 - [ADMIN-US-271 空间改名、归档与恢复](../stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md) (Medium)
-- [ADMIN-US-272 退出空间与接任](../stories/collaboration/ADMIN-US-272-leave-space-succession.md) (High)
+- [ADMIN-US-272 退出工作台与接任](../stories/collaboration/ADMIN-US-272-leave-space-succession.md) (High)
 
 ## 非目标
 

@@ -30,7 +30,7 @@ D-25、D-26 里下面几项按评审推荐写成，故事已按它们改写；�
 2. 可信初始化的默认档为需要审核；受邀人的默认角色沿用原映射，无需审核时为合并者。
 3. 状态栏左侧是分支菜单与「未推送 n 项，只存在于此设备」，右侧是在线状态与上次检查时间；平台插槽交付之前它们都留在顶栏。在线成员挂在变更请求页的页眉。
 4. 「我的修改」页：侧栏入口叫「我的修改」，页签叫「修改」「历史」，沿用 C07 的「修改」，不另造「改动」「变更」；待拉取的版本与最近活动列在历史页签，需要处理的条目在页签之上，需要处理数挂在侧栏入口上；同步中心不再另设右侧栏。
-5. 成员与权限、邀请成员、邀请记录、主干保护是侧栏「设置」组下的四项。
+5. 成员与权限、邀请成员、邀请记录、主干保护是侧栏「设置」组下的四项；第五项「用量与配额」（`/usage`，ADMIN-US-248）放原设置页的用量区。
 6. 收起的平台部件是六个：语言、时区、主题、全屏、刷新、锁屏，主题改在偏好里切换（D-26 原文漏了主题）。
 7. 「我的修改」页底部推送直接用页底填写的说明，不再弹确认条；没有修改时页底的推送停用并写明原因，顶栏按钮显示「已是最新」。
 8. 「检查更新」也计一轮同步（`data-sync-round` 加一）；当前分支分叉时同步按钮停用，原因里给出前往需要处理的入口。
@@ -41,15 +41,15 @@ D-25、D-26 里下面几项按评审推荐写成，故事已按它们改写；�
 
 - **顶栏**：左侧是平台的菜单开关、品牌与面包屑；右侧是搜索、同步按钮、通知铃铛（随 ADMIN-US-265）、偏好与账号头像。语言、时区、主题、全屏、刷新、锁屏六个平台部件在模板的默认偏好里收起（`createAdminShell` 的 `defaults.widget.hidden`，用户仍可在偏好里打开），不改平台。
 - **底部状态栏**：左侧是分支菜单（「主干」或「分支：名称 · 状态」；点开可以切换、新建、改名，并给出送审、请求合并或合并到主干）与「未推送 n 项，只存在于此设备」，右侧是在线状态与上次检查时间。所有布局（含 full-content 与内容最大化）与窄屏都显示。
-- **侧栏**：概览｜数据（各实体，带未推送条数）｜我的修改（带未推送条数）｜协作：变更请求、分支、历史、审计｜设置\*：成员与权限、邀请成员、邀请记录、主干保护｜搜索｜备份。带 \* 的只对持有 manage 的成员显示；概览、搜索与备份随 ADMIN-US-247、268 出现。
-- **路由**：工作台占用站点根下的业务路由，段名沿用原空间子树：`/entities/:namespace/:name`、`/changes` 与 `/changes/:id`（变更请求）、`/branches`、`/history`、`/audit`、`/members`（成员与权限）；新增 `/my-changes`（我的修改）、`/invite`（邀请成员）、`/invitations`（邀请记录）、`/protection`（主干保护）。`/dashboard`、`/search`、`/backup` 在 ADMIN-US-247、268 交付后是工作台的页面，此前重定向到本机库子树里的同名页面。`/` 在 247 交付前落到工作台的第一个实体页。`/s` 与 `/s/:空间/<段>` 重定向到工作台的同名段，`/collaboration` 重定向到 `/`。本机库在下线之前移到 `/local/…`（`/local/dashboard`、`/local/entities/…`、`/local/search`、`/local/backup`），下线时连同子树删去。邀请链接的基地址是站点根（`/#join=…`），旧链接 `/s#join=…`、`/collaboration#join=…` 重定向时保留片段。
+- **侧栏**：概览｜数据（各实体，带未推送条数）｜我的修改（带未推送条数）｜协作：变更请求、分支、历史、审计｜设置\*：成员与权限、邀请成员、邀请记录、主干保护、用量与配额｜搜索｜备份。带 \* 的只对持有 manage 的成员显示；概览、搜索与备份随 ADMIN-US-247、268 出现。
+- **路由**：工作台占用站点根下的业务路由，段名沿用原空间子树：`/entities/:namespace/:name`、`/changes` 与 `/changes/:id`（变更请求）、`/branches`、`/history`、`/audit`、`/members`（成员与权限）；新增 `/my-changes`（我的修改）、`/invite`（邀请成员）、`/invitations`（邀请记录）、`/protection`（主干保护）、`/usage`（用量与配额）。`/dashboard`、`/search`、`/backup` 在 ADMIN-US-247、268 交付后是工作台的页面，此前重定向到本机库子树里的同名页面。`/` 在 247 交付前落到工作台的第一个实体页，交付后落到 `/dashboard`。`/s` 与 `/s/:空间/<段>` 重定向到工作台的同名段，`/collaboration` 重定向到 `/`。本机库在下线之前移到 `/local/…`（`/local/dashboard`、`/local/entities/…`、`/local/search`、`/local/backup`），下线时连同子树删去。邀请链接的基地址是站点根（`/#join=…`），旧链接 `/s#join=…`、`/collaboration#join=…` 重定向时保留片段。
 - **公开标识（替换 ADMIN-US-227 登记表里的同步组部分）**：同步组容器 `workbench-sync-group`（`data-sync-round` 不变）里只有一个主按钮 `sync-action`，`data-action` 取 `pull`、`push`、`check`，停用时 `aria-disabled` 并关联原因，进行中 `aria-busy="true"`；按钮上的徽标沿用 `sync-pullable-count`、`sync-pushable-count`；下拉开关 `sync-action-menu`，菜单项 `sync-check`（检查更新）。状态标识 `sync-status` 与结果提示 `sync-result` 沿用，状态标识随状态栏移到底部。`sync-pull`、`sync-push`、`sync-center-toggle`、`sync-collapsed` 与 `data-collapse` 取消。「我的修改」页的标识以 `my-changes` 开头，由 ADMIN-US-231 登记；分支芯片沿用 `branch-chip`，移到状态栏后不改名。
 - **「我的修改」页**：左列表右详情，参考实现是 `apps/dev-rxdb-{angular,react,vue}` 的 working-tree 页。修改页签按实体分组列出本分支未推送的记录，标明新增、修改、删除，可以展开字段改前→改后、点名称跳到记录、整体放弃，底部是推送说明与推送；历史页签是待拉取的版本与本分支、主干的版本。需要处理的条目与最近活动也在这一页。不做选择性提交，没有单独的「提交」动词，实体列表的行上没有新增、修改、删除标记。
 - **账号菜单**：头像为开关；下拉里是邮箱、我的角色、「此设备上的数据」、退出工作台（ADMIN-US-272）与退出账号，本机库下线之前另有本机数据的入口。
 
 ## 故事改动清单
 
-处置分五种：保留（只把「空间」读作工作台，或改几处措辞）、改写（AC 要改）、并入（内容移到另一条）、新增、不交付。不交付的故事照 [ADMIN-US-260](../stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md) 的先例标 Blocked，正文首段写明由 D-25 取消、本轮不交付，编号不复用，文件保留以免断链。改写已 `Done` 故事的 AC 时，按 [CONVENTIONS](../CONVENTIONS.md) 在接替故事交付的同一个 PR 里于原 AC 旁注明。
+2026-12-01～02 已按本清单改写完毕：各故事背景首条写明改了什么，旧 AC 连续性对照表的锚点与 ADMIN-US-227 的 testid 登记表同批更新。处置分五种：保留（只把「空间」读作工作台，或改几处措辞）、改写（AC 要改）、并入（内容移到另一条）、新增、不交付。不交付的故事照 [ADMIN-US-260](../stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md) 的先例标 Blocked，正文首段写明由 D-25 取消、本轮不交付，编号不复用，文件保留以免断链。改写已 `Done` 故事的 AC 时，按 [CONVENTIONS](../CONVENTIONS.md) 在接替故事交付的同一个 PR 里于原 AC 旁注明。
 
 ### ADMIN-EPIC-006 显式同步与外壳同步工作台
 
@@ -84,7 +84,7 @@ D-25、D-26 里下面几项按评审推荐写成，故事已按它们改写；�
 | [ADMIN-US-245](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)          | 改写   | 拆成「邀请成员」「邀请记录」两个入口；落地卡片显示工作台名；预览读取函数与拒绝邀请命令的独立安全评审保留（原属 D-21）                                                                                                |
 | [ADMIN-US-246](../stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) | 改写   | 改为「实体接入工作台」，是本机库下线的前提；planning 夹具在这里登记为工作台实体                                                                                                                                      |
 | [ADMIN-US-247](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)             | 改写   | 改为「工作台的搜索、概览与命令面板」，是本机库下线的前提，去掉「价值待证」（V8 已通过）                                                                                                                              |
-| [ADMIN-US-248](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)             | 改写   | 删去直接推送与个人空间的条目                                                                                                                                                                                         |
+| [ADMIN-US-248](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)             | 改写   | 标题改为「工作台规模、配额与保留」，用量区挪到设置组第五项 `/usage`；删去直接推送与个人空间的条目                                                                                                                    |
 | [ADMIN-US-259](../stories/collaboration/ADMIN-US-259-space-audit-log.md)                         | 保留   | 改名「审计日志」                                                                                                                                                                                                     |
 | [ADMIN-US-271](../stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)            | 不交付 | 工作台不提供改名、归档与恢复                                                                                                                                                                                         |
 | [ADMIN-US-272](../stories/collaboration/ADMIN-US-272-leave-space-succession.md)                  | 改写   | 改为「退出工作台与接任」，接住 ADMIN-US-244 的退出部分                                                                                                                                                               |

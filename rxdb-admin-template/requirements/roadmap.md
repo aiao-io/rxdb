@@ -23,8 +23,8 @@
 
 - [ADMIN-US-227](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md) 同步工作台内核、三端同名绑定与顶栏同步组
 - [ADMIN-US-228](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md) 术语一次切换与协作用例迁移
-- [ADMIN-US-237](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md) 空间切换器、空间路由与上下文恢复
-- [ADMIN-US-238](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) 团队空间的实体页
+- [ADMIN-US-237](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md) 进入共享工作台、路由与上下文恢复
+- [ADMIN-US-238](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) 工作台的实体页
 - [ADMIN-US-249](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md) 工作分支：保存即有分支与顶栏分支芯片
 - [ADMIN-US-250](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界
 - [ADMIN-US-229](stories/collaboration/ADMIN-US-229-explicit-push.md) 顶栏显式推送
@@ -34,7 +34,7 @@
 
 - [ADMIN-US-251](stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) 升级后存量分支与变更请求照常可用
 - [ADMIN-US-273](stories/collaboration/ADMIN-US-273-carry-pushed-branch-changes-to-new-branch.md) 新建分支时带走已推送分支上的未推送修改
-- [ADMIN-US-231](stories/collaboration/ADMIN-US-231-sync-center.md) 同步中心
+- [ADMIN-US-231](stories/collaboration/ADMIN-US-231-sync-center.md) 我的修改：未推送的记录、待拉取的版本与需要处理
 - [ADMIN-US-232](stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md) 需要处理：分叉、结果不确定与会话过期
 - [ADMIN-US-234](stories/collaboration/ADMIN-US-234-device-only-content-protection.md) 只在此设备的内容：退出拦截、导出与移除
 - [ADMIN-US-235](stories/collaboration/ADMIN-US-235-after-merge-local-landing.md) 合并之后的本机落地
@@ -49,10 +49,10 @@
 - [ADMIN-US-241](stories/collaboration/ADMIN-US-241-role-presets-member-management.md) 角色预设与成员管理
 - [ADMIN-US-242](stories/collaboration/ADMIN-US-242-role-based-visibility.md) 按角色显隐：菜单、路由、顶栏与页面入口同一口径
 - [ADMIN-US-233](stories/collaboration/ADMIN-US-233-permission-change-feedback.md) 权限变化的即时反馈
-- [ADMIN-US-243](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md) 空间设置：主干保护与审批阶段配置
+- [ADMIN-US-243](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md) 主干保护：三档与审批阶段配置
 - [ADMIN-US-244](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md) 自助创建团队空间（D-25 不交付，Blocked）
 - [ADMIN-US-271](stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md) 空间改名、归档与恢复（D-25 不交付，Blocked）
-- [ADMIN-US-272](stories/collaboration/ADMIN-US-272-leave-space-succession.md) 退出空间与接任
+- [ADMIN-US-272](stories/collaboration/ADMIN-US-272-leave-space-succession.md) 退出工作台与接任
 - [ADMIN-US-245](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md) 邀请：按角色、落地卡片一键加入
 - [ADMIN-US-240](stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md) 首次使用引导与空态
 
@@ -62,7 +62,7 @@ ADMIN-US-261 随 D-25 不交付（Blocked），无需审核档的一键「合并
 
 - [ADMIN-US-255](stories/collaboration/ADMIN-US-255-readable-diff-conflict-resolution.md) 看得懂的差异与冲突处理
 - [ADMIN-US-256](stories/collaboration/ADMIN-US-256-update-branch-local-or-unreviewed.md) 更新分支：把主干新版本并进仅在此设备或未送审的分支
-- [ADMIN-US-248](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md) 空间规模、配额与保留
+- [ADMIN-US-248](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md) 工作台规模、配额与保留
 - [ADMIN-US-261](stories/collaboration/ADMIN-US-261-direct-push-to-main.md) 直接推送到主干（D-25 不交付，Blocked）
 
 ### 阶段 5：分支与工作树一等公民
@@ -73,7 +73,7 @@ ADMIN-US-260 按 D-22 的三项前置（ADMIN-US-226 的 V10）决定去留，�
 - [ADMIN-US-254](stories/collaboration/ADMIN-US-254-team-branches-transfer.md) 团队分支：看见同事在改什么，并能移交
 - [ADMIN-US-257](stories/collaboration/ADMIN-US-257-succeed-reviewed-branch-with-trace.md) 接替已送审的分支并留痕
 - [ADMIN-US-258](stories/collaboration/ADMIN-US-258-version-history-compare-restore.md) 版本历史、对比与恢复
-- [ADMIN-US-259](stories/collaboration/ADMIN-US-259-space-audit-log.md) 空间审计日志
+- [ADMIN-US-259](stories/collaboration/ADMIN-US-259-space-audit-log.md) 审计日志
 - [ADMIN-US-260](stories/collaboration/ADMIN-US-260-worktree-parallel-editing-management.md) 工作树：为另一条分支开独立编辑位并集中管理
 
 ### 阶段 6：审核精简
@@ -88,16 +88,16 @@ ADMIN-US-260 按 D-22 的三项前置（ADMIN-US-226 的 V10）决定去留，�
 
 ADMIN-US-247 以 ADMIN-US-226 的 V8 通过为开工前提，不通过时改 Blocked，团队空间侧栏不出现概览与搜索。
 
-- [ADMIN-US-246](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) 实体接入空间：声明、启动期校验与数据模式升级
-- [ADMIN-US-247](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md) 团队空间的搜索、概览与命令面板
+- [ADMIN-US-246](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) 实体接入工作台：声明、启动期校验与数据模式升级
+- [ADMIN-US-247](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md) 工作台的搜索、概览与命令面板
 
 ### 阶段 8：本机工作台库下线
 
 ADMIN-US-267 改为本机工作台库下线：以 ADMIN-US-246、ADMIN-US-247、ADMIN-US-268 交付为开工条件，不迁移旧数据，下线后三端应用用例改跑全栈基座。ADMIN-US-266 随 D-25 不交付；ADMIN-US-268 的前提 V9 已通过。
 
 - [ADMIN-US-266](stories/collaboration/ADMIN-US-266-personal-space.md) 个人空间：每个账号自带、推送即上云（D-25 不交付，Blocked）
-- [ADMIN-US-267](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) 旧本机数据搬入个人空间与工作台库下线
-- [ADMIN-US-268](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md) 备份恢复与云端对账
+- [ADMIN-US-267](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) 本机工作台库下线
+- [ADMIN-US-268](stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md) 工作台的备份恢复与云端对账
 
 ## 协作首版（已交付）
 

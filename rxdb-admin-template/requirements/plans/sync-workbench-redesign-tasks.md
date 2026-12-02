@@ -161,7 +161,7 @@
 | [ADMIN-US-228 术语一次切换与协作用例迁移](../stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)                                | High   | 阶段 1 | —                                                                                                                             |
 | [ADMIN-US-229 顶栏显式推送](../stories/collaboration/ADMIN-US-229-explicit-push.md)                                                                 | High   | 阶段 1 | ADMIN-US-206 AC#1、AC#4、AC#10、AC#11；ADMIN-US-205 AC#5、AC#8、AC#9                                                          |
 | [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](../stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)                                     | High   | 阶段 1 | ADMIN-US-206 AC#2、AC#6；ADMIN-US-219 AC#7（数据面改为显式拉取）                                                              |
-| [ADMIN-US-231 同步中心](../stories/collaboration/ADMIN-US-231-sync-center.md)                                                                       | High   | 阶段 2 | —                                                                                                                             |
+| [ADMIN-US-231 我的修改：未推送的记录、待拉取的版本与需要处理](../stories/collaboration/ADMIN-US-231-sync-center.md)                                 | High   | 阶段 2 | —                                                                                                                             |
 | [ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](../stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md)          | High   | 阶段 2 | ADMIN-US-206 AC#8、AC#9；ADMIN-US-206 AC#5 里会话过期与服务端拒绝的一半、ADMIN-US-201 AC#8 的「重试」（两条对照表都记为保留） |
 | [ADMIN-US-233 权限变化的即时反馈](../stories/collaboration/ADMIN-US-233-permission-change-feedback.md)                                              | Medium | 阶段 3 | ADMIN-US-203 AC#6、ADMIN-US-224 AC#2 后半句（降权但仍有查看权时不再锁定，改为本故事 AC#1）；ADMIN-US-206 AC#5 里撤权的一半    |
 | [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](../stories/collaboration/ADMIN-US-234-device-only-content-protection.md)                      | High   | 阶段 2 | —                                                                                                                             |
@@ -172,23 +172,23 @@
 
 团队数据用完整外壳工作台浏览与编辑；不同角色看到不同的菜单、页面与按钮，并知道为什么。
 
-| 故事                                                                                                                                          | 优先级 | 阶段   | 承接的旧验收                                                                                                   |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------- |
-| [ADMIN-US-237 空间切换器、空间路由与上下文恢复](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)                       | High   | 阶段 1 | ADMIN-US-202 AC#2、AC#3；ADMIN-US-204 AC#3、AC#5；ADMIN-US-206 AC#7                                            |
-| [ADMIN-US-238 团队空间的实体页](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)                                             | High   | 阶段 1 | ADMIN-US-205 AC#1、AC#3、AC#6；ADMIN-US-221 AC#2                                                               |
-| [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)                   | Medium | 阶段 2 | ADMIN-US-204 AC#1、AC#2                                                                                        |
-| [ADMIN-US-240 首次使用引导与空态](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)                                   | Medium | 阶段 3 | —                                                                                                              |
-| [ADMIN-US-241 角色预设与成员管理](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)                                    | High   | 阶段 3 | ADMIN-US-203 AC#1（界面呈现）                                                                                  |
-| [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](../stories/collaboration/ADMIN-US-242-role-based-visibility.md)                 | High   | 阶段 3 | ADMIN-US-203 AC#7（范围扩到菜单与路由）                                                                        |
-| [ADMIN-US-243 空间设置：主干保护与审批阶段配置](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)                    | High   | 阶段 3 | ADMIN-US-216 AC#4（策略呈现为三档保护）                                                                        |
-| [ADMIN-US-244 自助创建团队空间](../stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md)                                     | High   | 阶段 3 | ADMIN-US-202 AC#2（无团队只能等待邀请）                                                                        |
-| [ADMIN-US-271 空间改名、归档与恢复](../stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)                                    | Medium | 阶段 3 | —                                                                                                              |
-| [ADMIN-US-272 退出空间与接任](../stories/collaboration/ADMIN-US-272-leave-space-succession.md)                                                | High   | 阶段 3 | —                                                                                                              |
-| [ADMIN-US-245 邀请：按角色、落地卡片一键加入](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)                        | Medium | 阶段 3 | ADMIN-US-202 AC#1（拟授权限的界面呈现改为角色）；ADMIN-US-202 AC#7（错误账号不消耗邀请，收紧到不显示空间信息） |
-| [ADMIN-US-246 实体接入空间：声明、启动期校验与数据模式升级](../stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) | Medium | 阶段 7 | ADMIN-US-101 AC#1（注册步骤增加空间声明）                                                                      |
-| [ADMIN-US-247 团队空间的搜索、概览与命令面板](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)                           | Medium | 阶段 7 | —                                                                                                              |
-| [ADMIN-US-248 空间规模、配额与保留](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)                                     | High   | 阶段 4 | —                                                                                                              |
-| [ADMIN-US-259 空间审计日志](../stories/collaboration/ADMIN-US-259-space-audit-log.md)                                                         | Medium | 阶段 5 | ADMIN-US-213 AC#2（审计的呈现与入口位置）                                                                      |
+| 故事                                                                                                                                            | 优先级 | 阶段   | 承接的旧验收                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------------------------------------------------------------------------------------------------------------- |
+| [ADMIN-US-237 进入共享工作台、路由与上下文恢复](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)                         | High   | 阶段 1 | ADMIN-US-202 AC#2、AC#3；ADMIN-US-204 AC#3、AC#5；ADMIN-US-206 AC#7                                            |
+| [ADMIN-US-238 工作台的实体页](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)                                                 | High   | 阶段 1 | ADMIN-US-205 AC#1、AC#3、AC#6；ADMIN-US-221 AC#2                                                               |
+| [ADMIN-US-239 首次载入、离线浏览与从本机数据导入](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)                     | Medium | 阶段 2 | ADMIN-US-204 AC#1、AC#2                                                                                        |
+| [ADMIN-US-240 首次使用引导与空态](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)                                     | Medium | 阶段 3 | —                                                                                                              |
+| [ADMIN-US-241 角色预设与成员管理](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)                                      | High   | 阶段 3 | ADMIN-US-203 AC#1（界面呈现）                                                                                  |
+| [ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](../stories/collaboration/ADMIN-US-242-role-based-visibility.md)                   | High   | 阶段 3 | ADMIN-US-203 AC#7（范围扩到菜单与路由）                                                                        |
+| [ADMIN-US-243 主干保护：三档与审批阶段配置](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)                          | High   | 阶段 3 | ADMIN-US-216 AC#4（策略呈现为三档保护）                                                                        |
+| [ADMIN-US-244 自助创建团队空间](../stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md)                                       | High   | 阶段 3 | ADMIN-US-202 AC#2（无团队只能等待邀请）                                                                        |
+| [ADMIN-US-271 空间改名、归档与恢复](../stories/collaboration/ADMIN-US-271-space-rename-archive-restore.md)                                      | Medium | 阶段 3 | —                                                                                                              |
+| [ADMIN-US-272 退出工作台与接任](../stories/collaboration/ADMIN-US-272-leave-space-succession.md)                                                | High   | 阶段 3 | —                                                                                                              |
+| [ADMIN-US-245 邀请：按角色、落地卡片一键加入](../stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)                          | Medium | 阶段 3 | ADMIN-US-202 AC#1（拟授权限的界面呈现改为角色）；ADMIN-US-202 AC#7（错误账号不消耗邀请，收紧到不显示空间信息） |
+| [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](../stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md) | Medium | 阶段 7 | ADMIN-US-101 AC#1（注册步骤增加空间声明）                                                                      |
+| [ADMIN-US-247 工作台的搜索、概览与命令面板](../stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)                               | Medium | 阶段 7 | —                                                                                                              |
+| [ADMIN-US-248 工作台规模、配额与保留](../stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)                                     | High   | 阶段 4 | —                                                                                                              |
+| [ADMIN-US-259 审计日志](../stories/collaboration/ADMIN-US-259-space-audit-log.md)                                                               | Medium | 阶段 5 | ADMIN-US-213 AC#2（审计的呈现与入口位置）                                                                      |
 
 ### [ADMIN-EPIC-008](../epics/ADMIN-EPIC-008.md) 分支与工作树
 
@@ -226,11 +226,11 @@
 
 每个账号自带一个能上云的个人空间，旧本机数据由用户决定何时搬入。
 
-| 故事                                                                                                                                 | 优先级 | 阶段   | 承接的旧验收                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | ----------------------------------------------------------------- |
-| [ADMIN-US-266 个人空间：每个账号自带、推送即上云](../stories/collaboration/ADMIN-US-266-personal-space.md)                           | Medium | 阶段 8 | —                                                                 |
-| [ADMIN-US-267 旧本机数据搬入个人空间与工作台库下线](../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) | Medium | 阶段 8 | ADMIN-US-222 AC#1（工作台库的定位改为个人空间库；按身份分库保留） |
-| [ADMIN-US-268 备份恢复与云端对账](../stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md)                           | Low    | 阶段 8 | ADMIN-US-222 AC#7（扩展为空间副本）                               |
+| 故事                                                                                                               | 优先级 | 阶段   | 承接的旧验收                                                      |
+| ------------------------------------------------------------------------------------------------------------------ | ------ | ------ | ----------------------------------------------------------------- |
+| [ADMIN-US-266 个人空间：每个账号自带、推送即上云](../stories/collaboration/ADMIN-US-266-personal-space.md)         | Medium | 阶段 8 | —                                                                 |
+| [ADMIN-US-267 本机工作台库下线](../stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md)   | Medium | 阶段 8 | ADMIN-US-222 AC#1（工作台库的定位改为个人空间库；按身份分库保留） |
+| [ADMIN-US-268 工作台的备份恢复与云端对账](../stories/collaboration/ADMIN-US-268-backup-restore-cloud-reconcile.md) | Low    | 阶段 8 | ADMIN-US-222 AC#7（扩展为空间副本）                               |
 
 ## 分阶段交付
 

@@ -36,7 +36,7 @@ owner: jimmy
 - [ADMIN-US-228 术语一次切换与协作用例迁移](../stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md) (High)
 - [ADMIN-US-229 顶栏显式推送](../stories/collaboration/ADMIN-US-229-explicit-push.md) (High)
 - [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](../stories/collaboration/ADMIN-US-230-explicit-pull-visible.md) (High)
-- [ADMIN-US-231 同步中心](../stories/collaboration/ADMIN-US-231-sync-center.md) (High)
+- [ADMIN-US-231 我的修改：未推送的记录、待拉取的版本与需要处理](../stories/collaboration/ADMIN-US-231-sync-center.md) (High)
 - [ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](../stories/collaboration/ADMIN-US-232-needs-attention-divergence-uncertain-session.md) (High)
 - [ADMIN-US-233 权限变化的即时反馈](../stories/collaboration/ADMIN-US-233-permission-change-feedback.md) (Medium)
 - [ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](../stories/collaboration/ADMIN-US-234-device-only-content-protection.md) (High)
