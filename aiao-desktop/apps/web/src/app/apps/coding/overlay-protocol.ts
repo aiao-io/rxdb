@@ -25,5 +25,5 @@ export function overlayChanges(frame: Record<string, unknown>, expected: { origi
   const changes = rows.map((row: unknown) => metadata(row, baseCommit));
   const paths = [...changes.map(row => row.path), ...removed];
   if (new Set(paths).size !== paths.length || (full && removed.length)) throw new Error('Conflicting overlay paths');
-  return { rows: changes, removed, cursor, full };
+  return { rows: changes, removed, cursor, full, baseCommit };
 }

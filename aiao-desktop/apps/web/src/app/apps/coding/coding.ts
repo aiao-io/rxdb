@@ -2,6 +2,7 @@ import { PlatformLocation } from '@angular/common';
 import { DesktopData } from '../../data/desktop-data';
 import { overlayDatabase, type OverlayRow } from './overlay-store';
 import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
+import { committedOverlayVersions } from './overlay-cleanup';
 import { overlayChanges } from './overlay-protocol';
 import { useCodingI18n } from '../../i18n/coding-catalog';
 import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
@@ -94,7 +95,16 @@ export class RemoteCodingApp {
       const store = this.store ??= overlayDatabase(this.base, this.data.locationGuard);
       const key = JSON.stringify([this.chat.targetId(), repository.origin, repository.branch]);
       const unchanged = !changes.full && !changes.rows.length && !changes.removed.length;
-      const rows = unchanged ? this.result()?.rows ?? [] : await store.apply(key, changes.full, changes.rows, changes.removed);
+      let rows = unchanged ? this.result()?.rows ?? [] : await store.apply(key, changes.full, changes.rows, changes.removed);
+      if (this.scope() !== scope) return;
+      const [project, another] = this.matchingProjects();
+      if (project && !another && rows.length) {
+        const { GithubWorkspace } = await import('../../services/github-workspace');
+        const head = await this.services.get(GithubWorkspace).overlayHead(project.projectId, repository);
+        const clean = head ? await committedOverlayVersions(rows, head, changes.baseCommit) : [];
+        if (this.scope() !== scope) return;
+        if (clean.length) rows = await store.clearCommitted(key, new Map(clean.map(row => [row.path, row.version])));
+      }
       if (this.scope() !== scope) return;
       this.result.set({ scope, cursor: changes.cursor, rows });
       this.chat.confirmOverlay(changes.cursor);

@@ -85,3 +85,5 @@ Aiao Code 独立复验
 空 Applications 目录的创建操作每批最多四个包。已存在条目时按对账顺序执行。故障用例验证任一创建写入失败后，对账等待同批其他写入结束才返回。网页 2725 项测试、网页与冒烟 lint 及类型检查、正式构建通过。
 
 固定 init-mark 构建的产品 verify 有两个失败目标。aiao-desktop-e2e:e2e 中 apps 与 multi-tab 在先数关闭按钮、再点击之间遇到按钮消失。两组现共用一次页面任务内的查询与点击。固定 overlay-pair 构建定向复验，apps 用时 31.5 秒，multi-tab 用时 69.5 秒，均通过。gateway-browser-test 在打开 Repository Settings 时菜单仍为禁用态。配对用例现等工作台同步按钮可用后打开菜单。固定 init-mark 的全仓 affected 已启动。
+
+init-mark 全仓 affected 结束，历时 30 分 4 秒。桌面 65 个 Chromium 组全部通过，共 1750.3 秒。唯一失败目标 aiao-vscode-e2e:e2e 中 9 项通过，Angular 工作台刷新后工作区 id 为空。该次 trace 记录了 RxDB 适配器连接超时并回退到内存目录，导致项目目录未持久化。固定 overlay-clean 产物的产品 verify 与后续 affected 已串行排队。
