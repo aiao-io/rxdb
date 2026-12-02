@@ -32,6 +32,7 @@ import {
   createEntityDirtyTracker,
   entityToFormData,
   formDataToEntityChanges,
+  formatEntitySaveError,
   localizeEntityFormFields,
   localizeEntityMetadata,
   refreshFormValidationResult,
@@ -155,7 +156,7 @@ const loadError = ref<string | null>(null);
 
 /** 落库失败：可读原因进错误面板（不再只进 console，US-104）。 */
 const saveErrorMessage = (error: unknown): string =>
-  t('text.6ba723c9e6', { p0: error instanceof Error ? error.message : String(error) });
+  formatEntitySaveError(error, metadataValue.value, formFieldsValue.value, modelI18n);
 
 /** 加载失败：可读原因进错误面板（与保存失败同形）。 */
 const loadErrorMessage = (error: unknown): string =>

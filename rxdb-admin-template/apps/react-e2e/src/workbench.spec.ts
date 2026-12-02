@@ -114,6 +114,29 @@ test.describe('模型驱动数据工作台', () => {
     await expectListEmpty(page);
   });
 
+  test('资产分类重名时保留输入，改名后可以保存', async ({ page }) => {
+    await page.goto('/local/entities/assets/AssetCategory');
+    await createCategory(page, '办公设备');
+    await openCreateDialog(page);
+    const name = await fillField(page, '分类名', '办公设备');
+    const description = await fillField(page, '说明', '补充说明');
+    const save = page.getByRole('button', { name: '保存', exact: true });
+    const error = page.getByTestId('entity-detail-errors');
+
+    await save.click();
+
+    await expect(error).toHaveText('保存失败：分类名已存在，请修改后重试。');
+    await expect(name).toHaveValue('办公设备');
+    await expect(description).toHaveValue('补充说明');
+
+    await name.fill('网络设备');
+    await expect(error).toHaveCount(0);
+    await save.click();
+    await expect(page.getByRole('tab', { name: '基本信息' })).toHaveCount(0);
+    await expectListHasRows(page, { name: '办公设备' });
+    await expectListHasRows(page, { name: '网络设备', description: '补充说明' });
+  });
+
   test('AC#2/#5 录入关联实体、详情显示关联字段、编辑与删除', async ({ page }) => {
     await page.goto('/local/entities/assets/AssetCategory');
     await createCategory(page, '办公设备');

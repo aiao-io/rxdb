@@ -30,6 +30,7 @@ import {
   cn,
   createEntityDirtyTracker,
   entityToFormData,
+  formatEntitySaveError,
   formDataToEntityChanges,
   localizeEntityFormFields,
   localizeEntityMetadata,
@@ -277,7 +278,7 @@ export function EntityDetail({
   /** 校验错误面板：最近一次提交的校验结果（Angular/Vue 同语义）。 */
   const [formErrors, setFormErrors] = useState<FormValidationResult | null>(null);
   /** 保存失败原因（校验错误以外的落库错误）。 */
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<{ cause: unknown } | null>(null);
   /** 关系列表装配代次：换库时递增，关系 tab 的列表随之重建，旧库的列表状态不带进新库（Vue 侧 relationListKey）。 */
   const [relationListKey, setRelationListKey] = useState(0);
 
@@ -431,12 +432,6 @@ export function EntityDetail({
     [onValidationErrors]
   );
 
-  /** 落库失败：保留引擎错误原文，显示前按当前语言加前缀（US-104）。 */
-  const saveErrorMessage = useCallback(
-    (error: unknown): string => (error instanceof Error ? error.message : String(error)),
-    []
-  );
-
   /** 切 tab：create 模式切到关系 tab 前先校验界面上的数据并同步草稿（Angular / Vue 侧同语义）。 */
   const selectTab = useCallback(
     (key: string): boolean => {
@@ -498,20 +493,10 @@ export function EntityDetail({
         })
         .catch(error => {
           if (!isCurrent()) return;
-          setSaveError(saveErrorMessage(error));
+          setSaveError({ cause: error });
         });
     },
-    [
-      isEditPending,
-      isCreateMode,
-      entityInstance,
-      editTarget,
-      formFieldsValue,
-      dialog,
-      dirtyTracker,
-      onFormSubmitted,
-      saveErrorMessage
-    ]
+    [isEditPending, isCreateMode, entityInstance, editTarget, formFieldsValue, dialog, dirtyTracker, onFormSubmitted]
   );
 
   /** 表单取消：作废进行中的保存，清理草稿缓存并 emit formCancelled；输入随之作废。 */
@@ -566,7 +551,7 @@ export function EntityDetail({
         })
         .catch(error => {
           if (!isCurrent()) return;
-          setSaveError(saveErrorMessage(error));
+          setSaveError({ cause: error });
         });
     } else {
       dirtyTracker.reset();
@@ -584,7 +569,6 @@ export function EntityDetail({
     onFormSubmitted,
     onFormCreated,
     handleValidationErrors,
-    saveErrorMessage,
     modelI18n
   ]);
 
@@ -701,7 +685,11 @@ export function EntityDetail({
             data-testid='entity-detail-errors'
             role='alert'
           >
-            {saveError !== null && <span className='text-error'>{t('text.6ba723c9e6', { p0: saveError })}</span>}
+            {saveError !== null && (
+              <span className='text-error'>
+                {formatEntitySaveError(saveError.cause, metadataValue, formFieldsValue, modelI18n)}
+              </span>
+            )}
             {loadError !== null && <span className='text-error'>{loadError}</span>}
           </div>
         )}

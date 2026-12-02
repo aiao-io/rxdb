@@ -16,6 +16,7 @@ import {
   buildFormFields,
   createEntityDirtyTracker,
   entityToFormData,
+  formatEntitySaveError,
   formDataToEntityChanges,
   localizeEntityFormFields,
   localizeEntityMetadata,
@@ -655,7 +656,7 @@ export class EntityDetailComponent implements OnDestroy {
 
   /** 落库失败：可读原因进错误面板（不再只进 ErrorHandler，US-104）。 */
   #saveErrorMessage(error: unknown): string {
-    return this.t('text.6ba723c9e6', { p0: error instanceof Error ? error.message : String(error) });
+    return formatEntitySaveError(error, this.metadataValue, this.formFieldsValue, this.modelI18n);
   }
 }
 

@@ -1,4 +1,13 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rxdb';
+import {
+  Entity,
+  EntityBase,
+  getEntityMetadata,
+  PropertyType,
+  RelationKind,
+  RxDB,
+  RxDBUniqueViolationError,
+  type EntityType
+} from '@aiao/rxdb';
 import {
   buildDetailTabs,
   type EntityFormData,
@@ -246,14 +255,26 @@ describe('EntityDetailComponent（真实组件）', () => {
     expect(count.closest('fieldset')?.querySelector('[role="alert"]')?.textContent).toContain('是必填项');
   });
 
-  it('保存失败写入 saveError 状态且对话框不关闭（US-104）', async () => {
+  it.each([
+    ['其它写入失败', new Error('写入被拒'), '保存失败：写入被拒'],
+    [
+      '唯一字段冲突',
+      new RxDBUniqueViolationError(
+        'test',
+        'DetailGroup',
+        'title',
+        new Error('UNIQUE constraint failed: test$DetailGroup.title')
+      ),
+      '保存失败：标题已存在，请修改后重试。'
+    ]
+  ])('%s在对话框内给出可读反馈（US-104）', async (_, error, message) => {
     const { component } = createWithDialog(dialogData());
 
     component.onFieldChanged({ field: 'title', type: 'string', value: '落不进去', previousValue: '' });
-    vi.spyOn(repoOf(), 'create').mockRejectedValueOnce(new Error('写入被拒'));
+    vi.spyOn(repoOf(), 'create').mockRejectedValueOnce(error);
     component.onSave();
     await FLUSH();
-    expect(component.saveError()).toContain('保存失败：写入被拒');
+    expect(component.saveError()).toBe(message);
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
