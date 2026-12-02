@@ -461,8 +461,6 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
     await page.getByTestId('picker-option').filter({ hasText: '文档' }).click();
     await pressEscape(page);
     await expect(card.getByTestId('card-label')).toHaveText(['核心', '文档']);
-    // 卡片截止日文案随真实「今天」变：过了 12-01 就带「已逾期」前缀（CI 曾因此在 2026-12-02 起三端全红）。
-    // 本用例只验撤销 / 重做，截止日只认日期本身；状态文案由 AC#12 在固定时钟下覆盖。
     await detail.getByTestId('detail-due').fill('2026-12-01');
     await expect(card.getByTestId('task-due')).toHaveText(/2026-12-01/);
     await detail.getByTestId('detail-close').click();
