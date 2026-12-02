@@ -46,7 +46,8 @@ async function readBlob(root, path, algorithm, payload) {
       }
       const after = await file.stat({ bigint: true });
       if (after.ctimeNs !== stat.ctimeNs) throw new Error('Working tree changed during capture');
-      return { oid: hash.digest('hex'), size: Number(stat.size), bytes: payload && payload.start <= position ? Buffer.concat(chunks) : null };
+      const hasRange = payload && (payload.start < position || (position === 0 && payload.start === 0));
+      return { oid: hash.digest('hex'), size: Number(stat.size), bytes: hasRange ? Buffer.concat(chunks) : null };
     } finally {
       await file.close();
     }

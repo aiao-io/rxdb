@@ -33,6 +33,8 @@ import { useIdbMemoryStorage } from '@subframe7536/sqlite-wasm/idb-memory';
 import { useOpfsStorage } from '@subframe7536/sqlite-wasm/opfs';
 import type { LoadModuleOptions } from './sqlite.interface.js';
 
+const SQLITE_CANTOPEN = 14;
+
 /** 库名对应的数据库文件名。 */
 const sqliteFileName = (dbName: string): string => `${dbName}.sqlite`;
 
@@ -82,9 +84,10 @@ const buildStorageOptions = async (dbName: string, options: LoadModuleOptions): 
  *
  * @remarks
  * `opfs` 档是 `OPFSCoopSyncVFS`：打开失败留下的句柄要等垃圾回收才放开，同一个 Worker 里的重试会撞上自己
- * （见 {@link releaseOpfsCoopSyncHandles}）。VFS 在 `open_v2` 之前经 `beforeOpen` 交到这里；没走到那一步就没有句柄可交。
+ * （见 {@link releaseOpfsCoopSyncHandles}）。`beforeOpen` 在 `open_v2` 之前给出 VFS 实例。
+ * 1.4.1 的 `lastError` 保留句柄等待耗尽的原因，供适配器直接报告占用。
  */
-const openOpfsOnce = async (storage: InitSQLiteOptions): Promise<SQLiteDBCore> => {
+const openOpfsOnce = async (storage: InitSQLiteOptions, fileName: string): Promise<SQLiteDBCore> => {
   let vfs: object | undefined;
   try {
     return await initSQLiteCore({
@@ -95,6 +98,16 @@ const openOpfsOnce = async (storage: InitSQLiteOptions): Promise<SQLiteDBCore> =
     });
   } catch (error) {
     if (vfs) releaseOpfsCoopSyncHandles(vfs);
+    const accessError = vfs && 'lastError' in vfs ? vfs.lastError : undefined;
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      error.code === SQLITE_CANTOPEN &&
+      accessError instanceof DOMException &&
+      (accessError.name === 'NoModificationAllowedError' || accessError.name === 'InvalidStateError')
+    ) {
+      throw new RxDBAdapterSqliteError(`OPFS database file "${fileName}" is held by another context`, { cause: error });
+    }
     throw error;
   }
 };
@@ -103,6 +116,6 @@ const openOpfsOnce = async (storage: InitSQLiteOptions): Promise<SQLiteDBCore> =
 export const openSqlite = async (dbName: string, options: LoadModuleOptions): Promise<SQLiteDBCore> => {
   if ((options.vfs ?? 'idb') !== 'opfs') return initSQLiteCore(await buildStorageOptions(dbName, options));
   const fileName = sqliteFileName(dbName);
-  const open = async () => openOpfsOnce(await buildStorageOptions(dbName, options));
+  const open = async () => openOpfsOnce(await buildStorageOptions(dbName, options), fileName);
   return openOpfsWithRetry(open, { fileName, isAccessHandleBusy: () => isOpfsAccessHandleBusy(fileName) });
 };

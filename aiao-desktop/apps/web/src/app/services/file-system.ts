@@ -59,7 +59,6 @@ import {
 import { ProtectedDiskStore } from '../disk/protected-store';
 import { BLOB_DIR, RxdbDiskStore } from '../disk/rxdb-disk-store';
 import { TAGS_KEY, TagColor, TagsMap, tagsOf as diskTagsOf, migrateTags, parseTagsMap, withTags } from '../disk/tags';
-import { compressToZipFile as writeZipTo } from '../disk/zip';
 import { USER_PROFILE } from '../shared/user-profile';
 import { ApplicationCatalog } from './application-catalog';
 import { ApplicationRegistry } from './application-registry';
@@ -448,7 +447,8 @@ export class FileSystem {
 
   /** 把一组条目打成 ZIP 写进目录（归档与同级重名时追加序号），返回落盘路径。 */
   async compressToZip(paths: readonly DiskPath[], dir: DiskPath): Promise<DiskPath> {
-    const target = await this.exclusive(store => writeZipTo(store, paths, dir));
+    const { compressToZipFile } = await import('../disk/zip');
+    const target = await this.exclusive(store => compressToZipFile(store, paths, dir));
     this.notifyChanges([target]);
     return target;
   }
@@ -699,6 +699,10 @@ export class FileSystem {
       const database = await this.data.ready;
       const store = new RxdbDiskStore({
         repository: () => this.data.repository(DesktopFile),
+        writeDirectories: task => this.data.transaction(executor => {
+          const repository = executor.getRepository(DesktopFile);
+          return task(row => repository.create(row));
+        }),
         instantiate: data => this.data.instantiate(DesktopFile, data),
         storage: () => database.storage,
         contentReleased: id => this.thumbnails.remove(id),
@@ -841,11 +845,8 @@ export class FileSystem {
 
   private seeder(): DiskSeeder {
     return async store => {
-      const [{ buildSeed, writeSeed }, { photoEncoder }] = await Promise.all([
-        import('../disk/disk-seed'),
-        import('./photo-encoder')
-      ]);
-      await writeSeed(store, buildSeed(), photoEncoder(this.injector));
+      const { seedInitialVolume } = await import('./initial-volume');
+      await seedInitialVolume(store, this.injector);
     };
   }
 

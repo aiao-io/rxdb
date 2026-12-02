@@ -1,4 +1,5 @@
 import type { ProjectTemplate } from './compiler/compiler-types.js';
+import type { WorkbenchFiles, WorkbenchRemoteDecision, WorkbenchRemoteFile } from './session.js';
 import { createCodicon, createFileIcon } from './workbench-icons.js';
 
 /** 新项目的名称与模板。 */
@@ -249,9 +250,10 @@ export function confirmWorkbenchAction(
 export function requestWorkbenchChoice(
   host: HTMLElement,
   title: string,
-  description: string,
+  description: string | HTMLElement,
   primaryLabel: string,
-  secondaryLabel: string
+  secondaryLabel: string,
+  cancelLabel = '取消'
 ): Promise<'primary' | 'secondary' | null> {
   const previous = document.activeElement;
   return new Promise(resolve => {
@@ -260,8 +262,8 @@ export function requestWorkbenchChoice(
     dialog.setAttribute('aria-label', title);
     const heading = document.createElement('h3');
     heading.textContent = title;
-    const detail = document.createElement('p');
-    detail.textContent = description;
+    const detail = typeof description === 'string' ? document.createElement('p') : description;
+    if (typeof description === 'string') detail.textContent = description;
     const actions = document.createElement('div');
     actions.className = 'wb-dialog-actions';
     const secondary = document.createElement('button');
@@ -269,7 +271,7 @@ export function requestWorkbenchChoice(
     secondary.textContent = secondaryLabel;
     const cancel = document.createElement('button');
     cancel.type = 'button';
-    cancel.textContent = '取消';
+    cancel.textContent = cancelLabel;
     const primary = document.createElement('button');
     primary.type = 'button';
     primary.textContent = primaryLabel;
@@ -295,4 +297,47 @@ export function requestWorkbenchChoice(
     dialog.showModal();
     cancel.focus();
   });
+}
+
+/** 对比当前编辑缓冲与已验证的远程候选，默认保留双方。 */
+export async function requestRemoteConflictChoice(
+  host: HTMLElement,
+  path: string,
+  local: WorkbenchFiles[string] | undefined,
+  remote: WorkbenchRemoteFile
+): Promise<WorkbenchRemoteDecision> {
+  const document = host.ownerDocument;
+  const detail = document.createElement('div');
+  detail.className = 'wb-remote-conflict';
+  const file = document.createElement('p');
+  file.textContent = path;
+  detail.append(file);
+  const display = (label: string, value: WorkbenchRemoteFile): HTMLElement => {
+    const section = document.createElement('section');
+    const heading = document.createElement('h4');
+    heading.textContent = label;
+    const content = document.createElement('pre');
+    content.tabIndex = 0;
+    content.setAttribute('aria-label', label);
+    content.textContent =
+      value === null ? '文件已删除'
+      : typeof value === 'string' ? value
+      : `二进制文件 (${value.byteLength} B)`;
+    section.append(heading, content);
+    return section;
+  };
+  const versions = document.createElement('div');
+  versions.className = 'wb-remote-conflict-versions';
+  versions.append(display('本地版本', local ?? null), display('远程版本', remote));
+  detail.append(versions);
+  const choice = await requestWorkbenchChoice(
+    host,
+    '裁决远程文件冲突',
+    detail,
+    '采用远程版本',
+    '保存本地稿',
+    '保留双方'
+  );
+  if (choice === 'primary') return 'accept-remote';
+  return choice === 'secondary' ? 'save-local' : 'keep-both';
 }

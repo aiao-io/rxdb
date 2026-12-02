@@ -98,9 +98,10 @@ test('磁盘图片种子脚本包含编码器和共享插画，动态导入的�
     await writeFile(join(root, 'encoder.js'), 'import"./photo-art.js";export{x as photoEncoder};');
     await writeFile(join(root, 'photo-art.js'), 'export{a};');
     await writeFile(join(root, 'disk-seed.js'), 'export{s as buildSeed,w as writeSeed};');
-    await writeFile(join(root, 'main.js'), 'const encode=()=>import("./encoder.js");');
+    await writeFile(join(root, 'volume.js'), 'import"./encoder.js";import"./disk-seed.js";export{x as seedInitialVolume};');
+    await writeFile(join(root, 'main.js'), 'const seed=()=>import("./volume.js");');
     await writeFile(join(root, 'app.js'), 'import"./photo-art.js";export{b as ShelfApp};');
-    assert.deepEqual([...diskImageSeedScripts(root)].sort(), ['disk-seed.js', 'encoder.js', 'photo-art.js']);
+    assert.deepEqual([...diskImageSeedScripts(root)].sort(), ['disk-seed.js', 'encoder.js', 'photo-art.js', 'volume.js']);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

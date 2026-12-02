@@ -46,6 +46,24 @@ describe('完整桌面归档', () => {
     expect(archive.type).toBe('application/vnd.aiao.desktop-backup');
   });
 
+  it('保留 macOS 安装版的固定备份来源', async () => {
+    const sourceOrigin = 'tauri://localhost';
+    const archive = await encodeDesktopBackup({ ...fixture(), sourceOrigin });
+    const restored = await decodeDesktopBackup(archive, 123);
+    expect(restored.manifest.sourceOrigin).toBe(sourceOrigin);
+  });
+
+  it.each(['tauri://remote', 'tauri://localhost:1234', 'tauri://localhost/project', 'tauri://actor@localhost'])(
+    '拒绝安装版以外的来源 %s',
+    async sourceOrigin => {
+      const archive = await encodeDesktopBackup(fixture());
+      const changed = await rewriteManifest(archive, manifest => {
+        manifest['sourceOrigin'] = sourceOrigin;
+      });
+      await expect(decodeDesktopBackup(changed, 123)).rejects.toMatchObject({ code: 'invalid_archive' });
+    }
+  );
+
   it('拒绝其他 schema 和其他归档格式，不猜测兼容性', async () => {
     const archive = await encodeDesktopBackup(fixture());
     await expect(decodeDesktopBackup(archive, 124)).rejects.toMatchObject({ code: 'incompatible_version' });

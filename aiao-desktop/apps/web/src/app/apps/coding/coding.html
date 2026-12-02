@@ -34,6 +34,15 @@
   @if (chat.ready()) {
     <p>{{ i18n.t(chat.historyRetained() ? 'apps.coding.historyRetained' : 'apps.coding.historyTemporary') }}</p>
   }
+  @if (checkoutReadError()) { <p role="alert">{{ i18n.t('apps.coding.checkoutReadError') }}</p> }
+  @if (savedCheckouts().length) {
+    <section [attr.aria-label]="i18n.t('apps.coding.savedCheckouts')">
+      <h3>{{ i18n.t('apps.coding.savedCheckouts') }}</h3>
+      @for (item of savedCheckouts(); track item.origin + '/' + item.branch) {
+        <p>{{ item.origin }} · <span>{{ item.branch }}</span> · <code>{{ item.baseCommit }}</code></p>
+      }
+    </section>
+  }
   @if (chat.canInspect()) {
     <button type="button" [disabled]="chat.repositoryStatus() === 'loading'" (click)="chat.inspectRepository()">{{ i18n.t('apps.coding.inspectRepository') }}</button>
     <div aria-live="polite">
@@ -41,9 +50,14 @@
         <p>{{ repository.origin }} · {{ repository.branch }} · <code>{{ repository.baseCommit }}</code></p>
         <ul>
           @for (project of matchingProjects(); track project.projectId) {
-            <li>{{ project.name }} · {{ project.rootPath?.join('/') ?? project.projectId }}</li>
+            <li>{{ project.name }} · {{ project.rootPath?.join('/') ?? project.projectId }}
+              <button type="button" (click)="openCheckout(project.projectId)">{{ i18n.t('apps.coding.openCheckout') }}</button>
+            </li>
           } @empty { <li>{{ i18n.t('apps.coding.noLocalRepository') }}</li> }
         </ul>
+        @if (!matchingProjects().length) {
+          <button type="button" (click)="openClone(repository.origin, repository.branch)">{{ i18n.t('apps.coding.openClone') }}</button>
+        }
         @if (matchingProjects().length && chat.canSyncOverlay()) {
           <button type="button" [disabled]="syncing()" (click)="refreshOverlay()">{{ i18n.t('apps.coding.refreshOverlay') }}</button>
           <label><input #live type="checkbox" [checked]="liveScope() === scope()" (change)="liveScope.set(live.checked ? scope() : null)" />{{ i18n.t('apps.coding.liveOverlay') }}</label>
@@ -56,7 +70,7 @@
               } @else if (row.size > previewLimit) { {{ i18n.t('apps.coding.previewLimit') }} }
             </p>
             @if (preview(); as file) {
-              @if (!row.remoteMissing && file.scope === scope() && file.version === row.version) { <pre data-overlay-preview>{{ file.text }}</pre> }
+              @if (file.scope === scope() && file.version === row.version) { <pre data-overlay-preview>{{ file.text }}</pre> }
             }
           }
         }

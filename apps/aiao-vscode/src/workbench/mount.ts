@@ -36,6 +36,7 @@ import { GITHUB_SESSION_EXPIRED_MESSAGE } from './git/github/github-types.js';
 import { attachHostWindow, type WorkbenchHostWindow } from './host-window.js';
 import { mountPreview, type PreviewEvent } from './preview/preview-sandbox.js';
 import { projectArchiveInfo } from './project-archive.js';
+import { createRemoteWorktreeReceiver, type WorkbenchRemoteSource } from './remote-worktree.js';
 import { createSavePreviewController, type SavePreviewPhase } from './save-preview.js';
 import { WorkbenchSession, type WorkbenchBackend, type WorkbenchState, type WorkbenchStatus } from './session.js';
 import { angularTemplate } from './templates-angular.js';
@@ -55,7 +56,12 @@ import {
 import { createWebContainerAdapter } from './terminal/webcontainer-adapter.js';
 import { createWorkbenchTerminal } from './terminal/workbench-terminal.js';
 import { createWorkbenchCommands, type WorkbenchCommand } from './workbench-commands.js';
-import { confirmWorkbenchAction, requestWorkbenchChoice, requestWorkbenchProject } from './workbench-dialog.js';
+import {
+  confirmWorkbenchAction,
+  requestRemoteConflictChoice,
+  requestWorkbenchChoice,
+  requestWorkbenchProject
+} from './workbench-dialog.js';
 import { createWorkbenchDiff, type WorkbenchDiffHandle } from './workbench-diff.js';
 import { createWorkbenchDockview } from './workbench-dockview.js';
 import {
@@ -101,6 +107,8 @@ export interface BrowserWorkbenchOptions {
   readonly desktopProject?: WorkbenchProjectInfo;
   /** 直接编辑桌面目录时，Git 命令在桌面终端运行。 */
   readonly desktopFolder?: boolean;
+  /** 由授权宿主提供；桌面文件夹和 GitHub 虚拟仓库不会订阅。 */
+  readonly remoteWorktree?: WorkbenchRemoteSource;
   readonly backend?: WorkbenchBackend;
   readonly compiler?: WorkbenchCompiler;
   readonly catalog?: WorkbenchCatalog;
@@ -201,6 +209,9 @@ export function mountWorkbench(
     removeItem: key => window.sessionStorage.removeItem(key)
   });
   const session = new WorkbenchSession(backend);
+  const remoteWorktree =
+    options.remoteWorktree &&
+    createRemoteWorktreeReceiver(options.remoteWorktree, session, () => void refreshGit().catch(report), report);
   const navigation = createWorkbenchNavigation();
   const logContents = new Map(
     ['problems', 'output', 'console'].map(kind => [kind, element(`[data-log="${kind}"] .wb-panel-content`)])
@@ -815,11 +826,30 @@ export function mountWorkbench(
     await loadDiff(id);
   }
 
+  async function showRemoteConflict(): Promise<void> {
+    const { activePath, projectId, remoteConflicts } = session.state;
+    const path = activePath && remoteConflicts.has(activePath) ? activePath : remoteConflicts.keys().next().value;
+    if (!path) return;
+    const remote = remoteConflicts.get(path);
+    if (remote === undefined) return;
+    const local = Object.hasOwn(session.state.files, path) ? session.state.files[path] : undefined;
+    const decision = await requestRemoteConflictChoice(root, path, local, remote);
+    if (disposed || session.state.projectId !== projectId) return;
+    if (session.state.remoteConflicts.get(path) !== remote || session.state.files[path] !== local) {
+      throw new Error('文件已经更新，请重新查看冲突');
+    }
+    await session.resolveRemoteConflict(path, decision);
+    if (decision !== 'keep-both') await refreshGit();
+  }
+
   function renderStatus(): void {
     const state = session.state;
     const path = activeResource();
     const modified = path ? session.isModified(path) : false;
     const remaining = Object.keys(state.files).filter(file => session.isModified(file)).length;
+    const conflictControl = element<HTMLButtonElement>('[data-action="remote-conflicts"]');
+    conflictControl.hidden = !state.remoteConflicts.size;
+    conflictControl.textContent = `远程冲突 (${state.remoteConflicts.size})`;
     for (const slot of ['branch']) element(`[data-slot="${slot}"]`).hidden = !state.projectId;
     for (const slot of ['cursor', 'indent', 'encoding', 'language']) element(`[data-slot="${slot}"]`).hidden = !path;
     const activity = previewPhase === 'compiling' || previewPhase === 'waiting' ? ' · 更新预览中…' : '';
@@ -952,13 +982,15 @@ export function mountWorkbench(
   function captureProjectState(): WorkbenchProjectState {
     const { tabs, activePath, previewTabs, projectId: id } = session.state;
     const drafts = session.getDrafts();
+    const remoteWrites = session.getRemoteWrites();
     const commitMessage = id ? savedCommitMessages.get(id) : undefined;
     return {
       tabs: [...tabs],
       activePath,
       ...(commitMessage ? { commitMessage } : {}),
       ...(previewTabs.length ? { previewTabs: [...previewTabs] } : {}),
-      ...(Object.keys(drafts).length ? { drafts } : {})
+      ...(Object.keys(drafts).length ? { drafts } : {}),
+      ...(remoteWrites ? { remoteWrites } : {})
     };
   }
 
@@ -1047,6 +1079,13 @@ export function mountWorkbench(
     element('[data-slot="workspace-label"]').textContent = project?.name ?? '工作区';
     workspace.dataset['projectId'] = project?.id ?? '';
   }
+  function watchRemoteProject(info: WorkbenchProjectInfo | undefined): void {
+    if (!info || info.remote || (options.desktopFolder && info.id === options.desktopProject?.id)) {
+      remoteWorktree?.stop();
+      return;
+    }
+    remoteWorktree?.start(info.id);
+  }
   async function openProject(id: string): Promise<void> {
     if (id === session.state.projectId) return;
     const next = projects.find(item => item.id === id);
@@ -1070,6 +1109,7 @@ export function mountWorkbench(
     await persistChain;
     restoring = true;
     unrestoredProject = id;
+    remoteWorktree?.stop();
     try {
       await session.open(id);
       if (disposed || session.state.projectId !== id) return;
@@ -1085,6 +1125,7 @@ export function mountWorkbench(
       const saved = recovered ?? durable;
       savedCommitMessages.set(id, saved?.commitMessage ?? '');
       if (saved) {
+        if (saved.remoteWrites) session.restoreRemoteWrites(saved.remoteWrites);
         const conflicts = session.restoreDrafts(saved.drafts ?? {});
         if (conflicts.length) log('output', `已恢复草稿，以下文件的已保存版本已变化：${conflicts.join('、')}`);
         session.restoreTabs(saved.tabs, saved.activePath, saved.previewTabs);
@@ -1099,6 +1140,9 @@ export function mountWorkbench(
       renderFiles(session.state);
       unrestoredProject = null;
       persistedState = saved && !recovered ? JSON.stringify([id, saved]) : '';
+    } catch (cause) {
+      if (!disposed && session.state.projectId === project?.id) watchRemoteProject(project);
+      throw cause;
     } finally {
       restoring = false;
     }
@@ -1108,6 +1152,7 @@ export function mountWorkbench(
     savedLayout = JSON.stringify(docking.serializeLayout());
     const opened = { ...next, updatedAt: Date.now() };
     project = opened;
+    watchRemoteProject(opened);
     projects = [opened, ...projects.filter(item => item.id !== id)];
     renderProjects();
     focusEditor(session.state.activePath);
@@ -2245,6 +2290,7 @@ export function mountWorkbench(
     if (disposed || session.state.projectId !== id) return;
     projects = [...projects, info];
     project = info;
+    watchRemoteProject(info);
     renderProjects();
     docking.views.reset();
     renderFiles(session.state);
@@ -2453,6 +2499,7 @@ export function mountWorkbench(
     renderActionState();
   }
   const operations: Record<string, () => Promise<unknown> | void> = {
+    'remote-conflicts': showRemoteConflict,
     'title-menu': () => {
       const rectangle = element('[data-action="title-menu"]').getBoundingClientRect();
       // action() 在调用前已把本次菜单打开计为进行中操作；排除这一笔，只有另有操作在跑才算忙。
@@ -2915,6 +2962,7 @@ export function mountWorkbench(
       if (disposed) return;
       disposed = true;
       lifetime.abort();
+      remoteWorktree?.stop();
       releaseGitHubAuth?.();
       window.removeEventListener('storage', onGitHubSessionStorage);
       closeContextMenu();

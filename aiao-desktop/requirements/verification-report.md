@@ -1,5 +1,9 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-02 产品整体验证
+
+固定正式构建通过产品 `verify`，65 个 Chromium 冒烟组全部通过。网页 2749 项单测通过，语句覆盖率 93.56%，分支覆盖率 86.57%。同一构建的发布 dry-run 通过。整仓 affected 正在串行执行。[门禁记录](evidence/2026-12-02/full-gates-followup.txt)
+
 ## 2026-12-02 登记目标的连接与重连
 
 本机正式桌面在设置中配对登记目标，编码窗口显示登记身份并通过同一连接收发消息。回复途中撤销连接后，用户重新配对，客户端自动打开原会话并显示已送达文字和中断状态。[连接与目标身份](evidence/2026-12-02/remote-target-session.txt) · [中断回归](evidence/2026-12-02/remote-target-catchup.txt)
@@ -7,6 +11,10 @@
 ## 2026-12-02 US-210 目标登记
 
 设置的网络面板支持登记名称、操作系统、网关来源和授权能力。登记成功后显示未连接。正式桌面验证了同意、重复地址拒绝和刷新后的身份保留。[登记与持久化回归](evidence/2026-12-02/remote-target-registration.txt)
+
+## 2026-12-02 US-214 工作树登记与未推送提交
+
+网关在操作者选定的空目录完成实际 Git 克隆后即可读取仓库身份。正式 Chromium 使用真实工作树和裸库确认未推送提交会更新桌面登记的基线，并原样保留待交接变更。显式拉取更新后完成清理。追加的 Claude Agent SDK 浏览器用例用回环模型驱动真实 Git 克隆，验证带未推送提交的仓库登记和分支预填。[实测与产物指纹](evidence/2026-12-02/overlay-pairing.txt)
 
 ## 2026-12-02 US-213 本机阶段 A
 
@@ -58,6 +66,10 @@
 
 固定产物的产品门禁与全仓门禁分别用时 31 分 13 秒、32 分 54 秒。产品门禁在旧网页上执行了后来新增的网关浏览器断言，存储故障组在活动桌面上写入损坏指针，记录了异步读库错误。全仓门禁中一个 Git 历史断言超时，文件操作组的焦点断言失败。存储夹具现从同源空页写入损坏指针后重新启动桌面，Finder 焦点断言等待实际元素取得焦点。存储故障、无障碍和工作台提交用例分别通过定向复验。[门禁与三个复验摘录](evidence/2026-12-02/full-gates-followup.txt)
 
+Finder 底部空带已在固定构建上复验：程序坞自动隐藏时，Finder 缩放后的窗口、路径栏或状态栏均贴到视口下边缘；关闭自动隐藏会重新给程序坞留出空间。Chromium 四组关联回归和 WebKit 的 Finder 回归通过。113 项目 affected 唯一失败的标题断言已通过定向复跑；随后产品 `verify` 出现网络切换警告和多标签页收敛断言失败，整轮门禁仍未通过。[复验摘录](evidence/2026-12-02/full-gates-followup.txt)
+
+固定旧生产部署 `ea491599` 的资源经原部署清单校验后与本轮产物在同一回环来源交替启动。Finder 导入的真实文本通过升级、旧版降级阻断及重新切回后的逐正文对照，补建 5 张表，Chromium 11 项全部通过。[固定旧版复验](evidence/2026-12-02/upgrade-previous-post-finder.json)
+
 ## 2026-12-02 内置应用搜索、筛选与分享
 
 在正式构建上以大写标题和正文片段分别查找笔记，两个查询都命中同一条。无匹配时列表为空，清空查询后恢复全部原有条目。六组回归还验证了提醒事项筛选、字体和联系人搜索、Finder 分享到邮件草稿，以及消息会话搜索和本地范围。[Chromium 六组结果](evidence/2026-12-02/builtin-search-and-share.txt)
@@ -100,13 +112,49 @@ Playwright WebKit 使用持久浏览器配置，以本机 HTTP 来源打开正�
 
 在 macOS 27.2.1 上独立运行系统 WKWebView。HTTP 和 `tauri://localhost` 两个来源的测试文件在宿主进程重开后均能读回，同步 OPFS 句柄在 Worker 中也可用。自定义协议上 `crossOriginIsolated` 为真，页面与 Worker 均缺少 `SharedArrayBuffer`，Service Worker 注册失败。安装版的原生适配和安装包验收仍待完成。[完整能力表](evidence/2026-12-02/native-wk-storage.json)
 
+用系统 WKWebView 分别从回环 HTTP 和 `tauri://localhost` 加载同一份正式构建。每个来源都在第一个进程里通过 Finder 新建并改名文件夹，在第二个进程里读回。两种来源均检出 OPFS 数据库 `aiao-desktop@0_1.sqlite` 和文件体目录，页面错误为空。回环 HTTP 提供 `SharedArrayBuffer`，自定义协议缺少这个接口，终端运行依赖该接口。[回环 HTTP 结果](evidence/2026-12-02/native-wk-desktop.json) · [自定义协议结果](evidence/2026-12-02/native-wk-desktop-custom-scheme.json)
+
+同日将上述正式构建打入 Tauri 调试 `.app`，从应用包启动两次。首次启动在 Finder 创建 `Native Tauri Probe`，第二次进程启动后读回，两个进程均以 0 退出。实测 Tauri 2.12.5、CLI 2.12.6、macOS arm64。正式签名、公证和 Windows 实机安装继续验收。[Tauri 应用包实测](evidence/2026-12-02/native-tauri-app-launch.json)
+
+同日的系统 WKWebView 在 `tauri://localhost` 导出了一份备份，清单记录该来源，数据库和每个文件体的校验和均匹配。随后从系统文件选择器导入浏览器归档，确认界面显示浏览器来源。恢复后旧目录被替换，退出并重开宿主仍能读回导入的目录。[系统 WebView 原始证据](evidence/2026-12-02/native-wk-desktop-origin-restore.json)
+
+macOS Tauri 调试包通过测试版原生桥写入 1,269,181 字节的归档。导出后新建第二个目录，再从归档恢复。工作区自动重载并读回原目录，第二个目录消失。退出应用包后重新启动仍能读回。 [Tauri 进程与归档校验结果](evidence/2026-12-02/native-tauri-app-ipc-restore.json)
+
+仓库打包目标成功生成 `io.aiao.desktop` 0.1.0 的 macOS arm64 `.app`。候选包从系统启动到 Finder 和 Dock，创建目录后正常退出并重开，Finder 仍显示该目录。见 [候选产物指纹和界面记录](evidence/2026-12-02/tauri-product-candidate.json)。
+
+在同一系统 WebView 的磁盘工具里执行导出，`WKDownload` 将回环 HTTP 页面的备份保存到本机临时目录。归档为 1,253,616 字节，核对了清单、来源、数据库与全部 95 个条目的校验和。自定义协议在导出时提示备份来源无效。[备份原始记录](evidence/2026-12-02/native-wk-desktop-backup.json)
+
+跨来源恢复用两处不同的回环地址建立工作区，各创建一个唯一 Finder 目录。首次扩展探针在文件选择处超时，接入系统 WebView 的文件选择回调后通过。损坏包在确认前被拒绝，重开验证目标目录仍在。有效包的确认界面显示源地址，恢复后自动重载，源目录替换目标目录。重启宿主后恢复目录仍可读，页面错误为空。复现命令为 `pnpm nx run aiao-desktop:probe-macos-webview --args=--desktop-backup`。[产物摘要和原始记录](evidence/2026-12-02/native-wk-desktop-restore.json)
+
 此前完整 `aiao-desktop:verify` 用时 39 分 17 秒，退出码 1。桌面冒烟失败于 Activity Monitor 和 GitHub 两组。网关测试清理 SDK 临时目录时遇到 `ENOTEMPTY`，测试子进程继续占用回环端口超过 12 分钟，随后被手动终止。修正夹具关闭顺序并为临时目录清理增加有界重试后，独立网关测试 20 项通过。[完整门禁结果与网关复跑](evidence/2026-12-02/gateway-teardown.txt)
+
+## 2026-12-02 远程终端隔离探针
+
+2026-12-02 在本机 Docker 的 Linux 环境验证低权限进程。有效 capability 为零，启用了 seccomp 和 `no-new-privileges`。进程只看到回环网卡，可以写入 `/work`，写入只读根卷时收到 `EROFS`。交互 PTY 从 24×80 改为 31×97，经终端输入 Ctrl+C 后，容器进程收到 `SIGINT` 并以 0 退出。网关接线、桌面交互和跨机验收待完成。 [容器配置和 PTY 事件](evidence/2026-12-02/remote-terminal-local-isolation.json)
 
 ## 2026-12-02 产品冒烟复跑
 
 含本地媒体应用的正式构建通过了 `storage-faults`。全套冒烟中 `runtime-activity` 在寻找 Close Calculator 的键盘路径上失败，`github-app` 在终端执行 `cat note.txt` 时超时。两个失败组在含壁纸修复的构建上串行复跑通过。网页 2705 项单测、冒烟脚手架 85 项、两项目 lint 和 typecheck 通过。[完整冒烟失败位置与两组复跑](evidence/2026-12-02/media-verify-repeat.txt)
 
 ## 2026-12-02 桌面启动耗时
+
+同一正式产物交替用原始响应和 gzip 响应各采样 55 次。Finder 内容和 Dock 首见前的脚本与样式传输量由 1,581,098 B 降至 507,001 B。冷启动中位数由 7434 ms 降至 6282 ms，P95 由 8217 ms 降至 7030 ms。采样与产品门禁和全仓验证同机运行。冷启动仍高于 3000 ms 门槛。[原始样本](evidence/2026-12-02/startup-gzip-comparison.json)
+
+以相同的 gzip 正式构建交替测五轮空工作区和已预置 OPFS 的工作区。两组均核对 Finder 首屏条目。空卷启动中位数为 5360 ms，预置卷为 2549 ms。实验副本包含 107 个文件、1,614,139 B，计时始于复制完成后。见 [预置卷原始样本](evidence/2026-12-02/startup-preseeded-opfs-diagnostic.json)。
+
+固定 `dist/adesk-folder-zip/browser` 的 30 轮冷启动 P95 为 **7014 ms**，高于 3000 ms 门槛。30 轮计算器热打开 P95 为 **52 ms**。测量时桌面全仓门禁已经结束，沿用 10 Mbit/s、30 ms、禁用 HTTP 缓存和 Service Worker 的采样口径。[环境、产物指纹与 60 个样本](evidence/2026-12-02/launch-latency-directory-transaction-lazy-zip.json)
+
+改为八个应用包一批后，在含 Dock 修复的正式产物上与 `unpushed-head` 交替测量五轮，中位数从 6074 ms 降到 5678 ms。首屏原始字节与连库体积持平，首屏 gzip 增加 16 B。另取 30 次冷启动和 30 次热打开，P95 分别为 **7140 ms** 和 **54 ms**。冷启动仍高于 3000 ms。[五轮对照](evidence/2026-12-02/eight-package-comparison.json) · [60 个原始样本](evidence/2026-12-02/launch-latency-eight-packages.json)
+
+存储上传复用一次回滚快照后，五轮交替采样的冷启动中位数从 6980 ms 降至 6761 ms。首屏 gzip 增加 20 B，连库链 gzip 增加 1 B。另一轮 30 次采样的冷启动 P95 为 **8179 ms**，热打开 P95 为 **52 ms**。恢复故障、批准目录、备份和并发启动四个 Chromium 组通过。[存储回归](evidence/2026-12-02/storage-single-snapshot.txt) · [五轮对照](evidence/2026-12-02/storage-single-snapshot-comparison.json) · [60 个原始样本](evidence/2026-12-02/launch-latency-storage-single-snapshot.json)
+
+首次建卷的目录成批写入 SQLite，提交后发布内存索引。初始应用包按四个一组建目录，完成标记仍等全部内容落盘。目录事务的首轮对照中位数从 6423 ms 降至 5847 ms，静态闭包增加 634 B。后续将 ZIP 模块移到 Finder 首次执行压缩时，同时测量五轮冷启动，固定产物的中位数从 6586 ms 降至 6338 ms。最终首屏静态闭包减少 1859 B，gzip 减少 365 B，连库体积持平。A07 的冷启动 P95 目标为 3000 ms。[首次对照](evidence/2026-12-02/directory-transaction-comparison.json) · [最终对照](evidence/2026-12-02/directory-transaction-lazy-zip-comparison.json)
+
+两项隔离实验均未达到采用条件。仓库查询直进连接队列的交替采样中，五轮冷启动中位数由 5700 ms 升至 5804 ms。预加载壳层依赖和 SQLite 适配器的固定构建与串行全仓门禁同机采样，中位数由 7044 ms 升至 7060 ms，首屏静态闭包增加 193320 B gzip。A07 的冷启动门槛仍待验收。[两项实验的构建指纹、体积与样本](evidence/2026-12-02/startup-scheduling-trials.json)
+
+用固定位点构建采集一次分段诊断。页面在 1396 ms 开始连库，3562 ms 完成。初始文件写入耗时 723 ms，应用包生成耗时 1701 ms，6453 ms 观察到 Finder 和 Dock 可见。[阶段时间戳与构建指纹](evidence/2026-12-02/startup-phase-current.json)
+
+空卷文件体与文件行分批提交的候选版本在五轮交替采样中由 6650 ms 升至 6923 ms，首屏静态闭包增加 1230 B，gzip 增加 460 B。采样与产品 `verify` 同机运行。候选保留在隔离工作树。[构建指纹、体积与原始样本](evidence/2026-12-02/initial-volume-file-transaction-diagnostic.json)
 
 在现行正式构建上采集 30 次冷启动和 30 次计算器热打开。新浏览器上下文禁用缓存与 Service Worker，网络限速 10 Mbit/s 并注入 30 ms 延迟。从导航到 Finder 内容和 Dock 可见的 p95 为 9283 ms。从点击 Dock 到已预热的计算器显示屏可见的 p95 为 55 ms。运行时本机也在执行产品回归。复现命令为 `pnpm nx run aiao-desktop-e2e:measure-launch-latency`。[环境与 60 个原始样本](evidence/2026-12-02/launch-latency.json)
 
@@ -117,6 +165,9 @@ Playwright WebKit 使用持久浏览器配置，以本机 HTTP 来源打开正�
 默认壁纸现按视口与设备像素密度选择资源。1440×900 的 Chromium 使用 327,826 B 的版本，DPR 2 使用 3200 像素原图，PWA 离线重载通过。五轮交替实验的冷启动中位数由 7325 ms 降至 6837 ms。正式构建另测 30 轮，冷启动 P95 从 8381 ms 降至 7407 ms，目标 3000 ms，热打开 P95 为 53 ms。一次独立诊断中，复制初始卷耗时 1008 ms，生成应用包耗时 1807 ms。[尺寸与启动阶段实验](evidence/2026-12-02/startup-wallpaper-comparison.json) · [正式构建 30 轮样本](evidence/2026-12-02/launch-latency-responsive-wallpaper.json)
 
 2026-12-02 复测。初始卷示例按需加载，空应用目录每批生成四个独立应用包。相对本次调整前的固定构建，五轮交替采样的冷启动中位数由 7845 ms 降到 7050 ms。30 轮冷启动 P95 为 8092 ms，热打开 P95 为 55 ms，冷启动目标为 3000 ms。本机同时运行产品回归。[交替样本与产物指纹](evidence/2026-12-02/initial-volume-comparison.json) · [30 轮原始样本](evidence/2026-12-02/launch-latency-projection-drained.json)
+
+2026-12-02 后续复测。首次挂载预先建好父目录，每批写入四个文件。遇到写入失败后，当前批次的写入全部结束才释放卷锁。种子数据和图片编码由同一入口按需加载。与调整前的固定产物交替采样五轮，中位数从 7409 ms 降至 7175 ms。首屏静态闭包减少 91 字节，gzip 减少 62 字节。全仓校验运行期间，另取 30 轮样本，冷启动 P95 为 12073 ms，热打开 P95 为 53 ms。A07 的 3000 ms 目标仍待完成。[交替对照](evidence/2026-12-02/initial-volume-batch-comparison.json) · [30 轮原始样本](evidence/2026-12-02/launch-latency-seed-batch.json)
+
 
 
 

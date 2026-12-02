@@ -32,17 +32,19 @@ export function isLockContention(error: unknown, depth = 0): boolean {
  * 这种失败发生在语句拿文件锁的那一刻，语句还没有执行任何东西，所以重试是安全的（拿到锁之后的事务里不会再出这种错）。
  *
  * @param run 要执行的一次尝试
- * @param delays 每次重试之前等待的毫秒数；长度就是最多重试几次
+ * @param delays 每次重试之前等待的毫秒数，长度就是最多重试几次
+ * @param shouldRetry 识别当前存储操作可重试的占用错误
  */
 export async function retryOnLockContention<T>(
   run: () => Promise<T>,
-  delays: readonly number[] = LOCK_RETRY_DELAYS
+  delays: readonly number[] = LOCK_RETRY_DELAYS,
+  shouldRetry: (error: unknown) => boolean = isLockContention
 ): Promise<T> {
   for (const delay of delays) {
     try {
       return await run();
     } catch (error) {
-      if (!isLockContention(error)) throw error;
+      if (!shouldRetry(error)) throw error;
     }
     await new Promise<void>(resolve => setTimeout(resolve, delay));
   }

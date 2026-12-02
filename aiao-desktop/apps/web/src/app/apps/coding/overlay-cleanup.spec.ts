@@ -9,5 +9,7 @@ it('依据本地提交树确认 blob，删除还须远程已消失且上游已�
   expect(await committedOverlayVersions([row, deleted], { files, upstream: 'r1' }, 'r1')).toEqual([row, deleted]);
   expect(await committedOverlayVersions([{ ...row, remoteMissing: false }, { ...row, oid: 'a'.repeat(40) }], { files, upstream: 'r1' }, 'r1')).toEqual([{ ...row, remoteMissing: false }]);
   expect(await committedOverlayVersions([{ ...deleted, remoteMissing: false }], { files, upstream: 'r1' }, 'r1')).toEqual([]);
+  const activeDeletion = { ...deleted, remoteMissing: false };
+  expect(await committedOverlayVersions([activeDeletion], { files, upstream: null, deletedPaths: [deleted.path] }, 'r1')).toEqual([activeDeletion]);
   expect(await committedOverlayVersions([deleted], { files: [{ path: deleted.path, bytes: files[0].bytes }], upstream: 'r1' }, 'r1')).toEqual([]);
 });

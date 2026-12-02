@@ -87,3 +87,63 @@ Aiao Code 独立复验
 固定 init-mark 构建的产品 verify 有两个失败目标。aiao-desktop-e2e:e2e 中 apps 与 multi-tab 在先数关闭按钮、再点击之间遇到按钮消失。两组现共用一次页面任务内的查询与点击。固定 overlay-pair 构建定向复验，apps 用时 31.5 秒，multi-tab 用时 69.5 秒，均通过。gateway-browser-test 在打开 Repository Settings 时菜单仍为禁用态。配对用例现等工作台同步按钮可用后打开菜单。固定 init-mark 的全仓 affected 已启动。
 
 init-mark 全仓 affected 结束，历时 30 分 4 秒。桌面 65 个 Chromium 组全部通过，共 1750.3 秒。唯一失败目标 aiao-vscode-e2e:e2e 中 9 项通过，Angular 工作台刷新后工作区 id 为空。该次 trace 记录了 RxDB 适配器连接超时并回退到内存目录，导致项目目录未持久化。固定 overlay-clean 产物的产品 verify 与后续 affected 已串行排队。
+
+固定 overlay-clean 产物完成产品 verify。唯一失败目标 aiao-desktop-e2e:e2e 的 65 个 Chromium 组串行用时 3493.9 秒，21 组失败，包含 Finder 重载、终端命令与 a11y 超时。aiao-code-files 单组通过。该结果保留为失败，随后已启动串行 affected。
+
+固定 overlay-clean 产物的 affected 验收中，Aiao Code 的 Angular 编辑、运行、保存重开全部通过。React 用例在打开源代码管理后 5 秒仍显示「正在读取更改…」，工作区分组尚隐藏。用例现等读取状态消失，再检查分组可见。React 单项复验通过，用时 42.4 秒。
+
+固定 overlay-clean 的 affected 用时 36 分 42 秒。桌面 65 个 Chromium 组全部通过，用时 2000.0 秒。唯一失败目标为 aiao-vscode-e2e:e2e，失败的 React 用例随后已单项复验通过。旧 local-delete 固定构建缺少后来加入的工作树登记入口，对应产品门禁在运行中结束。
+
+固定 overlay-catalog-verified 的产品 verify 用时 29 分 46 秒，缓存 48/70。桌面 65 个 Chromium 组全部通过，共 1462.6 秒。aiao-code-files、fixtures、7 个网关浏览器用例和 4 个工作树恢复检查均通过。唯一失败目标 aiao-desktop-web:lint 曾报 checkoutRevision 成员顺序，移动后独立 lint、typecheck 与需求门禁通过。串行全仓 affected 随后启动。
+
+固定 overlay-catalog-verified 的全仓 affected 涉及 112 个项目，用时 26 分 11 秒。网页覆盖率门禁和 2748 项测试通过。桌面串行冒烟执行 65 个 Chromium 检查组，64 个通过。github-app 在校验终端覆盖后的内容时未收到 cat 命令的回执。失败位置为 groups/github-app.mjs:275，输出停在前一条命令。Aiao Code 的浏览器测试曾在页面模块就绪前读取后端并失败。用例现在等待模块完成初始化，定向的 BOM、CRLF 字节检查及全部 46 项浏览器用例通过。github-app 复验待收取。
+
+固定 unpushed-head 的正式构建、四个项目的 lint/typecheck 与四项 Chromium 工作树恢复检查通过。网页单测 2749 项通过。语句覆盖率 93.56%，分支 86.57%，函数 93.56%，行 95.69%。本轮四组定向冒烟的逗号参数被 Nx 拆为多个位置参数，在执行前退出。后续由同一固定产物的产品 verify 检查这些组。
+
+github-app 独立复跑通过，共 45 个检查项，用时 78.5 秒，页面错误为空。用例为终端写入加上该命令独有的输出标记，等到回执后再检查窗口刷新和冲突。最后直接点击终端内容并确认输入框有焦点，才读出 note.txt。使用同一固定 unpushed-head 网页。产品 verify 串行复跑已经启动。
+
+固定 unpushed-head 的产品 verify 成功。72 项任务中 50 项使用本地缓存，总耗时 30 分 10 秒。65 个 Chromium 冒烟组全部通过，用时 1494.4 秒。Aiao Code 文件组、夹具组、7 个网关浏览器用例、4 项工作树恢复检查、62 项网关单测、需求校验和产物密钥扫描均通过。
+发布 dry-run 通过。产物 index.html SHA-256 为 c5b9a540f26edfb28a46ee4ef1e5196cdadda10cdc5687a5b3de8e905cb764fa，与固定冒烟构建一致。dry-run 完成产物预检，实际发布仍未执行。串行全仓 affected 已启动。
+
+全仓 `pnpm test-all --parallel=1` 共涉及 112 个项目，耗时 28 分 9 秒。Aiao Code 的 10 项 Chromium 工作台用例通过。最终失败目标是 `aiao-vscode:test` 与 `aiao-desktop-e2e:e2e`。监听脚本的测试在监听注册前写文件。加入延迟子进程复现后，测试改为等待 IPC 就绪回执，并在清理时等待子进程退出。五项定向测试通过。
+
+桌面全组运行中，65 组有 64 组通过。Dock 组的键盘移除、相邻图标焦点和重新固定顺序失败。旧正式产物重现了已由鼠标展开的 Options 子菜单无法用右方向键进入。修正为菜单渲染后再聚焦子菜单，并以实际焦点和图标顺序代替固定等待。固定正式产物 `adesk-dock-focus` 的 index.html SHA-256 为 959b8f514b1ac924d70423f6a5f04dc9436b094e423837e942065425823d22fa，Dock 48 项检查全部通过，页面错误为零。该产物的存储故障、批准目录、按需加载和 PWA 四组继续通过，用时 129.6 秒。四个项目的 lint 与 typecheck 及需求门禁通过。串行全仓复验已启动。
+
+固定 adesk-dock-focus 构建定向复跑，原两组均通过。
+✓ storage-faults 58.8 s
+✓ multi-tab 67.0 s
+原全仓结果仍为失败。
+
+存储中断与多标签页两项定向修复已复验。SQLite 核心 14 项和 SQLite WASM 真实 OPFS 3 项通过。含强制清理锁争用的正式构建通过 storage-faults、multi-tab、multi-tab-startup、backup-storage 四个 Chromium 组。证据见同目录 opfs-contention-and-restore.txt。以 main 为基线的 112 个受影响项目已启动串行全仓复验。
+
+首轮串行全仓历时 11 分 14 秒。SQLite WASM 适配器的普通 SQLITE_CANTOPEN 重试兼容性用例失败，Electron PGlite 有 10 项超时。收窄 VFS 占用判定后，WASM 的存储分派和真实 OPFS 两份定向测试 22 项通过。Electron 单工作线程独立复验已启动。
+
+Electron 适配器单工作线程复验通过，40 个测试文件，1411 项通过、8 项跳过，用时 7 分 56 秒。当前 SQLite WASM 适配器 36 个测试文件，1101 项通过、26 项跳过。SQLite WASM、网页与 E2E 的 lint 和已配置的 typecheck 共 48 项任务通过。
+
+当前正式构建的 index.html SHA-256 为 501819b7276ee292b57c5e53668257b660a7f507bba9d09aedb758225593b1cc。Chromium 定向复验通过 storage-faults 37.9 s、multi-tab-startup 17.9 s、backup-storage 27.0 s、multi-tab 62.5 s，共 145.3 s。以 main 为基线的 112 个受影响项目正在用 Nx 和 Vitest 单工作线程复验。
+
+单工作线程全仓复验用时 13 分 33 秒，唯一失败目标为 aiao-vscode:test。监听子进程已发 IPC 就绪，但没有收到首个新文件事件。测试改为先反复写入探测文件，实际收到目录通知后再验证创建事件与被忽略目录。定向 5 项和 lint 通过。重新启动的全仓复验中，Aiao Code 86 个测试文件、1326 项已通过。
+
+Aiao Code 监听修复后的全仓复验共涉及 112 个项目，运行 27 分 48 秒。桌面 65 个 Chromium 组全部通过，用时 1537.0 秒。Aiao Code 单测 1326 项和浏览器单测 46 项通过。唯一失败目标为 dev-rxdb-supabase:test，28 项失败。
+
+Supabase 单文件的 2 项通过，固定顺序的 10 文件复现有 19 项失败。运行时追踪确认，Analog 默认的 vmThreads 在单工作线程下同批执行 10 个文件，测试替身已注册，已求值的业务模块仍按前一文件的依赖执行。切换 forks 隔离文件，并关闭 Node 的实验性 Web Storage 让 happy-dom 提供 localStorage。使用 VITEST_MAX_WORKERS=1 和随机种子 413 复跑，51 个文件中的 344 项全部通过，Supabase 和桌面产品 lint 通过。
+
+全仓串行复验覆盖 112 个项目，耗时 35 分 36 秒。356 项成功，桌面 Chromium 冒烟中 64 个组通过。唯一失败目标 aiao-desktop-e2e:e2e 的 game 组在等待生命周期时超过 45 秒。aiao-desktop:verify 的 65 组结果也在 game 组耗尽 300 秒。两轮冒烟当时在同一台机器上并行执行。
+
+在独立正式产物上串行复跑 game，17 个检查全部通过，用时 138.8 秒。真实游戏启动后通过最小化、恢复、锁屏和睡眠检查。index.html SHA-256 为 58388a8a9374e57b88db07e249ada4cef4fd9bae590dada446554029566d0635。重新排队执行全仓门禁和产品 verify，两轮依次执行。
+
+当前网页正式构建、lint、typecheck 和 2754 项单测通过。覆盖率为语句 93.56%、分支 86.57%、函数 93.56%、行 95.69%。Cloudflare Pages 的 dry-run 通过产物预检，核验 463 个文件、118.6 MB 和跨源隔离及防嵌入响应头。
+
+上一轮产品 verify 用时 37 分 36 秒。65 个 Chromium 组中，multi-tab-startup 收到懒加载块 404 并失败。Aiao Code 文件组、夹具组、网关浏览器、工作树恢复和需求门禁通过。
+
+Finder 缩放回归在旧正式构建复现。程序坞启用自动隐藏时，900 像素高的视口中窗口和路径栏都止于第 817 像素。修复后窗口、路径栏和关闭路径栏后的状态栏均贴到视口底边。重新关闭程序坞自动隐藏时，已缩放窗口同步收回到程序坞上方。
+
+固定新构建的 index.html SHA-256 为 b8a8899614c10df008b6d841324e48e4a404f03f3bf39bf9419cabee265bfeae。Chromium 的 finder-sidebar-resize、window-layout、dock、multi-tab-startup 四组通过，用时 175.6 秒。WebKit 的 finder-sidebar-resize 通过。网页 2754 项单测、E2E 脚手架 91 项测试、lint、typecheck 与需求门禁通过。以 main 为基线的 113 个受影响项目及产品 verify 依次复验。
+
+上述 affected 用时 29 分 32 秒，退出码 1，命中 402/446 个缓存。唯一失败目标是 aiao-desktop-e2e:e2e 的 app-lifecycle 标题断言，同轮 64 组通过。改成等待标题呈现后，同一正式产物上定向复跑通过，耗时 15.4 秒。
+
+产品 verify 用时 70 分 34 秒，退出码 1。aiao-desktop-e2e:e2e 和 aiao-desktop-e2e:e2e-aiao-code-files 报错，多个组收到 ERR_NETWORK_CHANGED，多标签页也有保存失败后的收敛断言未通过；不能把本轮视为整体验收通过。
+
+旧生产部署 ea491599 的在线回放出现导航超时。离线复验以同一部署的 ngsw.json 哈希表核对 294 个资源，旧 index.html SHA-256 为 592e8383d1b9bd76aeb1701c70ee58a9f7253f51b2aac909bf24e9d793e187ad，schema 为 2026112301。Finder 从旧版导入已知文本，升级后补建 5 张表，正文保持；切回旧版拒绝打开升级后的数据库，再切回当前构建，文件依旧可读。Chromium 11 项检查全部通过，耗时 15.5 秒，原始报告为 upgrade-previous-post-finder.json。
+
+Aiao Code 重连红测：工作台重载后，断线期间的新版本停在伪冲突，编辑器留在上次采纳版。项目恢复记录补存配对标识、本地修订和已注入的路径，不复制远程正文。相同配对与本地修订可追赶；更换配对、本地修订变化或文件已暂存均留在冲突裁决。Chromium 真 Git/CodeMirror 定向复验、1346 项 Aiao Code 单测、lint 和 typecheck 通过。30 次假通道本机采样 P95 为 165.13 ms。产品异常退出后独立复跑真实 Aiao Code 的 desktop 文件组通过，但不代替桌面产品全组。

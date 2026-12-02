@@ -21,6 +21,16 @@ describe('工作台持久化状态校验', () => {
     expect(parseWorkbenchProjectState(state)).toEqual(state);
   });
 
+  it('远程写入记录只保留配对、本地版本、路径，并复制数组', () => {
+    const paths = ['src/a.ts'];
+    const state = parseWorkbenchProjectState({
+      tabs: [],
+      remoteWrites: { sourceId: 'pair', revision: '12', paths, content: 'unexpected' }
+    });
+    paths.push('src/b.ts');
+    expect(state.remoteWrites).toEqual({ sourceId: 'pair', revision: '12', paths: ['src/a.ts'] });
+  });
+
   it.each([
     null,
     [],
@@ -32,7 +42,11 @@ describe('工作台持久化状态校验', () => {
     { tabs: [], drafts: [] },
     { tabs: [], drafts: { a: 'text' } },
     { tabs: [], drafts: { a: { base: 1, content: 'draft' } } },
-    { tabs: [], drafts: { a: { base: null, content: 1 } } }
+    { tabs: [], drafts: { a: { base: null, content: 1 } } },
+    { tabs: [], remoteWrites: { sourceId: ' ', revision: '1', paths: ['a'] } },
+    { tabs: [], remoteWrites: { sourceId: 'pair', revision: '', paths: ['a'] } },
+    { tabs: [], remoteWrites: { sourceId: 'pair', revision: '1', paths: [] } },
+    { tabs: [], remoteWrites: { sourceId: 'pair', revision: '1', paths: [1] } }
   ])('损坏会话显式报错：%j', value => {
     expect(() => parseWorkbenchProjectState(value)).toThrow();
   });

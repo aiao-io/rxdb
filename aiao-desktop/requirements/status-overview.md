@@ -17,16 +17,16 @@
 
 ## 自动完成计划
 
-A01～A05 已归档。A06 的内置应用流程、媒体和书架、搜索分享、帮助与数据范围说明均已通过定向验收。B08 等待产品 `verify` 和全仓 affected 通过后关闭 A06。[逐应用台账](plans/2026-11-17-builtin-workflows.md)
+A01～A05 已归档。A06 的内置应用流程、媒体和书架、搜索分享、帮助与数据范围说明均已通过定向验收。产品 `verify` 已在固定构建上通过。后续修复了 Dock 子菜单键盘焦点，B08 等待全仓 affected 复验。[逐应用台账](plans/2026-11-17-builtin-workflows.md) · [全仓复验台账](evidence/2026-12-02/full-gates-followup.txt)
 
-A07 已完成三框架回归和性能采样。冷启动 P95 为 8092 ms，目标为 3000 ms。A08 和 A09 继续跟踪全量验证与证据复核。[自动完成计划](plans/2026-11-17-autonomous-completion.md)
+A07 已完成三框架回归。每批写入八个应用包后，五轮交替采样的冷启动中位数从 6074 ms 降至 5678 ms，首屏 gzip 增加 16 B。30 轮冷启动 P95 为 7140 ms，高于 3000 ms 门槛。热打开 P95 为 54 ms。A08 和 A09 继续跟踪全量验证与证据复核。[体积与时延](evidence/2026-12-02/eight-package-comparison.json) · [30 轮原始采样](evidence/2026-12-02/launch-latency-eight-packages.json) · [自动完成计划](plans/2026-11-17-autonomous-completion.md)
 
 ## 进行中（3 条）
 
 - [ADESK-US-210 远程目标登记、能力声明与连接会话](stories/application/ADESK-US-210-remote-app-simulation-and-scheduling.md)：登记授权目标、能力声明与连接会话，供远程应用共用。
 - [ADESK-US-213 远程编码客户端](stories/application/ADESK-US-213-remote-coding-client.md)已通过本机阶段 A。跨机连接和断线追赶继续验收。[阶段 A 回归](evidence/2026-12-02/coding-stage-a.txt)
 
-- [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)已验证工作树配对、实时增量刷新、本地 RxDB 持久化、内容校验和备份隔离。本机 30 次 P95 为 103 ms，后续为提交清理、局域网采样与编辑器注入。[配对实测](evidence/2026-12-02/overlay-pairing.txt)
+- [ADESK-US-214 工作区未提交变更回显与提交清理](stories/application/ADESK-US-214-working-tree-overlay-sync.md)已验证工作树配对、实时增量刷新、本地 RxDB 持久化、内容校验和备份隔离。已用真实 Git 裸库验证双向提交清理，并验证未推送提交会更新登记基线、保留待交接变更。最近一组本机 30 次 P95 上界为 130 ms。局域网采样、整文件传输策略和编辑器注入仍待完成。[配对实测](evidence/2026-12-02/overlay-pairing.txt)
 
 ## 待评审（1 条）
 
@@ -34,7 +34,7 @@ A07 已完成三框架回归和性能采样。冷启动 P95 为 8092 ms，目标
 
 ## 待开发（4 条）
 
-- [ADESK-US-010 Tauri 安装版与首次启动](stories/platform/ADESK-US-010-tauri-install-and-launch.md)：先建立 macOS / Windows 的独立安装和启动入口。
+- [ADESK-US-010 Tauri 安装版与首次启动](stories/platform/ADESK-US-010-tauri-install-and-launch.md)已验证 macOS arm64 `.app` 的 Finder 启动及退出重开。离线、安装失败重试、交付矩阵与 Windows 实机继续验收。
 - [ADESK-US-011 Tauri 本地工作区与显式迁移](stories/platform/ADESK-US-011-tauri-local-workspace-migration.md)：在安装版中保存本地工作区，并通过显式备份迁移已有成果。
 - [ADESK-US-012 Tauri 升级、卸载与故障恢复](stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)：定义升级失败、卸载保留和重新安装恢复路径。
 - [ADESK-US-215 远程终端](stories/application/ADESK-US-215-remote-terminal.md)：在桌面 Terminal 里连接远程目标执行命令、交互与低延迟输出，与客户端、编辑器回显共同组成远程控制面。

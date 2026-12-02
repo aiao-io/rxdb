@@ -372,6 +372,7 @@
     "finderSidebar.persists",
     "finderSidebar.reordersWithoutNavigating",
     "finderSidebarResize.dragAndNavigation",
+    "finderSidebarResize.zoomFollowsDockHiding",
     "fontbookWorkflow.clearsSearch",
     "fontbookWorkflow.detailFollowsSelection",
     "fontbookWorkflow.emptySearch",

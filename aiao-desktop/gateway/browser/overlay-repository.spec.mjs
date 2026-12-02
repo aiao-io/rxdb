@@ -3,10 +3,14 @@ import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { expect } from 'playwright/test';
+import { clockOffsetBounds, conservativeLatency } from '../test-support/clock-calibration.mjs';
 import { pairedOverlay } from './paired-overlay.mjs';
 
 test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作树', async t => {
-  const { root, git, gateway, page, external, launch, win, openTerminal, runInShell, xtermText, targetId, coding, inspect } = await pairedOverlay(t);
+  const { root, git, gateway, page, external, launch, win, openTerminal, runInShell, xtermText, targetId, coding, inspect, sampleClock } = await pairedOverlay(t);
+  await coding.getByRole('button', { name: 'Open local checkout' }).click({ timeout: 5000 });
+  await expect(win('github').locator('[data-github-repository-name]')).toHaveText('Overlay Local');
+  await launch('Remote Coding');
   await writeFile(join(root, 'edit.txt'), 'updated\n');
   await rm(join(root, 'delete.txt'));
   await writeFile(join(root, 'remote.txt'), 'first');
@@ -29,6 +33,7 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   await coding.getByLabel('Live updates', { exact: true }).check({ timeout: 5000 });
   await writeFile(join(root, 'live.txt'), 'from heartbeat');
   await expect(coding.locator('[data-overlay-path="live.txt"]')).toContainText('Added');
+  const before = await sampleClock();
   const samples = [];
   for (let index = 0; index < 30; index++) {
     await writeFile(join(root, 'live.txt'), `capture-${index}`);
@@ -36,14 +41,19 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
     const observed = await page.waitForFunction(expected => {
       const row = document.querySelector('[data-overlay-path="live.txt"]');
       if (row?.querySelector('code')?.textContent !== expected) return null;
-      return { delay: Date.now() - Number(row.getAttribute('data-overlay-captured')) };
+      return { browserEnd: Date.now(), gatewayStart: Number(row.getAttribute('data-overlay-captured')) };
     }, oid, { polling: 'raf', timeout: 5000 });
-    samples.push((await observed.jsonValue()).delay);
+    samples.push(await observed.jsonValue());
     await observed.dispose();
   }
-  const p95 = [...samples].sort((a, b) => a - b)[28];
-  console.log(JSON.stringify({ measurement: 'loopback-capture-to-render', samplesMs: samples, p95Ms: p95 }));
-  assert.ok(p95 <= 500);
+  const clock = [...before, ...await sampleClock()];
+  const bounds = clockOffsetBounds(clock);
+  const upperSamplesMs = samples.map(({ gatewayStart, browserEnd }) => conservativeLatency(gatewayStart, browserEnd, bounds));
+  const p95UpperMs = upperSamplesMs.toSorted((a, b) => a - b)[28];
+  console.log(JSON.stringify({ measurement: 'loopback-capture-to-render', clock, bounds, samples, upperSamplesMs, p95UpperMs }));
+  assert.ok(bounds.lowerMs <= 0 && bounds.upperMs >= 0);
+  assert.ok(upperSamplesMs.every(ms => ms >= 0));
+  assert.ok(p95UpperMs <= 500);
   await coding.getByLabel('Live updates', { exact: true }).uncheck();
   await git('add', '-A');
   await git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-m', 'remote');
@@ -68,6 +78,11 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   await inspect.click();
   await expect(coding).toContainText('feature/other');
   await expect(coding.getByRole('listitem')).toHaveText('No matching local checkout.');
+  await coding.getByRole('button', { name: 'Open clone dialog' }).click();
+  const clone = page.getByRole('dialog', { name: 'Clone a Repository' });
+  await expect(clone.locator('[data-github-repository]')).toHaveValue('example/notebook');
+  await expect(clone.locator('[data-github-branch]')).toHaveValue('feature/other');
+  await clone.getByRole('button', { name: 'Close repository dialog' }).click();
   await launch('Disk Utility');
   const downloading = page.waitForEvent('download');
   await win('diskutil').getByRole('button', { name: 'Export Backup', exact: true }).click();

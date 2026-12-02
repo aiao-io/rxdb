@@ -1,3 +1,4 @@
+import type { TransactionExecutor } from '@aiao/rxdb';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { vi } from 'vitest';
 
@@ -196,6 +197,10 @@ export class FakeDesktopData {
   /** 库的 data_version：别的连接提交写入时变化；单标签页的用例里它不动。 */
   version = 1;
   readonly dataVersion = vi.fn(async () => this.version);
+
+  async transaction(task: (executor: Pick<TransactionExecutor, 'getRepository'>) => Promise<void>): Promise<void> {
+    await task({ getRepository: type => this.table(type) as never });
+  }
 
   /** 模拟别的标签页提交了一次写入：库的 data_version 变了。 */
   foreignCommit(): void {

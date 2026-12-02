@@ -1,11 +1,11 @@
 ---
 id: US-413
 title: 远程代码变更回显
-status: Backlog
+status: In Progress
 priority: High
 epic: epic-003-ui-developer-tools
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-02
 tags: [aiao-vscode, remote, sync, workbench, orbit]
 ---
 
@@ -34,15 +34,21 @@ v1 只接收远程变更；本地冲突裁决不向远程写文件。
 
 | 行为                                                                                                                                                                                                                         | 证据                                                                                                                                                                             | 状态 |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 收到 `change` 事件后远程变更出现在文件树与已打开编辑器，内容与推送一致（用假 overlay 通道独立验收，真实端到端在 214 的 AC#9）                                                                                                | `session.ts` 单测（注入串行化、CAS、快照合并）；工作台 e2e（假 overlay 通道夹具）                                                                                                | ⬜   |
-| 连接建立先按「仓库 + 路径 + 版本」拉全量再注册 watch；重载与切项目后重放一致                                                                                                                                                 | `session.ts` 单测 + 假 overlay 通道 e2e（重载、切项目用例）                                                                                                                      | ⬜   |
-| 已打开编辑器的远程变更刷新，未保存缓冲保留（`merge` 语义；[US-408](US-408-browser-terminal.md) 契约保持，`session.spec.ts` 既有断言不回退）                                                                                  | `session.ts` 单测；工作台 e2e                                                                                                                                                    | ⬜   |
-| `adjudicate` 模式下外部变更与本地未保存草稿同路径时给出裁决提示，拒绝后不覆盖任何一侧                                                                                                                                        | `session.ts` 单测（新模式）；工作台 e2e                                                                                                                                          | ⬜   |
-| 注入落点按会话类型生效：OPFS 项目进自有存储；工作区绑定会话进桌面侧工作树并出现在 SCM/git 面板；文件夹绑定会话不接收注入（未显式确认时）                                                                                     | `desktop-workspace.ts`/`session.ts` 单测；桌面侧 [ADESK-US-214](../../../../aiao-desktop/requirements/stories/application/ADESK-US-214-working-tree-overlay-sync.md) AC#9 端到端 | ⬜   |
-| github: 虚拟仓库会话声明不支持回显，行为与现状一致                                                                                                                                                                           | 工作台 e2e（github 路由回归）                                                                                                                                                    | ⬜   |
-| 变更推送（MessagePort `change` 事件）到已打开编辑器内容刷新完成：本机 P95 ≤ 300ms、局域网 P95 ≤ 500ms（单文件 ≤ 512KiB，连续采样 30 次取 P95；起算点=事件到达工作台，终点=编辑器快照与推送内容一致；网络中断样本单列不计入） | `session.ts` 单测 + 工作台 e2e 的延迟探针（复用终端回写的计时口径）                                                                                                              | ⬜   |
+| 收到 `change` 事件后远程变更出现在文件树与已打开编辑器，内容与推送一致（用假 overlay 通道独立验收，真实端到端在 214 的 AC#9）                                                                                                | `session.ts` 单测（注入串行化、CAS、快照合并）；工作台 e2e（假 overlay 通道夹具）                                                                                                | ⚠️   |
+| 连接建立先按「仓库 + 路径 + 版本」拉全量再注册 watch；重载与切项目后重放一致                                                                                                                                                 | `session.ts` 单测 + 假 overlay 通道 e2e（重载、切项目用例）                                                                                                                      | ⚠️   |
+| 已打开编辑器的远程变更刷新，未保存缓冲保留（`merge` 语义；[US-408](US-408-browser-terminal.md) 契约保持，`session.spec.ts` 既有断言不回退）                                                                                  | `session.ts` 单测；工作台 e2e                                                                                                                                                    | ⚠️   |
+| `adjudicate` 模式下外部变更与本地未保存草稿同路径时给出裁决提示，拒绝后不覆盖任何一侧                                                                                                                                        | `session.ts` 单测（新模式）；工作台 e2e                                                                                                                                          | ✅   |
+| 注入落点按会话类型生效：OPFS 项目进自有存储；工作区绑定会话进桌面侧工作树并出现在 SCM/git 面板；文件夹绑定会话不接收注入（未显式确认时）                                                                                     | `desktop-workspace.ts`/`session.ts` 单测；桌面侧 [ADESK-US-214](../../../../aiao-desktop/requirements/stories/application/ADESK-US-214-working-tree-overlay-sync.md) AC#9 端到端 | ⚠️   |
+| github: 虚拟仓库会话声明不支持回显，行为与现状一致                                                                                                                                                                           | 工作台 e2e（github 路由回归）                                                                                                                                                    | ⚠️   |
+| 变更推送（MessagePort `change` 事件）到已打开编辑器内容刷新完成：本机 P95 ≤ 300ms、局域网 P95 ≤ 500ms（单文件 ≤ 512KiB，连续采样 30 次取 P95；起算点=事件到达工作台，终点=编辑器快照与推送内容一致；网络中断样本单列不计入） | `session.ts` 单测 + 工作台 e2e 的延迟探针（复用终端回写的计时口径）                                                                                                              | ⚠️   |
 | 直接访问（非嵌入、未配置网关源）行为不变                                                                                                                                                                                     | 工作台 e2e 回归（`workbench.config.ts`）                                                                                                                                         | ⬜   |
-| 原有工作台行为不回归                                                                                                                                                                                                         | `aiao-vscode:test` 全量                                                                                                                                                          | ⬜   |
+| 原有工作台行为不回归                                                                                                                                                                                                         | `aiao-vscode:test` 全量                                                                                                                                                          | ✅   |
+
+2026-12-02，Chromium 通过假 MessagePort 通道向真实 OPFS Git 和 CodeMirror 注入快照与增量。文件树出现新增文件，已打开编辑器更新内容。冲突对话框显示双方原文，键盘选择保留双方后仍能确认采用远程版本，重载继续显示已采纳内容。单测覆盖远程删除、原有 Git 工作树改动、切换项目时的迟到事件和旧订阅失效。保存、导入与终端回写的既有测试通过。
+
+从工作台收到消息，到真实 Git 落库且编辑器显示结果的 30 次本机采样，P95 为 253.57 ms。桌面网关接入、局域网和不同工作区落点仍待验收。[Chromium 测试](../../src/benchmark/remote-worktree.browser.spec.ts) · [原始采样](../../../../aiao-desktop/requirements/evidence/2026-12-02/editor-remote-loopback.json)
+
+同日补验断线追赶：重载后，同一配对能应用离线期间的新版本，不把上次已注入的版本误判为本地冲突。恢复记录只存配对标识、本地保存版本及路径；配对变化、本地修订变化或文件已暂存时不会据此覆盖本地文件。Chromium 回归与 1346 项单测通过，另一次 30 样本的本机 P95 为 165.13 ms。[重连采样](../../../../aiao-desktop/requirements/evidence/2026-12-02/editor-remote-reconnect.json)
 
 ## 实现文件
 

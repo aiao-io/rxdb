@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
 
 import { MenuItemAria, menuItemAria } from '../services/aria';
 import { typeaheadIndex } from '../services/focus-order';
@@ -164,6 +164,7 @@ interface MenuGroup {
 })
 export class MenuList {
   private readonly popover = inject(PopoverService);
+  private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly flyoutState = signal<Flyout | null>(null);
 
@@ -330,7 +331,11 @@ export class MenuList {
 
   private openSubmenu(command: MenuCommand, row: HTMLElement, keyboard: boolean): void {
     if (command.disabled || !command.submenu?.length) return;
-    if (this.flyout()?.command === command) return;
+    if (keyboard)
+      afterNextRender(() => {
+        if (this.isOpen(command)) this.host.querySelector<HTMLElement>('.mfly .mi:not(.dis)')?.focus();
+      }, { injector: this.injector });
+    if (this.isOpen(command)) return;
     const rows = command.submenu.map(toRow);
     const checks = command.submenu.some(entry => isMenuCommand(entry) && entry.checked !== undefined);
     const rect = row.getBoundingClientRect();
@@ -346,7 +351,6 @@ export class MenuList {
       { width: innerWidth, height: innerHeight }
     );
     this.flyoutState.set({ command, rows, checks, ...placement });
-    if (keyboard) setTimeout(() => this.host.querySelector<HTMLElement>('.mfly .mi:not(.dis)')?.focus(), 0);
   }
 
   /** 这次按键要去的菜单项下标：方向键、Home、End，或不带修饰键的首字母；不归菜单管的按键为 `null`。 */

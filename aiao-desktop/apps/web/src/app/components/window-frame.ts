@@ -8,9 +8,11 @@ import {
   OnInit,
   Renderer2,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
-  input
+  input,
+  untracked
 } from '@angular/core';
 
 import { Preferences } from '../data/preferences';
@@ -116,6 +118,10 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
 
   private prev: WindowBox | null = null;
   private genie: Animation | null = null;
+  private zoomAnimation = 0;
+  private readonly reserveBottomDock = computed(
+    () => !this.system.dockAutoHide() && this.system.dockPosition() === 'bottom'
+  );
   /** 窗口里上次拿过键盘焦点的元素：回到这个窗口时焦点交还给它。 */
   private lastFocus: HTMLElement | null = null;
   protected readonly edges = EDGES;
@@ -144,6 +150,19 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
     afterNextRender(() => {
       if (this.focused() && !this.win().quiet) this.focusContent();
     });
+    afterRenderEffect({
+      earlyRead: () => {
+        const reserveBottomDock = this.reserveBottomDock();
+        const win = this.win();
+        return !win.fullscreen() && untracked(win.zoomed) ? this.wm.zoomBox(reserveBottomDock) : null;
+      },
+      write: box => {
+        const bounds = box();
+        if (!bounds) return;
+        cancelAnimationFrame(this.zoomAnimation);
+        this.setBox(bounds);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -159,6 +178,7 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
 
   ngOnDestroy(): void {
     this.host.ownerDocument.removeEventListener('fullscreenchange', this.onFullscreenChange);
+    cancelAnimationFrame(this.zoomAnimation);
   }
 
   focusContent(): void {
@@ -233,7 +253,7 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
       this.prev = this.currentBox();
       win.zoomed.set(true);
       this.renderer.addClass(this.host, 'zoomed');
-      this.tween({ left: 0, top: this.wm.menubarHeight(), width: innerWidth, height: this.wm.visibleHeight() });
+      this.tween(this.wm.zoomBox(this.reserveBottomDock()));
       return;
     }
     win.zoomed.set(false);
@@ -246,12 +266,12 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
 
   keepOnScreen(): void {
     if (this.win().fullscreen()) return; /* 全屏几何由浏览器接管。 */
-    const mb = this.wm.menubarHeight();
     if (this.win().zoomed()) {
-      this.setBox({ left: 0, top: mb, width: innerWidth, height: this.wm.visibleHeight() });
+      cancelAnimationFrame(this.zoomAnimation);
+      this.setBox(this.wm.zoomBox(this.reserveBottomDock()));
       return;
     }
-    const placed = placeOnScreen(this.measure(), { width: innerWidth, height: innerHeight }, mb);
+    const placed = placeOnScreen(this.measure(), { width: innerWidth, height: innerHeight }, this.wm.menubarHeight());
     this.host.style.left = `${placed.left}px`;
     this.host.style.top = `${placed.top}px`;
     this.commitBox();
@@ -294,6 +314,7 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
     const win = this.win();
     if (win.fullscreen()) return; /* 全屏几何由浏览器接管，macOS 全屏里也不能缩放。 */
     if (win.zoomed()) {
+      cancelAnimationFrame(this.zoomAnimation);
       win.zoomed.set(false);
       this.renderer.removeClass(this.host, 'zoomed');
     }
@@ -410,6 +431,7 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
   }
 
   private tween(to: WindowBox, done?: () => void): void {
+    cancelAnimationFrame(this.zoomAnimation);
     const from = this.measure();
     const t0 = performance.now();
     const tick = (now: number): void => {
@@ -421,17 +443,21 @@ export class WindowFrame implements OnDestroy, OnInit, WindowFrameHandle {
         width: lerp(from.width, to.width, k),
         height: lerp(from.height, to.height, k)
       });
-      if (t < 1) requestAnimationFrame(tick);
-      else done?.();
+      if (t < 1) {
+        this.zoomAnimation = requestAnimationFrame(tick);
+        return;
+      }
+      this.zoomAnimation = 0;
+      done?.();
     };
-    requestAnimationFrame(tick);
+    this.zoomAnimation = requestAnimationFrame(tick);
   }
 
   /** 刷新后恢复成缩放状态：不放补间，直接铺满；取消缩放时回到缩放前的几何（即窗口的初始几何）。 */
   private applyRestoredZoom(): void {
     this.prev = this.win().initialBox;
     this.renderer.addClass(this.host, 'zoomed');
-    this.setBox({ left: 0, top: this.wm.menubarHeight(), width: innerWidth, height: this.wm.visibleHeight() });
+    this.setBox(this.wm.zoomBox(this.reserveBottomDock()));
   }
 
   /** 刷新后恢复成最小化状态：直接藏起来；从 Dock 还原时没有神灯动画可倒放（见 `restore`）。 */

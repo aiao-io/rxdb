@@ -611,12 +611,16 @@ export const dock = {
 
     /* Menu 键弹出菜单，焦点在第一项上，方向键与 Enter 选 Remove from Dock；图标消失后焦点落在相邻的图标上。 */
     const beforeKeyboard = await dockPage.pinned();
+    const focusedItem = page.locator(':focus');
+    const menuRoot = page.locator('#layer-menu .mroot');
+    const flyout = page.locator('#layer-menu .mfly');
+    await page.mouse.move(10, 64);
     await icon('mail').focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('ContextMenu');
     try {
-      await page.locator('#layer-menu .pop .mi').first().waitFor();
+      await menuRoot.locator('.mi:not(.dis)').first().and(focusedItem).waitFor({ timeout: 5_000 });
     } catch (error) {
       const state = await page.evaluate(() => ({
         focused: document.activeElement?.outerHTML,
@@ -628,24 +632,23 @@ export const dock = {
       }));
       throw new Error(`Dock 键盘菜单未打开：${JSON.stringify(state)}`, { cause: error });
     }
-    const firstFocused = await page.evaluate(() => document.activeElement?.matches('#layer-menu .pop .mi') === true);
     for (let step = 0; step < 8; step++) {
       if ((await page.evaluate(() => document.activeElement?.dataset?.act)) === 'options') break;
       await page.keyboard.press('ArrowDown');
     }
+    const options = menuRoot.locator('[data-act="options"]');
+    const removeCommand = flyout.locator('[data-act="remove-from-dock"]');
+    await options.and(focusedItem).waitFor({ timeout: 5_000 });
+    /* 先经过悬停打开子菜单，再验证键盘能进入已显示的子菜单。 */
+    await options.dispatchEvent('pointerenter', { pointerType: 'mouse' });
+    await removeCommand.waitFor({ timeout: 5_000 });
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(120);
-    const removeFocused = (await page.evaluate(() => document.activeElement?.dataset?.act)) === 'remove-from-dock';
+    await removeCommand.and(focusedItem).waitFor({ timeout: 5_000 });
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(500);
-    result.keyboardRemoveFromDock =
-      firstFocused &&
-      removeFocused &&
-      sameJson(
-        await dockPage.pinned(),
-        beforeKeyboard.filter(id => id !== 'mail')
-      );
-    result.keyboardRemoveKeepsFocus = ['messages', 'safari'].includes(await dockPage.activeApp());
+    result.keyboardRemoveFromDock = await until(dockPage.pinned, items =>
+      sameJson(items, beforeKeyboard.filter(id => id !== 'mail'))
+    );
+    result.keyboardRemoveKeepsFocus = await until(dockPage.activeApp, id => ['messages', 'safari'].includes(id));
 
     /* Esc 关闭菜单，焦点回到图标。 */
     await icon('messages').focus();
@@ -665,19 +668,16 @@ export const dock = {
     });
     await page.keyboard.press('Tab');
     await page.keyboard.press('ContextMenu');
-    await page.locator('#layer-menu .pop .mi').first().waitFor();
+    await menuRoot.locator('.mi:not(.dis)').first().and(focusedItem).waitFor({ timeout: 5_000 });
     for (let step = 0; step < 6; step++) {
       if ((await page.evaluate(() => document.activeElement?.dataset?.act)) === 'add-to-dock') break;
       await page.keyboard.press('ArrowDown');
     }
+    await menuRoot.locator('[data-act="add-to-dock"]').and(focusedItem).waitFor({ timeout: 5_000 });
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(500);
-    const afterKeyboardAdd = await dockPage.pinned();
-    result.keyboardAddToDock = afterKeyboardAdd.includes('mail');
-    result.keyboardAddMatchesDrag = sameJson(afterKeyboardAdd, [
-      ...beforeKeyboard.filter(id => id !== 'mail' && id !== 'trash'),
-      'mail',
-      'trash'
+    result.keyboardAddToDock = await until(dockPage.pinned, items => items.includes('mail'));
+    result.keyboardAddMatchesDrag = sameJson(await dockPage.pinned(), [
+      ...beforeKeyboard.filter(id => id !== 'mail' && id !== 'trash'), 'mail', 'trash'
     ]);
     await dockPage.closeLaunchpad();
 
@@ -689,22 +689,23 @@ export const dock = {
     const temporaryIsTemp = await icon('contacts').evaluate(node => node.classList.contains('temp'));
     await icon('contacts').focus();
     await page.keyboard.press('Shift+F10');
-    await page.locator('#layer-menu .pop .mi').first().waitFor();
+    await menuRoot.locator('.mi:not(.dis)').first().and(focusedItem).waitFor({ timeout: 5_000 });
     for (let step = 0; step < 8; step++) {
       if ((await page.evaluate(() => document.activeElement?.dataset?.act)) === 'options') break;
       await page.keyboard.press('ArrowDown');
     }
+    await options.and(focusedItem).waitFor({ timeout: 5_000 });
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(120);
-    const addFocused = (await page.evaluate(() => document.activeElement?.dataset?.act)) === 'add-to-dock';
+    await flyout.locator('[data-act="add-to-dock"]').and(focusedItem).waitFor({ timeout: 5_000 });
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(600);
+    const contactsPinned = await until(dockPage.pinned, items =>
+      sameJson(items, [...beforeTemporary.filter(id => id !== 'trash'), 'contacts', 'trash'])
+    );
     result.keyboardAddFromTemporaryIcon =
       temporaryIsTemp &&
-      addFocused &&
-      sameJson(await dockPage.pinned(), [...beforeTemporary.filter(id => id !== 'trash'), 'contacts', 'trash']) &&
+      contactsPinned &&
       (await icon('contacts').evaluate(node => !node.classList.contains('temp'))) &&
-      (await dockPage.activeApp()) === 'contacts';
+      (await until(dockPage.activeApp, id => id === 'contacts'));
     await closeAll();
 
     /* 放大（回归防线：放大峰值曾整条偏左 rect.left≈190px、tooltip 显示错误应用）。指针放在 maps 的静止中心上，

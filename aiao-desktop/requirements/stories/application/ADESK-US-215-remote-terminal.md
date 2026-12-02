@@ -62,6 +62,8 @@ capabilities: []
 
 验收证据：待立项后补充远程 shell 通道的测试入口；远程验收在真实远程目标上执行，不以本机模拟代替。
 
+2026-12-02 在本机 Docker 的 Linux 环境验证低权限进程。有效 capability 为零，启用了 seccomp 和 `no-new-privileges`。进程只看到回环网卡，可以写入 `/work`，写入只读根卷时收到 `EROFS`。交互 PTY 从 24×80 改为 31×97，经终端输入 Ctrl+C 后，容器进程收到 `SIGINT` 并以 0 退出。网关接线、桌面交互和跨机验收待完成。 [容器配置和 PTY 事件](../../evidence/2026-12-02/remote-terminal-local-isolation.json)
+
 ## 技术笔记
 
 - 网关的 shell 通道与聊天通道共用同一条 WebSocket（[ADESK-US-213](ADESK-US-213-remote-coding-client.md) 的网关设计），输出用结构化信封 + 原始输出流承载；Terminal 复用现有 xterm 组件与本地终端的交互框架（键盘、粘贴、缩放），只替换执行后端。

@@ -99,6 +99,7 @@ function entryOf(value: unknown): ArchiveEntry {
 
 function validOrigin(origin: unknown): origin is string {
   if (typeof origin !== 'string') return false;
+  if (origin === 'tauri://localhost') return true;
   try {
     const parsed = new URL(origin);
     return ['http:', 'https:'].includes(parsed.protocol) && parsed.origin === origin;

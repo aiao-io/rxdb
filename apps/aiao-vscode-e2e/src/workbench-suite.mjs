@@ -161,6 +161,7 @@ export async function runWorkbenchCase(page, expect, template, testInfo) {
     await expect(root.locator('[data-tree-section="workspace"]')).toContainText(`vscode-${template}-fixture`);
     await root.getByRole('button', { name: '切换 Git 视图', exact: true }).click();
     await expect(root.locator('[data-slot="side-title"]')).toHaveText('源代码管理');
+    await expect(root.getByText('正在读取更改…', { exact: true })).toBeHidden({ timeout: 30000 });
     await expect(root.locator('[data-scm-group="working"]')).toBeVisible();
     await root.getByRole('button', { name: '切换资源管理器', exact: true }).click();
     await expect(root.locator('[data-slot="side-title"]')).toHaveText('资源管理器');

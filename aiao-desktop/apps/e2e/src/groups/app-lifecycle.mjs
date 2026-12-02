@@ -104,12 +104,13 @@ export const appLifecycle = {
     const firstOrdinal = await firstFrame.evaluate(() => window.standin.ordinal);
     /* 第一个实例在加载中改了标题：失败与重试之后，窗口标题不能留着它。 */
     await call('window.setTitle', 'Stale title from the first instance');
-    const titledByFirst = (await titleText()) === 'Stale title from the first instance';
+    const titledByFirst = await settled(async () => (await titleText()) === 'Stale title from the first instance');
     await page.clock.fastForward(61_000);
     appLifecycle.timeoutShowsReason =
       (await appears(webappIn('failed'), 10_000)) &&
       (await reasonText()).includes('didn’t finish starting within 60 seconds');
-    appLifecycle.failureResetsInstanceState = titledByFirst && (await titleText()) === 'Aiao Code';
+    const titleReset = await settled(async () => (await titleText()) === 'Aiao Code');
+    appLifecycle.failureResetsInstanceState = Boolean(titledByFirst && titleReset);
 
     await page.locator('#dock .di[data-app="calculator"]').click();
     await win('calculator').waitFor();

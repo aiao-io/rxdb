@@ -31,6 +31,12 @@ import { ImageThumbnailCache } from './image-thumbnail-cache';
 /** 种子里的图片要在浏览器里渲染；Node 里换成固定的字节。 */
 vi.mock('./photo-encoder', () => ({ photoEncoder: () => async () => new Uint8Array([0x89, 0x50, 0x4e, 0x47]) }));
 
+const zipLoaded = vi.hoisted(() => vi.fn());
+vi.mock('../disk/zip', async importOriginal => {
+  zipLoaded();
+  return importOriginal<typeof import('../disk/zip')>();
+});
+
 const NOW = new Date('2026-07-27T16:34:00Z');
 const RECENTS_KEY = 'finder:recents';
 
@@ -114,6 +120,7 @@ const bundleDirs = (): string[] =>
 async function seedLegacyDisk(data: FakeDesktopData, names: readonly string[]): Promise<RxdbDiskStore> {
   const store = new RxdbDiskStore({
     repository: () => data.repository(DesktopFile) as never,
+    writeDirectories: task => task(row => data.table<DesktopFile>(DesktopFile).create(row)),
     instantiate: fields => data.instantiate(DesktopFile, fields) as never,
     storage: () => data.storage as never,
     contentReleased: async () => undefined,
@@ -1312,9 +1319,11 @@ describe('FileSystem 命令栈（撤销/重做）', () => {
     expect(await fs.aliasTarget(node ?? fs.root())).toBeNull();
   });
 
-  it('compressToZip 打成 ZIP 落盘：目标目录重名追加序号', async () => {
+  it('首次压缩时才加载 ZIP 实现，归档重名追加序号', async () => {
     const { fs } = await mounted();
+    expect(zipLoaded).not.toHaveBeenCalled();
     const target = await fs.compressToZip([[...DESKTOP, 'prasenx.txt']], DESKTOP);
+    expect(zipLoaded).toHaveBeenCalledTimes(1);
     expect(target).toEqual([...DESKTOP, 'prasenx.txt.zip']);
     const bytes = await fs.read(target);
     expect(bytes.byteLength).toBeGreaterThan(40);

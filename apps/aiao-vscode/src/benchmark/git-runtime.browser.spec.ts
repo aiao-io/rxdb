@@ -735,6 +735,7 @@ describe('browser workbench Git persistence', () => {
       content:
         "import { createGitBackend } from '/client.js'; globalThis.publicGitBackend = createGitBackend(location.origin + '/');"
     });
+    await page.waitForFunction(() => Reflect.has(globalThis, 'publicGitBackend'));
     const result = await page.evaluate(async () => {
       const backend = (
         globalThis as unknown as {

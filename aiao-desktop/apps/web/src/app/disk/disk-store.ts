@@ -68,6 +68,8 @@ export interface DiskStore {
   replace(file: DiskPath, data: Uint8Array): Promise<void>;
   /** 递归创建目录；要新建的名字和同级已有的名字（目录或文件）只差大小写时抛 `EEXIST`。 */
   mkdir(dir: DiskPath): Promise<void>;
+  /** 在写入初始文件前成批补齐目录和父级。 */
+  mkdirAll(dirs: readonly DiskPath[]): Promise<void>;
   /** 递归删除；路径不存在时什么也不做。 */
   remove(path: DiskPath): Promise<void>;
   /**

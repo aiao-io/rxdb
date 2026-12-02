@@ -35,6 +35,10 @@ export class ProtectedDiskStore implements DiskStore {
     return this.inner.mkdir(dir);
   }
 
+  mkdirAll(dirs: readonly DiskPath[]): Promise<void> {
+    return this.inner.mkdirAll(dirs);
+  }
+
   async write(file: DiskPath, data: Uint8Array): Promise<void> {
     assertUnprotected(this.owned(), { kind: 'write', path: file });
     await this.inner.write(file, data);

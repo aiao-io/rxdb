@@ -148,11 +148,14 @@ export class WindowManager {
     return parseInt(getComputedStyle(this.root).getPropertyValue('--mb-h'), 10) || 25;
   }
 
-  /** AppKit 的 visibleFrame：缩放停在 Dock 上方，按样式变量计算，不受放大中的 Dock 影响。 */
-  visibleHeight(): number {
+  /** 窗口缩放的目标区域。只有常驻底部的 Dock 需要垂直留白。 */
+  zoomBox(reserveBottomDock: boolean): WindowBox {
+    const top = this.menubarHeight();
+    const box = { left: 0, top, width: innerWidth, height: innerHeight - top };
+    if (!reserveBottomDock) return box;
     const style = getComputedStyle(this.root);
     const px = (name: string): number => parseFloat(style.getPropertyValue(name)) || 0;
-    return innerHeight - this.menubarHeight() - (px('--dock-size') + 14 + px('--dock-bottom') + 5);
+    return { ...box, height: box.height - (px('--dock-size') + 14 + px('--dock-bottom') + 5) };
   }
 
   open(appId: DesktopAppId, options: DesktopOpenOptions = {}): DesktopWindow | null {

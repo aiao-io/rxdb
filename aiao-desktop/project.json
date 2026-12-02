@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["aiao-desktop-web", "aiao-desktop-e2e"],
+  "implicitDependencies": ["aiao-desktop-web", "aiao-desktop-e2e", "aiao-desktop-tauri"],
   "name": "aiao-desktop",
   "projectType": "application",
   "sourceRoot": "aiao-desktop",
@@ -72,7 +72,7 @@
         "deploy-test",
         "runtime-test",
         {
-          "projects": ["aiao-desktop-e2e"],
+          "projects": ["aiao-desktop-e2e", "aiao-desktop-tauri"],
           "target": "test"
         }
       ]
@@ -90,11 +90,11 @@
         "runtime-test",
         "audit-secrets",
         {
-          "projects": ["aiao-desktop-web", "aiao-desktop-e2e"],
+          "projects": ["aiao-desktop-web", "aiao-desktop-e2e", "aiao-desktop-tauri"],
           "target": "lint"
         },
         {
-          "projects": ["aiao-desktop-e2e"],
+          "projects": ["aiao-desktop-e2e", "aiao-desktop-tauri"],
           "target": "test"
         },
         {
@@ -121,7 +121,8 @@
           "projects": ["aiao-desktop-e2e"],
           "target": "e2e-aiao-code-files"
         },
-        "gateway-browser-test"
+        "gateway-browser-test",
+        "gateway-overlay-recovery-test"
       ]
     },
     "dev-ports": {
@@ -218,6 +219,15 @@
         "coverage": {
           "command": "node --test --experimental-test-coverage --test-coverage-include=\"**/scripts/vivari/prepare.mjs\" --test-coverage-include=\"**/scripts/vivari/runtimes.mjs\" --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 scripts/vivari/*.spec.mjs"
         }
+      }
+    },
+    "gateway-overlay-recovery-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node --test --test-concurrency=1 gateway/browser/overlay-*.check.mjs"
       }
     },
     "gateway-browser-test": {

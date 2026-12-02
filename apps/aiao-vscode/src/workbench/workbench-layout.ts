@@ -54,6 +54,7 @@ export function createWorkbenchLayout(host: HTMLElement, assetBaseURL: string): 
       <button data-action="show-scm" data-slot="branch" title="源代码管理 · ⌘ / Ctrl + Shift + G">${iconMarkup('git-branch')}<span data-slot="branch-name">main</span></button>
       <button data-action="git-sync" data-slot="remote-sync" data-remote-action aria-label="同步远端更改" title="先拉取远端更改，再提交并推送暂存内容" hidden>${iconMarkup('refresh')}<span>同步更改</span></button>
       <button data-action="panel" aria-label="打开问题面板">${iconMarkup('error')}<span data-slot="problem-count">0</span>${iconMarkup('warning')}<span>0</span></button>
+      <button type="button" data-action="remote-conflicts" aria-haspopup="dialog" hidden></button>
       <span data-slot="save-status">尚未打开项目</span><span class="wb-spacer"></span>
       <button data-action="goto-line" data-slot="cursor" title="转到行 · ⌘ / Ctrl + G">行 1，列 1</button><button data-action="indent-picker" data-slot="indent" title="选择缩进大小">空格: 2</button><span data-slot="encoding">UTF-8</span><span data-slot="language">纯文本</span>
       <button data-action="preview" aria-label="打开预览" title="打开预览">${iconMarkup('open-preview')}</button>

@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "aiao-desktop-tauri",
+  "projectType": "application",
+  "implicitDependencies": ["aiao-desktop-web"],
+  "tags": ["scope:aiao-desktop", "type:app", "layer:ui"],
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "aiao-desktop/apps/tauri",
+        "command": "node --test *.spec.mjs"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "aiao-desktop/apps/tauri",
+        "command": "eslint *.mjs --max-warnings=0"
+      }
+    },
+    "test-native": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "aiao-desktop/apps/tauri/src-tauri",
+        "command": "cargo test --locked --bin aiao-desktop"
+      }
+    },
+    "tauri-candidate": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["test", { "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": {
+        "cwd": "aiao-desktop/apps/tauri",
+        "command": "node package.mjs candidate"
+      }
+    },
+    "tauri-package": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["test", { "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": {
+        "cwd": "aiao-desktop/apps/tauri",
+        "command": "node package.mjs release"
+      }
+    }
+  }
+}

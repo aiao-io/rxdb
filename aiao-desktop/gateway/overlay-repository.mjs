@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { lstat } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 import { promisify } from 'node:util';
 
@@ -25,6 +26,12 @@ export function worktreeGit(directory) {
 /** 只读取操作者选定工作树的身份，私有地址和凭据不会进入配对信息。 */
 export async function readOverlayRepository(directory) {
   const git = worktreeGit(directory);
+  try {
+    await lstat(join(directory, '.git'));
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
   const url = await git('config', '--local', '--get', 'remote.origin.url');
   const match = url?.match(github);
   const repo = match?.[2].replace(/\.git$/iu, '');

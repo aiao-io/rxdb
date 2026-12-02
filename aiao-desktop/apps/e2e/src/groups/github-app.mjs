@@ -543,7 +543,7 @@ async function terminalRoundTrip(session) {
     const editor = github.locator('[data-github-editor]');
     await expect(editor).toHaveValue('before-draft\n');
     await editor.fill('not yet saved\n');
-    expect(await runInShell('echo terminal-write > note.txt && git status --short', /M\s+note\.txt/)).toBe(true);
+    expect(await outputOf('echo terminal-write > note.txt && git status --short')).toMatch(/M\s+note\.txt/);
     await expect(changedFileCheckbox(github, 'note.txt')).toBeVisible();
     await activateGithub();
     const refresh = github.locator('[data-github-sync-action]');
@@ -553,9 +553,9 @@ async function terminalRoundTrip(session) {
     await github.locator('[data-github-save]').click();
     await expect(github.locator('[data-github-error]')).toContainText(/Expected revision \d+, current revision is \d+/);
     await expect(editor).toHaveValue('not yet saved\n');
-    await win('terminal')
-      .locator('.tb')
-      .click({ position: { x: 150, y: 10 } });
+    const terminal = win('terminal');
+    await terminal.locator('.xterm-screen').click();
+    await expect(terminal.locator('.xterm-helper-textarea')).toBeFocused();
     expect(await outputOf('cat note.txt')).toBe('terminal-write');
   } finally {
     await layout.evaluate(element => element.remove());

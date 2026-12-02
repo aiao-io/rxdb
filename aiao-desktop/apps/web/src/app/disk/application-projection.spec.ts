@@ -69,7 +69,7 @@ const expectedDirs = (manifests: DesktopAppManifests = DESKTOP_APP_MANIFESTS): s
     .sort((a, b) => a.localeCompare(b));
 
 describe('reconcileApplications：全新的库', () => {
-  it('空目录分批创建独立包，写入失败时等待同批结束再释放磁盘锁', async () => {
+  it('空目录每批最多创建八个独立包，写入失败时等待同批结束', async () => {
     const store = new MemoryDiskStore();
     const original = store.write.bind(store);
     const started = new Set<string>();
@@ -92,7 +92,7 @@ describe('reconcileApplications：全新的库', () => {
       }
     };
     await expect(reconcileApplications(store, DESKTOP_APP_MANIFESTS)).rejects.toThrow('write interrupted');
-    expect(started.size).toBe(4);
+    expect(started.size).toBe(8);
     expect(peak).toBeGreaterThan(1);
     expect(finished).toEqual(started);
   });

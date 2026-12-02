@@ -1,3 +1,4 @@
+import { ok as assert } from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -126,14 +127,22 @@ describe('VM 内监听脚本', () => {
       await mkdir(join(root, 'src'));
       await mkdir(join(root, 'node_modules'));
       const child = spawn(process.execPath, ['-e', watchScript(root, IGNORED)], { stdio: ['ignore', 'pipe', 'pipe'] });
+      const closed = new Promise<void>(resolve => child.once('close', () => resolve()));
       let output = '';
       let diagnostic = '';
-      child.stderr.on('data', chunk => (diagnostic += String(chunk)));
-      child.stdout.on('data', chunk => (output += String(chunk)));
       try {
-        await new Promise(resolve => setTimeout(resolve, 300));
-        await writeFile(join(root, 'src', 'main.ts'), 'one');
+        assert(child.stderr && child.stdout, '监听子进程必须提供输出管道');
+        child.stderr.on('data', chunk => (diagnostic += String(chunk)));
+        child.stdout.on('data', chunk => (output += String(chunk)));
+        await vi.waitFor(
+          async () => {
+            await writeFile(join(root, 'src', '.watch-ready'), 'ready');
+            expect(output, diagnostic).toContain(',"src/.watch-ready"]');
+          },
+          { timeout: 5000 }
+        );
         await writeFile(join(root, 'node_modules', 'ignored.js'), 'x');
+        await writeFile(join(root, 'src', 'main.ts'), 'one');
         await vi.waitFor(() => expect(output, diagnostic).toContain(`${WATCH_EVENT}["rename","src/main.ts"]`), {
           timeout: 5000
         });
@@ -141,7 +150,9 @@ describe('VM 内监听脚本', () => {
         for (const line of output.trim().split('\n')) expect(line.startsWith(WATCH_EVENT)).toBe(true);
       } finally {
         child.kill();
+        await closed;
       }
-    }
+    },
+    12000
   );
 });

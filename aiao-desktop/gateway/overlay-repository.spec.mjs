@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -42,4 +42,22 @@ test('工作树缺少匹配身份时不暴露原始地址', async t => {
     await git('remote', 'set-url', 'origin', url);
     assert.equal(await readOverlayRepository(root), null);
   }
+});
+
+
+test('操作者指定的空工作目录在实际克隆后可查询仓库身份', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'adesk-overlay-clone-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const source = join(root, 'source');
+  const checkout = join(root, 'checkout');
+  const origin = 'https://github.com/example/notebook';
+  await mkdir(checkout);
+  await run('git', ['init', '-b', 'main', source]);
+  await run('git', ['-C', source, '-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '--allow-empty', '-m', 'base']);
+  const { stdout } = await run('git', ['-C', source, 'rev-parse', 'HEAD']);
+
+  assert.equal(await readOverlayRepository(checkout), null);
+  await run('git', ['clone', '-b', 'main', source, checkout]);
+  await run('git', ['-C', checkout, 'remote', 'set-url', 'origin', origin]);
+  assert.deepEqual(await readOverlayRepository(checkout), { origin, branch: 'main', baseCommit: stdout.trim() });
 });

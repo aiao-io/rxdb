@@ -5,7 +5,7 @@ status: Backlog
 priority: High
 epic: ADESK-EPIC-005
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-12-02
 tags: [platform, desktop, tauri, installer]
 dependsOn: []
 capabilities: []
@@ -62,7 +62,11 @@ INVEST 检查清单:
 
 ## 验收证据
 
-待实现后补充 macOS 与 Windows 的安装包标识、真实设备、执行命令、产物校验和失败复验记录。
+2026-12-02 在 macOS 27.2.1 的系统 WKWebView 中，通过回环 HTTP 和 `tauri://localhost` 分别加载同一份正式网页。两个来源都能在 Finder 新建文件夹并改名，退出宿主后重开能够读回。自定义协议缺少终端所需的 `SharedArrayBuffer`。安装包、签名与 macOS / Windows 安装冒烟待验收。[回环 HTTP 结果](../../evidence/2026-12-02/native-wk-desktop.json) · [自定义协议结果](../../evidence/2026-12-02/native-wk-desktop-custom-scheme.json)
+
+同日将上述正式构建打入 Tauri 调试 `.app`，从应用包启动两次。首次启动在 Finder 创建 `Native Tauri Probe`，第二次进程启动后读回，两个进程均以 0 退出。实测 Tauri 2.12.5、CLI 2.12.6、macOS arm64。正式签名、公证和 Windows 实机安装继续验收。[Tauri 应用包实测](../../evidence/2026-12-02/native-tauri-app-launch.json)
+
+仓库的 `aiao-desktop-tauri:tauri-candidate` 已生成 macOS arm64 `.app`。从包启动后在 Finder 新建文件夹，退出后重开并从 Dock 打开 Finder，文件夹仍可读。记录含包标识、版本和二进制摘要。正式签名、离线与中断恢复和 Windows 真实设备验收仍缺。见 [仓库候选包实测](../../evidence/2026-12-02/tauri-product-candidate.json) 和 [构建与权限说明](../../../apps/tauri/README.md)。
 
 ## 技术笔记
 
@@ -73,7 +77,7 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `aiao-desktop/apps/tauri/` — 待创建的 Tauri 宿主与配置
+- `aiao-desktop/apps/tauri/` — Tauri 候选宿主、打包目标与配置测试
 - `aiao-desktop/apps/web/` — 共享前端构建产物与安装版接线
 - `aiao-desktop/apps/e2e/` — 浏览器行为回归；安装版另建真实设备 smoke 入口
 - `aiao-desktop/requirements/` — 安装版范围、平台矩阵和验收证据

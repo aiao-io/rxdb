@@ -78,8 +78,18 @@ test('按版本读取字节区间，超出范围的请求不返回内容', async
   const { rows: [row] } = await capture.snapshot();
   assert.deepEqual(await capture.content(row.path, row.version, 65534, 10), expected.subarray(65534, 65544));
   assert.deepEqual(await capture.content(row.path, row.version, 139998, 9), expected.subarray(-2));
-  for (const offset of [-1, 140001, 0.5]) assert.equal(await capture.content(row.path, row.version, offset, 2), null);
+  for (const offset of [-1, expected.length, expected.length + 1, 0.5]) {
+    assert.equal(await capture.content(row.path, row.version, offset, 2), null);
+  }
   assert.equal(await capture.content(row.path, row.version, 0, 65537), null);
+});
+
+test('零字节文件的首段可读，文件末尾以外的区间无效', async t => {
+  const { write, capture } = await fixture(t);
+  await write('empty.txt', '');
+  const { rows: [row] } = await capture.snapshot();
+  assert.deepEqual(await capture.content(row.path, row.version, 0, 1), Buffer.alloc(0));
+  assert.equal(await capture.content(row.path, row.version, 1, 1), null);
 });
 
 test('已授权通道依据绑定仓库发送增量，载荷只能按已发出的路径与版本读取', async t => {

@@ -35,7 +35,12 @@ export async function startGateway(origin, config, tls) {
     }
     if (req.method !== method) return respond(res, 405);
     const bearer = /^Bearer ([\w-]{43})$/u.exec(req.headers.authorization ?? '')?.[1];
-    if (req.url === '/session') return respond(res, pairing.accepts(origin, bearer) ? 200 : 401);
+    if (req.url === '/session') {
+      if (!pairing.accepts(origin, bearer)) return respond(res, 401);
+      res.setHeader('Aiao-Gateway-Time', Date.now());
+      res.setHeader('Access-Control-Expose-Headers', 'Aiao-Gateway-Time');
+      return respond(res, 200);
+    }
     const token = pairing.exchange(origin, bearer);
     return token ? respond(res, 200, { token }) : respond(res, 401);
   };

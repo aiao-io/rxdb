@@ -83,6 +83,10 @@ export class MemoryDiskStore implements DiskStore {
     this.directoryAt(dir, true);
   }
 
+  async mkdirAll(dirs: readonly DiskPath[]): Promise<void> {
+    for (const dir of dirs) await this.mkdir(dir);
+  }
+
   async remove(path: DiskPath): Promise<void> {
     const parent = this.find(parentOf(path));
     if (parent?.kind === 'directory') parent.children.delete(this.nameOf(path));

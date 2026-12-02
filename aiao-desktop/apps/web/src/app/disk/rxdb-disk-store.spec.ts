@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { FakeDesktopData, enforceDesktopFileIndex } from '../testing/fake-desktop-data';
 import { DesktopFile } from './desktop-file.entity';
 import { DiskError } from './disk-store';
-import { BLOB_DIR, RxdbDiskStore } from './rxdb-disk-store';
+import { BLOB_DIR, RxdbDiskDependencies, RxdbDiskStore } from './rxdb-disk-store';
 
 interface FileRow {
   id?: string;
@@ -22,12 +22,16 @@ const decode = (value: Uint8Array): string => new TextDecoder().decode(value);
 function setup(fixedNow?: number) {
   const data = new FakeDesktopData();
   const files = data.table<FileRow>(DesktopFile);
+  const writeDirectories = vi.fn<RxdbDiskDependencies['writeDirectories']>(task =>
+    task(row => data.table<DesktopFile>(DesktopFile).create(row))
+  );
   let clock = 1000;
   /** 库的 data_version：别的连接提交过写入就变；测试里用 `foreignCommit()` 模拟。 */
   let version = 1;
   const newStore = () =>
     new RxdbDiskStore({
       repository: () => data.repository(DesktopFile) as never,
+      writeDirectories,
       instantiate: fields => data.instantiate(DesktopFile, fields) as never,
       storage: () => data.storage as never,
       contentReleased: async () => undefined,
@@ -38,6 +42,7 @@ function setup(fixedNow?: number) {
   return {
     store,
     files,
+    writeDirectories,
     storage: data.storage,
     /** 同一个库上的另一个标签页：它有自己的内存索引，共用文件行与文件体。 */
     otherTab: newStore,
@@ -48,6 +53,47 @@ function setup(fixedNow?: number) {
 
 const names = async (store: RxdbDiskStore, dir: string[]): Promise<string[]> =>
   (await store.list(dir)).map(entry => entry.name).sort();
+
+describe('RxdbDiskStore 批量建目录', () => {
+  it('一次事务补建目录，共用已有父级并保持原有文件', async () => {
+    const { store, files, writeDirectories } = setup();
+    await store.write(['Applications', 'notes.txt'], text('keep'));
+    const parent = await store.idAt(['Applications']);
+    const before = store.revision;
+    await store.mkdirAll([
+      ['Applications', 'One.app', 'Contents'],
+      ['Applications', 'Two.app', 'Contents'],
+      ['Applications', 'One.app']
+    ]);
+
+    expect(writeDirectories).toHaveBeenCalledTimes(1);
+    expect(store.revision - before).toBe(4);
+    expect(await names(store, ['Applications'])).toEqual(['One.app', 'Two.app', 'notes.txt']);
+    expect(await names(store, ['Applications', 'One.app'])).toEqual(['Contents']);
+    expect(await store.idAt(['Applications'])).toBe(parent);
+    expect(files.rows.filter(row => row.parentId === parent).map(row => row.name)).toEqual([
+      'notes.txt', 'One.app', 'Two.app'
+    ]);
+  });
+
+  it('事务失败后索引与写入计数保持提交前的状态，重试可见新目录', async () => {
+    const { store, writeDirectories } = setup();
+    const paths = [['Applications', 'One.app', 'Contents']];
+    const error = new Error('提交失败');
+    writeDirectories.mockImplementationOnce(async task => {
+      await task(async row => ({ ...row, id: `staged-${row.name}` } as DesktopFile));
+      expect(await store.kindOf(['Applications'])).toBeNull();
+      throw error;
+    });
+
+    await expect(store.mkdirAll(paths)).rejects.toBe(error);
+    expect(store.revision).toBe(0);
+    expect(await store.kindOf(['Applications'])).toBeNull();
+    await store.mkdirAll(paths);
+    expect(await store.kindOf(paths[0])).toBe('directory');
+    expect(store.revision).toBe(3);
+  });
+});
 
 describe('RxdbDiskStore 写入与读取', () => {
   it('写文件时补齐父目录，文件体交给 storage 插件，元数据落在文件行上', async () => {

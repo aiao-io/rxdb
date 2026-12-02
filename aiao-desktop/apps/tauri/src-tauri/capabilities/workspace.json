@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "workspace",
+  "description": "Private native SQLite and file storage for the bundled desktop shell only",
+  "local": true,
+  "windows": ["main"],
+  "permissions": [
+    "allow-rxdb-desktop-request",
+    "allow-desktop-workspace-path",
+    "allow-desktop-discard-generation",
+    "allow-desktop-erase-workspace",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

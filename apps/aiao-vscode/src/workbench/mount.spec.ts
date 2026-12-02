@@ -1,6 +1,11 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { WorkbenchCatalog, WorkbenchPreferences, WorkbenchProjectInfo } from './catalog.js';
+import {
+  githubProjectInfo,
+  type WorkbenchCatalog,
+  type WorkbenchPreferences,
+  type WorkbenchProjectInfo
+} from './catalog.js';
 import type { WorkbenchCompiler } from './compiler-client.js';
 import { CompilationError } from './compiler/compiler-types.js';
 import type { WorkbenchDesktopFiles } from './desktop-files.js';
@@ -10,6 +15,7 @@ import type { GitHubApi } from './git/github/github-api.js';
 import type { GitHubAuth } from './git/github/github-auth.js';
 import { loadMonacoDiff } from './monaco-loader.js';
 import { mountWorkbench, type BrowserWorkbenchOptions, type WorkbenchHandle } from './mount.js';
+import type { WorkbenchRemoteSource } from './remote-worktree.js';
 import type { WorkbenchBackend, WorkbenchDiff, WorkbenchFiles, WorkbenchSnapshot } from './session.js';
 import type { WorkbenchDiffMount } from './workbench-diff.js';
 import { createWorkbenchRecoveryJournal } from './workbench-recovery.js';
@@ -210,6 +216,120 @@ const switchProject = async (host: HTMLElement, id: string): Promise<void> => {
   await vi.waitFor(() => expect(item.disabled).toBe(false));
   item.click();
 };
+
+function remoteFixture() {
+  const listeners = new Map<string, Parameters<WorkbenchRemoteSource['watch']>[2]>();
+  const snapshot = vi.fn<WorkbenchRemoteSource['snapshot']>(async id => ({
+    sourceId: `paired-${id}`,
+    cursor: `snapshot-${id}`,
+    files: { [`${id}.ts`]: `initial-${id}` },
+    removedPaths: []
+  }));
+  const watch = vi.fn<WorkbenchRemoteSource['watch']>((id, _cursor, deliver) => {
+    listeners.set(id, deliver);
+  });
+  return { source: { snapshot, watch }, listeners };
+}
+
+it('先写入远程快照再订阅，在已打开编辑器保留双方并允许采纳远程候选', async () => {
+  const { source, listeners } = remoteFixture();
+  const { host, handle, backend, editorHandle } = fixture(
+    true,
+    undefined,
+    undefined,
+    [],
+    files,
+    undefined,
+    null,
+    undefined,
+    { remoteWorktree: source }
+  );
+  await handle.ready;
+  await vi.waitFor(() =>
+    expect(source.watch).toHaveBeenCalledExactlyOnceWith(
+      'one',
+      'snapshot-one',
+      expect.any(Function),
+      expect.any(AbortSignal)
+    )
+  );
+  expect(host.querySelector('[data-tree-path="one.ts"]')).not.toBeNull();
+  expect(backend.save).toHaveBeenCalledExactlyOnceWith('one', { 'one.ts': 'initial-one' }, '1', []);
+  const deliver = listeners.get('one')!;
+  await deliver({ cursor: 'live-1', files: { 'src/main.ts': 'remote edit' }, removedPaths: [] });
+  expect(editorHandle.update).toHaveBeenLastCalledWith('remote edit', 'typescript');
+
+  handle.session.edit('src/main.ts', 'local draft');
+  await deliver({ cursor: 'live-2', files: { 'src/main.ts': 'remote latest' }, removedPaths: [] });
+  expect(backend.save).toHaveBeenCalledTimes(2);
+  expect(editorHandle.update).toHaveBeenLastCalledWith('local draft', 'typescript');
+  const choose = async (label: string) => {
+    await click(host, '[data-action="remote-conflicts"]');
+    const dialog = await vi.waitFor(() => {
+      const result = host.querySelector('dialog[aria-label="裁决远程文件冲突"]');
+      if (!result) throw new Error('缺少远程冲突对话框');
+      return result;
+    });
+    expect(dialog.textContent).toContain('local draft');
+    expect(dialog.textContent).toContain('remote latest');
+    const button = [...dialog.querySelectorAll('button')].find(item => item.textContent === label);
+    if (!button) throw new Error(`缺少对话框按钮 ${label}`);
+    button.click();
+    await vi.waitFor(() => expect(host.querySelector('dialog')).toBeNull());
+  };
+  await choose('保留双方');
+  expect(handle.session.state.files['src/main.ts']).toBe('local draft');
+  expect(handle.session.state.remoteConflicts.get('src/main.ts')).toBe('remote latest');
+  await choose('采用远程版本');
+  await vi.waitFor(() => expect(editorHandle.update).toHaveBeenLastCalledWith('remote latest', 'typescript'));
+  expect(host.querySelector<HTMLButtonElement>('[data-action="remote-conflicts"]')?.hidden).toBe(true);
+});
+
+it('切换项目重新取快照，旧订阅和 GitHub 虚拟会话不向工作区写入', async () => {
+  const { source, listeners } = remoteFixture();
+  const github = githubProjectInfo('org', 'repo', 'main', 1);
+  const { host, handle, backend } = fixture(
+    true,
+    undefined,
+    undefined,
+    [{ id: 'two', name: '第二个项目', template: 'vanilla', entry: 'src/main.ts', updatedAt: 2 }, github],
+    files,
+    undefined,
+    null,
+    undefined,
+    { remoteWorktree: source }
+  );
+  await handle.ready;
+  await vi.waitFor(() => expect(source.watch).toHaveBeenCalledTimes(1));
+  const old = listeners.get('one')!;
+  const oldSignal = source.watch.mock.calls[0]?.[3];
+
+  await switchProject(host, 'two');
+  await vi.waitFor(() => expect(source.watch).toHaveBeenCalledTimes(2));
+  expect(source.watch).toHaveBeenLastCalledWith('two', 'snapshot-two', expect.any(Function), expect.any(AbortSignal));
+  expect(oldSignal?.aborted).toBe(true);
+  await old({ cursor: 'late', files: { 'stale.ts': 'stale' }, removedPaths: [] });
+  expect(handle.session.state.files['stale.ts']).toBeUndefined();
+  expect(backend.save).toHaveBeenCalledTimes(2);
+
+  await switchProject(host, github.id);
+  await vi.waitFor(() => expect(handle.session.state.projectId).toBe(github.id));
+  expect(source.snapshot.mock.calls.map(([id]) => id)).toEqual(['one', 'two']);
+  expect(source.watch.mock.calls[1]?.[3].aborted).toBe(true);
+});
+
+it('绑定的桌面文件夹不读取远程工作树', async () => {
+  const { source } = remoteFixture();
+  const desktopProject = { id: 'one', name: '桌面文件夹', template: 'vanilla' as const, entry: '', updatedAt: 1 };
+  const { handle } = fixture(true, undefined, undefined, [], files, undefined, null, undefined, {
+    remoteWorktree: source,
+    desktopProject,
+    desktopFolder: true
+  });
+  await handle.ready;
+  expect(handle.session.state.projectId).toBe('one');
+  expect(source.snapshot).not.toHaveBeenCalled();
+});
 
 const showOpenEditors = async (host: HTMLElement): Promise<void> => {
   await click(host, '.wb-side-actions[data-view="explorer"] [data-action="more-actions"]');

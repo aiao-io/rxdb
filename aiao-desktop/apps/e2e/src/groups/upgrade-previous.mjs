@@ -4,7 +4,10 @@ import { openSqliteShell } from '../fixtures/sqlite-shell.mjs';
 import { schemaVersionOf } from '../harness/database.mjs';
 import { createHelpers } from '../harness/helpers.mjs';
 import { readUserData, userDataIntact, writeUserData } from '../harness/user-data.mjs';
-import { copyUserFile, readUserFile } from '../harness/user-file.mjs';
+import { readUserFile } from '../harness/user-file.mjs';
+
+const FILE_NAME = 'upgrade-user.txt';
+const FILE_BODY = 'Aiao Desktop 升级文件正文';
 
 const TABLES = `SELECT "name" FROM sqlite_master WHERE "type" = 'table' ORDER BY "name"`;
 const RECORD = `SELECT "value" FROM "desktop$system_preference" WHERE "key" = 'schema:desktop'`;
@@ -95,22 +98,30 @@ export const upgradePrevious = {
     };
     try {
       let page = await context.newPage();
-      await page.goto(`${origin}/?boot=0`);
+      await page.goto(`${origin}/?boot=0`, { waitUntil: 'domcontentloaded' });
       let helpers = createHelpers(page);
       await helpers.win('finder').waitFor();
       await writeUserData(page, helpers);
-      const fileBody = await copyUserFile(page, helpers, 'upgrade-user.txt');
+      await page.locator('#dock .di[data-app="finder"]').click();
+      const finder = helpers.win('finder').last();
+      await finder.locator('[data-place="Desktop"]').click();
+      await finder.locator('input[type="file"]').setInputFiles({
+        name: FILE_NAME,
+        mimeType: 'text/plain',
+        buffer: Buffer.from(FILE_BODY)
+      });
+      const fileBody = await readUserFile(page, helpers, FILE_NAME);
       await page.close();
       if (previous.url) await serveCurrent();
       const [recordBefore, tablesBefore] = await query(previous.dist ?? current, [RECORD, TABLES]);
 
       if (!previous.url) await serveCurrent();
       page = await context.newPage();
-      await page.goto(`${origin}/?boot=0`);
+      await page.goto(`${origin}/?boot=0`, { waitUntil: 'domcontentloaded' });
       helpers = createHelpers(page);
       await helpers.win('finder').waitFor();
       const kept = await readUserData(page, helpers);
-      const upgradedBody = await readUserFile(page, helpers, 'upgrade-user.txt');
+      const upgradedBody = await readUserFile(page, helpers, FILE_NAME);
       await page.close();
       const after = await openSqliteShell(context, { origin, distRoot: current });
       const recordAfter = await after.rows(RECORD);
@@ -121,7 +132,7 @@ export const upgradePrevious = {
         (await after
           .execute('UPDATE "desktop$desktop_file" SET "original_path" = ? WHERE "name" = ?', [
             'broken-json',
-            'upgrade-user.txt'
+            FILE_NAME
           ])
           .then(
             () => false,
@@ -135,7 +146,7 @@ export const upgradePrevious = {
 
       /* 再开一次：版本记录已是当前，桌面自己的结构探测若发现缺表缺列会按损坏拦下，正常进桌面说明连接补齐了新实体的表。 */
       page = await context.newPage();
-      await page.goto(`${origin}/?boot=0`);
+      await page.goto(`${origin}/?boot=0`, { waitUntil: 'domcontentloaded' });
       helpers = createHelpers(page);
       const reopened = await helpers
         .win('finder')
@@ -151,7 +162,7 @@ export const upgradePrevious = {
       const recordUpgraded = await query(current, [RECORD]);
       await servePrevious();
       page = await context.newPage();
-      await page.goto(`${origin}/?boot=0`);
+      await page.goto(`${origin}/?boot=0`, { waitUntil: 'domcontentloaded' });
       const previousBuildRefusesUpgradedData = (await problemTitle(page)).includes('needs to be updated');
       await page.close();
       await serveCurrent();
@@ -159,10 +170,11 @@ export const upgradePrevious = {
 
       /* 再切回当前产物：数据完整。 */
       page = await context.newPage();
-      await page.goto(`${origin}/?boot=0`);
+      await page.goto(`${origin}/?boot=0`, { waitUntil: 'domcontentloaded' });
       helpers = createHelpers(page);
       await helpers.win('finder').waitFor();
       const returned = await readUserData(page, helpers);
+      const returnedBody = await readUserFile(page, helpers, FILE_NAME);
       await page.close();
 
       return {
@@ -173,14 +185,14 @@ export const upgradePrevious = {
             (recordBefore.length === 1 && JSON.parse(recordBefore[0][0]).version < schemaVersionOf(current)),
           originStaysTheSame: new URL(page.url()).origin === origin,
           dataSurvivesUpgrade: userDataIntact(kept),
-          fileBodySurvivesUpgrade: upgradedBody === fileBody,
+          fileBodySurvivesUpgrade: fileBody === FILE_BODY && upgradedBody === fileBody,
           versionRecordWritten:
             recordAfter.length === 1 && JSON.parse(recordAfter[0][0]).version === schemaVersionOf(current),
           tablesOnlyAdded: namesBefore.every(name => namesAfter.includes(name)),
           reopenFindsNoMissingTables,
           previousBuildRefusesUpgradedData,
           upgradedDataNotWrittenByPrevious: JSON.stringify(recordAfterPrevious) === JSON.stringify(recordUpgraded),
-          dataIntactAfterReturning: userDataIntact(returned)
+          dataIntactAfterReturning: userDataIntact(returned) && returnedBody === fileBody
         }
       };
     } finally {

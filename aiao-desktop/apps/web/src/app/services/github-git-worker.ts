@@ -117,6 +117,10 @@ async function run({ action, payload }: WorkerRequest): Promise<unknown> {
         : git.save(projectId, files(payload.files), payload.expectedRevision, payload.removedPaths);
     case 'localCommand':
       return git.localCommand(projectId, payload.path ?? '', payload.paths ?? []);
+    case 'checkoutRevision':
+      return git.checkoutRevision(projectId);
+    case 'pathsAtAncestor':
+      return git.pathsAtAncestor(projectId, payload.oid ?? '', payload.paths ?? []);
     case 'committed':
       return git.committed(projectId);
     case 'snapshot':

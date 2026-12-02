@@ -14,9 +14,11 @@ const ALL = { combinator: 'and' as const, rules: [] };
 /** 行的 id；卷根下的条目的父 id 为 `null`。 */
 type FileId = DesktopFile['id'];
 type ParentId = FileId | null;
+type CreateFolder = (folder: DesktopFile) => Promise<DesktopFile>;
 
 export interface RxdbDiskDependencies {
   repository(): Promise<IRepository<typeof DesktopFile>>;
+  writeDirectories(task: (create: CreateFolder) => Promise<void>): Promise<void>;
   instantiate(data: Partial<DesktopFile>): DesktopFile;
   storage(): RxdbFileStorage;
   contentReleased(id: string): Promise<void>;
@@ -37,8 +39,12 @@ class FileIndex {
    */
   private readonly byParent = new Map<ParentId, Map<string, Map<string, DesktopFile>>>();
 
-  constructor(rows: readonly DesktopFile[]) {
+  constructor(rows: Iterable<DesktopFile>) {
     for (const row of rows) this.add(row);
+  }
+
+  copy(): FileIndex {
+    return new FileIndex(this.byId.values());
   }
 
   add(row: DesktopFile): void {
@@ -183,6 +189,23 @@ export class RxdbDiskStore implements DiskStore {
     await this.ensureDirectory(dir);
   }
 
+  async mkdirAll(dirs: readonly DiskPath[]): Promise<void> {
+    if (!dirs.length) return;
+    const index = await this.loaded();
+    const staged = index.copy();
+    const created: DesktopFile[] = [];
+    await this.deps.writeDirectories(async create => {
+      const stage: CreateFolder = async folder => {
+        const row = await create(folder);
+        created.push(row);
+        return row;
+      };
+      for (const dir of dirs) await this.fillDirectory(staged, dir, stage);
+    });
+    for (const row of created) index.add(row);
+    this.mutations += created.length;
+  }
+
   async remove(path: DiskPath): Promise<void> {
     const index = await this.loaded();
     const row = await this.find(path);
@@ -295,21 +318,30 @@ export class RxdbDiskStore implements DiskStore {
     return row.id;
   }
 
-  /** 逐级补建目录（`mkdir -p`），返回最深一级的 id。 */
   private async ensureDirectory(dir: DiskPath): Promise<ParentId> {
-    const index = await this.loaded();
+    return this.fillDirectory(await this.loaded(), dir, async folder => {
+      const row = await (await this.deps.repository()).create(folder);
+      this.mutations++;
+      return row;
+    });
+  }
+
+  /** 逐级补建目录（`mkdir -p`），返回最深一级的 id。 */
+  private async fillDirectory(index: FileIndex, dir: DiskPath, create: CreateFolder): Promise<ParentId> {
     let parentId: ParentId = null;
     for (const [depth, name] of dir.entries()) {
       const existing: DesktopFile | undefined = index.child(parentId, name);
       if (existing && existing.type !== 'folder') throw new DiskError('ENOTDIR', dir.slice(0, depth + 1));
       if (!existing) this.requireFreeName(index, parentId, dir.slice(0, depth + 1));
-      parentId = existing ? existing.id : await this.createFolder(index, parentId, name);
+      const row: DesktopFile = existing ?? (await create(this.folderRow(parentId, name)));
+      if (!existing) index.add(row);
+      parentId = row.id;
     }
     return parentId;
   }
 
-  private async createFolder(index: FileIndex, parentId: ParentId, name: string): Promise<FileId> {
-    const folder = this.deps.instantiate({
+  private folderRow(parentId: ParentId, name: string): DesktopFile {
+    return this.deps.instantiate({
       name,
       type: 'folder',
       parentId,
@@ -318,9 +350,5 @@ export class RxdbDiskStore implements DiskStore {
       contentId: null,
       modifiedAt: new Date(this.deps.now())
     });
-    const row = await (await this.deps.repository()).create(folder);
-    index.add(row);
-    this.mutations++;
-    return row.id;
   }
 }

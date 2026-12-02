@@ -18,6 +18,7 @@ import { arch, cpus, platform, release } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
 import { outputRoot, startDesktopServer } from './desktop-server.mjs';
+import { snapshotDesktopArtifact } from './fixtures/desktop-artifact.mjs';
 import { launchEngine } from './fixtures/engines.mjs';
 import { GROUPS } from './groups/index.mjs';
 import { USAGE, parseArguments, selectGroups } from './harness/cli.mjs';
@@ -35,7 +36,9 @@ if (options.list) {
 }
 const selected = selectGroups(GROUPS, options.groups, options.engine);
 
-const root = options.dist ? resolve(options.dist) : outputRoot;
+const sourceRoot = options.dist ? resolve(options.dist) : outputRoot;
+await using artifact = await snapshotDesktopArtifact(sourceRoot);
+const { root } = artifact;
 const productionScripts = globSync('**/*.js', { cwd: root });
 const devtoolsBundled = productionScripts.filter(file =>
   /@aiao\/rxdb-devtools|__AIAO_RXDB_DEVTOOLS__/.test(readFileSync(join(root, file), 'utf8'))
@@ -88,7 +91,7 @@ try {
         headless: !options.headed
       },
       artifact: {
-        root,
+        root: sourceRoot,
         indexSha256: createHash('sha256')
           .update(readFileSync(join(root, 'index.html')))
           .digest('hex')

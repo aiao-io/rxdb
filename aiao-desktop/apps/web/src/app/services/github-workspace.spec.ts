@@ -96,17 +96,26 @@ describe('桌面共享 Git 仓库', () => {
 
   it('核对回显仅使用匹配 origin 和检出分支的已提交文件，并区分远程与本地提交号', async () => {
     rows.set(id, { ...initial, owner: 'Example', repo: 'Repo', remoteHead: 'r1', remoteTree: 'tree', localHead: 'abc' });
-    git.origin.mockResolvedValue('https://github.com/example/repo.git');
-    git.status.mockResolvedValue({ branch: 'main', head: 'abc', entries: [] });
+    const revision = { origin: 'https://github.com/example/repo.git', branch: 'main', head: 'abc' };
+    git.checkoutRevision.mockResolvedValue(revision);
     git.committed.mockResolvedValue(snapshot);
     const identity = { origin: 'https://github.com/example/repo', branch: 'main' };
     expect(await workspace.overlayHead(id, identity)).toMatchObject({ head: 'abc', upstream: 'r1', files: [original] });
-    git.status.mockResolvedValue({ branch: 'main', head: 'new-local' });
+    await workspace.overlayHead(id, identity);
+    expect(git.committed).toHaveBeenCalledTimes(1);
+    git.checkoutRevision.mockResolvedValue({ ...revision, head: 'new-local' });
     expect((await workspace.overlayHead(id, identity))?.upstream).toBeNull();
-    git.status.mockResolvedValue({ branch: 'other', head: 'abc' });
+    const deletions = { baseCommit: 'r1', paths: ['a', 'removed', 'never-tracked'] };
+    git.pathsAtAncestor.mockResolvedValue(['removed']);
+    expect((await workspace.overlayHead(id, identity, deletions))?.deletedPaths).toEqual(['removed']);
+    expect(git.pathsAtAncestor).toHaveBeenCalledWith(id, 'abc', ['removed', 'never-tracked']);
+    expect((await workspace.overlayHead(id, identity, { ...deletions, baseCommit: 'other' }))?.deletedPaths).toEqual([]);
+    expect(git.pathsAtAncestor).toHaveBeenCalledTimes(1);
+    expect(git.committed).toHaveBeenCalledTimes(2);
+    expect(git.status).not.toHaveBeenCalled();
+    git.checkoutRevision.mockResolvedValue({ ...revision, branch: 'other' });
     expect(await workspace.overlayHead(id, identity)).toBeNull();
-    git.status.mockResolvedValue({ branch: 'main', head: 'abc' });
-    git.origin.mockResolvedValue('https://github.com/another/repo');
+    git.checkoutRevision.mockResolvedValue({ ...revision, origin: 'https://github.com/another/repo' });
     expect(await workspace.overlayHead(id, identity)).toBeNull();
     expect(git.save).not.toHaveBeenCalled();
     expect(remote.fetchHead).not.toHaveBeenCalled();

@@ -63,11 +63,15 @@ export function beginDesktopErase(storage: EraseStorage, generation: string): vo
 }
 
 /** 调用者持有恢复、启动、磁盘、写入锁；仅删除本产品数据库与文件体，不清空整个 Origin。 */
-export async function resumeDesktopErase(storage: EraseStorage, host: DesktopEraseHost): Promise<boolean> {
+export function resumeDesktopErase(storage: EraseStorage, host: DesktopEraseHost): Promise<boolean> {
+  return resumeDesktopEraseWith(storage, () => eraseAllDesktopData(host));
+}
+
+export async function resumeDesktopEraseWith(storage: EraseStorage, erase: () => Promise<void>): Promise<boolean> {
   const generation = pendingEraseGeneration(storage);
   if (generation === null) return false;
   storage.setItem(DATA_LOCATION_KEY, JSON.stringify({ version: 1, active: generation, previous: null }));
-  await eraseAllDesktopData(host);
+  await erase();
   storage.removeItem(RESTORE_PENDING_KEY);
   storage.removeItem(ERASE_PENDING_KEY);
   return true;

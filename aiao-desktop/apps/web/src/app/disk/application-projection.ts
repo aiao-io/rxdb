@@ -271,8 +271,9 @@ export async function reconcileApplications(
   if (entries.length) {
     for (const op of plan.ops) await applyOp(store, manifests, op);
   } else {
-    for (let start = 0; start < plan.ops.length; start += 4) {
-      const batch = plan.ops.slice(start, start + 4);
+    for (let start = 0; start < plan.ops.length; start += 8) {
+      const batch = plan.ops.slice(start, start + 8);
+      await store.mkdirAll(batch.flatMap(op => (op.op === 'create' ? [join(op.dir, ['Contents'])] : [])));
       const writes = await Promise.allSettled(batch.map(op => applyOp(store, manifests, op)));
       const failed = writes.find(write => write.status === 'rejected');
       if (failed) throw failed.reason;

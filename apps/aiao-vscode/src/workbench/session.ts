@@ -102,6 +102,34 @@ export interface WorkbenchFileSelection {
   readonly replacePreview?: string;
 }
 
+/** 远程候选仅写入匹配的项目，其他外部写入默认保留编辑缓冲。 */
+export type WorkbenchExternalFilesOptions =
+  | { readonly mode: 'merge' }
+  | {
+      readonly mode: 'adjudicate';
+      readonly projectId: string;
+      readonly sourceId: string;
+      readonly signal?: AbortSignal;
+    };
+
+/** 远程文件内容，null 表示远端删除。 */
+export type WorkbenchRemoteFile = string | Uint8Array | null;
+
+/** 远程已写入的路径；只对同一配对和本地保存版本有效，不保存正文。 */
+export interface WorkbenchRemoteWrites {
+  readonly sourceId: string;
+  readonly revision: string;
+  readonly paths: readonly string[];
+}
+
+/** 冲突选择只作用于本机；保存本地稿后仍能查看远程候选。 */
+export type WorkbenchRemoteDecision = 'save-local' | 'accept-remote' | 'keep-both';
+
+interface AcceptedRemoteFile {
+  readonly path: string;
+  readonly local: WorkbenchFiles[string] | undefined;
+}
+
 /** 工作台的可订阅状态。 */
 export interface WorkbenchState {
   readonly projectId: string | null;
@@ -114,6 +142,7 @@ export interface WorkbenchState {
   readonly busy: boolean;
   readonly error: string | null;
   readonly preview: WorkbenchPreview | null;
+  readonly remoteConflicts: ReadonlyMap<string, WorkbenchRemoteFile>;
 }
 
 const initialState: WorkbenchState = {
@@ -126,7 +155,8 @@ const initialState: WorkbenchState = {
   dirty: false,
   busy: false,
   error: null,
-  preview: null
+  preview: null,
+  remoteConflicts: new Map()
 };
 
 const errorMessage = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause));
@@ -139,16 +169,21 @@ const equalFile = (left: string | Uint8Array | undefined, right: string | Uint8A
   const rightBytes = typeof right === 'string' ? fileEncoder.encode(right) : right;
   return leftBytes.length === rightBytes.length && leftBytes.every((byte, index) => byte === rightBytes[index]);
 };
+const fileAt = (files: WorkbenchFiles, path: string): WorkbenchFiles[string] | undefined =>
+  Object.hasOwn(files, path) ? files[path] : undefined;
 const equalFiles = (left: WorkbenchFiles, right: WorkbenchFiles): boolean =>
   Object.keys(left).length === Object.keys(right).length &&
-  Object.keys(left).every(path => equalFile(left[path], right[path]));
+  Object.keys(left).every(path => equalFile(left[path], fileAt(right, path)));
 
 /** 管理编辑缓冲、真实保存回执和编译代次，三端共用。 */
 export class WorkbenchSession {
   #state: WorkbenchState = initialState;
   #saved: WorkbenchFiles = {};
+  #remoteWrites = new Map<string, WorkbenchRemoteFile>();
+  #remoteSourceId: string | null = null;
   #listeners = new Set<(state: WorkbenchState) => void>();
   #generation = 0;
+  #opening: number | null = null;
   #runId = 0;
   #closed = false;
   #savePending: Promise<void> | null = null;
@@ -170,7 +205,7 @@ export class WorkbenchSession {
 
   /** 某个文件的编辑缓冲是否包含未保存修改。 */
   isModified(path: string): boolean {
-    return !equalFile(this.#state.files[path], this.#saved[path]);
+    return !equalFile(fileAt(this.#state.files, path), fileAt(this.#saved, path));
   }
 
   /** 返回独立的已保存快照，未保存缓冲不会进入外部运行环境。 */
@@ -182,6 +217,25 @@ export class WorkbenchSession {
       Object.entries(this.#saved).map(([path, value]) => [path, typeof value === 'string' ? value : value.slice()])
     );
     return Object.freeze({ projectId, revision, files: Object.freeze(files) });
+  }
+
+  /** 返回可跨重载的写入归属；本地保存发生变化时不会沿用旧记录。 */
+  getRemoteWrites(): WorkbenchRemoteWrites | undefined {
+    const { revision } = this.#state;
+    if (!revision || !this.#remoteSourceId || !this.#remoteWrites.size) return undefined;
+    return { sourceId: this.#remoteSourceId, revision, paths: [...this.#remoteWrites.keys()].sort() };
+  }
+
+  /** 文件已打开且修订号一致时才恢复归属；之后仍须匹配远程配对。 */
+  restoreRemoteWrites(writes: WorkbenchRemoteWrites): void {
+    this.#project();
+    if (writes.revision !== this.#state.revision) return;
+    const entries = writes.paths.map(path => {
+      assertGitPath(path);
+      return [path, fileAt(this.#saved, path) ?? null] as const;
+    });
+    this.#remoteWrites = new Map(entries);
+    this.#remoteSourceId = writes.sourceId;
   }
 
   /** 获取独立于源码文件的未保存文本快照。 */
@@ -305,25 +359,51 @@ export class WorkbenchSession {
     return pending;
   }
 
-  /** 串行持久化外部文件变更，保留编辑器中尚未保存的缓冲。 */
-  applyExternalFiles(files: WorkbenchFiles, removedPaths: readonly string[]): Promise<void> {
+  /** 串行持久化外部变更，远程回显遇到同路径草稿时等待裁决。 */
+  applyExternalFiles(
+    files: WorkbenchFiles,
+    removedPaths: readonly string[],
+    options?: WorkbenchExternalFilesOptions
+  ): Promise<void> {
+    this.#assertOpen();
+    const adjudicate = options?.mode === 'adjudicate';
+    if (
+      adjudicate &&
+      (this.#opening !== null || options.projectId !== this.#state.projectId || options.signal?.aborted)
+    ) {
+      return Promise.resolve();
+    }
     const projectId = this.#project();
     const generation = this.#generation;
     const changes = Object.fromEntries(
       Object.entries(files).map(([path, value]) => [path, typeof value === 'string' ? value : value.slice()])
     );
     const removed = [...removedPaths];
-    const pending = (this.#savePending ?? Promise.resolve()).then(() =>
-      this.#performExternalSave(projectId, generation, changes, removed)
-    );
-    this.#saveTarget = '';
-    this.#savePending = pending;
-    void pending
-      .finally(() => {
-        if (this.#savePending === pending) this.#savePending = null;
-      })
-      .catch(() => undefined);
-    return pending;
+    if (!adjudicate) {
+      return this.#queueExternalSave(() => this.#performExternalSave(projectId, generation, changes, removed));
+    }
+    const remote = new Map<string, WorkbenchRemoteFile>(Object.entries(changes));
+    for (const path of removed) remote.set(path, null);
+    return this.#queueExternalSave(() => this.#applyRemoteFiles(projectId, generation, remote, options));
+  }
+
+  /** 只裁决用户确认时看到的候选和草稿，等待写入期间的新编辑仍保留。 */
+  resolveRemoteConflict(path: string, decision: WorkbenchRemoteDecision): Promise<void> {
+    const projectId = this.#project();
+    const candidate = this.#state.remoteConflicts.get(path);
+    if (decision === 'keep-both' || candidate === undefined || this.#opening !== null) return Promise.resolve();
+    const generation = this.#generation;
+    const local = fileAt(this.#state.files, path);
+    return this.#queueExternalSave(async () => {
+      if (!this.#current(generation) || this.#state.remoteConflicts.get(path) !== candidate) return;
+      if (!equalFile(fileAt(this.#state.files, path), local)) return;
+      if (decision === 'save-local') return this.#performSave([path]);
+      await this.#persistRemoteFiles(projectId, generation, new Map([[path, candidate]]), { path, local });
+      if (!this.#current(generation)) return;
+      const pending = new Map(this.#state.remoteConflicts);
+      pending.delete(path);
+      this.#update({ remoteConflicts: pending });
+    });
   }
 
   /** 让在途编译失效，保留上次成功的预览。 */
@@ -397,14 +477,21 @@ export class WorkbenchSession {
     this.backend.dispose();
   }
 
-  #mergeSavedSnapshot(snapshot: WorkbenchSnapshot, overwrittenPaths: readonly string[], busy = this.#state.busy): void {
+  #mergeSavedSnapshot(
+    snapshot: WorkbenchSnapshot,
+    overwrittenPaths: readonly string[],
+    busy = this.#state.busy,
+    remote?: ReadonlyMap<string, WorkbenchRemoteFile>
+  ): void {
     if (snapshot.projectId !== this.#state.projectId) throw new Error('不能应用其他项目的文件回执');
     const overwritten = new Set(overwrittenPaths);
     const files: Record<string, string | Uint8Array> = { ...snapshot.files };
     for (const [path, value] of Object.entries(this.#state.files)) {
-      if (!overwritten.has(path) && !equalFile(value, this.#saved[path])) files[path] = value;
+      if (!overwritten.has(path) && !equalFile(value, fileAt(this.#saved, path))) files[path] = value;
     }
-    this.#saved = snapshot.files;
+    for (const path of overwritten) this.#remoteWrites.delete(path);
+    this.#setSaved(snapshot.files);
+    for (const [path, content] of remote ?? []) this.#remoteWrites.set(path, content);
     const tabs = this.#state.tabs.filter(path => Object.hasOwn(files, path));
     const activePath =
       this.#state.activePath && Object.hasOwn(files, this.#state.activePath) ?
@@ -419,6 +506,13 @@ export class WorkbenchSession {
       busy,
       error: null
     });
+  }
+
+  #setSaved(files: WorkbenchFiles): void {
+    for (const [path, content] of this.#remoteWrites) {
+      if (!equalFile(fileAt(files, path), content ?? undefined)) this.#remoteWrites.delete(path);
+    }
+    this.#saved = files;
   }
 
   async #publishSaved(
@@ -459,7 +553,7 @@ export class WorkbenchSession {
     try {
       const result = await this.backend.save(projectId, files, revision);
       if (!this.#current(generation)) return;
-      this.#saved = result.files;
+      this.#setSaved(result.files);
       this.#update({ revision: result.revision, dirty: !equalFiles(this.#state.files, result.files) });
     } catch (cause) {
       if (this.#current(generation)) this.#update({ error: errorMessage(cause) });
@@ -469,11 +563,98 @@ export class WorkbenchSession {
     }
   }
 
+  #queueExternalSave(work: () => Promise<void>): Promise<void> {
+    const pending = (this.#savePending ?? Promise.resolve()).then(work);
+    this.#saveTarget = '';
+    this.#savePending = pending;
+    void pending
+      .finally(() => {
+        if (this.#savePending === pending) this.#savePending = null;
+      })
+      .catch(() => undefined);
+    return pending;
+  }
+
+  async #applyRemoteFiles(
+    projectId: string,
+    generation: number,
+    remote: ReadonlyMap<string, WorkbenchRemoteFile>,
+    { sourceId, signal }: Extract<WorkbenchExternalFilesOptions, { mode: 'adjudicate' }>
+  ): Promise<void> {
+    if (signal?.aborted || !this.#current(generation)) return;
+    if (!sourceId.trim()) throw new Error('远程工作树配对身份不能为空');
+    if (sourceId !== this.#remoteSourceId) {
+      this.#remoteWrites.clear();
+      this.#remoteSourceId = sourceId;
+      this.#update({ remoteConflicts: new Map() });
+    }
+    if (!remote.size) return;
+    const status = await this.backend.status(projectId);
+    if (signal?.aborted || !this.#current(generation)) return;
+    const localChanges = new Set(
+      status.entries.flatMap(({ path, originalPath }) => (originalPath ? [path, originalPath] : [path]))
+    );
+    const staged = new Set(
+      status.entries
+        .filter(({ index }) => index !== ' ' && index !== '?')
+        .flatMap(({ path, originalPath }) => (originalPath ? [path, originalPath] : [path]))
+    );
+    const pending = new Map(this.#state.remoteConflicts);
+    const writes = new Map<string, WorkbenchRemoteFile>();
+    for (const [path, content] of remote) {
+      assertGitPath(path);
+      const next = content ?? undefined;
+      const saved = fileAt(this.#saved, path);
+      if (equalFile(next, saved)) {
+        pending.delete(path);
+        continue;
+      }
+      const prior = this.#remoteWrites.get(path);
+      const locallyChanged =
+        staged.has(path) || (localChanges.has(path) && (prior === undefined || !equalFile(saved, prior ?? undefined)));
+      const candidate = pending.get(path);
+      if (
+        !(candidate !== undefined || locallyChanged || this.isModified(path)) ||
+        equalFile(next, fileAt(this.#state.files, path))
+      ) {
+        writes.set(path, content);
+        continue;
+      }
+      if (candidate === undefined || !equalFile(next, candidate ?? undefined)) pending.set(path, content);
+    }
+    this.#update({ remoteConflicts: pending });
+    if (!writes.size) return;
+    await this.#persistRemoteFiles(projectId, generation, writes);
+    if (!this.#current(generation)) return;
+    const settled = new Map(this.#state.remoteConflicts);
+    for (const [path, content] of writes) {
+      if (this.isModified(path)) settled.set(path, content);
+      else settled.delete(path);
+    }
+    this.#update({ remoteConflicts: settled });
+  }
+
+  async #persistRemoteFiles(
+    projectId: string,
+    generation: number,
+    remote: ReadonlyMap<string, WorkbenchRemoteFile>,
+    accepted?: AcceptedRemoteFile
+  ): Promise<void> {
+    const files: [string, WorkbenchFiles[string]][] = [];
+    const removed: string[] = [];
+    for (const [path, content] of remote) {
+      if (content === null) removed.push(path);
+      else files.push([path, content]);
+    }
+    await this.#performExternalSave(projectId, generation, Object.fromEntries(files), removed, { writes: remote, accepted });
+  }
+
   async #performExternalSave(
     projectId: string,
     generation: number,
     changes: WorkbenchFiles,
-    removedPaths: readonly string[]
+    removedPaths: readonly string[],
+    remote?: { readonly writes: ReadonlyMap<string, WorkbenchRemoteFile>; readonly accepted?: AcceptedRemoteFile }
   ): Promise<void> {
     if (!this.#current(generation) || this.#state.projectId !== projectId) return;
     const revision = this.#state.revision;
@@ -481,11 +662,14 @@ export class WorkbenchSession {
     const release = this.#beginWork(generation);
     this.#update({ error: null });
     try {
-      this.#assertExternalPaths(changes, removedPaths);
+      this.#assertExternalPaths(changes, removedPaths, remote ? '远程变更' : '终端文件');
       const snapshot = await this.backend.save(projectId, changes, revision, removedPaths);
       if (!this.#current(generation)) return;
       this.#runId++;
-      this.#mergeSavedSnapshot(snapshot, []);
+      const accepted = remote?.accepted;
+      const overwritten =
+        accepted && equalFile(fileAt(this.#state.files, accepted.path), accepted.local) ? [accepted.path] : [];
+      this.#mergeSavedSnapshot(snapshot, overwritten, this.#state.busy, remote?.writes);
     } catch (cause) {
       if (this.#current(generation)) this.#update({ error: errorMessage(cause) });
       throw cause;
@@ -494,7 +678,7 @@ export class WorkbenchSession {
     }
   }
 
-  #assertExternalPaths(changes: WorkbenchFiles, removedPaths: readonly string[]): void {
+  #assertExternalPaths(changes: WorkbenchFiles, removedPaths: readonly string[], source: string): void {
     const paths = new Set(Object.keys(this.#saved));
     for (const path of removedPaths) paths.delete(path);
     for (const path of Object.keys(changes)) paths.add(path);
@@ -506,7 +690,7 @@ export class WorkbenchSession {
     } catch (cause) {
       throw new GitWorkbenchError(
         'path_collision',
-        `终端文件与未保存草稿存在路径冲突，请先保存或丢弃草稿后重试：${errorMessage(cause)}`,
+        `${source}与未保存草稿存在路径冲突，请先保存或丢弃草稿后重试：${errorMessage(cause)}`,
         { cause }
       );
     }
@@ -515,6 +699,7 @@ export class WorkbenchSession {
   async #transition(operation: () => Promise<WorkbenchSnapshot>): Promise<void> {
     this.#assertClean();
     const generation = ++this.#generation;
+    this.#opening = generation;
     this.#runId++;
     this.#savePending = null;
     const release = this.#beginWork(generation);
@@ -528,6 +713,7 @@ export class WorkbenchSession {
       if (this.#current(generation)) this.#update({ error: errorMessage(cause) });
       throw cause;
     } finally {
+      if (this.#opening === generation) this.#opening = null;
       release();
     }
   }
@@ -562,6 +748,8 @@ export class WorkbenchSession {
   }
 
   #replace(snapshot: WorkbenchSnapshot): void {
+    this.#remoteWrites.clear();
+    this.#remoteSourceId = null;
     this.#saved = snapshot.files;
     const activePath =
       Object.keys(snapshot.files).find(path => /^(src\/)?(main|App)\./.test(path)) ??
@@ -574,7 +762,8 @@ export class WorkbenchSession {
       previewTabs: [],
       dirty: false,
       error: null,
-      preview: null
+      preview: null,
+      remoteConflicts: new Map()
     });
   }
 

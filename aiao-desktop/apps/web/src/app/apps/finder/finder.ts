@@ -1251,9 +1251,14 @@ export class FinderApp implements FinderCommands {
   }
 
   protected finishFileOperation(path: DiskPath | null): void {
-    if (path) this.selectPath(path);
-    this.refocus = this.fileOperation()?.kind !== 'open-with';
+    const kind = this.fileOperation()?.kind;
     this.fileOperation.set(null);
+    if (!path) {
+      this.restoreItemFocus();
+      return;
+    }
+    this.selectPath(path);
+    this.refocus = kind === 'restore';
   }
 
   protected async importSelection(input: HTMLInputElement): Promise<void> {

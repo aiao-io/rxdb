@@ -260,6 +260,14 @@ export class GitWorkbenchRuntime {
     return this.lock(projectId, true, context => this.snapshotContext(context));
   }
 
+  async pathsAtAncestor(projectId: string, oid: string, paths: readonly string[]): Promise<string[]> {
+    return this.lock(projectId, true, async context => {
+      if (!(await this.commitIds('HEAD')).includes(oid)) return [];
+      const tracked = new Set((await this.readCommitFiles(context, oid)).map(file => file.path));
+      return paths.filter(path => tracked.has(path));
+    });
+  }
+
   async committed(projectId: string): Promise<GitSnapshot> {
     return this.lock(projectId, true, async context => {
       const { head } = await this.statusContext(context);
@@ -681,6 +689,13 @@ export class GitWorkbenchRuntime {
     });
   }
 
+  checkoutRevision(projectId: string) {
+    return this.lock(projectId, true, async context => ({
+      origin: originUrl(new TextDecoder().decode(this.fs.readFile(`${context.root}/.git/config`))),
+      ...await this.headContext(context)
+    }));
+  }
+
   async origin(projectId: string): Promise<string | null> {
     return this.lock(projectId, true, context =>
       originUrl(new TextDecoder().decode(this.fs.readFile(`${context.root}/.git/config`)))
@@ -806,9 +821,7 @@ export class GitWorkbenchRuntime {
     this.fs.chdir(context.root);
   }
 
-  private async statusContext(context: ProjectContext): Promise<GitStatus> {
-    this.fs.chdir(context.root);
-    const raw = (await this.run(['status', '--short', '--untracked-files=all'])).trimEnd();
+  private async headContext(context: ProjectContext) {
     const headFile = new TextDecoder().decode(this.fs.readFile(`${context.root}/.git/HEAD`)).trim();
     const branch = headFile.startsWith('ref: refs/heads/') ? headFile.slice(16) : 'detached';
     let head: string | null = null;
@@ -817,6 +830,13 @@ export class GitWorkbenchRuntime {
     } catch (cause) {
       if (!headFile.startsWith('ref: ')) throw cause;
     }
+    return { head, branch };
+  }
+
+  private async statusContext(context: ProjectContext): Promise<GitStatus> {
+    this.fs.chdir(context.root);
+    const raw = (await this.run(['status', '--short', '--untracked-files=all'])).trimEnd();
+    const { head, branch } = await this.headContext(context);
     const hasRenames = /^[RC][ MADRCTU?!] /m.test(raw);
     const indexPaths = hasRenames ? (await this.run(['ls-files'])).split('\n').filter(Boolean) : [];
     const entries = parseGitStatus(raw, indexPaths);

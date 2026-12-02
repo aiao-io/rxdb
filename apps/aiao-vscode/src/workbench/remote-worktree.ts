@@ -1,0 +1,67 @@
+import type { WorkbenchFiles, WorkbenchSession } from './session.js';
+
+/** 已按仓库、路径和文件版本验证的全量快照或增量。 */
+export interface WorkbenchRemoteBatch {
+  readonly cursor: string;
+  readonly files: WorkbenchFiles;
+  readonly removedPaths: readonly string[];
+}
+
+/** 已认证配对的稳定标识；重连时复用，更换目标或仓库时必须改变。 */
+export interface WorkbenchRemoteSnapshot extends WorkbenchRemoteBatch {
+  readonly sourceId: string;
+}
+
+/** 宿主提供的只读通道。未与远程工作树配对的项目返回 null。 */
+export interface WorkbenchRemoteSource {
+  snapshot(projectId: string, signal: AbortSignal): Promise<WorkbenchRemoteSnapshot | null>;
+  /** 从快照游标之后顺序交付，等上一批落库后再推进游标。 */
+  watch(
+    projectId: string,
+    cursor: string,
+    deliver: (change: WorkbenchRemoteBatch) => Promise<void>,
+    signal: AbortSignal
+  ): void | Promise<void>;
+}
+
+/** 在草稿恢复之后注入快照，再开 watch。新项目或关闭窗口会结束旧订阅。 */
+export function createRemoteWorktreeReceiver(
+  source: WorkbenchRemoteSource,
+  session: WorkbenchSession,
+  changed: () => void,
+  report: (cause: unknown) => void
+) {
+  let active: AbortController | undefined;
+  const stop = (): void => {
+    active?.abort();
+    active = undefined;
+  };
+  return {
+    stop,
+    start(projectId: string): void {
+      stop();
+      active = new AbortController();
+      const { signal } = active;
+      const connect = async (): Promise<void> => {
+        const snapshot = await source.snapshot(projectId, signal);
+        if (signal.aborted || !snapshot) return;
+        const deliver = async (batch: WorkbenchRemoteBatch): Promise<void> => {
+          if (signal.aborted) return;
+          const revision = session.state.revision;
+          await session.applyExternalFiles(batch.files, batch.removedPaths, {
+            mode: 'adjudicate',
+            projectId,
+            sourceId: snapshot.sourceId,
+            signal
+          });
+          if (!signal.aborted && session.state.projectId === projectId && revision !== session.state.revision) changed();
+        };
+        await deliver(snapshot);
+        if (!signal.aborted) await source.watch(projectId, snapshot.cursor, deliver, signal);
+      };
+      void connect().catch((cause: unknown) => {
+        if (!signal.aborted) report(cause);
+      });
+    }
+  };
+}

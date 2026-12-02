@@ -124,8 +124,12 @@ export class CodingSession {
     return this.requestOverlay({ kind: 'overlay_read', path, version, offset, length });
   }
 
-  confirmOverlay(cursor: string): void {
-    if (this.canSyncOverlay()) this.send({ kind: 'overlay_ack', cursor });
+  confirmOverlay(repository: RepositoryIdentity, snapshot: { readonly cursor: string; readonly baseCommit: string }): void {
+    if (!this.canSyncOverlay() || this.repository() !== repository) return;
+    if (repository.baseCommit !== snapshot.baseCommit) {
+      this.repository.set({ ...repository, baseCommit: snapshot.baseCommit });
+    }
+    this.send({ kind: 'overlay_ack', cursor: snapshot.cursor });
   }
 
   inspectRepository(): void {
@@ -328,7 +332,8 @@ export class CodingSession {
       if (!this.canInspect() || this.repositoryStatus() !== 'loading') return;
       const identity = frame['identity'];
       if (repositoryIdentity(identity)) {
-        this.repository.set(identity);
+        const { origin, branch, baseCommit } = identity;
+        this.repository.set({ origin, branch, baseCommit });
         this.repositoryStatus.set('idle');
       } else this.repositoryStatus.set(identity === null ? 'missing' : 'unavailable');
       return;

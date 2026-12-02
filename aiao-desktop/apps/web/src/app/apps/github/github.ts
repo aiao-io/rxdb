@@ -1903,6 +1903,13 @@ export class GithubApp {
   }
 
   private async restoreLastRepository(): Promise<void> {
+    const address = this.win.options.url && parseGithubRemote(this.win.options.url);
+    if (address && address.branch) {
+      this.repoValue.set(`${address.owner}/${address.repo}`);
+      this.branchValue.set(address.branch);
+      this.openRepositoryMenu('clone');
+      return;
+    }
     await this.store.ready();
     const record = this.win.options.projectId ? this.store.find(this.win.options.projectId) : this.records()[0];
     if (!record) return;

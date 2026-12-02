@@ -1,5 +1,5 @@
 import { isWorkbenchEditorEngine, type WorkbenchEditorEngine } from './editor.js';
-import type { WorkbenchDrafts } from './session.js';
+import type { WorkbenchDrafts, WorkbenchRemoteWrites } from './session.js';
 import { isRuntimeId, type RuntimeId } from './terminal/runtime-adapter.js';
 
 /** 在此浏览器内共享的编辑器偏好。 */
@@ -18,6 +18,7 @@ export interface WorkbenchProjectState {
   readonly commitMessage?: string;
   readonly previewTabs?: readonly string[];
   readonly drafts?: WorkbenchDrafts;
+  readonly remoteWrites?: WorkbenchRemoteWrites;
 }
 
 /** 新用户的编辑器偏好。 */
@@ -48,6 +49,18 @@ function isDrafts(value: unknown): value is WorkbenchDrafts {
   );
 }
 
+function isRemoteWrites(value: unknown): value is WorkbenchRemoteWrites {
+  return (
+    isRecord(value) &&
+    typeof value['sourceId'] === 'string' &&
+    value['sourceId'].trim() !== '' &&
+    typeof value['revision'] === 'string' &&
+    value['revision'] !== '' &&
+    isStringArray(value['paths']) &&
+    value['paths'].length > 0
+  );
+}
+
 /** 校验持久化的项目会话，损坏的数据保留并显式报错。 */
 export function parseWorkbenchProjectState(value: unknown): WorkbenchProjectState {
   if (!isRecord(value) || !isStringArray(value['tabs'])) throw new Error('项目会话状态损坏');
@@ -56,6 +69,8 @@ export function parseWorkbenchProjectState(value: unknown): WorkbenchProjectStat
   if (value['previewTabs'] !== undefined && !isStringArray(value['previewTabs']))
     throw new Error('项目预览标签状态损坏');
   if (value['drafts'] !== undefined && !isDrafts(value['drafts'])) throw new Error('项目草稿损坏');
+  const remoteWrites = value['remoteWrites'];
+  if (remoteWrites !== undefined && !isRemoteWrites(remoteWrites)) throw new Error('项目远程写入记录损坏');
   if (value['commitMessage'] !== undefined && typeof value['commitMessage'] !== 'string')
     throw new Error('项目提交说明状态损坏');
   return {
@@ -63,7 +78,10 @@ export function parseWorkbenchProjectState(value: unknown): WorkbenchProjectStat
     activePath: typeof value['activePath'] === 'string' ? value['activePath'] : null,
     ...(value['commitMessage'] === undefined ? {} : { commitMessage: value['commitMessage'] }),
     ...(value['previewTabs'] === undefined ? {} : { previewTabs: [...value['previewTabs']] }),
-    ...(value['drafts'] === undefined ? {} : { drafts: value['drafts'] })
+    ...(value['drafts'] === undefined ? {} : { drafts: value['drafts'] }),
+    ...(remoteWrites === undefined ? {} : {
+      remoteWrites: { sourceId: remoteWrites.sourceId, revision: remoteWrites.revision, paths: [...remoteWrites.paths] }
+    })
   };
 }
 

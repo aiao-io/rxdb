@@ -243,13 +243,15 @@ describe('WindowManager 初始几何', () => {
     expect(wm.menubarHeight()).toBe(38);
   });
 
-  it('可见高度 = 视口高 - 菜单栏 - Dock 占用（尺寸 + 间距），不受放大中的 Dock 影响', () => {
+  it('缩放高度仅在 Dock 常驻底部时扣掉 Dock 的尺寸和间距', () => {
     const { wm, dom } = setup(1440, 900);
-    expect(wm.visibleHeight()).toBe(900 - 25 - (14 + 5));
+    expect(wm.zoomBox(true).height).toBe(900 - 25 - (14 + 5));
     dom.root.style.setProperty('--mb-h', '30px');
     dom.root.style.setProperty('--dock-size', '58px');
     dom.root.style.setProperty('--dock-bottom', '6px');
-    expect(wm.visibleHeight()).toBe(900 - 30 - (58 + 14 + 6 + 5));
+    const screenBelowMenu = { left: 0, top: 30, width: 1440, height: 870 };
+    expect(wm.zoomBox(false)).toEqual(screenBelowMenu);
+    expect(wm.zoomBox(true)).toEqual({ ...screenBelowMenu, height: 870 - (58 + 14 + 6 + 5) });
   });
 });
 

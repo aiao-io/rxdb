@@ -309,6 +309,24 @@ export class GithubGitBackend {
     });
   }
 
+  checkoutRevision(projectId: string) {
+    return this.call('checkoutRevision', { projectId }).then(value => {
+      const item = recordOf(value, 'checkoutRevision');
+      return {
+        origin: nullableStringOf(item['origin'], 'checkoutRevision.origin'),
+        branch: stringOf(item['branch'], 'checkoutRevision.branch'),
+        head: nullableStringOf(item['head'], 'checkoutRevision.head')
+      };
+    });
+  }
+
+  pathsAtAncestor(projectId: string, oid: string, paths: readonly string[]): Promise<string[]> {
+    return this.call('pathsAtAncestor', { projectId, oid, paths }).then(value => {
+      if (!Array.isArray(value)) return invalidPayload('pathsAtAncestor');
+      return value.map(path => stringOf(path, 'pathsAtAncestor.path'));
+    });
+  }
+
   committed(projectId: string): Promise<GitSnapshot> {
     return this.call('committed', { projectId }).then(snapshot);
   }

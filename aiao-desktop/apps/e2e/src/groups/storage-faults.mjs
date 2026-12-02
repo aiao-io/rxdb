@@ -185,19 +185,53 @@ export const storageFaults = {
       (await page.evaluate(key => localStorage.getItem(key), select)) === null &&
       (await page.evaluate(key => localStorage.getItem(key), pending)) === null;
     await stopCrash();
-    const stopHang = await injectWorker(
-      `FileSystemFileHandle.prototype.createWritable = function () { self.__bodyWritePaused = true; return new Promise(() => undefined); };`
-    );
+    const stopHang = await injectWorker(`
+      if (self.name === 'aiao-desktop-restore') {
+        FileSystemFileHandle.prototype.createWritable = function () {
+          self.__bodyWritePaused = true;
+          return new Promise(() => undefined);
+        };
+      }
+      if (self.name === 'aiao-desktop-restore-discard') {
+        const request = navigator.locks.request.bind(navigator.locks);
+        let targetWasBusy = false;
+        navigator.locks.request = function (name, options, callback) {
+          if (!targetWasBusy && name.startsWith('rxdb-sqlite-storage:') && options?.ifAvailable) {
+            targetWasBusy = true;
+            console.info('Injected busy restore target');
+            return Promise.resolve(callback(null));
+          }
+          return request(...arguments);
+        };
+      }
+    `);
     const workerEvent = page.waitForEvent('worker', worker => worker.url() === workerUrl);
     await disk().getByRole('button', { name: 'Restore Desktop', exact: true }).click();
     const restoring = await workerEvent;
     await expect.poll(() => restoring.evaluate(() => self.__bodyWritePaused === true)).toBe(true);
     const interrupted = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).generation, pending);
     await page.goto('about:blank');
-    await stopHang();
-    await page.goto(`${session.origin}/?boot=0`, { waitUntil: 'load' });
+    await Promise.all([
+      page.waitForEvent('console', { predicate: message => message.text() === 'Injected busy restore target' }),
+      page.goto(`${session.origin}/?boot=0`, { waitUntil: 'load' })
+    ]);
     await helpers.restored();
-    await expect.poll(() => page.evaluate(key => localStorage.getItem(key), pending)).toBeNull();
+    try {
+      await expect.poll(() => page.evaluate(key => localStorage.getItem(key), pending)).toBeNull();
+    } catch (error) {
+      const state = await page.evaluate(async ({ pending, select }) => ({
+        pending: localStorage.getItem(pending),
+        selection: localStorage.getItem(select),
+        locks: await navigator.locks.query(),
+        messages: [...document.querySelectorAll('[role="status"], [role="alert"]')]
+          .map(element => element.textContent?.trim())
+          .filter(Boolean)
+      }), { pending, select });
+      console.error(`[storage-faults] 恢复清理现场 ${JSON.stringify(state)}`);
+      throw error;
+    } finally {
+      await stopHang();
+    }
     const remaining = await page.evaluate(async generation => {
       const root = await navigator.storage.getDirectory();
       return (await Array.fromAsync(root.keys())).filter(name => name.includes(generation));

@@ -1,4 +1,5 @@
 import { EntityType, RxDB, WorktreeTableSet, getEntityMetadata } from '@aiao/rxdb';
+import { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import { RxDBAdapterSqlite, SqliteOptions, sqliteGetTableNameByMetadata } from '@aiao/rxdb-adapter-sqlite-wasm';
 
 import type { DesktopLocationGuard } from './desktop-location-guard';
@@ -44,20 +45,20 @@ export class DesktopSqliteAdapter extends RxDBAdapterSqlite {
 }
 
 /**
- * 确认拿到的是 sqlite-wasm 适配器（备份、探测与 `PRAGMA` 读取要用它的专有入口）。
+ * 确认拿到的是 SQLite 适配器（备份、探测与 `PRAGMA` 读取走共有入口）。
  *
  * @param adapter `rxdb.getAdapter(…)` 的结果
- * @param message 不是 sqlite-wasm 适配器时抛出的错误文案（面向用户的由调用方先翻译好）
+ * @param message 不是 SQLite 适配器时抛出的错误文案（面向用户的由调用方先翻译好）
  */
-export function requireSqliteAdapter(adapter: unknown, message: string): RxDBAdapterSqlite {
-  if (!(adapter instanceof RxDBAdapterSqlite)) throw new Error(message);
+export function requireSqliteAdapter(adapter: unknown, message: string): RxDBAdapterSqliteBase {
+  if (!(adapter instanceof RxDBAdapterSqliteBase)) throw new Error(message);
   return adapter;
 }
 
 const quote = (identifier: string): string => `"${identifier.replaceAll('"', '""')}"`;
 
-/** 包着 sqlite-wasm 适配器的真探测面：只用适配器的只读入口，不写库。 */
-export function adapterInspector(adapter: RxDBAdapterSqlite): SchemaInspector {
+/** SQLite 的真探测面：只用适配器的只读入口，不写库。 */
+export function adapterInspector(adapter: RxDBAdapterSqliteBase): SchemaInspector {
   const rows = async (sql: string, bindings: (string | number)[] = []): Promise<unknown[][]> =>
     (await adapter.internalQuery(sql, bindings)).results.flatMap(result => result.rows as unknown[][]);
   const tableName = (entity: EntityType): string =>

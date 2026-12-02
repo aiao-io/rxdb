@@ -201,6 +201,242 @@ describe('WorkbenchSession', () => {
     expect(session.state.dirty).toBe(true);
   });
 
+  it('远程回显将冲突留给用户裁决，其它路径仍用最新 revision 写入', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    session.edit('main.ts', 'draft');
+    const options = { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' } as const;
+
+    await session.applyExternalFiles({ 'main.ts': 'remote', 'other.ts': 'new' }, [], options);
+
+    expect(session.state.remoteConflicts.get('main.ts')).toBe('remote');
+    expect(session.state.files).toEqual({ 'main.ts': 'draft', 'other.ts': 'new' });
+    expect(session.getSavedSnapshot().files['main.ts']).toBe('console.log(1)');
+    expect(backend.save).toHaveBeenCalledExactlyOnceWith('first', { 'other.ts': 'new' }, '1', []);
+
+    await session.applyExternalFiles({ 'main.ts': 'latest' }, [], options);
+    expect(session.state.remoteConflicts.get('main.ts')).toBe('latest');
+    await session.resolveRemoteConflict('main.ts', 'accept-remote');
+
+    expect(backend.save).toHaveBeenLastCalledWith('first', { 'main.ts': 'latest' }, '2', []);
+    expect(session.state.remoteConflicts.size).toBe(0);
+    expect(session.state.files['main.ts']).toBe('latest');
+    expect(session.state.tabs).toEqual(['main.ts']);
+    expect(session.state.dirty).toBe(false);
+  });
+
+  it('远程删除冲突允许保留双方，本地稿和远程删除候选都不变', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    session.edit('main.ts', 'draft');
+    await session.applyExternalFiles({}, ['main.ts'], { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' });
+
+    await session.resolveRemoteConflict('main.ts', 'keep-both');
+
+    expect(session.state.remoteConflicts.get('main.ts')).toBeNull();
+    expect(session.state.activePath).toBe('main.ts');
+    expect(session.state.files['main.ts']).toBe('draft');
+    expect(session.getSavedSnapshot().files['main.ts']).toBe('console.log(1)');
+    expect(backend.save).not.toHaveBeenCalled();
+
+    await session.resolveRemoteConflict('main.ts', 'accept-remote');
+    expect(backend.save).toHaveBeenCalledExactlyOnceWith('first', {}, '1', ['main.ts']);
+    expect(session.state.remoteConflicts.size).toBe(0);
+    expect(session.state.files).toEqual({});
+    expect(session.state.tabs).toEqual([]);
+  });
+
+  it('Git 已有的本地工作树改动进入裁决，上一批远程写入可继续前进', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    const options = { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' } as const;
+    const main = { path: 'main.ts', index: ' ', worktree: 'M' };
+    vi.mocked(backend.status).mockResolvedValue({ branch: 'main', head: 'head', entries: [main] });
+
+    await session.applyExternalFiles({ 'main.ts': 'remote', 'other.ts': 'remote-1' }, [], options);
+    expect(session.state.remoteConflicts.get('main.ts')).toBe('remote');
+    expect(session.getSavedSnapshot().files['main.ts']).toBe('console.log(1)');
+    vi.mocked(backend.status).mockResolvedValue({
+      branch: 'main',
+      head: 'head',
+      entries: [main, { path: 'other.ts', index: '?', worktree: '?' }]
+    });
+    await session.applyExternalFiles({ 'other.ts': 'remote-2' }, [], options);
+    expect(session.state.files['other.ts']).toBe('remote-2');
+    expect(session.state.remoteConflicts.has('other.ts')).toBe(false);
+
+    session.edit('other.ts', 'local save');
+    await session.save(['other.ts']);
+    await session.applyExternalFiles({ 'other.ts': 'remote-3' }, [], options);
+    expect(session.state.remoteConflicts.get('other.ts')).toBe('remote-3');
+    expect(session.state.files['other.ts']).toBe('local save');
+  });
+
+  it('相同配对和本地修订重开后继续更新远程写入和删除，记录不含文件正文', async () => {
+    const { backend } = fixture();
+    const options = { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' } as const;
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    await session.applyExternalFiles({ 'remote.ts': 'remote-1' }, ['main.ts'], options);
+    const recorded = session.getRemoteWrites();
+    expect(recorded).toEqual({ sourceId: 'paired', revision: '2', paths: ['main.ts', 'remote.ts'] });
+    vi.mocked(backend.status).mockResolvedValue({
+      branch: 'main',
+      head: 'head',
+      entries: [
+        { path: 'main.ts', index: ' ', worktree: 'D' },
+        { path: 'remote.ts', index: '?', worktree: '?' }
+      ]
+    });
+
+    const reopened = new WorkbenchSession(backend);
+    await reopened.open('first');
+    reopened.restoreRemoteWrites(recorded!);
+    await reopened.applyExternalFiles({ 'main.ts': 'restored remotely', 'remote.ts': 'remote-2' }, [], options);
+    expect(reopened.state.remoteConflicts.size).toBe(0);
+    expect(reopened.state.files).toEqual({ 'main.ts': 'restored remotely', 'remote.ts': 'remote-2' });
+    expect(reopened.getRemoteWrites()).toEqual({ ...recorded, revision: '3' });
+  });
+
+  it.each(['other-source', 'staged', 'stale-revision'] as const)(
+    '重开后遇到 %s 不允许远程覆盖文件',
+    async condition => {
+      const { backend } = fixture();
+      const options = { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' } as const;
+      const session = new WorkbenchSession(backend);
+      await session.open('first');
+      await session.applyExternalFiles({ 'main.ts': 'remote-1' }, [], options);
+      const recorded = session.getRemoteWrites();
+      if (condition === 'stale-revision') {
+        session.edit('main.ts', 'saved elsewhere');
+        await session.save();
+        expect(session.getRemoteWrites()).toBeUndefined();
+      }
+      vi.mocked(backend.status).mockResolvedValue({
+        branch: 'main',
+        head: 'head',
+        entries: [{ path: 'main.ts', index: condition === 'staged' ? 'M' : ' ', worktree: 'M' }]
+      });
+
+      const reopened = new WorkbenchSession(backend);
+      await reopened.open('first');
+      reopened.restoreRemoteWrites(recorded!);
+      await reopened.applyExternalFiles({ 'main.ts': 'remote-2' }, [], {
+        ...options,
+        sourceId: condition === 'other-source' ? 'replacement-pair' : options.sourceId
+      });
+      expect(reopened.state.remoteConflicts.get('main.ts')).toBe('remote-2');
+      expect(reopened.state.files['main.ts']).toBe(condition === 'stale-revision' ? 'saved elsewhere' : 'remote-1');
+    }
+  );
+
+  it('保存本地草稿后重复推送仍保留远程候选，不覆盖刚保存的文件', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    session.edit('main.ts', 'local');
+    const options = { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' } as const;
+    await session.applyExternalFiles({ 'main.ts': 'remote' }, [], options);
+
+    await session.resolveRemoteConflict('main.ts', 'save-local');
+    await session.applyExternalFiles({ 'main.ts': 'remote' }, [], options);
+
+    expect(backend.save).toHaveBeenCalledExactlyOnceWith('first', { 'main.ts': 'local' }, '1');
+    expect(session.getSavedSnapshot().files['main.ts']).toBe('local');
+    expect(session.state.remoteConflicts.get('main.ts')).toBe('remote');
+    expect(session.state.dirty).toBe(false);
+  });
+
+  it('项目切换尚未拿到快照时也不向原项目写入远程事件', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    const next = Promise.withResolvers<Awaited<ReturnType<WorkbenchBackend['open']>>>();
+    vi.mocked(backend.open).mockReturnValueOnce(next.promise);
+    const switching = session.open('second');
+
+    await session.applyExternalFiles({ 'late.ts': 'old' }, [], { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' });
+    next.resolve({ projectId: 'second', revision: '2', files: {} });
+    await switching;
+
+    expect(backend.save).not.toHaveBeenCalled();
+    expect(session.state.files).toEqual({});
+  });
+
+  it('已取消的订阅不会在等待本地保存后写入同一个项目', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    const controller = new AbortController();
+    const save = vi.mocked(backend.save).getMockImplementation()!;
+    const finish = Promise.withResolvers<void>();
+    vi.mocked(backend.save).mockImplementationOnce(async (...args) => {
+      await finish.promise;
+      return save(...args);
+    });
+    session.edit('main.ts', 'local');
+    const saving = session.save();
+    const queued = session.applyExternalFiles({ 'late.ts': 'old' }, [], {
+      mode: 'adjudicate',
+      projectId: 'first',
+      sourceId: 'paired',
+      signal: controller.signal
+    });
+    controller.abort();
+    finish.resolve();
+    await Promise.all([saving, queued]);
+
+    expect(backend.save).toHaveBeenCalledOnce();
+    expect(session.state.files).toEqual({ 'main.ts': 'local' });
+  });
+
+  it('采纳远程候选保留确认后新键入的草稿', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    session.edit('main.ts', 'first draft');
+    await session.applyExternalFiles({ 'main.ts': 'remote' }, [], { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' });
+    const save = vi.mocked(backend.save).getMockImplementation()!;
+    const writeStarted = Promise.withResolvers<void>();
+    const finish = Promise.withResolvers<void>();
+    vi.mocked(backend.save).mockImplementationOnce(async (...args) => {
+      writeStarted.resolve();
+      await finish.promise;
+      return save(...args);
+    });
+    const accepting = session.resolveRemoteConflict('main.ts', 'accept-remote');
+    await writeStarted.promise;
+    session.edit('main.ts', 'newer draft');
+    finish.resolve();
+    await accepting;
+
+    expect(session.state.files['main.ts']).toBe('newer draft');
+    expect(session.getSavedSnapshot().files['main.ts']).toBe('remote');
+    expect(session.state.dirty).toBe(true);
+  });
+
+  it('切换项目清除旧项目的远程裁决，拒收迟到及已排队的旧项目事件', async () => {
+    const { backend } = fixture();
+    const session = new WorkbenchSession(backend);
+    await session.open('first');
+    session.edit('main.ts', 'draft');
+    const options = { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' } as const;
+    await session.applyExternalFiles({ 'main.ts': 'remote' }, [], options);
+    session.discard();
+
+    const queued = session.applyExternalFiles({ 'queued.ts': 'old' }, [], options);
+    await session.open('second');
+    await queued;
+    await session.applyExternalFiles({ 'late.ts': 'old' }, [], options);
+
+    expect(session.state.remoteConflicts.size).toBe(0);
+    expect(session.state.files).toEqual({ 'main.ts': 'console.log(1)' });
+    expect(backend.save).not.toHaveBeenCalled();
+  });
+
   it('外部删除已保存文件移除对应标签，并使旧编译结果失效', async () => {
     const { backend } = fixture();
     const session = new WorkbenchSession(backend);

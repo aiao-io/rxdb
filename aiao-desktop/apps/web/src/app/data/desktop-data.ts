@@ -1,14 +1,15 @@
 import { EntityType, IRepository, RxDB, TransactionExecutor } from '@aiao/rxdb';
-import type { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import { Service, inject, signal } from '@angular/core';
 
-import { DESKTOP_ADAPTER, loadDesktopSqlite, locationGuardOf, schemaGuardOf, tabSyncOf } from './desktop-database';
+import { desktopBackendOf, loadDesktopSqlite, locationGuardOf, schemaGuardOf, tabSyncOf } from './desktop-database';
 import {
   beginDesktopErase,
   browserEraseHost,
   forceDesktopErase,
   pendingEraseGeneration,
   resumeDesktopErase,
+  resumeDesktopEraseWith,
   tolerantStorage
 } from './desktop-erase';
 import { DATA_WRITE_LOCK } from './desktop-location-guard';
@@ -101,6 +102,7 @@ export class DesktopData {
   /** 跨标签页协调：独占锁与变更广播（ADESK-US-105）。 */
   readonly tabs: TabSync = tabSyncOf(this.rxdb);
   readonly locationGuard = locationGuardOf(this.rxdb);
+  private readonly backend = desktopBackendOf(this.rxdb);
 
   get database(): RxDB {
     return this.rxdb;
@@ -163,13 +165,13 @@ export class DesktopData {
   async repository<T extends EntityType>(type: T): Promise<IRepository<T>> {
     await this.ready;
     await this.ensureSeeded(type);
-    return (await this.rxdb.connect(DESKTOP_ADAPTER)).getRepository(type);
+    return (await this.rxdb.connect(this.backend.name)).getRepository(type);
   }
 
   /** 在一个事务里读写；回调里只能用 `executor.getRepository(…)`，不能等 `entity.save()`。 */
   async transaction<R>(task: (executor: TransactionExecutor) => Promise<R>): Promise<R> {
     await this.ready;
-    return (await this.rxdb.connect(DESKTOP_ADAPTER)).transaction(task);
+    return (await this.rxdb.connect(this.backend.name)).transaction(task);
   }
 
   instantiate<T extends EntityType>(type: T, data: Partial<InstanceType<T>>): InstanceType<T> {
@@ -186,6 +188,12 @@ export class DesktopData {
       const generation = [...crypto.getRandomValues(new Uint8Array(6))]
         .map(byte => byte.toString(16).padStart(2, '0'))
         .join('');
+      const backend = this.backend;
+      if (backend.kind === 'tauri') {
+        beginDesktopErase(localStorage, generation);
+        await resumeDesktopEraseWith(localStorage, () => backend.erase());
+        return;
+      }
       const storage = tolerantStorage(() => localStorage);
       beginDesktopErase(storage, generation);
       const adapter = await this.sqliteAdapter();
@@ -207,12 +215,12 @@ export class DesktopData {
     );
   }
 
-  private async sqliteAdapter(): Promise<RxDBAdapterSqlite> {
+  private async sqliteAdapter(): Promise<RxDBAdapterSqliteBase> {
     const [adapter, { requireSqliteAdapter }] = await Promise.all([
-      this.rxdb.getAdapter(DESKTOP_ADAPTER),
+      this.rxdb.getAdapter(this.backend.name),
       loadDesktopSqlite()
     ]);
-    return requireSqliteAdapter(adapter, '桌面的本地适配器不是 sqlite-wasm');
+    return requireSqliteAdapter(adapter, `桌面的本地适配器不是 ${this.backend.name}`);
   }
 
   private unavailable(error: unknown): DataProblem {
@@ -227,9 +235,16 @@ export class DesktopData {
    * 意图日志经容错存储读取：localStorage 本身不可用时不因「读不到日志」拒绝启动。
    */
   private async start(): Promise<RxDB> {
-    const storage = tolerantStorage(() => localStorage);
-    if (pendingEraseGeneration(storage) !== null)
-      await this.eraseExclusive(() => resumeDesktopErase(storage, browserEraseHost()));
+    const backend = this.backend;
+    if (backend.kind === 'tauri') {
+      await backend.workspacePath();
+      if (pendingEraseGeneration(localStorage) !== null)
+        await this.eraseExclusive(() => resumeDesktopEraseWith(localStorage, () => backend.erase()));
+    } else {
+      const storage = tolerantStorage(() => localStorage);
+      if (pendingEraseGeneration(storage) !== null)
+        await this.eraseExclusive(() => resumeDesktopErase(storage, browserEraseHost()));
+    }
     return this.tabs.exclusive(() => this.open(), STARTUP_LOCK);
   }
 
@@ -242,7 +257,7 @@ export class DesktopData {
     const plan = planSchema(await probeSchema(inspector, DESKTOP_ENTITIES));
     const problem = problemOf(plan);
     if (problem) throw new DesktopDataProblemError(problem);
-    await this.rxdb.connect(DESKTOP_ADAPTER);
+    await this.rxdb.connect(this.backend.name);
     await this.rxdb.storage.init();
     if (plan.kind === 'fresh' || plan.kind === 'upgrade') {
       const from = plan.kind === 'upgrade' ? plan.from : 0;
@@ -258,7 +273,7 @@ export class DesktopData {
    * 新增的表由 `RxDB.connect()` 补建，种子按域另有标记，所以重复执行不会重复写。
    */
   private async upgrade(from: number): Promise<void> {
-    const adapter = await this.rxdb.connect(DESKTOP_ADAPTER);
+    const adapter = await this.rxdb.connect(this.backend.name);
     await adapter.transaction(async executor => {
       const repository = executor.getRepository(SystemPreference);
       await runUpgrade(from, {

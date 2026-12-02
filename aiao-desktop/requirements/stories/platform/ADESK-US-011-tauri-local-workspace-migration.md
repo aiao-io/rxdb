@@ -63,6 +63,16 @@ INVEST 检查清单:
 
 ## 验收证据
 
+2026-12-02 在 macOS 27.2.1 的系统 WKWebView 中，通过回环 HTTP 和 `tauri://localhost` 分别加载同一份正式网页。两个来源均在宿主进程重开后读回 Finder 文件夹，并检出 OPFS 中的桌面 SQLite 和文件体目录。[回环 HTTP 结果](../../evidence/2026-12-02/native-wk-desktop.json) · [自定义协议结果](../../evidence/2026-12-02/native-wk-desktop-custom-scheme.json)
+
+磁盘工具通过 WebView 的下载代理将回环 HTTP 页面的备份保存到本机，全部 95 个归档条目的校验和匹配。自定义协议的备份导出被来源校验拒绝。[备份原始记录](../../evidence/2026-12-02/native-wk-desktop-backup.json)
+
+第二个回环地址通过系统 WebView 的文件选择回调选中归档。损坏包在确认前被拒绝，原工作区重开后保留。有效包显示源地址，确认恢复后读到归档中的目录，接收方原有目录消失。退出宿主后重开仍读到恢复的目录。Tauri 原生文件桥接、两端安装版迁移和中断恢复仍待验收。[原始记录](../../evidence/2026-12-02/native-wk-desktop-restore.json)
+
+同日的系统 WKWebView 在 `tauri://localhost` 导出了一份备份，清单记录该来源，数据库和每个文件体的校验和均匹配。随后从系统文件选择器导入浏览器归档，确认界面显示浏览器来源。恢复后旧目录被替换，退出并重开宿主仍能读回导入的目录。[自定义来源备份](../../evidence/2026-12-02/native-wk-desktop-origin-restore.json)
+
+macOS Tauri 调试包通过测试版原生桥写入 1,269,181 字节的归档。导出后新建第二个目录，再从归档恢复。工作区自动重载并读回原目录，第二个目录消失。退出应用包后重新启动仍能读回。 [Tauri 进程与归档校验结果](../../evidence/2026-12-02/native-tauri-app-ipc-restore.json)
+
 待实现后补充备份包样本、数据目录标识、macOS 与 Windows 真实设备记录、迁移失败复验和结果摘要。
 
 ## 技术笔记

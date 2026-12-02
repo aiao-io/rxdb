@@ -1,3 +1,4 @@
+import { isRxDBBackupError } from '@aiao/rxdb';
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { createOpfsStorageFilesystem } from '@aiao/rxdb-plugin-storage';
 
@@ -9,6 +10,7 @@ import { adapterInspector } from './desktop-sqlite';
 import { assertCompletedDiskState, auditDesktopStorage } from './desktop-storage-audit';
 import { collectDesktopBodies, matchDesktopBodies, writeDesktopBodies } from './desktop-storage-io';
 import { DESKTOP_ENTITIES } from './entities';
+import { LOCK_RETRY_DELAYS, retryOnLockContention } from './lock-retry';
 import { probeSchema } from './schema-probe';
 import { DESKTOP_SCHEMA_VERSION, planSchema } from './schema-version';
 import { SystemPreference } from './system-preference.entity';
@@ -39,7 +41,11 @@ async function execute(scope: DedicatedWorkerGlobalScope, data: unknown): Promis
     const adapter = await database.getAdapter(DESKTOP_ADAPTER);
     if (!(adapter instanceof RxDBAdapterSqlite)) throw new Error('The restore adapter is unavailable.');
     if (discard) {
-      await adapter.cleanupIncompleteRestore();
+      await retryOnLockContention(
+        () => adapter.cleanupIncompleteRestore(),
+        LOCK_RETRY_DELAYS,
+        error => isRxDBBackupError(error, 'target_busy')
+      );
       await adapter.disconnect();
       await adapter.dropStorage();
       await removeFilesRoot(location.filesRoot);

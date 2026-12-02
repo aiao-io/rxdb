@@ -3,6 +3,29 @@ import { DESKTOP_ADAPTER, loadDesktopSqlite, localOptions } from '../../data/des
 import type { DesktopLocationGuard } from '../../data/desktop-location-guard';
 import { USER_PROFILE } from '../../shared/user-profile';
 
+export interface SavedCheckout {
+  origin: string;
+  branch: string;
+  baseCommit: string;
+}
+
+@Entity({
+  name: 'RemoteCheckout', tableName: 'remote_checkout', namespace: 'overlay',
+  properties: [
+    { name: 'scope', type: PropertyType.string, required: true },
+    { name: 'origin', type: PropertyType.string, required: true },
+    { name: 'branch', type: PropertyType.string, required: true },
+    { name: 'baseCommit', type: PropertyType.string, required: true }
+  ],
+  indexes: [{ name: 'remote_checkout_branch', properties: ['scope', 'origin', 'branch'], unique: true }]
+})
+class RemoteCheckout extends EntityBase implements SavedCheckout {
+  declare scope: string;
+  declare origin: string;
+  declare branch: string;
+  declare baseCommit: string;
+}
+
 export interface OverlayRow {
   path: string;
   change: 'added' | 'modified' | 'deleted';
@@ -52,7 +75,7 @@ const scoped = (scope: string) => ({ combinator: 'and' as const, rules: [{ field
 export function overlayDatabase(baseHref: string, location: DesktopLocationGuard) {
   const db = new RxDB({
     dbName: `${location.location.databaseName}-overlay-v1`, context: { userId: USER_PROFILE.shortName },
-    entities: [WorkingTreeOverlay, OverlayClearance], sync: { local: { adapter: DESKTOP_ADAPTER }, type: SyncType.None }
+    entities: [WorkingTreeOverlay, OverlayClearance, RemoteCheckout], sync: { local: { adapter: DESKTOP_ADAPTER }, type: SyncType.None }
   });
   db.adapter(DESKTOP_ADAPTER, async rxdb => {
     const [{ RxDBAdapterSqlite }, options] = await Promise.all([loadDesktopSqlite(), localOptions(baseHref, {})]);
@@ -61,6 +84,19 @@ export function overlayDatabase(baseHref: string, location: DesktopLocationGuard
   db.init();
   return {
     close: () => db.destroy(),
+    checkouts: (scope: string, current: SavedCheckout | null): Promise<SavedCheckout[]> => location.write(async () => {
+      const adapter = await db.connect(DESKTOP_ADAPTER);
+      return adapter.transaction(async executor => {
+        const checkouts = executor.getRepository(RemoteCheckout);
+        const entries = await checkouts.find({ where: scoped(scope) });
+        if (current) {
+          const prior = entries.find(row => row.origin === current.origin && row.branch === current.branch);
+          if (!prior) entries.push(await checkouts.create(db.entityManager.instantiate(RemoteCheckout, { scope, ...current })));
+          else if (prior.baseCommit !== current.baseCommit) await checkouts.update(prior, { baseCommit: current.baseCommit });
+        }
+        return entries.map(({ origin, branch, baseCommit }) => ({ origin, branch, baseCommit }));
+      });
+    }),
     clearCommitted: (scope: string, versions: ReadonlyMap<string, string>) => location.write(async () => {
       const adapter = await db.connect(DESKTOP_ADAPTER);
       return adapter.transaction(async executor => {

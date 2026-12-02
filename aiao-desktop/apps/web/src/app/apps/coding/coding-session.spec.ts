@@ -328,6 +328,34 @@ it('同一登记目标意外断开后，重新认证自动定位原会话并取�
   session.disconnect();
 });
 
+it('只确认当前仓库的回显，并把已接收的未推送提交登记为基线', async () => {
+  const { session } = await pairedSession();
+  const target = { id: 'overlay', address: 'https://test.invalid', system: 'Linux', name: 'Build', capabilities: ['coding', 'overlay'] as const };
+  await session.connectTarget({ entries: () => [target] }, target.id, 'code');
+  const socket = Socket.latest;
+  socket.frame({ kind: 'ready', repositoryInspection: true, overlaySync: true });
+  session.inspectRepository();
+  const identity = { origin: 'https://github.com/example/notebook', branch: 'main', baseCommit: 'a'.repeat(40) };
+  socket.frame({ kind: 'repository', identity });
+  const current = session.repository()!;
+  const changes = { cursor: 'pending', baseCommit: 'b'.repeat(40) };
+  session.confirmOverlay(current, changes);
+  expect(session.repository()).toEqual({ ...identity, baseCommit: changes.baseCommit });
+  expect(socket.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'overlay_ack', cursor: changes.cursor }));
+  const updated = session.repository()!;
+  session.confirmOverlay(updated, { ...changes, cursor: 'unchanged' });
+  expect(session.repository()).toBe(updated);
+  expect(socket.send).toHaveBeenLastCalledWith(JSON.stringify({ kind: 'overlay_ack', cursor: 'unchanged' }));
+
+  session.inspectRepository();
+  const another = { ...identity, baseCommit: 'c'.repeat(40) };
+  socket.frame({ kind: 'repository', identity: another });
+  session.confirmOverlay(current, { ...changes, cursor: 'late' });
+  expect(session.repository()).toEqual(another);
+  expect(socket.send).not.toHaveBeenCalledWith(JSON.stringify({ kind: 'overlay_ack', cursor: 'late' }));
+  session.disconnect();
+});
+
 it('只在已登记并授权回显的连接查询仓库身份，断开时清空结果', async () => {
   const { session, socket } = await pairedSession();
   session.inspectRepository();
@@ -340,7 +368,7 @@ it('只在已登记并授权回显的连接查询仓库身份，断开时清空�
   session.inspectRepository();
   expect(ws.send).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ kind: 'repository' }));
   const identity = { origin: 'https://github.com/example/notebook', branch: 'main', baseCommit: 'a'.repeat(40) };
-  ws.frame({ kind: 'repository', identity });
+  ws.frame({ kind: 'repository', identity: { ...identity, annotation: 'gateway-only' } });
   expect(session.repository()).toEqual(identity);
   session.inspectRepository();
   ws.frame({ kind: 'repository', identity: { ...identity, origin: 'https://user@github.com/a/b' } });

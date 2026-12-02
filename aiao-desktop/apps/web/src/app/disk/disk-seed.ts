@@ -1,4 +1,4 @@
-import { DESKTOP, DiskPath, HOME, TRASH } from './disk-path';
+import { DESKTOP, DiskPath, HOME, parentOf, toVmPath, TRASH } from './disk-path';
 import { DiskStore } from './disk-store';
 import { PdfDocument, textPdf } from './formats/pdf';
 import { StubFormat, stubFile } from './formats/stubs';
@@ -149,8 +149,17 @@ async function render(content: SeedContent, encodeImage: ImageEncoder): Promise<
   }
 }
 
-/** 把内置磁盘写进存储后端：先建空文件夹，再逐个写文件。 */
+/** 先建好所有父目录，再分批写入初始卷中的独立文件。 */
 export async function writeSeed(store: DiskStore, seed: DiskSeed, encodeImage: ImageEncoder): Promise<void> {
-  for (const folder of seed.folders) await store.mkdir(folder);
-  for (const file of seed.files) await store.write(file.path, await render(file.content, encodeImage));
+  const directories = new Map<string, DiskPath>();
+  for (const folder of [...seed.folders, ...seed.files.map(file => parentOf(file.path))]) {
+    directories.set(toVmPath(folder), folder);
+  }
+  await store.mkdirAll([...directories.values()]);
+  for (let start = 0; start < seed.files.length; start += 4) {
+    const files = seed.files.slice(start, start + 4);
+    const writes = await Promise.allSettled(files.map(async file => store.write(file.path, await render(file.content, encodeImage))));
+    const failure = writes.find(write => write.status === 'rejected');
+    if (failure) throw failure.reason;
+  }
 }

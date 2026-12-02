@@ -99,13 +99,49 @@ async function checkSidebarDrag(page, finder) {
   expect(await controls.boundingBox()).toEqual(initialControls);
 }
 
+async function checkZoomWithHiddenDock(page, finder) {
+  const dock = page.locator('#dock');
+  const viewportBottom = await page.evaluate(() => innerHeight);
+  const bottom = element => element.evaluate(node => node.getBoundingClientRect().bottom);
+  const toggleDockHiding = async name => {
+    await dock.click({ button: 'right', position: { x: 30, y: 4 } });
+    await page.getByRole('menuitem', { name, exact: true }).click();
+  };
+
+  await toggleDockHiding('Turn Hiding On');
+  await expect(dock).toHaveClass(/\bautohidden\b/);
+  await finder.getByRole('button', { name: 'Zoom', exact: true }).click({ modifiers: ['Alt'] });
+  await expect(finder).toHaveClass(/\bzoomed\b/);
+  await expect.poll(() => bottom(finder), { message: 'Dock 自动隐藏时，Finder 缩放应填到视口底边' }).toBe(viewportBottom);
+
+  const path = finder.locator('[data-path]');
+  const status = finder.locator('[data-status]');
+  const body = finder.locator('[data-body]');
+  await expect(path).toBeVisible();
+  expect(await bottom(path)).toBe(viewportBottom);
+  const view = page.locator('#menubar').getByRole('menuitem', { name: 'View', exact: true });
+  await view.click();
+  await page.getByRole('menuitem', { name: 'Hide Path Bar', exact: true }).click();
+  await expect(path).toBeHidden();
+  expect(await bottom(status)).toBe(viewportBottom);
+  expect(await bottom(body)).toBe(await status.evaluate(node => node.getBoundingClientRect().top));
+
+  await page.mouse.move(5, viewportBottom - 1);
+  await expect(dock).not.toHaveClass(/\bautohidden\b/);
+  await toggleDockHiding('Turn Hiding Off');
+  await expect.poll(() => bottom(finder)).toBeLessThan(await dock.evaluate(node => node.getBoundingClientRect().top));
+  expect(await bottom(status)).toBe(await bottom(finder));
+}
+
 export const finderSidebarResize = {
   name: 'finder-sidebar-resize',
-  description: 'Finder 侧栏拖拽调宽、越过最小宽度后隐藏、工具栏导航与恢复',
-  keys: ['finderSidebarResize.dragAndNavigation'],
+  description: 'Finder 侧栏拖拽调宽、工具栏导航与缩放后的窗口底边',
+  keys: ['finderSidebarResize.dragAndNavigation', 'finderSidebarResize.zoomFollowsDockHiding'],
   async run(session) {
     await session.openDesktop();
-    await checkSidebarDrag(session.page, session.helpers.win('finder'));
-    return { finderSidebarResize: { dragAndNavigation: true } };
+    const finder = session.helpers.win('finder');
+    await checkSidebarDrag(session.page, finder);
+    await checkZoomWithHiddenDock(session.page, finder);
+    return { finderSidebarResize: { dragAndNavigation: true, zoomFollowsDockHiding: true } };
   }
 };

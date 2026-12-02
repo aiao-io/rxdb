@@ -86,6 +86,32 @@ describe('buildSeed', () => {
 });
 
 describe('writeSeed', () => {
+  it('同一批初始文件独立写入，失败时等待在途写入结束再释放卷', async () => {
+    const store = new MemoryDiskStore();
+    const pending = Promise.withResolvers<void>();
+    const entered: string[] = [];
+    const write = vi.spyOn(store, 'write').mockImplementation(async path => {
+      const name = path.at(-1) ?? '';
+      entered.push(name);
+      if (name === 'a') throw new Error('disk full');
+      await pending.promise;
+    });
+    const files = ['a', 'b', 'c', 'd', 'e'].map(name => ({
+      path: ['root', name], content: { type: 'text' as const, text: name }
+    }));
+    let settled = false;
+    const result = writeSeed(store, { folders: [], files }, fakeImage).catch(error => { settled = true; return error; });
+    try {
+      await vi.waitFor(() => expect(entered).toContain('b'), { timeout: 600 });
+      expect(settled).toBe(false);
+      expect(entered).not.toContain('e');
+    } finally {
+      pending.resolve();
+      expect(await result).toEqual(new Error('disk full'));
+    }
+    expect(write).toHaveBeenCalledTimes(4);
+  });
+
   it('文本文件写入真实内容', async () => {
     const store = await seededStore();
     const note = decode(await store.read([...DESKTOP, 'prasenx.txt']));
