@@ -1,5 +1,5 @@
 import { bindPersistentLayer } from '@ui-sdk/core';
-import { CollaborationError, type Notice, type Records, type SchemaManifest } from '../model.js';
+import { CollaborationError, type Notice, type SchemaManifest } from '../model.js';
 import { noSpaceAccess } from '../space-features.js';
 import { branchBehind, branchContext } from './branch-context.js';
 import { pageHeader, type CollaborationView } from './chrome.js';
@@ -9,6 +9,7 @@ import { alert, button, closeModals, element, emptyState, modalActions } from '.
 import { FormDrafts } from './form-drafts.js';
 import { hintSlot } from './hints.js';
 import { historyView } from './history-view.js';
+import type { LocalRecords } from './import-anonymous.js';
 import {
   leaveInvitationInAddress,
   mountInvitationCard,
@@ -24,7 +25,7 @@ import { mountMainAction } from './main-action.js';
 import { membersView } from './members-view.js';
 import { mountMyChanges, myChangesPath } from './my-changes.js';
 import { notificationsView } from './notifications-view.js';
-import { prepareOfflineShell } from './offline-shell.js';
+import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
 import { authSession, type AuthSession } from './session.js';
@@ -66,10 +67,10 @@ export interface CollaborationOptions {
   /** 订阅应用的语言切换，收到通知后重新渲染；返回取消订阅函数，卸载界面时调用。 */
   subscribeLanguage?: (listener: () => void) => () => void;
   /**
-   * 读取本机数据里属于空间数据模式清单的全部记录，供「从本机数据导入…」使用；不传则不显示该入口。
-   * `schema` 是当前工作区的清单（决定读哪些实体与字段）。只读取，不修改匿名库。
+   * 读取本机数据里属于工作台数据模式清单的全部记录与工作台里没有的实体（ADMIN-US-239），供「从本机数据导入…」使用；不传则不显示该入口。
+   * `schema` 是当前工作台的清单（决定读哪些实体与字段）。只读取，不修改本机数据。
    */
-  importAnonymous?: (schema: SchemaManifest) => Promise<Records>;
+  importAnonymous?: (schema: SchemaManifest) => Promise<LocalRecords>;
   /** 实体与字段在只读面板（共享数据、提交、候选与导入预览）上的标签（中文原文，经词条表翻译）；不传则实体显示实体名、字段显示清单里声明的显示名。 */
   labels?: CollaborationLabels;
   /**
@@ -84,6 +85,11 @@ export interface CollaborationOptions {
   route: CollaborationRoute;
   /** 外壳的移动端判定（`workbenchShell.isMobile`）：「我的修改」页据它把左列表右详情改为上下切换（ADMIN-US-231）；不给时始终两栏。 */
   mobile?: MobileSignal;
+  /**
+   * 预取工作台路由的各懒加载路由（ADMIN-US-239）：依次 `import()`、不渲染。工作台库打开（首次载入完成）之后、交给离线外壳缓存之前调用，
+   * 联网时没打开过的页面离线也打得开。三端各自列出自己的懒加载路由；不给时只缓存已加载的资源。
+   */
+  prefetch?: () => Promise<unknown>;
 }
 
 /** 地址解析出的位置（ADMIN-US-237）。 */
@@ -183,6 +189,25 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   host.replaceChildren(frame);
   let busy = 0;
   let disposed = false;
+  /** 上一次交给离线外壳缓存失败了（ADMIN-US-239）：离线状态写明离线时可能打不开没访问过的页面。 */
+  let offlineFailed = false;
+  // 离线状态（ADMIN-US-239）：常驻、原地更新；这一版应用已预取完时写明工作台已可离线使用，缓存失败时写明后果
+  const offlineNote = element('p', '', 'text-xs empty:hidden');
+  offlineNote.dataset['testid'] = 'offline-status';
+  const offlineTexts: Readonly<Record<'ready' | 'failed' | 'preparing', string>> = {
+    ready: '工作台已可离线使用',
+    failed: '离线页面缓存失败：离线时可能打不开没访问过的页面，在线使用不受影响',
+    preparing: ''
+  };
+  const offlineStatus = () => {
+    const ready = host.dataset['offlineReady'] === 'true' ? 'ready' : 'preparing';
+    const state = offlineFailed ? 'failed' : ready;
+    offlineNote.dataset['state'] = state;
+    offlineNote.textContent = offlineTexts[state] && tx(offlineTexts[state]);
+    offlineNote.classList.toggle('text-warning', state === 'failed');
+    offlineNote.classList.toggle('text-base-content/70', state !== 'failed');
+    return offlineNote;
+  };
   /** 当前地址与它对应的分区（ADMIN-US-237：空间与分区来自地址）。 */
   let route = options.route.current();
   let view: CollaborationView = viewOf(route.section);
@@ -478,7 +503,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const database = controller.teamDatabase();
     if (!database || database === offlinePrepared) return;
     offlinePrepared = database;
-    refreshOfflineShell();
+    refreshOfflineShell(true);
   };
   /** 焦点在面板的输入控件里：用户正在打字，整块重绘会打断输入。 */
   const typing = () => {
@@ -645,6 +670,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       loadingPage.show(load);
       return { ...empty, top, main: [loadingPage.node] };
     }
+    if (here) top.push(offlineStatus());
     if (!here) return { ...empty, top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
     if (gated()) return { ...empty, top: [], main: [] };
     if (view === 'workspace') {
@@ -660,9 +686,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       const behind =
         branch &&
         branchBehind(branch, () => void perform(() => controller.switchBranch(null, branch.unpushed)), !lacks('push'));
-      // 位置确定之前（进入空间的独占段还在进行）不给导入入口：导入要落在确定的分支上，遮罩也会盖住刚打开的预览
-      const importing =
-        read && controller.task && allows('import-local') && controller.online ? [importEntry(openImport)] : [];
+      // 位置确定之前（进入空间的独占段还在进行）不给导入入口：导入要落在确定的分支上，遮罩也会盖住刚打开的预览。导入比对的是本机的
+      // 当前分支、清单读落盘的，离线照样可用（ADMIN-US-239）
+      const importing = read && controller.task && allows('import-local') ? [importEntry(openImport)] : [];
       const main = [
         ...landed(),
         ...(context ? [context] : []),
@@ -725,9 +751,29 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         top,
         main: [protectionView(controller, perform, { navigate: path => options.route.navigate(path) })]
       };
+    // 依赖云端的页面（变更请求、历史与审计、通知）离线且没有已加载的内容：统一的「需要联网」说明，不发请求（ADMIN-US-239）
+    if (view === 'prs' || view === 'history' || view === 'notifications')
+      return { aside: [], top, main: [onlineRequired()] };
     const drafts = controller.offlineDrafts.filter(entry => sameSpace(entry.context, remembered));
-    if (drafts.length) return { aside: [], top, main: [offlineTasks(drafts, pickerActions)] };
+    // 离线冷启动也能从本机数据导入（ADMIN-US-239 AC#5）：比对本机的当前分支，清单读落盘的
+    const importing =
+      view === 'workspace' && options.importAnonymous && controller.task && allows('import-local') ?
+        [importEntry(openImport)]
+      : [];
+    const importable = importing.length > 0;
+    if (drafts.length) return { aside: [], top, main: [offlineTasks(drafts, pickerActions), ...importing], importable };
+    if (importable) return { aside: [], top, main: importing, importable };
     return { aside: [], top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
+  }
+  /** 依赖云端的页面在离线时的说明（`space-online-required`，ADMIN-US-239）：三个页面同一份，恢复联网后照常进入。 */
+  function onlineRequired(): HTMLElement {
+    const node = emptyState(
+      'cloud-off',
+      '需要联网',
+      '这个页面的内容从云端读取，离线时不发请求；恢复联网后即可查看。实体页离线照常可用。'
+    );
+    node.dataset['testid'] = 'space-online-required';
+    return node;
   }
   /** 会话失效或已退出（应用的路由随后会带到登录页）：说明并提供「去登录」。 */
   function signedOut(): HTMLElement {
@@ -1004,15 +1050,25 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       target instanceof HTMLTextAreaElement || ['text', 'search', 'password', 'tel', 'url'].includes(target.type);
     if (selection !== null && selectable) target.setSelectionRange(selection, selection);
   }
-  /** 重新把已加载的资源交给离线外壳缓存；进行中标记为未就绪，完成后标回就绪。 */
-  function refreshOfflineShell() {
-    host.dataset['offlineReady'] = 'false';
-    void prepareOfflineShell()
-      .then(() => {
-        if (!disposed) host.dataset['offlineReady'] = 'true';
-      })
-      .catch(error => {
-        if (!disposed) void controller.failure(error);
+  /**
+   * 把已加载的资源交给离线外壳缓存（ADMIN-US-239）。`full`（工作台库打开之后）时先预取工作台的懒加载路由，缓存完成后记下这一版应用
+   * 已可离线使用。宿主的 `data-offline-ready` 按就绪标记：这一版已预取过即为 true，换了版本在预取完成之前为 false。缓存失败时
+   * 离线状态写明离线时可能打不开没访问过的页面，不影响在线使用。
+   */
+  function refreshOfflineShell(full: boolean) {
+    const version = appVersion();
+    host.dataset['offlineReady'] = String(offlineReadyFor(version));
+    void (async () => {
+      if (full) await options.prefetch?.();
+      const cached = await prepareOfflineShell(version);
+      if (full && cached) markOfflineReady(version);
+    })()
+      .then(() => (offlineFailed = false))
+      .catch(() => (offlineFailed = true))
+      .finally(() => {
+        if (disposed) return;
+        host.dataset['offlineReady'] = String(offlineReadyFor(version));
+        render();
       });
   }
   landOnInvitation();
@@ -1028,7 +1084,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     focusOpenForm();
     return false;
   });
-  refreshOfflineShell();
+  refreshOfflineShell(false);
   return () => {
     disposed = true;
     offerLocalImport(null);

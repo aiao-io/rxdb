@@ -1,4 +1,5 @@
-import { demand, receiptRetentionMs, type Command, type Commit, type Stage } from '../model.js';
+import { demand, receiptRetentionMs, type Command, type Commit, type SchemaManifest, type Stage } from '../model.js';
+import { parseSchemaManifest } from '../schema.js';
 import type { CarryProblem } from './carry.js';
 import type { PendingRequest } from './pending-requests.js';
 
@@ -206,6 +207,32 @@ export class TaskLedger {
     this.storage.setItem(mainHeadKey(scope), head);
   }
   /**
+   * 落盘的数据模式清单（ADMIN-US-239）：随本机副本按版本存，版本不可变；离线时导入预览与「我的修改」的字段标签读它。没存过或读不懂时
+   * 为 null。
+   */
+  schemaManifest(scope: SpaceScope, version: number): SchemaManifest | null {
+    const raw = this.storage.getItem(schemaKey(scope, version));
+    if (raw === null) return null;
+    try {
+      return parseSchemaManifest(JSON.parse(raw));
+    } catch {
+      return null;
+    }
+  }
+  /** 把一个版本的数据模式清单存进本机。 */
+  setSchemaManifest(scope: SpaceScope, version: number, manifest: SchemaManifest): void {
+    this.storage.setItem(schemaKey(scope, version), JSON.stringify(manifest));
+  }
+  /** 上次在线读到的当前数据模式版本（离线时据它找落盘的清单）；没记过或读不懂时为 null。 */
+  schemaVersion(scope: SpaceScope): number | null {
+    const value = Number(this.storage.getItem(schemaVersionKey(scope)));
+    return Number.isInteger(value) && value > 0 ? value : null;
+  }
+  /** 记下当前数据模式版本。 */
+  setSchemaVersion(scope: SpaceScope, version: number): void {
+    this.storage.setItem(schemaVersionKey(scope), String(version));
+  }
+  /**
    * 拉取进行中的标记（ADMIN-US-250 AC#4、AC#6）：拉取切到主干镜像之前记下发起时所在的平台分支，回到原位置之后清除。拉取在落地途中
    * 被打断（标签页被关、下载停住超时）时库停在主干镜像上，下次进入据它回到拉取前的那条分支，而不是「主干」位置。
    * @returns 拉取前所在的平台分支；没有进行中的拉取时为 null
@@ -304,15 +331,20 @@ export class TaskLedger {
     this.storage.setItem(openedKey(scope), String(at));
   }
   /**
-   * 按工作台删除本机记录（ADMIN-US-234 移除工作台副本）：这个 用户 × 工作台 的分支条目与全部工作台级键（首次载入标记、主干头、
+   * 按工作台删除本机记录（ADMIN-US-234 移除工作台副本）：这个 用户 × 工作台 的分支条目、落盘的数据模式清单与全部工作台级键（首次载入标记、主干头、
    * 拉取进行中标记、主干保护、待确认请求、上次打开时间），以及这个身份指向它的进入记录。别的账号、别的工作台不动。
    */
   removeWorkbench(scope: SpaceScope): void {
     const tag = JSON.stringify([scope.userId, scope.teamId, scope.appId]);
-    const prefixes = [`${entryPrefix}${tag.slice(0, -1)},`, pendingPrefix(scope)];
+    const prefixes = [
+      `${entryPrefix}${tag.slice(0, -1)},`,
+      pendingPrefix(scope),
+      `${schemaPrefix}${tag.slice(0, -1)},`
+    ];
     const exact = new Set([
       spaceKey(scope),
       mainHeadKey(scope),
+      schemaVersionKey(scope),
       pullOriginKey(scope),
       protectionKey(scope),
       openedKey(scope)
@@ -422,6 +454,14 @@ const pullOriginKey = (scope: SpaceScope) =>
 /** 工作台级上次打开时间的存储键（ADMIN-US-234）。 */
 const openedKey = (scope: SpaceScope) =>
   `admin-collaboration-opened-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
+/** 落盘的数据模式清单的键前缀（格式版本）。 */
+const schemaPrefix = 'admin-collaboration-schema-v1:';
+/** 一个版本的数据模式清单的存储键。 */
+const schemaKey = (scope: SpaceScope, version: number) =>
+  `${schemaPrefix}${JSON.stringify([scope.userId, scope.teamId, scope.appId, version])}`;
+/** 当前数据模式版本的存储键。 */
+const schemaVersionKey = (scope: SpaceScope) =>
+  `admin-collaboration-schema-version-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 /** 空间级首次载入标记的存储键。 */
 const spaceKey = (scope: SpaceScope) =>
   `admin-collaboration-space-loaded-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;

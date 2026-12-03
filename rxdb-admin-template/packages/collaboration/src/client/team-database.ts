@@ -319,6 +319,11 @@ export interface TeamDatabase {
    */
   readRecords(entity: string, ids: readonly string[], fields: readonly string[]): Promise<Records>;
   /**
+   * 当前分支上一个实体的全部记录（ADMIN-US-239 从本机数据导入的比对对象）：只取给定的记录字段，取值形态同
+   * {@link TeamDatabase.readRecords}。
+   */
+  readAllRecords(entity: string, fields: readonly string[]): Promise<Records>;
+  /**
    * 按变更写入当前分支（ADMIN-US-229 技术笔记「重放用的写入口」，ADMIN-US-273 首个交付）：新增、按字段修改与删除在同一个事务里
    * 写完，经 RxDB 写入因此进入工作树。`order` 给出实体的写入顺序（被引用的实体在前，删除按相反的顺序）。有变更的实体不在
    * `order` 里时按请求不合法拒绝（`invalid`），要改或要删的记录不在当前分支上时按记录不存在拒绝（`missing`），都是一条都不写。
@@ -505,13 +510,15 @@ function rxdbTeamDatabase(
       if (instances.length) await rxdb.entityManager.saveMany(instances);
     },
     async readRecords(entity, ids, fields) {
-      const found = await findByIds(rxdb, entityType(rxdb, entity), ids);
-      return Object.fromEntries(
-        found.map(values => [
-          String(values['id']),
-          { entity, fields: Object.fromEntries(fields.map(field => [field, recordValue(values[field])])) }
-        ])
+      return asRecords(entity, await findByIds(rxdb, entityType(rxdb, entity), ids), fields);
+    },
+    async readAllRecords(entity, fields) {
+      const rows = await firstValueFrom(
+        rxdb.entityManager
+          .getRepository(entityType(rxdb, entity))
+          .findAll({ where: { combinator: 'and', rules: [] } } as never)
       );
+      return asRecords(entity, rows as unknown as Record<string, unknown>[], fields);
     },
     async writeChanges(changes, order) {
       demand(
@@ -590,6 +597,16 @@ async function findByIds(rxdb: RxDB, type: EntityType, ids: readonly string[]): 
     found.push(...rows.map(row => row as unknown as Record<string, unknown>));
   }
   return found;
+}
+
+/** 实体读出的行换成记录：按标识取，只取给定的记录字段。 */
+function asRecords(entity: string, rows: readonly Record<string, unknown>[], fields: readonly string[]): Records {
+  return Object.fromEntries(
+    rows.map(values => [
+      String(values['id']),
+      { entity, fields: Object.fromEntries(fields.map(field => [field, recordValue(values[field])])) }
+    ])
+  );
 }
 
 /** 实体读出的取值换成记录取值：`Date` 写成 ISO 时刻文本，没有取值记为 null，其余只接受 JSON 原生的标量。 */

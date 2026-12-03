@@ -10,14 +10,17 @@ export const testPointsKey = '__adminCollaborationTestPoints';
  * - `carry-written`：把已推送分支上的修改带到新分支（ADMIN-US-273）时，新分支已写入、原分支尚未放弃这些修改。
  * - `pull-landing`：拉取已切到主干镜像、尚未导入任何版本（ADMIN-US-250 AC#3、AC#4：延长落地或在落地途中关页面）。
  * - `first-load-page`：首次载入读到一页版本之后、导入之前（ADMIN-US-239：停住以观察进度，或抛出存储空间不足以注入本机写入失败）。
+ * - `import-batch`：从本机数据导入写完一批之后、写下一批之前（ADMIN-US-239 AC#6：停住以观察进度与另一个标签页的遮罩，或抛错以注入
+ *   中途的写入失败）。
  */
-export type TestPoint = 'carry-written' | 'pull-landing' | 'first-load-page';
+export type TestPoint = 'carry-written' | 'pull-landing' | 'first-load-page' | 'import-batch';
 
 /**
- * 内核里可由用例调小的时限：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个毫秒数。
+ * 内核里可由用例调小的时限与上限：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个正数。
  * - `pull-stall-ms`：拉取时一页版本下载多久没有进展就按中途失败结束（ADMIN-US-250 AC#13）。
+ * - `import-batch-size`：从本机数据导入每批写入的记录数（ADMIN-US-239 AC#6：几条记录就能分成几批）。不是时限，同样只许调小。
  */
-export type TestLimit = 'pull-stall-ms';
+export type TestLimit = 'pull-stall-ms' | 'import-batch-size';
 
 /**
  * 走到一个测试注入点：页面上挂了同名的函数时调用它并等它结束，没有挂就立即结束。

@@ -41,7 +41,8 @@ import { carryBlocker, type CarryProblem } from './carry.js';
 import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
 import { ContentCache } from './content-cache.js';
 import { readableError } from './error-text.js';
-import { assertImportFits, importOrder } from './import-anonymous.js';
+import { importOrder, type LocalRecords } from './import-anonymous.js';
+import { importBatches, importChanges, planImport, type ImportChoices, type LocalImport } from './import-plan.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
 import type { MergedBranch } from './merged-branch.js';
 import {
@@ -63,6 +64,7 @@ import {
   type MergedMove,
   type PendingUpload,
   type SpaceLoadProgress,
+  type SpaceScope,
   type TaskEntry
 } from './task-ledger.js';
 import type { LocalWrite, TeamDatabase, TreeStatus } from './team-database.js';
@@ -262,9 +264,20 @@ export class CollaborationController extends EventTarget {
     () => this.changed(),
     error => this.contentFailed(error)
   );
-  /** 数据模式清单按版本只追加、不可修改，按版本缓存；只在切换团队或锁定时丢弃（版本号只在一个工作区内有意义）。 */
+  /**
+   * 数据模式清单按版本只追加、不可修改，按版本缓存；只在切换团队或锁定时丢弃（版本号只在一个工作区内有意义）。读过的版本随本机副本
+   * 落盘（ADMIN-US-239）：先读本机，没有才读云端，读到即存进本机，离线时导入预览与「我的修改」的字段标签照样有清单。
+   */
   private readonly schemas = new ContentCache<SchemaManifest>(
-    async version => this.reader.schema(this.activeWorkspace(), Number(version)),
+    async key => {
+      const version = Number(key);
+      const scope = this.schemaScope();
+      const stored = this.tasks.ledger.schemaManifest(scope, version);
+      if (stored) return stored;
+      const fetched = await this.reader.schema(this.activeWorkspace(), version);
+      this.tasks.ledger.setSchemaManifest(scope, version, fetched);
+      return fetched;
+    },
     () => this.changed(),
     error => this.contentFailed(error)
   );
@@ -1200,17 +1213,45 @@ export class CollaborationController extends EventTarget {
     this.changed();
   }
   /**
-   * 把预览确认过的匿名记录复制到新任务（ADMIN-US-204 AC#2）：新建任务，按引用顺序把记录作为普通编辑写进它的分支，
-   * 经捕获进入工作树；不提交、不上传，也不改共享数据。记录数超过单个提交的上限（`importLimit`）时在新建任务之前拒绝（`limit`），
-   * 不经预览直接调用也一样。
+   * 从本机数据导入的预览（ADMIN-US-239）：读本机数据里属于清单的记录与被跳过的实体，读当前分支上的全部记录比对。只读，不进独占段；
+   * 离线可用（清单读落盘的，比对对象是本机的当前分支）。
+   * @param read - 读本机数据（应用提供；只读，不改本机数据）
    */
-  async importRecords(name: string, records: Records, schema: SchemaManifest): Promise<void> {
-    assertImportFits(Object.keys(records).length);
-    await this.createTask(name);
+  async localImportPreview(read: (schema: SchemaManifest) => Promise<LocalRecords>): Promise<LocalImport> {
+    this.assertSaved();
     demand(this.task, 'missing', '先打开分支');
-    await this.current(this.tasks.write(this.task.context, records, importOrder(schema)));
+    const context = this.task.context;
+    const schema = await this.loadSchema();
+    const local = await read(schema);
+    const current = await this.current(this.tasks.currentRecords(context, schema));
+    return { schema, local, current, plan: planImport(local, current, schema) };
+  }
+  /**
+   * 按预览把本机数据写进当前分支（ADMIN-US-239，替代 ADMIN-US-204 AC#2 的「新建分支」）：每条同标识记录都要选了覆盖或跳过，否则
+   * 一条都不写（`invalid`）；按批写入、逐批报告进度，整个导入在独占段里；不新建分支、不存版本、不上传。「主干」位置上写入之后按保存即
+   * 得名得到一条仅在此设备的分支（ADMIN-US-249）。
+   * @param preview - 预览
+   * @param choices - 同标识记录的处置
+   * @param onBatch - 每写完一批：第几批与累计写入的条数
+   */
+  async importLocal(
+    preview: LocalImport,
+    choices: ImportChoices,
+    onBatch?: (batch: number, imported: number) => void
+  ): Promise<void> {
+    this.assertSaved();
+    demand(this.task, 'missing', '先打开分支');
+    demand(
+      preview.plan.duplicates.every(id => choices[id]),
+      'invalid',
+      '先为每条同标识记录选择覆盖或跳过'
+    );
+    const changes = importChanges(preview.plan, preview.local.records, preview.current, choices);
+    await this.current(
+      this.tasks.importLocal(this.task.context, importBatches(changes), importOrder(preview.schema), onBatch)
+    );
     await this.refreshTask();
-    this.notify('已复制到分支，尚未推送', 'success');
+    this.notify('已导入到当前分支，尚未推送', 'success');
     this.changed();
   }
   /** 退出账号：先锁定本机草稿，再经全局会话通知其他页面并清除本机会话。 */
@@ -1495,13 +1536,14 @@ export class CollaborationController extends EventTarget {
    * 还没有摘要（离线打开任务）时为 undefined——离线只编辑团队库，只读的共享数据、PR 与历史面板不显示。
    */
   schema(): SchemaManifest | undefined {
-    if (!this.snapshot) return undefined;
-    return this.schemas.peek(String(this.snapshot.schemaVersion));
+    const version = this.currentSchemaVersion();
+    return version === null ? undefined : this.schemas.peek(String(version));
   }
-  /** 等待当前工作区的数据模式清单加载完成（摘要里的当前版本）。 */
+  /** 等待当前工作区的数据模式清单加载完成（摘要里的当前版本；离线时是上次在线读到的版本，读落盘的清单）。 */
   loadSchema(): Promise<SchemaManifest> {
-    demand(this.snapshot, 'missing', '先进入工作台');
-    return this.schemas.load(String(this.snapshot.schemaVersion));
+    const version = this.currentSchemaVersion();
+    demand(version !== null, 'missing', '先进入工作台');
+    return this.schemas.load(String(version));
   }
   /**
    * 读取讨论线程的处理历史（同步，时间正序）；工作区修订号变化后重新读取。还没有团队页（离线打开任务）时为 undefined，
@@ -1658,11 +1700,16 @@ export class CollaborationController extends EventTarget {
     this.forgetRejoined(data);
     this.snapshot = { ...data, presence: this.visibleSessions(data) };
     // 主干保护进此设备的缓存（ADMIN-US-243）：离线时「主干保护」页只读显示上次读到的配置与读取时间
-    if (this.user)
-      this.tasks.ledger.rememberProtection(
-        { userId: this.user.id, teamId: data.teamId, appId: data.appId },
-        { version: data.policy.version, stages: data.policy.stages, readAt: Date.now() }
-      );
+    if (this.user) {
+      const scope = { userId: this.user.id, teamId: data.teamId, appId: data.appId };
+      this.tasks.ledger.rememberProtection(scope, {
+        version: data.policy.version,
+        stages: data.policy.stages,
+        readAt: Date.now()
+      });
+      // 当前数据模式版本（ADMIN-US-239）：离线时据它取落盘的清单
+      this.tasks.ledger.setSchemaVersion(scope, data.schemaVersion);
+    }
   }
   /** 修订号晚于撤权的团队页里又是有读权限的成员：已重新加入，不再从在线列表里扣掉。 */
   private forgetRejoined(data: Pick<WorkspaceSummary, 'members' | 'revision'>): void {
@@ -1990,6 +2037,18 @@ export class CollaborationController extends EventTarget {
       )
     };
     return next;
+  }
+  /**
+   * 当前数据模式版本：有摘要时取摘要里的；离线进入（还没有摘要）时取上次在线读到的（ADMIN-US-239），此设备没读到过时为 null。
+   */
+  private currentSchemaVersion(): number | null {
+    if (this.snapshot) return this.snapshot.schemaVersion;
+    return this.workspace ? this.tasks.ledger.schemaVersion(this.schemaScope()) : null;
+  }
+  /** 落盘清单所属的 用户 × 工作台。 */
+  private schemaScope(): SpaceScope {
+    demand(this.user, 'locked', '请联网验证身份后再打开工作台里的修改');
+    return { userId: this.user.id, ...pick(this.activeWorkspace()) };
   }
   private activeWorkspace(): WorkspaceEntry {
     demand(this.workspace, 'missing', '先进入工作台');

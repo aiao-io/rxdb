@@ -186,7 +186,7 @@ export async function runV5Browser(): Promise<{ name: string; outcome: string; m
       const created = await space.tree.createBranchFromCommit('replay', target.commitId);
       if (!created.ok) throw new Error(`branch rejected: ${created.reason}`);
       await space.switchBranch('replay');
-      const stored = () => readAnonymousRecords(space.rxdb, space.rxdb.config.entities, schema);
+      const stored = async () => (await readAnonymousRecords(space.rxdb, space.rxdb.config.entities, schema)).records;
       const before = await stored();
       const merged = mergeRecords(scenario.base, scenario.source, before, scenario.resolutions, system);
       const checks = checkRecords(schema, merged.records);

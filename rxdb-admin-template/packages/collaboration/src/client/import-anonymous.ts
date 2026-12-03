@@ -5,30 +5,42 @@ import { maxChanges } from '../records.js';
 import { assertRecordsFit, schemaModel, type RecordField } from '../schema.js';
 import { tx } from './translate.js';
 
+/** 本机数据里读出的、可以导入工作台的记录（ADMIN-US-239）。 */
+export interface LocalRecords {
+  /** 属于工作台数据模式清单的实体的记录（原记录标识） */
+  readonly records: Records;
+  /** 本机数据里有记录、工作台里没有因而不导入的实体与条数，按实体名排序 */
+  readonly skipped: readonly { readonly entity: string; readonly count: number }[];
+}
+
 /**
  * 仅在用户明确预览导入时连接匿名库，读取属于工作区数据模式清单的实体，保留原记录标识与关系，不写入原库。
- * 每条记录只取清单里的记录字段（普通属性与单值关联的外键），清单之外的实体与字段不读；日期写成 ISO 时刻文本。
- * 读取之前先只数行数：清单里的实体合计超过 {@link importLimit} 时抛出 `limit`，不把整张表读进内存再拒绝。
- * @param entities 匿名库注册的实体类；不在清单里的跳过。
+ * 每条记录只取清单里的记录字段（普通属性与单值关联的外键），清单之外的字段不读；日期写成 ISO 时刻文本。清单之外的实体只数条数、
+ * 不读记录，列为被跳过的实体。超过单个版本上限（{@link importLimit}）的不拒绝：导入按批写进工作树，推送时超出的部分分批上传。
+ * @param entities 匿名库注册的实体类；不在清单里的只数条数。
  * @param schema 当前工作区的数据模式清单。
  */
 export async function readAnonymousRecords(
   database: RxDB,
   entities: readonly EntityType[],
   schema: SchemaManifest
-): Promise<Records> {
+): Promise<LocalRecords> {
   const model = schemaModel(schema);
-  const sources = entities.flatMap(entity => {
+  const everything = { where: { combinator: 'and' as const, rules: [] } };
+  const sources: { found: NonNullable<ReturnType<typeof model.entity>>; repository: Repository }[] = [];
+  const skipped: { entity: string; count: number }[] = [];
+  for (const entity of entities) {
+    const repository = database.entityManager.getRepository(entity);
     const found = model.entity(getEntityMetadata(entity).name);
-    return found ? [{ found, repository: database.entityManager.getRepository(entity) }] : [];
-  });
-  let count = 0;
-  for (const { repository } of sources)
-    count += await firstValueFrom(repository.count({ where: { combinator: 'and', rules: [] } }));
-  assertImportFits(count);
+    if (found) sources.push({ found, repository });
+    else {
+      const count = await firstValueFrom(repository.count(everything));
+      if (count) skipped.push({ entity: getEntityMetadata(entity).name, count });
+    }
+  }
   const records: Records = {};
   for (const { found, repository } of sources) {
-    const rows = await firstValueFrom(repository.findAll({ where: { combinator: 'and', rules: [] } }));
+    const rows = await firstValueFrom(repository.findAll(everything));
     for (const row of rows) {
       const values = row as unknown as Record<string, unknown>;
       const data = Object.fromEntries(
@@ -42,8 +54,11 @@ export async function readAnonymousRecords(
     }
   }
   assertRecordsFit(schema, records);
-  return records;
+  return { records, skipped: skipped.sort((a, b) => a.entity.localeCompare(b.entity)) };
 }
+
+/** 匿名库的一个仓储里用到的部分。 */
+type Repository = ReturnType<RxDB['entityManager']['getRepository']>;
 
 /**
  * 运行时取值换成记录取值：`Date` 写成 `toISOString()` 的 ISO 时刻文本，其余只接受 JSON 原生类型。
@@ -65,23 +80,10 @@ function serializeValue(field: RecordField, value: unknown): Value {
 }
 
 /**
- * 一次导入最多的记录数：每条记录在团队库里是一个插入单元，同步时整棵工作树形成一个提交，而服务端拒绝超过
- * 单个提交变更上限的提交——超过的在预览时就拒绝确认，不留下一份同步不上去的工作树。
+ * 单个版本的记录数上限（单个提交的变更上限，C02 修订第 ④ 项）：导入不存版本，超过的照常按批写进工作树，预览写明推送时超出的部分
+ * 会分批上传（ADMIN-US-229）。
  */
 export const importLimit = maxChanges;
-
-/**
- * 一次导入的记录数不超过 {@link importLimit}，否则抛出 `limit`：读取匿名库之前与写进任务之前各查一次，
- * 绕过预览直接导入同样拒绝，不留下一份同步不上去的工作树。
- * @param count 要导入的记录数。
- */
-export function assertImportFits(count: number): void {
-  demand(
-    count <= importLimit,
-    'limit',
-    tx('本次 {v0} 条，超过单个版本的上限 {v1} 条：请先在本机数据里分批整理后再导入', { v0: count, v1: importLimit })
-  );
-}
 
 /**
  * 匿名记录写进团队库的实体顺序：被单值关联引用的实体排在引用方前面（外键指向的记录先写），同一层按清单顺序。

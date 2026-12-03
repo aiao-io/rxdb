@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { prepareOfflineShell } from './offline-shell.js';
+import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } from './offline-shell.js';
 
 type WorkerState = 'installing' | 'installed' | 'activating' | 'activated' | 'redundant';
 type Reply = 'ok' | 'fail' | 'silent';
@@ -52,19 +52,19 @@ describe('离线页面外壳的准备', () => {
     const retired = { scope: 'https://app.example/collaboration', unregister: vi.fn().mockResolvedValue(true) };
     const other = { scope: 'https://app.example/', unregister: vi.fn().mockResolvedValue(true) };
     const register = stubBrowser({ active: worker }, true, [retired, other]);
-    await prepareOfflineShell();
+    await expect(prepareOfflineShell('build-1')).resolves.toBe(true);
     expect(retired.unregister).toHaveBeenCalledTimes(1);
     expect(other.unregister).not.toHaveBeenCalled();
     expect(register).toHaveBeenCalledWith('/collaboration-sw.js', { scope: '/' });
     expect(worker.postMessage).toHaveBeenCalledWith(
-      { type: 'cache-shell', urls: ['https://app.example/assets/app.js'] },
+      { type: 'cache-shell', urls: ['https://app.example/assets/app.js'], version: 'build-1' },
       [expect.anything()]
     );
   });
 
   it('不依赖 navigator.serviceWorker.ready，否则经 SPA 路由进入协作页时会一直等待', async () => {
     stubBrowser({ active: fakeWorker().worker });
-    await expect(prepareOfflineShell()).resolves.toBeUndefined();
+    await expect(prepareOfflineShell()).resolves.toBe(true);
   }, 1000);
 
   it('等安装中的 Service Worker 激活后才发送缓存请求', async () => {
@@ -77,7 +77,7 @@ describe('离线页面外壳的准备', () => {
     await flush();
     expect(worker.postMessage).not.toHaveBeenCalled();
     become('activated');
-    await expect(prepared).resolves.toBeUndefined();
+    await expect(prepared).resolves.toBe(true);
     expect(worker.postMessage).toHaveBeenCalledTimes(1);
   }, 1000);
 
@@ -87,7 +87,7 @@ describe('离线页面外壳的准备', () => {
     const activated = prepareOfflineShell();
     await flush();
     waiting.become('activated');
-    await expect(activated).resolves.toBeUndefined();
+    await expect(activated).resolves.toBe(true);
     const broken = fakeWorker('installing');
     stubBrowser({ installing: broken.worker });
     const failed = prepareOfflineShell();
@@ -115,11 +115,40 @@ describe('离线页面外壳的准备', () => {
     await expect(outcome).resolves.toBe('离线页面缓存超时');
   });
 
-  it('离线或浏览器不支持 Service Worker 时不注册也不报错', async () => {
+  it('离线或浏览器不支持 Service Worker 时不注册也不报错，交回没有缓存（false）', async () => {
     const register = stubBrowser({}, false);
-    await expect(prepareOfflineShell()).resolves.toBeUndefined();
+    await expect(prepareOfflineShell()).resolves.toBe(false);
     vi.stubGlobal('navigator', { onLine: true });
-    await expect(prepareOfflineShell()).resolves.toBeUndefined();
+    await expect(prepareOfflineShell()).resolves.toBe(false);
     expect(register).not.toHaveBeenCalled();
+  });
+});
+
+describe('按应用版本记的离线就绪标记（ADMIN-US-239 AC#12）', () => {
+  /** 只有 querySelectorAll 的假文档：页面上的模块入口脚本。 */
+  const page = (...sources: string[]) => ({
+    querySelectorAll: () => sources.map(src => ({ src })) as unknown as NodeListOf<HTMLScriptElement>
+  });
+
+  it('应用版本取自模块入口脚本的地址（发布新版本时带哈希的文件名随之变）：同一组入口得到同一个版本，换了入口就不同；只由字母、数字与连字符组成', () => {
+    const first = appVersion(page('https://app.example/main-AAAA.js', 'https://app.example/polyfills-BBBB.js'));
+    expect(first).toMatch(/^[\w-]{1,64}$/);
+    expect(appVersion(page('https://app.example/polyfills-BBBB.js', 'https://app.example/main-AAAA.js'))).toBe(first);
+    expect(appVersion(page('https://app.example/main-CCCC.js', 'https://app.example/polyfills-BBBB.js'))).not.toBe(
+      first
+    );
+    expect(appVersion(page())).toMatch(/^[\w-]{1,64}$/);
+  });
+
+  it('就绪标记记下预取时的应用版本：版本相同才算已可离线使用，换了版本即不算', () => {
+    const values = new Map<string, string>();
+    const storage = {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => void values.set(key, value)
+    };
+    expect(offlineReadyFor('v1', storage)).toBe(false);
+    markOfflineReady('v1', storage);
+    expect(offlineReadyFor('v1', storage)).toBe(true);
+    expect(offlineReadyFor('v2', storage)).toBe(false);
   });
 });

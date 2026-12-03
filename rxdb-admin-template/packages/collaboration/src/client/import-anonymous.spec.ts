@@ -51,9 +51,13 @@ describe('explicit anonymous import boundary', () => {
     const original = { id: 'category', name: 'Local', localOnly: 'keep' };
     const { database: source, getRepository } = database(new Map([[AssetCategory, [original]]]));
     const result = await readAnonymousRecords(source, [AssetCategory, Unrelated] as EntityType[], assetSchema);
-    expect(result).toEqual({ category: { entity: 'AssetCategory', fields: { name: 'Local' } } });
+    // 清单之外的实体没有记录：不列为被跳过
+    expect(result).toEqual({
+      records: { category: { entity: 'AssetCategory', fields: { name: 'Local' } } },
+      skipped: []
+    });
     expect(original).toEqual({ id: 'category', name: 'Local', localOnly: 'keep' });
-    expect(getRepository).toHaveBeenCalledTimes(1);
+    expect(getRepository).toHaveBeenCalledTimes(2);
   });
   it('rejects cross-entity identifier collisions instead of silently replacing a source record', async () => {
     const { database: source } = database(
@@ -73,7 +77,8 @@ describe('explicit anonymous import boundary', () => {
       new Map([[Asset, [{ id: 'asset', name: 'Asset', purchaseDate: new Date('2026-11-16T12:34:56.000Z') }]]])
     );
     await expect(readAnonymousRecords(source, [Asset] as EntityType[], assetSchema)).resolves.toEqual({
-      asset: { entity: 'Asset', fields: { name: 'Asset', purchaseDate: '2026-11-16T12:34:56.000Z' } }
+      records: { asset: { entity: 'Asset', fields: { name: 'Asset', purchaseDate: '2026-11-16T12:34:56.000Z' } } },
+      skipped: []
     });
   });
   it('reports an invalid runtime Date by field through the translation catalog', async () => {
@@ -101,34 +106,19 @@ describe('explicit anonymous import boundary', () => {
       });
     }
   });
-  it('counts the rows first and refuses an import over the single-commit limit before reading any record', async () => {
+  it('超过单个版本上限的不再拒绝（ADMIN-US-239）：照常读出，交给导入分批写入；工作台里没有的实体只数条数、不读记录，列为被跳过', async () => {
+    const many = Array.from({ length: 3 }, (_, index) => ({ id: `c${index}`, name: `分类 ${index}` }));
     const { database: source, findAll } = database(
-      new Map(),
+      new Map<unknown, Record<string, unknown>[]>([[AssetCategory, many]]),
       new Map<unknown, number>([
-        [AssetCategory, importLimit],
-        [Asset, 1],
-        [Unrelated, importLimit]
+        [AssetCategory, importLimit + 1],
+        [Unrelated, 7]
       ])
     );
-    await expect(
-      readAnonymousRecords(source, [AssetCategory, Asset, Unrelated] as EntityType[], assetSchema)
-    ).rejects.toMatchObject({
-      code: 'limit',
-      message: `本次 ${importLimit + 1} 条，超过单个版本的上限 ${importLimit} 条：请先在本机数据里分批整理后再导入`
-    });
-    expect(findAll).not.toHaveBeenCalled();
-    // 清单之外的实体不计数：只差一条到上限时照常读取
-    const { database: fits, findAll: read } = database(
-      new Map(),
-      new Map<unknown, number>([
-        [AssetCategory, importLimit],
-        [Unrelated, importLimit]
-      ])
-    );
-    await expect(readAnonymousRecords(fits, [AssetCategory, Unrelated] as EntityType[], assetSchema)).resolves.toEqual(
-      {}
-    );
-    expect(read).toHaveBeenCalledTimes(1);
+    const result = await readAnonymousRecords(source, [AssetCategory, Unrelated] as EntityType[], assetSchema);
+    expect(Object.keys(result.records)).toEqual(['c0', 'c1', 'c2']);
+    expect(result.skipped).toEqual([{ entity: 'Unrelated', count: 7 }]);
+    expect(findAll).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -148,7 +138,7 @@ describe('导入团队库的写入顺序与上限（ADMIN-US-221）', () => {
     expect(importOrder(cyclic)).toEqual(['AssetCategory', 'Asset', 'AssetEvent']);
     expect(importOrder(reverseManifest(cyclic))).toEqual(['AssetCategory', 'AssetEvent', 'Asset']);
   });
-  it('一次导入的记录数不超过单个提交的变更上限：工作树的一次提交装下全部导入，超过的在预览时拒绝', () => {
+  it('单个版本的上限是单个提交的变更上限：超过的导入照常写进工作树，推送时超出的部分分批上传（ADMIN-US-229）', () => {
     expect(importLimit).toBe(10000);
   });
 });

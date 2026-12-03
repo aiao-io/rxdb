@@ -389,6 +389,22 @@ describe('session verification and access recovery', () => {
     expect(exchange).not.toHaveBeenCalled();
     expect(team).not.toHaveBeenCalled();
   });
+  it('读过的数据模式清单随本机副本落盘：离线进入时按上次在线读到的版本从本机取清单，不发请求（ADMIN-US-239）', async () => {
+    const { controller, storage, databases, ledger } = await initialized();
+    await controller.selectWorkspace(controller.workbench()!);
+    const online = await controller.loadSchema();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    controller.dispose();
+    vi.stubGlobal('navigator', { onLine: false });
+    const cold = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(cold);
+    await cold.initialize();
+    const read = vi.spyOn(cold.reader, 'schema');
+    await cold.enterSpaceOffline({ teamId: 'team', appId: 'assets' });
+    expect(cold.snapshot).toBeNull();
+    await expect(cold.loadSchema()).resolves.toEqual(online);
+    expect(read).not.toHaveBeenCalled();
+  });
   it('部署里唯一的工作区：在线进入时记下这个身份进入的工作台，此设备留有副本；读到的清单里没有时为 null（ADMIN-US-237）', async () => {
     const { controller, ledger } = await initialized();
     expect(controller.workbench()).toEqual({ teamId: 'team', appId: 'assets', name: 'Team' });
@@ -1155,25 +1171,41 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     candidatePr.mockRejectedValueOnce(new CollaborationError('not_found', '合并预览不存在'));
     await expect(controller.changeRequestOf('missing')).rejects.toMatchObject({ code: 'not_found' });
   });
-  it('导入匿名数据：新建任务，按引用顺序把记录写进任务分支的工作树，不提交、不上传（ADMIN-US-204 AC#2）', async () => {
+  it('从本机数据导入（ADMIN-US-239）：预览比对当前分支；确认后按引用顺序、按批写进当前分支的工作树，不新建分支、不提交、不上传', async () => {
     const { controller, space, databases } = await setup();
     const send = live(controller, space);
-    const records: Records = {
-      asset: { entity: 'Asset', fields: { name: '本机电脑', categoryId: 'category' } },
-      category: { entity: 'AssetCategory', fields: { name: '本机分类' } }
+    const before = controller.task!.context.taskId;
+    const local = {
+      records: {
+        asset: { entity: 'Asset', fields: { name: '本机电脑', categoryId: 'category' } },
+        category: { entity: 'AssetCategory', fields: { name: '本机分类' } }
+      } satisfies Records,
+      skipped: [{ entity: 'Note', count: 2 }]
     };
-    await controller.importRecords('导入本机资产', records, assetSchema);
-    expect(databases.of().writes).toEqual([{ records, order: ['AssetCategory', 'Asset', 'AssetEvent'] }]);
-    expect(controller.task).toMatchObject({
-      name: '导入本机资产',
-      nameSource: 'user',
-      registered: false,
-      saved: 2,
-      unpushed: 0
-    });
-    // 新分支只在本机建，第一次推送才登记（ADMIN-US-249）：没有发出任何命令
+    const preview = await controller.localImportPreview(async () => local);
+    expect(preview.plan).toMatchObject({ fresh: ['asset', 'category'], duplicates: [], identical: 0 });
+    expect(preview.plan.skipped).toEqual([{ entity: 'Note', count: 2 }]);
+    const progress: [number, number][] = [];
+    await controller.importLocal(preview, {}, (batch, imported) => progress.push([batch, imported]));
+    expect(progress).toEqual([[1, 2]]);
+    expect(databases.of().changes.map(write => write.changes.map(change => change.id))).toEqual([
+      ['asset', 'category']
+    ]);
+    expect(databases.of().changes[0]!.order).toEqual(['AssetCategory', 'Asset', 'AssetEvent']);
+    expect(controller.task?.context.taskId).toBe(before);
     expect(send).not.toHaveBeenCalled();
-    expect(controller.message).toBe('已复制到分支，尚未推送');
+    expect(controller.message).toBe('已导入到当前分支，尚未推送');
+  });
+  it('同标识记录没有逐条选完覆盖或跳过时拒绝导入，一条都不写（ADMIN-US-239 AC#5）', async () => {
+    const { controller, databases } = await setup();
+    const preview = {
+      schema: assetSchema,
+      local: { records: { office: { entity: 'AssetCategory', fields: { name: '本机' } } }, skipped: [] },
+      current: { office: { entity: 'AssetCategory', fields: { name: '分支上的' } } },
+      plan: { fresh: [], duplicates: ['office'], identical: 0, skipped: [], checks: [] }
+    };
+    await expect(controller.importLocal(preview, {})).rejects.toMatchObject({ code: 'invalid' });
+    expect(databases.of().changes).toEqual([]);
   });
   it('切换到另一个团队：先关闭任务（编辑界面卸载），再关上一个团队库，停在新空间的「主干」位置', async () => {
     const { controller, database } = await setup();
@@ -1495,7 +1527,9 @@ describe('编辑界面里有未保存的输入时，会卸载编辑界面或改�
     await expect(controller.acceptInvitation('other', 'assets', 'invite', 'token')).rejects.toMatchObject(unsaved);
     await expect(controller.createTask('新任务')).rejects.toMatchObject(unsaved);
     await expect(controller.openTask('task')).rejects.toMatchObject(unsaved);
-    await expect(controller.importRecords('导入', {}, assetSchema)).rejects.toMatchObject(unsaved);
+    await expect(controller.localImportPreview(async () => ({ records: {}, skipped: [] }))).rejects.toMatchObject(
+      unsaved
+    );
     await expect(controller.restoreVersion(root, '恢复')).rejects.toMatchObject(unsaved);
     await expect(controller.retryRequest('operation')).rejects.toMatchObject(unsaved);
     await expect(controller.resendRequest('operation')).rejects.toMatchObject(unsaved);
@@ -3000,8 +3034,8 @@ describe('评审回归：同步、回执、离线读取、通知修订号、撤�
     await controller.refresh();
     expect(online()).toEqual(['alice', 'bob']);
   });
-  it('导入超过单个提交上限的记录时在新建任务之前拒绝：绕过预览弹层也不留下同步不上去的工作树', async () => {
-    const { controller, space } = await setup();
+  it('超过单个版本上限的导入不再拒绝（ADMIN-US-239 AC#6）：按批写进当前分支，每批至多 500 条', async () => {
+    const { controller, space, databases } = await setup();
     const send = live(controller, space);
     const many: Records = Object.fromEntries(
       Array.from({ length: importLimit + 1 }, (_, index) => [
@@ -3009,7 +3043,11 @@ describe('评审回归：同步、回执、离线读取、通知修订号、撤�
         { entity: 'AssetCategory', fields: { name: `分类 ${index}` } }
       ])
     );
-    await expect(controller.importRecords('导入', many, assetSchema)).rejects.toMatchObject({ code: 'limit' });
+    const preview = await controller.localImportPreview(async () => ({ records: many, skipped: [] }));
+    let batches = 0;
+    await controller.importLocal(preview, {}, batch => (batches = batch));
+    expect(batches).toBe(Math.ceil((importLimit + 1) / 500));
+    expect(databases.of().changes).toHaveLength(batches);
     expect(send).not.toHaveBeenCalled();
     expect(controller.task?.context.taskId).toBe('task');
   });

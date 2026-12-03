@@ -139,9 +139,10 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
   ])('对%s的导航网络优先，成功就以固定的键刷新缓存的外壳文档（ADMIN-US-237）', async (_name, url) => {
     const { handlers, cache, fetcher } = loadWorker();
     fetcher.mockResolvedValue(new Response('<html>online</html>'));
-    const { event, answer } = request(url, { mode: 'navigate' });
+    const { event, answer, background } = request(url, { mode: 'navigate' });
     handlers.get('fetch')!(event);
     expect(await (await answer())!.text()).toBe('<html>online</html>');
+    await background();
     expect(cache.put).toHaveBeenCalledWith(shell, expect.any(Response));
   });
 
@@ -156,18 +157,71 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
     }
   });
 
-  it('激活时清掉旧版的外壳缓存，只留当前版本', async () => {
+  it('激活时清掉旧版的外壳缓存（v1～v3），按应用版本分的各代与别的缓存不动', async () => {
     const { handlers, caches } = loadWorker();
     caches.keys.mockResolvedValue([
       'admin-collaboration-shell-v1',
       'admin-collaboration-shell-v2',
       'admin-collaboration-shell-v3',
+      'admin-collaboration-shell-v4:abc',
       'other-cache'
     ]);
     const tasks: Promise<unknown>[] = [];
     handlers.get('activate')!({ waitUntil: (task: Promise<unknown>) => tasks.push(task) });
     await Promise.all(tasks);
-    expect(caches.delete.mock.calls).toEqual([['admin-collaboration-shell-v1'], ['admin-collaboration-shell-v2']]);
+    expect(caches.delete.mock.calls).toEqual([
+      ['admin-collaboration-shell-v1'],
+      ['admin-collaboration-shell-v2'],
+      ['admin-collaboration-shell-v3']
+    ]);
+  });
+
+  it('按应用版本分代（ADMIN-US-239 AC#12）：交来版本时写进这一版的一代，预取完成后删去其余各代；版本不合格时写进最新的一代', async () => {
+    const { handlers, caches, cache } = loadWorker();
+    const old = 'admin-collaboration-shell-v4:old';
+    caches.keys.mockResolvedValue([old, 'other-cache']);
+    const fresh = cacheShell({ url: `${origin}/entities` });
+    Object.assign(fresh.event.data, { version: 'build-2' });
+    handlers.get('message')!(fresh.event);
+    await fresh.settled();
+    expect(caches.open).toHaveBeenCalledWith('admin-collaboration-shell-v4:build-2');
+    expect(cache.addAll).toHaveBeenCalledTimes(1);
+    expect(caches.delete.mock.calls).toEqual([[old]]);
+    expect(fresh.port.postMessage).toHaveBeenCalledWith({ ok: true });
+    // 缓存失败时不删上一代
+    caches.delete.mockClear();
+    cache.addAll.mockRejectedValueOnce(new Error('quota'));
+    const failed = cacheShell({ url: `${origin}/entities` });
+    Object.assign(failed.event.data, { version: 'build-3' });
+    handlers.get('message')!(failed.event);
+    await failed.settled();
+    expect(caches.delete).not.toHaveBeenCalled();
+    expect(failed.port.postMessage).toHaveBeenCalledWith({ ok: false });
+    caches.open.mockClear();
+    caches.keys.mockResolvedValue(['admin-collaboration-shell-v4:a', 'admin-collaboration-shell-v4:b']);
+    const odd = cacheShell({ url: `${origin}/entities` });
+    Object.assign(odd.event.data, { version: '../x' });
+    handlers.get('message')!(odd.event);
+    await odd.settled();
+    expect(caches.open).toHaveBeenCalledWith('admin-collaboration-shell-v4:b');
+  });
+
+  it('按请求缓存的资源写进最新的一代；离线时从新到旧逐代查找', async () => {
+    const { handlers, caches, cache, fetcher } = loadWorker();
+    caches.keys.mockResolvedValue(['admin-collaboration-shell-v4:a', 'admin-collaboration-shell-v4:b']);
+    fetcher.mockResolvedValueOnce(new Response('script'));
+    const online = request(`${origin}/assets/app.js`);
+    handlers.get('fetch')!(online.event);
+    await online.answer();
+    await online.background();
+    expect(caches.open).toHaveBeenLastCalledWith('admin-collaboration-shell-v4:b');
+    caches.open.mockClear();
+    fetcher.mockRejectedValueOnce(new TypeError('offline'));
+    cache.match.mockResolvedValueOnce(undefined).mockResolvedValueOnce(new Response('older'));
+    const offline = request(`${origin}/assets/app.js`);
+    handlers.get('fetch')!(offline.event);
+    expect(await (await offline.answer())!.text()).toBe('older');
+    expect(caches.open.mock.calls).toEqual([['admin-collaboration-shell-v4:b'], ['admin-collaboration-shell-v4:a']]);
   });
 
   it('离线时用缓存的页面外壳回应导航；没有缓存就原样抛出网络错误', async () => {
@@ -190,6 +244,7 @@ describe('协作页面的离线 Service Worker：请求拦截', () => {
     const online = request(`${origin}/assets/app.js`);
     handlers.get('fetch')!(online.event);
     await online.answer();
+    await online.background();
     expect(cache.put).toHaveBeenCalledWith(online.event.request, expect.any(Response));
     fetcher.mockRejectedValueOnce(new TypeError('offline'));
     cache.match.mockResolvedValueOnce(new Response('cached script'));

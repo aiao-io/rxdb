@@ -80,7 +80,10 @@ export default function SpacePage() {
       createTeamDatabase,
       route: bridge,
       // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
-      mobile: workbenchShell.isMobile
+      mobile: workbenchShell.isMobile,
+      // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）
+      prefetch: () =>
+        Promise.all([import('./entity-shell'), import('./entity-list-page'), ...SPACE_PAGES.map(page => page.load())])
     });
   }, [bridge]);
   // 实体页与登记进工作台的自定义页面（ADMIN-US-242 AC#6）都渲染在工作台库的出口里

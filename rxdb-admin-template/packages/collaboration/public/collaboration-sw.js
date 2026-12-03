@@ -3,9 +3,23 @@
  * `/dashboard`、`/search`、`/backup` 这几个工作台页面的地址）、本机数据子树 `/local/…`，以及旧地址 `/s`、`/s/…`、
  * `/collaboration`（由客户端重定向），共用一份外壳文档、一个固定的缓存键；登录页与其他地址不应答。
  * 资源只缓存同源、不带查询参数的静态资源，协作接口与其他业务请求不经缓存。
+ *
+ * 缓存按应用版本分代（ADMIN-US-239 AC#12）：页面交来的版本标识决定写进哪一代（`<前缀>:<版本>`），新一代预取完成后删去其余各代；
+ * 按请求缓存的资源写进最新的一代（`caches.keys()` 按创建顺序排列，最后一个以前缀开头的就是最新的），离线时从新到旧逐代查找。
  */
-const CACHE = 'admin-collaboration-shell-v3';
+const PREFIX = 'admin-collaboration-shell-v4';
+/** 还没有页面交来版本时的一代。 */
+const INITIAL = `${PREFIX}:initial`;
 const shell = new URL('/', self.location.origin).href;
+const generation = name => name.startsWith(`${PREFIX}:`);
+/** 已有的各代，从新到旧；一代都没有时是 {@link INITIAL}。 */
+async function generations() {
+  const names = (await caches.keys()).filter(generation).reverse();
+  return names.length ? names : [INITIAL];
+}
+/** 页面交来的版本标识：字母、数字、下划线与连字符，至多 64 个字符；不合格时不分代，写进最新的一代。 */
+const versionOf = value =>
+  typeof value === 'string' && /^[\w-]{1,64}$/.test(value) ? `${PREFIX}:${value}` : undefined;
 /** 工作台路由的第一级段：与 client/space-directory.ts 的路由清单一致（单测逐段核对），外加工作台页面的地址。 */
 const workbenchSegments = [
   'entities',
@@ -39,13 +53,13 @@ self.addEventListener('install', event => {
   event.waitUntil(self.skipWaiting());
 });
 self.addEventListener('activate', event => {
-  // 升版后清掉旧版的外壳缓存（旧范围 /collaboration 时期的 v1、空间子树时期的 v2）
+  // 升版后清掉旧版的外壳缓存（旧范围 /collaboration 时期的 v1、空间子树时期的 v2、不分代的 v3）
   event.waitUntil(
     (async () => {
       const names = await caches.keys();
       await Promise.all(
         names
-          .filter(name => name.startsWith('admin-collaboration-shell') && name !== CACHE)
+          .filter(name => name.startsWith('admin-collaboration-shell') && !generation(name))
           .map(name => caches.delete(name))
       );
       await self.clients.claim();
@@ -76,8 +90,12 @@ self.addEventListener('message', event => {
               .filter(asset)
               .map(url => url.href)
           : [];
-        const cache = await caches.open(CACHE);
+        const name = versionOf(event.data.version) ?? (await generations())[0];
+        const cache = await caches.open(name);
         await cache.addAll([...new Set([shell, ...urls])]);
+        // 新一代预取完成后删去其余各代，缓存不随发布无限增长
+        const stale = (await caches.keys()).filter(other => generation(other) && other !== name);
+        await Promise.all(stale.map(other => caches.delete(other)));
         event.ports[0]?.postMessage({ ok: true });
       } catch {
         event.ports[0]?.postMessage({ ok: false });
@@ -94,14 +112,20 @@ async function networkFirst(event, key) {
   try {
     response = await fetch(event.request);
   } catch (error) {
-    const cached = await (await caches.open(CACHE)).match(key);
-    if (cached) return cached;
+    for (const name of await generations()) {
+      const cached = await (await caches.open(name)).match(key);
+      if (cached) return cached;
+    }
     throw error;
   }
   if (response.ok) {
     // 先同步克隆：页面开始读取响应体后再克隆会失败
     const copy = response.clone();
-    event.waitUntil(caches.open(CACHE).then(cache => cache.put(key, copy)));
+    event.waitUntil(
+      generations()
+        .then(([latest]) => caches.open(latest))
+        .then(cache => cache.put(key, copy))
+    );
   }
   return response;
 }

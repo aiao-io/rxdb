@@ -372,6 +372,61 @@ describe('另存为新任务与跟随远端（ADMIN-US-206 AC#8、AC#9）', () =
   });
 });
 
+describe('从本机数据导入写进当前分支（ADMIN-US-239 步骤三）', () => {
+  it('比对对象是当前分支的全部记录（含未推送的修改）；按批写入、逐批报告，同标识记录覆盖只改给定字段；不新建分支、不存版本、不上传', async () => {
+    const { space, act, download } = await workspace();
+    const tasks = await device();
+    const context = contextOf('import');
+    await tasks.prepare(context, await task(space, act, 'import'), download);
+    const office = await create(tasks, 'AssetCategory', { name: '办公' });
+    const before = (await tasks.view(context)).branchId;
+    const current = await tasks.currentRecords(context, assetSchema);
+    expect(current[office]).toEqual({ entity: 'AssetCategory', fields: expect.objectContaining({ name: '办公' }) });
+    const [spare, laptop] = [crypto.randomUUID(), crypto.randomUUID()];
+    const seen: [number, number][] = [];
+    await tasks.importLocal(
+      context,
+      [
+        [
+          { operation: 'insert', entity: 'AssetCategory', id: spare, fields: { name: '备件' } },
+          { operation: 'update', entity: 'AssetCategory', id: office, fields: { name: '办公用品' } }
+        ],
+        [{ operation: 'insert', entity: 'Asset', id: laptop, fields: { name: '电脑', categoryId: office } }]
+      ],
+      importOrder(assetSchema),
+      (batch, imported) => seen.push([batch, imported])
+    );
+    expect(seen).toEqual([
+      [1, 2],
+      [2, 3]
+    ]);
+    const view = await tasks.view(context);
+    expect(view).toMatchObject({ branchId: before, saved: 3, unpushed: 0 });
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name']).sort()).toEqual(['办公用品', '备件']);
+    expect(space.state.tasks['import'].head).toBe(space.state.root);
+  });
+
+  it('整个导入在一个独占段里（动作「从本机数据导入」）：中途某一批写入失败时已写入的批次保留，之后的不写', async () => {
+    const { space, act, download } = await workspace();
+    const tasks = await device();
+    const context = contextOf('import');
+    await tasks.prepare(context, await task(space, act, 'import'), download);
+    const [first, missing] = [crypto.randomUUID(), crypto.randomUUID()];
+    await expect(
+      tasks.importLocal(
+        context,
+        [
+          [{ operation: 'insert', entity: 'AssetCategory', id: first, fields: { name: '第一批' } }],
+          [{ operation: 'update', entity: 'AssetCategory', id: missing, fields: { name: '不存在' } }],
+          [{ operation: 'insert', entity: 'AssetCategory', id: crypto.randomUUID(), fields: { name: '第三批' } }]
+        ],
+        importOrder(assetSchema)
+      )
+    ).rejects.toMatchObject({ code: 'missing' });
+    expect((await rows(tasks, 'AssetCategory', ['name'])).map(row => row['name'])).toEqual(['第一批']);
+  });
+});
+
 describe('匿名数据导入与会话锁定', () => {
   it('按引用顺序把记录写进任务分支：保留记录标识，进入工作树，同步后服务端检查通过（ADMIN-US-204 AC#2）', async () => {
     const { space, act, download } = await workspace();

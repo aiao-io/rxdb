@@ -5,7 +5,7 @@ import { snapshotGrants, spaceFeatureState } from '../space-features.js';
 import type { SpaceLoadState, WorkspaceEntry } from './controller.js';
 import { modal } from './elements.js';
 import { createInvitationLink } from './invitation-link.js';
-import { mountCollaboration, type SpaceRouteState } from './mount.js';
+import { mountCollaboration, type CollaborationOptions, type SpaceRouteState } from './mount.js';
 import type { AuthSession } from './session.js';
 import { pickWorkbench, sameSpace, spaceRouteOf } from './space-directory.js';
 import { canLeaveSpace, reportSpaceUnsaved } from './space-leave.js';
@@ -127,13 +127,17 @@ const h = vi.hoisted(() => {
     teamDatabase = vi.fn(() => {
       if (this.task) return this.database;
       if (!this.workspace) return undefined;
-      return {
+      // 同真实控制器：同一个工作台库是同一个对象
+      this.spaceDatabase ??= {
         grantsStatus: () => state.grants.status,
         permits: (permission: string) =>
           state.grants.status === 'known' && state.grants.permissions.includes(permission),
         onWrite: () => () => undefined
       };
+      return this.spaceDatabase;
     });
+    /** 工作台库的替身：同一个工作台是同一个对象。 */
+    spaceDatabase: object | undefined;
     /** 同真实控制器：经同一个读法读授权快照，按功能权限表判定（ADMIN-US-242）。 */
     grants = vi.fn(() => judge.snapshotGrants(this.teamDatabase() as never));
     feature = vi.fn((key: string) => judge.spaceFeatureState(key as never, this.grants()));
@@ -286,7 +290,17 @@ vi.mock('./notifications-view.js', () => ({
     return node;
   }
 }));
-vi.mock('./offline-shell.js', () => ({ prepareOfflineShell: vi.fn(async () => undefined) }));
+/** 离线外壳的替身（ADMIN-US-239）：版本固定，就绪标记记在内存里，`cached` 决定缓存成功、跳过还是失败。 */
+const offline = vi.hoisted(() => ({ ready: new Set<string>(), result: 'cached' as 'cached' | 'skipped' | 'failed' }));
+vi.mock('./offline-shell.js', () => ({
+  appVersion: () => 'v1',
+  offlineReadyFor: (version: string) => offline.ready.has(version),
+  markOfflineReady: (version: string) => void offline.ready.add(version),
+  prepareOfflineShell: vi.fn(async () => {
+    if (offline.result === 'failed') throw new Error('离线页面缓存失败');
+    return offline.result === 'cached';
+  })
+}));
 vi.mock('./team-database.js', () => ({ openTeamDatabase: vi.fn() }));
 vi.mock('./session.js', () => ({ authSession: vi.fn() }));
 
@@ -350,7 +364,11 @@ class FakeRoute {
   };
 }
 
-function setup(prepare: (controller: FakeController) => void = () => undefined, path = '/entities') {
+function setup(
+  prepare: (controller: FakeController) => void = () => undefined,
+  path = '/entities',
+  extra: Partial<CollaborationOptions> = {}
+) {
   const host = document.createElement('div');
   document.body.append(host);
   const session = new EventTarget() as unknown as AuthSession;
@@ -361,7 +379,8 @@ function setup(prepare: (controller: FakeController) => void = () => undefined, 
     session,
     signIn: vi.fn(),
     createTeamDatabase: vi.fn(),
-    route
+    route,
+    ...extra
   });
   const controller = h.controllers[0];
   const prs = h.prs[0];
@@ -640,6 +659,39 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     expect(loading()).toBeNull();
     expect(page.view()).toBe('no-task');
   });
+  it('工作台库打开之后先预取懒加载路由再交给离线外壳缓存，完成后标明工作台已可离线使用；这一版已预取过即为就绪；缓存失败时写明离线时可能打不开没访问过的页面（ADMIN-US-239）', async () => {
+    offline.ready.clear();
+    offline.result = 'cached';
+    const prefetch = vi.fn(async () => undefined);
+    const page = setup(member, '/entities', { prefetch });
+    await settle();
+    const status = () => page.host.querySelector<HTMLElement>('[data-testid="offline-status"]');
+    await vi.waitFor(() => expect(status()?.dataset['state']).toBe('ready'));
+    expect(prefetch).toHaveBeenCalledTimes(1);
+    expect(page.host.dataset['offlineReady']).toBe('true');
+    expect(status()?.textContent).toBe('工作台已可离线使用');
+    page.dispose();
+    // 同一版应用已预取过：挂载即为就绪；缓存失败时写明后果，不影响就绪标记
+    offline.result = 'failed';
+    const again = setup(member, '/entities', { prefetch });
+    expect(again.host.dataset['offlineReady']).toBe('true');
+    await settle();
+    const failed = () => again.host.querySelector<HTMLElement>('[data-testid="offline-status"]');
+    await vi.waitFor(() => expect(failed()?.dataset['state']).toBe('failed'));
+    expect(failed()?.textContent).toContain('离线时可能打不开没访问过的页面');
+    again.dispose();
+    // 离线或不支持 Service Worker（跳过缓存）：不记就绪
+    offline.ready.clear();
+    offline.result = 'skipped';
+    const skipped = setup(member, '/entities', { prefetch });
+    await settle();
+    await vi.waitFor(() => expect(prefetch).toHaveBeenCalledTimes(3));
+    await settle();
+    expect(skipped.host.dataset['offlineReady']).toBe('false');
+    expect(skipped.host.querySelector<HTMLElement>('[data-testid="offline-status"]')?.textContent).toBe('');
+    skipped.dispose();
+    offline.result = 'cached';
+  });
   it('实体页有未保存的输入时，去本机数据、工作台里的另一个菜单与后退都被拦下并提示；只换查询参数放行；输入保存或取消后放行；卸载后不再拦（ADMIN-US-237 AC#8、ADMIN-US-238 AC#4）', async () => {
     const entity = '/entities/assets/Asset';
     const { controller, dispose } = setup(member, entity);
@@ -912,6 +964,18 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     expect(page.view()).toBe('protection');
     expect(page.route.navigate).not.toHaveBeenCalled();
   });
+  it.each(['/changes', '/history', '/notifications'])(
+    '离线冷启动打开依赖云端的页面（%s）：显示统一的「需要联网」说明，不显示载入中、不发请求（ADMIN-US-239）',
+    async path => {
+      const page = setup(offline(true), path);
+      await settle();
+      expect(page.controller.enterSpaceOffline).toHaveBeenCalledWith(teamA);
+      const required = page.host.querySelector<HTMLElement>('[data-testid="space-online-required"]');
+      expect(required?.textContent).toContain('需要联网');
+      expect(page.host.textContent).not.toContain('正在进入工作台…');
+      expect(page.route.navigate).not.toHaveBeenCalled();
+    }
+  );
   it('此设备没载入过工作台时，成员页的地址同样只说明首次进入需要联网，不显示成员页（ADMIN-US-241 AC#1）', async () => {
     const page = setup(offline(false), '/members');
     await settle();

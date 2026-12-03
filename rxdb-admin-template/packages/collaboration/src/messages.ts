@@ -885,6 +885,35 @@ export const collaborationEnglish: Record<string, string> = {
   载入没有完成: 'Loading did not finish',
   '已载入 {v0} 个版本': 'Loaded {v0} versions',
   '已载入 {v0} / 共 {v1} 个版本': 'Loaded {v0} of {v1} versions',
+  工作台已可离线使用: 'The workbench is ready to use offline',
+  先为每条同标识记录选择覆盖或跳过: 'Choose Overwrite or Skip for every record with the same ID first',
+  '已导入到当前分支，尚未推送': 'Imported into the current branch; not pushed yet',
+  '本机数据保持原样；导入的记录成为当前分支的修改，只在此设备、可以用「放弃修改」撤回，不会推送。':
+    'Your device data stays as it is. Imported records become changes on the current branch: they stay on this device, can be withdrawn with Discard changes, and are not pushed.',
+  导入到当前分支: 'Import into current branch',
+  '没有要导入的记录：本机数据与当前分支相同': 'Nothing to import: your device data matches the current branch',
+  '{v0}：{v1} 条': '{v0}: {v1} records',
+  '{v0}：{v1} 条，工作台里没有这个实体，不导入':
+    '{v0}: {v1} records. The workbench has no such entity, so they are not imported',
+  覆盖: 'Overwrite',
+  跳过: 'Skip',
+  全部覆盖: 'Overwrite all',
+  全部跳过: 'Skip all',
+  '与当前分支同标识、内容不同的记录 {v0} 条：逐条或一次全部选择覆盖或跳过':
+    '{v0} records have the same ID as records on the current branch but different content: choose Overwrite or Skip for each, or for all at once',
+  '这些记录导入之后与其他记录不一致：需要在合并前改正，否则合并会被检查拦下':
+    'After import, these records conflict with other records: correct them before merging, or the merge checks will block it',
+  '将分 {v0} 批写入当前分支。': 'Written into the current branch in {v0} batches.',
+  '超过单个版本的上限 {v0} 条：推送时超出的部分会分批上传。':
+    'More than the {v0}-record limit for one version: the excess is uploaded in batches when you push.',
+  '导入没有完成：已导入 {v0} 条，剩余 {v1} 条。关闭后再导入一次，只补剩余的记录':
+    'Import did not finish: {v0} records imported, {v1} remaining. Close this and import again to add only the remaining records',
+  '正在写入第 {v0} / {v1} 批，已导入 {v2} 条': 'Writing batch {v0} of {v1}; {v2} records imported',
+  需要联网: 'Online connection required',
+  '这个页面的内容从云端读取，离线时不发请求；恢复联网后即可查看。实体页离线照常可用。':
+    'This page is read from the cloud, so no requests are sent while offline; it is available again once you are back online. Entity pages keep working offline.',
+  '离线页面缓存失败：离线时可能打不开没访问过的页面，在线使用不受影响':
+    'Pages could not be saved for offline use: while offline, pages you have not visited may not open. Online use is not affected',
   '恢复联网后点「重试」，从已载入的版本继续':
     'Once you are back online, select Retry to continue from the versions already loaded',
   另一个标签页的首次载入已中断: 'The first load in another tab was interrupted',

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { receiptRetentionMs } from '../model.js';
+import { assetSchema } from '../schema.testing.js';
 import type { PendingRequest } from './pending-requests.js';
 import {
   autoRetryWindowMs,
@@ -192,7 +193,11 @@ describe('工作台级记录：上次打开时间与按工作台删除（ADMIN-U
     ledger.rememberWorkbench('alice', { teamId: 'team', appId: 'app', name: '工作台' });
     ledger.rememberWorkbench('bob', { teamId: 'team', appId: 'app', name: '工作台' });
     ledger.markSpaceLoaded({ ...scope, userId: 'bob' });
+    ledger.setSchemaVersion(scope, 1);
+    ledger.setSchemaManifest(scope, 1, assetSchema);
     ledger.removeWorkbench(scope);
+    expect(ledger.schemaVersion(scope)).toBeNull();
+    expect(ledger.schemaManifest(scope, 1)).toBeNull();
     expect(ledger.list('alice').map(item => item.context.taskId)).toEqual(['o']);
     expect(ledger.spaceLoaded(scope)).toBe(false);
     expect(ledger.mainHead(scope)).toBeNull();
@@ -204,6 +209,28 @@ describe('工作台级记录：上次打开时间与按工作台删除（ADMIN-U
     expect(ledger.list('bob')).toHaveLength(1);
     expect(ledger.workbench('bob')).not.toBeNull();
     expect(ledger.spaceLoaded({ ...scope, userId: 'bob' })).toBe(true);
+  });
+});
+
+describe('数据模式清单随本机副本落盘（ADMIN-US-239）', () => {
+  const scope = { userId: 'alice', teamId: 'team', appId: 'app' };
+  it('按版本存清单（版本不可变），另记上次在线读到的当前版本；按工作台与账号分键；读不懂的值当作没有', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    expect(ledger.schemaVersion(scope)).toBeNull();
+    expect(ledger.schemaManifest(scope, 1)).toBeNull();
+    ledger.setSchemaManifest(scope, 1, assetSchema);
+    ledger.setSchemaVersion(scope, 1);
+    expect(ledger.schemaVersion(scope)).toBe(1);
+    expect(ledger.schemaManifest(scope, 1)).toEqual(assetSchema);
+    expect(ledger.schemaManifest(scope, 2)).toBeNull();
+    expect(ledger.schemaManifest({ ...scope, userId: 'bob' }, 1)).toBeNull();
+    for (let index = 0; index < storage.length; index++) {
+      const key = storage.key(index)!;
+      if (key.includes('schema')) storage.setItem(key, '{坏了');
+    }
+    expect(ledger.schemaManifest(scope, 1)).toBeNull();
+    expect(ledger.schemaVersion(scope)).toBeNull();
   });
 });
 

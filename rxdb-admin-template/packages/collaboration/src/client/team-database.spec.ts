@@ -402,6 +402,15 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
       'missing-permission'
     ]);
     expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['missing-permission']);
+    // 从本机数据导入的写入口（ADMIN-US-239 AC#9）：同样在本地拒绝
+    expect(
+      await deniedReasons(
+        database.writeChanges(
+          [{ operation: 'insert', entity: 'AssetCategory', id: crypto.randomUUID(), fields: { name: '导入的' } }],
+          ['AssetCategory']
+        )
+      )
+    ).toEqual(['missing-permission']);
     expect(await database.tree.status()).toMatchObject({ entryCount: 0 });
     // 只问过一次授权：被拒的写不发请求，服务端规则不变
     expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);
@@ -624,6 +633,15 @@ describe('按标识读记录与按变更写入（ADMIN-US-273；ADMIN-US-229 技
     expect(await database.readRecords('AssetCategory', [office], ['name', 'description'])).toEqual({
       [office]: { entity: 'AssetCategory', fields: { name: '办公', description: null } }
     });
+  });
+
+  it('读一个实体在当前分支上的全部记录（ADMIN-US-239 导入预览的比对对象）：只取给定字段，取值形态同按标识读', async () => {
+    const { database, office, spare } = await seeded();
+    expect(await database.readAllRecords('AssetCategory', ['name', 'description'])).toEqual({
+      [office]: { entity: 'AssetCategory', fields: { name: '办公', description: null } },
+      [spare]: expect.objectContaining({ entity: 'AssetCategory' })
+    });
+    expect(await database.readAllRecords('AssetEvent', ['note'])).toEqual({});
   });
 
   it('按变更写入：新增、按字段修改与删除在同一个事务里写完，经捕获进入工作树并通知订阅者；修改只动给定的字段', async () => {

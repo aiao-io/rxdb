@@ -10,6 +10,7 @@ import {
   type SchemaManifest
 } from '../model.js';
 import type { ExchangeBranch } from '../reader.js';
+import { schemaModel } from '../schema.js';
 import {
   carryBlocker,
   carryRefusal,
@@ -767,6 +768,54 @@ export class TeamTasks {
     });
   }
   /** 把一批记录作为普通编辑写进任务分支（匿名数据导入）：经捕获进入工作树，不提交、不上传。`order` 是实体的写入顺序。 */
+  /**
+   * 当前分支上清单里各实体的全部记录（ADMIN-US-239 从本机数据导入的比对对象）：用户正在看的数据，含未推送的修改；只读，不进独占段，
+   * 离线可用。
+   * @param schema - 工作台的数据模式清单（决定读哪些实体与字段）
+   */
+  async currentRecords(context: Context, schema: SchemaManifest): Promise<Records> {
+    this.assert(context);
+    const database = this.databaseOf(context);
+    const records: Records = {};
+    for (const entity of schemaModel(schema).entities)
+      Object.assign(
+        records,
+        await database.readAllRecords(
+          entity.entity,
+          entity.fields.map(field => field.name)
+        )
+      );
+    return records;
+  }
+  /**
+   * 从本机数据导入（ADMIN-US-239）：把变更按批写进当前分支，从第一批到最后一批都在一个独占段里（动作「从本机数据导入」），其他标签页
+   * 被遮罩挡住，写入只落在发起时所在的分支上。每写完一批报告第几批与累计写入的条数；中途失败时已写入的批次保留、之后的不写（再导入一遍
+   * 时内容相同的记录被跳过，只补剩余的）。写完清空撤销栈，撤销不能越过一次导入。不新建分支、不存版本、不上传。
+   * @param batches - 按批切好的变更
+   * @param order - 实体的写入顺序（被引用的实体在前）
+   * @param onBatch - 每写完一批：第几批（从 1 起）与累计写入的条数
+   */
+  importLocal(
+    context: Context,
+    batches: readonly (readonly RecordChange[])[],
+    order: readonly string[],
+    onBatch?: (batch: number, imported: number) => void
+  ): Promise<void> {
+    this.assert(context);
+    return this.guarded(scopeOf(context), 'import', async () => {
+      const database = this.databaseOf(context);
+      await this.branchStatus(database, context);
+      let imported = 0;
+      for (const [index, batch] of batches.entries()) {
+        await database.writeChanges(batch, order);
+        imported += batch.length;
+        onBatch?.(index + 1, imported);
+        // 测试注入点：写完一批之后、写下一批之前（AC#6 观察进度与遮罩，或注入中途的写入失败）
+        if (index < batches.length - 1) await reachTestPoint('import-batch');
+      }
+      database.resetSessionState();
+    });
+  }
   write(context: Context, records: Records, order: readonly string[]): Promise<void> {
     this.assert(context);
     return this.guarded(scopeOf(context), 'import', async () => {

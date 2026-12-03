@@ -211,6 +211,11 @@ export class MemoryTeamDatabase implements TeamDatabase {
     }
     return found;
   }
+  /** 当前分支上一个实体的全部记录：同 {@link MemoryTeamDatabase.readRecords}，不限标识。 */
+  async readAllRecords(entity: string, fields: readonly string[]): Promise<Records> {
+    const ids = [...this.rows()].filter(([, row]) => row.entity === entity).map(([id]) => id);
+    return this.readRecords(entity, ids, fields);
+  }
   /** 像真实库一样整批写进工作树（新增、按字段修改、删除各记一条未提交单元）并通知本地写入；实体或记录对不上时一条都不写。 */
   async writeChanges(changes: readonly RecordChange[], order: readonly string[]) {
     if (!changes.every(change => order.includes(change.entity)))
