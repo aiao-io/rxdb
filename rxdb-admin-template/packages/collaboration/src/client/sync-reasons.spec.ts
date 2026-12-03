@@ -40,6 +40,8 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       'grants-unknown',
       'no-edit',
       'schema-mismatch',
+      // ADMIN-US-236：本机副本需要修复，在数据模式之后、进行中之前
+      'local-copy',
       'running',
       'pending-request',
       'diverged',
@@ -50,6 +52,29 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       'nothing-to-merge',
       'nothing-to-submit'
     ]);
+  });
+
+  it('本机副本需要修复（ADMIN-US-236）：有条目时拉取与检查更新停用；损坏涉及当前分支时推送、送审与合并到主干也停用；文案写明去需要处理里修复', () => {
+    const copy = (pull: boolean, push: boolean) => ({ ...ready, localCopy: { pull, push } });
+    for (const command of ['pull', 'check'] as const)
+      expect(syncDisabledReason(command, copy(true, false)), command).toEqual({
+        code: 'local-copy',
+        reason: '本机副本需要修复',
+        next: '在「我的修改」页的需要处理里修复本机副本'
+      });
+    // 误写与前两种重新载入：当前分支的推送照常（AC#3）
+    expect(syncDisabledReason('push', copy(true, false))).toBeNull();
+    for (const command of ['push', 'submit', 'merge-to-main'] as const)
+      expect(syncDisabledReason(command, { ...copy(true, true), pushable: 0, pushed: true })?.code, command).toBe(
+        'local-copy'
+      );
+    // 没有条目（内核还没填这一项时同样）不停用
+    expect(syncDisabledReason('pull', copy(false, false))).toBeNull();
+    expect(syncDisabledReason('pull', ready)).toBeNull();
+    // 次序：离线、会话与数据模式优先；本机副本先于进行中
+    expect(syncDisabledReason('pull', { ...copy(true, true), online: false })?.code).toBe('offline');
+    expect(syncDisabledReason('pull', { ...copy(true, true), schema: 'app-older' })?.code).toBe('schema-mismatch');
+    expect(syncDisabledReason('pull', { ...copy(true, true), running: 'push' })?.code).toBe('local-copy');
   });
 
   it('一切可用时推送与拉取都不停用', () => {

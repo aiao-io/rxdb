@@ -499,6 +499,33 @@ export const collaborationEnglish: Record<string, string> = {
   '还没存成版本的修改会全部撤回，列表与表单回到这条分支上次存成的版本；已存成的版本不受影响。':
     'Changes not yet stored as a version are all reverted; lists and forms return to the last stored version of this branch. Stored versions are not affected.',
   '本机副本需要修复，修改没有丢': 'The local copy needs repair; your changes are not lost',
+  // 本机副本自检与修复（ADMIN-US-236）：条目、遮罩、停用原因与轻修复「搬到新分支」
+  本机副本需要修复: 'The local copy needs repair',
+  '本机副本与云端对不上，需要重新载入': 'The local copy does not match the cloud and needs to be reloaded',
+  '有 {v0} 条修改存到了不该存的位置，修改没有丢':
+    '{v0} changes were saved to the wrong place; your changes are not lost',
+  '有 {v0} 条修改存到了不该存的位置': '{v0} changes were saved to the wrong place',
+  '本机副本与云端对不上，需要重新载入；将保留 {v0} 项未推送的修改，涉及分支：{v1}':
+    'The local copy does not match the cloud and needs to be reloaded; {v0} unpushed changes will be kept, on branches: {v1}',
+  '本机副本与云端对不上，需要重新载入；此设备没有未推送的修改':
+    'The local copy does not match the cloud and needs to be reloaded; this device has no unpushed changes',
+  重新载入本机副本: 'Reload the local copy',
+  继续修复: 'Continue repair',
+  重新载入本机副本尚未提供: 'Reloading the local copy is not available yet',
+  '没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃':
+    'Without edit permission, changes cannot be put back on a branch. When reloading the local copy, you can export them first and then discard them',
+  '在「我的修改」页的需要处理里修复本机副本': 'Repair the local copy under Needs attention on the My changes page',
+  '此浏览器不能保存修复进度，无法修复本机副本':
+    'This browser cannot save repair progress, so the local copy cannot be repaired',
+  主干镜像上已没有要搬的修改: 'There are no changes left to move on the local copy of main',
+  没能读出要搬的修改: 'Could not read the changes to move',
+  '云端下发的版本本机无法导入：应用更新后再拉取':
+    'Versions from the cloud cannot be imported on this device. Update the app, then pull again',
+  '找回 {v0}': 'Recovered {v0}',
+  '把这 {v0} 条修改搬到新分支「{v1}」？搬完回到原来的位置；全程在此设备上完成，不需要联网':
+    'Move these {v0} changes to the new branch “{v1}”? You return to where you were afterwards. This happens entirely on this device and needs no connection',
+  '表单里未保存的输入将被放弃，不能恢复': 'Unsaved input in the form will be discarded and cannot be recovered',
+  确认搬走: 'Move them',
   离开工作台: 'Leave the workbench',
   另一个标签页正在拉取: 'Another tab is pulling',
   另一个标签页正在切换分支: 'Another tab is switching branches',

@@ -44,6 +44,19 @@ import { clearConflictDrafts } from './conflict-plan.js';
 import { ContentCache } from './content-cache.js';
 import { readableError } from './error-text.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
+import {
+  chainEnd,
+  localCopyActionBlocked,
+  localCopyError,
+  localCopyItem,
+  localCopyOf,
+  mergeLocalCopyItem,
+  mirrorRecords,
+  type LocalCopyFacts,
+  type LocalCopyFault,
+  type LocalCopyReport,
+  type MirrorRecord
+} from './local-copy-repair.js';
 import type { MergedBranch } from './merged-branch.js';
 import {
   blocksCommand,
@@ -53,6 +66,7 @@ import {
   type PendingRequest
 } from './pending-requests.js';
 import type { PullSummary } from './pull-summary.js';
+import { indexedDbRepairStore, type RepairStore } from './repair-store.js';
 import { AuthSession, type MessageTone } from './session.js';
 import { pickWorkbench, sameSpace, type SpaceKey } from './space-directory.js';
 import { browserSpaceLock, spaceLocksSupported, type SpaceOperation } from './space-lock.js';
@@ -70,9 +84,11 @@ import {
 } from './task-ledger.js';
 import type { LocalWrite, TeamDatabase, TreeStatus } from './team-database.js';
 import {
+  repairStoreMissing,
   sharedBranchId,
   TeamTasks,
   type ExchangeDownload,
+  type MirrorMoved,
   type RestoreOutcome,
   type SpaceCoordinator,
   type SpaceEvent,
@@ -159,7 +175,11 @@ export type SpaceGate =
       readonly startedAt: number;
     }
   | { readonly reason: 'moved'; readonly from: string; readonly to: string }
-  | { readonly reason: 'mirror-dirty' }
+  /**
+   * 库停在主干镜像上、镜像上有本机修改（ADMIN-US-250 AC#7、ADMIN-US-236 AC#1）：列出误写的记录（实体与显示名），出路是「搬到新分支」
+   * 与本机数据
+   */
+  | { readonly reason: 'mirror-dirty'; readonly records: readonly MirrorRecord[] }
   /** 当前分支已被别人合并（ADMIN-US-235 AC#2）：写明去向，动作为拉取与继续编辑；每台设备每条分支只起一次 */
   | { readonly reason: 'merged'; readonly branchId: string; readonly branch: string; readonly unpushed: boolean }
   | {
@@ -247,6 +267,10 @@ export class CollaborationController extends EventTarget {
   private taskRefresh?: Promise<void>;
   /** 这一轮里本页界面最近一次的本机写入，等落点的事后核对（ADMIN-US-250 AC#9）。 */
   private ownWrite?: LocalWrite;
+  /** 待同步工作台内核取走的「本机副本需要修复」登记（ADMIN-US-236），按条目标识合并；见 {@link CollaborationController.takeLocalCopyReports}。 */
+  private readonly localCopyReports = new Map<string, LocalCopyReport>();
+  /** 这些登记所属的 身份 × 工作台（JSON 数组）：换了工作台时之前的登记作废。 */
+  private localCopySpace = '';
   /** 本页面的 Presence 会话标识。 */
   private readonly sessionId = crypto.randomUUID();
   /** 频道上最近一次 Presence 全集（未按成员过滤）。 */
@@ -432,24 +456,36 @@ export class CollaborationController extends EventTarget {
     return this.session.auth;
   }
   /**
+   * 「搬到新分支」此刻被拦下的原因（ADMIN-US-236，词条原文）：运行时没有修复包存储（IndexedDB），或没有编辑权（写回走实体写入口）。
+   * 可用时为 null；遮罩与需要处理条目据它停用动作并写明原因。
+   */
+  get mirrorMoveBlocked(): string | null {
+    if (!this.tasks.repairable) return repairStoreMissing;
+    // 经功能权限表的「写数据」一行判定（写回走实体写入口），读打开着的团队库的授权快照
+    const write = spaceFeatureState('write', snapshotGrants(this.tasks.database));
+    return localCopyActionBlocked('move-mirror', write.state === 'available');
+  }
+  /**
    * 创建控制器；此时尚未联网，需继续调用 {@link CollaborationController.initialize}。
    * @param base 协作 HTTP 接口的路径前缀。
    * @param open 打开团队库（`scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`）。
    * @param ledger 本机任务账本，默认存在 `localStorage`。
    * @param session 应用的全局登录会话（{@link authSession}）；不传则自建一个，只给这个控制器用（测试里）。
    * @param coordinate 按空间给出跨标签页的锁与通道（ADMIN-US-250），默认用浏览器的 Web Locks 与 BroadcastChannel。
+   * @param repairs 本机副本修复的修复包存储（ADMIN-US-236），默认是浏览器的 IndexedDB；运行时没有 IndexedDB 时为 null，修复停用并写明原因。
    */
   constructor(
     readonly base: string,
     open: TeamOpener,
     ledger: TaskLedger = new TaskLedger(localStorage),
     session?: AuthSession,
-    coordinate: SpaceCoordinator = browserSpaceLock
+    coordinate: SpaceCoordinator = browserSpaceLock,
+    repairs: RepairStore | null = indexedDbRepairStore()
   ) {
     super();
     this.ownsSession = !session;
     this.session = session ?? new AuthSession(base, () => this.api.config());
-    this.tasks = new TeamTasks(ledger, open, coordinate);
+    this.tasks = new TeamTasks(ledger, open, coordinate, repairs);
     this.spaceLocksMissing = coordinate === browserSpaceLock && !spaceLocksSupported();
     this.tasks.onSpace(event => void this.onSpaceEvent(event).catch(error => this.failure(error)));
     this.api = new CollaborationApi(
@@ -1387,6 +1423,13 @@ export class CollaborationController extends EventTarget {
    */
   async failure(error: unknown): Promise<void> {
     if (error instanceof CollaborationError && error.code === 'cancelled') return;
+    // 本机副本问题（ADMIN-US-236）：登记条目、误写起遮罩；提示是词条原文，平台的英文消息不进提示与技术详情
+    const fault = localCopyOf(error);
+    if (fault) {
+      await this.noteLocalCopy(fault);
+      this.notify(localCopyError(fault).message, 'error');
+      return this.changed();
+    }
     if (error instanceof CollaborationError && error.code === 'unauthenticated') {
       this.session.signOut();
       await this.lock();
@@ -1437,6 +1480,51 @@ export class CollaborationController extends EventTarget {
     this.gate = null;
     await this.followSpace(gate.branchId);
   }
+  /**
+   * 取走待登记的「本机副本需要修复」（ADMIN-US-236）：同步工作台内核随 `change` 取走，`found` 与需要处理存储里同一标识的那条经
+   * `mergeLocalCopyItem()` 合并后登记，`resolved` 移除那一条。取走即清空；同一条目的多次登记已在这里合并；换了工作台时之前的登记作废。
+   * @returns 待登记的条目与已解决的条目标识
+   */
+  takeLocalCopyReports(): LocalCopyReport[] {
+    const reports = this.localCopyScope() === this.localCopySpace ? [...this.localCopyReports.values()] : [];
+    this.localCopyReports.clear();
+    return reports;
+  }
+  /**
+   * 轻修复「搬到新分支」（ADMIN-US-236 AC#2）：`mirror-dirty` 遮罩与需要处理条目上的同一个命令（调用方已确认）。主干镜像上的本机修改
+   * 原地搬到一条新分支（找回、系统起名、仅在此设备），回到本页打开着的分支或拉取前的位置（读到过团队页即身份联网确认过，本会话没打开
+   * 过的分支也能回去；离线进入、还没读到时只回到本会话打开过的）；全程本机、不下载，离线可做。编辑界面先卸载
+   * （期间库要切到新分支再回去），本页未保存的输入随之放弃（确认框已写明）。完成后撤遮罩、误写条目已解决；没做完时内核已撤回（零变化），
+   * 本页重新定位置——镜像上仍有修改就照旧起遮罩——再把原因交给调用方。
+   * @param name - 新分支的名称（「找回 〈日期时间〉」）；与我已有的分支重名时内核在末尾加序号
+   * @returns 结束时的位置、搬走的条数与新分支的名称
+   */
+  async moveMirror(name: string): Promise<MirrorMoved> {
+    const user = this.user;
+    const workspace = this.workspace;
+    demand(user && workspace, 'missing', '先进入工作台');
+    demand(this.tasks.repairable, 'unsupported', repairStoreMissing);
+    const schema = await this.current(this.loadSchema());
+    const scope = { userId: user.id, ...pick(workspace) };
+    const origin = this.task?.branchId;
+    // 身份联网确认过（同进入时的定位置）：读到过团队页；离线进入、还没联网读到时为 false
+    const verified = this.snapshot !== null;
+    this.unsavedInput = false;
+    this.closeTask();
+    this.changed();
+    const epoch = ++this.generation;
+    let moved: MirrorMoved;
+    try {
+      moved = await this.current(this.tasks.moveMirror(scope, { schema, name, origin, verified }), epoch);
+    } catch (error) {
+      if (epoch === this.generation) await this.relocate();
+      throw error;
+    }
+    this.gate = null;
+    this.queueLocalCopy({ type: 'resolved', id: 'local-copy:mirror' });
+    this.showTask(moved.view);
+    return moved;
+  }
   /** 此设备当前空间的本机主干头（ADMIN-US-230）；没进入空间或没记下时为 null。 */
   localMainHead(): string | null {
     const user = this.user;
@@ -1454,10 +1542,8 @@ export class CollaborationController extends EventTarget {
     if (!user || !workspace || !data || !this.online) return null;
     const local = this.localMainHead();
     if (!local) return null;
-    const main =
-      local === data.head ?
-        0
-      : (await this.reader.history(workspace, { head: data.head, until: local }, { limit: 100 })).commits.length;
+    const main = local === data.head ? 0 : await this.mainBehind(workspace, data.head, local);
+    if (main === null) return null;
     // 当前分支在云端领先本机的版本；云端头是本机自己的版本（推送已被接受、回执还没确认）时不算待拉取
     const task = this.task;
     const remote = task && data.tasks.find(item => item.id === task.context.taskId);
@@ -1484,10 +1570,16 @@ export class CollaborationController extends EventTarget {
     demand(this.task && this.workspace, 'missing', '先打开分支');
     const open = this.task;
     const epoch = this.generation;
-    const { summary, view } = await this.current(
-      this.tasks.pullMain(open.context, this.download(this.workspace)),
-      epoch
-    );
+    let landed: { summary: PullSummary; view: TaskView };
+    try {
+      landed = await this.current(this.tasks.pullMain(open.context, this.download(this.workspace)), epoch);
+    } catch (error) {
+      // 主干镜像上有本机修改（ADMIN-US-236 检测点 2、3）：内核停在镜像上没导入，起遮罩列出误写的记录
+      const fault = localCopyOf(error);
+      if (fault?.subkind === 'mirror') await this.noteLocalCopy(fault);
+      throw error;
+    }
+    const { summary, view } = landed;
     if (this.task?.context.taskId === open.context.taskId) this.task = view;
     await this.followMergedPull(view);
     this.changed();
@@ -2407,7 +2499,12 @@ export class CollaborationController extends EventTarget {
     const epoch = this.generation;
     const landed = await this.tasks.landMerge(open.context, this.download(workspace), { head, from }).then(
       value => value,
-      () => null
+      // 本机副本问题照样登记（主干镜像上有本机修改时内核停在镜像上，要起遮罩），不提示：这次合并留给拉取
+      async (error: unknown) => {
+        const fault = localCopyOf(error);
+        if (fault) await this.noteLocalCopy(fault);
+        return null;
+      }
     );
     if (!landed || epoch !== this.generation) return;
     if (this.task?.context.taskId === open.context.taskId) this.task = landed.view;
@@ -2576,10 +2673,29 @@ export class CollaborationController extends EventTarget {
       }
     }
     if (!this.spaceLoadFailed && epoch === this.generation) {
-      const editable = !!this.snapshot?.members.find(m => m.id === user.id)?.permissions.includes('edit');
+      const editable = this.editableIn(user.id);
       const scope = { userId: user.id, ...pick(workspace) };
       this.showTask(await this.current(this.locateOrGate(scope, { editable }), epoch));
     }
+  }
+  /**
+   * 云端主干头沿第一父链走到本机主干头之间的版本数（最多 100）。走到根也没遇到、本机主干头反过来也走不到云端主干头时，本机主干头不在
+   * 云端主干上（ADMIN-US-236 检测点 2）：登记需要重新载入，返回 null（未知）；反过来走到了说明只是本页的团队页落后于本机（另一个标签页
+   * 刚拉取过），主干部分为 0。一页没读完的不下结论。
+   */
+  private async mainBehind(workspace: WorkspaceEntry, head: string, local: string): Promise<number | null> {
+    const page = await this.reader.history(workspace, { head, until: local }, { limit: 100 });
+    if (chainEnd(page, local) !== 'root') return page.commits.length;
+    const back = await this.reader.history(workspace, { head: local, until: head }, { limit: 100 });
+    if (chainEnd(back, head) !== 'root') return 0;
+    await this.noteLocalCopy({
+      subkind: 'reload',
+      cause: 'main-off-chain',
+      branchId: null,
+      commitId: local,
+      entryCount: null
+    });
+    return null;
   }
   /**
    * 一个主干版本比本机主干头新几个版本（ADMIN-US-249 AC#14）：在云端主干头到本机主干头之间（第一父链，最多 100 个）就是要先拉取的数量，
@@ -2595,8 +2711,8 @@ export class CollaborationController extends EventTarget {
     return index === -1 ? 0 : page.commits.length - index;
   }
   /**
-   * 确定位置；位置自检发现主干镜像上有本机修改时（ADMIN-US-250 AC#7）起 `mirror-dirty` 遮罩、不停到任何分支上，
-   * 唯一的出路是离开此空间（修复入口随 ADMIN-US-236）。
+   * 确定位置；位置自检发现主干镜像上有本机修改时（ADMIN-US-250 AC#7）起 `mirror-dirty` 遮罩、不停到任何分支上，登记误写条目，
+   * 出路是「搬到新分支」（ADMIN-US-236）与本机数据。
    */
   private async locateOrGate(
     scope: { userId: string; teamId: string; appId: string },
@@ -2610,12 +2726,116 @@ export class CollaborationController extends EventTarget {
     try {
       return await this.tasks.locate(scope, { ...options, remote });
     } catch (error) {
-      if (error instanceof CollaborationError && error.code === 'mirror-dirty') {
-        this.gate = { reason: 'mirror-dirty' };
-        this.changed();
-      }
+      if (error instanceof CollaborationError && error.code === 'mirror-dirty')
+        await this.strandOnMirror('mirror-write');
       throw error;
     }
+  }
+  /**
+   * 进入、跟随与重新定位置时定位工作分支用的本机前置条件：团队页成员列表里我有没有编辑权（不是入口显隐，服务端照旧逐条裁决）。
+   * 没读到团队页时为 false。
+   */
+  private editableIn(userId: string): boolean {
+    return !!this.snapshot?.members.find(m => m.id === userId)?.permissions.includes('edit');
+  }
+  /**
+   * 跟随时重新定位置（ADMIN-US-250 的跟随方）：同 {@link locateOrGate} 的位置自检，主干镜像上有本机修改时起遮罩并交回 null（不停到任何
+   * 分支上），其余错误照常抛出。
+   */
+  private async locateOrStrand(scope: SpaceScope, editable: boolean): Promise<TaskView | null> {
+    try {
+      return await this.tasks.locate(scope, { editable });
+    } catch (error) {
+      if (!(error instanceof CollaborationError && error.code === 'mirror-dirty')) throw error;
+      await this.strandOnMirror('mirror-write');
+      return null;
+    }
+  }
+  /**
+   * 本页没有打开着的分支（被位置自检拦在主干镜像上，或本页的修复没做完）时重新定位置（ADMIN-US-236 AC#8）：关库重开、重新定位置，
+   * 不刷新即恢复；镜像上仍有本机修改就照旧起遮罩。
+   */
+  private async relocate(): Promise<void> {
+    const user = this.user;
+    const workspace = this.workspace;
+    if (!user || !workspace) return this.changed();
+    this.closeTask();
+    this.changed();
+    await this.tasks.detach();
+    const editable = this.editableIn(user.id);
+    const epoch = ++this.generation;
+    const view = await this.current(this.locateOrStrand({ userId: user.id, ...pick(workspace) }, editable), epoch);
+    if (view) this.showTask(view);
+  }
+  /**
+   * 库停在主干镜像上、镜像上有本机修改（ADMIN-US-236 AC#1）：起 `mirror-dirty` 遮罩，列出误写的记录（按记录折叠，显示名取标题字段），
+   * 登记误写条目（条数与遮罩列出的一致）。库已关（离开了工作台）、已不在主干镜像上或镜像已干净时什么都不做：失败处理里调用，不再抛错。
+   * @param cause - 成因码（`mirror-write`，或平台的 `dirty_working_tree`）
+   */
+  private async strandOnMirror(cause: string): Promise<void> {
+    const database = this.tasks.database;
+    if (!database) return;
+    const status = await database.tree.status();
+    if (status.branchId !== sharedBranchId || (!status.entryCount && !status.restoring)) return;
+    const { entries } = await database.tree.diff();
+    const records = mirrorRecords(entries, this.schema());
+    this.gate = { reason: 'mirror-dirty', records };
+    this.queueLocalCopy({
+      type: 'found',
+      item: localCopyItem({ subkind: 'mirror', cause, at: Date.now(), count: records.length })
+    });
+  }
+  /**
+   * 登记一处本机副本问题（ADMIN-US-236）：误写起遮罩并登记（遮罩已是误写时不重读）；需要重新载入的写明此设备上将保留的未推送修改
+   * 与涉及的分支，版本图损坏的是当前分支时挂在它上面、拦它的推送。还没进入工作台时没有可登记的地方。
+   */
+  private async noteLocalCopy(fault: LocalCopyFault): Promise<void> {
+    if (!this.user || !this.workspace) return;
+    if (fault.subkind === 'mirror') {
+      if (this.gate?.reason !== 'mirror-dirty') await this.strandOnMirror(fault.cause);
+      return this.changed();
+    }
+    this.queueLocalCopy({ type: 'found', item: localCopyItem(this.reloadFacts(fault, this.user.id, this.workspace)) });
+    this.changed();
+  }
+  /** 需要重新载入的条目事实：此设备上这个工作台各分支本机记录里的 ↑N 之和与有修改的分支名；损坏的是当前分支时带上它。 */
+  private reloadFacts(fault: LocalCopyFault, userId: string, workspace: SpaceKey): LocalCopyFacts {
+    const entries = this.tasks.ledger.list(userId).filter(entry => sameSpace(entry.context, workspace));
+    const pending = entries.filter(entry => entry.unpushed > 0);
+    const open = this.task;
+    const corrupted = fault.cause === 'commit_graph_corrupted' && open !== null && fault.branchId === open.branchId;
+    return {
+      subkind: 'reload',
+      cause: fault.cause,
+      at: Date.now(),
+      unpushed: pending.reduce((sum, entry) => sum + entry.unpushed, 0),
+      branches: pending.map(entry => entry.name || tx('主干')),
+      current: corrupted ? { taskId: open.context.taskId, name: open.name || tx('主干') } : null,
+      branchId: fault.branchId,
+      commitId: fault.commitId
+    };
+  }
+  /** 排一条登记，同一条目标识的合并（{@link takeLocalCopyReports}）；换了工作台时先清掉之前的。 */
+  private queueLocalCopy(report: LocalCopyReport): void {
+    const space = this.localCopyScope();
+    if (space !== this.localCopySpace) {
+      this.localCopyReports.clear();
+      this.localCopySpace = space;
+    }
+    const id = report.type === 'found' ? report.item.id : report.id;
+    const queued = this.localCopyReports.get(id);
+    this.localCopyReports.set(
+      id,
+      report.type === 'found' && queued?.type === 'found' ?
+        { type: 'found', item: mergeLocalCopyItem(queued.item, report.item) }
+      : report
+    );
+  }
+  /** 当前的 身份 × 工作台（JSON 数组）；没进入时是空串。 */
+  private localCopyScope(): string {
+    return this.user && this.workspace ?
+        JSON.stringify([this.user.id, this.workspace.teamId, this.workspace.appId])
+      : '';
   }
   /**
    * 升级前停着的旧任务分支（ADMIN-US-251）在本人分支窗口（最近 {@link teamWindowSize} 条）之外时，先把它按标识带进团队页：团队库当前的
@@ -2654,11 +2874,26 @@ export class CollaborationController extends EventTarget {
     }
     // 本页还在首次载入（排队等另一个标签页载入完）：显示的是同一个载入页，不叠遮罩，载入完再自己定位置
     if (message.type !== 'begin' || message.operation === 'push' || this.spaceLoading) return;
+    // 被位置自检拦在主干镜像上、没有打开着的分支（ADMIN-US-236 AC#8）：那一页可能正在修复，轮到之后按它结束时的位置决定
+    const stranded = this.gate?.reason === 'mirror-dirty' && !this.task ? this.gate : null;
     this.gate = { reason: 'busy', operation: message.operation, remote: true, startedAt: message.startedAt };
     this.changed();
     const position = await this.tasks.waitTurn();
     if (this.gate?.reason === 'busy' && this.gate.remote) this.gate = null;
+    if (stranded) return this.followStranded(stranded, position);
     await this.followSpace(position);
+  }
+  /**
+   * 被位置自检拦在主干镜像上的本页跟随另一个标签页的独占段（ADMIN-US-236 AC#8）：那一段停在了别的分支上（搬完了），或发起页没留下
+   * 位置（被关掉或崩溃，修复可能做了一半）时重新定位置；仍停在主干镜像上（它也被拦下，或修复没做成）时镜像照旧写脏，遮罩原样放回、
+   * 不重新定位置——重新定位置本身是一个独占段，几个被拦下的标签页互相响应会无休止地关库重开。
+   * @param gate - 另一个标签页开始独占段之前本页的 `mirror-dirty` 遮罩
+   * @param position - 发起页结束时所在的平台分支（{@link TeamTasks.waitTurn}）
+   */
+  private async followStranded(gate: SpaceGate, position: string | null | undefined): Promise<void> {
+    if (position !== sharedBranchId) return this.relocate();
+    if (!this.gate && !this.task) this.gate = gate;
+    this.changed();
   }
   /**
    * 另一个标签页推送完（ADMIN-US-250 AC#5）：边界推进了就清撤销栈；那一页确认时捕获位已过期、什么都没存没传时边界没动，本页保存过的
@@ -2699,9 +2934,11 @@ export class CollaborationController extends EventTarget {
     this.closeTask();
     this.changed();
     await this.tasks.detach();
-    const editable = !!this.snapshot?.members.find(m => m.id === user.id)?.permissions.includes('edit');
+    const editable = this.editableIn(user.id);
     const epoch = ++this.generation;
-    const view = await this.current(this.tasks.locate({ userId: user.id, ...pick(workspace) }, { editable }), epoch);
+    // 位置自检拦在主干镜像上时起遮罩、不停到任何分支上（ADMIN-US-236）
+    const view = await this.current(this.locateOrStrand({ userId: user.id, ...pick(workspace) }, editable), epoch);
+    if (!view) return this.changed();
     if (view.branchId !== open.branchId) this.followed = view.name || tx('主干');
     this.showTask(view);
   }
@@ -2922,11 +3159,17 @@ export class CollaborationController extends EventTarget {
     if (!write || !open || !database || !user) return false;
     const { branchId } = await database.tree.status();
     if (branchId === open.branchId) return false;
-    const to = this.tasks.ledger.list(user.id).find(entry => entry.branchId === branchId);
-    this.gate =
-      branchId === sharedBranchId ?
-        { reason: 'mirror-dirty' }
-      : { reason: 'misplaced', entity: write.entity, record: write.id, branch: to?.name || tx('主干'), branchId };
+    if (branchId === sharedBranchId) await this.strandOnMirror('mirror-write');
+    else {
+      const to = this.tasks.ledger.list(user.id).find(entry => entry.branchId === branchId);
+      this.gate = {
+        reason: 'misplaced',
+        entity: write.entity,
+        record: write.id,
+        branch: to?.name || tx('主干'),
+        branchId
+      };
+    }
     this.changed();
     return true;
   }

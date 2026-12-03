@@ -10,6 +10,7 @@ import {
   type SchemaManifest
 } from '../model.js';
 import type { ExchangeBranch } from '../reader.js';
+import { snapshotGrants, spaceFeatureState } from '../space-features.js';
 import {
   carryBlocker,
   carryRefusal,
@@ -19,7 +20,19 @@ import {
   readMain,
   type CarryEntry
 } from './carry.js';
+import {
+  classifyImportRejection,
+  localCopyError,
+  localCopyOf,
+  mirrorChanges,
+  mirrorUnitKey,
+  moveForbiddenReason,
+  type ImportRejection,
+  type ImportTarget,
+  type MirrorPackage
+} from './local-copy-repair.js';
 import { summarizePull, type PullSummary } from './pull-summary.js';
+import type { RepairStore } from './repair-store.js';
 import type { SpaceLock, SpaceMessage, SpaceOperation } from './space-lock.js';
 import {
   contextKey,
@@ -106,8 +119,29 @@ export type RestoreRejection = Extract<WorkingTreeRestoreResult, { ok: false }>[
 export type RestoreOutcome =
   | { readonly ok: true; readonly view: TaskView; readonly restored: number }
   | { readonly ok: false; readonly reason: RestoreRejection | 'nothing' };
+/** 轻修复「搬到新分支」的结果（ADMIN-US-236）：结束时所在位置的状态、搬走的条数与新分支的名称。 */
+export interface MirrorMoved {
+  readonly view: TaskView;
+  readonly count: number;
+  readonly name: string;
+}
+/** 轻修复的输入：数据模式清单（读记录字段、写入顺序）、新分支的名称、搬完要回到的平台分支与身份是否联网确认过。 */
+export interface MirrorMoveOptions {
+  readonly schema: SchemaManifest;
+  /** 新分支的名称（「找回 〈日期时间〉」）；与我已有的分支重名时在末尾加序号 */
+  readonly name: string;
+  /** 搬完要回到的平台分支（本页打开着的分支）；不给时取拉取前记下的位置 */
+  readonly origin?: string | null;
+  /**
+   * 身份联网确认过（同 {@link TeamTasks.locate} 的 `verified`）：为 true 时搬完可以停到本会话没解锁过的已命名分支上（刷新后进入时被
+   * 位置自检拦下的页面回到拉取前的分支）并解除它的锁定；离线进入、还没联网确认时为 false，只停到本会话解锁过的或未命名的位置上
+   */
+  readonly verified: boolean;
+}
 /** 共享分支在团队库里的镜像分支：只经导入推进，用户不在这里编辑。 */
 export const sharedBranchId = 'main';
+/** 运行时没有修复包存储（IndexedDB）时修复停用的说法。 */
+export const repairStoreMissing = '此浏览器不能保存修复进度，无法修复本机副本';
 /** 一次请求里提交之外的部分（命令类型、任务 ID、幂等键、期望头）预留的字节数。 */
 const envelopeBytes = 4096;
 const utf8 = new TextEncoder();
@@ -150,14 +184,21 @@ export class TeamTasks {
   get operating(): boolean {
     return this.running > 0;
   }
+  /** 有修复包存储、本机副本修复可用（ADMIN-US-236）；运行时没有 IndexedDB 时为 false。 */
+  get repairable(): boolean {
+    return this.repairs !== null;
+  }
   /**
    * @param ledger 本机任务账本。
    * @param open 打开团队库。
+   * @param coordinate 按空间给出锁与通道（ADMIN-US-250）；不给时不协调。
+   * @param repairs 本机副本修复的修复包存储（ADMIN-US-236）；为 null 时修复停用（运行时没有 IndexedDB），进入时也没有要续做的修复。
    */
   constructor(
     readonly ledger: TaskLedger,
     private readonly open: TeamOpener,
-    private readonly coordinate: SpaceCoordinator = () => undefined
+    private readonly coordinate: SpaceCoordinator = () => undefined,
+    private readonly repairs: RepairStore | null = null
   ) {}
   /**
    * 订阅空间级的事件（ADMIN-US-250）：本页进出独占段（遮罩）与另一个标签页发来的消息（跟随、重算计数）。
@@ -278,11 +319,20 @@ export class TeamTasks {
           await reachTestPoint('first-load-page');
           return page;
         };
-        const head = await pull(database, paged, { branch: 'shared' }, await headOf(database), undefined, page => {
-          const before = loaded;
-          loaded += page.imported;
-          report(page.remaining === null ? null : before + page.remaining);
-        }).finally(async () => {
+        const head = await pull(
+          database,
+          paged,
+          { branch: 'shared' },
+          {
+            target: 'mirror',
+            known: await headOf(database),
+            onPage: page => {
+              const before = loaded;
+              loaded += page.imported;
+              report(page.remaining === null ? null : before + page.remaining);
+            }
+          }
+        ).finally(async () => {
           if (origin !== sharedBranchId) await database.switchBranch(origin);
           this.ledger.setLoadOrigin(scope, null);
         });
@@ -359,6 +409,8 @@ export class TeamTasks {
       'enter',
       async () => {
         const database = await this.attach(scope);
+        // 轻修复在中途被打断（ADMIN-US-236）：先做完或撤回，再照常定位置
+        await this.settleMirrorMove(database, scope, verified);
         const existing = new Set(await database.branchIds());
         for (const entry of this.entriesOf(scope))
           if (entry.nameSource === 'unnamed' && !existing.has(entry.branchId)) this.ledger.remove(entry.context);
@@ -366,9 +418,10 @@ export class TeamTasks {
         // 恢复在中途被打断（ADMIN-US-258 AC#10）：回到原分支、删掉没完成的新分支，再照常定位置
         await this.abandonRestore(database, scope);
         let current = await database.currentBranch();
-        // 位置自检（ADMIN-US-250）：主干镜像上有本机修改时不切走、不放弃、不推送，交给界面起 mirror-dirty 遮罩
-        if (current === sharedBranchId && (await database.tree.status()).entryCount)
-          throw new CollaborationError('mirror-dirty', '本机副本需要修复，修改没有丢');
+        // 位置自检（ADMIN-US-250）：主干镜像上有本机修改时不切走、不放弃、不推送，交给界面起 mirror-dirty 遮罩；修复归 ADMIN-US-236
+        const { entryCount } = await database.tree.status();
+        if (current === sharedBranchId && entryCount)
+          throw new CollaborationError('mirror-dirty', '本机副本需要修复，修改没有丢', { entryCount });
         const mine = this.entriesOf(scope);
         current = await this.resumeInterruptedPull(database, scope, current, mine, existing);
         const here = mine.find(item => item.branchId === current);
@@ -707,7 +760,8 @@ export class TeamTasks {
       );
       const fresh = head !== entry.remoteHead;
       const branchId = fresh ? taskBranchId(context.taskId) : entry.branchId;
-      const follow = () => pull(database, download, { taskId: context.taskId }, entry.remoteHead);
+      const follow = () =>
+        pull(database, download, { taskId: context.taskId }, { target: 'branch', known: entry.remoteHead });
       if (fresh) await this.branchAt(database, branchId, entry.remoteHead);
       const remoteHead = fresh ? await onNewBranch(database, branchId, entry.branchId, follow) : await follow();
       this.ledger.write(context, current => ({
@@ -728,7 +782,7 @@ export class TeamTasks {
    */
   follow(context: Context, download: ExchangeDownload): Promise<TaskView> {
     return this.restart(context, (database, remoteHead) =>
-      pull(database, download, { taskId: context.taskId }, remoteHead)
+      pull(database, download, { taskId: context.taskId }, { target: 'branch', known: remoteHead })
     );
   }
   /**
@@ -814,6 +868,55 @@ export class TeamTasks {
     });
   }
   /**
+   * 轻修复「搬到新分支」（ADMIN-US-236 AC#2）：把主干镜像上的本机修改原地搬到一条新分支，全程本机、不下载、离线可做。在独占段里执行
+   * （遮罩挡住其他标签页，结束时清撤销栈）；没有编辑权时拒绝（写回走实体写入口），零变化。
+   *
+   * 先复制后放弃（同 ADMIN-US-273 的带走）：读出误写的条目与这些记录此刻的取值，修复包落盘（`captured`）→ 先写新分支的本机记录（找回、
+   * 系统起名、未登记），在本机主干头建分支、切过去按变更写入，核对条数 → 修复包记到 `written` → 回到主干镜像核对期间没有别的写入（两个
+   * 修订号与捕获时相同）再放弃 → 回到原位置（本页打开着的分支或拉取前记下的位置，其次是「主干」位置，再其次是新分支）→ 删修复包。放弃
+   * 之前任一步失败都撤掉新分支与它的记录、删修复包（零变化，修改仍在主干镜像上）再抛出；之后中断的由下次进入续做（{@link locate}）。
+   *
+   * @param options - 数据模式清单、新分支的名称、搬完要回到的位置与身份是否联网确认过
+   * @returns 结束时所在位置的状态、搬走的条数与新分支的名称
+   */
+  moveMirror(scope: TeamScope, options: MirrorMoveOptions): Promise<MirrorMoved> {
+    demand(scope.userId === this.userId, 'locked', '账号不匹配');
+    const repairs = this.repairs;
+    demand(repairs, 'unsupported', repairStoreMissing);
+    // 独占段的动作名暂用切换分支：遮罩上的「本机副本修复」待空间锁的占用表登记 `repair`（ADMIN-US-236 交接）
+    return this.guarded(scope, 'switch', async () => {
+      const database = await this.attach(scope);
+      // 经功能权限表的「写数据」一行判定（搬回分支走实体写入口），读团队库的授权快照
+      demand(
+        spaceFeatureState('write', snapshotGrants(database)).state === 'available',
+        'forbidden',
+        moveForbiddenReason
+      );
+      await this.settleMirrorMove(database, scope, options.verified);
+      if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+      const status = await database.tree.status();
+      demand(status.entryCount > 0, 'stale', '主干镜像上已没有要搬的修改');
+      const captured = await this.captureMirror(database, scope, status, options);
+      await repairs.put(scope, captured);
+      const written: MirrorPackage = { ...captured, step: 'written' };
+      try {
+        await this.copyMirror(database, scope, captured);
+        await repairs.put(scope, written);
+        demand(await this.discardMirror(database, written), 'stale', '其他页面已改动这条分支，请保留输入后重新打开');
+      } catch (error) {
+        await this.abandonMirrorMove(database, scope, captured);
+        throw error;
+      }
+      const entry = await this.finishMirrorMove(database, scope, written, options.verified);
+      const view = await this.enter(
+        database,
+        entry ?? (await this.createWorkingBranch(database, scope, '', 'unnamed')),
+        options.verified
+      );
+      return { view, count: written.changes.length, name: written.name };
+    });
+  }
+  /**
    * 恢复到主干上的某个版本（ADMIN-US-258 步骤三，契约 C09）：纯本机，全程不发云端请求，离线可用。在独占段里先记下恢复进行中的标记，
    * 切到主干镜像、在本机主干头建新分支并切过去（`createBranchFromCommit()` 只接受当前分支历史里的版本，当前分支落后时本机主干头不在
    * 它的历史里），再在新分支上 `restore()` 到目标版本，差异成为新分支上的未推送修改。恢复出改动时登记一条仅在此设备、系统起名的分支
@@ -861,6 +964,138 @@ export class TeamTasks {
     });
   }
   /**
+   * 读出主干镜像上要搬的修改，组成修复包（`captured`）：工作树条目、这些记录此刻的取值（{@link readCurrent}）与要写回的修改
+   * （{@link mirrorChanges}），新分支的标识与名称（与我已有的分支重名时在末尾加序号），本机主干头与捕获时的两个修订号。
+   */
+  private async captureMirror(
+    database: TeamDatabase,
+    scope: TeamScope,
+    status: TreeStatus,
+    options: MirrorMoveOptions
+  ): Promise<MirrorPackage> {
+    const { entries } = await database.tree.diff();
+    const current = await readCurrent(database, options.schema, entries);
+    const changes = mirrorChanges(entries, current, options.schema);
+    const taken = new Set(this.entriesOf(scope).map(entry => entry.name));
+    let name = options.name;
+    for (let index = 2; taken.has(name); index++) name = `${options.name} ${index}`;
+    const taskId = crypto.randomUUID();
+    return {
+      kind: 'mirror',
+      step: 'captured',
+      origin: options.origin ?? this.ledger.pullOrigin(scope),
+      taskId,
+      branchId: taskBranchId(taskId),
+      name,
+      head: await headOf(database),
+      changes,
+      units: entries.map(mirrorUnitKey),
+      order: writeOrder(options.schema),
+      revision: { head: status.headRevision, workingTree: status.workingTreeRevision }
+    };
+  }
+  /**
+   * 把修复包里的修改写到新分支上（可重入）：没有记录就先写记录（找回、系统起名、未登记），分支不在就回到主干镜像在本机主干头建它，
+   * 切过去，还没写过就按变更写入；最后核对条目数等于修改数。修复包里没有可写回的修改（只改了系统字段）时什么都不建。
+   */
+  private async copyMirror(database: TeamDatabase, scope: TeamScope, pack: MirrorPackage): Promise<void> {
+    if (!pack.changes.length) return;
+    const context = { ...scope, taskId: pack.taskId };
+    if (!this.ledger.read(context))
+      this.ledger.write(context, () => localEntry(context, pack.branchId, pack.head, pack.name, 'system'));
+    if (!(await database.branchIds()).includes(pack.branchId)) {
+      if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+      await this.branchAt(database, pack.branchId, pack.head);
+    }
+    if (!(await this.entryCountOn(database, pack.branchId))) await database.writeChanges(pack.changes, pack.order);
+    demand((await database.tree.status()).entryCount === pack.changes.length, 'internal', '没能把修改完整写到新分支');
+  }
+  /**
+   * 放弃主干镜像上的修改（修改已在新分支上）：切到主干镜像；已经干净就算放弃过；两个修订号与捕获时相同（期间没有别的写入）才放弃。
+   * @returns 主干镜像已干净；期间有别的写入、没有放弃时为 false
+   */
+  private async discardMirror(database: TeamDatabase, pack: MirrorPackage): Promise<boolean> {
+    if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+    const status = await database.tree.status();
+    if (!status.entryCount && !status.restoring) return true;
+    const untouched =
+      status.headRevision === pack.revision.head && status.workingTreeRevision === pack.revision.workingTree;
+    if (!untouched) return false;
+    return (await database.tree.discard(credentials(status))).ok;
+  }
+  /** 撤回没做完的搬动：撤掉新分支（回到主干镜像，修改都还在上面）与它的记录，删修复包。 */
+  private async abandonMirrorMove(database: TeamDatabase, scope: TeamScope, pack: MirrorPackage): Promise<void> {
+    if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+    if ((await database.branchIds()).includes(pack.branchId)) await database.removeBranch(pack.branchId);
+    this.ledger.remove({ ...scope, taskId: pack.taskId });
+    await this.repairs?.delete(scope);
+  }
+  /**
+   * 搬完之后的收尾：主干镜像还有本机修改（续做时发现别的写入）就停在镜像上、拉取前的位置留着，交给位置自检起遮罩；否则切到原位置
+   * （本页打开着的分支或拉取前记下的位置，要在库里、本机记录认得、能停上去），其次是「主干」位置，再其次是新分支，清掉拉取前的位置。
+   * 最后删修复包。
+   * @param verified - 身份刚联网确认过（已命名的分支没在本会话解锁过也能停上去，同 {@link locate}）
+   * @returns 停到的位置；停在主干镜像上或没有可停的位置时为 undefined
+   */
+  private async finishMirrorMove(
+    database: TeamDatabase,
+    scope: TeamScope,
+    pack: MirrorPackage,
+    verified: boolean
+  ): Promise<TaskEntry | undefined> {
+    const status = await database.tree.status();
+    const dirty = status.branchId === sharedBranchId && (status.entryCount > 0 || status.restoring);
+    const target = dirty ? undefined : await this.moveTarget(database, scope, pack, verified);
+    if (target) {
+      await database.switchBranch(target.branchId);
+      this.ledger.setPullOrigin(scope, null);
+    }
+    await this.repairs?.delete(scope);
+    return target;
+  }
+  /** 搬完要停的位置：原位置、「主干」位置、新分支，依次取第一个库里还在、能停上去的。 */
+  private async moveTarget(
+    database: TeamDatabase,
+    scope: TeamScope,
+    pack: MirrorPackage,
+    verified: boolean
+  ): Promise<TaskEntry | undefined> {
+    const branches = new Set(await database.branchIds());
+    const mine = this.entriesOf(scope).filter(entry => branches.has(entry.branchId));
+    const openable = (entry: TaskEntry) =>
+      verified || entry.nameSource === 'unnamed' || this.unlocked.has(contextKey(entry.context));
+    return (
+      mine.find(entry => entry.branchId === pack.origin && openable(entry)) ??
+      mine.find(entry => entry.nameSource === 'unnamed') ??
+      mine.find(entry => entry.context.taskId === pack.taskId)
+    );
+  }
+  /**
+   * 续做中断的轻修复（ADMIN-US-236，同 ADMIN-US-273 的 {@link settleCarries}）：没有修复包时什么都不做。`captured`（新分支还没写完，主干
+   * 镜像没放弃过）撤回到误写之前；`written` 先核对新分支上的修改齐全（可重入地补写），再按主干镜像的现场处理——已干净或期间没有别的写入
+   * 就放弃并回到原位置；有别的写入时看捕获时的条目是否都原样还在镜像上（按单元标识，{@link stillOnMirror}）：都在说明没放弃过，撤回新
+   * 分支（不重复），否则留下新分支、停在镜像上交给位置自检（不丢；分不清时宁可两边都有）。
+   */
+  private async settleMirrorMove(database: TeamDatabase, scope: TeamScope, verified: boolean): Promise<void> {
+    const pack = await this.repairs?.get(scope);
+    if (pack?.kind !== 'mirror') return;
+    if (pack.step === 'captured') return this.abandonMirrorMove(database, scope, pack);
+    if (!(await this.discardMirror(database, pack)) && (await this.stillOnMirror(database, pack)))
+      return this.abandonMirrorMove(database, scope, pack);
+    await this.copyMirror(database, scope, pack);
+    if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+    await this.finishMirrorMove(database, scope, pack, verified);
+  }
+  /**
+   * 捕获时的每一个条目都还原样在主干镜像的工作树里（按实体、记录与单元标识）：镜像没被放弃过。只比记录不够：放弃之后又保存了同一条
+   * 记录时记录还在、条目已是新的，据此撤掉新分支就两边都没有了。调用时停在主干镜像上。
+   */
+  private async stillOnMirror(database: TeamDatabase, pack: MirrorPackage): Promise<boolean> {
+    const { entries } = await database.tree.diff();
+    const units = new Set(entries.map(mirrorUnitKey));
+    return pack.units.every(unit => units.has(unit));
+  }
+  /**
    * 恢复没有完成（ADMIN-US-258 AC#5、AC#6、AC#10）：回到原分支（它已不在时停在主干镜像上，由进入时的定位另找位置），删掉恢复新建的分支
    * （建好了的话），清掉标记。没有进行中的恢复时什么都不做；新分支已登记进本机记录（恢复已完成）时只清标记。
    */
@@ -881,6 +1116,10 @@ export class TeamTasks {
   /**
    * 主干落地（拉取与合并之后的落地共用，在独占段内）：切到主干镜像导入（给了 `until` 时只到它），记下本机主干头与已命名分支的落后数，
    * 再回到原位置；停在「主干」位置时在新的本机主干头重建它。下载或导入中途失败时切回原分支，已落地的版本不回退。
+   *
+   * 本机副本自检（ADMIN-US-236 检测点 2、3）：切到主干镜像之后、导入之前读工作树，有条目或在恢复中即主干镜像被写入——一个版本都不导入；
+   * 落地期间每读一页、每导入一页之前再读一次，收到了本机写入就在这一页之前中止。这两种都停在主干镜像上、保留拉取前的位置（交给 mirror-dirty 遮罩与「搬到新分支」），
+   * 抛出误写的本机副本错误；导入被拒归「需要重新载入」时照常切回原分支再抛出。
    */
   private async landMain(
     context: Context,
@@ -889,28 +1128,44 @@ export class TeamTasks {
   ): Promise<{ summary: PullSummary; view: TaskView }> {
     const database = this.databaseOf(context);
     const entry = this.entryOf(context);
+    const scope = scopeOf(context);
     const trunk = entry.nameSource === 'unnamed' && !(await this.branchStatus(database, context)).entryCount;
     // 切到主干镜像之前记下原位置：落地途中被打断时，下次进入据它回到这条分支（ADMIN-US-250 AC#4、AC#6）
-    this.ledger.setPullOrigin(scopeOf(context), entry.branchId);
+    this.ledger.setPullOrigin(scope, entry.branchId);
     await database.switchBranch(sharedBranchId);
     await reachTestPoint('pull-landing');
+    const dirty = mirrorFault(await database.tree.status());
+    if (dirty) throw dirty;
     const before = await headOf(database);
     // 中途失败（断网、本机拒绝导入）时已落地的页不回退：照样记下本机主干头与落后数，再回到原位置报错，续拉只补剩下的
-    const failed = await pull(database, download, { branch: 'shared' }, before, until).then(
+    const failed = await pull(
+      database,
+      download,
+      { branch: 'shared' },
+      {
+        target: 'mirror',
+        known: before,
+        until,
+        // 落地期间每一页之前重读主干镜像的工作树：收到了本机写入就在这一页之前中止（导入自己写的不进工作树，不会误判）
+        abort: async () => mirrorFault(await database.tree.status())
+      }
+    ).then(
       () => null,
       (error: unknown) => ({ error })
     );
     const head = await headOf(database);
-    this.ledger.setMainHead(scopeOf(context), head);
+    this.ledger.setMainHead(scope, head);
     const { commits } = await database.tree.exportCommits({ afterCommitId: before });
     const summary = summarizePull(commits, head, before);
     const landed = summary.versions.length;
     if (landed)
-      for (const item of this.entriesOf(scopeOf(context)).filter(value => value.nameSource !== 'unnamed'))
+      for (const item of this.entriesOf(scope).filter(value => value.nameSource !== 'unnamed'))
         this.ledger.write(item.context, current => ({ ...current!, behind: current!.behind + landed }));
     if (failed) {
+      // 主干镜像被写入：停在镜像上，拉取前的位置留着
+      if (localCopyOf(failed.error)?.subkind === 'mirror') throw failed.error;
       await database.switchBranch(entry.branchId);
-      this.ledger.setPullOrigin(scopeOf(context), null);
+      this.ledger.setPullOrigin(scope, null);
       throw failed.error;
     }
     if (trunk && head !== entry.base) {
@@ -920,7 +1175,7 @@ export class TeamTasks {
       await database.removeBranch(entry.branchId);
       this.ledger.write(context, current => ({ ...current!, branchId, base: head, remoteHead: head }));
     } else await database.switchBranch(entry.branchId);
-    this.ledger.setPullOrigin(scopeOf(context), null);
+    this.ledger.setPullOrigin(scope, null);
     return { summary, view: await this.read(database, context) };
   }
   /**
@@ -993,11 +1248,11 @@ export class TeamTasks {
     current: () => void
   ): Promise<TaskEntry> {
     await database.switchBranch(sharedBranchId);
-    await pull(database, download, { branch: 'shared' }, await headOf(database));
+    await pull(database, download, { branch: 'shared' }, { target: 'mirror', known: await headOf(database) });
     const branchId = taskBranchId(task.id);
     await this.branchAt(database, branchId, task.base);
     const remoteHead = await onNewBranch(database, branchId, sharedBranchId, async () => {
-      const head = await pull(database, download, { taskId: task.id }, task.base);
+      const head = await pull(database, download, { taskId: task.id }, { target: 'branch', known: task.base });
       current();
       return head;
     });
@@ -1426,31 +1681,50 @@ function ownCommits(entries: readonly TreeLogEntry[], base: string): readonly Tr
   const end = entries.findIndex(entry => entry.commitId === base);
   return end < 0 ? entries : entries.slice(0, end);
 }
+/** 逐页导入（{@link pull}）的选项。 */
+interface PullOptions {
+  /** 导入的目标：主干镜像或一条分支；导入被拒时据它归类（{@link classifyImportRejection}） */
+  readonly target: ImportTarget;
+  /** 本机已有的提交（通常是当前头） */
+  readonly known: string;
+  /** 只导入到这个提交为止（合并之后的落地，ADMIN-US-235） */
+  readonly until?: string;
+  /** 每导入一页之后的报告（ADMIN-US-239 的进度） */
+  readonly onPage?: (page: PulledPage) => void;
+  /**
+   * 每读一页与每导入一页之前问一次：交回错误时本轮就此中止并抛出它，这一页不导入（ADMIN-US-236 检测点 3：主干镜像期间收到本机写入）；
+   * 交回 null 时继续
+   */
+  readonly abort?: () => Promise<Error | null>;
+}
 /**
  * 逐页导入一条分支在服务端的提交，直到下发接口说没有更多：每一页原样交给 `importCommits()`，`more` 时把这一页的头加进已知提交。
  * 说还有更多的页必须带来没见过的页尾提交；空页或重复的页说明下发接口违约，按响应格式不正确拒绝（`invalid`），不原地重读。
  * 给了 `until`（合并之后的落地，ADMIN-US-235）时读到含它的那一页为止，只导入它与它在这一页里的祖先，之后的不导入；最后一页也没有
- * 它时同样按 `invalid` 拒绝，这一页不导入。
- * @param known 本机已有的提交（通常是当前头）。
- * @param until 只导入到这个提交为止。
+ * 它时同样按 `invalid` 拒绝，这一页不导入。导入被拒时按目标归类后抛出（{@link importPage}）。
  * @returns 导入之后本机分支的头：服务端此刻的分支头，给了 `until` 时是它。
  */
 async function pull(
   database: TeamDatabase,
   download: ExchangeDownload,
   branch: ExchangeBranch,
-  known: string,
-  until?: string,
-  onPage?: (page: PulledPage) => void
+  options: PullOptions
 ): Promise<string> {
-  const seen = [known];
+  const { target, until, onPage } = options;
+  const seen = [options.known];
+  const stop = async () => {
+    const reason = await options.abort?.();
+    if (reason) throw reason;
+  };
   for (;;) {
+    await stop();
     const page = await withinStall(download(branch, seen), testLimit('pull-stall-ms', pullStallMs));
     const reached = until !== undefined && page.commits.some(commit => commit.commitId === until);
     // 读到最后一页也没有 `until`：一个版本都不导入
     demand(until === undefined || reached || page.more, 'invalid', '协作服务尚未配置或响应格式不正确');
     const commits = reached ? ancestry(page.commits, until) : page.commits;
-    if (commits.length) await importPage(database, commits);
+    await stop();
+    if (commits.length) await importPage(database, commits, target);
     onPage?.({ imported: commits.length, remaining: page.remaining ?? null });
     if (reached) return until;
     if (!page.more) return page.head;
@@ -1493,13 +1767,55 @@ function withinStall<T>(work: Promise<T>, limitMs: number): Promise<T> {
   });
   return Promise.race([work, stalled]).finally(() => clearTimeout(timer));
 }
-/** 导入一页提交；平台拒绝时按成因报错（工作树不干净时提示先处理本机修改，其余是本机与服务端的历史对不上）。 */
-async function importPage(database: TeamDatabase, commits: readonly CommitExchangeRecord[]): Promise<void> {
+/**
+ * 导入一页提交；平台拒绝时按目标归类成因再报错（{@link classifyImportRejection}，ADMIN-US-236）：本机副本问题抛出本机副本错误（误写或
+ * 需要重新载入）；分支上有修改时提示先处理本机修改；分叉与工作树检出位按历史对不上；捕获位过期按其他页面改动过；下发内容的问题按
+ * 响应不正确。捕获位对不上时先重读工作树再归类（期间是本机写入还是别的并发动作）。
+ * @param target - 导入的目标：主干镜像或一条分支
+ */
+async function importPage(
+  database: TeamDatabase,
+  commits: readonly CommitExchangeRecord[],
+  target: ImportTarget
+): Promise<void> {
   const status = await database.tree.status();
   const result = await database.tree.importCommits(commits, credentials(status));
   if (result.ok) return;
-  demand(result.reason !== 'dirty_working_tree', 'dirty', '本机有修改，请先保留或另存为新分支');
-  throw new CollaborationError('conflict', '本机历史与服务端不一致，无法导入云端版本', importDetails(result));
+  const now = result.reason === 'conflict' ? await database.tree.status() : status;
+  throw rejectionError(result, classifyImportRejection(result, target, now), now);
+}
+/** 归类之后的导入被拒换成协作错误：说法是词条原文，诊断只带成因与平台给出的标识。 */
+function rejectionError(
+  result: ImportRejection,
+  verdict: ReturnType<typeof classifyImportRejection>,
+  status: TreeStatus
+): CollaborationError {
+  const details = importDetails(result);
+  if (verdict.kind === 'local-copy')
+    return localCopyError({
+      subkind: verdict.subkind,
+      cause: result.reason,
+      branchId: status.branchId,
+      commitId: typeof details['commitId'] === 'string' ? details['commitId'] : null,
+      entryCount: verdict.subkind === 'mirror' ? status.entryCount : null
+    });
+  if (verdict.kind === 'dirty') return new CollaborationError('dirty', '本机有修改，请先保留或另存为新分支');
+  if (verdict.kind === 'stale')
+    return new CollaborationError('stale', '其他页面已改动这条分支，请保留输入后重新打开', details);
+  if (verdict.kind === 'invalid')
+    return new CollaborationError('invalid', '云端下发的版本本机无法导入：应用更新后再拉取', details);
+  return new CollaborationError('conflict', '本机历史与服务端不一致，无法导入云端版本', details);
+}
+/** 主干镜像上有本机修改（条目或未结束的恢复）时的本机副本错误（误写）；干净时为 null。 */
+function mirrorFault(status: TreeStatus): CollaborationError | null {
+  if (!status.entryCount && !status.restoring) return null;
+  return localCopyError({
+    subkind: 'mirror',
+    cause: 'mirror-write',
+    branchId: status.branchId,
+    commitId: null,
+    entryCount: status.entryCount
+  });
 }
 /** 导入被拒时附带的诊断：成因与平台给出的提交或问题枚举，不含任何补丁内容。 */
 function importDetails(result: Exclude<CommitImportResult, { ok: true }>): Record<string, unknown> {

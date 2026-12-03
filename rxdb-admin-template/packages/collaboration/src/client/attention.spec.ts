@@ -123,14 +123,36 @@ describe('条目形状的扩展、类型表与合集（ADMIN-US-232）', () => {
       ['discard', false],
       ['move', true],
       ['open-branch', false],
-      ['dismiss', false]
+      ['dismiss', false],
+      ['move-mirror', false],
+      ['reload', true],
+      ['resume', true]
     ]);
     expect(attentionKinds).toEqual({
       diverged: { source: 'stored', blocks: true },
       uncertain: { source: 'derived', blocks: false },
       permission: { source: 'derived', blocks: false },
-      merged: { source: 'derived', blocks: false }
+      merged: { source: 'derived', blocks: false },
+      'local-copy': { source: 'stored', blocks: false }
     });
+  });
+
+  it('本机副本需要修复（ADMIN-US-236）：落盘的 local-copy 条目带子类，刷新后读回；三个动作与 ADMIN-US-235 的「搬到新分支」是不同的标识', () => {
+    expect(attentionActions['move-mirror']).toEqual({ id: 'move-mirror', label: '搬到新分支', online: false });
+    expect(attentionActions.reload).toEqual({ id: 'reload', label: '重新载入本机副本', online: true });
+    expect(attentionActions.resume).toEqual({ id: 'resume', label: '继续修复', online: true });
+    expect(attentionActions['move-mirror'].id).not.toBe(attentionActions.move.id);
+    const storage = new MemoryStorage();
+    new AttentionStore(storage, space).register({
+      ...item('local-copy:mirror', 3, null),
+      kind: 'local-copy',
+      subkind: 'mirror',
+      actions: [attentionActions['move-mirror']],
+      blocks: false
+    });
+    expect(new AttentionStore(storage, space).list()).toMatchObject([
+      { id: 'local-copy:mirror', kind: 'local-copy', subkind: 'mirror', actions: [{ id: 'move-mirror' }] }
+    ]);
   });
 
   it('落盘的条目带子类、技术详情与对应事件，刷新后原样读回；形状不完整（阶段 1 的旧形状、没有动作）的跳过并清掉', () => {

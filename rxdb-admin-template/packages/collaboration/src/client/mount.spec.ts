@@ -103,6 +103,9 @@ const h = vi.hoisted(() => {
     followed: string | null = null;
     resolveMoved = vi.fn(async () => undefined);
     resolveMisplaced = vi.fn(async () => undefined);
+    /** 「搬到新分支」此刻被拦下的原因（ADMIN-US-236）；可用时为 null。 */
+    mirrorMoveBlocked: string | null = null;
+    moveMirror = vi.fn<(name: string) => Promise<void>>(async () => undefined);
     acknowledgeMergedGate = vi.fn(() => {
       this.gate = null;
     });
@@ -1178,7 +1181,7 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     };
     const page = setup(member);
     await settle();
-    page.controller.gate = { reason: 'mirror-dirty' };
+    page.controller.gate = { reason: 'mirror-dirty', records: [{ entity: 'AssetCategory', name: '甲' }] };
     page.controller.changed();
     await settle();
     const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
@@ -1189,6 +1192,65 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     actions[0]!.click();
     await settle();
     expect(page.route.navigate).toHaveBeenLastCalledWith('/local');
+  });
+  it('mirror-dirty（ADMIN-US-236 AC#1、AC#2）：写明几条修改存到了不该存的位置并列出记录显示名，不带错误码；「搬到新分支」先在遮罩上确认，返回回到第一步，确认后以「找回」加日期时间的名称交给控制器', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member);
+    await settle();
+    page.controller.gate = {
+      reason: 'mirror-dirty',
+      records: [
+        { entity: 'AssetCategory', name: '甲' },
+        { entity: 'AssetCategory', name: '乙' }
+      ]
+    };
+    page.controller.changed();
+    await settle();
+    const gate = () => document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(gate().dataset['reason']).toBe('mirror-dirty');
+    expect(gate().textContent).toContain('有 2 条修改存到了不该存的位置');
+    const names = [...gate().querySelectorAll<HTMLElement>('[data-testid="mirror-gate-record"]')];
+    expect(names.map(node => node.textContent)).toEqual(['甲', '乙']);
+    expect(names.every(node => node.dataset['userContent'] === 'true')).toBe(true);
+    expect(gate().textContent).not.toMatch(/mirror|错误码|AssetCategory/);
+    gate().querySelector<HTMLElement>('[data-testid="mirror-gate-move"]')!.click();
+    await settle();
+    expect(gate().querySelector('[data-testid="mirror-move-confirm"]')!.textContent).toContain('2 条修改');
+    expect(page.controller.moveMirror).not.toHaveBeenCalled();
+    gate().querySelector<HTMLElement>('[data-testid="mirror-move-cancel"]')!.click();
+    await settle();
+    expect(gate().querySelector('[data-testid="mirror-move-confirm"]')).toBeNull();
+    gate().querySelector<HTMLElement>('[data-testid="mirror-gate-move"]')!.click();
+    await settle();
+    gate().querySelector<HTMLElement>('[data-testid="mirror-move-accept"]')!.click();
+    await settle();
+    expect(page.controller.moveMirror).toHaveBeenCalledOnce();
+    expect(page.controller.moveMirror.mock.calls[0]![0]).toMatch(/^找回 /);
+  });
+  it('mirror-dirty：修复停用（此浏览器不能保存修复进度、或没有编辑权）时「搬到新分支」停用并读出原因，点它不进确认', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member);
+    await settle();
+    page.controller.mirrorMoveBlocked = '此浏览器不能保存修复进度，无法修复本机副本';
+    page.controller.gate = { reason: 'mirror-dirty', records: [{ entity: 'AssetCategory', name: '甲' }] };
+    page.controller.changed();
+    await settle();
+    const gate = () => document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    const move = gate().querySelector<HTMLElement>('[data-testid="mirror-gate-move"]')!;
+    expect(move.getAttribute('aria-disabled')).toBe('true');
+    const reason = document.getElementById(move.getAttribute('aria-describedby')!)!;
+    expect(reason.textContent).toBe('此浏览器不能保存修复进度，无法修复本机副本');
+    move.click();
+    await settle();
+    expect(gate().querySelector('[data-testid="mirror-move-confirm"]')).toBeNull();
+    page.controller.mirrorMoveBlocked = null;
+    page.controller.changed();
+    await settle();
+    expect(gate().querySelector('[data-testid="mirror-gate-move"]')!.hasAttribute('aria-disabled')).toBe(false);
   });
   it('misplaced：写明哪条记录存到了哪条分支、保存没有回退；唯一的出路是「知道了」（ADMIN-US-250 AC#9）', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

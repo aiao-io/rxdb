@@ -4,7 +4,7 @@ import { noSpaceAccess } from '../space-features.js';
 import { pageHeader, type CollaborationView } from './chrome.js';
 import type { SpaceGate } from './controller.js';
 import type { Disclosures } from './disclosure.js';
-import { alert, button, closeModals, element, emptyState, modalActions } from './elements.js';
+import { alert, button, closeModals, element, emptyState, modalActions, userElement } from './elements.js';
 import { entityPageNotes } from './entity-notes.js';
 import { FormDrafts } from './form-drafts.js';
 import { hintSlot } from './hints.js';
@@ -26,6 +26,7 @@ import { notificationsView } from './notifications-view.js';
 import { appVersion, markOfflineReady, offlineReadyFor, prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
+import { mirrorMoveConfirm, mirrorMoveName } from './repair-dialog.js';
 import { authSession, type AuthSession } from './session.js';
 import { unpushedBranches } from './sign-out-confirm.js';
 import {
@@ -406,7 +407,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   let gateKey = '';
   /** 遮罩不变时的上一次内容键：换了遮罩就退出放弃输入的二次确认。 */
   let gateBase = '';
-  /** `moved` 遮罩上点了「放弃输入并跟随」、正在二次确认（ADMIN-US-250 AC#2）。 */
+  /**
+   * 遮罩上的二次确认：`moved` 遮罩上点了「放弃输入并跟随」（ADMIN-US-250 AC#2），或 `mirror-dirty` 遮罩上点了「搬到新分支」
+   * （ADMIN-US-236 AC#2）。
+   */
   let discarding = false;
   /** 遮罩打开前有焦点的元素（撤遮罩时还回去）。 */
   let gateReturn: { node: HTMLElement | null; testid: string | null } | undefined;
@@ -849,7 +853,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    */
   function renderGate(): void {
     const gate = controller.gate;
-    const base = gate ? JSON.stringify(gate) : '';
+    // 「搬到新分支」停用与否（ADMIN-US-236）也写在遮罩上：它变了要重绘
+    const base =
+      gate ?
+        JSON.stringify(gate.reason === 'mirror-dirty' ? { ...gate, blocked: controller.mirrorMoveBlocked } : gate)
+      : '';
     if (base !== gateBase) discarding = false;
     gateBase = base;
     const key = base && discarding ? `${base}#discard` : base;
@@ -887,14 +895,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       const timer = setInterval(() => (elapsed.isConnected ? tick() : clearInterval(timer)), 1000);
       box.append(elapsed);
     } else if (gate.reason === 'mirror-dirty') {
-      // D-25 只有一个工作台，遮罩上没有「离开此空间」：出路是本机数据（本机库下线之前；副本与修改原样保留），
-      // ADMIN-US-236 再接入修复（ADMIN-US-250 AC#7）
-      box.append(
-        element('p', '本机副本需要修复，修改没有丢', 'font-medium'),
-        modalActions(
-          gateAction(tx('本机数据（未同步）'), 'local-data', async () => options.route.navigate(localDataPath()))
-        )
-      );
+      box.append(...mirrorGate(gate));
     } else if (gate.reason === 'merged') {
       box.append(...mergedGate(gate));
     } else if (gate.reason === 'misplaced') {
@@ -1008,9 +1009,58 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     resume.dataset['testid'] = 'merged-gate-continue';
     return [...parts, modalActions(pull, resume)];
   }
+  /**
+   * `mirror-dirty` 遮罩（ADMIN-US-250 AC#7、ADMIN-US-236 AC#1、AC#2）：写明几条修改存到了不该存的位置、修改没有丢，列出记录的显示名
+   * （用户内容，不带错误码）。出路是「搬到新分支」与本机数据（D-25 只有一个工作台，没有「离开此空间」；本机数据下线之前副本与修改原样
+   * 保留）。「搬到新分支」先在遮罩上确认（写明新分支的名称），确认后交给控制器，完成后遮罩随之撤掉；修复停用（没有修复包存储、没有编辑权）
+   * 时停用并读出原因。
+   */
+  function mirrorGate(gate: Extract<SpaceGate, { reason: 'mirror-dirty' }>): HTMLElement[] {
+    const list = element('ul', '', 'list-disc space-y-1 ps-5 text-sm');
+    for (const record of gate.records) {
+      const row = userElement('li', record.name);
+      row.dataset['testid'] = 'mirror-gate-record';
+      list.append(row);
+    }
+    const parts: HTMLElement[] = [
+      element('p', '本机副本需要修复，修改没有丢', 'font-medium'),
+      element('p', tx('有 {v0} 条修改存到了不该存的位置', { v0: gate.records.length }), 'text-sm', true),
+      list
+    ];
+    const back = async () => {
+      discarding = false;
+      renderGate();
+    };
+    if (discarding) {
+      const name = mirrorMoveName(Date.now());
+      const accept = () => perform(() => controller.moveMirror(name));
+      const confirm = { count: gate.records.length, name, unsaved: controller.unsavedInput, cancel: back, accept };
+      return [...parts, ...mirrorMoveConfirm(confirm)];
+    }
+    const blocked = controller.mirrorMoveBlocked;
+    const move = gateAction(tx('搬到新分支'), 'move-mirror', async () => {
+      if (blocked) return;
+      discarding = true;
+      renderGate();
+    });
+    move.dataset['testid'] = 'mirror-gate-move';
+    if (blocked) {
+      const reason = element('p', blocked, 'text-sm text-warning');
+      reason.id = 'mirror-gate-move-reason';
+      move.setAttribute('aria-disabled', 'true');
+      move.setAttribute('aria-describedby', reason.id);
+      move.classList.add('btn-disabled');
+      parts.push(reason);
+    }
+    const local = gateAction(tx('本机数据（未同步）'), 'local-data', async () =>
+      options.route.navigate(localDataPath())
+    );
+    return [...parts, modalActions(local, move)];
+  }
   function gateAction(text: string, action: string, run: () => Promise<void>): HTMLElement {
     const node = button(text, () => perform(run), false, {
-      tone: ['switch-back', 'acknowledge', 'discard-confirm', 'pull'].includes(action) ? 'primary' : 'ghost',
+      tone:
+        ['switch-back', 'acknowledge', 'discard-confirm', 'pull', 'move-mirror'].includes(action) ? 'primary' : 'ghost',
       literal: true
     });
     node.dataset['testid'] = 'space-gate-action';

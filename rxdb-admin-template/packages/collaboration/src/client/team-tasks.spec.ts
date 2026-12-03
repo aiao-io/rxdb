@@ -10,6 +10,7 @@ import { CollaborationError, type Identity, type SchemaManifest } from '../model
 import { assetSchema } from '../schema.testing.js';
 import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
+import { memoryRepairStore } from './repair-store.js';
 import { SpaceLock } from './space-lock.js';
 import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
 import { TaskLedger, uploadCommand, type Context } from './task-ledger.js';
@@ -17,7 +18,7 @@ import { openTeamDatabase, type TeamWorkingTree } from './team-database.js';
 import { assetEntities, manifestOf, planningEntities } from './team-entities.testing.js';
 import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
 import { memoryCommand, memoryDownload } from './team-server.testing.js';
-import { TeamTasks, type ExchangeDownload, type RemoteTask } from './team-tasks.js';
+import { sharedBranchId, TeamTasks, type ExchangeDownload, type RemoteTask } from './team-tasks.js';
 import { exchangeRecordOf, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 import { testPointsKey } from './test-points.js';
 import { writeOrder } from './write-order.js';
@@ -1797,5 +1798,463 @@ describe('离线开工（ADMIN-US-252）', { timeout: 120_000 }, () => {
     expect(space.state.tasks[created.context.taskId]).toBeUndefined();
     await relogin.logout();
     await rm(directory, { recursive: true, force: true });
+  });
+});
+
+describe('本机副本自检：拉取时的检测点（ADMIN-US-236 步骤一）', { timeout: 120_000 }, () => {
+  const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+  /** 停在分支「调价」上、带一条自己的修改；另一台设备在云端合并了 `count` 个主干版本（各新增一条分类）。 */
+  async function onBranch(count = 1) {
+    const { space, act, download } = await workspace();
+    const tasks = await device();
+    await tasks.enterSpace(scope, download);
+    await tasks.locate(scope);
+    const branch = await tasks.createLocal(scope, '调价', 'user');
+    await create(tasks, 'AssetCategory', { name: '我的修改' });
+    const other = await device();
+    const heads: string[] = [];
+    for (let index = 0; index < count; index++) {
+      const id = `m${index}`;
+      await other.prepare(contextOf(id), await task(space, act, id), download);
+      await create(other, 'AssetCategory', { name: id });
+      await sync(other, contextOf(id), act, id);
+      heads.push(await merge(space, act, id));
+    }
+    return { space, download, tasks, branch, heads };
+  }
+  /** 注入：库切到主干镜像、经 RxDB 写进去（切换窗口里落到镜像上的保存），再切回原分支。 */
+  async function writeOnMirror(tasks: TeamTasks, names: readonly string[], back: string) {
+    await tasks.database!.switchBranch(sharedBranchId);
+    for (const name of names) await create(tasks, 'AssetCategory', { name });
+    await tasks.database!.switchBranch(back);
+  }
+
+  it('拉取时主干镜像有本机修改：不导入、停在主干镜像、保留拉取前的位置', async () => {
+    const { download, tasks, branch } = await onBranch();
+    await writeOnMirror(tasks, ['误写一', '误写二'], branch.branchId);
+    const mainHead = tasks.ledger.mainHead(scope);
+    const fetch = vi.fn(download);
+    await expect(tasks.pullMain(branch.context, fetch)).rejects.toMatchObject({
+      code: 'local-copy',
+      message: '本机副本需要修复，修改没有丢',
+      details: { subkind: 'mirror', cause: 'mirror-write', entryCount: 2 }
+    });
+    // 不导入：没读下发，本机主干头不变；库停在主干镜像上，拉取前的位置还记着
+    expect(fetch).not.toHaveBeenCalled();
+    expect(tasks.ledger.mainHead(scope)).toBe(mainHead);
+    expect(await tasks.database!.currentBranch()).toBe(sharedBranchId);
+    expect((await tasks.database!.tree.listCommits({ limit: 1 })).headCommitId).toBe(mainHead);
+    expect(tasks.ledger.pullOrigin(scope)).toBe(branch.branchId);
+    // 再进入：位置自检照样拦下，带上镜像上的条目数
+    await expect(tasks.locate(scope)).rejects.toMatchObject({ code: 'mirror-dirty', details: { entryCount: 2 } });
+  });
+
+  it('主干镜像期间收到本机写入：本轮在下一页之前中止，登记误写', async () => {
+    const { download, tasks, branch, heads } = await onBranch(2);
+    let calls = 0;
+    const paged: ExchangeDownload = async (target, known) => {
+      calls++;
+      const page = await download(target, known);
+      if (calls === 1) {
+        const cut = page.commits.findIndex(commit => commit.commitId === heads[0]);
+        return { head: page.head, more: true, commits: page.commits.slice(0, cut + 1) };
+      }
+      // 第二页下载期间，实体页的一次保存落在了主干镜像上
+      await create(tasks, 'AssetCategory', { name: '切换窗口里的保存' });
+      return page;
+    };
+    await expect(tasks.pullMain(branch.context, paged)).rejects.toMatchObject({
+      code: 'local-copy',
+      details: { subkind: 'mirror', cause: 'mirror-write', entryCount: 1 }
+    });
+    expect(calls).toBe(2);
+    // 第一页已落地、不回退；第二页没导入
+    expect(tasks.ledger.mainHead(scope)).toBe(heads[0]);
+    expect((await tasks.database!.tree.listCommits({ limit: 1 })).headCommitId).toBe(heads[0]);
+    expect(await tasks.database!.currentBranch()).toBe(sharedBranchId);
+    expect(tasks.ledger.pullOrigin(scope)).toBe(branch.branchId);
+    expect((await tasks.database!.tree.status()).entryCount).toBe(1);
+  });
+
+  it('向主干镜像导入被拒（前像不符/不能快进/缺父/同标识不同内容/指纹不符）：切回原分支，抛出需要重新载入', async () => {
+    const { database, tasks } = await memoryDevice();
+    await tasks.enterSpace(scope, async () => ({ head: database.branch().head, more: false, commits: [] }));
+    await tasks.locate(scope);
+    const branch = await tasks.createLocal(scope, '调价', 'user');
+    database.edit('mine');
+    const root = database.branches.get(sharedBranchId)!.head;
+    const record = exchangeRecordOf(
+      taskCommit({ id: uuidv7(), parent: root, authorId: admin.id, message: '云端', changes: [] })
+    );
+    const remote: ExchangeDownload = async () => ({ head: record.commitId, more: false, commits: [record] });
+    const rejections = [
+      { ok: false, reason: 'precondition_mismatch', commitId: record.commitId },
+      { ok: false, reason: 'not_fast_forward', headCommitId: root },
+      { ok: false, reason: 'missing_parent', commitId: record.commitId },
+      { ok: false, reason: 'commit_id_conflict', commitId: record.commitId },
+      { ok: false, reason: 'fingerprint_mismatch', commitId: record.commitId }
+    ] as const;
+    for (const rejection of rejections) {
+      vi.spyOn(database.tree, 'importCommits').mockResolvedValueOnce(rejection as never);
+      await expect(tasks.pullMain(branch.context, remote), rejection.reason).rejects.toMatchObject({
+        code: 'local-copy',
+        message: '本机副本与云端对不上，需要重新载入',
+        details: { subkind: 'reload', cause: rejection.reason }
+      });
+      // 零写入：主干镜像不动，回到原分支、修改都在，拉取进行中的标记已清
+      expect(database.branches.get(sharedBranchId)!.head).toBe(root);
+      expect(await database.currentBranch()).toBe(branch.branchId);
+      expect(await tasks.view(branch.context)).toMatchObject({ name: '调价', saved: 1 });
+      expect(tasks.ledger.pullOrigin(scope)).toBeNull();
+    }
+  });
+
+  it('向当前分支导入 not_fast_forward 仍按分叉', async () => {
+    const { database, tasks, remote, context } = await memoryDevice();
+    const record = exchangeRecordOf(
+      taskCommit({ id: uuidv7(), parent: remote.base, authorId: admin.id, message: '远端', changes: [] })
+    );
+    const download: ExchangeDownload = async branch =>
+      'taskId' in branch ?
+        { head: record.commitId, more: false, commits: [record] }
+      : { head: remote.base, more: false, commits: [] };
+    const outcomes = [
+      ['not_fast_forward', { code: 'conflict' }],
+      ['dirty_working_tree', { code: 'dirty' }],
+      ['precondition_mismatch', { code: 'local-copy', details: { subkind: 'reload' } }]
+    ] as const;
+    for (const [reason, expected] of outcomes) {
+      vi.spyOn(database.tree, 'importCommits').mockResolvedValueOnce({
+        ok: false,
+        reason,
+        commitId: record.commitId,
+        headCommitId: remote.base
+      } as never);
+      await expect(
+        tasks.prepare(context, { ...remote, head: record.commitId }, download),
+        reason
+      ).rejects.toMatchObject(expected);
+      // 新建的分支没用上：切回主干镜像并删掉，账本里没有它
+      expect(await database.currentBranch()).toBe(sharedBranchId);
+      expect(tasks.ledger.read(context)).toBeUndefined();
+    }
+  });
+});
+
+describe('轻修复「搬到新分支」（ADMIN-US-236 步骤二）', { timeout: 120_000 }, () => {
+  const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+  /**
+   * 真实团队库：主干上有「办公」「仓储」两条分类（另一台设备合并进来）；此设备停在「调价」上、带一条自己的修改；之后主干镜像上被写进
+   * 新增、修改、删除各一条（切换窗口里的保存），点拉取时被拦下（库停在主干镜像上、拉取前的位置记着）。
+   */
+  async function misplaced(repairs = memoryRepairStore()) {
+    const { space, act, download } = await workspace();
+    const other = await device();
+    await other.prepare(contextOf('seed'), await task(space, act, 'seed'), download);
+    const office = await create(other, 'AssetCategory', { name: '办公', description: '旧说明' });
+    const storage = await create(other, 'AssetCategory', { name: '仓储' });
+    await sync(other, contextOf('seed'), act, '种子');
+    await merge(space, act, 'seed');
+    const ledger = new TaskLedger(memoryStorage());
+    const factory = pgliteTeamFactory(assetEntities);
+    const tasks = new TeamTasks(
+      ledger,
+      scope => openTeamDatabase(factory, scope, teamIdentity(scope), grantsSession(scope).session),
+      () => undefined,
+      repairs
+    );
+    opened.push(tasks);
+    await tasks.login(admin.id);
+    await tasks.enterSpace(scope, download);
+    await tasks.locate(scope);
+    const branch = await tasks.createLocal(scope, '调价', 'user');
+    await create(tasks, 'AssetCategory', { name: '我的修改' });
+    const clean = await rows(tasks, 'AssetCategory', ['name', 'description']);
+    await tasks.database!.switchBranch(sharedBranchId);
+    const mainRows = await rows(tasks, 'AssetCategory', ['name', 'description']);
+    const added = await create(tasks, 'AssetCategory', { name: '误写的新增', description: '新' });
+    await update(tasks, 'AssetCategory', office, { description: '误写的说明' });
+    await rxdbOf(tasks).entityManager.remove(
+      (await firstValueFrom(
+        rxdbOf(tasks)
+          .entityManager.getRepository(typeOf(rxdbOf(tasks), 'AssetCategory'))
+          .get(storage as never)
+      ))!
+    );
+    const dirtyRows = await rows(tasks, 'AssetCategory', ['name', 'description']);
+    await tasks.database!.switchBranch(branch.branchId);
+    await expect(tasks.pullMain(branch.context, download)).rejects.toMatchObject({ code: 'local-copy' });
+    return { space, download, tasks, branch, repairs, clean, mainRows, dirtyRows, office, storage, added };
+  }
+
+  it('搬到新分支：主干镜像上的新增、修改、删除成为新分支上的未推送修改，取值逐一相同，主干镜像干净，回到原分支', async () => {
+    const { download, tasks, branch, repairs, clean, mainRows, dirtyRows, office, added } = await misplaced();
+    const mainHead = tasks.ledger.mainHead(scope);
+    const moved = await tasks.moveMirror(scope, { schema: assetSchema, name: '找回 12月3日 10:00', verified: true });
+    // 回到拉取前的「调价」，它的修改不变
+    expect(moved).toMatchObject({ count: 3, name: '找回 12月3日 10:00' });
+    expect(moved.view).toMatchObject({ name: '调价', saved: 1, branchId: branch.branchId });
+    expect(await tasks.database!.currentBranch()).toBe(branch.branchId);
+    expect(await rows(tasks, 'AssetCategory', ['name', 'description'])).toEqual(clean);
+    // 新分支：仅在此设备、系统起名，起点是本机主干头，三项未推送的修改，数据与搬之前的主干镜像逐一相同
+    const found = tasks.ledger.list(admin.id).find(entry => entry.name === '找回 12月3日 10:00')!;
+    expect(found).toMatchObject({ nameSource: 'system', registered: false, base: mainHead, remoteHead: mainHead });
+    const rescued = await tasks.openLocal(found.context);
+    expect(rescued).toMatchObject({ saved: 3, unpushed: 0 });
+    expect(await rows(tasks, 'AssetCategory', ['name', 'description'])).toEqual(dirtyRows);
+    const kinds = (await tasks.database!.tree.diff()).entries.map(entry => [entry.entityId, entry.operation]);
+    expect(kinds).toEqual(
+      expect.arrayContaining([
+        [added, 'insert'],
+        [office, 'update']
+      ])
+    );
+    expect(kinds.map(([, operation]) => operation).sort()).toEqual(['delete', 'insert', 'update']);
+    // 主干镜像干净、数据回到本机主干头；拉取前的位置与修复包都已清掉
+    await tasks.database!.switchBranch(sharedBranchId);
+    expect((await tasks.database!.tree.status()).entryCount).toBe(0);
+    expect(await rows(tasks, 'AssetCategory', ['name', 'description'])).toEqual(mainRows);
+    expect(tasks.ledger.pullOrigin(scope)).toBeNull();
+    expect(await repairs.get(scope)).toBeUndefined();
+    // 之后拉取照常
+    await tasks.resume(branch.context);
+    await expect(tasks.pullMain(branch.context, download)).resolves.toMatchObject({ view: { name: '调价' } });
+  });
+
+  it('中途被打断（新分支已写入、主干镜像尚未放弃）：下次进入续做，修改不丢也不重复', async () => {
+    const { download, tasks, branch, repairs, dirtyRows, mainRows } = await misplaced();
+    const database = tasks.database!;
+    // 打断在放弃之前：这一步永远不结束，像页面被关掉一样
+    const discard = vi.spyOn(database.tree, 'discard').mockReturnValue(new Promise(() => undefined));
+    void tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true });
+    await vi.waitFor(() => expect(discard).toHaveBeenCalled());
+    discard.mockRestore();
+    const pending = await repairs.get(scope);
+    expect(pending).toMatchObject({ kind: 'mirror', step: 'written', name: '找回', origin: branch.branchId });
+    tasks.dispose();
+    opened.splice(opened.indexOf(tasks), 1);
+    // 重新打开同一工作台：同一份本机记录、本机库与修复包
+    const again = new TeamTasks(
+      tasks.ledger,
+      async () => database,
+      () => undefined,
+      repairs
+    );
+    opened.push(again);
+    await again.login(admin.id);
+    await again.enterSpace(scope, download);
+    expect(await again.locate(scope)).toMatchObject({ name: '调价', saved: 1 });
+    expect(await repairs.get(scope)).toBeUndefined();
+    const rescued = again.ledger.list(admin.id).filter(entry => entry.name === '找回');
+    expect(rescued).toHaveLength(1);
+    expect(await again.openLocal(rescued[0]!.context)).toMatchObject({ saved: 3 });
+    expect(await rows(again, 'AssetCategory', ['name', 'description'])).toEqual(dirtyRows);
+    await database.switchBranch(sharedBranchId);
+    expect((await database.tree.status()).entryCount).toBe(0);
+    expect(await rows(again, 'AssetCategory', ['name', 'description'])).toEqual(mainRows);
+  });
+});
+
+describe('轻修复的边界（ADMIN-US-236 步骤二，内存团队库）', () => {
+  const scope = { userId: admin.id, teamId: 'team', appId: 'assets' };
+  const order = writeOrder(assetSchema);
+  /**
+   * 内存团队库（带空间锁，像一个标签页）：停在「调价」上（一条自己的修改），主干镜像上被写进两条新增分类，库停在主干镜像上、拉取前的
+   * 位置记着。
+   */
+  async function stubbed() {
+    const database = new MemoryTeamDatabase(scope);
+    const repairs = memoryRepairStore();
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const tasks = new TeamTasks(
+      new TaskLedger(memoryStorage()),
+      async () => database,
+      space => new SpaceLock(JSON.stringify([space.userId, space.teamId, space.appId]), 'a', locks, hub.open()),
+      repairs
+    );
+    opened.push(tasks);
+    await tasks.login(admin.id);
+    await tasks.enterSpace(scope, async () => ({ head: database.branch().head, more: false, commits: [] }));
+    await tasks.locate(scope);
+    const branch = await tasks.createLocal(scope, '调价', 'user');
+    database.edit('mine');
+    await database.switchBranch(sharedBranchId);
+    await database.writeChanges(
+      [
+        { operation: 'insert', entity: 'AssetCategory', id: 'a', fields: { name: '甲', description: null } },
+        { operation: 'insert', entity: 'AssetCategory', id: 'b', fields: { name: '乙', description: null } }
+      ],
+      order
+    );
+    tasks.ledger.setPullOrigin(scope, branch.branchId);
+    return { database, repairs, tasks, branch };
+  }
+  const mirrorIds = (database: MemoryTeamDatabase) =>
+    database.branches.get(sharedBranchId)!.entries.map(entry => entry.entityId);
+
+  it('在独占段里执行（遮罩写明动作），结束时清撤销栈；没有编辑权时不搬，零变化', async () => {
+    const { database, repairs, tasks } = await stubbed();
+    const events: string[] = [];
+    tasks.onSpace(event => events.push(event.type === 'busy' ? `busy:${event.operation}` : event.type));
+    database.grants = ['read'];
+    await expect(tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true })).rejects.toMatchObject({
+      code: 'forbidden',
+      message: '没有编辑权，修改放不回分支：重新载入本机副本时可以先导出再放弃'
+    });
+    expect(mirrorIds(database)).toEqual(['a', 'b']);
+    expect(await repairs.get(scope)).toBeUndefined();
+    database.grants = ['read', 'edit'];
+    const resets = database.sessionResets;
+    const moved = await tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true });
+    expect(moved).toMatchObject({ count: 2, view: { name: '调价', saved: 1 } });
+    expect(database.sessionResets).toBe(resets + 1);
+    // 独占段的动作名暂为切换分支：空间锁的占用表登记 `repair` 之后改为「本机副本修复」（交接）
+    expect(events).toEqual(['busy:switch', 'idle', 'busy:switch', 'idle']);
+    expect(mirrorIds(database)).toEqual([]);
+  });
+
+  it('期间主干镜像上又有写入（捕获之后、放弃之前）：撤掉新分支与它的记录，零变化，按其他页面改动过拒绝', async () => {
+    const { database, repairs, tasks } = await stubbed();
+    const before = tasks.ledger.list(admin.id).map(entry => entry.context.taskId);
+    const write = database.writeChanges.bind(database);
+    vi.spyOn(database, 'writeChanges').mockImplementationOnce(async (changes, writeOrder) => {
+      await write(changes, writeOrder);
+      // 另一处写入落在主干镜像上
+      const mirror = database.branches.get(sharedBranchId)!;
+      mirror.entries.push({ ...mirror.entries[0]!, entityId: 'c', unitId: uuidv7() });
+      mirror.workingTreeRevision++;
+    });
+    await expect(tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true })).rejects.toMatchObject({
+      code: 'stale'
+    });
+    expect(mirrorIds(database)).toEqual(['a', 'b', 'c']);
+    expect(tasks.ledger.list(admin.id).map(entry => entry.context.taskId)).toEqual(before);
+    expect(await database.branchIds()).toHaveLength(before.length + 1);
+    expect(await repairs.get(scope)).toBeUndefined();
+    expect(await database.currentBranch()).toBe(sharedBranchId);
+  });
+
+  it('中途被打断（新分支建了、还没写完）：下次进入撤回到误写之前——删掉新分支与它的记录，修改都还在主干镜像上', async () => {
+    const { database, repairs, tasks } = await stubbed();
+    const writing = vi.spyOn(database, 'writeChanges').mockReturnValue(new Promise(() => undefined));
+    void tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true });
+    await vi.waitFor(() => expect(writing).toHaveBeenCalled());
+    writing.mockRestore();
+    const pending = (await repairs.get(scope))!;
+    expect(pending.step).toBe('captured');
+    expect(await database.branchIds()).toContain(pending.branchId);
+    tasks.dispose();
+    opened.splice(opened.indexOf(tasks), 1);
+    const again = new TeamTasks(
+      tasks.ledger,
+      async () => database,
+      () => undefined,
+      repairs
+    );
+    opened.push(again);
+    await again.login(admin.id);
+    await expect(again.locate(scope)).rejects.toMatchObject({ code: 'mirror-dirty', details: { entryCount: 2 } });
+    expect(mirrorIds(database)).toEqual(['a', 'b']);
+    expect(await database.branchIds()).not.toContain(pending.branchId);
+    expect(again.ledger.list(admin.id).some(entry => entry.name === '找回')).toBe(false);
+    expect(await repairs.get(scope)).toBeUndefined();
+  });
+
+  /** 搬到一半被打断：新分支已写入、修复包记到 `written`，放弃主干镜像这一步永远不结束；交回重开同一工作台的办法。 */
+  async function interrupted() {
+    const setup = await stubbed();
+    const { database, repairs, tasks } = setup;
+    const discard = vi.spyOn(database.tree, 'discard').mockReturnValue(new Promise(() => undefined));
+    void tasks.moveMirror(scope, { schema: assetSchema, name: '找回', verified: true });
+    await vi.waitFor(() => expect(discard).toHaveBeenCalled());
+    discard.mockRestore();
+    const pending = (await repairs.get(scope))!;
+    expect(pending.step).toBe('written');
+    tasks.dispose();
+    opened.splice(opened.indexOf(tasks), 1);
+    const reopen = async () => {
+      const again = new TeamTasks(
+        tasks.ledger,
+        async () => database,
+        () => undefined,
+        repairs
+      );
+      opened.push(again);
+      await again.login(admin.id);
+      return again;
+    };
+    return { ...setup, pending, mirror: database.branches.get(sharedBranchId)!, reopen };
+  }
+
+  it('续做时主干镜像又有了别的写入、修复包的修改仍都在镜像上（没放弃过）：撤回新分支，修改都留在镜像上交给遮罩，不重复', async () => {
+    const { database, repairs, pending, mirror, reopen } = await interrupted();
+    mirror.entries.push({ ...mirror.entries[0]!, entityId: 'c', unitId: uuidv7() });
+    mirror.workingTreeRevision++;
+    const again = await reopen();
+    await expect(again.locate(scope)).rejects.toMatchObject({ code: 'mirror-dirty', details: { entryCount: 3 } });
+    expect(mirrorIds(database)).toEqual(['a', 'b', 'c']);
+    expect(await database.branchIds()).not.toContain(pending.branchId);
+    expect(again.ledger.list(admin.id).some(entry => entry.name === '找回')).toBe(false);
+    expect(await repairs.get(scope)).toBeUndefined();
+  });
+
+  it('续做时主干镜像已放弃过、之后又写进一条：留下新分支（修改都在上面），停在镜像上交给遮罩，拉取前的位置留着', async () => {
+    const { database, repairs, pending, mirror, reopen, branch } = await interrupted();
+    // 放弃已经做了（修复包还没删就被打断），随后又有一次写入落在镜像上
+    mirror.entries = [{ ...mirror.entries[0]!, entityId: 'c', unitId: uuidv7() }];
+    mirror.workingTreeRevision += 2;
+    const again = await reopen();
+    await expect(again.locate(scope)).rejects.toMatchObject({ code: 'mirror-dirty', details: { entryCount: 1 } });
+    expect(await repairs.get(scope)).toBeUndefined();
+    expect(again.ledger.pullOrigin(scope)).toBe(branch.branchId);
+    const rescued = again.ledger.list(admin.id).find(entry => entry.name === '找回')!;
+    expect(rescued.branchId).toBe(pending.branchId);
+    expect(database.branches.get(pending.branchId)!.entries.map(entry => entry.entityId)).toEqual(['a', 'b']);
+  });
+
+  it('续做时主干镜像已放弃过、之后同样两条记录又被写了一次：按捕获时的条目认出放弃过，留下新分支，不因记录相同撤掉它', async () => {
+    const { database, repairs, pending, mirror, reopen, branch } = await interrupted();
+    // 放弃已经做了（修复包还没删就被打断），随后另一处又保存了同样两条记录：同一实体与记录标识，新的条目
+    mirror.entries = mirror.entries.map(entry => ({
+      ...entry,
+      unitId: uuidv7(),
+      patch: { name: '之后又写', description: null }
+    }));
+    mirror.workingTreeRevision += 2;
+    const again = await reopen();
+    await expect(again.locate(scope)).rejects.toMatchObject({ code: 'mirror-dirty', details: { entryCount: 2 } });
+    expect(await repairs.get(scope)).toBeUndefined();
+    expect(again.ledger.pullOrigin(scope)).toBe(branch.branchId);
+    const rescued = again.ledger.list(admin.id).find(entry => entry.name === '找回')!;
+    expect(rescued.branchId).toBe(pending.branchId);
+    const kept = database.branches.get(pending.branchId)!.entries;
+    expect(kept.map(entry => [entry.entityId, entry.patch?.['name']])).toEqual([
+      ['a', '甲'],
+      ['b', '乙']
+    ]);
+  });
+
+  it('刷新后进入时被位置自检拦下（本会话没打开过「调价」）：身份联网确认过时搬完回到「调价」；离线进入时不停上去，停到「主干」位置', async () => {
+    for (const verified of [true, false]) {
+      const { database, repairs, tasks, branch } = await stubbed();
+      const trunk = tasks.ledger.list(admin.id).find(entry => entry.nameSource === 'unnamed')!;
+      tasks.dispose();
+      opened.splice(opened.indexOf(tasks), 1);
+      const again = new TeamTasks(
+        tasks.ledger,
+        async () => database,
+        () => undefined,
+        repairs
+      );
+      opened.push(again);
+      await again.login(admin.id);
+      await expect(again.locate(scope, { verified })).rejects.toMatchObject({ code: 'mirror-dirty' });
+      const moved = await again.moveMirror(scope, { schema: assetSchema, name: '找回', verified });
+      expect(moved.view.branchId, String(verified)).toBe(verified ? branch.branchId : trunk.branchId);
+      expect(await database.currentBranch()).toBe(moved.view.branchId);
+      expect(mirrorIds(database)).toEqual([]);
+      expect(again.ledger.pullOrigin(scope)).toBeNull();
+    }
   });
 });

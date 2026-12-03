@@ -233,11 +233,13 @@ export type TreeLogEntry = Pick<
 export interface TeamWorkingTree {
   /** 当前分支的工作树摘要。 */
   status(): Promise<TreeStatus>;
-  /** 当前分支工作树的全部条目（ADMIN-US-227 算 ↑N 用）；只声明协作读的字段。 */
+  /**
+   * 当前分支工作树的全部条目（ADMIN-US-227 算 ↑N 用；ADMIN-US-236 的轻修复按单元标识认条目）；只声明协作读的字段。
+   */
   diff(): Promise<{
     readonly entries: readonly Pick<
       WorkingTreeDiffEntry,
-      'namespace' | 'entity' | 'entityId' | 'operation' | 'patch' | 'inversePatch'
+      'namespace' | 'entity' | 'entityId' | 'operation' | 'patch' | 'inversePatch' | 'unitId'
     >[];
   }>;
   /** 把工作树的全部条目提交成一个普通提交。 */

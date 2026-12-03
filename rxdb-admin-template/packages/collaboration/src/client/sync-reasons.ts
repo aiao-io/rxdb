@@ -3,7 +3,7 @@
  *
  * @remarks
  * 纯函数，不读任何全局状态；内核把当前现场整理成 {@link SyncReasonState} 交进来，界面只显示这里给出的原因与下一步，
- * 不在各自的界面里另写提示。表可扩展：之后的故事在 {@link table} 里按约定的位置登记原因码（例如 ADMIN-US-236 的 `local-copy`），
+ * 不在各自的界面里另写提示。表可扩展：之后的故事在 {@link table} 里按约定的位置登记原因码（ADMIN-US-236 的 `local-copy` 已登记），
  * 或扩展已有原因码适用的命令，同批改本文件的单测。ADMIN-US-232 登记了 `diverged`，并把 `pending-request` 收窄为当前分支。
  * ADMIN-US-262 加了主动作的两个命令（送审与请求合并 `submit`、步骤四的一键合并 `merge-to-main`），在表末登记 `push-first`、
  * `nothing-to-merge` 与 `nothing-to-submit`，并让会话过期、离线、授权未知、进行中与结果待确认同样适用于它们。
@@ -48,6 +48,12 @@ export interface SyncReasonState {
   readonly pushable: number;
   /** 当前分支有已推送的版本（云端分支头不是起点，ADMIN-US-262）：没有时送审与合并到主干都无事可做 */
   readonly pushed: boolean;
+  /**
+   * 本机副本需要修复（ADMIN-US-236）：`pull` 为有任一「本机副本需要修复」条目（拉取与检查更新停用），`push` 为版本图损坏的就是当前
+   * 分支（推送、送审与合并到主干也停用）；由内核按需要处理条目算出（`local-copy-repair.ts` 的 `localCopyState()`）。内核接入之前不给，
+   * 不给即没有这类条目
+   */
+  readonly localCopy?: { readonly pull: boolean; readonly push: boolean };
 }
 
 /** 一条停用原因：原因码，以及写明原因与下一步的两段文案（已经过 `tx()`）。 */
@@ -120,6 +126,16 @@ const table = [
       state.schema === 'app-older' ?
         { reason: tx('应用版本比工作台的数据旧'), next: tx('应用有更新，刷新页面后可用') }
       : { reason: tx('工作台的数据还没升级到应用的版本'), next: tx('等部署方升级工作台，完成后自动恢复') }
+  },
+  {
+    // 本机副本需要修复（ADMIN-US-236）：每次拉取都会重复同一个失败，先修复；损坏涉及当前分支时这条分支的写命令也停用
+    code: 'local-copy',
+    applies: (command, state) =>
+      command === 'pull' || command === 'check' ? state.localCopy?.pull === true : state.localCopy?.push === true,
+    text: () => ({
+      reason: tx('本机副本需要修复'),
+      next: tx('在「我的修改」页的需要处理里修复本机副本')
+    })
   },
   {
     code: 'running',
