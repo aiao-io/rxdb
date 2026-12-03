@@ -202,9 +202,11 @@ describe('EntityList（真实组件）', () => {
       name: string;
       mode: 'default' | 'select';
       actionsMaxWidth: number | string;
+      attachTo: HTMLElement;
     }> = {}
   ) {
     const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+      attachTo: inputs.attachTo,
       props: {
         namespace: inputs.namespace ?? 'public',
         name: inputs.name ?? 'Todo',
@@ -246,65 +248,86 @@ describe('EntityList（真实组件）', () => {
   it('字段配置、查询排序与分组通过工具栏生效', async () => {
     await seedTodo('beta', false);
     await seedTodo('alpha', true);
-    const { wrapper, child } = await renderList();
+    const { wrapper, child } = await renderList({ attachTo: document.body });
     const originalFields = tableOf(child).columns.map(column => column['field']);
     const defaultIds = tableOf(child).records.map(record => record['id']);
     const title = String(tableOf(child).columns.find(column => column['field'] === 'title')?.['title']);
-    const button = (text: string) => child.findAll('button').find(item => item.text() === text)!;
-    const open = async (label: string) => {
-      const trigger = child.findAll('button[data-slot=popover-trigger]').find(item => item.text().startsWith(label))!;
-      if (trigger.attributes('aria-expanded') !== 'true') await trigger.trigger('click');
+    const button = (text: string) =>
+      [...document.querySelectorAll('button')].find(item => item.textContent?.trim() === text)!;
+    const control = (label: string) => document.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
+    const click = async (element: HTMLElement) => {
+      element.click();
+      await FLUSH();
     };
-    await open('字段');
+    const open = async (label: string) => {
+      const root = child.element as HTMLElement;
+      const trigger = [...root.querySelectorAll<HTMLButtonElement>('button[data-slot="popover-trigger"]')].find(item =>
+        item.textContent?.trim().startsWith(label)
+      )!;
+      if (trigger.getAttribute('aria-expanded') === 'true') return;
+      trigger.focus();
+      await click(trigger);
+    };
+    const pick = async (label: string, name: string) => {
+      await click(control(label));
+      const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        item => item.textContent?.trim() === name
+      )!;
+      await click(option);
+    };
+    await open('字段配置');
     const queries = vi.spyOn(repoOf(), 'findByCursor');
-    await child.find(`[aria-label="显示${title}"]`).trigger('click');
+    await click(control(`显示${title}`));
     await FLUSH();
     expect(tableOf(child).columns.some(column => column['field'] === 'title')).toBe(false);
     expect(queries).not.toHaveBeenCalled();
     queries.mockRestore();
-    await child.find(`[aria-label="显示${title}"]`).trigger('click');
-    await child.find(`[aria-label="拖动${title}排序"]`).trigger('keydown', { key: 'ArrowUp' });
-    expect(tableOf(child).columns[0]['field']).toBe('title');
+    await click(control(`显示${title}`));
+    control(`拖动${title}排序`).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await FLUSH();
+    expect(tableOf(child).columns.findIndex(column => column['field'] === 'title')).toBe(
+      originalFields.indexOf('title') - 1
+    );
     await open('排序');
-    await child.find('[aria-label="添加排序字段"]').setValue('title');
+    await pick('添加排序字段', title);
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['alpha', 'beta']);
-    await child.find(`[aria-label="${title}排序方向"]`).setValue('desc');
+    await pick(`${title}排序方向`, '降序');
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['beta', 'alpha']);
     const completedTitle = String(tableOf(child).columns.find(column => column['field'] === 'completed')?.['title']);
-    await child.find('[aria-label="添加排序字段"]').setValue('completed');
-    await child.find(`[aria-label="${completedTitle}排序方向"]`).setValue('desc');
-    await child.find(`[aria-label="提高${completedTitle}排序优先级"]`).trigger('click');
+    await pick('添加排序字段', completedTitle);
+    await pick(`${completedTitle}排序方向`, '降序');
+    await click(control(`提高${completedTitle}排序优先级`));
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['alpha', 'beta']);
-    await child.find(`[aria-label="移除${completedTitle}排序"]`).trigger('click');
+    await click(control(`移除${completedTitle}排序`));
     await FLUSH();
     expect(tableOf(child).records.map(record => record['title'])).toEqual(['beta', 'alpha']);
     await open('分组');
-    await child.find('[aria-label="分组字段"]').setValue('completed');
+    await pick('分组字段', completedTitle);
     await FLUSH();
     expect(tableOf(child).options['groupBy']).toEqual(['completed']);
     expect(tableOf(child).records).toHaveLength(2);
     expect(isRowDragEnabled(tableOf(child) as never)).toBe(false);
-    await child.find('[aria-label="分组字段"]').setValue('');
+    await pick('分组字段', '不分组');
     await FLUSH();
     expect(tableOf(child).options['groupBy']).toEqual([]);
     await open('排序');
-    await button('清除排序').trigger('click');
+    await click(button('清除排序'));
     await FLUSH();
     expect(tableOf(child).records.map(record => record['id'])).toEqual(defaultIds);
-    await open('字段');
-    const fields = child.findAll('[role=switch]');
+    await open('字段配置');
+    const fields = [...document.querySelectorAll<HTMLButtonElement>('[role=switch]')];
     for (const field of fields.slice(1)) {
-      if (field.attributes('aria-checked') === 'true') await field.trigger('click');
+      if (field.getAttribute('aria-checked') === 'true') await click(field);
     }
-    expect((fields[0].element as HTMLInputElement).disabled).toBe(true);
+    expect(fields[0].disabled).toBe(true);
     expect(tableOf(child).columns).toHaveLength(2);
-    await button('重置字段').trigger('click');
+    await click(button('重置字段'));
     expect(tableOf(child).columns.map(column => column['field'])).toEqual(originalFields);
     await open('分组');
-    await child.find('[aria-label="分组字段"]').setValue('completed');
+    await pick('分组字段', completedTitle);
     await wrapper.setProps({ name: 'Task' });
     await FLUSH();
     expect(tableOf(child).options['groupBy']).toEqual([]);
@@ -542,18 +565,25 @@ describe('EntityList（真实组件）', () => {
     });
   });
 
-  it('筛选弹层的可聚焦控件必须留在无障碍树内', async () => {
-    const { wrapper, component } = await renderList();
-    await FLUSH();
+  it('筛选弹层的可聚焦控件留在无障碍树内，Escape 关闭后焦点回到触发器', async () => {
+    const { wrapper } = await renderList({ attachTo: document.body });
+    const trigger = wrapper.findAll('button').find(button => button.text() === '筛选')!;
+    expect(trigger.attributes('aria-expanded')).toBe('false');
+    trigger.element.focus();
+    await trigger.trigger('click');
 
-    component.toggleFilterPopover();
-    await wrapper.vm.$nextTick();
-
-    // backdrop 与面板是 Teleport 下的兄弟节点，可聚焦控件都在面板里
-    const panel = document.body.querySelector('.rxdb-filter-popover-panel') as HTMLElement;
-    const focusables = panel.querySelectorAll('button, input, select, textarea, [tabindex]');
-    expect(focusables.length).toBeGreaterThan(0);
+    expect(trigger.attributes('aria-expanded')).toBe('true');
+    const panel = document.querySelector<HTMLElement>('[role="dialog"][aria-label="筛选"]')!;
+    expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
     expect(hiddenFocusablesIn(panel)).toEqual([]);
+
+    panel.focus();
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await wrapper.vm.$nextTick();
+    await vi.waitFor(() => {
+      expect(trigger.attributes('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(trigger.element);
+    });
   });
 
   it('选择模式：勾选后 selectionConfirmed 输出真实实体实例', async () => {

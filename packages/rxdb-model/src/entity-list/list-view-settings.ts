@@ -12,18 +12,23 @@ export interface ListViewSettingsControllerOptions {
   positionPopover?: boolean;
 }
 
+const FIELD_ROW_HEIGHT = 40;
+
+type FieldDragPreview = { list: HTMLElement; position: string; element: HTMLDivElement };
+
 /** 三框架共用的列表配置弹层定位、指针拖拽与键盘重排。 */
 export class ListViewSettingsController {
   readonly #root: HTMLElement;
   readonly #options: ListViewSettingsControllerOptions;
   readonly #drag: FixedRowDrag<string>;
   #popover: HTMLElement | null = null;
+  #preview: FieldDragPreview | undefined;
 
   constructor(root: HTMLElement, options: ListViewSettingsControllerOptions) {
     this.#root = root;
     this.#options = options;
     this.#drag = new FixedRowDrag({
-      rowHeight: 40,
+      rowHeight: FIELD_ROW_HEIGHT,
       scrollElement: () => this.#list().parentElement!,
       listElement: () => this.#list(),
       ids: options.fields,
@@ -105,9 +110,53 @@ export class ListViewSettingsController {
   }
 
   #showDrag(state: FixedRowDragState | null): void {
-    this.#root.querySelectorAll<HTMLElement>('[data-list-view-field]').forEach((row, index) => {
-      row.toggleAttribute('data-dragging', state?.fromIndex === index);
-      row.dataset['dropTarget'] = String(state?.overIndex === index);
+    if (!state) {
+      this.#clearPreview();
+      return;
+    }
+    const preview = (this.#preview ??= this.#mountPreview());
+    preview.element.style.top = `${state.overIndex * FIELD_ROW_HEIGHT}px`;
+    const { fromIndex, overIndex } = state;
+    const direction = Math.sign(overIndex - fromIndex);
+    const first = Math.min(fromIndex, overIndex);
+    const last = Math.max(fromIndex, overIndex);
+    preview.list.querySelectorAll<HTMLElement>('[data-list-view-field]').forEach((row, index) => {
+      row.toggleAttribute('data-dragging', index === fromIndex);
+      row.style.translate =
+        index >= first && index <= last && index !== fromIndex ? `0 ${-direction * FIELD_ROW_HEIGHT}px` : '';
+    });
+  }
+
+  #mountPreview(): FieldDragPreview {
+    const list = this.#list();
+    const position = list.style.position;
+    const element = list.ownerDocument.createElement('div');
+    element.setAttribute('data-rxdb-drop-placeholder', '');
+    element.setAttribute('aria-hidden', 'true');
+    Object.assign(element.style, {
+      position: 'absolute',
+      insetInline: '0',
+      height: `${FIELD_ROW_HEIGHT}px`,
+      pointerEvents: 'none',
+      boxSizing: 'border-box',
+      border: '1px dashed var(--color-primary, Highlight)',
+      borderRadius: '4px',
+      background: 'color-mix(in srgb, var(--color-primary, Highlight) 12%, var(--color-base-100, Canvas))'
+    });
+    list.style.position = 'relative';
+    list.append(element);
+    return { list, position, element };
+  }
+
+  #clearPreview(): void {
+    if (!this.#preview) return;
+    const { list, position, element } = this.#preview;
+    this.#preview = undefined;
+    element.remove();
+    list.style.position = position;
+    list.querySelectorAll<HTMLElement>('[data-list-view-field]').forEach(row => {
+      row.removeAttribute('data-dragging');
+      row.style.translate = '';
     });
   }
 }

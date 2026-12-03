@@ -1,34 +1,49 @@
 <script setup lang="ts">
-const { t } = useModelI18n();
-
-import { useModelI18n } from '../i18n';
-
 import { ListViewSettingsController, moveListViewItem, type ListViewField, type ListViewState } from '@aiao/rxdb-model';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover';
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch';
-import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
+import { computed, useTemplateRef, watch } from 'vue';
+import FormSelect from '../entity-form/FormSelect.vue';
+import { useModelI18n } from '../i18n';
+
+const { t } = useModelI18n();
 
 const props = defineProps<{ fields: ListViewField[]; value: ListViewState }>();
 const emit = defineEmits<{ change: [value: ListViewState] }>();
 const panel =
   'border-base-300 bg-base-100 m-0 w-80 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-lg border p-3 shadow-xl';
-const settings = useTemplateRef<HTMLElement>('settings');
+const fieldsList = useTemplateRef<HTMLDivElement>('fieldsList');
 let controller: ListViewSettingsController | undefined;
-onMounted(() => {
-  controller = new ListViewSettingsController(settings.value!, {
-    fields: () => props.fields.map(field => field.field),
-    onReorder: fieldOrder => change({ fieldOrder }),
-    positionPopover: false
-  });
-});
-onBeforeUnmount(() => controller?.dispose());
+watch(
+  fieldsList,
+  (list, _, onCleanup) => {
+    if (!list) return;
+    const drag = new ListViewSettingsController(list.parentElement!, {
+      fields: () => props.fields.map(field => field.field),
+      onReorder: fieldOrder => change({ fieldOrder }),
+      positionPopover: false
+    });
+    controller = drag;
+    onCleanup(() => {
+      drag.dispose();
+      controller = undefined;
+    });
+  },
+  { flush: 'post' }
+);
 const visibleCount = computed(
   () => props.fields.filter(field => !props.value.hiddenFields.includes(field.field)).length
 );
-const available = computed(() =>
-  props.fields.filter(field => field.sortable && !props.value.sorts.some(sort => sort.field === field.field))
+const fieldOptions = computed(() =>
+  props.fields.filter(field => field.sortable).map(field => ({ value: field.field, label: field.title }))
 );
-const sortable = computed(() => props.fields.filter(field => field.sortable));
+const available = computed(() =>
+  fieldOptions.value.filter(option => !props.value.sorts.some(sort => sort.field === option.value))
+);
+const directions = computed(() => [
+  { value: 'asc', label: t('text.ca715c0d8d') },
+  { value: 'desc', label: t('text.4b77c35468') }
+]);
 const change = (patch: Partial<ListViewState>) => emit('change', { ...props.value, ...patch });
 const titleOf = (field: string) => props.fields.find(item => item.field === field)?.title ?? field;
 const closeFields = (open: boolean) => {
@@ -39,26 +54,19 @@ const toggleField = (field: string, checked: boolean) =>
     hiddenFields:
       checked ? props.value.hiddenFields.filter(name => name !== field) : [...props.value.hiddenFields, field]
   });
-const sortDirection = (field: string, event: Event) =>
+const sortDirection = (field: string, direction: string) =>
   change({
-    sorts: props.value.sorts.map(sort =>
-      sort.field === field ? { ...sort, sort: (event.target as HTMLSelectElement).value as 'asc' | 'desc' } : sort
-    )
+    sorts: props.value.sorts.map(sort => (sort.field === field ? { ...sort, sort: direction as 'asc' | 'desc' } : sort))
   });
 const moveSort = (index: number, direction: -1 | 1) =>
   change({ sorts: moveListViewItem(props.value.sorts, index, direction) });
 const removeSort = (field: string) => change({ sorts: props.value.sorts.filter(sort => sort.field !== field) });
-const addSort = (event: Event) => {
-  const select = event.target as HTMLSelectElement;
-  if (select.value) change({ sorts: [...props.value.sorts, { field: select.value, sort: 'asc' }] });
-  select.value = '';
-};
-const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectElement).value || null });
+const addSort = (field: string) => change({ sorts: [...props.value.sorts, { field, sort: 'asc' }] });
+const group = (field: string) => change({ groupBy: field || null });
 </script>
 
 <template>
   <div
-    ref="settings"
     class="flex shrink-0 items-center gap-1"
     :aria-label="t('text.6b86260762')"
   >
@@ -75,11 +83,14 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
         :aria-label="t('text.084463effd')"
       >
         <p class="mb-2 text-xs opacity-60">{{ t('text.d6e9f3d96d') }}</p>
-        <div data-list-view-fields>
+        <div
+          ref="fieldsList"
+          data-list-view-fields
+        >
           <div
             v-for="field in fields"
             :key="field.field"
-            class="border-base-300 data-[drop-target=true]:border-primary flex h-10 items-center gap-2 border-b-2 border-transparent data-[dragging]:opacity-40"
+            class="flex h-10 items-center gap-2 data-[dragging]:invisible"
             data-list-view-field
           >
             <button
@@ -131,16 +142,14 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
           class="mb-2 flex items-center gap-1"
         >
           <span class="min-w-0 flex-1 truncate text-sm">{{ index + 1 }}. {{ titleOf(sort.field) }}</span>
-          <select
-            class="select select-xs w-20"
-            :aria-label="t('text.826e3ac40e', { p0: titleOf(sort.field) })"
+          <FormSelect
+            :label="t('text.826e3ac40e', { p0: titleOf(sort.field) })"
+            :options="directions"
+            :placeholder="t('text.ca715c0d8d')"
             :value="sort.sort"
-            @change="sortDirection(sort.field, $event)"
-          >
-            <option value="asc">{{ t('text.ca715c0d8d') }}</option><option value="desc">{{
-              t('text.4b77c35468')
-            }}</option>
-          </select>
+            trigger-class="select select-xs w-20 shrink-0 text-start"
+            @value-change="sortDirection(sort.field, $event)"
+          />
           <button
             type="button"
             class="btn btn-ghost btn-xs"
@@ -165,20 +174,15 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
             >×</button
           >
         </div>
-        <select
-          class="select select-sm w-full"
-          :aria-label="t('text.e14e86ebc3')"
-          value=""
+        <FormSelect
           :disabled="!available.length"
-          @change="addSort"
-        >
-          <option value="">{{ t('text.e14e86ebc3') }}</option><option
-            v-for="field in available"
-            :key="field.field"
-            :value="field.field"
-            >{{ field.title }}</option
-          >
-        </select>
+          :label="t('text.e14e86ebc3')"
+          :options="available"
+          :placeholder="t('text.e14e86ebc3')"
+          trigger-class="select select-sm w-full min-w-0 text-start"
+          value=""
+          @value-change="addSort"
+        />
         <button
           type="button"
           class="btn btn-ghost btn-sm mt-2"
@@ -201,22 +205,18 @@ const group = (event: Event) => change({ groupBy: (event.target as HTMLSelectEle
         data-list-view-popover
         :aria-label="t('text.0dbd9be387')"
       >
-        <label class="mb-2 block text-sm"
-          >{{ t('text.d9c96ad4bd') }}
-          <select
-            class="select select-sm mt-2 w-full"
-            :aria-label="t('text.d9c96ad4bd')"
+        <div class="mb-2 text-sm">
+          {{ t('text.d9c96ad4bd') }}
+          <FormSelect
+            :label="t('text.d9c96ad4bd')"
+            :options="fieldOptions"
+            :placeholder="t('text.fcd40ee3f0')"
             :value="value.groupBy ?? ''"
-            @change="group"
-          >
-            <option value="">{{ t('text.fcd40ee3f0') }}</option><option
-              v-for="field in sortable"
-              :key="field.field"
-              :value="field.field"
-              >{{ field.title }}</option
-            >
-          </select>
-        </label>
+            allow-empty
+            trigger-class="select select-sm mt-2 w-full min-w-0 text-start"
+            @value-change="group"
+          />
+        </div>
         <p class="text-xs opacity-60">{{ t('text.02e429a961') }}</p>
       </PopoverContent>
     </Popover>

@@ -80,10 +80,16 @@ describe('列表配置弹层与字段拖拽', () => {
     const handle = root.querySelector<HTMLElement>('[data-list-view-drag="id"]')!;
     handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientY: 120 }));
     window.dispatchEvent(new PointerEvent('pointermove', { clientY: 200 }));
-    expect(root.querySelectorAll('[data-drop-target="true"]')).toHaveLength(1);
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-list-view-field]')];
+    const placeholder = root.querySelector<HTMLElement>('[data-rxdb-drop-placeholder]');
+    expect(placeholder?.style.top).toBe('80px');
+    expect(placeholder?.style.height).toBe('40px');
+    expect(rows.map(row => row.style.translate)).toEqual(['', '0 -40px', '0 -40px']);
+    expect(reordered).not.toHaveBeenCalled();
     window.dispatchEvent(new PointerEvent('pointerup', { clientY: 200 }));
     expect(reordered).toHaveBeenCalledWith(['title', 'completed', 'id']);
-    expect(root.querySelectorAll('[data-drop-target="true"]')).toHaveLength(0);
+    expect(root.querySelector('[data-rxdb-drop-placeholder]')).toBeNull();
+    expect(rows.map(row => row.style.translate)).toEqual(['', '', '']);
   });
 
   it('触摸拖拽取消、Escape 或字段序列变化时不提交重排', () => {
@@ -94,6 +100,7 @@ describe('列表配置弹层与字段拖拽', () => {
     window.dispatchEvent(new PointerEvent('pointercancel'));
     start();
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(root.querySelector('[data-rxdb-drop-placeholder]')).toBeNull();
     start();
     ids = ['title', 'id', 'completed'];
     window.dispatchEvent(new PointerEvent('pointerup', { clientY: 200 }));

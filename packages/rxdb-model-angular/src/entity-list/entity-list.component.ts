@@ -38,7 +38,6 @@ import {
 } from '@aiao/rxdb-model';
 import type { VersionManager } from '@aiao/rxdb-plugin-history';
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
-import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
 import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -78,6 +77,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle
 } from '@ui-sdk/angular/alert-dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/angular/popover';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';
 import { of } from 'rxjs';
 import type { EntityDetailDialogData } from '../entity-detail/entity-detail';
@@ -85,7 +85,7 @@ import { entityDialogContainer } from '../entity-dialog/entity-dialog-container'
 import { EntityDialogComponent } from '../entity-dialog/entity-dialog.component';
 import { QueryTableComponent } from '../entity-table/query-table/query-table.component';
 import { useModelI18n } from '../i18n';
-import { QueryBuilderComponent } from '../query-builder/query-builder/query-builder.component';
+import { QueryBuilderComponent, type RxDBQueryOutput } from '../query-builder/query-builder/query-builder.component';
 import { ListViewSettingsComponent } from './list-view-settings.component';
 
 // 历史 / 撤销重做子系统在开源核心中被拆为 rxdb-plugin-history 插件（US-025）：
@@ -187,8 +187,9 @@ function parseInitialFilter(raw: string | undefined): FilterQuery | undefined {
     ListViewSettingsComponent,
     QueryBuilderComponent,
     LucideDynamicIcon,
-    CdkConnectedOverlay,
-    CdkOverlayOrigin,
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
     forwardRef(() => EntityListComponent),
     forwardRef(() => EntityDialogComponent)
   ]
@@ -401,23 +402,9 @@ export class EntityListComponent implements OnDestroy {
     ...buildListViewTableOptions(this.viewState(), this.baseTableColumns(), this.modelI18n)
   }));
 
-  /** CDK Overlay 定位策略：优先下方右对齐，其次上方右对齐 */
-  protected readonly overlayPositions = [
-    {
-      originX: 'end' as const,
-      originY: 'bottom' as const,
-      overlayX: 'end' as const,
-      overlayY: 'top' as const,
-      offsetY: 4
-    },
-    {
-      originX: 'end' as const,
-      originY: 'top' as const,
-      overlayX: 'end' as const,
-      overlayY: 'bottom' as const,
-      offsetY: -4
-    }
-  ];
+  protected readonly queryBuilderInitialQuery = computed(
+    () => this.filterQuery() as RxDBQueryOutput<Record<string, unknown>>
+  );
 
   protected readonly loadMore = computed(() => {
     const list = this.#currentList();

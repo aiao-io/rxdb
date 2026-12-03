@@ -24,7 +24,7 @@ import {
 import { isRowDragEnabled } from '@aiao/rxdb-model';
 import { RxDBProvider } from '@aiao/rxdb-react';
 import { Account, AuditLog, Contract, Invoice, Task, TenantNote, Todo } from '@aiao/rxdb-test/entities';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { of } from 'rxjs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntityList, type EntityListProps } from '../../entity-list/entity-list';
@@ -173,9 +173,17 @@ describe('EntityList（真实组件）', () => {
     await seedTodo('beta', false);
     await seedTodo('alpha', true);
     const ui = await renderList();
+    const open = (name: RegExp) => {
+      const trigger = ui.getByRole('button', { name });
+      if (trigger.getAttribute('aria-expanded') !== 'true') fireEvent.click(trigger);
+    };
+    const pick = (label: string, name: string) => {
+      fireEvent.click(ui.getByRole('combobox', { name: label }));
+      fireEvent.click(ui.getByRole('option', { name }));
+    };
     const originalFields = tableOf().columns.map(column => column['field']);
     const defaultIds = tableOf().records.map(record => record['id']);
-    fireEvent.click(ui.getByText('字段配置', { exact: true }));
+    open(/^字段配置(?: \d+)?$/);
     const titleColumn = tableOf().columns.find(column => column['field'] === 'title');
     const title = String(titleColumn?.['title']);
     const queries = vi.spyOn(repoOf(), 'findByCursor');
@@ -186,36 +194,40 @@ describe('EntityList（真实组件）', () => {
     queries.mockRestore();
     fireEvent.click(ui.getByLabelText(`显示${title}`));
     fireEvent.keyDown(ui.getByLabelText(`拖动${title}排序`), { key: 'ArrowUp' });
-    expect(tableOf().columns[0]['field']).toBe('title');
-    fireEvent.click(ui.getByText('排序', { exact: true }));
-    fireEvent.change(ui.getByLabelText('添加排序字段'), { target: { value: 'title' } });
+    expect(tableOf().columns.findIndex(column => column['field'] === 'title')).toBe(
+      originalFields.indexOf('title') - 1
+    );
+    open(/^排序(?: \d+)?$/);
+    pick('添加排序字段', title);
     await waitFor(() => expect(tableOf().records.map(record => record['title'])).toEqual(['alpha', 'beta']));
-    fireEvent.change(ui.getByLabelText(`${title}排序方向`), { target: { value: 'desc' } });
+    pick(`${title}排序方向`, '降序');
     await waitFor(() => expect(tableOf().records.map(record => record['title'])).toEqual(['beta', 'alpha']));
     const completedTitle = String(tableOf().columns.find(column => column['field'] === 'completed')?.['title']);
-    fireEvent.change(ui.getByLabelText('添加排序字段'), { target: { value: 'completed' } });
-    fireEvent.change(ui.getByLabelText(`${completedTitle}排序方向`), { target: { value: 'desc' } });
+    pick('添加排序字段', completedTitle);
+    pick(`${completedTitle}排序方向`, '降序');
     fireEvent.click(ui.getByLabelText(`提高${completedTitle}排序优先级`));
     await waitFor(() => expect(tableOf().records.map(record => record['title'])).toEqual(['alpha', 'beta']));
     fireEvent.click(ui.getByLabelText(`移除${completedTitle}排序`));
     await waitFor(() => expect(tableOf().records.map(record => record['title'])).toEqual(['beta', 'alpha']));
-    fireEvent.click(ui.getByText('分组', { exact: true }));
-    fireEvent.change(ui.getByLabelText('分组字段', { exact: true }), { target: { value: 'completed' } });
+    open(/^分组(?: \d+)?$/);
+    pick('分组字段', completedTitle);
     await waitFor(() => expect(tableOf().options['groupBy']).toEqual(['completed']));
     await waitFor(() => expect(tableOf().records).toHaveLength(2));
     expect(isRowDragEnabled(tableOf() as never)).toBe(false);
-    fireEvent.change(ui.getByLabelText('分组字段', { exact: true }), { target: { value: '' } });
+    pick('分组字段', '不分组');
     await waitFor(() => expect(tableOf().options['groupBy']).toEqual([]));
+    open(/^排序(?: \d+)?$/);
     fireEvent.click(ui.getByText('清除排序', { exact: true }));
     await waitFor(() => expect(tableOf().records.map(record => record['id'])).toEqual(defaultIds));
-    fireEvent.click(ui.getByText('字段配置', { exact: true }));
+    open(/^字段配置(?: \d+)?$/);
     for (const field of ui.getAllByRole('switch', { hidden: true }).slice(1)) fireEvent.click(field);
     const remaining = ui.getAllByRole('switch', { hidden: true })[0] as HTMLInputElement;
     expect(remaining.disabled).toBe(true);
     expect(tableOf().columns).toHaveLength(2);
     fireEvent.click(ui.getByText('重置字段', { exact: true }));
     expect(tableOf().columns.map(column => column['field'])).toEqual(originalFields);
-    fireEvent.change(ui.getByLabelText('分组字段', { exact: true }), { target: { value: 'completed' } });
+    open(/^分组(?: \d+)?$/);
+    pick('分组字段', completedTitle);
     ui.rerender(
       <RxDBProvider db={rxdb}>
         <EntityList namespace='public' name='Task' />
@@ -441,21 +453,24 @@ describe('EntityList（真实组件）', () => {
     await seedTodo('match-beta');
     await seedTodo('other');
 
-    const { container } = await renderList();
+    const { container, getByRole } = await renderList();
     await waitFor(() => {
       expect(tableOf().records).toHaveLength(3);
     });
 
     // 打开弹层 → 渲染真实 QueryBuilder
-    fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.includes('筛选'))!);
-    expect(container.textContent).toContain('确定');
+    const trigger = getByRole('button', { name: /^筛选/ });
+    fireEvent.click(trigger);
+    const panel = getByRole('dialog', { name: '筛选' });
+    const dialog = within(panel);
+    expect(dialog.getByRole('button', { name: '确定' })).toBeTruthy();
 
     // 用户输入条件 → 应用 → 列表按真实 where 过滤
-    configureContainsRule(container);
-    fireEvent.change(container.querySelector('input[placeholder="输入值"]') as HTMLInputElement, {
+    configureContainsRule(panel);
+    fireEvent.change(dialog.getByPlaceholderText('输入值'), {
       target: { value: 'match' }
     });
-    fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.trim() === '确定')!);
+    fireEvent.click(dialog.getByRole('button', { name: '确定' }));
 
     await waitFor(() => {
       expect(tableOf().records).toHaveLength(2);
@@ -468,21 +483,31 @@ describe('EntityList（真实组件）', () => {
     ).toEqual(['match-alpha', 'match-beta']);
 
     // 重置筛选恢复全量
-    fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.includes('筛选'))!);
-    fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.trim() === '重置')!);
+    fireEvent.click(trigger);
+    fireEvent.click(within(getByRole('dialog', { name: '筛选' })).getByRole('button', { name: '重置' }));
     await waitFor(() => {
       expect(tableOf().records).toHaveLength(3);
     });
   });
 
-  it('筛选弹层的可聚焦控件必须留在无障碍树内', async () => {
-    const { container } = await renderList();
-    fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.includes('筛选'))!);
+  it('筛选弹层的可聚焦控件留在无障碍树内，Escape 关闭后焦点回到触发器', async () => {
+    const { getByRole } = await renderList();
+    const trigger = getByRole('button', { name: '筛选' });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    trigger.focus();
+    fireEvent.click(trigger);
 
-    const backdrop = container.querySelector('.rxdb-filter-backdrop') as HTMLElement;
-    const focusables = backdrop.querySelectorAll('button, input, select, textarea, [tabindex]');
-    expect(focusables.length).toBeGreaterThan(0);
-    expect(hiddenFocusablesIn(backdrop)).toEqual([]);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const panel = getByRole('dialog', { name: '筛选' });
+    expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
+    expect(hiddenFocusablesIn(panel)).toEqual([]);
+
+    panel.focus();
+    fireEvent.keyDown(panel, { key: 'Escape' });
+    await waitFor(() => {
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(trigger);
+    });
   });
 
   it('选择模式：勾选后 onSelectionConfirmed 输出真实实体实例', async () => {
@@ -1223,7 +1248,7 @@ describe('EntityList（真实组件）', () => {
     await seedTodo('fixed-b');
     await seedTodo('other');
 
-    const { container } = await renderList({
+    const { getByRole } = await renderList({
       fixedQuery: {
         combinator: 'and',
         rules: [{ field: 'title', operator: 'contains', value: 'fixed' }]
@@ -1239,12 +1264,14 @@ describe('EntityList（真实组件）', () => {
     ).toEqual(['fixed-a', 'fixed-b']);
 
     // 固定 + 用户条件 AND 合并
-    fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.includes('筛选'))!);
-    configureContainsRule(container);
-    fireEvent.change(container.querySelector('input[placeholder="输入值"]') as HTMLInputElement, {
+    fireEvent.click(getByRole('button', { name: /^筛选/ }));
+    const panel = getByRole('dialog', { name: '筛选' });
+    const dialog = within(panel);
+    configureContainsRule(panel);
+    fireEvent.change(dialog.getByPlaceholderText('输入值'), {
       target: { value: 'fixed-a' }
     });
-    fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.trim() === '确定')!);
+    fireEvent.click(dialog.getByRole('button', { name: '确定' }));
     await waitFor(() => {
       expect(tableOf().records.map(r => r['title'])).toEqual(['fixed-a']);
     });

@@ -41,6 +41,11 @@ async function expectSnapshot(
   await expect(async () => assertion(await snapshot(page))).toPass({ timeout: 10000 });
 }
 
+async function chooseViewOption(page: Page, label: string, name: string): Promise<void> {
+  await page.getByRole('combobox', { name: label, exact: true }).click();
+  await page.getByRole('option', { name, exact: true }).click();
+}
+
 test('新增对话框拖到视口边缘后仍可取消', async ({ page }) => {
   await resetE2eState(page);
   await page.goto('/local/entities/assets/AssetCategory');
@@ -91,17 +96,21 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
   await page.mouse.down();
   await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height / 2, { steps: 8 });
+  const placeholder = page.locator('[data-list-view-fields] > [data-rxdb-drop-placeholder]');
+  await expect(placeholder).toBeVisible();
+  await expect(placeholder).toHaveCSS('height', '40px');
   await page.mouse.up();
+  await expect(placeholder).toHaveCount(0);
   await expectSnapshot(page, value => expect(value.fields[1]).toBe('name'));
 
   await page.getByText('排序', { exact: true }).click();
-  await page.getByLabel('添加排序字段').selectOption('name');
+  await chooseViewOption(page, '添加排序字段', '分类名');
   await expectSnapshot(page, value => expect(value.names).toEqual(['alpha', 'beta']));
-  await page.getByLabel('分类名排序方向').selectOption('desc');
+  await chooseViewOption(page, '分类名排序方向', '降序');
   await expectSnapshot(page, value => expect(value.names).toEqual(['beta', 'alpha']));
 
   await page.getByText('分组', { exact: true }).click();
-  await page.getByLabel('分组字段', { exact: true }).selectOption('description');
+  await chooseViewOption(page, '分组字段', '说明');
   await expectSnapshot(page, value => expect(value.groups).toEqual([{ value: null, count: 2 }]));
   await page.getByText('分组 1', { exact: true }).click();
   const toggleGroup = () =>
@@ -126,7 +135,7 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   await expectSnapshot(page, value => expect(value.names).toContain('beta-edited'));
 
   await page.getByText('分组 1', { exact: true }).click();
-  await page.getByLabel('分组字段', { exact: true }).selectOption('');
+  await chooseViewOption(page, '分组字段', '不分组');
   await expectSnapshot(page, value => expect(value.groups).toEqual([]));
   await page.getByText('分组', { exact: true }).click();
 
@@ -151,7 +160,7 @@ test('字段开关和排序分组弹层在桌面及窄屏完整可见，支持 E
     await page.setViewportSize({ width, height: 812 });
     for (const name of ['字段配置', '排序', '分组']) {
       await page.getByRole('button', { name, exact: true }).click();
-      const panel = page.getByRole('group', { name: `${name}选项`, exact: true });
+      const panel = page.getByRole('dialog', { name: `${name}选项`, exact: true });
       await expect(panel).toBeVisible();
       await expect
         .poll(async () => {

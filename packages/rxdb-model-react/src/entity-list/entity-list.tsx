@@ -8,7 +8,6 @@ import { useModelI18n } from '../i18n.js';
  * 筛选弹层（内嵌 QueryBuilder）、级联新增与多对多选择模式、列头排序驱动 cursor orderBy 重查、
  * 手动排序实体的行拖放落库（US-028）。
  *
- * 差异：CDK Overlay / Dialog 换成包内 {@link Dialog} 与固定定位弹层（对外交互语义一致）；
  * RxDB 经 `@aiao/rxdb-react` 的 `useRxDB` 获取（Angular DI 的等价物）。
  *
  * @module entity-list
@@ -65,17 +64,17 @@ import {
   AlertDialogDescription,
   AlertDialogTitle
 } from '@ui-sdk/react/alert-dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import type { ListTableConstructorOptions } from '@visactor/vtable';
 import type { ColumnDefine } from '@visactor/vtable/es/ts-types/index.js';
 import { Funnel, Redo2, Undo2, X } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { of, type ObservedValueOf } from 'rxjs';
 import { Dialog } from '../dialog/dialog';
 import { EntityCreateDialog, EntityDetail, type EntityDetailDialogData } from '../entity-detail/entity-detail';
 import { EntityDialog } from '../entity-dialog/entity-dialog';
 import { QueryTable } from '../entity-table/query-table';
-import { QueryBuilder } from '../query-builder/query-builder/query-builder';
-import './entity-list.css';
+import { QueryBuilder, type RxDBQueryOutput } from '../query-builder/query-builder/query-builder';
 import { ListViewSettings } from './list-view-settings';
 
 /**
@@ -1139,13 +1138,11 @@ export function EntityList({
           {/* 筛选 popover 触发器 */}
           <FilterPopover
             open={showFilterPopover}
-            onToggle={() => setShowFilterPopover(value => !value)}
-            onBackdropClick={() => setShowFilterPopover(false)}
+            onOpenChange={setShowFilterPopover}
             isQueryActive={isQueryActive}
             filterRuleCount={filterQuery.rules.length}
             fields={queryBuilderFields}
             initialQuery={filterQuery}
-            pendingQuery={pendingQuery}
             pendingQueryValid={pendingQueryValid}
             onQueryChange={onQueryChange}
             onValidationChange={onValidationChange}
@@ -1383,18 +1380,13 @@ export function EntityList({
   );
 }
 
-// ─── 筛选弹层（Angular 侧 CDK Overlay 的固定定位等价物）─────────────────────
-
-/** {@link FilterPopover} 的 props。 */
 interface FilterPopoverProps {
   open: boolean;
-  onToggle: () => void;
-  onBackdropClick: () => void;
+  onOpenChange: (open: boolean) => void;
   isQueryActive: boolean;
   filterRuleCount: number;
   fields: FieldMetadata[];
   initialQuery: FilterQuery;
-  pendingQuery: FilterQuery;
   pendingQueryValid: boolean;
   onQueryChange: (query: FilterQuery | undefined) => void;
   onValidationChange: (result: ValidationResult) => void;
@@ -1402,22 +1394,13 @@ interface FilterPopoverProps {
   onApply: () => void;
 }
 
-/**
- * 筛选弹层：触发器按钮 + 透明遮罩 + 内嵌 QueryBuilder 的内容卡片。
- *
- * @remarks
- * Angular 侧用 CDK Overlay（透明 backdrop，backdropClick 关闭，无 Escape），
- * 定位优先下方右对齐、其次上方右对齐；本实现以固定定位 + 内容高度测量还原同一语义。
- */
 function FilterPopover({
   open,
-  onToggle,
-  onBackdropClick,
+  onOpenChange,
   isQueryActive,
   filterRuleCount,
   fields,
   initialQuery,
-  pendingQuery,
   pendingQueryValid,
   onQueryChange,
   onValidationChange,
@@ -1426,82 +1409,37 @@ function FilterPopover({
 }: FilterPopoverProps): JSX.Element {
   const { t } = useModelI18n();
 
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  // 定位：优先下方右对齐，空间不足翻转到上方（对应 Angular overlayPositions）
-  useLayoutEffect(() => {
-    if (!open) return;
-    const trigger = triggerRef.current;
-    const content = contentRef.current;
-    if (!trigger || !content) return;
-    const rect = trigger.getBoundingClientRect();
-    const height = content.offsetHeight || 0;
-    const spaceBelow = window.innerHeight - rect.bottom;
-    content.style.position = 'fixed';
-    content.style.margin = '0';
-    content.style.right = `${window.innerWidth - rect.right}px`;
-    if (spaceBelow > height + 8 || spaceBelow > 120) {
-      content.style.top = `${rect.bottom + 4}px`;
-      content.style.bottom = 'unset';
-    } else {
-      content.style.bottom = `${window.innerHeight - rect.top + 4}px`;
-      content.style.top = 'unset';
-    }
-  }, [open]);
-
   return (
-    <div>
-      <button
-        ref={triggerRef}
-        className={cn('btn btn-ghost btn-sm gap-1', isQueryActive && 'btn-active')}
-        onClick={onToggle}
-        type='button'
-      >
+    <Popover open={open} onOpenChange={onOpenChange} modal>
+      <PopoverTrigger className={cn('btn btn-ghost btn-sm gap-1', isQueryActive && 'btn-active')}>
         <Funnel className='h-4 w-4' size={16} />
         {t('text.b5f15473fd')}
         {isQueryActive && <span className='badge badge-primary badge-xs'>{filterRuleCount}</span>}
-      </button>
-      {open && (
-        <div className='rxdb-filter-backdrop' onClick={onBackdropClick}>
-          {fields.length > 0 && (
-            /*
-              面板**不能**带 aria-hidden：里面全是可聚焦控件（字段树选择、操作符、值输入、
-              重置 / 确定），aria-hidden 会把它们整片从无障碍树里摘掉 —— 屏幕阅读器读不到、
-              axe 的 aria-hidden-focus 判违规，基于 role 的定位（含 e2e 的 getByRole）也全部落空。
-              这里的 stopPropagation 则是必需的：React 端 backdrop 是面板的**父节点**，
-              不拦截的话面板内的任何点击都会冒泡到 backdrop 的 onClick 把 popover 关掉
-              （Angular / Vue 的 backdrop 是面板的兄弟节点，那两端不需要）。
-            */
-            <div
-              ref={contentRef}
-              className='border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg'
-              onClick={event => event.stopPropagation()}
-            >
-              <QueryBuilder
-                fields={fields}
-                initialQuery={initialQuery as never}
-                onQueryChange={query => onQueryChange(query as FilterQuery)}
-                onValidationChange={onValidationChange}
-              />
-              <div className='mt-3 flex justify-end gap-2'>
-                <button className='btn btn-ghost btn-sm' onClick={onReset} type='button'>
-                  {t('text.cb5d682bac')}
-                </button>
-                <button
-                  className='btn btn-primary btn-sm'
-                  disabled={!pendingQueryValid}
-                  onClick={onApply}
-                  type='button'
-                >
-                  {t('text.fac2a67ad8')}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+      </PopoverTrigger>
+      {fields.length > 0 && (
+        <PopoverContent
+          className='border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg'
+          aria-label={t('text.b5f15473fd')}
+          align='end'
+          sideOffset={4}
+        >
+          <QueryBuilder
+            fields={fields}
+            initialQuery={initialQuery as RxDBQueryOutput<Record<string, unknown>>}
+            onQueryChange={onQueryChange}
+            onValidationChange={onValidationChange}
+          />
+          <div className='mt-3 flex justify-end gap-2'>
+            <button className='btn btn-ghost btn-sm' onClick={onReset} type='button'>
+              {t('text.cb5d682bac')}
+            </button>
+            <button className='btn btn-primary btn-sm' disabled={!pendingQueryValid} onClick={onApply} type='button'>
+              {t('text.fac2a67ad8')}
+            </button>
+          </div>
+        </PopoverContent>
       )}
-    </div>
+    </Popover>
   );
 }
 

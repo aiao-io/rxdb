@@ -63,7 +63,7 @@ import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/r
 import { Funnel as FunnelIcon, Redo2 as Redo2Icon, Undo2 as Undo2Icon, X as XIcon } from '@lucide/vue';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';
 import { of, type Observable, type ObservedValueOf } from 'rxjs';
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, ref, shallowRef, watch, watchEffect } from 'vue';
 import DialogPortal from '../entity-dialog/DialogPortal.vue';
 import EntityDialog from '../entity-dialog/EntityDialog.vue';
 import EntityCreateDialog from '../entity-detail/EntityCreateDialog.vue';
@@ -75,6 +75,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle
 } from '@ui-sdk/vue/alert-dialog';
+import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/vue/popover';
 import type { EntityDetailDialogData } from '../entity-detail/entity-detail-types';
 import ListViewSettings from './ListViewSettings.vue';
 import QueryTable from '../entity-table/QueryTable.vue';
@@ -1042,54 +1043,6 @@ const flushPending = async (pending: [string, PendingEntityChange][]): Promise<v
   }
 };
 
-// ── 筛选弹层定位（CDK ConnectedOverlay 下方/上方右对齐的包内替代） ────
-
-const filterTrigger = ref<HTMLElement | null>(null);
-const filterPanel = ref<HTMLElement | null>(null);
-let popoverEscapeHandler: ((e: KeyboardEvent) => void) | null = null;
-
-const positionFilterPanel = (): void => {
-  const panel = filterPanel.value;
-  const trigger = filterTrigger.value;
-  if (!panel || !trigger) return;
-  const rect = trigger.getBoundingClientRect();
-  const gap = 4;
-  const panelWidth = panel.offsetWidth || 320;
-  const panelHeight = panel.offsetHeight || 200;
-  const left = Math.max(0, Math.min(rect.right - panelWidth, window.innerWidth - panelWidth));
-  panel.style.position = 'fixed';
-  panel.style.left = `${left}px`;
-  const spaceBelow = window.innerHeight - rect.bottom;
-  if (spaceBelow >= panelHeight + gap) {
-    panel.style.top = `${rect.bottom + gap}px`;
-    panel.style.bottom = 'unset';
-  } else {
-    panel.style.top = 'unset';
-    panel.style.bottom = `${window.innerHeight - rect.top + gap}px`;
-  }
-};
-
-watch(showFilterPopover, open => {
-  if (open) {
-    void nextTick(() => positionFilterPanel());
-    // CDK Overlay 带 backdrop 时 Escape 关闭（文档级监听，与焦点位置无关）
-    popoverEscapeHandler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeFilterPopover();
-    };
-    document.addEventListener('keydown', popoverEscapeHandler);
-  } else if (popoverEscapeHandler) {
-    document.removeEventListener('keydown', popoverEscapeHandler);
-    popoverEscapeHandler = null;
-  }
-});
-
-onBeforeUnmount(() => {
-  if (popoverEscapeHandler) {
-    document.removeEventListener('keydown', popoverEscapeHandler);
-    popoverEscapeHandler = null;
-  }
-});
-
 defineExpose({
   rxdb,
   entityKey,
@@ -1225,25 +1178,57 @@ defineExpose({
           :value="viewState"
           @change="onViewSettingsChange"
         />
-        <!-- 筛选 popover 触发器 -->
-        <button
-          ref="filterTrigger"
-          class="btn btn-ghost btn-sm gap-1"
-          :class="{ 'btn-active': isQueryActive }"
-          type="button"
-          @click="toggleFilterPopover"
+        <Popover
+          v-model:open="showFilterPopover"
+          :modal="true"
         >
-          <FunnelIcon
-            class="h-4 w-4"
-            :size="16"
-          />
-          {{ t('text.b5f15473fd') }}
-          <span
-            v-if="isQueryActive"
-            class="badge badge-primary badge-xs"
-            >{{ filterQuery.rules.length }}</span
+          <PopoverTrigger
+            class="btn btn-ghost btn-sm gap-1"
+            :class="{ 'btn-active': isQueryActive }"
           >
-        </button>
+            <FunnelIcon
+              class="h-4 w-4"
+              :size="16"
+            />
+            {{ t('text.b5f15473fd') }}
+            <span
+              v-if="isQueryActive"
+              class="badge badge-primary badge-xs"
+              >{{ filterQuery.rules.length }}</span
+            >
+          </PopoverTrigger>
+          <PopoverContent
+            class="border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg"
+            :aria-label="t('text.b5f15473fd')"
+            align="end"
+            :side-offset="4"
+          >
+            <QueryBuilder
+              v-if="queryBuilderFields.length > 0"
+              :fields="queryBuilderFields"
+              :initial-query="filterQuery as RxDBQueryOutput<Record<string, unknown>>"
+              @query-change="onQueryChange"
+              @validation-change="onValidationChange"
+            />
+            <div class="mt-3 flex justify-end gap-2">
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                @click="resetFilter"
+              >
+                {{ t('text.cb5d682bac') }}
+              </button>
+              <button
+                class="btn btn-primary btn-sm"
+                :disabled="!pendingQueryValid"
+                type="button"
+                @click="applyFilter"
+              >
+                {{ t('text.fac2a67ad8') }}
+              </button>
+            </div>
+          </PopoverContent>
+        </Popover>
         <!-- 快捷清除筛选：有筛选时工具栏一键还原 -->
         <button
           v-if="isQueryActive && !isSelectMode"
@@ -1284,52 +1269,6 @@ defineExpose({
         </button>
       </div>
     </div>
-
-    <!-- 筛选 popover（CDK ConnectedOverlay + 透明 backdrop 的包内替代） -->
-    <Teleport to="body">
-      <template v-if="showFilterPopover">
-        <div
-          class="rxdb-filter-popover-backdrop"
-          @click="closeFilterPopover"
-        />
-        <!--
-          面板**不能**带 aria-hidden：里面全是可聚焦控件（字段树选择、操作符、值输入、
-          重置 / 确定），aria-hidden 会把它们整片从无障碍树里摘掉 —— 屏幕阅读器读不到、
-          axe 的 aria-hidden-focus 判违规，基于 role 的定位（含 e2e 的 getByRole）也全部落空。
-          backdrop 与面板是 Teleport 下的**兄弟节点**而非祖先，面板内的点击到不了 backdrop
-          的 @click，所以也不需要 .stop（只有 React 端面板套在 backdrop 里才需要）。
-        -->
-        <div
-          ref="filterPanel"
-          class="border-base-300 bg-base-100 rxdb-filter-popover-panel max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg"
-        >
-          <QueryBuilder
-            v-if="queryBuilderFields.length > 0"
-            :fields="queryBuilderFields"
-            :initial-query="filterQuery as unknown as RxDBQueryOutput<Record<string, unknown>>"
-            @query-change="onQueryChange"
-            @validation-change="onValidationChange"
-          />
-          <div class="mt-3 flex justify-end gap-2">
-            <button
-              class="btn btn-ghost btn-sm"
-              type="button"
-              @click="resetFilter"
-            >
-              {{ t('text.cb5d682bac') }}
-            </button>
-            <button
-              class="btn btn-primary btn-sm"
-              :disabled="!pendingQueryValid"
-              type="button"
-              @click="applyFilter"
-            >
-              {{ t('text.fac2a67ad8') }}
-            </button>
-          </div>
-        </div>
-      </template>
-    </Teleport>
 
     <!-- 写入口全关的原因（US-029 AC#20）：只读实例，或授权快照还没取到 -->
     <div
@@ -1526,16 +1465,3 @@ defineExpose({
     </DialogPortal>
   </div>
 </template>
-
-<style scoped>
-.rxdb-filter-popover-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: transparent;
-}
-
-.rxdb-filter-popover-panel {
-  z-index: 1000;
-}
-</style>

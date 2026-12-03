@@ -131,6 +131,8 @@ const isDropTarget = (itemId: string, mode: QueryDropMode): boolean => {
   return !!state && state.targetItemId === itemId && state.dropMode === mode && state.isValidTarget;
 };
 
+const draggedItemHeight = computed(() => props.dragDropHandler?.state.value.draggedItemHeight);
+
 const isDropInvalid = (itemId: string): boolean => {
   const state = props.dragDropHandler?.state.value;
   return !!state && state.targetItemId === itemId && !state.isValidTarget && !!state.draggedItemId;
@@ -143,11 +145,9 @@ const onItemDragStart = (event: DragEvent, item: UIRule | UIRuleGroup): void => 
   event.dataTransfer.effectAllowed = 'move';
   event.dataTransfer.setData('text/plain', item.id);
   const row = (event.target as HTMLElement).closest('.rxdb-drag-item') as HTMLElement | null;
-  if (row) {
-    const rect = row.getBoundingClientRect();
-    event.dataTransfer.setDragImage(row, event.clientX - rect.left, event.clientY - rect.top);
-  }
-  handler.start(item.id);
+  const rect = row?.getBoundingClientRect();
+  if (row && rect) event.dataTransfer.setDragImage(row, event.clientX - rect.left, event.clientY - rect.top);
+  handler.start(item.id, rect?.height);
 };
 
 const onItemDragOver = (event: DragEvent, item: UIRule | UIRuleGroup, isGroup: boolean): void => {
@@ -155,8 +155,13 @@ const onItemDragOver = (event: DragEvent, item: UIRule | UIRuleGroup, isGroup: b
   event.stopPropagation();
   const handler = props.dragDropHandler;
   if (!handler || !event.dataTransfer) return;
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-  const dropMode = calculateDropMode(event.clientY, rect, isGroup);
+  const row = event.currentTarget as HTMLElement;
+  const placeholder = row.querySelector<HTMLElement>(':scope > [data-rxdb-drop-placeholder]');
+  const content = placeholder ? row.querySelector<HTMLElement>(':scope > [data-rxdb-drag-content]')! : row;
+  const dropMode =
+    placeholder && event.target === placeholder ?
+      (placeholder.dataset['rxdbDropPlaceholder'] as QueryDropMode)
+    : calculateDropMode(event.clientY, content.getBoundingClientRect(), isGroup);
   const draggedId = handler.state.value.draggedItemId;
   const isValid = !!draggedId && draggedId !== item.id && (dropMode !== 'into' || isGroup);
   event.dataTransfer.dropEffect = isValid ? 'move' : 'none';
@@ -351,8 +356,16 @@ defineExpose({
         @drop="onItemDrop($event, item, idx, isRuleGroup(item))"
       >
         <div
+          v-if="draggedItemHeight && isDropTarget(item.id, 'before')"
+          class="border-primary bg-primary/10 rounded-md border border-dashed"
+          :style="{ height: `${draggedItemHeight}px` }"
+          aria-hidden="true"
+          data-rxdb-drop-placeholder="before"
+        />
+        <div
           v-if="isRuleGroup(item)"
           class="flex items-start gap-1"
+          data-rxdb-drag-content
         >
           <span
             v-if="dragDropHandler"
@@ -381,6 +394,7 @@ defineExpose({
         <div
           v-else
           class="flex items-center gap-1"
+          data-rxdb-drag-content
         >
           <span
             v-if="dragDropHandler"
@@ -399,6 +413,13 @@ defineExpose({
             />
           </div>
         </div>
+        <div
+          v-if="draggedItemHeight && (isDropTarget(item.id, 'after') || isDropTarget(item.id, 'into'))"
+          class="border-primary bg-primary/10 rounded-md border border-dashed"
+          :style="{ height: `${draggedItemHeight}px` }"
+          aria-hidden="true"
+          :data-rxdb-drop-placeholder="isDropTarget(item.id, 'into') ? 'into' : 'after'"
+        />
       </div>
     </div>
 
@@ -421,35 +442,8 @@ defineExpose({
   opacity: 0.4;
 }
 
-.rxdb-drag-item.drop-target-before::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: oklch(0.6 0.2 250);
-  border-radius: 2px;
-  z-index: 1;
-}
-
-.rxdb-drag-item.drop-target-after::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: oklch(0.6 0.2 250);
-  border-radius: 2px;
-  z-index: 1;
-}
-
-.rxdb-drag-item.drop-target-into {
-  outline: 2px dashed oklch(0.6 0.2 250);
-  outline-offset: -2px;
-  border-radius: 0.5rem;
-  background: oklch(0.6 0.2 250 / 10%);
+[data-rxdb-drop-placeholder='into'] {
+  margin-inline-start: 1.5rem;
 }
 
 .rxdb-drag-item.drop-invalid {

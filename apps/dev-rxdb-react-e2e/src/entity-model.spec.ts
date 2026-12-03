@@ -180,6 +180,28 @@ test.describe('Entity Model Pages', () => {
       await expect(page.getByTestId('entity-empty-state')).toHaveCount(0);
     });
 
+    test('查询规则拖动时按原高度占位，松手后清理占位', async ({ page }) => {
+      await page.goto('/entities/public/Todo');
+      await page.getByRole('button', { name: /^筛选/ }).click();
+      await page.getByRole('button', { name: '添加第一个条件' }).click();
+      await page.getByRole('button', { name: '+ 条件', exact: true }).click();
+      const rows = page.locator('.rxdb-drag-item');
+      const source = rows.first();
+      const target = rows.nth(1);
+      const sourceBox = (await source.boundingBox())!;
+      const targetBox = (await target.boundingBox())!;
+      const transfer = await page.evaluateHandle(() => new DataTransfer());
+      await source.locator('[draggable="true"]').dispatchEvent('dragstart', { dataTransfer: transfer });
+      await target.dispatchEvent('dragover', { dataTransfer: transfer, clientY: targetBox.y + targetBox.height - 2 });
+      const placeholder = target.locator('[data-rxdb-drop-placeholder="after"]');
+      await expect(placeholder).toBeVisible();
+      expect((await placeholder.boundingBox())?.height).toBe(sourceBox.height);
+      await placeholder.dispatchEvent('dragover', { dataTransfer: transfer });
+      await expect(placeholder).toBeVisible();
+      await placeholder.dispatchEvent('drop', { dataTransfer: transfer });
+      await expect(placeholder).toHaveCount(0);
+    });
+
     test('系统表只读：无新增 / 删除入口，「查看」以 view 模式打开详情', async ({ page }) => {
       await page.goto('/entities/rxdb/RxDBBranch');
       await expect(page.getByRole('button', { name: /^筛选/ })).toBeVisible();

@@ -9,9 +9,16 @@ const props = withDefaults(
     value: string;
     options: readonly { value: string; label: string; disabled?: boolean }[];
     allowEmpty?: boolean;
+    disabled?: boolean;
+    triggerClass?: string;
     errorId?: string;
   }>(),
-  { allowEmpty: false, errorId: undefined }
+  {
+    allowEmpty: false,
+    disabled: false,
+    triggerClass: 'select w-full min-w-0 flex-1 text-start',
+    errorId: undefined
+  }
 );
 const emit = defineEmits<{ valueChange: [value: string] }>();
 const display = computed(() => props.options.find(option => option.value === props.value)?.label ?? props.placeholder);
@@ -24,7 +31,8 @@ const display = computed(() => props.options.find(option => option.value === pro
   >
     <SelectTrigger
       :data-rxdb-value="value"
-      class="select w-full min-w-0 flex-1 text-start"
+      :class="triggerClass"
+      :disabled="disabled"
       :aria-describedby="errorId"
       :aria-invalid="errorId ? true : undefined"
       :aria-label="label"

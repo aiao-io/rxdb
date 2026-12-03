@@ -245,12 +245,12 @@ describe('EntityForm（真实组件）', () => {
   });
 
   it('onCancel 重置为最近一次输入数据并输出 formCancelled', () => {
-    const { container, formCancelled } = renderForm();
+    const { container, formCancelled, getByRole } = renderForm();
 
     fireEvent.change(fieldset(container, '名称').querySelector('input')!, { target: { value: 'Changed' } });
     expect(fieldset(container, '名称').querySelector('input')!.value).toBe('Changed');
 
-    fireEvent.click(container.querySelector('button')!);
+    fireEvent.click(getByRole('button', { name: '取消' }));
 
     expect(fieldset(container, '名称').querySelector('input')!.value).toBe('Alice');
     expect(formCancelled).toHaveLength(1);

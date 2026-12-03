@@ -78,7 +78,7 @@ class TeamNote extends EntityBase {
  *
  * 覆盖 namespace/name → InfiniteScrollingList 无限滚动加载、行内编辑批量合并
  * （真实 VTable 事件 → cellChanged → #enqueue → entityManager.mutations）、
- * 撤销/重做（真实 @aiao/rxdb-plugin-history）、筛选弹层（CDK Overlay + QueryBuilder）、
+ * 撤销/重做（真实 @aiao/rxdb-plugin-history）、筛选弹层（QueryBuilder）、
  * 选择模式 selectionConfirmed 输出与行删除。数据源为 `@aiao/rxdb-test/entities` 的
  * Todo 实体 + 内存本地适配器，查询语义全部来自 @aiao/rxdb 核心。
  */
@@ -213,24 +213,35 @@ describe('EntityListComponent（真实组件）', () => {
     const defaultIds = tableOf(fixture).records.map(record => record['id']);
     const title = String(tableOf(fixture).columns.find(column => column['field'] === 'title')?.['title']);
     const button = (text: string) =>
-      [...root.querySelectorAll('button')].find(item => item.textContent?.trim() === text)!;
-    const open = async (text: string) => {
-      button(text).click();
-      await settle();
-    };
-    const control = (label: string) => root.querySelector(`[aria-label="${label}"]`) as HTMLInputElement;
+      [...document.querySelectorAll('button')].find(item => item.textContent?.trim() === text)!;
+    const control = (label: string) => document.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!;
     const settle = async () => {
       fixture.detectChanges();
       await FLUSH();
       fixture.detectChanges();
     };
-    const change = async (label: string, value: string) => {
-      const select = control(label);
-      select.value = value;
-      select.dispatchEvent(new Event('change', { bubbles: true }));
+    const open = async (label: string) => {
+      const trigger = [...root.querySelectorAll<HTMLButtonElement>('button[data-slot="popover-trigger"]')].find(item =>
+        item.textContent?.trim().startsWith(label)
+      )!;
+      if (trigger.getAttribute('aria-expanded') === 'true') return;
+      trigger.focus();
+      trigger.click();
       await settle();
     };
-    await open('字段');
+    const pick = async (label: string, name: string) => {
+      const trigger = control(label);
+      trigger.focus();
+      trigger.click();
+      await settle();
+      const listbox = document.getElementById(trigger.getAttribute('aria-controls')!)!;
+      const option = [...listbox.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        item => item.textContent?.trim() === name
+      )!;
+      option.click();
+      await settle();
+    };
+    await open('字段配置');
     const queries = vi.spyOn(repoOf(), 'findByCursor');
     control(`显示${title}`).click();
     await settle();
@@ -241,32 +252,37 @@ describe('EntityListComponent（真实组件）', () => {
     await settle();
     control(`拖动${title}排序`).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
     await settle();
-    expect(tableOf(fixture).columns[0]['field']).toBe('title');
+    expect(tableOf(fixture).columns.findIndex(column => column['field'] === 'title')).toBe(
+      originalFields.indexOf('title') - 1
+    );
     await open('排序');
-    await change('添加排序字段', 'title');
-    expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['alpha', 'beta']);
-    await change(`${title}排序方向`, 'desc');
-    expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['beta', 'alpha']);
+    await pick('添加排序字段', title);
+    await vi.waitFor(() => expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['alpha', 'beta']));
+    await pick(`${title}排序方向`, '降序');
+    await vi.waitFor(() => expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['beta', 'alpha']));
     const completedTitle = String(tableOf(fixture).columns.find(column => column['field'] === 'completed')?.['title']);
-    await change('添加排序字段', 'completed');
-    await change(`${completedTitle}排序方向`, 'desc');
+    await pick('添加排序字段', completedTitle);
+    await pick(`${completedTitle}排序方向`, '降序');
+    expect(control(`${completedTitle}排序方向`).textContent?.trim()).toBe('降序');
     control(`提高${completedTitle}排序优先级`).click();
     await settle();
-    expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['alpha', 'beta']);
+    await vi.waitFor(() => expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['alpha', 'beta']));
     control(`移除${completedTitle}排序`).click();
     await settle();
-    expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['beta', 'alpha']);
+    await vi.waitFor(() => expect(tableOf(fixture).records.map(record => record['title'])).toEqual(['beta', 'alpha']));
     await open('分组');
-    await change('分组字段', 'completed');
+    await pick('分组字段', completedTitle);
     expect(tableOf(fixture).options['groupBy']).toEqual(['completed']);
     expect(tableOf(fixture).records).toHaveLength(2);
     expect(isRowDragEnabled(tableOf(fixture) as never)).toBe(false);
-    await change('分组字段', '');
+    await pick('分组字段', '不分组');
     expect(tableOf(fixture).options['groupBy']).toEqual([]);
+    await open('排序');
     button('清除排序').click();
     await settle();
     expect(tableOf(fixture).records.map(record => record['id'])).toEqual(defaultIds);
-    const fields = [...root.querySelectorAll<HTMLButtonElement>('[role=switch]')];
+    await open('字段配置');
+    const fields = [...document.querySelectorAll<HTMLButtonElement>('[role=switch]')];
     for (const field of fields.slice(1)) {
       if (field.getAttribute('aria-checked') === 'true') field.click();
       await settle();
@@ -277,7 +293,7 @@ describe('EntityListComponent（真实组件）', () => {
     await settle();
     expect(tableOf(fixture).columns.map(column => column['field'])).toEqual(originalFields);
     await open('分组');
-    await change('分组字段', 'completed');
+    await pick('分组字段', completedTitle);
     fixture.componentRef.setInput('name', 'Task');
     await settle();
     expect(tableOf(fixture).options['groupBy']).toEqual([]);
@@ -488,12 +504,11 @@ describe('EntityListComponent（真实组件）', () => {
     await FLUSH();
     expect(component.tableRecords()).toHaveLength(3);
 
-    // 打开弹层 → CDK Overlay 渲染真实 QueryBuilderComponent
+    // 打开筛选弹层，渲染真实 QueryBuilderComponent
     component.toggleFilterPopover();
     fixture.detectChanges();
-    const overlay = document.body.querySelector('.cdk-overlay-container');
-    expect(overlay).toBeTruthy();
-    expect(overlay?.textContent).toContain('确定');
+    const panel = document.querySelector('[role="dialog"][aria-label="筛选"]');
+    expect(panel?.textContent).toContain('确定');
 
     // 用户输入条件 → 应用 → 列表按真实 where 过滤
     component.onQueryChange({
@@ -521,17 +536,25 @@ describe('EntityListComponent（真实组件）', () => {
     expect(component.tableRecords()).toHaveLength(3);
   });
 
-  it('筛选弹层的可聚焦控件必须留在无障碍树内', async () => {
-    const { fixture, component } = await renderList();
-    await FLUSH();
+  it('筛选弹层的可聚焦控件留在无障碍树内，Escape 关闭后焦点回到触发器', async () => {
+    const { fixture } = await renderList();
+    const host = fixture.nativeElement as HTMLElement;
+    const trigger = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === '筛选')!;
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    trigger.focus();
+    trigger.click();
+    await fixture.whenStable();
 
-    component.toggleFilterPopover();
-    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const panel = document.querySelector<HTMLElement>('[role="dialog"][aria-label="筛选"]')!;
+    expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
+    expect(hiddenFocusablesIn(panel)).toEqual([]);
 
-    const overlay = document.body.querySelector('.cdk-overlay-container') as HTMLElement;
-    const focusables = overlay.querySelectorAll('button, input, select, textarea, [tabindex]');
-    expect(focusables.length).toBeGreaterThan(0);
-    expect(hiddenFocusablesIn(overlay)).toEqual([]);
+    panel.focus();
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('选择模式：勾选后 selectionConfirmed 输出真实实体实例', async () => {
