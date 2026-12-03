@@ -488,13 +488,8 @@ export const collaborationEnglish: Record<string, string> = {
   邀请已接受: 'Invitation accepted',
   空分支: 'Empty branch',
   分支名称: 'Branch name',
-  '打开分支：{v0}': 'Open branch: {v0}',
   名称不能为空: 'The name cannot be empty',
   主干: 'Main',
-  离线可继续的分支: 'Branches you can continue offline',
-  '离线分支：{v0}': 'Offline branch: {v0}',
-  '离线时只能打开上次在线验证过、仍然解锁的本机分支；联网后才能推送与审核':
-    'Offline you can only open local branches that were verified online and are still unlocked; push and review need a connection',
   '修改来自历史版本的恢复，推送后形成新的版本':
     'These changes come from restoring a past version; pushing creates a new version',
   '另存为新分支…': 'Save as new branch…',

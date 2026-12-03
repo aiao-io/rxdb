@@ -501,6 +501,23 @@ describe('提交重试与上传分批（内存团队库）', () => {
     expect(next?.commits[0].parentIds).toEqual([remote.base]);
     expect(next?.upload).toMatchObject({ expectedHead: remote.base, head: next?.commits.at(-1)?.commitId });
   });
+  it('只在工作树里的记录数只在推送待确认时记下：没有待确认的上传不记，确认上传之后清除（ADMIN-US-272 AC#4）', async () => {
+    const { database, tasks, remote, download, context } = await memoryDevice();
+    await tasks.prepare(context, remote, download);
+    tasks.remember({ context, unpushed: 1, saved: 1 });
+    expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 1 });
+    expect(tasks.ledger.read(context)?.unpushedSaved).toBeUndefined();
+    database.edit('a');
+    await tasks.commit(context, '一');
+    const next = await tasks.nextUpload(context);
+    tasks.remember({ context, unpushed: 2, saved: 1 });
+    expect(tasks.ledger.read(context)).toMatchObject({ unpushed: 2, unpushedSaved: 1 });
+    // 离开这条分支时只给 ↑N：沿用推送待确认期间记下的
+    tasks.remember({ context, unpushed: 2 });
+    expect(tasks.ledger.read(context)?.unpushedSaved).toBe(1);
+    await tasks.acknowledge(context, next!.upload.operationId, next!.upload.head, tasks.epoch);
+    expect(tasks.ledger.read(context)?.unpushedSaved).toBeUndefined();
+  });
   it('一次上传的请求不超过 4 MiB：按字节截断到放得下的提交，单个提交就放不下时明确拒绝', async () => {
     const { database, tasks, remote, download, context } = await memoryDevice();
     await tasks.prepare(context, remote, download);

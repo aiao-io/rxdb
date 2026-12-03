@@ -37,7 +37,8 @@ export type NameSource = 'unnamed' | 'system' | 'user';
  * - `base` 是建分支时的本机主干头（已登记的分支是云端记下的起点），`branchId` 是团队库里承载这条分支的平台分支；
  * - `remoteHead` 是服务端最近一次确认的分支头，团队库里一定有这个提交；没登记时等于 `base`；
  * - `name` 未命名时为空串，`nameSource` 写明来源；`createdAt` 是本机建这条分支（含取回）的时间；
- * - `unpushed` 是离开这条分支时记下的未推送条数，`behind` 是起点之后已经落到本机主干的版本数（ADMIN-US-230 累加）；
+ * - `unpushed` 是离开这条分支时记下的未推送条数（推送待确认时 `unpushedSaved` 是其中只在工作树里的条数），`behind` 是起点之后已经
+ *   落到本机主干的版本数（ADMIN-US-230 累加）；
  * - `uploads` 至多一条，是正在确认中的上传；`forkArchive` 记下另存为新分支时带走的本机头，原分支之后可以跟随远端；
  * - `carrying` 是把这条已推送分支上的修改带到新分支的进行中标记（{@link CarryMarker}），放弃完成后清除；
  * - `locked` 与 `verifiedAt` 决定离线冷启动能不能解锁它：退出账号即锁定，只有联网验证过、未锁定的分支可以离线打开。
@@ -54,6 +55,11 @@ export interface TaskEntry {
   unpushed: number;
   /** 最早一项未推送修改的保存时间（ADMIN-US-234 长期未推送提醒）：↑N 从 0 变为正数时记下、归零时清除；没有未推送修改时没有 */
   unpushedSince?: number;
+  /**
+   * 推送待确认期间只在工作树里的记录数（ADMIN-US-272 AC#4）：推送之后才保存、不在这次上传里的那几条。这条分支不开着时回执查到已被接受，
+   * `unpushed` 就只剩它；只在有待确认的上传时记下，上传清空时清除
+   */
+  unpushedSaved?: number;
   behind: number;
   uploads: PendingUpload[];
   forkArchive?: { taskId: string; head: string };

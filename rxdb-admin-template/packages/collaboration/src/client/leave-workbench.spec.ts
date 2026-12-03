@@ -241,21 +241,33 @@ describe('退出确认框（ADMIN-US-272 AC#1、AC#5、AC#6、AC#8）', () => {
 describe('退出之前的拦截与核对（ADMIN-US-272 AC#1、AC#4、AC#8）', () => {
   const context = { navigate: vi.fn() };
 
-  it('核对待确认请求：已被接受的按成功处理、不再列出；服务端没有收到的推送计入未推送项数；没送达的评论写明不会再发出；读名下的工作', async () => {
+  it('核对待确认请求：已被接受的按成功处理、不再列出，它的分支不再计入未推送项数；服务端没有收到的推送计入未推送项数；没送达的评论写明不会再发出；读名下的工作', async () => {
     const storage = memoryStorage();
     const ledger = new TaskLedger(storage);
     ledger.write(entry('a', 2).context, () => entry('a', 2));
+    ledger.write(entry('b', 1).context, () => entry('b', 1));
     const { controller, requests, typed } = controllerOf();
-    requests.push(pending('op-upload', 'upload', 'a'), pending('op-reply', 'reply', null));
+    requests.push(
+      pending('op-upload', 'upload', 'a'),
+      pending('op-lost', 'upload', 'b'),
+      pending('op-reply', 'reply', null)
+    );
+    const confirm = controller.confirmRequest.getMockImplementation()!;
+    controller.confirmRequest.mockImplementation(async (operationId: string) => {
+      // 「b」的推送服务端没有收到；「a」的已被接受，控制器按已推送记账，本机记录里它的未推送项数归零（ADMIN-US-272 AC#4）
+      if (operationId === 'op-lost') return 'missing';
+      if (operationId === 'op-upload') ledger.write(entry('a', 2).context, current => ({ ...current!, unpushed: 0 }));
+      return confirm(operationId);
+    });
     const channel = channelWith([
       { from: pageId, workbench: true, unsaved: false, path: '/changes' },
       { from: 'other', workbench: true, unsaved: false, path: '/history' }
     ]);
     expect(await startLeave({ controller: typed, storage, channel: () => channel, askWait: 1 }, context)).toBeNull();
-    expect(controller.confirmRequest.mock.calls.map(call => call[0])).toEqual(['op-upload', 'op-reply']);
+    expect(controller.confirmRequest.mock.calls.map(call => call[0])).toEqual(['op-upload', 'op-lost', 'op-reply']);
     expect(controller.reader.ownedWork).toHaveBeenCalledWith(workspace, 'editor');
     expect(effects()).toEqual([
-      ['unpushed', expect.stringContaining('此设备有 2 项未推送的修改')],
+      ['unpushed', expect.stringContaining('此设备有 1 项未推送的修改')],
       ['owned', expect.stringContaining('你名下有 1 条进行中的分支、1 条进行中的变更请求')],
       ['unsent', '评论没有送达：退出后不会再发出'],
       ['tabs', '此浏览器有 2 个标签页开着工作台，确认后都会离开']

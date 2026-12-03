@@ -94,6 +94,21 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     await vi.waitFor(() => expect(ends).toEqual([true]));
   });
 
+  it('推送段的 end 写明撤销边界推进了没有：按 work 的结果判定；不给判定与 work 失败时按推进了（失败之前可能已存成版本）', async () => {
+    const { a, b } = tabs();
+    const advanced: boolean[] = [];
+    b.subscribe(message => message.type === 'end' && message.push && advanced.push(message.advanced));
+    const pushed = (outcome: string) => outcome === 'pushed';
+    await expect(a.push(async () => 'stale', pushed)).resolves.toBe('stale');
+    await expect(a.push(async () => 'pushed', pushed)).resolves.toBe('pushed');
+    await a.push(async () => undefined);
+    const failing = async (): Promise<string> => {
+      throw new Error('上传失败');
+    };
+    await expect(a.push(failing, pushed)).rejects.toThrow('上传失败');
+    await vi.waitFor(() => expect(advanced).toEqual([false, true, true, true]));
+  });
+
   it('跟随方排队等共享锁：独占段结束后才拿到；没有另一页回执时最多等 300 毫秒', async () => {
     const { a, b } = tabs();
     let release: () => void = () => undefined;

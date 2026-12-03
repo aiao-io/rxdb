@@ -99,6 +99,7 @@ capabilities: []
 
 ## 技术笔记
 
+- 冲突选择草稿跟账号走（AC#6）：退出账号、会话失效与换账号时删除该用户在这个浏览器会话里的草稿，包括同步工作台先听到身份变化、直接释放控制器的那条路（`dispose({ lockTasks: true })`）；页面卸载的普通释放不删。
 未带前缀的路径相对协作包源码 `rxdb-admin-template/packages/collaboration/src/`；以 `packages/`、`apps/`、`rxdb-admin-template/` 开头的是仓库根路径。
 
 - **不改的部分**。冲突怎么判定、冲突位置的键、服务端命令都不动：`records.ts` 的 `mergeRecords()`、`model.ts` 的 `Conflict` 与 `Resolution`（`{ key, choice: 'source' | 'target' | 'custom', value? }`）、`server/governance.ts` 的 `candidate` 命令与它的授权（`server/access.ts` 的 `managePr()`：有 edit 的变更请求作者或有 merge 的成员，AC#8 的负例落在这里；阶段 4 分支还不能移交，作者就是分支所有者，ADMIN-US-254 交付后按所有者判定由它改）。不新增服务端命令与迁移，不依赖平台新能力。

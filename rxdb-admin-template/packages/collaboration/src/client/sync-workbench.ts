@@ -407,6 +407,8 @@ export class SyncWorkbench {
   #sendingReads = false;
   /** 按实体的未推送记录数（与 ↑N 同一次读取）。 */
   #pushableByEntity = noCounts;
+  /** 其中只在工作树里的记录数（与 ↑N 同一次读取，ADMIN-US-272 AC#4）。 */
+  #pushableSaved = 0;
   /** ↓N 与算它时的依据（空间、云端主干头、本机主干头）；依据不变不重算。 */
   #pullable: number | null = null;
   /** ↓N 最近一次从服务端取得的时间（离线时保留上次的数值与时间）。 */
@@ -936,7 +938,9 @@ export class SyncWorkbench {
   }
 
   /**
-   * 推送的一轮（确认条与页底共用，ADMIN-US-229 / ADMIN-US-231）：按捕获位存成一个版本，再把本机未确认的版本逐批上传。
+   * 推送的一轮（确认条、页底与推送并送审共用，ADMIN-US-229 / ADMIN-US-231）：在推送段里按捕获位存成一个版本，再把本机未确认的版本逐批
+   * 上传（{@link CollaborationController.pushConfirmed}）。另一个标签页正在推送时存版本之前就被拒，修改不会被那一页的上传带走
+   * （ADMIN-US-250 AC#5）。
    * @returns true 为捕获位已过期（期间别处保存过），这一轮不算
    */
   async #pushRound(
@@ -956,11 +960,10 @@ export class SyncWorkbench {
           await this.#registerDiverged(controller, null);
           throw new CollaborationError('diverged', '此分支已分叉，请另存为新分支');
         }
-        if ((await controller.commitConfirmed(message, captured)) === 'stale') {
+        if ((await this.#upload(controller, () => controller.pushConfirmed(message, captured, expired))) === 'stale') {
           restart = true;
           return 'restart';
         }
-        await this.#upload(controller, expired);
         database.resetSessionState();
         return pushedOutcome(controller, records);
       },
@@ -969,10 +972,14 @@ export class SyncWorkbench {
     return restart;
   }
 
-  /** 上传本机未确认的版本；服务端以 `diverged` 拒绝时登记分叉条目（云端头取拒绝里带回的那个）再原样抛出（ADMIN-US-232 AC#1）。 */
-  async #upload(controller: CollaborationController, expired: boolean): Promise<void> {
+  /**
+   * 执行一次上传本机未确认版本的动作；服务端以 `diverged` 拒绝时登记分叉条目（云端头取拒绝里带回的那个）再原样抛出（ADMIN-US-232 AC#1）。
+   * @param send - 上传（连同推送段里的存版本）
+   * @returns `send` 的结果
+   */
+  async #upload<T>(controller: CollaborationController, send: () => Promise<T>): Promise<T> {
     try {
-      await controller.uploadVersions(expired);
+      return await send();
     } catch (error) {
       if (error instanceof CollaborationError && error.code === 'diverged') {
         const remote = error.details['remoteHead'];
@@ -1338,6 +1345,7 @@ export class SyncWorkbench {
     this.#ownWrite = false;
     this.#pushable = 0;
     this.#pushableByEntity = noCounts;
+    this.#pushableSaved = 0;
     this.#pullable = null;
     this.#pullableKey = '';
     this.#pullableSpace = '';
@@ -1458,20 +1466,32 @@ export class SyncWorkbench {
     const generation = this.#generation;
     const controller = this.#controller;
     if (controller?.gate?.reason === 'busy' && controller.gate.remote) return;
-    const kept: PushableCounts = { total: this.#pushable, byEntity: this.#pushableByEntity };
-    const counted = controller ? await countPushable(controller).catch(() => kept) : { total: 0, byEntity: noCounts };
+    const kept: PushableCounts = {
+      total: this.#pushable,
+      byEntity: this.#pushableByEntity,
+      saved: this.#pushableSaved
+    };
+    const counted =
+      controller ? await countPushable(controller).catch(() => kept) : { total: 0, byEntity: noCounts, saved: 0 };
     if (generation !== this.#generation) return;
     const wrote = this.#ownWrite;
     this.#ownWrite = false;
-    if (counted.total === this.#pushable && sameCounts(counted.byEntity, this.#pushableByEntity)) return;
+    if (
+      counted.total === this.#pushable &&
+      counted.saved === this.#pushableSaved &&
+      sameCounts(counted.byEntity, this.#pushableByEntity)
+    )
+      return;
     const pushable = counted.total;
     const previous = this.#pushable;
     this.#pushable = pushable;
     this.#pushableByEntity = counted.byEntity;
+    this.#pushableSaved = counted.saved;
     // 修改都推送或放弃了：联网提示随之结束，之后再保存不再出（ADMIN-US-252）
     if (!pushable) this.#reconnectKey = null;
-    // 每条分支的未推送记录数记进本机记录：退出确认与「此设备上的数据」只读它，不打开团队库（ADMIN-US-234）
-    controller?.recordUnpushed(pushable);
+    // 每条分支的未推送记录数记进本机记录：退出确认与「此设备上的数据」只读它，不打开团队库（ADMIN-US-234）；连同其中只在工作树里的
+    // 条数，推送待确认时离开这条分支、回执之后查到已被接受也算得对（ADMIN-US-272 AC#4）
+    controller?.recordUnpushed(pushable, counted.saved);
     // ↑N 从 0 变为正数：此设备上开始有只在这里的修改，申请持久存储（ADMIN-US-234 AC#10）
     if (!previous && pushable && controller) this.#askPersistence(controller);
     // 本页的写入让 ↑N 从 0 变为正数：首次保存的说明（ADMIN-US-240），关闭过就不再出现
@@ -2048,22 +2068,31 @@ export async function readPending(controller: CollaborationController): Promise<
 
 /** 待推送的变更：云端分支头之后的本机版本里的变更在前、工作树条目在后；没有打开着的分支时为空。 */
 async function pendingUnits(controller: CollaborationController): Promise<PendingUnit[]> {
-  const task = controller.task;
-  const database = controller.teamDatabase();
-  if (!task || !database) return [];
-  const units: PendingUnit[] = [];
-  if (task.unpushed > 0) {
-    const { commits } = await database.tree.exportCommits({ afterCommitId: task.remoteHead });
-    for (const commit of commits) units.push(...commit.units);
-  }
-  units.push(...(await database.tree.diff()).entries);
-  return units;
+  const { committed, saved } = await pendingParts(controller);
+  return [...committed, ...saved];
 }
 
-/** ↑N 与按实体的未推送记录数。 */
+/** 待推送的变更分两部分读：云端分支头之后的本机版本里的变更与工作树条目；没有打开着的分支时都为空。 */
+async function pendingParts(
+  controller: CollaborationController
+): Promise<{ readonly committed: PendingUnit[]; readonly saved: PendingUnit[] }> {
+  const task = controller.task;
+  const database = controller.teamDatabase();
+  if (!task || !database) return { committed: [], saved: [] };
+  const committed: PendingUnit[] = [];
+  if (task.unpushed > 0) {
+    const { commits } = await database.tree.exportCommits({ afterCommitId: task.remoteHead });
+    for (const commit of commits) committed.push(...commit.units);
+  }
+  return { committed, saved: [...(await database.tree.diff()).entries] };
+}
+
+/** ↑N、按实体的未推送记录数与其中只在工作树里的记录数。 */
 interface PushableCounts {
   readonly total: number;
   readonly byEntity: Readonly<Record<string, number>>;
+  /** 工作树条目数（平台保证同一条记录只有一个条目）：推送待确认时是回执查到已被接受之后剩下的 ↑N（ADMIN-US-272 AC#4） */
+  readonly saved: number;
 }
 
 /**
@@ -2072,17 +2101,17 @@ interface PushableCounts {
  * 条目）。
  */
 async function countPushable(controller: CollaborationController): Promise<PushableCounts> {
-  const units = await pendingUnits(controller);
+  const { committed, saved } = await pendingParts(controller);
   const seen = new Set<string>();
   const byEntity: Record<string, number> = {};
-  for (const unit of units) {
+  for (const unit of [...committed, ...saved]) {
     const key = JSON.stringify([unit.namespace, unit.entity, unit.entityId]);
     if (seen.has(key)) continue;
     seen.add(key);
     const entity = `${unit.namespace}/${unit.entity}`;
     byEntity[entity] = (byEntity[entity] ?? 0) + 1;
   }
-  return { total: seen.size, byEntity: seen.size ? Object.freeze(byEntity) : noCounts };
+  return { total: seen.size, byEntity: seen.size ? Object.freeze(byEntity) : noCounts, saved: saved.length };
 }
 
 /** 两份按实体计数是否相同（键与数都一样）。 */

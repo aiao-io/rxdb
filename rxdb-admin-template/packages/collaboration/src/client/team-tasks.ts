@@ -174,10 +174,13 @@ export class TeamTasks {
   waitTurn(): Promise<string | null | undefined> {
     return this.space?.lock.waitTurn() ?? Promise.resolve(undefined);
   }
-  /** 推送段（ADMIN-US-250）：另一个标签页在推送或在独占段里时按 `running` 拒绝。 */
-  pushing<T>(scope: TeamScope, work: () => Promise<T>): Promise<T> {
+  /**
+   * 推送段（ADMIN-US-250）：另一个标签页在推送或在独占段里时按 `running` 拒绝。
+   * @param advanced - 按结果判断撤销边界推进了没有，随推送段的 `end` 告诉其他标签页（见 {@link SpaceLock.push}）；不给时按推进了
+   */
+  pushing<T>(scope: TeamScope, work: () => Promise<T>, advanced?: (result: T) => boolean): Promise<T> {
     const lock = this.lockFor(scope);
-    return lock ? lock.push(work) : work();
+    return lock ? lock.push(work, advanced) : work();
   }
   /** 本页有本机写入：其他标签页重算 ↑N。 */
   announceChange(): void {
@@ -540,14 +543,22 @@ export class TeamTasks {
       return this.enter(database, reuse);
     });
   }
-  /** 离开一条分支时记下它的未推送条数（本机记录里没有这条时什么都不做）。 */
-  remember(leaving?: { readonly context: Context; readonly unpushed: number }, now = Date.now()): void {
+  /**
+   * 离开一条分支时记下它的未推送条数（本机记录里没有这条时什么都不做）。
+   * @param leaving.saved - 其中只在工作树里的条数（内核重算时给出）：有待确认的上传时记进 `unpushedSaved`，没有时清除；不给时
+   * 保留上次记下的
+   */
+  remember(
+    leaving?: { readonly context: Context; readonly unpushed: number; readonly saved?: number },
+    now = Date.now()
+  ): void {
     if (!leaving || !this.ledger.read(leaving.context)) return;
     // 最早一项未推送修改的保存时间（ADMIN-US-234）：从 0 变为正数时记下，已有就不动，归零时清除
     this.ledger.write(leaving.context, current => ({
       ...current!,
       unpushed: leaving.unpushed,
-      unpushedSince: leaving.unpushed ? (current!.unpushedSince ?? now) : undefined
+      unpushedSince: leaving.unpushed ? (current!.unpushedSince ?? now) : undefined,
+      unpushedSaved: current!.uploads.length ? (leaving.saved ?? current!.unpushedSaved) : undefined
     }));
   }
   /**
@@ -669,7 +680,7 @@ export class TeamTasks {
         const pending = current?.uploads[0];
         demand(current && pending?.operationId === operationId, 'stale', '推送队列已变化');
         demand(pending.head === head, 'invalid', '服务端回执与版本不一致');
-        return { ...current, remoteHead: head, registered: true, uploads: [] };
+        return { ...current, remoteHead: head, registered: true, uploads: [], unpushedSaved: undefined };
       });
       return this.read(this.databaseOf(context), context);
     });

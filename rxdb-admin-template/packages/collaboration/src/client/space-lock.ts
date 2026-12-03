@@ -20,9 +20,20 @@ export type SpaceMessage =
   | {
       readonly type: 'end';
       readonly from: string;
-      readonly push: boolean;
-      /** 独占段结束后发起页所在的平台分支（跟随方据此判断位置变没变，不读自己那条连接上可能过期的缓存）；推送段为 null */
+      readonly push: false;
+      /** 独占段结束后发起页所在的平台分支（跟随方据此判断位置变没变，不读自己那条连接上可能过期的缓存） */
       readonly branchId: string | null;
+    }
+  | {
+      readonly type: 'end';
+      readonly from: string;
+      readonly push: true;
+      readonly branchId: null;
+      /**
+       * 撤销边界推进了没有（跟随方据此决定清不清撤销栈）：捕获位过期、什么都没存没传时为 false；存了版本或上传了为 true，推送段失败时
+       * 也为 true（失败之前可能已存成版本）
+       */
+      readonly advanced: boolean;
     }
   | { readonly type: 'changed'; readonly from: string };
 
@@ -126,15 +137,23 @@ export class SpaceLock {
     );
   }
 
-  /** 推送段：共享主锁（其他标签页照常保存），另加一把只管「谁在推送」的独占锁；结束时发带「边界已推进」的 `end`。 */
-  async push<T>(work: () => Promise<T>): Promise<T> {
+  /**
+   * 推送段：共享主锁（其他标签页照常保存），另加一把只管「谁在推送」的独占锁；结束时发 `end`，写明撤销边界推进了没有。
+   * @param work - 推送段里的动作
+   * @param advanced - 按 `work` 的结果判断边界推进了没有（例如捕获位过期、什么都没存没传时为 false）；不给时按推进了。`work` 失败时
+   * 不判断，按推进了：失败之前可能已存成版本
+   */
+  async push<T>(work: () => Promise<T>, advanced: (result: T) => boolean = () => true): Promise<T> {
     return this.#hold(pushLockName(this.name), 'exclusive', 'push', () =>
       this.#hold(lockName(this.name), 'shared', 'push', async () => {
         this.#post({ type: 'begin', operation: 'push', from: this.id, startedAt: Date.now() });
+        let moved = true;
         try {
-          return await work();
+          const result = await work();
+          moved = advanced(result);
+          return result;
         } finally {
-          this.#post({ type: 'end', from: this.id, push: true, branchId: null });
+          this.#post({ type: 'end', from: this.id, push: true, branchId: null, advanced: moved });
         }
       })
     );

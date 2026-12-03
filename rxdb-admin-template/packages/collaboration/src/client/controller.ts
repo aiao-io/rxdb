@@ -669,7 +669,8 @@ export class CollaborationController extends EventTarget {
   /**
    * 网络恢复后刷新会话（全局会话重新确认身份）与团队页（按修订号补齐离线期间的变化）；离线时只更新在线状态。在线以云端确认为准
    * （ADMIN-US-252 AC#9）：浏览器报告在线时不先标为在线，团队页读到之后才标；会话层刷新时连不上云端就保持离线、不读团队页。
-   * 工作台是离线进入的（还没加入实时频道）时，读到团队页之后加入它的实时频道。
+   * 工作台是离线进入的（还没加入实时频道）时，读到团队页即加入它的实时频道（{@link CollaborationController.refresh}）；离线进入
+   * 还没完成时只标为在线，进入完成时再读团队页（{@link CollaborationController.enterSpaceOffline}）。
    */
   async reconnect(): Promise<void> {
     if (!navigator.onLine || !this.session.auth || !this.user) {
@@ -690,15 +691,13 @@ export class CollaborationController extends EventTarget {
       this.online = true;
       this.changed();
     }
-    // 离线进入的工作台（ADMIN-US-237 AC#5）没加入过实时频道：读到团队页之后补上，之后的变化、合并与撤权照常实时到达
-    if (this.online && this.workspace && this.user && this.feed && !this.feed.active)
-      this.feed.start(this.workspace, { userId: this.user.id, sessionId: this.sessionId });
     // 会话刷新、权限重新验证之后，按原幂等键自动查一次每条待确认请求的回执；不自动重发（D-15，C01 修订第 ⑤ 项）
     await this.confirmPendingRequests();
   }
   /**
    * 整页重读团队页：较旧的结果被丢弃，已加载的 PR 详情标为过期（显示中的那个随即重读）；
-   * 已打开任务的编辑权限被撤销时抛出 forbidden。
+   * 已打开任务的编辑权限被撤销时抛出 forbidden。读到团队页时还没加入工作台的实时频道（离线进入的工作台，ADMIN-US-237 AC#5）就加入，
+   * 之后的变化、合并与撤权照常实时到达。
    */
   async refresh(force = false): Promise<void> {
     if (!navigator.onLine) {
@@ -715,6 +714,8 @@ export class CollaborationController extends EventTarget {
     this.details.invalidate();
     this.adopt(data);
     this.online = true;
+    if (this.user && this.feed && !this.feed.active)
+      this.feed.start(workspace, { userId: this.user.id, sessionId: this.sessionId });
     await this.refreshGrants(epoch);
     this.assertDraftAccess();
     this.changed();
@@ -1148,7 +1149,8 @@ export class CollaborationController extends EventTarget {
    * 离线进入工作台（ADMIN-US-237 AC#5）：此设备完成过它的首次载入时打开它的团队库，不访问网络，实体页按本机库浏览；
    * 库里当前的分支承载本人一个离线可继续的分支时回到它。工作台名取在线进入时记下的（本机记录），没有时用团队标识。
    * 从没完成过首次载入时抛出 `offline`（首次进入需要联网）。不加入实时频道（离开上一个工作台的），恢复联网读到团队页时
-   * 由 {@link CollaborationController.reconnect} 加入。
+   * 由 {@link CollaborationController.reconnect} 加入。打开团队库期间（排在另一个标签页的空间锁后面、打开本机库）网络已经回来、
+   * 恢复联网时还没有工作台可读的，进入完成时读团队页、加入实时频道（ADMIN-US-252 AC#3）。
    */
   async enterSpaceOffline(space: SpaceKey): Promise<void> {
     this.assertSaved();
@@ -1171,20 +1173,7 @@ export class CollaborationController extends EventTarget {
     this.showTask(
       await this.current(this.tasks.locate({ userId: user.id, ...pick(space) }, { verified: false }), epoch)
     );
-  }
-  /** 离线时打开一个已解锁的本机任务：团队库切到它的分支，不读服务端内容。 */
-  async openOffline(entry: TaskEntry) {
-    this.assertSaved();
-    this.feed?.stop();
-    this.closeTask();
-    this.changed();
-    const epoch = ++this.generation;
-    this.tasks.assert(entry.context);
-    const view = await this.current(this.tasks.resume(entry.context), epoch);
-    this.snapshot = null;
-    this.resetContents();
-    this.workspace = { teamId: entry.context.teamId, appId: entry.context.appId, name: entry.context.teamId };
-    this.showTask(view);
+    if (this.online) await this.refresh();
   }
   /** 重读打开着的任务的状态（工作树、本机提交与同步元数据）；读取期间换了任务就丢弃结果。 */
   async refreshTask(): Promise<void> {
@@ -1256,9 +1245,10 @@ export class CollaborationController extends EventTarget {
    * 没有打开分支、或本机记录里没有这条时什么都不做。
    *
    * @param count - 内核重算出的 ↑N
+   * @param saved - 其中只在工作树里的记录数：推送待确认期间记下，离开这条分支之后回执查到已被接受时 ↑N 只剩它（ADMIN-US-272 AC#4）
    */
-  recordUnpushed(count: number): void {
-    if (this.task) this.tasks.remember({ context: this.task.context, unpushed: count });
+  recordUnpushed(count: number, saved: number): void {
+    if (this.task) this.tasks.remember({ context: this.task.context, unpushed: count, saved });
   }
   /** 放弃草稿（ADMIN-US-221 AC#3）：工作树退回任务头，业务表一起退回，列表与表单随即读到任务头的数据。 */
   async discardDraft(): Promise<void> {
@@ -1335,8 +1325,7 @@ export class CollaborationController extends EventTarget {
     this.generation++;
     this.authGeneration++;
     this.notify('');
-    // 冲突处理的选择草稿跟账号走（ADMIN-US-255）：退出时删除该用户在这个浏览器会话里的草稿
-    if (this.user) clearConflictDrafts(sessionStorage, this.user.id);
+    this.clearDrafts();
     this.user = null;
     this.snapshot = null;
     this.resetContents();
@@ -1550,14 +1539,39 @@ export class CollaborationController extends EventTarget {
     const scope = { userId: this.user.id, ...pick(this.workspace) };
     await this.tasks.pushing(scope, () => this.upload(confirmExpired));
   }
+  /**
+   * 推送确认之后的一整轮（ADMIN-US-229，确认条、页底与送审对话框共用）：在推送段里先按捕获位存成一个版本
+   * （{@link CollaborationController.commitConfirmed}），再逐批上传本机未确认的版本（{@link CollaborationController.uploadVersions}）。
+   * 另一个标签页在推送或在独占段里时，在存版本之前就按 `running` 拒绝（ADMIN-US-250 AC#5）：工作树里的修改原样留着，不会存成版本、
+   * 被那一页的上传一并带走。
+   * @param message - 版本说明（确认条或页底说明框里的）
+   * @param captured - 打开确认条（或渲染清单）时记下的捕获位
+   * @param confirmExpired - 同 {@link CollaborationController.uploadVersions}
+   * @returns `stale` 时捕获位已过期（期间别处保存过），没有存版本、没有上传，调用方重读清单、让用户重新确认——这时撤销边界没推进，
+   * 推送段的 `end` 写明这一点，其他标签页不清撤销栈；否则 `pushed`
+   */
+  async pushConfirmed(message: string, captured: TreeStatus, confirmExpired = false): Promise<'pushed' | 'stale'> {
+    this.assertSaved();
+    demand(this.task && this.workspace && this.user, 'missing', '先打开分支');
+    const scope = { userId: this.user.id, ...pick(this.workspace) };
+    return this.tasks.pushing(
+      scope,
+      async () => {
+        if ((await this.commitConfirmed(message, captured)) === 'stale') return 'stale';
+        await this.upload(confirmExpired);
+        return 'pushed';
+      },
+      outcome => outcome === 'pushed'
+    );
+  }
   /** 编辑界面里有没保存的输入时拒绝（`unsaved`）：退出账号、切换任务等会卸载编辑界面的动作之前调用。 */
   ensureSaved(): void {
     demand(!this.unsavedInput, 'unsaved', '先在编辑界面里保存或取消未保存的输入');
   }
   /**
    * 释放实时频道与团队库，不再跟随全局会话（自建的会话一并释放）；之后控制器不再响应任何结果。
-   * @param options.lockTasks - 同时锁定本机任务（与退出相同）：同步工作台在换账号或退出时先于控制器听到身份变化并直接释放它，
-   * 这时要锁；页面卸载与测试里的释放不锁，离线重开仍能按缓存授权恢复
+   * @param options.lockTasks - 同时锁定本机任务并删除该用户的冲突选择草稿（与退出相同）：同步工作台在换账号或退出时先于控制器听到
+   * 身份变化并直接释放它，这时要锁、要删；页面卸载与测试里的释放不锁、不删，离线重开仍能按缓存授权恢复
    */
   dispose(options: { readonly lockTasks?: boolean } = {}) {
     this.disposed = true;
@@ -1566,8 +1580,10 @@ export class CollaborationController extends EventTarget {
     this.feed?.stop();
     this.resetContents();
     this.closeTask();
-    if (options.lockTasks) void this.tasks.logout();
-    else this.tasks.dispose();
+    if (options.lockTasks) {
+      this.clearDrafts();
+      void this.tasks.logout();
+    } else this.tasks.dispose();
     this.session.removeEventListener('identity', this.identityChanged);
     if (this.ownsSession) this.session.dispose();
   }
@@ -2184,7 +2200,18 @@ export class CollaborationController extends EventTarget {
         this.tasks.ledger.write(context, current => {
           demand(current, 'missing', '分支不存在');
           const uploads = current.uploads.filter(upload => upload.operationId !== request.operationId);
-          return { ...current, remoteHead: head, registered: true, uploads };
+          // 不开着的分支（ADMIN-US-272 AC#4）：这次上传里的记录已推送，↑N 只剩推送之后才保存、只在工作树里的那几条；
+          // 没有记下这个数（升级前写下的本机记录）时按推送之后没再保存
+          const rest = current.unpushedSaved ?? 0;
+          return {
+            ...current,
+            remoteHead: head,
+            registered: true,
+            uploads,
+            unpushed: rest,
+            unpushedSince: rest ? current.unpushedSince : undefined,
+            unpushedSaved: undefined
+          };
         });
     }
     await this.refresh(true);
@@ -2531,9 +2558,16 @@ export class CollaborationController extends EventTarget {
       this.spaceLoad = null;
     } catch (error) {
       if (error instanceof CollaborationError && error.code === 'cancelled') throw error;
+      // 断网时读取源报的是请求没有送到（`unavailable`），不是网络错误：以浏览器此刻的网络状态为准（ADMIN-US-239 AC#2）
+      const stopped = loadStopped(
+        error,
+        this.spaceLoad ?? { state: 'running', ...recorded, reason: null },
+        !navigator.onLine
+      );
       this.spaceLoadFailed = true;
-      this.spaceLoad = loadStopped(error, this.spaceLoad ?? { state: 'running', ...recorded, reason: null });
-      this.notify(error instanceof Error ? error.message : '操作失败', 'error');
+      this.spaceLoad = stopped;
+      // 提示条与载入页写同一个原因（同一套判定：存储写不下优先于断网）
+      this.notify(stopped.reason, 'error');
     } finally {
       clearInterval(follow);
       if (epoch === this.generation) {
@@ -2613,8 +2647,8 @@ export class CollaborationController extends EventTarget {
       return;
     }
     const { message } = event;
+    if (message.type === 'end' && message.push) return this.followPush(message.advanced);
     if (message.type === 'end' || message.type === 'changed') {
-      if (message.type === 'end' && message.push) this.tasks.database?.resetSessionState();
       this.changed();
       return;
     }
@@ -2625,6 +2659,17 @@ export class CollaborationController extends EventTarget {
     const position = await this.tasks.waitTurn();
     if (this.gate?.reason === 'busy' && this.gate.remote) this.gate = null;
     await this.followSpace(position);
+  }
+  /**
+   * 另一个标签页推送完（ADMIN-US-250 AC#5）：边界推进了就清撤销栈；那一页确认时捕获位已过期、什么都没存没传时边界没动，本页保存过的
+   * 照常可以撤销。再重读打开着的分支——那一页的推送登记了它、推进了云端头、上传了共用库里的版本，本页的芯片与 ↑N 要跟发起页一致。
+   * 遮罩期间不重读（同本机写入之后的重读：库的位置可能已不是本页的分支）。
+   * @param advanced - 推送段 `end` 里的「撤销边界推进了没有」
+   */
+  private async followPush(advanced: boolean): Promise<void> {
+    if (advanced) this.tasks.database?.resetSessionState();
+    if (!this.gate) await this.refreshTask();
+    this.changed();
   }
   /**
    * 另一个标签页的独占段结束之后跟随（ADMIN-US-250 的「跟随方」）：位置没变就清撤销栈；变了、本页没有未保存的输入就关库重开、
@@ -2885,6 +2930,13 @@ export class CollaborationController extends EventTarget {
     this.changed();
     return true;
   }
+  /**
+   * 冲突处理的选择草稿跟账号走（ADMIN-US-255 AC#6）：会话锁定时（退出、会话失效、换账号，含同步工作台直接释放控制器的那条路）删除该用户
+   * 在这个浏览器会话里的草稿；没有登录时什么都不做。
+   */
+  private clearDrafts(): void {
+    if (this.user) clearConflictDrafts(sessionStorage, this.user.id);
+  }
   /** 不再显示打开着的任务：取消写入订阅。调用方随后派发 `change`，界面据此先卸载编辑界面。 */
   private closeTask(): void {
     this.unwatch?.();
@@ -2900,11 +2952,19 @@ export interface SpaceLoadState extends SpaceLoadProgress {
   readonly reason: string | null;
 }
 
+/** 首次载入因断网停下时的原因（浏览器已离线，ADMIN-US-239 AC#2）。 */
+const offlineStopped = '网络中断：请求没有送到，联网后可以重试';
+
 /**
  * 首次载入停下来时的状态：断网与下载停住按已暂停（写明原因，点重试续传）；本机存储写不下按失败，写明原因与下一步（释放此设备的存储
- * 空间后重试）；其余按失败，写明原因。已载入与总数保留停下时的值。
+ * 空间后重试）；其余按失败，写明原因。已载入与总数保留停下时的值。原因一定有：载入页与提示条都写它。
+ * @param offline - 停下时浏览器已离线：读取源这时报的是请求没有送到（`unavailable`），照样按断网暂停，原因写明网络中断
  */
-function loadStopped(error: unknown, last: SpaceLoadState): SpaceLoadState {
+function loadStopped(
+  error: unknown,
+  last: SpaceLoadState,
+  offline: boolean
+): SpaceLoadState & { readonly reason: string } {
   const kept = { loaded: last.loaded, total: last.total };
   if (storageFull(error))
     return {
@@ -2912,6 +2972,7 @@ function loadStopped(error: unknown, last: SpaceLoadState): SpaceLoadState {
       ...kept,
       reason: '此设备的存储空间不足，载入停在这里：释放此设备的存储空间后点「重试」，从已载入的版本继续'
     };
+  if (offline) return { state: 'paused', ...kept, reason: offlineStopped };
   const network =
     (error instanceof CollaborationError && (error.code === 'network' || error.code === 'offline')) ||
     isNetworkError(error);

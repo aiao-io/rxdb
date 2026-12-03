@@ -115,6 +115,7 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 
 ## 技术笔记
 
+- 载入途中断网时读取源报的是请求没有送到（`unavailable`），不一定是网络错误：停下时以浏览器此刻的网络状态为准，已离线就按已暂停、写明网络中断（AC#2）。提示条与载入页用同一套判定写同一个原因，本机存储写不下优先于断网。
 本节路径省略前缀 `rxdb-admin-template/`；`client/` 指 `packages/collaboration/src/client/`。
 
 **服务端：下发函数给出剩余版本数**

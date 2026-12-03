@@ -135,7 +135,7 @@ class FakeController extends EventTarget {
   }));
   readonly dismissMerged = vi.fn();
   readonly discardMerged = vi.fn(async () => undefined);
-  readonly recordUnpushed = vi.fn<(count: number) => void>();
+  readonly recordUnpushed = vi.fn<(count: number, saved: number) => void>();
   /** 编辑界面里有未保存的输入（账号通道的回执，ADMIN-US-234） */
   unsavedInput = false;
   readonly leaveRemoved = vi.fn(async () => undefined);
@@ -168,6 +168,14 @@ class FakeController extends EventTarget {
   readonly uploadVersions = vi.fn<(confirmExpired?: boolean) => Promise<void>>(async () => {
     if (this.task) this.task = { ...this.task, remoteHead: 'pushed-head', unpushed: 0 };
   });
+  /** 推送段里的一整轮（同控制器）：先存版本，捕获位过期就交回 `stale`、不上传，否则上传 */
+  readonly pushConfirmed = vi.fn<(message: string, captured: unknown, confirmExpired?: boolean) => Promise<string>>(
+    async (message, captured, confirmExpired = false) => {
+      if ((await this.commitConfirmed(message, captured)) === 'stale') return 'stale';
+      await this.uploadVersions(confirmExpired);
+      return 'pushed';
+    }
+  );
   readonly refresh = vi.fn(async () => undefined);
   readonly fetchRemote = vi.fn(async (): Promise<void> => undefined);
   readonly remoteAhead = vi.fn(async () => 1);
@@ -568,6 +576,25 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(controllers[0].uploadVersions).toHaveBeenCalledOnce();
     expect(workbench.state.round).toBe(1);
     expect(workbench.state.lastResult?.message).toContain('已推送 2 项');
+  });
+
+  it('存版本与上传在同一个推送段里（ADMIN-US-250 AC#5）：另一个标签页正在推送时这一轮失败、写明原因，不先存成版本', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a']);
+    controller.pushConfirmed.mockRejectedValueOnce(new CollaborationError('running', '另一个标签页正在推送'));
+    await workbench.state.push();
+    expect(controller.pushConfirmed).toHaveBeenCalledExactlyOnceWith(
+      '调整报价',
+      expect.objectContaining({ entryCount: 1 }),
+      false
+    );
+    expect(controller.commitConfirmed).not.toHaveBeenCalled();
+    expect(controller.uploadVersions).not.toHaveBeenCalled();
+    expect(workbench.state.lastResult).toMatchObject({ round: 1, command: 'push', kind: 'failure' });
+    expect(workbench.state.lastResult?.message).toContain('另一个标签页正在推送');
+    expect(workbench.state.pushable).toBe(1);
   });
 
   it('有未保存的输入：确认条不打开，交给控制器的 failure() 提示，不计一轮', async () => {
@@ -1365,7 +1392,25 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     workbench.controller();
     const controller = controllers[0];
     await enterWithEdits(controller, ['a', 'b']);
-    await vi.waitFor(() => expect(controller.recordUnpushed).toHaveBeenLastCalledWith(2));
+    await vi.waitFor(() => expect(controller.recordUnpushed).toHaveBeenLastCalledWith(2, 2));
+  });
+
+  it('推送回执未到期间又保存：↑N 不变、只在工作树里的条数变了也记一次，回执查到已被接受时只剩这几条（ADMIN-US-272 AC#4）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    await vi.waitFor(() => expect(controller.recordUnpushed).toHaveBeenLastCalledWith(2, 2));
+    // 'a'、'b' 已存成版本、回执未到；之后又改了 'a'：↑N 仍是 2，只在工作树里的是 1 条
+    vi.spyOn(controller.database!.tree, 'exportCommits').mockResolvedValue({
+      headCommitId: 'x',
+      commits: [{ units: [unit('a'), unit('b')] } as never]
+    });
+    controller.database!.branches.get('main')!.entries.splice(0, 2, unit('a'));
+    controller.task = { ...controller.task!, unpushed: 1 };
+    controller.changed();
+    await vi.waitFor(() => expect(controller.recordUnpushed).toHaveBeenLastCalledWith(2, 1));
+    expect(workbench.state.pushable).toBe(2);
   });
 
   it('首次进入工作台完成载入时申请一次持久存储，↑N 从 0 变为正数时再申请，结果按账号记下；申请不挡进入与保存（ADMIN-US-234 AC#10）', async () => {
