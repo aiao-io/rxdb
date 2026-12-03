@@ -400,11 +400,17 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
     await page.getByTestId('label-name-input').fill('Core');
     await page.getByTestId('label-color-input').fill('#0969da');
     await page.getByTestId('label-editor-save').click();
+    // 保存是异步双事务（改名 + 改色）：编辑器只在两个写入都落库后才退出，列表随之回来——
+    // 先等标签列表出现改名后的行（改名已落库并回流），再关对话框、断言卡片，
+    // 不让 Esc 与随后的卡片断言和写入赛跑（低速机器上写入与响应式回流可能超过默认 5 秒断言窗口）
+    await expect(page.getByTestId('label-row').filter({ hasText: 'Core' })).toHaveCount(1, { timeout: 15000 });
     await pressEscape(page);
     const card = page.getByTestId('task-card').filter({ hasText: '修复登录 bug' });
     await expect(card.getByTestId('card-label')).toHaveText('Core');
-    // 改名与改色是两个事务：用会自动重试的断言等颜色落定
-    await expect(card.getByTestId('card-label')).toHaveCSS('background-color', 'rgb(9, 105, 218)');
+    // 改名与改色是两个事务：用会自动重试的断言等颜色落定（同档超时，覆盖低速回流）
+    await expect(card.getByTestId('card-label')).toHaveCSS('background-color', 'rgb(9, 105, 218)', {
+      timeout: 15000
+    });
 
     // 删除：先取消零写，再确认，引用全部清除
     await page.getByTestId('labels-open').click();

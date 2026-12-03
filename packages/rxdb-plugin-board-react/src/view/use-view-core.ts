@@ -60,13 +60,16 @@ const focusTaskLater = (area: () => HTMLElement | null, taskId: UUID, attempts: 
 
 /**
  * 等目标渲染且可聚焦再聚焦（渲染与活查询回流都是异步的；禁用中的输入框 focus 会静默失败），
- * 逐帧重试至多 30 帧。
+ * 逐帧重试至多 30 帧。与 focusTaskLater 一致：焦点已移到与本次打开无关的控件（如编辑器刚开就点
+ * 色块输入）就立即停止，不把用户键入抢回旧目标（`starter` 是发起时持有焦点的元素，通常为触发按钮）。
  */
-const focusLater = (area: () => HTMLElement | null, selector: string, attempts: number): void => {
+const focusLater = (area: () => HTMLElement | null, selector: string, attempts: number, starter: Element | null = document.activeElement): void => {
   const target = area()?.querySelector<HTMLElement>(selector);
+  const active = document.activeElement;
+  if (active !== null && active !== document.body && active !== target && active !== starter) return;
   target?.focus();
   if (target && document.activeElement === target) return;
-  if (attempts > 0) requestAnimationFrame(() => focusLater(area, selector, attempts - 1));
+  if (attempts > 0) requestAnimationFrame(() => focusLater(area, selector, attempts - 1, starter));
 };
 
 /** 安装看板数据桥：搜索插件可用时注入上游，否则带上不可用原因。 */

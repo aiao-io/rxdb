@@ -1638,13 +1638,16 @@ export class BoardViewComponent implements OnInit, OnDestroy {
 
   /**
    * 等目标渲染且可聚焦再聚焦（变更检测与活查询回流都是异步的；禁用中的输入框 focus 会静默失败），
-   * 逐帧重试至多 30 帧。
+   * 逐帧重试至多 30 帧。与 focusTaskSoon 一致：焦点已移到与本次打开无关的控件（如编辑器刚开就点
+   * 色块输入）就立即停止，不把用户键入抢回旧目标（`starter` 是发起时持有焦点的元素，通常为触发按钮）。
    */
-  private focusSoon(selector: string, attempts = 30): void {
+  private focusSoon(selector: string, attempts = 30, starter: Element | null = document.activeElement): void {
     const target = this.boardArea()?.nativeElement.querySelector<HTMLElement>(selector);
+    const active = document.activeElement;
+    if (active !== null && active !== document.body && active !== target && active !== starter) return;
     target?.focus();
     if (target && document.activeElement === target) return;
-    if (attempts > 0) requestAnimationFrame(() => this.focusSoon(selector, attempts - 1));
+    if (attempts > 0) requestAnimationFrame(() => this.focusSoon(selector, attempts - 1, starter));
   }
 
   private async executeTaskMove(taskId: UUID, target: CardDropTarget): Promise<boolean> {
