@@ -1,3 +1,4 @@
+import { lineageLimit } from '../approval.js';
 import { candidateContent, commitContent, historyPage, onTrunk, type SharedBranch } from '../derive.js';
 import {
   CollaborationError,
@@ -259,6 +260,22 @@ function governanceState(full: Workspace): Workspace {
 const copy = <T>(source: Readonly<Record<string, T>>, target: Record<string, T>, ids: readonly string[]) => {
   for (const id of ids) if (Object.hasOwn(source, id)) target[id] = structuredClone(source[id]);
 };
+/**
+ * 记下命令对加载器的每次调用（方法名，按调用顺序），加载器内部的互相调用不记：PostgreSQL 上每次调用是一两次往返，用例据此断言加载的往返
+ * 次数与先后（例如来源链在取锁之前一次读完、往返次数不随来源链深度增长，RV-01a239c809df74599b501219fa5b274d）。
+ */
+function recording(loader: MemoryLoader, calls: string[]): WorkspaceLoader {
+  return new Proxy(loader, {
+    get(target, key) {
+      const value: unknown = Reflect.get(target, key);
+      if (typeof value !== 'function') return value;
+      return (...args: unknown[]): unknown => {
+        calls.push(String(key));
+        return Reflect.apply(value, target, args);
+      };
+    }
+  });
+}
 
 /**
  * 内存加载器：从完整状态里截取命令涉及的行，与 PostgreSQL 加载器返回同样形状的局部状态；没有锁，
@@ -304,8 +321,8 @@ class MemoryLoader implements WorkspaceLoader {
     copy(this.full.prs, this.state.prs, ids);
     return Promise.resolve();
   }
-  async taskPrs(taskId: string): Promise<void> {
-    await this.prs(await this.taskPrIds(taskId));
+  taskPrs(taskIds: readonly string[]): Promise<void> {
+    return this.prs([...this.prsOf(taskIds)]);
   }
   sharedRef(): Promise<void> {
     this.state.head = this.full.head;
@@ -314,6 +331,18 @@ class MemoryLoader implements WorkspaceLoader {
   task(id: string): Promise<void> {
     copy(this.full.tasks, this.state.tasks, [id]);
     return Promise.resolve();
+  }
+  taskLineage(taskId: string): Promise<string[]> {
+    const tasks = this.full.tasks;
+    const chain: string[] = [];
+    let id: string | null = taskId;
+    // 同 PostgreSQL 的递归查询：这条分支与最多 lineageLimit 条来源分支，每条只走一次
+    while (id !== null && Object.hasOwn(tasks, id) && !chain.includes(id) && chain.length <= lineageLimit) {
+      chain.push(id);
+      id = tasks[id].originTaskId;
+    }
+    copy(tasks, this.state.tasks, chain);
+    return Promise.resolve(chain);
   }
   threads(ids: readonly string[]): Promise<void> {
     copy(this.full.threads, this.state.threads, ids);
@@ -386,6 +415,8 @@ export class MemoryWorkspace {
   lastLoaded: Workspace | undefined;
   /** 最近一条命令在 PostgreSQL 上会加行锁的 PR，按加锁顺序（见 {@link MemoryLoader.locked}）。 */
   lastLocked: readonly string[] | undefined;
+  /** 最近一条命令对加载器的调用（方法名，按调用顺序；见 {@link recording}）。 */
+  lastCalls: readonly string[] | undefined;
   constructor(
     readonly state: Workspace,
     private readonly options: EngineOptions = {}
@@ -409,9 +440,10 @@ export class MemoryWorkspace {
    */
   async run(user: Identity, command: Command, env: Environment): Promise<Record<string, unknown>> {
     const loader = new MemoryLoader(this.state);
+    const calls: string[] = [];
     const store: CommandStore = {
       commits: this.store,
-      loader,
+      loader: recording(loader, calls),
       save: (changes, effects, now) => {
         this.save(changes, effects, now);
         return Promise.resolve();
@@ -426,6 +458,7 @@ export class MemoryWorkspace {
     } finally {
       this.lastLoaded = loader.state;
       this.lastLocked = loader.locked;
+      this.lastCalls = calls;
     }
   }
   /** 参照模型下的整页读取（见 `reference.testing.ts`）；授权失败以被拒绝的 Promise 报告，与读取路径一致。 */

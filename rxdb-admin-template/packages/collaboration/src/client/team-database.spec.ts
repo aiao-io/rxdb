@@ -23,6 +23,7 @@ import {
   retryBusy,
   TEAM_GRANTS_ADAPTER,
   teamDatabaseName,
+  teamDatabaseOptions,
   type TeamDatabase,
   type TeamDatabaseFactory,
   type TeamScope
@@ -95,6 +96,47 @@ function factory(change: {
 
 // 每个用例都要起 PGlite（WASM）：全量并行跑时冷启动会超过默认的 5 秒
 vi.setConfig({ testTimeout: 30000 });
+describe('工作台副本的打开选项（ADMIN-US-246）', () => {
+  it('只读开关与迁移脚本原样交给 RxDBOptions；不给时是可写、没有迁移，与此前的配置相同', () => {
+    const migrations = [{ name: 'noop', up: async () => undefined, down: async () => undefined }];
+    const plain = teamDatabaseOptions('admin-workbench', scope, identity, assetEntities, 'pglite');
+    expect(plain.readOnly).toBeUndefined();
+    expect(plain.migrations).toBeUndefined();
+    const readOnly = teamDatabaseOptions('admin-workbench', scope, identity, assetEntities, 'pglite', {
+      readOnly: true,
+      migrations
+    });
+    expect(readOnly.readOnly).toBe(true);
+    expect(readOnly.migrations).toBe(migrations);
+    expect({ ...readOnly, readOnly: undefined, migrations: undefined, entities: [], syncOverrides: [] }).toEqual({
+      ...plain,
+      readOnly: undefined,
+      migrations: undefined,
+      entities: [],
+      syncOverrides: []
+    });
+  });
+
+  it('只读打开的副本：实体的写入口以 RxDBReadOnlyError 拒绝（应用的数据模式比工作台新时以只读打开）', async () => {
+    const readOnlyFactory: TeamDatabaseFactory = (given, bound) =>
+      new RxDB(
+        teamDatabaseOptions(`ro${Math.random().toString(36).slice(2, 8)}`, given, bound, assetEntities, 'pglite', {
+          readOnly: true
+        })
+      )
+        .use(rxDBPluginHistory)
+        .adapter('pglite', async db => new RxDBAdapterPGlite(db, { store: 'memory' }));
+    const database = await open(readOnlyFactory);
+    opened.push(database);
+    expect(database.rxdb.readOnly).toBe(true);
+    await expect(
+      database.writeRecords({ [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
+        'AssetCategory'
+      ])
+    ).rejects.toThrow(expect.objectContaining({ name: 'RxDBReadOnlyError' }));
+  });
+});
+
 describe('团队库的库名：用户 × 团队 × 应用', () => {
   const uuid = () => crypto.randomUUID();
   it('前缀加作用域的 80 位散列：同一作用域永远同名，不同用户、团队或应用不共库，组合的切分方式不同也不撞名', () => {

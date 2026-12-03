@@ -630,6 +630,77 @@ describe('PR 详情与内容推导', () => {
     expect(where('admin_reviews')).toContainEqual(expect.objectContaining({ pr_id: { in: ['a'] } }));
     expect(where('admin_reviews')).not.toContainEqual(expect.objectContaining({ pr_id: { in: ['m', 'a'] } }));
   });
+  it('来源链深度上限 100 层（RV-01a239c809df74599b501219fa5b274d）：超过时读到第 100 条来源分支就停、不再逐级读下去，governance 写明来源链过长；正好 100 层照常读完、读到第 100 层上的拦截项；来源分支名下的变更请求按每次 50 个标识分批读', async () => {
+    const members = ['alice', 'bob'].map(id => ({
+      id,
+      email: id,
+      permissions: ['read', 'review'] as ('read' | 'review')[],
+      generation: 1,
+      active: true
+    }));
+    /** `level-0` 没有来源、名下是 A（有乙的退回修改），`level-i` 另存自 `level-(i-1)`；读最深那一层上 D 的详情。 */
+    const deepest = async (depth: number) => {
+      const { source, queries } = memorySource({
+        admin_tasks: Array.from({ length: depth + 1 }, (_, level) => ({
+          ...task(`level-${level}`, level + 1),
+          origin_task_id: level ? `level-${level - 1}` : null
+        })),
+        admin_prs: [
+          { ...pr('a', 1, 'level-0'), title: '调价 A' },
+          { ...pr('d', 2, `level-${depth}`), title: '最深 D' }
+        ],
+        admin_reviews: [
+          {
+            ...scope,
+            id: 'r1',
+            pr_id: 'a',
+            reviewer_id: 'bob',
+            source: 's',
+            candidate_id: null,
+            stage_id: 'review',
+            decision: 'request_changes',
+            generation: 1,
+            revision: 1,
+            reason: '价格要再核对',
+            at: 1,
+            dismissed_reviewer_id: null,
+            seq: 1
+          }
+        ]
+      });
+      const detail = await new CollaborationReader(() => source).prDetail(
+        workspace,
+        {
+          ...{ id: 'd', taskId: `level-${depth}`, authorId: 'alice', title: '最深 D', description: '' },
+          target: 'shared',
+          status: 'review',
+          revision: 1,
+          candidateId: null,
+          subscribers: []
+        },
+        { members, policy: { version: 2, stages: [] } }
+      );
+      const where = (view: string) =>
+        queries.filter(entry => entry.view === view).map(entry => (entry.query as RowQuery).where);
+      return { governance: detail.governance, where };
+    };
+    const atLimit = await deepest(100);
+    expect(atLimit.governance).not.toHaveProperty('lineageTooLong');
+    expect(atLimit.governance.requests).toEqual([
+      { id: 'a', title: '调价 A', status: 'review', taskId: 'level-0', branch: 'level-0' }
+    ]);
+    expect(atLimit.governance.blockers).toEqual([expect.objectContaining({ id: 'r1', prId: 'a' })]);
+    expect(atLimit.where('admin_tasks')).toHaveLength(101);
+    const originBatches = atLimit
+      .where('admin_prs')
+      .slice(1)
+      .map(filter => (filter['task_id'] as { in: string[] }).in.length);
+    expect(originBatches).toEqual([50, 50]);
+    const over = await deepest(101);
+    expect(over.governance).toMatchObject({ lineageTooLong: true, blockers: [], threads: [], requests: [] });
+    expect(over.where('admin_tasks')).toHaveLength(101);
+    expect(over.where('admin_tasks').map(filter => filter['id'])).not.toContainEqual({ eq: 'level-0' });
+  });
   it('推导内容时核对共享头：服务端的共享头已不是手里的版本就按版本已变化拒绝，读取函数返回 NULL 即无权访问', async () => {
     const shared = vi.fn((args: Row) => ({
       head: 'merge-2',

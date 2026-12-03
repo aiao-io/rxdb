@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { approversNow, branchBlockers, concludedReviewers, lineageBlockers, lineageOf } from './approval.js';
+import {
+  approversNow,
+  branchBlockers,
+  concludedReviewers,
+  lineageBlockers,
+  lineageLimit,
+  lineageOf,
+  lineageTooLong
+} from './approval.js';
 import type { Member, Permission, Policy, PullRequest, Review, Stage } from './model.js';
 
 /**
@@ -193,6 +201,29 @@ describe('另存为新分支沿来源链延续拦截项（ADMIN-US-262 AC#14，�
     expect(lineageOf(tasks, 'loop')).toEqual(['loop', 'back']);
     // 来源分支的记录不在手边时写到它为止（它的来源无从得知）
     expect(lineageOf({ copy: { id: 'copy', originTaskId: 'gone' } }, 'copy')).toEqual(['copy', 'gone']);
+  });
+
+  it('来源链深度上限 100 层（RV-01a239c809df74599b501219fa5b274d）：最多追溯到第 101 条来源分支，多出的那一条只说明超过了上限；正好 100 层不算超过', () => {
+    expect(lineageLimit).toBe(100);
+    /** `level-0` 没有来源，`level-i` 另存自 `level-(i-1)`，一直到 `level-150`。 */
+    const tasks = Object.fromEntries(
+      Array.from({ length: 151 }, (_, level) => [
+        `level-${level}`,
+        { id: `level-${level}`, originTaskId: level ? `level-${level - 1}` : null }
+      ])
+    );
+    const deep = lineageOf(tasks, 'level-150');
+    expect(deep).toHaveLength(102);
+    expect(deep.at(-1)).toBe('level-49');
+    expect(lineageTooLong(deep)).toBe(true);
+    const full = lineageOf(tasks, 'level-100');
+    expect(full).toHaveLength(101);
+    expect(full.at(-1)).toBe('level-0');
+    expect(lineageTooLong(full)).toBe(false);
+    // 只读到第 100 层（第 101 层不在手边）时同样看得出超过了上限
+    const partial = Object.fromEntries(Object.entries(tasks).filter(([id]) => id !== 'level-0'));
+    expect(lineageTooLong(lineageOf(partial, 'level-101'))).toBe(true);
+    expect(lineageTooLong(lineageOf(tasks, 'level-101'))).toBe(true);
   });
 
   it('来源链上各条分支分别判定、取并集：另存出的新分支带着原分支 A 上乙的退回修改与必须处理的讨论；隔两层另存同样带着', () => {

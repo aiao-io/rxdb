@@ -86,6 +86,37 @@ describe('数据模式清单', () => {
     expect(() => parseSchemaManifest(manifest)).toThrow('数据模式清单包含协作不支持的字段类型');
   });
 
+  it('拒绝加密的记录字段与单值关联并定位到实体与字段（ADMIN-US-246）：服务端只见密文，查不了必填与唯一，也合并不了', () => {
+    const property = edited(value => {
+      const fields = value.entities[0]['fields'] as Record<string, unknown>[];
+      fields.find(field => field['field'] === 'code')!['encrypted'] = true;
+    });
+    expect(() => parseSchemaManifest(property)).toThrow(
+      expect.objectContaining({
+        code: 'invalid',
+        message: '数据模式清单包含加密字段',
+        details: { entity: 'Project', field: 'code' }
+      })
+    );
+    const relation = edited(value => {
+      const milestone = value.entities.find(entity => entity['entity'] === 'Milestone')!;
+      const fields = milestone['fields'] as Record<string, unknown>[];
+      fields.find(field => field['field'] === 'project')!['encrypted'] = true;
+    });
+    expect(() => parseSchemaManifest(relation)).toThrow(
+      expect.objectContaining({
+        code: 'invalid',
+        message: '数据模式清单包含加密字段',
+        details: { entity: 'Milestone', field: 'projectId' }
+      })
+    );
+    // 系统字段与计算属性不进记录，不受这一条约束；清单里现有的字段全部是 false
+    expect(() => parseSchemaManifest(planningSchema)).not.toThrow();
+    expect(
+      assetSchema.entities.flatMap(entity => entity.fields).filter(field => 'encrypted' in field && field.encrypted)
+    ).toEqual([]);
+  });
+
   it('命名空间按实体取自清单，未知实体被拒绝', () => {
     expect(namespaceOf(assetSchema)('Asset')).toBe('assets');
     expect(namespaceOf(planningSchema)('Tag')).toBe('planning');

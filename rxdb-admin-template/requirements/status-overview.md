@@ -7,13 +7,13 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   31 |
-| 🚧 In Progress |   10 |
+| 🚧 In Progress |   11 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   35 |
+| 📝 Backlog     |   34 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（10 条）
+## 进行中（11 条）
 
 - [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)：内核、三端绑定、停用原因表与替换示例已有实现；D-26 改写（2026-12-01）后顶栏只留全局入口、同步组改为单个同步按钮（先拉取后推送），单按钮、收起六个平台部件、账号只显示头像与对应的浏览器用例未做
 - [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)：步骤一已合入（术语表、停用词门禁、留存文案、种子与文档）；步骤二豁免清单已清空，历史分区接上主干版本格式化函数，用例与 testid 迁移清单及其校验已合入；停用词走查与英文一遍未做
@@ -21,9 +21,10 @@
 - [ADMIN-US-230 顶栏显式拉取：主干落地并立即可见](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)：拉取主干落地、↓N 与上次检查时间、结果摘要与「查看本次更新」、落后常驻提示、分叉条目、未保存拦截与中途断网续拉已实现；D-26 后入口改为同步按钮的拉取态、待拉取清单移到「我的修改」页的历史页签，待改；已推送与冲突两种落地、跨设备与越权读取的浏览器用例未做
 - [ADMIN-US-237 进入共享工作台、路由与上下文恢复](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)：D-25 改写（2026-12-01）为进入共享工作台：已有的进入即开库、首次载入与离线进入照用，本机数据横幅已开工；切换器、空间列表与 `/s/:空间` 路由要下线并重定向、业务路由挂到站点根、本机库移到 `/local/…`，新的 AC 都待验收
 - [ADMIN-US-238 工作台的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)：实体页、只读说明、未保存拦截、筛选入参与记录清单、从本机数据导入、授权未知已实现；D-25 后路由改到站点根，待用新地址三端复验与英文一遍
+- [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)：步骤一（声明与门禁）已有实现：工作台实体由注册清单派生（planning 随之进入工作台，数据模式编号升到 2，新增锁文件）、启动期校验、清单生成命令与指纹表、服务端清单拒绝加密字段；客户端判定（步骤二）、部署升级（步骤三）与 planning 的文档（步骤四）未做——两步都合入之前不发布改动了数据模式的版本
 - [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)：阶段 A、B、C 都已有实现（位置模型、保存即得名、芯片下拉、改名、新建分支与带走修改）；D-25、D-26 后直接推送的例外删去，芯片在平台状态栏插槽（根 US-545）交付后移到底部、菜单加条件主动作；其余 AC 的浏览器用例、窄屏与英文一遍未做
 - [ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：锁、通道、遮罩与跟随已有实现（单测）；D-25 后遮罩的出路改为经账号菜单进入本机数据；双标签页浏览器用例、事后核对与刷新后的撤销边界未做
-- [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)：步骤一至三已有实现：送审命令与同一事务重算（服务端合一）；「我的修改」页与分支菜单的主动作、送审对话框、撤回与重新打开（主动作与对话框）；列表与页面的预览待刷新、打开即重算、被请求审核、被请求合并与有新版本三类通知（预览待刷新与通知）。一键合并到主干（步骤四）与退回修改、必须处理的讨论按分支延续（步骤五，AC#13）也已实现；Edge 三档实测在门槛内；独立安全评审两条发现已修复并复核，步骤五的增量评审进行中；三端与中英文一遍只差「两个标签页同时送审」一条（本机库跨标签页撞锁，随 ADMIN-US-250）；本机落地随 ADMIN-US-235、分支归档随 ADMIN-US-253
+- [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)：步骤一至三已有实现：送审命令与同一事务重算（服务端合一）；「我的修改」页与分支菜单的主动作、送审对话框、撤回与重新打开（主动作与对话框）；列表与页面的预览待刷新、打开即重算、被请求审核、被请求合并与有新版本三类通知（预览待刷新与通知）。一键合并到主干（步骤四）与退回修改、必须处理的讨论按分支延续（步骤五，AC#13）也已实现；Edge 三档实测在门槛内；独立安全评审三轮共五条发现均已修复并复核为 Resolved（另存为新分支继承拦截项即 AC#14，来源链封顶 100 层）；三端与中英文一遍只差「两个标签页同时送审」一条（本机库跨标签页撞锁，随 ADMIN-US-250）；本机落地随 ADMIN-US-235、分支归档随 ADMIN-US-253
 - [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)：对照表与证据入口校验已随产品根 `test` 运行；登记的全部证据入口通过待全栈用例三端复验
 
 ## 待评审（0 条）
@@ -105,7 +106,7 @@
 - ⬜ [ADMIN-US-243 主干保护：三档与审批阶段配置](stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)
 - 🚫 [ADMIN-US-244 自助创建团队空间](stories/collaboration/ADMIN-US-244-self-serve-team-space-lifecycle.md)（Blocked：D-25 不交付）
 - ⬜ [ADMIN-US-245 邀请：按角色、落地卡片一键加入](stories/collaboration/ADMIN-US-245-role-based-invite-landing-card.md)
-- ⬜ [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)
+- 🚧 [ADMIN-US-246 实体接入工作台：声明、启动期校验与数据模式升级](stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)
 - ⬜ [ADMIN-US-247 工作台的搜索、概览与命令面板](stories/collaboration/ADMIN-US-247-team-space-search-dashboard.md)（价值待证）
 - ⬜ [ADMIN-US-248 工作台规模、配额与保留](stories/collaboration/ADMIN-US-248-space-scale-quota-retention.md)
 - ⬜ [ADMIN-US-259 审计日志](stories/collaboration/ADMIN-US-259-space-audit-log.md)

@@ -16,7 +16,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { appConfig } from '../app-config';
-import { COLLABORATION_ENTITIES } from '../entities/workbench-entities';
+import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchDatabase } from './setup_rxdb';
 import { createTeamDatabase } from './team-database';
 
@@ -59,6 +59,11 @@ describe('团队库工厂', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  it('协作包给的打开选项原样交给配置：只读打开（应用的数据模式比工作台新时，ADMIN-US-246），不给时可写', () => {
+    expect(createTeamDatabase(scope, identityOf(scope), { readOnly: true }).readOnly).toBe(true);
+    expect(create().readOnly).toBe(false);
+  });
+
   it('数据库上下文的用户是作用域里的真实用户，不是匿名本机身份', () => {
     const database = create();
     expect(database.config.context?.userId).toBe(scope.userId);
@@ -72,8 +77,8 @@ describe('团队库工厂', () => {
   it('实体是业务实体的克隆：类不同、元数据的名称与命名空间一一相同，每次调用各克隆一份', () => {
     const first = create().config.entities;
     const second = create().config.entities;
-    expect(first).toHaveLength(COLLABORATION_ENTITIES.length);
-    COLLABORATION_ENTITIES.forEach((original, index) => {
+    expect(first).toHaveLength(ENTITIES.length);
+    ENTITIES.forEach((original, index) => {
       const clone = first[index];
       if (!clone) throw new Error('团队库缺少实体');
       expect(clone).not.toBe(original);
@@ -101,7 +106,7 @@ describe('团队库工厂', () => {
     const database = create();
     expect(database.config.access).toEqual({ scope: teamAccessScope(scope) });
     database.config.entities.forEach((clone, index) => {
-      const original = COLLABORATION_ENTITIES[index];
+      const original = ENTITIES[index];
       if (!original) throw new Error('团队库多出实体');
       const metadata = getEntityMetadata(clone);
       expect(getEntityAccessScope(metadata)).toEqual({ kind: 'database' });

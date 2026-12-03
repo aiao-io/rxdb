@@ -471,6 +471,11 @@ export interface Governance {
   threads: BlockingThread[];
   /** 拦截项所在的其他变更请求（不含这一条），按创建顺序 */
   requests: BlockingRequest[];
+  /**
+   * 来源链超过深度上限（`approval.ts` 的 `lineageLimit`，100 层；RV-01a239c809df74599b501219fa5b274d）：来源链只读到上限为止，拦截项只按
+   * 读到的部分推导，合并与一键合并以 `limit` 拒绝，界面写明来源链过长。没超过时没有这一项。
+   */
+  lineageTooLong?: true;
   stages: StageProgress[];
 }
 /** 管理者可见的邀请视图：不含令牌摘要，受邀邮箱以小写保存。 */

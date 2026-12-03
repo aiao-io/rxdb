@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { lineageLimit } from '../approval.js';
 import {
   channelTopic,
   demand,
@@ -102,6 +103,23 @@ interface ReceiptRow {
 const taskSelect = `SELECT t.id, t.name, t.owner_id, t.base, t.origin_task_id, r.head
   FROM admin_private.tasks t
   JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id`;
+/**
+ * 分支（`$3`）的来源链，一条递归查询一次读出（RV-01a239c809df74599b501219fa5b274d）：沿 `origin_task_id` 走，`depth` 是第几条来源分支（这条
+ * 分支本身为 0），最多走到第 `$4` 条；`seen` 是走过的分支，成环时每条只走一次。每一步按主键找来源分支，读的行数只与上限有关。按 `depth`
+ * 从近到远排好，行的形状同 {@link taskSelect}。
+ */
+const lineageSelect = `WITH RECURSIVE chain AS (
+    SELECT t.id, t.origin_task_id, 0 AS depth, ARRAY[t.id] AS seen FROM admin_private.tasks t
+    WHERE t.team_id = $1 AND t.app_id = $2 AND t.id = $3
+    UNION ALL
+    SELECT t.id, t.origin_task_id, chain.depth + 1, chain.seen || t.id FROM chain
+    JOIN admin_private.tasks t ON t.team_id = $1 AND t.app_id = $2 AND t.id = chain.origin_task_id
+    WHERE chain.depth < $4 AND t.id <> ALL (chain.seen)
+  )
+  ${taskSelect}
+  JOIN chain ON chain.id = t.id
+  WHERE t.team_id = $1 AND t.app_id = $2
+  ORDER BY chain.depth`;
 const candidateColumns =
   'id, pr_id, base, source, target, schema_version, policy_version, resolutions, conflicts, checks, actor_id, at, changes';
 const threadSelect = `SELECT th.id, th.pr_id, th.candidate_id, th.record_id, th.field, th.required, th.resolved,
@@ -199,8 +217,9 @@ class PgWorkspaceRows {
     if (!ids.length) return;
     await this.readPrs(`id = ANY($3::text[]) ORDER BY id`, [[...ids]]);
   }
-  async taskPrs(taskId: string): Promise<void> {
-    await this.readPrs(`task_id = $3 ORDER BY id`, [taskId]);
+  async taskPrs(taskIds: readonly string[]): Promise<void> {
+    if (!taskIds.length) return;
+    await this.readPrs(`task_id = ANY($3::text[]) ORDER BY id`, [[...taskIds]]);
   }
   async task(id: string, lock: RefLock): Promise<void> {
     const found = await this.query<TaskRow>(
@@ -208,6 +227,11 @@ class PgWorkspaceRows {
       [id]
     );
     for (const row of found.rows) this.state.tasks[row.id] = taskOf(row);
+  }
+  async taskLineage(taskId: string): Promise<string[]> {
+    const found = await this.query<TaskRow>(lineageSelect, [taskId, lineageLimit]);
+    for (const row of found.rows) this.state.tasks[row.id] = taskOf(row);
+    return found.rows.map(row => row.id);
   }
   async candidates(ids: readonly string[]): Promise<void> {
     if (!ids.length) return;

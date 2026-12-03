@@ -52,6 +52,7 @@ import { readOnlyRecords, titleOf } from './records-view.js';
 import { readResolution } from './resolution-input.js';
 import { sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
 import { confirmSubmit } from './submit-dialog.js';
+import type { SyncBranch } from './sync-workbench.js';
 import { tx } from './translate.js';
 
 /** PR 状态在界面上的写法：文字、徽标颜色与图标。 */
@@ -94,13 +95,14 @@ type RefreshRight = 'send' | 'conflict' | 'wait' | 'none';
 /**
  * 批准与合并停用的原因码（ADMIN-US-262 步骤三，AC#3、AC#4、AC#6）。退回修改与必须处理的讨论按分支拦截（步骤五，AC#13、AC#14）：在这一条上的
  * 是 `blockers`、`threads`，只在同一条分支的另一条变更请求上的是 `branch-blockers`、`branch-threads`，只在另存前的原分支（来源链）上的是
- * `origin-blockers`、`origin-threads`。
+ * `origin-blockers`、`origin-threads`。来源链超过深度上限时是 `lineage-limit`（RV-01a239c809df74599b501219fa5b274d）。
  */
 type GateCode =
   | 'preview-stale'
   | 'conflicts'
   | 'checks'
   | 'no-stage'
+  | 'lineage-limit'
   | 'blockers'
   | 'branch-blockers'
   | 'origin-blockers'
@@ -113,6 +115,7 @@ const gateTexts: Readonly<Record<GateCode, string>> = {
   conflicts: '还有未解决的冲突',
   checks: '最终结果检查未通过',
   'no-stage': '你不在任何审批阶段的审核人名单里',
+  'lineage-limit': '来源链过长（超过 100 层），无法合并',
   blockers: '存在未解除的退回修改',
   'branch-blockers': '这条分支上另一条变更请求的退回修改尚未解除',
   'origin-blockers': '另存前的原分支上还有未解除的退回修改',
@@ -166,12 +169,15 @@ export class PullRequestView {
    * @param perform 统一的执行入口，负责忙碌状态与错误提示。
    * @param render 请求重绘整个页面。
    * @param disclosures 内容较大的 details 的展开状态：只在展开时生成并加载内容。
+   * @param localBranch 本机打开着的分支与它的 ↑N（同步工作台内核的 `branch`）：变更请求页据此写明本机还有几项未推送（ADMIN-US-262
+   *   AC#5）；本机没有打开分支时为 null。
    */
   constructor(
     private readonly controller: CollaborationController,
     private readonly perform: Perform,
     private readonly render: () => void,
-    private readonly disclosures: Disclosures
+    private readonly disclosures: Disclosures,
+    private readonly localBranch: () => Pick<SyncBranch, 'id' | 'unpushed'> | null = () => null
   ) {}
   view() {
     const layout = element('div', '', 'grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]');
@@ -318,7 +324,29 @@ export class PullRequestView {
     top.append(titles, actions);
     card.append(top);
     if (pr.description) card.append(userElement('p', pr.description, 'whitespace-pre-wrap break-words text-sm'));
+    const unpushed = this.localUnpushed(pr, task?.ownerId === user.id);
+    if (unpushed) {
+      const note = element(
+        'p',
+        tx('本机还有 {v0} 项未推送，审核的仍是已推送的版本', { v0: unpushed }),
+        'text-sm text-warning',
+        true
+      );
+      note.setAttribute('role', 'status');
+      note.dataset['testid'] = 'pr-unpushed-note';
+      card.append(note);
+    }
     return card;
+  }
+  /**
+   * 本机还没推送的项数（ADMIN-US-262 AC#5「推送前页面写明本机还有 N 项未推送、审核的仍是已推送的版本」）：变更请求审核中、我是分支所有者、
+   * 本机打开着的正是这条分支时取本机的 ↑N；其余为 0（不写）。
+   *
+   * @param owned - 我是这条分支的所有者
+   */
+  private localUnpushed(pr: PullRequest, owned: boolean): number {
+    const local = this.localBranch();
+    return pr.status === 'review' && owned && local?.id === pr.taskId ? local.unpushed : 0;
   }
   /**
    * 状态操作（ADMIN-US-262）：升级前未送审的那一条给分支所有者「送审」（无需审核时为「请求合并」）；未送审与审核中的给能管理它的
@@ -1570,8 +1598,9 @@ const placeGates: readonly (readonly [BlockerPlace, GateCode, GateCode])[] = [
 ];
 /**
  * 合并到主干的停用原因：同批准的前三项，另有未解除的退回修改与未处理的必须处理讨论（AC#4），两者按分支连同来源链判定（AC#13、AC#14）——
- * 退回修改先于讨论（同服务端的拒绝次序），各自在这一条上的先于同一条分支另一条上的、再先于另存前的原分支上的。缺有效批准不在这里拦，由服务端
- * 写明原因（合并条件清单归 ADMIN-US-263）。
+ * 退回修改先于讨论（同服务端的拒绝次序），各自在这一条上的先于同一条分支另一条上的、再先于另存前的原分支上的。来源链过长（超过深度上限，
+ * RV-01a239c809df74599b501219fa5b274d）排在这两者之前，同服务端以 `limit` 拒绝的次序。缺有效批准不在这里拦，由服务端写明原因（合并条件清单归
+ * ADMIN-US-263）。
  */
 function mergeGate(
   pr: PullRequest,
@@ -1581,6 +1610,7 @@ function mergeGate(
 ): GateCode | null {
   const first = approveGate(current ? candidate : null, false);
   if (first) return first;
+  if (detail.governance.lineageTooLong) return 'lineage-limit';
   const { blockers, threads, requests } = detail.governance;
   const reviewPlaces = new Set(blockers.map(blocker => placeOf(pr, requests, blocker.prId)));
   const threadPlaces = new Set(threads.map(thread => placeOf(pr, requests, thread.prId)));

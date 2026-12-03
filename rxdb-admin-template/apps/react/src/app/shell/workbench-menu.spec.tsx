@@ -74,9 +74,11 @@ describe('本机数据的导航（ADMIN-US-237：/local 子树）', () => {
     const [data, myChanges, collaboration, settings] = menu;
     expect(myChanges).toMatchObject({ route: workbenchPath('my-changes'), testId: 'space-my-changes' });
     expect(myChanges?.icon).toBeDefined();
-    // 「数据」组（ADMIN-US-238）：工作台库里的实体，各指向站点根下的实体页
+    // 「数据」组（ADMIN-US-238）：工作台库里的实体，各指向站点根下的实体页；就是注册清单（ADMIN-US-246，planning 也在）
     expect(data?.children?.map(item => item.route)).toEqual(
-      ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent'].map(path => workbenchPath(`entities/${path}`))
+      ['assets/Asset', 'assets/AssetCategory', 'assets/AssetEvent', 'planning/Milestone', 'planning/Project'].map(
+        path => workbenchPath(`entities/${path}`)
+      )
     );
     expect(data?.children?.every(item => item.testId === 'space-entity-nav-link')).toBe(true);
     const keys = (group: string) =>

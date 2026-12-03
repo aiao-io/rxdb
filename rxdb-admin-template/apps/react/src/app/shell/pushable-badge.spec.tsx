@@ -39,7 +39,9 @@ describe('侧栏菜单上的未推送条数（ADMIN-US-231）', () => {
     expect(entities.map(node => pushableBadgeOf(node.id))).toEqual([
       { entity: 'assets/Asset' },
       { entity: 'assets/AssetCategory' },
-      { entity: 'assets/AssetEvent' }
+      { entity: 'assets/AssetEvent' },
+      { entity: 'planning/Milestone' },
+      { entity: 'planning/Project' }
     ]);
     for (const id of ['space-changes', 'space-data', 'entity:assets/Asset', 'dashboard'])
       expect(pushableBadgeOf(id)).toBeUndefined();

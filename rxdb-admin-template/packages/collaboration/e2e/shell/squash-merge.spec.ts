@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import type { ChangeSet } from '../../src/model.js';
+import type { Audit, ChangeSet } from '../../src/model.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
@@ -21,6 +21,7 @@ import {
   pullBranch,
   pushBranch,
   rows,
+  rpc,
   scope,
   spaceSnapshot,
   state,
@@ -208,7 +209,7 @@ test('无需审核：合并者一键合并自己已推送的分支（ADMIN-US-26
   expect(after.audit.filter(event => event.action === 'merge_branch').at(-1)?.actorId).toBe(merger.id);
 });
 
-test('合并之后来源分支是终态：甲拉取后分支标「已合并」、写明不能再推送，变更请求没有重开入口；绕过界面推送、重开变更请求、以它为起点登记新分支都被服务端拒绝，云端数据不变；选「主干」回到主干看到合并带来的数据（AC#4）', async ({
+test('合并之后来源分支是终态：甲拉取后分支标「已合并」、写明不能再推送，变更请求没有重开入口；绕过界面推送、重开变更请求、以它为起点登记新分支都被服务端拒绝，云端数据不变；选「主干」回到主干看到合并带来的数据（AC#4）；按变更请求筛审计看到合并一条、写明合并人与策略修订号，甲不刷新即 ↓N 加 1（ADMIN-US-262 AC#4）', async ({
   page,
   browser,
   baseURL
@@ -222,10 +223,36 @@ test('合并之后来源分支是终态：甲拉取后分支标「已合并」�
   await createRecord(page, '资产分类', { 分类名: '终态分支的修改' });
   await pushBranch(page);
   await submit(page, '终态');
+  // 合并之前甲的本机主干没有待拉取的版本
+  const pullable = syncGroup(page).getByTestId('sync-pullable-count');
+  await expect(pullable).toHaveCount(0);
   const mergerSide = await accountContext(browser, baseURL, merger);
   await openPr(mergerSide.page, '终态 · 待审核');
   await mergeOpen(mergerSide.page, '终态');
+  // ADMIN-US-262 AC#4：按这条变更请求筛审计（与浏览器同一个读取函数），看到合并一条，操作者是合并人，详情写明合并时的策略修订号
+  const merged = await state(mergerSide.page, fixture, space);
+  const request = merged.prs.find(item => item.title === '终态')!;
+  const audited = await rpc(mergerSide.page, fixture, 'admin_audit_page', {
+    p_team_id: space.teamId,
+    p_app_id: space.appId,
+    p_before: null,
+    p_limit: 20,
+    p_pr_id: request.id,
+    p_thread_id: null
+  });
+  expect(audited.status).toBe(200);
+  const events = (audited.body as { details: Audit }[]).map(row => row.details);
+  expect(events.filter(event => event.action === 'merge')).toEqual([
+    expect.objectContaining({
+      actorId: merger.id,
+      details: expect.objectContaining({
+        result: expect.objectContaining({ policy: { version: merged.policy.version, stages: [] } })
+      })
+    })
+  ]);
   await mergerSide.context.close();
+  // 甲不刷新即 ↓N 加 1（ADMIN-US-262 AC#4）
+  await expect(pullable).toHaveText('1', { timeout: 30_000 });
   // 甲的本机还停在这条分支上：拉取之后芯片标「已合并」，上下文条写明不能再推送；分支菜单里没有主动作（ADMIN-US-262 AC#7），
   // 变更请求里没有送审、撤回与重新打开的入口
   await openView(page, '分支');

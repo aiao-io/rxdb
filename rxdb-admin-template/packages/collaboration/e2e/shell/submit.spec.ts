@@ -84,6 +84,47 @@ async function loseSubmitReceipts(context: BrowserContext, count = 4) {
   };
   await context.route(commands, handler);
 }
+/**
+ * 推送完成、送审发出之前断网（AC#2 断网的那一次）：上传送到服务端、拿到响应之后，先让浏览器报告断网（`navigator.onLine` 为 false 并派发
+ * `offline`，页面据此判定离线），再把响应交给页面——推送照常完成，紧接着的送审在发出之前就遇到离线。不用上下文的离线模拟：它会把
+ * 拦着的这条上传一并掐断，推送就完成不了。只拦第一条上传，其余命令照常；用 {@link reportOnline} 恢复。
+ */
+async function offlineAfterUpload(page: Page) {
+  const context = page.context();
+  const commands = '**/collaboration-api/workspaces/*/*/commands';
+  let handled = false;
+  const handler = async (route: Route) => {
+    const body = route.request().postDataJSON() as { type?: string } | null;
+    if (handled || route.request().method() !== 'POST' || body?.type !== 'upload') return route.fallback();
+    handled = true;
+    const response = await route.fetch();
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+      window.dispatchEvent(new Event('offline'));
+    });
+    await route.fulfill({ response });
+    // 处理完再撤下：处理途中撤下会让这条请求被放行，之后的 fulfill 报「已处理」
+    await context.unroute(commands, handler);
+  };
+  await context.route(commands, handler);
+}
+/** 浏览器报告恢复联网：撤掉 {@link offlineAfterUpload} 设下的 `navigator.onLine`，再派发 `online`（页面据此重连）。 */
+async function reportOnline(page: Page) {
+  await page.evaluate(() => {
+    delete (navigator as unknown as { onLine?: boolean }).onLine;
+    window.dispatchEvent(new Event('online'));
+  });
+}
+/** 页面发往命令入口的命令类型，按发出顺序记下（之后发出的也记）。 */
+function sentCommands(page: Page): string[] {
+  const sent: string[] = [];
+  page.on('request', request => {
+    if (request.method() !== 'POST' || !/\/collaboration-api\/workspaces\/[^/]+\/[^/]+\/commands$/.test(request.url()))
+      return;
+    sent.push((request.postDataJSON() as { type?: string } | null)?.type ?? '');
+  });
+  return sent;
+}
 
 test(
   '推送并送审（AC#2）：有 3 项未推送修改时两处的主动作都是推送并送审；对话框先列出将推送的 3 条记录，一次确认后推送与送审依次完成，变更请求直接是审核中、↑0，之后两处的主动作都是查看变更请求',
@@ -128,6 +169,61 @@ test(
 );
 
 test(
+  '推送完成、送审发出之前断网（AC#2）：3 项已推送、分支为已推送、没有变更请求，提示写明送审没有完成，主动作变为送审并按离线停用；联网后主动作为送审，再点只送审、不重复推送',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await pushedBranch(page, '断网送审');
+    for (const name of ['甲', '乙', '丙']) await createRecord(page, '资产分类', { 分类名: name });
+    await expectUnpushed(page, 3);
+    await openView(page, '我的修改');
+    await expect(mainAction(page)).toHaveAttribute('data-action', 'push-and-submit');
+    const sent = sentCommands(page);
+    await offlineAfterUpload(page);
+    await mainAction(page).click();
+    await submitDialog(page).getByTestId('submit-dialog-confirm').click();
+    // 推送已完成、送审没有发出：提示写明送审没有完成，3 项都已推送，分支为已推送，页面不切到变更请求
+    const unfinished = t('送审没有完成：{v0}。已推送的版本留在分支上，可以再送审一次', {
+      v0: t('当前离线：联网后再试，离线时不会发出请求')
+    });
+    await expect(page.getByText(unfinished, { exact: true })).toBeVisible(settled);
+    const pushedHead = await page.getByTestId('sync-result').getAttribute('data-branch-head');
+    expect(pushedHead).toBeTruthy();
+    await expectUnpushed(page, 0);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'pushed');
+    await expect(page).toHaveURL(/\/my-changes/);
+    await expect(mainAction(page)).toHaveAttribute('data-action', 'submit');
+    await expect(mainAction(page)).toHaveAttribute('data-disabled-reason', 'offline');
+    expect(sent.filter(type => type === 'submit')).toEqual([]);
+    const uploads = sent.filter(type => type === 'upload').length;
+    expect(uploads).toBeGreaterThan(0);
+    // 联网之后：云端没有变更请求；主动作为送审、可用，再点只送审，不重复推送
+    await reportOnline(page);
+    await expect(mainAction(page)).toHaveAttribute('data-action', 'submit');
+    await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+    expect(await changeRequestsOf(page, fixture, '断网送审')).toEqual([]);
+    // 离线时推送之后的那次团队页重读没有发出，联网之后重连才重读：读到之前对话框写的还是推送前的分支头（照它送审会被服务端按 stale
+    // 拒绝、重读之后再确认一次）。等对话框写明截至这次推送的版本再确认（提交标识是 UUIDv7，界面取末 8 位）
+    const dialog = submitDialog(page);
+    await expect(async () => {
+      if (await dialog.isVisible()) {
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+      }
+      await mainAction(page).click();
+      await expect(dialog).toContainText(pushedHead!.slice(-8), { timeout: 1_000 });
+    }).toPass({ timeout: 30_000 });
+    await expect(dialog).toHaveAttribute('data-mode', 'submit');
+    await expect(dialog.getByTestId('push-confirm-row')).toHaveCount(0);
+    await dialog.getByTestId('submit-dialog-confirm').click();
+    await expect(page).toHaveURL(/\/changes\/[^/]+$/, settled);
+    await expect(listed(page, `断网送审 · ${t('待审核')}`)).toBeVisible();
+    expect(sent.filter(type => type === 'upload')).toHaveLength(uploads);
+    expect(sent.filter(type => type === 'submit')).toHaveLength(1);
+    expect(await changeRequestsOf(page, fixture, '断网送审')).toHaveLength(1);
+  }
+);
+
+test(
   '推送并送审时送审的响应丢失（AC#2）：需要处理里出现一条送审结果待确认，确认之前主动作与这条分支的推送都停用并写明先确认结果，新保存的 1 项留在本机；确认之后云端只有 1 条变更请求，推送与主动作恢复可用',
   bilingual,
   async ({ page }) => {
@@ -155,6 +251,42 @@ test(
     await expect(syncAction(page)).not.toHaveAttribute('aria-disabled', 'true');
     await expect(mainAction(page)).toHaveAttribute('data-action', 'view-change-request');
     await expect(mainAction(page)).not.toHaveAttribute('aria-disabled', 'true');
+  }
+);
+
+test(
+  '审核中再推送（AC#5）：推送之前变更请求页写明本机还有 1 项未推送、审核的仍是已推送的版本，推送确认条写明会更新审核中的变更请求；确认之后仍是同一条变更请求，合并预览随这次推送重新生成，结果提示写明变更请求与合并预览已随推送更新，页面上不再有未推送的说明',
+  bilingual,
+  async ({ page }) => {
+    const fixture = await pushedBranch(page, '审核中再推送');
+    await createPr(page);
+    await expect(listed(page, `审核中再推送 · ${t('待审核')}`)).toBeVisible();
+    const [submitted] = await changeRequestsOf(page, fixture, '审核中再推送');
+    await createRecord(page, '资产分类', { 分类名: '审核中又保存的' });
+    await expectUnpushed(page, 1);
+    // 推送之前打开这条变更请求：写明本机还有 1 项未推送，审核的仍是已推送的版本
+    await openPr(page, `审核中再推送 · ${t('待审核')}`);
+    await expect(page.getByTestId('pr-unpushed-note')).toHaveText(
+      t('本机还有 {v0} 项未推送，审核的仍是已推送的版本', { v0: 1 })
+    );
+    const push = syncAction(page);
+    await expect(push).toHaveAttribute('data-action', 'push');
+    await push.click();
+    const sheet = page.getByTestId('push-confirm');
+    await expect(sheet.getByTestId('push-confirm-review')).toHaveText(
+      t('推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出')
+    );
+    await sheet.getByTestId('push-confirm-submit').click();
+    await expect(page.getByTestId('sync-result')).toContainText(
+      t('审核中的变更请求与合并预览已随这次推送更新'),
+      settled
+    );
+    await expectUnpushed(page, 0);
+    await expect(page.getByTestId('pr-unpushed-note')).toHaveCount(0);
+    const after = await changeRequestsOf(page, fixture, '审核中再推送');
+    expect(after.map(pr => pr.id)).toEqual([submitted.id]);
+    expect(after[0].candidateId).not.toBeNull();
+    expect(after[0].candidateId).not.toBe(submitted.candidateId);
   }
 );
 

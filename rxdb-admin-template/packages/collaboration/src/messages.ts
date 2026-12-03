@@ -172,6 +172,8 @@ export const collaborationEnglish: Record<string, string> = {
   标识格式无效: 'Invalid identifier format',
   数据模式清单格式错误: 'Invalid data schema manifest',
   数据模式清单包含协作不支持的字段类型: 'The data schema manifest contains field types collaboration cannot store',
+  // ADMIN-US-246：加密字段在修改单元里只有密文，提交通道放不下
+  数据模式清单包含加密字段: 'The data schema manifest contains encrypted fields',
   数据模式版本必须递增: 'The data schema version must increase',
   主干数据不符合新的数据模式: 'Main does not satisfy the new data schema',
   数据模式不存在: 'Data schema not found',
@@ -210,6 +212,13 @@ export const collaborationEnglish: Record<string, string> = {
   费用: 'Cost',
   日期: 'Date',
   所属资产: 'Asset',
+  // planning 夹具注册即进工作台（ADMIN-US-246）：项目与里程碑的实体与字段标签
+  项目: 'Project',
+  里程碑: 'Milestone',
+  项目名: 'Project name',
+  进行中: 'Active',
+  点数: 'Points',
+  截止: 'Due date',
   空: 'Empty',
   有: 'Yes',
   无: 'No',
@@ -1245,7 +1254,16 @@ export const collaborationEnglish: Record<string, string> = {
   '分支「{v0}」的变更请求「{v1}」的退回修改与必须处理的讨论':
     'the send-back and required discussions on change request “{v1}” of branch “{v0}”',
   '分支「{v0}」的变更请求「{v1}」的退回修改': 'the send-back on change request “{v1}” of branch “{v0}”',
-  '分支「{v0}」的变更请求「{v1}」的必须处理的讨论': 'the required discussions on change request “{v1}” of branch “{v0}”'
+  '分支「{v0}」的变更请求「{v1}」的必须处理的讨论':
+    'the required discussions on change request “{v1}” of branch “{v0}”',
+  // 审核中再推送（ADMIN-US-262 AC#5）：变更请求页写明本机还有几项未推送，推送确认条写明会更新审核中的变更请求
+  '本机还有 {v0} 项未推送，审核的仍是已推送的版本':
+    'This device has {v0} unpushed changes; the review still covers the pushed versions',
+  '推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出':
+    'Pushing updates the change request under review: its merge preview is regenerated and existing approvals must be given again',
+  // 来源链的深度上限（RV-01a239c809df74599b501219fa5b274d）：合并与一键合并被拒、变更请求页的合并停用原因
+  '来源链过长（超过 100 层），无法合并':
+    'The chain of branches this one was saved from is too long (more than 100 levels), so it cannot be merged'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

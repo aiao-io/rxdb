@@ -1,3 +1,4 @@
+import { lineageOf, lineageTooLong } from '../approval.js';
 import { candidateSummary, pageLimit } from '../derive.js';
 import {
   auditPageSize,
@@ -93,7 +94,8 @@ export function referenceSummary(state: Workspace, user: Identity): ReferenceSum
 }
 /**
  * 参照模型下一个 PR 的治理状态（同 `reader.ts` 的读取）：拦截项按分支连同来源链推导（ADMIN-US-262 AC#13、AC#14），另列出拦截项所在的
- * 其他 PR 与它们所在的分支；当前候选的阶段进度。
+ * 其他 PR 与它们所在的分支；来源链超过深度上限时只按前 `lineageLimit` 条来源分支推导，并标出来源链过长（RV-01a239c809df74599b501219fa5b274d）；
+ * 当前候选的阶段进度。
  */
 function governanceOf(state: Workspace, pr: PullRequest): Governance {
   const { reviews, threads } = branchBlocking(state, pr.taskId);
@@ -105,6 +107,7 @@ function governanceOf(state: Workspace, pr: PullRequest): Governance {
     requests: Object.values(state.prs)
       .filter(item => item.id !== pr.id && where.has(item.id))
       .map(({ id, title, status, taskId }) => ({ id, title, status, taskId, branch: state.tasks[taskId].name })),
+    ...(lineageTooLong(lineageOf(state.tasks, pr.taskId)) ? { lineageTooLong: true as const } : {}),
     stages: pr.candidateId ? progress(state, pr, state.candidates[pr.candidateId]) : []
   };
 }

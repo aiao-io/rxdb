@@ -91,6 +91,7 @@ capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302]
 
 - 锁与通道：`packages/collaboration/src/client/space-lock.ts`（Web Locks 独占段与推送段、`begin` / `ack` / `end` / `changed`、回执上限 300 毫秒、拿不到锁按 `running` 写明另一个标签页在做什么），单测 `src/client/space-lock.spec.ts`。独占段的 `end` 带上发起页结束时所在的平台分支并等回执再放锁，跟随方按它判断位置变没变，不读自己那条连接（`src/client/space-lock.spec.ts` 的「独占段的 end 带上发起页结束时的位置……」）。
 - 两条连接同时读写会让发起页的写入撞上「database is locked」（三端双标签页首跑观察到）：另一个标签页在独占段里时本页不重算 ↑N、不读库（`src/client/sync-workbench.ts` 的 `#recount`）。本页自己的遮罩立即挡住、过 400 毫秒才显出来，撤掉后焦点还给原来的元素或同一标识的新元素（`src/client/mount.spec.ts` 的「本页自己的独占段……」）；位置确定之前不给导入入口。
+- 待处理（由 ADMIN-US-262 的三端用例发现，产品负责人决定留给本故事）：ADMIN-US-262 的「两个标签页同时打开送审对话框（AC#1）……」（`packages/collaboration/e2e/shell/submit.spec.ts`）在三端中英文随机失败——两个标签页同时操作同一个本机库时，其中一个重建变更捕获触发器（`packages/rxdb-adapter-sqlite-core` 的触发器重建）撞上 sqlite-wasm 的「database is locked」（页面错误），这个标签页的送审对话框没有打开；送审已被服务端接受时另一路表现为控制器随后的重读抛出未预期的错误、留下待确认记录。这一处还没纳入独占段，也没有撞锁重试；修好之后 ADMIN-US-262 的 AC#1、AC#9 才能转 ✅。
 - 独占段的使用方：进入（建工作分支）、切换、新建与带走、回到主干、取回、拉取落地、从本机数据导入都在独占段里（`src/client/team-tasks.ts` 的 `guarded`）；推送在推送段里（`src/client/controller.ts` 的 `uploadVersions`）。独占段之后清撤销会话（步骤三的会话内边界）。
 - AC#1、AC#2 ⚠️：浏览器用例 `packages/collaboration/e2e/shell/multi-tab.spec.ts`（AC#1、AC#2 各一条，三个项目）；`src/client/controller.spec.ts` 的「另一个标签页换了位置……」（另一页起遮罩、排队等它结束、关库重开停到新位置并常驻提示；本页有未保存输入时遮罩换成 moved，切回之后另一页跟随）；遮罩与提示的呈现 `src/client/mount.spec.ts` 的「空间的遮罩与跟随提示」。
 - AC#7 ⚠️：位置自检 `src/client/team-tasks.spec.ts` 的「进入时的位置自检……」；遮罩只给「离开此空间」；按 D-25 改为经账号菜单进入本机数据，待改。

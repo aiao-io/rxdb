@@ -18,10 +18,19 @@ import {
 import { canonical, isIdentifier } from './records.js';
 
 /**
- * 协作记录能承载的属性取值类型：记录字段只能是文本、数字、布尔或 null（JSON 原生类型），日期以 ISO 日期文本存放。
- * 清单里出现其他类型（bigint、binary、数组、键值、JSON）的记录字段时整份清单被拒绝。
+ * 协作记录（提交通道）能承载的属性取值类型：记录字段只能是文本、数字、布尔或 null（JSON 原生类型），日期以 ISO 日期文本存放。
+ * 清单里出现其他类型（bigint、binary、数组、键值、JSON）的记录字段时整份清单被拒绝；三端的启动期校验（`channel-entities.ts`，
+ * ADMIN-US-246）引用同一份常量，含这些类型的实体在建库之前就报配置错误。
  */
-const supportedValueTypes: readonly string[] = ['string', 'enum', 'uuid', 'number', 'integer', 'boolean', 'date'];
+export const supportedValueTypes: readonly string[] = Object.freeze([
+  'string',
+  'enum',
+  'uuid',
+  'number',
+  'integer',
+  'boolean',
+  'date'
+]);
 /** 一份清单最多的实体数与每个实体最多的字段数：清单来自成员管理者的命令，体积必须有上限。 */
 const limits = { entities: 100, fields: 200 } as const;
 const formatError = '数据模式清单格式错误';
@@ -145,7 +154,8 @@ function parseEntity(value: unknown, index: number): EntityFieldsDescriptor {
  * 解析并校验数据模式清单（不可信输入：初始化读到的文件、成员管理者登记新版本的命令、客户端读到的响应）。
  * 顶层只接受 `schemaVersion`（≥ 1 的安全整数）与 `entities`；每个实体的字段描述交给平台的 `parseEntityFieldsDescriptor()`
  * 严格解析（未知键丢弃，已知键严格校验）。另外要求实体名唯一，实体名、命名空间与记录字段名是安全标识（与变更单元同一字符集），
- * 单值关联的目标实体在清单里，记录字段的取值类型是协作能承载的类型。任何一项不满足都以 `invalid` 拒绝整份清单。
+ * 单值关联的目标实体在清单里，记录字段的取值类型是协作能承载的类型，记录字段与单值关联都不加密（ADMIN-US-246）。
+ * 任何一项不满足都以 `invalid` 拒绝整份清单。
  * @returns 全新构造的清单，只含已知键。
  */
 export function parseSchemaManifest(value: unknown): SchemaManifest {
@@ -197,6 +207,11 @@ function entityModel(descriptor: EntityFieldsDescriptor): EntityModel {
       '数据模式清单包含协作不支持的字段类型',
       { ...location, field: field.name }
     );
+    // 加密字段在修改单元里只带落盘密文：服务端检查不了必填与唯一，也做不了字段级合并（ADMIN-US-246）
+    demand(field.descriptor.encrypted !== true, 'invalid', '数据模式清单包含加密字段', {
+      ...location,
+      field: field.name
+    });
     byName.set(field.name, field);
   }
   const title = fields.find(

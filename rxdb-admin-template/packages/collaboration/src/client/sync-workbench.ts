@@ -711,7 +711,8 @@ export class SyncWorkbench {
       branchName: task.name,
       schema: controller.schema(),
       messageLocked: captured.entryCount === 0,
-      expired
+      expired,
+      reviewing: branchReviewing(controller)
     }).finally(() => (this.#confirming = false));
     if (!answer) return false;
     return this.#pushRound(controller, database, rows.length, answer.message, captured);
@@ -1361,14 +1362,21 @@ function branchOf(
 }
 
 /**
+ * 本机打开着的这条分支在团队页里有审核中的变更请求：推送会在上传的同一事务里更新它、重新生成合并预览（ADMIN-US-262 AC#5），确认条与推送
+ * 结果都按它写明。
+ */
+function branchReviewing(controller: CollaborationController): boolean {
+  const taskId = controller.task?.context.taskId;
+  return !!controller.snapshot?.prs.some(pr => pr.taskId === taskId && pr.status === 'review');
+}
+/**
  * 推送成功的结果：推了几项到哪条分支、主干不变，以及下一步（ADMIN-US-262）——这条分支有审核中的变更请求时写明它与合并预览已随这次推送
  * 更新（服务端在上传的同一事务里重新生成了预览）；没有时按判定表指向送审，无需审核时指向请求合并。
  */
 function pushedOutcome(controller: CollaborationController, count: number): RoundOutcome {
   const task = controller.task;
-  const taskId = task?.context.taskId;
   const data = controller.snapshot;
-  const reviewing = data?.prs.some(pr => pr.taskId === taskId && pr.status === 'review');
+  const reviewing = branchReviewing(controller);
   const merge = !!data && protectionOf(data.policy.stages) === 'none';
   const next =
     reviewing ?

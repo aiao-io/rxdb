@@ -59,8 +59,15 @@ export function branchBlockers<T extends Pick<Thread, 'prId' | 'required' | 'res
   };
 }
 /**
+ * 来源链的深度上限（RV-01a239c809df74599b501219fa5b274d，100 层是主会话定的默认值）：按来源链判定拦截项时最多追溯这么多条来源分支（不含这条
+ * 分支本身）。合并与一键合并的加载在取锁之前一次读出来源链、最多读到这一层，超过时偏保守地以 `limit` 拒绝（读不到的来源分支上可能还有拦截项）；
+ * 读取同样读到这一层就停，写明来源链过长。另存本身不限深度。改这个值要一并改拒绝与停用原因里写明的层数（「来源链过长（超过 100 层）」）。
+ */
+export const lineageLimit = 100;
+/**
  * 一条分支的来源链（ADMIN-US-262 AC#14，契约 C12「另存为新分支随之延续」）：这条分支本身，再沿 `originTaskId` 依次是它另存所依据的分支、
- * 那条分支另存所依据的分支……从近到远，每条只走一次。来源分支的记录不在 `tasks` 里时写到它为止（它的来源无从得知）。
+ * 那条分支另存所依据的分支……从近到远，每条只走一次。来源分支的记录不在 `tasks` 里时写到它为止（它的来源无从得知）。最多追溯到第
+ * {@link lineageLimit} + 1 条来源分支：多出的那一条只说明来源链超过了上限（{@link lineageTooLong}），不参与判定。
  *
  * @param tasks - 手边的分支，以分支标识为键
  * @param taskId - 分支
@@ -72,12 +79,20 @@ export function lineageOf(
 ): string[] {
   const chain = [taskId];
   let origin = Object.hasOwn(tasks, taskId) ? tasks[taskId].originTaskId : null;
-  while (origin !== null && !chain.includes(origin)) {
+  while (origin !== null && !chain.includes(origin) && chain.length <= lineageLimit + 1) {
     chain.push(origin);
     origin = Object.hasOwn(tasks, origin) ? tasks[origin].originTaskId : null;
   }
   return chain;
 }
+/**
+ * 来源链（{@link lineageOf} 的结果）是否超过了深度上限：来源分支多于 {@link lineageLimit} 条。按来源链判定只看前 {@link lineageLimit} 条
+ * 来源分支，超过时合并与一键合并以 `limit` 拒绝（RV-01a239c809df74599b501219fa5b274d）。
+ *
+ * @param chain - 来源链，从这条分支本身起
+ * @returns 超过上限时为 true
+ */
+export const lineageTooLong = (chain: readonly string[]): boolean => chain.length > lineageLimit + 1;
 /**
  * 一条分支连同它的来源链上仍拦着合并的退回修改与必须处理的讨论（ADMIN-US-262 AC#14，契约 C12「另存为新分支随之延续」）：另存出的新分支
  * 带着原分支上仍生效的拦截项。来源链上各条分支按 {@link branchBlockers} 分别判定、取并集——解除仍在原来那条分支的变更请求上进行，新分支上的

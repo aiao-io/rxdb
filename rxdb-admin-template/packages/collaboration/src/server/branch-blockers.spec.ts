@@ -542,3 +542,106 @@ describe('另存为新分支沿来源链延续拦截项（ADMIN-US-262 AC#14，�
     expect(space.lastLocked).toEqual(['cr-c']);
   });
 });
+
+/**
+ * 甲从分支 `from` 起逐层另存 `depth` 层：第 i 层是 `level-i`（名称「第 i 层」），另存自第 i-1 层，第 1 层另存自 `from`。交回最深的一层。
+ */
+async function forkChain(space: MemoryWorkspace, from: string, depth: number): Promise<string> {
+  let origin = from;
+  for (let level = 1; level <= depth; level++) {
+    await forkBranch(space, origin, `level-${level}`, `第 ${level} 层`, `第 ${level} 层`);
+    origin = `level-${level}`;
+  }
+  return origin;
+}
+/** 来源链过长时一键合并与合并被拒的说法（深度上限 100 层，主会话定的默认值）。 */
+const tooLong = { code: 'limit', message: '来源链过长（超过 100 层），无法合并', details: { limit: 100 } };
+
+describe('来源链有深度上限、在取锁之前一次读完（RV-01a239c809df74599b501219fa5b274d）', () => {
+  it('一键合并与合并在取锁之前一次读完来源链，锁内按标识一起读各条分支的变更请求、审核记录与必须处理的讨论：加载的往返次数与先后不随来源链深度变化', async () => {
+    const space = await blockedA();
+    await forkBranch(space, 'tiaojia', 'copy', '调价二', '键盘');
+    const deepest = await forkChain(space, 'tiaojia', 12);
+    await refusal(() => mergeBranch(space, 'copy'));
+    const shallow = space.lastCalls;
+    expect(shallow).toEqual([
+      'governance',
+      'receipt',
+      'taskLineage',
+      'lockTaskPrs',
+      'sharedRef',
+      'task',
+      'taskPrIds',
+      'taskPrs',
+      'taskReviews',
+      'requiredThreads'
+    ]);
+    expect(await refusal(() => mergeBranch(space, deepest))).toMatchObject({ code: 'review', details: onTiaojiaA });
+    expect(space.lastCalls).toEqual(shallow);
+    expect(Object.keys(space.lastLoaded!.tasks).sort()).toEqual(
+      [...Array.from({ length: 12 }, (_, index) => `level-${index + 1}`), 'tiaojia'].sort()
+    );
+    await submit(space, 'cr-c', '调价二 C', 'copy');
+    await submit(space, 'cr-d', '第 12 层 D', deepest);
+    await refusal(() => merge(space, 'cr-c', admin));
+    const shallowMerge = space.lastCalls;
+    expect(shallowMerge).toEqual([
+      'governance',
+      'receipt',
+      'prTask',
+      'taskLineage',
+      'lockPrs',
+      'sharedRef',
+      'task',
+      'candidates',
+      'prThreads',
+      'taskPrs',
+      'taskReviews',
+      'requiredThreads'
+    ]);
+    expect(await refusal(() => merge(space, 'cr-d', admin))).toMatchObject({ code: 'review', details: onTiaojiaA });
+    expect(space.lastCalls).toEqual(shallowMerge);
+    expect(space.lastLocked).toEqual(['cr-d']);
+  });
+
+  it('分支或变更请求不存在时不取锁：一键合并与合并以 not_found 拒绝，加载只读了来源链或变更请求所属的分支', async () => {
+    const space = create('none');
+    const unknownBranch = {
+      type: 'merge_branch',
+      taskId: 'ghost',
+      title: 'ghost',
+      description: '',
+      expectedSource: 'x'
+    };
+    expect(await refusal(() => act(space, unknownBranch, jia))).toMatchObject({ code: 'not_found' });
+    expect(space.lastCalls).toEqual(['governance', 'receipt', 'taskLineage']);
+    const unknownRequest = { type: 'merge', prId: 'ghost', candidateId: 'c', expectedSource: 'x', expectedTarget: 'y' };
+    expect(await refusal(() => act(space, unknownRequest, jia))).toMatchObject({ code: 'not_found' });
+    expect(space.lastCalls).toEqual(['governance', 'receipt', 'prTask']);
+    expect(space.lastLocked).toEqual([]);
+  });
+
+  it('来源链超过 100 层时偏保守地以 limit 拒绝一键合并与合并，写明来源链过长，什么都不变；加载只读到第 100 层来源分支；正好 100 层照常判定，读到第 100 层上的拦截项；读取同样写明来源链过长', async () => {
+    const space = await blockedA();
+    const deepest = await forkChain(space, 'tiaojia', 101);
+    // 正好 100 层：「第 100 层」的第 100 条来源分支就是「调价」，A 上的拦截项照样拦着
+    expect(await refusal(() => mergeBranch(space, 'level-100'))).toMatchObject({ code: 'review', details: onTiaojiaA });
+    let before = untouched(space);
+    expect(await refusal(() => mergeBranch(space, deepest))).toMatchObject(tooLong);
+    expect(untouched(space)).toEqual(before);
+    expect(Object.keys(space.lastLoaded!.tasks)).toHaveLength(101);
+    expect(space.lastLoaded!.tasks).not.toHaveProperty('tiaojia');
+    await submit(space, 'cr-d', '第 101 层 D', deepest);
+    before = untouched(space);
+    expect(await refusal(() => merge(space, 'cr-d', admin))).toMatchObject(tooLong);
+    expect(untouched(space)).toEqual(before);
+    expect(Object.keys(space.lastLoaded!.tasks)).toHaveLength(101);
+    // 拦截项都解除之后照样拒绝：第 100 层之外的来源分支没有读，不放行
+    await review(space, 'cr-a', yi, 'approve');
+    await resolve(space, 't-a', jia);
+    expect(await refusal(() => merge(space, 'cr-d', admin))).toMatchObject(tooLong);
+    const governance = (await space.summary(admin)).governance;
+    expect(governance.find(item => item.prId === 'cr-d')).toMatchObject({ lineageTooLong: true });
+    expect(governance.find(item => item.prId === 'cr-a')).not.toHaveProperty('lineageTooLong');
+  });
+});

@@ -74,6 +74,8 @@ export {
   type SyncSlotOptions
 } from './client/sync-slot.js';
 export { mountWorkbenchUnreachable, type WorkbenchUnreachableOptions } from './client/workbench-unreachable.js';
+// 注册实体进提交通道的启动期校验（ADMIN-US-246）：三端经 validateWorkbenchDeclarations() 调用，错误类型供测试与错误页识别
+export { WorkbenchEntityError, type ChannelEntityProblem, type ChannelEntityReason } from './channel-entities.js';
 export { roleLabel, type Role } from './roles.js';
 export {
   noSpaceAccess,
@@ -85,6 +87,7 @@ export {
   spaceGate,
   unknownGrants,
   validateSpaceAccess,
+  validateWorkbenchDeclarations,
   type SpaceAccessDeclarations,
   type SpaceAccessEntry,
   type SpaceAccessTargets,

@@ -1,7 +1,9 @@
 import {
   branchBlockers,
   lineageBlockers,
+  lineageLimit,
   lineageOf,
+  lineageTooLong,
   reviewRevision as sharedReviewRevision,
   stageProgress,
   type BranchBlockers
@@ -80,14 +82,15 @@ const branchPrs = (state: Workspace, taskId: string) => Object.values(state.prs)
 /**
  * 一条分支连同它的来源链上仍拦着合并的退回修改与必须处理的讨论，规则见 `approval.ts` 的 `lineageBlockers()`（ADMIN-US-262 AC#13、AC#14，
  * 契约 C12）：另存出的新分支带着原分支上仍生效的拦截项。取局部状态里这条分支与来源链上各条分支名下的变更请求、审核记录与讨论线程——合并与
- * 一键合并的加载按来源链预读了它们（`scope.ts`）；来源链上的分支没读进来说明加载与引擎不同步，按内部错误处理。
+ * 一键合并的加载按来源链预读了它们（`scope.ts`）；来源链上的分支没读进来说明加载与引擎不同步，按内部错误处理。来源链只看前 `lineageLimit`
+ * 条来源分支（RV-01a239c809df74599b501219fa5b274d，同读取）：超过上限的合并与一键合并先由 {@link assertBranchClear} 以 `limit` 拒绝。
  *
  * @param state - 局部状态
  * @param taskId - 分支
  * @returns 仍生效的退回修改与未解决的必须处理讨论，各项的 `prId` 是它所在的变更请求
  */
 export function branchBlocking(state: Workspace, taskId: string): BranchBlockers<Thread> {
-  const chain = lineageOf(state.tasks, taskId);
+  const chain = lineageOf(state.tasks, taskId).slice(0, lineageLimit + 1);
   const missing = chain.find(id => !Object.hasOwn(state.tasks, id));
   if (missing !== undefined) throw new Error(`The origin branch ${missing} of ${taskId} was not preloaded`);
   return lineageBlockers(
@@ -108,12 +111,17 @@ export function blockers(state: Workspace, prId: string): Review[] {
 /**
  * 退回修改与必须处理的讨论按分支拦下合并（ADMIN-US-262 AC#13、AC#14，契约 C12「退回修改与必须处理的讨论按分支延续」）：这条分支连同
  * 来源链上仍生效的退回修改以 `review`、未解决的必须处理讨论以 `thread` 拒绝变更请求的合并与一键合并到主干。详情两类都列出，逐项写明拦在
- * 哪条分支（标识与名称）的哪条变更请求（标识与标题）的哪一项上：退回修改写审核者，讨论写线程。
+ * 哪条分支（标识与名称）的哪条变更请求（标识与标题）的哪一项上：退回修改写审核者，讨论写线程。来源链超过深度上限（`lineageLimit` 条来源
+ * 分支，RV-01a239c809df74599b501219fa5b274d）时先以 `limit` 拒绝、写明来源链过长：加载只读到上限，再往前的来源分支上可能还有拦截项，
+ * 偏保守、不放行。
  *
  * @param state - 局部状态（含这条分支与来源链上各条分支名下的变更请求、审核记录与必须处理的讨论）
  * @param taskId - 分支
  */
 export function assertBranchClear(state: Workspace, taskId: string): void {
+  demand(!lineageTooLong(lineageOf(state.tasks, taskId)), 'limit', '来源链过长（超过 100 层），无法合并', {
+    limit: lineageLimit
+  });
   const { reviews, threads } = branchBlocking(state, taskId);
   const where = (prId: string) => {
     const pr = state.prs[prId];

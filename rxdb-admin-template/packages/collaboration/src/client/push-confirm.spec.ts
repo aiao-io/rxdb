@@ -96,6 +96,19 @@ describe('推送确认条（ADMIN-US-229 AC#1、AC#10）', () => {
     await result;
   });
 
+  it('分支有审核中的变更请求时写明推送会更新它：合并预览随之重新生成，已有的批准要重新给出；没有时不写（ADMIN-US-262 AC#5）', async () => {
+    const result = confirmPush({ rows, branchName: '调整报价', schema: undefined, reviewing: true });
+    expect(q('push-confirm-review')?.textContent).toBe(
+      '推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出'
+    );
+    q('push-confirm-cancel')!.click();
+    await expect(result).resolves.toBeNull();
+    const plain = confirmPush({ rows, branchName: '调整报价', schema: undefined, reviewing: false });
+    expect(q('push-confirm-review')).toBeNull();
+    q('push-confirm-cancel')!.click();
+    await expect(plain).resolves.toBeNull();
+  });
+
   it('只剩上次没传完的版本时说明只读；过期的上传写一行确认，确认即按原请求推送', async () => {
     const result = confirmPush({ rows, branchName: '调整报价', schema: undefined, messageLocked: true, expired: true });
     const message = q('push-confirm-message') as HTMLTextAreaElement;
@@ -134,9 +147,12 @@ describe('推送确认条（ADMIN-US-229 AC#1、AC#10）', () => {
       )
     );
     try {
-      const result = confirmPush({ rows, branchName: '调整报价', schema: assetSchema });
+      const result = confirmPush({ rows, branchName: '调整报价', schema: assetSchema, reviewing: true });
       const headings = [...document.querySelectorAll('[data-testid="push-confirm"] section > h3')];
       expect(headings.map(node => node.textContent)).toEqual(['Asset (2)', 'Category (1)']);
+      expect(q('push-confirm-review')?.textContent).toBe(
+        'Pushing updates the change request under review: its merge preview is regenerated and existing approvals must be given again'
+      );
       const items = [...document.querySelectorAll<HTMLElement>('[data-testid="push-confirm-row"]')];
       expect(items[1].textContent).toContain('Purchase price: 1 → 2');
       expect(pushSummary(rows)).toBe('Asset: Added 1, Modified 1; Category: Deleted 1');

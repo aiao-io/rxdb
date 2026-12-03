@@ -28,6 +28,10 @@ export interface PushConfirmInput {
   readonly messageLocked?: boolean;
   /** 待确认的上传已超过自动重试期限：确认条里写一行确认，确认即按原请求推送 */
   readonly expired?: boolean;
+  /**
+   * 分支有审核中的变更请求：确认条写明推送会更新它——服务端在上传的同一事务里重新生成合并预览，已有的批准不再计入（ADMIN-US-262 AC#5）
+   */
+  readonly reviewing?: boolean;
 }
 
 /** 摘要里操作的先后：新增、修改、删除、新增后删除（与记录标识的顺序无关）。 */
@@ -82,6 +86,15 @@ export function confirmPush(input: PushConfirmInput): Promise<{ message: string 
   const heading = box.querySelector<HTMLElement>('h2')!;
   heading.tabIndex = -1;
   box.append(element('p', tx('共 {v0} 条记录', { v0: input.rows.length }), 'text-sm font-medium', true));
+  if (input.reviewing) {
+    const review = element(
+      'p',
+      '推送会更新审核中的变更请求：合并预览随之重新生成，已有的批准要重新给出',
+      'text-sm text-info'
+    );
+    review.dataset['testid'] = 'push-confirm-review';
+    box.append(review);
+  }
   if (input.expired) {
     const notice = element(
       'p',

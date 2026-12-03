@@ -10,8 +10,10 @@ import { rolePresets } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { applyMigrations } from './migrate.js';
 import { pgReadSource } from './pg-read.js';
+import { PgWorkspaceLoader, type Queryable } from './pg-workspace.js';
 import { installRealtime } from './realtime-fixture.js';
 import { CollaborationRepository } from './repository.js';
+import { gather } from './scope.js';
 
 /**
  * 一步送审在真实 PostgreSQL 上的并发与事务边界（ADMIN-US-262 步骤一，D-19）：两个标签页同时送审只成一条；
@@ -776,4 +778,171 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
     expect(await prs('copy')).toEqual([expect.objectContaining({ id: merged['prId'], status: 'merged' })]);
     expect(await prs('task')).toEqual([expect.objectContaining({ id: 'cr-a', status: 'review' })]);
   }, 60000);
+
+  it('来源链在取锁之前一次读完、深度上限 100 层（RV-01a239c809df74599b501219fa5b274d）：递归查询一次往返读出分支与最多 100 条来源分支，从近到远；一键合并加载的查询条数与来源链深度无关，来源链在第一条行锁之前读完；超过 100 层时一键合并与合并以 limit 拒绝、什么都不变，读取写明来源链过长；正好 100 层照常判定', async () => {
+    const { seed, op, root, head, rows } = await freshWorkspace('deep-lineage');
+    await op({ type: 'policy', stages: [], expectedVersion: 1 });
+    const reviewer: Identity = { id: randomUUID(), email: 'deep-lineage-reviewer@example.test', verified: true };
+    await op({
+      type: 'invite',
+      id: 'reviewer',
+      email: reviewer.email,
+      permissions: rolePresets.reviewer,
+      tokenHash: 'token-reviewer',
+      expiresAt: Date.now() + 3_600_000,
+      expectedVersion: 0
+    });
+    const asReviewer = (data: Record<string, unknown>) =>
+      repository.operation(reviewer, seed.teamId, seed.appId, command(data));
+    await asReviewer({ type: 'accept_invite', id: 'reviewer', tokenHash: 'token-reviewer' });
+    await op({ type: 'task', id: 'task', name: 'Task', expectedHead: root });
+    await op({
+      type: 'upload',
+      register: null,
+      taskId: 'task',
+      expectedHead: root,
+      commits: [
+        taskCommit({
+          id: 'deep-1',
+          parent: root,
+          authorId: admin.id,
+          message: '第一版',
+          changes: diffAssets({}, { c: category('电脑') })
+        })
+      ]
+    });
+    const source = await head('task');
+    const { candidateId } = await op({
+      type: 'submit',
+      id: 'cr-a',
+      taskId: 'task',
+      title: '调价 A',
+      description: '',
+      expectedSource: source
+    });
+    await asReviewer({
+      type: 'review',
+      prId: 'cr-a',
+      candidateId,
+      expectedSource: source,
+      stageId: 'review',
+      decision: 'request_changes',
+      reason: '价格要再核对',
+      expectedRevision: 0
+    });
+    // 逐层另存 101 层：`level-i` 另存自 `level-(i-1)`，`level-1` 另存自 Task。行的形状同另存写下的（来源、共同起点与任务引用），
+    // 直接写进私有表，免得逐条走命令
+    await rows(
+      `INSERT INTO admin_private.tasks (team_id, app_id, id, name, owner_id, base, origin_task_id)
+       SELECT $1, $2, 'level-' || i, '第 ' || i || ' 层', $3, $4, CASE WHEN i = 1 THEN 'task' ELSE 'level-' || (i - 1) END
+       FROM generate_series(1, 101) AS i ORDER BY i`,
+      [admin.id, root]
+    );
+    await rows(
+      `INSERT INTO admin_private.refs (team_id, app_id, ref, head)
+       SELECT $1, $2, 'tasks/level-' || i, $3 FROM generate_series(1, 101) AS i`,
+      [source]
+    );
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const statements: string[] = [];
+      const counting = {
+        query: (text: string, params?: unknown[]) => {
+          statements.push(text);
+          return client.query(text, params);
+        }
+      } as unknown as Queryable;
+      const fresh = () => {
+        statements.length = 0;
+        return new PgWorkspaceLoader(counting, seed.teamId, seed.appId);
+      };
+      let loader = fresh();
+      expect(await loader.taskLineage('level-3')).toEqual(['level-3', 'level-2', 'level-1', 'task']);
+      expect(statements).toHaveLength(1);
+      expect(loader.state.tasks['level-1']).toMatchObject({
+        name: '第 1 层',
+        originTaskId: 'task',
+        base: root,
+        head: source,
+        ownerId: admin.id
+      });
+      loader = fresh();
+      expect(await loader.taskLineage('level-101')).toEqual(
+        Array.from({ length: 101 }, (_, index) => `level-${101 - index}`)
+      );
+      expect(statements).toHaveLength(1);
+      expect(loader.state.tasks).not.toHaveProperty('task');
+      loader = fresh();
+      expect(await loader.taskLineage('missing')).toEqual([]);
+      // 一键合并的加载：查询条数与来源链深度无关，递归查询在第一条行锁之前
+      const gathered = async (taskId: string) => {
+        await gather(
+          fresh(),
+          admin,
+          command({ type: 'merge_branch', taskId, title: taskId, description: '', expectedSource: source }),
+          Date.now()
+        );
+        return [...statements];
+      };
+      const shallow = await gathered('level-1');
+      const deep = await gathered('level-100');
+      expect(deep).toHaveLength(shallow.length);
+      const recursive = deep.findIndex(sql => sql.includes('WITH RECURSIVE'));
+      expect(recursive).toBeGreaterThan(-1);
+      expect(recursive).toBeLessThan(deep.findIndex(sql => sql.includes('FOR UPDATE')));
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+    const mergeLevel = (taskId: string) =>
+      op({ type: 'merge_branch', taskId, title: taskId, description: '', expectedSource: source });
+    // 正好 100 层：第 100 条来源分支就是 Task，A 上乙的退回修改照样拦着
+    await expect(mergeLevel('level-100')).rejects.toMatchObject({
+      code: 'review',
+      details: { reviews: [{ prId: 'cr-a', title: '调价 A', taskId: 'task', branch: 'Task', reviewerId: reviewer.id }] }
+    });
+    const main = async () =>
+      (
+        await rows<{ head: string }>(
+          "SELECT head FROM admin_private.refs WHERE team_id = $1 AND app_id = $2 AND ref = 'shared'"
+        )
+      )[0].head;
+    const tooLong = { code: 'limit', message: '来源链过长（超过 100 层），无法合并' };
+    await expect(mergeLevel('level-101')).rejects.toMatchObject(tooLong);
+    const deepPr = await op({
+      type: 'submit',
+      id: 'cr-d',
+      taskId: 'level-101',
+      title: '最深 D',
+      description: '',
+      expectedSource: source
+    });
+    await expect(
+      op({
+        type: 'merge',
+        prId: 'cr-d',
+        candidateId: deepPr['candidateId'],
+        expectedSource: source,
+        expectedTarget: root
+      })
+    ).rejects.toMatchObject(tooLong);
+    expect(await main()).toBe(root);
+    expect(
+      await rows<{ status: string }>(
+        'SELECT status FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 AND id = $3',
+        ['cr-d']
+      )
+    ).toEqual([{ status: 'review' }]);
+    // 读取：经只读投影读到第 100 条来源分支就停，写明来源链过长
+    const reader = new CollaborationReader(() => pgReadSource(pool, admin.id));
+    const entry = { teamId: seed.teamId, appId: seed.appId, name: seed.name };
+    const team = await reader.team(entry, admin.id, { prs: 10, tasks: 1, notices: 1, taskIds: [], prIds: [] });
+    const detail = await reader.prDetail(
+      entry,
+      team.prs.find(pr => pr.id === 'cr-d')!,
+      team
+    );
+    expect(detail.governance).toMatchObject({ lineageTooLong: true, blockers: [], requests: [] });
+  }, 90000);
 });

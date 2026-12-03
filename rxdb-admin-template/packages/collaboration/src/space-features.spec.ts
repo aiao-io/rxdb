@@ -1,6 +1,9 @@
+import { Entity, EntityBase, PropertyType } from '@aiao/rxdb';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { WorkbenchEntityError } from './channel-entities.js';
+import { assetEntities } from './client/team-entities.testing.js';
 import { permissions, type Permission } from './model.js';
 import { roleIds, roleOf, rolePresets } from './roles.js';
 import {
@@ -12,6 +15,7 @@ import {
   spaceFeatureState,
   spaceGate,
   validateSpaceAccess,
+  validateWorkbenchDeclarations,
   type SpaceFeature,
   type SpaceFeatureKey,
   type SpaceGrants
@@ -325,6 +329,36 @@ describe('所需权限的声明（AC#6）', () => {
     expect(spaceAccessMismatches({ react: same, angular: undefined, vue: same })).toEqual([
       'angular: spaceAccess["planning/Project"] = missing'
     ]);
+  });
+});
+
+describe('工作台声明的启动期校验入口（ADMIN-US-246 AC#2：三端只调这一个）', () => {
+  @Entity({
+    name: 'Settings',
+    namespace: 'assets',
+    tableName: 'declaration_settings',
+    properties: [{ name: 'payload', type: PropertyType.json, nullable: true }]
+  })
+  class Settings extends EntityBase {}
+  const targets = { entities: ['assets/AssetCategory', 'assets/Asset', 'assets/AssetEvent'], pages: [] };
+
+  it('注册实体都能进提交通道时只剩所需权限声明的校验，返回校验过的声明', () => {
+    expect(validateWorkbenchDeclarations(assetEntities, undefined, targets)).toBe(noSpaceAccess);
+    expect(validateWorkbenchDeclarations(assetEntities, { 'assets/Asset': { requires: ['merge'] } }, targets)).toEqual({
+      'assets/Asset': { requires: ['merge'] }
+    });
+    expect(() =>
+      validateWorkbenchDeclarations(assetEntities, { 'assets/Nope': { requires: ['merge'] } }, targets)
+    ).toThrow('spaceAccess["assets/Nope"]: no workbench entity or registered page with this key');
+  });
+
+  it('注册实体有提交通道放不下的字段时先报它（实体、字段与本轮不能进工作台），不再看声明', () => {
+    expect(() => validateWorkbenchDeclarations([...assetEntities, Settings], ['bad'], targets)).toThrow(
+      WorkbenchEntityError
+    );
+    expect(() => validateWorkbenchDeclarations([...assetEntities, Settings], undefined, targets)).toThrow(
+      'workbench entity "assets/Settings" field "payload": value type "json" cannot travel the commit channel'
+    );
   });
 });
 

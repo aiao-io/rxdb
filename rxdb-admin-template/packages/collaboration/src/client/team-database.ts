@@ -59,6 +59,7 @@ export interface TeamScope {
  *
  * @param scope - 用户 × 团队 × 应用
  * @param identity - 本机库的身份（ADMIN-US-222）：后端标识取自全局会话，主体就是 `scope.userId`
+ * @param options - 只读开关与迁移脚本（ADMIN-US-246），工厂原样交给 {@link teamDatabaseOptions}
  *
  * @remarks
  * 约定（三端应用的实现逐条相同）：配置一律用 {@link teamDatabaseOptions} 生成——
@@ -78,7 +79,7 @@ export interface TeamScope {
  * working-tree 插件与授权来源的适配器由协作包在连接前装上（{@link openTeamDatabase}），工厂不要装，也不要调用 `init()`：
  * 带系统贡献的插件必须在 `init()` 之前登记，而 `enable()` 是库级、不可逆的开关，因此团队库与匿名工作台分库。
  */
-export type TeamDatabaseFactory = (scope: TeamScope, identity: RxDBIdentity) => RxDB;
+export type TeamDatabaseFactory = (scope: TeamScope, identity: RxDBIdentity, options?: TeamDatabaseOpenOptions) => RxDB;
 
 /**
  * 团队库的授权来源适配器名（ADMIN-US-224）：{@link teamDatabaseOptions} 把它配成实例的远端，
@@ -94,6 +95,19 @@ const teamWriteRules = {
 } as const satisfies EntityPermissionOptions;
 
 /**
+ * 工作台副本的打开选项（ADMIN-US-246）：原样交给 `RxDBOptions`。
+ */
+export interface TeamDatabaseOpenOptions {
+  /**
+   * 以只读实例打开（`RxDBOptions.readOnly`）：应用的数据模式比工作台新时用它，三端 EntityList 按 `rxdb.readOnly` 关掉新增、编辑与
+   * 删除；导入、切分支与挂可写检出位照常（`read-only-copy.spec.ts` 核对）。工作台升级之后以可写方式重开。
+   */
+  readonly readOnly?: boolean;
+  /** 接入方迁移（`RxDBOptions.migrations`）：给已有工作台实体加字段时用；本轮不支持这类变更，清单门禁拦下，留给平台加列能力验证之后。 */
+  readonly migrations?: RxDBOptions['migrations'];
+}
+
+/**
  * 团队库的 RxDB 配置（ADMIN-US-224）：三端应用的工厂与协作包的测试共用这一份，约定逐条见 {@link TeamDatabaseFactory}。
  *
  * @param prefix - 库名前缀，通常是应用的本机库名（见 {@link teamDatabaseName}）
@@ -101,6 +115,7 @@ const teamWriteRules = {
  * @param identity - 交给工厂的本机库身份，原样绑定
  * @param entities - 应用的业务实体（原类）；每次调用都克隆一份新的
  * @param localAdapter - 本地适配器名，与匿名工作台相同
+ * @param options - 只读开关与迁移脚本（ADMIN-US-246），见 {@link TeamDatabaseOpenOptions}；不给时可写、没有迁移
  * @returns 尚未构造实例的配置：`new RxDB(...)` 之后装 history 插件、登记本地适配器
  *
  * @example
@@ -116,7 +131,8 @@ export function teamDatabaseOptions(
   scope: TeamScope,
   identity: RxDBIdentity,
   entities: readonly EntityType[],
-  localAdapter: string
+  localAdapter: string,
+  options: TeamDatabaseOpenOptions = {}
 ): RxDBOptions {
   const local = { adapter: localAdapter };
   const clones = cloneEntityClasses([...entities], { access: { scope: 'database' }, permissions: teamWriteRules });
@@ -127,7 +143,9 @@ export function teamDatabaseOptions(
     access: { scope: teamAccessScope(scope) },
     entities: clones,
     sync: { type: SyncType.None, local, remote: { adapter: TEAM_GRANTS_ADAPTER } },
-    syncOverrides: clones.map(entity => ({ entity, sync: { type: SyncType.None, local } }))
+    syncOverrides: clones.map(entity => ({ entity, sync: { type: SyncType.None, local } })),
+    ...(options.readOnly === undefined ? {} : { readOnly: options.readOnly }),
+    ...(options.migrations === undefined ? {} : { migrations: options.migrations })
   };
 }
 

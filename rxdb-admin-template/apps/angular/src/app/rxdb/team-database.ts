@@ -1,9 +1,9 @@
 import { RxDB, type RxDBIdentity } from '@aiao/rxdb';
 import type { SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { teamDatabaseOptions, type TeamScope } from '@rxdb-admin-template/collaboration';
+import { teamDatabaseOptions, type TeamDatabaseOpenOptions, type TeamScope } from '@rxdb-admin-template/collaboration';
 import { appConfig } from '../app-config';
-import { COLLABORATION_ENTITIES } from '../entities/workbench-entities';
+import { ENTITIES } from '../entities/workbench-entities';
 
 /**
  * 团队库工厂（ADMIN-US-221）：按「用户 × 团队 × 应用」创建一个尚未初始化的团队库，交给协作包打开。
@@ -26,12 +26,11 @@ import { COLLABORATION_ENTITIES } from '../entities/workbench-entities';
  *
  * @param scope - 用户 × 团队 × 应用。
  * @param identity - 本机库的身份：后端标识取自全局会话，主体是 `scope.userId`。
+ * @param options - 协作包给的打开选项（ADMIN-US-246）：应用的数据模式比工作台新时以只读打开，原样交给 `teamDatabaseOptions()`。
  * @returns 尚未初始化的团队库。
  */
-export function createTeamDatabase(scope: TeamScope, identity: RxDBIdentity): RxDB {
-  const database = new RxDB(
-    teamDatabaseOptions(appConfig.dbName, scope, identity, COLLABORATION_ENTITIES, 'sqlite-wasm')
-  );
+export function createTeamDatabase(scope: TeamScope, identity: RxDBIdentity, options?: TeamDatabaseOpenOptions): RxDB {
+  const database = new RxDB(teamDatabaseOptions(appConfig.dbName, scope, identity, ENTITIES, 'sqlite-wasm', options));
   return database.use(rxDBPluginHistory).adapter('sqlite-wasm', async db => {
     const { RxDBAdapterSqlite } = await import('@aiao/rxdb-adapter-sqlite-wasm');
     const options: SqliteOptions = {

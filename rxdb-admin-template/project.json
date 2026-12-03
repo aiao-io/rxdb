@@ -44,6 +44,36 @@
         "command": "node --test scripts/check-secrets.spec.mjs"
       }
     },
+    "schema-manifest": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "rxdb-admin-template",
+        "command": "node scripts/schema-manifest.mjs"
+      },
+      "metadata": {
+        "description": "ADMIN-US-246: regenerate schema/collaboration-schema.json from the three apps' registration lists (entities/workbench-entities.ts) and append the new version to schema/collaboration-schema.lock.json; refuses unsupported schema changes and content changes without a version bump"
+      }
+    },
+    "schema-manifest-check": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "rxdb-admin-template",
+        "command": "node scripts/schema-manifest.mjs --check"
+      },
+      "metadata": {
+        "description": "ADMIN-US-246 gate: the manifest equals what the registration lists generate, the lock has the built-in version with the same content, and no unsupported change since the previous version"
+      }
+    },
+    "schema-manifest-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "rxdb-admin-template",
+        "command": "node --test scripts/schema-manifest.spec.mjs"
+      }
+    },
     "secrets-check": {
       "executor": "nx:run-commands",
       "cache": false,
@@ -288,6 +318,8 @@
         "ac-continuity-check",
         "ac-continuity-test",
         "secrets-test",
+        "schema-manifest-test",
+        "schema-manifest-check",
         "deploy-test",
         "dev-test"
       ]

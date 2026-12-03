@@ -211,7 +211,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     }
   };
   const disclosures: Disclosures = { isOpen: key => formDrafts.isOpen(key), reveal: render };
-  const prs = new PullRequestView(controller, perform, render, disclosures);
+  // 变更请求页写明本机还有几项未推送（ADMIN-US-262 AC#5）：本机打开着的分支与 ↑N 取同步工作台内核的
+  const prs = new PullRequestView(controller, perform, render, disclosures, () => workbench.state.branch);
   /** 回到工作区并清掉 PR 的选中状态。 */
   const leavePr = () => {
     prs.selected = null;

@@ -1,5 +1,6 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { collaborationEnglish } from '../messages.js';
 import {
   CollaborationError,
   type Audit,
@@ -17,6 +18,7 @@ import { spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
 import { auditLabel, PullRequestView } from './pr-view.js';
+import { useTranslation } from './translate.js';
 const records = (name: string): Records => ({ c: { entity: 'AssetCategory', fields: { name } } });
 /** 任务提交：唯一的父；`root` 是共享分支根（空分支时的共同起点）。 */
 const commit = (id: string, parent: string, name: string): CommitContent => ({
@@ -98,6 +100,8 @@ function setup(
     description?: string;
     /** 此刻的主干头；缺省就是合并预览记下的目标版本（预览是当前的），给别的值即主干已前进、预览待刷新（ADMIN-US-262） */
     head?: string;
+    /** 本机打开着的分支与它的 ↑N（同步工作台内核的 `branch`）；缺省本机没有打开分支 */
+    local?: () => { id: string; unpushed: number } | null;
   } = {}
 ) {
   const grants = { status: 'known' as const, permissions: options.permissions ?? ['read', 'edit', 'merge', 'comment'] };
@@ -212,10 +216,16 @@ function setup(
       failures.push(error);
     }
   };
-  const view = new PullRequestView(controller, perform, () => undefined, {
-    isOpen: key => open.has(key),
-    reveal
-  });
+  const view = new PullRequestView(
+    controller,
+    perform,
+    () => undefined,
+    {
+      isOpen: key => open.has(key),
+      reveal
+    },
+    options.local
+  );
   view.selected = 'pr';
   const draw = () => view.view();
   const buttons = (root: Element, name: string) =>
@@ -1234,6 +1244,20 @@ describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步
     expect(reason(value.draw(), 'pr-merge').code).toBe('branch-blockers');
   });
 
+  it('来源链过长（RV-01a239c809df74599b501219fa5b274d）：详情写明来源链超过上限时合并停用，原因码 lineage-limit，写明来源链过长（超过 100 层），与服务端拒绝时的说法相同；排在退回修改与讨论之前', () => {
+    const value = pageB({ lineageTooLong: true, blockers: [sentBack('a')], requests: [onA] });
+    expect(reason(value.draw(), 'pr-merge')).toEqual({
+      disabled: 'true',
+      code: 'lineage-limit',
+      text: '来源链过长（超过 100 层），无法合并'
+    });
+    value.store.detail!.governance = { ...value.store.detail!.governance, blockers: [], requests: [] };
+    expect(reason(value.draw(), 'pr-merge').code).toBe('lineage-limit');
+    value.store.detail!.governance = { ...value.store.detail!.governance };
+    delete value.store.detail!.governance.lineageTooLong;
+    expect(reason(value.draw(), 'pr-merge').disabled).toBeNull();
+  });
+
   it('A 上只剩必须处理的讨论：合并原因是 branch-threads，打开即到 A 的「讨论」页签；本条上的退回修改与讨论优先写成 blockers、threads', async () => {
     const value = pageB({
       threads: [{ id: 't-a', prId: 'a' }],
@@ -1304,5 +1328,53 @@ describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步
     expect(value.draw().querySelectorAll('[data-testid="pr-resolve-thread"]')).toHaveLength(0);
     value.view.tab = 'changes';
     expect(value.draw().querySelectorAll('[data-testid="pr-dismiss"]')).toHaveLength(0);
+  });
+});
+
+describe('审核中本机还有未推送的修改（ADMIN-US-262 AC#5）', () => {
+  const note = (root: Element) => root.querySelector<HTMLElement>('[data-testid="pr-unpushed-note"]');
+
+  it('分支所有者在本机打开着这条分支、本机 ↑N 大于 0 时，变更请求页写明本机还有 N 项未推送、审核的仍是已推送的版本，读屏作为状态读出；↑N 随本机修改更新', () => {
+    const local = { id: 't', unpushed: 1 };
+    const value = setup({ candidate: true, local: () => local });
+    let written = note(value.draw());
+    expect(written?.textContent).toBe('本机还有 1 项未推送，审核的仍是已推送的版本');
+    expect(written?.getAttribute('role')).toBe('status');
+    local.unpushed = 2;
+    written = note(value.draw());
+    expect(written?.textContent).toBe('本机还有 2 项未推送，审核的仍是已推送的版本');
+  });
+
+  it('没有未推送、本机打开的是别的分支或没有打开分支、不是分支所有者、变更请求不在审核中时都不写', () => {
+    const local = { id: 't', unpushed: 0 };
+    const value = setup({ candidate: true, local: () => local });
+    expect(note(value.draw())).toBeNull();
+    local.unpushed = 2;
+    local.id = 'other';
+    expect(note(value.draw())).toBeNull();
+    expect(note(setup({ candidate: true, local: () => null }).draw())).toBeNull();
+    expect(note(setup({ candidate: true }).draw())).toBeNull();
+    const notMine = setup({ candidate: true, local: () => ({ id: 't', unpushed: 2 }) });
+    (notMine.snapshot.tasks[0] as unknown as { ownerId: string }).ownerId = 'u2';
+    expect(note(notMine.draw())).toBeNull();
+    for (const status of ['draft', 'closed', 'merged'] as const)
+      expect(note(setup({ status, local: () => ({ id: 't', unpushed: 2 }) }).draw()), status).toBeNull();
+  });
+
+  it('英文界面经词条表翻译', () => {
+    useTranslation((key, values) =>
+      (collaborationEnglish[key.replace('collaboration.', '')] ?? key).replace(
+        /\{(v\d+)\}/g,
+        (_match, name: string) => values[name] ?? ''
+      )
+    );
+    try {
+      const value = setup({ candidate: true, local: () => ({ id: 't', unpushed: 3 }) });
+      expect(note(value.draw())?.textContent).toBe(
+        'This device has 3 unpushed changes; the review still covers the pushed versions'
+      );
+    } finally {
+      useTranslation(undefined);
+    }
   });
 });

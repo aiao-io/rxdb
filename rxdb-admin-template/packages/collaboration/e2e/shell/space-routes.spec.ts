@@ -83,7 +83,8 @@ test(
     await enterWorkbench(page);
     // 菜单随授权快照出现成员页：等工作台库打开、权限读到
     await expect.poll(() => sidebarKeys(page)).toEqual(menuKeys);
-    await expect(page.getByTestId('space-entity-nav-link')).toHaveCount(3);
+    // 「数据」组就是注册清单（ADMIN-US-246）：资产三个与 planning 两个
+    await expect(page.getByTestId('space-entity-nav-link')).toHaveCount(5);
     await expect(page.locator('.collaboration [role="tablist"]')).toHaveCount(0);
     // 只读成员：没有成员页的菜单项
     const viewerContext = await browser.newContext();

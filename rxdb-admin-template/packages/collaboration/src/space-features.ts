@@ -14,6 +14,8 @@
  * 之后的故事新增入口时在 {@link spaceFeatures} 里加行、在契约矩阵里加命令的探针、在绕过界面的用例里加命令；
  * 不加行时入口没有功能键可用（键是这张表的联合类型），源码扫描也会拦下直接判定权限的写法（`space-features.spec.ts`）。
  */
+import type { EntityType } from '@aiao/rxdb';
+import { validateChannelEntities } from './channel-entities.js';
 import { permissions, type Command, type Permission } from './model.js';
 import { roleIds, rolePresets, type Role, type RoleId } from './roles.js';
 
@@ -580,6 +582,28 @@ export function validateSpaceAccess(raw: unknown, targets: SpaceAccessTargets): 
     return [key, Object.freeze({ requires: Object.freeze([...(requires as Permission[])]) })];
   });
   return Object.freeze(Object.fromEntries(entries));
+}
+
+/**
+ * 工作台声明的启动期校验（ADMIN-US-242 AC#6、ADMIN-US-246 AC#2）：三端在注册清单的导出处（`entities/workbench-entities.ts`）、
+ * 任何库建库之前只调这一个入口。先查注册清单里的每个实体能不能进提交通道（取值类型、加密字段、指向未注册实体的关联，见
+ * {@link validateChannelEntities}），再查所需权限声明（{@link validateSpaceAccess}）。注册即进工作台，没有「仅本机」的出路：
+ * 实体不合格时应用不带着错误配置继续运行，也不把它降级为只在本机。
+ *
+ * @param entities - 注册清单（工作台实体的唯一声明）
+ * @param raw - `app.config.json` 里 `spaceAccess` 的值（没有这个键时为 undefined）
+ * @param targets - 工作台实体与自定义页面的菜单标识
+ * @returns 校验过的所需权限声明
+ * @throws WorkbenchEntityError 注册的实体有提交通道放不下的声明，逐条写明实体、字段与原因（`channel-entities.ts`）
+ * @throws Error 所需权限声明有误，消息以 `spaceAccess["<键>"]` 开头指出位置
+ */
+export function validateWorkbenchDeclarations(
+  entities: readonly EntityType[],
+  raw: unknown,
+  targets: SpaceAccessTargets
+): SpaceAccessDeclarations {
+  validateChannelEntities(entities);
+  return validateSpaceAccess(raw, targets);
 }
 
 /**

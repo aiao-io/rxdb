@@ -97,12 +97,12 @@ pnpm nx run rxdb-admin-template-vue:requirements-check
 资产样例（分类 → 资产 → 维护记录，命名空间 `assets`）之外的业务按下面这条路径接入，三端各改一份、内容相同。第二组业务 planning 夹具（项目 → 里程碑，命名空间 `planning`，[ADMIN-US-101](requirements/stories/domain/ADMIN-US-101-replace-sample-domain.md)）就是照这条路径接的，可以对照着看：
 
 1. **实体**：在 `apps/<端>/src/app/entities/` 新建实体文件（如 `planning-entities.ts`），用新的命名空间，声明关联、默认显示名与可搜索字段（`searchable: true`，搜索页与命令面板只检索它们）。被引用的实体用 `name`（或 `displayName`）作显示字段：关联下拉与关联字段按它显示记录，没有时显示记录 id。
-2. **注册**：并进 `entities/workbench-entities.ts` 的 `ENTITIES`。导航、实体页、搜索、命令面板与备份恢复都从它与实体元数据派生，不另建配置表。
+2. **注册**：并进 `entities/workbench-entities.ts` 的 `ENTITIES`。注册清单就是工作台实体的唯一声明：注册即进工作台，没有「仅本机」的实体；导航、实体页、工作台侧栏、工作台副本、数据模式清单、搜索、命令面板与备份恢复都从它与实体元数据派生，不另建配置表。工作台的版本本轮只承载得了文本、枚举、UUID、数字、整数、布尔与日期字段：注册的实体含 JSON、数组、键值、大整数或二进制字段、含加密字段，或单值关联指向不在注册清单里的实体时，应用启动即报配置错误并写明实体、字段与原因（`validateWorkbenchDeclarations()`，建任何库之前），这类实体本轮不能注册（[ADMIN-US-246](requirements/stories/collaboration/ADMIN-US-246-entity-space-declaration-schema-rollout.md)）。
 3. **可见**：命名空间加进 `apps/<端>/app.config.json` 的 `visibleNamespaces`，导航与实体路由才认它（`entity-registry.ts`）。
 4. **显示名**：`i18n/domain-messages.ts` 的 `domainModelZhMessages` / `domainModelEnMessages` 补实体、属性与关系（`entity.<命名空间>.<实体>.displayName`、`.property.<字段>`、`.relation.<关系>`）；`entity-labels.spec.ts` 核对每个可见实体的中英文都齐。
 5. **图标**：`shell/workbench-menu.*` 的 `ENTITY_ICONS` 按实体名补图标（React `lucide-react`、Angular `@lucide/angular` 的 `Lucide*`、Vue `@lucide/vue`），没补的用通用盒子图标。
 6. **Dashboard**：`pages/dashboard-model.ts` 的 `DASHBOARD_METRICS` 补统计卡（命名空间、实体名、标题键、路由），`i18n/page-messages.ts` 补标题，三端 Dashboard 页面各补一条计数（`useCount`）。最近活动按统计卡里的（命名空间, 实体）对读日志，查询不用另改。
-7. **工作台**（要的话）：并进 `COLLABORATION_ENTITIES`，重新生成 `schema/collaboration-schema.json` 并把 `schemaVersion` 加一（三端 `schema-manifest.spec.ts` 核对清单就是这些实体的 `describeEntityFields()` 输出），`entities/collaboration-labels.ts` 补协作界面的实体标签；已有工作台由成员管理者以 `schema` 命令登记新的修订号，登记前主干数据要能通过新清单的检查。planning 夹具目前只在本机数据里，没有走这一步（ADMIN-US-246 接入工作台）。
+7. **工作台的数据模式**（必做）：三端 `entities/workbench-entities.ts` 的 `WORKBENCH_SCHEMA_VERSION` 加一，运行 `pnpm nx run rxdb-admin-template:schema-manifest` 重新生成 `schema/collaboration-schema.json`（注册清单逐个实体的 `describeEntityFields()` 输出，三端生成的结果必须逐字相同）并在指纹表 `schema/collaboration-schema.lock.json` 追加一行；`schema-manifest-check` 门禁与三端 `schema-manifest.spec.ts` 核对清单、编号与指纹表。本轮支持的数据模式变更只有新增实体与收紧已有字段的约束：删实体或字段（含移出注册清单、换命名空间）、给已有实体加字段、改字段的取值类型，以及内容变了而编号没提高，生成命令都拒绝并写明原因，不写出清单。`entities/collaboration-labels.ts` 补协作界面的实体标签（`schema-manifest.spec.ts` 核对每个注册的实体都有）。已有的工作台要登记新的数据模式才收得下新实体的修改：部署登记（演练与登记两步）随 ADMIN-US-246 步骤三交付，在那之前沿用成员管理者的 `schema` 命令，登记前主干数据要能通过新清单的检查。planning 夹具就是这样接入工作台的（数据模式编号 2）。
 8. **验收**：浏览器用例写进 `apps/react-e2e/src/`（三端共用同一份用例），覆盖导航、增删改、关联筛选、搜索与命令面板、Dashboard、刷新重开与备份恢复（planning 的用例是 `planning-domain.spec.ts`）；资产样例的用例照常要过。
 
 ## 产品需求边界

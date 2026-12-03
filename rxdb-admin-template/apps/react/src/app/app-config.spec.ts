@@ -1,5 +1,6 @@
+import { Entity, EntityBase, PropertyType, RelationKind, RxDB } from '@aiao/rxdb';
 import { createBootstrapScript, createMemoryStorage } from '@aiao/rxdb-admin';
-import { validateSpaceAccess } from '@rxdb-admin-template/collaboration/auth';
+import { validateSpaceAccess, validateWorkbenchDeclarations } from '@rxdb-admin-template/collaboration/auth';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -7,7 +8,7 @@ import { createServer } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import { appHtmlPlugin } from '../../app-html-plugin';
 import { appConfig, type AppConfig } from './app-config';
-import { SPACE_ACCESS, WORKBENCH_ACCESS_TARGETS } from './entities/workbench-entities';
+import { ENTITIES, SPACE_ACCESS, WORKBENCH_ACCESS_TARGETS } from './entities/workbench-entities';
 import { createWorkbenchDatabase } from './rxdb/setup_rxdb';
 import { createWorkbenchShell } from './shell/workbench-shell';
 
@@ -93,15 +94,108 @@ describe('所需权限的声明（ADMIN-US-242 AC#6，三端同一组正负例�
     });
   });
 
-  it('指向不存在的实体（含只在本机数据里的实体）、权限名不在六项之内、形状不对时启动即报错并指出是哪一项', () => {
-    expect(() =>
-      validateSpaceAccess({ 'planning/Project': { requires: ['merge'] } }, WORKBENCH_ACCESS_TARGETS)
-    ).toThrow('spaceAccess["planning/Project"]: no workbench entity or registered page with this key');
+  it('指向不存在的实体、权限名不在六项之内、形状不对时启动即报错并指出是哪一项', () => {
+    // planning 夹具注册即进工作台（ADMIN-US-246），可以声明；指向注册清单之外的实体照旧报错
+    expect(validateSpaceAccess({ 'planning/Project': { requires: ['merge'] } }, WORKBENCH_ACCESS_TARGETS)).toEqual({
+      'planning/Project': { requires: ['merge'] }
+    });
+    expect(() => validateSpaceAccess({ 'planning/Nope': { requires: ['merge'] } }, WORKBENCH_ACCESS_TARGETS)).toThrow(
+      'spaceAccess["planning/Nope"]: no workbench entity or registered page with this key'
+    );
     expect(() =>
       validateSpaceAccess({ 'assets/AssetCategory': { requires: ['publish'] } }, WORKBENCH_ACCESS_TARGETS)
     ).toThrow('spaceAccess["assets/AssetCategory"].requires: "publish" is not a permission');
     expect(() => validateSpaceAccess({ 'assets/AssetCategory': ['merge'] }, WORKBENCH_ACCESS_TARGETS)).toThrow(
       'spaceAccess["assets/AssetCategory"]: must be an object'
     );
+  });
+});
+
+/** 启动期校验的夹具实体（命名空间 `fixture`）：AC#2 的前三种错误配置各一个。 */
+@Entity({
+  name: 'FixtureSettings',
+  namespace: 'fixture',
+  tableName: 'fixture_settings',
+  properties: [
+    { name: 'name', type: PropertyType.string, required: true },
+    { name: 'payload', type: PropertyType.json, nullable: true }
+  ]
+})
+class FixtureSettings extends EntityBase {}
+
+@Entity({
+  name: 'FixtureVault',
+  namespace: 'fixture',
+  tableName: 'fixture_vault',
+  properties: [
+    { name: 'name', type: PropertyType.string, required: true },
+    { name: 'secret', type: PropertyType.string, encrypted: true, nullable: true }
+  ]
+})
+class FixtureVault extends EntityBase {}
+
+@Entity({
+  name: 'FixtureTask',
+  namespace: 'fixture',
+  tableName: 'fixture_task',
+  properties: [{ name: 'name', type: PropertyType.string, required: true }],
+  relations: [{ name: 'owner', kind: RelationKind.MANY_TO_ONE, mappedEntity: 'FixtureOwner' }]
+})
+class FixtureTask extends EntityBase {}
+
+describe('注册实体进工作台的启动期校验（ADMIN-US-246 AC#2，三端同名用例）', () => {
+  it('默认的注册清单（资产与 planning）都能进工作台：校验通过，工作台的实体清单就是注册清单', () => {
+    expect(validateWorkbenchDeclarations(ENTITIES, undefined, WORKBENCH_ACCESS_TARGETS)).toEqual({});
+    expect(WORKBENCH_ACCESS_TARGETS.entities).toEqual(
+      expect.arrayContaining(['assets/AssetCategory', 'assets/Asset', 'assets/AssetEvent', 'planning/Project'])
+    );
+    expect(WORKBENCH_ACCESS_TARGETS.entities).toHaveLength(ENTITIES.length);
+  });
+
+  it('注册的实体含 JSON 字段：报配置错误，写明实体、字段，以及含这类字段的实体本轮不能进工作台', () => {
+    expect(() =>
+      validateWorkbenchDeclarations([...ENTITIES, FixtureSettings], undefined, WORKBENCH_ACCESS_TARGETS)
+    ).toThrow(
+      'workbench entity "fixture/FixtureSettings" field "payload": value type "json" cannot travel the commit channel; ' +
+        'entities with JSON, array, key-value, bigint or binary fields cannot join the workbench in this release ' +
+        '(there is no local-only fallback)'
+    );
+  });
+
+  it('注册的实体含加密字段：报配置错误，写明实体与字段', () => {
+    expect(() =>
+      validateWorkbenchDeclarations([...ENTITIES, FixtureVault], undefined, WORKBENCH_ACCESS_TARGETS)
+    ).toThrow(
+      'workbench entity "fixture/FixtureVault" field "secret": encrypted fields cannot travel the commit channel'
+    );
+  });
+
+  it('单值关联指向不在注册清单里的实体：报配置错误，写明实体、关联与指向的实体', () => {
+    expect(() =>
+      validateWorkbenchDeclarations([...ENTITIES, FixtureTask], undefined, WORKBENCH_ACCESS_TARGETS)
+    ).toThrow(
+      'workbench entity "fixture/FixtureTask" relation "owner": points to "fixture/FixtureOwner", ' +
+        'which is not in the registration list'
+    );
+  });
+
+  it('注册清单有误时本机库与工作台副本的模块一导入就失败：错误在创建任何数据库实例之前抛出，应用不带着错误配置运行', async () => {
+    const init = vi.spyOn(RxDB.prototype, 'init');
+    const connect = vi.spyOn(RxDB.prototype, 'connect');
+    vi.resetModules();
+    vi.doMock('./entities/planning-entities', () => ({ PLANNING_ENTITIES: [FixtureSettings] }));
+    try {
+      const expected = { name: 'WorkbenchEntityError', message: expect.stringContaining('"fixture/FixtureSettings"') };
+      await expect(import('./rxdb/team-database')).rejects.toMatchObject(expected);
+      await expect(import('./rxdb/setup_rxdb')).rejects.toMatchObject(expected);
+      await expect(import('./entities/workbench-entities')).rejects.toMatchObject(expected);
+      expect(init).not.toHaveBeenCalled();
+      expect(connect).not.toHaveBeenCalled();
+    } finally {
+      vi.doUnmock('./entities/planning-entities');
+      vi.resetModules();
+      init.mockRestore();
+      connect.mockRestore();
+    }
   });
 });

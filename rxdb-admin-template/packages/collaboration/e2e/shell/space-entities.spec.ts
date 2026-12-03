@@ -90,9 +90,10 @@ test(
     const fixture = await roleFixture(page.request);
     await login(page, fixture.accounts.viewer);
     await enterWorkbench(page);
+    // 注册清单就是工作台实体（ADMIN-US-246）：资产三个与 planning 两个
     const links = page.getByTestId('space-entity-nav-link');
-    await expect(links).toHaveCount(3);
-    for (let index = 0; index < 3; index++) {
+    await expect(links).toHaveCount(5);
+    for (let index = 0; index < 5; index++) {
       await links.nth(index).click();
       await expect(page).toHaveURL(/\/entities\/[^/]+\/[^/]+$/);
       await expect(editor(page).locator('canvas').first()).toBeVisible();
@@ -107,8 +108,8 @@ test(
     expect(page.url()).toBe(here);
     await expect(badge(page)).toHaveCount(0);
     await page.context().setOffline(false);
-    // 工作台里没有的实体（planning 夹具只在本机数据里）：失败态，不落到本机数据的同名实体
-    await page.goto('/entities/planning/Project');
+    // 工作台里没有的实体（注册清单之外）：失败态
+    await page.goto('/entities/planning/Nope');
     await expect(page.getByTestId('entity-load-failed')).toBeVisible();
   }
 );

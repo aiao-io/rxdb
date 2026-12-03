@@ -35,7 +35,7 @@ import {
 import type { Component as AdminIcon } from 'vue';
 import { entityDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries, type WorkbenchEntityEntry } from '../entities/entity-registry';
-import { COLLABORATION_ENTITIES, SPACE_ACCESS } from '../entities/workbench-entities';
+import { ENTITIES, SPACE_ACCESS } from '../entities/workbench-entities';
 import { domainZhMessages } from '../i18n/domain-messages';
 import { SPACE_PAGES } from '../space-pages';
 
@@ -201,7 +201,7 @@ export function buildSpaceMenu(grants: SpaceGrants, translate?: I18n['t']): Menu
       id: 'space-data',
       label: domain('nav.data'),
       expanded: true,
-      children: visibleEntityEntries(COLLABORATION_ENTITIES).map(entry => ({
+      children: visibleEntityEntries(ENTITIES).map(entry => ({
         id: `${SPACE_ENTITY_MENU_PREFIX}${entry.namespace}/${entry.name}`,
         label: entityDisplayName(entry, translate),
         icon: ENTITY_ICONS[entry.name] ?? Boxes,

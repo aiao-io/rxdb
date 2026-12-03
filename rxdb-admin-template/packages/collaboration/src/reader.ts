@@ -1,5 +1,5 @@
 import { parseCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
-import { lineageBlockers, stageProgress } from './approval.js';
+import { lineageBlockers, lineageLimit, stageProgress } from './approval.js';
 import {
   candidateContent,
   candidateSummary,
@@ -201,6 +201,11 @@ const invitationColumns = [
 ];
 /** 按标识读取时每次带多少个标识：PostgREST 的筛选写在 URL 里，过长会被网关拒绝。 */
 const idsPerRequest = 50;
+/** 把标识按 {@link idsPerRequest} 个一批分好；没有标识时没有批次。 */
+const batchesOf = (ids: readonly string[]): string[][] =>
+  Array.from({ length: Math.ceil(ids.length / idsPerRequest) }, (_, index) =>
+    ids.slice(index * idsPerRequest, (index + 1) * idsPerRequest)
+  );
 /**
  * 审计事件的只读投影：热表 `admin_audit` 与归档表合在一起（迁移 `202611180003_audit_archive.sql`，ADMIN-US-217 AC#6），
  * 按策略归档之后照常读得到归档的事件。游标（事件 ID → 写入顺序）按它查，每张表一次主键查找。
@@ -451,7 +456,8 @@ export class CollaborationReader {
   /**
    * 一个 PR 的详情：候选（不含变更）、审核记录与讨论（含评论），各自按写入顺序全部读取；当前候选的阶段进度按 `approval.ts` 的规则，用团队页的
    * 成员与策略推导。拦着合并的阻塞意见与必须处理讨论按分支推导（ADMIN-US-262 AC#13、AC#14）：同时读这条分支与它名下的 PR；它是另存出来的时
-   * 沿来源链逐条读来源分支与它们名下的 PR；其余要判定的几条另读它们的审核记录与未解决的必须处理讨论（{@link branchGovernance}）。
+   * 沿来源链逐条读来源分支与它们名下的 PR，最多读到深度上限，超过时不再往前读、`governance.lineageTooLong` 写明来源链过长
+   * （RV-01a239c809df74599b501219fa5b274d）；其余要判定的几条另读它们的审核记录与未解决的必须处理讨论（{@link branchGovernance}）。
    */
   async prDetail(
     workspace: WorkspaceEntry,
@@ -467,8 +473,8 @@ export class CollaborationReader {
       this.all<BranchPrRow>('admin_prs', { ...this.scope(workspace), task_id: { eq: pr.taskId } }, branchPrColumns),
       this.branchRow(workspace, pr.taskId)
     ]);
-    const lineage = await this.lineage(workspace, own);
-    const others = [...branch, ...(await this.originPrs(workspace, lineage))].filter(row => row.id !== pr.id);
+    const { chain, tooLong } = await this.lineage(workspace, own);
+    const others = [...branch, ...(await this.originPrs(workspace, chain))].filter(row => row.id !== pr.id);
     const elsewhere = await this.elsewhere(workspace, pr.taskId, others);
     const summaries: Record<string, CandidateSummary> = {};
     for (const row of candidates) summaries[row.id] = candidateSummary(candidateOf({ ...row, changes: [] }));
@@ -486,11 +492,12 @@ export class CollaborationReader {
         ...branchGovernance(
           members,
           pr,
-          lineage,
+          chain,
           others,
           [...reviews, ...elsewhere.reviews],
           [...threads, ...elsewhere.threads]
         ),
+        ...(tooLong ? { lineageTooLong: true as const } : {}),
         stages: current ? stageProgress(team.policy, members, list, pr, current) : []
       }
     };
@@ -661,43 +668,58 @@ export class CollaborationReader {
     return row;
   }
   /**
-   * 分支的来源链（ADMIN-US-262 AC#14）：从这条分支起，沿 `origin_task_id` 逐条读它另存所依据的分支，从近到远，每条只走一次。不是另存出来的
-   * 分支不多读。
+   * 分支的来源链（ADMIN-US-262 AC#14）：从这条分支起，沿 `origin_task_id` 逐条读它另存所依据的分支，从近到远，每条只走一次。最多读
+   * `lineageLimit` 条来源分支（RV-01a239c809df74599b501219fa5b274d，同合并的加载）：读到的最后一条仍有来源时不再往前读，`tooLong` 写明来源链
+   * 过长。不是另存出来的分支不多读。
    */
-  private async lineage(workspace: WorkspaceEntry, own: LineageRow): Promise<LineageRow[]> {
+  private async lineage(
+    workspace: WorkspaceEntry,
+    own: LineageRow
+  ): Promise<{ chain: LineageRow[]; tooLong: boolean }> {
     const chain = [own];
     const seen = new Set([own.id]);
-    for (let origin = own.origin_task_id; origin !== null && !seen.has(origin);) {
+    let origin = own.origin_task_id;
+    while (origin !== null && !seen.has(origin) && chain.length <= lineageLimit) {
       const row = await this.branchRow(workspace, origin);
       chain.push(row);
       seen.add(row.id);
       origin = row.origin_task_id;
     }
-    return chain;
+    return { chain, tooLong: origin !== null && !seen.has(origin) };
   }
-  /** 来源链上各条分支（不含这条分支本身）名下的 PR（ADMIN-US-262 AC#14）；不是另存出来的分支不读。 */
+  /**
+   * 来源链上各条分支（不含这条分支本身）名下的 PR（ADMIN-US-262 AC#14），按写入顺序；标识按 {@link idsPerRequest} 个一批并行读。不是另存出来的
+   * 分支不读。
+   */
   private async originPrs(workspace: WorkspaceEntry, lineage: readonly LineageRow[]): Promise<BranchPrRow[]> {
-    const origins = lineage.slice(1).map(task => task.id);
-    if (!origins.length) return [];
-    return this.all<BranchPrRow>('admin_prs', { ...this.scope(workspace), task_id: { in: origins } }, branchPrColumns);
+    const scope = this.scope(workspace);
+    const found = await Promise.all(
+      batchesOf(lineage.slice(1).map(task => task.id)).map(ids =>
+        this.all<BranchPrRow>('admin_prs', { ...scope, task_id: { in: ids } }, branchPrColumns)
+      )
+    );
+    return found.flat().sort(bySeq);
   }
   /**
    * 其余要判定的 PR 的审核记录与未解决的必须处理讨论（ADMIN-US-262 AC#13、AC#14）：这条分支上其余未合并的几条，以及来源链上未合并分支名下的
-   * 各条；没有这样的 PR 时不读。已合并的 PR 不参与，来源链上已合并的分支整条不参与（终态）。
+   * 各条，标识按 {@link idsPerRequest} 个一批并行读；没有这样的 PR 时不读。已合并的 PR 不参与，来源链上已合并的分支整条不参与（终态）。
    */
   private async elsewhere(workspace: WorkspaceEntry, ownTaskId: string, others: readonly BranchPrRow[]) {
     const merged = new Set(
       others.filter(row => row.status === 'merged' && row.task_id !== ownTaskId).map(row => row.task_id)
     );
     const ids = others.filter(row => row.status !== 'merged' && !merged.has(row.task_id)).map(row => row.id);
-    if (!ids.length) return { reviews: [], threads: [] };
-    const scope = { ...this.scope(workspace), pr_id: { in: ids } };
-    const blocking = { ...scope, required: { eq: true }, resolved: { eq: false } };
-    const [reviews, threads] = await Promise.all([
-      this.all<ReviewRow & Sequenced>('admin_reviews', scope, [...reviewColumns, 'seq']),
-      this.all<ThreadRow & Sequenced>('admin_threads', blocking, threadColumns)
-    ]);
-    return { reviews, threads };
+    const found = await Promise.all(
+      batchesOf(ids).map(batch => {
+        const scope = { ...this.scope(workspace), pr_id: { in: batch } };
+        const blocking = { ...scope, required: { eq: true }, resolved: { eq: false } };
+        return Promise.all([
+          this.all<ReviewRow & Sequenced>('admin_reviews', scope, [...reviewColumns, 'seq']),
+          this.all<ThreadRow & Sequenced>('admin_threads', blocking, threadColumns)
+        ]);
+      })
+    );
+    return { reviews: found.flatMap(([reviews]) => reviews), threads: found.flatMap(([, threads]) => threads) };
   }
   private scope(workspace: WorkspaceEntry): Record<string, Filter> {
     return { team_id: { eq: workspace.teamId }, app_id: { eq: workspace.appId } };

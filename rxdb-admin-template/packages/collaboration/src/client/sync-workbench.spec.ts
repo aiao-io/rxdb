@@ -443,18 +443,20 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(controllers[0].database!.sessionResets).toBe(1);
   });
 
-  it('分支有审核中的变更请求：结果写明变更请求与合并预览已随这次推送更新；无需审核时下一步是请求合并（ADMIN-US-262）', async () => {
-    const { workbench, controllers } = setup();
+  it('分支有审核中的变更请求：确认条写明推送会更新它（AC#5），结果写明变更请求与合并预览已随这次推送更新；无需审核时下一步是请求合并（ADMIN-US-262）', async () => {
+    const { workbench, controllers, confirmPush } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a']);
     controllers[0].snapshot = { tasks: [], prs: [{ taskId: 'task-1', status: 'review' }] };
     await workbench.state.push();
+    expect(confirmPush.mock.calls[0][0]).toMatchObject({ reviewing: true });
     expect(workbench.state.lastResult?.message).toBe(
       '已推送 1 项到分支「调价」，主干未变。审核中的变更请求与合并预览已随这次推送更新'
     );
     await enterWithEdits(controllers[0], ['b']);
     controllers[0].snapshot = { tasks: [], prs: [], policy: { version: 2, stages: stagesFor('none') } };
     await workbench.state.push();
+    expect(confirmPush.mock.calls[1][0]).toMatchObject({ reviewing: false });
     expect(workbench.state.lastResult?.message).toBe('已推送 1 项到分支「调价」，主干未变。下一步：请求合并');
   });
 

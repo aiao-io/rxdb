@@ -66,12 +66,20 @@ export interface WorkspaceLoader {
   taskPrIds(taskId: string): Promise<string[]>;
   /** 读取（不加锁）这些 PR。 */
   prs(ids: readonly string[]): Promise<void>;
-  /** 读取（不加锁）某个任务名下的全部 PR。 */
-  taskPrs(taskId: string): Promise<void>;
+  /** 读取（不加锁）这些任务名下的全部 PR，一次读完（来源链上各条分支的按标识一起读，RV-01a239c809df74599b501219fa5b274d）。 */
+  taskPrs(taskIds: readonly string[]): Promise<void>;
   /** 按 `lock` 锁定共享引用并重新读取共享头。 */
   sharedRef(lock: RefLock): Promise<void>;
   /** 读取任务元数据与任务头，按 `lock` 锁定任务引用；任务不存在时不出现在状态里。 */
   task(id: string, lock: RefLock): Promise<void>;
+  /**
+   * 一次往返、不加锁地读出分支的来源链（ADMIN-US-262 AC#14，RV-01a239c809df74599b501219fa5b274d）：这条分支与沿 `originTaskId` 的来源分支
+   * （任务元数据与任务头），从近到远，每条只走一次，最多读 `approval.ts` 的 `lineageLimit` 条来源分支——再往前的不读，读到的最后一条仍有来源
+   * 即说明超过了上限。来源只在另存时写一次、此后不变，分支也没有删除，所以可以在取任何行锁之前读。分支不存在时什么都不读。
+   *
+   * @returns 读到的分支标识，从这条分支本身起
+   */
+  taskLineage(taskId: string): Promise<string[]>;
   /** 读取（不加锁）讨论线程，含全部评论。 */
   threads(ids: readonly string[]): Promise<void>;
   /** 读取（不加锁）某个 PR 的全部讨论线程，含全部评论。 */

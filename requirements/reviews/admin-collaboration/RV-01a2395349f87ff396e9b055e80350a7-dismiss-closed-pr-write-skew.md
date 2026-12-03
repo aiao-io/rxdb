@@ -2,7 +2,7 @@
 id: RV-01a2395349f87ff396e9b055e80350a7
 title: '在已关闭的变更请求上撤销阻塞意见只锁那一条：与同一审核者在同一分支另一条上新的退回修改并发时，新的退回修改被一并解除'
 project: 'admin-collaboration'
-status: Fixed
+status: Resolved
 severity: 'P3'
 anchors:
   [
@@ -85,3 +85,22 @@ PostgreSQL 上的交错只由上面的锁集合推出，没有在真栈上复现
 - 结论：`rxdb-admin-template/packages/collaboration/src/server/scope.ts` 的 `dismiss` 加载改为与上传、送审同一写法：锁定分支名下的全部变更请求 → 任务引用加共享锁 → 核对期间没有新建变更请求（变了就 `RetryCommand`），再读分支的审核记录。在已关闭的 A 上撤销与在 B 上退回修改因此锁到同一行（B），彼此串行，后到的一方按先提交的结果裁决；撤销的语义（只撤销记在本条上、按分支仍生效的退回修改）不变。
 - 验证：回归 `src/server/branch-blockers.spec.ts` 的「撤销与同一分支上任一条的审核锁到同一行、彼此串行（RV-01a2395349f87ff396e9b055e80350a7）……」与真实 PostgreSQL 上 `src/server/submit.integration.spec.ts` 的「撤销阻塞意见与同一分支另一条上的退回修改按分支串行（……RV-01a2395349f87ff396e9b055e80350a7）……」。主会话把 `dismiss` 加载临时换回修复前的写法（只锁这一条）复跑，两条都红；换回修复后都绿。`pnpm nx run-many -t test lint build-server -p admin-collaboration` 通过（124 个文件、1730 条）。没跑全栈 e2e。
 - 剩余事项：verify。
+
+### EV-01a239c8098a72cc8a2ea6fd15596f90：复核
+
+- 时间：2026-12-03T10:42:20+08:00
+- 操作：verify
+- 执行者：ai；anthropic/claude-opus-5-5；会话 unknown（本记录的评审者，没有参与修复）
+- 输入快照：工作区树 `d452e3878c5e8e6a6aad782ae42322d65086bdee`（基于 HEAD `57d11b00ac682b541b258d50eaebda2d7e8a618e`，含少量未提交改动），`scope.ts` blob `b0f62a6bcc2152e8b2e6efc635a960a60d3c3e2f`
+- 输出快照：同输入（只写评审记录，不改代码与测试）
+- 状态：Fixed → Resolved
+- 结论：修复有效。
+  - `rxdb-admin-template/packages/collaboration/src/server/scope.ts:198-205` 的撤销加载改为：锁分支名下全部变更请求（`lockTaskPrs()`）→ 任务引用加共享锁 → 核对期间没有新建（变了即 `RetryCommand`）→ 读审核记录。读取发生在取得全部行锁之后。
+  - 在 B 上退回修改要锁 B（`scope.ts` 的 `review`），与撤销有了共同的行锁，原触发时序（撤销按旧审核记录裁决、写入却排在 B 的退回之后）不再可能。
+  - 死锁核对：其余多行加锁一律经 `lockTaskPrs()` 按标识升序，撤销与它们一样先取变更请求行、再取引用行；只锁一行的合并、审核、重新打开与它不会成环。
+- 验证：
+  - 真实 PostgreSQL：在 `rxdb-admin-template/packages/collaboration` 下跑 `../../../node_modules/.bin/vitest run --config vitest.integration.config.mts src/server/submit.integration.spec.ts --coverage.enabled=false`（Node 26.12.0，一次性 PostgreSQL 容器），7 passed，含「撤销阻塞意见与同一分支另一条上的退回修改按分支串行……」。
+  - 这条用例用暂停触发器卡住先到的一方，两种先后都断言后到的一方是 `pending`、要等先到的提交，最终乙在 B 上的退回仍拦着 B，或撤销以 `state` 被拒。旧加载只锁 A 时后到的一方不会等待，所以这条用例能区分修复前后，与修复事件写的「换回旧写法即红」一致。
+  - 单测回归 `src/server/branch-blockers.spec.ts` 的「撤销与同一分支上任一条的审核锁到同一行……」核对了内存加载器记下的加锁集合，撤销锁的 `['cr-a', 'cr-b']` 覆盖了退回修改锁的 `['cr-b']`；连同其余用例一起跑，通过。
+  - 发现时的探针 `tmp/review-262/repro/dismiss-race.repro.spec.ts` 是手工拼两笔写入，不经加锁，复跑照旧「通过」，不能证明修复与否，没作为依据。
+- 剩余事项：无。状态只对本快照成立，不代表已经合入 main。

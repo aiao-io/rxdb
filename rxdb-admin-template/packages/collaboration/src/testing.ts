@@ -33,3 +33,12 @@ export {
   spaceMenuFixtures,
   type SpaceMenuLike
 } from './client/space-menu-contract.testing.js';
+/** 数据模式清单的生成与门禁（ADMIN-US-246）：三端的一致性用例（`schema-manifest.spec.ts`）按注册清单生成清单并对照指纹表。 */
+export { channelManifest } from './channel-entities.js';
+export {
+  checkSchemaManifest,
+  parseSchemaLock,
+  schemaFingerprint,
+  type SchemaLock,
+  type SchemaLockEntry
+} from './schema-lock.js';

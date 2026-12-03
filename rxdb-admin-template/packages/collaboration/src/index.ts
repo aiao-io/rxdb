@@ -21,6 +21,7 @@ export {
   teamDatabaseName,
   teamDatabaseOptions,
   type TeamDatabaseFactory,
+  type TeamDatabaseOpenOptions,
   type TeamScope
 } from './client/team-database.js';
 export * from './model.js';

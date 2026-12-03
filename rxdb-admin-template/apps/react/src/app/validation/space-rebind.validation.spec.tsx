@@ -38,7 +38,7 @@ import { useEffect, useState } from 'react';
 import { createMemoryRouter, Outlet, RouterProvider, useParams } from 'react-router-dom';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { COLLABORATION_ENTITIES, ENTITIES } from '../entities/workbench-entities';
+import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import { ANONYMOUS_LOCAL_USER_ID } from '../rxdb/setup_rxdb';
 import { getListTablesIn } from './fake-vtable';
@@ -167,7 +167,7 @@ async function seed(database: RxDB, label: string): Promise<void> {
 describe('ADMIN-US-226 V1（React）：实体列表在路由子树里换绑到空间库', () => {
   beforeAll(async () => {
     directory = await mkdtemp(join(tmpdir(), 'admin-v1-react-'));
-    teamFactory = pgliteTeamFactory(COLLABORATION_ENTITIES, directory);
+    teamFactory = pgliteTeamFactory(ENTITIES, directory);
     local = workbenchDatabase();
     await local.connect('pglite');
     await seed(local, 'local');
