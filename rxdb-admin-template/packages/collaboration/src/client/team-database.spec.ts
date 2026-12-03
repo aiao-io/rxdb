@@ -381,7 +381,9 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(database.permits('edit')).toBe(true);
     expect(database.permits('manage')).toBe(false);
   });
-  it('AC#1 有 edit：门面写入与按变更写入都照常进入任务工作树', async () => {
+  // 两条 AC 的标题是 requirements/ac-continuity.md 里的证据入口，改名须同时改那几行。
+  // 标题里的「按记录写入」指 insertRecords()：把一批记录记成新增，经 writeChanges() 写（D-28 之后团队库唯一的写入口）。
+  it('AC#1 有 edit：门面写入与按记录写入都照常进入任务工作树', async () => {
     const database = await open();
     opened.push(database);
     const type = cloneOf(database, 'AssetCategory');
@@ -392,7 +394,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
 
     expect(await database.tree.status()).toMatchObject({ entryCount: 2 });
   });
-  it('AC#5 没有 edit 的成员绕过界面写：门面写入与按变更写入都在本地抛 PermissionDeniedError，不进工作树', async () => {
+  it('AC#5 没有 edit 的成员绕过界面写：门面写入与按记录写入都在本地抛 PermissionDeniedError，不进工作树', async () => {
     const grants = grantsSession(scope, ['read', 'comment', 'review']);
     const database = await open(undefined, scope, grants);
     opened.push(database);
@@ -403,14 +405,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(await deniedReasons(database.rxdb.entityManager.getRepository(type).create(entity))).toEqual([
       'missing-permission'
     ]);
-    expect(
-      await deniedReasons(
-        database.writeChanges(
-          [{ operation: 'insert', entity: 'AssetCategory', id: crypto.randomUUID(), fields: { name: '导入的' } }],
-          ['AssetCategory']
-        )
-      )
-    ).toEqual(['missing-permission']);
+    expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['missing-permission']);
     expect(await database.tree.status()).toMatchObject({ entryCount: 0 });
     // 只问过一次授权：被拒的写不发请求，服务端规则不变
     expect(grants.requests).toEqual(['rpc:rxdb_caller_grants']);

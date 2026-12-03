@@ -487,9 +487,12 @@ export async function legacyTaskBranch(
  * @returns 写完时兑现；拒绝时原样抛出（实体不在写入顺序里、只读实例、没有权限）
  */
 export function insertRecords(database: TeamDatabase, records: Records, order: readonly string[]): Promise<void> {
-  const inserts = Object.entries(records).map(
-    ([id, row]): RecordChange => ({ operation: 'insert', entity: row.entity, id, fields: row.fields })
-  );
+  const inserts = Object.entries(records).map(([id, row]): RecordChange => ({
+    operation: 'insert',
+    entity: row.entity,
+    id,
+    fields: row.fields
+  }));
   return database.writeChanges(inserts, order);
 }
 
