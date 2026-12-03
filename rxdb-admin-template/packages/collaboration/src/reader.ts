@@ -1,5 +1,5 @@
 import { parseCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
-import { branchBlockers, stageProgress } from './approval.js';
+import { lineageBlockers, stageProgress } from './approval.js';
 import {
   candidateContent,
   candidateSummary,
@@ -225,42 +225,56 @@ interface AuditSlice {
   threadId: string | null;
 }
 type Sequenced = { seq: string | number };
-/** 同一条分支上的一个 PR（拦截项按分支推导时读的列，ADMIN-US-262 AC#13）。 */
-type BranchPrRow = Pick<PullRequest, 'id' | 'title' | 'status'> & Sequenced;
-const branchPrColumns = ['id', 'title', 'status', 'seq'];
+/** 拦截项推导时读的 PR 列（ADMIN-US-262 AC#13、AC#14）：同一条分支与来源链上各条分支上的 PR。 */
+type BranchPrRow = Pick<PullRequest, 'id' | 'title' | 'status'> & { task_id: string } & Sequenced;
+const branchPrColumns = ['id', 'title', 'status', 'task_id', 'seq'];
+/** 来源链上的一条分支（读的列，ADMIN-US-262 AC#14）：标识、名称与它另存所依据的分支。 */
+type LineageRow = { id: string; name: string; origin_task_id: string | null };
+const lineageColumns = ['id', 'name', 'origin_task_id'];
+const bySeq = (a: Sequenced, b: Sequenced) => Number(a.seq) - Number(b.seq);
 /**
- * 按分支推导的拦截项（ADMIN-US-262 AC#13，契约 C12）：这一条与同一条分支上其余各条的审核记录按写入顺序（seq）合在一起、讨论按创建顺序，
- * 按 `approval.ts` 的 `branchBlockers()` 判定——撤回或关闭的那几条上仍生效的同样拦着；另列出拦截项所在的其他 PR（标识、标题与状态）。
+ * 按分支推导的拦截项（ADMIN-US-262 AC#13、AC#14，契约 C12）：这一条与这条分支、来源链上其余各条的审核记录按写入顺序（seq）合在一起、讨论按
+ * 创建顺序，按 `approval.ts` 的 `lineageBlockers()` 判定——撤回或关闭的那几条上、另存所依据的分支上仍生效的同样拦着；另列出拦截项所在的其他
+ * PR（标识、标题、状态与所在的分支），按创建顺序。
  *
  * @param members - 成员，以成员标识为键
  * @param pr - 这一条
- * @param others - 同一条分支上的其余 PR，按创建顺序
- * @param reviews - 这一条与其余未合并各条的审核记录
- * @param threads - 这一条的讨论与其余未合并各条上未解决的必须处理讨论
+ * @param lineage - 这条分支与它的来源链，从近到远
+ * @param others - 这些分支上的其余 PR
+ * @param reviews - 这一条与其余要判定的各条的审核记录
+ * @param threads - 这一条的讨论与其余要判定的各条上未解决的必须处理讨论
  * @returns 治理状态里按分支推导的部分
  */
 function branchGovernance(
   members: Readonly<Record<string, Member>>,
   pr: PullRequest,
+  lineage: readonly LineageRow[],
   others: readonly BranchPrRow[],
   reviews: readonly (ReviewRow & Sequenced)[],
   threads: readonly (ThreadRow & Sequenced)[]
 ): Omit<Governance, 'stages'> {
-  const bySeq = (a: Sequenced, b: Sequenced) => Number(a.seq) - Number(b.seq);
-  const found = branchBlockers(
+  const branches = lineage.map(task => {
+    const rows = others.filter(row => row.task_id === task.id);
+    return task.id === pr.taskId ? [pr, ...rows] : rows;
+  });
+  const found = lineageBlockers(
     members,
-    [pr, ...others],
+    branches,
     [...reviews].sort(bySeq).map(reviewOf),
     [...threads]
       .sort(bySeq)
       .map(row => ({ id: row.id, prId: row.pr_id, required: row.required, resolved: row.resolved }))
   );
   const where = new Set([...found.reviews, ...found.threads].map(item => item.prId));
+  const requests = lineage
+    .flatMap(task => others.filter(row => row.task_id === task.id && where.has(row.id)).map(row => ({ row, task })))
+    .sort((a, b) => bySeq(a.row, b.row))
+    .map(({ row, task }) => ({ id: row.id, title: row.title, status: row.status, taskId: task.id, branch: task.name }));
   return {
     prId: pr.id,
     blockers: found.reviews,
     threads: found.threads.map(({ id, prId }) => ({ id, prId })),
-    requests: others.filter(row => where.has(row.id)).map(({ id, title, status }) => ({ id, title, status }))
+    requests
   };
 }
 
@@ -436,8 +450,8 @@ export class CollaborationReader {
   }
   /**
    * 一个 PR 的详情：候选（不含变更）、审核记录与讨论（含评论），各自按写入顺序全部读取；当前候选的阶段进度按 `approval.ts` 的规则，用团队页的
-   * 成员与策略推导。拦着合并的阻塞意见与必须处理讨论按分支推导（ADMIN-US-262 AC#13）：同时读同一条分支上的 PR，其余未合并的几条另读它们的
-   * 审核记录与未解决的必须处理讨论（{@link branchGovernance}）。
+   * 成员与策略推导。拦着合并的阻塞意见与必须处理讨论按分支推导（ADMIN-US-262 AC#13、AC#14）：同时读这条分支与它名下的 PR；它是另存出来的时
+   * 沿来源链逐条读来源分支与它们名下的 PR；其余要判定的几条另读它们的审核记录与未解决的必须处理讨论（{@link branchGovernance}）。
    */
   async prDetail(
     workspace: WorkspaceEntry,
@@ -445,15 +459,17 @@ export class CollaborationReader {
     team: { members: readonly Member[]; policy: Policy }
   ): Promise<PullRequestDetail> {
     const scope = { ...this.scope(workspace), pr_id: { eq: pr.id } };
-    const [candidates, reviews, threads, comments, branch] = await Promise.all([
+    const [candidates, reviews, threads, comments, branch, own] = await Promise.all([
       this.all<CandidateRow & Sequenced>('admin_candidates', scope, [...candidateSummaryColumns, 'seq']),
       this.all<ReviewRow & Sequenced>('admin_reviews', scope, [...reviewColumns, 'seq']),
       this.all<ThreadRow & Sequenced>('admin_threads', scope, threadColumns),
       this.all<CommentRow & Sequenced>('admin_comments', scope, commentColumns),
-      this.all<BranchPrRow>('admin_prs', { ...this.scope(workspace), task_id: { eq: pr.taskId } }, branchPrColumns)
+      this.all<BranchPrRow>('admin_prs', { ...this.scope(workspace), task_id: { eq: pr.taskId } }, branchPrColumns),
+      this.branchRow(workspace, pr.taskId)
     ]);
-    const others = branch.filter(row => row.id !== pr.id);
-    const elsewhere = await this.elsewhere(workspace, others);
+    const lineage = await this.lineage(workspace, own);
+    const others = [...branch, ...(await this.originPrs(workspace, lineage))].filter(row => row.id !== pr.id);
+    const elsewhere = await this.elsewhere(workspace, pr.taskId, others);
     const summaries: Record<string, CandidateSummary> = {};
     for (const row of candidates) summaries[row.id] = candidateSummary(candidateOf({ ...row, changes: [] }));
     const list = reviews.map(reviewOf);
@@ -470,6 +486,7 @@ export class CollaborationReader {
         ...branchGovernance(
           members,
           pr,
+          lineage,
           others,
           [...reviews, ...elsewhere.reviews],
           [...threads, ...elsewhere.threads]
@@ -634,12 +651,45 @@ export class CollaborationReader {
     });
     return rows ?? [];
   }
+  /** 一条分支的标识、名称与它另存所依据的分支；读不到即不存在。 */
+  private async branchRow(workspace: WorkspaceEntry, taskId: string): Promise<LineageRow> {
+    const [row] = await this.source().rows<LineageRow>('admin_tasks', {
+      columns: lineageColumns,
+      where: { ...this.scope(workspace), id: { eq: taskId } }
+    });
+    demand(row, 'not_found', '分支不存在');
+    return row;
+  }
   /**
-   * 同一条分支上其余未合并的 PR 的审核记录与未解决的必须处理讨论（ADMIN-US-262 AC#13）：拦截项按分支判定要用到，没有这样的 PR 时不读。
-   * 已合并的 PR 不参与（分支此时已是终态）。
+   * 分支的来源链（ADMIN-US-262 AC#14）：从这条分支起，沿 `origin_task_id` 逐条读它另存所依据的分支，从近到远，每条只走一次。不是另存出来的
+   * 分支不多读。
    */
-  private async elsewhere(workspace: WorkspaceEntry, others: readonly BranchPrRow[]) {
-    const ids = others.filter(row => row.status !== 'merged').map(row => row.id);
+  private async lineage(workspace: WorkspaceEntry, own: LineageRow): Promise<LineageRow[]> {
+    const chain = [own];
+    const seen = new Set([own.id]);
+    for (let origin = own.origin_task_id; origin !== null && !seen.has(origin); ) {
+      const row = await this.branchRow(workspace, origin);
+      chain.push(row);
+      seen.add(row.id);
+      origin = row.origin_task_id;
+    }
+    return chain;
+  }
+  /** 来源链上各条分支（不含这条分支本身）名下的 PR（ADMIN-US-262 AC#14）；不是另存出来的分支不读。 */
+  private async originPrs(workspace: WorkspaceEntry, lineage: readonly LineageRow[]): Promise<BranchPrRow[]> {
+    const origins = lineage.slice(1).map(task => task.id);
+    if (!origins.length) return [];
+    return this.all<BranchPrRow>('admin_prs', { ...this.scope(workspace), task_id: { in: origins } }, branchPrColumns);
+  }
+  /**
+   * 其余要判定的 PR 的审核记录与未解决的必须处理讨论（ADMIN-US-262 AC#13、AC#14）：这条分支上其余未合并的几条，以及来源链上未合并分支名下的
+   * 各条；没有这样的 PR 时不读。已合并的 PR 不参与，来源链上已合并的分支整条不参与（终态）。
+   */
+  private async elsewhere(workspace: WorkspaceEntry, ownTaskId: string, others: readonly BranchPrRow[]) {
+    const merged = new Set(
+      others.filter(row => row.status === 'merged' && row.task_id !== ownTaskId).map(row => row.task_id)
+    );
+    const ids = others.filter(row => row.status !== 'merged' && !merged.has(row.task_id)).map(row => row.id);
     if (!ids.length) return { reviews: [], threads: [] };
     const scope = { ...this.scope(workspace), pr_id: { in: ids } };
     const blocking = { ...scope, required: { eq: true }, resolved: { eq: false } };

@@ -89,16 +89,36 @@ async function submit(loader: WorkspaceLoader, command: Extract<Command, { type:
  * 一键合并到主干（ADMIN-US-262 步骤四）：取合并的加锁集合与顺序，最前面加上上传的写法——锁定任务名下的全部 PR → 锁定共享引用（写主干）→
  * 任务引用加共享锁（合并期间分支不许推进）→ 确认这期间没有新建 PR（两次一键合并、或一键合并与送审同时发生时只成一条，后到的重来一次，
  * 看到已合并或进行中的那一条）。变更请求由服务端新建，不用读请求里的标识。治理行的共享锁由 {@link gather} 先取：改主干保护与成员命令
- * 持排他锁，先提交的一方决定这条命令按哪份策略与授权裁决。最后不加锁地读这些 PR 的审核记录与必须处理的讨论（步骤五，AC#13：退回修改与
- * 必须处理的讨论按分支拦截，撤回的那几条上的同样算）：新的退回修改与必须处理讨论只能记在进行中的 PR 上，它们已被锁住。
+ * 持排他锁，先提交的一方决定这条命令按哪份策略与授权裁决。最后不加锁地读分支的来源链（{@link lineage}，AC#14），以及这些分支名下各条 PR 的
+ * 审核记录与必须处理的讨论（步骤五，AC#13：退回修改与必须处理的讨论按分支拦截，撤回的那几条上的同样算）：新的退回修改与必须处理讨论只能
+ * 记在进行中的 PR 上，这条分支上的已被锁住。
  */
 async function mergeBranch(loader: WorkspaceLoader, command: Extract<Command, { type: 'merge_branch' }>) {
   const locked = await loader.lockTaskPrs(command.taskId);
   await loader.sharedRef('update');
   await loader.task(command.taskId, 'share');
   if (!sameIds(locked, await loader.taskPrIds(command.taskId))) throw new RetryCommand('PRs of the task changed');
-  await loader.taskReviews(command.taskId);
-  await loader.requiredThreads(command.taskId);
+  const branches = await lineage(loader, command.taskId);
+  await loader.taskReviews(branches);
+  await loader.requiredThreads(branches);
+}
+/** 局部状态里一条分支另存所依据的分支（`originTaskId`）；分支还没读进来或不是另存出来的为 null。 */
+const originOf = (state: Workspace, taskId: string) =>
+  Object.hasOwn(state.tasks, taskId) ? state.tasks[taskId].originTaskId : null;
+/**
+ * 分支的来源链（ADMIN-US-262 AC#14，契约 C12「另存为新分支随之延续」）：沿 `originTaskId` 逐条不加锁地读来源分支与它名下的全部 PR，交回这条
+ * 分支连同来源链上各条分支的标识，从近到远，每条只走一次。这条分支本身要已读进局部状态。只多读不多锁：新的退回修改与必须处理讨论只能记在
+ * 进行中的 PR 上，来源分支上与本次并发写下的，按「在本次提交之后生效」处理（同合并不加锁地读分支名下其余几条的口径）。
+ */
+async function lineage(loader: WorkspaceLoader, taskId: string): Promise<string[]> {
+  const chain = [taskId];
+  for (let origin = originOf(loader.state, taskId); origin !== null && !chain.includes(origin); ) {
+    await loader.task(origin, 'none');
+    await loader.taskPrs(origin);
+    chain.push(origin);
+    origin = originOf(loader.state, origin);
+  }
+  return chain;
 }
 /**
  * 改 PR 状态：锁定 PR →（改为待审核时）共享引用加共享锁 → 锁定其任务引用（与建 PR、重开同一任务的其他 PR 串行）→ 读该任务名下的全部 PR。
@@ -181,12 +201,13 @@ async function dismiss(loader: WorkspaceLoader, command: Extract<Command, { type
   const locked = await loader.lockTaskPrs(taskId);
   await loader.task(taskId, 'share');
   if (!sameIds(locked, await loader.taskPrIds(taskId))) throw new RetryCommand('PRs of the task changed');
-  await loader.taskReviews(taskId);
+  await loader.taskReviews([taskId]);
 }
 /**
- * 合并：锁定 PR → 锁定共享引用 → 来源任务引用加共享锁 → 候选与这条 PR 的讨论线程，再不加锁地读任务名下的全部 PR、各条的审核记录与必须处理的
- * 讨论（ADMIN-US-262 AC#13：退回修改与必须处理的讨论按分支拦截）。锁的集合与顺序不变：新的退回修改与必须处理讨论只能记在进行中的 PR 上，
- * 这条分支至多一条进行中的，就是锁住的这条；任务引用的共享锁挡住期间新建 PR（送审先锁任务名下的 PR，再排他锁任务引用）。
+ * 合并：锁定 PR → 锁定共享引用 → 来源任务引用加共享锁 → 候选与这条 PR 的讨论线程，再不加锁地读任务名下的全部 PR、分支的来源链
+ * （{@link lineage}，AC#14），以及这些分支名下各条的审核记录与必须处理的讨论（ADMIN-US-262 AC#13：退回修改与必须处理的讨论按分支拦截）。
+ * 锁的集合与顺序不变：新的退回修改与必须处理讨论只能记在进行中的 PR 上，这条分支至多一条进行中的，就是锁住的这条；任务引用的共享锁挡住
+ * 期间新建 PR（送审先锁任务名下的 PR，再排他锁任务引用）。
  */
 async function merge(loader: WorkspaceLoader, command: Extract<Command, { type: 'merge' }>) {
   await loader.lockPrs([command.prId]);
@@ -197,8 +218,9 @@ async function merge(loader: WorkspaceLoader, command: Extract<Command, { type: 
   await loader.candidates([command.candidateId]);
   await loader.prThreads(pr.id);
   await loader.taskPrs(pr.taskId);
-  await loader.taskReviews(pr.taskId);
-  await loader.requiredThreads(pr.taskId);
+  const branches = await lineage(loader, pr.taskId);
+  await loader.taskReviews(branches);
+  await loader.requiredThreads(branches);
 }
 
 /** 每种命令要加载与加锁的行，调用顺序就是加锁顺序：PR 行在前，引用行在后，共享引用先于任务引用。 */

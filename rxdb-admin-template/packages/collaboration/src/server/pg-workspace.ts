@@ -111,8 +111,10 @@ const threadSelect = `SELECT th.id, th.pr_id, th.candidate_id, th.record_id, th.
       FROM admin_private.comments c WHERE c.team_id = th.team_id AND c.app_id = th.app_id AND c.thread_id = th.id),
       '[]'::json) AS comments
   FROM admin_private.threads th`;
-/** 任务（`$3`）名下全部 PR 的标识：按分支读审核记录与必须处理讨论的子查询（ADMIN-US-262 AC#13）。 */
-const taskPrIds = 'SELECT id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 AND task_id = $3';
+/**
+ * 一组任务（`$3`，数组）名下全部 PR 的标识：按分支读审核记录与必须处理讨论的子查询（ADMIN-US-262 AC#13），连同分支的来源链（AC#14）。
+ */
+const taskPrIds = 'SELECT id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 AND task_id = ANY($3::text[])';
 const noticeColumns = 'id, user_id, pr_id, thread_id, candidate_id, read, at, kind, details';
 const invitationColumns = 'id, email, permissions, inviter_id, token_hash, version, expires_at, state, accepted_by';
 
@@ -280,16 +282,16 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
     );
     this.state.reviews = found.rows.map(reviewOf);
   }
-  async taskReviews(taskId: string): Promise<void> {
+  async taskReviews(taskIds: readonly string[]): Promise<void> {
     const found = await this.query<ReviewRow>(
       `SELECT ${reviewColumns.join(', ')} FROM admin_private.reviews
        WHERE team_id = $1 AND app_id = $2 AND pr_id IN (${taskPrIds}) ORDER BY seq`,
-      [taskId]
+      [[...taskIds]]
     );
     this.state.reviews = found.rows.map(reviewOf);
   }
-  requiredThreads(taskId: string): Promise<void> {
-    return this.readThreads(`th.required AND th.pr_id IN (${taskPrIds})`, [taskId]);
+  requiredThreads(taskIds: readonly string[]): Promise<void> {
+    return this.readThreads(`th.required AND th.pr_id IN (${taskPrIds})`, [[...taskIds]]);
   }
   async invitation(id: string): Promise<void> {
     const found = await this.query<PrivateInvitationRow>(

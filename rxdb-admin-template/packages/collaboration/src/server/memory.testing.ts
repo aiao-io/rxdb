@@ -330,16 +330,25 @@ class MemoryLoader implements WorkspaceLoader {
     this.state.reviews = structuredClone(this.full.reviews.filter(review => review.prId === prId));
     return Promise.resolve();
   }
-  async taskReviews(taskId: string): Promise<void> {
-    const prs = new Set(await this.taskPrIds(taskId));
+  taskReviews(taskIds: readonly string[]): Promise<void> {
+    const prs = this.prsOf(taskIds);
     this.state.reviews = structuredClone(this.full.reviews.filter(review => prs.has(review.prId)));
+    return Promise.resolve();
   }
-  async requiredThreads(taskId: string): Promise<void> {
-    const prs = new Set(await this.taskPrIds(taskId));
-    await this.threads(
+  requiredThreads(taskIds: readonly string[]): Promise<void> {
+    const prs = this.prsOf(taskIds);
+    return this.threads(
       Object.values(this.full.threads)
         .filter(thread => prs.has(thread.prId) && thread.required)
         .map(thread => thread.id)
+    );
+  }
+  /** 这些任务名下全部 PR 的标识。 */
+  private prsOf(taskIds: readonly string[]): Set<string> {
+    return new Set(
+      Object.values(this.full.prs)
+        .filter(pr => taskIds.includes(pr.taskId))
+        .map(pr => pr.id)
     );
   }
   candidates(ids: readonly string[]): Promise<void> {

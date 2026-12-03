@@ -1132,6 +1132,8 @@ describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步
     candidateId: null,
     subscribers: []
   };
+  /** 详情里拦截项所在的 A（同一条分支 t 上）。 */
+  const onA = { id: 'a', title: '调价 A', status: 'closed' as const, taskId: 't', branch: 'Task' };
   /** 乙（r1）在 `prId` 上的退回修改。 */
   const sentBack = (prId: string) => ({
     id: `rc-${prId}`,
@@ -1176,7 +1178,7 @@ describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步
     const value = pageB({
       blockers: [sentBack('a')],
       threads: [{ id: 't-a', prId: 'a' }],
-      requests: [{ id: 'a', title: '调价 A', status: 'closed' }]
+      requests: [onA]
     });
     const root = value.draw();
     const group = root.querySelector<HTMLElement>('[data-testid="pr-blocking-request"][data-pr-id="a"]')!;
@@ -1197,10 +1199,42 @@ describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步
     expect(value.view.selected).toBe('a');
   });
 
+  it('另存出的分支上的这一条（ADMIN-US-262 AC#14）：拦截项在另存前的原分支「调价」的 A 上时，组标题写明分支与变更请求，能打开 A；合并停用的原因写明在另存前的原分支上（origin-blockers，只剩讨论时 origin-threads）；同一条分支上的照旧优先', async () => {
+    const onOrigin = { id: 'a2', title: '调价 A', status: 'review' as const, taskId: 'orig', branch: '调价' };
+    const value = pageB({ blockers: [sentBack('a2')], threads: [{ id: 't-a', prId: 'a2' }], requests: [onOrigin] });
+    value.snapshot.prs.push({ ...withdrawn, id: 'a2', taskId: 'orig', status: 'review' });
+    const root = value.draw();
+    const group = root.querySelector<HTMLElement>('[data-testid="pr-blocking-request"][data-pr-id="a2"]')!;
+    expect(group.textContent).toContain('在分支「调价」的变更请求「调价 A」（待审核）上');
+    expect([...group.querySelectorAll('[data-user-content]')].map(node => node.textContent)).toEqual(['调价', '调价 A']);
+    expect(group.textContent).toContain('1 条必须处理的讨论未解决');
+    expect(reason(root, 'pr-merge')).toEqual({
+      disabled: 'true',
+      code: 'origin-blockers',
+      text: '另存前的原分支上还有未解除的退回修改'
+    });
+    group.querySelector<HTMLButtonElement>('[data-testid="pr-blocking-open"]')!.click();
+    await flush();
+    expect(value.calls).toContain('load-pr:a2');
+    expect(value.view.selected).toBe('a2');
+    value.view.selected = 'pr';
+    value.store.detail!.governance = { ...value.store.detail!.governance, blockers: [] };
+    expect(reason(value.draw(), 'pr-merge')).toMatchObject({
+      code: 'origin-threads',
+      text: '另存前的原分支上还有未解决的必须处理讨论'
+    });
+    value.store.detail!.governance = {
+      ...value.store.detail!.governance,
+      blockers: [sentBack('a2'), sentBack('a')],
+      requests: [onA, onOrigin]
+    };
+    expect(reason(value.draw(), 'pr-merge').code).toBe('branch-blockers');
+  });
+
   it('A 上只剩必须处理的讨论：合并原因是 branch-threads，打开即到 A 的「讨论」页签；本条上的退回修改与讨论优先写成 blockers、threads', async () => {
     const value = pageB({
       threads: [{ id: 't-a', prId: 'a' }],
-      requests: [{ id: 'a', title: '调价 A', status: 'closed' }]
+      requests: [onA]
     });
     let root = value.draw();
     expect(reason(root, 'pr-merge')).toMatchObject({
@@ -1215,7 +1249,7 @@ describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步
     value.store.detail!.governance = {
       ...value.store.detail!.governance,
       blockers: [sentBack('a'), sentBack('pr')],
-      requests: [{ id: 'a', title: '调价 A', status: 'closed' }]
+      requests: [onA]
     };
     root = value.draw();
     expect(reason(root, 'pr-merge').code).toBe('blockers');

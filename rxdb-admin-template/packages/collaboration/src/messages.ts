@@ -1236,7 +1236,16 @@ export const collaborationEnglish: Record<string, string> = {
     'The merge into main did not finish: it is blocked by {v0}. Resolve them, then merge',
   '变更请求「{v0}」的退回修改与必须处理的讨论': 'the send-back and required discussions on change request “{v0}”',
   '变更请求「{v0}」的退回修改': 'the send-back on change request “{v0}”',
-  '变更请求「{v0}」的必须处理的讨论': 'the required discussions on change request “{v0}”'
+  '变更请求「{v0}」的必须处理的讨论': 'the required discussions on change request “{v0}”',
+  // 另存为新分支沿来源链延续（ADMIN-US-262 AC#14）：拦截项在另存前的原分支上时连分支名一起写明
+  另存前的原分支上还有未解除的退回修改: 'The branch this one was saved from still has an unresolved send-back',
+  另存前的原分支上还有未解决的必须处理讨论:
+    'The branch this one was saved from still has unresolved required discussions',
+  '在分支「{v0}」的变更请求「{v1}」（{v2}）上': 'On change request “{v1}” ({v2}) of branch “{v0}”',
+  '分支「{v0}」的变更请求「{v1}」的退回修改与必须处理的讨论':
+    'the send-back and required discussions on change request “{v1}” of branch “{v0}”',
+  '分支「{v0}」的变更请求「{v1}」的退回修改': 'the send-back on change request “{v1}” of branch “{v0}”',
+  '分支「{v0}」的变更请求「{v1}」的必须处理的讨论': 'the required discussions on change request “{v1}” of branch “{v0}”'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

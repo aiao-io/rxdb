@@ -92,8 +92,8 @@ export function referenceSummary(state: Workspace, user: Identity): ReferenceSum
   });
 }
 /**
- * 参照模型下一个 PR 的治理状态（同 `reader.ts` 的读取）：拦截项按分支推导（ADMIN-US-262 AC#13），另列出拦截项所在的其他 PR；
- * 当前候选的阶段进度。
+ * 参照模型下一个 PR 的治理状态（同 `reader.ts` 的读取）：拦截项按分支连同来源链推导（ADMIN-US-262 AC#13、AC#14），另列出拦截项所在的
+ * 其他 PR 与它们所在的分支；当前候选的阶段进度。
  */
 function governanceOf(state: Workspace, pr: PullRequest): Governance {
   const { reviews, threads } = branchBlocking(state, pr.taskId);
@@ -104,7 +104,7 @@ function governanceOf(state: Workspace, pr: PullRequest): Governance {
     threads: threads.map(({ id, prId }) => ({ id, prId })),
     requests: Object.values(state.prs)
       .filter(item => item.id !== pr.id && where.has(item.id))
-      .map(({ id, title, status }) => ({ id, title, status })),
+      .map(({ id, title, status, taskId }) => ({ id, title, status, taskId, branch: state.tasks[taskId].name })),
     stages: pr.candidateId ? progress(state, pr, state.candidates[pr.candidateId]) : []
   };
 }

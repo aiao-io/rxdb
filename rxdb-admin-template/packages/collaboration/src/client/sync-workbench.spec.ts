@@ -1724,8 +1724,8 @@ describe('合并到主干（ADMIN-US-262 步骤四）', () => {
     const controller = controllers[0];
     await asMerger(controller);
     exportBranch(controller);
-    const a = { prId: 'cr-a', title: '调价 A' };
-    const c = { prId: 'cr-c', title: '调价 C' };
+    const a = { prId: 'cr-a', title: '调价 A', taskId: 'task-1', branch: '调价' };
+    const c = { prId: 'cr-c', title: '调价 C', taskId: 'task-1', branch: '调价' };
     controller.run.mockRejectedValueOnce(
       new CollaborationError('review', '存在未解除的退回修改', {
         reviews: [{ ...a, reviewerId: 'yi' }],
@@ -1762,6 +1762,49 @@ describe('合并到主干（ADMIN-US-262 步骤四）', () => {
     expect(controller.refresh).not.toHaveBeenCalled();
     expect(controller.failure).not.toHaveBeenCalled();
     expect(workbench.state.mainAction).toEqual({ action: 'merge-to-main', prId: null, disabledReason: null });
+  });
+
+  it('另存出的分支被来源分支上的拦截项拦下（ADMIN-US-262 AC#14）：拦截项在另一条分支上时提示连分支名一起写明；同一条分支上的照旧只写变更请求', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    const a = { prId: 'cr-a', title: '调价 A', taskId: 'origin', branch: '调价' };
+    const c = { prId: 'cr-c', title: '调价二 C', taskId: 'task-1', branch: '调价二' };
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('review', '存在未解除的退回修改', {
+        reviews: [{ ...a, reviewerId: 'yi' }],
+        threads: [{ ...a, threadId: 't-a' }]
+      })
+    );
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenLastCalledWith(
+      '合并到主干没有完成：拦在分支「调价」的变更请求「调价 A」的退回修改与必须处理的讨论上。处理之后再合并',
+      'error'
+    );
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('review', '存在未解除的退回修改', {
+        reviews: [
+          { ...c, reviewerId: 'geng' },
+          { ...a, reviewerId: 'yi' }
+        ],
+        threads: []
+      })
+    );
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenLastCalledWith(
+      '合并到主干没有完成：拦在变更请求「调价二 C」的退回修改、分支「调价」的变更请求「调价 A」的退回修改上。处理之后再合并',
+      'error'
+    );
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('thread', '必须处理的讨论尚未解决', { reviews: [], threads: [{ ...a, threadId: 't-a' }] })
+    );
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenLastCalledWith(
+      '合并到主干没有完成：拦在分支「调价」的变更请求「调价 A」的必须处理的讨论上。处理之后再合并',
+      'error'
+    );
   });
 
   it('打开对话框之后改档或改角色再确认（AC#11）：被服务端拒绝后先重读，提示写明原因；主动作随判定表变为送审或请求合并；无权不交给控制器的统一失败处理', async () => {

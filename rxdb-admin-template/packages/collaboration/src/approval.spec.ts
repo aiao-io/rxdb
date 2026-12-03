@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approversNow, branchBlockers, concludedReviewers } from './approval.js';
+import { approversNow, branchBlockers, concludedReviewers, lineageBlockers, lineageOf } from './approval.js';
 import type { Member, Permission, Policy, PullRequest, Review, Stage } from './model.js';
 
 /**
@@ -169,5 +169,66 @@ describe('按分支判定的拦截项：退回修改与必须处理的讨论按�
       thread('t-other', 'other')
     ];
     expect(branchBlockers(members, branch, [], threads)).toEqual({ reviews: [], threads: [open] });
+  });
+});
+
+describe('另存为新分支沿来源链延续拦截项（ADMIN-US-262 AC#14，契约 C12 同日第二次拍板）', () => {
+  /** 记在变更请求 `prId` 上的一条审核记录。 */
+  const on = (prId: string, reviewerId: string, decision: Review['decision'], extra: Partial<Review> = {}) =>
+    review(reviewerId, decision, 1, { id: `${prId}-${reviewerId}-${decision}`, prId, ...extra });
+  /** 「调价」上审核中的 A；从它另存出的「调价二」上的 C；从「调价二」再另存出的「调价三」上还没有变更请求。 */
+  const tiaojia: Pick<PullRequest, 'id' | 'status'>[] = [{ id: 'a', status: 'review' }];
+  const copy: Pick<PullRequest, 'id' | 'status'>[] = [{ id: 'c', status: 'review' }];
+
+  it('来源链沿 originTaskId 从近到远：这条分支本身在最前；没有来源的分支只有自己；成环时每条只走一次', () => {
+    const tasks = {
+      tiaojia: { id: 'tiaojia', originTaskId: null },
+      copy: { id: 'copy', originTaskId: 'tiaojia' },
+      third: { id: 'third', originTaskId: 'copy' },
+      loop: { id: 'loop', originTaskId: 'back' },
+      back: { id: 'back', originTaskId: 'loop' }
+    };
+    expect(lineageOf(tasks, 'third')).toEqual(['third', 'copy', 'tiaojia']);
+    expect(lineageOf(tasks, 'tiaojia')).toEqual(['tiaojia']);
+    expect(lineageOf(tasks, 'loop')).toEqual(['loop', 'back']);
+    // 来源分支的记录不在手边时写到它为止（它的来源无从得知）
+    expect(lineageOf({ copy: { id: 'copy', originTaskId: 'gone' } }, 'copy')).toEqual(['copy', 'gone']);
+  });
+
+  it('来源链上各条分支分别判定、取并集：另存出的新分支带着原分支 A 上乙的退回修改与必须处理的讨论；隔两层另存同样带着', () => {
+    const requested = on('a', 'yi', 'request_changes');
+    const open = { id: 't-a', prId: 'a', required: true, resolved: false };
+    expect(lineageBlockers(members, [copy, tiaojia], [requested], [open])).toEqual({
+      reviews: [requested],
+      threads: [open]
+    });
+    expect(lineageBlockers(members, [[], copy, tiaojia], [requested], [open])).toEqual({
+      reviews: [requested],
+      threads: [open]
+    });
+  });
+
+  it('解除仍在原来那条分支的变更请求上进行：乙在新分支的 C 上批准不解除他在 A 上的退回修改；在 A 上批准、或针对他的撤销记在 A 上，才解除', () => {
+    const requested = on('a', 'yi', 'request_changes');
+    expect(lineageBlockers(members, [copy, tiaojia], [requested, on('c', 'yi', 'approve')], []).reviews).toEqual([
+      requested
+    ]);
+    expect(lineageBlockers(members, [copy, tiaojia], [requested, on('a', 'yi', 'approve')], []).reviews).toEqual([]);
+    const dismissed = on('a', 'bing', 'dismiss', { dismissedReviewerId: 'yi' });
+    expect(lineageBlockers(members, [copy, tiaojia], [requested, dismissed], []).reviews).toEqual([]);
+    // 新分支自己的退回修改照旧按它自己的变更请求判定，两条分支上的各列一项
+    const own = on('c', 'yi', 'request_changes', { id: 'c-yi-again' });
+    expect(lineageBlockers(members, [copy, tiaojia], [requested, own], []).reviews).toEqual([own, requested]);
+  });
+
+  it('来源链上已合并的分支不参与：原分支已合并（终态）时它上面已关闭的那几条不再拦新分支；这条分支自己照旧按变更请求判定，已合并的那一条不参与、其余几条仍拦（AC#13）', () => {
+    const merged = [...tiaojia.map(pr => ({ ...pr, status: 'closed' as const })), { id: 'm', status: 'merged' as const }];
+    const requested = on('a', 'yi', 'request_changes');
+    expect(lineageBlockers(members, [copy, merged], [requested], [])).toEqual({ reviews: [], threads: [] });
+    expect(lineageBlockers(members, [merged], [requested], [])).toEqual({ reviews: [requested], threads: [] });
+    expect(lineageBlockers(members, [merged], [on('m', 'yi', 'request_changes')], [])).toEqual({
+      reviews: [],
+      threads: []
+    });
   });
 });

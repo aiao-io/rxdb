@@ -656,4 +656,112 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
       details: { reviews: [{ prId: 'cr-b', reviewerId: second.reviewer.id }] }
     });
   }, 90000);
+
+  it('AC#14 的服务端部分（RV-01a23953483779e695598ab503445471）：另存出的分支沿来源链读原分支名下的变更请求、审核记录与必须处理的讨论——「调价二」的一键合并被拒（review），详情写明拦在分支「Task」的 A 上，什么都不变；乙在 A 上批准、讨论解决之后一键合并成功', async () => {
+    const { seed, op, root, head, prs, rows } = await freshWorkspace('fork-lineage');
+    await op({ type: 'policy', stages: [], expectedVersion: 1 });
+    const reviewer: Identity = { id: randomUUID(), email: 'fork-lineage-reviewer@example.test', verified: true };
+    await op({
+      type: 'invite',
+      id: 'reviewer',
+      email: reviewer.email,
+      permissions: rolePresets.reviewer,
+      tokenHash: 'token-reviewer',
+      expiresAt: Date.now() + 3_600_000,
+      expectedVersion: 0
+    });
+    const asReviewer = (data: Record<string, unknown>) =>
+      repository.operation(reviewer, seed.teamId, seed.appId, command(data));
+    await asReviewer({ type: 'accept_invite', id: 'reviewer', tokenHash: 'token-reviewer' });
+    await op({ type: 'task', id: 'task', name: 'Task', expectedHead: root });
+    const first = { c: category('电脑') };
+    await op({
+      type: 'upload',
+      register: null,
+      taskId: 'task',
+      expectedHead: root,
+      commits: [
+        taskCommit({ id: 'task-1', parent: root, authorId: admin.id, message: '第一版', changes: diffAssets({}, first) })
+      ]
+    });
+    const source = await head('task');
+    const { candidateId } = await op({
+      type: 'submit',
+      id: 'cr-a',
+      taskId: 'task',
+      title: '调价 A',
+      description: '',
+      expectedSource: source
+    });
+    const review = (decision: 'approve' | 'request_changes', expectedRevision: number) =>
+      asReviewer({
+        type: 'review',
+        prId: 'cr-a',
+        candidateId,
+        expectedSource: source,
+        stageId: 'review',
+        decision,
+        reason: decision === 'approve' ? '' : '价格要再核对',
+        expectedRevision
+      });
+    await review('request_changes', 0);
+    await asReviewer({
+      type: 'thread',
+      id: 't-a',
+      prId: 'cr-a',
+      candidateId,
+      recordId: null,
+      field: null,
+      body: '采购价要附上报价单',
+      required: true,
+      mentions: []
+    });
+    // 另存为「调价二」：照常成功，记下来源
+    await op({
+      type: 'fork',
+      id: 'copy',
+      name: '调价二',
+      taskId: 'task',
+      expectedHead: source,
+      commits: [
+        taskCommit({
+          id: 'copy-1',
+          parent: source,
+          authorId: admin.id,
+          message: '另存',
+          changes: diffAssets(first, { ...first, d: category('键盘') })
+        })
+      ]
+    });
+    expect(
+      await rows<{ origin_task_id: string }>(
+        'SELECT origin_task_id FROM admin_private.tasks WHERE team_id = $1 AND app_id = $2 AND id = $3',
+        ['copy']
+      )
+    ).toEqual([{ origin_task_id: 'task' }]);
+    const mergeCopy = async () =>
+      op({ type: 'merge_branch', taskId: 'copy', title: '调价二', description: '', expectedSource: await head('copy') });
+    const main = async () =>
+      (
+        await rows<{ head: string }>(
+          "SELECT head FROM admin_private.refs WHERE team_id = $1 AND app_id = $2 AND ref = 'shared'"
+        )
+      )[0].head;
+    const where = { prId: 'cr-a', title: '调价 A', taskId: 'task', branch: 'Task' };
+    const before = { main: await main(), copy: await prs('copy'), task: await prs('task') };
+    await expect(mergeCopy()).rejects.toMatchObject({
+      code: 'review',
+      details: {
+        reviews: [{ ...where, reviewerId: reviewer.id }],
+        threads: [{ ...where, threadId: 't-a' }]
+      }
+    });
+    expect({ main: await main(), copy: await prs('copy'), task: await prs('task') }).toEqual(before);
+    await review('approve', 1);
+    await expect(mergeCopy()).rejects.toMatchObject({ code: 'thread', details: { reviews: [] } });
+    await op({ type: 'resolve_thread', threadId: 't-a', resolved: true, expectedRevision: 0 });
+    const merged = await mergeCopy();
+    expect(await prs('copy')).toEqual([expect.objectContaining({ id: merged['prId'], status: 'merged' })]);
+    expect(await prs('task')).toEqual([expect.objectContaining({ id: 'cr-a', status: 'review' })]);
+  }, 60000);
 });

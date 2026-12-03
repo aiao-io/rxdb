@@ -216,17 +216,18 @@ export async function sendMergeBranch(
     controller.changed();
     return { kind: 'merged', prId: String(result['prId']) };
   } catch (error) {
-    return mergeFailed(controller, request.schema, operationId, error);
+    return mergeFailed(controller, request, operationId, error);
   }
 }
 
 /**
  * 一键合并没有完成：会话失效、已无权进入工作台与上下文切换交给控制器的统一失败处理；控制器按这次的幂等键记下了待确认记录时写明结果
- * 未确认；冲突与检查写明在哪；服务端按事务内读到的状态拒绝时先重读（重读失败交给统一失败处理），其余直接写明原因。
+ * 未确认；冲突与检查写明在哪；退回修改与必须处理的讨论写明拦在哪条分支的哪一条上；服务端按事务内读到的状态拒绝时先重读（重读失败交给统一
+ * 失败处理），其余直接写明原因。
  */
 async function mergeFailed(
   controller: CollaborationController,
-  schema: SchemaManifest | undefined,
+  { schema, taskId }: MergeBranchRequest,
   operationId: string,
   error: unknown
 ): Promise<SubmitOutcome | SubmitAgain> {
@@ -243,7 +244,7 @@ async function mergeFailed(
   if (error instanceof CollaborationError && (code === 'conflict' || code === 'checks'))
     return refused(controller, issuesText(error, schema));
   if (error instanceof CollaborationError && (code === 'review' || code === 'thread'))
-    return refused(controller, blockedText(error));
+    return refused(controller, blockedText(error, taskId));
   if (!rereadCodes.includes(code)) return refused(controller, tx('合并到主干没有完成：{v0}', { v0: tx(message) }));
   try {
     await controller.refresh(true);
@@ -289,33 +290,47 @@ function issuesText(error: CollaborationError, schema: SchemaManifest | undefine
 
 /**
  * 被拒的一键合并拦在哪：服务端 `details` 里 `reviews`、`threads` 的一项（`server/governance.ts` 的 `assertBranchClear()`），拦截项所在的
- * 变更请求的标识与标题（另有审核者或线程，提示里不用）。
+ * 变更请求的标识与标题、所在分支的标识与名称（另有审核者或线程，提示里不用）。
  */
 interface BlockingItem {
   readonly prId: string;
   readonly title: string;
+  readonly taskId: string;
+  readonly branch: string;
 }
 
+/** 一条变更请求上拦着的是哪几项。 */
+type BlockedItems = 'both' | 'sent-back' | 'discussed';
+/** 提示里一处拦截的写法：同一条分支上的只写变更请求（`v0` 是标题），别的分支上的连分支名一起写（`v0` 是分支名、`v1` 是标题）。 */
+const blockedPlaces: Readonly<Record<BlockedItems, { same: string; other: string }>> = {
+  both: {
+    same: '变更请求「{v0}」的退回修改与必须处理的讨论',
+    other: '分支「{v0}」的变更请求「{v1}」的退回修改与必须处理的讨论'
+  },
+  'sent-back': { same: '变更请求「{v0}」的退回修改', other: '分支「{v0}」的变更请求「{v1}」的退回修改' },
+  discussed: { same: '变更请求「{v0}」的必须处理的讨论', other: '分支「{v0}」的变更请求「{v1}」的必须处理的讨论' }
+};
+
 /**
- * 退回修改与必须处理的讨论按分支拦下一键合并（ADMIN-US-262 步骤五，AC#13，契约 C12）：撤回不清除它们，按变更请求写明拦在哪一条（标题）的
- * 哪几项上，处理之后再合并——在新的变更请求上批准、由管理员撤销，或在那一条上解决讨论。判定要读审核记录，主动作因此不预先停用，被拒时
- * 才写明。
+ * 退回修改与必须处理的讨论按分支拦下一键合并（ADMIN-US-262 步骤五，AC#13、AC#14，契约 C12）：撤回与另存都不清除它们，按变更请求写明拦在
+ * 哪一条（标题；在另存前的原分支上时连分支名）的哪几项上，处理之后再合并——在新的变更请求或原来那一条上批准、由管理员撤销，或在那一条上
+ * 解决讨论。判定要读审核记录，主动作因此不预先停用，被拒时才写明。
  *
  * @param error - `review` 或 `thread`；详情里两类都列出
+ * @param taskId - 这次一键合并的分支
  * @returns 已翻译的提示
  */
-function blockedText(error: CollaborationError): string {
+function blockedText(error: CollaborationError, taskId: string): string {
   const reviews = error.details['reviews'] as readonly BlockingItem[];
   const threads = error.details['threads'] as readonly BlockingItem[];
-  const titles = new Map([...reviews, ...threads].map(item => [item.prId, item.title]));
-  const places = [...titles].map(([prId, title]) => {
-    const sentBack = reviews.some(item => item.prId === prId);
-    const discussed = threads.some(item => item.prId === prId);
-    const template =
-      sentBack && discussed ? '变更请求「{v0}」的退回修改与必须处理的讨论'
-      : sentBack ? '变更请求「{v0}」的退回修改'
-      : '变更请求「{v0}」的必须处理的讨论';
-    return tx(template, { v0: title });
+  const requests = new Map([...reviews, ...threads].map(item => [item.prId, item]));
+  const places = [...requests.values()].map(item => {
+    const sentBack = reviews.some(review => review.prId === item.prId);
+    const discussed = threads.some(thread => thread.prId === item.prId);
+    const place = blockedPlaces[sentBack && discussed ? 'both' : sentBack ? 'sent-back' : 'discussed'];
+    return item.taskId === taskId ?
+        tx(place.same, { v0: item.title })
+      : tx(place.other, { v0: item.branch, v1: item.title });
   });
   return tx('合并到主干没有完成：拦在{v0}上。处理之后再合并', { v0: places.join('、') });
 }

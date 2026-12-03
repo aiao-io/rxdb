@@ -450,12 +450,18 @@ export interface StageProgress {
 }
 /** 拦着合并的一条必须处理讨论（ADMIN-US-262 AC#13）：线程标识与它所在的变更请求。 */
 export type BlockingThread = Pick<Thread, 'id' | 'prId'>;
-/** 拦截项所在的另一条变更请求（同一条分支上的，ADMIN-US-262 AC#13）：界面写明拦在哪一条上并能打开它。 */
-export type BlockingRequest = Pick<PullRequest, 'id' | 'title' | 'status'>;
+/**
+ * 拦截项所在的另一条变更请求（ADMIN-US-262 AC#13、AC#14）：同一条分支上的，或这条分支的来源链上某条分支上的（另存出的新分支带着原分支上的
+ * 拦截项）；界面写明拦在哪条分支的哪一条上并能打开它。
+ */
+export type BlockingRequest = Pick<PullRequest, 'id' | 'title' | 'status' | 'taskId'> & {
+  /** 它所在分支的名称 */
+  branch: string;
+};
 /**
  * 一个 PR 的治理状态：仍拦着合并的阻塞意见与必须处理讨论，以及各审批阶段进度（尚无候选时没有阶段进度）。拦截项按分支判定
- * （ADMIN-US-262 AC#13，契约 C12「退回修改与必须处理的讨论按分支延续」，规则见 `approval.ts` 的 `branchBlockers()`）：
- * 同一条分支上撤回或关闭的变更请求上仍生效的同样列出，各项的 `prId` 是它所在的变更请求。
+ * （ADMIN-US-262 AC#13、AC#14，契约 C12「退回修改与必须处理的讨论按分支延续」，规则见 `approval.ts` 的 `lineageBlockers()`）：
+ * 同一条分支上撤回或关闭的变更请求上、以及来源链上各条未合并分支上仍生效的同样列出，各项的 `prId` 是它所在的变更请求。
  */
 export interface Governance {
   prId: string;

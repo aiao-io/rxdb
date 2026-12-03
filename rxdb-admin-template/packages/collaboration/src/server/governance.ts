@@ -1,5 +1,7 @@
 import {
   branchBlockers,
+  lineageBlockers,
+  lineageOf,
   reviewRevision as sharedReviewRevision,
   stageProgress,
   type BranchBlockers
@@ -73,37 +75,50 @@ export function checkedCandidate(state: Workspace, pr: PullRequest, id: string):
 export function reviewRevision(state: Workspace, prId: string, reviewerId: string): number {
   return sharedReviewRevision(state.reviews, prId, reviewerId);
 }
+/** 局部状态里这条分支名下的变更请求。 */
+const branchPrs = (state: Workspace, taskId: string) => Object.values(state.prs).filter(pr => pr.taskId === taskId);
 /**
- * 一条分支上仍拦着合并的退回修改与必须处理的讨论，规则见 `approval.ts` 的 `branchBlockers()`（ADMIN-US-262 AC#13，契约 C12）：取局部
- * 状态里这条分支名下的变更请求、审核记录与讨论线程——合并、一键合并与撤销阻塞意见的加载按分支预读了它们（`scope.ts`）。
+ * 一条分支连同它的来源链上仍拦着合并的退回修改与必须处理的讨论，规则见 `approval.ts` 的 `lineageBlockers()`（ADMIN-US-262 AC#13、AC#14，
+ * 契约 C12）：另存出的新分支带着原分支上仍生效的拦截项。取局部状态里这条分支与来源链上各条分支名下的变更请求、审核记录与讨论线程——合并与
+ * 一键合并的加载按来源链预读了它们（`scope.ts`）；来源链上的分支没读进来说明加载与引擎不同步，按内部错误处理。
  *
  * @param state - 局部状态
  * @param taskId - 分支
  * @returns 仍生效的退回修改与未解决的必须处理讨论，各项的 `prId` 是它所在的变更请求
  */
 export function branchBlocking(state: Workspace, taskId: string): BranchBlockers<Thread> {
-  return branchBlockers(
+  const chain = lineageOf(state.tasks, taskId);
+  const missing = chain.find(id => !Object.hasOwn(state.tasks, id));
+  if (missing !== undefined) throw new Error(`The origin branch ${missing} of ${taskId} was not preloaded`);
+  return lineageBlockers(
     state.members,
-    Object.values(state.prs).filter(pr => pr.taskId === taskId),
+    chain.map(id => branchPrs(state, id)),
     state.reviews,
     Object.values(state.threads)
   );
 }
-/** 这条变更请求所在分支上仍生效的退回修改（按分支判定，ADMIN-US-262 AC#13），规则见 `approval.ts`。 */
+/**
+ * 这条变更请求所在分支自己名下仍生效的退回修改（按分支判定，ADMIN-US-262 AC#13），规则见 `approval.ts` 的 `branchBlockers()`。撤销阻塞意见
+ * 按它核对：被撤销的必须记在这条变更请求上，来源链上的退回修改在它们自己那条分支的变更请求上撤销（AC#14）。
+ */
 export function blockers(state: Workspace, prId: string): Review[] {
-  return branchBlocking(state, prFor(state, prId).taskId).reviews;
+  const taskId = prFor(state, prId).taskId;
+  return branchBlockers(state.members, branchPrs(state, taskId), state.reviews, Object.values(state.threads)).reviews;
 }
 /**
- * 退回修改与必须处理的讨论按分支拦下合并（ADMIN-US-262 AC#13，契约 C12「退回修改与必须处理的讨论按分支延续」）：这条分支上仍生效的
- * 退回修改以 `review`、未解决的必须处理讨论以 `thread` 拒绝变更请求的合并与一键合并到主干。详情两类都列出，逐项写明拦在哪条变更请求
- * （标识与标题）的哪一项上：退回修改写审核者，讨论写线程。
+ * 退回修改与必须处理的讨论按分支拦下合并（ADMIN-US-262 AC#13、AC#14，契约 C12「退回修改与必须处理的讨论按分支延续」）：这条分支连同
+ * 来源链上仍生效的退回修改以 `review`、未解决的必须处理讨论以 `thread` 拒绝变更请求的合并与一键合并到主干。详情两类都列出，逐项写明拦在
+ * 哪条分支（标识与名称）的哪条变更请求（标识与标题）的哪一项上：退回修改写审核者，讨论写线程。
  *
- * @param state - 局部状态（含这条分支名下的变更请求、审核记录与必须处理的讨论）
+ * @param state - 局部状态（含这条分支与来源链上各条分支名下的变更请求、审核记录与必须处理的讨论）
  * @param taskId - 分支
  */
 export function assertBranchClear(state: Workspace, taskId: string): void {
   const { reviews, threads } = branchBlocking(state, taskId);
-  const where = (prId: string) => ({ prId, title: state.prs[prId].title });
+  const where = (prId: string) => {
+    const pr = state.prs[prId];
+    return { prId, title: pr.title, taskId: pr.taskId, branch: state.tasks[pr.taskId].name };
+  };
   const details = {
     reviews: reviews.map(review => ({ ...where(review.prId), reviewerId: review.reviewerId })),
     threads: threads.map(thread => ({ ...where(thread.prId), threadId: thread.id }))

@@ -1,4 +1,4 @@
-import type { CandidateSummary, Member, Policy, PullRequest, Review, StageProgress, Thread } from './model.js';
+import type { CandidateSummary, Member, Policy, PullRequest, Review, StageProgress, Task, Thread } from './model.js';
 
 /**
  * 审批进度的纯规则：引擎裁决批准与合并时用它，浏览器展示 PR 详情时用同一份规则推导阻塞意见与阶段进度，
@@ -57,6 +57,49 @@ export function branchBlockers<T extends Pick<Thread, 'prId' | 'required' | 'res
     reviews: [...active.values()].filter(review => canReview(members, review.reviewerId)),
     threads: threads.filter(thread => counted.has(thread.prId) && thread.required && !thread.resolved)
   };
+}
+/**
+ * 一条分支的来源链（ADMIN-US-262 AC#14，契约 C12「另存为新分支随之延续」）：这条分支本身，再沿 `originTaskId` 依次是它另存所依据的分支、
+ * 那条分支另存所依据的分支……从近到远，每条只走一次。来源分支的记录不在 `tasks` 里时写到它为止（它的来源无从得知）。
+ *
+ * @param tasks - 手边的分支，以分支标识为键
+ * @param taskId - 分支
+ * @returns 分支标识，从这条分支本身起
+ */
+export function lineageOf(
+  tasks: Readonly<Record<string, Pick<Task, 'id' | 'originTaskId'>>>,
+  taskId: string
+): string[] {
+  const chain = [taskId];
+  let origin = Object.hasOwn(tasks, taskId) ? tasks[taskId].originTaskId : null;
+  while (origin !== null && !chain.includes(origin)) {
+    chain.push(origin);
+    origin = Object.hasOwn(tasks, origin) ? tasks[origin].originTaskId : null;
+  }
+  return chain;
+}
+/**
+ * 一条分支连同它的来源链上仍拦着合并的退回修改与必须处理的讨论（ADMIN-US-262 AC#14，契约 C12「另存为新分支随之延续」）：另存出的新分支
+ * 带着原分支上仍生效的拦截项。来源链上各条分支按 {@link branchBlockers} 分别判定、取并集——解除仍在原来那条分支的变更请求上进行，新分支上的
+ * 批准不解除原分支上的退回修改。来源链上已合并的分支（有一条已合并的变更请求，终态）不参与；这条分支自己照旧按变更请求判定（已合并的那一条
+ * 不参与，AC#13），升级前留下的、已合并分支上的其余几条仍拦着它们自己的合并。
+ *
+ * @param members - 成员，以成员标识为键
+ * @param branches - 这条分支与来源链上各条分支名下的变更请求，从近到远（{@link lineageOf} 的顺序，这条分支在最前）
+ * @param reviews - 审核记录，按写入顺序（可含别的变更请求的）
+ * @param threads - 讨论线程（可含别的变更请求的）
+ * @returns 仍生效的退回修改与未解决的必须处理讨论，各项的 `prId` 是它所在的变更请求
+ */
+export function lineageBlockers<T extends Pick<Thread, 'prId' | 'required' | 'resolved'>>(
+  members: Readonly<Record<string, Member>>,
+  branches: readonly (readonly Pick<PullRequest, 'id' | 'status'>[])[],
+  reviews: readonly Review[],
+  threads: readonly T[]
+): BranchBlockers<T> {
+  const found = branches
+    .filter((prs, index) => index === 0 || !prs.some(pr => pr.status === 'merged'))
+    .map(prs => branchBlockers(members, prs, reviews, threads));
+  return { reviews: found.flatMap(item => item.reviews), threads: found.flatMap(item => item.threads) };
 }
 /**
  * 一次批准是否对当前候选有效：批准的就是这个候选、审核者不是 PR 作者、仍是有审核权的有效成员，

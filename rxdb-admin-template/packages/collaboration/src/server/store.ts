@@ -79,12 +79,15 @@ export interface WorkspaceLoader {
   /** 读取（不加锁）某个 PR 的全部审核记录，按写入顺序。 */
   prReviews(prId: string): Promise<void>;
   /**
-   * 读取（不加锁）某个任务名下全部 PR 的审核记录，按写入顺序（同 {@link prReviews}，替换局部状态里的审核记录）：退回修改按分支判定
-   * （ADMIN-US-262 AC#13）。
+   * 读取（不加锁）这些任务名下全部 PR 的审核记录，按写入顺序（同 {@link prReviews}，替换局部状态里的审核记录）：退回修改按分支判定
+   * （ADMIN-US-262 AC#13），连同分支的来源链（AC#14）。
    */
-  taskReviews(taskId: string): Promise<void>;
-  /** 读取（不加锁）某个任务名下全部 PR 上的必须处理讨论线程，含全部评论：必须处理的讨论按分支判定（ADMIN-US-262 AC#13）。 */
-  requiredThreads(taskId: string): Promise<void>;
+  taskReviews(taskIds: readonly string[]): Promise<void>;
+  /**
+   * 读取（不加锁）这些任务名下全部 PR 上的必须处理讨论线程，含全部评论：必须处理的讨论按分支判定（ADMIN-US-262 AC#13），连同分支的
+   * 来源链（AC#14）。
+   */
+  requiredThreads(taskIds: readonly string[]): Promise<void>;
   /** 读取（不加锁）这些候选，含存储的变更。 */
   candidates(ids: readonly string[]): Promise<void>;
   /** 读取邀请。 */

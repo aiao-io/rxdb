@@ -92,11 +92,21 @@ const checkIcons: Record<CheckState, { name: IconName; color: string }> = {
 type RefreshRight = 'send' | 'conflict' | 'wait' | 'none';
 
 /**
- * 批准与合并停用的原因码（ADMIN-US-262 步骤三，AC#3、AC#4、AC#6）。退回修改与必须处理的讨论按分支拦截（步骤五，AC#13）：在这一条上的是
- * `blockers`、`threads`，只在同一条分支的另一条变更请求上的是 `branch-blockers`、`branch-threads`。
+ * 批准与合并停用的原因码（ADMIN-US-262 步骤三，AC#3、AC#4、AC#6）。退回修改与必须处理的讨论按分支拦截（步骤五，AC#13、AC#14）：在这一条上的
+ * 是 `blockers`、`threads`，只在同一条分支的另一条变更请求上的是 `branch-blockers`、`branch-threads`，只在另存前的原分支（来源链）上的是
+ * `origin-blockers`、`origin-threads`。
  */
 type GateCode =
-  'preview-stale' | 'conflicts' | 'checks' | 'no-stage' | 'blockers' | 'branch-blockers' | 'threads' | 'branch-threads';
+  | 'preview-stale'
+  | 'conflicts'
+  | 'checks'
+  | 'no-stage'
+  | 'blockers'
+  | 'branch-blockers'
+  | 'origin-blockers'
+  | 'threads'
+  | 'branch-threads'
+  | 'origin-threads';
 /** 停用原因的文案（中文原文）：写在入口下方，读屏经 `aria-describedby` 读出；与服务端拒绝时的说法相同。 */
 const gateTexts: Readonly<Record<GateCode, string>> = {
   'preview-stale': '合并预览待刷新，刷新之后才能批准与合并',
@@ -105,9 +115,18 @@ const gateTexts: Readonly<Record<GateCode, string>> = {
   'no-stage': '你不在任何审批阶段的审核人名单里',
   blockers: '存在未解除的退回修改',
   'branch-blockers': '这条分支上另一条变更请求的退回修改尚未解除',
+  'origin-blockers': '另存前的原分支上还有未解除的退回修改',
   threads: '必须处理的讨论尚未解决',
-  'branch-threads': '这条分支上另一条变更请求的必须处理讨论尚未解决'
+  'branch-threads': '这条分支上另一条变更请求的必须处理讨论尚未解决',
+  'origin-threads': '另存前的原分支上还有未解决的必须处理讨论'
 };
+/** 拦截项在哪（ADMIN-US-262 AC#13、AC#14）：这一条上、同一条分支的另一条上、另存前的原分支（来源链）上。 */
+type BlockerPlace = 'here' | 'branch' | 'origin';
+/** 拦截项所在的变更请求在哪：不是这一条时按详情里写明的所在分支分出同一条分支与来源链。 */
+function placeOf(pr: PullRequest, requests: readonly BlockingRequest[], prId: string): BlockerPlace {
+  if (prId === pr.id) return 'here';
+  return requests.some(request => request.id === prId && request.taskId === pr.taskId) ? 'branch' : 'origin';
+}
 /** 冲突的出路（AC#3）：分支所有者更新分支，或分支所有者、有合并权的成员在合并预览里逐项选择。 */
 const conflictOutlet = '分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式';
 /** 检查不通过的出路（AC#3）：分支所有者修改后再推送。 */
@@ -1000,9 +1019,9 @@ export class PullRequestView {
     return view;
   }
   /**
-   * 拦着合并的退回修改与必须处理讨论，按分支列出（ADMIN-US-262 步骤五，AC#13，契约 C12）：这一条上的退回修改逐条写明，能撤销时给
-   * 「撤销此阻塞意见」；同一条分支上其他变更请求（含已撤回、已关闭的）上的按变更请求分组（{@link PullRequestView.blockingRequest}），
-   * 撤销与解决讨论在那一条上进行。这一条上的必须处理讨论在「讨论」页签里。
+   * 拦着合并的退回修改与必须处理讨论，按分支列出（ADMIN-US-262 步骤五，AC#13、AC#14，契约 C12）：这一条上的退回修改逐条写明，能撤销时给
+   * 「撤销此阻塞意见」；同一条分支上其他变更请求（含已撤回、已关闭的）与另存前的原分支上变更请求上的，按变更请求分组
+   * （{@link PullRequestView.blockingRequest}），撤销与解决讨论在那一条上进行。这一条上的必须处理讨论在「讨论」页签里。
    */
   private blockerList(
     pr: PullRequest,
@@ -1021,6 +1040,7 @@ export class PullRequestView {
     const elsewhere = requests.map(request =>
       this.blockingRequest(
         request,
+        request.taskId === pr.taskId,
         blockers.filter(blocker => blocker.prId === request.id),
         threads.filter(thread => thread.prId === request.id).length
       )
@@ -1061,21 +1081,34 @@ export class PullRequestView {
     );
   }
   /**
-   * 同一条分支上另一条变更请求上的拦截项（ADMIN-US-262 AC#13）：写明是哪一条（标题与状态）、上面仍生效的退回修改与未解决的必须处理讨论
-   * 条数，并给出「打开这条变更请求」——有退回修改时停在当前页签（审核区常驻），只有讨论时打开「讨论」页签。
+   * 另一条变更请求上的拦截项（ADMIN-US-262 AC#13、AC#14）：写明是哪一条（标题与状态；在另存前的原分支上时连分支名一起写）、上面仍生效的
+   * 退回修改与未解决的必须处理讨论条数，并给出「打开这条变更请求」——有退回修改时停在当前页签（审核区常驻），只有讨论时打开「讨论」页签。
    */
-  private blockingRequest(request: BlockingRequest, blockers: readonly Review[], threads: number): HTMLElement {
+  private blockingRequest(
+    request: BlockingRequest,
+    sameBranch: boolean,
+    blockers: readonly Review[],
+    threads: number
+  ): HTMLElement {
     const box = element('div', '', 'space-y-1 rounded-box border border-error/40 bg-error/10 px-3 py-2');
     box.dataset['testid'] = 'pr-blocking-request';
     box.dataset['prId'] = request.id;
     const head = element('div', '', 'flex flex-wrap items-center justify-between gap-2');
+    const status = tx(prStatus[request.status].label);
     head.append(
-      withUserContent(
-        '在变更请求「{v0}」（{v1}）上',
-        { v0: request.title, v1: tx(prStatus[request.status].label) },
-        'v0',
-        'min-w-0 text-sm font-medium break-words'
-      ),
+      sameBranch ?
+        withUserContent(
+          '在变更请求「{v0}」（{v1}）上',
+          { v0: request.title, v1: status },
+          'v0',
+          'min-w-0 text-sm font-medium break-words'
+        )
+      : withUserContent(
+          '在分支「{v0}」的变更请求「{v1}」（{v2}）上',
+          { v0: request.branch, v1: request.title, v2: status },
+          ['v0', 'v1'],
+          'min-w-0 text-sm font-medium break-words'
+        ),
       button('打开这条变更请求', () => this.openRequest(request.id, blockers.length ? this.tab : 'discussion'), false, {
         tone: 'ghost',
         size: 'xs',
@@ -1529,10 +1562,16 @@ function approveGate(candidate: CandidateSummary | null, noStage: boolean): Gate
   return noStage ? 'no-stage' : null;
 }
 
+/** 拦截项所在之处与对应的原因码：退回修改、讨论各一个，按先后取第一个有拦截项的地方。 */
+const placeGates: readonly (readonly [BlockerPlace, GateCode, GateCode])[] = [
+  ['here', 'blockers', 'threads'],
+  ['branch', 'branch-blockers', 'branch-threads'],
+  ['origin', 'origin-blockers', 'origin-threads']
+];
 /**
- * 合并到主干的停用原因：同批准的前三项，另有未解除的退回修改与未处理的必须处理讨论（AC#4），两者按分支判定（AC#13）——在这一条上的先于
- * 只在同一条分支另一条变更请求上的，退回修改先于讨论（同服务端的拒绝次序）。缺有效批准不在这里拦，由服务端写明原因（合并条件清单归
- * ADMIN-US-263）。
+ * 合并到主干的停用原因：同批准的前三项，另有未解除的退回修改与未处理的必须处理讨论（AC#4），两者按分支连同来源链判定（AC#13、AC#14）——
+ * 退回修改先于讨论（同服务端的拒绝次序），各自在这一条上的先于同一条分支另一条上的、再先于另存前的原分支上的。缺有效批准不在这里拦，由服务端
+ * 写明原因（合并条件清单归 ADMIN-US-263）。
  */
 function mergeGate(
   pr: PullRequest,
@@ -1542,10 +1581,12 @@ function mergeGate(
 ): GateCode | null {
   const first = approveGate(current ? candidate : null, false);
   if (first) return first;
-  const { blockers, threads } = detail.governance;
-  if (blockers.length) return blockers.some(blocker => blocker.prId === pr.id) ? 'blockers' : 'branch-blockers';
-  if (!threads.length) return null;
-  return threads.some(thread => thread.prId === pr.id) ? 'threads' : 'branch-threads';
+  const { blockers, threads, requests } = detail.governance;
+  const reviewPlaces = new Set(blockers.map(blocker => placeOf(pr, requests, blocker.prId)));
+  const threadPlaces = new Set(threads.map(thread => placeOf(pr, requests, thread.prId)));
+  const review = placeGates.find(([place]) => reviewPlaces.has(place));
+  if (review) return review[1];
+  return placeGates.find(([place]) => threadPlaces.has(place))?.[2] ?? null;
 }
 
 /**

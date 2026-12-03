@@ -2262,6 +2262,31 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     await vi.waitFor(() => expect(detail).toHaveBeenCalledTimes(5));
     expect(detail.mock.calls.slice(3).map(([, pr]) => pr.id)).toEqual(['a', 'b']);
   });
+  it('另存出的分支上的变更请求同样随来源分支上的变化过期（ADMIN-US-262 AC#14：拦截项沿来源链推导，隔两层也算）；与它无关的分支不动', async () => {
+    const { controller, signal, revision } = await joined();
+    const branch = (id: string, originTaskId: string | null) => ({
+      id,
+      name: id,
+      ownerId: 'alice',
+      base: root,
+      head: root,
+      originTaskId
+    });
+    controller.snapshot = {
+      ...controller.snapshot!,
+      tasks: [branch('task', null), branch('copy', 'task'), branch('third', 'copy'), branch('other', null)],
+      prs: [openPr('a'), { ...openPr('c'), taskId: 'third' }, { ...openPr('x'), taskId: 'other' }]
+    };
+    const detail = vi.spyOn(controller.reader, 'prDetail').mockImplementation(async (_, pr) => detailFor(pr.id));
+    for (const id of ['a', 'c', 'x']) controller.prDetail(id);
+    await vi.waitFor(() => expect(detail).toHaveBeenCalledTimes(3));
+    vi.spyOn(controller.reader, 'version').mockResolvedValue({ revision: revision + 1, auditCount: 1, head: root });
+    signal({ revision: revision + 1, kinds: ['details', 'audit'], prIds: ['a'] });
+    await vi.waitFor(() => expect(controller.snapshot!.revision).toBe(revision + 1));
+    for (const id of ['a', 'c', 'x']) expect(controller.prDetail(id)).toEqual(detailFor(id));
+    await vi.waitFor(() => expect(detail).toHaveBeenCalledTimes(5));
+    expect(detail.mock.calls.slice(3).map(([, pr]) => pr.id)).toEqual(['a', 'c']);
+  });
   it('Supabase 查询暂不可用时提示并保留会话、任务与待上传的提交，恢复后补齐，不伪报同步成功', async () => {
     const { controller, team, ledger, database } = await joined();
     await controller.openTask('task');

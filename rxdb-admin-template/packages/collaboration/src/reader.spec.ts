@@ -368,6 +368,7 @@ describe('PR 详情与内容推导', () => {
       seq
     });
     const { source } = memorySource({
+      admin_tasks: [task('task', 1)],
       admin_candidates: [candidate],
       admin_reviews: [
         review('r1', 'bob', 'approve', 1),
@@ -480,6 +481,7 @@ describe('PR 详情与内容推导', () => {
       seq
     });
     const { source, queries } = memorySource({
+      admin_tasks: [{ ...task('task', 1), name: '调价' }, task('other', 2)],
       admin_prs: [
         { ...pr('old', 1, 'task'), status: 'merged' },
         { ...pr('a', 2, 'task'), title: '调价 A', status: 'closed' },
@@ -525,7 +527,7 @@ describe('PR 详情与内容推导', () => {
       prId: 'b',
       blockers: [expect.objectContaining({ id: 'r2', prId: 'a', reviewerId: 'bob' })],
       threads: [{ id: 't-a', prId: 'a' }],
-      requests: [{ id: 'a', title: '调价 A', status: 'closed' }],
+      requests: [{ id: 'a', title: '调价 A', status: 'closed', taskId: 'task', branch: '调价' }],
       stages: []
     });
     // 这一条自己的审核记录与讨论照旧只有它的
@@ -538,6 +540,88 @@ describe('PR 详情与内容推导', () => {
     expect(where('admin_threads')).toContainEqual(
       expect.objectContaining({ pr_id: { in: ['a'] }, required: { eq: true }, resolved: { eq: false } })
     );
+  });
+  it('另存出的分支沿来源链推导（ADMIN-US-262 AC#14）：沿 origin_task_id 逐条读来源分支，另读来源分支名下的变更请求与其中未合并分支上各条的审核记录与未解决的必须处理讨论；拦截项写明在哪条分支的哪一条上；来源链上已合并的分支不参与、不读它的审核记录', async () => {
+    const review = (id: string, prId: string, reviewer: string, seq: number) => ({
+      ...scope,
+      id,
+      pr_id: prId,
+      reviewer_id: reviewer,
+      source: 's',
+      candidate_id: null,
+      stage_id: 'review',
+      decision: 'request_changes',
+      generation: 1,
+      revision: 1,
+      reason: '价格要再核对',
+      at: seq,
+      dismissed_reviewer_id: null,
+      seq
+    });
+    const { source, queries } = memorySource({
+      // 「调价三」另存自「调价二」，「调价二」另存自「调价」；「调价二」已合并
+      admin_tasks: [
+        { ...task('task', 1), name: '调价' },
+        { ...task('copy', 2), name: '调价二', origin_task_id: 'task' },
+        { ...task('third', 3), name: '调价三', origin_task_id: 'copy' }
+      ],
+      admin_prs: [
+        { ...pr('a', 1, 'task'), title: '调价 A' },
+        { ...pr('m', 2, 'copy'), title: '调价二 M', status: 'merged' },
+        { ...pr('c', 3, 'third'), title: '调价三 C' }
+      ],
+      admin_reviews: [review('r1', 'a', 'bob', 1), review('r2', 'm', 'carol', 2)],
+      admin_threads: [
+        {
+          ...scope,
+          id: 't-a',
+          pr_id: 'a',
+          candidate_id: null,
+          record_id: null,
+          field: null,
+          required: true,
+          resolved: false,
+          resolved_candidate_id: null,
+          revision: 0,
+          seq: 1
+        }
+      ]
+    });
+    const reader = new CollaborationReader(() => source);
+    const members = ['alice', 'bob', 'carol'].map(id => ({
+      id,
+      email: id,
+      permissions: ['read', 'review'] as ('read' | 'review')[],
+      generation: 1,
+      active: true
+    }));
+    const detail = await reader.prDetail(
+      workspace,
+      {
+        ...{ id: 'c', taskId: 'third', authorId: 'alice', title: '调价三 C', description: '', target: 'shared' as const },
+        status: 'review',
+        revision: 1,
+        candidateId: null,
+        subscribers: []
+      },
+      { members, policy: { version: 2, stages: [] } }
+    );
+    expect(detail.governance).toEqual({
+      prId: 'c',
+      blockers: [expect.objectContaining({ id: 'r1', prId: 'a', reviewerId: 'bob' })],
+      threads: [{ id: 't-a', prId: 'a' }],
+      requests: [{ id: 'a', title: '调价 A', status: 'review', taskId: 'task', branch: '调价' }],
+      stages: []
+    });
+    const where = (view: string) =>
+      queries.filter(entry => entry.view === view).map(entry => (entry.query as RowQuery).where);
+    expect(where('admin_tasks').map(filter => filter['id'])).toEqual([{ eq: 'third' }, { eq: 'copy' }, { eq: 'task' }]);
+    expect(where('admin_prs')).toEqual([
+      expect.objectContaining({ task_id: { eq: 'third' } }),
+      expect.objectContaining({ task_id: { in: ['copy', 'task'] } })
+    ]);
+    expect(where('admin_reviews')).toContainEqual(expect.objectContaining({ pr_id: { in: ['a'] } }));
+    expect(where('admin_reviews')).not.toContainEqual(expect.objectContaining({ pr_id: { in: ['m', 'a'] } }));
   });
   it('推导内容时核对共享头：服务端的共享头已不是手里的版本就按版本已变化拒绝，读取函数返回 NULL 即无权访问', async () => {
     const shared = vi.fn((args: Row) => ({

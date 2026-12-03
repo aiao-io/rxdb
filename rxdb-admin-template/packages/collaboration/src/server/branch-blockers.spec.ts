@@ -78,17 +78,17 @@ async function branch(space: MemoryWorkspace, records: Records) {
   await act(space, { type: 'task', id: 'tiaojia', name: '调价', expectedHead: space.state.head }, jia);
   await push(space, records);
 }
-/** 甲送审「调价」：变更请求标识与标题由调用方给。 */
-const submit = (space: MemoryWorkspace, id: string, title: string) =>
+/** 甲送审一条分支（缺省「调价」）：变更请求标识与标题由调用方给。 */
+const submit = (space: MemoryWorkspace, id: string, title: string, taskId = 'tiaojia') =>
   act(
     space,
     {
       type: 'submit',
       id,
-      taskId: 'tiaojia',
+      taskId,
       title,
       description: '',
-      expectedSource: space.state.tasks['tiaojia'].head
+      expectedSource: space.state.tasks[taskId].head
     },
     jia
   );
@@ -100,7 +100,7 @@ const review = (space: MemoryWorkspace, prId: string, reviewer: Identity, decisi
       type: 'review',
       prId,
       candidateId: space.state.prs[prId].candidateId,
-      expectedSource: space.state.tasks['tiaojia'].head,
+      expectedSource: space.state.tasks[space.state.prs[prId].taskId].head,
       stageId: 'review',
       decision,
       reason: decision === 'approve' ? '' : '价格要再核对',
@@ -123,19 +123,35 @@ function merge(space: MemoryWorkspace, prId: string, merger: Identity) {
     merger
   );
 }
-/** 甲一键合并「调价」到主干。 */
-const mergeBranch = (space: MemoryWorkspace) =>
+/** 甲一键合并一条分支（缺省「调价」）到主干。 */
+const mergeBranch = (space: MemoryWorkspace, taskId = 'tiaojia') =>
   act(
     space,
     {
       type: 'merge_branch',
-      taskId: 'tiaojia',
-      title: '调价',
+      taskId,
+      title: space.state.tasks[taskId].name,
       description: '',
-      expectedSource: space.state.tasks['tiaojia'].head
+      expectedSource: space.state.tasks[taskId].head
     },
     jia
   );
+/**
+ * 甲把分支 `from` 另存为新分支 `id`（名称 `name`，同「需要处理」里分叉之后的「另存为新分支」与绕过界面的 `fork` 命令）：分叉点是它此刻的
+ * 分支头，另存带上一个新版本，新增一条名为 `record` 的分类（记录标识就用新分支的标识）。
+ */
+async function forkBranch(space: MemoryWorkspace, from: string, id: string, name: string, record: string) {
+  const head = space.state.tasks[from].head;
+  const before = (await space.commit(admin, head)).records;
+  const commit = taskCommit({
+    id: `${id}-${++serial}`,
+    parent: head,
+    authorId: jia.id,
+    message: name,
+    changes: diffAssets(before, { ...before, [id]: category(record) })
+  });
+  return act(space, { type: 'fork', id, name, taskId: from, expectedHead: head, commits: [commit] }, jia);
+}
 /** 撤回（作者）或关闭变更请求。 */
 const withdraw = (space: MemoryWorkspace, prId: string) =>
   act(space, { type: 'pr_state', prId, status: 'closed', expectedRevision: space.state.prs[prId].revision }, jia);
@@ -166,10 +182,8 @@ const untouched = (space: MemoryWorkspace) =>
     audit: space.state.audit.length
   });
 
-/**
- * AC#13 的前置：甲的分支「调价」上，变更请求 A 有审核者乙的退回修改与乙标为必须处理、未解决的讨论 t-a；随后甲撤回 A。
- */
-async function withdrawnA(protection: 'none' | 'review' = 'none') {
+/** AC#14 的前置：甲的分支「调价」上，变更请求 A 审核中，有审核者乙的退回修改与乙标为必须处理、未解决的讨论 t-a。 */
+async function blockedA(protection: 'none' | 'review' = 'none') {
   const space = create(protection);
   await branch(space, { d: category('显示器') });
   await submit(space, 'cr-a', '调价 A');
@@ -189,6 +203,11 @@ async function withdrawnA(protection: 'none' | 'review' = 'none') {
     },
     yi
   );
+  return space;
+}
+/** AC#13 的前置：同 {@link blockedA}，随后甲撤回 A。 */
+async function withdrawnA(protection: 'none' | 'review' = 'none') {
+  const space = await blockedA(protection);
   await withdraw(space, 'cr-a');
   return space;
 }
@@ -416,5 +435,110 @@ describe('按分支预读：合并、一键合并与撤销读分支名下的全�
     expect(space.lastLocked).toEqual(['cr-a', 'cr-b']);
     expect(space.lastLocked).toEqual(expect.arrayContaining([...sendBack]));
     expect(blockers(space.state, 'cr-b').map(item => `${item.reviewerId}@${item.prId}`)).toEqual(['yi@cr-b']);
+  });
+});
+
+/** 拦在「调价」的 A 上的两项，从另一条分支看过去时详情的写法：写明分支（标识与名称）与变更请求（标识与标题）。 */
+const onTiaojiaA = {
+  reviews: [{ prId: 'cr-a', title: '调价 A', taskId: 'tiaojia', branch: '调价', reviewerId: 'yi' }],
+  threads: [{ prId: 'cr-a', title: '调价 A', taskId: 'tiaojia', branch: '调价', threadId: 't-a' }]
+};
+
+describe('另存为新分支沿来源链延续拦截项（ADMIN-US-262 AC#14，契约 C12 同日第二次拍板，RV-01a23953483779e695598ab503445471）', () => {
+  it('AC#14 甲把「调价」另存为「调价二」：另存照常成功、记下来源；对「调价二」一键合并被拒（review），详情写明拦在分支「调价」的 A 上的退回修改与讨论；分支、主干与变更请求都不变，预读之前就以同样的错误拒绝', async () => {
+    const space = await blockedA();
+    await expect(forkBranch(space, 'tiaojia', 'copy', '调价二', '键盘')).resolves.toMatchObject({ taskId: 'copy' });
+    expect(space.state.tasks['copy']).toMatchObject({ name: '调价二', originTaskId: 'tiaojia', ownerId: jia.id });
+    const before = untouched(space);
+    expect(await refusal(() => mergeBranch(space, 'copy'))).toMatchObject({
+      code: 'review',
+      message: '存在未解除的退回修改',
+      details: onTiaojiaA
+    });
+    expect(untouched(space)).toEqual(before);
+    const command = {
+      operationId: 'op',
+      type: 'merge_branch',
+      taskId: 'copy',
+      title: '调价二',
+      description: '',
+      expectedSource: space.state.tasks['copy'].head
+    } as Command;
+    expect((await refusal(() => plan(space.state, jia, command))).code).toBe('review');
+  });
+
+  it('AC#14 对「调价二」送审得到 C 照常；合并 C 被拒（review，拦在「调价」的 A 上）；乙在 C 上批准不解除他在 A 上的退回修改，在 A 上批准之后只剩讨论（thread）；讨论在 A 上解决之后合并 C 成功', async () => {
+    const space = await blockedA();
+    await forkBranch(space, 'tiaojia', 'copy', '调价二', '键盘');
+    await expect(submit(space, 'cr-c', '调价二 C', 'copy')).resolves.toMatchObject({ prId: 'cr-c' });
+    let before = untouched(space);
+    expect(await refusal(() => merge(space, 'cr-c', admin))).toMatchObject({ code: 'review', details: onTiaojiaA });
+    expect(untouched(space)).toEqual(before);
+    await review(space, 'cr-c', yi, 'approve');
+    expect(await refusal(() => merge(space, 'cr-c', admin))).toMatchObject({
+      code: 'review',
+      details: { reviews: onTiaojiaA.reviews }
+    });
+    await review(space, 'cr-a', yi, 'approve');
+    before = untouched(space);
+    expect(await refusal(() => merge(space, 'cr-c', admin))).toMatchObject({
+      code: 'thread',
+      details: { reviews: [], threads: onTiaojiaA.threads }
+    });
+    expect(untouched(space)).toEqual(before);
+    await resolve(space, 't-a', jia);
+    await merge(space, 'cr-c', admin);
+    expect(space.state.prs['cr-c'].status).toBe('merged');
+    // 原分支照旧：A 还在审核中，「调价」没有因为另存出的那条合并而变化
+    expect(space.state.prs['cr-a'].status).toBe('review');
+  });
+
+  it('AC#14 管理员在 A 上撤销乙的退回修改同样解除；隔两层另存（「调价二」再另存为「调价三」）照样带着 A 上的拦截项，讨论解决之后一键合并成功', async () => {
+    const space = await blockedA();
+    await forkBranch(space, 'tiaojia', 'copy', '调价二', '键盘');
+    await forkBranch(space, 'copy', 'third', '调价三', '鼠标');
+    expect(await refusal(() => mergeBranch(space, 'third'))).toMatchObject({ code: 'review', details: onTiaojiaA });
+    await dismiss(space, 'cr-a', admin);
+    expect(await refusal(() => mergeBranch(space, 'third'))).toMatchObject({
+      code: 'thread',
+      details: { reviews: [], threads: onTiaojiaA.threads }
+    });
+    await resolve(space, 't-a', jia);
+    const result = await mergeBranch(space, 'third');
+    expect(space.state.prs[String(result['prId'])]).toMatchObject({ taskId: 'third', status: 'merged' });
+  });
+
+  it('来源分支已合并时不再拦：「调价」在拦截项解除之后合并，从它另存出的分支上不再出现 A 上的那几项；新分支自己的退回修改照旧拦着它自己', async () => {
+    const space = await blockedA();
+    await review(space, 'cr-a', yi, 'approve');
+    await resolve(space, 't-a', jia);
+    await merge(space, 'cr-a', admin);
+    await forkBranch(space, 'tiaojia', 'copy', '调价二', '键盘');
+    await submit(space, 'cr-c', '调价二 C', 'copy');
+    await review(space, 'cr-c', geng, 'request_changes');
+    expect(await refusal(() => merge(space, 'cr-c', admin))).toMatchObject({
+      code: 'review',
+      details: { reviews: [{ prId: 'cr-c', taskId: 'copy', branch: '调价二', reviewerId: 'geng' }], threads: [] }
+    });
+  });
+
+  it('按来源链预读、只多读不多锁：合并 C 与一键合并「调价二」读了来源分支「调价」与它名下的变更请求、审核记录与必须处理的讨论，加行锁的仍只有自己这条分支上的变更请求', async () => {
+    const space = await blockedA();
+    await forkBranch(space, 'tiaojia', 'copy', '调价二', '键盘');
+    await refusal(() => mergeBranch(space, 'copy'));
+    let loaded = space.lastLoaded!;
+    expect(Object.keys(loaded.tasks).sort()).toEqual(['copy', 'tiaojia']);
+    expect(Object.keys(loaded.prs)).toEqual(['cr-a']);
+    expect(loaded.reviews.map(item => item.prId)).toEqual(['cr-a']);
+    expect(Object.keys(loaded.threads)).toEqual(['t-a']);
+    expect(space.lastLocked).toEqual([]);
+    await submit(space, 'cr-c', '调价二 C', 'copy');
+    await refusal(() => merge(space, 'cr-c', admin));
+    loaded = space.lastLoaded!;
+    expect(Object.keys(loaded.tasks).sort()).toEqual(['copy', 'tiaojia']);
+    expect(Object.keys(loaded.prs).sort()).toEqual(['cr-a', 'cr-c']);
+    expect(loaded.reviews.map(item => item.prId)).toEqual(['cr-a']);
+    expect(Object.keys(loaded.threads)).toEqual(['t-a']);
+    expect(space.lastLocked).toEqual(['cr-c']);
   });
 });

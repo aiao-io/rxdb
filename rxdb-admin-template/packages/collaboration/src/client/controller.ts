@@ -1,5 +1,6 @@
 import type { WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { lineageOf } from '../approval.js';
 import type { SharedBranch } from '../derive.js';
 import {
   auditPageSize,
@@ -1733,12 +1734,15 @@ export class CollaborationController extends EventTarget {
     return this.workspace;
   }
   /**
-   * 失效通知点到的 PR，连同团队页里同一条分支上的其余各条（ADMIN-US-262 AC#13）：详情里的退回修改与必须处理讨论按分支推导，一条上的审核或
-   * 讨论变了，同分支各条的详情都要重读。团队页里没有的 PR 只按它自己。
+   * 失效通知点到的 PR，连同团队页里同一条分支上、以及来源链经过这条分支（从它另存出来）的分支上的各条（ADMIN-US-262 AC#13、AC#14）：详情里的
+   * 退回修改与必须处理讨论按分支连同来源链推导，一条上的审核或讨论变了，这些详情都要重读。团队页里没有的 PR 只按它自己；来源链按团队页里的
+   * 分支记录追溯，记录不在团队页里的那一段追不到。
    */
   private branchPeers(data: WorkspaceSummary, prIds: readonly string[]): string[] {
-    const tasks = new Set(data.prs.filter(pr => prIds.includes(pr.id)).map(pr => pr.taskId));
-    return [...new Set([...prIds, ...data.prs.filter(pr => tasks.has(pr.taskId)).map(pr => pr.id)])];
+    const named = new Set(data.prs.filter(pr => prIds.includes(pr.id)).map(pr => pr.taskId));
+    const tasks = Object.fromEntries(data.tasks.map(task => [task.id, task]));
+    const peers = data.prs.filter(pr => lineageOf(tasks, pr.taskId).some(id => named.has(id)));
+    return [...new Set([...prIds, ...peers.map(pr => pr.id)])];
   }
   /** 读取一个 PR 的详情：以团队页里的 PR、成员与策略推导审批进度；PR 已不在团队页里时按版本已变化处理。 */
   private async fetchDetail(prId: string): Promise<PullRequestDetail> {
