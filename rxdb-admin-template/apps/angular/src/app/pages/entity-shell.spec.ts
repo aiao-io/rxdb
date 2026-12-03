@@ -28,7 +28,11 @@ describe('实体壳页的重定向（ADMIN-US-238；ADMIN-US-237 站点根与 /l
       providers: [
         provideZonelessChangeDetection(),
         provideRouter([
-          { path: 'entities', component: EntityShell, children: [{ path: ':namespace/:name', component: EntityListStub }] },
+          {
+            path: 'entities',
+            component: EntityShell,
+            children: [{ path: ':namespace/:name', component: EntityListStub }]
+          },
           {
             path: 'local/entities',
             component: EntityShell,

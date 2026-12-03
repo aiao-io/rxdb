@@ -251,7 +251,9 @@ function branchGovernance(
     members,
     [pr, ...others],
     [...reviews].sort(bySeq).map(reviewOf),
-    [...threads].sort(bySeq).map(row => ({ id: row.id, prId: row.pr_id, required: row.required, resolved: row.resolved }))
+    [...threads]
+      .sort(bySeq)
+      .map(row => ({ id: row.id, prId: row.pr_id, required: row.required, resolved: row.resolved }))
   );
   const where = new Set([...found.reviews, ...found.threads].map(item => item.prId));
   return {
@@ -465,7 +467,13 @@ export class CollaborationReader {
         threadOf(thread, comments.filter(comment => comment.thread_id === thread.id).map(commentOf))
       ),
       governance: {
-        ...branchGovernance(members, pr, others, [...reviews, ...elsewhere.reviews], [...threads, ...elsewhere.threads]),
+        ...branchGovernance(
+          members,
+          pr,
+          others,
+          [...reviews, ...elsewhere.reviews],
+          [...threads, ...elsewhere.threads]
+        ),
         stages: current ? stageProgress(team.policy, members, list, pr, current) : []
       }
     };

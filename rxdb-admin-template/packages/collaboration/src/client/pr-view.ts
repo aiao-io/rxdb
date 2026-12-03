@@ -96,14 +96,7 @@ type RefreshRight = 'send' | 'conflict' | 'wait' | 'none';
  * `blockers`、`threads`，只在同一条分支的另一条变更请求上的是 `branch-blockers`、`branch-threads`。
  */
 type GateCode =
-  | 'preview-stale'
-  | 'conflicts'
-  | 'checks'
-  | 'no-stage'
-  | 'blockers'
-  | 'branch-blockers'
-  | 'threads'
-  | 'branch-threads';
+  'preview-stale' | 'conflicts' | 'checks' | 'no-stage' | 'blockers' | 'branch-blockers' | 'threads' | 'branch-threads';
 /** 停用原因的文案（中文原文）：写在入口下方，读屏经 `aria-describedby` 读出；与服务端拒绝时的说法相同。 */
 const gateTexts: Readonly<Record<GateCode, string>> = {
   'preview-stale': '合并预览待刷新，刷新之后才能批准与合并',
@@ -1083,12 +1076,12 @@ export class PullRequestView {
         'v0',
         'min-w-0 text-sm font-medium break-words'
       ),
-      button(
-        '打开这条变更请求',
-        () => this.openRequest(request.id, blockers.length ? this.tab : 'discussion'),
-        false,
-        { tone: 'ghost', size: 'xs', icon: 'arrow-right', testid: 'pr-blocking-open' }
-      )
+      button('打开这条变更请求', () => this.openRequest(request.id, blockers.length ? this.tab : 'discussion'), false, {
+        tone: 'ghost',
+        size: 'xs',
+        icon: 'arrow-right',
+        testid: 'pr-blocking-open'
+      })
     );
     const items = element('ul', '', 'space-y-0.5 text-sm');
     for (const blocker of blockers)

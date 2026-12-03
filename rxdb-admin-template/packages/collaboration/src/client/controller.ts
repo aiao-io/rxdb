@@ -1492,7 +1492,13 @@ export class CollaborationController extends EventTarget {
     const revision = fresh[fresh.length - 1].revision;
     const epoch = this.generation;
     if (detailKinds.some(kind => kinds.has(kind))) this.details.invalidate();
-    else this.details.invalidate(this.branchPeers(data, fresh.flatMap(signal => signal.prIds)));
+    else
+      this.details.invalidate(
+        this.branchPeers(
+          data,
+          fresh.flatMap(signal => signal.prIds)
+        )
+      );
     const noticed = fresh.some(signal => signal.noticeUserIds.includes(user.id));
     const teamChanged = teamKinds.some(kind => kinds.has(kind));
     const [shared, version, notices] = await this.current(

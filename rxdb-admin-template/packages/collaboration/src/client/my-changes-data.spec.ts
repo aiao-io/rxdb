@@ -1,7 +1,13 @@
 import type { CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { describe, expect, it, vi } from 'vitest';
 import type { CommitSummary } from '../model.js';
-import { incomingPageSize, readIncoming, readIncomingMore, readPendingChanges, type MyChangesSource } from './my-changes-data.js';
+import {
+  incomingPageSize,
+  readIncoming,
+  readIncomingMore,
+  readPendingChanges,
+  type MyChangesSource
+} from './my-changes-data.js';
 import { MemoryTeamDatabase } from './team.testing.js';
 
 type Unit = CommitExchangeRecord['units'][number];
@@ -53,7 +59,9 @@ describe('修改页签的清单（ADMIN-US-231）', () => {
   });
 
   it('版本里的变更在前、工作树条目在后折成一条记录一行；放弃会丢的只算工作树；未完成上传的版本写明记录数与改过的记录（AC#4、AC#15）', async () => {
-    const { database, value } = source({ task: { context: { taskId: 'task-1' }, remoteHead: 'remote-head', unpushed: 1 } });
+    const { database, value } = source({
+      task: { context: { taskId: 'task-1' }, remoteHead: 'remote-head', unpushed: 1 }
+    });
     database.branches.get('main')!.entries.push(unit('a'), unit('c', 'insert'));
     vi.spyOn(database.tree, 'exportCommits').mockResolvedValue({
       headCommitId: 'v1',
@@ -125,7 +133,10 @@ describe('历史页签的待拉取（ADMIN-US-231 AC#5、AC#6）', () => {
     };
     history.mockResolvedValueOnce({ commits: [summary('m100')], nextBefore: null });
     const next = await readIncomingMore(value, group);
-    expect(history).toHaveBeenLastCalledWith(expect.anything(), group.range, { before: 'm99', limit: incomingPageSize });
+    expect(history).toHaveBeenLastCalledWith(expect.anything(), group.range, {
+      before: 'm99',
+      limit: incomingPageSize
+    });
     expect(next.versions.map(version => version.id)).toEqual(['m100']);
     expect(next.before).toBeNull();
     await expect(readIncomingMore(value, next)).resolves.toBe(next);

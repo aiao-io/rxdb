@@ -263,9 +263,9 @@ test(
     await adminSide.context.close();
     // 甲点「合并到主干」：退回修改已解除，只剩 A 上的讨论拦着
     await confirmMergeToMain(page);
-    await expect(
-      page.getByText(blockedText('变更请求「{v0}」的必须处理的讨论', a.title), { exact: true })
-    ).toBeVisible(settled);
+    await expect(page.getByText(blockedText('变更请求「{v0}」的必须处理的讨论', a.title), { exact: true })).toBeVisible(
+      settled
+    );
     // 甲在 A 上解决讨论，之后一键合并成功：这条分支上多出一条已合并的变更请求
     await resolveDiscussion(page, a.title);
     await mergeToMain(page);

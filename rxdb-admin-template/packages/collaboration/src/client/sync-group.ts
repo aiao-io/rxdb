@@ -61,7 +61,9 @@ let groupSequence = 0;
  * @param state - 内核快照
  * @returns 停用原因；可用时为 null
  */
-export function syncActionReason(state: Pick<SyncWorkbenchState, 'action' | 'pushDisabledReason' | 'pullDisabledReason'>) {
+export function syncActionReason(
+  state: Pick<SyncWorkbenchState, 'action' | 'pushDisabledReason' | 'pullDisabledReason'>
+) {
   return state.action === 'push' ? state.pushDisabledReason : state.pullDisabledReason;
 }
 
@@ -139,8 +141,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     if (state.pushable) node.append(countBadge('↑', state.pushable, 'sync-pushable-count'));
     if (state.action === 'check' && state.checkedAt !== null && !compact)
       node.append(element('span', relativeTime(state.checkedAt), 'text-xs font-normal text-base-content/70', true));
-    const checked =
-      state.checkedAt === null ? null : tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) });
+    const checked = state.checkedAt === null ? null : tx('上次检查：{v0}', { v0: relativeTime(state.checkedAt) });
     if (state.checkedAt !== null && checked) {
       node.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();
       node.setAttribute('aria-description', checked);
@@ -357,4 +358,3 @@ function pullDetail(pull: SyncPullDetail, navigate: ((path: string) => void) | u
   }
   return parts;
 }
-

@@ -98,48 +98,51 @@ export class TreeItemDirective implements Highlightable {
             mode="single"
             uiTree
           >
-    <ng-template #rows let-items>
-      @for (item of items; track item.value) {
-        <div
-          class="group/field-tree outline-none"
-          [attr.data-rxdb-field]="item.node.value"
-          [value]="item.value"
-          uiTreeItem
-        >
-          <div
-            class="group-focus-visible/field-tree:bg-base-200 group-data-[selected]/field-tree:bg-primary/15 hover:bg-base-200 flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-sm"
-            uiTreeItemLabel
-          >
-            <svg
-              class="size-3.5 shrink-0"
-              [class]="typeColorMap[item.node.type] ?? defaultTypeColor"
-              [lucideIcon]="typeIconMap[item.node.type] ?? defaultTypeIcon"
-              aria-hidden="true"
-            ></svg>
-            <span class="min-w-0 grow truncate">{{ item.label }}</span>
-            @if (item.node.children?.length) {
-              <span class="text-xs opacity-40">{{ item.node.children.length }}</span>
-              <svg
-                class="size-3.5 opacity-50 group-data-[expanded]/field-tree:rotate-90"
-                aria-hidden="true"
-                lucideChevronRight
-              ></svg>
-            } @else {
-              <svg
-                class="text-primary hidden size-3 group-data-[selected]/field-tree:block"
-                aria-hidden="true"
-                lucideCheck
-              ></svg>
-            }
-          </div>
-          @if (item.children?.length) {
-            <div class="pl-3" uiTreeGroup>
-              <ng-container [ngTemplateOutlet]="rows" [ngTemplateOutletContext]="{ $implicit: item.children }" />
-            </div>
-          }
-        </div>
-      }
-    </ng-template>
+            <ng-template #rows let-items>
+              @for (item of items; track item.value) {
+                <div
+                  class="group/field-tree outline-none"
+                  [attr.data-rxdb-field]="item.node.value"
+                  [value]="item.value"
+                  uiTreeItem
+                >
+                  <div
+                    class="group-focus-visible/field-tree:bg-base-200 group-data-[selected]/field-tree:bg-primary/15 hover:bg-base-200 flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-sm"
+                    uiTreeItemLabel
+                  >
+                    <svg
+                      class="size-3.5 shrink-0"
+                      [class]="typeColorMap[item.node.type] ?? defaultTypeColor"
+                      [lucideIcon]="typeIconMap[item.node.type] ?? defaultTypeIcon"
+                      aria-hidden="true"
+                    ></svg>
+                    <span class="min-w-0 grow truncate">{{ item.label }}</span>
+                    @if (item.node.children?.length) {
+                      <span class="text-xs opacity-40">{{ item.node.children.length }}</span>
+                      <svg
+                        class="size-3.5 opacity-50 group-data-[expanded]/field-tree:rotate-90"
+                        aria-hidden="true"
+                        lucideChevronRight
+                      ></svg>
+                    } @else {
+                      <svg
+                        class="text-primary hidden size-3 group-data-[selected]/field-tree:block"
+                        aria-hidden="true"
+                        lucideCheck
+                      ></svg>
+                    }
+                  </div>
+                  @if (item.children?.length) {
+                    <div class="pl-3" uiTreeGroup>
+                      <ng-container
+                        [ngTemplateOutlet]="rows"
+                        [ngTemplateOutletContext]="{ $implicit: item.children }"
+                      />
+                    </div>
+                  }
+                </div>
+              }
+            </ng-template>
             <ng-container [ngTemplateOutlet]="rows" [ngTemplateOutletContext]="{ $implicit: view().items }" />
           </div>
         } @else {

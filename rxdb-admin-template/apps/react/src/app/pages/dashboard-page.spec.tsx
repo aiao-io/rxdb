@@ -362,11 +362,19 @@ describe('Dashboard 页面', () => {
     it('快捷入口的链接保持不变，文案随语言切换', async () => {
       const view = renderPage();
       const links = within(view.getByTestId('dashboard-quick-actions')).getAllByRole('link');
-      expect(links.map(link => link.getAttribute('href'))).toEqual(['/local/entities/assets/Asset', '/local/search', '/local/backup']);
+      expect(links.map(link => link.getAttribute('href'))).toEqual([
+        '/local/entities/assets/Asset',
+        '/local/search',
+        '/local/backup'
+      ]);
       expect(links.map(link => link.textContent)).toEqual(['管理资产', '搜索记录', '备份 / 恢复']);
 
       await act(async () => view.runtime.setLocale('en'));
-      expect(links.map(link => link.getAttribute('href'))).toEqual(['/local/entities/assets/Asset', '/local/search', '/local/backup']);
+      expect(links.map(link => link.getAttribute('href'))).toEqual([
+        '/local/entities/assets/Asset',
+        '/local/search',
+        '/local/backup'
+      ]);
       expect(links.map(link => link.textContent)).toEqual(['Manage assets', 'Search records', 'Backup / Restore']);
     });
   });

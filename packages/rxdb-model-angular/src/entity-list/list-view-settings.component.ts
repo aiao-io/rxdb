@@ -96,5 +96,4 @@ export class ListViewSettingsComponent {
   protected closeFields(open: boolean): void {
     if (!open) this.#controller?.cancelDrag();
   }
-
 }

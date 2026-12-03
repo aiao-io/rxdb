@@ -27,7 +27,7 @@ import { pendingPrefix, TaskLedger, type Context } from './task-ledger.js';
 import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
 import { sharedBranchId, type SpaceCoordinator } from './team-tasks.js';
-import { MemoryTeamDatabase, memoryStorage } from './team.testing.js';
+import { memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
 const controllers: CollaborationController[] = [];
@@ -658,13 +658,25 @@ describe('client concurrency and recovery', () => {
     expect(send).toHaveBeenCalledTimes(1);
     // 服务端其实已经接受了这次另存：回执查得到，新任务在团队页里
     const forkId = request.command!['id'] as string;
-    space.state.tasks[forkId] = { id: forkId, name: 'Saved fork', ownerId: 'alice', base: root, head, originTaskId: 'task' };
+    space.state.tasks[forkId] = {
+      id: forkId,
+      name: 'Saved fork',
+      ownerId: 'alice',
+      base: root,
+      head,
+      originTaskId: 'task'
+    };
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     vi.mocked(controller.reader.receipt).mockResolvedValue({ status: 'accepted', value: { taskId: forkId, head } });
     expect(await controller.confirmRequest(request.operationId)).toBe('accepted');
     expect(send).toHaveBeenCalledTimes(1);
     expect(controller.pendingRequests()).toEqual([]);
-    expect(controller.task).toMatchObject({ context: { taskId: forkId }, localHead: head, remoteHead: head, unpushed: 0 });
+    expect(controller.task).toMatchObject({
+      context: { taskId: forkId },
+      localHead: head,
+      remoteHead: head,
+      unpushed: 0
+    });
     // 原分支已在本机跟上云端分支头：没有本机版本、没有待确认的上传，另存标记清掉
     expect(ledger.read(aliceTask)).toMatchObject({ remoteHead: root, uploads: [] });
     expect(ledger.read(aliceTask)?.forkArchive).toBeUndefined();
@@ -683,12 +695,22 @@ describe('client concurrency and recovery', () => {
     const head = request.range!.head;
     // 重试按原幂等键送达：服务端登记了新分支（只多出这一条）
     send.mockImplementationOnce(async () => {
-      space.state.tasks[forkId] = { id: forkId, name: 'Saved fork', ownerId: 'alice', base: root, head, originTaskId: 'task' };
+      space.state.tasks[forkId] = {
+        id: forkId,
+        name: 'Saved fork',
+        ownerId: 'alice',
+        base: root,
+        head,
+        originTaskId: 'task'
+      };
       return { taskId: forkId, head };
     });
     vi.mocked(controller.reader.team).mockImplementation(async () => teamPageOf(teamSummary(space.state, alice)));
     await controller.retryRequest(request.operationId);
-    expect(send.mock.calls.map(([, command]) => command.operationId)).toEqual([request.operationId, request.operationId]);
+    expect(send.mock.calls.map(([, command]) => command.operationId)).toEqual([
+      request.operationId,
+      request.operationId
+    ]);
     expect(send.mock.calls[1][1]).toEqual(send.mock.calls[0][1]);
     expect(controller.pendingRequests()).toEqual([]);
     expect(controller.task).toMatchObject({ context: { taskId: forkId }, localHead: head, remoteHead: head });
@@ -702,7 +724,14 @@ describe('client concurrency and recovery', () => {
     const [request] = controller.pendingRequests();
     const forkId = request.command!['id'] as string;
     const head = request.range!.head;
-    space.state.tasks[forkId] = { id: forkId, name: 'Saved fork', ownerId: 'alice', base: root, head, originTaskId: 'task' };
+    space.state.tasks[forkId] = {
+      id: forkId,
+      name: 'Saved fork',
+      ownerId: 'alice',
+      base: root,
+      head,
+      originTaskId: 'task'
+    };
     const ledger = new TaskLedger(storage);
     const reloaded = await reload(controller, space, databases.open, ledger);
     vi.spyOn(reloaded.reader, 'receipt').mockResolvedValue({ status: 'accepted', value: { taskId: forkId, head } });
@@ -1690,7 +1719,10 @@ describe('requests older than the receipt retention period', () => {
     const { controller, ledger } = await setup();
     const send = await unconfirmed(controller);
     age(ledger, 31 * day);
-    await expect(controller.retryRequest('operation')).rejects.toMatchObject({ code: 'expired', message: expiredMessage });
+    await expect(controller.retryRequest('operation')).rejects.toMatchObject({
+      code: 'expired',
+      message: expiredMessage
+    });
     expect(controller.reader.receipt).toHaveBeenLastCalledWith(controller.workspace, 'operation');
     expect(send).toHaveBeenCalledTimes(1);
     expect(controller.pendingRequests().map(request => request.operationId)).toEqual(['operation']);
@@ -1713,7 +1745,9 @@ describe('requests older than the receipt retention period', () => {
     const send = await unconfirmed(controller);
     expect(await controller.confirmRequest('operation')).toBe('missing');
     expect(send).toHaveBeenCalledTimes(1);
-    expect(controller.pendingRequests()).toEqual([expect.objectContaining({ operationId: 'operation', missing: true })]);
+    expect(controller.pendingRequests()).toEqual([
+      expect.objectContaining({ operationId: 'operation', missing: true })
+    ]);
   });
   it('resends an expired request only on explicit confirmation, with its original operation ID', async () => {
     const { controller, ledger } = await setup();
@@ -1738,7 +1772,10 @@ describe('requests older than the receipt retention period', () => {
     const { controller, storage } = await setup();
     const key = `${pendingPrefix(scope)}old`;
     for (const createdAt of [undefined, 'yesterday', null]) {
-      storage.setItem(key, JSON.stringify({ operationId: 'old', type: 'policy', branchId: null, createdAt, code: 'x', missing: false }));
+      storage.setItem(
+        key,
+        JSON.stringify({ operationId: 'old', type: 'policy', branchId: null, createdAt, code: 'x', missing: false })
+      );
       expect(controller.pendingRequests()).toEqual([]);
       expect(storage.getItem(key)).toBeNull();
     }
@@ -1798,7 +1835,10 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
     await expect(push(controller)).rejects.toThrow('network');
     const upload = pendingUpload(ledger);
-    vi.mocked(controller.reader.receipt).mockResolvedValue({ status: 'accepted', value: { taskId: 'task', head: upload.head } });
+    vi.mocked(controller.reader.receipt).mockResolvedValue({
+      status: 'accepted',
+      value: { taskId: 'task', head: upload.head }
+    });
     expect(await controller.confirmRequest(upload.operationId)).toBe('accepted');
     expect(send).toHaveBeenCalledTimes(1);
     expect(controller.pendingRequests()).toEqual([]);
@@ -1813,7 +1853,9 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     controller.abandonRequest(upload.operationId);
     expect(controller.pendingRequests()).toEqual([]);
     expect(controller.task).toMatchObject({ unpushed: 1 });
-    send.mockRejectedValueOnce(new CollaborationError('diverged', '此分支已分叉，请另存为新分支', { remoteHead: upload.head }));
+    send.mockRejectedValueOnce(
+      new CollaborationError('diverged', '此分支已分叉，请另存为新分支', { remoteHead: upload.head })
+    );
     await controller.uploadVersions();
     expect(controller.task).toMatchObject({ remoteHead: upload.head, unpushed: 0, uploads: [] });
   });
@@ -1867,7 +1909,9 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
   it('联网恢复后按原幂等键自动查一次每条待确认请求的回执，不自动重发：查不到的保留并写明服务端没有收到（AC#7）', async () => {
     const { controller } = await setup();
     const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
-    await expect(controller.run({ type: 'policy', stages: [], expectedVersion: 1 }, 'operation')).rejects.toThrow('network');
+    await expect(controller.run({ type: 'policy', stages: [], expectedVersion: 1 }, 'operation')).rejects.toThrow(
+      'network'
+    );
     await controller.confirmPendingRequests();
     expect(controller.reader.receipt).toHaveBeenLastCalledWith(controller.workspace, 'operation');
     expect(send).toHaveBeenCalledTimes(1);
@@ -1877,7 +1921,13 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     const { controller } = await setup();
     vi.spyOn(controller.api, 'command').mockRejectedValue(new CollaborationError('uncertain', '请求结果不确定'));
     await expect(
-      controller.run({ type: 'invite', email: 'b@example.test', permissions: ['read'], tokenHash: 'secret', expiresAt: 1 } as never)
+      controller.run({
+        type: 'invite',
+        email: 'b@example.test',
+        permissions: ['read'],
+        tokenHash: 'secret',
+        expiresAt: 1
+      } as never)
     ).rejects.toMatchObject({ code: 'uncertain' });
     expect(controller.pendingRequests()).toEqual([]);
     expect(JSON.stringify(controller.pendingRequests())).not.toContain('tokenHash');
@@ -1893,7 +1943,13 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     const before = ledger.read(aliceTask)!.branchId;
     await controller.discardAndFollow();
     expect(send).not.toHaveBeenCalled();
-    expect(controller.task).toMatchObject({ localHead: remote, remoteHead: remote, unpushed: 0, saved: 0, uploads: [] });
+    expect(controller.task).toMatchObject({
+      localHead: remote,
+      remoteHead: remote,
+      unpushed: 0,
+      saved: 0,
+      uploads: []
+    });
     expect(ledger.read(aliceTask)!.branchId).not.toBe(before);
     expect(ledger.list('alice').map(entry => entry.branchId)).not.toContain(before);
   });
@@ -2701,7 +2757,11 @@ describe('带明文令牌的命令不落盘（ADMIN-US-245）', () => {
       controller.run({ type: 'revoke_invite', id: 'invite', expectedVersion: 1 }, 'op-4')
     ).rejects.toMatchObject({ code: 'uncertain' });
     expect(controller.pendingRequests()).toEqual([
-      expect.objectContaining({ type: 'revoke_invite', operationId: 'op-4', command: { type: 'revoke_invite', id: 'invite', expectedVersion: 1 } })
+      expect.objectContaining({
+        type: 'revoke_invite',
+        operationId: 'op-4',
+        command: { type: 'revoke_invite', id: 'invite', expectedVersion: 1 }
+      })
     ]);
   });
 

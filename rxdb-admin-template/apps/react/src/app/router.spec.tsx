@@ -1,7 +1,7 @@
 import { deliveredSpaceRoutes, spaceRoutes, workbenchPath } from '@rxdb-admin-template/collaboration/auth';
 import { act, cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from './router';
 
 /**

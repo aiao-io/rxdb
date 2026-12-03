@@ -79,8 +79,8 @@ let sequence = 0;
         }
       </button>
       <button
-        #toggle
         class="btn btn-sm btn-ghost btn-square"
+        #toggle
         [attr.aria-expanded]="menuOpen()"
         [attr.aria-label]="label('更多操作')"
         [title]="label('更多操作')"
@@ -97,7 +97,7 @@ let sequence = 0;
       @if (menuOpen()) {
         @let checkReason = sync.pullDisabledReason();
         <ul
-          class="menu dropdown-content absolute right-0 top-full z-50 mt-1 w-56 rounded-box bg-base-100 p-1 shadow-lg"
+          class="menu dropdown-content rounded-box bg-base-100 absolute top-full right-0 z-50 mt-1 w-56 p-1 shadow-lg"
           role="menu"
         >
           <li role="none">

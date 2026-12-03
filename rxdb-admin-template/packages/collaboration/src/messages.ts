@@ -1225,7 +1225,8 @@ export const collaborationEnglish: Record<string, string> = {
   '有人请你审核或合并、你审核过的变更请求有了新版本、订阅的变更请求有新动态，或有人在讨论里提及你时收到通知':
     'Notifications arrive when you are asked to review or merge, when a change request you reviewed has a new version, when a change request you follow has updates, or when someone mentions you in a discussion',
   // 退回修改与必须处理的讨论按分支延续（ADMIN-US-262 步骤五，AC#13）：变更请求页的合并条件与一键合并被拒的提示写明拦在哪一条上
-  这条分支上另一条变更请求的退回修改尚未解除: 'A send-back on another change request on this branch is still unresolved',
+  这条分支上另一条变更请求的退回修改尚未解除:
+    'A send-back on another change request on this branch is still unresolved',
   这条分支上另一条变更请求的必须处理讨论尚未解决:
     'A required discussion on another change request on this branch is still unresolved',
   '在变更请求「{v0}」（{v1}）上': 'On change request “{v0}” ({v1})',

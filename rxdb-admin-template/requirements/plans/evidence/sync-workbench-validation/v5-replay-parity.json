@@ -1,5 +1,4 @@
 {
-  "measuredAt": "2026-12-02T05:37:49.694Z",
   "data": [
     {
       "name": "target-deleted-source-modified",
@@ -102,5 +101,6 @@
       "replay": "written",
       "pushed": "accepted-clean"
     }
-  ]
+  ],
+  "measuredAt": "2026-12-02T05:37:49.694Z"
 }

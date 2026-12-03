@@ -124,7 +124,7 @@ export function SyncGroupExample() {
         {menuOpen && (
           <ul
             role='menu'
-            className='menu dropdown-content absolute right-0 top-full z-50 mt-1 w-56 rounded-box bg-base-100 p-1 shadow-lg'
+            className='menu dropdown-content rounded-box bg-base-100 absolute top-full right-0 z-50 mt-1 w-56 p-1 shadow-lg'
           >
             <li role='none'>
               <button

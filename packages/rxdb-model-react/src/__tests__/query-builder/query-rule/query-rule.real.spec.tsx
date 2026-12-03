@@ -195,9 +195,7 @@ describe('QueryRule（真实组件）', () => {
     /** 经操作符选择器（PopoverSelect）选操作符。 */
     function pickOperator(target: ReturnType<typeof renderRule>, label: string): void {
       fireEvent.click(target.container.querySelectorAll('[data-rxdb-query-picker]')[1]);
-      const option = [...document.querySelectorAll('[role="option"]')].find(
-        b => b.textContent?.trim() === label
-      );
+      const option = [...document.querySelectorAll('[role="option"]')].find(b => b.textContent?.trim() === label);
       if (!option) return; // 该操作符对当前字段类型不可用
       fireEvent.click(option);
     }

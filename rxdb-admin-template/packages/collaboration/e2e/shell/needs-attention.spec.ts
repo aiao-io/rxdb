@@ -153,7 +153,9 @@ test('推送时云端这条分支在另一台设备上已有新版本：推送�
   const rejected = await pushRound(page);
   await expect(rejected).toHaveAttribute('data-kind', 'failure');
   await expect(rejected).toHaveText(
-    t('推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备；在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上')
+    t(
+      '推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备；在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上'
+    )
   );
   // 绕过界面：以旧分支头为预期头直接上传，同样被拒
   const record = randomUUID();
@@ -188,7 +190,9 @@ test('推送时云端这条分支在另一台设备上已有新版本：推送�
   await expect(item.getByTestId('attention-remote')).toContainText(fixture.accounts.editor.email);
   await expect(item.locator('[data-testid="attention-remote"] time')).toHaveAttribute('datetime', /T/);
   expect(
-    await item.getByTestId('attention-action').evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
+    await item
+      .getByTestId('attention-action')
+      .evaluateAll(nodes => nodes.map(node => (node as HTMLElement).dataset['action']))
   ).toEqual(['fork', 'discard-follow']);
   // 同步按钮停用（此分支已分叉），给出前往需要处理的入口；再推送不发请求
   const action = syncAction(page);
@@ -247,7 +251,9 @@ test('另存为新分支：确认框写明上传的项数与谁能看到；回�
   const result = myChanges(page).getByTestId('attention-result');
   await expect(result).toHaveAttribute('data-kind', 'success');
   await expect(result).toHaveText(
-    t('已另存为新分支「{v0}」，原分支已跟上云端，原变更请求仍对应原分支。下一步：为新分支创建变更请求', { v0: '保留本机' })
+    t('已另存为新分支「{v0}」，原分支已跟上云端，原变更请求仍对应原分支。下一步：为新分支创建变更请求', {
+      v0: '保留本机'
+    })
   );
   await expect(items(page)).toHaveCount(0);
   await expect(attentionCount(page)).toHaveCount(0);
@@ -337,7 +343,10 @@ test('结果不确定的推送只拦同一条分支：另一条分支照常推�
   expect(await describedReason(page, syncAction(page))).toContain(t('这条分支上一次发往云端的操作还没收到结果'));
   // 评论照常
   await openView(page, '变更请求');
-  await page.getByRole('button', { name: /分支甲/ }).first().click();
+  await page
+    .getByRole('button', { name: /分支甲/ })
+    .first()
+    .click();
   await page.getByLabel(t('新评论'), { exact: true }).fill('看一下');
   await page.getByRole('button', { name: t('发表评论'), exact: true }).click();
   await expect(page.getByText('看一下', { exact: true }).first()).toBeVisible();
@@ -387,7 +396,9 @@ test('离线：需要处理的条目与计数照常，每个动作保留、可�
   await expect(items(page)).toHaveCount(2);
   // 恢复联网：自动查一次回执，查不到的保留并写明服务端没有收到；不自动重发、不自动推送
   await page.context().setOffline(false);
-  await expect(itemOf(page, 'uncertain')).toContainText(t('服务端没有收到这次{v0}：可以按原请求重试', { v0: t('推送') }));
+  await expect(itemOf(page, 'uncertain')).toContainText(
+    t('服务端没有收到这次{v0}：可以按原请求重试', { v0: t('推送') })
+  );
   await expect(actionOf(page, 'uncertain', 'retry')).not.toHaveAttribute('aria-disabled', 'true');
   expect(commands()).toBe(0);
 });
@@ -424,7 +435,9 @@ test(
     await createRecord(page, '资产分类', { 分类名: '分叉' });
     const diverged = await pushRound(page);
     await expect(diverged).toHaveText(
-      t('推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备；在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上')
+      t(
+        '推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备；在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上'
+      )
     );
     await openMyChanges(page);
     await expect(itemOf(page, 'diverged')).toContainText('文案');

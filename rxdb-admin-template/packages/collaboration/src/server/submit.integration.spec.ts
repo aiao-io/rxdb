@@ -568,7 +568,11 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
     await op({ type: 'upload', register: null, taskId: 'task', expectedHead: root, commits: [commit] });
     const source = await head('task');
     const submit = async (id: string) =>
-      String((await op({ type: 'submit', id, taskId: 'task', title: id, description: '', expectedSource: source }))['candidateId']);
+      String(
+        (await op({ type: 'submit', id, taskId: 'task', title: id, description: '', expectedSource: source }))[
+          'candidateId'
+        ]
+      );
     const sendBack = (prId: string, candidateId: string) =>
       repository.operation(
         reviewer,

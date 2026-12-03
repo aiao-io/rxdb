@@ -31,9 +31,9 @@ onMounted(() => {
 });
 onUnmounted(() => dispose?.());
 </script>
-<template
-  ><span
+<template>
+  <span
     ref="host"
     class="contents"
-  ></span
-></template>
+  ></span>
+</template>

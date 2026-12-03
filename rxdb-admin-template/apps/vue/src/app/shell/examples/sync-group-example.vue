@@ -46,8 +46,7 @@ const checkItem = useTemplateRef<HTMLButtonElement>('checkItem');
 
 /** 协作词条的译文。 */
 const label = (text: string, values: Record<string, unknown> = {}): string => t(`collaboration.${text}`, values);
-const reasonText = (reason: SyncDisabledReason): string =>
-  label('{v0}。{v1}', { v0: reason.reason, v1: reason.next });
+const reasonText = (reason: SyncDisabledReason): string => label('{v0}。{v1}', { v0: reason.reason, v1: reason.next });
 
 const face = computed(() => faces[action.value]);
 /** 同步按钮此刻的停用原因：推送看推送的，拉取与检查更新看拉取的。 */
@@ -164,7 +163,7 @@ const escape = (event: KeyboardEvent): void => {
     >
     <ul
       v-if="menuOpen"
-      class="menu dropdown-content absolute right-0 top-full z-50 mt-1 w-56 rounded-box bg-base-100 p-1 shadow-lg"
+      class="menu dropdown-content rounded-box bg-base-100 absolute top-full right-0 z-50 mt-1 w-56 p-1 shadow-lg"
       role="menu"
     >
       <li role="none">

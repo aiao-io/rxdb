@@ -581,7 +581,14 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       const shown = rows.slice(0, view.shown);
       more ||= shown.length < rows.length;
       const heading = tx('{v0}（{v1}）', { v0: tx(entityText(entity)), v1: rows.length });
-      list.append(optionGroup(`${id}-group-${index}`, heading, entity, shown.map(row => pendingOption(row, schema))));
+      list.append(
+        optionGroup(
+          `${id}-group-${index}`,
+          heading,
+          entity,
+          shown.map(row => pendingOption(row, schema))
+        )
+      );
     });
     rove(list);
     listboxKeys(list, (node, open) => selectRow(node.dataset['key']!, open));
@@ -695,11 +702,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     node.append(list);
     if (controller.uploadExpired())
       node.append(
-        element(
-          'p',
-          '上次的推送已超过自动重试期限，请先核对云端版本；重试即按原请求再发一次',
-          'text-warning-content'
-        )
+        element('p', '上次的推送已超过自动重试期限，请先核对云端版本；重试即按原请求再发一次', 'text-warning-content')
       );
     node.append(
       guardedRow(
@@ -910,7 +913,8 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
         reasonId: `${id}-action-reason`,
         primary: true
       },
-      () => (workbench.state.action === 'pull' ? workbench.state.pullDisabledReason : workbench.state.pushDisabledReason),
+      () =>
+        workbench.state.action === 'pull' ? workbench.state.pullDisabledReason : workbench.state.pushDisabledReason,
       () => void act()
     );
     const node = row.querySelector<HTMLElement>('[data-testid="my-changes-action"]')!;
@@ -1150,7 +1154,9 @@ function attentionResult(outcome: SyncAttentionOutcome): HTMLElement {
 function destination(branch: SyncBranch): HTMLElement {
   const node = element('p', '', 'text-sm text-base-content/80');
   node.dataset['testid'] = 'my-changes-destination';
-  node.append(withUserContent('推送到分支「{v0}」，工作台里有查看权的成员都能看到；主干不变', { v0: branch.name }, 'v0'));
+  node.append(
+    withUserContent('推送到分支「{v0}」，工作台里有查看权的成员都能看到；主干不变', { v0: branch.name }, 'v0')
+  );
   return node;
 }
 
@@ -1178,7 +1184,11 @@ function activityView(entries: readonly SyncActivity[]): HTMLElement {
 
 /** 一轮：日期与时间、方向、数量与单位（推送按记录条数、拉取与检查按版本个数）、所在分支与结果；失败写明原因。 */
 function activityRow(entry: SyncActivity): HTMLElement {
-  const item = element('li', '', 'flex min-w-0 flex-col gap-0.5 rounded-field border border-base-300 px-3 py-2 text-sm');
+  const item = element(
+    'li',
+    '',
+    'flex min-w-0 flex-col gap-0.5 rounded-field border border-base-300 px-3 py-2 text-sm'
+  );
   item.dataset['testid'] = 'my-changes-activity-row';
   item.dataset['command'] = entry.command;
   item.dataset['kind'] = entry.kind;
@@ -1223,9 +1233,7 @@ function discardItem(row: PendingRow, schema: SchemaManifest | undefined, inUnfi
   item.dataset['recordId'] = row.recordId;
   item.append(userElement('span', recordName(row, schema), 'font-medium'));
   if (inUnfinished)
-    item.append(
-      element('span', '（在上次未完成上传的版本里另有修改，放弃后仍计入待推送）', 'text-base-content/70')
-    );
+    item.append(element('span', '（在上次未完成上传的版本里另有修改，放弃后仍计入待推送）', 'text-base-content/70'));
   return item;
 }
 
