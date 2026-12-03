@@ -18,6 +18,7 @@
     "src/approval.ts",
     "src/submission.ts",
     "src/preview.ts",
+    "src/merge-conditions.ts",
     "src/roles.ts",
     "src/protection.ts",
     "src/reader.ts",
