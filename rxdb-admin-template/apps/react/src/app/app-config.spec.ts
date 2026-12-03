@@ -139,7 +139,7 @@ class FixtureVault extends EntityBase {}
   namespace: 'fixture',
   tableName: 'fixture_task',
   properties: [{ name: 'name', type: PropertyType.string, required: true }],
-  relations: [{ name: 'owner', kind: RelationKind.MANY_TO_ONE, mappedEntity: 'FixtureOwner' }]
+  relations: [{ name: 'owner', kind: RelationKind.MANY_TO_ONE, mappedEntity: 'FixtureOwner', mappedProperty: 'tasks' }]
 })
 class FixtureTask extends EntityBase {}
 
