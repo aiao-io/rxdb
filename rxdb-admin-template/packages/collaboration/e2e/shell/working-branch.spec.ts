@@ -9,6 +9,7 @@ import {
   enterWorkbench,
   entityTab,
   expectList,
+  expectUnpushed,
   login,
   openBranch,
   openBranchMenu,
@@ -139,6 +140,8 @@ test(
     await login(page, account);
     await enterWorkbench(page);
     await createRecord(page, '资产分类', { 分类名: '系统起名的修改' });
+    // 芯片先计入这条未推送的修改，再打开新建对话框：对话框按打开时的未推送数决定是否要求选带到还是留下
+    await expectUnpushed(page, 1);
     const sent = commandLog(page);
     await chip(page).click();
     await page.getByTestId('branch-new').click();

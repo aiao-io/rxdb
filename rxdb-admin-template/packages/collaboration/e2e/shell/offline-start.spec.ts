@@ -15,6 +15,7 @@ import {
   bilingual,
   branchChip,
   branchMenuNames,
+  closeBranchMenu,
   createRecord,
   createTask,
   editor,
@@ -30,6 +31,7 @@ import {
   logout,
   mergedElsewhere,
   openBranch,
+  openBranchMenu,
   openView,
   pushBranch,
   pushedElsewhere,
@@ -318,9 +320,10 @@ test(
     await expect(ding).toHaveText(`丁 · ${t('已推送')} · ${t('未取回')}`);
     await expect(ding).toHaveAttribute('aria-disabled', 'true');
     await expect(ding).toHaveAttribute('aria-description', t('需要联网才能取回这条分支'));
-    await ding.click();
+    // 停用的一项（`aria-disabled`）在 Playwright 看来不可用：强制点一下，证明点了不切换、仍停在主干
+    await ding.click({ force: true });
     await expect(branchChip(offline)).toHaveAttribute('data-branch-state', 'trunk');
-    await offline.keyboard.press('Escape');
+    await closeBranchMenu(offline);
     // 新建「盘点」：数据是此设备上次拉取到的主干
     await createTask(offline, '盘点');
     await expect(branchChip(offline)).toHaveText(branchText('盘点', t('仅在此设备')));
@@ -530,7 +533,7 @@ test(
 );
 
 test(
-  '离线期间主干前进 2 个版本、先拉取再推送（AC#8，自动带入没有交付，按技术笔记改写的预期）：点提示上的拉取，出现常驻提示落后 2，修改原样留在「盘点」上、项数不变；再推送后芯片显示「已推送 · 落后 2」',
+  '离线期间主干前进 2 个版本、先拉取再推送（AC#8，自动带入没有交付，按技术笔记改写的预期）：点提示上的拉取，分支菜单里的落后说明写明落后 2，修改原样留在「盘点」上、项数不变；再推送后芯片显示「已推送 · 落后 2」',
   bilingual,
   async ({ page, request, browser, baseURL }) => {
     test.slow();
@@ -549,7 +552,9 @@ test(
     await notice.getByTestId('sync-reconnect-pull').click();
     await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
     await expect(offline.getByTestId('sync-result')).toHaveAttribute('data-kind', 'success');
-    await expect(offline.getByTestId('branch-behind')).toHaveAttribute('data-behind', '2');
+    // 落后说明在分支菜单里（D-28），紧挨着「主干」一项
+    await expect((await openBranchMenu(offline)).getByTestId('branch-behind')).toHaveAttribute('data-behind', '2');
+    await closeBranchMenu(offline);
     await expect(branchChip(offline)).toHaveAttribute('data-branch-state', 'local');
     await expect(offline.getByTestId('branch-chip-behind')).toContainText(t('落后 {v0}', { v0: 2 }));
     await expectList(offline, '资产分类', 'name', ['盘点一', '盘点二']);

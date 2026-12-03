@@ -116,7 +116,8 @@ test(
           updatedAt: '2026-01-05T00:00:00.000Z'
         }
       },
-      [printer]: { entity: 'Asset', fields: { name: '打印机', status: '闲置' } },
+      // 资产的分类是必填的关联，缺了准备主干时合并检查就不通过
+      [printer]: { entity: 'Asset', fields: { name: '打印机', status: '闲置', categoryId: office } },
       [ev]: {
         entity: 'AssetEvent',
         fields: { summary: '安装系统', happenedAt: '2026-02-01T00:00:00.000Z', cost: 50, assetId: printer }
@@ -214,17 +215,19 @@ test(
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
-    const [kept, printer, ev] = [ids(), ids(), ids()];
+    // 同名的记录里按标识排在第一的不报唯一（checks.ts）：kept 的标识排在 dup 之前，唯一检查才落在新增的 dup 上
+    const [kept, dup] = [ids(), ids()].sort();
+    const [printer, ev] = [ids(), ids()];
     const main: Records = {
       [kept]: { entity: 'AssetCategory', fields: { name: '甲类' } },
-      [printer]: { entity: 'Asset', fields: { name: '打印机' } },
+      // 资产的分类是必填的关联，缺了准备主干时合并检查就不通过
+      [printer]: { entity: 'Asset', fields: { name: '打印机', categoryId: kept } },
       [ev]: {
         entity: 'AssetEvent',
         fields: { summary: '保养', happenedAt: '2026-02-01T00:00:00.000Z', assetId: printer }
       }
     };
     await mainWith(page, browser, baseURL, fixture, main);
-    const dup = ids();
     const branch: Records = { ...main, [dup]: { entity: 'AssetCategory', fields: { name: '甲类' } } };
     delete branch[printer];
     await login(page, fixture.accounts.editor);

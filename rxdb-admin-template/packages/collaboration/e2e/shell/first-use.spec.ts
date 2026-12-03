@@ -39,6 +39,16 @@ const result = (page: Page) => page.getByTestId('sync-result');
 const resultHint = (page: Page, id: 'first-push' | 'first-pull') => result(page).getByTestId(`hint-${id}`);
 const dismiss = (hint: Locator) => hint.getByTestId('hint-dismiss').click();
 
+/**
+ * 只用键盘：从当前焦点往后按 Tab，直到 `target` 拿到焦点；按满 `limit` 次仍没到时失败并写明要找的是哪一个。每按一次立即判断、不等
+ * 重试间隔：页面上可聚焦的元素有二十来个（侧栏、顶栏、页签），带重试间隔的循环在超时之前按不到。
+ */
+async function tabTo(page: Page, target: Locator, name: string, limit = 60) {
+  for (let step = 0; step < limit && !(await target.evaluate(node => node === document.activeElement)); step++)
+    await page.keyboard.press('Tab');
+  await expect(target, `按 Tab ${limit} 次仍没有到${name}`).toBeFocused();
+}
+
 test(
   '还不是成员（AC#1）：站点根、旧地址 /collaboration 与 /changes 到同一张「还不是成员」页，写明这里是成员共享的工作台、需要管理员邀请；不显示工作台数据；粘贴邀请链接、只用键盘加入后进入工作台，没有成为管理员',
   bilingual,
@@ -67,17 +77,9 @@ test(
     const issued = await issueInvitation(admin.page, fixture.workbench, guest!.email, { role: 'editor' });
     await admin.context.close();
     // 只用键盘：Tab 到粘贴框，粘贴后 Tab 到「加入」并按 Enter
-    const paste = page.getByTestId('invite-paste');
-    await expect(async () => {
-      await page.keyboard.press('Tab');
-      await expect(paste).toBeFocused({ timeout: 200 });
-    }).toPass({ timeout: 15_000 });
+    await tabTo(page, page.getByTestId('invite-paste'), '邀请链接的粘贴框');
     await pasteInvitation(page, issued.link);
-    const join = inviteCard(page).getByTestId('invite-join');
-    await expect(async () => {
-      await page.keyboard.press('Tab');
-      await expect(join).toBeFocused({ timeout: 200 });
-    }).toPass({ timeout: 15_000 });
+    await tabTo(page, inviteCard(page).getByTestId('invite-join'), '「加入」');
     await page.keyboard.press('Enter');
     await enterWorkbench(page);
     await accountMenu(page).click();
@@ -130,10 +132,16 @@ test(
     await expect(hint).toContainText(t('修改已保存在此设备的一条分支上（分支芯片显示它的名字），推送之前只有你能看到'));
     await expect(page.getByTestId('hint-slot')).toHaveAttribute('role', 'status');
     await expect(hint.getByTestId('hint-dismiss')).not.toBeFocused();
-    // 说明不遮挡同步组
-    const group = await syncGroup(page).boundingBox();
-    const box = await hint.boundingBox();
-    expect(group && box && box.y >= group.y + group.height - 1).toBe(true);
+    // 说明不遮挡同步组：保存之后同步组与说明还在重绘，按两者都有布局时的位置判断
+    await expect
+      .poll(
+        async () => {
+          const [group, box] = await Promise.all([syncGroup(page).boundingBox(), hint.boundingBox()]);
+          return !!group && !!box && box.y >= group.y + group.height - 1;
+        },
+        { message: '首次保存的说明在同步组下方、不遮挡它' }
+      )
+      .toBe(true);
     await createRecord(page, '资产分类', { 分类名: '耗材' });
     await expect(hint).toBeVisible();
     // 只用键盘关闭

@@ -214,7 +214,10 @@ test('另存为新分支：确认框写明上传的项数与谁能看到；回�
   // 让这次另存的回执丢失：请求送到服务端、响应在路上断掉（连同自动重发共 4 次）
   await loseReceipts(page.context(), 4);
   await dialog.getByTestId('attention-fork-confirm').click();
-  await expect(myChanges(page).getByTestId('attention-result')).toHaveAttribute('data-kind', 'failure');
+  // 4 次发送之间按 0.5、1、2 秒退避，每次都要等服务端执行完：整轮负载下超过默认的 5 秒
+  await expect(myChanges(page).getByTestId('attention-result')).toHaveAttribute('data-kind', 'failure', {
+    timeout: 30_000
+  });
   await expect(itemOf(page, 'uncertain')).toHaveAttribute('data-branch-id', task.id);
   // 原分支的推送与再次另存被拦下，指向结果不确定的条目
   await expect(syncAction(page)).toHaveAttribute('aria-disabled', 'true');
@@ -223,7 +226,8 @@ test('另存为新分支：确认框写明上传的项数与谁能看到；回�
   // 重试：按原幂等键查到回执，不重复建分支
   await actionOf(page, 'uncertain', 'retry').click();
   const result = myChanges(page).getByTestId('attention-result');
-  await expect(result).toHaveAttribute('data-kind', 'success');
+  // 重试按回执落地新分支，再让原分支跟上云端：同样放宽等它结束的时间
+  await expect(result).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
   await expect(result).toHaveText(
     t('已另存为新分支「{v0}」，原分支已跟上云端，原变更请求仍对应原分支。下一步：为新分支创建变更请求', {
       v0: '保留本机'

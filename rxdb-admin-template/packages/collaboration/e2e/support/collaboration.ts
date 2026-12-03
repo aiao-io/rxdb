@@ -60,14 +60,22 @@ export const syncGroup = (page: Page) => page.getByTestId('workbench-sync-group'
 /** 同步组里唯一的同步按钮（ADMIN-US-227，D-26）：`data-action` 为 `pull`、`push` 或 `check`。 */
 export const syncAction = (page: Page) => syncGroup(page).getByTestId('sync-action');
 /**
- * 经同步按钮旁的下拉「检查更新」一轮（ADMIN-US-227 AC#12）：只重读元数据与 ↓N，等轮次号加一。
+ * 经同步按钮旁的下拉「检查更新」一轮（ADMIN-US-227 AC#12）：只重读元数据与 ↓N，等轮次号加一。走键盘：同步组随内核状态整组重绘，
+ * 两次点击之间的重绘会让点击落空（按下与抬起落在新旧两个节点上，下拉没有展开）；重绘按标识把焦点还给同一个控件，回车总落在
+ * 聚焦的那一个上。
  * @returns 这一轮的结果提示
  */
 export async function checkUpdates(page: Page) {
   const group = syncGroup(page);
   const round = Number(await group.getAttribute('data-sync-round'));
-  await group.getByTestId('sync-action-menu').click();
-  await group.getByTestId('sync-check').click();
+  await group.getByTestId('sync-action-menu').focus();
+  await page.keyboard.press('Enter');
+  const check = group.getByTestId('sync-check');
+  await expect(check).toBeFocused();
+  // 拉取停用时（一轮进行中、本机副本、离线）「检查更新」带 aria-disabled，回车只收起下拉、不开新一轮：等它可用再按（与点击的
+  // 操作超时同为 10 秒）。等待中的重绘保持下拉展开，并把焦点还给同一个 sync-check
+  await expect(check).not.toHaveAttribute('aria-disabled', 'true', { timeout: 10_000 });
+  await page.keyboard.press('Enter');
   await expect(group).toHaveAttribute('data-sync-round', String(round + 1), { timeout: 30_000 });
   return page.getByTestId('sync-result');
 }

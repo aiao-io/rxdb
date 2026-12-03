@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Browser, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { diffRecords } from '../../src/changes.js';
 import { testPointsKey } from '../../src/client/test-points.js';
@@ -20,6 +20,7 @@ import {
   expectForbidden,
   expectList,
   expectUnpushed,
+  freshOtp,
   insertCategory,
   login,
   mergedElsewhere,
@@ -97,14 +98,18 @@ async function restore(page: Page, id: string, name: string) {
   await expect(branchChip(page)).toContainText(branchName(name), { timeout: 30_000 });
 }
 
-/** 管理员（无需审核的工作台）绕过界面依次合并若干个版本，交回各自合并之后的主干头。 */
+/**
+ * 管理员（无需审核的工作台）绕过界面依次合并若干个版本，交回各自合并之后的主干头。每次都新开上下文登录，验证码用过即失效，
+ * 所以每次向夹具服务签出新的（`request` 取调用方页面的）。
+ */
 async function mergedVersions(
+  request: APIRequestContext,
   browser: Browser,
   baseURL: string | undefined,
   fixture: RoleFixture,
   versions: readonly (readonly [string, ChangeSet[]])[]
 ): Promise<string[]> {
-  const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+  const admin = await accountContext(browser, baseURL, await freshOtp(request, fixture.accounts.admin));
   await enterWorkbench(admin.page);
   const heads: string[] = [];
   for (const [name, changes] of versions) {
@@ -140,18 +145,19 @@ async function pushedVersions(
 /**
  * 主干上依次合并的三个版本（AC#3、AC#4 的 V1、V2、V3）：V1 新增资产 r（价格 100）与两条分类 k、d；V2 把 r 的价格改成 120 并新增资产 s；
  * V3 把 r 的价格改回 100、改了 r 的名称并删掉分类 d。V1 与 V3 之间的净差异是 3 条记录：r 只有名称，s 为新增，d 为删除。
+ * 资产的分类是必填的关联（缺了合并检查不通过），r 与 s 都归在 k 下。
  */
 function trunkRecords() {
   const [r, s, k, d] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
   const v1: Records = {
-    [r]: { entity: 'Asset', fields: { name: '工作站', status: '在用', purchasePrice: 100 } },
+    [r]: { entity: 'Asset', fields: { name: '工作站', status: '在用', purchasePrice: 100, categoryId: k } },
     [k]: { entity: 'AssetCategory', fields: { name: '办公' } },
     [d]: { entity: 'AssetCategory', fields: { name: '旧分类' } }
   };
   const v2: Records = {
     ...v1,
     [r]: { entity: 'Asset', fields: { ...v1[r]!.fields, purchasePrice: 120 } },
-    [s]: { entity: 'Asset', fields: { name: '打印机', status: '闲置' } }
+    [s]: { entity: 'Asset', fields: { name: '打印机', status: '闲置', categoryId: k } }
   };
   const v3: Records = { ...v2, [r]: { entity: 'Asset', fields: { ...v1[r]!.fields, name: '图形工作站' } } };
   delete v3[d];
@@ -162,7 +168,7 @@ function trunkRecords() {
 async function trunkOfThree(page: Page, browser: Browser, baseURL: string | undefined) {
   const fixture = await roleFixture(page.request, 0, 'none');
   const records = trunkRecords();
-  const [v1, v2, v3] = await mergedVersions(browser, baseURL, fixture, [
+  const [v1, v2, v3] = await mergedVersions(page.request, browser, baseURL, fixture, [
     ['起点', diffRecords({}, records.v1, assets)],
     ['调价', diffRecords(records.v1, records.v2, assets)],
     ['改回', diffRecords(records.v2, records.v3, assets)]
@@ -215,7 +221,7 @@ test(
     const { admin, viewer, reviewer } = fixture.accounts;
     const [r, k, d] = [randomUUID(), randomUUID(), randomUUID()];
     const start: Records = {
-      [r]: { entity: 'Asset', fields: { name: '工作站', status: '在用', purchasePrice: 100 } },
+      [r]: { entity: 'Asset', fields: { name: '工作站', status: '在用', purchasePrice: 100, categoryId: k } },
       [k]: { entity: 'AssetCategory', fields: { name: '办公' } },
       [d]: { entity: 'AssetCategory', fields: { name: '旧分类' } }
     };
@@ -227,11 +233,13 @@ test(
     const cleaned: Records = { ...priced };
     delete cleaned[d];
     const renamed: Records = { ...cleaned, [k]: { entity: 'AssetCategory', fields: { name: '办公室' } } };
-    const [origin] = await mergedVersions(browser, baseURL, fixture, [['起点', diffRecords({}, start, assets)]]);
+    const [origin] = await mergedVersions(page.request, browser, baseURL, fixture, [
+      ['起点', diffRecords({}, start, assets)]
+    ]);
     // 只读成员先进入工作台（拉取到「起点」），之后主干再合并 3 个版本
     await login(page, viewer);
     await enterWorkbench(page);
-    const [tiaojia, qingli, gaiming] = await mergedVersions(browser, baseURL, fixture, [
+    const [tiaojia, qingli, gaiming] = await mergedVersions(page.request, browser, baseURL, fixture, [
       ['调价', diffRecords(start, priced, assets)],
       ['清理', diffRecords(priced, cleaned, assets)],
       ['改名', diffRecords(cleaned, renamed, assets)]
@@ -261,8 +269,9 @@ test(
     }
     await expect(row(page, origin!)).toHaveAttribute('data-pulled', 'true');
     await expect(row(page, origin!).getByTestId('history-not-pulled')).toHaveCount(0);
+    // 两种界面都没有停用的「直接推送」字样（英文界面查术语表登记的英文停用说法 direct push）；中文界面另查没有英文的版本说明前缀
     if (uiLanguage() === 'zh') await expect(historyPage(page)).not.toContainText('Merge');
-    await expect(historyPage(page)).not.toContainText(t('直接推送'));
+    await expect(historyPage(page)).not.toContainText(uiLanguage() === 'zh' ? '直接推送' : /direct push/i);
     // 展开「调价」：逐字段的改前与改后，完整数据只读；没有改写或删除历史的入口
     await expand(page, tiaojia!);
     const changes = row(page, tiaojia!).getByTestId('diff-table');
@@ -383,7 +392,8 @@ test('分支的版本（AC#2、AC#3）：位置依次切到我的分支 X、同�
   await expect(row(page, x.versions[1]!).getByTestId('history-restore-reason')).toHaveText(
     t('分支上的版本不能恢复：只能恢复到主干上的版本')
   );
-  await entry.click();
+  // 停用的入口带 aria-disabled，Playwright 不认为它可点：强制点一下，确认什么也不发生
+  await entry.click({ force: true });
   await expect(confirmBox(page)).toHaveCount(0);
   // X 的第一与第三个版本对比：被改回的说明不出现，只有名称
   await row(page, x.versions[2]!).getByTestId('history-select').check();
@@ -501,7 +511,7 @@ test(
     expect(after.head).toBe(before.head);
     expect(after.tasks).toEqual(before.tasks);
     // 主干再前进 1 个版本：那一行标明尚未拉取、恢复入口提示先拉取；确认框写明落后 1 个版本并给出先拉取
-    const [v4] = await mergedVersions(browser, baseURL, fixture, [['新增', insertCategory('新增分类')]]);
+    const [v4] = await mergedVersions(page.request, browser, baseURL, fixture, [['新增', insertCategory('新增分类')]]);
     await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
     await openView(page, '历史与审计');
     await expect(row(page, v4!)).toHaveAttribute('data-pulled', 'false', { timeout: 20_000 });
@@ -691,7 +701,9 @@ test(
     const fixture = await roleFixture(page.request, 0, 'none');
     const space = fixture.workbench;
     const { admin, editor } = fixture.accounts;
-    const [origin] = await mergedVersions(browser, baseURL, fixture, [['起点', insertCategory('起点分类')]]);
+    const [origin] = await mergedVersions(page.request, browser, baseURL, fixture, [
+      ['起点', insertCategory('起点分类')]
+    ]);
     await login(page, editor);
     await enterWorkbench(page);
     await createTask(page, 'X');
@@ -717,7 +729,7 @@ test(
       expectedHead: x.head,
       commits: [elsewhere]
     });
-    const [m1, m2] = await mergedVersions(browser, baseURL, fixture, [
+    const [m1, m2] = await mergedVersions(page.request, browser, baseURL, fixture, [
       ['主干甲', insertCategory('主干甲')],
       ['主干乙', insertCategory('主干乙')]
     ]);

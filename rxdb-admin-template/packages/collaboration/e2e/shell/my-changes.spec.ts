@@ -589,6 +589,10 @@ test('详情里的记录显示名是链接：新增与修改的那两行各点�
   await createRecord(page, '资产分类', { 分类名: '办公' });
   await createRecord(page, '资产分类', { 分类名: '保留' });
   await pushBranch(page);
+  // 推送的结果提示浮在同步组下方、保留到下一轮或被关闭，会盖住实体页工具栏上的「清除筛选」：先关掉
+  const notice = page.getByTestId('sync-result');
+  await notice.getByRole('button', { name: t('关闭'), exact: true }).click();
+  await expect(notice).toHaveCount(0);
   await createRecord(page, '资产分类', { 分类名: '新分类' });
   await editRecord(page, '资产分类', ['name', '办公'], { 分类名: ['办公', '办公设备'] });
   for (const [operation, name] of [

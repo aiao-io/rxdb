@@ -82,9 +82,12 @@ test(
     await page.goto('/local/entities/assets/AssetCategory');
     await expect(page.getByTestId('local-data-banner')).toBeVisible();
     await expect.poll(() => localNames(page)).toContain('只在本机的分类');
-    // 只读成员：空态写明有编辑权的成员可以添加，没有动作，也没有导入入口
+    // 只读成员：本机库按账号隔离，编辑者那条在这里看不到，先在自己的本机数据里存一条（AC#7 的前置）；
+    // 空态写明有编辑权的成员可以添加，没有动作，也没有导入入口
     await logout(page);
-    await login(page, fixture.accounts.viewer);
+    await login(page, fixture.accounts.viewer, '/local/entities/assets/AssetCategory');
+    await localCategory(page, '只读成员本机的分类');
+    await expect.poll(() => localNames(page)).toContain('只读成员本机的分类');
     await enterWorkbench(page);
     await entityTab(page, '资产分类');
     await expect(emptyState(page)).toContainText(t('有编辑权的成员可以添加记录'));

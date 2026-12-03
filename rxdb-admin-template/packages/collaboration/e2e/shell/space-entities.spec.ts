@@ -49,6 +49,12 @@ function commandLog(page: Page) {
   return sent;
 }
 
+/** 列表视图设置里的下拉（rxdb-model 的 FormSelect：组合框加选项列表）：点开名为 `label` 的组合框，选名为 `option` 的一项。 */
+async function chooseViewOption(page: Page, label: string, option: string) {
+  await page.getByRole('combobox', { name: label, exact: true }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+}
+
 /** 列表里当前列出的分类名（不重选实体，保留地址里的筛选）。 */
 async function listedNames(page: Page): Promise<unknown[]> {
   return ((await listRecords(page, ['name'])) ?? []).map(record => record['name']).sort();
@@ -144,8 +150,8 @@ test(
       // 排序：按分类名升序，列表跟着重排。字符串按 Unicode 码点比较（乙 U+4E59 在 甲 U+7532 之前），升序与默认的 id 降序
       // 顺序不同，证明排序生效
       await editor(page).getByText(t('排序'), { exact: true }).click();
-      await page.getByLabel(t('添加排序字段')).selectOption('name');
-      await page.getByLabel(t('{p0}排序方向').replace('{p0}', t('分类名'))).selectOption('asc');
+      await chooseViewOption(page, t('添加排序字段'), t('分类名'));
+      await chooseViewOption(page, t('{p0}排序方向').replace('{p0}', t('分类名')), t('升序'));
       await expect
         .poll(async () => ((await listRecords(page, ['name'])) ?? []).map(record => record['name']))
         .toEqual(['乙分类', '甲分类']);
