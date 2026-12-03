@@ -28,13 +28,10 @@ async function readBlob(root, path, algorithm, payload) {
       parent = join(parent, part);
       if (!(await lstat(parent)).isDirectory()) return unsafe;
     }
-    const before = await lstat(name, { bigint: true });
-    if (!before.isFile() || before.nlink !== 1n) return unsafe;
     const file = await open(name, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {
       const stat = await file.stat({ bigint: true });
-      if (stat.dev !== before.dev || stat.ino !== before.ino || (await realpath(dirname(name))) !== parent)
-        return unsafe;
+      if (!stat.isFile() || stat.nlink !== 1n || (await realpath(dirname(name))) !== parent) return unsafe;
       const hash = createHash(algorithm).update(`blob ${stat.size}\0`);
       const chunks = [];
       let position = 0;
@@ -54,6 +51,7 @@ async function readBlob(root, path, algorithm, payload) {
     }
   } catch (error) {
     if (error.code === 'ENOENT') return null;
+    if (error.code === 'ELOOP') return unsafe;
     throw error;
   }
 }

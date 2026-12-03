@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { constants } from 'node:fs';
-import { lstat, open } from 'node:fs/promises';
+import { open } from 'node:fs/promises';
 import { join } from 'node:path';
 import { allowedFileName, privateWorkspace } from './workspace-path.mjs';
 
@@ -13,14 +13,11 @@ export async function checkWorkspaceScript(cwd, name, signal) {
   if (!allowedScript(name)) throw new Error('Gateway workspace policy denied the script name');
   const directory = await privateWorkspace(cwd);
   const path = join(directory, name);
-  const before = await lstat(path);
-  if (!before.isFile() || before.nlink !== 1) throw new Error('Expected a regular workspace file');
   const file = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | constants.O_NONBLOCK);
   let source;
   try {
     const actual = await file.stat();
-    if (actual.dev !== before.dev || actual.ino !== before.ino || actual.nlink !== 1)
-      throw new Error('Workspace file changed');
+    if (!actual.isFile() || actual.nlink !== 1) throw new Error('Expected a regular workspace file');
     if (actual.size > 8192) throw new Error('Script exceeds 8192 bytes');
     source = Buffer.alloc(actual.size + 1);
     const { bytesRead } = await file.read(source);

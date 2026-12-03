@@ -68,9 +68,9 @@ export async function pairedOverlay(t, { restartable = false, seedRepository = t
   const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block' });
   const external = [];
   await page.route('**/*', route => {
-    const origin = new URL(route.request().url()).origin;
+    const { origin, hostname } = new URL(route.request().url());
     if ([desktop.origin, gateway.url].includes(origin)) return route.continue();
-    if (origin.includes('github.com')) external.push(origin);
+    if (hostname === 'github.com' || hostname.endsWith('.github.com')) external.push(origin);
     return route.abort();
   });
   const { launch, win, openTerminal, runInShell, xtermText } = createHelpers(page);
