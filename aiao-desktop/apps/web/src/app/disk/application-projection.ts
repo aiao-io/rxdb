@@ -1,7 +1,7 @@
 import type { DesktopAppManifest, DesktopAppManifests } from '../services/desktop-apps';
 import { runtimeOf } from '../services/desktop-apps';
 import { DiskPath, foldName, isWithin, samePath } from './disk-path';
-import { DiskEntry, DiskError, DiskStore } from './disk-store';
+import { DiskEntry, DiskError, DiskFileWrite, DiskStore } from './disk-store';
 import { ParsedBundleInfo, infoPlist, parseInfoPlist } from './formats/plist';
 
 /** /Applications 在卷里的路径。 */
@@ -200,19 +200,22 @@ export function planProjection(
 
 const join = (dir: string, tail: readonly string[]): DiskPath => [...APPLICATIONS, dir, ...tail];
 
+function bundleFiles(manifests: DesktopAppManifests, op: { readonly appId: string; readonly dir: string }): DiskFileWrite[] {
+  const manifest = (manifests as Readonly<Record<string, DesktopAppManifest | undefined>>)[op.appId];
+  if (!manifest || manifest.kind === 'system') throw new Error(`${op.appId} 不是有 .app 身份的应用`);
+  const encoder = new TextEncoder();
+  return [
+    { path: join(op.dir, INFO_PLIST), data: encoder.encode(bundleInfoText(manifest)) },
+    { path: join(op.dir, PKG_INFO), data: encoder.encode(PKG_INFO_TEXT) }
+  ];
+}
+
 /** 把一项改动写进磁盘。 */
 async function applyOp(store: DiskStore, manifests: DesktopAppManifests, op: ProjectionOp): Promise<void> {
-  const encoder = new TextEncoder();
-  const manifest = (manifests as Readonly<Record<string, DesktopAppManifest | undefined>>)[op.appId];
-  const writeBundle = async (dir: string): Promise<void> => {
-    if (!manifest || manifest.kind === 'system') throw new Error(`${op.appId} 不是有 .app 身份的应用`);
-    await store.write(join(dir, INFO_PLIST), encoder.encode(bundleInfoText(manifest)));
-    await store.write(join(dir, PKG_INFO), encoder.encode(PKG_INFO_TEXT));
-  };
   switch (op.op) {
     case 'create':
     case 'rewrite':
-      await writeBundle(op.dir);
+      for (const { path, data } of bundleFiles(manifests, op)) await store.write(path, data);
       return;
     case 'rename':
       await store.move([...APPLICATIONS, op.from], [...APPLICATIONS, op.to]);
@@ -271,12 +274,11 @@ export async function reconcileApplications(
   if (entries.length) {
     for (const op of plan.ops) await applyOp(store, manifests, op);
   } else {
-    for (let start = 0; start < plan.ops.length; start += 8) {
-      const batch = plan.ops.slice(start, start + 8);
-      await store.mkdirAll(batch.flatMap(op => (op.op === 'create' ? [join(op.dir, ['Contents'])] : [])));
-      const writes = await Promise.allSettled(batch.map(op => applyOp(store, manifests, op)));
-      const failed = writes.find(write => write.status === 'rejected');
-      if (failed) throw failed.reason;
+    const creates = plan.ops.filter(op => op.op === 'create');
+    await store.mkdirAll(creates.map(op => join(op.dir, ['Contents'])));
+    for (let start = 0; start < creates.length; start += 8) {
+      const batch = creates.slice(start, start + 8);
+      await store.createFiles(batch.flatMap(op => bundleFiles(manifests, op)));
     }
   }
   return { ...plan, changed: plan.ops.length > 0 };

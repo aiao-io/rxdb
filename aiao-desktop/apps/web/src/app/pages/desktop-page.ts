@@ -35,6 +35,12 @@ import { ImageThumbnailCache } from '../services/image-thumbnail-cache';
 import { InstalledApplications } from '../services/installed-applications';
 import { isMenuCommand } from '../services/menu';
 import { MenuBarMenus } from '../services/menu-bar-menus';
+import {
+  NATIVE_EXIT_HOST,
+  type NativeExitIntent,
+  connectNativeExit,
+  handleNativeQuitShortcut
+} from '../services/native-exit';
 import { Overlays } from '../services/overlays';
 import { PopoverService } from '../services/popover';
 import { RuntimeActivity } from '../services/runtime-activity';
@@ -136,6 +142,7 @@ export class DesktopPage {
   private readonly session = inject(Session);
   private readonly menuBarMenus = inject(MenuBarMenus);
   private readonly fs = inject(FileSystem);
+  private readonly nativeExit = inject(NATIVE_EXIT_HOST, { optional: true });
 
   protected readonly wm = inject(WindowManager);
   protected readonly layout = inject(WindowLayoutStore);
@@ -153,6 +160,7 @@ export class DesktopPage {
        注入必须在构造器的注入上下文里解析，回调里只用解析出来的实例（回调里再 inject 会抛 NG0203）。 */
     const desktopData = inject(DesktopData);
     const i18nRuntime = inject(I18N);
+    this.bindNativeExit(desktopData);
     void desktopData.ready
       .then(
         () => i18nRuntime.init(),
@@ -179,6 +187,12 @@ export class DesktopPage {
   protected shortcut(event: KeyboardEvent): void {
     /* Tab 按下期间焦点落进后台窗口，说明用户用 Tab 走进了它：窗口随之成为前台（见 WindowFrame）。 */
     this.wm.tabbing = event.key === 'Tab';
+    if (
+      !event.defaultPrevented &&
+      handleNativeQuitShortcut(event, this.nativeExit, error => this.reportNativeExitError(error))
+    )
+      return;
+    if (this.wm.exitCommitting()) return;
     /* 锁屏、开机、睡眠与重启/关机确认期间桌面不响应快捷键；跳过开机与解锁由各自的界面处理。 */
     if (
       this.session.locked() ||
@@ -265,6 +279,36 @@ export class DesktopPage {
 
   protected resetCursor(): void {
     document.body.style.cursor = '';
+  }
+
+  private bindNativeExit(data: DesktopData): void {
+    const host = this.nativeExit;
+    if (!host) return;
+    const approve = (exit: () => Promise<void>, intent: NativeExitIntent): Promise<boolean> => {
+      const covered = this.session.locked() || this.session.sleep() !== 'awake' || this.session.confirm() !== null;
+      if (covered && this.wm.windows().some(win => win.hasUnsavedChanges())) {
+        this.toast.show(this.i18n.t('shell.toast.unlockBeforeExit'));
+        return Promise.resolve(false);
+      }
+      return this.wm.confirmProcessExit(async () => {
+        if (intent === 'erase-workspace') {
+          await data.eraseLocalData();
+          await exit();
+          return;
+        }
+        await this.layout.saveBeforeExit();
+        await data.withWorkspaceIdle(async () => {
+          if (intent === 'retain-workspace') await data.retainWorkspaceOnExit();
+          await exit();
+        });
+      });
+    };
+    inject(DestroyRef).onDestroy(connectNativeExit(host, approve, error => this.reportNativeExitError(error)));
+  }
+
+  private reportNativeExitError(error: unknown): void {
+    const reason = error instanceof Error ? error.message : String(error);
+    this.toast.show(this.i18n.t('shell.toast.unableToClose', { reason }));
   }
 
   /** Esc 依次关闭弹出菜单、聚焦搜索、启动台、Mission Control、通知中心。 */

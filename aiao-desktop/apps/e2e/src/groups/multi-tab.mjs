@@ -93,7 +93,9 @@ const toastMatches = (page, pattern, limit = 4_000) =>
 const blobText = (page, opfsPath) =>
   page.evaluate(async path => {
     const root = await navigator.storage.getDirectory();
-    const dir = await (await root.getDirectoryHandle('aiao-desktop-files')).getDirectoryHandle('blobs');
+    const active = JSON.parse(localStorage.getItem('aiao-desktop:data-location') ?? 'null')?.active;
+    const filesRoot = active ? `aiao-desktop-files-${active}` : 'aiao-desktop-files';
+    const dir = await (await root.getDirectoryHandle(filesRoot)).getDirectoryHandle('blobs');
     try {
       return await (await (await dir.getFileHandle(path.replace(/^blobs\//, ''))).getFile()).text();
     } catch (error) {

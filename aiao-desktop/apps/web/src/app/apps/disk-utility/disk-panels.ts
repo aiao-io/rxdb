@@ -83,7 +83,9 @@ export class FirstAidPanel {
     <div [attr.aria-label]="i18n.t('apps.diskutil.eraseMacintoshHd')" appFocusTrap aria-modal="true" role="dialog">
       <div style="width: 52px; height: 52px; margin: 0 auto 10px"><svg appIcon="f-hd"></svg></div>
       <h2 style="font-size: 14px">{{ i18n.t('apps.diskutil.eraseMacintoshHdPrompt') }}</h2>
-      <p style="font-size: 12px; color: var(--txt-2)">{{ i18n.t('apps.diskutil.eraseBody') }}</p>
+      <p style="font-size: 12px; color: var(--txt-2)">
+        {{ i18n.t(native() ? 'apps.diskutil.nativeEraseBody' : 'apps.diskutil.eraseBody') }}
+      </p>
       <div style="display: flex; gap: 8px">
         <button
           class="btn"
@@ -112,6 +114,7 @@ export class ErasePanel {
   protected readonly popover = inject(PopoverService);
   protected readonly erasing = signal(false);
   readonly windowId = input.required<string>();
+  readonly native = input(false);
 
   protected async erase(): Promise<void> {
     this.erasing.set(true);

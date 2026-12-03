@@ -1,3 +1,5 @@
+import { RxDBBackupError } from '@aiao/rxdb';
+
 import type { DesktopRestoreRequest } from './desktop-restore.worker';
 
 /** 一个任务一个 Worker；关闭、失败和超时均终止子 Worker，外层日志负责恢复清理。 */
@@ -17,14 +19,15 @@ export function runRestoreWorker(worker: Worker, request: DesktopRestoreRequest)
       120_000
     );
     worker.addEventListener('message', (event: MessageEvent<unknown>) => {
-      const reply = event.data as { ok?: unknown; message?: unknown } | null;
-      if (reply?.ok === true) finish();
-      else
-        finish(
-          new Error(
-            typeof reply?.message === 'string' ? reply.message : 'The restore worker returned an invalid result.'
-          )
-        );
+      const reply = event.data as { ok?: unknown; code?: unknown; message?: unknown } | null;
+      if (reply?.ok === true) return finish();
+      if (typeof reply?.message !== 'string')
+        return finish(new Error('The restore worker returned an invalid result.'));
+      finish(
+        reply.ok === false && reply.code === 'storage_full' ?
+          new RxDBBackupError('storage_full', reply.message)
+        : new Error(reply.message)
+      );
     });
     worker.addEventListener('error', event => {
       event.preventDefault();

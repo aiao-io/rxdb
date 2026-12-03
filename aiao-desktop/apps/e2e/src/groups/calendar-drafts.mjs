@@ -50,6 +50,7 @@ export const calendarDrafts = {
     const newEvent = async title => {
       await win().locator('[data-new]').click();
       await expect(panel()).toBeVisible();
+      await expect(field('Event title')).toBeFocused();
       await field('Event title').fill(title);
       return panel();
     };
@@ -64,6 +65,8 @@ export const calendarDrafts = {
     await panel().getByRole('button', { name: 'Add', exact: true }).click();
     await expect(panel().getByRole('alert')).toContainText('valid date');
     await expect(field('Date')).toHaveValue('2026-02-30');
+    await expect(field('Start time')).toHaveValue('25:00');
+    await expect(field('End time')).toHaveValue('bad');
     await field('Date').fill(EVENT_DATE);
     await expect(panel().getByRole('alert')).toContainText('valid start time');
     await field('Start time').fill('9:00 AM');

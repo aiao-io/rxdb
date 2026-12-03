@@ -11,7 +11,7 @@ import { stubLocks, stubViewport } from '../testing/browser';
 import { StubApp, testApps } from '../testing/desktop-apps';
 import { FakeDesktopData } from '../testing/fake-desktop-data';
 import { ApplicationRuntime } from './application-runtime';
-import { BROWSER_SESSION_LIFECYCLE, BrowserSessionRestore } from './browser-session-restore';
+import { BROWSER_SESSION_LIFECYCLE, BrowserSessionRestore, DESKTOP_LAYOUT_SESSION_ID } from './browser-session-restore';
 import { AppLoader, DESKTOP_APPS, DesktopAppId, DesktopAppRegistry } from './desktop-apps';
 import { DesktopWindow, WindowBox } from './desktop-window';
 import { DockState } from './dock-state';
@@ -84,6 +84,7 @@ interface Options {
   /** 磁盘上存在的文件（卷内路径）。 */
   readonly files?: readonly (readonly string[])[];
   readonly fsReady?: Promise<void>;
+  readonly nativeSessionId?: string;
   readonly failLoad?: Error;
   readonly viewport?: readonly [number, number];
 }
@@ -137,6 +138,7 @@ function setup(options: Options = {}) {
     { provide: FileSystem, useValue: fs },
     { provide: Session, useValue: session },
     { provide: TAB_STORAGE, useValue: storage },
+    { provide: DESKTOP_LAYOUT_SESSION_ID, useValue: options.nativeSessionId ?? null },
     { provide: BROWSER_SESSION_LIFECYCLE, useValue: undefined },
     { provide: RESTORE_YIELD, useValue: yielded },
     { provide: DESKTOP_APPS, useValue: apps }
@@ -737,6 +739,28 @@ describe('WindowLayoutStore 写回', () => {
     ctx.wm.close(win?.id ?? '');
     await tick();
     expect(ctx.saved()?.windows).toEqual([]);
+  });
+
+  it('安装版不依赖 WebView 的会话存储，等布局真正落盘后才允许退出', async () => {
+    const nativeSessionId = 'native-desktop';
+    const key = windowLayoutKey(nativeSessionId);
+    const ctx = await started({ storage: null, nativeSessionId });
+    expect(ctx.store.key).toBe(key);
+    ctx.wm.open('notes');
+    const nativeWrite = Promise.withResolvers<void>();
+    ctx.create.mockRestore();
+    const create = ctx.table.create.bind(ctx.table);
+    vi.spyOn(ctx.table, 'create').mockImplementation(async row => {
+      if (row.key === key) await nativeWrite.promise;
+      return create(row);
+    });
+    const written = vi.fn();
+    const pending = ctx.store.saveBeforeExit().then(written);
+    await settle();
+    expect(written).not.toHaveBeenCalled();
+    nativeWrite.resolve();
+    await pending;
+    expect(ctx.table.rows.find(row => row.key === key)?.value).toMatchObject({ windows: [{ appId: 'notes' }] });
   });
 
   it('flush 把待写的布局立刻写出去（页面隐藏、关闭时用）；没有待写的就什么也不做', async () => {

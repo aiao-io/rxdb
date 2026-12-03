@@ -10,6 +10,8 @@ import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { BackupPanel } from './backup-panel';
 import { ErasePanel, FirstAidPanel } from './disk-panels';
+import { NativeUpdatePanel } from './native-update-panel';
+import { NativeUninstallPanel } from './native-uninstall-panel';
 
 const bytes = (value: number | null, notReported: string): string =>
   value === null ? notReported : `${(value / 1024 / 1024).toFixed(1)} MiB`;
@@ -26,12 +28,22 @@ export class DiskUtilityApp {
   private readonly backup = inject(DesktopBackup);
   private readonly win = inject(DesktopWindow);
   protected readonly i18n = useI18n();
+  protected readonly native = this.backup.storageKind === 'tauri';
   protected readonly health = signal<DesktopStorageHealth | null>(null);
   protected readonly checking = signal(false);
   protected readonly facts = computed(() => {
     const value = this.health();
     if (!value) return [[this.i18n.t('apps.diskutil.storage'), this.i18n.t('apps.diskutil.checking')]];
     const notReported = this.i18n.t('apps.diskutil.notReported');
+    if (value.kind === 'tauri') {
+      return [
+        [this.i18n.t('apps.diskutil.workspacePath'), value.path ?? this.i18n.t('apps.diskutil.unavailable')],
+        [
+          this.i18n.t('apps.diskutil.storage'),
+          this.i18n.t(value.error ? 'apps.diskutil.unavailable' : 'apps.diskutil.available')
+        ]
+      ];
+    }
     return [
       [this.i18n.t('apps.diskutil.origin'), location.origin],
       [this.i18n.t('apps.diskutil.usageEstimate'), bytes(value.usage, notReported)],
@@ -86,12 +98,39 @@ export class DiskUtilityApp {
     });
   }
 
+  protected checkForUpdates(event: Event): void {
+    const anchor = event.currentTarget as HTMLElement;
+    this.popover.openComponent(NativeUpdatePanel, {
+      x: Math.max(12, innerWidth / 2 - 220),
+      y: 120,
+      origin: 'top center',
+      focus: true,
+      onClose: () => anchor.focus()
+    });
+  }
+
+  protected uninstall(event: Event): void {
+    const anchor = event.currentTarget as HTMLElement;
+    const storage = this.health();
+    this.popover.openComponent(
+      NativeUninstallPanel,
+      {
+        x: Math.max(12, innerWidth / 2 - 220),
+        y: 120,
+        origin: 'top center',
+        focus: true,
+        onClose: () => anchor.focus()
+      },
+      { workspacePath: storage?.kind === 'tauri' ? storage.path : null }
+    );
+  }
+
   protected erase(event: Event): void {
     const anchor = event.currentTarget as HTMLElement;
     this.popover.openComponent(
       ErasePanel,
       { x: innerWidth / 2 - 170, y: 180, origin: 'top center', focus: true, onClose: () => anchor.focus() },
-      { windowId: this.win.id }
+      { windowId: this.win.id, native: this.native }
     );
   }
 }

@@ -31,7 +31,7 @@
       "installMode": "lazy",
       "updateMode": "lazy",
       "resources": {
-        "files": ["/assets/**", "/vendor/**", "/media/**", "/saltline.html"]
+        "files": ["/assets/**", "/vendor/**", "/media/**", "/initial-workspace/**", "/saltline.html"]
       }
     }
   ],

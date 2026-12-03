@@ -49,6 +49,9 @@
     {{ toast.message() }}
   </div>
 </div>
+@if (exitCommitting()) {
+  <div class="native-exit-status" aria-live="polite" role="status">{{ i18n.t('shell.desktop.finishingExit') }}</div>
+}
 @if (session.sleep() !== 'awake') {
   <div id="sleeper" [class.wake]="session.sleep() === 'waking'" aria-hidden="true"></div>
 }

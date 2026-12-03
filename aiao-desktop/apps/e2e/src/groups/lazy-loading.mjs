@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   componentScripts,
@@ -145,6 +145,9 @@ export const lazyLoading = {
     const seedChunkOf = domain => scriptsDeclaring(seeds, domain);
     const diskImageChunks = [...diskImageSeedScripts(distRoot)].filter(name => lazy.has(name));
     /* sqlite 适配器边界在开机连库时按需下载（ADESK-US-132 AC15），不在首屏静态闭包里：属于壳层。 */
+    const starterArchives = globSync('initial-workspace/volume-*.bin.gz', { cwd: distRoot }).map(
+      path => new URL(path, origin).href
+    );
     const sqliteChunks = [...sqliteAdapterScripts(distRoot)].filter(name => lazy.has(name));
     /* 中英目录随首屏下载（zh 目录是懒加载 chunk，注册前先预热）：目录属于壳层，不算应用按需项。 */
     const shellSeedChunks = new Set([
@@ -211,6 +214,16 @@ export const lazyLoading = {
     await session.openDesktop();
     await eventually(async () => (await markerKeys()).includes('seed:weather'));
     const startup = scriptsSince(mark);
+    const startupRequests = requests.slice(mark);
+    const canInstallStarter = await page.evaluate(() =>
+      Boolean(
+        navigator.locks &&
+        navigator.storage?.getDirectory &&
+        globalThis.indexedDB?.databases &&
+        globalThis.crypto?.subtle &&
+        typeof DecompressionStream === 'function'
+      )
+    );
     lazyLoading.startupLoadsOnlyShellScripts =
       startup.length > 0 &&
       sqliteChunks.length > 0 &&
@@ -382,9 +395,17 @@ export const lazyLoading = {
     lazyLoading.widgetsOnExistingLibrary =
       (await showsSeededWidgets()) && JSON.stringify(await markers()) === JSON.stringify(markersBefore);
     const existingScripts = scriptsSince(mark);
+    const usesStarter = starterArchives.length > 0 && canInstallStarter;
+    const starterRequests = startupRequests.filter(url => starterArchives.includes(url));
+    const imageChunksRequested = diskImageChunks.filter(name => startup.includes(name));
+    const expectedFirstCopy = usesStarter
+      ? starterRequests.length === 1 && imageChunksRequested.length === 0
+      : starterRequests.length === 0 && imageChunksRequested.length === diskImageChunks.length;
     lazyLoading.diskImagesLoadOnlyWhenSeeded =
       diskImageChunks.length > 0 &&
-      diskImageChunks.every(name => startup.includes(name) && !existingScripts.includes(name));
+      expectedFirstCopy &&
+      !diskImageChunks.some(name => existingScripts.includes(name)) &&
+      !requests.slice(mark).some(url => starterArchives.includes(url));
     await page.locator('#menubar #mb-clock').dispatchEvent('mousedown');
     await page.waitForTimeout(500);
     const widgetChunks = WIDGET_APPS.flatMap(chunkOf);

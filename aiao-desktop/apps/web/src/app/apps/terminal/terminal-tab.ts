@@ -1,34 +1,46 @@
 import { useI18n } from '@aiao/rxdb-i18n-angular';
 import {
   Component,
+  DestroyRef,
   ElementRef,
   OnDestroy,
   afterNextRender,
   afterRenderEffect,
+  computed,
   inject,
   input,
+  signal,
   viewChild
 } from '@angular/core';
 import { type VivariProcess } from '@vivari/core';
 import { FitAddon } from '@xterm/addon-fit';
 import { Terminal } from '@xterm/xterm';
+import { useRemoteTerminalI18n } from '../../i18n/remote-terminal-catalog';
 import { DesktopAppServices } from '../../services/desktop-app-services';
+import { GatewayConnections } from '../../services/gateway-connections';
+import { RemoteTargets } from '../../services/remote-targets';
 
 import { OPEN_OSC } from '../../vm/coreutils';
 import { VirtualMachine } from '../../vm/virtual-machine';
+import { RemoteTerminalSession, type PtySize } from './remote-terminal-session';
 
 const describe = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** 一个终端标签：xterm 接到页面共用的 Vivari 虚拟机里真实的 `sh` 进程。 */
+/** xterm 的本地后端是 Vivari，远程后端是已配对网关的隔离 PTY。 */
 @Component({
   selector: 'app-terminal-tab',
   host: { style: 'display: contents' },
-  template: `<div class="xterm-panel" #panel [hidden]="!active()"></div>`
+  templateUrl: './terminal-tab.html',
+  styleUrl: './terminal-tab.scss'
 })
 export class TerminalTab implements OnDestroy {
-  private readonly vm = inject(DesktopAppServices).get(VirtualMachine);
+  private readonly appServices = inject(DesktopAppServices);
+  private readonly registry = inject(RemoteTargets);
+  private readonly gateways = inject(GatewayConnections);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly fitAddon = new FitAddon();
+  private readonly localShellAvailable = globalThis.crossOriginIsolated && typeof SharedArrayBuffer === 'function';
 
   private readonly terminal = new Terminal({
     convertEol: true,
@@ -50,29 +62,45 @@ export class TerminalTab implements OnDestroy {
   private disposed = false;
   private acquired = false;
   protected readonly i18n = useI18n();
+  protected readonly remoteI18n = useRemoteTerminalI18n();
+
+  protected readonly session = new RemoteTerminalSession(this.gateways, bytes => this.terminal.write(bytes));
+  protected readonly targets = computed(() => this.registry.entries().filter(item => item.capabilities.includes('terminal')));
+  protected readonly selectedTarget = signal('');
+  protected readonly target = computed(() => this.targets().find(item => item.id === this.selectedTarget()));
+  protected readonly existingPairing = computed(() => {
+    const target = this.target();
+    return !!target && this.gateways.isPaired(target.address);
+  });
+  protected readonly remoteStatusText = computed(() => this.remoteI18n.t(`apps.terminal.remoteStatus.${this.session.status()}`));
+  protected readonly showPairing = computed(() =>
+    !['connecting', 'opening', 'connected', 'reconnecting', 'disconnected'].includes(this.session.status())
+  );
 
   readonly active = input(false);
+  readonly remote = input(false);
+  readonly canRender = computed(() => this.remote() || this.localShellAvailable);
   readonly cwd = input.required<string>();
   readonly focusOnMount = input.required<boolean>();
   /** 字号（CSS 像素），由 Shell 菜单的 ⌘+/⌘- 调整。 */
   readonly fontSize = input(12.5);
 
   constructor() {
-    this.terminal.parser.registerOscHandler(OPEN_OSC, async data => {
-      await this.vm.open(data);
-      return true;
-    });
     this.terminal.loadAddon(this.fitAddon);
     this.terminal.onData(data => this.queueInput(data));
-    this.terminal.onResize(size => this.process?.resize({ cols: size.cols, rows: size.rows }));
-    afterNextRender(() => {
-      this.terminal.open(this.panel().nativeElement);
-      void this.start();
+    this.terminal.onResize(size => {
+      if (this.remote()) this.session.resize(this.ptySize());
+      else this.process?.resize(size);
     });
+    afterNextRender(() => this.mount());
     let firstActivation = true;
     afterRenderEffect(() => {
-      if (!this.active()) return;
+      if (!this.active() || !this.canRender()) return;
       this.fit();
+      if (this.remote()) {
+        if (this.session.status() === 'connected') this.terminal.focus();
+        return;
+      }
       if (!firstActivation || this.focusOnMount()) this.terminal.focus();
       firstActivation = false;
     });
@@ -113,25 +141,63 @@ export class TerminalTab implements OnDestroy {
 
   ngOnDestroy(): void {
     this.disposed = true;
+    this.session.close();
     this.process?.kill();
     this.process = null;
     this.writer?.releaseLock();
     this.writer = null;
     this.fitAddon.dispose();
     this.terminal.dispose();
-    if (this.acquired) this.vm.release();
+    if (this.acquired) this.virtualMachine().release();
+  }
+
+  protected connectRemote(code: HTMLInputElement): void {
+    const value = code.value;
+    code.value = '';
+    this.terminal.reset();
+    this.fit();
+    void this.session.connect(this.target(), value, this.ptySize());
+  }
+
+  private virtualMachine(): VirtualMachine {
+    return this.appServices.get(VirtualMachine);
+  }
+
+  private mount(): void {
+    if (!this.canRender()) return;
+    const panel = this.panel().nativeElement;
+    if (this.remote()) {
+      this.terminal.options.convertEol = false;
+      const observer = new ResizeObserver(() => this.fit());
+      observer.observe(panel);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    } else {
+      this.terminal.parser.registerOscHandler(OPEN_OSC, async data => {
+        await this.virtualMachine().open(data);
+        return true;
+      });
+    }
+    this.terminal.open(panel);
+    if (!this.remote()) void this.start();
+  }
+
+  private ptySize(): PtySize {
+    return {
+      rows: Math.min(1000, Math.max(2, this.terminal.rows)),
+      columns: Math.min(1000, Math.max(2, this.terminal.cols))
+    };
   }
 
   private async start(): Promise<void> {
     this.terminal.writeln(`\x1b[2m${this.i18n.t('apps.terminal.startingShell')}\x1b[0m`);
     this.acquired = true;
     try {
-      const runtime = await this.vm.acquire();
+      const runtime = await this.virtualMachine().acquire();
       if (this.disposed) return;
       this.fit();
       const process = await runtime.spawn('sh', [], {
         cwd: this.cwd(),
-        env: this.vm.shellEnv,
+        env: this.virtualMachine().shellEnv,
         terminal: { cols: Math.max(2, this.terminal.cols), rows: Math.max(2, this.terminal.rows) }
       });
       if (this.disposed) {
@@ -168,7 +234,7 @@ export class TerminalTab implements OnDestroy {
       for await (const chunk of process.output) {
         if (this.disposed) return;
         this.terminal.write(chunk);
-        this.vm.noteActivity();
+        this.virtualMachine().noteActivity();
       }
     } catch (error) {
       if (!this.disposed)
@@ -181,6 +247,7 @@ export class TerminalTab implements OnDestroy {
   /** 进程就绪前的输入先攒着，连上后按顺序补发。 */
   private queueInput(data: string): void {
     if (this.disposed) return;
+    if (this.remote()) return this.session.input(data);
     this.inputQueue = this.inputQueue.then(async () => {
       if (!this.writer) {
         this.pendingInput += data;

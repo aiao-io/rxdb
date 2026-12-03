@@ -1,15 +1,15 @@
 import {
-  DataSelectionStorage,
   RESTORE_PENDING_KEY,
   commitDataLocation,
   readDataSelection,
   requireRestoreGeneration
 } from './desktop-data-location';
+import type { WorkspaceSelectionStorage } from './desktop-erase';
 
 export const RESTORE_LOCK = 'aiao-desktop-restore';
 
 export interface DesktopRestoreHost {
-  readonly storage: DataSelectionStorage & { removeItem(key: string): void };
+  readonly storage: WorkspaceSelectionStorage;
   readonly discard: (generation: string) => Promise<void>;
   readonly prepare: (generation: string) => Promise<void>;
   readonly exclusiveWrite: <T>(task: () => Promise<T>) => Promise<T>;
@@ -32,7 +32,7 @@ export async function recoverPendingRestore(host: Pick<DesktopRestoreHost, 'stor
   const pending = pendingGeneration(raw);
   const selection = readDataSelection(host.storage);
   if (pending !== selection.active && pending !== selection.previous) await host.discard(pending);
-  host.storage.removeItem(RESTORE_PENDING_KEY);
+  await host.storage.removeItem(RESTORE_PENDING_KEY);
 }
 
 /** 新目标完整可用后才切换；中断日志先于任何新目标写入，失败保留原数据。 */
@@ -43,7 +43,7 @@ export async function restoreDesktopData(host: DesktopRestoreHost, expected: str
   const generation = requireRestoreGeneration(host.generation());
   if (generation === selection.active || generation === selection.previous)
     throw new Error('The restore target is already in use.');
-  host.storage.setItem(RESTORE_PENDING_KEY, JSON.stringify({ version: 1, generation }));
+  await host.storage.setItem(RESTORE_PENDING_KEY, JSON.stringify({ version: 1, generation }));
   try {
     await host.prepare(generation);
     await host.exclusiveWrite(async () => commitDataLocation(host.storage, expected, generation));
@@ -60,7 +60,7 @@ export async function restoreDesktopData(host: DesktopRestoreHost, expected: str
     throw error;
   }
   try {
-    host.storage.removeItem(RESTORE_PENDING_KEY);
+    await host.storage.removeItem(RESTORE_PENDING_KEY);
   } catch {
     // 指针已成功提交；下次清理只移除日志，不删除已激活的数据。
   }

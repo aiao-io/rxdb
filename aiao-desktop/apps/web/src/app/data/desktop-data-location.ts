@@ -1,9 +1,10 @@
 /** 当前代际的文件根下，可随时重建的图片缩略图目录。 */
 export const THUMBNAIL_DIRECTORY = 'Library/Caches/Thumbnails';
 
-/** 活动数据指针是单个 localStorage 值，更新它才算完成恢复。 */
+/** 更新单个活动指针后才算完成恢复；浏览器和安装版分别持久化。 */
 export const DATA_LOCATION_KEY = 'aiao-desktop:data-location';
 export const RESTORE_PENDING_KEY = 'aiao-desktop:restore-pending';
+export const RETAINED_WORKSPACE_KEY = 'aiao-desktop:retained-workspace';
 
 export interface DesktopDataSelection {
   readonly active: string | null;
@@ -18,7 +19,7 @@ export interface DesktopDataLocation {
 
 export interface DataSelectionStorage {
   getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
+  setItem(key: string, value: string): void | Promise<void>;
 }
 
 const validGeneration = (value: unknown): value is string | null =>
@@ -56,11 +57,18 @@ export function readDataSelection(storage: Pick<DataSelectionStorage, 'getItem'>
 }
 
 /** 调用方已持有恢复锁且新目标完整；一次指针写入保留上一代，失败不切换。 */
-export function commitDataLocation(storage: DataSelectionStorage, expected: string | null, generation: string): void {
+export function commitDataLocation(
+  storage: DataSelectionStorage,
+  expected: string | null,
+  generation: string
+): void | Promise<void> {
   requireRestoreGeneration(generation);
   const selection = readDataSelection(storage);
   if (selection.active !== expected)
     throw new Error('The desktop data changed in another tab. Reload before restoring.');
   if (generation === expected) throw new Error('The restore target is already active.');
-  storage.setItem(DATA_LOCATION_KEY, JSON.stringify({ version: 1, active: generation, previous: selection.active }));
+  return storage.setItem(
+    DATA_LOCATION_KEY,
+    JSON.stringify({ version: 1, active: generation, previous: selection.active })
+  );
 }

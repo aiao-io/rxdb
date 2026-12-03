@@ -246,12 +246,17 @@ describe('sqlite-load.utils', () => {
       storageMocks.useOpfsStorage.mockReturnValue({ kind: 'opfs' });
       const sqliteError = Object.assign(new Error('sqlite3_open_v2'), { code: 14 });
       const releaser = vi.fn();
+      const held = new DOMException('Sync access handle is held', 'NoModificationAllowedError');
+      const createSyncAccessHandle = vi.fn(() => Promise.reject(held));
+      vi.stubGlobal('navigator', {
+        storage: { getDirectory: async () => ({ getFileHandle: async () => ({ createSyncAccessHandle }) }) }
+      });
       storageMocks.initSQLiteCore.mockImplementationOnce(async (options: { beforeOpen: (vfs: object) => void }) => {
         options.beforeOpen({
           persistentFiles: new Map(),
           unboundAccessHandles: new Set(),
           releaser,
-          lastError: new DOMException('Sync access handle is held', 'NoModificationAllowedError')
+          lastError: held
         });
         throw sqliteError;
       });
@@ -262,6 +267,7 @@ describe('sqlite-load.utils', () => {
       });
       expect(storageMocks.initSQLiteCore).toHaveBeenCalledOnce();
       expect(releaser).toHaveBeenCalledOnce();
+      expect(createSyncAccessHandle).toHaveBeenCalled();
     });
 
     it('fs-handle 缺少 fsRoot 时 fail-fast', async () => {

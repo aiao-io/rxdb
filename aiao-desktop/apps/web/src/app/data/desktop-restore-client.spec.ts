@@ -43,6 +43,14 @@ describe('恢复 Worker 生命周期', () => {
     }
   });
 
+  it('保留 Worker 报告的空间不足分类并释放 Worker', async () => {
+    const { worker, listeners, terminate } = fakeWorker();
+    const task = runRestoreWorker(worker, request);
+    listeners.get('message')?.({ data: { ok: false, code: 'storage_full', message: 'quota' } } as MessageEvent);
+    await expect(task).rejects.toMatchObject({ code: 'storage_full', message: 'quota' });
+    expect(terminate).toHaveBeenCalledOnce();
+  });
+
   it('没有答复时中止并保留外层恢复日志', async () => {
     vi.useFakeTimers();
     try {

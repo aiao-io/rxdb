@@ -1,5 +1,5 @@
-import { DiskPath, isWithin, movedOrigin, parentOf, sameName } from './disk-path';
-import { DiskEntry, DiskEntryKind, DiskError, DiskFileInfo, DiskStore, nameTaken } from './disk-store';
+import { DiskPath, foldName, isWithin, movedOrigin, parentOf, sameName } from './disk-path';
+import { DiskEntry, DiskEntryKind, DiskError, DiskFileInfo, DiskFileWrite, DiskStore, nameTaken } from './disk-store';
 import { DiskMarker, DiskVolume } from './disk-volume';
 
 interface MemoryFile {
@@ -64,6 +64,23 @@ export class MemoryDiskStore implements DiskStore {
       modified: this.clock(),
       originalPath: existing?.originalPath
     });
+  }
+
+  async createFiles(files: readonly DiskFileWrite[]): Promise<void> {
+    const reserved = new Map<MemoryDirectory, Map<string, string>>();
+    const pending = files.map(({ path, data }) => {
+      const parent = this.directoryAt(parentOf(path));
+      const name = this.nameOf(path);
+      const siblings = reserved.get(parent) ?? new Map<string, string>();
+      const key = foldName(name);
+      const taken = siblings.get(key) ?? (parent.children.has(name) ? name : undefined);
+      if (taken !== undefined) throw nameTaken(path, taken);
+      this.requireFreeName(parent, name, path);
+      siblings.set(key, name);
+      reserved.set(parent, siblings);
+      return { parent, name, node: { kind: 'file' as const, data: data.slice(), modified: this.clock() } };
+    });
+    for (const { parent, name, node } of pending) parent.children.set(name, node);
   }
 
   async replace(file: DiskPath, data: Uint8Array): Promise<void> {

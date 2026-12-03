@@ -1,6 +1,6 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["aiao-desktop-web", "orbit", "aiao-vscode"],
+  "implicitDependencies": ["aiao-desktop-web", "aiao-desktop-tauri", "orbit", "aiao-vscode"],
   "name": "aiao-desktop-e2e",
   "projectType": "application",
   "sourceRoot": "aiao-desktop/apps/e2e/src",
@@ -151,6 +151,18 @@
       "cache": false,
       "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
       "options": { "cwd": "aiao-desktop/apps/e2e", "command": "node src/measure-window-input.mjs" }
+    },
+    "verify-initial-workspace": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": { "cwd": "aiao-desktop/apps/e2e", "command": "node src/verify-initial-workspace.mjs" }
+    },
+    "generate-initial-workspace": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": { "cwd": "aiao-desktop/apps/e2e", "command": "node src/generate-initial-workspace.mjs" }
     },
     "measure-launch-latency": {
       "executor": "nx:run-commands",

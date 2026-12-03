@@ -1,10 +1,17 @@
 import { DATA_LOCATION_KEY, DataSelectionStorage, RESTORE_PENDING_KEY, dataLocation } from './desktop-data-location';
 
 export const ERASE_PENDING_KEY = 'aiao-desktop:erase-pending';
-type EraseStorage = DataSelectionStorage & { removeItem(key: string): void };
+export interface WorkspaceSelectionStorage extends DataSelectionStorage {
+  removeItem(key: string): void | Promise<void>;
+}
+
+interface BrowserEraseStorage extends WorkspaceSelectionStorage {
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
 
 /** 一个「访问就会抛错」的 localStorage 的容错外壳。 */
-export interface TolerantEraseStorage extends EraseStorage {
+export interface TolerantEraseStorage extends BrowserEraseStorage {
   /** 有没有哪次访问抛过错：说明 localStorage 本身不可用或拒绝读写。 */
   readonly failed: boolean;
 }
@@ -14,9 +21,9 @@ export interface TolerantEraseStorage extends EraseStorage {
  * 时，抹除是这类故障的恢复手段，不能因为记不了意图日志就拒绝执行。存储正常时行为与直接使用一致。
  * 用惰性取源：部分浏览器在**读取 `localStorage` 属性本身**时就抛错，取源也要兜住。
  */
-export function tolerantStorage(source: () => EraseStorage): TolerantEraseStorage {
+export function tolerantStorage(source: () => BrowserEraseStorage): TolerantEraseStorage {
   let failed = false;
-  const tolerant = <T>(fallback: T, task: (storage: EraseStorage) => T): T => {
+  const tolerant = <T>(fallback: T, task: (storage: BrowserEraseStorage) => T): T => {
     try {
       return task(source());
     } catch {
@@ -57,23 +64,26 @@ export function pendingEraseGeneration(storage: Pick<DataSelectionStorage, 'getI
 }
 
 /** 只有用户确认时写入；中断后凭这条意图继续抹除，不能在失败时删除日志。 */
-export function beginDesktopErase(storage: EraseStorage, generation: string): void {
+export function beginDesktopErase(storage: WorkspaceSelectionStorage, generation: string): void | Promise<void> {
   dataLocation(generation);
-  storage.setItem(ERASE_PENDING_KEY, JSON.stringify({ version: 1, generation }));
+  return storage.setItem(ERASE_PENDING_KEY, JSON.stringify({ version: 1, generation }));
 }
 
 /** 调用者持有恢复、启动、磁盘、写入锁；仅删除本产品数据库与文件体，不清空整个 Origin。 */
-export function resumeDesktopErase(storage: EraseStorage, host: DesktopEraseHost): Promise<boolean> {
+export function resumeDesktopErase(storage: WorkspaceSelectionStorage, host: DesktopEraseHost): Promise<boolean> {
   return resumeDesktopEraseWith(storage, () => eraseAllDesktopData(host));
 }
 
-export async function resumeDesktopEraseWith(storage: EraseStorage, erase: () => Promise<void>): Promise<boolean> {
+export async function resumeDesktopEraseWith(
+  storage: WorkspaceSelectionStorage,
+  erase: () => Promise<void>
+): Promise<boolean> {
   const generation = pendingEraseGeneration(storage);
   if (generation === null) return false;
-  storage.setItem(DATA_LOCATION_KEY, JSON.stringify({ version: 1, active: generation, previous: null }));
+  await storage.setItem(DATA_LOCATION_KEY, JSON.stringify({ version: 1, active: generation, previous: null }));
   await erase();
-  storage.removeItem(RESTORE_PENDING_KEY);
-  storage.removeItem(ERASE_PENDING_KEY);
+  await storage.removeItem(RESTORE_PENDING_KEY);
+  await storage.removeItem(ERASE_PENDING_KEY);
   return true;
 }
 

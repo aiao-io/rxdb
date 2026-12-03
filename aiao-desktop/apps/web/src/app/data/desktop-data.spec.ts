@@ -14,13 +14,15 @@ import { FakeDesktopData, FakeRepository } from '../testing/fake-desktop-data';
 import { DesktopData, DesktopDataProblemError, seedMarkerKey } from './desktop-data';
 import { createDesktopDatabase, schemaGuardOf, tabSyncOf } from './desktop-database';
 import { ERASE_PENDING_KEY, browserEraseHost } from './desktop-erase';
+import { DATA_WRITE_LOCK } from './desktop-location-guard';
+import { RESTORE_LOCK } from './desktop-restore';
 import { adapterInspector } from './desktop-sqlite';
 import { DesktopSchemaStaleError } from './schema-guard';
 import { probeSchema } from './schema-probe';
 import { DESKTOP_SCHEMA_VERSION, SCHEMA_RECORD_KEY, SchemaProbe, runUpgrade } from './schema-version';
 import { DATA_DOMAINS, domainOf } from './seeds';
 import { SystemPreference } from './system-preference.entity';
-import { TabSync } from './tab-sync';
+import { DISK_LOCK, STARTUP_LOCK, TabSync } from './tab-sync';
 
 vi.mock('./desktop-erase', async original => ({
   ...(await original<typeof import('./desktop-erase')>()),
@@ -187,6 +189,39 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
+});
+
+describe('DesktopData 等待本地操作完成', () => {
+  it.each([RESTORE_LOCK, STARTUP_LOCK, DISK_LOCK, DATA_WRITE_LOCK])('退出前等待 %s 已运行的操作提交', async lock => {
+    const { data } = setup({ probe: PROBES.current });
+    await data.ready;
+    const running = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const events: string[] = [];
+    const operation = navigator.locks.request(
+      lock,
+      { mode: lock === DATA_WRITE_LOCK ? 'shared' : 'exclusive' },
+      async () => {
+        running.resolve();
+        await release.promise;
+        events.push('commit');
+      }
+    );
+    await running.promise;
+    const finish = vi.fn(async () => events.push('exit'));
+    const exit = data.withWorkspaceIdle(finish);
+    try {
+      await vi.waitFor(async () => {
+        const state = await navigator.locks.query();
+        expect(state.pending?.some(item => item.name === lock)).toBe(true);
+      });
+      expect(finish).not.toHaveBeenCalled();
+    } finally {
+      release.resolve();
+      await Promise.all([operation, exit]);
+    }
+    expect(events).toEqual(['commit', 'exit']);
+  });
 });
 
 describe('DesktopData 全新的库', () => {

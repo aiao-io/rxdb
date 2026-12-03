@@ -233,8 +233,7 @@ export class TextEditApp {
     effect(() => {
       this.win.hasUnsavedChanges.set(this.document.dirty() || this.document.status() === 'saving');
       this.win.title.set(this.title());
-      const path = this.document.path();
-      if (path) this.win.restoreOptions.set({ file: this.document.name(), nodePath: path });
+      this.rememberDocument();
     });
     afterNextRender(() => {
       const path = this.win.options.node?.path;
@@ -271,7 +270,8 @@ export class TextEditApp {
   protected async save(asCopy = false): Promise<boolean> {
     const saved = await this.document.save(asCopy);
     const error = this.document.error();
-    if (!saved && error) this.toast.show(error);
+    if (saved) this.rememberDocument();
+    else if (error) this.toast.show(error);
     return saved;
   }
 
@@ -344,12 +344,17 @@ export class TextEditApp {
 
   private async confirmClose(): Promise<boolean> {
     if (this.prompt()) return false;
-    if (this.document.status() === 'saving') await this.document.save();
+    if (this.document.status() === 'saving') await this.save();
     if (!this.document.dirty()) return true;
     const choice = await this.ask('close');
     if (choice === 'cancel') return false;
     if (choice === 'discard') return true;
-    return (await this.document.save()) && !this.document.dirty();
+    return (await this.save()) && !this.document.dirty();
+  }
+
+  private rememberDocument(): void {
+    const path = this.document.path();
+    if (path) this.win.restoreOptions.set({ file: this.document.name(), nodePath: path });
   }
 
   private async chooseSave(name: string): Promise<SaveLocation | null> {

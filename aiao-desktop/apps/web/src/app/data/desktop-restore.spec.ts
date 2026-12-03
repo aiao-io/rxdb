@@ -37,6 +37,38 @@ describe('完整恢复的两阶段切换', () => {
     expect(discard).not.toHaveBeenCalled();
   });
 
+  it('等宿主提交日志和指针后才准备新库和报告完成', async () => {
+    const { host, values, prepare } = setup();
+    const releaseIntent = Promise.withResolvers<void>();
+    const releasePointer = Promise.withResolvers<void>();
+    const writingPointer = Promise.withResolvers<void>();
+    const done = vi.fn();
+    const storage = {
+      ...host.storage,
+      async setItem(key: string, value: string) {
+        if (key === RESTORE_PENDING_KEY) await releaseIntent.promise;
+        if (key === DATA_LOCATION_KEY) {
+          writingPointer.resolve();
+          await releasePointer.promise;
+        }
+        values.set(key, value);
+      }
+    };
+    const restore = restoreDesktopData({ ...host, storage }, null).then(done);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const startedBeforeIntent = prepare.mock.calls.length > 0;
+    releaseIntent.resolve();
+    await writingPointer.promise;
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const reportedBeforePointer = done.mock.calls.length > 0;
+    releasePointer.resolve();
+    await restore;
+    expect(startedBeforeIntent).toBe(false);
+    expect(reportedBeforePointer).toBe(false);
+    expect(readDataSelection(storage)).toEqual({ active: 'abcdef123456', previous: null });
+    expect(storage.getItem(RESTORE_PENDING_KEY)).toBeNull();
+  });
+
   it('准备、指针写入失败都清理临时目标；原数据不变，失败清理保留日志供重试', async () => {
     const first = setup();
     first.prepare.mockRejectedValueOnce(new Error('quota'));

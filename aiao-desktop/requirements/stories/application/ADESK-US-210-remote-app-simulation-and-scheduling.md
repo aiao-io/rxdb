@@ -5,7 +5,7 @@ status: In Progress
 priority: High
 epic: ADESK-EPIC-006
 created: 2026-11-22
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [application, remote, simulator, scheduler, claude, finder, network]
 dependsOn: [ADESK-US-201, ADESK-US-202, ADESK-US-206, ADESK-US-207]
 capabilities: []
@@ -53,11 +53,7 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-已验证授权登记、同名目标身份区分、重复地址拒绝、刷新后保留，以及列表的未连接状态。已登记的回环目标通过配对拒绝、连接、断开、重连、会话与目标身份关联验证。实际远程目标继续验收。[回环连接验收](../../evidence/2026-12-02/remote-target-session.txt)。[正式桌面登记记录](../../evidence/2026-12-02/remote-target-registration.txt)
-
-网关支持在操作者指定的私有 IPv4 接口使用 TLS。回环测试验证了证书目标、来源、HTTPS 配对、WSS 授权与撤销。跨机验收仍待真实授权设备。[加密入口记录](../../evidence/2026-12-02/gateway-tls.txt)
-
-macOS Chromium 经 Docker 私网和 TLS 连接 Linux 网关，验证了拒绝未授权登记和无效配对码、会话目标身份、撤销后旧凭据失效，以及远程编码窗口重新配对。真实双设备验收待执行。[跨系统样本](../../evidence/2026-12-02/gateway-container-network.json)
+运行 `pnpm nx run aiao-desktop:gateway-browser-test` 复验登记、关联、配对和撤销。授权的跨机目标需要单独验收连接、断开与重连。 [验收记录与原始结果](../../plans/ADESK-US-210-evidence.md)。
 
 ## 技术笔记
 

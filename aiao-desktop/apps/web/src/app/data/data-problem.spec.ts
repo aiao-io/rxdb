@@ -55,6 +55,33 @@ describe('describeProblem：本地数据的阻断界面文字', () => {
     }
   });
 
+  it('卸载保留的工作区提供明确的打开入口且禁止抹掉', () => {
+    const view = describeProblem({ kind: 'native-workspace-retained' }, t);
+    expect(view).toMatchObject({ canResume: true, canErase: false });
+    expect(view.title).toMatch(/retained workspace/i);
+  });
+
+  it('安装版工作区不可用时说明磁盘恢复步骤，不提浏览器或抹除', () => {
+    const view = describeProblem({ kind: 'native-unavailable', message: 'Permission denied' }, t);
+    expect(view.canErase).toBe(false);
+    expect(view.message).toContain('Permission denied');
+    expect(view.message).toContain('installed workspace');
+    expect(view.advice.join(' ')).toContain('folder permissions');
+    expect(view.advice.join(' ')).not.toMatch(/browser|erase/i);
+  });
+
+  it('安装版迁移失败时展示版本、错误和旧版打开入口，不提供抹除', () => {
+    const view = describeProblem(
+      { kind: 'native-upgrade-failed', from: 2026111301, current: 2026120101, message: 'disk full' },
+      t
+    );
+    expect(view.canErase).toBe(false);
+    expect(view.message).toContain('2026111301');
+    expect(view.message).toContain('2026120101');
+    expect(view.details).toEqual(['disk full']);
+    expect(view.advice.join(' ')).toContain('previous compatible version');
+  });
+
   it('损坏时列出缺的表或列，并说明没有静默修补', () => {
     const view = describeProblem(problems[2], t);
     expect(view.details).toEqual(['note', 'reminder.title']);

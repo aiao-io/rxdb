@@ -2,7 +2,7 @@
   <div class="sbar" data-drag style="width: 180px">
     <div style="display: flex; align-items: center; height: 38px; padding: 0 12px"><app-traffic-lights /></div>
     <div class="grp">
-      <div class="gh">{{ i18n.t('apps.diskutil.browserStorage') }}</div>
+      <div class="gh">{{ i18n.t(native ? 'apps.diskutil.nativeStorage' : 'apps.diskutil.browserStorage') }}</div>
       <div class="si on">
         <svg class="ico" appIcon="g-hd"></svg>
         <span class="nm">Macintosh HD</span>
@@ -25,7 +25,9 @@
         <div style="width: 60px; height: 60px"><svg appIcon="f-hd"></svg></div>
         <div>
           <h1 style="font-size: 20px; margin: 0 0 6px">Macintosh HD</h1>
-          <span style="font-size: 12px; color: var(--txt-2)">{{ i18n.t('apps.diskutil.subtitle') }}</span>
+          <span style="font-size: 12px; color: var(--txt-2)">
+            {{ i18n.t(native ? 'apps.diskutil.nativeSubtitle' : 'apps.diskutil.subtitle') }}
+          </span>
         </div>
       </div>
       <dl
@@ -38,20 +40,36 @@
         }
       </dl>
       <p style="font-size: 12px; color: var(--txt-2)">
-        {{ i18n.t('apps.diskutil.usageNote') }}
+        {{ i18n.t(native ? 'apps.diskutil.nativeUsageNote' : 'apps.diskutil.usageNote') }}
       </p>
       @if (health()?.error; as error) {
-        <p role="alert">{{ i18n.t('error.diskutil.storageCheckFailed', { reason: error }) }}</p>
+        <p role="alert">
+          {{
+            i18n.t(native ? 'error.diskutil.nativeStorageCheckFailed' : 'error.diskutil.storageCheckFailed', {
+              reason: error
+            })
+          }}
+        </p>
       }
       <div style="display: flex; gap: 8px">
         <button class="btn" [disabled]="checking()" (click)="refresh()" tabindex="0" type="button">
           {{ i18n.t('apps.diskutil.refreshStatus') }}
         </button>
-        <button class="btn" (click)="persist()" tabindex="0" type="button">
-          {{ i18n.t('apps.diskutil.requestPersistent') }}
-        </button>
+        @if (!native) {
+          <button class="btn" (click)="persist()" tabindex="0" type="button">
+            {{ i18n.t('apps.diskutil.requestPersistent') }}
+          </button>
+        }
       </div>
       <app-backup-panel />
+      @if (native) {
+        <button class="btn" (click)="checkForUpdates($event)" data-native-update type="button">
+          {{ i18n.t('apps.diskutil.update') }}
+        </button>
+        <button class="btn" (click)="uninstall($event)" data-native-uninstall type="button">
+          {{ i18n.t('apps.diskutil.uninstall') }}
+        </button>
+      }
     </div>
   </div>
 </div>

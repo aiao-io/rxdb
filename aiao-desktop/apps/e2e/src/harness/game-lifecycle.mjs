@@ -84,26 +84,13 @@ export async function checkGameLifecycle(page, { hiddenTab = false, synthetic = 
       }
     }
   };
-  /* 键盘打开 Apple 菜单（DOM focus + Enter）：与 a11y 组验证过的菜单路径一致。
-     合成鼠标事件在慢机（CI）上带 hover/回声竞态；locator.focus 又会被 Playwright 的稳定性预检卡住——
-     真游戏在 CI 慢机上 ~1fps，主线程饱和时连续两帧几何不变都凑不齐。evaluate 直设 DOM 焦点绕开一切 actionability。 */
-  /* 合成 mousedown 打开 Apple 菜单 + dispatchEvent 激活菜单项：无 actionability、不受主线程饱和影响。
-     `until` 检查命令效果，没生效就重走菜单路径（慢机上菜单渲染/激活偶发落空）。 */
-  const apple = async (label, until) => {
-    for (let attempt = 0; attempt < 4; attempt++) {
-      if (attempt > 0) {
-        await page.waitForTimeout(300);
-        if (until && (await until())) return;
-        await page.keyboard.press('Escape');
-        await page.waitForTimeout(200);
-      }
-      await page.locator('#menubar .mb-item.apple').dispatchEvent('mousedown');
-      await activate(page.locator('#layer-menu .pop .mi', { hasText: label }));
-      if (!until) return;
-      await page.waitForTimeout(300);
-      if (await until()) return;
-    }
-    if (until) throw new Error(`Apple menu action did not take effect: ${label}`);
+  const apple = async command => {
+    const button = page.locator('#menubar [data-menu="apple"]');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await button.dispatchEvent('mousedown');
+    const item = page.locator(`#layer-menu .pop .mi[data-act="${command}"]`);
+    await expect(item).toBeVisible();
+    await activate(item);
   };
   const before = await state();
   result.minimizedLoopStops = await pauseFlow(() => activate(game.locator('.tl .m')));
@@ -116,25 +103,18 @@ export async function checkGameLifecycle(page, { hiddenTab = false, synthetic = 
     restored.identity === identity && restored.game === (before.game === 'playing' ? 'paused' : before.game);
   expect(result.restoreKeepsGame).toBe(true);
 
-  result.lockedLoopStops = await pauseFlow(() =>
-    apple('Lock Screen', () =>
-      page
-        .locator('#lock')
-        .count()
-        .then(count => count > 0)
-    )
-  );
+  result.lockedLoopStops = await pauseFlow(async () => {
+    await apple('lock');
+    await expect(page.locator('#lock')).toBeVisible();
+  });
   await activate(page.locator('#lock'));
+  await expect(page.locator('#lock')).toBeHidden();
   if (synthetic) await drive(true);
   await waitFor('running');
-  result.sleepLoopStops = await pauseFlow(() =>
-    apple('Sleep', () =>
-      page
-        .locator('#sleeper')
-        .count()
-        .then(count => count > 0)
-    )
-  );
+  result.sleepLoopStops = await pauseFlow(async () => {
+    await apple('sleep');
+    await expect(page.locator('#sleeper')).toBeAttached();
+  });
   /* 睡眠是输入唤醒（不再自动醒来）：按任意键进入 waking，桌面才会把可见性回报给游戏桥。 */
   await page.keyboard.press('a');
   if (synthetic) await drive(true);

@@ -10,6 +10,7 @@ export interface DataProblemView {
   readonly details: readonly string[];
   /** 是否提供「抹掉本地数据」。数据没问题的情形（版本更新、更旧）绝不提供。 */
   readonly canErase: boolean;
+  readonly canResume?: true;
 }
 
 /**
@@ -55,6 +56,31 @@ export function describeProblem(
         advice: [reload, erase],
         details: [],
         canErase: true
+      };
+    case 'native-workspace-retained':
+      return {
+        title: t('shell.dataProblem.retainedTitle'),
+        message: t('shell.dataProblem.retainedMessage'),
+        advice: [t('shell.dataProblem.retainedAdvice')],
+        details: [],
+        canErase: false,
+        canResume: true
+      };
+    case 'native-unavailable':
+      return {
+        title: t('shell.dataProblem.nativeUnavailableTitle'),
+        message: t('shell.dataProblem.nativeUnavailableMessage', { reason: problem.message }),
+        advice: [t('shell.dataProblem.nativeUnavailableAdvice')],
+        details: [],
+        canErase: false
+      };
+    case 'native-upgrade-failed':
+      return {
+        title: t('shell.dataProblem.nativeUpgradeFailedTitle'),
+        message: t('shell.dataProblem.nativeUpgradeFailedMessage', { from: problem.from, current: problem.current }),
+        advice: [reload, t('shell.dataProblem.nativeUpgradeFailedAdvice')],
+        details: [problem.message],
+        canErase: false
       };
     case 'unavailable':
       return {

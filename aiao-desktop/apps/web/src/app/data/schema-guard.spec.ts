@@ -2,15 +2,9 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DesktopSchemaStaleError, SchemaGuard } from './schema-guard';
-import type { SchemaInspector } from './schema-probe';
 import { DESKTOP_SCHEMA_VERSION } from './schema-version';
 
-const inspectorWith = (readRecord: SchemaInspector['readRecord']): SchemaInspector => ({
-  tableName: () => 'unused',
-  tableExists: async () => true,
-  columns: async () => [],
-  readRecord
-});
+const inspectorWith = (readRecord: () => Promise<unknown>) => ({ readRecord });
 
 const written = (version: number) => ({ version, build: '', upgradedAt: 1 });
 

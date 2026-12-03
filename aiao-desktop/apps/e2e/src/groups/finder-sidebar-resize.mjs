@@ -104,7 +104,7 @@ async function checkZoomWithHiddenDock(page, finder) {
   const viewportBottom = await page.evaluate(() => innerHeight);
   const bottom = element => element.evaluate(node => node.getBoundingClientRect().bottom);
   const toggleDockHiding = async name => {
-    await dock.click({ button: 'right', position: { x: 30, y: 4 } });
+    await dock.dispatchEvent('contextmenu', { button: 2 });
     await page.getByRole('menuitem', { name, exact: true }).click();
   };
 

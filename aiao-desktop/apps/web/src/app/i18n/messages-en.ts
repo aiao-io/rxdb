@@ -270,6 +270,17 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'apps.diskutil.granted': 'Granted',
   'apps.diskutil.grantedToast': 'Persistent storage granted.',
   'apps.diskutil.name': 'Disk Utility',
+  'apps.diskutil.nativeBackupCancelled': 'Backup save canceled.',
+  'apps.diskutil.nativeBackupSaved': 'Backup saved ({bytes} bytes). Keep this copy outside the app data folder.',
+  'apps.diskutil.nativeEraseBody':
+    'This erases local files, app records, preferences, and retained workspace copies. It does not erase exported backups, browser workspaces, or data stored by remote apps.',
+  'apps.diskutil.nativeRestoreBody':
+    'This replaces the installed workspace after verification, then reloads the desktop. The current workspace is retained as a separate copy. You will be asked to save or discard unsaved documents.',
+  'apps.diskutil.nativeRestoringCopy': 'Restoring and verifying a separate copy. Keep this window open…',
+  'apps.diskutil.nativeStorage': 'Installed Workspace',
+  'apps.diskutil.nativeSubtitle': 'Desktop files, app records, and settings stored on this device',
+  'apps.diskutil.nativeUsageNote':
+    'This storage is private to the installed app. It does not sync with the browser or remote app data. Keep exported backups outside the workspace folder.',
   'apps.diskutil.notGranted': 'Not granted',
   'apps.diskutil.notGrantedToast': 'The browser did not grant persistent storage. Keep an external backup.',
   'apps.diskutil.notReported': 'Not reported',
@@ -298,6 +309,32 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'apps.diskutil.usageNote':
     'Usage and quota cover this entire origin, including caches and retained desktop copies. They are browser estimates. Clearing site data removes local data; keep an external backup.',
   'apps.diskutil.validatingBackup': 'Validating backup…',
+  'apps.diskutil.uninstall': 'Prepare to Uninstall…',
+  'apps.diskutil.uninstallSteps':
+    'After the app quits, move it to the Trash on macOS or uninstall it from Settings → Apps → Installed apps on Windows.',
+  'apps.diskutil.uninstallKeepBody':
+    'The app keeps your workspace by default. Reinstall the same edition to reopen it. Disk Utility also lets you restore an exported backup.',
+  'apps.diskutil.uninstallEraseBody':
+    'Deleting the workspace permanently removes installed desktop files, preferences, app records, and retained workspace copies, including any changes you save before quitting.',
+  'apps.diskutil.uninstallBackupBody':
+    'Exported backups, browser workspaces, and files outside the installed workspace are kept.',
+  'apps.diskutil.uninstallKeep': 'Keep Workspace and Quit',
+  'apps.diskutil.uninstallErase': 'Delete Workspace and Quit',
+  'apps.diskutil.update': 'Check for Updates…',
+  'apps.diskutil.updateAwaitingVerification': 'The installer signature will be checked before saving.',
+  'apps.diskutil.updateCheckAgain': 'Check Again',
+  'apps.diskutil.updateChecking': 'Checking the release source…',
+  'apps.diskutil.updateCurrent': 'Current version',
+  'apps.diskutil.updateCurrentIsLatest': 'You are using the latest available version.',
+  'apps.diskutil.updateDownload': 'Download and verify…',
+  'apps.diskutil.updateInstaller': 'Installer',
+  'apps.diskutil.updateQuit': 'Save work and quit',
+  'apps.diskutil.updateSource': 'Release source',
+  'apps.diskutil.updateTarget': 'Target version',
+  'apps.diskutil.updateUnconfigured': 'This build has no update source.',
+  'apps.diskutil.updateVerified': 'Signature verified. After quitting, open the installer saved to {path}.',
+  'apps.diskutil.updateVerifying': 'Downloading and verifying the installer…',
+  'apps.diskutil.workspacePath': 'App Data Folder',
   'apps.facetime.callEnded': 'Practice duration saved · {time}',
   'apps.facetime.end': 'End',
   'apps.facetime.faceTime': 'Start practice call',
@@ -1153,6 +1190,8 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'apps.terminal.renameTabAria': 'Rename tab',
   'apps.terminal.sectionShell': 'Shell',
   'apps.terminal.smallerText': 'Smaller Text',
+  'apps.terminal.sharedMemoryUnavailable':
+    'The local shell requires shared memory. Open Aiao Desktop in Chrome to use the local shell.',
   'apps.terminal.startingShell': 'Starting local shell…',
   'apps.terminal.windowTitle': 'Terminal — local shell',
   'apps.textedit.bold': 'Bold',
@@ -1279,7 +1318,10 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'error.backup.firstAidFirst': 'Run First Aid before exporting: {issues}',
   'error.backup.repairStopped':
     'Repair stopped because file references are damaged. Restore a known-good backup first.',
-  'error.backup.tooLarge': 'Desktop backups are limited to 256 MiB.',
+  'error.backup.incompatibleVersion': 'This backup requires a matching version of Aiao Desktop.',
+  'error.backup.invalidArchive': 'The backup is invalid or damaged. Export a new backup and try again.',
+  'error.backup.storageFull': 'Storage is full. Free up space, then try again.',
+  'error.backup.tooLarge': 'Desktop backups are limited to 256 MiB. Reduce the backup size and try again.',
   'error.calendar.calendar': 'This calendar is no longer available. Choose another calendar before saving.',
   'error.calendar.chooseCalendar': 'Choose a calendar.',
   'error.calendar.conflict':
@@ -1315,6 +1357,9 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'error.desktop.cantRename': '“{name}” can’t be renamed.',
   'error.diskutil.checkFailed': 'Check failed: {reason}',
   'error.diskutil.eraseFailed': 'Erase failed: {reason}',
+  'error.diskutil.browserPersistenceOnly': 'Persistent storage permission applies to the browser workspace only.',
+  'error.diskutil.nativeStorageCheckFailed':
+    'The installed workspace is unavailable: {reason}. Check the app data folder, its permissions, and available disk space, then reopen Aiao Desktop.',
   'error.diskutil.storageCheckFailed': 'Storage check failed: {reason}',
   'error.dock.fileNotFound': 'Couldn’t find “{name}”',
   'error.facetime.enterNameToCall': 'Enter a name to call',
@@ -1393,7 +1438,8 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'error.photos.offline': 'You are offline',
   'error.preview.cannotOpenKind': 'Preview can’t open {kind} files.',
   'error.preview.couldNotOpen': '“{name}” could not be opened.',
-  'error.preview.videoDecode': 'The browser cannot decode this video. The file may be damaged or use an unsupported codec.',
+  'error.preview.videoDecode':
+    'The browser cannot decode this video. The file may be damaged or use an unsupported codec.',
   'error.preview.imageDecode': 'The image data could not be decoded.',
   'error.preview.notOnHd': 'The file is not on Macintosh HD.',
   'error.preview.pdfRead': 'The PDF data could not be read.',
@@ -1512,6 +1558,20 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'shell.dataProblem.incompatibleMessage':
     'This browser holds data from an older data version ({from}) that this version of Aiao Desktop does not know how to upgrade. Nothing was changed.',
   'shell.dataProblem.incompatibleTitle': 'The local data can’t be upgraded',
+  'shell.dataProblem.nativeUnavailableAdvice':
+    'Keep the existing data folder. Close any other Aiao Desktop instance, check disk space and folder permissions, then reload.',
+  'shell.dataProblem.nativeUnavailableMessage': 'Aiao Desktop could not open the installed workspace: {reason}',
+  'shell.dataProblem.nativeUnavailableTitle': 'The installed workspace is unavailable',
+  'shell.dataProblem.nativeUpgradeFailedAdvice':
+    'Open the original workspace with the previous compatible version of Aiao Desktop.',
+  'shell.dataProblem.nativeUpgradeFailedMessage':
+    'Aiao Desktop could not upgrade the workspace from schema {from} to {current}.',
+  'shell.dataProblem.nativeUpgradeFailedTitle': 'The workspace upgrade could not finish',
+  'shell.dataProblem.retainedTitle': 'Retained Workspace',
+  'shell.dataProblem.retainedMessage': 'A workspace was kept on this device when you prepared to uninstall.',
+  'shell.dataProblem.retainedAdvice': 'Open it to restore your desktop files, app records, and settings.',
+  'shell.dataProblem.retainedResume': 'Open Retained Workspace',
+  'shell.dataProblem.retainedFailed': 'Couldn’t open the retained workspace: {reason}',
   'shell.dataProblem.reload': 'Reload',
   'shell.dataProblem.staleAdvice': 'Reload this page to continue.',
   'shell.dataProblem.staleMessage':
@@ -1553,6 +1613,7 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'shell.desktop.openWith': 'Open With',
   'shell.desktop.pasteItem': 'Paste Item',
   'shell.desktop.quickLook': 'Quick Look',
+  'shell.desktop.finishingExit': 'Finishing local operations before quitting…',
   'shell.desktop.reloadRestored': 'Reload restored desktop',
   'shell.desktop.rename': 'Rename',
   'shell.desktop.restart': 'Restart',
@@ -1805,6 +1866,7 @@ export const DESKTOP_MESSAGES_EN: Readonly<Record<string, string>> = {
   'shell.toast.panelLoadFailed': 'Could not load this panel. Reload the desktop to try again.',
   'shell.toast.positionsNotSaved': 'Window positions won’t be remembered: this browser blocks tab storage.',
   'shell.toast.sessionUnreadable': 'Couldn’t read the saved browser session, so the desktop starts fresh.',
+  'shell.toast.unlockBeforeExit': 'Return to the desktop to review unsaved changes before quitting.',
   'shell.toast.unableToClose': 'Unable to close: {reason}',
   'shell.toast.unknownApp': 'Unknown app: {app}',
   'shell.toast.widgetsOnDesktop': 'Widgets are already on the desktop.',

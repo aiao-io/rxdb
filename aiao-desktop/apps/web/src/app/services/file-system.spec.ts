@@ -120,7 +120,7 @@ const bundleDirs = (): string[] =>
 async function seedLegacyDisk(data: FakeDesktopData, names: readonly string[]): Promise<RxdbDiskStore> {
   const store = new RxdbDiskStore({
     repository: () => data.repository(DesktopFile) as never,
-    writeDirectories: task => task(row => data.table<DesktopFile>(DesktopFile).create(row)),
+    writeEntries: task => task(row => data.table<DesktopFile>(DesktopFile).create(row)),
     instantiate: fields => data.instantiate(DesktopFile, fields) as never,
     storage: () => data.storage as never,
     contentReleased: async () => undefined,
@@ -169,10 +169,9 @@ describe('FileSystem 挂载', () => {
   it.each(['首次挂载', '抹掉'])('%s 写入预装包中断，重启重新完成初始化', async phase => {
     const data = new FakeDesktopData();
     const previous = phase === '抹掉' ? await mounted({ data }) : null;
-    const original = RxdbDiskStore.prototype.write;
-    const write = vi.spyOn(RxdbDiskStore.prototype, 'write').mockImplementation(async function (this: RxdbDiskStore, path, bytes) {
-      if (path.at(-1) !== 'Info.plist') return original.call(this, path, bytes);
-      await this.mkdir(path.slice(0, -1));
+    const original = RxdbDiskStore.prototype.createFiles;
+    const write = vi.spyOn(RxdbDiskStore.prototype, 'createFiles').mockImplementationOnce(async function (this: RxdbDiskStore, files) {
+      await original.call(this, files);
       throw new Error('interrupted package write');
     });
     try {

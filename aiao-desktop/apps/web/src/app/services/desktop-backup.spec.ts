@@ -1,12 +1,14 @@
 import '@angular/compiler';
 
 import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
+import { RxDBAdapterTauri } from '@aiao/rxdb-adapter-tauri';
 import { PlatformLocation } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MAX_DESKTOP_BACKUP_BYTES, decodeDesktopBackup, encodeDesktopBackup } from '../data/desktop-backup-archive';
 import { DesktopData } from '../data/desktop-data';
+import * as desktopDatabase from '../data/desktop-database';
 import { DesktopLocationGuard } from '../data/desktop-location-guard';
 import { DESKTOP_SCHEMA_VERSION } from '../data/schema-version';
 import { SystemPreference } from '../data/system-preference.entity';
@@ -20,7 +22,7 @@ vi.mock('@aiao/rxdb-plugin-storage', async original => ({
   createOpfsStorageFilesystem: filesystemFactory
 }));
 
-function setup() {
+function setup(native = false) {
   const values = new Map<string, string>();
   const localStorage = {
     getItem: (key: string) => values.get(key) ?? null,
@@ -70,6 +72,7 @@ function setup() {
       await writer.close();
     })
   });
+  if (native) Object.setPrototypeOf(adapter, RxDBAdapterTauri.prototype);
   const database = { storage, getAdapter: vi.fn<() => Promise<RxDBAdapterSqlite>>(async () => adapter) };
   const repository = {
     find: vi.fn(async () => rows),
@@ -80,8 +83,12 @@ function setup() {
       );
     })
   };
+  const finishStartup = vi.fn(async () => undefined);
   const data = {
     database,
+    get ready() {
+      return finishStartup();
+    },
     repository: async (type: unknown) =>
       type === SystemPreference ?
         { find: async () => [{ key: 'seed:disk', value: { version: 1, seededAt: 0 } }] }
@@ -101,6 +108,25 @@ function setup() {
     dispose: vi.fn()
   };
   filesystemFactory.mockReturnValue(filesystem);
+  const workspacePath = vi.fn(async () => '/app/Aiao Desktop/workspace');
+  const saveBackup = vi.fn<(archive: Blob) => Promise<boolean>>(async () => true);
+  if (native) {
+    const backend: desktopDatabase.DesktopNativeBackend = {
+      kind: 'tauri',
+      name: 'sqlite-tauri',
+      selectionStorage: localStorage,
+      adapter: vi.fn(),
+      filesystem: () => filesystem as never,
+      workspacePath,
+      saveBackup,
+      discard: vi.fn(),
+      erase: vi.fn()
+    };
+    const resolveBackend = desktopDatabase.desktopBackendOf;
+    vi.spyOn(desktopDatabase, 'desktopBackendOf').mockImplementation(db =>
+      db === (database as never) ? backend : resolveBackend(db)
+    );
+  }
   configureServices([
     DesktopBackup,
     { provide: DesktopData, useValue: data },
@@ -120,6 +146,9 @@ function setup() {
     storage,
     adapter,
     browserStorage,
+    workspacePath,
+    saveBackup,
+    finishStartup,
     order,
     rows,
     metas,
@@ -131,7 +160,10 @@ function setup() {
   };
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.restoreAllMocks();
+  vi.clearAllMocks();
+});
 
 describe('桌面完整备份服务', () => {
   it('磁盘锁和文件体锁内导出完整数据库与文件，来源和版本可校验', async () => {
@@ -143,6 +175,18 @@ describe('桌面完整备份服务', () => {
     expect(await decoded.database.text()).toBe('database bytes');
     expect(decoded.files.length).toBe(2);
     expect((await backup.inspect(blob)).manifest.schema).toBe(DESKTOP_SCHEMA_VERSION);
+  });
+
+  it('安装版等宿主确认落盘后才报告字节数；取消不报成功，失败不回退下载', async () => {
+    const { backup, saveBackup } = setup(true);
+    const size = await backup.exportToDisk();
+    const archive = saveBackup.mock.calls[0][0];
+    expect(size).toBe(archive.size);
+    expect((await backup.inspect(archive)).manifest.sourceOrigin).toBe('tauri://localhost');
+    saveBackup.mockResolvedValueOnce(false);
+    await expect(backup.exportToDisk()).resolves.toBeNull();
+    saveBackup.mockRejectedValueOnce(new Error('Permission denied'));
+    await expect(backup.exportToDisk()).rejects.toThrow('Permission denied');
   });
 
   it('数据库超限、存储引用损坏和错误适配器都拒绝导出', async () => {
@@ -161,12 +205,42 @@ describe('桌面完整备份服务', () => {
 
   it('空间和持久性来自浏览器接口；权限失败明确报告', async () => {
     const { backup, browserStorage } = setup();
-    expect(await backup.health()).toEqual({ usage: 20, quota: 100, persisted: false, opfs: true, error: null });
+    expect(await backup.health()).toEqual({
+      kind: 'browser',
+      usage: 20,
+      quota: 100,
+      persisted: false,
+      opfs: true,
+      error: null
+    });
     expect(await backup.persist()).toBe(true);
     browserStorage.getDirectory.mockRejectedValueOnce(new Error('OPFS blocked'));
     expect(await backup.health()).toMatchObject({ opfs: false, error: 'OPFS blocked' });
     browserStorage.estimate.mockResolvedValueOnce({} as StorageEstimate as { usage: number; quota: number });
     expect(await backup.health()).toMatchObject({ usage: null, quota: null });
+  });
+
+  it('安装版显示实际目录并保留读库错误，不报告浏览器配额或请求浏览器持久存储', async () => {
+    const { backup, browserStorage, workspacePath, finishStartup } = setup(true);
+    expect(await backup.health()).toEqual({ kind: 'tauri', path: '/app/Aiao Desktop/workspace', error: null });
+    finishStartup.mockRejectedValueOnce(new Error('Native database blocked'));
+    expect(await backup.health()).toEqual({
+      kind: 'tauri',
+      path: '/app/Aiao Desktop/workspace',
+      error: 'Native database blocked'
+    });
+    workspacePath.mockRejectedValueOnce('Native workspace denied');
+    expect(await backup.health()).toEqual({ kind: 'tauri', path: null, error: 'Native workspace denied' });
+    await expect(backup.persist()).rejects.toThrow();
+    expect(browserStorage.getDirectory).not.toHaveBeenCalled();
+    expect(browserStorage.estimate).not.toHaveBeenCalled();
+    expect(browserStorage.persist).not.toHaveBeenCalled();
+  });
+
+  it('安装版档案记下原生来源，不把 WebView Origin 或物理目录记作迁移源', async () => {
+    const { backup, database } = setup(true);
+    expect((await backup.inspect(await backup.export())).manifest.sourceOrigin).toBe('tauri://localhost');
+    expect(database.getAdapter).toHaveBeenCalledWith('sqlite-tauri');
   });
 
   it('First Aid 查出两类孤儿，修复只删除无引用内容，保留有效文件', async () => {

@@ -11,7 +11,7 @@ import { GithubRepositoryStore } from '../../services/github-repository';
 import { RemoteTargets } from '../../services/remote-targets';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { WindowManager } from '../../services/window-manager';
-import { CodingSession } from './coding-session';
+import { CODING_SESSION } from './coding-session';
 
 @Component({
   selector: 'app-remote-coding',
@@ -44,10 +44,14 @@ export class RemoteCodingApp {
   protected readonly registry = inject(RemoteTargets);
   protected readonly selectedTarget = signal('');
   protected readonly i18n = useCodingI18n();
-  protected readonly chat = inject(CodingSession);
+  protected readonly chat = inject(CODING_SESSION);
 
   protected readonly target = computed(() => this.registry.entries().find(target => target.id === this.chat.targetId()));
   protected readonly codingTargets = computed(() => this.registry.entries().filter(target => target.capabilities.includes('coding')));
+  protected readonly existingPairing = computed(() => {
+    const target = this.codingTargets().find(item => item.id === this.selectedTarget());
+    return !!target && this.chat.canReuse(target.address);
+  });
 
   protected readonly matchingProjects = computed(() => {
     const identity = this.chat.repository();

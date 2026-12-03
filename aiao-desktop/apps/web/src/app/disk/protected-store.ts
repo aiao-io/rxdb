@@ -1,6 +1,6 @@
 import { assertUnprotected } from './application-projection';
 import { DiskPath } from './disk-path';
-import { DiskEntry, DiskEntryKind, DiskFileInfo, DiskStore } from './disk-store';
+import { DiskEntry, DiskEntryKind, DiskFileInfo, DiskFileWrite, DiskStore } from './disk-store';
 
 /**
  * 给存储后端加一道最后的防线（ADESK-US-205 阶段 B）：任何写路径——Finder、TextEdit、终端回写、以后的导入入口——
@@ -42,6 +42,12 @@ export class ProtectedDiskStore implements DiskStore {
   async write(file: DiskPath, data: Uint8Array): Promise<void> {
     assertUnprotected(this.owned(), { kind: 'write', path: file });
     await this.inner.write(file, data);
+  }
+
+  async createFiles(files: readonly DiskFileWrite[]): Promise<void> {
+    const owned = this.owned();
+    for (const { path } of files) assertUnprotected(owned, { kind: 'write', path });
+    await this.inner.createFiles(files);
   }
 
   async replace(file: DiskPath, data: Uint8Array): Promise<void> {

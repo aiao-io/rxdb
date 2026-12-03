@@ -6,12 +6,12 @@
 
 本目录下的 Nx 项目共用需求前缀 `ADESK` 与 [requirements/](requirements/README.md)（产品级需求唯一真相源）。
 
-| 目录       | Nx 项目            | tags                                                     | 说明                                                                 |
-| ---------- | ------------------ | -------------------------------------------------------- | -------------------------------------------------------------------- |
-| `.`        | `aiao-desktop`     | `scope:aiao-desktop`                                     | 本地开发入口 `dev` 与开发导航、需求门禁、密钥扫描、聚合验证 `verify` |
-| `apps/web` | `aiao-desktop-web` | `scope:aiao-desktop` `type:app` `layer:ui` `angular-app` | Angular 桌面（浏览器）                                               |
-| `apps/e2e` | `aiao-desktop-e2e` | `scope:aiao-desktop` `type:e2e`                          | 对 web 正式构建跑的 Chromium 冒烟                                    |
-| `apps/tauri` | `aiao-desktop-tauri` | `scope:aiao-desktop` `type:app` `layer:ui` | [Tauri 候选宿主与打包](apps/tauri/README.md) |
+| 目录         | Nx 项目              | tags                                                     | 说明                                                                 |
+| ------------ | -------------------- | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `.`          | `aiao-desktop`       | `scope:aiao-desktop`                                     | 本地开发入口 `dev` 与开发导航、需求门禁、密钥扫描、聚合验证 `verify` |
+| `apps/web`   | `aiao-desktop-web`   | `scope:aiao-desktop` `type:app` `layer:ui` `angular-app` | Angular 桌面（浏览器）                                               |
+| `apps/e2e`   | `aiao-desktop-e2e`   | `scope:aiao-desktop` `type:e2e`                          | 对 web 正式构建跑的 Chromium 冒烟                                    |
+| `apps/tauri` | `aiao-desktop-tauri` | `scope:aiao-desktop` `type:app` `layer:ui`               | [Tauri 候选宿主与打包](apps/tauri/README.md)                         |
 
 `gateway/` 是 US-213 的 Node 侧开发入口，由产品根 `gateway-test` 和 `gateway-browser-test` 验证。操作者入口直接从交互终端运行，见[本机试用](gateway/README.md)。产品根私有 manifest 只为网关安装固定版本的 Agent SDK 与 WebSocket 服务端；web、e2e 和浏览器构建不得导入网关模块或打入 SDK 可执行文件。
 
@@ -19,12 +19,14 @@
 
 ```text
 apps/e2e ──（只读构建产物 dist/aiao-desktop/apps/web）──> apps/web
-apps/web ──> 平台包（@aiao/rxdb、@aiao/rxdb-angular、@aiao/rxdb-adapter-sqlite-wasm、@aiao/rxdb-plugin-tree、@aiao/rxdb-plugin-storage、@aiao/utils、@aiao/orbit）
+apps/e2e ──（native-csp 只读取内容安全策略）──> apps/tauri
+apps/web ──> 平台包（@aiao/rxdb、@aiao/rxdb-angular、@aiao/rxdb-adapter-sqlite-wasm（浏览器）、@aiao/rxdb-adapter-tauri（安装版）、@aiao/rxdb-plugin-tree、@aiao/rxdb-plugin-storage、@aiao/utils、@aiao/orbit）
 apps/web ──（运行时，经 Orbit 的 iframe）──> 集成应用的线上地址（https://vscode.aiao.io）
 apps/e2e ──（只读构建产物 packages/orbit/dist，拼替身应用）──> @aiao/orbit
 apps/e2e ──（仅 e2e-aiao-code-files，只读正式产物）──> apps/aiao-vscode
 apps/web ──> 第三方库（@angular/*、rxjs、comlink、@xterm/*、@vivari/core）
 apps/tauri ──（打包时嵌入正式网页产物）──> apps/web
+apps/tauri ──（原生 SQLite 与文件体）──> packages/rxdb-adapter-tauri/rust
 产品根 ──（implicitDependencies）──> apps/web、apps/e2e、apps/tauri
 ```
 

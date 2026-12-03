@@ -1,20 +1,44 @@
+import { CSP_NONCE } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from './app/app';
 import { desktopAppConfig } from './app/app.config';
+import { prepareBrowserSqlite } from './app/data/desktop-database';
 import { isNativeDesktop } from './app/data/desktop-runtime';
+import { prepareBrowserInitialWorkspace } from './app/data/desktop-starter-browser';
+import { INITIAL_WORKSPACE_SHA256 } from './app/data/desktop-starter-version';
 import { destroyDesktopI18n, shouldAwaitZhCatalog, warmDesktopZhCatalog } from './app/i18n/desktop-i18n';
+import { DESKTOP_LAYOUT_SESSION_ID } from './app/services/browser-session-restore';
+import { NATIVE_EXIT_HOST } from './app/services/native-exit';
+import { NATIVE_UPDATE_HOST } from './app/services/native-update';
 
-/* zh 目录 chunk 的取回在模块求值时就开始（独立异步块，不进 initial 预算）；只有 zh 系设备需要在
-   bootstrap 前等它、保证首屏即中文（ADESK-US-132 AC6/AC10），其他设备并行下载、不阻塞启动。 */
-if (shouldAwaitZhCatalog(navigator.language)) {
-  await warmDesktopZhCatalog();
-}
+const native = isNativeDesktop(location.href);
+const zhCatalog = shouldAwaitZhCatalog(navigator.language) ? warmDesktopZhCatalog() : undefined;
 
 try {
-  const native = isNativeDesktop(location.href) ?
-    (await import('./app/data/desktop-tauri-workspace')).createTauriDesktopBackend()
-  : undefined;
-  const appRef = await bootstrapApplication(App, desktopAppConfig(native));
+  const tauri = native ? await import('./app/data/desktop-tauri-workspace') : undefined;
+  const prepareBrowser = !native && !import.meta.env.DEV;
+  const initialWorkspace =
+    !prepareBrowser ? undefined : (
+      prepareBrowserInitialWorkspace(INITIAL_WORKSPACE_SHA256, document.baseURI).catch((error: unknown) => {
+        console.warn('The built-in desktop volume could not be prepared.', error);
+      })
+    );
+  const browserSqlite = prepareBrowser ? prepareBrowserSqlite(document.baseURI) : undefined;
+  void browserSqlite?.catch(() => undefined);
+  await Promise.all([zhCatalog, initialWorkspace]);
+  const config = desktopAppConfig(tauri ? await tauri.prepareTauriDesktopBackend() : undefined, browserSqlite);
+  if (tauri) {
+    config.providers.push(
+      { provide: NATIVE_EXIT_HOST, useValue: tauri.tauriExitHost },
+      { provide: NATIVE_UPDATE_HOST, useValue: tauri.tauriUpdateHost },
+      // 安装版工作区在宿主中独占持有，进程重开后仍是同一个桌面会话。
+      { provide: DESKTOP_LAYOUT_SESSION_ID, useValue: 'native-desktop' }
+    );
+  }
+  // Tauri 为开机样式生成文档级 nonce，Angular 稍后创建的样式表也必须使用同一个值。
+  const nonce = document.querySelector<HTMLStyleElement>('head > style#boot-splash-style')?.nonce;
+  if (nonce) config.providers.push({ provide: CSP_NONCE, useValue: nonce });
+  const appRef = await bootstrapApplication(App, config);
   appRef.onDestroy(destroyDesktopI18n);
 } catch (error) {
   console.error(error);

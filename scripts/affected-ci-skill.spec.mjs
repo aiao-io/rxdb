@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { defaultTestAllParallel } from './test-all.mjs';
+
 // affected-ci 的 full 模式标称「等价 pnpm test-all、PR 前必跑」，却在 skill 里另抄了一条 nx 命令：
 // 漏掉 test-memory / audit-lazy-backend、额外排除 website / benchmarks、并行开到 8；Claude 那份还少了
 // typecheck / test-browser。两份副本各自漂移，full 跑绿不代表全量门禁绿。
@@ -26,11 +28,11 @@ test('full 模式直接跑仓库唯一的全量入口 pnpm test-all', () => {
   for (const copy of SKILL_COPIES) {
     assert.equal(modeCommand(readSkill(copy), 'full'), 'pnpm test-all', copy);
   }
-  assert.match(scripts['test-all'], /^nx affected -t /);
+  assert.ok(scripts['test-all'].startsWith('node scripts/test-all.mjs affected -t '));
 });
 
 test('各模式的并行度不超过 pnpm test-all，也不用不存在的 configuration', () => {
-  const testAllParallel = Number(scripts['test-all'].match(/--parallel=(\d+)/)[1]);
+  const testAllParallel = Number(defaultTestAllParallel);
   const skill = readSkill(SKILL_COPIES[0]);
   for (const mode of ['quick', 'coverage', 'typecheck']) {
     const command = modeCommand(skill, mode);

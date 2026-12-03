@@ -10,7 +10,12 @@ async function main() {
   const origin = process.env.AIAO_DESKTOP_ORIGIN ?? 'http://127.0.0.1:4411';
   const historyRoot = process.env.AIAO_CODING_HISTORY_ROOT;
   const tls = tlsListenerOptions(process.env);
-  const gateway = await operatorGateway(origin, process.env.ANTHROPIC_API_KEY, { historyRoot, tls, overlayRoot: process.env.AIAO_OVERLAY_WORKTREE });
+  const socketPath = process.env.AIAO_SHELL_DOCKER_SOCKET;
+  const imageId = process.env.AIAO_SHELL_IMAGE_ID;
+  const shell = socketPath || imageId ? { socketPath, imageId } : undefined;
+  const gateway = await operatorGateway(origin, process.env.ANTHROPIC_API_KEY, {
+    historyRoot, tls, overlayRoot: process.env.AIAO_OVERLAY_WORKTREE, shell
+  });
   const address = tls ? `Gateway address: ${gateway.url}` : `Gateway port: ${new URL(gateway.url).port}`;
   const terminal = createInterface({ input, output, terminal: false });
   const quit = () => terminal.close();
@@ -18,7 +23,7 @@ async function main() {
     output.write(
       `Desktop origin: ${origin}\n${address}\nEnter = replace code; revoke = disconnect; quit = stop.\n`
     );
-    if (historyRoot) output.write(`Session history: ${gateway.directory} (retained after quit)\n`);
+    if (historyRoot && gateway.directory) output.write(`Session history: ${gateway.directory} (retained after quit)\n`);
     const issue = () => output.write(`One-time code (60s): ${gateway.issue()}\n`);
     issue();
     for (const event of ['SIGINT', 'SIGTERM']) process.once(event, quit);

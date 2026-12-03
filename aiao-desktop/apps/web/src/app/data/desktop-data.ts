@@ -2,6 +2,7 @@ import { EntityType, IRepository, RxDB, TransactionExecutor } from '@aiao/rxdb';
 import type { RxDBAdapterSqliteBase } from '@aiao/rxdb-adapter-sqlite-core';
 import { Service, inject, signal } from '@angular/core';
 
+import { RETAINED_WORKSPACE_KEY } from './desktop-data-location';
 import { desktopBackendOf, loadDesktopSqlite, locationGuardOf, schemaGuardOf, tabSyncOf } from './desktop-database';
 import {
   beginDesktopErase,
@@ -14,10 +15,12 @@ import {
 } from './desktop-erase';
 import { DATA_WRITE_LOCK } from './desktop-location-guard';
 import { RESTORE_LOCK } from './desktop-restore';
+import { keyIs, migrateDesktopSchema } from './desktop-schema-migration';
+import { isInitialWorkspaceSchema, stampInitialWorkspace } from './desktop-starter';
 import { DESKTOP_ENTITIES } from './entities';
 import { DesktopSchemaStaleError } from './schema-guard';
 import { probeSchema } from './schema-probe';
-import { DESKTOP_SCHEMA_VERSION, SCHEMA_RECORD_KEY, SchemaPlan, planSchema, runUpgrade } from './schema-version';
+import { DESKTOP_SCHEMA_VERSION, SchemaPlan, planSchema } from './schema-version';
 import { DataDomain, DataSeed, domainOf } from './seeds';
 import { SystemPreference } from './system-preference.entity';
 import { DISK_LOCK, STARTUP_LOCK, TabSync, seedLock } from './tab-sync';
@@ -31,16 +34,23 @@ export type DataState = 'connecting' | 'ready' | 'failed';
  * - `stale`：本页面打开期间，另一个标签页把库升级了。刷新页面；
  * - `corrupt`：版本记录无法解析，或库的版本与本构建一致但缺少应有的表或列。不静默修补，需要用户决定；
  * - `incompatible`：库的版本没有迁移路径升到当前构建；
- * - `unavailable`：其余打不开的情况（存储不可用、库文件损坏等）。
+ * - `unavailable` / `native-unavailable`：浏览器或安装版的存储打不开。
  */
 export type DataProblem =
   | { readonly kind: 'too-new'; readonly found: number; readonly current: number }
   | { readonly kind: 'stale'; readonly found: number; readonly current: number }
   | { readonly kind: 'corrupt'; readonly reason: string; readonly missing: readonly string[] }
   | { readonly kind: 'incompatible'; readonly from: number }
-  | { readonly kind: 'unavailable'; readonly message: string };
+  | {
+      readonly kind: 'native-upgrade-failed';
+      readonly from: number;
+      readonly current: number;
+      readonly message: string;
+    }
+  | { readonly kind: 'native-workspace-retained' }
+  | { readonly kind: 'unavailable' | 'native-unavailable'; readonly message: string };
 
-/** 启动期判定库不能由本构建打开：带着原因，桌面据此显示阻断界面，不连接也不写库。 */
+/** 启动期暂停打开工作区时，向桌面提供原因与恢复入口。 */
 export class DesktopDataProblemError extends Error {
   constructor(readonly problem: DataProblem) {
     super(`桌面的本地数据不可用：${problem.kind}`);
@@ -48,11 +58,7 @@ export class DesktopDataProblemError extends Error {
   }
 }
 
-/** 只取某个键的那一行。 */
-export const keyIs = (key: string) => ({
-  combinator: 'and' as const,
-  rules: [{ field: 'key' as const, operator: '=' as const, value: key }]
-});
+export { keyIs } from './desktop-schema-migration';
 
 /** 种子标记的键。 */
 export const seedMarkerKey = (domain: string): string => `seed:${domain}`;
@@ -93,6 +99,8 @@ export class DesktopData {
   /** 各数据域的种子任务：每个域只种一次，失败后删掉记录，下一次读取重试。 */
   private readonly seeding = new Map<string, Promise<void>>();
 
+  private readonly backend = desktopBackendOf(this.rxdb);
+
   readonly state = this.stateValue.asReadonly();
   readonly error = this.errorValue.asReadonly();
   /** 库不能由本页面使用的原因；`null` 表示没有问题。 */
@@ -102,7 +110,6 @@ export class DesktopData {
   /** 跨标签页协调：独占锁与变更广播（ADESK-US-105）。 */
   readonly tabs: TabSync = tabSyncOf(this.rxdb);
   readonly locationGuard = locationGuardOf(this.rxdb);
-  private readonly backend = desktopBackendOf(this.rxdb);
 
   get database(): RxDB {
     return this.rxdb;
@@ -184,14 +191,14 @@ export class DesktopData {
    * localStorage 本身不可用时（隐私模式等）记不下意图日志，改为直接删除本产品数据——这是那种故障唯一的恢复办法。
    */
   async eraseLocalData(): Promise<void> {
-    await this.eraseExclusive(async () => {
+    await this.withWorkspaceIdle(async () => {
       const generation = [...crypto.getRandomValues(new Uint8Array(6))]
         .map(byte => byte.toString(16).padStart(2, '0'))
         .join('');
       const backend = this.backend;
       if (backend.kind === 'tauri') {
-        beginDesktopErase(localStorage, generation);
-        await resumeDesktopEraseWith(localStorage, () => backend.erase());
+        await beginDesktopErase(backend.selectionStorage, generation);
+        await resumeDesktopEraseWith(backend.selectionStorage, () => backend.erase());
         return;
       }
       const storage = tolerantStorage(() => localStorage);
@@ -204,7 +211,20 @@ export class DesktopData {
     });
   }
 
-  private eraseExclusive<T>(task: () => Promise<T>): Promise<T> {
+  /** 退出协商完成后登记待恢复工作区。 */
+  async retainWorkspaceOnExit(): Promise<void> {
+    if (this.backend.kind !== 'tauri') throw new Error('Only the installed app can retain its workspace.');
+    await this.backend.selectionStorage.setItem(RETAINED_WORKSPACE_KEY, '{"version":1}');
+  }
+
+  async confirmRetainedWorkspace(): Promise<void> {
+    if (this.backend.kind !== 'tauri' || this.problem()?.kind !== 'native-workspace-retained')
+      throw new Error('No retained workspace is pending.');
+    await this.backend.selectionStorage.removeItem(RETAINED_WORKSPACE_KEY);
+  }
+
+  /** 等启动、恢复、磁盘操作和数据库事务结束；持锁任务不得发起新的本地写入。 */
+  withWorkspaceIdle<T>(task: () => Promise<T>): Promise<T> {
     return this.tabs.exclusive(
       () =>
         this.tabs.exclusive(
@@ -226,7 +246,7 @@ export class DesktopData {
   private unavailable(error: unknown): DataProblem {
     return error instanceof DesktopSchemaStaleError ?
         { kind: 'stale', found: error.found, current: error.current }
-      : { kind: 'unavailable', message: describe(error) };
+      : { kind: this.backend.kind === 'tauri' ? 'native-unavailable' : 'unavailable', message: describe(error) };
   }
 
   /**
@@ -237,13 +257,15 @@ export class DesktopData {
   private async start(): Promise<RxDB> {
     const backend = this.backend;
     if (backend.kind === 'tauri') {
+      if (backend.startupProblem) throw new DesktopDataProblemError(backend.startupProblem);
       await backend.workspacePath();
-      if (pendingEraseGeneration(localStorage) !== null)
-        await this.eraseExclusive(() => resumeDesktopEraseWith(localStorage, () => backend.erase()));
+      const storage = backend.selectionStorage;
+      if (pendingEraseGeneration(storage) !== null)
+        await this.withWorkspaceIdle(() => resumeDesktopEraseWith(storage, () => backend.erase()));
     } else {
       const storage = tolerantStorage(() => localStorage);
       if (pendingEraseGeneration(storage) !== null)
-        await this.eraseExclusive(() => resumeDesktopErase(storage, browserEraseHost()));
+        await this.withWorkspaceIdle(() => resumeDesktopErase(storage, browserEraseHost()));
     }
     return this.tabs.exclusive(() => this.open(), STARTUP_LOCK);
   }
@@ -254,41 +276,24 @@ export class DesktopData {
     await adapter.connect();
     const { adapterInspector } = await loadDesktopSqlite();
     const inspector = adapterInspector(adapter);
-    const plan = planSchema(await probeSchema(inspector, DESKTOP_ENTITIES));
+    const probe = await probeSchema(inspector, DESKTOP_ENTITIES);
+    const plan = planSchema(probe);
     const problem = problemOf(plan);
     if (problem) throw new DesktopDataProblemError(problem);
+    if (plan.kind === 'upgrade' && this.backend.kind === 'tauri') {
+      throw new Error('The native workspace changed after the upgrade check. Reopen Aiao Desktop.');
+    }
     await this.rxdb.connect(this.backend.name);
     await this.rxdb.storage.init();
+    if (this.backend.kind === 'browser' && isInitialWorkspaceSchema(probe.recordValue)) {
+      await adapter.transaction(executor => stampInitialWorkspace(executor, new Date()), false);
+    }
     if (plan.kind === 'fresh' || plan.kind === 'upgrade') {
       const from = plan.kind === 'upgrade' ? plan.from : 0;
-      await this.tabs.exclusive(() => this.upgrade(from), DISK_LOCK);
+      await this.tabs.exclusive(() => migrateDesktopSchema(this.rxdb, adapter, from), DISK_LOCK);
     }
     schemaGuardOf(this.rxdb).enable(inspector);
     return this.rxdb;
-  }
-
-  /**
-   * 全新的库与需要升级的库：在**一个事务**里跑迁移步骤并写入版本记录，全有或全无——升级中途被打断，
-   * 库要么还是升级前的状态（版本记录没变，下次重来），要么已是升级后的完整状态。
-   * 新增的表由 `RxDB.connect()` 补建，种子按域另有标记，所以重复执行不会重复写。
-   */
-  private async upgrade(from: number): Promise<void> {
-    const adapter = await this.rxdb.connect(this.backend.name);
-    await adapter.transaction(async executor => {
-      const repository = executor.getRepository(SystemPreference);
-      await runUpgrade(from, {
-        execute: (sql, bindings) => executor.query(sql, bindings),
-        getRepository: entity => executor.getRepository(entity),
-        writeRecord: async record => {
-          const existing = (await repository.find({ where: keyIs(SCHEMA_RECORD_KEY), limit: 1 }))[0];
-          if (existing) await repository.update(existing, { value: record });
-          else
-            await repository.create(
-              this.rxdb.entityManager.instantiate(SystemPreference, { key: SCHEMA_RECORD_KEY, value: record })
-            );
-        }
-      });
-    });
   }
 
   private async seedDomain(domain: DataDomain): Promise<void> {
@@ -302,7 +307,7 @@ export class DesktopData {
    */
   private seed(seed: DataSeed): Promise<void> {
     return this.tabs.exclusive(async () => {
-      const adapter = await this.rxdb.connect(DESKTOP_ADAPTER);
+      const adapter = await this.rxdb.connect(this.backend.name);
       const key = seedMarkerKey(seed.domain);
       const preference = adapter.getRepository(SystemPreference);
       const marker = (await preference.find({ where: keyIs(key), limit: 1 }))[0];

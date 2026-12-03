@@ -58,7 +58,7 @@ export function requireSqliteAdapter(adapter: unknown, message: string): RxDBAda
 const quote = (identifier: string): string => `"${identifier.replaceAll('"', '""')}"`;
 
 /** SQLite 的真探测面：只用适配器的只读入口，不写库。 */
-export function adapterInspector(adapter: RxDBAdapterSqliteBase): SchemaInspector {
+export function adapterInspector(adapter: Pick<RxDBAdapterSqliteBase, 'internalQuery'>): SchemaInspector {
   const rows = async (sql: string, bindings: (string | number)[] = []): Promise<unknown[][]> =>
     (await adapter.internalQuery(sql, bindings)).results.flatMap(result => result.rows as unknown[][]);
   const tableName = (entity: EntityType): string =>
@@ -70,8 +70,23 @@ export function adapterInspector(adapter: RxDBAdapterSqliteBase): SchemaInspecto
   };
   return {
     tableName,
-    tableExists: entity => adapter.isTableExisted(entity),
-    columns: async table => (await rows('SELECT "name" FROM pragma_table_info(?)', [table])).map(row => String(row[0])),
+    columnsByTable: async tables => {
+      if (tables.length === 0) return new Map();
+      const catalog = await rows(
+        `SELECT entry.name AS table_name, info.name AS column_name FROM main.sqlite_schema AS entry
+        LEFT JOIN pragma_table_info(entry.name, 'main') AS info ON 1
+        WHERE entry.type = 'table' AND entry.name IN (${tables.map(() => '?').join(', ')})`,
+        [...tables]
+      );
+      const byTable = new Map<string, Set<string>>();
+      for (const [name, column] of catalog) {
+        const table = String(name);
+        const columns = byTable.get(table) ?? new Set<string>();
+        if (column !== null) columns.add(String(column));
+        byTable.set(table, columns);
+      }
+      return byTable;
+    },
     readRecord: async () => {
       const found = await rows(
         `SELECT ${quote(columnOf('value'))} FROM ${quote(tableName(SystemPreference))} WHERE ${quote(columnOf('key'))} = ? LIMIT 1`,

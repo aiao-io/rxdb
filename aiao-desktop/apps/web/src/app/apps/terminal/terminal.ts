@@ -13,10 +13,12 @@ import {
 } from '@angular/core';
 
 import { toVmPath } from '../../disk/disk-path';
+import { useRemoteTerminalI18n } from '../../i18n/remote-terminal-catalog';
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';
 import { MenuEntry } from '../../services/menu';
 import { PopoverService } from '../../services/popover';
+import { RemoteTargets } from '../../services/remote-targets';
 import { Toast } from '../../services/toast';
 import { WindowManager } from '../../services/window-manager';
 import { clamp } from '../../shared/format';
@@ -29,6 +31,7 @@ interface ShellTab {
   readonly cwd: string;
   readonly focusOnMount: boolean;
   readonly title: string;
+  readonly remote?: boolean;
 }
 
 /** 标签的默认标题（i18n key）。 */
@@ -42,12 +45,13 @@ const FONT_MAX = 24;
 @Component({
   selector: 'app-terminal',
   imports: [TrafficLights, TerminalTab],
+  providers: [RemoteTargets],
   styleUrl: './terminal.scss',
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   template: `
     <div class="tb dark" data-drag>
-      <div class="title">{{ i18n.t('apps.terminal.windowTitle') }}</div>
+      <div class="title">{{ tabs()[activeIndex()]?.remote ? remoteI18n.t('apps.terminal.remoteShell') : i18n.t('apps.terminal.windowTitle') }}</div>
       <div class="tbz"><app-traffic-lights /></div>
       <div class="grow"></div>
       <div class="tbz"></div>
@@ -99,11 +103,15 @@ const FONT_MAX = 24;
         <button class="tm-tab tm-new-tab" [title]="i18n.t('apps.terminal.newTab')" (click)="newTab()" type="button">
           +
         </button>
+        <button class="tm-tab tm-new-remote" (click)="newRemoteTab()" type="button">
+          {{ remoteI18n.t('apps.terminal.openRemote') }}
+        </button>
       </div>
       <div class="xterm-panels">
         @for (tab of tabs(); track tab.id; let i = $index) {
           <app-terminal-tab
             [active]="i === activeIndex()"
+            [remote]="tab.remote === true"
             [cwd]="tab.cwd"
             [focusOnMount]="tab.focusOnMount"
             [fontSize]="fontSize()"
@@ -123,6 +131,7 @@ export class TerminalApp {
   private readonly destroyRef = inject(DestroyRef);
   private seq = 1;
   protected readonly i18n = useI18n();
+  protected readonly remoteI18n = useRemoteTerminalI18n();
 
   protected readonly tabs = signal<readonly ShellTab[]>([
     {
@@ -220,6 +229,16 @@ export class TerminalApp {
     this.tabs.update(tabs => [
       ...tabs,
       { id: ++this.seq, cwd: SHELL_HOME, focusOnMount: true, title: this.i18n.t(DEFAULT_TITLE_KEY) }
+    ]);
+    this.activeIndex.set(this.tabs().length - 1);
+  }
+
+  protected newRemoteTab(): void {
+    const existing = this.tabs().findIndex(tab => tab.remote);
+    if (existing >= 0) return this.activeIndex.set(existing);
+    this.tabs.update(tabs => [
+      ...tabs,
+      { id: ++this.seq, cwd: SHELL_HOME, focusOnMount: false, title: this.remoteI18n.t('apps.terminal.remoteShell'), remote: true }
     ]);
     this.activeIndex.set(this.tabs().length - 1);
   }
@@ -322,6 +341,7 @@ export class TerminalApp {
   }
 
   private active(): TerminalTab | undefined {
-    return this.panels()[this.activeIndex()];
+    const tab = this.panels()[this.activeIndex()];
+    return tab?.canRender() ? tab : undefined;
   }
 }

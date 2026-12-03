@@ -898,7 +898,8 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
    * @remarks
    * 必须在 `rxdb.connect()` 之前调用（经 `rxdb.getAdapter(name)` 拿到尚未连接的实例）：已连接或正在恢复时
    * 报 `target_busy`。只写入**空**目标，兼容性（adapter、引擎大版本、虚表模块、系统表 / 变更编码版本、
-   * 实体结构指纹、加密认证域）在写入第一条语句之前判定，全部核对通过后才提交。
+   * 实体结构指纹、加密认证域）在写入第一条语句之前判定，全部核对通过后才提交。默认要求源适配器同名；
+   * 已知的 SQLite 迁移可显式指定 `options.sourceAdapterName`，不会放宽其余校验。
    *
    * - 持久化存储：恢复完成后正常 `rxdb.connect()` 即可；恢复中途页面被关，之后的连接报 `restore_incomplete`，
    *   需先 {@link cleanupIncompleteRestore}。
@@ -907,7 +908,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
    * 恢复出来的行不产生变更历史；加密库保持锁定。输入流在失败时被取消，成功时只释放读锁。
    *
    * @param source - 归档字节流
-   * @param options - 取消信号与阶段回调
+   * @param options - 取消信号、阶段回调和可选的 SQLite 迁移源
    * @returns 结束标记与 manifest
    * @throws RxDBBackupError 见 {@link RxDBBackupErrorCode}；`cleanup_pending` 表示失败后连清理也没做完
    *

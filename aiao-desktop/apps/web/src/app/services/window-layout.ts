@@ -6,12 +6,11 @@ import { ApplicationRegistry } from './application-registry';
 import { DesktopData } from '../data/desktop-data';
 import { Preferences } from '../data/preferences';
 import { SystemPreference } from '../data/system-preference.entity';
-import { BrowserSessionRestore, TAB_STORAGE } from './browser-session-restore';
+import { BrowserSessionRestore } from './browser-session-restore';
 import { DesktopOpenOptions } from './desktop-apps';
 import { FileSystem } from './file-system';
 import { Session } from './session';
 import { Toast } from './toast';
-import type { TabStorage } from './window-layout-model';
 import {
   STALE_LAYOUT_AFTER,
   SkippedWindow,
@@ -27,7 +26,6 @@ import {
   restoreOptionsOf,
   restoreSteps,
   staleLayoutRows,
-  tabSessionId,
   windowLayoutKey
 } from './window-layout-model';
 import { WindowManager } from './window-manager';
@@ -115,7 +113,9 @@ export class WindowLayoutStore {
   readonly key: string | null;
 
   constructor() {
-    this.key = this.openTab(inject(TAB_STORAGE));
+    const tabId = this.browserSession.tabId;
+    this.key = tabId === null ? null : windowLayoutKey(tabId);
+    if (this.key === null) this.notice.set(this.t('shell.toast.positionsNotSaved', UNAVAILABLE_NOTICE));
     effect(() => {
       const collected = this.collect();
       untracked(() => this.observe(collected));
@@ -141,6 +141,14 @@ export class WindowLayoutStore {
     if (this.timer !== undefined) this.save();
     else if (this.browserSession.isClosing()) void this.browserSession.saveResume(collected.windows);
     if (this.browserSession.isClosing()) void this.browserSession.close();
+  }
+
+  /** 宿主退出前等待当前布局真实落盘，不靠页面销毁事件完成异步写入。 */
+  async saveBeforeExit(): Promise<void> {
+    if (!this.armed || this.key === null) return;
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    await this.preferences.set(this.key, this.snapshot());
   }
 
   private async run(): Promise<number> {
@@ -223,20 +231,6 @@ export class WindowLayoutStore {
     return failed;
   }
 
-  /** 会话存储里取（或生成）本标签页的标识；取不到就停用，并等桌面可见后提示。 */
-  private openTab(storage: TabStorage | null): string | null {
-    let key: string | null = null;
-    if (storage) {
-      try {
-        key = windowLayoutKey(tabSessionId(storage));
-      } catch {
-        /* 会话存储读写出错（站点数据被禁用、配额）：不退回共享的键，同样停用，下面提示。 */
-      }
-    }
-    if (key === null) this.notice.set(this.t('shell.toast.positionsNotSaved', UNAVAILABLE_NOTICE));
-    return key;
-  }
-
   /** 此刻的窗口快照；在 effect 里调用时，窗口列表与每个窗口的相关信号都被跟踪。 */
   private collect(): Collected {
     const live = this.wm.windows().filter(win => !win.closing());
@@ -275,11 +269,7 @@ export class WindowLayoutStore {
     clearTimeout(this.timer);
     this.timer = undefined;
     if (this.key === null) return;
-    const layout: WindowLayout = {
-      version: WINDOW_LAYOUT_VERSION,
-      updatedAt: Date.now(),
-      windows: this.collect().windows
-    };
+    const layout = this.snapshot();
     const windows = layout.windows;
     this.preferences.set(this.key, layout).then(
       () => {
@@ -288,6 +278,10 @@ export class WindowLayoutStore {
       () => this.reportSaveFailure()
     );
     void this.browserSession.saveResume(windows).catch(() => this.reportSaveFailure());
+  }
+
+  private snapshot(): WindowLayout {
+    return { version: WINDOW_LAYOUT_VERSION, updatedAt: Date.now(), windows: this.collect().windows };
   }
 
   private reportSaveFailure(): void {

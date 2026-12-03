@@ -44,7 +44,24 @@
       "cache": true,
       "options": {
         "cwd": "aiao-desktop",
-        "command": "node --test --experimental-test-coverage --test-coverage-include=\"**/gateway/{pairing,loopback,tls-listener,operator,operator-workspace,overlay-capture,overlay-channel,overlay-feed,overlay-repository,history-reader,history-worker,delivery-journal,chat-socket,turn-channel,text-turn,tool-description,question-permission,workspace-file,workspace-server,workspace-path,workspace-check,workspace-grant}.mjs\" --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 gateway/*.spec.mjs"
+        "command": "node --test --experimental-test-coverage --test-coverage-include=\"**/gateway/{pairing,loopback,tls-listener,operator,operator-workspace,overlay-capture,overlay-channel,overlay-feed,overlay-repository,history-reader,history-worker,delivery-journal,chat-socket,turn-channel,text-turn,tool-description,question-permission,workspace-file,workspace-server,workspace-path,workspace-check,workspace-grant,docker-shell-runtime,docker-shell-owner,shell-channel}.mjs\" --test-coverage-lines=80 --test-coverage-functions=80 --test-coverage-branches=80 gateway/*.spec.mjs"
+      }
+    },
+    "gateway-shell-verify": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node gateway/test-support/verify-docker-shell.mjs"
+      }
+    },
+    "gateway-shell-browser-test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
+      "options": {
+        "cwd": "aiao-desktop",
+        "command": "node --test --test-concurrency=1 gateway/browser/remote-terminal.spec.mjs"
       }
     },
     "audit-secrets": {
@@ -116,6 +133,10 @@
         {
           "projects": ["aiao-desktop-e2e"],
           "target": "e2e-fixtures"
+        },
+        {
+          "projects": ["aiao-desktop-e2e"],
+          "target": "verify-initial-workspace"
         },
         {
           "projects": ["aiao-desktop-e2e"],

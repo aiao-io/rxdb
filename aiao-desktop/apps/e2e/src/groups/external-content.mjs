@@ -126,6 +126,7 @@ async function verifySafari(session) {
   await page.locator('#dock .di[data-app="safari"]').click();
   const safari = win('safari');
   const address = safari.locator('[data-url]');
+  await expect(address).toBeVisible();
   const open = async url => {
     await address.fill(url);
     await address.press('Enter');

@@ -147,3 +147,7 @@ Finder 缩放回归在旧正式构建复现。程序坞启用自动隐藏时，9
 旧生产部署 ea491599 的在线回放出现导航超时。离线复验以同一部署的 ngsw.json 哈希表核对 294 个资源，旧 index.html SHA-256 为 592e8383d1b9bd76aeb1701c70ee58a9f7253f51b2aac909bf24e9d793e187ad，schema 为 2026112301。Finder 从旧版导入已知文本，升级后补建 5 张表，正文保持；切回旧版拒绝打开升级后的数据库，再切回当前构建，文件依旧可读。Chromium 11 项检查全部通过，耗时 15.5 秒，原始报告为 upgrade-previous-post-finder.json。
 
 Aiao Code 重连红测：工作台重载后，断线期间的新版本停在伪冲突，编辑器留在上次采纳版。项目恢复记录补存配对标识、本地修订和已注入的路径，不复制远程正文。相同配对与本地修订可追赶；更换配对、本地修订变化或文件已暂存均留在冲突裁决。Chromium 真 Git/CodeMirror 定向复验、1346 项 Aiao Code 单测、lint 和 typecheck 通过。30 次假通道本机采样 P95 为 165.13 ms。产品异常退出后独立复跑真实 Aiao Code 的 desktop 文件组通过，但不代替桌面产品全组。
+
+修复 Finder 的同一固定产物上，Chromium 串行复跑 app-lifecycle、external-content、terminal-runtimes、multi-tab、github-app、browser-session-restore、game 全部通过，用时 347.0 秒（post-upgrade-browser-retry.json）；独立真实 Aiao Code 文件组用时 28.5 秒（post-upgrade-aiao-code-files.json）。两次复验不代替整轮 verify，B08、A06、A08、A09 仍开放。
+
+安装版 CSP 修复后的正式构建通过 Chromium 的 native-csp、finder-sidebar-resize、document-workflow 和 WebKit 的 native-csp、finder-sidebar-resize。网页 2770 项、E2E 脚手架 91 项、Tauri 配置 3 项测试通过，定向 lint 和 typecheck 通过。仓库 macOS arm64 隔离包重新构建并实测 Finder 贴底、菜单横排与 TextEdit 保存栏。仍有既有 terminal.scss 构建体积警告；此轮不代表全仓或产品 verify 已通过。详见 native-csp-regression.json。

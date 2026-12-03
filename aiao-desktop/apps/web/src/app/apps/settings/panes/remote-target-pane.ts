@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { CodingSession } from '../../coding/coding-session';
+import { CODING_SESSION } from '../../coding/coding-session';
 import { useCodingI18n } from '../../../i18n/coding-catalog';
 import { useTargetCatalog } from '../../../i18n/targets-catalog';
 import { RemoteTargets, TARGET_CAPABILITIES } from '../../../services/remote-targets';
@@ -47,7 +47,7 @@ import { RemoteTargets, TARGET_CAPABILITIES } from '../../../services/remote-tar
 export class RemoteTargetPane {
   protected readonly i18n = useTargetCatalog();
   protected readonly coding = useCodingI18n();
-  protected readonly chat = inject(CodingSession);
+  protected readonly chat = inject(CODING_SESSION);
   protected readonly registry = inject(RemoteTargets);
   protected readonly capKeys = { coding: 'targets.coding', terminal: 'targets.terminal', overlay: 'targets.overlay' };
   protected readonly capabilities = TARGET_CAPABILITIES;

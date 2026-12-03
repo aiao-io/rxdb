@@ -9,7 +9,7 @@ export async function forkGateway(t, origin, fixture) {
     await exited;
   });
   const ready = once(child, 'message', { signal: AbortSignal.timeout(10000) });
-  child.send({ origin, root: fixture.cwd, env: fixture.env, overlayRoot: fixture.overlayRoot, tls: fixture.tls });
+  child.send({ origin, root: fixture.cwd, env: fixture.env, overlayRoot: fixture.overlayRoot, tls: fixture.tls, shell: fixture.shell });
   const [{ url, code }] = await ready;
   return {
     url, code, pid: child.pid,

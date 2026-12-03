@@ -9,6 +9,11 @@ export interface DiskEntry {
   readonly originalPath?: DiskPath;
 }
 
+export interface DiskFileWrite {
+  readonly path: DiskPath;
+  readonly data: Uint8Array;
+}
+
 export interface DiskFileInfo {
   readonly size: number;
   /** 修改时间，毫秒时间戳。 */
@@ -61,6 +66,8 @@ export interface DiskStore {
    * 路径上要新建的名字（文件或目录）和同级已有的名字只差大小写时抛 `EEXIST`。
    */
   write(file: DiskPath, data: Uint8Array): Promise<void>;
+  /** 在已有目录中一次提交新文件；文件名冲突或提交失败时不发布该批文件。 */
+  createFiles(files: readonly DiskFileWrite[]): Promise<void>;
   /**
    * 覆盖一个**已存在**的文件（保存已打开的文件，ADESK-US-105）：文件或它的父目录不存在时抛 `ENOENT`，目标是目录时抛 `EISDIR`；
    * 不创建文件、不补建父目录。保存时目标已被别的标签页删掉、移走或改名，就该失败，而不是在原路径悄悄新建。

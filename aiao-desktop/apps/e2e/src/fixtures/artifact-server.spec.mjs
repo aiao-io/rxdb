@@ -93,3 +93,24 @@ test('可以沿用上一次的端口重启，来源因此不变', async () => {
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('性能采样按需协商 Brotli，原始文件与已压缩的工作区包保持原样', async () => {
+  const root = await site('desktop '.repeat(200));
+  await writeFile(join(root, 'initial.bin.gz'), Buffer.from([0x1f, 0x8b]));
+  const server = await startArtifactServer({ root, brotli: true });
+  try {
+    const compressed = await fetch(server.origin, { headers: { 'Accept-Encoding': 'br' } });
+    assert.equal(compressed.headers.get('content-encoding'), 'br');
+    assert.match(compressed.headers.get('vary'), /accept-encoding/i);
+    assert.equal(await compressed.text(), 'desktop '.repeat(200));
+    const identity = await fetch(server.origin, { headers: { 'Accept-Encoding': 'br;q=0, identity' } });
+    assert.equal(identity.headers.get('content-encoding'), null);
+    assert.equal(await identity.text(), 'desktop '.repeat(200));
+    const asset = await fetch(`${server.origin}/initial.bin.gz`, { headers: { 'Accept-Encoding': 'br' } });
+    assert.equal(asset.headers.get('content-encoding'), null);
+    assert.deepEqual(new Uint8Array(await asset.arrayBuffer()), new Uint8Array([0x1f, 0x8b]));
+  } finally {
+    server.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});

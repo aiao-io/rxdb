@@ -1,5 +1,6 @@
+import { InjectionToken, inject, signal } from '@angular/core';
+import { GatewayConnections, type GatewayConnection, type GatewayLoss } from '../../services/gateway-connections';
 import type { RemoteTarget } from '../../services/remote-targets';
-import { Injectable, signal } from '@angular/core';
 
 interface RepositoryIdentity {
   readonly origin: string;
@@ -83,10 +84,8 @@ type Status =
   | 'targetDenied';
 
 /** 本页只在内存中保留对话视图；不持久化网关凭据、问题或模型输出。 */
-@Injectable({ providedIn: 'root' })
 export class CodingSession {
-  private lifetime?: AbortController;
-  private socket?: WebSocket;
+  private connection?: GatewayConnection;
   private turnId?: string;
   private liveSession?: string;
   private conversationTarget: string | null = null;
@@ -115,6 +114,12 @@ export class CodingSession {
   readonly historyRetained = signal(false);
   readonly moreSessions = signal(false);
   readonly moreMessages = signal(false);
+
+  constructor(private readonly gateways: GatewayConnections = new GatewayConnections()) {}
+
+  canReuse(origin: string): boolean {
+    return this.gateways.isPaired(origin);
+  }
 
   pullOverlay(cursor?: string): Promise<Record<string, unknown>> {
     return this.requestOverlay({ kind: 'overlay_pull', repository: this.repository(), cursor });
@@ -164,7 +169,7 @@ export class CodingSession {
     }
     const origin = `http://127.0.0.1:${port}`;
     this.selectTarget(null, origin);
-    return this.pair(origin, code);
+    return this.pair(origin, code, false);
   }
 
   async connectTarget(registry: { entries(): readonly RemoteTarget[] }, id: string, code: string): Promise<void> {
@@ -176,7 +181,7 @@ export class CodingSession {
       return;
     }
     this.overlayAuthorized = target.capabilities.includes('overlay');
-    return this.pair(target.address, code);
+    return this.pair(target.address, code, true);
   }
 
   disconnect(status: Status = 'disconnected'): void {
@@ -187,9 +192,8 @@ export class CodingSession {
     this.canInspect.set(false);
     this.repository.set(null);
     this.repositoryStatus.set('idle');
-    this.lifetime?.abort();
-    this.socket?.close();
-    this.socket = undefined;
+    this.connection?.close();
+    this.connection = undefined;
     this.connectionId.set(null);
     if (this.busy()) this.update({ result: 'disconnected' });
     this.clearTurn();
@@ -238,69 +242,21 @@ export class CodingSession {
     this.targetId.set(id);
   }
 
-  private async pair(origin: string, code: string): Promise<void> {
-    const lifetime = new AbortController();
-    this.lifetime = lifetime;
+  private async pair(origin: string, code: string, reuse: boolean): Promise<void> {
     this.status.set('connecting');
-    const timer = setTimeout(() => {
-      if (!this.ready()) this.disconnect('unreachable');
-    }, 8000);
-    lifetime.signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
-    try {
-      const response = await fetch(`${origin}/pair`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${code}` },
-        credentials: 'omit',
-        redirect: 'error',
-        referrerPolicy: 'no-referrer',
-        cache: 'no-store',
-        signal: lifetime.signal
-      });
-      if (lifetime.signal.aborted) return;
-      if (!response.ok) {
-        this.disconnect(response.status === 401 ? 'rejected' : 'unreachable');
-        return;
-      }
-      const payload: unknown = await response.json();
-      if (lifetime.signal.aborted) return;
-      if (!record(payload) || typeof payload['token'] !== 'string') {
-        this.disconnect('rejected');
-        return;
-      }
-      this.openSocket(origin, payload['token'], lifetime);
-    } catch {
-      if (!lifetime.signal.aborted) this.disconnect('unreachable');
-    }
+    const connection = this.gateways.join(origin, code, 'coding', {
+      receive: frame => this.receive(frame),
+      lost: reason => this.lost(reason)
+    }, reuse);
+    if (!connection) return this.disconnect(code ? 'unreachable' : 'rejected');
+    this.connection = connection;
+    await connection.opened;
   }
 
-  private openSocket(origin: string, token: string, lifetime: AbortController): void {
-    const url = new URL('/chat', origin);
-    url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    const socket = new WebSocket(url.href);
-    this.socket = socket;
-    socket.addEventListener('open', () => socket.send(JSON.stringify({ kind: 'auth', token })), {
-      once: true,
-      signal: lifetime.signal
-    });
-    socket.addEventListener('close', () => {
-      const target = this.targetId();
-      if (target && this.liveSession) this.recovery = { target, session: this.liveSession };
-      this.disconnect(this.ready() ? 'disconnected' : 'unreachable');
-    }, {
-      once: true,
-      signal: lifetime.signal
-    });
-    socket.addEventListener(
-      'message',
-      event => {
-        try {
-          this.receive(JSON.parse(event.data));
-        } catch {
-          this.disconnect('failed');
-        }
-      },
-      { signal: lifetime.signal }
-    );
+  private lost(reason: GatewayLoss): void {
+    const target = this.targetId();
+    if (target && this.liveSession) this.recovery = { target, session: this.liveSession };
+    this.disconnect(this.ready() && reason === 'rejected' ? 'disconnected' : reason);
   }
 
   private async requestOverlay(frame: object): Promise<Record<string, unknown>> {
@@ -319,8 +275,7 @@ export class CodingSession {
   }
 
   private send(frame: object): void {
-    if (this.socket?.readyState !== WebSocket.OPEN) return this.disconnect();
-    this.socket.send(JSON.stringify(frame));
+    if (!this.connection?.send(frame)) this.disconnect();
   }
 
   private receive(frame: unknown): void {
@@ -339,6 +294,7 @@ export class CodingSession {
       return;
     }
     if (kind === 'ready') {
+      if (frame['codingDisabled'] === true) return this.disconnect('targetDenied');
       this.canSyncOverlay.set(this.overlayAuthorized && frame['overlaySync'] === true);
       this.canInspect.set(this.overlayAuthorized && frame['repositoryInspection'] === true);
       if (this.targetId() && !this.connectionId()) this.connectionId.set(crypto.randomUUID());
@@ -499,3 +455,7 @@ export class CodingSession {
     this.pending.set(null);
   }
 }
+
+export const CODING_SESSION = new InjectionToken('CodingSession', {
+  factory: () => new CodingSession(inject(GatewayConnections))
+});

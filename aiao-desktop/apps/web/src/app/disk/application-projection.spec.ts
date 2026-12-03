@@ -69,32 +69,16 @@ const expectedDirs = (manifests: DesktopAppManifests = DESKTOP_APP_MANIFESTS): s
     .sort((a, b) => a.localeCompare(b));
 
 describe('reconcileApplications：全新的库', () => {
-  it('空目录每批最多创建八个独立包，写入失败时等待同批结束', async () => {
+  it('空目录将八个应用包的文件成批提交，失败后不继续下一批', async () => {
     const store = new MemoryDiskStore();
-    const original = store.write.bind(store);
-    const started = new Set<string>();
-    const finished = new Set<string>();
-    let active = 0;
-    let peak = 0;
-    store.write = async (path, bytes) => {
-      if (path.at(-1) !== 'Info.plist') return original(path, bytes);
-      const dir = path[1];
-      started.add(dir);
-      const first = started.size === 1;
-      peak = Math.max(peak, ++active);
-      try {
-        if (first) throw new Error('write interrupted');
-        await new Promise(resolve => setTimeout(resolve, 5));
-        await original(path, bytes);
-      } finally {
-        active--;
-        finished.add(dir);
-      }
+    const attempted: string[][] = [];
+    store.createFiles = async files => {
+      attempted.push(files.filter(file => file.path.at(-1) === 'Info.plist').map(file => file.path[1]));
+      throw new Error('write interrupted');
     };
     await expect(reconcileApplications(store, DESKTOP_APP_MANIFESTS)).rejects.toThrow('write interrupted');
-    expect(started.size).toBe(8);
-    expect(peak).toBeGreaterThan(1);
-    expect(finished).toEqual(started);
+    expect(attempted).toHaveLength(1);
+    expect(new Set(attempted[0]).size).toBe(8);
   });
 
   it('空盘补出清单里所有 showInApplications 的 .app，Info.plist 带标识与稳定的包标识，另有 PkgInfo', async () => {

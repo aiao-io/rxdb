@@ -1,12 +1,13 @@
-import { getEntityMetadata, RxDB, SyncType } from '@aiao/rxdb';
+import { getEntityMetadata, RxDB, SyncType, type IRxDBAdapter } from '@aiao/rxdb';
 import type { SqliteOptions } from '@aiao/rxdb-adapter-sqlite-wasm';
-import type { RxDBAdapterTauri } from '@aiao/rxdb-adapter-tauri';
 import { createOpfsStorageFilesystem, rxDBPluginStorage, type StorageFilesystem } from '@aiao/rxdb-plugin-storage';
 import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { checkOPFSAvailable } from '@aiao/utils';
 
 import { USER_PROFILE } from '../shared/user-profile';
+import type { DataProblem } from './desktop-data';
 import { DataSelectionStorage, DesktopDataLocation } from './desktop-data-location';
+import type { WorkspaceSelectionStorage } from './desktop-erase';
 import { DesktopLocationGuard } from './desktop-location-guard';
 import { DESKTOP_ENTITIES } from './entities';
 import { SchemaGuard } from './schema-guard';
@@ -52,6 +53,22 @@ export function loadDesktopSqlite(): Promise<DesktopSqliteModule> {
   return desktopSqlite;
 }
 
+export type BrowserSqliteStartup = Promise<readonly [DesktopSqliteModule, SqliteOptions]>;
+
+/** 下载适配器并启动所需的 Worker，直到选择好活动代际才打开库。 */
+export function prepareBrowserSqlite(baseHref: string): BrowserSqliteStartup {
+  return Promise.all([loadDesktopSqlite(), prepareBrowserSqliteOptions(baseHref)]);
+}
+
+async function prepareBrowserSqliteOptions(baseHref: string): Promise<SqliteOptions> {
+  const options = await localOptions(baseHref, {});
+  if (options.vfs !== 'opfs' || !options.wasmUrl) return options;
+  const response = await fetch(options.wasmUrl);
+  if (!response.ok) throw new Error(`SQLite download failed (${response.status}).`);
+  const wasmUrl = URL.createObjectURL(await response.blob());
+  return { ...options, wasmUrl };
+}
+
 const GUARDS = new WeakMap<RxDB, SchemaGuard>();
 const TABS = new WeakMap<RxDB, TabSync>();
 const LOCATIONS = new WeakMap<RxDB, DesktopLocationGuard>();
@@ -67,9 +84,12 @@ const BROWSER_BACKEND = {
 export interface DesktopNativeBackend {
   readonly kind: 'tauri';
   readonly name: 'sqlite-tauri';
-  adapter(database: RxDB, schema: SchemaGuard, location: DesktopLocationGuard): Promise<RxDBAdapterTauri>;
+  readonly selectionStorage: WorkspaceSelectionStorage;
+  readonly startupProblem?: DataProblem;
+  adapter(database: RxDB, schema: SchemaGuard, location: DesktopLocationGuard): Promise<IRxDBAdapter>;
   filesystem(root: string): StorageFilesystem;
   workspacePath(): Promise<string>;
+  saveBackup(archive: Blob): Promise<boolean>;
   discard(generation: string): Promise<void>;
   erase(): Promise<void>;
 }
@@ -87,6 +107,7 @@ export function locationGuardOf(rxdb: RxDB): DesktopLocationGuard {
 export interface DesktopDatabaseOptions {
   readonly location?: DesktopDataLocation;
   readonly inWorker?: boolean;
+  readonly browserSqlite?: BrowserSqliteStartup;
   readonly selectionStorage?: Pick<DataSelectionStorage, 'getItem'>;
   readonly native?: DesktopNativeBackend;
 }
@@ -131,11 +152,8 @@ export function createDesktopDatabase(baseHref: string, options: DesktopDatabase
     rxdb.adapter(backend.name, db => backend.adapter(db, guard, location));
   } else {
     rxdb.adapter(backend.name, async db => {
-      /* 适配器按需下载（AC15）：与 OPFS 探测并行，开机画面期间第一次连库时才取。 */
-      const [{ DesktopSqliteAdapter }, sqliteOptions] = await Promise.all([
-        loadDesktopSqlite(),
-        localOptions(baseHref, options)
-      ]);
+      const [{ DesktopSqliteAdapter }, sqliteOptions] = await (options.browserSqlite ??
+        Promise.all([loadDesktopSqlite(), localOptions(baseHref, options)]));
       return new DesktopSqliteAdapter(db, sqliteOptions, guard, location);
     });
   }

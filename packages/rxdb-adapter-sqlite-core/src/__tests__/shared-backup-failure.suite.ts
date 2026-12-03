@@ -3,7 +3,17 @@
  *
  * 每条持久化目标上的失败都同时断言两件事：错误码对，且目标回到「从未恢复过」（没有任何对象、没有标记）。
  */
-import { Entity, EntityBase, isRxDBBackupError, PropertyType, RelationKind, RxDB, SyncType } from '@aiao/rxdb';
+import {
+  Entity,
+  EntityBase,
+  isRxDBBackupError,
+  PropertyType,
+  RelationKind,
+  RxDB,
+  RxDBBackupArchiveReader,
+  RxDBBackupArchiveWriter,
+  SyncType
+} from '@aiao/rxdb';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import type { SqliteRestoreStage } from '../backup/sqlite-backup.interface.js';
@@ -71,6 +81,20 @@ const indexOfBytes = (haystack: Uint8Array, text: string): number => {
   }
   return -1;
 };
+
+async function withArchiveAdapter(archive: Uint8Array, name: string): Promise<Uint8Array> {
+  const source = new RxDBBackupArchiveReader(chunkedSource(archive).stream.getReader());
+  const manifest = await source.readManifest();
+  const sink = collectingSink();
+  const writer = new RxDBBackupArchiveWriter(sink.sink.getWriter());
+  await writer.writeManifest({ ...manifest, adapter: { ...manifest.adapter, name } });
+  for (let item = await source.next(); item.type !== 'end'; item = await source.next()) {
+    if (item.type === 'entry') await writer.beginEntry(item.header);
+    else await writer.writeData(item.bytes);
+  }
+  await writer.finish();
+  return sink.bytes();
+}
 
 /** 只让第一条满足条件的语句失败一次；之后照常执行。 */
 const failOnce = (matches: (sql: string) => boolean, error: Error) => {
@@ -200,6 +224,31 @@ export const backupFailureSuite = (harness: SqliteBackupHarness): void => {
         const { code, dbName } = await restorePersistent(chunkedSource(forged, 512).stream);
         expect(code).toBe('incompatible_archive');
         await expectClean(dbName);
+      });
+
+      it('restores a known alternate SQLite adapter only when explicitly configured', async () => {
+        const original = await sharedSource();
+        const alternate = 'backup-migration-test-adapter';
+        const archive = await withArchiveAdapter(original.archive, alternate);
+        const rejected = await restorePersistent(chunkedSource(archive).stream);
+        expect(rejected.code).toBe('incompatible_archive');
+        await expectClean(rejected.dbName);
+        const target = open('persistent', uniqueDbName('backup-migration-dst'));
+        const targetAdapter = await target.adapter();
+        const options = { sourceAdapterName: alternate, signal: new AbortController().signal };
+        const result = await targetAdapter.restore(chunkedSource(archive).stream, options);
+        expect(result.manifest.adapter.name).toBe(alternate);
+        const restored = await target.connect();
+        expect(await readNotes(restored, target.entities)).toEqual(SEEDED_NOTES);
+        const wrongSchema = open('persistent', uniqueDbName('backup-migration-dst'), [
+          ...PLAIN_ENTITIES,
+          BackupFailureTag
+        ]);
+        const wrongAdapter = await wrongSchema.adapter();
+        await expect(wrongAdapter.restore(chunkedSource(archive).stream, options)).rejects.toMatchObject({
+          code: 'incompatible_archive',
+          details: { field: 'schemaFingerprint' }
+        });
       });
 
       it.skipIf(harness.fts5 !== true)(

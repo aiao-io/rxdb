@@ -23,7 +23,7 @@ export class DataProblemScreen {
   private readonly data = inject(DesktopData);
 
   protected readonly confirming = signal(false);
-  protected readonly erasing = signal(false);
+  protected readonly busy = signal(false);
   protected readonly failure = signal('');
   protected readonly i18n = useI18n();
   protected readonly view = computed(() => {
@@ -43,15 +43,23 @@ export class DataProblemScreen {
     this.confirming.set(false);
   }
 
-  protected async erase(): Promise<void> {
-    this.erasing.set(true);
+  protected resume(): Promise<void> {
+    return this.apply(() => this.data.confirmRetainedWorkspace());
+  }
+
+  protected erase(): Promise<void> {
+    return this.apply(() => this.data.eraseLocalData());
+  }
+
+  private async apply(task: () => Promise<void>): Promise<void> {
+    this.busy.set(true);
     this.failure.set('');
     try {
-      await this.data.eraseLocalData();
-      location.reload();
+      await task();
+      this.reload();
     } catch (error) {
       this.failure.set(error instanceof Error ? error.message : String(error));
-      this.erasing.set(false);
+      this.busy.set(false);
     }
   }
 }

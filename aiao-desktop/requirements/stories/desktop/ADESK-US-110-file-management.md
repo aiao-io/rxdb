@@ -5,7 +5,7 @@ status: Done
 priority: High
 epic: ADESK-EPIC-002
 created: 2026-11-17
-updated: 2026-11-20
+updated: 2026-12-03
 tags: [desktop, files, data-safety]
 dependsOn: [ADESK-US-102, ADESK-US-106, ADESK-US-109]
 capabilities: []
@@ -72,6 +72,8 @@ capabilities: []
 `2026-11-20` 的拖放回归覆盖 AC3 和 AC9。`file-management` 检查组验证 `dropsOnDesktop`、`dropsOnDesktopFolder`、`dropsOnFolder`、`dropsOnSidebar`、`dropsOnVisibleColumn`、`rejectsReadOnlyDrops` 及批量导入的数据完整性。`a11y.fileOperations.keyboardImport` 验证通过键盘打开「更多」菜单并选取本机文件。
 
 侧栏调整由 `finderSidebarResize.dragAndNavigation` 验收，覆盖从工具栏拖动、分隔线颜色、侧栏顶部对齐、固定窗口按钮，以及收起后导航与恢复宽度。`a11y.finder.sidebarSplitter` 和 `a11y.finder.sidebarKeyboard` 验证分隔线的无障碍角色、键盘调宽与收起后的焦点。
+
+`finderSidebarResize.zoomFollowsDockHiding` 验证 Dock 自动隐藏时，放大的 Finder 贴到视口底边，底部 Dock 常驻时为它留出空间。[验收记录与原始结果](../../plans/ADESK-US-110-evidence.md)。
 
 AC10 由 `finderSidebar.animatesWithPlaceholder`、`finderSidebar.reordersWithoutNavigating`、`finderSidebar.persists` 和 `a11y.finder.sidebarKeyboardReorder` 验收。
 

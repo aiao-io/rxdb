@@ -1196,6 +1196,62 @@ describe('WindowManager 未保存内容关闭协商', () => {
     expect(wm.get(win.id)).toBeUndefined();
   });
 
+  it('原生退出复用未保存协商；取消后仍可编辑，且不调用最终退出', async () => {
+    const { wm } = setup();
+    const win = open(wm, 'notes');
+    const permit = Promise.withResolvers<boolean>();
+    const finish = vi.fn(async () => undefined);
+    win.confirmClose = vi.fn(() => permit.promise);
+    const request = wm.confirmProcessExit(finish);
+    expect(wm.confirmProcessExit(finish)).toBe(request);
+    expect(win.closePending()).toBe(true);
+    expect(win.confirmClose).toHaveBeenCalledExactlyOnceWith();
+    permit.resolve(false);
+    expect(await request).toBe(false);
+    expect(win.closePending()).toBe(false);
+    expect(wm.get(win.id)).toBe(win);
+    expect(finish).not.toHaveBeenCalled();
+  });
+
+  it('原生退出在保存完成后才等本地操作，不提前关闭窗口或清空布局', async () => {
+    const { wm } = setup();
+    const win = open(wm, 'notes');
+    const save = Promise.withResolvers<boolean>();
+    const write = Promise.withResolvers<void>();
+    const finish = vi.fn(() => write.promise);
+    const closed = vi.fn();
+    win.beforeClose.subscribe(closed);
+    win.confirmClose = () => save.promise;
+    const request = wm.confirmProcessExit(finish);
+    expect(finish).not.toHaveBeenCalled();
+    save.resolve(true);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(finish).toHaveBeenCalledOnce();
+    expect(win.closePending()).toBe(true);
+    expect(wm.open('calculator')).toBeNull();
+    wm.close(win.id);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(closed).not.toHaveBeenCalled();
+    expect(wm.get(win.id)).toBe(win);
+    write.resolve();
+    expect(await request).toBe(true);
+    expect(win.closing()).toBe(false);
+  });
+
+  it('原生退出无法完成时保持所有窗口，可以重试', async () => {
+    const { wm, toast } = setup();
+    const win = open(wm, 'notes');
+    const show = vi.spyOn(toast, 'show');
+    const blocked = wm.confirmProcessExit(async () => {
+      throw new Error('write failed');
+    });
+    expect(await blocked).toBe(false);
+    expect(wm.get(win.id)).toBe(win);
+    expect(win.closePending()).toBe(false);
+    expect(show).toHaveBeenCalledWith(expect.stringContaining('write failed'));
+    expect(await wm.confirmProcessExit(async () => undefined)).toBe(true);
+  });
+
   it('保存错误取消整批关闭并显示原因，随后允许重试', async () => {
     const { wm, toast } = setup();
     const win = open(wm, 'notes');

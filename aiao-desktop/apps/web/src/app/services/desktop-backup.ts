@@ -1,6 +1,6 @@
 import { I18N } from '@aiao/rxdb-i18n-angular';
-import { StorageFileMeta, createOpfsStorageFilesystem } from '@aiao/rxdb-plugin-storage';
-import { PlatformLocation } from '@angular/common';
+import { StorageFileMeta } from '@aiao/rxdb-plugin-storage';
+import { DOCUMENT, PlatformLocation } from '@angular/common';
 import { Service, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
@@ -11,10 +11,17 @@ import {
   encodeDesktopBackup
 } from '../data/desktop-backup-archive';
 import { DesktopData } from '../data/desktop-data';
-import { DESKTOP_ADAPTER, loadDesktopSqlite } from '../data/desktop-database';
+import { dataLocation } from '../data/desktop-data-location';
+import {
+  createDesktopDatabase,
+  desktopBackendOf,
+  loadDesktopSqlite,
+  type DesktopNativeBackend
+} from '../data/desktop-database';
 import { DATA_WRITE_LOCK } from '../data/desktop-location-guard';
 import { RESTORE_LOCK, recoverPendingRestore, restoreDesktopData } from '../data/desktop-restore';
 import { runRestoreWorker } from '../data/desktop-restore-client';
+import { TAURI_WORKSPACE_ORIGIN } from '../data/desktop-runtime';
 import { DesktopStorageAudit, assertCompletedDiskState, auditDesktopStorage } from '../data/desktop-storage-audit';
 import { collectDesktopBodies, storageInventory } from '../data/desktop-storage-io';
 import { DESKTOP_SCHEMA_VERSION } from '../data/schema-version';
@@ -24,23 +31,30 @@ import { FileSystem } from './file-system';
 
 const ALL = { combinator: 'and' as const, rules: [] };
 
-export interface DesktopStorageHealth {
-  readonly usage: number | null;
-  readonly quota: number | null;
-  readonly persisted: boolean;
-  readonly opfs: boolean;
-  readonly error: string | null;
-}
+export type DesktopStorageHealth =
+  | { readonly kind: 'tauri'; readonly path: string | null; readonly error: string | null }
+  | {
+      readonly kind: 'browser';
+      readonly usage: number | null;
+      readonly quota: number | null;
+      readonly persisted: boolean;
+      readonly opfs: boolean;
+      readonly error: string | null;
+    };
 
 @Service({ autoProvided: false })
 export class DesktopBackup {
   private readonly data = inject(DesktopData);
   private readonly fs = inject(FileSystem);
+  private readonly document = inject(DOCUMENT);
   private readonly baseHref = inject(PlatformLocation).getBaseHrefFromDOM();
+  private readonly backend = desktopBackendOf(this.data.database);
   private readonly i18nRuntime = inject(I18N);
   private readonly locale = toSignal(this.i18nRuntime.locale$, { requireSync: true });
 
-  /** 抛给界面的错误文案按当前语言解析；错误在抛出时定格，无需跟随后续切换。 */
+  get storageKind(): DesktopStorageHealth['kind'] {
+    return this.backend.kind;
+  }
 
   inspect(archive: Blob) {
     return decodeDesktopBackup(archive, DESKTOP_SCHEMA_VERSION);
@@ -51,7 +65,7 @@ export class DesktopBackup {
     return this.fs.run(async () =>
       this.data.database.storage.runExclusive(async () => {
         const [found, { requireSqliteAdapter }] = await Promise.all([
-          this.data.database.getAdapter(DESKTOP_ADAPTER),
+          this.data.database.getAdapter(this.backend.name),
           loadDesktopSqlite()
         ]);
         const adapter = requireSqliteAdapter(found, this.t('error.backup.adapterUnavailable'));
@@ -83,12 +97,25 @@ export class DesktopBackup {
         return encodeDesktopBackup({
           schema: DESKTOP_SCHEMA_VERSION,
           createdAt: new Date().toISOString(),
-          sourceOrigin: location.origin,
+          sourceOrigin: this.backend.kind === 'tauri' ? TAURI_WORKSPACE_ORIGIN : location.origin,
           database: new Blob(chunks),
           files
         });
       })
     );
+  }
+
+  /** 浏览器交给下载管理；安装版等待用户选择并由宿主确认落盘。 */
+  async exportToDisk(): Promise<number | null> {
+    const archive = await this.export();
+    if (this.backend.kind === 'tauri') return (await this.backend.saveBackup(archive)) ? archive.size : null;
+    const url = URL.createObjectURL(archive);
+    const link = this.document.createElement('a');
+    link.href = url;
+    link.download = `desktop-${new Date().toISOString().slice(0, 10)}.aiao-backup`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    return archive.size;
   }
 
   /** 确认和未保存协商由界面先完成；恢复锁覆盖临时目标清理与新目标创建。 */
@@ -99,7 +126,7 @@ export class DesktopBackup {
       () =>
         restoreDesktopData(
           {
-            storage: localStorage,
+            storage: this.backend.kind === 'tauri' ? this.backend.selectionStorage : localStorage,
             generation: () =>
               [...crypto.getRandomValues(new Uint8Array(6))].map(byte => byte.toString(16).padStart(2, '0')).join(''),
             prepare: generation => this.prepareRestore(generation, archive),
@@ -117,7 +144,7 @@ export class DesktopBackup {
     return this.data.tabs.exclusive(
       () =>
         recoverPendingRestore({
-          storage: localStorage,
+          storage: this.backend.kind === 'tauri' ? this.backend.selectionStorage : localStorage,
           discard: generation => this.discardRestore(generation)
         }),
       RESTORE_LOCK
@@ -125,13 +152,31 @@ export class DesktopBackup {
   }
 
   async health(): Promise<DesktopStorageHealth> {
+    if (this.backend.kind === 'tauri') {
+      let path: string | null = null;
+      try {
+        path = await this.backend.workspacePath();
+        await this.data.ready;
+        return { kind: 'tauri', path, error: null };
+      } catch (error) {
+        return { kind: 'tauri', path, error: error instanceof Error ? error.message : String(error) };
+      }
+    }
     try {
       const estimate = await navigator.storage.estimate();
       const persisted = await navigator.storage.persisted();
       await navigator.storage.getDirectory();
-      return { usage: estimate.usage ?? null, quota: estimate.quota ?? null, persisted, opfs: true, error: null };
+      return {
+        kind: 'browser',
+        usage: estimate.usage ?? null,
+        quota: estimate.quota ?? null,
+        persisted,
+        opfs: true,
+        error: null
+      };
     } catch (error) {
       return {
+        kind: 'browser',
         usage: null,
         quota: null,
         persisted: false,
@@ -141,16 +186,15 @@ export class DesktopBackup {
     }
   }
 
-  persist(): Promise<boolean> {
+  async persist(): Promise<boolean> {
+    if (this.backend.kind === 'tauri') throw new Error(this.t('error.diskutil.browserPersistenceOnly'));
     return navigator.storage.persist();
   }
 
   async check(repair = false): Promise<DesktopStorageAudit> {
     return this.fs.run(() =>
       this.data.database.storage.runExclusive(async () => {
-        const filesystem = createOpfsStorageFilesystem(this.data.locationGuard.location.filesRoot, {
-          localAdapterName: DESKTOP_ADAPTER
-        });
+        const filesystem = this.backend.filesystem(this.data.locationGuard.location.filesRoot);
         try {
           const rows = await (await this.data.repository(DesktopFile)).find({ where: ALL });
           const metas = await this.data.database.storage.listAllMetas();
@@ -176,6 +220,7 @@ export class DesktopBackup {
   }
 
   private prepareRestore(generation: string, archive: Blob): Promise<void> {
+    if (this.backend.kind === 'tauri') return this.prepareNativeRestore(this.backend, generation, archive);
     return runRestoreWorker(
       new Worker(new URL('../data/desktop-restore.worker', import.meta.url), {
         type: 'module',
@@ -186,6 +231,7 @@ export class DesktopBackup {
   }
 
   private discardRestore(generation: string): Promise<void> {
+    if (this.backend.kind === 'tauri') return this.backend.discard(generation);
     return runRestoreWorker(
       new Worker(new URL('../data/desktop-restore.worker', import.meta.url), {
         type: 'module',
@@ -194,6 +240,20 @@ export class DesktopBackup {
       { generation, baseHref: this.baseHref }
     );
   }
+
+  private async prepareNativeRestore(backend: DesktopNativeBackend, generation: string, archive: Blob): Promise<void> {
+    const target = dataLocation(generation);
+    const database = createDesktopDatabase(this.baseHref, { location: target, native: backend });
+    const filesystem = backend.filesystem(target.filesRoot);
+    try {
+      const { prepareDesktopGeneration } = await import('../data/desktop-restore-prepare');
+      await prepareDesktopGeneration(database, await database.getAdapter(backend.name), filesystem, archive);
+    } finally {
+      filesystem.dispose();
+      await database.destroy();
+    }
+  }
+
   private t(key: string, params: Record<string, unknown> = {}): string {
     this.locale();
     return this.i18nRuntime.t(key, params);

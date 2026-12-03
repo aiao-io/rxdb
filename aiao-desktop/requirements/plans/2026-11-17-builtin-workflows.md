@@ -11,7 +11,7 @@
 - [x] B05 Stocks 无实时行情、Mail 草稿与 Messages 仅本地、FaceTime 仅演示：已核对界面与真实本地读写失败/恢复。不会向他人收发邮件、消息或通话。[关联回归](../evidence/2026-12-02/help-and-local-apps.txt) · [FaceTime 记录](../evidence/2026-12-02/facetime-local.txt)。
 - [x] B06 已复验 Notes、Reminders、Mail、Messages、Contacts 和 Font Book 的搜索、筛选与分享入口，覆盖无结果恢复、Finder 分享到草稿、消息文件发送禁用。Safari 起始页查找高亮可见文字，外网站点显示查找范围。照片导入、Preview 和 Safari 剪贴板拒写均有重试记录。[六组结果](../evidence/2026-12-02/builtin-search-and-share.txt) · [Safari 页内查找](../evidence/2026-12-02/safari-page-find.txt) · [实际复制与拒写](../evidence/2026-12-02/safari-clipboard.txt) · [照片导入](../evidence/2026-12-02/photo-import.txt)
 - [x] B07 帮助菜单可搜索五类说明：本地文件和备份、抹盘与重置、远程数据、权限、快捷键与菜单替代。正式桌面验过无匹配、恢复、键盘退出与焦点归还，帮助面板 axe 无违规；不代表读屏人工验收。[浏览器记录](../evidence/2026-12-02/help-and-local-apps.txt)。
-- [ ] B08 全部新增故事和相关回归、覆盖率、需求门禁与原始证据归档后关闭 A06。
+- [x] B08 已归档内置应用的产品 `verify`、66 组 Chromium 冒烟、网页覆盖率及需求门禁。[产品门禁汇总](../evidence/2026-12-03/product-verification-builtin-workflows.json)
 
 ## 逐应用台账
 

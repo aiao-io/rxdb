@@ -21,9 +21,9 @@
         {{ i18n.t('apps.coding.port') }}
         <input #port inputmode="numeric" maxlength="5" [disabled]="!!selectedTarget()" required />
       </label>
-      <label>
+      <label [hidden]="existingPairing()">
         {{ i18n.t('apps.coding.code') }}
-        <input #code autocomplete="off" required type="password" />
+        <input #code autocomplete="off" [required]="!existingPairing()" [disabled]="existingPairing()" type="password" />
       </label>
       <button [disabled]="chat.status() === 'connecting'" type="submit">{{ i18n.t('apps.coding.connect') }}</button>
     </form>

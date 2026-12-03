@@ -70,10 +70,13 @@ export class WindowManager {
   private z = 10;
   private seq = 0;
   private cascade = 0;
+  private exitRequest: Promise<boolean> | null = null;
+  private readonly exitCommittingState = signal(false);
   private closeRequest: { readonly windows: readonly DesktopWindow[]; readonly result: Promise<boolean> } | null = null;
 
   readonly windows = this.windowsState.asReadonly();
   readonly focused = this.focusedState.asReadonly();
+  readonly exitCommitting = this.exitCommittingState.asReadonly();
 
   /**
    * 正按着 Tab（桌面页在 keydown 到 keyup 之间置位）。窗口据此区分「用 Tab 走进了后台窗口」（该窗口随之成为前台）
@@ -159,6 +162,7 @@ export class WindowManager {
   }
 
   open(appId: DesktopAppId, options: DesktopOpenOptions = {}): DesktopWindow | null {
+    if (this.exitRequest) return null;
     const app = this.apps()[appId];
     if (!app?.load) {
       this.toast.show(this.t('shell.toast.unknownApp', `Unknown app: ${appId}`, { app: appId }));
@@ -295,6 +299,14 @@ export class WindowManager {
 
   closeAll(): boolean | Promise<boolean> {
     return this.closeWindows(this.windowsState());
+  }
+
+  /** 退出原生进程：复用关闭协商，但让布局和窗口保持原样，直到宿主退出。 */
+  confirmProcessExit(exit: () => Promise<void>): Promise<boolean> {
+    return (this.exitRequest ??= this.prepareProcessExit(exit).finally(() => {
+      this.exitCommittingState.set(false);
+      this.exitRequest = null;
+    }));
   }
 
   /** 数据恢复与抹掉保留操作窗口，其余窗口仍逐个协商未保存内容。 */
@@ -527,24 +539,37 @@ export class WindowManager {
   }
 
   private closeWindows(windows: readonly DesktopWindow[]): boolean | Promise<boolean> {
+    if (this.exitRequest) return false;
     const pending = this.closeRequest;
     if (pending && windows.every(win => pending.windows.includes(win))) return pending.result;
     if (pending) return pending.result.then(() => this.closeWindows(windows));
     const selected = windows.filter(win => this.get(win.id) === win && !win.closing());
+    const close = () => selected.forEach(win => this.closeApproved(win));
     if (!selected.some(win => win.confirmClose)) {
-      selected.forEach(win => this.closeApproved(win));
+      close();
       return true;
     }
-    selected.forEach(win => win.closePending.set(true));
-    const result = this.approveAndClose(selected).finally(() => {
-      selected.forEach(win => win.closePending.set(false));
+    const result = this.negotiateClose(selected, close).finally(() => {
       this.closeRequest = null;
     });
     this.closeRequest = { windows: selected, result };
     return result;
   }
 
-  private async approveAndClose(windows: readonly DesktopWindow[]): Promise<boolean> {
+  private async prepareProcessExit(exit: () => Promise<void>): Promise<boolean> {
+    if (this.closeRequest && !(await this.closeRequest.result)) return false;
+    const windows = this.windowsState().filter(win => !win.closing());
+    return this.negotiateClose(windows, () => {
+      this.exitCommittingState.set(true);
+      return exit();
+    });
+  }
+
+  private async negotiateClose(
+    windows: readonly DesktopWindow[],
+    approved: () => void | Promise<void>
+  ): Promise<boolean> {
+    windows.forEach(win => win.closePending.set(true));
     try {
       for (const win of windows) {
         if (win.hasUnsavedChanges()) {
@@ -553,12 +578,14 @@ export class WindowManager {
         }
         if (win.confirmClose && !(await win.confirmClose())) return false;
       }
-      windows.forEach(win => this.closeApproved(win));
+      await approved();
       return true;
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       this.toast.show(this.t('shell.toast.unableToClose', `Unable to close: ${reason}`, { reason }));
       return false;
+    } finally {
+      windows.forEach(win => win.closePending.set(false));
     }
   }
 

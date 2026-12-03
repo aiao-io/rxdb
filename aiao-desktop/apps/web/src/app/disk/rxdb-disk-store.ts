@@ -4,7 +4,7 @@ import type { RxdbFileStorage } from '@aiao/rxdb-plugin-storage';
 import { DesktopFile } from './desktop-file.entity';
 import { mimeTypeOf } from './disk-kinds';
 import { DiskPath, foldName, isWithin, movedOrigin, parentOf } from './disk-path';
-import { DiskEntry, DiskEntryKind, DiskError, DiskFileInfo, DiskStore, nameTaken } from './disk-store';
+import { DiskEntry, DiskEntryKind, DiskError, DiskFileInfo, DiskFileWrite, DiskStore, nameTaken } from './disk-store';
 
 /** storage 插件里存放文件体的目录：文件体按随机名平铺，改名与移动只改目录树，不动 OPFS。 */
 export const BLOB_DIR = 'blobs';
@@ -14,11 +14,11 @@ const ALL = { combinator: 'and' as const, rules: [] };
 /** 行的 id；卷根下的条目的父 id 为 `null`。 */
 type FileId = DesktopFile['id'];
 type ParentId = FileId | null;
-type CreateFolder = (folder: DesktopFile) => Promise<DesktopFile>;
+type CreateEntry = (entry: DesktopFile) => Promise<DesktopFile>;
 
 export interface RxdbDiskDependencies {
   repository(): Promise<IRepository<typeof DesktopFile>>;
-  writeDirectories(task: (create: CreateFolder) => Promise<void>): Promise<void>;
+  writeEntries(task: (create: CreateEntry) => Promise<void>): Promise<void>;
   instantiate(data: Partial<DesktopFile>): DesktopFile;
   storage(): RxdbFileStorage;
   contentReleased(id: string): Promise<void>;
@@ -179,6 +179,31 @@ export class RxdbDiskStore implements DiskStore {
     await this.putContent(index, { name, parentId, existing }, data);
   }
 
+  async createFiles(files: readonly DiskFileWrite[]): Promise<void> {
+    if (!files.length) return;
+    const index = await this.loaded();
+    const targets = await this.newFiles(index, files);
+    const results = await Promise.allSettled(targets.map(async ({ name, parentId, data }) => {
+      const mimeType = mimeTypeOf(name);
+      const blob = await this.upload(data, mimeType);
+      return { name, type: 'file' as const, parentId, mimeType, contentId: blob.id, size: data.length };
+    }));
+    const uploaded = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
+    const created: DesktopFile[] = [];
+    try {
+      const failure = results.find(result => result.status === 'rejected');
+      if (failure) throw failure.reason;
+      const modifiedAt = new Date(this.deps.now());
+      await this.deps.writeEntries(async create => {
+        for (const row of uploaded) created.push(await create(this.deps.instantiate({ ...row, modifiedAt })));
+      });
+    } catch (error) {
+      return this.retractFiles(uploaded, error);
+    }
+    for (const row of created) index.add(row);
+    this.mutations += created.length;
+  }
+
   async replace(file: DiskPath, data: Uint8Array): Promise<void> {
     const name = leaf(file);
     const existing = await this.fileRow(file);
@@ -194,8 +219,8 @@ export class RxdbDiskStore implements DiskStore {
     const index = await this.loaded();
     const staged = index.copy();
     const created: DesktopFile[] = [];
-    await this.deps.writeDirectories(async create => {
-      const stage: CreateFolder = async folder => {
+    await this.deps.writeEntries(async create => {
+      const stage: CreateEntry = async folder => {
         const row = await create(folder);
         created.push(row);
         return row;
@@ -238,6 +263,34 @@ export class RxdbDiskStore implements DiskStore {
     this.mutations++;
   }
 
+  private async newFiles(index: FileIndex, files: readonly DiskFileWrite[]) {
+    const targets: { name: string; parentId: ParentId; data: Uint8Array }[] = [];
+    const reserved = new Map<ParentId, Map<string, string>>();
+    for (const { path, data } of files) {
+      const name = leaf(path);
+      const parentId = await this.directoryId(parentOf(path));
+      const siblingNames = reserved.get(parentId) ?? new Map<string, string>();
+      const key = foldName(name);
+      const taken = index.child(parentId, name)?.name ?? index.variant(parentId, name)?.name ?? siblingNames.get(key);
+      if (taken !== undefined) throw nameTaken(path, taken);
+      siblingNames.set(key, name);
+      reserved.set(parentId, siblingNames);
+      targets.push({ name, parentId, data });
+    }
+    return targets;
+  }
+
+  private async retractFiles(uploaded: readonly { contentId: string }[], error: unknown): Promise<never> {
+    const cleanup = await Promise.allSettled(uploaded.map(row => this.deps.storage().delete(row.contentId)));
+    const failures = cleanup.flatMap(result => result.status === 'rejected' ? [result.reason] : []);
+    if (failures.length) throw new AggregateError([error, ...failures], 'Failed to remove uncommitted files');
+    throw error;
+  }
+
+  private upload(data: Uint8Array, mimeType: string) {
+    return this.deps.storage().upload(new File([data.slice()], crypto.randomUUID(), { type: mimeType }), { path: BLOB_DIR });
+  }
+
   /** 把 `data` 作为文件体写给 `target`：上传新文件体，更新（或新建）文件行，再释放旧文件体；失败时撤回新文件体。 */
   private async putContent(
     index: FileIndex,
@@ -246,9 +299,7 @@ export class RxdbDiskStore implements DiskStore {
   ): Promise<void> {
     const { name, parentId, existing } = target;
     const mimeType = mimeTypeOf(name);
-    const blob = await this.deps
-      .storage()
-      .upload(new File([data.slice()], crypto.randomUUID(), { type: mimeType }), { path: BLOB_DIR });
+    const blob = await this.upload(data, mimeType);
     const modified = Math.max(this.deps.now(), (existing?.modifiedAt.getTime() ?? -1) + 1);
     const fields = { size: data.length, mimeType, contentId: blob.id, modifiedAt: new Date(modified) };
     /* RxDB 的 update 就地改实体：先记下旧文件体，更新之后 existing.contentId 已经是新的了。 */
@@ -327,7 +378,7 @@ export class RxdbDiskStore implements DiskStore {
   }
 
   /** 逐级补建目录（`mkdir -p`），返回最深一级的 id。 */
-  private async fillDirectory(index: FileIndex, dir: DiskPath, create: CreateFolder): Promise<ParentId> {
+  private async fillDirectory(index: FileIndex, dir: DiskPath, create: CreateEntry): Promise<ParentId> {
     let parentId: ParentId = null;
     for (const [depth, name] of dir.entries()) {
       const existing: DesktopFile | undefined = index.child(parentId, name);

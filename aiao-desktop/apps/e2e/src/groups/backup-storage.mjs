@@ -47,6 +47,7 @@ export const backupStorage = {
     'backupStorage.restoresFilesIntoNewGeneration',
     'backupStorage.firstAidUsesRealData',
     'backupStorage.healthUsesBrowserEstimate',
+    'backupStorage.nativeActionsAbsentInBrowser',
     'backupStorage.crossOriginRestoresRecordsAndPreferences',
     'backupStorage.oldTabKeepsDraftAndRejectsWrites',
     'backupStorage.unsavedRestoreAndEraseCancellation',
@@ -60,6 +61,8 @@ export const backupStorage = {
     const { page, helpers } = session;
     const result = traced('backup-storage');
     await session.openDesktop();
+    const readSelection = () => page.evaluate(() => localStorage.getItem('aiao-desktop:data-location'));
+    const initialSelection = await readSelection();
     await helpers.closeAll();
     await helpers.launch('Finder');
     const finder = () => page.locator('.win.front[data-app="finder"]:not(.closing)');
@@ -107,6 +110,8 @@ export const backupStorage = {
     });
     await helpers.launch('Disk Utility');
     const disk = () => helpers.win('diskutil').last();
+    result.nativeActionsAbsentInBrowser =
+      (await disk().locator('[data-native-update], [data-native-uninstall]').count()) === 0;
     await expect(disk().locator('[data-storage-health]')).toContainText('Origin quota estimate');
     result.healthUsesBrowserEstimate = (await disk().locator('[data-storage-health]').innerText()).includes(
       'Available'
@@ -159,7 +164,7 @@ export const backupStorage = {
     await expect(disk().getByRole('alert')).toBeVisible();
     result.rejectsDamagedArchive =
       (await diskText(session, 'backup-test.txt')) === '备份保留 🌏\nsecond line' &&
-      (await page.evaluate(() => localStorage.getItem('aiao-desktop:data-location') === null));
+      (await readSelection()) === initialSelection;
     const invalidArchives = [
       changedManifest(archive, manifest => {
         manifest.schema++;
@@ -185,7 +190,7 @@ export const backupStorage = {
     }
     result.invalidArchiveVariantsKeepData =
       (await diskText(session, 'backup-test.txt')) === '备份保留 🌏\nsecond line' &&
-      (await page.evaluate(() => localStorage.getItem('aiao-desktop:data-location') === null));
+      (await readSelection()) === initialSelection;
     await choose(archive);
     await expect(disk().locator('[data-restore-confirm]')).toBeVisible();
     await disk().getByRole('button', { name: 'Cancel Restore' }).focus();
@@ -195,9 +200,7 @@ export const backupStorage = {
     await page.keyboard.press('Enter');
     await expect(disk().locator('[data-restore-confirm]')).toHaveCount(0);
     result.restoreKeyboardCancellation = true;
-    result.restoreCancellationKeepsData = await page.evaluate(
-      () => localStorage.getItem('aiao-desktop:data-location') === null
-    );
+    result.restoreCancellationKeepsData = (await readSelection()) === initialSelection;
     await choose(archive);
     await expect(disk().getByRole('button', { name: 'Restore Desktop', exact: true })).toBeEnabled();
     await helpers.launch('TextEdit');
@@ -215,7 +218,7 @@ export const backupStorage = {
     await expect(prompt).toBeVisible();
     await prompt.getByRole('button', { name: 'Cancel', exact: true }).click();
     result.unsavedRestoreAndEraseCancellation =
-      (await page.evaluate(() => localStorage.getItem('aiao-desktop:data-location') === null)) &&
+      (await readSelection()) === initialSelection &&
       (await diskText(session, 'backup-test.txt')) === '备份保留 🌏\nsecond line';
     await page.keyboard.press('Escape');
     await draft.locator('.tl .c').click();

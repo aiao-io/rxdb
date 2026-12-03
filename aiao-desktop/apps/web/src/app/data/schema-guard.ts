@@ -3,6 +3,8 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import type { SchemaInspector } from './schema-probe';
 import { DESKTOP_SCHEMA_VERSION, isSchemaRecord } from './schema-version';
 
+type VersionReader = Pick<SchemaInspector, 'readRecord'>;
+
 /** 另一个标签页已把库升到比本构建更新的 schema：本标签页拒绝写入。 */
 export class DesktopSchemaStaleError extends Error {
   constructor(
@@ -23,13 +25,13 @@ export class DesktopSchemaStaleError extends Error {
  */
 export class SchemaGuard {
   readonly #stale = new BehaviorSubject<number | null>(null);
-  #inspector: SchemaInspector | null = null;
+  #inspector: VersionReader | null = null;
 
   /** 库已被更新的构建升级过时发出那个版本；其余时候是 `null`。 */
   readonly stale$: Observable<number | null> = this.#stale.asObservable();
 
   /** 启动期确认库与本构建一致后启用，之后每次写库前检查。 */
-  enable(inspector: SchemaInspector): void {
+  enable(inspector: VersionReader): void {
     this.#inspector = inspector;
   }
 

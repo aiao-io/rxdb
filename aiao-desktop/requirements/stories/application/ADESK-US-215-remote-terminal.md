@@ -1,11 +1,11 @@
 ---
 id: ADESK-US-215
 title: 远程终端
-status: Backlog
+status: In Progress
 priority: High
 epic: ADESK-EPIC-006
 created: 2026-12-01
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [application, remote, terminal, gateway, shell]
 dependsOn: [ADESK-US-213]
 capabilities: []
@@ -51,18 +51,16 @@ capabilities: []
 
 | #   | 前置条件                                             | 操作                       | 预期结果                                                                                                                                                      | 状态 |
 | --- | ---------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 已登记远程目标且网关可达                             | 在 Terminal 打开远程 shell | shell 在远程主机执行命令，输出按序流式显示，命令结果与在远程主机本地执行一致                                                                                  | ⬜   |
-| 2   | 远程 shell 与本地终端并存                            | 查看两者标识               | 远程 shell 标出远程目标身份，与本地终端可区分                                                                                                                 | ⬜   |
-| 3   | 远程 shell 运行中                                    | 缩放窗口、按 Ctrl+C        | TTY 尺寸变化对远程命令生效；中断作用于远程命令并显示状态                                                                                                      | ⬜   |
-| 4   | 远程命令超出网关允许范围（如访问敏感路径）           | 在远程 shell 执行          | 操作系统隔离拒绝访问且终端反馈失败；隔离不可用则拒绝创建 shell                                                                                                | ⬜   |
-| 5   | shell 会话进行中连接中断、网关重启                   | 重连并继续                 | 输出追赶不丢；不可恢复的会话有明确状态与处理入口                                                                                                              | ⬜   |
-| 6   | 远程 shell 运行中，产生交互与输出（单条输出 ≤ 4KiB） | 观察按键回显与输出延迟     | 按键到回显、命令输出到显示：本机 P95 ≤ 200ms、局域网 P95 ≤ 300ms（连续采样 30 次取 P95；起算点=网关收到按键/命令输出、终点=界面显示；网络中断样本单列不计入） | ⬜   |
+| 1   | 已登记远程目标且网关可达                             | 在 Terminal 打开远程 shell | shell 在远程主机执行命令，输出按序流式显示，命令结果与在远程主机本地执行一致                                                                                  | ⚠️   |
+| 2   | 远程 shell 与本地终端并存                            | 查看两者标识               | 远程 shell 标出远程目标身份，与本地终端可区分                                                                                                                 | ✅   |
+| 3   | 远程 shell 运行中                                    | 缩放窗口、按 Ctrl+C        | TTY 尺寸变化对远程命令生效；中断作用于远程命令并显示状态                                                                                                      | ✅   |
+| 4   | 远程命令超出网关允许范围（如访问敏感路径）           | 在远程 shell 执行          | 操作系统隔离拒绝访问且终端反馈失败；隔离不可用则拒绝创建 shell                                                                                                | ✅   |
+| 5   | shell 会话进行中连接中断、网关重启                   | 重连并继续                 | 输出追赶不丢；不可恢复的会话有明确状态与处理入口                                                                                                              | ✅   |
+| 6   | 远程 shell 运行中，产生交互与输出（单条输出 ≤ 4KiB） | 观察按键回显与输出延迟     | 按键到回显、命令输出到显示：本机 P95 ≤ 200ms、局域网 P95 ≤ 300ms（连续采样 30 次取 P95；起算点=网关收到按键/命令输出、终点=界面显示；网络中断样本单列不计入） | ⚠️   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：待立项后补充远程 shell 通道的测试入口；远程验收在真实远程目标上执行，不以本机模拟代替。
-
-2026-12-02 在本机 Docker 的 Linux 环境验证低权限进程。有效 capability 为零，启用了 seccomp 和 `no-new-privileges`。进程只看到回环网卡，可以写入 `/work`，写入只读根卷时收到 `EROFS`。交互 PTY 从 24×80 改为 31×97，经终端输入 Ctrl+C 后，容器进程收到 `SIGINT` 并以 0 退出。网关接线、桌面交互和跨机验收待完成。 [容器配置和 PTY 事件](../../evidence/2026-12-02/remote-terminal-local-isolation.json)
+在仓库根运行 `pnpm nx run aiao-desktop:gateway-test` 和 `pnpm nx run aiao-desktop:gateway-shell-browser-test`。用 Docker 配置复验实际 PTY、本机延迟和网关重启时的容器回收。局域网时延需在授权的异机目标上采样。[网关配置](../../../gateway/README.md#远程终端) · [验收记录](../../plans/ADESK-US-215-evidence.md)
 
 ## 技术笔记
 
@@ -72,7 +70,8 @@ capabilities: []
 
 ## 实现文件
 
-- 待立项后确定 Terminal 远程后端与网关 shell 通道的实现入口；当前无实现文件。
+- [Terminal 界面与会话](../../../apps/web/src/app/apps/terminal/terminal.ts) · [终端协议](../../../apps/web/src/app/apps/terminal/remote-terminal-session.ts)
+- [配对连接管理](../../../apps/web/src/app/services/gateway-connections.ts) · [网关终端通道](../../../gateway/shell-channel.mjs) · [Docker 隔离运行时](../../../gateway/docker-shell-runtime.mjs)
 
 ## References
 

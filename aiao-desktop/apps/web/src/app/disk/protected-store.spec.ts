@@ -86,6 +86,26 @@ describe('ProtectedDiskStore 写', () => {
     expect(decode(await inner.read(MINE))).toBe('edited');
     expect(decode(await inner.read(['Users', 'stevejobs', 'Documents', 'new.txt']))).toBe('new');
   });
+
+  it('批量新建有受保护的路径时整批拒绝，保留已有文件', async () => {
+    const { store, inner } = await setup();
+    const draft = ['Users', 'stevejobs', 'Desktop', 'draft.txt'];
+    await expect(store.createFiles([
+      { path: draft, data: text('draft') },
+      { path: INFO, data: text('tampered') }
+    ])).rejects.toMatchObject({ code: 'EACCES', path: INFO });
+    expect(await inner.kindOf(draft)).toBeNull();
+    expect(decode(await inner.read(INFO))).toBe('<plist/>');
+  });
+
+  it('批量新建普通文件与包内的用户文件', async () => {
+    const { store, inner } = await setup();
+    const draft = ['Users', 'stevejobs', 'Desktop', 'draft.txt'];
+    const extra = [...SAFARI, 'Contents', 'Resources', 'extra.txt'];
+    await store.createFiles([{ path: draft, data: text('draft') }, { path: extra, data: text('extra') }]);
+    expect(decode(await inner.read(draft))).toBe('draft');
+    expect(decode(await inner.read(extra))).toBe('extra');
+  });
 });
 
 describe('ProtectedDiskStore 删除', () => {

@@ -40,12 +40,22 @@ async function measureWarm(session) {
   return durations;
 }
 
-const server = await startDesktopServer();
+const brotli = process.argv.some(arg => arg === '--brotli' || arg === '--brotli=true');
+const server = await startDesktopServer({ brotli });
+const contentEncoding = brotli ? 'br' : 'identity';
 const browser = await chromium.launch({ args: ['--disable-gpu'] });
 try {
   if (process.argv.some(arg => arg === '--trace-startup' || arg === '--trace-startup=true')) {
     await sampleColdStartup(browser, server.origin, trace =>
-      console.log(JSON.stringify({ browser: browser.version(), date: new Date().toISOString(), network, ...trace }))
+      console.log(
+        JSON.stringify({
+          browser: browser.version(),
+          date: new Date().toISOString(),
+          contentEncoding,
+          network,
+          ...trace
+        })
+      )
     );
   } else {
     const cold = [];
@@ -67,6 +77,7 @@ try {
         indexSha256: createHash('sha256')
           .update(await readFile(join(outputRoot, 'index.html')))
           .digest('hex'),
+        contentEncoding,
         coldNetwork: network,
         method:
           '30 new contexts with cache disabled, no boot animation, navigationStart to visible Finder contents and Dock. 30 warm Calculator launches on the same desktop, from Dock pointerdown to first observation of visible display. GPU disabled.',

@@ -1,8 +1,72 @@
 # Aiao Desktop 验收台账
 
+## 2026-12-03 US-010 安装版首次启动中断重试
+
+在 `b4e24314a` 和工作区改动生成的 macOS arm64 隔离安装包内，首次启动生成文件体后向候选进程发送 `SIGKILL`。中断时已有 26 条文件行，磁盘初始化标记为零。重开后 Finder 显示初始目录，持久化 184 条文件行且无同级重名，完成标记一行。重试前后 SQLite 副本均通过 `PRAGMA quick_check`。[候选命令、步骤与结果](evidence/2026-12-03/native-first-start-interrupted.json)
+
+## 2026-12-03 US-012 删除工作区后重装
+
+在 `b4e24314a` 和工作区改动生成的 macOS arm64 隔离安装包中，选择「删除工作区并退出」后，原生进程退出，SQLite 与文件体目录消失，外部备份 SHA-256 一致。将临时位置的 `.app` 移出后从只读 DMG 重装，桌面正常打开。新库通过 `PRAGMA quick_check`，旧测试文稿和待恢复登记均为空。另一次 Windows x64 交叉检查构建通过。Windows 的实际删档与重装仍待验收。[删除与重装记录](evidence/2026-12-03/native-installed-erase-reinstall.json)
+
+## 2026-12-03 US-010 / US-012 磁盘映像与手动升级
+
+macOS arm64 隔离包从只读磁盘映像复制到临时安装位置后，在空工作区启动至桌面。磁盘工具显示版本 `0.1.0` 和更新源未配置状态，卸载准备默认聚焦「保留工作区并退出」。应用从原生退出路径关闭，SQLite 副本通过检查。对同一磁盘映像运行版本绑定签名与清单任务，SHA-256 一致。19 项 Rust 测试通过，涵盖实际签名的篡改和版本校验。Chromium 通过备份组回归，确认浏览器版不显示安装版专用入口。官方发布源、正式签名、公证及 Windows 实机继续验收。[候选安装和更新记录](evidence/2026-12-03/native-manual-update.json)
+
+## 2026-12-03 US-012 卸载选项
+
+macOS arm64 隔离候选里的磁盘工具可打开「卸载准备」，显示工作区路径及保留、删除和外部备份的说明，默认聚焦保留。保留选项先触发 TextEdit 的存储协商，取消后仍可以编辑，存储并退出后重开读回文稿。SQLite 完整性检查通过，外部备份 SHA-256 一致。15 项 Rust 单测验证了退出意图和删除范围。签名安装器、Windows 实机、安装版删除流程仍待验证。[实机与单测记录](evidence/2026-12-03/native-uninstall-choice.json)
+
+新一轮 macOS 隔离候选验证了显式恢复入口。临时安装位置移走并装回同一标识的 `.app` 后，启动显示「打开保留的工作区」。先退出再启动，入口仍可用。确认后从聚焦搜索打开原文稿，读回正文。工作区和外部备份在移走、重装期间摘要一致。该轮 16 项原生单测、35 项 Web 定向单测、Web lint 与类型检查通过。[显式恢复与校验记录](evidence/2026-12-03/native-retained-workspace-recovery.json)
+
+## 2026-12-03 US-012 原生工作区迁移
+
+在 `b4e24314a` 加工作区改动生成的 macOS arm64 `0.1.1` 隔离候选上，给 `0.1.0` 的工作区副本设置已知旧 schema，并用 SQLite 触发器注入写入错误。失败界面列出两个 schema 版本和旧库恢复建议，原库 SHA-256 一致。移除触发器后，启动清理模拟中断夹具并切换到通过校验的新库，两次启动均读回原文档。原库和新库的文件体摘要一致。Windows、签名安装器和实际中断安装继续验收。[候选、版本和磁盘校验](evidence/2026-12-03/native-workspace-schema-upgrade.json)
+
+在另一份隔离工作区副本上，探针于临时库出现后实际发出 `SIGKILL`。下次启动清理遗留的临时代际并完成迁移，原库摘要一致，新旧库均通过 `quick_check`。移出并装回同一标识版本的 `.app` 后也读回了原文档。Windows 的安装及卸载退出检查已编译，实机验证待完成。[实际中断与重启](evidence/2026-12-03/native-workspace-upgrade-interrupted.json) · [重装与安装脚本记录](evidence/2026-12-03/native-uninstall-reinstall.json)
+
+## 2026-12-03 US-012 原生退出与文档恢复
+
+以 `b4e24314a` 及工作区改动生成 macOS arm64 隔离候选。在尚未保存的 TextEdit 编辑区按 `⌘Q`，重复按键只弹一次，取消可继续编辑。保存后原生进程退出，重开后自动读回窗口、文件名与正文。原生窗口菜单的关闭命令也通过保存和退出，SQLite 和独立文件体均在进程退出后检查。当前 Web lint、类型检查、2787 项单测及 71 项 Chromium 定向检查通过。签名安装包与 Windows 仍待验收。[候选标识、复验命令与校验和](evidence/2026-12-03/native-exit-recovery.json)
+
+## 2026-12-03 产品整体验证
+
+含 Finder、原生备份与迁移修复的产品构建通过 `verify`，66 个 Chromium 冒烟组全部通过。独立 Aiao Code 文件组、夹具组、网关浏览器和受影响的完整 Web 单测均通过。该轮使用加入卸载入口前的构建。[产品门禁记录](evidence/2026-12-03/product-verify-before-uninstall.txt)
+
+在后一轮产品 `verify` 中，66 组 Chromium 冒烟、Aiao Code 文件交接和网关回归通过。加入归档提示改动后，网页通过 2821 项单测，行覆盖率 95.47%，语句 93.28%，函数 93.38%，分支 86.31%。网页和 E2E 的 lint、类型检查、正式构建、三个 Chromium 定向组与需求门禁通过。内置应用 A06 已归档。[产品与覆盖率结果](evidence/2026-12-03/product-verification-builtin-workflows.json)
+
+对后一份正式网页产物重跑 Finder 侧栏和 Dock 布局回归。Chromium 与 WebKit 均通过 Dock 自动隐藏后的贴底、Dock 常驻后的留位和安装版 CSP 样式检查。[本轮 Finder 回归](evidence/2026-12-03/finder-dock-regression.json)
+
+同一变更通过正式构建的发布 dry-run 和 318 个文本产物的密钥扫描。[发布预检结果](evidence/2026-12-03/production-publication-dry-run.json)
+
+Finder 修复已发布到生产。部署专属地址逐文件对账通过，两个生产域名的入口摘要与上传产物一致。在线上 1440 × 900 视口复跑 Finder 冒烟，Chromium 与 WebKit 在 Dock 自动隐藏时均到达 900 px。切换为常驻底部后，窗口底边为 817 px，Dock 顶边为 822 px。[部署、回滚点和浏览器实测](evidence/2026-12-03/finder-production-release.json)
+
+包含批量 SQLite 探测的同一候选在本机 Chrome 使用 ANGLE Metal，通过游戏标题画面、实际渲染、指针锁定、锁屏、睡眠和后台标签页等 19 项检查。游戏运行时打开计算器耗时 183 ms，实测帧率为 96.8 FPS。[本机游戏复验](evidence/2026-12-03/saltline-native-schema-batch.json)
+
 ## 2026-12-02 产品整体验证
 
 固定正式构建通过产品 `verify`，65 个 Chromium 冒烟组全部通过。网页 2749 项单测通过，语句覆盖率 93.56%，分支覆盖率 86.57%。同一构建的发布 dry-run 通过。整仓 affected 正在串行执行。[门禁记录](evidence/2026-12-02/full-gates-followup.txt)
+
+## 2026-12-03 US-010 安装版 WebView 禁网操作
+
+macOS 隔离探针在允许网络时访问回环对照服务。宿主启用禁网配置后，监听器收到零次连接。Finder、Dock 和 TextEdit 从包内资源启动，TextEdit 读取本地示例，SQLite `quick_check` 为 `ok`。整机断网和 Windows 实机继续验收。[禁网操作实测](evidence/2026-12-03/native-network-denied-ui.json)
+
+## 2026-12-03 US-011 安装版空间不足与重试
+
+隔离 macOS WKWebView 在 HFS+ 临时卷仅余 901120 字节时确认导入。界面提示释放空间，重启读回旧文件且 SHA-256 一致。释放空间并重试后，新进程读取导入正文和深色设置，活动工作区指针切换且待恢复记录清空。各阶段 SQLite `quick_check` 均为 `ok`。[原生失败、重开与复验](evidence/2026-12-03/native-workspace-import-disk-full.json)
+
+同一网页构建在系统 WKWebView 验完 6 类无效备份及取消导入。每项操作后都检查 SQLite 文件记录、95 个物理文件和外观设置，重开后可见旧文件和原外观。[原生拒绝与取消记录](evidence/2026-12-03/native-workspace-import-rejections.json)
+
+磁盘工具按归档错误码显示对应语言。新构建在系统 WKWebView 的简体中文界面通过六类拒绝和取消，重开后读到原文件。Chromium 的备份、存储故障和语言三组通过。[归档错误提示实测](evidence/2026-12-03/native-workspace-import-localized.json)
+
+## 2026-12-02 US-011 安装版原生工作区
+
+隔离 macOS arm64 候选启动后，磁盘工具显示安装版数据范围与真实路径，浏览器持久存储按钮不显示。退出候选后读取应用目录中的原生 SQLite，`quick_check` 为 `ok`，库有 41 张表，独立文件体目录有 94 个文件。活动代际与两种意图日志改存同一应用私有目录下的原生元数据库。此记录不把候选的普通启动、系统文件选择器出现或源码单测等同于迁移通过。[候选及磁盘检查](evidence/2026-12-02/native-workspace-candidate.json)
+
+进一步在仓库生成的 unsigned macOS 隔离 `.app` 中，从系统 Open 面板选择 Chromium OPFS 备份，确认后自动重载。从系统应用菜单退出并重启，读回 Finder 正文、Notes 与深色设置。新旧库均通过 `quick_check`，75 字节物理文件与归档的 SHA-256 匹配。[Open 面板和重启](evidence/2026-12-02/native-workspace-open-panel.json)
+
+独立探针通过系统 Save 面板导出并通过 Chromium 回读，另有取消记录。早期失败运行拦截坏包与权限拒绝，并在暂存库已出现时强制中断；下一进程仍读到原工作区，但该轮后续正常导入超时。成功导入重试属于另一次运行。签名正式安装包、Windows 与完整故障矩阵未验收，US-011 仍进行中。[归档与回读](evidence/2026-12-02/native-workspace-archive-checksums.json) · [浏览器回读](evidence/2026-12-02/native-browser-return.json) · [中断](evidence/2026-12-02/native-workspace-interrupted-probe.json) · [独立重试](evidence/2026-12-02/native-workspace-roundtrip.json)
+
+macOS 隔离候选重打后，菜单恢复横排，Finder 在 Dock 自动隐藏时缩放贴底，TextEdit 保存栏正常并读到已有文件。WebKit 与 Chromium 在同一正式网页产物上通过样式与 Finder 定向回归；不代替签名安装、Windows WebView2 或全产品门禁。[样式策略与布局回归](evidence/2026-12-02/native-csp-regression.json)
 
 ## 2026-12-02 登记目标的连接与重连
 
@@ -56,6 +120,10 @@
 
 产品门禁发现 `coding-session.ts` 的语句覆盖率为 78.04%。补测两页会话列表、两页消息回放、读取失败重试、断线后的迟到消息和续聊选择清理后，语句覆盖达到 192/205（93.65%）。网页 2708 项单测、类型检查及 lint 通过。[门禁摘录](evidence/2026-12-02/coding-history-coverage.txt)
 
+## 2026-12-03 全仓受影响门禁
+
+`pnpm test-all --base=main --parallel=1` 运行 53 分钟。桌面 Chromium 66 组通过。Aiao Code 工作台拖拽用例第一次在重载后移回侧栏的断言超时，退出前 Aiao Code 另 9 个用例通过。该用例单独复跑通过。整仓仍有任务因提前退出等待重跑。[整仓与定向复跑摘录](evidence/2026-12-03/workspace-affected-fixed-serial.txt)
+
 ## 2026-12-02 全仓受影响门禁
 
 相对 `main` 的受影响项目共 112 个。`pnpm test-all --parallel=1` 用时 11 分 43 秒，退出码 1。SQLite WASM 的 Worker 加载和备份恢复两项超过 5 秒。Electron 的 PGlite 恢复等测试超过 60 秒。Electron 单独复跑通过 1411 项，跳过 8 项。SQLite WASM 默认并行复跑仍有两项超时，关闭测试文件间并行后 36 个文件全部通过，1099 项通过，26 项跳过。[失败用例与复跑记录](evidence/2026-12-02/affected-first-run.txt)
@@ -69,6 +137,8 @@
 Finder 底部空带已在固定构建上复验：程序坞自动隐藏时，Finder 缩放后的窗口、路径栏或状态栏均贴到视口下边缘；关闭自动隐藏会重新给程序坞留出空间。Chromium 四组关联回归和 WebKit 的 Finder 回归通过。113 项目 affected 唯一失败的标题断言已通过定向复跑；随后产品 `verify` 出现网络切换警告和多标签页收敛断言失败，整轮门禁仍未通过。[复验摘录](evidence/2026-12-02/full-gates-followup.txt)
 
 固定旧生产部署 `ea491599` 的资源经原部署清单校验后与本轮产物在同一回环来源交替启动。Finder 导入的真实文本通过升级、旧版降级阻断及重新切回后的逐正文对照，补建 5 张表，Chromium 11 项全部通过。[固定旧版复验](evidence/2026-12-02/upgrade-previous-post-finder.json)
+
+同一正式产物上串行复跑七个相关 Chromium 组全部通过，独立 Aiao Code 文件组也通过。它们是上一轮失败的定向复验，不是新的全量门禁结果。[七组](evidence/2026-12-02/post-upgrade-browser-retry.json) · [Aiao Code 文件组](evidence/2026-12-02/post-upgrade-aiao-code-files.json)
 
 ## 2026-12-02 内置应用搜索、筛选与分享
 
@@ -128,6 +198,10 @@ macOS Tauri 调试包通过测试版原生桥写入 1,269,181 字节的归档。
 
 此前完整 `aiao-desktop:verify` 用时 39 分 17 秒，退出码 1。桌面冒烟失败于 Activity Monitor 和 GitHub 两组。网关测试清理 SDK 临时目录时遇到 `ENOTEMPTY`，测试子进程继续占用回环端口超过 12 分钟，随后被手动终止。修正夹具关闭顺序并为临时目录清理增加有界重试后，独立网关测试 20 项通过。[完整门禁结果与网关复跑](evidence/2026-12-02/gateway-teardown.txt)
 
+## 2026-12-03 远程 Terminal 本机正式构建
+
+Chromium 经回环配对网关连接 Docker Linux。远程和本地标签并存，失效的配对码可重试，窗口缩放会改变实际 PTY 尺寸，Ctrl+C 返回 130，根卷写入被拒绝。按键回显与命令输出各取 30 次，P95 分别为 63.15 ms 和 47.73 ms。WebSocket 断线集成测试验证同一配对的序号追赶及撤销。另一次本机 HTTPS 验证中，向网关进程发送 `SIGKILL` 后，旧容器被回收，桌面可在原地址重新配对。异机连接和局域网时延继续验收。[浏览器和 Docker 原始结果](evidence/2026-12-03/remote-terminal-local-browser.json) · [重启回收实测](evidence/2026-12-03/remote-terminal-gateway-restart.json) · [验收记录](plans/ADESK-US-215-evidence.md)
+
 ## 2026-12-02 远程终端隔离探针
 
 2026-12-02 在本机 Docker 的 Linux 环境验证低权限进程。有效 capability 为零，启用了 seccomp 和 `no-new-privileges`。进程只看到回环网卡，可以写入 `/work`，写入只读根卷时收到 `EROFS`。交互 PTY 从 24×80 改为 31×97，经终端输入 Ctrl+C 后，容器进程收到 `SIGINT` 并以 0 退出。网关接线、桌面交互和跨机验收待完成。 [容器配置和 PTY 事件](evidence/2026-12-02/remote-terminal-local-isolation.json)
@@ -135,6 +209,28 @@ macOS Tauri 调试包通过测试版原生桥写入 1,269,181 字节的归档。
 ## 2026-12-02 产品冒烟复跑
 
 含本地媒体应用的正式构建通过了 `storage-faults`。全套冒烟中 `runtime-activity` 在寻找 Close Calculator 的键盘路径上失败，`github-app` 在终端执行 `cat note.txt` 时超时。两个失败组在含壁纸修复的构建上串行复跑通过。网页 2705 项单测、冒烟脚手架 85 项、两项目 lint 和 typecheck 通过。[完整冒烟失败位置与两组复跑](evidence/2026-12-02/media-verify-repeat.txt)
+
+## 2026-12-03 桌面启动耗时
+
+保留的八应用包投影实现按标准口径测量 30 次空工作区冷启动和 30 次计算器热打开，P95 分别为 **5680 ms** 和 **51 ms**。采样在产品 `verify` 完成后、全仓门禁启动前执行。冷启动目标为 3000 ms。[正式产物指纹与 60 次采样](evidence/2026-12-03/launch-latency-retained.json)
+
+另做五轮交替试验，在导航中下载并写入空卷快照，包含 108 个文件，gzip 后 580890 字节。冷启动中位数从 5413 ms 降到 4162 ms。候选为隔离诊断，3000 ms 门槛仍待达成。[采样与快照指纹](evidence/2026-12-03/startup-inline-seed-diagnostic.json)
+
+在同一正式构建的 HTML 中预加载 78 个首屏模块后，五轮交替采样的冷启动中位数从 5530 ms 降至 5519 ms，脚本和样式字节持平。这次差异不足以采用该改动。[预加载试验](evidence/2026-12-03/startup-modulepreload-diagnostic.json)
+
+隔离快照试验中，同一正式产物都启用了 HTTP gzip。五轮交替采样的冷启动中位数在普通启动、导航期间预置空卷、再提前装载 SQLite Worker 和 Wasm 时分别为 4991、3148 和 3032 ms。试验逐次核对 Finder 条目。现行构建保留原启动路径，标准冷启动 P95 门槛仍待验收。[压缩实测和原始样本](evidence/2026-12-03/startup-compressed-snapshot-diagnostic.json)
+
+后续隔离试验用 Brotli、52 个首屏直连模块预加载和导航期间的 OPFS 空卷准备完成了 30 轮冷启动，P95 为 2972 ms。另在五轮交替试验中让应用壳与空卷准备重叠，只在 SQLite 参数就绪前等待，冷启动中位数从 2961 ms 降到 2727 ms。待完成生产构建接线和工作区边界验证。[30 轮及交替原始样本](evidence/2026-12-03/startup-brotli-snapshot-diagnostic.json)
+
+正式网页已接入内容哈希工作区包。首次使用的 SQLite 表检查并行派发，Wasm 与工作区并行下载。采用与线上一致的 Brotli 传输，30 次冷启动 P95 为 **2954 ms**，30 次热打开 P95 为 **58 ms**。Chromium 实测了双标签只安装一次、首次复制日期、写入中断重启、坏包、缺包和已有数据保留。[正式构建指纹、原始样本和回归记录](evidence/2026-12-03/launch-latency-initial-workspace.json)
+
+同日修复 WebKit 写入内置卷时误取底层缓冲区的问题。固定正式候选的两轮 Brotli 采样分别测得冷启动 P95 为 3169 ms 和 3033 ms，计算器热打开 P95 为 56 ms 和 55 ms。当前候选的冷启动仍高于 3000 ms 门槛。[兼容性与两轮原始样本](evidence/2026-12-03/initial-workspace-browser-compatibility.json)
+
+SQLite 启动探测改为一次读取表和列，避免逐表往返 Worker。六轮交替样本的冷启动中位数从 2989.5 ms 降至 2920 ms。产品回归同机运行时，另测 30 轮冷启动 P95 为 3425 ms。定向单测、存储故障、双标签和中断恢复通过。Chromium 与 WebKit 的 Finder 和原生安全策略也通过。冷启动门槛待独立复测。[构建摘要及原始样本](evidence/2026-12-03/sqlite-startup-schema-batch.json)
+
+## 2026-12-03 OPFS 打开回归
+
+全仓串行校验在 React 的 US-221 用例稳定复现数据库打开失败。SQLite VFS 的等待超时后，共用重试逻辑会在剩余退避时间内检查同步句柄，确认释放后重开一次。占用持续时保留库名和 SQLite 原始错误。共有逻辑 18 项、Wasm 22 项及 React、Vue 各两项端到端用例通过。两个适配器包的 lint 与类型检查通过。[定向复现和复验](evidence/2026-12-03/opfs-open-contention-regression.json)
 
 ## 2026-12-02 桌面启动耗时
 
@@ -168,9 +264,6 @@ macOS Tauri 调试包通过测试版原生桥写入 1,269,181 字节的归档。
 
 2026-12-02 后续复测。首次挂载预先建好父目录，每批写入四个文件。遇到写入失败后，当前批次的写入全部结束才释放卷锁。种子数据和图片编码由同一入口按需加载。与调整前的固定产物交替采样五轮，中位数从 7409 ms 降至 7175 ms。首屏静态闭包减少 91 字节，gzip 减少 62 字节。全仓校验运行期间，另取 30 轮样本，冷启动 P95 为 12073 ms，热打开 P95 为 53 ms。A07 的 3000 ms 目标仍待完成。[交替对照](evidence/2026-12-02/initial-volume-batch-comparison.json) · [30 轮原始样本](evidence/2026-12-02/launch-latency-seed-batch.json)
 
-
-
-
 同一构建上同时打开 20 个 Finder 窗口，分别执行 34 次拖动、缩放和前台切换。首次由自动化脚本在输入后观察，得到 153 ms。复测在输入前注册页面内的逐帧探针，从输入事件计至首帧可见变化，102 次采样的 p95 为 147 ms。复现命令为 `pnpm nx run aiao-desktop-e2e:measure-window-input`。[首次采样](evidence/2026-12-02/window-input.json) · [页面内逐帧复测](evidence/2026-12-02/window-input-frames.json)
 
 再次使用相同产物运行 Chromium 默认图形配置，102 次输入的 p95 为 150 ms。CDP 返回 SwiftShader 渲染器，合成与光栅化均使用软件。此轮使用软件渲染。[浏览器图形配置和原始样本](evidence/2026-12-02/window-input-default-graphics.json)
@@ -198,7 +291,6 @@ Clock 的闹钟增删和启停通过跨标签页偏好写锁更新，界面读�
 另一次 30 轮采样在预热后与最后一轮各取一份堆快照。净增浅大小最高的是 V8 指令流（766,208 B）。快照还显示新建 `Date` 对象由实体的 `createdAt`、`updatedAt` 与补丁引用，抽样强引用路径经实体代理和 Map 到达 MessagePort 监听器。113 条新变更记录的 `entity` 均为 `SystemPreference`。按补丁值的字段区分，其中 55 条记录标签页窗口布局，55 条记录浏览器恢复布局，3 条记录标签页活跃状态。339 个新 Set 由对应的实体状态保留。复现时设置 `AIAO_DESKTOP_HEAP_DIR` 指向本机私有目录即可保留原始快照。窗口历史长期保留多少条仍需验证。[构建指纹、逐轮计数与引用路径](evidence/2026-12-02/window-recovery-retainers.json)
 
 120 轮复测中，系统偏好表始终有 8 行。每 30 轮读取一次 SQLite，偏好变更历史从基线的 12 行依次增至 125、237、349、466 行，补丁总字符数由 3744 增至 173626。第 120 轮 GC 后 DOM 节点仍为 1451 个，页面事件监听器仍为 678 个，页面 JS 堆从 13054668 B 增至 16730220 B。复现参数为 `measure-window-recovery --args=--history-growth`。[120 轮逐轮记录与数据库计数](evidence/2026-12-02/window-history-growth.json)
-
 
 `pnpm nx run website:test` 通过 101 项测试，覆盖主题切换、宿主与子应用的路由传递，以及站点配置。正式站点在本地预览中通过三框架浏览器验证。分别从宿主 `/todo` 深链打开子应用，从子应用切到 `/todo-cursor` 后宿主地址同步更新。宿主按钮从深色切到浅色，子应用按钮切回深色，两侧主题均跟随。[三端浏览器记录](evidence/2026-12-02/website-orbit-browser.json) [文档站测试摘录](evidence/2026-12-02/website-consumer-tests.txt)
 

@@ -1,11 +1,25 @@
+import { isRxDBBackupError } from '@aiao/rxdb';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { StorageBackendError } from '@aiao/rxdb-plugin-storage';
 import { Component, inject, signal } from '@angular/core';
 
-import { MAX_DESKTOP_BACKUP_BYTES, type DesktopBackupManifest } from '../../data/desktop-backup-archive';
+import {
+  DesktopBackupError,
+  MAX_DESKTOP_BACKUP_BYTES,
+  type DesktopBackupErrorCode,
+  type DesktopBackupManifest
+} from '../../data/desktop-backup-archive';
+import { isNativeDesktop } from '../../data/desktop-runtime';
 import { DesktopBackup } from '../../services/desktop-backup';
 import { DesktopWindow } from '../../services/desktop-window';
 import { describeDiskError } from '../../services/file-system';
 import { WindowManager } from '../../services/window-manager';
+
+const archiveErrorMessages = {
+  invalid_archive: 'error.backup.invalidArchive',
+  incompatible_version: 'error.backup.incompatibleVersion',
+  too_large: 'error.backup.tooLarge'
+} satisfies Record<DesktopBackupErrorCode, string>;
 
 @Component({
   selector: 'app-backup-panel',
@@ -44,13 +58,13 @@ import { WindowManager } from '../../services/window-manager';
             {{
               i18n.t('apps.diskutil.restoreInfo', {
                 date: info.createdAt,
-                origin: info.sourceOrigin,
+                origin: sourceOf(info.sourceOrigin),
                 version: info.schema
               })
             }}
           </p>
           <p style="font-size: 12px">
-            {{ i18n.t('apps.diskutil.restoreBody') }}
+            {{ i18n.t(native ? 'apps.diskutil.nativeRestoreBody' : 'apps.diskutil.restoreBody') }}
           </p>
           <div style="display: flex; gap: 8px">
             <button class="btn" [disabled]="busy()" (click)="cancel()" tabindex="0" type="button">
@@ -75,21 +89,28 @@ export class BackupPanel {
   private readonly win = inject(DesktopWindow);
   private archive: Blob | null = null;
   protected readonly i18n = useI18n();
+  protected readonly native = this.backup.storageKind === 'tauri';
   protected readonly busy = signal(false);
   protected readonly status = signal('');
   protected readonly error = signal('');
   protected readonly manifest = signal<DesktopBackupManifest | null>(null);
 
+  protected sourceOf(origin: string): string {
+    return isNativeDesktop(origin) ? `${this.i18n.t('apps.diskutil.nativeStorage')} (${origin})` : origin;
+  }
+
   protected async exportBackup(): Promise<void> {
     await this.perform(this.i18n.t('apps.diskutil.creatingBackup'), async () => {
-      const blob = await this.backup.export();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `desktop-${new Date().toISOString().slice(0, 10)}.aiao-backup`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 30_000);
-      this.status.set(this.i18n.t('apps.diskutil.backupDownloaded', { bytes: blob.size.toLocaleString() }));
+      const size = await this.backup.exportToDisk();
+      if (size === null) {
+        this.status.set(this.i18n.t('apps.diskutil.nativeBackupCancelled'));
+        return;
+      }
+      this.status.set(
+        this.i18n.t(this.native ? 'apps.diskutil.nativeBackupSaved' : 'apps.diskutil.backupDownloaded', {
+          bytes: size.toLocaleString()
+        })
+      );
     });
   }
 
@@ -124,7 +145,7 @@ export class BackupPanel {
         this.status.set(this.i18n.t('apps.diskutil.restoreCancelled'));
         return;
       }
-      this.status.set(this.i18n.t('apps.diskutil.restoringCopy'));
+      this.status.set(this.i18n.t(this.native ? 'apps.diskutil.nativeRestoringCopy' : 'apps.diskutil.restoringCopy'));
       await this.backup.restore(archive);
       location.reload();
     });
@@ -139,9 +160,16 @@ export class BackupPanel {
       await action();
     } catch (error) {
       this.status.set('');
-      this.error.set(describeDiskError(error));
+      this.error.set(this.messageOf(error));
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private messageOf(error: unknown): string {
+    if (error instanceof DesktopBackupError) return this.i18n.t(archiveErrorMessages[error.code]);
+    if (isRxDBBackupError(error, 'storage_full') || (error instanceof StorageBackendError && error.code === 'disk_full'))
+      return this.i18n.t('error.backup.storageFull');
+    return describeDiskError(error);
   }
 }

@@ -4,3 +4,17 @@
   z-index: 9998;
   background: #000;
 }
+
+.native-exit-status {
+  position: fixed;
+  inset: auto 0 24px;
+  z-index: 9999;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--win);
+  color: var(--txt);
+}

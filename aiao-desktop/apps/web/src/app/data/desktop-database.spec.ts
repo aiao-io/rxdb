@@ -3,7 +3,14 @@ import { RxDBAdapterSqlite } from '@aiao/rxdb-adapter-sqlite-wasm';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createDesktopDatabase, DESKTOP_ADAPTER, locationGuardOf, schemaGuardOf, tabSyncOf } from './desktop-database';
+import {
+  createDesktopDatabase,
+  DESKTOP_ADAPTER,
+  locationGuardOf,
+  prepareBrowserSqlite,
+  schemaGuardOf,
+  tabSyncOf
+} from './desktop-database';
 import { DesktopSchemaStaleError, SchemaGuard } from './schema-guard';
 import { DESKTOP_SCHEMA_VERSION } from './schema-version';
 import { TabSync } from './tab-sync';
@@ -119,6 +126,26 @@ describe('桌面数据库的本地存储选择', () => {
       await database.destroy();
     }
   }
+
+  it('浏览器启动时提前下载 OPFS Wasm，选卷前只构造 Worker', async () => {
+    opfsAvailable.mockResolvedValue(true);
+    vi.stubGlobal('Worker', class FakeStartupWorker {});
+    const fetch = vi.fn(async () => new Response('wasm', { headers: { 'Content-Type': 'application/wasm' } }));
+    vi.stubGlobal('fetch', fetch);
+    const [, options] = await prepareBrowserSqlite('https://desktop.example/');
+    expect(fetch).toHaveBeenCalledExactlyOnceWith('https://desktop.example/sqlite-wasm/wa-sqlite.wasm');
+    expect(options.wasmUrl).toMatch(/^blob:/u);
+    expect(options.workerInstance).toBeDefined();
+    URL.revokeObjectURL(options.wasmUrl!);
+  });
+
+  it('浏览器启动时保留 IndexedDB 资源路径', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    const [, options] = await prepareBrowserSqlite('/desktop/');
+    expect(options.wasmUrl).toBe('/desktop/sqlite-wasm/wa-sqlite-async.wasm');
+    expect(fetch).not.toHaveBeenCalled();
+  });
 
   it('OPFS 不可用时回退到 IndexedDB，不起 Worker', async () => {
     const worker = vi.fn();

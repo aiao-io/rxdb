@@ -85,7 +85,7 @@ const buildStorageOptions = async (dbName: string, options: LoadModuleOptions): 
  * @remarks
  * `opfs` 档是 `OPFSCoopSyncVFS`：打开失败留下的句柄要等垃圾回收才放开，同一个 Worker 里的重试会撞上自己
  * （见 {@link releaseOpfsCoopSyncHandles}）。`beforeOpen` 在 `open_v2` 之前给出 VFS 实例。
- * 1.4.1 的 `lastError` 保留句柄等待耗尽的原因，供适配器直接报告占用。
+ * 1.4.1 的 `lastError` 保留句柄等待耗尽的原因，供适配器标记占用并在统一退避中检查句柄是否释放。
  */
 const openOpfsOnce = async (storage: InitSQLiteOptions, fileName: string): Promise<SQLiteDBCore> => {
   let vfs: object | undefined;

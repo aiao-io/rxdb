@@ -42,6 +42,7 @@ import { multiTabStartup } from './multi-tab-startup.mjs';
 import { multiTab } from './multi-tab.mjs';
 import { musicPlayback } from './music-playback.mjs';
 import { narrowScreen } from './narrow-screen.mjs';
+import { nativeCsp } from './native-csp.mjs';
 import { noteDrafts } from './note-drafts.mjs';
 import { notesActions } from './notes-actions.mjs';
 import { notesFolders } from './notes-folders.mjs';
@@ -113,6 +114,7 @@ export const GROUPS = [
   { ...multiTab, weight: 90, exclusive: true },
   { ...multiTabStartup, weight: 45 },
   { ...narrowScreen, weight: 20 },
+  { ...nativeCsp, weight: 10 },
   { ...applications, weight: 30 },
   { ...applicationsProtection, weight: 50 },
   { ...applicationsUpgrade, weight: 50 },

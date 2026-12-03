@@ -7,10 +7,8 @@ import { SystemPreference } from './system-preference.entity';
 export interface SchemaInspector {
   /** 实体对应的物理表名。 */
   tableName(entity: EntityType): string;
-  /** 实体的表是否存在。 */
-  tableExists(entity: EntityType): Promise<boolean>;
-  /** 表里现有的列名。 */
-  columns(table: string): Promise<readonly string[]>;
+  /** 批量读取存在的物理表及其列。 */
+  columnsByTable(tables: readonly string[]): Promise<ReadonlyMap<string, ReadonlySet<string>>>;
   /** 读版本记录那一行的值；没有这一行时为 `undefined`。 */
   readRecord(): Promise<unknown>;
 }
@@ -28,18 +26,19 @@ export function expectedColumns(entity: EntityType): string[] {
  * @param entities 要核对的实体（桌面自己登记的那些）
  */
 export async function probeSchema(inspector: SchemaInspector, entities: readonly EntityType[]): Promise<SchemaProbe> {
-  if (!(await inspector.tableExists(SystemPreference)))
-    return { hasPreferenceTable: false, recordValue: undefined, missing: [] };
+  const preference = inspector.tableName(SystemPreference);
+  const tables = entities.map(entity => ({ entity, name: inspector.tableName(entity) }));
+  const names = [...new Set([preference, ...tables.map(({ name }) => name)])];
+  const catalog = await inspector.columnsByTable(names);
+  if (!catalog.has(preference)) return { hasPreferenceTable: false, recordValue: undefined, missing: [] };
   const recordValue = await inspector.readRecord();
-  const missing: string[] = [];
-  for (const entity of entities) {
-    const table = inspector.tableName(entity);
-    if (!(await inspector.tableExists(entity))) {
-      missing.push(table);
-      continue;
-    }
-    const present = new Set(await inspector.columns(table));
-    for (const column of expectedColumns(entity)) if (!present.has(column)) missing.push(`${table}.${column}`);
-  }
+  const missing = tables.flatMap(({ entity, name }) => missingColumns(entity, name, catalog.get(name)));
   return { hasPreferenceTable: true, recordValue, missing };
+}
+
+function missingColumns(entity: EntityType, table: string, present?: ReadonlySet<string>): string[] {
+  if (!present) return [table];
+  return expectedColumns(entity)
+    .filter(column => !present.has(column))
+    .map(column => `${table}.${column}`);
 }

@@ -42,6 +42,10 @@ US-213 的阶段 A 驱动原型位于 `gateway/`，归产品根 Nx 目标验收�
 
 首次打开时写入内置内容，之后保留所有改动，这取代了 [ADESK-US-101](stories/desktop/ADESK-US-101-desktop-shell-baseline.md) 范围里的「不保存状态」。初始数据按数据域各写一次：每个域在一个事务里写入数据和 `seed:<domain>` 标记，要么完整写入，要么什么都没写。改了内置内容只影响新库与抹掉后的磁盘，已有的库不会被覆盖；`/Applications` 下的 `.app` 包元数据是例外，它由应用清单投影，清单升级时补齐，见 [D-17](#d-17应用清单是唯一真相源applications-是系统投影)。外网内容（地图、天气、网页）不进库（[D-04](#d-04外网内容可缺失)）。
 
+正式网页可从同源内置工作区包准备空的 OPFS 卷。包包含默认磁盘、应用清单投影和首屏使用的日历、股票与天气示例。跨标签页启动锁保护新代际的写入与提交。首次挂载记录实际复制时间。已有卷直接打开。包校验或写入失败时，空卷走原有按域初始化流程。安装版使用原生工作区。
+
+更新内置磁盘、首屏种子或 SQLite 结构后，运行 `pnpm nx run aiao-desktop-e2e:generate-initial-workspace`。该命令从正式构建的独立 Chromium 会话重新生成内容哈希包，检查文件体引用与 SQLite 完整性，并剔除会话、语言及生成过程的变更记录。
+
 ## D-08：文件体由 storage 插件放在 OPFS
 
 磁盘的目录树是 `@aiao/rxdb-plugin-tree` 的邻接表实体 `DesktopFile`，记录父子关系、名字、种类、大小、MIME 与修改时间。文件体交给 `@aiao/rxdb-plugin-storage`，按随机名平铺在 OPFS 的 `aiao-desktop-files/blobs/` 下，所以改名与移动只改目录树，不搬文件体。用户于 2026-11-12 在「内容也存 SQLite」和「交给 storage 插件」之间选了后者。

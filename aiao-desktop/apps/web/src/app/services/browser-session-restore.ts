@@ -29,6 +29,9 @@ export const TAB_STORAGE = new InjectionToken<TabStorage | null>('TAB_STORAGE', 
   }
 });
 
+/** 原生宿主只有一个桌面会话，标识独立于 WebView 的临时存储。 */
+export const DESKTOP_LAYOUT_SESSION_ID = new InjectionToken<string>('DESKTOP_LAYOUT_SESSION_ID');
+
 /** 浏览器页面生命周期，单测用替身注入。 */
 export const BROWSER_SESSION_LIFECYCLE = new InjectionToken<LifecycleSource | undefined>('BROWSER_SESSION_LIFECYCLE', {
   providedIn: 'root',
@@ -61,7 +64,7 @@ export class BrowserSessionRestore {
   private readonly preferences = inject(Preferences);
   private readonly storage = inject(TAB_STORAGE);
   private readonly lifecycle = inject(BROWSER_SESSION_LIFECYCLE);
-  private readonly tabIdValue = this.openTab();
+  private readonly tabIdValue = inject(DESKTOP_LAYOUT_SESSION_ID, { optional: true }) ?? this.openTab();
   private readonly destroyRef = inject(DestroyRef);
   private prepared: Promise<BrowserSessionRestorePlan> | null = null;
   private queue: Promise<void> = Promise.resolve();

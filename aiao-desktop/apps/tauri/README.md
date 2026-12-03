@@ -6,16 +6,55 @@
 pnpm nx run aiao-desktop-tauri:tauri-candidate
 ```
 
-| 构建系统 | 内嵌引擎 | 候选产物 | 已验证架构 |
-| --- | --- | --- | --- |
-| macOS | 系统 WKWebView | `target/debug/bundle/macos/Aiao Desktop.app` | arm64 |
-| Windows | 系统 WebView2 | `target/debug/bundle/nsis/` 中的安装包 | 待验收 |
+| 构建系统 | 内嵌引擎       | 候选产物                                     | 已验证架构 |
+| -------- | -------------- | -------------------------------------------- | ---------- |
+| macOS    | 系统 WKWebView | `target/debug/bundle/macos/Aiao Desktop.app` | arm64      |
+| Windows  | 系统 WebView2  | `target/debug/bundle/nsis/` 中的安装包       | 待验收     |
+
+本机实测可用 `pnpm nx run aiao-desktop-tauri:tauri-candidate -- --isolated`，生成使用独立应用标识和工作区的调试包。
+
+macOS 上安装 `cargo-xwin`、LLVM、NSIS 和 Rust 的 `x86_64-pc-windows-msvc` target，并将 `clang-cl`、`llvm-rc` 和 `makensis` 加入 `PATH`。然后运行 `pnpm nx run aiao-desktop-tauri:tauri-candidate -- --windows-x64` 交叉构建。安装器位于 `target/x86_64-pc-windows-msvc/debug/bundle/nsis/`，使用 `io.aiao.desktop.workspace-test` 标识和独立工作区。Windows 实机验收待完成。[构建结果与 SHA-256](../../requirements/evidence/2026-12-03/windows-x64-nsis-candidate.json)
 
 产物路径相对 `src-tauri/`。设置 `CARGO_TARGET_DIR` 后，从该目录下的 `debug/bundle/` 取产物。打包日志给出最终路径。候选目标使用调试配置并跳过签名。可用 `tauri-package` 检查发布打包流程，macOS 生成 `.app` 和 `.dmg`，Windows 生成 NSIS 安装程序。发布矩阵、签名、公证与交付方式待评审。见 [未完成故事评审](../../requirements/plans/2026-12-01-unfinished-stories-review.md) 和 [安装版验收表](../../requirements/stories/platform/ADESK-US-010-tauri-install-and-launch.md)。
+
+在 Windows 运行安装或卸载时，安装器检查旧版可执行文件的占用情况。请在 Aiao Desktop 保存并退出，再运行安装器。系统检查失败也会停止安装或卸载，静默执行返回安装失败状态。脚本编译记录和实机验收状态见 [US-012](../../requirements/stories/platform/ADESK-US-012-tauri-update-and-uninstall.md)。
+
+## 手动升级
+
+安装版打开「磁盘工具 → 检查更新…」可查看当前版本、目标版本、发布源和安装包地址。选择「下载并验证…」，在系统保存面板选择目录。宿主先验证安装包的签名和签名绑定的版本，再写入选定位置并显示 SHA-256。选择「存储工作并退出」会先处理未保存的文稿。退出后打开保存的 `.dmg` 或 `.exe`。
+
+运营人员在 `tauri-package` 构建环境中同时设置 `AIAO_DESKTOP_UPDATE_ENDPOINT` 和 `AIAO_DESKTOP_UPDATE_PUBLIC_KEY`。前者是官方 HTTPS 发布源的 `latest.json` 地址，后者是 Tauri signer `.pub` 文件内容。内部候选包显示当前版本和更新源未配置状态。更新信任的公钥随应用发布，私钥仅用于发布环境。
+
+生成并完成平台签名后，对每个实际交付的 `.dmg` 或 `.exe` 运行 `pnpm exec tauri signer sign --app-version <版本> <安装包>`。签名私钥通过 Tauri signer 的发布环境变量提供。将安装包和相邻 `.sig` 文件交给下述清单任务。输入文件中的相对路径从输入文件所在目录解析，`source` 填对应的官方发布页。
+
+```json
+{
+  "version": "0.2.0",
+  "source": "https://download.example.test/aiao-desktop/0.2.0",
+  "platforms": {
+    "darwin-aarch64": {
+      "file": "AiaoDesktop_0.2.0_aarch64.dmg",
+      "url": "https://download.example.test/aiao-desktop/0.2.0/AiaoDesktop_0.2.0_aarch64.dmg"
+    }
+  }
+}
+```
+
+```bash
+pnpm nx run aiao-desktop-tauri:release-manifest -- ./release-input.json ./dist/aiao-desktop-release
+```
+
+`installers.json` 公布实际提供的系统、架构、版本、字节数、发布来源与 SHA-256。`latest.json` 提供安装版检查更新需要的地址和版本绑定签名。安装包上传完成后再发布清单。对没有列出的系统或架构按发布页的实际支持范围处理。
+
+## 卸载准备
+
+打开「磁盘工具 → 卸载准备…」，选择「保留工作区并退出」或「删除工作区并退出」。两个选项均先处理未存储的文稿。删除选项清理安装版工作区的数据库、文件体及保留副本，外部导出备份可在重装后通过磁盘工具恢复。应用退出后，在 macOS 将应用移到废纸篓，在 Windows 的「设置 → 应用 → 已安装的应用」卸载。重装同一应用标识的版本后，启动时选择「打开保留的工作区」。[保留和退出](../../requirements/evidence/2026-12-03/native-uninstall-choice.json) · [macOS 重装后恢复](../../requirements/evidence/2026-12-03/native-retained-workspace-recovery.json) · [macOS 删除后重装](../../requirements/evidence/2026-12-03/native-installed-erase-reinstall.json)
 
 ## 权限与本地数据
 
 - 候选窗口从包内资源启动。天气、地图和远程应用等联网功能使用产品界面中的联网边界。
-- 候选宿主的原生 IPC 权限列表为空。桌面数据目前由 WebView 按应用来源隔离保存，浏览器工作区使用自己的来源。
-- macOS 候选采用 `tauri://localhost`。此来源的 WKWebView 缺少本机 Terminal 所需的 `SharedArrayBuffer`，已测的能力为 Finder 与 Dock 启动、新建目录和正常退出后读回。见 [macOS 候选包实测](../../requirements/evidence/2026-12-02/tauri-product-candidate.json)。
-- 原生 SQLite、系统文件体目录与显式迁移由 [US-011](../../requirements/stories/platform/ADESK-US-011-tauri-local-workspace-migration.md) 验收。候选工作区只用于安装版验证。
+- 打包时保留 Tauri 的脚本哈希与样式 nonce 注入。Angular 使用开机样式的同一个 nonce 加载组件样式；`style-src-attr` 只允许模板样式属性，不放开任意 `<style>` 或内联脚本。菜单、Finder 和 TextEdit 的 [正式产物与 macOS 回归](../../requirements/evidence/2026-12-02/native-csp-regression.json) 不代表所有原生应用功能已验收。
+- 安装版的「磁盘工具」显示系统应用数据目录下的 `workspace/`，例如 macOS 的 `~/Library/Application Support/io.aiao.desktop/workspace/`。原生 SQLite 数据库、文件体与活动代际分别保存在 `rxdb-data/`、`rxdb-files/` 和 `workspace-state.sqlite`。目录不可用时不会回退到浏览器存储。
+- 只有包内主窗口可以使用目录、代际管理和 SQLite/文件体 IPC。没有通用文件权限，也不给远程集成应用访问；同一个安装工作区由一个应用进程独占。
+- 浏览器保留各自来源的工作区，与安装版不自动同步。完整备份用于显式迁移，不包含远程应用数据、第三方凭据和终端运行时镜像。macOS 隔离候选已实测 [Open 面板选包与退出重开](../../requirements/evidence/2026-12-02/native-workspace-open-panel.json)，独立探针验证了 [Save 面板导出](../../requirements/evidence/2026-12-02/native-workspace-export.json)。正式安装包、Windows 与剩余故障验收见 [US-011](../../requirements/stories/platform/ADESK-US-011-tauri-local-workspace-migration.md)。
+- macOS 候选的 `tauri://localhost` 在此前实测缺少本机 Terminal 所需的 `SharedArrayBuffer`。Finder 与 Dock 可启动；[原生目录初次实测](../../requirements/evidence/2026-12-02/native-workspace-candidate.json)和[此前仍用 WebView 存储的候选](../../requirements/evidence/2026-12-02/tauri-product-candidate.json)使用了不同的存储实现。

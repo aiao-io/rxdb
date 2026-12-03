@@ -21,6 +21,7 @@
     },
     "test-native": {
       "executor": "nx:run-commands",
+      "dependsOn": [{ "projects": ["aiao-desktop-web"], "target": "build" }],
       "options": {
         "cwd": "aiao-desktop/apps/tauri/src-tauri",
         "command": "cargo test --locked --bin aiao-desktop"
@@ -32,6 +33,12 @@
       "options": {
         "cwd": "aiao-desktop/apps/tauri",
         "command": "node package.mjs candidate"
+      }
+    },
+    "release-manifest": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node aiao-desktop/apps/tauri/release-manifest.mjs"
       }
     },
     "tauri-package": {

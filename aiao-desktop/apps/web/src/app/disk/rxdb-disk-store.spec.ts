@@ -22,7 +22,7 @@ const decode = (value: Uint8Array): string => new TextDecoder().decode(value);
 function setup(fixedNow?: number) {
   const data = new FakeDesktopData();
   const files = data.table<FileRow>(DesktopFile);
-  const writeDirectories = vi.fn<RxdbDiskDependencies['writeDirectories']>(task =>
+  const writeEntries = vi.fn<RxdbDiskDependencies['writeEntries']>(task =>
     task(row => data.table<DesktopFile>(DesktopFile).create(row))
   );
   let clock = 1000;
@@ -31,7 +31,7 @@ function setup(fixedNow?: number) {
   const newStore = () =>
     new RxdbDiskStore({
       repository: () => data.repository(DesktopFile) as never,
-      writeDirectories,
+      writeEntries,
       instantiate: fields => data.instantiate(DesktopFile, fields) as never,
       storage: () => data.storage as never,
       contentReleased: async () => undefined,
@@ -42,7 +42,7 @@ function setup(fixedNow?: number) {
   return {
     store,
     files,
-    writeDirectories,
+    writeEntries,
     storage: data.storage,
     /** 同一个库上的另一个标签页：它有自己的内存索引，共用文件行与文件体。 */
     otherTab: newStore,
@@ -56,7 +56,7 @@ const names = async (store: RxdbDiskStore, dir: string[]): Promise<string[]> =>
 
 describe('RxdbDiskStore 批量建目录', () => {
   it('一次事务补建目录，共用已有父级并保持原有文件', async () => {
-    const { store, files, writeDirectories } = setup();
+    const { store, files, writeEntries } = setup();
     await store.write(['Applications', 'notes.txt'], text('keep'));
     const parent = await store.idAt(['Applications']);
     const before = store.revision;
@@ -66,7 +66,7 @@ describe('RxdbDiskStore 批量建目录', () => {
       ['Applications', 'One.app']
     ]);
 
-    expect(writeDirectories).toHaveBeenCalledTimes(1);
+    expect(writeEntries).toHaveBeenCalledTimes(1);
     expect(store.revision - before).toBe(4);
     expect(await names(store, ['Applications'])).toEqual(['One.app', 'Two.app', 'notes.txt']);
     expect(await names(store, ['Applications', 'One.app'])).toEqual(['Contents']);
@@ -77,10 +77,10 @@ describe('RxdbDiskStore 批量建目录', () => {
   });
 
   it('事务失败后索引与写入计数保持提交前的状态，重试可见新目录', async () => {
-    const { store, writeDirectories } = setup();
+    const { store, writeEntries } = setup();
     const paths = [['Applications', 'One.app', 'Contents']];
     const error = new Error('提交失败');
-    writeDirectories.mockImplementationOnce(async task => {
+    writeEntries.mockImplementationOnce(async task => {
       await task(async row => ({ ...row, id: `staged-${row.name}` } as DesktopFile));
       expect(await store.kindOf(['Applications'])).toBeNull();
       throw error;
@@ -92,6 +92,46 @@ describe('RxdbDiskStore 批量建目录', () => {
     await store.mkdirAll(paths);
     expect(await store.kindOf(paths[0])).toBe('directory');
     expect(store.revision).toBe(3);
+  });
+});
+
+describe('RxdbDiskStore 初始化文件批次', () => {
+  it('父级已经存在时一次提交元数据，保留文件体且禁止重复目标', async () => {
+    const { store, storage, writeEntries } = setup();
+    await store.mkdir(['Applications']);
+    const left = ['Applications', 'A.plist'];
+    const right = ['Applications', 'B.plist'];
+    const before = store.revision;
+    await store.createFiles([{ path: left, data: text('one') }, { path: right, data: text('other') }]);
+    expect(writeEntries).toHaveBeenCalledTimes(1);
+    expect(store.revision - before).toBe(2);
+    expect(decode(await store.read(left))).toBe('one');
+    expect(decode(await store.read(right))).toBe('other');
+    await expect(store.createFiles([{ path: left, data: text('overwrite') }])).rejects.toMatchObject({ code: 'EEXIST' });
+    await expect(store.createFiles([
+      { path: ['Applications', 'New.plist'], data: text('a') },
+      { path: ['Applications', 'new.plist'], data: text('b') }
+    ])).rejects.toMatchObject({ code: 'EEXIST' });
+    await expect(store.createFiles([
+      { path: ['Missing', 'new.plist'], data: text('b') }
+    ])).rejects.toMatchObject({ code: 'ENOENT' });
+    expect(storage.upload).toHaveBeenCalledTimes(2);
+  });
+
+  it('文件行提交失败后回收已上传的文件体并保持索引可重试', async () => {
+    const { store, storage, writeEntries } = setup();
+    const targets = [{ path: ['A'], data: text('one') }, { path: ['B'], data: text('other') }];
+    writeEntries.mockImplementationOnce(async task => {
+      await task(async row => ({ ...row, id: `staged-${row.name}` } as DesktopFile));
+      expect(await store.kindOf(['A'])).toBeNull();
+      throw new Error('metadata write failed');
+    });
+    await expect(store.createFiles(targets)).rejects.toThrow('metadata write failed');
+    expect(storage.blobs.size).toBe(0);
+    expect(store.revision).toBe(0);
+    expect(await names(store, [])).toEqual([]);
+    await store.createFiles(targets);
+    expect(await names(store, [])).toEqual(['A', 'B']);
   });
 });
 

@@ -58,6 +58,7 @@ export class DesktopShell {
   private readonly fileImport = inject(FileImport);
   private readonly windows = inject(WindowManager);
   private readonly document = inject(DOCUMENT);
+  protected readonly exitCommitting = this.windows.exitCommitting;
   protected readonly replaced = toSignal(this.data.locationGuard.replaced$, { initialValue: false });
   protected readonly problem = this.data.problem;
   protected readonly toast = inject(Toast);
@@ -66,6 +67,7 @@ export class DesktopShell {
   /** 锁屏、开机画面、睡眠、重启/关机确认或本地数据问题的阻断界面盖住了桌面。 */
   protected readonly behind = computed(
     () =>
+      this.exitCommitting() ||
       this.session.locked() ||
       this.session.boot() !== null ||
       this.session.sleep() !== 'awake' ||

@@ -1,7 +1,9 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
+import { readFile, readdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
 import { extname, join, normalize } from 'node:path';
+import { brotliCompressSync, constants } from 'node:zlib';
 
 export const contentTypes = {
   '.css': 'text/css; charset=utf-8',
@@ -40,6 +42,31 @@ function requestPathOf(request) {
   }
 }
 
+const compressible = new Set(['.html', '.css', '.js', '.mjs', '.json', '.wasm', '.svg', '.webmanifest']);
+
+async function brotliFiles(root) {
+  const files = await readdir(root, { recursive: true, withFileTypes: true });
+  const encoded = new Map();
+  for (const file of files) {
+    if (!file.isFile() || !compressible.has(extname(file.name))) continue;
+    const path = join(file.parentPath, file.name);
+    const bytes = await readFile(path);
+    const br = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } });
+    if (br.length < bytes.length) encoded.set(path, br);
+  }
+  return encoded;
+}
+
+function acceptsBrotli(value = '') {
+  return value.split(',').some(item => {
+    const [name, quality = 'q=1'] = item
+      .toLowerCase()
+      .split(';')
+      .map(part => part.trim());
+    return name === 'br' && Number(quality.slice(2)) > 0;
+  });
+}
+
 /**
  * 只监听 127.0.0.1 的静态服务器，托管一份构建产物（ADESK-US-008 的「新旧产物服务器」夹具）。
  *
@@ -49,10 +76,11 @@ function requestPathOf(request) {
  *
  * `headers` 默认是桌面的整套托管响应头 {@link desktopHeaders}；托管集成应用的夹具要显式传入自己的（不带防嵌入）。
  *
- * @param {{ root: string, port?: number, headers?: Record<string, string>, tls?: import('node:https').ServerOptions }} options
+ * @param {{ root: string, port?: number, brotli?: boolean, headers?: Record<string, string>, tls?: import('node:https').ServerOptions }} options
  */
-export async function startArtifactServer({ root, port = 0, headers = desktopHeaders, tls }) {
+export async function startArtifactServer({ root, port = 0, headers = desktopHeaders, tls, brotli = false }) {
   let current = normalize(root);
+  const encoded = brotli ? await brotliFiles(current) : new Map();
   const handle = (request, response) => {
     const requestPath = requestPathOf(request);
     if (requestPath === undefined) {
@@ -67,11 +95,19 @@ export async function startArtifactServer({ root, port = 0, headers = desktopHea
       response.end('Not found');
       return;
     }
-    response.writeHead(200, {
+    const compressed = encoded.get(filePath);
+    const responseHeaders = {
       'Content-Type': contentTypes[extname(filePath)] ?? 'application/octet-stream',
       'Cache-Control': 'no-store',
-      ...headers
-    });
+      ...headers,
+      ...(compressed ? { Vary: 'Accept-Encoding' } : {})
+    };
+    if (compressed && acceptsBrotli(request.headers['accept-encoding'])) {
+      response.writeHead(200, { ...responseHeaders, 'Content-Encoding': 'br', 'Content-Length': compressed.length });
+      response.end(compressed);
+      return;
+    }
+    response.writeHead(200, responseHeaders);
     createReadStream(filePath).pipe(response);
   };
   const server = tls ? createHttpsServer(tls, handle) : createServer(handle);

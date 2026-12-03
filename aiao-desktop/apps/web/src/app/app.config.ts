@@ -5,15 +5,19 @@ import { ApplicationConfig, inject, isDevMode, provideBrowserGlobalErrorListener
 
 import { provideServiceWorker } from '@angular/service-worker';
 
-import { getDesktopDatabase, type DesktopNativeBackend } from './data/desktop-database';
+import { getDesktopDatabase, type BrowserSqliteStartup, type DesktopNativeBackend } from './data/desktop-database';
 import { tolerantStorage } from './data/desktop-erase';
 import { getDesktopI18n } from './i18n/desktop-i18n';
 
-export function desktopAppConfig(native?: DesktopNativeBackend): ApplicationConfig {
+export function desktopAppConfig(
+  native?: DesktopNativeBackend,
+  browserSqlite?: BrowserSqliteStartup
+): ApplicationConfig {
   const database = () =>
     getDesktopDatabase(inject(PlatformLocation).getBaseHrefFromDOM(), {
       native,
-      selectionStorage: native ? { getItem: key => localStorage.getItem(key) } : tolerantStorage(() => localStorage)
+      browserSqlite,
+      selectionStorage: native?.selectionStorage ?? tolerantStorage(() => localStorage)
     });
   return {
     providers: [
