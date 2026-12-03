@@ -6,6 +6,7 @@ import {
   accountMenu,
   bilingual,
   checkUpdates,
+  closeBranchMenu,
   createRecord,
   enterWorkbench,
   entityTab,
@@ -17,6 +18,7 @@ import {
   login,
   logout,
   mergedElsewhere,
+  openBranchMenu,
   pasteInvitation,
   pullBranch,
   pushBranch,
@@ -85,7 +87,7 @@ test(
 );
 
 test(
-  '工作台实体页的空态（AC#2）：编辑者看到还没有记录、可以用「+ 新增」录入与「从本机数据导入…」（打开导入预览）；保存第一条后该实体的空态消失、另一个实体仍在；因筛选而没有结果时不出现；只读成员写明有编辑权的成员可以添加、没有动作',
+  '工作台实体页的空态（AC#2）：编辑者看到还没有记录、可以用「+ 新增」录入，没有「从本机数据导入…」（D-28 已移除）；保存第一条后该实体的空态消失、另一个实体仍在；因筛选而没有结果时不出现；只读成员写明有编辑权的成员可以添加、没有动作',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request);
@@ -96,11 +98,8 @@ test(
     await expect(empty).toContainText(t('这个实体还没有记录'));
     await expect(empty).toContainText(t('可以用列表的「+ 新增」录入第一条'));
     await expect(empty).toHaveAttribute('role', 'status');
-    await empty.getByTestId('space-empty-import').click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
+    await expect(empty.getByTestId('space-empty-import')).toHaveCount(0);
+    await expect(empty.getByRole('button')).toHaveCount(0);
     await createRecord(page, '资产分类', { 分类名: '办公' });
     await expect(emptyState(page)).toHaveCount(0);
     await entityTab(page, '项目');
@@ -182,7 +181,9 @@ test(
     await pushBranch(page);
     await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, '他人一', insertCategory('他人一'));
     await pullBranch(page);
-    await expect(page.getByTestId('branch-behind')).toBeVisible();
+    // 落后说明在分支菜单里（D-28）
+    await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toBeVisible();
+    await closeBranchMenu(page);
     await expect(resultHint(page, 'first-pull')).toHaveCount(0);
     // 只读成员停在主干位置：主干新版本进了列表
     await logout(page);
@@ -223,7 +224,8 @@ test(
     await login(page, fixture.accounts.editor);
     await enterWorkbench(page);
     await createRecord(page, '项目', { 项目名: '甲的项目' });
-    await expect(page.getByTestId('branch-context')).toBeVisible();
+    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toBeVisible();
+    await closeBranchMenu(page);
     await expect(saveHint(page)).toHaveCount(0);
   }
 );

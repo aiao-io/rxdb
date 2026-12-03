@@ -11,8 +11,9 @@
  * 带轮次号的结果提示，保留到下一轮开始或被关闭。外壳判为移动端时按钮只显示图标与徽标，可访问名称带单位读出待推送与待拉取。
  * 当前分支分叉或有结果不确定的请求时（原因码 `diverged`、`pending-request`，ADMIN-US-232），按钮旁给出前往「我的修改」页需要处理的
  * 入口 `sync-attention-link`。
+ * 恢复联网之后的联网提示 `sync-reconnect`（ADMIN-US-252）与结果提示在同一区域、排在它之后：不是一轮，不带轮次。
  */
-import { button, element } from './elements.js';
+import { button, element, withUserContent } from './elements.js';
 import { relativeTime, timeElement, versionTitle } from './format.js';
 import { hintNode } from './hints.js';
 import type { IconName } from './icons.js';
@@ -30,8 +31,9 @@ export interface MobileSignal {
   subscribe(listener: () => void): () => void;
 }
 
-/** 同步组读的内核成员。 */
-export type SyncGroupSource = Pick<SyncWorkbench, 'state' | 'subscribe'>;
+/** 同步组读的内核成员；联网提示（ADMIN-US-252）只有内核本身给，替身可以不给。 */
+export type SyncGroupSource = Pick<SyncWorkbench, 'state' | 'subscribe'> &
+  Partial<Pick<SyncWorkbench, 'reconnect' | 'dismissReconnect'>>;
 
 /** 挂载同步组的选项，约定同 `mountAccount`。 */
 export interface SyncGroupOptions {
@@ -111,11 +113,22 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     group.dataset['syncRound'] = String(state.round);
     group.append(actionButton(state), menuToggle(), ...reasons(state), ...attentionLink(state));
     if (menuOpen) group.append(menu(state));
-    const result = landingNotice(state) ?? resultNotice(state);
+    const notices = [landingNotice(state) ?? resultNotice(state), reconnectNotice(state)].filter(
+      (node): node is HTMLElement => !!node
+    );
     // 结果提示贴在同步组下方：放进一个参与布局的相对定位容器（宿主多是 `display: contents`，定位会落到整页，
     // 提示就跑到外壳之外、把页面撑高，底部状态栏随之离开窗口底边）
     const box = element('div', '', 'relative flex items-center');
-    box.append(group, ...(result ? [result] : []));
+    box.append(group);
+    if (notices.length) {
+      const stack = element(
+        'div',
+        '',
+        'absolute right-0 top-full z-40 mt-1 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-1'
+      );
+      stack.append(...notices);
+      box.append(stack);
+    }
     host.replaceChildren(box);
     if (keepFocus) host.querySelector<HTMLElement>(`[data-testid="${keepFocus}"]`)?.focus();
   };
@@ -242,7 +255,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const resultNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const result = state.lastResult;
     if (!result || state.running || result.round <= dismissedRound) return undefined;
-    const node = floatingNotice(result.kind === 'success', [element('p', result.message, '', true)], () => {
+    const node = floatingNotice(result.kind, [element('p', result.message, '', true)], () => {
       dismissedRound = result.round;
       render();
     });
@@ -268,13 +281,70 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     const landing = state.landing;
     if (!landing || landing === dismissedLanding) return undefined;
     const body = [element('p', landing.message, '', true), ...pullDetail(landing.pull, options.navigate)];
-    const node = floatingNotice(true, body, () => {
+    const node = floatingNotice('success', body, () => {
       dismissedLanding = landing;
       dismissedRound = state.round;
       render();
     });
     node.dataset['testid'] = 'merge-landing-result';
     node.dataset['mainHead'] = landing.mainHead;
+    return node;
+  };
+
+  /**
+   * 联网提示（ADMIN-US-252）：写明当前分支待推送的项数，有待拉取的版本时再写一句；动作「拉取」（有待拉取的版本时）排在「推送」之前，
+   * 推送打开确认条、不替用户执行。动作按各自的停用原因保留、可聚焦并读出原因。一轮进行中不显示；关闭按工作台记下。
+   */
+  const reconnectNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
+    const notice = workbench.reconnect;
+    if (!notice || state.running) return undefined;
+    const lines = [
+      element('p', '已恢复联网，修改没有自动推送', 'font-medium'),
+      withUserContent('当前分支「{v0}」有 {v1} 项修改待推送', { v0: notice.branch, v1: notice.pushable }, 'v0', 'block')
+    ];
+    if (notice.pullable)
+      lines.push(
+        element(
+          'p',
+          tx(notice.local ? '主干有 {v0} 个新版本待拉取' : '有 {v0} 个新版本待拉取', { v0: notice.pullable }),
+          '',
+          true
+        )
+      );
+    const actions = element('div', '', 'flex flex-wrap gap-1');
+    if (notice.pullable) actions.append(noticeAction('拉取', 'sync-reconnect-pull', state.pullDisabledReason, 'pull'));
+    actions.append(noticeAction('推送', 'sync-reconnect-push', state.pushDisabledReason, 'push'));
+    const node = floatingNotice('info', [...lines, actions], () => workbench.dismissReconnect?.());
+    node.dataset['testid'] = 'sync-reconnect';
+    node.dataset['pushable'] = String(notice.pushable);
+    node.dataset['pullable'] = String(notice.pullable);
+    (node.lastElementChild as HTMLElement).dataset['testid'] = 'sync-reconnect-dismiss';
+    return node;
+  };
+
+  /** 联网提示上的一个动作：停用时保留、可聚焦并读出原因，点击时再按原因判一次。 */
+  const noticeAction = (
+    label: string,
+    testid: string,
+    reason: SyncDisabledReason | null,
+    command: 'pull' | 'push'
+  ): HTMLButtonElement => {
+    const node = button(
+      label,
+      () => {
+        const current = workbench.state;
+        const blocked = command === 'push' ? current.pushDisabledReason : current.pullDisabledReason;
+        if (!blocked) void current[command]();
+      },
+      false,
+      { tone: command === 'push' ? 'primary' : 'default', size: 'xs' }
+    );
+    node.dataset['testid'] = testid;
+    if (!reason) return node;
+    node.setAttribute('aria-disabled', 'true');
+    node.setAttribute('aria-description', reasonText(reason));
+    node.title = reasonText(reason);
+    node.classList.add('btn-disabled', 'pointer-events-auto');
     return node;
   };
 
@@ -307,17 +377,24 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   };
 }
 
+/** 浮动提示的语气到样式：成功、失败与说明（联网提示）。 */
+const noticeTones = { success: 'alert-success', failure: 'alert-error', info: 'alert-info' } as const;
+
 /**
  * 浮在同步组下方的结果提示（不占顶栏一行的宽度：结果文字可能很长，放进顶栏的弹性行会把其他部件挤出视口）：正文在第一个子元素里，
  * 末尾是关闭按钮。
  */
-function floatingNotice(success: boolean, body: readonly HTMLElement[], close: () => void): HTMLElement {
+function floatingNotice(
+  tone: 'success' | 'failure' | 'info',
+  body: readonly HTMLElement[],
+  close: () => void
+): HTMLElement {
   const node = element(
     'div',
     '',
-    `alert alert-soft absolute right-0 top-full z-40 mt-1 flex w-80 max-w-[calc(100vw-2rem)] items-start gap-2 text-sm shadow-lg ${success ? 'alert-success' : 'alert-error'}`
+    `alert alert-soft text-base-content flex w-full items-start gap-2 text-sm shadow-lg ${noticeTones[tone]}`
   );
-  node.setAttribute('role', success ? 'status' : 'alert');
+  node.setAttribute('role', tone === 'failure' ? 'alert' : 'status');
   const content = element('div', '', 'min-w-0 flex-1 space-y-1');
   content.append(...body);
   node.append(content, button('关闭', close, false, { tone: 'ghost', size: 'xs', icon: 'x', iconOnly: true }));

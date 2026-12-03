@@ -105,7 +105,6 @@ const invite: Probe = async () => ({
 /** 功能权限表里每个功能的每条命令的探针，键是「功能键 › 命令」（同一条命令在不同的行里对象级条件可能不同）。 */
 const bypassProbes: Readonly<Record<string, Probe>> = {
   'write › upload': upload,
-  'import-local › upload': upload,
   'create-branch › task': branch,
   'push › task': branch,
   'push › upload': upload,

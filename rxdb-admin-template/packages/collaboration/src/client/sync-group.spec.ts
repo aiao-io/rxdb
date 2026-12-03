@@ -4,7 +4,7 @@ import { versionLabel } from './format.js';
 import { mountSyncGroup, type SyncGroupSource } from './sync-group.js';
 import { assertSyncGroupContract, installSyncGroupFixture } from './sync-group.testing.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
-import type { SyncWorkbenchState } from './sync-workbench.js';
+import type { SyncReconnect, SyncWorkbenchState } from './sync-workbench.js';
 import { defaultSyncWorkbench, resetSyncWorkbenches, syncActionOf } from './sync-workbench.js';
 
 let window: Window;
@@ -495,5 +495,107 @@ describe('内置同步组通过 testid 契约用例（ADMIN-US-227 AC#6）', () 
         for (const listener of [...mobileListeners]) listener();
       }
     });
+  });
+});
+
+describe('联网提示（ADMIN-US-252）', () => {
+  /** 同步组带上联网提示：`notice` 为内核的 `reconnect`，关闭时清掉并通知。 */
+  function mountWithNotice(initial: Partial<SyncReasonState>, notice: SyncReconnect | null) {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const workbench = source(initial);
+    let current = notice;
+    const dismissReconnect = vi.fn(() => {
+      current = null;
+      workbench.fake.emit();
+    });
+    mountSyncGroup(host, {
+      workbench: {
+        get state() {
+          return workbench.fake.state;
+        },
+        subscribe: listener => workbench.fake.subscribe(listener),
+        get reconnect() {
+          return current;
+        },
+        dismissReconnect
+      }
+    });
+    const q = (testid: string) => host.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+    return { q, workbench, dismissReconnect };
+  }
+
+  it('写明当前分支待推送的项数；主干有新版本时再写一句，「拉取」排在「推送」之前；点推送打开确认条（交给内核的推送），不计轮次（AC#3、AC#4）', () => {
+    const { q, workbench } = mountWithNotice(
+      { pushable: 2 },
+      { branch: '盘点', local: true, pushable: 2, pullable: 2 }
+    );
+    const notice = q('sync-reconnect')!;
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.dataset['pushable']).toBe('2');
+    expect(notice.dataset['pullable']).toBe('2');
+    expect(notice.textContent).toContain('已恢复联网，修改没有自动推送');
+    expect(notice.textContent).toContain('当前分支「盘点」有 2 项修改待推送');
+    expect(notice.textContent).toContain('主干有 2 个新版本待拉取');
+    expect(notice.querySelector('[data-user-content]')?.textContent).toBe('盘点');
+    const actions = [...notice.querySelectorAll<HTMLElement>('[data-testid^="sync-reconnect-"]')].map(
+      node => node.dataset['testid']
+    );
+    expect(actions).toEqual(['sync-reconnect-pull', 'sync-reconnect-push', 'sync-reconnect-dismiss']);
+    q('sync-reconnect-push')!.click();
+    expect(workbench.push).toHaveBeenCalledOnce();
+    q('sync-reconnect-pull')!.click();
+    expect(workbench.pull).toHaveBeenCalledOnce();
+    // 不是一轮：不占用 sync-result
+    expect(q('sync-result')).toBeNull();
+  });
+
+  it('没有待拉取的版本时只有推送；与上一轮的结果提示同时出现时排在它之后；一轮进行中不显示', () => {
+    const { q, workbench } = mountWithNotice(
+      { pushable: 1 },
+      { branch: '盘点', local: true, pushable: 1, pullable: 0 }
+    );
+    expect(q('sync-reconnect-pull')).toBeNull();
+    expect(q('sync-reconnect')!.textContent).not.toContain('待拉取');
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: { round: 1, command: 'pull', kind: 'success', message: '已拉取 2 个主干版本', branchHead: null }
+      }
+    );
+    const order = [...q('workbench-sync-group')!.parentElement!.querySelectorAll<HTMLElement>('[role="status"]')].map(
+      node => node.dataset['testid']
+    );
+    expect(order).toEqual(['sync-result', 'sync-reconnect']);
+    workbench.fake.set({ running: 'push' });
+    expect(q('sync-reconnect')).toBeNull();
+  });
+
+  it('动作按停用原因保留、可聚焦并读出原因，点击不执行（离线时，AC#9）', () => {
+    const { q, workbench } = mountWithNotice(
+      { pushable: 2, online: false },
+      { branch: '盘点', local: false, pushable: 2, pullable: 1 }
+    );
+    expect(q('sync-reconnect')!.textContent).toContain('有 1 个新版本待拉取');
+    for (const testid of ['sync-reconnect-pull', 'sync-reconnect-push']) {
+      const action = q(testid)!;
+      expect(action.getAttribute('aria-disabled')).toBe('true');
+      expect(action.hasAttribute('disabled')).toBe(false);
+      expect(action.getAttribute('aria-description')).toContain('当前离线');
+      action.click();
+    }
+    expect(workbench.push).not.toHaveBeenCalled();
+    expect(workbench.pull).not.toHaveBeenCalled();
+  });
+
+  it('关闭：交给内核记下，提示收起', () => {
+    const { q, dismissReconnect } = mountWithNotice(
+      { pushable: 2 },
+      { branch: '盘点', local: true, pushable: 2, pullable: 0 }
+    );
+    q('sync-reconnect-dismiss')!.click();
+    expect(dismissReconnect).toHaveBeenCalledOnce();
+    expect(q('sync-reconnect')).toBeNull();
   });
 });

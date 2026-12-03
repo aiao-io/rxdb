@@ -66,7 +66,7 @@ describe('不可进入的说明页（ADMIN-US-237，D-25 改写）', () => {
       reason: 'no-access',
       actions: { signIn: vi.fn(), retry: vi.fn(), reload: vi.fn() },
       events: new EventTarget(),
-      left: { unpushed: 2, inputLost: true }
+      left: { unpushed: 2, inputLost: true, reason: 'removed' }
     });
     const notice = host.querySelector<HTMLElement>('[data-testid="space-left-notice"]')!;
     expect(notice.dataset).toMatchObject({ reason: 'removed', unpushed: '2' });
@@ -81,7 +81,7 @@ describe('不可进入的说明页（ADMIN-US-237，D-25 改写）', () => {
       reason: 'no-access',
       actions: { signIn: vi.fn(), retry: vi.fn(), reload: vi.fn() },
       events: new EventTarget(),
-      left: { unpushed: 0, inputLost: false }
+      left: { unpushed: 0, inputLost: false, reason: 'removed' }
     });
     const quiet = again.querySelector<HTMLElement>('[data-testid="space-left-notice"]')!;
     expect(quiet.dataset['unpushed']).toBe('0');
@@ -89,6 +89,21 @@ describe('不可进入的说明页（ADMIN-US-237，D-25 改写）', () => {
     expect(quiet.textContent).not.toContain('保留并锁定');
     // 账号菜单没有登记「此设备上的数据」时没有那条出路
     expect(notice.querySelector('[data-testid="space-left-device-data"]')).toBeNull();
+  });
+  it('主动退出之后（ADMIN-US-272 AC#2）：同一张说明 data-reason="left"，写明你已退出工作台、账号仍登录与此设备保留的未推送项数，不写被移出', () => {
+    const host = document.createElement('div');
+    mountSpaceUnavailable(host, {
+      reason: 'no-access',
+      actions: { signIn: vi.fn(), retry: vi.fn(), reload: vi.fn() },
+      events: new EventTarget(),
+      left: { unpushed: 2, inputLost: false, reason: 'left' }
+    });
+    const notice = host.querySelector<HTMLElement>('[data-testid="space-left-notice"]')!;
+    expect(notice.dataset).toMatchObject({ reason: 'left', unpushed: '2' });
+    expect(notice.textContent).toContain('你已退出工作台，账号仍保持登录。');
+    expect(notice.textContent).toContain('此设备保留并锁定了 2 项未推送的修改');
+    expect(notice.textContent).not.toContain('被移出');
+    expect(notice.textContent).not.toContain('未保存的输入');
   });
   it('无权访问页给出第二条出路：到「此设备上的数据」移除这份副本，点入口打开账号菜单登记的对话框（ADMIN-US-233 AC#4）', () => {
     const open = vi.fn();
@@ -98,7 +113,7 @@ describe('不可进入的说明页（ADMIN-US-237，D-25 改写）', () => {
       reason: 'no-access',
       actions: { signIn: vi.fn(), retry: vi.fn(), reload: vi.fn() },
       events: new EventTarget(),
-      left: { unpushed: 2, inputLost: false }
+      left: { unpushed: 2, inputLost: false, reason: 'removed' }
     });
     const entry = host.querySelector<HTMLElement>('[data-testid="space-left-device-data"]')!;
     expect(entry.closest('[data-testid="space-left-notice"]')?.textContent).toContain(

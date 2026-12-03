@@ -8,6 +8,7 @@ import {
   type Command,
   type CommitContent,
   type CommitPage,
+  type CommitSummary,
   type Identity,
   type PullRequest,
   type PullRequestDetail,
@@ -19,7 +20,6 @@ import { legacyMerge } from '../server/legacy-merge.testing.js';
 import { MemoryWorkspace } from '../server/memory.testing.js';
 import { carryRefusal } from './carry.js';
 import { CollaborationController } from './controller.js';
-import { importLimit } from './import-anonymous.js';
 import { tokenDigest } from './invitation-link.js';
 import { SpaceLock } from './space-lock.js';
 import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
@@ -27,7 +27,7 @@ import { pendingPrefix, TaskLedger, type Context } from './task-ledger.js';
 import type { TeamScope } from './team-database.js';
 import { memoryDownload } from './team-server.testing.js';
 import { sharedBranchId, type SpaceCoordinator } from './team-tasks.js';
-import { memoryStorage, MemoryTeamDatabase } from './team.testing.js';
+import { legacyTaskBranch, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 import { teamPageOf, teamSummary } from './view.testing.js';
 vi.mock('@supabase/supabase-js', () => ({ createClient: vi.fn() }));
 const controllers: CollaborationController[] = [];
@@ -1124,38 +1124,114 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     await vi.waitFor(() => expect(controller.task?.saved).toBe(2));
     expect(view).toHaveBeenCalledTimes(1);
   });
-  it('从历史版本创建恢复草稿：新任务从当前共享头起步，恢复成所选提交的数据，差异是未提交改动（AC#5）', async () => {
+  it('恢复到主干上的某个版本（ADMIN-US-258 AC#4、AC#5）：纯本机、不发任何云端命令；新分支仅在此设备、系统起名「恢复到 〈标题〉」，修改是目标与本机主干头之间的差异；提示写明新分支名、修改条数与下一步；没有可恢复的改动时零变化并按成因提示', async () => {
     const { controller, space } = await setup();
     const send = live(controller, space);
     const merged = await mergedShared(space);
     await controller.refresh();
-    await controller.restoreVersion(root, '恢复 起点');
+    await controller.pullMain();
+    send.mockClear();
+    const before = controller.task!.context.taskId;
+    await controller.restoreVersion(root, '合并：起点', 2);
     expect(controller.task).toMatchObject({
-      name: '恢复 起点',
+      name: '恢复到 合并：起点',
+      nameSource: 'system',
+      registered: false,
       base: merged,
-      localHead: merged,
       saved: 1,
       restoring: true
     });
-    expect(controller.message).toBe('已把历史版本恢复为修改，推送后送审');
+    expect(controller.task!.context.taskId).not.toBe(before);
+    expect(controller.message).toBe('已恢复到新分支「恢复到 合并：起点」：1 项修改，下一步是推送');
+    expect(controller.messageTone).toBe('success');
     expect(space.state.head).toBe(merged);
-    expect(send.mock.calls.map(([, command]) => command.type)).toEqual(['task']);
-    await controller.restoreVersion(merged, '恢复 当前');
-    expect(controller.task).toMatchObject({ saved: 0, restoring: false });
-    expect(controller.message).toBe('所选版本与当前共享版本相同，没有需要恢复的改动');
+    expect(send).not.toHaveBeenCalled();
+    const current = controller.task!.context.taskId;
+    await expect(controller.restoreVersion(merged, '合并：merged')).rejects.toMatchObject({
+      code: 'restore',
+      message: '这就是此设备主干的最新版本，没有需要恢复的改动',
+      details: { reason: 'nothing' }
+    });
+    expect(controller.task!.context.taskId).toBe(current);
+    expect(send).not.toHaveBeenCalled();
   });
-  it('恢复只在合并带进来的侧枝上的提交被拒（升级前的双父合并版本才有侧枝），提示走词条，不改任何东西', async () => {
+  it('恢复只在合并带进来的侧枝上的提交被拒（升级前的双父合并版本才有侧枝）：写明只能恢复到主干上的版本，不改任何东西', async () => {
     const { controller, space } = await setup();
     live(controller, space);
     await mergedShared(space, 'legacy');
     await controller.refresh();
+    await controller.pullMain();
+    const current = controller.task!.context.taskId;
     const side = space.store.record(space.state.head)!.parentIds[1];
-    await expect(controller.restoreVersion(side, '恢复 侧枝')).rejects.toMatchObject({
+    await expect(controller.restoreVersion(side, '侧枝')).rejects.toMatchObject({
       code: 'restore',
-      message: '所选版本只在合并带进来的侧枝上，无法直接恢复',
+      message: '只能恢复到主干上的版本：分支上的版本不能恢复',
       details: { reason: 'side_branch_target' }
     });
     expect(controller.task).toMatchObject({ saved: 0, restoring: false });
+    expect(controller.task!.context.taskId).toBe(current);
+  });
+  it('历史页的读取（ADMIN-US-258 AC#2、AC#3）：位置选择器的分支清单在后台读、读完通知，团队页之外的同事分支按读到的头与起点列版本；分支上的两个版本从分支起点对比，主干的不带起点；离线时不读清单、对比被拒', async () => {
+    const { controller } = await setup();
+    const colleague = { id: 'p', name: 'P', ownerId: 'bob', base: root, head: 'p2', originTaskId: null };
+    const branches = vi.spyOn(controller.reader, 'branches').mockResolvedValue({ tasks: [colleague], earlier: false });
+    const compare = vi.spyOn(controller.reader, 'compare').mockResolvedValue({ before: {}, after: {}, changed: 0 });
+    const history = vi.spyOn(controller.reader, 'history').mockResolvedValue({ commits: [], nextBefore: null });
+    const changed = vi.fn();
+    controller.addEventListener('change', changed);
+    expect(controller.historyBranches('p')).toBeUndefined();
+    await vi.waitFor(() => expect(controller.historyBranches('p')).toEqual({ tasks: [colleague], earlier: false }));
+    expect(branches).toHaveBeenCalledWith(controller.workspace, { limit: 200, ids: ['p'] });
+    expect(changed).toHaveBeenCalled();
+    controller.commitHistory({ taskId: 'p' });
+    await vi.waitFor(() =>
+      expect(history).toHaveBeenCalledWith(controller.workspace, { head: 'p2', until: root }, expect.anything())
+    );
+    await controller.compareVersions({ taskId: 'p' }, 'p1', 'p2');
+    expect(compare).toHaveBeenLastCalledWith(
+      controller.workspace,
+      expect.anything(),
+      { older: 'p1', newer: 'p2', base: root },
+      undefined
+    );
+    await controller.compareVersions({ branch: 'shared' }, 'a', 'b', 5);
+    expect(compare).toHaveBeenLastCalledWith(controller.workspace, expect.anything(), { older: 'a', newer: 'b' }, 5);
+    await expect(controller.compareVersions({ taskId: 'missing' }, 'a', 'b')).rejects.toMatchObject({ code: 'stale' });
+    controller.online = false;
+    expect(controller.historyBranches('q')).toBeUndefined();
+    await expect(controller.compareVersions({ branch: 'shared' }, 'a', 'b')).rejects.toMatchObject({ code: 'offline' });
+    expect(branches).toHaveBeenCalledTimes(1);
+    expect(compare).toHaveBeenCalledTimes(2);
+  });
+  it('历史行的两项（ADMIN-US-258 AC#1）：联网时按一批读记录数与来源，读完通知；离线时只交回已读到的、不发读取', async () => {
+    const { controller } = await setup();
+    const counts = vi.spyOn(controller.reader, 'changeCounts').mockResolvedValue(new Map([['v1', 2]]));
+    const origin = { candidateId: 'c1', prId: 'pr', title: '调价', taskId: 't', branch: '调价' };
+    const origins = vi.spyOn(controller.reader, 'versionOrigins').mockResolvedValue(new Map([['c1', origin]]));
+    const commits: CommitSummary[] = [
+      {
+        id: 'v1',
+        parentIds: [root],
+        kind: 'normal',
+        message: 'Merge 调价',
+        authorId: 'alice',
+        createdAt: '',
+        candidateId: 'c1'
+      },
+      { id: 'v2', parentIds: ['v1'], kind: 'normal', message: '说明', authorId: 'alice', createdAt: '' }
+    ];
+    expect(controller.versionFacts(commits).get('v1')).toEqual({ records: undefined, origin: undefined });
+    await vi.waitFor(() => expect(controller.versionFacts(commits).get('v1')).toEqual({ records: 2, origin }));
+    expect(controller.versionFacts(commits).get('v2')).toEqual({ records: 0, origin: null });
+    expect(counts).toHaveBeenCalledTimes(1);
+    expect(counts).toHaveBeenCalledWith(controller.workspace, ['v1', 'v2']);
+    expect(origins).toHaveBeenCalledWith(controller.workspace, ['c1']);
+    controller.online = false;
+    const later: CommitSummary[] = [
+      { id: 'v3', parentIds: ['v2'], kind: 'normal', message: '后来', authorId: 'alice', createdAt: '' }
+    ];
+    expect(controller.versionFacts(later).get('v3')).toEqual({ records: undefined, origin: null });
+    expect(counts).toHaveBeenCalledTimes(1);
   });
   it('从主干上的合并版本找回变更请求：经合并预览读出变更请求，读进团队页后交回它的标识（ADMIN-US-275 AC#2）', async () => {
     const { controller, space } = await setup();
@@ -1170,42 +1246,6 @@ describe('团队任务落在团队库的 working-tree 上（ADMIN-US-221）', ()
     expect(controller.snapshot?.prs.find(pr => pr.id === 'merged-pr')).toMatchObject({ status: 'merged' });
     candidatePr.mockRejectedValueOnce(new CollaborationError('not_found', '合并预览不存在'));
     await expect(controller.changeRequestOf('missing')).rejects.toMatchObject({ code: 'not_found' });
-  });
-  it('从本机数据导入（ADMIN-US-239）：预览比对当前分支；确认后按引用顺序、按批写进当前分支的工作树，不新建分支、不提交、不上传', async () => {
-    const { controller, space, databases } = await setup();
-    const send = live(controller, space);
-    const before = controller.task!.context.taskId;
-    const local = {
-      records: {
-        asset: { entity: 'Asset', fields: { name: '本机电脑', categoryId: 'category' } },
-        category: { entity: 'AssetCategory', fields: { name: '本机分类' } }
-      } satisfies Records,
-      skipped: [{ entity: 'Note', count: 2 }]
-    };
-    const preview = await controller.localImportPreview(async () => local);
-    expect(preview.plan).toMatchObject({ fresh: ['asset', 'category'], duplicates: [], identical: 0 });
-    expect(preview.plan.skipped).toEqual([{ entity: 'Note', count: 2 }]);
-    const progress: [number, number][] = [];
-    await controller.importLocal(preview, {}, (batch, imported) => progress.push([batch, imported]));
-    expect(progress).toEqual([[1, 2]]);
-    expect(databases.of().changes.map(write => write.changes.map(change => change.id))).toEqual([
-      ['asset', 'category']
-    ]);
-    expect(databases.of().changes[0]!.order).toEqual(['AssetCategory', 'Asset', 'AssetEvent']);
-    expect(controller.task?.context.taskId).toBe(before);
-    expect(send).not.toHaveBeenCalled();
-    expect(controller.message).toBe('已导入到当前分支，尚未推送');
-  });
-  it('同标识记录没有逐条选完覆盖或跳过时拒绝导入，一条都不写（ADMIN-US-239 AC#5）', async () => {
-    const { controller, databases } = await setup();
-    const preview = {
-      schema: assetSchema,
-      local: { records: { office: { entity: 'AssetCategory', fields: { name: '本机' } } }, skipped: [] },
-      current: { office: { entity: 'AssetCategory', fields: { name: '分支上的' } } },
-      plan: { fresh: [], duplicates: ['office'], identical: 0, skipped: [], checks: [] }
-    };
-    await expect(controller.importLocal(preview, {})).rejects.toMatchObject({ code: 'invalid' });
-    expect(databases.of().changes).toEqual([]);
   });
   it('切换到另一个团队：先关闭任务（编辑界面卸载），再关上一个团队库，停在新空间的「主干」位置', async () => {
     const { controller, database } = await setup();
@@ -1417,6 +1457,40 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
       { limit: 100 }
     );
   });
+  it('升级前停着的旧任务分支在本人最近一窗之外：按标识带进团队页再定位置，记为已登记、名称取云端，不当作「找回的修改」；之后的重读一直带着它（ADMIN-US-251）', async () => {
+    const { controller, space, database, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    space.state.tasks['old'] = {
+      id: 'old',
+      name: '很早的分支',
+      ownerId: 'alice',
+      base: root,
+      head: root,
+      originTaskId: null
+    };
+    // 团队页只带本人最近的一窗：「很早的分支」在窗口之外，只有按标识要它时才带上
+    const team = vi.mocked(controller.reader.team).mockImplementation(async (_workspace, _userId, window) => {
+      const page = teamPageOf(teamSummary(space.state, alice));
+      return { ...page, tasks: page.tasks.filter(task => task.id !== 'old' || window.taskIds.includes('old')) };
+    });
+    const branchId = await legacyTaskBranch(database, space.state.tasks['old'], memoryDownload(space));
+    database.edit('旧版本里没推送的修改');
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    expect(controller.task).toMatchObject({
+      context: { taskId: 'old' },
+      name: '很早的分支',
+      registered: true,
+      branchId,
+      saved: 1
+    });
+    expect(controller.branchMenu().filter(item => item.id === 'old')).toEqual([
+      { id: 'old', name: '很早的分支', state: 'pushed', unpushed: 0, fetched: true }
+    ]);
+    await controller.switchBranch(null, 0);
+    team.mockClear();
+    await controller.refresh();
+    expect(team.mock.calls.at(-1)?.[2].taskIds).toContain('old');
+  });
   it('没有编辑权限（被降权）时不停在原来的分支上，停在「主干」位置，进入空间照常完成', async () => {
     const { controller, database, ledger } = await setup();
     ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
@@ -1518,7 +1592,7 @@ describe('编辑界面里有未保存的输入时，会卸载编辑界面或改�
     expect(database.log).not.toContain('discard');
     expect(controller.task).toMatchObject({ context: aliceTask, saved: 1, unpushed: 0 });
   });
-  it('切换团队、打开或新建任务、导入、恢复、重放上次请求与退出被拒：任务保持打开，编辑界面不卸载', async () => {
+  it('切换团队、打开或新建任务、恢复、重放上次请求与退出被拒：任务保持打开，编辑界面不卸载', async () => {
     const { controller, space, databases, ledger } = await setup();
     const send = live(controller, space);
     controller.unsavedInput = true;
@@ -1527,9 +1601,6 @@ describe('编辑界面里有未保存的输入时，会卸载编辑界面或改�
     await expect(controller.acceptInvitation('other', 'assets', 'invite', 'token')).rejects.toMatchObject(unsaved);
     await expect(controller.createTask('新任务')).rejects.toMatchObject(unsaved);
     await expect(controller.openTask('task')).rejects.toMatchObject(unsaved);
-    await expect(controller.localImportPreview(async () => ({ records: {}, skipped: [] }))).rejects.toMatchObject(
-      unsaved
-    );
     await expect(controller.restoreVersion(root, '恢复')).rejects.toMatchObject(unsaved);
     await expect(controller.retryRequest('operation')).rejects.toMatchObject(unsaved);
     await expect(controller.resendRequest('operation')).rejects.toMatchObject(unsaved);
@@ -3034,23 +3105,6 @@ describe('评审回归：同步、回执、离线读取、通知修订号、撤�
     await controller.refresh();
     expect(online()).toEqual(['alice', 'bob']);
   });
-  it('超过单个版本上限的导入不再拒绝（ADMIN-US-239 AC#6）：按批写进当前分支，每批至多 500 条', async () => {
-    const { controller, space, databases } = await setup();
-    const send = live(controller, space);
-    const many: Records = Object.fromEntries(
-      Array.from({ length: importLimit + 1 }, (_, index) => [
-        `r${index}`,
-        { entity: 'AssetCategory', fields: { name: `分类 ${index}` } }
-      ])
-    );
-    const preview = await controller.localImportPreview(async () => ({ records: many, skipped: [] }));
-    let batches = 0;
-    await controller.importLocal(preview, {}, batch => (batches = batch));
-    expect(batches).toBe(Math.ceil((importLimit + 1) / 500));
-    expect(databases.of().changes).toHaveLength(batches);
-    expect(send).not.toHaveBeenCalled();
-    expect(controller.task?.context.taskId).toBe('task');
-  });
 });
 
 describe('按标识读进 PR 窗口之外的 PR（通知指向较早的 PR）', () => {
@@ -3393,5 +3447,225 @@ describe('带明文令牌的命令不落盘（ADMIN-US-245）', () => {
     expect(controller.directoryLoaded).toBe(true);
     listing.mockRejectedValueOnce(new CollaborationError('unavailable', '读取工作台数据失败，请稍后重试'));
     await expect(controller.enterIfMember('new-team', 'assets')).rejects.toMatchObject({ code: 'unavailable' });
+  });
+});
+
+describe('退出工作台（ADMIN-US-272）', () => {
+  const team = { teamId: 'team', appId: 'assets', name: 'Team' };
+  it('发出退出命令，不预读回执、不写待确认记录；成功后按被撤权的同一套处理锁定，账号保持登录', async () => {
+    const { controller } = await setup();
+    const send = vi.spyOn(controller.api, 'command').mockResolvedValue({ userId: 'alice' });
+    const lockTeam = vi.spyOn(controller, 'lockTeam');
+    vi.spyOn(controller.reader, 'workspaces').mockResolvedValue([]);
+    await controller.leaveWorkbench('op-leave');
+    expect(send).toHaveBeenCalledWith(team, { type: 'leave', operationId: 'op-leave' });
+    expect(controller.reader.receipt).not.toHaveBeenCalled();
+    expect(lockTeam).toHaveBeenCalledWith(true);
+    expect(controller.workspace).toBeNull();
+    expect(controller.user?.id).toBe('alice');
+    expect(controller.pendingRequests()).toEqual([]);
+  });
+
+  it('结果不确定：重读成员投影，读不到这个工作台即已退出并锁定；仍是成员时以 uncertain 拒绝、不锁定，重试沿用原幂等键', async () => {
+    const { controller } = await setup();
+    const send = vi
+      .spyOn(controller.api, 'command')
+      .mockRejectedValueOnce(new CollaborationError('unavailable', '服务暂时不可用，请稍后重试'))
+      .mockRejectedValueOnce(new CollaborationError('forbidden', '当前用户没有操作权限'));
+    const listing = vi.spyOn(controller.reader, 'workspaces').mockResolvedValueOnce([team]);
+    const lockTeam = vi.spyOn(controller, 'lockTeam');
+    await expect(controller.leaveWorkbench('op-leave')).rejects.toMatchObject({
+      code: 'uncertain',
+      message: '退出的结果未确认：你仍是工作台的成员，可以重试'
+    });
+    expect(lockTeam).not.toHaveBeenCalled();
+    expect(controller.workspace).toEqual(team);
+    expect(controller.pendingRequests()).toEqual([]);
+    // 重试：上一次其实已生效，同一幂等键重发得到 forbidden；成员投影里已没有这个工作台，按已退出处理
+    listing.mockResolvedValue([]);
+    await controller.leaveWorkbench('op-leave');
+    expect(send.mock.calls.map(call => call[1])).toEqual([
+      { type: 'leave', operationId: 'op-leave' },
+      { type: 'leave', operationId: 'op-leave' }
+    ]);
+    expect(lockTeam).toHaveBeenCalledWith(true);
+    expect(controller.workspace).toBeNull();
+  });
+
+  it('明确的拒绝（只剩本人、没有接任者）原样抛出，不重读成员投影、不锁定；离线与有未保存的输入时不发出', async () => {
+    const { controller } = await setup();
+    const send = vi
+      .spyOn(controller.api, 'command')
+      .mockRejectedValue(
+        new CollaborationError('state', '工作台里只剩你一名成员，不能退出：先邀请一名成员并让他接任管理员')
+      );
+    const listing = vi.spyOn(controller.reader, 'workspaces');
+    await expect(controller.leaveWorkbench()).rejects.toMatchObject({ code: 'state' });
+    expect(listing).not.toHaveBeenCalled();
+    expect(controller.workspace).toEqual(team);
+    send.mockClear();
+    controller.online = false;
+    await expect(controller.leaveWorkbench()).rejects.toMatchObject({ code: 'offline' });
+    controller.online = true;
+    controller.unsavedInput = true;
+    await expect(controller.leaveWorkbench()).rejects.toMatchObject({ code: 'unsaved' });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('退出在途时收到自己的撤权事件不当作被移出；同一浏览器的另一个标签页刚退出（本机记录有退出标记）时照常锁定、不报被移出', async () => {
+    const { controller, revoke } = await joined();
+    vi.mocked(controller.reader.workspaces).mockResolvedValue([]);
+    let release: (value: Record<string, unknown>) => void = () => undefined;
+    vi.spyOn(controller.api, 'command').mockImplementation(
+      () => new Promise<Record<string, unknown>>(resolve => (release = resolve))
+    );
+    const lockTeam = vi.spyOn(controller, 'lockTeam');
+    const leaving = controller.leaveWorkbench('op-leave');
+    await vi.waitFor(() => expect(controller.api.command).toHaveBeenCalled());
+    revoke(['alice']);
+    expect(lockTeam).not.toHaveBeenCalled();
+    release({ userId: 'alice' });
+    await leaving;
+    expect(lockTeam).toHaveBeenCalledTimes(1);
+    expect(controller.message).not.toBe('你已不是工作台的成员，工作台里的修改已锁定');
+    // 另一个标签页：本机记录里有退出的标记
+    const other = await joined();
+    vi.mocked(other.controller.reader.workspaces).mockResolvedValue([]);
+    other.ledger.markLeft('alice');
+    const otherLock = vi.spyOn(other.controller, 'lockTeam');
+    other.revoke(['alice']);
+    await vi.waitFor(() => expect(otherLock).toHaveBeenCalledWith(true));
+    expect(other.controller.message).not.toBe('你已不是工作台的成员，工作台里的修改已锁定');
+  });
+});
+
+describe('离线开工（ADMIN-US-252）', () => {
+  it('恢复联网以云端确认为准（AC#9）：浏览器报告在线、会话层刷新连不上云端时保持离线，不读团队页、不查回执；连上之后读到团队页才是在线', async () => {
+    const { controller, auth } = await initialized();
+    vi.stubGlobal('navigator', { onLine: false });
+    await controller.reconnect();
+    expect(controller.online).toBe(false);
+    vi.stubGlobal('navigator', { onLine: true });
+    const team = vi.mocked(controller.reader.team);
+    const receipt = vi.mocked(controller.reader.receipt);
+    team.mockClear();
+    receipt.mockClear();
+    const unreachable = Object.assign(new Error('fetch failed'), { name: 'AuthRetryableFetchError' });
+    auth.refreshSession.mockResolvedValueOnce({ data: { session: null }, error: unreachable });
+    await controller.reconnect();
+    expect(controller.online).toBe(false);
+    expect(controller.user?.id).toBe('alice');
+    expect(team).not.toHaveBeenCalled();
+    expect(receipt).not.toHaveBeenCalled();
+    // 拦截撤掉：会话刷新成功、团队页读到之后才在线
+    team.mockImplementationOnce(async () => {
+      expect(controller.online).toBe(true);
+      return teamPageOf(controller.snapshot!);
+    });
+    await controller.reconnect();
+    expect(team).toHaveBeenCalled();
+    expect(controller.online).toBe(true);
+  });
+
+  it('离线时芯片下拉照上次在线记下的我名下云端分支列出（状态沿用，没取回的标出）；离线新建分支、在此设备已有的分支之间切换都不访问网络，没取回的要联网（AC#2）', async () => {
+    const { controller, space, database, exchange } = await setup();
+    space.state.tasks['cloud'] = {
+      id: 'cloud',
+      name: '云端的分支',
+      ownerId: 'alice',
+      base: root,
+      head: root,
+      originTaskId: null
+    };
+    const send = live(controller, space);
+    await controller.refresh();
+    database.edit('甲的修改');
+    // 断网（冷启动没有团队页）
+    vi.stubGlobal('navigator', { onLine: false });
+    controller.online = false;
+    controller.snapshot = null;
+    const team = vi.mocked(controller.reader.team);
+    team.mockClear();
+    exchange.mockClear();
+    expect(controller.branchMenu()).toEqual([
+      { id: 'cloud', name: '云端的分支', state: 'pushed', unpushed: 0, fetched: false },
+      { id: 'task', name: 'Task', state: 'pushed', unpushed: 0, fetched: true }
+    ]);
+    await controller.createBranch('盘点', 'stay', 1);
+    const created = controller.task!.context.taskId;
+    expect(controller.task).toMatchObject({ name: '盘点', registered: false, saved: 0 });
+    database.edit('盘点一');
+    database.edit('盘点二');
+    await controller.refreshTask();
+    await controller.switchBranch('task', 2);
+    expect(controller.task).toMatchObject({ context: { taskId: 'task' }, saved: 1 });
+    await controller.switchBranch(created, 1);
+    expect(controller.task).toMatchObject({ context: { taskId: created }, saved: 2 });
+    await controller.switchBranch(null, 2);
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed', saved: 0 });
+    await expect(controller.switchBranch('cloud', 0)).rejects.toMatchObject({ code: 'offline' });
+    // 与云端分支重名照样拦下（名称取上次在线记下的）
+    await expect(controller.createBranch('云端的分支', 'stay', 0)).rejects.toMatchObject({ code: 'conflict' });
+    expect(controller.branchMenu().map(item => [item.name, item.unpushed])).toEqual([
+      ['盘点', 2],
+      ['云端的分支', 0],
+      ['Task', 1]
+    ]);
+    expect(team).not.toHaveBeenCalled();
+    expect(exchange).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('离线时此设备上已锁定的分支（退出账号时锁定、还没联网重新验证）在下拉里标为已锁定；点它以 offline 拦下：当前分支不关、不锁工作台，别的分支照常可开（AC#2）', async () => {
+    const { controller, ledger } = await setup();
+    await controller.createBranch('盘点', 'stay', 0);
+    const created = controller.task!.context.taskId;
+    // 退出再登录之后只有落脚的分支解锁：Task 仍是退出时锁上的
+    ledger.write(aliceTask, entry => ({ ...entry!, locked: true }));
+    vi.stubGlobal('navigator', { onLine: false });
+    controller.online = false;
+    controller.snapshot = null;
+    expect(controller.branchMenu()).toEqual([
+      { id: created, name: '盘点', state: 'local', unpushed: 0, fetched: true },
+      { id: 'task', name: 'Task', state: 'pushed', unpushed: 0, fetched: true, locked: true }
+    ]);
+    const lockTeam = vi.spyOn(controller, 'lockTeam');
+    const error = await controller.switchBranch('task', 0).then(
+      () => undefined,
+      (reason: unknown) => reason
+    );
+    expect(error).toMatchObject({ code: 'offline', message: '需要联网重新验证身份后才能打开这条分支' });
+    await controller.failure(error);
+    expect(lockTeam).not.toHaveBeenCalled();
+    expect(controller.workspace).not.toBeNull();
+    expect(controller.task).toMatchObject({ context: { taskId: created }, name: '盘点' });
+    expect(ledger.read({ ...aliceTask, taskId: created })).toMatchObject({ locked: false });
+    await controller.switchBranch(null, 0);
+    await controller.switchBranch(created, 0);
+    expect(controller.task).toMatchObject({ context: { taskId: created } });
+  });
+
+  it('离线冷启动进入工作台之后恢复联网：读到团队页即加入工作台的实时频道，再次恢复联网不重复加入（AC#3、AC#4）', async () => {
+    const { controller, storage, databases, ledger } = await initialized();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    ledger.rememberWorkbench('alice', { teamId: 'team', appId: 'assets', name: 'Team' });
+    const snapshot = controller.snapshot!;
+    controller.dispose();
+    vi.stubGlobal('navigator', { onLine: false });
+    const cold = new CollaborationController('/test', databases.open, new TaskLedger(storage));
+    controllers.push(cold);
+    await cold.initialize();
+    await cold.enterSpaceOffline({ teamId: 'team', appId: 'assets' });
+    const client = vi.mocked(createClient).mock.results.at(-1)!.value as { channel: ReturnType<typeof vi.fn> };
+    client.channel.mockClear();
+    vi.stubGlobal('navigator', { onLine: true });
+    vi.spyOn(cold.reader, 'team').mockResolvedValue(teamPageOf(snapshot));
+    vi.spyOn(cold.reader, 'workspaces').mockResolvedValue([{ teamId: 'team', appId: 'assets', name: 'Team' }]);
+    await cold.reconnect();
+    expect(cold.online).toBe(true);
+    expect(client.channel).toHaveBeenCalledTimes(1);
+    expect(client.channel).toHaveBeenCalledWith('collab:team:assets', expect.anything());
+    await cold.reconnect();
+    expect(client.channel).toHaveBeenCalledTimes(1);
   });
 });

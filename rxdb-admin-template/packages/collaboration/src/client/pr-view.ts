@@ -19,6 +19,8 @@ import { protectionOf } from '../protection.js';
 import { mergeRecords } from '../records.js';
 import { schemaModel, systemFieldOf } from '../schema.js';
 import type { SpaceFeatureKey } from '../space-features.js';
+import { draftKey, type DraftScope } from './conflict-plan.js';
+import { openConflictDialog, type ConflictDialog, type ConflictPanelInput } from './conflict-view.js';
 import type { CollaborationController } from './controller.js';
 import { diffTable } from './diff-table.js';
 import { lazyDetails, type Disclosures } from './disclosure.js';
@@ -49,7 +51,6 @@ import { personName, shortId, timeElement } from './format.js';
 import { icon, type IconName } from './icons.js';
 import { fieldText } from './labels.js';
 import { readOnlyRecords, titleOf } from './records-view.js';
-import { readResolution } from './resolution-input.js';
 import { sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
 import { confirmSubmit } from './submit-dialog.js';
 import type { SyncBranch } from './sync-workbench.js';
@@ -134,6 +135,8 @@ function placeOf(pr: PullRequest, requests: readonly BlockingRequest[], prId: st
 const conflictOutlet = '分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式';
 /** 检查不通过的出路（AC#3）：分支所有者修改后再推送。 */
 const checkOutlet = '分支所有者到实体页修改、推送后重新生成合并预览';
+/** 检查项落在某处冲突的选择上时的出路（ADMIN-US-255 AC#7）：重新处理那一处冲突。 */
+const resolutionOutlet = '分支所有者或有合并权的成员重新处理这处冲突，按所选重新生成合并预览';
 
 /**
  * 「数据 PR」分区：左侧是 PR 列表（新的在上，标题 + 状态），右侧是选中 PR 的详情——标题卡（状态、作者、说明与状态操作）、
@@ -154,6 +157,8 @@ export class PullRequestView {
   private refreshing: string | null = null;
   /** 检查定位（ADMIN-US-255 AC#7）：点了哪条检查，改动里的差异表高亮那条记录的那个字段。 */
   private located: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
+  /** 打开着的冲突处理面板（ADMIN-US-255）：哪条变更请求的与对话框句柄；每次重绘把此刻的三方内容交给它。 */
+  private conflictDialog: { readonly prId: string; readonly dialog: ConflictDialog } | null = null;
   selectedRecord: string | null = null;
   filter = 'all';
   tab: DetailTab = 'changes';
@@ -281,6 +286,7 @@ export class PullRequestView {
       return view;
     }
     this.openRefresh(pr, detail);
+    this.syncConflicts(pr, detail);
     if (this.tab === 'discussion') panel.append(this.discussions(pr, detail));
     if (this.tab === 'commits') panel.append(this.commits(pr, detail));
     if (this.tab === 'changes') panel.append(...this.changes(pr, detail));
@@ -435,10 +441,13 @@ export class PullRequestView {
       merge
     });
   }
-  /** 「数据变更」页签：三方合并预览（可管理时）、尚无候选时的来源变化，或最终候选相对目标版本的差异。 */
+  /**
+   * 「数据变更」页签：三方合并预览与冲突（所有有查看权的成员都看得到，无权改值时只读，ADMIN-US-255）、尚无候选时的来源变化，或最终候选
+   * 相对目标版本的差异。
+   */
   private changes(pr: PullRequest, detail: PullRequestDetail): HTMLElement[] {
     const parts: HTMLElement[] = [];
-    if (this.managesPr(pr) && !['closed', 'merged'].includes(pr.status)) parts.push(this.previewControls(pr, detail));
+    if (!['closed', 'merged'].includes(pr.status)) parts.push(this.previewControls(pr, detail));
     if (!pr.candidateId) {
       const task = this.controller.snapshot!.tasks.find(value => value.id === pr.taskId)!;
       const group = element('div', '', 'space-y-2');
@@ -461,7 +470,7 @@ export class PullRequestView {
     const candidate = detail.candidates[pr.candidateId];
     const parts: HTMLElement[] = [];
     if (!candidate.checks.length && !candidate.conflicts.length) parts.push(alert('检查全部通过', 'success'));
-    else parts.push(this.issueList(pr, candidate));
+    else parts.push(this.issueList(pr, detail, candidate));
     parts.push(this.recordPicker(pr, detail));
     return parts;
   }
@@ -476,10 +485,13 @@ export class PullRequestView {
         ?.scrollIntoView?.({ block: 'center' })
     );
   }
-  /** 冲突与不通过的检查（AC#3），每项一行：在哪（记录显示名 · 字段标签）、检查的说明与出路。 */
-  private issueList(pr: PullRequest, candidate: CandidateSummary): HTMLElement {
+  /**
+   * 冲突与不通过的检查（AC#3），每项一行：在哪（记录显示名 · 字段标签）、检查的说明与出路。检查项落在当前合并预览某处冲突的选择上时
+   * （键 `记录/字段`，如那处手动填写的名称），出路是重新处理这处冲突，能改值的人另有「重新处理这处冲突」（ADMIN-US-255 AC#7）。
+   */
+  private issueList(pr: PullRequest, detail: PullRequestDetail, candidate: CandidateSummary): HTMLElement {
     const list = element('ul', '', 'space-y-2');
-    const issue = (kind: 'conflict' | 'check', where: string, outlet: string, locate?: HTMLElement) => {
+    const issue = (kind: 'conflict' | 'check', where: string, outlet: string, actions: HTMLElement[] = []) => {
       const item = element(
         'li',
         '',
@@ -492,7 +504,11 @@ export class PullRequestView {
         element('p', where, 'break-words font-medium', true),
         element('p', tx('出路：{v0}', { v0: tx(outlet) }), 'text-base-content/70', true)
       );
-      if (locate) text.append(locate);
+      if (actions.length) {
+        const bar = element('div', '', 'flex flex-wrap gap-2 pt-1');
+        bar.append(...actions);
+        text.append(bar);
+      }
       item.append(icon('circle-x', 'mt-0.5 size-4 shrink-0 text-error'), text);
       list.append(item);
     };
@@ -509,14 +525,32 @@ export class PullRequestView {
       });
       locate.dataset['recordId'] = check.recordId;
       if (check.field !== null) locate.dataset['field'] = check.field;
+      const key = `${check.recordId}/${check.field}`;
+      const chosen = candidate.resolutions.some(resolution => resolution.key === key);
+      const actions = chosen && this.managesPr(pr) ? [locate, this.reopenButton(pr, detail, key)] : [locate];
       issue(
         'check',
         tx('检查不通过：{v0}：{v1}', { v0: this.place(candidate, check.recordId, check.field), v1: tx(check.message) }),
-        checkOutlet,
-        locate
+        chosen ? resolutionOutlet : checkOutlet,
+        actions
       );
     }
     return list;
+  }
+  /** 「重新处理这处冲突」（ADMIN-US-255 AC#7）：切到改动并打开冲突处理面板，定位到那一处。 */
+  private reopenButton(pr: PullRequest, detail: PullRequestDetail, key: string): HTMLElement {
+    const node = button(
+      '重新处理这处冲突',
+      () => {
+        this.tab = 'changes';
+        this.render();
+        this.openConflicts(pr, detail, key);
+      },
+      false,
+      { size: 'xs', tone: 'ghost', icon: 'git-compare', testid: 'diff-check-conflict' }
+    );
+    node.dataset['conflictKey'] = key;
+    return node;
   }
   /**
    * 一处冲突或检查在界面上的位置：「记录显示名 · 字段标签」（AC#3），整条记录的冲突写「整条记录」。记录取合并预览的结果，结果里没有时
@@ -745,14 +779,18 @@ export class PullRequestView {
     const data = this.controller.snapshot!;
     return [pr.id, pr.revision, data.head, data.policy.version, data.schemaVersion].join('|');
   }
-  /** 本机按共同起点、分支头与主干算的三方合并（同服务端的 `mergeRecords()`）；三份内容与数据模式没读到时为 undefined。 */
+  /**
+   * 本机按共同起点、分支头与主干算的三方合并（同服务端的 `mergeRecords()`）：三方内容、数据模式与冲突；三份内容与数据模式没读到时为
+   * undefined。
+   */
   private localPreview(task: Task) {
     const source = this.recordsAt(task.head);
     const base = this.recordsAt(task.base);
     const target = this.controller.sharedRecords();
     const schema = this.controller.schema();
     if (!source || !base || !target || !schema) return undefined;
-    return mergeRecords(base, source, target, [], systemFieldOf(schema));
+    const { conflicts } = mergeRecords(base, source, target, [], systemFieldOf(schema));
+    return { records: { base, source, target }, schema, conflicts };
   }
   /**
    * 预览待刷新时调用者能做什么（ADMIN-US-262，功能权限表的 `refresh-preview`）：分支所有者（作者且有编辑权）与有合并权的成员可以触发；
@@ -812,108 +850,150 @@ export class PullRequestView {
     await this.controller.refresh(true);
   }
   /**
-   * 三方合并预览与冲突选择（分支所有者与有合并权的成员）：合并预览由送审、推送与打开即重算自动生成，这里不再有单独的生成入口
-   * （ADMIN-US-262 步骤三）；有冲突时逐项选择处理方式，提交按钮写作「按所选重新生成合并预览」，刷新进行中暂不可用。
+   * 三方合并预览与冲突（ADMIN-US-255 步骤二）：合并预览由送审、推送与打开即重算自动生成（ADMIN-US-262 步骤三）；有冲突时写明几处，
+   * 分支所有者与有合并权的成员「处理冲突」，其余有查看权的成员「查看冲突」（只读）。两者打开同一个冲突处理面板。版本短标识只在技术详情里。
+   * 本机已没有冲突时清除这个场景的选择草稿。
    */
   private previewControls(pr: PullRequest, detail: PullRequestDetail) {
+    const manages = this.managesPr(pr);
     const view = section('三方合并预览', {
       icon: 'git-compare',
       level: 3,
-      description: '按共同起点、来源与目标三个版本预览合并结果；有冲突时逐项选择处理方式，按所选重新生成合并预览'
+      description: '按共同起点、分支与主干三方比较合并结果；有冲突时逐处选择结果，按所选重新生成合并预览'
     });
-    view.dataset['testid'] = 'pr-preview';
+    // 「pr-preview」是管理变更请求的入口（功能权限表 ADMIN-US-242）；只读呈现另用一个标识
+    view.dataset['testid'] = manages ? 'pr-preview' : 'pr-preview-readonly';
     view.classList.replace('bg-base-100', 'bg-base-200/40');
-    const data = this.controller.snapshot!;
     const task = this.taskOf(pr);
     const preview = this.localPreview(task);
     if (!preview) {
       view.append(loading());
       return view;
     }
-    const selections: (() => Resolution | null)[] = [];
-    const versions = element('p', '', 'flex flex-wrap items-center gap-2 text-xs text-base-content/70');
-    versions.append(
+    view.append(this.versionDetails(pr, task));
+    if (!preview.conflicts.length) {
+      if (manages) sessionStorage.removeItem(draftKey(this.draftScope(pr)));
+      view.append(alert('没有冲突：合并预览自动生成，不需要手动操作', 'success'));
+      return view;
+    }
+    const line = element('div', '', 'flex flex-wrap items-center justify-between gap-2');
+    const count = element('p', tx('有 {v0} 处冲突', { v0: preview.conflicts.length }), 'text-sm font-medium', true);
+    count.dataset['testid'] = 'conflict-count';
+    line.append(
+      count,
+      button(manages ? '处理冲突' : '查看冲突', () => this.openConflicts(pr, detail), false, {
+        tone: manages ? 'primary' : 'default',
+        icon: 'git-compare',
+        testid: 'conflict-open'
+      })
+    );
+    view.append(line);
+    return view;
+  }
+  /** 三方版本的短标识（技术详情，默认折叠）：共同起点、分支与主干。 */
+  private versionDetails(pr: PullRequest, task: Task): HTMLElement {
+    const details = element('details', '', 'text-xs text-base-content/70');
+    details.dataset['disclosureKey'] = `preview-versions:${pr.id}`;
+    details.append(
+      element('summary', '技术详情', 'cursor-pointer'),
       element(
-        'span',
-        tx('共同起点 B：{v0} · 来源 S：{v1} · 目标 T：{v2}', {
+        'p',
+        tx('共同起点 {v0} · 分支 {v1} · 主干 {v2}', {
           v0: this.versionText(task.base),
           v1: this.versionText(task.head),
-          v2: this.versionText(data.head)
+          v2: this.versionText(this.controller.snapshot!.head)
         }),
-        'font-mono',
+        'mt-1 font-mono',
         true
       )
     );
-    view.append(versions);
-    if (!preview.conflicts.length) view.append(alert('没有冲突：合并预览自动生成，不需要手动操作', 'success'));
-    for (const conflict of preview.conflicts) {
-      const field = element('article', '', 'space-y-3 rounded-box border border-warning/60 bg-base-100 p-3');
-      field.append(
-        element(
-          'h4',
-          tx('冲突：{v0} / {v1}', { v0: conflict.recordId, v1: conflict.field ?? tx('整条记录') }),
-          'text-sm font-semibold break-all',
-          true
-        )
-      );
-      const values = element('dl', '', 'grid gap-2 text-sm sm:grid-cols-3');
-      for (const [label, value] of [
-        ['起点', conflict.base],
-        ['来源', conflict.source],
-        ['目标', conflict.target]
-      ] as const) {
-        const cell = element('div', '', 'rounded-field bg-base-200 px-3 py-2');
-        cell.append(
-          element('dt', label, 'text-xs text-base-content/70'),
-          userElement('dd', valueText(value), 'break-all font-mono')
-        );
-        values.append(cell);
-      }
-      field.append(values);
-      const existing =
-        pr.candidateId ? detail.candidates[pr.candidateId].resolutions.find(r => r.key === conflict.key) : undefined;
-      const choice = select(
-        '冲突处理',
-        [
-          { value: '', label: tx('待处理') },
-          { value: 'source', label: tx('采用来源') },
-          { value: 'target', label: tx('保留目标') },
-          { value: 'custom', label: tx('自定义') }
-        ],
-        existing?.choice ?? ''
-      );
-      const custom = input(
-        '自定义结果（JSON 值）',
-        existing?.choice === 'custom' ? JSON.stringify(existing.value) : ''
-      );
-      const choices = element('div', '', 'grid gap-3 sm:grid-cols-2');
-      choices.append(choice.wrapper, custom.wrapper);
-      field.append(choices);
-      view.append(field);
-      choice.control.dataset['formKey'] = `resolution:${pr.id}:${task.head}:${data.head}:${conflict.key}`;
-      custom.control.dataset['formKey'] = `custom:${pr.id}:${task.head}:${data.head}:${conflict.key}`;
-      choice.control.dataset['persistentDraft'] = 'true';
-      custom.control.dataset['persistentDraft'] = 'true';
-      selections.push(() => readResolution(conflict.key, choice.control.value, custom.control.value));
-    }
-    if (!preview.conflicts.length) return view;
-    view.append(
-      button(
-        '按所选重新生成合并预览',
-        () =>
-          // 选择在 perform 内才读取：非法的自定义值会走统一的报错路径，而不是在点击回调里静默抛出
-          this.runLazily(() => ({
-            type: 'candidate',
-            prId: pr.id,
-            expectedRevision: pr.revision,
-            resolutions: selections.map(read => read()).filter(value => value !== null)
-          })),
-        // 刷新进行中：修订号随之加一，这时提交会以 stale 被拒
-        this.refreshing === pr.id,
-        { tone: 'primary', icon: 'list-checks' }
-      )
+    return details;
+  }
+  /** 选择草稿的场景：我 × 这个工作台 × 这条变更请求。 */
+  private draftScope(pr: PullRequest): DraftScope {
+    const workspace = this.controller.workspace;
+    return {
+      userId: this.controller.user!.id,
+      teamId: workspace?.teamId ?? '',
+      appId: workspace?.appId ?? '',
+      scenario: `pr:${pr.id}`
+    };
+  }
+  /**
+   * 冲突处理面板的输入：此刻的三方内容与冲突；分支所有者写「我的」，其余写「分支的」；已有的选择取当前合并预览的，按位置配对；
+   * 能改值时带草稿（会话存储），不能时只读。
+   */
+  private conflictInput(
+    pr: PullRequest,
+    detail: PullRequestDetail,
+    preview: NonNullable<ReturnType<PullRequestView['localPreview']>>
+  ): ConflictPanelInput {
+    const data = this.controller.snapshot!;
+    const task = this.taskOf(pr);
+    const candidate = pr.candidateId ? detail.candidates[pr.candidateId] : undefined;
+    const manages = this.managesPr(pr);
+    return {
+      schema: preview.schema,
+      conflicts: preview.conflicts,
+      records: preview.records,
+      side: task.ownerId === this.controller.user!.id ? 'mine' : 'branch',
+      resolutions: candidate?.resolutions ?? [],
+      resolutionsCurrent:
+        candidate !== undefined &&
+        candidate.base === task.base &&
+        candidate.source === task.head &&
+        candidate.target === data.head,
+      versions: [task.base, task.head, data.head].join('|'),
+      readOnly: !manages,
+      busy: this.refreshing === pr.id,
+      drafts: manages ? { storage: sessionStorage, key: draftKey(this.draftScope(pr)) } : null
+    };
+  }
+  /** 打开冲突处理面板（对话框）；`focusKey` 给出时定位到那一处。三方内容没读到时不打开（按钮在内容读到之前不出现）。 */
+  private openConflicts(pr: PullRequest, detail: PullRequestDetail, focusKey?: string): void {
+    const preview = this.localPreview(this.taskOf(pr));
+    if (!preview) return;
+    this.conflictDialog?.dialog.close();
+    const dialog = openConflictDialog(
+      this.conflictInput(pr, detail, preview),
+      resolutions => this.confirmConflicts(pr.id, resolutions),
+      focusKey
     );
-    return view;
+    this.conflictDialog = { prId: pr.id, dialog };
+  }
+  /**
+   * 确认冲突处理：按所选重新生成合并预览（`candidate`，带此刻的修订号）。成功后清除草稿、关闭面板；被以冲突位置已变化拒绝（`stale`）时
+   * 面板不关闭，写明主干刚有新版本并重读，新的三方内容交给面板后按草稿规则逐项重新确认（ADMIN-US-255 AC#6）；其余失败照常提示。
+   */
+  private confirmConflicts(prId: string, resolutions: Resolution[]): Promise<void> {
+    return this.perform(async () => {
+      const pr = this.controller.snapshot!.prs.find(item => item.id === prId)!;
+      try {
+        await this.controller.run({ type: 'candidate', prId, expectedRevision: pr.revision, resolutions });
+      } catch (error) {
+        if (!(error instanceof CollaborationError) || error.code !== 'stale') throw error;
+        this.conflictDialog?.dialog.panel.markStale();
+        await this.controller.refresh(true);
+        return;
+      }
+      this.conflictDialog?.dialog.panel.discardDraft();
+      this.conflictDialog?.dialog.close();
+      this.conflictDialog = null;
+    });
+  }
+  /**
+   * 每次重绘把此刻的三方内容交给打开着的面板（内容没变时面板什么都不做）；对话框已关闭、或变更请求已关闭或合并时放下它。
+   */
+  private syncConflicts(pr: PullRequest, detail: PullRequestDetail): void {
+    const open = this.conflictDialog;
+    if (!open || open.prId !== pr.id) return;
+    if (open.dialog.closed || ['closed', 'merged'].includes(pr.status)) {
+      open.dialog.close();
+      this.conflictDialog = null;
+      return;
+    }
+    const preview = this.localPreview(this.taskOf(pr));
+    if (preview) open.dialog.panel.update(this.conflictInput(pr, detail, preview));
   }
   /** 最终候选的内容：相对目标版本的差异、记录定位与完整数据（展开后才渲染）。 */
   private candidateContent(pr: PullRequest, detail: PullRequestDetail): HTMLElement {
@@ -1531,6 +1611,8 @@ export const auditLabels: Record<string, string> = {
   accept_invite: '接受邀请',
   decline_invite: '拒绝邀请',
   member: '更新成员权限',
+  // 退出工作台（ADMIN-US-272）；ADMIN-US-259 交付时并入审计动作登记表
+  leave: '退出工作台',
   policy: '更新主干保护',
   schema: '登记数据模式',
   task: '新建分支',

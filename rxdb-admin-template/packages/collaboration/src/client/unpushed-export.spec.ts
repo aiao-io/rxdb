@@ -48,7 +48,7 @@ describe('导出修改清单（ADMIN-US-234 AC#4）', () => {
       ''
     ]);
   });
-  it('多条分支在同一个文件里，「分支」列区分；新增后删除与没有字段差异的记录各占一行、字段为空', () => {
+  it('多条分支在同一个文件里，「分支」列区分；新增后删除与没有字段差异的记录各占一行、字段为空；记录列用显示名，没有字段可取时写实体名、不写记录标识（ADMIN-US-255）', () => {
     const csv = unpushedCsv(
       [
         { name: '甲', rows: [row({ recordId: 'c1', operation: 'insert-delete' })] },
@@ -61,7 +61,7 @@ describe('导出修改清单（ADMIN-US-234 AC#4）', () => {
       ],
       assetSchema
     );
-    expect(csv.slice(1).split('\r\n').slice(1, 3)).toEqual(['甲,分类,c1,新增后删除,,,', '乙,分类,同,修改,,,']);
+    expect(csv.slice(1).split('\r\n').slice(1, 3)).toEqual(['甲,分类,分类,新增后删除,,,', '乙,分类,同,修改,,,']);
   });
   it('含逗号、引号与换行的单元格加引号；以公式字符开头的单元格前加单引号，防止表格软件当公式执行', () => {
     const csv = unpushedCsv(

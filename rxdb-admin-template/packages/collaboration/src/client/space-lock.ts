@@ -1,12 +1,12 @@
 import { CollaborationError } from '../model.js';
 
 /**
- * 空间级的锁与通道（ADMIN-US-250）：共用主工作树的标签页之间，改变位置的动作（拉取落地、切换与新建分支、进入时建工作分支、
- * 从本机数据导入）在独占段里执行，推送在推送段里执行。锁用 Web Locks，通道用 BroadcastChannel，名字都由空间库名派生。
+ * 空间级的锁与通道（ADMIN-US-250）：共用主工作树的标签页之间，改变位置的动作（拉取落地、切换与新建分支、进入时建工作分支）
+ * 在独占段里执行，推送在推送段里执行。锁用 Web Locks，通道用 BroadcastChannel，名字都由空间库名派生。
  */
 
 /** 独占段里的动作（遮罩写明是哪个动作在进行）。 */
-export type SpaceOperation = 'pull' | 'switch' | 'enter' | 'import';
+export type SpaceOperation = 'pull' | 'switch' | 'enter';
 
 /** 通道消息：只传位置与信号，不传业务内容。 */
 export type SpaceMessage =
@@ -51,7 +51,6 @@ const busyMessages: Readonly<Record<SpaceOperation | 'push', string>> = {
   pull: '另一个标签页正在拉取',
   switch: '另一个标签页正在切换分支',
   enter: '另一个标签页正在进入工作台',
-  import: '另一个标签页正在从本机数据导入',
   push: '另一个标签页正在推送'
 };
 

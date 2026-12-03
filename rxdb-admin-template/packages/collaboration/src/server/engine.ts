@@ -200,7 +200,8 @@ function noticePr(command: Command): string | null {
   return command.type === 'submit' ? command.id : null;
 }
 function receipt(state: Workspace, user: Identity, command: Command, previous: Workspace['receipts'][string]) {
-  // 拒绝邀请的人不是成员：重放只核对操作者与请求指纹，不要求查看权；其余命令的回执只给仍有查看权的成员
+  // 拒绝邀请的人不是成员：重放只核对操作者与请求指纹，不要求查看权；其余命令的回执只给仍有查看权的成员。退出工作台（ADMIN-US-272）
+  // 成功之后调用者已不是成员，同一幂等键重发在入口的查看权检查上就以 forbidden 拒绝：客户端对退出的结果不确定按成员投影判定，不读回执
   if (command.type !== 'decline_invite') authorize(state, user, 'read');
   demand(
     previous.actorId === user.id && previous.fingerprint === requestFingerprint(command),

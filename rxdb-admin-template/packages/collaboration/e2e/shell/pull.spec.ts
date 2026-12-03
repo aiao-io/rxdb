@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { roleFixture } from '../fixtures.js';
 import {
   branchChip,
+  closeBranchMenu,
   createRecord,
   createTask,
   enterWorkbench,
@@ -10,6 +11,7 @@ import {
   login,
   mergeToMain,
   openBranch,
+  openBranchMenu,
   pullBranch,
   pushBranch,
   syncAction,
@@ -110,20 +112,26 @@ test('分支上有修改时拉取：修改原样保留，芯片显示落后，�
   await context.close();
   await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
   await pullBranch(page);
-  const behind = page.getByTestId('branch-behind');
+  // 落后说明在分支菜单里（D-28），紧挨着「主干」一项
+  const behind = (await openBranchMenu(page)).getByTestId('branch-behind');
   await expect(behind).toHaveAttribute('data-behind', '1');
   await expect(behind).toContainText('正在显示旧主干加你的修改，还有 1 个主干版本未并入');
   await expect(behind).toContainText('可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择');
+  await closeBranchMenu(page);
   await expect(page.getByTestId('branch-chip-behind')).toContainText('落后 1');
   await expectList(page, '资产分类', 'name', ['我的修改']);
   await expectUnpushed(page, 1);
   await page.reload();
-  await expect(page.getByTestId('branch-behind')).toHaveAttribute('data-behind', '1', { timeout: 30_000 });
-  await page.getByTestId('branch-behind-view-main').click();
+  await expect(page.getByTestId('branch-chip-behind')).toContainText('落后 1', { timeout: 30_000 });
+  const menu = await openBranchMenu(page);
+  await expect(menu.getByTestId('branch-behind')).toHaveAttribute('data-behind', '1');
+  await menu.locator('[data-testid="branch-menu-item"][data-branch-state="trunk"]').click();
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
   await expectList(page, '资产分类', 'name', ['主干的新版本']);
-  await expect(page.getByTestId('branch-behind')).toHaveCount(0);
+  await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toHaveCount(0);
+  await closeBranchMenu(page);
   await openBranch(page, '调价');
-  await expect(page.getByTestId('branch-behind')).toHaveAttribute('data-behind', '1');
+  await expect((await openBranchMenu(page)).getByTestId('branch-behind')).toHaveAttribute('data-behind', '1');
+  await closeBranchMenu(page);
   await expectList(page, '资产分类', 'name', ['我的修改']);
 });

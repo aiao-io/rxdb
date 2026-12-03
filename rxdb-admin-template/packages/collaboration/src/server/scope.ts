@@ -14,8 +14,9 @@ export class RetryCommand extends Error {
 }
 
 /**
- * 成员、邀请、策略与数据模式命令对治理行加排他锁；其余命令加共享锁，彼此并行，但都要等在途的这些变更提交。
- * 登记数据模式要校验全部共享记录，持排他锁期间合并（共享锁）无法推进共享分支。
+ * 成员、邀请、退出、策略与数据模式命令对治理行加排他锁；其余命令加共享锁，彼此并行，但都要等在途的这些变更提交。
+ * 登记数据模式要校验全部共享记录，持排他锁期间合并（共享锁）无法推进共享分支。退出（ADMIN-US-272）改成员行，与在途的普通命令
+ * 按提交顺序裁决：先提交的批准、评论照常生效，之后的命令按退出后的成员关系裁决；两人同时退出时后到的一方看到前者已停用。
  */
 const exclusive: readonly Command['type'][] = [
   'invite',
@@ -23,6 +24,7 @@ const exclusive: readonly Command['type'][] = [
   'accept_invite',
   'decline_invite',
   'member',
+  'leave',
   'policy',
   'schema'
 ];
@@ -220,6 +222,8 @@ const gatherers: Gatherers = {
   accept_invite: (loader, command) => loader.invitation(command.id),
   decline_invite: (loader, command) => loader.invitation(command.id),
   member: nothing,
+  // 退出（ADMIN-US-272）：只按成员计数读名下进行中的分支与变更请求（遗留通知的两个数），不把它们载入状态
+  leave: (loader, _command, user) => loader.ownedWork(user.id),
   policy: nothing,
   schema: nothing,
   task: (loader, command) => loader.task(command.id, 'none'),

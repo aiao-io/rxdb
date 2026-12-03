@@ -47,6 +47,11 @@ beforeEach(() => {
   vi.stubGlobal('Event', window.Event);
   // 送审对话框（ADMIN-US-262）记下打开它之前有焦点的元素
   vi.stubGlobal('HTMLElement', window.HTMLElement);
+  // 冲突处理面板（ADMIN-US-255）：选择草稿存在会话存储里，面板放在模态对话框里
+  vi.stubGlobal('sessionStorage', window.sessionStorage);
+  window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -133,6 +138,7 @@ function setup(
   const reveal = vi.fn();
   const controller = {
     user: { id: 'u1', email: 'u1@example.test', verified: true },
+    workspace: { teamId: 'team', appId: 'app', name: '工作台' },
     draft: null,
     task: null,
     online: true,
@@ -270,86 +276,190 @@ const candidate = (resolutions: unknown[]) => ({
   resolutions
 });
 
-describe('三方合并预览的冲突处理', () => {
-  function previewWithConflict() {
-    const setupValue = setup({ candidate: true });
-    setupValue.loadAll();
-    const root = setupValue.draw();
-    const control = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
-    return {
-      ...setupValue,
-      choice: control<HTMLSelectElement>('select[aria-label="冲突处理"]'),
-      custom: control<HTMLInputElement>('input[aria-label="自定义结果（JSON 值）"]'),
-      // 手动生成不再是独立的一步（ADMIN-US-262 步骤三）：冲突选择的表单保留提交按钮，写作按所选重新生成
-      submit: setupValue.buttons(root, '按所选重新生成合并预览')[0]
+describe('三方合并预览的冲突处理面板（ADMIN-US-255 步骤二）', () => {
+  /** 打开着的冲突处理对话框里某个标识的元素。 */
+  const inDialog = <T extends HTMLElement>(testid: string) =>
+    document.querySelector<T>(`[data-testid="conflict-dialog"] [data-testid="${testid}"]`);
+  const dialogOpen = () => document.querySelector('[data-testid="conflict-dialog"]') !== null;
+  function previewWithConflict(options: Parameters<typeof setup>[0] = {}) {
+    const value = setup({ candidate: true, ...options });
+    value.loadAll();
+    const root = value.draw();
+    const open = () => root.querySelector<HTMLButtonElement>('[data-testid="conflict-open"]')!.click();
+    const pick = (choice: 'source' | 'target') => {
+      const radio = inDialog<HTMLInputElement>(`conflict-use-${choice}`)!;
+      radio.checked = true;
+      radio.dispatchEvent(new window.Event('change', { bubbles: true }) as unknown as Event);
     };
+    return { ...value, root, open, pick };
   }
-  it('未处理的冲突不产生选择；采用来源与自定义值按所选方式提交', async () => {
-    const { run, failures, choice, custom, submit } = previewWithConflict();
-    submit.click();
+  const draftOfPr = () =>
+    window.sessionStorage.getItem(
+      `admin-collaboration-form:conflicts:${JSON.stringify(['u1', 'team', 'app', 'pr:pr'])}`
+    );
+
+  it('有冲突时写明几处、给「处理冲突」；面板里每处写明记录标题与字段标签、并排三个值，版本短标识只在技术详情里', () => {
+    const { root, open } = previewWithConflict();
+    expect(root.querySelector('[data-testid="pr-preview"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="conflict-count"]')?.textContent).toBe('有 1 处冲突');
+    expect(root.querySelector('[data-testid="conflict-open"]')?.textContent).toBe('处理冲突');
+    expect(root.querySelector('[data-testid="pr-preview"] details')?.textContent).toContain(
+      '共同起点 base · 分支 source'
+    );
+    open();
+    expect(dialogOpen()).toBe(true);
+    const item = inDialog('conflict-item')!;
+    expect(item.dataset['conflictKey']).toBe('c/name');
+    expect(item.querySelector('h3')?.textContent).toBe('Source · 分类名');
+    expect([...item.querySelectorAll('[data-testid="conflict-values"] dd')].map(node => node.textContent)).toEqual([
+      'Base',
+      'Source',
+      'Target'
+    ]);
+    // 我是分支所有者：分支一侧写作「我的」
+    expect(item.querySelector('[data-side="source"] dt')?.textContent).toBe('我的');
+  });
+
+  it('处理完后确认就是按所选重新生成合并预览（当前修订号）；成功后关闭面板、清除草稿', async () => {
+    const { run, failures, open, pick } = previewWithConflict();
+    open();
+    inDialog<HTMLButtonElement>('conflict-confirm')!.click();
     await flush();
-    expect(run).toHaveBeenLastCalledWith(candidate([]));
-    choice.value = 'source';
-    submit.click();
+    expect(run).not.toHaveBeenCalled();
+    pick('source');
+    expect(draftOfPr()).not.toBeNull();
+    inDialog<HTMLButtonElement>('conflict-confirm')!.click();
     await flush();
     expect(run).toHaveBeenLastCalledWith(candidate([{ key: 'c/name', choice: 'source' }]));
-    choice.value = 'custom';
-    custom.value = '"Renamed"';
-    submit.click();
-    await flush();
-    expect(run).toHaveBeenLastCalledWith(candidate([{ key: 'c/name', choice: 'custom', value: 'Renamed' }]));
     expect(failures).toEqual([]);
+    expect(dialogOpen()).toBe(false);
+    expect(draftOfPr()).toBeNull();
   });
 
-  it('自定义值不是合法 JSON 时，错误进入统一的执行路径显示，且不发出请求', async () => {
-    const { run, failures, choice, custom, submit } = previewWithConflict();
-    choice.value = 'custom';
-    custom.value = '{oops';
-    submit.click();
+  it('确认被以冲突位置已变化拒绝（stale）：面板不关闭，写明主干刚有新版本并重读，不报错；其余失败照常提示', async () => {
+    const { run, failures, open, pick, controller } = previewWithConflict();
+    run.mockRejectedValueOnce(new CollaborationError('stale', '冲突位置已变化，请刷新预览'));
+    open();
+    pick('target');
+    inDialog<HTMLButtonElement>('conflict-confirm')!.click();
     await flush();
-    expect(run).not.toHaveBeenCalled();
-    expect(failures).toEqual([expect.objectContaining({ code: 'invalid', message: 'JSON 格式错误' })]);
-    custom.value = '';
-    submit.click();
+    expect(controller.refresh).toHaveBeenCalledWith(true);
+    expect(failures).toEqual([]);
+    expect(dialogOpen()).toBe(true);
+    expect(inDialog('conflict-notice')?.dataset['reason']).toBe('stale');
+    expect(draftOfPr()).not.toBeNull();
+    run.mockRejectedValueOnce(new CollaborationError('internal', '服务暂时不可用，请稍后按原请求重试'));
+    inDialog<HTMLButtonElement>('conflict-confirm')!.click();
     await flush();
-    expect(run).not.toHaveBeenCalled();
-    expect(failures).toHaveLength(2);
-    expect(failures[1]).toMatchObject({ code: 'invalid', message: '自定义冲突值不能为空' });
+    expect(failures).toEqual([expect.objectContaining({ code: 'internal' })]);
   });
 
-  it('没有冲突时没有手动生成合并预览的入口（送审、推送与打开即重算自动生成）；冲突选择的表单只给分支所有者与有合并权的成员（ADMIN-US-262 步骤三）', () => {
+  it('面板开着时重绘把此刻的三方内容交给它：主干变了的那一处清空并写明已变化', () => {
+    const value = previewWithConflict();
+    value.open();
+    value.pick('source');
+    expect(inDialog('conflict-item')?.dataset['conflictState']).toBe('resolved');
+    value.store.shared = records('Target 2');
+    value.snapshot.tasks[0].head = 'source';
+    (value.controller as unknown as { snapshot: { head: string } }).snapshot.head = 'target-2';
+    value.draw();
+    expect(inDialog('conflict-item')?.dataset['conflictState']).toBe('open');
+    expect(inDialog('conflict-notice')?.dataset['reason']).toBe('changed');
+  });
+
+  it('没有冲突时没有入口（送审、推送与打开即重算自动生成），清除这条变更请求的草稿', () => {
+    window.sessionStorage.setItem(
+      `admin-collaboration-form:conflicts:${JSON.stringify(['u1', 'team', 'app', 'pr:pr'])}`,
+      '{"versions":"v","items":{}}'
+    );
     const clean = setup({ candidate: true });
     clean.loadAll();
     // 主干没有改到同一字段：三方合并没有冲突
     clean.store.shared = records('Base');
     const root = clean.draw();
     expect(root.querySelector('[data-testid="pr-preview"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="conflict-open"]')).toBeNull();
     for (const retired of ['按所选重新生成合并预览', '生成合并预览并检查'])
       expect(clean.buttons(root, retired), retired).toHaveLength(0);
+    expect(draftOfPr()).toBeNull();
+  });
+
+  it('只有审核权的成员也看得到冲突（只读）：「查看冲突」打开只读面板，分支一侧写作「分支的」，各处的选择取当前合并预览的，没有任何改值入口', () => {
+    const reviewer = previewWithConflict({ permissions: ['read', 'comment', 'review'], author: 'u2' });
+    reviewer.snapshot.tasks[0] = {
+      ...reviewer.snapshot.tasks[0],
+      ownerId: 'u2'
+    } as (typeof reviewer.snapshot.tasks)[0];
+    reviewer.store.detail!.candidates['cand'] = {
+      ...reviewer.store.detail!.candidates['cand'],
+      resolutions: [{ key: 'c/name', choice: 'custom', value: 'Mine' }]
+    };
+    const root = reviewer.draw();
+    expect(root.querySelector('[data-testid="pr-preview"]')).toBeNull();
+    expect(root.querySelector('[data-testid="pr-preview-readonly"]')).not.toBeNull();
+    const open = root.querySelector<HTMLButtonElement>('[data-testid="conflict-open"]')!;
+    expect(open.textContent).toBe('查看冲突');
+    open.click();
+    expect(document.querySelector('[data-testid="conflict-dialog"] h2')?.textContent).toBe('查看冲突');
+    expect(inDialog('conflict-choice')?.textContent).toBe('选择：手动填写，取值 Mine');
+    expect(inDialog('conflict-readonly-note')).not.toBeNull();
+    expect(document.querySelectorAll('[data-testid="conflict-dialog"] input')).toHaveLength(0);
+    expect(inDialog('conflict-confirm')).toBeNull();
+    expect(document.querySelector('[data-testid="conflict-dialog"] [data-side="source"] dt')?.textContent).toBe(
+      '分支的'
+    );
+  });
+
+  it('有合并权、不是分支所有者：可以处理，分支一侧写作「分支的」', () => {
+    const merger = previewWithConflict({ permissions: ['read', 'merge', 'comment'], author: 'u2' });
+    merger.snapshot.tasks[0] = { ...merger.snapshot.tasks[0], ownerId: 'u2' } as (typeof merger.snapshot.tasks)[0];
+    merger.draw().querySelector<HTMLButtonElement>('[data-testid="conflict-open"]')!.click();
+    expect(inDialog('conflict-use-source')?.closest('label')?.textContent).toBe('用分支的');
+  });
+
+  it('检查项落在某处冲突的选择上（ADMIN-US-255 AC#7）：出路是重新处理这处冲突，能改值的人可以打开面板并定位到那一处；只读成员没有这个入口', () => {
+    const owner = setup({ candidate: true });
+    owner.loadAll();
+    owner.store.detail!.candidates['cand'] = {
+      ...owner.store.detail!.candidates['cand'],
+      resolutions: [{ key: 'c/name', choice: 'custom', value: 'Dup' }],
+      checks: [{ recordId: 'c', field: 'name', message: '名称必须唯一' }]
+    };
+    owner.view.tab = 'checks';
+    const root = owner.draw();
+    const issue = root.querySelector<HTMLElement>('[data-testid="preview-issue"][data-issue="check"]')!;
+    expect(issue.textContent).toContain('出路：分支所有者或有合并权的成员重新处理这处冲突，按所选重新生成合并预览');
+    const reopen = issue.querySelector<HTMLButtonElement>('[data-testid="diff-check-conflict"]')!;
+    expect(reopen.dataset['conflictKey']).toBe('c/name');
+    reopen.click();
+    expect(owner.view.tab).toBe('changes');
+    expect(inDialog('conflict-item')?.dataset['conflictKey']).toBe('c/name');
+    // 定位到那一处：焦点落在它当前的选择（手动填写）上
+    expect(document.activeElement).toBe(inDialog('conflict-custom'));
     const reviewer = setup({ candidate: true, permissions: ['read', 'comment', 'review'], author: 'u2' });
     reviewer.loadAll();
-    const seen = reviewer.draw();
-    expect(seen.querySelector('select[aria-label="冲突处理"]')).toBeNull();
-    expect(reviewer.buttons(seen, '按所选重新生成合并预览')).toHaveLength(0);
+    reviewer.store.detail = owner.store.detail;
+    reviewer.view.tab = 'checks';
+    expect(reviewer.draw().querySelector('[data-testid="diff-check-conflict"]')).toBeNull();
   });
 });
 
 describe('合并预览等内容加载完成再显示', () => {
   it('起点、来源与共享数据都到齐之前只显示占位，三份内容在第一次绘制时就一起发起加载', () => {
-    const { draw, store, requested, buttons } = setup();
+    const { draw, store, requested } = setup();
     let root = draw();
     expect(requested).toEqual(expect.arrayContaining(['commit:base', 'commit:source', 'shared']));
     expect(root.querySelector('[data-loading]')).not.toBeNull();
     expect(root.textContent).toContain('正在加载…');
-    expect(buttons(root, '按所选重新生成合并预览')).toHaveLength(0);
+    expect(root.querySelector('[data-testid="conflict-open"]')).toBeNull();
     store.commits['base'] = commit('base', 'root', 'Base');
     store.commits['source'] = commit('source', 'base', 'Source');
     root = draw();
-    expect(buttons(root, '按所选重新生成合并预览')).toHaveLength(0);
+    expect(root.querySelector('[data-testid="conflict-open"]')).toBeNull();
     store.shared = records('Target');
     root = draw();
-    expect(buttons(root, '按所选重新生成合并预览')).toHaveLength(1);
-    expect(root.querySelector('select[aria-label="冲突处理"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="conflict-open"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="conflict-count"]')?.textContent).toBe('有 1 处冲突');
   });
   it('尚无最终候选时，来源提交变化先显示占位，两个提交都加载后才画出差异表', () => {
     const { draw, store } = setup();
@@ -929,13 +1039,18 @@ describe('预览待刷新、打开即重算与刷新合并预览（ADMIN-US-262 
     expect(marker(draft.draw())).toBeNull();
   });
 
-  it('打开即重算：分支所有者打开预览待刷新的变更请求，自动发一次 candidate（当前修订号、不带冲突选择）；进行中写明正在刷新，冲突选择的提交暂不可用；重绘不再发', async () => {
+  it('打开即重算：分支所有者打开预览待刷新的变更请求，自动发一次 candidate（当前修订号、不带冲突选择）；进行中写明正在刷新，冲突处理的确认暂不可用；重绘不再发', async () => {
     const owner = setup({ candidate: true, head: 'newer' });
     owner.loadAll();
     const root = owner.draw();
     expect(marker(root)?.textContent).toBe('预览待刷新');
     expect(note(root)?.dataset['reason']).toBe('refreshing');
-    expect(owner.buttons(root, '按所选重新生成合并预览')[0]?.disabled).toBe(true);
+    root.querySelector<HTMLButtonElement>('[data-testid="conflict-open"]')!.click();
+    const confirm = document.querySelector<HTMLButtonElement>('[data-testid="conflict-confirm"]')!;
+    expect(confirm.getAttribute('aria-disabled')).toBe('true');
+    expect(document.querySelector('[data-testid="conflict-confirm-reason"]')?.textContent).toBe(
+      '正在刷新合并预览，稍后再确认'
+    );
     await flush();
     owner.draw();
     owner.draw();

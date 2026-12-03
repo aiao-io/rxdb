@@ -3,6 +3,7 @@ import { askTabs, browserAccountChannel, pageId, type AccountChannel } from './a
 import { registerDeviceDataOpener } from './device-data-entry.js';
 import { alert, avatar, button, dropdown, element, statusDot } from './elements.js';
 import { icon } from './icons.js';
+import { leaveWorkbenchItem, subscribeWorkbenchLeaver, workbenchLeaver } from './leave-workbench-entry.js';
 import { loginUrl } from './login-url.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
@@ -58,7 +59,8 @@ export interface AccountMenuOptions {
 
 /**
  * 后台外壳顶栏右侧的账号菜单（全局认证的入口）：未登录时是「登录」，登录后只显示头像（D-26：可访问名称与悬停提示带邮箱），
- * 展开后有邮箱、登录状态与我的角色（ADMIN-US-241）、「本机数据（未同步）」入口（ADMIN-US-237）与「退出账号」。
+ * 展开后有邮箱、登录状态与我的角色（ADMIN-US-241）、「本机数据（未同步）」入口（ADMIN-US-237）、在工作台里时的「退出工作台」
+ * （ADMIN-US-272，排在「我的角色」之下、「退出账号」之上，与退出账号分开写明）与「退出账号」。
  * 登录后直接进入工作台，没有空间清单（D-25）。
  *
  * @remarks
@@ -170,6 +172,9 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     const list = element('ul', '', 'menu w-full p-0');
     if (options.localDataPath) list.append(localData(options.localDataPath));
     if (options.deviceData) list.append(deviceDataItem());
+    // 退出工作台（ADMIN-US-272）：在工作台里、内核登记了退出流程时出现；离线时保留、停用并写明需要联网
+    const leaver = workbenchLeaver();
+    if (here.kind === 'space' && leaver) list.append(leaveWorkbenchItem(online(), () => void leave(leaver)));
     const logout = element('li');
     const out = element('button', '');
     out.type = 'button';
@@ -219,6 +224,23 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     failure = tx('标签页「{v0}」有未保存的输入：先在那里保存或取消，再退出', { v0: blocking.path || '/' });
     render();
     return true;
+  }
+  /**
+   * 「退出工作台」（ADMIN-US-272）：交给内核登记的退出流程。被拦下（未保存的输入、待确认的请求核对不出结果）时原因显示在菜单里、
+   * 菜单保持展开；打开了确认框时收起菜单。
+   */
+  async function leave(leaver: NonNullable<ReturnType<typeof workbenchLeaver>>): Promise<void> {
+    failure = '';
+    const blocked = await leaver({ navigate: options.navigate }).catch((error: unknown) =>
+      error instanceof Error ? error.message : '操作失败'
+    );
+    const details = host.querySelector('details');
+    if (blocked === null) {
+      if (details) details.open = false;
+      return;
+    }
+    failure = blocked;
+    render();
   }
   /** 「此设备上的数据」：收起菜单，按需加载对话框（ADMIN-US-234 AC#5～AC#7）。 */
   function deviceDataItem(): HTMLLIElement {
@@ -319,6 +341,8 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
   document.addEventListener('click', close);
   document.addEventListener('keydown', escape);
   const unsubscribeLanguage = options.subscribeLanguage?.(render);
+  // 内核登记或撤销退出流程时重绘：菜单早于内核挂载（ADMIN-US-272）
+  const unsubscribeLeaver = subscribeWorkbenchLeaver(render);
   // 无权访问页上的「此设备上的数据」入口经这里打开同一个对话框（ADMIN-US-233 AC#4）
   const unregisterOpener = options.deviceData ? registerDeviceDataOpener(() => void openDeviceData()) : undefined;
   // 首屏之后预取对话框的代码，让它进离线外壳的缓存：离线时也能打开「此设备上的数据」并移除副本（AC#6）。预取失败不影响什么，
@@ -336,6 +360,7 @@ export function mountAccount(host: HTMLElement, options: AccountMenuOptions): ()
     document.removeEventListener('click', close);
     document.removeEventListener('keydown', escape);
     unsubscribeLanguage?.();
+    unsubscribeLeaver();
     host.replaceChildren();
   };
 }

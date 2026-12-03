@@ -24,7 +24,6 @@ export type SpaceFeatureKey =
   | 'browse'
   | 'browse-changes'
   | 'write'
-  | 'import-local'
   | 'create-branch'
   | 'push'
   | 'create-change-request'
@@ -41,7 +40,8 @@ export type SpaceFeatureKey =
   | 'members'
   | 'invite'
   | 'invitations'
-  | 'protection';
+  | 'protection'
+  | 'leave-workbench';
 
 /** 对应的服务端命令类型。 */
 export type SpaceCommand = Command['type'];
@@ -193,17 +193,6 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['page'],
     entries: ['space-entity-readonly']
-  },
-  {
-    // 从本机数据导入…（ADMIN-US-239，本机工作台库下线时删去）：导入不发云端请求，上传时同推送
-    key: 'import-local',
-    requires: [r('edit')],
-    objects: [],
-    denied: hidden,
-    commands: ['upload'],
-    reads: [],
-    layers: ['page'],
-    entries: ['import-local']
   },
   {
     // 新建分支：分支菜单的「新建分支…」（平台状态栏插槽交付之前在顶栏的分支芯片上）
@@ -396,6 +385,18 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     reads: [],
     layers: ['menu', 'route'],
     entries: ['space-protection']
+  },
+  {
+    // 退出工作台（ADMIN-US-272，C08 功能权限表「有效成员」）：账号菜单里的入口，每个角色都有；命令只要求是有效成员。退出之后仍要
+    // 有六项俱全的有效成员（不变式，服务端以 state 拒绝），由确认框先选接任者满足，不是权限，所以不进对象级条件
+    key: 'leave-workbench',
+    requires: [r()],
+    objects: [],
+    denied: { kind: 'workbench' },
+    commands: ['leave'],
+    reads: [],
+    layers: ['header'],
+    entries: ['workbench-leave']
   }
 ] satisfies SpaceFeature[]);
 

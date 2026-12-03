@@ -152,7 +152,7 @@ export function hintSlot(): HintSlot {
         return;
       }
       const box = hintNode(hint, () => dismiss(hint.id));
-      box.className = 'alert alert-info alert-soft flex items-start gap-2 text-sm';
+      box.className = 'alert alert-info alert-soft text-base-content flex items-start gap-2 text-sm';
       node.replaceChildren(box);
     }
   };

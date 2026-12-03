@@ -10,12 +10,15 @@ import {
   lineageOf,
   pageLimit,
   pathOf,
+  versionDiff,
   type ChangeRow,
   type CommitRow,
   type ContentSource,
   type HistoryBranchRange,
   type LinkRow,
-  type SharedBranch
+  type SharedBranch,
+  type VersionDiff,
+  type VersionPair
 } from './derive.js';
 import {
   auditPageSize,
@@ -36,6 +39,7 @@ import {
   type InvitationSummary,
   type Member,
   type Notice,
+  type OwnedWork,
   type Permission,
   type Policy,
   type PreviewStamp,
@@ -113,11 +117,19 @@ export interface TeamPage {
   notices: NoticeWindow;
   auditCount: number;
 }
-/** 某成员名下进行中的工作（{@link CollaborationReader.ownedWork}）：进行中的分支数与进行中的变更请求数。 */
-export interface OwnedWork {
-  branches: number;
-  requests: number;
+/** 主干版本的来源（ADMIN-US-258）：它依据的合并预览、变更请求与变更请求的分支。 */
+export interface VersionOrigin {
+  readonly candidateId: string;
+  readonly prId: string;
+  /** 变更请求标题 */
+  readonly title: string;
+  /** 来源分支的标识 */
+  readonly taskId: string;
+  /** 来源分支的名称；读不到分支时为 null */
+  readonly branch: string | null;
 }
+/** 某成员名下进行中的工作（{@link CollaborationReader.ownedWork}）：类型定义在 `model.ts`，服务端的退出命令同一个口径。 */
+export type { OwnedWork } from './model.js';
 /** 本人通知的一个窗口：最近的若干条（时间正序）、窗口之外是否还有更早的，以及未读总数。 */
 export interface NoticeWindow {
   notices: Notice[];
@@ -611,6 +623,111 @@ export class CollaborationReader {
     });
     demand(row, 'not_found', '合并预览不存在');
     return row.pr_id;
+  }
+  /**
+   * 主干版本来自哪条分支（ADMIN-US-258）：按合并预览标识分批读 `admin_candidates` 的变更请求，再分批读变更请求的标题与分支、分支的名称，
+   * 不新增服务端对象。压缩合并与升级前的双父合并版本都带合并预览标识，读法相同，不沿第二父去找。读不到的合并预览与变更请求不在结果里；
+   * 分支读不到时名称为 null。
+   *
+   * @param workspace - 工作台
+   * @param candidateIds - 合并预览标识（可重复）
+   * @returns 合并预览标识 → 来源
+   */
+  async versionOrigins(
+    workspace: WorkspaceEntry,
+    candidateIds: readonly string[]
+  ): Promise<Map<string, VersionOrigin>> {
+    const scope = this.scope(workspace);
+    const unique = (ids: readonly string[]) => [...new Set(ids)];
+    const candidates = await this.byIds<{ id: string; pr_id: string }>(
+      'admin_candidates',
+      scope,
+      ['id', 'pr_id'],
+      unique(candidateIds)
+    );
+    const prs = await this.byIds<{ id: string; task_id: string; title: string }>(
+      'admin_prs',
+      scope,
+      ['id', 'task_id', 'title'],
+      unique(candidates.map(row => row.pr_id))
+    );
+    const tasks = await this.byIds<{ id: string; name: string }>(
+      'admin_tasks',
+      scope,
+      ['id', 'name'],
+      unique(prs.map(row => row.task_id))
+    );
+    const prById = new Map(prs.map(row => [row.id, row]));
+    const names = new Map(tasks.map(row => [row.id, row.name]));
+    const found = new Map<string, VersionOrigin>();
+    for (const candidate of candidates) {
+      const request = prById.get(candidate.pr_id);
+      if (!request) continue;
+      found.set(candidate.id, {
+        candidateId: candidate.id,
+        prId: request.id,
+        title: request.title,
+        taskId: request.task_id,
+        branch: names.get(request.task_id) ?? null
+      });
+    }
+    return found;
+  }
+  /**
+   * 每个版本改了几条记录（ADMIN-US-258）：只读读取函数 `admin_commit_change_counts`（迁移 `202612030258_commit_change_counts.sql`），
+   * 标识按每批 50 个调用，改动不下发到浏览器。没有改动的版本不在结果里（按 0 呈现）；读取函数返回 NULL 即无权访问。
+   *
+   * @param workspace - 工作台
+   * @param ids - 版本标识（可重复）
+   * @returns 版本标识 → 改动的记录数
+   */
+  async changeCounts(workspace: WorkspaceEntry, ids: readonly string[]): Promise<Map<string, number>> {
+    const found = new Map<string, number>();
+    for (const batch of batchesOf([...new Set(ids)])) {
+      const counts = await this.source().call<Record<string, number>>('admin_commit_change_counts', {
+        p_team_id: workspace.teamId,
+        p_app_id: workspace.appId,
+        p_commit_ids: batch
+      });
+      demand(counts !== null, 'forbidden', '当前用户没有操作权限');
+      for (const [id, count] of Object.entries(counts)) found.set(id, Number(count));
+    }
+    return found;
+  }
+  /**
+   * 工作台里全部已登记的分支（ADMIN-US-258 历史页的位置选择器）：按写入顺序读最近 `window.limit` 条，不按所有者过滤（我的与同事的，含已合并
+   * 与已被接替的），`window.ids` 里不在窗口内的按标识补读、按写入顺序并入。
+   *
+   * @param workspace - 工作台
+   * @param window - 窗口大小与无论窗口如何都要带上的分支
+   * @returns 分支（按写入顺序）与窗口外是否还有更早的
+   */
+  async branches(
+    workspace: WorkspaceEntry,
+    window: { readonly limit: number; readonly ids: readonly string[] }
+  ): Promise<{ tasks: Task[]; earlier: boolean }> {
+    const scope = this.scope(workspace);
+    const recent = await this.window<TaskRow & Sequenced>('admin_tasks', scope, taskColumns, window.limit);
+    const listed = new Set(recent.rows.map(row => row.id));
+    const pinned = await this.byIds<TaskRow & Sequenced>(
+      'admin_tasks',
+      scope,
+      taskColumns,
+      [...new Set(window.ids)].filter(id => !listed.has(id))
+    );
+    return { tasks: [...recent.rows, ...pinned].sort(bySeq).map(taskOf), earlier: recent.earlier };
+  }
+  /**
+   * 两个版本之间的净差异（ADMIN-US-258 AC#3，`derive.ts` 的 `versionDiff()`）：只读云端的版本链与改动，不产生任何写入。
+   *
+   * @param workspace - 工作台
+   * @param shared - 当前共享头与根
+   * @param pair - 较早与较晚的版本（分支上的给出起点）
+   * @param limit - 内容不同的记录数上限（缺省为单个版本的上限）
+   * @returns 净差异
+   */
+  compare(workspace: WorkspaceEntry, shared: SharedBranch, pair: VersionPair, limit?: number): Promise<VersionDiff> {
+    return versionDiff(this.content(workspace, shared.head), shared, pair, limit);
   }
   /**
    * 下发接口（只读函数 `admin_commit_exchange`）：`known` 是客户端已有的提交（连同它们的全部祖先都不再下发），返回其后到分支头

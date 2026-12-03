@@ -1,11 +1,6 @@
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import type { EntityListProps } from '@aiao/rxdb-model-react';
-import {
-  offerLocalImport,
-  recordIdsFilter,
-  recordListSearch,
-  shellLocation
-} from '@rxdb-admin-template/collaboration/auth';
+import { recordIdsFilter, recordListSearch, shellLocation } from '@rxdb-admin-template/collaboration/auth';
 import { act, cleanup, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -94,7 +89,6 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
   afterEach(() => {
     cleanup();
     shellLocation.set({ kind: 'local' });
-    offerLocalImport(null);
     counting.total = null;
     counting.queries.length = 0;
   });
@@ -112,10 +106,8 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
     });
   }
 
-  it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，并给出「从本机数据导入…」，点它打开导入预览；数的是不带条件的记录数', async () => {
+  it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，没有「从本机数据导入…」（D-28 已移除）；数的是不带条件的记录数', async () => {
     enterWorkbench('editor', ['read', 'edit']);
-    const open = vi.fn();
-    offerLocalImport(open);
     counting.total = 0;
     const { view } = page('/entities/assets/Asset');
     const empty = view.getByTestId('space-empty-state');
@@ -123,18 +115,13 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
     expect(empty.textContent).toContain(i18n.t('space.emptyTitle'));
     expect(empty.textContent).toContain(i18n.t('space.emptyAdd'));
     expect(empty.textContent).not.toContain(i18n.t('space.emptyReadonly'));
-    await act(async () => view.getByTestId('space-empty-import').click());
-    expect(open).toHaveBeenCalledOnce();
-    expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
-    // 上下文区撤下导入入口（例如离线）：按钮随之消失，文字仍在
-    await act(async () => offerLocalImport(null));
     expect(view.queryByTestId('space-empty-import')).toBeNull();
-    expect(view.getByTestId('space-empty-state')).toBeTruthy();
+    expect(empty.querySelector('button')).toBeNull();
+    expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
   });
 
   it('只读成员：写明有编辑权的成员可以添加，没有动作', () => {
     enterWorkbench('viewer', ['read']);
-    offerLocalImport(vi.fn());
     counting.total = 0;
     const { view } = page('/entities/assets/Asset');
     const empty = view.getByTestId('space-empty-state');

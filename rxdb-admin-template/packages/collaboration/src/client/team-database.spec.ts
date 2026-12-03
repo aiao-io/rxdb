@@ -30,6 +30,7 @@ import {
 } from './team-database.js';
 import { assetEntities } from './team-entities.testing.js';
 import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
+import { allRecords, insertRecords, MemoryTeamDatabase } from './team.testing.js';
 
 const scope: TeamScope = { userId: crypto.randomUUID(), teamId: 'team', appId: 'assets' };
 const identity = teamIdentity(scope);
@@ -130,7 +131,7 @@ describe('工作台副本的打开选项（ADMIN-US-246）', () => {
     opened.push(database);
     expect(database.rxdb.readOnly).toBe(true);
     await expect(
-      database.writeRecords({ [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
+      insertRecords(database, { [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
         'AssetCategory'
       ])
     ).rejects.toThrow(expect.objectContaining({ name: 'RxDBReadOnlyError' }));
@@ -212,7 +213,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
       const create = pgliteTeamFactory(assetEntities, directory);
       const other: TeamScope = { ...scope, userId: crypto.randomUUID() };
       const alice = await open(create);
-      await alice.writeRecords({ [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
+      await insertRecords(alice, { [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
         'AssetCategory'
       ]);
       expect(await alice.tree.status()).toMatchObject({ entryCount: 1 });
@@ -236,7 +237,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     try {
       const create = pgliteTeamFactory(assetEntities, directory);
       const alice = await open(create);
-      await alice.writeRecords({ [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
+      await insertRecords(alice, { [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } } }, [
         'AssetCategory'
       ]);
       await alice.close();
@@ -281,13 +282,14 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     expect(destroy).toHaveBeenCalledTimes(1);
     destroy.mockRestore();
   });
-  it('按记录写入当前分支：保留记录标识、按给定的实体顺序写，写入经捕获进入工作树并通知订阅者；退订之后不再通知', async () => {
+  it('新增记录写入当前分支：保留记录标识、按给定的实体顺序写，写入经捕获进入工作树并通知订阅者；退订之后不再通知', async () => {
     const database = await open();
     opened.push(database);
     const written = vi.fn();
     const unsubscribe = database.onWrite(written);
     const [category, asset] = [crypto.randomUUID(), crypto.randomUUID()];
-    await database.writeRecords(
+    await insertRecords(
+      database,
       {
         [asset]: { entity: 'Asset', fields: { name: '笔记本', categoryId: category } },
         [category]: { entity: 'AssetCategory', fields: { name: '电脑' } }
@@ -299,13 +301,13 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
     expect(await database.tree.status()).toMatchObject({ entryCount: 2 });
     unsubscribe();
     written.mockClear();
-    await database.writeRecords({ [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '桌椅' } } }, [
+    await insertRecords(database, { [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '桌椅' } } }, [
       'AssetCategory'
     ]);
     expect(await database.tree.status()).toMatchObject({ entryCount: 3 });
     await new Promise(resolve => setTimeout(resolve, 100));
     expect(written).not.toHaveBeenCalled();
-    await expect(database.writeRecords({ x: { entity: 'Unknown', fields: {} } }, ['Unknown'])).rejects.toMatchObject({
+    await expect(insertRecords(database, { x: { entity: 'Unknown', fields: {} } }, ['Unknown'])).rejects.toMatchObject({
       code: 'invalid',
       message: '实体不受支持'
     });
@@ -317,7 +319,7 @@ describe('打开团队库：连接前装上 working-tree，空库上启用提交
       [crypto.randomUUID()]: { entity: 'AssetCategory', fields: { name: '电脑' } },
       [crypto.randomUUID()]: { entity: 'Asset', fields: { name: '笔记本' } }
     };
-    await expect(database.writeRecords(records, ['AssetCategory'])).rejects.toMatchObject({
+    await expect(insertRecords(database, records, ['AssetCategory'])).rejects.toMatchObject({
       code: 'invalid',
       message: '实体不受支持'
     });
@@ -379,18 +381,18 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(database.permits('edit')).toBe(true);
     expect(database.permits('manage')).toBe(false);
   });
-  it('AC#1 有 edit：门面写入与按记录写入都照常进入任务工作树', async () => {
+  it('AC#1 有 edit：门面写入与按变更写入都照常进入任务工作树', async () => {
     const database = await open();
     opened.push(database);
     const type = cloneOf(database, 'AssetCategory');
     const entity = database.rxdb.entityManager.instantiate(type, { name: '电脑' });
 
     await database.rxdb.entityManager.getRepository(type).create(entity);
-    await database.writeRecords(category(), ['AssetCategory']);
+    await insertRecords(database, category(), ['AssetCategory']);
 
     expect(await database.tree.status()).toMatchObject({ entryCount: 2 });
   });
-  it('AC#5 没有 edit 的成员绕过界面写：门面写入与按记录写入都在本地抛 PermissionDeniedError，不进工作树', async () => {
+  it('AC#5 没有 edit 的成员绕过界面写：门面写入与按变更写入都在本地抛 PermissionDeniedError，不进工作树', async () => {
     const grants = grantsSession(scope, ['read', 'comment', 'review']);
     const database = await open(undefined, scope, grants);
     opened.push(database);
@@ -401,8 +403,6 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(await deniedReasons(database.rxdb.entityManager.getRepository(type).create(entity))).toEqual([
       'missing-permission'
     ]);
-    expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['missing-permission']);
-    // 从本机数据导入的写入口（ADMIN-US-239 AC#9）：同样在本地拒绝
     expect(
       await deniedReasons(
         database.writeChanges(
@@ -425,7 +425,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     expect(database.rxdb.grants.snapshot.status).toBe('unknown');
     expect(database.permits('read')).toBe(false);
     expect(database.permits('edit')).toBe(false);
-    expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['grants-unknown']);
+    expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['grants-unknown']);
     expect(await database.tree.status()).toMatchObject({ entryCount: 0 });
   });
   it('AC#4 在线取到过快照之后断网重开：不发请求，沿用上次的快照、照样能写；联网后第一次刷新先连上授权来源，降权随之生效', async () => {
@@ -443,7 +443,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
       expect(grants.requests).toEqual([]);
       expect(offline.rxdb.grants.snapshot).toMatchObject({ status: 'known', source: 'remote' });
       expect(offline.permits('edit')).toBe(true);
-      await offline.writeRecords(category(), ['AssetCategory']);
+      await insertRecords(offline, category(), ['AssetCategory']);
       expect(await offline.tree.status()).toMatchObject({ entryCount: 1 });
 
       // 离线时刷新什么都不做
@@ -476,7 +476,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
 
     expect(seen).toEqual([true, false]);
     expect(database.permits('edit')).toBe(false);
-    expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['missing-permission']);
+    expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['missing-permission']);
     expect(grants.requests).toEqual(['rpc:rxdb_caller_grants', 'rpc:rxdb_caller_grants']);
   });
   it('身份刚在线确认、网络随即断开：打开照常完成，刷新也不报错，都沿用库里的快照', async () => {
@@ -506,7 +506,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     opened.push(database);
     expect(database.grantsStatus()).toBe('unknown');
     expect(database.permits('edit')).toBe(false);
-    expect(await deniedReasons(database.writeRecords(category(), ['AssetCategory']))).toEqual(['grants-unknown']);
+    expect(await deniedReasons(insertRecords(database, category(), ['AssetCategory']))).toEqual(['grants-unknown']);
     // 仍答不上来：刷新不报错，仍未知
     await database.refreshGrants();
     expect(database.grantsStatus()).toBe('unknown');
@@ -514,7 +514,7 @@ describe('团队库的授权快照：标准 Supabase 适配器只接身份与授
     await database.refreshGrants();
     expect(database.grantsStatus()).toBe('known');
     expect(database.permits('edit')).toBe(true);
-    await database.writeRecords(category(), ['AssetCategory']);
+    await insertRecords(database, category(), ['AssetCategory']);
   });
   it('团队项目没部署授权函数：打开失败（配置错误）并关闭已建立的连接', async () => {
     const destroy = vi.spyOn(RxDB.prototype, 'destroy');
@@ -593,7 +593,8 @@ describe('按标识读记录与按变更写入（ADMIN-US-273；ADMIN-US-229 技
     const database = await open();
     opened.push(database);
     const [office, spare, laptop] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
-    await database.writeRecords(
+    await insertRecords(
+      database,
       {
         [office]: { entity: 'AssetCategory', fields: { name: '办公' } },
         [spare]: { entity: 'AssetCategory', fields: { name: '备用' } },
@@ -635,13 +636,21 @@ describe('按标识读记录与按变更写入（ADMIN-US-273；ADMIN-US-229 技
     });
   });
 
-  it('读一个实体在当前分支上的全部记录（ADMIN-US-239 导入预览的比对对象）：只取给定字段，取值形态同按标识读', async () => {
+  it('写入只经按变更写入、读取只按标识读：撤下从本机数据导入之后（D-28），真实团队库与内存桩都不再交出按记录批量写入与整表读取', async () => {
+    const database = await open();
+    opened.push(database);
+    const retired = ['writeRecords', 'readAllRecords'];
+    expect(retired.filter(member => member in database)).toEqual([]);
+    expect(retired.filter(member => member in new MemoryTeamDatabase(scope))).toEqual([]);
+  });
+
+  it('用例读一个实体在当前分支上的全部记录（先查标识再按标识读）：只取给定字段，取值形态同按标识读', async () => {
     const { database, office, spare } = await seeded();
-    expect(await database.readAllRecords('AssetCategory', ['name', 'description'])).toEqual({
+    expect(await allRecords(database, 'AssetCategory', ['name', 'description'])).toEqual({
       [office]: { entity: 'AssetCategory', fields: { name: '办公', description: null } },
       [spare]: expect.objectContaining({ entity: 'AssetCategory' })
     });
-    expect(await database.readAllRecords('AssetEvent', ['note'])).toEqual({});
+    expect(await allRecords(database, 'AssetEvent', ['note'])).toEqual({});
   });
 
   it('按变更写入：新增、按字段修改与删除在同一个事务里写完，经捕获进入工作树并通知订阅者；修改只动给定的字段', async () => {

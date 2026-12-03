@@ -195,7 +195,15 @@ class FakeController extends EventTarget {
   user = { id: 'u1', email: 'u1@example.com' };
   workspace = { teamId: 't1', appId: 'assets', name: '工作台' };
   database = new MemoryTeamDatabase({ userId: 'u1', teamId: 't1', appId: 'assets' });
-  task: { context: { taskId: string }; remoteHead: string; unpushed: number; saved: number } | null = {
+  task: {
+    context: { taskId: string };
+    remoteHead: string;
+    unpushed: number;
+    saved: number;
+    name?: string;
+    nameSource?: string;
+    registered?: boolean;
+  } | null = {
     context: { taskId: 'task-1' },
     remoteHead: 'remote-head',
     unpushed: 0,
@@ -220,8 +228,24 @@ class FakeController extends EventTarget {
   expired = false;
   /** 本机的待确认请求（ADMIN-US-232） */
   requests: PendingRequest[] = [];
+  /** 历史页签的本分支与主干两组（ADMIN-US-258）：各位置已读到的版本历史，键是 `shared` 或 `task:<分支>`。 */
+  histories = new Map<string, { commits: CommitSummary[]; hasEarlier: boolean }>();
+  contents = new Map<string, unknown>();
   pendingRequests() {
     return this.requests;
+  }
+  commitHistory(branch: { branch: 'shared' } | { taskId: string } | { prId: string }) {
+    const key = 'taskId' in branch ? `task:${branch.taskId}` : 'shared';
+    return this.histories.get(key) ?? { commits: [], hasEarlier: false };
+  }
+  versionFacts(commits: CommitSummary[]) {
+    return new Map(commits.map(commit => [commit.id, { records: 1, origin: null }]));
+  }
+  commitContent(id: string) {
+    return this.contents.get(id);
+  }
+  loadedCommitContent(id: string) {
+    return this.contents.get(id);
   }
   schema() {
     return assetSchema;
@@ -629,6 +653,114 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
     expect(detail.textContent).toContain('作者');
     expect(detail.textContent).toContain('u1@example.com');
     expect(detail.querySelector('code')?.title).toBe('b1');
+  });
+
+  it('本分支与主干两组（ADMIN-US-258 AC#12）：只列此设备上已有的版本，行与历史页同一个写法；待拉取的行标明尚未拉取；展开后「在历史页查看」带版本标识打开历史页', async () => {
+    const { q, all, settle, navigate } = setup({
+      tab: 'history',
+      scene: { pullable: 3, pushable: 1 },
+      entries: [],
+      controller: controller => {
+        controller.mainHead = 'm1';
+        controller.task = {
+          context: { taskId: 'task-1' },
+          remoteHead: 'b2',
+          unpushed: 0,
+          saved: 1,
+          name: '调价',
+          nameSource: 'user',
+          registered: true
+        };
+        controller.snapshot = {
+          head: 'm3',
+          tasks: [{ id: 'task-1', head: 'b3' }],
+          members: [{ id: 'u2', email: 'merger@example.com' }]
+        };
+        controller.versions.set('m3..m1', [version('m3', 'merge', 'Merge 甲'), version('m2', 'merge', 'Merge 乙')]);
+        controller.versions.set('b3..b2', [version('b3', 'normal', '另一台设备上的版本')]);
+        controller.histories.set('shared', {
+          commits: [
+            { ...version('m3', 'merge', 'Merge 甲'), candidateId: 'k3' },
+            { ...version('m2', 'merge', 'Merge 乙'), candidateId: 'k2' },
+            { ...version('m1', 'merge', 'Merge 丙'), candidateId: 'k1' }
+          ],
+          hasEarlier: false
+        });
+        controller.histories.set('task:task-1', {
+          commits: [
+            version('b3', 'normal', '另一台设备上的版本'),
+            version('b2', 'normal', '第二版'),
+            version('b1', 'normal', '第一版')
+          ],
+          hasEarlier: false
+        });
+      }
+    });
+    await vi.waitFor(() => expect(all('my-changes-incoming-row')).toHaveLength(3));
+    await settle();
+    expect(all('my-changes-incoming-pending').map(node => node.textContent)).toEqual([
+      '尚未拉取',
+      '尚未拉取',
+      '尚未拉取'
+    ]);
+    const groups = all('my-changes-history-group');
+    expect(groups.map(group => group.dataset['group'])).toEqual(['branch', 'main']);
+    const ids = (group: HTMLElement) =>
+      [...group.querySelectorAll<HTMLElement>('[data-testid="history-row"]')].map(row => row.dataset['versionId']);
+    expect(ids(groups[0])).toEqual(['b2', 'b1']);
+    expect(ids(groups[1])).toEqual(['m1']);
+    expect(groups[0].querySelector('summary')?.textContent).toContain('作者：');
+    const main = groups[1].querySelector('summary')?.textContent ?? '';
+    expect(main).toContain('合并：丙');
+    expect(main).not.toContain('Merge');
+    // 页签只读：没有对比与恢复入口
+    expect(
+      q('my-changes-history')?.querySelector('[data-testid="history-select"], [data-testid="history-restore"]')
+    ).toBeNull();
+    const details = groups[1].querySelector('details')!;
+    details.open = true;
+    details.dispatchEvent(new window.Event('toggle') as unknown as Event);
+    await vi.waitFor(() => expect(all('my-changes-history-open').length).toBeGreaterThan(0));
+    all('my-changes-history-open')
+      .find(node => node.closest('[data-group="main"]'))!
+      .click();
+    expect(navigate).toHaveBeenLastCalledWith('/history?version=m1');
+  });
+
+  it('在「主干」位置只有待拉取与主干两组；分支仅在此设备时本分支一组写明推送后才有（ADMIN-US-258 AC#12）', async () => {
+    const trunk = setup({
+      tab: 'history',
+      scene: { pullable: 0 },
+      controller: controller => {
+        controller.task = {
+          context: { taskId: 'task-1' },
+          remoteHead: 'x',
+          unpushed: 0,
+          saved: 0,
+          nameSource: 'unnamed'
+        };
+      }
+    });
+    await trunk.settle();
+    expect(trunk.all('my-changes-history-group').map(group => group.dataset['group'])).toEqual(['main']);
+    trunk.dispose();
+    const local = setup({
+      tab: 'history',
+      scene: { pullable: 0 },
+      controller: controller => {
+        controller.task = {
+          context: { taskId: 'task-1' },
+          remoteHead: 'x',
+          unpushed: 0,
+          saved: 1,
+          name: '调价',
+          nameSource: 'user',
+          registered: false
+        };
+      }
+    });
+    await local.settle();
+    expect(local.q('my-changes-history-local')?.textContent).toBe('这条分支仅在此设备：推送后才有云端版本');
   });
 
   it('没有待拉取的版本：写「已是最新」与检查时间（AC#5）', async () => {

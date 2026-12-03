@@ -1,7 +1,7 @@
 import type { CommitPage, CommitSummary } from '../model.js';
 
-/** 提交历史所属的分支：共享分支，或某个 PR 的来源任务分支。 */
-export type HistoryBranch = { branch: 'shared' } | { prId: string };
+/** 提交历史所属的分支：共享分支、某个 PR 的来源任务分支，或按分支标识的任一条已登记的分支（ADMIN-US-258 历史页的位置）。 */
+export type HistoryBranch = { branch: 'shared' } | { prId: string } | { taskId: string };
 /** 视图读取到的一条分支历史：已加载的提交（从新到旧）与是否还有更早的提交可读。 */
 export interface HistoryView {
   commits: CommitSummary[];
@@ -13,7 +13,10 @@ interface Entry {
   nextBefore: string | null;
 }
 
-const branchKey = (branch: HistoryBranch) => ('prId' in branch ? `pr:${branch.prId}` : 'shared');
+const branchKey = (branch: HistoryBranch) =>
+  'prId' in branch ? `pr:${branch.prId}`
+  : 'taskId' in branch ? `task:${branch.taskId}`
+  : 'shared';
 
 /**
  * 按「分支 + 头提交」缓存的提交历史，供视图同步读取。提交链不可变，同一个头下读到的页永远有效；

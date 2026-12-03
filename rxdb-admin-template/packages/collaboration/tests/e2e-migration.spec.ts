@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -65,11 +65,13 @@ describe('用例迁移清单（ADMIN-US-228 AC#3）', () => {
   it('旧文件里的每一条用例都在清单里，标为保留的用迁移后的标题出现在原文件里', () => {
     const legacyFiles = [...new Set(Object.values(caseMigrations).map(item => item.file))];
     for (const file of legacyFiles) {
-      const titles = titlesOf(readFileSync(join(packageRoot, file), 'utf8')).sort();
       const kept = Object.values(caseMigrations)
         .filter(item => item.fate === 'keep' && item.file === file)
         .map(item => (item.fate === 'keep' ? item.title : ''))
         .sort();
+      // 整个文件随下线删去（如 D-28 的 date-import.spec.ts）：清单里它的用例都不能是保留
+      const path = join(packageRoot, file);
+      const titles = existsSync(path) ? titlesOf(readFileSync(path, 'utf8')).sort() : [];
       expect(titles, file).toEqual(kept);
     }
   });

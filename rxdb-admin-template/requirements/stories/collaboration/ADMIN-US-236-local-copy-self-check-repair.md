@@ -134,7 +134,7 @@ capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-320, rxdb:US-305, rxdb:US-313]
 - 前置：[ADMIN-US-232 需要处理：分叉、结果不确定与会话过期](ADMIN-US-232-needs-attention-divergence-uncertain-session.md)
 - 前置：[ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](ADMIN-US-234-device-only-content-protection.md)（可读导出、跨标签页询问未保存输入、移除单个空间副本）
 - 前置：[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)（重新载入走首次载入）
-- 前置：[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段、`mirror-dirty` 遮罩、`release` 消息）
+- 前置：[ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段、`mirror-dirty` 遮罩、`release` 消息）
 - 相关：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（需要处理条目的存储、停用原因表）
 - 相关：[ADMIN-US-229 顶栏显式推送](ADMIN-US-229-explicit-push.md)（按记录折叠的函数、超限分批导出件的存储）
 - 相关：[ADMIN-US-231 我的修改：未推送的记录、待拉取的版本与需要处理](ADMIN-US-231-sync-center.md)

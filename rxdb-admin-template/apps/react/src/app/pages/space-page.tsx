@@ -1,18 +1,11 @@
 import type { RxDB } from '@aiao/rxdb';
 import { useI18n } from '@aiao/rxdb-i18n-react';
 import { RxDBProvider } from '@aiao/rxdb-react';
-import {
-  defaultSyncWorkbench,
-  mountCollaboration,
-  readAnonymousRecords,
-  SpaceRouteBridge
-} from '@rxdb-admin-template/collaboration';
+import { defaultSyncWorkbench, mountCollaboration, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
 import { authSession, canLeaveSpace, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Outlet, useBlocker, useLocation, useNavigate } from 'react-router-dom';
 import { collaborationLabels } from '../entities/collaboration-labels';
-import { ENTITIES } from '../entities/workbench-entities';
-import setupRxdb from '../rxdb/setup_rxdb';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { SpaceAccessGate } from '../shell/space-access-gate';
@@ -75,7 +68,6 @@ export default function SpacePage() {
         const sub = workbenchShell.i18n.changes$.subscribe(listener);
         return () => sub.unsubscribe();
       },
-      importAnonymous: schema => readAnonymousRecords(setupRxdb(), ENTITIES, schema),
       labels: collaborationLabels,
       createTeamDatabase,
       route: bridge,

@@ -94,8 +94,56 @@ export function membershipCommand(
     noticeRoleChange(state, user, member, before.previousActive ? before.previousPermissions : null, env);
     return { userId: member.id, generation: member.generation, ...before };
   }
+  if (command.type === 'leave') return leave(state, user, env);
   if (command.type === 'policy') return policy(state, user, command, env);
   return undefined;
+}
+/**
+ * 退出工作台（ADMIN-US-272，契约 C01 修订第 ④ 项、C08「降权、撤权与退出」）：有效成员把自己的成员行置为停用、清空权限并递增代次，
+ * 已有的批准随之失效（C05），写回时按现有规则广播撤权事件。只剩本人一名有效成员时不能退出：工作台由部署方经可信初始化建立，不随成员
+ * 退出而删除，也没有归档的出路（D-25）。退出之后不再有六项俱全的有效成员时同样以 `state` 拒绝，与 `member` 命令同一个不变式函数
+ * （{@link dropsLastFullMember}），只持有成员管理的自定义成员不能让唯一的管理员免于接任。
+ *
+ * @remarks
+ * 名下还有进行中的分支或变更请求时（加载器按成员计数读出，C09 阶段 3 的口径），给退出之后全部持有成员管理权的有效成员各写一条
+ * 「成员离开后的遗留」通知（`member-left`），详情是离开者的标识与当时的邮箱、两个数，不含业务内容；两个数都为 0 时不写，成员变动
+ * 仍在成员表与审计里可查。结果带上变更前的权限与名下的两个数：审计详情是命令加结果，不含邮箱。
+ */
+function leave(state: Workspace, user: Identity, env: Environment) {
+  const member = authorize(state, user, 'read');
+  const owned = state.owned?.[user.id];
+  // 加载器没读名下的工作说明命令的加载清单与引擎不一致，按内部错误处理
+  if (!owned) throw new Error(`The owned work of ${user.id} was not loaded for the leave command`);
+  demand(
+    Object.values(state.members).some(item => item.id !== user.id && effective(item, 'read')),
+    'state',
+    '工作台里只剩你一名成员，不能退出：先邀请一名成员并让他接任管理员'
+  );
+  demand(
+    !dropsLastFullMember(Object.values(state.members), { userId: user.id, active: false, permissions: [] }),
+    'state',
+    '退出之后工作台里不再有管理员（六项权限俱全）：先指定一名成员接任管理员'
+  );
+  const previousPermissions = [...member.permissions];
+  member.active = false;
+  member.permissions = [];
+  member.generation++;
+  const details = { userId: user.id, email: member.email, branches: owned.branches, requests: owned.requests };
+  const managers =
+    owned.branches + owned.requests ? Object.values(state.members).filter(item => effective(item, 'manage')) : [];
+  for (const manager of managers)
+    state.notifications.push({
+      id: env.id(),
+      userId: manager.id,
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: env.now,
+      kind: 'member-left',
+      details: { ...details }
+    });
+  return { userId: user.id, generation: member.generation, previousPermissions, ...owned };
 }
 /** 阶段配置的服务端校验：标识不重复、人数是 1～100 的整数、前置阶段排在前面、指定审核人是有效且持有审核权的成员。 */
 function assertStages(state: Workspace, stages: readonly Stage[]): void {

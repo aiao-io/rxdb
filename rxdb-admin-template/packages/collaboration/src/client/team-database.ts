@@ -41,7 +41,7 @@ import {
   type WorkingTreeStatus
 } from '@aiao/rxdb-plugin-working-tree';
 import { firstValueFrom } from 'rxjs';
-import { demand, teamAccessScope, type DataRow, type Permission, type Records, type Value } from '../model.js';
+import { demand, teamAccessScope, type Permission, type Records, type Value } from '../model.js';
 import type { AuthSession } from './session.js';
 
 /** 团队库的作用域：用户 × 团队 × 应用。不同作用域绝不共用一个库（ADMIN-US-204 的本机隔离）。 */
@@ -285,7 +285,7 @@ export interface LocalWrite {
 }
 
 /**
- * 协作对团队库的全部依赖：working-tree 的提交与工作树、history 的分支、按记录写入、本地写入的通知与授权快照。
+ * 协作对团队库的全部依赖：working-tree 的提交与工作树、history 的分支、按标识读与按变更写入、本地写入的通知与授权快照。
  * 生产里由 {@link openTeamDatabase} 包装真实的 RxDB，单测里换成内存桩（`team.testing.ts`）。
  */
 export interface TeamDatabase {
@@ -309,20 +309,10 @@ export interface TeamDatabase {
   /** 清撤销栈（全部分支）：推送成功之后调用（ADMIN-US-229、D-16），已推送的修改不能再从本页撤销。 */
   resetSessionState(): void;
   /**
-   * 把一批记录作为普通编辑写进当前分支（经 RxDB 写入，因此进入工作树）：记录标识保留，`order` 给出实体的写入顺序
-   * （被引用的实体在前），同一个事务里写完。有记录的实体不在 `order` 里时整批按请求不合法拒绝（`invalid`），一条都不写。
-   */
-  writeRecords(records: Records, order: readonly string[]): Promise<void>;
-  /**
    * 当前分支上一批记录此刻的取值（ADMIN-US-273）：按实体与记录标识读，只取给定的记录字段；日期写成 ISO 时刻文本，没有取值的
    * 字段记为 null，其余取值是实体读出的形态。不在当前分支上的记录不出现。
    */
   readRecords(entity: string, ids: readonly string[], fields: readonly string[]): Promise<Records>;
-  /**
-   * 当前分支上一个实体的全部记录（ADMIN-US-239 从本机数据导入的比对对象）：只取给定的记录字段，取值形态同
-   * {@link TeamDatabase.readRecords}。
-   */
-  readAllRecords(entity: string, fields: readonly string[]): Promise<Records>;
   /**
    * 按变更写入当前分支（ADMIN-US-229 技术笔记「重放用的写入口」，ADMIN-US-273 首个交付）：新增、按字段修改与删除在同一个事务里
    * 写完，经 RxDB 写入因此进入工作树。`order` 给出实体的写入顺序（被引用的实体在前，删除按相反的顺序）。有变更的实体不在
@@ -495,30 +485,8 @@ function rxdbTeamDatabase(
       return branches.map(branch => String(branch.id));
     },
     resetSessionState: () => rxdb.versionManager.resetSessionState(),
-    async writeRecords(records, order) {
-      demand(
-        Object.values(records).every(row => order.includes(row.entity)),
-        'invalid',
-        '实体不受支持'
-      );
-      const instances = order.flatMap(entity => {
-        const type = entityType(rxdb, entity);
-        return Object.entries(records)
-          .filter(([, row]) => row.entity === entity)
-          .map(([id, row]) => rxdb.entityManager.instantiate(type, initialData(id, row)));
-      });
-      if (instances.length) await rxdb.entityManager.saveMany(instances);
-    },
     async readRecords(entity, ids, fields) {
       return asRecords(entity, await findByIds(rxdb, entityType(rxdb, entity), ids), fields);
-    },
-    async readAllRecords(entity, fields) {
-      const rows = await firstValueFrom(
-        rxdb.entityManager
-          .getRepository(entityType(rxdb, entity))
-          .findAll({ where: { combinator: 'and', rules: [] } } as never)
-      );
-      return asRecords(entity, rows as unknown as Record<string, unknown>[], fields);
     },
     async writeChanges(changes, order) {
       demand(
@@ -576,11 +544,6 @@ function entityType(rxdb: RxDB, entity: string): EntityType {
   const found = rxdb.config.entities.find(type => getEntityMetadata(type).name === entity);
   demand(found, 'invalid', '实体不受支持');
   return found;
-}
-
-/** 新实体的初始数据：记录标识与记录字段原样交给实体（取值是落库形态，适配器按列类型写入）。 */
-function initialData(id: string, row: DataRow): Record<string, unknown> {
-  return { ...row.fields, id };
 }
 
 /** 一次按标识读的记录数：SQLite 一条语句的参数个数有上限，标识按批放进 `in` 条件。 */

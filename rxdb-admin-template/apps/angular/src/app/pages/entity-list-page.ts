@@ -37,7 +37,7 @@ import { SpaceEmptyStateComponent } from './space-empty-state';
         @switch (records().kind) {
           @case ('list') {
             <p
-              class="alert alert-info alert-soft mx-4 mt-2 text-sm"
+              class="alert alert-info alert-soft text-base-content mx-4 mt-2 text-sm"
               data-testid="space-entity-record-list"
               role="status"
             >
@@ -54,7 +54,7 @@ import { SpaceEmptyStateComponent } from './space-empty-state';
           }
           @case ('expired') {
             <p
-              class="alert alert-warning alert-soft mx-4 mt-2 text-sm"
+              class="alert alert-warning alert-soft text-base-content mx-4 mt-2 text-sm"
               data-testid="space-entity-record-list-expired"
               role="status"
             >
@@ -63,7 +63,11 @@ import { SpaceEmptyStateComponent } from './space-empty-state';
           }
         }
         @if (readonly(); as role) {
-          <p class="alert alert-info alert-soft mx-4 mt-2 text-sm" data-testid="space-entity-readonly" role="status">
+          <p
+            class="alert alert-info alert-soft text-base-content mx-4 mt-2 text-sm"
+            data-testid="space-entity-readonly"
+            role="status"
+          >
             {{ t('space.entityReadonly', { role: t('collaboration.' + roleLabel(role)) }) }}
           </p>
         }

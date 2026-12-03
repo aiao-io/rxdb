@@ -21,6 +21,7 @@ capabilities: []
 
 ## 背景
 
+- **D-28 改写（2026-12-03）**：[D-28](../../decisions.md#d-28线上同步与实体页减负) 移除「从本机数据导入…」，AC#2 的编辑者空态不再给导入入口，只写明可以用「+ 新增」录入；实体页上方的旧「工作台」面板同时撤下，首次保存的说明（AC#3）仍在实体页上方，只在出现时占位。
 - **实现记录（2026-12-03）**：按技术笔记落地。AC#1 的「团队共享的工作台」在界面上写作「成员共享的工作台」：「团队」是 ADMIN-US-228 停用词表里「工作台」的旧称，词条门禁不放行，意思不变。实体页空态的「从本机数据导入…」与上下文区的入口同一个出现条件、同一个打开函数：协作界面经 `client/local-import-entry.ts` 给出或撤下打开函数，三端空态订阅它；判定集中在 `client/space-empty-state.ts`。首次保存的说明放在上下文区上方一个常驻的 `role="status"` 区域（`hint-slot`），上下文区重绘时元素不变，读屏只读一次、焦点不丢。内核新增状态键 `hint`、命令 `dismissHint`，首次推送与首次拉取的说明随 `lastResult.hint` 给出（ADMIN-US-227 键清单已登记）。
 - **D-25、D-26 改写（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间，一个部署只有一个共享工作台，不再有「没有任何团队空间」的情形。「没有空间」的引导页改为「还不是成员」页：不是成员的账号登录后只看到这一页，写明需要由工作台的管理员邀请、可以从邀请链接加入，不显示任何工作台数据（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「一个工作台」），落点是 [ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 的 `not-member` 说明页；「创建团队空间…」与自助创建的上限随 ADMIN-US-244 不交付而删去，dependsOn 去掉 ADMIN-US-244；空间切换器里「还没有团队空间」一行与标识 `switcher-no-spaces` 取消；「空的空间」改为工作台为空时的引导；直接推送取消，首次推送说明的后半句按主干保护三档写，主干位置上的两条说明删去；分支芯片随 [D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页) 移到底部状态栏之后，说明里不写它在顶栏。处置见[改动清单](../../plans/unified-workbench-tasks.md)。AC#1 原位改写，其余 AC 只改称呼。
 - 交付阶段：阶段 3，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。不承接旧验收。
@@ -34,7 +35,7 @@ capabilities: []
 ### In Scope
 
 - 「还不是成员」页：不是成员的账号登录后看到的那一页，一句话说明这里是团队共享的工作台、需要由工作台的管理员邀请加入，给出从邀请链接加入的入口；不显示任何工作台数据
-- 工作台为空：实体页的空态，按有没有编辑权给出不同的说明；有编辑权时带「从本机数据导入…」（本机库下线之前）
+- 工作台为空：实体页的空态，按有没有编辑权给出不同的说明（「从本机数据导入…」随 D-28 移除）
 - 三条首次说明：第一次保存修改、第一次推送成功、第一次拉取到新版本
 - 说明可关闭，关闭后不再出现；按账号记在此设备
 - 说明不打断操作：不是对话框，不抢焦点，读屏可读
@@ -54,7 +55,7 @@ capabilities: []
 | #   | 前置条件                                                                       | 操作                                                                                                          | 预期结果                                                                                                                                                                                                                                                                                                                   | 状态 |
 | --- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | 1   | 新账号，不是工作台的成员；另有一条发给本账号邮箱的有效邀请链接                 | 登录后打开站点根；再打开旧地址 `/collaboration` 与工作台页面的地址 `/changes`；在页面上粘贴那条邀请链接并加入 | 三处到同一张「还不是成员」页：一句话说明这里是团队共享的工作台、需要由工作台的管理员邀请加入，给出粘贴邀请链接的入口；粘贴后打开这条邀请，确认后成为成员并进入工作台。只用键盘可以到达并触发。加入之前页面不显示任何工作台数据，账号没有自动成为工作台的管理员；页面上没有「创建团队空间…」，也没有空间切换器（D-25 取消） | ⬜   |
-| 2   | 刚进入工作台，主干没有任何记录；编辑者与只读成员各一次                         | 打开任一实体页；编辑者随后新增并保存一条记录，再打开另一个实体页；再用筛选让有记录的列表没有结果              | 列表上方出现空态，写明这个实体还没有记录。编辑者的空态写明可以用列表的「+ 新增」录入，并给出「从本机数据导入…」，点它打开导入预览；只读成员的空态写明有编辑权的成员可以添加，没有动作。保存第一条记录后该实体的空态消失，另一个实体仍显示空态；因筛选而没有结果时不显示这个空态                                            | ⬜   |
+| 2   | 刚进入工作台，主干没有任何记录；编辑者与只读成员各一次                         | 打开任一实体页；编辑者随后新增并保存一条记录，再打开另一个实体页；再用筛选让有记录的列表没有结果              | 列表上方出现空态，写明这个实体还没有记录。编辑者的空态写明可以用列表的「+ 新增」录入，没有「从本机数据导入…」（D-28 已移除）；只读成员的空态写明有编辑权的成员可以添加，没有动作。保存第一条记录后该实体的空态消失，另一个实体仍显示空态；因筛选而没有结果时不显示这个空态                                                 | ⬜   |
 | 3   | 有编辑权，主干保护为需要审核；此账号在此设备没有关闭过首次保存的说明           | 保存第一条修改；不关闭说明，再保存一条；点「知道了」；之后再保存、刷新、在另一个实体页保存                    | 第一次保存后，实体页上方出现一句说明：修改已保存在此设备的一条分支上（分支芯片显示它的名字），推送之前只有我能看到。没关闭时再次保存，说明仍在；点「知道了」后消失，此后保存都不再出现                                                                                                                                     | ⬜   |
 | 4   | 同上；没有关闭过首次推送的说明                                                 | 让一次推送失败；再推送成功                                                                                    | 失败的那次不出现说明，也不算已看过。成功的那次，结果提示里多一句：已推送到云端的同一条分支，工作台的成员现在可以看到；送审并合并进主干后才成为正式数据。关闭后不再出现                                                                                                                                                     | ⬜   |
 | 5   | 任一角色；没有关闭过首次拉取的说明；编辑者另做一次，当前分支与主干新版本有冲突 | 先在 ↓0 时点一次拉取；待云端主干有新版本后再拉取                                                              | ↓0 的那次只显示已是最新，不出现说明。主干新版本出现在列表里的那次，结果提示里多一句：这些是已进入主干的修改，拉取不会覆盖我未推送的修改；关闭后不再出现。有冲突的那次主干版本没有并进列表，只有常驻提示说明，不出现这句，也不算已看过                                                                                      | ⬜   |
@@ -67,7 +68,7 @@ capabilities: []
 验收证据：单测已覆盖各 AC 的判定与渲染（下列）；三端浏览器用例 `rxdb-admin-template/packages/collaboration/e2e/shell/first-use.spec.ts`（AC#1～#7，`@bilingual`）已写成，待全栈三端运行后逐条改状态。
 
 - AC#1：`packages/collaboration/src/client/space-unavailable.spec.ts`「还不是成员（ADMIN-US-240 AC#1）」。
-- AC#2：`packages/collaboration/src/client/space-empty-state.spec.ts`、`local-import-entry.spec.ts`；三端实体页 `apps/{react,angular,vue}/src/app/pages/entity-list-page.spec.*`「工作台实体页的空态（ADMIN-US-240 AC#2）」。
+- AC#2：`packages/collaboration/src/client/space-empty-state.spec.ts`（`local-import-entry.spec.ts` 随 D-28 删除）；`e2e/shell/first-use.spec.ts`「工作台实体页的空态（AC#2）」断言编辑者空态没有导入入口；三端实体页 `apps/{react,angular,vue}/src/app/pages/entity-list-page.spec.*`「工作台实体页的空态（ADMIN-US-240 AC#2）」。
 - AC#3～#6：`packages/collaboration/src/client/sync-workbench.spec.ts`「首次使用的说明（ADMIN-US-240）」、`hints.spec.ts`、`sync-group.spec.ts`「首次推送与首次拉取的说明」。
 - AC#7：`hints.spec.ts`（常驻区域、元素不变、不抢焦点）、`sync-group.spec.ts`（同一个活动区域）。
 
@@ -108,7 +109,7 @@ capabilities: []
 
 - 平台 `EntityList` 的空列表在表格里显示 `entity-empty-state`：「暂无数据」（`rxdb-model` 的 `common.noData`），能新增时再加「点击「+ 新增」开始录入第一条{实体名}」（`text.0d4d0cde26`）。这块内容在组件内部，没有可注入动作的插槽，也不能关掉。工作台实体页的页面壳（ADMIN-US-238）在该实体一条记录都没有时，在列表上方渲染产品空态，标识 `space-empty-state`，表格里平台那一块照旧。判定用该实体不带条件的记录数（三端 rxdb 绑定的 `useCount`），所以因筛选而没有结果时不会出现。
 - 新增仍用 `EntityList` 自己的「+ 新增」：列表没有从外部打开新增表单的入参，空态只用文字指向它，不另写表单，也不模拟点击。产品空态补的是平台那一块没有的：「从本机数据导入…」按钮（调 [ADMIN-US-239](ADMIN-US-239-first-load-offline-import-local.md) 的入口，出现条件与它相同：ADMIN-US-267 下线本机库之后不出现，空态只剩文字），以及只读成员看到的「有编辑权的成员可以添加」。
-- 空态不预先查询本机数据有没有可导入的记录：查询会连接本机数据库，而备份恢复要求先于连接（恢复只接受尚未连接的库）。有没有可导入的记录由导入预览回答。
+- （D-28 之前的做法，导入已移除）空态不预先查询本机数据有没有可导入的记录：查询会连接本机数据库，而备份恢复要求先于连接（恢复只接受尚未连接的库）。有没有可导入的记录由导入预览回答。
 - 有没有编辑权读 ADMIN-US-227 的 `useSpaceAccess()`。授权未知时按没有编辑权显示，并沿用平台「还没取到授权」的提示条。[ADMIN-US-242](ADMIN-US-242-role-based-visibility.md) 交付后改读功能权限表「写数据」一行的判定。工作台不提供归档（D-25），没有「空间已归档」的空态写法。
 
 **文案与三端对称**
@@ -122,7 +123,7 @@ capabilities: []
 ## 实现文件
 
 - `rxdb-admin-template/packages/collaboration/src/client/hints.ts`（新增）—— 说明的记忆、文案与原生 DOM（含常驻区域 `hintSlot()`）；触发判定在 `client/sync-workbench.ts`（状态键 `hint`、命令 `dismissHint`、`lastResult.hint`）。
-- `rxdb-admin-template/packages/collaboration/src/client/space-empty-state.ts`、`rxdb-admin-template/packages/collaboration/src/client/local-import-entry.ts`（新增）—— 实体页空态的判定与「从本机数据导入…」打开函数的登记，经 `@rxdb-admin-template/collaboration/auth` 导出。
+- `rxdb-admin-template/packages/collaboration/src/client/space-empty-state.ts`、`local-import-entry.ts`（D-28 删除）—— 实体页空态的判定与「从本机数据导入…」打开函数的登记，经 `@rxdb-admin-template/collaboration/auth` 导出。
 - `rxdb-admin-template/packages/collaboration/src/client/mount.ts` —— 首次保存说明的常驻区域；给出或撤下导入的打开函数。
 - `rxdb-admin-template/packages/collaboration/src/client/space-unavailable.ts`、`rxdb-admin-template/packages/collaboration/src/client/team-picker.ts` —— `not-member` 说明页的内容换成「还不是成员」页：说明与从邀请链接加入的入口，旧空态移除。
 - `rxdb-admin-template/packages/collaboration/src/client/sync-group.ts`（ADMIN-US-227 新增）—— 结果提示里追加首次推送与首次拉取的说明；首次推送的后半句按主干保护与合并权取。
@@ -142,7 +143,7 @@ capabilities: []
 - 前置：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（分支芯片、上下文条）
 - 前置：[ADMIN-US-238 工作台的实体页](ADMIN-US-238-team-space-entity-pages.md)（实体页壳与上下文区）
 - 前置：[ADMIN-US-229 显式推送](ADMIN-US-229-explicit-push.md)、[ADMIN-US-230 显式拉取](ADMIN-US-230-explicit-pull-visible.md)（结果提示）
-- 前置：[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)（「从本机数据导入…」入口）
+- 前置：[ADMIN-US-239 首次载入、离线浏览与从本机数据导入](ADMIN-US-239-first-load-offline-import-local.md)（「从本机数据导入…」入口随 D-28 移除，移除回归在那里）
 - 落点所在的故事：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（内核状态、`sync-result`、`useSpaceAccess()`）
 - 同阶段：[ADMIN-US-245 邀请：按角色、落地卡片一键加入](ADMIN-US-245-role-based-invite-landing-card.md)、[ADMIN-US-241 角色预设与成员管理](ADMIN-US-241-role-presets-member-management.md)、[ADMIN-US-233 权限变化的即时反馈](ADMIN-US-233-permission-change-feedback.md)（无权访问页）
 - 边界相邻：[ADMIN-US-228 术语一次切换与协作用例迁移](ADMIN-US-228-terminology-switch-e2e-migration.md)、[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)（无需审核时的合并到主干）、[ADMIN-US-267 本机工作台库下线](ADMIN-US-267-migrate-local-data-into-personal-space.md)

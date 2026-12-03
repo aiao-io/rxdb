@@ -83,7 +83,7 @@ onUnmounted(() => {
     :data-unsaved-input="inSpace && dirty ? 'true' : undefined"
     ><p
       v-if="records.kind === 'list'"
-      class="alert alert-info alert-soft mx-4 mt-2 text-sm"
+      class="alert alert-info alert-soft text-base-content mx-4 mt-2 text-sm"
       role="status"
       data-testid="space-entity-record-list"
       ><span>{{ t('space.recordList', { count: records.ids.length }) }}</span
@@ -96,13 +96,13 @@ onUnmounted(() => {
       ></p
     ><p
       v-else-if="records.kind === 'expired'"
-      class="alert alert-warning alert-soft mx-4 mt-2 text-sm"
+      class="alert alert-warning alert-soft text-base-content mx-4 mt-2 text-sm"
       role="status"
       data-testid="space-entity-record-list-expired"
       >{{ t('space.recordListExpired') }}</p
     ><p
       v-if="readonly"
-      class="alert alert-info alert-soft mx-4 mt-2 text-sm"
+      class="alert alert-info alert-soft text-base-content mx-4 mt-2 text-sm"
       role="status"
       data-testid="space-entity-readonly"
       >{{ t('space.entityReadonly', { role: t(`collaboration.${roleLabel(readonly)}`) }) }}</p

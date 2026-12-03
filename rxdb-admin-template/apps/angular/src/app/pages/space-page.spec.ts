@@ -6,7 +6,6 @@ import type { CollaborationOptions, mountCollaboration, TeamDatabaseFactory } fr
 import { collaborationEnglish } from '@rxdb-admin-template/collaboration/messages';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { collaborationLabels } from '../entities/collaboration-labels';
-import { ENTITIES } from '../entities/workbench-entities';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import SpacePage from './space-page';
 
@@ -15,7 +14,6 @@ const mocks = vi.hoisted(() => ({
   shell: { i18n: undefined as unknown as I18n },
   dispose: vi.fn<() => void>(),
   mount: vi.fn<typeof mountCollaboration>(),
-  readAnonymousRecords: vi.fn(),
   createTeamDatabase: vi.fn<TeamDatabaseFactory>()
 }));
 
@@ -26,7 +24,6 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
   return {
     ...original,
     mountCollaboration: mocks.mount,
-    readAnonymousRecords: mocks.readAnonymousRecords,
     // 同步工作台内核的替身：还没进空间，没有空间库
     defaultSyncWorkbench: () => ({
       spaceDatabase: undefined,
@@ -39,9 +36,6 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
 vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => mocks.database }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
-
-/** 协作界面交给匿名导入的数据模式清单：接线只原样转交，用一个最小的清单即可。 */
-const schema = { schemaVersion: 1, entities: [] };
 
 /** 取最近一次挂载收到的宿主元素与接线选项。 */
 function lastMount(): { host: HTMLElement; options: CollaborationOptions } {
@@ -111,7 +105,6 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     mocks.shell.i18n = createWorkbenchI18n();
     mocks.mount.mockReset().mockReturnValue(mocks.dispose);
     mocks.dispose.mockReset();
-    mocks.readAnonymousRecords.mockReset();
     TestBed.configureTestingModule({
       providers: [provideZonelessChangeDetection(), provideRouter([{ path: '**', children: [] }])]
     });
@@ -172,19 +165,9 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(listener).not.toHaveBeenCalled();
   });
 
-  it('匿名导入用工作台数据库和全部预置实体读取资产，并原样返回读取结果', async () => {
-    const records = { 'asset-1': { entity: 'Asset', fields: { name: '研发笔记本' } } };
-    mocks.readAnonymousRecords.mockResolvedValue(records);
+  it('D-28：不再把本机数据的读取交给协作界面（「从本机数据导入」已移除）', async () => {
     await renderPage();
-    const { importAnonymous } = lastMount().options;
-    if (!importAnonymous) throw new Error('缺少匿名导入接线');
-
-    await expect(importAnonymous(schema)).resolves.toBe(records);
-    expect(mocks.readAnonymousRecords).toHaveBeenCalledTimes(1);
-    const [database, entities, given] = mocks.readAnonymousRecords.mock.calls[0] ?? [];
-    expect(database).toBe(mocks.database);
-    expect(entities).toBe(ENTITIES);
-    expect(given).toBe(schema);
+    expect(lastMount().options).not.toHaveProperty('importAnonymous');
   });
 
   it('把应用的实体与字段标签交给协作界面', async () => {
@@ -195,14 +178,6 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
   it('把本端的团队库工厂交给协作界面', async () => {
     await renderPage();
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
-  });
-
-  it('匿名导入读取失败时把原始错误交还协作界面处理', async () => {
-    const failure = new Error('匿名库不可用');
-    mocks.readAnonymousRecords.mockRejectedValue(failure);
-    await renderPage();
-
-    await expect(lastMount().options.importAnonymous?.(schema)).rejects.toBe(failure);
   });
 
   it('销毁时释放协作界面，且只释放一次', async () => {

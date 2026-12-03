@@ -77,6 +77,13 @@ export class WorkspaceFeed {
   private context: { prId: string | null; recordId: string | null } = { prId: null, recordId: null };
   private tracked?: string;
   private session?: FeedSession;
+  /**
+   * 是否加入了频道：{@link WorkspaceFeed.start} 之后、{@link WorkspaceFeed.stop} 之前为 true——订阅还没成功、断线后客户端自己重试期间
+   * 也是。离线进入工作台的页面没有加入过频道，恢复联网时据此补上（ADMIN-US-252）。
+   */
+  get active(): boolean {
+    return !!this.channel;
+  }
   constructor(
     private readonly auth: SupabaseClient,
     private readonly events: FeedEvents

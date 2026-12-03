@@ -152,7 +152,7 @@ capabilities: [rxdb:US-029, rxdb:US-039]
 - 同阶段：[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（功能权限表）
 - 前序阶段：[ADMIN-US-234 只在此设备的内容：退出拦截、导出与移除](ADMIN-US-234-device-only-content-protection.md)（导出修改清单、「此设备上的数据」）、[ADMIN-US-231 「我的修改」页](ADMIN-US-231-sync-center.md)（放弃修改）、[ADMIN-US-237 进入共享工作台、路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（工作台守卫与无权访问页 `no-access`）
 - 前序阶段：[ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](ADMIN-US-227-sync-workbench-kernel-bindings-header.md)（授权快照的变化订阅、停用原因 `no-edit`、条目存储、角色常量与 `roleOf()`）、[ADMIN-US-238 工作台的实体页](ADMIN-US-238-team-space-entity-pages.md)（没有编辑权时的只读说明）
-- 前序阶段：[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)（通知扣除机制）、[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（上下文区、修改清零规则）、[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段）
+- 前序阶段：[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)（通知扣除机制）、[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（上下文区、修改清零规则）、[ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（独占段）
 - 同阶段：[ADMIN-US-243 主干保护](ADMIN-US-243-space-settings-protection-stages.md)、[ADMIN-US-272 退出工作台与接任](ADMIN-US-272-leave-space-succession.md)（在类别列上登记各自的通知；272 复用无权访问页上的说明）
 - 后续：[ADMIN-US-265 变更请求收件箱、通知与在线成员进入外壳](ADMIN-US-265-review-inbox-notifications-presence-in-shell.md)（铃铛）、[ADMIN-US-262 一步送审与请求合并](ADMIN-US-262-one-step-submit-request-merge.md)（被请求审核等通知类别；无需审核时的合并到主干）
 - D-25 不交付：[ADMIN-US-261 直接推送到主干](ADMIN-US-261-direct-push-to-main.md)、[ADMIN-US-271 空间改名、归档与恢复](ADMIN-US-271-space-rename-archive-restore.md)

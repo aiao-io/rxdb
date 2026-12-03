@@ -230,7 +230,6 @@ const invite: Probe = () => ({
 const probes: Readonly<Record<string, Probe>> = {
   'browse-changes › subscribe': () => ({ type: 'subscribe', prId: 'author-pr', subscribed: true }),
   'write › upload': upload,
-  'import-local › upload': upload,
   'create-branch › task': branch,
   'push › task': branch,
   'push › upload': upload,
@@ -348,7 +347,9 @@ const probes: Readonly<Record<string, Probe>> = {
     type: 'policy',
     stages: structuredClone(state(world).policy.stages),
     expectedVersion: state(world).policy.version
-  })
+  }),
+  // 退出工作台（ADMIN-US-272）：受测成员退出，管理员仍是六项俱全的有效成员（不变式满足）；退出之后受测成员不再是成员，所以排在最后
+  'leave-workbench › leave': () => ({ type: 'leave' })
 };
 
 /** 读取投影的探针：受测成员读到行即放行（邀请投影只对持有 manage 的成员返回行）。 */
@@ -358,10 +359,10 @@ const readProbes: Readonly<Record<string, (world: World) => Promise<boolean>>> =
 
 /**
  * 探针的顺序：会让后续夹具过期的命令放在最后——合并改变主干头（其余变更请求的合并预览随之过期），改主干保护换了策略修订号
- * （全部合并预览随之过期），一键合并到主干先改为无需审核再合并。
+ * （全部合并预览随之过期），一键合并到主干先改为无需审核再合并，退出工作台之后受测成员不再是成员（最后一个）。
  */
 const order = (key: string) =>
-  ['merge › merge', 'protection › policy', 'merge-to-main › merge_branch'].indexOf(key) + 1;
+  ['merge › merge', 'protection › policy', 'merge-to-main › merge_branch', 'leave-workbench › leave'].indexOf(key) + 1;
 
 /**
  * 表里每一行的每条命令与读取投影都要有探针（登记完整）。
@@ -393,7 +394,7 @@ const judgedByTable: Judge = (feature, granted) =>
   spaceFeatureState(feature.key, { status: 'known', permissions: granted }).state === 'available';
 
 /**
- * 矩阵：每种权限组合建一个夹具世界，逐行逐命令（合并放在最后）比对界面判定与服务端，读取投影同样比对。
+ * 矩阵：每种权限组合建一个夹具世界，先比对读取投影，再逐行逐命令（合并放在后面、退出工作台最后）比对界面判定与服务端。
  *
  * @param features - 功能权限表（或负例夹具）
  * @param granted - 要比对的权限组合
@@ -415,10 +416,11 @@ async function matrix(
       const ui = judge(feature, held);
       if (ui !== server) mismatches.push(`[${held.join(',')}] ${feature.key} › ${what}: 界面 ${ui}，服务端 ${server}`);
     };
-    for (const { feature, command } of pairs)
-      report(feature, command, await allowed(probeWorld, probes[`${feature.key} › ${command}`]));
+    // 读取投影先比对：命令探针的最后一条是退出工作台，之后受测成员已不是成员
     for (const feature of features)
       for (const read of feature.reads) report(feature, read, await readProbes[read](probeWorld));
+    for (const { feature, command } of pairs)
+      report(feature, command, await allowed(probeWorld, probes[`${feature.key} › ${command}`]));
   }
   return mismatches;
 }

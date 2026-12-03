@@ -391,6 +391,15 @@ class MemoryLoader implements WorkspaceLoader {
   prTask(prId: string): Promise<string | undefined> {
     return Promise.resolve(Object.hasOwn(this.full.prs, prId) ? this.full.prs[prId].taskId : undefined);
   }
+  ownedWork(userId: string): Promise<void> {
+    // 同 PostgreSQL 的两条计数：分支按所有者、排除已有已合并变更请求的；变更请求按作者、未送审与审核中的
+    const prs = Object.values(this.full.prs);
+    const merged = new Set(prs.filter(pr => pr.status === 'merged').map(pr => pr.taskId));
+    const branches = Object.values(this.full.tasks).filter(task => task.ownerId === userId && !merged.has(task.id));
+    const requests = prs.filter(pr => pr.authorId === userId && (pr.status === 'draft' || pr.status === 'review'));
+    this.state.owned = { ...this.state.owned, [userId]: { branches: branches.length, requests: requests.length } };
+    return Promise.resolve();
+  }
   /** 这些任务名下全部 PR 的标识。 */
   private prsOf(taskIds: readonly string[]): Set<string> {
     return new Set(

@@ -253,15 +253,17 @@ test('合并之后来源分支是终态：甲拉取后分支标「已合并」�
   await mergerSide.context.close();
   // 甲不刷新即 ↓N 加 1（ADMIN-US-262 AC#4）
   await expect(pullable).toHaveText('1', { timeout: 30_000 });
-  // 甲的本机还停在这条分支上：拉取之后芯片标「已合并」，上下文条写明不能再推送；分支菜单里没有主动作（ADMIN-US-262 AC#7），
-  // 变更请求里没有送审、撤回与重新打开的入口
-  await openView(page, '分支');
-  await pullBranch(page);
-  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
-  await expect(page.getByTestId('branch-context')).toContainText('此分支已合并，不能再推送');
+  // 甲的本机还停在这条分支上、没有未推送的修改：不刷新即起遮罩，点「拉取」回到主干（ADMIN-US-235 AC#2）；分支在菜单里标「已合并」、
+  // 只读，没有主动作（ADMIN-US-262 AC#7）；变更请求里没有送审、撤回与重新打开的入口
+  const gate = page.getByTestId('space-gate');
+  await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
+  await gate.getByTestId('merged-gate-pull').click();
+  await expect(gate).toHaveCount(0);
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk', { timeout: 30_000 });
   await branchChip(page).click();
-  await expect(page.getByTestId('branch-menu').getByTestId('branch-menu-item').first()).toBeVisible();
-  await expect(page.getByTestId('branch-main-action')).toHaveCount(0);
+  const finished = page.getByTestId('branch-menu').getByTestId('branch-menu-item').filter({ hasText: '终态' });
+  await expect(finished).toHaveAttribute('data-branch-state', 'merged');
+  await expect(finished).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Escape');
   await openPr(page, '终态 · 已合并');
   await expect(page.getByRole('heading', { name: '终态', exact: true })).toBeVisible();
@@ -305,14 +307,7 @@ test('合并之后来源分支是终态：甲拉取后分支标「已合并」�
     '分支的起点不在主干的历史上'
   );
   expect(await spaceSnapshot(page, fixture, space)).toEqual(snapshot);
-  // 回到主干：在分支芯片的下拉里选「主干」，看到合并带来的数据
-  await openView(page, '分支');
-  await branchChip(page).click();
-  await page
-    .getByTestId('branch-menu')
-    .getByTestId('branch-menu-item')
-    .filter({ hasText: /^主干$/ })
-    .click();
+  // 遮罩上的「拉取」已回到主干：看到合并带来的数据
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
   await expectList(page, '资产分类', 'name', ['终态分支的修改']);
 });

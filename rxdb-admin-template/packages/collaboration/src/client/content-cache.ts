@@ -44,6 +44,11 @@ export class ContentCache<T> {
     return known ? this.values.get(key) : undefined;
   }
 
+  /** 只读已加载的内容（过期的也算），不发起任何读取：离线时显示本次会话已读到的内容（ADMIN-US-258 AC#7）。 */
+  known(key: string): T | undefined {
+    return this.values.get(key);
+  }
+
   /** 异步读取：命中（且未过期）直接返回，加载进行中则共用它，否则发起加载；失败时抛出，调用方决定如何提示。 */
   load(key: string): Promise<T> {
     if (this.values.has(key) && !this.stale.has(key)) return Promise.resolve(this.values.get(key) as T);

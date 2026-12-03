@@ -1,9 +1,10 @@
 import type { CommitChangeUnitContent } from '@aiao/rxdb-plugin-working-tree';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError, type Notice, type Permission, type PullRequest, type Stage } from '../model.js';
 import { stagesFor } from '../protection.js';
 import { askTabs, leaveTabs, pageId } from './account-channel.js';
 import type { CollaborationController } from './controller.js';
+import { subscribeWorkbenchLeaver } from './leave-workbench-entry.js';
 import type { MergedBranch } from './merged-branch.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PulledVersion, PullSummary } from './pull-summary.js';
@@ -11,7 +12,14 @@ import type { PushConfirmInput } from './push-confirm.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal } from './shell-location.js';
 import type { SubmitDialogInput } from './submit-dialog.js';
-import { syncActionOf, SyncWorkbench, syncWorkbenchKeys, type SyncWorkbenchDependencies } from './sync-workbench.js';
+import {
+  retryFirstMs,
+  retryLimitMs,
+  syncActionOf,
+  SyncWorkbench,
+  syncWorkbenchKeys,
+  type SyncWorkbenchDependencies
+} from './sync-workbench.js';
 import type { MergedMove, TaskEntry } from './task-ledger.js';
 import { TaskLedger } from './task-ledger.js';
 import { accountHub, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
@@ -150,6 +158,8 @@ class FakeController extends EventTarget {
   });
   readonly openTask = vi.fn<(id: string) => Promise<void>>(async () => undefined);
   spaceLoading = false;
+  /** 首次载入的状态（同控制器）：停下的载入（暂停、失败）仍挂在这里，直到重试成功或离开工作台。 */
+  spaceLoad: { state: 'running' | 'paused' | 'failed' } | null = null;
   readonly confirmRequest = vi.fn<(operationId: string) => Promise<'accepted' | 'missing'>>(async () => 'accepted');
   readonly retryRequest = vi.fn<(operationId: string) => Promise<void>>(async () => undefined);
   readonly resendRequest = vi.fn<(operationId: string) => Promise<void>>(async () => undefined);
@@ -179,6 +189,8 @@ class FakeController extends EventTarget {
     })
   );
   readonly notify = vi.fn<(message: string, tone?: string) => void>();
+  /** 芯片下拉的分支清单（离线时据它取已登记分支上次在线的状态，ADMIN-US-252） */
+  branches: { id: string; state: 'local' | 'pushed' | 'in-review' | 'merged' }[] = [];
   /** 团队页：没写主干保护时按需要审核（真实团队页总带着策略）。 */
   get snapshot(): FakeSnapshot | null {
     return this.#snapshot;
@@ -194,6 +206,9 @@ class FakeController extends EventTarget {
   }
   uploadExpired() {
     return this.expired;
+  }
+  branchMenu() {
+    return this.branches;
   }
   schema() {
     return undefined;
@@ -879,6 +894,23 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(location.value).toMatchObject({ kind: 'space', role: 'editor' });
     session.switchTo('u2');
     expect(location.value).toEqual({ kind: 'local' });
+  });
+
+  it('首次载入停下（暂停或失败）时位置仍带「载入中」：同步组不挂到载入页旁边；载入状态清掉后才去掉（ADMIN-US-239 AC#2、AC#11）', async () => {
+    const { workbench, controllers, location } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, []);
+    expect(location.value).toMatchObject({ kind: 'space', loading: false });
+    controller.spaceLoad = { state: 'failed' };
+    controller.changed();
+    expect(location.value).toMatchObject({ kind: 'space', loading: true });
+    controller.spaceLoad = { state: 'paused' };
+    controller.changed();
+    expect(location.value).toMatchObject({ kind: 'space', loading: true });
+    controller.spaceLoad = null;
+    controller.changed();
+    expect(location.value).toMatchObject({ kind: 'space', loading: false });
   });
 
   it('需要处理条目跟随当前空间，按 用户 × 空间 读出', async () => {
@@ -2517,5 +2549,230 @@ describe('首次使用的说明（ADMIN-US-240）', () => {
     await workbench.state.pull();
     expect(workbench.state.lastResult?.message).toBe('已拉取 1 个主干版本');
     expect(workbench.state.lastResult?.hint).toBeUndefined();
+  });
+});
+
+describe('联网提示（ADMIN-US-252）', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  /** 浏览器的 `storage` 事件替身（Node 里没有 StorageEvent）。 */
+  const storageEvent = (key: string | null) => Object.assign(new Event('storage'), { key });
+  const flush = async () => {
+    for (let index = 0; index < 5; index++) await new Promise(resolve => setTimeout(resolve, 0));
+  };
+  /** 离线进入工作台、停在仅在此设备的「盘点」上，有 `entries` 条修改；浏览器与控制器都是离线。 */
+  async function offlineOnLocal(entries: string[], storage = memoryStorage()) {
+    vi.stubGlobal('navigator', { onLine: false });
+    const events = new EventTarget();
+    const { workbench, controllers } = setup({ events, storage });
+    workbench.controller();
+    const controller = controllers[0];
+    controller.online = false;
+    await enterWithEdits(controller, entries);
+    controller.task = { ...controller.task!, name: '盘点', nameSource: 'user', registered: false };
+    controller.snapshot = { tasks: [], prs: [] };
+    controller.changed();
+    await flush();
+    return { workbench, controller, events, storage };
+  }
+  /**
+   * 浏览器报告在线：控制器的重连在 `confirmed` 时把自己标为在线（云端确认），否则保持离线（会话层没连上）。
+   * @returns 重连被调用时控制器是否已被标为在线（内核不能先标）
+   */
+  async function goOnline(controller: FakeController, events: EventTarget, confirmed = true) {
+    vi.stubGlobal('navigator', { onLine: true });
+    let onlineBefore: boolean | undefined;
+    controller.reconnect.mockImplementationOnce(async () => {
+      onlineBefore = controller.online;
+      controller.online = confirmed;
+      controller.changed();
+    });
+    events.dispatchEvent(new Event('online'));
+    await flush();
+    return onlineBefore;
+  }
+  const goOffline = async (controller: FakeController, events: EventTarget) => {
+    vi.stubGlobal('navigator', { onLine: false });
+    events.dispatchEvent(new Event('offline'));
+    await flush();
+    expect(controller.online).toBe(false);
+  };
+
+  it('离线时没有提示、推送按离线停用；恢复联网以云端确认为准，确认之后出一次，写明当前分支待推送的项数与主干待拉取的版本数；不自动推送、不自动拉取、不计一轮（AC#1、AC#3、AC#4）', async () => {
+    const { workbench, controller, events } = await offlineOnLocal(['a', 'b']);
+    expect(workbench.state.pushable).toBe(2);
+    expect(workbench.state.pushDisabledReason?.code).toBe('offline');
+    expect(workbench.reconnect).toBeNull();
+    controller.pendingPull.mockResolvedValue(2);
+    // 浏览器报告在线之后，内核不先把控制器标为在线：交给控制器的重连，云端确认之后才是在线
+    expect(await goOnline(controller, events)).toBe(false);
+    expect(workbench.state.online).toBe(true);
+    await vi.waitFor(() => expect(workbench.reconnect?.pullable).toBe(2));
+    expect(workbench.reconnect).toEqual({ branch: '盘点', local: true, pushable: 2, pullable: 2 });
+    expect(controller.commitConfirmed).not.toHaveBeenCalled();
+    expect(controller.uploadVersions).not.toHaveBeenCalled();
+    expect(controller.pullMain).not.toHaveBeenCalled();
+    expect(workbench.state.round).toBe(0);
+    expect(workbench.state.lastResult).toBeNull();
+    expect(workbench.activity()).toEqual([]);
+  });
+
+  it('关闭之后不再出，下一次离线到在线才再出；没关闭时网络抖动只有一条，数字是最新的（AC#3、AC#9）', async () => {
+    const { workbench, controller, events, storage } = await offlineOnLocal(['a', 'b']);
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(2);
+    // 抖动：断开再联网，提示没关闭——离线期间不显示（它写的是「已恢复联网」），再联网仍是同一条，离线期间又存了一条，数字跟上
+    await goOffline(controller, events);
+    expect(workbench.reconnect).toBeNull();
+    expect(
+      [...storage.keys()]
+        .filter(key => key.startsWith('admin-collaboration-reconnect-v1:'))
+        .map(key => storage.getItem(key))
+    ).toEqual(['open']);
+    controller.database!.branches.get('main')!.entries.push(unit('c'));
+    controller.changed();
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(3);
+    workbench.dismissReconnect();
+    expect(workbench.reconnect).toBeNull();
+    expect([...storage.keys()].filter(key => key.startsWith('admin-collaboration-reconnect-v1:'))).toHaveLength(1);
+    // 关闭之后再保存、刷新状态都不再出
+    controller.changed();
+    await flush();
+    expect(workbench.reconnect).toBeNull();
+    await goOffline(controller, events);
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(3);
+  });
+
+  it('同一工作台的另一个标签页关闭了提示：经 storage 事件一并收起，不各弹一次（AC#3）', async () => {
+    const storage = memoryStorage();
+    const { workbench, controller, events } = await offlineOnLocal(['a'], storage);
+    await goOnline(controller, events);
+    const key = [...storage.keys()].find(item => item.startsWith('admin-collaboration-reconnect-v1:'))!;
+    expect(storage.getItem(key)).toBe('open');
+    const published = vi.fn();
+    workbench.subscribe(published);
+    // 另一个标签页点了关闭
+    storage.setItem(key, 'dismissed');
+    events.dispatchEvent(storageEvent(key));
+    expect(published).toHaveBeenCalled();
+    expect(workbench.reconnect).toBeNull();
+  });
+
+  it('浏览器报告在线、而云端请求不通（会话层仍离线）：状态仍是离线、推送按离线停用、不出提示；隔一段时间再试，逐次加长间隔，通了才在线并出提示（AC#9）', async () => {
+    const { workbench, controller, events } = await offlineOnLocal(['a', 'b']);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.stubGlobal('navigator', { onLine: true });
+    controller.reconnect.mockImplementation(async () => {
+      controller.online = false;
+      controller.changed();
+    });
+    events.dispatchEvent(new Event('online'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(controller.reconnect).toHaveBeenCalledTimes(1);
+    expect(workbench.state.online).toBe(false);
+    expect(workbench.state.pushDisabledReason?.code).toBe('offline');
+    expect(workbench.reconnect).toBeNull();
+    await vi.advanceTimersByTimeAsync(retryFirstMs);
+    expect(controller.reconnect).toHaveBeenCalledTimes(2);
+    // 第二次间隔翻倍：只过第一次的时长不再试
+    await vi.advanceTimersByTimeAsync(retryFirstMs);
+    expect(controller.reconnect).toHaveBeenCalledTimes(2);
+    // 撤掉拦截：下一次重连云端确认
+    controller.reconnect.mockImplementation(async () => {
+      controller.online = true;
+      controller.changed();
+    });
+    await vi.advanceTimersByTimeAsync(retryFirstMs * 2);
+    expect(controller.reconnect).toHaveBeenCalledTimes(3);
+    expect(workbench.state.online).toBe(true);
+    await vi.waitFor(() => expect(workbench.reconnect?.pushable).toBe(2));
+    // 间隔有上限：一直不通时至多每 15 秒试一次
+    expect(retryLimitMs).toBe(15_000);
+  });
+
+  it('断网时不再重试；联网之前已经在线的（没有离线过）不出提示', async () => {
+    const { workbench, controller, events } = await offlineOnLocal(['a']);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    vi.stubGlobal('navigator', { onLine: true });
+    controller.reconnect.mockImplementation(async () => undefined);
+    events.dispatchEvent(new Event('online'));
+    await vi.advanceTimersByTimeAsync(0);
+    vi.stubGlobal('navigator', { onLine: false });
+    events.dispatchEvent(new Event('offline'));
+    await vi.advanceTimersByTimeAsync(retryLimitMs * 4);
+    expect(controller.reconnect).toHaveBeenCalledTimes(2);
+    // 一直在线的页面收到一次 online 事件：没有离线过，不出提示
+    vi.stubGlobal('navigator', { onLine: true });
+    controller.online = true;
+    controller.reconnect.mockImplementation(async () => undefined);
+    events.dispatchEvent(new Event('online'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(workbench.reconnect).toBeNull();
+  });
+
+  it('联网后授权快照里没有编辑权：不出提示，推送按没有编辑权停用，修改仍计入 ↑N（AC#6）', async () => {
+    const { workbench, controller, events } = await offlineOnLocal(['a', 'b']);
+    controller.reconnect.mockImplementationOnce(async () => {
+      controller.database!.grants = ['read'];
+      controller.online = true;
+      controller.changed();
+    });
+    vi.stubGlobal('navigator', { onLine: true });
+    events.dispatchEvent(new Event('online'));
+    await flush();
+    expect(workbench.state.online).toBe(true);
+    expect(workbench.state.pushDisabledReason?.code).toBe('no-edit');
+    expect(workbench.state.pushable).toBe(2);
+    expect(workbench.reconnect).toBeNull();
+  });
+
+  it('离线冷启动没有团队页：已登记分支的状态沿用上次在线记下的，仅在此设备的分支照旧是仅在此设备（AC#1、AC#2）', async () => {
+    const { workbench, controller } = await offlineOnLocal(['a']);
+    expect(workbench.state.branch?.state).toBe('local');
+    controller.snapshot = null;
+    controller.task = { ...controller.task!, registered: true };
+    controller.branches = [{ id: 'task-1', state: 'in-review' }];
+    controller.changed();
+    await flush();
+    expect(workbench.state.branch?.state).toBe('in-review');
+    controller.branches = [];
+    controller.changed();
+    await flush();
+    expect(workbench.state.branch?.state).toBe('pushed');
+  });
+
+  it('↑N 为 0 时不出提示；推送成功、↑N 归零之后提示随之结束，之后再保存也不再出（AC#3）', async () => {
+    const empty = await offlineOnLocal([]);
+    await goOnline(empty.controller, empty.events);
+    expect(empty.workbench.reconnect).toBeNull();
+    const { workbench, controller, events } = await offlineOnLocal(['a', 'b']);
+    await goOnline(controller, events);
+    expect(workbench.reconnect?.pushable).toBe(2);
+    controller.database!.branches.get('main')!.entries.splice(0);
+    controller.changed();
+    await flush();
+    expect(workbench.state.pushable).toBe(0);
+    expect(workbench.reconnect).toBeNull();
+    controller.database!.branches.get('main')!.entries.push(unit('later'));
+    controller.changed();
+    await flush();
+    expect(workbench.state.pushable).toBe(1);
+    expect(workbench.reconnect).toBeNull();
+  });
+
+  it('断网与恢复联网时通知账号菜单重绘「退出工作台」：离线时停用、恢复联网后不刷新即可用（ADMIN-US-272 AC#8）', async () => {
+    const { controller, events } = await offlineOnLocal([]);
+    const heard = vi.fn();
+    const unsubscribe = subscribeWorkbenchLeaver(heard);
+    await goOnline(controller, events);
+    expect(heard).toHaveBeenCalled();
+    heard.mockClear();
+    await goOffline(controller, events);
+    expect(heard).toHaveBeenCalled();
+    unsubscribe();
   });
 });

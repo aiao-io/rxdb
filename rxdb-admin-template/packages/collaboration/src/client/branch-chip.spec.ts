@@ -83,7 +83,7 @@ describe('顶栏分支芯片（ADMIN-US-249）', () => {
 
 describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
   /** 带控制器的内核替身：下拉读分支清单，动作交给控制器。 */
-  function withController(branch: SyncBranch, running: string | null = null, canEdit = true) {
+  function withController(branch: SyncBranch, running: string | null = null, canEdit = true, online = true) {
     const controller = {
       snapshot: { earlier: { tasks: true } },
       branchMenu: vi.fn(() => [
@@ -105,7 +105,7 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
       })
     };
     const workbench = {
-      state: { branch, running },
+      state: { branch, running, online },
       subscribe: () => () => undefined,
       controller: () => controller,
       // 新建分支查功能权限表（ADMIN-US-242）
@@ -268,6 +268,131 @@ describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {
   });
 });
 
+describe('D-28：分支菜单承接实体页上方旧面板里的上下文条、落后说明与另存为新分支', () => {
+  function menuFor(branch: SyncBranch, options: { canPush?: boolean; online?: boolean } = {}) {
+    const controller = {
+      snapshot: { earlier: { tasks: false } },
+      branchMenu: vi.fn(() => [{ id: 'b', name: '调价', state: 'local', unpushed: branch.unpushed, fetched: true }]),
+      switchBranch: vi.fn(async () => undefined),
+      fork: vi.fn(async () => undefined),
+      failure: vi.fn(async () => undefined),
+      task: { name: '调价' },
+      online: options.online ?? true
+    };
+    const workbench = {
+      state: { branch, running: null, online: options.online ?? true },
+      subscribe: () => () => undefined,
+      controller: () => controller,
+      access: {
+        feature: (key: string) =>
+          key === 'push' && options.canPush === false ?
+            ({ state: 'disabled', reason: 'missing-permission' } as const)
+          : ({ state: 'available' } as const)
+      }
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never });
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    const menu = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
+    return { host, menu, controller };
+  }
+  beforeEach(() => {
+    const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
+      HTMLDialogElement: { prototype: HTMLDialogElement };
+    };
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+  });
+
+  it('上下文条在菜单第一行之后（不是可选的一项）；主干位置没有', () => {
+    const { menu } = menuFor({ id: 'b', name: '调价', state: 'pushed', unpushed: 2, behind: 0 });
+    const context = menu.querySelector<HTMLElement>('[data-testid="branch-context"]')!;
+    expect(context.dataset['branchState']).toBe('pushed');
+    expect(context.textContent).toContain('未推送 2 项，只存在于此设备');
+    expect(context.closest('li')?.getAttribute('role')).toBe('none');
+    expect(context.closest('[role="menuitem"]')).toBeNull();
+    expect(
+      menuFor({ id: 'trunk', name: '', state: 'trunk', unpushed: 0, behind: 0 }).menu.querySelector(
+        '[data-testid="branch-context"]'
+      )
+    ).toBeNull();
+  });
+  it('落后时写明未并入的主干版本数与下一步，紧挨着「主干」一项：点它回到主干，带上当前的未推送数；没有推送权时下一步改写', async () => {
+    const { menu, controller } = menuFor({ id: 'b', name: '调价', state: 'local', unpushed: 1, behind: 2 });
+    const behind = menu.querySelector<HTMLElement>('[data-testid="branch-behind"]')!;
+    expect(behind.dataset['behind']).toBe('2');
+    const trunk = behind.closest('li')!.nextElementSibling!.querySelector<HTMLElement>('[role="menuitem"]')!;
+    expect(trunk.dataset['branchState']).toBe('trunk');
+    trunk.click();
+    await vi.waitFor(() => expect(controller.switchBranch).toHaveBeenCalledWith(null, 1));
+    const readonly = menuFor({ id: 'b', name: '调价', state: 'local', unpushed: 1, behind: 2 }, { canPush: false });
+    expect(readonly.menu.querySelector('[data-testid="branch-behind"]')!.textContent).toContain(
+      '你现在没有编辑权：这些修改原样留在这条分支上，恢复编辑权后可以推送'
+    );
+    expect(
+      menuFor({ id: 'b', name: '调价', state: 'local', unpushed: 1, behind: 0 }).menu.querySelector(
+        '[data-testid="branch-behind"]'
+      )
+    ).toBeNull();
+  });
+  it('已合并、还留着未推送修改：菜单里有「另存为新分支…」，打开对话框，确认后交给控制器另存；离线时停用并写明需要联网；其余分支没有', async () => {
+    const { menu, controller } = menuFor({ id: 'b', name: '调价', state: 'merged', unpushed: 1, behind: 0 });
+    const fork = menu.querySelector<HTMLElement>('[data-testid="branch-fork"]')!;
+    expect(fork.textContent).toBe('另存为新分支…');
+    fork.click();
+    const dialog = document.querySelector('dialog')!;
+    [...dialog.querySelectorAll('button')].find(node => node.textContent === '另存为新分支')!.click();
+    await vi.waitFor(() => expect(controller.fork).toHaveBeenCalledWith('调价（分叉）'));
+    const offline = menuFor({ id: 'b', name: '调价', state: 'merged', unpushed: 1, behind: 0 }, { online: false }).menu;
+    expect(offline.querySelector('[data-testid="branch-fork"]')!.getAttribute('aria-disabled')).toBe('true');
+    for (const branch of [
+      { id: 'b', name: '调价', state: 'merged', unpushed: 0, behind: 0 },
+      { id: 'b', name: '调价', state: 'pushed', unpushed: 1, behind: 0 }
+    ] as const)
+      expect(menuFor(branch).menu.querySelector('[data-testid="branch-fork"]')).toBeNull();
+  });
+  it('「另存为新分支…」要编辑权（同推送行）：被改为只读成员时保留、停用、可聚焦并写明原因，点了不打开对话框', async () => {
+    const { menu, controller } = menuFor(
+      { id: 'b', name: '调价', state: 'merged', unpushed: 1, behind: 0 },
+      { canPush: false }
+    );
+    const fork = menu.querySelector<HTMLElement>('[data-testid="branch-fork"]')!;
+    expect(fork.getAttribute('aria-disabled')).toBe('true');
+    expect(fork.hasAttribute('disabled')).toBe(false);
+    expect(fork.getAttribute('aria-description')).toBe('没有编辑权，不能另存为新分支');
+    expect(fork.title).toBe('没有编辑权，不能另存为新分支');
+    fork.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(document.querySelector('dialog')).toBeNull();
+    expect(controller.fork).not.toHaveBeenCalled();
+  });
+  it('读屏：上下文条与落后说明经 aria-describedby 作为菜单的描述读出；标识在重绘之间不变；主干位置没有说明时菜单不带描述', () => {
+    const { host, menu } = menuFor(
+      { id: 'b', name: '调价', state: 'local', unpushed: 1, behind: 2 },
+      { canPush: false }
+    );
+    const ids = menu.getAttribute('aria-describedby')!.split(' ');
+    const described = ids.map(id => menu.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset['testid']);
+    expect(described).toEqual(['branch-context', 'branch-behind']);
+    expect(menu.querySelector('[data-testid="branch-behind"]')!.textContent).toContain('恢复编辑权后可以推送');
+    // 收起再打开（整个下拉重绘）：关联照旧指向同一段说明
+    const chip = host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!;
+    chip.click();
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    const again = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
+    expect(again).not.toBe(menu);
+    expect(again.getAttribute('aria-describedby')).toBe(ids.join(' '));
+    const other = menuFor({ id: 'c', name: '盘点', state: 'pushed', unpushed: 0, behind: 0 }).menu;
+    expect(other.getAttribute('aria-describedby')!.split(' ')).toHaveLength(1);
+    expect(other.getAttribute('aria-describedby')).not.toBe(ids[0]);
+    expect(
+      menuFor({ id: 'trunk', name: '', state: 'trunk', unpushed: 0, behind: 0 }).menu.hasAttribute('aria-describedby')
+    ).toBe(false);
+  });
+});
+
 describe('新建分支：把已推送分支上的修改带过去（ADMIN-US-273）', () => {
   beforeEach(() => {
     const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
@@ -420,5 +545,125 @@ describe('分支菜单里的主动作（ADMIN-US-262）', () => {
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(blocked.workbench.submit).not.toHaveBeenCalled();
     expect(withMainAction(null).item()).toBeNull();
+  });
+});
+
+describe('离线时的芯片下拉（ADMIN-US-252 AC#2）', () => {
+  it('写明当前离线、状态是上次联网时的值；此设备有的分支照常切换，没有取回的保留、停用并写明需要联网；在线时没有这句', async () => {
+    const window = (globalThis as unknown as { document: Document }).document.defaultView as unknown as {
+      HTMLDialogElement: { prototype: HTMLDialogElement };
+    };
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const controller = {
+      snapshot: null,
+      branchMenu: vi.fn(() => [
+        { id: 'p', name: '盘点', state: 'local', unpushed: 2, fetched: true },
+        { id: 'a', name: '甲', state: 'pushed', unpushed: 1, fetched: true },
+        { id: 'd', name: '丁', state: 'pushed', unpushed: 0, fetched: false }
+      ]),
+      switchBranch: vi.fn(async () => undefined),
+      failure: vi.fn(async () => undefined),
+      unsavedInput: false,
+      ensureSaved: vi.fn()
+    };
+    const listeners = new Set<() => void>();
+    const branch: SyncBranch = { id: 'p', name: '盘点', state: 'local', unpushed: 2, behind: 0 };
+    const workbench = {
+      state: { branch, running: null, online: false },
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+      controller: () => controller,
+      access: { feature: () => ({ state: 'available' }) as const }
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never });
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    const menu = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
+    expect(menu.querySelector('[data-testid="branch-menu-offline"]')?.textContent).toBe(
+      '当前离线：各分支的状态是上次联网时的值'
+    );
+    const item = (id: string) =>
+      menu.querySelector<HTMLElement>(`[data-testid="branch-menu-item"][data-branch-id="${id}"]`)!;
+    expect(item('a').textContent).toBe('甲 · 已推送 · 未推送 1');
+    expect(item('a').getAttribute('aria-disabled')).toBeNull();
+    expect(item('d').textContent).toBe('丁 · 已推送 · 未取回');
+    expect(item('d').getAttribute('aria-disabled')).toBe('true');
+    expect(item('d').hasAttribute('disabled')).toBe(false);
+    expect(item('d').getAttribute('aria-description')).toBe('需要联网才能取回这条分支');
+    item('d').click();
+    expect(controller.switchBranch).not.toHaveBeenCalled();
+    item('a').click();
+    await vi.waitFor(() => expect(controller.switchBranch).toHaveBeenCalledWith('a', 2));
+    // 联网之后没有这句，没取回的照常可点（点了取回）
+    workbench.state = { ...workbench.state, online: true };
+    listeners.forEach(listener => listener());
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    const online = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
+    expect(online.querySelector('[data-testid="branch-menu-offline"]')).toBeNull();
+    expect(
+      online
+        .querySelector<HTMLElement>('[data-testid="branch-menu-item"][data-branch-id="d"]')!
+        .getAttribute('aria-disabled')
+    ).toBeNull();
+  });
+
+  it('此设备上已锁定的分支（退出账号时锁定、还没联网重新验证）：离线时保留、停用、可聚焦并写明要联网重新验证身份，点了不切换；联网后照常可点；离线说明随菜单的描述读出', async () => {
+    const controller = {
+      snapshot: null,
+      branchMenu: vi.fn(() => [
+        { id: 'p', name: '盘点', state: 'local', unpushed: 0, fetched: true },
+        { id: 'a', name: '甲', state: 'pushed', unpushed: 0, fetched: true, locked: true }
+      ]),
+      switchBranch: vi.fn(async () => undefined),
+      failure: vi.fn(async () => undefined),
+      unsavedInput: false,
+      ensureSaved: vi.fn()
+    };
+    const listeners = new Set<() => void>();
+    const workbench = {
+      state: {
+        branch: { id: 'p', name: '盘点', state: 'local', unpushed: 0, behind: 0 } as SyncBranch,
+        running: null,
+        online: false
+      },
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+      controller: () => controller,
+      access: { feature: () => ({ state: 'available' }) as const }
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never });
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    const menu = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
+    const locked = menu.querySelector<HTMLElement>('[data-testid="branch-menu-item"][data-branch-id="a"]')!;
+    expect(locked.textContent).toBe('甲 · 已推送');
+    expect(locked.getAttribute('aria-disabled')).toBe('true');
+    expect(locked.hasAttribute('disabled')).toBe(false);
+    expect(locked.getAttribute('aria-description')).toBe('需要联网重新验证身份后才能打开这条分支');
+    expect(locked.title).toBe('需要联网重新验证身份后才能打开这条分支');
+    locked.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(controller.switchBranch).not.toHaveBeenCalled();
+    const described = menu
+      .getAttribute('aria-describedby')!
+      .split(' ')
+      .map(id => menu.querySelector<HTMLElement>(`[id="${id}"]`)?.dataset['testid']);
+    expect(described).toEqual(['branch-menu-offline', 'branch-context']);
+    // 停用的一项点了不收起下拉：联网之后下拉随内核重绘
+    workbench.state = { ...workbench.state, online: true };
+    listeners.forEach(listener => listener());
+    const online = host.querySelector<HTMLElement>('[data-testid="branch-menu"]')!;
+    const item = online.querySelector<HTMLElement>('[data-testid="branch-menu-item"][data-branch-id="a"]')!;
+    expect(item.getAttribute('aria-disabled')).toBeNull();
+    item.click();
+    await vi.waitFor(() => expect(controller.switchBranch).toHaveBeenCalledWith('a', 0));
   });
 });

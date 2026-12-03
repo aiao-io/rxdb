@@ -7,6 +7,7 @@ import {
   act,
   bilingual,
   branchChip,
+  closeBranchMenu,
   createPr,
   createRecord,
   createTask,
@@ -18,6 +19,7 @@ import {
   login,
   mergedElsewhere,
   mergeToMain,
+  openBranchMenu,
   openPr,
   openView,
   pullBranch,
@@ -332,9 +334,10 @@ test(
     // 推送停用并写明出路；需要处理里写明拉取时搬走
     const push = syncGroup(page).getByTestId('sync-action');
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
-    await expect(page.getByTestId('branch-context')).toContainText(
+    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toContainText(
       t('此分支已合并，不能再推送；未推送的修改在拉取时搬到一条新分支，与主干新版本不一致时在需要处理里导出或放弃')
     );
+    await closeBranchMenu(page);
     await openView(page, '我的修改');
     await expect(mergedItem(page)).toHaveAttribute('data-subkind', 'pending');
     await expect(mergedItem(page)).toContainText(

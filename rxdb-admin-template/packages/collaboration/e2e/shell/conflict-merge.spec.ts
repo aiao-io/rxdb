@@ -10,8 +10,7 @@ import {
   prepareConflict,
   rpc,
   state,
-  t,
-  tPattern
+  t
 } from '../support/index.js';
 
 /**
@@ -56,13 +55,15 @@ test(
     );
     // 三方合并预览列出这处冲突，选择之前批准与合并都不可用
     await page.getByRole('tab', { name: t('数据变更'), exact: true }).click();
-    const conflicts = page.getByRole('heading', { name: tPattern('冲突：{v0} / {v1}', { v0: '.+', v1: '.+' }) });
-    await expect(conflicts).toHaveCount(1);
-    await expect(conflicts).toHaveText(t('冲突：{v0} / {v1}', { v0: baseline.recordId, v1: 'status' }));
+    // 冲突在「处理冲突」对话框里逐项处理（ADMIN-US-255 步骤二）
+    await page.getByTestId('conflict-open').click();
+    const dialog = page.getByTestId('conflict-dialog');
+    const item = dialog.locator(`[data-testid="conflict-item"][data-conflict-key="${baseline.recordId}/status"]`);
+    await expect(item).toHaveCount(1);
     await expect(page.getByRole('button', { name: t('批准当前合并预览'), exact: true })).toHaveCount(0);
     await expect(page.getByTestId('pr-merge')).toHaveCount(0);
-    await page.getByLabel(t('冲突处理'), { exact: true }).selectOption('source');
-    await page.getByRole('button', { name: t('按所选重新生成合并预览'), exact: true }).click();
+    await item.getByTestId('conflict-use-source').check();
+    await dialog.getByTestId('conflict-confirm').click();
     await expect(
       page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
     ).toBeVisible();
@@ -73,10 +74,16 @@ test(
     await expect(
       reviewerSide.page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
     ).toBeVisible();
-    await expect(reviewerSide.page.getByLabel(t('冲突处理'), { exact: true })).toHaveCount(0);
-    await expect(reviewerSide.page.getByRole('button', { name: t('按所选重新生成合并预览'), exact: true })).toHaveCount(
-      0
-    );
+    // 审核者只能查看冲突：对话框里没有可改的控件与确认按钮（ADMIN-US-255 AC#8）
+    const view = reviewerSide.page.getByTestId('conflict-open');
+    await expect(view).toHaveText(t('查看冲突'));
+    await view.click();
+    const readonly = reviewerSide.page.getByTestId('conflict-dialog');
+    await expect(readonly).toBeVisible();
+    await expect(readonly.locator('input, select')).toHaveCount(0);
+    await expect(readonly.getByTestId('conflict-confirm')).toHaveCount(0);
+    await reviewerSide.page.keyboard.press('Escape');
+    await expect(readonly).toHaveCount(0);
     await reviewerSide.page.getByRole('button', { name: t('批准当前合并预览'), exact: true }).click();
     await expect(reviewerSide.page.getByText(progress(1, true), { exact: true })).toBeVisible();
     // 合并者合并

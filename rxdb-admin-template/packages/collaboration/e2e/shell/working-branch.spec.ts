@@ -2,6 +2,7 @@ import { expect, test, type Page, type Request } from '@playwright/test';
 import { roleFixture } from '../fixtures.js';
 import {
   bilingual,
+  closeBranchMenu,
   createRecord,
   createTask,
   editor,
@@ -10,6 +11,7 @@ import {
   expectList,
   login,
   openBranch,
+  openBranchMenu,
   syncGroup,
   t
 } from '../support/index.js';
@@ -19,7 +21,8 @@ import {
  */
 
 const chip = (page: Page) => page.getByTestId('branch-chip');
-const context = (page: Page) => page.getByTestId('branch-context');
+/** 分支菜单里的上下文条（D-28：从实体页上方移入分支菜单）。 */
+const context = async (page: Page) => (await openBranchMenu(page)).getByTestId('branch-context');
 const badge = (page: Page) => syncGroup(page).getByTestId('sync-pushable-count');
 /** 芯片与下拉第一行的文字（与 branch-chip.ts 同样拼法）：分支名是用户内容，不经翻译。 */
 const branchText = (name: string, ...parts: string[]) => [t('分支：{v0}', { v0: name }), ...parts].join(' · ');
@@ -45,7 +48,8 @@ test(
     await expect(chip(page)).toHaveAttribute('data-branch-state', 'trunk');
     await expect(chip(page)).toHaveText(t('主干'));
     await expect(chip(page)).toHaveAttribute('aria-label', t('当前位置：主干'));
-    await expect(context(page)).toHaveCount(0);
+    await expect(await context(page)).toHaveCount(0);
+    await closeBranchMenu(page);
     await entityTab(page, '资产分类');
     await entityTab(page, '资产');
     await expect(chip(page)).toHaveAttribute('data-branch-state', 'trunk');
@@ -70,10 +74,10 @@ test(
       'aria-label',
       branchText(name, t('仅在此设备'), t('未推送 {v0} 条记录', { v0: 1 }))
     );
-    await expect(context(page)).toContainText(
+    await expect(await context(page)).toContainText(
       t('修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干')
     );
-    await expect(context(page)).toHaveAttribute('role', 'status');
+    await closeBranchMenu(page);
     expect(sent).toEqual([]);
     await page.reload();
     await expect(chip(page)).toHaveText(branchText(name, t('仅在此设备'), t('未推送 {v0}', { v0: 1 })));

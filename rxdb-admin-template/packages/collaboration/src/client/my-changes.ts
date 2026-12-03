@@ -18,6 +18,7 @@ import { attentionCard } from './attention-card.js';
 import type { AttentionAction, AttentionItem } from './attention.js';
 import { unpushedDeviceOnly } from './branch-context.js';
 import type { CollaborationController } from './controller.js';
+import { changeTable } from './diff-table.js';
 import {
   badge,
   button,
@@ -37,6 +38,7 @@ import {
   type TabItem
 } from './elements.js';
 import { dateTime, relativeTime, shortId, timeElement, versionTitle } from './format.js';
+import { historyPath } from './history-view.js';
 import { icon, type IconName } from './icons.js';
 import { entityText, fieldText } from './labels.js';
 import {
@@ -50,6 +52,7 @@ import {
   type PendingChanges,
   type UnfinishedVersion
 } from './my-changes-data.js';
+import { myChangesHistory, type MyChangesHistorySource } from './my-changes-history.js';
 import { commandName, operationIdOf, versionedCommands } from './pending-requests.js';
 import type { PendingOperation, PendingRow } from './pending-rows.js';
 import { operationLabels, recordName, shownValue } from './pending-text.js';
@@ -80,8 +83,9 @@ export type MyChangesWorkbench = Pick<
   'state' | 'access' | 'persisted' | 'stale' | 'subscribe' | 'pushWith' | 'retryUpload' | 'activity' | 'attend'
 >;
 
-/** 页面用到的控制器成员：读清单与数据模式、放弃修改、未保存输入的拦截与变化通知。 */
+/** 页面用到的控制器成员：读清单与数据模式、放弃修改、未保存输入的拦截与变化通知，以及历史页签的版本历史（ADMIN-US-258）。 */
 export type MyChangesController = MyChangesSource &
+  MyChangesHistorySource &
   Pick<
     CollaborationController,
     | 'schema'
@@ -827,7 +831,9 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   // —— 历史页签 ——
   const historyPanel = (state: SyncWorkbenchState): HTMLElement => {
     const pane = element('div', '', 'flex min-w-0 flex-col gap-4');
-    pane.append(incomingView(state), activityView(workbench.activity()));
+    // 本分支与主干两组（ADMIN-US-258 AC#12）：与历史页同一个行渲染，「在历史页查看」带版本标识打开历史页
+    const history = myChangesHistory(controller, { navigate: options.navigate, redraw: render });
+    pane.append(incomingView(state), history, activityView(workbench.activity()));
     return split(pane, versionDetail());
   };
   /** 待拉取的版本：主干与当前分支两组，各一个版本一行；合计取内核的 ↓N，显示上次检查时间。 */
@@ -886,6 +892,10 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       element('span', ' · ', '', true),
       timeElement(version.createdAt)
     );
+    // 各行标明尚未拉取（ADMIN-US-258 AC#12）
+    const mark = badge('尚未拉取', 'warning');
+    mark.dataset['testid'] = 'my-changes-incoming-pending';
+    meta.append(element('span', ' ', '', true), mark);
     node.append(title, meta);
     node.addEventListener('click', () => selectVersion(version.id, true));
     return node;
@@ -935,8 +945,34 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     const identifier = element('dd');
     identifier.append(code(shortId(version.id), version.id));
     meta.append(identifier);
-    pane.append(heading, meta);
+    pane.append(heading, meta, ...incomingChanges(version));
     return pane;
+  };
+  /**
+   * 待拉取版本的逐字段改动与「在历史页查看」（ADMIN-US-258 AC#12）：只读，读到之前显示占位；分支上的版本带分支标识打开历史页的分支位置。
+   */
+  const incomingChanges = (version: IncomingVersion): HTMLElement[] => {
+    const content =
+      controller.online ? controller.commitContent(version.id) : controller.loadedCommitContent(version.id);
+    const schema = controller.schema();
+    const group = view.incoming?.groups.find(item => item.versions.includes(version));
+    const branch = group?.kind === 'branch' ? (controller.task?.context.taskId ?? null) : null;
+    const open = button('在历史页查看', () => options.navigate(historyPath({ branch, version: version.id })), false, {
+      icon: 'history',
+      size: 'xs',
+      testid: 'my-changes-history-open'
+    });
+    open.classList.add('self-start');
+    if (!content || !schema)
+      return [controller.online ? loading() : element('p', '需要联网才能读取这个版本的改动'), open];
+    return [
+      element('h4', '这个版本的改动', 'text-sm font-semibold'),
+      changeTable(content.changes, schema, content.records, {
+        key: `incoming:${version.id}`,
+        columns: ['改前', '改后']
+      }),
+      open
+    ];
   };
 
   // —— 页底 ——
@@ -1333,7 +1369,7 @@ function staleNotice(): HTMLElement {
   const node = element(
     'p',
     '清单在你核对之后有变化，已换成最新的修改；核对后再点一次推送',
-    'alert alert-warning alert-soft text-sm'
+    'alert alert-warning alert-soft text-base-content text-sm'
   );
   node.dataset['testid'] = 'my-changes-stale';
   node.setAttribute('role', 'status');

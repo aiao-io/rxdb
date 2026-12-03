@@ -198,21 +198,17 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   expect(main).toContain('工作站');
   expect(main).toContain('130');
   expect(main).toContain('安装系统');
-  // 从历史恢复会在最新的主干上新建分支：先把合并进来的主干版本拉取到本机（D-26 先拉取）
+  // 先把合并进来的主干版本拉取到本机（D-26 先拉取）
   await pullBranch(page);
-  // 历史与审计里新的在上：最新一次合并
+  // 历史与审计里最新的主干版本不能恢复（ADMIN-US-258：恢复到它没有改动）；在最新主干上另起一条分支复核
   await openView(page, '历史与审计');
-  const restore = page
-    .locator('details')
-    .filter({ has: page.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true, includeHidden: true }) })
-    .first();
-  await restore.locator(':scope > summary').click();
-  await checkUpdates(page);
-  await expect(restore).toHaveAttribute('open', '');
-  await restore.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true }).click();
-  await expect(branchChip(page)).toContainText('分支：恢复 ');
+  const latest = page.locator(`[data-testid="history-row"][data-version-id="${(await state(page, fixture)).head}"]`);
+  await latest.locator(':scope > details > summary').click();
+  await expect(latest.getByTestId('history-restore')).toHaveAttribute('data-disabled-reason', 'latest');
+  await createTask(page, '复核');
+  await expect(branchChip(page)).toContainText('分支：复核');
   expect(await recordValue(page, '资产', ['name', '工作站'], '购入价')).toBe('130');
-  // 恢复的是与当前主干相同的版本：没有需要恢复的改动，也没有没推送的版本
+  // 新分支在最新主干上：没有改动，也没有没推送的版本
   await expectUnpushed(page, 0);
   expect(await mainRecords(page, fixture, fixture)).toContain('130');
   const firstHistory = await state(page, fixture);
@@ -220,17 +216,17 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expectUnpushed(page);
   await pushBranch(page);
   await createPr(page);
-  await expect(page.getByRole('button', { name: /^恢复 .* · 待审核$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: '复核 · 待审核', exact: true })).toBeVisible();
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
   await page.getByTestId('pr-merge').click();
   await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   await checkUpdates(reviewPage);
-  await openPr(reviewPage, /^恢复 .* · 待审核$/);
+  await openPr(reviewPage, '复核 · 待审核');
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
-  await expect(page.getByRole('button', { name: /^恢复 .* · 已合并$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: '复核 · 已合并', exact: true })).toBeVisible();
   const finalHistory = await state(page, fixture);
   const otherHistory = await state(reviewPage, fixture);
   expect(otherHistory.head).toBe(finalHistory.head);
@@ -335,7 +331,8 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   const changes = page.getByRole('tabpanel', { name: '数据变更', exact: true });
   await expect(changes).toContainText('工作站');
   await expect(changes).toContainText('安装系统');
-  expect(await changes.getByRole('cell', { name: '删除', exact: true }).count()).toBeGreaterThanOrEqual(3);
+  // 差异表按记录分组（ADMIN-US-255）：删除的三条记录各标「删除」
+  expect(await changes.locator('[data-testid="diff-record"][data-change-kind="delete"]').count()).toBe(3);
   await reviewContext.close();
 });
 
@@ -461,39 +458,6 @@ test('错误账号不能消费邀请；验证码不可重复登录', async ({ pa
   await expect(other).toHaveURL(/\/login\?redirect=/);
   await expect(other.getByTestId('account-menu')).toHaveCount(0);
   await context.close();
-});
-
-test('本机数据只在预览确认后复制到新分支，原库与主干均保持原样', async ({ page, request }) => {
-  const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
-  // 全站都要登录：先登录，再在本机工作台录入（本机库按账号分开，这里是管理员自己的库，ADMIN-US-222）
-  await login(page, fixture.admin, '/local/entities/assets/AssetCategory');
-  await page.getByRole('button', { name: '+ 新增', exact: true }).click();
-  await page.getByRole('group', { name: '分类名' }).getByRole('textbox').fill('匿名保留分类');
-  await page.getByRole('button', { name: '保存', exact: true }).click();
-  await expect(page.getByRole('tab', { name: '基本信息', exact: true })).toHaveCount(0);
-  await page.goto('/');
-  await enterWorkbench(page);
-  await expect(branchChip(page)).not.toContainText('分支：从本机数据导入');
-  await page.getByRole('button', { name: '从本机数据导入…', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('1 条本机记录');
-  await expect(page.getByRole('dialog')).toContainText('匿名保留分类');
-  await page.getByRole('button', { name: '导入到新分支', exact: true }).click();
-  // 匿名记录作为普通编辑写进新任务的工作树：已保存、未提交，也没有上传
-  await expectList(page, '资产分类', 'name', ['匿名保留分类']);
-  await expectUnpushed(page, 1);
-  await page.goto('/local/entities/assets/AssetCategory');
-  await expect
-    .poll(() =>
-      page
-        .getByTestId('entity-shell')
-        .locator('canvas')
-        .first()
-        .evaluate(canvas => {
-          const table = (canvas as HTMLCanvasElement & { __vtable__?: { records?: { name?: string }[] } }).__vtable__;
-          return table?.records?.map(record => record.name);
-        })
-    )
-    .toContain('匿名保留分类');
 });
 
 test('语言切换保留未保存输入，产品文案与用户数据分离', async ({ page, request }) => {
@@ -695,7 +659,9 @@ test('工作台与本机数据之间往返：本机数据看不到工作台的�
   await login(reviewer, fixture.reviewer);
   await accept(reviewer, fixture, baseURL);
   await enterWorkbench(reviewer);
-  // 在线状态经 Realtime Presence：受邀者进入工作台即上报；离开工作台（去本机数据）后不再显示过期位置（ADMIN-US-215 AC#2）
+  // 在线状态经 Realtime Presence：受邀者进入工作台即上报；离开工作台（去本机数据）后不再显示过期位置（ADMIN-US-215 AC#2）。
+  // 在线成员在变更请求页的页头里（D-28：实体页上方没有页头）
+  await openView(page, '变更请求');
   await expect(presence(page)).toContainText(fixture.reviewer.email, { timeout: 20_000 });
   await reviewer.goto('/local');
   await expect(reviewer.getByTestId('local-data-banner')).toBeVisible();
@@ -1055,6 +1021,8 @@ test('Presence 显示在线成员与查看位置，离开后消失，不写数�
   const other = await context.newPage();
   await login(other, fixture.reviewer);
   await accept(other, fixture, baseURL);
+  // 在线成员在变更请求页的页头里（D-28：实体页上方没有页头）
+  await openView(page, '变更请求');
   await expect(presence(page)).toContainText(fixture.reviewer.email);
   await openPr(other, 'seen · 待审核');
   // 在线成员面板里，这个成员的那一项显示他正在查看的 PR（显示 PR 标题）
@@ -1078,6 +1046,8 @@ test('撤权：被撤成员立即从在线列表消失并锁定，令牌刷新�
   const other = await context.newPage();
   await login(other, fixture.reviewer);
   await accept(other, fixture, baseURL);
+  // 在线成员在变更请求页的页头里（D-28：实体页上方没有页头）
+  await openView(page, '变更请求');
   await expect(presence(page)).toContainText(fixture.reviewer.email);
   // 测试进程里同一账号的另一个会话，直接在真栈上订阅团队的私有频道
   const { otp } = (await (
@@ -1321,24 +1291,25 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   await pullBranch(page);
   // 历史与审计里第一次合并的那个版本（界面上显示短 ID，完整 ID 在 data 属性里）：从它创建恢复草稿
   await openView(page, '历史与审计');
-  const version = page.locator(`details[data-commit-id="${first}"]`);
-  await version.locator(':scope > summary').click();
-  await version.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true }).click();
-  await expect(branchChip(page)).toContainText('分支：恢复 第一版');
+  const version = page.locator(`[data-testid="history-row"][data-version-id="${first}"]`);
+  await version.locator(':scope > details > summary').click();
+  await version.getByTestId('history-restore').click();
+  await page.getByTestId('history-restore-confirm').getByTestId('history-restore-accept').click();
+  await expect(branchChip(page)).toContainText('分支：恢复到 合并：第一版');
   await expectList(page, '资产分类', 'name', ['第一版名称']);
   await expectUnpushed(page, 1);
   await expect(page.getByText('修改来自历史版本的恢复，推送后形成新的版本', { exact: true })).toBeVisible();
   // 恢复只改了任务的工作树：共享头没动
   expect((await state(page, fixture)).head).toBe(second.head);
   await pushBranch(page);
-  const restoreTask = (await state(page, fixture)).tasks.find(task => task.name.startsWith('恢复 第一版'))!;
+  const restoreTask = (await state(page, fixture)).tasks.find(task => task.name.startsWith('恢复到 合并：第一版'))!;
   expect(await commitOf(page, fixture, restoreTask.head)).toEqual({
     parentIds: [second.head],
     kind: 'normal',
     authorId: fixture.admin.id
   });
   await createPr(page);
-  await expect(page.getByRole('button', { name: /^恢复 第一版.* · 待审核$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^恢复到 合并：第一版.* · 待审核$/ })).toBeVisible();
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   await page.getByTestId('pr-merge').click();
@@ -1347,12 +1318,12 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   const reviewer = await reviewContext.newPage();
   await login(reviewer, fixture.reviewer);
   await accept(reviewer, fixture, baseURL);
-  await openPr(reviewer, /^恢复 第一版.* · 待审核$/);
+  await openPr(reviewer, /^恢复到 合并：第一版.* · 待审核$/);
   await reviewer.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewer.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
-  await expect(page.getByRole('button', { name: /^恢复 第一版.* · 已合并$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^恢复到 合并：第一版.* · 已合并$/ })).toBeVisible();
   const merged = await state(page, fixture);
   const main = await mainRecords(page, fixture, fixture);
   expect(main).toContain('第一版名称');

@@ -147,4 +147,14 @@ describe('私有频道上的失效通知、撤权与在线状态', () => {
     expect(channels[1].tracked).toEqual([]);
     expect(events.status).not.toHaveBeenCalled();
   });
+  it('是否加入了频道：开始之后即为是（订阅还没成功、断线重试中也是），停止之后为否', () => {
+    const { channels, feed } = setup();
+    expect(feed.active).toBe(false);
+    feed.start({ teamId: 'team', appId: 'assets' }, session);
+    expect(feed.active).toBe(true);
+    channels[0].status('CHANNEL_ERROR');
+    expect(feed.active).toBe(true);
+    feed.stop();
+    expect(feed.active).toBe(false);
+  });
 });

@@ -1,0 +1,787 @@
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { diffRecords } from '../../src/changes.js';
+import { testPointsKey } from '../../src/client/test-points.js';
+import type { ChangeSet, Records } from '../../src/model.js';
+import { roleFixture, type RoleFixture } from '../fixtures.js';
+import {
+  accountContext,
+  act,
+  bilingual,
+  branchChip,
+  branchMenuNames,
+  checkUpdates,
+  countCommands,
+  createRecord,
+  createTask,
+  editRecord,
+  enterWorkbench,
+  exchangeCommit,
+  expectForbidden,
+  expectList,
+  expectUnpushed,
+  insertCategory,
+  login,
+  mergedElsewhere,
+  openBranch,
+  openView,
+  pullBranch,
+  pushBranch,
+  rows,
+  rpc,
+  scope,
+  secondTab,
+  state,
+  t,
+  uiLanguage
+} from '../support/index.js';
+
+/**
+ * 版本历史、对比与恢复（ADMIN-US-258）的三端用例：三个 Playwright 项目跑同一份文件（AC#11），带 `@bilingual` 的用例中文与英文各一遍。
+ *
+ * 主干的版本由管理员绕过界面合并进去（`mergedElsewhere`，与一键合并同一条命令），分支上的版本经命令入口推送；界面只验历史页
+ * （`history-page`）与「我的修改」页的历史页签（`my-changes-history`）。历史页的一行是 `history-row`（`data-version-id`、
+ * `data-pulled`、`data-kind` 为 merge 或 branch），行首的勾选框 `history-select`，对比入口 `history-compare`、结果
+ * `history-compare-result`（较早与较晚的版本 `history-compare-older`、`history-compare-newer`，净差异是 `diff-table`）；恢复入口
+ * `history-restore`（停用时带 `data-disabled-reason`，原因在 `history-restore-reason`），确认框 `history-restore-confirm`。
+ * 位置选择器 `history-position` 的取值是分支标识（主干为空），写在地址的 `branch` 查询参数里；「在历史页查看」带 `version` 参数定位到那一行。
+ *
+ * 单测与集成测试已覆盖、这里不重复的：每页 50 行与「加载更早的版本」（`history-view.spec.ts`）、对比上限（`derive.spec.ts`）、
+ * 数据模式不认识的版本被拒（`controller.spec.ts` 的提示与 `team-tasks.spec.ts` 的零变化）、记录数读取函数的权限矩阵
+ * （`read-projections.integration.spec.ts`）。
+ */
+
+/** 资产与分类的命名空间（`diffRecords` 的第三个参数）。 */
+const assets = () => 'assets';
+const historyPage = (page: Page) => page.getByTestId('history-page');
+/** 历史页里某个版本的那一行。 */
+const row = (page: Page, id: string) =>
+  historyPage(page).locator(`[data-testid="history-row"][data-version-id="${id}"]`);
+const allRows = (page: Page) => historyPage(page).getByTestId('history-row');
+const position = (page: Page) => page.getByTestId('history-position');
+const confirmBox = (page: Page) => page.getByTestId('history-restore-confirm');
+/** 净差异或改动表里的一条记录与它的一个字段行。 */
+const diffRecord = (host: Locator, id: string) => host.locator(`[data-testid="diff-record"][data-record-id="${id}"]`);
+const diffField = (host: Locator, id: string, name: string) =>
+  diffRecord(host, id).locator(`[data-testid="diff-field"][data-field="${name}"]`);
+/** 合并版本在界面上的标题与人物（与 `versionLabel()` 同样拼法；标题是用户内容，不经翻译）。 */
+const mergeTitle = (title: string) => t('合并：{v0}', { v0: title });
+const person = (role: '合并人' | '作者', email: string) => t('{v0}：{v1}', { v0: t(role), v1: email });
+/** 恢复出的新分支的名称：「恢复到」加那一行的标题。 */
+const restoredName = (title: string) => t('恢复到 {v0}', { v0: mergeTitle(title) });
+const branchName = (name: string) => t('分支：{v0}', { v0: name });
+
+/** 展开一行（已展开时不动），等它展开。 */
+async function expand(page: Page, id: string) {
+  const details = row(page, id).locator(':scope > details');
+  await expect(details).toBeVisible({ timeout: 20_000 });
+  if ((await details.getAttribute('open')) === null) await details.locator(':scope > summary').click();
+  await expect(details).toHaveAttribute('open', '');
+}
+
+/** 展开一行并点「恢复到此版本」，交回确认框。 */
+async function openRestore(page: Page, id: string) {
+  await expand(page, id);
+  const entry = row(page, id).getByTestId('history-restore');
+  await expect(entry).not.toHaveAttribute('aria-disabled', 'true');
+  await entry.click();
+  await expect(confirmBox(page)).toBeVisible();
+  return confirmBox(page);
+}
+
+/** 在历史页对一个主干版本恢复并确认，等位置切到新分支。 */
+async function restore(page: Page, id: string, name: string) {
+  await openView(page, '历史与审计');
+  const dialog = await openRestore(page, id);
+  await dialog.getByTestId('history-restore-accept').click();
+  await expect(branchChip(page)).toContainText(branchName(name), { timeout: 30_000 });
+}
+
+/** 管理员（无需审核的工作台）绕过界面依次合并若干个版本，交回各自合并之后的主干头。 */
+async function mergedVersions(
+  browser: Browser,
+  baseURL: string | undefined,
+  fixture: RoleFixture,
+  versions: readonly (readonly [string, ChangeSet[]])[]
+): Promise<string[]> {
+  const admin = await accountContext(browser, baseURL, fixture.accounts.admin);
+  await enterWorkbench(admin.page);
+  const heads: string[] = [];
+  for (const [name, changes] of versions) {
+    await mergedElsewhere(admin.page, fixture, fixture.accounts.admin.id, name, changes);
+    heads.push((await state(admin.page, fixture, fixture.workbench)).head);
+  }
+  await admin.context.close();
+  return heads;
+}
+
+/** 以 `page` 的会话绕过界面登记一条分支并推送几个首尾相接的版本，交回分支标识与各版本（先推的在前）。 */
+async function pushedVersions(
+  page: Page,
+  fixture: RoleFixture,
+  authorId: string,
+  name: string,
+  versions: readonly (readonly [string, ChangeSet[]])[]
+) {
+  const space = fixture.workbench;
+  const { head } = await state(page, fixture, space);
+  const taskId = randomUUID();
+  const commits = versions.reduce<ReturnType<typeof exchangeCommit>[]>(
+    (chain, [message, changes]) => [
+      ...chain,
+      exchangeCommit(randomUUID(), chain.at(-1)?.commitId ?? head, authorId, message, changes)
+    ],
+    []
+  );
+  await act(page, space, { type: 'upload', register: { name, base: head }, taskId, expectedHead: head, commits });
+  return { taskId, versions: commits.map(commit => commit.commitId) };
+}
+
+/**
+ * 主干上依次合并的三个版本（AC#3、AC#4 的 V1、V2、V3）：V1 新增资产 r（价格 100）与两条分类 k、d；V2 把 r 的价格改成 120 并新增资产 s；
+ * V3 把 r 的价格改回 100、改了 r 的名称并删掉分类 d。V1 与 V3 之间的净差异是 3 条记录：r 只有名称，s 为新增，d 为删除。
+ */
+function trunkRecords() {
+  const [r, s, k, d] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  const v1: Records = {
+    [r]: { entity: 'Asset', fields: { name: '工作站', status: '在用', purchasePrice: 100 } },
+    [k]: { entity: 'AssetCategory', fields: { name: '办公' } },
+    [d]: { entity: 'AssetCategory', fields: { name: '旧分类' } }
+  };
+  const v2: Records = {
+    ...v1,
+    [r]: { entity: 'Asset', fields: { ...v1[r]!.fields, purchasePrice: 120 } },
+    [s]: { entity: 'Asset', fields: { name: '打印机', status: '闲置' } }
+  };
+  const v3: Records = { ...v2, [r]: { entity: 'Asset', fields: { ...v1[r]!.fields, name: '图形工作站' } } };
+  delete v3[d];
+  return { ids: { r, s, k, d }, v1, v2, v3 };
+}
+
+/** 无需审核的工作台，主干上已合并「起点」「调价」「改回」三个版本（{@link trunkRecords}）；交回夹具、记录与三个版本。 */
+async function trunkOfThree(page: Page, browser: Browser, baseURL: string | undefined) {
+  const fixture = await roleFixture(page.request, 0, 'none');
+  const records = trunkRecords();
+  const [v1, v2, v3] = await mergedVersions(browser, baseURL, fixture, [
+    ['起点', diffRecords({}, records.v1, assets)],
+    ['调价', diffRecords(records.v1, records.v2, assets)],
+    ['改回', diffRecords(records.v2, records.v3, assets)]
+  ]);
+  return { fixture, records: records.ids, versions: { v1: v1!, v2: v2!, v3: v3! } };
+}
+
+/** 编辑者进入工作台（首次载入即拉取到此刻的主干），在分支 A 上保存 2 项修改、不推送。 */
+async function editorOnA(page: Page, fixture: RoleFixture) {
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await createTask(page, 'A');
+  await createRecord(page, '资产分类', { 分类名: 'A甲' });
+  await createRecord(page, '资产分类', { 分类名: 'A乙' });
+  await expectUnpushed(page, 2);
+}
+
+/** 恢复用的注入点：`__restoreMode` 为 throw 时抛错一次（之后放行），为 hold 时停住并在页面上记标记，经 `__releaseRestore()` 放行。 */
+async function restoreHook(page: Page) {
+  await page.addInitScript(key => {
+    const hooks = globalThis as unknown as { __restoreMode?: string; __releaseRestore?: () => void };
+    Object.assign(globalThis, {
+      [key]: {
+        'restore-switched': () => {
+          const mode = hooks.__restoreMode;
+          if (mode === 'throw') {
+            hooks.__restoreMode = 'pass';
+            return Promise.reject(new Error('注入的本机写入失败'));
+          }
+          if (mode !== 'hold') return Promise.resolve();
+          document.documentElement.dataset['testPoint'] = 'restore-switched';
+          return new Promise<void>(resolve => {
+            hooks.__releaseRestore = resolve;
+          });
+        }
+      }
+    });
+  }, testPointsKey);
+}
+const restoreMode = (page: Page, mode: 'throw' | 'hold') =>
+  page.evaluate(value => Object.assign(globalThis, { __restoreMode: value }), mode);
+
+test(
+  '只读成员看主干历史（AC#1、AC#8）：3 个尚未拉取的合并版本新的在上，每行写「合并：〈标题〉」、合并人、来自哪条分支、时间与改了几条记录并标明尚未拉取；展开有逐字段改动与只读的完整数据，可点到来源分支；对比可用、没有恢复入口。只读成员与审核者绕过界面登记与上传都被拒绝，非成员读不到版本、改动与计数',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 1, 'none');
+    const space = fixture.workbench;
+    const { admin, viewer, reviewer } = fixture.accounts;
+    const [r, k, d] = [randomUUID(), randomUUID(), randomUUID()];
+    const start: Records = {
+      [r]: { entity: 'Asset', fields: { name: '工作站', status: '在用', purchasePrice: 100 } },
+      [k]: { entity: 'AssetCategory', fields: { name: '办公' } },
+      [d]: { entity: 'AssetCategory', fields: { name: '旧分类' } }
+    };
+    const priced: Records = {
+      ...start,
+      [r]: { entity: 'Asset', fields: { ...start[r]!.fields, purchasePrice: 120 } },
+      [k]: { entity: 'AssetCategory', fields: { name: '办公', description: '日常办公' } }
+    };
+    const cleaned: Records = { ...priced };
+    delete cleaned[d];
+    const renamed: Records = { ...cleaned, [k]: { entity: 'AssetCategory', fields: { name: '办公室' } } };
+    const [origin] = await mergedVersions(browser, baseURL, fixture, [['起点', diffRecords({}, start, assets)]]);
+    // 只读成员先进入工作台（拉取到「起点」），之后主干再合并 3 个版本
+    await login(page, viewer);
+    await enterWorkbench(page);
+    const [tiaojia, qingli, gaiming] = await mergedVersions(browser, baseURL, fixture, [
+      ['调价', diffRecords(start, priced, assets)],
+      ['清理', diffRecords(priced, cleaned, assets)],
+      ['改名', diffRecords(cleaned, renamed, assets)]
+    ]);
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+    await openView(page, '历史与审计');
+    await expect(row(page, gaiming!)).toBeVisible({ timeout: 20_000 });
+    expect(
+      (await allRows(page).evaluateAll(nodes => nodes.map(node => node.getAttribute('data-version-id')))).slice(0, 4)
+    ).toEqual([gaiming, qingli, tiaojia, origin]);
+    const expected = [
+      [gaiming!, '改名', 1],
+      [qingli!, '清理', 1],
+      [tiaojia!, '调价', 2]
+    ] as const;
+    for (const [id, title, records] of expected) {
+      await expect(row(page, id)).toHaveAttribute('data-pulled', 'false');
+      await expect(row(page, id)).toHaveAttribute('data-kind', 'merge');
+      await expect(row(page, id).getByTestId('history-not-pulled')).toHaveText(t('尚未拉取到此设备'));
+      await expect(row(page, id)).toContainText(mergeTitle(title));
+      await expect(row(page, id)).toContainText(person('合并人', admin.email));
+      await expect(row(page, id).getByTestId('history-origin')).toHaveText(t('来自分支「{v0}」', { v0: title }));
+      await expect(row(page, id).getByTestId('history-records')).toHaveText(t('改了 {v0} 条记录', { v0: records }), {
+        timeout: 20_000
+      });
+      await expect(row(page, id).locator('time')).toHaveCount(1);
+    }
+    await expect(row(page, origin!)).toHaveAttribute('data-pulled', 'true');
+    await expect(row(page, origin!).getByTestId('history-not-pulled')).toHaveCount(0);
+    if (uiLanguage() === 'zh') await expect(historyPage(page)).not.toContainText('Merge');
+    await expect(historyPage(page)).not.toContainText(t('直接推送'));
+    // 展开「调价」：逐字段的改前与改后，完整数据只读；没有改写或删除历史的入口
+    await expand(page, tiaojia!);
+    const changes = row(page, tiaojia!).getByTestId('diff-table');
+    await expect(changes).toBeVisible({ timeout: 20_000 });
+    await expect(diffField(changes, r, 'purchasePrice')).toBeVisible();
+    await expect(diffField(changes, k, 'description')).toBeVisible();
+    await row(page, tiaojia!).getByTestId('history-full-data').click();
+    const full = row(page, tiaojia!).locator('details:has(> [data-testid="history-full-data"])');
+    await expect(full).toHaveAttribute('open', '');
+    await expect(full).toContainText('工作站');
+    await expect(full.locator('input, textarea, select')).toHaveCount(0);
+    await expect(historyPage(page).getByTestId('history-restore')).toHaveCount(0);
+    // 对比可用（AC#8）：只读成员勾选两个版本对比
+    await row(page, gaiming!).getByTestId('history-select').check();
+    await row(page, tiaojia!).getByTestId('history-select').check();
+    await page.getByTestId('history-compare').click();
+    const result = page.getByTestId('history-compare-result');
+    await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', tiaojia!);
+    await expect(result.getByTestId('history-compare-newer')).toHaveAttribute('data-version-id', gaiming!);
+    await expect(diffRecord(result.getByTestId('diff-table'), d)).toHaveAttribute('data-change-kind', 'delete');
+    // 来自哪条分支可点到该分支：位置切到「调价」，只列它自己的版本
+    const branch = (await state(page, fixture, space)).tasks.find(task => task.name === '调价')!;
+    await row(page, tiaojia!).getByTestId('history-origin-branch').click();
+    await expect(page).toHaveURL(new RegExp(`/history\\?branch=${branch.id}$`));
+    await expect(position(page)).toHaveValue(branch.id);
+    await expect(allRows(page)).toHaveCount(1, { timeout: 20_000 });
+    await expect(allRows(page).first()).toHaveAttribute('data-kind', 'branch');
+    // 绕过界面（AC#8）：只读成员与审核者登记分支、上传版本都被拒绝，云端不变
+    const probes = async (side: Page, authorId: string) => {
+      const { head } = await state(side, fixture, space);
+      const id = randomUUID();
+      await expectForbidden(side, fixture, space, { type: 'task', id, name: '越权恢复', expectedHead: head });
+      await expectForbidden(side, fixture, space, {
+        type: 'upload',
+        taskId: id,
+        register: { name: '越权恢复', base: head },
+        expectedHead: head,
+        commits: [exchangeCommit(randomUUID(), head, authorId, '越权恢复', insertCategory('越权'))]
+      });
+    };
+    await probes(page, viewer.id);
+    const reviewerSide = await accountContext(browser, baseURL, reviewer);
+    await enterWorkbench(reviewerSide.page);
+    await openView(reviewerSide.page, '历史与审计');
+    await expand(reviewerSide.page, gaiming!);
+    await expect(row(reviewerSide.page, gaiming!).getByTestId('diff-table')).toBeVisible({ timeout: 20_000 });
+    await expect(historyPage(reviewerSide.page).getByTestId('history-restore')).toHaveCount(0);
+    await probes(reviewerSide.page, reviewer.id);
+    await reviewerSide.context.close();
+    // 不是工作台成员的账号：读不到任何版本、改动或计数
+    const outsider = await accountContext(browser, baseURL, fixture.extra[0]!);
+    const where = { p_team_id: space.teamId, p_app_id: space.appId };
+    expect(await rows(outsider.page, fixture, `admin_commits?${scope(space)}&select=id`)).toEqual([]);
+    for (const [fn, args] of [
+      ['admin_commit_change_counts', { ...where, p_commit_ids: [tiaojia, qingli, gaiming] }],
+      ['admin_commit_changes', { ...where, p_commit_ids: [tiaojia, qingli, gaiming], p_record_ids: null }]
+    ] as const) {
+      const response = await rpc(outsider.page, fixture, fn, args);
+      expect(response.status, JSON.stringify(response.body)).toBe(200);
+      expect(response.body).toBeNull();
+    }
+    await outsider.context.close();
+  }
+);
+
+test('分支的版本（AC#2、AC#3）：位置依次切到我的分支 X、同事的分支 P 与已合并的分支 M，各自只列自己的版本、新的在上；分支上的行恢复入口停用并写明原因；带分支标识的地址直接停在那条分支；X 的第一与第三个版本之间被改回的字段不出现', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  const fixture = await roleFixture(page.request, 0, 'none');
+  const { editor, merger } = fixture.accounts;
+  await login(page, editor);
+  await enterWorkbench(page);
+  const q = randomUUID();
+  const first: Records = { [q]: { entity: 'AssetCategory', fields: { name: 'q甲', description: '甲说明' } } };
+  const second: Records = { [q]: { entity: 'AssetCategory', fields: { name: 'q甲', description: '乙说明' } } };
+  const third: Records = { [q]: { entity: 'AssetCategory', fields: { name: 'q乙', description: '甲说明' } } };
+  const x = await pushedVersions(page, fixture, editor.id, 'X', [
+    ['X 第一版', diffRecords({}, first, assets)],
+    ['X 第二版', diffRecords(first, second, assets)],
+    ['X 第三版', diffRecords(second, third, assets)]
+  ]);
+  const colleague = await accountContext(browser, baseURL, merger);
+  await enterWorkbench(colleague.page);
+  const p = await pushedVersions(colleague.page, fixture, merger.id, 'P', [
+    ['P 第一版', insertCategory('P甲')],
+    ['P 第二版', insertCategory('P乙')]
+  ]);
+  await mergedElsewhere(colleague.page, fixture, merger.id, 'M', insertCategory('M甲'));
+  await colleague.context.close();
+  const m = (await state(page, fixture, fixture.workbench)).tasks.find(task => task.name === 'M')!;
+  await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+  await openView(page, '历史与审计');
+  await expect(position(page)).toHaveValue('');
+  const ids = () => allRows(page).evaluateAll(nodes => nodes.map(node => node.getAttribute('data-version-id')));
+  // X：3 行、新的在上，标作者与改了几条记录；不混入主干的版本
+  await position(page).selectOption(x.taskId);
+  await expect(page).toHaveURL(new RegExp(`/history\\?branch=${x.taskId}$`));
+  await expect(allRows(page)).toHaveCount(3, { timeout: 20_000 });
+  expect(await ids()).toEqual([...x.versions].reverse());
+  for (const id of x.versions) {
+    await expect(row(page, id)).toHaveAttribute('data-kind', 'branch');
+    await expect(row(page, id)).toContainText(person('作者', editor.email));
+    await expect(row(page, id).getByTestId('history-records')).toHaveText(t('改了 {v0} 条记录', { v0: 1 }), {
+      timeout: 20_000
+    });
+  }
+  // 展开可看逐字段改动；恢复入口停用并写明只能恢复到主干上的版本
+  await expand(page, x.versions[1]!);
+  await expect(diffField(row(page, x.versions[1]!).getByTestId('diff-table'), q, 'description')).toBeVisible({
+    timeout: 20_000
+  });
+  const entry = row(page, x.versions[1]!).getByTestId('history-restore');
+  await expect(entry).toHaveAttribute('aria-disabled', 'true');
+  await expect(entry).toHaveAttribute('data-disabled-reason', 'branch-version');
+  await expect(row(page, x.versions[1]!).getByTestId('history-restore-reason')).toHaveText(
+    t('分支上的版本不能恢复：只能恢复到主干上的版本')
+  );
+  await entry.click();
+  await expect(confirmBox(page)).toHaveCount(0);
+  // X 的第一与第三个版本对比：被改回的说明不出现，只有名称
+  await row(page, x.versions[2]!).getByTestId('history-select').check();
+  await row(page, x.versions[0]!).getByTestId('history-select').check();
+  await page.getByTestId('history-compare').click();
+  const result = page.getByTestId('history-compare-result');
+  await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', x.versions[0]!);
+  const table = result.getByTestId('diff-table');
+  await expect(diffRecord(table, q)).toHaveAttribute('data-change-kind', 'update');
+  await expect(diffField(table, q, 'name')).toBeVisible();
+  await expect(diffField(table, q, 'description')).toHaveCount(0);
+  // 同事的分支 P：2 行；已合并的分支 M：1 行
+  await position(page).selectOption(p.taskId);
+  await expect(allRows(page)).toHaveCount(2, { timeout: 20_000 });
+  expect(await ids()).toEqual([...p.versions].reverse());
+  await expect(row(page, p.versions[0]!)).toContainText(person('作者', merger.email));
+  await position(page).selectOption(m.id);
+  await expect(allRows(page)).toHaveCount(1, { timeout: 20_000 });
+  await expect(allRows(page).first()).toHaveAttribute('data-kind', 'branch');
+  // 带分支标识的地址直接停在那条分支
+  await page.goto(`/history?branch=${x.taskId}`);
+  await expect(position(page)).toHaveValue(x.taskId, { timeout: 20_000 });
+  await expect(allRows(page)).toHaveCount(3, { timeout: 20_000 });
+});
+
+test(
+  '对比与恢复（AC#3、AC#4、AC#5）：只用键盘勾选主干的 V3 与 V1 对比，按列表位置定较早与较晚，净差异里 r 只有名称、s 新增、d 删除；V2 对 V3 有价格与名称；对比不动 ↑N。最新版本的恢复入口停用；对 V1 恢复先取消零变化，确认后切到「恢复到 合并：起点」、仅在此设备、↑3、数据等于 V1；切回 A 两项修改都在，主干不变。主干再前进 1 个版本后，那一行标明尚未拉取、恢复入口提示先拉取，确认框写明落后 1 个版本',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const { fixture, records, versions } = await trunkOfThree(page, browser, baseURL);
+    const { r, s, d } = records;
+    const { v1, v2, v3 } = versions;
+    await editorOnA(page, fixture);
+    await openView(page, '历史与审计');
+    await expect(row(page, v1)).toBeVisible({ timeout: 20_000 });
+    for (const id of [v1, v2, v3]) await expect(row(page, id)).toHaveAttribute('data-pulled', 'true');
+    // 只用键盘勾选两个版本（先较晚的 V3），读屏读出已选几个版本
+    const count = page.getByTestId('history-compare-count');
+    await expect(count).toHaveAttribute('aria-live', 'polite');
+    await row(page, v3).getByTestId('history-select').focus();
+    await page.keyboard.press('Space');
+    await expect(count).toHaveText(t('已选 {v0} 个版本：选两个版本对比', { v0: 1 }));
+    await row(page, v1).getByTestId('history-select').focus();
+    await page.keyboard.press('Space');
+    await expect(count).toHaveText(t('已选 {v0} 个版本：取消一个才能另选', { v0: 2 }));
+    await expect(row(page, v2).getByTestId('history-select')).toHaveAttribute('aria-disabled', 'true');
+    await page.getByTestId('history-compare').focus();
+    await page.keyboard.press('Enter');
+    const result = page.getByTestId('history-compare-result');
+    await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', v1);
+    await expect(result.getByTestId('history-compare-older')).toContainText(mergeTitle('起点'));
+    await expect(result.getByTestId('history-compare-newer')).toHaveAttribute('data-version-id', v3);
+    const table = result.getByTestId('diff-table');
+    await expect(diffRecord(table, r)).toHaveAttribute('data-change-kind', 'update');
+    await expect(diffField(table, r, 'name')).toBeVisible();
+    await expect(diffField(table, r, 'purchasePrice')).toHaveCount(0);
+    await expect(diffRecord(table, s)).toHaveAttribute('data-change-kind', 'insert');
+    await expect(diffRecord(table, d)).toHaveAttribute('data-change-kind', 'delete');
+    // V2 对 V3：价格 120 到 100 与名称
+    await row(page, v1).getByTestId('history-select').uncheck();
+    await row(page, v2).getByTestId('history-select').check();
+    await page.getByTestId('history-compare').click();
+    await expect(result.getByTestId('history-compare-older')).toHaveAttribute('data-version-id', v2);
+    await expect(diffField(table, r, 'purchasePrice')).toBeVisible();
+    await expect(diffField(table, r, 'name')).toBeVisible();
+    // 对比不产生任何修改
+    await expectUnpushed(page, 2);
+    await expect(branchChip(page)).toContainText(branchName('A'));
+    // 最新版本：恢复入口停用并读出原因
+    await expand(page, v3);
+    const latest = row(page, v3).getByTestId('history-restore');
+    await expect(latest).toHaveAttribute('aria-disabled', 'true');
+    await expect(latest).toHaveAttribute('data-disabled-reason', 'latest');
+    await expect(row(page, v3).getByTestId('history-restore-reason')).toHaveText(
+      t('这就是此设备主干的最新版本，没有需要恢复的改动')
+    );
+    // 对 V1 恢复：确认框写明后果；先取消，零变化
+    const name = restoredName('起点');
+    const before = await state(page, fixture, fixture.workbench);
+    let dialog = await openRestore(page, v1);
+    await expect(dialog.getByTestId('history-restore-name')).toHaveText(
+      t('会新建一条分支「{v0}」，数据恢复成这个版本时的样子', { v0: name })
+    );
+    await expect(dialog.getByTestId('history-restore-undo')).toHaveText(
+      t('会撤销这个版本之后 {v0} 个版本带来的改动', { v0: 2 })
+    );
+    await expect(dialog.getByTestId('history-restore-keep')).toHaveText(t('不改动主干与当前分支，历史一行不少'));
+    await expect(dialog.getByTestId('history-restore-push')).toHaveText(
+      t('不会自动推送：恢复出的修改推送并合并后才进入主干')
+    );
+    await expect(dialog.getByTestId('history-restore-behind')).toHaveCount(0);
+    await dialog.getByTestId('history-restore-cancel').click();
+    await expect(confirmBox(page)).toHaveCount(0);
+    await expect(branchChip(page)).toContainText(branchName('A'));
+    await expectUnpushed(page, 2);
+    // 确认：位置切到新分支，仅在此设备，↑3，结果提示写明新分支名、3 项修改与下一步是推送
+    dialog = await openRestore(page, v1);
+    await dialog.getByTestId('history-restore-accept').click();
+    await expect(branchChip(page)).toContainText(branchName(name), { timeout: 30_000 });
+    await expect(branchChip(page)).toContainText(t('仅在此设备'));
+    await expect(
+      page.getByText(t('已恢复到新分支「{v0}」：{v1} 项修改，下一步是推送', { v0: name, v1: 3 }), { exact: true })
+    ).toBeVisible();
+    await expectUnpushed(page, 3);
+    await expectList(page, '资产', 'name', ['工作站']);
+    await expectList(page, '资产分类', 'name', ['办公', '旧分类']);
+    await openView(page, '我的修改');
+    await expect(page.getByTestId('my-changes').getByTestId('my-changes-row')).toHaveCount(3);
+    // 切回 A：两项修改都在；主干头与云端的分支没有变化
+    await openBranch(page, 'A');
+    await expectUnpushed(page, 2);
+    await expectList(page, '资产分类', 'name', ['办公', 'A甲', 'A乙']);
+    const after = await state(page, fixture, fixture.workbench);
+    expect(after.head).toBe(before.head);
+    expect(after.tasks).toEqual(before.tasks);
+    // 主干再前进 1 个版本：那一行标明尚未拉取、恢复入口提示先拉取；确认框写明落后 1 个版本并给出先拉取
+    const [v4] = await mergedVersions(browser, baseURL, fixture, [['新增', insertCategory('新增分类')]]);
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+    await openView(page, '历史与审计');
+    await expect(row(page, v4!)).toHaveAttribute('data-pulled', 'false', { timeout: 20_000 });
+    await expect(row(page, v4!).getByTestId('history-not-pulled')).toHaveText(t('尚未拉取到此设备'));
+    await expand(page, v4!);
+    await expect(row(page, v4!).getByTestId('history-restore')).toHaveAttribute('data-disabled-reason', 'not-pulled');
+    await expect(row(page, v4!).getByTestId('history-restore-reason')).toHaveText(
+      t('这个版本尚未拉取到此设备：先拉取再恢复')
+    );
+    await expect(row(page, v4!).getByTestId('history-pull')).toBeVisible();
+    dialog = await openRestore(page, v1);
+    await expect(dialog.getByTestId('history-restore-behind')).toContainText(
+      t('此设备的主干落后云端 {v0} 个版本：恢复以此设备的主干为准', { v0: 1 })
+    );
+    await expect(dialog.getByTestId('history-restore-pull')).toBeVisible();
+    await expect(dialog.getByTestId('history-restore-undo')).toHaveText(
+      t('会撤销这个版本之后 {v0} 个版本带来的改动', { v0: 2 })
+    );
+    await dialog.getByTestId('history-restore-cancel').click();
+    await expect(branchChip(page)).toContainText(branchName('A'));
+    await expectUnpushed(page, 2);
+  }
+);
+
+test('再恢复一次（AC#9）：第二条恢复分支的名称末尾加序号；在它上面另改 1 项、保存并推送照常成功，恢复的修改与新改的都在云端；第一条放弃全部修改后回到「主干」，不再出现在分支菜单里', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  const { fixture, versions } = await trunkOfThree(page, browser, baseURL);
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  const name = restoredName('起点');
+  await restore(page, versions.v1, name);
+  await expectUnpushed(page, 3);
+  const second = `${name} 2`;
+  await restore(page, versions.v1, second);
+  await expectUnpushed(page, 3);
+  expect((await branchMenuNames(page)).filter(item => item.startsWith(name)).sort()).toEqual([name, second].sort());
+  // 恢复之后继续编辑：另改 1 项并保存，推送照常可用
+  await editRecord(page, '资产分类', ['name', '办公'], { 分类名: ['办公', '办公室'] });
+  await expectUnpushed(page, 4);
+  await pushBranch(page);
+  const pushed = (await state(page, fixture, fixture.workbench)).tasks.find(task => task.name === second);
+  expect(pushed).toBeDefined();
+  await expect(branchChip(page)).not.toContainText(t('仅在此设备'));
+  // 第一条放弃全部修改：回到「主干」，这条分支不再出现
+  await openBranch(page, name);
+  await expectUnpushed(page, 3);
+  await openView(page, '我的修改');
+  await page.getByTestId('my-changes').getByTestId('my-changes-discard').click();
+  await page.getByTestId('my-changes-discard-dialog').getByTestId('my-changes-discard-confirm').click();
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk', { timeout: 20_000 });
+  expect(await branchMenuNames(page)).not.toContain(name);
+});
+
+test('两个标签页（AC#6）：恢复写入本机时失败，回到恢复前的分支、不留下新分支、提示可重试；再恢复一次，恢复期间另一个标签页显示进行中，结束后不刷新即跟到新分支，↑N 相同', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  await restoreHook(page);
+  const { fixture, versions } = await trunkOfThree(page, browser, baseURL);
+  await editorOnA(page, fixture);
+  const other = await secondTab(page, '/');
+  await enterWorkbench(other);
+  await expect(branchChip(other)).toContainText(branchName('A'));
+  const name = restoredName('起点');
+  // 被拒绝：注入点抛错一次
+  await restoreMode(page, 'throw');
+  await openView(page, '历史与审计');
+  const dialog = await openRestore(page, versions.v1);
+  await dialog.getByTestId('history-restore-accept').click();
+  await expect(page.getByText(t('操作没有完成：发生了未预期的错误，可以再试一次'))).toBeVisible({ timeout: 20_000 });
+  await expect(branchChip(page)).toContainText(branchName('A'));
+  await expectUnpushed(page, 2);
+  expect((await branchMenuNames(page)).some(item => item.startsWith(name))).toBe(false);
+  // 重试：停在注入点时另一个标签页显示进行中，放行后两个标签页都在新分支上
+  await restoreMode(page, 'hold');
+  await openView(page, '历史与审计');
+  const again = await openRestore(page, versions.v1);
+  await again.getByTestId('history-restore-accept').click();
+  await expect(page.locator('html')).toHaveAttribute('data-test-point', 'restore-switched', { timeout: 20_000 });
+  await expect(other.getByTestId('space-gate')).toHaveAttribute('data-reason', 'busy', { timeout: 10_000 });
+  await page.evaluate(() => (globalThis as unknown as { __releaseRestore: () => void }).__releaseRestore());
+  await expect(branchChip(page)).toContainText(branchName(name), { timeout: 30_000 });
+  await expectUnpushed(page, 3);
+  await expect(branchChip(other)).toContainText(branchName(name), { timeout: 20_000 });
+  await expectUnpushed(other, 3);
+  await expect(other.getByTestId('space-gate')).toHaveCount(0);
+});
+
+test('恢复途中关闭标签页（AC#10）：注入点停在新分支已建好并切过去、尚未登记进本机记录的那一步，关页后重开，位置回到 A、两项修改都在，分支菜单里没有那条未完成的恢复分支；随后可以重新恢复', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  await restoreHook(page);
+  const { fixture, versions } = await trunkOfThree(page, browser, baseURL);
+  await editorOnA(page, fixture);
+  await restoreMode(page, 'hold');
+  await openView(page, '历史与审计');
+  const dialog = await openRestore(page, versions.v1);
+  await dialog.getByTestId('history-restore-accept').click();
+  await expect(page.locator('html')).toHaveAttribute('data-test-point', 'restore-switched', { timeout: 20_000 });
+  // 关闭页面，在同一浏览器上下文里重新打开（同一登录会话、同一本机库，不带注入点）
+  const context = page.context();
+  await page.close();
+  const reopened = await context.newPage();
+  await reopened.goto('/');
+  await enterWorkbench(reopened);
+  await expect(branchChip(reopened)).toContainText(branchName('A'), { timeout: 20_000 });
+  await expectUnpushed(reopened, 2);
+  await expectList(reopened, '资产分类', 'name', ['办公', 'A甲', 'A乙']);
+  const name = restoredName('起点');
+  expect((await branchMenuNames(reopened)).some(item => item.startsWith(name))).toBe(false);
+  await openView(reopened, '我的修改');
+  await expect(reopened.getByTestId('my-changes').getByTestId('my-changes-row')).toHaveCount(2);
+  // 重新恢复：结果同 AC#4
+  await restore(reopened, versions.v1, name);
+  await expectUnpushed(reopened, 3);
+  await expectList(reopened, '资产', 'name', ['工作站']);
+});
+
+test('离线（AC#7）：离线前已打开历史页，离线后已加载的行照常可读并写明离线；没读过的改动写明需要联网，对比保留、可聚焦并写明需要联网；恢复照常完成、不发命令，联网后不自动推送。离线冷启动后打开历史页写明需要联网，不用空列表表示没有历史', async ({
+  page,
+  browser,
+  baseURL
+}) => {
+  test.slow();
+  const { fixture, versions } = await trunkOfThree(page, browser, baseURL);
+  const { v1, v2, v3 } = versions;
+  await login(page, fixture.accounts.editor);
+  await enterWorkbench(page);
+  await expect(page.locator('.collaboration')).toHaveAttribute('data-offline-ready', 'true', { timeout: 30_000 });
+  await openView(page, '历史与审计');
+  await expect(row(page, v1).getByTestId('history-records')).toHaveText(t('改了 {v0} 条记录', { v0: 3 }), {
+    timeout: 20_000
+  });
+  const commands = countCommands(page.context());
+  await page.context().setOffline(true);
+  await expect(historyPage(page).getByTestId('history-offline')).toBeVisible();
+  for (const id of [v1, v2, v3]) await expect(row(page, id)).toBeVisible();
+  // 离线前没展开过的版本：写明需要联网
+  await expand(page, v2);
+  await expect(row(page, v2).getByTestId('history-needs-online')).toHaveText(t('需要联网才能读取这个版本的改动'));
+  // 对比：入口保留、可聚焦，写明需要联网
+  await row(page, v2).getByTestId('history-select').check();
+  await row(page, v1).getByTestId('history-select').check();
+  const compare = page.getByTestId('history-compare');
+  await expect(compare).toHaveAttribute('aria-disabled', 'true');
+  await compare.focus();
+  await expect(compare).toBeFocused();
+  await expect(page.getByTestId('history-compare-reason')).toHaveText(t('需要联网'));
+  // 恢复照常完成：结果是一条仅在此设备的分支，不发命令
+  const name = restoredName('起点');
+  const dialog = await openRestore(page, v1);
+  await dialog.getByTestId('history-restore-accept').click();
+  await expect(branchChip(page)).toContainText(branchName(name), { timeout: 30_000 });
+  await expect(branchChip(page)).toContainText(t('仅在此设备'));
+  await expectUnpushed(page, 3);
+  expect(commands()).toBe(0);
+  // 恢复联网后不自动推送
+  await page.context().setOffline(false);
+  await page.waitForTimeout(2000);
+  await expectUnpushed(page, 3);
+  expect(commands()).toBe(0);
+  // 离线冷启动后第一次打开历史页：写明需要联网，没有行
+  const context = page.context();
+  await context.setOffline(true);
+  for (const open of context.pages()) await open.close();
+  const cold = await context.newPage();
+  await cold.goto('/history');
+  await expect(cold.getByTestId('space-online-required')).toContainText(t('需要联网'), { timeout: 20_000 });
+  await expect(cold.getByTestId('history-row')).toHaveCount(0);
+  await context.setOffline(false);
+});
+
+test(
+  '「我的修改」页的历史页签（AC#12）：分待拉取、本分支 X 的版本与主干的版本三组，待拉取的各行标明尚未拉取；展开有逐字段改动、没有恢复入口，「在历史页查看」跳到历史页的同一行；拉取后原来的版本出现在本分支与主干两组的顶部，未推送的 1 项不受影响；在「主干」位置只有待拉取与主干两组',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    test.slow();
+    const fixture = await roleFixture(page.request, 0, 'none');
+    const space = fixture.workbench;
+    const { admin, editor } = fixture.accounts;
+    const [origin] = await mergedVersions(browser, baseURL, fixture, [['起点', insertCategory('起点分类')]]);
+    await login(page, editor);
+    await enterWorkbench(page);
+    await createTask(page, 'X');
+    await createRecord(page, '资产分类', { 分类名: 'X甲' });
+    await pushBranch(page, 'X 第一版');
+    await createRecord(page, '资产分类', { 分类名: 'X乙' });
+    await pushBranch(page, 'X 第二版');
+    await createRecord(page, '资产分类', { 分类名: 'X丙' });
+    await expectUnpushed(page, 1);
+    // X 在另一台设备上多了 1 个版本（绕过界面推送），主干另有 2 个新版本
+    const x = (await state(page, fixture, space)).tasks.find(task => task.name === 'X')!;
+    const elsewhere = exchangeCommit(
+      randomUUID(),
+      x.head,
+      editor.id,
+      '另一台设备上的版本',
+      insertCategory('另一台设备的')
+    );
+    await act(page, space, {
+      type: 'upload',
+      register: null,
+      taskId: x.id,
+      expectedHead: x.head,
+      commits: [elsewhere]
+    });
+    const [m1, m2] = await mergedVersions(browser, baseURL, fixture, [
+      ['主干甲', insertCategory('主干甲')],
+      ['主干乙', insertCategory('主干乙')]
+    ]);
+    await expect(await checkUpdates(page)).toHaveAttribute('data-kind', 'success');
+    const mine = page.getByTestId('my-changes');
+    const historyTab = async () => {
+      await openView(page, '我的修改');
+      await mine.locator('[data-testid="my-changes-tab"][data-tab="history"]').click();
+      await expect(mine.getByTestId('my-changes-history')).toBeVisible();
+    };
+    await historyTab();
+    const incoming = mine.getByTestId('my-changes-incoming-row');
+    await expect(incoming).toHaveCount(3, { timeout: 30_000 });
+    await expect(mine.locator('[data-testid="my-changes-incoming-row"][data-group="main"]')).toHaveCount(2);
+    await expect(mine.locator('[data-testid="my-changes-incoming-row"][data-group="branch"]')).toHaveCount(1);
+    await expect(mine.getByTestId('my-changes-incoming-pending')).toHaveCount(3);
+    const group = (kind: 'branch' | 'main') =>
+      mine.locator(`[data-testid="my-changes-history-group"][data-group="${kind}"]`);
+    const groupIds = (kind: 'branch' | 'main') =>
+      group(kind)
+        .getByTestId('history-row')
+        .evaluateAll(nodes => nodes.map(node => node.getAttribute('data-version-id')));
+    // 本分支：此设备上已有的 2 个版本，标作者；主干：写作「合并：〈标题〉」，标合并人
+    await expect(group('branch').getByTestId('history-row')).toHaveCount(2, { timeout: 20_000 });
+    await expect(group('branch').getByTestId('history-row').first()).toContainText('X 第二版');
+    await expect(group('branch').getByTestId('history-row').first()).toContainText(person('作者', editor.email));
+    await expect(group('main').getByTestId('history-row').first()).toHaveAttribute('data-version-id', origin!);
+    await expect(group('main').getByTestId('history-row').first()).toContainText(mergeTitle('起点'));
+    await expect(group('main').getByTestId('history-row').first()).toContainText(person('合并人', admin.email));
+    await expect(mine.getByTestId('history-restore')).toHaveCount(0);
+    // 展开本分支的一行：逐字段改动，只读
+    const branchRow = group('branch').getByTestId('history-row').first();
+    await branchRow.locator(':scope > details > summary').click();
+    await expect(branchRow.getByTestId('diff-table')).toBeVisible({ timeout: 20_000 });
+    await expect(branchRow.locator('input, textarea, select')).toHaveCount(0);
+    // 展开一个待拉取的主干版本，点「在历史页查看」：跳到历史页的同一行
+    await mine.locator(`[data-testid="my-changes-incoming-row"][data-version-id="${m2}"]`).click();
+    const detail = mine.getByTestId('my-changes-detail');
+    await expect(detail.getByTestId('diff-table')).toBeVisible({ timeout: 20_000 });
+    await detail.getByTestId('my-changes-history-open').click();
+    await expect(page).toHaveURL(new RegExp(`/history\\?version=${m2}$`));
+    await expect(row(page, m2!)).toHaveAttribute('data-located', 'true', { timeout: 20_000 });
+    await expect(row(page, m2!).locator(':scope > details')).toHaveAttribute('open', '');
+    // 回到页签拉取：待拉取一组写明已是最新，原来的版本出现在两组的顶部，未推送的 1 项不受影响
+    await historyTab();
+    await pullBranch(page);
+    await expect(mine.getByTestId('my-changes-up-to-date')).toBeVisible({ timeout: 30_000 });
+    await expect
+      .poll(() => groupIds('branch'), { timeout: 20_000 })
+      .toEqual(expect.arrayContaining([elsewhere.commitId]));
+    expect((await groupIds('branch'))[0]).toBe(elsewhere.commitId);
+    await expect.poll(async () => (await groupIds('main'))[0], { timeout: 20_000 }).toBe(m2);
+    expect((await groupIds('main')).slice(0, 2)).toEqual([m2, m1]);
+    await expectUnpushed(page, 1);
+    // 「主干」位置：只有待拉取与主干两组
+    await branchChip(page).click();
+    await page
+      .getByTestId('branch-menu')
+      .getByTestId('branch-menu-item')
+      .filter({ hasText: new RegExp(`^${t('主干')}$`) })
+      .click();
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
+    await historyTab();
+    await expect(group('main')).toBeVisible();
+    await expect(group('branch')).toHaveCount(0);
+  }
+);

@@ -18,7 +18,7 @@ import { applyMigrations } from '../server/migrate.js';
 import { pgReads } from '../server/reads.testing.js';
 import { installRealtime } from '../server/realtime-fixture.js';
 import { CollaborationRepository } from '../server/repository.js';
-import { readAnonymousRecords } from './import-anonymous.js';
+import { readLocalRecords } from './local-records.testing.js';
 import { openTeamDatabase, type TeamDatabase } from './team-database.js';
 import { assetEntities } from './team-entities.testing.js';
 import { grantsSession, pgliteTeamFactory, teamIdentity } from './team-fixture.testing.js';
@@ -286,13 +286,13 @@ async function compare(
       const status = await space.tree.status();
       expect(status.branchId).toBe(branch);
       expect(status.entryCount).toBe(0);
-      const stored = (await readAnonymousRecords(space.rxdb, space.rxdb.config.entities, assetSchema)).records;
+      const stored = await readLocalRecords(space.rxdb, space.rxdb.config.entities, assetSchema);
       expect(canonical(stored)).toBe(canonical(target));
       outcome['replay'] = 'refused-by-checks';
       return outcome;
     }
     await writeDiff(space, target, local.records);
-    const stored = (await readAnonymousRecords(space.rxdb, space.rxdb.config.entities, assetSchema)).records;
+    const stored = await readLocalRecords(space.rxdb, space.rxdb.config.entities, assetSchema);
     expect(canonical(stored), `${name}: replayed records`).toBe(canonical(server.records));
     outcome['replay'] = 'written';
     // 推送重放后的分支：存成版本、导出、作为新任务上传并生成合并预览

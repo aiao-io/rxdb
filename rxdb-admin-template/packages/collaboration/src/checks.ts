@@ -102,8 +102,15 @@ export function checkMessage(rule: CheckRule, field: RecordField, entity: Entity
   }
 }
 
-/** 属性取值的规则：日期与布尔先按落库形态解码，再交给平台的 `validateFieldValue()`；通过返回 null。 */
-function valueRule(field: RecordField, value: Value): CheckRule | null {
+/**
+ * 属性取值的规则：日期与布尔先按落库形态解码，再交给平台的 `validateFieldValue()`；通过返回 null。合并预览的检查与冲突处理面板的
+ * 手动填写（ADMIN-US-255）用同一套，面板放行的值服务端的取值检查也放行。
+ *
+ * @param field - 属性字段（单值关联不经这里：关联只核对对方是否存在）
+ * @param value - 落库形态的取值
+ * @returns 不通过的规则；通过时为 null
+ */
+export function valueRule(field: RecordField, value: Value): CheckRule | null {
   const descriptor = field.descriptor;
   const decoded =
     descriptor.valueType === 'date' ? decodeDate(value)

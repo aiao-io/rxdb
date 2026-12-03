@@ -1,4 +1,5 @@
 import { CollaborationError } from '../model.js';
+import { branchBehind, branchContext } from './branch-context.js';
 import { carryAdvice, carryRefusedLead, problemParts, type CarryProblem } from './carry.js';
 import type { BranchMenuItem, CollaborationController } from './controller.js';
 import {
@@ -12,6 +13,7 @@ import {
   userElement,
   withUserContent
 } from './elements.js';
+import { forkDialog } from './fork-dialog.js';
 import { icon } from './icons.js';
 import { mainActionLabels, mainActionReasonText, runMainAction } from './main-action.js';
 import { focusOpenForm } from './space-leave.js';
@@ -35,6 +37,9 @@ export interface BranchChipOptions {
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
 
+/** 挂载过的芯片数：给每个芯片的下拉说明一个页面内唯一的标识前缀。 */
+let mounted = 0;
+
 /** 分支状态的文字（颜色只作辅助，状态一律写出来）。 */
 const stateLabels: Readonly<Record<Exclude<SyncBranchState, 'trunk'>, string>> = {
   local: '仅在此设备',
@@ -57,6 +62,8 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
   const { workbench } = options;
   let disposed = false;
   let open = false;
+  // 下拉里说明的标识前缀：同一页面里唯一，重绘之间不变（`aria-describedby` 关联用）
+  const noteIds = `branch-menu-${++mounted}`;
   const render = () => {
     if (disposed) return;
     const branch = workbench.state.branch;
@@ -191,6 +198,16 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     first.setAttribute('role', 'none');
     first.append(describeNode(branch));
     list.append(first);
+    // 离线（ADMIN-US-252 AC#2）：写明当前离线、各分支的状态是上次联网时的值；此设备没有取回的、已锁定的分支停用并写明需要联网
+    const offline = !workbench.state.online;
+    // 实体页上方的旧面板撤下之后（D-28）：上下文条与落后说明在这里，紧挨着下面「主干」一项（回到主干，分支与修改原样保留）
+    const notes = [offline ? offlineNote() : null, branchContext(branch), branchBehind(branch, canPush())].filter(
+      note => !!note
+    );
+    for (const note of notes) note.id = `${noteIds}-${note.dataset['testid']}`;
+    // 说明不是可选的一项、方向键不经过它们：作为菜单的描述（`aria-describedby`），焦点进入菜单时读出（ADMIN-US-249）
+    if (notes.length) list.setAttribute('aria-describedby', notes.map(note => note.id).join(' '));
+    list.append(...notes.map(menuNote));
     list.append(
       item('主干', 'trunk', 'trunk', branch.state === 'trunk', busy, () =>
         act(c => c.switchBranch(null, branch.unpushed))
@@ -199,12 +216,14 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     const branches = controller.branchMenu();
     const active = branches.filter(entry => entry.state !== 'merged' || entry.unpushed || entry.id === branch.id);
     const merged = branches.filter(entry => !active.includes(entry));
-    for (const entry of active)
+    for (const entry of active) {
+      const blocked = (offline ? offlineBlock(entry) : '') || busy;
       list.append(
-        item(label(entry), entry.id, entry.state, entry.id === branch.id, busy, () =>
+        item(label(entry), entry.id, entry.state, entry.id === branch.id, blocked, () =>
           act(c => c.switchBranch(entry.id, branch.unpushed))
         )
       );
+    }
     if (merged.length) {
       const title = element('li', '已合并', 'menu-title');
       title.setAttribute('role', 'none');
@@ -221,9 +240,38 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       list.append(item('新建分支…', 'new', '', false, busy, () => newBranchDialog(branch, controller), 'branch-new'));
     if (branch.state === 'local')
       list.append(item('改名…', 'rename', '', false, busy, () => renameDialog(branch), 'branch-rename'));
+    // 已合并、还留着未推送修改（ADMIN-US-249 AC#17）：另存为新分支，原来在实体页上方的操作条里（D-28）
+    if (branch.state === 'merged' && branch.unpushed)
+      list.append(
+        item(
+          '另存为新分支…',
+          'fork',
+          '',
+          false,
+          forkBlock(offline, busy),
+          () => {
+            toggle(false, true);
+            forkDialog(controller, work => act(async () => void (await work())));
+          },
+          'branch-fork'
+        )
+      );
     const main = workbench.state.mainAction;
     if (main) list.append(...mainActionItem(main));
     return list;
+  }
+  /** 推送行可用，或授权还不知道（不下没有编辑权的结论）：落后说明据此写下一步（ADMIN-US-233 AC#11）。 */
+  function canPush(): boolean {
+    const push = workbench.access?.feature('push');
+    return !push || push.state === 'available' || push.reason === 'grants-unknown';
+  }
+  /**
+   * 「另存为新分支…」此刻做不了的原因：要联网；服务端的另存要编辑权（同推送行，被改为只读成员时不给一个注定被拒、还先在本机存了版本的
+   * 入口，ADMIN-US-233）；推送或拉取进行中。都不是时为空串。
+   */
+  function forkBlock(offline: boolean, busy: string): string {
+    if (offline) return tx('需要联网才能另存为新分支');
+    return canPush() ? busy : tx('没有编辑权，不能另存为新分支');
   }
   /**
    * 下拉末尾的主动作（ADMIN-US-262）：与「我的修改」页同一个判定与执行，写法同「新建分支…」；停用时保留、可聚焦并写明原因与原因码。
@@ -316,6 +364,32 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     host.ownerDocument.defaultView?.removeEventListener('resize', resize);
     host.replaceChildren();
   };
+}
+
+/**
+ * 菜单里一段说明（离线说明、上下文条、落后说明）：不是可选的一项，`li` 为 `role="none"`；读屏经菜单的 `aria-describedby` 读出。
+ */
+function menuNote(note: HTMLElement): HTMLElement {
+  const li = element('li', '', 'px-1 py-1 text-wrap');
+  li.setAttribute('role', 'none');
+  li.append(note);
+  return li;
+}
+
+/** 离线时下拉里的说明（ADMIN-US-252 AC#2）：各分支的状态是上次联网时的值。 */
+function offlineNote(): HTMLElement {
+  const note = element('p', '当前离线：各分支的状态是上次联网时的值', 'px-2 text-xs text-base-content/70');
+  note.dataset['testid'] = 'branch-menu-offline';
+  return note;
+}
+
+/**
+ * 离线时点不了的一条分支的原因（ADMIN-US-252 AC#2）：此设备没有取回的要联网取回；此设备上已锁定的（退出账号时锁定、还没联网重新验证）
+ * 要联网重新验证身份。能离线打开时为空串。
+ */
+function offlineBlock(entry: BranchMenuItem): string {
+  if (!entry.fetched) return tx('需要联网才能取回这条分支');
+  return entry.locked ? tx('需要联网重新验证身份后才能打开这条分支') : '';
 }
 
 /** 下拉里一条分支的文字：名称（用户内容）、状态、未推送条数与「未取回」。 */

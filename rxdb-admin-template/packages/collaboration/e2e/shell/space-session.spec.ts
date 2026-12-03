@@ -89,7 +89,10 @@ test(
     await expect
       .poll(() =>
         fresh.evaluate(async () => {
-          const cache = await caches.open('admin-collaboration-shell-v3');
+          // 离线外壳的缓存按应用版本分代（ADMIN-US-239）：取最新的一代
+          const name = (await caches.keys()).filter(key => key.startsWith('admin-collaboration-shell-v4:')).at(-1);
+          if (!name) return false;
+          const cache = await caches.open(name);
           return !!(await cache.match(new URL('/', location.origin).href));
         })
       )

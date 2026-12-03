@@ -4,6 +4,7 @@ import { CollaborationError, type Identity } from '../model.js';
 import type { Role } from '../roles.js';
 import { answerTabs } from './account-channel.js';
 import { mountAccount, type AccountMenuOptions } from './account-menu.js';
+import { registerWorkbenchLeaver } from './leave-workbench-entry.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal, type ShellLocation } from './shell-location.js';
 import { TaskLedger, type TaskEntry } from './task-ledger.js';
@@ -362,5 +363,71 @@ describe('账号菜单里的「我的角色」（ADMIN-US-241、契约 C12）', 
     dispose();
     expect(() => signal.set(workbench('viewer'))).not.toThrow();
     expect(host.children).toHaveLength(0);
+  });
+});
+
+describe('账号菜单里的「退出工作台」（ADMIN-US-272 AC#7、AC#8）', () => {
+  const workbench: ShellLocation = {
+    kind: 'space',
+    teamId: 'team',
+    appId: 'assets',
+    name: '工作台甲',
+    role: 'viewer',
+    permissions: [],
+    loading: false
+  };
+  const leaveItem = (host: HTMLElement) => host.querySelector<HTMLButtonElement>('[data-testid="workbench-leave"]');
+
+  it('在工作台里、内核登记了退出流程时出现，排在「我的角色」之下、「退出账号」之上；不在工作台或没有登记时没有这一项', () => {
+    const signal = new ShellLocationSignal();
+    signal.set(workbench);
+    const { host } = setup(new FakeSession(), '/local', signal);
+    expect(leaveItem(host)).toBeNull();
+    const unregister = registerWorkbenchLeaver(vi.fn().mockResolvedValue(null));
+    const buttons = [...host.querySelectorAll('button')].map(node => node.textContent);
+    expect(buttons.indexOf('退出工作台')).toBeLessThan(buttons.indexOf('退出账号'));
+    expect(buttons.indexOf('退出工作台')).toBeGreaterThan(-1);
+    signal.set({ kind: 'local' });
+    expect(leaveItem(host)).toBeNull();
+    unregister();
+  });
+
+  it('点它交给退出流程（带应用内跳转）：打开了确认框时收起菜单；被拦下时原因显示在菜单里、菜单保持展开', async () => {
+    const signal = new ShellLocationSignal();
+    signal.set(workbench);
+    const leaver = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce('标签页「/entities」有未保存的输入：先在那里保存或取消，再退出');
+    const unregister = registerWorkbenchLeaver(leaver);
+    const { host, details, navigate } = setup(new FakeSession(), '/local', signal);
+    details()!.open = true;
+    leaveItem(host)!.click();
+    await vi.waitFor(() => expect(details()!.open).toBe(false));
+    expect(leaver).toHaveBeenCalledWith({ navigate });
+    details()!.open = true;
+    leaveItem(host)!.click();
+    await vi.waitFor(() => expect(details()?.textContent).toContain('有未保存的输入：先在那里保存或取消，再退出'));
+    expect(details()!.open).toBe(true);
+    unregister();
+  });
+
+  it('离线时保留、可聚焦但停用，带 data-disabled-reason="offline" 并读出需要联网；点它不交给退出流程', () => {
+    const signal = new ShellLocationSignal();
+    signal.set(workbench);
+    const leaver = vi.fn().mockResolvedValue(null);
+    const unregister = registerWorkbenchLeaver(leaver);
+    const fake = new FakeSession();
+    fake.online = false;
+    const { host } = setup(fake, '/local', signal);
+    const item = leaveItem(host)!;
+    expect(item.getAttribute('aria-disabled')).toBe('true');
+    expect(item.dataset['disabledReason']).toBe('offline');
+    expect(host.querySelector(`[id="${item.getAttribute('aria-describedby')}"]`)?.textContent).toBe(
+      '需要联网才能退出工作台'
+    );
+    item.click();
+    expect(leaver).not.toHaveBeenCalled();
+    unregister();
   });
 });

@@ -29,7 +29,7 @@ owner: jimmy
 本清单只列范围，状态见 [status-overview](../status-overview.md)。
 
 - [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](../stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md) (High)
-- [ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](../stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) (High)
+- [ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](../stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) (High)
 - [ADMIN-US-251 升级后存量分支与变更请求照常可用](../stories/collaboration/ADMIN-US-251-upgrade-existing-tasks-ledger-pending.md) (Medium)
 - [ADMIN-US-252 离线开工](../stories/collaboration/ADMIN-US-252-offline-start.md) (Medium)
 - [ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](../stories/collaboration/ADMIN-US-253-branch-management.md) (High)

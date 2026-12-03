@@ -4,7 +4,7 @@ import {
   accountContext,
   actionIcon,
   bilingual,
-  branchChip,
+  closeBranchMenu,
   createRecord,
   createTask,
   deleteRecord,
@@ -22,12 +22,12 @@ import {
   logout,
   mainRecords,
   mergeToMain,
+  openBranchMenu,
   openView,
   pushBranch,
   rowOf,
   syncGroup,
-  t,
-  uiLanguage
+  t
 } from '../support/index.js';
 
 /**
@@ -345,44 +345,7 @@ test(
 );
 
 test(
-  '从本机数据导入：预览条数后按所填名称新建分支并切过去，↑N 等于导入条数、不推送；只读成员没有入口；界面不出现「匿名」（AC#6）',
-  bilingual,
-  async ({ page }) => {
-    const fixture = await roleFixture(page.request, 0, 'none');
-    // 本机数据在 /local 子树里（ADMIN-US-237）：先在那里存一条本机记录
-    await login(page, fixture.accounts.editor, '/local/entities/assets/AssetCategory');
-    await page.getByRole('button', { name: t('+ 新增'), exact: true }).click();
-    await page
-      .getByRole('group', { name: t('分类名') })
-      .getByRole('textbox')
-      .fill('本机的分类');
-    await page.getByRole('button', { name: t('保存'), exact: true }).click();
-    await expect(page.getByRole('tab', { name: t('基本信息'), exact: true })).toHaveCount(0);
-    await enterWorkbench(page);
-    const sent = commandLog(page);
-    await page.getByRole('button', { name: t('从本机数据导入…'), exact: true }).click();
-    const dialog = page.getByRole('dialog');
-    // 说明句是「将 1 条本机记录复制到〈工作台〉的新分支」：只核对工作台名之前的部分
-    await expect(dialog).toContainText(t('将 {v0} 条本机记录复制到 {v1} 的新分支', { v0: 1 }).split('{v1}')[0]!);
-    await expect(dialog).toContainText('本机的分类');
-    await expect(page.locator('body')).not.toContainText(uiLanguage() === 'zh' ? '匿名' : /anonymous/i);
-    await dialog.getByLabel(t('新分支名称'), { exact: true }).fill('导入的分支');
-    await dialog.getByRole('button', { name: t('导入到新分支'), exact: true }).click();
-    await expect(branchChip(page)).toContainText(t('分支：{v0}', { v0: '导入的分支' }));
-    await expectList(page, '资产分类', 'name', ['本机的分类']);
-    await expect(badge(page)).toHaveText('1');
-    // 新建分支登记了一次（命令入口），之后的写入都不推送
-    expect(sent.length).toBeLessThanOrEqual(1);
-    await logout(page);
-    await login(page, fixture.accounts.viewer);
-    await enterWorkbench(page);
-    await expect(editor(page).locator('canvas').first()).toBeVisible();
-    await expect(page.getByRole('button', { name: t('从本机数据导入…'), exact: true })).toHaveCount(0);
-  }
-);
-
-test(
-  '内嵌编辑区与主干只读表都不在了；分支面板与状态条在实体页上方；另存为新分支已迁到分叉条目上（ADMIN-US-232 AC#2），放弃修改在「我的修改」页仍可用（AC#7）',
+  '内嵌编辑区与主干只读表都不在了；实体页上方没有旧「工作台」面板（D-28：没有页头、上下文条与分支操作条，上下文条在分支菜单里）；另存为新分支已迁到分叉条目上（ADMIN-US-232 AC#2），放弃修改在「我的修改」页仍可用（AC#7）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -393,6 +356,13 @@ test(
     // 内嵌编辑区已下线：三端源码与用例里都没有它的标识，由迁移清单校验（tests/e2e-migration.spec.ts）
     await expect(page.locator('[data-shared-head]')).toHaveCount(0);
     await expect(page.getByTestId('space-workspace')).toHaveCount(0);
+    // D-28：实体页上方没有旧「工作台」面板——没有页头、上下文条与分支操作条；上下文条在分支菜单里
+    const workbench = page.locator('.collaboration');
+    await expect(workbench.getByRole('heading', { name: t('工作台'), exact: true })).toHaveCount(0);
+    await expect(workbench.getByTestId('branch-context')).toHaveCount(0);
+    await expect(workbench.getByTestId('branch-actions')).toHaveCount(0);
+    await expect((await openBranchMenu(page)).getByTestId('branch-context')).toBeVisible();
+    await closeBranchMenu(page);
     // 「另存为新分支」由 ADMIN-US-232 AC#2 接替：出路只在「我的修改」页的分叉条目上，实体页上方不再有它
     await expect(page.getByRole('button', { name: t('另存为新分支…'), exact: true })).toHaveCount(0);
     // 「放弃修改」的入口由「我的修改」页接替（ADMIN-US-231 AC#8）：上下文区不再有它，在「我的修改」页仍可用

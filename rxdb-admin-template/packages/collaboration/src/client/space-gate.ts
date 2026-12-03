@@ -118,7 +118,7 @@ function grantsUnknownNotice(): HTMLElement {
   const node = element(
     'p',
     '还没取到你在工作台的权限：可以浏览，修改数据的入口都已关闭；联网后自动恢复',
-    'alert alert-warning alert-soft mx-4 mt-2 text-sm'
+    'alert alert-warning alert-soft text-base-content mx-4 mt-2 text-sm'
   );
   node.setAttribute('role', 'status');
   node.dataset['testid'] = 'grants-unknown-notice';

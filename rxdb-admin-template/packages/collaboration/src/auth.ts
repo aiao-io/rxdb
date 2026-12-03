@@ -5,7 +5,6 @@
 export { mountAccount, type AccountMenuOptions } from './client/account-menu.js';
 export { carriesInvitation } from './client/invitation-link.js';
 export { mountLocalDataBanner, type LocalDataBannerOptions } from './client/local-data-banner.js';
-export { localImportEntry, offerLocalImport } from './client/local-import-entry.js';
 export { mountLogin, type LoginPageOptions } from './client/login-page.js';
 export { loginUrl } from './client/login-url.js';
 export { mountPushableBadge, type PushableBadgeModule, type PushableBadgeOptions } from './client/pushable-badge.js';

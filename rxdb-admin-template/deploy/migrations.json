@@ -117,6 +117,15 @@
       "dataImpact": "不改数据：只替换一个只读函数",
       "rollback": "把函数改回 202611180002 的写法（去掉 remaining 一行）后重跑；前端在没有 remaining 时只显示已载入的版本数",
       "forwardFix": "函数 CREATE OR REPLACE，签名与返回类型不变，修正后重跑迁移即可"
+    },
+    {
+      "name": "202612030258_commit_change_counts.sql",
+      "summary": "版本历史每行的「改了几条记录」（ADMIN-US-258）：新增只读读取函数 admin_commit_change_counts()，入参是工作区与一批版本标识（一次最多 100 个），返回每个版本改动的记录数（commit_changes 上按版本数不同的记录）；只对可读成员返回，只授权给 authenticated",
+      "reversible": true,
+      "previousRelease": "兼容：上一版前端不调这个函数；上一版服务端没有它时，新前端读记录数失败，历史行不显示记录数，其余照常",
+      "dataImpact": "不改数据：只新增一个只读函数",
+      "rollback": "DROP FUNCTION public.admin_commit_change_counts(text, text, text[]); 前端读不到记录数时不显示这一项",
+      "forwardFix": "函数 CREATE OR REPLACE，修正后重跑迁移即可；计数口径要改时与 src/reader.ts 的 changeCounts() 一起改"
     }
   ]
 }

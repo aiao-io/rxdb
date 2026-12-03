@@ -470,7 +470,7 @@ test(
     await openPr(bing.page, reviewing(failing.title));
     await expect(issueCounts(bing.page, 0, 1)).toBeVisible();
     await expect(bing.page.locator('[data-testid="preview-outlet"][data-issue="check"]')).toHaveText(
-      t('合并预览有 {v0} 项检查不通过：由分支所有者修改后再推送', { v0: 1 })
+      t('合并预览有 {v0} 项检查不通过：由分支所有者到实体页修改、推送后重新生成合并预览', { v0: 1 })
     );
     await expect(bing.page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
     await expect(bing.page.getByTestId('pr-merge-reason')).toHaveText(t('最终结果检查未通过'));
@@ -479,7 +479,7 @@ test(
     await expect(check).toContainText(
       t('检查不通过：{v0}：{v1}', { v0: `${name} · ${t('名称')}`, v1: t('名称必须唯一') })
     );
-    await expect(check).toContainText(t('出路：{v0}', { v0: t('分支所有者修改后再推送') }));
+    await expect(check).toContainText(t('出路：{v0}', { v0: t('分支所有者到实体页修改、推送后重新生成合并预览') }));
     // 绕过界面直接发送的批准与合并都被拒，主干不变
     const head = (await state(page, fixture, space)).head;
     const refused = async (side: Side, command: Record<string, unknown>, error: string) => {

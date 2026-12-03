@@ -55,8 +55,6 @@ export const collaborationEnglish: Record<string, string> = {
     'The initial administrator must be verified by the authentication provider',
   初始管理员必须有已验证邮箱: 'The initial administrator must have a verified email',
   前置审批阶段尚未完成: 'Prerequisite approval stages are incomplete',
-  '匿名记录 ID 跨实体重复，无法安全导入':
-    'Anonymous records have duplicate IDs across entities and cannot be safely imported',
   只有分支所有者可以编辑这条分支: 'Only the branch owner can edit this branch',
   '只有线程发起者、审核者或合并者能处理线程': 'Only the thread author, a reviewer or a merger can resolve this thread',
   只能修改自己的评论: 'You can only edit your own comments',
@@ -150,7 +148,6 @@ export const collaborationEnglish: Record<string, string> = {
   字段不受支持: 'Unsupported field',
   字段值格式错误: 'Invalid field value format',
   数字必须有限: 'Numbers must be finite',
-  '{v0} 日期格式错误': 'Invalid date format in {v0}',
   字段内容过长: 'The field value is too long',
   必填文本不能为空: 'Required text cannot be empty',
   名称必须唯一: 'The name must be unique',
@@ -240,16 +237,10 @@ export const collaborationEnglish: Record<string, string> = {
   历史合并预览与审核: 'Merge preview and review history',
   '{v0} · 策略 v{v1}': '{v0} · Policy v{v1}',
   三方合并预览: 'Three-way merge preview',
-  '共同起点 B：{v0} · 来源 S：{v1} · 目标 T：{v2}': 'Base B: {v0} · Source S: {v1} · Target T: {v2}',
-  '冲突：{v0} / {v1}': 'Conflict: {v0} / {v1}',
   整条记录: 'Whole record',
   '起点：{v0}': 'Base: {v0}',
   '来源：{v0}': 'Source: {v0}',
   '目标：{v0}': 'Target: {v0}',
-  冲突处理: 'Resolution',
-  待处理: 'Unresolved',
-  采用来源: 'Use source',
-  保留目标: 'Keep target',
   自定义: 'Custom',
   管理员: 'Admin',
   合并者: 'Merger',
@@ -352,7 +343,6 @@ export const collaborationEnglish: Record<string, string> = {
   说明已随上次存成的版本固定: 'The description was fixed when the version was saved',
   分支的起点不在主干的历史上: 'The branch base is not in the history of main',
   登记信息与云端的分支不一致: 'The registration does not match the branch in the cloud',
-  '自定义结果（JSON 值）': 'Custom result (JSON value)',
   生成合并预览并检查: 'Generate and check merge preview',
   最终合并预览: 'Final merge preview',
   '合并预览 {v0} · 主干保护修订号 {v1} · {v2}': 'Merge preview {v0} · protection revision {v1} · {v2}',
@@ -518,7 +508,6 @@ export const collaborationEnglish: Record<string, string> = {
   另一个标签页正在拉取: 'Another tab is pulling',
   另一个标签页正在切换分支: 'Another tab is switching branches',
   另一个标签页正在进入工作台: 'Another tab is entering the workbench',
-  另一个标签页正在从本机数据导入: 'Another tab is importing from local data',
   另一个标签页正在推送: 'Another tab is pushing',
   '另一个标签页已切换到分支：{v0}': 'Another tab switched to branch: {v0}',
   知道了: 'Got it',
@@ -526,7 +515,6 @@ export const collaborationEnglish: Record<string, string> = {
   本页: 'This tab',
   '{v0}正在{v1}，结束后自动恢复': '{v0} is running: {v1}. This page resumes when it finishes',
   切换分支: 'Switch branches',
-  从本机数据导入: 'Import from local data',
   '已进行 {v0} 秒': '{v0} seconds elapsed',
   '这张表单是在「{v0}」上打开的，另一个标签页已切到「{v1}」':
     'This form was opened on “{v0}”; another tab switched to “{v1}”',
@@ -549,7 +537,6 @@ export const collaborationEnglish: Record<string, string> = {
     'Showing an older Main plus your changes; {v0} Main versions are not merged in yet',
   '可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择':
     'You can keep editing and pushing. These Main versions are merged in when the branch is merged; conflicts on the same field are chosen in the merge preview',
-  查看主干: 'View Main',
   正在进入工作台: 'Opening the workbench',
   浏览器不支持: 'Browser not supported',
   '这条分支建在更新的主干版本上：先点「拉取」拉取 {v0} 个主干版本，再打开它':
@@ -602,19 +589,7 @@ export const collaborationEnglish: Record<string, string> = {
   '落后 {v0} 个主干版本': '{v0} Main versions behind',
   '{v0}的修改': 'Changes by {v0}',
   找回的修改: 'Recovered changes',
-  '从本机数据导入…': 'Import from local data…',
-  '将 {v0} 条本机记录复制到 {v1} 的新分支': 'Copy {v0} local records into a new branch in {v1}',
-  '本机数据保持原样；导入不会推送，也不会改动主干。':
-    'Local data stays as it is. Importing does not push or change Main.',
-  导入到新分支: 'Import to a new branch',
-  '本次 {v0} 条，超过单个版本的上限 {v1} 条：请先在本机数据里分批整理后再导入':
-    'This import has {v0} records, over the per-version limit of {v1}. Split them in local data before importing',
-  '修改先存在分支上，推送后经变更请求合并才进入主干':
-    'Changes stay on the branch; after you push, they reach Main once a change request is merged',
   '还没有分支：新建一条分支来修改数据': 'No branches yet: create one to change data',
-  还没有打开的分支: 'No branch is open',
-  '在左侧新建分支或打开已有分支；修改先存在分支上，推送后经变更请求合并才进入主干。':
-    'Create a branch on the left or open an existing one. Changes stay on the branch; after you push, they reach Main once a change request is merged.',
   '同 ID 记录：{v0}；完整性或唯一性冲突：{v1}': 'Matching record IDs: {v0}; integrity or uniqueness conflicts: {v1}',
   '同 ID 记录将采用本机内容：{v0}': 'Local content will replace the record with the same ID: {v0}',
   取消: 'Cancel',
@@ -623,8 +598,6 @@ export const collaborationEnglish: Record<string, string> = {
   加载更早的审计事件: 'Load earlier audit events',
   '正在加载…': 'Loading…',
   '父版本：{v0}': 'Parent version: {v0}',
-  从此版本恢复为新分支的修改: 'Restore this version as changes on a new branch',
-  '恢复 {v0}': 'Restore {v0}',
   '通知（{v0} 条未读）': 'Notifications ({v0} unread)',
   '较早的变更请求 {v0}': 'Earlier change request {v0}',
   '{v0} · {v1}': '{v0} · {v1}',
@@ -662,19 +635,9 @@ export const collaborationEnglish: Record<string, string> = {
   审计归档规则至少要按天数或按条数之一: 'An audit archive rule needs an age in days, a per-workbench count, or both',
   审计归档策略的取值不合法: 'An audit archive policy setting is invalid',
   '读取工作台数据失败，请稍后重试': 'Could not read workbench data. Try again later',
-  先推送或放弃当前修改再恢复: 'Push or discard your current changes before restoring',
   工作台副本配置不正确: 'The workbench database is not configured correctly',
-  '已把历史版本恢复为修改，推送后送审': 'The past version is now changes; push them, then submit for review',
   '已复制到分支，尚未推送': 'Copied into the branch; not pushed yet',
   '已放弃修改，分支回到上一个版本': 'Changes discarded; the branch is back at its last version',
-  '所选版本不在这条分支的历史里，无法恢复':
-    "The selected version is not in this branch's history and cannot be restored",
-  '所选版本与当前共享版本相同，没有需要恢复的改动':
-    'The selected version matches the current shared version; there is nothing to restore',
-  '所选版本只在合并带进来的侧枝上，无法直接恢复':
-    'The selected version only exists on a branch brought in by a merge and cannot be restored directly',
-  '所选版本含有本应用不认识的数据，无法恢复':
-    'The selected version contains data this app does not recognize and cannot be restored',
   放弃修改: 'Discard changes',
   无法在本机建立分支: 'Could not create the branch on this device',
   先在编辑界面里保存或取消未保存的输入: 'Save or cancel the unsaved input in the editor first',
@@ -770,8 +733,75 @@ export const collaborationEnglish: Record<string, string> = {
   没有数据变化: 'No data changes',
   关闭提示: 'Dismiss',
   主干历史: 'Main history',
-  '每次合并都在主干上形成一个版本；可以把任一版本恢复为新分支的修改，主干与历史都不会被改动':
-    'Every merge forms a version on main. You can restore any version as changes on a new branch without changing main or its history',
+  '其他页面已改动这条分支：请重试': 'Another page changed this branch: try again',
+  '恢复时新分支上已有修改，这是内部错误：请重试':
+    'The new branch already had changes while restoring, which is an internal error: try again',
+  '这个版本含有本应用不认识的数据：请改选其他版本，或在应用更新后再试':
+    'This version contains data this app does not recognize: choose another version, or try again after the app is updated',
+  '这个版本尚未拉取到此设备：先拉取再恢复':
+    'This version has not been pulled to this device yet: pull first, then restore',
+  '只能恢复到主干上的版本：分支上的版本不能恢复':
+    'You can only restore to a version on main: versions on a branch cannot be restored',
+  '这就是此设备主干的最新版本，没有需要恢复的改动':
+    'This is already the latest main version on this device; there is nothing to restore',
+  '没有编辑权限，不能恢复': 'Without edit permission you cannot restore',
+  '恢复到 {v0}': 'Restore to {v0}',
+  '已恢复到新分支「{v0}」：{v1} 项修改，下一步是推送':
+    'Restored to the new branch "{v0}": {v1} changes; next, push them',
+  分支的版本: 'Branch versions',
+  '这条分支上已推送的版本，新的在上；分支上的版本可以查看与对比，只能恢复到主干上的版本':
+    'Pushed versions of this branch, newest first; versions on a branch can be viewed and compared, but you can only restore to a version on main',
+  '每次合并都在主干上形成一个版本；可以把主干上的旧版本恢复成一条新分支上的修改，主干与历史都不会被改动':
+    'Every merge creates a version on main; you can restore an earlier main version as changes on a new branch, and neither main nor its history changes',
+  位置: 'Location',
+  '历史需要联网读取：恢复联网后即可查看': 'History is read online: it can be viewed once you are back online',
+  '当前离线：只显示本次已读到的内容': 'Offline: only what was already read in this session is shown',
+  '当前离线：显示的是 {v0} 读到的内容；没读过的改动、更早的版本与对比需要联网':
+    'Offline: showing what was read at {v0}; changes not read yet, earlier versions and comparisons need a connection',
+  版本列表: 'Version list',
+  这条分支还没有已推送的版本: 'This branch has no pushed versions yet',
+  '改了 {v0} 条记录': 'Changed {v0} records',
+  尚未拉取到此设备: 'Not pulled to this device yet',
+  '来自变更请求「{v0}」': 'From change request "{v0}"',
+  '来自分支「{v0}」': 'From branch "{v0}"',
+  查看这个版本的完整数据: 'View all data of this version',
+  需要联网才能读取这个版本的改动: 'Reading the changes of this version needs a connection',
+  '选择「{v0}」用于对比': 'Select "{v0}" to compare',
+  '已选 {v0} 个版本：取消一个才能另选': '{v0} versions selected: clear one to pick another',
+  '已选 {v0} 个版本：选两个版本对比': '{v0} versions selected: select two versions to compare',
+  先选两个版本: 'Select two versions first',
+  对比: 'Compare',
+  '两个版本之间的差异超过上限：请选更近的两个版本':
+    'The difference between the two versions exceeds the limit: choose two versions closer together',
+  两个版本的对比: 'Comparison of two versions',
+  较早的版本: 'Earlier version',
+  较晚的版本: 'Later version',
+  关闭对比: 'Close comparison',
+  较早: 'Earlier',
+  较晚: 'Later',
+  '查看分支「{v0}」的版本': 'View versions of branch "{v0}"',
+  '分支上的版本不能恢复：只能恢复到主干上的版本':
+    'Versions on a branch cannot be restored: you can only restore to a version on main',
+  恢复到此版本: 'Restore to this version',
+  '会新建一条分支「{v0}」，数据恢复成这个版本时的样子':
+    'Creates a new branch "{v0}" whose data is restored to how it was at this version',
+  '会撤销这个版本之后 {v0} 个版本带来的改动': 'Undoes the changes brought by the {v0} versions after this one',
+  '不改动主干与当前分支，历史一行不少': 'Main and the current branch stay unchanged, and no history is lost',
+  '不会自动推送：恢复出的修改推送并合并后才进入主干':
+    'Nothing is pushed automatically: the restored changes reach main only after they are pushed and merged',
+  '此设备的主干落后云端 {v0} 个版本：恢复以此设备的主干为准':
+    'Main on this device is {v0} versions behind the cloud: the restore is based on main on this device',
+  先拉取: 'Pull first',
+  恢复: 'Restore',
+  '本分支「{v0}」的版本': 'Versions of this branch "{v0}"',
+  '这条分支仅在此设备：推送后才有云端版本': 'This branch is only on this device: it has cloud versions after you push',
+  还没有已推送的版本: 'No pushed versions yet',
+  主干的版本: 'Main versions',
+  此设备上还没有主干版本: 'No main versions on this device yet',
+  在历史页查看: 'View in history',
+  需要联网才能读取版本历史: 'Reading version history needs a connection',
+  尚未拉取: 'Not pulled yet',
+  两个版本不在同一条历史上: 'The two versions are not on the same history',
   还没有任何合并: 'Nothing has been merged yet',
   审计日志: 'Audit log',
   时间: 'Time',
@@ -780,7 +810,6 @@ export const collaborationEnglish: Record<string, string> = {
   详情: 'Details',
   查看原文: 'View raw details',
   这个版本的改动: 'Changes in this version',
-  这个版本的完整数据: 'Full data at this version',
   '无需密码：用邮箱收到的验证码登录，在工作台里一起编辑、审核和合并数据':
     'No password needed: sign in with the code sent to your email to edit, review and merge data together in the workbench',
   '已识别邀请链接：用受邀邮箱登录后即可接受邀请':
@@ -817,9 +846,6 @@ export const collaborationEnglish: Record<string, string> = {
   '按共同起点、来源与目标三个版本预览合并结果；有冲突时逐项选择处理方式，再生成合并预览并检查':
     'Preview the merge from the base, source and target versions; resolve each conflict, then generate and check the merge preview',
   '没有冲突：可以直接生成合并预览': 'No conflicts: you can generate the merge preview directly',
-  起点: 'Base',
-  来源: 'Source',
-  目标: 'Target',
   '最终合并预览 {v0}': 'Final merge preview {v0}',
   查看记录: 'Go to record',
   '（不指定）': '(none)',
@@ -856,7 +882,6 @@ export const collaborationEnglish: Record<string, string> = {
   我的分支: 'My branches',
   '例如：采购电脑': 'e.g. Buy laptops',
   只读: 'Read-only',
-  '本机记录 {v0} 条': '{v0} local records',
   '同 ID 记录 {v0} 条': '{v0} with the same ID',
   '冲突 {v0} 条': '{v0} conflicts',
   '你已不是工作台的成员，工作台里的修改已锁定': 'You are no longer a member of the workbench; its changes are locked',
@@ -886,29 +911,6 @@ export const collaborationEnglish: Record<string, string> = {
   '已载入 {v0} 个版本': 'Loaded {v0} versions',
   '已载入 {v0} / 共 {v1} 个版本': 'Loaded {v0} of {v1} versions',
   工作台已可离线使用: 'The workbench is ready to use offline',
-  先为每条同标识记录选择覆盖或跳过: 'Choose Overwrite or Skip for every record with the same ID first',
-  '已导入到当前分支，尚未推送': 'Imported into the current branch; not pushed yet',
-  '本机数据保持原样；导入的记录成为当前分支的修改，只在此设备、可以用「放弃修改」撤回，不会推送。':
-    'Your device data stays as it is. Imported records become changes on the current branch: they stay on this device, can be withdrawn with Discard changes, and are not pushed.',
-  导入到当前分支: 'Import into current branch',
-  '没有要导入的记录：本机数据与当前分支相同': 'Nothing to import: your device data matches the current branch',
-  '{v0}：{v1} 条': '{v0}: {v1} records',
-  '{v0}：{v1} 条，工作台里没有这个实体，不导入':
-    '{v0}: {v1} records. The workbench has no such entity, so they are not imported',
-  覆盖: 'Overwrite',
-  跳过: 'Skip',
-  全部覆盖: 'Overwrite all',
-  全部跳过: 'Skip all',
-  '与当前分支同标识、内容不同的记录 {v0} 条：逐条或一次全部选择覆盖或跳过':
-    '{v0} records have the same ID as records on the current branch but different content: choose Overwrite or Skip for each, or for all at once',
-  '这些记录导入之后与其他记录不一致：需要在合并前改正，否则合并会被检查拦下':
-    'After import, these records conflict with other records: correct them before merging, or the merge checks will block it',
-  '将分 {v0} 批写入当前分支。': 'Written into the current branch in {v0} batches.',
-  '超过单个版本的上限 {v0} 条：推送时超出的部分会分批上传。':
-    'More than the {v0}-record limit for one version: the excess is uploaded in batches when you push.',
-  '导入没有完成：已导入 {v0} 条，剩余 {v1} 条。关闭后再导入一次，只补剩余的记录':
-    'Import did not finish: {v0} records imported, {v1} remaining. Close this and import again to add only the remaining records',
-  '正在写入第 {v0} / {v1} 批，已导入 {v2} 条': 'Writing batch {v0} of {v1}; {v2} records imported',
   需要联网: 'Online connection required',
   '这个页面的内容从云端读取，离线时不发请求；恢复联网后即可查看。实体页离线照常可用。':
     'This page is read from the cloud, so no requests are sent while offline; it is available again once you are back online. Entity pages keep working offline.',
@@ -967,6 +969,15 @@ export const collaborationEnglish: Record<string, string> = {
   当前分支: 'Current branch',
   '当前离线：显示的是离线前检查到的结果': 'Offline: showing what was found before going offline',
   '当前离线，联网后可以查看待拉取的版本': 'Offline. Go online to see the versions to pull',
+  '已恢复联网，修改没有自动推送': 'Back online. Your changes were not pushed automatically',
+  '当前分支「{v0}」有 {v1} 项修改待推送': 'Branch “{v0}” has {v1} changes waiting to be pushed',
+  '主干有 {v0} 个新版本待拉取': 'Main has {v0} new versions to pull',
+  '有 {v0} 个新版本待拉取': '{v0} new versions to pull',
+  '当前离线：各分支的状态是上次联网时的值': 'Offline: branch statuses are as of the last time you were online',
+  需要联网才能取回这条分支: 'Go online to fetch this branch',
+  需要联网重新验证身份后才能打开这条分支: 'Go online to verify your identity again before opening this branch',
+  需要联网才能另存为新分支: 'Go online to save as a new branch',
+  '没有编辑权，不能另存为新分支': 'Without edit permission you cannot save as a new branch',
   '另有 {v0} 个更早的版本': '{v0} earlier versions not shown',
   还有更早的版本: 'There are earlier versions',
   版本详情: 'Version details',
@@ -1137,6 +1148,43 @@ export const collaborationEnglish: Record<string, string> = {
   已放弃这条分支上未推送的修改: 'Unpushed changes on this branch discarded',
   '你已不是工作台的成员（被移出或被停用），账号仍保持登录。':
     "You're no longer a member of the workbench (removed or deactivated). You're still signed in.",
+  退出工作台: 'Leave workbench',
+  需要联网才能退出工作台: 'Leaving the workbench needs a connection',
+  '退出的结果未确认：你仍是工作台的成员，可以重试':
+    'The result of leaving is unconfirmed: you are still a member of the workbench and can retry',
+  '此设备有 {v0} 项未推送的修改：退出后锁定保留在此设备、不会上传，也不能再导出；确认之前可以导出修改清单':
+    'This device has {v0} unpushed changes: after you leave they stay locked on this device, are not uploaded and can no longer be exported; you can export the change list before confirming',
+  此设备没有未推送的修改: 'This device has no unpushed changes',
+  '你名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求（已合并的不计入），不会自动处置：变更请求可以由有合并权的成员在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供':
+    'You have {v0} branches and {v1} change requests in progress (merged ones not counted); they are not handled automatically: a member with merge permission can close the change requests on the change request page; the branches stay as they are with nothing lost, and branch handover comes later',
+  你名下没有进行中的分支与变更请求: 'You have no branches or change requests in progress',
+  '{v0}没有送达：退出后不会再发出': 'The {v0} was not delivered: it will not be sent again after you leave',
+  '此浏览器有 {v0} 个标签页开着工作台，确认后都会离开':
+    '{v0} tabs in this browser have the workbench open; all of them will leave once you confirm',
+  '退出后你不再是这个工作台的成员，账号仍保持登录；重新加入需要新的邀请。':
+    'After leaving you are no longer a member of this workbench and stay signed in; rejoining needs a new invitation.',
+  先选择接任管理员的成员: 'Choose the member who takes over as admin first',
+  确认退出: 'Leave',
+  '已把 {v0} 设为管理员，退出没有完成：可以重试退出':
+    '{v0} is now an admin, but leaving did not finish: you can retry leaving',
+  '你退出之后工作台里不再有管理员（六项权限俱全）：先选一名成员接任管理员':
+    'After you leave the workbench would have no admin (all six permissions): choose a member to take over as admin first',
+  接任管理员的成员: 'Member taking over as admin',
+  请选择接任者: 'Choose a successor',
+  '接任者将成为管理员；他已有的批准会因角色调整失效':
+    'The successor becomes an admin; their existing approvals become invalid because of the role change',
+  '工作台里只剩你一名成员，没有可接任的成员，不能退出：先邀请一名成员并让他接任管理员。':
+    'You are the only member left in the workbench and nobody can take over, so you cannot leave: invite a member first and make them the admin.',
+  '有 {v0} 条发往云端的请求核对不出结果：先联网确认这几条的结果，再退出工作台':
+    'The result of {v0} requests sent to the cloud cannot be checked: go online and confirm their results first, then leave the workbench',
+  '{v0} 已退出工作台': '{v0} left the workbench',
+  '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供':
+    'They have {v0} branches and {v1} change requests in progress: the change requests can be closed on the change request page; the branches stay as they are with nothing lost, and branch handover comes later',
+  '你已退出工作台，账号仍保持登录。': 'You left the workbench and are still signed in.',
+  '工作台里只剩你一名成员，不能退出：先邀请一名成员并让他接任管理员':
+    'You are the only member left in the workbench and cannot leave: invite a member first and make them the admin',
+  '退出之后工作台里不再有管理员（六项权限俱全）：先指定一名成员接任管理员':
+    'After leaving the workbench would have no admin (all six permissions): make another member the admin first',
   '此设备保留并锁定了 {v0} 项未推送的修改。': 'This device kept and locked {v0} unpushed changes.',
   '当时表单里未保存的输入没有保留。': 'Unsaved input in the form at that time was not kept.',
   '重新被邀请加入后，这些修改解锁、可以继续：从邀请链接加入即可。':
@@ -1178,8 +1226,8 @@ export const collaborationEnglish: Record<string, string> = {
     'Pulling moves these changes to a new branch; if they conflict with the new main versions, export or discard them in Needs attention',
   '此分支已合并，不能再推送；未推送的修改在拉取时搬到一条新分支，与主干新版本不一致时在需要处理里导出或放弃':
     'This branch has been merged and can no longer be pushed. Unpushed changes move to a new branch when you pull; if they conflict with the new main versions, export or discard them in Needs attention',
-  '这条分支已合并，未推送的修改与主干新版本不一致、没有搬；用「查看主干」看合并后的数据，在需要处理里导出或放弃这些修改':
-    'This branch has been merged, but your unpushed changes conflict with the new main versions and were not moved. Use “View main” to see the merged data, and export or discard these changes in Needs attention',
+  '这条分支已合并，未推送的修改与主干新版本不一致、没有搬；选「主干」看合并后的数据，在需要处理里导出或放弃这些修改':
+    'This branch has been merged, but your unpushed changes conflict with the new main versions and were not moved. Choose “Main” to see the merged data, and export or discard these changes in Needs attention',
   '拉取后回到主干，看到合并后的数据': 'Pulling takes you back to main, where you see the merged data',
   '分支「{v0}」已合并': 'Branch “{v0}” has been merged',
   '有未保存的输入：先保存或取消，再拉取': 'You have unsaved input: save or cancel it, then pull',
@@ -1395,8 +1443,6 @@ export const collaborationEnglish: Record<string, string> = {
   '合并预览待刷新，刷新之后才能批准与合并':
     'The merge preview needs a refresh; approval and merge are available once it is refreshed',
   按所选重新生成合并预览: 'Regenerate the merge preview with these choices',
-  '按共同起点、来源与目标三个版本预览合并结果；有冲突时逐项选择处理方式，按所选重新生成合并预览':
-    'Preview the merge from the base, source and target versions; when there are conflicts, choose how to resolve each one and regenerate the merge preview with your choices',
   '没有冲突：合并预览自动生成，不需要手动操作': 'No conflicts: the merge preview is generated automatically',
   '冲突：{v0}': 'Conflict: {v0}',
   '检查不通过：{v0}：{v1}': 'Failed check: {v0}: {v1}',
@@ -1405,8 +1451,6 @@ export const collaborationEnglish: Record<string, string> = {
   分支所有者修改后再推送: 'The branch owner fixes it and pushes again',
   '合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式':
     'The merge preview has {v0} conflicts: the branch owner updates the branch, or the branch owner or a member with merge permission chooses how to resolve each one under Data changes',
-  '合并预览有 {v0} 项检查不通过：由分支所有者修改后再推送':
-    'The merge preview has {v0} failed checks: the branch owner fixes them and pushes again',
   '记录标识：{v0}': 'Record ID: {v0}',
   '新增 {v0} 条 · 修改 {v1} 条 · 删除 {v2} 条': '{v0} added · {v1} changed · {v2} deleted',
   差异分页: 'Change pages',
@@ -1420,6 +1464,70 @@ export const collaborationEnglish: Record<string, string> = {
   '合并预览有 {v0} 项检查不通过：由分支所有者到实体页修改、推送后重新生成合并预览':
     'The merge preview has {v0} failed checks: the branch owner edits them on the entity page, pushes, and regenerates the merge preview',
   '（已删除的记录）': '(deleted record)',
+  请填写取值: 'Enter a value',
+  请选择一条记录: 'Choose a record',
+  处理冲突: 'Resolve conflicts',
+  查看冲突: 'View conflicts',
+  '每处冲突并排列出共同起点、分支与主干三方的取值；全部处理后按所选重新生成合并预览':
+    'Each conflict lists the common starting point, the branch, and main side by side. Once all are resolved, regenerate the merge preview with your choices',
+  共同起点: 'Common starting point',
+  我的: 'Mine',
+  分支的: 'Branch',
+  主干的: 'Main',
+  用我的: 'Use mine',
+  用分支的: "Use the branch's",
+  用主干的: "Use main's",
+  手动填写: 'Enter manually',
+  保留记录: 'Keep the record',
+  删除记录: 'Delete the record',
+  用我的整条: 'Use my whole record',
+  用分支的整条: "Use the branch's whole record",
+  用主干的整条: "Use main's whole record",
+  '我删除了这条记录，主干改了下列字段': 'I deleted this record; main changed the fields below',
+  '分支删除了这条记录，主干改了下列字段': 'The branch deleted this record; main changed the fields below',
+  '主干删除了这条记录，我改了下列字段': 'Main deleted this record; I changed the fields below',
+  '主干删除了这条记录，分支改了下列字段': 'Main deleted this record; the branch changed the fields below',
+  '双方各自新建了这条记录，下列字段不同': 'Both sides created this record; the fields below differ',
+  '删除后仍有 {v0} 条记录关联到它：': 'After deletion, {v0} records still link to it:',
+  尚未处理: 'Not resolved',
+  已处理: 'Resolved',
+  待重新确认: 'Needs reconfirming',
+  '已处理 {v0} / {v1} 处': 'Resolved {v0} / {v1}',
+  '{v0} 处冲突都已处理': 'All {v0} conflicts resolved',
+  '其余全部用我的（{v0} 处）': 'Use mine for the rest ({v0})',
+  '其余全部用分支的（{v0} 处）': "Use the branch's for the rest ({v0})",
+  '其余全部用主干的（{v0} 处）': "Use main's for the rest ({v0})",
+  没有未处理的冲突: 'No unresolved conflicts',
+  没有需要处理的冲突了: 'No conflicts left to resolve',
+  '只有分支所有者与有合并权的成员可以处理冲突；这里只显示三方的取值与各处的选择':
+    'Only the branch owner and members with merge permission can resolve conflicts. This view only shows the three values and each choice',
+  '主干刚有新版本：不再冲突的那处已移除，其余选择保留，请逐项重新确认':
+    'Main just got a new version: conflicts that no longer exist were removed and the remaining choices were kept. Reconfirm each one',
+  '分支或主干已变化：三个值都没变的选择保留并标「待重新确认」，值变了的已清空，请逐项确认':
+    'The branch or main changed: choices whose three values are unchanged were kept and marked "Needs reconfirming"; those whose values changed were cleared. Confirm each one',
+  '{v0}的手动填写': 'Manual value for {v0}',
+  按标题检索: 'Search by title',
+  '按标题检索{v0}': 'Search by title: {v0}',
+  请选择: 'Choose…',
+  请选择记录: 'Choose a record…',
+  '（不关联）': '(no link)',
+  清空这个字段: 'Clear this field',
+  确认这处选择: 'Confirm this choice',
+  '选择：{v0}': 'Choice: {v0}',
+  '选择：手动填写，取值 {v0}': 'Choice: entered manually, value {v0}',
+  '正在刷新合并预览，稍后再确认': 'The merge preview is refreshing. Confirm in a moment',
+  '「{v0}」的手动填写有误：{v1}': 'The manual value for "{v0}" is invalid: {v1}',
+  '还有 {v0} 处冲突未处理': '{v0} conflicts are not resolved yet',
+  '还有 {v0} 处待重新确认': '{v0} choices need reconfirming',
+  '还差 {v0} 处：{v1} 处未处理，{v2} 处待重新确认': '{v0} remaining: {v1} not resolved, {v2} need reconfirming',
+  转到这一处: 'Go to it',
+  '共同起点 {v0} · 分支 {v1} · 主干 {v2}': 'Common starting point {v0} · Branch {v1} · Main {v2}',
+  '按共同起点、分支与主干三方比较合并结果；有冲突时逐处选择结果，按所选重新生成合并预览':
+    'Compares the common starting point, the branch, and main to preview the merge. When there are conflicts, choose a result for each, then regenerate the merge preview with your choices',
+  '有 {v0} 处冲突': '{v0} conflicts',
+  重新处理这处冲突: 'Resolve this conflict again',
+  '分支所有者或有合并权的成员重新处理这处冲突，按所选重新生成合并预览':
+    'The branch owner or a member with merge permission resolves this conflict again and regenerates the merge preview with the new choice',
   未改动: 'Unchanged',
   请你审核这条变更请求: 'You were asked to review this change request',
   请你合并这条变更请求: 'You were asked to merge this change request',

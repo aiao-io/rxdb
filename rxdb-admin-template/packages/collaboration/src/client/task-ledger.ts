@@ -91,6 +91,17 @@ export interface CarryMarker {
   count: number;
 }
 
+/**
+ * 恢复进行中的标记（ADMIN-US-258 AC#10）：恢复前所在的平台分支与恢复要建的新平台分支。新分支登记进本机记录之前一直在；中途被打断时
+ * 下次进入回到原分支、删掉新分支（不存在则跳过）。
+ */
+export interface RestoreMarker {
+  /** 恢复前所在的平台分支 */
+  origin: string;
+  /** 恢复新建的平台分支 */
+  branchId: string;
+}
+
 /** 账本用的键值存储（浏览器里是 `localStorage`，单测里是内存实现）：按键读写、删除与按序号枚举键。 */
 export interface LedgerStorage {
   readonly length: number;
@@ -174,9 +185,24 @@ export class TaskLedger {
   spaceLoaded(scope: SpaceScope): boolean {
     return this.storage.getItem(spaceKey(scope)) === 'loaded';
   }
-  /** 记下这个空间的首次载入已完成。 */
+  /** 记下这个空间的首次载入已完成；首次载入进行中的标记（{@link loadOrigin}）随之清除。 */
   markSpaceLoaded(scope: SpaceScope): void {
     this.storage.setItem(spaceKey(scope), 'loaded');
+    this.storage.removeItem(loadOriginKey(scope));
+  }
+  /**
+   * 首次载入进行中的标记（ADMIN-US-251）：载入切到主干镜像之前记下载入前激活的平台分支（升级前停着的旧任务分支），载入结束切回它之后
+   * 清除，载入完成时一并清除。载入途中被打断（标签页被关、崩溃）时库停在主干镜像上，下次进入的载入据它切回那条分支，而不是落到「主干」
+   * 位置、让那条分支上的修改找不到。升级前的本机记录里没有这个键，按没有进行中的载入处理。
+   * @returns 载入前所在的平台分支；没有进行中的载入时为 null
+   */
+  loadOrigin(scope: SpaceScope): string | null {
+    return this.storage.getItem(loadOriginKey(scope));
+  }
+  /** 记下（`branchId` 为平台分支）或清除（`null`）首次载入进行中的标记。 */
+  setLoadOrigin(scope: SpaceScope, branchId: string | null): void {
+    if (branchId === null) this.storage.removeItem(loadOriginKey(scope));
+    else this.storage.setItem(loadOriginKey(scope), branchId);
   }
   /**
    * 首次载入进行到哪里（ADMIN-US-239）：已载入的版本数与总数（总数未知时为 null），与「已载入完成」同一个键。续传不靠它（以本机主干头
@@ -246,6 +272,27 @@ export class TaskLedger {
     else this.storage.setItem(pullOriginKey(scope), branchId);
   }
   /**
+   * 恢复进行中的标记（ADMIN-US-258 AC#10）：恢复切到主干镜像之前记下原分支与将要建的新分支（平台分支），新分支登记进本机记录（或恢复
+   * 失败回到原分支）之后清除。恢复中途被打断（标签页被关）时，下次进入据它回到原分支、删掉没完成的新分支，不留下半成品。
+   * @returns 进行中的恢复；没有或存储里的值读不懂时为 null
+   */
+  restoring(scope: SpaceScope): RestoreMarker | null {
+    const raw = this.storage.getItem(restoringKey(scope));
+    if (raw === null) return null;
+    try {
+      const value: unknown = JSON.parse(raw);
+      const { origin, branchId } = (value ?? {}) as Partial<Record<keyof RestoreMarker, unknown>>;
+      return typeof origin === 'string' && typeof branchId === 'string' ? { origin, branchId } : null;
+    } catch {
+      return null;
+    }
+  }
+  /** 记下（`marker`）或清除（`null`）恢复进行中的标记。 */
+  setRestoring(scope: SpaceScope, marker: RestoreMarker | null): void {
+    if (marker === null) this.storage.removeItem(restoringKey(scope));
+    else this.storage.setItem(restoringKey(scope), JSON.stringify(marker));
+  }
+  /**
    * 此设备上这个身份进入过的工作台（契约 C12「一个工作台」）：在线进入时记下，离线进入与「无权访问」的判定读它。
    * 没有进入过、或存储里的值损坏时为 null。
    */
@@ -263,10 +310,26 @@ export class TaskLedger {
       return null;
     }
   }
-  /** 记下这个身份进入的工作台。 */
+  /** 记下这个身份进入的工作台；同时清掉主动退出的标记（{@link markLeft}）：重新加入之后再被移出，说明页按被移出写。 */
   rememberWorkbench(userId: string, workbench: WorkbenchRecord): void {
     const { teamId, appId, name } = workbench;
     this.storage.setItem(workbenchKey(userId), JSON.stringify({ teamId, appId, name }));
+    this.storage.removeItem(leftKey(userId));
+  }
+  /**
+   * 记下这个身份主动退出了工作台（ADMIN-US-272）：发出退出命令之前记下，退出没有成功时由 {@link forgetLeft} 清掉。同一浏览器里
+   * 开着工作台的其他标签页收到撤权事件时读它，无权访问页写明「你已退出工作台」而不是被移出；刷新之后同样。
+   */
+  markLeft(userId: string): void {
+    this.storage.setItem(leftKey(userId), '1');
+  }
+  /** 退出没有成功（被拒绝或仍是成员）：清掉主动退出的标记。 */
+  forgetLeft(userId: string): void {
+    this.storage.removeItem(leftKey(userId));
+  }
+  /** 这个身份是不是主动退出了工作台（无权访问页的说法据此区分退出与被移出）。 */
+  leftWorkbench(userId: string): boolean {
+    return this.storage.getItem(leftKey(userId)) !== null;
   }
   /**
    * 此设备上次在线读到的主干保护（ADMIN-US-243）：每次读到工作区行时记下修订号、阶段配置与读取时间，离线时「主干保护」页
@@ -285,6 +348,25 @@ export class TaskLedger {
   /** 记下这个空间在线读到的主干保护。 */
   rememberProtection(scope: SpaceScope, value: CachedProtection): void {
     this.storage.setItem(protectionKey(scope), JSON.stringify(value));
+  }
+  /**
+   * 上次在线读到的我名下的云端分支（ADMIN-US-252 AC#2）：每次在线读到团队页时记下云端标识、名称与状态（新的在前）。离线时芯片下拉
+   * 照此列出：此设备有的照常切换、状态词沿用这里的值，没有取回的停用并写明需要联网。没有记过、或存储里的值损坏时为空。
+   */
+  remoteBranches(scope: SpaceScope): RemoteBranch[] {
+    const raw = this.storage.getItem(remoteBranchesKey(scope));
+    if (raw === null) return [];
+    try {
+      const value: unknown = JSON.parse(raw);
+      return Array.isArray(value) && value.every(isRemoteBranch) ? value : [];
+    } catch {
+      return [];
+    }
+  }
+  /** 记下这个工作台在线读到的我名下的云端分支。 */
+  rememberRemoteBranches(scope: SpaceScope, branches: readonly RemoteBranch[]): void {
+    const kept = branches.map(({ id, name, state }) => ({ id, name, state }));
+    this.storage.setItem(remoteBranchesKey(scope), JSON.stringify(kept));
   }
   /** 锁定一个用户的全部条目（退出账号）：条目与团队库都保留，离线冷启动不再解锁它们，直到联网重新验证。 */
   lock(userId: string): void {
@@ -331,8 +413,8 @@ export class TaskLedger {
     this.storage.setItem(openedKey(scope), String(at));
   }
   /**
-   * 按工作台删除本机记录（ADMIN-US-234 移除工作台副本）：这个 用户 × 工作台 的分支条目、落盘的数据模式清单与全部工作台级键（首次载入标记、主干头、
-   * 拉取进行中标记、主干保护、待确认请求、上次打开时间），以及这个身份指向它的进入记录。别的账号、别的工作台不动。
+   * 按工作台删除本机记录（ADMIN-US-234 移除工作台副本）：这个 用户 × 工作台 的分支条目、落盘的数据模式清单与全部工作台级键（首次载入标记、
+   * 首次载入进行中标记、主干头、拉取进行中标记、主干保护、待确认请求、上次打开时间），以及这个身份指向它的进入记录。别的账号、别的工作台不动。
    */
   removeWorkbench(scope: SpaceScope): void {
     const tag = JSON.stringify([scope.userId, scope.teamId, scope.appId]);
@@ -343,11 +425,14 @@ export class TaskLedger {
     ];
     const exact = new Set([
       spaceKey(scope),
+      loadOriginKey(scope),
       mainHeadKey(scope),
       schemaVersionKey(scope),
       pullOriginKey(scope),
+      restoringKey(scope),
       protectionKey(scope),
-      openedKey(scope)
+      openedKey(scope),
+      remoteBranchesKey(scope)
     ]);
     const workbench = this.workbench(scope.userId);
     if (workbench?.teamId === scope.teamId && workbench.appId === scope.appId) exact.add(workbenchKey(scope.userId));
@@ -417,12 +502,33 @@ export interface WorkbenchRecord {
 }
 /** 身份进入过的工作台的存储键。 */
 const workbenchKey = (userId: string) => `admin-collaboration-workbench-v1:${JSON.stringify([userId])}`;
+/** 身份主动退出了工作台的标记的存储键（ADMIN-US-272）。 */
+const leftKey = (userId: string) => `admin-collaboration-left-v1:${JSON.stringify([userId])}`;
 /** 上次在线读到的主干保护（ADMIN-US-243）：策略修订号、阶段配置与读取时间（毫秒时间戳）。 */
 export interface CachedProtection {
   readonly version: number;
   readonly stages: readonly Stage[];
   readonly readAt: number;
 }
+/** 我名下的一条云端分支（ADMIN-US-252）：云端标识、名称与上次在线时的状态。 */
+export interface RemoteBranch {
+  readonly id: string;
+  readonly name: string;
+  readonly state: 'pushed' | 'in-review' | 'merged';
+}
+/** 存储里读出的一条云端分支形状是否完整。 */
+function isRemoteBranch(value: unknown): value is RemoteBranch {
+  if (!value || typeof value !== 'object') return false;
+  const { id, name, state } = value as Partial<Record<keyof RemoteBranch, unknown>>;
+  return (
+    typeof id === 'string' &&
+    typeof name === 'string' &&
+    (state === 'pushed' || state === 'in-review' || state === 'merged')
+  );
+}
+/** 工作台级「我名下的云端分支」的存储键。 */
+const remoteBranchesKey = (scope: SpaceScope) =>
+  `admin-collaboration-remote-branches-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 /** 空间级主干保护缓存的存储键。 */
 const protectionKey = (scope: SpaceScope) =>
   `admin-collaboration-protection-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
@@ -451,6 +557,9 @@ const mainHeadKey = (scope: SpaceScope) =>
 /** 空间级拉取进行中标记的存储键。 */
 const pullOriginKey = (scope: SpaceScope) =>
   `admin-collaboration-pull-origin-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
+/** 空间级恢复进行中标记的存储键（ADMIN-US-258）。 */
+const restoringKey = (scope: SpaceScope) =>
+  `admin-collaboration-restoring-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 /** 工作台级上次打开时间的存储键（ADMIN-US-234）。 */
 const openedKey = (scope: SpaceScope) =>
   `admin-collaboration-opened-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
@@ -465,6 +574,9 @@ const schemaVersionKey = (scope: SpaceScope) =>
 /** 空间级首次载入标记的存储键。 */
 const spaceKey = (scope: SpaceScope) =>
   `admin-collaboration-space-loaded-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
+/** 空间级首次载入进行中标记（载入前激活的分支，ADMIN-US-251）的存储键。 */
+const loadOriginKey = (scope: SpaceScope) =>
+  `admin-collaboration-load-origin-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 
 /** 分支条目的键前缀（格式版本）。 */
 const entryPrefix = 'admin-collaboration-branch-v1:';

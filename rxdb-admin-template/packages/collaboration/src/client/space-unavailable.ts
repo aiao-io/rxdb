@@ -45,7 +45,17 @@ export interface SpaceUnavailableOptions {
    * 无权访问页上的说明（ADMIN-US-233 AC#4）：此设备保留并锁定的未推送项数（读本机记录，服务端此时已读不到），以及这一次被移出时
    * 表单里有没有未保存的输入（只在不刷新的那一次写）。只对 `no-access` 生效
    */
-  readonly left?: { readonly unpushed: number; readonly inputLost: boolean };
+  readonly left?: SpaceLeft;
+}
+
+/** 无权访问页上「已不是成员」的说明（`space-left-notice`）。 */
+export interface SpaceLeft {
+  /** 此设备保留并锁定的未推送项数 */
+  readonly unpushed: number;
+  /** 这一次被移出时表单里有未保存的输入（只在不刷新的那一次） */
+  readonly inputLost: boolean;
+  /** 被移出或停用（`removed`），还是自己退出了工作台（`left`，ADMIN-US-272） */
+  readonly reason: 'removed' | 'left';
 }
 
 const content: Record<SpaceUnavailableReason, { icon: IconName; title: string; text: string }> = {
@@ -158,15 +168,25 @@ export function mountSpaceUnavailable(host: HTMLElement, options: SpaceUnavailab
 
 /**
  * 被移出之后的说明（`space-left-notice`，`data-reason="removed"`，`data-unpushed` 为保留的项数）：已不是工作台的成员、此设备
- * 保留并锁定了几项未推送的修改、当时表单里未保存的输入没有保留，以及重新被邀请加入后解锁。ADMIN-US-272 的主动退出复用它并加 `left`。
+ * 保留并锁定了几项未推送的修改、当时表单里未保存的输入没有保留，以及重新被邀请加入后解锁。ADMIN-US-272 的主动退出复用它，
+ * `data-reason` 取 `left`，第一句写明你已退出工作台。
  */
-function leftNotice(left: { readonly unpushed: number; readonly inputLost: boolean }): HTMLElement {
+function leftNotice(left: SpaceLeft): HTMLElement {
+  const reason = left.reason;
   const node = element('div', '', 'mx-auto max-w-xl space-y-1 rounded-box bg-base-200 px-4 py-3 text-start text-sm');
   node.setAttribute('role', 'status');
   node.dataset['testid'] = 'space-left-notice';
-  node.dataset['reason'] = 'removed';
+  node.dataset['reason'] = reason;
   node.dataset['unpushed'] = String(left.unpushed);
-  node.append(element('p', '你已不是工作台的成员（被移出或被停用），账号仍保持登录。', 'font-medium'));
+  node.append(
+    element(
+      'p',
+      reason === 'left' ? '你已退出工作台，账号仍保持登录。' : (
+        '你已不是工作台的成员（被移出或被停用），账号仍保持登录。'
+      ),
+      'font-medium'
+    )
+  );
   if (left.unpushed)
     node.append(element('p', tx('此设备保留并锁定了 {v0} 项未推送的修改。', { v0: left.unpushed }), '', true));
   if (left.inputLost) node.append(element('p', '当时表单里未保存的输入没有保留。'));

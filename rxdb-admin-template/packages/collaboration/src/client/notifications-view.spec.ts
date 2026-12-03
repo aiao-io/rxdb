@@ -177,6 +177,30 @@ describe('通知', () => {
     await vi.waitFor(() => expect(calls).toEqual(['read_notice:n1', 'open:n1']));
     expect(controller.loadPr).not.toHaveBeenCalled();
   });
+  it('成员离开后的遗留通知（ADMIN-US-272 AC#3）：写明谁退出了工作台、名下进行中的分支与变更请求数，变更请求可在变更请求页关闭、分支移交随后提供；行上带 data-notice-kind="member-left"，点开只标为已读', async () => {
+    const left: Notice = {
+      id: 'n1',
+      userId: 'alice',
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: Date.now(),
+      kind: 'member-left',
+      details: { userId: 'editor-1', email: 'editor@example.test', branches: 1, requests: 1 }
+    };
+    const { view, calls, controller } = setup([left]);
+    const [item] = [...view.querySelectorAll<HTMLButtonElement>('ul button')];
+    expect(item.dataset).toMatchObject({ noticeKind: 'member-left', branches: '1', requests: '1' });
+    expect(item.textContent).toContain('editor@example.test 已退出工作台');
+    expect(item.textContent).toContain(
+      '名下有 1 条进行中的分支、1 条进行中的变更请求：变更请求可以在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供'
+    );
+    expect(item.querySelector('[data-user-content]')?.textContent).toBe('editor@example.test');
+    item.click();
+    await vi.waitFor(() => expect(calls).toEqual(['read_notice:n1', 'open:n1']));
+    expect(controller.loadPr).not.toHaveBeenCalled();
+  });
   it('需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：不进列表，也不计入未读数', () => {
     const { view } = setup([roleChanged('n1', 'editor', 'viewer'), notice('n2', { at: 1 })], false, undefined, ['n1']);
     expect(view.querySelector('h2')?.textContent).toBe('通知（1 条未读）');

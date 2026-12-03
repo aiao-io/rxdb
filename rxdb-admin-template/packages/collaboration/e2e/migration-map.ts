@@ -54,9 +54,9 @@ export const caseMigrations: Readonly<Record<string, CaseFate>> = {
     by: 'ADMIN-US-228'
   },
   '匿名资产只在预览确认后复制到任务，原库与共享分支均保持原样': {
-    fate: 'keep',
+    fate: 'retired',
     file: 'e2e/collaboration.spec.ts',
-    title: '本机数据只在预览确认后复制到新分支，原库与主干均保持原样',
+    reason: 'D-28：「从本机数据导入…」随实体页改版移除；移除回归见 e2e/shell/local-import-removed.spec.ts',
     by: 'ADMIN-US-238'
   },
   '语言切换保留未保存输入，产品文案与用户数据分离': {
@@ -149,9 +149,10 @@ export const caseMigrations: Readonly<Record<string, CaseFate>> = {
     by: 'ADMIN-US-228'
   },
   'review-date-import: anonymous records with persisted dates can be previewed': {
-    fate: 'keep',
+    fate: 'retired',
     file: 'e2e/date-import.spec.ts',
-    title: 'review-date-import: anonymous records with persisted dates can be previewed',
+    reason:
+      'D-28：「从本机数据导入…」随实体页改版移除，带日期记录的导入预览一并下线；移除回归见 e2e/shell/local-import-removed.spec.ts',
     by: 'ADMIN-US-238'
   }
 };

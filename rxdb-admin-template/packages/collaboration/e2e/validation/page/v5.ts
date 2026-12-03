@@ -6,7 +6,7 @@
 import { getEntityMetadata, type EntityType } from '@aiao/rxdb';
 import { firstValueFrom } from 'rxjs';
 import { checkRecords } from '../../../src/checks.js';
-import { readAnonymousRecords } from '../../../src/client/import-anonymous.js';
+import { readLocalRecords } from '../../../src/client/local-records.testing.js';
 import type { TeamDatabase } from '../../../src/client/team-database.js';
 import { assetEntities, manifestOf } from '../../../src/client/team-entities.testing.js';
 import type { Records, Resolution } from '../../../src/model.js';
@@ -186,7 +186,7 @@ export async function runV5Browser(): Promise<{ name: string; outcome: string; m
       const created = await space.tree.createBranchFromCommit('replay', target.commitId);
       if (!created.ok) throw new Error(`branch rejected: ${created.reason}`);
       await space.switchBranch('replay');
-      const stored = async () => (await readAnonymousRecords(space.rxdb, space.rxdb.config.entities, schema)).records;
+      const stored = () => readLocalRecords(space.rxdb, space.rxdb.config.entities, schema);
       const before = await stored();
       const merged = mergeRecords(scenario.base, scenario.source, before, scenario.resolutions, system);
       const checks = checkRecords(schema, merged.records);

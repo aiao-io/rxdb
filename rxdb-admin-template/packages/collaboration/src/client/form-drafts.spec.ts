@@ -160,17 +160,17 @@ describe('pending form inputs across asynchronous refresh', () => {
     await Promise.resolve();
     expect(control.disabled).toBe(false);
   });
-  it('restores conflict decisions after reload only for the original verified context', () => {
+  it('restores persistent drafts after reload only for the original verified context', () => {
     const host = document.createElement('div');
     const state = new FormDrafts(host);
     host.addEventListener('input', state.remember);
     state.restore('view', 'alice/team/task');
-    const decision = input('自定义结果（JSON 值）');
+    const decision = input('回复');
     decision.control.dataset['persistentDraft'] = 'true';
     host.append(decision.wrapper);
     decision.control.value = '999';
     decision.control.dispatchEvent(new Event('input', { bubbles: true }));
-    const restored = input('自定义结果（JSON 值）');
+    const restored = input('回复');
     restored.control.dataset['persistentDraft'] = 'true';
     host.replaceChildren(restored.wrapper);
     new FormDrafts(host).restore('view', 'alice/team/task');
@@ -180,10 +180,10 @@ describe('pending form inputs across asynchronous refresh', () => {
     expect(restored.control.value).toBe('');
   });
   it('存储里的持久草稿损坏（不是 JSON、形状不对）时按没有草稿处理并清掉坏值，重绘照常进行', () => {
-    for (const broken of ['[["k"', 'null', '{"a":1}', '[["自定义结果（JSON 值）:0", null]]', '[1]']) {
+    for (const broken of ['[["k"', 'null', '{"a":1}', '[["回复:0", null]]', '[1]']) {
       sessionStorage.setItem('admin-collaboration-form:alice/team/task', broken);
       const host = document.createElement('div');
-      const restored = input('自定义结果（JSON 值）');
+      const restored = input('回复');
       restored.control.dataset['persistentDraft'] = 'true';
       host.append(restored.wrapper);
       const state = new FormDrafts(host);
@@ -197,7 +197,7 @@ describe('pending form inputs across asynchronous refresh', () => {
     const state = new FormDrafts(host);
     host.addEventListener('input', state.remember);
     state.restore('view', 'alice/team/task');
-    const decision = input('自定义结果（JSON 值）');
+    const decision = input('回复');
     decision.control.dataset['persistentDraft'] = 'true';
     host.append(decision.wrapper);
     vi.spyOn(sessionStorage, 'setItem').mockImplementation(() => {
@@ -205,7 +205,7 @@ describe('pending form inputs across asynchronous refresh', () => {
     });
     decision.control.value = '999';
     expect(() => state.remember({ target: decision.control } as unknown as Event)).not.toThrow();
-    const restored = input('自定义结果（JSON 值）');
+    const restored = input('回复');
     restored.control.dataset['persistentDraft'] = 'true';
     host.replaceChildren(restored.wrapper);
     state.restore('view', 'alice/team/task');

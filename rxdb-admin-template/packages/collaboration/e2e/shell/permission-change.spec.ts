@@ -7,6 +7,7 @@ import {
   act,
   api,
   branchChip,
+  closeBranchMenu,
   createRecord,
   createTask,
   editor,
@@ -20,6 +21,7 @@ import {
   issueInvitation,
   login,
   mergeToMain,
+  openBranchMenu,
   openView,
   pullBranch,
   pushBranch,
@@ -338,9 +340,11 @@ test('被改为只读成员、当前分支仅在此设备有 2 项未推送修�
   await expect(branchChip(page)).toContainText(t('分支：只读后拉取'));
   await expect(pushableBadge(page)).toHaveText('2');
   await expectList(page, '资产分类', 'name', ['只读后甲', '只读后乙']);
-  const behind = page.getByTestId('branch-behind');
+  // 落后说明在分支菜单里（D-28）
+  const behind = (await openBranchMenu(page)).getByTestId('branch-behind');
   await expect(behind).toHaveAttribute('data-behind', '1');
   await expect(behind).toContainText(t('你现在没有编辑权：这些修改原样留在这条分支上，恢复编辑权后可以推送'));
+  await closeBranchMenu(page);
   await expect(page.getByRole('button', { name: t('更新分支'), exact: true })).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
 });

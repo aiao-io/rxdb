@@ -4,12 +4,13 @@ import { CollaborationError, type Identity, type InvitationPreview, type Notice 
 import { snapshotGrants, spaceFeatureState } from '../space-features.js';
 import type { SpaceLoadState, WorkspaceEntry } from './controller.js';
 import { modal } from './elements.js';
+import { firstSaveHint, type SyncHint } from './hints.js';
 import { createInvitationLink } from './invitation-link.js';
 import { mountCollaboration, type CollaborationOptions, type SpaceRouteState } from './mount.js';
 import type { AuthSession } from './session.js';
 import { pickWorkbench, sameSpace, spaceRouteOf } from './space-directory.js';
 import { canLeaveSpace, reportSpaceUnsaved } from './space-leave.js';
-import { resetSyncWorkbenches } from './sync-workbench.js';
+import { defaultSyncWorkbench, resetSyncWorkbenches } from './sync-workbench.js';
 
 /**
  * mount.ts 只做编排：控制器与各分区视图都换成替身，用例只看编排本身——进入唯一的工作台、重绘时机、界面上下文（分区与
@@ -83,7 +84,9 @@ const h = vi.hoisted(() => {
       this.snapshot = {
         prs: [{ id: 'p1', taskId: 't1', title: 'PR', status: 'review' }],
         root: 'root',
-        notifications: []
+        notifications: [],
+        policy: { stages: [] },
+        tasks: []
       };
       this.changed();
     });
@@ -92,7 +95,6 @@ const h = vi.hoisted(() => {
       this.snapshot = null;
       this.changed();
     });
-    openOffline = vi.fn(async () => undefined);
     // 同步工作台内核读的（ADMIN-US-230 ↓N、ADMIN-US-249 修改清零）
     localMainHead = vi.fn((): string | null => null);
     pendingPull = vi.fn(async (): Promise<number | null> => null);
@@ -108,7 +110,6 @@ const h = vi.hoisted(() => {
       this.followed = null;
       this.changed();
     });
-    offlineDrafts: unknown[] = [];
     spaceLoadedOnDevice = vi.fn<(space: WorkspaceEntry) => boolean>(() => false);
     enterSpaceOffline = vi.fn(async (space: WorkspaceEntry) => {
       this.workspace = { teamId: space.teamId, appId: space.appId, name: space.teamId };
@@ -208,39 +209,10 @@ vi.mock('./chrome.js', () => ({
   pageHeader: () => document.createElement('header')
 }));
 vi.mock('./team-picker.js', () => ({
-  offlineTasks: (entries: { name: string }[]) => {
-    const node = document.createElement('div');
-    node.dataset['view'] = 'offline-tasks';
-    node.textContent = entries.map(entry => entry.name).join('、');
-    return node;
-  },
   invitationEntry: (open: (link: string) => void) => {
     h.openInvitation = open;
     const node = document.createElement('div');
     node.dataset['view'] = 'invitation';
-    return node;
-  }
-}));
-vi.mock('./workspace-view.js', () => ({
-  importPreview: vi.fn(),
-  importEntry: () => document.createElement('button'),
-  // 上下文区的提示：放一个输入框与按钮，用来模拟用户在上下文区里打字、点按钮
-  noTaskNotice: () => {
-    const node = document.createElement('div');
-    node.dataset['view'] = 'no-task';
-    if (!h.state.sharedInput) return node;
-    const input = document.createElement('input');
-    input.setAttribute('aria-label', '分支名称');
-    const press = document.createElement('button');
-    press.textContent = '新建分支';
-    node.append(input, press);
-    return node;
-  }
-}));
-vi.mock('./task-view.js', () => ({
-  taskView: () => {
-    const node = document.createElement('div');
-    node.dataset['view'] = 'task';
     return node;
   }
 }));
@@ -259,7 +231,19 @@ vi.mock('./members-view.js', () => ({
     return node;
   }
 }));
-vi.mock('./invite-view.js', () => ({ inviteView: () => document.createElement('div') }));
+vi.mock('./invite-view.js', () => ({
+  // 邀请页：放一个输入框与按钮，用来模拟用户在协作界面里打字、点按钮（D-28 之后实体页上方没有可输入的面板）
+  inviteView: () => {
+    const node = document.createElement('div');
+    if (!h.state.sharedInput) return node;
+    const input = document.createElement('input');
+    input.setAttribute('aria-label', '邀请邮箱');
+    const press = document.createElement('button');
+    press.textContent = '发送邀请';
+    node.append(input, press);
+    return node;
+  }
+}));
 vi.mock('./invitations-view.js', () => ({ invitationsView: () => document.createElement('div') }));
 vi.mock('./protection-view.js', () => ({
   protectionView: (_controller: unknown, _perform: unknown, options: { navigate: (path: string) => void }) => {
@@ -428,6 +412,66 @@ describe('「我的修改」页（ADMIN-US-231）', () => {
     await settle();
     expect(mounted.disposed).toBe(true);
     expect(host.contains(mounted.host)).toBe(false);
+  });
+});
+
+describe('首次保存的说明跟随同步状态（ADMIN-US-240 AC#6）', () => {
+  it('关闭说明只改同步状态、控制器不派发变化：实体页上方的说明照样收起，整块不占位', async () => {
+    const page = setup(member, '/entities/assets/Asset');
+    await settle();
+    const workbench = defaultSyncWorkbench();
+    const state = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(workbench), 'state')!.get!;
+    let hint: SyncHint | null = firstSaveHint();
+    vi.spyOn(workbench, 'state', 'get').mockImplementation(() => ({ ...state.call(workbench), hint }));
+    page.controller.changed();
+    await settle();
+    const frame = page.host.firstElementChild as HTMLElement;
+    expect(page.host.querySelector('[data-testid="hint-first-save"]')).not.toBeNull();
+    expect(frame.hidden).toBe(false);
+    hint = null;
+    workbench.state.dismissHint('first-save');
+    await settle();
+    expect(page.host.querySelector('[data-testid="hint-first-save"]')).toBeNull();
+    expect(frame.hidden).toBe(true);
+  });
+});
+
+describe('实体页上方不再有旧「工作台」面板（D-28，ADMIN-US-238）', () => {
+  it('实体路由上不渲染页头、离线状态、上下文条与分支操作条，没有要说明的事时整块不占位；未保存的输入与历史恢复只在出现时单独标出；离线状态在「我的修改」页', async () => {
+    const page = setup(member, '/entities/assets/Asset');
+    await settle();
+    page.controller.task = {
+      context: { taskId: 't1' },
+      branchId: 'b1',
+      name: '调价',
+      nameSource: 'user',
+      uploads: [],
+      restoring: false
+    };
+    page.controller.changed();
+    await settle();
+    const frame = page.host.firstElementChild as HTMLElement;
+    expect(page.host.dataset['section']).toBe('entities');
+    expect(page.host.querySelector('header')).toBeNull();
+    expect(page.host.querySelector('[data-testid="offline-status"]')).toBeNull();
+    expect(page.host.querySelector('[data-view]')).toBeNull();
+    expect(frame.hidden).toBe(true);
+    page.controller.unsavedInput = true;
+    page.controller.changed();
+    await settle();
+    expect(frame.hidden).toBe(false);
+    expect(page.host.querySelector('[data-unsaved-input]')?.textContent).toBe(
+      '有未保存的输入：先在编辑界面里保存或取消，才能推送或切换分支'
+    );
+    page.controller.unsavedInput = false;
+    page.controller.task = { ...(page.controller.task as object), restoring: true };
+    page.controller.changed();
+    await settle();
+    expect(page.host.querySelector('[data-unsaved-input]')).toBeNull();
+    expect(page.host.textContent).toContain('修改来自历史版本的恢复，推送后形成新的版本');
+    page.route.go('/my-changes');
+    await settle();
+    expect(page.host.querySelector('[data-testid="offline-status"]')).not.toBeNull();
   });
 });
 
@@ -657,13 +701,13 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     page.controller.spaceLoad = null;
     page.controller.changed();
     expect(loading()).toBeNull();
-    expect(page.view()).toBe('no-task');
+    expect(page.host.dataset['section']).toBe('entities');
   });
-  it('工作台库打开之后先预取懒加载路由再交给离线外壳缓存，完成后标明工作台已可离线使用；这一版已预取过即为就绪；缓存失败时写明离线时可能打不开没访问过的页面（ADMIN-US-239）', async () => {
+  it('工作台库打开之后先预取懒加载路由再交给离线外壳缓存，完成后标明工作台已可离线使用；这一版已预取过即为就绪；缓存失败时写明离线时可能打不开没访问过的页面；离线状态在「我的修改」页（ADMIN-US-239，D-28 撤下实体页上方的面板之后）', async () => {
     offline.ready.clear();
     offline.result = 'cached';
     const prefetch = vi.fn(async () => undefined);
-    const page = setup(member, '/entities', { prefetch });
+    const page = setup(member, '/my-changes', { prefetch });
     await settle();
     const status = () => page.host.querySelector<HTMLElement>('[data-testid="offline-status"]');
     await vi.waitFor(() => expect(status()?.dataset['state']).toBe('ready'));
@@ -673,7 +717,7 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     page.dispose();
     // 同一版应用已预取过：挂载即为就绪；缓存失败时写明后果，不影响就绪标记
     offline.result = 'failed';
-    const again = setup(member, '/entities', { prefetch });
+    const again = setup(member, '/my-changes', { prefetch });
     expect(again.host.dataset['offlineReady']).toBe('true');
     await settle();
     const failed = () => again.host.querySelector<HTMLElement>('[data-testid="offline-status"]');
@@ -683,7 +727,7 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     // 离线或不支持 Service Worker（跳过缓存）：不记就绪
     offline.ready.clear();
     offline.result = 'skipped';
-    const skipped = setup(member, '/entities', { prefetch });
+    const skipped = setup(member, '/my-changes', { prefetch });
     await settle();
     await vi.waitFor(() => expect(prefetch).toHaveBeenCalledTimes(3));
     await settle();
@@ -919,20 +963,46 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     controller.rememberedWorkbench.mockReturnValue(teamA);
     controller.spaceLoadedOnDevice.mockImplementation(space => loaded && sameSpace(space, teamA));
   };
-  it('此设备载入过工作台：不联网进入它，实体页上方列出离线可继续的分支', async () => {
-    const page = setup(controller => {
-      offline(true)(controller);
-      controller.offlineDrafts = [
-        { context: { ...teamA, userId: 'alice', taskId: 't1' }, name: '甲的分支', branchId: 'b1' },
-        { context: { ...teamB, userId: 'alice', taskId: 't2' }, name: '乙的分支', branchId: 'b2' }
-      ];
-    }, '/entities/assets/Asset');
+  it('此设备载入过工作台：不联网进入它；实体页与自定义页面上方同在线时一样没有旧「工作台」面板（D-28）——没有页头与离线分支列表，没有要说明的事时整块不占位；在此设备已有的分支之间切换走分支芯片（ADMIN-US-252 AC#2）', async () => {
+    const page = setup(offline(true), '/entities/assets/Asset');
     await settle();
     expect(page.controller.enterSpaceOffline).toHaveBeenCalledWith(teamA);
     expect(page.controller.selectWorkspace).not.toHaveBeenCalled();
-    expect(page.host.dataset['section']).toBe('entities');
-    expect(page.host.textContent).toContain('甲的分支');
-    expect(page.host.textContent).not.toContain('乙的分支');
+    const frame = page.host.firstElementChild as HTMLElement;
+    const bare = () => {
+      expect(page.host.dataset['section']).toBe('entities');
+      expect(page.host.querySelector('header')).toBeNull();
+      expect(page.host.querySelector('[data-view]')).toBeNull();
+      expect(page.host.textContent).not.toContain('正在进入工作台…');
+      expect(frame.hidden).toBe(true);
+    };
+    bare();
+    // 跟着实体页走的说明照常只在出现时标出
+    page.controller.unsavedInput = true;
+    page.controller.changed();
+    await settle();
+    expect(frame.hidden).toBe(false);
+    expect(page.host.querySelector('header')).toBeNull();
+    expect(page.host.querySelector('[data-unsaved-input]')).not.toBeNull();
+    page.controller.unsavedInput = false;
+    // 登记进工作台的自定义页面（ADMIN-US-242 AC#6）同实体页
+    page.route.state = { section: 'page', changeId: null };
+    for (const listener of [...page.route.listeners]) listener();
+    await settle();
+    bare();
+    expect(page.route.navigate).not.toHaveBeenCalled();
+  });
+  it('离线冷启动打开「我的修改」页：进入之后与在线时是同一个页面（自带页头，离线状态在它之上），不停在载入中（ADMIN-US-231）', async () => {
+    myChangesMounts.length = 0;
+    const page = setup(offline(true), '/my-changes');
+    await settle();
+    expect(page.controller.enterSpaceOffline).toHaveBeenCalledWith(teamA);
+    expect(myChangesMounts).toHaveLength(1);
+    expect(page.host.contains(myChangesMounts[0].host)).toBe(true);
+    expect(page.host.querySelector('[data-testid="offline-status"]')).not.toBeNull();
+    expect(page.host.querySelector('header')).toBeNull();
+    expect(page.host.textContent).not.toContain('正在进入工作台…');
+    expect(page.route.navigate).not.toHaveBeenCalled();
   });
   it('没载入过（或此设备从未进入过）：说明首次进入需要联网，不进入', async () => {
     const page = setup(offline(false), '/history');
@@ -964,7 +1034,8 @@ describe('离线打开工作台地址（ADMIN-US-237 AC#5）', () => {
     expect(page.view()).toBe('protection');
     expect(page.route.navigate).not.toHaveBeenCalled();
   });
-  it.each(['/changes', '/history', '/notifications'])(
+  // 邀请成员与邀请记录（ADMIN-US-245）读的是云端的工作区快照：离线冷启动时没有，同样写明需要联网，不停在载入中
+  it.each(['/changes', '/history', '/notifications', '/invite', '/invitations'])(
     '离线冷启动打开依赖云端的页面（%s）：显示统一的「需要联网」说明，不显示载入中、不发请求（ADMIN-US-239）',
     async path => {
       const page = setup(offline(true), path);
@@ -1179,12 +1250,12 @@ describe('已合并的遮罩（ADMIN-US-235 AC#2、AC#5）', () => {
 });
 
 describe('打字期间的重绘', () => {
-  it('在上下文区的输入框里打字时收到变化先不重绘；焦点离开输入框之后补上', async () => {
+  it('在协作界面的输入框里打字时收到变化先不重绘；焦点离开输入框之后补上', async () => {
     vi.useFakeTimers();
     h.state.sharedInput = true;
-    const { controller, host } = setup(member);
+    const { controller, host } = setup(member, '/invite');
     await vi.advanceTimersByTimeAsync(0);
-    const input = host.querySelector<HTMLInputElement>('input[aria-label="分支名称"]')!;
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="邀请邮箱"]')!;
     input.focus();
     controller.notify('团队访问已撤销', 'error');
     controller.changed();
@@ -1196,10 +1267,10 @@ describe('打字期间的重绘', () => {
   it('失焦由点击引起时等点击落定再补重绘，不换掉正被点击的按钮', async () => {
     vi.useFakeTimers();
     h.state.sharedInput = true;
-    const { controller, host } = setup(member);
+    const { controller, host } = setup(member, '/invite');
     await vi.advanceTimersByTimeAsync(0);
-    const input = host.querySelector<HTMLInputElement>('input[aria-label="分支名称"]')!;
-    const press = [...host.querySelectorAll('button')].find(node => node.textContent === '新建分支')!;
+    const input = host.querySelector<HTMLInputElement>('input[aria-label="邀请邮箱"]')!;
+    const press = [...host.querySelectorAll('button')].find(node => node.textContent === '发送邀请')!;
     input.focus();
     controller.notify('团队访问已撤销', 'error');
     controller.changed();
@@ -1287,5 +1358,27 @@ describe('结果不确定的请求与失败提示（ADMIN-US-232）', () => {
     expect(details.textContent).toContain('错误码：network');
     expect(details.textContent).toContain('TypeError: Failed to fetch');
     expect(host.textContent).toContain('网络中断：请求没有送到，联网后可以重试');
+  });
+});
+
+describe('此设备从未进入过的工作台（ADMIN-US-252 AC#5，D-25 之后没有空间切换器）', () => {
+  it('离线时写明首次进入需要联网，不进入、不空白；恢复联网（云端确认）之后同一地址进入并开始载入，不需刷新', async () => {
+    const page = setup(controller => {
+      controller.user = alice;
+      controller.online = false;
+      controller.workspaces = [teamA];
+      controller.directoryLoaded = true;
+    }, '/entities/assets/Asset');
+    await settle();
+    expect(page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')?.dataset['reason']).toBe(
+      'offline-first-entry'
+    );
+    expect(page.controller.enterSpaceOffline).not.toHaveBeenCalled();
+    expect(page.controller.selectWorkspace).not.toHaveBeenCalled();
+    page.controller.online = true;
+    page.controller.changed();
+    await settle();
+    expect(page.controller.selectWorkspace).toHaveBeenCalledWith(teamA);
+    expect(page.host.querySelector('[data-testid="space-unavailable"]')).toBeNull();
   });
 });

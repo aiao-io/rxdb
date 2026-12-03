@@ -88,21 +88,14 @@ async function threeChanges(page: Page) {
 }
 
 /**
- * 合并者把自己的一条修改一键合并到主干（无需审核、有合并权，ADMIN-US-262 步骤四）：主干多 1 个版本；之后在分支芯片里选「主干」回到主干
- * 再拉取（合并之后的本机落地随 ADMIN-US-235，这里不靠它），下一条修改落在新的分支上。
+ * 合并者把自己的一条修改一键合并到主干（无需审核、有合并权，ADMIN-US-262 步骤四）：主干多 1 个版本；本机随即落地到这次合并、回到主干
+ * （ADMIN-US-235），下一条修改落在新的分支上。
  */
 async function mergeIntoMain(merger: Page, name: string) {
   await createRecord(merger, '资产分类', { 分类名: name });
   await pushBranch(merger);
   await mergeToMain(merger);
-  await branchChip(merger).click();
-  await merger
-    .getByTestId('branch-menu')
-    .getByTestId('branch-menu-item')
-    .filter({ hasText: /^主干$/ })
-    .click();
   await expect(branchChip(merger)).toHaveAttribute('data-branch-state', 'trunk');
-  await pullBranch(merger);
 }
 
 /** 合并者在自己的上下文里往主干合并 `names` 里的每一条（各成一个主干版本）。 */

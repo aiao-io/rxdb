@@ -1,13 +1,15 @@
-import { button, element } from './elements.js';
+import { element } from './elements.js';
 import type { SyncBranch } from './sync-workbench.js';
 import { tx } from './translate.js';
 
 /**
- * 实体页上方上下文区的上下文条（ADMIN-US-249）：按当前分支的状态写明三件事——修改去哪、何时对别人可见、是否只存在于此设备。
- * 「主干」位置不出现；没有编辑权时的只读说明由实体页给出（ADMIN-US-238），这里不重复。
+ * 分支菜单里的上下文条（ADMIN-US-249；D-28 撤下实体页上方的旧面板后移入分支菜单）：按当前分支的状态写明三件事——修改去哪、何时对别人
+ * 可见、是否只存在于此设备。「主干」位置不出现；没有编辑权时的只读说明由实体页给出（ADMIN-US-238），这里不重复。在菜单里是普通文字、
+ * 不另起状态区：分支菜单（`role="menu"`）给它一个重绘之间不变的标识，经菜单的 `aria-describedby` 引用，焦点进入菜单时作为菜单的描述读出
+ * （`branch-chip.ts`）。
  *
  * @param branch - 内核快照里的当前位置
- * @returns 上下文条（`role="status"`，标识 `branch-context`）；不需要时为 null
+ * @returns 上下文条（标识 `branch-context`）；不需要时为 null
  */
 export function branchContext(branch: SyncBranch | null): HTMLElement | null {
   if (!branch || branch.state === 'trunk') return null;
@@ -15,7 +17,6 @@ export function branchContext(branch: SyncBranch | null): HTMLElement | null {
   node.append(element('span', text(branch), '', true));
   // 未推送的修改只存在于此设备（ADMIN-US-234 AC#3）：与分支状态「仅在此设备」不是同一个标识，两者可以同时出现
   if (branch.unpushed) node.append(document.createTextNode(tx('；')), unpushedDeviceOnly(branch.unpushed));
-  node.setAttribute('role', 'status');
   node.dataset['testid'] = 'branch-context';
   node.dataset['branchState'] = branch.state;
   return node;
@@ -51,22 +52,20 @@ function text(branch: SyncBranch): string {
 }
 
 /**
- * 落后主干的常驻提示（ADMIN-US-230）：当前分支落后主干时写明还有几个主干版本未并入（与芯片的落后数一致）、下一步怎么做，
- * 并给出「查看主干」。按本机记录的落后数显示，刷新后仍在；「主干」位置与不落后时不出现。
+ * 分支菜单里的落后说明（ADMIN-US-230；D-28 撤下实体页上方的旧面板后移入分支菜单）：当前分支落后主干时写明还有几个主干版本未并入
+ * （与芯片的落后数一致）、下一步怎么做；菜单里紧挨着的「主干」一项回到主干位置（分支与修改原样保留），说明本身没有按钮。
+ * 按本机记录的落后数显示，刷新后仍在；「主干」位置与不落后时不出现。读屏同上下文条：经分支菜单的 `aria-describedby` 作为菜单的描述读出。
  *
  * @param branch - 内核快照里的当前位置
- * @param viewMain - 「查看主干」：回到主干位置，分支与修改原样保留
  * @param canEdit - 有没有编辑权（功能权限表的推送行）；被改为只读成员时下一步改写为恢复编辑权后推送（ADMIN-US-233 AC#11）
- * @returns 常驻提示（`role="status"`，标识 `branch-behind`，`data-behind` 为落后数）；不需要时为 null
+ * @returns 落后说明（标识 `branch-behind`，`data-behind` 为落后数）；不需要时为 null
  */
-export function branchBehind(branch: SyncBranch | null, viewMain: () => void, canEdit = true): HTMLElement | null {
+export function branchBehind(branch: SyncBranch | null, canEdit = true): HTMLElement | null {
   if (!branch || branch.state === 'trunk' || !branch.behind) return null;
-  const node = element('div', '', 'alert alert-info alert-soft items-start text-sm');
-  node.setAttribute('role', 'status');
+  const node = element('div', '', 'rounded-box bg-info/10 px-3 py-2 text-sm');
   node.dataset['testid'] = 'branch-behind';
   node.dataset['behind'] = String(branch.behind);
-  const lines = element('div', '', 'min-w-0 flex-1 space-y-1');
-  lines.append(
+  node.append(
     element(
       'p',
       tx('正在显示旧主干加你的修改，还有 {v0} 个主干版本未并入', { v0: branch.behind }),
@@ -75,9 +74,6 @@ export function branchBehind(branch: SyncBranch | null, viewMain: () => void, ca
     ),
     element('p', behindNext(branch, canEdit), '', true)
   );
-  const view = button('查看主干', viewMain, false, { tone: 'ghost', size: 'xs' });
-  view.dataset['testid'] = 'branch-behind-view-main';
-  node.append(lines, view);
   return node;
 }
 
@@ -86,7 +82,7 @@ function behindNext(branch: SyncBranch, canEdit: boolean): string {
   if (branch.state === 'merged')
     return branch.unpushed ?
         tx(
-          '这条分支已合并，未推送的修改与主干新版本不一致、没有搬；用「查看主干」看合并后的数据，在需要处理里导出或放弃这些修改'
+          '这条分支已合并，未推送的修改与主干新版本不一致、没有搬；选「主干」看合并后的数据，在需要处理里导出或放弃这些修改'
         )
       : tx('这条分支已合并，未并入的主干版本含这次合并本身；拉取后回到主干，看到合并后的数据');
   if (!canEdit) return tx('你现在没有编辑权：这些修改原样留在这条分支上，恢复编辑权后可以推送');

@@ -277,7 +277,7 @@ AC#9 在每一步都对已交付的部分跑一遍。全部 AC 通过后故事�
 - [决策 D-14～D-24](../../decisions.md#d-14单一数据通道)：D-22、D-16
 - [ADMIN-EPIC-008](../../epics/ADMIN-EPIC-008.md)
 - 前置：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（位置模型、芯片与上下文条、建分支的步骤）
-- 前置：[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（空间锁与通道、主工作树标签页的跟随）
+- 前置：[ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（空间锁与通道、主工作树标签页的跟随）
 - 前置：[ADMIN-US-253 分支管理：列表、改名、归档、恢复与删除](ADMIN-US-253-branch-management.md)（分支页、归档与删除的入口、本机副本清理）
 - 前置：[ADMIN-US-226 阶段 0 技术验证与平台缺口立项](ADMIN-US-226-tech-validation-platform-gap-stories.md)（V10 与工作树去留结论）
 - 前置：[ADMIN-US-235 合并之后的本机落地](ADMIN-US-235-after-merge-local-landing.md)（工作树内合并后不快进、「搬到新分支」停用）、[ADMIN-US-242 按角色显隐：菜单、路由、顶栏与页面入口同一口径](ADMIN-US-242-role-based-visibility.md)（功能权限表）、[ADMIN-US-256 更新分支：把主干新版本并进仅在此设备或未送审的分支](ADMIN-US-256-update-branch-local-or-unreviewed.md)（工作树内停用的入口与出路）

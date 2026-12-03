@@ -245,6 +245,8 @@ test('PostgREST 与 Realtime 上的 RLS：只读投影、读取函数、写入�
       { p_team_id: own.teamId, p_app_id: own.appId, p_from: head.head, p_until: null, p_limit: 10 }
     ],
     ['admin_commit_changes', { p_team_id: own.teamId, p_app_id: own.appId, p_commit_ids: ['rls-commit'] }],
+    // 历史行的记录数（ADMIN-US-258）
+    ['admin_commit_change_counts', { p_team_id: own.teamId, p_app_id: own.appId, p_commit_ids: ['rls-commit'] }],
     [
       'admin_commit_exchange',
       { p_team_id: own.teamId, p_app_id: own.appId, p_ref: 'shared', p_known: null, p_limit: 10 }

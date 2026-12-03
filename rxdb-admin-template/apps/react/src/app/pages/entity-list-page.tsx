@@ -5,7 +5,6 @@ import { EntityList } from '@aiao/rxdb-model-react';
 import { useCount, useRxDB } from '@aiao/rxdb-react';
 import {
   isLocalDataPath,
-  localImportEntry,
   locationGrants,
   recordFilterParam,
   recordListOf,
@@ -29,17 +28,13 @@ const renderAssetCategoryAction = ({ field, select }: RelationFieldActionContext
 const ALL_RECORDS = { where: { combinator: 'and' as const, rules: [] } };
 
 /**
- * 工作台实体页的空态（ADMIN-US-240 AC#2）：该实体一条记录都没有时在列表上方写明还没有记录；编辑者写明用列表的「+ 新增」录入，并给出
- * 「从本机数据导入…」（与上下文区的入口同一个出现条件、同一个打开函数），只读成员写明有编辑权的成员可以添加。判定见 `spaceEmptyState()`。
+ * 工作台实体页的空态（ADMIN-US-240 AC#2）：该实体一条记录都没有时在列表上方写明还没有记录；编辑者写明用列表的「+ 新增」录入，
+ * 只读成员写明有编辑权的成员可以添加（「从本机数据导入…」随 D-28 移除）。判定见 `spaceEmptyState()`。
  */
 function SpaceEmptyState({ entity, here }: { readonly entity: EntityType; readonly here: ShellLocation }) {
   const { t } = useI18n();
   const count = useCount(entity, ALL_RECORDS);
-  const importOpen = useSyncExternalStore(
-    localImportEntry.subscribe.bind(localImportEntry),
-    () => localImportEntry.value
-  );
-  const empty = spaceEmptyState(here, count.hasValue ? count.value : null, importOpen);
+  const empty = spaceEmptyState(here, count.hasValue ? count.value : null);
   if (!empty) return null;
   return (
     <div
@@ -49,11 +44,6 @@ function SpaceEmptyState({ entity, here }: { readonly entity: EntityType; readon
     >
       <span className='font-medium'>{t('space.emptyTitle')}</span>
       <span>{t(empty.canAdd ? 'space.emptyAdd' : 'space.emptyReadonly')}</span>
-      {empty.canImport && importOpen && (
-        <button type='button' className='btn btn-ghost btn-xs' data-testid='space-empty-import' onClick={importOpen}>
-          {t('space.emptyImport')}
-        </button>
-      )}
     </div>
   );
 }
@@ -106,7 +96,7 @@ export default function EntityListPage() {
     <div className='page-host' data-unsaved-input={inSpace && dirty ? 'true' : undefined}>
       {records.kind === 'list' && (
         <p
-          className='alert alert-info alert-soft mx-4 mt-2 text-sm'
+          className='alert alert-info alert-soft text-base-content mx-4 mt-2 text-sm'
           role='status'
           data-testid='space-entity-record-list'
         >
@@ -123,7 +113,7 @@ export default function EntityListPage() {
       )}
       {records.kind === 'expired' && (
         <p
-          className='alert alert-warning alert-soft mx-4 mt-2 text-sm'
+          className='alert alert-warning alert-soft text-base-content mx-4 mt-2 text-sm'
           role='status'
           data-testid='space-entity-record-list-expired'
         >
@@ -131,7 +121,11 @@ export default function EntityListPage() {
         </p>
       )}
       {readonly && (
-        <p className='alert alert-info alert-soft mx-4 mt-2 text-sm' role='status' data-testid='space-entity-readonly'>
+        <p
+          className='alert alert-info alert-soft text-base-content mx-4 mt-2 text-sm'
+          role='status'
+          data-testid='space-entity-readonly'
+        >
           {t('space.entityReadonly', { role: t(`collaboration.${roleLabel(readonly)}`) })}
         </p>
       )}

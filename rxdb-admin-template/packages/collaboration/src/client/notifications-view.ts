@@ -84,7 +84,47 @@ function rowOf(
   if (notice.kind === 'invite-declined') return declinedRow(controller, perform, open, notice);
   if (notice.kind === 'protection') return protectionRow(controller, perform, open, notice);
   if (notice.kind === 'role-changed') return roleRow(controller, perform, open, notice);
+  if (notice.kind === 'member-left') return memberLeftRow(controller, perform, open, notice);
   return requestRow(controller, perform, open, notice);
+}
+
+/**
+ * 成员离开后的遗留的一行（ADMIN-US-272 AC#3）：写明谁退出了工作台（当时的邮箱）、名下进行中的分支数与变更请求数，以及现在做得到的：
+ * 变更请求可以在变更请求页关闭，分支保持原状、分支移交随后提供（ADMIN-US-254 交付时改写并加上移交与关闭的动作）。点开即标为已读，留在通知页。
+ */
+function memberLeftRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Extract<Notice, { kind: 'member-left' }>
+): HTMLButtonElement {
+  const { email, branches, requests } = notice.details;
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  text.append(
+    withUserContent(
+      '{v0} 已退出工作台',
+      { v0: email },
+      'v0',
+      notice.read ? 'block break-words' : 'block break-words font-semibold'
+    ),
+    element(
+      'span',
+      tx(
+        '名下有 {v0} 条进行中的分支、{v1} 条进行中的变更请求：变更请求可以在变更请求页关闭；分支保持原状、内容不丢，分支移交随后提供',
+        { v0: branches, v1: requests }
+      ),
+      'block text-sm',
+      true
+    )
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(timeElement(notice.at));
+  text.append(meta);
+  const node = row(controller, perform, notice, { icon: 'log-out', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'member-left';
+  node.dataset['branches'] = String(branches);
+  node.dataset['requests'] = String(requests);
+  return node;
 }
 
 /**

@@ -91,6 +91,8 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   accept_invite: { id, tokenHash: label },
   decline_invite: { id, tokenHash: label },
   member: { userId: id, permissions: permissionSet, active: boolean, expectedGeneration: integer },
+  // 退出工作台（ADMIN-US-272）：只有幂等键，退出的是调用者本人
+  leave: {},
   policy: { stages: list(stage, 20), expectedVersion: integer },
   // 新的数据模式清单按格式严格解析（不合法即 invalid）；版本是否递增、共享记录能否通过由引擎裁决
   schema: {

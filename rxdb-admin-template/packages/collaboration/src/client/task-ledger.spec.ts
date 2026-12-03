@@ -172,6 +172,44 @@ describe('工作台级记录：上次打开时间与按工作台删除（ADMIN-U
     expect(ledger.spaceLoaded(scope)).toBe(false);
   });
 
+  it('首次载入进行中的标记（ADMIN-US-251）：记下载入前的分支，跨实例可读、换账号各自独立；清除、载入完成与按工作台删除之后为 null；升级前的本机记录没有它时为 null', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    // 升级前留下的本机记录：只有旧的键，没有这个标记
+    ledger.setSpaceLoadProgress(scope, { loaded: 1, total: 3 });
+    expect(ledger.loadOrigin(scope)).toBeNull();
+    ledger.setLoadOrigin(scope, 'task/jia/1');
+    expect(new TaskLedger(storage).loadOrigin(scope)).toBe('task/jia/1');
+    expect(ledger.loadOrigin({ ...scope, userId: 'bob' })).toBeNull();
+    expect(ledger.spaceLoadProgress(scope)).toEqual({ loaded: 1, total: 3 });
+    ledger.setLoadOrigin(scope, null);
+    expect(ledger.loadOrigin(scope)).toBeNull();
+    ledger.setLoadOrigin(scope, 'task/jia/1');
+    ledger.markSpaceLoaded(scope);
+    expect(ledger.loadOrigin(scope)).toBeNull();
+    ledger.setLoadOrigin(scope, 'task/jia/1');
+    ledger.removeWorkbench(scope);
+    expect(ledger.loadOrigin(scope)).toBeNull();
+  });
+
+  it('恢复进行中的标记（ADMIN-US-258 AC#10）：记下原分支与新分支，换账号各自独立，清除后为 null；读不懂的值当作没有', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    expect(ledger.restoring(scope)).toBeNull();
+    ledger.setRestoring(scope, { origin: 'task/a/1', branchId: 'task/r/2' });
+    expect(new TaskLedger(storage).restoring(scope)).toEqual({ origin: 'task/a/1', branchId: 'task/r/2' });
+    expect(ledger.restoring({ ...scope, userId: 'bob' })).toBeNull();
+    const key = [...storage.keys()].find(item => item.includes('restoring'))!;
+    storage.setItem(key, '{坏了');
+    expect(ledger.restoring(scope)).toBeNull();
+    ledger.setRestoring(scope, { origin: 'task/a/1', branchId: 'task/r/2' });
+    ledger.setRestoring(scope, null);
+    expect(ledger.restoring(scope)).toBeNull();
+    ledger.setRestoring(scope, { origin: 'task/a/1', branchId: 'task/r/2' });
+    ledger.removeWorkbench(scope);
+    expect(ledger.restoring(scope)).toBeNull();
+  });
+
   it('按工作台删除：这个工作台的分支条目、首次载入标记、主干头、拉取标记、主干保护、待确认请求、上次打开时间与进入记录都清掉；别的账号与别的工作台不动', () => {
     const storage = memoryStorage();
     const ledger = new TaskLedger(storage);

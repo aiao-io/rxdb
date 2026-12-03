@@ -152,7 +152,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 代码位置：列类型与写入转换在 `packages/rxdb-adapter-sqlite-core/src/sqlite-core.utils.ts`，变更日志触发器在 `packages/rxdb-adapter-sqlite-core/src/table/trigger_sql.ts`（补丁取列的原值，布尔与 JSON 列另有表达式，主键不进补丁、单元的 `entityId` 就是它；插入的 `patch` 是整行，含为 NULL 的列；修改只带变化了的列；删除的 `inversePatch` 是整行），日期解析在 `packages/rxdb-model/src/entity-value.utils.ts`；working-tree 的捕获把变更日志的补丁原样放进单元，不剔除簿记字段（`ENTITY_BOOKKEEPING_FIELDS`，`packages/rxdb/src/entity/entity-bookkeeping.ts`），导入时修改不回写簿记字段（`packages/rxdb-plugin-working-tree/src/working-tree/projection-actions.ts`）。协作据此这样解读：
 
-- 日期：检查接受以真实存在的 `YYYY-MM-DD` 开头、能解析的串（`decodeDate`），平台的 ISO 串与此前的纯日期都通过；模型驱动表单的日期输入框写成 `YYYY-MM-DDT00:00:00.000Z`，只读面板显示时取日期部分（`client/labels.ts`），匿名数据导入里的 `Date` 同样写成 `toISOString()`。
+- 日期：检查接受以真实存在的 `YYYY-MM-DD` 开头、能解析的串（`decodeDate`），平台的 ISO 串与此前的纯日期都通过；模型驱动表单的日期输入框写成 `YYYY-MM-DDT00:00:00.000Z`，只读面板显示时取日期部分（`client/labels.ts`）。
 - 布尔：检查把 `0` / `1` 解码成假 / 真（`decodeBoolean`，`src/checks.ts`），`true` / `false` 照常通过；取值原样保存。
 - 缺失与 NULL：设备上每一列都在，没写过的可空列就是 NULL；服务端记录里没有这个键（经命令直接写入的版本没带它、清单后来才加了它）与 NULL 是同一个值，前像核对按此比较（`storedValue`）。
 - 系统字段（清单里 `source: 'system'` 的非主键字段，资产实体是 `createdAt`、`updatedAt`、`createdBy`、`updatedBy`）：允许出现在单元与记录里，原样保存与下发；不检查、不进键索引、不参与前像核对，三方合并里从不冲突——来源改过就取来源的，否则取目标的（`mergeRecords`）。记录级的「两边相同」也只看业务字段。
@@ -188,18 +188,25 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 ## 团队分支：工作台库与 working-tree
 
-团队分支上的修改落在平台 working-tree 上（ADMIN-US-221）：编辑、保存、形成版本、放弃、恢复、另存与跨设备续作都用平台的 API，协作包只负责与服务端交换版本和界面状态。代码在 `src/client/team-database.ts`（工作台库的打开与约定）、`team-tasks.ts`（本机动作）、`task-ledger.ts`（本机分支账本）与 `task-view.ts`（分支状态与动作）。
+团队分支上的修改落在平台 working-tree 上（ADMIN-US-221）：编辑、保存、形成版本、放弃、恢复、另存与跨设备续作都用平台的 API，协作包只负责与服务端交换版本和界面状态。代码在 `src/client/team-database.ts`（工作台库的打开与约定）、`team-tasks.ts`（本机动作）、`task-ledger.ts`（本机分支账本）；分支状态与动作在分支菜单里（`branch-chip.ts`、`branch-context.ts` 的上下文与落后说明、`fork-dialog.ts` 的另存为新分支），实体页上方只在需要时标出未保存的输入与历史恢复（`entity-notes.ts`，D-28）。
 
 - **工作台库**：应用经 `mountCollaboration` 的 `createTeamDatabase` 提供工厂，按「用户 × 工作台」（`userId` × `teamId` × `appId`）与本机库身份返回一个尚未初始化的 RxDB：配置一律用 `teamDatabaseOptions(前缀, 作用域, 身份, 业务实体, 本地适配器名)` 生成（应用实体的克隆、`context.userId` 是真实用户、`identity` 原样设成交给它的身份、库级作用域、`SyncType.None` 且实体显式只存本地、远端是授权来源），工厂再装 history 插件、登记与本机数据库相同的 sqlite-wasm `vfs: 'idb'`。身份由协作包从全局会话取（`AuthSession.databaseIdentity()`：Supabase 项目 URL 的 origin 加账号 id，与 `rxdb-adapter-supabase` 的 `callerIdentity()` 同一口径），库按它绑定，换了账号就打不开别人的工作台库（ADMIN-US-222、平台 US-035）；会话已经不是作用域里的用户时按会话失效处理。库名用 `teamDatabaseName(前缀, 作用域)`：前缀加作用域的 80 位散列。不把三项原样拼进库名，是因为 sqlite-wasm 的 IndexedDB 文件系统路径上限 64 字节（`mxPathname`，回滚日志文件名 `<库名>@0_1.sqlite.db-journal` 要放得下，库名至多 41 个字符），而且带冒号的库名会被当成 URL 协议。协作包在连接前装上 working-tree 插件并 `enableIfEmpty()`（`enable()` 是库级、不可逆的开关，所以工作台库与本机数据库分库）；第一次打开分支时打开工作台库，退出、锁定时先卸载编辑界面再关库，库里的数据保留。工厂交回的库不合约定（见 `TeamDatabaseFactory`）时打开报 `configuration`。
 - **授权**（ADMIN-US-224）：工作台库整库属于一个工作台（`teamId` × `appId`）——`RxDBOptions.access.scope` 是 `teamAccessScope(作用域)`（`team:<团队 ID>:app:<应用 ID>`），克隆的实体取库级作用域（平台 US-039）、增删改要 `edit`，本机数据库注册的原类照旧没有规则（`cloneEntityClasses()` 的 `access` / `permissions` 选项）。授权快照来自平台标准链路：协作包以全局会话的同一个 Supabase 客户端登记 `RxDBAdapterSupabase`（`TEAM_GRANTS_ADAPTER`），实体都只存本地，适配器因此只接身份与授权（平台 US-238：只调 `rxdb_caller_grants()`，不做日志表自检、不订阅变更频道，服务端只部署产品迁移）；身份经过联网确认时打开工作台库就连上它、读一次快照，快照随库落盘，离线重开沿用上次在线取到的那份，从没取到过时写入口全关（授权未知）。成员有变化的失效通知到达、整页重读之后，控制器先重读快照、再检查编辑权限：降权时三端 `EntityList` 先随快照变成只读，分支随后按现有规则锁定（D-10 第 3 条）。协作界面里按当前用户权限显隐的入口（本人的分支列表、没有分支时的提示、建变更请求、从历史版本恢复）在工作台库已打开时读这份快照（`controller.permits()`），工作台库没打开时按在线读到的成员列表；成员与权限分区仍按成员列表。本机判定只是快速失败，服务端的 `authorize()` 照旧裁决每条命令。
 - **本机分支**：`main` 是主干的镜像，只经 `importCommits()` 推进，用户不在上面编辑；每个分支在 working-tree 里是一条本机分支（`task/<分支 ID>/<随机后缀>`），从分支的共同起点（`main` 上的主干版本）`createBranchFromCommit()` 建出，再导入分支在服务端已有的版本——第二台设备上的版本 ID、父链与作者因此与服务端一致（ADMIN-US-206 AC#2），工作树是干净的，导入的版本不会被记成拉取者的版本。打开分支就是切到它的本机分支；同一个工作台库同一时刻只编辑一个分支。
 - **下发**：`CollaborationReader.exchange()` 一页一页读（`known` 是本机当前头，`more` 时把这一页的头加进去接着读），每一页原样交给 `importCommits()`；第一次导入从服务端的根开始，换掉本机启用时写下的基线。
 - **状态**：未保存是表单里还没点「保存」的输入，属于应用的编辑界面；修改是工作树里的条目（`status().entryCount`）；未推送的版本是远端头之后的本机版本；三者都没有即已推送。分支视图把后三种分开显示，并列出共同起点之后的本机版本（ID、作者、第一父、是否已推送）。工作台库的每次本地写入都会触发一次分支状态重读（工作树没有变更流）。
-- **未保存的输入**（ADMIN-US-205 AC#5）：应用把模型驱动 `EntityList` 交出的未保存状态（React `onDirtyChange`、Angular `dirtyChange`、Vue `dirty-change`）转给 `renderEditor` 上下文里的 `reportDirty`。有的时候分支视图在三种状态之外另起一行「有未保存的输入」；窗口上注册 `beforeunload`，关闭、刷新或跳走之前浏览器先问一句，没有了就撤下（`src/client/unsaved-input.ts`）；控制器拦下会卸载编辑界面或改写分支的动作——推送、另存、拉取、放弃修改、打开或新建分支、导入、恢复、重放上次请求与退出——提示先在编辑界面里保存或取消（输入在应用的对话框里，协作包没法替用户保存）。会话失效引起的锁定拦不住（安全优先）：编辑界面随之卸载，面板说明其中还没保存的输入已丢弃。只认当前打开着的编辑界面的报告，卸载时列表补报的 `false` 与迟到的报告都不再算数。
-- **推送**：工作树有条目时先 `commit()`（作者是当前用户，消息是分支名），再按批上传远端头之后的本机版本（每批至多 100 个、请求不超过 4 MiB，与服务端的上限是同一个常量）。待确认的上传记进本机分支账本（`localStorage` 里每个用户一个键，只有幂等键、远端头与这批的最后一个版本等元数据，没有任何记录取值），重试交出同一个幂等键与同一批版本；离线时只形成版本、排队等联网。服务端报分叉时提示另存为新分支：`fork` 命令带上远端头之后的本机版本，新分支在本机从原分支的本机分支头另起一条本机分支；原分支之后「拉取」时从远端头另起一条本机分支再导入（平台不改写历史，原来的本机分支留作新分支的来源）。刷新页面之后才确认的另存（按原幂等键重放、回执已接受）同样落地：先按联网验证打开原分支（新会话里它还没解锁），再从它的本机分支头另起新分支的本机分支；本机账本里已经没有原分支时不在本机落地，新分支打开时按服务端的版本导入。
+- **未保存的输入**（ADMIN-US-205 AC#5）：应用把模型驱动 `EntityList` 交出的未保存状态（React `onDirtyChange`、Angular `dirtyChange`、Vue `dirty-change`）转给 `renderEditor` 上下文里的 `reportDirty`。有的时候分支视图在三种状态之外另起一行「有未保存的输入」；窗口上注册 `beforeunload`，关闭、刷新或跳走之前浏览器先问一句，没有了就撤下（`src/client/unsaved-input.ts`）；控制器拦下会卸载编辑界面或改写分支的动作——推送、另存、拉取、放弃修改、打开或新建分支、恢复、重放上次请求与退出——提示先在编辑界面里保存或取消（输入在应用的对话框里，协作包没法替用户保存）。会话失效引起的锁定拦不住（安全优先）：编辑界面随之卸载，面板说明其中还没保存的输入已丢弃。只认当前打开着的编辑界面的报告，卸载时列表补报的 `false` 与迟到的报告都不再算数。
+- **推送**：工作树有条目时先 `commit()`（作者是当前用户，消息是分支名），再按批上传远端头之后的本机版本（每批至多 100 个、请求不超过 4 MiB，与服务端的上限是同一个常量）。待确认的上传记进本机分支账本（`localStorage` 里每个用户一个键，只有幂等键、远端头与这批的最后一个版本等元数据，没有任何记录取值），重试交出同一个幂等键与同一批版本。离线时推送停用并写明原因：不存成版本、不排队，联网后也不自动推送，由用户再点一次（ADMIN-US-252，D-15）。服务端报分叉时提示另存为新分支：`fork` 命令带上远端头之后的本机版本，新分支在本机从原分支的本机分支头另起一条本机分支；原分支之后「拉取」时从远端头另起一条本机分支再导入（平台不改写历史，原来的本机分支留作新分支的来源）。刷新页面之后才确认的另存（按原幂等键重放、回执已接受）同样落地：先按联网验证打开原分支（新会话里它还没解锁），再从它的本机分支头另起新分支的本机分支；本机账本里已经没有原分支时不在本机落地，新分支打开时按服务端的版本导入。
 - **放弃与恢复**：放弃修改是 `discard()`，业务表逐行退回分支头（US-320），列表与表单随即读到分支头的数据。从历史版本恢复是从当前主干头新建分支，在它的本机分支上 `restore()` 到所选的主干版本，差异成为修改，之后照常推送、审核与合并；主干头与历史都不动。平台的拒绝成因（侧枝上的版本 `side_branch_target`、不可达、工作树不干净等）映射到协作词条。
-- **匿名数据导入**：预览确认之后新建分支，把匿名记录按引用顺序（被引用的实体在前，`importOrder()`）作为普通编辑写进这条分支，经捕获进入工作树；不形成版本、不上传。一次导入至多 10000 条记录（单个版本的变更上限），超过的在预览时就不能确认。
+- **带着修改重放到新起点**：拉取时搬走修改、另存为新分支等把记录重新写进一条分支的路径，按引用顺序写（被引用的实体在前，`writeOrder()`，ADMIN-US-273），经捕获进入工作树；不形成版本、不上传。
 - **离线**：工作台库、本机版本与授权快照都在 IndexedDB 里，刷新后仍在；退出账号锁定账本里该用户的全部分支（工作台库保留），离线冷启动只解锁联网验证过、未锁定的分支，打开时不连授权来源（离线冷启动沿用的会话令牌可能已过期，核对出来的是匿名身份）。打开分支（工作台库懒加载 sqlite-wasm）之后，离线外壳把新加载的资源再缓存一次。
+  - **离线开工**（ADMIN-US-252）：离线时保存即有分支、新建分支（起点是此设备上次拉取到的主干）与在此设备已有的分支之间切换都只在本机，不发云端请求；离线新建、从没联网的分支在本机记录里与其他分支一样解锁与锁定。芯片下拉写明当前离线、各分支的状态是上次联网时的值：每次在线读到工作台快照时，我名下云端分支的标识、名称与状态记进本机记录（`admin-collaboration-remote-branches-v1:[用户,团队,应用]`），离线时照此列出，此设备没有取回的保留、停用并写明需要联网。推送、拉取与其他云端入口按 `offline` 停用，不存版本、不排队。
+  - **恢复联网**：以云端确认为准——浏览器报告在线只触发一次重连，会话层刷新成功、工作台快照读到之后状态标识才写在线；连着局域网却不通外网时仍是离线，内核每隔 2 秒起、逐次翻倍、至多 15 秒再试一次。从离线回来、当前分支有未推送的修改且有编辑权时，顶栏推送与拉取按钮下方出一条联网提示（`sync-reconnect`）：写明当前分支有几项待推送、有几个新版本待拉取，「拉取」（有待拉取的版本时）排在「推送」之前，推送打开确认条；不自动推送、不自动拉取、不计一轮。又断网时提示不显示，没关闭的那一条在下次联网时回来、只更新数字；关闭按工作台记在本机（`admin-collaboration-reconnect-v1:[用户,团队,应用]`），同一工作台的其他标签页经 `storage` 事件一并收起，下一次离线到在线才再出；↑N 归零即结束。
+- **从旧版本升级**（ADMIN-US-251）：云端的存量（分支行、分支头、版本与变更请求）原样使用，不迁移、不改写；工作台库里的数据格式不变。升级之后第一次进入工作台照常载入主干，载入完回到库里原来激活的本机分支，再按「记录缺失时的找回」定位置：上次停着的那条旧分支（`task/<分支 ID>/<后缀>`）上有未推送的修改就留在它上面，分支 ID 在云端我名下时记为已推送的分支，名称与状态取云端（`TeamTasks.locate()` 的 `remote`），修改与已存成、未上传的版本都在，推送时用新的幂等键、服务端按版本 ID 去重；没有修改就回到「主干」。云端我名下的其余分支在芯片下拉里标「未取回」，切过去时在起点另建本机分支、导入云端版本，旧的本机分支不再引用、留在库里。升级前还没送审的变更请求（服务端状态 `draft`）显示为「未送审」，可以送审或撤回；进行中的变更请求、讨论与审核记录照常可用。
+  - **不转换的本机内容**：旧的本机分支账本（`localStorage` 的 `admin-collaboration-tasks-v1:<用户>`）不读、不写、不删，原样留在本机；旧版本里结果不确定、等待确认的请求（`sessionStorage` 的 `admin-collaboration-pending:<用户>`，每个账号一个槽）被忽略，不进「需要处理」；其他旧分支上未推送的修改与未上传的版本，升级之后不保证还能看到（逐条转换另立 ADMIN-US-274）；能否离线进入改按工作台记（ADMIN-US-237），升级之后要先联网进入一次工作台才能离线打开。
+  - **升级前要做的事**：在旧版本里把各分支上未推送的修改推送或放弃，把结果不确定、等待确认的请求确认或放弃。只有上次停着的那条分支上的未推送修改会保留。
+  - **升级之后**：先刷新全部打开着的标签页（旧版本的标签页仍按旧格式读写本机记录），再继续编辑。
+  - **不支持降回旧版本**：升级之后写下的本机记录旧版本不认识，降回去时旧版本看不到升级之后的位置与分支。
 
 ## 数据模式清单
 
@@ -210,7 +217,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 - **声明与启动期校验**（ADMIN-US-246）：三端 `entities/workbench-entities.ts` 的注册清单 `ENTITIES` 就是工作台实体的唯一声明，注册即进工作台，工作台副本、清单与侧栏的实体菜单都从它派生。三端在它的导出处、建任何库之前调用 `validateWorkbenchDeclarations()`（`src/space-features.ts`，同时校验 ADMIN-US-242 的所需权限声明）：注册的实体含上述规则放不下的字段（`src/channel-entities.ts` 引用 `schema.ts` 的 `supportedValueTypes`）、加密字段、指向未注册实体的关联或同名实体时抛 `WorkbenchEntityError`，逐条写明实体、字段与原因，不静默降级为只在本机。
 - **生成、指纹与门禁**：产品的清单在 `rxdb-admin-template/schema/collaboration-schema.json`，由 `pnpm nx run rxdb-admin-template:schema-manifest`（产品根 `scripts/schema-manifest.mjs`）按三端注册清单生成，编号是三端内置的 `WORKBENCH_SCHEMA_VERSION`，三端生成的结果必须逐字相同。旁边的指纹表 `collaboration-schema.lock.json` 只追加，每个编号记内容指纹（`entities` 规范化 JSON 的 SHA-256）与「实体 → 记录字段 → 取值类型」（`src/schema-lock.ts`）。相对最高的编号，少了实体（含换命名空间）、已有实体少了或多了字段、改了取值类型，以及内容变了而编号没提高，生成命令都拒绝并写明本轮不支持，不写出清单、不追加指纹；新增实体与只改约束通过。`schema-manifest-check` 门禁与三端一致性用例（`src/app/entities/schema-manifest.spec.ts`）核对同一组规则。
 - **登记**：初始化登记第一个修订号；之后由有成员管理权限的成员发 `schema` 命令（`{ type: 'schema', schema, expectedVersion }`）登记更高的修订号，按 `admin_private.schemas` 只追加。新的修订号必须让主干当前的全部记录通过检查，否则以 `checks` 拒绝，`details.checks` 是前 100 条违规明细（实体不在清单里报在 `$record` 上），`details.total` 是总数；登记成功后已有的合并预览随之过期，键索引按新清单重建。审计详情不收录清单全文。
-- **读取**：只读投影 `admin_schemas` 按修订号返回登记过的清单；客户端按工作台页里的 `schemaVersion` 读取并按修订号缓存，用于只读面板与匿名数据导入。团队分支的编辑界面与形成版本不读清单：实体与字段来自应用注册在工作台库里的实体元数据。
+- **读取**：只读投影 `admin_schemas` 按修订号返回登记过的清单；客户端按工作台页里的 `schemaVersion` 读取并按修订号缓存，用于只读面板。团队分支的编辑界面与形成版本不读清单：实体与字段来自应用注册在工作台库里的实体元数据。
 - **检查**（`src/checks.ts`）：每条记录依次查必填 → 唯一 → 关联 → 取值，同一阶段按清单的字段顺序，记录按标识排序。取值交给平台的 `validateFieldValue()`；记录里的日期是 JSON 文本，先按 `YYYY-MM-DD` 开头、能解析、且是真实存在的日子严格解码成 `Date`，其余取值一律判为无效日期。平台规则标识映射到协作词条（中英两份都在 `messages.ts`），平台的中文固定文案不直接显示：
 
   | 规则                                   | 文案                                                                                                      |
@@ -225,7 +232,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 - **定向检查**：主干 T 总是通过检查（合并只接受检查通过的合并预览，登记新清单也要求全部通过），所以只有改动过的记录与受它们牵连的未改动记录可能出错：与改动记录共用唯一键的记录，以及引用了可能消失或换了实体的记录的记录。这些按键索引 `admin_private.record_keys` 查询（`kind` 为 `unique` 时 `value` 是规范化取值，为 `reference` 时是目标记录标识，`(team_id, app_id, kind, value)` 有索引），由合并事务与主干记录一并维护，不扫全表。仓储按合并预览取值的超集预读这些键与记录，检查用到没有预读的键或记录按内部错误处理。
 - **扩展检查**：特殊业务检查由部署入口注入：`new CollaborationRepository(pool, { checks })`（`server/main.ts` 里标出了位置），`checks` 是 `RecordCheck`（`checks.ts`）——拿到这次合并改动过的记录（相对 T 的前后整行）与当前清单，返回追加的检查；生成合并预览与合并重新核对时都会执行，结果进合并预览，任一条都让这份合并预览不能批准与合并。默认没有。它不参与登记新清单时的全量校验。
-- **界面**：团队分支的编辑界面由应用渲染（`mountCollaboration` 的 `renderEditor`）：三端用各自的模型驱动组件（rxdb-model 的 `EntityList` 与表单）渲染工作台库的实体列表，实体与字段的标签来自实体元数据，协作包不认识任何具体实体（ADMIN-US-221 AC#4）。只读面板（主干数据、版本与合并预览的内容、导入预览）按清单渲染，标签由宿主应用经 `labels` 提供（中文原文，经协作词条表翻译），不提供时实体显示实体名、字段显示清单里声明的显示名。匿名数据导入（`readAnonymousRecords`）只读清单里的实体与记录字段。
+- **界面**：团队分支的编辑界面由应用渲染（`mountCollaboration` 的 `renderEditor`）：三端用各自的模型驱动组件（rxdb-model 的 `EntityList` 与表单）渲染工作台库的实体列表，实体与字段的标签来自实体元数据，协作包不认识任何具体实体（ADMIN-US-221 AC#4）。只读面板（主干数据、版本与合并预览的内容）按清单渲染，标签由宿主应用经 `labels` 提供（中文原文，经协作词条表翻译），不提供时实体显示实体名、字段显示清单里声明的显示名。
 
 ## 读取：public 下的只读投影
 
@@ -259,7 +266,7 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 未处理错误（请求处理中抛出的非业务错误，回 500 `internal`）与连接池里空闲连接的错误交给可插拔的上报器（`server/monitor.ts`，装配时可经 `collaborationRuntime(env, entry, { reporter })` 注入）：默认总是写一行 `ADMIN_ERROR <JSON>` 到函数日志 / 标准错误，配置了 `ADMIN_ERROR_REPORT_URL` 时另 POST 给收集器（2 秒超时，投递失败只记一行原因）。报告只带时刻、入口、发布标识、来源、请求的方法与路径（不含查询串、请求头与请求体）、错误名、消息、SQLSTATE、详情与堆栈，全部先脱敏：去掉 JWT、`Bearer` / `Basic` 凭据、Supabase API key、URL 里的口令、`token` / `password` / `secret` / `apikey` / `otp` 等键值、邮箱（含受邀邮箱）、32 位以上的十六进制串与 6～10 位数字（验证码），保留 UUID 标识、SQLSTATE 与堆栈行列号；SQL 文本与绑定参数从不进入报告（`monitor.spec.ts`）。部署、监控接入与演练见 [部署与运维手册](../../deploy/README.md)。
 
-浏览器端的 `CollaborationController` 按需读取并缓存这些内容：版本与合并预览不可变，按 ID 缓存；主干数据按工作台页的 `head` 缓存，`head` 变化即失效；版本历史（`commitHistory`，主干或变更请求的来源分支）按分支与头缓存已读的页，头变化即从第一页重读，`loadEarlierCommits` 读更早的一页；讨论线程的处理历史随工作台修订号失效；同一 ID 的并发读取只发一次请求。即时返回的读取接口（`commitContent`、`candidateContent`、`prDetail`、`sharedRecords`、`commitHistory`、`threadEvents`、`auditEvents`）未命中时返回 `undefined` 并在后台加载，加载完成后派发 `change`，界面先显示「正在加载」占位；预览匿名数据导入用 `loadSharedRecords` 与 `loadSchema` 先等内容加载完成；打开分支、拉取、另存分叉与恢复历史版本不读版本内容，而是经下发接口把版本导入工作台库（见「团队分支：工作台库与 working-tree」）。失败会提示一次，之后不自动重试，下一次刷新或用户操作再试。「历史与审计」按时间正序分页列出主干的合并版本（每页 50 个，最前面可加载更早的版本），变更请求的「版本」页签从新到旧分页列出来源分支的版本；每个版本、合并预览和审计时间线都只在 `<details>` 展开时才生成并加载内容，主干版本展开后另显示它的字段级变更表；尚未打开过的内容离线时不可用。
+浏览器端的 `CollaborationController` 按需读取并缓存这些内容：版本与合并预览不可变，按 ID 缓存；主干数据按工作台页的 `head` 缓存，`head` 变化即失效；版本历史（`commitHistory`，主干或变更请求的来源分支）按分支与头缓存已读的页，头变化即从第一页重读，`loadEarlierCommits` 读更早的一页；讨论线程的处理历史随工作台修订号失效；同一 ID 的并发读取只发一次请求。即时返回的读取接口（`commitContent`、`candidateContent`、`prDetail`、`sharedRecords`、`commitHistory`、`threadEvents`、`auditEvents`）未命中时返回 `undefined` 并在后台加载，加载完成后派发 `change`，界面先显示「正在加载」占位；打开分支、拉取与另存分叉不读版本内容，而是经下发接口把版本导入工作台库（见「团队分支：工作台库与 working-tree」）；恢复到主干上的旧版本（ADMIN-US-258）是纯本机的：在本机主干头建一条仅在此设备的新分支，经平台 `tree.restore()` 把业务表恢复成目标版本，差异成为未推送的修改，不发云端命令。失败会提示一次，之后不自动重试，下一次刷新或用户操作再试。历史页（`/history`，ADMIN-US-258）按位置列出主干或任一条已登记分支的版本，新的在上、每页 50 个、末尾可加载更早的版本，每行另写改了几条记录（读取函数 `admin_commit_change_counts`）与来自哪条分支（合并预览 → 变更请求 → 分支），可任选两个版本对比净差异（`derive.ts` 的 `versionDiff()`）；变更请求的「版本」页签从新到旧分页列出来源分支的版本；每个版本、合并预览和审计时间线都只在 `<details>` 展开时才生成并加载内容，主干版本展开后另显示它的字段级变更表；尚未打开过的内容离线时不可用。
 
 ## 推送拉取内核与顶栏按钮组（ADMIN-US-227）
 
@@ -280,15 +287,18 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 ### testid 契约
 
-| 标识                                         | 元素                                                 | 说明                                                                                        |
-| -------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `workbench-sync-group`                       | 按钮组容器，`role="group"`，可访问名称「推送与拉取」 | 带 `data-sync-round`（已结束的轮数）与 `data-collapse`（0 / 1 / 2）                         |
-| `sync-pull`、`sync-push`                     | 拉取、推送按钮                                       | 停用时 `aria-disabled` 并关联原因                                                           |
-| `sync-pullable-count`、`sync-pushable-count` | 两个按钮上的徽标                                     | 为 0 或未知时不渲染                                                                         |
-| `sync-center-toggle`                         | 「我的修改」面板开关                                 | 有面板登记时才渲染；`aria-expanded` 反映开合，`aria-controls` 指向面板                      |
-| `sync-status`                                | 状态标识                                             | 文字为在线、离线、同步中之一                                                                |
-| `sync-collapsed`                             | 折叠级别 2 的合并按钮                                | 展开后内部仍是上面的同名标识                                                                |
-| `sync-result`                                | 每轮的结果提示                                       | `data-source="sync-round-<轮次>"`，`data-kind` 区分成功与失败；只在推送、拉取一轮结束时出现 |
+| 标识                                                                   | 元素                                                 | 说明                                                                                        |
+| ---------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `workbench-sync-group`                                                 | 按钮组容器，`role="group"`，可访问名称「推送与拉取」 | 带 `data-sync-round`（已结束的轮数）与 `data-collapse`（0 / 1 / 2）                         |
+| `sync-pull`、`sync-push`                                               | 拉取、推送按钮                                       | 停用时 `aria-disabled` 并关联原因                                                           |
+| `sync-pullable-count`、`sync-pushable-count`                           | 两个按钮上的徽标                                     | 为 0 或未知时不渲染                                                                         |
+| `sync-center-toggle`                                                   | 「我的修改」面板开关                                 | 有面板登记时才渲染；`aria-expanded` 反映开合，`aria-controls` 指向面板                      |
+| `sync-status`                                                          | 状态标识                                             | 文字为在线、离线、同步中之一                                                                |
+| `sync-collapsed`                                                       | 折叠级别 2 的合并按钮                                | 展开后内部仍是上面的同名标识                                                                |
+| `sync-result`                                                          | 每轮的结果提示                                       | `data-source="sync-round-<轮次>"`，`data-kind` 区分成功与失败；只在推送、拉取一轮结束时出现 |
+| `sync-reconnect`                                                       | 恢复联网后的联网提示（ADMIN-US-252）                 | 不是一轮、不带轮次；`data-pushable`、`data-pullable`，排在 `sync-result` 之后               |
+| `sync-reconnect-pull`、`sync-reconnect-push`、`sync-reconnect-dismiss` | 提示上的拉取、推送与关闭                             | 拉取只在有待拉取的版本时出现、排在推送之前；停用时 `aria-disabled` 并读出原因               |
+| `branch-menu-offline`                                                  | 离线时芯片下拉里的说明（ADMIN-US-252）               | 写明各分支的状态是上次联网时的值；此设备没有取回的分支项 `aria-disabled` 并写明需要联网     |
 
 之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
 
@@ -351,6 +361,17 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 | `settings-read-at`、`protection-offline-reason`、`protection-offline` | 离线只读时的读取时间与原因；从未在线读到过时的说明       | 读取时间带 `data-read-at`（ISO 时间）；三档与保存经 `aria-describedby` 读出离线原因                                                                                                  |
 
 主干保护变更的通知行带 `data-notice-kind="protection"`，写明调整人、原档与新档（含新修订号）和新档的说明。
+
+### 退出工作台与接任的标识（ADMIN-US-272）
+
+| 标识                                 | 元素                                   | 说明                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `workbench-leave`                    | 账号菜单里的「退出工作台」             | 在工作台里、内核登记了退出流程时出现（`leave-workbench-entry.ts`），排在 `account-role` 之下、「退出账号」之上；离线时保留、可聚焦但 `aria-disabled`，带 `data-disabled-reason="offline"` 并经 `aria-describedby` 读出需要联网；被拦下（未保存的输入、其他标签页的未保存输入、等待确认结果的请求核对不出结果）时原因显示在菜单里                                   |
+| `leave-confirm`                      | 退出确认框（`dialog`）                 | 内含 `leave-confirm-effect`（每条后果一行，带 `data-effect`：`unpushed`（带 `data-count`，有未推送修改时行内有 `unpushed-export`）、`owned`（带 `data-branches`、`data-requests`）、`unsent`（每条没送达、退出后不会再发出的请求一行）、`tabs`（带 `data-count`））、`leave-confirm-submit`（结果未确认时文字改为「重试」，沿用原幂等键）与 `leave-confirm-cancel` |
+| `leave-successor`                    | 接任者选择（`select`）                 | 退出之后不再有六项俱全的有效成员时出现，可选的是除本人之外的全部有效成员（选项值是成员标识），没有预选；没选时 `leave-confirm-submit` 带 `aria-disabled` 并经 `aria-describedby` 读出原因                                                                                                                                                                          |
+| `leave-no-successor`、`leave-invite` | 只剩本人一名成员时的说明与「邀请成员」 | 同一个 `leave-confirm` 里，没有 `leave-confirm-submit`；`leave-invite` 前往 `/invite`，`leave-confirm-cancel` 关闭                                                                                                                                                                                                                                                 |
+
+退出之后的无权访问页沿用 ADMIN-US-233 的 `space-left-notice`，`data-reason` 取 `left`（被移出时是 `removed`），带 `data-unpushed`；给管理员的「成员离开后的遗留」通知行带 `data-notice-kind="member-left"`、`data-branches` 与 `data-requests`，名下没有进行中的分支与变更请求时不发。
 
 ## 验证
 

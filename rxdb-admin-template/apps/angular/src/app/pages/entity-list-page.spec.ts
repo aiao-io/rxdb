@@ -14,7 +14,6 @@ import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
-  offerLocalImport,
   recordIdsFilter,
   recordListSearch,
   registerSpaceUnsavedSink,
@@ -196,7 +195,6 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
     shellLocation.set({ kind: 'local' });
-    offerLocalImport(null);
     counting.total = null;
     counting.queries.length = 0;
   });
@@ -214,30 +212,22 @@ describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
     });
   }
 
-  it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，并给出「从本机数据导入…」，点它打开导入预览；数的是不带条件的记录数', async () => {
+  it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，没有「从本机数据导入…」（D-28 已移除）；数的是不带条件的记录数', async () => {
     enterWorkbench('editor', ['read', 'edit']);
-    const open = vi.fn();
-    offerLocalImport(open);
     counting.total = 0;
-    const { harness, root } = await page('/entities/assets/Asset');
+    const { root } = await page('/entities/assets/Asset');
     const empty = root.querySelector<HTMLElement>('[data-testid="space-empty-state"]')!;
     expect(empty.getAttribute('role')).toBe('status');
     expect(empty.textContent).toContain('space.emptyTitle');
     expect(empty.textContent).toContain('space.emptyAdd');
     expect(empty.textContent).not.toContain('space.emptyReadonly');
-    root.querySelector<HTMLButtonElement>('[data-testid="space-empty-import"]')!.click();
-    expect(open).toHaveBeenCalledOnce();
-    expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
-    // 上下文区撤下导入入口（例如离线）：按钮随之消失，文字仍在
-    offerLocalImport(null);
-    await harness.fixture.whenStable();
     expect(root.querySelector('[data-testid="space-empty-import"]')).toBeNull();
-    expect(root.querySelector('[data-testid="space-empty-state"]')).not.toBeNull();
+    expect(empty.querySelector('button')).toBeNull();
+    expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
   });
 
   it('只读成员：写明有编辑权的成员可以添加，没有动作', async () => {
     enterWorkbench('viewer', ['read']);
-    offerLocalImport(vi.fn());
     counting.total = 0;
     const { root } = await page('/entities/assets/Asset');
     const empty = root.querySelector<HTMLElement>('[data-testid="space-empty-state"]')!;

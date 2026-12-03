@@ -1,15 +1,14 @@
 import { bindPersistentLayer } from '@ui-sdk/core';
-import { CollaborationError, type Notice, type SchemaManifest } from '../model.js';
+import { CollaborationError, type Notice } from '../model.js';
 import { noSpaceAccess } from '../space-features.js';
-import { branchBehind, branchContext } from './branch-context.js';
 import { pageHeader, type CollaborationView } from './chrome.js';
 import type { SpaceGate } from './controller.js';
 import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState, modalActions } from './elements.js';
+import { entityPageNotes } from './entity-notes.js';
 import { FormDrafts } from './form-drafts.js';
 import { hintSlot } from './hints.js';
 import { historyView } from './history-view.js';
-import type { LocalRecords } from './import-anonymous.js';
 import {
   leaveInvitationInAddress,
   mountInvitationCard,
@@ -20,7 +19,6 @@ import { carriesInvitation } from './invitation-link.js';
 import { invitationsView } from './invitations-view.js';
 import { inviteView } from './invite-view.js';
 import { useLabels, type CollaborationLabels } from './labels.js';
-import { offerLocalImport } from './local-import-entry.js';
 import { mountMainAction } from './main-action.js';
 import { membersView } from './members-view.js';
 import { mountMyChanges, myChangesPath } from './my-changes.js';
@@ -44,13 +42,11 @@ import type { SpaceOperation } from './space-lock.js';
 import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
 import type { MobileSignal } from './sync-group.js';
 import { defaultSyncWorkbench } from './sync-workbench.js';
-import type { TaskEntry } from './task-ledger.js';
-import { taskView } from './task-view.js';
+import { TaskLedger } from './task-ledger.js';
 import type { TeamDatabaseFactory } from './team-database.js';
-import { invitationEntry, offlineTasks, type TeamPickerActions } from './team-picker.js';
+import { invitationEntry } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 import { UnsavedInput } from './unsaved-input.js';
-import { importEntry, importPreview, noTaskNotice } from './workspace-view.js';
 /** 挂载协作界面时的选项；三端应用传入的内容对称。 */
 /** 本页自己的独占段：遮罩立即挡住，过这么久才显出来（ADMIN-US-250）。 */
 const ownGateRevealMs = 400;
@@ -66,12 +62,7 @@ export interface CollaborationOptions {
   translate?: Translate;
   /** 订阅应用的语言切换，收到通知后重新渲染；返回取消订阅函数，卸载界面时调用。 */
   subscribeLanguage?: (listener: () => void) => () => void;
-  /**
-   * 读取本机数据里属于工作台数据模式清单的全部记录与工作台里没有的实体（ADMIN-US-239），供「从本机数据导入…」使用；不传则不显示该入口。
-   * `schema` 是当前工作台的清单（决定读哪些实体与字段）。只读取，不修改本机数据。
-   */
-  importAnonymous?: (schema: SchemaManifest) => Promise<LocalRecords>;
-  /** 实体与字段在只读面板（共享数据、提交、候选与导入预览）上的标签（中文原文，经词条表翻译）；不传则实体显示实体名、字段显示清单里声明的显示名。 */
+  /** 实体与字段在只读面板（共享数据、提交与候选）上的标签（中文原文，经词条表翻译）；不传则实体显示实体名、字段显示清单里声明的显示名。 */
   labels?: CollaborationLabels;
   /**
    * 团队库工厂（ADMIN-US-221）：按「用户 × 团队 × 应用」返回尚未初始化的 RxDB，约定见 {@link TeamDatabaseFactory}。
@@ -112,7 +103,6 @@ const gateOperations: Readonly<Record<SpaceOperation | 'push', string>> = {
   pull: '拉取',
   switch: '切换分支',
   enter: '进入工作台',
-  import: '从本机数据导入',
   push: '推送'
 };
 
@@ -131,6 +121,17 @@ const sectionViews: Readonly<Partial<Record<SpaceSection, CollaborationView>>> =
 };
 /** 分区对应的界面内视图；没有页面的分区按实体页。 */
 const viewOf = (section: SpaceSection): CollaborationView => sectionViews[section] ?? 'workspace';
+/**
+ * 内容只从云端读取的视图：离线冷启动（没有云端的工作区快照）时显示统一的「需要联网」说明（ADMIN-US-239）。邀请成员与邀请记录读的
+ * 也是云端快照（ADMIN-US-245）。成员页与主干保护页离线时自己写明原因或只读显示，不在其中。
+ */
+const cloudViews: ReadonlySet<CollaborationView> = new Set([
+  'prs',
+  'history',
+  'notifications',
+  'invite',
+  'invitations'
+]);
 
 /** 一次重绘里各区域的内容：顶栏、提示、左栏与主栏。 */
 interface Regions {
@@ -139,8 +140,6 @@ interface Regions {
   main: HTMLElement[];
   /** 这一屏是工作台实体页上方的上下文区：首次保存的说明只在这里出现（ADMIN-US-240） */
   context?: boolean;
-  /** 此刻可以从本机数据导入（ADMIN-US-239 的出现条件）：实体页的空态据此给出同一个入口（ADMIN-US-240） */
-  importable?: boolean;
 }
 
 /**
@@ -149,13 +148,14 @@ interface Regions {
  * @remarks
  * 分区来自工作台路由（ADMIN-US-237，D-25：一个部署一个工作台，挂载即进入部署里唯一的工作台）。页面结构：吸顶的页头（标题、
  * 在线成员与刷新）、提示条，以及内容区。未登录时内容区是登录提示；不是成员时是「还不是成员」页与接受邀请；进入工作台后按分区：
- * 实体页上方的上下文区（主栏是分支状态条，ADMIN-US-238；实体页本身由应用在工作台路由里渲染）、变更请求、历史与审计、通知与成员。
+ * 实体页上方的上下文区（D-28 之后在线与离线都只有出现时才有的说明，ADMIN-US-238；实体页本身由应用在工作台路由里渲染）、变更请求、
+ * 历史与审计、通知与成员。
  * 各区域每次变化整块重绘。
  *
  * 空间实体页经轻量入口报告对话框里还没保存的输入（`reportSpaceUnsaved`）：有的时候分支状态里另起一行标出，离开页面前浏览器提示，
  * 推送、切换与离开空间都被拦下。
  * @param host 承载界面的容器元素；卸载时会清空其内容。
- * @param options 团队库工厂、路由，以及接口前缀、翻译与匿名数据导入等可选项。
+ * @param options 团队库工厂、路由，以及接口前缀、翻译与标签等可选项。
  * @returns 卸载函数：移除全部监听、关闭还开着的对话框并清空容器；控制器由同步工作台内核持有（ADMIN-US-227），不随界面释放。
  */
 export function mountCollaboration(host: HTMLElement, options: CollaborationOptions): () => void {
@@ -236,7 +236,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const space = spaceKey();
     try {
       await work();
-      // 在同一个空间里打开了另一条分支（新建、打开、从历史恢复、另存、导入）：在线时回到实体页，分支面板与状态条在它上方；
+      // 在同一个空间里打开了另一条分支（新建、打开、从历史恢复、另存）：在线时回到实体页，分支面板与状态条在它上方；
       // 进入空间时回到原来的分支（换了空间）不跳，留在地址指向的页面
       if (taskKey() && taskKey() !== task && spaceKey() === space && controller.snapshot) view = 'workspace';
     } catch (error) {
@@ -246,11 +246,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       host.setAttribute('aria-busy', String(busy > 0));
       render();
     }
-  };
-  /** 打开从本机数据导入的预览（ADMIN-US-239）：上下文区的入口与实体页空态的按钮共用这一个函数，函数本身不变 */
-  const openImport = () => {
-    const read = options.importAnonymous;
-    if (read) void perform(() => importPreview(controller, perform, read));
   };
   // 首次载入的进度页（ADMIN-US-239）：常驻、原地更新，进度变化时读屏只读变了的那一句，Tab 到「重试」之后焦点不丢
   const loadingPage = spaceLoadingPage(() => void perform(() => controller.retrySpaceLoad()));
@@ -267,12 +262,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   let focusPr: string | null = null;
   /** 上一次重绘的账号 × 团队 × 应用：变了，PR 的选中状态就属于上一个上下文。 */
   let renderedContext = '';
-  /** 换团队或换上下文（含重新进入同一个团队）：成功之后回到工作区；被拦下或失败时界面上下文不动。 */
-  const switchContext = (work: () => Promise<void>) =>
-    perform(async () => {
-      await work();
-      leavePr();
-    });
   /** 正在加入工作台：控制器随之进入工作台，这期间清单还没重读，不能因此判为不是成员（见 {@link enterRoute}）。 */
   let accepting = false;
   /** 加入成功之后（命令已生效、控制器已进入工作台）：回到工作区，去掉地址里的邀请片段，提示并导航。 */
@@ -343,13 +332,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const showMember = (userId: string) => {
     memberToShow = userId;
     options.route.navigate(workbenchPath('members'));
-  };
-  const pickerActions: TeamPickerActions = {
-    perform,
-    openOffline: (entry: TaskEntry) =>
-      switchContext(async () => {
-        await controller.openOffline(entry);
-      })
   };
   /** 正在进入的工作台（工作区标识）：同一个工作台的进入不重复发起。 */
   let entering: string | null = null;
@@ -440,12 +422,14 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     const user = controller.user;
     const dispose = mountSpaceUnavailable(node, {
       reason,
-      // 被移出之后：保留并锁定的未推送项数读本机记录（服务端此时已读不到），当时未保存的输入只在不刷新的这一次写（ADMIN-US-233）
+      // 被移出之后：保留并锁定的未推送项数读本机记录（服务端此时已读不到），当时未保存的输入只在不刷新的这一次写（ADMIN-US-233）；
+      // 主动退出的（ADMIN-US-272，本机记录里有退出的标记）写明你已退出工作台
       left:
         reason === 'no-access' && user ?
           {
             unpushed: unpushedBranches(localStorage, user.id).reduce((sum, branch) => sum + branch.unpushed, 0),
-            inputLost: controller.leftWithUnsavedInput
+            inputLost: controller.leftWithUnsavedInput,
+            reason: new TaskLedger(localStorage).leftWorkbench(user.id) ? 'left' : 'removed'
           }
         : undefined,
       lead: joinable ? landing.node : undefined,
@@ -539,6 +523,17 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       catchUp();
     });
   controller.addEventListener('change', change);
+  // 首次保存的说明出现与关闭只改同步状态、控制器不派发变化（ADMIN-US-240 AC#6）：说明换了才重绘，打字时照旧推迟（AC#7）
+  let shownHint = workbench.state.hint;
+  const unsubscribeHint = workbench.subscribe(() => {
+    if (workbench.state.hint === shownHint) return;
+    shownHint = workbench.state.hint;
+    if (controller.user && !busy && typing()) {
+      stale = true;
+      return;
+    }
+    render();
+  });
   host.addEventListener('focusout', leaveInput);
   host.addEventListener('pointerdown', press);
   document.addEventListener('pointerup', release);
@@ -594,9 +589,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     aside.replaceChildren(...layout.aside);
     // 自己重绘的页面（「我的修改」）在重绘之间是同一个元素：原样留着，不摘下再插回（那样会丢掉页面里的焦点）
     if (!sameChildren(mainTop, layout.main)) mainTop.replaceChildren(...layout.main);
-    saveHint.show(layout.context ? workbench.state.hint : null, id => workbench.state.dismissHint(id));
-    // 实体页的空态里的「从本机数据导入…」与上下文区的入口同一个出现条件、同一个打开函数（ADMIN-US-240）
-    offerLocalImport(layout.importable ? openImport : null);
+    const hint = layout.context ? workbench.state.hint : null;
+    saveHint.show(hint, id => workbench.state.dismissHint(id));
+    // 实体页上方没有要说明的事（D-28）：整块不占位
+    frame.hidden = !!layout.context && !layout.main.length && !alerts.childElementCount && !hint;
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     aside.hidden = !layout.aside.length;
     body.className =
@@ -673,36 +669,18 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (here) top.push(offlineStatus());
     if (!here) return { ...empty, top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
     if (gated()) return { ...empty, top: [], main: [] };
-    if (view === 'workspace') {
-      const read = options.importAnonymous;
-      // 新建、打开与切换分支在顶栏分支芯片的下拉里（ADMIN-US-249），上下文区只留上下文条、当前分支的操作与「从本机数据导入…」。
-      // 「主干」位置（未命名的工作分支）没有操作条：直接在实体页编辑，保存即得名；没有编辑权限的成员由实体页上方常驻的只读说明负责，
-      // 上下文区不再重复；还没有位置（离线时分支已锁定）时引导打开分支
-      const named = controller.task && controller.task.nameSource !== 'unnamed';
-      // 入口一律查功能权限表（ADMIN-US-242）：引导新建分支看「新建分支」行，导入看「从本机数据导入」行
-      const idle = !controller.task && allows('create-branch') ? [noTaskNotice()] : [];
-      const branch = workbench.state.branch;
-      const context = branchContext(branch);
-      const behind =
-        branch &&
-        branchBehind(branch, () => void perform(() => controller.switchBranch(null, branch.unpushed)), !lacks('push'));
-      // 位置确定之前（进入空间的独占段还在进行）不给导入入口：导入要落在确定的分支上，遮罩也会盖住刚打开的预览。导入比对的是本机的
-      // 当前分支、清单读落盘的，离线照样可用（ADMIN-US-239）
-      const importing = read && controller.task && allows('import-local') ? [importEntry(openImport)] : [];
-      const main = [
-        ...landed(),
-        ...(context ? [context] : []),
-        ...(behind ? [behind] : []),
-        ...(named ? [taskView(controller, perform, { fork: branch?.state === 'merged' })] : idle),
-        ...importing
-      ];
-      return { top, aside: [], main, context: true, importable: importing.length > 0 };
-    }
-    // 「我的修改」页自带页头；在线成员不进本页（D-26，留在变更请求页），不挂工作台的页头
-    if (view === 'my-changes') return { ...empty, top: [], main: [...landed(), myChangesPage()] };
+    if (view === 'workspace') return entityContext();
+    if (view === 'my-changes') return myChangesRegions();
     const content = {
       prs: () => prs.view(),
-      history: () => historyView(controller, perform, disclosures, openChangeRequest),
+      history: () =>
+        historyView(controller, perform, disclosures, {
+          openChangeRequest,
+          navigate: path => options.route.navigate(path),
+          // 尚未拉取的版本先拉取（ADMIN-US-258 AC#5）：内核的拉取，计一轮
+          pull: () => workbench.state.pull(),
+          unpushed: () => workbench.state.pushable
+        }),
       notifications: () => notificationsView(controller, perform, openNotice),
       members: () => membersView(controller, perform, { navigate: path => options.route.navigate(path) }),
       invite: () => inviteView(controller, perform, { showMember }),
@@ -714,11 +692,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 一个入口此刻可不可用：查功能权限表（ADMIN-US-242），读工作台本机库的授权快照。 */
   function allows(key: Parameters<typeof controller.feature>[0]): boolean {
     return controller.feature(key).state === 'available';
-  }
-  /** 授权快照已取到、按功能权限表确实没有这项功能（授权未知时不下这个结论）。 */
-  function lacks(key: Parameters<typeof controller.feature>[0]): boolean {
-    const feature = controller.feature(key);
-    return feature.state !== 'available' && feature.reason !== 'grants-unknown';
   }
   /**
    * 当前分区过不过得了路由的门（ADMIN-US-242）：与三端的门组件同一个判定（`spaceRouteGate()`）。不放行时协作界面不渲染分区的内容
@@ -733,8 +706,20 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     return landing.visible() ? [landing.node] : [];
   }
   /**
-   * 离线时还没进入工作台（ADMIN-US-237 AC#5）：此设备上这个身份载入过的工作台正在进入；没载入过（或首次载入没有完成）时说明
-   * 首次进入需要联网。进入之后与在线时同一套分区。
+   * 实体页与登记进工作台的自定义页面上方的上下文区，在线与离线同一个布局：不再有旧「工作台」面板（D-28，ADMIN-US-238）。同步走顶栏，
+   * 分支的上下文条、落后说明与另存在分支菜单里（离线时在此设备已有的分支之间切换也在那里，ADMIN-US-252 AC#2），待处理事项在
+   * 「我的修改」页；只剩邀请的落地卡片与跟着实体页走的说明（未保存的输入、历史恢复），都没有时整块不占位。
+   */
+  function entityContext(): Regions {
+    return { top: [], aside: [], main: [...landed(), ...entityPageNotes(controller)], context: true };
+  }
+  /** 「我的修改」页自带页头；在线成员不进本页（D-26，留在变更请求页），不挂工作台的页头。离线状态（ADMIN-US-239）在页头之上。 */
+  function myChangesRegions(): Regions {
+    return { aside: [], top: [], main: [offlineStatus(), ...landed(), myChangesPage()] };
+  }
+  /**
+   * 离线时（ADMIN-US-237 AC#5）：此设备上这个身份载入过的工作台不联网进入；没载入过（或首次载入没有完成）时说明首次进入需要联网。
+   * 进入之后实体页、自定义页面与「我的修改」页与在线时同一个布局；依赖云端的页面写明需要联网。
    */
   function offlineRegions(top: HTMLElement[]): Regions {
     const remembered = controller.rememberedWorkbench();
@@ -751,21 +736,15 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         top,
         main: [protectionView(controller, perform, { navigate: path => options.route.navigate(path) })]
       };
-    // 依赖云端的页面（变更请求、历史与审计、通知）离线且没有已加载的内容：统一的「需要联网」说明，不发请求（ADMIN-US-239）
-    if (view === 'prs' || view === 'history' || view === 'notifications')
-      return { aside: [], top, main: [onlineRequired()] };
-    const drafts = controller.offlineDrafts.filter(entry => sameSpace(entry.context, remembered));
-    // 离线冷启动也能从本机数据导入（ADMIN-US-239 AC#5）：比对本机的当前分支，清单读落盘的
-    const importing =
-      view === 'workspace' && options.importAnonymous && controller.task && allows('import-local') ?
-        [importEntry(openImport)]
-      : [];
-    const importable = importing.length > 0;
-    if (drafts.length) return { aside: [], top, main: [offlineTasks(drafts, pickerActions), ...importing], importable };
-    if (importable) return { aside: [], top, main: importing, importable };
+    // 依赖云端的页面（变更请求、历史与审计、通知，以及读云端工作区快照的邀请成员、邀请记录）离线且没有已加载的内容：统一的
+    // 「需要联网」说明，不发请求（ADMIN-US-239、ADMIN-US-245）
+    if (cloudViews.has(view)) return { aside: [], top, main: [onlineRequired()] };
+    const entered = !!controller.workspace && sameSpace(controller.workspace, remembered);
+    if (entered && view === 'workspace') return entityContext();
+    if (entered && view === 'my-changes') return myChangesRegions();
     return { aside: [], top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
   }
-  /** 依赖云端的页面在离线时的说明（`space-online-required`，ADMIN-US-239）：三个页面同一份，恢复联网后照常进入。 */
+  /** 依赖云端的页面在离线时的说明（`space-online-required`，ADMIN-US-239）：这几个页面同一份，恢复联网后照常进入。 */
   function onlineRequired(): HTMLElement {
     const node = emptyState(
       'cloud-off',
@@ -808,8 +787,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       if (allows('protection')) view = 'protection';
       return;
     }
-    // 角色变更（ADMIN-US-233）：留在通知页
-    if (notice.kind === 'role-changed') return;
+    // 角色变更（ADMIN-US-233）与成员离开后的遗留（ADMIN-US-272，动作随 ADMIN-US-254 加上）：留在通知页
+    if (notice.kind === 'role-changed' || notice.kind === 'member-left') return;
     prs.show(notice.prId, notice.threadId ? 'discussion' : 'checks');
     prs.focusThread = notice.threadId;
     focusPr = notice.prId;
@@ -1087,7 +1066,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   refreshOfflineShell(false);
   return () => {
     disposed = true;
-    offerLocalImport(null);
     window.removeEventListener('hashchange', hashChanged);
     landing.dispose();
     closeGate();
@@ -1099,6 +1077,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     document.removeEventListener('click', closeMenus);
     host.removeEventListener('keydown', escapeMenus);
     controller.removeEventListener('change', change);
+    unsubscribeHint();
     host.removeEventListener('focusout', leaveInput);
     host.removeEventListener('pointerdown', press);
     document.removeEventListener('pointerup', release);

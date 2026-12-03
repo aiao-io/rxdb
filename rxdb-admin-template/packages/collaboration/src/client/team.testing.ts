@@ -1,4 +1,4 @@
-import type { RxDB } from '@aiao/rxdb';
+import { getEntityMetadata, type RxDB } from '@aiao/rxdb';
 import type {
   CommitImportOptions,
   CommitImportResult,
@@ -16,6 +16,7 @@ import {
   type CommitChangeUnitContent,
   type CommitExchangeRecord
 } from '@aiao/rxdb-plugin-working-tree/exchange';
+import { firstValueFrom } from 'rxjs';
 import { uuidv7 } from '../commit.js';
 import { CollaborationError, type Commit, type Permission, type Records, type Value } from '../model.js';
 import type { AccountChannel, AccountMessage } from './account-channel.js';
@@ -27,6 +28,7 @@ import type {
   TeamWorkingTree,
   TreeStatus
 } from './team-database.js';
+import type { ExchangeDownload, RemoteTask } from './team-tasks.js';
 
 /** 内存里的键值存储（`localStorage` 的替身），另交出全部键供断言。 */
 /**
@@ -91,7 +93,7 @@ const conflictOf = (branchId: string, expected: number, actual: number) => ({
 /**
  * 内存里的团队库桩（只用于控制器的状态机用例）：按平台文档的语义模拟分支、工作树与提交图——
  * 提交的父是当前头、导入只接受快进或空分支、导出是 `after..HEAD`、从提交建分支要求目标在当前分支的历史里、
- * 恢复只沿第一父链、三个捕获位对不上即冲突。业务数据不建模，`edit()` 在当前分支上记一条未提交单元，`writes` 记下按记录写入的批次。
+ * 恢复只沿第一父链、三个捕获位对不上即冲突。业务数据不建模，`edit()` 在当前分支上记一条未提交单元，`changes` 记下按变更写入的批次。
  * 真实平台的行为由 `team-tasks.spec.ts`（PGlite）与集成测试覆盖。
  */
 export class MemoryTeamDatabase implements TeamDatabase {
@@ -100,8 +102,6 @@ export class MemoryTeamDatabase implements TeamDatabase {
   readonly rxdb = { name: 'team-database-stub' } as unknown as RxDB;
   readonly commits = new Map<string, CommitExchangeRecord>();
   readonly branches = new Map<string, StubBranch>();
-  /** 按记录写入的批次（匿名导入）。 */
-  readonly writes: { records: Records; order: readonly string[] }[] = [];
   /** 按变更写入的批次（带到新分支）。 */
   readonly changes: { changes: readonly RecordChange[]; order: readonly string[] }[] = [];
   /** 依次发生的分支与提交动作，供断言顺序。 */
@@ -193,10 +193,6 @@ export class MemoryTeamDatabase implements TeamDatabase {
     if (!this.branches.delete(branchId)) throw new Error(`Branch '${branchId}' not found`);
     this.log.push(`remove:${branchId}`);
   }
-  async writeRecords(records: Records, order: readonly string[]) {
-    this.writes.push({ records: structuredClone(records), order: [...order] });
-    for (const id of Object.keys(records)) this.edit(id);
-  }
   /** 当前分支上这些记录此刻的取值：桩不建模业务表，记录由根到头的提交单元与工作树条目依次推出。 */
   async readRecords(entity: string, ids: readonly string[], fields: readonly string[]): Promise<Records> {
     const rows = this.rows();
@@ -210,11 +206,6 @@ export class MemoryTeamDatabase implements TeamDatabase {
         };
     }
     return found;
-  }
-  /** 当前分支上一个实体的全部记录：同 {@link MemoryTeamDatabase.readRecords}，不限标识。 */
-  async readAllRecords(entity: string, fields: readonly string[]): Promise<Records> {
-    const ids = [...this.rows()].filter(([, row]) => row.entity === entity).map(([id]) => id);
-    return this.readRecords(entity, ids, fields);
   }
   /** 像真实库一样整批写进工作树（新增、按字段修改、删除各记一条未提交单元）并通知本地写入；实体或记录对不上时一条都不写。 */
   async writeChanges(changes: readonly RecordChange[], order: readonly string[]) {
@@ -459,4 +450,87 @@ function firstParentsIn(commits: ReadonlyMap<string, CommitExchangeRecord>, head
   for (let id: string | undefined = head; id !== undefined && commits.has(id); id = commits.get(id)?.parentIds[0])
     chain.push(id);
   return chain;
+}
+
+/**
+ * 升级前的团队库里一个任务的平台分支（ADMIN-US-251）：照旧版本打开任务的做法造出来，不经新版本的进入与取回——先把主干镜像
+ * 跟到云端主干头，再在任务的共同起点建 `task/<云端标识>/<随机后缀>`、切过去，导入任务在云端已有的版本（提交标识、父链与作者
+ * 与云端一致）。结束时停在这条分支上，之后写入的记录进它的工作树。真实库与内存桩都能用。
+ * @param database - 团队库
+ * @param task - 云端的任务行：标识、共同起点与头
+ * @param download - 下发接口
+ * @returns 平台分支标识
+ */
+export async function legacyTaskBranch(
+  database: TeamDatabase,
+  task: Pick<RemoteTask, 'id' | 'base'>,
+  download: ExchangeDownload
+): Promise<string> {
+  await database.switchBranch('main');
+  await importAll(database, download, { branch: 'shared' });
+  const branchId = `task/${task.id}/${crypto.randomUUID().slice(0, 8)}`;
+  const created = await database.tree.createBranchFromCommit(branchId, task.base);
+  if (!created.ok) throw new Error(`Cannot branch ${branchId} at ${task.base}: ${created.reason}`);
+  await database.switchBranch(branchId);
+  await importAll(database, download, { taskId: task.id });
+  return branchId;
+}
+
+/**
+ * 用例在当前分支上新增一批记录（记录标识保留）：每条记成一项新增，经 {@link TeamDatabase.writeChanges} 在同一个事务里写完，
+ * 因此进入工作树。团队库不交出按记录批量写入（D-28 撤下从本机数据导入之后没有产品流程用它），造数据的用例用这个。
+ * 真实库与内存桩都能用。
+ *
+ * @param database - 团队库
+ * @param records - 要新增的记录（记录形态：日期是 ISO 时刻文本）
+ * @param order - 实体的写入顺序（被引用的实体在前），同 {@link TeamDatabase.writeChanges}
+ * @returns 写完时兑现；拒绝时原样抛出（实体不在写入顺序里、只读实例、没有权限）
+ */
+export function insertRecords(database: TeamDatabase, records: Records, order: readonly string[]): Promise<void> {
+  const inserts = Object.entries(records).map(
+    ([id, row]): RecordChange => ({ operation: 'insert', entity: row.entity, id, fields: row.fields })
+  );
+  return database.writeChanges(inserts, order);
+}
+
+/**
+ * 用例读当前分支上一个实体的全部记录：经仓库查出全部记录标识，再按标识读（{@link TeamDatabase.readRecords}），只取给定的
+ * 记录字段，取值形态与按标识读相同。团队库不交出整表读取（D-28 之后没有产品流程用它）。只用于真实团队库：内存桩的 `rxdb` 是假的。
+ *
+ * @param database - 真实团队库
+ * @param entity - 实体名
+ * @param fields - 要取的记录字段
+ * @returns 这个实体在当前分支上的全部记录
+ */
+export async function allRecords(database: TeamDatabase, entity: string, fields: readonly string[]): Promise<Records> {
+  const { rxdb } = database;
+  const type = rxdb.config.entities.find(item => getEntityMetadata(item).name === entity);
+  if (!type) throw new Error(`团队库里没有实体 ${entity}`);
+  const everything = { where: { combinator: 'and' as const, rules: [] } };
+  const rows = await firstValueFrom(rxdb.entityManager.getRepository(type).findAll(everything));
+  const ids = rows.map(row => String((row as unknown as { readonly id: unknown }).id));
+  return database.readRecords(entity, ids, fields);
+}
+
+/** 把一条云端分支在本机当前分支头之后的版本逐页导入当前分支。 */
+async function importAll(
+  database: TeamDatabase,
+  download: ExchangeDownload,
+  branch: Parameters<ExchangeDownload>[0]
+): Promise<void> {
+  const { headCommitId } = await database.tree.listCommits({ limit: 1 });
+  const known = headCommitId ? [headCommitId] : [];
+  for (let more = true; more;) {
+    const page = await download(branch, known);
+    more = page.more;
+    if (!page.commits.length) continue;
+    const status = await database.tree.status();
+    const imported = await database.tree.importCommits(page.commits, {
+      expectedBranch: { branchId: status.branchId, activationRevision: status.activationRevision },
+      expectedHeadRevision: status.headRevision,
+      expectedWorkingTreeRevision: status.workingTreeRevision
+    });
+    if (!imported.ok) throw new Error(`Cannot import ${JSON.stringify(branch)}: ${imported.reason}`);
+    known.push(page.commits[page.commits.length - 1].commitId);
+  }
 }

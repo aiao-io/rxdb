@@ -176,6 +176,8 @@ const functions: [name: string, args: (head: string) => string][] = [
   ['admin_commit_history', head => `'${head}', NULL, 10`],
   ['admin_commit_changes', () => `ARRAY['commit-1', 'commit-2']`],
   ['admin_commit_exchange', () => `'shared', NULL, 10`],
+  // 每个版本改了几条记录（迁移 202612030258，ADMIN-US-258）
+  ['admin_commit_change_counts', head => `ARRAY['commit-1', '${head}']`],
   // 审计分页（迁移 202611180003，ADMIN-US-217 AC#6）：热表与归档表各自带上限地取再合并
   ['admin_audit_page', () => 'NULL, 10']
 ];
@@ -923,4 +925,105 @@ describe('ADMIN-US-218 AC#6 / ADMIN-US-219 AC#1: the team page does not grow wit
     expect(detail.threads[0].comments.length).toBeGreaterThan(180);
     expect(detail.reviews.filter(review => review.decision === 'request_changes').length).toBeGreaterThan(15);
   }, 120000);
+});
+
+describe('ADMIN-US-258 version history reads: records per version, origin branch, every branch, net difference', () => {
+  const reader = (who: Identity) => new CollaborationReader(() => pgReadSource(pool, who.id));
+  const entry = { ...own, name: 'Matrix' };
+
+  it('counts the distinct records each version changed for readable members only (read-only members included), nothing across workspaces', async () => {
+    // 一个分支版本：同一条记录改了两次、另新增一条，计 2
+    await op(admin, { type: 'task', id: 'task-counts', name: 'Counts', expectedHead: sharedHead });
+    const twice = taskCommit({
+      id: 'commit-counts',
+      parent: sharedHead,
+      authorId: admin.id,
+      message: 'Counts',
+      changes: [
+        {
+          namespace: 'assets',
+          entity: 'AssetCategory',
+          entityId: 'category',
+          operation: 'update',
+          patch: { name: 'Desktops' },
+          inversePatch: { name: 'Computers' }
+        },
+        {
+          namespace: 'assets',
+          entity: 'AssetCategory',
+          entityId: 'category',
+          operation: 'update',
+          patch: { name: 'Workstations' },
+          inversePatch: { name: 'Desktops' }
+        },
+        ...diffAssets({}, { tablets: { entity: 'AssetCategory', fields: { name: 'Tablets' } } })
+      ]
+    });
+    await op(admin, {
+      type: 'upload',
+      register: null,
+      taskId: 'task-counts',
+      expectedHead: sharedHead,
+      commits: [twice]
+    });
+    const ids = ['commit-counts', 'commit-1', sharedHead, root, 'missing'];
+    const expected = { 'commit-counts': 2, 'commit-1': 1, [sharedHead]: 1 };
+    expect(Object.fromEntries(await reader(admin).changeCounts(entry, ids))).toEqual(expected);
+    // 只读成员（没有编辑权）照样读得到；被移出的成员、别的团队与别的应用的成员读不到
+    expect(Object.fromEntries(await reader(reviewer).changeCounts(entry, ids))).toEqual(expected);
+    for (const who of [revoked, outsider, sideApp])
+      await expect(reader(who).changeCounts(entry, ids), who.email).rejects.toMatchObject({ code: 'forbidden' });
+    // 跨工作区：拿这个工作区的版本标识去问自己的工作区，读到的是空
+    expect(await reader(outsider).changeCounts({ ...otherTeam, name: 'Other team' }, ids)).toEqual(new Map());
+    // 一次最多数前 100 个标识
+    const many = await as(
+      admin,
+      async client =>
+        (
+          await client.query<{ value: Record<string, number> }>(
+            'SELECT public.admin_commit_change_counts($1, $2, $3) AS value',
+            [teamId, 'assets', [...Array.from({ length: 100 }, (_, index) => `filler-${index}`), 'commit-1']]
+          )
+        ).rows[0].value
+    );
+    expect(many).toEqual({});
+  });
+
+  it('traces a trunk version to its change request and source branch, and lists every branch whoever owns it', async () => {
+    const candidate = (
+      await pool.query<{ candidate_id: string }>(
+        'SELECT candidate_id FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND id = $3',
+        [teamId, 'assets', sharedHead]
+      )
+    ).rows[0].candidate_id;
+    for (const who of [admin, reviewer])
+      expect(Object.fromEntries(await reader(who).versionOrigins(entry, [candidate]))).toEqual({
+        [candidate]: { candidateId: candidate, prId: 'pr', title: 'First', taskId: 'task', branch: 'Task' }
+      });
+    // 审核者不是这些分支的所有者，照样列出（位置选择器不按所有者过滤）
+    const branches = await reader(reviewer).branches(entry, { limit: 50, ids: [] });
+    expect(branches.tasks.map(task => task.id)).toEqual(expect.arrayContaining(['task', 'task-2', 'task-counts']));
+    expect(branches.tasks.every(task => task.ownerId === admin.id)).toBe(true);
+    await expect(reader(revoked).versionOrigins(entry, [candidate])).resolves.toEqual(new Map());
+  });
+
+  it('derives the net difference between two versions of a branch from the real version chain, for read-only members too', async () => {
+    const base = sharedHead;
+    const diff = await reader(reviewer).compare(
+      entry,
+      { head: sharedHead, root },
+      { older: base, newer: 'commit-counts', base }
+    );
+    expect(diff).toEqual({
+      before: { category: { entity: 'AssetCategory', fields: { name: 'Computers' } } },
+      after: {
+        category: { entity: 'AssetCategory', fields: { name: 'Workstations' } },
+        tablets: { entity: 'AssetCategory', fields: { name: 'Tablets' } }
+      },
+      changed: 2
+    });
+    await expect(
+      reader(outsider).compare(entry, { head: sharedHead, root }, { older: base, newer: 'commit-counts', base })
+    ).rejects.toMatchObject({ code: 'forbidden' });
+  });
 });

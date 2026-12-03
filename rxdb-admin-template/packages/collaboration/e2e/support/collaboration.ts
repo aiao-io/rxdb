@@ -36,6 +36,25 @@ export async function openBranch(page: Page, name: string) {
 
 /** 任务视图里「有未保存的输入」那一行：编辑界面的对话框里有还没保存的表单输入时才出现（ADMIN-US-205 AC#5）。 */
 export const unsavedInput = (page: Page) => page.locator('.collaboration [data-unsaved-input]');
+/**
+ * 打开顶栏分支芯片的下拉（已打开时不动）并返回它。D-28 撤下实体页上方的旧「工作台」面板之后，上下文条（`branch-context`）与落后说明
+ * （`branch-behind`）在这里；用完调 {@link closeBranchMenu}。
+ */
+export async function openBranchMenu(page: Page) {
+  const menu = page.getByTestId('branch-menu');
+  if (!(await menu.isVisible())) await page.getByTestId('branch-chip').click();
+  await expect(menu).toBeVisible();
+  return menu;
+}
+/** 收起分支芯片的下拉（没打开时不动）：焦点在下拉里时按 Esc。 */
+export async function closeBranchMenu(page: Page) {
+  const menu = page.getByTestId('branch-menu');
+  if (await menu.isVisible()) {
+    await menu.locator('[role="menuitem"]').first().focus();
+    await page.keyboard.press('Escape');
+  }
+  await expect(menu).toHaveCount(0);
+}
 /** 顶栏同步组（ADMIN-US-227）。 */
 export const syncGroup = (page: Page) => page.getByTestId('workbench-sync-group');
 /** 同步组里唯一的同步按钮（ADMIN-US-227，D-26）：`data-action` 为 `pull`、`push` 或 `check`。 */
@@ -191,8 +210,8 @@ export async function mergeToMain(page: Page) {
   await expect(dialog).toHaveAttribute('data-mode', 'merge-to-main');
   await dialog.getByTestId('submit-dialog-confirm').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  // 一条命令里生成合并预览并合并：整轮负载下同样放宽到与送审相同的时间
-  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 80_000 });
+  // 一条命令里生成合并预览并合并，本机随即落地到这次合并（ADMIN-US-235）：等同步组下方的落地结果；整轮负载下同样放宽到与送审相同的时间
+  await expect(page.getByTestId('merge-landing-result')).toBeVisible({ timeout: 80_000 });
 }
 /** 顶栏「在线成员」下拉里的列表（Realtime Presence）；下拉收起时内容仍在文档里。 */
 export const presence = (page: Page) => page.getByTestId('presence');

@@ -204,13 +204,15 @@ test(
     await expect(dialog.getByTestId('submit-dialog-title')).toHaveValue('调价');
     await expect(dialog.getByTestId('submit-dialog-confirm')).toHaveText(t('合并到主干'));
     await dialog.getByTestId('submit-dialog-confirm').click();
-    // 一条命令完成：结果提示写明已合并、拉取之后在本机看到；页面停在原地，「调价」为已合并、没有主动作
-    await expect(
-      page.getByText(t('已将分支「{v0}」合并到主干。拉取之后在本机主干看到这个版本', { v0: '调价' }), { exact: true })
-    ).toBeVisible(settled);
+    // 一条命令完成，本机随即落地到这次合并（ADMIN-US-235）：同步组下方是落地结果，页面停在原地、回到主干；「调价」在分支菜单里为已合并
+    await expect(page.getByTestId('merge-landing-result')).toBeVisible(settled);
     await expect(page).toHaveURL(/\/my-changes/);
-    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
-    await expect(mainAction(page)).toHaveCount(0);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
+    await branchChip(page).click();
+    await expect(
+      page.getByTestId('branch-menu').getByTestId('branch-menu-item').filter({ hasText: '调价' })
+    ).toHaveAttribute('data-branch-state', 'merged');
+    await page.keyboard.press('Escape');
     // 云端：主干只多出 1 个单父版本，父是合并前的主干头，合并人是我，说明沿用 Merge 〈标题〉，带合并预览标识
     const after = await state(page, fixture, space);
     const requests = await changeRequests(page, fixture);
@@ -462,10 +464,10 @@ test(
     await expect(page.getByTestId('my-changes-main-action-reason')).toHaveText(
       reasonText('这条分支上一次发往云端的操作还没收到结果', '在「我的修改」页的需要处理里确认结果或重试')
     );
-    // 确认结果：查到已被接受，分支为已合并，主干只多 1 个版本
+    // 确认结果：查到已被接受，本机落地到这次合并、回到主干（ADMIN-US-235），主干只多 1 个版本
     await uncertain.locator('[data-testid="attention-action"][data-action="confirm"]').click();
     await expect(uncertain).toHaveCount(0);
-    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk', settled);
     const after = await state(page, fixture, space);
     expect((await versions(page, fixture)).find(row => row.id === after.head)?.parent_ids).toEqual([before.head]);
     expect(after.audit.filter(event => event.action === 'merge_branch')).toHaveLength(

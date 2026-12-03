@@ -36,6 +36,16 @@ describe('on-demand content cache', () => {
     expect(cache.peek('a')).toBe('content');
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+  it('reads only what is already loaded without starting a request (offline history, ADMIN-US-258 AC#7)', async () => {
+    const { cache, fetch, requests } = setup();
+    expect(cache.known('a')).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
+    cache.peek('a');
+    requests[0].resolve('content');
+    await settle();
+    expect(cache.known('a')).toBe('content');
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
   it('sends a single request for concurrent reads of the same key, from any entry point', async () => {
     const { cache, fetch, requests } = setup();
     cache.peek('a');

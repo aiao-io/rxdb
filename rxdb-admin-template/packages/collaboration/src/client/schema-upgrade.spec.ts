@@ -25,6 +25,7 @@ import {
 } from './team-database.js';
 import { assetEntities, planningEntities } from './team-entities.testing.js';
 import { grantsSession, teamIdentity } from './team-fixture.testing.js';
+import { insertRecords } from './team.testing.js';
 
 // 每个用例要起好几次 PGlite（落盘），全量并行时排队超过默认时限
 vi.setConfig({ testTimeout: 120_000 });
@@ -113,7 +114,7 @@ async function rowsOf(database: TeamDatabase, entity: string, ids: readonly stri
 async function seeded(at: ReturnType<typeof device>) {
   const database = await at.open(before);
   const category = row('AssetCategory', { name: '电脑', description: null });
-  await database.writeRecords(category, beforeOrder);
+  await insertRecords(database, category, beforeOrder);
   const base = await commitAll(database, '主干种子');
   return { database, category: idOf(category), base };
 }
@@ -128,7 +129,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
     expect(await rowsOf(upgraded, 'AssetCategory', [category], 'name')).toEqual([{ id: category, name: '电脑' }]);
     expect((await upgraded.tree.listCommits()).entries.map(entry => entry.commitId)).toContain(base);
     const project = row('Project', { title: '迁移', active: true });
-    await upgraded.writeRecords(project, order);
+    await insertRecords(upgraded, project, order);
     expect(await upgraded.tree.status()).toMatchObject({ branchId: 'main', entryCount: 1 });
     const { entries } = await upgraded.tree.diff();
     expect(entries.map(entry => [entry.entity, entry.operation])).toEqual([['Project', 'insert']]);
@@ -142,7 +143,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
     expect(await database.tree.createBranchFromCommit('feature', base)).toMatchObject({ ok: true });
     await database.switchBranch('feature');
     const asset = row('Asset', { name: '笔记本', status: '在用', categoryId: category });
-    await database.writeRecords(asset, beforeOrder);
+    await insertRecords(database, asset, beforeOrder);
     await database.switchBranch('main');
     await at.close(database);
 
@@ -151,7 +152,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
     expect(await upgraded.tree.status()).toMatchObject({ branchId: 'feature', entryCount: 1 });
     expect(await rowsOf(upgraded, 'Asset', [idOf(asset)], 'name')).toEqual([{ id: idOf(asset), name: '笔记本' }]);
     const project = row('Project', { title: '分支上的项目', active: null });
-    await upgraded.writeRecords(project, order);
+    await insertRecords(upgraded, project, order);
     expect(await upgraded.tree.status()).toMatchObject({ branchId: 'feature', entryCount: 2 });
 
     await upgraded.switchBranch('main');
@@ -179,7 +180,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
     expect(loaded).toMatchObject({ ok: true, headCommitId: base });
     const project = row('Project', { title: '导入的项目', active: true });
     const milestone = row('Milestone', { label: '一期', points: 3, due: null, projectId: idOf(project) });
-    await remote.writeRecords({ ...project, ...milestone }, order);
+    await insertRecords(remote, { ...project, ...milestone }, order);
     const next = await commitAll(remote, '带新实体的版本');
     const incoming = (await remote.tree.exportCommits({ afterCommitId: base })).commits;
     expect(incoming.map(commit => commit.commitId)).toEqual([next]);
@@ -203,7 +204,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
 
     const upgraded = await at.open(after);
     const project = row('Project', { title: '要放弃的项目', active: true });
-    await upgraded.writeRecords(project, order);
+    await insertRecords(upgraded, project, order);
     await upgraded.writeChanges(
       [{ operation: 'update', entity: 'AssetCategory', id: category, fields: { name: '改名' } }],
       order
@@ -225,7 +226,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
     const worktree = await checkouts.add('wt');
     await checkouts.mount(worktree.id);
     const asset = row('Asset', { name: '工作树里的资产', status: null, categoryId: category });
-    await database.writeRecords(asset, beforeOrder);
+    await insertRecords(database, asset, beforeOrder);
     const pending = (await database.tree.diff()).entries.map(entry => [entry.entity, entry.entityId, entry.operation]);
     expect(pending).toEqual([['Asset', idOf(asset), 'insert']]);
     await checkouts.release(worktree.id);
@@ -246,7 +247,7 @@ describe('ADMIN-US-246 开工验证：已有工作台副本加表之后', () => 
     const [rebuilt] = (await again.list()).filter(item => item.id === worktree.id);
     expect(rebuilt.schemaFingerprint).not.toBe(worktree.schemaFingerprint);
     const project = row('Project', { title: '工作树里的项目', active: true });
-    await upgraded.writeRecords(project, order);
+    await insertRecords(upgraded, project, order);
     expect(await upgraded.tree.status()).toMatchObject({ branchId: 'wt', entryCount: 2 });
     await again.release(worktree.id);
     expect(await upgraded.tree.status()).toMatchObject({ branchId: 'main', entryCount: 0 });

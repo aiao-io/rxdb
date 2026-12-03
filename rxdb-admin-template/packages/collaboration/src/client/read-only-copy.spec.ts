@@ -27,6 +27,7 @@ import {
 } from './team-database.js';
 import { assetEntities } from './team-entities.testing.js';
 import { grantsSession, teamIdentity } from './team-fixture.testing.js';
+import { insertRecords } from './team.testing.js';
 
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -116,7 +117,7 @@ describe('ADMIN-US-246 开工验证：只读打开的工作台副本（本机库
     // 可写时：主干一个版本，一条带未推送修改的分支，一个检出位
     const writable = await open(scope, 'ro', false);
     const category = row('AssetCategory', { name: '电脑', description: null });
-    await writable.writeRecords(category, order);
+    await insertRecords(writable, category, order);
     const base = await commitAll(writable, '主干种子');
     expect(await writable.tree.createBranchFromCommit('feature', base)).toMatchObject({ ok: true });
     expect(await writable.tree.createBranchFromCommit('wt', base)).toMatchObject({ ok: true });
@@ -127,7 +128,7 @@ describe('ADMIN-US-246 开工验证：只读打开的工作台副本（本机库
     // 另一台设备在主干上又存了一个版本（导入的来源）
     const other = await open({ ...scope, userId: crypto.randomUUID() }, 'ro-other', false);
     expect(await other.tree.importCommits(history, credentials(await other.tree.status()))).toMatchObject({ ok: true });
-    await other.writeRecords(row('AssetCategory', { name: '打印机', description: null }), order);
+    await insertRecords(other, row('AssetCategory', { name: '打印机', description: null }), order);
     const next = await commitAll(other, '另一台设备的版本');
     const incoming = (await other.tree.exportCommits({ afterCommitId: base })).commits;
     await close(other);
@@ -139,7 +140,7 @@ describe('ADMIN-US-246 开工验证：只读打开的工作台副本（本机库
 
     // 写入口：实体的增改删（三端 EntityList 据此关掉入口）
     await expect(
-      readOnly.writeRecords(row('AssetCategory', { name: '写不进', description: null }), order)
+      insertRecords(readOnly, row('AssetCategory', { name: '写不进', description: null }), order)
     ).rejects.toThrow(expect.objectContaining({ name: 'RxDBReadOnlyError' }));
     // 导入：快进到另一台设备的版本
     const imported = await readOnly.tree.importCommits(incoming, credentials(await readOnly.tree.status()));

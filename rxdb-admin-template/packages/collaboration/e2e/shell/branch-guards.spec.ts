@@ -15,9 +15,7 @@ import {
   login,
   openBranch,
   openPr,
-  pullBranch,
   pushBranch,
-  syncAction,
   t,
   unsavedInput
 } from '../support/index.js';
@@ -74,7 +72,7 @@ test(
 );
 
 test(
-  '分支的变更请求被别人合并、本机拉取之后：芯片标「已合并」，推送停用并读出原因与出路，上下文条写明不能再推送；切到主干再切回，未推送的修改还在（AC#17）',
+  '分支的变更请求被别人合并：不刷新即起遮罩写明未推送的修改在拉取时搬走，选「继续编辑」后芯片标「已合并」；切到主干再切回，未推送的修改还在（AC#17，合并后的落地随 ADMIN-US-235 AC#2）',
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -104,14 +102,13 @@ test(
       merger.getByTestId('space-page').getByRole('button', { name: `乙 · ${t('已合并')}`, exact: true })
     ).toBeVisible();
     await context.close();
-    await pullBranch(page);
-    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
+    const gate = page.getByTestId('space-gate');
+    await expect(gate).toHaveAttribute('data-reason', 'merged', { timeout: 30_000 });
+    await expect(gate).toContainText(t('未推送的修改将在拉取时搬到一条以最新主干为起点的新分支'));
+    await gate.getByTestId('merged-gate-continue').click();
+    await expect(gate).toHaveCount(0);
+    await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged');
     await expect(branchChip(page)).toContainText(t('已合并'));
-    const push = syncAction(page);
-    await expect(push).toHaveAttribute('data-action', 'push');
-    await expect(push).toHaveAttribute('aria-disabled', 'true');
-    await expect(push).toHaveAttribute('title', new RegExp(t('此分支已合并，不能再推送')));
-    await expect(page.getByTestId('branch-context')).toContainText(t('此分支已合并，不能再推送'));
     await branchChip(page).click();
     await trunkItem(page).click();
     await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');

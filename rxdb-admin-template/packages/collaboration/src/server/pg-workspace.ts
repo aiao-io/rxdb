@@ -346,6 +346,22 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
     );
     return found.rows[0]?.task_id;
   }
+  async ownedWork(userId: string): Promise<void> {
+    // 一次往返两个计数（C09 阶段 3 的读法，与浏览器的 `CollaborationReader.ownedWork()` 同一口径）：分支走所有者索引 tasks_owner，
+    // 已合并按 prs_task 判；变更请求按作者与状态计数
+    const found = await this.query<{ branches: string; requests: string }>(
+      `SELECT
+         (SELECT count(*) FROM admin_private.tasks t
+          WHERE t.team_id = $1 AND t.app_id = $2 AND t.owner_id = $3
+            AND NOT EXISTS (SELECT 1 FROM admin_private.prs p
+              WHERE p.team_id = t.team_id AND p.app_id = t.app_id AND p.task_id = t.id AND p.status = 'merged')) AS branches,
+         (SELECT count(*) FROM admin_private.prs
+          WHERE team_id = $1 AND app_id = $2 AND author_id = $3 AND status IN ('draft', 'review')) AS requests`,
+      [userId]
+    );
+    const { branches, requests } = found.rows[0];
+    this.state.owned = { ...this.state.owned, [userId]: { branches: Number(branches), requests: Number(requests) } };
+  }
 }
 
 /** 按列名把对象数组批量写入一张表：一条 `INSERT ... SELECT FROM jsonb_to_recordset`，`suffix` 是冲突处理等附加子句。 */

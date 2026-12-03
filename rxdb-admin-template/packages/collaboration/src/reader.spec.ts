@@ -1189,3 +1189,61 @@ describe('邀请预览（ADMIN-US-245）', () => {
     });
   });
 });
+
+describe('版本历史的读取（ADMIN-US-258）', () => {
+  it('每个版本改了几条记录：按每批 50 个标识调读取函数并合并，没有改动的版本不在结果里；读取函数返回 NULL 即无权访问', async () => {
+    const calls: string[][] = [];
+    const ids = Array.from({ length: 120 }, (_, index) => `c${index}`);
+    const { source } = memorySource(
+      {},
+      {
+        admin_commit_change_counts: args => {
+          const batch = args['p_commit_ids'] as string[];
+          calls.push(batch);
+          return Object.fromEntries(batch.filter(id => id !== 'c7').map(id => [id, Number(id.slice(1)) % 3]));
+        }
+      }
+    );
+    const counts = await new CollaborationReader(() => source).changeCounts(workspace, [...ids, 'c1']);
+    expect(calls.map(batch => batch.length)).toEqual([50, 50, 20]);
+    expect(counts.get('c5')).toBe(2);
+    expect(counts.has('c7')).toBe(false);
+    expect(counts.size).toBe(119);
+    await expect(new CollaborationReader(() => source).changeCounts(workspace, [])).resolves.toEqual(new Map());
+    const denied = new CollaborationReader(() => memorySource({}).source);
+    await expect(denied.changeCounts(workspace, ['c1'])).rejects.toMatchObject({ code: 'forbidden' });
+  });
+  it('版本来自哪条分支：按合并预览标识读变更请求，再读变更请求的分支名称；读不到的不在结果里', async () => {
+    const { source, queries } = memorySource({
+      admin_candidates: [
+        { ...scope, id: 'k1', pr_id: 'pr-1' },
+        { ...scope, id: 'k2', pr_id: 'pr-2' },
+        { ...scope, id: 'k3', pr_id: 'pr-gone' }
+      ],
+      admin_prs: [
+        { ...pr('pr-1', 1, 'task-a'), title: '调价' },
+        { ...pr('pr-2', 2, 'task-b'), title: '新增分类' }
+      ],
+      admin_tasks: [{ ...task('task-a', 1, 'bob'), name: '乙的调价' }]
+    });
+    const origins = await new CollaborationReader(() => source).versionOrigins(workspace, ['k1', 'k2', 'k3', 'k1']);
+    expect(Object.fromEntries(origins)).toEqual({
+      k1: { candidateId: 'k1', prId: 'pr-1', title: '调价', taskId: 'task-a', branch: '乙的调价' },
+      k2: { candidateId: 'k2', prId: 'pr-2', title: '新增分类', taskId: 'task-b', branch: null }
+    });
+    expect(queries.map(query => query.view)).toEqual(['admin_candidates', 'admin_prs', 'admin_tasks']);
+  });
+  it('全部已登记的分支：按写入顺序读最近一窗、不按所有者过滤，窗口外的按标识补读', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [task('a', 1, 'alice'), task('b', 2, 'bob'), task('c', 3, 'carol'), task('d', 4, 'alice')]
+    });
+    const branches = await new CollaborationReader(() => source).branches(workspace, { limit: 2, ids: ['a', 'd'] });
+    expect(branches.tasks.map(item => [item.id, item.ownerId])).toEqual([
+      ['a', 'alice'],
+      ['c', 'carol'],
+      ['d', 'alice']
+    ]);
+    expect(branches.earlier).toBe(true);
+    expect(queries.some(query => 'where' in query.query && 'owner_id' in query.query.where)).toBe(false);
+  });
+});

@@ -10,7 +10,6 @@ import {
   type SchemaManifest
 } from '../model.js';
 import type { ExchangeBranch } from '../reader.js';
-import { schemaModel } from '../schema.js';
 import {
   carryBlocker,
   carryRefusal,
@@ -20,7 +19,6 @@ import {
   readMain,
   type CarryEntry
 } from './carry.js';
-import { importOrder } from './import-anonymous.js';
 import { summarizePull, type PullSummary } from './pull-summary.js';
 import type { SpaceLock, SpaceMessage, SpaceOperation } from './space-lock.js';
 import {
@@ -36,6 +34,7 @@ import {
 import type { RecordChange, TeamDatabase, TeamScope, TreeLogEntry, TreeStatus } from './team-database.js';
 import { reachTestPoint, testLimit } from './test-points.js';
 import { tx } from './translate.js';
+import { writeOrder } from './write-order.js';
 
 /** 打开团队库的函数：生产里是 `scope => openTeamDatabase(应用的工厂, scope, 身份, 全局会话)`，单测里交出内存桩。 */
 export type TeamOpener = (scope: TeamScope) => Promise<TeamDatabase>;
@@ -98,6 +97,15 @@ export interface TaskView {
   /** 另存为新任务时带走的本机头；原任务之后可以跟随远端。 */
   readonly forkArchive?: { readonly taskId: string; readonly head: string };
 }
+/** 历史恢复被平台拒绝的成因（平台 `WorkingTreeRestoreResult` 的 `reason`）。 */
+export type RestoreRejection = Extract<WorkingTreeRestoreResult, { ok: false }>['reason'];
+/**
+ * 恢复到主干上的某个版本的结果（ADMIN-US-258）：成功时是新分支的状态与恢复的条数；否则是成因——平台拒绝的五种，或 `nothing`（目标与本机
+ * 主干头的数据相同，没有可恢复的改动）。不成功时零变化。
+ */
+export type RestoreOutcome =
+  | { readonly ok: true; readonly view: TaskView; readonly restored: number }
+  | { readonly ok: false; readonly reason: RestoreRejection | 'nothing' };
 /** 共享分支在团队库里的镜像分支：只经导入推进，用户不在这里编辑。 */
 export const sharedBranchId = 'main';
 /** 一次请求里提交之外的部分（命令类型、任务 ID、幂等键、期望头）预留的字节数。 */
@@ -220,7 +228,9 @@ export class TeamTasks {
   /**
    * 进入空间（ADMIN-US-237）：打开这个空间的团队库（持有查看权的成员都会进来）；此设备还没完成首次载入时把主干载入
    * 本机主干镜像，逐页导入，最后一页导入成功之后才记下「已载入完成」。之后再进入不再下载，只由用户点拉取（C07）。
-   * 中途失败时不记标记，下次进入按首次处理，已导入的版本不重下（以本机主干头为已知版本）。
+   * 中途失败时不记标记，下次进入按首次处理，已导入的版本不重下（以本机主干头为已知版本）。载入在主干镜像上导入，结束（含中途失败）
+   * 时切回载入前激活的分支：升级前停着的旧任务分支由之后的定位置找回（ADMIN-US-251），不在这里丢掉位置。载入前的分支切到主干镜像之前
+   * 就记进本机记录、切回之后清除：载入途中标签页被关或崩溃（收尾没有执行、库停在主干镜像上）时，下次进入续完载入之后据它切回那条分支。
    *
    * 进度（ADMIN-US-239）：开始时报一次（已载入的数量取本机记录，总数未知），之后每导入一页报一次，总数是「这一页之前已载入的 +
    * 服务端给出的剩余版本数」，载入途中主干前进时随之变大；进度同时记进本机记录，同一账号的其他标签页据它显示同一进度。
@@ -255,7 +265,10 @@ export class TeamTasks {
           onProgress?.(progress);
         };
         report(null);
-        if ((await database.currentBranch()) !== sharedBranchId) await database.switchBranch(sharedBranchId);
+        // 载入前激活的分支（ADMIN-US-251：升级前停着的旧任务分支）：载入完（或中途失败）切回它，位置由之后的定位置决定
+        const current = await database.currentBranch();
+        const origin = await this.loadOrigin(database, scope, current);
+        if (current !== sharedBranchId) await database.switchBranch(sharedBranchId);
         // 测试注入点：读到一页之后、导入之前（AC#11 注入本机写入失败）
         const paged: ExchangeDownload = async (branch, known) => {
           const page = await download(branch, known);
@@ -266,6 +279,9 @@ export class TeamTasks {
           const before = loaded;
           loaded += page.imported;
           report(page.remaining === null ? null : before + page.remaining);
+        }).finally(async () => {
+          if (origin !== sharedBranchId) await database.switchBranch(origin);
+          this.ledger.setLoadOrigin(scope, null);
         });
         this.ledger.setMainHead(scope, head);
         this.ledger.markSpaceLoaded(scope);
@@ -322,12 +338,17 @@ export class TeamTasks {
    * @param options.verified 身份刚联网确认过（默认）；离线进入时为 false，已命名的分支要在本会话解锁过（离线冷启动）才能停上去，
    *   退出时锁定的分支要等联网重新验证。
    * @param options.editable 有编辑权（默认）；没有时只停在未命名的「主干」位置，不停在自己以前的分支上（ADMIN-US-249 AC#11）。
+   * @param options.remote 云端登记的、我的分支（空间页投影）：找回的分支是其中一条时记为已登记（ADMIN-US-251）；默认没有。
    */
   locate(
     scope: TeamScope,
-    options: { readonly verified?: boolean; readonly editable?: boolean } = {}
+    options: {
+      readonly verified?: boolean;
+      readonly editable?: boolean;
+      readonly remote?: readonly RemoteTask[];
+    } = {}
   ): Promise<TaskView> {
-    const { verified = true, editable = true } = options;
+    const { verified = true, editable = true, remote = [] } = options;
     demand(scope.userId === this.userId, 'locked', '账号不匹配');
     // 进入时排队、不按 `running` 拒绝（ADMIN-US-250 AC#14）：另一个标签页正在建工作分支时等它，随后停到同一个位置
     return this.guarded(
@@ -339,6 +360,8 @@ export class TeamTasks {
         for (const entry of this.entriesOf(scope))
           if (entry.nameSource === 'unnamed' && !existing.has(entry.branchId)) this.ledger.remove(entry.context);
         await this.settleCarries(database, scope);
+        // 恢复在中途被打断（ADMIN-US-258 AC#10）：回到原分支、删掉没完成的新分支，再照常定位置
+        await this.abandonRestore(database, scope);
         let current = await database.currentBranch();
         // 位置自检（ADMIN-US-250）：主干镜像上有本机修改时不切走、不放弃、不推送，交给界面起 mirror-dirty 遮罩
         if (current === sharedBranchId && (await database.tree.status()).entryCount)
@@ -348,7 +371,7 @@ export class TeamTasks {
         const here = mine.find(item => item.branchId === current);
         const entry =
           (here && (editable || here.nameSource === 'unnamed') ? here : undefined) ??
-          (editable ? await this.recover(database, scope, current) : undefined) ??
+          (editable ? await this.recover(database, scope, current, remote) : undefined) ??
           mine.find(item => item.nameSource === 'unnamed') ??
           (await this.createWorkingBranch(database, scope, '', 'unnamed'));
         demand(
@@ -464,7 +487,7 @@ export class TeamTasks {
       const current = await readCurrent(database, schema, entries);
       const added = await pushedInserts(database, entry.base);
       const plan = await this.judgeOnMain(database, entry, { schema, entries, current, added });
-      const carried = await this.replay(database, entry, label, { ...plan, order: importOrder(schema) });
+      const carried = await this.replay(database, entry, label, { ...plan, order: writeOrder(schema) });
       return this.enter(database, carried);
     });
   }
@@ -540,6 +563,18 @@ export class TeamTasks {
       this.ledger.write(context, current => ({ ...current!, name: '', nameSource: 'unnamed' }));
       return this.read(database, context);
     });
+  }
+  /**
+   * 离线切到此设备已有的一条分支（ADMIN-US-252 AC#2）：不访问网络，在本会话解锁它、不刷新验证时间。退出账号时锁定的、从没联网验证过的
+   * 分支按已锁定拒绝，要等联网重新验证。
+   */
+  async openLocal(context: Context): Promise<TaskView> {
+    demand(context.userId === this.userId, 'locked', '账号不匹配');
+    const entry = this.entryOf(context);
+    demand(!entry.locked && entry.verifiedAt > 0, 'locked', '工作台里的修改已锁定，请重新验证身份与权限');
+    return this.guarded(scopeOf(context), 'switch', async () =>
+      this.enter(await this.attach(scopeOf(context)), this.entryOf(context), false)
+    );
   }
   /** 离线打开一个已解锁的任务：切到它的分支。 */
   resume(context: Context): Promise<TaskView> {
@@ -767,62 +802,70 @@ export class TeamTasks {
       return database.tree.restore({ commitId }, credentials(status));
     });
   }
-  /** 把一批记录作为普通编辑写进任务分支（匿名数据导入）：经捕获进入工作树，不提交、不上传。`order` 是实体的写入顺序。 */
   /**
-   * 当前分支上清单里各实体的全部记录（ADMIN-US-239 从本机数据导入的比对对象）：用户正在看的数据，含未推送的修改；只读，不进独占段，
-   * 离线可用。
-   * @param schema - 工作台的数据模式清单（决定读哪些实体与字段）
+   * 恢复到主干上的某个版本（ADMIN-US-258 步骤三，契约 C09）：纯本机，全程不发云端请求，离线可用。在独占段里先记下恢复进行中的标记，
+   * 切到主干镜像、在本机主干头建新分支并切过去（`createBranchFromCommit()` 只接受当前分支历史里的版本，当前分支落后时本机主干头不在
+   * 它的历史里），再在新分支上 `restore()` 到目标版本，差异成为新分支上的未推送修改。恢复出改动时登记一条仅在此设备、系统起名的分支
+   * （与我已有的分支重名时在末尾加序号），清掉标记，停在新分支上；没有可恢复的改动、被平台拒绝或中途出错时切回原分支、删掉新分支、清掉
+   * 标记——零变化，原分支在整个过程里没有被写入。主干头、历史与云端都不动。
+   *
+   * @param from - 恢复前所在的分支
+   * @param commitId - 目标版本（本机主干镜像第一父链上的版本）
+   * @param name - 新分支的名称（「恢复到 〈版本标题〉」）
+   * @param others - 云端登记的、我的分支名称（本机记录里没有的也算重名）
+   * @returns 成功时新分支的状态与恢复的条数；没有可恢复的改动或被平台拒绝时交回成因
    */
-  async currentRecords(context: Context, schema: SchemaManifest): Promise<Records> {
-    this.assert(context);
-    const database = this.databaseOf(context);
-    const records: Records = {};
-    for (const entity of schemaModel(schema).entities)
-      Object.assign(
-        records,
-        await database.readAllRecords(
-          entity.entity,
-          entity.fields.map(field => field.name)
-        )
-      );
-    return records;
-  }
-  /**
-   * 从本机数据导入（ADMIN-US-239）：把变更按批写进当前分支，从第一批到最后一批都在一个独占段里（动作「从本机数据导入」），其他标签页
-   * 被遮罩挡住，写入只落在发起时所在的分支上。每写完一批报告第几批与累计写入的条数；中途失败时已写入的批次保留、之后的不写（再导入一遍
-   * 时内容相同的记录被跳过，只补剩余的）。写完清空撤销栈，撤销不能越过一次导入。不新建分支、不存版本、不上传。
-   * @param batches - 按批切好的变更
-   * @param order - 实体的写入顺序（被引用的实体在前）
-   * @param onBatch - 每写完一批：第几批（从 1 起）与累计写入的条数
-   */
-  importLocal(
-    context: Context,
-    batches: readonly (readonly RecordChange[])[],
-    order: readonly string[],
-    onBatch?: (batch: number, imported: number) => void
-  ): Promise<void> {
-    this.assert(context);
-    return this.guarded(scopeOf(context), 'import', async () => {
-      const database = this.databaseOf(context);
-      await this.branchStatus(database, context);
-      let imported = 0;
-      for (const [index, batch] of batches.entries()) {
-        await database.writeChanges(batch, order);
-        imported += batch.length;
-        onBatch?.(index + 1, imported);
-        // 测试注入点：写完一批之后、写下一批之前（AC#6 观察进度与遮罩，或注入中途的写入失败）
-        if (index < batches.length - 1) await reachTestPoint('import-batch');
+  restoreAt(from: Context, commitId: string, name: string, others: readonly string[] = []): Promise<RestoreOutcome> {
+    this.assert(from);
+    const scope = scopeOf(from);
+    return this.guarded(scope, 'switch', async () => {
+      const database = this.databaseOf(from);
+      const origin = this.entryOf(from).branchId;
+      const context = { ...scope, taskId: crypto.randomUUID() };
+      const branchId = taskBranchId(context.taskId);
+      this.ledger.setRestoring(scope, { origin, branchId });
+      let result: WorkingTreeRestoreResult;
+      let head: string;
+      try {
+        await database.switchBranch(sharedBranchId);
+        head = await headOf(database);
+        await this.branchAt(database, branchId, head);
+        await database.switchBranch(branchId);
+        await reachTestPoint('restore-switched');
+        result = await database.tree.restore({ commitId }, credentials(await database.tree.status()));
+      } catch (error) {
+        await this.abandonRestore(database, scope);
+        throw error;
       }
-      database.resetSessionState();
+      if (!result.ok || !result.restoredCount) {
+        await this.abandonRestore(database, scope);
+        return { ok: false, reason: result.ok ? 'nothing' : result.reason };
+      }
+      const taken = new Set([...this.entriesOf(scope).map(entry => entry.name), ...others]);
+      let label = name;
+      for (let index = 2; taken.has(label); index++) label = `${name} ${index}`;
+      const entry = this.ledger.write(context, () => localEntry(context, branchId, head, label, 'system'));
+      this.ledger.setRestoring(scope, null);
+      return { ok: true, view: await this.enter(database, entry), restored: result.restoredCount };
     });
   }
-  write(context: Context, records: Records, order: readonly string[]): Promise<void> {
-    this.assert(context);
-    return this.guarded(scopeOf(context), 'import', async () => {
-      const database = this.databaseOf(context);
-      await this.branchStatus(database, context);
-      await database.writeRecords(records, order);
-    });
+  /**
+   * 恢复没有完成（ADMIN-US-258 AC#5、AC#6、AC#10）：回到原分支（它已不在时停在主干镜像上，由进入时的定位另找位置），删掉恢复新建的分支
+   * （建好了的话），清掉标记。没有进行中的恢复时什么都不做；新分支已登记进本机记录（恢复已完成）时只清标记。
+   */
+  private async abandonRestore(database: TeamDatabase, scope: TeamScope): Promise<void> {
+    const marker = this.ledger.restoring(scope);
+    if (!marker) return;
+    const branches = await database.branchIds();
+    const completed = this.entriesOf(scope).some(entry => entry.branchId === marker.branchId);
+    const current = await database.currentBranch();
+    if (!completed && [marker.branchId, sharedBranchId].includes(current) && branches.includes(marker.origin))
+      await database.switchBranch(marker.origin);
+    if (!completed && branches.includes(marker.branchId)) {
+      if ((await database.currentBranch()) === marker.branchId) await database.switchBranch(sharedBranchId);
+      await database.removeBranch(marker.branchId);
+    }
+    this.ledger.setRestoring(scope, null);
   }
   /**
    * 主干落地（拉取与合并之后的落地共用，在独占段内）：切到主干镜像导入（给了 `until` 时只到它），记下本机主干头与已命名分支的落后数，
@@ -887,6 +930,20 @@ export class TeamTasks {
     if (current !== sharedBranchId || !existing.has(origin) || !mine.some(item => item.branchId === origin))
       return current;
     await database.switchBranch(origin);
+    return origin;
+  }
+  /**
+   * 首次载入前激活的分支（ADMIN-US-251），切到主干镜像之前记进本机记录（主干镜像本身不记）。上一次载入在途中被打断（标签页被关、崩溃）时
+   * 库停在主干镜像上、本机记录里还记着那次载入前的分支：它还在库里就是它，载入结束切回它；否则（没有记着、它已不在、库已不在主干镜像上）
+   * 是库里当前激活的分支。
+   * @param current - 库里当前激活的分支
+   * @returns 载入结束时要切回的平台分支
+   */
+  private async loadOrigin(database: TeamDatabase, scope: TeamScope, current: string): Promise<string> {
+    const saved = this.ledger.loadOrigin(scope);
+    const interrupted = current === sharedBranchId && saved !== null && (await database.branchIds()).includes(saved);
+    const origin = interrupted ? saved : current;
+    if (origin !== sharedBranchId) this.ledger.setLoadOrigin(scope, origin);
     return origin;
   }
   /** 打开（或沿用）这个作用域的团队库；换作用域时先关旧库。只在排他段里调用。 */
@@ -1059,15 +1116,27 @@ export class TeamTasks {
   }
   /**
    * 找回记录缺失的分支（ADMIN-US-249 AC#9）：激活的平台分支不是主干镜像、工作树有修改时补一条记录留在上面；云端标识取自分支标识
-   * （`task/<云端标识>/<后缀>`），起点取它的头。没有修改的不找回。
+   * （`task/<云端标识>/<后缀>`）。云端我名下有这个标识（升级前的任务分支，ADMIN-US-251）时记为已登记，名称与起点取云端
+   * （{@link adoptedEntry}）；否则是「找回的修改」（系统起名、未登记），起点取它的头。没有修改的不找回。
+   * @param remote - 云端登记的、我的分支（空间页投影）
    */
-  private async recover(database: TeamDatabase, scope: TeamScope, branchId: string): Promise<TaskEntry | undefined> {
+  private async recover(
+    database: TeamDatabase,
+    scope: TeamScope,
+    branchId: string,
+    remote: readonly RemoteTask[]
+  ): Promise<TaskEntry | undefined> {
     if (branchId === sharedBranchId) return undefined;
     const status = await database.tree.status();
     if (!status.entryCount) return undefined;
-    const head = await headOf(database);
-    const context = { ...scope, taskId: /^task\/([^/]+)\//.exec(branchId)?.[1] ?? crypto.randomUUID() };
-    return this.ledger.write(context, () => localEntry(context, branchId, head, tx('找回的修改'), 'system'));
+    const cloudId = /^task\/([^/]+)\//.exec(branchId)?.[1];
+    const context = { ...scope, taskId: cloudId ?? crypto.randomUUID() };
+    const task = remote.find(item => item.id === cloudId);
+    const entry =
+      task ?
+        await adoptedEntry(database, context, branchId, task)
+      : localEntry(context, branchId, await headOf(database), tx('找回的修改'), 'system');
+    return this.ledger.write(context, () => entry);
   }
   /**
    * 在本机主干头建一条本机分支并切过去：先写记录再建分支、切换（中途被打断时下次进入发现记录指向的分支不存在就删掉记录）。
@@ -1294,6 +1363,21 @@ const localEntry = (context: Context, branchId: string, head: string, name: stri
   locked: false,
   verifiedAt: Date.now()
 });
+/**
+ * 找回的分支在云端已登记（ADMIN-US-251：升级前的任务分支，本机记录里没有它）：名称与起点取云端，记为已登记、用户起名。云端头在本机
+ * 这条分支的历史上时它就是云端已确认的头，之后的本机版本算未推送（旧账本里还没上传的那批；已被接受、回执没确认的，云端头就是它们）；
+ * 不在时（升级前另一台设备又推送过）只认起点，由推送前的分叉判断接手。
+ */
+async function adoptedEntry(
+  database: TeamDatabase,
+  context: Context,
+  branchId: string,
+  task: RemoteTask
+): Promise<TaskEntry> {
+  const { entries } = await database.tree.listCommits();
+  const confirmed = entries.some(entry => entry.commitId === task.head) ? task.head : task.base;
+  return { ...localEntry(context, branchId, task.base, task.name, 'user'), remoteHead: confirmed, registered: true };
+}
 const taskBranchId = (taskId: string) => `task/${taskId}/${crypto.randomUUID().slice(0, 8)}`;
 /** 工作树三个捕获位组成的凭据。 */
 const credentials = (status: TreeStatus) => ({

@@ -9,21 +9,14 @@
 import { workbenchShell } from '../shell/workbench-shell';
 
 import type { RxDB } from '@aiao/rxdb';
-import {
-  defaultSyncWorkbench,
-  mountCollaboration,
-  readAnonymousRecords,
-  SpaceRouteBridge
-} from '@rxdb-admin-template/collaboration';
+import { defaultSyncWorkbench, mountCollaboration, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
 import { authSession, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
 import { computed, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { loginUrl } from '../shell/auth-gate';
 import SpaceAccessGate from '../shell/space-access-gate.vue';
 import { SPACE_PAGES } from '../space-pages';
-import { ENTITIES } from '../entities/workbench-entities';
 import { collaborationLabels } from '../entities/collaboration-labels';
-import setupRxdb from '../rxdb/setup_rxdb';
 import { createTeamDatabase } from '../rxdb/team-database';
 import SpaceDatabase from './space-database.vue';
 const host = useTemplateRef<HTMLDivElement>('host');
@@ -74,7 +67,6 @@ onMounted(() => {
         const sub = workbenchShell.i18n.changes$.subscribe(listener);
         return () => sub.unsubscribe();
       },
-      importAnonymous: schema => readAnonymousRecords(setupRxdb(), ENTITIES, schema),
       labels: collaborationLabels,
       createTeamDatabase,
       route: bridge,

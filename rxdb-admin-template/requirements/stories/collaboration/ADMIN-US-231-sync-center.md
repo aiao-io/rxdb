@@ -153,7 +153,7 @@ capabilities: [rxdb:US-306, rxdb:US-320, rxdb:US-319]
 - 相关：[ADMIN-US-237 进入共享工作台、路由与上下文恢复](ADMIN-US-237-space-switcher-routes-restore.md)（工作台路由清单）
 - 相关：[ADMIN-US-238 实体页](ADMIN-US-238-team-space-entity-pages.md)（上下文区、`filter` 地址参数、离开拦截、侧栏不在工作台 Provider 内）
 - 相关：[ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](ADMIN-US-249-working-branch-and-branch-chip.md)（放弃修改后的分支名称规则）
-- 相关：[ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（跨标签页计数跟随）
+- 相关：[ADMIN-US-250 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界](ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)（跨标签页计数跟随）
 - 相关旧故事：[ADMIN-US-221 团队任务草稿落在 RxDB 工作树](ADMIN-US-221-task-drafts-on-working-tree.md)（AC#3 放弃草稿）
 - 平台能力：[US-306 工作树与提交操作](../../../../requirements/stories/collaboration/US-306-working-tree-commits.md)
 - 平台能力：[US-319 导入远端提交：保留提交身份并快进分支头](../../../../requirements/stories/collaboration/US-319-remote-commit-import.md)（`exportCommits()`）

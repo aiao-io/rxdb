@@ -1,17 +1,10 @@
 import type { RxDB } from '@aiao/rxdb';
-import { useRxDB } from '@aiao/rxdb-angular';
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import {
-  defaultSyncWorkbench,
-  mountCollaboration,
-  readAnonymousRecords,
-  SpaceRouteBridge
-} from '@rxdb-admin-template/collaboration';
+import { defaultSyncWorkbench, mountCollaboration, SpaceRouteBridge } from '@rxdb-admin-template/collaboration';
 import { authSession, spaceRouteOf } from '@rxdb-admin-template/collaboration/auth';
 import { filter } from 'rxjs';
 import { collaborationLabels } from '../entities/collaboration-labels';
-import { ENTITIES } from '../entities/workbench-entities';
 import { createTeamDatabase } from '../rxdb/team-database';
 import { loginUrl } from '../shell/auth-gate';
 import { SpaceAccessGate } from '../shell/space-access-gate';
@@ -60,7 +53,6 @@ function keyOf(database: RxDB): number {
 })
 export default class SpacePage {
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
-  private readonly local = useRxDB();
   private readonly router = inject(Router);
   private readonly path = signal(pathOf(this.router.url));
   private readonly workbench = defaultSyncWorkbench();
@@ -107,7 +99,6 @@ export default class SpacePage {
           const sub = workbenchShell.i18n.changes$.subscribe(listener);
           return () => sub.unsubscribe();
         },
-        importAnonymous: schema => readAnonymousRecords(this.local, ENTITIES, schema),
         labels: collaborationLabels,
         createTeamDatabase,
         route: bridge,

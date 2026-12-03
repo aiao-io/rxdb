@@ -1,8 +1,7 @@
 import { isNetworkError } from '@aiao/rxdb';
-import type { WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { lineageOf } from '../approval.js';
-import type { SharedBranch } from '../derive.js';
+import type { SharedBranch, VersionDiff } from '../derive.js';
 import {
   auditPageSize,
   CollaborationError,
@@ -13,6 +12,7 @@ import {
   type Commit,
   type CommitContent,
   type CommitPage,
+  type CommitSummary,
   type Identity,
   type InvitationPreview,
   type Permission,
@@ -23,6 +23,7 @@ import {
   type SchemaManifest,
   type SharedRecords,
   type SignalKind,
+  type Task,
   type WorkspaceSignal,
   type WorkspaceSummary
 } from '../model.js';
@@ -39,10 +40,9 @@ import { CollaborationApi } from './api.js';
 import { AuditTimeline } from './audit-timeline.js';
 import { carryBlocker, type CarryProblem } from './carry.js';
 import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
+import { clearConflictDrafts } from './conflict-plan.js';
 import { ContentCache } from './content-cache.js';
 import { readableError } from './error-text.js';
-import { importOrder, type LocalRecords } from './import-anonymous.js';
-import { importBatches, importChanges, planImport, type ImportChoices, type LocalImport } from './import-plan.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
 import type { MergedBranch } from './merged-branch.js';
 import {
@@ -63,6 +63,7 @@ import {
   type Context,
   type MergedMove,
   type PendingUpload,
+  type RemoteBranch,
   type SpaceLoadProgress,
   type SpaceScope,
   type TaskEntry
@@ -72,12 +73,14 @@ import {
   sharedBranchId,
   TeamTasks,
   type ExchangeDownload,
+  type RestoreOutcome,
   type SpaceCoordinator,
   type SpaceEvent,
   type TaskView,
   type TeamOpener
 } from './team-tasks.js';
 import { tx } from './translate.js';
+import { VersionFacts, type VersionFact } from './version-facts.js';
 import { WorkspaceFeed, type FeedStatus } from './workspace-feed.js';
 
 export type { WorkspaceEntry } from '../reader.js';
@@ -124,15 +127,19 @@ const presenceKey = (sessions: readonly Presence[]) =>
     .sort()
     .join('\n');
 
-/** 历史恢复被平台拒绝的成因（平台 `WorkingTreeRestoreResult` 的 `reason`）。 */
-type RestoreRejection = Extract<WorkingTreeRestoreResult, { ok: false }>['reason'];
-/** 历史恢复被拒的成因到协作词条：以成因联合为键，平台新增成因时这里编译不过，不会漏掉词条。 */
+/** 历史恢复被拒的成因（平台 `WorkingTreeRestoreResult` 的 `reason`）与「没有可恢复的改动」（ADMIN-US-258）。 */
+type RestoreRejection = Extract<RestoreOutcome, { ok: false }>['reason'];
+/**
+ * 恢复被拒的成因到协作词条（ADMIN-US-258 新词汇）：以成因联合为键，平台新增成因时这里编译不过，不会漏掉词条。尚未拉取提示先拉取；只在升级前
+ * 合并带进来的侧枝上的版本与界面上「分支上的版本」是同一件事；数据模式不认识写明出路；`dirty_working_tree` 在新建的分支上不会出现，出现即内部错误。
+ */
 const restoreRejections: Readonly<Record<RestoreRejection, string>> = {
-  conflict: '其他页面已改动这条分支，请保留输入后重新打开',
-  dirty_working_tree: '先推送或放弃当前修改再恢复',
-  incompatible_schema: '所选版本含有本应用不认识的数据，无法恢复',
-  unreachable_target: '所选版本不在这条分支的历史里，无法恢复',
-  side_branch_target: '所选版本只在合并带进来的侧枝上，无法直接恢复'
+  conflict: '其他页面已改动这条分支：请重试',
+  dirty_working_tree: '恢复时新分支上已有修改，这是内部错误：请重试',
+  incompatible_schema: '这个版本含有本应用不认识的数据：请改选其他版本，或在应用更新后再试',
+  unreachable_target: '这个版本尚未拉取到此设备：先拉取再恢复',
+  side_branch_target: '只能恢复到主干上的版本：分支上的版本不能恢复',
+  nothing: '这就是此设备主干的最新版本，没有需要恢复的改动'
 };
 
 /** 合并之后的本机落地（ADMIN-US-235）：本页发出的合并成功后，本机主干快进到这次合并。 */
@@ -173,7 +180,19 @@ export interface BranchMenuItem {
   readonly unpushed: number;
   /** 此设备有没有这条分支（没有的点选时取回） */
   readonly fetched: boolean;
+  /**
+   * 此设备上的这条分支已锁定（退出账号时锁定、或从没联网验证过）时为 true，其余情形不带：离线打不开，要联网重新验证身份
+   * （ADMIN-US-252 AC#2，规则同 `TeamTasks.openLocal`）；联网时点它照常取回并重新验证。
+   */
+  readonly locked?: boolean;
 }
+
+/** 本机分支记录离线能不能打开（同 `TeamTasks.openLocal` 的判定）：没锁定、且联网验证过。 */
+const openableOffline = (entry: TaskEntry): boolean => !entry.locked && entry.verifiedAt > 0;
+/**
+ * 平台分支标识里的云端分支标识（`task/<云端标识>/<后缀>`，同 `TeamTasks` 找回记录缺失的分支时的取法）；不是这种形状时为 undefined。
+ */
+const cloudIdOf = (branchId: string): string | undefined => /^task\/([^/]+)\//.exec(branchId)?.[1];
 
 /** 分支上没有未推送的修改：工作树干净、没有云端未确认的版本，也没有未结束的上传。 */
 const settled = (view: TaskView): boolean => !view.saved && !view.unpushed && !view.uploads.length;
@@ -241,11 +260,18 @@ export class CollaborationController extends EventTarget {
   private windows = { prs: teamWindowSize, tasks: teamWindowSize, notices: teamWindowSize };
   /** PR 窗口之外也要带上的 PR（{@link CollaborationController.loadPr} 记下的）：切换团队或锁定时清空。 */
   private prIds: readonly string[] = [];
+  /**
+   * 本人分支窗口之外也要带上的分支（{@link CollaborationController.pinParkedTask} 记下的、升级前停着的旧任务分支）：之后的重读一直按标识
+   * 带上它，切换团队或锁定时清空。
+   */
+  private taskIds: readonly string[] = [];
   /** 待处理的失效通知（按到达顺序）与正在处理它们的任务。 */
   private signals: WorkspaceSignal[] = [];
   private draining?: Promise<void>;
   /** 实时频道当前是否已订阅；从已订阅变为异常时补齐一次，频道反复重试时不重复读取。 */
   private live = false;
+  /** 本页的退出命令在途（ADMIN-US-272）：期间收到自己的撤权事件不当作被移出，由退出的结果锁定 */
+  private leaving = false;
   /** 提交不可变，按 ID 缓存；只在切换团队或锁定时丢弃。 */
   private readonly commits = new ContentCache<CommitContent>(
     async id => this.reader.commit(this.activeWorkspace(), this.sharedBranch(), id),
@@ -306,6 +332,26 @@ export class CollaborationController extends EventTarget {
     error => this.contentFailed(error)
   );
   private readonly timeline = new AuditTimeline();
+  /** 历史行的记录数与来源（ADMIN-US-258）：版本不可变，读到就一直有效，换工作台时丢弃。 */
+  private readonly facts = new VersionFacts(
+    () => {
+      const workspace = this.activeWorkspace();
+      return {
+        counts: ids => this.reader.changeCounts(workspace, ids),
+        origins: ids => this.reader.versionOrigins(workspace, ids)
+      };
+    },
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
+  /** 历史页位置选择器的分支清单（ADMIN-US-258）：按「工作区修订号 + 要带上的分支」缓存，修订号变化即换键重读。 */
+  private readonly branchLists = new ContentCache<{ tasks: Task[]; earlier: boolean }>(
+    key => this.fetchBranches(key),
+    () => this.changed(),
+    error => this.contentFailed(error)
+  );
+  /** 位置选择器读到过的分支（ADMIN-US-258）：团队页窗口之外的分支按它找头与起点，读分支的版本列表。 */
+  private readonly listedBranches = new Map<string, Task>();
   /** 团队库里的任务：按「用户 × 团队 × 应用」一个团队库，任务是其中的分支；退出或会话失效时锁定并关库。 */
   readonly tasks: TeamTasks;
   /** 公开配置与命令的 HTTP 客户端：命令携带当前会话令牌，由服务端本地验签。 */
@@ -524,6 +570,7 @@ export class CollaborationController extends EventTarget {
     this.signals = [];
     this.windows = { prs: teamWindowSize, tasks: teamWindowSize, notices: teamWindowSize };
     this.prIds = [];
+    this.taskIds = [];
     this.closeTask();
     const data = await this.current(this.loadTeamRequest(workspace, epoch), epoch);
     if (epoch !== this.generation) return;
@@ -555,6 +602,7 @@ export class CollaborationController extends EventTarget {
     this.revokedUsers.clear();
     this.signals = [];
     this.prIds = [];
+    this.taskIds = [];
     this.closeTask();
     this.workspace = null;
     this.snapshot = null;
@@ -574,6 +622,7 @@ export class CollaborationController extends EventTarget {
     this.revokedUsers.clear();
     this.signals = [];
     this.prIds = [];
+    this.taskIds = [];
     this.closeTask();
     this.workspace = null;
     this.snapshot = null;
@@ -588,16 +637,62 @@ export class CollaborationController extends EventTarget {
     this.removedCopy = false;
     this.changed();
   }
-  /** 网络恢复后刷新会话（全局会话重新确认身份）与团队页（按修订号补齐离线期间的变化）；离线时只更新在线状态。 */
+  /**
+   * 退出工作台（ADMIN-US-272）：发出退出命令，不预读回执、不写待确认记录——退出之后调用者已不是成员，回执与重放都读不到。成功后按被撤权的
+   * 同一套处理（ADMIN-US-233）锁定本机副本、离开频道，界面显示无权访问页，账号保持登录。结果不确定（或同一幂等键重发得到 `forbidden`）
+   * 时重读成员投影：读不到这个工作台即已退出，同样锁定；仍是成员时以 `uncertain` 拒绝，调用方用原幂等键重试。编辑界面有未保存的输入时
+   * 拒绝（`unsaved`），离线时不发出（`offline`）。
+   * @param operationId 这一次退出的幂等键；重试同一次时传入原值。
+   */
+  async leaveWorkbench(operationId: string = crypto.randomUUID()): Promise<void> {
+    this.assertSaved();
+    demand(this.workspace && this.user, 'locked', '先进入工作台');
+    demand(this.online, 'offline', offlineBlocked);
+    const workspace = this.workspace;
+    this.leaving = true;
+    try {
+      await this.api.command(workspace, { type: 'leave', operationId });
+    } catch (error) {
+      const code = readableError(error).code;
+      if (!uncertainCodes.includes(code) && code !== 'forbidden') throw error;
+      const workspaces = await this.reader.workspaces();
+      if (workspaces.some(entry => sameSpace(entry, workspace)))
+        throw code === 'forbidden' ? error : (
+            new CollaborationError('uncertain', '退出的结果未确认：你仍是工作台的成员，可以重试')
+          );
+    } finally {
+      this.leaving = false;
+    }
+    this.leftWithUnsavedInput = false;
+    await this.lockTeam(true);
+  }
+  /**
+   * 网络恢复后刷新会话（全局会话重新确认身份）与团队页（按修订号补齐离线期间的变化）；离线时只更新在线状态。在线以云端确认为准
+   * （ADMIN-US-252 AC#9）：浏览器报告在线时不先标为在线，团队页读到之后才标；会话层刷新时连不上云端就保持离线、不读团队页。
+   * 工作台是离线进入的（还没加入实时频道）时，读到团队页之后加入它的实时频道。
+   */
   async reconnect(): Promise<void> {
-    this.online = navigator.onLine;
-    if (!this.online || !this.session.auth || !this.user) {
+    if (!navigator.onLine || !this.session.auth || !this.user) {
+      this.online = navigator.onLine;
       this.changed();
       return;
     }
     await this.session.reconnect();
     await this.identity;
+    if (!this.session.online) {
+      this.online = false;
+      this.changed();
+      return;
+    }
     await this.refresh();
+    // 不在工作台里（没有团队页可读）：会话层刷新成功即在线
+    if (!this.workspace) {
+      this.online = true;
+      this.changed();
+    }
+    // 离线进入的工作台（ADMIN-US-237 AC#5）没加入过实时频道：读到团队页之后补上，之后的变化、合并与撤权照常实时到达
+    if (this.online && this.workspace && this.user && this.feed && !this.feed.active)
+      this.feed.start(this.workspace, { userId: this.user.id, sessionId: this.sessionId });
     // 会话刷新、权限重新验证之后，按原幂等键自动查一次每条待确认请求的回执；不自动重发（D-15，C01 修订第 ⑤ 项）
     await this.confirmPendingRequests();
   }
@@ -814,7 +909,8 @@ export class CollaborationController extends EventTarget {
   /** 在本机主干头新建一条分支并切过去（ADMIN-US-249：不先登记，第一次推送才登记）。 */
   async createTask(name: string): Promise<void> {
     this.assertSaved();
-    demand(this.user && this.workspace && this.snapshot, 'locked', '先进入工作台');
+    // 离线也能新建（ADMIN-US-252，契约 C09）：不读团队页
+    demand(this.user && this.workspace, 'locked', '先进入工作台');
     const label = name.trim();
     demand(label, 'invalid', '名称不能为空');
     const scope = { userId: this.user.id, teamId: this.workspace.teamId, appId: this.workspace.appId };
@@ -856,8 +952,9 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 芯片下拉里「我的分支」（ADMIN-US-249）：仅在此设备的排在前面（建分支时间新的在上），然后是云端登记的、本人的分支（新的在上），
-   * 各带状态、未推送条数（当前分支由内核现算，其余取离开时记下的数）与此设备有没有它（没有的标「未取回」）。一键合并到主干的结果还没
-   * 确认的分支（ADMIN-US-262 AC#12）不按已合并显示：云端已合并的那条变更请求先不算，确认之后再按云端显示（同内核的位置状态）。
+   * 各带状态、未推送条数（当前分支由内核现算，其余取离开时记下的数）与此设备有没有它（没有的标「未取回」）；此设备上已锁定、离线打不开的
+   * 标 `locked`（ADMIN-US-252 AC#2）。一键合并到主干的结果还没确认的分支（ADMIN-US-262 AC#12）不按已合并显示：云端已合并的那条变更请求
+   * 先不算，确认之后再按云端显示（同内核的位置状态）。
    */
   branchMenu(): BranchMenuItem[] {
     const user = this.user;
@@ -872,26 +969,18 @@ export class CollaborationController extends EventTarget {
         name: entry.name,
         state: 'local' as const,
         unpushed: entry.unpushed,
-        fetched: true
+        fetched: true,
+        ...(!openableOffline(entry) && { locked: true })
       }));
-    const prs = this.snapshot?.prs ?? [];
-    const merging = new Set(
-      this.pendingRequests()
-        .filter(request => request.type === 'merge_branch')
-        .map(request => request.branchId)
-    );
-    const remote = (this.snapshot?.tasks ?? [])
-      .filter(task => task.ownerId === user.id)
-      .reverse()
-      .map(task => {
-        const entry = entries.find(item => item.context.taskId === task.id);
-        const own = prs.filter(pr => pr.taskId === task.id && !(merging.has(task.id) && pr.status === 'merged'));
-        const state =
-          own.some(pr => pr.status === 'review') ? ('in-review' as const)
-          : own.some(pr => pr.status === 'merged') ? ('merged' as const)
-          : ('pushed' as const);
-        return { id: task.id, name: task.name, state, unpushed: entry?.unpushed ?? 0, fetched: !!entry };
-      });
+    const remote = this.remoteBranches(user.id, workspace).map(branch => {
+      const entry = entries.find(item => item.context.taskId === branch.id);
+      return {
+        ...branch,
+        unpushed: entry?.unpushed ?? 0,
+        fetched: !!entry,
+        ...(entry && !openableOffline(entry) && { locked: true })
+      };
+    });
     return [...local, ...remote];
   }
   /**
@@ -907,7 +996,7 @@ export class CollaborationController extends EventTarget {
     const left = open ? { context: open.context, unpushed: leaving } : undefined;
     if (id) {
       this.tasks.remember(left);
-      await this.openTask(id);
+      await (this.online ? this.openTask(id) : this.openLocalBranch(id));
       return;
     }
     const scope = { userId: this.user.id, ...pick(this.workspace) };
@@ -926,7 +1015,7 @@ export class CollaborationController extends EventTarget {
     this.assertSaved();
     demand(this.task && this.user && this.workspace, 'missing', '先打开分支');
     const open = this.task;
-    const others = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === this.user?.id).map(task => task.name);
+    const others = this.ownBranchNames();
     const label = name.trim();
     demand(label, 'invalid', '名称不能为空');
     if (mode === 'carry' && open.registered) return this.carryPushed(open, label, others);
@@ -1045,7 +1134,7 @@ export class CollaborationController extends EventTarget {
   async renameBranch(name: string): Promise<void> {
     demand(this.task && this.user, 'missing', '先打开分支');
     const open = this.task;
-    const others = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === this.user?.id).map(task => task.name);
+    const others = this.ownBranchNames();
     const view = await this.current(this.tasks.rename(open.context, name, others));
     if (this.task?.context.taskId !== open.context.taskId) return;
     this.task = view;
@@ -1058,7 +1147,8 @@ export class CollaborationController extends EventTarget {
   /**
    * 离线进入工作台（ADMIN-US-237 AC#5）：此设备完成过它的首次载入时打开它的团队库，不访问网络，实体页按本机库浏览；
    * 库里当前的分支承载本人一个离线可继续的分支时回到它。工作台名取在线进入时记下的（本机记录），没有时用团队标识。
-   * 从没完成过首次载入时抛出 `offline`（首次进入需要联网）。
+   * 从没完成过首次载入时抛出 `offline`（首次进入需要联网）。不加入实时频道（离开上一个工作台的），恢复联网读到团队页时
+   * 由 {@link CollaborationController.reconnect} 加入。
    */
   async enterSpaceOffline(space: SpaceKey): Promise<void> {
     this.assertSaved();
@@ -1066,6 +1156,7 @@ export class CollaborationController extends EventTarget {
     const user = this.user;
     demand(this.spaceLoadedOnDevice(space), 'offline', '首次进入需要联网');
     const epoch = ++this.generation;
+    this.feed?.stop();
     this.closeTask();
     this.snapshot = null;
     this.resetContents();
@@ -1193,66 +1284,41 @@ export class CollaborationController extends EventTarget {
     this.changed();
   }
   /**
-   * 从一个历史版本创建恢复草稿（ADMIN-US-213 AC#4、ADMIN-US-221 AC#5）：从当前共享版本新建任务，在它的分支上 `restore()`
-   * 到所选提交，旧内容成为未提交改动；共享头与历史都不动，之后照常同步、审核与合并。平台拒绝时按成因提示。
+   * 恢复到主干上的某个版本（ADMIN-US-258 步骤三，接替 ADMIN-US-213 AC#4 的落点）：纯本机，全程不发云端请求，离线可用。先判编辑权（授权快照，
+   * C08）与未保存输入，再在本机主干头建一条新分支、把业务表恢复成目标版本的数据（`TeamTasks.restoreAt()`），差异成为它上面的未推送修改；
+   * 新分支仅在此设备、系统起名「恢复到 〈版本标题〉」，重名时加序号。主干头、当前分支与历史都不动，不会自动推送。没有可恢复的改动或被平台
+   * 拒绝时零变化，按成因提示（`restore`，`details.reason`）。
+   *
+   * @param commitId - 主干上的目标版本
+   * @param title - 目标版本在时间线上的标题（`versionLabel()` 的 `text`）
+   * @param leaving - 当前分支此刻的 ↑N（内核现算），记进它的本机记录
+   * @returns 新分支的名称与恢复的修改条数
    */
-  async restoreVersion(commitId: string, name: string): Promise<void> {
-    // 恢复要在分支历史里有那个版本：沿用在云端头登记分支、取回主干的旧路径，直到 ADMIN-US-258 改写版本恢复
+  async restoreVersion(
+    commitId: string,
+    title: string,
+    leaving = 0
+  ): Promise<{ readonly name: string; readonly restored: number }> {
     this.assertSaved();
-    demand(this.snapshot, 'locked', '先进入工作台');
-    const id = crypto.randomUUID();
-    await this.run({ type: 'task', id, name, expectedHead: this.snapshot.head });
-    await this.openTask(id);
-    demand(this.task, 'missing', '先打开分支');
-    const result = await this.current(this.tasks.restore(this.task.context, commitId));
-    await this.refreshTask();
-    if (!result.ok)
-      throw new CollaborationError('restore', restoreRejections[result.reason], { reason: result.reason });
-    this.message =
-      result.restoredCount ? '已把历史版本恢复为修改，推送后送审' : '所选版本与当前共享版本相同，没有需要恢复的改动';
-    this.changed();
-  }
-  /**
-   * 从本机数据导入的预览（ADMIN-US-239）：读本机数据里属于清单的记录与被跳过的实体，读当前分支上的全部记录比对。只读，不进独占段；
-   * 离线可用（清单读落盘的，比对对象是本机的当前分支）。
-   * @param read - 读本机数据（应用提供；只读，不改本机数据）
-   */
-  async localImportPreview(read: (schema: SchemaManifest) => Promise<LocalRecords>): Promise<LocalImport> {
-    this.assertSaved();
-    demand(this.task, 'missing', '先打开分支');
-    const context = this.task.context;
-    const schema = await this.loadSchema();
-    const local = await read(schema);
-    const current = await this.current(this.tasks.currentRecords(context, schema));
-    return { schema, local, current, plan: planImport(local, current, schema) };
-  }
-  /**
-   * 按预览把本机数据写进当前分支（ADMIN-US-239，替代 ADMIN-US-204 AC#2 的「新建分支」）：每条同标识记录都要选了覆盖或跳过，否则
-   * 一条都不写（`invalid`）；按批写入、逐批报告进度，整个导入在独占段里；不新建分支、不存版本、不上传。「主干」位置上写入之后按保存即
-   * 得名得到一条仅在此设备的分支（ADMIN-US-249）。
-   * @param preview - 预览
-   * @param choices - 同标识记录的处置
-   * @param onBatch - 每写完一批：第几批与累计写入的条数
-   */
-  async importLocal(
-    preview: LocalImport,
-    choices: ImportChoices,
-    onBatch?: (batch: number, imported: number) => void
-  ): Promise<void> {
-    this.assertSaved();
-    demand(this.task, 'missing', '先打开分支');
-    demand(
-      preview.plan.duplicates.every(id => choices[id]),
-      'invalid',
-      '先为每条同标识记录选择覆盖或跳过'
+    demand(this.feature('restore-version').state === 'available', 'forbidden', '没有编辑权限，不能恢复');
+    demand(this.task && this.user && this.workspace, 'missing', '先打开分支');
+    const open = this.task;
+    const others = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === this.user?.id).map(task => task.name);
+    const epoch = this.generation;
+    const outcome = await this.current(
+      this.tasks.restoreAt(open.context, commitId, tx('恢复到 {v0}', { v0: title }), others),
+      epoch
     );
-    const changes = importChanges(preview.plan, preview.local.records, preview.current, choices);
-    await this.current(
-      this.tasks.importLocal(this.task.context, importBatches(changes), importOrder(preview.schema), onBatch)
+    if (!outcome.ok)
+      throw new CollaborationError('restore', restoreRejections[outcome.reason], { reason: outcome.reason });
+    this.tasks.remember({ context: open.context, unpushed: leaving });
+    this.showTask(outcome.view);
+    this.notify(
+      tx('已恢复到新分支「{v0}」：{v1} 项修改，下一步是推送', { v0: outcome.view.name, v1: outcome.restored }),
+      'success'
     );
-    await this.refreshTask();
-    this.notify('已导入到当前分支，尚未推送', 'success');
     this.changed();
+    return { name: outcome.view.name, restored: outcome.restored };
   }
   /** 退出账号：先锁定本机草稿，再经全局会话通知其他页面并清除本机会话。 */
   async logout(): Promise<void> {
@@ -1269,6 +1335,8 @@ export class CollaborationController extends EventTarget {
     this.generation++;
     this.authGeneration++;
     this.notify('');
+    // 冲突处理的选择草稿跟账号走（ADMIN-US-255）：退出时删除该用户在这个浏览器会话里的草稿
+    if (this.user) clearConflictDrafts(sessionStorage, this.user.id);
     this.user = null;
     this.snapshot = null;
     this.resetContents();
@@ -1280,6 +1348,7 @@ export class CollaborationController extends EventTarget {
     this.sessions = [];
     this.signals = [];
     this.prIds = [];
+    this.taskIds = [];
     this.live = false;
     this.changed();
     await this.tasks.logout();
@@ -1303,6 +1372,7 @@ export class CollaborationController extends EventTarget {
     this.sessions = [];
     this.signals = [];
     this.prIds = [];
+    this.taskIds = [];
     this.live = false;
     this.changed();
     await this.tasks.logout();
@@ -1505,6 +1575,10 @@ export class CollaborationController extends EventTarget {
   commitContent(id: string): CommitContent | undefined {
     return this.commits.peek(id);
   }
+  /** 本次会话已读到的提交内容（同步），不发起读取：离线时历史页只显示已读到的改动（ADMIN-US-258 AC#7）。 */
+  loadedCommitContent(id: string): CommitContent | undefined {
+    return this.commits.known(id);
+  }
   /** 读取合并候选的内容（同步），语义同 {@link CollaborationController.commitContent}。 */
   candidateContent(id: string): Candidate | undefined {
     return this.candidates.peek(id);
@@ -1562,6 +1636,44 @@ export class CollaborationController extends EventTarget {
     const head = this.historyHead(branch);
     return head === undefined ? undefined : this.history.peek(branch, head);
   }
+  /**
+   * 历史行的两项（ADMIN-US-258）：每个版本改了几条记录、来自哪条分支（合并预览 → 变更请求 → 分支）。同步读取，没读过的在后台按一批读，读完
+   * 触发 `change`；离线时只交回已读到的。
+   *
+   * @param commits - 历史上已加载的版本
+   * @returns 版本标识 → 两项（还没读到的为 undefined）
+   */
+  versionFacts(commits: readonly CommitSummary[]): Map<string, VersionFact> {
+    return this.facts.peek(commits, this.online && !!this.snapshot);
+  }
+  /**
+   * 历史页位置选择器的分支清单（ADMIN-US-258）：工作台里全部已登记的分支（我的与同事的，含已合并与已被接替的），最近 200 条，`pinned`
+   * 不在其中时按标识补读。同步读取，未命中在后台读、读完触发 `change`；离线或还没进入工作台时为 undefined。
+   *
+   * @param pinned - 无论窗口如何都要带上的分支（地址里选中的位置）
+   */
+  historyBranches(pinned: string | null): { tasks: Task[]; earlier: boolean } | undefined {
+    const data = this.snapshot;
+    if (!data || !this.online) return undefined;
+    return this.branchLists.peek(JSON.stringify([data.revision, pinned]));
+  }
+  /**
+   * 两个版本的对比（ADMIN-US-258 AC#3）：同一列表里的两个版本按净差异呈现（`CollaborationReader.compare()`），分支上的版本从分支起点推导；
+   * 只读云端，不产生任何修改，↑N 与当前分支不变。离线时拒绝（需要联网）。
+   *
+   * @param branch - 版本所在的列表：主干或某条分支
+   * @param older - 较早的版本
+   * @param newer - 较晚的版本
+   * @param limit - 内容不同的记录数上限（缺省为单个版本的上限）
+   */
+  async compareVersions(branch: HistoryBranch, older: string, newer: string, limit?: number): Promise<VersionDiff> {
+    demand(this.online, 'offline', '当前离线：联网后再试，离线时不会发出请求');
+    const shared = this.sharedBranch();
+    const range = 'branch' in branch ? undefined : this.historyRange(branch);
+    demand('branch' in branch || range, 'stale', '版本已变化，请刷新后重试');
+    const pair = range ? { older, newer, base: range.until } : { older, newer };
+    return this.reader.compare(this.activeWorkspace(), shared, pair, limit);
+  }
   /** 读取分支历史的下一页并接在已加载的提交后面；读取期间头变化或团队切换时丢弃这一页。失败时抛出，由用户操作再试。 */
   async loadEarlierCommits(branch: HistoryBranch): Promise<void> {
     const head = this.historyHead(branch);
@@ -1603,6 +1715,54 @@ export class CollaborationController extends EventTarget {
     const page = await this.current(this.reader.audit(this.activeWorkspace(), { before: cursor }));
     if (this.timeline.prepend(cursor, page.events)) this.changed();
   }
+  /**
+   * 我名下的云端分支（新的在上）：在线时按团队页推出状态，离线时（没有团队页）取上次在线记下的（ADMIN-US-252 AC#2）。
+   * @param userId - 我
+   * @param space - 工作台
+   */
+  private remoteBranches(userId: string, space: SpaceKey): RemoteBranch[] {
+    const data = this.snapshot;
+    if (!data) return this.tasks.ledger.remoteBranches({ userId, ...pick(space) });
+    const merging = new Set(
+      this.pendingRequests()
+        .filter(request => request.type === 'merge_branch')
+        .map(request => request.branchId)
+    );
+    return data.tasks
+      .filter(task => task.ownerId === userId)
+      .reverse()
+      .map(task => {
+        const own = data.prs.filter(pr => pr.taskId === task.id && !(merging.has(task.id) && pr.status === 'merged'));
+        const state =
+          own.some(pr => pr.status === 'review') ? ('in-review' as const)
+          : own.some(pr => pr.status === 'merged') ? ('merged' as const)
+          : ('pushed' as const);
+        return { id: task.id, name: task.name, state };
+      });
+  }
+  /** 我名下云端分支的名称（新建与改名查重用）：离线时取上次在线记下的（ADMIN-US-252）。 */
+  private ownBranchNames(): string[] {
+    const user = this.user;
+    const workspace = this.workspace;
+    return user && workspace ? this.remoteBranches(user.id, workspace).map(branch => branch.name) : [];
+  }
+  /**
+   * 离线切到此设备已有的一条分支（ADMIN-US-252 AC#2）：不读团队页、不访问网络。此设备没有取回的、已锁定的（退出账号时锁定、从没联网
+   * 验证过）都要联网，在关掉当前分支之前以 `offline` 拦下：当前分支原样不动，也不经 `locked` 走核对访问、锁定整个工作台（芯片下拉里
+   * 这两种本来就停用）。
+   * @param id - 分支的云端标识
+   */
+  private async openLocalBranch(id: string): Promise<void> {
+    demand(this.user && this.workspace, 'locked', '先进入工作台');
+    const context = { userId: this.user.id, ...pick(this.workspace), taskId: id };
+    const entry = this.tasks.ledger.read(context);
+    demand(entry, 'offline', '需要联网才能取回这条分支');
+    demand(openableOffline(entry), 'offline', '需要联网重新验证身份后才能打开这条分支');
+    this.closeTask();
+    this.changed();
+    const epoch = ++this.generation;
+    this.showTask(await this.current(this.tasks.openLocal(context), epoch));
+  }
   /** 读取团队页：取数窗口见 {@link CollaborationController.teamWindow}；同一上下文与取数窗口共享在途的那一次。 */
   private loadTeamRequest(
     workspace: WorkspaceEntry,
@@ -1628,12 +1788,16 @@ export class CollaborationController extends EventTarget {
     return promise;
   }
   /**
-   * 团队页的取数窗口：PR、本人任务与通知的窗口，加上窗口之外也要带上的打开着的任务（免得编辑权限校验看不到它）
-   * 与 {@link CollaborationController.loadPr} 记下的 PR。
+   * 团队页的取数窗口：PR、本人任务与通知的窗口，加上窗口之外也要带上的打开着的任务（免得编辑权限校验看不到它）、
+   * {@link CollaborationController.pinParkedTask} 记下的分支与 {@link CollaborationController.loadPr} 记下的 PR。
    */
   private teamWindow(): TeamWindow {
     const taskId = this.task?.context.taskId;
-    return { ...this.windows, taskIds: taskId ? [taskId] : [], prIds: this.prIds };
+    return {
+      ...this.windows,
+      taskIds: [...new Set([...(taskId ? [taskId] : []), ...this.taskIds])],
+      prIds: this.prIds
+    };
   }
   private async loadTeam(workspace: WorkspaceEntry, window = this.teamWindow()): Promise<WorkspaceSummary> {
     demand(this.user, 'locked', '先登录并进入工作台');
@@ -1709,6 +1873,8 @@ export class CollaborationController extends EventTarget {
       });
       // 当前数据模式版本（ADMIN-US-239）：离线时据它取落盘的清单
       this.tasks.ledger.setSchemaVersion(scope, data.schemaVersion);
+      // 我名下的云端分支（ADMIN-US-252 AC#2）：离线时芯片下拉照此列出
+      this.tasks.ledger.rememberRemoteBranches(scope, this.remoteBranches(this.user.id, data));
     }
   }
   /** 修订号晚于撤权的团队页里又是有读权限的成员：已重新加入，不再从在线列表里扣掉。 */
@@ -1834,6 +2000,12 @@ export class CollaborationController extends EventTarget {
   /** 撤权事件：自己被撤权立即锁定（停止接收频道消息、锁定团队上下文）；他人被撤权立即从在线列表移除。 */
   private onRevoked(signal: RevocationSignal): void {
     if (this.user && signal.userIds.includes(this.user.id)) {
+      // 本页正在退出（ADMIN-US-272）：由退出的结果锁定；同一浏览器的另一个标签页刚退出：照常锁定，不当作被移出、不报错
+      if (this.leaving) return;
+      if (this.tasks.ledger.leftWorkbench(this.user.id)) {
+        void this.lockTeam(true);
+        return;
+      }
       // 无权访问页写明当时表单里未保存的输入没有保留（ADMIN-US-233 AC#4，只在不刷新的这一次）
       this.leftWithUnsavedInput = this.unsavedInput;
       void this.failure(new CollaborationError('revoked', '你已不是工作台的成员，工作台里的修改已锁定'));
@@ -1890,6 +2062,9 @@ export class CollaborationController extends EventTarget {
     this.recentAudit.reset();
     this.history.reset();
     this.timeline.reset();
+    this.facts.reset();
+    this.branchLists.reset();
+    this.listedBranches.clear();
   }
   /** 推导内容时所依据的共享分支：团队页里的头与根；还没有团队页时不能推导（离线打开任务不读服务端内容）。 */
   private sharedBranch(): SharedBranch {
@@ -1905,14 +2080,24 @@ export class CollaborationController extends EventTarget {
     if (!range) return undefined;
     return range.head === range.until ? null : range.head;
   }
-  /** 分支历史的范围：共享分支从共享头走到根（根不列出），PR 从来源任务的头走到它的共同起点（不含）。 */
+  /**
+   * 分支历史的范围：共享分支从共享头走到根（根不列出），PR 从来源任务的头走到它的共同起点（不含），按分支标识的（ADMIN-US-258）从那条分支
+   * 的云端头走到它的起点（不含）——团队页里没有的按位置选择器读到的分支找。
+   */
   private historyRange(branch: HistoryBranch): { head: string; until: string } | undefined {
     const data = this.snapshot;
     if (!data) return undefined;
-    if (!('prId' in branch)) return { head: data.head, until: data.root };
-    const pr = data.prs.find(item => item.id === branch.prId);
-    const task = pr && data.tasks.find(item => item.id === pr.taskId);
+    if ('branch' in branch) return { head: data.head, until: data.root };
+    const taskId = 'taskId' in branch ? branch.taskId : data.prs.find(item => item.id === branch.prId)?.taskId;
+    const task = data.tasks.find(item => item.id === taskId) ?? (taskId ? this.listedBranches.get(taskId) : undefined);
     return task ? { head: task.head, until: task.base } : undefined;
+  }
+  /** 读位置选择器的分支清单（键是修订号与要带上的分支），读到的分支记下来供按标识读版本列表。 */
+  private async fetchBranches(key: string): Promise<{ tasks: Task[]; earlier: boolean }> {
+    const [, pinned] = JSON.parse(key) as [number, string | null];
+    const found = await this.reader.branches(this.activeWorkspace(), { limit: 200, ids: pinned ? [pinned] : [] });
+    for (const task of found.tasks) this.listedBranches.set(task.id, task);
+    return found;
   }
   /** 加入之后：重读可访问的工作台清单（已读过时直接用）并选中它。 */
   private async enterJoined(
@@ -2383,8 +2568,13 @@ export class CollaborationController extends EventTarget {
     scope: { userId: string; teamId: string; appId: string },
     options: { readonly editable?: boolean; readonly verified?: boolean }
   ): Promise<TaskView> {
+    // 没有编辑权时不找回（同 `TeamTasks.locate` 的默认：有编辑权）
+    const { editable = true } = options;
+    if (editable) await this.pinParkedTask(scope);
+    // 云端我名下的分支：找回的是升级前的任务分支时据它记为已登记、名称取云端（ADMIN-US-251）
+    const remote = (this.snapshot?.tasks ?? []).filter(task => task.ownerId === scope.userId);
     try {
-      return await this.tasks.locate(scope, options);
+      return await this.tasks.locate(scope, { ...options, remote });
     } catch (error) {
       if (error instanceof CollaborationError && error.code === 'mirror-dirty') {
         this.gate = { reason: 'mirror-dirty' };
@@ -2392,6 +2582,21 @@ export class CollaborationController extends EventTarget {
       }
       throw error;
     }
+  }
+  /**
+   * 升级前停着的旧任务分支（ADMIN-US-251）在本人分支窗口（最近 {@link teamWindowSize} 条）之外时，先把它按标识带进团队页：团队库当前的
+   * 分支是 `task/<云端标识>/…`、本机记录不认识它、团队页里也没有这个标识时，记下标识再整页重读，定位置时据云端记为已登记、名称取云端，
+   * 不当作「找回的修改」。读不到（已删除或无权访问）时团队页里照旧没有它，之后也不再带它。
+   */
+  private async pinParkedTask(scope: { userId: string; teamId: string; appId: string }): Promise<void> {
+    const current = await this.tasks.database?.currentBranch();
+    const cloudId = current ? cloudIdOf(current) : undefined;
+    if (!cloudId || this.snapshot?.tasks.some(task => task.id === cloudId)) return;
+    if (this.tasks.ledger.list(scope.userId).some(entry => entry.branchId === current)) return;
+    this.taskIds = [...this.taskIds, cloudId];
+    await this.refresh();
+    if (!this.snapshot?.tasks.some(task => task.id === cloudId))
+      this.taskIds = this.taskIds.filter(id => id !== cloudId);
   }
   /**
    * 空间级事件（ADMIN-US-250）：本页进出独占段时起、撤遮罩；另一个标签页开始独占段时起遮罩、排队等它结束再跟随；

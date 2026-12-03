@@ -4,18 +4,15 @@
  *
  * @remarks
  * 记录数用该实体不带条件的计数（三端 rxdb 绑定的 `useCount`），所以因筛选而没有结果时不出现。有没有编辑权读功能权限表的「写数据」
- * 一行；授权未知时按没有编辑权显示（平台另有「还没取到授权」的提示条）。「从本机数据导入…」与上下文区的入口同一个出现条件
- * （`localImportEntry` 给出了打开函数）。空态不预先查询本机数据有没有可导入的记录：那会连接本机库，有没有由导入预览回答。
+ * 一行；授权未知时按没有编辑权显示（平台另有「还没取到授权」的提示条）。空态按编辑权说明如何新增；「从本机数据导入…」随 D-28 移除。
  */
 import { spaceFeatureState } from '../space-features.js';
 import { locationGrants, type ShellLocation } from './shell-location.js';
 
-/** 空态的内容：能不能新增（文字指向列表的「+ 新增」）、要不要给出「从本机数据导入…」。 */
+/** 空态的内容：能不能新增（文字指向列表的「+ 新增」）。 */
 export interface SpaceEmptyState {
   /** 有编辑权：写明可以用列表的「+ 新增」录入；没有时写明有编辑权的成员可以添加 */
   readonly canAdd: boolean;
-  /** 给出「从本机数据导入…」 */
-  readonly canImport: boolean;
 }
 
 /**
@@ -23,15 +20,9 @@ export interface SpaceEmptyState {
  *
  * @param here - 外壳的位置信号（不在工作台里时没有空态）
  * @param total - 该实体不带条件的记录数；还没数完时为 null
- * @param importOpen - 上下文区给出的导入打开函数（`localImportEntry` 的值）
  * @returns 空态；不需要时为 null
  */
-export function spaceEmptyState(
-  here: ShellLocation,
-  total: number | null,
-  importOpen: (() => void) | null
-): SpaceEmptyState | null {
+export function spaceEmptyState(here: ShellLocation, total: number | null): SpaceEmptyState | null {
   if (here.kind !== 'space' || total !== 0) return null;
-  const canAdd = spaceFeatureState('write', locationGrants(here)).state === 'available';
-  return { canAdd, canImport: canAdd && importOpen !== null };
+  return { canAdd: spaceFeatureState('write', locationGrants(here)).state === 'available' };
 }

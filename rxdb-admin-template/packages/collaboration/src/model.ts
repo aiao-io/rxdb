@@ -291,7 +291,9 @@ export interface Invitation {
  * 一步送审另有三类（ADMIN-US-262，契约 C07）：`review-requested` 被请求审核（送审与重新打开时给此刻能批准的成员）、
  * `merge-requested` 被请求合并（无需审核时给有合并权的成员）、`new-version` 有新版本（再次推送时给批准或退回修改过的审核者），
  * 都带变更请求标识，见 {@link RequestNoticeKind}。`role-changed` 是我的角色被调整（ADMIN-US-233，只写给被调整的有效成员，
- * 详情见 {@link RoleNoticeDetails}，没有变更请求）。
+ * 详情见 {@link RoleNoticeDetails}，没有变更请求）。`member-left` 是成员离开后的遗留（ADMIN-US-272，成员退出时名下还有进行中的分支或
+ * 变更请求才写，给退出之后全部持有成员管理权的有效成员，详情见 {@link MemberLeftNoticeDetails}，没有变更请求；ADMIN-US-254 为移出成员
+ * 写的同一类别沿用它）。
  */
 export const noticeKinds = [
   'change-request',
@@ -300,7 +302,8 @@ export const noticeKinds = [
   'review-requested',
   'merge-requested',
   'new-version',
-  'role-changed'
+  'role-changed',
+  'member-left'
 ] as const;
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
@@ -342,15 +345,36 @@ export interface RoleNoticeDetails {
   readonly permissions: readonly Permission[];
 }
 /**
+ * 某成员名下进行中的工作（契约 C09「状态与转换」里成员离开时的数量口径）：进行中的分支数与进行中的变更请求数。
+ *
+ * @remarks
+ * 阶段 3 的读法（ADMIN-US-241 移除确认框与 ADMIN-US-272 退出共用）：分支按任务的所有者计、排除已有已合并变更请求的，
+ * 变更请求按作者计状态为未送审与审核中的。ADMIN-US-254 交付后改按当前所有者计，ADMIN-US-253、ADMIN-US-256 交付后排除对应状态。
+ */
+export interface OwnedWork {
+  branches: number;
+  requests: number;
+}
+/**
+ * 成员离开后的遗留通知的详情（ADMIN-US-272，契约 C07「需要处理与通知」、C09 的数量口径）：离开者的标识与当时的邮箱、名下进行中的
+ * 分支数与变更请求数，不含业务内容。两个数都为 0 时不写这条通知。
+ */
+export interface MemberLeftNoticeDetails extends OwnedWork {
+  readonly userId: string;
+  readonly email: string;
+}
+/**
  * 站内通知：只有接收者本人可见，由 `kind` 区分。变更请求类（订阅的变更请求有动态、讨论里被提及）与一步送审的三类
  * （{@link RequestNoticeKind}）带变更请求标识（`prId`）；邀请被拒绝没有变更请求（`prId` 为 null），详情里只有邀请标识
- * `invitationId`；主干保护变更也没有变更请求，详情见 {@link ProtectionNoticeDetails}；角色变更同样没有，详情见 {@link RoleNoticeDetails}。
+ * `invitationId`；主干保护变更也没有变更请求，详情见 {@link ProtectionNoticeDetails}；角色变更同样没有，详情见 {@link RoleNoticeDetails}；
+ * 成员离开后的遗留也没有，详情见 {@link MemberLeftNoticeDetails}。
  */
 export type Notice =
   | (NoticeBase & { kind: 'change-request' | RequestNoticeKind; prId: string })
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
   | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails })
-  | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails });
+  | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails })
+  | (NoticeBase & { kind: 'member-left'; prId: null; details: MemberLeftNoticeDetails });
 /**
  * 邀请预览（`public.admin_invitation_preview()` 的返回，ADMIN-US-245）：受邀人还不是成员时看到的落地卡片内容。
  * 只有两种状态带内容——`joinable`（待接受、未过期、邀请人当下仍有权发出它）与 `member`（调用者已是有效成员）；
@@ -453,6 +477,11 @@ export interface Workspace {
   notifications: Notice[];
   receipts: Record<string, Receipt>;
   audit: Audit[];
+  /**
+   * 成员名下进行中的工作，以成员标识为键（ADMIN-US-272）：只在退出命令的局部状态里，由加载器按成员计数读出（`ownedWork()`，
+   * 不把整批分支与变更请求载入状态）；完整状态与其余命令的局部状态里没有。
+   */
+  owned?: Record<string, OwnedWork>;
 }
 /** 摘要里内嵌的最近审计事件条数；更早的事件经审计分页接口读取。 */
 export const auditSummarySize = 50;
@@ -633,6 +662,11 @@ export type Command = Operation &
     | { type: 'accept_invite'; id: string; tokenHash: string }
     | { type: 'decline_invite'; id: string; tokenHash: string }
     | { type: 'member'; userId: string; permissions: Permission[]; active: boolean; expectedGeneration: number }
+    /**
+     * 退出工作台（ADMIN-US-272，契约 C01 修订第 ④ 项、C08「降权、撤权与退出」）：有效成员把自己的成员行置为停用。退出之后工作台里
+     * 不再有六项俱全的有效成员、或只剩本人一名成员时以 `state` 拒绝；接任不设新命令，先发一条 `member` 把接任者设为管理员。
+     */
+    | { type: 'leave' }
     | { type: 'policy'; stages: Stage[]; expectedVersion: number }
     | { type: 'schema'; schema: SchemaManifest; expectedVersion: number }
     | { type: 'task'; id: string; name: string; expectedHead: string }

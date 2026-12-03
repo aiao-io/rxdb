@@ -135,7 +135,10 @@ export async function offlineShellCached(page: Page) {
   await expect
     .poll(() =>
       page.evaluate(async () => {
-        const cache = await caches.open('admin-collaboration-shell-v3');
+        // 离线外壳的缓存按应用版本分代（ADMIN-US-239）：取最新的一代
+        const name = (await caches.keys()).filter(key => key.startsWith('admin-collaboration-shell-v4:')).at(-1);
+        if (!name) return false;
+        const cache = await caches.open(name);
         if (!(await cache.match(new URL('/', location.origin).href))) return false;
         const scripts = performance
           .getEntriesByType('resource')

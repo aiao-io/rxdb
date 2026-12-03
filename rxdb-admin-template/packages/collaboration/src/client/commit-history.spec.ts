@@ -62,6 +62,18 @@ describe('按分支与头提交缓存的提交历史', () => {
       [pr, undefined]
     ]);
   });
+  it('按分支标识的位置（ADMIN-US-258）各自缓存：与主干、与同一分支的变更请求、与另一条分支互不相混', async () => {
+    const { history, fetch } = setup();
+    fetch.mockImplementation(async branch => page(['taskId' in branch ? `x-${branch.taskId}` : 'other'], null));
+    const x: HistoryBranch = { taskId: 'x' };
+    const p: HistoryBranch = { taskId: 'p' };
+    for (const branch of [shared, x, p, { prId: 'x' }]) expect(history.peek(branch, 'head')).toBeUndefined();
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(4);
+    expect(ids(history.peek(x, 'head'))).toEqual(['x-x']);
+    expect(ids(history.peek(p, 'head'))).toEqual(['x-p']);
+    expect(ids(history.peek({ prId: 'x' }, 'head'))).toEqual(['other']);
+  });
   it('丢弃旧头的页：换回旧头时重新读取', async () => {
     const { history, fetch } = setup();
     fetch.mockResolvedValue(page(['m1'], null));

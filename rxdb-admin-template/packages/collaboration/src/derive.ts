@@ -1,4 +1,4 @@
-import { applyChanges, revertChanges } from './changes.js';
+import { applyChanges, diffRecords, revertChanges } from './changes.js';
 import {
   CollaborationError,
   demand,
@@ -13,7 +13,7 @@ import {
   type Records,
   type StoredCandidate
 } from './model.js';
-import { sortRecords } from './records.js';
+import { maxChanges, sortRecords } from './records.js';
 
 /**
  * 提交图里的一个节点：走图只需要的信息。`parent` 是第一父（根为 null）：每个提交的单元是相对第一父的增量，
@@ -258,6 +258,65 @@ export async function taskRecordsAt(
 ): Promise<Records | null> {
   const start = await sharedRecordsAt(source, shared, base, ids);
   return start && forwardTask(source, start, commit, base, ids);
+}
+/**
+ * 要对比的两个版本（ADMIN-US-258）：同一条第一父链上的较早与较晚两个版本。主干上的版本不给 `base`；分支上的版本给出分支的起点
+ * （主干上的版本），两个版本都在起点之后。
+ */
+export interface VersionPair {
+  /** 较早的版本 */
+  readonly older: string;
+  /** 较晚的版本，沿第一父链能走到较早的版本 */
+  readonly newer: string;
+  /** 分支的起点；主干上的版本时不给 */
+  readonly base?: string;
+}
+/** 两个版本之间的净差异：其间改到的记录在较早与较晚两个时刻的内容（一边没有即那时不存在），以及内容不同的记录数。 */
+export interface VersionDiff {
+  readonly before: Records;
+  readonly after: Records;
+  readonly changed: number;
+}
+/** 两份记录里内容不同的记录（新增、删除与字段有变化的）。 */
+const changedRecords = (before: Records, after: Records): Set<string> =>
+  new Set(diffRecords(before, after, () => '').map(change => change.entityId));
+const pickRecords = (rows: Records, ids: ReadonlySet<string>): Records =>
+  Object.fromEntries(Object.entries(rows).filter(([id]) => ids.has(id)));
+/**
+ * 两个版本之间的净差异（ADMIN-US-258 AC#3）：沿第一父链取较晚版本回到较早版本（不含）之间的版本，读它们改到的记录标识，再只取这些记录
+ * 在两个时刻的内容——主干上的版本取共享分支在那一刻的记录（{@link sharedRecordsAt}），分支上的版本取起点时的共享记录加上其后的分支单元
+ * （{@link taskRecordsAt}）。中间改了又改回的字段因此不算差异，只交回内容确实不同的记录。不产生任何写入。
+ *
+ * @param source - 只读存储
+ * @param shared - 当前共享头与根
+ * @param pair - 较早与较晚的版本（分支上的给出起点）
+ * @param limit - 内容不同的记录数上限，默认是单个版本的上限 {@link maxChanges}；超过时按 `limit` 拒绝，不交回部分结果
+ * @returns 净差异
+ */
+export async function versionDiff(
+  source: ContentSource,
+  shared: SharedBranch,
+  pair: VersionPair,
+  limit: number = maxChanges
+): Promise<VersionDiff> {
+  const path = await source.path(pair.newer, pair.older);
+  demand(path.reached, 'invalid', '两个版本不在同一条历史上');
+  const units = await source.changes(path.links.map(link => link.id));
+  const ids = [...new Set([...units.values()].flat().map(unit => unit.entityId))].sort();
+  if (!ids.length) return { before: {}, after: {}, changed: 0 };
+  const at = (commit: string) =>
+    pair.base === undefined ?
+      sharedRecordsAt(source, shared, commit, ids)
+    : taskRecordsAt(source, shared, pair.base, commit, ids);
+  const before = await at(pair.older);
+  const after = await at(pair.newer);
+  demand(before && after, 'ancestry', '找不到可信共同起点');
+  const changed = changedRecords(before, after);
+  demand(changed.size <= limit, 'limit', '两个版本之间的差异超过上限：请选更近的两个版本', {
+    limit,
+    changed: changed.size
+  });
+  return { before: pickRecords(before, changed), after: pickRecords(after, changed), changed: changed.size };
 }
 /**
  * 一个提交的完整记录：根是空记录；主干上的合并版本（{@link onTrunk}）取共享分支在它那一刻的记录；
