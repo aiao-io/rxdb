@@ -1027,3 +1027,89 @@ describe('ADMIN-US-258 version history reads: records per version, origin branch
     ).rejects.toMatchObject({ code: 'forbidden' });
   });
 });
+
+describe('ADMIN-US-256 branch succession on the branch projection', () => {
+  const reader = (who: Identity) => new CollaborationReader(() => pgReadSource(pool, who.id));
+  const entry = { ...own, name: 'Matrix' };
+  /** 某个身份经投影读到的、这个工作区里这几条分支的接替三列。 */
+  const succession = (who: Identity, workspace: { teamId: string; appId: string }, ids: string[]) =>
+    as(
+      who,
+      async client =>
+        (
+          await client.query(
+            `SELECT id, succeeded_from, origin_base, succeeded_by FROM public.admin_tasks
+             WHERE team_id = $1 AND app_id = $2 AND id = ANY($3::text[]) ORDER BY id`,
+            [workspace.teamId, workspace.appId, ids]
+          )
+        ).rows
+    );
+
+  it('admin_tasks 的接替列：成员与只读成员可见，被移出成员与其他工作台不可见', async () => {
+    await op(admin, { type: 'task', id: 'succession-old', name: 'Succession', expectedHead: sharedHead });
+    await op(admin, {
+      type: 'succeed',
+      id: 'succession-new',
+      taskId: 'succession-old',
+      expectedHead: sharedHead,
+      base: sharedHead,
+      commits: []
+    });
+    // 同一团队的另一个应用里有同名分支也被接替了：「被谁接替」按工作区反查，不会串到这边
+    const sideRoot = (
+      await pool.query<{ id: string }>(
+        "SELECT id FROM admin_private.commits WHERE team_id = $1 AND app_id = $2 AND kind = 'baseline'",
+        [otherApp.teamId, otherApp.appId]
+      )
+    ).rows[0].id;
+    await op(sideApp, { type: 'task', id: 'succession-old', name: 'Side', expectedHead: sideRoot }, otherApp);
+    await op(
+      sideApp,
+      {
+        type: 'succeed',
+        id: 'side-new',
+        taskId: 'succession-old',
+        expectedHead: sideRoot,
+        base: sideRoot,
+        commits: []
+      },
+      otherApp
+    );
+    const ids = ['succession-new', 'succession-old', 'task'];
+    const expected = [
+      { id: 'succession-new', succeeded_from: 'succession-old', origin_base: sharedHead, succeeded_by: null },
+      { id: 'succession-old', succeeded_from: null, origin_base: null, succeeded_by: 'succession-new' },
+      { id: 'task', succeeded_from: null, origin_base: null, succeeded_by: null }
+    ];
+    // 管理员与只读成员（审核者没有编辑权）读到同样的三列，分支列表经同一个投影带出
+    for (const who of [admin, reviewer]) {
+      expect(await succession(who, own, ids), who.email).toEqual(expected);
+      const { tasks } = await reader(who).branches(entry, { limit: 50, ids: [] });
+      expect(
+        tasks.filter(task => task.id.startsWith('succession-')),
+        who.email
+      ).toEqual([
+        expect.objectContaining({
+          id: 'succession-old',
+          succeededFrom: null,
+          originBase: null,
+          succeededBy: 'succession-new'
+        }),
+        expect.objectContaining({
+          id: 'succession-new',
+          succeededFrom: 'succession-old',
+          originBase: sharedHead,
+          succeededBy: null
+        })
+      ]);
+    }
+    // 被移出的成员、别的团队与别的应用的成员一行都读不到；匿名角色连投影都读不了
+    for (const who of [revoked, outsider, sideApp]) expect(await succession(who, own, ids), who.email).toEqual([]);
+    expect(await attempt('anon', 'SELECT succeeded_by FROM public.admin_tasks')).toMatch(/permission denied/);
+    // 另一个应用的成员只看到自己那边的接替
+    expect(await succession(sideApp, otherApp, ['succession-old', 'side-new'])).toEqual([
+      { id: 'side-new', succeeded_from: 'succession-old', origin_base: sideRoot, succeeded_by: null },
+      { id: 'succession-old', succeeded_from: null, origin_base: null, succeeded_by: 'side-new' }
+    ]);
+  });
+});

@@ -1617,6 +1617,8 @@ export const auditLabels: Record<string, string> = {
   schema: '登记数据模式',
   task: '新建分支',
   fork: '另存为新分支',
+  // 更新分支的接替登记（ADMIN-US-256）：被接替的分支停在「已被接替」，接替分支从新起点继续
+  succeed: '更新分支',
   upload: '推送版本',
   pr: '创建变更请求',
   submit: '送审',

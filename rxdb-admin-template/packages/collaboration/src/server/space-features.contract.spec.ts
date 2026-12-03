@@ -152,6 +152,8 @@ async function world(granted: readonly Permission[]): Promise<World> {
   await pushedBranch(value, actor, 'actor-spare');
   // 一键合并到主干的探针用的分支：已推送、没有变更请求，别的探针都不碰它（ADMIN-US-262 步骤四）
   await pushedBranch(value, actor, 'actor-merge');
+  // 接替登记的探针用的分支（ADMIN-US-256）：已推送、没有变更请求，别的探针都不碰它
+  await pushedBranch(value, actor, 'actor-update');
   await submitted(value, author, 'author-pr');
   await submitted(value, author, 'merge-pr');
   const reviewOf = (prId: string, decision: 'approve' | 'request_changes') => ({
@@ -348,6 +350,15 @@ const probes: Readonly<Record<string, Probe>> = {
     stages: structuredClone(state(world).policy.stages),
     expectedVersion: state(world).policy.version
   }),
+  // 更新分支（ADMIN-US-256）：受测成员自己那条已推送、没有变更请求的分支，以此刻的主干头为新起点、版本链为空
+  'update-branch › succeed': world => ({
+    type: 'succeed',
+    id: fresh('successor'),
+    taskId: 'actor-update',
+    expectedHead: state(world).tasks['actor-update'].head,
+    base: state(world).head,
+    commits: []
+  }),
   // 退出工作台（ADMIN-US-272）：受测成员退出，管理员仍是六项俱全的有效成员（不变式满足）；退出之后受测成员不再是成员，所以排在最后
   'leave-workbench › leave': () => ({ type: 'leave' })
 };
@@ -449,6 +460,24 @@ describe('功能权限表与引擎授权逐项一致（ADMIN-US-242 AC#7）', ()
       });
     expect(failures).toEqual([]);
   });
+
+  it('「更新分支」一行（ADMIN-US-256，C08：需要 edit 且是分支所有者）：32 种权限组合里接替登记判为可用当且仅当服务端放行；没有编辑权的以 forbidden 拒绝', async () => {
+    // 这一行随客户端的入口（`branch-update`）与绕过界面的负例一起并入功能权限表（表里每一行都要求两者已在），此前按同一张表的写法单独比对
+    const updateBranch = {
+      key: 'update-branch',
+      requires: [['read', 'edit']],
+      objects: ['branch-owner'],
+      denied: { kind: 'hidden' },
+      commands: ['succeed'],
+      reads: [],
+      layers: ['header'],
+      entries: ['branch-update']
+    } as unknown as SpaceFeature;
+    expect(unprobed([updateBranch])).toEqual([]);
+    expect(
+      await matrix([updateBranch], combinations, (feature, held) => satisfiesSpaceRequirement(feature.requires, held))
+    ).toEqual([]);
+  }, 120_000);
 
   it('负例：入口比命令宽（把合并到主干放宽成只要评论权）时矩阵指出那一项与权限组合', async () => {
     const widened = spaceFeatures.map(feature =>

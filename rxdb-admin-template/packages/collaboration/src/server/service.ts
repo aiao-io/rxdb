@@ -25,7 +25,8 @@ export async function runCommand(
   demand(state, 'forbidden', '当前用户没有操作权限');
   const before = structuredClone(state);
   const planned = plan(state, user, command);
-  if (command.type === 'upload' || command.type === 'fork') verifyFingerprints(command.commits);
+  if (command.type === 'upload' || command.type === 'fork' || command.type === 'succeed')
+    verifyFingerprints(command.commits);
   const { result, effects } = execute(state, user, command, env, await preload(store.commits, planned), options);
   if (effects.commits.length) await store.commits.append(effects.commits);
   if (effects.shared) await store.commits.apply(effects.shared);

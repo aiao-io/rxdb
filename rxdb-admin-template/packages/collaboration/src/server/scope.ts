@@ -72,6 +72,21 @@ async function upload(loader: WorkspaceLoader, command: Extract<Command, { type:
   await loader.prReviews(reviewing.id);
 }
 /**
+ * 接替登记（ADMIN-US-256）：照上传的写法，锁定被接替分支名下的全部 PR → 共享引用加共享锁（核对新起点与推导父内容期间主干不能推进）→ 锁定
+ * 被接替分支的引用（与同一分支上的推送、送审、再次接替串行；加载器在取锁之后另发一条查询读「被谁接替」，等在这把锁上的命令看得到锁释放前
+ * 刚提交的接替）→ 读新分支标识（判重）→ 确认这期间没有新建 PR（「接替时没有进行中的变更请求」不会被并发的送审打破，后到的重来一次）。
+ * 被接替分支的来源链在取任何行锁之前一次读完（`taskLineage()`，同一键合并，最多读到深度上限；来源关系写定之后不变）：接替分支的来源链比它
+ * 多一层，到上限时以 `limit` 拒绝，不登记一条永远无法合并的分支。分支不存在时不取锁，引擎以 not_found 拒绝。
+ */
+async function succeed(loader: WorkspaceLoader, command: Extract<Command, { type: 'succeed' }>) {
+  if (!(await loader.taskLineage(command.taskId)).length) return;
+  const locked = await loader.lockTaskPrs(command.taskId);
+  await loader.sharedRef('share');
+  await loader.task(command.taskId, 'update');
+  await loader.task(command.id, 'none');
+  if (!sameIds(locked, await loader.taskPrIds(command.taskId))) throw new RetryCommand('PRs of the task changed');
+}
+/**
  * 送审（ADMIN-US-262）：照上传的写法，锁定任务名下的全部 PR → 共享引用加共享锁（读主干内容期间不许合并推进）→ 锁定任务引用 →
  * 确认这期间没有新建 PR（两个标签页同时送审因此只成一条，后到的重来一次，看到已有的那条）→ 读请求里的标识（判重）；
  * 送审升级前的草稿时另读它的讨论、历史预览与审核记录（「被请求审核」的收件人按审批阶段的进度算）。
@@ -228,6 +243,7 @@ const gatherers: Gatherers = {
   schema: nothing,
   task: (loader, command) => loader.task(command.id, 'none'),
   upload,
+  succeed,
   fork: async (loader, command) => {
     // 推导父内容要读共享记录并沿共享分支回退，共享引用加共享锁，期间合并不能推进
     await loader.sharedRef('share');
@@ -269,7 +285,8 @@ export async function gather(
 ): Promise<Workspace | undefined> {
   if (!(await loader.governance(governanceLock(command)))) return undefined;
   if (await loader.receipt(command.operationId, now)) {
-    if (command.type === 'upload' || command.type === 'fork') await loader.task(command.taskId, 'none');
+    if (command.type === 'upload' || command.type === 'fork' || command.type === 'succeed')
+      await loader.task(command.taskId, 'none');
     return loader.state;
   }
   if (command.type === 'read_notice') await loader.notification(command.id, user.id);

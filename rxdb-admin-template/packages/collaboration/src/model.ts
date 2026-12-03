@@ -131,6 +131,8 @@ export interface CommitPage {
 /**
  * 任务：成员私有的工作分支。`base` 是创建时的共享版本（共享分支上的提交，最早是共享分支根），`head` 是已同步到服务端的最新提交
  * （还没有提交时等于 `base`），`originTaskId` 指向另存前的原任务。
+ * 接替（ADMIN-US-256，契约 C09）：更新分支以最新主干为起点登记一条新分支，`succeededFrom` 指向被它接替的分支，`originBase` 是第一次更新
+ * 之前的起点；两项都在登记时写定、此后不变。`succeededBy` 是被谁接替，只读派生：读取投影与命令加载分支时带出，引擎从不写它。
  */
 export interface Task {
   id: string;
@@ -139,6 +141,15 @@ export interface Task {
   base: string;
   head: string;
   originTaskId: string | null;
+  /** 接替自：被这条分支接替的分支；不是接替出来的为 null */
+  succeededFrom: string | null;
+  /**
+   * 原起点：第一次更新之前的起点（ADMIN-US-256）。接替时由服务端从被接替的分支带过去（它没有时取它的起点），仅在此设备时更新过的分支
+   * 在首次推送时声明；从未更新过为 null。供 ADMIN-US-257 计算「覆盖了主干的更新」，本身只存不算
+   */
+  originBase: string | null;
+  /** 被谁接替（只读派生，见上）：没有被接替为 null；没有随分支一起读出时不出现 */
+  succeededBy?: string | null;
 }
 /** 审批阶段：所需批准人数、限定审核人（空表示所有审核者）与前置阶段（`after`，空表示可与其他阶段并行）。 */
 export interface Stage {
@@ -675,10 +686,32 @@ export type Command = Operation &
         taskId: string;
         expectedHead: string;
         commits: Commit[];
-        /** 首次推送时登记分支：名称与起点版本；分支已在云端登记时为 null（ADMIN-US-229） */
-        register: { name: string; base: string } | null;
+        /**
+         * 首次推送时登记分支：名称与起点版本；分支已在云端登记时为 null（ADMIN-US-229）。`originBase` 是仅在此设备时更新过的分支声明的
+         * 原起点（ADMIN-US-256），必须在主干第一父链上且不晚于起点；不声明时为 null。还没声明它的客户端（含升级前写下、尚未确认的上传）
+         * 不带这一项：命令解析时补成 null，请求指纹里 null 与不带相同
+         */
+        register: { name: string; base: string; originBase?: string | null } | null;
       }
     | { type: 'fork'; id: string; name: string; taskId: string; expectedHead: string; commits: Commit[] }
+    | {
+        /**
+         * 接替登记（ADMIN-US-256，契约 C09）：更新已推送、没有进行中变更请求的分支——以主干第一父链上的新起点登记一条新分支，继承被接替
+         * 分支的名称与所有者，同一事务里接受重放出的版本链。版本链可以为空（重放结果与新起点相同），接替分支的头就是新起点。
+         * 原起点由服务端从被接替的分支带过去，请求里不接受
+         */
+        type: 'succeed';
+        /** 新分支（接替分支）的标识，由本机生成；重试必须沿用它与幂等键 */
+        id: string;
+        /** 被接替的分支 */
+        taskId: string;
+        /** 被接替分支的预期头：另一台设备此间推送过时以 `diverged` 拒绝 */
+        expectedHead: string;
+        /** 新起点：主干第一父链上、不早于被接替分支起点的版本 */
+        base: string;
+        /** 重放出的版本链（0～100 个，第一个接在新起点上） */
+        commits: Commit[];
+      }
     | { type: 'pr'; id: string; taskId: string; title: string; description: string; target: 'shared' }
     | {
         /**

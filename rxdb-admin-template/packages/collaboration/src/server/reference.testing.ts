@@ -68,7 +68,11 @@ export function referenceSummary(state: Workspace, user: Identity): ReferenceSum
     root: state.root,
     policy: state.policy,
     members: Object.values(state.members).filter(m => m.active),
-    tasks: Object.values(state.tasks),
+    // 同只读投影 admin_tasks（ADMIN-US-256）：被谁接替由接替自指向它的那一行现算
+    tasks: Object.values(state.tasks).map(task => ({
+      ...task,
+      succeededBy: Object.values(state.tasks).find(other => other.succeededFrom === task.id)?.id ?? null
+    })),
     prs: Object.values(state.prs),
     candidates,
     reviews: state.reviews,

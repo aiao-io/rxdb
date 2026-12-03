@@ -886,6 +886,24 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       expect(before, index).toContainEqual(expect.objectContaining({ kind: 'index', name: index }));
     for (const table of privateTables)
       expect(before, table).toContainEqual({ kind: 'rls', name: `admin_private.${table}`, detail: 'true' });
+    // 接替关系（ADMIN-US-256，202612040256）：两列、两个外键、另存与接替只占其一的检查、每条分支只被接替一次的唯一部分索引，
+    // 投影末尾的三列——倒序重跑时 202611170004 不再按最初的样子重建投影，这三列留着
+    for (const constraint of ['tasks_succeeded_from_fkey', 'tasks_origin_base_fkey', 'tasks_succession_check'])
+      expect(before, constraint).toContainEqual(
+        expect.objectContaining({ kind: 'constraint', name: `admin_private.tasks.${constraint}` })
+      );
+    expect(before).toContainEqual(
+      expect.objectContaining({
+        kind: 'index',
+        name: 'admin_private.tasks_succeeded_once',
+        detail: expect.stringMatching(
+          /UNIQUE INDEX .*\(team_id, app_id, succeeded_from\) WHERE \(succeeded_from IS NOT NULL\)/
+        )
+      })
+    );
+    expect(columns('public.admin_tasks')).toEqual(
+      expect.arrayContaining(['succeeded_from', 'origin_base', 'succeeded_by'])
+    );
     expect(await applyMigrations(pool)).toEqual(migrations.map(migration => migration.name));
     expect(await schemaSignature()).toEqual(before);
     for (const migration of [...migrations].reverse()) await pool.query(migration.sql);
@@ -1532,6 +1550,213 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await removeWorkspace(seed);
     }
   });
+
+  /** 接替登记（ADMIN-US-256）：把 `taskId` 接替为 `id`，新起点取当前主干头，版本链为空。 */
+  const succession = async (
+    seed: { teamId: string; appId: string },
+    id: string,
+    taskId: string,
+    expectedHead: string
+  ) => ({
+    type: 'succeed',
+    id,
+    taskId,
+    expectedHead,
+    base: await rootOf(seed),
+    commits: []
+  });
+  /** 分支引用的头与登记表里接替自它的分支（命令路径与只读投影之外，直接读私有表）。 */
+  async function branchOf(seed: { teamId: string; appId: string }, taskId: string) {
+    const head = await pool.query<{ head: string }>(
+      'SELECT head FROM admin_private.refs WHERE team_id = $1 AND app_id = $2 AND ref = $3',
+      [seed.teamId, seed.appId, `tasks/${taskId}`]
+    );
+    const successors = await pool.query<{ id: string }>(
+      'SELECT id FROM admin_private.tasks WHERE team_id = $1 AND app_id = $2 AND succeeded_from = $3 ORDER BY id',
+      [seed.teamId, seed.appId, taskId]
+    );
+    return { head: head.rows[0]?.head, successors: successors.rows.map(row => row.id) };
+  }
+
+  it('接替登记与推送同时到达：先提交的一方生效，后到的推送以 state 或接替以 diverged 被拒，原分支在接替之后不会多出版本', async () => {
+    const { seed, op } = await freshWorkspace('succeed-upload');
+    try {
+      const head = await seededTask(seed, op, 'task');
+      const renamed = (id: string, parent: string) =>
+        signed(
+          id,
+          parent,
+          { task: { entity: 'AssetCategory', fields: { name: 'task' } } },
+          { task: { entity: 'AssetCategory', fields: { name: id } } }
+        );
+      // 1. 接替停在事务中途（持有原分支引用的排他锁，接替分支的行已写、未提交）：推送等在锁上；接替提交之后推送在取锁后另读「被谁接替」，
+      //    看得到刚提交的接替，以 state 拒绝并带接替分支，原分支的头不动
+      const successions = await suspend('pause_succeed', `NEW.action = 'succeed'`);
+      try {
+        const succeeding = op(await succession(seed, 'next', 'task', head));
+        await expect(outcomeWithin(succeeding, 300)).resolves.toBe('pending');
+        const upload = op({
+          type: 'upload',
+          register: null,
+          taskId: 'task',
+          expectedHead: head,
+          commits: [renamed('task-2', head)]
+        });
+        await expect(outcomeWithin(upload, 500)).resolves.toBe('pending');
+        await successions.release();
+        await expect(succeeding).resolves.toMatchObject({ taskId: 'next', succeededFrom: 'task' });
+        await expect(upload).rejects.toMatchObject({ code: 'state', details: { successorId: 'next' } });
+      } finally {
+        await successions.drop();
+      }
+      expect(await branchOf(seed, 'task')).toEqual({ head, successors: ['next'] });
+      const stored = await pool.query('SELECT 1 FROM admin_private.commits WHERE team_id = $1 AND id = $2', [
+        seed.teamId,
+        'task-2'
+      ]);
+      expect(stored.rows).toEqual([]);
+
+      // 2. 推送停在事务中途：接替等在锁上；推送提交之后接替读到前进了的头，以 diverged 拒绝并带回云端头，没有接替分支
+      const other = await seededTask(seed, op, 'other');
+      const uploads = await suspend(
+        'pause_upload_other',
+        `NEW.action = 'upload' AND NEW.details->'details'->>'taskId' = 'other'`
+      );
+      try {
+        const upload = op({
+          type: 'upload',
+          register: null,
+          taskId: 'other',
+          expectedHead: other,
+          commits: [
+            signed(
+              'other-2',
+              other,
+              { other: { entity: 'AssetCategory', fields: { name: 'other' } } },
+              { other: { entity: 'AssetCategory', fields: { name: 'other-2' } } }
+            )
+          ]
+        });
+        await expect(outcomeWithin(upload, 300)).resolves.toBe('pending');
+        const succeeding = op(await succession(seed, 'other-next', 'other', other));
+        await expect(outcomeWithin(succeeding, 500)).resolves.toBe('pending');
+        await uploads.release();
+        await expect(upload).resolves.toMatchObject({ taskId: 'other', head: 'other-2' });
+        await expect(succeeding).rejects.toMatchObject({ code: 'diverged', details: { remoteHead: 'other-2' } });
+      } finally {
+        await uploads.drop();
+      }
+      expect(await branchOf(seed, 'other')).toEqual({ head: 'other-2', successors: [] });
+    } finally {
+      await removeWorkspace(seed);
+    }
+  }, 60000);
+
+  it('接替登记与送审同时到达：只成一方，送审成功时接替以 state 被拒，变更请求仍指向原分支', async () => {
+    const { seed, op } = await freshWorkspace('succeed-submit');
+    try {
+      const submit = (id: string, taskId: string, expectedSource: string) =>
+        op({ type: 'submit', id, taskId, title: taskId, description: '', expectedSource });
+      // 1. 送审停在事务中途（新的变更请求已写、未提交，接替在锁定变更请求时看不到它）：接替等在原分支引用上；送审提交之后接替发现
+      //    名下的变更请求变了，整体重来，看到审核中的变更请求，以 state 拒绝
+      const first = await seededTask(seed, op, 'first');
+      const submits = await suspend('pause_submit', `NEW.action = 'submit'`);
+      try {
+        const submitting = submit('pr-first', 'first', first);
+        await expect(outcomeWithin(submitting, 300)).resolves.toBe('pending');
+        const succeeding = op(await succession(seed, 'first-next', 'first', first));
+        await expect(outcomeWithin(succeeding, 500)).resolves.toBe('pending');
+        await submits.release();
+        await expect(submitting).resolves.toMatchObject({ prId: 'pr-first' });
+        await expect(succeeding).rejects.toMatchObject({
+          code: 'state',
+          message: '分支有进行中的变更请求：在变更请求里处理冲突，或先撤回'
+        });
+      } finally {
+        await submits.drop();
+      }
+      expect(await branchOf(seed, 'first')).toEqual({ head: first, successors: [] });
+      const prs = await pool.query<{ id: string; task_id: string; status: string }>(
+        'SELECT id, task_id, status FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 ORDER BY id',
+        [seed.teamId, seed.appId]
+      );
+      expect(prs.rows).toEqual([{ id: 'pr-first', task_id: 'first', status: 'review' }]);
+
+      // 2. 接替停在事务中途：送审等在原分支引用上；接替提交之后送审读到「已被接替」，以 state 拒绝并带接替分支，没有新的变更请求
+      const second = await seededTask(seed, op, 'second');
+      const successions = await suspend('pause_succeed_second', `NEW.action = 'succeed'`);
+      try {
+        const succeeding = op(await succession(seed, 'second-next', 'second', second));
+        await expect(outcomeWithin(succeeding, 300)).resolves.toBe('pending');
+        const submitting = submit('pr-second', 'second', second);
+        await expect(outcomeWithin(submitting, 500)).resolves.toBe('pending');
+        await successions.release();
+        await expect(succeeding).resolves.toMatchObject({ taskId: 'second-next' });
+        await expect(submitting).rejects.toMatchObject({ code: 'state', details: { successorId: 'second-next' } });
+      } finally {
+        await successions.drop();
+      }
+      const after = await pool.query<{ id: string }>(
+        'SELECT id FROM admin_private.prs WHERE team_id = $1 AND app_id = $2 ORDER BY id',
+        [seed.teamId, seed.appId]
+      );
+      expect(after.rows).toEqual([{ id: 'pr-first' }]);
+    } finally {
+      await removeWorkspace(seed);
+    }
+  }, 60000);
+
+  it('两次接替同一分支：只放行一次，后到的一次以 state 被拒；锁外写进的接替撞上唯一部分索引，命令重试后同样以 state 被拒', async () => {
+    const { seed, op } = await freshWorkspace('succeed-twice');
+    const holder = await pool.connect();
+    try {
+      // 1. 两条接替经命令路径同时到达：后到的一条等在原分支引用上，先到的提交之后读到「已被接替」
+      const head = await seededTask(seed, op, 'task');
+      const successions = await suspend(
+        'pause_succeed_first',
+        `NEW.action = 'succeed' AND NEW.details->'details'->>'id' = 'first'`
+      );
+      try {
+        const first = op(await succession(seed, 'first', 'task', head));
+        await expect(outcomeWithin(first, 300)).resolves.toBe('pending');
+        const second = op(await succession(seed, 'second', 'task', head));
+        await expect(outcomeWithin(second, 500)).resolves.toBe('pending');
+        await successions.release();
+        await expect(first).resolves.toMatchObject({ taskId: 'first' });
+        await expect(second).rejects.toMatchObject({ code: 'state', details: { successorId: 'first' } });
+      } finally {
+        await successions.drop();
+      }
+      expect(await branchOf(seed, 'task')).toEqual({ head, successors: ['first'] });
+      const root = await rootOf(seed);
+      const insert = (client: pg.PoolClient | pg.Pool, id: string, from: string, originTaskId: string | null = null) =>
+        client.query(
+          `INSERT INTO admin_private.tasks(team_id, app_id, id, name, owner_id, base, origin_task_id, succeeded_from)
+           VALUES ($1, $2, $3, $3, $4, $5, $6, $7)`,
+          [seed.teamId, seed.appId, id, admin.id, root, originTaskId, from]
+        );
+      // 唯一部分索引：同一分支的第二条接替行写不进去；另存与接替只占其一，也不接替自己
+      await expect(insert(pool, 'again', 'task')).rejects.toMatchObject({ code: '23505' });
+      await expect(insert(pool, 'both', 'first', 'first')).rejects.toMatchObject({ code: '23514' });
+      await expect(insert(pool, 'self', 'self')).rejects.toMatchObject({ code: '23514' });
+
+      // 2. 锁外写进的接替：另一个事务写下接替 other 的行、尚未提交，命令读「被谁接替」时看不到它，写接替分支时等在唯一部分索引上；
+      //    那个事务提交后命令撞上 23505，整体重试，这一次读到已被接替，以 state 拒绝
+      const other = await seededTask(seed, op, 'other');
+      await holder.query('BEGIN');
+      await insert(holder, 'intruder', 'other');
+      const succeeding = op(await succession(seed, 'other-next', 'other', other));
+      await expect(outcomeWithin(succeeding, 500)).resolves.toBe('pending');
+      await holder.query('COMMIT');
+      await expect(succeeding).rejects.toMatchObject({ code: 'state', details: { successorId: 'intruder' } });
+      expect(await branchOf(seed, 'other')).toEqual({ head: other, successors: ['intruder'] });
+    } finally {
+      // 断言失败时那个事务可能还开着：回滚它（没有进行中的事务时只是一条警告），否则清理工作区会等在它的行锁上
+      await holder.query('ROLLBACK');
+      holder.release();
+      await removeWorkspace(seed);
+    }
+  }, 60000);
 
   it('builds a candidate only after an in-flight merge has committed, on the merged head', async () => {
     const { seed, op } = await freshWorkspace('candidate-waits-merge');

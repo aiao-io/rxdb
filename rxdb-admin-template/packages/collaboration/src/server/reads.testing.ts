@@ -2,7 +2,7 @@ import type { Pool } from 'pg';
 import { demand, type AuditQuery, type HistoryQuery, type Identity, type Task } from '../model.js';
 import { readPageSize } from '../read-source.js';
 import { CollaborationReader, type WorkspaceEntry } from '../reader.js';
-import { taskOf, type TaskRow } from '../rows.js';
+import { taskOf, type SucceededTaskRow } from '../rows.js';
 import { pgReadSource } from './pg-read.js';
 import type { ReferenceSummary } from './reference.testing.js';
 
@@ -17,8 +17,18 @@ export function pgReads(pool: Pool) {
   const entry = (teamId: string, appId: string): WorkspaceEntry => ({ teamId, appId, name: teamId });
   /** 工作区的全部任务（团队页只带本人的与 PR 用到的，断言要看全部）。 */
   const allTasks = async (user: Identity, teamId: string, appId: string): Promise<Task[]> => {
-    const rows = await pgReadSource(pool, user.id).rows<TaskRow>('admin_tasks', {
-      columns: ['id', 'name', 'owner_id', 'base', 'origin_task_id', 'head'],
+    const rows = await pgReadSource(pool, user.id).rows<SucceededTaskRow>('admin_tasks', {
+      columns: [
+        'id',
+        'name',
+        'owner_id',
+        'base',
+        'origin_task_id',
+        'head',
+        'succeeded_from',
+        'origin_base',
+        'succeeded_by'
+      ],
       where: { team_id: { eq: teamId }, app_id: { eq: appId } },
       order: [['seq', 'asc']],
       limit: readPageSize

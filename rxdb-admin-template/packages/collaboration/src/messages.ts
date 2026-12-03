@@ -1559,7 +1559,21 @@ export const collaborationEnglish: Record<string, string> = {
     'Pushing updates the change request under review: its merge preview is regenerated and existing approvals must be given again',
   // 来源链的深度上限（RV-01a239c809df74599b501219fa5b274d）：合并与一键合并被拒、变更请求页的合并停用原因
   '来源链过长（超过 100 层），无法合并':
-    'The chain of branches this one was saved from is too long (more than 100 levels), so it cannot be merged'
+    'The chain of branches this one was saved from is too long (more than 100 levels), so it cannot be merged',
+  // 更新分支的接替登记（ADMIN-US-256 步骤一）：分支状态「已被接替」，以及服务端对接替登记、对已被接替分支与首次登记原起点的拒绝
+  已被接替: 'Superseded',
+  // 审计动作「更新分支」（审计页的操作一栏）
+  更新分支: 'Update branch',
+  '此分支已被接替，请在更新后的分支上继续': 'This branch has been superseded. Continue on the updated branch',
+  '分支有进行中的变更请求：在变更请求里处理冲突，或先撤回':
+    'This branch has an open change request. Resolve conflicts in the change request, or withdraw it first',
+  新起点不在主干的历史上: 'The new base is not in the history of main',
+  新起点早于分支原来的起点: 'The new base is earlier than the current base of this branch',
+  分支的原起点不在主干的历史上或晚于起点:
+    'The original base of the branch is not in the history of main, or is later than its base',
+  // 接替分支比被接替分支多一层来源，到来源链深度上限时接替登记被拒（不登记一条永远无法合并的分支）
+  '来源链已达 100 层上限，不能再更新：更新后的分支将无法合并':
+    'The chain of branches this one was updated or saved from has reached the limit of 100 levels, so it cannot be updated again: the updated branch could not be merged'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

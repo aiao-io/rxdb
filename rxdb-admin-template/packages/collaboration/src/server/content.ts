@@ -46,6 +46,13 @@ async function onMain(store: CommitStore, shared: ParentContent['shared'], base:
   if (base === shared.head || base === shared.root) return true;
   return (await store.path(shared.head, base)).reached;
 }
+/**
+ * 沿第一父链从 `later` 走得到 `earlier`（含两者相同）：`later` 在主干第一父链上时，这就是「`earlier` 也在链上、且不晚于 `later`」
+ * （ADMIN-US-256：首次登记声明的原起点不晚于起点、接替登记的新起点不早于被接替分支的起点）。只走两者之间的那一段。
+ */
+async function descends(store: CommitStore, later: string, earlier: string): Promise<boolean> {
+  return later === earlier || (await store.path(later, earlier)).reached;
+}
 /** 按 {@link Plan} 读取命令需要的数据；每种命令只做它声明过的读取。 */
 export async function preload(store: CommitStore, plan: Plan): Promise<Facts> {
   if (plan.type === 'upload') {
@@ -54,6 +61,9 @@ export async function preload(store: CommitStore, plan: Plan): Promise<Facts> {
       ...noFacts,
       existing,
       onMain: plan.register === null ? undefined : await onMain(store, plan.content.shared, plan.register),
+      // 原起点只在首次登记时声明（ADMIN-US-256），起点在主干上由 onMain 核对
+      originOnMain:
+        plan.register === null || plan.origin === null ? undefined : await descends(store, plan.register, plan.origin),
       path: new Set(),
       content: await parentContent(store, plan.content, plan.content.head),
       // 审核中的变更请求随这次上传重新生成预览（ADMIN-US-262）
@@ -67,6 +77,17 @@ export async function preload(store: CommitStore, plan: Plan): Promise<Facts> {
     if (path.reached) ids.push(plan.content.base);
     const set = new Set(ids);
     return { ...noFacts, existing, path: set, content: await forkContent(store, plan, existing, set) };
+  }
+  if (plan.type === 'succeed') {
+    // 接替登记（ADMIN-US-256）：版本链接在新起点上，已存在的版本都不属于新链（同上传）
+    return {
+      ...noFacts,
+      existing: await store.commits(plan.ids),
+      onMain: await onMain(store, plan.content.shared, plan.base),
+      descends: await descends(store, plan.base, plan.since),
+      path: new Set(),
+      content: await parentContent(store, plan.content, plan.content.head)
+    };
   }
   if (plan.type === 'inputs') return { ...noFacts, ...(await mergeFacts(store, plan)) };
   if (plan.type === 'records') return { ...noFacts, records: await store.shared() };

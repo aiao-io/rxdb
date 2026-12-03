@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { taskCommit } from '../commit.testing.js';
 import { CollaborationError } from '../model.js';
+import { diffAssets } from '../schema.testing.js';
 import { parseCommand } from './input.js';
 
 /** 解析并返回错误码；解析通过时返回 `none`。 */
@@ -155,5 +157,69 @@ describe('权限集合按集合处理（ADMIN-US-241）', () => {
     for (const granted of [['read', 'delete'], 'read', null, [['read']]])
       for (const command of [member(granted), invite(granted)])
         expect(codeOf(command), JSON.stringify(granted)).toBe('invalid');
+  });
+});
+
+describe('接替登记与首次登记声明原起点的字段（ADMIN-US-256）', () => {
+  const succeed = {
+    type: 'succeed',
+    operationId: 'op',
+    id: 'next',
+    taskId: 'branch',
+    expectedHead: 'head',
+    base: 'main',
+    commits: []
+  };
+  /** 线上格式的一个版本（日期是字符串，与浏览器经 HTTP 发来的一样）。 */
+  const wire = JSON.parse(
+    JSON.stringify(
+      taskCommit({
+        id: 'local-1',
+        parent: 'main',
+        authorId: 'owner',
+        message: 'local-1',
+        changes: diffAssets({}, { category: { entity: 'AssetCategory', fields: { name: '调价' } } })
+      })
+    )
+  ) as unknown;
+  const upload = (register: unknown) => ({
+    type: 'upload',
+    operationId: 'op',
+    taskId: 'branch',
+    expectedHead: 'main',
+    commits: [wire],
+    register
+  });
+
+  it('接替登记只收新分支、被接替分支、预期头、新起点与版本链；版本链可以为空（重放结果与最新主干相同）', () => {
+    expect(codeOf(succeed)).toBe('none');
+    expect(parseCommand(succeed)).toEqual(succeed);
+    for (const key of ['id', 'taskId', 'expectedHead', 'base', 'commits'] as const) {
+      const missing = Object.fromEntries(Object.entries(succeed).filter(([name]) => name !== key));
+      expect(codeOf(missing), key).toBe('invalid');
+    }
+    for (const bad of [null, '', 'a/b', '__proto__'])
+      expect(codeOf({ ...succeed, base: bad }), JSON.stringify(bad)).toBe('invalid');
+    expect(codeOf({ ...succeed, commits: null })).toBe('invalid');
+    expect(codeOf({ ...succeed, commits: [wire] })).toBe('none');
+    expect(codeOf({ ...succeed, commits: [{ ...(wire as object), extra: 1 }] })).toBe('invalid');
+  });
+
+  it('接替登记带原起点声明即被拒：已登记分支的原起点由服务端从被接替的分支带过去（契约 C09）', () => {
+    expect(codeOf({ ...succeed, originBase: 'main' })).toBe('invalid');
+    expect(codeOf({ ...succeed, name: '改名' })).toBe('invalid');
+  });
+
+  it('首次登记可声明原起点：标识或 null；不声明时补成 null，两种写法解析结果相同；其余多出的字段照旧拒绝', () => {
+    const declared = parseCommand(upload({ name: '调价', base: 'main', originBase: 'older' }));
+    expect(declared).toMatchObject({ register: { name: '调价', base: 'main', originBase: 'older' } });
+    const absent = parseCommand(upload({ name: '调价', base: 'main' }));
+    const explicit = parseCommand(upload({ name: '调价', base: 'main', originBase: null }));
+    expect(absent).toEqual(explicit);
+    expect(absent).toMatchObject({ register: { name: '调价', base: 'main', originBase: null } });
+    expect(parseCommand(upload(null))).toMatchObject({ register: null });
+    for (const bad of ['', 'a/b', 1, {}])
+      expect(codeOf(upload({ name: '调价', base: 'main', originBase: bad })), JSON.stringify(bad)).toBe('invalid');
+    expect(codeOf(upload({ name: '调价', base: 'main', originBase: null, extra: 1 }))).toBe('invalid');
   });
 });

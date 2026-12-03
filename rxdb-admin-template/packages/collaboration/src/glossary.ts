@@ -61,8 +61,11 @@ export const protectionLevelWords: Readonly<Record<'none' | 'review' | 'stages',
     stages: { zh: '多级审批', en: 'Multi-stage approval' }
   });
 
-/** 分支状态的六个固定词（C09）：「仅在此设备」只作分支状态，不修饰修改。 */
-export const branchStateWords: readonly string[] = ['仅在此设备', '已推送', '审核中', '已合并', '已接替', '已归档'];
+/**
+ * 分支状态的六个固定词（C09）：「仅在此设备」只作分支状态，不修饰修改。被接替的分支叫「已被接替」（ADMIN-US-228 AC#2，英文 Superseded，
+ * ADMIN-US-256）。
+ */
+export const branchStateWords: readonly string[] = ['仅在此设备', '已推送', '审核中', '已合并', '已被接替', '已归档'];
 
 /** 变更请求状态的四个固定词（C07）。 */
 export const changeRequestStateWords: readonly string[] = ['未送审', '审核中', '已关闭', '已合并'];

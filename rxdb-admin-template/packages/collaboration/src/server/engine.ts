@@ -208,19 +208,26 @@ function receipt(state: Workspace, user: Identity, command: Command, previous: W
     'idempotency',
     '幂等键已绑定其他请求或参数'
   );
-  if (command.type === 'upload' || command.type === 'fork') editTask(state, user, taskFor(state, command.taskId));
+  if (command.type === 'upload' || command.type === 'fork' || command.type === 'succeed')
+    editTask(state, user, taskFor(state, command.taskId));
   return structuredClone(previous.value);
 }
 /**
- * 请求指纹：回执用它拒绝「换参数复用同一幂等键」。上传与分叉的提交内容可能很大，且每个提交已带核验过的内容指纹，
- * 所以只取提交 ID 与内容指纹，回执体积不随提交内容增长；其余命令用规范化后的整个命令。
+ * 请求指纹：回执用它拒绝「换参数复用同一幂等键」。上传、分叉与接替登记的提交内容可能很大，且每个提交已带核验过的内容指纹，
+ * 所以只取提交 ID 与内容指纹，回执体积不随提交内容增长；其余命令用规范化后的整个命令。上传的登记信息没有声明原起点时
+ * （null 或不带，ADMIN-US-256）指纹里不含这一项：两种写法是同一个请求，与声明原起点之前写下的回执也相同。
  */
 function requestFingerprint(command: Command): string {
-  if (command.type !== 'upload' && command.type !== 'fork') return canonical(command);
-  return canonical({
-    ...command,
-    commits: command.commits.map(({ commitId, contentFingerprint }) => ({ commitId, contentFingerprint }))
-  });
+  if (command.type !== 'upload' && command.type !== 'fork' && command.type !== 'succeed') return canonical(command);
+  const commits = command.commits.map(({ commitId, contentFingerprint }) => ({ commitId, contentFingerprint }));
+  if (command.type !== 'upload') return canonical({ ...command, commits });
+  return canonical({ ...command, commits, register: registrationPrint(command.register) });
+}
+/** 登记信息的指纹形态：没有声明原起点（null 或不带）时去掉这一项。 */
+function registrationPrint(register: Extract<Command, { type: 'upload' }>['register']) {
+  if (register === null) return null;
+  const { originBase, ...rest } = register;
+  return originBase === null || originBase === undefined ? rest : register;
 }
 /**
  * 审计详情会随摘要与审计分页发给所有可读成员，并写入成员可读的 admin_audit，因此不收录：

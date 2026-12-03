@@ -24,8 +24,8 @@ import { transactionLimits } from './repository.js';
  * PgBouncer 连同一个干净的库（拓扑见 `contract-stack.testing.ts`）。每个用例先断言本入口的行为，再把与入口无关的规范化结果
  * （状态码、错误码、行数、等待是否发生）记下来；最后一个用例要求两个入口逐项相同。
  * 覆盖：幂等重放、同任务并发上传一胜一负、撤权与批准交错、权限拒绝、事务失败回滚、等锁超时与连接池耗尽（可重试的 503，
- * 重试只执行一次）、浏览器端客户端按 Retry-After 自动重发（AC#5），以及 23 种命令（拒绝邀请之外的全部）都能由专用角色执行（AC#4，
- * ADMIN-US-262 加上送审与一键合并到主干）；
+ * 重试只执行一次）、浏览器端客户端按 Retry-After 自动重发（AC#5），以及 24 种命令（拒绝邀请之外的全部）都能由专用角色执行（AC#4，
+ * ADMIN-US-262 加上送审与一键合并到主干，ADMIN-US-256 加上接替登记）；
  * 另有 Edge Function 冷启动失败（平台 503 BOOT_ERROR）与 transaction 模式约束的用例。
  */
 const entries = ['node', 'edge'] as const;
@@ -607,7 +607,7 @@ describe.each(entries)('命令契约：%s 入口', entry => {
     outcomes[entry]['clientRetry'] = { waits, result: Object.keys(result).sort(), facts: counted };
   }, 60_000);
 
-  it('专用角色能执行全部 23 种命令，每条改变状态的命令都经私有频道广播', async () => {
+  it('专用角色能执行全部 24 种命令，每条改变状态的命令都经私有频道广播', async () => {
     const space = await workspace();
     const reviewer = person('contract-all-reviewer');
     const pending = person('contract-all-pending');
@@ -742,6 +742,8 @@ describe.each(entries)('命令契约：%s 入口', entry => {
         'head'
       ]
     );
+    // 接替登记（ADMIN-US-256）：另存出来的分支更新到合并之后的主干，版本链为空，接替分支的头就是新起点
+    await step({ type: 'succeed', id: 'successor', taskId: 'fork', expectedHead: 'f1', base: trunk, commits: [] });
     await step({ type: 'task', id: 'reviewed', name: '送审', expectedHead: trunk });
     const reviewed = commit('c2', trunk, {}, records('三'));
     await step({ type: 'upload', register: null, taskId: 'reviewed', expectedHead: trunk, commits: [reviewed] });
@@ -765,11 +767,11 @@ describe.each(entries)('命令契约：%s 入口', entry => {
       expectedSource: direct.commitId
     });
     const types = [...new Set(steps.map(([type]) => type))].sort();
-    expect(types).toHaveLength(23);
+    expect(types).toHaveLength(24);
     const counted = await facts(space);
     // read_notice 与 subscribe 只改本人的通知与订阅，其余每条命令都推进修订号并广播一次
     expect(counted['broadcasts']).toBe(counted['revision']);
-    expect(counted).toMatchObject({ shared: 2, tasks: 4 });
+    expect(counted).toMatchObject({ shared: 2, tasks: 5 });
     outcomes[entry]['everyCommand'] = { types, statuses: steps.map(([, status]) => status), facts: counted };
   }, 60_000);
 });

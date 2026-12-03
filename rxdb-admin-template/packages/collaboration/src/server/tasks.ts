@@ -1,3 +1,4 @@
+import { lineageLimit, lineageOf, lineageTooLong } from '../approval.js';
 import { applyVerified } from '../changes.js';
 import { commitBatchLimit } from '../commit.js';
 import {
@@ -22,16 +23,30 @@ type Submit = Extract<Command, { type: 'submit' }>;
 type MergeBranch = Extract<Command, { type: 'merge_branch' }>;
 type PrState = Extract<Command, { type: 'pr_state' }>;
 type Upload = Extract<Command, { type: 'upload' }>;
+type Succeed = Extract<Command, { type: 'succeed' }>;
 
 /** 分支是否已合并，见 `access.ts` 的 {@link branchMerged}。 */
 const merged = (state: Workspace, task: Task) => branchMerged(state, task.id);
 /** 分支上进行中的变更请求（未送审的草稿或审核中），C09：一条分支至多一条。 */
 const ongoing = (pr: PullRequest) => pr.status === 'draft' || pr.status === 'review';
+/**
+ * 已被接替的分支是终态（ADMIN-US-256，契约 C09）：不能再推送、送审、一键合并、更新，也不能在它上面新建或重开变更请求，以 state 拒绝，
+ * 详情带接替分支的标识（客户端据此指向更新后的分支）。另存为新分支（`fork`）不受影响。分支要经加载器的 `task()` 读出（带「被谁接替」）。
+ */
+function assertNotSucceeded(task: Task): void {
+  demand(!task.succeededBy, 'state', '此分支已被接替，请在更新后的分支上继续', { successorId: task.succeededBy });
+}
+/** 版本链里的版本标识与改动到的记录（排好序）：上传、另存分叉与接替登记都只按这些记录推导父内容。 */
+function chainScope(commits: readonly Commit[]) {
+  const ids = commits.map(commit => commit.commitId);
+  const touched = [...new Set(commits.flatMap(commit => commit.units.map(unit => unit.entityId)))].sort();
+  return { ids, touched };
+}
 
 /**
- * 上传、另存分叉、送审与重新打开需要预加载的数据：上传与分叉要命令里已存在的提交、新提交改动到的记录在起点时的内容（只按这些记录推导），
- * 分叉另需原任务头到共同起点的路径；上传到有审核中变更请求的分支，以及送审与改为待审核，另要生成合并预览的三方输入
- * （ADMIN-US-262）。其余任务命令不需要。
+ * 上传、另存分叉、接替登记、送审与重新打开需要预加载的数据：上传与分叉要命令里已存在的提交、新提交改动到的记录在起点时的内容（只按这些记录
+ * 推导），分叉另需原任务头到共同起点的路径；接替登记的起点是新起点，另要核对它在主干上、不早于被接替分支的起点（ADMIN-US-256）；上传到有
+ * 审核中变更请求的分支，以及送审与改为待审核，另要生成合并预览的三方输入（ADMIN-US-262）。其余任务命令不需要。
  */
 export function taskPlan(state: Workspace, user: Identity, command: Command): Plan | undefined {
   if (command.type === 'submit') {
@@ -47,26 +62,32 @@ export function taskPlan(state: Workspace, user: Identity, command: Command): Pl
     const { pr, task } = prStateGuards(state, user, command);
     return { type: 'inputs', ...previewInputs(state, task, pr, []) };
   }
+  if (command.type === 'succeed') {
+    const original = succeedGuards(state, user, command);
+    const { ids, touched } = chainScope(command.commits);
+    const content = { shared: { head: state.head, root: state.root }, base: command.base, head: command.base, touched };
+    return { type: 'succeed', ids, content, base: command.base, since: original.base };
+  }
   if (command.type !== 'upload' && command.type !== 'fork') return undefined;
   const task = command.type === 'upload' ? registeredTask(state, user, command) : taskFor(state, command.taskId);
   if (task) editTask(state, user, task);
-  const ids = command.commits.map(commit => commit.commitId);
-  const touched = [...new Set(command.commits.flatMap(commit => commit.units.map(unit => unit.entityId)))];
+  const { ids, touched } = chainScope(command.commits);
   const shared = { head: state.head, root: state.root };
   if (command.type === 'upload') {
     // 首次推送：分支还没在云端登记，起点就是声明的起点（父内容与分支头都从它算）
     const base = task?.base ?? command.register!.base;
     const head = task?.head ?? command.register!.base;
-    const content = { shared, base, head, touched: touched.sort() };
+    const content = { shared, base, head, touched };
     return {
       type: 'upload',
       ids,
       content,
       register: task ? null : base,
+      origin: task ? null : declaredOrigin(command),
       inputs: uploadInputs(state, user, command, task)
     };
   }
-  const content = { shared, base: task!.base, head: task!.head, touched: touched.sort() };
+  const content = { shared, base: task!.base, head: task!.head, touched };
   const chain = command.commits.map(commit => ({ id: commit.commitId, parent: commit.parentIds[0] ?? null }));
   return { type: 'fork', ids, chain, content };
 }
@@ -127,16 +148,20 @@ export function taskCommand(
       ownerId: user.id,
       base: state.head,
       head: state.head,
-      originTaskId: null
+      originTaskId: null,
+      succeededFrom: null,
+      originBase: null
     };
     return { taskId: command.id, head: state.head };
   }
   if (command.type === 'upload') return upload(state, user, command, env, run);
   if (command.type === 'fork') return fork(state, user, command, run);
+  if (command.type === 'succeed') return succeed(state, user, command, run);
   if (command.type === 'pr') {
     demand(command.target === 'shared', 'invalid', '变更请求的目标必须是主干');
     const task = taskFor(state, command.taskId);
     editTask(state, user, task);
+    assertNotSucceeded(task);
     // 合并之后来源分支是终态（C09、C12）：不能再在它上面建变更请求，与推送同一句
     demand(!merged(state, task), 'state', '此分支已合并，请新建分支');
     demand(task.head !== task.base, 'empty', '先推送分支的修改再创建变更请求');
@@ -169,13 +194,15 @@ export function taskCommand(
  * 送审的校验（ADMIN-US-262，契约 C04 修订第 ① 项、C09）：调用者是分支所有者且有 edit（forbidden）；分支头就是对话框里写明的
  * `expectedSource`（stale，对话框重读后再确认，审核的因此就是用户看到的那个版本）；其余按界面同一张判定表（`submission.ts`）：
  * 分支没有已合并的变更请求（state）；没有待审核的变更请求（exists）；分支有已推送的版本（empty）；有升级前的草稿时请求的标识就是它，
- * 没有草稿时标识没被占用（exists）。归档、删除与接替的状态由 ADMIN-US-253、ADMIN-US-256 引入，交付时作为判定表的终态同样以 state 拒绝。
+ * 没有草稿时标识没被占用（exists）。已被接替的分支以 state 拒绝（ADMIN-US-256）；归档、删除的状态由 ADMIN-US-253 引入，交付时作为判定表的
+ * 终态同样以 state 拒绝。
  *
  * @returns 分支，以及要原地送审的草稿（没有时为 undefined）
  */
 function submitGuards(state: Workspace, user: Identity, command: Submit) {
   const task = taskFor(state, command.taskId);
   editTask(state, user, task);
+  assertNotSucceeded(task);
   expected(task.head, command.expectedSource);
   // 与「我的修改」页、分支菜单同一张判定表（`submission.ts`）：所有者与编辑权上面已核对，未推送条数只有本机知道，按 0 算；
   // 合并权不计：有合并权的成员同样可以送审或请求合并（例如变更请求页上升级前未送审的那一条），一键合并走 `merge_branch`
@@ -228,6 +255,7 @@ function mergeBranchGuards(state: Workspace, user: Identity, command: MergeBranc
     'forbidden',
     '没有合并权，不能直接合并到主干：请求合并，由有合并权的成员合并'
   );
+  assertNotSucceeded(task);
   demand(protectionOf(state.policy.stages) === 'none', 'state', '主干保护需要审核，请先送审');
   expected(task.head, command.expectedSource);
   const decision = mainActionOf({
@@ -284,7 +312,7 @@ function opened(state: Workspace, user: Identity, command: Submit, task: Task): 
   return pr;
 }
 /**
- * 改状态的校验：可管理、修订号一致、不是已合并的变更请求；改为待审核或草稿（重开）时分支不能已合并（C09：合并后来源分支是终态），
+ * 改状态的校验：可管理、修订号一致、不是已合并的变更请求；改为待审核或草稿（重开）时分支不能已合并、不能已被接替（C09：两者都是终态），
  * 分支上也不能已有别的进行中的变更请求。改为待审核只接受已关闭与草稿：已是待审核的再改一次不改状态，却会重算预览、作废批准并再次
  * 给全体审核者或合并者写被请求审核或被请求合并（RV-01a238dd36e6789fb01a3ad53c31e83a），按 state 拒绝。
  */
@@ -297,6 +325,7 @@ function prStateGuards(state: Workspace, user: Identity, command: PrState) {
   if (command.status === 'closed') return { pr, task };
   demand(command.status !== 'review' || pr.status !== 'review', 'state', '变更请求已在审核中');
   demand(!merged(state, task), 'state', '此分支已合并，请新建分支');
+  assertNotSucceeded(task);
   demand(
     !Object.values(state.prs).some(other => other.id !== pr.id && other.taskId === pr.taskId && ongoing(other)),
     'exists',
@@ -319,13 +348,14 @@ function prState(state: Workspace, user: Identity, command: PrState, env: Enviro
   return { prId: pr.id, revision: pr.revision, at: env.now, ...previewSummary(preview) };
 }
 /**
- * 上传要用的分支：已在云端登记的照常取（带登记信息时起点必须与已登记的一致）；还没登记时要求带登记信息并有编辑权，
- * 返回 undefined，由上传在同一个事务里写入分支行（ADMIN-US-229）。
+ * 上传要用的分支：已在云端登记的照常取（已被接替的以 state 拒绝，ADMIN-US-256；带登记信息时起点必须与已登记的一致）；还没登记时要求带
+ * 登记信息并有编辑权，返回 undefined，由上传在同一个事务里写入分支行（ADMIN-US-229）。
  */
 function registeredTask(state: Workspace, user: Identity, command: Extract<Command, { type: 'upload' }>) {
   const task = state.tasks[command.taskId];
   if (task) {
     editTask(state, user, task);
+    assertNotSucceeded(task);
     demand(!command.register || command.register.base === task.base, 'invalid', '登记信息与云端的分支不一致');
     return task;
   }
@@ -333,10 +363,20 @@ function registeredTask(state: Workspace, user: Identity, command: Extract<Comma
   authorize(state, user, 'edit');
   return undefined;
 }
-/** 首次推送：核对声明的起点在主干的第一父链上，写入分支行（所有者是调用者，起点与头都是声明的起点）。 */
+/**
+ * 首次登记声明的原起点（ADMIN-US-256）：仅在此设备时更新过的分支才有；不声明（缺省或 null）为 null。解析命令时已把缺省补成 null，
+ * 内存里直接执行的命令（测试）可能不带这一项，按同一含义处理。
+ */
+const declaredOrigin = (command: Upload): string | null => command.register?.originBase ?? null;
+/**
+ * 首次推送：核对声明的起点在主干的第一父链上、声明的原起点（有时）在主干第一父链上且不晚于起点（ADMIN-US-256），写入分支行（所有者是
+ * 调用者，起点与头都是声明的起点，原起点存下供 ADMIN-US-257 计算，本身只存不算）。
+ */
 function register(state: Workspace, user: Identity, command: Extract<Command, { type: 'upload' }>, run: Run) {
   const declared = command.register!;
   demand(run.facts.onMain === true, 'ancestry', '分支的起点不在主干的历史上');
+  const originBase = declaredOrigin(command);
+  demand(originBase === null || run.facts.originOnMain === true, 'ancestry', '分支的原起点不在主干的历史上或晚于起点');
   demand(command.expectedHead === declared.base, 'diverged', '此分支已分叉，请另存为新分支', {
     remoteHead: declared.base
   });
@@ -346,7 +386,9 @@ function register(state: Workspace, user: Identity, command: Extract<Command, { 
     ownerId: user.id,
     base: declared.base,
     head: declared.base,
-    originTaskId: null
+    originTaskId: null,
+    succeededFrom: null,
+    originBase
   };
 }
 /**
@@ -374,6 +416,11 @@ function upload(state: Workspace, user: Identity, command: Upload, env: Environm
   notifyNewVersion(state, user.id, reviewing, env);
   return { taskId: task.id, head, preview: { prId: reviewing.id, ...previewSummary(preview) } };
 }
+/**
+ * 另存为新分支（C03）：已被接替的分支照样可以另存（ADMIN-US-256 AC#4 的出路之一）。另存不是接替：新分支不继承接替关系（接替自为 null，
+ * 「被谁接替」只在读取时现算，不随原分支带过来）；起点与原起点沿用原分支的——新分支上的版本接在原分支的版本链上，原起点仍是这段内容
+ * 第一次更新之前的起点。
+ */
 function fork(state: Workspace, user: Identity, command: Extract<Command, { type: 'fork' }>, run: Run) {
   const original = taskFor(state, command.taskId);
   editTask(state, user, original);
@@ -382,14 +429,80 @@ function fork(state: Workspace, user: Identity, command: Extract<Command, { type
   demand(preloaded(run.facts.path, 'fork path').has(command.expectedHead), 'ancestry', '无法确认分叉起点');
   const head = acceptChain(state, user, command.expectedHead, command.commits, run);
   state.tasks[command.id] = {
-    ...original,
     id: command.id,
     name: command.name,
-    head,
     ownerId: user.id,
-    originTaskId: original.id
+    base: original.base,
+    head,
+    originTaskId: original.id,
+    succeededFrom: null,
+    originBase: original.originBase
   };
   return { taskId: command.id, head };
+}
+/**
+ * 接替登记的校验（ADMIN-US-256，契约 C09），规划与执行共用，全部按事务内读到的状态：调用者是被接替分支的所有者且有 edit（forbidden，
+ * 管理员不例外）；新分支标识没被占用（exists：换幂等键重发同一新分支标识落在这里，重试必须沿用幂等键）；被接替分支的头就是预期头
+ * （diverged，带回云端头）；被接替分支没有合并（state）、没有被接替过（state，带接替分支）、名下没有进行中的变更请求（state：审核中或
+ * 升级前留下的未送审，ADMIN-US-257 交付时放开）；接替分支的来源链没有超过深度上限（limit：接替分支比被接替分支多一层来源，超过
+ * `lineageLimit` 层的分支合并与一键合并都以 `limit` 拒绝，不登记一条永远无法合并的分支；默认做法，待产品确认）。归档、删除的分支同样
+ * 拒绝，由 ADMIN-US-253 加进这里。来源链由加载按深度上限预读（`scope.ts`）。
+ *
+ * @returns 被接替的分支
+ */
+function succeedGuards(state: Workspace, user: Identity, command: Succeed): Task {
+  const original = taskFor(state, command.taskId);
+  editTask(state, user, original);
+  demand(!state.tasks[command.id], 'exists', '分支标识已存在');
+  demand(original.head === command.expectedHead, 'diverged', '此分支已分叉，请另存为新分支', {
+    remoteHead: original.head
+  });
+  demand(!merged(state, original), 'state', '此分支已合并，请新建分支');
+  assertNotSucceeded(original);
+  demand(
+    !Object.values(state.prs).some(pr => pr.taskId === original.id && ongoing(pr)),
+    'state',
+    '分支有进行中的变更请求：在变更请求里处理冲突，或先撤回'
+  );
+  demand(
+    !lineageTooLong([command.id, ...lineageOf(state.tasks, original.id)]),
+    'limit',
+    '来源链已达 100 层上限，不能再更新：更新后的分支将无法合并',
+    { limit: lineageLimit }
+  );
+  return original;
+}
+/**
+ * 接替登记（ADMIN-US-256）：新起点在主干的第一父链上、且不早于被接替分支的起点（ancestry）；版本链不空时走 {@link acceptChain} 的全部校验
+ * （普通版本、单父且第一个接在新起点上、作者是调用者、已存在的版本不能接管、前像核对），为空时接替分支的头就是新起点（不产生空版本）。
+ * 插入接替分支的登记行与引用：名称与所有者取被接替分支的，接替自写被接替分支，原起点取被接替分支的原起点、没有则取它的起点；被接替分支的
+ * 行与引用都不动（「被谁接替」只在读取时现算）。结果带新旧分支与新旧起点，引擎写下的审计因此自足。ADMIN-US-248 交付后在
+ * {@link acceptChain} 之前接配额判定。
+ */
+function succeed(state: Workspace, user: Identity, command: Succeed, run: Run) {
+  const original = succeedGuards(state, user, command);
+  demand(run.facts.onMain === true, 'ancestry', '新起点不在主干的历史上');
+  demand(run.facts.descends === true, 'ancestry', '新起点早于分支原来的起点');
+  const head = command.commits.length ? acceptChain(state, user, command.base, command.commits, run) : command.base;
+  const originBase = original.originBase ?? original.base;
+  state.tasks[command.id] = {
+    id: command.id,
+    name: original.name,
+    ownerId: original.ownerId,
+    base: command.base,
+    head,
+    originTaskId: null,
+    succeededFrom: original.id,
+    originBase
+  };
+  return {
+    taskId: command.id,
+    head,
+    succeededFrom: original.id,
+    base: command.base,
+    previousBase: original.base,
+    originBase
+  };
 }
 /**
  * 接受一条提交链（平台交换记录，`parseCommits()` 已按平台规则判过批次形状、服务端已复算过内容指纹）：

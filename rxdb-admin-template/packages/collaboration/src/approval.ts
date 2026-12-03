@@ -61,27 +61,40 @@ export function branchBlockers<T extends Pick<Thread, 'prId' | 'required' | 'res
 /**
  * 来源链的深度上限（RV-01a239c809df74599b501219fa5b274d，100 层是主会话定的默认值）：按来源链判定拦截项时最多追溯这么多条来源分支（不含这条
  * 分支本身）。合并与一键合并的加载在取锁之前一次读出来源链、最多读到这一层，超过时偏保守地以 `limit` 拒绝（读不到的来源分支上可能还有拦截项）；
- * 读取同样读到这一层就停，写明来源链过长。另存本身不限深度。改这个值要一并改拒绝与停用原因里写明的层数（「来源链过长（超过 100 层）」）。
+ * 读取同样读到这一层就停，写明来源链过长。另存本身不限深度；更新分支（接替登记，ADMIN-US-256）每次多一层，到上限时以 `limit` 拒绝，不登记
+ * 一条永远无法合并的分支（默认做法，待产品确认）。改这个值要一并改拒绝与停用原因里写明的层数（「来源链过长（超过 100 层）」「来源链已达
+ * 100 层上限」）。
  */
 export const lineageLimit = 100;
 /**
- * 一条分支的来源链（ADMIN-US-262 AC#14，契约 C12「另存为新分支随之延续」）：这条分支本身，再沿 `originTaskId` 依次是它另存所依据的分支、
- * 那条分支另存所依据的分支……从近到远，每条只走一次。来源分支的记录不在 `tasks` 里时写到它为止（它的来源无从得知）。最多追溯到第
- * {@link lineageLimit} + 1 条来源分支：多出的那一条只说明来源链超过了上限（{@link lineageTooLong}），不参与判定。
+ * 一条分支在来源链上的上一条（ADMIN-US-262 AC#14、ADMIN-US-256）：另存所依据的分支（`originTaskId`），或被它接替的分支（`succeededFrom`）。
+ * 一条分支至多有其中一项：另存不继承接替关系，接替分支没有另存来源。接替分支同样带着被接替分支上仍生效的退回修改与必须处理的讨论
+ * （默认做法，待产品确认：否则「撤回 → 更新分支 → 在接替分支上送审或一键合并」就绕过了仍生效的退回修改）。
+ *
+ * @param task - 分支
+ * @returns 上一条分支的标识；都没有时为 null
+ */
+export const originOf = (task: Pick<Task, 'originTaskId' | 'succeededFrom'>): string | null =>
+  task.originTaskId ?? task.succeededFrom;
+/**
+ * 一条分支的来源链（ADMIN-US-262 AC#14，契约 C12「另存为新分支随之延续」；ADMIN-US-256 起也沿接替关系）：这条分支本身，再沿
+ * {@link originOf} 依次是它另存所依据或接替的分支、那条分支的上一条……从近到远，每条只走一次。来源分支的记录不在 `tasks` 里时写到它为止
+ * （它的来源无从得知）。最多追溯到第 {@link lineageLimit} + 1 条来源分支：多出的那一条只说明来源链超过了上限（{@link lineageTooLong}），
+ * 不参与判定。
  *
  * @param tasks - 手边的分支，以分支标识为键
  * @param taskId - 分支
  * @returns 分支标识，从这条分支本身起
  */
 export function lineageOf(
-  tasks: Readonly<Record<string, Pick<Task, 'id' | 'originTaskId'>>>,
+  tasks: Readonly<Record<string, Pick<Task, 'id' | 'originTaskId' | 'succeededFrom'>>>,
   taskId: string
 ): string[] {
   const chain = [taskId];
-  let origin = Object.hasOwn(tasks, taskId) ? tasks[taskId].originTaskId : null;
+  let origin = Object.hasOwn(tasks, taskId) ? originOf(tasks[taskId]) : null;
   while (origin !== null && !chain.includes(origin) && chain.length <= lineageLimit + 1) {
     chain.push(origin);
-    origin = Object.hasOwn(tasks, origin) ? tasks[origin].originTaskId : null;
+    origin = Object.hasOwn(tasks, origin) ? originOf(tasks[origin]) : null;
   }
   return chain;
 }

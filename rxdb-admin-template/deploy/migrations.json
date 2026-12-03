@@ -126,6 +126,15 @@
       "dataImpact": "不改数据：只新增一个只读函数",
       "rollback": "DROP FUNCTION public.admin_commit_change_counts(text, text, text[]); 前端读不到记录数时不显示这一项",
       "forwardFix": "函数 CREATE OR REPLACE，修正后重跑迁移即可；计数口径要改时与 src/reader.ts 的 changeCounts() 一起改"
+    },
+    {
+      "name": "202612040256_branch_succession.sql",
+      "summary": "更新分支的接替关系（ADMIN-US-256）：分支表新增可空的接替自 succeeded_from（同工作区的分支）与原起点 origin_base（同工作区的版本），每条分支最多被接替一次（唯一部分索引），另存与接替只占其一；只读投影 admin_tasks 末尾追加接替自、原起点与现算的被谁接替 succeeded_by，可见范围不变；202611170004 对 admin_tasks 改为只在投影不存在时创建",
+      "reversible": true,
+      "previousRelease": "兼容：上一版服务端不写两列，新建的分支两列为空；上一版前端按列名读投影，多出的三列被忽略；新前端读到空值即没有接替关系、原起点未知",
+      "dataImpact": "不改已有数据：已有分支的两列为空；只新增列、外键、检查约束与索引，投影只追加列",
+      "rollback": "投影按 202611170004 的写法 DROP 后重建（去掉末尾三列，重新 GRANT SELECT 给 authenticated），再删 tasks_succeeded_once 索引、tasks_succession_check、两个外键与两列；已有的接替分支在回滚后成为没有来源的普通分支，原分支不再显示已被接替",
+      "forwardFix": "列与约束按目录判断后才加、索引 IF NOT EXISTS、投影 CREATE OR REPLACE 只追加列，修正后重跑迁移即可；投影的列要改时与 src/reader.ts 的 taskColumns 一起改"
     }
   ]
 }

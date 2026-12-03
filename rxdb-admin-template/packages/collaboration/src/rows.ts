@@ -39,8 +39,17 @@ export interface TaskRow {
   owner_id: string;
   base: string;
   origin_task_id: string | null;
+  /** 接替自（ADMIN-US-256） */
+  succeeded_from: string | null;
+  /** 原起点（ADMIN-US-256） */
+  origin_base: string | null;
   head: string;
 }
+/**
+ * 带「被谁接替」的任务行（ADMIN-US-256）：只读投影 `admin_tasks` 现算的列；命令路径在取得行锁之后另发一条查询读它
+ * （`server/pg-workspace.ts`），不与加锁的那条语句同读。
+ */
+export type SucceededTaskRow = TaskRow & { succeeded_by: string | null };
 /** 候选行；摘要读取时 `changes` 为空数组。 */
 export interface CandidateRow {
   id: string;
@@ -194,14 +203,17 @@ export const prOf = (row: PrRow): PullRequest => ({
   candidateId: row.candidate_id,
   subscribers: row.subscribers
 });
-/** 任务行转模型。 */
-export const taskOf = (row: TaskRow): Task => ({
+/** 任务行转模型；行里带「被谁接替」时一并带上（只读投影与命令路径读分支时都带，命令路径读来源链时不带）。 */
+export const taskOf = (row: TaskRow | SucceededTaskRow): Task => ({
   id: row.id,
   name: row.name,
   ownerId: row.owner_id,
   base: row.base,
   head: row.head,
-  originTaskId: row.origin_task_id
+  originTaskId: row.origin_task_id,
+  succeededFrom: row.succeeded_from,
+  originBase: row.origin_base,
+  ...('succeeded_by' in row ? { succeededBy: row.succeeded_by } : {})
 });
 /** 候选行转模型（存储形态，含相对目标版本的变更）。 */
 export const candidateOf = (row: CandidateRow): StoredCandidate => ({

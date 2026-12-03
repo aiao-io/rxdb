@@ -69,6 +69,8 @@ export type Plan =
       content: ParentContent;
       /** 首次推送时声明的起点：要核对它在主干的第一父链上；分支已登记时为 null */
       register: string | null;
+      /** 首次推送时声明的原起点（ADMIN-US-256）：要核对它在主干的第一父链上且不晚于起点；没有声明或分支已登记时为 null */
+      origin: string | null;
       /** 分支有审核中的变更请求时，为它重新生成预览要的三方输入（来源侧带上本次的新版本）；没有时为 null */
       inputs: MergeDeclaration | null;
     }
@@ -77,6 +79,11 @@ export type Plan =
    * 父内容取第一个新提交的父提交时的内容（它必须在这条路径上）。
    */
   | { type: 'fork'; ids: string[]; chain: ChainLink[]; content: ParentContent }
+  /**
+   * 接替登记（ADMIN-US-256）：同上传，父内容取新起点时被新版本改动到的记录（新起点可以早于当前主干头）；另要核对新起点在主干的第一父链上，
+   * 且不早于被接替分支的起点 `since`。
+   */
+  | { type: 'succeed'; ids: string[]; content: ParentContent; base: string; since: string }
   /** 生成合并预览（候选、送审、重新打开）与合并：三方输入，见 {@link MergeDeclaration}。 */
   | ({ type: 'inputs' } & MergeDeclaration)
   /** 登记新的数据模式版本：共享分支当前的全部记录，新清单必须让它们全部通过检查。 */
@@ -107,8 +114,12 @@ export interface AnchorRows {
 export interface Facts {
   /** 命令里已存在的提交的元数据，键为提交 ID。 */
   existing: ReadonlyMap<string, CommitMeta> | undefined;
-  /** 首次推送声明的起点是否在主干的第一父链上；没有声明时为 undefined。 */
+  /** 首次推送声明的起点、或接替登记的新起点是否在主干的第一父链上；没有声明时为 undefined。 */
   onMain: boolean | undefined;
+  /** 首次推送声明的原起点是否在主干的第一父链上且不晚于起点（ADMIN-US-256）；没有声明时为 undefined。 */
+  originOnMain: boolean | undefined;
+  /** 接替登记的新起点是否不早于被接替分支的起点：沿第一父链从新起点走得到它（ADMIN-US-256）；不是接替登记时为 undefined。 */
+  descends: boolean | undefined;
   /** 原任务头到共同起点（含）路径上的提交 ID：另存分叉时按路径加载；上传的起点就是任务头，已存在的提交都不属于新链，为空。 */
   path: ReadonlySet<string> | undefined;
   /** 上传或分叉的父内容（新提交改动到的记录）；找不到可信共同起点时为 null，没有声明时为 undefined。 */
@@ -126,6 +137,8 @@ export interface Facts {
 export const noFacts: Facts = {
   existing: undefined,
   onMain: undefined,
+  originOnMain: undefined,
+  descends: undefined,
   path: undefined,
   content: undefined,
   inputs: undefined,

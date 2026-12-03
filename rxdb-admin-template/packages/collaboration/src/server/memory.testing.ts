@@ -1,4 +1,4 @@
-import { lineageLimit } from '../approval.js';
+import { lineageLimit, originOf } from '../approval.js';
 import { candidateContent, commitContent, historyPage, onTrunk, type SharedBranch } from '../derive.js';
 import {
   CollaborationError,
@@ -330,16 +330,21 @@ class MemoryLoader implements WorkspaceLoader {
   }
   task(id: string): Promise<void> {
     copy(this.full.tasks, this.state.tasks, [id]);
+    // 同 PostgreSQL：读分支时另读「被谁接替」（ADMIN-US-256），由完整状态里接替自指向它的那一行现算
+    if (Object.hasOwn(this.state.tasks, id))
+      this.state.tasks[id].succeededBy =
+        Object.values(this.full.tasks).find(task => task.succeededFrom === id)?.id ?? null;
     return Promise.resolve();
   }
   taskLineage(taskId: string): Promise<string[]> {
     const tasks = this.full.tasks;
     const chain: string[] = [];
     let id: string | null = taskId;
-    // 同 PostgreSQL 的递归查询：这条分支与最多 lineageLimit 条来源分支，每条只走一次
+    // 同 PostgreSQL 的递归查询：这条分支与最多 lineageLimit 条来源分支，每条只走一次；来源是另存所依据的分支或被它接替的分支
+    // （ADMIN-US-256，接替分支继承退回修改与必须处理的讨论）。不读「被谁接替」，同 PostgreSQL 的一条查询
     while (id !== null && Object.hasOwn(tasks, id) && !chain.includes(id) && chain.length <= lineageLimit) {
       chain.push(id);
-      id = tasks[id].originTaskId;
+      id = originOf(tasks[id]);
     }
     copy(tasks, this.state.tasks, chain);
     return Promise.resolve(chain);
@@ -392,10 +397,15 @@ class MemoryLoader implements WorkspaceLoader {
     return Promise.resolve(Object.hasOwn(this.full.prs, prId) ? this.full.prs[prId].taskId : undefined);
   }
   ownedWork(userId: string): Promise<void> {
-    // 同 PostgreSQL 的两条计数：分支按所有者、排除已有已合并变更请求的；变更请求按作者、未送审与审核中的
+    // 同 PostgreSQL 的两条计数：分支按所有者、排除已有已合并变更请求的与已被接替的（ADMIN-US-256，同样是终态）；变更请求按作者、
+    // 未送审与审核中的
     const prs = Object.values(this.full.prs);
-    const merged = new Set(prs.filter(pr => pr.status === 'merged').map(pr => pr.taskId));
-    const branches = Object.values(this.full.tasks).filter(task => task.ownerId === userId && !merged.has(task.id));
+    const tasks = Object.values(this.full.tasks);
+    const ended = new Set([
+      ...prs.filter(pr => pr.status === 'merged').map(pr => pr.taskId),
+      ...tasks.flatMap(task => (task.succeededFrom === null ? [] : [task.succeededFrom]))
+    ]);
+    const branches = tasks.filter(task => task.ownerId === userId && !ended.has(task.id));
     const requests = prs.filter(pr => pr.authorId === userId && (pr.status === 'draft' || pr.status === 'review'));
     this.state.owned = { ...this.state.owned, [userId]: { branches: branches.length, requests: requests.length } };
     return Promise.resolve();

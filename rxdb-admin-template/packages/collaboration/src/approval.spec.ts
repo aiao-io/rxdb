@@ -190,17 +190,35 @@ describe('另存为新分支沿来源链延续拦截项（ADMIN-US-262 AC#14，�
 
   it('来源链沿 originTaskId 从近到远：这条分支本身在最前；没有来源的分支只有自己；成环时每条只走一次', () => {
     const tasks = {
-      tiaojia: { id: 'tiaojia', originTaskId: null },
-      copy: { id: 'copy', originTaskId: 'tiaojia' },
-      third: { id: 'third', originTaskId: 'copy' },
-      loop: { id: 'loop', originTaskId: 'back' },
-      back: { id: 'back', originTaskId: 'loop' }
+      tiaojia: { id: 'tiaojia', originTaskId: null, succeededFrom: null },
+      copy: { id: 'copy', originTaskId: 'tiaojia', succeededFrom: null },
+      third: { id: 'third', originTaskId: 'copy', succeededFrom: null },
+      loop: { id: 'loop', originTaskId: 'back', succeededFrom: null },
+      back: { id: 'back', originTaskId: 'loop', succeededFrom: null }
     };
     expect(lineageOf(tasks, 'third')).toEqual(['third', 'copy', 'tiaojia']);
     expect(lineageOf(tasks, 'tiaojia')).toEqual(['tiaojia']);
     expect(lineageOf(tasks, 'loop')).toEqual(['loop', 'back']);
     // 来源分支的记录不在手边时写到它为止（它的来源无从得知）
-    expect(lineageOf({ copy: { id: 'copy', originTaskId: 'gone' } }, 'copy')).toEqual(['copy', 'gone']);
+    expect(lineageOf({ copy: { id: 'copy', originTaskId: 'gone', succeededFrom: null } }, 'copy')).toEqual([
+      'copy',
+      'gone'
+    ]);
+  });
+
+  it('接替分支沿 succeeded_from 继承来源分支上仍生效的退回修改（ADMIN-US-256，默认做法，待产品确认）：来源链同样走到被接替的分支，另存与接替可以交替', () => {
+    const tasks = {
+      tiaojia: { id: 'tiaojia', originTaskId: null, succeededFrom: null },
+      next: { id: 'next', originTaskId: null, succeededFrom: 'tiaojia' },
+      copy: { id: 'copy', originTaskId: 'next', succeededFrom: null },
+      last: { id: 'last', originTaskId: null, succeededFrom: 'copy' }
+    };
+    expect(lineageOf(tasks, 'next')).toEqual(['next', 'tiaojia']);
+    expect(lineageOf(tasks, 'last')).toEqual(['last', 'copy', 'next', 'tiaojia']);
+    // 撤回之后更新分支：接替分支名下还没有变更请求，被接替分支上已关闭的 A 里乙的退回修改照样拦着
+    const withdrawn = tiaojia.map(pr => ({ ...pr, status: 'closed' as const }));
+    const requested = on('a', 'yi', 'request_changes');
+    expect(lineageBlockers(members, [[], withdrawn], [requested], [])).toEqual({ reviews: [requested], threads: [] });
   });
 
   it('来源链深度上限 100 层（RV-01a239c809df74599b501219fa5b274d）：最多追溯到第 101 条来源分支，多出的那一条只说明超过了上限；正好 100 层不算超过', () => {
@@ -209,7 +227,7 @@ describe('另存为新分支沿来源链延续拦截项（ADMIN-US-262 AC#14，�
     const tasks = Object.fromEntries(
       Array.from({ length: 151 }, (_, level) => [
         `level-${level}`,
-        { id: `level-${level}`, originTaskId: level ? `level-${level - 1}` : null }
+        { id: `level-${level}`, originTaskId: level ? `level-${level - 1}` : null, succeededFrom: null }
       ])
     );
     const deep = lineageOf(tasks, 'level-150');

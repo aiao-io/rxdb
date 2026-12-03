@@ -10,7 +10,7 @@ import { CollaborationRepository } from './repository.js';
 import { servicePasswordStatement, serviceRole } from './service-role.js';
 
 /**
- * 协作专用数据库角色的权限边界（ADMIN-US-220 AC#4）：它能执行全部命令（见 `contract.integration.spec.ts` 的「全部 23 种命令」，
+ * 协作专用数据库角色的权限边界（ADMIN-US-220 AC#4）：它能执行全部命令（见 `contract.integration.spec.ts` 的「全部 24 种命令」，
  * 两个入口都以它连库），这里证明它做不了协作之外的事——不是超级用户、不能绕过行级安全、读写不了 auth 等其他 schema、
  * 改不了表结构与行级策略、读不到初始化密钥、不能改写只追加的表、不能直接写 realtime、不能借别的角色的身份；
  * 迁移里没有口令，角色只在部署步骤设置口令之后才能登录。
@@ -201,6 +201,30 @@ describe('协作专用数据库角色只拥有协作所需的权限（ADMIN-US-2
       'SELECT * FROM public.app_private_data'
     ])
       expect(await asService(sql), sql).toMatch(/permission denied/);
+  });
+  it('分支登记表仍只追加（ADMIN-US-256）：专用角色对 tasks 只有 SELECT、INSERT，读得到接替自与原起点两列，改写与删除分支行一律被拒；重跑迁移后这两项授权不变', async () => {
+    const grants = async () =>
+      (
+        await owner.query<{ privilege_type: string }>(
+          `SELECT privilege_type FROM information_schema.role_table_grants
+           WHERE grantee = $1 AND table_schema = 'admin_private' AND table_name = 'tasks' ORDER BY 1`,
+          [serviceRole]
+        )
+      ).rows.map(row => row.privilege_type);
+    expect(await grants()).toEqual(['INSERT', 'SELECT']);
+    expect(await asService('SELECT id, succeeded_from, origin_base FROM admin_private.tasks')).toBe('ok');
+    // 接替只新建接替分支的行，不改被接替的那一行：「被谁接替」由读取现算，专用角色因此用不着改写分支行
+    for (const sql of [
+      "UPDATE admin_private.tasks SET succeeded_from = 'x'",
+      "UPDATE admin_private.tasks SET origin_base = 'x'",
+      "UPDATE admin_private.tasks SET name = 'x'",
+      'DELETE FROM admin_private.tasks',
+      // 投影只给登录成员读
+      'SELECT succeeded_by FROM public.admin_tasks'
+    ])
+      expect(await asService(sql), sql).toMatch(/permission denied/);
+    await applyMigrations(owner);
+    expect(await grants()).toEqual(['INSERT', 'SELECT']);
   });
   it('读写不了 auth、storage、vault 与 realtime，只能经定义者函数向协作私有频道广播', async () => {
     for (const sql of [

@@ -64,9 +64,19 @@ const commits: Rule = value => {
   parseCommits(value);
   return true;
 };
+/**
+ * 接替登记的版本链（ADMIN-US-256）：可以为空——重放结果与新起点相同时没有要存的版本（C02 修订第 ③ 项），平台的批次规则不收空批次，
+ * 所以空的不交给它；不空时同 {@link commits}。
+ */
+const chain: Rule = value => (Array.isArray(value) && value.length === 0) || commits(value);
 const stage = object({ id, name: label, minimum: integer, reviewers: list(id), after: list(id) });
-/** 上传里的登记信息：分支名称与起点版本，或 null。 */
-const registration: Rule = value => value === null || object({ name: label, base: id })(value);
+/**
+ * 上传里的登记信息：分支名称、起点版本与原起点（ADMIN-US-256，标识或 null），或 null。原起点可以不带：还没声明它的客户端照常登记，
+ * 解析时补成 null（{@link parseCommand}）。
+ */
+const registration: Rule = value =>
+  value === null ||
+  object({ name: label, base: id, originBase: item => item === undefined || nullableId(item) })(value);
 const resolution: Rule = value => {
   if (!value || typeof value !== 'object') return false;
   const record = value as Record<string, unknown>;
@@ -106,6 +116,8 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   task: { id, name: label, expectedHead: id },
   upload: { taskId: id, expectedHead: id, commits, register: registration },
   fork: { id, name: label, taskId: id, expectedHead: id, commits },
+  // 接替登记（ADMIN-US-256）：原起点由服务端从被接替的分支带过去，请求里带它即是多余字段（契约 C09）
+  succeed: { id, taskId: id, expectedHead: id, base: id, commits: chain },
   pr: { id, taskId: id, title, description: text, target: oneOf('shared') },
   // 送审（ADMIN-US-262）：标题与说明的校验同 pr；变更请求的目标只有主干，请求里不接受目标（C12）
   submit: { id, taskId: id, title, description: text, expectedSource: id },
@@ -140,14 +152,23 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   read_notice: { id },
   merge: { prId: id, candidateId: id, expectedSource: id, expectedTarget: id }
 };
-/** 对不可信 JSON 完整校验，拒绝客户端主体、任意表名和额外属性。 */
+/**
+ * 对不可信 JSON 完整校验，拒绝客户端主体、任意表名和额外属性。登记信息里没有声明原起点的补成 null（ADMIN-US-256）：引擎与审计只见到
+ * 一种写法。
+ */
 export function parseCommand(value: unknown): Command {
   demand(value && typeof value === 'object', 'invalid', '请求格式错误');
   const command = value as Record<string, unknown>;
   demand(typeof command['type'] === 'string' && Object.hasOwn(shapes, command['type']), 'invalid', '操作不受支持');
   const shape = shapes[command['type'] as Command['type']];
   demand(object({ type: oneOf(command['type']), operationId: id, ...shape })(command), 'invalid', '请求字段不合法');
-  return command as unknown as Command;
+  return withOriginBase(command as unknown as Command);
+}
+/** 上传的登记信息没有声明原起点时补成 null；其余命令原样返回。 */
+function withOriginBase(command: Command): Command {
+  if (command.type !== 'upload' || command.register === null || command.register.originBase !== undefined)
+    return command;
+  return { ...command, register: { ...command.register, originBase: null } };
 }
 
 /**

@@ -74,7 +74,7 @@ import {
   type PreviewRow,
   type PrRow,
   type ReviewRow,
-  type TaskRow,
+  type SucceededTaskRow,
   type ThreadRow
 } from './rows.js';
 import { parseSchemaManifest } from './schema.js';
@@ -187,7 +187,19 @@ const workspaceColumns = [
   'audit_count',
   'root'
 ];
-const taskColumns = ['id', 'name', 'owner_id', 'base', 'origin_task_id', 'head', 'seq'];
+/** 分支投影读的列：接替自、原起点与现算的被谁接替（ADMIN-US-256）随登记行一起读。 */
+const taskColumns = [
+  'id',
+  'name',
+  'owner_id',
+  'base',
+  'origin_task_id',
+  'head',
+  'seq',
+  'succeeded_from',
+  'origin_base',
+  'succeeded_by'
+];
 const commitColumns = ['id', 'parent_ids', 'kind', 'author_id', 'message', 'candidate_id', 'created_at'];
 const threadColumns = [
   'id',
@@ -247,9 +259,14 @@ type Sequenced = { seq: string | number };
 /** 拦截项推导时读的 PR 列（ADMIN-US-262 AC#13、AC#14）：同一条分支与来源链上各条分支上的 PR。 */
 type BranchPrRow = Pick<PullRequest, 'id' | 'title' | 'status'> & { task_id: string } & Sequenced;
 const branchPrColumns = ['id', 'title', 'status', 'task_id', 'seq'];
-/** 来源链上的一条分支（读的列，ADMIN-US-262 AC#14）：标识、名称与它另存所依据的分支。 */
-type LineageRow = { id: string; name: string; origin_task_id: string | null };
-const lineageColumns = ['id', 'name', 'origin_task_id'];
+/**
+ * 来源链上的一条分支（读的列，ADMIN-US-262 AC#14）：标识、名称与它另存所依据的分支，以及被它接替的分支（ADMIN-US-256，与 `approval.ts`
+ * 的 `originOf()` 同一口径）。
+ */
+type LineageRow = { id: string; name: string; origin_task_id: string | null; succeeded_from: string | null };
+const lineageColumns = ['id', 'name', 'origin_task_id', 'succeeded_from'];
+/** 来源链上的上一条：另存所依据的分支，或被它接替的分支。 */
+const lineageOrigin = (row: LineageRow): string | null => row.origin_task_id ?? row.succeeded_from;
 const bySeq = (a: Sequenced, b: Sequenced) => Number(a.seq) - Number(b.seq);
 /**
  * 按分支推导的拦截项（ADMIN-US-262 AC#13、AC#14，契约 C12）：这一条与这条分支、来源链上其余各条的审核记录按写入顺序（seq）合在一起、讨论按
@@ -359,9 +376,9 @@ export class CollaborationReader {
   }
   /**
    * 某成员名下进行中的分支数与进行中的变更请求数（ADMIN-US-241 移除成员的确认框，C09 的口径）。不用团队页窗口内的列表：
-   * 窗口之外的会漏，所以现读——分支按 `owner_id` 翻页读完只读投影 `admin_tasks` 的标识，减去其中已有已合并变更请求的
-   * （按任务标识分批读 `admin_prs` 的状态）；变更请求按作者与状态（未送审、审核中）计数。分支被接替、移交与归档随
-   * ADMIN-US-256、ADMIN-US-254 交付后改读分支状态行。
+   * 窗口之外的会漏，所以现读——分支按 `owner_id` 翻页读完只读投影 `admin_tasks` 的标识与「被谁接替」，去掉已被接替的
+   * （ADMIN-US-256，同已合并是终态），再减去其中已有已合并变更请求的（按任务标识分批读 `admin_prs` 的状态）；变更请求按作者与
+   * 状态（未送审、审核中）计数。分支移交与归档随 ADMIN-US-254 交付后改读分支状态行。
    *
    * @param workspace - 工作台
    * @param userId - 成员的用户标识
@@ -370,14 +387,18 @@ export class CollaborationReader {
   async ownedWork(workspace: WorkspaceEntry, userId: string): Promise<OwnedWork> {
     const scope = this.scope(workspace);
     const [owned, requests] = await Promise.all([
-      this.all<Sequenced & { id: string }>('admin_tasks', { ...scope, owner_id: { eq: userId } }, ['id', 'seq']),
+      this.all<Sequenced & { id: string; succeeded_by: string | null }>(
+        'admin_tasks',
+        { ...scope, owner_id: { eq: userId } },
+        ['id', 'seq', 'succeeded_by']
+      ),
       this.source().count('admin_prs', {
         ...scope,
         author_id: { eq: userId },
         status: { in: ['draft', 'review'] }
       })
     ]);
-    const ids = owned.map(task => task.id);
+    const ids = owned.filter(task => task.succeeded_by === null).map(task => task.id);
     const merged = new Set<string>();
     for (let start = 0; start < ids.length; start += idsPerRequest) {
       const rows = await this.source().rows<{ task_id: string }>('admin_prs', {
@@ -411,7 +432,7 @@ export class CollaborationReader {
       this.all<MemberRow & Sequenced>('admin_members', scope, ['user_id', 'email', 'permissions', 'generation', 'seq']),
       this.all<InvitationRow & Sequenced>('admin_invitations', scope, invitationColumns),
       this.window<PrRow & Sequenced>('admin_prs', scope, [...prColumns, 'seq'], window.prs),
-      this.window<TaskRow & Sequenced>(
+      this.window<SucceededTaskRow & Sequenced>(
         'admin_tasks',
         { ...scope, owner_id: { eq: userId } },
         taskColumns,
@@ -433,7 +454,7 @@ export class CollaborationReader {
       pr.status === 'review' && pr.candidate_id !== null ? [pr.candidate_id] : []
     );
     const [others, previews] = await Promise.all([
-      this.byIds<TaskRow & Sequenced>('admin_tasks', scope, taskColumns, wanted),
+      this.byIds<SucceededTaskRow & Sequenced>('admin_tasks', scope, taskColumns, wanted),
       this.byIds<PreviewRow>('admin_candidates', scope, previewColumns, reviewing)
     ]);
     const tasks = [...mine.rows, ...others].sort((a, b) => Number(a.seq) - Number(b.seq));
@@ -707,9 +728,9 @@ export class CollaborationReader {
     window: { readonly limit: number; readonly ids: readonly string[] }
   ): Promise<{ tasks: Task[]; earlier: boolean }> {
     const scope = this.scope(workspace);
-    const recent = await this.window<TaskRow & Sequenced>('admin_tasks', scope, taskColumns, window.limit);
+    const recent = await this.window<SucceededTaskRow & Sequenced>('admin_tasks', scope, taskColumns, window.limit);
     const listed = new Set(recent.rows.map(row => row.id));
-    const pinned = await this.byIds<TaskRow & Sequenced>(
+    const pinned = await this.byIds<SucceededTaskRow & Sequenced>(
       'admin_tasks',
       scope,
       taskColumns,
@@ -782,7 +803,7 @@ export class CollaborationReader {
     });
     return rows ?? [];
   }
-  /** 一条分支的标识、名称与它另存所依据的分支；读不到即不存在。 */
+  /** 一条分支的标识、名称与它另存所依据或接替的分支；读不到即不存在。 */
   private async branchRow(workspace: WorkspaceEntry, taskId: string): Promise<LineageRow> {
     const [row] = await this.source().rows<LineageRow>('admin_tasks', {
       columns: lineageColumns,
@@ -792,9 +813,9 @@ export class CollaborationReader {
     return row;
   }
   /**
-   * 分支的来源链（ADMIN-US-262 AC#14）：从这条分支起，沿 `origin_task_id` 逐条读它另存所依据的分支，从近到远，每条只走一次。最多读
-   * `lineageLimit` 条来源分支（RV-01a239c809df74599b501219fa5b274d，同合并的加载）：读到的最后一条仍有来源时不再往前读，`tooLong` 写明来源链
-   * 过长。不是另存出来的分支不多读。
+   * 分支的来源链（ADMIN-US-262 AC#14）：从这条分支起，沿 `origin_task_id` 逐条读它另存所依据的分支、沿 `succeeded_from` 读被它接替的分支
+   * （ADMIN-US-256），从近到远，每条只走一次。最多读 `lineageLimit` 条来源分支（RV-01a239c809df74599b501219fa5b274d，同合并的加载）：读到的
+   * 最后一条仍有来源时不再往前读，`tooLong` 写明来源链过长。不是另存或接替出来的分支不多读。
    */
   private async lineage(
     workspace: WorkspaceEntry,
@@ -802,12 +823,12 @@ export class CollaborationReader {
   ): Promise<{ chain: LineageRow[]; tooLong: boolean }> {
     const chain = [own];
     const seen = new Set([own.id]);
-    let origin = own.origin_task_id;
+    let origin = lineageOrigin(own);
     while (origin !== null && !seen.has(origin) && chain.length <= lineageLimit) {
       const row = await this.branchRow(workspace, origin);
       chain.push(row);
       seen.add(row.id);
-      origin = row.origin_task_id;
+      origin = lineageOrigin(row);
     }
     return { chain, tooLong: origin !== null && !seen.has(origin) };
   }

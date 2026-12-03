@@ -100,20 +100,29 @@ interface ReceiptRow {
   at: string;
 }
 
-const taskSelect = `SELECT t.id, t.name, t.owner_id, t.base, t.origin_task_id, r.head
+const taskSelect = `SELECT t.id, t.name, t.owner_id, t.base, t.origin_task_id, t.succeeded_from, t.origin_base, r.head
   FROM admin_private.tasks t
   JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id`;
 /**
- * 分支（`$3`）的来源链，一条递归查询一次读出（RV-01a239c809df74599b501219fa5b274d）：沿 `origin_task_id` 走，`depth` 是第几条来源分支（这条
- * 分支本身为 0），最多走到第 `$4` 条；`seen` 是走过的分支，成环时每条只走一次。每一步按主键找来源分支，读的行数只与上限有关。按 `depth`
- * 从近到远排好，行的形状同 {@link taskSelect}。
+ * 被谁接替（ADMIN-US-256）：接替自指向这些分支（`$3`，数组）的登记行，走唯一的部分索引 `tasks_succeeded_once`。必须是加锁读分支之后的
+ * 另一条语句：READ COMMITTED 下等在分支引用行锁上的推送、送审若在加锁的那条语句里同读，读到的是语句开始时的快照——接替不改原分支的
+ * 引用行，锁释放之后那条语句仍看不到刚提交的接替，原分支会在接替之后又被推进。新语句取新快照，看得到锁释放前提交的接替。
+ */
+const successorSelect = `SELECT id, succeeded_from FROM admin_private.tasks
+  WHERE team_id = $1 AND app_id = $2 AND succeeded_from = ANY($3::text[])`;
+/**
+ * 分支（`$3`）的来源链，一条递归查询一次读出（RV-01a239c809df74599b501219fa5b274d）：沿另存所依据的分支（`origin_task_id`）或被它接替的分支
+ * （`succeeded_from`，ADMIN-US-256，与 `approval.ts` 的 `originOf()` 同一口径）走，`depth` 是第几条来源分支（这条分支本身为 0），最多走到
+ * 第 `$4` 条；`seen` 是走过的分支，成环时每条只走一次。每一步按主键找来源分支，读的行数只与上限有关。按 `depth` 从近到远排好，行的形状同
+ * {@link taskSelect}。
  */
 const lineageSelect = `WITH RECURSIVE chain AS (
-    SELECT t.id, t.origin_task_id, 0 AS depth, ARRAY[t.id] AS seen FROM admin_private.tasks t
+    SELECT t.id, coalesce(t.origin_task_id, t.succeeded_from) AS origin, 0 AS depth, ARRAY[t.id] AS seen
+    FROM admin_private.tasks t
     WHERE t.team_id = $1 AND t.app_id = $2 AND t.id = $3
     UNION ALL
-    SELECT t.id, t.origin_task_id, chain.depth + 1, chain.seen || t.id FROM chain
-    JOIN admin_private.tasks t ON t.team_id = $1 AND t.app_id = $2 AND t.id = chain.origin_task_id
+    SELECT t.id, coalesce(t.origin_task_id, t.succeeded_from), chain.depth + 1, chain.seen || t.id FROM chain
+    JOIN admin_private.tasks t ON t.team_id = $1 AND t.app_id = $2 AND t.id = chain.origin
     WHERE chain.depth < $4 AND t.id <> ALL (chain.seen)
   )
   ${taskSelect}
@@ -226,7 +235,13 @@ class PgWorkspaceRows {
       `${taskSelect} WHERE t.team_id = $1 AND t.app_id = $2 AND t.id = $3${lock === 'none' ? '' : `${lockClause[lock]} OF r`}`,
       [id]
     );
-    for (const row of found.rows) this.state.tasks[row.id] = taskOf(row);
+    if (!found.rows.length) return;
+    // 取得行锁之后另发一条语句读「被谁接替」（见 successorSelect）
+    const successors = await this.query<{ id: string; succeeded_from: string }>(successorSelect, [
+      found.rows.map(row => row.id)
+    ]);
+    const by = new Map(successors.rows.map(row => [row.succeeded_from, row.id]));
+    for (const row of found.rows) this.state.tasks[row.id] = taskOf({ ...row, succeeded_by: by.get(row.id) ?? null });
   }
   async taskLineage(taskId: string): Promise<string[]> {
     const found = await this.query<TaskRow>(lineageSelect, [taskId, lineageLimit]);
@@ -348,13 +363,15 @@ export class PgWorkspaceLoader extends PgWorkspaceRows implements WorkspaceLoade
   }
   async ownedWork(userId: string): Promise<void> {
     // 一次往返两个计数（C09 阶段 3 的读法，与浏览器的 `CollaborationReader.ownedWork()` 同一口径）：分支走所有者索引 tasks_owner，
-    // 已合并按 prs_task 判；变更请求按作者与状态计数
+    // 已合并按 prs_task 判，已被接替（ADMIN-US-256，同样是终态）按唯一部分索引 tasks_succeeded_once 判；变更请求按作者与状态计数
     const found = await this.query<{ branches: string; requests: string }>(
       `SELECT
          (SELECT count(*) FROM admin_private.tasks t
           WHERE t.team_id = $1 AND t.app_id = $2 AND t.owner_id = $3
             AND NOT EXISTS (SELECT 1 FROM admin_private.prs p
-              WHERE p.team_id = t.team_id AND p.app_id = t.app_id AND p.task_id = t.id AND p.status = 'merged')) AS branches,
+              WHERE p.team_id = t.team_id AND p.app_id = t.app_id AND p.task_id = t.id AND p.status = 'merged')
+            AND NOT EXISTS (SELECT 1 FROM admin_private.tasks s
+              WHERE s.team_id = t.team_id AND s.app_id = t.app_id AND s.succeeded_from = t.id)) AS branches,
          (SELECT count(*) FROM admin_private.prs
           WHERE team_id = $1 AND app_id = $2 AND author_id = $3 AND status IN ('draft', 'review')) AS requests`,
       [userId]
@@ -609,14 +626,19 @@ export class PgWorkspaceWriter {
         ['name', 'text'],
         ['owner_id', 'text'],
         ['base', 'text'],
-        ['origin_task_id', 'text']
+        ['origin_task_id', 'text'],
+        ['succeeded_from', 'text'],
+        ['origin_base', 'text']
       ],
+      // 接替自与原起点在插入时写定（ADMIN-US-256），表仍只追加；「被谁接替」不存列，读取时现算
       tasks.map(task => ({
         id: task.id,
         name: task.name,
         owner_id: task.ownerId,
         base: task.base,
-        origin_task_id: task.originTaskId
+        origin_task_id: task.originTaskId,
+        succeeded_from: task.succeededFrom,
+        origin_base: task.originBase
       }))
     );
     await insertRows(

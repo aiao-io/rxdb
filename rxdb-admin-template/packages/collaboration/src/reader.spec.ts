@@ -84,7 +84,10 @@ const task = (id: string, seq: number, owner = 'alice') => ({
   base: null,
   origin_task_id: null,
   head: `${id}-head`,
-  seq
+  seq,
+  succeeded_from: null,
+  origin_base: null,
+  succeeded_by: null
 });
 
 describe('团队页只读取团队页需要的元数据，窗口外的不读', () => {
@@ -630,6 +633,85 @@ describe('PR 详情与内容推导', () => {
     expect(where('admin_reviews')).toContainEqual(expect.objectContaining({ pr_id: { in: ['a'] } }));
     expect(where('admin_reviews')).not.toContainEqual(expect.objectContaining({ pr_id: { in: ['m', 'a'] } }));
   });
+  it('接替分支沿 succeeded_from 推导（ADMIN-US-256，默认做法，待产品确认）：撤回之后更新分支，被接替分支名下已关闭的变更请求上仍生效的退回修改照样拦着接替分支上的变更请求，写明拦在哪条分支的哪一条上', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [
+        { ...task('task', 1), name: '调价', succeeded_by: 'next' },
+        { ...task('next', 2), name: '调价', succeeded_from: 'task', origin_base: 'root' }
+      ],
+      admin_prs: [
+        { ...pr('a', 1, 'task'), title: '调价 A', status: 'closed' },
+        { ...pr('n', 2, 'next'), title: '调价 N' }
+      ],
+      admin_reviews: [
+        {
+          ...scope,
+          id: 'r1',
+          pr_id: 'a',
+          reviewer_id: 'bob',
+          source: 's',
+          candidate_id: null,
+          stage_id: 'review',
+          decision: 'request_changes',
+          generation: 1,
+          revision: 1,
+          reason: '价格要再核对',
+          at: 1,
+          dismissed_reviewer_id: null,
+          seq: 1
+        }
+      ]
+    });
+    const members = ['alice', 'bob'].map(id => ({
+      id,
+      email: id,
+      permissions: ['read', 'review'] as ('read' | 'review')[],
+      generation: 1,
+      active: true
+    }));
+    const detail = await new CollaborationReader(() => source).prDetail(
+      workspace,
+      {
+        ...{ id: 'n', taskId: 'next', authorId: 'alice', title: '调价 N', description: '' },
+        target: 'shared',
+        status: 'review',
+        revision: 1,
+        candidateId: null,
+        subscribers: []
+      },
+      { members, policy: { version: 2, stages: [] } }
+    );
+    expect(detail.governance).toMatchObject({
+      blockers: [expect.objectContaining({ id: 'r1', prId: 'a', reviewerId: 'bob' })],
+      requests: [{ id: 'a', title: '调价 A', status: 'closed', taskId: 'task', branch: '调价' }]
+    });
+    const where = (view: string) =>
+      queries.filter(entry => entry.view === view).map(entry => (entry.query as RowQuery).where);
+    expect(where('admin_tasks').map(filter => filter['id'])).toEqual([{ eq: 'next' }, { eq: 'task' }]);
+  });
+  it('分支行带出接替三列（ADMIN-US-256）：接替自、原起点与只读投影现算的被谁接替，团队页与全部分支的列表里都有', async () => {
+    const rows = [
+      { ...task('task-a', 1), succeeded_by: 'task-b' },
+      { ...task('task-b', 2), succeeded_from: 'task-a', origin_base: 'root' }
+    ];
+    const { source, queries } = memorySource({ admin_workspaces: [workspaceRow], admin_tasks: rows });
+    const reader = new CollaborationReader(() => source);
+    const team = await reader.team(workspace, 'alice', { prs: 1, tasks: 2, notices: 1, taskIds: [], prIds: [] });
+    expect(team.tasks).toEqual([
+      expect.objectContaining({ id: 'task-a', succeededFrom: null, originBase: null, succeededBy: 'task-b' }),
+      expect.objectContaining({ id: 'task-b', succeededFrom: 'task-a', originBase: 'root', succeededBy: null })
+    ]);
+    const branches = await reader.branches(workspace, { limit: 2, ids: [] });
+    expect(branches.tasks.map(item => [item.id, item.succeededFrom, item.succeededBy])).toEqual([
+      ['task-a', null, 'task-b'],
+      ['task-b', 'task-a', null]
+    ]);
+    const columns = queries
+      .filter(entry => entry.view === 'admin_tasks')
+      .map(entry => (entry.query as RowQuery).columns);
+    for (const list of columns)
+      expect(list).toEqual(expect.arrayContaining(['succeeded_from', 'origin_base', 'succeeded_by']));
+  });
   it('来源链深度上限 100 层（RV-01a239c809df74599b501219fa5b274d）：超过时读到第 100 条来源分支就停、不再逐级读下去，governance 写明来源链过长；正好 100 层照常读完、读到第 100 层上的拦截项；来源分支名下的变更请求按每次 50 个标识分批读', async () => {
     const members = ['alice', 'bob'].map(id => ({
       id,
@@ -1096,6 +1178,29 @@ describe('成员名下进行中的分支与变更请求（ADMIN-US-241 移除成
       branches: 2,
       requests: 1
     });
+  });
+
+  it('已被接替的分支不计入进行中（ADMIN-US-256，同已合并是终态）：更新过两次只算接替到最后的一条，已被接替的不再按标识核对是否合并', async () => {
+    const { source, queries } = memorySource({
+      admin_tasks: [
+        owned('t1', 1, 'dave', { succeeded_by: 't2' }),
+        owned('t2', 2, 'dave', { succeeded_from: 't1', succeeded_by: 't3' }),
+        owned('t3', 3, 'dave', { succeeded_from: 't2' }),
+        owned('u1', 4, 'dave', { succeeded_by: 'u2' }),
+        owned('u2', 5, 'dave', { succeeded_from: 'u1' })
+      ],
+      admin_prs: [request('p1', 1, 't1', 'closed'), request('p2', 2, 'u2', 'merged')]
+    });
+    expect(await new CollaborationReader(() => source).ownedWork(workspace, 'dave')).toEqual({
+      branches: 1,
+      requests: 0
+    });
+    const owners = queries.find(item => item.view === 'admin_tasks' && 'columns' in item.query);
+    expect(owners?.query).toMatchObject({ columns: expect.arrayContaining(['id', 'seq', 'succeeded_by']) });
+    const lookups = queries.filter(item => item.view === 'admin_prs' && 'columns' in item.query);
+    expect(lookups.map(({ query }) => ('columns' in query ? query.where['task_id'] : undefined))).toEqual([
+      { in: ['t3', 'u2'] }
+    ]);
   });
 
   it('没有分支也没有变更请求时两个数都是 0，不发多余的变更请求查询', async () => {

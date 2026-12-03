@@ -55,11 +55,17 @@ CREATE OR REPLACE VIEW public.admin_invitations WITH (security_barrier = true) A
     i.accepted_by, i.seq
   FROM admin_private.invitations i
   WHERE admin_private.can_manage(i.team_id, i.app_id);
-CREATE OR REPLACE VIEW public.admin_tasks WITH (security_barrier = true) AS
-  SELECT t.team_id, t.app_id, t.id, t.name, t.owner_id, t.base, t.origin_task_id, r.head, t.seq
-  FROM admin_private.tasks t
-  JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id
-  WHERE admin_private.can_read(t.team_id, t.app_id);
+-- 分支投影的接替三列（接替自、原起点、被谁接替）由 202612040256 追加：这里只在投影还不存在时建出最初的样子，按名称顺序重跑时
+-- 不把追加的列写回去（CREATE OR REPLACE VIEW 不能删列）
+DO $$ BEGIN
+  IF to_regclass('public.admin_tasks') IS NULL THEN
+    CREATE VIEW public.admin_tasks WITH (security_barrier = true) AS
+      SELECT t.team_id, t.app_id, t.id, t.name, t.owner_id, t.base, t.origin_task_id, r.head, t.seq
+      FROM admin_private.tasks t
+      JOIN admin_private.refs r ON r.team_id = t.team_id AND r.app_id = t.app_id AND r.ref = 'tasks/' || t.id
+      WHERE admin_private.can_read(t.team_id, t.app_id);
+  END IF;
+END $$;
 CREATE OR REPLACE VIEW public.admin_prs WITH (security_barrier = true) AS
   SELECT p.team_id, p.app_id, p.id, p.task_id, p.author_id, p.title, p.description, p.target, p.status, p.revision,
     p.candidate_id, p.subscribers, p.seq

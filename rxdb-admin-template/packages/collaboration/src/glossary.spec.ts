@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { glossary, protectionLevelWords, retiredTermsEn, retiredTermsZh } from './glossary.js';
+import { branchStateWords, glossary, protectionLevelWords, retiredTermsEn, retiredTermsZh } from './glossary.js';
+import { collaborationEnglish } from './messages.js';
 
 describe('术语表与停用说法判定（ADMIN-US-228，D-25 改写）', () => {
   it('每个概念只有一个中文词和一个英文词；指称这份数据的只有「工作台」（Workbench）', () => {
@@ -22,6 +23,13 @@ describe('术语表与停用说法判定（ADMIN-US-228，D-25 改写）', () =>
       expect(retiredTermsZh(level.zh)).toEqual([]);
       expect(retiredTermsEn(level.en)).toEqual([]);
     }
+  });
+
+  it('分支状态的六个固定词（C09）：被接替的分支叫「已被接替」（ADMIN-US-228 AC#2），英文是 Superseded（ADMIN-US-256）', () => {
+    expect(branchStateWords).toEqual(['仅在此设备', '已推送', '审核中', '已合并', '已被接替', '已归档']);
+    expect(collaborationEnglish['已被接替']).toBe('Superseded');
+    expect(retiredTermsZh('已被接替')).toEqual([]);
+    expect(retiredTermsEn('Superseded')).toEqual([]);
   });
 
   it('中文：停用说法报出位置；落在允许搭配里的不算', () => {

@@ -271,6 +271,37 @@ describe('退出工作台在 PostgreSQL 上（ADMIN-US-272）', () => {
     expect((await rejection(bench.op(editor, { type: 'leave' }))).code).toBe('forbidden');
   }, 60_000);
 
+  it('名下的分支更新过两次（ADMIN-US-256 接替登记）：已被接替的两条不计入，只算接替到最后的一条，遗留通知同样写 1 条分支', async () => {
+    const admin = person('succession-admin');
+    const editor = person('succession-editor');
+    const bench = await workbench(admin, [[editor, rolePresets.editor]]);
+    await pushed(bench, editor, 'kept');
+    const taskHead = async (taskId: string) =>
+      (
+        await pool.query<{ head: string }>(
+          'SELECT head FROM admin_private.refs WHERE team_id = $1 AND app_id = $2 AND ref = $3',
+          [...scoped(bench.space), `tasks/${taskId}`]
+        )
+      ).rows[0].head;
+    for (const [id, taskId] of [
+      ['kept-2', 'kept'],
+      ['kept-3', 'kept-2']
+    ])
+      await bench.op(editor, {
+        type: 'succeed',
+        id,
+        taskId,
+        expectedHead: await taskHead(taskId),
+        base: await head(bench.space),
+        commits: []
+      });
+
+    expect(await bench.op(editor, { type: 'leave' })).toMatchObject({ branches: 1, requests: 0 });
+    const written = await notices(bench.space);
+    expect(written).toHaveLength(1);
+    expect(written[0]).toMatchObject({ user_id: admin.id, details: { branches: 1, requests: 0 } });
+  }, 60_000);
+
   it('名下没有进行中的分支与变更请求（只读成员）：不写遗留通知，退出在成员表与审计里可查', async () => {
     const admin = person('quiet-admin');
     const viewer = person('quiet-viewer');
