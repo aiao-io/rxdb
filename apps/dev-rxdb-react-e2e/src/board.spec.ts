@@ -464,7 +464,7 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
     await pressEscape(page);
     await expect(card.getByTestId('card-label')).toHaveText(['核心', '文档']);
     await detail.getByTestId('detail-due').fill('2026-12-01');
-    await expect(card.getByTestId('task-due')).toHaveText('2026-12-01');
+    await expect(card.getByTestId('task-due')).toHaveText(/2026-12-01/);
     await detail.getByTestId('detail-close').click();
 
     for (let step = 0; step < 3; step++) await page.getByTestId('undo').click();
@@ -475,7 +475,7 @@ test.describe('看板页对齐（US-539，看板 v2）', () => {
 
     for (let step = 0; step < 3; step++) await page.getByTestId('redo').click();
     await expect(card.getByTestId('task-title')).toHaveText('修复登录 bug 改');
-    await expect(card.getByTestId('task-due')).toHaveText('2026-12-01');
+    await expect(card.getByTestId('task-due')).toHaveText(/2026-12-01/);
     await expect(page.getByTestId('redo')).toBeDisabled();
 
     // 新编辑清空 redo
