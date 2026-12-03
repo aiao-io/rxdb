@@ -202,9 +202,11 @@ describe('EntityList（真实组件）', () => {
       name: string;
       mode: 'default' | 'select';
       actionsMaxWidth: number | string;
+      attachTo: HTMLElement;
     }> = {}
   ) {
     const { wrapper, child } = mountWithRxDB(EntityList, rxdb, {
+      attachTo: inputs.attachTo,
       props: {
         namespace: inputs.namespace ?? 'public',
         name: inputs.name ?? 'Todo',
@@ -542,18 +544,25 @@ describe('EntityList（真实组件）', () => {
     });
   });
 
-  it('筛选弹层的可聚焦控件必须留在无障碍树内', async () => {
-    const { wrapper, component } = await renderList();
-    await FLUSH();
+  it('筛选弹层的可聚焦控件留在无障碍树内，Escape 关闭后焦点回到触发器', async () => {
+    const { wrapper } = await renderList({ attachTo: document.body });
+    const trigger = wrapper.findAll('button').find(button => button.text() === '筛选')!;
+    expect(trigger.attributes('aria-expanded')).toBe('false');
+    trigger.element.focus();
+    await trigger.trigger('click');
 
-    component.toggleFilterPopover();
-    await wrapper.vm.$nextTick();
-
-    // backdrop 与面板是 Teleport 下的兄弟节点，可聚焦控件都在面板里
-    const panel = document.body.querySelector('.rxdb-filter-popover-panel') as HTMLElement;
-    const focusables = panel.querySelectorAll('button, input, select, textarea, [tabindex]');
-    expect(focusables.length).toBeGreaterThan(0);
+    expect(trigger.attributes('aria-expanded')).toBe('true');
+    const panel = document.querySelector<HTMLElement>('[role="dialog"][aria-label="筛选"]')!;
+    expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
     expect(hiddenFocusablesIn(panel)).toEqual([]);
+
+    panel.focus();
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await wrapper.vm.$nextTick();
+    await vi.waitFor(() => {
+      expect(trigger.attributes('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(trigger.element);
+    });
   });
 
   it('选择模式：勾选后 selectionConfirmed 输出真实实体实例', async () => {

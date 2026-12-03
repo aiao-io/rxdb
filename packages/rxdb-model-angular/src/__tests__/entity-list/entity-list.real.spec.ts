@@ -78,7 +78,7 @@ class TeamNote extends EntityBase {
  *
  * 覆盖 namespace/name → InfiniteScrollingList 无限滚动加载、行内编辑批量合并
  * （真实 VTable 事件 → cellChanged → #enqueue → entityManager.mutations）、
- * 撤销/重做（真实 @aiao/rxdb-plugin-history）、筛选弹层（CDK Overlay + QueryBuilder）、
+ * 撤销/重做（真实 @aiao/rxdb-plugin-history）、筛选弹层（QueryBuilder）、
  * 选择模式 selectionConfirmed 输出与行删除。数据源为 `@aiao/rxdb-test/entities` 的
  * Todo 实体 + 内存本地适配器，查询语义全部来自 @aiao/rxdb 核心。
  */
@@ -488,12 +488,11 @@ describe('EntityListComponent（真实组件）', () => {
     await FLUSH();
     expect(component.tableRecords()).toHaveLength(3);
 
-    // 打开弹层 → CDK Overlay 渲染真实 QueryBuilderComponent
+    // 打开筛选弹层，渲染真实 QueryBuilderComponent
     component.toggleFilterPopover();
     fixture.detectChanges();
-    const overlay = document.body.querySelector('.cdk-overlay-container');
-    expect(overlay).toBeTruthy();
-    expect(overlay?.textContent).toContain('确定');
+    const panel = document.querySelector('[role="dialog"][aria-label="筛选"]');
+    expect(panel?.textContent).toContain('确定');
 
     // 用户输入条件 → 应用 → 列表按真实 where 过滤
     component.onQueryChange({
@@ -521,17 +520,25 @@ describe('EntityListComponent（真实组件）', () => {
     expect(component.tableRecords()).toHaveLength(3);
   });
 
-  it('筛选弹层的可聚焦控件必须留在无障碍树内', async () => {
-    const { fixture, component } = await renderList();
-    await FLUSH();
+  it('筛选弹层的可聚焦控件留在无障碍树内，Escape 关闭后焦点回到触发器', async () => {
+    const { fixture } = await renderList();
+    const host = fixture.nativeElement as HTMLElement;
+    const trigger = [...host.querySelectorAll('button')].find(button => button.textContent?.trim() === '筛选')!;
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    trigger.focus();
+    trigger.click();
+    await fixture.whenStable();
 
-    component.toggleFilterPopover();
-    fixture.detectChanges();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const panel = document.querySelector<HTMLElement>('[role="dialog"][aria-label="筛选"]')!;
+    expect(panel.querySelectorAll('button, input, select, textarea, [tabindex]').length).toBeGreaterThan(0);
+    expect(hiddenFocusablesIn(panel)).toEqual([]);
 
-    const overlay = document.body.querySelector('.cdk-overlay-container') as HTMLElement;
-    const focusables = overlay.querySelectorAll('button, input, select, textarea, [tabindex]');
-    expect(focusables.length).toBeGreaterThan(0);
-    expect(hiddenFocusablesIn(overlay)).toEqual([]);
+    panel.focus();
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('选择模式：勾选后 selectionConfirmed 输出真实实体实例', async () => {
