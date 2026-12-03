@@ -803,7 +803,7 @@ describe('EntityDetailComponent（真实组件）', () => {
       const nested = fixture.debugElement.query(By.directive(EntityListComponent))
         .componentInstance as EntityListComponent;
 
-      await nested.openCreateDialog();
+      nested.openCreateDialog();
       await vi.waitFor(() => expect(dialogs()[0]?.querySelector('form input[type="text"]')).toBeTruthy());
       const label = dialogs()[0]!.querySelector<HTMLInputElement>('form input[type="text"]')!;
       label.value = '子项输入';

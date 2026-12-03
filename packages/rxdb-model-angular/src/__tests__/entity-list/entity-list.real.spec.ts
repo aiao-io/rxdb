@@ -689,23 +689,26 @@ describe('EntityListComponent（真实组件）', () => {
     expect(viewed).toEqual([record]);
   });
 
-  it('view-action 懒加载对话框在组件销毁后不再打开（防 NG0205 竞态）', async () => {
-    await seedTodo('destroy-race');
+  it('view-action 与新增在调用当下同步打开对话框（不经懒加载 chunk，离线壳也能打开）', async () => {
+    await seedTodo('open-sync');
     const { fixture, component, viewed } = await renderList();
     await FLUSH();
     const record = component.tableRecords()[0];
+    const dialog = TestBed.inject(Dialog);
+    const dialogGone = () => vi.waitFor(() => expect(document.body.querySelector('.cdk-dialog-container')).toBeNull());
 
-    // 预热懒加载 chunk：让组件内 import() 在微任务内即完成，旧实现会在销毁后仍打开对话框
-    await import('../../entity-detail/entity-detail');
-
-    const openPromise = component.onIconClicked({ name: 'view-action', record });
-    fixture.destroy();
-    await openPromise;
-    await FLUSH();
-    await FLUSH();
-
+    // 不 await：详情对话框若藏在 import() 之后，调用返回时还没打开
+    component.onIconClicked({ name: 'view-action', record });
     expect(viewed).toEqual([record]);
-    expect(document.body.querySelector('.cdk-dialog-container')).toBeNull();
+    expect(dialog.openDialogs).toHaveLength(1);
+    dialog.closeAll();
+    await dialogGone();
+
+    component.openCreateDialog();
+    expect(dialog.openDialogs).toHaveLength(1);
+    dialog.closeAll();
+    await dialogGone();
+    fixture.destroy();
   });
 
   it('列头排序驱动 cursor orderBy 重查（默认 id desc，点列头切换字段序）', async () => {
@@ -1981,7 +1984,7 @@ describe('EntityListComponent（真实组件）', () => {
     const dialogButton = (text: string): HTMLButtonElement =>
       [...dialog()!.querySelectorAll<HTMLButtonElement>('button')].find(button => button.textContent?.trim() === text)!;
     async function openCreate(component: EntityListComponent): Promise<void> {
-      await component.openCreateDialog();
+      component.openCreateDialog();
       await vi.waitFor(() => expect(dialog()?.querySelector('form input[type="text"]')).toBeTruthy());
     }
     async function openEdit(component: EntityListComponent, title: string): Promise<void> {

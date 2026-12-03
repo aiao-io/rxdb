@@ -32,6 +32,7 @@ import {
   computed,
   effect,
   ErrorHandler,
+  forwardRef,
   inject,
   input,
   linkedSignal,
@@ -100,7 +101,16 @@ const loadErrorMessage = (error: unknown): string =>
  */
 @Component({
   selector: 'rxdb-entity-detail',
-  imports: [EntityFormComponent, EntityListComponent, EntityDialogComponent, Tabs, TabsList, TabsPanel, TabsTab],
+  imports: [
+    EntityFormComponent,
+    // 实体列表静态引用本组件（打开详情与新建对话框），两者互相引用
+    forwardRef(() => EntityListComponent),
+    EntityDialogComponent,
+    Tabs,
+    TabsList,
+    TabsPanel,
+    TabsTab
+  ],
   templateUrl: './entity-detail.html',
   styleUrl: './entity-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -43,7 +43,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   effect,
   ErrorHandler,
   forwardRef,
@@ -80,7 +79,11 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/angular/popover';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';
 import { of } from 'rxjs';
-import type { EntityDetailDialogData } from '../entity-detail/entity-detail';
+import {
+  EntityDetailComponent,
+  openEntityCreateDialog,
+  type EntityDetailDialogData
+} from '../entity-detail/entity-detail';
 import { entityDialogContainer } from '../entity-dialog/entity-dialog-container';
 import { EntityDialogComponent } from '../entity-dialog/entity-dialog.component';
 import { QueryTableComponent } from '../entity-table/query-table/query-table.component';
@@ -222,7 +225,6 @@ export class EntityListComponent implements OnDestroy {
   readonly #injector = inject(Injector);
   readonly #dialog = inject(Dialog);
   readonly #errorHandler = inject(ErrorHandler);
-  readonly #destroyRef = inject(DestroyRef);
 
   // ── Save coalescing ───────────────────────────────────────────────────
   readonly #pendingChanges = new Map<string, PendingEntityChange>();
@@ -749,7 +751,7 @@ export class EntityListComponent implements OnDestroy {
   async onIconClicked(event: { name: string; record: EntityTableRecord }): Promise<void> {
     if (event.name === 'view-action') {
       this.viewEntity.emit(event.record);
-      await this.#openViewDialog(event.record);
+      this.#openViewDialog(event.record);
       return;
     }
     if (event.name !== 'delete-action') return;
@@ -797,7 +799,12 @@ export class EntityListComponent implements OnDestroy {
     }
   }
 
-  async openCreateDialog(): Promise<void> {
+  /**
+   * 打开新建对话框：调用当下同步打开，表单数据在打开时快照（React / Vue 端 openCreateDialog 同语义）。
+   *
+   * @remarks 新增被阻断（无创建权限或 `creationChain` 已含当前实体）或没有可填字段时为 no-op。
+   */
+  openCreateDialog(): void {
     if (this.isCreateBlocked()) return;
 
     const fields = this.createFormFieldConfigs();
@@ -806,10 +813,6 @@ export class EntityListComponent implements OnDestroy {
 
     const meta = getEntityMetadata(cls);
     const relatedEntityProvider = this.#makeRelatedEntityProvider(this.draftParentEntity());
-
-    const { openEntityCreateDialog } = await import('../entity-detail/entity-detail');
-    // 懒加载 chunk 期间组件可能已被销毁（如测试 teardown），销毁后不再打开对话框
-    if (this.#destroyRef.destroyed) return;
 
     const dialogRef = openEntityCreateDialog(this.#dialog, {
       metadata: meta,
@@ -934,10 +937,6 @@ export class EntityListComponent implements OnDestroy {
 
   // ── Private helpers ───────────────────────────────────────────────────
 
-  /**
-   * 「查看」行 → 打开详情对话框：可写行走 edit 模式（内置弹窗修改），`_readonly` 行走 view 模式（无保存入口）。
-   * 关系 Tab 内嵌的列表同样走这里，套娃下钻；`editChain` 命中或未落库草稿时只 emit 不打开。
-   */
   #showSaveToast(): void {
     if (this.#saveToastTimer !== null) clearTimeout(this.#saveToastTimer);
     this.saveToast.set(true);
@@ -949,7 +948,11 @@ export class EntityListComponent implements OnDestroy {
     if (this.#deleteConfirmRecord() === null) this.#deleteConfirmRecord.set(record);
   }
 
-  async #openViewDialog(record: EntityTableRecord): Promise<void> {
+  /**
+   * 「查看」行 → 打开详情对话框：可写行走 edit 模式（内置弹窗修改），`_readonly` 行走 view 模式（无保存入口）。
+   * 关系 Tab 内嵌的列表同样走这里，套娃下钻；`editChain` 命中或未落库草稿时只 emit 不打开。
+   */
+  #openViewDialog(record: EntityTableRecord): void {
     const id = record['id'];
     if (typeof id !== 'string' || !id) return;
     if (this.editChain().includes(id)) return;
@@ -960,10 +963,6 @@ export class EntityListComponent implements OnDestroy {
     const meta = getEntityMetadata(cls);
     const formMode = record['_readonly'] === true ? 'view' : 'edit';
     const fields = buildFormFields(meta, formMode, this.modelI18n);
-
-    const { EntityDetailComponent } = await import('../entity-detail/entity-detail');
-    // 懒加载 chunk 期间组件可能已被销毁（如测试 teardown），销毁后不再打开对话框
-    if (this.#destroyRef.destroyed) return;
 
     const dialogRef = this.#dialog.open(EntityDetailComponent, {
       ...entityDialogContainer,
