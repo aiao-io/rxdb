@@ -123,6 +123,8 @@ overrides:
   typescript: 6.0.3
   undici@7: ^7.29.1
   vitest: 4.1.11
+  vitest>@opentelemetry/api: '-'
+  '@supabase/supabase-js>@opentelemetry/api': '-'
   vue: ^3.5.43
   yaml@1: ^1.10.3
 patchedDependencies:
