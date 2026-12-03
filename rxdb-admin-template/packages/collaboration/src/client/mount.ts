@@ -16,6 +16,7 @@ import { carriesInvitation } from './invitation-link.js';
 import { invitationsView } from './invitations-view.js';
 import { inviteView } from './invite-view.js';
 import { useLabels, type CollaborationLabels } from './labels.js';
+import { mountMainAction } from './main-action.js';
 import { membersView } from './members-view.js';
 import { mountMyChanges, myChangesPath } from './my-changes.js';
 import { notificationsView } from './notifications-view.js';
@@ -37,7 +38,7 @@ import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unav
 import type { MobileSignal } from './sync-group.js';
 import { defaultSyncWorkbench } from './sync-workbench.js';
 import type { TaskEntry } from './task-ledger.js';
-import { taskView, type TaskPrActions } from './task-view.js';
+import { taskView } from './task-view.js';
 import type { TeamDatabaseFactory } from './team-database.js';
 import { invitationEntry, offlineTasks, type TeamPickerActions } from './team-picker.js';
 import { tx, useTranslation, type Translate } from './translate.js';
@@ -416,6 +417,15 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       navigate: path => options.route.navigate(path),
       selectTab: tab => options.route.navigate(myChangesPath(tab)),
       mobile: options.mobile,
+      // 页底推送按钮旁的主动作（ADMIN-US-262）：与分支菜单里的同一个判定与执行
+      mainActions: target =>
+        mountMainAction(target, {
+          workbench,
+          navigate: path => options.route.navigate(path),
+          testid: 'my-changes-main-action',
+          translate: options.translate,
+          subscribeLanguage: options.subscribeLanguage
+        }),
       translate: options.translate,
       subscribeLanguage: options.subscribeLanguage
     });
@@ -619,7 +629,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         ...landed(),
         ...(context ? [context] : []),
         ...(behind ? [behind] : []),
-        ...(named ? [taskView(controller, perform, taskPr(), { fork: branch?.state === 'merged' })] : idle),
+        ...(named ? [taskView(controller, perform, { fork: branch?.state === 'merged' })] : idle),
         ...importing
       ];
       return { top, aside: [], main };
@@ -685,29 +695,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function dismissMessage() {
     controller.notify('');
     render();
-  }
-  /** 任务状态条里的 PR 入口：已有进行中的 PR 就去查看，否则在任务有同步过的提交、且有编辑权限时可以创建。 */
-  function taskPr(): TaskPrActions {
-    const task = controller.task!;
-    const data = controller.snapshot!;
-    const open = data.prs.find(pr => pr.taskId === task.context.taskId && ['draft', 'review'].includes(pr.status));
-    // 任务已有同步到服务端的提交时才可建 PR；远端头还是共享分支根，就是从空分支起步、一次都没同步过
-    const ready = task.remoteHead !== data.root && allows('create-change-request');
-    return {
-      openPr: open && { id: open.id, title: open.title },
-      showPr: id => {
-        prs.show(id);
-        view = 'prs';
-        render();
-      },
-      createPr:
-        ready ?
-          () =>
-            prs.openCreate({ id: task.context.taskId, name: task.name, remoteHead: task.remoteHead }, () => {
-              view = 'prs';
-            })
-        : undefined
-    };
   }
   /**
    * 历史页从合并版本打开它的变更请求（ADMIN-US-275 AC#2）：切到变更请求分区并选中它，停在「版本」页签——分支上的版本与作者

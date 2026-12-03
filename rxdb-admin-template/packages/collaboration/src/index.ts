@@ -45,8 +45,12 @@ export {
   syncDisabledReason,
   syncReasonCodes,
   type SyncCommand,
-  type SyncDisabledReason
+  type SyncDisabledReason,
+  type SyncReasonCommand
 } from './client/sync-reasons.js';
+// 主动作（ADMIN-US-262）：判定表与它的五种动作；入口的说法与执行，三端读 `useSyncWorkbench().mainAction`
+export { mainActionLabels, mountMainAction, runMainAction, type MainActionOptions } from './client/main-action.js';
+export type { SubmitOutcome } from './client/submit-command.js';
 export {
   SyncWorkbench,
   defaultSyncWorkbench,
@@ -60,6 +64,7 @@ export {
   type SpaceAccessState,
   type SyncAction,
   type SyncBranch,
+  type SyncMainAction,
   type SyncPushOutcome,
   type SyncPushRequest,
   type SyncRoundResult,
@@ -68,3 +73,4 @@ export {
   type SyncWorkbenchState
 } from './client/sync-workbench.js';
 export { roleIds, roleLabel, roleOf, rolePresets, type Role, type RoleId } from './roles.js';
+export { mainActionKinds, mainActionOf, type MainActionKind } from './submission.js';

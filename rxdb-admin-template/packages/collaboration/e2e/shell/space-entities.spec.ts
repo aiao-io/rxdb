@@ -5,7 +5,6 @@ import {
   actionIcon,
   bilingual,
   branchChip,
-  createPr,
   createRecord,
   createTask,
   deleteRecord,
@@ -22,6 +21,7 @@ import {
   login,
   logout,
   mainRecords,
+  mergeToMain,
   openView,
   pushBranch,
   rowOf,
@@ -118,7 +118,7 @@ test(
   bilingual,
   async ({ page, browser, baseURL }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
-    // 管理员（持有合并权）在无需审核的工作台里建两个实体的记录，经变更请求合并进主干
+    // 管理员（持有合并权）在无需审核的工作台里建两个实体的记录，一键合并进主干（ADMIN-US-262 步骤四）
     const adminSide = await accountContext(browser, baseURL, fixture.accounts.admin);
     const admin = adminSide.page;
     await enterWorkbench(admin);
@@ -127,16 +127,7 @@ test(
     await createRecord(admin, '资产分类', { 分类名: '甲分类' });
     await createRecord(admin, '资产', { 名称: '甲资产' }, { 分类: '甲分类' });
     await pushBranch(admin);
-    await createPr(admin);
-    await admin.getByRole('button', { name: t('送审'), exact: true }).click();
-    // 送审改了变更请求的版本：等列表跟上再生成预览，否则命令带的是旧版本（「版本已变化」）
-    await expect(admin.getByRole('button', { name: `主干种子 · ${t('待审核')}`, exact: true })).toBeVisible();
-    await admin.getByRole('button', { name: t('生成合并预览并检查'), exact: true }).click();
-    await expect(
-      admin.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
-    ).toBeVisible();
-    await admin.getByRole('button', { name: t('合并到主干'), exact: true }).click();
-    await expect(admin.getByRole('button', { name: `主干种子 · ${t('已合并')}`, exact: true })).toBeVisible();
+    await mergeToMain(admin);
     await adminSide.context.close();
 
     await login(page, fixture.accounts.viewer);
@@ -383,7 +374,7 @@ test(
 );
 
 test(
-  '内嵌编辑区与主干只读表都不在了；分支面板与状态条在实体页上方，创建变更请求、另存为新分支、放弃修改仍可用（AC#7）',
+  '内嵌编辑区与主干只读表都不在了；分支面板与状态条在实体页上方，另存为新分支、放弃修改仍可用（AC#7）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request, 0, 'none');

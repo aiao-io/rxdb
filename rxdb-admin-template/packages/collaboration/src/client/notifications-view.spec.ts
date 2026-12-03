@@ -11,7 +11,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-const notice = (id: string, overrides: Partial<Extract<Notice, { kind: 'change-request' }>> = {}): Notice => ({
+const notice = (id: string, overrides: Partial<Extract<Notice, { prId: string }>> = {}): Notice => ({
   id,
   userId: 'alice',
   prId: 'p1',
@@ -146,6 +146,33 @@ describe('通知', () => {
     await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(calls).toEqual(['read_notice:n1', 'open:n1']);
     expect(controller.loadPr).not.toHaveBeenCalled();
+  });
+  it('一步送审的三类通知（ADMIN-US-262 步骤三）：被请求审核、被请求合并、有新版本各有文案，行上带 data-notice-kind；写明是哪条变更请求；点开标为已读、读进变更请求并交给挂载方打开', async () => {
+    const { view, calls, open } = setup([
+      notice('n1', { kind: 'review-requested', at: 1 }),
+      notice('n2', { kind: 'merge-requested', at: 2 }),
+      notice('n3', { kind: 'new-version', at: 3, read: true })
+    ]);
+    const row = (id: string) => view.querySelector<HTMLButtonElement>(`[data-notice-id="${id}"]`)!;
+    expect(
+      [...view.querySelectorAll<HTMLButtonElement>('ul button')].map(item => [
+        item.dataset['noticeId'],
+        item.dataset['noticeKind']
+      ])
+    ).toEqual([
+      ['n3', 'new-version'],
+      ['n2', 'merge-requested'],
+      ['n1', 'review-requested']
+    ]);
+    expect(row('n1').textContent).toContain('采购电脑');
+    expect(row('n1').textContent).toContain('请你审核这条变更请求');
+    expect(row('n1').textContent).toContain('未读');
+    expect(row('n2').textContent).toContain('请你合并这条变更请求');
+    expect(row('n3').textContent).toContain('你批准或退回修改过的变更请求有了新版本');
+    expect(row('n3').textContent).toContain('已读');
+    row('n1').click();
+    await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    expect(calls).toEqual(['read_notice:n1', 'load_pr:p1', 'open:n1']);
   });
   it('没有通知时显示空状态；窗口之外还有更早的通知时提供加载入口', async () => {
     expect(setup([]).view.textContent).toContain('暂无通知');

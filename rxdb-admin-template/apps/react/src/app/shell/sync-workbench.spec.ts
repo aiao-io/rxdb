@@ -67,6 +67,14 @@ describe('React 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
     expect(result.current).toMatchObject({ action: 'pull', pullable: 2 });
   });
 
+  it('主动作（ADMIN-US-262）经同名键 mainAction 读到：没有时为 null，内核给出推送并送审后跟随', () => {
+    const fixture = installSyncGroupFixture();
+    const { result } = renderHook(() => useSyncWorkbench());
+    expect(result.current.mainAction).toBeNull();
+    act(() => fixture.set({ mainAction: { action: 'push-and-submit', prId: null, disabledReason: null } }));
+    expect(result.current.mainAction).toEqual({ action: 'push-and-submit', prId: null, disabledReason: null });
+  });
+
   it('六个授权快照夹具下 useSpaceAccess 读到的角色依次为管理员、合并者、编辑者、审核者、只读成员、自定义（AC#5）', () => {
     const roles = spaceAccessFixtures.map(fixture => {
       installSpaceAccessFixture(fixture.permissions);

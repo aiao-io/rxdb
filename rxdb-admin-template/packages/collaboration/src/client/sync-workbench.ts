@@ -7,6 +7,7 @@
  * 页面卸载只卸界面。快照不可变，变化时整体替换；键清单 {@link syncWorkbenchKeys} 是三端绑定与对称性测试的唯一来源。
  */
 import { CollaborationError, type Permission } from '../model.js';
+import { protectionOf } from '../protection.js';
 import { roleOf, type Role } from '../roles.js';
 import {
   snapshotGrants,
@@ -15,6 +16,7 @@ import {
   type SpaceFeatureState,
   type SpaceGrants
 } from '../space-features.js';
+import { mainActionOf, type MainActionKind } from '../submission.js';
 import { ActivityLog, type SyncActivity } from './activity-log.js';
 import {
   attentionActions,
@@ -35,7 +37,16 @@ import { oversizeReason, pushLimits, type PushLimits } from './push-limits.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
 import { focusOpenForm } from './space-leave.js';
-import { syncDisabledReason, type SyncCommand, type SyncDisabledReason } from './sync-reasons.js';
+import { sendMergeBranch, sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
+import { confirmSubmit, type SubmitAnswer, type SubmitDialogInput } from './submit-dialog.js';
+import {
+  syncDisabledReason,
+  viewDisabledReason,
+  type SyncCommand,
+  type SyncDisabledReason,
+  type SyncReasonCommand,
+  type SyncReasonState
+} from './sync-reasons.js';
 import { pendingPrefix } from './task-ledger.js';
 import {
   openTeamDatabase,
@@ -63,6 +74,7 @@ export const syncWorkbenchKeys = [
   'action',
   'pushDisabledReason',
   'pullDisabledReason',
+  'mainAction',
   'push',
   'pull',
   'check'
@@ -136,6 +148,19 @@ export interface SyncPulledVersion {
   readonly createdAt: number;
 }
 
+/**
+ * 主动作（ADMIN-US-262）：「我的修改」页与分支菜单里的同一个判定——动作（入口的 `data-action`）、它作用于哪条变更请求，以及停用原因。
+ * 动作由判定表（`submission.ts`）给出；停用原因沿用停用原因表：推送并送审、推送并请求合并按推送判定，送审与请求合并按 `submit` 判定，
+ * 查看变更请求从不停用。
+ */
+export interface SyncMainAction {
+  readonly action: MainActionKind;
+  /** 查看时是审核中的那一条，送审升级前未送审的那一条时是它；新建时为 null */
+  readonly prId: string | null;
+  /** 停用原因；可用时为 null */
+  readonly disabledReason: SyncDisabledReason | null;
+}
+
 /** 内核的状态快照与命令。 */
 export interface SyncWorkbenchState {
   readonly space: SyncSpace | null;
@@ -165,6 +190,8 @@ export interface SyncWorkbenchState {
   readonly action: SyncAction;
   readonly pushDisabledReason: SyncDisabledReason | null;
   readonly pullDisabledReason: SyncDisabledReason | null;
+  /** 当前分支的主动作（ADMIN-US-262）；在主干位置、分支不是我的或已合并、没有编辑权或还没读到工作台时为 null */
+  readonly mainAction: SyncMainAction | null;
   readonly push: () => Promise<void>;
   readonly pull: () => Promise<void>;
   /** 检查更新：只重读工作台的元数据与 ↓N，不导入版本、不推送，计一轮 */
@@ -241,6 +268,8 @@ export interface SyncWorkbenchDependencies {
   readonly location?: ShellLocationSignal;
   /** 打开推送确认条（ADMIN-US-229）；缺省是协作包的原生 DOM 确认条，单测换成替身 */
   readonly confirmPush?: (input: PushConfirmInput) => Promise<{ readonly message: string } | null>;
+  /** 打开送审对话框（ADMIN-US-262）；缺省是协作包的原生 DOM 对话框，单测换成替身 */
+  readonly confirmSubmit?: (input: SubmitDialogInput) => Promise<SubmitAnswer | null>;
   /** 单个版本的上限；缺省 10000 项、4 MiB，用例调小 */
   readonly limits?: PushLimits;
 }
@@ -471,6 +500,24 @@ export class SyncWorkbench {
   }
 
   /**
+   * 执行主动作里的送审类动作（ADMIN-US-262）：送审、推送并送审、请求合并、推送并请求合并与一键合并到主干（步骤四）。打开送审对话框
+   * （推送并送审时先列出将推送的记录，合并到主干时列出将进入主干的记录），一次确认后依次推送（计一轮）与送审（不计轮次；`submit` 命令的
+   * `expectedSource` 是云端分支头），合并到主干发 `merge_branch`（不计轮次）。停用、有未保存的输入或取消时什么都不做；推送失败停在
+   * 原地、不发送审；两步之间失败时停在「已推送」、不回滚，提示写明送审没有完成。收到 `stale`（分支在确认之前有了新的版本）重读之后再开
+   * 对话框、要求再确认；收到 `exists`（另一个标签页先送审了）重读之后交回已有的那一条。查看变更请求不经这里，由入口直接打开它。
+   *
+   * @returns 去向：送出去了、分支已有审核中的那一条、已合并到主干，或没有送出
+   */
+  async submit(): Promise<SubmitOutcome> {
+    const controller = this.#controller;
+    if (!controller || this.#confirming || !submittable(this.#state.mainAction)) return submitStopped;
+    if (!(await this.#saved(controller))) return submitStopped;
+    let step = await this.#submitOnce(controller, null);
+    while (step.kind === 'again') step = await this.#submitOnce(controller, step.notice);
+    return step;
+  }
+
+  /**
    * 最近活动（ADMIN-US-231）：本机最近 20 轮推送、拉取与检查更新，新的在前；没进入工作台时为空。其他标签页追加的随 `subscribe()`
    * 通知。
    *
@@ -530,6 +577,123 @@ export class SyncWorkbench {
     // 另存被确认或重试成功：原分支已跟上云端，它的分叉条目随之撤下；结果写明新分支名与下一步（AC#2）
     this.#attention?.store.remove(`diverged:${request.branchId}`);
     return forkedMessage(String(request.command?.['name'] ?? ''));
+  }
+
+  /** 送审的一次确认与发送（ADMIN-US-262）；交回 `again` 时要重读之后再确认（清单在确认之后有变化，或分支有了新的版本）。 */
+  async #submitOnce(controller: CollaborationController, notice: string | null): Promise<SubmitOutcome | SubmitAgain> {
+    const main = this.#state.mainAction;
+    // 重读之后这条分支已有审核中的变更请求（另一个标签页先送审了）：直接交回它
+    if (main?.action === 'view-change-request' && main.prId) return { kind: 'exists', prId: main.prId };
+    const task = controller.task;
+    const database = controller.teamDatabase();
+    const data = controller.snapshot;
+    if (!submittable(main) || !task || !database || !data) return submitStopped;
+    if (main.action === 'merge-to-main') return this.#mergeOnce(controller, task, database, notice);
+    const pushing = main.action === 'push-and-submit' || main.action === 'push-and-request-merge';
+    const captured = await database.tree.status();
+    const rows = pushing ? await this.#pushableRows(controller, database) : [];
+    if (!rows) return submitStopped;
+    const draft = main.prId ? data.prs.find(pr => pr.id === main.prId) : undefined;
+    const head = cloudHead(controller, task);
+    this.#confirming = true;
+    const answer = await (this.#deps.confirmSubmit ?? confirmSubmit)({
+      mode: requestsMerge(main.action) ? 'request-merge' : 'submit',
+      branchName: task.name,
+      title: draft?.title ?? task.name,
+      description: draft?.description ?? '',
+      versions: task.commits.filter(commit => commit.synced).length,
+      head,
+      rows,
+      unpushed: pushing ? 0 : this.#pushable,
+      schema: controller.schema(),
+      notice
+    }).finally(() => (this.#confirming = false));
+    if (!answer) return submitStopped;
+    // 送审的就是对话框写明的版本：只送审时是打开对话框之前取定的云端分支头，推送并送审时是这一轮推送确认的分支头。不在发送时重读
+    // 团队页：期间别处推送了，交给服务端按 stale 拒绝，重读之后再确认（RV-01a238dd36927ab68efaeef2740a6f3b）
+    const expected = pushing ? await this.#pushFirst(controller, database, rows, captured) : head;
+    return typeof expected === 'string' ? this.#send(controller, main, answer, expected) : expected;
+  }
+
+  /**
+   * 合并到主干的一次确认与发送（ADMIN-US-262 步骤四，AC#10）：对话框列出将进入主干的记录（{@link mergeRows}），确认即发
+   * `merge_branch`，`expectedSource` 是云端分支头；结果的提示与重读见 {@link sendMergeBranch}。云端分支头不在此设备的分支上（别的设备
+   * 推送过新的版本、还没拉取）时列不全将进入主干的记录：不打开对话框，提示先拉取。成功之后只重读（本机落地随 ADMIN-US-235）。
+   */
+  async #mergeOnce(
+    controller: CollaborationController,
+    task: NonNullable<CollaborationController['task']>,
+    database: TeamDatabase,
+    notice: string | null
+  ): Promise<SubmitOutcome | SubmitAgain> {
+    const head = cloudHead(controller, task);
+    const rows = await mergeRows(database, task.base, head);
+    if (!rows) {
+      controller.notify(tx('分支在云端有此设备还没有的版本：先拉取，再合并到主干'), 'warning');
+      return submitStopped;
+    }
+    this.#confirming = true;
+    const answer = await (this.#deps.confirmSubmit ?? confirmSubmit)({
+      mode: 'merge-to-main',
+      branchName: task.name,
+      title: task.name,
+      description: '',
+      versions: task.commits.filter(commit => commit.synced).length,
+      head,
+      rows,
+      unpushed: 0,
+      schema: controller.schema(),
+      notice
+    }).finally(() => (this.#confirming = false));
+    if (!answer) return submitStopped;
+    return sendMergeBranch(controller, {
+      taskId: task.context.taskId,
+      branchName: task.name,
+      title: answer.title,
+      description: answer.description,
+      expectedSource: head,
+      schema: controller.schema()
+    });
+  }
+
+  /**
+   * 推送并送审的推送那一步（ADMIN-US-229 的同一轮推送，计一轮）：成功交回这一轮云端确认的分支头（送审的 `expectedSource`）；捕获位
+   * 过期交回 `again`，重读清单之后再确认；推送没有完成（失败或被停用原因拦下）停在原地，不发送审，原因写在这一轮的结果提示里。
+   */
+  async #pushFirst(
+    controller: CollaborationController,
+    database: TeamDatabase,
+    rows: readonly PendingRow[],
+    captured: TreeStatus
+  ): Promise<string | SubmitAgain | SubmitOutcome> {
+    const round = this.#round;
+    if (await this.#pushRound(controller, database, rows.length, pushSummary(rows), captured))
+      return { kind: 'again', notice: tx('修改在确认之后有变化，已按最新的修改重读，请再确认一次') };
+    const result = this.#lastResult;
+    return this.#round > round && result?.kind === 'success' && result.branchHead ? result.branchHead : submitStopped;
+  }
+
+  /**
+   * 发送送审命令（分支是本机打开着的这条）；结果的提示与重读见 {@link sendSubmit}。
+   *
+   * @param expectedSource - 对话框写明的版本：只送审时是打开对话框之前取定的云端分支头，推送并送审时是这一轮推送确认的分支头
+   */
+  async #send(
+    controller: CollaborationController,
+    main: SyncMainAction,
+    answer: SubmitAnswer,
+    expectedSource: string
+  ): Promise<SubmitOutcome | SubmitAgain> {
+    const task = controller.task;
+    if (!task) return submitStopped;
+    return sendSubmit(controller, {
+      id: main.prId ?? crypto.randomUUID(),
+      taskId: task.context.taskId,
+      title: answer.title,
+      description: answer.description,
+      expectedSource,
+      merge: requestsMerge(main.action)
+    });
   }
 
   /** 一次确认与推送；返回 true 时捕获位已过期，要重新确认。 */
@@ -1026,13 +1190,17 @@ export class SyncWorkbench {
     const sessionExpired = !online && session.expiresAt > 0 && session.expiresAt <= now;
     const database = controller?.teamDatabase();
     const access = this.#composeAccess();
-    const branch = branchOf(controller, this.#pushable);
+    const here = controller?.task?.context.taskId ?? null;
+    // 这条分支上一键合并到主干的结果还没确认（ADMIN-US-262 AC#12）：确认之前不显示已合并
+    const merging = !!controller
+      ?.pendingRequests()
+      .some(item => item.type === 'merge_branch' && item.branchId === here);
+    const branch = branchOf(controller, this.#pushable, merging);
     // 当前分支的分叉与会拦同分支命令的待确认请求（ADMIN-US-232：按分支判定，别的分支上的不拦）
     const attention = this.#attentionItems(controller, now);
-    const here = controller?.task?.context.taskId ?? null;
     const diverged = attention.some(item => item.kind === 'diverged' && item.branchId === here);
     const pendingRequest = attention.some(item => item.kind === 'uncertain' && item.blocks && item.branchId === here);
-    const reasonState = {
+    const reasonState: SyncReasonState = {
       online,
       sessionExpired,
       databaseOpen: !!database,
@@ -1046,7 +1214,9 @@ export class SyncWorkbench {
       diverged,
       // 分支已合并：推送停用并写明出路（ADMIN-US-249 AC#17）；已归档随 ADMIN-US-253 接入
       branchClosed: branch?.state === 'merged' ? ('merged' as const) : null,
-      pushable: this.#pushable
+      pushable: this.#pushable,
+      // 云端分支头不是起点：有已推送的版本（ADMIN-US-262 的「没有可送审的修改」）
+      pushed: !!controller?.task && controller.task.remoteHead !== controller.task.base
     };
     const workspace = controller?.workspace;
     return Object.freeze({
@@ -1065,6 +1235,7 @@ export class SyncWorkbench {
       action: syncActionOf(this.#pullable, this.#pushable, diverged),
       pushDisabledReason: syncDisabledReason('push', reasonState),
       pullDisabledReason: syncDisabledReason('pull', reasonState),
+      mainAction: mainActionState(controller, branch, access, reasonState, merging),
       push: this.#push,
       pull: this.#pull,
       check: this.#check
@@ -1168,14 +1339,18 @@ function knownDiverged(controller: CollaborationController): boolean {
 /**
  * 当前位置（ADMIN-US-249 的「状态与计数的来源」）：未命名的工作分支是「主干」；已命名、云端未登记是「仅在此设备」；
  * 已登记的按它最近的变更请求：待审核是「审核中」，已合并是「已合并」，其余（没有、草稿、已关闭）是「已推送」。
- * 未推送条数与 ↑N 同口径，落后数取本机记录（ADMIN-US-230 拉取落地时累加）。
+ * 未推送条数与 ↑N 同口径，落后数取本机记录（ADMIN-US-230 拉取落地时累加）。一键合并到主干的结果还没确认时按 {@link branchPrs}。
  */
-function branchOf(controller: CollaborationController | undefined, pushable: number): SyncBranch | null {
+function branchOf(
+  controller: CollaborationController | undefined,
+  pushable: number,
+  merging: boolean
+): SyncBranch | null {
   const task = controller?.task;
   if (!controller || !task) return null;
   const id = task.context.taskId;
   if (task.nameSource === 'unnamed') return { id, name: '', state: 'trunk', unpushed: 0, behind: 0 };
-  const prs = controller.snapshot?.prs.filter(pr => pr.taskId === id) ?? [];
+  const prs = branchPrs(controller, id, merging);
   const latest = prs.find(pr => pr.status === 'review') ?? prs.find(pr => pr.status === 'merged');
   const state: SyncBranchState =
     !task.registered ? 'local'
@@ -1185,16 +1360,118 @@ function branchOf(controller: CollaborationController | undefined, pushable: num
   return { id, name: task.name, state, unpushed: pushable, behind: task.behind };
 }
 
-/** 推送成功的结果：推了几项到哪条分支、主干不变，以及下一步（这条分支有没有进行中的变更请求）。 */
+/**
+ * 推送成功的结果：推了几项到哪条分支、主干不变，以及下一步（ADMIN-US-262）——这条分支有审核中的变更请求时写明它与合并预览已随这次推送
+ * 更新（服务端在上传的同一事务里重新生成了预览）；没有时按判定表指向送审，无需审核时指向请求合并。
+ */
 function pushedOutcome(controller: CollaborationController, count: number): RoundOutcome {
   const task = controller.task;
   const taskId = task?.context.taskId;
-  const open = controller.snapshot?.prs.some(pr => pr.taskId === taskId && ['draft', 'review'].includes(pr.status));
-  const next = open ? tx('变更请求已指向新版本，合并预览需要重新生成') : tx('下一步：创建变更请求');
+  const data = controller.snapshot;
+  const reviewing = data?.prs.some(pr => pr.taskId === taskId && pr.status === 'review');
+  const merge = !!data && protectionOf(data.policy.stages) === 'none';
+  const next =
+    reviewing ?
+      tx('审核中的变更请求与合并预览已随这次推送更新')
+    : tx('下一步：{v0}', { v0: tx(nextStep(controller, merge)) });
   return {
     message: tx('已推送 {v0} 项到分支「{v1}」，主干未变。{v2}', { v0: count, v1: task?.name ?? '', v2: next }),
     branchHead: task?.remoteHead ?? null
   };
+}
+
+/**
+ * 推送之后的下一步（这条分支没有审核中的变更请求时）：需要审核时送审；无需审核时有合并权的合并到主干（ADMIN-US-262 步骤四），
+ * 没有的请求合并。
+ */
+function nextStep(controller: CollaborationController, merge: boolean): string {
+  if (!merge) return '送审';
+  return mayMerge(controller) ? '合并到主干' : '请求合并';
+}
+
+/** 调用者此刻能不能一键合并到主干：功能权限表的「合并到主干」一行（编辑与合并两项权限），读授权快照。 */
+function mayMerge(controller: CollaborationController): boolean {
+  return spaceFeatureState('merge-to-main', snapshotGrants(controller.teamDatabase())).state === 'available';
+}
+
+/**
+ * 这条分支的变更请求（团队页）。这条分支上一键合并到主干的结果还没确认时（ADMIN-US-262 AC#12），云端已合并的那条先不算：页面不显示
+ * 已合并，主动作停在「合并到主干」并按结果待确认停用；确认之后再按云端显示。
+ */
+function branchPrs(
+  controller: CollaborationController,
+  taskId: string,
+  merging: boolean
+): NonNullable<CollaborationController['snapshot']>['prs'] {
+  return controller.snapshot?.prs.filter(pr => pr.taskId === taskId && !(merging && pr.status === 'merged')) ?? [];
+}
+
+/**
+ * 将进入主干的记录（ADMIN-US-262 步骤四的对话框，读法同推送确认条）：分支起点之后、截至云端分支头的版本里的修改，按记录折成一行
+ * （{@link foldPending}）。云端分支头不在此设备的分支上时为 undefined。
+ */
+async function mergeRows(database: TeamDatabase, base: string, head: string): Promise<PendingRow[] | undefined> {
+  const { commits } = await database.tree.exportCommits({ afterCommitId: base });
+  const end = commits.findIndex(commit => commit.commitId === head);
+  return end < 0 ? undefined : foldPending(commits.slice(0, end + 1).flatMap(commit => commit.units));
+}
+
+/** 主动作此刻能送审：是送审类动作，且没有停用。 */
+function submittable(
+  main: SyncMainAction | null
+): main is SyncMainAction & { readonly action: Exclude<MainActionKind, 'view-change-request'> } {
+  return !!main && main.action !== 'view-change-request' && !main.disabledReason;
+}
+
+/** 请求合并类的动作（无需审核档）：对话框与提示用请求合并的说法。 */
+function requestsMerge(action: MainActionKind): boolean {
+  return action === 'request-merge' || action === 'push-and-request-merge';
+}
+
+/**
+ * 云端分支头（送审的 `expectedSource`，也是对话框写明的截至版本）：团队页里这条分支的头；团队页的窗口里没有这条分支时取本机最近确认的
+ * 远端头（推送确认之后两者相同）。
+ */
+function cloudHead(controller: CollaborationController, task: NonNullable<CollaborationController['task']>): string {
+  return controller.snapshot?.tasks.find(item => item.id === task.context.taskId)?.head ?? task.remoteHead;
+}
+
+/**
+ * 主动作（ADMIN-US-262）：判定表给出动作，停用原因沿用停用原因表（推送并送审类按推送，合并到主干按 `merge-to-main`，其余送审类按
+ * `submit`，查看变更请求只在结果待确认时停用，见 {@link viewDisabledReason}）。
+ * 本机打开着的分支就是我的分支（ADMIN-US-254 的移交交付之前，所有者就是建它的人）；团队页还没读到时不下结论。有没有合并权读功能权限表
+ * 的「合并到主干」一行；一键合并的结果还没确认时按 {@link branchPrs}。
+ */
+function mainActionState(
+  controller: CollaborationController | undefined,
+  branch: SyncBranch | null,
+  access: SpaceAccessState,
+  reasons: SyncReasonState,
+  merging: boolean
+): SyncMainAction | null {
+  const task = controller?.task;
+  const data = controller?.snapshot;
+  if (!controller || !task || !data || !branch || branch.state === 'trunk') return null;
+  const decision = mainActionOf({
+    protection: protectionOf(data.policy.stages),
+    canEdit: access.feature('create-change-request').state === 'available',
+    canMerge: access.feature('merge-to-main').state === 'available',
+    branch: { owner: true, pushed: reasons.pushed, closed: branch.state === 'merged' },
+    prs: branchPrs(controller, task.context.taskId, merging),
+    unpushed: reasons.pushable
+  });
+  if (!decision) return null;
+  const disabledReason =
+    decision.action === 'view-change-request' ?
+      viewDisabledReason(reasons)
+    : syncDisabledReason(reasonCommand(decision.action), reasons);
+  return Object.freeze({ action: decision.action, prId: decision.prId, disabledReason });
+}
+
+/** 主动作按停用原因表的哪个命令判定：推送并送审类按推送，合并到主干按 `merge-to-main`，其余按送审。 */
+function reasonCommand(action: MainActionKind): SyncReasonCommand {
+  if (action === 'push-and-submit' || action === 'push-and-request-merge') return 'push';
+  return action === 'merge-to-main' ? 'merge-to-main' : 'submit';
 }
 
 /**

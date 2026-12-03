@@ -157,6 +157,7 @@ export function execute(
   const previous = state.receipts[command.operationId];
   if (previous) return { result: receipt(state, user, command, previous), effects };
   const next = structuredClone(state);
+  const written = next.notifications.length;
   const result =
     membershipCommand(next, user, command, env) ??
     taskCommand(next, user, command, env, run) ??
@@ -164,8 +165,10 @@ export function execute(
     schemaCommand(next, user, command, run) ??
     discussionCommand(next, user, command, env, run);
   demand(result, 'invalid', '不支持的操作');
-  if (command.type === 'review' || command.type === 'merge' || command.type === 'pr_state')
-    notify(next, user.id, command.prId, null, [], env);
+  const noticed = noticePr(command);
+  // 同一事件对同一人只写一条（ADMIN-US-262）：命令里已按类别收到通知的成员不再收订阅者的通用通知
+  const specific = new Set(next.notifications.slice(written).map(notice => notice.userId));
+  if (noticed !== null) notify(next, user.id, noticed, null, [], env, specific);
   next.audit.push({
     id: env.id(),
     actorId: user.id,
@@ -184,6 +187,15 @@ export function execute(
   next.revision++;
   Object.assign(state, next);
   return { result: structuredClone(result), effects };
+}
+/**
+ * 给订阅者写通用通知的命令所属的变更请求：审核结论、合并、改状态与送审（送审即改为待审核，与 `pr_state` 同样通知；新建时只有作者
+ * 订阅，作者本人不收）。其余命令不写，为 null。送审、重新打开与再次推送另按类别写被请求审核、被请求合并与有新版本
+ * （ADMIN-US-262 步骤三，`discussion.ts`），收到了类别通知的人不再收这一条。
+ */
+function noticePr(command: Command): string | null {
+  if (command.type === 'review' || command.type === 'merge' || command.type === 'pr_state') return command.prId;
+  return command.type === 'submit' ? command.id : null;
 }
 function receipt(state: Workspace, user: Identity, command: Command, previous: Workspace['receipts'][string]) {
   // 拒绝邀请的人不是成员：重放只核对操作者与请求指纹，不要求查看权；其余命令的回执只给仍有查看权的成员
@@ -227,6 +239,9 @@ function auditDetails(command: Command, result: Record<string, unknown>): Record
 
 const threadActions = ['thread', 'reply', 'resolve_thread', 'edit_comment'];
 const text = (value: unknown) => (typeof value === 'string' ? value : null);
+/** 命令结果里的变更请求标识（一键合并到主干的变更请求由服务端新建，只在结果里）。 */
+const resultPr = (result: unknown) =>
+  typeof result === 'object' && result !== null ? text((result as Record<string, unknown>)['prId']) : null;
 /**
  * 审计事件所属的讨论线程：创建、回复、编辑、解决线程的事件，线程 ID 在 `threadId`（回复等）或 `id`（创建）里；
  * 其余事件为 null。审计分页的线程筛选与仓储写入审计时登记的线程列都以它为准。
@@ -236,13 +251,15 @@ export function auditThread(event: Audit): string | null {
   return text(event.details['threadId']) ?? text(event.details['id']);
 }
 /**
- * 审计事件所属的 PR：带 `prId` 的命令、PR 创建本身（`id`），以及属于某个 PR 的线程上的事件（`threadPr` 给出线程所属的 PR）；
- * 与 PR 无关的事件为 null。审计分页的 PR 筛选与仓储写入审计时登记的 PR 列都以它为准。
+ * 审计事件所属的 PR：带 `prId` 的命令、PR 创建本身与送审（`id`，ADMIN-US-262）、一键合并到主干（变更请求由服务端新建，标识在结果里，
+ * ADMIN-US-262 步骤四），以及属于某个 PR 的线程上的事件（`threadPr` 给出线程所属的 PR）；与 PR 无关的事件为 null。审计分页的 PR 筛选
+ * 与仓储写入审计时登记的 PR 列都以它为准。
  */
 export function auditPr(event: Audit, threadPr: (threadId: string) => string | undefined): string | null {
   const prId = text(event.details['prId']);
   if (prId !== null) return prId;
-  if (event.action === 'pr') return text(event.details['id']);
+  if (event.action === 'pr' || event.action === 'submit') return text(event.details['id']);
+  if (event.action === 'merge_branch') return resultPr(event.details['result']);
   const threadId = text(event.details['threadId']);
   return threadId === null ? null : (threadPr(threadId) ?? null);
 }

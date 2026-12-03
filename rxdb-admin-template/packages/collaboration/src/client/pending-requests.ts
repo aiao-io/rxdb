@@ -4,7 +4,7 @@
  * ADMIN-US-251）。
  *
  * @remarks
- * - 只有同一条分支、且两边都是会拦同分支命令的类型（推送、另存为新分支、合并该分支的变更请求）时才拦下新命令；不带分支的记录
+ * - 只有同一条分支、且两边都是会拦同分支命令的类型（推送、另存为新分支、合并该分支的变更请求、送审、一键合并到主干）时才拦下新命令；不带分支的记录
  *   （评论、审核结论、成员与设置）同样成为需要处理条目，但不拦任何命令，先后由服务端已有的预期修订号裁决。
  * - 带版本的命令（推送、另存）不存版本内容，只存幂等键与版本范围，重试时从本机库重新导出，避免 4 MiB 的请求体写进 `localStorage`。
  * - 请求体带明文令牌的命令不写记录（{@link declareUnrecorded}，ADMIN-US-245 声明邀请的四类）。
@@ -41,10 +41,18 @@ export interface PendingRequest {
 const uncertainPrefix = 'uncertain:';
 
 /**
- * 会拦同分支命令的命令类型（本故事声明：推送、另存为新分支、放弃本机修改并跟上与合并该分支的变更请求）。「放弃本机修改并跟上」是
- * 纯本机动作、不发命令，只作为被拦的一方出现。
+ * 会拦同分支命令的命令类型（本故事声明：推送、另存为新分支、放弃本机修改并跟上与合并该分支的变更请求；ADMIN-US-262 加上送审——
+ * 结果未知时再推送会让按原请求重试因分支头变化被 `stale` 拒绝——与步骤四的一键合并到主干 `merge_branch`：确认之前这条分支的推送与
+ * 合并到主干都停用，AC#12）。「放弃本机修改并跟上」是纯本机动作、不发命令，只作为被拦的一方出现。
  */
-export const blockingCommands: readonly string[] = ['upload', 'fork', 'discard-follow', 'merge'];
+export const blockingCommands: readonly string[] = [
+  'upload',
+  'fork',
+  'discard-follow',
+  'merge',
+  'submit',
+  'merge_branch'
+];
 
 /** 带版本的命令：记录里不存版本内容。 */
 export const versionedCommands: readonly string[] = ['upload', 'fork'];
@@ -105,6 +113,8 @@ const commandNames: Readonly<Record<string, string>> = {
   schema: '数据模式的修改',
   revoke_invite: '撤回邀请',
   pr: '创建变更请求',
+  submit: '送审',
+  merge_branch: '合并到主干',
   pr_state: '变更请求的状态修改',
   candidate: '合并预览的生成',
   task: '登记分支'

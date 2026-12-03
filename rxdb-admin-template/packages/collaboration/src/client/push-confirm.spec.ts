@@ -1,8 +1,11 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { assetSchema } from '../schema.testing.js';
+import { collaborationEnglish } from '../messages.js';
+import { assetLabels, assetSchema } from '../schema.testing.js';
+import { useLabels } from './labels.js';
 import { foldPending, type PendingUnit } from './pending-rows.js';
 import { confirmPush, pushConfirmPageSize, pushSummary } from './push-confirm.js';
+import { useTranslation } from './translate.js';
 
 let window: Window;
 beforeEach(() => {
@@ -120,5 +123,28 @@ describe('推送确认条（ADMIN-US-229 AC#1、AC#10）', () => {
     expect(onlySystem.textContent).toContain('没有字段差异');
     q('push-confirm-cancel')!.click();
     await expect(result).resolves.toBeNull();
+  });
+
+  it('英文界面：组标题、字段的改前 → 改后与自动摘要里的实体名和字段标签同样经词条表翻译，没有未翻译的文字（ADMIN-US-262 AC#9）', async () => {
+    useLabels(assetLabels);
+    useTranslation((key, values) =>
+      (collaborationEnglish[key.replace('collaboration.', '')] ?? key).replace(
+        /\{(v\d+)\}/g,
+        (_match, name: string) => values[name] ?? ''
+      )
+    );
+    try {
+      const result = confirmPush({ rows, branchName: '调整报价', schema: assetSchema });
+      const headings = [...document.querySelectorAll('[data-testid="push-confirm"] section > h3')];
+      expect(headings.map(node => node.textContent)).toEqual(['Asset (2)', 'Category (1)']);
+      const items = [...document.querySelectorAll<HTMLElement>('[data-testid="push-confirm-row"]')];
+      expect(items[1].textContent).toContain('Purchase price: 1 → 2');
+      expect(pushSummary(rows)).toBe('Asset: Added 1, Modified 1; Category: Deleted 1');
+      q('push-confirm-cancel')!.click();
+      await expect(result).resolves.toBeNull();
+    } finally {
+      useTranslation(undefined);
+      useLabels(undefined);
+    }
   });
 });

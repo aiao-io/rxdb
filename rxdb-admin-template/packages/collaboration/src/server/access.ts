@@ -27,14 +27,50 @@ export function openPr(state: Workspace, id: string): PullRequest {
   demand(pr.status !== 'closed' && pr.status !== 'merged', 'state', '变更请求已关闭或合并');
   return pr;
 }
+/**
+ * 分支是否已合并（名下有一条已合并的变更请求）：合并之后来源分支是终态（C09、C12），不能再推送、送审或重开变更请求。
+ * 局部状态要含这条分支名下的变更请求。
+ *
+ * @param state - 局部状态
+ * @param taskId - 分支
+ * @returns 已合并时为 true
+ */
+export function branchMerged(state: Workspace, taskId: string): boolean {
+  return Object.values(state.prs).some(pr => pr.taskId === taskId && pr.status === 'merged');
+}
+/**
+ * 还能撤销阻塞意见与处理讨论的变更请求（ADMIN-US-262 AC#13，契约 C12「退回修改与必须处理的讨论按分支延续」）：进行中的，或已关闭而分支
+ * 还没合并的——撤回或关闭不清除退回修改与必须处理的讨论，它们照样拦着这条分支，已关闭的那条上同样要能解除。已合并的、已合并分支上
+ * 已关闭的以 state 拒绝。局部状态要含这条分支名下的变更请求（判断分支是否已合并）。
+ *
+ * @param state - 局部状态
+ * @param id - 变更请求标识
+ * @returns 变更请求
+ */
+export function unmergedPr(state: Workspace, id: string): PullRequest {
+  const pr = prFor(state, id);
+  demand(
+    pr.status !== 'merged' && (pr.status !== 'closed' || !branchMerged(state, pr.taskId)),
+    'state',
+    '变更请求已关闭或合并'
+  );
+  return pr;
+}
+/**
+ * 能否管理这条变更请求（生成合并预览并选择冲突取值、改状态）：作者且持有 edit，或持有 merge。不是成员时为否。
+ *
+ * @param state - 局部状态（含全部成员）
+ * @param user - 调用者
+ * @param pr - 变更请求
+ * @returns 能管理时为 true
+ */
+export function mayManagePr(state: Workspace, user: Pick<Identity, 'id'>, pr: PullRequest): boolean {
+  const permissions = Object.hasOwn(state.members, user.id) ? state.members[user.id].permissions : [];
+  return (pr.authorId === user.id && permissions.includes('edit')) || permissions.includes('merge');
+}
 export function managePr(state: Workspace, user: Identity, pr: PullRequest): void {
   authorize(state, user, 'read');
-  demand(
-    (pr.authorId === user.id && state.members[user.id].permissions.includes('edit')) ||
-      state.members[user.id].permissions.includes('merge'),
-    'forbidden',
-    '没有管理此变更请求的权限'
-  );
+  demand(mayManagePr(state, user, pr), 'forbidden', '没有管理此变更请求的权限');
 }
 export function expected(actual: number | string | null, wanted: number | string | null): void {
   demand(actual === wanted, 'stale', '版本已变化，请刷新后重试', { current: actual });

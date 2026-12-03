@@ -7,13 +7,13 @@
 | 状态           | 数量 |
 | -------------- | ---: |
 | ✅ Done        |   31 |
-| 🚧 In Progress |    9 |
+| 🚧 In Progress |   10 |
 | 👀 In Review   |    0 |
-| 📝 Backlog     |   36 |
+| 📝 Backlog     |   35 |
 | 🚫 Blocked     |    5 |
 | **合计**       |   81 |
 
-## 进行中（9 条）
+## 进行中（10 条）
 
 - [ADMIN-US-227 同步工作台内核、三端同名绑定与顶栏同步组](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)：内核、三端绑定、停用原因表与替换示例已有实现；D-26 改写（2026-12-01）后顶栏只留全局入口、同步组改为单个同步按钮（先拉取后推送），单按钮、收起六个平台部件、账号只显示头像与对应的浏览器用例未做
 - [ADMIN-US-228 术语一次切换与协作用例迁移](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)：步骤一已合入（术语表、停用词门禁、留存文案、种子与文档）；步骤二豁免清单已清空，历史分区接上主干版本格式化函数，用例与 testid 迁移清单及其校验已合入；停用词走查与英文一遍未做
@@ -23,6 +23,7 @@
 - [ADMIN-US-238 工作台的实体页](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)：实体页、只读说明、未保存拦截、筛选入参与记录清单、从本机数据导入、授权未知已实现；D-25 后路由改到站点根，待用新地址三端复验与英文一遍
 - [ADMIN-US-249 工作分支：保存即有分支与顶栏分支芯片](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md)：阶段 A、B、C 都已有实现（位置模型、保存即得名、芯片下拉、改名、新建分支与带走修改）；D-25、D-26 后直接推送的例外删去，芯片在平台状态栏插槽（根 US-545）交付后移到底部、菜单加条件主动作；其余 AC 的浏览器用例、窄屏与英文一遍未做
 - [ADMIN-US-250 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md)：锁、通道、遮罩与跟随已有实现（单测）；D-25 后遮罩的出路改为经账号菜单进入本机数据；双标签页浏览器用例、事后核对与刷新后的撤销边界未做
+- [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)：步骤一至三已有实现：送审命令与同一事务重算（服务端合一）；「我的修改」页与分支菜单的主动作、送审对话框、撤回与重新打开（主动作与对话框）；列表与页面的预览待刷新、打开即重算、被请求审核、被请求合并与有新版本三类通知（预览待刷新与通知）。一键合并到主干（步骤四）与退回修改、必须处理的讨论按分支延续（步骤五，AC#13）也已实现；Edge 三档实测在门槛内；独立安全评审两条发现已修复并复核，步骤五的增量评审进行中；三端与中英文一遍只差「两个标签页同时送审」一条（本机库跨标签页撞锁，随 ADMIN-US-250）；本机落地随 ADMIN-US-235、分支归档随 ADMIN-US-253
 - [ADMIN-US-269 旧 AC 连续性对照表与证据入口校验](stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)：对照表与证据入口校验已随产品根 `test` 运行；登记的全部证据入口通过待全栈用例三端复验
 
 ## 待评审（0 条）
@@ -130,7 +131,7 @@
 ### ADMIN-EPIC-009 主干保护与审核精简
 
 - 🚫 [ADMIN-US-261 直接推送到主干](stories/collaboration/ADMIN-US-261-direct-push-to-main.md)（Blocked：D-25 不交付，一键合并并入 ADMIN-US-262）
-- ⬜ [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)
+- 🚧 [ADMIN-US-262 一步送审与请求合并](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)
 - ⬜ [ADMIN-US-263 审核一屏完成：合并条件清单、批准并合并与自动合并](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)
 - ⬜ [ADMIN-US-264 主干无冲突前进时保留已有批准（空间开关）](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)（价值待证）
 - ⬜ [ADMIN-US-275 压缩合并：每次合并在主干上只留一个单父版本](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md)

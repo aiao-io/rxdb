@@ -25,7 +25,17 @@ export function teamSummary(state: Workspace, user: Identity): WorkspaceSummary 
     earlier: { prs: false, tasks: false, notices: false },
     invitations: view.invitations,
     presence: [],
-    auditCount: view.auditCount
+    auditCount: view.auditCount,
+    // 与读取路径一样只带审核中变更请求的当前预览（ADMIN-US-262 的「预览待刷新」）
+    previews: Object.fromEntries(
+      view.prs
+        .filter(pr => pr.status === 'review' && pr.candidateId !== null)
+        .map(pr => view.candidates[pr.candidateId!])
+        .map(({ id, source, target, policyVersion, schemaVersion }) => [
+          id,
+          { id, source, target, policyVersion, schemaVersion }
+        ])
+    )
   };
 }
 /** 团队页视图还原成读取结果（{@link TeamPage}），供替身读取接口返回。 */
@@ -45,7 +55,8 @@ export function teamPageOf(summary: WorkspaceSummary): TeamPage {
     prs: summary.prs,
     earlier: { prs: summary.earlier.prs, tasks: summary.earlier.tasks },
     notices: { notices: summary.notifications, earlier: summary.earlier.notices, unread: summary.unread },
-    auditCount: summary.auditCount
+    auditCount: summary.auditCount,
+    previews: summary.previews
   };
 }
 /** 参照模型下一个 PR 的详情：它的候选、审核、讨论与审批进度。 */

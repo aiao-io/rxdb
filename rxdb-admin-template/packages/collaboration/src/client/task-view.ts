@@ -6,16 +6,6 @@ import { tx } from './translate.js';
 /** 任务视图用到的控制器部分。 */
 export type TaskViewController = Pick<CollaborationController, 'task' | 'online' | 'unsavedInput' | 'fork'>;
 
-/** 任务视图里与 PR 相关的入口，由挂载方提供；不传则不显示。 */
-export interface TaskPrActions {
-  /** 这个任务进行中的 PR（草稿或待审核）；有的话显示「查看 PR」而不是「创建 PR…」。 */
-  openPr?: { id: string; title: string };
-  /** 打开「创建 PR」对话框；任务还没有同步过的提交、或没有编辑权限时为 undefined。 */
-  createPr?: () => void;
-  /** 切到 PR 分区并选中这个 PR。 */
-  showPr?: (id: string) => void;
-}
-
 /** 操作条的可选入口。 */
 export interface TaskViewOptions {
   /**
@@ -26,22 +16,17 @@ export interface TaskViewOptions {
 }
 
 /**
- * 当前分支的操作条（ADMIN-US-249 起位置与状态在顶栏分支芯片与上下文条里，这里不再写分支名与状态行）：创建或查看变更请求、
- * 已合并分支的另存为新分支，以及「有未保存的输入」与历史恢复的说明。推送与拉取在顶栏同步组里（ADMIN-US-229）；「放弃修改」迁到「我的修改」页
- * （ADMIN-US-231 AC#8 接替 ADMIN-US-238 AC#7 里的这个入口）。记录的新增、修改与删除在
+ * 当前分支的操作条（ADMIN-US-249 起位置与状态在顶栏分支芯片与上下文条里，这里不再写分支名与状态行）：已合并分支的另存为新分支，以及
+ * 「有未保存的输入」与历史恢复的说明。推送与拉取在顶栏同步组里（ADMIN-US-229）；「放弃修改」迁到「我的修改」页（ADMIN-US-231 AC#8
+ * 接替 ADMIN-US-238 AC#7 里的这个入口）；创建或查看变更请求由「我的修改」页与分支菜单里的主动作接替（ADMIN-US-262）。记录的新增、修改与删除在
  * 应用渲染的实体页里，每次保存都进入分支工作树；表单里还没点保存的输入不在工作树里，编辑界面报告有这样的输入时（ADMIN-US-205 AC#5）
  * 另起一行标出，这时推送与切换都会被拦下。
  */
-export function taskView(
-  controller: TaskViewController,
-  perform: Perform,
-  pr: TaskPrActions = {},
-  options: TaskViewOptions = {}
-): HTMLElement {
+export function taskView(controller: TaskViewController, perform: Perform, options: TaskViewOptions = {}): HTMLElement {
   const task = controller.task!;
   const view = element('section', '', 'space-y-2');
   view.dataset['testid'] = 'branch-actions';
-  view.append(actions(controller, perform, pr, options));
+  view.append(actions(controller, perform, options));
   if (controller.unsavedInput) view.append(unsavedLine());
   if (task.restoring) view.append(alert('修改来自历史版本的恢复，推送后形成新的版本', 'info'));
   return view;
@@ -61,18 +46,8 @@ function unsavedLine(): HTMLElement {
   return box;
 }
 
-function actions(
-  controller: TaskViewController,
-  perform: Perform,
-  pr: TaskPrActions,
-  options: TaskViewOptions
-): HTMLElement {
+function actions(controller: TaskViewController, perform: Perform, options: TaskViewOptions): HTMLElement {
   const bar = element('div', '', 'flex flex-wrap items-center gap-2');
-  if (pr.openPr && pr.showPr) {
-    const target = pr.openPr.id;
-    bar.append(button('查看变更请求', () => pr.showPr!(target), false, { icon: 'git-pull-request' }));
-  } else if (pr.createPr)
-    bar.append(button('创建变更请求…', pr.createPr, false, { icon: 'git-pull-request', testid: 'branch-create-pr' }));
   if (options.fork)
     bar.append(
       button('另存为新分支…', () => openFork(controller, perform), !controller.online, {

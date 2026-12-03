@@ -84,7 +84,6 @@ test(
     await createRecord(page, '资产分类', { 分类名: '已推送的' });
     await pushBranch(page);
     await createPr(page);
-    await page.getByRole('button', { name: t('送审'), exact: true }).click();
     await expect(
       page.getByTestId('space-page').getByRole('button', { name: `乙 · ${t('待审核')}`, exact: true })
     ).toBeVisible();
@@ -96,11 +95,11 @@ test(
     await login(merger, fixture.accounts.merger);
     await enterWorkbench(merger);
     await openPr(merger, `乙 · ${t('待审核')}`);
-    await merger.getByRole('button', { name: t('生成合并预览并检查'), exact: true }).click();
+    // 送审时服务端已生成合并预览（ADMIN-US-262），打开即可合并
     await expect(
       merger.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: 0, v1: 0 }), { exact: true })
     ).toBeVisible();
-    await merger.getByRole('button', { name: t('合并到主干'), exact: true }).click();
+    await merger.getByTestId('pr-merge').click();
     await expect(
       merger.getByTestId('space-page').getByRole('button', { name: `乙 · ${t('已合并')}`, exact: true })
     ).toBeVisible();

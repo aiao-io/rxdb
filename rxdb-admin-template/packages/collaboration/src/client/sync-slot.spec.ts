@@ -29,8 +29,9 @@ function setup(mount: typeof mountSyncSlot = mountSyncSlot) {
   };
   const load = vi.fn(async () => module);
   const host = document.createElement('div') as unknown as HTMLElement;
-  const dispose = mount(host, { signal, load });
-  return { signal, module, load, unmountGroup, unmountChip, unmountStatus, host, dispose };
+  const navigate = vi.fn();
+  const dispose = mount(host, { signal, load, navigate });
+  return { signal, module, load, navigate, unmountGroup, unmountChip, unmountStatus, host, dispose };
 }
 
 describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：分支与状态进底部状态栏）', () => {
@@ -63,6 +64,8 @@ describe('同步部件的槽位（ADMIN-US-227；ADMIN-US-249 候选阶段 D：�
     for (const slot of [branch, status]) slot.signal.set(space);
     await flush();
     expect(branch.module.mountBranchChip).toHaveBeenCalledOnce();
+    // 分支菜单里的主动作（ADMIN-US-262）打开变更请求页要用应用的导航
+    expect(vi.mocked(branch.module.mountBranchChip).mock.calls[0]![1].navigate).toBe(branch.navigate);
     expect(branch.module.mountSyncGroup).not.toHaveBeenCalled();
     expect(status.module.mountSyncStatus).toHaveBeenCalledOnce();
     expect(status.module.mountBranchChip).not.toHaveBeenCalled();

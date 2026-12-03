@@ -105,7 +105,9 @@ describe('任务提交：平台交换记录，首个新提交的第一父是任�
       await act(space, { type: 'upload', register: null, taskId: 't', expectedHead: root, commits: [first, second] })
     ).toEqual({
       taskId: 't',
-      head: 'b'
+      head: 'b',
+      // 分支上没有审核中的变更请求：上传不重新生成合并预览（ADMIN-US-262）
+      preview: null
     });
     expect(space.store.record('a')).toEqual(first);
     expect(space.store.record('b')).toEqual(second);

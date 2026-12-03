@@ -41,39 +41,54 @@ export async function act(page: Page, workspace: { teamId: string; appId: string
   return response.body;
 }
 /**
+ * PostgREST 正在重载结构缓存时（503 `PGRST002`：一次性栈刚起来、或夹具刚改过数据库对象之后）短暂重试，至多约 5 秒；其余结果原样交回。
+ * 同验证页 v10 的做法，免得一轮里第一个读取撞上重载而失败。
+ */
+async function settledRead(read: () => Promise<{ status: number; text: string }>) {
+  for (let attempt = 0; ; attempt++) {
+    const response = await read();
+    if (response.status !== 503 || !response.text.includes('PGRST002') || attempt >= 20) return response;
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+}
+/**
  * 以页面里的会话直接读 Supabase：PostgREST 上 public 下的只读投影与读取函数，可见范围由 RLS 按这个会话裁决，
  * 与浏览器界面的读取同一条路径（读取不经协作命令入口）。
  */
 export async function rest(page: Page, fixture: StackKeys, path: string) {
-  const response = await page.evaluate(
-    async ({ url, key, path }) => {
-      const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
-      if (!storage) throw new Error('Missing authenticated test session');
-      const session = JSON.parse(localStorage.getItem(storage)!) as { access_token: string };
-      const response = await fetch(`${url}/rest/v1/${path}`, {
-        headers: { apikey: key, Authorization: `Bearer ${session.access_token}` }
-      });
-      return { status: response.status, text: await response.text() };
-    },
-    { url: fixture.supabaseUrl, key: fixture.supabaseKey, path }
+  const response = await settledRead(() =>
+    page.evaluate(
+      async ({ url, key, path }) => {
+        const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
+        if (!storage) throw new Error('Missing authenticated test session');
+        const session = JSON.parse(localStorage.getItem(storage)!) as { access_token: string };
+        const response = await fetch(`${url}/rest/v1/${path}`, {
+          headers: { apikey: key, Authorization: `Bearer ${session.access_token}` }
+        });
+        return { status: response.status, text: await response.text() };
+      },
+      { url: fixture.supabaseUrl, key: fixture.supabaseKey, path }
+    )
   );
   return parsed<unknown>(`GET /rest/v1/${path}`, response);
 }
 /** 以页面里的会话调用一个读取函数（与浏览器的读取同样经 PostgREST 的 `rpc`，POST 带 JSON 参数）。 */
 export async function rpc(page: Page, fixture: StackKeys, fn: string, args: Record<string, unknown>) {
-  const response = await page.evaluate(
-    async ({ url, key, fn, args }) => {
-      const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
-      if (!storage) throw new Error('Missing authenticated test session');
-      const session = JSON.parse(localStorage.getItem(storage)!) as { access_token: string };
-      const response = await fetch(`${url}/rest/v1/rpc/${fn}`, {
-        method: 'POST',
-        headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(args)
-      });
-      return { status: response.status, text: await response.text() };
-    },
-    { url: fixture.supabaseUrl, key: fixture.supabaseKey, fn, args }
+  const response = await settledRead(() =>
+    page.evaluate(
+      async ({ url, key, fn, args }) => {
+        const storage = Object.keys(localStorage).find(item => item.startsWith('admin-collaboration-auth:'));
+        if (!storage) throw new Error('Missing authenticated test session');
+        const session = JSON.parse(localStorage.getItem(storage)!) as { access_token: string };
+        const response = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+          method: 'POST',
+          headers: { apikey: key, Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(args)
+        });
+        return { status: response.status, text: await response.text() };
+      },
+      { url: fixture.supabaseUrl, key: fixture.supabaseKey, fn, args }
+    )
   );
   return parsed<unknown>(`POST /rest/v1/rpc/${fn}`, response);
 }

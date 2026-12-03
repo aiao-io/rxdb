@@ -5,6 +5,7 @@ import type {
   Notice,
   NoticeKind,
   Permission,
+  PreviewStamp,
   PullRequest,
   Review,
   StoredCandidate,
@@ -145,6 +146,13 @@ export const candidateSummaryColumns = [
   'actor_id',
   'at'
 ] as const;
+/**
+ * 团队页补读的预览摘要的五列（ADMIN-US-262「预览待刷新」）：标识、分支版本、主干版本、策略修订与数据模式版本，判定是否仍是当前的
+ * 只要这些（`preview.ts`），不读冲突、检查与变更内容。
+ */
+export const previewColumns = ['id', 'source', 'target', 'policy_version', 'schema_version'] as const;
+/** 预览摘要的五列（{@link previewColumns}）。 */
+export type PreviewRow = Pick<CandidateRow, (typeof previewColumns)[number]>;
 /** 审核行的列。 */
 export const reviewColumns = [
   'id',
@@ -210,6 +218,14 @@ export const candidateOf = (row: CandidateRow): StoredCandidate => ({
   actorId: row.actor_id,
   at: asNumber(row.at),
   changes: row.changes
+});
+/** 预览摘要的五列转成判定用的 {@link PreviewStamp}。 */
+export const previewOf = (row: PreviewRow): PreviewStamp => ({
+  id: row.id,
+  source: row.source,
+  target: row.target,
+  policyVersion: row.policy_version,
+  schemaVersion: row.schema_version
 });
 /** 审核行转模型；撤销他人阻塞意见的记录才带 `dismissedReviewerId`。 */
 export const reviewOf = (row: ReviewRow): Review => {

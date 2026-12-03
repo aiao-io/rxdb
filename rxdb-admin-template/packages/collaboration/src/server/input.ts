@@ -105,6 +105,10 @@ const shapes: Record<Command['type'], Record<string, Rule>> = {
   upload: { taskId: id, expectedHead: id, commits, register: registration },
   fork: { id, name: label, taskId: id, expectedHead: id, commits },
   pr: { id, taskId: id, title, description: text, target: oneOf('shared') },
+  // 送审（ADMIN-US-262）：标题与说明的校验同 pr；变更请求的目标只有主干，请求里不接受目标（C12）
+  submit: { id, taskId: id, title, description: text, expectedSource: id },
+  // 一键合并到主干（ADMIN-US-262 步骤四）：标题与说明的校验同送审；变更请求标识由服务端生成，不接受目标分支（C12）
+  merge_branch: { taskId: id, title, description: text, expectedSource: id },
   pr_state: { prId: id, status: oneOf('draft', 'review', 'closed'), expectedRevision: integer },
   candidate: { prId: id, expectedRevision: integer, resolutions: list(resolution, 10000) },
   review: {

@@ -10,7 +10,7 @@ import { CollaborationRepository } from './repository.js';
 import { servicePasswordStatement, serviceRole } from './service-role.js';
 
 /**
- * 协作专用数据库角色的权限边界（ADMIN-US-220 AC#4）：它能执行全部命令（见 `contract.integration.spec.ts` 的「全部 21 种命令」，
+ * 协作专用数据库角色的权限边界（ADMIN-US-220 AC#4）：它能执行全部命令（见 `contract.integration.spec.ts` 的「全部 23 种命令」，
  * 两个入口都以它连库），这里证明它做不了协作之外的事——不是超级用户、不能绕过行级安全、读写不了 auth 等其他 schema、
  * 改不了表结构与行级策略、读不到初始化密钥、不能改写只追加的表、不能直接写 realtime、不能借别的角色的身份；
  * 迁移里没有口令，角色只在部署步骤设置口令之后才能登录。

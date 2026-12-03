@@ -1,7 +1,7 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Perform } from './elements.js';
-import { taskView, type TaskPrActions, type TaskViewController } from './task-view.js';
+import { taskView, type TaskViewController } from './task-view.js';
 import type { TaskView } from './team-tasks.js';
 import { useTranslation } from './translate.js';
 
@@ -42,7 +42,6 @@ function setup(
   options: {
     online?: boolean;
     unsaved?: boolean;
-    pr?: TaskPrActions;
     fork?: boolean;
   } = {}
 ) {
@@ -55,7 +54,7 @@ function setup(
   const perform: Perform = async work => {
     await work();
   };
-  const view = taskView(controller, perform, options.pr, { fork: options.fork ?? true });
+  const view = taskView(controller, perform, { fork: options.fork ?? true });
   const buttons = (name: string) => [...view.querySelectorAll('button')].filter(node => node.textContent === name);
   const texts = () => [...view.querySelectorAll('p')].map(node => node.textContent);
   return { controller, view, buttons, texts };
@@ -116,18 +115,9 @@ describe('任务视图的动作', () => {
     expect(document.querySelector('dialog')).toBeNull();
     expect(setup(open(), { online: false }).buttons('另存为新分支…')[0].disabled).toBe(true);
   });
-  it('挂载方给出创建入口时显示「创建 PR…」；任务已有进行中的 PR 时改为「查看 PR」；都不给时两者都没有', async () => {
-    const createPr = vi.fn();
-    const showPr = vi.fn();
-    const creatable = setup(open(), { pr: { createPr } });
-    expect(creatable.buttons('查看变更请求')).toHaveLength(0);
-    creatable.buttons('创建变更请求…')[0].click();
-    await vi.waitFor(() => expect(createPr).toHaveBeenCalledTimes(1));
-    const existing = setup(open(), { pr: { createPr, showPr, openPr: { id: 'p1', title: '采购' } } });
-    expect(existing.buttons('创建变更请求…')).toHaveLength(0);
-    existing.buttons('查看变更请求')[0].click();
-    await vi.waitFor(() => expect(showPr).toHaveBeenCalledWith('p1'));
-    const none = setup(open());
-    expect([...none.buttons('创建变更请求…'), ...none.buttons('查看变更请求')]).toHaveLength(0);
+  it('操作条不再有创建或查看变更请求的入口（ADMIN-US-262 接替 ADMIN-US-238 AC#7 的这个入口：由「我的修改」页与分支菜单里的主动作接替）', () => {
+    const { view, buttons } = setup(open({ remoteHead: 'c1', localHead: 'c1' }));
+    expect([...buttons('创建变更请求…'), ...buttons('查看变更请求'), ...buttons('送审')]).toHaveLength(0);
+    expect(view.querySelector('[data-testid="branch-create-pr"]')).toBeNull();
   });
 });

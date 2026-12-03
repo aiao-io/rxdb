@@ -27,7 +27,8 @@ const reasonState: SyncReasonState = {
   pendingRequest: false,
   diverged: false,
   branchClosed: null,
-  pushable: 3
+  pushable: 3,
+  pushed: true
 };
 
 /** 一个可变的内核替身：`set()` 改现场并通知；动作按 ↓N 与 ↑N 推导，与内核同一个函数。 */
@@ -60,6 +61,7 @@ function source(initial: Partial<SyncReasonState> = {}) {
         action: syncActionOf(pullable, reasons.pushable, reasons.diverged),
         pushDisabledReason: syncDisabledReason('push', reasons),
         pullDisabledReason: syncDisabledReason('pull', reasons),
+        mainAction: null,
         push,
         pull,
         check,
@@ -82,7 +84,10 @@ function source(initial: Partial<SyncReasonState> = {}) {
   return { fake, push, pull, check };
 }
 
-function mount(initial: Partial<SyncReasonState> = {}, options: { mobile?: boolean; navigate?: (path: string) => void } = {}) {
+function mount(
+  initial: Partial<SyncReasonState> = {},
+  options: { mobile?: boolean; navigate?: (path: string) => void } = {}
+) {
   const host = document.createElement('div');
   document.body.append(host);
   const workbench = source(initial);
@@ -201,7 +206,9 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(q('sync-check')).toBeNull();
 
     q('sync-action-menu')!.click();
-    q('sync-check')!.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }) as unknown as Event);
+    q('sync-check')!.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }) as unknown as Event
+    );
     expect(q('sync-check')).toBeNull();
     expect(document.activeElement).toBe(q('sync-action-menu'));
 

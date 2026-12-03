@@ -21,7 +21,7 @@ import {
 } from '../model.js';
 import { authorize } from './access.js';
 import { auditPr, auditThread } from './engine.js';
-import { blockers, progress } from './governance.js';
+import { branchBlocking, progress } from './governance.js';
 
 /**
  * 读取的参照模型（测试用）：在完整的内存工作区上，按与 public 只读投影相同的可见规则算出读取结果。
@@ -88,12 +88,25 @@ export function referenceSummary(state: Workspace, user: Identity): ReferenceSum
       : [],
     audit: state.audit.slice(-auditSummarySize),
     auditCount: state.audit.length,
-    governance: Object.values(state.prs).map(pr => ({
-      prId: pr.id,
-      blockers: blockers(state, pr.id),
-      stages: pr.candidateId ? progress(state, pr, state.candidates[pr.candidateId]) : []
-    }))
+    governance: Object.values(state.prs).map(pr => governanceOf(state, pr))
   });
+}
+/**
+ * 参照模型下一个 PR 的治理状态（同 `reader.ts` 的读取）：拦截项按分支推导（ADMIN-US-262 AC#13），另列出拦截项所在的其他 PR；
+ * 当前候选的阶段进度。
+ */
+function governanceOf(state: Workspace, pr: PullRequest): Governance {
+  const { reviews, threads } = branchBlocking(state, pr.taskId);
+  const where = new Set([...reviews, ...threads].map(item => item.prId));
+  return {
+    prId: pr.id,
+    blockers: reviews,
+    threads: threads.map(({ id, prId }) => ({ id, prId })),
+    requests: Object.values(state.prs)
+      .filter(item => item.id !== pr.id && where.has(item.id))
+      .map(({ id, title, status }) => ({ id, title, status })),
+    stages: pr.candidateId ? progress(state, pr, state.candidates[pr.candidateId]) : []
+  };
 }
 
 /** 讨论线程所属的 PR：线程 ID 不是自有属性（例如 `toString`）时视为不存在。 */

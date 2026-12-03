@@ -123,4 +123,49 @@ describe('待确认请求（ADMIN-US-232）', () => {
     expect(commandName('merge')).toBe('合并');
     expect(commandName('something-new')).toBe('云端操作');
   });
+
+  it('送审（ADMIN-US-262 AC#2）：会拦同分支命令——结果待确认的送审拦下这条分支的推送与再次送审，结果待确认的推送同样拦下送审；不带版本，记下请求体以便按原请求重试', () => {
+    const submit = request({
+      type: 'submit',
+      command: { type: 'submit', id: 'cr-1', taskId: 'branch-a', expectedSource: 'h2' },
+      range: null
+    });
+    expect(blocksCommand(submit, 'upload', 'branch-a')).toBe(true);
+    expect(blocksCommand(submit, 'submit', 'branch-a')).toBe(true);
+    expect(blocksCommand(submit, 'upload', 'branch-b')).toBe(false);
+    expect(blocksCommand(request(), 'submit', 'branch-a')).toBe(true);
+    expect(uncertainItem(submit, now)).toMatchObject({ blocks: true, branchId: 'branch-a', terms: { v0: '送审' } });
+    expect(commandName('submit')).toBe('送审');
+    const record = pendingRecord(
+      { type: 'submit', operationId: 'op-9', id: 'cr-1', taskId: 'branch-a', expectedSource: 'h2' } as never,
+      { id: 'branch-a', name: '甲' },
+      now,
+      'unavailable'
+    );
+    expect(record).toMatchObject({
+      type: 'submit',
+      branchId: 'branch-a',
+      command: { type: 'submit', id: 'cr-1', taskId: 'branch-a', expectedSource: 'h2' },
+      range: null
+    });
+  });
+
+  it('合并到主干（ADMIN-US-262 步骤四，AC#12）：会拦同分支命令——结果待确认的一键合并拦下这条分支的推送、送审与再次合并，结果待确认的推送同样拦下它；不带版本，记下请求体以便按原请求重试', () => {
+    const merging = request({
+      type: 'merge_branch',
+      command: { type: 'merge_branch', taskId: 'branch-a', title: '调价', description: '', expectedSource: 'h2' },
+      range: null
+    });
+    expect(blocksCommand(merging, 'upload', 'branch-a')).toBe(true);
+    expect(blocksCommand(merging, 'submit', 'branch-a')).toBe(true);
+    expect(blocksCommand(merging, 'merge_branch', 'branch-a')).toBe(true);
+    expect(blocksCommand(merging, 'upload', 'branch-b')).toBe(false);
+    expect(blocksCommand(request(), 'merge_branch', 'branch-a')).toBe(true);
+    expect(uncertainItem(merging, now)).toMatchObject({
+      blocks: true,
+      branchId: 'branch-a',
+      terms: { v0: '合并到主干' }
+    });
+    expect(commandName('merge_branch')).toBe('合并到主干');
+  });
 });

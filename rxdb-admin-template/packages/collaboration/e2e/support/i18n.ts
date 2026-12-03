@@ -21,8 +21,12 @@ export function uiLanguage(): 'zh' | 'en' {
   return (test.info().project.use.locale ?? 'zh-CN').startsWith('en') ? 'en' : 'zh';
 }
 
-/** 仓库里的源文件（相对本文件：support → e2e → collaboration → packages → 产品根）。 */
-const source = (path: string) => readFileSync(fileURLToPath(new URL(`../../../../${path}`, import.meta.url)), 'utf8');
+/**
+ * 仓库里的源文件，路径相对仓库根（本文件往上：support → e2e → collaboration → packages → 产品根 → 仓库根）：应用的目录在产品根下，
+ * rxdb-model 的目录在仓库根的 `packages/` 下。
+ */
+const source = (path: string) =>
+  readFileSync(fileURLToPath(new URL(`../../../../../${path}`, import.meta.url)), 'utf8');
 
 /**
  * 从源文件里取一个导出的对象字面量：`export const <name>…= {` 到行首的 `}`（`};`、`} as const;`、`} satisfies …;`），解析成
@@ -76,5 +80,25 @@ export function t(zh: string, values: Record<string, string | number> = {}): str
   if (template === undefined) throw new Error(`没有英文词条：${zh}`);
   return template.replace(/\{(v\d+)\}/g, (match, key: string) =>
     Object.hasOwn(values, key) ? String(values[key]) : match
+  );
+}
+
+/**
+ * 界面文案在当前项目语言下的正则（文案同 {@link t}）：`wildcards` 里的占位符换成给定的正则片段，其余占位符按 `values` 填好，
+ * 其余字符按字面匹配，整句锚定开头与结尾。用于文案里夹着动态部分（版本标识、修订号）或只核对开头的定位与断言。
+ *
+ * @param zh - 中文原文，规则同 {@link t}
+ * @param wildcards - 占位符 → 正则片段（例如 `{ v1: '\\d+' }`）
+ * @param values - 其余占位符的取值
+ * @returns 锚定首尾的正则
+ */
+export function tPattern(
+  zh: string,
+  wildcards: Record<string, string>,
+  values: Record<string, string | number> = {}
+): RegExp {
+  const escaped = t(zh, values).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(
+    `^${escaped.replace(/\\\{(v\d+)\\\}/g, (match, key: string) => (Object.hasOwn(wildcards, key) ? wildcards[key] : match))}$`
   );
 }

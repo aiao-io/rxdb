@@ -26,7 +26,7 @@ export interface SyncSlotOptions {
   readonly subscribeLanguage?: (listener: () => void) => () => void;
   /** 外壳的移动端判定（`workbenchShell.isMobile`）；同步组在移动端只显示图标与徽标 */
   readonly mobile?: MobileSignal;
-  /** 应用的路由导航（拉取结果的「查看本次更新」）；不给时不显示该入口 */
+  /** 应用的路由导航（拉取结果的「查看本次更新」、分支菜单里的主动作）；不给时不显示这些入口 */
   readonly navigate?: (path: string) => void;
   /** 位置信号；缺省全应用共用的那一个 */
   readonly signal?: ShellLocationSignal;
@@ -60,12 +60,12 @@ export function mountSyncSlot(host: HTMLElement, options: SyncSlotOptions = {}):
  * 挂载底部状态栏左侧的分支芯片槽位（ADMIN-US-249 候选阶段 D）。
  *
  * @param host - 容器元素（外壳状态栏左侧扩展位）
- * @param options - 翻译与语言订阅
+ * @param options - 翻译、语言订阅与导航（分支菜单里的主动作打开变更请求页，ADMIN-US-262）
  * @returns 卸载函数
  */
 export function mountBranchSlot(host: HTMLElement, options: SyncSlotOptions = {}): () => void {
-  return lazySlot(host, options, (module, target, { translate, subscribeLanguage }) =>
-    module.mountBranchChip(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage })
+  return lazySlot(host, options, (module, target, { translate, subscribeLanguage, navigate }) =>
+    module.mountBranchChip(target, { workbench: module.defaultSyncWorkbench(), translate, subscribeLanguage, navigate })
   );
 }
 

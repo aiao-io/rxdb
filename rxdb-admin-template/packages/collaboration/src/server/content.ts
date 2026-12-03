@@ -3,8 +3,17 @@ import { candidateRecords, sharedRecordsAt, taskRecordsAt } from '../derive.js';
 import { demand, type Records } from '../model.js';
 import { rowAt } from '../records.js';
 import { mergeInputs } from './merge-inputs.js';
-import { noFacts, type Facts, type ParentContent, type Plan } from './plan.js';
+import { noFacts, type Facts, type MergeDeclaration, type ParentContent, type Plan } from './plan.js';
 import type { CommitStore } from './store.js';
+
+/** 三方输入与重新打开线程要比较的历史预览行（生成合并预览与合并用）。 */
+async function mergeFacts(store: CommitStore, plan: MergeDeclaration): Promise<Pick<Facts, 'inputs' | 'previous'>> {
+  const inputs = await mergeInputs(store, plan);
+  const previous: Record<string, Records> = {};
+  for (const { candidate, recordIds } of plan.reopen)
+    previous[candidate.id] = await candidateRecords(store, plan.shared, candidate, recordIds);
+  return { inputs, previous };
+}
 
 /**
  * 上传起点的内容：任务在提交 `from` 时，被新提交改动到的那几条记录（共同起点时的共享记录加上任务在起点之后的变更）。
@@ -46,7 +55,9 @@ export async function preload(store: CommitStore, plan: Plan): Promise<Facts> {
       existing,
       onMain: plan.register === null ? undefined : await onMain(store, plan.content.shared, plan.register),
       path: new Set(),
-      content: await parentContent(store, plan.content, plan.content.head)
+      content: await parentContent(store, plan.content, plan.content.head),
+      // 审核中的变更请求随这次上传重新生成预览（ADMIN-US-262）
+      ...(plan.inputs === null ? {} : await mergeFacts(store, plan.inputs))
     };
   }
   if (plan.type === 'fork') {
@@ -57,13 +68,7 @@ export async function preload(store: CommitStore, plan: Plan): Promise<Facts> {
     const set = new Set(ids);
     return { ...noFacts, existing, path: set, content: await forkContent(store, plan, existing, set) };
   }
-  if (plan.type === 'inputs') {
-    const inputs = await mergeInputs(store, plan);
-    const previous: Record<string, Records> = {};
-    for (const { candidate, recordIds } of plan.reopen)
-      previous[candidate.id] = await candidateRecords(store, plan.shared, candidate, recordIds);
-    return { ...noFacts, inputs, previous };
-  }
+  if (plan.type === 'inputs') return { ...noFacts, ...(await mergeFacts(store, plan)) };
   if (plan.type === 'records') return { ...noFacts, records: await store.shared() };
   if (plan.type === 'anchor') return { ...noFacts, anchor: await anchorRows(store, plan) };
   return noFacts;

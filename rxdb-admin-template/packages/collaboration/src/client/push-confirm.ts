@@ -58,7 +58,8 @@ export function pushSummary(rows: readonly PendingRow[]): string {
       const parts = operationOrder
         .filter(operation => counts.has(operation))
         .map(operation => tx('{v0} {v1}', { v0: tx(operationLabels[operation]), v1: counts.get(operation)! }));
-      return tx('{v0}：{v1}', { v0: entityText(entity), v1: parts.join(tx('、')) });
+      // 实体标签是中文原文（`labels.ts`），写进占位符之前先经词条表翻译，英文界面里不留中文（ADMIN-US-262 AC#9）
+      return tx('{v0}：{v1}', { v0: tx(entityText(entity)), v1: parts.join(tx('、')) });
     })
     .join(tx('；'));
 }
@@ -90,7 +91,7 @@ export function confirmPush(input: PushConfirmInput): Promise<{ message: string 
     notice.dataset['testid'] = 'push-confirm-expired';
     box.append(notice);
   }
-  box.append(...groups(input));
+  box.append(...recordGroups(input.rows, input.schema));
   const field = element('label', '', 'form-control w-full gap-1');
   field.append(element('span', '说明', 'label-text text-sm'));
   const message = element('textarea', '', 'textarea textarea-bordered w-full');
@@ -125,15 +126,22 @@ export function confirmPush(input: PushConfirmInput): Promise<{ message: string 
   });
 }
 
-/** 按实体分组的清单：组标题写明条数，组内一条记录一行。 */
-function groups(input: PushConfirmInput): HTMLElement[] {
-  const model = input.schema ? schemaModel(input.schema) : undefined;
+/**
+ * 按实体分组的待推送清单：组标题写明条数，组内一条记录一行（`push-confirm-row`），展开是字段的改前 → 改后。推送确认条与
+ * 推送并送审的对话框（ADMIN-US-262）共用。
+ *
+ * @param rows - 待推送清单（一条记录一行）
+ * @param schema - 数据模式清单；没有时显示原名
+ * @returns 各实体一组
+ */
+export function recordGroups(rows: readonly PendingRow[], schema: SchemaManifest | undefined): HTMLElement[] {
+  const model = schema ? schemaModel(schema) : undefined;
   const byEntity = new Map<string, PendingRow[]>();
-  for (const row of input.rows) byEntity.set(row.entity, [...(byEntity.get(row.entity) ?? []), row]);
+  for (const row of rows) byEntity.set(row.entity, [...(byEntity.get(row.entity) ?? []), row]);
   return [...byEntity.entries()].map(([entity, rows]) => {
     const section = element('section', '', 'space-y-1');
     section.append(
-      element('h3', tx('{v0}（{v1}）', { v0: entityText(entity), v1: rows.length }), 'text-sm font-semibold', true)
+      element('h3', tx('{v0}（{v1}）', { v0: tx(entityText(entity)), v1: rows.length }), 'text-sm font-semibold', true)
     );
     const list = element('ul', '', 'space-y-1');
     section.append(list);
@@ -141,7 +149,7 @@ function groups(input: PushConfirmInput): HTMLElement[] {
     const more = button('显示更多', () => showMore(), false, { tone: 'ghost', size: 'xs' });
     const showMore = () => {
       const next = rows.slice(shown, shown + pushConfirmPageSize);
-      list.append(...next.map(row => rowItem(row, input.schema, model?.entity(entity))));
+      list.append(...next.map(row => rowItem(row, schema, model?.entity(entity))));
       shown += next.length;
       if (shown >= rows.length) more.remove();
     };
@@ -187,7 +195,7 @@ function changes(row: PendingRow, schema: SchemaManifest | undefined): HTMLEleme
     return list;
   }
   for (const name of fields) {
-    const label = schema ? fieldText(schema, row.entity, name) : name;
+    const label = schema ? tx(fieldText(schema, row.entity, name)) : name;
     const before = row.before ? show(schema, row.entity, name, row.before[name]) : '—';
     const after = row.after ? show(schema, row.entity, name, row.after[name]) : '—';
     list.append(element('li', tx('{v0}：{v1} → {v2}', { v0: label, v1: before, v2: after }), '', true));

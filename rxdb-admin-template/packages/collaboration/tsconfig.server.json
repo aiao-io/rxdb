@@ -16,6 +16,8 @@
     "src/derive.ts",
     "src/rows.ts",
     "src/approval.ts",
+    "src/submission.ts",
+    "src/preview.ts",
     "src/roles.ts",
     "src/protection.ts",
     "src/reader.ts",

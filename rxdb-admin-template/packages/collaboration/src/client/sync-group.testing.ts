@@ -13,14 +13,16 @@ import {
   spaceAccessOf,
   syncActionOf,
   type SpaceAccessState,
+  type SyncMainAction,
   type SyncWorkbenchState
 } from './sync-workbench.js';
 
-/** 可操纵的现场：停用原因的输入、↓N、轮次与结果。 */
+/** 可操纵的现场：停用原因的输入、↓N、轮次与结果，以及主动作（ADMIN-US-262，三端绑定读的同名键）。 */
 export interface SyncGroupFixtureState extends SyncReasonState {
   readonly pullable: number | null;
   readonly round: number;
   readonly lastResult: SyncWorkbenchState['lastResult'];
+  readonly mainAction: SyncMainAction | null;
 }
 
 /** 内核替身与操纵它的入口。 */
@@ -44,9 +46,11 @@ const initial: SyncGroupFixtureState = {
   diverged: false,
   branchClosed: null,
   pushable: 3,
+  pushed: true,
   pullable: null,
   round: 0,
-  lastResult: null
+  lastResult: null,
+  mainAction: null
 };
 
 /**
@@ -115,6 +119,7 @@ function compose(
     action: syncActionOf(state.pullable, state.pushable, state.diverged),
     pushDisabledReason: syncDisabledReason('push', state),
     pullDisabledReason: syncDisabledReason('pull', state),
+    mainAction: state.mainAction,
     ...commands
   });
 }

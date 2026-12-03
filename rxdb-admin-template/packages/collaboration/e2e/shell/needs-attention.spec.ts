@@ -310,7 +310,9 @@ test('结果不确定的推送只拦同一条分支：另一条分支照常推�
   page
 }) => {
   const fixture = await roleFixture(page.request, 0, 'none');
-  await login(page, fixture.accounts.merger);
+  // 编辑者（没有合并权）：无需审核时主动作是请求合并，分支甲有一条审核中的变更请求可以评论；合并者的主动作是一键合并到主干
+  // （ADMIN-US-262 步骤四），合并之后分支是终态，不能再推送
+  await login(page, fixture.accounts.editor);
   await enterWorkbench(page);
   await createTask(page, '分支甲');
   await createRecord(page, '资产分类', { 分类名: '甲' });

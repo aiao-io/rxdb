@@ -1,41 +1,67 @@
-import { activeBlockers, reviewRevision as sharedReviewRevision, stageProgress } from '../approval.js';
+import {
+  branchBlockers,
+  reviewRevision as sharedReviewRevision,
+  stageProgress,
+  type BranchBlockers
+} from '../approval.js';
 import { applyChanges, diffRecords } from '../changes.js';
 import { checkMerged, type RecordCheck } from '../checks.js';
 import { withFingerprint } from '../commit.js';
 import {
   demand,
+  type ChangeSet,
   type Check,
   type Command,
   type Environment,
   type Identity,
   type PullRequest,
   type Records,
+  type Resolution,
   type Review,
   type SchemaManifest,
   type StageProgress,
   type StoredCandidate,
+  type Task,
+  type Thread,
   type Workspace
 } from '../model.js';
+import { previewCurrent } from '../preview.js';
 import { canonical, maxChanges, mergeRecords, rowAt } from '../records.js';
-import { assertRecordsFit, namespaceOf, recordKeys, systemFieldOf } from '../schema.js';
-import { authorize, expected, managePr, openPr, prFor, taskFor } from './access.js';
-import { preloaded, type Facts, type MergeInputs, type Plan, type Reopen, type Run } from './plan.js';
+import { assertRecordsFit, namespaceOf, recordKeys, schemaModel, systemFieldOf } from '../schema.js';
+import { authorize, expected, mayManagePr, openPr, prFor, taskFor, unmergedPr } from './access.js';
+import {
+  preloaded,
+  type Facts,
+  type MergeDeclaration,
+  type MergeInputs,
+  type Plan,
+  type Reopen,
+  type Run
+} from './plan.js';
 
-export function currentCandidate(state: Workspace, pr: PullRequest, id: string): StoredCandidate {
-  const candidate = state.candidates[id];
+/**
+ * 预览 `id` 对变更请求是否仍是当前的：就是它的当前预览，记下的来源头、主干头、策略修订与数据模式修订都与现值相同。
+ * 任一项不同即「预览待刷新」（契约 C04；与界面的列表和变更请求页同一份纯函数 `preview.ts` 的 `previewCurrent()`）。
+ * 预览行要已读进局部状态。
+ */
+function isCurrent(state: Workspace, pr: PullRequest, id: string | null): boolean {
+  const candidate = id !== null && Object.hasOwn(state.candidates, id) ? state.candidates[id] : undefined;
   const task = taskFor(state, pr.taskId);
-  demand(
-    candidate &&
-      pr.candidateId === id &&
-      candidate.prId === pr.id &&
-      candidate.source === task.head &&
-      candidate.target === state.head &&
-      candidate.policyVersion === state.policy.version &&
-      candidate.schemaVersion === state.schemaVersion,
-    'stale',
-    '合并预览已过期，请重新预览、检查和审核'
+  return (
+    candidate !== undefined &&
+    pr.candidateId === id &&
+    candidate.prId === pr.id &&
+    previewCurrent(candidate, {
+      source: task.head,
+      target: state.head,
+      policyVersion: state.policy.version,
+      schemaVersion: state.schemaVersion
+    })
   );
-  return candidate;
+}
+export function currentCandidate(state: Workspace, pr: PullRequest, id: string): StoredCandidate {
+  demand(isCurrent(state, pr, id), 'stale', '合并预览已过期，请重新预览、检查和审核');
+  return state.candidates[id];
 }
 export function checkedCandidate(state: Workspace, pr: PullRequest, id: string): StoredCandidate {
   const candidate = currentCandidate(state, pr, id);
@@ -47,13 +73,75 @@ export function checkedCandidate(state: Workspace, pr: PullRequest, id: string):
 export function reviewRevision(state: Workspace, prId: string, reviewerId: string): number {
   return sharedReviewRevision(state.reviews, prId, reviewerId);
 }
-/** 仍然生效的要求修改，规则见 `approval.ts`。 */
+/**
+ * 一条分支上仍拦着合并的退回修改与必须处理的讨论，规则见 `approval.ts` 的 `branchBlockers()`（ADMIN-US-262 AC#13，契约 C12）：取局部
+ * 状态里这条分支名下的变更请求、审核记录与讨论线程——合并、一键合并与撤销阻塞意见的加载按分支预读了它们（`scope.ts`）。
+ *
+ * @param state - 局部状态
+ * @param taskId - 分支
+ * @returns 仍生效的退回修改与未解决的必须处理讨论，各项的 `prId` 是它所在的变更请求
+ */
+export function branchBlocking(state: Workspace, taskId: string): BranchBlockers<Thread> {
+  return branchBlockers(
+    state.members,
+    Object.values(state.prs).filter(pr => pr.taskId === taskId),
+    state.reviews,
+    Object.values(state.threads)
+  );
+}
+/** 这条变更请求所在分支上仍生效的退回修改（按分支判定，ADMIN-US-262 AC#13），规则见 `approval.ts`。 */
 export function blockers(state: Workspace, prId: string): Review[] {
-  return activeBlockers(state.members, state.reviews, prId);
+  return branchBlocking(state, prFor(state, prId).taskId).reviews;
+}
+/**
+ * 退回修改与必须处理的讨论按分支拦下合并（ADMIN-US-262 AC#13，契约 C12「退回修改与必须处理的讨论按分支延续」）：这条分支上仍生效的
+ * 退回修改以 `review`、未解决的必须处理讨论以 `thread` 拒绝变更请求的合并与一键合并到主干。详情两类都列出，逐项写明拦在哪条变更请求
+ * （标识与标题）的哪一项上：退回修改写审核者，讨论写线程。
+ *
+ * @param state - 局部状态（含这条分支名下的变更请求、审核记录与必须处理的讨论）
+ * @param taskId - 分支
+ */
+export function assertBranchClear(state: Workspace, taskId: string): void {
+  const { reviews, threads } = branchBlocking(state, taskId);
+  const where = (prId: string) => ({ prId, title: state.prs[prId].title });
+  const details = {
+    reviews: reviews.map(review => ({ ...where(review.prId), reviewerId: review.reviewerId })),
+    threads: threads.map(thread => ({ ...where(thread.prId), threadId: thread.id }))
+  };
+  demand(!reviews.length, 'review', '存在未解除的退回修改', details);
+  demand(!threads.length, 'thread', '必须处理的讨论尚未解决', details);
 }
 /** 当前候选在各审批阶段的进度，规则见 `approval.ts`。 */
 export function progress(state: Workspace, pr: PullRequest, candidate: StoredCandidate): StageProgress[] {
   return stageProgress(state.policy, state.members, state.reviews, pr, candidate);
+}
+/**
+ * 为变更请求生成合并预览要预加载的三方输入（契约 C04）：分支的共同起点与已入库的头、此刻的主干，已解决的必须处理线程所锚定的
+ * 历史预览（变更请求还没建出时没有）。`pending` 是本次请求里还没入库的来源侧单元（上传携带的新版本），其余命令为空。
+ *
+ * @param state - 局部状态
+ * @param task - 来源分支
+ * @param pr - 变更请求；送审新建时还没有，为 undefined
+ * @param resolutions - 冲突选择（只有 `candidate` 命令会带）
+ * @param pending - 还没入库的来源侧单元
+ * @returns 三方输入的声明
+ */
+export function previewInputs(
+  state: Workspace,
+  task: Task,
+  pr: PullRequest | undefined,
+  resolutions: Resolution[],
+  pending: readonly ChangeSet[] = []
+): MergeDeclaration {
+  return {
+    shared: { head: state.head, root: state.root },
+    base: task.base,
+    source: task.head,
+    pending,
+    reopen: pr ? reopenTargets(state, pr) : [],
+    resolutions,
+    schema: state.schema
+  };
 }
 /**
  * 候选与合并需要预加载的数据：合并基以来改动过的记录在 B、S、T 三处的取值与跨记录检查要用到的记录；
@@ -61,16 +149,8 @@ export function progress(state: Workspace, pr: PullRequest, candidate: StoredCan
  */
 export function governancePlan(state: Workspace, user: Identity, command: Command): Plan | undefined {
   if (command.type === 'candidate') {
-    const { pr, task, source } = candidateGuards(state, user, command);
-    return {
-      type: 'inputs',
-      shared: { head: state.head, root: state.root },
-      base: task.base,
-      source,
-      reopen: reopenTargets(state, pr),
-      resolutions: command.resolutions,
-      schema: state.schema
-    };
+    const { pr, task } = candidateGuards(state, user, command);
+    return { type: 'inputs', ...previewInputs(state, task, pr, command.resolutions) };
   }
   if (command.type !== 'merge') return undefined;
   const { candidate } = mergeGuards(state, user, command);
@@ -79,6 +159,7 @@ export function governancePlan(state: Workspace, user: Identity, command: Comman
     shared: { head: state.head, root: state.root },
     base: candidate.base,
     source: candidate.source,
+    pending: [],
     reopen: [],
     resolutions: candidate.resolutions,
     schema: state.schema
@@ -112,45 +193,65 @@ export function governanceCommand(
 ): Record<string, unknown> | undefined {
   if (command.type === 'candidate') return makeCandidate(state, user, command, env, run);
   if (command.type === 'review') return review(state, user, command, env);
-  if (command.type === 'dismiss') {
-    authorize(state, user, 'manage');
-    authorize(state, user, 'review');
-    openPr(state, command.prId);
-    expected(reviewRevision(state, command.prId, command.reviewerId), command.expectedRevision);
-    demand(command.reason.trim(), 'invalid', '撤销阻塞意见必须填写理由');
-    demand(
-      blockers(state, command.prId).some(r => r.reviewerId === command.reviewerId),
-      'state',
-      '没有可撤销的阻塞意见'
-    );
-    const entry: Review = {
-      id: env.id(),
-      prId: command.prId,
-      reviewerId: user.id,
-      dismissedReviewerId: command.reviewerId,
-      decision: 'dismiss',
-      source: null,
-      candidateId: null,
-      stageId: '',
-      generation: state.members[user.id].generation,
-      revision: command.expectedRevision + 1,
-      reason: command.reason,
-      at: env.now
-    };
-    state.reviews.push(entry);
-    return { reviewId: entry.id };
-  }
+  if (command.type === 'dismiss') return dismiss(state, user, command, env);
   if (command.type === 'merge') return merge(state, user, command, env, run);
   return undefined;
 }
-/** 生成候选前的授权与状态校验：PR 打开且可管理、修订号一致、任务已有同步的提交（任务头不是共同起点）。 */
+/**
+ * 撤销阻塞意见（契约 C05）：要 manage 与 review、写理由并留审计，不产生批准。变更请求进行中，或已关闭而分支还没合并（ADMIN-US-262 AC#13：
+ * 撤回不清除退回修改，已关闭的那条上同样要能撤销，`access.ts` 的 `unmergedPr()`）；被撤销的必须是这名审核者按分支仍生效、且就记在这条
+ * 变更请求上的退回修改。撤销记在这条变更请求上、被撤销者名下，按分支解除他的退回修改。
+ */
+function dismiss(state: Workspace, user: Identity, command: Extract<Command, { type: 'dismiss' }>, env: Environment) {
+  authorize(state, user, 'manage');
+  authorize(state, user, 'review');
+  const pr = unmergedPr(state, command.prId);
+  expected(reviewRevision(state, pr.id, command.reviewerId), command.expectedRevision);
+  demand(command.reason.trim(), 'invalid', '撤销阻塞意见必须填写理由');
+  demand(
+    blockers(state, pr.id).some(r => r.reviewerId === command.reviewerId && r.prId === pr.id),
+    'state',
+    '没有可撤销的阻塞意见'
+  );
+  const entry: Review = {
+    id: env.id(),
+    prId: pr.id,
+    reviewerId: user.id,
+    dismissedReviewerId: command.reviewerId,
+    decision: 'dismiss',
+    source: null,
+    candidateId: null,
+    stageId: '',
+    generation: state.members[user.id].generation,
+    revision: command.expectedRevision + 1,
+    reason: command.reason,
+    at: env.now
+  };
+  state.reviews.push(entry);
+  return { reviewId: entry.id };
+}
+/**
+ * 生成候选前的授权与状态校验（契约 C04 修订第 ① 项）：PR 打开、修订号一致、任务已有同步的提交（任务头不是共同起点）。
+ * 能管理这条变更请求的成员（作者且有 edit，或有 merge）随时可以生成、可以带冲突选择；只持有 review 的成员只能刷新（`refresh`）：
+ * 变更请求待审核、不带冲突选择（否则 forbidden），而且当前预览已不是当前的（预览待刷新），否则 state——以免审核者随手重算让别人的
+ * 批准失效。修订号先于「仍是当前的」核对：两人同时刷新时后到的得到 stale，界面把它当作别人已经刷新。三项权限都没有时 forbidden。
+ */
 function candidateGuards(state: Workspace, user: Identity, command: Extract<Command, { type: 'candidate' }>) {
   const pr = openPr(state, command.prId);
-  managePr(state, user, pr);
+  const refresh = !mayManagePr(state, user, pr);
+  if (refresh) {
+    demand(
+      state.members[user.id].permissions.includes('review') && !command.resolutions.length,
+      'forbidden',
+      '没有管理此变更请求的权限'
+    );
+    demand(pr.status === 'review', 'state', '先送审');
+  }
   expected(pr.revision, command.expectedRevision);
   const task = taskFor(state, pr.taskId);
   demand(task.head !== task.base, 'empty', '分支没有已推送的版本');
-  return { pr, task, source: task.head };
+  demand(!refresh || !isCurrent(state, pr, pr.candidateId), 'state', '合并预览仍是当前的，不需要刷新');
+  return { pr, task, refresh };
 }
 /** 已解决的必须处理线程所锚定的记录，按它们当时对应的候选归并；新候选里这些记录变化了线程才会重新打开。 */
 function reopenTargets(state: Workspace, pr: PullRequest): Reopen[] {
@@ -166,6 +267,103 @@ function reopenTargets(state: Workspace, pr: PullRequest): Reopen[] {
   }
   return [...targets.values()];
 }
+/** 一次生成的合并预览：存下的预览，以及因锚定记录在新结果里变了而重新打开的必须处理讨论。 */
+export interface Preview {
+  candidate: StoredCandidate;
+  reopenedThreads: string[];
+}
+/**
+ * 命令结果里的合并预览摘要：标识、冲突数与检查数（界面据此即时提示，不必先读预览）、重新打开的讨论。
+ *
+ * @param preview - 刚生成的合并预览
+ * @returns 摘要
+ */
+export const previewSummary = ({ candidate, reopenedThreads }: Preview) => ({
+  candidateId: candidate.id,
+  conflictCount: candidate.conflicts.length,
+  checkCount: candidate.checks.length,
+  reopenedThreads
+});
+/**
+ * 生成并存下一份合并预览（契约 C04，ADMIN-US-262）：在预加载的三方输入上按冲突选择做三方合并、检查最终结果、只存结果相对主干头的
+ * 字段级变更，再按新结果重新打开锚定记录变了的已解决必须处理讨论；变更请求随之指向这份预览。预览记下此刻的分支头、主干头、
+ * 策略与数据模式修订，生成者是调用者。有冲突或检查不通过不算失败，照常存下，批准与合并由 {@link checkedCandidate} 拦下；
+ * 改动超过单个版本的变更数上限时 `limit`。`candidate`、送审、上传与重新打开四处共用它；变更请求的修订号由调用的命令推进，
+ * 一条命令只加一。
+ *
+ * @param state - 局部状态（引擎的副本）
+ * @param user - 调用者，记为预览的生成者
+ * @param pr - 变更请求
+ * @param resolutions - 冲突选择；送审、上传与重新打开都不带，上一份预览里的选择不沿用
+ * @param env - 当前时间与标识生成器
+ * @param run - 预加载的三方输入与历史预览行
+ * @returns 新预览与重新打开的讨论
+ */
+export function generatePreview(
+  state: Workspace,
+  user: Identity,
+  pr: PullRequest,
+  resolutions: Resolution[],
+  env: Environment,
+  run: Run
+): Preview {
+  const task = taskFor(state, pr.taskId);
+  const inputs = mergeInputs(run.facts);
+  // 三方合并只在改动过的记录上进行：其余记录三方相同，结果就是 T
+  const merged = mergeRecords(inputs.base, inputs.source, inputs.target, resolutions, systemFieldOf(state.schema));
+  const checks = resultChecks(state.schema, inputs, merged.records, run.checks);
+  // 只存最终结果相对目标版本 T 的字段级变更；整份记录在读取时由 T 加变更推导。
+  // 合并提交的单元就是这些变更，与客户端上传的提交同受单个提交的变更数上限，超限的合并提交别的设备无法按同一规则导入
+  const changes = diffRecords(inputs.target, merged.records, namespaceOf(state.schema));
+  demand(changes.length <= maxChanges, 'limit', '单个版本最多包含 10000 项变更');
+  const candidate: StoredCandidate = {
+    id: env.id(),
+    prId: pr.id,
+    base: task.base,
+    source: task.head,
+    target: state.head,
+    schemaVersion: state.schemaVersion,
+    policyVersion: state.policy.version,
+    resolutions: structuredClone(resolutions),
+    conflicts: merged.conflicts,
+    checks,
+    actorId: user.id,
+    at: env.now,
+    changes
+  };
+  state.candidates[candidate.id] = candidate;
+  pr.candidateId = candidate.id;
+  return { candidate, reopenedThreads: reopenThreads(state, pr, inputs, merged.records, run.facts) };
+}
+/**
+ * 重新打开锚定记录在新结果里变了的已解决必须处理讨论，返回它们的标识。锚定的记录没改动时，新结果里的取值就是 T 的（已按需预读）；
+ * 比较的是讨论解决时对应的那份预览里的取值。
+ */
+function reopenThreads(
+  state: Workspace,
+  pr: PullRequest,
+  inputs: MergeInputs,
+  records: Records,
+  facts: Facts
+): string[] {
+  const touched = new Set(inputs.touched);
+  const resultRow = (recordId: string) =>
+    touched.has(recordId) ? rowAt(records, recordId) : rowAt(inputs.related, recordId);
+  const reopened: string[] = [];
+  for (const thread of Object.values(state.threads).filter(
+    value => value.prId === pr.id && value.required && value.resolved && value.candidateId && value.recordId
+  )) {
+    const original = rowAt(facts.previous[thread.resolvedCandidateId ?? thread.candidateId!] ?? {}, thread.recordId!);
+    const current = resultRow(thread.recordId!);
+    const before = thread.field ? original?.fields[thread.field] : original;
+    const after = thread.field ? current?.fields[thread.field] : current;
+    if (canonical(before) === canonical(after)) continue;
+    thread.resolved = false;
+    thread.revision++;
+    reopened.push(thread.id);
+  }
+  return reopened;
+}
 function makeCandidate(
   state: Workspace,
   user: Identity,
@@ -173,60 +371,12 @@ function makeCandidate(
   env: Environment,
   run: Run
 ) {
-  const { pr, task, source } = candidateGuards(state, user, command);
-  const inputs = mergeInputs(run.facts);
-  // 三方合并只在改动过的记录上进行：其余记录三方相同，结果就是 T
-  const merged = mergeRecords(
-    inputs.base,
-    inputs.source,
-    inputs.target,
-    command.resolutions,
-    systemFieldOf(state.schema)
-  );
-  const checks = resultChecks(state.schema, inputs, merged.records, run.checks);
-  // 只存最终结果相对目标版本 T 的字段级变更；整份记录在读取时由 T 加变更推导。
-  // 合并提交的单元就是这些变更，与客户端上传的提交同受单个提交的变更数上限，超限的合并提交别的设备无法按同一规则导入
-  const changes = diffRecords(inputs.target, merged.records, namespaceOf(state.schema));
-  demand(changes.length <= maxChanges, 'limit', '单个版本最多包含 10000 项变更');
-  const id = env.id();
-  state.candidates[id] = {
-    id,
-    prId: pr.id,
-    base: task.base,
-    source,
-    target: state.head,
-    schemaVersion: state.schemaVersion,
-    policyVersion: state.policy.version,
-    resolutions: structuredClone(command.resolutions),
-    conflicts: merged.conflicts,
-    checks,
-    actorId: user.id,
-    at: env.now,
-    changes
-  };
-  const touched = new Set(inputs.touched);
-  // 锚定的记录没改动时，新结果里的取值就是 T 的（已按需预读）
-  const resultRow = (recordId: string) =>
-    touched.has(recordId) ? rowAt(merged.records, recordId) : rowAt(inputs.related, recordId);
-  const reopenedThreads: string[] = [];
-  for (const thread of Object.values(state.threads).filter(
-    value => value.prId === pr.id && value.required && value.resolved && value.candidateId && value.recordId
-  )) {
-    const original = rowAt(
-      run.facts.previous[thread.resolvedCandidateId ?? thread.candidateId!] ?? {},
-      thread.recordId!
-    );
-    const current = resultRow(thread.recordId!);
-    const before = thread.field ? original?.fields[thread.field] : original;
-    const after = thread.field ? current?.fields[thread.field] : current;
-    if (canonical(before) === canonical(after)) continue;
-    thread.resolved = false;
-    thread.revision++;
-    reopenedThreads.push(thread.id);
-  }
-  pr.candidateId = id;
+  const { pr, refresh } = candidateGuards(state, user, command);
+  const { candidate, reopenedThreads } = generatePreview(state, user, pr, command.resolutions, env, run);
+  // 只有审核权的成员刷新：结果有冲突时不产生新预览，留给分支所有者处理（命令在引擎的副本上执行，拒绝即什么都不存）
+  demand(!refresh || !candidate.conflicts.length, 'conflict', '还有未解决的冲突');
   pr.revision++;
-  return { candidateId: id, revision: pr.revision, reopenedThreads };
+  return { candidateId: candidate.id, revision: pr.revision, reopenedThreads };
 }
 /** 取出预加载的合并输入：找不到可信共同起点时拒绝；仓储没有按声明预加载说明与引擎不同步，按内部错误处理。 */
 function mergeInputs(facts: Facts): MergeInputs {
@@ -292,7 +442,8 @@ function assertStage(
   );
 }
 /**
- * 合并前的授权与状态校验：候选当前且检查通过、来源与目标符合预期、候选有改动、没有阻塞意见与未处理线程、审批阶段全部满足。
+ * 合并前的授权与状态校验：候选当前且检查通过、来源与目标符合预期、候选有改动、这条分支上没有仍生效的阻塞意见与未处理的必须处理线程
+ * （按分支判定，ADMIN-US-262 AC#13：撤回或关闭的那几条上的同样拦着，{@link assertBranchClear}）、审批阶段全部满足。
  * 候选没有改动（分支上的修改已全部在主干上）时压缩合并没有可写的单元（平台的 `normal` 版本至少一个单元），
  * 先于审批拒绝：这条变更请求可以关闭，等批准也合不进去（ADMIN-US-275）。
  */
@@ -304,12 +455,7 @@ function mergeGuards(state: Workspace, user: Identity, command: Extract<Command,
   expected(candidate.source, command.expectedSource);
   expected(candidate.target, command.expectedTarget);
   demand(candidate.changes.length > 0, 'empty', '合并预览没有改动：分支上的修改已全部在主干上，可以关闭这条变更请求');
-  demand(!blockers(state, pr.id).length, 'review', '存在未解除的退回修改');
-  demand(
-    !Object.values(state.threads).some(t => t.prId === pr.id && t.required && !t.resolved),
-    'thread',
-    '必须处理的讨论尚未解决'
-  );
+  assertBranchClear(state, pr.taskId);
   const stages = progress(state, pr, candidate);
   demand(
     stages.every(stage => stage.complete),
@@ -374,6 +520,35 @@ function merge(
     'checks',
     '合并预览与重新检查的结果不一致'
   );
+  return {
+    ...landPreview(state, user, pr, candidate, target, env, run),
+    approvals: state.reviews.filter(r => r.prId === pr.id).map(r => r.id)
+  };
+}
+/**
+ * 把合并预览写进主干（压缩合并，ADMIN-US-275、契约 C12「压缩合并」）：主干上写一个版本（唯一的父是事务内读到的主干头，作者是合并人，
+ * 说明「Merge 〈变更请求标题〉」），共享记录、键索引与逐记录变更日志随之更新，变更请求改为已合并。变更请求的合并与一键合并到主干
+ * （ADMIN-US-262 步骤四）共用；调用前合并预览已核对过（当前、没有冲突、检查通过）。
+ *
+ * @param state - 局部状态（引擎的副本）
+ * @param user - 合并人
+ * @param pr - 变更请求
+ * @param candidate - 要写进主干的合并预览
+ * @param target - 预读的主干一侧（只含改动过的记录）
+ * @param env - 当前时间与标识生成器
+ * @param run - 预读的数据与要落到存储的效果
+ * @returns 结果即审计详情：新的主干头、变更请求、来源分支、合并时的来源头、合并预览与此刻的策略（含修订号）
+ */
+export function landPreview(
+  state: Workspace,
+  user: Identity,
+  pr: PullRequest,
+  candidate: StoredCandidate,
+  target: Records,
+  env: Environment,
+  run: Run
+) {
+  const final = applyChanges(structuredClone(target), candidate.changes);
   const head = env.id();
   const changedIds = [...new Set(candidate.changes.map(change => change.entityId))];
   const changes = changedIds.map(id => ({ id, before: rowAt(target, id) ?? null, after: rowAt(final, id) ?? null }));
@@ -399,7 +574,52 @@ function merge(
     taskId: pr.taskId,
     candidateId: candidate.id,
     source: candidate.source,
-    policy: structuredClone(state.policy),
-    approvals: state.reviews.filter(r => r.prId === pr.id).map(r => r.id)
+    policy: structuredClone(state.policy)
   };
+}
+/** 冲突与检查不通过的详情里最多列出的处数：总数另给。 */
+const listedIssues = 100;
+/**
+ * 一处冲突或不通过的检查在哪（ADMIN-US-262 AC#11：提示用记录显示名与字段标签写明）：记录、实体与记录显示名（实体标题字段在分支、
+ * 主干、起点或受牵连记录里的取值，依次取第一处有这条记录的；取不到时为 null），界面再按字段标签显示字段。
+ */
+function locate(state: Workspace, inputs: MergeInputs, recordId: string) {
+  const row = [inputs.source, inputs.target, inputs.base, inputs.related]
+    .map(records => rowAt(records, recordId))
+    .find(value => value !== undefined);
+  const titleField = row ? schemaModel(state.schema).entity(row.entity)?.title : undefined;
+  const title = row && titleField !== undefined ? row.fields[titleField] : undefined;
+  return { entity: row?.entity ?? null, title: typeof title === 'string' ? title : null };
+}
+/**
+ * 一键合并到主干的合并部分（ADMIN-US-262 步骤四，契约 C12）：用送审同一个函数生成合并预览并检查；有同字段冲突即 `conflict`（详情写明
+ * 冲突在哪，至多 {@link listedIssues} 处，另给总数），检查不通过即 `checks`（逐条写明在哪与说明），改动超限即 `limit`，分支上的修改
+ * 已全在主干上（预览没有改动）即 `empty`；都满足时写主干
+ * （{@link landPreview}），同一事务里刚生成的预览不再重算。任一条不满足都在引擎的副本上抛出，分支、主干与变更请求都不变。
+ *
+ * @param state - 局部状态（引擎的副本）
+ * @param user - 合并人
+ * @param pr - 刚建出的变更请求
+ * @param env - 当前时间与标识生成器
+ * @param run - 预读的三方输入与要落到存储的效果
+ * @returns 结果即审计详情（见 {@link landPreview}）
+ */
+export function mergeIntoMain(state: Workspace, user: Identity, pr: PullRequest, env: Environment, run: Run) {
+  const { candidate } = generatePreview(state, user, pr, [], env, run);
+  const inputs = mergeInputs(run.facts);
+  demand(!candidate.conflicts.length, 'conflict', '与主干有同字段冲突：先更新分支，再合并到主干', {
+    conflictCount: candidate.conflicts.length,
+    conflicts: candidate.conflicts
+      .slice(0, listedIssues)
+      .map(({ recordId, field }) => ({ recordId, field, ...locate(state, inputs, recordId) }))
+  });
+  demand(!candidate.checks.length, 'checks', '合并之后有检查不通过：修改后再推送，或先更新分支', {
+    checkCount: candidate.checks.length,
+    checks: candidate.checks
+      .slice(0, listedIssues)
+      .map(check => ({ ...check, ...locate(state, inputs, check.recordId) }))
+  });
+  // 平台的 normal 版本至少一个单元：分支上的修改已全在主干上时没有可写的版本
+  demand(candidate.changes.length > 0, 'empty', '分支上的修改已全部在主干上，没有可合并的修改');
+  return landPreview(state, user, pr, candidate, inputs.target, env, run);
 }

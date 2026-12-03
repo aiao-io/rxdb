@@ -5,6 +5,7 @@ import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
   accountContext,
   api,
+  bilingual,
   branchChip,
   createPr,
   createRecord,
@@ -14,6 +15,7 @@ import {
   expectList,
   login,
   mainRecords,
+  mergeToMain,
   openPr,
   openView,
   pullBranch,
@@ -22,11 +24,13 @@ import {
   scope,
   spaceSnapshot,
   state,
-  syncGroup
+  syncGroup,
+  t
 } from '../support/index.js';
 
 /**
  * 压缩合并：每次合并在主干上只写一个单父版本（ADMIN-US-275）的三端用例：三个 Playwright 项目跑同一份文件（AC#9）。
+ * 「两条都已获批准……」承载 ADMIN-US-262 AC#6 的主干前进，中文与英文各一遍（`@bilingual`，262 AC#9）；用到的辅助的界面文案经 `t()` 取。
  * 合并版本是种类 normal、唯一的父是合并时的主干头、作者是合并人、带合并预览标识的版本；分支上的版本不进主干的祖先链，
  * 经变更请求追溯。升级前的双父合并版本（AC#6）在服务端与平台级单测里覆盖，全栈里造不出旧形状的数据。
  */
@@ -77,23 +81,27 @@ function branchVersions(all: readonly VersionRow[], head: string): string[] {
 }
 /** 变更请求列表（页面里的 `space-page`）里「标题 · 状态」那一项。 */
 const listed = (page: Page, name: string) => page.getByTestId('space-page').getByRole('button', { name, exact: true });
-/** 作者送审并生成合并预览，等检查通过。 */
+/** 审核区里一个审批阶段的进度：阶段名是工作台的配置（初始化的「审核」），只有满足与否经词条表翻译。 */
+const progress = (approved: number, done: boolean) => `审核：${approved}/1 ${t(done ? '已满足' : '待批准')}`;
+/** 合并预览的冲突数与检查错误数那一行。 */
+const issueCounts = (page: Page, conflicts: number, checks: number) =>
+  page.getByText(t('未解决冲突：{v0} · 检查错误：{v1}', { v0: conflicts, v1: checks }), { exact: true });
+/** 作者送审（经分支菜单里的主动作，送审时服务端即生成合并预览，ADMIN-US-262），等它进入审核中、检查通过。 */
 async function submit(page: Page, title: string) {
-  await page.getByRole('button', { name: '送审', exact: true }).click();
-  await expect(listed(page, `${title} · 待审核`)).toBeVisible();
-  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
-  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
+  await createPr(page);
+  await expect(listed(page, `${title} · ${t('待审核')}`)).toBeVisible();
+  await expect(issueCounts(page, 0, 0)).toBeVisible();
 }
 /** 合并者打开变更请求并批准当前的合并预览。 */
 async function approve(page: Page, title: string) {
-  await openPr(page, `${title} · 待审核`);
-  await page.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(page.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
+  await openPr(page, `${title} · ${t('待审核')}`);
+  await page.getByRole('button', { name: t('批准当前合并预览'), exact: true }).click();
+  await expect(page.getByText(progress(1, true), { exact: true })).toBeVisible();
 }
 /** 合并者在打开着的变更请求里合并到主干，等它变为已合并。 */
 async function mergeOpen(page: Page, title: string) {
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
-  await expect(listed(page, `${title} · 已合并`)).toBeVisible();
+  await page.getByTestId('pr-merge').click();
+  await expect(listed(page, `${title} · ${t('已合并')}`)).toBeVisible();
 }
 /** 新增一条分类的单元（绕过界面推送用）。 */
 const insert = (name: string): ChangeSet[] => [
@@ -124,7 +132,6 @@ test('需要审核：乙合并甲已获批准的 3 个版本，主干只多出 1
     await createRecord(page, '资产分类', { 分类名: name });
     await pushBranch(page);
   }
-  await createPr(page);
   await submit(page, '调价');
   const before = await state(page, fixture, space);
   const pr = before.prs.find(item => item.title === '调价')!;
@@ -177,7 +184,7 @@ test('需要审核：乙合并甲已获批准的 3 个版本，主干只多出 1
   await mergerSide.context.close();
 });
 
-test('无需审核：合并者合并自己已推送的分支，同样只写一个单父版本，父是合并时的主干头，审计记下合并人（AC#3 的现有入口）', async ({
+test('无需审核：合并者一键合并自己已推送的分支（ADMIN-US-262 步骤四取代送审加合并），同样只写一个单父版本，父是合并时的主干头，审计记下合并人（AC#3）', async ({
   page
 }) => {
   const fixture = await roleFixture(page.request, 0, 'none');
@@ -188,10 +195,8 @@ test('无需审核：合并者合并自己已推送的分支，同样只写一�
   await createTask(page, '无需审核');
   await createRecord(page, '资产分类', { 分类名: '无需审核的修改' });
   await pushBranch(page);
-  await createPr(page);
-  await submit(page, '无需审核');
   const before = await state(page, fixture, space);
-  await mergeOpen(page, '无需审核');
+  await mergeToMain(page);
   const after = await state(page, fixture, space);
   const pr = after.prs.find(item => item.title === '无需审核')!;
   expect((await versions(page, fixture)).find(row => row.id === after.head)).toMatchObject({
@@ -200,7 +205,7 @@ test('无需审核：合并者合并自己已推送的分支，同样只写一�
     author_id: merger.id,
     candidate_id: pr.candidateId
   });
-  expect(after.audit.filter(event => event.action === 'merge').at(-1)?.actorId).toBe(merger.id);
+  expect(after.audit.filter(event => event.action === 'merge_branch').at(-1)?.actorId).toBe(merger.id);
 });
 
 test('合并之后来源分支是终态：甲拉取后分支标「已合并」、写明不能再推送，变更请求没有重开入口；绕过界面推送、重开变更请求、以它为起点登记新分支都被服务端拒绝，云端数据不变；选「主干」回到主干看到合并带来的数据（AC#4）', async ({
@@ -216,20 +221,25 @@ test('合并之后来源分支是终态：甲拉取后分支标「已合并」�
   await createTask(page, '终态');
   await createRecord(page, '资产分类', { 分类名: '终态分支的修改' });
   await pushBranch(page);
-  await createPr(page);
   await submit(page, '终态');
   const mergerSide = await accountContext(browser, baseURL, merger);
   await openPr(mergerSide.page, '终态 · 待审核');
   await mergeOpen(mergerSide.page, '终态');
   await mergerSide.context.close();
-  // 甲的本机还停在这条分支上：拉取之后芯片标「已合并」，上下文条写明不能再推送；变更请求里没有送审、重开与关闭的入口
+  // 甲的本机还停在这条分支上：拉取之后芯片标「已合并」，上下文条写明不能再推送；分支菜单里没有主动作（ADMIN-US-262 AC#7），
+  // 变更请求里没有送审、撤回与重新打开的入口
   await openView(page, '分支');
   await pullBranch(page);
   await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 30_000 });
   await expect(page.getByTestId('branch-context')).toContainText('此分支已合并，不能再推送');
+  await branchChip(page).click();
+  await expect(page.getByTestId('branch-menu').getByTestId('branch-menu-item').first()).toBeVisible();
+  await expect(page.getByTestId('branch-main-action')).toHaveCount(0);
+  await page.keyboard.press('Escape');
   await openPr(page, '终态 · 已合并');
-  for (const name of ['送审', '重开为未送审', '关闭变更请求'])
-    await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '终态', exact: true })).toBeVisible();
+  for (const testid of ['change-request-submit', 'change-request-withdraw', 'change-request-reopen'])
+    await expect(page.getByTestId(testid)).toHaveCount(0);
   // 绕过界面的三次调用都被拒，云端的分支、版本、主干头与变更请求都不变
   const current = await state(page, fixture, space);
   const pr = current.prs.find(item => item.title === '终态')!;
@@ -299,9 +309,8 @@ test('停在合并前的成员拉取：本机主干快进到新的单父版本�
   await createTask(page, '快进');
   await createRecord(page, '资产分类', { 分类名: '快进带来的' });
   await pushBranch(page);
-  await createPr(page);
-  await submit(page, '快进');
-  await mergeOpen(page, '快进');
+  // 无需审核、合并者：主动作是一键合并到主干（ADMIN-US-262 步骤四）
+  await mergeToMain(page);
   const after = await state(page, fixture, space);
   const pullable = syncGroup(bing).getByTestId('sync-pullable-count');
   await expect(pullable).toHaveText('1', { timeout: 30_000 });
@@ -319,61 +328,75 @@ test('停在合并前的成员拉取：本机主干快进到新的单父版本�
   await viewerSide.context.close();
 });
 
-test('两条都已获批准：先合并第一条，第二条的合并预览标为已过期、合并入口停用，绕过界面合并被拒；重新生成并批准之后才能合并，主干依次多出两个单父版本，第一条带来的数据没有被覆盖（AC#8 的服务端与现有界面部分）', async ({
-  page,
-  browser,
-  baseURL
-}) => {
-  const fixture = await roleFixture(page.request);
-  const space = fixture.workbench;
-  const { editor, merger } = fixture.accounts;
-  await login(page, editor);
-  await enterWorkbench(page);
-  for (const [title, name] of [
-    ['第一条', '第一条的分类'],
-    ['第二条', '第二条的分类']
-  ] as const) {
-    await createTask(page, title);
-    await createRecord(page, '资产分类', { 分类名: name });
-    await pushBranch(page);
-    await createPr(page);
-    await submit(page, title);
+test(
+  '两条都已获批准：先合并第一条，停在第二条上的页面不刷新即标出预览待刷新、合并入口停用并写明原因，绕过界面合并被拒；点「刷新合并预览」重算、重新批准之后才能合并，主干依次多出两个单父版本，第一条带来的数据没有被覆盖（AC#8 的服务端与现有界面部分；预览待刷新随 ADMIN-US-262 步骤三）',
+  bilingual,
+  async ({ page, browser, baseURL }) => {
+    const fixture = await roleFixture(page.request);
+    const space = fixture.workbench;
+    const { editor, merger } = fixture.accounts;
+    await login(page, editor);
+    await enterWorkbench(page);
+    for (const [title, name] of [
+      ['第一条', '第一条的分类'],
+      ['第二条', '第二条的分类']
+    ] as const) {
+      await createTask(page, title);
+      await createRecord(page, '资产分类', { 分类名: name });
+      await pushBranch(page);
+      await submit(page, title);
+    }
+    const before = await state(page, fixture, space);
+    const firstPr = before.prs.find(item => item.title === '第一条')!;
+    const second = before.prs.find(item => item.title === '第二条')!;
+    const mergerSide = await accountContext(browser, baseURL, merger);
+    const yi = mergerSide.page;
+    await approve(yi, '第一条');
+    await approve(yi, '第二条');
+    // 乙停在第二条上（此刻它的合并预览是当前的），第一条经命令入口合并，主干前进
+    const landed = await api(yi, space, {
+      type: 'merge',
+      prId: firstPr.id,
+      candidateId: firstPr.candidateId,
+      expectedSource: before.candidates[firstPr.candidateId!].source,
+      expectedTarget: before.head
+    });
+    expect(landed.status, JSON.stringify(landed.body)).toBe(200);
+    const first = (await state(yi, fixture, space)).head;
+    // 第二条的合并预览基于合并第一条之前的主干：页面不刷新即标出预览待刷新（停留期间不自动重算），合并入口停用并写明原因；
+    // 绕过界面合并被拒，主干不变
+    await expect(yi.locator(`[data-testid="preview-stale"][data-pr-id="${second.id}"][data-place="page"]`)).toBeVisible(
+      {
+        timeout: 20_000
+      }
+    );
+    await expect(yi.getByTestId('pr-merge')).toBeDisabled();
+    await expect(yi.getByTestId('pr-merge-reason')).toHaveText(t('合并预览待刷新，刷新之后才能批准与合并'));
+    await expect(listed(yi, `第一条 · ${t('已合并')}`)).toBeVisible();
+    const stale = await api(yi, space, {
+      type: 'merge',
+      prId: second.id,
+      candidateId: second.candidateId,
+      expectedSource: before.candidates[second.candidateId!].source,
+      expectedTarget: before.head
+    });
+    expect(stale.status, JSON.stringify(stale.body)).toBe(409);
+    expect(stale.body['error']).toBe('stale');
+    expect((await state(yi, fixture, space)).head).toBe(first);
+    // 点「刷新合并预览」重算：此前的批准不计入新预览，重新批准之后合并
+    await yi.getByTestId('preview-refresh').click();
+    await expect(yi.getByText(progress(0, false), { exact: true })).toBeVisible();
+    await expect(issueCounts(yi, 0, 0)).toBeVisible();
+    await yi.getByRole('button', { name: t('批准当前合并预览'), exact: true }).click();
+    await expect(yi.getByText(progress(1, true), { exact: true })).toBeVisible();
+    await mergeOpen(yi, '第二条');
+    const after = await state(yi, fixture, space);
+    const all = await versions(yi, fixture);
+    expect(all.find(row => row.id === first)).toMatchObject({ kind: 'normal', parent_ids: [before.head] });
+    expect(all.find(row => row.id === after.head)).toMatchObject({ kind: 'normal', parent_ids: [first] });
+    const main = await mainRecords(yi, fixture, space);
+    expect(main).toContain('第一条的分类');
+    expect(main).toContain('第二条的分类');
+    await mergerSide.context.close();
   }
-  const before = await state(page, fixture, space);
-  const second = before.prs.find(item => item.title === '第二条')!;
-  const mergerSide = await accountContext(browser, baseURL, merger);
-  const yi = mergerSide.page;
-  await approve(yi, '第一条');
-  await approve(yi, '第二条');
-  await openPr(yi, '第一条 · 待审核');
-  await mergeOpen(yi, '第一条');
-  const first = (await state(yi, fixture, space)).head;
-  // 第二条的合并预览基于合并第一条之前的主干：标为已过期，合并入口停用；绕过界面合并被拒，主干不变
-  await openPr(yi, '第二条 · 待审核');
-  await expect(yi.getByText(/已过期，必须重新生成并审核/).first()).toBeVisible();
-  await expect(yi.getByRole('button', { name: '合并到主干', exact: true })).toBeDisabled();
-  const stale = await api(yi, space, {
-    type: 'merge',
-    prId: second.id,
-    candidateId: second.candidateId,
-    expectedSource: before.candidates[second.candidateId!].source,
-    expectedTarget: before.head
-  });
-  expect(stale.status, JSON.stringify(stale.body)).toBe(409);
-  expect(stale.body['error']).toBe('stale');
-  expect((await state(yi, fixture, space)).head).toBe(first);
-  // 重新生成并批准之后合并
-  await yi.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
-  await expect(yi.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-  await yi.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
-  await expect(yi.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
-  await mergeOpen(yi, '第二条');
-  const after = await state(yi, fixture, space);
-  const all = await versions(yi, fixture);
-  expect(all.find(row => row.id === first)).toMatchObject({ kind: 'normal', parent_ids: [before.head] });
-  expect(all.find(row => row.id === after.head)).toMatchObject({ kind: 'normal', parent_ids: [first] });
-  const main = await mainRecords(yi, fixture, space);
-  expect(main).toContain('第一条的分类');
-  expect(main).toContain('第二条的分类');
-  await mergerSide.context.close();
-});
+);

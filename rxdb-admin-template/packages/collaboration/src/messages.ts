@@ -39,6 +39,8 @@ export const collaborationEnglish: Record<string, string> = {
   '合并预览没有改动：分支上的修改已全部在主干上，可以关闭这条变更请求':
     'The merge preview has no changes: everything on this branch is already on main. You can close this change request',
   '合并预览已过期，请重新预览、检查和审核': 'This merge preview is stale. Preview, check and review it again',
+  // 一步送审（ADMIN-US-262）：只持有审核权的成员只能刷新已不是当前的合并预览
+  '合并预览仍是当前的，不需要刷新': 'The merge preview is still current; no refresh is needed',
   先推送分支的修改再创建变更请求: 'Push the branch changes before creating a change request',
   先打开分支: 'Open a branch first',
   先登录并进入工作台: 'Sign in and open the workbench first',
@@ -57,6 +59,7 @@ export const collaborationEnglish: Record<string, string> = {
   '只有线程发起者、审核者或合并者能处理线程': 'Only the thread author, a reviewer or a merger can resolve this thread',
   只能修改自己的评论: 'You can only edit your own comments',
   已合并的变更请求不能重开: 'A merged change request cannot be reopened',
+  变更请求已在审核中: 'This change request is already in review',
   推送回执缺少版本: 'The push receipt is missing its version',
   推送队列已变化: 'The push queue has changed',
   字段不属于所选版本: 'This field is not in the selected version',
@@ -177,7 +180,6 @@ export const collaborationEnglish: Record<string, string> = {
   自定义冲突值不能为空: 'A custom conflict value is required',
   拉取最新状态: 'Pull latest status',
   变更请求说明: 'Change request description',
-  目标分支: 'Target branch',
   '目标分支：{v0}': 'Target branch: {v0}',
   查看评论锚定版本: 'View anchored comment version',
   讨论处理历史: 'Thread activity',
@@ -219,13 +221,9 @@ export const collaborationEnglish: Record<string, string> = {
   '{v0}：{v1}': '{v0}: {v1}',
   变更请求: 'Change requests',
   变更请求标题: 'Change request title',
-  '审核来源为云端版本 {v0}；本机未保存或未推送的修改不会纳入。':
-    'Review uses cloud version {v0}. Unsaved and unpushed local changes are excluded.',
   创建变更请求: 'Create change request',
   '修订 {v0} · 作者 {v1}': 'Revision {v0} · Author {v1}',
   送审: 'Submit for review',
-  重开为未送审: 'Reopen as not submitted',
-  关闭变更请求: 'Close change request',
   取消订阅: 'Unsubscribe',
   订阅通知: 'Subscribe',
   历史合并预览与审核: 'Merge preview and review history',
@@ -332,9 +330,6 @@ export const collaborationEnglish: Record<string, string> = {
     'The push result is unconfirmed: {v0}. The changes are on this device; you can push again',
   '推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备，可以在分支信息里「另存为新分支…」':
     'The push did not finish: this branch has a newer version from another device. The changes are on this device; you can use “Save as new branch…” in the branch details',
-  '变更请求已指向新版本，合并预览需要重新生成':
-    'The change request now points to the new version; regenerate the merge preview',
-  '下一步：创建变更请求': 'Next: create a change request',
   '已推送 {v0} 项到分支「{v1}」，主干未变。{v2}': 'Pushed {v0} items to branch “{v1}”; main is unchanged. {v2}',
   '上次的推送已超过自动重试期限，请先核对云端版本；确认推送即按原请求再发一次':
     'The last push is past its automatic retry window. Check the cloud version first; confirming sends the original request again',
@@ -801,13 +796,12 @@ export const collaborationEnglish: Record<string, string> = {
   已关闭: 'Closed',
   已合并: 'Merged',
   选择一条变更请求查看详情: 'Select a change request to see its details',
-  '分支推送之后，在分支状态条点「创建变更请求…」发起；审核通过并通过检查后合并进主干。':
-    'After a branch is pushed, open one with “Create change request…” in the branch bar; it is merged into main once approved and checks pass.',
-  新建变更请求: 'New change request',
+  '分支推送之后，在「我的修改」页或分支菜单里送审；审核通过并通过检查后合并进主干。':
+    'After a branch is pushed, submit it for review from My changes or the branch menu; it is merged into main once approved and checks pass.',
   '说明这次改了什么、为什么改': 'Describe what changed and why',
   '分支推送后发起，审核并通过检查后合并': 'Opened after a branch is pushed; merged once approved and checks pass',
-  '还没有变更请求：分支推送之后，在分支状态条点「创建变更请求…」发起':
-    'No change requests yet: after a branch is pushed, use “Create change request…” in the branch bar',
+  '还没有变更请求：分支推送之后，在「我的修改」页或分支菜单里送审':
+    'No change requests yet: after a branch is pushed, submit it for review from My changes or the branch menu',
   '{v0} 发起 · 修订 {v1} · 目标：{v2} · 来源分支：{v3}':
     'Opened by {v0} · revision {v1} · target: {v2} · source branch: {v3}',
   检查全部通过: 'All checks passed',
@@ -850,7 +844,6 @@ export const collaborationEnglish: Record<string, string> = {
   否: 'No',
   暂无记录: 'No records',
   查看变更请求: 'View change request',
-  '创建变更请求…': 'Create change request…',
   '已从当前地址读取邀请链接，确认后点「接受邀请」':
     'The invitation link was read from the current address. Check it and click Accept invitation',
   我的分支: 'My branches',
@@ -1128,7 +1121,121 @@ export const collaborationEnglish: Record<string, string> = {
   '需要处理 {v0} 项': '{v0} need attention',
   '错误码：{v0}': 'Error code: {v0}',
   '上次推送没有完成：修改都在此设备，可以在「我的修改」页的「上次未完成上传的版本」里重试':
-    'Your last push did not finish. Your changes are on this device; retry it under Versions that did not finish uploading on the My changes page'
+    'Your last push did not finish. Your changes are on this device; retry it under Versions that did not finish uploading on the My changes page',
+  // 一步送审与请求合并（ADMIN-US-262）：主动作、送审对话框、停用原因、结果提示与变更请求页的撤回、重新打开
+  推送并送审: 'Push and submit for review',
+  请求合并: 'Request merge',
+  推送并请求合并: 'Push and request merge',
+  '送审分支「{v0}」': 'Submit branch “{v0}” for review',
+  '请求合并分支「{v0}」': 'Request merge of branch “{v0}”',
+  '目标：主干': 'Target: main',
+  标题不能为空: 'The title cannot be empty',
+  '推送后工作台成员可见，审核的是推送之后的版本':
+    'After the push, workbench members can see these changes; the review covers the pushed versions',
+  '推送后工作台成员可见，合并的是推送之后的版本':
+    'After the push, workbench members can see these changes; the merge covers the pushed versions',
+  '审核的是已推送的 {v0} 个版本，截至 {v1}': 'The review covers the {v0} pushed versions, up to {v1}',
+  '合并的是已推送的 {v0} 个版本，截至 {v1}': 'The merge covers the {v0} pushed versions, up to {v1}',
+  '审核的是已推送的版本，截至 {v0}': 'The review covers the pushed versions, up to {v0}',
+  '合并的是已推送的版本，截至 {v0}': 'The merge covers the pushed versions, up to {v0}',
+  '本机还有 {v0} 项未推送的修改，不纳入这次送审':
+    '{v0} unpushed changes on this device are not included in this submission',
+  工作台里有查看权的成员都能看到这条变更请求: 'Workbench members with view access can see this change request',
+  '送审后合并预览随即生成，审核者批准之后才能合并':
+    'The merge preview is generated on submission; it can be merged once a reviewer approves',
+  '不需要批准，由有合并权的成员合并': 'No approval is needed; a member with merge permission merges it',
+  还有未推送的修改: 'There are unpushed changes',
+  '先推送，再合并到主干': 'Push first, then merge into main',
+  这条分支还没有可合并的修改: 'This branch has no changes to merge yet',
+  保存并推送修改后可合并到主干: 'Save and push your changes to merge into main',
+  没有可送审的修改: 'There are no changes to submit for review',
+  保存修改后可送审: 'Save your changes to submit them for review',
+  '联网后可用；不会排队，联网后需要再点一次':
+    'Available when online; it is not queued, so click it again once you are back online',
+  '修改在确认之后有变化，已按最新的修改重读，请再确认一次':
+    'The changes were edited after you confirmed. They were reloaded; confirm once more',
+  '分支在确认之前有了新的版本，已按云端重读，请核对后再确认':
+    'The branch got a new version before you confirmed. It was reloaded from the cloud; check it and confirm again',
+  '这条分支已有审核中的变更请求，已为你打开它': 'This branch already has a change request in review; it is open now',
+  审核中的变更请求与合并预览已随这次推送更新:
+    'The change request in review and its merge preview were updated by this push',
+  '下一步：{v0}': 'Next: {v0}',
+  '已送审，变更请求进入审核中': 'Submitted for review; the change request is now in review',
+  '已请求合并，变更请求进入审核中': 'Merge requested; the change request is now in review',
+  '{v0}。合并预览有 {v1} 处冲突、{v2} 项检查不通过：可以先讨论，处理完才能批准与合并':
+    '{v0}. The merge preview has {v1} conflicts and {v2} failed checks: you can discuss them now; approval and merge wait until they are resolved',
+  '送审结果未确认：{v0}。在「我的修改」页的需要处理里确认结果或重试':
+    'The submission result is unconfirmed: {v0}. Confirm the result or retry under Needs attention on My changes',
+  '送审没有完成：{v0}。已推送的版本留在分支上，可以再送审一次':
+    'The submission did not finish: {v0}. The pushed versions stay on the branch; you can submit again',
+  撤回: 'Withdraw',
+  重新打开: 'Reopen',
+  // 一键合并到主干（ADMIN-US-262 步骤四）：对话框的合并模式、结果提示与服务端的裁决
+  '合并分支「{v0}」到主干': 'Merge branch “{v0}” into main',
+  '将进入主干的 {v0} 条记录': '{v0} records will enter main',
+  '不需要批准，确认即合并进主干': 'No approval is needed; confirming merges it into main',
+  '合并后分支「{v0}」归档': 'After the merge, branch “{v0}” is archived',
+  '与主干有同字段冲突：先更新分支，再合并到主干':
+    'There are same-field conflicts with main: update the branch first, then merge into main',
+  '合并之后有检查不通过：修改后再推送，或先更新分支':
+    'Checks would fail after the merge: fix the changes and push again, or update the branch first',
+  '分支上的修改已全部在主干上，没有可合并的修改':
+    'Every change on this branch is already on main; there is nothing to merge',
+  '没有合并权，不能直接合并到主干：请求合并，由有合并权的成员合并':
+    'You do not have merge permission, so you cannot merge into main directly: request a merge and a member with merge permission merges it',
+  '主干保护需要审核，请先送审': 'Main protection requires review; submit the branch for review first',
+  '已将分支「{v0}」合并到主干。拉取之后在本机主干看到这个版本':
+    'Branch “{v0}” was merged into main. Pull to see this version in main on this device',
+  '合并到主干的结果未确认：{v0}。在「我的修改」页的需要处理里确认结果或重试':
+    'The merge into main is unconfirmed: {v0}. Confirm the result or retry under Needs attention on My changes',
+  '合并到主干没有完成：{v0}': 'The merge into main did not finish: {v0}',
+  '合并到主干没有完成：与主干有 {v0} 处同字段冲突（{v1}）。先更新分支，再合并到主干':
+    'The merge into main did not finish: {v0} same-field conflicts with main ({v1}). Update the branch first, then merge into main',
+  '合并到主干没有完成：合并之后有 {v0} 项检查不通过（{v1}）。修改后再推送，或先更新分支':
+    'The merge into main did not finish: {v0} checks would fail after the merge ({v1}). Fix the changes and push again, or update the branch first',
+  '{v0} 等': '{v0}, and more',
+  '分支在云端有此设备还没有的版本：先拉取，再合并到主干':
+    'The branch has versions in the cloud that this device does not have yet: pull first, then merge into main',
+  // 预览待刷新、打开即重算与三类通知（ADMIN-US-262 步骤三）
+  预览待刷新: 'Preview needs refresh',
+  刷新合并预览: 'Refresh merge preview',
+  '正在刷新合并预览…': 'Refreshing the merge preview…',
+  '主干的新版本与这条分支有冲突，等待分支所有者处理':
+    'The new version of main conflicts with this branch; waiting for the branch owner to resolve it',
+  '等待分支所有者、审核者或有合并权的成员打开这条变更请求，合并预览随之刷新':
+    'Waiting for the branch owner, a reviewer or a member with merge permission to open this change request; the merge preview is refreshed then',
+  '合并预览待刷新，刷新之后才能批准与合并':
+    'The merge preview needs a refresh; approval and merge are available once it is refreshed',
+  按所选重新生成合并预览: 'Regenerate the merge preview with these choices',
+  '按共同起点、来源与目标三个版本预览合并结果；有冲突时逐项选择处理方式，按所选重新生成合并预览':
+    'Preview the merge from the base, source and target versions; when there are conflicts, choose how to resolve each one and regenerate the merge preview with your choices',
+  '没有冲突：合并预览自动生成，不需要手动操作': 'No conflicts: the merge preview is generated automatically',
+  '冲突：{v0}': 'Conflict: {v0}',
+  '检查不通过：{v0}：{v1}': 'Failed check: {v0}: {v1}',
+  '分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式':
+    'The branch owner updates the branch, or the branch owner or a member with merge permission chooses how to resolve each conflict under Data changes',
+  分支所有者修改后再推送: 'The branch owner fixes it and pushes again',
+  '合并预览有 {v0} 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式':
+    'The merge preview has {v0} conflicts: the branch owner updates the branch, or the branch owner or a member with merge permission chooses how to resolve each one under Data changes',
+  '合并预览有 {v0} 项检查不通过：由分支所有者修改后再推送':
+    'The merge preview has {v0} failed checks: the branch owner fixes them and pushes again',
+  请你审核这条变更请求: 'You were asked to review this change request',
+  请你合并这条变更请求: 'You were asked to merge this change request',
+  你批准或退回修改过的变更请求有了新版本: 'A change request you approved or sent back has a new version',
+  '有人请你审核或合并、你审核过的变更请求有了新版本、订阅的变更请求有新动态，或有人在讨论里提及你时收到通知':
+    'Notifications arrive when you are asked to review or merge, when a change request you reviewed has a new version, when a change request you follow has updates, or when someone mentions you in a discussion',
+  // 退回修改与必须处理的讨论按分支延续（ADMIN-US-262 步骤五，AC#13）：变更请求页的合并条件与一键合并被拒的提示写明拦在哪一条上
+  这条分支上另一条变更请求的退回修改尚未解除: 'A send-back on another change request on this branch is still unresolved',
+  这条分支上另一条变更请求的必须处理讨论尚未解决:
+    'A required discussion on another change request on this branch is still unresolved',
+  '在变更请求「{v0}」（{v1}）上': 'On change request “{v0}” ({v1})',
+  打开这条变更请求: 'Open this change request',
+  '{v0} 条必须处理的讨论未解决': '{v0} required discussions are unresolved',
+  '合并到主干没有完成：拦在{v0}上。处理之后再合并':
+    'The merge into main did not finish: it is blocked by {v0}. Resolve them, then merge',
+  '变更请求「{v0}」的退回修改与必须处理的讨论': 'the send-back and required discussions on change request “{v0}”',
+  '变更请求「{v0}」的退回修改': 'the send-back on change request “{v0}”',
+  '变更请求「{v0}」的必须处理的讨论': 'the required discussions on change request “{v0}”'
 };
 /** 中文消息表，供应用的 i18n 运行时注册：消息键为 `collaboration.<中文原文>`，值就是中文原文。 */
 export const collaborationZhMessages = Object.fromEntries(

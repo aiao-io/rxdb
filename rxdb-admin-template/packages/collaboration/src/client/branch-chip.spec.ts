@@ -2,7 +2,8 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { describe as describeBranch, mountBranchChip } from './branch-chip.js';
 import { carryRefusal } from './carry.js';
-import type { SyncBranch } from './sync-workbench.js';
+import type { SubmitOutcome } from './submit-command.js';
+import type { SyncBranch, SyncMainAction } from './sync-workbench.js';
 
 let window: Window;
 beforeEach(() => {
@@ -355,5 +356,59 @@ describe('新建分支：把已推送分支上的修改带过去（ADMIN-US-273�
     confirm().click();
     await vi.waitFor(() => expect(controller.createBranch).toHaveBeenLastCalledWith('调价', 'stay', 2));
     await vi.waitFor(() => expect(dialog.isConnected).toBe(false));
+  });
+});
+
+describe('分支菜单里的主动作（ADMIN-US-262）', () => {
+  /** 带主动作的内核替身：快照里有分支与主动作，送审交回给定的去向。 */
+  function withMainAction(mainAction: SyncMainAction | null) {
+    const listeners = new Set<() => void>();
+    const controller = {
+      snapshot: { earlier: { tasks: false } },
+      branchMenu: vi.fn(() => [{ id: 'b', name: '调价', state: 'pushed', unpushed: 0, fetched: true }]),
+      failure: vi.fn(async () => undefined)
+    };
+    const workbench = {
+      state: { branch: { ...local, state: 'pushed' as const, unpushed: 0 }, running: null, mainAction },
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+      controller: () => controller,
+      access: { feature: () => ({ state: 'available' }) as const },
+      submit: vi.fn(async (): Promise<SubmitOutcome> => ({ kind: 'exists', prId: 'cr-9' }))
+    };
+    const navigate = vi.fn();
+    const host = document.createElement('div');
+    document.body.append(host);
+    mountBranchChip(host, { workbench: workbench as never, navigate });
+    host.querySelector<HTMLElement>('[data-testid="branch-chip"]')!.click();
+    const item = () => host.querySelector<HTMLElement>('[data-testid="branch-main-action"]');
+    return { host, workbench, navigate, item };
+  }
+
+  it('与「我的修改」页同一个判定：写明动作与说法，排在下拉末尾；点了收起下拉并执行，送审之后打开变更请求', async () => {
+    const { host, workbench, navigate, item } = withMainAction({ action: 'submit', prId: null, disabledReason: null });
+    expect(item()?.getAttribute('role')).toBe('menuitem');
+    expect(item()?.dataset['action']).toBe('submit');
+    expect(item()?.textContent).toBe('送审');
+    const items = [...host.querySelectorAll('[role="menuitem"]')];
+    expect(items.at(-1)).toBe(item());
+    item()!.click();
+    expect(host.querySelector('[data-testid="branch-menu"]')).toBeNull();
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/changes/cr-9'));
+    expect(workbench.submit).toHaveBeenCalledOnce();
+  });
+
+  it('停用时保留、可聚焦并写明原因与原因码，点了不执行；没有主动作时不出现', async () => {
+    const offline = { code: 'offline' as const, reason: '当前离线', next: '联网后可用；不会排队，联网后需要再点一次' };
+    const blocked = withMainAction({ action: 'push-and-submit', prId: null, disabledReason: offline });
+    expect(blocked.item()?.getAttribute('aria-disabled')).toBe('true');
+    expect(blocked.item()?.dataset['disabledReason']).toBe('offline');
+    expect(blocked.item()?.getAttribute('aria-description')).toBe('当前离线。联网后可用；不会排队，联网后需要再点一次');
+    blocked.item()!.click();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(blocked.workbench.submit).not.toHaveBeenCalled();
+    expect(withMainAction(null).item()).toBeNull();
   });
 });

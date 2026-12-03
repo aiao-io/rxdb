@@ -1,11 +1,22 @@
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Audit, Candidate, CommitContent, Permission, PullRequestDetail, Records, Thread } from '../model.js';
+import {
+  CollaborationError,
+  type Audit,
+  type Candidate,
+  type CommitContent,
+  type Permission,
+  type PullRequest,
+  type PullRequestDetail,
+  type Records,
+  type Thread
+} from '../model.js';
+import { stagesFor } from '../protection.js';
 import { assetSchema } from '../schema.testing.js';
 import { spaceFeatureState, type SpaceFeatureKey } from '../space-features.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
-import { PullRequestView } from './pr-view.js';
+import { auditLabel, PullRequestView } from './pr-view.js';
 const records = (name: string): Records => ({ c: { entity: 'AssetCategory', fields: { name } } });
 /** 任务提交：唯一的父；`root` 是共享分支根（空分支时的共同起点）。 */
 const commit = (id: string, parent: string, name: string): CommitContent => ({
@@ -27,10 +38,13 @@ const metadata = ({ id, parentIds, kind, authorId, message, createdAt }: CommitC
   createdAt
 });
 const flush = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+let window: Window;
 beforeEach(() => {
-  const window = new Window();
+  window = new Window();
   vi.stubGlobal('document', window.document);
   vi.stubGlobal('Event', window.Event);
+  // 送审对话框（ADMIN-US-262）记下打开它之前有焦点的元素
+  vi.stubGlobal('HTMLElement', window.HTMLElement);
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -78,6 +92,12 @@ function setup(
     author?: string;
     /** 审批阶段；缺省没有阶段 */
     stages?: { id: string; name: string; minimum: number; reviewers: string[]; after: string[] }[];
+    /** 变更请求的状态；缺省审核中 */
+    status?: PullRequest['status'];
+    /** 变更请求的说明；缺省为空 */
+    description?: string;
+    /** 此刻的主干头；缺省就是合并预览记下的目标版本（预览是当前的），给别的值即主干已前进、预览待刷新（ADMIN-US-262） */
+    head?: string;
   } = {}
 ) {
   const grants = { status: 'known' as const, permissions: options.permissions ?? ['read', 'edit', 'merge', 'comment'] };
@@ -102,7 +122,7 @@ function setup(
       candidates: options.candidate ? { cand: { ...candidateSummary, base, target } } : {},
       reviews: [],
       threads: [thread],
-      governance: { prId: 'pr', blockers: [], stages: [] }
+      governance: { prId: 'pr', blockers: [], threads: [], requests: [], stages: [] }
     } as PullRequestDetail | undefined
   };
   const open = new Set<string>();
@@ -110,7 +130,13 @@ function setup(
   const controller = {
     user: { id: 'u1', email: 'u1@example.test', verified: true },
     draft: null,
+    task: null,
+    online: true,
     run,
+    notify: vi.fn(),
+    changed: vi.fn(),
+    failure: vi.fn(async () => undefined),
+    refresh: vi.fn(async () => undefined),
     grants: () => grants,
     feature: (key: SpaceFeatureKey) => spaceFeatureState(key, grants),
     commitContent: (id: string) => {
@@ -140,8 +166,11 @@ function setup(
     loadEarlierPrs: vi.fn(async () => {
       calls.push('earlier-prs');
     }),
+    loadPr: vi.fn(async (prId: string) => {
+      calls.push(`load-pr:${prId}`);
+    }),
     snapshot: {
-      head: target,
+      head: options.head ?? target,
       root: 'root',
       policy: { version: 1, stages: options.stages ?? [] },
       schemaVersion: 1,
@@ -155,14 +184,19 @@ function setup(
           taskId: 't',
           authorId: options.author ?? 'u1',
           title: 'Rename',
-          description: '',
+          description: options.description ?? '',
           target: 'shared',
-          status: 'review',
+          status: options.status ?? 'review',
           revision: 3,
           candidateId: options.candidate ? 'cand' : null,
           subscribers: []
         }
       ],
+      // 团队页补读的预览摘要（ADMIN-US-262 步骤三）：列表据此显示「预览待刷新」
+      previews:
+        options.candidate ?
+          { cand: { id: 'cand', source: 'source', target, policyVersion: 1, schemaVersion: 1 } }
+        : ({} as Record<string, unknown>),
       earlier: { prs: false, tasks: false, notices: false }
     },
     // 候选、审核与讨论是 PR 详情，按 PR 读取（ADMIN-US-219）
@@ -195,7 +229,23 @@ function setup(
     store.shared = records('Target');
     store.candidates = { cand: { ...candidateSummary, base, target, records: records('Final') } };
   };
-  return { view, draw, run, failures, requested, branches, calls, store, open, reveal, buttons, loadAll };
+  return {
+    view,
+    draw,
+    run,
+    failures,
+    requested,
+    branches,
+    calls,
+    store,
+    open,
+    reveal,
+    buttons,
+    loadAll,
+    controller,
+    snapshot: (controller as unknown as { snapshot: { prs: PullRequest[]; tasks: { id: string; head: string }[] } })
+      .snapshot
+  };
 }
 const details = (root: Element, disclosure: string) =>
   [...root.querySelectorAll('details')].find(node => node.dataset['disclosureKey'] === disclosure)!;
@@ -212,7 +262,7 @@ const candidate = (resolutions: unknown[]) => ({
 
 describe('三方合并预览的冲突处理', () => {
   function previewWithConflict() {
-    const setupValue = setup();
+    const setupValue = setup({ candidate: true });
     setupValue.loadAll();
     const root = setupValue.draw();
     const control = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
@@ -220,7 +270,8 @@ describe('三方合并预览的冲突处理', () => {
       ...setupValue,
       choice: control<HTMLSelectElement>('select[aria-label="冲突处理"]'),
       custom: control<HTMLInputElement>('input[aria-label="自定义结果（JSON 值）"]'),
-      submit: setupValue.buttons(root, '生成合并预览并检查')[0]
+      // 手动生成不再是独立的一步（ADMIN-US-262 步骤三）：冲突选择的表单保留提交按钮，写作按所选重新生成
+      submit: setupValue.buttons(root, '按所选重新生成合并预览')[0]
     };
   }
   it('未处理的冲突不产生选择；采用来源与自定义值按所选方式提交', async () => {
@@ -255,6 +306,22 @@ describe('三方合并预览的冲突处理', () => {
     expect(failures).toHaveLength(2);
     expect(failures[1]).toMatchObject({ code: 'invalid', message: '自定义冲突值不能为空' });
   });
+
+  it('没有冲突时没有手动生成合并预览的入口（送审、推送与打开即重算自动生成）；冲突选择的表单只给分支所有者与有合并权的成员（ADMIN-US-262 步骤三）', () => {
+    const clean = setup({ candidate: true });
+    clean.loadAll();
+    // 主干没有改到同一字段：三方合并没有冲突
+    clean.store.shared = records('Base');
+    const root = clean.draw();
+    expect(root.querySelector('[data-testid="pr-preview"]')).not.toBeNull();
+    for (const retired of ['按所选重新生成合并预览', '生成合并预览并检查'])
+      expect(clean.buttons(root, retired), retired).toHaveLength(0);
+    const reviewer = setup({ candidate: true, permissions: ['read', 'comment', 'review'], author: 'u2' });
+    reviewer.loadAll();
+    const seen = reviewer.draw();
+    expect(seen.querySelector('select[aria-label="冲突处理"]')).toBeNull();
+    expect(reviewer.buttons(seen, '按所选重新生成合并预览')).toHaveLength(0);
+  });
 });
 
 describe('合并预览等内容加载完成再显示', () => {
@@ -264,14 +331,14 @@ describe('合并预览等内容加载完成再显示', () => {
     expect(requested).toEqual(expect.arrayContaining(['commit:base', 'commit:source', 'shared']));
     expect(root.querySelector('[data-loading]')).not.toBeNull();
     expect(root.textContent).toContain('正在加载…');
-    expect(buttons(root, '生成合并预览并检查')).toHaveLength(0);
+    expect(buttons(root, '按所选重新生成合并预览')).toHaveLength(0);
     store.commits['base'] = commit('base', 'root', 'Base');
     store.commits['source'] = commit('source', 'base', 'Source');
     root = draw();
-    expect(buttons(root, '生成合并预览并检查')).toHaveLength(0);
+    expect(buttons(root, '按所选重新生成合并预览')).toHaveLength(0);
     store.shared = records('Target');
     root = draw();
-    expect(buttons(root, '生成合并预览并检查')).toHaveLength(1);
+    expect(buttons(root, '按所选重新生成合并预览')).toHaveLength(1);
     expect(root.querySelector('select[aria-label="冲突处理"]')).not.toBeNull();
   });
   it('尚无最终候选时，来源提交变化先显示占位，两个提交都加载后才画出差异表', () => {
@@ -524,33 +591,13 @@ describe('PR 列表、创建与审核区', () => {
     view.selected = null;
     expect(draw().textContent).toContain('选择一条变更请求查看详情');
   });
-  it('创建 PR 对话框：按填写的标题、说明与目标分支建 PR，成功后关闭对话框并选中新 PR', async () => {
-    const { view, run } = setup();
-    const created = vi.fn();
-    view.openCreate({ id: 't', name: 'Task', remoteHead: 'source' }, created);
-    const dialog = document.querySelector('dialog')!;
-    expect(dialog.querySelector<HTMLInputElement>('input[aria-label="变更请求标题"]')!.value).toBe('Task');
-    dialog.querySelector<HTMLTextAreaElement>('textarea[aria-label="变更请求说明"]')!.value = 'Why';
-    expect(dialog.querySelector<HTMLSelectElement>('select[aria-label="目标分支"]')!.value).toBe('shared');
-    [...dialog.querySelectorAll('button')].find(node => node.textContent === '创建变更请求')!.click();
-    await vi.waitFor(() => expect(created).toHaveBeenCalledTimes(1));
-    const command = run.mock.calls[0][0] as { id: string };
-    expect(command).toMatchObject({ type: 'pr', title: 'Task', description: 'Why', target: 'shared', taskId: 't' });
-    expect(created).toHaveBeenCalledWith(command.id);
-    expect(view.selected).toBe(command.id);
-    expect(document.querySelector('dialog')).toBeNull();
-  });
-  it('创建 PR 失败时对话框不关，原因显示在对话框里，同时交给统一的报错路径', async () => {
-    const { view, run, failures } = setup();
-    run.mockRejectedValueOnce(new Error('先推送分支的修改再创建变更请求'));
-    const created = vi.fn();
-    view.openCreate({ id: 't', name: 'Task', remoteHead: 'source' }, created);
-    const dialog = document.querySelector('dialog')!;
-    [...dialog.querySelectorAll('button')].find(node => node.textContent === '创建变更请求')!.click();
-    await vi.waitFor(() => expect(failures).toHaveLength(1));
-    expect(dialog.isConnected).toBe(true);
-    expect(dialog.querySelector('[role="status"]')?.textContent).toContain('先推送分支的修改再创建变更请求');
-    expect(created).not.toHaveBeenCalled();
+  it('没有变更请求时写明在「我的修改」页或分支菜单里送审，不再指向分三步时的「创建变更请求…」（ADMIN-US-262）', () => {
+    const { draw, view, snapshot } = setup();
+    snapshot.prs.splice(0);
+    view.selected = null;
+    const text = draw().textContent ?? '';
+    expect(text).toContain('分支推送之后，在「我的修改」页或分支菜单里送审');
+    expect(text).not.toContain('创建变更请求');
   });
   it('审核区的阻塞意见显示审核者的邮箱；阶段进度逐项列出', () => {
     const { draw, store, view } = setup({ candidate: true });
@@ -564,7 +611,9 @@ describe('PR 列表、创建与审核区', () => {
       ...store.detail!,
       governance: {
         prId: 'pr',
-        blockers: [{ reviewerId: 'r1', reason: '请先确认采购范围' }],
+        blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '请先确认采购范围' }],
+        threads: [],
+        requests: [],
         stages: [{ id: 'review', name: '审核', minimum: 1, approved: 0, complete: false }]
       } as unknown as PullRequestDetail['governance']
     };
@@ -602,7 +651,7 @@ describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1�
       'pr-request-changes',
       'pr-merge',
       'pr-dismiss',
-      'pr-state-action',
+      'change-request-withdraw',
       'pr-preview'
     ])
       expect(count(review, testid), testid).toBe(0);
@@ -626,7 +675,7 @@ describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1�
     expect(count(review, 'pr-approve')).toBe(0);
     expect(count(review, 'pr-merge')).toBe(0);
     // 不是作者、也没有合并权：不能管理别人的变更请求
-    expect(count(review, 'pr-state-action')).toBe(0);
+    expect(count(review, 'change-request-withdraw')).toBe(0);
     expect(count(discussion, 'pr-reply')).toBe(1);
     expect(count(discussion, 'pr-comment-required')).toBe(0);
     // 示例讨论由 u1（我）发起：发起者只要有评论权就能处理
@@ -677,7 +726,7 @@ describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1�
     const { review, discussion } = draw({ permissions: ['read', 'comment', 'merge'], author: 'u2' });
     expect(count(review, 'pr-merge')).toBe(1);
     expect(count(review, 'pr-approve')).toBe(0);
-    expect(count(review, 'pr-state-action')).toBeGreaterThan(0);
+    expect(count(review, 'change-request-withdraw')).toBe(1);
     expect(count(discussion, 'pr-comment')).toBe(1);
   });
 
@@ -687,11 +736,536 @@ describe('变更请求页的入口按功能权限表显隐（ADMIN-US-242 AC#1�
       value.loadAll();
       value.store.detail = {
         ...value.store.detail!,
-        governance: { prId: 'pr', blockers: [{ reviewerId: 'r1', reason: '再看看' }], stages: [] }
+        governance: {
+          prId: 'pr',
+          blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '再看看' }],
+          threads: [],
+          requests: [],
+          stages: []
+        }
       } as unknown as PullRequestDetail;
       return value.draw();
     };
     expect(count(blocked(['read', 'edit', 'comment', 'review', 'merge', 'manage']), 'pr-dismiss')).toBe(1);
     expect(count(blocked(['read', 'edit', 'comment', 'review', 'merge']), 'pr-dismiss')).toBe(0);
+  });
+});
+
+describe('变更请求页的撤回、重新打开与升级前未送审那一条的送审（ADMIN-US-262 AC#7、AC#8）', () => {
+  /** 页面上一个标识的入口。 */
+  const entry = (root: Element, testid: string) => root.querySelector<HTMLButtonElement>(`[data-testid="${testid}"]`);
+  /** 送审对话框里的一个部件。 */
+  const part = (testid: string) => document.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
+  /** 需要审核：一个阶段、一人批准。 */
+  const review = stagesFor('review');
+
+  it('审核中：作者看到「撤回」（data-role 为 withdraw），点了改为已关闭；有合并权的其他成员看到「关闭」；只有编辑权的其他成员没有；没有分三步时的状态按钮', async () => {
+    const own = setup({ candidate: true, stages: review });
+    const root = own.draw();
+    const withdraw = entry(root, 'change-request-withdraw')!;
+    expect(withdraw.dataset['role']).toBe('withdraw');
+    expect(withdraw.textContent).toBe('撤回');
+    for (const retired of ['送审', '重开为未送审', '关闭变更请求', '请求审核'])
+      expect(own.buttons(root, retired)).toHaveLength(0);
+    expect(entry(root, 'pr-state-action')).toBeNull();
+    expect(entry(root, 'change-request-reopen')).toBeNull();
+    withdraw.click();
+    await vi.waitFor(() =>
+      expect(own.run).toHaveBeenCalledWith({ type: 'pr_state', prId: 'pr', status: 'closed', expectedRevision: 3 })
+    );
+    const close = entry(
+      setup({ candidate: true, author: 'u2', permissions: ['read', 'comment', 'merge'] }).draw(),
+      'change-request-withdraw'
+    )!;
+    expect(close.dataset['role']).toBe('close');
+    expect(close.textContent).toBe('关闭');
+    const editor = setup({ candidate: true, author: 'u2', permissions: ['read', 'edit', 'comment'] }).draw();
+    expect(entry(editor, 'change-request-withdraw')).toBeNull();
+  });
+
+  it('已关闭：分支还没合并时作者看到「重新打开」，点了改回审核中（服务端随即生成合并预览）；分支已合并时没有；不能管理的成员没有', async () => {
+    const closed = setup({ status: 'closed', stages: review });
+    const root = closed.draw();
+    const reopen = entry(root, 'change-request-reopen')!;
+    expect(reopen.textContent).toBe('重新打开');
+    expect(entry(root, 'change-request-withdraw')).toBeNull();
+    reopen.click();
+    await vi.waitFor(() =>
+      expect(closed.run).toHaveBeenCalledWith({ type: 'pr_state', prId: 'pr', status: 'review', expectedRevision: 3 })
+    );
+    const merged = setup({ status: 'closed', stages: review });
+    merged.snapshot.prs.push({ ...merged.snapshot.prs[0], id: 'landed', status: 'merged' });
+    expect(entry(merged.draw(), 'change-request-reopen')).toBeNull();
+    const reader = setup({ status: 'closed', author: 'u2', permissions: ['read', 'comment'] });
+    expect(entry(reader.draw(), 'change-request-reopen')).toBeNull();
+  });
+
+  it('升级前未送审的那一条（AC#8）：分支所有者看到「送审」与「撤回」；送审的对话框预填原来的标题与说明，确认后同一条（带它的标识与云端分支头）送审', async () => {
+    const draft = setup({ status: 'draft', description: '旧说明', stages: review });
+    const root = draft.draw();
+    expect(entry(root, 'change-request-withdraw')?.dataset['role']).toBe('withdraw');
+    const submit = entry(root, 'change-request-submit')!;
+    expect(submit.textContent).toBe('送审');
+    submit.click();
+    await vi.waitFor(() => expect(part('submit-dialog')).not.toBeNull());
+    expect(part('submit-dialog')!.dataset['mode']).toBe('submit');
+    expect((part('submit-dialog-title') as HTMLInputElement).value).toBe('Rename');
+    expect((part('submit-dialog-description') as HTMLTextAreaElement).value).toBe('旧说明');
+    expect(part('submit-dialog')!.textContent).toContain('目标：主干');
+    // 不是本机打开着的分支：不写版本数，只写截至的云端分支头
+    expect(part('submit-dialog')!.textContent).toContain('审核的是已推送的版本，截至 source');
+    part('submit-dialog-confirm')!.click();
+    await vi.waitFor(() =>
+      expect(draft.run).toHaveBeenCalledWith(
+        {
+          type: 'submit',
+          id: 'pr',
+          taskId: 't',
+          title: 'Rename',
+          description: '旧说明',
+          expectedSource: 'source'
+        },
+        // 送审自带幂等键：失败时按它查控制器有没有记下待确认记录，决定写「结果未确认」还是「没有完成」
+        expect.any(String)
+      )
+    );
+    expect(part('submit-dialog')).toBeNull();
+    expect(draft.view.selected).toBe('pr');
+    // 无需审核：入口与对话框都写作请求合并
+    const merge = setup({ status: 'draft' });
+    const node = entry(merge.draw(), 'change-request-submit')!;
+    expect(node.textContent).toBe('请求合并');
+    node.click();
+    await vi.waitFor(() => expect(part('submit-dialog')?.dataset['mode']).toBe('request-merge'));
+    part('submit-dialog-cancel')!.click();
+    expect(merge.run).not.toHaveBeenCalled();
+  });
+
+  it('不是分支所有者，或没有编辑权时，未送审的那一条上没有「送审」', () => {
+    const other = setup({ status: 'draft', author: 'u2', permissions: ['read', 'comment', 'merge'] });
+    other.snapshot.tasks[0] = { ...other.snapshot.tasks[0], ownerId: 'u2' } as (typeof other.snapshot.tasks)[number];
+    expect(entry(other.draw(), 'change-request-submit')).toBeNull();
+    const reader = setup({ status: 'draft', permissions: ['read', 'comment'] });
+    expect(entry(reader.draw(), 'change-request-submit')).toBeNull();
+  });
+
+  it('送审时分支有了新的版本（stale）：重读之后对话框写明原因与新的截至版本，再确认才送出；另一个标签页先送审了（exists）：重读之后打开已有的那一条', async () => {
+    const draft = setup({ status: 'draft', stages: review });
+    draft.run.mockRejectedValueOnce(new CollaborationError('stale', '版本已变化，请刷新后重试'));
+    vi.mocked(draft.controller.refresh).mockImplementationOnce(async () => {
+      draft.snapshot.tasks[0] = { ...draft.snapshot.tasks[0], head: 'newer' };
+    });
+    entry(draft.draw(), 'change-request-submit')!.click();
+    await vi.waitFor(() => expect(part('submit-dialog')).not.toBeNull());
+    part('submit-dialog-confirm')!.click();
+    await vi.waitFor(() => expect(part('submit-dialog-notice')).not.toBeNull());
+    expect(part('submit-dialog-notice')!.textContent).toContain('分支在确认之前有了新的版本');
+    expect(part('submit-dialog')!.textContent).toContain('截至 newer');
+    part('submit-dialog-confirm')!.click();
+    await vi.waitFor(() => expect(draft.run).toHaveBeenCalledTimes(2));
+    expect(draft.run.mock.calls[1]![0]).toMatchObject({ type: 'submit', id: 'pr', expectedSource: 'newer' });
+
+    const twice = setup({ status: 'draft', stages: review });
+    twice.run.mockRejectedValueOnce(new CollaborationError('exists', '分支已有打开的变更请求'));
+    vi.mocked(twice.controller.refresh).mockImplementationOnce(async () => {
+      twice.snapshot.prs[0] = { ...twice.snapshot.prs[0], status: 'closed' };
+      twice.snapshot.prs.push({ ...twice.snapshot.prs[0], id: 'live', status: 'review' });
+    });
+    twice.view.selected = 'pr';
+    entry(twice.draw(), 'change-request-submit')!.click();
+    await vi.waitFor(() => expect(part('submit-dialog')).not.toBeNull());
+    part('submit-dialog-confirm')!.click();
+    await vi.waitFor(() => expect(twice.view.selected).toBe('live'));
+    expect(twice.controller.notify).toHaveBeenCalledWith('这条分支已有审核中的变更请求，已为你打开它', 'info');
+  });
+
+  it('审计文案表登记送审（ADMIN-US-259 的登记表）', () => {
+    expect(auditLabel('submit')).toBe('送审');
+  });
+
+  it('审计文案表登记一键合并到主干（ADMIN-US-262 步骤四）', () => {
+    expect(auditLabel('merge_branch')).toBe('合并到主干');
+  });
+});
+
+describe('预览待刷新、打开即重算与刷新合并预览（ADMIN-US-262 步骤三，AC#3、AC#6、AC#8）', () => {
+  const marker = (root: Element) => root.querySelector<HTMLElement>('[data-testid="preview-stale"]');
+  const note = (root: Element) => root.querySelector<HTMLElement>('[data-testid="preview-refresh-note"]');
+  const refreshButton = (root: Element) => root.querySelector<HTMLButtonElement>('[data-testid="preview-refresh"]');
+  /** 发出的刷新合并预览命令（`candidate`）。 */
+  const refreshes = (run: ReturnType<typeof setup>['run']) =>
+    run.mock.calls.filter(([command]) => (command as { type: string }).type === 'candidate');
+  const reviewer: Permission[] = ['read', 'comment', 'review'];
+  /** 主干前进到另一个版本：合并预览记下的仍是旧的主干头。 */
+  const advance = (value: ReturnType<typeof setup>, head = 'newer') => {
+    (value.controller.snapshot as unknown as { head: string }).head = head;
+  };
+
+  it('列表：审核中、预览待刷新的那一条带 preview-stale「预览待刷新」，读屏经 aria-describedby 读出，列表项的名称仍是「标题 · 状态」；预览仍是当前的不带', () => {
+    const stale = setup({ candidate: true, head: 'newer' });
+    stale.view.selected = null;
+    const root = stale.draw();
+    const flag = marker(root)!;
+    expect(flag.textContent).toBe('预览待刷新');
+    expect(flag.dataset['prId']).toBe('pr');
+    const item = flag.closest('li')!.querySelector('button')!;
+    expect(item.getAttribute('aria-describedby')).toBe(flag.id);
+    expect(item.textContent).not.toContain('预览待刷新');
+    const current = setup({ candidate: true });
+    current.view.selected = null;
+    expect(marker(current.draw())).toBeNull();
+    const draft = setup({ candidate: true, head: 'newer', status: 'draft' });
+    draft.view.selected = null;
+    expect(marker(draft.draw())).toBeNull();
+  });
+
+  it('打开即重算：分支所有者打开预览待刷新的变更请求，自动发一次 candidate（当前修订号、不带冲突选择）；进行中写明正在刷新，冲突选择的提交暂不可用；重绘不再发', async () => {
+    const owner = setup({ candidate: true, head: 'newer' });
+    owner.loadAll();
+    const root = owner.draw();
+    expect(marker(root)?.textContent).toBe('预览待刷新');
+    expect(note(root)?.dataset['reason']).toBe('refreshing');
+    expect(owner.buttons(root, '按所选重新生成合并预览')[0]?.disabled).toBe(true);
+    await flush();
+    owner.draw();
+    owner.draw();
+    expect(refreshes(owner.run)).toEqual([[{ type: 'candidate', prId: 'pr', expectedRevision: 3, resolutions: [] }]]);
+    expect(owner.failures).toEqual([]);
+  });
+
+  it('失败后不循环重试：出现「刷新合并预览」按钮（preview-refresh），点它再发一次；同一组修订号与主干头换到别处再打开也不再自动发', async () => {
+    const owner = setup({ candidate: true, head: 'newer' });
+    owner.loadAll();
+    owner.run.mockRejectedValueOnce(new CollaborationError('internal', '服务暂时不可用，请稍后按原请求重试'));
+    owner.draw();
+    await flush();
+    expect(owner.failures).toEqual([expect.objectContaining({ code: 'internal' })]);
+    owner.draw();
+    owner.view.selected = null;
+    owner.view.selected = 'pr';
+    const root = owner.draw();
+    expect(refreshes(owner.run)).toHaveLength(1);
+    expect(refreshButton(root)?.textContent).toBe('刷新合并预览');
+    refreshButton(root)!.click();
+    await flush();
+    expect(refreshes(owner.run)).toHaveLength(2);
+  });
+
+  it('页面停留期间主干再次前进：只显示预览待刷新与「刷新合并预览」，不自动重算、不换掉正在看的内容；换到别处再打开时按新的主干头自动发一次', async () => {
+    const owner = setup({ candidate: true });
+    owner.loadAll();
+    expect(marker(owner.draw())).toBeNull();
+    advance(owner);
+    const root = owner.draw();
+    expect(marker(root)).not.toBeNull();
+    expect(refreshButton(root)).not.toBeNull();
+    expect(root.querySelector('[data-candidate="cand"]')).not.toBeNull();
+    await flush();
+    expect(refreshes(owner.run)).toEqual([]);
+    owner.view.selected = null;
+    owner.view.selected = 'pr';
+    owner.draw();
+    await flush();
+    expect(refreshes(owner.run)).toHaveLength(1);
+  });
+
+  it('两人同时打开：后到的 candidate 收到 stale，当作别人已经刷新，重读后显示同一份，不报错、不提示', async () => {
+    const late = setup({ candidate: true, head: 'newer', permissions: reviewer, author: 'u2' });
+    late.loadAll();
+    late.store.shared = records('Base');
+    late.run.mockRejectedValueOnce(new CollaborationError('stale', '版本已变化，请刷新后重试'));
+    late.draw();
+    await flush();
+    expect(refreshes(late.run)).toHaveLength(1);
+    expect(late.controller.refresh).toHaveBeenCalledWith(true);
+    expect(late.failures).toEqual([]);
+    expect(late.controller.notify).not.toHaveBeenCalled();
+  });
+
+  it('只有审核权：内容读到之前不发；发之前先用本机的 mergeRecords() 预判，有冲突就不发，写明有冲突、等待分支所有者处理；没有冲突才发；服务端仍判出冲突时同样写明，不报错', async () => {
+    const blocked = setup({ candidate: true, head: 'newer', permissions: reviewer, author: 'u2' });
+    blocked.draw();
+    await flush();
+    expect(refreshes(blocked.run)).toEqual([]);
+    // 起点、分支与主干对同一字段各改一次：本机预判有冲突
+    blocked.loadAll();
+    let root = blocked.draw();
+    await flush();
+    expect(refreshes(blocked.run)).toEqual([]);
+    expect(note(root)?.dataset['reason']).toBe('conflict');
+    expect(note(root)?.textContent).toBe('主干的新版本与这条分支有冲突，等待分支所有者处理');
+    expect(refreshButton(root)).toBeNull();
+    const clean = setup({ candidate: true, head: 'newer', permissions: reviewer, author: 'u2' });
+    clean.loadAll();
+    clean.store.shared = records('Base');
+    clean.run.mockRejectedValueOnce(new CollaborationError('conflict', '还有未解决的冲突'));
+    clean.draw();
+    await flush();
+    expect(refreshes(clean.run)).toHaveLength(1);
+    expect(clean.failures).toEqual([]);
+    root = clean.draw();
+    expect(note(root)?.dataset['reason']).toBe('conflict');
+  });
+
+  it('只读成员打开不触发重算，写明等待分支所有者、审核者或有合并权的成员打开', async () => {
+    const reader = setup({ candidate: true, head: 'newer', permissions: ['read'], author: 'u2' });
+    reader.loadAll();
+    const root = reader.draw();
+    await flush();
+    expect(reader.run).not.toHaveBeenCalled();
+    expect(marker(root)).not.toBeNull();
+    expect(note(root)?.dataset['reason']).toBe('waiting');
+    expect(note(root)?.textContent).toBe('等待分支所有者、审核者或有合并权的成员打开这条变更请求，合并预览随之刷新');
+    expect(refreshButton(root)).toBeNull();
+  });
+
+  it('批准与合并停用时保留、可聚焦，aria-disabled 并经 aria-describedby 读出写在下方的原因：预览待刷新、还有冲突、检查不通过；合并另按退回修改与未处理的必须处理讨论（AC#4）；点了不发命令', async () => {
+    const conflict = { key: 'c/name', recordId: 'c', field: 'name', base: 'Base', source: 'Source', target: 'Target' };
+    const gate = (head: string | undefined, edit: (detail: PullRequestDetail) => void = () => undefined) => {
+      const value = setup({ candidate: true, head, permissions: ['read', 'comment', 'review', 'merge'], author: 'u2' });
+      value.loadAll();
+      edit(value.store.detail!);
+      return { value, root: value.draw() };
+    };
+    const reason = (root: Element, testid: string) => {
+      const node = root.querySelector<HTMLButtonElement>(`[data-testid="${testid}"]`)!;
+      const described = node.getAttribute('aria-describedby');
+      const text = described ? root.querySelector<HTMLElement>(`#${described}`) : null;
+      return {
+        disabled: node.getAttribute('aria-disabled'),
+        focusable: !node.disabled,
+        code: text?.dataset['code'] ?? null,
+        text: text?.textContent ?? null
+      };
+    };
+    const stale = gate('newer');
+    expect(reason(stale.root, 'pr-approve')).toEqual({
+      disabled: 'true',
+      focusable: true,
+      code: 'preview-stale',
+      text: '合并预览待刷新，刷新之后才能批准与合并'
+    });
+    expect(reason(stale.root, 'pr-merge')).toMatchObject({ disabled: 'true', code: 'preview-stale' });
+    stale.root.querySelector<HTMLButtonElement>('[data-testid="pr-merge"]')!.click();
+    stale.root.querySelector<HTMLButtonElement>('[data-testid="pr-approve"]')!.click();
+    await flush();
+    const sent = stale.value.run.mock.calls.map(([command]) => (command as { type: string }).type);
+    expect(sent.filter(type => type === 'merge' || type === 'review')).toEqual([]);
+    const conflicted = gate(undefined, detail => {
+      detail.candidates['cand'] = { ...detail.candidates['cand'], conflicts: [conflict] };
+    });
+    for (const testid of ['pr-approve', 'pr-merge'])
+      expect(reason(conflicted.root, testid), testid).toMatchObject({ code: 'conflicts', text: '还有未解决的冲突' });
+    const failing = gate(undefined, detail => {
+      detail.candidates['cand'] = {
+        ...detail.candidates['cand'],
+        checks: [{ recordId: 'c', field: 'name', message: '名称不能重复' }]
+      };
+    });
+    for (const testid of ['pr-approve', 'pr-merge'])
+      expect(reason(failing.root, testid), testid).toMatchObject({ code: 'checks', text: '最终结果检查未通过' });
+    const returned = gate(undefined, detail => {
+      detail.governance = {
+        ...detail.governance,
+        blockers: [{ prId: 'pr', reviewerId: 'r1', reason: '再看看' }]
+      } as never;
+    });
+    expect(reason(returned.root, 'pr-merge')).toMatchObject({ code: 'blockers', text: '存在未解除的退回修改' });
+    expect(reason(returned.root, 'pr-approve')).toMatchObject({ disabled: null, code: null });
+    const discussed = gate(undefined, detail => {
+      detail.threads = [{ ...detail.threads[0], required: true, resolved: false }];
+      detail.governance = { ...detail.governance, threads: [{ id: 'thread', prId: 'pr' }] };
+    });
+    expect(reason(discussed.root, 'pr-merge')).toMatchObject({ code: 'threads', text: '必须处理的讨论尚未解决' });
+    const ready = gate(undefined);
+    for (const testid of ['pr-approve', 'pr-merge'])
+      expect(reason(ready.root, testid), testid).toEqual({ disabled: null, focusable: true, code: null, text: null });
+  });
+
+  it('冲突与检查不通过（AC#3）：检查页签用记录显示名与字段标签写明哪处冲突、哪项检查不通过，并写明各自的出路；审核区一并写明出路', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    value.store.detail!.candidates['cand'] = {
+      ...value.store.detail!.candidates['cand'],
+      conflicts: [{ key: 'c/name', recordId: 'c', field: 'name', base: 'Base', source: 'Source', target: 'Target' }],
+      checks: [{ recordId: 'c', field: 'name', message: '名称不能重复' }]
+    };
+    value.view.tab = 'checks';
+    const root = value.draw();
+    const issues = [...root.querySelectorAll<HTMLElement>('[data-testid="preview-issue"]')];
+    expect(issues.map(issue => issue.dataset['issue'])).toEqual(['conflict', 'check']);
+    // 记录显示名取实体的标题字段（合并结果里的 Final），字段写标签（清单里的显示名「分类名」），不写记录标识与字段名
+    expect(issues[0].textContent).toContain('冲突：Final · 分类名');
+    expect(issues[0].textContent).toContain(
+      '出路：分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式'
+    );
+    expect(issues[1].textContent).toContain('检查不通过：Final · 分类名：名称不能重复');
+    expect(issues[1].textContent).toContain('出路：分支所有者修改后再推送');
+    const outlets = [...root.querySelectorAll<HTMLElement>('[data-testid="preview-outlet"]')];
+    expect(outlets.map(outlet => [outlet.dataset['issue'], outlet.textContent])).toEqual([
+      [
+        'conflict',
+        '合并预览有 1 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式'
+      ],
+      ['check', '合并预览有 1 项检查不通过：由分支所有者修改后再推送']
+    ]);
+  });
+
+  it('审核者触发的重算沿用 candidate 的登记项：审计的动作写作「刷新合并预览」，操作者一栏写明是谁', () => {
+    expect(auditLabel('candidate')).toBe('刷新合并预览');
+  });
+});
+
+describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步骤五，AC#13）', () => {
+  /** 管理员：撤销阻塞意见要 manage 与 review。 */
+  const admin: Permission[] = ['read', 'edit', 'comment', 'review', 'merge', 'manage'];
+  /** 同一条分支上已撤回的 A。 */
+  const withdrawn = {
+    id: 'a',
+    taskId: 't',
+    authorId: 'u2',
+    title: '调价 A',
+    description: '',
+    target: 'shared' as const,
+    status: 'closed' as const,
+    revision: 2,
+    candidateId: null,
+    subscribers: []
+  };
+  /** 乙（r1）在 `prId` 上的退回修改。 */
+  const sentBack = (prId: string) => ({
+    id: `rc-${prId}`,
+    prId,
+    reviewerId: 'r1',
+    source: 'source',
+    candidateId: 'cand',
+    stageId: 'review',
+    decision: 'request_changes' as const,
+    generation: 1,
+    revision: 1,
+    reason: '价格要再核对',
+    at: 1
+  });
+  /** 审核者乙在成员列表里（名字写邮箱）。 */
+  const withReviewer = (value: ReturnType<typeof setup>) =>
+    (value.controller.snapshot as unknown as { members: unknown[] }).members.push({
+      id: 'r1',
+      email: 'r1@example.test',
+      permissions: ['read', 'comment', 'review'],
+      generation: 1
+    });
+  const reason = (root: Element, testid: string) => {
+    const node = root.querySelector<HTMLButtonElement>(`[data-testid="${testid}"]`)!;
+    const text = root.querySelector<HTMLElement>(`#${node.getAttribute('aria-describedby')}`);
+    return { disabled: node.getAttribute('aria-disabled'), code: text?.dataset['code'], text: text?.textContent };
+  };
+  /** B 页（审核中、合并预览是当前的），拦截项由 `governance` 给出。 */
+  function pageB(governance: Partial<PullRequestDetail['governance']>) {
+    const value = setup({ candidate: true, permissions: admin, author: 'u2' });
+    value.loadAll();
+    withReviewer(value);
+    value.snapshot.prs.push(withdrawn);
+    value.store.detail = {
+      ...value.store.detail!,
+      governance: { ...value.store.detail!.governance, ...governance }
+    };
+    return value;
+  }
+
+  it('B 页：拦截项在已撤回的 A 上时按变更请求分组，写明在哪一条（标题与状态）、有哪几项，并能打开它；没有撤销按钮（在 A 上撤销）；合并停用，原因写明拦在这条分支的另一条变更请求上', async () => {
+    const value = pageB({
+      blockers: [sentBack('a')],
+      threads: [{ id: 't-a', prId: 'a' }],
+      requests: [{ id: 'a', title: '调价 A', status: 'closed' }]
+    });
+    const root = value.draw();
+    const group = root.querySelector<HTMLElement>('[data-testid="pr-blocking-request"][data-pr-id="a"]')!;
+    expect(group.textContent).toContain('在变更请求「调价 A」（已关闭）上');
+    expect(group.textContent).toContain('退回修改：r1@example.test — 价格要再核对');
+    expect(group.textContent).toContain('1 条必须处理的讨论未解决');
+    // 标题是用户内容，原样显示、不经词条表
+    expect(group.querySelector('[data-user-content]')?.textContent).toBe('调价 A');
+    expect(root.querySelectorAll('[data-testid="pr-dismiss"]')).toHaveLength(0);
+    expect(reason(root, 'pr-merge')).toEqual({
+      disabled: 'true',
+      code: 'branch-blockers',
+      text: '这条分支上另一条变更请求的退回修改尚未解除'
+    });
+    group.querySelector<HTMLButtonElement>('[data-testid="pr-blocking-open"]')!.click();
+    await flush();
+    expect(value.calls).toContain('load-pr:a');
+    expect(value.view.selected).toBe('a');
+  });
+
+  it('A 上只剩必须处理的讨论：合并原因是 branch-threads，打开即到 A 的「讨论」页签；本条上的退回修改与讨论优先写成 blockers、threads', async () => {
+    const value = pageB({
+      threads: [{ id: 't-a', prId: 'a' }],
+      requests: [{ id: 'a', title: '调价 A', status: 'closed' }]
+    });
+    let root = value.draw();
+    expect(reason(root, 'pr-merge')).toMatchObject({
+      code: 'branch-threads',
+      text: '这条分支上另一条变更请求的必须处理讨论尚未解决'
+    });
+    root.querySelector<HTMLButtonElement>('[data-testid="pr-blocking-open"]')!.click();
+    await flush();
+    expect(value.view.selected).toBe('a');
+    expect(value.view.tab).toBe('discussion');
+    value.view.selected = 'pr';
+    value.store.detail!.governance = {
+      ...value.store.detail!.governance,
+      blockers: [sentBack('a'), sentBack('pr')],
+      requests: [{ id: 'a', title: '调价 A', status: 'closed' }]
+    };
+    root = value.draw();
+    expect(reason(root, 'pr-merge').code).toBe('blockers');
+    expect(root.querySelectorAll('[data-testid="pr-dismiss"]')).toHaveLength(1);
+    value.store.detail!.governance = { ...value.store.detail!.governance, blockers: [sentBack('a')] };
+    value.store.detail!.governance.threads = [{ id: 'thread', prId: 'pr' }];
+    expect(reason(value.draw(), 'pr-merge').code).toBe('branch-blockers');
+    value.store.detail!.governance = { ...value.store.detail!.governance, blockers: [], requests: [] };
+    expect(reason(value.draw(), 'pr-merge').code).toBe('threads');
+  });
+
+  it('已撤回的 A 页（分支还没合并）：记在 A 上的退回修改能撤销、写理由；讨论能标记已解决，没有回复；分支合并之后都没有', async () => {
+    const value = setup({ status: 'closed', permissions: admin, author: 'u2' });
+    value.loadAll();
+    withReviewer(value);
+    value.store.detail = {
+      ...value.store.detail!,
+      threads: [{ ...thread, required: true }],
+      governance: {
+        ...value.store.detail!.governance,
+        blockers: [sentBack('pr')],
+        threads: [{ id: 'thread', prId: 'pr' }]
+      }
+    };
+    let root = value.draw();
+    const field = root.querySelector<HTMLInputElement>('input[aria-label="审核或撤销理由"]')!;
+    field.value = '乙已转岗，由管理员代为处理';
+    root.querySelector<HTMLButtonElement>('[data-testid="pr-dismiss"]')!.click();
+    await flush();
+    expect(value.run).toHaveBeenCalledWith({
+      type: 'dismiss',
+      prId: 'pr',
+      reviewerId: 'r1',
+      expectedRevision: 0,
+      reason: '乙已转岗，由管理员代为处理'
+    });
+    value.view.tab = 'discussion';
+    root = value.draw();
+    expect(root.querySelectorAll('[data-testid="pr-reply"]')).toHaveLength(0);
+    root.querySelector<HTMLButtonElement>('[data-testid="pr-resolve-thread"]')!.click();
+    await flush();
+    expect(value.run).toHaveBeenLastCalledWith({
+      type: 'resolve_thread',
+      threadId: 'thread',
+      resolved: true,
+      expectedRevision: 0
+    });
+    value.snapshot.prs.push({ ...withdrawn, id: 'done', status: 'merged' });
+    expect(value.draw().querySelectorAll('[data-testid="pr-resolve-thread"]')).toHaveLength(0);
+    value.view.tab = 'changes';
+    expect(value.draw().querySelectorAll('[data-testid="pr-dismiss"]')).toHaveLength(0);
   });
 });

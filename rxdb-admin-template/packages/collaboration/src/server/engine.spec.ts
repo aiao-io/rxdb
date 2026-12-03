@@ -501,7 +501,10 @@ describe('governance, discussion and identity regressions', () => {
       reviewer
     );
     expect((await space(state).summary(admin)).notifications.length).toBeGreaterThan(0);
-    expect((await space(state).summary(reviewer)).notifications).toEqual([]);
+    // 审核者只有请求审核时那一条被请求审核（ADMIN-US-262 步骤三），没有自己发起讨论的通知
+    expect((await space(state).summary(reviewer)).notifications.map(notice => notice.kind)).toEqual([
+      'review-requested'
+    ]);
     const merge = {
       type: 'merge',
       prId: 'pr1',
@@ -650,8 +653,30 @@ describe('governance, discussion and identity regressions', () => {
     await approve(state, 'pr1', candidate.id);
     await expect(approve(state, 'pr1', candidate.id)).rejects.toThrow(/版本/);
     await act(state, { type: 'pr_state', prId: 'pr1', status: 'closed', expectedRevision: state.prs.pr1.revision });
-    await act(state, { type: 'pr_state', prId: 'pr1', status: 'review', expectedRevision: state.prs.pr1.revision });
     expect(state.prs.pr1.candidateId).toBeNull();
+    await act(state, { type: 'pr_state', prId: 'pr1', status: 'review', expectedRevision: state.prs.pr1.revision });
+    // 重新打开在同一事务里生成新的合并预览（ADMIN-US-262）：不是关闭前那一份，关闭前的批准不计入新预览
+    const reopened = state.prs.pr1.candidateId!;
+    expect(reopened).not.toBe(candidate.id);
+    expect(state.candidates[reopened]).toMatchObject({ prId: 'pr1', source: candidate.source });
+    await expect(
+      act(state, {
+        type: 'merge',
+        prId: 'pr1',
+        candidateId: reopened,
+        expectedSource: candidate.source,
+        expectedTarget: state.root
+      })
+    ).rejects.toThrow(/批准/);
+    await expect(
+      act(state, {
+        type: 'merge',
+        prId: 'pr1',
+        candidateId: candidate.id,
+        expectedSource: candidate.source,
+        expectedTarget: state.root
+      })
+    ).rejects.toThrow(/过期/);
     expect(state.reviews).toHaveLength(1);
   });
   it('persists PR intent and its explicit shared target, rejects alternate write targets', async () => {
@@ -702,23 +727,24 @@ describe('governance, discussion and identity regressions', () => {
     await act(state, { type: 'resolve_thread', threadId: 'required', resolved: true, expectedRevision: 0 }, reviewer);
     await act(state, { type: 'candidate', prId: 'pr1', expectedRevision: state.prs.pr1.revision, resolutions: [] });
     expect(state.threads.required.resolved).toBe(true);
-    await act(state, {
+    // 审核中的变更请求随上传在同一事务里重新生成合并预览（ADMIN-US-262）：锚定的价格变了，讨论在这次上传里重新打开
+    const outcome = await act(state, {
       type: 'upload',
       register: null,
       taskId: 'task1',
       expectedHead: 'commit1',
       commits: [await commit(state, 'new-price', 'commit1', records(999), 'Revised price')]
     });
-    const outcome = await act(state, {
-      type: 'candidate',
-      prId: 'pr1',
-      expectedRevision: state.prs.pr1.revision,
-      resolutions: []
-    });
     expect(state.threads.required.resolved).toBe(false);
     expect(state.threads.required.candidateId).toBe(first.id);
-    expect(outcome['reopenedThreads']).toEqual(['required']);
+    expect(outcome['preview']).toMatchObject({ prId: 'pr1', reopenedThreads: ['required'] });
     expect(state.threads.required.revision).toBe(2);
+    // 已经重新打开的讨论不会再被同样的结果打开第二次
+    expect(
+      (await act(state, { type: 'candidate', prId: 'pr1', expectedRevision: state.prs.pr1.revision, resolutions: [] }))[
+        'reopenedThreads'
+      ]
+    ).toEqual([]);
     await act(state, { type: 'resolve_thread', threadId: 'required', resolved: true, expectedRevision: 2 }, reviewer);
     await act(state, { type: 'candidate', prId: 'pr1', expectedRevision: state.prs.pr1.revision, resolutions: [] });
     expect(state.threads.required.resolved).toBe(true);
@@ -931,13 +957,21 @@ describe('workspace summary', () => {
       expect(item).not.toHaveProperty('units');
       expect(item).not.toHaveProperty('contentFingerprint');
     }
-    expect(Object.keys(summary.candidates)).toEqual([candidate.id]);
+    // 请求审核时生成了一份、随后又手动生成了一份（ADMIN-US-262 之后请求审核即生成预览），合并的是后一份
+    expect(Object.keys(summary.candidates)).toEqual(Object.keys(state.candidates));
+    expect(Object.keys(summary.candidates)).toContain(candidate.id);
     expect(summary.candidates[candidate.id]).not.toHaveProperty('records');
     expect(summary.candidates[candidate.id]).not.toHaveProperty('changes');
     expect(summary.candidates[candidate.id]).toEqual(candidateSummary(state.candidates[candidate.id]));
     expect(summary.reviews).toEqual(state.reviews);
     expect(summary.governance).toEqual([
-      { prId: 'pr1', blockers: [], stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, complete: true }] }
+      {
+        prId: 'pr1',
+        blockers: [],
+        threads: [],
+        requests: [],
+        stages: [{ id: 'review', name: '审核', minimum: 1, approved: 1, complete: true }]
+      }
     ]);
   });
   it('keeps conflicts and checks in the candidate summary so views can show them without loading content', async () => {
@@ -1570,7 +1604,7 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
           { entity: 'AssetCategory' as const, fields: { name: `${prefix} ${index}` } }
         ])
       );
-    /** 从共享头开一个任务，按顺序提交给出的各份记录，建 PR 并请求审核。 */
+    /** 从共享头开一个任务，按顺序提交给出的各份记录，建 PR；返回请求审核的命令（请求审核即生成合并预览，ADMIN-US-262）。 */
     async function proposed(id: string, steps: Records[]) {
       await act(state, { type: 'task', id, name: id, expectedHead: state.head });
       let parent = state.head;
@@ -1580,8 +1614,7 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
         parent = next.commitId;
       }
       await act(state, { type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
-      await act(state, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
-      return { type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] };
+      return { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 };
     }
     // 共享分支先有 5001 条记录；随后的任务删掉它们并另建 5000 条：存活记录没有超限，变更却有 10001 项
     await act(state, await proposed('seed', [categories('old', 5001)]));
@@ -1594,8 +1627,13 @@ describe('评审修复：成员、审批、审计与历史的边界', () => {
       expectedSource: seeded.source,
       expectedTarget: state.root
     });
-    const candidate = await proposed('wipe', [{}, categories('new', 5000)]);
-    expect(await codeOf(() => act(state, candidate))).toBe('limit');
+    // 请求审核要在同一事务里生成合并预览：超限时整条命令被拒，变更请求仍是草稿、没有预览；单独生成同样被拒
+    const request = await proposed('wipe', [{}, categories('new', 5000)]);
+    expect(await codeOf(() => act(state, request))).toBe('limit');
+    expect(state.prs['wipe']).toMatchObject({ status: 'draft', candidateId: null, revision: 0 });
+    expect(
+      await codeOf(() => act(state, { type: 'candidate', prId: 'wipe', expectedRevision: 0, resolutions: [] }))
+    ).toBe('limit');
     expect(state.prs['wipe'].candidateId).toBeNull();
   }, 60_000);
   it('提交历史的游标必须在所查的分支上：别的分支上的提交按不存在拒绝，不静默返回无关提交', async () => {

@@ -1,13 +1,15 @@
 import type { CommitChangeUnitContent } from '@aiao/rxdb-plugin-working-tree';
 import { describe, expect, it, vi } from 'vitest';
-import { CollaborationError, type PullRequest } from '../model.js';
+import { CollaborationError, type Permission, type PullRequest, type Stage } from '../model.js';
+import { stagesFor } from '../protection.js';
 import type { CollaborationController } from './controller.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PulledVersion, PullSummary } from './pull-summary.js';
 import type { PushConfirmInput } from './push-confirm.js';
 import type { AuthSession } from './session.js';
 import { ShellLocationSignal } from './shell-location.js';
-import { SyncWorkbench, syncActionOf, syncWorkbenchKeys, type SyncWorkbenchDependencies } from './sync-workbench.js';
+import type { SubmitDialogInput } from './submit-dialog.js';
+import { syncActionOf, SyncWorkbench, syncWorkbenchKeys, type SyncWorkbenchDependencies } from './sync-workbench.js';
 import { MemoryTeamDatabase } from './team.testing.js';
 
 const unit = (entityId: string): CommitChangeUnitContent => ({
@@ -57,7 +59,17 @@ function pulled(count: number, kind: PulledVersion['kind'] = 'merge'): PullSumma
   return { versions, added: count ? 2 : 0, modified: count ? 1 : 0, removed: 0, updated: new Map() };
 }
 
+/** 团队页替身：分支（云端头）、变更请求、成员与主干保护（缺省需要审核）。 */
+interface FakeSnapshot {
+  tasks: { id: string; head: string }[];
+  prs: (Pick<PullRequest, 'taskId' | 'status'> & Partial<Pick<PullRequest, 'id' | 'title' | 'description'>>)[];
+  members?: { id: string; email: string }[];
+  head?: string;
+  policy?: { version: number; stages: Stage[] };
+}
+
 class FakeController extends EventTarget {
+  #snapshot: FakeSnapshot | null = null;
   online = true;
   user: { id: string; email: string } | null = { id: 'u1', email: 'u1@example.com' };
   workspace: { teamId: string; appId: string; name: string } | null = null;
@@ -69,13 +81,9 @@ class FakeController extends EventTarget {
     nameSource?: 'unnamed' | 'system' | 'user';
     registered?: boolean;
     behind?: number;
-    commits?: { id: string }[];
+    commits?: { id: string; synced?: boolean }[];
     uploads?: { operationId: string }[];
-  } | null = null;
-  snapshot: {
-    tasks: { id: string; head: string }[];
-    prs: Pick<PullRequest, 'taskId' | 'status'>[];
-    members?: { id: string; email: string }[];
+    base?: string;
   } | null = null;
   database: MemoryTeamDatabase | undefined;
   /** 本机的待确认请求（ADMIN-US-232） */
@@ -119,6 +127,22 @@ class FakeController extends EventTarget {
   readonly dispose = vi.fn();
   readonly ensureSaved = vi.fn();
   readonly settleName = vi.fn(async () => undefined);
+  /** 云端命令（ADMIN-US-262 的送审）：缺省成功并带回冲突数与检查数；第二个参数是调用方给的幂等键 */
+  readonly run = vi.fn<(command: Record<string, unknown>, operationId?: string) => Promise<Record<string, unknown>>>(
+    async command => ({
+      prId: command['id'],
+      conflictCount: 0,
+      checkCount: 0
+    })
+  );
+  readonly notify = vi.fn<(message: string, tone?: string) => void>();
+  /** 团队页：没写主干保护时按需要审核（真实团队页总带着策略）。 */
+  get snapshot(): FakeSnapshot | null {
+    return this.#snapshot;
+  }
+  set snapshot(value: FakeSnapshot | null) {
+    this.#snapshot = value && { policy: { version: 1, stages: stagesFor('review') }, ...value };
+  }
   changed() {
     this.dispatchEvent(new Event('change'));
   }
@@ -141,6 +165,9 @@ function setup(overrides: Partial<SyncWorkbenchDependencies> = {}) {
   const confirmPush = vi.fn<(input: PushConfirmInput) => Promise<{ message: string } | null>>(async () => ({
     message: '调整报价'
   }));
+  const confirmSubmit = vi.fn<(input: SubmitDialogInput) => Promise<{ title: string; description: string } | null>>(
+    async input => ({ title: input.title, description: '按季度调整' })
+  );
   const controllers: FakeController[] = [];
   const storage = new Map<string, string>();
   const deps: SyncWorkbenchDependencies = {
@@ -163,11 +190,12 @@ function setup(overrides: Partial<SyncWorkbenchDependencies> = {}) {
     schedule: callback => callback(),
     location: new ShellLocationSignal(),
     confirmPush,
+    confirmSubmit,
     ...overrides
   };
   const workbench = new SyncWorkbench(deps);
   workbench.registerTeamDatabaseFactory((() => undefined) as never);
-  return { session, controllers, workbench, location: deps.location!, confirmPush };
+  return { session, controllers, workbench, location: deps.location!, confirmPush, confirmSubmit };
 }
 
 /** 进入一个空间并打开一个有 `entries` 条已保存修改的分支。 */
@@ -182,6 +210,39 @@ async function enterWithEdits(controller: FakeController, entries: string[], unp
     unpushed,
     commits: [],
     uploads: []
+  };
+  controller.changed();
+  await new Promise(resolve => setTimeout(resolve, 0));
+}
+
+/**
+ * 进入空间并停在已登记的分支「调价」上（ADMIN-US-262）：已推送 2 个版本、云端分支头 `remote-head`，`entries` 条未推送的修改；
+ * 团队页带上主干保护与这条分支的变更请求。`pushed` 为 false 时分支头还等于起点（没有已推送的版本）。
+ */
+async function onPushedBranch(
+  controller: FakeController,
+  entries: string[],
+  options: { protection?: 'review' | 'none'; prs?: FakeSnapshot['prs']; pushed?: boolean } = {}
+) {
+  await enterWithEdits(controller, entries);
+  const pushed = options.pushed ?? true;
+  controller.task = {
+    ...controller.task!,
+    nameSource: 'user',
+    registered: true,
+    base: pushed ? 'base-1' : 'remote-head',
+    commits:
+      pushed ?
+        [
+          { id: 'remote-head', synced: true },
+          { id: 'v1', synced: true }
+        ]
+      : []
+  };
+  controller.snapshot = {
+    tasks: [{ id: 'task-1', head: 'remote-head' }],
+    prs: options.prs ?? [],
+    policy: { version: 1, stages: stagesFor(options.protection ?? 'review') }
   };
   controller.changed();
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -378,17 +439,23 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
       kind: 'success',
       branchHead: 'pushed-head'
     });
-    expect(workbench.state.lastResult?.message).toBe('已推送 2 项到分支「调价」，主干未变。下一步：创建变更请求');
+    expect(workbench.state.lastResult?.message).toBe('已推送 2 项到分支「调价」，主干未变。下一步：送审');
     expect(controllers[0].database!.sessionResets).toBe(1);
   });
 
-  it('分支已有进行中的变更请求：结果写明变更请求已指向新版本、合并预览要重新生成', async () => {
+  it('分支有审核中的变更请求：结果写明变更请求与合并预览已随这次推送更新；无需审核时下一步是请求合并（ADMIN-US-262）', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     await enterWithEdits(controllers[0], ['a']);
     controllers[0].snapshot = { tasks: [], prs: [{ taskId: 'task-1', status: 'review' }] };
     await workbench.state.push();
-    expect(workbench.state.lastResult?.message).toContain('变更请求已指向新版本，合并预览需要重新生成');
+    expect(workbench.state.lastResult?.message).toBe(
+      '已推送 1 项到分支「调价」，主干未变。审核中的变更请求与合并预览已随这次推送更新'
+    );
+    await enterWithEdits(controllers[0], ['b']);
+    controllers[0].snapshot = { tasks: [], prs: [], policy: { version: 2, stages: stagesFor('none') } };
+    await workbench.state.push();
+    expect(workbench.state.lastResult?.message).toBe('已推送 1 项到分支「调价」，主干未变。下一步：请求合并');
   });
 
   it('取消确认条：不存版本、不上传，轮次与 ↑N 不变', async () => {
@@ -663,7 +730,11 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(controller.pullMain).not.toHaveBeenCalled();
     expect(controller.fetchRemote).not.toHaveBeenCalled();
     expect(workbench.state).toMatchObject({ round: 1, pullable: 1, checkedAt: 5000, action: 'pull', pushable: 3 });
-    expect(workbench.state.lastResult).toMatchObject({ command: 'check', kind: 'success', message: '有 1 个待拉取的版本' });
+    expect(workbench.state.lastResult).toMatchObject({
+      command: 'check',
+      kind: 'success',
+      message: '有 1 个待拉取的版本'
+    });
     controller.pendingMain.mockResolvedValue(0);
     await workbench.state.check();
     expect(workbench.state.lastResult?.message).toBe('已是最新');
@@ -788,7 +859,7 @@ describe('「我的修改」页用到的内核成员（ADMIN-US-231）', () => {
     expect(controllers[0].commitConfirmed).toHaveBeenCalledWith('调整报价', captured);
     expect(controllers[0].uploadVersions).toHaveBeenCalledWith(false);
     expect(workbench.state.round).toBe(1);
-    expect(workbench.state.lastResult?.message).toBe('已推送 3 项到分支「调价」，主干未变。下一步：创建变更请求');
+    expect(workbench.state.lastResult?.message).toBe('已推送 3 项到分支「调价」，主干未变。下一步：送审');
     expect(controllers[0].database!.sessionResets).toBe(1);
   });
 
@@ -842,7 +913,7 @@ describe('「我的修改」页用到的内核成员（ADMIN-US-231）', () => {
     await workbench.retryUpload();
     expect(controllers[0].commitConfirmed).not.toHaveBeenCalled();
     expect(controllers[0].uploadVersions).toHaveBeenCalledOnce();
-    expect(workbench.state.lastResult?.message).toBe('已推送 2 项到分支「调价」，主干未变。下一步：创建变更请求');
+    expect(workbench.state.lastResult?.message).toBe('已推送 2 项到分支「调价」，主干未变。下一步：送审');
     expect(workbench.activity()[0]).toMatchObject({ command: 'push', kind: 'success', count: 2, branch: '调价' });
   });
 
@@ -889,7 +960,11 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     workbench.controller();
     const controller = controllers[0];
     await enterWithEdits(controller, ['a', 'b']);
-    controller.snapshot = { tasks: [{ id: 'task-1', head: 'remote-head' }], prs: [], members: [{ id: 'u2', email: 'u2@example.com' }] };
+    controller.snapshot = {
+      tasks: [{ id: 'task-1', head: 'remote-head' }],
+      prs: [],
+      members: [{ id: 'u2', email: 'u2@example.com' }]
+    };
     controller.uploadVersions.mockRejectedValueOnce(
       new CollaborationError('diverged', '此分支已分叉，请另存为新分支', { remoteHead: 'newer-head' })
     );
@@ -981,7 +1056,9 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     // 控制器拒绝（例如离线、未保存的输入）：条目留着，结果写明可读原因
     controller.snapshot = { tasks: [{ id: 'task-1', head: 'third-head' }], prs: [] };
     await workbench.state.push();
-    controller.discardAndFollow.mockRejectedValueOnce(new CollaborationError('offline', '当前离线：联网后再试，离线时不会发出请求'));
+    controller.discardAndFollow.mockRejectedValueOnce(
+      new CollaborationError('offline', '当前离线：联网后再试，离线时不会发出请求')
+    );
     const failed = await workbench.attend(workbench.state.attention[0], 'discard-follow');
     expect(failed).toMatchObject({ kind: 'failure', message: '没有完成：当前离线：联网后再试，离线时不会发出请求' });
     expect(workbench.state.attention).toHaveLength(1);
@@ -993,7 +1070,10 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     const controller = controllers[0];
     await enterWithEdits(controller, ['a']);
     const now = Date.now();
-    controller.requests = [request('comment-op', 'thread', null, now + 1), request('other-op', 'upload', 'task-9', now + 2)];
+    controller.requests = [
+      request('comment-op', 'thread', null, now + 1),
+      request('other-op', 'upload', 'task-9', now + 2)
+    ];
     controller.changed();
     expect(workbench.state.attention.map(item => item.id)).toEqual(['uncertain:comment-op', 'uncertain:other-op']);
     expect(workbench.state.attention.map(item => item.kind)).toEqual(['uncertain', 'uncertain']);
@@ -1017,7 +1097,10 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     controller.changed();
     const item = workbench.state.attention[0];
     controller.confirmRequest.mockResolvedValueOnce('missing');
-    expect(await workbench.attend(item, 'confirm')).toEqual({ kind: 'success', message: '服务端没有收到这次推送：可以按原请求重试' });
+    expect(await workbench.attend(item, 'confirm')).toEqual({
+      kind: 'success',
+      message: '服务端没有收到这次推送：可以按原请求重试'
+    });
     expect(controller.confirmRequest).toHaveBeenCalledWith('up-op');
     await workbench.attend(item, 'retry');
     expect(controller.retryRequest).toHaveBeenCalledWith('up-op');
@@ -1101,9 +1184,13 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     await enterWithEdits(controllers[0], ['a']);
     controllers[0].refresh.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await workbench.state.pull();
-    expect(workbench.state.lastResult?.message).toBe('拉取没有完成：网络中断：请求没有送到，联网后可以重试。可以再拉取一次');
+    expect(workbench.state.lastResult?.message).toBe(
+      '拉取没有完成：网络中断：请求没有送到，联网后可以重试。可以再拉取一次'
+    );
     expect(workbench.state.lastResult?.message).not.toContain('Failed to fetch');
-    controllers[0].uploadVersions.mockRejectedValueOnce(new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试'));
+    controllers[0].uploadVersions.mockRejectedValueOnce(
+      new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试')
+    );
     await workbench.state.push();
     expect(workbench.state.lastResult?.message).toBe(
       '推送结果未确认：服务暂时不可用，请稍后按原请求重试。修改都在此设备；在「我的修改」页的需要处理里确认结果或重试'
@@ -1144,5 +1231,653 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     third.task = { ...reopened.task };
     third.changed();
     expect(uncertain.workbench.state.lastResult).toBeNull();
+  });
+});
+
+describe('主动作与送审（ADMIN-US-262 步骤二）', () => {
+  it('快照的 mainAction：需要审核时送审、推送并送审，无需审核时请求合并、推送并请求合并；有审核中的变更请求时查看它；主干位置与已合并的分支没有主动作', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    expect(workbench.state.mainAction).toEqual({ action: 'submit', prId: null, disabledReason: null });
+    await onPushedBranch(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.state.mainAction?.action).toBe('push-and-submit'));
+    await onPushedBranch(controller, [], { protection: 'none' });
+    await vi.waitFor(() => expect(workbench.state.mainAction?.action).toBe('request-merge'));
+    await onPushedBranch(controller, ['a'], { protection: 'none' });
+    await vi.waitFor(() => expect(workbench.state.mainAction?.action).toBe('push-and-request-merge'));
+    await onPushedBranch(controller, ['a'], { prs: [{ id: 'cr-1', taskId: 'task-1', status: 'review' }] });
+    await vi.waitFor(() =>
+      expect(workbench.state.mainAction).toEqual({ action: 'view-change-request', prId: 'cr-1', disabledReason: null })
+    );
+    await onPushedBranch(controller, [], { prs: [{ id: 'cr-1', taskId: 'task-1', status: 'merged' }] });
+    expect(workbench.state.mainAction).toBeNull();
+    controller.task = { ...controller.task!, nameSource: 'unnamed' };
+    controller.changed();
+    expect(workbench.state.mainAction).toBeNull();
+  });
+
+  it('没有编辑权（审核者、只读成员）或授权还没取到时没有主动作；有编辑权时出现（AC#7 的第五种）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    const without: (Permission[] | null)[] = [['read', 'comment', 'review'], ['read'], null];
+    for (const grants of without) {
+      controller.database!.grants = grants;
+      controller.changed();
+      expect(workbench.state.mainAction).toBeNull();
+    }
+    controller.database!.grants = ['read', 'edit'];
+    controller.changed();
+    expect(workbench.state.mainAction).toEqual({ action: 'submit', prId: null, disabledReason: null });
+  });
+
+  it('送审的响应丢失、实时已送来审核中的那一条（AC#2）：确认之前主动作（查看变更请求）同样按结果待确认停用，确认之后恢复可用', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, [], { prs: [{ id: 'cr-1', taskId: 'task-1', status: 'review' }] });
+    controller.requests = [request('op-submit', 'submit', 'task-1')];
+    controller.changed();
+    expect(workbench.state.mainAction).toMatchObject({
+      action: 'view-change-request',
+      prId: 'cr-1',
+      disabledReason: { code: 'pending-request' }
+    });
+    expect(workbench.state.pushDisabledReason?.code).toBe('pending-request');
+    controller.requests = [];
+    controller.changed();
+    expect(workbench.state.mainAction).toEqual({ action: 'view-change-request', prId: 'cr-1', disabledReason: null });
+  });
+
+  it('主动作的停用原因沿用停用原因表：离线时停用而查看变更请求照常；这条分支有结果待确认的请求时停用；没有已推送的版本也没有修改时写明没有可送审的修改（AC#7）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, [], { pushed: false });
+    expect(workbench.state.mainAction).toMatchObject({
+      action: 'submit',
+      disabledReason: { code: 'nothing-to-submit', reason: '没有可送审的修改', next: '保存修改后可送审' }
+    });
+    await onPushedBranch(controller, ['a']);
+    controller.online = false;
+    controller.changed();
+    await vi.waitFor(() =>
+      expect(workbench.state.mainAction).toMatchObject({
+        action: 'push-and-submit',
+        disabledReason: { code: 'offline' }
+      })
+    );
+    await onPushedBranch(controller, [], { prs: [{ id: 'cr-1', taskId: 'task-1', status: 'review' }] });
+    controller.online = false;
+    controller.changed();
+    expect(workbench.state.mainAction).toEqual({ action: 'view-change-request', prId: 'cr-1', disabledReason: null });
+    await onPushedBranch(controller, []);
+    controller.online = true;
+    controller.requests = [request('op-submit', 'submit', 'task-1')];
+    controller.changed();
+    expect(workbench.state.mainAction?.disabledReason?.code).toBe('pending-request');
+    // 送审结果待确认时，这条分支的推送同样停用（AC#2 的响应丢失）
+    expect(workbench.state.pushDisabledReason?.code).toBe('pending-request');
+  });
+
+  it('送审（AC#1）：对话框预填分支名并写明已推送的版本数与云端版本；确认后发 submit（expectedSource 是云端分支头），提示写明进入审核中；不计同步轮次', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    const outcome = await workbench.submit();
+    expect(confirmSubmit).toHaveBeenCalledOnce();
+    expect(confirmSubmit.mock.calls[0][0]).toMatchObject({
+      mode: 'submit',
+      branchName: '调价',
+      title: '调价',
+      description: '',
+      versions: 2,
+      head: 'remote-head',
+      rows: [],
+      unpushed: 0,
+      notice: null
+    });
+    expect(controller.run).toHaveBeenCalledOnce();
+    const command = controller.run.mock.calls[0][0];
+    expect(command).toMatchObject({
+      type: 'submit',
+      taskId: 'task-1',
+      title: '调价',
+      description: '按季度调整',
+      expectedSource: 'remote-head'
+    });
+    expect(outcome).toEqual({ kind: 'submitted', prId: command['id'], conflictCount: 0, checkCount: 0 });
+    expect(controller.notify).toHaveBeenCalledWith('已送审，变更请求进入审核中', 'success');
+    expect(workbench.state.round).toBe(0);
+    expect(controller.commitConfirmed).not.toHaveBeenCalled();
+  });
+
+  it('送审时对话框打开期间团队页里这条分支的头变了（别处推送了）：发出的 expectedSource 仍是对话框写明的版本，交给服务端按 stale 拒绝（RV-01a238dd36927ab68efaeef2740a6f3b）', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    confirmSubmit.mockImplementationOnce(async () => {
+      controller.snapshot = { ...controller.snapshot!, tasks: [{ id: 'task-1', head: 'other-tab-head' }] };
+      controller.changed();
+      return { title: '调价', description: '' };
+    });
+    await workbench.submit();
+    expect(confirmSubmit.mock.calls[0][0].head).toBe('remote-head');
+    expect(controller.run.mock.calls[0][0]).toMatchObject({ type: 'submit', expectedSource: 'remote-head' });
+  });
+
+  it('推送并送审：送审的 expectedSource 是这一轮推送确认的分支头，推送之后团队页又被别处的推送改了也不换（RV-01a238dd36927ab68efaeef2740a6f3b）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, ['a', 'b', 'c']);
+    await vi.waitFor(() => expect(workbench.state.mainAction?.action).toBe('push-and-submit'));
+    controller.uploadVersions.mockImplementationOnce(async () => {
+      controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
+      controller.snapshot = { ...controller.snapshot!, tasks: [{ id: 'task-1', head: 'other-tab-head' }] };
+    });
+    await workbench.submit();
+    expect(workbench.state.lastResult).toMatchObject({ command: 'push', kind: 'success', branchHead: 'pushed-head' });
+    expect(controller.run.mock.calls[0][0]).toMatchObject({ type: 'submit', expectedSource: 'pushed-head' });
+  });
+
+  it('有冲突或检查不通过照样送审成功：提示写明合并预览里的冲突数与检查数（AC#3）；无需审核时说法是请求合并（AC#4）', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, [], { protection: 'none' });
+    controller.run.mockImplementationOnce(async command => ({ prId: command['id'], conflictCount: 1, checkCount: 2 }));
+    const outcome = await workbench.submit();
+    expect(confirmSubmit.mock.calls[0][0].mode).toBe('request-merge');
+    expect(outcome).toMatchObject({ kind: 'submitted', conflictCount: 1, checkCount: 2 });
+    expect(controller.notify).toHaveBeenCalledWith(
+      '已请求合并，变更请求进入审核中。合并预览有 1 处冲突、2 项检查不通过：可以先讨论，处理完才能批准与合并',
+      'warning'
+    );
+  });
+
+  it('升级前未送审的那一条（AC#8）：对话框预填原来的标题与说明，确认后带它的标识原地送审，不新建', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, [], {
+      prs: [{ id: 'legacy', taskId: 'task-1', status: 'draft', title: '旧标题', description: '旧说明' }]
+    });
+    expect(workbench.state.mainAction).toEqual({ action: 'submit', prId: 'legacy', disabledReason: null });
+    confirmSubmit.mockImplementationOnce(async input => ({ title: input.title, description: input.description }));
+    const outcome = await workbench.submit();
+    expect(confirmSubmit.mock.calls[0][0]).toMatchObject({ title: '旧标题', description: '旧说明' });
+    expect(controller.run.mock.calls[0][0]).toMatchObject({ type: 'submit', id: 'legacy', title: '旧标题' });
+    expect(outcome).toMatchObject({ kind: 'submitted', prId: 'legacy' });
+  });
+
+  it('推送并送审（AC#2）：对话框先列出将推送的记录，一次确认后先推送（计一轮）再送审，送审的是推送之后的云端分支头', async () => {
+    const { workbench, controllers, confirmSubmit, confirmPush } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, ['a', 'b', 'c']);
+    await vi.waitFor(() => expect(workbench.state.mainAction?.action).toBe('push-and-submit'));
+    controller.uploadVersions.mockImplementationOnce(async () => {
+      controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
+      controller.snapshot = { ...controller.snapshot!, tasks: [{ id: 'task-1', head: 'pushed-head' }] };
+    });
+    const outcome = await workbench.submit();
+    expect(confirmPush).not.toHaveBeenCalled();
+    expect(confirmSubmit.mock.calls[0][0].rows.map(row => row.recordId)).toEqual(['a', 'b', 'c']);
+    expect(controller.commitConfirmed).toHaveBeenCalledOnce();
+    expect(controller.run.mock.calls[0][0]).toMatchObject({ type: 'submit', expectedSource: 'pushed-head' });
+    expect(outcome).toMatchObject({ kind: 'submitted' });
+    expect(workbench.state.round).toBe(1);
+    expect(workbench.state.lastResult).toMatchObject({ command: 'push', kind: 'success', branchHead: 'pushed-head' });
+  });
+
+  it('推送完成、送审发出之前断网（AC#2）：推送保留并计一轮，提示写明送审没有完成；主动作变为送审、离线停用，联网后再点不重复推送', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, ['a', 'b', 'c']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(3));
+    controller.uploadVersions.mockImplementationOnce(async () => {
+      controller.task = { ...controller.task!, remoteHead: 'pushed-head', unpushed: 0 };
+      controller.snapshot = { ...controller.snapshot!, tasks: [{ id: 'task-1', head: 'pushed-head' }] };
+      controller.database!.branches.get('main')!.entries.length = 0;
+      controller.online = false;
+    });
+    controller.run.mockRejectedValueOnce(new CollaborationError('offline', '当前离线：联网后再试，离线时不会发出请求'));
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(workbench.state.lastResult).toMatchObject({ round: 1, command: 'push', kind: 'success' });
+    expect(controller.notify).toHaveBeenCalledWith(expect.stringContaining('送审没有完成'), 'error');
+    await vi.waitFor(() =>
+      expect(workbench.state.mainAction).toMatchObject({ action: 'submit', disabledReason: { code: 'offline' } })
+    );
+    controller.online = true;
+    controller.changed();
+    expect(workbench.state.mainAction).toMatchObject({ action: 'submit', disabledReason: null });
+    await workbench.submit();
+    expect(controller.commitConfirmed).toHaveBeenCalledOnce();
+    expect(controller.uploadVersions).toHaveBeenCalledOnce();
+    expect(controller.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('收到 stale：重读之后再开对话框并写明分支有了新的版本，再确认才发送，这次带上云端最新的分支头', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    controller.run.mockRejectedValueOnce(new CollaborationError('stale', '版本已变化，请刷新后重试'));
+    controller.refresh.mockImplementationOnce(async () => {
+      controller.snapshot = { ...controller.snapshot!, tasks: [{ id: 'task-1', head: 'newer-head' }] };
+    });
+    const outcome = await workbench.submit();
+    expect(confirmSubmit).toHaveBeenCalledTimes(2);
+    expect(confirmSubmit.mock.calls[1][0]).toMatchObject({ head: 'newer-head' });
+    expect(confirmSubmit.mock.calls[1][0].notice).toContain('新的版本');
+    expect(controller.run.mock.calls.map(([command]) => command['expectedSource'])).toEqual([
+      'remote-head',
+      'newer-head'
+    ]);
+    expect(outcome).toMatchObject({ kind: 'submitted' });
+  });
+
+  it('收到 exists（另一个标签页已经送审）：重读之后交回已有的那一条，界面直接打开它，不新建', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    controller.run.mockRejectedValueOnce(new CollaborationError('exists', '分支已有打开的变更请求'));
+    controller.refresh.mockImplementationOnce(async () => {
+      controller.snapshot = { ...controller.snapshot!, prs: [{ id: 'live', taskId: 'task-1', status: 'review' }] };
+    });
+    expect(await workbench.submit()).toEqual({ kind: 'exists', prId: 'live' });
+    expect(controller.run).toHaveBeenCalledOnce();
+    expect(controller.notify).toHaveBeenCalledWith('这条分支已有审核中的变更请求，已为你打开它', 'info');
+  });
+
+  it('取消对话框：不推送、不发送；停用时与查看变更请求不打开对话框', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.state.mainAction?.action).toBe('push-and-submit'));
+    confirmSubmit.mockResolvedValueOnce(null);
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.commitConfirmed).not.toHaveBeenCalled();
+    expect(controller.run).not.toHaveBeenCalled();
+    controller.online = false;
+    controller.changed();
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    await onPushedBranch(controller, [], { prs: [{ id: 'cr-1', taskId: 'task-1', status: 'review' }] });
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(confirmSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('送审的响应丢失（AC#2）：不显示已送审，提示写明结果未确认、去需要处理里确认；控制器已记下待确认记录', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    controller.run.mockImplementationOnce(async (_command, operationId) => {
+      controller.requests = [request(String(operationId), 'submit', 'task-1')];
+      throw new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试');
+    });
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenCalledWith(expect.stringContaining('送审结果未确认'), 'error');
+    expect(workbench.state.mainAction?.disabledReason?.code).toBe('pending-request');
+    expect(workbench.state.attention.map(item => item.kind)).toContain('uncertain');
+  });
+
+  it('送审已被接受、之后的重读失败（两个标签页同时打开时出现过）：控制器记下了这次的待确认记录，抛出的是未预期的错误；提示写明结果未确认，不说送审没有完成', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    controller.run.mockImplementationOnce(async (_command, operationId) => {
+      controller.requests = [request(String(operationId), 'submit', 'task-1')];
+      throw new Error('database is locked');
+    });
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenCalledWith(expect.stringContaining('送审结果未确认'), 'error');
+    expect(controller.notify).not.toHaveBeenCalledWith(expect.stringContaining('送审没有完成'), 'error');
+    expect(workbench.state.mainAction?.disabledReason?.code).toBe('pending-request');
+  });
+
+  it('送审被明确拒绝、控制器没有留下待确认记录：提示写明送审没有完成，已推送的版本留在分支上', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, []);
+    controller.run.mockRejectedValueOnce(new CollaborationError('invalid', '标题不能为空'));
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenCalledWith(expect.stringContaining('送审没有完成'), 'error');
+    expect(workbench.state.mainAction?.disabledReason).toBeNull();
+  });
+});
+
+/**
+ * 合并到主干用到的版本导出（ADMIN-US-262 步骤四）：分支起点之后的版本，父先于子；第一个版本改了 `a`，第二个改了 `b` 与 `a`，
+ * 之后的版本不带修改。
+ */
+function exportBranch(controller: FakeController, heads: string[] = ['v1', 'remote-head']) {
+  const units = [[unit('a')], [unit('b'), unit('a')]];
+  const exportCommits = vi.fn(async () => ({
+    headCommitId: heads.at(-1)!,
+    commits: heads.map((commitId, index) => ({ commitId, units: units[index] ?? [] }))
+  }));
+  Object.assign(controller.database!.tree, { exportCommits });
+  return exportCommits;
+}
+
+/** 停在无需审核档的已推送分支「调价」上（同 {@link onPushedBranch}），调用者是合并者（编辑与合并）。 */
+async function asMerger(
+  controller: FakeController,
+  entries: string[] = [],
+  options: Parameters<typeof onPushedBranch>[2] = {}
+) {
+  await onPushedBranch(controller, entries, { protection: 'none', ...options });
+  controller.database!.grants = ['read', 'edit', 'merge'];
+  controller.changed();
+  await new Promise(resolve => setTimeout(resolve, 0));
+}
+
+describe('合并到主干（ADMIN-US-262 步骤四）', () => {
+  it('判定（AC#10）：无需审核、有合并权的分支所有者，主动作是合并到主干；有未推送的修改时保留、停用并写明先推送；没有已推送的版本时写明没有可合并的修改；需要审核、有进行中的变更请求或没有合并权时照旧', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    expect(workbench.state.mainAction).toEqual({ action: 'merge-to-main', prId: null, disabledReason: null });
+    await asMerger(controller, ['a']);
+    await vi.waitFor(() =>
+      expect(workbench.state.mainAction).toMatchObject({
+        action: 'merge-to-main',
+        disabledReason: { code: 'push-first', reason: '还有未推送的修改', next: '先推送，再合并到主干' }
+      })
+    );
+    await asMerger(controller, [], { pushed: false });
+    await vi.waitFor(() =>
+      expect(workbench.state.mainAction).toMatchObject({
+        action: 'merge-to-main',
+        disabledReason: { code: 'nothing-to-merge', reason: '这条分支还没有可合并的修改' }
+      })
+    );
+    await asMerger(controller, [], { protection: 'review' });
+    expect(workbench.state.mainAction).toEqual({ action: 'submit', prId: null, disabledReason: null });
+    await asMerger(controller, [], { prs: [{ id: 'cr-1', taskId: 'task-1', status: 'review' }] });
+    expect(workbench.state.mainAction).toEqual({ action: 'view-change-request', prId: 'cr-1', disabledReason: null });
+    await onPushedBranch(controller, [], { protection: 'none' });
+    expect(workbench.state.mainAction).toEqual({ action: 'request-merge', prId: null, disabledReason: null });
+  });
+
+  it('推送成功的结果提示：无需审核且有合并权时下一步是合并到主干（AC#10）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    await workbench.state.push();
+    expect(workbench.state.lastResult?.message).toBe('已推送 1 项到分支「调价」，主干未变。下一步：合并到主干');
+  });
+
+  it('合并到主干（AC#10）：对话框是合并模式，列出分支起点之后、截至云端分支头的版本里将进入主干的记录；确认后带幂等键发 merge_branch（expectedSource 是云端分支头），提示写明已合并到主干、拉取之后在本机看到；不导航、不计同步轮次', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    const exported = exportBranch(controller);
+    controller.run.mockImplementationOnce(async () => ({ prId: 'cr-9', head: 'main-2' }));
+    const outcome = await workbench.submit();
+    expect(exported).toHaveBeenCalledWith({ afterCommitId: 'base-1' });
+    expect(confirmSubmit).toHaveBeenCalledOnce();
+    const input = confirmSubmit.mock.calls[0][0];
+    expect(input).toMatchObject({
+      mode: 'merge-to-main',
+      branchName: '调价',
+      title: '调价',
+      description: '',
+      versions: 2,
+      head: 'remote-head',
+      unpushed: 0,
+      notice: null
+    });
+    expect(input.rows.map(row => row.recordId)).toEqual(['a', 'b']);
+    expect(controller.run).toHaveBeenCalledOnce();
+    expect(controller.run).toHaveBeenCalledWith(
+      {
+        type: 'merge_branch',
+        taskId: 'task-1',
+        title: '调价',
+        description: '按季度调整',
+        expectedSource: 'remote-head'
+      },
+      expect.any(String)
+    );
+    expect(outcome).toEqual({ kind: 'merged', prId: 'cr-9' });
+    expect(controller.notify).toHaveBeenCalledWith(
+      '已将分支「调价」合并到主干。拉取之后在本机主干看到这个版本',
+      'success'
+    );
+    expect(workbench.state.round).toBe(0);
+    expect(controller.commitConfirmed).not.toHaveBeenCalled();
+  });
+
+  it('云端分支头不在此设备上（别的设备推送过新的版本）：不打开对话框、不发送，提示先拉取', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    controller.snapshot = { ...controller.snapshot!, tasks: [{ id: 'task-1', head: 'newer-head' }] };
+    controller.changed();
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(confirmSubmit).not.toHaveBeenCalled();
+    expect(controller.run).not.toHaveBeenCalled();
+    expect(controller.notify).toHaveBeenCalledWith('分支在云端有此设备还没有的版本：先拉取，再合并到主干', 'warning');
+  });
+
+  it('同字段冲突与检查不通过整笔被拒（AC#11）：提示用记录显示名与字段标签写明在哪，并指向更新分支；不重读，主动作不变', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('conflict', '与主干有同字段冲突：先更新分支，再合并到主干', {
+        conflictCount: 4,
+        conflicts: [
+          { recordId: 'c', field: 'description', entity: 'AssetCategory', title: '电脑' },
+          { recordId: 'd', field: null, entity: 'AssetCategory', title: null },
+          { recordId: 'e', field: 'name', entity: 'AssetCategory', title: '耗材' },
+          { recordId: 'f', field: 'name', entity: 'AssetCategory', title: '家具' }
+        ]
+      })
+    );
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenCalledWith(
+      '合并到主干没有完成：与主干有 4 处同字段冲突（电脑 · description、d · 整条记录、耗材 · name 等）。先更新分支，再合并到主干',
+      'error'
+    );
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('checks', '合并之后有检查不通过：修改后再推送，或先更新分支', {
+        checkCount: 1,
+        checks: [{ recordId: 't', field: 'name', message: '名称不能重复', entity: 'AssetCategory', title: '电脑' }]
+      })
+    );
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenCalledWith(
+      '合并到主干没有完成：合并之后有 1 项检查不通过（电脑 · name：名称不能重复）。修改后再推送，或先更新分支',
+      'error'
+    );
+    expect(confirmSubmit).toHaveBeenCalledTimes(2);
+    expect(controller.refresh).not.toHaveBeenCalled();
+    expect(controller.failure).not.toHaveBeenCalled();
+    expect(workbench.state.mainAction).toEqual({ action: 'merge-to-main', prId: null, disabledReason: null });
+  });
+
+  it('退回修改与必须处理的讨论按分支拦下（ADMIN-US-262 步骤五，AC#13）：提示按变更请求写明拦在哪一条（标题）的哪几项上；不重读，主动作不预先停用、照旧是合并到主干', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    const a = { prId: 'cr-a', title: '调价 A' };
+    const c = { prId: 'cr-c', title: '调价 C' };
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('review', '存在未解除的退回修改', {
+        reviews: [{ ...a, reviewerId: 'yi' }],
+        threads: [{ ...a, threadId: 't-a' }]
+      })
+    );
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenLastCalledWith(
+      '合并到主干没有完成：拦在变更请求「调价 A」的退回修改与必须处理的讨论上。处理之后再合并',
+      'error'
+    );
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('review', '存在未解除的退回修改', {
+        reviews: [
+          { ...a, reviewerId: 'yi' },
+          { ...a, reviewerId: 'geng' }
+        ],
+        threads: [{ ...c, threadId: 't-c' }]
+      })
+    );
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenLastCalledWith(
+      '合并到主干没有完成：拦在变更请求「调价 A」的退回修改、变更请求「调价 C」的必须处理的讨论上。处理之后再合并',
+      'error'
+    );
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('thread', '必须处理的讨论尚未解决', { reviews: [], threads: [{ ...a, threadId: 't-a' }] })
+    );
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenLastCalledWith(
+      '合并到主干没有完成：拦在变更请求「调价 A」的必须处理的讨论上。处理之后再合并',
+      'error'
+    );
+    expect(controller.refresh).not.toHaveBeenCalled();
+    expect(controller.failure).not.toHaveBeenCalled();
+    expect(workbench.state.mainAction).toEqual({ action: 'merge-to-main', prId: null, disabledReason: null });
+  });
+
+  it('打开对话框之后改档或改角色再确认（AC#11）：被服务端拒绝后先重读，提示写明原因；主动作随判定表变为送审或请求合并；无权不交给控制器的统一失败处理', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    controller.run.mockRejectedValueOnce(new CollaborationError('state', '主干保护需要审核，请先送审'));
+    controller.refresh.mockImplementationOnce(async () => {
+      controller.snapshot = { ...controller.snapshot!, policy: { version: 2, stages: stagesFor('review') } };
+    });
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.refresh).toHaveBeenCalledWith(true);
+    expect(controller.notify).toHaveBeenCalledWith('合并到主干没有完成：主干保护需要审核，请先送审', 'error');
+    expect(workbench.state.mainAction).toEqual({ action: 'submit', prId: null, disabledReason: null });
+    await asMerger(controller);
+    exportBranch(controller);
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('forbidden', '没有合并权，不能直接合并到主干：请求合并，由有合并权的成员合并')
+    );
+    controller.refresh.mockImplementationOnce(async () => {
+      controller.database!.grants = ['read', 'edit'];
+    });
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.failure).not.toHaveBeenCalled();
+    expect(controller.notify).toHaveBeenCalledWith(
+      '合并到主干没有完成：没有合并权，不能直接合并到主干：请求合并，由有合并权的成员合并',
+      'error'
+    );
+    expect(workbench.state.mainAction).toEqual({ action: 'request-merge', prId: null, disabledReason: null });
+  });
+
+  it('重读本身被拒（已无权进入工作台）：交给控制器的统一失败处理', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    controller.run.mockRejectedValueOnce(
+      new CollaborationError('forbidden', '没有合并权，不能直接合并到主干：请求合并，由有合并权的成员合并')
+    );
+    const revoked = new CollaborationError('revoked', '你已不是这个工作台的成员');
+    controller.refresh.mockRejectedValueOnce(revoked);
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.failure).toHaveBeenCalledWith(revoked);
+  });
+
+  it('收到 stale（分支在确认之前有了新的版本）：重读之后再开对话框并写明原因，再确认才发送，这次带上云端最新的分支头', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller, ['v1', 'remote-head', 'newer-head']);
+    controller.run.mockRejectedValueOnce(new CollaborationError('stale', '版本已变化，请刷新后重试'));
+    controller.refresh.mockImplementationOnce(async () => {
+      controller.snapshot = { ...controller.snapshot!, tasks: [{ id: 'task-1', head: 'newer-head' }] };
+    });
+    controller.run.mockImplementationOnce(async () => ({ prId: 'cr-9', head: 'main-2' }));
+    const outcome = await workbench.submit();
+    expect(confirmSubmit).toHaveBeenCalledTimes(2);
+    expect(confirmSubmit.mock.calls[0][0]).toMatchObject({ head: 'remote-head', notice: null });
+    expect(confirmSubmit.mock.calls[1][0]).toMatchObject({ head: 'newer-head' });
+    expect(confirmSubmit.mock.calls[1][0].notice).toContain('新的版本');
+    expect(controller.run.mock.calls.map(([command]) => command['expectedSource'])).toEqual([
+      'remote-head',
+      'newer-head'
+    ]);
+    expect(outcome).toEqual({ kind: 'merged', prId: 'cr-9' });
+  });
+
+  it('取消对话框：不发送；停用时不打开对话框', async () => {
+    const { workbench, controllers, confirmSubmit } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    confirmSubmit.mockResolvedValueOnce(null);
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.run).not.toHaveBeenCalled();
+    await asMerger(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.state.mainAction?.disabledReason?.code).toBe('push-first'));
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(confirmSubmit).toHaveBeenCalledOnce();
+  });
+
+  it('合并到主干的响应丢失（AC#12）：不显示已合并，提示写明结果未确认、去需要处理里确认；确认之前推送与合并到主干都按结果待确认停用；确认之后按云端显示已合并、没有主动作', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    controller.run.mockImplementationOnce(async (command, operationId) => {
+      controller.requests = [{ ...request(String(operationId), 'merge_branch', 'task-1'), command }];
+      // 实时已送来云端的结果：这条分支多了一条已合并的变更请求
+      controller.snapshot = { ...controller.snapshot!, prs: [{ id: 'cr-9', taskId: 'task-1', status: 'merged' }] };
+      throw new CollaborationError('unavailable', '服务暂时不可用，请稍后按原请求重试');
+    });
+    expect(await workbench.submit()).toEqual({ kind: 'stopped' });
+    expect(controller.notify).toHaveBeenCalledWith(
+      '合并到主干的结果未确认：服务暂时不可用，请稍后按原请求重试。在「我的修改」页的需要处理里确认结果或重试',
+      'error'
+    );
+    expect(workbench.state.branch?.state).toBe('pushed');
+    expect(workbench.state.mainAction).toMatchObject({
+      action: 'merge-to-main',
+      disabledReason: { code: 'pending-request' }
+    });
+    expect(workbench.state.pushDisabledReason?.code).toBe('pending-request');
+    expect(workbench.state.attention.find(item => item.kind === 'uncertain')).toMatchObject({
+      branchId: 'task-1',
+      blocks: true
+    });
+    controller.requests = [];
+    controller.changed();
+    expect(workbench.state.branch?.state).toBe('merged');
+    expect(workbench.state.mainAction).toBeNull();
   });
 });

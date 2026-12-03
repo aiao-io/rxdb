@@ -160,12 +160,39 @@ export async function openPr(page: Page, name: string | RegExp) {
   await openView(page, '变更请求');
   await page.getByRole('button', { name, exact: true }).click();
 }
-/** 在任务状态条上发起数据 PR：对话框里标题默认是任务名，可选地填说明；创建后页面切到这个 PR。 */
+/**
+ * 送审当前分支（ADMIN-US-262，一步完成）：经分支菜单里的主动作打开送审对话框（标题预填分支名），可选地填说明，确认后变更请求直接进入
+ * 审核中、带合并预览，页面切到这条变更请求。主干保护为无需审核时同一个主动作写作「请求合并」，是同一条命令。调用前分支已推送、
+ * 没有未推送的修改。
+ */
 export async function createPr(page: Page, description?: string) {
-  await page.getByRole('button', { name: t('创建变更请求…'), exact: true }).click();
-  if (description !== undefined) await fillSettled(page.getByLabel(t('变更请求说明'), { exact: true }), description);
-  await page.getByRole('button', { name: t('创建变更请求'), exact: true }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0, { timeout: 80_000 });
+  await branchChip(page).click();
+  const main = page.getByTestId('branch-main-action');
+  await expect(main).toHaveAttribute('data-action', /^(submit|request-merge)$/);
+  await main.click();
+  const dialog = page.getByTestId('submit-dialog');
+  if (description !== undefined) await fillSettled(dialog.getByTestId('submit-dialog-description'), description);
+  await dialog.getByTestId('submit-dialog-confirm').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // 对话框确认即关闭，送审命令随后发出：服务端在同一事务里生成合并预览，整轮负载下会超过默认的 5 秒
+  await expect(page).toHaveURL(/\/changes\/[^/]+$/, { timeout: 80_000 });
+}
+/**
+ * 一键合并当前分支到主干（ADMIN-US-262 步骤四；主干保护为无需审核、调用者有合并权时主动作是它，取代送审加合并）：经分支菜单里的主动作
+ * 打开合并模式的对话框（标题预填分支名），确认后一条命令建变更请求、生成合并预览并合并，等芯片变为已合并。页面停在原地，本机主干
+ * 不快进（本机落地随 ADMIN-US-235），要看合并带来的数据先拉取。调用前分支已推送、没有未推送的修改。
+ */
+export async function mergeToMain(page: Page) {
+  await branchChip(page).click();
+  const main = page.getByTestId('branch-main-action');
+  await expect(main).toHaveAttribute('data-action', 'merge-to-main');
+  await main.click();
+  const dialog = page.getByTestId('submit-dialog');
+  await expect(dialog).toHaveAttribute('data-mode', 'merge-to-main');
+  await dialog.getByTestId('submit-dialog-confirm').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // 一条命令里生成合并预览并合并：整轮负载下同样放宽到与送审相同的时间
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'merged', { timeout: 80_000 });
 }
 /** 顶栏「在线成员」下拉里的列表（Realtime Presence）；下拉收起时内容仍在文档里。 */
 export const presence = (page: Page) => page.getByTestId('presence');

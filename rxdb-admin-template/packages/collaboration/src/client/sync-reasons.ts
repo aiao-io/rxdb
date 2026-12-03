@@ -5,12 +5,20 @@
  * 纯函数，不读任何全局状态；内核把当前现场整理成 {@link SyncReasonState} 交进来，界面只显示这里给出的原因与下一步，
  * 不在各自的界面里另写提示。表可扩展：之后的故事在 {@link table} 里按约定的位置登记原因码（例如 ADMIN-US-236 的 `local-copy`），
  * 或扩展已有原因码适用的命令，同批改本文件的单测。ADMIN-US-232 登记了 `diverged`，并把 `pending-request` 收窄为当前分支。
+ * ADMIN-US-262 加了主动作的两个命令（送审与请求合并 `submit`、步骤四的一键合并 `merge-to-main`），在表末登记 `push-first`、
+ * `nothing-to-merge` 与 `nothing-to-submit`，并让会话过期、离线、授权未知、进行中与结果待确认同样适用于它们。
  */
 import { roleLabel, type Role } from '../roles.js';
 import { tx } from './translate.js';
 
 /** 受停用原因约束的命令：推送、拉取与检查更新（检查更新与拉取同一组原因）。 */
 export type SyncCommand = 'push' | 'pull' | 'check';
+
+/**
+ * 停用原因表判定的命令：同步命令，加上主动作的两个（ADMIN-US-262）——送审与请求合并（`submit`，同一条命令）与无需审核档的一键
+ * 「合并到主干」（`merge-to-main`，步骤四接入）。推送并送审、推送并请求合并按推送判定。
+ */
+export type SyncReasonCommand = SyncCommand | 'submit' | 'merge-to-main';
 
 /** 判定停用原因要用到的现场。 */
 export interface SyncReasonState {
@@ -38,6 +46,8 @@ export interface SyncReasonState {
   readonly branchClosed: 'merged' | 'archived' | null;
   /** ↑N：当前分支尚未推送的修改涉及的记录数 */
   readonly pushable: number;
+  /** 当前分支有已推送的版本（云端分支头不是起点，ADMIN-US-262）：没有时送审与合并到主干都无事可做 */
+  readonly pushed: boolean;
 }
 
 /** 一条停用原因：原因码，以及写明原因与下一步的两段文案（已经过 `tx()`）。 */
@@ -51,12 +61,25 @@ export interface SyncDisabledReason {
 interface SyncReasonRow {
   readonly code: string;
   /** 这一行是否让 `command` 停用 */
-  readonly applies: (command: SyncCommand, state: SyncReasonState) => boolean;
+  readonly applies: (command: SyncReasonCommand, state: SyncReasonState) => boolean;
   /** 原因与下一步（未翻译的中文原文与占位符由 `tx()` 在这里处理） */
-  readonly text: (command: SyncCommand, state: SyncReasonState) => { reason: string; next: string };
+  readonly text: (command: SyncReasonCommand, state: SyncReasonState) => { reason: string; next: string };
 }
 
-const pushOnly = (command: SyncCommand): boolean => command === 'push';
+const pushOnly = (command: SyncReasonCommand): boolean => command === 'push';
+/** 写操作：推送与主动作的两个命令（会话、授权与结果待确认的几行对它们一样适用）。 */
+const writes = (command: SyncReasonCommand): boolean =>
+  command === 'push' || command === 'submit' || command === 'merge-to-main';
+
+/** 结果待确认：这条分支上一次发往云端的写操作还没收到回执。查看变更请求同样只认这一行（{@link viewDisabledReason}）。 */
+const pendingRequestRow = {
+  code: 'pending-request',
+  applies: (command: SyncReasonCommand, state: SyncReasonState) => writes(command) && state.pendingRequest,
+  text: () => ({
+    reason: tx('这条分支上一次发往云端的操作还没收到结果'),
+    next: tx('在「我的修改」页的需要处理里确认结果或重试')
+  })
+} as const;
 
 /** 停用原因表：次序就是优先级，按次序取第一条成立的。 */
 const table = [
@@ -71,17 +94,11 @@ const table = [
   {
     code: 'offline',
     applies: (_command, state) => !state.online,
-    text: command =>
-      command === 'push' ?
-        {
-          reason: tx('当前离线'),
-          next: tx('联网后可用；修改保留在此设备，联网后不会自动推送，需要再点一次「推送」')
-        }
-      : { reason: tx('当前离线'), next: tx('联网后可用') }
+    text: command => ({ reason: tx('当前离线'), next: offlineNext(command) })
   },
   {
     code: 'grants-unknown',
-    applies: (command, state) => pushOnly(command) && state.databaseOpen && state.grants === 'unknown',
+    applies: (command, state) => writes(command) && state.databaseOpen && state.grants === 'unknown',
     text: () => ({
       reason: tx('还没确认你在工作台的权限'),
       next: tx('联网后自动确认，确认后即可推送')
@@ -114,14 +131,7 @@ const table = [
       next: tx('结束后可用')
     })
   },
-  {
-    code: 'pending-request',
-    applies: (command, state) => pushOnly(command) && state.pendingRequest,
-    text: () => ({
-      reason: tx('这条分支上一次发往云端的操作还没收到结果'),
-      next: tx('在「我的修改」页的需要处理里确认结果或重试')
-    })
-  },
+  pendingRequestRow,
   {
     code: 'diverged',
     applies: (command, state) => pushOnly(command) && state.diverged,
@@ -147,6 +157,23 @@ const table = [
     code: 'nothing-to-push',
     applies: (command, state) => pushOnly(command) && state.pushable === 0,
     text: () => ({ reason: tx('没有可推送的修改'), next: tx('保存修改后可推送') })
+  },
+  {
+    // 一键合并到主干（ADMIN-US-262 步骤四）：C12 要求先推送，不组合成「推送并合并到主干」
+    code: 'push-first',
+    applies: (command, state) => command === 'merge-to-main' && state.pushable > 0,
+    text: () => ({ reason: tx('还有未推送的修改'), next: tx('先推送，再合并到主干') })
+  },
+  {
+    code: 'nothing-to-merge',
+    applies: (command, state) => command === 'merge-to-main' && !state.pushed,
+    text: () => ({ reason: tx('这条分支还没有可合并的修改'), next: tx('保存并推送修改后可合并到主干') })
+  },
+  {
+    // 送审与请求合并（ADMIN-US-262 AC#7 的第一种）：有未推送修改时主动作是推送并送审，不会走到这一行
+    code: 'nothing-to-submit',
+    applies: (command, state) => command === 'submit' && !state.pushed && state.pushable === 0,
+    text: () => ({ reason: tx('没有可送审的修改'), next: tx('保存修改后可送审') })
   }
 ] as const satisfies readonly SyncReasonRow[];
 
@@ -159,14 +186,33 @@ export const syncReasonCodes: readonly SyncReasonCode[] = table.map(row => row.c
 /**
  * 某个命令在当前现场下的停用原因。
  *
- * @param command - 推送或拉取
+ * @param command - 推送、拉取、检查更新，或主动作的送审（含请求合并）与合并到主干
  * @param state - 当前现场
  * @returns 优先级最高的那一条；命令可用时为 `null`
  */
-export function syncDisabledReason(command: SyncCommand, state: SyncReasonState): SyncDisabledReason | null {
+export function syncDisabledReason(command: SyncReasonCommand, state: SyncReasonState): SyncDisabledReason | null {
   const row = (table as readonly SyncReasonRow[]).find(candidate => candidate.applies(command, state));
   if (!row) return null;
   return { code: row.code as SyncReasonCode, ...row.text(command, state) };
+}
+
+/**
+ * 主动作「查看变更请求」的停用原因（ADMIN-US-262 AC#2）：查看不是写命令，离线、进行中等情形都不停它；只有这条分支上有结果待确认的
+ * 请求时停用，文案同推送与送审。送审的响应丢失、实时却已送来审核中的那一条时，确认之前不把它当作已送审。
+ *
+ * @param state - 当前现场
+ * @returns 结果待确认时是那一条原因，否则为 `null`
+ */
+export function viewDisabledReason(state: SyncReasonState): SyncDisabledReason | null {
+  if (!state.pendingRequest) return null;
+  return { code: pendingRequestRow.code, ...pendingRequestRow.text() };
+}
+
+/** 离线时的下一步：推送写明联网后要再点一次，主动作写明不排队，其余联网后可用。 */
+function offlineNext(command: SyncReasonCommand): string {
+  if (command === 'push') return tx('联网后可用；修改保留在此设备，联网后不会自动推送，需要再点一次「推送」');
+  if (command === 'submit' || command === 'merge-to-main') return tx('联网后可用；不会排队，联网后需要再点一次');
+  return tx('联网后可用');
 }
 
 /** 进行中的动作：推送、拉取，或还在进入空间。 */

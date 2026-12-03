@@ -39,6 +39,7 @@ import {
   login,
   logout,
   mainRecords,
+  mergeToMain,
   openBranch,
   openPr,
   openView,
@@ -50,6 +51,7 @@ import {
   recordValue,
   rest,
   rowOf,
+  rows,
   rpc,
   scope,
   state,
@@ -95,28 +97,41 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expectUnpushed(page);
   await pushBranch(page);
   await expectUnpushed(page, 0);
-  // 「创建 PR…」打开对话框：标题默认是任务名，目标是团队共享分支
-  await page.getByRole('button', { name: '创建变更请求…', exact: true }).click();
-  await expect(page.getByLabel('变更请求标题', { exact: true })).toHaveValue('采购电脑');
-  await fillSettled(page.getByLabel('变更请求说明', { exact: true }), '整单采购与安装');
-  await expect(page.getByLabel('目标分支', { exact: true })).toHaveValue('shared');
-  await page.getByRole('button', { name: '创建变更请求', exact: true }).click();
-  await page.getByRole('button', { name: '送审', exact: true }).click();
-  await expect(page.getByRole('button', { name: '采购电脑 · 待审核', exact: true })).toBeVisible();
+  // 「我的修改」页的主动作「送审」（ADMIN-US-262 AC#1）：对话框的标题预填分支名，写明目标是主干、审核的是已推送的版本、谁能看到；
+  // 一次确认即进入审核中、带合并预览，没有未送审的中间状态
+  await openView(page, '我的修改');
+  const mainAction = page.getByTestId('my-changes-main-action');
+  await expect(mainAction).toHaveAttribute('data-action', 'submit');
+  await mainAction.click();
+  const submitDialog = page.getByTestId('submit-dialog');
+  await expect(submitDialog).toHaveAttribute('data-mode', 'submit');
+  await expect(submitDialog.getByTestId('submit-dialog-title')).toHaveValue('采购电脑');
+  await expect(submitDialog).toContainText('目标：主干');
+  await expect(submitDialog).toContainText('审核的是已推送的 1 个版本');
+  await expect(submitDialog).toContainText('工作台里有查看权的成员都能看到这条变更请求');
+  await fillSettled(submitDialog.getByTestId('submit-dialog-description'), '整单采购与安装');
+  await submitDialog.getByTestId('submit-dialog-confirm').click();
+  // 送审命令在对话框关闭之后发出（服务端在同一事务里生成合并预览）：与 createPr() 一样放宽等结果的时间
+  await expect(page.getByRole('button', { name: '采购电脑 · 待审核', exact: true })).toBeVisible({ timeout: 80_000 });
   await expect(page.getByText('整单采购与安装', { exact: true })).toBeVisible();
+  // 送审之后分支菜单里的主动作变为「查看变更请求」
+  await branchChip(page).click();
+  await expect(page.getByTestId('branch-main-action')).toHaveAttribute('data-action', 'view-change-request');
+  await page.keyboard.press('Escape');
   const reviewContext = await browser.newContext({ baseURL });
   const reviewPage = await reviewContext.newPage();
   await login(reviewPage, fixture.reviewer);
   await accept(reviewPage, fixture, baseURL);
   await openPr(reviewPage, '采购电脑 · 待审核');
-  await expect(reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true })).toBeDisabled();
+  // 送审时服务端已在同一事务里生成合并预览（ADMIN-US-262 步骤一）：审核者打开即可批准当前预览
+  await expect(reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true })).toBeEnabled();
   await fillSettled(reviewPage.getByLabel('审核或撤销理由', { exact: true }), '请先确认采购范围');
   await reviewPage.getByRole('button', { name: '退回修改', exact: true }).click();
   // 阻塞意见显示审核者的邮箱，不显示账号 ID
   await expect(
     reviewPage.getByText(`退回修改：${fixture.reviewer.email} — 请先确认采购范围`, { exact: true })
   ).toBeVisible();
-  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
+  // 退回修改不让预览过期：仍是送审时生成的那一份，不再手动生成（重新生成会换掉审核者看过的预览）
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
   for (const tab of ['讨论', '版本', '检查', '数据变更']) {
     await page.getByRole('tab', { name: tab, exact: true }).click();
@@ -124,12 +139,13 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
     await expect(page.getByRole('tabpanel', { name: tab, exact: true })).toBeVisible();
   }
 
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
-  await expect(page.getByText('存在未解除的退回修改', { exact: true })).toBeVisible();
+  // 合并入口按未解除的退回修改停用、保留焦点并写明原因（ADMIN-US-262 AC#4），不再点了才由服务端拒绝
+  await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByTestId('pr-merge-reason')).toHaveText('存在未解除的退回修改');
   await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
-  await expect(reviewPage.getByRole('button', { name: '合并到主干', exact: true })).toHaveCount(0);
+  await expect(reviewPage.getByTestId('pr-merge')).toHaveCount(0);
   await enterWorkbench(page);
   await openPr(page, '采购电脑 · 待审核');
   await page.getByRole('tab', { name: '讨论', exact: true }).click();
@@ -142,8 +158,9 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(adminComment).toContainText(fixture.admin.email);
   await expect(page.getByText('请核对整单采购', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: '数据变更', exact: true }).click();
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
-  await expect(page.getByText('必须处理的讨论尚未解决', { exact: true })).toBeVisible();
+  // 未解决的必须处理讨论同样让合并入口停用并写明原因（ADMIN-US-262 AC#4）
+  await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByTestId('pr-merge-reason')).toHaveText('必须处理的讨论尚未解决');
   await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   // 通知分区里新的在上：最新一条是被提及的那条讨论，点开即切到 PR 的讨论页签
   await openView(reviewPage, '通知');
@@ -172,7 +189,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('current');
   await expect(reviewPage.getByRole('button', { name: '重新打开讨论', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: '采购电脑 · 已合并', exact: true })).toBeVisible();
   // 主干上的内容：主干只读表随 ADMIN-US-238 下线，经只读读取函数核对
   const main = await mainRecords(page, fixture, fixture);
@@ -201,17 +218,16 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expectUnpushed(page);
   await pushBranch(page);
   await createPr(page);
-  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: /^恢复 .* · 待审核$/ })).toBeVisible();
-  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
+  await page.getByTestId('pr-merge').click();
   await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
   await openPr(reviewPage, /^恢复 .* · 待审核$/);
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: /^恢复 .* · 已合并$/ })).toBeVisible();
   const finalHistory = await state(page, fixture);
   const otherHistory = await state(reviewPage, fixture);
@@ -267,8 +283,21 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expectUnpushed(page);
   await pushBranch(page);
   await createPr(page);
-  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: '级联删除预览 · 待审核', exact: true })).toBeVisible();
+  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
+  // 停留在变更请求页期间主干保护多了一个修订（ADMIN-US-262 步骤三）：预览待刷新，页面只标出待刷新并给出「刷新合并预览」，
+  // 不自动重算、不换掉正在看的内容
+  const [policy] = await rows<{ policy_version: number; policy_stages: unknown[] }>(
+    page,
+    fixture,
+    `admin_workspaces?${scope(fixture)}&select=policy_version,policy_stages`
+  );
+  await act(page, fixture, { type: 'policy', stages: policy.policy_stages, expectedVersion: policy.policy_version });
+  // 不等实时通知：拉取最新状态读到新的策略修订（停在页面上，不算重新打开）
+  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await expect(page.getByText(/ · 预览待刷新$/)).toBeVisible({ timeout: 20_000 });
+  const refresh = page.getByTestId('preview-refresh');
+  await expect(refresh).toBeVisible();
   const candidateRequests: string[] = [];
   await page.route('**/collaboration-api/workspaces/*/*/commands', async route => {
     const command = route.request().postDataJSON() as { type: string; operationId: string };
@@ -282,10 +311,12 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
       });
     await route.continue();
   });
-  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
+  await refresh.click();
   await expect(page.getByText('服务暂时不可用，请稍后按原请求重试', { exact: true })).toBeVisible();
+  // 刷新失败不影响送审时生成的那一份，也不循环重试：页面仍是待刷新与「刷新合并预览」
   await page.getByRole('tab', { name: '检查', exact: true }).click();
-  await expect(page.getByText('尚未生成最终合并预览，检查未通过', { exact: true })).toBeVisible();
+  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
+  await expect(refresh).toBeVisible();
   // 结果不确定的请求是「我的修改」页需要处理里的一条（ADMIN-US-232）：在条目上按原幂等键重试，再回到变更请求
   await openView(page, '我的修改');
   const uncertain = page.locator('[data-testid="attention-item"][data-kind="uncertain"]');
@@ -294,6 +325,8 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await page.goBack();
   await page.getByRole('tab', { name: '检查', exact: true }).click();
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
+  await expect(page.getByText(/ · 当前版本$/)).toBeVisible();
+  await expect(page.getByTestId('preview-refresh')).toHaveCount(0);
   expect(candidateRequests).toHaveLength(2);
   expect(candidateRequests[1]).toBe(candidateRequests[0]);
   await page.getByRole('tab', { name: '数据变更', exact: true }).click();
@@ -479,10 +512,15 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
   await expectList(page, 'Asset categories', 'name', ['同步']);
   await pushBranch(page);
   await expect(page.getByTestId('sync-result')).toContainText('main is unchanged');
-  await page.getByRole('button', { name: 'Create change request…', exact: true }).click();
-  await page.getByLabel('Change request title', { exact: true }).fill('同步');
-  await page.getByRole('button', { name: 'Create change request', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '同步', exact: true })).toBeVisible();
+  // 送审对话框随应用语言切换（ADMIN-US-262）：标题一栏填的是用户数据，原样显示
+  await branchChip(page).click();
+  await expect(page.getByTestId('branch-main-action')).toHaveText('Submit for review');
+  await page.getByTestId('branch-main-action').click();
+  const submitDialog = page.getByTestId('submit-dialog');
+  await expect(submitDialog).toContainText('Target: main');
+  await submitDialog.getByLabel('Change request title', { exact: true }).fill('同步');
+  await submitDialog.getByTestId('submit-dialog-confirm').click();
+  await expect(page.getByRole('heading', { name: '同步', exact: true })).toBeVisible({ timeout: 80_000 });
   await chooseLocale(page, 'zh-Hans');
   await openView(page, '分支');
   await expect(syncAction(page)).toContainText('已是最新');
@@ -529,7 +567,7 @@ test('跨设备分叉另存为新分支后原分支跟上云端，两边的版�
   await expect(branchChip(page)).toContainText('分支：保留设备甲');
   await expectList(page, '资产分类', 'name', ['设备甲版本']);
   await createPr(page);
-  await expect(page.getByRole('button', { name: '保留设备甲 · 未送审', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '保留设备甲 · 待审核', exact: true })).toBeVisible();
   const forked = await state(page, fixture);
   const forkTask = forked.tasks.find(task => task.name === '保留设备甲')!;
   const originalTask = forked.tasks.find(task => task.name === '双设备任务')!;
@@ -559,9 +597,8 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await expectUnpushed(page);
   await pushBranch(page);
   await createPr(page);
-  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: '分级采购 · 待审核', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
+  // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
   await expect(page.getByText('财务复核：0/1 待批准', { exact: true })).toBeVisible();
   const context = await browser.newContext({ baseURL });
   const other = await context.newPage();
@@ -575,12 +612,12 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(other.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await expect(page.getByText('审核：1/1 已满足', { exact: true })).toBeVisible({ timeout: 10000 });
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await page.getByTestId('pr-merge').click();
   await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   await other.getByLabel('审批阶段', { exact: true }).selectOption({ label: '财务复核' });
   await other.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(other.getByText('财务复核：1/1 已满足', { exact: true })).toBeVisible();
-  await expect(other.getByRole('button', { name: '合并到主干', exact: true })).toHaveCount(0);
+  await expect(other.getByTestId('pr-merge')).toHaveCount(0);
   await expect
     .poll(
       async () => {
@@ -590,7 +627,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
       { timeout: 20000, intervals: [1000] }
     )
     .toContain(fixture.reviewer.email);
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: '分级采购 · 已合并', exact: true })).toBeVisible();
   await context.close();
 });
@@ -812,7 +849,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   }
   await grants(['read', 'merge']);
   await other.getByRole('tab', { name: '数据变更', exact: true }).click();
-  await expect(other.getByRole('button', { name: '合并到主干', exact: true })).toBeVisible();
+  await expect(other.getByTestId('pr-merge')).toBeVisible();
   expect((await api(other, fixture, operations['merge'])).status).toBe(409);
   await act(page, fixture, { type: 'policy', stages: [], expectedVersion: 1 });
   const current = await state(page, fixture);
@@ -921,7 +958,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   await secondContext.close();
 });
 
-/** 经命令建一个待审核的 PR：任务、一个新增分类的提交（平台交换记录）、PR、请求审核（共享分支还是空的，头就是根）。 */
+/** 经命令建一个待审核的变更请求：分支、一个新增分类的版本（平台交换记录）、送审（主干还是空的，头就是根；ADMIN-US-262）。 */
 async function preparePr(page: Page, fixture: Fixture, id: string) {
   const { head } = await state(page, fixture);
   await act(page, fixture, { type: 'task', id, name: id, expectedHead: head });
@@ -937,8 +974,14 @@ async function preparePr(page: Page, fixture: Fixture, id: string) {
     expectedHead: head,
     commits: [exchangeCommit(`commit-${id}`, head, fixture.admin.id, id, changes)]
   });
-  await act(page, fixture, { type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
-  await act(page, fixture, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
+  await act(page, fixture, {
+    type: 'submit',
+    id,
+    taskId: id,
+    title: id,
+    description: '',
+    expectedSource: `commit-${id}`
+  });
 }
 
 test('Broadcast 驱动刷新：他人的变更请求、成员、讨论与通知不点刷新即出现（ADMIN-US-219）', async ({
@@ -1239,15 +1282,11 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   await enterWorkbench(page);
   // 先免审批合出两个共享版本，再恢复成第一个版本的数据并走审批
   await act(page, fixture, { type: 'policy', stages: [], expectedVersion: 1 });
-  /** 在当前任务上同步、建 PR、请求审核、生成候选并合并（免审批）。 */
+  /** 在当前分支上推送并一键合并到主干（无需审核、管理员有合并权，ADMIN-US-262 步骤四）：变更请求列表里多出这一条已合并的。 */
   const syncAndMerge = async (title: string) => {
     await pushBranch(page);
-    await createPr(page);
-    await page.getByRole('button', { name: '送审', exact: true }).click();
-    await expect(page.getByRole('button', { name: `${title} · 待审核`, exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
-    await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+    await mergeToMain(page);
+    await openView(page, '变更请求');
     await expect(page.getByRole('button', { name: `${title} · 已合并`, exact: true })).toBeVisible();
   };
   await createTask(page, '第一版');
@@ -1286,11 +1325,10 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
     authorId: fixture.admin.id
   });
   await createPr(page);
-  await page.getByRole('button', { name: '送审', exact: true }).click();
   await expect(page.getByRole('button', { name: /^恢复 第一版.* · 待审核$/ })).toBeVisible();
-  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
+  // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
   await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await page.getByTestId('pr-merge').click();
   await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   const reviewContext = await browser.newContext({ baseURL });
   const reviewer = await reviewContext.newPage();
@@ -1300,7 +1338,7 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   await reviewer.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewer.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: /^恢复 第一版.* · 已合并$/ })).toBeVisible();
   const merged = await state(page, fixture);
   const main = await mainRecords(page, fixture, fixture);

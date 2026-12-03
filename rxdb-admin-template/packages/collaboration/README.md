@@ -291,6 +291,18 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
 
+### 主动作、送审对话框与变更请求页的标识（ADMIN-US-262）
+
+主动作的判定是 `src/submission.ts` 的纯函数 `mainActionOf()`（服务端的送审命令用同一张表裁决），内核快照的 `mainAction` 在它之上叠加停用原因表
+（`src/client/sync-reasons.ts`）的原因；三端经同名绑定读 `useSyncWorkbench().mainAction`。主动作不进顶栏。
+
+- `my-changes-main-action`（「我的修改」页页底推送按钮旁）与 `branch-main-action`（分支菜单末尾）：同一个判定与执行，带 `data-action`：`submit`、`push-and-submit`、`request-merge`、`push-and-request-merge`、`merge-to-main`（无需审核档、有合并权时的一键合并到主干，ADMIN-US-262 步骤四）、`view-change-request`；停用时保留、可聚焦，`aria-disabled` 并经 `aria-describedby`（分支菜单里是 `aria-description`）读出原因与下一步，原因码在 `data-disabled-reason`。没有主动作（在主干位置、不是我的分支、没有编辑权、分支已合并）时不渲染。
+- 送审对话框 `submit-dialog`（`data-mode`：`submit`、`request-merge`、`merge-to-main`）：内含 `submit-dialog-title`（预填分支名；送审升级前未送审的那一条时预填它原来的标题）、`submit-dialog-description`、`submit-dialog-confirm`（标题为空时 `aria-disabled` 并读出原因）、`submit-dialog-cancel`，重读之后要求再确认时有 `submit-dialog-notice`；推送并送审时先列出将推送的记录（`push-confirm-row`），合并到主干时先列出将进入主干的记录（同一种 `push-confirm-row`），确认按钮是「合并到主干」。
+- 变更请求页：`change-request-withdraw`（`data-role`：作者是 `withdraw`「撤回」，有合并权的其他成员是 `close`「关闭」，同一条 `pr_state` 改为已关闭）、`change-request-reopen`（已关闭、分支还没合并时「重新打开」，改回审核中并在同一事务里生成合并预览）、`change-request-submit`（升级前未送审的那一条给分支所有者的「送审」，无需审核时写作「请求合并」）。分三步时的单独创建、单独送审与「重开为未送审」三个入口已撤下。
+- 预览待刷新与打开即重算（步骤三）：「预览待刷新」的口径是 `src/preview.ts` 的纯函数（服务端 `currentCandidate()` 与只持有审核权时的刷新限制用同一份），读取工作台时按标识补读审核中变更请求当前预览的五列摘要（`TeamPage.previews`）。列表项旁与变更请求页上的标记 `preview-stale`（带 `data-pr-id` 与 `data-place`：`list`、`page`，列表项的名称仍是「标题 · 状态」，经 `aria-describedby` 读出）；打开变更请求页时预览待刷新、调用者有权就自动发一次 `candidate`（同一组「修订号 + 主干头」只发一次，失败不重试，收到 stale 当作别人已经刷新、静默重读），之后给出「刷新合并预览」`preview-refresh`；写明下一步的 `preview-refresh-note`（`data-reason`：`refreshing`、`conflict`——只有审核权且本机预判有冲突，等待分支所有者处理、`waiting`——只读成员等有权的人打开）。批准与合并做不了时保留、可聚焦，`aria-disabled` 并经 `aria-describedby` 读出写在下方的原因 `pr-approve-reason`、`pr-merge-reason`（`data-code`：`preview-stale`、`conflicts`、`checks`、`no-stage`，合并另有 `blockers`、`threads`，步骤五再加 `branch-blockers`、`branch-threads`）。合并预览有冲突或检查不通过时审核区写明出路（`preview-outlet`，`data-issue`：`conflict`、`check`），「检查」页签逐项用记录显示名与字段标签写明在哪（`preview-issue`）。冲突选择表单的按钮写作「按所选重新生成合并预览」，没有冲突时没有手动生成的入口。
+- 三类通知（步骤三）：有人请你审核（`review-requested`）、请你合并（`merge-requested`）与你审核过的变更请求有了新版本（`new-version`），通知行带 `data-notice-kind`；点开打开对应的变更请求。
+- 退回修改与必须处理的讨论按分支延续（步骤五，契约 C12）：拦截项的判定是 `src/approval.ts` 的纯函数 `branchBlockers()`（每名审核者取在这条分支各条变更请求上的最近一次结论，必须处理的讨论按线程计，已合并的不参与），服务端 `merge` 与 `merge_branch` 用它裁决（`review`、`thread`，`details` 的 `reviews`、`threads` 逐项写明变更请求的标识与标题），变更请求详情的 `governance` 按它推导（`blockers`、`threads` 各项的 `prId` 是所在的变更请求，`requests` 是拦截项所在的其他几条）。变更请求页上拦截项在同一条分支另一条变更请求上时按那一条分组 `pr-blocking-request`（`data-pr-id`），写明标题、状态与有哪几项，打开它是 `pr-blocking-open`；合并停用的原因码另有 `branch-blockers`、`branch-threads`（在本条上的照旧是 `blockers`、`threads`）。分支还没合并的已关闭变更请求上，记在它上面的退回修改照样有 `pr-dismiss`，讨论照样有 `pr-resolve-thread`（没有回复）。一键合并被拦下时提示写明拦在哪一条的哪几项上，主动作不预先停用。
+
 ### 邀请落地卡片与邀请页的标识（ADMIN-US-245）
 
 落地卡片（`src/client/invitation-card.ts`，三端同一份原生 DOM）出现在「还不是成员」页与无权访问页（曾是成员、此设备留有锁定副本）的说明上方，已是成员时出现在落地页面的内容区上方；

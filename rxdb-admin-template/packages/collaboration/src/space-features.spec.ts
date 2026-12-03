@@ -78,6 +78,7 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
     expect(availableFor(preset('reviewer'))).toEqual([
       'browse',
       'browse-changes',
+      'refresh-preview',
       'comment',
       'mark-required',
       'resolve-thread',
@@ -91,6 +92,7 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
       'create-branch',
       'push',
       'create-change-request',
+      'refresh-preview',
       'manage-change-request',
       'restore-version',
       'comment',
@@ -106,7 +108,14 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
     // 自定义成员：有评论与合并到主干，没有写入口与批准（AC#2）
     const custom = availableFor(known('read', 'comment', 'merge'));
     expect(custom).toEqual(
-      expect.arrayContaining(['comment', 'merge', 'mark-required', 'resolve-thread', 'manage-change-request'])
+      expect.arrayContaining([
+        'comment',
+        'merge',
+        'mark-required',
+        'resolve-thread',
+        'manage-change-request',
+        'refresh-preview'
+      ])
     );
     expect(custom).not.toContain('write');
     expect(custom).not.toContain('review');
@@ -128,6 +137,51 @@ describe('判定纯函数（AC#7、AC#9：入参只有授权状态与权限集�
     expect(spaceFeatureState('members', unknown)).toEqual({ state: 'hidden', reason: 'grants-unknown' });
     // 授权未知时快照里的权限不算数
     expect(spaceFeatureState('merge', { status: 'unknown', permissions: ['read', 'merge'] }).state).toBe('hidden');
+  });
+
+  it('送审与请求合并、审核者刷新合并预览（ADMIN-US-262）：送审是主动作与未送审那一条上的入口，要编辑权且是分支所有者；刷新合并预览只凭审核权时只在预览待刷新时可用', () => {
+    expect(spaceFeature('create-change-request')).toMatchObject({
+      requires: [['read', 'edit']],
+      objects: ['branch-owner'],
+      commands: ['submit'],
+      layers: ['header', 'page'],
+      entries: ['my-changes-main-action', 'branch-main-action', 'change-request-submit']
+    });
+    expect(spaceFeature('refresh-preview')).toMatchObject({
+      requires: [
+        ['read', 'edit'],
+        ['read', 'review'],
+        ['read', 'merge']
+      ],
+      objects: ['author-unless-merge', 'preview-stale'],
+      commands: ['candidate']
+    });
+    expect(spaceFeature('manage-change-request').entries).toEqual([
+      'change-request-withdraw',
+      'change-request-reopen',
+      'pr-preview'
+    ]);
+    // 分三步时的入口都撤下了：表里不再登记它们，命令里也没有单独的创建
+    const entries = spaceFeatures.flatMap(feature => feature.entries);
+    for (const retired of ['branch-create-pr', 'pr-state-action']) expect(entries).not.toContain(retired);
+    expect(spaceFeatures.flatMap(feature => feature.commands)).not.toContain('pr');
+  });
+
+  it('合并到主干（ADMIN-US-262 步骤四，C12）：要编辑权与合并权、是分支所有者、主干保护为无需审核（对象级条件），入口是两处主动作，无权时不出现；没有合并权的编辑者只有送审一行（请求合并）', () => {
+    expect(spaceFeature('merge-to-main')).toMatchObject({
+      requires: [['read', 'edit', 'merge']],
+      objects: ['branch-owner', 'protection-none'],
+      denied: { kind: 'hidden' },
+      commands: ['merge_branch'],
+      layers: ['header', 'page'],
+      entries: ['my-changes-main-action', 'branch-main-action']
+    });
+    expect(spaceFeatureState('merge-to-main', preset('merger')).state).toBe('available');
+    expect(spaceFeatureState('merge-to-main', preset('editor'))).toEqual({
+      state: 'hidden',
+      reason: 'missing-permission'
+    });
+    expect(spaceFeatureState('create-change-request', preset('editor')).state).toBe('available');
   });
 
   it('几组所需权限任一组满足即可：标为必须处理要评论权加审核权或合并权', () => {

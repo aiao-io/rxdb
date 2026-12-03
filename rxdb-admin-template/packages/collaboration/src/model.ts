@@ -203,6 +203,11 @@ export interface CandidateSummary {
   actorId: string;
   at: number;
 }
+/**
+ * 判定合并预览是否仍是当前的要用到的五项（ADMIN-US-262「预览待刷新」，`preview.ts`）：标识，以及它记下的分支版本、主干版本、
+ * 策略修订与数据模式版本。团队页按标识补读的就是这五列，不读冲突、检查与变更内容。
+ */
+export type PreviewStamp = Pick<CandidateSummary, 'id' | 'source' | 'target' | 'policyVersion' | 'schemaVersion'>;
 /** 合并候选的完整内容，即 `GET .../candidates/:id` 的响应：摘要加上最终合并结果的整份记录（服务端由存储的变更推导）。 */
 export interface Candidate extends CandidateSummary {
   records: Records;
@@ -277,10 +282,25 @@ export interface Invitation {
  * `change-request` 是变更请求类（订阅的变更请求有动态、讨论里被提及，带变更请求标识），`invite-declined` 是受邀人拒绝了邀请
  * （ADMIN-US-245，只写给持有成员管理权的成员，详情只有邀请标识，没有变更请求），`protection` 是主干保护变更（ADMIN-US-243，
  * 写给除调整人之外的全体有效成员，详情见 {@link ProtectionNoticeDetails}，没有变更请求）。
+ * 一步送审另有三类（ADMIN-US-262，契约 C07）：`review-requested` 被请求审核（送审与重新打开时给此刻能批准的成员）、
+ * `merge-requested` 被请求合并（无需审核时给有合并权的成员）、`new-version` 有新版本（再次推送时给批准或退回修改过的审核者），
+ * 都带变更请求标识，见 {@link RequestNoticeKind}。
  */
-export const noticeKinds = ['change-request', 'invite-declined', 'protection'] as const;
+export const noticeKinds = [
+  'change-request',
+  'invite-declined',
+  'protection',
+  'review-requested',
+  'merge-requested',
+  'new-version'
+] as const;
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
+/**
+ * 一步送审写入的三类变更请求通知（ADMIN-US-262）：被请求审核、被请求合并、有新版本。同一事件对同一人只写一条，写了这三类之一的人
+ * 不再收订阅者的通用通知（`change-request`）。
+ */
+export type RequestNoticeKind = Extract<NoticeKind, 'review-requested' | 'merge-requested' | 'new-version'>;
 /** 各类通知共有的字段。 */
 interface NoticeBase {
   id: string;
@@ -303,12 +323,12 @@ export interface ProtectionNoticeDetails {
   readonly policyVersion: number;
 }
 /**
- * 站内通知：只有接收者本人可见，由 `kind` 区分。变更请求类（订阅的变更请求有动态、讨论里被提及）带变更请求标识（`prId`）；
- * 邀请被拒绝没有变更请求（`prId` 为 null），详情里只有邀请标识 `invitationId`；主干保护变更也没有变更请求，详情见
- * {@link ProtectionNoticeDetails}。
+ * 站内通知：只有接收者本人可见，由 `kind` 区分。变更请求类（订阅的变更请求有动态、讨论里被提及）与一步送审的三类
+ * （{@link RequestNoticeKind}）带变更请求标识（`prId`）；邀请被拒绝没有变更请求（`prId` 为 null），详情里只有邀请标识
+ * `invitationId`；主干保护变更也没有变更请求，详情见 {@link ProtectionNoticeDetails}。
  */
 export type Notice =
-  | (NoticeBase & { kind: 'change-request'; prId: string })
+  | (NoticeBase & { kind: 'change-request' | RequestNoticeKind; prId: string })
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
   | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails });
 /**
@@ -428,10 +448,23 @@ export interface StageProgress {
   approved: number;
   complete: boolean;
 }
-/** 一个 PR 的治理状态：仍生效的阻塞意见与各审批阶段进度（尚无候选时没有阶段进度）。 */
+/** 拦着合并的一条必须处理讨论（ADMIN-US-262 AC#13）：线程标识与它所在的变更请求。 */
+export type BlockingThread = Pick<Thread, 'id' | 'prId'>;
+/** 拦截项所在的另一条变更请求（同一条分支上的，ADMIN-US-262 AC#13）：界面写明拦在哪一条上并能打开它。 */
+export type BlockingRequest = Pick<PullRequest, 'id' | 'title' | 'status'>;
+/**
+ * 一个 PR 的治理状态：仍拦着合并的阻塞意见与必须处理讨论，以及各审批阶段进度（尚无候选时没有阶段进度）。拦截项按分支判定
+ * （ADMIN-US-262 AC#13，契约 C12「退回修改与必须处理的讨论按分支延续」，规则见 `approval.ts` 的 `branchBlockers()`）：
+ * 同一条分支上撤回或关闭的变更请求上仍生效的同样列出，各项的 `prId` 是它所在的变更请求。
+ */
 export interface Governance {
   prId: string;
+  /** 这条分支上仍生效的退回修改 */
   blockers: Review[];
+  /** 这条分支上未解决的必须处理讨论，按创建顺序 */
+  threads: BlockingThread[];
+  /** 拦截项所在的其他变更请求（不含这一条），按创建顺序 */
+  requests: BlockingRequest[];
   stages: StageProgress[];
 }
 /** 管理者可见的邀请视图：不含令牌摘要，受邀邮箱以小写保存。 */
@@ -472,6 +505,10 @@ export interface WorkspaceSummary {
   presence: Presence[];
   /** 审计事件总数；事件本身在展开审计时间线时按页读取。 */
   auditCount: number;
+  /**
+   * `prs` 里审核中变更请求的当前预览的五列摘要，以预览标识为键（ADMIN-US-262）：列表据此显示「预览待刷新」，不读变更内容。
+   */
+  previews: Record<string, PreviewStamp>;
 }
 /** 一个 PR 的详情：打开 PR 时读取，失效通知点到这个 PR 时重读。 */
 export interface PullRequestDetail {
@@ -546,7 +583,7 @@ interface Operation {
 }
 /**
  * 浏览器可提交的全部命令，按 `type` 区分，每条都带幂等键 `operationId`。
- * 涵盖邀请与成员管理、审批策略、数据模式登记、任务与提交同步、PR 与合并候选、审核、讨论与订阅通知；
+ * 涵盖邀请与成员管理、审批策略、数据模式登记、任务与提交同步、PR 与合并候选（含一步送审 `submit`）、审核、讨论与订阅通知；
  * 在线状态不经命令，由私有频道的 Realtime Presence 承载。
  * `invite`、`accept_invite` 与 `decline_invite` 的 `tokenHash` 由客户端提交明文令牌，HTTP 层在进入引擎前替换为 SHA-256 摘要。
  */
@@ -578,6 +615,33 @@ export type Command = Operation &
       }
     | { type: 'fork'; id: string; name: string; taskId: string; expectedHead: string; commits: Commit[] }
     | { type: 'pr'; id: string; taskId: string; title: string; description: string; target: 'shared' }
+    | {
+        /**
+         * 送审，也是请求合并（ADMIN-US-262，契约 C04 修订第 ① 项）：一条命令建出待审核的变更请求并生成合并预览；
+         * 分支有升级前的草稿时原地把它改为待审核。需不需要批准由合并时读到的主干保护决定，命令本身不区分。
+         */
+        type: 'submit';
+        /** 变更请求标识：新建时由本机生成；分支有升级前的草稿时必须是那条草稿的标识 */
+        id: string;
+        taskId: string;
+        title: string;
+        description: string;
+        /** 对话框里写明的分支头：服务端的分支头不是它时以 `stale` 拒绝，审核的因此就是用户看到的那个版本 */
+        expectedSource: string;
+      }
+    | {
+        /**
+         * 一键合并到主干（ADMIN-US-262 步骤四，契约 C12「主干保护与一键合并」）：主干保护为无需审核时，同时持有 edit 与 merge 的分支所有者
+         * 在一条命令里建出变更请求、生成合并预览、检查并压缩合并进主干；任一条不满足整笔回滚。变更请求标识由服务端生成，随回执交回。
+         */
+        type: 'merge_branch';
+        taskId: string;
+        /** 变更请求标题：对话框预填分支名；主干上的版本说明是「合并：〈标题〉」 */
+        title: string;
+        description: string;
+        /** 对话框里写明的分支头：服务端的分支头不是它时以 `stale` 拒绝，合并的因此就是用户看到的那些版本 */
+        expectedSource: string;
+      }
     | { type: 'pr_state'; prId: string; status: 'draft' | 'review' | 'closed'; expectedRevision: number }
     | { type: 'candidate'; prId: string; expectedRevision: number; resolutions: Resolution[] }
     | {

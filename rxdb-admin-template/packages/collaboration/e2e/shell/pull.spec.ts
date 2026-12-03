@@ -1,14 +1,14 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { roleFixture } from '../fixtures.js';
 import {
   branchChip,
-  createPr,
   createRecord,
   createTask,
   enterWorkbench,
   expectList,
   expectUnpushed,
   login,
+  mergeToMain,
   openBranch,
   pullBranch,
   pushBranch,
@@ -33,13 +33,12 @@ test('另一账号合并之后不需操作「拉取」变为 ↓1、刷新后仍
   await expect(branchChip(viewer)).toHaveAttribute('data-branch-state', 'trunk');
   const pullable = syncGroup(viewer).getByTestId('sync-pullable-count');
   await expect(pullable).toHaveCount(0);
-  // 合并者在另一个上下文里保存、推送、发起并合并
+  // 合并者在另一个上下文里保存、推送并一键合并到主干（无需审核、有合并权，ADMIN-US-262 步骤四）
   await login(page, fixture.accounts.merger);
   await enterWorkbench(page);
   await createRecord(page, '资产分类', { 分类名: '合并后可见' });
   await pushBranch(page);
-  await createPr(page);
-  await mergeOwnBranch(page);
+  await mergeToMain(page);
   // 只读成员不需操作：↓1；列表还是原来的数据
   await expect(pullable).toHaveText('1', { timeout: 30_000 });
   await expectList(viewer, '资产分类', 'name', []);
@@ -107,8 +106,7 @@ test('分支上有修改时拉取：修改原样保留，芯片显示落后，�
   await enterWorkbench(merger);
   await createRecord(merger, '资产分类', { 分类名: '主干的新版本' });
   await pushBranch(merger);
-  await createPr(merger);
-  await mergeOwnBranch(merger);
+  await mergeToMain(merger);
   await context.close();
   await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
   await pullBranch(page);
@@ -129,14 +127,3 @@ test('分支上有修改时拉取：修改原样保留，芯片显示落后，�
   await expect(page.getByTestId('branch-behind')).toHaveAttribute('data-behind', '1');
   await expectList(page, '资产分类', 'name', ['我的修改']);
 });
-
-/** 在变更请求页上送审、生成合并预览并合并（合并者自己的变更请求）。 */
-async function mergeOwnBranch(page: Page) {
-  const list = page.getByTestId('space-page');
-  await page.getByRole('button', { name: '送审', exact: true }).click();
-  await expect(list.getByRole('button', { name: /· 待审核$/ })).toBeVisible();
-  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
-  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
-  await expect(list.getByRole('button', { name: /· 已合并$/ })).toBeVisible();
-}

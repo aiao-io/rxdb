@@ -26,6 +26,8 @@ export type SpaceFeatureKey =
   | 'create-branch'
   | 'push'
   | 'create-change-request'
+  | 'merge-to-main'
+  | 'refresh-preview'
   | 'manage-change-request'
   | 'restore-version'
   | 'comment'
@@ -54,6 +56,9 @@ export type SpaceLayer = 'menu' | 'route' | 'header' | 'page';
  * - `initiator-unless-moderator`：没有审核权与合并权时须是讨论的发起者
  * - `not-author`：不是变更请求的作者（不能审核自己的变更请求）
  * - `stage-reviewer`：在该审批阶段的审核人范围内
+ * - `preview-stale`：只凭审核权刷新合并预览时（不是有编辑权的作者，也没有合并权），预览须已待刷新，且不带冲突选择（ADMIN-US-262）
+ * - `protection-none`：主干保护为无需审核，即零个审批阶段（`protection.ts` 的 `protectionOf()`）：一键合并到主干只在这一档出现
+ *   （ADMIN-US-262 步骤四，C12），服务端按事务内读到的策略裁决
  * - `not-excluded`：不在 C05 修订第 ① 项的排除名单内（由 ADMIN-US-263 接入）
  * - `member-subset`：被调整成员的权限是操作者权限的子集，之后仍有六项俱全的有效成员（ADMIN-US-241）
  */
@@ -64,6 +69,8 @@ export type SpaceObjectCondition =
   | 'initiator-unless-moderator'
   | 'not-author'
   | 'stage-reviewer'
+  | 'preview-stale'
+  | 'protection-none'
   | 'not-excluded'
   | 'member-subset';
 
@@ -219,18 +226,45 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     entries: ['sync-action', 'my-changes-action']
   },
   {
-    // 创建变更请求并送审：分支状态条上的「创建变更请求…」
+    // 送审与请求合并（ADMIN-US-262，一步完成）：「我的修改」页与分支菜单里的主动作，变更请求页上升级前未送审那一条的「送审」；
+    // 送审命令经 editTask()。分三步时的「创建变更请求…」已撤下，`pr` 命令只留给发布窗口内的上一版前端，不再有入口
     key: 'create-change-request',
     requires: [r('edit')],
     objects: ['branch-owner'],
     denied: hidden,
-    commands: ['pr'],
+    commands: ['submit'],
     reads: [],
-    layers: ['page'],
-    entries: ['branch-create-pr']
+    layers: ['header', 'page'],
+    entries: ['my-changes-main-action', 'branch-main-action', 'change-request-submit']
   },
   {
-    // 生成合并预览、选择冲突取值、撤回或关闭：都经 managePr()
+    // 合并到主干（ADMIN-US-262 步骤四，C12「主干保护与一键合并」）：主干保护为无需审核时，同时持有 edit 与 merge 的分支所有者对自己已推送的
+    // 分支一键合并，入口是「我的修改」页与分支菜单里的主动作；没有合并权的成员看到的是上一行的「请求合并」。`merge_branch` 在事务内重新授权，
+    // 按事务内读到的主干保护裁决
+    key: 'merge-to-main',
+    requires: [r('edit', 'merge')],
+    objects: ['branch-owner', 'protection-none'],
+    denied: hidden,
+    commands: ['merge_branch'],
+    reads: [],
+    layers: ['header', 'page'],
+    entries: ['my-changes-main-action', 'branch-main-action']
+  },
+  {
+    // 刷新合并预览（ADMIN-US-262，C04 修订）：作者与有合并权的成员照旧经 managePr()；只有审核权的成员也能刷新，但只在预览待刷新时、
+    // 不带冲突选择（candidateGuards()），界面先用本机的 mergeRecords() 预判，有冲突就不发。打开变更请求页即重算，自动重算失败或停留
+    // 期间主干又前进时给出「刷新合并预览」按钮（步骤三）
+    key: 'refresh-preview',
+    requires: [r('edit'), r('review'), r('merge')],
+    objects: ['author-unless-merge', 'preview-stale'],
+    denied: hidden,
+    commands: ['candidate'],
+    reads: [],
+    layers: ['page'],
+    entries: ['preview-refresh']
+  },
+  {
+    // 生成合并预览与选择冲突取值、撤回或关闭、重新打开：都经 managePr()
     key: 'manage-change-request',
     requires: [r('edit'), r('merge')],
     objects: ['author-unless-merge'],
@@ -238,7 +272,7 @@ export const spaceFeatures: readonly SpaceFeature[] = Object.freeze([
     commands: ['candidate', 'pr_state'],
     reads: [],
     layers: ['page'],
-    entries: ['pr-state-action', 'pr-preview']
+    entries: ['change-request-withdraw', 'change-request-reopen', 'pr-preview']
   },
   {
     // 恢复到某个版本：历史页

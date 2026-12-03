@@ -24,7 +24,7 @@ const round = (at: number, overrides: Partial<SyncActivity> = {}): SyncActivity 
   kind: 'success',
   count: 1,
   branch: '调整报价',
-  message: '已推送 1 项到分支「调整报价」，主干未变。下一步：创建变更请求',
+  message: '已推送 1 项到分支「调整报价」，主干未变。下一步：送审',
   ...overrides
 });
 

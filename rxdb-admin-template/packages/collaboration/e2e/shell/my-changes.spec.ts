@@ -5,7 +5,6 @@ import {
   anotherDevice,
   branchChip,
   checkUpdates,
-  createPr,
   createRecord,
   createTask,
   deleteRecord,
@@ -19,6 +18,7 @@ import {
   fillSettled,
   listRecords,
   login,
+  mergeToMain,
   openBranch,
   openView,
   pullBranch,
@@ -87,18 +87,21 @@ async function threeChanges(page: Page) {
   await expect(pushableBadge(page)).toHaveText('3');
 }
 
-/** 合并者把自己的一条修改送审、生成合并预览并合并到主干（无需审核）：主干多 1 个版本；之后拉取回到主干。 */
+/**
+ * 合并者把自己的一条修改一键合并到主干（无需审核、有合并权，ADMIN-US-262 步骤四）：主干多 1 个版本；之后在分支芯片里选「主干」回到主干
+ * 再拉取（合并之后的本机落地随 ADMIN-US-235，这里不靠它），下一条修改落在新的分支上。
+ */
 async function mergeIntoMain(merger: Page, name: string) {
   await createRecord(merger, '资产分类', { 分类名: name });
   await pushBranch(merger);
-  await createPr(merger);
-  const list = merger.getByTestId('space-page');
-  await merger.getByRole('button', { name: '送审', exact: true }).click();
-  await expect(list.getByRole('button', { name: /· 待审核$/ })).toBeVisible();
-  await merger.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
-  await expect(merger.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-  await merger.getByRole('button', { name: '合并到主干', exact: true }).click();
-  await expect(list.getByRole('button', { name: /· 已合并$/ })).toBeVisible();
+  await mergeToMain(merger);
+  await branchChip(merger).click();
+  await merger
+    .getByTestId('branch-menu')
+    .getByTestId('branch-menu-item')
+    .filter({ hasText: /^主干$/ })
+    .click();
+  await expect(branchChip(merger)).toHaveAttribute('data-branch-state', 'trunk');
   await pullBranch(merger);
 }
 
@@ -304,9 +307,7 @@ test('修改页签按实体分组、一条记录一行，标新增、修改、�
     .evaluateAll(nodes => nodes.map(node => Number(node.textContent)));
   expect(perEntity.reduce((sum, value) => sum + value, 0)).toBe(3);
   await expect(page.locator('[data-testid="menu-pushable-count"][data-entity="assets/Asset"]')).toHaveText('1');
-  await expect(page.locator('[data-testid="menu-pushable-count"][data-entity="assets/AssetCategory"]')).toHaveText(
-    '2'
-  );
+  await expect(page.locator('[data-testid="menu-pushable-count"][data-entity="assets/AssetCategory"]')).toHaveText('2');
 });
 
 test('上次未完成上传的版本：存成版本之后、发出上传之前断网，修改页签列出它的说明、存成时间与 2 条记录且仍计入 ↑N；重试成功后该区消失，云端只多这 1 个版本（AC#4）', async ({
@@ -682,9 +683,7 @@ test('放弃时同一条记录在未完成上传的版本与工作树里各有�
   await expect(rowsOf(page)).toHaveCount(1);
   await rowsOf(page).first().click();
   await expect(detail(page).getByTestId('my-changes-field')).toHaveCount(1);
-  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="name"]')).toContainText(
-    '记录甲改名'
-  );
+  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="name"]')).toContainText('记录甲改名');
 });
 
 test('窄屏（外壳的移动端判定）：列表与详情上下切换，点一行进入详情，返回列表后焦点回到那一行；只用键盘能到达页签、说明框与按钮；没有横向滚动；顶栏同步按钮是紧凑形态（AC#16）', async ({

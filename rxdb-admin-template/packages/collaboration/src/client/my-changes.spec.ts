@@ -9,6 +9,7 @@ import type { SyncActivity } from './activity-log.js';
 import { attentionActions, type AttentionItem } from './attention.js';
 import { useLabels } from './labels.js';
 import { mountMyChanges, myChangesPath, myChangesTabOf, type MyChangesController } from './my-changes.js';
+import type { PendingRequest } from './pending-requests.js';
 import { syncDisabledReason, type SyncReasonState } from './sync-reasons.js';
 import {
   syncActionOf,
@@ -19,7 +20,6 @@ import {
   type SyncPushRequest,
   type SyncWorkbenchState
 } from './sync-workbench.js';
-import type { PendingRequest } from './pending-requests.js';
 import { MemoryTeamDatabase } from './team.testing.js';
 import { useTranslation } from './translate.js';
 
@@ -65,7 +65,13 @@ function entry(
 /** 新增 1 条、修改 1 条（先后保存了两个字段，平台合成一个条目）、删除 1 条（AC#3 的现场）。 */
 const threeChanges = () => [
   entry('Asset', 'a1', 'insert', { name: '笔记本', purchasePrice: 5000 }, null),
-  entry('Asset', 'a2', 'update', { name: '显示器 27 寸', purchasePrice: 1800 }, { name: '显示器', purchasePrice: 1500 }),
+  entry(
+    'Asset',
+    'a2',
+    'update',
+    { name: '显示器 27 寸', purchasePrice: 1800 },
+    { name: '显示器', purchasePrice: 1500 }
+  ),
   entry('AssetCategory', 'c1', 'delete', null, { name: '旧分类', description: '不用了' })
 ];
 
@@ -92,6 +98,7 @@ const baseScene: Scene = {
   diverged: false,
   branchClosed: null,
   pushable: 3,
+  pushed: true,
   pullable: 0,
   branch: { id: 'task-1', name: '调整报价', state: 'pushed', unpushed: 3, behind: 0 },
   checkedAt: Date.UTC(2026, 11, 2, 8, 0),
@@ -123,6 +130,7 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
       action: syncActionOf(scene.pullable, scene.pushable, scene.diverged),
       pushDisabledReason: syncDisabledReason('push', scene),
       pullDisabledReason: syncDisabledReason('pull', scene),
+      mainAction: null,
       push: commands.push,
       pull: commands.pull,
       check: async () => undefined
@@ -303,7 +311,11 @@ function divergedItem(overrides: Partial<AttentionItem> = {}): AttentionItem {
 }
 
 /** 一条结果不确定的条目与它的待确认记录。 */
-function uncertainOf(type: string, branchId: string | null, expired = false): { item: AttentionItem; request: PendingRequest } {
+function uncertainOf(
+  type: string,
+  branchId: string | null,
+  expired = false
+): { item: AttentionItem; request: PendingRequest } {
   const operationId = `${type}-op`;
   const request: PendingRequest = {
     operationId,
@@ -324,7 +336,10 @@ function uncertainOf(type: string, branchId: string | null, expired = false): { 
     createdAt: 1,
     reason: '{v0}还没收到结果：可能已生效，也可能没有送到。确认结果，或按原请求重试',
     terms: { v0: type === 'upload' ? '推送' : '评论' },
-    actions: expired ? [attentionActions.resend, attentionActions.abandon] : [attentionActions.confirm, attentionActions.retry],
+    actions:
+      expired ?
+        [attentionActions.resend, attentionActions.abandon]
+      : [attentionActions.confirm, attentionActions.retry],
     details: [{ label: '幂等键', value: operationId }],
     blocks: branchId !== null,
     relatesTo: null
@@ -339,9 +354,7 @@ describe('「我的修改」页的结构（ADMIN-US-231）', () => {
   it('页头写明分支名与状态、上次检查时间；需要处理在页签之上；默认在「修改」页签，左列表右详情；页底是说明框与按钮；没有勾选框与「提交」（AC#1）', async () => {
     const { q, all, host, settle } = setup({
       scene: {
-        attention: [
-          divergedItem()
-        ]
+        attention: [divergedItem()]
       }
     });
     await settle();
@@ -620,7 +633,14 @@ describe('历史页签：待拉取与最近活动（AC#5、AC#7）', () => {
         branch: '调整报价',
         message: '推送没有完成：服务暂时不可用。修改仍保留在此设备，可以再推送一次'
       },
-      { at: Date.UTC(2026, 11, 2, 9, 0), command: 'pull', kind: 'success', count: 2, branch: '', message: '已拉取 2 个主干版本' },
+      {
+        at: Date.UTC(2026, 11, 2, 9, 0),
+        command: 'pull',
+        kind: 'success',
+        count: 2,
+        branch: '',
+        message: '已拉取 2 个主干版本'
+      },
       { at: Date.UTC(2026, 11, 2, 8, 55), command: 'check', kind: 'success', count: 0, branch: '', message: '已是最新' }
     );
     set({ round: 3 });
@@ -737,7 +757,10 @@ describe('上次未完成上传的版本（AC#4）', () => {
       scene: { pushable: 2 },
       controller: fake => {
         fake.task = { ...fake.task!, unpushed: 1, saved: 0 };
-        vi.spyOn(fake.database.tree, 'exportCommits').mockResolvedValue({ headCommitId: 'v-unsent', commits: [commit] });
+        vi.spyOn(fake.database.tree, 'exportCommits').mockResolvedValue({
+          headCommitId: 'v-unsent',
+          commits: [commit]
+        });
       }
     });
     await settle();
@@ -774,7 +797,10 @@ describe('放弃修改（AC#8、AC#14、AC#15）', () => {
     const { q, all, controller, perform, settle } = setup({
       controller: fake => {
         fake.task = { ...fake.task!, unpushed: 1 };
-        vi.spyOn(fake.database.tree, 'exportCommits').mockResolvedValue({ headCommitId: 'v-unsent', commits: [commit] });
+        vi.spyOn(fake.database.tree, 'exportCommits').mockResolvedValue({
+          headCommitId: 'v-unsent',
+          commits: [commit]
+        });
       }
     });
     await settle();
@@ -864,7 +890,9 @@ describe('窄屏与跨标签页（AC#13、AC#16）', () => {
   it('另一个标签页保存了 1 条：内核的 ↑N 变化时不刷新即重读清单，多出一行（AC#13）', async () => {
     const { all, controller, set, settle } = setup();
     await settle();
-    controller.database.branches.get('main')!.entries.push(entry('Asset', 'a4', 'insert', { name: '另一页存的' }, null));
+    controller.database.branches
+      .get('main')!
+      .entries.push(entry('Asset', 'a4', 'insert', { name: '另一页存的' }, null));
     set({ pushable: 4 });
     await vi.waitFor(() => expect(all('my-changes-row')).toHaveLength(4));
   });
@@ -896,7 +924,9 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
   });
 
   it('另存为新分支：确认框写明会上传的修改项数与谁能看到，名称默认「原分支名（分叉）」；取消不执行，确认后交给内核并写出结果（AC#2）', async () => {
-    const { host, q, workbench, settle } = setup({ scene: { attention: [divergedItem()], diverged: true, pushable: 3 } });
+    const { host, q, workbench, settle } = setup({
+      scene: { attention: [divergedItem()], diverged: true, pushable: 3 }
+    });
     await settle();
     action(host, 'fork').click();
     const dialog = document.querySelector<HTMLElement>('[data-testid="attention-fork-dialog"]')!;
@@ -930,17 +960,19 @@ describe('需要处理的条目卡片与动作（ADMIN-US-232）', () => {
     expect(dialog.textContent).toContain('将丢失 3 条记录的修改');
     // 字段的改前→改后：与详情区同一张表（字段、改前、改后）
     const updated = rows.find(row => row.dataset['recordId'] === 'a2')!;
-    expect([...updated.querySelectorAll('tr')].map(row => [...row.children].map(cell => cell.textContent))).toContainEqual([
-      '名称',
-      '显示器',
-      '显示器 27 寸'
-    ]);
+    expect(
+      [...updated.querySelectorAll('tr')].map(row => [...row.children].map(cell => cell.textContent))
+    ).toContainEqual(['名称', '显示器', '显示器 27 寸']);
     dialog.querySelector<HTMLButtonElement>('[data-testid="attention-discard-cancel"]')!.click();
     expect(workbench.attend).not.toHaveBeenCalled();
     action(host, 'discard-follow').click();
     document.querySelector<HTMLButtonElement>('[data-testid="attention-discard-confirm"]')!.click();
     await vi.waitFor(() =>
-      expect(workbench.attend).toHaveBeenCalledWith(expect.objectContaining({ id: 'diverged:task-1' }), 'discard-follow', {})
+      expect(workbench.attend).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'diverged:task-1' }),
+        'discard-follow',
+        {}
+      )
     );
   });
 

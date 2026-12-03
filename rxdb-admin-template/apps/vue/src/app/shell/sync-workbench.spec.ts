@@ -76,6 +76,14 @@ describe('Vue 同步工作台绑定（ADMIN-US-227 AC#5）', () => {
     expect(workbench.pullable.value).toBe(2);
   });
 
+  it('主动作（ADMIN-US-262）经同名键 mainAction 读到：没有时为 null，内核给出推送并送审后跟随', () => {
+    const fixture = installSyncGroupFixture();
+    const workbench = inScope(fresh(), () => useSyncWorkbench());
+    expect(workbench.mainAction.value).toBeNull();
+    fixture.set({ mainAction: { action: 'push-and-submit', prId: null, disabledReason: null } });
+    expect(workbench.mainAction.value).toEqual({ action: 'push-and-submit', prId: null, disabledReason: null });
+  });
+
   it('六个授权快照夹具下 useSpaceAccess 读到的角色依次为管理员、合并者、编辑者、审核者、只读成员、自定义（AC#5）', () => {
     const roles = spaceAccessFixtures.map(fixture => {
       installSpaceAccessFixture(fixture.permissions);

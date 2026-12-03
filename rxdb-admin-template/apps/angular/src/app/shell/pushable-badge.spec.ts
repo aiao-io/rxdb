@@ -32,7 +32,7 @@ describe('侧栏菜单上的未推送条数（ADMIN-US-231）', () => {
   });
 
   it('「我的修改」入口挂 ↑N、「数据」组的实体挂该实体的未推送数，其余菜单项不挂', () => {
-    const menu = buildSpaceMenu(['read', 'edit']);
+    const menu = buildSpaceMenu({ status: 'known', permissions: ['read', 'edit'] });
     const items = menu.flatMap(node => [node, ...(node.children ?? [])]);
     const myChanges = items.find(node => node.id === 'space-my-changes');
     expect(myChanges?.testId).toBe('space-my-changes');

@@ -1,4 +1,4 @@
-import type { CandidateSummary, Member, Policy, PullRequest, Review, StageProgress } from './model.js';
+import type { CandidateSummary, Member, Policy, PullRequest, Review, StageProgress, Thread } from './model.js';
 
 /**
  * 审批进度的纯规则：引擎裁决批准与合并时用它，浏览器展示 PR 详情时用同一份规则推导阻塞意见与阶段进度，
@@ -20,22 +20,43 @@ function canReview(members: Readonly<Record<string, Member>>, id: string): boole
   const member = Object.hasOwn(members, id) ? members[id] : undefined;
   return !!member?.active && member.permissions.includes('review');
 }
+/** 一条分支上仍拦着合并的两类意见（{@link branchBlockers} 的结果），各项的 `prId` 就是它所在的变更请求。 */
+export interface BranchBlockers<T> {
+  /** 仍生效的退回修改：每名审核者最近一次退回修改的那条记录，按审核者第一次成为拦截者的先后 */
+  reviews: Review[];
+  /** 未解决的必须处理讨论，按输入的顺序 */
+  threads: T[];
+}
 /**
- * 仍然生效的要求修改：每个审核者最后一次要求修改，之后被本人批准或被撤销即失效；
- * 审核者被移除或失去审核权限时也失效——他已无法自己撤回，撤销又要求同时有管理与审核权限，不失效就可能没人解得开。
- * 与批准不同，授权代次变化本身不让阻塞意见失效：仍能审核的人随时可以自己批准撤回它，阻塞意见不因授权调整被悄悄绕过。
+ * 一条分支上仍拦着合并的退回修改与必须处理的讨论（ADMIN-US-262 AC#13，契约 C12「退回修改与必须处理的讨论按分支延续」）：撤回或关闭
+ * 变更请求不清除它们，同一条分支上之后的变更请求照样被拦。退回修改按审核者计，取他在这条分支各条变更请求上的最近一次结论——退回修改让他
+ * 成为拦截者，之后在任一条上的批准、或针对他的撤销（不论记在哪一条上）即解除；审核者被移除或失去审核权时照旧失效——他已无法自己撤回，
+ * 撤销又要求同时有管理与审核权限，不失效就可能没人解得开。与批准不同，授权代次变化本身不让阻塞意见失效：仍能审核的人随时可以自己批准
+ * 撤回它，阻塞意见不因授权调整被悄悄绕过。必须处理的讨论按线程计，未解决即有效。已合并的变更请求不参与（分支此时已是终态），
+ * 不在 `prs` 里的变更请求（别的分支）上的记录也不算。
+ *
+ * @param members - 成员，以成员标识为键
+ * @param prs - 这条分支名下的变更请求
+ * @param reviews - 审核记录，按写入顺序（可含别的变更请求的）
+ * @param threads - 讨论线程（可含别的变更请求的）
+ * @returns 仍生效的退回修改与未解决的必须处理讨论
  */
-export function activeBlockers(
+export function branchBlockers<T extends Pick<Thread, 'prId' | 'required' | 'resolved'>>(
   members: Readonly<Record<string, Member>>,
+  prs: readonly Pick<PullRequest, 'id' | 'status'>[],
   reviews: readonly Review[],
-  prId: string
-): Review[] {
+  threads: readonly T[]
+): BranchBlockers<T> {
+  const counted = new Set(prs.filter(pr => pr.status !== 'merged').map(pr => pr.id));
   const active = new Map<string, Review>();
-  for (const review of reviews.filter(r => r.prId === prId)) {
+  for (const review of reviews.filter(r => counted.has(r.prId))) {
     if (review.decision === 'request_changes') active.set(review.reviewerId, review);
     else active.delete(review.dismissedReviewerId ?? review.reviewerId);
   }
-  return [...active.values()].filter(review => canReview(members, review.reviewerId));
+  return {
+    reviews: [...active.values()].filter(review => canReview(members, review.reviewerId)),
+    threads: threads.filter(thread => counted.has(thread.prId) && thread.required && !thread.resolved)
+  };
 }
 /**
  * 一次批准是否对当前候选有效：批准的就是这个候选、审核者不是 PR 作者、仍是有审核权的有效成员，
@@ -54,6 +75,58 @@ function validApproval(
     canReview(members, review.reviewerId) &&
     members[review.reviewerId].generation === review.generation
   );
+}
+/**
+ * 此刻能批准这条变更请求的成员（ADMIN-US-262「被请求审核」的收件人，契约 C05、C07）：有效、持有审核权、不在排除名单内，并在某个前置
+ * 已完成的阶段合格（阶段不指定审核人，或名单里有他）。送审与重新打开时预览是新的、还没有批准，所以就是在没有前置的阶段合格的成员；
+ * 只在后续阶段合格的审核者等前置阶段完成（ADMIN-US-263 的另一类通知）。排除名单今天只有变更请求作者，与批准是否有效同一条；
+ * 分支的历任所有者与版本作者随 ADMIN-US-254 并入。零个审批阶段（无需审核）时不需要批准，没有人。
+ *
+ * @param policy - 审批策略
+ * @param members - 成员，以成员标识为键
+ * @param reviews - 这条变更请求的审核记录（按写入顺序）
+ * @param pr - 变更请求
+ * @param candidate - 它的当前预览：前置阶段是否完成按针对这份预览的有效批准算
+ * @returns 成员标识，按成员的顺序
+ */
+export function approversNow(
+  policy: Policy,
+  members: Readonly<Record<string, Member>>,
+  reviews: readonly Review[],
+  pr: PullRequest,
+  candidate: Pick<CandidateSummary, 'id'>
+): string[] {
+  const complete = new Set(
+    stageProgress(policy, members, reviews, pr, candidate)
+      .filter(stage => stage.complete)
+      .map(stage => stage.id)
+  );
+  const open = policy.stages.filter(stage => stage.after.every(id => complete.has(id)));
+  return Object.keys(members).filter(
+    id =>
+      canReview(members, id) &&
+      id !== pr.authorId &&
+      open.some(stage => !stage.reviewers.length || stage.reviewers.includes(id))
+  );
+}
+/**
+ * 在这条变更请求上给过结论的审核者（ADMIN-US-262「有新版本」的收件人，契约 C07「我批准或退回过的变更请求有了新版本」）：
+ * 批准或退回修改过、此刻仍能审核的成员，每人一次。撤销别人的阻塞意见记在撤销者名下，但不是他对这条变更请求的结论，不算。
+ *
+ * @param members - 成员，以成员标识为键
+ * @param reviews - 审核记录（按写入顺序，可含别的变更请求）
+ * @param prId - 变更请求标识
+ * @returns 成员标识，按第一次给出结论的顺序
+ */
+export function concludedReviewers(
+  members: Readonly<Record<string, Member>>,
+  reviews: readonly Review[],
+  prId: string
+): string[] {
+  const concluded = reviews
+    .filter(review => review.prId === prId && review.decision !== 'dismiss')
+    .map(review => review.reviewerId);
+  return [...new Set(concluded)].filter(id => canReview(members, id));
 }
 /** 当前候选在各审批阶段的进度：每个审核者在该阶段的最新审核里，有效批准且是阶段指定审核人（未指定则任何人）的人数。 */
 export function stageProgress(

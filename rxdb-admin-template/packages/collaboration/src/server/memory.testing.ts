@@ -266,6 +266,11 @@ const copy = <T>(source: Readonly<Record<string, T>>, target: Record<string, T>,
  */
 class MemoryLoader implements WorkspaceLoader {
   state = {} as Workspace;
+  /**
+   * 这条命令在 PostgreSQL 上会加行锁（FOR UPDATE）的 PR，按加锁顺序：内存里没有锁，记下来供用例断言两条命令锁到同一行、彼此串行
+   * （例如撤销阻塞意见与同一分支另一条上的审核，RV-01a2395349f87ff396e9b055e80350a7）。不存在的 PR 不记。
+   */
+  readonly locked: string[] = [];
   constructor(private readonly full: Workspace) {}
   governance(): Promise<boolean> {
     this.state = governanceState(this.full);
@@ -278,10 +283,12 @@ class MemoryLoader implements WorkspaceLoader {
     return Promise.resolve(valid);
   }
   lockPrs(ids: readonly string[]): Promise<void> {
+    this.locked.push(...[...ids].filter(id => Object.hasOwn(this.full.prs, id)).sort());
     return this.prs(ids);
   }
   async lockTaskPrs(taskId: string): Promise<string[]> {
     const ids = await this.taskPrIds(taskId);
+    this.locked.push(...ids);
     await this.prs(ids);
     return ids;
   }
@@ -323,6 +330,18 @@ class MemoryLoader implements WorkspaceLoader {
     this.state.reviews = structuredClone(this.full.reviews.filter(review => review.prId === prId));
     return Promise.resolve();
   }
+  async taskReviews(taskId: string): Promise<void> {
+    const prs = new Set(await this.taskPrIds(taskId));
+    this.state.reviews = structuredClone(this.full.reviews.filter(review => prs.has(review.prId)));
+  }
+  async requiredThreads(taskId: string): Promise<void> {
+    const prs = new Set(await this.taskPrIds(taskId));
+    await this.threads(
+      Object.values(this.full.threads)
+        .filter(thread => prs.has(thread.prId) && thread.required)
+        .map(thread => thread.id)
+    );
+  }
   candidates(ids: readonly string[]): Promise<void> {
     copy(this.full.candidates, this.state.candidates, ids);
     return Promise.resolve();
@@ -356,6 +375,8 @@ export class MemoryWorkspace {
   readonly schemas = new Map<number, SchemaManifest>();
   /** 最近一条命令加载的局部状态（引擎执行之后的样子），用来断言命令只读了它涉及的行。 */
   lastLoaded: Workspace | undefined;
+  /** 最近一条命令在 PostgreSQL 上会加行锁的 PR，按加锁顺序（见 {@link MemoryLoader.locked}）。 */
+  lastLocked: readonly string[] | undefined;
   constructor(
     readonly state: Workspace,
     private readonly options: EngineOptions = {}
@@ -395,6 +416,7 @@ export class MemoryWorkspace {
       throw error;
     } finally {
       this.lastLoaded = loader.state;
+      this.lastLocked = loader.locked;
     }
   }
   /** 参照模型下的整页读取（见 `reference.testing.ts`）；授权失败以被拒绝的 Promise 报告，与读取路径一致。 */

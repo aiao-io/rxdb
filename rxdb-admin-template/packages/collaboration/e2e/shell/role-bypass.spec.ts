@@ -109,19 +109,41 @@ const bypassProbes: Readonly<Record<string, Probe>> = {
   'create-branch › task': branch,
   'push › task': branch,
   'push › upload': upload,
-  'create-change-request › pr': async scene => ({
-    type: 'pr',
+  // 送审（ADMIN-US-262）：对编辑者那条已推送的分支，带它此刻的云端分支头
+  'create-change-request › submit': async (scene, side) => ({
+    type: 'submit',
     id: `bypass-${randomUUID()}`,
     taskId: scene.branchId,
-    title: '绕过界面的变更请求',
+    title: '绕过界面的送审',
     description: '',
-    target: 'shared'
+    expectedSource: (await state(side.page, scene.fixture, scene.fixture.workbench)).tasks.find(
+      task => task.id === scene.branchId
+    )!.head
   }),
-  'manage-change-request › candidate': async (scene, side) => ({
+  // 一键合并到主干（ADMIN-US-262 步骤四）：对编辑者那条已推送的分支；编辑者是所有者但没有合并权，其余角色没有编辑权，都以无权限拒绝
+  'merge-to-main › merge_branch': async (scene, side) => ({
+    type: 'merge_branch',
+    taskId: scene.branchId,
+    title: '绕过界面的一键合并',
+    description: '',
+    expectedSource: (await state(side.page, scene.fixture, scene.fixture.workbench)).tasks.find(
+      task => task.id === scene.branchId
+    )!.head
+  }),
+  // 刷新合并预览（ADMIN-US-262）：不带冲突选择；只有查看权的成员既不是作者、也没有审核权与合并权
+  'refresh-preview › candidate': async (scene, side) => ({
     type: 'candidate',
     prId: scene.prId,
     expectedRevision: (await prState(side.page, scene)).pr.revision,
     resolutions: []
+  }),
+  // 带一条冲突选择：只有审核权的成员可以刷新过期的预览，但不能带冲突选择（ADMIN-US-262）；不带时审核者在预览仍是当前的时候
+  // 得到 state 而不是 forbidden，探不出「不能管理变更请求」这一层
+  'manage-change-request › candidate': async (scene, side) => ({
+    type: 'candidate',
+    prId: scene.prId,
+    expectedRevision: (await prState(side.page, scene)).pr.revision,
+    resolutions: [{ key: 'bypass/$record', choice: 'source' }]
   }),
   'manage-change-request › pr_state': async (scene, side) => ({
     type: 'pr_state',
@@ -232,7 +254,8 @@ async function expectRefused(admin: Page, fixture: RoleFixture, side: Side, comm
 }
 
 /**
- * 建好探针要用的夹具：编辑者推送一条分支并送审、生成合并预览；审核者退回修改（撤销阻塞意见的对象）；管理员发起一条讨论、发一份邀请。
+ * 建好探针要用的夹具：编辑者推送一条分支并送审（送审时服务端即生成合并预览，ADMIN-US-262）；审核者退回修改（撤销阻塞意见的对象）；
+ * 管理员发起一条讨论、发一份邀请。
  */
 async function scene(admin: Page, editor: Side, reviewer: Side, fixture: RoleFixture): Promise<Scene> {
   const space = fixture.workbench;
@@ -259,16 +282,14 @@ async function scene(admin: Page, editor: Side, reviewer: Side, fixture: RoleFix
     ]
   });
   const prId = `bypass-${randomUUID()}`;
-  await act(editor.page, space, {
-    type: 'pr',
+  const preview = await act(editor.page, space, {
+    type: 'submit',
     id: prId,
     taskId: branchId,
     title: prId,
     description: '',
-    target: 'shared'
+    expectedSource: `commit-${branchId}`
   });
-  await act(editor.page, space, { type: 'pr_state', prId, status: 'review', expectedRevision: 0 });
-  const preview = await act(editor.page, space, { type: 'candidate', prId, expectedRevision: 1, resolutions: [] });
   await act(reviewer.page, space, {
     type: 'review',
     prId,
@@ -388,9 +409,14 @@ test(
       ]
     });
     const prId = `own-${randomUUID()}`;
-    await act(page, space, { type: 'pr', id: prId, taskId: branchId, title: prId, description: '', target: 'shared' });
-    await act(page, space, { type: 'pr_state', prId, status: 'review', expectedRevision: 0 });
-    const preview = await act(page, space, { type: 'candidate', prId, expectedRevision: 1, resolutions: [] });
+    const preview = await act(page, space, {
+      type: 'submit',
+      id: prId,
+      taskId: branchId,
+      title: prId,
+      description: '',
+      expectedSource: `commit-${branchId}`
+    });
     const reviewsBefore = (await state(page, fixture, space)).reviews.length;
     const response = await api(page, space, {
       type: 'review',

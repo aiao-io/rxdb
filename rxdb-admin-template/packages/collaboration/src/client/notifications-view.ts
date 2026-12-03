@@ -1,4 +1,4 @@
-import type { Notice } from '../model.js';
+import type { Notice, RequestNoticeKind } from '../model.js';
 import type { CollaborationController } from './controller.js';
 import {
   badge,
@@ -12,13 +12,23 @@ import {
   type Perform
 } from './elements.js';
 import { personName, shortId, timeElement } from './format.js';
-import { icon } from './icons.js';
+import { icon, type IconName } from './icons.js';
 import { prStatus } from './pr-view.js';
 import { protectionLevelDescriptions, protectionLevelNames } from './protection-view.js';
 import { tx } from './translate.js';
 
-/** 变更请求类的通知（带变更请求标识）。 */
-type RequestNotice = Extract<Notice, { kind: 'change-request' }>;
+/** 变更请求类的通知（带变更请求标识）：订阅的变更请求有新动态、被提及，以及一步送审的三类。 */
+type RequestNotice = Extract<Notice, { prId: string }>;
+
+/**
+ * 一步送审的三类通知在一行上的说法与图标（ADMIN-US-262 步骤三，契约 C07）：被请求审核、被请求合并、我批准或退回修改过的变更请求有了
+ * 新版本。中文原文，经词条表翻译。
+ */
+const requestNoticeTexts: Readonly<Record<RequestNoticeKind, { text: string; icon: IconName }>> = {
+  'review-requested': { text: '请你审核这条变更请求', icon: 'eye' },
+  'merge-requested': { text: '请你合并这条变更请求', icon: 'git-merge' },
+  'new-version': { text: '你批准或退回修改过的变更请求有了新版本', icon: 'git-commit-horizontal' }
+};
 
 /**
  * 「通知」分区：本人的站内通知（订阅的 PR 有新动态、或在讨论里被提及；管理员另有受邀人拒绝了邀请），新的在上；未读的带圆点与加粗。
@@ -35,7 +45,8 @@ export function notificationsView(
   const data = controller.snapshot!;
   const view = section(tx('通知（{v0} 条未读）', { v0: data.unread }), {
     icon: 'bell',
-    description: '订阅的变更请求有新动态、或有人在讨论里提及你时收到通知'
+    description:
+      '有人请你审核或合并、你审核过的变更请求有了新版本、订阅的变更请求有新动态，或有人在讨论里提及你时收到通知'
   });
   if (!data.notifications.length) {
     view.append(emptyState('inbox', '暂无通知', '订阅一条变更请求，或等其他成员在讨论里提及你'));
@@ -111,7 +122,7 @@ function row(
   controller: CollaborationController,
   perform: Perform,
   notice: Notice,
-  content: { icon: 'bell' | 'git-pull-request' | 'message-square' | 'user-plus' | 'shield-check'; text: HTMLElement },
+  content: { icon: IconName; text: HTMLElement },
   follow: () => Promise<void>
 ): HTMLButtonElement {
   const node = element(
@@ -138,7 +149,10 @@ function row(
   return node;
 }
 
-/** 变更请求类的一行：变更请求的标题与状态、讨论里有新意见或提及，点开打开对应的变更请求。 */
+/**
+ * 变更请求类的一行：变更请求的标题与状态，下面一句写明为什么收到（讨论里有新意见或提及、订阅的变更请求有新动态，或一步送审的三类：
+ * 被请求审核、被请求合并、有新版本，后三类的行上带 `data-notice-kind`）；点开打开对应的变更请求。
+ */
 function requestRow(
   controller: CollaborationController,
   perform: Perform,
@@ -160,23 +174,24 @@ function requestRow(
       ),
     ...(pr ? [badge(prStatus[pr.status].label, prStatus[pr.status].tone)] : [])
   );
+  const reason = requestReason(notice);
   const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
-  meta.append(
-    element('span', notice.threadId ? '讨论里有新的意见或提及了你' : '你订阅的变更请求有新动态'),
-    element('span', '·', '', true),
-    timeElement(notice.at)
-  );
+  meta.append(element('span', reason.text), element('span', '·', '', true), timeElement(notice.at));
   text.append(title, meta);
-  return row(
-    controller,
-    perform,
-    notice,
-    { icon: notice.threadId ? 'message-square' : 'git-pull-request', text },
-    async () => {
-      await controller.loadPr(notice.prId);
-      open(notice);
-    }
-  );
+  const node = row(controller, perform, notice, { icon: reason.icon, text }, async () => {
+    await controller.loadPr(notice.prId);
+    open(notice);
+  });
+  if (notice.kind !== 'change-request') node.dataset['noticeKind'] = notice.kind;
+  return node;
+}
+
+/** 变更请求类通知为什么收到：一步送审的三类各有一句，通用的那类按有没有讨论线程区分。 */
+function requestReason(notice: RequestNotice): { text: string; icon: IconName } {
+  if (notice.kind !== 'change-request') return requestNoticeTexts[notice.kind];
+  return notice.threadId ?
+      { text: '讨论里有新的意见或提及了你', icon: 'message-square' }
+    : { text: '你订阅的变更请求有新动态', icon: 'git-pull-request' };
 }
 
 /**

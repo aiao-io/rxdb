@@ -10,6 +10,10 @@
 // - 改动条数：BENCH_EDGE_BULK（默认 100,1000,5000,10000）。提交是平台 working-tree 的交换记录（ADMIN-US-221），单元带 unitId、
 //   transactionId 与 origin：改动 5000 条的上传约 1.12 MiB，改动全部 10000 条约 2.26 MiB（请求上限 4 MiB），
 //   另测一次带 100 个提交（单次上限）的上传；BENCH_EDGE_ROUNDS（默认 1）是每档重复的轮数。结果写到 BENCH_OUT（可选）。
+// - 一键合并到主干（ADMIN-US-262 步骤四）：改动最多的一档用正式命令 `merge_branch` 再测一次（分支登记与上传各自先发、不计入），
+//   门槛沿用 ADMIN-US-226 V6：CPU ≤ 1500 毫秒、内存 ≤ 128 MB，结果在报告的 `oneClickMerge` 里。
+// - 送审与带审核中变更请求的上传（ADMIN-US-262「Edge 预算」）：改动最多的一档，送审（`submit`，一次生成合并预览）与在这条审核中的
+//   分支上再上传一个同样大小的版本（上传加同一事务里重新生成预览，D-19）各测一次，门槛同上，结果在报告的 `review` 里。
 import { execFile } from 'node:child_process';
 import { createHmac, randomUUID } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -323,6 +327,98 @@ async function bulkRound(measure, state, count, round) {
   return samples;
 }
 
+/** ADMIN-US-226 V6 的门槛（ADMIN-US-262 的一键合并、送审与带审核中变更请求的上传三档沿用）：每个请求的 CPU 毫秒数与内存峰值（MB）。 */
+const v6Limits = { cpuMs: 1500, memoryMb: 128 };
+
+/** 按 {@link v6Limits} 判定一个请求：带上门槛与是否通过。 */
+const judged = sample => ({
+  ...sample,
+  limits: v6Limits,
+  pass: sample.cpuMs <= v6Limits.cpuMs && sample.memoryTotalMb <= v6Limits.memoryMb
+});
+
+/** 发一个请求，非 200 时带上标签与结果报错（ADMIN-US-262 三档共用）。 */
+async function required(measure, label, data) {
+  const sent = await measure.send(label, data);
+  if (sent.sample.status !== 200) throw new Error(`${label} failed: ${JSON.stringify(sent.result)}`);
+  return sent;
+}
+
+/**
+ * 一键合并到主干（ADMIN-US-262 步骤四）的一档：新分支从共享头起步、上传改动 `count` 条的版本（两个请求都不计入），再用正式命令
+ * `merge_branch` 在一个请求里建变更请求、生成合并预览、检查并合并——测的就是这一个请求，按 {@link v6Limits} 判定。
+ */
+async function oneClickMerge(measure, state, count) {
+  const taskId = `one-click-${count}`;
+  const after = bulkEdit(state.shared, count, 200);
+  const commit = taskCommit(state.head, `一键合并 ${count}`, diffRecords(state.shared, after, namespaces));
+  await required(measure, `task(one-click ${count})`, {
+    type: 'task',
+    id: taskId,
+    name: taskId,
+    expectedHead: state.head
+  });
+  await required(measure, `upload(one-click ${count})`, {
+    type: 'upload',
+    register: null,
+    taskId,
+    expectedHead: state.head,
+    commits: [commit]
+  });
+  const { sample, result } = await required(measure, `merge_branch(${count})`, {
+    type: 'merge_branch',
+    taskId,
+    title: taskId,
+    description: '',
+    expectedSource: commit.commitId
+  });
+  state.head = result.head;
+  state.shared = after;
+  return judged(sample);
+}
+
+/**
+ * 送审与带审核中变更请求的上传（ADMIN-US-262「Edge 预算」）：新分支从共享头起步、上传改动 `count` 条的版本（不计入），送审
+ * （`submit`：建变更请求并一次生成合并预览）；再在这条审核中的分支上上传一个同样改动 `count` 条的版本（上传与重新生成预览在
+ * 同一事务里，D-19）。测的是送审与第二次上传这两个请求，各按 {@link v6Limits} 判定；主干不动。
+ */
+async function reviewTiers(measure, state, count) {
+  const taskId = `submitted-${count}`;
+  const first = bulkEdit(state.shared, count, 300);
+  const commit = taskCommit(state.head, `送审 ${count}`, diffRecords(state.shared, first, namespaces));
+  await required(measure, `task(submit ${count})`, {
+    type: 'task',
+    id: taskId,
+    name: taskId,
+    expectedHead: state.head
+  });
+  await required(measure, `upload(submit ${count})`, {
+    type: 'upload',
+    register: null,
+    taskId,
+    expectedHead: state.head,
+    commits: [commit]
+  });
+  const submitted = await required(measure, `submit(${count})`, {
+    type: 'submit',
+    id: taskId,
+    taskId,
+    title: taskId,
+    description: '',
+    expectedSource: commit.commitId
+  });
+  const second = bulkEdit(first, count, 301);
+  const next = taskCommit(commit.commitId, `审核中再推送 ${count}`, diffRecords(first, second, namespaces));
+  const uploaded = await required(measure, `upload-in-review(${count})`, {
+    type: 'upload',
+    register: null,
+    taskId,
+    expectedHead: commit.commitId,
+    commits: [next]
+  });
+  return { submit: judged(submitted.sample), uploadInReview: judged(uploaded.sample) };
+}
+
 /** 一次带 100 个提交（单次上限）的上传：接在长任务后面，每个提交改 5 条记录。 */
 async function hundredCommits(measure, state) {
   const commits = [];
@@ -385,6 +481,10 @@ async function main() {
         rounds[count].push(...(await bulkRound(production, state, count, round)));
     }
     const hundred = await hundredCommits(production, state);
+    // 一键合并到主干（ADMIN-US-262 步骤四）：改动最多的一档，用正式命令 merge_branch
+    const oneClick = await oneClickMerge(production, state, Math.max(...bulkSizes));
+    // 送审与带审核中变更请求的上传（ADMIN-US-262「Edge 预算」）：同样是改动最多的一档
+    const review = await reviewTiers(production, state, Math.max(...bulkSizes));
     await production.edge.stop();
     // 每个请求（按标签）在各轮里的 CPU 与内存：中位数与最大值
     const summary = {};
@@ -447,11 +547,25 @@ async function main() {
       statistics,
       rounds,
       hundredCommits: hundred,
+      oneClickMerge: oneClick,
+      review,
       peakCpuMs: peak,
       cpuHeadroom: Math.round((2000 / peak) * 100) / 100,
       margins
     };
-    console.info(JSON.stringify({ peakCpuMs: peak, cpuHeadroom: report.cpuHeadroom }));
+    console.info(
+      JSON.stringify({
+        peakCpuMs: peak,
+        cpuHeadroom: report.cpuHeadroom,
+        oneClickMerge: { cpuMs: oneClick.cpuMs, memoryTotalMb: oneClick.memoryTotalMb, pass: oneClick.pass },
+        submit: { cpuMs: review.submit.cpuMs, memoryTotalMb: review.submit.memoryTotalMb, pass: review.submit.pass },
+        uploadInReview: {
+          cpuMs: review.uploadInReview.cpuMs,
+          memoryTotalMb: review.uploadInReview.memoryTotalMb,
+          pass: review.uploadInReview.pass
+        }
+      })
+    );
     if (process.env['BENCH_OUT']) await writeFile(process.env['BENCH_OUT'], `${JSON.stringify(report, null, 2)}\n`);
   } finally {
     for (const cleanup of cleanups) await cleanup().catch(() => undefined);

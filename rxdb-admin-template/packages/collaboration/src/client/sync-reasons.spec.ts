@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { syncDisabledReason, syncReasonCodes, type SyncReasonState } from './sync-reasons.js';
+import { syncDisabledReason, syncReasonCodes, viewDisabledReason, type SyncReasonState } from './sync-reasons.js';
 
 /** 一切都可用的现场：在线、库已打开、授权已知且有编辑权、有 3 条可推送的修改。 */
 const ready: SyncReasonState = {
@@ -14,7 +14,8 @@ const ready: SyncReasonState = {
   pendingRequest: false,
   diverged: false,
   branchClosed: null,
-  pushable: 3
+  pushable: 3,
+  pushed: true
 };
 
 /** 九种情形（ADMIN-US-227）与 ADMIN-US-232 的分叉各自的现场（只改一处）。 */
@@ -43,7 +44,11 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
       'pending-request',
       'diverged',
       'branch-closed',
-      'nothing-to-push'
+      'nothing-to-push',
+      // ADMIN-US-262 登记的三条排在表末：前两条给步骤四的「合并到主干」，第三条给送审与请求合并
+      'push-first',
+      'nothing-to-merge',
+      'nothing-to-submit'
     ]);
   });
 
@@ -139,5 +144,62 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
     expect(syncDisabledReason('push', { ...ready, pendingRequest: true })?.next).toBe(
       '在「我的修改」页的需要处理里确认结果或重试'
     );
+  });
+
+  it('送审与请求合并（ADMIN-US-262）：会话过期、离线、授权未知、进行中与这条分支上结果待确认的请求同样让它停用；分叉、分支已合并与没有可推送的修改不停送审', () => {
+    const submit = (change: Partial<SyncReasonState>) => syncDisabledReason('submit', { ...ready, ...change })?.code;
+    expect(submit({ pushable: 0 })).toBeUndefined();
+    expect(submit({ online: false, sessionExpired: true })).toBe('session-expired');
+    expect(submit({ online: false })).toBe('offline');
+    expect(submit({ grants: 'unknown', canEdit: false })).toBe('grants-unknown');
+    expect(submit({ running: 'push' })).toBe('running');
+    expect(submit({ pendingRequest: true })).toBe('pending-request');
+    for (const change of [{ diverged: true }, { branchClosed: 'merged' as const }, { schema: 'app-newer' as const }])
+      expect(submit({ ...change, pushable: 0 }), JSON.stringify(change)).toBeUndefined();
+    // 离线：不排队，联网后不自动发送（AC#7）
+    expect(syncDisabledReason('submit', { ...ready, online: false })).toEqual({
+      code: 'offline',
+      reason: '当前离线',
+      next: '联网后可用；不会排队，联网后需要再点一次'
+    });
+  });
+
+  it('没有可送审的修改（ADMIN-US-262 AC#7）：没有已推送的版本、也没有未推送的修改时才出现，排在其余原因之后', () => {
+    const empty = { ...ready, pushed: false, pushable: 0 };
+    expect(syncDisabledReason('submit', empty)).toEqual({
+      code: 'nothing-to-submit',
+      reason: '没有可送审的修改',
+      next: '保存修改后可送审'
+    });
+    expect(syncDisabledReason('submit', { ...empty, online: false })?.code).toBe('offline');
+    expect(syncDisabledReason('submit', { ...ready, pushed: true, pushable: 0 })).toBeNull();
+    // 推送、拉取与检查更新不看它
+    expect(syncDisabledReason('pull', empty)).toBeNull();
+    expect(syncDisabledReason('push', empty)?.code).toBe('nothing-to-push');
+  });
+
+  it('查看变更请求（ADMIN-US-262 AC#2）：不是写命令，只在这条分支有结果待确认的请求时停用，文案同推送与送审；离线、进行中与其余情形都不停它', () => {
+    expect(viewDisabledReason({ ...ready, pendingRequest: true })).toEqual(
+      syncDisabledReason('submit', { ...ready, pendingRequest: true })
+    );
+    expect(viewDisabledReason({ ...ready, pendingRequest: true, online: false })?.code).toBe('pending-request');
+    for (const [code, change] of Object.entries(situations).filter(([code]) => code !== 'pending-request'))
+      expect(viewDisabledReason({ ...ready, ...change }), code).toBeNull();
+  });
+
+  it('合并到主干（ADMIN-US-262 步骤四的一键合并）：还有未推送修改时先推送，没有已推送的版本时没有可合并的修改；推送与送审不看这两条', () => {
+    expect(syncDisabledReason('merge-to-main', { ...ready, pushable: 2 })).toEqual({
+      code: 'push-first',
+      reason: '还有未推送的修改',
+      next: '先推送，再合并到主干'
+    });
+    expect(syncDisabledReason('merge-to-main', { ...ready, pushable: 0, pushed: false })).toEqual({
+      code: 'nothing-to-merge',
+      reason: '这条分支还没有可合并的修改',
+      next: '保存并推送修改后可合并到主干'
+    });
+    expect(syncDisabledReason('merge-to-main', { ...ready, pushable: 0 })).toBeNull();
+    expect(syncDisabledReason('merge-to-main', { ...ready, pendingRequest: true })?.code).toBe('pending-request');
+    expect(syncDisabledReason('submit', { ...ready, pushable: 2 })).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { taskCommit } from '../commit.testing.js';
-import { CollaborationError, type Command, type Identity, type Permission } from '../model.js';
+import { CollaborationError, type Command, type Identity, type Permission, type Records } from '../model.js';
 import { rolePresets } from '../roles.js';
 import { assetSchema, diffAssets } from '../schema.testing.js';
 import { satisfiesSpaceRequirement, spaceFeatures, spaceFeatureState, type SpaceFeature } from '../space-features.js';
@@ -41,19 +41,19 @@ interface World {
 }
 
 const state = (world: World) => world.space.state;
-/** 一个新增分类的版本（平台交换记录）：建在 `parent` 上，作者是 `by`。 */
-const version = (parent: string, by: Identity) => {
+/** 一个新增记录的版本（平台交换记录）：建在 `parent` 上，作者是 `by`；缺省新增一个名字唯一的分类。 */
+const version = (parent: string, by: Identity, records?: Records) => {
   const id = fresh('category');
   return taskCommit({
     id: fresh('commit'),
     parent,
     authorId: by.id,
     message: id,
-    changes: diffAssets({}, { [id]: { entity: 'AssetCategory', fields: { name: id } } })
+    changes: diffAssets({}, records ?? { [id]: { entity: 'AssetCategory', fields: { name: id } } })
   });
 };
-/** 建一条已推送一个版本的分支。 */
-async function pushedBranch(world: World, who: Identity, id: string) {
+/** 建一条已推送一个版本的分支，版本新增 `records`（缺省一个名字唯一的分类）。 */
+async function pushedBranch(world: World, who: Identity, id: string, records?: Records) {
   const head = state(world).head;
   await world.act(who, { type: 'task', id, name: id, expectedHead: head });
   await world.act(who, {
@@ -61,15 +61,48 @@ async function pushedBranch(world: World, who: Identity, id: string) {
     register: null,
     taskId: id,
     expectedHead: head,
-    commits: [version(head, who)]
+    commits: [version(head, who, records)]
+  });
+}
+/** 同一条分类记录：受测成员的分支与先合并进主干的分支各自新增它、名称不同，受测成员的变更请求因此在它上面有一处冲突。 */
+const clash = (name: string): Records => ({ clash: { entity: 'AssetCategory', fields: { name } } });
+/** 送审一条已推送的分支（ADMIN-US-262）：一步进入审核中，合并预览随之生成。 */
+const submit = (world: World, who: Identity, id: string, taskId: string) =>
+  world.act(who, {
+    type: 'submit',
+    id,
+    taskId,
+    title: id,
+    description: '',
+    expectedSource: state(world).tasks[taskId].head
+  });
+/** 一条分支建出、送审并合并进主干：审核者批准，作者合并。 */
+async function landed(world: World, who: Identity, id: string, records: Records) {
+  await pushedBranch(world, who, `${id}-branch`, records);
+  await submit(world, who, id, `${id}-branch`);
+  const candidate = state(world).candidates[state(world).prs[id].candidateId!];
+  await world.act(critic, {
+    type: 'review',
+    prId: id,
+    candidateId: candidate.id,
+    expectedSource: candidate.source,
+    stageId: 'review',
+    decision: 'approve',
+    reason: '',
+    expectedRevision: 0
+  });
+  await world.act(who, {
+    type: 'merge',
+    prId: id,
+    candidateId: candidate.id,
+    expectedSource: candidate.source,
+    expectedTarget: candidate.target
   });
 }
 /** 建一条待审核、带当前合并预览的变更请求。 */
 async function submitted(world: World, who: Identity, id: string) {
   await pushedBranch(world, who, `${id}-branch`);
-  await world.act(who, { type: 'pr', id, taskId: `${id}-branch`, title: id, description: '', target: 'shared' });
-  await world.act(who, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
-  await world.act(who, { type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] });
+  await submit(world, who, id, `${id}-branch`);
 }
 /** 邀请并接受：被邀请人以某个角色预设成为有效成员。 */
 async function join(world: World, who: Identity, role: keyof typeof rolePresets) {
@@ -88,7 +121,8 @@ async function join(world: World, who: Identity, role: keyof typeof rolePresets)
 /**
  * 夹具世界：受测成员先是管理员预设，建好自己的分支（`actor-branch` 带待审核的变更请求 `actor-pr`、`actor-spare` 已推送但没有
  * 变更请求）与讨论（在作者的变更请求上）；作者有两条待审核的变更请求（`author-pr` 带审核者的退回修改，`merge-pr` 已被审核者批准、
- * 可以合并）；另有一名只读成员（调整成员的对象）与一条待接受的邀请。最后管理员把受测成员调成 `granted`。
+ * 可以合并）；另有一名只读成员（调整成员的对象）与一条待接受的邀请。`actor-pr` 与主干在记录 `clash` 上有一处冲突：作者同时新增它的
+ * 分支在 `actor-pr` 送审之前合并进了主干（「选择冲突取值」的探针选的就是它）。最后管理员把受测成员调成 `granted`。
  */
 async function world(granted: readonly Permission[]): Promise<World> {
   const space = MemoryWorkspace.create(
@@ -112,17 +146,12 @@ async function world(granted: readonly Permission[]): Promise<World> {
     expiresAt: 5000,
     expectedVersion: 0
   });
-  await pushedBranch(value, actor, 'actor-branch');
-  await value.act(actor, {
-    type: 'pr',
-    id: 'actor-pr',
-    taskId: 'actor-branch',
-    title: 'actor',
-    description: '',
-    target: 'shared'
-  });
-  await value.act(actor, { type: 'pr_state', prId: 'actor-pr', status: 'review', expectedRevision: 0 });
+  await pushedBranch(value, actor, 'actor-branch', clash('actor'));
+  await landed(value, author, 'clash-pr', clash('author'));
+  await submit(value, actor, 'actor-pr', 'actor-branch');
   await pushedBranch(value, actor, 'actor-spare');
+  // 一键合并到主干的探针用的分支：已推送、没有变更请求，别的探针都不碰它（ADMIN-US-262 步骤四）
+  await pushedBranch(value, actor, 'actor-merge');
   await submitted(value, author, 'author-pr');
   await submitted(value, author, 'merge-pr');
   const reviewOf = (prId: string, decision: 'approve' | 'request_changes') => ({
@@ -158,8 +187,8 @@ async function world(granted: readonly Permission[]): Promise<World> {
   return value;
 }
 
-/** 一条命令的探针：按此刻的夹具世界构造受测成员要发的命令。 */
-type Probe = (world: World) => Record<string, unknown>;
+/** 一条命令的探针：按此刻的夹具世界构造受测成员要发的命令（需要先由管理员调整夹具时是异步的）。 */
+type Probe = (world: World) => Record<string, unknown> | Promise<Record<string, unknown>>;
 const thread =
   (required: boolean): Probe =>
   () => ({
@@ -205,24 +234,48 @@ const probes: Readonly<Record<string, Probe>> = {
   'create-branch › task': branch,
   'push › task': branch,
   'push › upload': upload,
-  'create-change-request › pr': () => ({
-    type: 'pr',
+  // 送审（ADMIN-US-262）：受测成员那条已推送、还没有变更请求的分支
+  'create-change-request › submit': world => ({
+    type: 'submit',
     id: fresh('pr'),
     taskId: 'actor-spare',
     title: 'probe',
     description: '',
-    target: 'shared'
+    expectedSource: state(world).tasks['actor-spare'].head
   }),
-  'manage-change-request › candidate': world => ({
+  // 一键合并到主干（ADMIN-US-262 步骤四）：受测成员自己那条已推送、没有变更请求的分支；对象级条件「主干保护为无需审核」由管理员先把
+  // 主干保护改为零个审批阶段来满足（改档让全部合并预览过期，所以排在最后）
+  'merge-to-main › merge_branch': async world => {
+    await world.act(admin, { type: 'policy', stages: [], expectedVersion: state(world).policy.version });
+    return {
+      type: 'merge_branch',
+      taskId: 'actor-merge',
+      title: 'probe',
+      description: '',
+      expectedSource: state(world).tasks['actor-merge'].head
+    };
+  },
+  // 刷新合并预览（不带冲突选择）：作者（有编辑权）与有合并权的成员经 managePr() 放行；只有审核权的成员也不以 forbidden 拒绝
+  // （预览仍是当前的时候是 state，待刷新时才真的重算，由 `submit.spec.ts` 覆盖）。放在撤回之前：撤回之后这一条已关闭
+  'refresh-preview › candidate': world => ({
     type: 'candidate',
     prId: 'actor-pr',
     expectedRevision: state(world).prs['actor-pr'].revision,
     resolutions: []
   }),
+  // 生成合并预览并选择冲突取值：只持有审核权的成员也能刷新待刷新的预览，但不能带冲突选择（ADMIN-US-262，C04 修订第 ① 项），
+  // 带选择的请求才是这一行要 edit（所有者）或 merge 的能力
+  'manage-change-request › candidate': world => ({
+    type: 'candidate',
+    prId: 'actor-pr',
+    expectedRevision: state(world).prs['actor-pr'].revision,
+    resolutions: [{ key: 'clash/$record', choice: 'source' }]
+  }),
+  // 撤回（ADMIN-US-262：界面只发改为已关闭与重新打开）；之后没有探针再用 `actor-pr`
   'manage-change-request › pr_state': world => ({
     type: 'pr_state',
     prId: 'actor-pr',
-    status: 'draft',
+    status: 'closed',
     expectedRevision: state(world).prs['actor-pr'].revision
   }),
   'restore-version › task': branch,
@@ -305,9 +358,10 @@ const readProbes: Readonly<Record<string, (world: World) => Promise<boolean>>> =
 
 /**
  * 探针的顺序：会让后续夹具过期的命令放在最后——合并改变主干头（其余变更请求的合并预览随之过期），改主干保护换了策略修订号
- * （全部合并预览随之过期）。
+ * （全部合并预览随之过期），一键合并到主干先改为无需审核再合并。
  */
-const order = (key: string) => ['merge › merge', 'protection › policy'].indexOf(key) + 1;
+const order = (key: string) =>
+  ['merge › merge', 'protection › policy', 'merge-to-main › merge_branch'].indexOf(key) + 1;
 
 /**
  * 表里每一行的每条命令与读取投影都要有探针（登记完整）。
@@ -325,7 +379,7 @@ function unprobed(features: readonly SpaceFeature[]): string[] {
 /** 一条命令由受测成员发出时是否被以 forbidden 拒绝（其余错误都不算授权拒绝）。 */
 async function allowed(world: World, probe: Probe): Promise<boolean> {
   try {
-    await world.act(actor, probe(world));
+    await world.act(actor, await probe(world));
     return true;
   } catch (error) {
     if (error instanceof CollaborationError && error.code === 'forbidden') return false;
@@ -386,7 +440,7 @@ describe('功能权限表与引擎授权逐项一致（ADMIN-US-242 AC#7）', ()
     const failures: string[] = [];
     const keys = Object.keys(probes).sort((a, b) => order(a) - order(b));
     for (const key of keys)
-      await probeWorld.act(actor, probes[key](probeWorld)).catch((error: unknown) => {
+      await probeWorld.act(actor, await probes[key](probeWorld)).catch((error: unknown) => {
         failures.push(
           `${key}: ${error instanceof CollaborationError ? `${error.code} ${error.message}` : String(error)}`
         );

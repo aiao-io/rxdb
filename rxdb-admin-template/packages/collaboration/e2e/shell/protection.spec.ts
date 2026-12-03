@@ -52,6 +52,9 @@ const stageCards = (page: Page) => page.getByTestId('stage-card');
 const reviewerBox = (card: Locator, id: string) =>
   card.locator(`[data-testid="stage-reviewer"][data-member-id="${id}"]`);
 const protectionNotice = (page: Page) => page.locator('[data-notice-kind="protection"]');
+/** 「预览待刷新」标记（ADMIN-US-262 步骤三）：`list` 是变更请求列表里的，`page` 是变更请求页上的。 */
+const staleMarker = (page: Page, prId: string, place: 'list' | 'page') =>
+  page.locator(`[data-testid="preview-stale"][data-pr-id="${prId}"][data-place="${place}"]`);
 /** 默认的「需要审核」阶段（可信初始化写下的第一版策略）。 */
 const reviewStage: Stage = { id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] };
 
@@ -270,7 +273,7 @@ test('改为无需审核：确认框写明由需要审核改为无需审核、2 
   await editorSide.context.close();
 });
 
-test('改为无需审核之后的两条变更请求：界面上批准与合并不可用并写明合并预览已过期，分支所有者与合并者看到重新生成的入口；直接调用被拒、没有自动合并；重新生成后已批准的那条不需要批准即可合并，退回修改的那条仍被拦下，讨论都还在（AC#3）', async ({
+test('改为无需审核之后的两条变更请求：列表上两条都标出预览待刷新；直接调用被拒、没有自动合并；合并者打开即重算之后已批准的那条不需要批准即可合并，退回修改的那条仍被拦下、合并入口写明原因，讨论都还在（AC#3；打开即重算随 ADMIN-US-262 步骤三）', async ({
   page,
   browser,
   baseURL,
@@ -304,16 +307,11 @@ test('改为无需审核之后的两条变更请求：界面上批准与合并�
   await openProtection(page);
   await radio(page, 'none').check();
   await saveProtection(page, 2);
-  // 界面：合并者与审核者看到合并预览已过期，批准与合并不可用；合并者与分支所有者有重新生成的入口
-  await openPr(mergerSide.page, `${approved.title} · 待审核`);
-  await expect(mergerSide.page.getByText('已过期，必须重新生成并审核', { exact: false })).toBeVisible();
-  await expect(mergerSide.page.getByRole('button', { name: '合并到主干', exact: true })).toBeDisabled();
-  await expect(mergerSide.page.getByRole('button', { name: '生成合并预览并检查', exact: true })).toBeVisible();
-  await openPr(reviewerSide.page, `${approved.title} · 待审核`);
-  await expect(reviewerSide.page.getByText('已过期，必须重新生成并审核', { exact: false })).toBeVisible();
-  await expect(reviewerSide.page.getByRole('button', { name: '批准当前合并预览', exact: true })).toBeDisabled();
-  await openPr(editorSide.page, `${approved.title} · 待审核`);
-  await expect(editorSide.page.getByRole('button', { name: '生成合并预览并检查', exact: true })).toBeVisible();
+  // 界面：变更请求列表上两条都标出预览待刷新（ADMIN-US-262 步骤三：打开之前不重算，打开变更请求页时有权的人才触发重算）
+  await enterWorkbench(mergerSide.page);
+  await openView(mergerSide.page, '变更请求');
+  await expect(staleMarker(mergerSide.page, approved.id, 'list')).toHaveText('预览待刷新');
+  await expect(staleMarker(mergerSide.page, blocked.id, 'list')).toHaveText('预览待刷新');
   // 绕过界面针对旧合并预览直接调用：批准与合并都被拒，没有任何变更请求被自动合并
   const lateApproval = await api(reviewerSide.page, space, approval(blocked, 'review', 1));
   expect(lateApproval.status).toBe(409);
@@ -322,11 +320,11 @@ test('改为无需审核之后的两条变更请求：界面上批准与合并�
   expect(lateMerge.status).toBe(409);
   expect(lateMerge.body['error']).toBe('stale');
   expect(await statuses(page, fixture)).toMatchObject({ [approved.id]: 'review', [blocked.id]: 'review' });
-  // 分支所有者重新生成合并预览：第一条不需要批准即可由合并者合并
-  await editorSide.page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
-  await expect(editorSide.page.getByText(/· 主干保护修订号 2 · 当前版本$/)).toBeVisible();
+  // 合并者打开第一条即重算（不再有单独的生成入口）：新的合并预览按主干保护修订号 2 生成，不需要批准即可合并
   await openPr(mergerSide.page, `${approved.title} · 待审核`);
-  await mergerSide.page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await expect(mergerSide.page.getByText(/· 主干保护修订号 2 · 当前版本$/)).toBeVisible();
+  await expect(mergerSide.page.getByRole('button', { name: '生成合并预览并检查', exact: true })).toHaveCount(0);
+  await mergerSide.page.getByTestId('pr-merge').click();
   await expect(mergerSide.page.getByRole('button', { name: `${approved.title} · 已合并`, exact: true })).toBeVisible();
   // 第二条仍被未解除的退回修改拦下；退回修改与必须处理的讨论都还在
   const fresh = await regenerate(author, fixture, blocked);
@@ -342,6 +340,8 @@ test('改为无需审核之后的两条变更请求：界面上批准与合并�
   expect(threads).toEqual([{ required: true, resolved: false }]);
   await openPr(mergerSide.page, `${blocked.title} · 待审核`);
   await expect(mergerSide.page.getByText(`退回修改：`, { exact: false })).toBeVisible();
+  // 合并入口按未解除的退回修改停用并写明原因（ADMIN-US-262 AC#4）
+  await expect(mergerSide.page.getByTestId('pr-merge-reason')).toHaveText('存在未解除的退回修改');
   for (const side of [editorSide, reviewerSide, mergerSide]) await side.context.close();
 });
 
@@ -760,17 +760,16 @@ test('无需审核时一条可以直接合并的变更请求：管理员改为�
   const change = await openRequest({ page: editorSide.page, id: editor.id }, fixture, '无需审核时的修改');
   // 改档之前：合并预览是当前的、检查通过、没有批准，此刻可以直接合并
   await openPr(mergerSide.page, `${change.title} · 待审核`);
-  await expect(mergerSide.page.getByRole('button', { name: '合并到主干', exact: true })).toBeEnabled();
+  await expect(mergerSide.page.getByTestId('pr-merge')).toBeEnabled();
   await login(page, admin);
   await openProtection(page);
   await expect(radio(page, 'none')).toBeChecked();
   await radio(page, 'review').check();
   await saveProtection(page, 2);
-  // 改档之后：合并不可用并写明合并预览已过期；直接调用被拒
-  await expect(mergerSide.page.getByText('已过期，必须重新生成并审核', { exact: false })).toBeVisible({
-    timeout: 20_000
-  });
-  await expect(mergerSide.page.getByRole('button', { name: '合并到主干', exact: true })).toBeDisabled();
+  // 改档之后：停在页面上的合并者不刷新即看到预览待刷新（停留期间不自动重算），合并不可用并写明原因；直接调用被拒
+  await expect(staleMarker(mergerSide.page, change.id, 'page')).toBeVisible({ timeout: 20_000 });
+  await expect(mergerSide.page.getByTestId('pr-merge')).toBeDisabled();
+  await expect(mergerSide.page.getByTestId('pr-merge-reason')).toHaveText('合并预览待刷新，刷新之后才能批准与合并');
   const stale = await api(mergerSide.page, space, merging(change));
   expect(stale.status).toBe(409);
   expect(stale.body['error']).toBe('stale');
@@ -778,7 +777,7 @@ test('无需审核时一条可以直接合并的变更请求：管理员改为�
   const fresh = await regenerate({ page: editorSide.page, id: editor.id }, fixture, change);
   await openPr(mergerSide.page, `${change.title} · 待审核`);
   await expect(mergerSide.page.getByText('审核：0/1 待批准', { exact: true })).toBeVisible();
-  await mergerSide.page.getByRole('button', { name: '合并到主干', exact: true }).click();
+  await mergerSide.page.getByTestId('pr-merge').click();
   await expect(mergerSide.page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
   const unapproved = await api(mergerSide.page, space, merging(fresh));
   expect(unapproved.status).toBe(409);

@@ -745,7 +745,8 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 芯片下拉里「我的分支」（ADMIN-US-249）：仅在此设备的排在前面（建分支时间新的在上），然后是云端登记的、本人的分支（新的在上），
-   * 各带状态、未推送条数（当前分支由内核现算，其余取离开时记下的数）与此设备有没有它（没有的标「未取回」）。
+   * 各带状态、未推送条数（当前分支由内核现算，其余取离开时记下的数）与此设备有没有它（没有的标「未取回」）。一键合并到主干的结果还没
+   * 确认的分支（ADMIN-US-262 AC#12）不按已合并显示：云端已合并的那条变更请求先不算，确认之后再按云端显示（同内核的位置状态）。
    */
   branchMenu(): BranchMenuItem[] {
     const user = this.user;
@@ -763,12 +764,17 @@ export class CollaborationController extends EventTarget {
         fetched: true
       }));
     const prs = this.snapshot?.prs ?? [];
+    const merging = new Set(
+      this.pendingRequests()
+        .filter(request => request.type === 'merge_branch')
+        .map(request => request.branchId)
+    );
     const remote = (this.snapshot?.tasks ?? [])
       .filter(task => task.ownerId === user.id)
       .reverse()
       .map(task => {
         const entry = entries.find(item => item.context.taskId === task.id);
-        const own = prs.filter(pr => pr.taskId === task.id);
+        const own = prs.filter(pr => pr.taskId === task.id && !(merging.has(task.id) && pr.status === 'merged'));
         const state =
           own.some(pr => pr.status === 'review') ? ('in-review' as const)
           : own.some(pr => pr.status === 'merged') ? ('merged' as const)
@@ -1383,7 +1389,8 @@ export class CollaborationController extends EventTarget {
       earlier: { prs: team.earlier.prs, tasks: team.earlier.tasks, notices: team.notices.earlier },
       invitations: team.invitations,
       presence: [],
-      auditCount: team.auditCount
+      auditCount: team.auditCount,
+      previews: team.previews
     };
   }
   /**
@@ -1466,7 +1473,8 @@ export class CollaborationController extends EventTarget {
   }
   /**
    * 处理一批失效通知：已反映的修订号忽略；与当前修订号连续时只重读变化的部分——团队页（成员、策略、数据模式、任务、PR、共享头
-   * 有变化时）或只读工作区行、点到的 PR 详情（标为过期，显示中的随即重读）、本人通知（被点名时）；修订号跳号说明漏了通知，整页重读。
+   * 有变化时）或只读工作区行、点到的 PR 详情连同同一条分支上的其余各条（{@link CollaborationController.branchPeers}；标为过期，显示中的
+   * 随即重读）、本人通知（被点名时）；修订号跳号说明漏了通知，整页重读。
    * 团队页读取可能复用了通知到达之前就在途的那一次：读到的修订号落后于通知时它早于事件，再读一次，不让旧内容顶着新修订号。
    */
   private async applySignals(batch: WorkspaceSignal[]): Promise<void> {
@@ -1484,7 +1492,7 @@ export class CollaborationController extends EventTarget {
     const revision = fresh[fresh.length - 1].revision;
     const epoch = this.generation;
     if (detailKinds.some(kind => kinds.has(kind))) this.details.invalidate();
-    else this.details.invalidate(fresh.flatMap(signal => signal.prIds));
+    else this.details.invalidate(this.branchPeers(data, fresh.flatMap(signal => signal.prIds)));
     const noticed = fresh.some(signal => signal.noticeUserIds.includes(user.id));
     const teamChanged = teamKinds.some(kind => kinds.has(kind));
     const [shared, version, notices] = await this.current(
@@ -1718,6 +1726,14 @@ export class CollaborationController extends EventTarget {
     demand(this.workspace, 'missing', '先进入工作台');
     return this.workspace;
   }
+  /**
+   * 失效通知点到的 PR，连同团队页里同一条分支上的其余各条（ADMIN-US-262 AC#13）：详情里的退回修改与必须处理讨论按分支推导，一条上的审核或
+   * 讨论变了，同分支各条的详情都要重读。团队页里没有的 PR 只按它自己。
+   */
+  private branchPeers(data: WorkspaceSummary, prIds: readonly string[]): string[] {
+    const tasks = new Set(data.prs.filter(pr => prIds.includes(pr.id)).map(pr => pr.taskId));
+    return [...new Set([...prIds, ...data.prs.filter(pr => tasks.has(pr.taskId)).map(pr => pr.id)])];
+  }
   /** 读取一个 PR 的详情：以团队页里的 PR、成员与策略推导审批进度；PR 已不在团队页里时按版本已变化处理。 */
   private async fetchDetail(prId: string): Promise<PullRequestDetail> {
     const data = this.snapshot;
@@ -1825,10 +1841,18 @@ export class CollaborationController extends EventTarget {
       throw error;
     }
   }
-  /** 命令所在的分支：推送与另存是它的任务，合并是变更请求的来源分支；其余不带分支。 */
+  /**
+   * 命令所在的分支：推送、另存、送审与一键合并到主干（ADMIN-US-262）是它的任务，合并是变更请求的来源分支；其余不带分支。
+   */
   private commandBranch(request: Command): { id: string | null; name: string | null } {
     const taskId =
-      request.type === 'upload' || request.type === 'fork' ? request.taskId
+      (
+        request.type === 'upload' ||
+        request.type === 'fork' ||
+        request.type === 'submit' ||
+        request.type === 'merge_branch'
+      ) ?
+        request.taskId
       : request.type === 'merge' ? (this.snapshot?.prs.find(pr => pr.id === request.prId)?.taskId ?? null)
       : null;
     if (!taskId) return { id: null, name: null };

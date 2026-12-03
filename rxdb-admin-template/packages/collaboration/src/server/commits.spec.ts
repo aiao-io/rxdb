@@ -275,7 +275,9 @@ describe('the engine decides only on data the repository preloaded', () => {
       type: 'upload',
       register: null,
       ids: ['c1'],
-      content: { shared: { head: root, root }, base: root, head: root, touched: ['a'] }
+      content: { shared: { head: root, root }, base: root, head: root, touched: ['a'] },
+      // 分支上没有审核中的变更请求：不为重新生成合并预览预读三方输入（ADMIN-US-262）
+      inputs: null
     });
     expect(() => plan(workspace.state, { ...admin, id: 'stranger' }, upload)).toThrow(/权限/);
     expect(() => plan(workspace.state, admin, { ...upload, taskId: 'missing' } as Command)).toThrow(/分支不存在/);

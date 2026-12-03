@@ -3,12 +3,12 @@ import { roleFixture } from '../fixtures.js';
 import {
   accountContext,
   act,
-  createPr,
   createRecord,
   enterWorkbench,
   expectList,
   expectUnpushed,
   login,
+  mergeToMain,
   pullBranch,
   pushBranch,
   rpc,
@@ -38,14 +38,8 @@ test('只读成员拉取成功、不产生修改；被移出的成员与不属�
   await enterWorkbench(page);
   await createRecord(page, '资产分类', { 分类名: '只读成员拉取' });
   await pushBranch(page);
-  await createPr(page);
-  const list = page.getByTestId('space-page');
-  await page.getByRole('button', { name: '送审', exact: true }).click();
-  await expect(list.getByRole('button', { name: /· 待审核$/ })).toBeVisible();
-  await page.getByRole('button', { name: '生成合并预览并检查', exact: true }).click();
-  await expect(page.getByText('未解决冲突：0 · 检查错误：0', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '合并到主干', exact: true }).click();
-  await expect(list.getByRole('button', { name: /· 已合并$/ })).toBeVisible();
+  // 无需审核、合并者：一键合并到主干（ADMIN-US-262 步骤四），一条命令建变更请求、生成合并预览并合并
+  await mergeToMain(page);
   // 只读成员：拉取成功，看到新数据，没有修改
   await expect(syncGroup(viewerSide.page).getByTestId('sync-pullable-count')).toHaveText('1', { timeout: 30_000 });
   await pullBranch(viewerSide.page);

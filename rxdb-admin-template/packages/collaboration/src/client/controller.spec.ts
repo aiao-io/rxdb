@@ -9,6 +9,7 @@ import {
   type CommitContent,
   type CommitPage,
   type Identity,
+  type PullRequest,
   type PullRequestDetail,
   type Records,
   type WorkspaceSummary
@@ -1816,6 +1817,53 @@ describe('待确认记录按分支（ADMIN-US-232）', () => {
     await controller.uploadVersions();
     expect(controller.task).toMatchObject({ remoteHead: upload.head, unpushed: 0, uploads: [] });
   });
+  it('一键合并到主干的响应丢失（ADMIN-US-262 步骤四，AC#12）：按调用方给的幂等键记成这条分支的待确认请求（请求体原样，不带版本），拦同一条分支的推送；「重试」按原幂等键再发同一个请求', async () => {
+    const { controller } = await setup();
+    const command = { type: 'merge_branch', taskId: 'task', title: '调价', description: '', expectedSource: 'h2' };
+    const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.run(command, 'op-merge')).rejects.toThrow('network');
+    expect(controller.pendingRequests()).toEqual([
+      expect.objectContaining({
+        operationId: 'op-merge',
+        type: 'merge_branch',
+        branchId: 'task',
+        command,
+        range: null,
+        code: 'network'
+      })
+    ]);
+    expect(controller.blockingRequest('task', 'upload')).toBeDefined();
+    expect(controller.blockingRequest('other-branch', 'upload')).toBeUndefined();
+    send.mockResolvedValueOnce({ prId: 'cr-9', head: 'main-2' });
+    await controller.retryRequest('op-merge');
+    expect(send.mock.calls.map(([, sent]) => sent)).toEqual([
+      { ...command, operationId: 'op-merge' },
+      { ...command, operationId: 'op-merge' }
+    ]);
+    expect(controller.pendingRequests()).toEqual([]);
+  });
+  it('一键合并到主干的结果还没确认时（ADMIN-US-262 AC#12），芯片下拉里这条分支不显示已合并：云端已合并的那条变更请求经实时先到也不算；放弃确认之后按云端显示', async () => {
+    const { controller } = await setup();
+    const command = { type: 'merge_branch', taskId: 'task', title: '调价', description: '', expectedSource: 'h2' };
+    vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    await expect(controller.run(command, 'op-merge')).rejects.toThrow('network');
+    const merged: PullRequest = {
+      id: 'cr-9',
+      taskId: 'task',
+      authorId: 'alice',
+      title: '调价',
+      description: '',
+      target: 'shared',
+      status: 'merged',
+      revision: 1,
+      candidateId: null,
+      subscribers: ['alice']
+    };
+    controller.snapshot = { ...controller.snapshot!, prs: [...controller.snapshot!.prs, merged] };
+    expect(controller.branchMenu().find(item => item.id === 'task')).toMatchObject({ state: 'pushed' });
+    controller.abandonRequest('op-merge');
+    expect(controller.branchMenu().find(item => item.id === 'task')).toMatchObject({ state: 'merged' });
+  });
   it('联网恢复后按原幂等键自动查一次每条待确认请求的回执，不自动重发：查不到的保留并写明服务端没有收到（AC#7）', async () => {
     const { controller } = await setup();
     const send = vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
@@ -1981,7 +2029,7 @@ const detailFor = (prId: string, candidates: string[] = []): PullRequestDetail =
   ),
   reviews: [],
   threads: [],
-  governance: { prId, blockers: [], stages: [] }
+  governance: { prId, blockers: [], threads: [], requests: [], stages: [] }
 });
 const openPr = (id: string, candidateId: string | null = null) => ({
   id,
@@ -2141,6 +2189,22 @@ describe('Realtime 失效通知按修订号推进，只重读变化的部分（A
     expect(controller.prDetail('pr')).toBeUndefined();
     detail.mockResolvedValue(detailFor('pr', ['cand', 'newer']));
     await vi.waitFor(() => expect(controller.prDetail('pr')?.candidates).toHaveProperty('newer'));
+  });
+  it('通知点到一条变更请求时，同一条分支上其余各条的详情一并过期、下次读取时在后台重读（ADMIN-US-262 AC#13：拦截项按分支判定）；别的分支上的不动', async () => {
+    const { controller, signal, revision } = await joined();
+    controller.snapshot = {
+      ...controller.snapshot!,
+      prs: [{ ...openPr('a'), status: 'closed' }, openPr('b'), { ...openPr('x'), taskId: 'other' }]
+    };
+    const detail = vi.spyOn(controller.reader, 'prDetail').mockImplementation(async (_, pr) => detailFor(pr.id));
+    for (const id of ['a', 'b', 'x']) controller.prDetail(id);
+    await vi.waitFor(() => expect(detail).toHaveBeenCalledTimes(3));
+    vi.spyOn(controller.reader, 'version').mockResolvedValue({ revision: revision + 1, auditCount: 1, head: root });
+    signal({ revision: revision + 1, kinds: ['details', 'audit'], prIds: ['a'] });
+    await vi.waitFor(() => expect(controller.snapshot!.revision).toBe(revision + 1));
+    for (const id of ['a', 'b', 'x']) expect(controller.prDetail(id)).toEqual(detailFor(id));
+    await vi.waitFor(() => expect(detail).toHaveBeenCalledTimes(5));
+    expect(detail.mock.calls.slice(3).map(([, pr]) => pr.id)).toEqual(['a', 'b']);
   });
   it('Supabase 查询暂不可用时提示并保留会话、任务与待上传的提交，恢复后补齐，不伪报同步成功', async () => {
     const { controller, team, ledger, database } = await joined();

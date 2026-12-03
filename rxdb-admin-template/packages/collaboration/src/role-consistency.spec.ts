@@ -169,7 +169,10 @@ describe('开发种子与角色夹具的权限组合与角色常量逐项相同�
   });
 });
 
-/** 一个源文件里由权限名组成的数组字面量所在的行号（元素全是权限名、至少一个；展开已有常量 `[...rolePresets.admin]` 不算）。 */
+/**
+ * 一个源文件里由权限名组成的数组字面量所在的行号（元素全是权限名、至少一个；展开已有常量 `[...rolePresets.admin]` 不算）。
+ * 属性 `commands` 的值不算：功能权限表在那里列服务端命令名，`review`、`merge` 两条命令与权限同名，不是权限组合。
+ */
 function permissionArrays(file: string, source: string): number[] {
   const kind =
     /\.tsx$/.test(file) ? ts.ScriptKind.TSX
@@ -179,9 +182,18 @@ function permissionArrays(file: string, source: string): number[] {
   const names: readonly string[] = permissions;
   const isName = (node: ts.Expression) =>
     (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && names.includes(node.text);
+  const isCommandList = (node: ts.ArrayLiteralExpression) =>
+    ts.isPropertyAssignment(node.parent) &&
+    node.parent.initializer === node &&
+    node.parent.name.getText(sourceFile) === 'commands';
   const lines: number[] = [];
   const visit = (node: ts.Node): void => {
-    if (ts.isArrayLiteralExpression(node) && node.elements.length > 0 && node.elements.every(isName))
+    if (
+      ts.isArrayLiteralExpression(node) &&
+      node.elements.length > 0 &&
+      node.elements.every(isName) &&
+      !isCommandList(node)
+    )
       lines.push(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1);
     ts.forEachChild(node, visit);
   };
@@ -199,6 +211,9 @@ describe('源码扫描：不得另写由权限名组成的数组字面量（AC#8
     // 不误报：混了别的取值、空数组、展开常量、单纯比较
     expect(permissionArrays('a.ts', "const columns = ['read', 'boolean'];")).toEqual([]);
     expect(permissionArrays('a.ts', "const stages = ['review', 'draft', 'closed'];")).toEqual([]);
+    // 功能权限表里 `commands` 列的是服务端命令名，`review`、`merge` 与权限同名，不是权限组合
+    expect(permissionArrays('a.ts', "const row = { commands: ['review'], requires: [r('review')] };")).toEqual([]);
+    expect(permissionArrays('a.ts', "const row = { commands: ['merge', 'review'] };")).toEqual([]);
     expect(permissionArrays('a.ts', 'const none: string[] = [];\nconst all = [...rolePresets.admin];')).toEqual([]);
     expect(permissionArrays('a.ts', "if (member.permissions.includes('read')) return permission === 'edit';")).toEqual(
       []
@@ -231,8 +246,6 @@ describe('源码扫描：不得另写由权限名组成的数组字面量（AC#8
       'E2E 夹具里审核者的权限：改为取自角色常量（ADMIN-US-241 技术笔记）',
     'packages/collaboration/scripts/workspace-growth-benchmark.mjs':
       '容量基准里的成员权限：改为由审核者常量得出（ADMIN-US-241 技术笔记）',
-    'packages/collaboration/src/client/sync-workbench.ts':
-      '内核自备的权限全集：改为引用 model.ts 的 permissions（ADMIN-US-227）',
     'packages/collaboration/e2e/validation/page/space.ts':
       '技术验证页的授权桩：改为引用 model.ts 的 permissions（ADMIN-US-226）'
   };

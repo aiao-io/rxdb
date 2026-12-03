@@ -45,7 +45,8 @@ async function visit(address: string): Promise<string> {
       await new Promise(resolve => setTimeout(resolve, 10));
     });
     const current = here(router);
-    if (current === previous && router.state.navigation.state === 'idle') break;
+    // 首次访问时懒加载的路由模块还没取到（`initialized` 为 false），导航状态同样是 idle：要等初始化完成，否则会在重定向之前就结束
+    if (router.state.initialized && current === previous && router.state.navigation.state === 'idle') break;
     previous = current;
   }
   return here(router);

@@ -1,6 +1,15 @@
 import type { MergeView, RecordCheck } from '../checks.js';
 import type { SharedBranch } from '../derive.js';
-import type { Commit, CommitMeta, DataRow, Records, Resolution, SchemaManifest, StoredCandidate } from '../model.js';
+import type {
+  ChangeSet,
+  Commit,
+  CommitMeta,
+  DataRow,
+  Records,
+  Resolution,
+  SchemaManifest,
+  StoredCandidate
+} from '../model.js';
 import type { IndexedKey, SharedChange } from './store.js';
 
 /** 一个已解决的必须处理线程需要的历史候选行：该候选的最终结果里这些记录的取值。 */
@@ -26,6 +35,27 @@ export interface ParentContent {
 }
 
 /**
+ * 三方合并输入的声明（生成合并预览与合并都用它）：合并基以来任一侧改动过的记录在 B、S、T 三处的取值，以及按清单做跨记录检查
+ * 要用到的 T 里的记录与唯一键；生成预览另需重新打开线程要比较的历史预览行（`reopen`）。`resolutions` 的自定义取值也要参与
+ * 唯一与关联检查。
+ */
+export interface MergeDeclaration {
+  shared: SharedBranch;
+  /** 共同起点 B */
+  base: string;
+  /** 来源 S：已入库的分支头 */
+  source: string;
+  /**
+   * 本次请求里还没入库的来源侧单元，按顺序接在 `source` 之后（上传时是新版本的单元，ADMIN-US-262：审核中的变更请求随上传在同一事务里
+   * 重新生成预览）；其余命令为空。
+   */
+  pending: readonly ChangeSet[];
+  reopen: Reopen[];
+  resolutions: Resolution[];
+  schema: SchemaManifest;
+}
+
+/**
  * 命令执行前需要预加载什么：引擎在授权与状态校验之后，按命令类型声明所需数据，仓储据此读取，再把 {@link Facts} 交回引擎。
  * 声明里只带读取所需的最少信息，成本因此只取决于命令涉及的内容。
  */
@@ -39,25 +69,16 @@ export type Plan =
       content: ParentContent;
       /** 首次推送时声明的起点：要核对它在主干的第一父链上；分支已登记时为 null */
       register: string | null;
+      /** 分支有审核中的变更请求时，为它重新生成预览要的三方输入（来源侧带上本次的新版本）；没有时为 null */
+      inputs: MergeDeclaration | null;
     }
   /**
    * 另存分叉：同上，另外还要原任务头到共同起点（含）的路径，用来确认分叉起点与已有祖先的归属；
    * 父内容取第一个新提交的父提交时的内容（它必须在这条路径上）。
    */
   | { type: 'fork'; ids: string[]; chain: ChainLink[]; content: ParentContent }
-  /**
-   * 候选与合并：合并基以来任一侧改动过的记录在 B、S、T 三处的取值，以及按清单做跨记录检查要用到的 T 里的记录与唯一键；
-   * 候选另需重新打开线程要比较的历史候选行。`resolutions` 的自定义取值也要参与唯一与关联检查。
-   */
-  | {
-      type: 'inputs';
-      shared: SharedBranch;
-      base: string;
-      source: string;
-      reopen: Reopen[];
-      resolutions: Resolution[];
-      schema: SchemaManifest;
-    }
+  /** 生成合并预览（候选、送审、重新打开）与合并：三方输入，见 {@link MergeDeclaration}。 */
+  | ({ type: 'inputs' } & MergeDeclaration)
   /** 登记新的数据模式版本：共享分支当前的全部记录，新清单必须让它们全部通过检查。 */
   | { type: 'records' }
   /** 评论锚点：某条记录在候选结果、来源与目标三处的取值。 */

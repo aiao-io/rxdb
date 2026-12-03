@@ -144,16 +144,19 @@ describe('commands load only the rows they touch', () => {
       changes: diffAssets(content, { ...content, extra: category('Extra') })
     });
     await act(workspace, { type: 'upload', register: null, taskId: 'c', expectedHead: 'c-c1', commits: [next] });
+    // pr-c 在审核中：上传在同一事务里为它重新生成合并预览（ADMIN-US-262），另读它的讨论；新预览是这次执行里新增的那一行
+    const regenerated = workspace.state.prs['pr-c'].candidateId!;
     expect(loaded(workspace)).toEqual({
       prs: ['pr-c'],
-      threads: [],
+      threads: ['t-c-0', 't-c-1', 't-c-2'],
       tasks: ['c'],
-      candidates: [],
+      candidates: [regenerated],
       reviews: 0,
       invitations: []
     });
-    // 只加载了 pr-c，结果与加载全部状态时一样：上传让该任务 PR 的候选过期、修订号前进
-    expect(workspace.state.prs['pr-c']).toMatchObject({ candidateId: null, revision: 3 });
+    // 只加载了 pr-c，结果与加载全部状态时一样：修订号前进，预览按新的任务头与此刻的共享头重新生成
+    expect(workspace.state.prs['pr-c']).toMatchObject({ revision: 3 });
+    expect(workspace.state.candidates[regenerated]).toMatchObject({ source: 'c-c2', target: workspace.state.head });
     expect(workspace.state.prs['pr-a'].candidateId).not.toBeNull();
   });
   it('an invitation loads that invitation only, and a retried command with a receipt loads no PR or task rows', async () => {

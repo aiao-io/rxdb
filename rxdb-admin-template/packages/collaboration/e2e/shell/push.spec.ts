@@ -128,7 +128,8 @@ test('确认条按实体分组列出每条记录与字段的改前改后，取�
   // 确认：说明改成「调整报价」
   const head = await pushBranch(page, '调整报价');
   const result = page.getByTestId('sync-result');
-  await expect(result).toHaveText(/已推送 3 项到分支「调整报价」，主干未变。下一步：创建变更请求/);
+  // 下一步指向主动作（ADMIN-US-262）：需要审核时是送审
+  await expect(result).toHaveText(/已推送 3 项到分支「调整报价」，主干未变。下一步：送审/);
   await expect(badge(page)).toHaveCount(0);
   expect(await round(page)).toBe(start + 1);
   const after = await branchVersions(page, fixture, space, taskId);
@@ -214,9 +215,9 @@ test('上传的回应丢失：修改不丢、↑N 不变、提示结果未确认
   await expect(item).toHaveCount(0);
   await expect(badge(page)).toHaveCount(0);
   // 重试沿用同一个幂等键与同一个版本（回执已在时直接确认，不再发送）
-  expect(new Set(sent.filter(item => item.commits.join() === first.commits.join()).map(item => item.operationId))).toEqual(
-    new Set([first.operationId])
-  );
+  expect(
+    new Set(sent.filter(item => item.commits.join() === first.commits.join()).map(item => item.operationId))
+  ).toEqual(new Set([first.operationId]));
   const after = await branchVersions(page, fixture, space, taskId);
   expect(after.versions.length - before.versions.length).toBe(1);
   expect(after.head).toBe(first.commits.at(-1));

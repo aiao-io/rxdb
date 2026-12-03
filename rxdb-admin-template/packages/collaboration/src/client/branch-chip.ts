@@ -3,8 +3,9 @@ import { carryAdvice, carryRefusedLead, problemParts, type CarryProblem } from '
 import type { BranchMenuItem, CollaborationController } from './controller.js';
 import { alert, button, element, input, modal, modalActions, userElement, withUserContent } from './elements.js';
 import { icon } from './icons.js';
+import { mainActionLabels, mainActionReasonText, runMainAction } from './main-action.js';
 import { focusOpenForm } from './space-leave.js';
-import type { SpaceAccessState, SyncBranch, SyncBranchState, SyncWorkbench } from './sync-workbench.js';
+import type { SpaceAccessState, SyncBranch, SyncBranchState, SyncMainAction, SyncWorkbench } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 /** 挂载顶栏分支芯片的选项；约定同顶栏账号菜单（`mountAccount`）。 */
@@ -15,7 +16,11 @@ export interface BranchChipOptions {
     readonly controller?: () => CollaborationController;
     /** 按功能判定（ADMIN-US-242）：「新建分支…」查功能权限表的「新建分支」行 */
     readonly access?: Pick<SpaceAccessState, 'feature'>;
+    /** 主动作里送审类动作的执行（ADMIN-US-262）；单测可不给，下拉里不出现主动作 */
+    readonly submit?: SyncWorkbench['submit'];
   };
+  /** 站内导航（ADMIN-US-262）：主动作打开变更请求页；不给时下拉里不出现主动作 */
+  readonly navigate?: (path: string) => void;
   readonly translate?: Translate;
   readonly subscribeLanguage?: (listener: () => void) => () => void;
 }
@@ -206,7 +211,35 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
       list.append(item('新建分支…', 'new', '', false, busy, () => newBranchDialog(branch, controller), 'branch-new'));
     if (branch.state === 'local')
       list.append(item('改名…', 'rename', '', false, busy, () => renameDialog(branch), 'branch-rename'));
+    const main = workbench.state.mainAction;
+    if (main) list.append(...mainActionItem(main));
     return list;
+  }
+  /**
+   * 下拉末尾的主动作（ADMIN-US-262）：与「我的修改」页同一个判定与执行，写法同「新建分支…」；停用时保留、可聚焦并写明原因与原因码。
+   * 点了收起下拉、焦点回到芯片，再执行（送审类打开送审对话框，查看变更请求打开它）。
+   */
+  function mainActionItem(main: SyncMainAction): HTMLElement[] {
+    const submit = workbench.submit?.bind(workbench);
+    const navigate = options.navigate;
+    if (!submit || !navigate) return [];
+    const reason = main.disabledReason;
+    const entry = item(
+      mainActionLabels[main.action],
+      'main-action',
+      '',
+      false,
+      reason ? mainActionReasonText(reason) : '',
+      () => {
+        toggle(false, true);
+        void runMainAction(workbench.state.mainAction, submit, navigate);
+      },
+      'branch-main-action'
+    );
+    const node = entry.querySelector<HTMLElement>('[role="menuitem"]')!;
+    node.dataset['action'] = main.action;
+    if (reason) node.dataset['disabledReason'] = reason.code;
+    return [entry];
   }
   /** 下拉里的一项；`disabled` 非空时停用但仍可聚焦，并关联原因（AC#18）。 */
   function item(

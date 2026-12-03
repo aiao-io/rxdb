@@ -12,10 +12,9 @@ import {
   type RecordKey,
   type SchemaModel
 } from '../schema.js';
-import type { MergeInputs, Plan } from './plan.js';
+import type { MergeDeclaration, MergeInputs } from './plan.js';
 import type { CommitStore, Link } from './store.js';
 
-type InputsPlan = Extract<Plan, { type: 'inputs' }>;
 /** 改动过的记录在三处的取值。 */
 interface Sides {
   touched: string[];
@@ -106,7 +105,7 @@ function unstable(id: string, sides: Sides, resolutions: readonly Resolution[]):
  * 2. 受牵连记录自己的唯一键与外键目标，补齐它们的检查需要的数据。
  * 每一轮只发固定几条查询，读取量与改动的记录数有关，与共享记录总数无关。
  */
-async function crossRecord(store: CommitStore, model: SchemaModel, sides: Sides, plan: InputsPlan) {
+async function crossRecord(store: CommitStore, model: SchemaModel, sides: Sides, plan: MergeDeclaration) {
   const touched = new Set(sides.touched);
   const unique = new Map<string, RecordKey>();
   const wanted = new Set<string>();
@@ -155,8 +154,12 @@ async function crossRecord(store: CommitStore, model: SchemaModel, sides: Sides,
  * 其余记录三方相同，合并结果就是 T，不必读取。合并基是共享分支根（第一次合并之前起步的任务）时 B 没有记录，T 的每条记录都算改动过。
  * 另按清单读取跨记录检查要用到的记录与唯一键（见 {@link crossRecord}）。
  * 成本与「合并基以来双方改动的记录数」有关，与共享记录总数、提交总数无关。`base` 不在共享分支上、或 `source` 不经过 `base` 时返回 null。
+ *
+ * 来源侧可以由调用方补上还没入库的单元（`plan.pending`，ADMIN-US-262：上传与重新生成预览在同一事务里，新版本此刻还不在提交表里）：
+ * 它们涉及的记录同样算改动过，S 在已入库的分支头之后按顺序应用它们。单元与当时的内容不符时按 `invalid` 拒绝，与上传对新版本的
+ * 核对同一口径；调用方只在版本链形状正确时才声明它们（见 `tasks.ts`）。
  */
-export async function mergeInputs(store: CommitStore, plan: InputsPlan): Promise<MergeInputs | null> {
+export async function mergeInputs(store: CommitStore, plan: MergeDeclaration): Promise<MergeInputs | null> {
   const fromRoot = plan.base === plan.shared.root;
   const shared = fromRoot ? undefined : await store.path(plan.shared.head, plan.base);
   if (shared && !shared.reached) return null;
@@ -164,14 +167,15 @@ export async function mergeInputs(store: CommitStore, plan: InputsPlan): Promise
   if (!task.reached) return null;
   const sharedChanges = shared ? await store.changes(ids(shared.links)) : new Map<string, ChangeSet[]>();
   const taskChanges = await store.changes(ids(task.links));
+  const pending = plan.pending.map(change => change.entityId);
   const target = await (fromRoot ?
     store.shared()
-  : store.shared([...new Set([...entityIds(sharedChanges), ...entityIds(taskChanges)])]));
+  : store.shared([...new Set([...entityIds(sharedChanges), ...entityIds(taskChanges), ...pending])]));
   const touched = [
-    ...new Set([...(fromRoot ? Object.keys(target) : entityIds(sharedChanges)), ...entityIds(taskChanges)])
+    ...new Set([...(fromRoot ? Object.keys(target) : entityIds(sharedChanges)), ...entityIds(taskChanges), ...pending])
   ].sort();
   const base = fromRoot ? {} : revert(structuredClone(target), shared!.links, sharedChanges);
-  const source = forward(structuredClone(base), task.links, taskChanges);
+  const source = applyChanges(forward(structuredClone(base), task.links, taskChanges), plan.pending);
   const sides = { touched, base, source, target };
   return { ...sides, ...(await crossRecord(store, schemaModel(plan.schema), sides, plan)) };
 }

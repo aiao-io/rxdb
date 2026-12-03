@@ -1,5 +1,5 @@
 import { parseCommitExchangeRecord, type CommitExchangeRecord } from '@aiao/rxdb-plugin-working-tree/exchange';
-import { activeBlockers, stageProgress } from './approval.js';
+import { branchBlockers, stageProgress } from './approval.js';
 import {
   candidateContent,
   candidateSummary,
@@ -31,12 +31,14 @@ import {
   type CommitPage,
   type CommitSummary,
   type DataRow,
+  type Governance,
   type InvitationPreview,
   type InvitationSummary,
   type Member,
   type Notice,
   type Permission,
   type Policy,
+  type PreviewStamp,
   type PullRequest,
   type PullRequestDetail,
   type Records,
@@ -54,6 +56,8 @@ import {
   noticeColumns,
   noticeOf,
   prColumns,
+  previewColumns,
+  previewOf,
   prOf,
   reviewColumns,
   reviewOf,
@@ -63,6 +67,7 @@ import {
   type CommentRow,
   type InvitationRow,
   type NoticeRow,
+  type PreviewRow,
   type PrRow,
   type ReviewRow,
   type TaskRow,
@@ -99,6 +104,11 @@ export interface TeamPage {
   invitations: InvitationSummary[];
   tasks: Task[];
   prs: PullRequest[];
+  /**
+   * 列表里审核中变更请求的当前预览的五列摘要，以预览标识为键（ADMIN-US-262「预览待刷新」）：列表据此判断哪条预览待刷新，
+   * 不读变更内容。
+   */
+  previews: Record<string, PreviewStamp>;
   earlier: { prs: boolean; tasks: boolean };
   notices: NoticeWindow;
   auditCount: number;
@@ -215,6 +225,42 @@ interface AuditSlice {
   threadId: string | null;
 }
 type Sequenced = { seq: string | number };
+/** 同一条分支上的一个 PR（拦截项按分支推导时读的列，ADMIN-US-262 AC#13）。 */
+type BranchPrRow = Pick<PullRequest, 'id' | 'title' | 'status'> & Sequenced;
+const branchPrColumns = ['id', 'title', 'status', 'seq'];
+/**
+ * 按分支推导的拦截项（ADMIN-US-262 AC#13，契约 C12）：这一条与同一条分支上其余各条的审核记录按写入顺序（seq）合在一起、讨论按创建顺序，
+ * 按 `approval.ts` 的 `branchBlockers()` 判定——撤回或关闭的那几条上仍生效的同样拦着；另列出拦截项所在的其他 PR（标识、标题与状态）。
+ *
+ * @param members - 成员，以成员标识为键
+ * @param pr - 这一条
+ * @param others - 同一条分支上的其余 PR，按创建顺序
+ * @param reviews - 这一条与其余未合并各条的审核记录
+ * @param threads - 这一条的讨论与其余未合并各条上未解决的必须处理讨论
+ * @returns 治理状态里按分支推导的部分
+ */
+function branchGovernance(
+  members: Readonly<Record<string, Member>>,
+  pr: PullRequest,
+  others: readonly BranchPrRow[],
+  reviews: readonly (ReviewRow & Sequenced)[],
+  threads: readonly (ThreadRow & Sequenced)[]
+): Omit<Governance, 'stages'> {
+  const bySeq = (a: Sequenced, b: Sequenced) => Number(a.seq) - Number(b.seq);
+  const found = branchBlockers(
+    members,
+    [pr, ...others],
+    [...reviews].sort(bySeq).map(reviewOf),
+    [...threads].sort(bySeq).map(row => ({ id: row.id, prId: row.pr_id, required: row.required, resolved: row.resolved }))
+  );
+  const where = new Set([...found.reviews, ...found.threads].map(item => item.prId));
+  return {
+    prId: pr.id,
+    blockers: found.reviews,
+    threads: found.threads.map(({ id, prId }) => ({ id, prId })),
+    requests: others.filter(row => where.has(row.id)).map(({ id, title, status }) => ({ id, title, status }))
+  };
+}
 
 /**
  * 协作数据的只读访问：浏览器经 Supabase 的只读投影读取团队页、PR 详情、通知、审计、回执与数据模式，提交与候选的内容
@@ -319,7 +365,8 @@ export class CollaborationReader {
   }
   /**
    * 团队页：工作区行之后，成员、邀请（只有管理者读得到）、最近的 PR、本人最近的任务与通知并行读取，
-   * 再按标识补读 `window.prIds` 里不在窗口内的 PR，最后补读这些 PR 的来源任务与 `window.taskIds` 里不在窗口内的任务。
+   * 再按标识补读 `window.prIds` 里不在窗口内的 PR，最后补读这些 PR 的来源任务与 `window.taskIds` 里不在窗口内的任务，同时按标识补读
+   * 其中审核中变更请求当前预览的五列摘要（ADMIN-US-262「预览待刷新」，{@link previewColumns}）。
    * 体积只与窗口大小、成员数与要带上的标识数有关，与讨论、审核、通知与提交的总条数无关。
    */
   async team(workspace: WorkspaceEntry, userId: string, window: TeamWindow): Promise<TeamPage> {
@@ -347,7 +394,13 @@ export class CollaborationReader {
     const prRows = [...prs.rows, ...pinned].sort((a, b) => Number(a.seq) - Number(b.seq));
     const known = new Set(mine.rows.map(task => task.id));
     const wanted = [...new Set([...prRows.map(pr => pr.task_id), ...window.taskIds])].filter(id => !known.has(id));
-    const others = await this.byIds<TaskRow & Sequenced>('admin_tasks', scope, taskColumns, wanted);
+    const reviewing = prRows.flatMap(pr =>
+      pr.status === 'review' && pr.candidate_id !== null ? [pr.candidate_id] : []
+    );
+    const [others, previews] = await Promise.all([
+      this.byIds<TaskRow & Sequenced>('admin_tasks', scope, taskColumns, wanted),
+      this.byIds<PreviewRow>('admin_candidates', scope, previewColumns, reviewing)
+    ]);
     const tasks = [...mine.rows, ...others].sort((a, b) => Number(a.seq) - Number(b.seq));
     return {
       teamId: row.team_id,
@@ -368,6 +421,7 @@ export class CollaborationReader {
       invitations: invitations.map(invitationOf),
       tasks: tasks.map(taskOf),
       prs: prRows.map(prOf),
+      previews: Object.fromEntries(previews.map(row => [row.id, previewOf(row)])),
       earlier: { prs: prs.earlier, tasks: mine.earlier },
       notices,
       auditCount: Number(row.audit_count)
@@ -379,8 +433,9 @@ export class CollaborationReader {
     return { revision: Number(row.revision), auditCount: Number(row.audit_count), head: row.head };
   }
   /**
-   * 一个 PR 的详情：候选（不含变更）、审核记录与讨论（含评论），各自按写入顺序全部读取；
-   * 阻塞意见与当前候选的阶段进度按 `approval.ts` 的规则，用团队页的成员与策略推导。
+   * 一个 PR 的详情：候选（不含变更）、审核记录与讨论（含评论），各自按写入顺序全部读取；当前候选的阶段进度按 `approval.ts` 的规则，用团队页的
+   * 成员与策略推导。拦着合并的阻塞意见与必须处理讨论按分支推导（ADMIN-US-262 AC#13）：同时读同一条分支上的 PR，其余未合并的几条另读它们的
+   * 审核记录与未解决的必须处理讨论（{@link branchGovernance}）。
    */
   async prDetail(
     workspace: WorkspaceEntry,
@@ -388,12 +443,15 @@ export class CollaborationReader {
     team: { members: readonly Member[]; policy: Policy }
   ): Promise<PullRequestDetail> {
     const scope = { ...this.scope(workspace), pr_id: { eq: pr.id } };
-    const [candidates, reviews, threads, comments] = await Promise.all([
+    const [candidates, reviews, threads, comments, branch] = await Promise.all([
       this.all<CandidateRow & Sequenced>('admin_candidates', scope, [...candidateSummaryColumns, 'seq']),
       this.all<ReviewRow & Sequenced>('admin_reviews', scope, [...reviewColumns, 'seq']),
       this.all<ThreadRow & Sequenced>('admin_threads', scope, threadColumns),
-      this.all<CommentRow & Sequenced>('admin_comments', scope, commentColumns)
+      this.all<CommentRow & Sequenced>('admin_comments', scope, commentColumns),
+      this.all<BranchPrRow>('admin_prs', { ...this.scope(workspace), task_id: { eq: pr.taskId } }, branchPrColumns)
     ]);
+    const others = branch.filter(row => row.id !== pr.id);
+    const elsewhere = await this.elsewhere(workspace, others);
     const summaries: Record<string, CandidateSummary> = {};
     for (const row of candidates) summaries[row.id] = candidateSummary(candidateOf({ ...row, changes: [] }));
     const list = reviews.map(reviewOf);
@@ -407,8 +465,7 @@ export class CollaborationReader {
         threadOf(thread, comments.filter(comment => comment.thread_id === thread.id).map(commentOf))
       ),
       governance: {
-        prId: pr.id,
-        blockers: activeBlockers(members, list, pr.id),
+        ...branchGovernance(members, pr, others, [...reviews, ...elsewhere.reviews], [...threads, ...elsewhere.threads]),
         stages: current ? stageProgress(team.policy, members, list, pr, current) : []
       }
     };
@@ -568,6 +625,21 @@ export class CollaborationReader {
       p_thread_id: slice.threadId
     });
     return rows ?? [];
+  }
+  /**
+   * 同一条分支上其余未合并的 PR 的审核记录与未解决的必须处理讨论（ADMIN-US-262 AC#13）：拦截项按分支判定要用到，没有这样的 PR 时不读。
+   * 已合并的 PR 不参与（分支此时已是终态）。
+   */
+  private async elsewhere(workspace: WorkspaceEntry, others: readonly BranchPrRow[]) {
+    const ids = others.filter(row => row.status !== 'merged').map(row => row.id);
+    if (!ids.length) return { reviews: [], threads: [] };
+    const scope = { ...this.scope(workspace), pr_id: { in: ids } };
+    const blocking = { ...scope, required: { eq: true }, resolved: { eq: false } };
+    const [reviews, threads] = await Promise.all([
+      this.all<ReviewRow & Sequenced>('admin_reviews', scope, [...reviewColumns, 'seq']),
+      this.all<ThreadRow & Sequenced>('admin_threads', blocking, threadColumns)
+    ]);
+    return { reviews, threads };
   }
   private scope(workspace: WorkspaceEntry): Record<string, Filter> {
     return { team_id: { eq: workspace.teamId }, app_id: { eq: workspace.appId } };
