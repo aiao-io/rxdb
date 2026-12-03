@@ -5,7 +5,7 @@
  * 3. 按稳定键初始化一个工作台（D-25：一个部署一个工作台；已有即返回），初始管理员是本地栈的初始管理员，主干保护为可信初始化的
  *    默认档「需要审核」（一个审核阶段）；两种进入主干的流程靠切换主干保护覆盖（ADMIN-US-237、ADMIN-US-243）；
  * 4. 其余测试账号在 Auth 里备好（邮箱已验证），不是有效成员的经邀请与接受邀请加入工作台。
- * 任一步失败即停止。数据都留在 Docker 数据卷里，再次启动不清空；要从零开始先 `local-down -- --volumes`。
+ * 开发导航使用 `--reset-data` 重新创建本地栈的数据卷，再执行同一套初始化。
  */
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -96,8 +96,10 @@ async function collaborationServer() {
   return { ...migrate, ...serviceRole, ...repository, ...schema };
 }
 
-async function main() {
+async function main(resetData) {
   const server = await collaborationServer();
+  const stackArgs = ['deploy/scripts/local-stack.mjs', 'up', '--studio'];
+  if (resetData) stackArgs.push('--reset-data');
   let secrets;
   let pool;
   // 迁移所有者的连接要等本地栈起来、`.env.local` 生成之后才拼得出
@@ -106,8 +108,7 @@ async function main() {
   try {
     const { migrations, added } = await prepareDevelopment({
       assertDocker,
-      startStack: () =>
-        run(process.execPath, ['deploy/scripts/local-stack.mjs', 'up', '--studio'], { cwd: productRoot }),
+      startStack: () => run(process.execPath, stackArgs, { cwd: productRoot }),
       loadEnv: async () => (secrets = await loadEnv()),
       readOwner: async () => {
         const { ownerEmail, ownerId } = JSON.parse(await readFile(stackFile, 'utf8'));
@@ -143,4 +144,5 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href)
+  await main(process.argv.slice(2).includes('--reset-data'));

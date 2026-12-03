@@ -49,9 +49,10 @@ async function freePort() {
 }
 
 /** 用指定的 Host 请求导航服务；fetch 不允许改 Host，这里直接用 http 模块。 */
-function request(port, target, { method = 'GET', host = `127.0.0.1:${port}` } = {}) {
+function request(port, target, { method = 'GET', host = `127.0.0.1:${port}`, origin } = {}) {
   return new Promise((resolve, reject) => {
-    const req = httpRequest({ host: '127.0.0.1', port, path: target, method, headers: { host } }, response => {
+    const headers = origin === undefined ? { host } : { host, origin };
+    const req = httpRequest({ host: '127.0.0.1', port, path: target, method, headers }, response => {
       let body = '';
       response.setEncoding('utf8');
       response.on('data', chunk => (body += chunk));
@@ -80,6 +81,13 @@ describe('开发导航页', () => {
       assert.ok(html.includes(`data-copy="${command}"`), command);
     assert.ok(html.includes('href="vscode://file/work/rxdb%20product/rxdb-admin-template/README.md"'));
     assert.doesNotMatch(html, /\{\{.*?\}\}/);
+  });
+
+  it('提供后台数据重置入口、影响范围和操作反馈', async () => {
+    const html = await renderDashboard(values);
+    assert.match(html, /<button[^>]+id="reset-data"[^>]*>\s*重置数据\s*<\/button>/);
+    assert.match(html, /清空本地数据库、认证账号和测试邮件/);
+    assert.match(html, /<p[^>]+id="reset-status"[^>]+role="status"/);
   });
 
   it('列出每个测试账号的邮箱、权限与验证码位置，并说明登录不需要密码', async () => {
@@ -139,9 +147,10 @@ describe('开发导航服务', () => {
   const page = async () => '<p>导航</p>';
   const status = async () => ({ react: { state: 'up' } });
   const codes = async () => ({ 'owner@admin-template.local': { code: '123456', receivedAt: 'now' } });
+  const dashboard = { render: page, status, codes, reset: async () => undefined };
 
   it('返回页面、服务状态与验证码，不缓存、不带来源、限制脚本与嵌入', async t => {
-    const port = await listen(t, createDashboardServer({ render: page, status, codes }));
+    const port = await listen(t, createDashboardServer(dashboard));
     const home = await request(port, '/');
     assert.equal(home.status, 200);
     assert.equal(home.body, '<p>导航</p>');
@@ -162,7 +171,7 @@ describe('开发导航服务', () => {
       if (calls === 2) throw new Error('缺少 deploy/local/.env.local');
       return `<p>第 ${calls} 次</p>`;
     };
-    const port = await listen(t, createDashboardServer({ render, status, codes }));
+    const port = await listen(t, createDashboardServer({ ...dashboard, render }));
     assert.equal((await request(port, '/')).body, '<p>第 1 次</p>');
     const failed = await request(port, '/');
     assert.equal(failed.status, 500);
@@ -174,14 +183,14 @@ describe('开发导航服务', () => {
     const failing = async () => {
       throw new Error('收件服务返回 500');
     };
-    const port = await listen(t, createDashboardServer({ render: page, status, codes: failing }));
+    const port = await listen(t, createDashboardServer({ ...dashboard, codes: failing }));
     const response = await request(port, '/codes.json');
     assert.equal(response.status, 502);
     assert.deepEqual(JSON.parse(response.body), { error: '收件服务返回 500' });
   });
 
   it('只接受指向本机回环地址的 Host、GET 与 HEAD，未知路径 404', async t => {
-    const port = await listen(t, createDashboardServer({ render: page, status, codes }));
+    const port = await listen(t, createDashboardServer(dashboard));
     assert.equal((await request(port, '/', { host: 'evil.example' })).status, 403);
     assert.equal((await request(port, '/', { host: `localhost:${port}` })).status, 200);
     assert.equal((await request(port, '/', { method: 'HEAD' })).status, 200);
@@ -189,6 +198,66 @@ describe('开发导航服务', () => {
     assert.equal(post.status, 405);
     assert.equal(post.headers.allow, 'GET, HEAD');
     assert.equal((await request(port, '/README.md')).status, 404);
+  });
+
+  it('重置只接受同源 POST，请求被拒绝时不会执行重置', async t => {
+    const reset = t.mock.fn(async () => undefined);
+    const port = await listen(t, createDashboardServer({ ...dashboard, reset }));
+    for (const method of ['GET', 'HEAD', 'OPTIONS']) {
+      const response = await request(port, '/reset-data', { method, origin: `http://127.0.0.1:${port}` });
+      assert.equal(response.status, 405);
+      assert.equal(response.headers.allow, 'POST');
+    }
+    for (const origin of [undefined, 'null', `http://localhost:${port}`, 'http://127.0.0.1:4206']) {
+      assert.equal((await request(port, '/reset-data', { method: 'POST', origin })).status, 403);
+    }
+    assert.equal(
+      (await request(port, '/reset-data', { method: 'POST', host: 'other.example', origin: 'http://other.example' }))
+        .status,
+      403
+    );
+    assert.equal(reset.mock.callCount(), 0);
+  });
+
+  it('等待后台重置和初始化结束，并拒绝并发重置', async t => {
+    const started = Promise.withResolvers();
+    const done = Promise.withResolvers();
+    const reset = t.mock.fn(() => {
+      started.resolve();
+      return done.promise;
+    });
+    const port = await listen(t, createDashboardServer({ ...dashboard, reset }));
+    const host = `localhost:${port}`;
+    const post = () => request(port, '/reset-data', { method: 'POST', host, origin: `http://${host}` });
+    const pending = post();
+    try {
+      assert.equal(await Promise.race([started.promise, pending]), undefined);
+      assert.equal((await post()).status, 409);
+      assert.equal((await request(port, '/status.json')).status, 200);
+    } finally {
+      done.resolve();
+    }
+    const response = await pending;
+    assert.equal(response.status, 200);
+    assert.deepEqual(JSON.parse(response.body), { ok: true });
+    assert.equal(reset.mock.callCount(), 1);
+  });
+
+  it('重置失败时在终端记录原因，页面可重试', async t => {
+    const log = t.mock.method(console, 'error', () => undefined);
+    const reset = t.mock.fn(async () => undefined);
+    reset.mock.mockImplementationOnce(async () => {
+      throw new Error('数据库启动失败');
+    });
+    const port = await listen(t, createDashboardServer({ ...dashboard, reset }));
+    const post = () => request(port, '/reset-data', { method: 'POST', origin: `http://127.0.0.1:${port}` });
+    const failed = await post();
+    assert.equal(failed.status, 500);
+    assert.match(JSON.parse(failed.body).error, /终端日志/);
+    assert.doesNotMatch(failed.body, /数据库启动失败/);
+    assert.match(log.mock.calls[0].arguments[0], /数据库启动失败/);
+    assert.equal((await post()).status, 200);
+    assert.equal(reset.mock.callCount(), 2);
   });
 });
 
