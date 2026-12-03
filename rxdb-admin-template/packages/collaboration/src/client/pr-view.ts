@@ -133,7 +133,7 @@ function placeOf(pr: PullRequest, requests: readonly BlockingRequest[], prId: st
 /** 冲突的出路（AC#3）：分支所有者更新分支，或分支所有者、有合并权的成员在合并预览里逐项选择。 */
 const conflictOutlet = '分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式';
 /** 检查不通过的出路（AC#3）：分支所有者修改后再推送。 */
-const checkOutlet = '分支所有者修改后再推送';
+const checkOutlet = '分支所有者到实体页修改、推送后重新生成合并预览';
 
 /**
  * 「数据 PR」分区：左侧是 PR 列表（新的在上，标题 + 状态），右侧是选中 PR 的详情——标题卡（状态、作者、说明与状态操作）、
@@ -152,6 +152,8 @@ export class PullRequestView {
   private readonly conflicted = new Set<string>();
   /** 正在刷新合并预览的变更请求。 */
   private refreshing: string | null = null;
+  /** 检查定位（ADMIN-US-255 AC#7）：点了哪条检查，改动里的差异表高亮那条记录的那个字段。 */
+  private located: { readonly prId: string; readonly recordId: string; readonly field: string | null } | null = null;
   selectedRecord: string | null = null;
   filter = 'all';
   tab: DetailTab = 'changes';
@@ -198,6 +200,7 @@ export class PullRequestView {
   show(prId: string, tab: DetailTab = 'changes'): void {
     this.selected = prId;
     this.selectedRecord = null;
+    this.located = null;
     this.tab = tab;
   }
   /** 成员在界面上的名字（邮箱），不在成员列表里时显示短标识。 */
@@ -458,14 +461,25 @@ export class PullRequestView {
     const candidate = detail.candidates[pr.candidateId];
     const parts: HTMLElement[] = [];
     if (!candidate.checks.length && !candidate.conflicts.length) parts.push(alert('检查全部通过', 'success'));
-    else parts.push(this.issueList(candidate));
+    else parts.push(this.issueList(pr, candidate));
     parts.push(this.recordPicker(pr, detail));
     return parts;
   }
+  /** 点一条检查：切到改动，差异表翻到并高亮那条记录的那个字段（ADMIN-US-255 AC#7）。 */
+  private locate(pr: PullRequest, recordId: string, field: string | null) {
+    this.located = { prId: pr.id, recordId, field };
+    this.tab = 'changes';
+    this.render();
+    globalThis.requestAnimationFrame?.(() =>
+      document
+        .querySelector<HTMLElement>('[data-testid="diff-field"][data-highlighted="true"]')
+        ?.scrollIntoView?.({ block: 'center' })
+    );
+  }
   /** 冲突与不通过的检查（AC#3），每项一行：在哪（记录显示名 · 字段标签）、检查的说明与出路。 */
-  private issueList(candidate: CandidateSummary): HTMLElement {
+  private issueList(pr: PullRequest, candidate: CandidateSummary): HTMLElement {
     const list = element('ul', '', 'space-y-2');
-    const issue = (kind: 'conflict' | 'check', where: string, outlet: string) => {
+    const issue = (kind: 'conflict' | 'check', where: string, outlet: string, locate?: HTMLElement) => {
       const item = element(
         'li',
         '',
@@ -478,6 +492,7 @@ export class PullRequestView {
         element('p', where, 'break-words font-medium', true),
         element('p', tx('出路：{v0}', { v0: tx(outlet) }), 'text-base-content/70', true)
       );
+      if (locate) text.append(locate);
       item.append(icon('circle-x', 'mt-0.5 size-4 shrink-0 text-error'), text);
       list.append(item);
     };
@@ -487,17 +502,25 @@ export class PullRequestView {
         tx('冲突：{v0}', { v0: this.place(candidate, conflict.recordId, conflict.field) }),
         conflictOutlet
       );
-    for (const check of candidate.checks)
+    for (const check of candidate.checks) {
+      const locate = button('在改动里查看', () => this.locate(pr, check.recordId, check.field), false, {
+        size: 'xs',
+        testid: 'diff-check'
+      });
+      locate.dataset['recordId'] = check.recordId;
+      if (check.field !== null) locate.dataset['field'] = check.field;
       issue(
         'check',
         tx('检查不通过：{v0}：{v1}', { v0: this.place(candidate, check.recordId, check.field), v1: tx(check.message) }),
-        checkOutlet
+        checkOutlet,
+        locate
       );
+    }
     return list;
   }
   /**
    * 一处冲突或检查在界面上的位置：「记录显示名 · 字段标签」（AC#3），整条记录的冲突写「整条记录」。记录取合并预览的结果，结果里没有时
-   * （被删除）取主干上的；都没读到时先写记录标识，读到之后重绘。
+   * （被删除）取主干上的；都没读到时写正在读取，读到之后重绘。不写记录标识（ADMIN-US-255 AC#7）。
    */
   private place(candidate: CandidateSummary, recordId: string, field: string | null): string {
     const schema = this.controller.schema();
@@ -505,7 +528,7 @@ export class PullRequestView {
     const row = rows
       .map(records => (records && Object.hasOwn(records, recordId) ? records[recordId] : undefined))
       .find(value => value !== undefined);
-    if (!schema || !row) return [recordId, field ?? tx('整条记录')].join(' · ');
+    if (!schema || !row) return tx('正在读取记录…');
     const name = titleOf(schemaModel(schema).entity(row.entity), recordId, row);
     return [name, field === null ? tx('整条记录') : tx(fieldText(schema, row.entity, field))].join(' · ');
   }
@@ -626,7 +649,7 @@ export class PullRequestView {
     const before = this.recordsAt(task.base);
     const after = this.recordsAt(task.head);
     const schema = this.controller.schema();
-    return before && after && schema ? diffTable(before, after, schema) : loading();
+    return before && after && schema ? diffTable(before, after, schema, { key: `source:${task.id}` }) : loading();
   }
   private run(command: Omit<Command, 'operationId'> | Record<string, unknown>) {
     return this.runLazily(() => command);
@@ -901,8 +924,12 @@ export class PullRequestView {
     const content = this.controller.candidateContent(candidate.id);
     const target = this.recordsAt(candidate.target);
     const schema = this.controller.schema();
+    const located = this.located?.prId === pr.id ? this.located : undefined;
     if (content && target && schema)
-      view.append(diffTable(target, content.records, schema), this.recordPicker(pr, detail));
+      view.append(
+        diffTable(target, content.records, schema, { key: `candidate:${candidate.id}`, highlight: located }),
+        this.recordPicker(pr, detail)
+      );
     else view.append(loading());
     const { details, open } = lazyDetails(`candidate-records:${candidate.id}`, this.disclosures);
     details.className = 'group/final rounded-box border border-base-300';
@@ -941,7 +968,7 @@ export class PullRequestView {
         { value: '', label: tx('（不指定）') },
         ...Object.entries(records).map(([id, row]) => ({
           value: id,
-          label: `${titleOf(model.entity(row.entity), id, row)}（${id}）`
+          label: titleOf(model.entity(row.entity), id, row)
         }))
       ],
       this.selectedRecord ?? ''
@@ -953,11 +980,12 @@ export class PullRequestView {
     };
     const box = element('div', '', 'grid gap-2 sm:max-w-md');
     box.append(picker.wrapper);
-    if (this.selectedRecord)
+    const viewing = this.selectedRecord === null ? undefined : records[this.selectedRecord];
+    if (this.selectedRecord && viewing)
       box.append(
         element(
           'p',
-          tx('当前查看记录：{v0}', { v0: this.selectedRecord }),
+          tx('当前查看记录：{v0}', { v0: titleOf(model.entity(viewing.entity), this.selectedRecord, viewing) }),
           'text-xs text-base-content/70 break-all',
           true
         )
@@ -1572,7 +1600,12 @@ function outlets(candidate: CandidateSummary): HTMLElement {
       )
     );
   if (candidate.checks.length)
-    line('check', tx('合并预览有 {v0} 项检查不通过：由分支所有者修改后再推送', { v0: candidate.checks.length }));
+    line(
+      'check',
+      tx('合并预览有 {v0} 项检查不通过：由分支所有者到实体页修改、推送后重新生成合并预览', {
+        v0: candidate.checks.length
+      })
+    );
   return box;
 }
 

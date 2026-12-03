@@ -4,7 +4,7 @@ import type { Records, WorkspaceSummary } from '../model.js';
 import { assetSchema } from '../schema.testing.js';
 import type { CollaborationController } from './controller.js';
 import type { Perform } from './elements.js';
-import { importLimit } from './import-anonymous.js';
+import { importLimit, type LocalRecords } from './import-anonymous.js';
 import { planImport } from './import-plan.js';
 import { importEntry, importPreview, noTaskNotice } from './workspace-view.js';
 
@@ -76,7 +76,7 @@ describe('工作区主栏', () => {
 describe('从本机数据导入的预览（ADMIN-US-239 步骤三）', () => {
   /** 当前分支上已有的「办公」；本机数据里两条新分类、一条同标识的「办公」，另有工作台里没有的实体。 */
   const current: Records = { office: { entity: 'AssetCategory', fields: { name: '办公', description: null } } };
-  const local = {
+  const local: LocalRecords = {
     records: {
       a: { entity: 'AssetCategory', fields: { name: '本机分类甲' } },
       b: { entity: 'AssetCategory', fields: { name: '本机分类乙' } },
@@ -85,7 +85,7 @@ describe('从本机数据导入的预览（ADMIN-US-239 步骤三）', () => {
     skipped: [{ entity: 'Note', count: 3 }]
   };
   /** 控制器替身：预览由真实的 planImport 算出，写入按给定的批次报告进度。 */
-  function importing(source = local, base = current, progress: [number, number][] = []) {
+  function importing(source: LocalRecords = local, base = current, progress: [number, number][] = []) {
     const { view, controller, perform } = setup();
     const preview = { schema: assetSchema, local: source, current: base, plan: planImport(source, base, assetSchema) };
     const importLocal = vi.fn(

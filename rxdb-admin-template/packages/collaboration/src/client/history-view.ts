@@ -195,7 +195,10 @@ function commitHistory(
     if (content && schema)
       body.append(
         element('h4', '这个版本的改动', 'text-sm font-semibold'),
-        changeTable(content.changes, schema, content.records),
+        changeTable(content.changes, schema, content.records, {
+          key: `history:${commit.id}`,
+          columns: ['改前', '改后']
+        }),
         element('h4', '这个版本的完整数据', 'text-sm font-semibold'),
         readOnlyRecords(content.records, schema)
       );

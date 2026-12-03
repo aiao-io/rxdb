@@ -3159,6 +3159,9 @@ importers:
       '@aiao/rxdb-adapter-supabase':
         specifier: workspace:*
         version: link:../../../packages/rxdb-adapter-supabase
+      '@aiao/rxdb-model':
+        specifier: workspace:*
+        version: link:../../../packages/rxdb-model
       '@aiao/rxdb-plugin-history':
         specifier: workspace:*
         version: link:../../../packages/rxdb-plugin-history

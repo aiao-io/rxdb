@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-239
 title: 首次载入、离线浏览与从本机数据导入
-status: Backlog
+status: In Progress
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-12-01
+updated: 2026-12-03
 tags: [admin, workbench, offline, import, collaboration]
 dependsOn:
   [ADMIN-US-204, ADMIN-US-229, ADMIN-US-230, ADMIN-US-238, ADMIN-US-249, ADMIN-US-250, ADMIN-US-225, ADMIN-US-237]
@@ -84,7 +84,29 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
+验收证据（三步已全部实现；三端用例写好，待全栈入口一轮复验后把 ⚠️ 改为 ✅。复验 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e`，单测在 `packages/collaboration` 下 `npx vitest run`）：
+
+- AC#1 ⚠️：`e2e/shell/first-load.spec.ts`「首次载入的进度（AC#1、AC#3）」逐页断言 `space-loading` 的 `data-loaded`、`data-total` 与「已载入 n / 共 m 个版本」，完成之前没有实体页、同步组与分支芯片。剩余版本数的口径（含旧合并带进来的侧枝，与之后各页实际下发之和一致）由 `src/server/read-projections.integration.spec.ts`「pages exchange records by whole merge groups on a chain mixing upgrade-era merges and squash merges」逐个页大小核对；进度换算与落盘 `src/client/team-tasks.spec.ts`「逐页报告已载入与总数」、`src/client/task-ledger.spec.ts`「首次载入的进度」；进度页 `src/client/space-loading.spec.ts`。
+- AC#2 ⚠️：同文件「载入中断（AC#2）」；续传不重复下载由 `team-tasks.spec.ts`「中途失败之后重新进入（关闭页面再打开）」在持久化的 PGlite 上验证（同一个库重开，已载入的版本不再下载）；暂停、恢复联网不续传、重试才续传 `src/client/controller.spec.ts`「断网：已暂停并写明原因……」。
+- AC#3 ⚠️：同文件「首次载入的进度（AC#1、AC#3）」（主干在载入途中前进、第二个标签页同一进度且不发下发请求）；排队与不自己续传 `team-tasks.spec.ts`「另一个标签页正在载入时排队、不另起下载……」。
+- AC#4 ⚠️：`e2e/shell/offline-browse.spec.ts` 编辑者与只读成员两条；「需要联网」说明 `src/client/mount.spec.ts`「离线冷启动打开依赖云端的页面（%s）」；预取与就绪标记 `mount.spec.ts`「工作台库打开之后先预取懒加载路由再交给离线外壳缓存……」；清单落盘 `controller.spec.ts`「读过的数据模式清单随本机副本落盘……」、`task-ledger.spec.ts`「数据模式清单随本机副本落盘」。
+- AC#5 ⚠️：`e2e/shell/import-local.spec.ts`「预览与确认（AC#5）」（在线与离线冷启动各一次）；比对当前分支、被跳过的实体与完整性检查 `src/client/import-plan.spec.ts`；对话框 `src/client/workspace-view.spec.ts`「从本机数据导入的预览」；没选完拒绝 `controller.spec.ts`「同标识记录没有逐条选完覆盖或跳过时拒绝导入」。
+- AC#6 ⚠️：同文件「分批写入（AC#6）」；超过单个版本上限不再拒绝、每批至多 500 条 `controller.spec.ts`「超过单个版本上限的导入不再拒绝」；独占段与逐批回调 `team-tasks.spec.ts`「从本机数据导入写进当前分支」。
+- AC#7、AC#8 ⚠️：同文件「权限与不自动导入（AC#7、AC#8）」。
+- AC#9 ✅：`src/client/team-database.spec.ts`（真实 RxDB）没有编辑权的授权快照下 `writeChanges()` 以 `PermissionDeniedError` 拒绝，分支上没有新增修改。
+- AC#10 ✅：`read-projections.integration.spec.ts`「answers the read functions for members only」对 `admin_commit_exchange` 断言非成员、别的应用与被撤成员都得到 NULL；「downloads exchange records……for members only」断言读取端对这三者报 `forbidden`。
+- AC#11 ⚠️：`first-load.spec.ts`「本机存储写不下（AC#11）」；注入点 `first-load-page` 抛错时这一页不导入 `team-tasks.spec.ts`「测试注入点 first-load-page……」；失败页文案 `space-loading.spec.ts`。
+- AC#12 ⚠️：`offline-browse.spec.ts`「应用升级之后（AC#12）」；按应用版本分代 `src/client/collaboration-sw.spec.ts`「按应用版本分代」；就绪标记 `src/client/offline-shell.spec.ts`「按应用版本记的离线就绪标记」。
+- AC#13 ⚠️：上述三个用例文件都用 `bilingual` 跑中英文两遍，三端由全栈入口一起跑。
+
+与技术笔记的出入：
+
+- 造主干版本不加夹具路由：用例改写下发请求的页大小（`p_limit` 改为 1），几次合并就分几页载入，主干版本数小、断言逐页成立；「每页 100 个、合并带进 150 个分支版本」的形状由集成测试按多种页大小核对。
+- 续传的证据放在 `team-tasks.spec.ts`（持久化 PGlite、同一个库重开），不另起 `team-exchange.integration.spec.ts`。
+- `import-anonymous.ts` 不改名（本机库下线时随 ADMIN-US-267 删去）；切批放在新增的 `src/client/import-plan.ts`。
+- 应用版本取页面上模块入口脚本地址的摘要（入口带内容哈希），不在构建时注入版本号。
+- 工作台里没有的实体在三端应用里造不出来（本机数据与工作台用同一份数据模式），被跳过的实体只有单测证据。
+- 分批与中途失败经测试上限 `import-batch-size` 与注入点 `import-batch` 观察，不造 10000 条记录。
 
 ## 交付阶段
 

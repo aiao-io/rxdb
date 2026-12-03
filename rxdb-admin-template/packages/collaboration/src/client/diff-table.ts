@@ -1,116 +1,396 @@
+/**
+ * 差异表（ADMIN-US-255 步骤一）：变更请求、历史页、推送确认与「我的修改」页共用的一份呈现。按实体分组（清单顺序，组标题是实体显示名与
+ * 条数），一条记录一组、标明新增、修改或删除，字段用字段标签、只列有变化的业务字段（系统字段不算修改），顶部写明三种变更各几条，
+ * 超过 500 条记录时分页。取值写法与冲突面板相同（`records-view.ts` 的 {@link cellText}）。
+ *
+ * @remarks
+ * 表内不出现记录标识、字段的内部名与 JSON：标识只在每条记录默认折叠的技术详情里，展开时才写进页面。`data-record-id` 与
+ * `data-field` 留给用例与检查定位。
+ */
 import type { ChangeSet, Records, SchemaManifest, Value } from '../model.js';
 import { canonical, rowAt } from '../records.js';
-import { schemaModel } from '../schema.js';
-import { badge, element, userElement, type BadgeTone } from './elements.js';
-import { fieldText } from './labels.js';
-import { cellText, titleOf } from './records-view.js';
+import { schemaModel, type EntityModel, type SchemaModel } from '../schema.js';
+import { badge, button, element, userElement, type BadgeTone } from './elements.js';
+import { entityText, fieldText } from './labels.js';
+import { cellText, titleOf, type RecordLookup } from './records-view.js';
 import { tx } from './translate.js';
 
 type Fields = Record<string, Value>;
 type Kind = 'insert' | 'delete' | 'update';
+/** 差异表里一条记录的标记：三种变更，加上检查定位到、本身没有改动的记录（`unchanged`，不计入条数）。 */
+type Shown = Kind | 'unchanged';
 
-const kinds: Record<Kind, { label: string; tone: BadgeTone }> = {
+const kinds: Record<Shown, { label: string; tone: BadgeTone }> = {
   insert: { label: '新增', tone: 'success' },
   delete: { label: '删除', tone: 'error' },
-  update: { label: '修改', tone: 'warning' }
+  update: { label: '修改', tone: 'warning' },
+  unchanged: { label: '未改动', tone: 'ghost' }
 };
 
-/** 差异表的表头：变更类型、记录、字段、合并前、合并后。 */
-function table(): { frame: HTMLElement; body: HTMLTableSectionElement } {
+/** 两侧的整份记录：改前一列的关联在改前的记录里找，改后一列在改后的记录里找。 */
+interface Sides {
+  readonly before: Records;
+  readonly after: Records;
+}
+
+/** 每页的记录数：分页只是渲染层的切片，条数按全部计。 */
+export const diffPageSize = 500;
+
+/** 差异表的选项。 */
+export interface DiffOptions {
+  /** 分页状态的键（如变更请求标识）：同一处差异表重绘时停在同一页；不传则每次从第一页起 */
+  readonly key?: string;
+  /** 关联的对方不在两份内容里时再找一次的函数（变更请求读主干内容，更新分支读本机库） */
+  readonly lookup?: RecordLookup;
+  /** 行级标注：按记录与字段返回标注文字（ADMIN-US-257 用），没有时返回 undefined */
+  readonly annotate?: (recordId: string, field: string) => string | undefined;
+  /** 检查定位：高亮这条记录的这个字段（`field` 为 null 时高亮整条记录），所在的页随之翻到 */
+  readonly highlight?: { readonly recordId: string; readonly field: string | null };
+  /** 取值两列的表头，默认「合并前」「合并后」 */
+  readonly columns?: readonly [before: string, after: string];
+}
+
+/** 差异表里的一条记录：标识、实体、变更类型、显示的标题与改前、改后的字段（某一侧没有这条记录时为 null）。 */
+interface DiffRecord {
+  readonly id: string;
+  readonly entity: string;
+  readonly kind: Shown;
+  readonly title: string;
+  readonly before: Fields | null;
+  readonly after: Fields | null;
+  /** 有变化的业务字段，按清单顺序 */
+  readonly fields: readonly string[];
+}
+
+/** 各个差异表停在第几页（从 0 起），按 {@link DiffOptions.key}。 */
+const pages = new Map<string, number>();
+
+const collator = new Intl.Collator('zh', { numeric: true });
+
+/** 有变化的业务字段：系统字段不算，按清单顺序，不在清单里的字段排在最后。 */
+function changedFields(entity: EntityModel | undefined, before: Fields, after: Fields): string[] {
+  const names = new Set([...Object.keys(before), ...Object.keys(after)]);
+  const declared = entity?.fields.map(field => field.name) ?? [];
+  const ordered = [
+    ...declared.filter(name => names.has(name)),
+    ...[...names].filter(name => !declared.includes(name)).sort()
+  ];
+  return ordered.filter(
+    name => !entity?.system.includes(name) && canonical(before[name] ?? null) !== canonical(after[name] ?? null)
+  );
+}
+
+/** 按清单的实体顺序、组内按标题（数字按大小）排序；同一实体里标题相同的几条按标识排序加序号。 */
+function ordered(
+  model: SchemaModel,
+  records: readonly Omit<DiffRecord, 'title'>[],
+  titles: Map<string, string>
+): DiffRecord[] {
+  const known = model.entities.map(entity => entity.entity);
+  const rank = (entity: string) => (known.includes(entity) ? known.indexOf(entity) : known.length);
+  const sorted = [...records].sort(
+    (a, b) =>
+      rank(a.entity) - rank(b.entity) ||
+      a.entity.localeCompare(b.entity) ||
+      collator.compare(titles.get(a.id)!, titles.get(b.id)!) ||
+      (a.id < b.id ? -1 : 1)
+  );
+  const keyOf = (record: Omit<DiffRecord, 'title'>) => `${record.entity}\u0000${titles.get(record.id)}`;
+  const total = new Map<string, number>();
+  for (const record of sorted) total.set(keyOf(record), (total.get(keyOf(record)) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return sorted.map(record => {
+    const title = titles.get(record.id)!;
+    const key = keyOf(record);
+    if (total.get(key)! < 2) return { ...record, title };
+    const index = (seen.get(key) ?? 0) + 1;
+    seen.set(key, index);
+    return { ...record, title: tx('{v0}（{v1}）', { v0: title, v1: index }) };
+  });
+}
+
+/** 一条记录的首行：变更类型、记录标题与默认折叠的技术详情（展开时才写进记录标识）。 */
+function recordHead(record: DiffRecord): HTMLTableRowElement {
+  const row = element('tr', '', 'bg-base-200/50');
+  const cell = element('td', '', '');
+  cell.colSpan = 3;
+  const line = element('div', '', 'flex flex-wrap items-center gap-2');
+  const title = userElement('span', record.title, 'font-medium');
+  title.dataset['testid'] = 'diff-record-title';
+  const details = element('details', '', 'ms-auto text-xs text-base-content/60');
+  details.append(element('summary', '技术详情', 'cursor-pointer'));
+  details.addEventListener('toggle', () => {
+    if (!details.open || details.children.length > 1) return;
+    details.append(element('p', tx('记录标识：{v0}', { v0: record.id }), 'mt-1 font-mono', true));
+  });
+  line.append(badge(kinds[record.kind].label, kinds[record.kind].tone), title, details);
+  cell.append(line);
+  row.append(cell);
+  return row;
+}
+
+/** 一个字段的差异行：字段标签、改前与改后（以浅红、浅绿底色区分），可带行级标注。 */
+function fieldRow(
+  schema: SchemaManifest,
+  sides: Sides,
+  record: DiffRecord,
+  field: string,
+  options: DiffOptions
+): HTMLTableRowElement {
+  const shown = (fields: Fields | null, records: Records) =>
+    fields === null ? tx('（不存在）') : cellText(schema, records, record.entity, field, fields[field], options.lookup);
+  const row = element('tr');
+  row.dataset['testid'] = 'diff-field';
+  row.dataset['field'] = field;
+  const highlighted =
+    options.highlight?.recordId === record.id &&
+    (options.highlight.field === null || options.highlight.field === field);
+  if (highlighted) {
+    row.dataset['highlighted'] = 'true';
+    row.className = 'outline outline-2 -outline-offset-2 outline-warning';
+  }
+  const after = userElement('td', shown(record.after, sides.after), 'bg-success/10');
+  const note = options.annotate?.(record.id, field);
+  if (note !== undefined) after.append(element('span', note, 'ms-2 badge badge-sm badge-info badge-soft'));
+  row.append(
+    element('td', tx(fieldText(schema, record.entity, field)), 'text-base-content/80'),
+    userElement('td', shown(record.before, sides.before), 'bg-error/10'),
+    after
+  );
+  return row;
+}
+
+/** 一个实体的分组：组标题（实体显示名与全部条数）与这一页里该实体的记录。 */
+function entityGroup(
+  schema: SchemaManifest,
+  sides: Sides,
+  entity: string,
+  count: number,
+  shown: readonly DiffRecord[],
+  options: DiffOptions
+): HTMLElement {
+  const group = element('section', '', 'space-y-2');
+  group.dataset['testid'] = 'diff-entity';
+  group.dataset['entity'] = entity;
+  const heading = element('h3', '', 'flex items-center gap-2 text-sm font-semibold');
+  heading.append(element('span', entityText(entity)), badge(String(count), 'ghost', true));
   const frame = element('div', '', 'overflow-x-auto rounded-box border border-base-300');
-  const node = element('table', '', 'table table-sm');
+  const table = element('table', '', 'table table-sm');
   const head = element('thead');
   const labels = element('tr');
-  ['变更类型', '记录', '字段', '合并前', '合并后'].forEach(label => labels.append(element('th', label)));
+  const [before, after] = options.columns ?? ['合并前', '合并后'];
+  ['字段', before, after].forEach(label => labels.append(element('th', label)));
   head.append(labels);
-  const body = element('tbody');
-  node.append(head, body);
-  frame.append(node);
-  return { frame, body };
-}
-
-/** 一条记录在差异表里的位置：记录标识、名称、实体（按清单显示字段标签与取值）与变更类型。 */
-interface DiffRow {
-  id: string;
-  name: string;
-  entity: string;
-  kind: Kind;
-}
-
-/**
- * 一条记录逐字段的差异行：取值相同的字段跳过；某边没有的字段显示为「（不存在）」，其余按清单显示（只显示日期的字段显示日期部分）。
- * 合并前、合并后两列分别以浅红、浅绿底色区分，文字保持正文颜色。
- */
-function appendDiff(
-  body: HTMLTableSectionElement,
-  schema: SchemaManifest,
-  records: Records,
-  row: DiffRow,
-  before: Fields,
-  after: Fields
-): void {
-  const shown = (fields: Fields, field: string) =>
-    Object.hasOwn(fields, field) ? cellText(schema, records, row.entity, field, fields[field]) : tx('（不存在）');
-  for (const field of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    if (canonical(before[field]) === canonical(after[field])) continue;
-    const tr = element('tr');
-    tr.dataset['recordId'] = row.id;
-    const kind = element('td');
-    kind.append(badge(kinds[row.kind].label, kinds[row.kind].tone));
-    const name = userElement('td', row.name, 'font-medium');
-    name.title = row.id;
-    tr.append(
-      kind,
-      name,
-      element('td', tx(fieldText(schema, row.entity, field))),
-      userElement('td', shown(before, field), 'bg-error/10'),
-      userElement('td', shown(after, field), 'bg-success/10')
-    );
-    body.append(tr);
+  table.append(head);
+  for (const record of shown) {
+    const body = element('tbody');
+    body.dataset['testid'] = 'diff-record';
+    body.dataset['recordId'] = record.id;
+    body.dataset['changeKind'] = record.kind;
+    body.append(recordHead(record), ...record.fields.map(field => fieldRow(schema, sides, record, field, options)));
+    table.append(body);
   }
+  frame.append(table);
+  group.append(heading, frame);
+  return group;
+}
+
+/** 顶部的条数：新增、修改、删除各几条（按全部记录计）。 */
+function summaryLine(all: readonly DiffRecord[]): HTMLElement {
+  const count = (kind: Kind) => all.filter(record => record.kind === kind).length;
+  const line = element(
+    'p',
+    tx('新增 {v0} 条 · 修改 {v1} 条 · 删除 {v2} 条', { v0: count('insert'), v1: count('update'), v2: count('delete') }),
+    'text-sm text-base-content/70',
+    true
+  );
+  line.dataset['testid'] = 'diff-summary';
+  line.dataset['inserts'] = String(count('insert'));
+  line.dataset['updates'] = String(count('update'));
+  line.dataset['deletes'] = String(count('delete'));
+  return line;
+}
+
+/** 翻页条：写明当前范围与总数，上一页、下一页。 */
+function pager(page: number, total: number, go: (page: number) => void): HTMLElement {
+  const last = Math.ceil(total / diffPageSize) - 1;
+  const nav = element('nav', '', 'flex flex-wrap items-center gap-2 text-sm');
+  nav.dataset['testid'] = 'diff-page';
+  nav.setAttribute('aria-label', tx('差异分页'));
+  const from = page * diffPageSize + 1;
+  const to = Math.min(total, (page + 1) * diffPageSize);
+  nav.append(
+    element('span', tx('第 {v0}–{v1} 条，共 {v2} 条', { v0: from, v1: to, v2: total }), 'text-base-content/70', true),
+    button('上一页', () => go(page - 1), page === 0, { size: 'xs' }),
+    button('下一页', () => go(page + 1), page >= last, { size: 'xs' })
+  );
+  return nav;
+}
+
+/** 起始页：检查定位到的记录所在的页，否则这处差异表上次停的页，都没有时第一页。 */
+function firstPage(all: readonly DiffRecord[], options: DiffOptions): number {
+  const last = Math.max(0, Math.ceil(all.length / diffPageSize) - 1);
+  const located = options.highlight ? all.findIndex(record => record.id === options.highlight!.recordId) : -1;
+  if (located >= 0) return Math.floor(located / diffPageSize);
+  return Math.min(last, options.key === undefined ? 0 : (pages.get(options.key) ?? 0));
+}
+
+/** 整张差异表：顶部条数、这一页的分组与翻页条，翻页时原地重绘；没有任何业务字段变化时写明没有数据变化。 */
+function diffView(schema: SchemaManifest, sides: Sides, all: DiffRecord[], options: DiffOptions): HTMLElement {
+  if (!all.length) return noChanges();
+  const frame = element('div', '', 'space-y-4');
+  frame.dataset['testid'] = 'diff-table';
+  const counts = new Map<string, number>();
+  for (const record of all)
+    counts.set(record.entity, (counts.get(record.entity) ?? 0) + (record.kind === 'unchanged' ? 0 : 1));
+  const show = (page: number) => {
+    if (options.key !== undefined) pages.set(options.key, page);
+    const shown = all.slice(page * diffPageSize, (page + 1) * diffPageSize);
+    const entities = [...new Set(shown.map(record => record.entity))];
+    frame.replaceChildren(
+      summaryLine(all),
+      ...entities.map(entity =>
+        entityGroup(
+          schema,
+          sides,
+          entity,
+          counts.get(entity)!,
+          shown.filter(record => record.entity === entity),
+          options
+        )
+      )
+    );
+    if (all.length > diffPageSize) frame.append(pager(page, all.length, show));
+  };
+  show(firstPage(all, options));
+  return frame;
 }
 
 /**
- * 两份记录逐记录、逐字段的差异表，记录按标识排序：新增、删除与修改各自标出；取值按清单显示。
- * 记录按自有属性取（{@link rowAt}）：`toString` 之类的记录标识不会取到原型上的成员。
+ * 检查定位到一条本身没有改动的记录（如关联的对方已被删除的维护记录）：照样列出它被定位的字段（`field` 为 null 时列全部业务字段），
+ * 标「未改动」、不计入条数；已在差异里或两侧都没有这条记录时为 undefined。
  */
-export function diffTable(before: Records, after: Records, schema: SchemaManifest): HTMLElement {
-  const { frame, body } = table();
+function located(
+  model: SchemaModel,
+  before: Records,
+  after: Records,
+  listed: readonly Omit<DiffRecord, 'title'>[],
+  options: DiffOptions
+): (Omit<DiffRecord, 'title'> & { title: string }) | undefined {
+  const target = options.highlight;
+  if (!target || listed.some(record => record.id === target.recordId)) return undefined;
+  const row = rowAt(after, target.recordId) ?? rowAt(before, target.recordId);
+  if (!row) return undefined;
+  const entity = model.entity(row.entity);
+  const fields = target.field === null ? (entity?.fields.map(field => field.name) ?? []) : [target.field];
+  return {
+    id: target.recordId,
+    entity: row.entity,
+    kind: 'unchanged',
+    title: titleOf(entity, target.recordId, row),
+    before: rowAt(before, target.recordId)?.fields ?? null,
+    after: rowAt(after, target.recordId)?.fields ?? null,
+    fields
+  };
+}
+
+/**
+ * 两份记录的差异表（变更请求的改动、合并预览相对主干）：新增、删除与修改各自标出，只列有变化的业务字段。
+ * 记录按自有属性取（{@link rowAt}）：`toString` 之类的记录标识不会取到原型上的成员。
+ *
+ * @param before - 改前的整份记录
+ * @param after - 改后的整份记录
+ * @param schema - 数据模式清单
+ * @param options - 分页键、关联查找、行级标注、检查定位与表头
+ * @returns 差异表，或「没有数据变化」
+ */
+export function diffTable(
+  before: Records,
+  after: Records,
+  schema: SchemaManifest,
+  options: DiffOptions = {}
+): HTMLElement {
   const model = schemaModel(schema);
-  const both = { ...before, ...after };
-  for (const id of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()) {
+  const titles = new Map<string, string>();
+  const records: Omit<DiffRecord, 'title'>[] = [];
+  for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) {
     const old = rowAt(before, id);
     const next = rowAt(after, id);
+    // 标识取自两边的自有键，至少一边有这条记录
+    const row = (next ?? old)!;
+    const entity = model.entity(row.entity);
+    const fields = changedFields(entity, old?.fields ?? {}, next?.fields ?? {});
+    if (!fields.length) continue;
     const kind: Kind =
       !old ? 'insert'
       : !next ? 'delete'
       : 'update';
-    // 标识取自两边的自有键，至少一边有这条记录
-    const row = (next ?? old)!;
-    const name = titleOf(model.entity(row.entity), id, row);
-    appendDiff(body, schema, both, { id, name, entity: row.entity, kind }, old?.fields ?? {}, next?.fields ?? {});
+    titles.set(id, titleOf(entity, id, row));
+    records.push({ id, entity: row.entity, kind, before: old?.fields ?? null, after: next?.fields ?? null, fields });
   }
-  if (!body.children.length) return noChanges();
-  return frame;
+  const context = located(model, before, after, records, options);
+  if (context) {
+    titles.set(context.id, context.title);
+    records.push(context);
+  }
+  return diffView(schema, { before, after }, ordered(model, records, titles), options);
+}
+
+/** 一条记录在一个版本里的全部单元合成一组：改前取第一次出现的前像，改后取最后的补丁；先插入后删除的不列。 */
+function mergedChanges(changes: readonly ChangeSet[]) {
+  const merged = new Map<string, { entity: string; first: Kind; last: Kind; before: Fields; after: Fields }>();
+  for (const change of changes) {
+    const entry = merged.get(change.entityId) ?? {
+      entity: change.entity,
+      first: change.operation,
+      last: change.operation,
+      before: {},
+      after: {}
+    };
+    for (const [field, value] of Object.entries(change.inversePatch ?? {}))
+      if (!Object.hasOwn(entry.before, field)) entry.before[field] = value;
+    Object.assign(entry.after, change.patch ?? {});
+    entry.last = change.operation;
+    merged.set(change.entityId, entry);
+  }
+  return [...merged].filter(([, entry]) => !(entry.first === 'insert' && entry.last === 'delete'));
 }
 
 /**
- * 一个提交自身的字段级变更表（列与 {@link diffTable} 相同）：「合并前」取单元的 `inversePatch`，「合并后」取 `patch`，
- * 只在一边出现的字段是新增或移除的字段。提交内容不可变，表格直接由服务端返回的单元生成，不需要再读父提交。
- * @param records 用来显示记录名称与关联目标名称的记录（通常是该提交时刻的整份记录）。
+ * 一个版本自身的变更表（历史页、推送确认、「我的修改」页）：与 {@link diffTable} 同一种呈现，改前取单元的 `inversePatch`，
+ * 改后取 `patch`。版本内容不可变，表格直接由服务端返回的单元生成，不需要再读父版本。
+ *
+ * @param changes - 版本的单元
+ * @param schema - 数据模式清单
+ * @param records - 用来显示记录名称与关联对方名称的记录（通常是该版本时刻的整份记录）
+ * @param options - 分页键、关联查找、行级标注、检查定位与表头
+ * @returns 变更表，或「没有数据变化」
  */
-export function changeTable(changes: readonly ChangeSet[], schema: SchemaManifest, records: Records = {}): HTMLElement {
-  const { frame, body } = table();
+export function changeTable(
+  changes: readonly ChangeSet[],
+  schema: SchemaManifest,
+  records: Records = {},
+  options: DiffOptions = {}
+): HTMLElement {
   const model = schemaModel(schema);
-  for (const change of changes) {
-    const fields = { ...change.inversePatch, ...change.patch };
-    const row = rowAt(records, change.entityId) ?? { entity: change.entity, fields };
-    const name = titleOf(model.entity(change.entity), change.entityId, row);
-    const target = { id: change.entityId, name, entity: change.entity, kind: change.operation };
-    appendDiff(body, schema, records, target, change.inversePatch ?? {}, change.patch ?? {});
+  const titles = new Map<string, string>();
+  const rows: Omit<DiffRecord, 'title'>[] = [];
+  for (const [id, entry] of mergedChanges(changes)) {
+    const entity = model.entity(entry.entity);
+    const kind: Kind =
+      entry.first === 'insert' ? 'insert'
+      : entry.last === 'delete' ? 'delete'
+      : 'update';
+    const before = kind === 'insert' ? null : entry.before;
+    const after = kind === 'delete' ? null : entry.after;
+    const fields = changedFields(entity, before ?? {}, kind === 'delete' ? {} : { ...entry.before, ...entry.after });
+    const shownFields = kind === 'update' ? fields.filter(field => Object.hasOwn(entry.after, field)) : fields;
+    if (!shownFields.length) continue;
+    const row = rowAt(records, id) ?? { entity: entry.entity, fields: { ...entry.before, ...entry.after } };
+    titles.set(id, titleOf(entity, id, row));
+    rows.push({ id, entity: entry.entity, kind, before, after, fields: shownFields });
   }
-  if (!body.children.length) return noChanges();
-  return frame;
+  return diffView(schema, { before: records, after: records }, ordered(model, rows, titles), options);
 }
 
 /** 没有任何字段变化时的说明。 */

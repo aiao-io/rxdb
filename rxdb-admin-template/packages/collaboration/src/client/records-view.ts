@@ -1,32 +1,90 @@
+import { formatEntityFieldValue } from '@aiao/rxdb-model';
 import type { DataRow, Records, SchemaManifest, Value } from '../model.js';
-import { schemaModel, type EntityModel, type SchemaModel } from '../schema.js';
+import {
+  decodeBoolean,
+  isMissing,
+  schemaModel,
+  type EntityModel,
+  type RecordField,
+  type SchemaModel
+} from '../schema.js';
 import { badge, element, userElement } from './elements.js';
-import { displayValue, entityText, fieldText } from './labels.js';
+import { datePart, entityText, fieldText, isDateOnly } from './labels.js';
 import { tx } from './translate.js';
 
-/** 记录在界面上的名称：实体标题字段的取值，没有时用记录标识。 */
-export const titleOf = (entity: EntityModel | undefined, id: string, row: DataRow) =>
-  String((entity?.title === undefined ? undefined : row.fields[entity.title]) ?? id);
+/**
+ * 按标识再找一条记录（ADMIN-US-255）：关联的对方不在调用方给的那份内容里时，由调用方再找一次——变更请求读主干内容，
+ * 更新分支读本机库。找不到返回 undefined。
+ */
+export type RecordLookup = (id: string) => DataRow | undefined;
+
+/** 记录里第一个非空的业务字段（不含关联：关联的取值是对方的标识）；实体不在清单里时按记录里的字段顺序。 */
+function firstValue(entity: EntityModel | undefined, row: DataRow): Value | undefined {
+  const names =
+    entity ?
+      entity.fields.filter(field => field.target === undefined).map(field => field.name)
+    : Object.keys(row.fields);
+  return names.map(name => row.fields[name]).find(value => !isMissing(value) && value !== undefined);
+}
 
 /**
- * 单元格里的取值：空值显示「—」，布尔值显示是 / 否，单值关联显示目标记录的名称（同一份记录里找得到时），
- * 只显示日期的日期字段只取日期部分；其余原样（用户数据不经词条表）。
+ * 记录在界面上的名称（ADMIN-US-255）：实体标题字段的取值；没有时取实体显示名加该记录第一个非空业务字段的值，
+ * 什么都没有时只写实体显示名。不回退到记录标识：标识只进技术详情。
+ */
+export function titleOf(entity: EntityModel | undefined, _id: string, row: DataRow): string {
+  const title = entity?.title === undefined ? undefined : row.fields[entity.title];
+  if (!isMissing(title ?? null)) return String(title);
+  const name = tx(entityText(row.entity));
+  const value = firstValue(entity, row);
+  return value === undefined ? name : `${name} ${String(value)}`;
+}
+
+/** 关联字段的取值：对方的记录标题；给定的记录与查找函数里都没有时写「（已删除的记录）」。 */
+function relationText(model: SchemaModel, records: Records, value: Value, lookup: RecordLookup | undefined): string {
+  const id = String(value);
+  const row = Object.hasOwn(records, id) ? records[id] : lookup?.(id);
+  return row ? titleOf(model.entity(row.entity), id, row) : tx('（已删除的记录）');
+}
+
+/** 属性字段的取值：布尔按落库形态解读、只记日期的字段取日期部分、枚举取选项文字，其余交平台的格式规则。 */
+function propertyText(field: RecordField, value: Value): string {
+  const { descriptor } = field;
+  if (descriptor.valueType === 'boolean') {
+    const decoded = decodeBoolean(value);
+    if (typeof decoded === 'boolean') return tx(decoded ? '是' : '否');
+  }
+  if (descriptor.valueType === 'date' && typeof value === 'string' && isDateOnly(field)) return datePart(value);
+  if (descriptor.valueType === 'enum') {
+    const label = descriptor.options?.[String(value)]?.label;
+    return label === undefined ? String(value) : tx(label);
+  }
+  if (['date', 'number', 'integer'].includes(descriptor.valueType))
+    return formatEntityFieldValue(descriptor.valueType, value, descriptor.format) || String(value);
+  return String(value);
+}
+
+/**
+ * 单元格里的取值（ADMIN-US-255 AC#2，差异表与冲突面板用同一套）：空值显示「—」；布尔显示「是」「否」，存成 0 与 1 时也一样；
+ * 只记日期的字段只显示年月日，其余日期时间与带格式的数字按平台实体表格的写法（`formatEntityFieldValue()`）；枚举有选项文字时
+ * 显示选项文字；关联显示对方的记录标题，找不到时写「（已删除的记录）」。用户数据不经词条表。
+ *
+ * @param lookup - 关联的对方不在 `records` 里时再找一次的函数
  */
 export function cellText(
   schema: SchemaManifest,
   records: Records,
   entity: string,
   field: string,
-  value: Value | undefined
+  value: Value | undefined,
+  lookup?: RecordLookup
 ): string {
   if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'boolean') return tx(value ? '是' : '否');
   const model = schemaModel(schema);
-  const relation = model.entity(entity)?.field(field)?.target !== undefined;
-  if (relation && typeof value === 'string' && records[value])
-    return titleOf(model.entity(records[value].entity), value, records[value]);
-  const shown = displayValue(schema, entity, field, value);
-  return typeof shown === 'object' ? JSON.stringify(shown) : String(shown);
+  const declared = model.entity(entity)?.field(field);
+  if (declared?.target !== undefined) return relationText(model, records, value, lookup);
+  if (declared) return propertyText(declared, value);
+  if (typeof value === 'boolean') return tx(value ? '是' : '否');
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
 /** 一个实体在表格里的列：标题字段在前，其余按清单顺序，只取这批记录里出现过的字段；不在清单里的字段排在最后。 */

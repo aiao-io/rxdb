@@ -1407,6 +1407,20 @@ export const collaborationEnglish: Record<string, string> = {
     'The merge preview has {v0} conflicts: the branch owner updates the branch, or the branch owner or a member with merge permission chooses how to resolve each one under Data changes',
   '合并预览有 {v0} 项检查不通过：由分支所有者修改后再推送':
     'The merge preview has {v0} failed checks: the branch owner fixes them and pushes again',
+  '记录标识：{v0}': 'Record ID: {v0}',
+  '新增 {v0} 条 · 修改 {v1} 条 · 删除 {v2} 条': '{v0} added · {v1} changed · {v2} deleted',
+  差异分页: 'Change pages',
+  '第 {v0}–{v1} 条，共 {v2} 条': 'Records {v0}–{v1} of {v2}',
+  上一页: 'Previous page',
+  下一页: 'Next page',
+  '分支所有者到实体页修改、推送后重新生成合并预览':
+    'the branch owner edits it on the entity page, pushes, and regenerates the merge preview',
+  在改动里查看: 'Show in changes',
+  '正在读取记录…': 'Loading record…',
+  '合并预览有 {v0} 项检查不通过：由分支所有者到实体页修改、推送后重新生成合并预览':
+    'The merge preview has {v0} failed checks: the branch owner edits them on the entity page, pushes, and regenerates the merge preview',
+  '（已删除的记录）': '(deleted record)',
+  未改动: 'Unchanged',
   请你审核这条变更请求: 'You were asked to review this change request',
   请你合并这条变更请求: 'You were asked to merge this change request',
   你批准或退回修改过的变更请求有了新版本: 'A change request you approved or sent back has a new version',
