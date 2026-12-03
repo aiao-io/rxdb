@@ -15,7 +15,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      'pnpm --dir apps/api exec wrangler dev --config wrangler.json --env local-first --env-file ../web-e2e/fixture.env --local --port 4411 --show-interactive-dev-session false',
+      'pnpm --dir apps/api exec wrangler dev --config wrangler.json --env local-first --env-file "$(pwd)/apps/web-e2e/fixture.env" --local --port 4411 --show-interactive-dev-session false',
     env: { CLOUDFLARE_INCLUDE_PROCESS_ENV: 'false' },
     url: 'http://127.0.0.1:4411',
     cwd: new URL('../../', import.meta.url).pathname,
