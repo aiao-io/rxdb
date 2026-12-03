@@ -46,7 +46,8 @@ function withoutInlineCode(line: string): string {
 }
 
 /**
- * 文档里给人读的文字：围栏代码块整块清空，行内代码、HTML 标签与链接地址删掉，代码标识因此不参与核对。
+ * 文档里给人读的文字：围栏代码块整块清空，行内代码与链接地址删掉，HTML 注释与标签换成空格（删掉的两侧不会拼成新词或新标签），
+ * 代码标识因此不参与核对。
  * 行数不变，报出的行号与原文一致。
  *
  * @param text - 文档原文
@@ -65,22 +66,10 @@ function proseLines(text: string): string[] {
       open = marker;
       return '';
     }
-    return withoutMarkup(withoutInlineCode(line)).replace(/\]\([^)]*\)/g, ']');
+    return withoutInlineCode(line)
+      .replace(/<!--[\s\S]*?-->|<\/?[A-Za-z][^<>]*>/g, ' ')
+      .replace(/\]\([^)]*\)/g, ']');
   });
-}
-
-/** 去掉 HTML 注释与标签；反复替换到不再变化，删除后拼出来的新标签也一并去掉。 */
-function withoutMarkup(line: string): string {
-  let previous: string;
-  let current = line;
-  do {
-    previous = current;
-    current = previous
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<\/?[A-Za-z][^<>]*>/g, '')
-      .replace(/<script\b/gi, '');
-  } while (current !== previous);
-  return current;
 }
 
 /**
