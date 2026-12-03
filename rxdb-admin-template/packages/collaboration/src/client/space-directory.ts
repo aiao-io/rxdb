@@ -30,9 +30,9 @@ export interface SpaceKey {
 const separator = '~';
 /** 原样保留的字符；其余（含 `_` 与分隔符）写成 `_` 加 4 位十六进制的 UTF-16 码元。全是 URI 非保留字符，路由器解码前后不变。 */
 const plain = /[^A-Za-z0-9.-]/g;
-// 纯字符段与 `_xxxx` 转义段交替；`_` 只能出现在转义段开头，两部分首字符不相交，
-// 回溯是线性的（写成 `(?:A|B)+$` 会被 CodeQL 判为多项式正则）。
-const escapedPart = /^(?:[A-Za-z0-9.-]+|_[0-9a-f]{4})(?:[A-Za-z0-9.-]*_[0-9a-f]{4})*[A-Za-z0-9.-]*$/;
+// 每一步要么吃一个纯字符、要么吃一个 `_xxxx` 转义；`_` 不在纯字符集里，两支首字符不相交，
+// 没有两种切分方式，回溯是线性的（纯字符写成 `+` 再与外层量词叠加会被 CodeQL 判为多项式正则）。
+const escapedPart = /^(?:[A-Za-z0-9.-]|_[0-9a-f]{4})+$/;
 
 const escapePart = (value: string) =>
   value.replace(plain, char => `_${char.charCodeAt(0).toString(16).padStart(4, '0')}`);

@@ -55,7 +55,9 @@ test(
     await expect(page.getByTestId('admin-widget-preferences')).toBeVisible();
     // 账号部件只显示头像：可见文字只有首字母，可访问名称带邮箱
     const account = page.getByTestId('account-menu').locator('summary');
-    await expect(account).toHaveAccessibleName(new RegExp(fixture.accounts.editor.email.replace(/[.+]/g, '\\$&')));
+    await expect(account).toHaveAccessibleName(
+      new RegExp(fixture.accounts.editor.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    );
     // 只数看得见的文字：innerText 会把只给读屏的 1×1 文字（「账号：」与邮箱）也算进去
     const visibleText = await account.evaluate(node => {
       const parts: string[] = [];

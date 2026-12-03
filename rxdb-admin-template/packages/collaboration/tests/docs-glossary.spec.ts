@@ -65,12 +65,22 @@ function proseLines(text: string): string[] {
       open = marker;
       return '';
     }
-    return withoutInlineCode(line)
+    return withoutMarkup(withoutInlineCode(line)).replace(/\]\([^)]*\)/g, ']');
+  });
+}
+
+/** 去掉 HTML 注释与标签；反复替换到不再变化，删除后拼出来的新标签也一并去掉。 */
+function withoutMarkup(line: string): string {
+  let previous: string;
+  let current = line;
+  do {
+    previous = current;
+    current = previous
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/<\/?[A-Za-z][^<>]*>/g, '')
-      .replace(/<script\b/gi, '')
-      .replace(/\]\([^)]*\)/g, ']');
-  });
+      .replace(/<script\b/gi, '');
+  } while (current !== previous);
+  return current;
 }
 
 /**
