@@ -23,11 +23,11 @@ import { useModelI18n } from '../i18n';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ListViewSettingsComponent {
+  #controller?: ListViewSettingsController;
   readonly #modelBinding = useModelI18n();
 
   readonly #destroyRef = inject(DestroyRef);
   private readonly root = viewChild.required<ElementRef<HTMLElement>>('settings');
-  #controller?: ListViewSettingsController;
   readonly fields = input.required<ListViewField[]>();
   readonly value = input.required<ListViewState>();
   readonly valueChange = output<ListViewState>();

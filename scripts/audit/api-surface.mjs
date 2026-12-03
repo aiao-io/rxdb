@@ -630,7 +630,11 @@ const NAMING = {
     'EntityDatabaseAccessScope',
     'EntityMetadataValidationInstance',
     'EntityPropertyAccessScope',
-    'RxDBAccessOptions'
+    'RxDBAccessOptions',
+    // 单条实体写入撞上属性唯一约束时，`SqliteRepository` 把原生错误归一成它，`rxdb-model` 的实体详情据此把冲突落到对应字段上。
+    // 与同族的 `RxDBCheckViolationError` / `RxDBExclusionViolationError` 并列，是写入口的约束错误；
+    // 叫 `Commit*` / `WorkingTree*` 等于宣称唯一约束是提交能力的一部分。
+    'RxDBUniqueViolationError'
   ],
   /** 全部包都不许有的新前缀 */
   bannedPrefixes: ['Index', 'Workspace'],

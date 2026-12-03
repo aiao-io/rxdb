@@ -46,6 +46,10 @@
         "kind": "value"
       },
       {
+        "name": "buildFieldTreeView",
+        "kind": "value"
+      },
+      {
         "name": "buildFormFields",
         "kind": "value"
       },
@@ -494,6 +498,10 @@
         "kind": "type"
       },
       {
+        "name": "FieldTreeViewItem",
+        "kind": "type"
+      },
+      {
         "name": "FieldValidationError",
         "kind": "type"
       },
@@ -531,6 +539,10 @@
       },
       {
         "name": "formatEntityFieldValue",
+        "kind": "value"
+      },
+      {
+        "name": "formatEntitySaveError",
         "kind": "value"
       },
       {

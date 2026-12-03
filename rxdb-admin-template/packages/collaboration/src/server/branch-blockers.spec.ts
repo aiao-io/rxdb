@@ -414,7 +414,7 @@ describe('按分支预读：合并、一键合并与撤销读分支名下的全�
     });
     // 两条命令有共同的行锁：PostgreSQL 上后到的一条等先到的提交，撤销不会按旧的审核记录裁决、却写在乙新的退回修改之后
     expect(space.lastLocked).toEqual(['cr-a', 'cr-b']);
-    expect(space.lastLocked).toEqual(expect.arrayContaining(sendBack));
+    expect(space.lastLocked).toEqual(expect.arrayContaining([...sendBack]));
     expect(blockers(space.state, 'cr-b').map(item => `${item.reviewerId}@${item.prId}`)).toEqual(['yi@cr-b']);
   });
 });

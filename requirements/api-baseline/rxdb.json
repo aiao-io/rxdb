@@ -2410,6 +2410,10 @@
         "kind": "type"
       },
       {
+        "name": "RxDBUniqueViolationError",
+        "kind": "both"
+      },
+      {
         "name": "SchemaManager",
         "kind": "type"
       },
