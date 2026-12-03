@@ -13,10 +13,12 @@ const props = withDefaults(
     height?: string;
     /** 面板最小高度 */
     minHeight?: string;
+    /** 面板最大高度 */
+    maxHeight?: string;
     /** 面板附加 class（对齐 CDK Dialog 的 `panelClass`） */
     panelClass?: string;
   }>(),
-  { width: '', minWidth: '', height: '', minHeight: '', panelClass: '' }
+  { width: '', minWidth: '', height: '', minHeight: '', maxHeight: '', panelClass: '' }
 );
 
 const emit = defineEmits<{
@@ -33,7 +35,8 @@ const paneStyle: CSSProperties = {
   width: props.width,
   minWidth: props.minWidth,
   height: props.height,
-  minHeight: props.minHeight
+  minHeight: props.minHeight,
+  maxHeight: props.maxHeight
 };
 
 const onOpenChange = (open: boolean): void => {

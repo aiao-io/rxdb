@@ -1998,6 +1998,15 @@ describe('EntityList（真实组件）', () => {
       );
     }
 
+    it('新增对话框随内容定高，最高不超过视口', async () => {
+      const { component } = await renderList();
+      await openCreate(component);
+      const overlay = pane()!;
+      expect(overlay.style.height).toBe('');
+      expect(overlay.style.minHeight).toBe('');
+      expect(overlay.style.maxHeight).toBe('calc(100dvh - 1rem)');
+    });
+
     it('新增对话框：输入后发出 true，继续输入不重复发出，取消后回到 false', async () => {
       const { child, component } = await renderList();
       await openCreate(component);
@@ -2035,8 +2044,12 @@ describe('EntityList（真实组件）', () => {
       typeTitle('edited-but-closed');
       expect(reportsOf(child)).toEqual([true]);
 
-      document.body.querySelector<HTMLElement>('.rxdb-dialog-overlay')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
-      document.body.querySelector<HTMLElement>('.rxdb-dialog-overlay')!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
+      document.body
+        .querySelector<HTMLElement>('.rxdb-dialog-overlay')!
+        .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+      document.body
+        .querySelector<HTMLElement>('.rxdb-dialog-overlay')!
+        .dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
       await vi.waitFor(() => expect(pane()).toBeNull());
       expect(reportsOf(child)).toEqual([true, false]);
       expect(await findTitles()).toEqual(['edit-me']);

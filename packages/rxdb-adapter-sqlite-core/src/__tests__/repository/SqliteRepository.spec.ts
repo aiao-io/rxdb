@@ -1,4 +1,14 @@
-import { type EntityUpdateData, getEntityStatus, RxDB, SyncType } from '@aiao/rxdb';
+import {
+  Entity,
+  EntityBase,
+  type EntityType,
+  type EntityUpdateData,
+  getEntityStatus,
+  PropertyType,
+  RxDB,
+  RxDBUniqueViolationError,
+  SyncType
+} from '@aiao/rxdb';
 import { describe, expect, it } from 'vitest';
 import { SqliteRepository } from '../../repository/SqliteRepository.js';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';
@@ -39,10 +49,20 @@ class RepositoryTestAdapter extends RxDBAdapterSqliteBase {
   }
 }
 
-const createRxdb = (dbName: string): RxDB => {
+@Entity({
+  name: 'Category',
+  namespace: 'assets',
+  tableName: 'asset_category',
+  properties: [{ name: 'label', columnName: 'name', type: PropertyType.string, unique: true }]
+})
+class Category extends EntityBase {
+  declare label: string;
+}
+
+const createRxdb = (dbName: string, entities: EntityType[] = [Todo]): RxDB => {
   const rxdb = new RxDB({
     dbName,
-    entities: [Todo],
+    entities,
     sync: { local: { adapter: 'noop' }, type: SyncType.None }
   });
   rxdb.schemaManager.init();
@@ -161,6 +181,36 @@ describe('SqliteRepository', () => {
     await expect(repository.count({ where: { combinator: 'and', rules: [] } })).resolves.toBe(5);
     expect(adapter.queryCalls[0].sql).toContain('SELECT COUNT');
   });
+
+  it.each(['create', 'update'] as const)('%s 将本表唯一列冲突映射到实体属性', async operation => {
+    const rxdb = createRxdb(`sqlite-core-unique-${operation}`, [Category]);
+    const cause = new RxDBAdapterSqliteError('UNIQUE constraint failed: assets$asset_category.name');
+    const adapter = new RepositoryTestAdapter(rxdb, async () => {
+      throw cause;
+    });
+    const repository = new SqliteRepository(adapter, Category);
+    const entity = rxdb.entityManager.instantiate(Category, { label: '办公设备' });
+
+    const save = operation === 'create' ? repository.create(entity) : repository.update(entity, { label: '网络设备' });
+
+    await expect(save).rejects.toBeInstanceOf(RxDBUniqueViolationError);
+    await expect(save).rejects.toMatchObject({ namespace: 'assets', entity: 'Category', field: 'label', cause });
+  });
+
+  it.each(['other$asset_category.name', 'assets$asset_category.name, assets$asset_category.id'])(
+    '保留其它表或复合唯一约束的原始错误：%s',
+    async target => {
+      const rxdb = createRxdb('sqlite-core-unique-unmatched', [Category]);
+      const cause = new RxDBAdapterSqliteError(`UNIQUE constraint failed: ${target}`);
+      const adapter = new RepositoryTestAdapter(rxdb, async () => {
+        throw cause;
+      });
+      const repository = new SqliteRepository(adapter, Category);
+      const entity = rxdb.entityManager.instantiate(Category, { label: '办公设备' });
+
+      await expect(repository.create(entity)).rejects.toBe(cause);
+    }
+  );
 
   it('create 生成 INSERT 语句并强制刷新缓存', async () => {
     const rxdb = createRxdb('sqlite-core-repo-create');

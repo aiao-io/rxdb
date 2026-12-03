@@ -1,4 +1,13 @@
-import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, type EntityType } from '@aiao/rxdb';
+import {
+  Entity,
+  EntityBase,
+  getEntityMetadata,
+  PropertyType,
+  RelationKind,
+  RxDB,
+  RxDBUniqueViolationError,
+  type EntityType
+} from '@aiao/rxdb';
 import {
   buildDetailTabs,
   type EntityFormData,
@@ -215,26 +224,57 @@ describe('EntityDetailComponent（真实组件）', () => {
     expect(closeSpy).not.toHaveBeenCalled();
   });
 
-  it('校验失败与保存失败写入错误面板状态，修改字段后清空（US-104）', () => {
-    const { component } = createWithDialog(dialogData());
+  it('字段校验反馈贴近输入框，修正一个字段时保留其他错误（US-104）', () => {
+    const data = dialogData();
+    const { component, fixture } = createWithDialog({
+      ...data,
+      formFields: data.formFields!.map(field => ({ ...field, required: true })),
+      formData: { title: '', count: null }
+    });
+    const dialog: HTMLElement = fixture.nativeElement;
+    const title = dialog.querySelector<HTMLInputElement>('fieldset input[type="text"]')!;
+    const count = dialog.querySelector<HTMLInputElement>('fieldset input[type="number"]')!;
+    expect(title.hasAttribute('aria-invalid')).toBe(false);
 
     component.onSave();
-    expect(component.formErrors()?.errors[0]?.message).toContain('是必填项');
-    expect(component.saveError()).toBeNull();
+    fixture.detectChanges();
+    for (const input of [title, count]) {
+      const error = input.closest('fieldset')?.querySelector('[role="alert"]');
+      expect(error?.textContent).toContain('是必填项');
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      expect(input.getAttribute('aria-describedby')).toBe(error?.id);
+    }
+    expect(dialog.querySelector('[data-testid="entity-detail-errors"]')).toBeNull();
 
-    component.onFieldChanged({ field: 'title', type: 'string', value: '第一组', previousValue: '' });
-    expect(component.formErrors()).toBeNull();
-    expect(component.saveError()).toBeNull();
+    title.value = '第一组';
+    title.dispatchEvent(new Event('input', { bubbles: true }));
+    title.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
+    expect(title.closest('fieldset')?.querySelector('[role="alert"]')).toBeNull();
+    expect(title.hasAttribute('aria-describedby')).toBe(false);
+    expect(count.closest('fieldset')?.querySelector('[role="alert"]')?.textContent).toContain('是必填项');
   });
 
-  it('保存失败写入 saveError 状态且对话框不关闭（US-104）', async () => {
+  it.each([
+    ['其它写入失败', new Error('写入被拒'), '保存失败：写入被拒'],
+    [
+      '唯一字段冲突',
+      new RxDBUniqueViolationError(
+        'test',
+        'DetailGroup',
+        'title',
+        new Error('UNIQUE constraint failed: test$DetailGroup.title')
+      ),
+      '保存失败：标题已存在，请修改后重试。'
+    ]
+  ])('%s在对话框内给出可读反馈（US-104）', async (_, error, message) => {
     const { component } = createWithDialog(dialogData());
 
     component.onFieldChanged({ field: 'title', type: 'string', value: '落不进去', previousValue: '' });
-    vi.spyOn(repoOf(), 'create').mockRejectedValueOnce(new Error('写入被拒'));
+    vi.spyOn(repoOf(), 'create').mockRejectedValueOnce(error);
     component.onSave();
     await FLUSH();
-    expect(component.saveError()).toContain('保存失败：写入被拒');
+    expect(component.saveError()).toBe(message);
     expect(closeSpy).not.toHaveBeenCalled();
   });
 

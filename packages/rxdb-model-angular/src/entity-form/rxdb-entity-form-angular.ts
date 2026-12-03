@@ -4,6 +4,7 @@ import {
   type EntityFormData,
   type FormFieldChangeEvent,
   type FormFieldConfig,
+  type FormFieldValidationError,
   type FormMode,
   type FormValidationResult,
   type RelatedEntityItem,
@@ -16,6 +17,8 @@ import { injectEntityForm } from '../headless/bindings';
 import { useModelI18n } from '../i18n';
 import { FormSelectComponent } from './form-select.component';
 
+let nextFormId = 0;
+
 /**
  * 元数据驱动表单组件：按字段类型渲染对应输入控件，支持 create / edit / view 三模式；
  * 解析、格式化与校验全部委托 @aiao/rxdb-model。
@@ -25,6 +28,8 @@ import { FormSelectComponent } from './form-select.component';
   imports: [DatePipe, JsonPipe, NgTemplateOutlet, FormSelectComponent],
   template: `<form class="grid grid-cols-1 gap-4 md:grid-cols-2" (submit)="$event.preventDefault(); onSubmit()">
     @for (field of editableFields(); track field.field) {
+      @let error = errorMessages().get(field.field);
+      @let errorId = error ? formId + '-error-' + field.field : null;
       <fieldset class="fieldset" [class.md:col-span-2]="isWideField(field)">
         <legend class="fieldset-legend">
           {{ field.displayName }}
@@ -39,6 +44,8 @@ import { FormSelectComponent } from './form-select.component';
             @case ('boolean') {
               <input
                 class="toggle"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [checked]="!!formData()[field.field]"
                 (change)="onFieldChange(field, $any($event.target).checked)"
                 type="checkbox"
@@ -47,6 +54,7 @@ import { FormSelectComponent } from './form-select.component';
             @case ('enum') {
               <rxdb-form-select
                 [allowEmpty]="!!field.nullable"
+                [errorId]="errorId"
                 [label]="field.displayName"
                 [options]="enumSelectOptions(field)"
                 [placeholder]="t('text.98057319c7')"
@@ -57,6 +65,8 @@ import { FormSelectComponent } from './form-select.component';
             @case ('date') {
               <input
                 class="input"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [type]="dateInputType(field)"
                 [value]="formData()[field.field] ? ($any(formData()[field.field]) | date: datePipeFormat(field)) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -66,6 +76,8 @@ import { FormSelectComponent } from './form-select.component';
               <div class="flex items-center gap-2">
                 <input
                   class="input flex-1"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [attr.max]="numericBounds(field).max"
                   [attr.min]="numericBounds(field).min"
                   [attr.step]="numericBounds(field).step ?? 'any'"
@@ -83,6 +95,8 @@ import { FormSelectComponent } from './form-select.component';
               <div class="flex items-center gap-2">
                 <input
                   class="input flex-1"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [attr.max]="numericBounds(field).max"
                   [attr.min]="numericBounds(field).min"
                   [attr.step]="numericBounds(field).step ?? '1'"
@@ -99,6 +113,8 @@ import { FormSelectComponent } from './form-select.component';
             @case ('bigint') {
               <input
                 class="input"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? ''"
                 [value]="formData()[field.field] ?? ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -109,6 +125,8 @@ import { FormSelectComponent } from './form-select.component';
             @case ('binary') {
               <textarea
                 class="textarea min-h-16 font-mono"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? t('text.0f4507b76e')"
                 [value]="binaryToHex(formData()[field.field])"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -121,6 +139,8 @@ import { FormSelectComponent } from './form-select.component';
                     <label class="flex items-center gap-2">
                       <input
                         class="checkbox"
+                        [attr.aria-describedby]="errorId"
+                        [attr.aria-invalid]="errorId ? true : null"
                         [checked]="multiSelected(field, val)"
                         [disabled]="enumOptionDisabled(field, val)"
                         (change)="onMultiSelectChange(field, val, $any($event.target).checked)"
@@ -136,6 +156,8 @@ import { FormSelectComponent } from './form-select.component';
               } @else {
                 <input
                   class="input"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? t('text.07a7f1dd37')"
                   [value]="$any(formData()[field.field] ?? []).join(', ')"
                   (change)="onFieldChange(field, $any($event.target).value)"
@@ -146,6 +168,8 @@ import { FormSelectComponent } from './form-select.component';
             @case ('numberArray') {
               <input
                 class="input"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? t('text.65c1f50349')"
                 [value]="$any(formData()[field.field] ?? []).join(', ')"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -155,6 +179,8 @@ import { FormSelectComponent } from './form-select.component';
             @case ('json') {
               <textarea
                 class="textarea min-h-24"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? 'JSON'"
                 [value]="formData()[field.field] !== null ? (formData()[field.field] | json) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -163,6 +189,8 @@ import { FormSelectComponent } from './form-select.component';
             @case ('keyValue') {
               <textarea
                 class="textarea min-h-24"
+                [attr.aria-describedby]="errorId"
+                [attr.aria-invalid]="errorId ? true : null"
                 [placeholder]="field.placeholder ?? 'JSON'"
                 [value]="formData()[field.field] !== null ? (formData()[field.field] | json) : ''"
                 (change)="onFieldChange(field, $any($event.target).value)"
@@ -173,6 +201,7 @@ import { FormSelectComponent } from './form-select.component';
               <div class="flex items-center gap-2">
                 <rxdb-form-select
                   [allowEmpty]="true"
+                  [errorId]="errorId"
                   [label]="field.displayName"
                   [options]="relatedSelectOptions(field)"
                   [placeholder]="t('text.98057319c7')"
@@ -195,12 +224,16 @@ import { FormSelectComponent } from './form-select.component';
                 <div class="flex items-center gap-2">
                   <input
                     class="h-9 w-12 cursor-pointer border-0 bg-transparent"
+                    [attr.aria-describedby]="errorId"
+                    [attr.aria-invalid]="errorId ? true : null"
                     [value]="colorValue(field)"
                     (change)="onFieldChange(field, $any($event.target).value)"
                     type="color"
                   />
                   <input
                     class="input flex-1"
+                    [attr.aria-describedby]="errorId"
+                    [attr.aria-invalid]="errorId ? true : null"
                     [placeholder]="field.placeholder ?? '#rrggbb'"
                     [value]="formData()[field.field] ?? ''"
                     (change)="onFieldChange(field, $any($event.target).value)"
@@ -210,6 +243,8 @@ import { FormSelectComponent } from './form-select.component';
               } @else if (isTextareaFormat(field)) {
                 <textarea
                   class="textarea min-h-16"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? ''"
                   [value]="formData()[field.field] ?? ''"
                   (change)="onFieldChange(field, $any($event.target).value)"
@@ -217,6 +252,8 @@ import { FormSelectComponent } from './form-select.component';
               } @else {
                 <input
                   class="input"
+                  [attr.aria-describedby]="errorId"
+                  [attr.aria-invalid]="errorId ? true : null"
                   [placeholder]="field.placeholder ?? ''"
                   [type]="textInputType(field)"
                   [value]="formData()[field.field] ?? ''"
@@ -225,6 +262,9 @@ import { FormSelectComponent } from './form-select.component';
               }
             }
           }
+        }
+        @if (errorId) {
+          <p class="text-error text-sm" [id]="errorId" role="alert">{{ error }}</p>
         }
         @if (field.helpText) {
           <p class="label">{{ field.helpText }}</p>
@@ -243,9 +283,15 @@ import { FormSelectComponent } from './form-select.component';
 export class EntityFormComponent {
   readonly #modelBinding = useModelI18n();
   #lastInputData: EntityFormData | undefined;
+  protected readonly formId = `rxdb-entity-form-${nextFormId++}`;
+  protected readonly errorMessages = computed(
+    () => new Map(this.fieldErrors()?.map(({ field, message }) => [field, message]))
+  );
 
   readonly fields = input.required<FormFieldConfig[]>();
   readonly data = input.required<EntityFormData>();
+  /** 要在对应控件旁显示的字段错误。 */
+  readonly fieldErrors = input<readonly FormFieldValidationError[]>();
   readonly mode = input<FormMode>('view');
   readonly relatedEntityProvider = input<RelatedEntityProvider>();
   /** 渲染可编辑关联字段的扩展操作。 */

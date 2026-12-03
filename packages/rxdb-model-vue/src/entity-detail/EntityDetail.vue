@@ -32,9 +32,11 @@ import {
   createEntityDirtyTracker,
   entityToFormData,
   formDataToEntityChanges,
+  formatEntitySaveError,
   localizeEntityFormFields,
   localizeEntityMetadata,
   refreshFormValidationResult,
+  revalidateFormField,
   validateForm
 } from '@aiao/rxdb-model';
 import { injectRxDBRef } from '@aiao/rxdb-vue';
@@ -154,7 +156,7 @@ const loadError = ref<string | null>(null);
 
 /** 落库失败：可读原因进错误面板（不再只进 console，US-104）。 */
 const saveErrorMessage = (error: unknown): string =>
-  t('text.6ba723c9e6', { p0: error instanceof Error ? error.message : String(error) });
+  formatEntitySaveError(error, metadataValue.value, formFieldsValue.value, modelI18n);
 
 /** 加载失败：可读原因进错误面板（与保存失败同形）。 */
 const loadErrorMessage = (error: unknown): string =>
@@ -460,7 +462,7 @@ const onFieldChanged = (event: FormFieldChangeEvent): void => {
   } else if (databaseRef && props.entityId) {
     editFormChanges.value = { ...editFormChanges.value, [event.field]: event.value };
   }
-  formErrors.value = null;
+  formErrors.value = revalidateFormField(formErrors.value, formFieldsValue.value, event, modelI18n);
   saveError.value = null;
   dirtyTracker.recordField(event);
   emit('fieldChanged', event);
@@ -626,6 +628,7 @@ defineExpose({
           <EntityForm
             v-if="tab.type === 'form'"
             :data="formDataValue"
+            :field-errors="displayedFormErrors?.errors"
             :fields="formFieldsValue"
             :mode="formModeValue"
             :related-entity-provider="relatedEntityProviderValue"
@@ -663,20 +666,12 @@ defineExpose({
         </TabsPanel>
       </Tabs>
 
-      <!-- 校验 / 保存错误面板（US-104）：只转发不渲染时用户看不到任何反馈 -->
       <div
-        v-if="formErrors !== null || saveError !== null || loadError !== null"
+        v-if="saveError !== null || loadError !== null"
         class="border-base-300 flex shrink-0 flex-col gap-1 border-t px-4 py-3 text-sm"
         data-testid="entity-detail-errors"
         role="alert"
       >
-        <span
-          v-for="error in displayedFormErrors?.errors ?? []"
-          :key="`${error.field}:${error.message}`"
-          class="text-error"
-        >
-          {{ error.message }}
-        </span>
         <span
           v-if="saveError !== null"
           class="text-error"
@@ -720,6 +715,7 @@ defineExpose({
   display: flex;
   flex-direction: column;
   height: 100%;
+  max-height: inherit;
   overflow: hidden;
 }
 </style>

@@ -16,10 +16,12 @@ import {
   buildFormFields,
   createEntityDirtyTracker,
   entityToFormData,
+  formatEntitySaveError,
   formDataToEntityChanges,
   localizeEntityFormFields,
   localizeEntityMetadata,
   refreshFormValidationResult,
+  revalidateFormField,
   validateForm
 } from '@aiao/rxdb-model';
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
@@ -495,7 +497,7 @@ export class EntityDetailComponent implements OnDestroy {
     if (this.isCreateMode()) {
       this.draftFormData.update(d => ({ ...d, [event.field]: event.value }));
     }
-    this.formErrors.set(null);
+    this.formErrors.update(errors => revalidateFormField(errors, this.formFieldsValue, event, this.modelI18n));
     this.saveError.set(null);
     this.#dirty.recordField(event);
     this.fieldChanged.emit(event);
@@ -654,7 +656,7 @@ export class EntityDetailComponent implements OnDestroy {
 
   /** 落库失败：可读原因进错误面板（不再只进 ErrorHandler，US-104）。 */
   #saveErrorMessage(error: unknown): string {
-    return this.t('text.6ba723c9e6', { p0: error instanceof Error ? error.message : String(error) });
+    return formatEntitySaveError(error, this.metadataValue, this.formFieldsValue, this.modelI18n);
   }
 }
 
@@ -667,8 +669,7 @@ export function openEntityCreateDialog(
     ...entityDialogContainer,
     width: 'min(720px, calc(100vw - 1rem))',
     minWidth: 'min(400px, calc(100vw - 1rem))',
-    height: '80vh',
-    minHeight: '300px',
+    maxHeight: 'calc(100dvh - 1rem)',
     panelClass: 'entity-detail-dialog',
     data: { ...data, formMode: 'create' } satisfies EntityDetailDialogData
   });

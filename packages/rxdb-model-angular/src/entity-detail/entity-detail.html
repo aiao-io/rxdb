@@ -25,6 +25,7 @@
         @if (tab.type === 'form') {
           <rxdb-entity-form
             [data]="formDataValue"
+            [fieldErrors]="displayedFormErrors?.errors"
             [fields]="formFieldsValue"
             [mode]="formModeValue"
             [relatedEntityProvider]="relatedEntityProviderValue"
@@ -55,16 +56,12 @@
     }
   </div>
 
-  <!-- 校验 / 保存错误面板（US-104）：只转发不渲染时用户看不到任何反馈 -->
-  @if (formErrors() !== null || saveError() !== null || loadError() !== null) {
+  @if (saveError() !== null || loadError() !== null) {
     <div
       class="border-base-300 flex shrink-0 flex-col gap-1 border-t px-4 py-3 text-sm"
       data-testid="entity-detail-errors"
       role="alert"
     >
-      @for (error of displayedFormErrors?.errors ?? []; track error.field + ':' + error.message) {
-        <span class="text-error">{{ error.message }}</span>
-      }
       @if (saveError() !== null) {
         <span class="text-error">{{ saveError() }}</span>
       }

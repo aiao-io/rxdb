@@ -30,10 +30,12 @@ import {
   cn,
   createEntityDirtyTracker,
   entityToFormData,
+  formatEntitySaveError,
   formDataToEntityChanges,
   localizeEntityFormFields,
   localizeEntityMetadata,
   refreshFormValidationResult,
+  revalidateFormField,
   validateForm
 } from '@aiao/rxdb-model';
 import { useHasRxDBProvider, useRxDBOptional } from '@aiao/rxdb-react';
@@ -276,7 +278,7 @@ export function EntityDetail({
   /** 校验错误面板：最近一次提交的校验结果（Angular/Vue 同语义）。 */
   const [formErrors, setFormErrors] = useState<FormValidationResult | null>(null);
   /** 保存失败原因（校验错误以外的落库错误）。 */
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<{ cause: unknown } | null>(null);
   /** 关系列表装配代次：换库时递增，关系 tab 的列表随之重建，旧库的列表状态不带进新库（Vue 侧 relationListKey）。 */
   const [relationListKey, setRelationListKey] = useState(0);
 
@@ -430,12 +432,6 @@ export function EntityDetail({
     [onValidationErrors]
   );
 
-  /** 落库失败：保留引擎错误原文，显示前按当前语言加前缀（US-104）。 */
-  const saveErrorMessage = useCallback(
-    (error: unknown): string => (error instanceof Error ? error.message : String(error)),
-    []
-  );
-
   /** 切 tab：create 模式切到关系 tab 前先校验界面上的数据并同步草稿（Angular / Vue 侧同语义）。 */
   const selectTab = useCallback(
     (key: string): boolean => {
@@ -497,20 +493,10 @@ export function EntityDetail({
         })
         .catch(error => {
           if (!isCurrent()) return;
-          setSaveError(saveErrorMessage(error));
+          setSaveError({ cause: error });
         });
     },
-    [
-      isEditPending,
-      isCreateMode,
-      entityInstance,
-      editTarget,
-      formFieldsValue,
-      dialog,
-      dirtyTracker,
-      onFormSubmitted,
-      saveErrorMessage
-    ]
+    [isEditPending, isCreateMode, entityInstance, editTarget, formFieldsValue, dialog, dirtyTracker, onFormSubmitted]
   );
 
   /** 表单取消：作废进行中的保存，清理草稿缓存并 emit formCancelled；输入随之作废。 */
@@ -527,12 +513,12 @@ export function EntityDetail({
       if (isCreateMode) {
         setDraftFormData(d => ({ ...d, [event.field]: event.value }));
       }
-      setFormErrors(null);
+      setFormErrors(errors => revalidateFormField(errors, formFieldsValue, event, modelI18n));
       setSaveError(null);
       dirtyTracker.recordField(event);
       onFieldChanged?.(event);
     },
-    [isCreateMode, dirtyTracker, onFieldChanged]
+    [isCreateMode, dirtyTracker, onFieldChanged, formFieldsValue, modelI18n]
   );
 
   /** 外部保存按钮（create 模式）：校验 → 草稿落库（或 delegate emit）→ 关闭。 */
@@ -565,7 +551,7 @@ export function EntityDetail({
         })
         .catch(error => {
           if (!isCurrent()) return;
-          setSaveError(saveErrorMessage(error));
+          setSaveError({ cause: error });
         });
     } else {
       dirtyTracker.reset();
@@ -583,7 +569,6 @@ export function EntityDetail({
     onFormSubmitted,
     onFormCreated,
     handleValidationErrors,
-    saveErrorMessage,
     modelI18n
   ]);
 
@@ -662,6 +647,7 @@ export function EntityDetail({
               {tab.type === 'form' ?
                 <EntityForm
                   data={formDataValue}
+                  fieldErrors={displayedFormErrors?.errors}
                   fields={formFieldsValue}
                   mode={formModeValue}
                   relatedEntityProvider={relatedEntityProvider}
@@ -693,19 +679,17 @@ export function EntityDetail({
           ))}
         </Tabs>
 
-        {/* 校验 / 保存错误面板（US-104）：只转发不渲染时用户看不到任何反馈 */}
-        {(formErrors !== null || saveError !== null || loadError !== null) && (
+        {(saveError !== null || loadError !== null) && (
           <div
             className='border-base-300 flex shrink-0 flex-col gap-1 border-t px-4 py-3 text-sm'
             data-testid='entity-detail-errors'
             role='alert'
           >
-            {displayedFormErrors?.errors.map(error => (
-              <span className='text-error' key={`${error.field}:${error.message}`}>
-                {error.message}
+            {saveError !== null && (
+              <span className='text-error'>
+                {formatEntitySaveError(saveError.cause, metadataValue, formFieldsValue, modelI18n)}
               </span>
-            ))}
-            {saveError !== null && <span className='text-error'>{t('text.6ba723c9e6', { p0: saveError })}</span>}
+            )}
             {loadError !== null && <span className='text-error'>{loadError}</span>}
           </div>
         )}
@@ -748,8 +732,7 @@ export function EntityCreateDialog({ onClose, ...detail }: EntityCreateDialogPro
       onClose={onClose}
       width='min(720px, calc(100vw - 1rem))'
       minWidth='min(400px, calc(100vw - 1rem))'
-      height='80vh'
-      minHeight='300px'
+      maxHeight='calc(100dvh - 1rem)'
       className='entity-detail-dialog'
     >
       <EntityDetail {...detail} formMode='create' />

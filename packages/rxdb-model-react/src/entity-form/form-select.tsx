@@ -6,14 +6,21 @@ interface Props {
   value: string;
   options: readonly { value: string; label: string; disabled?: boolean }[];
   allowEmpty?: boolean;
+  errorId?: string;
   onChange: (value: string) => void;
 }
 
-export function FormSelect({ label, placeholder, value, options, allowEmpty, onChange }: Props) {
+export function FormSelect({ label, placeholder, value, options, allowEmpty, errorId, onChange }: Props) {
   const display = options.find(option => option.value === value)?.label ?? placeholder;
   return (
     <Select value={value} onValueChange={next => onChange(next ?? '')}>
-      <SelectTrigger data-rxdb-value={value} className='select w-full min-w-0 flex-1 text-start' aria-label={label}>
+      <SelectTrigger
+        data-rxdb-value={value}
+        className='select w-full min-w-0 flex-1 text-start'
+        aria-describedby={errorId}
+        aria-invalid={errorId ? true : undefined}
+        aria-label={label}
+      >
         <span className='truncate'>{display}</span>
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false} className='bg-base-100 rounded-box border-base-300 border shadow-xl'>

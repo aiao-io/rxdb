@@ -9,6 +9,8 @@ import { Select, SelectContent, SelectItem, SelectList, SelectTrigger } from '@u
     <ng-container [value]="value()" (valueChange)="valueChange.emit($event ?? '')" uiSelect>
       <button
         class="select w-full min-w-0 text-start"
+        [attr.aria-describedby]="errorId()"
+        [attr.aria-invalid]="errorId() ? true : null"
         [attr.aria-label]="label()"
         [attr.data-rxdb-value]="value()"
         uiSelectTrigger
@@ -51,6 +53,6 @@ export class FormSelectComponent {
   readonly value = input.required<string>();
   readonly options = input.required<readonly { value: string; label: string; disabled?: boolean }[]>();
   readonly allowEmpty = input(false);
+  readonly errorId = input<string | null>(null);
   readonly valueChange = output<string>();
-
 }

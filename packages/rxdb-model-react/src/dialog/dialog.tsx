@@ -1,14 +1,5 @@
 import { DialogBackdrop, DialogContent, Dialog as SdkDialog } from '@ui-sdk/react/dialog';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  type JSX,
-  type ReactNode,
-  type RefObject
-} from 'react';
+import { createContext, useContext, useMemo, useRef, type JSX, type ReactNode, type RefObject } from 'react';
 import './dialog.css';
 
 /**
@@ -48,6 +39,8 @@ export interface DialogProps {
   height?: string;
   /** 面板最小高度（如 `'300px'`）。 */
   minHeight?: string;
+  /** 面板最大高度。 */
+  maxHeight?: string;
   /** 面板附加类名（对应 Angular 的 `panelClass`）。 */
   className?: string;
 }
@@ -61,21 +54,11 @@ export function Dialog({
   minWidth,
   height,
   minHeight,
+  maxHeight,
   className
 }: DialogProps): JSX.Element {
   const paneRef = useRef<HTMLDivElement>(null);
   const context = useMemo<DialogContextValue>(() => ({ paneRef, close: onClose }), [onClose]);
-  const setPane = useCallback((pane: HTMLDivElement | null) => {
-    paneRef.current = pane;
-    if (!pane) return;
-    requestAnimationFrame(() => {
-      if (!pane.isConnected) return;
-      const { left, top } = pane.getBoundingClientRect();
-      pane.style.left = `${left}px`;
-      pane.style.top = `${top}px`;
-      pane.style.translate = 'none';
-    });
-  }, []);
 
   return (
     <SdkDialog
@@ -86,10 +69,10 @@ export function Dialog({
     >
       <DialogBackdrop className='rxdb-dialog-backdrop' />
       <DialogContent
-        ref={setPane}
+        ref={paneRef}
         initialFocus='content'
         className={['rxdb-dialog-pane', className].filter(Boolean).join(' ')}
-        style={{ width, minWidth, height, minHeight }}
+        style={{ width, minWidth, height, minHeight, maxHeight }}
       >
         <DialogContext.Provider value={context}>{children}</DialogContext.Provider>
       </DialogContent>

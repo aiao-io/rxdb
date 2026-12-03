@@ -1969,6 +1969,16 @@ describe('EntityListComponent（真实组件）', () => {
       );
     }
 
+    it('新增对话框随内容定高，最高不超过视口', async () => {
+      const { fixture, component } = await renderDirtyList();
+      await openCreate(component);
+      const overlay = dialog()!.closest<HTMLElement>('.cdk-overlay-pane')!;
+      expect(overlay.style.height).toBe('');
+      expect(overlay.style.minHeight).toBe('');
+      expect(overlay.style.maxHeight).toBe('calc(100dvh - 1rem)');
+      fixture.destroy();
+    });
+
     it('新增对话框：输入后输出 true，继续输入不重复输出，取消后回到 false', async () => {
       const { fixture, component, reports } = await renderDirtyList();
       await openCreate(component);
@@ -2010,8 +2020,12 @@ describe('EntityListComponent（真实组件）', () => {
       typeTitle('edited-but-closed');
       expect(reports).toEqual([true]);
 
-      document.body.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
-      document.body.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
+      document.body
+        .querySelector<HTMLElement>('.cdk-overlay-backdrop')!
+        .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+      document.body
+        .querySelector<HTMLElement>('.cdk-overlay-backdrop')!
+        .dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
       await vi.waitFor(() => expect(dialog()).toBeNull());
       expect(reports).toEqual([true, false]);
       expect(component.tableRecords().map(record => record['title'])).toEqual(['edit-me']);

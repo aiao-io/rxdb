@@ -7,6 +7,12 @@ import { Dialog, DialogContent } from '@ui-sdk/angular/dialog';
   selector: 'rxdb-entity-dialog-container',
   imports: [CdkPortalOutlet, Dialog, DialogContent],
   host: { class: 'block w-full h-full', '[attr.role]': 'null', '[attr.aria-modal]': 'null', '[attr.tabindex]': 'null' },
+  styles: `
+    :host,
+    div {
+      max-height: inherit;
+    }
+  `,
   template: `
     <ng-container [open]="true" (openChange)="close($event)" uiDialog>
       <div class="h-full w-full" [inline]="true" initialFocus="content" uiDialogContent>
