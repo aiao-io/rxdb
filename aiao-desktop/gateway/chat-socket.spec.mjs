@@ -123,7 +123,9 @@ test('revoking a paired client cuts off an active SDK stream at the model endpoi
   await closedAtModel.promise;
   const next = await accept(t, gateway);
   next.send({ kind: 'sessions' });
-  const { rows: [session] } = await next.read();
+  const {
+    rows: [session]
+  } = await next.read();
   next.send({ kind: 'messages', id: session.id });
   const { rows } = await next.read();
   assert.equal(rows.at(-1).interrupted, true);

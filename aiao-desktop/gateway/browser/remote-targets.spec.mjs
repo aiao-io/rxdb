@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium, expect } from 'playwright/test';
 import { startDesktopServer } from '../../apps/e2e/src/desktop-server.mjs';
+import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
 import { loopbackCertificate } from '../test-support/loopback-certificate.mjs';
 import { modelGateway, textReply } from '../test-support/model-fixture.mjs';
-import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
 
 test('设置中登记的授权目标刷新后保持原身份，登记时显示未连接', async t => {
   const certificate = await loopbackCertificate(t);
@@ -12,13 +12,23 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   t.after(() => desktop.close());
   assert.equal(new URL(desktop.origin).protocol, 'https:');
   let finish = true;
-  const { gateway } = await modelGateway(t, desktop.origin, (body, res) => textReply(body, res, finish), certificate.tls);
+  const { gateway } = await modelGateway(
+    t,
+    desktop.origin,
+    (body, res) => textReply(body, res, finish),
+    certificate.tls
+  );
   assert.equal(new URL(gateway.url).protocol, 'https:');
-  const browser = await chromium.launch({ args: ['--disable-gpu', `--ignore-certificate-errors-spki-list=${certificate.publicKeyHash}`] });
+  const browser = await chromium.launch({
+    args: ['--disable-gpu', `--ignore-certificate-errors-spki-list=${certificate.publicKeyHash}`]
+  });
   t.after(() => browser.close());
   const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block' });
   const contacts = [];
-  await page.route('https://build.example.invalid/**', route => { contacts.push(route.request().url()); return route.abort(); });
+  await page.route('https://build.example.invalid/**', route => {
+    contacts.push(route.request().url());
+    return route.abort();
+  });
   const { win, launch } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
@@ -92,7 +102,9 @@ test('设置中登记的授权目标刷新后保持原身份，登记时显示�
   await expect(coding.getByRole('status')).toHaveText('Connected');
   await coding.getByLabel('Message').fill('Recover the partial turn');
   await coding.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect(coding.locator('article').filter({ hasText: 'Recover the partial turn' }).locator('[data-reply]')).toHaveText('桌面');
+  await expect(
+    coding.locator('article').filter({ hasText: 'Recover the partial turn' }).locator('[data-reply]')
+  ).toHaveText('桌面');
   gateway.revoke();
   await expect(coding.getByRole('status')).toHaveText('Disconnected');
   await coding.getByRole('combobox', { name: 'Target', exact: true }).selectOption(localId);

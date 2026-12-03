@@ -13,10 +13,14 @@ test('Launchpad → pair → ask and answer → usage → cancel → revoke', as
   const { gateway, requests } = await modelGateway(t, desktop.origin, (body, res) => {
     if (mode === 'reject') {
       res.writeHead(400, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'fixture rejection' } }));
+      return res.end(
+        JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'fixture rejection' } })
+      );
     }
     if (mode === 'hold') {
-      res.once('close', () => { stopped = true; });
+      res.once('close', () => {
+        stopped = true;
+      });
       return textReply(body, res, false);
     }
     if (body.messages.some(m => Array.isArray(m.content) && m.content.some(c => c.type === 'tool_result')))
@@ -124,5 +128,4 @@ test('Launchpad → pair → ask and answer → usage → cancel → revoke', as
   const continued = app.locator('article').filter({ hasText: 'Continue after pairing again' });
   await expect(continued.locator('[data-usage]')).toHaveText('Tokens: 17 in / 2 out', { timeout: 20_000 });
   assert.match(JSON.stringify(requests.at(-1).messages), /Remember my theme/u);
-
 });

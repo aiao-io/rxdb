@@ -17,31 +17,43 @@ test('TLS 入口要求显式内网接口、证书、密钥与合法端口', () =
     assert.equal(tlsListenerOptions({ ...env, AIAO_GATEWAY_BIND: address }).host, address);
   for (const address of ['0.0.0.0', 'example.org', '127.1', '192.168.300.1', '172.32.0.1', '8.8.8.8'])
     assert.throws(() => tlsListenerOptions({ ...env, AIAO_GATEWAY_BIND: address }));
-  for (const port of ['', '0', '65536', '12.5']) assert.throws(() => tlsListenerOptions({ ...env, AIAO_GATEWAY_PORT: port }));
+  for (const port of ['', '0', '65536', '12.5'])
+    assert.throws(() => tlsListenerOptions({ ...env, AIAO_GATEWAY_PORT: port }));
   assert.throws(() => tlsListenerOptions({ AIAO_GATEWAY_CERT: '/cert' }));
 });
 
 test('受信证书允许精确来源配对、会话探测与撤销，证书和来源错误拒绝', async t => {
-  const { tls, server: { cert: ca } } = await loopbackCertificate(t);
+  const {
+    tls,
+    server: { cert: ca }
+  } = await loopbackCertificate(t);
   const open = (source, listener) => operatorGateway(source, 'test-fixture', { tls: listener });
   await assert.rejects(open('http://desktop.example', tls), /HTTPS/u);
   await assert.rejects(open(origin, { ...tls, host: '192.168.1.1' }), /certificate/iu);
   const gateway = await open(origin, tls);
   t.after(() => gateway.close());
   assert.match(gateway.url, /^https:\/\/127\.0\.0\.1:/u);
-  const call = (route, secret, options = {}) => new Promise((resolve, reject) => {
-    const headers = { origin, authorization: `Bearer ${secret}`, ...options.headers };
-    const req = request(new URL(route, gateway.url), { ca, ...options, method: route === '/pair' ? 'POST' : 'GET', headers }, async res => {
-      const chunks = [];
-      for await (const chunk of res) chunks.push(chunk);
-      resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() });
+  const call = (route, secret, options = {}) =>
+    new Promise((resolve, reject) => {
+      const headers = { origin, authorization: `Bearer ${secret}`, ...options.headers };
+      const req = request(
+        new URL(route, gateway.url),
+        { ca, ...options, method: route === '/pair' ? 'POST' : 'GET', headers },
+        async res => {
+          const chunks = [];
+          for await (const chunk of res) chunks.push(chunk);
+          resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() });
+        }
+      );
+      req.on('error', reject).end();
     });
-    req.on('error', reject).end();
-  });
   const code = gateway.issue();
   await assert.rejects(call('/pair', code, { ca: [] }));
   assert.equal((await call('/pair', code, { headers: { origin: 'https://other.example' } })).status, 403);
-  assert.equal((await call('/pair', code, { servername: 'localhost', headers: { host: 'other.example' } })).status, 403);
+  assert.equal(
+    (await call('/pair', code, { servername: 'localhost', headers: { host: 'other.example' } })).status,
+    403
+  );
   const { body, status } = await call('/pair', code);
   assert.equal(status, 200);
   const { token } = JSON.parse(body);

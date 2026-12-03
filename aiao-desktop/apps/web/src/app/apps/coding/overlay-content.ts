@@ -6,7 +6,8 @@ type Read = (offset: number, length: number) => Promise<Record<string, unknown>>
 
 /** 预览前核对每段的位置与版本，再对组装好的字节计算 Git blob oid。 */
 export async function readOverlayContent(row: Version, read: Read): Promise<Uint8Array<ArrayBuffer>> {
-  if (!row.oid || !Number.isSafeInteger(row.size) || row.size < 0 || row.size > OVERLAY_PREVIEW_BYTES) throw new Error('Invalid preview size');
+  if (!row.oid || !Number.isSafeInteger(row.size) || row.size < 0 || row.size > OVERLAY_PREVIEW_BYTES)
+    throw new Error('Invalid preview size');
   const header = new TextEncoder().encode(`blob ${row.size}\0`);
   const blob = new Uint8Array(header.length + row.size);
   blob.set(header);
@@ -14,7 +15,13 @@ export async function readOverlayContent(row: Version, read: Read): Promise<Uint
   do {
     const length = Math.min(65536, row.size - offset);
     const frame = await read(offset, Math.max(1, length));
-    if (frame['kind'] !== 'overlay_content' || frame['path'] !== row.path || frame['version'] !== row.version || frame['offset'] !== offset) throw new Error('Version changed');
+    if (
+      frame['kind'] !== 'overlay_content' ||
+      frame['path'] !== row.path ||
+      frame['version'] !== row.version ||
+      frame['offset'] !== offset
+    )
+      throw new Error('Version changed');
     const data = frame['data'];
     if (typeof data !== 'string' || data.length !== 4 * Math.ceil(length / 3)) throw new Error('Invalid byte range');
     const binary = atob(data);

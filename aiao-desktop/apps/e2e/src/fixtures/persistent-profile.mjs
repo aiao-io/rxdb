@@ -24,7 +24,11 @@ export async function createPersistentProfile({
     userDataDir,
     /** 启动浏览器并返回持久上下文；关闭它才会把数据写盘。 */
     open: async () => {
-      const context = await engineOf(engine).launchPersistentContext(userDataDir, { headless, viewport, ...contextOptions });
+      const context = await engineOf(engine).launchPersistentContext(userDataDir, {
+        headless,
+        viewport,
+        ...contextOptions
+      });
       active = context;
       context.once('close', () => {
         if (active === context) active = undefined;

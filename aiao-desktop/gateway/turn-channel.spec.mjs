@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { modelFixture, textReply, toolReply } from './test-support/model-fixture.mjs';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { test } from 'node:test';
+import { modelFixture, textReply, toolReply } from './test-support/model-fixture.mjs';
+import { turnChannel } from './turn-channel.mjs';
 import { checkTool } from './workspace-check.mjs';
 import { privateWorkspace } from './workspace-path.mjs';
-import { turnChannel } from './turn-channel.mjs';
 
 test('收到完成事件即可立即提交下个回合', { timeout: 20000 }, async t => {
   const config = await modelFixture(t, textReply);
@@ -39,8 +39,13 @@ test('真实 SDK 的检查许可只在当前连接和续聊中复用，下一段
   let done;
   const channel = turnChannel(config, frame => {
     events.push(frame);
-    if (frame.kind === 'question') channel.command({ kind: 'answer', turnId: frame.turnId, questionId: frame.questionId,
-      answers: { action: 'allow', name: frame.file.name, remember: true } });
+    if (frame.kind === 'question')
+      channel.command({
+        kind: 'answer',
+        turnId: frame.turnId,
+        questionId: frame.questionId,
+        answers: { action: 'allow', name: frame.file.name, remember: true }
+      });
     if (frame.kind === 'complete') done.resolve(frame.sessionId);
     if (frame.kind === 'failed' || frame.kind === 'error') done.reject(new Error(JSON.stringify(events)));
   });
@@ -54,7 +59,10 @@ test('真实 SDK 的检查许可只在当前连接和续聊中复用，下一段
     await submit(session);
     await submit();
     assert.equal(events.filter(frame => frame.kind === 'question').length, 2);
-    assert.deepEqual(events.filter(frame => frame.kind === 'tool_result').map(frame => frame.summary), Array(3).fill('review.js: syntax OK'));
+    assert.deepEqual(
+      events.filter(frame => frame.kind === 'tool_result').map(frame => frame.summary),
+      Array(3).fill('review.js: syntax OK')
+    );
   } finally {
     await channel.cancel();
   }
@@ -76,6 +84,8 @@ test('配对通道只读取操作者选择的工作树身份，不能由客户�
   const disabled = turnChannel({}, event => events.push(event));
   await disabled.command({ kind: 'repository' });
   assert.deepEqual(events, [
-    { kind: 'repository', identity }, { kind: 'repository', error: 'unavailable' }, { kind: 'repository', error: 'disabled' }
+    { kind: 'repository', identity },
+    { kind: 'repository', error: 'unavailable' },
+    { kind: 'repository', error: 'disabled' }
   ]);
 });

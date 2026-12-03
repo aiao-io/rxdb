@@ -398,8 +398,9 @@ export const lazyLoading = {
     const usesStarter = starterArchives.length > 0 && canInstallStarter;
     const starterRequests = startupRequests.filter(url => starterArchives.includes(url));
     const imageChunksRequested = diskImageChunks.filter(name => startup.includes(name));
-    const expectedFirstCopy = usesStarter
-      ? starterRequests.length === 1 && imageChunksRequested.length === 0
+    const expectedFirstCopy =
+      usesStarter ?
+        starterRequests.length === 1 && imageChunksRequested.length === 0
       : starterRequests.length === 0 && imageChunksRequested.length === diskImageChunks.length;
     lazyLoading.diskImagesLoadOnlyWhenSeeded =
       diskImageChunks.length > 0 &&

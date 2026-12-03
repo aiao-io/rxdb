@@ -358,7 +358,11 @@ describe('WorkbenchSession', () => {
     vi.mocked(backend.open).mockReturnValueOnce(next.promise);
     const switching = session.open('second');
 
-    await session.applyExternalFiles({ 'late.ts': 'old' }, [], { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' });
+    await session.applyExternalFiles({ 'late.ts': 'old' }, [], {
+      mode: 'adjudicate',
+      projectId: 'first',
+      sourceId: 'paired'
+    });
     next.resolve({ projectId: 'second', revision: '2', files: {} });
     await switching;
 
@@ -398,7 +402,11 @@ describe('WorkbenchSession', () => {
     const session = new WorkbenchSession(backend);
     await session.open('first');
     session.edit('main.ts', 'first draft');
-    await session.applyExternalFiles({ 'main.ts': 'remote' }, [], { mode: 'adjudicate', projectId: 'first', sourceId: 'paired' });
+    await session.applyExternalFiles({ 'main.ts': 'remote' }, [], {
+      mode: 'adjudicate',
+      projectId: 'first',
+      sourceId: 'paired'
+    });
     const save = vi.mocked(backend.save).getMockImplementation()!;
     const writeStarted = Promise.withResolvers<void>();
     const finish = Promise.withResolvers<void>();

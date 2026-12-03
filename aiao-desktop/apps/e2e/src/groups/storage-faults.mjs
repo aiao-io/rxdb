@@ -221,14 +221,17 @@ export const storageFaults = {
     try {
       await expect.poll(() => page.evaluate(key => localStorage.getItem(key), pending)).toBeNull();
     } catch (error) {
-      const state = await page.evaluate(async ({ pending, select }) => ({
-        pending: localStorage.getItem(pending),
-        selection: localStorage.getItem(select),
-        locks: await navigator.locks.query(),
-        messages: [...document.querySelectorAll('[role="status"], [role="alert"]')]
-          .map(element => element.textContent?.trim())
-          .filter(Boolean)
-      }), { pending, select });
+      const state = await page.evaluate(
+        async ({ pending, select }) => ({
+          pending: localStorage.getItem(pending),
+          selection: localStorage.getItem(select),
+          locks: await navigator.locks.query(),
+          messages: [...document.querySelectorAll('[role="status"], [role="alert"]')]
+            .map(element => element.textContent?.trim())
+            .filter(Boolean)
+        }),
+        { pending, select }
+      );
       console.error(`[storage-faults] 恢复清理现场 ${JSON.stringify(state)}`);
       throw error;
     } finally {
@@ -364,7 +367,9 @@ export const storageFaults = {
 
     const oldRoots = await desktopRoots(page);
     const offlinePage = `${session.origin}/storage-fault-fixture.html`;
-    await page.route(offlinePage, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), { times: 1 });
+    await page.route(offlinePage, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), {
+      times: 1
+    });
     await page.goto(offlinePage);
     await page.evaluate(async () => {
       const root = await navigator.storage.getDirectory();

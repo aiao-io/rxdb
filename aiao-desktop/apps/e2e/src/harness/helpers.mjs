@@ -16,7 +16,8 @@ export async function closeWindows(page, selector) {
     }, selector);
     if (!clicked) return;
     await page.waitForTimeout(240);
-    const discard = page.getByRole('alertdialog', { name: 'Save changes before closing?' })
+    const discard = page
+      .getByRole('alertdialog', { name: 'Save changes before closing?' })
       .getByRole('button', { name: 'Don’t Save', exact: true });
     if (await discard.isVisible()) await discard.click();
   }

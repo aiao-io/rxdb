@@ -3,7 +3,15 @@ import { overlayChanges } from './overlay-protocol';
 
 const identity = { origin: 'https://github.com/example/fixture', branch: 'main', baseCommit: 'a'.repeat(40) };
 const cursor = '44444444-4444-4444-8444-444444444444';
-const row = { path: 'src/note.txt', change: 'added', oid: 'b'.repeat(40), version: cursor, capturedAt: 42, size: 9, baseCommit: identity.baseCommit };
+const row = {
+  path: 'src/note.txt',
+  change: 'added',
+  oid: 'b'.repeat(40),
+  version: cursor,
+  capturedAt: 42,
+  size: 9,
+  baseCommit: identity.baseCommit
+};
 const frame = { identity, cursor, rows: [row], removed: [], full: true };
 
 describe('工作树同步元数据边界', () => {
@@ -13,10 +21,16 @@ describe('工作树同步元数据边界', () => {
     expect(overlayChanges({ ...frame, rows: [deletion] }, identity).rows).toEqual([deletion]);
   });
   it.each([
-    { identity: { ...identity, branch: 'another' } }, { cursor: null }, { removed: [row.path] },
-    { rows: [{ ...row, path: '../x' }] }, { rows: [{ ...row, size: -1 }] }, { rows: [{ ...row, oid: null }] },
-    { rows: [{ ...row, baseCommit: 'c'.repeat(40) }] }, { rows: [{ ...row, change: 'deleted' }] },
-    { rows: [row, row] }, { rows: [false] }
+    { identity: { ...identity, branch: 'another' } },
+    { cursor: null },
+    { removed: [row.path] },
+    { rows: [{ ...row, path: '../x' }] },
+    { rows: [{ ...row, size: -1 }] },
+    { rows: [{ ...row, oid: null }] },
+    { rows: [{ ...row, baseCommit: 'c'.repeat(40) }] },
+    { rows: [{ ...row, change: 'deleted' }] },
+    { rows: [row, row] },
+    { rows: [false] }
   ])('拒绝破损快照 %j', patch => {
     expect(() => overlayChanges({ ...frame, ...patch }, identity)).toThrow();
   });

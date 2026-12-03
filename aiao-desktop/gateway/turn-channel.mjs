@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { addAbortListener } from 'node:events';
 import { beginDelivery } from './delivery-journal.mjs';
-import { overlayChannel } from './overlay-channel.mjs';
 import { readHistory } from './history-reader.mjs';
+import { overlayChannel } from './overlay-channel.mjs';
 import { runTextTurn } from './text-turn.mjs';
 
 const disconnected = Symbol('disconnected');
@@ -42,7 +42,14 @@ export function turnChannel({ cwd, env, readRepository, capture }, send) {
     try {
       delivery = beginDelivery(cwd, turn, text);
       const stream = runTextTurn({
-        cwd, env, prompt: text, promptId: turn.id, controller: turn.controller, ask, rules: turn.rules, conversation: turn.conversation
+        cwd,
+        env,
+        prompt: text,
+        promptId: turn.id,
+        controller: turn.controller,
+        ask,
+        rules: turn.rules,
+        conversation: turn.conversation
       });
       for await (const event of stream) {
         const frame = { ...event, turnId: turn.id };
@@ -75,7 +82,13 @@ export function turnChannel({ cwd, env, readRepository, capture }, send) {
     if (resume !== undefined && !resumable.has(resume)) return send({ kind: 'error', reason: 'unknown_session' });
     const sessionId = resume ?? randomUUID();
     const rules = fileRules.get(sessionId) ?? new Set();
-    active = { rules, id: randomUUID(), controller: new AbortController(), sessionId, conversation: resume ? { resume } : { sessionId } };
+    active = {
+      rules,
+      id: randomUUID(),
+      controller: new AbortController(),
+      sessionId,
+      conversation: resume ? { resume } : { sessionId }
+    };
     send({ kind: 'started', turnId: active.id, sessionId });
     running = run(active, text);
   }
@@ -87,7 +100,10 @@ export function turnChannel({ cwd, env, readRepository, capture }, send) {
     try {
       const page = frame.kind === 'sessions' ? 'list' : 'messages';
       if (page === 'messages' && !resumable.has(frame.id)) throw new Error('Unknown session');
-      const rows = await readHistory({ cwd, env }, { kind: page, id: frame.id, offset: frame.offset, activeId: active?.id });
+      const rows = await readHistory(
+        { cwd, env },
+        { kind: page, id: frame.id, offset: frame.offset, activeId: active?.id }
+      );
       if (page === 'list') for (const row of rows) resumable.add(row.id);
       send({ kind: frame.kind, id: frame.id, rows, offset: frame.offset ?? 0 });
     } catch {
@@ -117,7 +133,13 @@ export function turnChannel({ cwd, env, readRepository, capture }, send) {
     if (frame.kind === 'repository') return repository();
     if (frame.kind === 'sessions' || frame.kind === 'messages') return history(frame);
     if (frame.kind === 'prompt') return prompt(frame.text, frame.resume);
-    if (frame.kind === 'answer' && closedQuestion && frame.turnId === closedQuestion.turnId && frame.questionId === closedQuestion.questionId) return;
+    if (
+      frame.kind === 'answer' &&
+      closedQuestion &&
+      frame.turnId === closedQuestion.turnId &&
+      frame.questionId === closedQuestion.questionId
+    )
+      return;
     if (!active || frame.turnId !== active.id) return send({ kind: 'error', reason: 'unknown_turn' });
     if (frame.kind === 'cancel') return active.controller.abort();
     if (frame.kind !== 'answer' || !question || question.id !== frame.questionId)

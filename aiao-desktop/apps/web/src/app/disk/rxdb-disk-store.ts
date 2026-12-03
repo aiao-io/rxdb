@@ -183,12 +183,14 @@ export class RxdbDiskStore implements DiskStore {
     if (!files.length) return;
     const index = await this.loaded();
     const targets = await this.newFiles(index, files);
-    const results = await Promise.allSettled(targets.map(async ({ name, parentId, data }) => {
-      const mimeType = mimeTypeOf(name);
-      const blob = await this.upload(data, mimeType);
-      return { name, type: 'file' as const, parentId, mimeType, contentId: blob.id, size: data.length };
-    }));
-    const uploaded = results.flatMap(result => result.status === 'fulfilled' ? [result.value] : []);
+    const results = await Promise.allSettled(
+      targets.map(async ({ name, parentId, data }) => {
+        const mimeType = mimeTypeOf(name);
+        const blob = await this.upload(data, mimeType);
+        return { name, type: 'file' as const, parentId, mimeType, contentId: blob.id, size: data.length };
+      })
+    );
+    const uploaded = results.flatMap(result => (result.status === 'fulfilled' ? [result.value] : []));
     const created: DesktopFile[] = [];
     try {
       const failure = results.find(result => result.status === 'rejected');
@@ -282,13 +284,15 @@ export class RxdbDiskStore implements DiskStore {
 
   private async retractFiles(uploaded: readonly { contentId: string }[], error: unknown): Promise<never> {
     const cleanup = await Promise.allSettled(uploaded.map(row => this.deps.storage().delete(row.contentId)));
-    const failures = cleanup.flatMap(result => result.status === 'rejected' ? [result.reason] : []);
+    const failures = cleanup.flatMap(result => (result.status === 'rejected' ? [result.reason] : []));
     if (failures.length) throw new AggregateError([error, ...failures], 'Failed to remove uncommitted files');
     throw error;
   }
 
   private upload(data: Uint8Array, mimeType: string) {
-    return this.deps.storage().upload(new File([data.slice()], crypto.randomUUID(), { type: mimeType }), { path: BLOB_DIR });
+    return this.deps
+      .storage()
+      .upload(new File([data.slice()], crypto.randomUUID(), { type: mimeType }), { path: BLOB_DIR });
   }
 
   /** 把 `data` 作为文件体写给 `target`：上传新文件体，更新（或新建）文件行，再释放旧文件体；失败时撤回新文件体。 */

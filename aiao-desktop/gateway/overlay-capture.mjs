@@ -15,7 +15,7 @@ function candidates(status) {
     const baseOid = tracked && tracked[1] !== '000000' ? tracked[2] : null;
     result.set(path, baseOid ?? result.get(path) ?? null);
   }
-  return [...result].sort(([a], [b]) => a < b ? -1 : 1);
+  return [...result].sort(([a], [b]) => (a < b ? -1 : 1));
 }
 
 const unsafe = Symbol('unsupported file');
@@ -33,7 +33,8 @@ async function readBlob(root, path, algorithm, payload) {
     const file = await open(name, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     try {
       const stat = await file.stat({ bigint: true });
-      if (stat.dev !== before.dev || stat.ino !== before.ino || await realpath(dirname(name)) !== parent) return unsafe;
+      if (stat.dev !== before.dev || stat.ino !== before.ino || (await realpath(dirname(name))) !== parent)
+        return unsafe;
       const hash = createHash(algorithm).update(`blob ${stat.size}\0`);
       const chunks = [];
       let position = 0;
@@ -70,19 +71,44 @@ export function overlayCapture(directory) {
     const key = JSON.stringify(identity);
     if (identity) {
       const root = await realpath(directory);
-      const status = await git('status', '--porcelain=v2', '-z', '--no-renames', '--untracked-files=all', '--ignore-submodules=all');
+      const status = await git(
+        'status',
+        '--porcelain=v2',
+        '-z',
+        '--no-renames',
+        '--untracked-files=all',
+        '--ignore-submodules=all'
+      );
       for (const [path, baseOid] of candidates(status)) {
         const prior = key === scope ? previous.get(path) : null;
         const payload = path === wanted && prior?.version === version ? range : null;
         const blob = await readBlob(root, path, identity.baseCommit.length === 40 ? 'sha1' : 'sha256', payload);
         if (blob === unsafe || (blob?.oid ?? null) === baseOid) continue;
-        const change = blob ? (baseOid ? 'modified' : 'added') : 'deleted';
+        const change =
+          blob ?
+            baseOid ? 'modified'
+            : 'added'
+          : 'deleted';
         const oid = blob?.oid ?? null;
         const same = prior?.oid === oid && prior.change === change;
-        next.set(path, same ? prior : { path, oid, change, size: blob?.size ?? 0, baseCommit: identity.baseCommit, capturedAt: Date.now(), version: randomUUID() });
+        next.set(
+          path,
+          same ? prior : (
+            {
+              path,
+              oid,
+              change,
+              size: blob?.size ?? 0,
+              baseCommit: identity.baseCommit,
+              capturedAt: Date.now(),
+              version: randomUUID()
+            }
+          )
+        );
         if (payload && same) bytes = blob?.bytes ?? null;
       }
-      if (JSON.stringify(await readOverlayRepository(directory)) !== key) throw new Error('Repository changed during capture');
+      if (JSON.stringify(await readOverlayRepository(directory)) !== key)
+        throw new Error('Repository changed during capture');
     }
     previous = next;
     scope = key;
@@ -90,13 +116,17 @@ export function overlayCapture(directory) {
   }
   function enqueue(path, version, range) {
     const result = pending.then(() => scan(path, version, range));
-    pending = result.then(() => undefined, () => undefined);
+    pending = result.then(
+      () => undefined,
+      () => undefined
+    );
     return result;
   }
   return {
     snapshot: async () => (await enqueue()).snapshot,
     content: async (path, version, offset = 0, length = 65536) => {
-      if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isInteger(length) || length < 1 || length > 65536) return null;
+      if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isInteger(length) || length < 1 || length > 65536)
+        return null;
       return (await enqueue(path, version, { start: offset, end: offset + length })).bytes;
     }
   };

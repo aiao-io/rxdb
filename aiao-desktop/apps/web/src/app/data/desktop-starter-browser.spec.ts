@@ -115,7 +115,10 @@ describe('浏览器首次工作区读取', () => {
     const retry = await archive();
     const failure = new DOMException('No space left', 'QuotaExceededError');
     close.mockRejectedValueOnce(failure);
-    const fetch = vi.fn().mockResolvedValueOnce(new Response(initial.body)).mockResolvedValueOnce(new Response(retry.body));
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(initial.body))
+      .mockResolvedValueOnce(new Response(retry.body));
     vi.stubGlobal('fetch', fetch);
 
     await expect(prepareBrowserInitialWorkspace(initial.hex, base)).rejects.toBe(failure);

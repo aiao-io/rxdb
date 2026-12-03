@@ -18,18 +18,23 @@ export function conservativeLatency(gatewayStart, browserEnd, bounds) {
 }
 
 export function sampleGatewayClock(page, url, token) {
-  return page.evaluate(async ({ url, token }) => {
-    const samples = [];
-    for (let index = 0; index < 8; index++) {
-      const sentAt = Date.now();
-      const response = await fetch(`${url}/session`, {
-        cache: 'no-store', redirect: 'error', headers: { Authorization: `Bearer ${token}` }
-      });
-      const receivedAt = Date.now();
-      const timestamp = response.headers.get('aiao-gateway-time');
-      if (response.status !== 200 || !timestamp) throw new Error('Gateway session clock probe failed');
-      samples.push({ sentAt, receivedAt, gatewayTime: Number(timestamp) });
-    }
-    return samples;
-  }, { url, token });
+  return page.evaluate(
+    async ({ url, token }) => {
+      const samples = [];
+      for (let index = 0; index < 8; index++) {
+        const sentAt = Date.now();
+        const response = await fetch(`${url}/session`, {
+          cache: 'no-store',
+          redirect: 'error',
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const receivedAt = Date.now();
+        const timestamp = response.headers.get('aiao-gateway-time');
+        if (response.status !== 200 || !timestamp) throw new Error('Gateway session clock probe failed');
+        samples.push({ sentAt, receivedAt, gatewayTime: Number(timestamp) });
+      }
+      return samples;
+    },
+    { url, token }
+  );
 }

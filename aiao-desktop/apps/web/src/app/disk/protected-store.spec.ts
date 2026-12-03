@@ -90,10 +90,12 @@ describe('ProtectedDiskStore 写', () => {
   it('批量新建有受保护的路径时整批拒绝，保留已有文件', async () => {
     const { store, inner } = await setup();
     const draft = ['Users', 'stevejobs', 'Desktop', 'draft.txt'];
-    await expect(store.createFiles([
-      { path: draft, data: text('draft') },
-      { path: INFO, data: text('tampered') }
-    ])).rejects.toMatchObject({ code: 'EACCES', path: INFO });
+    await expect(
+      store.createFiles([
+        { path: draft, data: text('draft') },
+        { path: INFO, data: text('tampered') }
+      ])
+    ).rejects.toMatchObject({ code: 'EACCES', path: INFO });
     expect(await inner.kindOf(draft)).toBeNull();
     expect(decode(await inner.read(INFO))).toBe('<plist/>');
   });
@@ -102,7 +104,10 @@ describe('ProtectedDiskStore 写', () => {
     const { store, inner } = await setup();
     const draft = ['Users', 'stevejobs', 'Desktop', 'draft.txt'];
     const extra = [...SAFARI, 'Contents', 'Resources', 'extra.txt'];
-    await store.createFiles([{ path: draft, data: text('draft') }, { path: extra, data: text('extra') }]);
+    await store.createFiles([
+      { path: draft, data: text('draft') },
+      { path: extra, data: text('extra') }
+    ]);
     expect(decode(await inner.read(draft))).toBe('draft');
     expect(decode(await inner.read(extra))).toBe('extra');
   });

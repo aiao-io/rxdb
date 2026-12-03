@@ -1,5 +1,5 @@
-import { useCalculatorI18n } from '../../i18n/calculator-catalog';
 import { Component, computed, inject, signal } from '@angular/core';
+import { useCalculatorI18n } from '../../i18n/calculator-catalog';
 
 import { DesktopMenus } from '../../services/desktop-menus';
 import { DesktopWindow } from '../../services/desktop-window';

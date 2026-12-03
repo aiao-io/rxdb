@@ -1,7 +1,7 @@
 import { DESKTOP, DiskPath, HOME, parentOf, toVmPath, TRASH } from './disk-path';
 import { DiskStore } from './disk-store';
 import { PdfDocument, textPdf } from './formats/pdf';
-import { StubFormat, stubFile } from './formats/stubs';
+import { stubFile, StubFormat } from './formats/stubs';
 import { synthWav } from './formats/wav';
 import {
   AURORA_INDEX,
@@ -158,7 +158,9 @@ export async function writeSeed(store: DiskStore, seed: DiskSeed, encodeImage: I
   await store.mkdirAll([...directories.values()]);
   for (let start = 0; start < seed.files.length; start += 4) {
     const files = seed.files.slice(start, start + 4);
-    const writes = await Promise.allSettled(files.map(async file => store.write(file.path, await render(file.content, encodeImage))));
+    const writes = await Promise.allSettled(
+      files.map(async file => store.write(file.path, await render(file.content, encodeImage)))
+    );
     const failure = writes.find(write => write.status === 'rejected');
     if (failure) throw failure.reason;
   }

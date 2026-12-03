@@ -92,7 +92,10 @@ export const terminalRuntimeScripts = distRoot => [
 
 /** 通过产物保留的模块导出名定位初始磁盘内容、图片编码器及其静态依赖。 */
 export function diskImageSeedScripts(distRoot) {
-  const seeds = declarations(distRoot, /\bexport\s*\{[^{}]*\bas\s+(photoEncoder|buildSeed|seedInitialVolume)\b[^{}]*\}/g);
+  const seeds = declarations(
+    distRoot,
+    /\bexport\s*\{[^{}]*\bas\s+(photoEncoder|buildSeed|seedInitialVolume)\b[^{}]*\}/g
+  );
   return scriptClosure(distRoot, seeds.keys());
 }
 

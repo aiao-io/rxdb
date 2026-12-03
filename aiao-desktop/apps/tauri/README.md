@@ -29,14 +29,14 @@ macOS 上安装 `cargo-xwin`、LLVM、NSIS 和 Rust 的 `x86_64-pc-windows-msvc`
 
 ```json
 {
-  "version": "0.2.0",
-  "source": "https://download.example.test/aiao-desktop/0.2.0",
   "platforms": {
     "darwin-aarch64": {
       "file": "AiaoDesktop_0.2.0_aarch64.dmg",
       "url": "https://download.example.test/aiao-desktop/0.2.0/AiaoDesktop_0.2.0_aarch64.dmg"
     }
-  }
+  },
+  "source": "https://download.example.test/aiao-desktop/0.2.0",
+  "version": "0.2.0"
 }
 ```
 

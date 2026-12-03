@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -29,7 +29,22 @@ test('创建仅接受本次确认的文件名与内容，授权只可使用一�
 
 test('越界、凭据和无效参数在请求确认前即被网关拒绝', async t => {
   const file = workspaceFile(await fixture(t), new AbortController().signal);
-  for (const name of ['../notes.txt', '/tmp/file', '.ssh', '.aws', '.env', 'credentials.json', 'id_ed25519', 'key.pem', 'a/b', 'C:\\file', 'NUL.txt', 'a.txt:stream', 'a.', '']) {
+  for (const name of [
+    '../notes.txt',
+    '/tmp/file',
+    '.ssh',
+    '.aws',
+    '.env',
+    'credentials.json',
+    'id_ed25519',
+    'key.pem',
+    'a/b',
+    'C:\\file',
+    'NUL.txt',
+    'a.txt:stream',
+    'a.',
+    ''
+  ]) {
     const result = await file.authorize({ ...input, name }, () => assert.fail('unexpected prompt'));
     assert.equal(result.behavior, 'deny', name);
     assert.match(result.message, /workspace/i);
@@ -70,14 +85,17 @@ test('修改后的参数重新通过目录策略，拒绝理由传回调用方',
   await file.create(changed);
   assert.equal(await readFile(join(cwd, 'workspace', changed.name), 'utf8'), changed.content);
   assert.equal((await decide({ action: 'allow', ...input, name: '../other' })).behavior, 'deny');
-  assert.deepEqual(await decide({ action: 'deny', reason: 'Wrong project' }), { behavior: 'deny', message: 'Wrong project' });
+  assert.deepEqual(await decide({ action: 'deny', reason: 'Wrong project' }), {
+    behavior: 'deny',
+    message: 'Wrong project'
+  });
 });
 
 test('记住的权限限定同一对话和文件名，仍遵守独占创建和敏感路径限制', async t => {
   const cwd = await fixture(t);
   const rules = new Set();
   const first = workspaceFile(cwd, new AbortController().signal, rules);
-  await first.authorize(input, async proposed => ({ ...await approve(proposed), remember: true }));
+  await first.authorize(input, async proposed => ({ ...(await approve(proposed)), remember: true }));
   await first.create(input);
   const resumed = workspaceFile(cwd, new AbortController().signal, rules);
   const unexpected = () => assert.fail('unexpected confirmation');

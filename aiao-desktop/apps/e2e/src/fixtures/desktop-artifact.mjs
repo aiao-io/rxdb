@@ -10,7 +10,8 @@ export async function snapshotDesktopArtifact(source) {
   try {
     await cp(source, snapshot.path, { recursive: true, dereference: true });
     const [copied, after] = await Promise.all([readFile(join(snapshot.path, 'index.html')), readFile(index)]);
-    if (!before.equals(copied) || !before.equals(after)) throw new Error('复制期间桌面构建发生变化，请在构建结束后复跑。');
+    if (!before.equals(copied) || !before.equals(after))
+      throw new Error('复制期间桌面构建发生变化，请在构建结束后复跑。');
     return { root: snapshot.path, [Symbol.asyncDispose]: snapshot.remove };
   } catch (error) {
     await snapshot.remove();

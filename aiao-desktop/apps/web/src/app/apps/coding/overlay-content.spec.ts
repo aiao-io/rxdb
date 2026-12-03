@@ -10,7 +10,10 @@ describe('桌面读取指定版本的工作树字节', () => {
     await expect(readOverlayContent(row, load)).rejects.toThrow();
     await expect(readOverlayContent(row, async () => response)).resolves.toEqual(new TextEncoder().encode('hello'));
   });
-  it.each([{ version: 'stale' }, { offset: 2 }, { path: 'other' }, { data: 'd29ybGQ=' }, { data: '?' }])('拒绝版本、位置或哈希不匹配 %j', async change => {
-    await expect(readOverlayContent(row, async () => ({ ...response, ...change }))).rejects.toThrow();
-  });
+  it.each([{ version: 'stale' }, { offset: 2 }, { path: 'other' }, { data: 'd29ybGQ=' }, { data: '?' }])(
+    '拒绝版本、位置或哈希不匹配 %j',
+    async change => {
+      await expect(readOverlayContent(row, async () => ({ ...response, ...change }))).rejects.toThrow();
+    }
+  );
 });

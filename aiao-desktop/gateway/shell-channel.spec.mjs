@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { once, on } from 'node:events';
+import { on, once } from 'node:events';
 import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import WebSocket from 'ws';
@@ -28,7 +28,8 @@ async function open(t, gateway) {
 
 async function pairToken(gateway) {
   const response = await fetch(gateway.url + '/pair', {
-    method: 'POST', headers: { origin, Authorization: `Bearer ${gateway.issue()}` }
+    method: 'POST',
+    headers: { origin, Authorization: `Bearer ${gateway.issue()}` }
   });
   assert.equal(response.status, 200);
   return (await response.json()).token;
@@ -55,12 +56,18 @@ function fakeShell() {
       return {
         output,
         finished: ended.promise,
-        write: data => { received.push(data); return true; },
+        write: data => {
+          received.push(data);
+          return true;
+        },
         resize: async value => {
           received.push(value);
           resized.resolve();
         },
-        close: async () => { received.push('closed'); ended.resolve({ exitCode: null }); }
+        close: async () => {
+          received.push('closed');
+          ended.resolve({ exitCode: null });
+        }
       };
     }
   };
@@ -106,7 +113,10 @@ test('已配对的同一连接按序交互，延迟到达的输入无效，撤�
   await fixture.resized.promise;
   assert.deepEqual(await client.read(), { kind: 'shell_resized', sessionId: started.sessionId, rows: 31, columns: 97 });
   fixture.output.write(Buffer.alloc(4097, 'a'));
-  for (const [sequence, size] of [[1, 4096], [2, 1]]) {
+  for (const [sequence, size] of [
+    [1, 4096],
+    [2, 1]
+  ]) {
     const event = await client.read();
     assert.equal(event.kind, 'shell_output');
     assert.equal(event.sequence, sequence);
@@ -119,7 +129,6 @@ test('已配对的同一连接按序交互，延迟到达的输入无效，撤�
   await fixture.ended.promise;
   assert.deepEqual(fixture.received, ['键盘\x03', { rows: 31, columns: 97 }, 'closed']);
 });
-
 
 test('隔离启动错误、无效窗口尺寸和显式关闭在同一连接上有独立状态', async t => {
   const fixture = fakeShell();
@@ -148,7 +157,6 @@ test('隔离启动错误、无效窗口尺寸和显式关闭在同一连接上�
   assert.deepEqual(fixture.received, ['closed']);
 });
 
-
 test('快速缩放时保留尚未提交的最新尺寸', async t => {
   const fixture = fakeShell();
   const pending = Promise.withResolvers();
@@ -157,12 +165,15 @@ test('快速缩放时保留尚未提交的最新尺寸', async t => {
   const runtime = {
     async open(size) {
       const shell = await fixture.runtime.open(size);
-      return { ...shell, async resize(value) {
-        sizes.push(value);
-        if (sizes.length !== 1) return;
-        first.resolve();
-        await pending.promise;
-      } };
+      return {
+        ...shell,
+        async resize(value) {
+          sizes.push(value);
+          if (sizes.length !== 1) return;
+          first.resolve();
+          await pending.promise;
+        }
+      };
     }
   };
   const gateway = await start(t, runtime);
@@ -179,7 +190,10 @@ test('快速缩放时保留尚未提交的最新尺寸', async t => {
   pending.resolve();
   assert.equal((await client.read()).columns, 81);
   assert.equal((await client.read()).columns, 83);
-  assert.deepEqual(sizes, [{ rows: 25, columns: 81 }, { rows: 27, columns: 83 }]);
+  assert.deepEqual(sizes, [
+    { rows: 25, columns: 81 },
+    { rows: 27, columns: 83 }
+  ]);
 });
 
 test('意外断线后同一配对按序追赶，再继续交互', async t => {

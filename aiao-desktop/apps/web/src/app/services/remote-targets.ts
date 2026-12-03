@@ -2,7 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { Preferences } from '../data/preferences';
 
 export const TARGET_CAPABILITIES = ['coding', 'terminal', 'overlay'] as const;
-export type TargetCapability = typeof TARGET_CAPABILITIES[number];
+export type TargetCapability = (typeof TARGET_CAPABILITIES)[number];
 export interface RemoteTarget {
   readonly id: string;
   readonly name: string;
@@ -19,11 +19,13 @@ interface Registration {
   authorized: boolean;
 }
 const capability = (value: unknown): value is TargetCapability => TARGET_CAPABILITIES.some(item => item === value);
-const label = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0 && value.length <= 100;
+const label = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim().length > 0 && value.length <= 100;
 
 function gatewayOrigin(address: string): string {
   const url = URL.parse(address);
-  if (!url || url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw new Error('address');
+  if (!url || url.username || url.password || url.pathname !== '/' || url.search || url.hash)
+    throw new Error('address');
   const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
   if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) throw new Error('address');
   return url.origin;
@@ -32,8 +34,16 @@ function gatewayOrigin(address: string): string {
 function stored(value: unknown): value is RemoteTarget {
   if (!value || typeof value !== 'object') return false;
   const row = value as Partial<RemoteTarget>;
-  return label(row.id) && label(row.name) && label(row.system) && typeof row.address === 'string' &&
-    row.address === gatewayOrigin(row.address) && Array.isArray(row.capabilities) && row.capabilities.length > 0 && row.capabilities.every(capability);
+  return (
+    label(row.id) &&
+    label(row.name) &&
+    label(row.system) &&
+    typeof row.address === 'string' &&
+    row.address === gatewayOrigin(row.address) &&
+    Array.isArray(row.capabilities) &&
+    row.capabilities.length > 0 &&
+    row.capabilities.every(capability)
+  );
 }
 
 function readTargets(value: unknown): readonly RemoteTarget[] {
@@ -46,10 +56,20 @@ function readTargets(value: unknown): readonly RemoteTarget[] {
 export function registerTarget(existing: unknown, submission: Registration): readonly RemoteTarget[] {
   const rows = readTargets(existing);
   const { name, system, capabilities, authorized } = submission;
-  if (!authorized || !label(name) || !label(system) || !capabilities.length || !capabilities.every(capability)) throw new Error('invalid');
+  if (!authorized || !label(name) || !label(system) || !capabilities.length || !capabilities.every(capability))
+    throw new Error('invalid');
   const address = gatewayOrigin(submission.address.trim());
   if (rows.some(target => target.address === address)) throw new Error('duplicate');
-  return [...rows, { id: crypto.randomUUID(), name: name.trim(), system: system.trim(), address, capabilities: [...new Set(capabilities)] }];
+  return [
+    ...rows,
+    {
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      system: system.trim(),
+      address,
+      capabilities: [...new Set(capabilities)]
+    }
+  ];
 }
 
 const key = 'remote.targets.v1';

@@ -22,27 +22,32 @@ function engineClient(socketPath) {
   function json(method, path, expected, data) {
     const body = data === undefined ? null : JSON.stringify(data);
     return new Promise((resolve, reject) => {
-      const req = send(method, path, res => {
-        if (!expected.includes(res.statusCode)) {
-          res.resume();
-          reject(new Error(`Docker returned HTTP ${res.statusCode}`));
-          return;
-        }
-        let payload = '';
-        res.setEncoding('utf8');
-        res.on('data', chunk => {
-          payload += chunk;
-          if (payload.length > RESPONSE_LIMIT) res.destroy(new Error('Docker response exceeded the limit'));
-        });
-        res.once('error', reject);
-        res.once('end', () => {
-          try {
-            resolve(payload ? JSON.parse(payload) : null);
-          } catch (error) {
-            reject(error);
+      const req = send(
+        method,
+        path,
+        res => {
+          if (!expected.includes(res.statusCode)) {
+            res.resume();
+            reject(new Error(`Docker returned HTTP ${res.statusCode}`));
+            return;
           }
-        });
-      }, body === null ? undefined : { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) });
+          let payload = '';
+          res.setEncoding('utf8');
+          res.on('data', chunk => {
+            payload += chunk;
+            if (payload.length > RESPONSE_LIMIT) res.destroy(new Error('Docker response exceeded the limit'));
+          });
+          res.once('error', reject);
+          res.once('end', () => {
+            try {
+              resolve(payload ? JSON.parse(payload) : null);
+            } catch (error) {
+              reject(error);
+            }
+          });
+        },
+        body === null ? undefined : { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) }
+      );
       req.once('error', reject);
       req.end(body);
     });
@@ -50,10 +55,15 @@ function engineClient(socketPath) {
 
   function attach(path) {
     return new Promise((resolve, reject) => {
-      const req = send('POST', `${path}/attach?stream=1&stdin=1&stdout=1&stderr=1`, res => {
-        res.resume();
-        reject(new Error(`Docker PTY upgrade returned HTTP ${res.statusCode}`));
-      }, { connection: 'Upgrade', upgrade: 'tcp' });
+      const req = send(
+        'POST',
+        `${path}/attach?stream=1&stdin=1&stdout=1&stderr=1`,
+        res => {
+          res.resume();
+          reject(new Error(`Docker PTY upgrade returned HTTP ${res.statusCode}`));
+        },
+        { connection: 'Upgrade', upgrade: 'tcp' }
+      );
       req.once('upgrade', (_response, socket, head) => {
         socket.setTimeout(0);
         if (head.length) socket.unshift(head);
@@ -109,7 +119,9 @@ function openPty(engine, path, remove, socket) {
   const output = new PassThrough({ highWaterMark: 32 * 1024 });
   let closing = false;
   let ttyError;
-  socket.on('error', error => { ttyError = error; });
+  socket.on('error', error => {
+    ttyError = error;
+  });
   socket.pipe(output);
   const result = async () => {
     try {
@@ -124,14 +136,18 @@ function openPty(engine, path, remove, socket) {
     }
   };
   const finished = new Promise((resolve, reject) => {
-    socket.once('close', () => { void result().then(resolve, reject); });
+    socket.once('close', () => {
+      void result().then(resolve, reject);
+    });
   });
   void finished.catch(() => undefined);
   return {
     output,
     finished,
     write: bytes => socket.write(bytes),
-    resize: async size => { await engine.json('POST', `${path}/resize?${sizeQuery(size)}`, [200, 204]); },
+    resize: async size => {
+      await engine.json('POST', `${path}/resize?${sizeQuery(size)}`, [200, 204]);
+    },
     async close() {
       closing = true;
       socket.destroy();
@@ -146,7 +162,9 @@ export async function ownDockerShell(socketPath, imageId, disconnected, ready) {
   const name = `aiao-terminal-${randomUUID()}`;
   let path = `/containers/${name}`;
   try {
-    const created = await engine.json('POST', `/containers/create?name=${name}`, [201], config(imageId)).catch(() => null);
+    const created = await engine
+      .json('POST', `/containers/create?name=${name}`, [201], config(imageId))
+      .catch(() => null);
     const id = created?.Id;
     if (typeof id !== 'string' || !CONTAINER_ID.test(id)) return;
     path = `/containers/${id}`;
@@ -164,16 +182,22 @@ async function reserveShell(socketPath, imageId, release) {
     env: { NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE },
     stdio: ['ignore', 'ignore', 'ignore', 'ipc']
   });
-  const stopped = once(owner, 'exit').then(([code]) => code === 0, () => false);
+  const stopped = once(owner, 'exit').then(
+    ([code]) => code === 0,
+    () => false
+  );
   let deletion;
-  const remove = () => (deletion ??= (async () => {
-    if (owner.connected) owner.disconnect();
-    if (!(await stopped)) throw new Error('Docker shell removal could not be confirmed');
-    release();
-  })());
+  const remove = () =>
+    (deletion ??= (async () => {
+      if (owner.connected) owner.disconnect();
+      if (!(await stopped)) throw new Error('Docker shell removal could not be confirmed');
+      release();
+    })());
   try {
     const created = once(owner, 'message', { signal: AbortSignal.timeout(2 * TIMEOUT) });
-    const exitedEarly = stopped.then(() => { throw new Error('Docker did not create a shell container'); });
+    const exitedEarly = stopped.then(() => {
+      throw new Error('Docker did not create a shell container');
+    });
     const [path] = await Promise.race([created, exitedEarly]);
     return { path, remove };
   } catch (error) {
@@ -202,11 +226,16 @@ export async function connectDockerShell({ socketPath, imageId } = {}) {
     if (typeof socketPath !== 'string' || !isAbsolute(socketPath) || !(await stat(socketPath)).isSocket()) {
       throw new Error('A local Docker Unix socket is required');
     }
-    if (typeof imageId !== 'string' || !IMAGE_ID.test(imageId)) throw new Error('An installed Docker image ID is required');
+    if (typeof imageId !== 'string' || !IMAGE_ID.test(imageId))
+      throw new Error('An installed Docker image ID is required');
     const engine = engineClient(socketPath);
     const info = await engine.json('GET', '/info', [200]);
-    if (info?.OSType !== 'linux' || info.MemoryLimit !== true || info.PidsLimit !== true ||
-      !info.SecurityOptions?.some(option => /^name=seccomp(?:,|$)/u.test(option) && !option.includes('unconfined'))) {
+    if (
+      info?.OSType !== 'linux' ||
+      info.MemoryLimit !== true ||
+      info.PidsLimit !== true ||
+      !info.SecurityOptions?.some(option => /^name=seccomp(?:,|$)/u.test(option) && !option.includes('unconfined'))
+    ) {
       throw new Error('Docker must support Linux seccomp, memory limits and process limits');
     }
     const image = await engine.json('GET', `/images/${imageId}/json`, [200]);
@@ -220,7 +249,11 @@ export async function connectDockerShell({ socketPath, imageId } = {}) {
         sizeQuery(size);
         occupied = true;
         try {
-          return await startShell(engine, size, () => reserveShell(socketPath, imageId, () => { occupied = false; }));
+          return await startShell(engine, size, () =>
+            reserveShell(socketPath, imageId, () => {
+              occupied = false;
+            })
+          );
         } catch (error) {
           throw new Error('The isolated shell could not start', { cause: error });
         }

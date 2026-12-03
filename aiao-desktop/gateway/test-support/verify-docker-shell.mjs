@@ -37,7 +37,9 @@ async function until(test) {
 try {
   await once(socket, 'open', { signal: timeout });
   const pair = await fetch(gateway.url + '/pair', {
-    method: 'POST', headers: { origin, Authorization: `Bearer ${gateway.issue()}` }, signal: timeout
+    method: 'POST',
+    headers: { origin, Authorization: `Bearer ${gateway.issue()}` },
+    signal: timeout
   });
   assert.equal(pair.status, 200);
   send({ kind: 'auth', token: (await pair.json()).token });
@@ -56,7 +58,7 @@ try {
     'stty size',
     'printf "UID="',
     'id -u',
-    'awk \'/^NoNewPrivs:|^CapEff:|^Seccomp:/ { print }\' /proc/self/status',
+    "awk '/^NoNewPrivs:|^CapEff:|^Seccomp:/ { print }' /proc/self/status",
     'awk \'END {print "ROUTES=" NR-1}\' /proc/net/route',
     'echo allowed > /work/a',
     'cat /work/a',
@@ -80,12 +82,30 @@ try {
   assert.match(output, /^allowed$/mu);
   assert.match(output, /Read-only file system/u);
   assert.match(output, /^INT_STATUS=130$/mu);
-  console.log(JSON.stringify({
-    engine: 'Docker Linux', gateway: 'paired /chat WebSocket', imageId, uid: 65534, routes: 0,
-    noNewPrivileges: true, effectiveCapabilities: 0, seccompMode: 2, writableWork: true, rootWriteDenied: true,
-    initialSize: [24, 80], resizedTo: [31, 97], ctrlCStatus: 130, exitCode: outcome.exitCode,
-    orderedFrames: sequence, containerRemoved: true
-  }, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        engine: 'Docker Linux',
+        gateway: 'paired /chat WebSocket',
+        imageId,
+        uid: 65534,
+        routes: 0,
+        noNewPrivileges: true,
+        effectiveCapabilities: 0,
+        seccompMode: 2,
+        writableWork: true,
+        rootWriteDenied: true,
+        initialSize: [24, 80],
+        resizedTo: [31, 97],
+        ctrlCStatus: 130,
+        exitCode: outcome.exitCode,
+        orderedFrames: sequence,
+        containerRemoved: true
+      },
+      null,
+      2
+    )
+  );
 } finally {
   await events.return();
   socket.terminate();

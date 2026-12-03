@@ -18,7 +18,9 @@ export function overlayChannel(capture, send) {
       const { path, version, offset, length } = frame;
       if (!feed.offered(path, version)) return fail('stale_version');
       const bytes = await capture.content(path, version, offset, length);
-      return bytes ? send({ kind: 'overlay_content', path, version, offset: offset ?? 0, data: bytes.toString('base64') }) : fail('stale_version');
+      return bytes ?
+          send({ kind: 'overlay_content', path, version, offset: offset ?? 0, data: bytes.toString('base64') })
+        : fail('stale_version');
     } catch {
       return fail('unavailable');
     } finally {

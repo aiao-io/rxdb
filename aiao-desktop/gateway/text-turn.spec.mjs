@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { modelFixture, questionReply, startReply, toolReply, textReply, thinkingSummary } from './test-support/model-fixture.mjs';
+import {
+  modelFixture,
+  questionReply,
+  startReply,
+  textReply,
+  thinkingSummary,
+  toolReply
+} from './test-support/model-fixture.mjs';
 import { runTextTurn } from './text-turn.mjs';
 
 async function observe(t, reply, onEvent, ask) {
@@ -38,15 +45,25 @@ test('只发送模型提供的可见思考摘要，签名和密文不会成为�
     send({ type: 'content_block_start', index: 2, content_block: { type: 'text', text: '' } });
     send({ type: 'content_block_delta', index: 2, delta: { type: 'text_delta', text: 'Done' } });
     send({ type: 'content_block_stop', index: 2 });
-    send({ type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 8 } });
+    send({
+      type: 'message_delta',
+      delta: { stop_reason: 'end_turn', stop_sequence: null },
+      usage: { output_tokens: 8 }
+    });
     send({ type: 'message_stop' });
     response.end();
   });
   const sessionId = crypto.randomUUID();
-  const events = await Array.fromAsync(runTextTurn({ ...config, controller: new AbortController(), prompt: 'Compare.', conversation: { sessionId } }));
-  assert.deepEqual(events.filter(event => event.kind === 'thinking'), [
-    { kind: 'thinking', text: 'Comparing ', start: true }, { kind: 'thinking', text: 'the options.', start: false }
-  ]);
+  const events = await Array.fromAsync(
+    runTextTurn({ ...config, controller: new AbortController(), prompt: 'Compare.', conversation: { sessionId } })
+  );
+  assert.deepEqual(
+    events.filter(event => event.kind === 'thinking'),
+    [
+      { kind: 'thinking', text: 'Comparing ', start: true },
+      { kind: 'thinking', text: 'the options.', start: false }
+    ]
+  );
   assert.equal(events.at(-1).text, 'Done');
   assert.doesNotMatch(JSON.stringify(events), /fixture-opaque/u);
   assert.equal(config.requests[0].thinking.display, 'summarized');
@@ -111,10 +128,11 @@ for (const decision of ['answer', 'deny']) {
       [['Which theme?']],
       JSON.stringify({ events, tools: requests.map(r => r.tools?.map(t => t.name)), received })
     );
-    assert.deepEqual(
-      requests[0].tools.map(tool => tool.name).sort(),
-      ['AskUserQuestion', 'mcp__workspace__check_script', 'mcp__workspace__create_file']
-    );
+    assert.deepEqual(requests[0].tools.map(tool => tool.name).sort(), [
+      'AskUserQuestion',
+      'mcp__workspace__check_script',
+      'mcp__workspace__create_file'
+    ]);
     assert.equal(received.length, 1);
     assert.deepEqual(
       events.filter(e => e.kind.startsWith('tool_')),
@@ -144,7 +162,9 @@ test('恢复本机 SDK 会话时下一次模型请求含有先前对话', async 
   const config = await modelFixture(t, textReply);
   const sessionId = crypto.randomUUID();
   async function submit(prompt, conversation) {
-    const events = await Array.fromAsync(runTextTurn({ ...config, prompt, conversation, controller: new AbortController() }));
+    const events = await Array.fromAsync(
+      runTextTurn({ ...config, prompt, conversation, controller: new AbortController() })
+    );
     assert.equal(events.at(-1).kind, 'complete');
   }
   await submit('Remember the violet notebook.', { sessionId });
@@ -160,12 +180,28 @@ test('网关可从自己独立的 Claude 转录目录分页读取会话与消息
   const config = await modelFixture(t, textReply);
   const sessionId = crypto.randomUUID();
   assert.deepEqual(await readHistory(config, { kind: 'list' }), []);
-  await Array.fromAsync(runTextTurn({ ...config, prompt: 'A violet notebook', conversation: { sessionId }, controller: new AbortController() }));
+  await Array.fromAsync(
+    runTextTurn({
+      ...config,
+      prompt: 'A violet notebook',
+      conversation: { sessionId },
+      controller: new AbortController()
+    })
+  );
   const list = await readHistory(config, { kind: 'list' });
-  assert.deepEqual(list.map(row => row.id), [sessionId]);
+  assert.deepEqual(
+    list.map(row => row.id),
+    [sessionId]
+  );
   assert.match(list[0].title, /violet notebook/u);
   const rows = await readHistory(config, { kind: 'messages', id: sessionId });
-  assert.deepEqual(rows.map(row => [row.role, row.text]), [['user', 'A violet notebook'], ['assistant', '桌面']]);
+  assert.deepEqual(
+    rows.map(row => [row.role, row.text]),
+    [
+      ['user', 'A violet notebook'],
+      ['assistant', '桌面']
+    ]
+  );
   assert.deepEqual(await readHistory(config, { kind: 'messages', id: sessionId, offset: 2 }), []);
   const other = await modelFixture(t, textReply);
   assert.deepEqual(await readHistory(other, { kind: 'messages', id: sessionId }), []);
@@ -184,7 +220,10 @@ for (const name of ['sample.txt', '.ssh']) {
       return { action: 'allow', ...proposed };
     });
     const result = events.find(e => e.kind === 'tool_result');
-    assert.match(result?.summary ?? JSON.stringify(events), name === 'sample.txt' ? /Created workspace\/sample\.txt/u : /workspace policy denied/u);
+    assert.match(
+      result?.summary ?? JSON.stringify(events),
+      name === 'sample.txt' ? /Created workspace\/sample\.txt/u : /workspace policy denied/u
+    );
     assert.equal(result.failed, name !== 'sample.txt');
     assert.equal(asked, Number(name === 'sample.txt'));
   });

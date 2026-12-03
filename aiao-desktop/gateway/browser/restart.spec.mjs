@@ -11,7 +11,8 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   let reject = false;
   let file = false;
   const fixture = await modelFixture(t, (body, res) => {
-    if (file) return toolReply(body, res, 'mcp__workspace__create_file', { name: 'pending.txt', content: 'not yet approved' });
+    if (file)
+      return toolReply(body, res, 'mcp__workspace__create_file', { name: 'pending.txt', content: 'not yet approved' });
     if (!reject) return textReply(body, res, false, true);
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'fixture rejection' } }));
@@ -20,7 +21,9 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   t.after(() => browser.close());
   const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block' });
   const allowed = new Set([desktop.origin]);
-  await page.route('**/*', route => allowed.has(new URL(route.request().url()).origin) ? route.continue() : route.abort());
+  await page.route('**/*', route =>
+    allowed.has(new URL(route.request().url()).origin) ? route.continue() : route.abort()
+  );
   const { launch, win } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
@@ -50,14 +53,18 @@ test('桌面重新配对后区分主动取消、模型拒绝与网关意外退�
   await expect(app.getByRole('status')).toHaveText('Request failed');
   reject = false;
   await submit('Keep this partial answer.');
-  await expect(app.locator('article').filter({ hasText: 'Keep this partial answer.' }).locator('[data-reply]')).toHaveText('桌面');
+  await expect(
+    app.locator('article').filter({ hasText: 'Keep this partial answer.' }).locator('[data-reply]')
+  ).toHaveText('桌面');
   await first.kill();
   await expect(app.getByRole('status')).toHaveText('Disconnected');
   const second = await pair();
   await app.getByRole('button', { name: 'Session history' }).click();
   const replay = app.getByRole('region', { name: 'Conversation history' });
   for (const [title, status] of [
-    ['Reject this request.', 'Request failed'], ['Cancel this request.', 'Cancelled'], ['Keep this partial answer.', 'Reply interrupted']
+    ['Reject this request.', 'Request failed'],
+    ['Cancel this request.', 'Cancelled'],
+    ['Keep this partial answer.', 'Reply interrupted']
   ]) {
     await app.getByRole('button', { name: title, exact: true }).click();
     await expect(replay).toContainText(title);

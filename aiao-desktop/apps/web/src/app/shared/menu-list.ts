@@ -332,9 +332,12 @@ export class MenuList {
   private openSubmenu(command: MenuCommand, row: HTMLElement, keyboard: boolean): void {
     if (command.disabled || !command.submenu?.length) return;
     if (keyboard)
-      afterNextRender(() => {
-        if (this.isOpen(command)) this.host.querySelector<HTMLElement>('.mfly .mi:not(.dis)')?.focus();
-      }, { injector: this.injector });
+      afterNextRender(
+        () => {
+          if (this.isOpen(command)) this.host.querySelector<HTMLElement>('.mfly .mi:not(.dis)')?.focus();
+        },
+        { injector: this.injector }
+      );
     if (this.isOpen(command)) return;
     const rows = command.submenu.map(toRow);
     const checks = command.submenu.some(entry => isMenuCommand(entry) && entry.checked !== undefined);

@@ -54,7 +54,8 @@ export function createRemoteWorktreeReceiver(
             sourceId: snapshot.sourceId,
             signal
           });
-          if (!signal.aborted && session.state.projectId === projectId && revision !== session.state.revision) changed();
+          if (!signal.aborted && session.state.projectId === projectId && revision !== session.state.revision)
+            changed();
         };
         await deliver(snapshot);
         if (!signal.aborted) await source.watch(projectId, snapshot.cursor, deliver, signal);

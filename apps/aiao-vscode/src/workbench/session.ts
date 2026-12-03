@@ -646,7 +646,10 @@ export class WorkbenchSession {
       if (content === null) removed.push(path);
       else files.push([path, content]);
     }
-    await this.#performExternalSave(projectId, generation, Object.fromEntries(files), removed, { writes: remote, accepted });
+    await this.#performExternalSave(projectId, generation, Object.fromEntries(files), removed, {
+      writes: remote,
+      accepted
+    });
   }
 
   async #performExternalSave(

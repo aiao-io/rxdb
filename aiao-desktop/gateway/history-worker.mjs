@@ -17,8 +17,10 @@ function blockText(block) {
 function publicRow({ type, message }) {
   const content = message.content;
   const text = typeof content === 'string' ? content : content.map(blockText).filter(Boolean).join('\n');
-  const thinking = type === 'assistant' && Array.isArray(content)
-    ? content.filter(block => block.type === 'thinking' && block.thinking).map(block => block.thinking) : [];
+  const thinking =
+    type === 'assistant' && Array.isArray(content) ?
+      content.filter(block => block.type === 'thinking' && block.thinking).map(block => block.thinking)
+    : [];
   return { role: type, text, ...(thinking.length && { thinking }) };
 }
 
@@ -37,7 +39,8 @@ function replay(messages, interrupted, receipts) {
   }
   for (const message of messages) {
     const row = publicRow(message);
-    const userPrompt = message.type === 'user' && !message.message.content?.some?.(block => block.type === 'tool_result');
+    const userPrompt =
+      message.type === 'user' && !message.message.content?.some?.(block => block.type === 'tool_result');
     if (userPrompt) {
       finish();
       receipt = receipts.get(message.uuid);
@@ -47,11 +50,15 @@ function replay(messages, interrupted, receipts) {
       thinkingCount = 0;
     }
     if (turn && message.type === 'assistant' && Array.isArray(message.message.content)) {
-      delivered += message.message.content.filter(block => block.type === 'text').map(block => block.text).join('');
-      if (row.thinking) row.thinking = row.thinking.map(summary => {
-        const journal = turn.thinking?.[thinkingCount++];
-        return journal?.startsWith(summary) ? journal : summary;
-      });
+      delivered += message.message.content
+        .filter(block => block.type === 'text')
+        .map(block => block.text)
+        .join('');
+      if (row.thinking)
+        row.thinking = row.thinking.map(summary => {
+          const journal = turn.thinking?.[thinkingCount++];
+          return journal?.startsWith(summary) ? journal : summary;
+        });
     }
     rows.push(row);
   }
@@ -63,15 +70,35 @@ function replay(messages, interrupted, receipts) {
 }
 
 function replayOutcome(turn, text, thinking) {
-  return { role: 'assistant', text, ...(turn.tools && { tools: turn.tools }), ...(turn.usage && { usage: turn.usage }), ...(turn.reason && { reason: turn.reason }), ...(thinking?.length && { thinking }), ...(turn.outcome ? { outcome: turn.outcome } : { interrupted: true }) };
+  return {
+    role: 'assistant',
+    text,
+    ...(turn.tools && { tools: turn.tools }),
+    ...(turn.usage && { usage: turn.usage }),
+    ...(turn.reason && { reason: turn.reason }),
+    ...(thinking?.length && { thinking }),
+    ...(turn.outcome ? { outcome: turn.outcome } : { interrupted: true })
+  };
 }
 
 if (request.kind === 'list') {
-  const sessions = await listSessions({ ...options, offset: 0, limit: offset + 20, includeWorktrees: false, includeProgrammatic: true });
-  const entries = new Map(sessions.map(s => [s.sessionId, { id: s.sessionId, title: s.firstPrompt ?? s.summary, at: s.lastModified }]));
+  const sessions = await listSessions({
+    ...options,
+    offset: 0,
+    limit: offset + 20,
+    includeWorktrees: false,
+    includeProgrammatic: true
+  });
+  const entries = new Map(
+    sessions.map(s => [s.sessionId, { id: s.sessionId, title: s.firstPrompt ?? s.summary, at: s.lastModified }])
+  );
   for (const turn of interruptedTurns(dir, null, request.activeId)) {
     const previous = entries.get(turn.session);
-    entries.set(turn.session, { id: turn.session, title: previous?.title ?? turn.prompt, at: Math.max(previous?.at ?? 0, turn.started) });
+    entries.set(turn.session, {
+      id: turn.session,
+      title: previous?.title ?? turn.prompt,
+      at: Math.max(previous?.at ?? 0, turn.started)
+    });
   }
   const page = [...entries.values()].sort((a, b) => b.at - a.at).slice(offset, offset + 20);
   parentPort.postMessage(page.map(({ id, title }) => ({ id, title })));

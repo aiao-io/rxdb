@@ -4,7 +4,10 @@ import { overlayFeed } from './overlay-feed.mjs';
 
 test('回执只推进已送达的版本，掉线和未知游标返回完整快照，仓库不匹配时不发布行', async () => {
   const identity = { origin: 'https://github.com/fixture/demo', branch: 'main', baseCommit: 'a'.repeat(40) };
-  let rows = [{ path: 'a.txt', version: 'v1' }, { path: 'b.txt', version: 'v2' }];
+  let rows = [
+    { path: 'a.txt', version: 'v1' },
+    { path: 'b.txt', version: 'v2' }
+  ];
   const read = () => ({ identity, rows });
   const feed = overlayFeed(read);
   const first = await feed.pull(identity);

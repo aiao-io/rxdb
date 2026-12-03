@@ -51,7 +51,13 @@ const FONT_MAX = 24;
   host: { style: 'display: contents' },
   template: `
     <div class="tb dark" data-drag>
-      <div class="title">{{ tabs()[activeIndex()]?.remote ? remoteI18n.t('apps.terminal.remoteShell') : i18n.t('apps.terminal.windowTitle') }}</div>
+      <div class="title">
+        {{
+          tabs()[activeIndex()]?.remote ?
+            remoteI18n.t('apps.terminal.remoteShell')
+          : i18n.t('apps.terminal.windowTitle')
+        }}
+      </div>
       <div class="tbz"><app-traffic-lights /></div>
       <div class="grow"></div>
       <div class="tbz"></div>
@@ -111,10 +117,10 @@ const FONT_MAX = 24;
         @for (tab of tabs(); track tab.id; let i = $index) {
           <app-terminal-tab
             [active]="i === activeIndex()"
-            [remote]="tab.remote === true"
             [cwd]="tab.cwd"
             [focusOnMount]="tab.focusOnMount"
             [fontSize]="fontSize()"
+            [remote]="tab.remote === true"
           />
         }
       </div>
@@ -238,7 +244,13 @@ export class TerminalApp {
     if (existing >= 0) return this.activeIndex.set(existing);
     this.tabs.update(tabs => [
       ...tabs,
-      { id: ++this.seq, cwd: SHELL_HOME, focusOnMount: false, title: this.remoteI18n.t('apps.terminal.remoteShell'), remote: true }
+      {
+        id: ++this.seq,
+        cwd: SHELL_HOME,
+        focusOnMount: false,
+        title: this.remoteI18n.t('apps.terminal.remoteShell'),
+        remote: true
+      }
     ]);
     this.activeIndex.set(this.tabs().length - 1);
   }

@@ -97,10 +97,14 @@ describe('writeSeed', () => {
       await pending.promise;
     });
     const files = ['a', 'b', 'c', 'd', 'e'].map(name => ({
-      path: ['root', name], content: { type: 'text' as const, text: name }
+      path: ['root', name],
+      content: { type: 'text' as const, text: name }
     }));
     let settled = false;
-    const result = writeSeed(store, { folders: [], files }, fakeImage).catch(error => { settled = true; return error; });
+    const result = writeSeed(store, { folders: [], files }, fakeImage).catch(error => {
+      settled = true;
+      return error;
+    });
     try {
       await vi.waitFor(() => expect(entered).toContain('b'), { timeout: 600 });
       expect(settled).toBe(false);

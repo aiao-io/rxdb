@@ -5,8 +5,13 @@ const sensitive = /(?:credential|secret|password|token|^id_|^\.env|\.(?:pem|key|
 const device = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/iu;
 
 export function allowedFileName(name) {
-  return typeof name === 'string' && /^[a-z\d][a-z\d_.-]{0,119}$/iu.test(name) && !name.endsWith('.') &&
-    !sensitive.test(name) && !device.test(name);
+  return (
+    typeof name === 'string' &&
+    /^[a-z\d][a-z\d_.-]{0,119}$/iu.test(name) &&
+    !name.endsWith('.') &&
+    !sensitive.test(name) &&
+    !device.test(name)
+  );
 }
 
 export async function privateWorkspace(cwd) {

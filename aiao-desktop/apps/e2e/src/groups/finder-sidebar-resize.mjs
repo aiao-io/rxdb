@@ -112,7 +112,9 @@ async function checkZoomWithHiddenDock(page, finder) {
   await expect(dock).toHaveClass(/\bautohidden\b/);
   await finder.getByRole('button', { name: 'Zoom', exact: true }).click({ modifiers: ['Alt'] });
   await expect(finder).toHaveClass(/\bzoomed\b/);
-  await expect.poll(() => bottom(finder), { message: 'Dock 自动隐藏时，Finder 缩放应填到视口底边' }).toBe(viewportBottom);
+  await expect
+    .poll(() => bottom(finder), { message: 'Dock 自动隐藏时，Finder 缩放应填到视口底边' })
+    .toBe(viewportBottom);
 
   const path = finder.locator('[data-path]');
   const status = finder.locator('[data-status]');

@@ -7,7 +7,22 @@ import { clockOffsetBounds, conservativeLatency } from '../test-support/clock-ca
 import { pairedOverlay } from './paired-overlay.mjs';
 
 test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作树', async t => {
-  const { root, git, gateway, page, external, launch, win, openTerminal, runInShell, xtermText, targetId, coding, inspect, sampleClock } = await pairedOverlay(t);
+  const {
+    root,
+    git,
+    gateway,
+    page,
+    external,
+    launch,
+    win,
+    openTerminal,
+    runInShell,
+    xtermText,
+    targetId,
+    coding,
+    inspect,
+    sampleClock
+  } = await pairedOverlay(t);
   await coding.getByRole('button', { name: 'Open local checkout' }).click({ timeout: 5000 });
   await expect(win('github').locator('[data-github-repository-name]')).toHaveText('Overlay Local');
   await launch('Remote Coding');
@@ -38,25 +53,43 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   for (let index = 0; index < 30; index++) {
     await writeFile(join(root, 'live.txt'), `capture-${index}`);
     const oid = (await git('hash-object', 'live.txt')).stdout.trim();
-    const observed = await page.waitForFunction(expected => {
-      const row = document.querySelector('[data-overlay-path="live.txt"]');
-      if (row?.querySelector('code')?.textContent !== expected) return null;
-      return { browserEnd: Date.now(), gatewayStart: Number(row.getAttribute('data-overlay-captured')) };
-    }, oid, { polling: 'raf', timeout: 5000 });
+    const observed = await page.waitForFunction(
+      expected => {
+        const row = document.querySelector('[data-overlay-path="live.txt"]');
+        if (row?.querySelector('code')?.textContent !== expected) return null;
+        return { browserEnd: Date.now(), gatewayStart: Number(row.getAttribute('data-overlay-captured')) };
+      },
+      oid,
+      { polling: 'raf', timeout: 5000 }
+    );
     samples.push(await observed.jsonValue());
     await observed.dispose();
   }
-  const clock = [...before, ...await sampleClock()];
+  const clock = [...before, ...(await sampleClock())];
   const bounds = clockOffsetBounds(clock);
-  const upperSamplesMs = samples.map(({ gatewayStart, browserEnd }) => conservativeLatency(gatewayStart, browserEnd, bounds));
+  const upperSamplesMs = samples.map(({ gatewayStart, browserEnd }) =>
+    conservativeLatency(gatewayStart, browserEnd, bounds)
+  );
   const p95UpperMs = upperSamplesMs.toSorted((a, b) => a - b)[28];
-  console.log(JSON.stringify({ measurement: 'loopback-capture-to-render', clock, bounds, samples, upperSamplesMs, p95UpperMs }));
+  console.log(
+    JSON.stringify({ measurement: 'loopback-capture-to-render', clock, bounds, samples, upperSamplesMs, p95UpperMs })
+  );
   assert.ok(bounds.lowerMs <= 0 && bounds.upperMs >= 0);
   assert.ok(upperSamplesMs.every(ms => ms >= 0));
   assert.ok(p95UpperMs <= 500);
   await coding.getByLabel('Live updates', { exact: true }).uncheck();
   await git('add', '-A');
-  await git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-m', 'remote');
+  await git(
+    '-c',
+    'user.name=Fixture',
+    '-c',
+    'user.email=test@example.invalid',
+    '-c',
+    'commit.gpgsign=false',
+    'commit',
+    '-m',
+    'remote'
+  );
   await page.reload();
   await win('coding').waitFor();
   const restored = win('coding');
@@ -67,7 +100,13 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   await sync.click();
   await expect(overlay).toContainText('Gone from the remote working tree');
   await openTerminal();
-  assert.ok(await runInShell('cd "$HOME/Documents/GitHub/Overlay Local" && echo updated > edit.txt && git add edit.txt && git commit -m overlaycleanup', /\[main [a-f0-9]+\] overlaycleanup/), await xtermText());
+  assert.ok(
+    await runInShell(
+      'cd "$HOME/Documents/GitHub/Overlay Local" && echo updated > edit.txt && git add edit.txt && git commit -m overlaycleanup',
+      /\[main [a-f0-9]+\] overlaycleanup/
+    ),
+    await xtermText()
+  );
   await win('terminal').locator('.tl .c').dispatchEvent('click');
   await sync.click();
   await expect(coding.locator('[data-overlay-path="edit.txt"]')).toHaveCount(0);
@@ -89,6 +128,7 @@ test('已授权目标按实际 GitHub origin 和检出分支匹配本地工作�
   const archive = await readFile(await (await downloading).path());
   assert.ok(archive.subarray(0, 22).toString().startsWith('AIAO-DESKTOP-BACKUP/1\n'));
   assert.ok(archive.includes(Buffer.from('desktop$system_preference')));
-  for (const marker of ['working_tree_overlay', 'overlay-payload-fixture-63f19a']) assert.equal(archive.includes(Buffer.from(marker)), false);
+  for (const marker of ['working_tree_overlay', 'overlay-payload-fixture-63f19a'])
+    assert.equal(archive.includes(Buffer.from(marker)), false);
   assert.deepEqual(external, []);
 });

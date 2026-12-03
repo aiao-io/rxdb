@@ -65,16 +65,20 @@ export class TerminalTab implements OnDestroy {
   protected readonly remoteI18n = useRemoteTerminalI18n();
 
   protected readonly session = new RemoteTerminalSession(this.gateways, bytes => this.terminal.write(bytes));
-  protected readonly targets = computed(() => this.registry.entries().filter(item => item.capabilities.includes('terminal')));
+  protected readonly targets = computed(() =>
+    this.registry.entries().filter(item => item.capabilities.includes('terminal'))
+  );
   protected readonly selectedTarget = signal('');
   protected readonly target = computed(() => this.targets().find(item => item.id === this.selectedTarget()));
   protected readonly existingPairing = computed(() => {
     const target = this.target();
     return !!target && this.gateways.isPaired(target.address);
   });
-  protected readonly remoteStatusText = computed(() => this.remoteI18n.t(`apps.terminal.remoteStatus.${this.session.status()}`));
-  protected readonly showPairing = computed(() =>
-    !['connecting', 'opening', 'connected', 'reconnecting', 'disconnected'].includes(this.session.status())
+  protected readonly remoteStatusText = computed(() =>
+    this.remoteI18n.t(`apps.terminal.remoteStatus.${this.session.status()}`)
+  );
+  protected readonly showPairing = computed(
+    () => !['connecting', 'opening', 'connected', 'reconnecting', 'disconnected'].includes(this.session.status())
   );
 
   readonly active = input(false);

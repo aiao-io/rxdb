@@ -699,10 +699,11 @@ export class FileSystem {
       const database = await this.data.ready;
       const store = new RxdbDiskStore({
         repository: () => this.data.repository(DesktopFile),
-        writeEntries: task => this.data.transaction(executor => {
-          const repository = executor.getRepository(DesktopFile);
-          return task(row => repository.create(row));
-        }),
+        writeEntries: task =>
+          this.data.transaction(executor => {
+            const repository = executor.getRepository(DesktopFile);
+            return task(row => repository.create(row));
+          }),
         instantiate: data => this.data.instantiate(DesktopFile, data),
         storage: () => database.storage,
         contentReleased: id => this.thumbnails.remove(id),

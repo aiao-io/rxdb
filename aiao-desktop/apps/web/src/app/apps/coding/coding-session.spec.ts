@@ -181,7 +181,8 @@ it('同一回合的思考分块追加，重复使用块序号或旧回合事件�
   const { session, socket } = await pairedSession();
   session.submit('compare');
   socket.frame({ kind: 'started', turnId: 'one' });
-  const emit = (text: string, start: boolean, turnId = 'one') => socket.frame({ kind: 'thinking', turnId, text, start });
+  const emit = (text: string, start: boolean, turnId = 'one') =>
+    socket.frame({ kind: 'thinking', turnId, text, start });
   emit('orphan', false);
   emit('First', true);
   emit(' summary', false);
@@ -189,7 +190,11 @@ it('同一回合的思考分块追加，重复使用块序号或旧回合事件�
   emit('Second', true);
   socket.frame({ kind: 'text', turnId: 'one', text: 'Answer' });
   socket.frame({ kind: 'cancelled', turnId: 'one' });
-  expect(session.replies()[0]).toMatchObject({ text: 'Answer', thinking: ['First summary', 'Second'], result: 'cancelled' });
+  expect(session.replies()[0]).toMatchObject({
+    text: 'Answer',
+    thinking: ['First summary', 'Second'],
+    result: 'cancelled'
+  });
 });
 
 async function pairedSession() {
@@ -278,7 +283,11 @@ it('历史工具状态只读，过期的允许按钮不随回放恢复', async (
   const { session, socket } = await pairedSession();
   session.readSession('saved');
   const call = { id: 'call', name: 'create_file', input: 'draft.txt', status: 'toolInterrupted' };
-  socket.frame({ kind: 'messages', id: 'saved', rows: [{ role: 'assistant', text: '', interrupted: true, tools: [call] }] });
+  socket.frame({
+    kind: 'messages',
+    id: 'saved',
+    rows: [{ role: 'assistant', text: '', interrupted: true, tools: [call] }]
+  });
   expect(session.playback()[0]?.tools).toEqual([call]);
   expect(session.pending()).toBeNull();
   session.disconnect();
@@ -289,7 +298,13 @@ it('登记目标只向确认的来源配对，握手后显示目标和会话身�
   vi.stubGlobal('fetch', fetcher);
   vi.stubGlobal('WebSocket', Socket);
   const session = new CodingSession();
-  const target = { id: 'target-a', address: 'https://build.example.invalid', name: 'Build', system: 'Linux', capabilities: ['coding'] as const };
+  const target = {
+    id: 'target-a',
+    address: 'https://build.example.invalid',
+    name: 'Build',
+    system: 'Linux',
+    capabilities: ['coding'] as const
+  };
   const registry = { entries: () => [target] };
   await session.connectTarget(registry, 'missing', 'unused');
   expect(fetcher).not.toHaveBeenCalled();
@@ -309,7 +324,13 @@ it('同一登记目标意外断开后，重新认证自动定位原会话并取�
   vi.stubGlobal('fetch', vi.fn().mockImplementation(tokenReply));
   vi.stubGlobal('WebSocket', Socket);
   const session = new CodingSession();
-  const target = { id: 'id', address: 'https://test.invalid', system: 'Linux', name: 'Build', capabilities: ['coding'] as const };
+  const target = {
+    id: 'id',
+    address: 'https://test.invalid',
+    system: 'Linux',
+    name: 'Build',
+    capabilities: ['coding'] as const
+  };
   const registry = { entries: () => [target] };
   await session.connectTarget(registry, target.id, 'one');
   Socket.latest.frame({ kind: 'ready' });
@@ -330,7 +351,13 @@ it('同一登记目标意外断开后，重新认证自动定位原会话并取�
 
 it('只确认当前仓库的回显，并把已接收的未推送提交登记为基线', async () => {
   const { session } = await pairedSession();
-  const target = { id: 'overlay', address: 'https://test.invalid', system: 'Linux', name: 'Build', capabilities: ['coding', 'overlay'] as const };
+  const target = {
+    id: 'overlay',
+    address: 'https://test.invalid',
+    system: 'Linux',
+    name: 'Build',
+    capabilities: ['coding', 'overlay'] as const
+  };
   await session.connectTarget({ entries: () => [target] }, target.id, 'code');
   const socket = Socket.latest;
   socket.frame({ kind: 'ready', repositoryInspection: true, overlaySync: true });
@@ -360,7 +387,13 @@ it('只在已登记并授权回显的连接查询仓库身份，断开时清空�
   const { session, socket } = await pairedSession();
   session.inspectRepository();
   expect(socket.send).not.toHaveBeenCalled();
-  const target = { id: 'overlay', address: 'https://test.invalid', system: 'Linux', name: 'Build', capabilities: ['coding', 'overlay'] as const };
+  const target = {
+    id: 'overlay',
+    address: 'https://test.invalid',
+    system: 'Linux',
+    name: 'Build',
+    capabilities: ['coding', 'overlay'] as const
+  };
   await session.connectTarget({ entries: () => [target] }, target.id, 'code');
   const ws = Socket.latest;
   ws.frame({ kind: 'ready', repositoryInspection: true });

@@ -78,9 +78,17 @@ export function thinkingSummary(send) {
   for (const thinking of ['Comparing ', 'the options.']) {
     send({ type: 'content_block_delta', index: 0, delta: { type: 'thinking_delta', thinking } });
   }
-  send({ type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'fixture-opaque-signature' } });
+  send({
+    type: 'content_block_delta',
+    index: 0,
+    delta: { type: 'signature_delta', signature: 'fixture-opaque-signature' }
+  });
   send({ type: 'content_block_stop', index: 0 });
-  send({ type: 'content_block_start', index: 1, content_block: { type: 'redacted_thinking', data: 'fixture-opaque-bytes' } });
+  send({
+    type: 'content_block_start',
+    index: 1,
+    content_block: { type: 'redacted_thinking', data: 'fixture-opaque-bytes' }
+  });
   send({ type: 'content_block_stop', index: 1 });
 }
 

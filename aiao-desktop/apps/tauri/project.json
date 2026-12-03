@@ -1,8 +1,8 @@
 {
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["aiao-desktop-web"],
   "name": "aiao-desktop-tauri",
   "projectType": "application",
-  "implicitDependencies": ["aiao-desktop-web"],
   "tags": ["scope:aiao-desktop", "type:app", "layer:ui"],
   "targets": {
     "test": {

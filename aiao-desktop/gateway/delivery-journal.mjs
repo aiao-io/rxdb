@@ -24,7 +24,12 @@ export function beginDelivery(cwd, turn, prompt) {
     if (!db.prepare("SELECT 1 FROM pragma_table_info('deltas') WHERE name = 'thinking_block'").get()) {
       db.exec('ALTER TABLE deltas ADD COLUMN thinking_block INTEGER');
     }
-    db.prepare('INSERT INTO turns(id, session, prompt, started) VALUES (?, ?, ?, ?)').run(turn.id, turn.sessionId, prompt, Date.now());
+    db.prepare('INSERT INTO turns(id, session, prompt, started) VALUES (?, ?, ?, ?)').run(
+      turn.id,
+      turn.sessionId,
+      prompt,
+      Date.now()
+    );
     const append = db.prepare('INSERT INTO deltas(turn, text, thinking_block) VALUES (?, ?, ?)');
     let block = -1;
     return {
@@ -35,9 +40,20 @@ export function beginDelivery(cwd, turn, prompt) {
       },
       tool(event) {
         if (event.kind === 'tool_use') {
-          db.prepare('INSERT INTO tools(turn, id, name, input, status) VALUES (?, ?, ?, ?, ?)').run(turn.id, event.id, event.name, event.input, 'toolInterrupted');
+          db.prepare('INSERT INTO tools(turn, id, name, input, status) VALUES (?, ?, ?, ?, ?)').run(
+            turn.id,
+            event.id,
+            event.name,
+            event.input,
+            'toolInterrupted'
+          );
         } else {
-          db.prepare('UPDATE tools SET status = ?, summary = ? WHERE turn = ? AND id = ?').run(event.failed ? 'toolFailed' : 'toolDone', event.summary, turn.id, event.id);
+          db.prepare('UPDATE tools SET status = ?, summary = ? WHERE turn = ? AND id = ?').run(
+            event.failed ? 'toolFailed' : 'toolDone',
+            event.summary,
+            turn.id,
+            event.id
+          );
         }
       },
       finish(outcome, terminal = {}) {
@@ -83,7 +99,9 @@ function deliveredContent(deltas) {
 }
 
 function readTools(db, turnId) {
-  return db.prepare('SELECT id, name, input, status, summary FROM tools WHERE turn = ? ORDER BY rowid').all(turnId)
+  return db
+    .prepare('SELECT id, name, input, status, summary FROM tools WHERE turn = ? ORDER BY rowid')
+    .all(turnId)
     .map(({ summary, ...call }) => ({ ...call, ...(summary != null && { summary }) }));
 }
 
@@ -104,13 +122,20 @@ export function interruptedTurns(cwd, session, activeId) {
   const db = new DatabaseSync(file(cwd), { readOnly: true });
   try {
     const args = [activeId ?? '', session ?? null, session ?? null];
-    const turns = db.prepare('SELECT * FROM turns WHERE id <> ? AND (? IS NULL OR session = ?) ORDER BY started, rowid').all(...args);
+    const turns = db
+      .prepare('SELECT * FROM turns WHERE id <> ? AND (? IS NULL OR session = ?) ORDER BY started, rowid')
+      .all(...args);
     if (!session) return turns;
     const deltas = db.prepare('SELECT * FROM deltas WHERE turn = ? ORDER BY rowid');
     const hasTools = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'tools'").get();
     return turns.map(turn => {
       const calls = hasTools && readTools(db, turn.id);
-      return { ...turn, ...(turn.detail && JSON.parse(turn.detail)), ...deliveredContent(deltas.all(turn.id)), ...(calls?.length && { tools: calls }) };
+      return {
+        ...turn,
+        ...(turn.detail && JSON.parse(turn.detail)),
+        ...deliveredContent(deltas.all(turn.id)),
+        ...(calls?.length && { tools: calls })
+      };
     });
   } finally {
     db.close();

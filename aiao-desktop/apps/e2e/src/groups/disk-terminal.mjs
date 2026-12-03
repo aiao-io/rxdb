@@ -59,7 +59,9 @@ export const diskTerminal = {
       for await (const [name] of root.entries()) names.push(name);
       const active = JSON.parse(localStorage.getItem('aiao-desktop:data-location') ?? 'null')?.active;
       const generation = active ? `-${active}` : '';
-      const blobDir = await (await root.getDirectoryHandle(`aiao-desktop-files${generation}`)).getDirectoryHandle('blobs');
+      const blobDir = await (
+        await root.getDirectoryHandle(`aiao-desktop-files${generation}`)
+      ).getDirectoryHandle('blobs');
       return {
         sqlite: names.some(name => name.startsWith(`aiao-desktop${generation}@`) && name.endsWith('.sqlite')),
         blobs: (await Array.fromAsync(blobDir.keys())).length

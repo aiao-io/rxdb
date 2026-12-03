@@ -1,5 +1,5 @@
-import { useAboutI18n } from '../../i18n/about-catalog';
 import { Component } from '@angular/core';
+import { useAboutI18n } from '../../i18n/about-catalog';
 
 import {
   EXTERNAL_CONTENT,

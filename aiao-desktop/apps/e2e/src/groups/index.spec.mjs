@@ -42,12 +42,14 @@ test('夹具自检不随全量冒烟运行，也不占用拆分前的检查项�
 });
 
 test('历史冒烟基准与归档的六轮基线及拆组实测逐键一致', () => {
-  const archive = new URL('../../../../requirements/evidence/2026-11-14/smoke-benchmark-exclusive.json', import.meta.url);
+  const archive = new URL(
+    '../../../../requirements/evidence/2026-11-14/smoke-benchmark-exclusive.json',
+    import.meta.url
+  );
   const report = JSON.parse(readFileSync(archive, 'utf8'));
   assert.equal(report.samples.length, 6);
   for (const sample of report.samples) assert.deepEqual([...baseline].sort(), flattenKeys(sample.result).sort());
 });
-
 
 test('当前默认组的检查项与现行清单一致', () => {
   const file = new URL('../baseline/smoke-keys-current.json', import.meta.url);

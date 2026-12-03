@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -13,7 +13,14 @@ async function fixture(t) {
   t.after(() => rm(parent, { recursive: true, force: true }));
   const root = join(parent, 'repo');
   await mkdir(root);
-  const git = async (...args) => (await run('git', ['-c', 'user.name=Fixture', '-c', 'user.email=a@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: root })).stdout.trim();
+  const git = async (...args) =>
+    (
+      await run(
+        'git',
+        ['-c', 'user.name=Fixture', '-c', 'user.email=a@example.invalid', '-c', 'commit.gpgsign=false', ...args],
+        { cwd: root }
+      )
+    ).stdout.trim();
   const write = (path, bytes) => writeFile(join(root, path), bytes);
   await git('init', '-b', 'main');
   await git('remote', 'add', 'origin', 'git@github.com:example/fixture.git');
@@ -34,7 +41,14 @@ test('快照基于 HEAD 和工作树字节收敛，每个路径保留一个版�
   await write('new.bin', Buffer.from([0, 255]));
   const { identity, rows } = await capture.snapshot();
   assert.equal(identity.baseCommit, await git('rev-parse', 'HEAD'));
-  assert.deepEqual(rows.map(row => [row.path, row.change]), [['delete.txt', 'deleted'], ['edit.txt', 'modified'], ['new.bin', 'added']]);
+  assert.deepEqual(
+    rows.map(row => [row.path, row.change]),
+    [
+      ['delete.txt', 'deleted'],
+      ['edit.txt', 'modified'],
+      ['new.bin', 'added']
+    ]
+  );
   const edited = rows[1];
   assert.equal(edited.oid, await git('hash-object', '--no-filters', 'edit.txt'));
   assert.equal(edited.baseCommit, identity.baseCommit);
@@ -67,7 +81,10 @@ test('忽略文件、敏感路径、越界链接与链接下的原有文件均�
   await write('ignored.tmp', 'ignored');
   await write('.env', 'private');
   await write('allowed.txt', 'ok');
-  assert.deepEqual((await capture.snapshot()).rows.map(row => row.path), ['allowed.txt']);
+  assert.deepEqual(
+    (await capture.snapshot()).rows.map(row => row.path),
+    ['allowed.txt']
+  );
   assert.equal(await capture.content('../file.txt', 'unknown'), null);
 });
 
@@ -75,7 +92,9 @@ test('按版本读取字节区间，超出范围的请求不返回内容', async
   const { write, capture } = await fixture(t);
   const expected = Buffer.alloc(140000, 107);
   await write('archive.bin', expected);
-  const { rows: [row] } = await capture.snapshot();
+  const {
+    rows: [row]
+  } = await capture.snapshot();
   assert.deepEqual(await capture.content(row.path, row.version, 65534, 10), expected.subarray(65534, 65544));
   assert.deepEqual(await capture.content(row.path, row.version, 139998, 9), expected.subarray(-2));
   for (const offset of [-1, expected.length, expected.length + 1, 0.5]) {
@@ -87,7 +106,9 @@ test('按版本读取字节区间，超出范围的请求不返回内容', async
 test('零字节文件的首段可读，文件末尾以外的区间无效', async t => {
   const { write, capture } = await fixture(t);
   await write('empty.txt', '');
-  const { rows: [row] } = await capture.snapshot();
+  const {
+    rows: [row]
+  } = await capture.snapshot();
   assert.deepEqual(await capture.content(row.path, row.version, 0, 1), Buffer.alloc(0));
   assert.equal(await capture.content(row.path, row.version, 1, 1), null);
 });

@@ -79,9 +79,15 @@ export function parseWorkbenchProjectState(value: unknown): WorkbenchProjectStat
     ...(value['commitMessage'] === undefined ? {} : { commitMessage: value['commitMessage'] }),
     ...(value['previewTabs'] === undefined ? {} : { previewTabs: [...value['previewTabs']] }),
     ...(value['drafts'] === undefined ? {} : { drafts: value['drafts'] }),
-    ...(remoteWrites === undefined ? {} : {
-      remoteWrites: { sourceId: remoteWrites.sourceId, revision: remoteWrites.revision, paths: [...remoteWrites.paths] }
-    })
+    ...(remoteWrites === undefined ?
+      {}
+    : {
+        remoteWrites: {
+          sourceId: remoteWrites.sourceId,
+          revision: remoteWrites.revision,
+          paths: [...remoteWrites.paths]
+        }
+      })
   };
 }
 

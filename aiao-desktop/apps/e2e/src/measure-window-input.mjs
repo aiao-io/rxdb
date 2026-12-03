@@ -23,7 +23,10 @@ async function measure(session) {
   for (let index = 0; index < 102; index++) {
     const kind = ['move', 'resize', 'switch'][index % 3];
     const direction = Math.floor(index / 3) % 2 ? -1 : 1;
-    await front.locator(kind === 'resize' ? '.rz-se' : '[data-drag]').first().click({ trial: true });
+    await front
+      .locator(kind === 'resize' ? '.rz-se' : '[data-drag]')
+      .first()
+      .click({ trial: true });
     const box = await front.boundingBox();
     const startId = await front.getAttribute('id');
     const point =
@@ -61,13 +64,21 @@ async function measure(session) {
     );
     if (kind === 'switch') await page.keyboard.press('Meta+Backquote');
     else await page.mouse.move(x + direction * 12, y + direction * 8);
-    const observed = await page.waitForFunction(() => window.__windowInputMs !== null, undefined, { timeout: 4000 }).catch(async cause => {
-      const state = await page.evaluate(() => {
-        const windowFrame = document.querySelector('.win.front');
-        return { target: window.__windowInputTarget?.nodeName, front: windowFrame?.id, bounds: windowFrame?.getBoundingClientRect().toJSON() };
+    const observed = await page
+      .waitForFunction(() => window.__windowInputMs !== null, undefined, { timeout: 4000 })
+      .catch(async cause => {
+        const state = await page.evaluate(() => {
+          const windowFrame = document.querySelector('.win.front');
+          return {
+            target: window.__windowInputTarget?.nodeName,
+            front: windowFrame?.id,
+            bounds: windowFrame?.getBoundingClientRect().toJSON()
+          };
+        });
+        throw new Error(`Window input did not move: ${JSON.stringify({ index, kind, startId, box, x, y, state })}`, {
+          cause
+        });
       });
-      throw new Error(`Window input did not move: ${JSON.stringify({ index, kind, startId, box, x, y, state })}`, { cause });
-    });
     samples.push({ kind, ms: await page.evaluate(() => window.__windowInputMs) });
     await observed.dispose();
     if (kind !== 'switch') await page.mouse.up();
@@ -79,7 +90,10 @@ async function measure(session) {
 const server = await startDesktopServer();
 const installedChrome = process.argv.includes('--channel=chrome');
 const defaultGraphics = installedChrome || process.argv.includes('--default-graphics=true');
-const browser = await chromium.launch({ ...(installedChrome && { channel: 'chrome' }), args: defaultGraphics ? [] : ['--disable-gpu'] });
+const browser = await chromium.launch({
+  ...(installedChrome && { channel: 'chrome' }),
+  args: defaultGraphics ? [] : ['--disable-gpu']
+});
 try {
   const session = await createSession({ browser, origin: server.origin, distRoot: outputRoot, label: 'window-input' });
   const driver = await browser.newBrowserCDPSession();

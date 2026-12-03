@@ -31,7 +31,6 @@ test('operator refuses redirected output without printing a code', () => {
   assert.match(result.stderr, /interactive terminal/u);
 });
 
-
 test('操作者选择历史目录后，同一来源的重启复用目录并重新配对', async t => {
   const root = await mkdtemp(join(tmpdir(), 'adesk-retained-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -41,12 +40,18 @@ test('操作者选择历史目录后，同一来源的重启复用目录并重�
     return gateway;
   };
   const first = await open();
-  const res = await fetch(first.url + '/pair', { method: 'POST', headers: { origin, Authorization: `Bearer ${first.issue()}` } });
+  const res = await fetch(first.url + '/pair', {
+    method: 'POST',
+    headers: { origin, Authorization: `Bearer ${first.issue()}` }
+  });
   const { token } = await res.json();
   await first.close();
   const second = await open();
   assert.equal(second.directory, first.directory);
-  assert.equal((await fetch(second.url + '/session', { headers: { origin, Authorization: `Bearer ${token}` } })).status, 401);
+  assert.equal(
+    (await fetch(second.url + '/session', { headers: { origin, Authorization: `Bearer ${token}` } })).status,
+    401
+  );
   await assert.rejects(open(), /database is locked|database is busy/iu);
   const other = await open('http://127.0.0.1:4412');
   assert.notEqual(other.directory, second.directory);

@@ -95,7 +95,14 @@ describe('桌面共享 Git 仓库', () => {
   });
 
   it('核对回显仅使用匹配 origin 和检出分支的已提交文件，并区分远程与本地提交号', async () => {
-    rows.set(id, { ...initial, owner: 'Example', repo: 'Repo', remoteHead: 'r1', remoteTree: 'tree', localHead: 'abc' });
+    rows.set(id, {
+      ...initial,
+      owner: 'Example',
+      repo: 'Repo',
+      remoteHead: 'r1',
+      remoteTree: 'tree',
+      localHead: 'abc'
+    });
     const revision = { origin: 'https://github.com/example/repo.git', branch: 'main', head: 'abc' };
     git.checkoutRevision.mockResolvedValue(revision);
     git.committed.mockResolvedValue(snapshot);
@@ -109,7 +116,9 @@ describe('桌面共享 Git 仓库', () => {
     git.pathsAtAncestor.mockResolvedValue(['removed']);
     expect((await workspace.overlayHead(id, identity, deletions))?.deletedPaths).toEqual(['removed']);
     expect(git.pathsAtAncestor).toHaveBeenCalledWith(id, 'abc', ['removed', 'never-tracked']);
-    expect((await workspace.overlayHead(id, identity, { ...deletions, baseCommit: 'other' }))?.deletedPaths).toEqual([]);
+    expect((await workspace.overlayHead(id, identity, { ...deletions, baseCommit: 'other' }))?.deletedPaths).toEqual(
+      []
+    );
     expect(git.pathsAtAncestor).toHaveBeenCalledTimes(1);
     expect(git.committed).toHaveBeenCalledTimes(2);
     expect(git.status).not.toHaveBeenCalled();

@@ -26,17 +26,23 @@ class GatewayTransport {
   private token?: string;
   readonly ready = signal<GatewayFrame | null>(null);
 
-  constructor(private readonly origin: string, private readonly release: () => void) {}
+  constructor(
+    private readonly origin: string,
+    private readonly release: () => void
+  ) {}
 
   add(channel: Channel, listener: Listener, code: string): GatewayConnection | undefined {
     if (this.listeners.has(channel)) return;
     const existing = this.listeners.size > 0;
     if (existing && !this.ready()) return;
     this.listeners.set(channel, listener);
-    const opened = existing ? Promise.resolve().then(() => {
-      const ready = this.ready();
-      if (ready && this.listeners.get(channel) === listener) listener.receive(ready);
-    }) : this.pair(code);
+    const opened =
+      existing ?
+        Promise.resolve().then(() => {
+          const ready = this.ready();
+          if (ready && this.listeners.get(channel) === listener) listener.receive(ready);
+        })
+      : this.pair(code);
     return {
       opened,
       send: frame => this.listeners.get(channel) === listener && this.send(frame),
@@ -55,7 +61,8 @@ class GatewayTransport {
 
   private send(frame: object): boolean {
     const socket = this.socket;
-    if (!socket || !this.ready() || socket.readyState !== WebSocket.OPEN || socket.bufferedAmount > 128 * 1024) return false;
+    if (!socket || !this.ready() || socket.readyState !== WebSocket.OPEN || socket.bufferedAmount > 128 * 1024)
+      return false;
     try {
       socket.send(JSON.stringify(frame));
       return true;
@@ -76,7 +83,7 @@ class GatewayTransport {
   }
 
   private begin(): AbortSignal {
-    const lifetime = this.lifetime = new AbortController();
+    const lifetime = (this.lifetime = new AbortController());
     this.timeout = setTimeout(() => this.stop('unreachable'), 8000);
     return lifetime.signal;
   }
@@ -97,7 +104,8 @@ class GatewayTransport {
       if (!response.ok) return this.stop(response.status === 401 ? 'rejected' : 'unreachable');
       const payload: { token?: unknown } | null = await response.json();
       if (signal.aborted) return;
-      if (!payload || typeof payload.token !== 'string' || !payload.token || payload.token.length > 128) return this.stop('rejected');
+      if (!payload || typeof payload.token !== 'string' || !payload.token || payload.token.length > 128)
+        return this.stop('rejected');
       this.token = payload.token;
       this.openSocket(payload.token, signal);
     } catch {
@@ -120,27 +128,38 @@ class GatewayTransport {
   private openSocket(token: string, signal: AbortSignal): void {
     const url = new URL('/chat', this.origin);
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-    const socket = this.socket = new WebSocket(url.href);
+    const socket = (this.socket = new WebSocket(url.href));
     socket.addEventListener('open', () => socket.send(JSON.stringify({ kind: 'auth', token })), { once: true, signal });
-    socket.addEventListener('close', event => {
-      const reason = event.code === 1008 ? 'rejected' : this.ready() ? 'disconnected' : 'unreachable';
-      this.stop(reason);
-    }, { once: true, signal });
-    socket.addEventListener('message', event => {
-      try {
-        const frame: unknown = JSON.parse(event.data);
-        if (!readFrame(frame)) return this.stop('failed');
-        if (frame.kind === 'ready') {
-          clearTimeout(this.timeout);
-          this.ready.set(frame);
-          for (const listener of this.listeners.values()) listener.receive(frame);
-        } else if (this.ready()) {
-          this.listeners.get(frame.kind.startsWith('shell_') ? 'terminal' : 'coding')?.receive(frame);
+    socket.addEventListener(
+      'close',
+      event => {
+        const reason =
+          event.code === 1008 ? 'rejected'
+          : this.ready() ? 'disconnected'
+          : 'unreachable';
+        this.stop(reason);
+      },
+      { once: true, signal }
+    );
+    socket.addEventListener(
+      'message',
+      event => {
+        try {
+          const frame: unknown = JSON.parse(event.data);
+          if (!readFrame(frame)) return this.stop('failed');
+          if (frame.kind === 'ready') {
+            clearTimeout(this.timeout);
+            this.ready.set(frame);
+            for (const listener of this.listeners.values()) listener.receive(frame);
+          } else if (this.ready()) {
+            this.listeners.get(frame.kind.startsWith('shell_') ? 'terminal' : 'coding')?.receive(frame);
+          }
+        } catch {
+          this.stop('failed');
         }
-      } catch {
-        this.stop('failed');
-      }
-    }, { signal });
+      },
+      { signal }
+    );
   }
 }
 
@@ -153,15 +172,23 @@ export class GatewayConnections {
     return !!this.transports().get(origin)?.ready();
   }
 
-  join(origin: string, code: string, channel: Channel, listener: Listener, reuse = true): GatewayConnection | undefined {
+  join(
+    origin: string,
+    code: string,
+    channel: Channel,
+    listener: Listener,
+    reuse = true
+  ): GatewayConnection | undefined {
     const existing = this.transports().get(origin);
     if (existing) return reuse ? existing.add(channel, listener, code) : undefined;
     if (!code) return;
-    const transport = new GatewayTransport(origin, () => this.transports.update(previous => {
-      const next = new Map(previous);
-      next.delete(origin);
-      return next;
-    }));
+    const transport = new GatewayTransport(origin, () =>
+      this.transports.update(previous => {
+        const next = new Map(previous);
+        next.delete(origin);
+        return next;
+      })
+    );
     this.transports.update(previous => new Map(previous).set(origin, transport));
     return transport.add(channel, listener, code);
   }

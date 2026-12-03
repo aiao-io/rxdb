@@ -1,5 +1,5 @@
-import { useHelpI18n } from '../../i18n/help-catalog';
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { useHelpI18n } from '../../i18n/help-catalog';
 import { PopoverService } from '../../services/popover';
 
 const TOPICS = ['local', 'erase', 'remote', 'permissions', 'shortcuts'] as const;

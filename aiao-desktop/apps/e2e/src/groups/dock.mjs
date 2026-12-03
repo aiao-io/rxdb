@@ -646,7 +646,10 @@ export const dock = {
     await removeCommand.and(focusedItem).waitFor({ timeout: 5_000 });
     await page.keyboard.press('Enter');
     result.keyboardRemoveFromDock = await until(dockPage.pinned, items =>
-      sameJson(items, beforeKeyboard.filter(id => id !== 'mail'))
+      sameJson(
+        items,
+        beforeKeyboard.filter(id => id !== 'mail')
+      )
     );
     result.keyboardRemoveKeepsFocus = await until(dockPage.activeApp, id => ['messages', 'safari'].includes(id));
 
@@ -677,7 +680,9 @@ export const dock = {
     await page.keyboard.press('Enter');
     result.keyboardAddToDock = await until(dockPage.pinned, items => items.includes('mail'));
     result.keyboardAddMatchesDrag = sameJson(await dockPage.pinned(), [
-      ...beforeKeyboard.filter(id => id !== 'mail' && id !== 'trash'), 'mail', 'trash'
+      ...beforeKeyboard.filter(id => id !== 'mail' && id !== 'trash'),
+      'mail',
+      'trash'
     ]);
     await dockPage.closeLaunchpad();
 

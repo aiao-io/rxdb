@@ -18,7 +18,13 @@ function resultEvent(message) {
 }
 
 async function* singlePrompt(text, closed, uuid) {
-  yield { type: 'user', ...(uuid && { uuid }), session_id: '', message: { role: 'user', content: text }, parent_tool_use_id: null };
+  yield {
+    type: 'user',
+    ...(uuid && { uuid }),
+    session_id: '',
+    message: { role: 'user', content: text },
+    parent_tool_use_id: null
+  };
   await closed;
 }
 
@@ -26,12 +32,21 @@ function* toolEvents(message, pending) {
   if (!['assistant', 'user'].includes(message.type) || message.parent_tool_use_id != null) return;
   if (!Array.isArray(message.message.content)) return;
   for (const block of message.message.content) {
-    if (block.type === 'tool_use' && ['AskUserQuestion', fileTool, checkTool].includes(block.name) && !pending.has(block.id)) {
+    if (
+      block.type === 'tool_use' &&
+      ['AskUserQuestion', fileTool, checkTool].includes(block.name) &&
+      !pending.has(block.id)
+    ) {
       pending.add(block.id);
       yield { kind: 'tool_use', id: block.id, name: block.name, input: summaryOf(toolDescription(block)) };
     }
     if (block.type === 'tool_result' && pending.delete(block.tool_use_id)) {
-      yield { kind: 'tool_result', id: block.tool_use_id, failed: block.is_error === true, summary: summaryOf(toolDescription(block)) };
+      yield {
+        kind: 'tool_result',
+        id: block.tool_use_id,
+        failed: block.is_error === true,
+        summary: summaryOf(toolDescription(block))
+      };
     }
   }
 }
@@ -91,7 +106,12 @@ export async function* runTextTurn({ cwd, env, prompt, controller, ask, rules, c
         if (!firstThinkingDelta) yield { kind: 'thinking', text: event.content_block.thinking, start: true };
       }
       if (event.type === 'content_block_stop' && event.index === thinkingIndex) thinkingIndex = undefined;
-      if (event.type === 'content_block_delta' && event.index === thinkingIndex && event.delta.type === 'thinking_delta' && event.delta.thinking) {
+      if (
+        event.type === 'content_block_delta' &&
+        event.index === thinkingIndex &&
+        event.delta.type === 'thinking_delta' &&
+        event.delta.thinking
+      ) {
         yield { kind: 'thinking', text: event.delta.thinking, start: firstThinkingDelta };
         firstThinkingDelta = false;
       }

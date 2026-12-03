@@ -1172,7 +1172,8 @@ export const DESKTOP_MESSAGES_ZH: Readonly<Record<string, string>> = {
   'apps.terminal.renameTabAria': '重命名标签页',
   'apps.terminal.sectionShell': '外壳',
   'apps.terminal.smallerText': '缩小文字',
-  'apps.terminal.sharedMemoryUnavailable': '本地 Shell 需要共享内存。请在 Chrome 中打开 Aiao Desktop 网页版使用本地 Shell。',
+  'apps.terminal.sharedMemoryUnavailable':
+    '本地 Shell 需要共享内存。请在 Chrome 中打开 Aiao Desktop 网页版使用本地 Shell。',
   'apps.terminal.startingShell': '正在启动本地 shell…',
   'apps.terminal.windowTitle': '终端 — 本地 shell',
   'apps.textedit.bold': '粗体',

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { forkGateway } from './test-support/fork-gateway.mjs';
 import { on, once } from 'node:events';
 import { test } from 'node:test';
 import WebSocket from 'ws';
-import { modelFixture, startReply, textReply, toolReply, thinkingSummary } from './test-support/model-fixture.mjs';
+import { forkGateway } from './test-support/fork-gateway.mjs';
+import { modelFixture, startReply, textReply, thinkingSummary, toolReply } from './test-support/model-fixture.mjs';
 
 import { fileTool } from './workspace-file.mjs';
 
@@ -46,7 +46,10 @@ test('网关被终止后新进程重新配对、回放并续聊已完成的会�
   assert.deepEqual((await second.until('sessions')).rows, [{ id: sessionId, title: 'Remember the silver notebook.' }]);
   second.send({ kind: 'messages', id: sessionId });
   const { rows } = await second.until('messages');
-  assert.deepEqual(rows.map(row => row.text), ['Remember the silver notebook.', '桌面']);
+  assert.deepEqual(
+    rows.map(row => row.text),
+    ['Remember the silver notebook.', '桌面']
+  );
   assert.equal(rows.at(-1).outcome, 'complete');
   assert.deepEqual(rows.at(-1).usage, { input: 17, output: 2 });
   second.send({ kind: 'prompt', resume: sessionId, text: 'What did I ask you to remember?' });
@@ -72,7 +75,10 @@ test('流式回复中网关退出后可按原文回放已送达的文本', { tim
   await second.until('sessions');
   second.send({ kind: 'messages', id: sessionId });
   const { rows } = await second.until('messages');
-  assert.deepEqual(rows.map(row => row.text), ['Start a notebook.', '桌面', 'Write the next entry.', one.text + two.text]);
+  assert.deepEqual(
+    rows.map(row => row.text),
+    ['Start a notebook.', '桌面', 'Write the next entry.', one.text + two.text]
+  );
   assert.equal(rows.at(-1).interrupted, true);
 });
 
@@ -96,16 +102,23 @@ test('思考摘要未结束时杀掉网关，重新配对仍能完整回放此�
   await first.kill();
   const second = await start(t, fixture);
   second.send({ kind: 'sessions' });
-  const { rows: [session] } = await second.until('sessions');
+  const {
+    rows: [session]
+  } = await second.until('sessions');
   second.send({ kind: 'messages', id: session.id });
   const { rows } = await second.until('messages');
-  assert.deepEqual(rows.flatMap(row => row.thinking ?? []), delivered);
+  assert.deepEqual(
+    rows.flatMap(row => row.thinking ?? []),
+    delivered
+  );
   assert.equal(rows.at(-1).interrupted, true);
   assert.equal(rows.at(-1).text, '');
 });
 
 test('文件确认中途网关退出，重新配对后只回放中断的工具卡', { timeout: 45000 }, async t => {
-  const fixture = await modelFixture(t, (body, res) => toolReply(body, res, fileTool, { name: 'pending.txt', content: 'draft' }));
+  const fixture = await modelFixture(t, (body, res) =>
+    toolReply(body, res, fileTool, { name: 'pending.txt', content: 'draft' })
+  );
   const first = await start(t, fixture);
   first.send({ kind: 'prompt', text: 'Create pending.txt' });
   const call = await first.until('tool_use');
@@ -114,9 +127,14 @@ test('文件确认中途网关退出，重新配对后只回放中断的工具�
   await first.kill();
   const second = await start(t, fixture);
   second.send({ kind: 'sessions' });
-  const { rows: [session] } = await second.until('sessions');
+  const {
+    rows: [session]
+  } = await second.until('sessions');
   second.send({ kind: 'messages', id: session.id });
   const { rows } = await second.until('messages');
-  assert.deepEqual(rows.flatMap(row => row.tools ?? []), [{ id: call.id, name: fileTool, input: 'pending.txt', status: 'toolInterrupted' }]);
+  assert.deepEqual(
+    rows.flatMap(row => row.tools ?? []),
+    [{ id: call.id, name: fileTool, input: 'pending.txt', status: 'toolInterrupted' }]
+  );
   assert.equal(rows.at(-1).interrupted, true);
 });

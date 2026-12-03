@@ -1,13 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { toolDescription, summaryOf } from './tool-description.mjs';
+import { summaryOf, toolDescription } from './tool-description.mjs';
 
 test('工具卡只提取问题和文字，不暴露其余输入或附件', () => {
   assert.equal(toolDescription({ type: 'tool_use', name: 'Other', input: { path: '/private' } }), '');
   assert.equal(toolDescription({ type: 'tool_use', name: 'AskUserQuestion', input: {} }), '');
-  assert.equal(toolDescription({ type: 'tool_result', content: [
-    { type: 'text', text: 'One' }, { type: 'image', data: 'bytes' }, { type: 'text', text: 'Two' }
-  ] }), 'One\nTwo');
+  assert.equal(
+    toolDescription({
+      type: 'tool_result',
+      content: [
+        { type: 'text', text: 'One' },
+        { type: 'image', data: 'bytes' },
+        { type: 'text', text: 'Two' }
+      ]
+    }),
+    'One\nTwo'
+  );
 });
 
 test('工具卡截断长内容时保留 Unicode 字符和截断提示', () => {

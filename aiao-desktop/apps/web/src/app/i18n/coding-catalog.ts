@@ -17,10 +17,12 @@ export const CODING_EN = {
   'apps.coding.openClone': 'Open clone dialog',
   'apps.coding.noRepositoryIdentity': 'The worktree has no matching GitHub origin, branch and commit.',
   'apps.coding.repositoryUnavailable': 'Could not read the selected worktree.',
-  'apps.coding.recoveryMissing': 'The gateway has no history for the interrupted conversation. You can start a new conversation.',
+  'apps.coding.recoveryMissing':
+    'The gateway has no history for the interrupted conversation. You can start a new conversation.',
   'apps.coding.target': 'Target',
   'apps.coding.localGateway': 'Local gateway port',
-  'apps.coding.registeredScope': 'The selected gateway receives your pairing code. Requests sent to Claude may incur charges.',
+  'apps.coding.registeredScope':
+    'The selected gateway receives your pairing code. Requests sent to Claude may incur charges.',
   'apps.coding.targetDenied': 'This target is not authorized for coding.',
   'apps.coding.badPort': 'Invalid loopback port',
   'apps.coding.rejected': 'Pairing rejected',

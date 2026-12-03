@@ -16,8 +16,9 @@ test('提问超时后关闭表单、向模型反馈原因，并允许取消仍�
   const browser = await chromium.launch({ args: ['--disable-gpu'] });
   t.after(() => browser.close());
   const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block' });
-  await page.route('**/*', route => [desktop.origin, gateway.url].includes(new URL(route.request().url()).origin)
-    ? route.continue() : route.abort());
+  await page.route('**/*', route =>
+    [desktop.origin, gateway.url].includes(new URL(route.request().url()).origin) ? route.continue() : route.abort()
+  );
   const { launch, win } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
@@ -32,7 +33,10 @@ test('提问超时后关闭表单、向模型反馈原因，并允许取消仍�
   await expect(answer).toBeVisible();
   await expect(app).toContainText('The gateway declines unanswered questions after 60 seconds.');
   await expect(app.locator('[data-reply]')).toHaveText('桌面', { timeout: 80_000 });
-  const result = requests.at(-1).messages.flatMap(msg => msg.content).find(block => block.type === 'tool_result');
+  const result = requests
+    .at(-1)
+    .messages.flatMap(msg => msg.content)
+    .find(block => block.type === 'tool_result');
   assert.equal(result.is_error, true);
   assert.match(result.content, /timed out/u);
   await expect(answer).toHaveCount(0);

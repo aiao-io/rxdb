@@ -7,7 +7,8 @@ export function workspaceGrant(scope, permitted, fields, signal, rules) {
     if (!permitted(input)) return deny('Gateway workspace policy denied the file name or content size');
     const proposed = fields(input);
     if (signal.aborted) return deny('Operation cancelled');
-    const decision = rules.has(`${scope}:${proposed.name}`) ? { action: 'allow', ...proposed } : await confirm(proposed);
+    const decision =
+      rules.has(`${scope}:${proposed.name}`) ? { action: 'allow', ...proposed } : await confirm(proposed);
     if (signal.aborted || decision?.action !== 'allow') {
       const reason = decision?.action === 'deny' && typeof decision.reason === 'string' && decision.reason.trim();
       return deny(reason ? reason.slice(0, 512) : 'Operation declined');

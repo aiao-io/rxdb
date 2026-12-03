@@ -5,13 +5,23 @@ import { fileTool } from './workspace-file.mjs';
 export function toolDescription(block) {
   if (block.type === 'tool_use' && block.name === 'AskUserQuestion') {
     const questions = block.input?.questions;
-    return Array.isArray(questions) ? questions.map(q => q?.question).filter(q => typeof q === 'string').join('\n') : '';
+    return Array.isArray(questions) ?
+        questions
+          .map(q => q?.question)
+          .filter(q => typeof q === 'string')
+          .join('\n')
+      : '';
   }
   if (block.type === 'tool_use' && block.name === checkTool) return `node --check ${block.input?.name ?? ''}`;
   if (block.type === 'tool_use' && block.name === fileTool) return String(block.input?.name ?? '');
   if (block.type !== 'tool_result') return '';
   if (typeof block.content === 'string') return block.content;
-  return Array.isArray(block.content) ? block.content.filter(item => item?.type === 'text').map(item => item.text).join('\n') : '';
+  return Array.isArray(block.content) ?
+      block.content
+        .filter(item => item?.type === 'text')
+        .map(item => item.text)
+        .join('\n')
+    : '';
 }
 
 export function summaryOf(text) {

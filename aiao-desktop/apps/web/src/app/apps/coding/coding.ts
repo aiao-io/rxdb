@@ -1,17 +1,27 @@
 import { PlatformLocation } from '@angular/common';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
 import { DesktopData } from '../../data/desktop-data';
-import { overlayDatabase, type OverlayRow, type SavedCheckout } from './overlay-store';
-import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
-import { committedOverlayVersions } from './overlay-cleanup';
-import { overlayChanges } from './overlay-protocol';
 import { useCodingI18n } from '../../i18n/coding-catalog';
-import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { DesktopAppServices } from '../../services/desktop-app-services';
 import { GithubRepositoryStore } from '../../services/github-repository';
 import { RemoteTargets } from '../../services/remote-targets';
-import { TrafficLights } from '../../shared/traffic-lights';
 import { WindowManager } from '../../services/window-manager';
+import { TrafficLights } from '../../shared/traffic-lights';
 import { CODING_SESSION } from './coding-session';
+import { committedOverlayVersions } from './overlay-cleanup';
+import { OVERLAY_PREVIEW_BYTES, readOverlayContent } from './overlay-content';
+import { overlayChanges } from './overlay-protocol';
+import { overlayDatabase, type OverlayRow, type SavedCheckout } from './overlay-store';
 
 @Component({
   selector: 'app-remote-coding',
@@ -25,13 +35,21 @@ export class RemoteCodingApp {
   private readonly base = inject(PlatformLocation).getBaseHrefFromDOM();
   private readonly data = inject(DesktopData);
   private store?: ReturnType<typeof overlayDatabase>;
-  private readonly result = signal<{ scope: string; cursor: string; rows: readonly (OverlayRow & { remoteMissing: boolean })[] } | null>(null);
+  private readonly result = signal<{
+    scope: string;
+    cursor: string;
+    rows: readonly (OverlayRow & { remoteMissing: boolean })[];
+  } | null>(null);
   private readonly choices = viewChild<ElementRef<HTMLFormElement>>('choices');
   private readonly services = inject(DesktopAppServices);
-  private readonly repositories = computed(() => this.chat.canInspect() ? this.services.get(GithubRepositoryStore) : null);
+  private readonly repositories = computed(() =>
+    this.chat.canInspect() ? this.services.get(GithubRepositoryStore) : null
+  );
   protected readonly scope = computed(() => {
     const repository = this.chat.repository();
-    return repository && this.matchingProjects().length ? JSON.stringify([this.chat.connectionId(), repository.origin, repository.branch]) : null;
+    return repository && this.matchingProjects().length ?
+        JSON.stringify([this.chat.connectionId(), repository.origin, repository.branch])
+      : null;
   });
   protected readonly liveScope = signal<string | null>(null);
   protected readonly previewLimit = OVERLAY_PREVIEW_BYTES;
@@ -40,14 +58,20 @@ export class RemoteCodingApp {
   protected readonly checkoutReadError = signal(false);
   protected readonly syncing = signal(false);
   protected readonly overlayError = signal(false);
-  protected readonly overlayRows = computed(() => this.result()?.scope === this.scope() ? this.result()?.rows ?? [] : []);
+  protected readonly overlayRows = computed(() =>
+    this.result()?.scope === this.scope() ? (this.result()?.rows ?? []) : []
+  );
   protected readonly registry = inject(RemoteTargets);
   protected readonly selectedTarget = signal('');
   protected readonly i18n = useCodingI18n();
   protected readonly chat = inject(CODING_SESSION);
 
-  protected readonly target = computed(() => this.registry.entries().find(target => target.id === this.chat.targetId()));
-  protected readonly codingTargets = computed(() => this.registry.entries().filter(target => target.capabilities.includes('coding')));
+  protected readonly target = computed(() =>
+    this.registry.entries().find(target => target.id === this.chat.targetId())
+  );
+  protected readonly codingTargets = computed(() =>
+    this.registry.entries().filter(target => target.capabilities.includes('coding'))
+  );
   protected readonly existingPairing = computed(() => {
     const target = this.codingTargets().find(item => item.id === this.selectedTarget());
     return !!target && this.chat.canReuse(target.address);
@@ -56,8 +80,17 @@ export class RemoteCodingApp {
   protected readonly matchingProjects = computed(() => {
     const identity = this.chat.repository();
     if (!identity) return [];
-    return this.repositories()?.records().filter(row => row.owner && row.repo && row.branch === identity.branch &&
-      `https://github.com/${row.owner.toLowerCase()}/${row.repo.toLowerCase()}` === identity.origin) ?? [];
+    return (
+      this.repositories()
+        ?.records()
+        .filter(
+          row =>
+            row.owner &&
+            row.repo &&
+            row.branch === identity.branch &&
+            `https://github.com/${row.owner.toLowerCase()}/${row.repo.toLowerCase()}` === identity.origin
+        ) ?? []
+    );
   });
 
   constructor() {
@@ -70,11 +103,18 @@ export class RemoteCodingApp {
       this.checkoutReadError.set(false);
       if (!target) return;
       let active = true;
-      onCleanup(() => { active = false; });
-      const store = this.store ??= overlayDatabase(this.base, this.data.locationGuard);
-      void store.checkouts(target.id, identity).then(entries => {
-        if (active) this.savedCheckouts.set(entries);
-      }).catch(() => { if (active) this.checkoutReadError.set(true); });
+      onCleanup(() => {
+        active = false;
+      });
+      const store = (this.store ??= overlayDatabase(this.base, this.data.locationGuard));
+      void store
+        .checkouts(target.id, identity)
+        .then(entries => {
+          if (active) this.savedCheckouts.set(entries);
+        })
+        .catch(() => {
+          if (active) this.checkoutReadError.set(true);
+        });
     });
     effect(onCleanup => {
       const scope = this.scope();
@@ -104,8 +144,11 @@ export class RemoteCodingApp {
     this.syncing.set(true);
     this.overlayError.set(false);
     try {
-      const bytes = await readOverlayContent(row, (offset, length) => this.chat.readOverlay(row.path, row.version, offset, length));
-      if (this.scope() === scope) this.preview.set({ scope, version: row.version, text: new TextDecoder().decode(bytes) });
+      const bytes = await readOverlayContent(row, (offset, length) =>
+        this.chat.readOverlay(row.path, row.version, offset, length)
+      );
+      if (this.scope() === scope)
+        this.preview.set({ scope, version: row.version, text: new TextDecoder().decode(bytes) });
     } catch {
       this.overlayError.set(true);
     } finally {
@@ -124,16 +167,21 @@ export class RemoteCodingApp {
       const cursor = this.result()?.scope === scope ? this.result()?.cursor : undefined;
       const changes = overlayChanges(await this.chat.pullOverlay(cursor), repository);
       if (!isCurrent()) return;
-      const store = this.store ??= overlayDatabase(this.base, this.data.locationGuard);
+      const store = (this.store ??= overlayDatabase(this.base, this.data.locationGuard));
       const key = JSON.stringify([this.chat.targetId(), repository.origin, repository.branch]);
       const unchanged = !changes.full && !changes.rows.length && !changes.removed.length;
-      let rows = unchanged ? this.result()?.rows ?? [] : await store.apply(key, changes.full, changes.rows, changes.removed);
+      let rows =
+        unchanged ? (this.result()?.rows ?? []) : await store.apply(key, changes.full, changes.rows, changes.removed);
       if (!isCurrent()) return;
       const [project, another] = this.matchingProjects();
       if (project && !another && rows.length) {
         const { GithubWorkspace } = await import('../../services/github-workspace');
-        const paths = rows.filter(row => row.change === 'deleted' && !row.remoteMissing && row.baseCommit === changes.baseCommit).map(row => row.path);
-        const head = await this.services.get(GithubWorkspace).overlayHead(project.projectId, repository, { paths, baseCommit: changes.baseCommit });
+        const paths = rows
+          .filter(row => row.change === 'deleted' && !row.remoteMissing && row.baseCommit === changes.baseCommit)
+          .map(row => row.path);
+        const head = await this.services
+          .get(GithubWorkspace)
+          .overlayHead(project.projectId, repository, { paths, baseCommit: changes.baseCommit });
         const clean = head ? await committedOverlayVersions(rows, head, changes.baseCommit) : [];
         if (!isCurrent()) return;
         if (clean.length) rows = await store.clearCommitted(key, new Map(clean.map(row => [row.path, row.version])));

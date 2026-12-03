@@ -130,10 +130,7 @@ export const upgradePrevious = {
       const invalidTrashMetadataRejected =
         columns.some(row => row[1] === 'original_path') &&
         (await after
-          .execute('UPDATE "desktop$desktop_file" SET "original_path" = ? WHERE "name" = ?', [
-            'broken-json',
-            FILE_NAME
-          ])
+          .execute('UPDATE "desktop$desktop_file" SET "original_path" = ? WHERE "name" = ?', ['broken-json', FILE_NAME])
           .then(
             () => false,
             () => true

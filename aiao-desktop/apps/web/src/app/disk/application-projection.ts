@@ -175,7 +175,8 @@ export function planProjection(
     }
     let current = existing.dir;
     if (existing.dir !== dir) {
-      if (key !== foldName(existing.dir) && names.has(key)) conflicts.push({ appId: app.id, dir, reason: 'rename-blocked' });
+      if (key !== foldName(existing.dir) && names.has(key))
+        conflicts.push({ appId: app.id, dir, reason: 'rename-blocked' });
       else {
         ops.push({ op: 'rename', appId: app.id, from: existing.dir, to: dir });
         result.delete(existing.dir);
@@ -200,7 +201,10 @@ export function planProjection(
 
 const join = (dir: string, tail: readonly string[]): DiskPath => [...APPLICATIONS, dir, ...tail];
 
-function bundleFiles(manifests: DesktopAppManifests, op: { readonly appId: string; readonly dir: string }): DiskFileWrite[] {
+function bundleFiles(
+  manifests: DesktopAppManifests,
+  op: { readonly appId: string; readonly dir: string }
+): DiskFileWrite[] {
   const manifest = (manifests as Readonly<Record<string, DesktopAppManifest | undefined>>)[op.appId];
   if (!manifest || manifest.kind === 'system') throw new Error(`${op.appId} 不是有 .app 身份的应用`);
   const encoder = new TextEncoder();

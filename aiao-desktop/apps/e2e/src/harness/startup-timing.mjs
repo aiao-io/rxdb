@@ -54,9 +54,12 @@ export async function sampleColdStartup(browser, origin, onTrace) {
           held: mark.detail
         }))
       );
-      const phaseMarks = await page.evaluate(() => performance.getEntriesByType('mark')
-        .filter(mark => mark.name.startsWith('desktop-phase:'))
-        .map(mark => ({ phase: mark.name.slice('desktop-phase:'.length), ms: Math.round(mark.startTime) })));
+      const phaseMarks = await page.evaluate(() =>
+        performance
+          .getEntriesByType('mark')
+          .filter(mark => mark.name.startsWith('desktop-phase:'))
+          .map(mark => ({ phase: mark.name.slice('desktop-phase:'.length), ms: Math.round(mark.startTime) }))
+      );
       onTrace({
         readyMs,
         resources: resources.filter(entry => entry.endMs <= readyMs),

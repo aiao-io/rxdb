@@ -44,12 +44,19 @@ interface Pending {
 
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const repositoryIdentity = (value: unknown): value is RepositoryIdentity =>
-  record(value) && typeof value['origin'] === 'string' && /^https:\/\/github\.com\/[a-z\d-]+\/[a-z\d_.-]+$/u.test(value['origin']) &&
-  typeof value['branch'] === 'string' && value['branch'].length > 0 &&
-  typeof value['baseCommit'] === 'string' && /^(?:[a-f\d]{40}|[a-f\d]{64})$/u.test(value['baseCommit']);
+  record(value) &&
+  typeof value['origin'] === 'string' &&
+  /^https:\/\/github\.com\/[a-z\d-]+\/[a-z\d_.-]+$/u.test(value['origin']) &&
+  typeof value['branch'] === 'string' &&
+  value['branch'].length > 0 &&
+  typeof value['baseCommit'] === 'string' &&
+  /^(?:[a-f\d]{40}|[a-f\d]{64})$/u.test(value['baseCommit']);
 
 const replayTool = (v: unknown): v is ToolCall =>
-  record(v) && typeof v['id'] === 'string' && typeof v['name'] === 'string' && typeof v['input'] === 'string' &&
+  record(v) &&
+  typeof v['id'] === 'string' &&
+  typeof v['name'] === 'string' &&
+  typeof v['input'] === 'string' &&
   (v['summary'] === undefined || typeof v['summary'] === 'string') &&
   (v['status'] === 'toolDone' || v['status'] === 'toolFailed' || v['status'] === 'toolInterrupted');
 const choice = (v: unknown): v is Choice =>
@@ -62,8 +69,13 @@ const question = (v: unknown): v is Question =>
   v['options'].every(choice);
 
 const failureReasons = new Set([
-  'model_error', 'driver_error', 'missing_result', 'error_during_execution',
-  'error_max_turns', 'error_max_budget_usd', 'error_max_structured_output_retries'
+  'model_error',
+  'driver_error',
+  'missing_result',
+  'error_during_execution',
+  'error_max_turns',
+  'error_max_budget_usd',
+  'error_max_structured_output_retries'
 ]);
 
 function readUsage(value: unknown): Reply['usage'] {
@@ -107,7 +119,18 @@ export class CodingSession {
   readonly pending = signal<Pending | null>(null);
 
   readonly sessions = signal<readonly { id: string; title: string }[] | null>(null);
-  readonly playback = signal<readonly { role: string; text: string; interrupted: boolean; outcome?: string; reason?: string; usage?: Reply['usage']; tools?: readonly ToolCall[]; thinking?: readonly string[] }[]>([]);
+  readonly playback = signal<
+    readonly {
+      role: string;
+      text: string;
+      interrupted: boolean;
+      outcome?: string;
+      reason?: string;
+      usage?: Reply['usage'];
+      tools?: readonly ToolCall[];
+      thinking?: readonly string[];
+    }[]
+  >([]);
   readonly selected = signal<string | null>(null);
   readonly loadingHistory = signal(false);
   readonly historyError = signal(false);
@@ -129,7 +152,10 @@ export class CodingSession {
     return this.requestOverlay({ kind: 'overlay_read', path, version, offset, length });
   }
 
-  confirmOverlay(repository: RepositoryIdentity, snapshot: { readonly cursor: string; readonly baseCommit: string }): void {
+  confirmOverlay(
+    repository: RepositoryIdentity,
+    snapshot: { readonly cursor: string; readonly baseCommit: string }
+  ): void {
     if (!this.canSyncOverlay() || this.repository() !== repository) return;
     if (repository.baseCommit !== snapshot.baseCommit) {
       this.repository.set({ ...repository, baseCommit: snapshot.baseCommit });
@@ -206,7 +232,7 @@ export class CodingSession {
     this.loadingHistory.set(false);
     this.moreMessages.set(false);
     this.moreSessions.set(false);
-    this.replies.update(rows => rows.map(row => row.sessionId ? { ...row, sessionId: undefined } : row));
+    this.replies.update(rows => rows.map(row => (row.sessionId ? { ...row, sessionId: undefined } : row)));
     this.ready.set(false);
     this.recoveryMissing.set(false);
     this.status.set(status);
@@ -244,10 +270,16 @@ export class CodingSession {
 
   private async pair(origin: string, code: string, reuse: boolean): Promise<void> {
     this.status.set('connecting');
-    const connection = this.gateways.join(origin, code, 'coding', {
-      receive: frame => this.receive(frame),
-      lost: reason => this.lost(reason)
-    }, reuse);
+    const connection = this.gateways.join(
+      origin,
+      code,
+      'coding',
+      {
+        receive: frame => this.receive(frame),
+        lost: reason => this.lost(reason)
+      },
+      reuse
+    );
     if (!connection) return this.disconnect(code ? 'unreachable' : 'rejected');
     this.connection = connection;
     await connection.opened;
@@ -353,7 +385,7 @@ export class CodingSession {
         if (!record(row) || typeof row['id'] !== 'string' || typeof row['title'] !== 'string') throw new Error();
         return { id: row['id'], title: row['title'] };
       });
-      this.sessions.update(previous => frame['offset'] === 0 ? page : [...(previous ?? []), ...page]);
+      this.sessions.update(previous => (frame['offset'] === 0 ? page : [...(previous ?? []), ...page]));
       this.moreSessions.set(page.length === 20);
       if (this.recovery) this.findRecovery(page);
       return;
@@ -367,7 +399,9 @@ export class CodingSession {
       const thinking = row['thinking'];
       const tools = row['tools'];
       return {
-        role: row['role'], text: row['text'], interrupted: row['interrupted'] === true,
+        role: row['role'],
+        text: row['text'],
+        interrupted: row['interrupted'] === true,
         ...(usage && { usage }),
         ...(typeof reason === 'string' && failureReasons.has(reason) && { reason }),
         ...(Array.isArray(tools) && tools.every(replayTool) && { tools }),
@@ -400,15 +434,20 @@ export class CodingSession {
       const name = frame['name'];
       const input = frame['input'];
       if (typeof name === 'string' && !tools.some(tool => tool.id === id))
-        this.update({ tools: [...tools, { id, name, status: 'toolRunning', ...(typeof input === 'string' && { input }) }] });
+        this.update({
+          tools: [...tools, { id, name, status: 'toolRunning', ...(typeof input === 'string' && { input }) }]
+        });
       return;
     }
     if (typeof frame['failed'] !== 'boolean') return;
     const status = frame['failed'] ? 'toolFailed' : 'toolDone';
     const summary = frame['summary'];
     this.update({
-      tools: tools.map(tool => tool.id === id && tool.status === 'toolRunning'
-        ? { ...tool, status, ...(typeof summary === 'string' && { summary }) } : tool)
+      tools: tools.map(tool =>
+        tool.id === id && tool.status === 'toolRunning' ?
+          { ...tool, status, ...(typeof summary === 'string' && { summary }) }
+        : tool
+      )
     });
   }
 
@@ -420,11 +459,19 @@ export class CodingSession {
     if (file !== undefined) {
       if (!record(file) || typeof file['name'] !== 'string') return this.disconnect('failed');
       if (file['operation'] === 'check') {
-        this.pending.set({ id: frame['questionId'], questions: [], file: { name: file['name'], operation: 'check', content: '' } });
+        this.pending.set({
+          id: frame['questionId'],
+          questions: [],
+          file: { name: file['name'], operation: 'check', content: '' }
+        });
         return;
       }
       if (file['operation'] !== undefined || typeof file['content'] !== 'string') return this.disconnect('failed');
-      this.pending.set({ id: frame['questionId'], questions: [], file: { name: file['name'], content: file['content'] } });
+      this.pending.set({
+        id: frame['questionId'],
+        questions: [],
+        file: { name: file['name'], content: file['content'] }
+      });
       return;
     }
     this.pending.set({ id: frame['questionId'], questions });
@@ -434,7 +481,12 @@ export class CodingSession {
     const usage = readUsage(frame['usage']);
     if (typeof frame['text'] !== 'string' || !usage) return this.disconnect('failed');
     const sessionId = frame['sessionId'];
-    this.update({ text: frame['text'], result: 'complete', usage, ...(typeof sessionId === 'string' && { sessionId }) });
+    this.update({
+      text: frame['text'],
+      result: 'complete',
+      usage,
+      ...(typeof sessionId === 'string' && { sessionId })
+    });
     this.clearTurn();
     this.status.set('connected');
   }

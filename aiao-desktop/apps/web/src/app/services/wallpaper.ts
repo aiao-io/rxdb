@@ -148,7 +148,12 @@ export class WallpaperService {
     this.layersState.update(layers => layers.filter(item => item !== layer));
   }
 
-  private load(src: string, ok: (image: HTMLImageElement) => void, fail: () => void = () => undefined, medium?: string): void {
+  private load(
+    src: string,
+    ok: (image: HTMLImageElement) => void,
+    fail: () => void = () => undefined,
+    medium?: string
+  ): void {
     const image = new Image();
     image.decoding = 'async';
     image.onerror = fail;

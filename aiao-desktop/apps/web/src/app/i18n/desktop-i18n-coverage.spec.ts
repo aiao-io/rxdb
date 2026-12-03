@@ -85,7 +85,10 @@ describe('desktop 目录覆盖门禁', () => {
 
   it('壳层保留启动台名称与帮助窗口共用的完成按钮', () => {
     for (const catalog of [DESKTOP_MESSAGES_EN, DESKTOP_MESSAGES_ZH]) {
-      expect(Object.keys(catalog).filter(key => key.startsWith('apps.about.'))).toEqual(['apps.about.done', 'apps.about.name']);
+      expect(Object.keys(catalog).filter(key => key.startsWith('apps.about.'))).toEqual([
+        'apps.about.done',
+        'apps.about.name'
+      ]);
       expect(Object.keys(catalog).filter(key => key.startsWith('apps.calculator.'))).toEqual(['apps.calculator.name']);
     }
   });

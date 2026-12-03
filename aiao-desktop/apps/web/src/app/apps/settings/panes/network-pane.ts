@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 
-import { RemoteTargetPane } from './remote-target-pane';
 import { SystemState } from '../../../services/system-state';
+import { RemoteTargetPane } from './remote-target-pane';
 
 /** 网络：几个网络服务的连接状态（静态信息），Wi‑Fi 一行跟着当前网络名走。 */
 @Component({

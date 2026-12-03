@@ -318,12 +318,20 @@ export class GithubWorkspace {
   }
 
   /** 在同一工作区锁内读取检出分支的提交，只使用已登记的本地 Git 对象。 */
-  overlayHead(id: string, identity: { origin: string; branch: string }, deletions?: { baseCommit: string; paths: readonly string[] }) {
+  overlayHead(
+    id: string,
+    identity: { origin: string; branch: string },
+    deletions?: { baseCommit: string; paths: readonly string[] }
+  ) {
     return this.lock(id, async () => {
       const record = await this.registered(id);
       const status = await this.git.checkoutRevision(id);
       const address = status.origin && parseGithubRemote(status.origin);
-      if (!address || `https://github.com/${address.owner.toLowerCase()}/${address.repo.toLowerCase()}` !== identity.origin) return null;
+      if (
+        !address ||
+        `https://github.com/${address.owner.toLowerCase()}/${address.repo.toLowerCase()}` !== identity.origin
+      )
+        return null;
       if (!status.head || status.branch !== identity.branch) return null;
       const cached = this.overlayTree;
       const previous = cached?.projectId === id && cached.head === status.head ? cached.files.deref() : undefined;
@@ -333,8 +341,10 @@ export class GithubWorkspace {
       const upstream = base?.localHead === status.head ? base.head : null;
       const tracked = new Set(files.map(file => file.path));
       const missing = deletions?.paths.filter(path => !tracked.has(path)) ?? [];
-      const deletedPaths = missing.length && base?.localHead && base.localHead !== status.head && base.head === deletions?.baseCommit
-        ? await this.git.pathsAtAncestor(id, base.localHead, missing) : [];
+      const deletedPaths =
+        missing.length && base?.localHead && base.localHead !== status.head && base.head === deletions?.baseCommit ?
+          await this.git.pathsAtAncestor(id, base.localHead, missing)
+        : [];
       return { files, head: status.head, upstream, deletedPaths };
     });
   }

@@ -170,7 +170,10 @@ describe('FileSystem 挂载', () => {
     const data = new FakeDesktopData();
     const previous = phase === '抹掉' ? await mounted({ data }) : null;
     const original = RxdbDiskStore.prototype.createFiles;
-    const write = vi.spyOn(RxdbDiskStore.prototype, 'createFiles').mockImplementationOnce(async function (this: RxdbDiskStore, files) {
+    const write = vi.spyOn(RxdbDiskStore.prototype, 'createFiles').mockImplementationOnce(async function (
+      this: RxdbDiskStore,
+      files
+    ) {
       await original.call(this, files);
       throw new Error('interrupted package write');
     });

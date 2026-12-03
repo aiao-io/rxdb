@@ -19,7 +19,8 @@ export async function checkWorkspaceScript(cwd, name, signal) {
   let source;
   try {
     const actual = await file.stat();
-    if (actual.dev !== before.dev || actual.ino !== before.ino || actual.nlink !== 1) throw new Error('Workspace file changed');
+    if (actual.dev !== before.dev || actual.ino !== before.ino || actual.nlink !== 1)
+      throw new Error('Workspace file changed');
     if (actual.size > 8192) throw new Error('Script exceeds 8192 bytes');
     source = Buffer.alloc(actual.size + 1);
     const { bytesRead } = await file.read(source);
@@ -30,13 +31,22 @@ export async function checkWorkspaceScript(cwd, name, signal) {
   }
   const format = name.toLowerCase().endsWith('.cjs') ? 'commonjs' : 'module';
   await new Promise((resolve, reject) => {
-    const child = execFile(process.execPath, [`--input-type=${format}`, '--check', '-'], {
-      cwd: directory, env: {}, signal, timeout: 5000, maxBuffer: 16384
-    }, (error, _stdout, stderr) => {
-      if (!error) return resolve();
-      const diagnostic = stderr.split('\n').find(line => line.startsWith('SyntaxError:'));
-      reject(new Error(diagnostic?.slice(0, 512) ?? 'Syntax check could not finish'));
-    });
+    const child = execFile(
+      process.execPath,
+      [`--input-type=${format}`, '--check', '-'],
+      {
+        cwd: directory,
+        env: {},
+        signal,
+        timeout: 5000,
+        maxBuffer: 16384
+      },
+      (error, _stdout, stderr) => {
+        if (!error) return resolve();
+        const diagnostic = stderr.split('\n').find(line => line.startsWith('SyntaxError:'));
+        reject(new Error(diagnostic?.slice(0, 512) ?? 'Syntax check could not finish'));
+      }
+    );
     child.stdin.on('error', reject);
     child.stdin.end(source);
   });

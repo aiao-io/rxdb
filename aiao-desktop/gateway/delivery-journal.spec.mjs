@@ -17,12 +17,21 @@ test('已完成回合移交转录；未完成回合按会话读取，活跃回�
   const second = beginDelivery(cwd, { id: 'two', sessionId: 'other' }, 'Two');
   t.after(() => second.close());
   second.append('另一条');
-  assert.deepEqual(interruptedTurns(cwd, null, 'two').map(turn => turn.id), ['one']);
-  assert.deepEqual(interruptedTurns(cwd, 'notebook').map(turn => turn.text), ['前后']);
+  assert.deepEqual(
+    interruptedTurns(cwd, null, 'two').map(turn => turn.id),
+    ['one']
+  );
+  assert.deepEqual(
+    interruptedTurns(cwd, 'notebook').map(turn => turn.text),
+    ['前后']
+  );
   assert.throws(() => beginDelivery(cwd, { id: 'one', sessionId: 'other' }, 'Duplicate'), /UNIQUE/);
   first.complete();
   assert.deepEqual(interruptedTurns(cwd, 'notebook'), []);
-  assert.deepEqual(interruptedTurns(cwd, 'other').map(turn => turn.text), ['另一条']);
+  assert.deepEqual(
+    interruptedTurns(cwd, 'other').map(turn => turn.text),
+    ['另一条']
+  );
 });
 
 test('已送达的取消和失败终态不会在重启后被误报为意外中断', async t => {
@@ -37,9 +46,13 @@ test('已送达的取消和失败终态不会在重启后被误报为意外中�
       journal.close();
     }
   }
-  assert.deepEqual(interruptedTurns(cwd, 'session').map(row => [row.text, row.outcome]), [
-    ['cancelled', 'cancelled'], ['failed', 'failed']
-  ]);
+  assert.deepEqual(
+    interruptedTurns(cwd, 'session').map(row => [row.text, row.outcome]),
+    [
+      ['cancelled', 'cancelled'],
+      ['failed', 'failed']
+    ]
+  );
 });
 
 test('旧日志可直接读取，首次新写入升级表后保留已有增量', async t => {
@@ -61,9 +74,13 @@ test('旧日志可直接读取，首次新写入升级表后保留已有增量',
   } finally {
     journal.close();
   }
-  assert.deepEqual(interruptedTurns(cwd, 'session').map(turn => [turn.text, turn.outcome]), [
-    ['早期文本', null], ['', 'cancelled']
-  ]);
+  assert.deepEqual(
+    interruptedTurns(cwd, 'session').map(turn => [turn.text, turn.outcome]),
+    [
+      ['早期文本', null],
+      ['', 'cancelled']
+    ]
+  );
 });
 
 test('工具名、结果摘要和错误按调用匹配，成功移交 SDK 后清理中断日志', async t => {
@@ -71,12 +88,21 @@ test('工具名、结果摘要和错误按调用匹配，成功移交 SDK 后清
   t.after(() => rm(cwd, { force: true, recursive: true }));
   const delivery = beginDelivery(cwd, { id: 'one', sessionId: 'session' }, 'Tools');
   t.after(() => delivery.close());
-  for (const [id, failed] of [['a', false], ['b', true]]) {
+  for (const [id, failed] of [
+    ['a', false],
+    ['b', true]
+  ]) {
     delivery.tool({ kind: 'tool_use', id, name: 'AskUserQuestion', input: 'Which theme?' });
     delivery.tool({ kind: 'tool_result', id, failed, summary: failed ? 'Declined' : 'Dark' });
   }
   const [{ tools }] = interruptedTurns(cwd, 'session');
-  assert.deepEqual(tools.map(call => [call.id, call.status, call.summary]), [['a', 'toolDone', 'Dark'], ['b', 'toolFailed', 'Declined']]);
+  assert.deepEqual(
+    tools.map(call => [call.id, call.status, call.summary]),
+    [
+      ['a', 'toolDone', 'Dark'],
+      ['b', 'toolFailed', 'Declined']
+    ]
+  );
   delivery.complete();
   assert.deepEqual(interruptedTurns(cwd, 'session'), []);
 });

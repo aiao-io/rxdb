@@ -69,6 +69,7 @@
     }
     if (restoreFrom) restore();
     const error = document.querySelector(`${panel} [role="alert"]`);
-    if (error?.textContent) report({ completed: false, step, confirmationVisible: Boolean(confirmation()), error: error.textContent.trim() });
+    if (error?.textContent)
+      report({ completed: false, step, confirmationVisible: Boolean(confirmation()), error: error.textContent.trim() });
   };
 })();

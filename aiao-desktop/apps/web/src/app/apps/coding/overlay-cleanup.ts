@@ -4,7 +4,11 @@ import type { OverlayRow } from './overlay-store';
 type Candidate = Pick<OverlayRow, 'path' | 'version' | 'change' | 'oid'> & { remoteMissing: boolean };
 
 /** 删除行须有本地、远程提交映射。普通文件逐字节核对已提交的 Git blob。 */
-export async function committedOverlayVersions<T extends Candidate>(rows: readonly T[], head: { files: readonly GitFile[]; upstream: string | null; deletedPaths?: readonly string[] }, remoteHead: string): Promise<T[]> {
+export async function committedOverlayVersions<T extends Candidate>(
+  rows: readonly T[],
+  head: { files: readonly GitFile[]; upstream: string | null; deletedPaths?: readonly string[] },
+  remoteHead: string
+): Promise<T[]> {
   const files = new Map(head.files.map(file => [file.path, file.bytes]));
   const resolved: T[] = [];
   for (const row of rows) {

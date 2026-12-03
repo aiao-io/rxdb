@@ -25,10 +25,18 @@ class Socket extends EventTarget {
     this.dispatchEvent(Object.assign(new Event('close'), { code }));
   }
 
-  frames() { return this.send.mock.calls.map(([data]) => JSON.parse(data)); }
+  frames() {
+    return this.send.mock.calls.map(([data]) => JSON.parse(data));
+  }
 }
 
-const target: RemoteTarget = { id: 'desk', name: 'Build host', system: 'Linux', address: 'https://build.invalid', capabilities: ['terminal'] };
+const target: RemoteTarget = {
+  id: 'desk',
+  name: 'Build host',
+  system: 'Linux',
+  address: 'https://build.invalid',
+  capabilities: ['terminal']
+};
 const size = { rows: 25, columns: 82 };
 const start = { kind: 'shell_started', sessionId: 'shell' };
 const ready = { kind: 'ready', isolatedShell: true };
@@ -63,7 +71,10 @@ describe('远程终端', () => {
     socket.dispatchEvent(new Event('open'));
     socket.receive(ready);
     terminal.resize({ rows: 31, columns: 95 });
-    expect(socket.frames()).toEqual([{ kind: 'auth', token: 'memory-token' }, { kind: 'shell_open', ...size }]);
+    expect(socket.frames()).toEqual([
+      { kind: 'auth', token: 'memory-token' },
+      { kind: 'shell_open', ...size }
+    ]);
     socket.receive(start);
     expect(terminal.status()).toBe('connected');
     expect(socket.frames().at(-1)).toEqual({ kind: 'shell_resize', sessionId: 'shell', rows: 31, columns: 95 });
@@ -72,8 +83,15 @@ describe('远程终端', () => {
     terminal.input(pasted);
     const inputs = socket.frames().filter(frame => frame.kind === 'shell_input');
     expect(inputs[0]).toEqual({ kind: 'shell_input', sessionId: 'shell', data: '\x03' });
-    expect(inputs.slice(1).map(frame => frame.data).join('')).toBe(pasted);
-    expect(inputs.every(frame => new TextEncoder().encode(frame.data).byteLength <= 4096 && frame.data.isWellFormed())).toBe(true);
+    expect(
+      inputs
+        .slice(1)
+        .map(frame => frame.data)
+        .join('')
+    ).toBe(pasted);
+    expect(
+      inputs.every(frame => new TextEncoder().encode(frame.data).byteLength <= 4096 && frame.data.isWellFormed())
+    ).toBe(true);
     socket.receive(output(1, '5Lk='));
     socket.receive(output(2, 'kA=='));
     socket.receive(output(2, 'kA=='));
@@ -99,7 +117,10 @@ describe('远程终端', () => {
     expect(second).not.toBe(first);
     second.dispatchEvent(new Event('open'));
     second.receive(ready);
-    expect(second.frames()).toEqual([{ kind: 'auth', token: 'memory-token' }, { kind: 'shell_resume', sessionId: 'shell', sequence: 1 }]);
+    expect(second.frames()).toEqual([
+      { kind: 'auth', token: 'memory-token' },
+      { kind: 'shell_resume', sessionId: 'shell', sequence: 1 }
+    ]);
     second.receive({ kind: 'shell_resumed', sessionId: 'shell' });
     second.receive(output(2, 'Qg=='));
     expect(terminal.status()).toBe('connected');

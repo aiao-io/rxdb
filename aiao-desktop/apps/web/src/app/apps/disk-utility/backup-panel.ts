@@ -168,7 +168,10 @@ export class BackupPanel {
 
   private messageOf(error: unknown): string {
     if (error instanceof DesktopBackupError) return this.i18n.t(archiveErrorMessages[error.code]);
-    if (isRxDBBackupError(error, 'storage_full') || (error instanceof StorageBackendError && error.code === 'disk_full'))
+    if (
+      isRxDBBackupError(error, 'storage_full') ||
+      (error instanceof StorageBackendError && error.code === 'disk_full')
+    )
       return this.i18n.t('error.backup.storageFull');
     return describeDiskError(error);
   }

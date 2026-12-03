@@ -83,8 +83,14 @@ test('本机 SDK 收到连续 30 个增量到对应 DOM 更新的 P95 在 200ms 
   assert.equal(rendered.length, 30);
   const prefixes = await page.evaluate(() => Array.from(window.__renderedPrefixes));
   assert.ok(prefixes.length > 1, 'Expected visible text before the final snapshot');
-  assert.deepEqual(prefixes, prefixes.map(text => alphabet.slice(0, text.length)));
-  assert.deepEqual(prefixes.map(text => text.length), prefixes.map(text => text.length).toSorted((a, b) => a - b));
+  assert.deepEqual(
+    prefixes,
+    prefixes.map(text => alphabet.slice(0, text.length))
+  );
+  assert.deepEqual(
+    prefixes.map(text => text.length),
+    prefixes.map(text => text.length).toSorted((a, b) => a - b)
+  );
   const samplesMs = rendered.map((end, i) => Math.round((end - events[i]) * 100) / 100);
   const p95Ms = samplesMs.toSorted((a, b) => a - b)[28];
   console.log(

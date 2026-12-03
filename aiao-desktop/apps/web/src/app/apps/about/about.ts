@@ -1,5 +1,5 @@
-import { useAboutI18n } from '../../i18n/about-catalog';
 import { Component, inject, signal } from '@angular/core';
+import { useAboutI18n } from '../../i18n/about-catalog';
 
 import { WindowManager } from '../../services/window-manager';
 import { Icon } from '../../shared/icon';

@@ -1,7 +1,7 @@
 import { join } from 'node:path';
-import { operatorGateway } from '../operator.mjs';
 import { startLoopback } from '../loopback.mjs';
 import { operatorWorkspace } from '../operator-workspace.mjs';
+import { operatorGateway } from '../operator.mjs';
 
 async function startHistory(origin, root, env) {
   const workspace = await operatorWorkspace(origin, root);
@@ -11,10 +11,13 @@ async function startHistory(origin, root, env) {
     historyRetained: true,
     env: { ...env, HOME: cwd, USERPROFILE: cwd, CLAUDE_CONFIG_DIR: join(cwd, '.claude') }
   });
-  return { ...gateway, close: async () => {
-    await gateway.close();
-    await workspace.close();
-  } };
+  return {
+    ...gateway,
+    close: async () => {
+      await gateway.close();
+      await workspace.close();
+    }
+  };
 }
 
 function start({ origin, root, env, overlayRoot, tls, shell }) {

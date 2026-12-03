@@ -20,7 +20,17 @@ const linuxInfo = {
 };
 const linuxImage = { Id: imageId, Os: 'linux', Config: { Volumes: null } };
 
-async function fixture(t, { info = linuxInfo, image = linuxImage, createId = containerId, failStart = false, failDelete = false, running = false } = {}) {
+async function fixture(
+  t,
+  {
+    info = linuxInfo,
+    image = linuxImage,
+    createId = containerId,
+    failStart = false,
+    failDelete = false,
+    running = false
+  } = {}
+) {
   const root = await mkdtemp('/tmp/adesk-shell-');
   const socketPath = join(root, 'engine.sock');
   const requests = [];
@@ -31,7 +41,8 @@ async function fixture(t, { info = linuxInfo, image = linuxImage, createId = con
     let body = '';
     for await (const chunk of req) body += chunk;
     requests.push([req.method, req.url, body ? JSON.parse(body) : null]);
-    const json = (data, status = 200) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(data));
+    const json = (data, status = 200) =>
+      res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(data));
     if (req.url === '/v1.44/info') return json(info);
     if (req.url === `/v1.44/images/${imageId}/json`) return json(image);
     if (req.url?.startsWith('/v1.44/containers/create')) return json({ Id: createId }, 201);
@@ -74,7 +85,10 @@ test('拒绝未指定、非本机套接字和未固定的镜像', unixOnly, asyn
   for (const socketPath of ['https://127.0.0.1:2375', regularPath, join(engine.root, 'missing.sock')]) {
     await assert.rejects(connectDockerShell({ socketPath, imageId }), /isolated shell/i);
   }
-  await assert.rejects(connectDockerShell({ socketPath: engine.socketPath, imageId: 'node:latest' }), /isolated shell/i);
+  await assert.rejects(
+    connectDockerShell({ socketPath: engine.socketPath, imageId: 'node:latest' }),
+    /isolated shell/i
+  );
   assert.deepEqual(engine.requests, []);
 });
 
@@ -177,9 +191,14 @@ test('启动失败且容器回收未确认时拒绝继续分配', unixOnly, asyn
 test('只启用隔离终端的操作者不需要提供模型凭据，聊天命令保持关闭', unixOnly, async t => {
   const fixtureEngine = await fixture(t);
   const origin = 'http://127.0.0.1:4411';
-  const gateway = await operatorGateway(origin, undefined, { shell: { socketPath: fixtureEngine.socketPath, imageId } });
+  const gateway = await operatorGateway(origin, undefined, {
+    shell: { socketPath: fixtureEngine.socketPath, imageId }
+  });
   t.after(() => gateway.close());
-  const pair = await fetch(`${gateway.url}/pair`, { method: 'POST', headers: { origin, Authorization: `Bearer ${gateway.issue()}` } });
+  const pair = await fetch(`${gateway.url}/pair`, {
+    method: 'POST',
+    headers: { origin, Authorization: `Bearer ${gateway.issue()}` }
+  });
   assert.equal(pair.status, 200);
   const { token } = await pair.json();
   const socket = new WebSocket(gateway.url.replace(/^http/u, 'ws') + '/chat', { origin });
@@ -191,7 +210,11 @@ test('只启用隔离终端的操作者不需要提供模型凭据，聊天命�
     socket.send(JSON.stringify(frame));
     return JSON.parse((await reply)[0]);
   }
-  assert.deepEqual(await request({ kind: 'auth', token }), { kind: 'ready', isolatedShell: true, codingDisabled: true });
+  assert.deepEqual(await request({ kind: 'auth', token }), {
+    kind: 'ready',
+    isolatedShell: true,
+    codingDisabled: true
+  });
   assert.deepEqual(await request({ kind: 'prompt', text: 'synthetic' }), { kind: 'error', reason: 'coding_disabled' });
   assert.equal((await request({ kind: 'shell_open', rows: 24, columns: 80 })).kind, 'shell_started');
 });

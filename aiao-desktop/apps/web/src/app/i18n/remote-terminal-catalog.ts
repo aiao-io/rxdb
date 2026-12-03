@@ -24,7 +24,7 @@ export const REMOTE_TERMINAL_EN = {
   'apps.terminal.remoteStatus.reconnecting': 'Recovering the remote shell…',
   'apps.terminal.remoteStatus.rejected': 'The gateway rejected the pairing code.',
   'apps.terminal.remoteStatus.targetDenied': 'Choose a target that grants Terminal access.',
-  'apps.terminal.remoteStatus.unreachable': 'The gateway could not be reached. Try again.',
+  'apps.terminal.remoteStatus.unreachable': 'The gateway could not be reached. Try again.'
 } as const;
 
 export const REMOTE_TERMINAL_ZH = {
@@ -51,7 +51,7 @@ export const REMOTE_TERMINAL_ZH = {
   'apps.terminal.remoteStatus.reconnecting': '正在恢复远程 shell…',
   'apps.terminal.remoteStatus.rejected': '网关拒绝了配对码。',
   'apps.terminal.remoteStatus.targetDenied': '请选择具备终端能力的远程目标。',
-  'apps.terminal.remoteStatus.unreachable': '无法连接网关。请重试。',
+  'apps.terminal.remoteStatus.unreachable': '无法连接网关。请重试。'
 } satisfies Record<keyof typeof REMOTE_TERMINAL_EN, string>;
 
 export const useRemoteTerminalI18n = featureCatalog(REMOTE_TERMINAL_EN, REMOTE_TERMINAL_ZH);

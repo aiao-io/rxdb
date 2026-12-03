@@ -10,7 +10,6 @@ import { backupStorage } from './backup-storage.mjs';
 import { browserSessionRestore } from './browser-session-restore.mjs';
 import { calculatorInput } from './calculator-input.mjs';
 import { calendarDrafts } from './calendar-drafts.mjs';
-import { worldClock } from './world-clock.mjs';
 import { clockAlarms } from './clock-alarms.mjs';
 import { contacts } from './contacts.mjs';
 import { contentActions } from './content-actions.mjs';
@@ -18,7 +17,6 @@ import { desktopHelp } from './desktop-help.mjs';
 import { diskTerminal } from './disk-terminal.mjs';
 import { dock } from './dock.mjs';
 import { documentWorkflow } from './document-workflow.mjs';
-import { safariStorage } from './safari-storage.mjs';
 import { externalContent } from './external-content.mjs';
 import { fileManagement } from './file-management.mjs';
 import { finderSidebarResize } from './finder-sidebar-resize.mjs';
@@ -54,6 +52,7 @@ import { pwa } from './pwa.mjs';
 import { reminderDrafts } from './reminder-drafts.mjs';
 import { reminderFilters } from './reminder-filters.mjs';
 import { runtimeActivity } from './runtime-activity.mjs';
+import { safariStorage } from './safari-storage.mjs';
 import { settingsWorkflow } from './settings-workflow.mjs';
 import { shellInteraction } from './shell-interaction.mjs';
 import { shell } from './shell.mjs';
@@ -67,6 +66,7 @@ import { upgradePrevious } from './upgrade-previous.mjs';
 import { upgradeProtection } from './upgrade-protection.mjs';
 import { voiceRecording } from './voice-recording.mjs';
 import { windowLayout } from './window-layout.mjs';
+import { worldClock } from './world-clock.mjs';
 
 /**
  * 全部检查组（ADESK-US-008）。每组独立运行、独立的浏览器上下文，用 `weight` 提示相对耗时

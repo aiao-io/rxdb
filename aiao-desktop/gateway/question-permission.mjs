@@ -6,7 +6,12 @@ const deny = message => ({ behavior: 'deny', message });
 export function questionPermission(ask, turnSignal, timeoutMs = 60_000) {
   return async (tool, input, { signal }) => {
     if (tool !== 'AskUserQuestion') return deny('Tool not enabled');
-    const { answers, refusal } = await waitForDecision(stop => ask(input.questions, stop), signal, turnSignal, timeoutMs);
+    const { answers, refusal } = await waitForDecision(
+      stop => ask(input.questions, stop),
+      signal,
+      turnSignal,
+      timeoutMs
+    );
     if (refusal) return deny(refusal);
     try {
       const valid = input.questions.every(

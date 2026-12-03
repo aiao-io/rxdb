@@ -10,8 +10,8 @@ import { Icon } from '../../shared/icon';
 import { TrafficLights } from '../../shared/traffic-lights';
 import { BackupPanel } from './backup-panel';
 import { ErasePanel, FirstAidPanel } from './disk-panels';
-import { NativeUpdatePanel } from './native-update-panel';
 import { NativeUninstallPanel } from './native-uninstall-panel';
+import { NativeUpdatePanel } from './native-update-panel';
 
 const bytes = (value: number | null, notReported: string): string =>
   value === null ? notReported : `${(value / 1024 / 1024).toFixed(1)} MiB`;

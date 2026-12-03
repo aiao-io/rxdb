@@ -17,13 +17,13 @@
 
 在目标机器的交互终端设置下列环境变量，再运行 `node aiao-desktop/gateway/operator-cli.mjs`。默认启动方式仍使用回环 HTTP。
 
-| 环境变量 | 内容 |
-| --- | --- |
-| `AIAO_DESKTOP_ORIGIN` | 打开桌面的精确 HTTPS 来源 |
-| `AIAO_GATEWAY_BIND` | 目标网卡上的私有 IPv4 地址 |
-| `AIAO_GATEWAY_PORT` | 目标监听端口，默认 `8443` |
-| `AIAO_GATEWAY_CERT` | PEM 证书链文件路径。叶证书的 IP SAN 包含所选地址，桌面浏览器信任签发机构 |
-| `AIAO_GATEWAY_KEY` | 对应的 PEM 私钥文件路径 |
+| 环境变量              | 内容                                                                     |
+| --------------------- | ------------------------------------------------------------------------ |
+| `AIAO_DESKTOP_ORIGIN` | 打开桌面的精确 HTTPS 来源                                                |
+| `AIAO_GATEWAY_BIND`   | 目标网卡上的私有 IPv4 地址                                               |
+| `AIAO_GATEWAY_PORT`   | 目标监听端口，默认 `8443`                                                |
+| `AIAO_GATEWAY_CERT`   | PEM 证书链文件路径。叶证书的 IP SAN 包含所选地址，桌面浏览器信任签发机构 |
+| `AIAO_GATEWAY_KEY`    | 对应的 PEM 私钥文件路径                                                  |
 
 启动后，在「设置 → 网络」登记终端显示的 HTTPS 地址并授权编码能力。在远程编码窗口选择目标，输入目标终端显示的一次性配对码。输入 `revoke` 可撤销当前连接。需要恢复历史时，按上节配置目标机器的历史目录。
 

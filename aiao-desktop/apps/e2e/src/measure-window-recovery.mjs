@@ -5,7 +5,7 @@ import { arch, cpus, platform, release } from 'node:os';
 import { join } from 'node:path';
 import { outputRoot, startDesktopServer } from './desktop-server.mjs';
 import { launchEngine } from './fixtures/engines.mjs';
-import { surgery, PREFERENCES } from './harness/database.mjs';
+import { PREFERENCES, surgery } from './harness/database.mjs';
 import { createSession } from './harness/session.mjs';
 
 const server = await startDesktopServer();
@@ -41,10 +41,14 @@ try {
     const { documents, nodes, jsEventListeners } = await cdp.send('Memory.getDOMCounters');
     return { usedSize, embedderHeapUsedSize, documents, nodes, jsEventListeners };
   };
-  const historyRows = () => surgery(session, async db => {
-    const [row] = await db.shell.rows('SELECT COUNT(*), COALESCE(SUM(length(patch)), 0) FROM "rxdb$rxdb_change" WHERE entity = ?', ['SystemPreference']);
-    return { preferenceRows: await db.count(PREFERENCES), changeRows: row[0], patchCharacters: row[1] };
-  });
+  const historyRows = () =>
+    surgery(session, async db => {
+      const [row] = await db.shell.rows(
+        'SELECT COUNT(*), COALESCE(SUM(length(patch)), 0) FROM "rxdb$rxdb_change" WHERE entity = ?',
+        ['SystemPreference']
+      );
+      return { preferenceRows: await db.count(PREFERENCES), changeRows: row[0], patchCharacters: row[1] };
+    });
   const close = async () => {
     await helpers.win('calculator').locator('.tl .c').click();
     await page.locator('.win[data-app="calculator"]').waitFor({ state: 'detached' });

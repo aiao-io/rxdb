@@ -1,5 +1,10 @@
 import { signal } from '@angular/core';
-import type { GatewayConnection, GatewayConnections, GatewayFrame, GatewayLoss } from '../../services/gateway-connections';
+import type {
+  GatewayConnection,
+  GatewayConnections,
+  GatewayFrame,
+  GatewayLoss
+} from '../../services/gateway-connections';
 import type { RemoteTarget } from '../../services/remote-targets';
 
 export interface PtySize {
@@ -7,8 +12,20 @@ export interface PtySize {
   readonly columns: number;
 }
 
-type Status = GatewayLoss | 'idle' | 'connecting' | 'opening' | 'connected' | 'reconnecting' | 'closed' | 'newPairing'
-  | 'disabled' | 'busy' | 'outputLost' | 'inputBlocked' | 'targetDenied';
+type Status =
+  | GatewayLoss
+  | 'idle'
+  | 'connecting'
+  | 'opening'
+  | 'connected'
+  | 'reconnecting'
+  | 'closed'
+  | 'newPairing'
+  | 'disabled'
+  | 'busy'
+  | 'outputLost'
+  | 'inputBlocked'
+  | 'targetDenied';
 
 const errors: Readonly<Record<string, Status>> = {
   disabled: 'disabled',
@@ -29,7 +46,10 @@ export class RemoteTerminalSession {
   readonly status = signal<Status>('idle');
   readonly exitCode = signal<number | null>(null);
 
-  constructor(private readonly gateways: GatewayConnections, private readonly write: (bytes: Uint8Array) => void) {}
+  constructor(
+    private readonly gateways: GatewayConnections,
+    private readonly write: (bytes: Uint8Array) => void
+  ) {}
 
   async connect(target: RemoteTarget | undefined, code: string, size: PtySize): Promise<void> {
     this.close();

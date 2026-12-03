@@ -24,7 +24,9 @@ function connect(socket, authorize, config, writer, terminal) {
     socket.send(JSON.stringify(event));
   }
   function createChannel() {
-    const next = turnChannel(config, event => { if (channel === next) send(event); });
+    const next = turnChannel(config, event => {
+      if (channel === next) send(event);
+    });
     return next;
   }
   let channel = config.codingDisabled ? undefined : createChannel();
@@ -37,7 +39,10 @@ function connect(socket, authorize, config, writer, terminal) {
     const done = previous.cancel();
     if (!done) return;
     retiring.add(done);
-    void done.then(() => retiring.delete(done), () => retiring.delete(done));
+    void done.then(
+      () => retiring.delete(done),
+      () => retiring.delete(done)
+    );
   }
   function stop() {
     if (writer.socket === socket) writer.socket = null;
@@ -63,7 +68,16 @@ function connect(socket, authorize, config, writer, terminal) {
     shell = terminal.connect(send, lease);
     clearTimeout(timeout);
     listener = addAbortListener(lease, stop);
-    socket.send(JSON.stringify({ kind: 'ready', ...(config.capture && { overlaySync: true }), ...(config.readRepository && { repositoryInspection: true }), ...(config.historyRetained && { historyRetained: true }), ...(config.shellRuntime && { isolatedShell: true }), ...(config.codingDisabled && { codingDisabled: true }) }));
+    socket.send(
+      JSON.stringify({
+        kind: 'ready',
+        ...(config.capture && { overlaySync: true }),
+        ...(config.readRepository && { repositoryInspection: true }),
+        ...(config.historyRetained && { historyRetained: true }),
+        ...(config.shellRuntime && { isolatedShell: true }),
+        ...(config.codingDisabled && { codingDisabled: true })
+      })
+    );
   });
   socket.on('error', () => socket.terminate());
   return new Promise(resolve =>

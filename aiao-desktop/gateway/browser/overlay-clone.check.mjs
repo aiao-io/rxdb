@@ -1,3 +1,4 @@
+import { createSdkMcpServer, query, tool } from '@anthropic-ai/claude-agent-sdk';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -5,7 +6,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
-import { createSdkMcpServer, query, tool } from '@anthropic-ai/claude-agent-sdk';
 import { expect } from 'playwright/test';
 import { modelFixture, textReply, toolReply } from '../test-support/model-fixture.mjs';
 import { pairedOverlay } from './paired-overlay.mjs';
@@ -66,7 +66,9 @@ async function cloneFromClaude(t, checkout, source) {
   try {
     const events = await Array.fromAsync(session);
     assert.ok(events.some(event => event.type === 'result' && event.subtype === 'success' && !event.is_error));
-    const toolResult = requests.flatMap(request => request.messages).flatMap(message => message.content)
+    const toolResult = requests
+      .flatMap(request => request.messages)
+      .flatMap(message => message.content)
       .find(block => block.type === 'tool_result' && block.tool_use_id === toolUseId);
     assert.ok(toolResult && !toolResult.is_error, JSON.stringify(toolResult));
     assert.match(JSON.stringify(toolResult.content), /Cloned and committed in the remote worktree/u);

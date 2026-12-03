@@ -19,7 +19,11 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
   });
   const browser = await chromium.launch({ args: ['--disable-gpu'] });
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'en-US', serviceWorkers: 'block' });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    locale: 'en-US',
+    serviceWorkers: 'block'
+  });
   const { win, launch } = createHelpers(page);
   await page.goto(desktop.origin + '/?boot=0');
   await win('finder').waitFor();
@@ -37,13 +41,16 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
   await app.evaluate(element => {
     window.__visibleCards = [];
     const seen = new WeakSet();
-    const visible = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.intersectionRatio < 1) continue;
-        window.__visibleCards.push(performance.timeOrigin + entry.time);
-        visible.unobserve(entry.target);
-      }
-    }, { threshold: 1 });
+    const visible = new IntersectionObserver(
+      entries => {
+        for (const entry of entries) {
+          if (entry.intersectionRatio < 1) continue;
+          window.__visibleCards.push(performance.timeOrigin + entry.time);
+          visible.unobserve(entry.target);
+        }
+      },
+      { threshold: 1 }
+    );
     new MutationObserver(() => {
       const option = element.querySelector('fieldset input');
       if (!option || seen.has(option)) return;
@@ -78,7 +85,15 @@ test('30 次文件权限回调到用户可见确认卡的本机 P95 在 200ms �
   assert.equal(end.length, 30);
   const samplesMs = end.map((time, i) => Math.round((time - start[i]) * 100) / 100);
   const p95Ms = samplesMs.toSorted((a, b) => a - b)[28];
-  console.log(JSON.stringify({ measurement: 'local-sdk-file-permission-to-visible-control', date: new Date().toISOString(), browser: browser.version(), samplesMs, p95Ms }));
+  console.log(
+    JSON.stringify({
+      measurement: 'local-sdk-file-permission-to-visible-control',
+      date: new Date().toISOString(),
+      browser: browser.version(),
+      samplesMs,
+      p95Ms
+    })
+  );
   assert.ok(samplesMs.every(ms => ms >= 0));
   assert.ok(p95Ms <= 200);
   syntax = true;

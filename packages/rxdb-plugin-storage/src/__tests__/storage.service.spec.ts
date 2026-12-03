@@ -156,9 +156,7 @@ describe('RxdbFileStorage', () => {
     record.writes.length = 0;
     vi.spyOn(repository, 'update').mockRejectedValueOnce(new Error('元数据不可写'));
 
-    await expect(service.upload(new File(['changed'], file.name), { overwrite: true })).rejects.toThrow(
-      '元数据不可写'
-    );
+    await expect(service.upload(new File(['changed'], file.name), { overwrite: true })).rejects.toThrow('元数据不可写');
 
     expect(initialReads).toEqual([file.name]);
     expect(record.reads.filter(path => path === file.name)).toEqual([file.name]);

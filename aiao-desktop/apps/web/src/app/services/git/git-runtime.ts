@@ -692,7 +692,7 @@ export class GitWorkbenchRuntime {
   checkoutRevision(projectId: string) {
     return this.lock(projectId, true, async context => ({
       origin: originUrl(new TextDecoder().decode(this.fs.readFile(`${context.root}/.git/config`))),
-      ...await this.headContext(context)
+      ...(await this.headContext(context))
     }));
   }
 

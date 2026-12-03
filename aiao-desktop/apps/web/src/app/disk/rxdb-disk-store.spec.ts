@@ -72,7 +72,9 @@ describe('RxdbDiskStore 批量建目录', () => {
     expect(await names(store, ['Applications', 'One.app'])).toEqual(['Contents']);
     expect(await store.idAt(['Applications'])).toBe(parent);
     expect(files.rows.filter(row => row.parentId === parent).map(row => row.name)).toEqual([
-      'notes.txt', 'One.app', 'Two.app'
+      'notes.txt',
+      'One.app',
+      'Two.app'
     ]);
   });
 
@@ -81,7 +83,7 @@ describe('RxdbDiskStore 批量建目录', () => {
     const paths = [['Applications', 'One.app', 'Contents']];
     const error = new Error('提交失败');
     writeEntries.mockImplementationOnce(async task => {
-      await task(async row => ({ ...row, id: `staged-${row.name}` } as DesktopFile));
+      await task(async row => ({ ...row, id: `staged-${row.name}` }) as DesktopFile);
       expect(await store.kindOf(['Applications'])).toBeNull();
       throw error;
     });
@@ -102,27 +104,37 @@ describe('RxdbDiskStore 初始化文件批次', () => {
     const left = ['Applications', 'A.plist'];
     const right = ['Applications', 'B.plist'];
     const before = store.revision;
-    await store.createFiles([{ path: left, data: text('one') }, { path: right, data: text('other') }]);
+    await store.createFiles([
+      { path: left, data: text('one') },
+      { path: right, data: text('other') }
+    ]);
     expect(writeEntries).toHaveBeenCalledTimes(1);
     expect(store.revision - before).toBe(2);
     expect(decode(await store.read(left))).toBe('one');
     expect(decode(await store.read(right))).toBe('other');
-    await expect(store.createFiles([{ path: left, data: text('overwrite') }])).rejects.toMatchObject({ code: 'EEXIST' });
-    await expect(store.createFiles([
-      { path: ['Applications', 'New.plist'], data: text('a') },
-      { path: ['Applications', 'new.plist'], data: text('b') }
-    ])).rejects.toMatchObject({ code: 'EEXIST' });
-    await expect(store.createFiles([
-      { path: ['Missing', 'new.plist'], data: text('b') }
-    ])).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(store.createFiles([{ path: left, data: text('overwrite') }])).rejects.toMatchObject({
+      code: 'EEXIST'
+    });
+    await expect(
+      store.createFiles([
+        { path: ['Applications', 'New.plist'], data: text('a') },
+        { path: ['Applications', 'new.plist'], data: text('b') }
+      ])
+    ).rejects.toMatchObject({ code: 'EEXIST' });
+    await expect(store.createFiles([{ path: ['Missing', 'new.plist'], data: text('b') }])).rejects.toMatchObject({
+      code: 'ENOENT'
+    });
     expect(storage.upload).toHaveBeenCalledTimes(2);
   });
 
   it('文件行提交失败后回收已上传的文件体并保持索引可重试', async () => {
     const { store, storage, writeEntries } = setup();
-    const targets = [{ path: ['A'], data: text('one') }, { path: ['B'], data: text('other') }];
+    const targets = [
+      { path: ['A'], data: text('one') },
+      { path: ['B'], data: text('other') }
+    ];
     writeEntries.mockImplementationOnce(async task => {
-      await task(async row => ({ ...row, id: `staged-${row.name}` } as DesktopFile));
+      await task(async row => ({ ...row, id: `staged-${row.name}` }) as DesktopFile);
       expect(await store.kindOf(['A'])).toBeNull();
       throw new Error('metadata write failed');
     });

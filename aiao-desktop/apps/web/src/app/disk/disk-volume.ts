@@ -25,7 +25,12 @@ export interface DiskVolume {
 
 export type DiskSeeder = (store: DiskStore) => Promise<void>;
 
-async function prepareVolume(volume: DiskVolume, seed: DiskSeeder, now: () => number, existing: DiskMarker | null): Promise<DiskMarker> {
+async function prepareVolume(
+  volume: DiskVolume,
+  seed: DiskSeeder,
+  now: () => number,
+  existing: DiskMarker | null
+): Promise<DiskMarker> {
   if (!existing) {
     await volume.wipe();
     await seed(volume.store);

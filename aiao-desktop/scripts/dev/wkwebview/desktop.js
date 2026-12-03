@@ -8,24 +8,32 @@
   const entries = () => [...document.querySelectorAll(`${finder} [role="option"] [data-rename-anchor]`)];
   const deadline = performance.now() + 15000;
   let state = phase === 'write' ? 'create' : 'verify';
-  const report = details => window.webkit.messageHandlers.probe.postMessage({
-    phase,
-    state,
-    ...details,
-    sharedArrayBuffer: typeof SharedArrayBuffer,
-    isolated: globalThis.crossOriginIsolated === true,
-    errors
-  });
+  const report = details =>
+    window.webkit.messageHandlers.probe.postMessage({
+      phase,
+      state,
+      ...details,
+      sharedArrayBuffer: typeof SharedArrayBuffer,
+      isolated: globalThis.crossOriginIsolated === true,
+      errors
+    });
 
-  addEventListener('error', event => { if (event.message) errors.push(event.message); });
+  addEventListener('error', event => {
+    if (event.message) errors.push(event.message);
+  });
   addEventListener('unhandledrejection', event => errors.push(String(event.reason)));
 
   async function verify() {
     const disk = await navigator.storage.getDirectory();
     const names = [];
     for await (const name of disk.keys()) names.push(name);
-    report({ ok: true, folder, sqlite: names.find(name => /^aiao-desktop@.*\.sqlite$/u.test(name)) ?? null,
-      filesDirectory: names.includes('aiao-desktop-files'), language: document.documentElement.lang });
+    report({
+      ok: true,
+      folder,
+      sqlite: names.find(name => /^aiao-desktop@.*\.sqlite$/u.test(name)) ?? null,
+      filesDirectory: names.includes('aiao-desktop-files'),
+      language: document.documentElement.lang
+    });
   }
 
   globalThis.__aiaoNativeDesktopProbe = () => {
@@ -37,9 +45,16 @@
     if (!entries().length || !document.querySelector('#dock .di[data-app="finder"]')) return;
     if (state === 'create') {
       state = 'rename';
-      document.body.dispatchEvent(new KeyboardEvent('keydown', {
-        key: 'N', code: 'KeyN', metaKey: true, shiftKey: true, bubbles: true, cancelable: true
-      }));
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'N',
+          code: 'KeyN',
+          metaKey: true,
+          shiftKey: true,
+          bubbles: true,
+          cancelable: true
+        })
+      );
       return;
     }
     if (state === 'rename') {

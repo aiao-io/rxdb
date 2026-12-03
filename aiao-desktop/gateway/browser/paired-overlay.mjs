@@ -6,10 +6,10 @@ import { promisify } from 'node:util';
 import { chromium, expect } from 'playwright/test';
 import { startDesktopServer } from '../../apps/e2e/src/desktop-server.mjs';
 import { createHelpers } from '../../apps/e2e/src/harness/helpers.mjs';
+import { operatorGateway } from '../operator.mjs';
 import { sampleGatewayClock } from '../test-support/clock-calibration.mjs';
 import { forkGateway } from '../test-support/fork-gateway.mjs';
 import { loopbackCertificate } from '../test-support/loopback-certificate.mjs';
-import { operatorGateway } from '../operator.mjs';
 
 const run = promisify(execFile);
 
@@ -19,8 +19,13 @@ async function restartableGateway(t, origin, root, tls) {
   const options = { cwd, overlayRoot: root, tls };
   const first = await forkGateway(t, origin, options);
   const port = Number(new URL(first.url).port);
-  return { url: first.url, pid: first.pid, issue: () => first.code, stop: first.kill,
-    restart: () => forkGateway(t, origin, { ...options, tls: { ...tls, port } }) };
+  return {
+    url: first.url,
+    pid: first.pid,
+    issue: () => first.code,
+    stop: first.kill,
+    restart: () => forkGateway(t, origin, { ...options, tls: { ...tls, port } })
+  };
 }
 
 async function seedWorktree(root, git) {
@@ -29,7 +34,18 @@ async function seedWorktree(root, git) {
   await writeFile(join(root, 'edit.txt'), 'original');
   await writeFile(join(root, 'delete.txt'), 'original');
   await git('add', '.');
-  await git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '--allow-empty', '-m', 'base');
+  await git(
+    '-c',
+    'user.name=Fixture',
+    '-c',
+    'user.email=test@example.invalid',
+    '-c',
+    'commit.gpgsign=false',
+    'commit',
+    '--allow-empty',
+    '-m',
+    'base'
+  );
 }
 
 export async function pairedOverlay(t, { restartable = false, seedRepository = true } = {}) {
@@ -37,11 +53,12 @@ export async function pairedOverlay(t, { restartable = false, seedRepository = t
   t.after(() => rm(root, { recursive: true, force: true }));
   const git = (...args) => run('git', args, { cwd: root });
   if (seedRepository) await seedWorktree(root, git);
-  const certificate = restartable && await loopbackCertificate(t);
+  const certificate = restartable && (await loopbackCertificate(t));
   const desktop = await startDesktopServer({ tls: certificate ? certificate.server : undefined });
   t.after(() => desktop.close());
-  const gateway = certificate
-    ? await restartableGateway(t, desktop.origin, root, certificate.tls)
+  const gateway =
+    certificate ?
+      await restartableGateway(t, desktop.origin, root, certificate.tls)
     : await operatorGateway(desktop.origin, 'fixture-not-a-credential', { overlayRoot: root });
   if (!restartable) t.after(() => gateway.close());
   const args = ['--disable-gpu'];
@@ -88,8 +105,8 @@ export async function pairedOverlay(t, { restartable = false, seedRepository = t
   const row = pane.locator('[data-target-id]');
   const targetId = await row.getAttribute('data-target-id');
   await row.getByLabel('Pairing code').fill(gateway.issue());
-  const exchange = page.waitForResponse(response =>
-    response.url() === `${gateway.url}/pair` && response.request().method() === 'POST'
+  const exchange = page.waitForResponse(
+    response => response.url() === `${gateway.url}/pair` && response.request().method() === 'POST'
   );
   await row.getByRole('button', { name: 'Connect', exact: true }).click();
   await expect(row).toContainText('Connected');
@@ -103,5 +120,20 @@ export async function pairedOverlay(t, { restartable = false, seedRepository = t
   const inspect = coding.getByRole('button', { name: 'Check repository pairing' });
   await inspect.click();
   if (seedRepository) await expect(coding.getByRole('listitem')).toContainText('Overlay Local');
-  return { root, git, gateway, page, external, launch, win, openTerminal, runInShell, xtermText, targetId, coding, inspect, sampleClock };
+  return {
+    root,
+    git,
+    gateway,
+    page,
+    external,
+    launch,
+    win,
+    openTerminal,
+    runInShell,
+    xtermText,
+    targetId,
+    coding,
+    inspect,
+    sampleClock
+  };
 }

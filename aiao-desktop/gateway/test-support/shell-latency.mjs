@@ -14,17 +14,19 @@ export function measurePty(runtime) {
       async open(size) {
         const shell = await runtime.open(size);
         let tail = '';
-        const output = shell.output.pipe(new Transform({
-          transform(bytes, _encoding, callback) {
-            const at = clock();
-            const text = tail + bytes.toString('ascii');
-            for (const [, index] of text.matchAll(/LATENCY-OUT-(\d{2})(?=\r?\n)/gu)) {
-              if (!outputAt.has(index)) outputAt.set(index, at);
+        const output = shell.output.pipe(
+          new Transform({
+            transform(bytes, _encoding, callback) {
+              const at = clock();
+              const text = tail + bytes.toString('ascii');
+              for (const [, index] of text.matchAll(/LATENCY-OUT-(\d{2})(?=\r?\n)/gu)) {
+                if (!outputAt.has(index)) outputAt.set(index, at);
+              }
+              tail = text.slice(-24);
+              callback(null, bytes);
             }
-            tail = text.slice(-24);
-            callback(null, bytes);
-          }
-        }));
+          })
+        );
         return {
           ...shell,
           output,
@@ -67,15 +69,18 @@ export function measurePty(runtime) {
       await run('stty icanon -echo');
       await run('i=0; while [ "$i" -lt 30 ]; do printf "LATENCY-OUT-%02d\\n" "$i"; i=$((i+1)); sleep 0.04; done');
       await expect(rows).toContainText('LATENCY-OUT-29');
-      await expect.poll(async () => {
-        const rendered = await page.evaluate(() => window.shellLatency());
-        return [rendered.keys.length, rendered.output.length];
-      }).toEqual([30, 30]);
+      await expect
+        .poll(async () => {
+          const rendered = await page.evaluate(() => window.shellLatency());
+          return [rendered.keys.length, rendered.output.length];
+        })
+        .toEqual([30, 30]);
       const rendered = await page.evaluate(() => window.shellLatency());
-      const durations = (started, shown) => shown.map(([id, renderedAt]) => {
-        assert(started.has(id));
-        return Math.round((renderedAt - started.get(id)) * 100) / 100;
-      });
+      const durations = (started, shown) =>
+        shown.map(([id, renderedAt]) => {
+          assert(started.has(id));
+          return Math.round((renderedAt - started.get(id)) * 100) / 100;
+        });
       const keyMs = durations(inputAt, rendered.keys);
       const outputMs = durations(outputAt, rendered.output);
       const p95 = values => values.toSorted((a, b) => a - b)[28];

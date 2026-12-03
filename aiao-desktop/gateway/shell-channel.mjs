@@ -71,9 +71,11 @@ export function shellChannel(runtime) {
       discard(state);
       return Promise.resolve();
     }
-    state.closing ??= state.ready.then(() => state.shell?.close()).catch(() => {
-      finish(state, { kind: 'shell_error', reason: 'unavailable' });
-    });
+    state.closing ??= state.ready
+      .then(() => state.shell?.close())
+      .catch(() => {
+        finish(state, { kind: 'shell_error', reason: 'unavailable' });
+      });
     return state.closing;
   }
 
@@ -117,7 +119,8 @@ export function shellChannel(runtime) {
         const pending = state.pendingSize;
         state.pendingSize = undefined;
         await state.shell.resize(pending);
-        if (!state.closing && !state.result) state.link?.send({ kind: 'shell_resized', sessionId: state.id, ...pending });
+        if (!state.closing && !state.result)
+          state.link?.send({ kind: 'shell_resized', sessionId: state.id, ...pending });
       }
     } catch {
       if (!state.closing && !state.result) state.link?.error('unavailable', state.id);
