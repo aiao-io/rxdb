@@ -117,7 +117,7 @@ capabilities: []
 - 说明条、「还不是成员」页是协作包里的一份原生 DOM，词条进 `messages.ts`（中文与英文），受 [ADMIN-US-228](ADMIN-US-228-terminology-switch-e2e-migration.md) 的停用词门禁约束。实体页空态各端原生，词条在各端的 `i18n/page-messages.ts`，键名与文案三端相同。
 - 本故事的标识（`onboarding-not-member`、`space-empty-state`、`hint-first-save`、`hint-first-push`、`hint-first-pull`、`hint-dismiss`）登记进 ADMIN-US-227 的 testid 契约；原来的 `onboarding-empty-spaces` 改名为 `onboarding-not-member`，`switcher-no-spaces` 随切换器取消。
 - 每条说明一句话，不超过 60 个汉字，用计划「用户词汇」里的词。
-- 浏览器用例一份，放在 ADMIN-US-225 的三端外壳用例目录；AC#4 的失败推送用共享助手让命令入口返回错误。
+- 浏览器用例一份，放在 ADMIN-US-225 的三端外壳用例目录；AC#4 的失败推送在浏览器里拦下下一次上传、按版本已变化（409 `stale`）明确拒绝（`e2e/shell/first-use.spec.ts` 的 `rejectNextUpload`）：命令入口暂时不可用（503）不行，客户端会自动重发，重发用尽是结果未确认，同一条分支的推送停用到确认为止（ADMIN-US-232）。
 - 不新增服务端命令，不依赖平台新能力。
 
 ## 实现文件

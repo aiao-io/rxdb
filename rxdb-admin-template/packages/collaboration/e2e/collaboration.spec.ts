@@ -63,6 +63,16 @@ import {
   type Fixture
 } from './support/index.js';
 
+/**
+ * 本页发出的合并成功之后，本机随即落地到这次合并、回到「主干」，不需再点拉取（ADMIN-US-235 AC#10）：等同步组下方的落地结果停在
+ * `head` 上、芯片显示「主干」。变更请求页随合并回执先标为已合并，落地还在进行：这时点拉取会撞上落地占着的独占段而失败，
+ * 之后的建分支也会被它拦下。落地是一次下发与导入，与一轮拉取同一个等待上限。
+ */
+async function landed(page: Page, head: string) {
+  await expect(page.getByTestId('merge-landing-result')).toHaveAttribute('data-main-head', head, { timeout: 30_000 });
+  await expect(branchChip(page)).toHaveAttribute('data-branch-state', 'trunk');
+}
+
 test('真实身份、分支保存、推送、非作者审批与原子合并', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
   await login(page, fixture.admin);
@@ -198,8 +208,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   expect(main).toContain('工作站');
   expect(main).toContain('130');
   expect(main).toContain('安装系统');
-  // 先把合并进来的主干版本拉取到本机（D-26 先拉取）
-  await pullBranch(page);
+  await landed(page, (await state(page, fixture)).head);
   // 历史与审计里最新的主干版本不能恢复（ADMIN-US-258：恢复到它没有改动）；在最新主干上另起一条分支复核
   await openView(page, '历史与审计');
   const latest = page.locator(`[data-testid="history-row"][data-version-id="${(await state(page, fixture)).head}"]`);
@@ -228,6 +237,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: '复核 · 已合并', exact: true })).toBeVisible();
   const finalHistory = await state(page, fixture);
+  await landed(page, finalHistory.head);
   const otherHistory = await state(reviewPage, fixture);
   expect(otherHistory.head).toBe(finalHistory.head);
   expect(otherHistory.audit).toEqual(finalHistory.audit);
@@ -269,8 +279,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
       merges.some(event => event.actorId === fixture.admin.id && JSON.stringify(event.details).includes(candidate.id))
     ).toBe(true);
   }
-  // 新分支建在本机主干头上（ADMIN-US-249）：先把另一位合并进主干的版本拉下来，再建分支
-  await pullBranch(page);
+  // 新分支建在本机主干头上（ADMIN-US-249）：合并之后本机已落地到最新的主干（上面已等到），直接建分支
   await createTask(page, '级联删除预览');
   await expect(page.locator('.collaboration')).toHaveAttribute('aria-busy', 'false');
   // 删除分类连同引用它的资产与维护记录：外键在团队库里是 RESTRICT，按引用顺序从维护记录删起

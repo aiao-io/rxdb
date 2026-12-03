@@ -99,10 +99,18 @@ async function approve(page: Page, title: string) {
   await page.getByRole('button', { name: t('批准当前合并预览'), exact: true }).click();
   await expect(page.getByText(progress(1, true), { exact: true })).toBeVisible();
 }
-/** 合并者在打开着的变更请求里合并到主干，等它变为已合并。 */
+/** 整轮负载下合并命令与之后的本机落地会超过默认的 5 秒：与送审、一键合并（`createPr()`、`mergeToMain()`）同一个等待上限。 */
+const settled = { timeout: 80_000 };
+/** 本人合并之后的本机落地结果（ADMIN-US-235）：同步组下方的结果提示，`data-main-head` 是落地后的本机主干头。 */
+const landing = (page: Page) => page.getByTestId('merge-landing-result');
+/**
+ * 合并者在打开着的变更请求里合并到主干，等它变为已合并，再等本机随即落地到这次合并（ADMIN-US-235）：落地期间页面起忙碌遮罩，
+ * 合并这一步到落地结果出现才算完成，之后再去别的页面。
+ */
 async function mergeOpen(page: Page, title: string) {
   await page.getByTestId('pr-merge').click();
-  await expect(listed(page, `${title} · ${t('已合并')}`)).toBeVisible();
+  await expect(listed(page, `${title} · ${t('已合并')}`)).toBeVisible(settled);
+  await expect(landing(page)).toBeVisible(settled);
 }
 /** 新增一条分类的单元（绕过界面推送用）。 */
 const insert = (name: string): ChangeSet[] => [
@@ -152,6 +160,8 @@ test('需要审核：乙合并甲已获批准的 3 个版本，主干只多出 1
     candidate_id: pr.candidateId
   });
   expect(firstParents(all, after.head)).toEqual([after.head, ...firstParents(all, before.head)]);
+  // 合并人的本机主干停在这次合并上（ADMIN-US-235 AC#1）
+  await expect(landing(yi)).toHaveAttribute('data-main-head', after.head);
   // 甲分支上的 3 个版本都不在新主干头的祖先里（沿全部父回溯）
   const branch = branchVersions(all, branchHead);
   expect(branch).toHaveLength(3);

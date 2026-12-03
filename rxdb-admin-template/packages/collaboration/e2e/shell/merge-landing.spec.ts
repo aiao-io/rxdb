@@ -397,9 +397,10 @@ test(
     await expectUnpushed(page, 1);
     await openView(page, '我的修改');
     await expect(mergedItem(page)).toHaveAttribute('data-subkind', 'blocked', { timeout: 30_000 });
-    await expect(mergedItem(page)).toContainText(
-      tPattern('「{v0}」的「{v1}」与本机主干不一致', { v0: '.+', v1: t('分类名') })
-    );
+    // 不一致的那一项夹在条目说明的句子中间（不锚定首尾）；字段标签是协作界面的标签：分类的名称由应用的协作标签给成「名称」
+    // （实体表单里才是「分类名」）
+    const inconsistent = tPattern('「{v0}」的「{v1}」与本机主干不一致', { v0: '.+' }, { v1: t('名称') });
+    await expect(mergedItem(page)).toContainText(new RegExp(inconsistent.source.slice(1, -1)));
     const actions = mergedItem(page).locator('[data-testid="attention-action"]');
     await expect(actions).toHaveCount(2);
     await expect(actions.nth(0)).toHaveAttribute('data-action', 'export');

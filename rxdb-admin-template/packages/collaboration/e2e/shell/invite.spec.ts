@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { workbenchPath } from '../../src/client/space-directory.js';
 import { rolePresets } from '../../src/roles.js';
 import { roleFixture } from '../fixtures.js';
 import {
@@ -152,9 +153,12 @@ test('未登录打开邀请链接：登录页提示已识别邀请且令牌不�
   const guest = await guestOf(browser, baseURL);
   const traffic = watchTraffic(guest.context);
   await guest.page.goto(issued.link);
-  // 登录页：redirect 只带路径，邀请片段留在登录页自己的片段里，页面提示已识别邀请
-  await expect(guest.page).toHaveURL(/\/login\?redirect=%2F#join=/);
+  // 登录页：redirect 只带路径，邀请片段留在登录页自己的片段里，页面提示已识别邀请。路径是站点根或站点根落到的第一个实体页：
+  // React 的登录门禁在站点根上，Angular 与 Vue 的路由先把站点根换成第一个实体页再进门禁（ADMIN-US-245 技术说明「令牌不进查询参数」
+  // 记着这处差别）；登录后都回到「还不是成员」页的落地卡片
+  await expect(guest.page).toHaveURL(/\/login\?redirect=[^#]+#join=/);
   const loginAddress = new URL(guest.page.url());
+  expect(['/', workbenchPath('entities')]).toContain(loginAddress.searchParams.get('redirect'));
   expect(loginAddress.search).not.toContain(issued.token);
   expect(loginAddress.search).not.toContain('join');
   await expect(guest.page.getByText(t('已识别邀请链接：用受邀邮箱登录后即可接受邀请'), { exact: true })).toBeVisible();

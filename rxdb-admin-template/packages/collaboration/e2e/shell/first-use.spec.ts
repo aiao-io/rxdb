@@ -10,8 +10,8 @@ import {
   createRecord,
   enterWorkbench,
   entityTab,
-  failNextCommands,
   firstOpenOnNewDevice,
+  freshOtp,
   insertCategory,
   inviteCard,
   issueInvitation,
@@ -38,6 +38,25 @@ const result = (page: Page) => page.getByTestId('sync-result');
 /** 首次推送与首次拉取的说明在结果提示里。 */
 const resultHint = (page: Page, id: 'first-push' | 'first-pull') => result(page).getByTestId(`hint-${id}`);
 const dismiss = (hint: Locator) => hint.getByTestId('hint-dismiss').click();
+
+/**
+ * 让下一次推送的上传得到明确的拒绝（409 `stale`，在浏览器里拦下、不转发）：版本已在本机存成、云端没有收到，这一轮推送失败，
+ * 不留结果待确认的记录，之后照常推送。命令入口暂时不可用（503）不行：客户端用同一个请求自动重发（共 4 次），重发用尽是
+ * 「推送结果未确认」，同一条分支的推送停用到确认为止（ADMIN-US-232）。
+ */
+async function rejectNextUpload(page: Page) {
+  let rejected = false;
+  await page.route('**/collaboration-api/workspaces/*/*/commands', async route => {
+    const command = route.request().postDataJSON() as { type?: string } | null;
+    if (rejected || command?.type !== 'upload') return route.fallback();
+    rejected = true;
+    await route.fulfill({
+      status: 409,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'stale', message: '版本已变化，请刷新后重试', details: {} })
+    });
+  });
+}
 
 /**
  * 只用键盘：从当前焦点往后按 Tab，直到 `target` 拿到焦点；按满 `limit` 次仍没到时失败并写明要找的是哪一个。每按一次立即判断、不等
@@ -151,7 +170,7 @@ test(
     await createRecord(page, '资产分类', { 分类名: '家具' });
     await expect(saveHint(page)).toHaveCount(0);
     // 推送失败：没有说明，也不算看过
-    await failNextCommands(page);
+    await rejectNextUpload(page);
     const failed = await pushRound(page);
     await expect(failed).toHaveAttribute('data-kind', 'failure');
     await expect(failed.getByTestId('hint-first-push')).toHaveCount(0);
@@ -229,7 +248,8 @@ test(
     await expect(saveHint(page)).toBeVisible();
     await pushBranch(page);
     await logout(page);
-    await login(page, fixture.accounts.editor);
+    // 验证码用过即失效：换回甲要一个新的
+    await login(page, await freshOtp(page.request, fixture.accounts.editor));
     await enterWorkbench(page);
     await createRecord(page, '项目', { 项目名: '甲的项目' });
     await expect((await openBranchMenu(page)).getByTestId('branch-context')).toBeVisible();

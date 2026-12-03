@@ -56,6 +56,8 @@ const protectionNotice = (page: Page) => page.locator('[data-notice-kind="protec
 /** 「预览待刷新」标记（ADMIN-US-262 步骤三）：`list` 是变更请求列表里的，`page` 是变更请求页上的。 */
 const staleMarker = (page: Page, prId: string, place: 'list' | 'page') =>
   page.locator(`[data-testid="preview-stale"][data-pr-id="${prId}"][data-place="${place}"]`);
+/** 整轮负载下合并命令与之后的本机落地（ADMIN-US-235）会超过默认的 5 秒：与送审、一键合并同一个等待上限。 */
+const landed = { timeout: 80_000 };
 /** 默认的「需要审核」阶段（可信初始化写下的第一版策略）。 */
 const reviewStage: Stage = { id: 'review', name: '审核', minimum: 1, reviewers: [], after: [] };
 
@@ -331,7 +333,11 @@ test('改为无需审核之后的两条变更请求：列表上两条都标出�
   await expect(mergerSide.page.getByText(/· 主干保护修订号 2 · 当前版本$/)).toBeVisible();
   await expect(mergerSide.page.getByRole('button', { name: '生成合并预览并检查', exact: true })).toHaveCount(0);
   await mergerSide.page.getByTestId('pr-merge').click();
-  await expect(mergerSide.page.getByRole('button', { name: `${approved.title} · 已合并`, exact: true })).toBeVisible();
+  await expect(mergerSide.page.getByRole('button', { name: `${approved.title} · 已合并`, exact: true })).toBeVisible(
+    landed
+  );
+  // 合并人的本机随即落地到这次合并（ADMIN-US-235），落地期间页面起忙碌遮罩：落地结果出现才算合并完成，之后再去别的页面
+  await expect(mergerSide.page.getByTestId('merge-landing-result')).toBeVisible(landed);
   // 第二条仍被未解除的退回修改拦下；退回修改与必须处理的讨论都还在
   const fresh = await regenerate(author, fixture, blocked);
   const refused = await api(mergerSide.page, space, merging(fresh));
