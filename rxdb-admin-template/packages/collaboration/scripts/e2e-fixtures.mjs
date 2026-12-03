@@ -233,7 +233,7 @@ export function fixtureService(options) {
         response.end(JSON.stringify(value));
       })
       .catch(error => {
-        console.error(error.message);
+        console.error(String(error.message).replace(/\n|\r/g, ''));
         response.writeHead(500).end('fixture error');
       });
   }
