@@ -29,7 +29,11 @@ export interface LocalDataBannerOptions {
 export function mountLocalDataBanner(host: HTMLElement, options: LocalDataBannerOptions): () => void {
   useTranslation(options.translate);
   const render = () => {
-    const banner = element('div', '', 'alert alert-warning alert-soft rounded-none px-4 py-2 text-sm');
+    const banner = element(
+      'div',
+      '',
+      'alert alert-warning alert-soft text-base-content rounded-none px-4 py-2 text-sm'
+    );
     banner.setAttribute('role', 'region');
     banner.dataset['testid'] = 'local-data-banner';
     const text = element('div', '', 'flex min-w-0 flex-1 flex-col');
