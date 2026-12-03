@@ -1,9 +1,9 @@
 import { ListViewSettingsController, moveListViewItem, type ListViewField, type ListViewState } from '@aiao/rxdb-model';
-import { useModelI18n } from '../i18n.js';
-
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { Switch, SwitchThumb } from '@ui-sdk/react/switch';
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { FormSelect } from '../entity-form/form-select.js';
+import { useModelI18n } from '../i18n.js';
 
 interface Props {
   fields: ListViewField[];
@@ -18,11 +18,12 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
   const { t } = useModelI18n();
 
   const drag = useRef<ListViewSettingsController>(null);
-  const root = useRef<HTMLDivElement>(null);
+  const [fieldsPanel, setFieldsPanel] = useState<HTMLDivElement | null>(null);
   const fieldsForDrag = useEffectEvent(() => fields.map(field => field.field));
   const reorder = useEffectEvent((order: string[]) => onChange({ ...value, fieldOrder: order }));
   useEffect(() => {
-    const controller = new ListViewSettingsController(root.current!, {
+    if (!fieldsPanel) return;
+    const controller = new ListViewSettingsController(fieldsPanel, {
       fields: fieldsForDrag,
       onReorder: reorder,
       positionPopover: false
@@ -32,12 +33,19 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
       controller.dispose();
       drag.current = null;
     };
-  }, []);
+  }, [fieldsPanel]);
   const change = (patch: Partial<ListViewState>) => onChange({ ...value, ...patch });
   const visibleCount = fields.filter(field => !value.hiddenFields.includes(field.field)).length;
-  const available = fields.filter(field => field.sortable && !value.sorts.some(sort => sort.field === field.field));
+  const fieldOptions = fields
+    .filter(field => field.sortable)
+    .map(field => ({ value: field.field, label: field.title }));
+  const available = fieldOptions.filter(option => !value.sorts.some(sort => sort.field === option.value));
+  const directions = [
+    { value: 'asc', label: t('text.ca715c0d8d') },
+    { value: 'desc', label: t('text.4b77c35468') }
+  ];
   return (
-    <div ref={root} className='flex shrink-0 items-center gap-1' aria-label={t('text.6b86260762')}>
+    <div className='flex shrink-0 items-center gap-1' aria-label={t('text.6b86260762')}>
       <Popover
         onOpenChange={open => {
           if (!open) drag.current?.cancelDrag();
@@ -46,7 +54,13 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
         <PopoverTrigger type='button' className='btn btn-ghost btn-sm'>
           {t('text.1d83b16aa6')}
         </PopoverTrigger>
-        <PopoverContent className={PANEL} sideOffset={4} data-list-view-popover aria-label={t('text.084463effd')}>
+        <PopoverContent
+          ref={setFieldsPanel}
+          className={PANEL}
+          sideOffset={4}
+          data-list-view-popover
+          aria-label={t('text.084463effd')}
+        >
           <p className='mb-2 text-xs opacity-60'>{t('text.d6e9f3d96d')}</p>
           <div data-list-view-fields>
             {fields.map(field => (
@@ -109,21 +123,20 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
                 <span className='min-w-0 flex-1 truncate text-sm'>
                   {index + 1}. {title}
                 </span>
-                <select
-                  className='select select-xs w-20'
-                  aria-label={t('text.826e3ac40e', { p0: title })}
+                <FormSelect
+                  label={t('text.826e3ac40e', { p0: title })}
+                  options={directions}
+                  placeholder={t('text.ca715c0d8d')}
+                  triggerClass='select select-xs w-20 shrink-0 text-start'
                   value={sort.sort}
-                  onChange={event =>
+                  onChange={direction =>
                     change({
                       sorts: value.sorts.map(item =>
-                        item.field === sort.field ? { ...item, sort: event.target.value as 'asc' | 'desc' } : item
+                        item.field === sort.field ? { ...item, sort: direction as 'asc' | 'desc' } : item
                       )
                     })
                   }
-                >
-                  <option value='asc'>{t('text.ca715c0d8d')}</option>
-                  <option value='desc'>{t('text.4b77c35468')}</option>
-                </select>
+                />
                 <button
                   type='button'
                   className='btn btn-ghost btn-xs'
@@ -153,22 +166,15 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
               </div>
             );
           })}
-          <select
-            className='select select-sm w-full'
-            aria-label={t('text.e14e86ebc3')}
-            value=''
+          <FormSelect
             disabled={!available.length}
-            onChange={event => {
-              if (event.target.value) change({ sorts: [...value.sorts, { field: event.target.value, sort: 'asc' }] });
-            }}
-          >
-            <option value=''>{t('text.e14e86ebc3')}</option>
-            {available.map(field => (
-              <option key={field.field} value={field.field}>
-                {field.title}
-              </option>
-            ))}
-          </select>
+            label={t('text.e14e86ebc3')}
+            options={available}
+            placeholder={t('text.e14e86ebc3')}
+            triggerClass='select select-sm w-full min-w-0 text-start'
+            value=''
+            onChange={field => change({ sorts: [...value.sorts, { field, sort: 'asc' }] })}
+          />
           <button
             type='button'
             className='btn btn-ghost btn-sm mt-2'
@@ -185,24 +191,18 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
           {value.groupBy ? ' 1' : ''}
         </PopoverTrigger>
         <PopoverContent className={PANEL} sideOffset={4} data-list-view-popover aria-label={t('text.0dbd9be387')}>
-          <label className='mb-2 block text-sm'>
+          <div className='mb-2 text-sm'>
             {t('text.d9c96ad4bd')}
-            <select
-              className='select select-sm mt-2 w-full'
-              aria-label={t('text.d9c96ad4bd')}
+            <FormSelect
+              allowEmpty
+              label={t('text.d9c96ad4bd')}
+              options={fieldOptions}
+              placeholder={t('text.fcd40ee3f0')}
+              triggerClass='select select-sm mt-2 w-full min-w-0 text-start'
               value={value.groupBy ?? ''}
-              onChange={event => change({ groupBy: event.target.value || null })}
-            >
-              <option value=''>{t('text.fcd40ee3f0')}</option>
-              {fields
-                .filter(field => field.sortable)
-                .map(field => (
-                  <option key={field.field} value={field.field}>
-                    {field.title}
-                  </option>
-                ))}
-            </select>
-          </label>
+              onChange={field => change({ groupBy: field || null })}
+            />
+          </div>
           <p className='text-xs opacity-60'>{t('text.02e429a961')}</p>
         </PopoverContent>
       </Popover>

@@ -173,9 +173,17 @@ describe('EntityList（真实组件）', () => {
     await seedTodo('beta', false);
     await seedTodo('alpha', true);
     const ui = await renderList();
+    const open = (name: RegExp) => {
+      const trigger = ui.getByRole('button', { name });
+      if (trigger.getAttribute('aria-expanded') !== 'true') fireEvent.click(trigger);
+    };
+    const pick = (label: string, name: string) => {
+      fireEvent.click(ui.getByRole('combobox', { name: label }));
+      fireEvent.click(ui.getByRole('option', { name }));
+    };
     const originalFields = tableOf().columns.map(column => column['field']);
     const defaultIds = tableOf().records.map(record => record['id']);
-    fireEvent.click(ui.getByText('字段配置', { exact: true }));
+    open(/^字段配置(?: \d+)?$/);
     const titleColumn = tableOf().columns.find(column => column['field'] === 'title');
     const title = String(titleColumn?.['title']);
     const queries = vi.spyOn(repoOf(), 'findByCursor');
@@ -186,36 +194,40 @@ describe('EntityList（真实组件）', () => {
     queries.mockRestore();
     fireEvent.click(ui.getByLabelText(`显示${title}`));
     fireEvent.keyDown(ui.getByLabelText(`拖动${title}排序`), { key: 'ArrowUp' });
-    expect(tableOf().columns[0]['field']).toBe('title');
-    fireEvent.click(ui.getByText('排序', { exact: true }));
-    fireEvent.change(ui.getByLabelText('添加排序字段'), { target: { value: 'title' } });
+    expect(tableOf().columns.findIndex(column => column['field'] === 'title')).toBe(
+      originalFields.indexOf('title') - 1
+    );
+    open(/^排序(?: \d+)?$/);
+    pick('添加排序字段', title);
     await waitFor(() => expect(tableOf().records.map(record => record['title'])).toEqual(['alpha', 'beta']));
-    fireEvent.change(ui.getByLabelText(`${title}排序方向`), { target: { value: 'desc' } });
+    pick(`${title}排序方向`, '降序');
     await waitFor(() => expect(tableOf().records.map(record => record['title'])).toEqual(['beta', 'alpha']));
     const completedTitle = String(tableOf().columns.find(column => column['field'] === 'completed')?.['title']);
-    fireEvent.change(ui.getByLabelText('添加排序字段'), { target: { value: 'completed' } });
-    fireEvent.change(ui.getByLabelText(`${completedTitle}排序方向`), { target: { value: 'desc' } });
+    pick('添加排序字段', completedTitle);
+    pick(`${completedTitle}排序方向`, '降序');
     fireEvent.click(ui.getByLabelText(`提高${completedTitle}排序优先级`));
     await waitFor(() => expect(tableOf().records.map(record => record['title'])).toEqual(['alpha', 'beta']));
     fireEvent.click(ui.getByLabelText(`移除${completedTitle}排序`));
     await waitFor(() => expect(tableOf().records.map(record => record['title'])).toEqual(['beta', 'alpha']));
-    fireEvent.click(ui.getByText('分组', { exact: true }));
-    fireEvent.change(ui.getByLabelText('分组字段', { exact: true }), { target: { value: 'completed' } });
+    open(/^分组(?: \d+)?$/);
+    pick('分组字段', completedTitle);
     await waitFor(() => expect(tableOf().options['groupBy']).toEqual(['completed']));
     await waitFor(() => expect(tableOf().records).toHaveLength(2));
     expect(isRowDragEnabled(tableOf() as never)).toBe(false);
-    fireEvent.change(ui.getByLabelText('分组字段', { exact: true }), { target: { value: '' } });
+    pick('分组字段', '不分组');
     await waitFor(() => expect(tableOf().options['groupBy']).toEqual([]));
+    open(/^排序(?: \d+)?$/);
     fireEvent.click(ui.getByText('清除排序', { exact: true }));
     await waitFor(() => expect(tableOf().records.map(record => record['id'])).toEqual(defaultIds));
-    fireEvent.click(ui.getByText('字段配置', { exact: true }));
+    open(/^字段配置(?: \d+)?$/);
     for (const field of ui.getAllByRole('switch', { hidden: true }).slice(1)) fireEvent.click(field);
     const remaining = ui.getAllByRole('switch', { hidden: true })[0] as HTMLInputElement;
     expect(remaining.disabled).toBe(true);
     expect(tableOf().columns).toHaveLength(2);
     fireEvent.click(ui.getByText('重置字段', { exact: true }));
     expect(tableOf().columns.map(column => column['field'])).toEqual(originalFields);
-    fireEvent.change(ui.getByLabelText('分组字段', { exact: true }), { target: { value: 'completed' } });
+    open(/^分组(?: \d+)?$/);
+    pick('分组字段', completedTitle);
     ui.rerender(
       <RxDBProvider db={rxdb}>
         <EntityList namespace='public' name='Task' />

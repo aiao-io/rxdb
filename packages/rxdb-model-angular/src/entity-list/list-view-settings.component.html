@@ -1,9 +1,10 @@
-<div class="flex shrink-0 items-center gap-1" #settings [attr.aria-label]="t('text.6b86260762')">
+<div class="flex shrink-0 items-center gap-1" [attr.aria-label]="t('text.6b86260762')">
   <div (openChange)="closeFields($event)" uiPopover>
     <button class="btn btn-ghost btn-sm" type="button" uiPopoverTrigger>
       {{ t('text.1d83b16aa6') }}
     </button>
     <div
+      #fieldsPanel
       *uiPopoverContent="{ sideOffset: 4 }"
       [attr.aria-label]="t('text.084463effd')"
       [class]="panel"
@@ -60,15 +61,16 @@
       @for (sort of value().sorts; track sort.field; let index = $index) {
         <div class="mb-2 flex items-center gap-1">
           <span class="min-w-0 flex-1 truncate text-sm">{{ index + 1 }}. {{ titleOf(sort.field) }}</span>
-          <select
-            class="select select-xs w-20"
-            [attr.aria-label]="t('text.826e3ac40e', { p0: titleOf(sort.field) })"
-            [value]="sort.sort"
-            (change)="sortDirection(sort.field, $event)"
-          >
-            <option value="asc">{{ t('text.ca715c0d8d') }}</option>
-            <option value="desc">{{ t('text.4b77c35468') }}</option>
-          </select>
+          <div class="w-20 shrink-0">
+            <rxdb-form-select
+              [label]="t('text.826e3ac40e', { p0: titleOf(sort.field) })"
+              [options]="directions()"
+              [placeholder]="t('text.ca715c0d8d')"
+              [value]="sort.sort"
+              (valueChange)="sortDirection(sort.field, $event)"
+              triggerClass="select select-xs w-full min-w-0 text-start"
+            />
+          </div>
           <button
             class="btn btn-ghost btn-xs"
             [attr.aria-label]="t('text.64105f43ad', { p0: titleOf(sort.field) })"
@@ -97,18 +99,15 @@
           </button>
         </div>
       }
-      <select
-        class="select select-sm w-full"
-        [attr.aria-label]="t('text.e14e86ebc3')"
+      <rxdb-form-select
         [disabled]="!available().length"
-        (change)="addSort($event)"
+        [label]="t('text.e14e86ebc3')"
+        [options]="available()"
+        [placeholder]="t('text.e14e86ebc3')"
+        (valueChange)="addSort($event)"
+        triggerClass="select select-sm w-full min-w-0 text-start"
         value=""
-      >
-        <option value="">{{ t('text.e14e86ebc3') }}</option>
-        @for (field of available(); track field.field) {
-          <option [value]="field.field">{{ field.title }}</option>
-        }
-      </select>
+      />
       <button
         class="btn btn-ghost btn-sm mt-2"
         [disabled]="!value().sorts.length"
@@ -129,20 +128,18 @@
       [class]="panel"
       data-list-view-popover
     >
-      <label class="mb-2 block text-sm">
+      <div class="mb-2 text-sm">
         {{ t('text.d9c96ad4bd') }}
-        <select
-          class="select select-sm mt-2 w-full"
-          [attr.aria-label]="t('text.d9c96ad4bd')"
+        <rxdb-form-select
+          [allowEmpty]="true"
+          [label]="t('text.d9c96ad4bd')"
+          [options]="fieldOptions()"
+          [placeholder]="t('text.fcd40ee3f0')"
           [value]="value().groupBy ?? ''"
-          (change)="group($event)"
-        >
-          <option value="">{{ t('text.fcd40ee3f0') }}</option>
-          @for (field of sortable(); track field.field) {
-            <option [value]="field.field">{{ field.title }}</option>
-          }
-        </select>
-      </label>
+          (valueChange)="group($event)"
+          triggerClass="select select-sm mt-2 w-full min-w-0 text-start"
+        />
+      </div>
       <p class="text-xs opacity-60">{{ t('text.02e429a961') }}</p>
     </div>
   </div>
