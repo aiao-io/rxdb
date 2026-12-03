@@ -598,7 +598,14 @@ describe('PR 详情与内容推导', () => {
     const detail = await reader.prDetail(
       workspace,
       {
-        ...{ id: 'c', taskId: 'third', authorId: 'alice', title: '调价三 C', description: '', target: 'shared' as const },
+        ...{
+          id: 'c',
+          taskId: 'third',
+          authorId: 'alice',
+          title: '调价三 C',
+          description: '',
+          target: 'shared' as const
+        },
         status: 'review',
         revision: 1,
         candidateId: null,

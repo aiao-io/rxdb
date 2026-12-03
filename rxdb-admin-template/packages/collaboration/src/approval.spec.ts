@@ -222,7 +222,10 @@ describe('另存为新分支沿来源链延续拦截项（ADMIN-US-262 AC#14，�
   });
 
   it('来源链上已合并的分支不参与：原分支已合并（终态）时它上面已关闭的那几条不再拦新分支；这条分支自己照旧按变更请求判定，已合并的那一条不参与、其余几条仍拦（AC#13）', () => {
-    const merged = [...tiaojia.map(pr => ({ ...pr, status: 'closed' as const })), { id: 'm', status: 'merged' as const }];
+    const merged = [
+      ...tiaojia.map(pr => ({ ...pr, status: 'closed' as const })),
+      { id: 'm', status: 'merged' as const }
+    ];
     const requested = on('a', 'yi', 'request_changes');
     expect(lineageBlockers(members, [copy, merged], [requested], [])).toEqual({ reviews: [], threads: [] });
     expect(lineageBlockers(members, [merged], [requested], [])).toEqual({ reviews: [requested], threads: [] });

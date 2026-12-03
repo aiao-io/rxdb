@@ -343,14 +343,6 @@ class MemoryLoader implements WorkspaceLoader {
         .map(thread => thread.id)
     );
   }
-  /** 这些任务名下全部 PR 的标识。 */
-  private prsOf(taskIds: readonly string[]): Set<string> {
-    return new Set(
-      Object.values(this.full.prs)
-        .filter(pr => taskIds.includes(pr.taskId))
-        .map(pr => pr.id)
-    );
-  }
   candidates(ids: readonly string[]): Promise<void> {
     copy(this.full.candidates, this.state.candidates, ids);
     return Promise.resolve();
@@ -369,6 +361,14 @@ class MemoryLoader implements WorkspaceLoader {
   }
   prTask(prId: string): Promise<string | undefined> {
     return Promise.resolve(Object.hasOwn(this.full.prs, prId) ? this.full.prs[prId].taskId : undefined);
+  }
+  /** 这些任务名下全部 PR 的标识。 */
+  private prsOf(taskIds: readonly string[]): Set<string> {
+    return new Set(
+      Object.values(this.full.prs)
+        .filter(pr => taskIds.includes(pr.taskId))
+        .map(pr => pr.id)
+    );
   }
 }
 

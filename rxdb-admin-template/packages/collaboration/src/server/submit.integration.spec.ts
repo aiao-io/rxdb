@@ -681,7 +681,13 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
       taskId: 'task',
       expectedHead: root,
       commits: [
-        taskCommit({ id: 'task-1', parent: root, authorId: admin.id, message: '第一版', changes: diffAssets({}, first) })
+        taskCommit({
+          id: 'task-1',
+          parent: root,
+          authorId: admin.id,
+          message: '第一版',
+          changes: diffAssets({}, first)
+        })
       ]
     });
     const source = await head('task');
@@ -740,7 +746,13 @@ describe('一步送审：并发与同一事务内重算（ADMIN-US-262 步骤一
       )
     ).toEqual([{ origin_task_id: 'task' }]);
     const mergeCopy = async () =>
-      op({ type: 'merge_branch', taskId: 'copy', title: '调价二', description: '', expectedSource: await head('copy') });
+      op({
+        type: 'merge_branch',
+        taskId: 'copy',
+        title: '调价二',
+        description: '',
+        expectedSource: await head('copy')
+      });
     const main = async () =>
       (
         await rows<{ head: string }>(

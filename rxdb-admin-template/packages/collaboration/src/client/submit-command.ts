@@ -327,7 +327,12 @@ function blockedText(error: CollaborationError, taskId: string): string {
   const places = [...requests.values()].map(item => {
     const sentBack = reviews.some(review => review.prId === item.prId);
     const discussed = threads.some(thread => thread.prId === item.prId);
-    const place = blockedPlaces[sentBack && discussed ? 'both' : sentBack ? 'sent-back' : 'discussed'];
+    const place =
+      blockedPlaces[
+        sentBack && discussed ? 'both'
+        : sentBack ? 'sent-back'
+        : 'discussed'
+      ];
     return item.taskId === taskId ?
         tx(place.same, { v0: item.title })
       : tx(place.other, { v0: item.branch, v1: item.title });

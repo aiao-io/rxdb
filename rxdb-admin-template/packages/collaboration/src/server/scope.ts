@@ -112,7 +112,7 @@ const originOf = (state: Workspace, taskId: string) =>
  */
 async function lineage(loader: WorkspaceLoader, taskId: string): Promise<string[]> {
   const chain = [taskId];
-  for (let origin = originOf(loader.state, taskId); origin !== null && !chain.includes(origin); ) {
+  for (let origin = originOf(loader.state, taskId); origin !== null && !chain.includes(origin);) {
     await loader.task(origin, 'none');
     await loader.taskPrs(origin);
     chain.push(origin);

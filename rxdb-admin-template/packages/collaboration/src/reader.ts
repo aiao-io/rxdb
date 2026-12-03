@@ -667,7 +667,7 @@ export class CollaborationReader {
   private async lineage(workspace: WorkspaceEntry, own: LineageRow): Promise<LineageRow[]> {
     const chain = [own];
     const seen = new Set([own.id]);
-    for (let origin = own.origin_task_id; origin !== null && !seen.has(origin); ) {
+    for (let origin = own.origin_task_id; origin !== null && !seen.has(origin);) {
       const row = await this.branchRow(workspace, origin);
       chain.push(row);
       seen.add(row.id);

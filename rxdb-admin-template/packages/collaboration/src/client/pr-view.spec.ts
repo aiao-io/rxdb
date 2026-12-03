@@ -1206,7 +1206,10 @@ describe('退回修改与必须处理的讨论按分支列出（ADMIN-US-262 步
     const root = value.draw();
     const group = root.querySelector<HTMLElement>('[data-testid="pr-blocking-request"][data-pr-id="a2"]')!;
     expect(group.textContent).toContain('在分支「调价」的变更请求「调价 A」（待审核）上');
-    expect([...group.querySelectorAll('[data-user-content]')].map(node => node.textContent)).toEqual(['调价', '调价 A']);
+    expect([...group.querySelectorAll('[data-user-content]')].map(node => node.textContent)).toEqual([
+      '调价',
+      '调价 A'
+    ]);
     expect(group.textContent).toContain('1 条必须处理的讨论未解决');
     expect(reason(root, 'pr-merge')).toEqual({
       disabled: 'true',
