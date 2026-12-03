@@ -12,6 +12,15 @@ import { applyChanges, diffRecords } from '../changes.js';
 import { checkMerged, type RecordCheck } from '../checks.js';
 import { withFingerprint } from '../commit.js';
 import {
+  conditionKeys,
+  conditionRefusals,
+  firstUnmet,
+  mergeConditions,
+  type ConditionKey,
+  type MergeCondition
+} from '../merge-conditions.js';
+import {
+  CollaborationError,
   demand,
   type ChangeSet,
   type Check,
@@ -83,7 +92,8 @@ const branchPrs = (state: Workspace, taskId: string) => Object.values(state.prs)
  * 一条分支连同它的来源链上仍拦着合并的退回修改与必须处理的讨论，规则见 `approval.ts` 的 `lineageBlockers()`（ADMIN-US-262 AC#13、AC#14，
  * 契约 C12）：另存出的新分支带着原分支上仍生效的拦截项。取局部状态里这条分支与来源链上各条分支名下的变更请求、审核记录与讨论线程——合并与
  * 一键合并的加载按来源链预读了它们（`scope.ts`）；来源链上的分支没读进来说明加载与引擎不同步，按内部错误处理。来源链只看前 `lineageLimit`
- * 条来源分支（RV-01a239c809df74599b501219fa5b274d，同读取）：超过上限的合并与一键合并先由 {@link assertBranchClear} 以 `limit` 拒绝。
+ * 条来源分支（RV-01a239c809df74599b501219fa5b274d，同读取）：超过上限时合并（合并条件的 `lineage` 一项，排在拦截项之前）与一键合并
+ * （{@link assertBranchClear}）都先以 `limit` 拒绝。
  *
  * @param state - 局部状态
  * @param taskId - 分支
@@ -109,30 +119,35 @@ export function blockers(state: Workspace, prId: string): Review[] {
   return branchBlockers(state.members, branchPrs(state, taskId), state.reviews, Object.values(state.threads)).reviews;
 }
 /**
- * 退回修改与必须处理的讨论按分支拦下合并（ADMIN-US-262 AC#13、AC#14，契约 C12「退回修改与必须处理的讨论按分支延续」）：这条分支连同
- * 来源链上仍生效的退回修改以 `review`、未解决的必须处理讨论以 `thread` 拒绝变更请求的合并与一键合并到主干。详情两类都列出，逐项写明拦在
- * 哪条分支（标识与名称）的哪条变更请求（标识与标题）的哪一项上：退回修改写审核者，讨论写线程。来源链超过深度上限（`lineageLimit` 条来源
- * 分支，RV-01a239c809df74599b501219fa5b274d）时先以 `limit` 拒绝、写明来源链过长：加载只读到上限，再往前的来源分支上可能还有拦截项，
- * 偏保守、不放行。
+ * 拦截项被拒时的详情：两类都列出，逐项写明拦在哪条分支（标识与名称）的哪条变更请求（标识与标题）的哪一项上，退回修改写审核者，
+ * 讨论写线程。变更请求的合并与一键合并到主干共用。
+ */
+function blockingDetails(state: Workspace, { reviews, threads }: BranchBlockers<Thread>) {
+  const where = (prId: string) => {
+    const pr = state.prs[prId];
+    return { prId, title: pr.title, taskId: pr.taskId, branch: state.tasks[pr.taskId].name };
+  };
+  return {
+    reviews: reviews.map(review => ({ ...where(review.prId), reviewerId: review.reviewerId })),
+    threads: threads.map(thread => ({ ...where(thread.prId), threadId: thread.id }))
+  };
+}
+/**
+ * 退回修改与必须处理的讨论按分支拦下一键合并到主干（ADMIN-US-262 AC#13、AC#14，契约 C12「退回修改与必须处理的讨论按分支延续」）：这条
+ * 分支连同来源链上仍生效的退回修改以 `review`、未解决的必须处理讨论以 `thread` 拒绝，详情见 {@link blockingDetails}。来源链超过深度上限
+ * （`lineageLimit` 条来源分支，RV-01a239c809df74599b501219fa5b274d）时先以 `limit` 拒绝、写明来源链过长：加载只读到上限，再往前的来源
+ * 分支上可能还有拦截项，偏保守、不放行。拒绝码与说法同变更请求的合并（`merge-conditions.ts` 的 `conditionRefusals`）。
  *
  * @param state - 局部状态（含这条分支与来源链上各条分支名下的变更请求、审核记录与必须处理的讨论）
  * @param taskId - 分支
  */
 export function assertBranchClear(state: Workspace, taskId: string): void {
-  demand(!lineageTooLong(lineageOf(state.tasks, taskId)), 'limit', '来源链过长（超过 100 层），无法合并', {
-    limit: lineageLimit
-  });
-  const { reviews, threads } = branchBlocking(state, taskId);
-  const where = (prId: string) => {
-    const pr = state.prs[prId];
-    return { prId, title: pr.title, taskId: pr.taskId, branch: state.tasks[pr.taskId].name };
-  };
-  const details = {
-    reviews: reviews.map(review => ({ ...where(review.prId), reviewerId: review.reviewerId })),
-    threads: threads.map(thread => ({ ...where(thread.prId), threadId: thread.id }))
-  };
-  demand(!reviews.length, 'review', '存在未解除的退回修改', details);
-  demand(!threads.length, 'thread', '必须处理的讨论尚未解决', details);
+  const { lineage, blockers: sentBack, threads: required } = conditionRefusals;
+  demand(!lineageTooLong(lineageOf(state.tasks, taskId)), lineage.code, lineage.message, { limit: lineageLimit });
+  const blocking = branchBlocking(state, taskId);
+  const details = blockingDetails(state, blocking);
+  demand(!blocking.reviews.length, sentBack.code, sentBack.message, details);
+  demand(!blocking.threads.length, required.code, required.message, details);
 }
 /** 当前候选在各审批阶段的进度，规则见 `approval.ts`。 */
 export function progress(state: Workspace, pr: PullRequest, candidate: StoredCandidate): StageProgress[] {
@@ -465,27 +480,82 @@ function assertStage(
   );
 }
 /**
- * 合并前的授权与状态校验：候选当前且检查通过、来源与目标符合预期、候选有改动、这条分支上没有仍生效的阻塞意见与未处理的必须处理线程
- * （按分支判定，ADMIN-US-262 AC#13：撤回或关闭的那几条上的同样拦着，{@link assertBranchClear}）、审批阶段全部满足。
- * 候选没有改动（分支上的修改已全部在主干上）时压缩合并没有可写的单元（平台的 `normal` 版本至少一个单元），
- * 先于审批拒绝：这条变更请求可以关闭，等批准也合不进去（ADMIN-US-275）。
+ * 变更请求此刻的合并条件（规则见 `merge-conditions.ts`，与浏览器的合并条件清单同一份）：当前合并预览取局部状态里 `pr.candidateId`
+ * 那一行——合并只预读命令指明的那份预览，命令指的不是当前的那份时这里没有它，按没有预览判定；拦截项按分支连同来源链判定
+ * （{@link branchBlocking}，加载按来源链读到深度上限，超过时 `lineage` 一项未满足）。
+ *
+ * @param state - 局部状态（合并的加载：变更请求、来源分支、命令指明的合并预览、来源链上各条分支名下的变更请求、审核记录与必须处理的讨论）
+ * @param pr - 变更请求
+ * @returns 当前合并预览（没有时为 null）、拦截项与合并条件
+ */
+function mergeState(state: Workspace, pr: PullRequest) {
+  const candidate =
+    pr.candidateId !== null && Object.hasOwn(state.candidates, pr.candidateId) ?
+      state.candidates[pr.candidateId]
+    : null;
+  const blocking = branchBlocking(state, pr.taskId);
+  const conditions = mergeConditions({
+    pr,
+    candidate,
+    changeCount: candidate === null ? null : candidate.changes.length,
+    now: {
+      source: taskFor(state, pr.taskId).head,
+      target: state.head,
+      policyVersion: state.policy.version,
+      schemaVersion: state.schemaVersion
+    },
+    policy: state.policy,
+    members: state.members,
+    reviews: state.reviews,
+    blocking,
+    requests: Object.values(state.prs),
+    lineageTooLong: lineageTooLong(lineageOf(state.tasks, pr.taskId))
+  });
+  return { candidate, blocking, conditions };
+}
+/**
+ * 按合并条件拒绝：排在 `through`（含）之前的条件里第一项未满足的，以它的拒绝码与说法（`conditionRefusals`）拒绝。详情：检查未通过列出
+ * 检查问题，来源链过长写上限，退回修改与必须处理的讨论两类都列出（{@link blockingDetails}），审批不满足列出各阶段进度。
+ */
+function refuseUnmet(
+  state: Workspace,
+  conditions: readonly MergeCondition[],
+  blocking: BranchBlockers<Thread>,
+  through: ConditionKey
+): void {
+  const unmet = firstUnmet(conditions.slice(0, conditionKeys.indexOf(through) + 1));
+  if (unmet === undefined) return;
+  const { code, message } = conditionRefusals[unmet.key];
+  if (unmet.key === 'checks') throw new CollaborationError(code, message, { checks: unmet.params.checks });
+  if (unmet.key === 'lineage') throw new CollaborationError(code, message, { limit: unmet.params.limit });
+  if (unmet.key === 'blockers' || unmet.key === 'threads')
+    throw new CollaborationError(code, message, blockingDetails(state, blocking));
+  if (unmet.key === 'stages') throw new CollaborationError(code, message, { stages: unmet.params.stages });
+  throw new CollaborationError(code, message);
+}
+/**
+ * 合并前的授权与状态校验：按合并条件（{@link mergeState}）的顺序拒绝第一项未满足的——变更请求在审核中、合并预览是当前的、没有冲突、
+ * 检查通过、预览有改动、来源链没有过长、这条分支连同来源链上没有仍生效的退回修改与未解决的必须处理讨论（按分支判定，ADMIN-US-262
+ * AC#13、AC#14：撤回或关闭的那几条上的同样拦着）、审批阶段全部满足。请求与现值的核对穿插在原来的位置：预览是当前的之后核对命令指的
+ * 就是当前预览（不是即与预览过期同一说法），检查通过之后核对来源与目标是浏览器看到的那两个版本。这两处的位置由
+ * `merge-conditions.contract.spec.ts` 钉住（有冲突时请求里的来源不对仍报冲突，没有改动或缺批准时报版本已变化），挪动即改变行为。
+ * 预览没有改动（分支上的修改已全部在主干上）时压缩合并没有可写的单元（平台的 `normal` 版本至少一个单元），先于审批拒绝：这条变更请求
+ * 可以关闭，等批准也合不进去（ADMIN-US-275）。
  */
 function mergeGuards(state: Workspace, user: Identity, command: Extract<Command, { type: 'merge' }>) {
   authorize(state, user, 'merge');
   const pr = prFor(state, command.prId);
-  demand(pr.status === 'review', 'state', '变更请求不在可合并状态');
-  const candidate = checkedCandidate(state, pr, command.candidateId);
+  const { candidate, blocking, conditions } = mergeState(state, pr);
+  refuseUnmet(state, conditions, blocking, 'preview');
+  demand(
+    candidate !== null && candidate.id === command.candidateId,
+    conditionRefusals.preview.code,
+    conditionRefusals.preview.message
+  );
+  refuseUnmet(state, conditions, blocking, 'checks');
   expected(candidate.source, command.expectedSource);
   expected(candidate.target, command.expectedTarget);
-  demand(candidate.changes.length > 0, 'empty', '合并预览没有改动：分支上的修改已全部在主干上，可以关闭这条变更请求');
-  assertBranchClear(state, pr.taskId);
-  const stages = progress(state, pr, candidate);
-  demand(
-    stages.every(stage => stage.complete),
-    'approval',
-    '缺少当前合并预览的有效批准',
-    { stages }
-  );
+  refuseUnmet(state, conditions, blocking, 'stages');
   return { pr, candidate };
 }
 /** 合并提交的消息：`Merge <PR 标题>`。PR 标题的长度上限据此让出前缀，生成的消息因此不超过提交消息的上限（见 `input.ts`）。 */
