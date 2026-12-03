@@ -43,6 +43,7 @@ export function memoryDownload(space: MemoryWorkspace, pageSize = 100): Exchange
     return {
       head,
       more: page.length < groups.flat().length,
+      remaining: groups.flat().length,
       commits: page.map(id => exchangeRecordOf(space.store.record(id)!))
     };
   };

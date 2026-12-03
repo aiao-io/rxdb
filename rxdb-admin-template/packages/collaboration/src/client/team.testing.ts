@@ -18,9 +18,41 @@ import {
 } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { uuidv7 } from '../commit.js';
 import { CollaborationError, type Commit, type Permission, type Records, type Value } from '../model.js';
-import type { RecordChange, TeamDatabase, TeamScope, TeamWorkingTree, TreeStatus } from './team-database.js';
+import type { AccountChannel, AccountMessage } from './account-channel.js';
+import type {
+  LocalWrite,
+  RecordChange,
+  TeamDatabase,
+  TeamScope,
+  TeamWorkingTree,
+  TreeStatus
+} from './team-database.js';
 
 /** 内存里的键值存储（`localStorage` 的替身），另交出全部键供断言。 */
+/**
+ * 内存里的同名 BroadcastChannel（ADMIN-US-234 的账号通道）：一条消息异步送到除发送者之外的每个实例。
+ *
+ * @returns 打开一个实例
+ */
+export function accountHub() {
+  type Listener = (event: { data: AccountMessage }) => void;
+  const members = new Set<Set<Listener>>();
+  const open = (): AccountChannel => {
+    const listeners = new Set<Listener>();
+    members.add(listeners);
+    return {
+      postMessage(message) {
+        for (const member of members)
+          if (member !== listeners) for (const listener of member) queueMicrotask(() => listener({ data: message }));
+      },
+      addEventListener: (_type, listener) => void listeners.add(listener),
+      removeEventListener: (_type, listener) => void listeners.delete(listener),
+      close: () => void members.delete(listeners)
+    };
+  };
+  return { open };
+}
+
 export function memoryStorage() {
   const map = new Map<string, string>();
   return {
@@ -63,7 +95,7 @@ const conflictOf = (branchId: string, expected: number, actual: number) => ({
  * 真实平台的行为由 `team-tasks.spec.ts`（PGlite）与集成测试覆盖。
  */
 export class MemoryTeamDatabase implements TeamDatabase {
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Set<(write?: LocalWrite) => void>();
   /** 只交给编辑界面，控制器不读它。 */
   readonly rxdb = { name: 'team-database-stub' } as unknown as RxDB;
   readonly commits = new Map<string, CommitExchangeRecord>();
@@ -120,8 +152,11 @@ export class MemoryTeamDatabase implements TeamDatabase {
   branch(): StubBranch {
     return this.branches.get(this.active)!;
   }
-  /** 测试：在当前分支上模拟一次保存（记一条未提交的插入），并像真实库一样通知本地写入。 */
-  edit(entityId = uuidv7()): void {
+  /**
+   * 测试：在当前分支上模拟一次保存（记一条未提交的插入），并像真实库一样通知本地写入。
+   * @param origin `cross-tab` 模拟另一个标签页的写入经跨标签页广播到达本页。
+   */
+  edit(entityId = uuidv7(), origin: 'own' | 'cross-tab' = 'own'): void {
     const branch = this.branch();
     branch.entries.push({
       unitId: uuidv7(),
@@ -135,7 +170,7 @@ export class MemoryTeamDatabase implements TeamDatabase {
       origin: 'local'
     });
     branch.workingTreeRevision++;
-    this.listeners.forEach(listener => listener());
+    this.listeners.forEach(listener => listener({ own: origin === 'own', entity: 'Item', id: entityId }));
   }
   async currentBranch() {
     return this.active;
@@ -188,9 +223,10 @@ export class MemoryTeamDatabase implements TeamDatabase {
     const branch = this.branch();
     for (const change of changes) branch.entries.push(unitOf(change, rows.get(change.id)?.fields));
     branch.workingTreeRevision++;
-    this.listeners.forEach(listener => listener());
+    const [first] = changes;
+    this.listeners.forEach(listener => listener({ own: true, entity: first!.entity, id: first!.id }));
   }
-  onWrite(listener: () => void) {
+  onWrite(listener: (write?: LocalWrite) => void) {
     this.listeners.add(listener);
     return () => void this.listeners.delete(listener);
   }

@@ -29,6 +29,11 @@ export interface AppConfig {
    * 有误时应用启动即报错并指出是哪一项。三端的声明必须逐项相同（协作包的契约测试核对）。
    */
   readonly spaceAccess?: SpaceAccessConfig;
+  /**
+   * 长期未推送提醒的阈值天数（ADMIN-US-234 AC#8，可选，缺省 7）：工作台有修改保存后超过这个天数还没推送时，打开应用提示一次、
+   * 「我的修改」页常驻提醒。由二次开发者在这里调整，终端用户不能改。
+   */
+  readonly staleUnpushedDays?: number;
 }
 
 /** 构建阶段与浏览器运行时共用的应用配置。 */

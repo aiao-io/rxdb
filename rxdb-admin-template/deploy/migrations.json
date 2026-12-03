@@ -108,6 +108,15 @@
       "dataImpact": "不改已有数据：升级前的双父合并版本保持原样，新约束比旧约束宽，已有的行都满足；此后的合并写入单父的 normal 版本（带合并预览标识）",
       "rollback": "不回滚：写入过压缩合并版本之后，旧约束（normal 不许带合并预览标识）加不回去，改写这些版本就是改写主干历史。若必须回到上一版，把两个读取函数改回 202611180002 的写法（血缘只停在 merge 与 baseline）：上一版沿第一父穿过压缩合并版本走到根，内容照样算得对、只是更慢；压缩合并版本在上一版的历史里显示为原始说明「Merge 〈标题〉」",
       "forwardFix": "约束先删后加、函数 CREATE OR REPLACE，都幂等，修正后重跑迁移即可；判定要改时与 src/derive.ts 的 onTrunk()、server/pg-store.ts 的 lineage() 一起改"
+    },
+    {
+      "name": "202612030239_exchange_remaining.sql",
+      "summary": "首次载入的进度（ADMIN-US-239）：下发接口 admin_commit_exchange() 的结果新增 remaining，即从已知版本之后到分支头还要下发的版本数（含本页，第一父链加合并带进来的侧枝版本）；只对可读成员返回",
+      "reversible": true,
+      "previousRelease": "兼容：上一版前端不读 remaining，多出的字段被忽略；上一版服务端返回的结果没有 remaining，新前端按「总数未知」显示已载入的版本数",
+      "dataImpact": "不改数据：只替换一个只读函数",
+      "rollback": "把函数改回 202611180002 的写法（去掉 remaining 一行）后重跑；前端在没有 remaining 时只显示已载入的版本数",
+      "forwardFix": "函数 CREATE OR REPLACE，签名与返回类型不变，修正后重跑迁移即可"
     }
   ]
 }

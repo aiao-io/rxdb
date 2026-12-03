@@ -1,6 +1,6 @@
 import type { Presence } from '../model.js';
 import type { CollaborationController } from './controller.js';
-import { avatar, button, dropdown, element, iconTile, type Perform } from './elements.js';
+import { avatar, dropdown, element, iconTile } from './elements.js';
 import { personName } from './format.js';
 import { tx } from './translate.js';
 
@@ -16,17 +16,12 @@ export type CollaborationView =
   | 'invitations'
   | 'protection';
 
-/** 页头用到的动作，由挂载方提供。 */
-export interface HeaderActions {
-  perform: Perform;
-}
-
 /**
- * 团队空间的页头：标题与当前空间名在左；在线成员与刷新在右。换空间在外壳顶栏的空间切换器里、换分区在侧栏里（ADMIN-US-237），
+ * 工作台的页头：标题与工作台名在左；在线成员在右。换分区在侧栏里（ADMIN-US-237），重读元数据在同步按钮旁的「检查更新」里，
  * 连接状态在外壳顶栏的同步组里（ADMIN-US-227），账号与退出在全局账号菜单里。在线成员是 `details` 下拉，展开状态经
  * `data-disclosure-key` 在整块重绘之间保留。
  */
-export function pageHeader(controller: CollaborationController, actions: HeaderActions): HTMLElement {
+export function pageHeader(controller: CollaborationController): HTMLElement {
   const header = element('header', '', 'flex flex-wrap items-center gap-x-4 gap-y-3');
   const brand = element('div', '', 'flex min-w-0 items-center gap-2');
   brand.append(iconTile('users'), element('h1', '工作台', 'text-lg font-semibold'));
@@ -39,14 +34,7 @@ export function pageHeader(controller: CollaborationController, actions: HeaderA
   // 有操作在进行时（宿主的 aria-busy）显示一个小转圈；连接状态只在顶栏同步组显示一处（ADMIN-US-227）
   tools.append(element('span', '', 'loading loading-spinner loading-xs hidden group-aria-busy:inline-block'));
   if (controller.snapshot) tools.append(presence(controller));
-  if (controller.workspace && controller.online && controller.snapshot)
-    tools.append(
-      button('拉取最新状态', () => actions.perform(() => controller.refresh()), false, {
-        tone: 'ghost',
-        icon: 'refresh-cw',
-        iconOnly: true
-      })
-    );
+  // 原来的「刷新团队状态」按钮下线（ADMIN-US-230 AC#9）：重读元数据走同步按钮旁的「检查更新」，拉取走同步按钮
   header.append(brand, tools);
   return header;
 }

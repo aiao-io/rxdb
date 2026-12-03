@@ -37,6 +37,7 @@ function source(initial: Partial<SyncReasonState> = {}) {
   const push = vi.fn(async () => undefined);
   const pull = vi.fn(async () => undefined);
   const check = vi.fn(async () => undefined);
+  const dismissHint = vi.fn();
   let reasons = { ...reasonState, ...initial };
   let extra: Partial<SyncWorkbenchState> = {};
   const fake: SyncGroupSource & {
@@ -57,6 +58,8 @@ function source(initial: Partial<SyncReasonState> = {}) {
         pullable,
         checkedAt: null,
         lastResult: null,
+        landing: null,
+        hint: null,
         attention: [],
         action: syncActionOf(pullable, reasons.pushable, reasons.diverged),
         pushDisabledReason: syncDisabledReason('push', reasons),
@@ -65,6 +68,7 @@ function source(initial: Partial<SyncReasonState> = {}) {
         push,
         pull,
         check,
+        dismissHint,
         ...extra
       };
     },
@@ -81,7 +85,7 @@ function source(initial: Partial<SyncReasonState> = {}) {
       this.emit();
     }
   };
-  return { fake, push, pull, check };
+  return { fake, push, pull, check, dismissHint };
 }
 
 function mount(
@@ -335,6 +339,80 @@ describe('顶栏同步组：单按钮（ADMIN-US-227，D-26 改写）', () => {
     expect(button.title).toContain('离线');
     expect(button.getAttribute('aria-description')).toContain('上次检查：');
     expect(q('sync-pullable-count')!.textContent).toBe('2');
+  });
+
+  it('合并之后的本机落地（ADMIN-US-235 AC#1）：结果提示 merge-landing-result 带落地后的本机主干头与一并落地的版本，不改轮次；遮住上一轮的提示，关闭后两个都不再显示', () => {
+    const { q, workbench } = mount();
+    const label = versionLabel({ kind: 'merge', message: 'Merge 补货', authorId: 'u2' }, [
+      { id: 'u2', email: 'merger@example.com' }
+    ]);
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: { round: 1, command: 'pull', kind: 'success', message: '已是最新', branchHead: null },
+        landing: {
+          mainHead: 'm3',
+          message: '已合并到主干，本机已在这次合并上；一并落地了之前没拉取的 1 个主干版本',
+          pull: {
+            versions: [{ id: 'm2', parentId: 'm1', authorId: 'u2', label, createdAt: Date.now() }],
+            more: 0,
+            added: 2,
+            modified: 0,
+            removed: 0,
+            updated: new Map()
+          }
+        }
+      }
+    );
+    const notice = q('merge-landing-result')!;
+    expect(notice.dataset['mainHead']).toBe('m3');
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.textContent).toContain('一并落地了之前没拉取的 1 个主干版本');
+    expect(q('pull-version')!.dataset['versionId']).toBe('m2');
+    expect(q('pull-version')!.textContent).toContain('合并：补货');
+    expect(q('sync-result')).toBeNull();
+    expect(q('workbench-sync-group')!.dataset['syncRound']).toBe('1');
+    notice.querySelector<HTMLButtonElement>('button[aria-label="关闭"]')!.click();
+    expect(q('merge-landing-result')).toBeNull();
+    expect(q('sync-result')).toBeNull();
+  });
+
+  it('首次推送与首次拉取的说明（ADMIN-US-240 AC#4、AC#5、AC#7）：追加在结果提示里、同一个活动区域，「知道了」只关闭说明', () => {
+    const { q, workbench } = mount();
+    workbench.fake.set(
+      {},
+      {
+        round: 1,
+        lastResult: {
+          round: 1,
+          command: 'push',
+          kind: 'success',
+          message: '已推送 1 项到分支「调价」，主干未变。下一步：送审',
+          branchHead: 'h1',
+          hint: {
+            id: 'first-push',
+            message: '已推送到云端的同一条分支，工作台的成员现在可以看到；送审并合并进主干后才成为正式数据'
+          }
+        }
+      }
+    );
+    const notice = q('sync-result')!;
+    const hint = notice.querySelector<HTMLElement>('[data-testid="hint-first-push"]')!;
+    expect(hint.textContent).toContain('工作台的成员现在可以看到');
+    // 同一个活动区域：说明里不再有自己的 role
+    expect(hint.getAttribute('role')).toBeNull();
+    expect(notice.getAttribute('role')).toBe('status');
+    // 不抢焦点
+    expect(document.activeElement).not.toBe(hint.querySelector('button'));
+    hint.querySelector<HTMLButtonElement>('[data-testid="hint-dismiss"]')!.click();
+    expect(workbench.dismissHint).toHaveBeenCalledWith('first-push');
+    // 没有说明的结果提示里没有它
+    workbench.fake.set(
+      {},
+      { round: 2, lastResult: { round: 2, command: 'pull', kind: 'success', message: '已是最新', branchHead: null } }
+    );
+    expect(q('sync-result')!.querySelector('[data-testid^="hint-"]')).toBeNull();
   });
 
   it('下一轮开始时上一轮的结果提示消失', () => {

@@ -40,6 +40,13 @@ const isSignOutMessage = (data: unknown): data is SignOutMessage =>
 const unreachable = (error: unknown): boolean =>
   (error as { name?: unknown } | null)?.name === 'AuthRetryableFetchError';
 
+/**
+ * supabase-js 的提交守卫丢弃了这次刷新：刷新途中本机存储里的会话变了——同一浏览器的另一个标签页先刷新成功、换了令牌，或并发退出
+ * 清掉了它。刷新本身没有被拒绝，会话是否有效以存储里现在的那份为准。同样按错误名判断。
+ */
+const discardedRefresh = (error: unknown): boolean =>
+  (error as { name?: unknown } | null)?.name === 'AuthRefreshDiscardedError';
+
 const identityKey = (identity: RxDBIdentity | null): string =>
   identity === null ? '' : `${identity.scope}\n${identity.subject}`;
 
@@ -256,6 +263,13 @@ export class SupabaseSession {
     const { data, error } = await client.auth.refreshSession();
     if (error && unreachable(error)) {
       this.#set({ ...this.#stateOf(this.snapshot), online: false });
+      return;
+    }
+    if (error && discardedRefresh(error)) {
+      // 两个标签页同时联网、同时用同一个刷新令牌刷新：先提交的那页换了存储里的令牌，本页的刷新被丢弃。用存储里的新会话重新确认；
+      // 存储已被清掉（并发退出）时随之退出
+      const { data: stored } = await client.auth.getSession();
+      await (stored.session ? this.#accept(stored.session) : this.#reject());
       return;
     }
     if (error || !data.session) {

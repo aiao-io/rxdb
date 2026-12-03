@@ -237,6 +237,23 @@ describe('拒绝邀请（AC#3）', () => {
     expect(workbench.state.invitations['one'].state).toBe('declined');
   });
 
+  it('已拒绝的邀请再拒绝是纯读：不追加审计与回执、不推进修订号，邀请过期之后同样不写（RV-01a23558153a7b788b7716c64697eb6b）', async () => {
+    const workbench = create();
+    await send(workbench, 'one', invitee.email, rolePresets.editor, { expiresAt: now + hour });
+    const first = await decline(workbench, 'one', 'one-token', invitee, 'op-0');
+    const before = structuredClone(workbench.state);
+    for (const operationId of ['op-1', 'op-2', 'op-3'])
+      expect(await decline(workbench, 'one', 'one-token', invitee, operationId)).toEqual(first);
+    now = 1000 + 30 * 24 * hour;
+    expect(await decline(workbench, 'one', 'one-token', invitee, 'op-expired')).toEqual(first);
+    now = 1000;
+    expect(workbench.state.audit.filter(item => item.action === 'decline_invite')).toHaveLength(1);
+    expect(Object.keys(workbench.state.receipts)).toEqual(Object.keys(before.receipts));
+    expect(workbench.state.revision).toBe(before.revision);
+    expect(workbench.state).toEqual(before);
+    expect(workbench.state.members[invitee.id]).toBeUndefined();
+  });
+
   it('身份不满足的拒绝一律被拒、说法相同、邀请不作废也不通知：邮箱不匹配、令牌不对、邀请不存在、邮箱未验证', async () => {
     const workbench = create();
     await send(workbench, 'one', invitee.email);
@@ -369,6 +386,14 @@ describe('两个标签页先后加入同一份邀请（AC#9）', () => {
     expect(workbench.state.members[invitee.id]).toEqual(member);
     expect(workbench.state.members[invitee.id].permissions).toEqual(rolePresets.reviewer);
     expect(workbench.state.invitations['one']).toEqual(invitation);
+  });
+  it('同一人再接受已接受的邀请也是纯读：不追加审计与回执、不推进修订号（RV-01a23558153a7b788b7716c64697eb6b 的同类）', async () => {
+    const workbench = create();
+    await send(workbench, 'one', invitee.email, rolePresets.reviewer);
+    const first = await accept(workbench, 'one');
+    const before = structuredClone(workbench.state);
+    expect(await accept(workbench, 'one')).toEqual(first);
+    expect(workbench.state).toEqual(before);
   });
 });
 

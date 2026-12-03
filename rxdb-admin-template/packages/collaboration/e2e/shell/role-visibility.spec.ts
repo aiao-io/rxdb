@@ -14,6 +14,7 @@ import {
   createRecord,
   enterWorkbench,
   exchangeCommit,
+  freshOtp,
   login,
   offlineShellCached,
   openView,
@@ -196,7 +197,8 @@ for (const role of ['reviewer', 'editor', 'merger', 'admin'] as const satisfies 
       const author = await enterAs(browser, baseURL, authorAccount);
       const critic = await enterAs(browser, baseURL, fixture.accounts.reviewer);
       const prId = await submittedPr(author.page, authorAccount.id, fixture, critic.page);
-      await login(page, fixture.accounts[role]);
+      // 审核者这一轮里同一账号上面已经登录过一次（留阻塞意见），再登录要用新的验证码
+      await login(page, await freshOtp(request, fixture.accounts[role]));
       await expectEntries(page, fixture.permissions[role] as Permission[], prId);
       await author.context.close();
       await critic.context.close();

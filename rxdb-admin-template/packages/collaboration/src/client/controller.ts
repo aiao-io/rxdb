@@ -1,3 +1,4 @@
+import { isNetworkError } from '@aiao/rxdb';
 import type { WorkingTreeRestoreResult } from '@aiao/rxdb-plugin-working-tree';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { lineageOf } from '../approval.js';
@@ -36,12 +37,13 @@ import {
 } from '../space-features.js';
 import { CollaborationApi } from './api.js';
 import { AuditTimeline } from './audit-timeline.js';
-import { carryBlocker } from './carry.js';
+import { carryBlocker, type CarryProblem } from './carry.js';
 import { CommitHistory, type HistoryBranch, type HistoryView } from './commit-history.js';
 import { ContentCache } from './content-cache.js';
 import { readableError } from './error-text.js';
 import { assertImportFits, importOrder } from './import-anonymous.js';
 import { tokenDigest, type InvitationTicket } from './invitation-link.js';
+import type { MergedBranch } from './merged-branch.js';
 import {
   blocksCommand,
   declareUnrecorded,
@@ -58,11 +60,14 @@ import {
   TaskLedger,
   uploadCommand,
   type Context,
+  type MergedMove,
   type PendingUpload,
+  type SpaceLoadProgress,
   type TaskEntry
 } from './task-ledger.js';
-import type { TeamDatabase, TreeStatus } from './team-database.js';
+import type { LocalWrite, TeamDatabase, TreeStatus } from './team-database.js';
 import {
+  sharedBranchId,
   TeamTasks,
   type ExchangeDownload,
   type SpaceCoordinator,
@@ -83,6 +88,8 @@ export type { PendingRequest } from './pending-requests.js';
 export const teamWindowSize = 50;
 /** 改动团队页内容的失效类别：收到它们时重读团队页，否则只读工作区行（修订号与审计总数）。 */
 const teamKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'tasks', 'prs', 'shared'];
+/** 读工作台被拒、说明成员关系已没有的错误码（核对访问时据此锁定，ADMIN-US-233）。 */
+const lockingCodes: readonly string[] = ['forbidden', 'locked', 'revoked'];
 /** 改动全部 PR 详情推导依据的类别：成员与策略影响阶段进度，数据模式与共享头影响候选是否当前。 */
 const detailKinds: readonly SignalKind[] = ['members', 'policy', 'schema', 'shared'];
 /** 只在上下文内生效、不入队列的命令：标记已读与订阅通知。 */
@@ -104,6 +111,8 @@ const pendingBlocked = '这条分支上一次发往云端的操作还没收到�
 const offlineBlocked = '当前离线：联网后再试，离线时不会发出请求';
 /** 受邀人发出的命令：发起人还不是成员，读不到回执，也没有工作台要刷新。 */
 const inviteeCommands = ['accept_invite', 'decline_invite'];
+/** 本人的合并（合并到主干、一键合并到主干）：成功后本机主干快进到这次合并（ADMIN-US-235，契约 C07 显式边界的例外）。 */
+const mergeCommands = ['merge', 'merge_branch'];
 const realtimeUnavailable = '实时连接暂不可用，可点「拉取」查看最新状态';
 const teamReadRetryPolicy = { attempts: 4, baseDelayMs: 500, maxDelayMs: 10_000 };
 /** 一组在线会话的比较键：与顺序无关，会话、成员或查看位置任一变化都会改变它。 */
@@ -124,6 +133,14 @@ const restoreRejections: Readonly<Record<RestoreRejection, string>> = {
   side_branch_target: '所选版本只在合并带进来的侧枝上，无法直接恢复'
 };
 
+/** 合并之后的本机落地（ADMIN-US-235）：本页发出的合并成功后，本机主干快进到这次合并。 */
+export interface MergeLanding {
+  /** 这次合并，即落地后的本机主干头 */
+  readonly head: string;
+  /** 落地的主干版本（新的在前，第一个是这次合并本身）与记录增删改 */
+  readonly summary: PullSummary;
+}
+
 /** 空间的遮罩（ADMIN-US-250）。 */
 export type SpaceGate =
   | {
@@ -133,7 +150,18 @@ export type SpaceGate =
       readonly startedAt: number;
     }
   | { readonly reason: 'moved'; readonly from: string; readonly to: string }
-  | { readonly reason: 'mirror-dirty' };
+  | { readonly reason: 'mirror-dirty' }
+  /** 当前分支已被别人合并（ADMIN-US-235 AC#2）：写明去向，动作为拉取与继续编辑；每台设备每条分支只起一次 */
+  | { readonly reason: 'merged'; readonly branchId: string; readonly branch: string; readonly unpushed: boolean }
+  | {
+      readonly reason: 'misplaced';
+      /** 落错的那次写入的实体与记录 */
+      readonly entity: string;
+      readonly record: string;
+      /** 它实际落在的分支的名字与标识 */
+      readonly branch: string;
+      readonly branchId: string;
+    };
 
 /** 芯片下拉里「我的分支」的一项（ADMIN-US-249）。 */
 export interface BranchMenuItem {
@@ -145,6 +173,8 @@ export interface BranchMenuItem {
   readonly fetched: boolean;
 }
 
+/** 分支上没有未推送的修改：工作树干净、没有云端未确认的版本，也没有未结束的上传。 */
+const settled = (view: TaskView): boolean => !view.saved && !view.unpushed && !view.uploads.length;
 /** 只取空间的两项标识（地址解析出的空间可能带着别的字段）。 */
 const pick = (space: SpaceKey): SpaceKey => ({ teamId: space.teamId, appId: space.appId });
 /** 成员显示名：今天只有邮箱，取 @ 之前的部分（ADMIN-US-249 默认分支名）。 */
@@ -162,6 +192,13 @@ const displayNameOf = (user: Identity): string => user.email.split('@')[0] ?? us
  * 被撤成员自己的页面立即锁定。
  */
 export class CollaborationController extends EventTarget {
+  /**
+   * 本次页面载入里发出的合并：幂等键 → 发出时的本机主干头。只在内存里：结果不确定、之后在本页确认成功时据它落地，刷新或重开之后才
+   * 确认的不落地（ADMIN-US-235 AC#6）。
+   */
+  private readonly mergeOrigins = new Map<string, string | null>();
+  /** 本页正在合并的来源分支（ADMIN-US-235 AC#10）：命令进行中不为它起已合并的遮罩，成功后记为已确认。 */
+  private readonly mergingHere = new Set<string>();
   private generation = 0;
   private disposed = false;
   private feed?: WorkspaceFeed;
@@ -187,6 +224,8 @@ export class CollaborationController extends EventTarget {
   private unwatch?: () => void;
   /** 合并同一轮里多次本地写入触发的任务状态重读。 */
   private taskRefresh?: Promise<void>;
+  /** 这一轮里本页界面最近一次的本机写入，等落点的事后核对（ADMIN-US-250 AC#9）。 */
+  private ownWrite?: LocalWrite;
   /** 本页面的 Presence 会话标识。 */
   private readonly sessionId = crypto.randomUUID();
   /** 频道上最近一次 Presence 全集（未按成员过滤）。 */
@@ -273,8 +312,27 @@ export class CollaborationController extends EventTarget {
   directoryLoaded = false;
   /** 正在进入当前空间：此设备的首次载入进行中（ADMIN-US-237）；期间不显示任何记录，顶栏不挂同步组。 */
   spaceLoading = false;
+  /** 这一次被移出工作台时表单里有未保存的输入（ADMIN-US-233 AC#4）；刷新之后为 false */
+  leftWithUnsavedInput = false;
   /** 当前空间的首次载入失败（ADMIN-US-237）：停在「载入失败」页，只由用户点「重试」再载入。 */
   spaceLoadFailed = false;
+  /**
+   * 首次载入的进度页（ADMIN-US-239）：进行中、已暂停（断网，写明原因）或失败（本机存储写不下等，写明原因与下一步），带已载入与总数。
+   * 没有首次载入或已完成时为 null。已暂停与失败都不放行到页面、不自动重试，只由用户点「重试」从已载入的版本继续
+   */
+  spaceLoad: SpaceLoadState | null = null;
+  /**
+   * 此设备上的工作台副本在本页开着时被移除（ADMIN-US-234 AC#5、AC#6）：页面停在说明页（`removed`），不按地址重新进入、不自动
+   * 重新载入；不落盘，点「重新载入」或新打开工作台的地址都走首次载入。
+   */
+  removedCopy = false;
+  /**
+   * 需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：同步工作台内核按条目的 `relatesTo` 登记
+   * （{@link holdNotices}），通知页不列出、不计未读；只在本页有效，不落盘。
+   */
+  heldNotices: ReadonlySet<string> = new Set();
+  /** 本页最近一次合并之后的本机落地（ADMIN-US-235）；同步工作台内核据它给出结果提示，下一轮推送或拉取开始时不再显示。 */
+  landing: MergeLanding | null = null;
   /** 当前选中的团队与应用。 */
   workspace: WorkspaceEntry | null = null;
   /** 当前工作区的团队页；尚未选择团队或处于离线任务模式时为 null。 */
@@ -352,6 +410,7 @@ export class CollaborationController extends EventTarget {
   }
   /** 通知界面重绘（派发 `change` 事件）。 */
   changed() {
+    this.followMerged();
     this.dispatchEvent(new Event('change'));
   }
   /** 设置提示与语气（不派发 `change`，调用方随后重绘）；传空串即清除提示。 */
@@ -468,7 +527,8 @@ export class CollaborationController extends EventTarget {
    */
   async retrySpaceLoad(): Promise<void> {
     demand(this.workspace && this.user, 'missing', '先进入工作台');
-    await this.loadSpace(this.workspace, this.user, this.generation);
+    // 用户点了重试：拿到锁即续传，包括另一个标签页中断的那次载入（ADMIN-US-239）
+    await this.loadSpace(this.workspace, this.user, this.generation, true);
   }
   /**
    * 离开当前空间（ADMIN-US-237：地址离开空间子树，到了空间列表页）：离开实时频道、关闭打开着的任务并丢弃团队页；
@@ -488,6 +548,32 @@ export class CollaborationController extends EventTarget {
     this.resetContents();
     this.changed();
     await this.tasks.detach();
+  }
+  /**
+   * 工作台副本正在被移除（ADMIN-US-234 AC#5、AC#6）：离开实时频道、丢弃团队页与打开的分支、关闭团队库与工作台的锁，页面停在
+   * 说明页（{@link removedCopy}）。本机记录不锁定：删库失败时副本照常可用、可重试。未保存的输入在移除之前已经询问过，这里直接离开。
+   */
+  async leaveRemoved(): Promise<void> {
+    this.removedCopy = true;
+    this.generation++;
+    this.feed?.stop();
+    this.sessions = [];
+    this.revokedUsers.clear();
+    this.signals = [];
+    this.prIds = [];
+    this.closeTask();
+    this.workspace = null;
+    this.snapshot = null;
+    this.resetContents();
+    this.unsavedInput = false;
+    this.changed();
+    await this.tasks.release();
+  }
+  /** 移除没有完成、副本原样保留（ADMIN-US-234 AC#6）：离开说明页，按地址回到工作台。 */
+  keepCopy(): void {
+    if (!this.removedCopy) return;
+    this.removedCopy = false;
+    this.changed();
   }
   /** 网络恢复后刷新会话（全局会话重新确认身份）与团队页（按修订号补齐离线期间的变化）；离线时只更新在线状态。 */
   async reconnect(): Promise<void> {
@@ -623,6 +709,17 @@ export class CollaborationController extends EventTarget {
    */
   async confirmPendingRequests(): Promise<void> {
     for (const request of this.pendingRequests()) await this.confirmRequest(request.operationId);
+  }
+  /**
+   * 登记需要处理条目承接的通知（{@link heldNotices}）；有变化才通知订阅者。
+   *
+   * @param ids - 通知标识
+   */
+  holdNotices(ids: Iterable<string>): void {
+    const next = new Set(ids);
+    if (next.size === this.heldNotices.size && [...next].every(id => this.heldNotices.has(id))) return;
+    this.heldNotices = next;
+    this.changed();
   }
   /**
    * 提交一条云端命令并返回结果。变更类命令按队列串行，先查回执再执行，同一幂等键不会重复生效；read_notice、subscribe 不排队。
@@ -841,6 +938,96 @@ export class CollaborationController extends EventTarget {
   carryBlocker(): string | null {
     return this.task ? carryBlocker(this.task) : null;
   }
+  /**
+   * 搬到新分支（ADMIN-US-235 AC#3、AC#4）：把已合并分支上的未推送修改带到一条以本机主干头为起点、名为「原分支名（合并后的修改）」的
+   * 新分支（ADMIN-US-273 的三方判定与带走，新分支仅在此设备、用户起名）。本机主干要先拉取到最新（↓N 为 0）；这条分支上没传完的上传先
+   * 按原幂等键确认结果；这条分支不是当前分支时先停过去，结束后回到执行前的位置。整组能带走就带过去，本机记录记下去向；与主干新版本
+   * 不一致时零变化，记下不一致的那几项。确认之后仍有存成了却没被接受的版本时拒绝（`pending`）。
+   * @param branchId - 已合并的分支
+   * @returns 去向
+   */
+  async moveMerged(branchId: string): Promise<MergedMove> {
+    this.assertSaved();
+    demand(this.user && this.workspace, 'locked', '先进入工作台');
+    demand(this.branchMerged(branchId), 'state', '这条分支还没有合并');
+    const behind = await this.pendingPull();
+    demand(behind !== null, 'offline', offlineBlocked);
+    demand(behind === 0, 'behind', '先拉取主干的新版本，再搬到新分支');
+    // 上次没传完的版本先按原幂等键确认结果（ADMIN-US-232）：已被接受的已随合并进了主干，不再算作要搬的修改
+    for (const request of this.pendingRequests())
+      if (request.type === 'upload' && request.branchId === branchId) await this.confirmRequest(request.operationId);
+    const origin = this.task;
+    const away = origin?.context.taskId !== branchId;
+    if (away) await this.openTask(branchId);
+    try {
+      const open = this.task;
+      demand(open?.context.taskId === branchId, 'missing', '分支不存在');
+      const count = this.tasks.ledger.read(open.context)?.unpushed ?? 0;
+      const name = this.freeName(tx('{v0}（合并后的修改）', { v0: open.name }));
+      const outcome = await this.createBranch(name, 'carry').then(
+        (): MergedMove => ({ state: 'moved', taskId: this.task!.context.taskId, name, count }),
+        (error: unknown): MergedMove => {
+          if (error instanceof CollaborationError && error.code === 'carry')
+            return { state: 'blocked', problems: error.details['problems'] as CarryProblem[] };
+          throw error;
+        }
+      );
+      this.tasks.ledger.write(open.context, current => ({ ...current!, mergedMove: outcome }));
+      return outcome;
+    } finally {
+      if (away) await this.switchBranch(origin && origin.nameSource !== 'unnamed' ? origin.context.taskId : null);
+      this.changed();
+    }
+  }
+  /**
+   * 我在这个工作台里已合并的本机分支（ADMIN-US-235）：本机记录里的、团队页里名下有已合并变更请求的分支，连同那条变更请求；一键合并到
+   * 主干的结果还没确认的不算。需要处理里的 `merged` 条目据它现算。
+   */
+  mergedBranches(): MergedBranch[] {
+    const scope = this.pendingScope();
+    const prs = this.snapshot?.prs ?? [];
+    if (!scope) return [];
+    const merging = this.pendingRequests().filter(request => request.type === 'merge_branch');
+    return this.tasks.ledger.list(scope.userId).flatMap(entry => {
+      const here = entry.context.teamId === scope.teamId && entry.context.appId === scope.appId;
+      const pr = prs.find(item => item.taskId === entry.context.taskId && item.status === 'merged');
+      const pending = merging.some(request => request.branchId === entry.context.taskId);
+      return here && pr && !pending ? [{ entry, pr }] : [];
+    });
+  }
+  /**
+   * 放弃已合并分支上的未推送修改（ADMIN-US-235 AC#4）：不是平台的放弃——已合并的分支是终态，本机记录把它标为「修改已放弃」，这些修改
+   * 不再计入任何分支的 ↑N；当前位置是它时回到「主干」。原分支连同它的工作树与本机版本留在库里，由 ADMIN-US-253 清理。
+   * @param branchId - 已合并的分支
+   */
+  async discardMerged(branchId: string): Promise<void> {
+    this.assertSaved();
+    const scope = this.pendingScope();
+    demand(scope, 'locked', '先进入工作台');
+    const context = { ...scope, taskId: branchId };
+    demand(this.tasks.ledger.read(context) && this.branchMerged(branchId), 'missing', '分支不存在');
+    this.tasks.ledger.write(context, current => ({
+      ...current!,
+      mergedMove: { state: 'discarded' },
+      unpushed: 0,
+      unpushedSince: undefined
+    }));
+    if (this.task?.context.taskId === branchId) await this.switchBranch(null);
+    this.changed();
+  }
+  /**
+   * 关闭已合并分支的条目（ADMIN-US-235 AC#3）：修改已搬走时记下已关闭，条目随之消失。
+   * @param branchId - 已合并的分支
+   */
+  dismissMerged(branchId: string): void {
+    const scope = this.pendingScope();
+    demand(scope, 'locked', '先进入工作台');
+    const context = { ...scope, taskId: branchId };
+    const move = this.tasks.ledger.read(context)?.mergedMove;
+    demand(move?.state === 'moved', 'missing', '没有可以关闭的条目');
+    this.tasks.ledger.write(context, current => ({ ...current!, mergedMove: { ...move, dismissed: true } }));
+    this.changed();
+  }
   /** 给当前分支改名（只对仅在此设备的分支，ADMIN-US-249 AC#4）：不发云端请求。 */
   async renameBranch(name: string): Promise<void> {
     demand(this.task && this.user, 'missing', '先打开分支');
@@ -944,6 +1131,30 @@ export class CollaborationController extends EventTarget {
     this.task = view;
     this.notify('已放弃本机修改，这条分支已跟上云端', 'success');
     this.changed();
+  }
+  /**
+   * 放弃当前分支的全部未推送修改（ADMIN-US-233 权限变化条目上的「放弃修改」）：工作树里的修改连同已存成、云端未确认的版本一起
+   * 放弃，在云端已确认的头处另起本机分支（不下载，离线可做），名称按修改清零规则处理（ADMIN-US-249）。这条分支有结果不确定的推送
+   * 或另存时拦下（`pending`）；其他分支上的修改不受影响。
+   */
+  async discardUnpushed(): Promise<void> {
+    this.assertSaved();
+    demand(this.task, 'missing', '先打开分支');
+    const context = this.task.context;
+    demand(!this.blockingRequest(context.taskId, 'discard-follow'), 'pending', pendingBlocked);
+    this.task = await this.current(this.tasks.discardUnpushed(context));
+    await this.settleName();
+    this.notify('已放弃这条分支上未推送的修改', 'success');
+    this.changed();
+  }
+  /**
+   * 把当前分支此刻的未推送记录数（↑N）记进它的本机记录（ADMIN-US-234）：退出确认与「此设备上的数据」只读本机记录，不打开团队库。
+   * 没有打开分支、或本机记录里没有这条时什么都不做。
+   *
+   * @param count - 内核重算出的 ↑N
+   */
+  recordUnpushed(count: number): void {
+    if (this.task) this.tasks.remember({ context: this.task.context, unpushed: count });
   }
   /** 放弃草稿（ADMIN-US-221 AC#3）：工作树退回任务头，业务表一起退回，列表与表单随即读到任务头的数据。 */
   async discardDraft(): Promise<void> {
@@ -1070,22 +1281,35 @@ export class CollaborationController extends EventTarget {
     this.changed();
   }
   /**
-   * 统一处理失败：上下文切换造成的取消静默忽略；会话失效（`unauthenticated`）时全局会话退出、本页锁定；
-   * 团队访问被撤销或越权（`forbidden`、`locked`）只锁定团队上下文，账号保持登录；其余显示为提示。
+   * 统一处理失败：上下文切换造成的取消静默忽略；会话失效（`unauthenticated`）时全局会话退出、本页锁定；被移出（`revoked`）锁定
+   * 工作台上下文，账号保持登录；越权（`forbidden`、`locked`）先重读工作台与授权快照，仍能读到就留在工作台按新角色重算（降权，
+   * ADMIN-US-233），读不到才锁定；其余显示为提示。
    */
   async failure(error: unknown): Promise<void> {
     if (error instanceof CollaborationError && error.code === 'cancelled') return;
     if (error instanceof CollaborationError && error.code === 'unauthenticated') {
       this.session.signOut();
       await this.lock();
-    } else if (error instanceof CollaborationError && ['forbidden', 'locked', 'revoked'].includes(error.code))
-      await this.lockTeam(error.code === 'revoked');
+    } else if (error instanceof CollaborationError && error.code === 'revoked') await this.lockTeam(true);
+    else if (error instanceof CollaborationError && (error.code === 'forbidden' || error.code === 'locked'))
+      await this.recheckAccess();
     const readable = readableError(error);
     this.notify(readable.message, 'error');
     this.messageDetail = readable.raw ? { code: readable.code, raw: readable.raw } : null;
     this.changed();
   }
   /** 点常驻提示的「知道了」。 */
+  /**
+   * 已合并的遮罩上的动作（ADMIN-US-235 AC#2）：记下这条分支已确认，撤遮罩；之后这台设备不再为它起遮罩。「拉取」由调用方随后经同步
+   * 工作台内核发起（与同步按钮的拉取是同一轮）。
+   */
+  acknowledgeMergedGate(): void {
+    const gate = this.gate;
+    if (gate?.reason !== 'merged') return;
+    this.acknowledgeMerged(gate.branchId);
+    this.gate = null;
+    this.changed();
+  }
   dismissFollowed(): void {
     this.followed = null;
     this.changed();
@@ -1106,6 +1330,13 @@ export class CollaborationController extends EventTarget {
     this.gate = null;
     await this.followSpace(undefined);
   }
+  /** `misplaced` 遮罩的「知道了」（ADMIN-US-250 AC#9）：保存不回退，本页跟随到那次写入实际落在的分支。 */
+  async resolveMisplaced(): Promise<void> {
+    const gate = this.gate;
+    demand(gate?.reason === 'misplaced', 'missing', '先打开分支');
+    this.gate = null;
+    await this.followSpace(gate.branchId);
+  }
   /** 此设备当前空间的本机主干头（ADMIN-US-230）；没进入空间或没记下时为 null。 */
   localMainHead(): string | null {
     const user = this.user;
@@ -1113,19 +1344,26 @@ export class CollaborationController extends EventTarget {
     return user && workspace ? this.tasks.ledger.mainHead({ userId: user.id, ...pick(workspace) }) : null;
   }
   /**
-   * 待拉取的主干版本数 ↓N（ADMIN-US-230）：云端主干头沿第一父链走到本机主干头之间的版本数，最多数到 100；离线、还没进入空间或
-   * 此设备没记下本机主干头时为 null（未知）。只读，不落地任何版本。
+   * 待拉取的版本数 ↓N（ADMIN-US-230）：云端主干头沿第一父链走到本机主干头之间的版本数，加上当前分支在云端领先本机的版本数（另一台
+   * 设备推送的），不按作者排除，各自最多数到 100；离线、还没进入空间或此设备没记下本机主干头时为 null（未知）。只读，不落地任何版本。
    */
-  async pendingMain(): Promise<number | null> {
+  async pendingPull(): Promise<number | null> {
     const user = this.user;
     const workspace = this.workspace;
     const data = this.snapshot;
     if (!user || !workspace || !data || !this.online) return null;
     const local = this.localMainHead();
     if (!local) return null;
-    if (local === data.head) return 0;
-    const page = await this.reader.history(workspace, { head: data.head, until: local }, { limit: 100 });
-    return page.commits.length;
+    const main =
+      local === data.head ?
+        0
+      : (await this.reader.history(workspace, { head: data.head, until: local }, { limit: 100 })).commits.length;
+    // 当前分支在云端领先本机的版本；云端头是本机自己的版本（推送已被接受、回执还没确认）时不算待拉取
+    const task = this.task;
+    const remote = task && data.tasks.find(item => item.id === task.context.taskId);
+    const settled = !task || !remote || remote.head === task.remoteHead;
+    if (settled || task.commits.some(commit => commit.id === remote.head)) return main;
+    return main + (await this.remoteAhead(remote.head));
   }
   /**
    * 当前分支在云端领先本机记录的版本数（ADMIN-US-230 的分叉说明）：云端分支头沿第一父链走到本机记下的远端头，最多数到 100。
@@ -1151,6 +1389,7 @@ export class CollaborationController extends EventTarget {
       epoch
     );
     if (this.task?.context.taskId === open.context.taskId) this.task = view;
+    await this.followMergedPull(view);
     this.changed();
     return summary;
   }
@@ -1446,14 +1685,30 @@ export class CollaborationController extends EventTarget {
     const database = this.tasks.database;
     if (database) await this.current(database.refreshGrants(), epoch);
   }
-  /** 已打开的任务必须仍属于本人且本人仍有编辑权限，否则锁定（撤权、移交或降权之后）。 */
+  /**
+   * 命令或读取被拒（`forbidden`、`locked`）之后核对访问（ADMIN-US-233）：重读团队页与授权快照，仍能读到工作台、快照里仍有查看权
+   * 就留下（写入口与推送随新快照停用或恢复）；团队页读不到（成员关系已没有）、快照里没有查看权或还没进入工作台时锁定。离线时无从
+   * 核对，留在原地，联网后的补齐会再判一次。
+   */
+  private async recheckAccess(): Promise<void> {
+    if (!this.workspace || !this.snapshot) return this.lockTeam();
+    if (!navigator.onLine) return;
+    // 这里核对的是成员关系（还能不能读工作台），不是入口显隐：读授权快照里的权限集合，不经功能权限表
+    const readable = await this.refresh(true).then(
+      () => this.grants().permissions.includes('read'),
+      (error: unknown) => !(error instanceof CollaborationError && lockingCodes.includes(error.code))
+    );
+    if (!readable) await this.lockTeam();
+  }
+  /**
+   * 已打开的分支必须仍属于本人，否则锁定（移交之后，ADMIN-US-254 接手）。降权不在这里处理：没有编辑权的成员留在工作台与
+   * 当前分支，写入口与推送随授权快照停用，未推送的修改照常显示（ADMIN-US-233 AC#1）。
+   */
   private assertDraftAccess(): void {
     // 「主干」位置（未命名的工作分支，ADMIN-US-249）不是谁的分支，只读成员也停在这里
-    if (!this.task || !this.snapshot || this.task.nameSource === 'unnamed') return;
+    if (!this.task?.registered || !this.snapshot || this.task.nameSource === 'unnamed') return;
     const task = this.snapshot.tasks.find(t => t.id === this.task?.context.taskId);
-    const member = this.snapshot.members.find(m => m.id === this.user?.id);
-    const owned = this.task.registered ? task?.ownerId === this.user?.id : true;
-    demand(owned && member?.permissions.includes('edit'), 'forbidden', '分支编辑权限已撤销');
+    demand(task?.ownerId === this.user?.id, 'forbidden', '分支编辑权限已撤销');
   }
   /** 失效通知到达：排队，按到达顺序合并处理，处理期间到达的通知合进下一批。 */
   private onSignal(signal: WorkspaceSignal): void {
@@ -1532,6 +1787,8 @@ export class CollaborationController extends EventTarget {
   /** 撤权事件：自己被撤权立即锁定（停止接收频道消息、锁定团队上下文）；他人被撤权立即从在线列表移除。 */
   private onRevoked(signal: RevocationSignal): void {
     if (this.user && signal.userIds.includes(this.user.id)) {
+      // 无权访问页写明当时表单里未保存的输入没有保留（ADMIN-US-233 AC#4，只在不刷新的这一次）
+      this.leftWithUnsavedInput = this.unsavedInput;
       void this.failure(new CollaborationError('revoked', '你已不是工作台的成员，工作台里的修改已锁定'));
       return;
     }
@@ -1576,6 +1833,7 @@ export class CollaborationController extends EventTarget {
   private resetContents(): void {
     this.gate = null;
     this.followed = null;
+    this.landing = null;
     this.commits.reset();
     this.candidates.reset();
     this.shared.reset();
@@ -1683,6 +1941,8 @@ export class CollaborationController extends EventTarget {
   private async settleAccepted(request: PendingRequest, value: Record<string, unknown>): Promise<void> {
     const scope = this.pendingScope();
     demand(scope, 'locked', '先进入工作台');
+    // 本人的合并确认成功：来源分支不再起已合并的遮罩（ADMIN-US-235 AC#10）
+    if (mergeCommands.includes(request.type) && request.branchId) this.acknowledgeMerged(request.branchId);
     if (request.type === 'upload' && request.branchId && request.range) {
       const context = { ...scope, taskId: request.branchId };
       const head = typeof value['head'] === 'string' ? value['head'] : request.range.head;
@@ -1705,6 +1965,8 @@ export class CollaborationController extends EventTarget {
       );
       await this.landFork(original, fork.id);
     }
+    // 合并的结果不确定、在发出它的那次页面载入里确认成功：视同成功返回，落地一次（ADMIN-US-235 AC#6）
+    if (mergeCommands.includes(request.type)) await this.landMerge(request.operationId, value);
   }
   /** 变更类命令进入串行队列，read_notice、subscribe 直接执行；`confirmed` 的含义同 executeCommand。 */
   private enqueue(
@@ -1813,6 +2075,10 @@ export class CollaborationController extends EventTarget {
       .pendingRequests(scope)
       .some(item => item.operationId !== operationId && blocksCommand(item, request.type, branch.id));
     demand(!durable || !blocked, 'pending', pendingBlocked);
+    if (mergeCommands.includes(request.type) && !this.mergeOrigins.has(operationId))
+      this.mergeOrigins.set(operationId, this.localMainHead());
+    const merging = mergeCommands.includes(request.type) ? branch.id : null;
+    if (merging) this.mergingHere.add(merging);
     // 重试同一请求时沿用首次发出的时间，自动重试期限从第一次发出算起
     const createdAt = previous?.createdAt ?? Date.now();
     let acknowledged = false;
@@ -1835,12 +2101,15 @@ export class CollaborationController extends EventTarget {
         acknowledged = true;
       }
       demand(epoch === this.generation, 'cancelled', '上下文已切换');
+      if (merging) this.acknowledgeMerged(merging);
       if (!inviteeCommands.includes(request.type)) await this.current(this.refresh(true), epoch);
       if (request.type === 'fork')
         await this.current(this.archiveFork(request, request.commits.at(-1)?.commitId), epoch);
       if (previous) this.tasks.ledger.removePending(scope, operationId);
+      if (mergeCommands.includes(request.type)) await this.landMerge(operationId, result);
       return result;
     } catch (error) {
+      if (merging) this.mergingHere.delete(merging);
       const code = readableError(error).code;
       // 发出之后结果不确定、或已被接受但之后没走完：记下（或保留）待确认记录；发出之后得到明确拒绝：清掉
       if (recorded && (acknowledged || (sent && uncertainCodes.includes(code)))) {
@@ -1850,6 +2119,81 @@ export class CollaborationController extends EventTarget {
       demand(epoch === this.generation, 'cancelled', '上下文已切换');
       throw error;
     }
+  }
+  /**
+   * 合并之后的本机落地（ADMIN-US-235 步骤一，契约 C07 显式边界的例外）：本页发出的合并成功后，本机主干快进到这次合并（之后别人的合并
+   * 留给 ↓N），当前位置按拉取的规则跟上；来源分支正是当前分支、且它没有未推送的修改时回到「主干」（AC#10）。不计一轮、不进最近活动。
+   * 有未保存的输入、本机主干头已不是发出时的那个、或落地没有完成（拿不到独占段、导入被拒、断网）时不落地：合并已在服务端生效，不回滚
+   * 也不重试，这次合并计入 ↓N，由用户拉取（AC#6）。
+   */
+  private async landMerge(operationId: string, result: Record<string, unknown>): Promise<void> {
+    const from = this.mergeOrigins.get(operationId);
+    this.mergeOrigins.delete(operationId);
+    const head = result['head'];
+    const open = this.task;
+    const workspace = this.workspace;
+    if (!from || typeof head !== 'string' || !open || !workspace || this.unsavedInput) return;
+    const epoch = this.generation;
+    const landed = await this.tasks.landMerge(open.context, this.download(workspace), { head, from }).then(
+      value => value,
+      () => null
+    );
+    if (!landed || epoch !== this.generation) return;
+    if (this.task?.context.taskId === open.context.taskId) this.task = landed.view;
+    this.landing = { head, summary: landed.summary };
+    const view = landed.view;
+    if (result['taskId'] === open.context.taskId && view.nameSource !== 'unnamed' && settled(view))
+      await this.switchBranch(null).catch(error => this.failure(error));
+    this.changed();
+  }
+  /**
+   * 拉取落地之后停在已合并的分支上（ADMIN-US-235）：没有未推送的修改就回到「主干」（AC#2）；有、还没处理过时搬到新分支（AC#3、AC#4）。
+   * 有存成了却没确认上传的版本时不搬（`pending`），先由需要处理里结果不确定的那一条确认。
+   */
+  private async followMergedPull(view: TaskView): Promise<void> {
+    const taskId = view.context.taskId;
+    if (this.task?.context.taskId !== taskId || view.nameSource === 'unnamed' || !this.branchMerged(taskId)) return;
+    this.acknowledgeMerged(taskId);
+    if (settled(view)) return this.switchBranch(null);
+    if (this.tasks.ledger.read(view.context)?.mergedMove) return;
+    await this.moveMerged(taskId).catch((error: unknown) => {
+      if (!(error instanceof CollaborationError && error.code === 'pending')) throw error;
+    });
+  }
+  /** 新分支的名字：给定的名字被我的分支占用时依次加序号。 */
+  private freeName(base: string): string {
+    const taken = new Set(this.branchMenu().map(item => item.name));
+    for (let index = 1; ; index++) {
+      const name = index === 1 ? base : `${base} ${index}`;
+      if (!taken.has(name)) return name;
+    }
+  }
+  /** 一条分支名下有没有已合并的变更请求（服务端拒绝向它上传的同一个条件），按团队页判定。 */
+  private branchMerged(taskId: string): boolean {
+    return !!this.snapshot?.prs.some(pr => pr.taskId === taskId && pr.status === 'merged');
+  }
+  /** 记下这条分支的已合并遮罩已确认（本机记录里有它时）。 */
+  private acknowledgeMerged(taskId: string): void {
+    const scope = this.pendingScope();
+    if (!scope) return;
+    const context = { ...scope, taskId };
+    if (!this.tasks.ledger.read(context)) return;
+    this.tasks.ledger.write(context, current => ({ ...current!, mergedSeen: true }));
+  }
+  /**
+   * 当前分支被别人合并了（ADMIN-US-235 AC#2）：没有别的遮罩、首次载入已结束、这台设备还没确认过它时起 `merged` 遮罩（遮罩下的数据与
+   * 表单不动）。本页正在合并它、或它一键合并到主干的结果还没确认时不起。
+   */
+  private followMerged(): void {
+    const task = this.task;
+    // 遮罩在的期间离开了那条分支（切换、回到主干）：遮罩随之撤下
+    if (this.gate?.reason === 'merged' && task?.context.taskId !== this.gate.branchId) this.gate = null;
+    if (this.gate || this.spaceLoading || !task || task.nameSource === 'unnamed') return;
+    const taskId = task.context.taskId;
+    if (!this.branchMerged(taskId) || this.mergingHere.has(taskId)) return;
+    if (this.tasks.ledger.read(task.context)?.mergedSeen) return;
+    if (this.pendingRequests().some(request => request.type === 'merge_branch' && request.branchId === taskId)) return;
+    this.gate = { reason: 'merged', branchId: taskId, branch: task.name, unpushed: !settled(task) };
   }
   /**
    * 命令所在的分支：推送、另存、送审与一键合并到主干（ADMIN-US-262）是它的任务，合并是变更请求的来源分支；其余不带分支。
@@ -1917,18 +2261,37 @@ export class CollaborationController extends EventTarget {
    * 进入空间即开库（ADMIN-US-237）：此设备首次进入时载入主干，期间 {@link CollaborationController.spaceLoading}；
    * 失败时记 {@link CollaborationController.spaceLoadFailed} 并提示原因，不放行到页面。
    */
-  private async loadSpace(workspace: WorkspaceEntry, user: Identity, epoch: number): Promise<void> {
+  private async loadSpace(workspace: WorkspaceEntry, user: Identity, epoch: number, resume = false): Promise<void> {
     const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
     this.spaceLoading = !this.tasks.ledger.spaceLoaded(scope);
     this.spaceLoadFailed = false;
+    const recorded = this.tasks.ledger.spaceLoadProgress(scope) ?? { loaded: 0, total: null };
+    this.spaceLoad = this.spaceLoading ? { state: 'running', ...recorded, reason: null } : null;
     this.changed();
+    const report = (progress: SpaceLoadProgress) => {
+      if (epoch !== this.generation || this.spaceLoad?.state !== 'running') return;
+      if (this.spaceLoad.loaded === progress.loaded && this.spaceLoad.total === progress.total) return;
+      this.spaceLoad = { state: 'running', ...progress, reason: null };
+      this.changed();
+    };
+    // 另一个标签页正在载入时本页排队等锁：照它记在本机记录里的进度显示同一进度（ADMIN-US-239 AC#3）
+    const follow =
+      this.spaceLoading ?
+        setInterval(() => {
+          const progress = this.tasks.ledger.spaceLoadProgress(scope);
+          if (progress) report(progress);
+        }, 500)
+      : undefined;
     try {
-      await this.current(this.tasks.enterSpace(scope, this.download(workspace)), epoch);
+      await this.current(this.tasks.enterSpace(scope, this.download(workspace), report, { resume }), epoch);
+      this.spaceLoad = null;
     } catch (error) {
       if (error instanceof CollaborationError && error.code === 'cancelled') throw error;
       this.spaceLoadFailed = true;
+      this.spaceLoad = loadStopped(error, this.spaceLoad ?? { state: 'running', ...recorded, reason: null });
       this.notify(error instanceof Error ? error.message : '操作失败', 'error');
     } finally {
+      clearInterval(follow);
       if (epoch === this.generation) {
         this.spaceLoading = false;
         this.changed();
@@ -1977,8 +2340,9 @@ export class CollaborationController extends EventTarget {
    */
   private async onSpaceEvent(event: SpaceEvent): Promise<void> {
     if (event.type === 'busy' || event.type === 'idle') {
+      // 首次载入期间载入页已挡住页面并写明正在载入（ADMIN-US-250 AC#14）：本页的进入不再叠一层遮罩
       this.gate =
-        event.type === 'busy' ?
+        event.type === 'busy' && !this.spaceLoading ?
           { reason: 'busy', operation: event.operation, remote: false, startedAt: Date.now() }
         : null;
       this.changed();
@@ -1990,7 +2354,8 @@ export class CollaborationController extends EventTarget {
       this.changed();
       return;
     }
-    if (message.type !== 'begin' || message.operation === 'push') return;
+    // 本页还在首次载入（排队等另一个标签页载入完）：显示的是同一个载入页，不叠遮罩，载入完再自己定位置
+    if (message.type !== 'begin' || message.operation === 'push' || this.spaceLoading) return;
     this.gate = { reason: 'busy', operation: message.operation, remote: true, startedAt: message.startedAt };
     this.changed();
     const position = await this.tasks.waitTurn();
@@ -2011,6 +2376,9 @@ export class CollaborationController extends EventTarget {
     // 否则下面关库重开、在新连接上读真实位置
     if (position === open.branchId || (position === undefined && this.unsavedInput)) {
       database.resetSessionState();
+      // 位置没变，但另一页的独占段可能推进了这条分支之外的东西（拉取落地了主干版本，落后数变了）：重读任务状态，芯片与计数跟发起页
+      // 一致（ADMIN-US-250 AC#3）
+      if (position === open.branchId) await this.refreshTask();
       return this.changed();
     }
     if (this.unsavedInput) {
@@ -2208,16 +2576,23 @@ export class CollaborationController extends EventTarget {
   private showTask(view: TaskView): void {
     this.closeTask();
     this.task = view;
-    this.unwatch = this.tasks.database?.onWrite(() => {
+    this.unwatch = this.tasks.database?.onWrite(write => {
+      if (write?.own && !this.tasks.operating) this.ownWrite = write;
       this.taskRefresh ??= Promise.resolve().then(async () => {
         this.taskRefresh = undefined;
         await this.afterWrite().catch(error => this.failure(error));
       });
     });
     this.changed();
+    // 保存写入之后、得名之前页面被关（ADMIN-US-249 AC#8）：重新进入时未命名的位置上已有修改，补上保存即得名，不停在「主干」
+    if (view.nameSource === 'unnamed' && (view.saved > 0 || view.unpushed > 0))
+      void this.afterWrite().catch(error => this.failure(error));
   }
   /** 本机写入之后：「主干」位置有了修改就得名（ADMIN-US-249 保存即得名，不发云端请求），再重读状态。 */
   private async afterWrite(): Promise<void> {
+    if (await this.misplaced()) return;
+    // 遮罩期间（另一个标签页在独占段里或已换了位置）不重读：库的位置可能已不是本页的分支，跟随或切回之后自然会重读（ADMIN-US-250 AC#2）
+    if (this.gate) return;
     const open = this.task;
     if (open?.nameSource !== 'unnamed' || !this.user) return this.refreshTask();
     const view = await this.current(this.tasks.nameOnSave(open.context, displayNameOf(this.user)));
@@ -2225,10 +2600,66 @@ export class CollaborationController extends EventTarget {
     this.task = view;
     this.changed();
   }
+  /**
+   * 落点的事后核对（ADMIN-US-250 AC#9）：本页界面写入之后读库的真实位置，与本页记住的分支不同说明这次保存落错了地方——
+   * 落在别的工作分支上起 `misplaced` 遮罩写明哪条记录存到了哪条分支，落在主干镜像上起本机副本需要修复的遮罩。起了遮罩时返回 true。
+   */
+  private async misplaced(): Promise<boolean> {
+    const write = this.ownWrite;
+    this.ownWrite = undefined;
+    const open = this.task;
+    const database = this.tasks.database;
+    const user = this.user;
+    if (!write || !open || !database || !user) return false;
+    const { branchId } = await database.tree.status();
+    if (branchId === open.branchId) return false;
+    const to = this.tasks.ledger.list(user.id).find(entry => entry.branchId === branchId);
+    this.gate =
+      branchId === sharedBranchId ?
+        { reason: 'mirror-dirty' }
+      : { reason: 'misplaced', entity: write.entity, record: write.id, branch: to?.name || tx('主干'), branchId };
+    this.changed();
+    return true;
+  }
   /** 不再显示打开着的任务：取消写入订阅。调用方随后派发 `change`，界面据此先卸载编辑界面。 */
   private closeTask(): void {
     this.unwatch?.();
     this.unwatch = undefined;
     this.task = null;
   }
+}
+
+/** 首次载入的进度页状态（ADMIN-US-239），见 {@link CollaborationController.spaceLoad}。 */
+export interface SpaceLoadState extends SpaceLoadProgress {
+  readonly state: 'running' | 'paused' | 'failed';
+  /** 已暂停与失败时的原因（中文原文，界面翻译）；进行中为 null */
+  readonly reason: string | null;
+}
+
+/**
+ * 首次载入停下来时的状态：断网与下载停住按已暂停（写明原因，点重试续传）；本机存储写不下按失败，写明原因与下一步（释放此设备的存储
+ * 空间后重试）；其余按失败，写明原因。已载入与总数保留停下时的值。
+ */
+function loadStopped(error: unknown, last: SpaceLoadState): SpaceLoadState {
+  const kept = { loaded: last.loaded, total: last.total };
+  if (storageFull(error))
+    return {
+      state: 'failed',
+      ...kept,
+      reason: '此设备的存储空间不足，载入停在这里：释放此设备的存储空间后点「重试」，从已载入的版本继续'
+    };
+  const network =
+    (error instanceof CollaborationError && (error.code === 'network' || error.code === 'offline')) ||
+    isNetworkError(error);
+  return {
+    state: network ? 'paused' : 'failed',
+    ...kept,
+    reason: error instanceof Error ? error.message : '操作失败'
+  };
+}
+
+/** 本机存储写不下（浏览器的配额错误，或平台把它包了一层）。 */
+function storageFull(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  return error.name === 'QuotaExceededError' || /quota/i.test(error.message) || storageFull(error.cause);
 }

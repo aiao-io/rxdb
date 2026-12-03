@@ -15,6 +15,7 @@ import {
   failNextCommands,
   fillSettled,
   firstOpenOnNewDevice,
+  freshOtp,
   inviteCard,
   issueInvitation,
   joinFromCard,
@@ -324,7 +325,8 @@ test('邀请已失效：已撤销、邀请人被降权、邀请人被移出，�
     expect(members.map(item => item.user_id)).not.toContain(account.id);
   const resent = await issueInvitation(admin, space, first.email, { id: revokedInvite.id, expectedVersion: 2 });
   const guest = await guestOf(browser, baseURL);
-  await login(guest.page, first, resent.target);
+  // 同一账号再登录一次要用新的验证码（上面已用过它这一个）
+  await login(guest.page, await freshOtp(request, first), resent.target);
   await expectInviteState(guest.page, 'joinable');
   await demoted.context.close();
   await removed.context.close();
@@ -454,7 +456,9 @@ test('已过期与重发：过期的邀请写明已过期、没有加入与拒�
   await expect(guest.page.getByTestId('invite-decline')).toHaveCount(0);
   // 重发：旧链接的令牌随之失效，卡片与「无效或不属于当前邮箱」相同，不消耗邀请；新链接可以加入
   const resent = await issueInvitation(admin, space, invitee.email, { id: short.id, expectedVersion: 1 });
+  // 同一地址（含 `#join=` 片段）上 goto 不重新载入、也不触发 hashchange：重新打开旧链接要刷新页面
   await guest.page.goto(short.link);
+  await guest.page.reload();
   await expectInviteState(guest.page, 'invalid');
   await guest.page.goto(resent.link);
   await expectInviteState(guest.page, 'joinable');

@@ -1,11 +1,20 @@
 import type { RelationFieldActionContext } from '@aiao/rxdb-model';
 import { EntityListComponent } from '@aiao/rxdb-model-angular';
-import { Component, computed, input, output, provideZonelessChangeDetection, type TemplateRef } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  output,
+  provideZonelessChangeDetection,
+  signal,
+  type TemplateRef
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import {
+  offerLocalImport,
   recordIdsFilter,
   recordListSearch,
   registerSpaceUnsavedSink,
@@ -17,7 +26,19 @@ import EntityListPage from './entity-list-page';
 vi.mock('@aiao/rxdb-i18n-angular', () => ({
   useI18n: () => ({ t: (key: string, values?: object) => (values ? `${key}:${JSON.stringify(values)}` : key) })
 }));
-vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => ({ config: { entities: [] } }) }));
+/** 该实体不带条件的记录数（`useCount` 的替身）：`null` 是还没数完。 */
+const counting = vi.hoisted(() => ({ total: null as number | null, queries: [] as unknown[] }));
+vi.mock('@aiao/rxdb-angular', () => ({
+  useRxDB: () => ({ config: { entities: [] } }),
+  useCount: (_entity: unknown, options: unknown) => {
+    counting.queries.push(options);
+    return {
+      value: signal(counting.total ?? 0),
+      hasValue: signal(counting.total !== null),
+      isLoading: signal(counting.total === null)
+    };
+  }
+}));
 vi.mock('../entities/entity-registry', () => ({ findWorkbenchEntity: () => ({}) }));
 
 /** 实体列表的替身：把收到的初始筛选与固定条件写出来。 */
@@ -167,5 +188,72 @@ describe('工作台路由与本机数据子树里的同一个页面（ADMIN-US-2
     } finally {
       unregister();
     }
+  });
+});
+
+describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
+  beforeEach(configureEntityRoutes);
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    shellLocation.set({ kind: 'local' });
+    offerLocalImport(null);
+    counting.total = null;
+    counting.queries.length = 0;
+  });
+
+  /** 把位置信号设为工作台，授权用给定的角色与权限。 */
+  function enterWorkbench(role: 'viewer' | 'editor', permissions: readonly string[]) {
+    shellLocation.set({
+      kind: 'space',
+      teamId: 'team',
+      appId: 'assets',
+      name: '工作台',
+      role,
+      permissions,
+      loading: false
+    });
+  }
+
+  it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，并给出「从本机数据导入…」，点它打开导入预览；数的是不带条件的记录数', async () => {
+    enterWorkbench('editor', ['read', 'edit']);
+    const open = vi.fn();
+    offerLocalImport(open);
+    counting.total = 0;
+    const { harness, root } = await page('/entities/assets/Asset');
+    const empty = root.querySelector<HTMLElement>('[data-testid="space-empty-state"]')!;
+    expect(empty.getAttribute('role')).toBe('status');
+    expect(empty.textContent).toContain('space.emptyTitle');
+    expect(empty.textContent).toContain('space.emptyAdd');
+    expect(empty.textContent).not.toContain('space.emptyReadonly');
+    root.querySelector<HTMLButtonElement>('[data-testid="space-empty-import"]')!.click();
+    expect(open).toHaveBeenCalledOnce();
+    expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
+    // 上下文区撤下导入入口（例如离线）：按钮随之消失，文字仍在
+    offerLocalImport(null);
+    await harness.fixture.whenStable();
+    expect(root.querySelector('[data-testid="space-empty-import"]')).toBeNull();
+    expect(root.querySelector('[data-testid="space-empty-state"]')).not.toBeNull();
+  });
+
+  it('只读成员：写明有编辑权的成员可以添加，没有动作', async () => {
+    enterWorkbench('viewer', ['read']);
+    offerLocalImport(vi.fn());
+    counting.total = 0;
+    const { root } = await page('/entities/assets/Asset');
+    const empty = root.querySelector<HTMLElement>('[data-testid="space-empty-state"]')!;
+    expect(empty.textContent).toContain('space.emptyReadonly');
+    expect(empty.querySelector('button')).toBeNull();
+  });
+
+  it.each([
+    { case: '有记录', total: 2, inWorkbench: true, url: '/entities/assets/Asset' },
+    { case: '还没数完', total: null, inWorkbench: true, url: '/entities/assets/Asset' },
+    { case: '本机数据子树里', total: 0, inWorkbench: false, url: '/local/entities/assets/Asset' }
+  ])('$case时没有空态', async ({ total, inWorkbench, url }) => {
+    if (inWorkbench) enterWorkbench('editor', ['read', 'edit']);
+    counting.total = total;
+    const { root } = await page(url);
+    expect(root.querySelector('[data-testid="entity-list-probe"]')).not.toBeNull();
+    expect(root.querySelector('[data-testid="space-empty-state"]')).toBeNull();
   });
 });

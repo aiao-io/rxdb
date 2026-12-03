@@ -7,14 +7,22 @@ export class MemoryLocks implements SpaceLocks {
 
   request<T>(
     name: string,
-    options: { mode?: 'exclusive' | 'shared'; ifAvailable?: boolean },
+    options: { mode?: 'exclusive' | 'shared'; ifAvailable?: boolean; signal?: AbortSignal },
     callback: (lock: unknown) => Promise<T> | T
   ): Promise<T> {
     const mode = options.mode ?? 'exclusive';
     if (!this.#grantable(name, mode)) {
       if (options.ifAvailable) return Promise.resolve(callback(null));
       return new Promise<T>((resolve, reject) => {
-        this.#queue.push({ name, mode, start: () => this.#run(name, mode, callback).then(resolve, reject) });
+        const waiting = { name, mode, start: () => this.#run(name, mode, callback).then(resolve, reject) };
+        this.#queue.push(waiting);
+        // 排队期间信号中止：撤出队列，按 Web Locks 以中止原因拒绝
+        options.signal?.addEventListener('abort', () => {
+          const index = this.#queue.indexOf(waiting);
+          if (index < 0) return;
+          this.#queue.splice(index, 1);
+          reject(options.signal!.reason);
+        });
       });
     }
     return this.#run(name, mode, callback);

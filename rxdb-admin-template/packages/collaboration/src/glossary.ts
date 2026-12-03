@@ -45,11 +45,13 @@ export const glossary: readonly GlossaryTerm[] = [
   { zh: '我的修改', en: 'My changes', retiredZh: ['同步中心'], retiredEn: ['sync center'] }
 ];
 
-/** 允许的固定搭配：停用说法落在这些词里不算违规（「命名空间」是实体的命名空间，不指这份数据）。 */
-export const allowedPhrasesZh: readonly string[] = ['团队分支', '命名空间', '同步中', '未同步'];
+/**
+ * 允许的固定搭配：停用说法落在这些词里不算违规（「命名空间」是实体的命名空间，「存储空间」是此设备的存储容量，都不指这份数据）。
+ */
+export const allowedPhrasesZh: readonly string[] = ['团队分支', '命名空间', '存储空间', '同步中', '未同步'];
 
 /** 英文的允许搭配。 */
-export const allowedPhrasesEn: readonly string[] = ['team branch', 'syncing', 'not synced'];
+export const allowedPhrasesEn: readonly string[] = ['team branch', 'storage space', 'syncing', 'not synced'];
 
 /** 主干保护的三档（C12「主干保护与一键合并」）：中文与英文的档名各只有这三个。 */
 export const protectionLevelWords: Readonly<Record<'none' | 'review' | 'stages', { zh: string; en: string }>> =

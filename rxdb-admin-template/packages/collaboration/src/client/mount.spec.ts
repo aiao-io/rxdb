@@ -2,8 +2,7 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollaborationError, type Identity, type InvitationPreview, type Notice } from '../model.js';
 import { snapshotGrants, spaceFeatureState } from '../space-features.js';
-import type { HeaderActions } from './chrome.js';
-import type { WorkspaceEntry } from './controller.js';
+import type { SpaceLoadState, WorkspaceEntry } from './controller.js';
 import { modal } from './elements.js';
 import { createInvitationLink } from './invitation-link.js';
 import { mountCollaboration, type SpaceRouteState } from './mount.js';
@@ -24,6 +23,8 @@ const h = vi.hoisted(() => {
   };
   const controllers: FakeController[] = [];
   const prs: FakePrs[] = [];
+  /** 登记到 UI SDK 常驻层的元素与各自的撤销次数（遮罩，ADMIN-US-250 AC#2）。 */
+  const layers = { bound: [] as Element[], released: 0 };
   const state = {
     /** PR 视图里已经渲染出来的讨论线程（详情加载完之前没有）。 */
     threads: [] as string[],
@@ -48,6 +49,8 @@ const h = vi.hoisted(() => {
     hasDeviceCopy = vi.fn(() => false);
     spaceLoading = false;
     spaceLoadFailed = false;
+    /** 首次载入的进度页状态（ADMIN-US-239）。 */
+    spaceLoad: SpaceLoadState | null = null;
     spaceLocksMissing = false;
     retrySpaceLoad = vi.fn(async () => undefined);
     workspace: WorkspaceEntry | null = null;
@@ -71,10 +74,17 @@ const h = vi.hoisted(() => {
     ensureSaved = vi.fn();
     trackPresence = vi.fn();
     pendingRequests = vi.fn((): unknown[] => []);
+    heldNotices: ReadonlySet<string> = new Set();
+    holdNotices = vi.fn();
+    mergedBranches = vi.fn((): unknown[] => []);
     messageDetail: { code: string; raw: string } | null = null;
     selectWorkspace = vi.fn(async (workspace: WorkspaceEntry) => {
       this.workspace = workspace;
-      this.snapshot = { prs: [{ id: 'p1', taskId: 't1', title: 'PR', status: 'review' }], root: 'root' };
+      this.snapshot = {
+        prs: [{ id: 'p1', taskId: 't1', title: 'PR', status: 'review' }],
+        root: 'root',
+        notifications: []
+      };
       this.changed();
     });
     leaveWorkspace = vi.fn(async () => {
@@ -85,11 +95,15 @@ const h = vi.hoisted(() => {
     openOffline = vi.fn(async () => undefined);
     // 同步工作台内核读的（ADMIN-US-230 ↓N、ADMIN-US-249 修改清零）
     localMainHead = vi.fn((): string | null => null);
-    pendingMain = vi.fn(async (): Promise<number | null> => null);
+    pendingPull = vi.fn(async (): Promise<number | null> => null);
     settleName = vi.fn(async () => undefined);
     gate: unknown = null;
     followed: string | null = null;
     resolveMoved = vi.fn(async () => undefined);
+    resolveMisplaced = vi.fn(async () => undefined);
+    acknowledgeMergedGate = vi.fn(() => {
+      this.gate = null;
+    });
     dismissFollowed = vi.fn(() => {
       this.followed = null;
       this.changed();
@@ -159,13 +173,13 @@ const h = vi.hoisted(() => {
     }
   }
   return {
+    layers,
     FakeController,
     FakePrs,
     judge,
     controllers,
     prs,
     state,
-    header: undefined as HeaderActions | undefined,
     perform: undefined as ((work: () => Promise<unknown>) => Promise<void>) | undefined,
     /** 「还不是成员」页的粘贴框解析成功之后调的函数（挂载方传给邀请入口的）。 */
     openInvitation: undefined as ((link: string) => void) | undefined,
@@ -179,12 +193,15 @@ const h = vi.hoisted(() => {
 type FakeController = InstanceType<typeof h.FakeController>;
 
 vi.mock('./controller.js', () => ({ CollaborationController: h.FakeController }));
+vi.mock('@ui-sdk/core', () => ({
+  bindPersistentLayer: (el: Element) => {
+    h.layers.bound.push(el);
+    return () => void h.layers.released++;
+  }
+}));
 vi.mock('./pr-view.js', () => ({ PullRequestView: h.FakePrs }));
 vi.mock('./chrome.js', () => ({
-  pageHeader: (_controller: unknown, actions: HeaderActions) => {
-    h.header = actions;
-    return document.createElement('header');
-  }
+  pageHeader: () => document.createElement('header')
 }));
 vi.mock('./team-picker.js', () => ({
   offlineTasks: (entries: { name: string }[]) => {
@@ -590,25 +607,37 @@ describe('进入唯一的工作台与地址驱动的分区（ADMIN-US-237，D-25
     expect(unavailable.textContent).toContain('浏览器不支持');
     expect(page.controller.selectWorkspace).not.toHaveBeenCalled();
   });
-  it('此设备首次载入期间不显示任何记录；载入失败停在载入失败页，点重试再载入（AC#2）', async () => {
+  it('此设备首次载入期间停在进度页、不显示任何记录；暂停与失败停在同一页写明原因，点重试续传；载完进入页面（ADMIN-US-237 AC#2、ADMIN-US-239 AC#1、AC#2、AC#11）', async () => {
     const page = setup(member);
     await settle();
     page.controller.spaceLoading = true;
+    page.controller.spaceLoad = { state: 'running', loaded: 100, total: 251, reason: null };
     page.controller.changed();
+    const loading = () => page.host.querySelector<HTMLElement>('[data-testid="space-loading"]');
     expect(page.view()).toBeUndefined();
-    expect(page.host.textContent).toContain('正在载入工作台…');
+    expect(loading()?.dataset['state']).toBe('running');
+    expect(loading()?.textContent).toContain('已载入 100 / 共 251 个版本');
     expect(page.host.querySelector('[data-view="shared"]')).toBeNull();
+    const shown = loading();
+    page.controller.spaceLoad = { state: 'running', loaded: 200, total: 251, reason: null };
+    page.controller.changed();
+    // 进度原地更新：同一个元素
+    expect(loading()).toBe(shown);
+    expect(loading()?.dataset['loaded']).toBe('200');
     page.controller.spaceLoading = false;
     page.controller.spaceLoadFailed = true;
+    page.controller.spaceLoad = { state: 'paused', loaded: 200, total: 251, reason: '网络已断开' };
     page.controller.changed();
-    const failed = page.host.querySelector<HTMLElement>('[data-testid="space-unavailable"]')!;
-    expect(failed.dataset['reason']).toBe('load-failed');
-    failed.querySelector<HTMLElement>('[data-testid="space-unavailable-retry"]')!.click();
+    expect(loading()?.dataset['state']).toBe('paused');
+    expect(page.host.querySelector('[data-testid="space-unavailable"]')).toBeNull();
+    expect(page.view()).toBeUndefined();
+    loading()!.querySelector<HTMLElement>('[data-testid="space-loading-retry"]')!.click();
     await settle();
     expect(page.controller.retrySpaceLoad).toHaveBeenCalledTimes(1);
     page.controller.spaceLoadFailed = false;
+    page.controller.spaceLoad = null;
     page.controller.changed();
-    expect(page.host.querySelector('[data-testid="space-unavailable"]')).toBeNull();
+    expect(loading()).toBeNull();
     expect(page.view()).toBe('no-task');
   });
   it('实体页有未保存的输入时，去本机数据、工作台里的另一个菜单与后退都被拦下并提示；只换查询参数放行；输入保存或取消后放行；卸载后不再拦（ADMIN-US-237 AC#8、ADMIN-US-238 AC#4）', async () => {
@@ -916,6 +945,25 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     await settle();
     expect(document.querySelector('[data-testid="space-gate"]')).toBeNull();
   });
+  it('遮罩打开期间登记为 UI SDK 的常驻层、撤掉时注销：实体表单这类模态层不把遮罩里的按下当外部按下吞掉点击（ADMIN-US-250 AC#2）', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    h.layers.bound.length = 0;
+    h.layers.released = 0;
+    const page = setup(member);
+    await settle();
+    page.controller.gate = { reason: 'moved', from: '调价', to: '补货' };
+    page.controller.changed();
+    await settle();
+    const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(h.layers.bound).toEqual([gate]);
+    expect(h.layers.released).toBe(0);
+    page.controller.gate = null;
+    page.controller.changed();
+    await settle();
+    expect(h.layers.released).toBe(1);
+  });
   it('本页自己的独占段：遮罩立即挡住但晚一点显出来；撤掉后焦点还给同一标识的元素（被重绘换掉的芯片）', async () => {
     window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
       this.setAttribute('open', '');
@@ -959,6 +1007,25 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     actions[0]!.click();
     await settle();
     expect(page.controller.resolveMoved).toHaveBeenCalledWith('back');
+    // 放弃输入要二次确认（AC#2）：先换成确认，「返回」回到两个出路，「确认放弃」才放弃并跟随
+    const actionOf = (name: string) =>
+      document.querySelector<HTMLElement>(`[data-testid="space-gate-action"][data-action="${name}"]`)!;
+    actionOf('discard-follow').click();
+    await settle();
+    expect(page.controller.resolveMoved).toHaveBeenCalledTimes(1);
+    const confirming = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(confirming.textContent).toContain('放弃这张表单里未保存的输入，跟随到「补货」？放弃的输入不能恢复');
+    expect(
+      [...confirming.querySelectorAll<HTMLElement>('[data-testid="space-gate-action"]')].map(n => n.dataset['action'])
+    ).toEqual(['discard-cancel', 'discard-confirm']);
+    actionOf('discard-cancel').click();
+    await settle();
+    expect(document.querySelector('[data-action="switch-back"]')).not.toBeNull();
+    actionOf('discard-follow').click();
+    await settle();
+    actionOf('discard-confirm').click();
+    await settle();
+    expect(page.controller.resolveMoved).toHaveBeenLastCalledWith('follow');
     page.controller.gate = null;
     page.controller.followed = '补货';
     page.controller.changed();
@@ -987,6 +1054,63 @@ describe('空间的遮罩与跟随提示（ADMIN-US-250）', () => {
     actions[0]!.click();
     await settle();
     expect(page.route.navigate).toHaveBeenLastCalledWith('/local');
+  });
+  it('misplaced：写明哪条记录存到了哪条分支、保存没有回退；唯一的出路是「知道了」（ADMIN-US-250 AC#9）', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member);
+    await settle();
+    page.controller.gate = { reason: 'misplaced', entity: 'Item', record: 'r1', branch: '补货', branchId: 'b' };
+    page.controller.changed();
+    await settle();
+    const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(gate.dataset['reason']).toBe('misplaced');
+    expect(gate.textContent).toContain('刚才保存的记录（Item r1）存到了分支「补货」，保存没有回退');
+    const actions = [...gate.querySelectorAll<HTMLElement>('[data-testid="space-gate-action"]')];
+    expect(actions.map(node => node.dataset['action'])).toEqual(['acknowledge']);
+    expect(actions[0]!.textContent).toBe('知道了');
+    actions[0]!.click();
+    await settle();
+    expect(page.controller.resolveMisplaced).toHaveBeenCalledOnce();
+  });
+});
+
+describe('已合并的遮罩（ADMIN-US-235 AC#2、AC#5）', () => {
+  it('写明分支已合并与去向，动作为拉取与继续编辑；有未保存的输入时拉取停用并写明原因；继续编辑交给控制器记下已确认', async () => {
+    window.HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    const page = setup(member);
+    await settle();
+    page.controller.gate = { reason: 'merged', branchId: 't', branch: '调价', unpushed: false };
+    page.controller.changed();
+    await settle();
+    const gate = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(gate.dataset['reason']).toBe('merged');
+    expect(gate.textContent).toContain('分支「调价」已合并');
+    expect(gate.textContent).toContain('拉取后回到主干，看到合并后的数据');
+    const pull = gate.querySelector<HTMLElement>('[data-testid="merged-gate-pull"]')!;
+    expect(pull.textContent).toBe('拉取');
+    expect(pull.getAttribute('aria-disabled')).toBeNull();
+    gate.querySelector<HTMLElement>('[data-testid="merged-gate-continue"]')!.click();
+    await settle();
+    expect(page.controller.acknowledgeMergedGate).toHaveBeenCalledOnce();
+    // 有未推送的修改与未保存的输入
+    page.controller.unsavedInput = true;
+    page.controller.gate = { reason: 'merged', branchId: 't', branch: '调价', unpushed: true };
+    page.controller.changed();
+    await settle();
+    const again = document.querySelector<HTMLElement>('[data-testid="space-gate"]')!;
+    expect(again.textContent).toContain('未推送的修改将在拉取时搬到一条以最新主干为起点的新分支');
+    const blocked = again.querySelector<HTMLElement>('[data-testid="merged-gate-pull"]')!;
+    expect(blocked.getAttribute('aria-disabled')).toBe('true');
+    expect(again.querySelector(`#${blocked.getAttribute('aria-describedby')}`)?.textContent).toBe(
+      '有未保存的输入：先保存或取消，再拉取'
+    );
+    blocked.click();
+    await settle();
+    expect(page.controller.acknowledgeMergedGate).toHaveBeenCalledOnce();
   });
 });
 

@@ -72,9 +72,25 @@ const stackDatabase = `rxdb-supabase-db-${stackId}`;
 const stackGateway = `rxdb-supabase-kong-${stackId}`;
 const mode = process.env['ADMIN_E2E_COMMANDS'] ?? 'node';
 if (mode !== 'node' && mode !== 'edge') throw new Error(`ADMIN_E2E_COMMANDS must be node or edge, got ${mode}`);
-/** ADMIN-US-226 的验证项目（`ADMIN_E2E_VALIDATION=1`）：另开 8311 托管测试专用页（`dist/validation-page`），不进三端产物。 */
+/**
+ * 本机端口：三端产物、夹具、命令入口与验证页依次占用起始端口之后的六个（默认 8306～8311）。另起一组端口
+ * （`ADMIN_E2E_PORT_BASE`，与 `playwright.config.ts` 同一个变量）可以与另一次运行并行，各连自己的一次性栈。
+ */
+const portBase = Number(process.env['ADMIN_E2E_PORT_BASE'] ?? '8306');
+if (!Number.isInteger(portBase)) throw new Error('ADMIN_E2E_PORT_BASE must be an integer port');
+const ports = {
+  react: portBase,
+  angular: portBase + 1,
+  vue: portBase + 2,
+  fixtures: portBase + 3,
+  commands: portBase + 4,
+  validation: portBase + 5
+};
+/** ADMIN-US-226 的验证项目（`ADMIN_E2E_VALIDATION=1`）：另开验证页端口托管测试专用页（`dist/validation-page`），不进三端产物。 */
 const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
-const origins = [8306, 8307, 8308, ...(validation ? [8311] : [])].map(port => `http://127.0.0.1:${port}`).join(',');
+const origins = [ports.react, ports.angular, ports.vue, ...(validation ? [ports.validation] : [])]
+  .map(port => `http://127.0.0.1:${port}`)
+  .join(',');
 // 产品的数据模式清单：每个测试工作区初始化时登记为第一个数据模式版本，与正式初始化相同
 const schema = parseSchemaManifest(
   JSON.parse(await readFile(path.join(root, 'rxdb-admin-template/schema/collaboration-schema.json'), 'utf8'))
@@ -206,8 +222,8 @@ try {
       // 内部错误由默认的上报器脱敏后写标准错误（ADMIN_ERROR <JSON>），进测试日志
     );
     servers.push(service.server);
-    await listen(service.server, 8310);
-    commandBase = 'http://127.0.0.1:8310';
+    await listen(service.server, ports.commands);
+    commandBase = `http://127.0.0.1:${ports.commands}`;
   }
   fixtures = fixtureService({
     auth,
@@ -221,11 +237,11 @@ try {
   // 测试夹具：建账号与工作区、签发验证码；两种模式都由本进程提供，命令入口不在这里
   const fixtureServer = createServer((request, response) => fixtures.handle(request, response));
   servers.push(fixtureServer);
-  await listen(fixtureServer, 8309);
+  await listen(fixtureServer, ports.fixtures);
   for (const [framework, port] of [
-    ['react', 8306],
-    ['angular', 8307],
-    ['vue', 8308]
+    ['react', ports.react],
+    ['angular', ports.angular],
+    ['vue', ports.vue]
   ]) {
     const directory =
       framework === 'angular' ?
@@ -241,7 +257,7 @@ try {
     const directory = path.join(root, 'rxdb-admin-template/packages/collaboration/dist/validation-page');
     const server = createServer((request, response) => void serve(request, response, directory));
     servers.push(server);
-    await listen(server, 8311);
+    await listen(server, ports.validation);
   }
   console.info(`Collaboration browser fixtures ready (commands: ${mode} at ${commandBase})`);
 } catch (error) {

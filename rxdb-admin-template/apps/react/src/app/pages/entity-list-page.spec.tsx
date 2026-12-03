@@ -1,13 +1,26 @@
 import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import type { EntityListProps } from '@aiao/rxdb-model-react';
-import { recordIdsFilter, recordListSearch } from '@rxdb-admin-template/collaboration/auth';
+import {
+  offerLocalImport,
+  recordIdsFilter,
+  recordListSearch,
+  shellLocation
+} from '@rxdb-admin-template/collaboration/auth';
 import { act, cleanup, render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 import EntityListPage from './entity-list-page';
 
-vi.mock('@aiao/rxdb-react', () => ({ useRxDB: () => ({ config: { entities: [] } }) }));
+/** 该实体不带条件的记录数（`useCount` 的替身）：`null` 是还没数完。 */
+const counting = vi.hoisted(() => ({ total: null as number | null, queries: [] as unknown[] }));
+vi.mock('@aiao/rxdb-react', () => ({
+  useRxDB: () => ({ config: { entities: [] } }),
+  useCount: (_entity: unknown, options: unknown) => {
+    counting.queries.push(options);
+    return { value: counting.total ?? 0, hasValue: counting.total !== null, isLoading: counting.total === null };
+  }
+}));
 vi.mock('../entities/entity-registry', () => ({ findWorkbenchEntity: () => ({}) }));
 /** 实体列表的替身：把收到的初始筛选与固定条件写出来。 */
 vi.mock('@aiao/rxdb-model-react', () => ({
@@ -74,5 +87,71 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
     expect(probe(view).fixedQuery).toBeNull();
     expect(view.getByTestId('space-entity-record-list-expired').textContent).toBe(i18n.t('space.recordListExpired'));
     expect(view.queryByTestId('space-entity-show-all')).toBeNull();
+  });
+});
+
+describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
+  afterEach(() => {
+    cleanup();
+    shellLocation.set({ kind: 'local' });
+    offerLocalImport(null);
+    counting.total = null;
+    counting.queries.length = 0;
+  });
+
+  /** 把位置信号设为工作台，授权用给定的角色与权限。 */
+  function enterWorkbench(role: 'viewer' | 'editor', permissions: readonly string[]) {
+    shellLocation.set({
+      kind: 'space',
+      teamId: 'team',
+      appId: 'assets',
+      name: '工作台',
+      role,
+      permissions,
+      loading: false
+    });
+  }
+
+  it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，并给出「从本机数据导入…」，点它打开导入预览；数的是不带条件的记录数', async () => {
+    enterWorkbench('editor', ['read', 'edit']);
+    const open = vi.fn();
+    offerLocalImport(open);
+    counting.total = 0;
+    const { view } = page('/entities/assets/Asset');
+    const empty = view.getByTestId('space-empty-state');
+    expect(empty.getAttribute('role')).toBe('status');
+    expect(empty.textContent).toContain(i18n.t('space.emptyTitle'));
+    expect(empty.textContent).toContain(i18n.t('space.emptyAdd'));
+    expect(empty.textContent).not.toContain(i18n.t('space.emptyReadonly'));
+    await act(async () => view.getByTestId('space-empty-import').click());
+    expect(open).toHaveBeenCalledOnce();
+    expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
+    // 上下文区撤下导入入口（例如离线）：按钮随之消失，文字仍在
+    await act(async () => offerLocalImport(null));
+    expect(view.queryByTestId('space-empty-import')).toBeNull();
+    expect(view.getByTestId('space-empty-state')).toBeTruthy();
+  });
+
+  it('只读成员：写明有编辑权的成员可以添加，没有动作', () => {
+    enterWorkbench('viewer', ['read']);
+    offerLocalImport(vi.fn());
+    counting.total = 0;
+    const { view } = page('/entities/assets/Asset');
+    const empty = view.getByTestId('space-empty-state');
+    expect(empty.textContent).toContain(i18n.t('space.emptyReadonly'));
+    expect(empty.querySelector('button')).toBeNull();
+  });
+
+  it('有记录、还没数完与本机数据子树里都没有空态', () => {
+    enterWorkbench('editor', ['read', 'edit']);
+    counting.total = 2;
+    expect(page('/entities/assets/Asset').view.queryByTestId('space-empty-state')).toBeNull();
+    cleanup();
+    counting.total = null;
+    expect(page('/entities/assets/Asset').view.queryByTestId('space-empty-state')).toBeNull();
+    cleanup();
+    counting.total = 0;
+    shellLocation.set({ kind: 'local' });
+    expect(page('/entities/assets/Asset').view.queryByTestId('space-empty-state')).toBeNull();
   });
 });

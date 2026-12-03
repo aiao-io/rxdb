@@ -79,6 +79,16 @@ describe('底部状态栏的同步状态（ADMIN-US-227；ADMIN-US-249 AC#26）'
     expect(host.querySelector('[data-testid="sync-relogin"]')).toBeNull();
   });
 
+  it('有修改长期未推送（ADMIN-US-234 AC#8）：状态文字不变，读屏描述带上同一条提醒', () => {
+    const host = document.createElement('div') as unknown as HTMLElement;
+    const workbench = { ...source({}), stale: { count: 3, days: 9, taskId: 'a' } };
+    mountSyncStatus(host, { workbench });
+    const status = host.querySelector<HTMLElement>('[data-testid="sync-status"]')!;
+    expect(status.textContent).toBe('在线');
+    const described = host.querySelector(`[id="${status.getAttribute('aria-describedby')}"]`);
+    expect(described?.textContent).toContain('有 3 项修改已在此设备上停留 9 天未推送');
+  });
+
   it('状态标识是 role="status"，跟随内核不刷新即变；检查过之后显示上次检查时间；卸载后清空', () => {
     const host = document.createElement('div') as unknown as HTMLElement;
     const workbench = source({});

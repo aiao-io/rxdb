@@ -108,6 +108,13 @@
 
 按 AC#18，两条都关闭（`Resolved`，以记录里的复核事件为准）之前，预览函数与拒绝命令不合入。
 
+### 关闭情况（2026-12-03 补记）
+
+上表的「评审时状态」保留评审当时的事实。两条此后都已修复并经未参与修复的复核者复核为 `Resolved`，依据是各记录末尾的修复与复核事件：
+
+- RV-01a23558153a7b788b7716c64697eb6b：成员命令把「已拒绝的邀请再拒绝」「同一人再接受已接受的邀请」标为状态重放，引擎对状态重放不写通知、审计与回执、不推进修订号（`src/server/membership.ts` 的 `stateReplay()`、`src/server/engine.ts` 的 `execute()`）。回归在内存引擎（`src/server/invitations.spec.ts`）与真实 PostgreSQL（`src/server/repository.integration.spec.ts` 的 re-declining 用例：版本行、审计、操作记录与 Realtime 消息都不变）上各一条，修复前红、修复后绿。修复事件 `EV-01a23a6c933377e58db5a013b0ea8fd3`，复核事件 `EV-01a23a7453807e5a9eb4a8c705b35d83`。
+- RV-01a2355815957495acce9fc833226e2d：登录页地址的拼法收进协作包 `auth` 入口的 `loginUrl()`（`src/client/login-url.ts`），账号菜单的「登录」与三端门禁共用；新增「当前地址带邀请片段时点「登录」，令牌只在登录页地址的片段里」的单测。修复事件 `EV-01a23a6c93d675dfb90cd547e3b99eaf`，复核事件 `EV-01a23a7453b77b8e91c3f26bb2de5005`。
+
 ## 待核实线索与残余风险
 
 以下各条没有建 review：要么找不到触发路径，要么属于既有设计或部署配置，要么是其他 AC 的证据缺口。

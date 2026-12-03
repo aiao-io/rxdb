@@ -4,18 +4,20 @@
  * @remarks
  * `not-member` 就是「还不是成员」页（契约 C12「一个工作台」）：读不到部署的工作区，此设备也没有该身份锁定的副本；页面里是
  * 邀请的落地卡片（挂载方经 `lead` 传入，显示在说明之上）与粘贴邀请链接的框（经 `extra`，在说明之下，ADMIN-US-245）。
- * ADMIN-US-240 把说明换成「还不是成员」的引导。
+ * ADMIN-US-240 把说明换成「还不是成员」的引导（标识 `onboarding-not-member`）：一句话写明这里是成员共享的工作台、需要由工作台的管理员
+ * 邀请加入，以及下方从邀请链接加入的入口。
  * `no-access` 是曾是成员、此设备留有该身份锁定的副本，ADMIN-US-233 补上保留的未推送项数与出路；这一页同样给出落地卡片与粘贴框
  * （ADMIN-US-240：两页都给出从邀请链接加入的路径，被移出的人再收到新邀请时从这里重新加入）。每种原因都给出下一步；
  * 后续故事在同一组件上追加原因（ADMIN-US-242、ADMIN-US-250、ADMIN-US-234）。
  */
+import { deviceDataOpener } from './device-data-entry.js';
 import { button, element, emptyState } from './elements.js';
 import type { IconName } from './icons.js';
 import { tx } from './translate.js';
 
 /** 不能进入的原因。 */
 export type SpaceUnavailableReason =
-  'not-member' | 'no-access' | 'offline-first-entry' | 'locked' | 'load-failed' | 'locks-unavailable';
+  'not-member' | 'no-access' | 'offline-first-entry' | 'locked' | 'load-failed' | 'locks-unavailable' | 'removed';
 
 /** 说明页的下一步。 */
 export interface SpaceUnavailableActions {
@@ -23,6 +25,8 @@ export interface SpaceUnavailableActions {
   readonly signIn: () => void;
   /** 重新进入（首次载入失败之后） */
   readonly retry: () => void;
+  /** 重新载入页面（工作台副本被移除之后，ADMIN-US-234）：走首次载入 */
+  readonly reload: () => void;
 }
 
 /** 挂载说明页的选项。 */
@@ -37,13 +41,18 @@ export interface SpaceUnavailableOptions {
   readonly events?: EventTarget;
   /** 当前是否联网；缺省读 `navigator.onLine` */
   readonly online?: () => boolean;
+  /**
+   * 无权访问页上的说明（ADMIN-US-233 AC#4）：此设备保留并锁定的未推送项数（读本机记录，服务端此时已读不到），以及这一次被移出时
+   * 表单里有没有未保存的输入（只在不刷新的那一次写）。只对 `no-access` 生效
+   */
+  readonly left?: { readonly unpushed: number; readonly inputLost: boolean };
 }
 
 const content: Record<SpaceUnavailableReason, { icon: IconName; title: string; text: string }> = {
   'not-member': {
     icon: 'user-plus',
     title: '还不是成员',
-    text: '需要先接受工作台管理员发来的邀请。登录不会自动成为管理员。'
+    text: '这里是成员共享的工作台，需要由工作台的管理员邀请加入：把收到的邀请链接粘贴到下面即可加入。登录不会自动成为管理员。'
   },
   'no-access': {
     icon: 'circle-x',
@@ -69,6 +78,11 @@ const content: Record<SpaceUnavailableReason, { icon: IconName; title: string; t
     icon: 'triangle-alert',
     title: '载入失败',
     text: '工作台的首次载入没有完成，此设备上不显示载入了一半的数据。可以重试。'
+  },
+  removed: {
+    icon: 'trash-2',
+    title: '工作台副本已移除',
+    text: '此设备上的工作台副本已移除，页面不会自动重新载入。需要时点「重新载入」，从云端重新载入工作台。'
   }
 };
 
@@ -85,9 +99,17 @@ export function mountSpaceUnavailable(host: HTMLElement, options: SpaceUnavailab
   const events = options.events ?? window;
   const { icon, title, text } = content[reason];
   const step = next();
-  const page = emptyState(icon, title, text, step ? [step] : []);
+  // 「还不是成员」页的说明带 `onboarding-not-member`（ADMIN-US-240）：不写工作台名、不显示任何工作台数据（C12「一个工作台」）
+  const page = emptyState(
+    icon,
+    title,
+    text,
+    step ? [step] : [],
+    reason === 'not-member' ? 'onboarding-not-member' : undefined
+  );
   page.dataset['testid'] = 'space-unavailable';
   page.dataset['reason'] = reason;
+  if (reason === 'no-access' && options.left) page.append(leftNotice(options.left));
   if (options.extra) page.append(options.extra);
   host.replaceChildren(...(options.lead ? [options.lead, page] : [page]));
   const signIn = page.querySelector<HTMLButtonElement>('[data-testid="space-unavailable-sign-in"]');
@@ -114,6 +136,7 @@ export function mountSpaceUnavailable(host: HTMLElement, options: SpaceUnavailab
    */
   function next(): HTMLElement | null {
     if (reason === 'load-failed') return action('重试', actions.retry, 'refresh-cw', 'space-unavailable-retry');
+    if (reason === 'removed') return action('重新载入', actions.reload, 'refresh-cw', 'space-unavailable-reload');
     if (reason !== 'locked') return null;
     const wrapper = element('div', '', 'flex flex-col items-center gap-1');
     const login = action(
@@ -131,6 +154,34 @@ export function mountSpaceUnavailable(host: HTMLElement, options: SpaceUnavailab
     wrapper.append(login, offlineNote);
     return wrapper;
   }
+}
+
+/**
+ * 被移出之后的说明（`space-left-notice`，`data-reason="removed"`，`data-unpushed` 为保留的项数）：已不是工作台的成员、此设备
+ * 保留并锁定了几项未推送的修改、当时表单里未保存的输入没有保留，以及重新被邀请加入后解锁。ADMIN-US-272 的主动退出复用它并加 `left`。
+ */
+function leftNotice(left: { readonly unpushed: number; readonly inputLost: boolean }): HTMLElement {
+  const node = element('div', '', 'mx-auto max-w-xl space-y-1 rounded-box bg-base-200 px-4 py-3 text-start text-sm');
+  node.setAttribute('role', 'status');
+  node.dataset['testid'] = 'space-left-notice';
+  node.dataset['reason'] = 'removed';
+  node.dataset['unpushed'] = String(left.unpushed);
+  node.append(element('p', '你已不是工作台的成员（被移出或被停用），账号仍保持登录。', 'font-medium'));
+  if (left.unpushed)
+    node.append(element('p', tx('此设备保留并锁定了 {v0} 项未推送的修改。', { v0: left.unpushed }), '', true));
+  if (left.inputLost) node.append(element('p', '当时表单里未保存的输入没有保留。'));
+  node.append(element('p', '重新被邀请加入后，这些修改解锁、可以继续：从邀请链接加入即可。'));
+  // 另一条出路：不再需要时到「此设备上的数据」移除这份副本（ADMIN-US-233 AC#4）
+  const open = deviceDataOpener();
+  if (open) {
+    const row = element('p', '', 'flex flex-wrap items-center gap-2');
+    row.append(element('span', '不再需要时，可以到「此设备上的数据」移除这份副本。'));
+    row.append(
+      button('此设备上的数据', open, false, { tone: 'ghost', icon: 'hard-drive', testid: 'space-left-device-data' })
+    );
+    node.append(row);
+  }
+  return node;
 }
 
 function action(label: string, run: () => void, icon: IconName, testid: string): HTMLButtonElement {

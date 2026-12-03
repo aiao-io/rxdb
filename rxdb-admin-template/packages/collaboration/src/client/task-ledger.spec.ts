@@ -142,6 +142,71 @@ describe('身份进入过的工作台（ADMIN-US-237，C12「一个工作台」�
   });
 });
 
+describe('工作台级记录：上次打开时间与按工作台删除（ADMIN-US-234 AC#5）', () => {
+  const scope = { userId: 'alice', teamId: 'team', appId: 'app' };
+
+  it('上次打开时间按 用户 × 工作台 记下，跨实例可读；没记过时为 null', () => {
+    const storage = memoryStorage();
+    new TaskLedger(storage).markOpened(scope, 1234);
+    expect(new TaskLedger(storage).opened(scope)).toBe(1234);
+    expect(new TaskLedger(storage).opened({ ...scope, userId: 'bob' })).toBeNull();
+  });
+
+  it('首次载入的进度（ADMIN-US-239）：载入中记下已载入与总数，换账号各自独立；载完之后不再有进度；读不懂的值当作没有', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    expect(ledger.spaceLoadProgress(scope)).toBeNull();
+    ledger.setSpaceLoadProgress(scope, { loaded: 100, total: 250 });
+    expect(ledger.spaceLoadProgress(scope)).toEqual({ loaded: 100, total: 250 });
+    expect(ledger.spaceLoaded(scope)).toBe(false);
+    expect(ledger.spaceLoadProgress({ ...scope, userId: 'bob' })).toBeNull();
+    ledger.setSpaceLoadProgress(scope, { loaded: 100, total: null });
+    expect(ledger.spaceLoadProgress(scope)).toEqual({ loaded: 100, total: null });
+    ledger.markSpaceLoaded(scope);
+    expect(ledger.spaceLoadProgress(scope)).toBeNull();
+    expect(ledger.spaceLoaded(scope)).toBe(true);
+    const key = [...storage.keys()].find(item => item.includes('space-loaded'))!;
+    storage.setItem(key, '{坏了');
+    expect(ledger.spaceLoadProgress(scope)).toBeNull();
+    expect(ledger.spaceLoaded(scope)).toBe(false);
+  });
+
+  it('按工作台删除：这个工作台的分支条目、首次载入标记、主干头、拉取标记、主干保护、待确认请求、上次打开时间与进入记录都清掉；别的账号与别的工作台不动', () => {
+    const storage = memoryStorage();
+    const ledger = new TaskLedger(storage);
+    ledger.write(context('a'), () => entry('a'));
+    ledger.write(context('b'), () => entry('b'));
+    ledger.write(context('o', 'alice', 'other'), () => entry('o', 'alice', 'other'));
+    ledger.write(context('c', 'bob'), () => entry('c', 'bob'));
+    ledger.markSpaceLoaded(scope);
+    ledger.setMainHead(scope, 'head');
+    ledger.setPullOrigin(scope, 'task/a/1');
+    ledger.rememberProtection(scope, { version: 1, stages: [], readAt: 1 });
+    ledger.writePending(scope, {
+      operationId: 'op',
+      command: { type: 'thread', operationId: 'op' },
+      taskId: null,
+      createdAt: 1
+    } as unknown as PendingRequest);
+    ledger.markOpened(scope, 1);
+    ledger.rememberWorkbench('alice', { teamId: 'team', appId: 'app', name: '工作台' });
+    ledger.rememberWorkbench('bob', { teamId: 'team', appId: 'app', name: '工作台' });
+    ledger.markSpaceLoaded({ ...scope, userId: 'bob' });
+    ledger.removeWorkbench(scope);
+    expect(ledger.list('alice').map(item => item.context.taskId)).toEqual(['o']);
+    expect(ledger.spaceLoaded(scope)).toBe(false);
+    expect(ledger.mainHead(scope)).toBeNull();
+    expect(ledger.pullOrigin(scope)).toBeNull();
+    expect(ledger.protection(scope)).toBeNull();
+    expect(ledger.pendingRequests(scope)).toEqual([]);
+    expect(ledger.opened(scope)).toBeNull();
+    expect(ledger.workbench('alice')).toBeNull();
+    expect(ledger.list('bob')).toHaveLength(1);
+    expect(ledger.workbench('bob')).not.toBeNull();
+    expect(ledger.spaceLoaded({ ...scope, userId: 'bob' })).toBe(true);
+  });
+});
+
 describe('自动重试期限：比服务端回执保留期早一天', () => {
   it('期限内可以自动重试，到期或没有有效时间时不再自动重试', () => {
     expect(autoRetryWindowMs).toBe(receiptRetentionMs - 86_400_000);

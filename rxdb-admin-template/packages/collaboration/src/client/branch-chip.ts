@@ -1,7 +1,17 @@
 import { CollaborationError } from '../model.js';
 import { carryAdvice, carryRefusedLead, problemParts, type CarryProblem } from './carry.js';
 import type { BranchMenuItem, CollaborationController } from './controller.js';
-import { alert, button, element, input, modal, modalActions, userElement, withUserContent } from './elements.js';
+import {
+  alert,
+  button,
+  element,
+  input,
+  modal,
+  modalActions,
+  replaceChanged,
+  userElement,
+  withUserContent
+} from './elements.js';
 import { icon } from './icons.js';
 import { mainActionLabels, mainActionReasonText, runMainAction } from './main-action.js';
 import { focusOpenForm } from './space-leave.js';
@@ -52,7 +62,7 @@ export function mountBranchChip(host: HTMLElement, options: BranchChipOptions): 
     const branch = workbench.state.branch;
     const focused =
       host.contains(document.activeElement) ? document.activeElement?.getAttribute('data-menu-key') : null;
-    host.replaceChildren(...(branch ? [dropdown(branch)] : []));
+    replaceChanged(host, branch ? [dropdown(branch)] : []);
     placeMenu();
     if (focused) host.querySelector<HTMLElement>(`[data-menu-key="${focused}"]`)?.focus();
   };

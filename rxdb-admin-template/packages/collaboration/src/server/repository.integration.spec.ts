@@ -589,6 +589,42 @@ describe('PostgreSQL transaction and RLS boundary', () => {
       await expect(op({ type: 'accept_invite', id: 'invite', tokenHash: 'old' }, user)).rejects.toThrow();
     }
   });
+  it('re-declining an already declined invitation is a pure read: no audit, receipt, version bump or broadcast (RV-01a23558153a7b788b7716c64697eb6b)', async () => {
+    const seed = { ...input, teamId: randomUUID(), bootstrapKey: randomUUID() };
+    await repository.initialize(seed);
+    const user = { id: randomUUID(), email: 'declined@example.test', verified: true };
+    const op = (data: Record<string, unknown>, actor = admin) =>
+      repository.operation(actor, seed.teamId, seed.appId, command(data));
+    await op({
+      type: 'invite',
+      id: 'invite',
+      email: user.email,
+      permissions: ['read'],
+      tokenHash: 'token',
+      expiresAt: Date.now() + 60000,
+      expectedVersion: 0
+    });
+    const first = await op({ type: 'decline_invite', id: 'invite', tokenHash: 'token' }, user);
+    const where = [seed.teamId, seed.appId];
+    const snapshot = async () => ({
+      revision: (
+        await pool.query(
+          'SELECT revision FROM public.admin_workspace_versions WHERE team_id = $1 AND app_id = $2',
+          where
+        )
+      ).rows,
+      audit: (await pool.query('SELECT id FROM public.admin_audit WHERE team_id = $1 AND app_id = $2', where)).rowCount,
+      operations: (
+        await pool.query('SELECT operation_id FROM admin_private.operations WHERE team_id = $1 AND app_id = $2', where)
+      ).rowCount,
+      messages: (await pool.query('SELECT id FROM realtime.messages WHERE topic LIKE $1', [`%${seed.teamId}%`]))
+        .rowCount
+    });
+    const before = await snapshot();
+    for (let round = 0; round < 3; round++)
+      expect(await op({ type: 'decline_invite', id: 'invite', tokenHash: 'token' }, user)).toEqual(first);
+    expect(await snapshot()).toEqual(before);
+  });
   it('orders merge races with revocation, change requests, reopened threads, source edits and target merges', async () => {
     for (const race of ['revoke', 'review', 'thread', 'source', 'target']) {
       const seed = { ...input, teamId: randomUUID(), bootstrapKey: randomUUID() };

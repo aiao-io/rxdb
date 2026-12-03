@@ -5,7 +5,9 @@
 export { mountAccount, type AccountMenuOptions } from './client/account-menu.js';
 export { carriesInvitation } from './client/invitation-link.js';
 export { mountLocalDataBanner, type LocalDataBannerOptions } from './client/local-data-banner.js';
+export { localImportEntry, offerLocalImport } from './client/local-import-entry.js';
 export { mountLogin, type LoginPageOptions } from './client/login-page.js';
+export { loginUrl } from './client/login-url.js';
 export { mountPushableBadge, type PushableBadgeModule, type PushableBadgeOptions } from './client/pushable-badge.js';
 export {
   recordFilterParam,
@@ -57,6 +59,7 @@ export {
   type SpaceTabs,
   type WorkbenchPageEntry
 } from './client/space-directory.js';
+export { spaceEmptyState, type SpaceEmptyState } from './client/space-empty-state.js';
 // 功能权限表（ADMIN-US-242）：外壳的侧栏、三端的门与实体页的只读说明经它判定；纯数据与纯函数，不带协作的其余代码进首屏
 export {
   canLeaveSpace,

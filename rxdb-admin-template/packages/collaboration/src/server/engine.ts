@@ -17,7 +17,7 @@ import { parseSchemaManifest } from '../schema.js';
 import { authorize, editTask, taskFor } from './access.js';
 import { discussionCommand, discussionPlan, notify } from './discussion.js';
 import { governanceCommand, governancePlan } from './governance.js';
-import { membershipCommand } from './membership.js';
+import { membershipCommand, stateReplay } from './membership.js';
 import { noEffects, noFacts, type Effects, type Facts, type Plan } from './plan.js';
 import { schemaCommand, schemaPlan } from './schemas.js';
 import { taskCommand, taskPlan } from './tasks.js';
@@ -165,6 +165,8 @@ export function execute(
     schemaCommand(next, user, command, run) ??
     discussionCommand(next, user, command, env, run);
   demand(result, 'invalid', '不支持的操作');
+  // 状态重放是纯读：副本不提交，不追加审计与回执、不推进修订号（RV-01a23558153a7b788b7716c64697eb6b）
+  if (stateReplay(result)) return { result: structuredClone(result), effects };
   const noticed = noticePr(command);
   // 同一事件对同一人只写一条（ADMIN-US-262）：命令里已按类别收到通知的成员不再收订阅者的通用通知
   const specific = new Set(next.notifications.slice(written).map(notice => notice.userId));

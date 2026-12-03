@@ -536,7 +536,12 @@ describe('主干保护变更的通知（ADMIN-US-243 AC#9）', () => {
       invitations: [],
       earlier: { prs: false, tasks: false, notices: false }
     } as unknown as WorkspaceSummary;
-    const controller = { snapshot, user: { id: 'carol', email: 'carol@example.test' }, run: vi.fn(async () => ({})) };
+    const controller = {
+      snapshot,
+      user: { id: 'carol', email: 'carol@example.test' },
+      heldNotices: new Set(),
+      run: vi.fn(async () => ({}))
+    };
     const open = vi.fn();
     const view = notificationsView(controller as unknown as CollaborationController, strict, open);
     const row = view.querySelector<HTMLButtonElement>('[data-notice-kind="protection"]')!;

@@ -237,7 +237,8 @@ export async function accept(
     await expect(page.getByTestId('invite-card')).toHaveAttribute('data-state', 'joinable', { timeout: 3000 });
   }).toPass({ timeout: 20_000 });
   await page.getByTestId('invite-join').click();
-  // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员；再等进入工作台完成（首次载入与开库结束之后才有同步按钮）
-  await expect(page.getByText(t('邀请已接受'), { exact: true })).toBeVisible();
+  // 提示出现时服务端已建立成员关系，后续授权与审批策略才能引用该成员；再等进入工作台完成（首次载入与开库结束之后才有同步按钮）。
+  // 加入之后紧接着是此设备第一次进入工作台：提示在首次载入期间才画出来，按首次打开放宽
+  await expect(page.getByText(t('邀请已接受'), { exact: true })).toBeVisible(firstOpenOnNewDevice);
   await enterWorkbench(page);
 }

@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { diffRecords } from '../../src/changes.js';
 import { roleFixture, type RoleFixture } from '../fixtures.js';
 import {
-  act,
   anotherDevice,
   api,
   bilingual,
@@ -15,6 +14,7 @@ import {
   exchangeCommit,
   expectList,
   failNextCommands,
+  holdRealtime,
   login,
   loseReceipts,
   openBranch,
@@ -96,41 +96,6 @@ async function rejectNextUpload(page: Page) {
   return () => page.unroute(pattern);
 }
 
-/**
- * 合并者在自己的上下文里经命令入口往主干合并一个版本（建分支、上传、送审、生成合并预览、合并），与界面上的推送与合并同一条写路径；
- * 编辑者那边随之有一个待拉取的主干版本。
- */
-async function mainVersion(browser: Browser, baseURL: string | undefined, fixture: RoleFixture) {
-  const context = await browser.newContext({ baseURL });
-  const merger = await context.newPage();
-  await login(merger, fixture.accounts.merger);
-  const space = fixture.workbench;
-  const head = (await state(merger, keys(fixture), space)).head;
-  const id = randomUUID();
-  const record = randomUUID();
-  await act(merger, space, { type: 'task', id, name: `main-${id.slice(0, 8)}`, expectedHead: head });
-  const commit = exchangeCommit(
-    `main-${id}`,
-    head,
-    fixture.accounts.merger.id,
-    '主干的新版本',
-    diffRecords({}, { [record]: { entity: 'AssetCategory', fields: { name: '主干的新版本' } } }, () => 'assets')
-  );
-  await act(merger, space, { type: 'upload', register: null, taskId: id, expectedHead: head, commits: [commit] });
-  await act(merger, space, { type: 'pr', id, taskId: id, title: id, description: '', target: 'shared' });
-  await act(merger, space, { type: 'pr_state', prId: id, status: 'review', expectedRevision: 0 });
-  const candidate = await act(merger, space, { type: 'candidate', prId: id, expectedRevision: 1, resolutions: [] });
-  const current = await state(merger, keys(fixture), space);
-  await act(merger, space, {
-    type: 'merge',
-    prId: id,
-    candidateId: candidate['candidateId'],
-    expectedSource: current.tasks.find(task => task.id === id)!.head,
-    expectedTarget: current.head
-  });
-  await context.close();
-}
-
 /** 经侧栏打开「我的修改」，等清单载入完。 */
 async function openMyChanges(page: Page) {
   await openView(page, '我的修改');
@@ -143,7 +108,10 @@ test('推送时云端这条分支在另一台设备上已有新版本：推送�
   browser,
   baseURL
 }) => {
+  const realtime = await holdRealtime(page);
   const { fixture, task } = await pushedBranch(page, '两台设备');
+  // 本机还没检查到另一台设备推送的版本：实时通知不转给页面，推送照常发出、由服务端拒绝
+  realtime.mute();
   await pushFromAnotherDevice(browser, page, baseURL, '两台设备');
   const remote = (await state(page, keys(fixture), fixture.workbench)).tasks.find(item => item.id === task.id)!;
   // 本机在旧分支头上有 2 条修改，还没检查到云端的新版本
@@ -176,6 +144,7 @@ test('推送时云端这条分支在另一台设备上已有新版本：推送�
   });
   expect(bypass.status).toBe(409);
   expect(bypass.body['error']).toBe('diverged');
+  realtime.unmute();
   expect((await state(page, keys(fixture), fixture.workbench)).tasks.find(item => item.id === task.id)!.head).toBe(
     remote.head
   );
@@ -201,7 +170,8 @@ test('推送时云端这条分支在另一台设备上已有新版本：推送�
   expect(await describedReason(page, action)).toContain(t('此分支已分叉'));
   await expect(syncGroup(page).getByTestId('sync-attention-link')).toHaveAttribute('data-code', 'diverged');
   const commands = countCommands(page.context());
-  await action.click();
+  // 停用的按钮 Playwright 不点（aria-disabled）：直接派发点击，走真实的点击处理，证明它不发请求
+  await action.dispatchEvent('click');
   expect(commands()).toBe(0);
   // 保存照常
   await openView(page, '分支');
@@ -220,12 +190,16 @@ test('另存为新分支：确认框写明上传的项数与谁能看到；回�
   browser,
   baseURL
 }) => {
+  const realtime = await holdRealtime(page);
   const { fixture, task } = await pushedBranch(page, '原分支');
   await createPr(page);
+  // 推送被服务端以分叉拒绝的现场：本机还没检查到另一台设备的版本
+  realtime.mute();
   await pushFromAnotherDevice(browser, page, baseURL, '原分支');
   await createRecord(page, '资产分类', { 分类名: '本机甲' });
   await createRecord(page, '资产分类', { 分类名: '本机乙' });
   await pushRound(page);
+  realtime.unmute();
   await openMyChanges(page);
   await actionOf(page, 'diverged', 'fork').click();
   const dialog = page.getByTestId('attention-fork-dialog');
@@ -274,7 +248,6 @@ test('放弃本机修改并跟上：确认框逐条列出将丢失的 3 条记�
   baseURL
 }) => {
   const { fixture, task } = await pushedBranch(page, '跟上云端');
-  await pushFromAnotherDevice(browser, page, baseURL, '跟上云端');
   // 本机：1 个未上传的版本（含 1 条其他记录，上传被明确拒绝）加 2 条修改
   await createRecord(page, '资产分类', { 分类名: '版本里的' });
   const release = await rejectNextUpload(page);
@@ -282,7 +255,8 @@ test('放弃本机修改并跟上：确认框逐条列出将丢失的 3 条记�
   await release();
   await createRecord(page, '资产分类', { 分类名: '本机甲' });
   await createRecord(page, '资产分类', { 分类名: '本机乙' });
-  // 拉取发现分叉
+  // 另一台设备随后推送了这条分支：本机 ↓1，拉取发现分叉
+  await pushFromAnotherDevice(browser, page, baseURL, '跟上云端');
   await pullBranch(page);
   await openMyChanges(page);
   await expect(itemOf(page, 'diverged')).toBeVisible();
@@ -347,6 +321,8 @@ test('结果不确定的推送只拦同一条分支：另一条分支照常推�
     .getByRole('button', { name: /分支甲/ })
     .first()
     .click();
+  // 变更请求默认打开「数据变更」页签，评论框在「讨论」页签上
+  await page.getByRole('tab', { name: t('讨论'), exact: true }).click();
   await page.getByLabel(t('新评论'), { exact: true }).fill('看一下');
   await page.getByRole('button', { name: t('发表评论'), exact: true }).click();
   await expect(page.getByText('看一下', { exact: true }).first()).toBeVisible();
@@ -362,10 +338,13 @@ test('离线：需要处理的条目与计数照常，每个动作保留、可�
   browser,
   baseURL
 }) => {
+  const realtime = await holdRealtime(page);
   await pushedBranch(page, '离线分支');
+  realtime.mute();
   await pushFromAnotherDevice(browser, page, baseURL, '离线分支');
   await createRecord(page, '资产分类', { 分类名: '本机' });
   await pushRound(page);
+  realtime.unmute();
   // 再造一条服务端没收到的推送：先另存一个新分支的推送被拦在发出之前（连同自动重发共 4 次都断开）
   await createTask(page, '没送到');
   await createRecord(page, '资产分类', { 分类名: '没送到的' });
@@ -390,7 +369,8 @@ test('离线：需要处理的条目与计数照常，每个动作保留、可�
     await expect(node).toBeFocused();
     await expect(node).toHaveAttribute('aria-disabled', 'true');
     expect(await describedReason(page, node)).toBe(t('当前离线。联网后可用；离线时不会发出请求'));
-    await node.click();
+    // 停用的入口 Playwright 不点（aria-disabled）：直接派发点击，走真实的点击处理
+    await node.dispatchEvent('click');
   }
   expect(commands()).toBe(0);
   await expect(items(page)).toHaveCount(2);
@@ -407,6 +387,7 @@ test(
   '错误文案：分叉、网络中断与服务暂不可用（连同自动重发共发送 4 次）都写可读原因与下一步，技术详情默认折叠、展开后有错误码与版本标识；任何位置都不出现原始错误消息与未翻译的词条（AC#8）',
   bilingual,
   async ({ page, browser, baseURL }) => {
+    const realtime = await holdRealtime(page);
     await pushedBranch(page, '文案');
     // 服务暂不可用：命令入口连续 4 次 503
     await createRecord(page, '资产分类', { 分类名: '不可用' });
@@ -430,10 +411,12 @@ test(
     // 重试送达后再造一次分叉
     await actionOf(page, 'uncertain', 'retry').click();
     await expect(items(page)).toHaveCount(0);
+    realtime.mute();
     await pushFromAnotherDevice(browser, page, baseURL, '文案');
     await openView(page, '分支');
     await createRecord(page, '资产分类', { 分类名: '分叉' });
     const diverged = await pushRound(page);
+    realtime.unmute();
     await expect(diverged).toHaveText(
       t(
         '推送没有完成：这条分支在另一台设备上已有新版本。修改都在此设备；在「我的修改」页的需要处理里另存为新分支，或放弃本机修改并跟上'
@@ -450,17 +433,18 @@ test('同步按钮先拉取：本机已检查到云端这条分支的新版本�
   browser,
   baseURL
 }) => {
-  const { fixture } = await pushedBranch(page, '先拉取');
-  await pushFromAnotherDevice(browser, page, baseURL, '先拉取');
-  await mainVersion(browser, baseURL, fixture);
+  await pushedBranch(page, '先拉取');
   await createRecord(page, '资产分类', { 分类名: '版本里的' });
   const release = await rejectNextUpload(page);
   await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
   await release();
   await createRecord(page, '资产分类', { 分类名: '本机的修改' });
+  // 另一台设备推送了这条分支，本机检查到它：↓1 是这条分支在云端领先的版本
+  await pushFromAnotherDevice(browser, page, baseURL, '先拉取');
   await syncGroup(page).getByTestId('sync-action-menu').click();
   await syncGroup(page).getByTestId('sync-check').click();
   await expect(syncAction(page)).toHaveAttribute('data-action', 'pull');
+  await expect(syncGroup(page).getByTestId('sync-pullable-count')).toHaveText('1');
   await expect(syncGroup(page).getByTestId('sync-pushable-count')).toHaveText('2');
   const uploads: string[] = [];
   page.on('request', request => {

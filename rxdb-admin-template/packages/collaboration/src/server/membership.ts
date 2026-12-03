@@ -23,6 +23,21 @@ const inviteClockSkew = 5 * 60_000;
 /** 成员（或成员命令给出的新状态）此刻是否以有效身份持有某项权限：停用成员存储的权限不算。 */
 const holds = (member: Pick<Member, 'active' | 'permissions'>, permission: Permission) =>
   member.active && member.permissions.includes(permission);
+/** 状态重放的结果（{@link stateReplay}）。 */
+const replays = new WeakSet<object>();
+/** 把结果标为状态重放：命令没有改变任何状态，只按现有状态返回原结果。 */
+function replay<T extends object>(result: T): T {
+  replays.add(result);
+  return result;
+}
+/**
+ * 结果是不是状态重放（已拒绝的邀请再拒绝、同一人再接受已接受的邀请）：引擎据此不追加审计与回执、不推进修订号，
+ * 非成员因此不能借一份已拒绝的邀请无限写入工作台（RV-01a23558153a7b788b7716c64697eb6b）。
+ * @param result 成员命令的结果
+ */
+export function stateReplay(result: unknown): boolean {
+  return typeof result === 'object' && result !== null && replays.has(result);
+}
 
 export function membershipCommand(
   state: Workspace,
@@ -76,6 +91,7 @@ export function membershipCommand(
     member.active = command.active;
     member.permissions = [...command.permissions];
     member.generation++;
+    noticeRoleChange(state, user, member, before.previousActive ? before.previousPermissions : null, env);
     return { userId: member.id, generation: member.generation, ...before };
   }
   if (command.type === 'policy') return policy(state, user, command, env);
@@ -144,6 +160,39 @@ function policy(state: Workspace, user: Identity, command: Extract<Command, { ty
     to: details.to
   };
 }
+/**
+ * 角色变更通知（ADMIN-US-233 AC#2，契约 C07）：调整前后都是有效成员、权限集合确实变了、被调整的不是操作者本人时，给他写一条，
+ * 详情只有调整人、原角色、新角色与变更后的权限集合。权限集合没变、移除与重新启用都不写（移除后读不到通知；重新加入走邀请）。
+ *
+ * @param previous - 调整前的权限集合；调整前是停用的成员时为 null
+ */
+function noticeRoleChange(
+  state: Workspace,
+  user: Identity,
+  member: Member,
+  previous: readonly Permission[] | null,
+  env: Environment
+): void {
+  if (!previous || !member.active || member.id === user.id || sameSet(previous, member.permissions)) return;
+  state.notifications.push({
+    id: env.id(),
+    userId: member.id,
+    prId: null,
+    threadId: null,
+    candidateId: null,
+    read: false,
+    at: env.now,
+    kind: 'role-changed',
+    details: {
+      actorId: user.id,
+      from: roleOf(previous),
+      to: roleOf(member.permissions),
+      permissions: [...member.permissions]
+    }
+  });
+}
+const sameSet = (a: readonly Permission[], b: readonly Permission[]) =>
+  a.length === b.length && a.every(item => b.includes(item));
 /** 失效类拒绝（已撤销、邀请人失权、已被使用）共用的消息：绕过界面直接调用也看不出是哪一种（ADMIN-US-245）。 */
 const voidedMessage = '邀请已失效，请管理员重新邀请';
 /** 一个有效成员此刻是否持有某项权限（有效成员必有查看权，除查看外的权限以它为前提）。 */
@@ -226,7 +275,7 @@ function accept(
   const existing = state.members[user.id];
   // 同用户重复接受已成功的邀请返回原结果；其余已接受的邀请（含成员后来被移除）与已撤销同样是已失效
   if (invitation.state === 'accepted' && invitation.acceptedBy === user.id && existing?.active)
-    return { userId: user.id, teamId: state.teamId };
+    return replay({ userId: user.id, teamId: state.teamId });
   demandUsable(state, invitation, env);
   if (!existing?.active)
     state.members[user.id] = {
@@ -243,7 +292,7 @@ function accept(
 /**
  * 受邀人拒绝邀请：只对待接受、未过期且邀请人仍有权的邀请生效（失效类拒绝同接受）；邀请作废为已拒绝，管理员可以重发。
  * 给当时全部持有成员管理权的有效成员各写一条「邀请被拒绝」通知，详情只有邀请标识。同一人对已拒绝的邀请再次拒绝按邀请状态
- * 返回原结果，不再通知。
+ * 返回原结果，是纯读的状态重放（{@link stateReplay}）：不通知、不写审计与回执。
  */
 function decline(
   state: Workspace,
@@ -253,7 +302,7 @@ function decline(
 ) {
   const invitation = invitationOf(state, user, command);
   const result = { invitationId: invitation.id };
-  if (invitation.state === 'declined') return result;
+  if (invitation.state === 'declined') return replay(result);
   demandUsable(state, invitation, env);
   invitation.state = 'declined';
   for (const manager of Object.values(state.members).filter(item => effective(item, 'manage')))

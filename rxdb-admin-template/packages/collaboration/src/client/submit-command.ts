@@ -183,8 +183,9 @@ const shownIssues = 3;
 const rereadCodes = ['stale', 'state', 'forbidden', 'exists', 'empty', 'missing'];
 
 /**
- * 发送一键合并到主干（`merge_branch`，ADMIN-US-262 步骤四）：带调用方这次生成的幂等键；成功时提示已合并到主干、拉取之后在本机
- * 看到（本机落地随 ADMIN-US-235），交回服务端建出的变更请求。失败的口径同 {@link sendSubmit}：是否「结果未确认」看控制器有没有按这次
+ * 发送一键合并到主干（`merge_branch`，ADMIN-US-262 步骤四）：带调用方这次生成的幂等键；成功时控制器把本机主干落地到这次合并
+ * （ADMIN-US-235），结果提示是同步组里的落地提示；没有落地（有未保存的输入、落地没有完成）时提示已合并、拉取之后在本机看到。交回服务端
+ * 建出的变更请求。失败的口径同 {@link sendSubmit}：是否「结果未确认」看控制器有没有按这次
  * 的幂等键记下待确认记录；同字段冲突与检查不通过写明在哪并指向更新分支（AC#11）；退回修改与必须处理的讨论按分支拦下时写明拦在哪条
  * 变更请求的哪几项上（步骤五，AC#13）；服务端按事务内读到的状态拒绝时先重读工作台，
  * `stale` 交回 `again` 再确认，其余写明原因——改档、改角色之后主动作随判定表变为送审或请求合并（AC#11）。
@@ -209,10 +210,12 @@ export async function sendMergeBranch(
       },
       operationId
     );
-    controller.notify(
-      tx('已将分支「{v0}」合并到主干。拉取之后在本机主干看到这个版本', { v0: request.branchName }),
-      'success'
-    );
+    // 本机已落地到这次合并（ADMIN-US-235）：结果提示是同步组里的 `merge-landing-result`；没有落地时写明拉取之后看到
+    if (controller.landing?.head !== result['head'])
+      controller.notify(
+        tx('已将分支「{v0}」合并到主干。拉取之后在本机主干看到这个版本', { v0: request.branchName }),
+        'success'
+      );
     controller.changed();
     return { kind: 'merged', prId: String(result['prId']) };
   } catch (error) {

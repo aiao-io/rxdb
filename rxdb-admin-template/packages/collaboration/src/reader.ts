@@ -152,6 +152,8 @@ interface SharedRows {
 interface ExchangeRows {
   head: string | null;
   more: boolean;
+  /** 还要下发的版本数（含本页，ADMIN-US-239）；上一版服务端没有这个字段 */
+  remaining?: number;
   commits: unknown[];
 }
 /**
@@ -632,7 +634,12 @@ export class CollaborationReader {
     });
     demand(found !== null, 'forbidden', '当前用户没有操作权限');
     demand(found.head !== null, 'not_found', '分支不存在');
-    return { head: found.head, more: found.more, commits: found.commits.map(json => parseCommitExchangeRecord(json)) };
+    return {
+      head: found.head,
+      more: found.more,
+      commits: found.commits.map(json => parseCommitExchangeRecord(json)),
+      ...(typeof found.remaining === 'number' && { remaining: found.remaining })
+    };
   }
   /** 提交历史的一页（从新到旧，只含元数据）：分支从 `range.head` 走到 `range.until`（不含），`before` 接着上一页往前读。 */
   history(

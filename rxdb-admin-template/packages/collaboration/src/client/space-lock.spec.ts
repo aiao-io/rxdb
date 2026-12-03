@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { lockName, SpaceLock, type SpaceMessage } from './space-lock.js';
+import { lockName, spaceKey, SpaceLock, whenSpaceClosed, type SpaceMessage } from './space-lock.js';
 import { MemoryChannelHub, MemoryLocks } from './space-lock.testing.js';
 
 /** 同一浏览器里的两个标签页：共用锁，各开一个通道。 */
@@ -44,6 +44,40 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     release();
     await running;
     await expect(b.exclusive('switch', async () => 'ok')).resolves.toBe('ok');
+  });
+
+  it('排队的独占段（进入空间）：另一页在独占段或推送段里时不拒绝，等它结束再执行，照样发 begin 与带位置的 end（AC#14）', async () => {
+    const { locks, a, b } = tabs();
+    const seen: SpaceMessage['type'][] = [];
+    a.subscribe(message => message.type !== 'ack' && seen.push(message.type));
+    let release: () => void = () => undefined;
+    const pulling = a.exclusive('pull', () => new Promise<void>(resolve => (release = resolve)));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const order: string[] = [];
+    const entering = b.queued(
+      'enter',
+      async () => {
+        order.push('enter');
+        return locks.heldExclusive(lockName('space-db'));
+      },
+      async () => 'branch-b'
+    );
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect(order).toEqual([]);
+    order.push('pull-done');
+    release();
+    await pulling;
+    await expect(entering).resolves.toBe(true);
+    expect(order).toEqual(['pull-done', 'enter']);
+    await vi.waitFor(() => expect(seen).toEqual(['begin', 'end']));
+    let pushed: () => void = () => undefined;
+    const pushing = a.push(() => new Promise<void>(resolve => (pushed = resolve)));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const after = b.queued('enter', async () => 'entered');
+    await new Promise(resolve => setTimeout(resolve, 10));
+    pushed();
+    await pushing;
+    await expect(after).resolves.toBe('entered');
   });
 
   it('推送段：其他页照常拿共享锁（保存不挡），推送、拉取与切换被拒；结束时发带边界的 end', async () => {
@@ -132,5 +166,39 @@ describe('空间级的锁与通道（ADMIN-US-250）', () => {
     a.changed();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(seen).toHaveBeenCalledOnce();
+  });
+});
+
+describe('工作台的库开着（ADMIN-US-234 AC#6）', () => {
+  const scope = { userId: 'alice', teamId: 'team', appId: 'app' };
+
+  it('开着库的页面持有共享锁：等待上限内拿不到独占锁时拒绝（state），不执行删除；放开之后照常执行', async () => {
+    const locks = new MemoryLocks();
+    const page = new SpaceLock(spaceKey(scope), 'tab-a', locks, new MemoryChannelHub().open());
+    const release = page.holdOpen();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const drop = vi.fn(async () => 'dropped');
+    await expect(whenSpaceClosed(locks, scope, 20, drop)).rejects.toMatchObject({
+      code: 'state',
+      message: '工作台仍在其他标签页里开着：关闭那些标签页后重试'
+    });
+    expect(drop).not.toHaveBeenCalled();
+    release();
+    await expect(whenSpaceClosed(locks, scope, 20, drop)).resolves.toBe('dropped');
+  });
+
+  it('等待上限之内放开（刚离开的标签页还在关库）：等它放开再执行；删除本身的失败原样抛出', async () => {
+    const locks = new MemoryLocks();
+    const page = new SpaceLock(spaceKey(scope), 'tab-a', locks, new MemoryChannelHub().open());
+    const release = page.holdOpen();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    setTimeout(release, 5);
+    await expect(whenSpaceClosed(locks, scope, 1000, async () => 'dropped')).resolves.toBe('dropped');
+    const failure = new Error('删不掉');
+    await expect(
+      whenSpaceClosed(locks, scope, 1000, async () => {
+        throw failure;
+      })
+    ).rejects.toBe(failure);
   });
 });

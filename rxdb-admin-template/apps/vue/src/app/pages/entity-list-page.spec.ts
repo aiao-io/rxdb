@@ -1,4 +1,5 @@
 import {
+  offerLocalImport,
   recordIdsFilter,
   recordListSearch,
   registerSpaceUnsavedSink,
@@ -12,7 +13,15 @@ import EntityListPage from './entity-list-page.vue';
 vi.mock('@aiao/rxdb-i18n-vue', () => ({
   useI18n: () => ({ t: (key: string, values?: object) => (values ? `${key}:${JSON.stringify(values)}` : key) })
 }));
-vi.mock('@aiao/rxdb-vue', () => ({ useRxDB: () => ({ config: { entities: [] } }) }));
+/** 该实体不带条件的记录数（`useCount` 的替身）：`null` 是还没数完。 */
+const counting = vi.hoisted(() => ({ total: null as number | null, queries: [] as unknown[] }));
+vi.mock('@aiao/rxdb-vue', () => ({
+  useRxDB: () => ({ config: { entities: [] } }),
+  useCount: (_entity: unknown, options: unknown) => {
+    counting.queries.push(options);
+    return { value: counting.total ?? 0, hasValue: counting.total !== null, isLoading: counting.total === null };
+  }
+}));
 vi.mock('../entities/entity-registry', () => ({ findWorkbenchEntity: () => ({}) }));
 /** 实体列表的替身：把收到的初始筛选与固定条件写出来；按钮发出一次「有未保存的输入」。 */
 vi.mock('@aiao/rxdb-model-vue', async () => {
@@ -175,6 +184,56 @@ describe('实体页的记录清单与筛选入参（ADMIN-US-238 AC#5、AC#10）
       } finally {
         unregister();
       }
+    });
+  });
+
+  describe('工作台实体页的空态（ADMIN-US-240 AC#2）', () => {
+    afterEach(() => {
+      offerLocalImport(null);
+      counting.total = null;
+      counting.queries.length = 0;
+    });
+    const empty = () => container.querySelector<HTMLElement>('[data-testid="space-empty-state"]');
+
+    it('编辑者：一条记录都没有时列表上方写明还没有记录、可以用「+ 新增」录入，并给出「从本机数据导入…」，点它打开导入预览；数的是不带条件的记录数', async () => {
+      enterWorkbench('editor', ['read', 'edit']);
+      const open = vi.fn();
+      offerLocalImport(open);
+      counting.total = 0;
+      await page('/entities/assets/Asset');
+      expect(empty()?.getAttribute('role')).toBe('status');
+      expect(empty()?.textContent).toContain('space.emptyTitle');
+      expect(empty()?.textContent).toContain('space.emptyAdd');
+      expect(empty()?.textContent).not.toContain('space.emptyReadonly');
+      container.querySelector<HTMLButtonElement>('[data-testid="space-empty-import"]')?.click();
+      expect(open).toHaveBeenCalledOnce();
+      expect(counting.queries.at(-1)).toEqual({ where: { combinator: 'and', rules: [] } });
+      // 上下文区撤下导入入口（例如离线）：按钮随之消失，文字仍在
+      offerLocalImport(null);
+      await nextTick();
+      expect(container.querySelector('[data-testid="space-empty-import"]')).toBeNull();
+      expect(empty()).not.toBeNull();
+    });
+
+    it('只读成员：写明有编辑权的成员可以添加，没有动作', async () => {
+      enterWorkbench('viewer', ['read']);
+      offerLocalImport(vi.fn());
+      counting.total = 0;
+      await page('/entities/assets/Asset');
+      expect(empty()?.textContent).toContain('space.emptyReadonly');
+      expect(empty()?.querySelector('button')).toBeNull();
+    });
+
+    it.each([
+      { case: '有记录', total: 2, inWorkbench: true, url: '/entities/assets/Asset' },
+      { case: '还没数完', total: null, inWorkbench: true, url: '/entities/assets/Asset' },
+      { case: '本机数据子树里', total: 0, inWorkbench: false, url: '/local/entities/assets/Asset' }
+    ])('$case时没有空态', async ({ total, inWorkbench, url }) => {
+      if (inWorkbench) enterWorkbench('editor', ['read', 'edit']);
+      counting.total = total;
+      await page(url);
+      expect(container.querySelector('[data-testid="entity-list-probe"]')).not.toBeNull();
+      expect(empty()).toBeNull();
     });
   });
 });

@@ -178,7 +178,7 @@ capabilities: [rxdb:US-306, rxdb:US-308, rxdb:US-302]
 | `misplaced`    | 事后核对发现本页刚才的保存落在了别的分支 | 哪一条记录保存到了哪条分支                                                                                                                                              | 知道了（保存不回退）                                                                  |
 
 - 之后的故事在同一张表里登记：ADMIN-US-235 的 `merged`（检测到合并、或停在或切到已合并的分支时，每台设备每条分支起一次；动作为「拉取」，本页有未保存输入时停用，以及「继续编辑」。额外工作树的标签页里（ADMIN-US-260），所挂的分支被合并时同样起这个遮罩，只盖本标签页；拉取在那里按 `worktree` 停用，所以「拉取」换成「在主工作树打开此页面」与「移除此工作树…」，「继续编辑」保留）；ADMIN-US-236 的 `repairing`（重修复中断后重新进入空间、修复包还在时由本页起，写明修复未完成、导出的修改仍在本机；动作为「继续修复」与「离开此空间」）；ADMIN-US-253 的 `archived`（当前分支在另一台设备被归档时，每台设备每条分支起一次；动作为「去分支页恢复」与「继续编辑」）。修复进行期间其他标签页显示的是 `busy`，动作名取占用表的「本机副本修复」，不是 `repairing`。
-- testid（登记进 ADMIN-US-227 的契约）：遮罩 `space-gate`（`data-reason`）；遮罩上的动作 `space-gate-action`，`data-action` 取 `switch-back`（切回原分支）、`discard-follow`（放弃输入并跟随）、`leave`（离开此空间）、`acknowledge`（知道了）；`busy` 遮罩上的已进行时长 `space-gate-elapsed`；跟随后的常驻提示 `space-notice`（`data-kind` 取 `followed`）与它的「知道了」`space-notice-dismiss`。之后的故事给 `space-gate-action` 加取值时在同一张契约表里登记。
+- testid（登记进 ADMIN-US-227 的契约）：遮罩 `space-gate`（`data-reason`）；遮罩上的动作 `space-gate-action`，`data-action` 取 `switch-back`（切回原分支）、`discard-follow`（放弃输入并跟随）及其二次确认里的 `discard-cancel`（返回）与 `discard-confirm`（确认放弃）、`local-data`（本机数据，D-25 取代原来的 `leave` 离开此空间）、`acknowledge`（知道了）；`busy` 遮罩上的已进行时长 `space-gate-elapsed`；跟随后的常驻提示 `space-notice`（`data-kind` 取 `followed`）与它的「知道了」`space-notice-dismiss`。之后的故事给 `space-gate-action` 加取值时在同一张契约表里登记。
 - 三端的表单对话框在遮罩下输入不丢、键盘到不了保存按钮，在本故事自己的双标签页用例里对三端各断言一次（AC#2、AC#15）。ADMIN-US-226 的 V3 跑在没有产品界面的测试专用页上，只给出写错分支的结论与广播回执的往返耗时，后者用来定「独占段的固定步骤」第 2 步的等待上限。
 
 **保存的事后核对**

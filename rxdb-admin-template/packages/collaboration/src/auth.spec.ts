@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { redirectTarget } from './auth.js';
+import { loginUrl, redirectTarget } from './auth.js';
 
 /** 浏览器按 WHATWG URL 解析回跳地址：放行的地址解析后必须还在本站。 */
 const resolved = (target: string) => new URL(target, 'https://app.test/login?redirect=x');
@@ -46,5 +46,16 @@ describe('登录回跳地址（redirectTarget）', () => {
       expect(resolved(target).origin, JSON.stringify(target)).not.toBe('https://app.test');
       expect(redirectTarget(target), JSON.stringify(target)).toBe('/');
     }
+  });
+});
+
+describe('登录页地址（loginUrl，ADMIN-US-245）', () => {
+  it('redirect 只带路径与查询；片段（邀请链接的 #join=…）接在登录页自己地址的片段上，不进查询参数', () => {
+    expect(loginUrl('/dashboard?tab=1')).toBe('/login?redirect=%2Fdashboard%3Ftab%3D1');
+    const join = '#join=%7B%22token%22%3A%22secret%22%7D';
+    const url = loginUrl(`/space?x=1${join}`);
+    expect(url).toBe(`/login?redirect=%2Fspace%3Fx%3D1${join}`);
+    expect(url.split('#')[0]).not.toMatch(/join|secret/);
+    expect(loginUrl('/a#b#c')).toBe('/login?redirect=%2Fa#b#c');
   });
 });

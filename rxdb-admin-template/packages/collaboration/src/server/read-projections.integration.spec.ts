@@ -525,7 +525,8 @@ describe('ADMIN-US-219 public read projections and private channel authorization
     };
     // 共享分支从零下发：根与压缩合并版本（ADMIN-US-275：合并版本单父，分支上的版本不进主干的祖先链，不再随它下发）
     const shared = await download(admin, { branch: 'shared' }, []);
-    expect(shared).toMatchObject({ head: sharedHead, more: false });
+    // 还要下发的版本数（ADMIN-US-239）：含本页
+    expect(shared).toMatchObject({ head: sharedHead, more: false, remaining: 2 });
     expect(importable(shared.commits)).toEqual([root, sharedHead]);
     expect(shared.commits.map(commit => commit.kind)).toEqual(['baseline', 'normal']);
     expect(shared.commits[1].parentIds).toEqual([root]);
@@ -658,6 +659,8 @@ describe('ADMIN-US-219 public read projections and private channel authorization
       for (let more = true; more;) {
         const page = await reader.exchange(entry, { branch: 'shared' }, known, limit);
         expect(checkCommitExchangeBatch(page.commits), `limit ${limit}`).toBeUndefined();
+        // 还要下发的版本数（ADMIN-US-239）：含本页、含旧合并版本带进来的侧枝，与之后各页实际下发的版本数之和一致
+        expect(page.remaining, `limit ${limit}`).toBe(everything.length - known.length);
         pages.push(page.commits.map(commit => commit.commitId));
         known.push(...pages.at(-1)!);
         more = page.more;

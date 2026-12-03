@@ -1,7 +1,7 @@
 import { computeCommitExchangeRecordFingerprint } from '@aiao/rxdb-plugin-working-tree/exchange';
 import { expect, type BrowserContext, type Page, type Route } from '@playwright/test';
 import type { Audit, ChangeSet, Commit } from '../../src/model.js';
-import type { Fixture, StackKeys, WorkspaceKey } from './types.js';
+import type { StackKeys, WorkspaceKey } from './types.js';
 
 /**
  * 把页面里请求拿回的状态码与正文解析为 JSON。正文不是 JSON（如网关返回的 HTML 错误页）时带上请求、状态码与正文开头报错，
@@ -173,7 +173,7 @@ export async function state(page: Page, fixture: StackKeys & Partial<WorkspaceKe
   };
 }
 /** 读取一个提交的元数据：经只读投影 `admin_commits`（交换记录去掉单元与内容指纹）。 */
-export async function commitOf(page: Page, fixture: Fixture, id: string) {
+export async function commitOf(page: Page, fixture: StackKeys & WorkspaceKey, id: string) {
   const [row] = await rows<{ parent_ids: string[]; kind: string; author_id: string }>(
     page,
     fixture,

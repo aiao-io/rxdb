@@ -139,7 +139,7 @@ export const caseMigrations: Readonly<Record<string, CaseFate>> = {
       fate: 'keep',
       file: 'e2e/collaboration.spec.ts',
       title:
-        '空间库经标准适配器读授权快照：编辑者照常写入、连接只调授权函数；分支打开期间降为只读，不刷新页面即锁定（ADMIN-US-224 AC#1、AC#2、AC#6）',
+        '空间库经标准适配器读授权快照：编辑者照常写入、连接只调授权函数；分支打开期间降为只读，不刷新页面即收起写入口、留在这条分支（ADMIN-US-224 AC#1、AC#2、AC#6，降权一半按 ADMIN-US-233 AC#1）',
       by: 'ADMIN-US-228'
     },
   '授权快照还没取到时写入口全关、联网取到即放开；断网冷启动沿用上次在线取到的快照（ADMIN-US-224 AC#3、AC#4）': {

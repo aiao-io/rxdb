@@ -413,9 +413,9 @@ const directCheck = /(?:\.can|\bpermits|\bhas)\(\s*'(?:read|edit|comment|review|
 const memberListExemptions: readonly { file: string; count: number; reason: string }[] = [
   {
     file: 'client/controller.ts',
-    count: 5,
+    count: 4,
     reason:
-      '命令的本机前置条件与撤权后的锁定（打开分支、校验分支编辑权、进入与跟随时定位工作分支、另存为新分支），不是入口显隐；服务端照旧逐条裁决'
+      '命令的本机前置条件（打开分支、校验分支编辑权、进入与跟随时定位工作分支、另存为新分支），不是入口显隐；服务端照旧逐条裁决'
   },
   {
     file: 'client/members-view.ts',

@@ -7,15 +7,16 @@
  * 读屏描述（`aria-describedby`），不替换文字；需要处理数不进文字（它在侧栏「我的修改」入口上）。`role="status"` 读屏可读。
  * 上次检查时间是 ↓N 最近一次从服务端取得的时间（ADMIN-US-230），还没检查过时不显示。
  */
-import { button, element } from './elements.js';
+import { button, element, replaceChanged } from './elements.js';
 import { relativeTime } from './format.js';
+import { staleText } from './stale-reminder.js';
 import type { SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 /** 挂载同步状态的选项。 */
 export interface SyncStatusOptions {
   /** 内核；槽位传 `defaultSyncWorkbench()` */
-  readonly workbench: Pick<SyncWorkbench, 'state' | 'subscribe' | 'relogin'>;
+  readonly workbench: Pick<SyncWorkbench, 'state' | 'subscribe' | 'relogin'> & Partial<Pick<SyncWorkbench, 'stale'>>;
   /** 应用的翻译函数 */
   readonly translate?: Translate;
   /** 订阅应用的语言切换 */
@@ -76,9 +77,12 @@ export function mountSyncStatus(host: HTMLElement, options: SyncStatusOptions): 
     status.dataset['status'] = syncStatusText(state);
     status.setAttribute('role', 'status');
     box.append(status);
-    const facts = syncStatusFacts(state);
+    const facts = syncStatusFacts(state).map(fact => tx(fact));
+    // 长期未推送提醒（ADMIN-US-234 AC#8）只写进读屏描述，不替换状态文字
+    const stale = workbench.stale;
+    if (stale) facts.push(staleText(stale));
     if (facts.length) {
-      const described = element('span', facts.map(fact => tx(fact)).join(tx('；')), 'sr-only', true);
+      const described = element('span', facts.join(tx('；')), 'sr-only', true);
       described.id = `${id}-facts`;
       described.dataset['testid'] = 'sync-status-description';
       status.setAttribute('aria-describedby', described.id);
@@ -96,7 +100,7 @@ export function mountSyncStatus(host: HTMLElement, options: SyncStatusOptions): 
       checked.dataset['checkedAt'] = new Date(state.checkedAt).toISOString();
       box.append(checked);
     }
-    host.replaceChildren(box);
+    replaceChanged(host, [box]);
     if (keepFocus instanceof HTMLElement && keepFocus.dataset['testid'] === 'sync-relogin')
       host.querySelector<HTMLElement>('[data-testid="sync-relogin"]')?.focus();
   };

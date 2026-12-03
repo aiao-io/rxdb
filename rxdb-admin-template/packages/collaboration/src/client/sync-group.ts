@@ -14,11 +14,12 @@
  */
 import { button, element } from './elements.js';
 import { relativeTime, timeElement, versionTitle } from './format.js';
+import { hintNode } from './hints.js';
 import type { IconName } from './icons.js';
 import { updatesPath } from './pull-summary.js';
 import { workbenchPath } from './space-directory.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
-import type { SyncAction, SyncPullDetail, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
+import type { SyncAction, SyncLanding, SyncPullDetail, SyncWorkbench, SyncWorkbenchState } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
 
 /** 外壳的移动端判定：三端宿主直接交 `workbenchShell.isMobile`（`ReadableStore<boolean>`）。 */
@@ -93,6 +94,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const { workbench, mobile } = options;
   const id = `sync-group-${++groupSequence}`;
   let dismissedRound = 0;
+  let dismissedLanding: SyncLanding | null = null;
   let menuOpen = false;
   let disposed = false;
   // 展开下拉的那次点击冒泡到文档时开关已经重绘过，按事件本身认出来，不当成点在外面
@@ -109,7 +111,7 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     group.dataset['syncRound'] = String(state.round);
     group.append(actionButton(state), menuToggle(), ...reasons(state), ...attentionLink(state));
     if (menuOpen) group.append(menu(state));
-    const result = resultNotice(state);
+    const result = landingNotice(state) ?? resultNotice(state);
     // 结果提示贴在同步组下方：放进一个参与布局的相对定位容器（宿主多是 `display: contents`，定位会落到整页，
     // 提示就跑到外壳之外、把页面撑高，底部状态栏随之离开窗口底边）
     const box = element('div', '', 'relative flex items-center');
@@ -240,32 +242,39 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
   const resultNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
     const result = state.lastResult;
     if (!result || state.running || result.round <= dismissedRound) return undefined;
-    // 浮在同步组下方（不占顶栏一行的宽度）：结果文字可能很长，放进顶栏的弹性行会把其他部件挤出视口
-    const node = element(
-      'div',
-      '',
-      `alert alert-soft absolute right-0 top-full z-40 mt-1 flex w-80 max-w-[calc(100vw-2rem)] items-start gap-2 text-sm shadow-lg ${result.kind === 'success' ? 'alert-success' : 'alert-error'}`
-    );
+    const node = floatingNotice(result.kind === 'success', [element('p', result.message, '', true)], () => {
+      dismissedRound = result.round;
+      render();
+    });
+    if (result.pull) node.firstElementChild!.append(...pullDetail(result.pull, options.navigate));
+    // 首次推送与首次拉取的说明（ADMIN-US-240）：追加在同一个活动区域里，只播报一次
+    if (result.hint) {
+      const hint = result.hint;
+      node.firstElementChild!.append(hintNode(hint, () => workbench.state.dismissHint(hint.id)));
+    }
     node.dataset['testid'] = 'sync-result';
     node.dataset['source'] = `sync-round-${result.round}`;
     node.dataset['kind'] = result.kind;
     if (result.branchHead) node.dataset['branchHead'] = result.branchHead;
     if (result.mainHead) node.dataset['mainHead'] = result.mainHead;
-    node.setAttribute('role', result.kind === 'success' ? 'status' : 'alert');
-    const body = element('div', '', 'min-w-0 flex-1 space-y-1');
-    body.append(element('p', result.message, '', true));
-    if (result.pull) body.append(...pullDetail(result.pull, options.navigate));
-    node.append(body);
-    const close = button(
-      '关闭',
-      () => {
-        dismissedRound = result.round;
-        render();
-      },
-      false,
-      { tone: 'ghost', size: 'xs', icon: 'x', iconOnly: true }
-    );
-    node.append(close);
+    return node;
+  };
+
+  /**
+   * 合并之后的本机落地提示（ADMIN-US-235）：不是一轮，不带轮次；比上一轮的结果新，显示时遮住它，关闭时一并收起。保留到下一轮开始
+   * （内核清掉）或被关闭。
+   */
+  const landingNotice = (state: SyncWorkbenchState): HTMLElement | undefined => {
+    const landing = state.landing;
+    if (!landing || landing === dismissedLanding) return undefined;
+    const body = [element('p', landing.message, '', true), ...pullDetail(landing.pull, options.navigate)];
+    const node = floatingNotice(true, body, () => {
+      dismissedLanding = landing;
+      dismissedRound = state.round;
+      render();
+    });
+    node.dataset['testid'] = 'merge-landing-result';
+    node.dataset['mainHead'] = landing.mainHead;
     return node;
   };
 
@@ -296,6 +305,23 @@ export function mountSyncGroup(host: HTMLElement, options: SyncGroupOptions): ()
     host.ownerDocument.removeEventListener('click', outside);
     host.replaceChildren();
   };
+}
+
+/**
+ * 浮在同步组下方的结果提示（不占顶栏一行的宽度：结果文字可能很长，放进顶栏的弹性行会把其他部件挤出视口）：正文在第一个子元素里，
+ * 末尾是关闭按钮。
+ */
+function floatingNotice(success: boolean, body: readonly HTMLElement[], close: () => void): HTMLElement {
+  const node = element(
+    'div',
+    '',
+    `alert alert-soft absolute right-0 top-full z-40 mt-1 flex w-80 max-w-[calc(100vw-2rem)] items-start gap-2 text-sm shadow-lg ${success ? 'alert-success' : 'alert-error'}`
+  );
+  node.setAttribute('role', success ? 'status' : 'alert');
+  const content = element('div', '', 'min-w-0 flex-1 space-y-1');
+  content.append(...body);
+  node.append(content, button('关闭', close, false, { tone: 'ghost', size: 'xs', icon: 'x', iconOnly: true }));
+  return node;
 }
 
 /** 计数徽标：方向箭头只作视觉提示（可访问名称里已有带单位的说法），数字带标识。 */

@@ -274,6 +274,16 @@ export type RecordChange =
     }
   | { readonly operation: 'delete'; readonly entity: string; readonly id: string };
 
+/** 一次本地写入的摘要（{@link TeamDatabase.onWrite}）。 */
+export interface LocalWrite {
+  /** 本页写的；另一个标签页的写入经跨标签页网关转发过来时为 false */
+  readonly own: boolean;
+  /** 实体名 */
+  readonly entity: string;
+  /** 记录标识 */
+  readonly id: string;
+}
+
 /**
  * 协作对团队库的全部依赖：working-tree 的提交与工作树、history 的分支、按记录写入、本地写入的通知与授权快照。
  * 生产里由 {@link openTeamDatabase} 包装真实的 RxDB，单测里换成内存桩（`team.testing.ts`）。
@@ -314,8 +324,11 @@ export interface TeamDatabase {
    * `order` 里时按请求不合法拒绝（`invalid`），要改或要删的记录不在当前分支上时按记录不存在拒绝（`missing`），都是一条都不写。
    */
   writeChanges(changes: readonly RecordChange[], order: readonly string[]): Promise<void>;
-  /** 订阅本地写入（新建、修改、删除记录）；返回取消订阅函数。工作树没有变更流，界面靠它重读状态。 */
-  onWrite(listener: () => void): () => void;
+  /**
+   * 订阅本地写入（新建、修改、删除记录）；返回取消订阅函数。工作树没有变更流，界面靠它重读状态。监听函数收到这次写入的第一条记录与
+   * 它是不是本页写的（另一个标签页的写入经跨标签页网关转发过来时 `own` 为 false），供事后核对（ADMIN-US-250 AC#9）。
+   */
+  onWrite(listener: (write?: LocalWrite) => void): () => void;
   /**
    * 调用者在这个团队应用上有没有某项权限：读团队库的授权快照（ADMIN-US-224，平台 US-029）。
    * 快照随库落盘，离线重开沿用上次在线取到的那份；从没在线取到过（授权未知）时一律没有。
@@ -458,12 +471,18 @@ function rxdbTeamDatabase(
     scope,
     rxdb,
     tree: rxdb.workingTree,
-    async currentBranch() {
-      const branch = await rxdb.versionManager.getCurrentBranch();
-      demand(branch, 'internal', '服务暂时不可用，请稍后按原请求重试');
-      return branch.id;
-    },
-    switchBranch: branchId => retryBusy(() => rxdb.versionManager.switchBranch(branchId)),
+    // 位置读库里的真实值（工作树摘要），不读本连接的分支缓存：另一个标签页切走之后，这条连接缓存的当前分支可能还是旧值
+    // （ADMIN-US-250 AC#2，V3 的补充观测）
+    currentBranch: async () => (await rxdb.workingTree.status()).branchId,
+    switchBranch: branchId =>
+      retryBusy(async () => {
+        // 缓存过期时平台按旧值判断「目标就是当前分支」而原地不动：先切到库里的真实位置把缓存对齐（切换事务里按现场重算增量，
+        // 见平台的 switch-actions-freshness），再切到目标
+        const actual = (await rxdb.workingTree.status()).branchId;
+        if ((await rxdb.versionManager.getCurrentBranch())?.id !== actual)
+          await rxdb.versionManager.switchBranch(actual);
+        await rxdb.versionManager.switchBranch(branchId);
+      }),
     removeBranch: branchId => retryBusy(() => rxdb.versionManager.removeBranch(branchId)),
     async branchIds() {
       const all = { where: { combinator: 'and' as const, rules: [] } };
@@ -510,9 +529,19 @@ function rxdbTeamDatabase(
       if (changes.length) await rxdb.entityManager.mutations(batch);
     },
     onWrite(listener) {
-      for (const type of writeEvents) rxdb.addEventListener(type, listener);
+      const relay = (event: { readonly entities: readonly { entity: string; id: unknown; origin?: string }[] }) => {
+        const [first] = event.entities;
+        listener(
+          first && {
+            own: event.entities.some(item => item.origin !== 'cross-tab'),
+            entity: first.entity,
+            id: String(first.id)
+          }
+        );
+      };
+      for (const type of writeEvents) rxdb.addEventListener(type, relay);
       return () => {
-        for (const type of writeEvents) rxdb.removeEventListener(type, listener);
+        for (const type of writeEvents) rxdb.removeEventListener(type, relay);
       };
     },
     permits: permission => rxdb.grants.snapshot.has(accessScope, permission),

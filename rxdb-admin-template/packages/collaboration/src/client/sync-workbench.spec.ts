@@ -1,8 +1,10 @@
 import type { CommitChangeUnitContent } from '@aiao/rxdb-plugin-working-tree';
 import { describe, expect, it, vi } from 'vitest';
-import { CollaborationError, type Permission, type PullRequest, type Stage } from '../model.js';
+import { CollaborationError, type Notice, type Permission, type PullRequest, type Stage } from '../model.js';
 import { stagesFor } from '../protection.js';
+import { askTabs, leaveTabs, pageId } from './account-channel.js';
 import type { CollaborationController } from './controller.js';
+import type { MergedBranch } from './merged-branch.js';
 import type { PendingRequest } from './pending-requests.js';
 import type { PulledVersion, PullSummary } from './pull-summary.js';
 import type { PushConfirmInput } from './push-confirm.js';
@@ -10,7 +12,9 @@ import type { AuthSession } from './session.js';
 import { ShellLocationSignal } from './shell-location.js';
 import type { SubmitDialogInput } from './submit-dialog.js';
 import { syncActionOf, SyncWorkbench, syncWorkbenchKeys, type SyncWorkbenchDependencies } from './sync-workbench.js';
-import { MemoryTeamDatabase } from './team.testing.js';
+import type { MergedMove, TaskEntry } from './task-ledger.js';
+import { TaskLedger } from './task-ledger.js';
+import { accountHub, memoryStorage, MemoryTeamDatabase } from './team.testing.js';
 
 const unit = (entityId: string): CommitChangeUnitContent => ({
   unitId: crypto.randomUUID(),
@@ -64,6 +68,7 @@ interface FakeSnapshot {
   tasks: { id: string; head: string }[];
   prs: (Pick<PullRequest, 'taskId' | 'status'> & Partial<Pick<PullRequest, 'id' | 'title' | 'description'>>)[];
   members?: { id: string; email: string }[];
+  notifications?: Notice[];
   head?: string;
   policy?: { version: number; stages: Stage[] };
 }
@@ -73,6 +78,10 @@ class FakeController extends EventTarget {
   online = true;
   user: { id: string; email: string } | null = { id: 'u1', email: 'u1@example.com' };
   workspace: { teamId: string; appId: string; name: string } | null = null;
+  heldNotices: ReadonlySet<string> = new Set();
+  readonly holdNotices = vi.fn((ids: Iterable<string>) => {
+    this.heldNotices = new Set(ids);
+  });
   task: {
     context: { taskId: string };
     name: string;
@@ -107,6 +116,40 @@ class FakeController extends EventTarget {
   };
   readonly fork = vi.fn<(name: string) => Promise<void>>(async () => undefined);
   readonly discardAndFollow = vi.fn(async () => undefined);
+  readonly discardUnpushed = vi.fn(async () => undefined);
+  /** 已合并的本机分支（ADMIN-US-235）：缺省没有 */
+  readonly mergedBranches = vi.fn((): MergedBranch[] => []);
+  readonly moveMerged = vi.fn(async (): Promise<MergedMove> => ({
+    state: 'moved',
+    taskId: 't2',
+    name: '调价（合并后的修改）',
+    count: 2
+  }));
+  readonly dismissMerged = vi.fn();
+  readonly discardMerged = vi.fn(async () => undefined);
+  readonly recordUnpushed = vi.fn<(count: number) => void>();
+  /** 编辑界面里有未保存的输入（账号通道的回执，ADMIN-US-234） */
+  unsavedInput = false;
+  readonly leaveRemoved = vi.fn(async () => undefined);
+  /** 切换位置：团队库的激活分支随之换（`task-1` 是 {@link enterWithEdits} 打开的「调价」，承载在 `main` 上） */
+  readonly switchBranch = vi.fn(async (id: string | null) => {
+    const opened = id === null || id === 'task-1';
+    this.database!.active = opened ? 'main' : id;
+    this.task =
+      id === null ? null : (
+        {
+          context: { taskId: id },
+          name: opened ? '调价' : `分支${id}`,
+          remoteHead: 'remote-head',
+          unpushed: 0,
+          commits: [],
+          uploads: []
+        }
+      );
+    this.changed();
+  });
+  readonly openTask = vi.fn<(id: string) => Promise<void>>(async () => undefined);
+  spaceLoading = false;
   readonly confirmRequest = vi.fn<(operationId: string) => Promise<'accepted' | 'missing'>>(async () => 'accepted');
   readonly retryRequest = vi.fn<(operationId: string) => Promise<void>>(async () => undefined);
   readonly resendRequest = vi.fn<(operationId: string) => Promise<void>>(async () => undefined);
@@ -119,7 +162,7 @@ class FakeController extends EventTarget {
   readonly fetchRemote = vi.fn(async (): Promise<void> => undefined);
   readonly remoteAhead = vi.fn(async () => 1);
   readonly pullMain = vi.fn(async (): Promise<PullSummary> => pulled(0));
-  readonly pendingMain = vi.fn(async (): Promise<number | null> => null);
+  readonly pendingPull = vi.fn(async (): Promise<number | null> => null);
   readonly localMainHead = vi.fn(() => 'local-main');
   readonly failure = vi.fn(async () => undefined);
   readonly initialize = vi.fn(async () => undefined);
@@ -141,7 +184,7 @@ class FakeController extends EventTarget {
     return this.#snapshot;
   }
   set snapshot(value: FakeSnapshot | null) {
-    this.#snapshot = value && { policy: { version: 1, stages: stagesFor('review') }, ...value };
+    this.#snapshot = value && { policy: { version: 1, stages: stagesFor('review') }, notifications: [], ...value };
   }
   changed() {
     this.dispatchEvent(new Event('change'));
@@ -318,19 +361,43 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     const { workbench, controllers } = setup();
     workbench.controller();
     const controller = controllers[0];
-    controller.pendingMain.mockResolvedValue(2);
+    controller.pendingPull.mockResolvedValue(2);
     controller.workspace = { teamId: 't1', appId: 'assets', name: '资产团队' };
     controller.snapshot = { tasks: [], prs: [], head: 'cloud-1' } as never;
     controller.changed();
     await vi.waitFor(() => expect(workbench.state.pullable).toBe(2));
     controller.changed();
     await new Promise(resolve => setTimeout(resolve, 0));
-    expect(controller.pendingMain).toHaveBeenCalledOnce();
-    controller.pendingMain.mockRejectedValueOnce(new Error('offline'));
+    expect(controller.pendingPull).toHaveBeenCalledOnce();
+    controller.pendingPull.mockRejectedValueOnce(new Error('offline'));
     controller.snapshot = { tasks: [], prs: [], head: 'cloud-2' } as never;
     controller.changed();
-    await vi.waitFor(() => expect(controller.pendingMain).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(controller.pendingPull).toHaveBeenCalledTimes(2));
     expect(workbench.state.pullable).toBe(2);
+  });
+
+  it('↓N：当前分支的云端头变了（另一台设备推送了这条分支）也重算一次（ADMIN-US-230 AC#5、AC#10）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    controller.pendingPull.mockResolvedValue(0);
+    controller.workspace = { teamId: 't1', appId: 'assets', name: '资产团队' };
+    controller.task = {
+      context: { taskId: 'task-1' },
+      name: '调价',
+      remoteHead: 'branch-1',
+      unpushed: 0,
+      commits: [],
+      uploads: []
+    };
+    controller.snapshot = { tasks: [{ id: 'task-1', head: 'branch-1' }], prs: [], head: 'cloud-1' } as never;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pullable).toBe(0));
+    controller.pendingPull.mockResolvedValue(1);
+    controller.snapshot = { tasks: [{ id: 'task-1', head: 'branch-2' }], prs: [], head: 'cloud-1' } as never;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pullable).toBe(1));
+    expect(controller.pendingPull).toHaveBeenCalledTimes(2);
   });
 
   it('↓N 的上次检查时间：取得时记下；离线时不去服务端、保留上次的数值与时间；换空间时清掉；拉取本身也算一次检查（ADMIN-US-230 AC#6、AC#12）', async () => {
@@ -338,7 +405,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     const { workbench, controllers } = setup({ now: () => now });
     workbench.controller();
     const controller = controllers[0];
-    controller.pendingMain.mockResolvedValue(2);
+    controller.pendingPull.mockResolvedValue(2);
     controller.workspace = { teamId: 't1', appId: 'assets', name: '资产团队' };
     controller.snapshot = { tasks: [], prs: [], head: 'cloud-1' } as never;
     controller.changed();
@@ -348,11 +415,11 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     controller.snapshot = { tasks: [], prs: [], head: 'cloud-2' } as never;
     controller.changed();
     await new Promise(resolve => setTimeout(resolve, 0));
-    expect(controller.pendingMain).toHaveBeenCalledOnce();
+    expect(controller.pendingPull).toHaveBeenCalledOnce();
     expect(workbench.state).toMatchObject({ pullable: 2, checkedAt: 1000 });
     // 换到另一个空间：上一个空间的数值不留，等新空间算出来
     controller.online = true;
-    controller.pendingMain.mockResolvedValue(0);
+    controller.pendingPull.mockResolvedValue(0);
     controller.workspace = { teamId: 't2', appId: 'assets', name: '另一个空间' };
     controller.changed();
     await vi.waitFor(() => expect(workbench.state).toMatchObject({ pullable: 0, checkedAt: 2000 }));
@@ -635,6 +702,37 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     expect(pull).toMatchObject({ more: 0, added: 2, modified: 1, removed: 0 });
   });
 
+  it('合并之后的本机落地（ADMIN-US-235 AC#1）：控制器记下落地后给出结果提示，一并落地的版本不含这次合并；不改轮次、不进最近活动，下一轮开始时不再显示', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    await enterWithEdits(controllers[0], []);
+    const fake = controllers[0] as unknown as { landing: unknown };
+    fake.landing = { head: 'v2', summary: pulled(3) };
+    controllers[0].changed();
+    const landing = workbench.state.landing;
+    expect(landing).toMatchObject({
+      mainHead: 'v2',
+      message: '已合并到主干，本机已在这次合并上；一并落地了之前没拉取的 2 个主干版本',
+      pull: { added: 2, modified: 1, removed: 0, more: 0 }
+    });
+    expect(landing?.pull.versions.map(version => version.id)).toEqual(['v1', 'v0']);
+    expect(workbench.state.round).toBe(0);
+    expect(workbench.activity()).toEqual([]);
+    // 同一次落地只读一次：之后的变化不换掉提示
+    controllers[0].changed();
+    expect(workbench.state.landing).toBe(landing);
+    await workbench.state.pull();
+    expect(workbench.state.landing).toBeNull();
+    expect(workbench.state.round).toBe(1);
+    // 没有一并落地的版本
+    fake.landing = { head: 'v0', summary: pulled(1) };
+    controllers[0].changed();
+    expect(workbench.state.landing).toMatchObject({
+      message: '已合并到主干，本机已在这次合并上',
+      pull: { versions: [] }
+    });
+  });
+
   it('拉取到压缩合并写下的单父 normal 版本：交换记录不带合并预览标识，按主干位置同样写「合并：〈标题〉」与合并人（ADMIN-US-275）', async () => {
     const { workbench, controllers } = setup();
     workbench.controller();
@@ -725,7 +823,7 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
     workbench.controller();
     const controller = controllers[0];
     await enterWithEdits(controller, ['a', 'b', 'c']);
-    controller.pendingMain.mockResolvedValue(1);
+    controller.pendingPull.mockResolvedValue(1);
     now = 5000;
     await workbench.state.check();
     expect(controller.refresh).toHaveBeenCalledWith(true);
@@ -737,11 +835,11 @@ describe('同步工作台内核（ADMIN-US-227）', () => {
       kind: 'success',
       message: '有 1 个待拉取的版本'
     });
-    controller.pendingMain.mockResolvedValue(0);
+    controller.pendingPull.mockResolvedValue(0);
     await workbench.state.check();
     expect(workbench.state.lastResult?.message).toBe('已是最新');
     expect(workbench.state.action).toBe('push');
-    controller.pendingMain.mockRejectedValueOnce(new CollaborationError('internal', '服务端出错'));
+    controller.pendingPull.mockRejectedValueOnce(new CollaborationError('internal', '服务端出错'));
     await workbench.state.check();
     expect(workbench.state.lastResult).toMatchObject({
       round: 3,
@@ -1064,6 +1162,336 @@ describe('需要处理：分叉、结果不确定与会话（ADMIN-US-232）', (
     const failed = await workbench.attend(workbench.state.attention[0], 'discard-follow');
     expect(failed).toMatchObject({ kind: 'failure', message: '没有完成：当前离线：联网后再试，离线时不会发出请求' });
     expect(workbench.state.attention).toHaveLength(1);
+  });
+
+  it('失去编辑权且当前分支还有未推送修改：需要处理现算一条权限变化条目（不拦命令），写明新角色与 ↑N；恢复编辑权或修改清零即消失；「放弃修改」交给控制器（ADMIN-US-233 AC#1、AC#3）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b', 'c']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(3));
+    expect(workbench.state.attention).toEqual([]);
+    controller.database!.grants = ['read'];
+    controller.changed();
+    const [item] = workbench.state.attention;
+    expect(item).toMatchObject({ kind: 'permission', branchId: null, blocks: false, values: { v1: 3 } });
+    expect(item.terms).toEqual({ v0: '只读成员' });
+    expect(workbench.state.pushDisabledReason?.code).toBe('no-edit');
+    // 重算不换产生时间
+    controller.changed();
+    expect(workbench.state.attention[0].createdAt).toBe(item.createdAt);
+    // 恢复编辑权：条目自动消失
+    controller.database!.grants = ['read', 'edit', 'comment'];
+    controller.changed();
+    expect(workbench.state.attention).toEqual([]);
+    // 再次降权，在条目上放弃修改
+    controller.database!.grants = ['read'];
+    controller.changed();
+    expect(await workbench.attend(workbench.state.attention[0], 'discard')).toMatchObject({ kind: 'success' });
+    expect(controller.discardUnpushed).toHaveBeenCalledOnce();
+  });
+
+  it('已合并的分支（ADMIN-US-235 步骤三）：需要处理里现算 merged 条目，这次合并的通知不列出；搬到新分支、查看搬到的分支交给控制器；关闭之后通知标为已读', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    const merged = {
+      id: 'n1',
+      userId: 'u1',
+      prId: 'pr-1',
+      threadId: null,
+      candidateId: 'c1',
+      read: false,
+      at: 1,
+      kind: 'change-request' as const,
+      details: {}
+    };
+    controller.snapshot = { tasks: [], prs: [], members: [], notifications: [merged] };
+    const entry = {
+      context: { userId: 'u1', teamId: 'team-1', appId: 'app-1', taskId: 'task-1' },
+      name: '调价',
+      createdAt: 3,
+      unpushed: 0
+    } as TaskEntry;
+    const pr = { id: 'pr-1', taskId: 'task-1', status: 'merged' } as PullRequest;
+    controller.mergedBranches.mockReturnValue([{ entry, pr }]);
+    controller.changed();
+    const [item] = workbench.state.attention;
+    expect(item).toMatchObject({ kind: 'merged', subkind: 'pending', relatesTo: 'pr-1', values: { v0: 2 } });
+    expect([...controller.heldNotices]).toEqual(['n1']);
+    expect(await workbench.attend(item, 'move')).toEqual({
+      kind: 'success',
+      message: '已把 2 项修改搬到分支「调价（合并后的修改）」'
+    });
+    expect(controller.moveMerged).toHaveBeenCalledWith('task-1');
+    const moved = {
+      ...entry,
+      mergedMove: { state: 'moved' as const, taskId: 't2', name: '调价（合并后的修改）', count: 2 }
+    };
+    controller.mergedBranches.mockReturnValue([{ entry: moved, pr }]);
+    controller.changed();
+    const [after] = workbench.state.attention;
+    expect(after.actions.map(action => action.id)).toEqual(['open-branch', 'dismiss']);
+    await workbench.attend(after, 'open-branch');
+    expect(controller.switchBranch).toHaveBeenCalledWith('t2');
+    expect(await workbench.attend(after, 'dismiss')).toMatchObject({ kind: 'success' });
+    expect(controller.dismissMerged).toHaveBeenCalledWith('task-1');
+    controller.mergedBranches.mockReturnValue([
+      { entry: { ...moved, mergedMove: { ...moved.mergedMove, dismissed: true } }, pr }
+    ]);
+    controller.changed();
+    expect(workbench.state.attention).toEqual([]);
+    await vi.waitFor(() => expect(controller.run).toHaveBeenCalledWith({ type: 'read_notice', id: 'n1' }));
+  });
+
+  it('权限变化条目承接这次降权的角色变更通知：写明调整人、通知页不单列；恢复编辑权条目消失时把它标为已读（账号级），之后的通知照常列出（ADMIN-US-233 AC#1、AC#3）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b', 'c']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(3));
+    const demoted = {
+      id: 'n1',
+      userId: 'u1',
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: 1,
+      kind: 'role-changed' as const,
+      details: { actorId: 'admin-1', from: 'editor' as const, to: 'viewer' as const, permissions: ['read' as const] }
+    };
+    controller.snapshot = {
+      tasks: [],
+      prs: [],
+      members: [{ id: 'admin-1', email: 'admin@example.com' }],
+      notifications: [demoted]
+    };
+    controller.database!.grants = ['read'];
+    controller.changed();
+    const [item] = workbench.state.attention;
+    expect(item).toMatchObject({ relatesTo: 'n1', values: { v1: 3, v2: 'admin@example.com' } });
+    expect([...controller.heldNotices]).toEqual(['n1']);
+    expect(controller.run).not.toHaveBeenCalledWith({ type: 'read_notice', id: 'n1' });
+    controller.database!.grants = ['read', 'edit', 'comment'];
+    controller.changed();
+    expect(workbench.state.attention).toEqual([]);
+    expect(controller.run).toHaveBeenCalledWith({ type: 'read_notice', id: 'n1' });
+    await vi.waitFor(() => expect(controller.run).toHaveReturned());
+    // 云端回来的通知已标为已读：不再扣除
+    controller.snapshot = { ...controller.snapshot!, notifications: [{ ...demoted, read: true }] };
+    controller.changed();
+    expect([...controller.heldNotices]).toEqual([]);
+  });
+
+  it('连续两次降权的两条通知都被同一个条目覆盖；离线时放弃修改：两条记进本机记录、继续扣除，联网后补发（ADMIN-US-233 AC#3）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    const notice = (id: string, permissions: Permission[]) => ({
+      id,
+      userId: 'u1',
+      prId: null,
+      threadId: null,
+      candidateId: null,
+      read: false,
+      at: 1,
+      kind: 'role-changed' as const,
+      details: { actorId: 'admin-1', from: 'editor' as const, to: 'custom' as const, permissions }
+    });
+    controller.snapshot = {
+      tasks: [],
+      prs: [],
+      members: [{ id: 'admin-1', email: 'admin@example.com' }],
+      notifications: [notice('n1', ['read', 'comment']), notice('n2', ['read'])]
+    };
+    controller.database!.grants = ['read'];
+    controller.changed();
+    expect(workbench.state.attention[0]).toMatchObject({ relatesTo: 'n2' });
+    expect([...controller.heldNotices]).toEqual(['n1', 'n2']);
+    // 离线时修改清零（放弃修改）：条目消失，两条记进本机记录、继续扣除，不发请求
+    controller.online = false;
+    controller.database!.branches.get('main')!.entries.length = 0;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    expect(workbench.state.attention).toEqual([]);
+    expect([...controller.heldNotices]).toEqual(['n1', 'n2']);
+    expect(controller.run).not.toHaveBeenCalledWith({ type: 'read_notice', id: 'n1' });
+    // 联网：补发两条已读
+    controller.online = true;
+    controller.changed();
+    await vi.waitFor(() => expect(controller.run).toHaveBeenCalledWith({ type: 'read_notice', id: 'n2' }));
+    expect(controller.run).toHaveBeenCalledWith({ type: 'read_notice', id: 'n1' });
+  });
+
+  it('每次重算 ↑N 都把它记进当前分支的本机记录，供退出确认只读本机记录（ADMIN-US-234 AC#1）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    await vi.waitFor(() => expect(controller.recordUnpushed).toHaveBeenLastCalledWith(2));
+  });
+
+  it('首次进入工作台完成载入时申请一次持久存储，↑N 从 0 变为正数时再申请，结果按账号记下；申请不挡进入与保存（ADMIN-US-234 AC#10）', async () => {
+    const persisted = vi.fn(async () => false);
+    const persist = vi.fn(async () => false);
+    const { workbench, controllers } = setup({ persistence: { persisted, persist } });
+    workbench.controller();
+    const controller = controllers[0];
+    controller.spaceLoading = true;
+    controller.snapshot = { tasks: [], prs: [] };
+    await enterWithEdits(controller, []);
+    expect(persist).not.toHaveBeenCalled();
+    expect(workbench.persisted).toBeNull();
+    controller.spaceLoading = false;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.persisted).toBe(false));
+    expect(persist).toHaveBeenCalledOnce();
+    const main = controller.database!.branches.get('main')!;
+    // 第一条修改：↑N 从 0 变为 1，再申请一次
+    main.entries.push(unit('a'));
+    controller.changed();
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(2));
+    // 第二条修改（1 → 2）不申请；推送归零之后再保存，再申请一次
+    main.entries.push(unit('b'));
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    main.entries.length = 0;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    main.entries.push(unit('c'));
+    controller.changed();
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(3));
+    expect(workbench.state.pushable).toBe(1);
+  });
+
+  it('按账号的标签页通道应答询问：开着工作台、未保存的输入与页面地址；收到离开时交给控制器离开，离开之后回执（ADMIN-US-234 AC#2、AC#6）', async () => {
+    const channels = accountHub();
+    const { workbench, controllers } = setup({
+      accountChannel: () => channels.open(),
+      path: () => '/workbench/entities'
+    });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, []);
+    controller.unsavedInput = true;
+    await expect(askTabs(channels.open(), 20)).resolves.toEqual([
+      { from: pageId, workbench: true, unsaved: true, path: '/workbench/entities' }
+    ]);
+    await expect(leaveTabs(channels.open(), [pageId], 50)).resolves.toEqual([]);
+    expect(controller.leaveRemoved).toHaveBeenCalledOnce();
+  });
+
+  it('进入工作台、载入完成时记下此设备上次打开它的时间，「此设备上的数据」读它（ADMIN-US-234 AC#5）', async () => {
+    const storage = memoryStorage();
+    const { workbench, controllers } = setup({ storage, now: () => 4242 });
+    workbench.controller();
+    const controller = controllers[0];
+    controller.snapshot = { tasks: [], prs: [] };
+    await enterWithEdits(controller, []);
+    expect(new TaskLedger(storage).opened({ userId: 'u1', teamId: 't1', appId: 'assets' })).toBe(4242);
+  });
+
+  it('导出修改清单：逐条切到有未推送修改的分支读清单、一个文件覆盖全部分支，读完切回原分支（ADMIN-US-234 AC#1、AC#4）', async () => {
+    const storage = memoryStorage();
+    const download = vi.fn();
+    const { workbench, controllers } = setup({ storage, download });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, ['a', 'b']);
+    // 另一条分支「task-2」上有 1 项未推送（本机记录里记着），团队库里有它的平台分支
+    const main = controller.database!.branches.get('main')!;
+    controller.database!.branches.set('task-2', { ...main, entries: [unit('c')] });
+    const ledger = new TaskLedger(storage);
+    const context = { userId: 'u1', teamId: 't1', appId: 'assets', taskId: 'task-2' };
+    ledger.write(context, () => ({
+      context,
+      name: '分支task-2',
+      nameSource: 'user',
+      base: 'root',
+      branchId: 'task-2',
+      remoteHead: 'remote-head',
+      registered: false,
+      createdAt: 1,
+      unpushed: 1,
+      behind: 0,
+      uploads: [],
+      locked: false,
+      verifiedAt: 1
+    }));
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    // 入口按钮是原生 DOM：这一例给它一个文档
+    const { Window } = await import('happy-dom');
+    const window = new Window();
+    for (const name of ['document', 'HTMLElement', 'Node'] as const) vi.stubGlobal(name, window[name]);
+    const { unpushedExportButton } = await import('./unpushed-exporter.js');
+    const button = unpushedExportButton(vi.fn()) as HTMLButtonElement;
+    button.click();
+    await vi.waitFor(() => expect(download).toHaveBeenCalledOnce());
+    vi.unstubAllGlobals();
+    const [branches] = download.mock.calls[0] as [{ name: string; rows: unknown[] }[]];
+    expect(branches.map(branch => [branch.name, branch.rows.length])).toEqual([
+      ['分支task-2', 1],
+      ['调价', 2]
+    ]);
+    expect(controller.task?.context.taskId).toBe('task-1');
+    expect(controller.database!.active).toBe('main');
+  });
+
+  it('库已打开、位置还没确定（载入结束到打开分支之间）时拉取按进行中停用：没有位置可以落回（ADMIN-US-230，pull.spec 刷新后立即拉取的竞态）', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, []);
+    controller.task = null;
+    controller.changed();
+    expect(workbench.state.pullDisabledReason?.code).toBe('running');
+    controller.task = {
+      context: { taskId: 'task-1' },
+      name: '',
+      remoteHead: 'remote-head',
+      unpushed: 0,
+      commits: [],
+      uploads: []
+    };
+    controller.changed();
+    expect(workbench.state.pullDisabledReason).toBeNull();
+  });
+
+  it('已获准持久存储时不再申请（ADMIN-US-234 AC#10）', async () => {
+    const persisted = vi.fn(async () => true);
+    const persist = vi.fn(async () => false);
+    const { workbench, controllers } = setup({ persistence: { persisted, persist } });
+    workbench.controller();
+    const controller = controllers[0];
+    controller.snapshot = { tasks: [], prs: [] };
+    await enterWithEdits(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.persisted).toBe(true));
+    expect(persisted).toHaveBeenCalled();
+    expect(persist).not.toHaveBeenCalled();
+  });
+
+  it('退出确认里点了「先去推送」：进入工作台、首次载入结束之后切到记下的分支，读一次即清（ADMIN-US-234 AC#1）', async () => {
+    const intents = new Map<string, string>([['admin-collaboration-goto-push:u1', 'task-2']]);
+    const { workbench, controllers } = setup({
+      intents: { getItem: key => intents.get(key) ?? null, removeItem: key => void intents.delete(key) }
+    });
+    workbench.controller();
+    const controller = controllers[0];
+    controller.spaceLoading = true;
+    controller.snapshot = { tasks: [], prs: [] };
+    await enterWithEdits(controller, []);
+    expect(controller.openTask).not.toHaveBeenCalled();
+    controller.spaceLoading = false;
+    controller.changed();
+    expect(controller.openTask).toHaveBeenCalledWith('task-2');
+    expect(intents.size).toBe(0);
+    controller.changed();
+    expect(controller.openTask).toHaveBeenCalledOnce();
   });
 
   it('结果不确定的条目由待确认请求现算：只有同一条分支上的推送、另存与合并拦推送；评论那条与别的分支的不拦，但都计入需要处理（AC#4）', async () => {
@@ -1667,6 +2095,21 @@ describe('合并到主干（ADMIN-US-262 步骤四）', () => {
     expect(controller.commitConfirmed).not.toHaveBeenCalled();
   });
 
+  it('一键合并之后本机已落地到这次合并（ADMIN-US-235 AC#10）：结果提示交给落地提示，不再写「拉取之后看到」', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await asMerger(controller);
+    exportBranch(controller);
+    controller.run.mockImplementationOnce(async () => {
+      (controller as unknown as { landing: unknown }).landing = { head: 'main-2', summary: pulled(1) };
+      return { prId: 'cr-9', head: 'main-2' };
+    });
+    expect(await workbench.submit()).toEqual({ kind: 'merged', prId: 'cr-9' });
+    expect(controller.notify).not.toHaveBeenCalledWith(expect.stringContaining('合并到主干'), 'success');
+    expect(workbench.state.landing).toMatchObject({ mainHead: 'main-2' });
+  });
+
   it('云端分支头不在此设备上（别的设备推送过新的版本）：不打开对话框、不发送，提示先拉取', async () => {
     const { workbench, controllers, confirmSubmit } = setup();
     workbench.controller();
@@ -1924,5 +2367,155 @@ describe('合并到主干（ADMIN-US-262 步骤四）', () => {
     controller.changed();
     expect(workbench.state.branch?.state).toBe('merged');
     expect(workbench.state.mainAction).toBeNull();
+  });
+});
+
+/** 一次本机写入（ADMIN-US-240）：当前分支多一条修改，团队库发出写入事件；`own` 为 false 是另一个标签页转发来的写入。 */
+function writeLocally(controller: FakeController, id: string, own = true) {
+  const database = controller.database!;
+  database.branches.get(database.active ?? 'main')!.entries.push(unit(id));
+  const listeners = (database as unknown as { listeners: Set<(write: unknown) => void> }).listeners;
+  for (const listener of listeners) listener({ own, entity: 'Asset', id });
+}
+
+describe('首次使用的说明（ADMIN-US-240）', () => {
+  it('首次保存（AC#3、AC#6）：本页写入让 ↑N 从 0 变为正数时出现，再保存仍在；关闭后记下，此后都不再出现；别的标签页的写入与切换引起的变化不触发；换账号各自独立', async () => {
+    const storage = memoryStorage();
+    const { workbench, controllers, session } = setup({ storage });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, []);
+    expect(workbench.state.hint).toBeNull();
+    // 另一个标签页的写入：本页 ↑N 也变了，但说明归写入的那一页
+    writeLocally(controller, 'x', false);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    expect(workbench.state.hint).toBeNull();
+    // 没有写入事件的变化（切换、拉取）也不触发
+    controller.database!.branches.get('main')!.entries.length = 0;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    controller.database!.branches.get('main')!.entries.push(unit('y'));
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    expect(workbench.state.hint).toBeNull();
+    controller.database!.branches.get('main')!.entries.length = 0;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    writeLocally(controller, 'a');
+    await vi.waitFor(() => expect(workbench.state.hint?.id).toBe('first-save'));
+    expect(workbench.state.hint?.message).toContain('推送之前只有你能看到');
+    writeLocally(controller, 'b');
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(2));
+    expect(workbench.state.hint?.id).toBe('first-save');
+    workbench.state.dismissHint('first-save');
+    expect(workbench.state.hint).toBeNull();
+    controller.database!.branches.get('main')!.entries.length = 0;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    writeLocally(controller, 'c');
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    expect(workbench.state.hint).toBeNull();
+    // 换账号乙：乙没有关闭过，仍会看到一次
+    void session;
+    controller.user = { id: 'u2', email: 'u2@example.com' };
+    controller.database!.branches.get('main')!.entries.length = 0;
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(0));
+    writeLocally(controller, 'd');
+    await vi.waitFor(() => expect(workbench.state.hint?.id).toBe('first-save'));
+  });
+
+  it('首次保存：另一个标签页关闭过的说明，本页之后也不再出现（每次显示前现读）', async () => {
+    const storage = memoryStorage();
+    const { workbench, controllers } = setup({ storage });
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, []);
+    storage.setItem('aiao.collaboration.hints:u1', JSON.stringify(['first-save']));
+    writeLocally(controller, 'a');
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    expect(workbench.state.hint).toBeNull();
+  });
+
+  it('首次推送（AC#4）：失败的那次没有说明、也不算看过；成功的那次结果里多一句，后半句按主干保护与合并权；关闭后不再出现', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await onPushedBranch(controller, ['a']);
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    controller.uploadVersions.mockRejectedValueOnce(new CollaborationError('unavailable', '服务暂时不可用'));
+    await workbench.state.push();
+    expect(workbench.state.lastResult?.kind).toBe('failure');
+    expect(workbench.state.lastResult?.hint).toBeUndefined();
+    await workbench.state.push();
+    expect(workbench.state.lastResult?.kind).toBe('success');
+    expect(workbench.state.lastResult?.hint).toEqual({
+      id: 'first-push',
+      message: '已推送到云端的同一条分支，工作台的成员现在可以看到；送审并合并进主干后才成为正式数据'
+    });
+    const round = workbench.state.lastResult!.round;
+    workbench.state.dismissHint('first-push');
+    // 关闭的只是说明：结果提示本身还在
+    expect(workbench.state.lastResult).toMatchObject({ round, kind: 'success' });
+    expect(workbench.state.lastResult?.hint).toBeUndefined();
+    controller.database!.branches.get('main')!.entries.push(unit('b'));
+    controller.changed();
+    await vi.waitFor(() => expect(workbench.state.pushable).toBe(1));
+    await workbench.state.push();
+    expect(workbench.state.lastResult?.kind).toBe('success');
+    expect(workbench.state.lastResult?.hint).toBeUndefined();
+  });
+
+  it('首次推送：无需审核时，有合并权写合并到主干，没有合并权写请求合并', async () => {
+    const merger = setup();
+    merger.workbench.controller();
+    await asMerger(merger.controllers[0], ['a']);
+    await vi.waitFor(() => expect(merger.workbench.state.pushable).toBe(1));
+    await merger.workbench.state.push();
+    expect(merger.workbench.state.lastResult?.hint?.message).toBe(
+      '已推送到云端的同一条分支，工作台的成员现在可以看到；合并到主干后才成为正式数据'
+    );
+    const editor = setup();
+    editor.workbench.controller();
+    await onPushedBranch(editor.controllers[0], ['a'], { protection: 'none' });
+    await vi.waitFor(() => expect(editor.workbench.state.pushable).toBe(1));
+    await editor.workbench.state.push();
+    expect(editor.workbench.state.lastResult?.hint?.message).toBe(
+      '已推送到云端的同一条分支，工作台的成员现在可以看到；请求合并、由有合并权的成员合并进主干后才成为正式数据'
+    );
+  });
+
+  it('首次拉取（AC#5）：↓0 的那次没有说明；在主干位置、主干新版本进了列表的那次多一句；停在分支上、主干版本没有并进列表的那次没有、也不算看过；关闭后不再出现', async () => {
+    const { workbench, controllers } = setup();
+    workbench.controller();
+    const controller = controllers[0];
+    await enterWithEdits(controller, []);
+    // 停在已命名的分支上：主干版本落到主干、分支只记落后数（常驻提示）
+    controller.task = { ...controller.task!, nameSource: 'user' };
+    controller.changed();
+    await workbench.state.pull();
+    expect(workbench.state.lastResult?.hint).toBeUndefined();
+    controller.pullMain.mockResolvedValueOnce(pulled(2));
+    await workbench.state.pull();
+    expect(workbench.state.lastResult?.message).toBe('已拉取 2 个主干版本');
+    expect(workbench.state.lastResult?.hint).toBeUndefined();
+    // 主干位置
+    controller.task = { ...controller.task!, nameSource: 'unnamed' };
+    controller.changed();
+    await workbench.state.pull();
+    expect(workbench.state.lastResult?.message).toBe('已是最新');
+    expect(workbench.state.lastResult?.hint).toBeUndefined();
+    controller.pullMain.mockResolvedValueOnce(pulled(2));
+    await workbench.state.pull();
+    expect(workbench.state.lastResult?.hint).toEqual({
+      id: 'first-pull',
+      message: '这些是已进入主干的修改，拉取不会覆盖你未推送的修改'
+    });
+    workbench.state.dismissHint('first-pull');
+    expect(workbench.state.lastResult?.hint).toBeUndefined();
+    controller.pullMain.mockResolvedValueOnce(pulled(1));
+    await workbench.state.pull();
+    expect(workbench.state.lastResult?.message).toBe('已拉取 1 个主干版本');
+    expect(workbench.state.lastResult?.hint).toBeUndefined();
   });
 });

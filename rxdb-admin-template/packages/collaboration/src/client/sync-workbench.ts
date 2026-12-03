@@ -6,7 +6,7 @@
  * 三端绑定（`useSyncWorkbench()` / `useSpaceAccess()`）与顶栏同步组只经这里取状态与命令；协作页改用这里持有的控制器，
  * 页面卸载只卸界面。快照不可变，变化时整体替换；键清单 {@link syncWorkbenchKeys} 是三端绑定与对称性测试的唯一来源。
  */
-import { CollaborationError, type Permission } from '../model.js';
+import { CollaborationError, demand, type Notice, type Permission } from '../model.js';
 import { protectionOf } from '../protection.js';
 import { roleOf, type Role } from '../roles.js';
 import {
@@ -17,6 +17,8 @@ import {
   type SpaceGrants
 } from '../space-features.js';
 import { mainActionOf, type MainActionKind } from '../submission.js';
+import { coveredNotices, pendingReads, permissionItem, writePendingReads } from './access-change.js';
+import { answerTabs, browserAccountChannel, pageId, type AccountChannel } from './account-channel.js';
 import { ActivityLog, type SyncActivity } from './activity-log.js';
 import {
   attentionActions,
@@ -26,9 +28,21 @@ import {
   type AttentionSource,
   type AttentionStorage
 } from './attention.js';
-import { CollaborationController } from './controller.js';
+import { CollaborationController, type MergeLanding } from './controller.js';
 import { readableError } from './error-text.js';
 import { personName, trunkVersionLabel, type VersionLabel } from './format.js';
+import {
+  dismissedHints,
+  dismissHint,
+  firstPullHint,
+  firstPushHint,
+  firstSaveHint,
+  type FirstPushNext,
+  type HintId,
+  type SyncHint
+} from './hints.js';
+import { mergedItems, mergedNotices } from './merged-branch.js';
+import { readPendingChanges } from './my-changes-data.js';
 import { commandName, operationIdOf, uncertainItem } from './pending-requests.js';
 import { foldPending, type PendingRow, type PendingUnit } from './pending-rows.js';
 import type { PullSummary } from './pull-summary.js';
@@ -36,7 +50,10 @@ import { confirmPush, pushSummary, type PushConfirmInput } from './push-confirm.
 import { oversizeReason, pushLimits, type PushLimits } from './push-limits.js';
 import { authSession, type AuthSession } from './session.js';
 import { shellLocation, type ShellLocationSignal } from './shell-location.js';
+import { takeGotoPush, unpushedBranches } from './sign-out-confirm.js';
 import { focusOpenForm } from './space-leave.js';
+import { staleUnpushed, type StaleUnpushed } from './stale-reminder.js';
+import { persistenceOf, requestPersistence, type PersistenceApi } from './storage-persistence.js';
 import { sendMergeBranch, sendSubmit, submitStopped, type SubmitAgain, type SubmitOutcome } from './submit-command.js';
 import { confirmSubmit, type SubmitAnswer, type SubmitDialogInput } from './submit-dialog.js';
 import {
@@ -47,7 +64,7 @@ import {
   type SyncReasonCommand,
   type SyncReasonState
 } from './sync-reasons.js';
-import { pendingPrefix } from './task-ledger.js';
+import { pendingPrefix, TaskLedger } from './task-ledger.js';
 import {
   openTeamDatabase,
   type TeamDatabase,
@@ -56,6 +73,8 @@ import {
   type TreeStatus
 } from './team-database.js';
 import { tx } from './translate.js';
+import { downloadUnpushed, type ExportBranch } from './unpushed-export.js';
+import { registerUnpushedExporter } from './unpushed-exporter.js';
 
 /** 状态快照与命令的键，按约定的顺序；之后的故事追加键时同批进对称性测试。 */
 export const syncWorkbenchKeys = [
@@ -70,6 +89,8 @@ export const syncWorkbenchKeys = [
   'pullable',
   'checkedAt',
   'lastResult',
+  'landing',
+  'hint',
   'attention',
   'action',
   'pushDisabledReason',
@@ -77,7 +98,8 @@ export const syncWorkbenchKeys = [
   'mainAction',
   'push',
   'pull',
-  'check'
+  'check',
+  'dismissHint'
 ] as const;
 
 /** `useSpaceAccess()` 的键；`feature` 是按功能判定的键（ADMIN-US-242），工作台内的入口一律经它判定。 */
@@ -119,6 +141,21 @@ export interface SyncRoundResult {
   readonly mainHead?: string | null;
   /** 拉取到主干版本时的摘要（ADMIN-US-230） */
   readonly pull?: SyncPullDetail;
+  /** 结果提示里多出的一句首次推送或首次拉取的说明（ADMIN-US-240）；此账号在此设备关闭过就没有 */
+  readonly hint?: SyncHint;
+}
+
+/**
+ * 合并之后的本机落地（ADMIN-US-235）：本页发出的合并成功后本机主干快进到这次合并。不是一轮推送或拉取：不改轮次、不进最近活动，
+ * 结果提示是 `merge-landing-result`；下一轮开始时不再显示。
+ */
+export interface SyncLanding {
+  /** 落地后的本机主干头，即这次合并（结果提示的 `data-main-head`） */
+  readonly mainHead: string;
+  /** 已翻译的结果文案：写明已合并、本机已在这次合并上，以及一并落地的版本数 */
+  readonly message: string;
+  /** 一并落地的版本（本机原主干头之后、这次合并之前的主干版本）与这次落地的记录增删改 */
+  readonly pull: SyncPullDetail;
 }
 
 /** 结果提示里逐条列出的主干版本数上限；更多的写明数量，在历史里查看（ADMIN-US-230 AC#11）。 */
@@ -182,6 +219,13 @@ export interface SyncWorkbenchState {
   /** ↓N 最近一次从服务端取得的时间 */
   readonly checkedAt: number | null;
   readonly lastResult: SyncRoundResult | null;
+  /** 合并之后的本机落地（ADMIN-US-235）；没有或下一轮已开始时为 null */
+  readonly landing: SyncLanding | null;
+  /**
+   * 首次保存的说明（ADMIN-US-240，标识 `hint-first-save`，在实体页上方的上下文区）：本页的一次写入让当前位置的 ↑N 由 0 变为正数、
+   * 此账号在此设备没有关闭过时出现，关闭之前一直在；没有时为 null
+   */
+  readonly hint: SyncHint | null;
   readonly attention: readonly AttentionItem[];
   /**
    * 同步按钮此刻的动作（ADMIN-US-227，D-26：照 GitHub Desktop 先拉取）：有待拉取的版本时为 `pull`，否则有未推送的修改时为
@@ -196,6 +240,8 @@ export interface SyncWorkbenchState {
   readonly pull: () => Promise<void>;
   /** 检查更新：只重读工作台的元数据与 ↓N，不导入版本、不推送，计一轮 */
   readonly check: () => Promise<void>;
+  /** 关闭一条首次使用的说明（ADMIN-US-240）：此账号在此设备记下，此后不再出现；结果提示本身不受影响 */
+  readonly dismissHint: (id: HintId) => void;
 }
 
 /** 同步按钮的动作。 */
@@ -272,6 +318,22 @@ export interface SyncWorkbenchDependencies {
   readonly confirmSubmit?: (input: SubmitDialogInput) => Promise<SubmitAnswer | null>;
   /** 单个版本的上限；缺省 10000 项、4 MiB，用例调小 */
   readonly limits?: PushLimits;
+  /** 退出确认里「先去推送」记下的分支所在的存储（ADMIN-US-234，浏览器里是 `sessionStorage`）；缺省时不跟随 */
+  readonly intents?: Pick<Storage, 'getItem' | 'removeItem'>;
+  /** 浏览器的持久存储接口（ADMIN-US-234 AC#10，浏览器里是 `navigator.storage`）；缺省时按未获准处理 */
+  readonly persistence?: PersistenceApi;
+  /**
+   * 按账号派生的标签页通道（ADMIN-US-234 AC#2、AC#6，浏览器里是 BroadcastChannel）：退出与移除工作台副本之前，发起方经它询问各标签页；
+   * 缺省时不应答
+   */
+  readonly accountChannel?: (userId: string) => AccountChannel | undefined;
+  /** 本页的地址（回执里指出是哪个页面）；缺省为空串 */
+  readonly path?: () => string;
+  /** 把导出的清单交给浏览器下载（ADMIN-US-234）；缺省生成 CSV 并下载，单测换成替身 */
+  readonly download?: (
+    branches: readonly ExportBranch[],
+    schema: ReturnType<CollaborationController['schema']>
+  ) => void;
 }
 
 /**
@@ -297,7 +359,20 @@ export class SyncWorkbench {
   #round = 0;
   #running: SyncCommand | null = null;
   #lastResult: SyncRoundResult | null = null;
+  /** 首次保存的说明（ADMIN-US-240） */
+  #hint: SyncHint | null = null;
+  /** 上次重算 ↑N 以来本页有过写入（ADMIN-US-240：首次保存只认本页的写入，切换、拉取与别的标签页引起的变化不算） */
+  #ownWrite = false;
+  /** 控制器上已读过的那次落地，与据它得出的结果提示（下一轮开始时清掉提示，落地本身不再读第二次） */
+  #landingSource: MergeLanding | null = null;
+  #landing: SyncLanding | null = null;
   #pushable = 0;
+  /** 权限变化条目第一次算出的时间（ADMIN-US-233）：条目在的期间不变，消失后清空 */
+  #permissionSince: number | null = null;
+  /** 权限变化条目此刻覆盖的角色变更通知（{@link SyncWorkbench.#followNoticeReads}） */
+  #covered: readonly string[] = [];
+  /** 正在补发已读 */
+  #sendingReads = false;
   /** 按实体的未推送记录数（与 ↑N 同一次读取）。 */
   #pushableByEntity = noCounts;
   /** ↓N 与算它时的依据（空间、云端主干头、本机主干头）；依据不变不重算。 */
@@ -320,6 +395,12 @@ export class SyncWorkbench {
   /** 当前工作台的最近活动（ADMIN-US-231）：与需要处理条目同一个作用域，换工作台时换一份。 */
   #activity: { log: ActivityLog; key: string; unsubscribe: () => void } | undefined;
   #userId: string | null;
+  /** 上次记下打开时间的工作台（用户 × 团队 × 应用的比较键）：同一次进入只记一次 */
+  #openedKey = '';
+  /** 这个内核已经在首次载入完成时申请过持久存储（ADMIN-US-234 AC#10） */
+  #persistenceAsked = false;
+  /** 持久存储的申请进行中：同一时刻只发一次 */
+  #persisting = false;
 
   /** 当前快照（不可变，变化时整体替换）。 */
   get state(): SyncWorkbenchState {
@@ -329,6 +410,22 @@ export class SyncWorkbench {
   /** 当前空间的授权（`useSpaceAccess()` 的来源）。 */
   get access(): SpaceAccessState {
     return this.#access;
+  }
+
+  /**
+   * 当前账号的持久存储申请结果（ADMIN-US-234 AC#10）：「我的修改」页与「此设备上的数据」据此写明风险；还没申请过、或没有登录时为
+   * null。只读本机记录，不联网。
+   */
+  get persisted(): boolean | null {
+    return this.#userId ? persistenceOf(this.#deps.storage, this.#userId) : null;
+  }
+
+  /**
+   * 超过阈值还没推送的修改（ADMIN-US-234 AC#8）：「我的修改」页的常驻提醒与状态标识的读屏描述读它；没有时为 null。只读本机记录，
+   * 不联网。
+   */
+  get stale(): StaleUnpushed | null {
+    return this.#userId ? staleUnpushed(this.#deps.storage, this.#userId, (this.#deps.now ?? Date.now)()) : null;
   }
 
   /**
@@ -559,6 +656,12 @@ export class SyncWorkbench {
       this.#attention?.store.remove(item.id);
       return tx('已放弃本机修改，分支「{v0}」已跟上云端', { v0: item.branchName ?? '' });
     }
+    if (item.kind === 'merged') return this.#attendMerged(controller, item, action);
+    if (action === 'discard') {
+      // 权限变化条目（ADMIN-US-233）：条目是现算的，修改清零后随 ↑N 消失，不用撤
+      await controller.discardUnpushed();
+      return tx('已放弃这条分支上未推送的修改');
+    }
     const operationId = operationIdOf(item);
     const request = controller.pendingRequests().find(value => value.operationId === operationId);
     if (!request) throw new CollaborationError('missing', '没有结果不确定的请求');
@@ -577,6 +680,37 @@ export class SyncWorkbench {
     // 另存被确认或重试成功：原分支已跟上云端，它的分叉条目随之撤下；结果写明新分支名与下一步（AC#2）
     this.#attention?.store.remove(`diverged:${request.branchId}`);
     return forkedMessage(String(request.command?.['name'] ?? ''));
+  }
+
+  /**
+   * 已合并分支条目上的动作（ADMIN-US-235）：搬到新分支、查看搬到的分支、关闭与放弃修改（导出由页面直接做）。关闭与放弃之后条目消失，
+   * 它承接的通知记进待补发的已读。
+   */
+  async #attendMerged(controller: CollaborationController, item: AttentionItem, action: string): Promise<string> {
+    const branchId = item.branchId;
+    if (!branchId) throw new CollaborationError('invalid', '不支持的操作');
+    if (action === 'move') {
+      const outcome = await controller.moveMerged(branchId);
+      return outcome.state === 'moved' ?
+          tx('已把 {v0} 项修改搬到分支「{v1}」', { v0: outcome.count, v1: outcome.name })
+        : tx('修改与主干新版本不一致，没有搬；需要处理里写明了是哪几项');
+    }
+    if (action === 'open-branch') {
+      const move = controller.mergedBranches().find(value => value.entry.context.taskId === branchId)?.entry.mergedMove;
+      if (move?.state !== 'moved') throw new CollaborationError('missing', '分支不存在');
+      await controller.switchBranch(move.taskId);
+      return tx('已切到分支「{v0}」', { v0: move.name });
+    }
+    if (action !== 'dismiss' && action !== 'discard') throw new CollaborationError('invalid', '不支持的操作');
+    const read = mergedNotices([item], controller.snapshot?.notifications ?? []);
+    if (action === 'dismiss') controller.dismissMerged(branchId);
+    else await controller.discardMerged(branchId);
+    const { user, workspace } = controller;
+    if (user && workspace && read.length) {
+      const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
+      writePendingReads(this.#deps.storage, scope, [...new Set([...pendingReads(this.#deps.storage, scope), ...read])]);
+    }
+    return action === 'dismiss' ? tx('已关闭') : tx('已放弃这条分支上未推送的修改');
   }
 
   /** 送审的一次确认与发送（ADMIN-US-262）；交回 `again` 时要重读之后再确认（清单在确认之后有变化，或分支有了新的版本）。 */
@@ -899,7 +1033,7 @@ export class SyncWorkbench {
     if (!this.#controller || this.#state.pullDisabledReason) return;
     await this.#run('check', async controller => {
       await controller.refresh(true);
-      const pending = await controller.pendingMain();
+      const pending = await controller.pendingPull();
       this.#pullable = pending;
       this.#checkedAt = (this.#deps.now ?? Date.now)();
       const message =
@@ -908,6 +1042,17 @@ export class SyncWorkbench {
         : tx('还读不到待拉取的版本数');
       return { message, branchHead: null, count: pending };
     });
+  };
+
+  /**
+   * 关闭一条首次使用的说明（ADMIN-US-240）：此账号在此设备记下；首次保存的说明收起，结果提示里的那一句去掉，结果提示本身不变。
+   */
+  readonly #dismissHint = (id: HintId): void => {
+    const userId = this.#controller?.user?.id;
+    if (userId) dismissHint(this.#deps.storage, userId, id);
+    if (this.#hint?.id === id) this.#hint = null;
+    if (this.#lastResult?.hint?.id === id) this.#lastResult = { ...this.#lastResult, hint: undefined };
+    this.#publish();
   };
 
   /**
@@ -926,6 +1071,7 @@ export class SyncWorkbench {
     const generation = this.#generation;
     const branch = this.#state.branch;
     this.#running = command;
+    this.#landing = null;
     this.#publish();
     let result: Omit<SyncRoundResult, 'round'> | null;
     let count = attempted;
@@ -935,7 +1081,8 @@ export class SyncWorkbench {
       else {
         const { count: done = attempted, ...rest } = outcome;
         count = done;
-        result = { command, kind: 'success', ...rest };
+        const hint = this.#roundHint(controller, command, rest, branch);
+        result = { command, kind: 'success', ...rest, ...(hint && { hint }) };
       }
     } catch (error) {
       if (generation === this.#generation) await controller.failure(error);
@@ -965,6 +1112,9 @@ export class SyncWorkbench {
     const changed = () => {
       this.#followAttention(controller);
       this.#followActivity(controller);
+      this.#followGotoPush(controller);
+      this.#followPersistence(controller);
+      this.#followOpened(controller);
       this.#announceUnfinished(controller);
       this.#publish();
       this.#queueRecount();
@@ -985,7 +1135,10 @@ export class SyncWorkbench {
       if (database === watched) return;
       unwatch?.();
       watched = database;
-      unwatch = database?.onWrite(() => this.#queueRecount());
+      unwatch = database?.onWrite(write => {
+        if (write?.own !== false) this.#ownWrite = true;
+        this.#queueRecount();
+      });
     };
     const onChange = () => {
       watchWrites();
@@ -996,7 +1149,25 @@ export class SyncWorkbench {
     events.addEventListener('offline', connectivity);
     visibility?.addEventListener('visibilitychange', foreground);
     const unguard = session.guardLogout(() => controller.ensureSaved());
+    // 按账号应答标签页询问（ADMIN-US-234）：换账号时换一个通道
+    let answering: { readonly userId: string; readonly stop: () => void } | undefined;
+    const followAccount = () => {
+      const userId = controller.user?.id;
+      if (answering?.userId === userId) return;
+      answering?.stop();
+      answering = undefined;
+      const channel = userId ? this.#deps.accountChannel?.(userId) : undefined;
+      if (!userId || !channel) return;
+      answering = { userId, stop: answerTabs(channel, pageId, this.#tabResponder(controller)) };
+    };
+    followAccount();
+    controller.addEventListener('change', followAccount);
+    // 退出确认与「此设备上的数据」里的导出（ADMIN-US-234）：轻量入口只调用这里登记的函数
+    const unregisterExport = registerUnpushedExporter(() => this.#exportAll(controller));
     return () => {
+      unregisterExport();
+      controller.removeEventListener('change', followAccount);
+      answering?.stop();
       controller.removeEventListener('change', onChange);
       events.removeEventListener('online', connectivity);
       events.removeEventListener('offline', connectivity);
@@ -1032,6 +1203,8 @@ export class SyncWorkbench {
     this.#round = 0;
     this.#running = null;
     this.#lastResult = null;
+    this.#hint = null;
+    this.#ownWrite = false;
     this.#pushable = 0;
     this.#pushableByEntity = noCounts;
     this.#pullable = null;
@@ -1102,17 +1275,23 @@ export class SyncWorkbench {
   }
 
   /**
-   * 重算 ↓N（ADMIN-US-230）：空间、云端主干头或本机主干头变了才读一次；读不出来时保留上一次的值，离线时保留并由同步组标明上次检查。
+   * 重算 ↓N（ADMIN-US-230）：空间、云端主干头、本机主干头、当前分支或它在云端与本机记下的头变了才读一次（↓N 含当前分支在云端
+   * 领先的版本）；读不出来时保留上一次的值，离线时保留并由同步组标明上次检查。
    */
   async #recountPullable(controller: CollaborationController): Promise<void> {
     const workspace = controller.workspace;
     const head = controller.snapshot?.head;
+    const task = controller.task;
+    const branchHead = task && controller.snapshot?.tasks.find(item => item.id === task.context.taskId)?.head;
     const key = JSON.stringify([
       workspace?.teamId,
       workspace?.appId,
       head,
       controller.localMainHead(),
-      controller.online
+      controller.online,
+      task?.context.taskId,
+      task?.remoteHead,
+      branchHead
     ]);
     if (key === this.#pullableKey) return;
     this.#pullableKey = key;
@@ -1127,7 +1306,7 @@ export class SyncWorkbench {
     if (!controller.online) return;
     const generation = this.#generation;
     // 读不出来（服务端出错）时保留上次的数值与时间
-    const checked = await controller.pendingMain().then(
+    const checked = await controller.pendingPull().then(
       value => ({ value }),
       () => null
     );
@@ -1148,10 +1327,20 @@ export class SyncWorkbench {
     const kept: PushableCounts = { total: this.#pushable, byEntity: this.#pushableByEntity };
     const counted = controller ? await countPushable(controller).catch(() => kept) : { total: 0, byEntity: noCounts };
     if (generation !== this.#generation) return;
+    const wrote = this.#ownWrite;
+    this.#ownWrite = false;
     if (counted.total === this.#pushable && sameCounts(counted.byEntity, this.#pushableByEntity)) return;
     const pushable = counted.total;
+    const previous = this.#pushable;
     this.#pushable = pushable;
     this.#pushableByEntity = counted.byEntity;
+    // 每条分支的未推送记录数记进本机记录：退出确认与「此设备上的数据」只读它，不打开团队库（ADMIN-US-234）
+    controller?.recordUnpushed(pushable);
+    // ↑N 从 0 变为正数：此设备上开始有只在这里的修改，申请持久存储（ADMIN-US-234 AC#10）
+    if (!previous && pushable && controller) this.#askPersistence(controller);
+    // 本页的写入让 ↑N 从 0 变为正数：首次保存的说明（ADMIN-US-240），关闭过就不再出现
+    if (!previous && pushable && wrote && controller)
+      this.#hint = this.#unseen(controller, firstSaveHint()) ?? this.#hint;
     this.#publish();
     // 实体页的撤销与重做不经写入事件：修改撤到 0 时由这里发现，系统起名的分支回到「主干」（ADMIN-US-249 AC#7）
     if (!pushable) await controller?.settleName().catch(error => controller.failure(error));
@@ -1198,13 +1387,14 @@ export class SyncWorkbench {
       .some(item => item.type === 'merge_branch' && item.branchId === here);
     const branch = branchOf(controller, this.#pushable, merging);
     // 当前分支的分叉与会拦同分支命令的待确认请求（ADMIN-US-232：按分支判定，别的分支上的不拦）
-    const attention = this.#attentionItems(controller, now);
+    const attention = this.#attentionItems(controller, access, now);
     const diverged = attention.some(item => item.kind === 'diverged' && item.branchId === here);
     const pendingRequest = attention.some(item => item.kind === 'uncertain' && item.blocks && item.branchId === here);
     const reasonState: SyncReasonState = {
       online,
       sessionExpired,
-      databaseOpen: !!database,
+      // 库打开之后还要确定位置（打开分支或主干位置）才算就绪：其间拉取没有位置可以落回，按进行中停用
+      databaseOpen: !!database && !!controller?.task,
       grants: access.status,
       // 推送的权限判定查功能权限表的「推送」行（ADMIN-US-242），原因码与文案不变
       canEdit: access.feature('push').state === 'available',
@@ -1232,6 +1422,8 @@ export class SyncWorkbench {
       pullable: this.#pullable,
       checkedAt: this.#checkedAt,
       lastResult: this.#lastResult,
+      landing: this.#landingOf(controller),
+      hint: this.#hint,
       attention: Object.freeze(attention),
       action: syncActionOf(this.#pullable, this.#pushable, diverged),
       pushDisabledReason: syncDisabledReason('push', reasonState),
@@ -1239,8 +1431,136 @@ export class SyncWorkbench {
       mainAction: mainActionState(controller, branch, access, reasonState, merging),
       push: this.#push,
       pull: this.#pull,
-      check: this.#check
+      check: this.#check,
+      dismissHint: this.#dismissHint
     });
+  }
+
+  /**
+   * 一轮成功之后结果提示里多出的说明（ADMIN-US-240）：推送成功给首次推送的说明，后半句按主干保护与合并权；拉取落地了主干版本、
+   * 而且这一轮开始时停在主干位置（主干新版本出现在正在看的列表里）给首次拉取的说明。↓0 的拉取、停在分支上只记落后数的拉取
+   * （常驻提示说明还有几个主干版本没有并入）与检查更新都没有，也不算看过。
+   *
+   * @param branch - 这一轮开始时的位置
+   */
+  #roundHint(
+    controller: CollaborationController,
+    command: SyncCommand,
+    outcome: Pick<SyncRoundResult, 'pull'>,
+    branch: SyncBranch | null
+  ): SyncHint | null {
+    if (command === 'push') return this.#unseen(controller, firstPushHint(pushNext(controller)));
+    if (command === 'pull' && outcome.pull && branch?.state === 'trunk')
+      return this.#unseen(controller, firstPullHint());
+    return null;
+  }
+
+  /** 此账号在此设备没有关闭过这条说明时原样返回，否则为 null；每次现读，另一个标签页关闭过的也算。 */
+  #unseen(controller: CollaborationController, hint: SyncHint): SyncHint | null {
+    const userId = controller.user?.id;
+    return userId && !dismissedHints(this.#deps.storage, userId).has(hint.id) ? hint : null;
+  }
+
+  /** 控制器上有新的一次落地时换成它的结果提示；同一次落地只读一次，下一轮开始后不再显示。 */
+  #landingOf(controller: CollaborationController | undefined): SyncLanding | null {
+    const source = controller?.landing ?? null;
+    if (source === this.#landingSource) return this.#landing;
+    this.#landingSource = source;
+    this.#landing = source && controller ? syncLanding(source, controller) : null;
+    return this.#landing;
+  }
+
+  /**
+   * 退出确认里点了「先去推送」（ADMIN-US-234 AC#1）：进入工作台、首次载入结束之后切到记下的那条分支（「我的修改」页只列当前分支）；
+   * 读一次即清，已在那条分支上时不切。
+   */
+  #followGotoPush(controller: CollaborationController): void {
+    const userId = controller.user?.id;
+    const intents = this.#deps.intents;
+    if (!intents || !userId || !controller.workspace || !controller.snapshot || controller.spaceLoading) return;
+    const taskId = takeGotoPush(intents, userId);
+    if (!taskId || controller.task?.context.taskId === taskId) return;
+    void controller.openTask(taskId).catch(error => controller.failure(error));
+  }
+
+  /**
+   * 导出工作台全部有未推送修改的分支（ADMIN-US-234 AC#1、AC#4）：一个文件，「分支」列区分各条分支。平台的 `diff()` 与
+   * `exportCommits()` 只读激活分支，逐条切过去读（切换在 ADMIN-US-250 的独占段内），读完切回原位置；切换按 C07 清空撤销栈，这是唯一
+   * 的副作用，修改、版本与计数不变。分支取本机记录里记着未推送修改的那些，加上当前分支（↑N 现算）。
+   *
+   * @returns 导出的分支条数；没有可导出的修改时为 0、不下载
+   */
+  async #exportAll(controller: CollaborationController): Promise<number> {
+    const user = controller.user;
+    demand(user && controller.workspace, 'locked', '先进入工作台');
+    const origin = controller.task?.context.taskId ?? null;
+    const taskIds = new Set(unpushedBranches(this.#deps.storage, user.id).map(branch => branch.taskId));
+    if (origin && this.#pushable) taskIds.add(origin);
+    const branches: ExportBranch[] = [];
+    let leaving = this.#pushable;
+    try {
+      for (const taskId of taskIds) {
+        if (controller.task?.context.taskId !== taskId) await controller.switchBranch(taskId, leaving);
+        const rows = (await readPendingChanges(controller))?.rows ?? [];
+        leaving = rows.length;
+        if (rows.length) branches.push({ name: controller.task?.name ?? '', rows });
+      }
+    } finally {
+      if ((controller.task?.context.taskId ?? null) !== origin) await controller.switchBranch(origin, leaving);
+    }
+    if (branches.length) (this.#deps.download ?? downloadUnpushed)(branches, controller.schema());
+    return branches.length;
+  }
+
+  /**
+   * 本页对账号通道的应答（ADMIN-US-234）：开着工作台指团队库已打开；离开时交给控制器关库、停在说明页（移除工作台副本之前）。
+   */
+  #tabResponder(controller: CollaborationController) {
+    return {
+      state: () => ({
+        workbench: !!controller.teamDatabase(),
+        unsaved: controller.unsavedInput,
+        path: this.#deps.path?.() ?? ''
+      }),
+      leave: () => controller.leaveRemoved(),
+      kept: () => controller.keepCopy()
+    };
+  }
+
+  /** 进入工作台、载入完成时记下此设备上次打开它的时间（ADMIN-US-234 AC#5，「此设备上的数据」读它）；同一次进入只记一次。 */
+  #followOpened(controller: CollaborationController): void {
+    const { user, workspace } = controller;
+    if (!user || !workspace || !controller.snapshot || controller.spaceLoading) {
+      if (!workspace) this.#openedKey = '';
+      return;
+    }
+    const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
+    const key = JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+    if (key === this.#openedKey) return;
+    this.#openedKey = key;
+    new TaskLedger(this.#deps.storage).markOpened(scope, (this.#deps.now ?? Date.now)());
+  }
+
+  /** 首次进入工作台、载入完成时申请一次持久存储（ADMIN-US-234 AC#10）。 */
+  #followPersistence(controller: CollaborationController): void {
+    if (this.#persistenceAsked || !controller.workspace || !controller.snapshot || controller.spaceLoading) return;
+    this.#persistenceAsked = true;
+    this.#askPersistence(controller);
+  }
+
+  /** 申请持久存储并记下结果，记下之后重绘（风险说明随之出现或消失）；申请不挡进入与保存。 */
+  #askPersistence(controller: CollaborationController): void {
+    const userId = controller.user?.id;
+    if (!userId || this.#persisting) return;
+    this.#persisting = true;
+    void requestPersistence(this.#deps.persistence, this.#deps.storage, userId)
+      .then(
+        () => this.#publish(),
+        error => controller.failure(error)
+      )
+      .finally(() => {
+        this.#persisting = false;
+      });
   }
 
   /**
@@ -1274,11 +1594,95 @@ export class SyncWorkbench {
     this.#expiryTimer = setTimeout(() => this.#publish(), Math.min(expiresAt - now + 1, 2_147_000_000));
   }
 
-  /** 需要处理的合集（ADMIN-US-232）：落盘条目、待确认请求现算的 `uncertain` 条目与登记的派生来源，按产生时间排列。 */
-  #attentionItems(controller: CollaborationController | undefined, now: number): AttentionItem[] {
+  /**
+   * 需要处理的合集（ADMIN-US-232）：落盘条目、待确认请求现算的 `uncertain` 条目、授权快照与 ↑N 现算的 `permission` 条目
+   * （ADMIN-US-233）与登记的派生来源，按产生时间排列。
+   */
+  #attentionItems(
+    controller: CollaborationController | undefined,
+    access: SpaceAccessState,
+    now: number
+  ): AttentionItem[] {
     const uncertain = controller?.pendingRequests().map(request => uncertainItem(request, now)) ?? [];
+    const task = controller?.task;
+    const role = access.role ?? 'custom';
+    const permission = permissionItem({
+      grants: access.status,
+      canEdit: access.feature('push').state === 'available',
+      role,
+      pushable: this.#pushable,
+      branch: task ? { id: task.context.taskId, name: task.name } : null,
+      since: this.#permissionSince ?? now,
+      notice: roleNotice(controller)
+    });
+    this.#permissionSince = permission?.createdAt ?? null;
+    // 已合并分支上的未推送修改（ADMIN-US-235）：本机记录与团队页现算
+    const merged = mergedItems(
+      controller?.mergedBranches() ?? [],
+      task ? { id: task.context.taskId, pushable: this.#pushable } : null
+    );
+    this.#followNoticeReads(controller, !!permission, access.status, merged);
     const derived = [...this.#sources].map(source => source.list());
-    return mergeAttention(this.#attention?.store.list() ?? [], uncertain, ...derived);
+    return mergeAttention(
+      this.#attention?.store.list() ?? [],
+      uncertain,
+      permission ? [permission] : [],
+      merged,
+      ...derived
+    );
+  }
+
+  /**
+   * 同一事件只进一个入口（ADMIN-US-233 AC#1、AC#3，C07）：权限变化条目在的期间，未读、变更后没有编辑权的角色变更通知登记给控制器，
+   * 本设备的通知页不列出、不计未读；条目在授权已知时消失（恢复编辑权、放弃修改），这些通知标为已读——已读是账号级的，其他设备上随之
+   * 显示已读。离线时消失或请求没有完成的，标识记进本机记录、继续扣除，联网后补发。
+   */
+  #followNoticeReads(
+    controller: CollaborationController | undefined,
+    covering: boolean,
+    grants: SpaceAccessState['status'],
+    merged: readonly AttentionItem[]
+  ): void {
+    const { user, workspace } = controller ?? {};
+    if (!controller || !user || !workspace) {
+      this.#covered = [];
+      return;
+    }
+    const scope = { userId: user.id, teamId: workspace.teamId, appId: workspace.appId };
+    const notices = controller.snapshot?.notifications ?? [];
+    const read = new Set(notices.filter(notice => notice.read).map(notice => notice.id));
+    const stored = pendingReads(this.#deps.storage, scope);
+    const released = !covering && grants === 'known' ? this.#covered : [];
+    const pending = [...new Set([...stored, ...released])].filter(id => !read.has(id));
+    this.#covered = covering ? coveredNotices(notices) : [];
+    if (pending.length !== stored.length || pending.some((id, index) => id !== stored[index]))
+      writePendingReads(this.#deps.storage, scope, pending);
+    // 已合并分支的条目在的期间，这次合并的通知同样不列出、不计未读（ADMIN-US-235 AC#3）；条目关闭或放弃时记进待补发的已读
+    controller.holdNotices([...this.#covered, ...pending, ...mergedNotices(merged, notices)]);
+    if (pending.length && controller.online && !this.#sendingReads) void this.#sendReads(controller, scope, pending);
+  }
+
+  /** 补发已读：逐条成功就从本机记录里删掉；没有完成的留着，下次重算（联网时）再发。 */
+  async #sendReads(
+    controller: CollaborationController,
+    scope: { userId: string; teamId: string; appId: string },
+    ids: readonly string[]
+  ): Promise<void> {
+    this.#sendingReads = true;
+    try {
+      for (const id of ids) {
+        await controller.run({ type: 'read_notice', id });
+        writePendingReads(
+          this.#deps.storage,
+          scope,
+          pendingReads(this.#deps.storage, scope).filter(item => item !== id)
+        );
+      }
+    } catch {
+      // 没有完成：标识仍在本机记录里、继续扣除，下次联网重算时再发
+    } finally {
+      this.#sendingReads = false;
+    }
   }
 
   #composeAccess(): SpaceAccessState {
@@ -1375,13 +1779,9 @@ function branchReviewing(controller: CollaborationController): boolean {
  */
 function pushedOutcome(controller: CollaborationController, count: number): RoundOutcome {
   const task = controller.task;
-  const data = controller.snapshot;
   const reviewing = branchReviewing(controller);
-  const merge = !!data && protectionOf(data.policy.stages) === 'none';
   const next =
-    reviewing ?
-      tx('审核中的变更请求与合并预览已随这次推送更新')
-    : tx('下一步：{v0}', { v0: tx(nextStep(controller, merge)) });
+    reviewing ? tx('审核中的变更请求与合并预览已随这次推送更新') : tx('下一步：{v0}', { v0: tx(nextStep(controller)) });
   return {
     message: tx('已推送 {v0} 项到分支「{v1}」，主干未变。{v2}', { v0: count, v1: task?.name ?? '', v2: next }),
     branchHead: task?.remoteHead ?? null
@@ -1392,9 +1792,22 @@ function pushedOutcome(controller: CollaborationController, count: number): Roun
  * 推送之后的下一步（这条分支没有审核中的变更请求时）：需要审核时送审；无需审核时有合并权的合并到主干（ADMIN-US-262 步骤四），
  * 没有的请求合并。
  */
-function nextStep(controller: CollaborationController, merge: boolean): string {
-  if (!merge) return '送审';
-  return mayMerge(controller) ? '合并到主干' : '请求合并';
+function nextStep(controller: CollaborationController): string {
+  return nextLabels[pushNext(controller)];
+}
+
+/** 推送之后的下一步的说法。 */
+const nextLabels: Readonly<Record<FirstPushNext, string>> = {
+  submit: '送审',
+  'request-merge': '请求合并',
+  'merge-to-main': '合并到主干'
+};
+
+/** 推送之后的下一步：需要审核时送审；无需审核时有合并权的合并到主干，没有的请求合并。 */
+function pushNext(controller: CollaborationController): FirstPushNext {
+  const data = controller.snapshot;
+  if (!data || protectionOf(data.policy.stages) !== 'none') return 'submit';
+  return mayMerge(controller) ? 'merge-to-main' : 'request-merge';
 }
 
 /** 调用者此刻能不能一键合并到主干：功能权限表的「合并到主干」一行（编辑与合并两项权限），读授权快照。 */
@@ -1538,7 +1951,7 @@ function sameCounts(a: Readonly<Record<string, number>>, b: Readonly<Record<stri
 const workbenches = new Map<string, SyncWorkbench>();
 
 /** 命令键：三端绑定里都是普通函数，其余键是各端的响应式容器。 */
-export const syncWorkbenchCommandKeys = ['push', 'pull', 'check'] as const;
+export const syncWorkbenchCommandKeys = ['push', 'pull', 'check', 'dismissHint'] as const;
 
 /** `useSpaceAccess()` 的命令键：两个判定函数。 */
 export const spaceAccessCommandKeys = ['can', 'feature'] as const;
@@ -1594,11 +2007,27 @@ export function defaultSyncWorkbench(base = '/collaboration-api', session?: Auth
       session: owner,
       createController: open => new CollaborationController(base, open, undefined, owner),
       storage: window.localStorage,
+      intents: window.sessionStorage,
+      persistence: navigator.storage,
+      accountChannel: browserAccountChannel,
+      path: () => window.location.pathname,
       events: window,
       visibility: document,
       schedule: callback => window.requestAnimationFrame(callback)
     };
   });
+}
+
+/**
+ * 合并之后的落地交给结果提示（ADMIN-US-235）：逐条列一并落地的版本（这次合并本身不列），记录增删改按这次落地的全部版本统计。
+ */
+function syncLanding(landing: MergeLanding, controller: CollaborationController): SyncLanding {
+  const others = landing.summary.versions.filter(version => version.id !== landing.head);
+  const message =
+    others.length ?
+      tx('已合并到主干，本机已在这次合并上；一并落地了之前没拉取的 {v0} 个主干版本', { v0: others.length })
+    : tx('已合并到主干，本机已在这次合并上');
+  return { mainHead: landing.head, message, pull: pullDetail({ ...landing.summary, versions: others }, controller) };
 }
 
 /**
@@ -1642,4 +2071,21 @@ export function spaceAccessOf(space: SyncSpace | null, grants: SpaceGrants): Spa
     can: (permission: string) => permissions.includes(permission),
     feature: (key: SpaceFeatureKey) => spaceFeatureState(key, grants)
   });
+}
+
+/**
+ * 最近一条「变更后没有编辑权」的角色变更通知（ADMIN-US-233 AC#1）：权限变化条目用它写明调整人（`relatesTo` 指向它）；不在读到的
+ * 通知窗口里时为 null，条目照常、不写调整人。
+ *
+ * @param controller - 协作控制器
+ * @returns 通知标识与调整人（邮箱）
+ */
+function roleNotice(controller: CollaborationController | undefined): { id: string; actor: string } | null {
+  const snapshot = controller?.snapshot;
+  const notice = snapshot?.notifications.findLast(
+    (item): item is Extract<Notice, { kind: 'role-changed' }> =>
+      item.kind === 'role-changed' && !item.details.permissions.includes('edit')
+  );
+  if (!snapshot || !notice) return null;
+  return { id: notice.id, actor: personName(snapshot.members, notice.details.actorId, controller!.user) };
 }

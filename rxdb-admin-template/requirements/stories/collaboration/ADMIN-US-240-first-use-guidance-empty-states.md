@@ -1,11 +1,11 @@
 ---
 id: ADMIN-US-240
 title: 首次使用引导与空态
-status: Backlog
+status: In Progress
 priority: Medium
 epic: ADMIN-EPIC-007
 created: 2026-11-29
-updated: 2026-12-01
+updated: 2026-12-03
 tags: [admin, workbench, onboarding, collaboration]
 dependsOn: [ADMIN-US-229, ADMIN-US-230, ADMIN-US-237, ADMIN-US-238, ADMIN-US-239, ADMIN-US-249]
 capabilities: []
@@ -21,6 +21,7 @@ capabilities: []
 
 ## 背景
 
+- **实现记录（2026-12-03）**：按技术笔记落地。AC#1 的「团队共享的工作台」在界面上写作「成员共享的工作台」：「团队」是 ADMIN-US-228 停用词表里「工作台」的旧称，词条门禁不放行，意思不变。实体页空态的「从本机数据导入…」与上下文区的入口同一个出现条件、同一个打开函数：协作界面经 `client/local-import-entry.ts` 给出或撤下打开函数，三端空态订阅它；判定集中在 `client/space-empty-state.ts`。首次保存的说明放在上下文区上方一个常驻的 `role="status"` 区域（`hint-slot`），上下文区重绘时元素不变，读屏只读一次、焦点不丢。内核新增状态键 `hint`、命令 `dismissHint`，首次推送与首次拉取的说明随 `lastResult.hint` 给出（ADMIN-US-227 键清单已登记）。
 - **D-25、D-26 改写（2026-12-01）**：[D-25](../../decisions.md#d-25废除空间统一进共享工作台取消直接推送以压缩合并进入主干) 废除空间，一个部署只有一个共享工作台，不再有「没有任何团队空间」的情形。「没有空间」的引导页改为「还不是成员」页：不是成员的账号登录后只看到这一页，写明需要由工作台的管理员邀请、可以从邀请链接加入，不显示任何工作台数据（[C12](../../collaboration-contract.md#c12统一工作台主干写入与压缩合并)「一个工作台」），落点是 [ADMIN-US-237](ADMIN-US-237-space-switcher-routes-restore.md) 的 `not-member` 说明页；「创建团队空间…」与自助创建的上限随 ADMIN-US-244 不交付而删去，dependsOn 去掉 ADMIN-US-244；空间切换器里「还没有团队空间」一行与标识 `switcher-no-spaces` 取消；「空的空间」改为工作台为空时的引导；直接推送取消，首次推送说明的后半句按主干保护三档写，主干位置上的两条说明删去；分支芯片随 [D-26](../../decisions.md#d-26外壳减负顶栏只留全局入口分支进底部状态栏推送与拉取合成一个按钮修改独立成页) 移到底部状态栏之后，说明里不写它在顶栏。处置见[改动清单](../../plans/unified-workbench-tasks.md)。AC#1 原位改写，其余 AC 只改称呼。
 - 交付阶段：阶段 3，顺序与出口见[计划](../../plans/sync-workbench-redesign-tasks.md#分阶段交付)；归属 [ADMIN-EPIC-007](../../epics/ADMIN-EPIC-007.md)。不承接旧验收。
 - 现状：没有任何引导。不是成员的账号只看到一句「暂无可访问团队，请接受邀请。登录不会自动成为管理员。」和一张粘贴邀请链接的卡片（`client/team-picker.ts`），不知道这里是什么、该找谁邀请。实体列表为空时，平台 `EntityList` 在表格里显示「暂无数据」，能新增时再加一句「点击「+ 新增」开始录入第一条…」；没有「从本机数据导入…」，也不说明录入的数据去哪、谁能看到。每次操作的结果是一条可关闭的提示，只说成没成功。
@@ -63,7 +64,14 @@ capabilities: []
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：尚未实现。交付时按 AC 编号补测试文件与复验命令，三端各有同层证据。
+验收证据：单测已覆盖各 AC 的判定与渲染（下列）；三端浏览器用例 `rxdb-admin-template/packages/collaboration/e2e/shell/first-use.spec.ts`（AC#1～#7，`@bilingual`）已写成，待全栈三端运行后逐条改状态。
+
+- AC#1：`packages/collaboration/src/client/space-unavailable.spec.ts`「还不是成员（ADMIN-US-240 AC#1）」。
+- AC#2：`packages/collaboration/src/client/space-empty-state.spec.ts`、`local-import-entry.spec.ts`；三端实体页 `apps/{react,angular,vue}/src/app/pages/entity-list-page.spec.*`「工作台实体页的空态（ADMIN-US-240 AC#2）」。
+- AC#3～#6：`packages/collaboration/src/client/sync-workbench.spec.ts`「首次使用的说明（ADMIN-US-240）」、`hints.spec.ts`、`sync-group.spec.ts`「首次推送与首次拉取的说明」。
+- AC#7：`hints.spec.ts`（常驻区域、元素不变、不抢焦点）、`sync-group.spec.ts`（同一个活动区域）。
+
+复验：`cd rxdb-admin-template/packages/collaboration && npx vitest run src/client/hints.spec.ts src/client/space-empty-state.spec.ts src/client/local-import-entry.spec.ts src/client/space-unavailable.spec.ts src/client/sync-workbench.spec.ts src/client/sync-group.spec.ts`；三端实体页 `pnpm nx test rxdb-admin-template-{react,angular,vue}`；浏览器 `pnpm nx run rxdb-admin-template-fullstack-e2e:e2e -- e2e/shell/first-use.spec.ts`。
 
 ## 技术笔记
 
@@ -113,11 +121,13 @@ capabilities: []
 
 ## 实现文件
 
-- `rxdb-admin-template/packages/collaboration/src/client/hints.ts`（新增）—— 说明的记忆、触发判定与原生 DOM。
+- `rxdb-admin-template/packages/collaboration/src/client/hints.ts`（新增）—— 说明的记忆、文案与原生 DOM（含常驻区域 `hintSlot()`）；触发判定在 `client/sync-workbench.ts`（状态键 `hint`、命令 `dismissHint`、`lastResult.hint`）。
+- `rxdb-admin-template/packages/collaboration/src/client/space-empty-state.ts`、`rxdb-admin-template/packages/collaboration/src/client/local-import-entry.ts`（新增）—— 实体页空态的判定与「从本机数据导入…」打开函数的登记，经 `@rxdb-admin-template/collaboration/auth` 导出。
+- `rxdb-admin-template/packages/collaboration/src/client/mount.ts` —— 首次保存说明的常驻区域；给出或撤下导入的打开函数。
 - `rxdb-admin-template/packages/collaboration/src/client/space-unavailable.ts`、`rxdb-admin-template/packages/collaboration/src/client/team-picker.ts` —— `not-member` 说明页的内容换成「还不是成员」页：说明与从邀请链接加入的入口，旧空态移除。
 - `rxdb-admin-template/packages/collaboration/src/client/sync-group.ts`（ADMIN-US-227 新增）—— 结果提示里追加首次推送与首次拉取的说明；首次推送的后半句按主干保护与合并权取。
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 「还不是成员」页与三条说明的中英文词条。
-- `rxdb-admin-template/apps/react/src/app/pages/entity-list-page.tsx`、`rxdb-admin-template/apps/angular/src/app/pages/entity-list-page.ts`、`rxdb-admin-template/apps/vue/src/app/pages/entity-list-page.vue` —— 工作台实体页的空态。
+- `rxdb-admin-template/apps/react/src/app/pages/entity-list-page.tsx`、`rxdb-admin-template/apps/angular/src/app/pages/entity-list-page.ts` 与 `space-empty-state.ts`、`rxdb-admin-template/apps/vue/src/app/pages/entity-list-page.vue` 与 `space-empty-state.vue` —— 工作台实体页的空态。
 - `rxdb-admin-template/apps/react/src/app/i18n/page-messages.ts` 及 Angular、Vue 的同名文件 —— 空态的词条。
 - `rxdb-admin-template/apps/react/src/app/shell/`、`rxdb-admin-template/apps/angular/src/app/shell/`、`rxdb-admin-template/apps/vue/src/app/shell/` —— 工作台布局的上下文区承载首次保存的说明。
 

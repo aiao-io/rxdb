@@ -1,6 +1,7 @@
 import type { EntityFieldsDescriptor } from '@aiao/rxdb';
 import type { CommitExchangeRecordJson, CommitKind } from '@aiao/rxdb-plugin-working-tree/exchange';
 import type { ProtectionLevel } from './protection.js';
+import type { Role } from './roles.js';
 
 /** 成员可被授予的全部权限，顺序即界面展示顺序；新成员默认只给查看。 */
 export const permissions = ['read', 'edit', 'comment', 'review', 'merge', 'manage'] as const;
@@ -104,6 +105,11 @@ export interface CommitExchangePage<T = Commit> {
   head: string;
   commits: T[];
   more: boolean;
+  /**
+   * 从已知版本之后到分支头还要下发的版本数（含本页；第一父链上的版本加合并带进来的侧枝版本，ADMIN-US-239）：首次载入按它算总数。
+   * 上一版服务端不返回时缺省
+   */
+  remaining?: number;
 }
 /**
  * 提交历史分页的查询，即 `GET .../history` 的参数：共享分支（`branch: 'shared'`）、某个任务分支（`taskId`）
@@ -284,7 +290,8 @@ export interface Invitation {
  * 写给除调整人之外的全体有效成员，详情见 {@link ProtectionNoticeDetails}，没有变更请求）。
  * 一步送审另有三类（ADMIN-US-262，契约 C07）：`review-requested` 被请求审核（送审与重新打开时给此刻能批准的成员）、
  * `merge-requested` 被请求合并（无需审核时给有合并权的成员）、`new-version` 有新版本（再次推送时给批准或退回修改过的审核者），
- * 都带变更请求标识，见 {@link RequestNoticeKind}。
+ * 都带变更请求标识，见 {@link RequestNoticeKind}。`role-changed` 是我的角色被调整（ADMIN-US-233，只写给被调整的有效成员，
+ * 详情见 {@link RoleNoticeDetails}，没有变更请求）。
  */
 export const noticeKinds = [
   'change-request',
@@ -292,7 +299,8 @@ export const noticeKinds = [
   'protection',
   'review-requested',
   'merge-requested',
-  'new-version'
+  'new-version',
+  'role-changed'
 ] as const;
 /** 通知的类别，见 {@link noticeKinds}。 */
 export type NoticeKind = (typeof noticeKinds)[number];
@@ -323,14 +331,26 @@ export interface ProtectionNoticeDetails {
   readonly policyVersion: number;
 }
 /**
+ * 角色变更通知的详情（ADMIN-US-233，契约 C07「需要处理与通知」）：调整人、原角色与新角色（权限组合不等于预设时为 `custom`）、
+ * 变更后的权限集合，不含业务内容。角色由 `roles.ts` 的 `roleOf()` 从变更前后的权限集合推导。
+ */
+export interface RoleNoticeDetails {
+  readonly actorId: string;
+  readonly from: Role;
+  readonly to: Role;
+  /** 变更后的权限集合：需要处理的权限变化条目据此覆盖「变更后没有编辑权」的通知（自定义角色也能判定） */
+  readonly permissions: readonly Permission[];
+}
+/**
  * 站内通知：只有接收者本人可见，由 `kind` 区分。变更请求类（订阅的变更请求有动态、讨论里被提及）与一步送审的三类
  * （{@link RequestNoticeKind}）带变更请求标识（`prId`）；邀请被拒绝没有变更请求（`prId` 为 null），详情里只有邀请标识
- * `invitationId`；主干保护变更也没有变更请求，详情见 {@link ProtectionNoticeDetails}。
+ * `invitationId`；主干保护变更也没有变更请求，详情见 {@link ProtectionNoticeDetails}；角色变更同样没有，详情见 {@link RoleNoticeDetails}。
  */
 export type Notice =
   | (NoticeBase & { kind: 'change-request' | RequestNoticeKind; prId: string })
   | (NoticeBase & { kind: 'invite-declined'; prId: null })
-  | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails });
+  | (NoticeBase & { kind: 'protection'; prId: null; details: ProtectionNoticeDetails })
+  | (NoticeBase & { kind: 'role-changed'; prId: null; details: RoleNoticeDetails });
 /**
  * 邀请预览（`public.admin_invitation_preview()` 的返回，ADMIN-US-245）：受邀人还不是成员时看到的落地卡片内容。
  * 只有两种状态带内容——`joinable`（待接受、未过期、邀请人当下仍有权发出它）与 `member`（调用者已是有效成员）；

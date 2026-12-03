@@ -372,15 +372,29 @@ export function avatar(
   return node;
 }
 
-/** 空状态：图标、标题、说明与可选的动作。 */
-export function emptyState(name: IconName, title: string, description = '', actions: HTMLElement[] = []): HTMLElement {
+/**
+ * 空状态：图标、标题、说明与可选的动作。
+ *
+ * @param descriptionTestid - 说明那一句的标识（例如「还不是成员」页的 `onboarding-not-member`，ADMIN-US-240）
+ */
+export function emptyState(
+  name: IconName,
+  title: string,
+  description = '',
+  actions: HTMLElement[] = [],
+  descriptionTestid?: string
+): HTMLElement {
   const node = element(
     'div',
     '',
     'flex flex-col items-center gap-3 rounded-box border border-dashed border-base-300 px-6 py-10 text-center'
   );
   node.append(iconTile(name, 'lg'), element('p', title, 'font-medium'));
-  if (description) node.append(element('p', description, 'max-w-md text-sm text-base-content/70'));
+  if (description) {
+    const text = element('p', description, 'max-w-md text-sm text-base-content/70');
+    if (descriptionTestid) text.dataset['testid'] = descriptionTestid;
+    node.append(text);
+  }
   if (actions.length) {
     const bar = element('div', '', 'flex flex-wrap justify-center gap-2');
     bar.append(...actions);
@@ -563,9 +577,23 @@ export function closeModals(): void {
   }
 }
 
+/**
+ * 只在内容变了时替换容器的子节点：同步部件随内核的每次发布重绘，内容相同时保留原节点，焦点、悬停与正在进行的点击不被打断。
+ *
+ * @param host - 容器
+ * @param nodes - 新的子节点
+ * @returns 是否替换了
+ */
+export function replaceChanged(host: Element, nodes: readonly Element[]): boolean {
+  if (host.innerHTML === nodes.map(node => node.outerHTML).join('')) return false;
+  host.replaceChildren(...nodes);
+  return true;
+}
+
 /** 对话框底部的动作行：次要动作在左、主动作在右。 */
 export function modalActions(...buttons: HTMLElement[]): HTMLElement {
-  const bar = element('div', '', 'modal-action mt-2');
+  // 动作多时折行（窄屏与退出确认这类五个动作的对话框），不被对话框的宽度裁掉
+  const bar = element('div', '', 'modal-action mt-2 flex-wrap');
   bar.append(...buttons);
   return bar;
 }

@@ -30,7 +30,7 @@ export type SpaceMessage =
 export interface SpaceLocks {
   request<T>(
     name: string,
-    options: { mode?: 'exclusive' | 'shared'; ifAvailable?: boolean },
+    options: { mode?: 'exclusive' | 'shared'; ifAvailable?: boolean; signal?: AbortSignal },
     callback: (lock: unknown) => Promise<T> | T
   ): Promise<T>;
 }
@@ -100,16 +100,31 @@ export class SpaceLock {
     work: () => Promise<T>,
     position: () => Promise<string | null> = async () => null
   ): Promise<T> {
-    return this.#hold(lockName(this.name), 'exclusive', operation, async () => {
-      await this.#broadcast({ type: 'begin', operation, from: this.id, startedAt: Date.now() });
-      try {
-        return await work();
-      } finally {
-        // `end` 带上新位置并等回执再放锁：跟随方拿到锁时已经记下它，不必读自己那条连接
-        const branchId = await position().catch(() => null);
-        await this.#broadcast({ type: 'end', from: this.id, push: false, branchId });
-      }
-    });
+    return this.#hold(lockName(this.name), 'exclusive', operation, () => this.#section(operation, work, position));
+  }
+
+  /**
+   * 排队的独占段（进入空间，ADMIN-US-250 AC#14）：另一页在独占段或推送段里时不按 `running` 拒绝，排队等它结束再执行——
+   * 两个标签页同时进入时首次载入只做一次、只建一条工作分支。其余同 {@link SpaceLock.exclusive}。
+   * @param onWait - 锁此刻被另一页占着、要排队时调用一次（ADMIN-US-239：等过的标签页不自己续传另一页中断的首次载入）
+   */
+  async queued<T>(
+    operation: SpaceOperation,
+    work: () => Promise<T>,
+    position: () => Promise<string | null> = async () => null,
+    onWait?: () => void
+  ): Promise<T> {
+    const taken = { taken: true } as const;
+    const now = await this.locks.request<T | typeof taken>(
+      lockName(this.name),
+      { mode: 'exclusive', ifAvailable: true },
+      lock => (lock ? this.#section(operation, work, position) : taken)
+    );
+    if (now !== taken) return now as T;
+    onWait?.();
+    return this.locks.request(lockName(this.name), { mode: 'exclusive' }, () =>
+      this.#section(operation, work, position)
+    );
   }
 
   /** 推送段：共享主锁（其他标签页照常保存），另加一把只管「谁在推送」的独占锁；结束时发带「边界已推进」的 `end`。 */
@@ -137,6 +152,19 @@ export class SpaceLock {
     return position;
   }
 
+  /**
+   * 本页开着这个工作台的库（ADMIN-US-234 AC#6）：持有共享的「库开着」锁，直到调用交回的函数（关库之后）。移除副本前要拿到它的
+   * 独占锁（{@link whenSpaceClosed}），仍有页面开着库时不发出删除——IndexedDB 被挡住的删除取消不了，库一放开就会被删掉。
+   *
+   * @returns 放开锁
+   */
+  holdOpen(): () => void {
+    let release: () => void = () => undefined;
+    const released = new Promise<void>(resolve => (release = resolve));
+    void this.locks.request(openLockName(this.name), { mode: 'shared' }, () => released);
+    return () => release();
+  }
+
   /** 本页有本机写入：其他页重算 ↑N。 */
   changed(): void {
     this.#post({ type: 'changed', from: this.id });
@@ -147,6 +175,22 @@ export class SpaceLock {
     this.#channel.removeEventListener('message', this.#onMessage);
     this.#channel.close();
     this.#listeners.clear();
+  }
+
+  /** 持有主锁之后的独占段：发 `begin`、执行，无论成败都发带新位置的 `end`。 */
+  async #section<T>(
+    operation: SpaceOperation,
+    work: () => Promise<T>,
+    position: () => Promise<string | null>
+  ): Promise<T> {
+    await this.#broadcast({ type: 'begin', operation, from: this.id, startedAt: Date.now() });
+    try {
+      return await work();
+    } finally {
+      // `end` 带上新位置并等回执再放锁：跟随方拿到锁时已经记下它，不必读自己那条连接
+      const branchId = await position().catch(() => null);
+      await this.#broadcast({ type: 'end', from: this.id, push: false, branchId });
+    }
   }
 
   /** 发一条消息；通道关了就不发（在途的推送或独占段结束时，空间可能已经换掉）。 */
@@ -214,6 +258,44 @@ export const lockName = (database: string) => `admin-collaboration-space:${datab
 export const pushLockName = (database: string) => `admin-collaboration-space-push:${database}`;
 /** 空间的通道名。 */
 export const channelName = (database: string) => `admin-collaboration-space:${database}`;
+/** 「工作台的库开着」的锁名（{@link SpaceLock.holdOpen}）。 */
+export const openLockName = (database: string) => `admin-collaboration-space-open:${database}`;
+/** 空间的键（锁与通道的名字由它派生）：身份 × 空间 × 应用。 */
+export const spaceKey = (scope: { userId: string; teamId: string; appId: string }) =>
+  JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+
+/**
+ * 等这个工作台的库在所有页面上都关掉、拿到「库开着」的独占锁之后执行 `work`（移除工作台副本，ADMIN-US-234 AC#6），执行期间别的页面
+ * 打不开它。刚离开的标签页可能还在关库：最多等 `wait` 毫秒。
+ *
+ * @param locks - `navigator.locks`
+ * @param scope - 身份 × 空间 × 应用
+ * @param wait - 等待上限（毫秒）
+ * @param work - 删库
+ * @returns `work` 的结果
+ * @throws `state`：等待上限内仍有页面开着这个工作台的库，`work` 没有执行；`work` 自己的失败原样抛出
+ */
+export async function whenSpaceClosed<T>(
+  locks: SpaceLocks,
+  scope: { userId: string; teamId: string; appId: string },
+  wait: number,
+  work: () => Promise<T>
+): Promise<T> {
+  let granted = false;
+  try {
+    return await locks.request(
+      openLockName(spaceKey(scope)),
+      { mode: 'exclusive', signal: AbortSignal.timeout(wait) },
+      () => {
+        granted = true;
+        return work();
+      }
+    );
+  } catch (error) {
+    if (granted) throw error;
+    throw new CollaborationError('state', '工作台仍在其他标签页里开着：关闭那些标签页后重试');
+  }
+}
 
 /**
  * 运行时有没有空间级协调要用的 Web Locks 与 BroadcastChannel（ADMIN-US-250）：没有时空间不可进入，不做替代实现。
@@ -236,6 +318,6 @@ const tabId = typeof crypto === 'undefined' ? 'tab' : crypto.randomUUID();
 export function browserSpaceLock(scope: { userId: string; teamId: string; appId: string }): SpaceLock | undefined {
   const locks = (globalThis.navigator as { locks?: SpaceLocks } | undefined)?.locks;
   if (!locks || typeof BroadcastChannel === 'undefined') return undefined;
-  const name = JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+  const name = spaceKey(scope);
   return new SpaceLock(name, tabId, locks, new BroadcastChannel(channelName(name)) as unknown as SpaceChannel);
 }

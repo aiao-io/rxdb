@@ -57,6 +57,10 @@ export const pageZhMessages = {
   'space.recordList': '正在只看 {count} 条记录',
   'space.recordListExpired': '这份记录清单已失效，正在显示全部记录',
   'space.showAll': '显示全部',
+  'space.emptyTitle': '这个实体还没有记录',
+  'space.emptyAdd': '可以用列表的「+ 新增」录入第一条',
+  'space.emptyReadonly': '有编辑权的成员可以添加记录',
+  'space.emptyImport': '从本机数据导入…',
   'backup.title': '备份',
   'backup.description':
     '把工作台的全部数据导出为一致性归档文件。换设备或浏览器清数据后，可在空工作台用下方「恢复」导入。',
@@ -157,6 +161,10 @@ export const pageEnMessages: Record<keyof typeof pageZhMessages, string> = {
   'space.recordList': 'Showing only {count} records',
   'space.recordListExpired': 'This record list has expired; showing all records',
   'space.showAll': 'Show all',
+  'space.emptyTitle': 'This entity has no records yet',
+  'space.emptyAdd': 'Use “+ New” in the list to add the first one',
+  'space.emptyReadonly': 'Members with edit permission can add records',
+  'space.emptyImport': 'Import from local data…',
   'backup.title': 'Backup',
   'backup.description':
     'Export all workbench data as a consistent archive. Restore it into an unused workbench after changing devices or clearing browser data.',

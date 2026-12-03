@@ -126,15 +126,15 @@ function cloudRequests(page: Page) {
   return sent;
 }
 
-/** 把下一次上传拦在发出之前（断网）：版本已在本机存成，云端什么都没收到。返回放开拦截的函数。 */
+/**
+ * 把下一次上传拦在发出之前（断网）：版本已在本机存成，发上传之前先查回执，这一步网络断开，上传命令没有发出、云端什么都没收到。
+ * 不拦上传命令本身：发出去的请求断在半路时客户端不知道服务端收没收到，按结果不确定处理（ADMIN-US-231 技术备注），不是这里要的情形。
+ * 返回放开拦截的函数。
+ */
 async function dropNextUpload(page: Page) {
-  const pattern = '**/collaboration-api/workspaces/*/*/commands';
-  await page.route(pattern, async route => {
-    const body = route.request().postDataJSON() as { type?: string } | null;
-    if (body?.type === 'upload') await route.abort('internetdisconnected');
-    else await route.continue();
-  });
-  return () => page.unroute(pattern);
+  const receipts = /\/rest\/v1\/admin_receipts\?/;
+  await page.route(receipts, route => route.abort('internetdisconnected'));
+  return () => page.unroute(receipts);
 }
 
 /** 云端这条分支沿第一父链回到主干之前的版本数；还没登记时为 0。 */
@@ -421,7 +421,8 @@ test('离线：页头写明离线与上次检查时间；修改与字段的改�
   await expect(page$(page).getByTestId('my-changes-checked-at')).toContainText('上次检查：');
   await expect(rowsOf(page)).toHaveCount(2);
   await rowsOf(page).first().click();
-  await expect(detail(page).getByTestId('my-changes-field')).toContainText('分类名');
+  // 新增的记录列出全部字段（含空的说明）：只看名称这一项；分类名的显示名由应用的协作标签给成「名称」
+  await expect(detail(page).locator('[data-testid="my-changes-field"][data-field="name"]')).toContainText('名称');
   await expect(page$(page).getByTestId('my-changes-discard')).toBeEnabled();
   await tabOf(page, 'history').click();
   await expect(page$(page).getByTestId('my-changes-incoming-row')).toHaveCount(2);
@@ -703,7 +704,7 @@ test('窄屏（外壳的移动端判定）：列表与详情上下切换，点�
   await expect(back).toBeFocused();
   await back.click();
   await expect(rowsOf(page).nth(1)).toBeFocused();
-  // 只用键盘：回车打开详情、回车返回；Shift+Tab 回到页签，Tab 依次到「放弃修改」、说明框与页底按钮
+  // 只用键盘：回车打开详情、回车返回；Shift+Tab 回到页签，Tab 依次到「导出修改清单」（ADMIN-US-234）、「放弃修改」、说明框与页底按钮
   await page.keyboard.press('Enter');
   await expect(page$(page).getByTestId('my-changes-back')).toBeFocused();
   await page.keyboard.press('Enter');
@@ -712,7 +713,7 @@ test('窄屏（外壳的移动端判定）：列表与详情上下切换，点�
   await expect(tabOf(page, 'changes')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(rowsOf(page).nth(1)).toBeFocused();
-  for (const testid of ['my-changes-discard', 'my-changes-message', 'my-changes-action']) {
+  for (const testid of ['unpushed-export', 'my-changes-discard', 'my-changes-message', 'my-changes-action']) {
     await page.keyboard.press('Tab');
     await expect(page$(page).getByTestId(testid)).toBeFocused();
   }

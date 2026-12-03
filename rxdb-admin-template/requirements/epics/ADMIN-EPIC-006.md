@@ -18,7 +18,7 @@ owner: jimmy
 
 ## 目标
 
-- [ ] 承重假设先验证，平台缺口先立项：十项技术验证各有结论与处置，工作树有去留结论（[ADMIN-US-226](../stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)）
+- [x] 承重假设先验证，平台缺口先立项：十项技术验证各有结论与处置，工作树有去留结论（[ADMIN-US-226](../stories/collaboration/ADMIN-US-226-tech-validation-platform-gap-stories.md)）
 - [ ] 旧验收不断证据：三端全栈用例项目随任一端应用源码的改动运行，五个角色有预置账号；30 条已交付故事的 219 行旧 AC 逐行登记去向与证据入口；术语一次切换（[ADMIN-US-225](../stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md)、[ADMIN-US-269](../stories/collaboration/ADMIN-US-269-ac-continuity-table-evidence-check.md)、[ADMIN-US-228](../stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md)）
 - [ ] 显式推送与拉取进入外壳顶栏，三端用同名绑定（[ADMIN-US-227](../stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md)、[ADMIN-US-229](../stories/collaboration/ADMIN-US-229-explicit-push.md)、[ADMIN-US-230](../stories/collaboration/ADMIN-US-230-explicit-pull-visible.md)）
 - [ ] 计量可信、清单可查：一个同步中心看清会推什么、能拉什么（[ADMIN-US-231](../stories/collaboration/ADMIN-US-231-sync-center.md)）

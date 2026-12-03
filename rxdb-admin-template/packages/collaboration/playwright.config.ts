@@ -2,8 +2,9 @@ import { defineConfig, type PlaywrightTestConfig } from '@playwright/test';
 
 /**
  * 三端协作 E2E 的两种目标：
- * - 本机拓扑（默认）：`scripts/browser-server.mjs` 托管三端产物（8306～8308）、起命令入口（`ADMIN_E2E_COMMANDS` 选 Node 或 Edge）
- *   并提供夹具（8309），连本机隔离 Supabase 栈；
+ * - 本机拓扑（默认）：`scripts/browser-server.mjs` 托管三端产物（默认 8306～8308）、起命令入口（`ADMIN_E2E_COMMANDS` 选 Node 或 Edge）
+ *   并提供夹具（8309），连本机隔离 Supabase 栈；`ADMIN_E2E_PORT_BASE` 另起一组端口、`ADMIN_E2E_OUTPUT_DIR` 另用一个输出目录，
+ *   可以与另一次运行并行；
  * - 已部署目标（`ADMIN_E2E_TARGET=deployed`，ADMIN-US-217 AC#5）：三端都打部署出的前端地址（`ADMIN_E2E_WEB_URLS`，按 React、
  *   Angular、Vue 的顺序以逗号分隔），不起 browser-server.mjs，只起 `scripts/deployed-fixtures.mjs`（夹具经部署栈的管理接口准备，
  *   端口 `ADMIN_E2E_FIXTURES_PORT`）。另有几个只在这个目标下的项目：`rls`（PostgREST 层的 RLS 矩阵，不用浏览器）、`otp-<端>`
@@ -19,15 +20,19 @@ const deployedOnly = /deployed-(rls|otp|smoke)\.spec\.ts$/;
 const validationOnly = /validation\/.*\.spec\.ts$/;
 const validation = process.env['ADMIN_E2E_VALIDATION'] === '1';
 
+/** 本机拓扑的起始端口（`ADMIN_E2E_PORT_BASE`，默认 8306）：三端、夹具、命令入口与验证页依次占用之后的六个，见 `browser-server.mjs`。 */
+const portBase = Number(process.env['ADMIN_E2E_PORT_BASE'] ?? '8306');
+const local = (offset: number) => `http://127.0.0.1:${portBase + offset}`;
+
 function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
   if (!deployed) {
-    process.env['ADMIN_E2E_FIXTURES'] = 'http://127.0.0.1:8309';
+    process.env['ADMIN_E2E_FIXTURES'] = local(3);
     return {
       webServer: {
         command: 'node scripts/browser-server.mjs',
         // 测试服务只打印就绪行（含命令入口的运行模式与地址，见 ADMIN_E2E_COMMANDS）与错误，进测试日志便于核对跑的是哪个入口
         stdout: 'pipe',
-        url: 'http://127.0.0.1:8306',
+        url: local(0),
         reuseExistingServer: false,
         gracefulShutdown: { signal: 'SIGTERM', timeout: 15000 },
         timeout: 90000
@@ -36,7 +41,7 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
         ...frameworks.map((name, index) => ({
           name,
           testIgnore: [deployedOnly, validationOnly],
-          use: { baseURL: `http://127.0.0.1:${8306 + index}` }
+          use: { baseURL: local(index) }
         })),
         // 英文一遍（各故事 AC 的「界面语言中文与英文各一遍」）：浏览器语言 en-US，只跑带 @bilingual 标签的用例，
         // 三端比对按语言分组（scripts/framework-parity.mjs）
@@ -44,12 +49,10 @@ function target(): Pick<PlaywrightTestConfig, 'webServer' | 'projects'> {
           name: `${name}-en`,
           grep: /@bilingual/,
           testIgnore: [deployedOnly, validationOnly],
-          use: { baseURL: `http://127.0.0.1:${8306 + index}`, locale: 'en-US' }
+          use: { baseURL: local(index), locale: 'en-US' }
         })),
         // ADMIN-US-226 的技术验证：只在验证入口（ADMIN_E2E_VALIDATION=1）下出现，打测试专用页，不计入三端比对
-        ...(validation ?
-          [{ name: 'validation', testMatch: validationOnly, use: { baseURL: 'http://127.0.0.1:8311' } }]
-        : [])
+        ...(validation ? [{ name: 'validation', testMatch: validationOnly, use: { baseURL: local(5) } }] : [])
       ]
     };
   }
@@ -96,6 +99,8 @@ export default defineConfig({
   // 用例经 `@aiao/rxdb-plugin-working-tree/exchange` 形成平台交换记录（ADMIN-US-221）。这份 tsconfig 不带 tsconfig.base.json 的 paths：
   // 工作区包按包的 exports 解析到各自的 dist（与 Node 服务、Edge 产物一致），不把平台源码交给 Playwright 逐文件转译。
   tsconfig: './e2e/tsconfig.json',
+  // 并行的另一次运行（另一组端口）用另一个输出目录，开跑时不清掉这次的失败现场
+  outputDir: process.env['ADMIN_E2E_OUTPUT_DIR'] ?? 'test-results',
   fullyParallel: false,
   workers: 1,
   timeout: 90000,

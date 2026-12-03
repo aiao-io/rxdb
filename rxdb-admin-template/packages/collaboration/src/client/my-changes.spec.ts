@@ -83,6 +83,10 @@ interface Scene extends SyncReasonState {
   attention: readonly AttentionItem[];
   round: number;
   permissions: readonly Permission[];
+  /** 持久存储的申请结果（ADMIN-US-234 AC#10）；还没申请过为 null */
+  persisted: boolean | null;
+  /** 超过阈值还没推送的修改（ADMIN-US-234 AC#8） */
+  stale: { count: number; days: number; taskId: string } | null;
 }
 
 const baseScene: Scene = {
@@ -104,7 +108,9 @@ const baseScene: Scene = {
   checkedAt: Date.UTC(2026, 11, 2, 8, 0),
   attention: [],
   round: 0,
-  permissions: ['read', 'edit']
+  permissions: ['read', 'edit'],
+  persisted: null,
+  stale: null
 };
 
 /** 内核替身：快照按现场算（动作与停用原因用内核同一组函数），页底推送与重试是可检查的替身。 */
@@ -126,6 +132,8 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
       pullable: scene.pullable,
       checkedAt: scene.checkedAt,
       lastResult: null,
+      landing: null,
+      hint: null,
       attention: scene.attention,
       action: syncActionOf(scene.pullable, scene.pushable, scene.diverged),
       pushDisabledReason: syncDisabledReason('push', scene),
@@ -133,7 +141,8 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
       mainAction: null,
       push: commands.push,
       pull: commands.pull,
-      check: async () => undefined
+      check: async () => undefined,
+      dismissHint: () => undefined
     });
   const access = (): SpaceAccessState => ({
     space: null,
@@ -150,6 +159,12 @@ function fakeWorkbench(initial: Partial<Scene> = {}) {
     },
     get access() {
       return access();
+    },
+    get persisted() {
+      return scene.persisted;
+    },
+    get stale() {
+      return scene.stale;
     },
     subscribe(listener: () => void) {
       listeners.add(listener);
@@ -826,6 +841,35 @@ describe('放弃修改（AC#8、AC#14、AC#15）', () => {
     expect(perform).toHaveBeenCalledOnce();
   });
 
+  it('工作树只改了说明、名称在未完成上传的版本里：确认框照样写记录显示名，不写记录标识（AC#8、AC#15）', async () => {
+    const commit = {
+      commitId: 'v-unsent',
+      parentIds: ['remote-head'],
+      kind: 'normal',
+      message: '上一版',
+      authorId: 'u1',
+      createdAt: new Date(Date.UTC(2026, 11, 2, 7, 30)),
+      units: [entry('AssetCategory', 'n1', 'insert', { name: '记录甲改名', description: null }, null)]
+    } as unknown as CommitExchangeRecord;
+    const { q, settle } = setup({
+      entries: [entry('AssetCategory', 'n1', 'update', { description: '工作树里的说明' }, { description: null })],
+      controller: fake => {
+        fake.task = { ...fake.task!, unpushed: 1 };
+        vi.spyOn(fake.database.tree, 'exportCommits').mockResolvedValue({
+          headCommitId: 'v-unsent',
+          commits: [commit]
+        });
+      }
+    });
+    await settle();
+    q('my-changes-discard')!.click();
+    const dialog = document.querySelector<HTMLElement>('[data-testid="my-changes-discard-dialog"]')!;
+    const [row] = [...dialog.querySelectorAll<HTMLElement>('[data-testid="my-changes-discard-row"]')];
+    expect(row.textContent).toContain('记录甲改名');
+    expect(row.textContent).not.toContain('n1');
+    expect(row.textContent).toContain('在上次未完成上传的版本里另有修改，放弃后仍计入待推送');
+  });
+
   it('有未保存的输入时点「放弃修改」：不弹确认框，交给控制器提示（AC#14）', async () => {
     const { q, controller, settle } = setup();
     await settle();
@@ -854,6 +898,41 @@ describe('只读成员（AC#10）', () => {
     expect(action.getAttribute('aria-describedby')).toBe(q('my-changes-action-reason')?.id);
     expect(q('my-changes-action-reason')?.dataset['code']).toBe('no-edit');
     expect(q('my-changes-action-reason')?.textContent).toContain('没有编辑权');
+  });
+
+  it('有未推送修改时写明「未推送 n 项，只存在于此设备」；浏览器没有准许持久存储时紧接着写明可能被自动清理，获准或还没申请时不写（ADMIN-US-234 AC#3、AC#10）', async () => {
+    const { q, settle, set } = setup({ scene: { pushable: 3, persisted: false } });
+    await settle();
+    const note = q('unpushed-device-only')!;
+    expect(note.dataset['unpushed']).toBe('3');
+    const risk = q('storage-persistence')!;
+    expect(risk.dataset['persisted']).toBe('false');
+    expect(risk.textContent).toBe('浏览器可能在存储紧张或长期未使用时自动清理此设备的数据');
+    // 风险说明在那一句之后
+    expect(note.compareDocumentPosition(risk) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    set({ persisted: true });
+    await settle();
+    expect(q('unpushed-device-only')).not.toBeNull();
+    expect(q('storage-persistence')).toBeNull();
+    set({ persisted: null });
+    await settle();
+    expect(q('storage-persistence')).toBeNull();
+    set({ persisted: false, pushable: 0 });
+    await settle();
+    expect(q('unpushed-device-only')).toBeNull();
+    expect(q('storage-persistence')).toBeNull();
+  });
+
+  it('有修改长期未推送：常驻一条提醒，写明项数与停留天数，可导出；推送或放弃之后（内核不再给出）消失（ADMIN-US-234 AC#8）', async () => {
+    const { q, settle, set } = setup({ scene: { stale: { count: 3, days: 9, taskId: 'task-1' } } });
+    await settle();
+    const reminder = q('stale-reminder')!;
+    expect(reminder.textContent).toContain('有 3 项修改已在此设备上停留 9 天未推送');
+    expect(reminder.querySelector('[data-testid="unpushed-export"]')).not.toBeNull();
+    expect(reminder.querySelector('[data-testid="stale-reminder-later"]')).toBeNull();
+    set({ stale: null, pushable: 0 });
+    await settle();
+    expect(q('stale-reminder')).toBeNull();
   });
 
   it('降权之前保存的修改照常列出，写明恢复编辑权后可以推送，放弃可用', async () => {

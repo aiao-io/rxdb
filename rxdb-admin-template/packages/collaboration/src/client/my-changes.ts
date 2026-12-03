@@ -10,12 +10,13 @@
  * 页底按钮与顶栏同步按钮同一个判定：有待拉取的版本时先是拉取，其余是推送，都没有时推送停用并写明原因；从这里推送不弹确认条，
  * 说明框就是确认条里的说明。不可用的按钮用 `aria-disabled` 保留焦点，经 `aria-describedby` 读出原因与下一步（原因表同顶栏）。
  */
-import type { DataRow, SchemaManifest, Value } from '../model.js';
+import type { SchemaManifest } from '../model.js';
 import { roleLabel } from '../roles.js';
-import { schemaModel, systemFieldOf } from '../schema.js';
+import { systemFieldOf } from '../schema.js';
 import type { SyncActivity } from './activity-log.js';
 import { attentionCard } from './attention-card.js';
 import type { AttentionAction, AttentionItem } from './attention.js';
+import { unpushedDeviceOnly } from './branch-context.js';
 import type { CollaborationController } from './controller.js';
 import {
   badge,
@@ -37,7 +38,7 @@ import {
 } from './elements.js';
 import { dateTime, relativeTime, shortId, timeElement, versionTitle } from './format.js';
 import { icon, type IconName } from './icons.js';
-import { displayValue, entityText, fieldText } from './labels.js';
+import { entityText, fieldText } from './labels.js';
 import {
   readIncoming,
   readIncomingMore,
@@ -51,11 +52,13 @@ import {
 } from './my-changes-data.js';
 import { commandName, operationIdOf, versionedCommands } from './pending-requests.js';
 import type { PendingOperation, PendingRow } from './pending-rows.js';
+import { operationLabels, recordName, shownValue } from './pending-text.js';
 import { pushSummary } from './push-confirm.js';
 import { recordListSearch } from './record-filter.js';
-import { titleOf } from './records-view.js';
 import { workbenchPath } from './space-directory.js';
 import { focusOpenForm } from './space-leave.js';
+import { staleReminder } from './stale-reminder.js';
+import { persistenceNote } from './storage-persistence.js';
 import { syncActionName, type MobileSignal } from './sync-group.js';
 import type { SyncDisabledReason } from './sync-reasons.js';
 import type {
@@ -66,6 +69,7 @@ import type {
   SyncWorkbenchState
 } from './sync-workbench.js';
 import { tx, useTranslation, type Translate } from './translate.js';
+import { downloadUnpushed } from './unpushed-export.js';
 
 /** 页签：修改（待推送）与历史（待拉取与最近活动）。 */
 export type MyChangesTab = 'changes' | 'history';
@@ -73,7 +77,7 @@ export type MyChangesTab = 'changes' | 'history';
 /** 页面读写的内核成员：`defaultSyncWorkbench()` 满足它，单测换替身。 */
 export type MyChangesWorkbench = Pick<
   SyncWorkbench,
-  'state' | 'access' | 'subscribe' | 'pushWith' | 'retryUpload' | 'activity' | 'attend'
+  'state' | 'access' | 'persisted' | 'stale' | 'subscribe' | 'pushWith' | 'retryUpload' | 'activity' | 'attend'
 >;
 
 /** 页面用到的控制器成员：读清单与数据模式、放弃修改、未保存输入的拦截与变化通知。 */
@@ -119,10 +123,10 @@ export const myChangesPageSize = 100;
 
 /** 记录的操作在界面上的写法。 */
 const operations: Readonly<Record<PendingOperation, { readonly label: string; readonly tone: BadgeTone }>> = {
-  insert: { label: '新增', tone: 'success' },
-  update: { label: '修改', tone: 'warning' },
-  delete: { label: '删除', tone: 'error' },
-  'insert-delete': { label: '新增后删除', tone: 'ghost' }
+  insert: { label: operationLabels.insert, tone: 'success' },
+  update: { label: operationLabels.update, tone: 'warning' },
+  delete: { label: operationLabels.delete, tone: 'error' },
+  'insert-delete': { label: operationLabels['insert-delete'], tone: 'ghost' }
 };
 
 /** 分支状态的文字，与分支芯片相同（颜色只作辅助，状态一律写出来）。 */
@@ -300,7 +304,7 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
   };
   /** 点了条目上的一个动作：另存、放弃并跟上与不带版本的重新发送先开确认框，其余直接执行。 */
   const attend = async (item: AttentionItem, action: AttentionAction, opener: HTMLElement) => {
-    if (action.id === 'fork' || action.id === 'discard-follow') {
+    if (action.id === 'fork' || action.id === 'discard-follow' || action.id === 'discard') {
       // 会换分支或丢掉修改：开始前先拦本页的未保存输入，不弹确认框，焦点回到表单（AC#11）
       try {
         controller.ensureSaved();
@@ -310,7 +314,14 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
         return;
       }
       if (action.id === 'fork') forkDialog(item, opener);
-      else discardFollowDialog(item, opener);
+      // 已合并分支上的放弃（ADMIN-US-235 AC#4）：不是平台的放弃，原分支是终态，说法另写
+      else if (item.kind === 'merged') discardDialog(item, opener, mergedDiscard);
+      else discardDialog(item, opener, discardVariants[action.id]);
+      return;
+    }
+    if (action.id === 'export') {
+      // 权限变化条目的导出（ADMIN-US-233）：与修改页签的「导出修改清单」同一份清单，不改任何修改
+      exportChanges(view.changes);
       return;
     }
     if (action.id === 'resend' && !versionedResend(item)) {
@@ -383,17 +394,13 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     dialog.showModal();
   };
   /**
-   * 放弃本机修改并跟上的确认框（AC#3）：逐条列出将丢失的记录与字段的改前→改后（含上次未完成上传的版本里的），写明云端这条分支上的
-   * 版本保留。取消零变化。
+   * 丢掉这条分支全部未推送修改的确认框：分叉条目的「放弃本机修改并跟上」（ADMIN-US-232 AC#3）与权限变化条目的「放弃修改」
+   * （ADMIN-US-233 AC#3）。逐条列出将丢失的记录与字段的改前→改后（含上次未完成上传的版本里的），项数即 ↑N；取消零变化。
    */
-  const discardFollowDialog = (item: AttentionItem, opener: HTMLElement) => {
+  const discardDialog = (item: AttentionItem, opener: HTMLElement, variant: DiscardVariant) => {
     const schema = controller.schema();
     const rows = view.changes?.rows ?? [];
-    const { dialog, box, close } = modal('放弃本机修改并跟上', {
-      icon: 'undo-2',
-      description:
-        '这条分支在此设备上的修改与没推送的版本都会丢掉，分支跟上云端；云端这条分支上的版本保留。放弃后不能恢复，不会向云端发送任何修改。'
-    });
+    const { dialog, box, close } = modal(variant.title, { icon: 'undo-2', description: variant.description });
     dialog.dataset['testid'] = 'attention-discard-dialog';
     box.append(element('p', tx('将丢失 {v0} 条记录的修改：', { v0: rows.length }), 'text-sm font-medium', true));
     const list = element('ul', '', 'max-h-72 space-y-2 overflow-y-auto text-sm');
@@ -422,10 +429,10 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     );
     cancel.dataset['testid'] = 'attention-discard-cancel';
     const confirm = button(
-      '放弃并跟上',
+      variant.confirm,
       () => {
         close();
-        return runAttend(item, attentionAction(item, 'discard-follow'));
+        return runAttend(item, attentionAction(item, variant.action));
       },
       false,
       { tone: 'danger', icon: 'undo-2' }
@@ -535,11 +542,47 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       return split(pane, changeDetail(null));
     }
     if (view.stale) pane.append(staleNotice());
-    pane.append(...readonlyNote(data));
+    pane.append(...staleNote(), ...deviceOnlyNote(), ...readonlyNote(data));
     pane.append(data?.rows.length ? pendingList(data) : changesEmpty());
     if (data?.unfinished.length) pane.append(unfinishedView(data.unfinished));
-    if (data?.worktree.length) pane.append(discardButton(data));
+    if (data?.rows.length) pane.append(changeActions(data));
     return split(pane, changeDetail(data));
+  };
+  /** 清单下方的动作：导出修改清单（ADMIN-US-234）与放弃修改（工作树里有修改时）。 */
+  const changeActions = (data: PendingChanges): HTMLElement => {
+    const node = element('div', '', 'flex flex-wrap items-center gap-2');
+    node.append(exportButton(data));
+    if (data.worktree.length) node.append(discardButton(data));
+    return node;
+  };
+  /** 导出修改清单（ADMIN-US-234 AC#4）：当前分支的清单（含上次未完成上传的版本）在本机生成 CSV 下载；离线可用，不改任何修改与计数。 */
+  const exportButton = (data: PendingChanges): HTMLElement => {
+    const node = button('导出修改清单', () => exportChanges(data), false, { tone: 'ghost', icon: 'download' });
+    node.dataset['testid'] = 'unpushed-export';
+    node.dataset['branchId'] = controller.task?.context.taskId ?? '';
+    return node;
+  };
+  const exportChanges = (data: PendingChanges | null): void => {
+    if (!data?.rows.length || !controller.task) return;
+    downloadUnpushed([{ name: controller.task.name, rows: data.rows }], controller.schema());
+  };
+  /** 长期未推送提醒（ADMIN-US-234 AC#8）：常驻在这一页，直到推送或放弃修改；导出沿用 `unpushed-export`。 */
+  const staleNote = (): HTMLElement[] => {
+    const stale = workbench.stale;
+    return stale ? [staleReminder(stale, { failed: message => void controller.failure(new Error(message)) })] : [];
+  };
+  /**
+   * 「未推送 n 项，只存在于此设备」（ADMIN-US-234 AC#3）：与上下文条同一句，项数取 ↑N，推送完归零即不出现。浏览器没有准许持久存储时
+   * 紧接着写明可能被自动清理（AC#10）；获准的那句只写在「此设备上的数据」里。
+   */
+  const deviceOnlyNote = (): HTMLElement[] => {
+    const count = workbench.state.pushable;
+    if (!count) return [];
+    const node = element('p', '', 'text-sm text-base-content/70');
+    node.setAttribute('role', 'status');
+    node.append(unpushedDeviceOnly(count));
+    if (workbench.persisted === false) node.append(document.createTextNode(tx('；')), persistenceNote(false));
+    return [node];
   };
   /** 降权后仍保留修改的成员（ADMIN-US-233）：照常列出，写明恢复编辑权后可以推送。 */
   const readonlyNote = (data: PendingChanges | null): HTMLElement[] => {
@@ -717,7 +760,6 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
     const node = button('放弃修改', () => confirmDiscard(data), false, { tone: 'ghost', icon: 'undo-2' });
     node.dataset['testid'] = 'my-changes-discard';
     node.dataset['focusKey'] = 'my-changes-discard';
-    node.classList.add('self-start');
     return node;
   };
   /**
@@ -743,7 +785,17 @@ export function mountMyChanges(host: HTMLElement, options: MyChangesOptions): ()
       element('p', tx('将丢失 {v0} 条记录的修改：', { v0: data.worktree.length }), 'text-sm font-medium', true)
     );
     const list = element('ul', '', 'max-h-60 list-disc space-y-1 overflow-y-auto ps-5 text-sm');
-    list.append(...data.worktree.map(row => discardItem(row, schema, data.inUnfinished.has(row.key))));
+    // 显示名按清单里同一条记录的整行找：工作树只改了说明时，名称在未完成上传的版本里（AC#8、AC#15）
+    list.append(
+      ...data.worktree.map(row =>
+        discardItem(
+          row,
+          schema,
+          data.inUnfinished.has(row.key),
+          data.rows.filter(item => item.key === row.key)
+        )
+      )
+    );
     box.append(list);
     if (data.unfinished.length)
       box.append(element('p', '上次未完成上传的版本不受影响，仍计入待推送', 'text-sm text-base-content/70'));
@@ -1227,11 +1279,50 @@ function unfinishedItem(version: UnfinishedVersion): HTMLElement {
   return item;
 }
 
-function discardItem(row: PendingRow, schema: SchemaManifest | undefined, inUnfinished: boolean): HTMLElement {
+/** 丢掉全部未推送修改的确认框的两种说法：分叉条目的「放弃本机修改并跟上」与权限变化条目的「放弃修改」。 */
+interface DiscardVariant {
+  readonly action: 'discard-follow' | 'discard';
+  readonly title: string;
+  readonly description: string;
+  readonly confirm: string;
+}
+
+const discardVariants: Readonly<Record<DiscardVariant['action'], DiscardVariant>> = {
+  'discard-follow': {
+    action: 'discard-follow',
+    title: '放弃本机修改并跟上',
+    description:
+      '这条分支在此设备上的修改与没推送的版本都会丢掉，分支跟上云端；云端这条分支上的版本保留。放弃后不能恢复，不会向云端发送任何修改。',
+    confirm: '放弃并跟上'
+  },
+  discard: {
+    action: 'discard',
+    title: '放弃修改',
+    description:
+      '这条分支在此设备上的修改与没推送的版本都会丢掉，回到云端已确认的版本；放弃后不能恢复，你的角色不变。其他分支上的修改不受影响。',
+    confirm: '确认放弃'
+  }
+};
+
+/** 已合并分支上的「放弃修改」的确认框（ADMIN-US-235 AC#4）。 */
+const mergedDiscard: DiscardVariant = {
+  action: 'discard',
+  title: '放弃修改',
+  description:
+    '这条分支已合并，它在此设备上的这些修改都会丢掉，不再计入未推送；放弃后不能恢复，主干与合并的结果不变，你回到「主干」。',
+  confirm: '确认放弃'
+};
+
+function discardItem(
+  row: PendingRow,
+  schema: SchemaManifest | undefined,
+  inUnfinished: boolean,
+  context: readonly PendingRow[]
+): HTMLElement {
   const item = element('li');
   item.dataset['testid'] = 'my-changes-discard-row';
   item.dataset['recordId'] = row.recordId;
-  item.append(userElement('span', recordName(row, schema), 'font-medium'));
+  item.append(userElement('span', recordName(row, schema, context), 'font-medium'));
   if (inUnfinished)
     item.append(element('span', '（在上次未完成上传的版本里另有修改，放弃后仍计入待推送）', 'text-base-content/70'));
   return item;
@@ -1284,21 +1375,9 @@ function note(text: string): HTMLElement {
   return element('p', text, 'rounded-box bg-base-200 px-4 py-3 text-sm text-base-content/70');
 }
 
-/** 取值在详情里的写法：空值「—」，布尔值是 / 否，只显示日期的字段取日期部分，其余原样。 */
+/** 取值在详情里的写法：空值「—」，其余同导出（`pending-text.ts`）。 */
 function shown(schema: SchemaManifest | undefined, entity: string, field: string, value: unknown): string {
-  if (value === undefined || value === null || value === '') return '—';
-  if (typeof value === 'boolean') return tx(value ? '是' : '否');
-  const display = schema ? displayValue(schema, entity, field, value as Value) : value;
-  return typeof display === 'object' ? JSON.stringify(display) : String(display);
-}
-
-/** 记录显示名：实体标题字段的取值（改后优先），没有时用记录标识。 */
-function recordName(row: PendingRow, schema: SchemaManifest | undefined): string {
-  const fields = { ...(row.before ?? {}), ...(row.after ?? {}) } as DataRow['fields'];
-  return titleOf(schema ? schemaModel(schema).entity(row.entity) : undefined, row.recordId, {
-    entity: row.entity,
-    fields
-  });
+  return shownValue(schema, entity, field, value, '—');
 }
 
 /** 记录所在实体页的地址，带只筛出这一条记录的 `filter`（实体列表的 `initialFilter`，用户可以清除）。 */

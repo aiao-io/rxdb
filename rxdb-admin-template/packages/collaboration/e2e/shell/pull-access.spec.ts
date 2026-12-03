@@ -60,22 +60,13 @@ test('只读成员拉取成功、不产生修改；被移出的成员与不属�
   const scope = { p_team_id: space.teamId, p_app_id: space.appId };
   const { head } = await state(page, fixture, space);
   for (const side of [reviewerSide.page, outsider.page]) {
-    const exchange = await rpc(side, fixture, 'admin_commit_exchange', {
-      ...scope,
-      p_ref: 'shared',
-      p_known: [],
-      p_limit: 100
-    }).catch((error: unknown) => ({ rejected: String(error) }));
-    expect(exchange === null || 'rejected' in (exchange as object)).toBe(true);
-    const history = await rpc(side, fixture, 'admin_commit_history', {
-      ...scope,
-      p_from: head,
-      p_until: null,
-      p_limit: 100
-    }).catch((error: unknown) => ({ rejected: String(error) }));
+    // 读不到的账号两个只读函数都返回 NULL（与 deployed-rls 的断言相同）：没有版本、计数或分支头
     expect(
-      history === null || (Array.isArray(history) && history.length === 0) || 'rejected' in (history as object)
-    ).toBe(true);
+      await rpc(side, fixture, 'admin_commit_exchange', { ...scope, p_ref: 'shared', p_known: [], p_limit: 100 })
+    ).toEqual({ status: 200, body: null });
+    expect(
+      await rpc(side, fixture, 'admin_commit_history', { ...scope, p_from: head, p_until: null, p_limit: 100 })
+    ).toEqual({ status: 200, body: null });
   }
   await reviewerSide.context.close();
   await adminSide.context.close();

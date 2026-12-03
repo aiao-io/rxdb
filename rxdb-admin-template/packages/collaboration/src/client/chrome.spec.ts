@@ -2,9 +2,8 @@ import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSummary } from '../model.js';
 import * as chrome from './chrome.js';
-import { pageHeader, type HeaderActions } from './chrome.js';
+import { pageHeader } from './chrome.js';
 import type { CollaborationController } from './controller.js';
-import type { Perform } from './elements.js';
 import { useTranslation } from './translate.js';
 
 beforeEach(() => {
@@ -53,16 +52,12 @@ function setup(state: Partial<CollaborationController> = {}) {
     logout: vi.fn(async () => undefined),
     ...state
   } as unknown as CollaborationController;
-  const perform: Perform = async work => {
-    await work();
-  };
-  const actions: HeaderActions = { perform };
-  const header = pageHeader(controller, actions);
+  const header = pageHeader(controller);
   const button = (name: string) =>
     [...header.querySelectorAll('button')].find(
       node => node.textContent === name || node.getAttribute('aria-label') === name
     );
-  return { controller, actions, header, button };
+  return { controller, header, button };
 }
 
 describe('页面顶栏', () => {
@@ -103,15 +98,13 @@ describe('页面顶栏', () => {
     expect(items[0].textContent).toContain('在线');
     expect(items[1].textContent).toContain('正在查看变更请求：Rename');
   });
-  it('刷新团队状态只在进入团队且在线时提供', async () => {
+  it('页头不再有「刷新团队状态」按钮：重读元数据走同步按钮旁的「检查更新」（ADMIN-US-230 AC#9）', () => {
     const workspace = { teamId: 'team', appId: 'assets', name: '团队甲' };
-    const online = setup({ user: alice, snapshot: snapshot(), workspace, workspaces: [workspace] });
-    online.button('拉取最新状态')!.click();
-    await vi.waitFor(() => expect(online.controller.refresh).toHaveBeenCalledTimes(1));
+    const { header } = setup({ user: alice, snapshot: snapshot(), workspace, workspaces: [workspace] });
     expect(
-      setup({ user: alice, snapshot: snapshot(), workspace, online: false }).button('拉取最新状态')
-    ).toBeUndefined();
-    expect(setup({ user: alice, workspace }).button('拉取最新状态')).toBeUndefined();
+      [...header.querySelectorAll('button')].map(node => node.getAttribute('aria-label') ?? node.textContent)
+    ).toEqual([]);
+    expect(header.textContent).not.toMatch(/刷新|拉取最新状态/);
   });
 });
 

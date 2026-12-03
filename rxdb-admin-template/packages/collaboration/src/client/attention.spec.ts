@@ -118,11 +118,18 @@ describe('条目形状的扩展、类型表与合集（ADMIN-US-232）', () => {
       ['confirm', true],
       ['retry', true],
       ['resend', true],
-      ['abandon', false]
+      ['abandon', false],
+      ['export', false],
+      ['discard', false],
+      ['move', true],
+      ['open-branch', false],
+      ['dismiss', false]
     ]);
     expect(attentionKinds).toEqual({
       diverged: { source: 'stored', blocks: true },
-      uncertain: { source: 'derived', blocks: false }
+      uncertain: { source: 'derived', blocks: false },
+      permission: { source: 'derived', blocks: false },
+      merged: { source: 'derived', blocks: false }
     });
   });
 

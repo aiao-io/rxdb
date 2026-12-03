@@ -41,7 +41,7 @@ export function mountWorkbenchUnreachable(host: HTMLElement, options: WorkbenchU
     unmountPage?.();
     unmountPage = mountSpaceUnavailable(host, {
       reason: online() ? 'load-failed' : 'offline-first-entry',
-      actions: { signIn: () => undefined, retry: reload },
+      actions: { signIn: () => undefined, retry: reload, reload },
       events,
       online
     });

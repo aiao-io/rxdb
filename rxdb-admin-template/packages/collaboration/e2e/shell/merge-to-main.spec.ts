@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import type { ChangeSet, Stage } from '../../src/model.js';
+import type { Stage } from '../../src/model.js';
 import { roleFixture, type RoleFixture, type RoleSpace } from '../fixtures.js';
 import {
   accountContext,
@@ -11,16 +11,19 @@ import {
   createTask,
   editRecord,
   enterWorkbench,
-  exchangeCommit,
   expectForbidden,
   expectUnpushed,
+  insertCategory,
   login,
+  mergedElsewhere,
   openBranch,
   openView,
   parsed,
   pullBranch,
   pushBranch,
+  pushedElsewhere,
   pushRound,
+  renameCategory,
   rows,
   scope,
   spaceSnapshot,
@@ -86,58 +89,8 @@ const changeRequests = (page: Page, fixture: RoleFixture) =>
     `admin_prs?${scope(fixture.workbench)}&select=id,task_id,author_id,title,status,candidate_id&order=seq`
   );
 
-/** 新增一条分类的单元（`id` 缺省时随机）。 */
-const insert = (name: string, id: string = randomUUID()): ChangeSet[] => [
-  {
-    namespace: 'assets',
-    entity: 'AssetCategory',
-    entityId: id,
-    operation: 'insert',
-    patch: { name },
-    inversePatch: null
-  }
-];
-/** 把一条分类改名的单元。 */
-const rename = (id: string, from: string, to: string): ChangeSet[] => [
-  {
-    namespace: 'assets',
-    entity: 'AssetCategory',
-    entityId: id,
-    operation: 'update',
-    patch: { name: to },
-    inversePatch: { name: from }
-  }
-];
-
-/**
- * 以 `page` 的会话绕过界面在此刻的主干上登记一条分支并推送一个版本（首次上传即登记，ADMIN-US-229），交回分支标识与版本。
- * @param authorId - 版本的作者（就是会话的账号）
- */
-async function pushedElsewhere(page: Page, fixture: RoleFixture, authorId: string, name: string, changes: ChangeSet[]) {
-  const space = fixture.workbench;
-  const { head } = await state(page, fixture, space);
-  const taskId = randomUUID();
-  const commit = exchangeCommit(randomUUID(), head, authorId, name, changes);
-  await act(page, space, {
-    type: 'upload',
-    register: { name, base: head },
-    taskId,
-    expectedHead: head,
-    commits: [commit]
-  });
-  return { taskId, source: commit.commitId };
-}
-/** 绕过界面一键合并一条刚推送的分支（`merge_branch`），主干前进 1 个版本。 */
-async function mergedElsewhere(page: Page, fixture: RoleFixture, authorId: string, name: string, changes: ChangeSet[]) {
-  const { taskId, source } = await pushedElsewhere(page, fixture, authorId, name, changes);
-  await act(page, fixture.workbench, {
-    type: 'merge_branch',
-    taskId,
-    title: name,
-    description: '',
-    expectedSource: source
-  });
-}
+const insert = insertCategory;
+const rename = renameCategory;
 /** 以页面里的会话按给定的幂等键提交一条命令（同一幂等键重发用）。 */
 async function sendWithKey(page: Page, space: RoleSpace, command: Record<string, unknown>, operationId: string) {
   const response = await page.evaluate(

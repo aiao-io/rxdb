@@ -121,24 +121,20 @@ capabilities: [rxdb:US-319, rxdb:US-306, rxdb:US-314]
 
 ## 实现文件
 
-- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— `merge` 命令成功后的本机落地，来源分支是当前分支时回到主干（AC#10）；`applySignals()` 与 `refresh()` 里增加已合并分支的检测
-- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— 把 `createTaskBranch()` 里的主干镜像拉取抽成可限定到某个版本的主干快进；新增搬迁（建新分支、重放、记去向）
-- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 本机记录增加变更请求标识、已合并标记、合并预览来源头、搬迁去向、「修改已放弃」与 `merged` 遮罩已确认
-- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— 不改接口：搬迁复用 ADMIN-US-227 补进 `TeamWorkingTree` 的 `diff()` 与 ADMIN-US-229、ADMIN-US-230 共用的按变更写入入口
-- `rxdb-admin-template/packages/collaboration/src/client/pr-view.ts` —— 合并按钮改为调用内核的合并命令并显示结果提示
-- `rxdb-admin-template/packages/collaboration/src/client/merge-landing.ts`（新增）—— 合并后的结果提示 `merge-landing-result`（不计轮次）与已合并的上下文条文字的原生 DOM，ADMIN-US-262 的一键「合并到主干」出同一个结果提示；`merged` 条目的来源与动作；工作树标签页里跳过落地、不出 `merge-landing-result`，本标签页自己合并时记 `merged` 遮罩已确认（ADMIN-US-260 交付后）
-- `rxdb-admin-template/packages/collaboration/src/client/attention.ts`（ADMIN-US-227 新增，ADMIN-US-232 扩展形状与类型表）—— 登记 `merged` 类型与它的五个动作；新增按条目类型取匹配规则的通知扣除，`merged` 按条目的 `relatesTo` 匹配
-- `rxdb-admin-template/packages/collaboration/src/client/space-gate.ts`（ADMIN-US-250 新增）—— 原因表登记 `merged` 与它的两个动作；工作树标签页里的那一组动作随 ADMIN-US-260 接入
-- `rxdb-admin-template/packages/collaboration/src/client/sync-reasons.ts`（ADMIN-US-227 新增）—— `branch-closed` 已合并一句从阶段 1 的文案（在分支芯片里选「主干」回到主干，可用「另存为新分支…」继续）改为「拉取后这些修改搬到一条新分支；没有未推送修改时拉取后回到主干」，并按本机记录的搬迁状态选「搬不动」那句；ADMIN-US-230 常驻提示里阶段 1 的已合并写法随之下线（本故事交付后已合并的分支拉取时回到主干或搬走修改，搬不动时是 AC#4 的常驻说明）
-- `rxdb-admin-template/packages/collaboration/src/client/notifications-view.ts` —— 通知列表与未读数取内核扣除之后的结果
-- `rxdb-admin-template/packages/collaboration/src/reader.ts` —— 读取本机分支对应变更请求的状态与合并预览来源头
-- `rxdb-admin-template/packages/collaboration/src/records.ts` —— `mergeRecords()` 供搬迁复用，不改规则
-- `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 结果提示、上下文条、条目与 `merged` 遮罩的词条
-- `rxdb-admin-template/packages/collaboration/src/client/controller.spec.ts` —— 合并后的快进、截断到合并版本（两种形状的合并版本）、快进失败退回 ↓N、来源分支是当前分支时回到主干、离线后的检测
-- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.spec.ts` —— 搬迁的无冲突、有冲突与中断续做
-- `rxdb-admin-template/packages/collaboration/src/client/team-exchange.integration.spec.ts` —— 真实团队库上导入合并版本并在新起点重放
-- `rxdb-admin-template/packages/collaboration/src/server/engine.spec.ts` —— 已合并分支拒绝上传、已合并的变更请求拒绝重开（现有用例按新术语保留）
-- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 两账号的合并后落地用例，含真实的同字段不一致
+- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— `landMerge()`：限定到合并头的主干快进（逐页读到含 `head` 的那一页、只导入它与它的祖先，最后一页也没有它时按 `invalid` 拒绝且不导入；本机主干头已不是发出合并时的那个时不动）；与 `pullMain()` 共用 `landMain()`（同一独占段 `pull`、同一注入点 `pull-landing`）
+- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— 合并命令（`merge`、`merge_branch`）在本次页面载入里发出时记下发出时的本机主干头（只在内存里），成功或在同一次载入里确认成功后 `landMerge()`；未保存输入、主干头已变或落地失败时不落地（不回滚、不重试，↓N 包含这次合并）；来源分支是当前分支且没有未推送修改时回到「主干」；本人的合并记 `mergedSeen`、命令进行中不起遮罩。作者一侧：`followMerged()` 起 `merged` 遮罩、`acknowledgeMergedGate()`；拉取落地后已合并的分支没有未推送修改就回到「主干」，有就 `moveMerged()`（先确认没传完的上传，再用 ADMIN-US-273 的三方判定把修改带到「原分支名（合并后的修改）」，带不走时记下不一致的那几项）；`discardMerged()`、`dismissMerged()`、`mergedBranches()`
+- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 本机记录增加 `mergedSeen`（`merged` 遮罩已确认）与 `mergedMove`（搬到的分支、搬不动的那几项或已放弃，搬走之后关闭记 `dismissed`）
+- `rxdb-admin-template/packages/collaboration/src/client/merged-branch.ts`（新增）—— `merged` 条目的来源（未处理、已搬走、搬不动三种情形与各自的动作）与它承接的通知（这条变更请求名下、不带讨论标识的未读通知）
+- `rxdb-admin-template/packages/collaboration/src/client/attention.ts` —— 登记 `merged` 类型（派生）与 `move`、`open-branch`、`dismiss` 三个动作（`export`、`discard` 沿用）
+- `rxdb-admin-template/packages/collaboration/src/client/sync-workbench.ts` —— 状态键 `landing`（排在 `lastResult` 之后，不计轮次、不进最近活动，下一轮开始时清掉）；需要处理并入 `merged` 条目，承接的通知登记给控制器、关闭或放弃时记进待补发的已读；条目动作 `move`、`open-branch`、`dismiss`、`discard`
+- `rxdb-admin-template/packages/collaboration/src/client/sync-group.ts` —— 结果提示 `merge-landing-result`（`data-main-head`，逐条列一并落地的版本 `pull-version`，遮住上一轮的提示）
+- `rxdb-admin-template/packages/collaboration/src/client/submit-command.ts` —— 一键合并到主干落地之后不再写「拉取之后看到」，没有落地时照旧写
+- `rxdb-admin-template/packages/collaboration/src/client/mount.ts` —— `merged` 遮罩：`merged-gate-pull`（与同步按钮的拉取同一轮，有未保存输入时停用并写明原因）、`merged-gate-continue`
+- `rxdb-admin-template/packages/collaboration/src/client/my-changes.ts` —— `merged` 条目上的「放弃修改」用单独的确认说法（原分支是终态，回到「主干」）
+- `rxdb-admin-template/packages/collaboration/src/client/sync-reasons.ts`、`branch-context.ts` —— `branch-closed` 已合并一句与上下文条按有没有未推送修改分两种：没有时「拉取后回到主干」，有时「拉取后这些修改搬到一条新分支；与主干新版本不一致时在需要处理里导出或放弃」；阶段 1 的写法下线
+- `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 结果提示、遮罩、条目、确认框与原因的词条
+- 单测：`client/team-tasks.spec.ts`（截断到合并头、主干头已变不动、最后一页没有合并头时拒绝且不导入）、`client/controller.spec.ts`（落地的触发与跳过、回到主干、结果不确定在同一次载入里确认才落地、遮罩的起与撤、本人的合并不起遮罩、拉取后回到主干或搬走、搬到新分支的两种结果与离开时回到原位置、放弃与关闭）、`client/sync-workbench.spec.ts`（`landing` 状态、一键合并落地后的提示、`merged` 条目与通知扣除及动作）、`client/sync-group.spec.ts`（`merge-landing-result`）、`client/mount.spec.ts`（`merged` 遮罩）、`client/merged-branch.spec.ts`
+- 三端浏览器用例：`rxdb-admin-template/packages/collaboration/e2e/shell/merge-landing.spec.ts`
 
 ## References
 

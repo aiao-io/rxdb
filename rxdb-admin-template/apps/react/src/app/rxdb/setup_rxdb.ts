@@ -94,6 +94,22 @@ export function createWorkbenchDatabase(
   return database;
 }
 
+/**
+ * 断开并删掉当前账号的本机工作台库（ADMIN-US-234 AC#7「全部移除并退出」）：应用级单例先 `disconnectAll()`，再由本地适配器
+ * `dropStorage()` 删掉按身份派生的那个库；单例随之作废，之后再取时按当时的身份重建（重新登录后是空库）。没有身份（已退出）时
+ * 什么都不删；登录之前设备共用的旧库（库名就是配置的库名）不动（D-11 第 4 条）。
+ *
+ * @throws 库仍被另一个标签页打开、超过宽限期时抛出平台的错误，单例保持作废，重试时重建再删
+ */
+export async function dropWorkbenchDatabase(): Promise<void> {
+  const database = rxdb ?? createWorkbenchDatabase();
+  if (!database.config.identity) return;
+  rxdb = undefined;
+  await database.disconnectAll();
+  const adapter = await database.getAdapter('sqlite-wasm');
+  await adapter.dropStorage();
+}
+
 export default (): RxDB => {
   if (rxdb) return rxdb;
   rxdb = createWorkbenchDatabase();

@@ -141,10 +141,11 @@ test(
       }
       await expectList(page, '资产', 'name', ['甲资产']);
       await expectList(page, '资产分类', 'name', ['甲分类', '乙分类']);
-      // 排序：按分类名降序，列表跟着重排
+      // 排序：按分类名升序，列表跟着重排。字符串按 Unicode 码点比较（乙 U+4E59 在 甲 U+7532 之前），升序与默认的 id 降序
+      // 顺序不同，证明排序生效
       await editor(page).getByText(t('排序'), { exact: true }).click();
       await page.getByLabel(t('添加排序字段')).selectOption('name');
-      await page.getByLabel(t('{p0}排序方向').replace('{p0}', t('分类名'))).selectOption('desc');
+      await page.getByLabel(t('{p0}排序方向').replace('{p0}', t('分类名'))).selectOption('asc');
       await expect
         .poll(async () => ((await listRecords(page, ['name'])) ?? []).map(record => record['name']))
         .toEqual(['乙分类', '甲分类']);
@@ -164,7 +165,13 @@ test(
       // 以查看方式打开一条记录的详情：没有保存入口，字段只读；直接关闭
       const view = await actionIcon(page, 'view-action', await rowOf(page, '资产分类', 'name', '甲分类'));
       await page.mouse.click(view.x, view.y);
-      await expect(field(page, '分类名').locator('input')).toHaveValue('甲分类');
+      // 查看方式的字段是只读的：显示为文字或只读输入框，两种都不能编辑
+      const name = field(page, '分类名');
+      await expect(async () => {
+        const input = name.locator('input');
+        expect((await input.count()) ? await input.inputValue() : await name.innerText()).toContain('甲分类');
+      }).toPass();
+      await expect(name.locator('input:not([readonly]):not([disabled])')).toHaveCount(0);
       await expect(page.getByRole('dialog').getByRole('button', { name: t('保存'), exact: true })).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -375,7 +382,7 @@ test(
 );
 
 test(
-  '内嵌编辑区与主干只读表都不在了；分支面板与状态条在实体页上方，另存为新分支、放弃修改仍可用（AC#7）',
+  '内嵌编辑区与主干只读表都不在了；分支面板与状态条在实体页上方；另存为新分支已迁到分叉条目上（ADMIN-US-232 AC#2），放弃修改在「我的修改」页仍可用（AC#7）',
   bilingual,
   async ({ page }) => {
     const fixture = await roleFixture(page.request, 0, 'none');
@@ -386,7 +393,8 @@ test(
     // 内嵌编辑区已下线：三端源码与用例里都没有它的标识，由迁移清单校验（tests/e2e-migration.spec.ts）
     await expect(page.locator('[data-shared-head]')).toHaveCount(0);
     await expect(page.getByTestId('space-workspace')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: t('另存为新分支…'), exact: true })).toBeVisible();
+    // 「另存为新分支」由 ADMIN-US-232 AC#2 接替：出路只在「我的修改」页的分叉条目上，实体页上方不再有它
+    await expect(page.getByRole('button', { name: t('另存为新分支…'), exact: true })).toHaveCount(0);
     // 「放弃修改」的入口由「我的修改」页接替（ADMIN-US-231 AC#8）：上下文区不再有它，在「我的修改」页仍可用
     await expect(page.locator('.collaboration').getByRole('button', { name: t('放弃修改'), exact: true })).toHaveCount(
       0

@@ -5,7 +5,7 @@
  * 工作台路由里（ADMIN-US-238）同一个页面读写工作台库：未保存状态报给协作界面（拦下推送、切换与离开空间，离开页面前提示），
  * 根元素带 `data-unsaved-input`；授权已知且没有编辑权时，列表上方常驻一句只读说明。
  * 地址的 `filter` 参数原样作为初始筛选（用户可以清除）；`records` 参数是暂存的记录清单的键，只列出清单里的记录、写明并给出「显示全部」，
- * 清单已失效（刷新过）时列出全部并提示。
+ * 清单已失效（刷新过）时列出全部并提示。该实体一条记录都没有时列表上方有产品空态（ADMIN-US-240）。
  */
 import { useI18n } from '@aiao/rxdb-i18n-vue';
 import { EntityList } from '@aiao/rxdb-model-vue';
@@ -25,6 +25,7 @@ import { computed, onUnmounted, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { findWorkbenchEntity } from '../entities/entity-registry';
 import AssetCategoryCreate from './asset-category-create.vue';
+import SpaceEmptyState from './space-empty-state.vue';
 const db = useRxDB();
 const { t } = useI18n();
 const route = useRoute();
@@ -59,6 +60,11 @@ const readonly = computed(() => {
   if (!inSpace.value || current.kind !== 'space') return null;
   const write = spaceFeatureState('write', locationGrants(current));
   return write.state !== 'available' && write.reason === 'missing-permission' ? current.role : null;
+});
+/** 工作台里的位置（ADMIN-US-240 的空态按它判定有没有编辑权）；本机数据子树里与不在工作台时为 null。 */
+const space = computed(() => {
+  const current = here.value;
+  return inSpace.value && current.kind === 'space' ? current : null;
 });
 const report = (value: boolean) => {
   dirty.value = value;
@@ -100,7 +106,11 @@ onUnmounted(() => {
       role="status"
       data-testid="space-entity-readonly"
       >{{ t('space.entityReadonly', { role: t(`collaboration.${roleLabel(readonly)}`) }) }}</p
-    ><EntityList
+    ><SpaceEmptyState
+      v-if="space"
+      :key="`${namespace}/${name}`"
+      :entity="found"
+      :here="space" /><EntityList
       :key="`${namespace}/${name}?${initialFilter ?? ''}`"
       :namespace="namespace"
       :name="name"

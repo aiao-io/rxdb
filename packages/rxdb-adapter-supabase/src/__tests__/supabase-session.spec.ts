@@ -28,6 +28,8 @@ type AuthEvent = 'INITIAL_SESSION' | 'SIGNED_IN' | 'SIGNED_OUT' | 'TOKEN_REFRESH
 const retryable = (status = 0) =>
   Object.assign(new Error('Failed to fetch'), { name: 'AuthRetryableFetchError', status });
 const rejected = () => Object.assign(new Error('invalid JWT'), { name: 'AuthApiError', status: 401 });
+/** supabase-js 的提交守卫丢弃了这次刷新：刷新途中本机存储被别的标签页换掉（它先刷新成功）或清掉（并发退出）。 */
+const discarded = () => Object.assign(new Error('Refresh discarded'), { name: 'AuthRefreshDiscardedError', status: 0 });
 
 /** 一个用户的 supabase-js 会话；`expiresIn` 毫秒之后过期。 */
 function sessionOf(user: string, options: { expiresIn?: number; email?: string | null; anonymous?: boolean } = {}) {
@@ -353,6 +355,28 @@ describe('会话恢复与离线身份（AC#4、AC#11）', () => {
     await session.reconnect();
     expect(session.snapshot).toMatchObject({ status: 'signed-in', online: true });
     supabase.auth.refreshSession.mockResolvedValueOnce({ data: { session: null }, error: rejected() });
+    await session.reconnect();
+    expect(session.snapshot).toMatchObject({ status: 'signed-out', identity: null });
+  });
+
+  it('两个标签页同时联网刷新、另一页先提交：本页的刷新被丢弃时改用本机存储里的新会话重新确认，不退出；存储已被清掉（并发退出）才退出', async () => {
+    const supabase = fakeSupabase(sessionOf(ALICE));
+    const { session } = tab(browser(), supabase);
+    await session.start();
+    // 另一页先刷新成功、换掉了本机存储里的令牌；本页的刷新被提交守卫丢弃
+    const rotated = sessionOf(ALICE);
+    supabase.auth.refreshSession.mockImplementationOnce(async () => {
+      supabase.store(rotated);
+      return { data: { session: null }, error: discarded() };
+    });
+    await session.reconnect();
+    expect(supabase.auth.signOut).not.toHaveBeenCalled();
+    expect(session.snapshot).toMatchObject({ status: 'signed-in', online: true, identity: { subject: ALICE } });
+    // 并发退出清掉了存储：同样被丢弃，这时随之退出
+    supabase.auth.refreshSession.mockImplementationOnce(async () => {
+      supabase.store(null);
+      return { data: { session: null }, error: discarded() };
+    });
     await session.reconnect();
     expect(session.snapshot).toMatchObject({ status: 'signed-out', identity: null });
   });

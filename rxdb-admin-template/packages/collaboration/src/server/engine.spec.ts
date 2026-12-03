@@ -1869,6 +1869,34 @@ describe('成员命令的两条服务端约束与审计（ADMIN-US-241、契约 
     expect(restored).toMatchObject({ previousPermissions: [], previousActive: false });
   });
 
+  it('调整有效成员的角色：给被调整的人写一条角色变更通知（调整人、原角色、新角色与变更后的权限集合），不含业务内容；移除、重新启用、权限不变与调整自己都不写（ADMIN-US-233 AC#2）', async () => {
+    const state = await crew();
+    const start = state.notifications.length;
+    const roleNotices = () => state.notifications.slice(start).filter(notice => notice.kind === 'role-changed');
+    await adjust(state, merger.id, rolePresets.reviewer);
+    expect(roleNotices()).toEqual([
+      expect.objectContaining({
+        userId: merger.id,
+        prId: null,
+        read: false,
+        details: { actorId: admin.id, from: 'merger', to: 'reviewer', permissions: rolePresets.reviewer }
+      })
+    ]);
+    await adjust(state, merger.id, rolePresets.reviewer);
+    await adjust(state, merger.id, [], admin, false);
+    await adjust(state, merger.id, ['read']);
+    await adjust(state, admin.id, rolePresets.admin);
+    expect(roleNotices()).toHaveLength(1);
+    // 权限组合不等于任何预设：写「自定义」
+    await adjust(state, viewer.id, ['read', 'comment']);
+    expect(roleNotices().at(-1)!.details).toEqual({
+      actorId: admin.id,
+      from: 'viewer',
+      to: 'custom',
+      permissions: ['read', 'comment']
+    });
+  });
+
   it('同一幂等键的重试返回原回执：变更前的集合不随之后的调整改变，也不再写审计', async () => {
     const state = await crew();
     const operationId = 'member-retry';

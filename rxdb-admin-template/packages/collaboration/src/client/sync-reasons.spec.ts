@@ -112,6 +112,9 @@ describe('停用原因表（ADMIN-US-227 AC#4）', () => {
     const merged = syncDisabledReason('push', { ...ready, branchClosed: 'merged' });
     const archived = syncDisabledReason('push', { ...ready, branchClosed: 'archived' });
     expect(merged?.next).not.toBe(archived?.next);
+    // 已合并：没有未推送的修改时拉取即回到主干，有时它们留在这条分支上（ADMIN-US-235 AC#8）
+    expect(syncDisabledReason('push', { ...ready, pushable: 0, branchClosed: 'merged' })?.next).toBe('拉取后回到主干');
+    expect(merged?.next).toContain('拉取后这些修改搬到一条新分支');
     const newer = syncDisabledReason('push', { ...ready, schema: 'app-newer' });
     const older = syncDisabledReason('pull', { ...ready, schema: 'app-older' });
     expect(newer?.next).not.toBe(older?.next);

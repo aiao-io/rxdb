@@ -33,7 +33,22 @@ describe('上下文条（ADMIN-US-249）', () => {
     expect(branchContext(branch('pushed', 2))!.textContent).toContain('未推送 2 项，只存在于此设备');
     expect(branchContext(branch('pushed'))!.textContent).not.toContain('未推送');
     expect(branchContext(branch('in-review'))!.textContent).toContain('再次推送会更新变更请求');
-    expect(branchContext(branch('merged'))!.textContent).toContain('此分支已合并，不能再推送');
+    expect(branchContext(branch('merged'))!.textContent).toContain('此分支已合并，不能再推送；拉取后回到主干');
+    expect(branchContext(branch('merged', 1))!.textContent).toContain('未推送的修改在拉取时搬到一条新分支');
+  });
+});
+
+describe('「未推送 n 项，只存在于此设备」（ADMIN-US-234 AC#3）', () => {
+  it('未推送记录数大于 0 时上下文条带上这一句（unpushed-device-only，带项数），写明其他设备与成员看不到；推送完归零即不出现', () => {
+    for (const state of ['local', 'pushed', 'in-review'] as const) {
+      const notice = branchContext(branch(state, 2))!.querySelector<HTMLElement>(
+        '[data-testid="unpushed-device-only"]'
+      )!;
+      expect(notice.dataset['unpushed']).toBe('2');
+      expect(notice.textContent).toBe('未推送 2 项，只存在于此设备，其他设备与成员看不到');
+    }
+    expect(branchContext(branch('pushed'))!.querySelector('[data-testid="unpushed-device-only"]')).toBeNull();
+    expect(branchContext(branch('pushed', 1))!.textContent).toContain('已推送的版本成员可见');
   });
 });
 
@@ -55,6 +70,14 @@ describe('落后主干的常驻提示（ADMIN-US-230 AC#3、AC#4）', () => {
     );
     node.querySelector<HTMLButtonElement>('[data-testid="branch-behind-view-main"]')!.click();
     expect(viewMain).toHaveBeenCalledOnce();
+  });
+
+  it('没有编辑权（被改为只读成员，ADMIN-US-233 AC#11）：写明修改原样留在这条分支、恢复编辑权后可以推送，不写「继续修改并推送」', () => {
+    const node = branchBehind({ ...branch('local', 2), behind: 1 }, vi.fn(), false)!;
+    expect(node.dataset['behind']).toBe('1');
+    expect(node.textContent).toContain('正在显示旧主干加你的修改，还有 1 个主干版本未并入');
+    expect(node.textContent).not.toContain('可以继续修改并推送');
+    expect(node.textContent).toContain('你现在没有编辑权：这些修改原样留在这条分支上，恢复编辑权后可以推送');
   });
 
   it('已合并的分支不写「继续修改并推送」', () => {

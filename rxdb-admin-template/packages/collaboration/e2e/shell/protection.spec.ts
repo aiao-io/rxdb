@@ -10,6 +10,7 @@ import {
   enterWorkbench,
   exchangeCommit,
   expectForbidden,
+  freshOtp,
   login,
   logout,
   offlineShellCached,
@@ -254,9 +255,14 @@ test('改为无需审核：确认框写明由需要审核改为无需审核、2 
   expect(await policyOf(page, fixture)).toEqual({ version: 2, stages: [] });
   const audit = await protectionAudit(page, fixture);
   expect(audit.map(event => event.action)).toEqual(['bootstrap', 'policy']);
+  // 审计投影的 details 列是整条事件，命令与结果在它的 details 里
   expect(audit[1]).toMatchObject({
     actor_id: admin.id,
-    details: { stages: [], result: { from: 'review', to: 'none', previousStages: [reviewStage], policyVersion: 2 } }
+    details: {
+      action: 'policy',
+      actorId: admin.id,
+      details: { stages: [], result: { from: 'review', to: 'none', previousStages: [reviewStage], policyVersion: 2 } }
+    }
   });
   // 编辑者不刷新即收到通知：写明调整人、原档与新档，并显示新档的说明
   const notice = protectionNotice(editorSide.page);
@@ -440,7 +446,8 @@ test('配置的校验：所需人数 0 或 101 时该项旁写明须为 1～100�
   const noReview = reviewerBox(card, editor.id);
   await expect(noReview).toBeDisabled();
   await expect(noReview).toHaveAttribute('data-ineligible', 'no-review');
-  await expect(card.locator('label').filter({ has: noReview })).toContainText('（没有审核权）');
+  // 标注在复选框的标签里：读屏随复选框一起读出
+  await expect(noReview).toHaveAccessibleName(/（没有审核权）/);
   // 合格审核者：管理员、合并者、审核者 3 人；需要 4 人时警告并给出出路，仍可以保存
   await minimum.fill('4');
   const shortfall = card.getByTestId('stage-shortfall');
@@ -498,11 +505,11 @@ test('名单里已有的指定审核人一名被改成没有审核权的角色�
   const demoted = reviewerBox(card, reviewer.id);
   await expect(demoted).toBeChecked();
   await expect(demoted).toHaveAttribute('data-ineligible', 'no-review');
-  await expect(card.locator('label').filter({ has: demoted })).toContainText('已没有审核权');
+  await expect(demoted).toHaveAccessibleName(/已没有审核权/);
   const left = reviewerBox(card, merger.id);
   await expect(left).toBeChecked();
   await expect(left).toHaveAttribute('data-ineligible', 'left');
-  await expect(card.locator('label').filter({ has: left })).toContainText('已离开的成员');
+  await expect(left).toHaveAccessibleName(/已离开的成员/);
   await card.getByLabel('阶段名称', { exact: true }).fill('法务复核');
   await expect(saveButton(page)).toHaveAttribute('aria-disabled', 'true');
   await expect(
@@ -808,19 +815,20 @@ test('可信初始化的初始档：不指定时为需要审核（一个阶段�
     expect(await policyOf(page, fixture)).toEqual({ version: 1, stages });
     const audit = await protectionAudit(page, fixture);
     expect(audit.map(event => event.action)).toEqual(['bootstrap']);
-    expect(audit[0].details).toMatchObject({ protection: level });
+    expect(audit[0].details).toMatchObject({ action: 'bootstrap', details: { protection: level } });
     const editorSide = await accountContext(browser, baseURL, fixture.accounts.editor);
     expect(await protectionNotices(editorSide.page, fixture)).toEqual([]);
     await editorSide.context.close();
     await logout(page);
   }
-  // 第二套部署上改为需要审核：修订 2、一条主干保护变更审计、其他成员收到通知
-  await login(page, none.accounts.admin);
+  // 第二套部署上改为需要审核：修订 2、一条主干保护变更审计、其他成员收到通知（同一个管理员再登录一次，验证码要换新的）
+  await login(page, await freshOtp(request, none.accounts.admin));
   await openProtection(page);
   await radio(page, 'review').check();
   await saveProtection(page, 2);
   expect((await protectionAudit(page, none)).map(event => event.action)).toEqual(['bootstrap', 'policy']);
-  const editorSide = await accountContext(browser, baseURL, none.accounts.editor);
+  // 编辑者在循环里已登录过一次：验证码换新的
+  const editorSide = await accountContext(browser, baseURL, await freshOtp(request, none.accounts.editor));
   expect(await protectionNotices(editorSide.page, none)).toEqual([
     { details: { actorId: none.accounts.admin.id, from: 'none', to: 'review', policyVersion: 2 } }
   ]);

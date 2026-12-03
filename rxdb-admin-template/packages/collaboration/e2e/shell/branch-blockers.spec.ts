@@ -14,6 +14,7 @@ import {
   enterWorkbench,
   exchangeCommit,
   fillSettled,
+  holdRealtime,
   login,
   mergeToMain,
   openBranch,
@@ -417,12 +418,15 @@ test(
     const fixture = await roleFixture(page.request, 0, 'none');
     const space = fixture.workbench;
     const { merger, reviewer } = fixture.accounts;
+    const realtime = await holdRealtime(page);
     await login(page, merger);
     await enterWorkbench(page);
     const reviewerSide = await accountContext(browser, baseURL, reviewer);
     const { a, taskId } = await blockedRequest(page, reviewerSide.page, fixture);
     await reviewerSide.context.close();
-    // 甲的另一台设备在「调价」上推了一个版本；这台设备上又存了一项，推送因分叉被拒，需要处理里出现分叉条目
+    // 甲的另一台设备在「调价」上推了一个版本；这台设备上又存了一项，推送因分叉被拒，需要处理里出现分叉条目。
+    // 本页先不收实时通知：否则 ↓1 先到，同步按钮成了「拉取」，推送不会发出
+    realtime.mute();
     const other = await anotherDevice(browser, page, baseURL);
     const device = await other.newPage();
     await device.goto('/');
@@ -432,7 +436,8 @@ test(
     await pushBranch(device);
     await other.close();
     await createRecord(page, '资产分类', { 分类名: '本机的' });
-    await pushRound(page);
+    await expect(await pushRound(page)).toHaveAttribute('data-kind', 'failure');
+    realtime.unmute();
     await openView(page, '我的修改');
     const diverged = page.getByTestId('my-changes').locator('[data-testid="attention-item"][data-kind="diverged"]');
     await diverged.locator('[data-testid="attention-action"][data-action="fork"]').click();

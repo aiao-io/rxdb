@@ -18,6 +18,7 @@ import {
   anotherDevice,
   api,
   branchChip,
+  checkUpdates,
   chooseLocale,
   commitOf,
   createPr,
@@ -35,6 +36,7 @@ import {
   fillField,
   fillSettled,
   firstOpenOnNewDevice,
+  holdRealtime,
   listRecords,
   login,
   logout,
@@ -142,7 +144,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   // 合并入口按未解除的退回修改停用、保留焦点并写明原因（ADMIN-US-262 AC#4），不再点了才由服务端拒绝
   await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('pr-merge-reason')).toHaveText('存在未解除的退回修改');
-  await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(reviewPage);
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
   await expect(reviewPage.getByTestId('pr-merge')).toHaveCount(0);
@@ -161,7 +163,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   // 未解决的必须处理讨论同样让合并入口停用并写明原因（ADMIN-US-262 AC#4）
   await expect(page.getByTestId('pr-merge')).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByTestId('pr-merge-reason')).toHaveText('必须处理的讨论尚未解决');
-  await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(reviewPage);
   // 通知分区里新的在上：最新一条是被提及的那条讨论，点开即切到 PR 的讨论页签
   await openView(reviewPage, '通知');
   await reviewPage.locator('.collaboration').getByRole('button').filter({ hasText: '采购电脑' }).first().click();
@@ -188,7 +190,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   await expect(adminText).toHaveCount(0);
   await reviewPage.getByLabel('讨论筛选', { exact: true }).selectOption('current');
   await expect(reviewPage.getByRole('button', { name: '重新打开讨论', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: '采购电脑 · 已合并', exact: true })).toBeVisible();
   // 主干上的内容：主干只读表随 ADMIN-US-238 下线，经只读读取函数核对
@@ -205,7 +207,7 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
     .filter({ has: page.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true, includeHidden: true }) })
     .first();
   await restore.locator(':scope > summary').click();
-  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(page);
   await expect(restore).toHaveAttribute('open', '');
   await restore.getByRole('button', { name: '从此版本恢复为新分支的修改', exact: true }).click();
   await expect(branchChip(page)).toContainText('分支：恢复 ');
@@ -222,11 +224,11 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
   // 送审时服务端已生成合并预览（ADMIN-US-262 步骤一），不再手动生成
   await page.getByTestId('pr-merge').click();
   await expect(page.getByText('缺少当前合并预览的有效批准', { exact: true })).toBeVisible();
-  await reviewPage.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(reviewPage);
   await openPr(reviewPage, /^恢复 .* · 待审核$/);
   await reviewPage.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewPage.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: /^恢复 .* · 已合并$/ })).toBeVisible();
   const finalHistory = await state(page, fixture);
@@ -293,8 +295,8 @@ test('真实身份、分支保存、推送、非作者审批与原子合并', as
     `admin_workspaces?${scope(fixture)}&select=policy_version,policy_stages`
   );
   await act(page, fixture, { type: 'policy', stages: policy.policy_stages, expectedVersion: policy.policy_version });
-  // 不等实时通知：拉取最新状态读到新的策略修订（停在页面上，不算重新打开）
-  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  // 不等实时通知：检查更新读到新的策略修订（停在页面上，不算重新打开）
+  await checkUpdates(page);
   await expect(page.getByText(/ · 预览待刷新$/)).toBeVisible({ timeout: 20_000 });
   const refresh = page.getByTestId('preview-refresh');
   await expect(refresh).toBeVisible();
@@ -529,11 +531,14 @@ test('语言切换保留未保存输入，产品文案与用户数据分离', as
 
 test('跨设备分叉另存为新分支后原分支跟上云端，两边的版本均保留', async ({ page, request, browser, baseURL }) => {
   const fixture = (await (await request.get(`${fixtures}/__fixture`)).json()) as Fixture;
+  const realtime = await holdRealtime(page);
   await login(page, fixture.admin);
   await enterWorkbench(page);
   await createTask(page, '双设备任务');
   await createRecord(page, '资产分类', { 分类名: '共同起点' });
   await pushBranch(page);
+  // 本机还没检查到另一台设备推送的版本：实时通知不转给页面，推送照常发出、由服务端以分叉拒绝
+  realtime.mute();
   const otherContext = await anotherDevice(browser, page, baseURL);
   const other = await otherContext.newPage();
   await other.goto('/');
@@ -547,6 +552,7 @@ test('跨设备分叉另存为新分支后原分支跟上云端，两边的版�
   const rejected = await pushRound(page);
   await expect(rejected).toHaveAttribute('data-kind', 'failure');
   await expect(rejected).toContainText('这条分支在另一台设备上已有新版本');
+  realtime.unmute();
   // 出路在「我的修改」页需要处理的分叉条目上（ADMIN-US-232 AC#2）：名称默认是「原分支名（分叉）」
   await openView(page, '我的修改');
   const diverged = page.locator('[data-testid="attention-item"][data-kind="diverged"]');
@@ -555,6 +561,8 @@ test('跨设备分叉另存为新分支后原分支跟上云端，两边的版�
   await expect(dialog.getByTestId('attention-fork-name')).toHaveValue('双设备任务（分叉）');
   await fillSettled(dialog.getByTestId('attention-fork-name'), '保留设备甲');
   await dialog.getByTestId('attention-fork-confirm').click();
+  // 另存是一串动作（存版本、发另存命令、在本机落地、原分支跟上云端）：整轮负载下会超过默认的 5 秒，只放宽等它结束的时间
+  await expect(page.getByTestId('attention-result')).toHaveAttribute('data-kind', 'success', { timeout: 30_000 });
   await expect(branchChip(page)).toContainText('分支：保留设备甲');
   await expect(diverged).toHaveCount(0);
   await openView(page, '分支');
@@ -621,7 +629,7 @@ test('两阶段审批、在线成员和越权合并拒绝', async ({ page, reque
   await expect
     .poll(
       async () => {
-        await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+        await checkUpdates(page);
         return presence(page).textContent();
       },
       { timeout: 20000, intervals: [1000] }
@@ -763,7 +771,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
       active: true,
       expectedGeneration: generation++
     });
-    await other.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+    await checkUpdates(other);
     await openPr(other, 'permission · 待审核');
   };
   await grants(['read']);
@@ -899,7 +907,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
   const parallel = await prepare('parallel', before.head, {
     category: { entity: 'AssetCategory', fields: { name: 'permission' } }
   });
-  await other.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(other);
   await openPr(other, 'parallel · 待审核');
   await expect(other.getByLabel('审批阶段', { exact: true }).locator('option')).toHaveText(['两人会签']);
   expect(
@@ -916,7 +924,7 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
       })
     ).status
   ).toBe(403);
-  await second.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(second);
   await openPr(second, 'parallel · 待审核');
   await second.getByLabel('审批阶段', { exact: true }).selectOption('risk');
   await second.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
@@ -942,14 +950,19 @@ test('六项权限独立生效，指定审核人与并行人数门槛不能绕�
     active: false,
     expectedGeneration: generation++
   });
-  // 撤权事务里广播撤权事件，被撤权方的页面收到即锁定并离开工作台（D-25：显示无权访问页），刷新按钮随之消失；尚未锁定时再手动刷新。
+  // 撤权事务里广播撤权事件，被撤权方的页面收到即锁定并离开工作台（D-25：显示无权访问页），同步组随之消失；尚未锁定时再手动检查更新。
   // 账号保持登录：顶栏账号菜单还在
   await expect(async () => {
-    const refresh = other.getByRole('button', { name: '拉取最新状态', exact: true });
-    if (await refresh.isVisible()) await refresh.click({ timeout: 1000 });
+    const menu = syncGroup(other).getByTestId('sync-action-menu');
+    if (await menu.isVisible()) {
+      await menu.click({ timeout: 1000 });
+      await syncGroup(other).getByTestId('sync-check').click({ timeout: 1000 });
+    }
     await expect(other.getByTestId('space-unavailable')).toHaveAttribute('data-reason', 'no-access', { timeout: 1000 });
   }).toPass({ timeout: 15000 });
-  await expect(other.getByRole('heading', { name: '变更请求', exact: true })).toHaveCount(0);
+  // 无权访问页原地替换内容区、地址不变（D-25），布局的读屏标题仍是当前菜单名：断言变更请求的内容不在了
+  await expect(other.locator('.collaboration').getByRole('heading', { name: '变更请求', exact: true })).toHaveCount(0);
+  await expect(other.getByTestId('pr-preview')).toHaveCount(0);
   await expect(other.getByRole('button', { name: fixture.name, exact: true })).toHaveCount(0);
   await expect(accountMenu(other)).toContainText(fixture.reviewer.email);
   // 被撤成员的令牌仍在本机，但只读投影按成员资格裁决：什么也读不到
@@ -1337,7 +1350,7 @@ test('恢复历史版本：形成分支上的修改，推送、审批后合并�
   await openPr(reviewer, /^恢复 第一版.* · 待审核$/);
   await reviewer.getByRole('button', { name: '批准当前合并预览', exact: true }).click();
   await expect(reviewer.getByText('审核：1/1 已满足', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(page);
   await page.getByTestId('pr-merge').click();
   await expect(page.getByRole('button', { name: /^恢复 第一版.* · 已合并$/ })).toBeVisible();
   const merged = await state(page, fixture);
@@ -1384,7 +1397,7 @@ const writeBlocked = (page: Page) => editor(page).getByTestId('entity-write-bloc
 /** 实体列表的「+ 新增」入口。 */
 const addButton = (page: Page) => editor(page).getByRole('button', { name: '+ 新增', exact: true });
 
-test('空间库经标准适配器读授权快照：编辑者照常写入、连接只调授权函数；分支打开期间降为只读，不刷新页面即锁定（ADMIN-US-224 AC#1、AC#2、AC#6）', async ({
+test('空间库经标准适配器读授权快照：编辑者照常写入、连接只调授权函数；分支打开期间降为只读，不刷新页面即收起写入口、留在这条分支（ADMIN-US-224 AC#1、AC#2、AC#6，降权一半按 ADMIN-US-233 AC#1）', async ({
   page,
   request,
   browser,
@@ -1405,7 +1418,7 @@ test('空间库经标准适配器读授权快照：编辑者照常写入、连�
     active: true,
     expectedGeneration: 1
   });
-  await member.getByRole('button', { name: '拉取最新状态', exact: true }).click();
+  await checkUpdates(member);
   await createTask(member, '成员的任务');
   await expect(editor(member)).toBeVisible();
   // AC#1：有 edit 时新增、编辑与删除入口都在，写入进入任务工作树
@@ -1429,7 +1442,8 @@ test('空间库经标准适配器读授权快照：编辑者照常写入、连�
     status: 404,
     body: { code: 'PGRST205' }
   });
-  // AC#2：降为只读。成员变化的失效通知到达，先重读授权快照，再按现有规则锁定任务：不刷新页面，编辑界面与写入口一并消失
+  // AC#2：降为只读。成员变化的失效通知到达，重读授权快照：不刷新页面，写入口一并消失；降权但仍有查看权时留在工作台与这条分支，
+  // 不再锁定（ADMIN-US-233 AC#1 修订了「随后按现有规则锁定」那半句）
   await act(page, fixture, {
     type: 'member',
     userId: fixture.reviewer.id,
@@ -1437,9 +1451,10 @@ test('空间库经标准适配器读授权快照：编辑者照常写入、连�
     active: true,
     expectedGeneration: 2
   });
-  await expect(member.getByText('分支编辑权限已撤销', { exact: true })).toBeVisible();
   // 只读成员仍可浏览实体页（ADMIN-US-238），写入口一并消失
   await expect(member.getByRole('button', { name: '+ 新增', exact: true })).toHaveCount(0);
+  await expect(branchChip(member)).toContainText('分支：成员的任务');
+  await expect(member.getByText('分支编辑权限已撤销', { exact: true })).toHaveCount(0);
   expect(traffic.calls().length).toBeGreaterThan(granted.length);
   expect(new Set(traffic.calls())).toEqual(new Set(['rpc/rxdb_caller_grants']));
   await context.close();

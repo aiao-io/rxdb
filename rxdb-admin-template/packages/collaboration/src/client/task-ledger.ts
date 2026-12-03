@@ -1,4 +1,5 @@
 import { demand, receiptRetentionMs, type Command, type Commit, type Stage } from '../model.js';
+import type { CarryProblem } from './carry.js';
 import type { PendingRequest } from './pending-requests.js';
 
 /** 一个本机任务的身份：用户 × 团队 × 应用 × 任务。进账本键、团队库名与解锁集合，不只存在于框架内存里（ADMIN-US-204）。 */
@@ -50,13 +51,31 @@ export interface TaskEntry {
   registered: boolean;
   createdAt: number;
   unpushed: number;
+  /** 最早一项未推送修改的保存时间（ADMIN-US-234 长期未推送提醒）：↑N 从 0 变为正数时记下、归零时清除；没有未推送修改时没有 */
+  unpushedSince?: number;
   behind: number;
   uploads: PendingUpload[];
   forkArchive?: { taskId: string; head: string };
   carrying?: CarryMarker;
+  /**
+   * 已合并的遮罩已确认（ADMIN-US-235 AC#2、AC#10）：这台设备不再为这条分支起 `merged` 遮罩——点过「继续编辑」或「拉取」，或这次合并
+   * 就是本人在这台设备上发起的。
+   */
+  mergedSeen?: boolean;
+  /** 已合并分支上未推送修改的去向（ADMIN-US-235 步骤三）；还没处理时没有 */
+  mergedMove?: MergedMove;
   locked: boolean;
   verifiedAt: number;
 }
+
+/**
+ * 已合并分支上未推送修改的去向（ADMIN-US-235 AC#3、AC#4）：搬到了哪条分支（几项，关闭条目之后记 `dismissed`）、与主干新版本不一致
+ * 没有搬（不一致的那几项），或已放弃。需要处理里的 `merged` 条目据它写明。
+ */
+export type MergedMove =
+  | { state: 'moved'; taskId: string; name: string; count: number; dismissed?: boolean }
+  | { state: 'blocked'; problems: CarryProblem[] }
+  | { state: 'discarded' };
 
 /**
  * 「带到新分支」的进行中标记（ADMIN-US-273）：开始往新分支写入之前记在原分支的条目上，原分支放弃这些修改之后清除。
@@ -158,6 +177,26 @@ export class TaskLedger {
   markSpaceLoaded(scope: SpaceScope): void {
     this.storage.setItem(spaceKey(scope), 'loaded');
   }
+  /**
+   * 首次载入进行到哪里（ADMIN-US-239）：已载入的版本数与总数（总数未知时为 null），与「已载入完成」同一个键。续传不靠它（以本机主干头
+   * 为已知版本自然从断点继续），它只供进度页从已载入的数量接着显示，以及同一账号的其他标签页显示同一进度。
+   * @returns 进度；没开始、已完成或读不懂时为 null
+   */
+  spaceLoadProgress(scope: SpaceScope): SpaceLoadProgress | null {
+    const raw = this.storage.getItem(spaceKey(scope));
+    if (!raw || raw === 'loaded') return null;
+    try {
+      const value = JSON.parse(raw) as Partial<Record<keyof SpaceLoadProgress, unknown>> | null;
+      if (typeof value?.loaded !== 'number') return null;
+      return { loaded: value.loaded, total: typeof value.total === 'number' ? value.total : null };
+    } catch {
+      return null;
+    }
+  }
+  /** 记下首次载入的进度（每导入一页记一次）。 */
+  setSpaceLoadProgress(scope: SpaceScope, progress: SpaceLoadProgress): void {
+    this.storage.setItem(spaceKey(scope), JSON.stringify(progress));
+  }
   /** 此设备这个空间的本机主干头（ADMIN-US-230）：首次载入与每次拉取落地之后记下；没记过时为 null。 */
   mainHead(scope: SpaceScope): string | null {
     return this.storage.getItem(mainHeadKey(scope));
@@ -165,6 +204,19 @@ export class TaskLedger {
   /** 记下这个空间的本机主干头。 */
   setMainHead(scope: SpaceScope, head: string): void {
     this.storage.setItem(mainHeadKey(scope), head);
+  }
+  /**
+   * 拉取进行中的标记（ADMIN-US-250 AC#4、AC#6）：拉取切到主干镜像之前记下发起时所在的平台分支，回到原位置之后清除。拉取在落地途中
+   * 被打断（标签页被关、下载停住超时）时库停在主干镜像上，下次进入据它回到拉取前的那条分支，而不是「主干」位置。
+   * @returns 拉取前所在的平台分支；没有进行中的拉取时为 null
+   */
+  pullOrigin(scope: SpaceScope): string | null {
+    return this.storage.getItem(pullOriginKey(scope));
+  }
+  /** 记下（`branchId` 为平台分支）或清除（`null`）拉取进行中的标记。 */
+  setPullOrigin(scope: SpaceScope, branchId: string | null): void {
+    if (branchId === null) this.storage.removeItem(pullOriginKey(scope));
+    else this.storage.setItem(pullOriginKey(scope), branchId);
   }
   /**
    * 此设备上这个身份进入过的工作台（契约 C12「一个工作台」）：在线进入时记下，离线进入与「无权访问」的判定读它。
@@ -242,6 +294,38 @@ export class TaskLedger {
   removePending(scope: SpaceScope, operationId: string): void {
     this.storage.removeItem(pendingPrefix(scope) + operationId);
   }
+  /** 此设备上次打开这个工作台的时间（ADMIN-US-234 AC#5，「此设备上的数据」读它）；没记过时为 null。 */
+  opened(scope: SpaceScope): number | null {
+    const value = Number(this.storage.getItem(openedKey(scope)));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
+  /** 记下这个工作台在此设备上被打开的时间。 */
+  markOpened(scope: SpaceScope, at: number): void {
+    this.storage.setItem(openedKey(scope), String(at));
+  }
+  /**
+   * 按工作台删除本机记录（ADMIN-US-234 移除工作台副本）：这个 用户 × 工作台 的分支条目与全部工作台级键（首次载入标记、主干头、
+   * 拉取进行中标记、主干保护、待确认请求、上次打开时间），以及这个身份指向它的进入记录。别的账号、别的工作台不动。
+   */
+  removeWorkbench(scope: SpaceScope): void {
+    const tag = JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+    const prefixes = [`${entryPrefix}${tag.slice(0, -1)},`, pendingPrefix(scope)];
+    const exact = new Set([
+      spaceKey(scope),
+      mainHeadKey(scope),
+      pullOriginKey(scope),
+      protectionKey(scope),
+      openedKey(scope)
+    ]);
+    const workbench = this.workbench(scope.userId);
+    if (workbench?.teamId === scope.teamId && workbench.appId === scope.appId) exact.add(workbenchKey(scope.userId));
+    const doomed: string[] = [];
+    for (let index = 0; index < this.storage.length; index++) {
+      const key = this.storage.key(index);
+      if (key !== null && (exact.has(key) || prefixes.some(prefix => key.startsWith(prefix)))) doomed.push(key);
+    }
+    for (const key of doomed) this.storage.removeItem(key);
+  }
 }
 
 /** 待确认请求的键前缀（格式版本加 用户 × 工作台）；其他标签页按它过滤 `storage` 事件。 */
@@ -279,6 +363,12 @@ function parseEntry(value: string | null): TaskEntry | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** 首次载入的进度（ADMIN-US-239）：已载入的版本数与要下载的版本总数（服务端不给剩余数时为 null）。 */
+export interface SpaceLoadProgress {
+  readonly loaded: number;
+  readonly total: number | null;
 }
 
 /** 空间级记录的作用域：用户 × 团队 × 应用。 */
@@ -326,6 +416,12 @@ function cachedProtection(value: unknown): value is CachedProtection {
 /** 空间级本机主干头的存储键。 */
 const mainHeadKey = (scope: SpaceScope) =>
   `admin-collaboration-main-head-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
+/** 空间级拉取进行中标记的存储键。 */
+const pullOriginKey = (scope: SpaceScope) =>
+  `admin-collaboration-pull-origin-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
+/** 工作台级上次打开时间的存储键（ADMIN-US-234）。 */
+const openedKey = (scope: SpaceScope) =>
+  `admin-collaboration-opened-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;
 /** 空间级首次载入标记的存储键。 */
 const spaceKey = (scope: SpaceScope) =>
   `admin-collaboration-space-loaded-v1:${JSON.stringify([scope.userId, scope.teamId, scope.appId])}`;

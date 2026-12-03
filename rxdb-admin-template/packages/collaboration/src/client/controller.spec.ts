@@ -407,18 +407,31 @@ describe('session verification and access recovery', () => {
     controller.dispose({ lockTasks: true });
     expect(ledger.list('alice').map(entry => entry.locked)).toEqual([true]);
   });
-  it('refuses a revoked editing grant while retaining local work for future authorized recovery', async () => {
+  it('工作台副本被移除（ADMIN-US-234 AC#5、AC#6）：离开工作台、关闭团队库，停在说明页；本机记录不锁，修改仍在库里（删库由调用方随后进行）', async () => {
+    const { controller, ledger, database } = await setup();
+    database.edit();
+    controller.unsavedInput = true;
+    await controller.leaveRemoved();
+    expect(controller.removedCopy).toBe(true);
+    expect(controller.workspace).toBeNull();
+    expect(controller.snapshot).toBeNull();
+    expect(controller.task).toBeNull();
+    expect(controller.unsavedInput).toBe(false);
+    expect(database.closed).toBe(true);
+    expect(ledger.read(aliceTask)?.locked).toBe(false);
+  });
+  it('失去编辑权（仍能读工作台）：分支保持打开、本机修改原样保留，本机记录不锁、库不关（ADMIN-US-233 AC#1）', async () => {
     const { controller, ledger, database } = await setup();
     database.edit();
     const branchId = controller.task!.branchId;
-    const revoked = structuredClone(controller.snapshot!);
-    revoked.members[0].permissions = ['read'];
-    vi.mocked(controller.reader.team).mockResolvedValue(teamPageOf(revoked));
-    await controller.refresh().catch(error => controller.failure(error));
-    expect(controller.task).toBeNull();
+    const demoted = structuredClone(controller.snapshot!);
+    demoted.members[0].permissions = ['read'];
+    vi.mocked(controller.reader.team).mockResolvedValue(teamPageOf(demoted));
+    await controller.refresh();
+    expect(controller.task?.branchId).toBe(branchId);
     expect(database.branches.get(branchId)?.entries).toHaveLength(1);
-    expect(ledger.read(aliceTask)?.locked).toBe(true);
-    expect(database.closed).toBe(true);
+    expect(ledger.read(aliceTask)?.locked).toBe(false);
+    expect(database.closed).toBe(false);
   });
 });
 describe('client concurrency and recovery', () => {
@@ -1215,6 +1228,28 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     );
     expect(send).not.toHaveBeenCalled();
   });
+  it('保存写入之后、得名之前页面被关：重新进入时补上得名，芯片不停在「主干」，修改都在（ADMIN-US-249 AC#8）', async () => {
+    const { controller, space, database, ledger } = await setup();
+    ledger.markSpaceLoaded({ userId: 'alice', teamId: 'team', appId: 'assets' });
+    const send = live(controller, space);
+    await database.switchBranch(sharedBranchId);
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    database.edit('first');
+    await vi.waitFor(() => expect(controller.task).toMatchObject({ nameSource: 'system', saved: 1 }));
+    // 注入：保存已写进工作树，得名却没有落进本机记录（页面在得名之前被关）
+    const context = controller.task!.context;
+    ledger.write(context, current => ({ ...current!, name: '', nameSource: 'unnamed' }));
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    await vi.waitFor(() =>
+      expect(controller.task).toMatchObject({
+        context: { taskId: context.taskId },
+        name: `${alice.email.split('@')[0]}的修改`,
+        nameSource: 'system',
+        saved: 1
+      })
+    );
+    expect(send).not.toHaveBeenCalled();
+  });
   it('新建分支只在本机建、不发命令；我的分支里本机未登记的排在前面，然后是云端本人的分支，「主干」位置不列出（ADMIN-US-249）', async () => {
     const { controller, space } = await setup();
     const send = live(controller, space);
@@ -1306,17 +1341,44 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     controller.task = { ...controller.task!, uploads: [upload] };
     expect(controller.carryBlocker()).toBe('上次推送的结果尚未确认，先重试或确认上次推送');
   });
+  it('↓N 加上当前分支在云端领先本机的版本数（另一台设备推送的）；云端头是本机自己还没确认的版本时不算（ADMIN-US-230 AC#5、AC#10）', async () => {
+    const { controller, ledger } = await setup();
+    const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+    ledger.setMainHead(scope, controller.snapshot!.head);
+    const task = controller.task!;
+    const history = vi
+      .spyOn(controller.reader, 'history')
+      .mockResolvedValue({ commits: [{}] as never, nextBefore: null });
+    const withRemote = (head: string) => {
+      controller.snapshot = {
+        ...controller.snapshot!,
+        tasks: controller.snapshot!.tasks.map(item => (item.id === task.context.taskId ? { ...item, head } : item))
+      };
+    };
+    withRemote(task.remoteHead!);
+    expect(await controller.pendingPull()).toBe(0);
+    withRemote('from-other-device');
+    expect(await controller.pendingPull()).toBe(1);
+    expect(history).toHaveBeenCalledWith(
+      expect.objectContaining({ teamId: 'team' }),
+      { head: 'from-other-device', until: task.remoteHead },
+      { limit: 100 }
+    );
+    controller.task = { ...task, commits: [{ id: 'mine-unconfirmed' } as never] };
+    withRemote('mine-unconfirmed');
+    expect(await controller.pendingPull()).toBe(0);
+  });
   it('↓N：没记下本机主干头时未知；与云端主干头相同为 0；不同时沿第一父链数到本机主干头（ADMIN-US-230 AC#1）', async () => {
     const { controller, ledger } = await setup();
     const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
-    expect(await controller.pendingMain()).toBeNull();
+    expect(await controller.pendingPull()).toBeNull();
     ledger.setMainHead(scope, controller.snapshot!.head);
-    expect(await controller.pendingMain()).toBe(0);
+    expect(await controller.pendingPull()).toBe(0);
     ledger.setMainHead(scope, 'older');
     const history = vi
       .spyOn(controller.reader, 'history')
       .mockResolvedValue({ commits: [{}, {}] as never, nextBefore: null });
-    expect(await controller.pendingMain()).toBe(2);
+    expect(await controller.pendingPull()).toBe(2);
     expect(history).toHaveBeenCalledWith(
       expect.objectContaining({ teamId: 'team' }),
       { head: controller.snapshot!.head, until: 'older' },
@@ -1352,6 +1414,58 @@ describe('进入空间即开库（ADMIN-US-237）', () => {
     await controller.retrySpaceLoad();
     expect(controller.spaceLoadFailed).toBe(false);
     expect(controller.teamDatabase()?.scope).toMatchObject({ teamId: 'other', appId: 'assets' });
+  });
+});
+
+describe('首次载入的进度页状态（ADMIN-US-239 步骤一）', () => {
+  /** 进入另一个从未载入过的工作台（团队页换成它）。 */
+  async function enterOther(controller: Awaited<ReturnType<typeof setup>>['controller']) {
+    vi.mocked(controller.reader.team).mockResolvedValue({
+      ...teamPageOf(controller.snapshot!),
+      teamId: 'other',
+      name: 'Other'
+    });
+    await controller.selectWorkspace({ teamId: 'other', appId: 'assets', name: 'Other' });
+  }
+
+  it('载入中按页报告已载入与总数；完成后没有进度', async () => {
+    const { controller } = await setup();
+    const seen: unknown[] = [];
+    controller.addEventListener('change', () => {
+      if (controller.spaceLoad) seen.push(controller.spaceLoad);
+    });
+    await enterOther(controller);
+    expect(seen[0]).toEqual({ state: 'running', loaded: 0, total: null, reason: null });
+    expect(seen.at(-1)).toMatchObject({ state: 'running', total: expect.any(Number) });
+    expect(controller.spaceLoad).toBeNull();
+    expect(controller.spaceLoadFailed).toBe(false);
+  });
+
+  it('断网：已暂停并写明原因，库不交给页面；恢复联网不续传，点重试才续传', async () => {
+    const { controller, exchange } = await setup();
+    exchange.mockRejectedValueOnce(new CollaborationError('network', '网络已断开'));
+    await enterOther(controller);
+    expect(controller.spaceLoad).toMatchObject({ state: 'paused', reason: '网络已断开' });
+    expect(controller.spaceLoadFailed).toBe(true);
+    expect(controller.teamDatabase()).toBeUndefined();
+    controller.online = true;
+    controller.changed();
+    expect(controller.spaceLoad?.state).toBe('paused');
+    await controller.retrySpaceLoad();
+    expect(controller.spaceLoad).toBeNull();
+    expect(controller.spaceLoadFailed).toBe(false);
+    expect(controller.teamDatabase()?.scope).toMatchObject({ teamId: 'other' });
+  });
+
+  it('本机存储写不下：失败并写明原因与下一步，不自动重试', async () => {
+    const { controller, exchange } = await setup();
+    exchange.mockRejectedValueOnce(new DOMException('The quota has been exceeded.', 'QuotaExceededError'));
+    await enterOther(controller);
+    expect(controller.spaceLoad).toMatchObject({
+      state: 'failed',
+      reason: '此设备的存储空间不足，载入停在这里：释放此设备的存储空间后点「重试」，从已载入的版本继续'
+    });
+    expect(controller.spaceLoadFailed).toBe(true);
   });
 });
 
@@ -1782,6 +1896,262 @@ describe('requests older than the receipt retention period', () => {
   });
 });
 
+describe('合并之后的本机落地（ADMIN-US-235 步骤一）', () => {
+  /** 合并命令：来源分支是 `taskId`；服务端回执带新的主干头。 */
+  const merge = { type: 'merge', prId: 'pr', candidateId: 'c', expectedSource: 's', expectedTarget: 't' };
+  /** 任务层的落地换成桩：交回落地后的位置（同 `pullMain`）。 */
+  function landing(controller: CollaborationController) {
+    return vi.spyOn(controller.tasks, 'landMerge').mockImplementation(async context => ({
+      summary: { versions: [], added: 0, modified: 0, removed: 0, updated: new Map() },
+      view: { ...(await controller.tasks.view(context)), behind: 1 }
+    }));
+  }
+  it('本页发出的合并成功：从发出时的本机主干头落地到回执的主干头，记下落地结果；当前分支不是来源分支时位置不变（AC#1）', async () => {
+    const { controller, ledger } = await setup();
+    const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+    ledger.setMainHead(scope, 'main-1');
+    vi.spyOn(controller.api, 'command').mockResolvedValue({ head: 'merged', taskId: 'other' });
+    const land = landing(controller);
+    const switching = vi.spyOn(controller.tasks, 'trunk');
+    await controller.run(merge);
+    expect(land).toHaveBeenCalledWith(controller.task!.context, expect.any(Function), {
+      head: 'merged',
+      from: 'main-1'
+    });
+    expect(controller.landing).toMatchObject({ head: 'merged' });
+    expect(controller.task).toMatchObject({ behind: 1 });
+    expect(switching).not.toHaveBeenCalled();
+  });
+  it('来源分支正是当前分支、且没有未推送的修改：落地之后回到「主干」；有未推送的修改时留在分支上（AC#10）', async () => {
+    const { controller, ledger, database } = await setup();
+    ledger.setMainHead({ userId: 'alice', teamId: 'team', appId: 'assets' }, 'main-1');
+    vi.spyOn(controller.api, 'command').mockResolvedValue({ head: 'merged', taskId: 'task' });
+    landing(controller);
+    const switching = vi.spyOn(controller.tasks, 'trunk');
+    database.edit('kept');
+    await controller.run(merge);
+    expect(switching).not.toHaveBeenCalled();
+    await controller.discardDraft();
+    await controller.run(merge);
+    expect(switching).toHaveBeenCalledOnce();
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed' });
+  });
+  it('不落地：有未保存的输入、或落地没有完成时合并照常成功，不留待确认记录，这次合并留给 ↓N（AC#6）', async () => {
+    const { controller, ledger } = await setup();
+    ledger.setMainHead({ userId: 'alice', teamId: 'team', appId: 'assets' }, 'main-1');
+    vi.spyOn(controller.api, 'command').mockResolvedValue({ head: 'merged', taskId: 'other' });
+    const land = landing(controller);
+    controller.unsavedInput = true;
+    await expect(controller.run(merge)).resolves.toMatchObject({ head: 'merged' });
+    expect(land).not.toHaveBeenCalled();
+    controller.unsavedInput = false;
+    land.mockRejectedValueOnce(new CollaborationError('busy', '另一个标签页正在拉取'));
+    await expect(controller.run(merge)).resolves.toMatchObject({ head: 'merged' });
+    expect(controller.landing).toBeNull();
+    expect(controller.pendingRequests()).toEqual([]);
+  });
+  it('结果不确定：在发出它的那次页面载入里确认成功时按发出时的本机主干头落地；换一个页面载入确认的不落地（AC#6）', async () => {
+    const { controller, ledger, storage } = await setup();
+    const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+    ledger.setMainHead(scope, 'main-1');
+    vi.spyOn(controller.api, 'command').mockRejectedValueOnce(new TypeError('network'));
+    const land = landing(controller);
+    await expect(controller.run(merge, 'op-merge')).rejects.toThrow('network');
+    expect(land).not.toHaveBeenCalled();
+    const record = ledger.pendingRequest(scope, 'op-merge')!;
+    // 另一个页面载入（同一份本机记录）：确认成功也不落地
+    const reloaded = new CollaborationController('/test', teamDatabases().open, new TaskLedger(storage));
+    controllers.push(reloaded);
+    Object.assign(reloaded, { user: alice, workspace: controller.workspace, snapshot: controller.snapshot });
+    vi.spyOn(reloaded.reader, 'team').mockResolvedValue(teamPageOf(controller.snapshot!));
+    vi.spyOn(reloaded.reader, 'receipt').mockResolvedValue({
+      status: 'accepted',
+      value: { head: 'merged', taskId: 'other' }
+    });
+    const elsewhere = vi.spyOn(reloaded.tasks, 'landMerge');
+    expect(await reloaded.confirmRequest('op-merge')).toBe('accepted');
+    expect(elsewhere).not.toHaveBeenCalled();
+    // 发出它的那次页面载入：确认成功时落地一次，起点是发出时的本机主干头
+    ledger.writePending(scope, record);
+    ledger.setMainHead(scope, 'main-1');
+    vi.mocked(controller.reader.receipt).mockResolvedValue({
+      status: 'accepted',
+      value: { head: 'merged', taskId: 'other' }
+    });
+    expect(await controller.confirmRequest('op-merge')).toBe('accepted');
+    expect(land).toHaveBeenCalledWith(controller.task!.context, expect.any(Function), {
+      head: 'merged',
+      from: 'main-1'
+    });
+  });
+});
+describe('已合并的分支：遮罩与拉取回到主干（ADMIN-US-235 步骤二）', () => {
+  /** 团队页里 `task` 名下一条已合并的变更请求。 */
+  const mergedPr = {
+    id: 'pr',
+    taskId: 'task',
+    authorId: 'bob',
+    title: '调价',
+    description: '',
+    target: 'shared' as const,
+    status: 'merged' as const,
+    revision: 2,
+    candidateId: 'c',
+    subscribers: []
+  };
+  /** 停在已命名的分支 `task` 上（芯片里的分支，不是「主干」位置）。 */
+  async function onBranch() {
+    const scene = await setup();
+    scene.ledger.write(scene.controller.task!.context, current => ({ ...current!, name: '调价', nameSource: 'user' }));
+    scene.controller.task = await scene.controller.tasks.view(scene.controller.task!.context);
+    return scene;
+  }
+  it('当前分支被别人合并：起一次 merged 遮罩写明有没有未推送的修改；继续编辑后撤下并记下，这台设备不再为它起（AC#2）', async () => {
+    const { controller, ledger, database } = await onBranch();
+    database.edit('kept');
+    controller.task = await controller.tasks.view(controller.task!.context);
+    controller.snapshot = { ...controller.snapshot!, prs: [mergedPr] };
+    controller.changed();
+    expect(controller.gate).toEqual({ reason: 'merged', branchId: 'task', branch: '调价', unpushed: true });
+    controller.acknowledgeMergedGate();
+    expect(controller.gate).toBeNull();
+    expect(ledger.read(controller.task!.context)?.mergedSeen).toBe(true);
+    controller.changed();
+    expect(controller.gate).toBeNull();
+  });
+  it('一键合并到主干的结果还没确认、或在「主干」位置时不起遮罩；遮罩在的期间离开这条分支，遮罩随之撤下', async () => {
+    const { controller, ledger } = await onBranch();
+    const scope = { userId: 'alice', teamId: 'team', appId: 'assets' };
+    ledger.writePending(scope, {
+      operationId: 'op',
+      type: 'merge_branch',
+      branchId: 'task',
+      branchName: '调价',
+      command: { type: 'merge_branch', taskId: 'task' },
+      range: null,
+      createdAt: 1,
+      code: 'network',
+      missing: false
+    });
+    controller.snapshot = { ...controller.snapshot!, prs: [mergedPr] };
+    controller.changed();
+    expect(controller.gate).toBeNull();
+    ledger.removePending(scope, 'op');
+    controller.changed();
+    expect(controller.gate).toMatchObject({ reason: 'merged' });
+    await controller.switchBranch(null);
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed' });
+    expect(controller.gate).toBeNull();
+  });
+  it('本页发起的合并：命令进行中与之后都不为来源分支起遮罩，记为已确认（AC#10）', async () => {
+    const { controller, ledger } = await onBranch();
+    controller.snapshot = { ...controller.snapshot!, prs: [{ ...mergedPr, status: 'review' }] };
+    vi.spyOn(controller.api, 'command').mockImplementation(async () => {
+      controller.snapshot = { ...controller.snapshot!, prs: [mergedPr] };
+      controller.changed();
+      return { head: 'merged', taskId: 'task' };
+    });
+    vi.mocked(controller.reader.team).mockImplementation(async () =>
+      teamPageOf({ ...controller.snapshot!, prs: [mergedPr] })
+    );
+    vi.spyOn(controller.tasks, 'landMerge').mockResolvedValue(null);
+    await controller.run({ type: 'merge', prId: 'pr', candidateId: 'c', expectedSource: 's', expectedTarget: 't' });
+    expect(controller.gate).toBeNull();
+    expect(ledger.read(controller.task!.context)?.mergedSeen).toBe(true);
+  });
+  it('拉取：已合并、没有未推送修改的分支落地之后回到「主干」；有未推送的修改时搬到新分支，搬过一次（或搬不动）之后不再搬（AC#2、AC#3）', async () => {
+    const { controller, database } = await onBranch();
+    controller.snapshot = { ...controller.snapshot!, prs: [mergedPr] };
+    vi.spyOn(controller.tasks, 'pullMain').mockImplementation(async context => ({
+      summary: { versions: [], added: 0, modified: 0, removed: 0, updated: new Map() },
+      view: await controller.tasks.view(context)
+    }));
+    const switching = vi.spyOn(controller.tasks, 'trunk');
+    const moving = vi.spyOn(controller, 'moveMerged').mockResolvedValue({ state: 'blocked', problems: [] });
+    database.edit('kept');
+    controller.task = await controller.tasks.view(controller.task!.context);
+    await controller.pullMain();
+    expect(moving).toHaveBeenCalledWith('task');
+    expect(switching).not.toHaveBeenCalled();
+    moving.mockRestore();
+    await controller.discardDraft();
+    await controller.pullMain();
+    expect(switching).toHaveBeenCalledOnce();
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed' });
+  });
+  it('搬到新分支：先要拉取到最新；带得走就带到「原分支名（合并后的修改）」并记下去向，带不走时记下不一致的那几项；不是当前分支时结束后回到原位置（AC#3、AC#4）', async () => {
+    const { controller, ledger } = await onBranch();
+    controller.snapshot = { ...controller.snapshot!, prs: [mergedPr] };
+    const context = controller.task!.context;
+    const behind = vi.spyOn(controller, 'pendingPull').mockResolvedValue(1);
+    await expect(controller.moveMerged('task')).rejects.toMatchObject({ code: 'behind' });
+    behind.mockResolvedValue(0);
+    // 上次没传完的上传先确认结果
+    const confirming = vi.spyOn(controller, 'confirmRequest').mockResolvedValue('accepted');
+    ledger.writePending(
+      { userId: 'alice', teamId: 'team', appId: 'assets' },
+      {
+        operationId: 'op-upload',
+        type: 'upload',
+        branchId: 'task',
+        branchName: '调价',
+        command: null,
+        range: { expectedHead: 'a', head: 'b' },
+        createdAt: 1,
+        code: 'network',
+        missing: false
+      }
+    );
+    const problem = {
+      kind: 'field' as const,
+      entity: 'AssetCategory',
+      recordId: 'r1',
+      name: '办公用品',
+      label: '分类名'
+    };
+    const carry = vi
+      .spyOn(controller, 'createBranch')
+      .mockRejectedValueOnce(new CollaborationError('carry', '带不走', { problems: [problem] }));
+    expect(await controller.moveMerged('task')).toEqual({ state: 'blocked', problems: [problem] });
+    expect(confirming).toHaveBeenCalledWith('op-upload');
+    ledger.removePending({ userId: 'alice', teamId: 'team', appId: 'assets' }, 'op-upload');
+    expect(ledger.read(context)?.mergedMove).toEqual({ state: 'blocked', problems: [problem] });
+    expect(controller.task?.context.taskId).toBe('task');
+    // 不是当前分支：先停过去，带走之后回到「主干」
+    await controller.switchBranch(null);
+    ledger.write(context, current => ({ ...current!, mergedMove: undefined, unpushed: 2 }));
+    carry.mockImplementationOnce(async name => {
+      expect(name).toBe('调价（合并后的修改）');
+      controller.task = { ...controller.task!, context: { ...context, taskId: 'moved' }, name };
+    });
+    expect(await controller.moveMerged('task')).toEqual({
+      state: 'moved',
+      taskId: 'moved',
+      name: '调价（合并后的修改）',
+      count: 2
+    });
+    expect(ledger.read(context)?.mergedMove).toMatchObject({ state: 'moved', taskId: 'moved' });
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed' });
+  });
+  it('关闭已搬走的条目记下已关闭；放弃修改把原分支标为已放弃、不再计入未推送，停在它上面时回到「主干」（AC#3、AC#4）', async () => {
+    const { controller, ledger } = await onBranch();
+    controller.snapshot = { ...controller.snapshot!, prs: [mergedPr] };
+    const context = controller.task!.context;
+    expect(() => controller.dismissMerged('task')).toThrow(CollaborationError);
+    ledger.write(context, current => ({
+      ...current!,
+      mergedMove: { state: 'moved', taskId: 'moved', name: 'x', count: 1 }
+    }));
+    controller.dismissMerged('task');
+    expect(ledger.read(context)?.mergedMove).toMatchObject({ dismissed: true });
+    ledger.write(context, current => ({ ...current!, mergedMove: undefined, unpushed: 2, unpushedSince: 1 }));
+    await controller.discardMerged('task');
+    expect(ledger.read(context)).toMatchObject({ mergedMove: { state: 'discarded' }, unpushed: 0 });
+    expect(ledger.read(context)?.unpushedSince).toBeUndefined();
+    expect(controller.task).toMatchObject({ nameSource: 'unnamed' });
+    expect(controller.mergedBranches().map(branch => branch.entry.context.taskId)).toEqual(['task']);
+  });
+});
 describe('待确认记录按分支（ADMIN-US-232）', () => {
   it('离线时不发出云端命令、不留待确认记录（AC#7）', async () => {
     const { controller } = await setup();
@@ -2396,7 +2766,9 @@ describe('Realtime Presence 与撤权（ADMIN-US-219 AC#3、AC#4）', () => {
     await vi.waitFor(() => expect(controller.snapshot?.revision).toBe(revision + 4));
     status('CHANNEL_ERROR');
     expect(version).toHaveBeenCalledTimes(2);
+    // 撤权之后工作区行与团队页都读不到：核对访问时团队页同样被拒，才锁定（ADMIN-US-233：仍能读到时留下）
     version.mockRejectedValue(new CollaborationError('forbidden', '当前用户没有操作权限'));
+    team.mockRejectedValue(new CollaborationError('forbidden', '当前用户没有操作权限'));
     status('SUBSCRIBED');
     await vi.waitFor(() => expect(controller.snapshot).toBeNull());
     expect(controller.workspace).toBeNull();
@@ -2415,25 +2787,65 @@ describe('团队库的授权快照随成员变化重读，界面判定读它（A
       members: controller.snapshot!.members.map(member => (member.id === 'alice' ? { ...member, permissions } : member))
     });
 
-  it('AC#2 任务打开期间被降为只读：先重读授权快照（实体列表随之只读），再按现有规则锁定任务', async () => {
+  it('分支打开期间被降为只读：重读授权快照（实体列表随之只读），留在工作台与这条分支，推送按没有编辑权停用（ADMIN-US-233 AC#1）', async () => {
     const { controller, signal, revision, team, databases } = await joined();
     await controller.openTask('task');
     const database = databases.of();
-    const atLock: boolean[] = [];
-    const lockTeam = controller.lockTeam.bind(controller);
-    vi.spyOn(controller, 'lockTeam').mockImplementation(async () => {
-      atLock.push(database.permits('edit'));
-      await lockTeam();
-    });
+    const lockTeam = vi.spyOn(controller, 'lockTeam');
     database.remoteGrants = ['read'];
     team.mockResolvedValue(withAlice(controller, ['read']));
 
     signal({ revision: revision + 1, kinds: ['members'] });
 
-    await vi.waitFor(() => expect(controller.workspace).toBeNull());
-    expect(atLock).toEqual([false]);
+    await vi.waitFor(() => expect(controller.snapshot!.revision).toBe(revision + 1));
     expect(database.log).toContain('grants:read');
-    expect(controller.task).toBeNull();
+    expect(database.permits('edit')).toBe(false);
+    expect(lockTeam).not.toHaveBeenCalled();
+    expect(controller.workspace).not.toBeNull();
+    expect(controller.task?.context.taskId).toBe('task');
+    expect(controller.feature('push')).toEqual({ state: 'disabled', reason: 'no-edit' });
+    expect(controller.message).not.toBe('分支编辑权限已撤销');
+  });
+  it('命令被拒（forbidden）而仍能读到工作台（降权后推送被服务端拒绝）：重读授权快照，留在工作台与这条分支，不锁定（ADMIN-US-233 AC#6）', async () => {
+    const { controller, team, databases } = await joined();
+    await controller.openTask('task');
+    const database = databases.of();
+    database.remoteGrants = ['read'];
+    team.mockResolvedValue(withAlice(controller, ['read']));
+    const lockTeam = vi.spyOn(controller, 'lockTeam');
+
+    await controller.failure(new CollaborationError('forbidden', '当前用户没有操作权限'));
+
+    expect(lockTeam).not.toHaveBeenCalled();
+    expect(controller.workspace).not.toBeNull();
+    expect(controller.task?.context.taskId).toBe('task');
+    expect(database.permits('edit')).toBe(false);
+    expect(controller.feature('push')).toEqual({ state: 'disabled', reason: 'no-edit' });
+  });
+  it('命令被拒（forbidden）且团队页也读不到（已被移出）：锁定工作台上下文，账号保持登录', async () => {
+    const { controller, team } = await joined();
+    await controller.openTask('task');
+    team.mockRejectedValue(new CollaborationError('forbidden', '当前用户没有操作权限'));
+
+    await controller.failure(new CollaborationError('forbidden', '当前用户没有操作权限'));
+
+    expect(controller.workspace).toBeNull();
+    expect(controller.user?.id).toBe('alice');
+  });
+  it('分支打开期间被移交给别人：仍按现有规则锁定（分支已不属于本人，归 ADMIN-US-254）', async () => {
+    const { controller, signal, revision, team } = await joined();
+    await controller.openTask('task');
+    team.mockResolvedValue(
+      teamPageOf({
+        ...controller.snapshot!,
+        revision: revision + 1,
+        tasks: controller.snapshot!.tasks.map(task => (task.id === 'task' ? { ...task, ownerId: 'bob' } : task))
+      })
+    );
+
+    signal({ revision: revision + 1, kinds: ['tasks'] });
+
+    await vi.waitFor(() => expect(controller.workspace).toBeNull());
     expect(controller.message).toBe('分支编辑权限已撤销');
   });
   it('成员有变化而本人权限不变：照样重读快照，任务保持打开；别的通知不重读', async () => {
@@ -2688,6 +3100,124 @@ describe('多标签页的锁与跟随（ADMIN-US-250）', () => {
     expect(b.gate).toBeNull();
     expect(await databases.of().currentBranch()).toBe(b.task!.branchId);
     await vi.waitFor(() => expect(a.task?.nameSource).toBe('unnamed'));
+  });
+  it('首次载入期间不叠遮罩：载入页已挡住页面并写明正在载入，本页的进入与另一个标签页的进入都不起遮罩（ADMIN-US-250 AC#14）', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const { controller, exchange } = await setup(
+      scope => new SpaceLock(JSON.stringify([scope.userId, scope.teamId, scope.appId]), 'tab-a', locks, hub.open())
+    );
+    vi.mocked(controller.reader.team).mockResolvedValue({
+      ...teamPageOf(controller.snapshot!),
+      teamId: 'other',
+      name: 'Other'
+    });
+    const { promise: landed, resolve: land } = Promise.withResolvers<void>();
+    const original = exchange.getMockImplementation()!;
+    exchange.mockClear();
+    exchange.mockImplementation(async (...args) => {
+      await landed;
+      return original(...args);
+    });
+    const gates: string[] = [];
+    controller.addEventListener('change', () => {
+      if (controller.spaceLoading && controller.gate) gates.push(controller.gate.reason);
+    });
+    const entering = controller.selectWorkspace({ teamId: 'other', appId: 'assets', name: 'Other' });
+    await vi.waitFor(() => expect(exchange).toHaveBeenCalled());
+    expect(controller.spaceLoading).toBe(true);
+    hub.open().postMessage({ type: 'begin', operation: 'enter', from: 'tab-b', startedAt: Date.now() });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    land();
+    await entering;
+    expect(gates).toEqual([]);
+    expect(controller.gate).toBeNull();
+    expect(controller.task).not.toBeNull();
+  });
+  it('另一个标签页拉取落地之后位置没变：本页重读任务状态，芯片的落后数与发起页一致（ADMIN-US-250 AC#3）', async () => {
+    const locks = new MemoryLocks();
+    const hub = new MemoryChannelHub();
+    const name = (scope: { userId: string; teamId: string; appId: string }) =>
+      JSON.stringify([scope.userId, scope.teamId, scope.appId]);
+    const { controller } = await setup(scope => new SpaceLock(name(scope), 'tab-a', locks, hub.open()));
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    await controller.switchBranch('task', 0);
+    const open = controller.task!;
+    expect(open.behind).toBe(0);
+    // 另一个标签页的拉取：独占段里把主干版本落到本机，这条分支在账本里落后 1；结束时停在原分支
+    const other = new SpaceLock(
+      name({ userId: controller.user!.id, teamId: 'team', appId: 'assets' }),
+      'tab-b',
+      locks,
+      hub.open()
+    );
+    await other.exclusive(
+      'pull',
+      async () =>
+        controller.tasks.ledger.write(open.context, current => ({ ...current!, behind: current!.behind + 1 })),
+      async () => open.branchId
+    );
+    await vi.waitFor(() => expect(controller.task?.behind).toBe(1));
+    expect(controller.gate).toBeNull();
+    expect(controller.task?.branchId).toBe(open.branchId);
+  });
+  it('本页的写入落在了别的工作分支：起 misplaced 遮罩写明哪条记录存到了哪条分支；「知道了」之后保存不回退、本页停到真实位置（ADMIN-US-250 AC#9）', async () => {
+    const { controller, database } = await setup();
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    await controller.createTask('补货');
+    const restock = controller.task!.branchId;
+    await controller.switchBranch('task', 0);
+    expect(controller.task?.context.taskId).toBe('task');
+    // 注入：另一个标签页把库切到了「补货」，本页还没跟随；本页随后的写入落在「补货」上
+    await database.switchBranch(restock);
+    database.edit('r1');
+    await vi.waitFor(() =>
+      expect(controller.gate).toEqual({
+        reason: 'misplaced',
+        entity: 'Item',
+        record: 'r1',
+        branch: '补货',
+        branchId: restock
+      })
+    );
+    await controller.resolveMisplaced();
+    expect(controller.gate).toBeNull();
+    expect(controller.task).toMatchObject({ branchId: restock, name: '补货', saved: 1 });
+    expect(database.branch().entries.map(entry => entry.entityId)).toEqual(['r1']);
+  });
+  it('本页的写入落在主干镜像上：起本机副本需要修复的遮罩；另一个标签页转发来的写入与本页动作自己的写入不核对（ADMIN-US-250 AC#9）', async () => {
+    const { controller, database } = await setup();
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    await controller.createTask('补货');
+    const restock = controller.task!.branchId;
+    await controller.switchBranch('task', 0);
+    const own = controller.task!.branchId;
+    await database.switchBranch(restock);
+    database.edit('elsewhere', 'cross-tab');
+    await database.switchBranch(own);
+    database.edit('here');
+    await vi.waitFor(() => expect(controller.task).toMatchObject({ context: { taskId: 'task' }, saved: 1 }));
+    expect(controller.gate).toBeNull();
+    await database.switchBranch(sharedBranchId);
+    database.edit('mirror');
+    await vi.waitFor(() => expect(controller.gate).toEqual({ reason: 'mirror-dirty' }));
+  });
+  it('遮罩期间另一个标签页转发来的写入不重读：库已换到别的分支时不报「其他页面已改动这条分支」，遮罩不变（ADMIN-US-250 AC#2）', async () => {
+    const { controller, database } = await setup();
+    await controller.selectWorkspace({ teamId: 'team', appId: 'assets', name: 'Team' });
+    await controller.createTask('补货');
+    const restock = controller.task!.branchId;
+    await controller.switchBranch('task', 0);
+    // 注入：另一个标签页切到了「补货」，本页有未保存的输入、停在 moved 遮罩上；随后转发来它在「补货」上的写入
+    const gate = { reason: 'moved', from: '调价', to: '补货' } as const;
+    controller.gate = gate;
+    await database.switchBranch(restock);
+    const view = vi.spyOn(controller.tasks, 'view');
+    database.edit('elsewhere', 'cross-tab');
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(view).not.toHaveBeenCalled();
+    expect(controller.messageTone).not.toBe('error');
+    expect(controller.gate).toBe(gate);
   });
 });
 

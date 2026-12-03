@@ -102,7 +102,7 @@ capabilities: [rxdb:US-237, rxdb:US-035, rxdb:US-306, rxdb:US-319]
 - **「先去推送」**进入工作台，切到第一条有未推送修改的分支（读本机记录的分支条目，被额外工作树持有的分支跳过），并打开「我的修改」页（ADMIN-US-231）；「我的修改」页只列当前分支，所以要先切到有修改的那一条，另一条分支上的修改由用户之后切过去推送；推送仍由用户在「我的修改」页底部或同步按钮上确认（ADMIN-US-229），不做「一键推送全部分支」。
 - **导出**。清单与推送确认条（ADMIN-US-229）、「我的修改」页的修改页签（ADMIN-US-231）是同一份数据：工作树条目取 `workingTree.diff()`（`operation`、`patch`、`inversePatch` 即操作、改后、改前），上次未完成上传的版本取 `workingTree.exportCommits({ afterCommitId })`（参数是本机记录里云端已确认的分支头）。按「实体 + 记录标识」折叠成净变更的函数由 ADMIN-US-229 交付、放在 ADMIN-US-227 的内核里，本故事调用它，不另写一份。`client/team-database.ts` 的 `TeamWorkingTree` 接口今天没有声明 `diff()`，由 ADMIN-US-227 补进子集。实体与字段标签取宿主应用传入的 `labels`（`client/labels.ts`），显示名的取法与确认条一致。文件在浏览器本地生成并下载，不经服务端；以公式字符开头的单元格按 CSV 注入的常规做法转义。
 - **导出的范围**。「我的修改」页里的导出只读当前分支，不切换。退出确认与移除确认里的导出覆盖工作台全部有未推送修改的分支：平台的 `diff()` 与 `exportCommits()` 只读激活分支，所以要打开工作台的本机库（当前页面不在工作台时）、逐条分支切过去读，读完切回原分支，全程在 ADMIN-US-250 的独占段内（其他标签页起遮罩，结束后位置不变）。切换分支按 C07 清空撤销栈，这是多分支导出唯一的副作用，AC#4 如实断言；中途关页或失败时独占段随之释放，再次进入工作台回到库里当前的分支（ADMIN-US-237、ADMIN-US-250 的位置恢复）。从退出确认导出时一个文件覆盖全部分支；ADMIN-US-236 的修复导出与 ADMIN-US-274（价值待证）的补数用同一种做法。两种分支读不了，那一行的导出停用并写明原因：版本图已损坏的分支（`exportCommits()` 被平台的损坏守卫拒绝、也切不进去），指向 ADMIN-US-236 的修复；被额外工作树持有的分支（主工作树切不过去，C11），写明到那个工作树的标签页里导出，或先移除该工作树（修改留在分支上）。
-- **移除工作台副本**。走本地适配器的 `dropStorage()`，不自写按库名删除，不枚举 IndexedDB。做法：用应用的团队库工厂（三端 `rxdb-admin-template/apps/*/src/app/rxdb/team-database.ts` 的 `createTeamDatabase()`）按作用域与身份建一个未连接的实例，`getAdapter()` 取本地适配器后调用它。sqlite-wasm 的 `idb` 实现删的是 IndexedDB 库 `<库名>.sqlite.db`（`packages/rxdb-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts`）：本实例还连着会抛错；库被别的标签页占着、超过 3 秒宽限期也会抛错（`packages/rxdb-adapter-sqlite-core/src/worktree/drop-storage.ts`）。顺序固定为：经上一条的账号通道询问开着工作台的标签页（个数写进确认框，任一有未保存输入即拦下并指出）→ 确认后经 ADMIN-US-250 通道发 `release`，带 `leave` 后续：其他标签页关库、离开工作台的页面，停在 ADMIN-US-237 不可进入页的 `removed`（写明副本已从此设备移除，给出「重新载入」，不自动重新载入；C07 显式边界禁止项的第二种例外）→ 本页关库（本页在工作台页面时同样停在 `removed`）→ `dropStorage()` → 成功后才清工作台的本机记录、需要处理条目与下一条所列的协作包自有存储。`TaskLedger` 今天只有读、写与锁定，需补按工作台删除。`dropStorage()` 抛错时什么都不清（AC#6）。`removed` 只在移除时开着的标签页里出现，不落盘：点「重新载入」或之后新打开工作台的地址，都走 ADMIN-US-239 的首次载入。这个移除函数带一个保留项参数：ADMIN-US-236 的重新载入调用同一个函数，传入修复包与修复条目，它们留到修复结束由 236 自己删除；其余调用方不传。
+- **移除工作台副本**。走本地适配器的 `dropStorage()`，不自写按库名删除，不枚举 IndexedDB。做法：用应用的团队库工厂（三端 `rxdb-admin-template/apps/*/src/app/rxdb/team-database.ts` 的 `createTeamDatabase()`）按作用域与身份建一个未连接的实例，`getAdapter()` 取本地适配器后调用它。sqlite-wasm 的 `idb` 实现删的是 IndexedDB 库 `<库名>.sqlite.db`（`packages/rxdb-adapter-sqlite-wasm/src/RxDBAdapterSqlite.ts`）：本实例还连着会抛错；库被别的标签页占着、超过 3 秒宽限期也会抛错（`packages/rxdb-adapter-sqlite-core/src/worktree/drop-storage.ts`）。顺序固定为：经上一条的账号通道询问开着工作台的标签页（个数写进确认框，任一有未保存输入即拦下并指出）→ 确认后经 ADMIN-US-250 通道发 `release`，带 `leave` 后续：其他标签页关库、离开工作台的页面，停在 ADMIN-US-237 不可进入页的 `removed`（写明副本已从此设备移除，给出「重新载入」，不自动重新载入；C07 显式边界禁止项的第二种例外）→ 本页关库（本页在工作台页面时同样停在 `removed`）→ 在等待上限（3 秒）内拿到「库开着」锁的独占锁（开着工作台库的页面都持有它的共享锁，`client/space-lock.ts` 的 `holdOpen()` / `whenSpaceClosed()`；拿不到说明仍有页面开着这个库——例如被挂起、没有应答离开的标签页——这时不发出删除，按失败处理并写明关闭那些标签页后重试）→ `dropStorage()` → 成功后才清工作台的本机记录、需要处理条目与下一条所列的协作包自有存储。`TaskLedger` 今天只有读、写与锁定，需补按工作台删除。`dropStorage()` 抛错时什么都不清（AC#6）。先拿锁是因为 IndexedDB 被挡住的删除请求取消不了：平台超过宽限期报错之后，删除仍排在那里，库一放开就会被删掉，副本与本机记录就对不上了；拿锁之后才删，删除不会被别的页面挡住。`removed` 只在移除时开着的标签页里出现，不落盘：点「重新载入」或之后新打开工作台的地址，都走 ADMIN-US-239 的首次载入。这个移除函数带一个保留项参数：ADMIN-US-236 的重新载入调用同一个函数，传入修复包与修复条目，它们留到修复结束由 236 自己删除；其余调用方不传。
 - **工作树一并移除**。ADMIN-US-260 交付后，工作台的本机库里可能有额外工作树：它们的影子表在同一个库里，`dropStorage()` 连同它们一起删掉。确认框的未推送项数含工作树所挂的分支，并写明「此设备上的 n 个工作树一并移除」；`release` 同样送达工作树所在的标签页，它们关库后才删得掉（否则 `dropStorage()` 因库被占用抛错，按 AC#6 的失败处理）。
 - **协作包自己的存储一并清掉**。除了平台管的工作台本机库，协作包还会为工作台留下含业务内容的本机存储：ADMIN-US-229 超限分批时的导出件库（IndexedDB，库名由 `teamDatabaseName()` 派生、因此同样按身份隔离，派生函数由 `client/push-split.ts` 导出）、ADMIN-US-236 的修复包（与导出件同一种存储，按 身份 × 工作台 一份）。它们的名字由协作包自己定义，在 `dropStorage()` 成功之后由协作包按名删除；这不属于「自写按库名删除平台存储」。全部移除时另清协作面板留在 `sessionStorage` 里的表单草稿（`client/form-drafts.ts`）。工作台在此设备上留下的全部存储（C08「本机库与空间上下文」，「空间」读作工作台）：工作台的本机库；本机记录（`localStorage`）里的分支条目（含 ADMIN-US-235 的搬迁状态）与工作台级键（上次打开时间、验证与锁定、首次载入标记、「我的修改」页（ADMIN-US-231）的最近活动、长期未推送提醒的「稍后」）；ADMIN-US-227 的需要处理落盘条目与 ADMIN-US-232 的待确认记录（含评论、审核结论等不带版本的命令的请求体）；导出件库与修复包。清理由协作包的一个函数完成，移除工作台副本、全部移除并退出与 ADMIN-US-236 的重新载入共用它，清单进单测；后续故事新增按 身份 × 工作台 的存储时登记进这份清单。
 - **全部移除并退出**。先移除工作台副本，再移除本机数据（本机库，实例由三端 `rxdb-admin-template/apps/*/src/app/rxdb/setup_rxdb.ts` 的 `createWorkbenchDatabase()` 给出；本机库下线之后没有这一步），应用级单例先 `disconnectAll()` 再 `dropStorage()`；随后清该账号的本机记录、待确认请求与界面偏好里与工作台相关的项，最后调用 `logout()`（带放行）。任何一步失败即停，已移除的不恢复，对话框逐项显示结果，失败项写明原因与下一步（例如本机数据仍被另一个标签页打开、删除超过宽限期：写明关闭其他标签页后从这一项重试）。只动当前身份派生出的库与按账号分键的记录；其他账号的数据不读、不列、不删。[ADMIN-US-222](ADMIN-US-222-identity-bound-local-databases.md) 之前留下的设备共用本机库按 D-11 第 4 条不打开、不删除，确认框写明它不在移除范围（AC#7）；要提供删除入口需先修订 D-11 第 4 条。
@@ -117,33 +117,31 @@ capabilities: [rxdb:US-237, rxdb:US-035, rxdb:US-306, rxdb:US-319]
 
 ## 实现文件
 
-- `rxdb-admin-template/packages/collaboration/src/client/account-menu.ts` —— 「退出账号」先读未推送汇总并弹确认；新增「此设备上的数据」入口
-- `rxdb-admin-template/packages/collaboration/src/client/session.ts` —— 登记带一次性放行的未推送守卫
-- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 本机记录增加未推送记录数、最早未推送时间与上次打开时间；增加按工作台删除
-- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— 增加「未连接实例 + `dropStorage()`」的移除入口（带保留项参数）与协作包自有存储的清理；导出复用 ADMIN-US-227 补进子集的 `diff()`
-- `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— 移除前关库并让出给其他标签页；退出与移除确认里的多分支导出（独占段内逐条切换、读完切回）
-- `rxdb-admin-template/packages/collaboration/src/client/sync-workbench.ts`（ADMIN-US-227 新增）—— 登记未推送守卫；按账号派生的询问通道与应答（未保存输入、开着工作台的标签页数），询问作为函数交出给 ADMIN-US-236
-- `rxdb-admin-template/packages/collaboration/src/client/space-lock.ts`（ADMIN-US-250 新增）—— 移除前发带 `leave` 后续的 `release`，不另开通道
-- `rxdb-admin-template/packages/collaboration/src/client/sign-out-confirm.ts`（新增）—— 退出确认框
-- `rxdb-admin-template/packages/collaboration/src/client/device-data.ts`（新增）—— 「此设备上的数据」对话框（可扩展的行表）、移除工作台副本与全部移除并退出
-- `rxdb-admin-template/packages/collaboration/src/client/space-unavailable.ts`（ADMIN-US-237 新增）—— 增加 `removed` 与「重新载入」
-- `rxdb-admin-template/packages/collaboration/src/client/unpushed-export.ts`（新增）—— 由未推送清单生成 CSV 并下载
-- `rxdb-admin-template/packages/collaboration/src/client/stale-reminder.ts`（新增）—— 长期未推送提醒：打开应用时的提醒条、「我的修改」页的常驻提醒，以及交给 `sync-status` 读屏描述的那一句
-- `rxdb-admin-template/packages/collaboration/src/auth.ts` —— `AccountMenuOptions` 新增的两项选项随轻量入口导出
-- `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 确认框、对话框、提醒与导出列名的词条
-- `rxdb-admin-template/apps/react/src/app/shell/account-menu.tsx` —— 传入工作台库的移除入口与提醒阈值
-- `rxdb-admin-template/apps/angular/src/app/shell/account-menu.ts` —— 同上
-- `rxdb-admin-template/apps/vue/src/app/shell/account-menu.vue` —— 同上
-- `rxdb-admin-template/apps/react/src/app/rxdb/setup_rxdb.ts` —— 交出「断开并移除工作台库」的入口
-- `rxdb-admin-template/apps/angular/src/app/rxdb/setup_rxdb.ts` —— 同上
-- `rxdb-admin-template/apps/vue/src/app/rxdb/setup_rxdb.ts` —— 同上
-- `rxdb-admin-template/apps/react/app.config.json` —— 新增长期未推送提醒的天数
-- `rxdb-admin-template/apps/angular/app.config.json` —— 同上
-- `rxdb-admin-template/apps/vue/app.config.json` —— 同上
-- `rxdb-admin-template/packages/collaboration/src/client/account-menu.spec.ts` —— 退出确认的三种动作、离线与守卫放行
-- `rxdb-admin-template/packages/collaboration/src/client/task-ledger.spec.ts` —— 汇总读取、按工作台删除、按账号隔离
-- `rxdb-admin-template/apps/react-e2e/src/account-isolation.spec.ts` —— 换号后看不到上一个账号的副本与未推送项数（三端共用这一份用例）
-- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 退出拦截、导出、移除与提醒的全栈用例
+未带前缀的路径相对协作包 `rxdb-admin-template/packages/collaboration/`。
+
+- `src/client/account-menu.ts` —— 「退出账号」先问其他标签页有没有未保存的输入（拦下并指出页面），再读未推送汇总并弹退出确认；「此设备上的数据」入口（对话框按需加载、首屏之后预取进离线缓存，加载失败在菜单里写明）；打开应用时的长期未推送提醒；确认框里的离线说明按此刻的联网状态判定
+- `src/client/sign-out-confirm.ts`（新增）—— 退出确认框：逐行列出分支与项数、可能没有应答的标签页、离线说明、导出修改清单与「此设备上的数据」入口
+- `src/client/account-channel.ts`（新增）—— 按账号派生的标签页询问通道：询问（未保存输入、开着工作台、所在页面）、离开工作台与「副本原样保留」
+- `src/client/device-data.ts`（新增）—— 「此设备上的数据」对话框：只列当前账号的工作台副本与本机数据、站点占用估算、持久存储结果；移除副本（确认框写明将丢失的项数、会离开的标签页与离线说明）与全部移除并退出（逐项结果、从失败的那一项重试）
+- `src/client/device-data-entry.ts`（新增）—— 无权访问页上「此设备上的数据」入口的登记
+- `src/client/device-copy.ts`（新增）—— 副本汇总、经平台 `dropStorage()` 删库、删库成功之后清掉这个工作台的全部协作包本机存储
+- `src/client/space-lock.ts` —— 「库开着」锁：开着工作台库的页面持有共享锁（`holdOpen()`），移除前在等待上限内拿独占锁（`whenSpaceClosed()`），仍有页面开着时不发出删除——IndexedDB 被挡住的删除取消不了、库一放开就会被删，先拿锁才能保证「删除失败时副本与记录原样」
+- `src/client/team-tasks.ts` —— 库开着期间持有「库开着」锁；`release()` 关库并让出
+- `src/client/controller.ts` —— `leaveRemoved()` 停在说明页、`keepCopy()` 回到工作台
+- `src/client/sync-workbench.ts` —— 按账号应答标签页询问；登记多分支导出（逐条切到有未推送修改的分支读清单、读完切回）；持久存储申请；上次打开时间；长期未推送的读法
+- `src/client/unpushed-exporter.ts`（新增）、`src/client/unpushed-export.ts` —— 导出入口的轻量登记与 CSV 生成
+- `src/client/stale-reminder.ts`（新增）—— 长期未推送提醒：阈值、「稍后」按本机日期、提醒条与「我的修改」页的常驻提醒
+- `src/client/storage-persistence.ts`（新增）—— 申请持久存储并按账号记下结果、风险说明
+- `src/client/task-ledger.ts` —— 最早未推送时间、上次打开时间、按工作台删除
+- `src/client/space-unavailable.ts`、`src/client/mount.ts` —— 说明页 `removed` 与「重新载入」；无权访问页上「此设备上的数据」入口
+- `src/client/my-changes.ts`、`src/client/sync-status.ts` —— 常驻提醒、持久存储说明、状态标识读屏描述里的长期未推送
+- `src/client/elements.ts` —— 对话框的动作行可折行（退出确认有五个动作）
+- `src/messages.ts` —— 确认框、对话框、提醒与导出列名的词条
+- `rxdb-admin-template/apps/{react,angular,vue}/src/app/shell/account-menu.*` —— 传入工作台库的移除入口、本机数据的移除入口与提醒阈值
+- `rxdb-admin-template/apps/{react,angular,vue}/src/app/rxdb/setup_rxdb.ts` —— 交出「断开并移除本机数据库」的入口
+- `rxdb-admin-template/apps/{react,angular,vue}/app.config.json`、`src/app/app-config.ts` —— 长期未推送提醒的天数 `staleUnpushedDays`
+- 单测：`src/client/{account-menu,account-menu-offline,account-channel,device-data,device-copy,space-lock,unpushed-exporter,stale-reminder,storage-persistence,sign-out-confirm,task-ledger,sync-workbench}.spec.ts`
+- 三端用例：`e2e/shell/device-only.spec.ts`（退出确认、导出、持久存储、长期未推送提醒）与 `e2e/shell/device-data.spec.ts`（此设备上的数据、移除与失败、全部移除并退出、跨标签页的退出拦截、换号隔离）
 
 ## References
 

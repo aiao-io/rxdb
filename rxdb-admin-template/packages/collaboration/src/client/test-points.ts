@@ -8,8 +8,16 @@ export const testPointsKey = '__adminCollaborationTestPoints';
 /**
  * 内核里可注入的步骤：
  * - `carry-written`：把已推送分支上的修改带到新分支（ADMIN-US-273）时，新分支已写入、原分支尚未放弃这些修改。
+ * - `pull-landing`：拉取已切到主干镜像、尚未导入任何版本（ADMIN-US-250 AC#3、AC#4：延长落地或在落地途中关页面）。
+ * - `first-load-page`：首次载入读到一页版本之后、导入之前（ADMIN-US-239：停住以观察进度，或抛出存储空间不足以注入本机写入失败）。
  */
-export type TestPoint = 'carry-written';
+export type TestPoint = 'carry-written' | 'pull-landing' | 'first-load-page';
+
+/**
+ * 内核里可由用例调小的时限：页面加载之前在 {@link testPointsKey} 的对象上以同名的键挂一个毫秒数。
+ * - `pull-stall-ms`：拉取时一页版本下载多久没有进展就按中途失败结束（ADMIN-US-250 AC#13）。
+ */
+export type TestLimit = 'pull-stall-ms';
 
 /**
  * 走到一个测试注入点：页面上挂了同名的函数时调用它并等它结束，没有挂就立即结束。
@@ -21,4 +29,17 @@ export async function reachTestPoint(point: TestPoint): Promise<void> {
   if (typeof points !== 'object' || points === null) return;
   const hook: unknown = Reflect.get(points, point);
   if (typeof hook === 'function') await (hook as () => unknown)();
+}
+
+/**
+ * 读一个可由用例调小的时限：页面上以同名的键挂了正的有限数时取它，否则取生产里的值。
+ *
+ * @param limit - 时限的名字
+ * @param fallback - 生产里的值（毫秒）
+ */
+export function testLimit(limit: TestLimit, fallback: number): number {
+  const points: unknown = Reflect.get(globalThis, testPointsKey);
+  if (typeof points !== 'object' || points === null) return fallback;
+  const value: unknown = Reflect.get(points, limit);
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback;
 }

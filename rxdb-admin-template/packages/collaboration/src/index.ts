@@ -50,6 +50,7 @@ export {
   type SyncReasonCommand
 } from './client/sync-reasons.js';
 // 主动作（ADMIN-US-262）：判定表与它的五种动作；入口的说法与执行，三端读 `useSyncWorkbench().mainAction`
+export { hintIds, type FirstPushNext, type HintId, type SyncHint } from './client/hints.js';
 export { mainActionLabels, mountMainAction, runMainAction, type MainActionOptions } from './client/main-action.js';
 export type { SubmitOutcome } from './client/submit-command.js';
 export {
@@ -65,7 +66,10 @@ export {
   type SpaceAccessState,
   type SyncAction,
   type SyncBranch,
+  type SyncLanding,
   type SyncMainAction,
+  type SyncPullDetail,
+  type SyncPulledVersion,
   type SyncPushOutcome,
   type SyncPushRequest,
   type SyncRoundResult,

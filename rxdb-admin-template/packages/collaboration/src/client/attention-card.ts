@@ -31,7 +31,9 @@ const actionIcons: Readonly<Record<string, IconName>> = {
   confirm: 'circle-check',
   retry: 'refresh-cw',
   resend: 'send',
-  abandon: 'x'
+  abandon: 'x',
+  export: 'download',
+  discard: 'undo-2'
 };
 
 /**

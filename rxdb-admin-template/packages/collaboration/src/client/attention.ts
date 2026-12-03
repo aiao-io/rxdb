@@ -10,7 +10,7 @@
  */
 
 /** 条目类型；之后的故事在 {@link attentionKinds} 里追加（`permission`、`merged`、`local-copy` 等）。 */
-export type AttentionKind = 'diverged' | 'uncertain';
+export type AttentionKind = 'diverged' | 'uncertain' | 'permission' | 'merged';
 
 /** 条目上的一个动作（`attention-action` 的 `data-action`）。 */
 export interface AttentionAction {
@@ -24,7 +24,7 @@ export interface AttentionAction {
 
 /**
  * 动作表（ADMIN-US-232 登记的六个）：分叉的两条出路，结果不确定的确认与重试，超过自动重试期限之后的重新发送与放弃。
- * 「放弃」只清本机的待确认记录，不需要联网。
+ * 「放弃」只清本机的待确认记录，不需要联网。ADMIN-US-233 登记权限变化条目的「导出修改清单」与「放弃修改」。
  */
 export const attentionActions = {
   fork: { id: 'fork', label: '另存为新分支', online: true },
@@ -32,7 +32,14 @@ export const attentionActions = {
   confirm: { id: 'confirm', label: '确认结果', online: true },
   retry: { id: 'retry', label: '重试', online: true },
   resend: { id: 'resend', label: '重新发送', online: true },
-  abandon: { id: 'abandon', label: '放弃', online: false }
+  abandon: { id: 'abandon', label: '放弃', online: false },
+  // 权限变化条目的两条出路（ADMIN-US-233）：导出修改清单（ADMIN-US-234 的导出）与放弃修改，都是本机动作，离线可做
+  export: { id: 'export', label: '导出修改清单', online: false },
+  discard: { id: 'discard', label: '放弃修改', online: false },
+  // 已合并分支的条目（ADMIN-US-235）：搬到新分支要先确认本机主干已是最新，需要联网；查看与关闭是本机动作
+  move: { id: 'move', label: '搬到新分支', online: true },
+  'open-branch': { id: 'open-branch', label: '查看搬到的分支', online: false },
+  dismiss: { id: 'dismiss', label: '关闭', online: false }
 } as const satisfies Readonly<Record<string, AttentionAction>>;
 
 /** 本故事登记的动作标识。 */
@@ -52,7 +59,11 @@ export interface AttentionKindEntry {
  */
 export const attentionKinds: Readonly<Record<AttentionKind, AttentionKindEntry>> = {
   diverged: { source: 'stored', blocks: true },
-  uncertain: { source: 'derived', blocks: false }
+  uncertain: { source: 'derived', blocks: false },
+  // 失去编辑权且此设备还有未推送修改（ADMIN-US-233）：由授权快照与 ↑N 现算，不拦命令
+  permission: { source: 'derived', blocks: false },
+  // 已合并的分支上还有未推送修改（ADMIN-US-235）：由本机记录与团队页现算，不拦命令（已合并的分支本来就不能推送）
+  merged: { source: 'derived', blocks: false }
 };
 
 /** 技术详情的一行：标签（中文原文，经 `tx()`）与原样显示的值（错误码、版本标识、幂等键）。 */

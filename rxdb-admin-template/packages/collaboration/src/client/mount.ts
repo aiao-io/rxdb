@@ -1,10 +1,13 @@
+import { bindPersistentLayer } from '@ui-sdk/core';
 import { CollaborationError, type Notice, type Records, type SchemaManifest } from '../model.js';
 import { noSpaceAccess } from '../space-features.js';
 import { branchBehind, branchContext } from './branch-context.js';
-import { pageHeader, type CollaborationView, type HeaderActions } from './chrome.js';
+import { pageHeader, type CollaborationView } from './chrome.js';
+import type { SpaceGate } from './controller.js';
 import type { Disclosures } from './disclosure.js';
 import { alert, button, closeModals, element, emptyState, modalActions } from './elements.js';
 import { FormDrafts } from './form-drafts.js';
+import { hintSlot } from './hints.js';
 import { historyView } from './history-view.js';
 import {
   leaveInvitationInAddress,
@@ -16,6 +19,7 @@ import { carriesInvitation } from './invitation-link.js';
 import { invitationsView } from './invitations-view.js';
 import { inviteView } from './invite-view.js';
 import { useLabels, type CollaborationLabels } from './labels.js';
+import { offerLocalImport } from './local-import-entry.js';
 import { mountMainAction } from './main-action.js';
 import { membersView } from './members-view.js';
 import { mountMyChanges, myChangesPath } from './my-changes.js';
@@ -24,6 +28,7 @@ import { prepareOfflineShell } from './offline-shell.js';
 import { PullRequestView } from './pr-view.js';
 import { protectionView } from './protection-view.js';
 import { authSession, type AuthSession } from './session.js';
+import { unpushedBranches } from './sign-out-confirm.js';
 import {
   encodeSpaceId,
   localDataPath,
@@ -33,6 +38,7 @@ import {
   type SpaceSection
 } from './space-directory.js';
 import { focusOpenForm, registerSpaceLeaveGuard, registerSpaceUnsavedSink, spaceUnsavedPath } from './space-leave.js';
+import { spaceLoadingPage } from './space-loading.js';
 import type { SpaceOperation } from './space-lock.js';
 import { mountSpaceUnavailable, type SpaceUnavailableReason } from './space-unavailable.js';
 import type { MobileSignal } from './sync-group.js';
@@ -125,6 +131,10 @@ interface Regions {
   top: HTMLElement[];
   aside: HTMLElement[];
   main: HTMLElement[];
+  /** 这一屏是工作台实体页上方的上下文区：首次保存的说明只在这里出现（ADMIN-US-240） */
+  context?: boolean;
+  /** 此刻可以从本机数据导入（ADMIN-US-239 的出现条件）：实体页的空态据此给出同一个入口（ADMIN-US-240） */
+  importable?: boolean;
 }
 
 /**
@@ -164,7 +174,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   const aside = element('aside', '', 'flex min-w-0 flex-col gap-4');
   const main = element('div', '', 'flex min-w-0 flex-col gap-4');
   const mainTop = element('div', '', 'flex min-w-0 flex-col gap-4 empty:hidden');
-  main.append(mainTop);
+  // 首次保存的说明（ADMIN-US-240）：常驻的区域，紧挨上下文条；不随上下文区重绘，读屏只读一次、焦点不丢
+  const saveHint = hintSlot();
+  main.append(saveHint.node, mainTop);
   body.append(aside, main);
   frame.append(top, alerts, body);
   host.className = 'collaboration page-host group overflow-auto';
@@ -210,6 +222,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       render();
     }
   };
+  /** 打开从本机数据导入的预览（ADMIN-US-239）：上下文区的入口与实体页空态的按钮共用这一个函数，函数本身不变 */
+  const openImport = () => {
+    const read = options.importAnonymous;
+    if (read) void perform(() => importPreview(controller, perform, read));
+  };
+  // 首次载入的进度页（ADMIN-US-239）：常驻、原地更新，进度变化时读屏只读变了的那一句，Tab 到「重试」之后焦点不丢
+  const loadingPage = spaceLoadingPage(() => void perform(() => controller.retrySpaceLoad()));
   const disclosures: Disclosures = { isOpen: key => formDrafts.isOpen(key), reveal: render };
   // 变更请求页写明本机还有几项未推送（ADMIN-US-262 AC#5）：本机打开着的分支与 ↑N 取同步工作台内核的
   const prs = new PullRequestView(controller, perform, render, disclosures, () => workbench.state.branch);
@@ -307,7 +326,6 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         await controller.openOffline(entry);
       })
   };
-  const headerActions: HeaderActions = { perform };
   /** 正在进入的工作台（工作区标识）：同一个工作台的进入不重复发起。 */
   let entering: string | null = null;
   /**
@@ -315,7 +333,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    * 离开已进入的工作台，页面显示「还不是成员」或无权访问。清单还没读到（初始化中）时什么都不做，读到之后的变化会再走到这里。
    */
   const enterRoute = () => {
-    if (!controller.user) return;
+    // 工作台副本在本页开着时被移除（ADMIN-US-234）：停在说明页，不按地址重新进入
+    if (!controller.user || controller.removedCopy) return;
     if (!controller.online) {
       enterOffline();
       return;
@@ -375,7 +394,13 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   let unavailable: { reason: SpaceUnavailableReason; node: HTMLElement; dispose: () => void } | undefined;
   /** 空间的遮罩（ADMIN-US-250）与它对应的状态。 */
   let gateNode: HTMLDialogElement | undefined;
+  /** 撤掉遮罩在 UI SDK 常驻层里的登记。 */
+  let releaseGateLayer: (() => void) | undefined;
   let gateKey = '';
+  /** 遮罩不变时的上一次内容键：换了遮罩就退出放弃输入的二次确认。 */
+  let gateBase = '';
+  /** `moved` 遮罩上点了「放弃输入并跟随」、正在二次确认（ADMIN-US-250 AC#2）。 */
+  let discarding = false;
   /** 遮罩打开前有焦点的元素（撤遮罩时还回去）。 */
   let gateReturn: { node: HTMLElement | null; testid: string | null } | undefined;
   /** 本页自己的动作：遮罩立即挡住，过一会儿才显出来。 */
@@ -387,13 +412,23 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     // 「还不是成员」与无权访问（曾是成员、此设备留有锁定副本）两页都给出从邀请链接加入的路径（ADMIN-US-240）：落地卡片在说明之上，
     // 粘贴邀请链接的框在说明之下（ADMIN-US-245）；离线时同样给，卡片写明需要联网
     const joinable = reason === 'not-member' || reason === 'no-access';
+    const user = controller.user;
     const dispose = mountSpaceUnavailable(node, {
       reason,
+      // 被移出之后：保留并锁定的未推送项数读本机记录（服务端此时已读不到），当时未保存的输入只在不刷新的这一次写（ADMIN-US-233）
+      left:
+        reason === 'no-access' && user ?
+          {
+            unpushed: unpushedBranches(localStorage, user.id).reduce((sum, branch) => sum + branch.unpushed, 0),
+            inputLost: controller.leftWithUnsavedInput
+          }
+        : undefined,
       lead: joinable ? landing.node : undefined,
       extra: joinable ? invitationEntry(openInvitation) : undefined,
       actions: {
         signIn: () => options.signIn?.(),
-        retry: () => void perform(() => controller.retrySpaceLoad())
+        retry: () => void perform(() => controller.retrySpaceLoad()),
+        reload: () => window.location.reload()
       }
     });
     unavailable = { reason, node, dispose };
@@ -534,6 +569,9 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     aside.replaceChildren(...layout.aside);
     // 自己重绘的页面（「我的修改」）在重绘之间是同一个元素：原样留着，不摘下再插回（那样会丢掉页面里的焦点）
     if (!sameChildren(mainTop, layout.main)) mainTop.replaceChildren(...layout.main);
+    saveHint.show(layout.context ? workbench.state.hint : null, id => workbench.state.dismissHint(id));
+    // 实体页的空态里的「从本机数据导入…」与上下文区的入口同一个出现条件、同一个打开函数（ADMIN-US-240）
+    offerLocalImport(layout.importable ? openImport : null);
     if (myChanges && !layout.main.includes(myChanges.node)) dropMyChanges();
     aside.hidden = !layout.aside.length;
     body.className =
@@ -584,29 +622,29 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /** 按登录状态与地址决定各区域的内容。 */
   function regions(): Regions {
-    const top = [pageHeader(controller, headerActions)];
+    const top = [pageHeader(controller)];
     const empty = { aside: [] };
     if (!controller.user) {
       // 离线打开工作台地址、身份已过期：说明需要联网重新登录，登录入口离线时停用（ADMIN-US-237 AC#5）
       if (!controller.online) return { ...empty, top: [], main: [unavailablePage('locked')] };
       return { ...empty, top, main: [signedOut()] };
     }
+    // 工作台副本在本页开着时被移除（ADMIN-US-234 AC#5、AC#6）：停在说明页，点「重新载入」才走首次载入
+    if (controller.removedCopy) return { ...empty, top: [], main: [unavailablePage('removed')] };
     // 在线读不到部署的工作区：此设备留有该身份的副本为无权访问（曾是成员），否则为「还不是成员」（C12「一个工作台」）
     if (unreachable())
       return { ...empty, top: [], main: [unavailablePage(controller.hasDeviceCopy() ? 'no-access' : 'not-member')] };
     // 浏览器不支持工作台级协调（Web Locks、BroadcastChannel）：不进入工作台（ADMIN-US-250）
     if (controller.spaceLocksMissing) return { ...empty, top: [], main: [unavailablePage('locks-unavailable')] };
     const here = !!controller.snapshot && !!controller.workspace;
-    // 首次载入失败：停在载入失败页，给出重试；载入中不显示任何记录（ADMIN-US-237 AC#2）
-    if (here && controller.spaceLoadFailed) return { ...empty, top: [], main: [unavailablePage('load-failed')] };
     if (!here && !controller.online) return offlineRegions(top);
     dropUnavailable();
-    if (here && controller.spaceLoading)
-      return {
-        ...empty,
-        top,
-        main: [emptyState('refresh-cw', '正在载入工作台…', '此设备第一次进入工作台，正在载入主干')]
-      };
+    // 首次载入（ADMIN-US-239）：进度页写明已载入与总数；暂停与失败停在同一页写明原因、给出重试。载完之前不显示任何记录、不放行到页面
+    const load = here ? controller.spaceLoad : null;
+    if (load) {
+      loadingPage.show(load);
+      return { ...empty, top, main: [loadingPage.node] };
+    }
     if (!here) return { ...empty, top, main: [emptyState('refresh-cw', '正在进入工作台…')] };
     if (gated()) return { ...empty, top: [], main: [] };
     if (view === 'workspace') {
@@ -620,12 +658,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       const branch = workbench.state.branch;
       const context = branchContext(branch);
       const behind =
-        branch && branchBehind(branch, () => void perform(() => controller.switchBranch(null, branch.unpushed)));
+        branch &&
+        branchBehind(branch, () => void perform(() => controller.switchBranch(null, branch.unpushed)), !lacks('push'));
       // 位置确定之前（进入空间的独占段还在进行）不给导入入口：导入要落在确定的分支上，遮罩也会盖住刚打开的预览
       const importing =
-        read && controller.task && allows('import-local') && controller.online ?
-          [importEntry(() => perform(() => importPreview(controller, perform, read)))]
-        : [];
+        read && controller.task && allows('import-local') && controller.online ? [importEntry(openImport)] : [];
       const main = [
         ...landed(),
         ...(context ? [context] : []),
@@ -633,7 +670,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
         ...(named ? [taskView(controller, perform, { fork: branch?.state === 'merged' })] : idle),
         ...importing
       ];
-      return { top, aside: [], main };
+      return { top, aside: [], main, context: true, importable: importing.length > 0 };
     }
     // 「我的修改」页自带页头；在线成员不进本页（D-26，留在变更请求页），不挂工作台的页头
     if (view === 'my-changes') return { ...empty, top: [], main: [...landed(), myChangesPage()] };
@@ -651,6 +688,11 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   /** 一个入口此刻可不可用：查功能权限表（ADMIN-US-242），读工作台本机库的授权快照。 */
   function allows(key: Parameters<typeof controller.feature>[0]): boolean {
     return controller.feature(key).state === 'available';
+  }
+  /** 授权快照已取到、按功能权限表确实没有这项功能（授权未知时不下这个结论）。 */
+  function lacks(key: Parameters<typeof controller.feature>[0]): boolean {
+    const feature = controller.feature(key);
+    return feature.state !== 'available' && feature.reason !== 'grants-unknown';
   }
   /**
    * 当前分区过不过得了路由的门（ADMIN-US-242）：与三端的门组件同一个判定（`spaceRouteGate()`）。不放行时协作界面不渲染分区的内容
@@ -708,7 +750,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   }
   /**
    * 点开一条通知：邀请被拒绝的进入「邀请记录」（ADMIN-US-245）；主干保护变更的，管理员进入「主干保护」页（ADMIN-US-243）；
-   * 其余切到 PR 分区并选中它，有讨论线程时打开讨论并定位，否则打开检查。
+   * 角色变更的留在通知页（ADMIN-US-233）；其余切到 PR 分区并选中它，有讨论线程时打开讨论并定位，否则打开检查。
    */
   function openNotice(notice: Notice) {
     if (notice.kind === 'invite-declined') {
@@ -720,6 +762,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
       if (allows('protection')) view = 'protection';
       return;
     }
+    // 角色变更（ADMIN-US-233）：留在通知页
+    if (notice.kind === 'role-changed') return;
     prs.show(notice.prId, notice.threadId ? 'discussion' : 'checks');
     prs.focusThread = notice.threadId;
     focusPr = notice.prId;
@@ -780,7 +824,10 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
    */
   function renderGate(): void {
     const gate = controller.gate;
-    const key = gate ? JSON.stringify(gate) : '';
+    const base = gate ? JSON.stringify(gate) : '';
+    if (base !== gateBase) discarding = false;
+    gateBase = base;
+    const key = base && discarding ? `${base}#discard` : base;
     if (key === gateKey) return;
     gateKey = key;
     closeGate();
@@ -823,6 +870,23 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           gateAction(tx('本机数据（未同步）'), 'local-data', async () => options.route.navigate(localDataPath()))
         )
       );
+    } else if (gate.reason === 'merged') {
+      box.append(...mergedGate(gate));
+    } else if (gate.reason === 'misplaced') {
+      // 事后核对发现刚才的保存落在了别的分支（ADMIN-US-250 AC#9）：保存不回退，「知道了」之后本页跟随到那条分支
+      box.append(
+        element(
+          'p',
+          tx('刚才保存的记录（{v0} {v1}）存到了分支「{v2}」，保存没有回退', {
+            v0: gate.entity,
+            v1: gate.record,
+            v2: gate.branch
+          }),
+          'font-medium',
+          true
+        ),
+        modalActions(gateAction(tx('知道了'), 'acknowledge', () => controller.resolveMisplaced()))
+      );
     } else {
       box.append(
         element(
@@ -831,14 +895,14 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
           'font-medium',
           true
         ),
-        modalActions(
-          gateAction(tx('切回「{v0}」', { v0: gate.from }), 'switch-back', () => controller.resolveMoved('back')),
-          gateAction(tx('放弃输入并跟随'), 'discard-follow', () => controller.resolveMoved('follow'))
-        )
+        ...movedActions(gate)
       );
     }
     dialog.append(box);
     document.body.append(dialog);
+    // 登记为 UI SDK 的常驻层：实体表单这类模态弹层（早于遮罩打开）把它外面的按下当外部按下、吞掉随后的点击，遮罩上的按钮就点不动；
+    // 常驻层不被模态层置为 inert，在它里面的按下也不算外部按下（ADMIN-US-250 AC#2）
+    releaseGateLayer = bindPersistentLayer(dialog);
     const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     gateReturn = { node: active, testid: active?.dataset['testid'] ?? null };
     dialog.showModal();
@@ -850,6 +914,8 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   function closeGate(): void {
     clearTimeout(gateReveal);
     if (!gateNode) return;
+    releaseGateLayer?.();
+    releaseGateLayer = undefined;
     gateNode.close();
     gateNode.remove();
     gateNode = undefined;
@@ -858,9 +924,68 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
     if (back?.node?.isConnected) back.node.focus();
     else if (back?.testid) document.querySelector<HTMLElement>(`[data-testid="${back.testid}"]`)?.focus();
   }
+  /**
+   * `moved` 遮罩的出路：切回原分支，或放弃输入并跟随；放弃要二次确认（ADMIN-US-250 AC#2），确认之前「返回」回到两个出路。
+   */
+  function movedActions(gate: Extract<SpaceGate, { reason: 'moved' }>) {
+    const redraw = (next: boolean) => async () => {
+      discarding = next;
+      renderGate();
+    };
+    if (!discarding)
+      return [
+        modalActions(
+          gateAction(tx('切回「{v0}」', { v0: gate.from }), 'switch-back', () => controller.resolveMoved('back')),
+          gateAction(tx('放弃输入并跟随'), 'discard-follow', redraw(true))
+        )
+      ];
+    return [
+      element(
+        'p',
+        tx('放弃这张表单里未保存的输入，跟随到「{v0}」？放弃的输入不能恢复', { v0: gate.to }),
+        'text-sm',
+        true
+      ),
+      modalActions(
+        gateAction(tx('返回'), 'discard-cancel', redraw(false)),
+        gateAction(tx('确认放弃'), 'discard-confirm', () => controller.resolveMoved('follow'))
+      )
+    ];
+  }
+  /**
+   * `merged` 遮罩（ADMIN-US-235 AC#2）：当前分支已被别人合并，写明去向；「拉取」与同步按钮的拉取是同一轮，本页有未保存的输入时停用并
+   * 写明原因（AC#5）；「继续编辑」撤遮罩。两个动作都记下这条分支已确认，这台设备不再为它起遮罩。
+   */
+  function mergedGate(gate: Extract<SpaceGate, { reason: 'merged' }>): HTMLElement[] {
+    const next =
+      gate.unpushed ?
+        tx('未推送的修改将在拉取时搬到一条以最新主干为起点的新分支')
+      : tx('拉取后回到主干，看到合并后的数据');
+    const pull = gateAction(tx('拉取'), 'pull', async () => {
+      if (controller.unsavedInput) return;
+      controller.acknowledgeMergedGate();
+      await workbench.state.pull();
+    });
+    pull.dataset['testid'] = 'merged-gate-pull';
+    const parts = [
+      element('p', tx('分支「{v0}」已合并', { v0: gate.branch }), 'font-medium', true),
+      element('p', next, 'text-sm', true)
+    ];
+    if (controller.unsavedInput) {
+      const reason = element('p', tx('有未保存的输入：先保存或取消，再拉取'), 'text-sm text-warning', true);
+      reason.id = 'merged-gate-pull-reason';
+      pull.setAttribute('aria-disabled', 'true');
+      pull.setAttribute('aria-describedby', reason.id);
+      pull.classList.add('btn-disabled');
+      parts.push(reason);
+    }
+    const resume = gateAction(tx('继续编辑'), 'continue', async () => controller.acknowledgeMergedGate());
+    resume.dataset['testid'] = 'merged-gate-continue';
+    return [...parts, modalActions(pull, resume)];
+  }
   function gateAction(text: string, action: string, run: () => Promise<void>): HTMLElement {
     const node = button(text, () => perform(run), false, {
-      tone: action === 'switch-back' ? 'primary' : 'ghost',
+      tone: ['switch-back', 'acknowledge', 'discard-confirm', 'pull'].includes(action) ? 'primary' : 'ghost',
       literal: true
     });
     node.dataset['testid'] = 'space-gate-action';
@@ -906,6 +1031,7 @@ export function mountCollaboration(host: HTMLElement, options: CollaborationOpti
   refreshOfflineShell();
   return () => {
     disposed = true;
+    offerLocalImport(null);
     window.removeEventListener('hashchange', hashChanged);
     landing.dispose();
     closeGate();

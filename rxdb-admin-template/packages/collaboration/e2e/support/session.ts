@@ -71,14 +71,21 @@ export async function presetPreferences(page: Page, values: Record<string, unkno
 }
 /** 外壳顶栏的全局账号菜单（展开它的开关）。 */
 export const accountMenu = (page: Page) => page.getByTestId('account-menu').locator('summary');
-/** 经顶栏账号菜单退出账号，回到登录页。 */
+/**
+ * 经顶栏账号菜单退出账号，回到登录页。此设备还有未推送的修改时先弹退出确认（ADMIN-US-234），这里选「仍然退出」；
+ * 要断言确认框本身的用例自己点。
+ */
 export async function logout(page: Page) {
   await accountMenu(page).click();
   await page
     .getByTestId('account-menu')
     .getByRole('button', { name: t('退出账号'), exact: true })
     .click();
-  await expect(page).toHaveURL(/\/login\?redirect=/);
+  const confirm = page.getByTestId('sign-out-confirm');
+  await expect(async () => {
+    if (await confirm.isVisible()) await confirm.getByTestId('sign-out-anyway').click();
+    await expect(page).toHaveURL(/\/login\?redirect=/, { timeout: 1000 });
+  }).toPass();
 }
 /**
  * 新设备上第一次打开任务的时限：要先把服务端共享分支镜像进全新的团队库，再从任务起点建分支、导入任务已有的提交并切过去，

@@ -35,6 +35,19 @@ const declined = (id: string, invitationId: string, read = false): Notice => ({
   kind: 'invite-declined',
   details: { invitationId }
 });
+/** 我的角色被调整（ADMIN-US-233）：没有变更请求，详情是调整人、原角色与新角色。 */
+const roleChanged = (id: string, from: string, to: string, read = false): Notice =>
+  ({
+    id,
+    userId: 'alice',
+    prId: null,
+    threadId: null,
+    candidateId: null,
+    read,
+    at: Date.now(),
+    kind: 'role-changed',
+    details: { actorId: 'admin-1', from, to, permissions: ['read'] }
+  }) as Notice;
 const pullRequest = (id: string, title: string, status: PullRequest['status'] = 'review'): PullRequest => ({
   id,
   taskId: 't1',
@@ -47,17 +60,24 @@ const pullRequest = (id: string, title: string, status: PullRequest['status'] = 
   candidateId: null,
   subscribers: ['alice']
 });
-function setup(notifications: Notice[], earlier = false, prs: PullRequest[] = [pullRequest('p1', '采购电脑')]) {
+function setup(
+  notifications: Notice[],
+  earlier = false,
+  prs: PullRequest[] = [pullRequest('p1', '采购电脑')],
+  held: string[] = []
+) {
   const snapshot = {
     unread: notifications.filter(item => !item.read).length,
     notifications,
     prs,
+    members: [{ id: 'admin-1', email: 'admin@example.test' }],
     invitations: [{ id: 'invite-1', email: 'invitee@example.test' }],
     earlier: { prs: false, tasks: false, notices: earlier }
   } as unknown as WorkspaceSummary;
   const calls: string[] = [];
   const controller = {
     snapshot,
+    heldNotices: new Set(held),
     run: vi.fn(async (command: { type: string; id: string }) => {
       calls.push(`${command.type}:${command.id}`);
       return {};
@@ -146,6 +166,23 @@ describe('通知', () => {
     await vi.waitFor(() => expect(open).toHaveBeenCalledTimes(1));
     expect(calls).toEqual(['read_notice:n1', 'open:n1']);
     expect(controller.loadPr).not.toHaveBeenCalled();
+  });
+  it('角色变更的通知（ADMIN-US-233 AC#2）：写明调整人、原角色与新角色，行上带 data-notice-kind；点开只标为已读，交给挂载方（留在通知页），不读变更请求', async () => {
+    const { view, calls, controller } = setup([roleChanged('n1', 'merger', 'reviewer')]);
+    const [item] = [...view.querySelectorAll<HTMLButtonElement>('ul button')];
+    expect(item.dataset['noticeKind']).toBe('role-changed');
+    expect(item.textContent).toContain('你的角色已调整');
+    expect(item.textContent).toContain('admin@example.test 把你的角色由「合并者」改为「审核者」');
+    item.click();
+    await vi.waitFor(() => expect(calls).toEqual(['read_notice:n1', 'open:n1']));
+    expect(controller.loadPr).not.toHaveBeenCalled();
+  });
+  it('需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：不进列表，也不计入未读数', () => {
+    const { view } = setup([roleChanged('n1', 'editor', 'viewer'), notice('n2', { at: 1 })], false, undefined, ['n1']);
+    expect(view.querySelector('h2')?.textContent).toBe('通知（1 条未读）');
+    expect([...view.querySelectorAll<HTMLButtonElement>('ul button')].map(item => item.dataset['noticeId'])).toEqual([
+      'n2'
+    ]);
   });
   it('一步送审的三类通知（ADMIN-US-262 步骤三）：被请求审核、被请求合并、有新版本各有文案，行上带 data-notice-kind；写明是哪条变更请求；点开标为已读、读进变更请求并交给挂载方打开', async () => {
     const { view, calls, open } = setup([

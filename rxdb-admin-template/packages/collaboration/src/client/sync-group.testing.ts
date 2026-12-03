@@ -22,6 +22,9 @@ export interface SyncGroupFixtureState extends SyncReasonState {
   readonly pullable: number | null;
   readonly round: number;
   readonly lastResult: SyncWorkbenchState['lastResult'];
+  readonly landing: SyncWorkbenchState['landing'];
+  /** 首次保存的说明（ADMIN-US-240） */
+  readonly hint: SyncWorkbenchState['hint'];
   readonly mainAction: SyncMainAction | null;
 }
 
@@ -29,8 +32,8 @@ export interface SyncGroupFixtureState extends SyncReasonState {
 export interface SyncGroupFixture {
   /** 改现场并通知订阅者 */
   set(next: Partial<SyncGroupFixtureState>): void;
-  /** 推送、拉取、检查更新被调用的次数 */
-  readonly calls: { push: number; pull: number; check: number };
+  /** 推送、拉取、检查更新被调用的次数；关闭过的说明（ADMIN-US-240） */
+  readonly calls: { push: number; pull: number; check: number; dismissed: string[] };
 }
 
 const initial: SyncGroupFixtureState = {
@@ -50,6 +53,8 @@ const initial: SyncGroupFixtureState = {
   pullable: null,
   round: 0,
   lastResult: null,
+  landing: null,
+  hint: null,
   mainAction: null
 };
 
@@ -62,11 +67,12 @@ const initial: SyncGroupFixtureState = {
 export function installSyncGroupFixture(): SyncGroupFixture {
   let current = initial;
   const listeners = new Set<() => void>();
-  const calls = { push: 0, pull: 0, check: 0 };
+  const calls = { push: 0, pull: 0, check: 0, dismissed: [] as string[] };
   const commands = {
     push: async () => void calls.push++,
     pull: async () => void calls.pull++,
-    check: async () => void calls.check++
+    check: async () => void calls.check++,
+    dismissHint: (id: string) => void calls.dismissed.push(id)
   };
   const emit = () => {
     for (const listener of [...listeners]) listener();
@@ -100,7 +106,7 @@ export function installSyncGroupFixture(): SyncGroupFixture {
 
 function compose(
   state: SyncGroupFixtureState,
-  commands: Pick<SyncWorkbenchState, 'push' | 'pull' | 'check'>
+  commands: Pick<SyncWorkbenchState, 'push' | 'pull' | 'check' | 'dismissHint'>
 ): SyncWorkbenchState {
   return Object.freeze({
     space: { teamId: 'fixture-team', appId: 'fixture-app', name: 'fixture' },
@@ -115,6 +121,8 @@ function compose(
     pullable: state.pullable,
     checkedAt: null,
     lastResult: state.lastResult,
+    landing: state.landing,
+    hint: state.hint,
     attention: [],
     action: syncActionOf(state.pullable, state.pushable, state.diverged),
     pushDisabledReason: syncDisabledReason('push', state),

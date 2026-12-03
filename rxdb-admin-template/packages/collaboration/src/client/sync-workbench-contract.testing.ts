@@ -105,8 +105,10 @@ export function installSpaceAccessFixture(granted: readonly Permission[]): SyncW
     dispose: () => undefined,
     ensureSaved: () => undefined,
     pendingRequests: () => [],
+    holdNotices: () => undefined,
+    mergedBranches: () => [],
     localMainHead: () => null,
-    pendingMain: async () => null,
+    pendingPull: async () => null,
     changed: () => controller.dispatchEvent(new Event('change')),
     teamDatabase: () => ({
       grantsStatus: () => 'known' as const,

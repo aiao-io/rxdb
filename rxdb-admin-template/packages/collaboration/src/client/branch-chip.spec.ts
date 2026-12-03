@@ -69,6 +69,16 @@ describe('顶栏分支芯片（ADMIN-US-249）', () => {
     expect(listeners.size).toBe(0);
     expect(host.children).toHaveLength(0);
   });
+  it('内核发布了但芯片的内容没变：保留原节点（不打断焦点、悬停与正在进行的点击），内容变了才换', () => {
+    const host = document.createElement('div');
+    const { workbench, set } = kernel(local);
+    mountBranchChip(host, { workbench });
+    const before = host.querySelector('[data-testid="branch-chip"]');
+    set({ ...local });
+    expect(host.querySelector('[data-testid="branch-chip"]')).toBe(before);
+    set({ ...local, unpushed: 3 });
+    expect(host.querySelector('[data-testid="branch-chip"]')).not.toBe(before);
+  });
 });
 
 describe('芯片下拉（ADMIN-US-249 阶段 B、C）', () => {

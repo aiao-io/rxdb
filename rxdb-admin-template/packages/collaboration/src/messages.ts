@@ -36,6 +36,8 @@ export const collaborationEnglish: Record<string, string> = {
   合并预览不属于此变更请求: 'The merge preview does not belong to this change request',
   合并预览与重新检查的结果不一致: 'The merge preview differs from the verified result',
   // 压缩合并（ADMIN-US-275）：合并预览没有改动时没有可写进主干的版本
+  '拉取长时间没有进展，已停止；修改都在，可以再拉取一次':
+    'The pull made no progress for too long and was stopped. Your changes are safe; you can pull again',
   '合并预览没有改动：分支上的修改已全部在主干上，可以关闭这条变更请求':
     'The merge preview has no changes: everything on this branch is already on main. You can close this change request',
   '合并预览已过期，请重新预览、检查和审核': 'This merge preview is stale. Preview, check and review it again',
@@ -295,8 +297,6 @@ export const collaborationEnglish: Record<string, string> = {
   此分支已归档: 'This branch is archived',
   恢复分支后继续: 'Restore the branch to continue',
   '此分支已合并，不能再推送': 'This branch has been merged and cannot be pushed again',
-  '在分支芯片里选「主干」回到主干；还有未推送的修改时它们留在这条分支上，可用上下文区的「另存为新分支…」继续':
-    'Choose “Main” in the branch chip to return to main. Unpushed changes stay on this branch; use “Save as new branch…” in the context area to continue',
   没有可推送的修改: 'There are no changes to push',
   保存修改后可推送: 'Save changes before pushing',
   已拉取: 'Pulled',
@@ -532,6 +532,10 @@ export const collaborationEnglish: Record<string, string> = {
     'This form was opened on “{v0}”; another tab switched to “{v1}”',
   '切回「{v0}」': 'Switch back to “{v0}”',
   放弃输入并跟随: 'Discard input and follow',
+  '放弃这张表单里未保存的输入，跟随到「{v0}」？放弃的输入不能恢复':
+    'Discard the unsaved input in this form and follow to “{v0}”? Discarded input cannot be recovered',
+  '刚才保存的记录（{v0} {v1}）存到了分支「{v2}」，保存没有回退':
+    'The record you just saved ({v0} {v1}) was stored on branch “{v2}”. The save was not rolled back',
   '已拉取 {v0} 个主干版本': 'Pulled {v0} Main versions',
   已是最新: 'Already up to date',
   '合并：{v0}': 'Merged: {v0}',
@@ -545,8 +549,6 @@ export const collaborationEnglish: Record<string, string> = {
     'Showing an older Main plus your changes; {v0} Main versions are not merged in yet',
   '可以继续修改并推送；合并时这些主干版本一并并入，同一字段的冲突在合并预览里选择':
     'You can keep editing and pushing. These Main versions are merged in when the branch is merged; conflicts on the same field are chosen in the merge preview',
-  '这条分支已合并，未并入的主干版本含这次合并本身；用「查看主干」看合并后的数据，还有未推送的修改时用「另存为新分支…」继续':
-    'This branch has been merged, and the Main versions not merged in include that merge. Use “View Main” to see the merged data; use “Save as new branch…” to keep unpushed changes',
   查看主干: 'View Main',
   正在进入工作台: 'Opening the workbench',
   浏览器不支持: 'Browser not supported',
@@ -586,13 +588,9 @@ export const collaborationEnglish: Record<string, string> = {
   没能把修改完整写到新分支: 'Could not write all of the changes to the new branch',
   '修改保存在此设备；推送后工作台有查看权的成员可以看到，合并后才进入主干':
     'Changes are saved on this device. After you push, members who can view the workbench can see them; they reach Main once merged',
-  '已推送的版本成员可见；未推送 {v0} 项，只存在于此设备':
-    'Pushed versions are visible to members; {v0} unpushed changes exist only on this device',
   '已推送的版本成员可见；合并后才进入主干': 'Pushed versions are visible to members; they reach Main once merged',
   '这条分支的变更请求在审核中；再次推送会更新变更请求':
     'The change request for this branch is in review; pushing again updates the change request',
-  '此分支已合并，不能再推送。在分支芯片的下拉里选「主干」回到主干；还有未推送的修改时用「另存为新分支…」继续':
-    'This branch has been merged and cannot be pushed again. Choose Main in the branch chip menu to return to Main; use Save as new branch… to keep unpushed changes',
   '当前位置：主干': 'Current position: Main',
   '分支：{v0}': 'Branch: {v0}',
   仅在此设备: 'Only on this device',
@@ -881,7 +879,17 @@ export const collaborationEnglish: Record<string, string> = {
   先登录: 'Sign in first',
   进入工作台: 'open the workbench',
   '正在载入工作台…': 'Loading the workbench…',
-  '此设备第一次进入工作台，正在载入主干': 'This device is opening the workbench for the first time and is loading main',
+  '此设备第一次进入工作台，正在载入主干；载入完成之前不显示记录':
+    'This device is opening the workbench for the first time and is loading main; records appear once loading finishes',
+  载入已暂停: 'Loading paused',
+  载入没有完成: 'Loading did not finish',
+  '已载入 {v0} 个版本': 'Loaded {v0} versions',
+  '已载入 {v0} / 共 {v1} 个版本': 'Loaded {v0} of {v1} versions',
+  '恢复联网后点「重试」，从已载入的版本继续':
+    'Once you are back online, select Retry to continue from the versions already loaded',
+  另一个标签页的首次载入已中断: 'The first load in another tab was interrupted',
+  '此设备的存储空间不足，载入停在这里：释放此设备的存储空间后点「重试」，从已载入的版本继续':
+    'This device is out of storage space, so loading stopped here. Free up storage on this device, then select Retry to continue from the versions already loaded',
   '正在进入工作台…': 'Opening the workbench…',
   登录后进入工作台: 'Sign in to open the workbench',
   '上次请求还没有得到确认：可以按原请求确认结果或重试':
@@ -907,6 +915,7 @@ export const collaborationEnglish: Record<string, string> = {
   '打开这条记录所在的实体页，只看这一条': 'Open the entity page filtered to this record',
   改前: 'Before',
   改后: 'After',
+  返回: 'Back',
   返回列表: 'Back to list',
   继续载入: 'Load more',
   上次未完成上传的版本: 'Versions that did not finish uploading',
@@ -943,8 +952,18 @@ export const collaborationEnglish: Record<string, string> = {
   审计: 'Audit',
   主干保护: 'Main protection',
   还不是成员: 'Not a member yet',
-  '需要先接受工作台管理员发来的邀请。登录不会自动成为管理员。':
-    'Accept an invitation from a workbench administrator first. Signing in does not make you an administrator.',
+  '这里是成员共享的工作台，需要由工作台的管理员邀请加入：把收到的邀请链接粘贴到下面即可加入。登录不会自动成为管理员。':
+    'This is a workbench shared by its members. A workbench administrator has to invite you: paste the invitation link you received below to join. Signing in does not make you an administrator.',
+  '修改已保存在此设备的一条分支上（分支芯片显示它的名字），推送之前只有你能看到':
+    'Your change is saved on a branch on this device (the branch chip shows its name). Only you can see it until you push.',
+  '已推送到云端的同一条分支，工作台的成员现在可以看到；送审并合并进主干后才成为正式数据':
+    'Pushed to the same branch in the cloud; workbench members can see it now. It becomes official data once it is submitted for review and merged into main.',
+  '已推送到云端的同一条分支，工作台的成员现在可以看到；请求合并、由有合并权的成员合并进主干后才成为正式数据':
+    'Pushed to the same branch in the cloud; workbench members can see it now. It becomes official data once you request a merge and a member who can merge merges it into main.',
+  '已推送到云端的同一条分支，工作台的成员现在可以看到；合并到主干后才成为正式数据':
+    'Pushed to the same branch in the cloud; workbench members can see it now. It becomes official data once you merge it into main.',
+  '这些是已进入主干的修改，拉取不会覆盖你未推送的修改':
+    'These are changes already in main. Pulling never overwrites your unpushed changes.',
   无权访问: 'No access',
   '你已不是这个工作台的成员，此设备上的工作台副本已锁定。':
     'You are no longer a member of this workbench. The workbench copy on this device is locked.',
@@ -1086,6 +1105,137 @@ export const collaborationEnglish: Record<string, string> = {
   '已另存为新分支，原分支已跟上云端，原变更请求仍对应原分支；下一步是为新分支创建变更请求':
     'Saved as a new branch. The original branch now matches the cloud and its change request still points to it. Next: create a change request for the new branch',
   '已放弃本机修改，这条分支已跟上云端': 'Local changes discarded. This branch now matches the cloud',
+  已放弃这条分支上未推送的修改: 'Unpushed changes on this branch discarded',
+  '你已不是工作台的成员（被移出或被停用），账号仍保持登录。':
+    "You're no longer a member of the workbench (removed or deactivated). You're still signed in.",
+  '此设备保留并锁定了 {v0} 项未推送的修改。': 'This device kept and locked {v0} unpushed changes.',
+  '当时表单里未保存的输入没有保留。': 'Unsaved input in the form at that time was not kept.',
+  '重新被邀请加入后，这些修改解锁、可以继续：从邀请链接加入即可。':
+    'If you are invited again, these changes unlock and you can continue: just join from the invitation link.',
+  '这些修改只保存在此设备：退出不会删除它们，其他设备看不到；同一账号在此设备重新登录后仍在。':
+    "These changes are saved only on this device: signing out doesn't delete them and other devices can't see them. They're still here when you sign in again with the same account on this device.",
+  '{v0}：{v1} 项未推送的修改': '{v0}: {v1} unpushed changes',
+  '当前离线，不能推送；退出后要联网登录才能再打开这些修改':
+    "You're offline and can't push. After signing out you need to be online to sign in and open these changes again",
+  先去推送: 'Push first',
+  仍然退出: 'Sign out anyway',
+  已推送的版本成员可见: 'Pushed versions are visible to members',
+  '未推送 {v0} 项，只存在于此设备，其他设备与成员看不到':
+    "{v0} unpushed, only on this device; other devices and members can't see them",
+  '此设备的数据不会被浏览器自动清理；主动清除站点数据仍会丢失':
+    "The browser won't clear this device's data automatically; clearing the site's data yourself still deletes it",
+  浏览器可能在存储紧张或长期未使用时自动清理此设备的数据:
+    "The browser may clear this device's data automatically when storage runs low or the site goes unused for a long time",
+  '这条分支已合并，{v0} 项修改将在拉取时搬到一条以最新主干为起点的新分支':
+    'This branch has been merged. {v0} changes will move to a new branch based on the latest main when you pull',
+  '这条分支已合并，{v0} 项修改已搬到分支「{v1}」': 'This branch has been merged. {v0} changes moved to branch “{v1}”',
+  '这条分支已合并，修改与主干新版本不一致，没有搬：{v0}。可先导出清单，回到主干后重新录入需要保留的修改，再放弃这些修改':
+    'This branch has been merged, but your changes conflict with the new main versions and were not moved: {v0}. Export the list first, re-enter the changes you want to keep on main, then discard these changes',
+  搬到新分支: 'Move to a new branch',
+  查看搬到的分支: 'Open the new branch',
+  '{v0}（合并后的修改）': '{v0} (changes after merge)',
+  这条分支还没有合并: 'This branch has not been merged',
+  '先拉取主干的新版本，再搬到新分支': 'Pull the new main versions first, then move to a new branch',
+  没有可以关闭的条目: 'Nothing to close',
+  '已把 {v0} 项修改搬到分支「{v1}」': 'Moved {v0} changes to branch “{v1}”',
+  '修改与主干新版本不一致，没有搬；需要处理里写明了是哪几项':
+    'The changes conflict with the new main versions and were not moved; Needs attention lists which ones',
+  '已切到分支「{v0}」': 'Switched to branch “{v0}”',
+  '这条分支已合并，它在此设备上的这些修改都会丢掉，不再计入未推送；放弃后不能恢复，主干与合并的结果不变，你回到「主干」。':
+    'This branch has been merged. These changes on this device will be lost and no longer count as unpushed. This cannot be undone; main and the merge stay as they are, and you go back to main.',
+  未推送的修改将在拉取时搬到一条以最新主干为起点的新分支:
+    'Your unpushed changes will move to a new branch based on the latest main when you pull',
+  '拉取后这些修改搬到一条新分支；与主干新版本不一致时在需要处理里导出或放弃':
+    'Pulling moves these changes to a new branch; if they conflict with the new main versions, export or discard them in Needs attention',
+  '此分支已合并，不能再推送；未推送的修改在拉取时搬到一条新分支，与主干新版本不一致时在需要处理里导出或放弃':
+    'This branch has been merged and can no longer be pushed. Unpushed changes move to a new branch when you pull; if they conflict with the new main versions, export or discard them in Needs attention',
+  '这条分支已合并，未推送的修改与主干新版本不一致、没有搬；用「查看主干」看合并后的数据，在需要处理里导出或放弃这些修改':
+    'This branch has been merged, but your unpushed changes conflict with the new main versions and were not moved. Use “View main” to see the merged data, and export or discard these changes in Needs attention',
+  '拉取后回到主干，看到合并后的数据': 'Pulling takes you back to main, where you see the merged data',
+  '分支「{v0}」已合并': 'Branch “{v0}” has been merged',
+  '有未保存的输入：先保存或取消，再拉取': 'You have unsaved input: save or cancel it, then pull',
+  继续编辑: 'Keep editing',
+  拉取后回到主干: 'Pull to go back to main',
+  '此分支已合并，不能再推送；拉取后回到主干':
+    'This branch has been merged and can no longer be pushed. Pull to go back to main',
+  '这条分支已合并，未并入的主干版本含这次合并本身；拉取后回到主干，看到合并后的数据':
+    'This branch has been merged, and the main versions not yet included contain that merge. Pull to go back to main and see the merged data',
+  '已合并到主干，本机已在这次合并上；一并落地了之前没拉取的 {v0} 个主干版本':
+    'Merged into main. This device is now on this merge, along with {v0} earlier main versions you had not pulled',
+  '已合并到主干，本机已在这次合并上': 'Merged into main. This device is now on this merge',
+  '工作台仍在其他标签页里开着：关闭那些标签页后重试':
+    'The workbench is still open in other tabs: close those tabs and try again',
+  '「此设备上的数据」没有打开：联网后再试': '"Data on this device" did not open: try again when online',
+  '你现在没有编辑权：这些修改原样留在这条分支上，恢复编辑权后可以推送':
+    'You no longer have edit access: these changes stay on this branch as they are and can be pushed once edit access is restored',
+  你的角色已调整: 'Your role was changed',
+  '{v0} 把你的角色由「{v1}」改为「{v2}」': '{v0} changed your role from "{v1}" to "{v2}"',
+  '{v2} 把你改为{v0}：{v1} 项未推送的修改仍保留在此设备，恢复编辑权后即可推送；不再需要时可以放弃这些修改':
+    '{v2} made you {v0}: {v1} unpushed changes are still kept on this device and can be pushed once edit access is restored; if you no longer need them, you can discard them',
+  '不再需要时，可以到「此设备上的数据」移除这份副本。':
+    'If you no longer need it, you can remove this copy in "Data on this device".',
+  去推送: 'Go push',
+  '有 {v0} 项修改已在此设备上停留 {v1} 天未推送，只存在于此设备':
+    '{v0} changes have stayed unpushed on this device for {v1} days and exist only here',
+  稍后: 'Later',
+  进入工作台后才能导出修改清单: 'Enter the workbench to export the change list',
+  '标签页「{v0}」有未保存的输入：先在那里保存或取消，再退出':
+    'The tab "{v0}" has unsaved input: save or cancel it there, then sign out',
+  此设备上的数据: 'Data on this device',
+  此设备的存储不支持移除工作台副本: "This device's storage can't remove the workbench copy",
+  移除工作台副本: 'Remove workbench copy',
+  移除本机数据: 'Remove local data',
+  清除此账号的本机记录: "Clear this account's records on this device",
+  移除失败: 'Removal failed',
+  '只列出当前账号在此设备上的数据；其他账号的数据不在这里。':
+    "Only the current account's data on this device is listed; other accounts' data isn't shown here.",
+  '本站点共占用约 {v0} MB（整个站点的估算，不是单个副本）':
+    'This site uses about {v0} MB (an estimate for the whole site, not one copy)',
+  此设备上没有当前账号的数据: 'There is no data for the current account on this device',
+  本机数据: 'Local data',
+  未同步: 'Not synced',
+  '工作台副本：{v0}': 'Workbench copy: {v0}',
+  '未推送 {v0} 项': '{v0} unpushed',
+  已锁定: 'Locked',
+  正常: 'Normal',
+  '上次打开：{v0}': 'Last opened: {v0}',
+  还没有打开过: 'Not opened yet',
+  '移除未完成：{v0}。副本与本机记录保持原样，仍可打开；关闭仍占用它的标签页后重试':
+    "Removal didn't finish: {v0}. The copy and its records are unchanged and can still be opened; close the tabs still using it, then retry",
+  移除: 'Remove',
+  '失败：{v0}。关闭其他标签页后从这一项重试': 'Failed: {v0}. Close other tabs, then retry from this step',
+  '标签页「{v0}」有未保存的输入：先在那里保存或取消，再移除':
+    'The tab "{v0}" has unsaved input: save or cancel it there, then remove',
+  已从此设备移除工作台副本: 'Workbench copy removed from this device',
+  '标签页「{v0}」有未保存的输入': 'The tab "{v0}" has unsaved input',
+  全部移除并退出: 'Remove all and sign out',
+  '移除后此设备上不再有这个工作台的数据，无法恢复；云端的数据不受影响。':
+    "After removal this device no longer has this workbench's data and it can't be recovered; cloud data isn't affected.",
+  '将永久丢失 {v0} 项未推送的修改': '{v0} unpushed changes will be lost permanently',
+  '有 {v0} 个标签页开着工作台，移除时它们会离开':
+    '{v0} tabs have the workbench open; they will leave it when you remove',
+  '当前离线：移除后再次进入工作台需要联网':
+    "You're offline: after removal you need to be online to enter the workbench again",
+  '移除当前账号在此设备上的全部数据后退出账号，移除后无法恢复。':
+    "Removes all of the current account's data on this device, then signs out. This can't be undone.",
+  '工作台副本「{v0}」：将永久丢失 {v1} 项未推送的修改':
+    'Workbench copy "{v0}": {v1} unpushed changes will be lost permanently',
+  '本机数据：未同步，移除后无法恢复': "Local data: not synced and can't be recovered after removal",
+  此前版本留下的设备共用本机库不在移除范围: 'The shared local database left by earlier versions is not removed',
+  先去备份: 'Back up first',
+  '可能还有标签页没有应答（例如被浏览器挂起的后台标签页），其中未保存的输入在退出后会丢失':
+    'Some tabs may not have answered (for example background tabs the browser suspended); their unsaved input is lost when you sign out',
+  工作台副本已移除: 'Workbench copy removed',
+  '此设备上的工作台副本已移除，页面不会自动重新载入。需要时点「重新载入」，从云端重新载入工作台。':
+    'The workbench copy on this device was removed and the page won\'t reload by itself. Click "Reload" to load the workbench from the cloud again.',
+  重新载入: 'Reload',
+  导出修改清单: 'Export change list',
+  修改清单: 'changes',
+  实体: 'Entity',
+  '你现在是{v0}：{v1} 项未推送的修改仍保留在此设备，恢复编辑权后即可推送；不再需要时可以放弃这些修改':
+    'You are now {v0}: {v1} unpushed changes are still kept on this device and can be pushed once edit access is restored. Discard them if you no longer need them',
+  '这条分支在此设备上的修改与没推送的版本都会丢掉，回到云端已确认的版本；放弃后不能恢复，你的角色不变。其他分支上的修改不受影响。':
+    "This branch's changes and unpushed versions on this device will be lost and it returns to the version confirmed in the cloud. This can't be undone and your role doesn't change. Changes on other branches are not affected.",
   '这条分支在本机已有变化，无法按原请求重试':
     'This branch has changed on this device, so the original request cannot be retried',
   还没进入工作台: 'You have not entered the workbench yet',

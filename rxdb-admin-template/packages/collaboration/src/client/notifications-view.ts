@@ -1,4 +1,5 @@
 import type { Notice, RequestNoticeKind } from '../model.js';
+import { roleLabel } from '../roles.js';
 import type { CollaborationController } from './controller.js';
 import {
   badge,
@@ -43,17 +44,21 @@ export function notificationsView(
   open: (notice: Notice) => void
 ): HTMLElement {
   const data = controller.snapshot!;
-  const view = section(tx('通知（{v0} 条未读）', { v0: data.unread }), {
+  // 需要处理条目承接的通知（ADMIN-US-233 AC#1，同一事件只进一个入口）：本机不列出、不计未读，条目消失时由内核标为已读
+  const held = controller.heldNotices;
+  const shown = data.notifications.filter(notice => !held.has(notice.id));
+  const unread = data.unread - data.notifications.filter(notice => held.has(notice.id) && !notice.read).length;
+  const view = section(tx('通知（{v0} 条未读）', { v0: unread }), {
     icon: 'bell',
     description:
       '有人请你审核或合并、你审核过的变更请求有了新版本、订阅的变更请求有新动态，或有人在讨论里提及你时收到通知'
   });
-  if (!data.notifications.length) {
+  if (!shown.length) {
     view.append(emptyState('inbox', '暂无通知', '订阅一条变更请求，或等其他成员在讨论里提及你'));
     return view;
   }
   const list = element('ul', '', 'divide-y divide-base-300 rounded-box border border-base-300');
-  for (const notice of [...data.notifications].reverse()) {
+  for (const notice of [...shown].reverse()) {
     const item = element('li');
     item.append(rowOf(controller, perform, open, notice));
     list.append(item);
@@ -78,7 +83,42 @@ function rowOf(
 ): HTMLButtonElement {
   if (notice.kind === 'invite-declined') return declinedRow(controller, perform, open, notice);
   if (notice.kind === 'protection') return protectionRow(controller, perform, open, notice);
+  if (notice.kind === 'role-changed') return roleRow(controller, perform, open, notice);
   return requestRow(controller, perform, open, notice);
+}
+
+/**
+ * 我的角色被调整的一行（ADMIN-US-233 AC#2）：写明调整人、原角色与新角色；点开即标为已读，留在通知页。
+ */
+function roleRow(
+  controller: CollaborationController,
+  perform: Perform,
+  open: (notice: Notice) => void,
+  notice: Extract<Notice, { kind: 'role-changed' }>
+): HTMLButtonElement {
+  const { actorId, from, to } = notice.details;
+  const text = element('span', '', 'min-w-0 flex-1 space-y-0.5');
+  const title = element('span', '', 'flex flex-wrap items-center gap-2');
+  title.append(
+    element('span', '你的角色已调整', notice.read ? 'break-words' : 'break-words font-semibold'),
+    badge(roleLabel(to), 'info')
+  );
+  const change = withUserContent(
+    '{v0} 把你的角色由「{v1}」改为「{v2}」',
+    {
+      v0: personName(controller.snapshot!.members, actorId, controller.user),
+      v1: tx(roleLabel(from)),
+      v2: tx(roleLabel(to))
+    },
+    'v0',
+    'block text-sm'
+  );
+  const meta = element('span', '', 'flex flex-wrap items-center gap-x-2 text-xs text-base-content/70');
+  meta.append(timeElement(notice.at));
+  text.append(title, change, meta);
+  const node = row(controller, perform, notice, { icon: 'users', text }, async () => open(notice));
+  node.dataset['noticeKind'] = 'role-changed';
+  return node;
 }
 
 /**

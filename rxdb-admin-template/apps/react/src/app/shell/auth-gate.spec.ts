@@ -5,7 +5,10 @@ const mocks = vi.hoisted(() => ({
   session: { initialize: async (): Promise<void> => undefined, user: null as { id: string } | null },
   database: { config: { identity: undefined as { scope: string; subject: string } | undefined } }
 }));
-vi.mock('@rxdb-admin-template/collaboration/auth', () => ({ authSession: () => mocks.session }));
+vi.mock('@rxdb-admin-template/collaboration/auth', async importOriginal => ({
+  ...(await importOriginal<typeof import('@rxdb-admin-template/collaboration/auth')>()),
+  authSession: () => mocks.session
+}));
 vi.mock('../rxdb/setup_rxdb', () => ({ default: () => mocks.database }));
 
 const request = () => ({ request: new Request(`${window.location.origin}/dashboard?tab=1`) });

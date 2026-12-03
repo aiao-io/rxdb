@@ -121,24 +121,24 @@ capabilities: [rxdb:US-029, rxdb:US-039]
 - `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— 不改接口：订阅 ADMIN-US-227 补上的授权快照变化；单测桩（`client/team.testing.ts`）能发出降权与恢复两次变化
 - `rxdb-admin-template/packages/collaboration/src/client/team-tasks.ts` —— 增加锁定工作台副本并关库的入口，`logout()` 不再用于撤权；条目上的「放弃修改」复用 ADMIN-US-232 的另起分支与改指
 - `rxdb-admin-template/packages/collaboration/src/client/task-ledger.ts` —— 撤权置工作台级记录里的锁定标记（工作台级记录由 ADMIN-US-237 新增），守卫据此在刷新后落到无权访问页；不再调用按账号锁定的 `lock()`
-- `rxdb-admin-template/packages/collaboration/src/client/access-change.ts`（新增）—— 权限变化条目的派生来源（经 ADMIN-US-232 的来源接口登记）、无权访问页上说明 `space-left-notice` 的原生 DOM、通知扣除里角色变更这一类
+- `rxdb-admin-template/packages/collaboration/src/client/access-change.ts`（新增）—— 权限变化条目（`permissionItem()`：读到这次降权的角色变更通知时写明调整人、`relatesTo` 指向它）、条目覆盖的通知（`coveredNotices()`：未读、变更后没有编辑权的全部）与条目消失后待补发的已读（`pendingReads()` / `writePendingReads()`，按 身份 × 工作台 记在本机记录里）
+- `rxdb-admin-template/packages/collaboration/src/client/sync-workbench.ts` —— 内核现算权限变化条目；`#followNoticeReads()` 把覆盖的通知登记给控制器，条目在授权已知时消失就经 `read_notice` 标为已读，离线或没有完成的记进本机记录、联网后补发
+- `rxdb-admin-template/packages/collaboration/src/client/branch-context.ts`、`client/mount.ts` —— 落后主干的常驻提示在没有编辑权时改写下一步（恢复编辑权后可以推送，AC#11）；点开角色变更通知留在通知页
+- `rxdb-admin-template/packages/collaboration/src/client/device-copy.ts` —— 移除工作台副本时一并清掉待补发的已读
 - `rxdb-admin-template/packages/collaboration/src/client/attention.ts`（ADMIN-US-227 新增，ADMIN-US-232 扩展形状与类型表）—— 登记 `permission` 类型与它的两个动作，以及它在通知扣除里的匹配规则
-- `rxdb-admin-template/packages/collaboration/src/client/notifications-view.ts` —— 渲染角色变更通知（今天每条通知都按变更请求渲染），行上带 `data-notice-kind`
-- `rxdb-admin-template/packages/collaboration/src/server/membership.ts` —— `member` 命令写角色变更通知
-- `rxdb-admin-template/packages/collaboration/src/server/pg-workspace.ts` —— 通知行的读写带上 `kind`、`details` 与可空的 `pr_id`
-- `rxdb-admin-template/packages/collaboration/src/model.ts` —— `Notice` 增加类别与详情；新增通知类别清单，本故事登记角色变更
-- `rxdb-admin-template/packages/collaboration/src/rows.ts` —— `noticeColumns` 与 `noticeOf()` 带上新列
-- `rxdb-admin-template/packages/collaboration/src/reader.ts` —— 通知窗口读取新列
+- `rxdb-admin-template/packages/collaboration/src/client/notifications-view.ts` —— 渲染角色变更通知（调整人、原角色与新角色，行上带 `data-notice-kind="role-changed"`）；控制器登记的被条目覆盖的通知不列出、不计未读
+- `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— `heldNotices` 与 `holdNotices()`：内核登记的被条目覆盖的通知（只在本页有效，不落盘）
+- `rxdb-admin-template/packages/collaboration/src/server/membership.ts` —— `member` 命令写角色变更通知：调整前后都是有效成员、权限集合确实变了、不是调整自己时写给被调整的人，详情是调整人、原角色、新角色与变更后的权限集合
+- `rxdb-admin-template/packages/collaboration/src/model.ts` —— 通知类别清单登记 `role-changed`，详情类型 `RoleNoticeDetails`；类别列与详情列及其读写（`pg-workspace.ts`、`rows.ts`、`reader.ts`）已随 ADMIN-US-245 的迁移 `202612020245_invitation_preview_decline.sql` 交付，本故事不另加迁移
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 条目、说明条、通知与拒绝原因的词条
-- `rxdb-admin-template/supabase/migrations/` —— 新增一条迁移（新增）：通知表放开 `pr_id` 非空、增加 `kind` 与 `details`，投影带出新列
-- `rxdb-admin-template/deploy/migrations.json` —— 登记新迁移的回滚说明
 - `rxdb-admin-template/apps/react/src/app/app.tsx` —— 接「工作台被锁定」事件，交给工作台守卫重新判定、显示无权访问页
 - `rxdb-admin-template/apps/angular/src/app/app.ts` —— 同上
 - `rxdb-admin-template/apps/vue/src/app/app-layout.vue` —— 同上
 - `rxdb-admin-template/packages/collaboration/src/server/engine.spec.ts` —— 角色变更通知的写入条件：有变化才写、失去查看权不写、不通知操作者自己
 - `rxdb-admin-template/packages/collaboration/src/client/controller.spec.ts` —— 降权留在工作台、命令被拒后的重读、移出后锁定副本、离线后补判
 - `rxdb-admin-template/packages/collaboration/src/client/task-ledger.spec.ts` —— 工作台级的锁定标记与刷新后的判定；本机数据不受影响
-- `rxdb-admin-template/packages/collaboration/e2e/collaboration.spec.ts` —— 改写降权用例，补恢复、重新加入、多标签页与绕过界面的负例
+- `rxdb-admin-template/packages/collaboration/src/client/access-change.spec.ts`、`client/sync-workbench.spec.ts`、`client/notifications-view.spec.ts`、`client/branch-context.spec.ts` —— 条目、覆盖与补发已读、通知行与扣除、只读时的落后提示
+- `rxdb-admin-template/packages/collaboration/e2e/shell/permission-change.spec.ts` —— 三端用例：降权、放弃修改、恢复（含另一台设备上的已读）、角色变更通知的两个场景、断连降权、三个标签页、被移出与重新加入、只读后拉取、绕过界面的负例、未保存输入
 
 ## References
 
