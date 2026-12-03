@@ -3,7 +3,8 @@ import { featureCatalog } from './feature-catalog';
 export const CODING_EN = {
   'apps.coding.liveOverlay': 'Live updates',
   'apps.coding.previewFile': 'Preview text',
-  'apps.coding.previewLimit': 'Text preview supports files up to 512 KiB.',
+  'apps.coding.previewLimit':
+    'This file exceeds the 512 KiB overlay limit. Its contents were not synchronized; the metadata stays visible.',
   'apps.coding.refreshOverlay': 'Refresh remote changes',
   'apps.coding.added': 'Added',
   'apps.coding.modified': 'Modified',
@@ -83,7 +84,7 @@ export const CODING_EN = {
 export const CODING_ZH = {
   'apps.coding.liveOverlay': '实时更新',
   'apps.coding.previewFile': '预览文本',
-  'apps.coding.previewLimit': '文本预览支持 512 KiB 以内的文件。',
+  'apps.coding.previewLimit': '此文件超过 512 KiB 的 overlay 上限，内容未同步；元数据仍显示。',
   'apps.coding.refreshOverlay': '刷新远程更改',
   'apps.coding.added': '新增',
   'apps.coding.modified': '修改',

@@ -8,7 +8,7 @@ import { runTextTurn } from './text-turn.mjs';
 const disconnected = Symbol('disconnected');
 
 /** 单条已授权连接只有一个执行中的回合。问题凭证仅对发出它的回合有效。 */
-export function turnChannel({ cwd, env, readRepository, capture }, send) {
+export function turnChannel({ cwd, env, readRepository, capture, mintHostTicket }, send) {
   const overlay = overlayChannel(capture, send);
   const fileRules = new Map();
   const resumable = new Set();
@@ -130,6 +130,10 @@ export function turnChannel({ cwd, env, readRepository, capture }, send) {
 
   function command(frame) {
     if (['overlay_pull', 'overlay_read', 'overlay_ack'].includes(frame.kind)) return overlay(frame);
+    if (frame.kind === 'host_ticket') {
+      const ticket = typeof mintHostTicket === 'function' ? mintHostTicket(frame.origin) : null;
+      return ticket ? send({ kind: 'host_ticket', ...ticket }) : send({ kind: 'host_ticket', error: 'unavailable' });
+    }
     if (frame.kind === 'repository') return repository();
     if (frame.kind === 'sessions' || frame.kind === 'messages') return history(frame);
     if (frame.kind === 'prompt') return prompt(frame.text, frame.resume);

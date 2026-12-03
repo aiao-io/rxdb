@@ -65,3 +65,26 @@ test('operator pairs a browser on loopback, probes the session, then revokes it'
   assert.equal(revoked.status, 401);
   assert.equal(revoked.headers.get('aiao-gateway-time'), null);
 });
+
+test('宿主页与协议模块只按 Host 放行，并带 COEP 嵌入所需的 CORP 头', async t => {
+  const gateway = await startLoopback(origin);
+  t.after(() => gateway.close());
+  for (const route of ['/overlay-host.html', '/overlay-host.js', '/overlay-host-port.mjs', '/overlay-limits.mjs']) {
+    const response = await fetch(gateway.url + route);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cross-origin-resource-policy'), 'cross-origin');
+    assert.equal(response.headers.get('cross-origin-embedder-policy'), 'credentialless');
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+  const html = await (await fetch(gateway.url + '/overlay-host.html')).text();
+  assert.match(html, /bootOverlayHost/u);
+  const wrongHost = await new Promise((resolve, reject) => {
+    httpRequest(gateway.url + '/overlay-host.html', { headers: { Host: 'example.invalid' } }, res => {
+      res.resume();
+      resolve(res.statusCode);
+    })
+      .on('error', reject)
+      .end();
+  });
+  assert.equal(wrongHost, 403);
+});

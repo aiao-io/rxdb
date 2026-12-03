@@ -314,7 +314,7 @@ Aiao Desktop 的首个原生安装版使用 Tauri 2 作为桌面宿主，首版�
 - overlay 协议与存储：US-214 v1 由远程网关通过应用层协议发送快照、带版本号的增量与回执；桌面以本地 RxDB 实体持久化，不把远端网关当作 RxDB replication backend。RxDB 网关远端角色另随平台 US-712 阶段 B 立项。文件字节不进入变更日志，按需走外置载荷通道（manifest + 字节区间拉取），以支持提交后清理。
 - 同步方向：US-214 v1 只回显远程未提交变更到本地，提供冲突提示与裁决；本地变更回写远程工作树不在 v1，列为候选阶段，另行评审后才可实施。
 - 引擎范围：一期只接 Claude Code（Agent SDK 驱动）；事件信封按引擎无关的超集 schema 设计，Codex 二期经 app-server 接入（[ADESK-US-213](stories/application/ADESK-US-213-remote-coding-client.md) 候选阶段 C）。
-- 注入落点与存储域边界（Q5 待确认，以下为待评审设计，不能作为授权写入 Finder 的依据）：overlay 回显通道是对 [D-25](#d-25aiao-code-显式文件复制与嵌入边界)「显式复制、两个独立存储域」的扩展——v1 仅限 workbench 自有 OPFS git 项目与嵌入桌面的工作区绑定会话；工作区绑定会话的注入写入桌面侧仓库工作树（出现在 GitHub 工作台 SCM 与 git 面板、可被本地暂存与提交）；桌面文件夹绑定会话不接收注入（除非用户显式确认）；github: 虚拟仓库会话不支持。注入落点与资格以 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的落点 AC 为准。
+- 注入落点与存储域边界（2026-12-03 依 Q5 推荐项确认）：overlay 回显通道是对 [D-25](#d-25aiao-code-显式文件复制与嵌入边界)「显式复制、两个独立存储域」的扩展——v1 仅限 workbench 自有 OPFS git 项目与嵌入桌面的工作区绑定会话；工作区绑定会话的注入写入桌面侧仓库工作树（出现在 GitHub 工作台 SCM 与 git 面板、可被本地暂存与提交）；桌面文件夹绑定会话不接收注入（除非用户显式确认）；github: 虚拟仓库会话不支持。注入后的内容是工作树里普通的未提交改动，随会话的存储与备份语义处理；overlay 集合本身不进 Finder 虚拟磁盘投影与桌面备份。注入落点与资格以 [US-413](../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的落点 AC 为准。US-214 的「立项时二选一」三项（Q9）同日定案：无 GitHub 远端的远程仓库拒收并提示；单文件超过 512 KiB 拒收并提示原因；传输走网关 WebSocket（宿主页 + 一次性票据）。
 
 ## D-31：远程网关的授权边界
 

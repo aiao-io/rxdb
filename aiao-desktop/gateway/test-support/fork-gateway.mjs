@@ -3,6 +3,7 @@ import { once } from 'node:events';
 
 export async function forkGateway(t, origin, fixture) {
   const child = fork(new URL('./restart-gateway.mjs', import.meta.url), [], { execArgv: [], silent: true });
+  child.stderr?.on('data', chunk => process.stderr.write(`[gateway:${child.pid}] ${chunk}`));
   const exited = once(child, 'exit');
   t.after(async () => {
     if (child.connected) child.disconnect();

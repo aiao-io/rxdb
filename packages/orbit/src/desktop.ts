@@ -34,6 +34,62 @@ export const DESKTOP_PROP = 'orbit.desktop';
 /** 桌面传给 Aiao Code 的当前工作区标识；只传不透明的 projectId。 */
 export const DESKTOP_WORKSPACE_PROJECT_ID_PROP = 'aiao-desktop.workspace-project-id';
 
+/** 桌面推给 Aiao Code 的 overlay 回显绑定事件；载荷是一次性宿主票据与网关宿主页地址。 */
+export const OVERLAY_BINDING_EVENT = 'aiao-desktop.overlay.binding';
+
+/** 宿主票据的写法与配对令牌一致：43 位 base64url，不进 URL、日志或桌面备份。 */
+const TICKET_TOKEN = /^[A-Za-z\d_-]{43}$/;
+
+/** overlay 回显绑定：把工作台当前项目接到一台已配对网关的宿主页。 */
+export interface DesktopOverlayBinding {
+  /** 绑定生效的桌面工作区项目；工作台只在当前项目等于它时拉取。 */
+  readonly projectId: string;
+  /** 网关宿主页的完整地址，只接受精确的 `/overlay-host.html` 路径。 */
+  readonly hostPageUrl: string;
+  /** 一次性宿主票据；用后即焚，过期或撤销后由桌面再推新绑定。 */
+  readonly ticket: string;
+  /** 票据换取的会话只接受来自这个来源的工作台页面。 */
+  readonly ticketOrigin: string;
+  /** 票据到期时间（毫秒纪元），用于界面与测试判断时效。 */
+  readonly expiresAt: number;
+}
+
+/** 校验桌面推送的 overlay 绑定；跨窗口消息来自任意来源，先判断再使用。 */
+export function readOverlayBinding(value: unknown): DesktopOverlayBinding {
+  if (!isRecord(value)) throw invalid('overlay 绑定必须是对象');
+  onlyKeys(value, ['projectId', 'hostPageUrl', 'ticket', 'ticketOrigin', 'expiresAt'], 'overlay 绑定');
+  const projectId = value['projectId'];
+  if (typeof projectId !== 'string' || !projectId || projectId.length > 64)
+    throw invalid('overlay 绑定的 projectId 无效');
+  const hostPageUrl = value['hostPageUrl'];
+  if (typeof hostPageUrl !== 'string') throw invalid('overlay 绑定的宿主页地址无效');
+  try {
+    const url = new URL(hostPageUrl);
+    if (
+      !['https:', 'http:'].includes(url.protocol) ||
+      url.origin !== hostPageUrl.slice(0, url.origin.length) ||
+      `${url.pathname}${url.search}${url.hash}` !== '/overlay-host.html'
+    )
+      throw new Error();
+  } catch {
+    throw invalid('overlay 绑定的宿主页地址无效');
+  }
+  const ticket = value['ticket'];
+  if (typeof ticket !== 'string' || !TICKET_TOKEN.test(ticket)) throw invalid('overlay 绑定的票据无效');
+  const ticketOrigin = value['ticketOrigin'];
+  if (typeof ticketOrigin !== 'string') throw invalid('overlay 绑定的票据来源无效');
+  try {
+    const origin = new URL(ticketOrigin);
+    if (!['https:', 'http:'].includes(origin.protocol) || origin.origin !== ticketOrigin)
+      throw invalid('overlay 绑定的票据来源无效');
+  } catch {
+    throw invalid('overlay 绑定的票据来源无效');
+  }
+  const expiresAt = value['expiresAt'];
+  if (typeof expiresAt !== 'number' || !Number.isSafeInteger(expiresAt)) throw invalid('overlay 绑定的到期时间无效');
+  return Object.freeze({ projectId, hostPageUrl, ticket, ticketOrigin, expiresAt });
+}
+
 /**
  * 能力名取值全集，清单 `capabilities` 逐项声明，默认拒绝。读写分开授权的能力用 `:read` / `:write` 区分；
  * `appearance` 只读，写入另外声明 `appearance:write`；`clipboard` 与 `filesystem` 同理读写分开。
@@ -587,6 +643,8 @@ export interface OrbitDesktop {
   readonly filesystem: DesktopFilesystemClient;
   /** Git 工作区。 */
   readonly workspace: DesktopWorkspaceClient;
+  /** 订阅桌面推送的 overlay 回显绑定；载荷校验失败或来源不符直接忽略。返回退订函数。 */
+  readonly onOverlayBinding: (handler: (binding: DesktopOverlayBinding) => void) => () => void;
 }
 
 /** 每个方法的参数。键是方法名（线上请求名是 `desktop.<方法名>`）。 */
@@ -1895,6 +1953,7 @@ export function getDesktop(client: OrbitClient): OrbitDesktop | undefined {
     },
     workspace: {
       call: request => callWorkspace(client, request)
-    }
+    },
+    onOverlayBinding: handler => listen(client, OVERLAY_BINDING_EVENT, readOverlayBinding, handler)
   };
 }

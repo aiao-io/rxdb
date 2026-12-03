@@ -37,5 +37,5 @@ Aiao Desktop 作为本地控制面和仿真显示面，让用户在当前桌面�
 - 当前浏览器版或 PWA 自动获得远程执行能力。
 - 把任意公网地址或未知机器变成无需授权的远程代理。
 - 像素级复制整台远程操作系统桌面，以及音频、摄像头、USB 和操作系统级设备转发。
-- 把远程应用数据自动写入本地虚拟磁盘、桌面备份或本地应用数据库（[ADESK-US-214](../stories/application/ADESK-US-214-working-tree-overlay-sync.md) 的未提交变更 overlay 同步除外：只同步元数据 + 外置载荷，不进入 Finder 虚拟磁盘投影与桌面备份，提交后清理）。
+- 把远程应用数据自动写入本地虚拟磁盘、桌面备份或本地应用数据库（[ADESK-US-214](../stories/application/ADESK-US-214-working-tree-overlay-sync.md) 的未提交变更 overlay 同步除外：overlay 集合只同步元数据 + 外置载荷，不进入 Finder 虚拟磁盘投影与桌面备份，提交后清理；经 US-413 通道注入工作台会话的未提交改动按该会话的存储与备份语义处理）。
 - 为远程机器提供 root、管理员或超出应用授权范围的隐式权限。

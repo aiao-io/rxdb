@@ -5,6 +5,8 @@ export interface WorkbenchRemoteBatch {
   readonly cursor: string;
   readonly files: WorkbenchFiles;
   readonly removedPaths: readonly string[];
+  /** 超过传输上限被宿主拒收的行；理由随批次透传，由接收端提示用户。 */
+  readonly rejected?: readonly { path: string; reason: string }[];
 }
 
 /** 已认证配对的稳定标识；重连时复用，更换目标或仓库时必须改变。 */
@@ -32,6 +34,7 @@ export function createRemoteWorktreeReceiver(
   report: (cause: unknown) => void
 ) {
   let active: AbortController | undefined;
+  const reportedRejects = new Set<string>();
   const stop = (): void => {
     active?.abort();
     active = undefined;
@@ -54,6 +57,11 @@ export function createRemoteWorktreeReceiver(
             sourceId: snapshot.sourceId,
             signal
           });
+          /* 超限拒收行不在文件树出现，逐个路径在问题面板提示一次原因，不做静默丢弃。 */
+          const fresh = (batch.rejected ?? []).filter(row => !reportedRejects.has(row.path));
+          for (const row of fresh) reportedRejects.add(row.path);
+          if (fresh.length && !signal.aborted)
+            report(new Error(`远程文件超过 512 KiB 传输上限，未注入：${fresh.map(row => row.path).join('、')}`));
           if (!signal.aborted && session.state.projectId === projectId && revision !== session.state.revision)
             changed();
         };

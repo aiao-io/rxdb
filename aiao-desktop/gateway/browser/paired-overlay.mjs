@@ -48,7 +48,7 @@ async function seedWorktree(root, git) {
   );
 }
 
-export async function pairedOverlay(t, { restartable = false, seedRepository = true } = {}) {
+export async function pairedOverlay(t, { restartable = false, seedRepository = true, browserArgs = [] } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'adesk-overlay-match-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const git = (...args) => run('git', args, { cwd: root });
@@ -61,7 +61,7 @@ export async function pairedOverlay(t, { restartable = false, seedRepository = t
       await restartableGateway(t, desktop.origin, root, certificate.tls)
     : await operatorGateway(desktop.origin, 'fixture-not-a-credential', { overlayRoot: root });
   if (!restartable) t.after(() => gateway.close());
-  const args = ['--disable-gpu'];
+  const args = ['--disable-gpu', ...browserArgs];
   if (certificate) args.push(`--ignore-certificate-errors-spki-list=${certificate.publicKeyHash}`);
   const browser = await chromium.launch({ args });
   t.after(() => browser.close());

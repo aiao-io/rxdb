@@ -1,5 +1,6 @@
 import type { OverlayRow } from './overlay-store';
 
+/** 预览上限；与网关 `gateway/overlay-limits.mjs` 的 OVERLAY_MAX_BYTES 保持一致。 */
 export const OVERLAY_PREVIEW_BYTES = 512 * 1024;
 type Version = Pick<OverlayRow, 'path' | 'version' | 'size' | 'oid'>;
 type Read = (offset: number, length: number) => Promise<Record<string, unknown>>;

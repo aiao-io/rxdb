@@ -12,8 +12,8 @@ export function overlayFeed(read) {
     }
     const scope = JSON.stringify([identity.origin, identity.branch]);
     const baseline = committed?.scope === scope && cursor === committed.cursor ? committed.versions : null;
-    const versions = new Map(rows.map(row => [row.path, row.version]));
-    const changed = baseline ? rows.filter(row => baseline.get(row.path) !== row.version) : rows;
+    const versions = new Map(rows.map(row => [row.path, { version: row.version, size: row.size ?? 0 }]));
+    const changed = baseline ? rows.filter(row => baseline.get(row.path)?.version !== row.version) : rows;
     const removed = baseline ? [...baseline.keys()].filter(path => !versions.has(path)) : [];
     pending = { scope, cursor: randomUUID(), versions };
     return { identity, full: !baseline, cursor: pending.cursor, rows: changed, removed };
@@ -26,7 +26,11 @@ export function overlayFeed(read) {
     return true;
   }
   function offered(path, version) {
-    return typeof version === 'string' && (pending ?? committed)?.versions.get(path) === version;
+    return typeof version === 'string' && (pending ?? committed)?.versions.get(path)?.version === version;
   }
-  return { pull, ack, offered };
+  function sizeOf(path, version) {
+    const row = (pending ?? committed)?.versions.get(path);
+    return row?.version === version ? row.size : null;
+  }
+  return { pull, ack, offered, sizeOf };
 }

@@ -28,7 +28,7 @@ capabilities: []
 - **overlay 实体**：以仓库为单位记录未提交变更——路径、内容哈希、基线提交、变更类型（新增/修改/删除）、设备、时间戳；同一路径收敛到最新状态。
 - **远程端捕获**：agent 网关观察远程 git 工作树（未提交变更经 git 状态与内容哈希得出），通过应用层协议发送快照、带版本号的增量与回执。
 - **本地存储与同步**：桌面以本地 RxDB 实体持久化 overlay（沿用 [ADESK-US-102](../desktop/ADESK-US-102-local-data-and-real-disk.md) 的本地 SQLite 存储）；v1 仅远程到本地，断线后按版本增量补齐。该协议不依赖网关 RxDB 或 RxDB replication backend；RxDB 网关同步能力另随平台 US-712 阶段 B 评审。
-- **本地注入与仓库配对**：按规范化 origin URL + 分支把远程工作树绑定到本地仓库（GitHub 工作台条目或 Aiao Code 项目）；同步到本地的 overlay 状态经桌面传递远程目标连接信息，由 Aiao Code 按 [US-413](../../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的通道拉取注入（注入落点与本地 git 提交路径的边界以 US-413 的落点 AC 为准）。v1 只回显远程变更；本地编辑写回远程工作树列为候选阶段。没有 GitHub 远端时是否接收只读回显，待 Q9 拍板。
+- **本地注入与仓库配对**：按规范化 origin URL + 分支把远程工作树绑定到本地仓库（GitHub 工作台条目或 Aiao Code 项目）；同步到本地的 overlay 状态经桌面传递远程目标连接信息，由 Aiao Code 按 [US-413](../../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的通道拉取注入（注入落点与本地 git 提交路径的边界以 US-413 的落点 AC 为准）。v1 只回显远程变更；本地编辑写回远程工作树列为候选阶段。没有 GitHub 远端的远程仓库拒收同步并提示（Q9 拍板，2026-12-03）。
 - **提交检测与清理**：任一端 git 提交（HEAD/索引变化）后，对应路径的 overlay 行被清理（软删 + 清扫）；跨端交接以 git 为准——提交只推进本端 HEAD，另一端经 git pull/push 拿到后再完成清理与注入移除；本地端清理心跳由桌面运行、远程端由网关运行；清理幂等，重启与重复清扫无副作用、不复活。
 - **冲突**：同一文件两端各改（同基线不同内容）时进入冲突态，保留双方内容，由用户裁决，裁决界面在 Aiao Code 编辑器内（与注入边界裁决复用同一交互）；裁决规则对齐本仓库已接受的「同步冲突与 git 一致」决策。
 
@@ -39,6 +39,8 @@ capabilities: []
 - 全量文件备份与恢复（[ADESK-US-111](../desktop/ADESK-US-111-backup-and-storage-health.md) 的职责）；把远程文件自动写入本地虚拟磁盘 Finder。
 - 二进制大文件的增量同步与差异压缩：v1 按整文件内容同步，超限行为见 AC，不承诺 patch 级增量。
 - 子模块、符号链接与 `.gitignore` 外文件的同步语义（技术笔记记录风险，另行验收）。
+
+> 注入落点例外（Q5 拍板，2026-12-03）：overlay 集合本身不进 Finder 虚拟磁盘投影与桌面备份；经 [US-413](../../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 通道注入工作台会话的未提交改动是会话工作树里普通的内容，随该会话的存储与备份语义处理，不在上述「不写入 Finder」之列。桌面文件夹绑定会话不接收注入，github: 虚拟仓库会话不支持。
 
 ## 交付阶段
 
@@ -57,11 +59,11 @@ capabilities: []
 | 3   | 同一路径连续多次变更                                    | 等待同步收敛                        | overlay 按路径收敛到最新状态，不重复堆积历史行                                                                                                                                          | ✅   |
 | 4   | 复制通道中断后恢复                                      | 重连并等待增量补齐                  | 中断期间的变更补齐，不重放旧状态                                                                                                                                                        | ✅   |
 | 5   | 本地编辑了 overlay 中的文件                             | 检查 v1 同步方向                    | 本地编辑不会写回远程工作树；该能力属于候选阶段                                                                                                                                          | ✅   |
-| 6   | 同一文件两端各改（同基线不同内容）                      | 在 Aiao Code 编辑器内查看并裁决冲突 | 双方内容都保留在冲突态，裁决只改变本地注入结果，不静默覆盖任何一端                                                                                                                      | ⚠️   |
+| 6   | 同一文件两端各改（同基线不同内容）                      | 在 Aiao Code 编辑器内查看并裁决冲突 | 双方内容都保留在冲突态，裁决只改变本地注入结果，不静默覆盖任何一端                                                                                                                      | ✅   |
 | 7   | 任一端 git 提交了某路径的变更                           | 等待清理                            | 对应 overlay 行被清理，该路径此后以 git 同步为准；已提交内容不被 overlay 旧状态覆盖                                                                                                     | ✅   |
 | 8   | 清理后重启网关与桌面                                    | 重复清扫并重开                      | 已清理的行不复活；重复清扫无副作用                                                                                                                                                      | ✅   |
-| 9   | 桌面里打开 Aiao Code 窗口                               | 查看远程变更                        | 远程未提交变更出现在 Aiao Code 的文件树与编辑器里（注入语义以 [US-413](../../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的 AC 为准）                       | ⚠️   |
-| 10  | 单个文件内容超过传输上限                                | 触发同步                            | 行为明确：分块同步或拒收并提示原因，不静默截断                                                                                                                                          | ⚠️   |
+| 9   | 桌面里打开 Aiao Code 窗口                               | 查看远程变更                        | 远程未提交变更出现在 Aiao Code 的文件树与编辑器里（注入语义以 [US-413](../../../../apps/aiao-vscode/requirements/stories/US-413-remote-code-echo.md) 的 AC 为准）                       | ✅   |
+| 10  | 单个文件内容超过传输上限                                | 触发同步                            | 行为明确：分块同步或拒收并提示原因，不静默截断                                                                                                                                          | ✅   |
 | 11  | 远程工作树产生变更，捕获心跳 ≤ 250ms（单文件 ≤ 512KiB） | 观察本地 overlay 可见延迟           | 从远程端捕获该变更到本地 RxDB 行可见：本机 P95 ≤ 500ms、局域网 P95 ≤ 1s（连续采样 30 次取 P95；起算点=远程端捕获（心跳轮询或事件触发）、终点=本地 RxDB 行可见；网络中断样本单列不计入） | ⚠️   |
 | 12  | 本地端 git 提交某路径并推送，远程尚未 pull              | 等待远程端心跳与清理                | 已清理路径保持清理态（抑制规则：记录已清理路径+内容 oid，远程 HEAD 未前进且工作树字节未变时不重新捕获）；远程 pull 后不产生新行                                                         | ✅   |
 | 13  | 非提交端本地 HEAD 尚未包含该提交                        | 等待清理与注入移除                  | 清理与注入移除只在本地 HEAD 已包含对应 blob（git 同步到位）后执行；长期不 fetch 时有明确提示，不静默移除用户正在看的内容                                                                | ⚠️   |
@@ -89,6 +91,7 @@ capabilities: []
 
 - 网关从操作者选定的工作树读取 origin、分支与提交，通过已配对连接提供仓库身份。[读取工作树](../../../gateway/overlay-repository.mjs)
 - 远程编码窗口按本地 GitHub 工作树的 origin 与分支列出匹配项。网关已验证工作树快照、路径版本增量、回执和按版本读取字节区间。桌面已支持手动刷新、250 ms 实时更新、持久化和校验后预览。远端提交后，已通过本地提交树核对 blob 并清理相应行。本地先提交的路径也能清理，重开桌面后继续抑制相同内容。双向推送与手动拉取已在同一真实 Git 裸库通过验收。[网关实测](../../evidence/2026-12-02/overlay-pairing.txt)。[配对窗口](../../../apps/web/src/app/apps/coding/coding.ts)
+- 工作台注入走网关宿主页协议：桌面经一次性宿主票据推绑定，工作台嵌宿主页（iframe + MessagePort），宿主页凭票据连网关拉快照与 watch 增量，Aiao Code 会话按 US-413 注入文件树与编辑器；超 512 KiB 的行拒收并在问题面板提示。端到端由 `nx run aiao-desktop:gateway-overlay-host-test` 验收（AC#9 回显与 watch 增量、AC#10 超限拒收）。[宿主页入口](../../../gateway/overlay-host-browser.mjs) · [端口协议](../../../gateway/overlay-host-port.mjs) · [一次性票据](../../../gateway/host-tickets.mjs) · [工作台回显源](../../../../apps/aiao-vscode/src/workbench/gateway-overlay-source.ts)
 
 ## References
 

@@ -126,6 +126,8 @@ export interface BrowserWorkbenchOptions {
 export interface WorkbenchHandle {
   readonly ready: Promise<void>;
   readonly session: WorkbenchSession;
+  /** 更换回显源（绑定到达、撤销或换票）：停掉旧订阅，按当前打开的项目重新注入。 */
+  setRemoteWorktree(source: WorkbenchRemoteSource | undefined): void;
   /** 强制按容器当前尺寸重布局；容器无尺寸时静默跳过。 */
   refreshLayout(): void;
   dispose(): void;
@@ -209,9 +211,10 @@ export function mountWorkbench(
     removeItem: key => window.sessionStorage.removeItem(key)
   });
   const session = new WorkbenchSession(backend);
-  const remoteWorktree =
+  let remoteWorktree =
     options.remoteWorktree &&
     createRemoteWorktreeReceiver(options.remoteWorktree, session, () => void refreshGit().catch(report), report);
+  let openedProject: WorkbenchProjectInfo | undefined;
   const navigation = createWorkbenchNavigation();
   const logContents = new Map(
     ['problems', 'output', 'console'].map(kind => [kind, element(`[data-log="${kind}"] .wb-panel-content`)])
@@ -1080,6 +1083,7 @@ export function mountWorkbench(
     workspace.dataset['projectId'] = project?.id ?? '';
   }
   function watchRemoteProject(info: WorkbenchProjectInfo | undefined): void {
+    openedProject = info;
     if (!info || info.remote || (options.desktopFolder && info.id === options.desktopProject?.id)) {
       remoteWorktree?.stop();
       return;
@@ -2956,6 +2960,12 @@ export function mountWorkbench(
   return {
     ready,
     session,
+    setRemoteWorktree(source) {
+      remoteWorktree?.stop();
+      remoteWorktree =
+        source && createRemoteWorktreeReceiver(source, session, () => void refreshGit().catch(report), report);
+      watchRemoteProject(openedProject);
+    },
     refreshLayout: () => docking.refreshLayout(),
     dispose() {
       detachHostWindow?.();

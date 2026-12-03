@@ -42,6 +42,16 @@ Finder 修复已发布到生产。部署专属地址逐文件对账通过，两�
 
 包含批量 SQLite 探测的同一候选在本机 Chrome 使用 ANGLE Metal，通过游戏标题画面、实际渲染、指针锁定、锁屏、睡眠和后台标签页等 19 项检查。游戏运行时打开计算器耗时 183 ms，实测帧率为 96.8 FPS。[本机游戏复验](evidence/2026-12-03/saltline-native-schema-batch.json)
 
+## 2026-12-03 US-214 局域网验收套件本机验证
+
+[LAN 验收套件](plans/lan-acceptance-kit.md)的三个脚本在本机按生产拓扑冒烟通过：桌面以路由拦截顶替为生产来源 `https://desktop.aiao.io`（工作台握手只信任该来源，TLS 网关也只收 https 桌面来源），网关以 TLS 监听回环、证书按 SPKI 钉扎，工作台走本地构建。整条链实测：插桩网关（stdin EOF 后继续服务，`/pair` 带来源返回 200、无来源 403）→ 桌面登记配对 → 编码窗口仓库配对 → 打开 Aiao Code → 宿主页绑定 → 文件树与编辑器注入（`lan-workbench-echo visible:true`，AC#9）→ 超 512 KiB 拒收且双端提示（`lan-workbench-oversize-rejected reasonShown:true`，AC#10）。期间修掉四个会挡住跨机验收的问题：插桩网关遇 stdin EOF 即退出、Live updates 需要先加载远程仓库身份（Check repository pairing）、桌面必须用受信生产来源（TLS 回环桌面被工作台握手拒收）、Playwright 路由逆序匹配导致本地构建顶替被 catch-all 放行到线上。异机实测仍按套件在真实设备上执行。[冒烟输出](evidence/2026-12-03/lan-echo-smoke.txt)
+
+同一天 `gateway-overlay-host-test` 新增 AC#6 用例并通过：工作台本地缓冲改成「local draft」后远程端再改出「remote draft v2」，状态栏出现「远程冲突 (1)」，裁决对话框同时展示本地与远程双方内容，采纳远程版本后编辑器读出远程内容、冲突清空。AC#6 的桌面接线验收由此完成。[端到端用例](gateway/browser/overlay-host/echo.spec.mjs)
+
+## 2026-12-03 Tauri 三故事自动化门禁
+
+在 `26bb1a0e6` 上重跑 Tauri 自动化门禁：`aiao-desktop-tauri:test-native`（`cargo test --locked --bin aiao-desktop`，27 项全部通过）与 `aiao-desktop-tauri:tauri-candidate`（`node package.mjs candidate`，28 项全部通过）。US-010/011/012 的剩余 AC 仍待 macOS 与 Windows 真实设备上的安装、启动与恢复验收（AC#7 明确浏览器 e2e 与源码单测不能代替实机证据）。[门禁记录](evidence/2026-12-03/native-tauri-gates.json)
+
 ## 2026-12-02 产品整体验证
 
 固定正式构建通过产品 `verify`，65 个 Chromium 冒烟组全部通过。网页 2749 项单测通过，语句覆盖率 93.56%，分支覆盖率 86.57%。同一构建的发布 dry-run 通过。整仓 affected 正在串行执行。[门禁记录](evidence/2026-12-02/full-gates-followup.txt)

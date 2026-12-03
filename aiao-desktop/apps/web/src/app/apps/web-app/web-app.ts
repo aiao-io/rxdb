@@ -21,6 +21,7 @@ import { DesktopAppServices } from '../../services/desktop-app-services';
 import { WebAppManifest } from '../../services/desktop-apps';
 import { AppInstanceState, DesktopWindow } from '../../services/desktop-window';
 import { OrbitHost } from '../../services/orbit-host';
+import { OverlayBindings } from '../../services/overlay-bindings';
 import { RemoteAppSession } from '../../services/remote-app-session';
 import { WindowManager } from '../../services/window-manager';
 import { FocusTrap } from '../../shared/focus-trap';
@@ -80,12 +81,18 @@ export class WebAppWindow {
     this.lease = this.app.installScope === 'approved-catalog' ? inject(ApplicationTransitions).track(this.win) : null;
     const connection = inject(DesktopAppServices).get(OrbitHost).connect(this.app);
     const runtime = inject(ApplicationRuntime);
+    const services = inject(DesktopAppServices);
+    const overlayBinding = computed(() => {
+      const projectId = this.win.options.projectId;
+      return projectId ? services.get(OverlayBindings).forProject(projectId)() : undefined;
+    });
     const session = new RemoteAppSession({
       win: this.win,
       app: this.app,
       orbit: connection.runtime,
       runtime,
-      contexts: inject(DesktopAppContexts)
+      contexts: inject(DesktopAppContexts),
+      overlayBinding
     });
     this.session = session;
     inject(DestroyRef).onDestroy(() => {

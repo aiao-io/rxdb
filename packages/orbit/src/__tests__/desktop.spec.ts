@@ -25,7 +25,9 @@ import {
   DesktopError,
   desktopProps,
   getDesktop,
+  OVERLAY_BINDING_EVENT,
   parseDesktopArguments,
+  readOverlayBinding,
   serveDesktop
 } from '../desktop.js';
 import { OrbitError } from '../errors.js';
@@ -690,6 +692,32 @@ describe('serveDesktop 与 getDesktop：统一信封', () => {
     transition('loading');
     for (const listener of commandListeners) listener('save');
     expect(emitted).toHaveLength(6);
+  });
+
+  it('overlay 绑定事件推给应用并可退订；载荷不合法时忽略', () => {
+    const { desktop, instance, clientErrors } = setup();
+    const bindings: unknown[] = [];
+    const off = desktop.onOverlayBinding(next => bindings.push(next));
+    const valid = {
+      projectId: 'work1',
+      hostPageUrl: 'http://127.0.0.1:4411/overlay-host.html',
+      ticket: 'a'.repeat(43),
+      ticketOrigin: 'https://vscode.aiao.io',
+      expiresAt: 1_700_000_000_000
+    };
+    instance.emit(OVERLAY_BINDING_EVENT, valid);
+    expect(bindings).toEqual([Object.freeze(valid)]);
+    instance.emit(OVERLAY_BINDING_EVENT, { ...valid, ticket: 'short' });
+    expect(bindings).toHaveLength(1);
+    expect(clientErrors).toHaveLength(1);
+    off();
+    instance.emit(OVERLAY_BINDING_EVENT, { ...valid, expiresAt: 2 });
+    expect(bindings).toHaveLength(1);
+    expect(clientErrors).toHaveLength(1);
+    expect(readOverlayBinding(valid).hostPageUrl).toBe(valid.hostPageUrl);
+    expect(() => readOverlayBinding({ ...valid, hostPageUrl: 'http://127.0.0.1:4411/other.html' })).toThrow();
+    expect(() => readOverlayBinding({ ...valid, ticketOrigin: 'https://evil.example/path' })).toThrow();
+    expect(() => readOverlayBinding({ ...valid, expiresAt: 'soon' })).toThrow();
   });
 
   it('应用侧读不懂的结果与事件显式失败，不当作成功', async () => {

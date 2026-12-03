@@ -1,10 +1,15 @@
 import type { OrbitBinding, OrbitInstance, OrbitRuntime } from '@aiao/orbit';
 import { OrbitError, createOrbitBinding } from '@aiao/orbit';
 import type { DesktopCapability, DesktopWindowState } from '@aiao/orbit/desktop';
-import { DESKTOP_WORKSPACE_PROJECT_ID_PROP, desktopProps, serveDesktop } from '@aiao/orbit/desktop';
+import {
+  DESKTOP_WORKSPACE_PROJECT_ID_PROP,
+  OVERLAY_BINDING_EVENT,
+  desktopProps,
+  serveDesktop
+} from '@aiao/orbit/desktop';
 import type { OrbitDragRegion, OrbitWindowHost, OrbitWindowState } from '@aiao/orbit/window';
 import { serveWindow, windowProps } from '@aiao/orbit/window';
-import { Signal, computed, signal } from '@angular/core';
+import { Signal, computed, effect, signal } from '@angular/core';
 import type { Subscription } from 'rxjs';
 
 import { failureReason } from '../apps/web-app/web-app-failure';
@@ -14,6 +19,7 @@ import type { AppCapabilityRestriction } from './browser-app-support';
 import { WebAppManifest, orbitAllow } from './desktop-apps';
 import type { DesktopWindow } from './desktop-window';
 import { serveGitHubOAuth, supportsGitHubOAuth } from './github-oauth';
+import type { OverlayBinding } from './overlay-bindings';
 
 /** 窗口里的提示条停留多久（毫秒）。 */
 const NOTICE_MS = 4_500;
@@ -30,6 +36,8 @@ export interface RemoteAppSessionOptions {
   readonly runtime: Pick<ApplicationRuntime, 'beginInstance' | 'renew' | 'instanceReady' | 'instanceFailed'>;
   /** 应用上下文工厂。 */
   readonly contexts: { bind(win: DesktopWindow, options?: BindOptions): DesktopAppContext };
+  /** 这个窗口当前项目的 overlay 回显绑定；变化时推给已就绪的实例。 */
+  readonly overlayBinding?: Signal<OverlayBinding | undefined>;
 }
 
 /** 窗口协议（旧版逐方法）的状态是桌面能力状态去掉「是否最小化」。 */
@@ -94,6 +102,12 @@ export class RemoteAppSession {
     /* 关闭开始时（动画之前）能力上下文就解绑：菜单、命令与订阅立刻撤销，迟到的调用都是 WINDOW_CLOSED。 */
     this.closing = win.beforeClose.subscribe(() => this.current?.dispose());
     runtime.beginInstance(win);
+    if (options.overlayBinding) {
+      effect(() => {
+        options.overlayBinding!();
+        this.publishOverlayBinding();
+      });
+    }
   }
 
   /** 把应用装载到容器里：创建 Orbit 实例，等应用报告就绪。 */
@@ -184,6 +198,7 @@ export class RemoteAppSession {
       if (snapshot.state === 'failed') this.fail(instanceId, new OrbitError('NAVIGATION', snapshot.url));
     });
     this.options.runtime.instanceReady(win, instanceId);
+    this.publishOverlayBinding();
   }
 
   /** 这次尝试已经过时：会话已销毁，或窗口换了新的实例。过时的结果一律丢弃。 */
@@ -243,6 +258,13 @@ export class RemoteAppSession {
     this.dragRegions.set([]);
     this.options.win.title.set(this.options.app.name);
     this.hideNotice();
+  }
+
+  /** 把当前项目的 overlay 回显绑定推给已就绪的实例；没有绑定或实例未就绪时不动。 */
+  private publishOverlayBinding(): void {
+    const binding = this.options.overlayBinding?.();
+    const instance = this.binding?.instance;
+    if (binding && instance?.snapshot.state === 'ready') instance.emit(OVERLAY_BINDING_EVENT, binding);
   }
 
   /** 文件面板关闭之后把键盘焦点还给应用的文档；实例不在就绪、可见的状态（已关闭、已失败、已最小化）时不动。 */

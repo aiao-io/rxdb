@@ -318,6 +318,49 @@ it('切换项目重新取快照，旧订阅和 GitHub 虚拟会话不向工作�
   expect(source.watch.mock.calls[1]?.[3].aborted).toBe(true);
 });
 
+it('setRemoteWorktree 晚绑定：挂载后注入源开始回显，撤下后旧订阅停止', async () => {
+  const { source, listeners } = remoteFixture();
+  const { handle, backend } = fixture();
+  await handle.ready;
+  expect(source.snapshot).not.toHaveBeenCalled();
+  handle.setRemoteWorktree(source);
+  await vi.waitFor(() =>
+    expect(source.watch).toHaveBeenCalledExactlyOnceWith(
+      'one',
+      'snapshot-one',
+      expect.any(Function),
+      expect.any(AbortSignal)
+    )
+  );
+  expect(backend.save).toHaveBeenCalledExactlyOnceWith('one', { 'one.ts': 'initial-one' }, '1', []);
+  const signal = source.watch.mock.calls[0]?.[3];
+  handle.setRemoteWorktree(undefined);
+  expect(signal?.aborted).toBe(true);
+  await listeners.get('one')!({ cursor: 'late', files: { 'stale.ts': 'stale' }, removedPaths: [] });
+  expect(backend.save).toHaveBeenCalledTimes(1);
+});
+
+it('setRemoteWorktree 换源：旧源订阅中止，新源按当前项目取快照', async () => {
+  const first = remoteFixture();
+  const second = remoteFixture();
+  const { handle } = fixture(true, undefined, undefined, [], files, undefined, null, undefined, {
+    remoteWorktree: first.source
+  });
+  await handle.ready;
+  await vi.waitFor(() => expect(first.source.watch).toHaveBeenCalledTimes(1));
+  const oldSignal = first.source.watch.mock.calls[0]?.[3];
+  handle.setRemoteWorktree(second.source);
+  await vi.waitFor(() =>
+    expect(second.source.watch).toHaveBeenCalledExactlyOnceWith(
+      'one',
+      'snapshot-one',
+      expect.any(Function),
+      expect.any(AbortSignal)
+    )
+  );
+  expect(oldSignal?.aborted).toBe(true);
+});
+
 it('绑定的桌面文件夹不读取远程工作树', async () => {
   const { source } = remoteFixture();
   const desktopProject = { id: 'one', name: '桌面文件夹', template: 'vanilla' as const, entry: '', updatedAt: 1 };

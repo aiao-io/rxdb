@@ -1,5 +1,6 @@
 import { addAbortListener } from 'node:events';
 import { WebSocket, WebSocketServer } from 'ws';
+import { overlayChannel } from './overlay-channel.mjs';
 import { shellChannel } from './shell-channel.mjs';
 import { turnChannel } from './turn-channel.mjs';
 
@@ -13,20 +14,30 @@ function decode(bytes, binary) {
   }
 }
 
-/** 接受一次认证帧；失去配对、关闭窗口或撤销后，挂起的问题与模型请求一起终止。 */
+const HOST_FRAMES = ['overlay_pull', 'overlay_read', 'overlay_ack'];
+
+/**
+ * 接受一次认证帧；失去配对、关闭窗口或撤销后，挂起的问题与模型请求一起终止。
+ * 宿主页连接走独立的 `auth_host` 票据：只被允许 overlay 帧，不占用桌面单写者席位，也不受回合生命周期影响。
+ */
 function connect(socket, authorize, config, writer, terminal) {
   let lease;
   let shell;
   let listener;
+  let host;
+  let hostLease;
   function send(event) {
-    if (socket.readyState !== WebSocket.OPEN || lease?.aborted) return;
+    if (socket.readyState !== WebSocket.OPEN || lease?.aborted || hostLease?.aborted) return;
     if (socket.bufferedAmount > 128 * 1024) return stop();
     socket.send(JSON.stringify(event));
   }
   function createChannel() {
-    const next = turnChannel(config, event => {
-      if (channel === next) send(event);
-    });
+    const next = turnChannel(
+      { ...config, mintHostTicket: origin => config.hostTickets?.mint(lease, origin) },
+      event => {
+        if (channel === next) send(event);
+      }
+    );
     return next;
   }
   let channel = config.codingDisabled ? undefined : createChannel();
@@ -49,11 +60,36 @@ function connect(socket, authorize, config, writer, terminal) {
     void cancel(false);
     socket.close(1008);
   }
+  function stopHost() {
+    socket.close(1008);
+  }
   const timeout = setTimeout(stop, 5000).unref();
+  async function acceptHost(token) {
+    const granted = config.authorizeHost?.(token);
+    if (!granted || config.capture === undefined || config.readRepository === undefined) return socket.close(1008);
+    host = overlayChannel(config.capture, send);
+    hostLease = granted.lease;
+    listener = addAbortListener(hostLease, stopHost);
+    try {
+      const identity = await config.readRepository();
+      send({ kind: 'ready', overlayHost: true, workbenchOrigin: granted.origin, repository: identity ?? null });
+    } catch {
+      stopHost();
+    }
+  }
   socket.on('message', (bytes, binary) => {
     const frame = decode(bytes, binary);
     if (!frame || socket.readyState !== WebSocket.OPEN) return stop();
     if (lease?.aborted) return stop();
+    if (hostLease?.aborted) return stopHost();
+    if (host) {
+      if (HOST_FRAMES.includes(frame.kind)) return void host(frame);
+      return stopHost();
+    }
+    if (frame.kind === 'auth_host') {
+      clearTimeout(timeout);
+      return void acceptHost(frame.token);
+    }
     if (lease) {
       if (shell.command(frame)) return;
       if (!channel) return send({ kind: 'error', reason: 'coding_disabled' });
@@ -84,6 +120,7 @@ function connect(socket, authorize, config, writer, terminal) {
     socket.once('close', async code => {
       clearTimeout(timeout);
       listener?.[Symbol.dispose]();
+      if (host) return resolve();
       if (writer.socket === socket) writer.socket = null;
       await cancel(code === 1006);
       resolve();

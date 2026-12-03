@@ -104,6 +104,8 @@ export class CodingSession {
   private recovery?: { target: string; session: string };
   private overlayAuthorized = false;
   private overlayRequest?: ReturnType<typeof Promise.withResolvers<Record<string, unknown>>>;
+  private gatewayOrigin: string | null = null;
+  private hostTicketRequest?: ReturnType<typeof Promise.withResolvers<{ token: string; expiresAt: number }>>;
   readonly canSyncOverlay = signal(false);
   readonly canInspect = signal(false);
   readonly repository = signal<RepositoryIdentity | null>(null);
@@ -142,6 +144,27 @@ export class CodingSession {
 
   canReuse(origin: string): boolean {
     return this.gateways.isPaired(origin);
+  }
+
+  /** 当前配对网关的精确来源；未连接时是 null。 */
+  gatewayUrl(): string | null {
+    return this.gatewayOrigin;
+  }
+
+  /** 向当前配对网关换发一张只接受指定来源工作台的一次性宿主票据。 */
+  hostTicket(origin: string): Promise<{ token: string; expiresAt: number }> {
+    if (!this.ready() || !this.gatewayOrigin) return Promise.reject(new Error('Gateway unavailable'));
+    if (this.hostTicketRequest) return Promise.reject(new Error('Ticket pending'));
+    const request = Promise.withResolvers<{ token: string; expiresAt: number }>();
+    this.hostTicketRequest = request;
+    const timeout = setTimeout(() => {
+      if (this.hostTicketRequest !== request) return;
+      this.hostTicketRequest = undefined;
+      request.reject(new Error('Ticket timeout'));
+    }, 10_000);
+    void request.promise.finally(() => clearTimeout(timeout)).catch(() => undefined);
+    this.send({ kind: 'host_ticket', origin });
+    return request.promise;
   }
 
   pullOverlay(cursor?: string): Promise<Record<string, unknown>> {
@@ -213,6 +236,9 @@ export class CodingSession {
   disconnect(status: Status = 'disconnected'): void {
     this.overlayRequest?.reject(new Error('Overlay disconnected'));
     this.overlayRequest = undefined;
+    this.hostTicketRequest?.reject(new Error('Gateway disconnected'));
+    this.hostTicketRequest = undefined;
+    this.gatewayOrigin = null;
     this.canSyncOverlay.set(false);
     this.overlayAuthorized = false;
     this.canInspect.set(false);
@@ -270,6 +296,7 @@ export class CodingSession {
 
   private async pair(origin: string, code: string, reuse: boolean): Promise<void> {
     this.status.set('connecting');
+    this.gatewayOrigin = origin;
     const connection = this.gateways.join(
       origin,
       code,
@@ -315,6 +342,22 @@ export class CodingSession {
     const kind = frame['kind'];
     if (kind === 'overlay_changes' || kind === 'overlay_content') return this.overlayRequest?.resolve(frame);
     if (kind === 'overlay_error') return this.overlayRequest?.reject(new Error('Overlay unavailable'));
+    if (kind === 'host_ticket') {
+      const request = this.hostTicketRequest;
+      if (!request) return;
+      this.hostTicketRequest = undefined;
+      const token = frame['token'];
+      const expiresAt = frame['expiresAt'];
+      if (
+        typeof token === 'string' &&
+        token.length === 43 &&
+        typeof expiresAt === 'number' &&
+        Number.isSafeInteger(expiresAt)
+      )
+        request.resolve({ token, expiresAt });
+      else request.reject(new Error('Ticket rejected'));
+      return;
+    }
     if (kind === 'repository') {
       if (!this.canInspect() || this.repositoryStatus() !== 'loading') return;
       const identity = frame['identity'];

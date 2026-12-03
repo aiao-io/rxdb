@@ -12,8 +12,10 @@ import {
 } from '@angular/core';
 import { DesktopData } from '../../data/desktop-data';
 import { useCodingI18n } from '../../i18n/coding-catalog';
+import { ApplicationRegistry } from '../../services/application-registry';
 import { DesktopAppServices } from '../../services/desktop-app-services';
 import { GithubRepositoryStore } from '../../services/github-repository';
+import { OverlayBindings } from '../../services/overlay-bindings';
 import { RemoteTargets } from '../../services/remote-targets';
 import { WindowManager } from '../../services/window-manager';
 import { TrafficLights } from '../../shared/traffic-lights';
@@ -34,6 +36,10 @@ export class RemoteCodingApp {
   private readonly windows = inject(WindowManager);
   private readonly base = inject(PlatformLocation).getBaseHrefFromDOM();
   private readonly data = inject(DesktopData);
+  private readonly bindings = inject(DesktopAppServices).get(OverlayBindings);
+  private readonly catalog = inject(ApplicationRegistry).apps;
+  private overlayBindStop?: () => void;
+  private bindingKey?: string;
   private store?: ReturnType<typeof overlayDatabase>;
   private readonly result = signal<{
     scope: string;
@@ -122,11 +128,22 @@ export class RemoteCodingApp {
       const timer = setInterval(() => void this.refreshOverlay(), 250);
       onCleanup(() => clearInterval(timer));
     });
+    effect(() => {
+      if (!this.chat.ready()) this.stopOverlayBinding();
+    });
     afterRenderEffect(() => this.choices()?.nativeElement.scrollIntoView({ block: 'nearest' }));
     inject(DestroyRef).onDestroy(() => {
+      this.stopOverlayBinding();
       this.chat.disconnect();
       void this.store?.close();
     });
+  }
+
+  /** Aiao Code 工作台来源：宿主票据只接受来自这个来源的宿主页父窗口。 */
+  protected workbenchOrigin(): string {
+    const manifest = this.catalog()['vscode'];
+    if (!manifest || manifest.kind !== 'web') throw new Error('Aiao Code 未登记');
+    return new URL(manifest.web.url).origin;
   }
 
   protected openCheckout(projectId: string): void {
@@ -191,6 +208,7 @@ export class RemoteCodingApp {
       if (preview && !rows.some(row => row.version === preview.version)) this.preview.set(null);
       this.result.set({ scope, cursor: changes.cursor, rows });
       this.chat.confirmOverlay(repository, changes);
+      this.updateOverlayBinding(project, !!another);
     } catch {
       this.liveScope.set(null);
       this.overlayError.set(true);
@@ -217,5 +235,27 @@ export class RemoteCodingApp {
       (this.chat.pending()?.questions ?? []).map((q, i) => [q.question, data.getAll(`q${i}`).join(', ')])
     );
     if (Object.values(answers).every(Boolean)) this.chat.answer(answers);
+  }
+
+  private stopOverlayBinding(): void {
+    this.overlayBindStop?.();
+    this.overlayBindStop = undefined;
+    this.bindingKey = undefined;
+  }
+
+  /** 只有一个本地项目与远程仓库配对时，向工作台推回显绑定；断开或配对消失时撤下。 */
+  private updateOverlayBinding(project: { projectId: string } | undefined, ambiguous: boolean): void {
+    if (!project || ambiguous) return this.stopOverlayBinding();
+    const gatewayOrigin = this.chat.gatewayUrl();
+    if (!gatewayOrigin) return;
+    const key = JSON.stringify([project.projectId, gatewayOrigin]);
+    if (key === this.bindingKey) return;
+    this.bindingKey = key;
+    this.overlayBindStop = this.bindings.bind({
+      projectId: project.projectId,
+      gatewayOrigin,
+      workbenchOrigin: this.workbenchOrigin(),
+      issue: () => this.chat.hostTicket(this.workbenchOrigin())
+    });
   }
 }
