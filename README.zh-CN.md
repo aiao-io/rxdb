@@ -12,9 +12,11 @@
 
 [English](README.md)
 
-RxDB 是面向 Local-first 应用的 TypeScript 全栈数据层，提供 SQL 存储、响应式查询、实体管理 UI 与 Angular / React / Vue 三端集成。当前登记的已发布基线为 `v0.0.28`，仍处于 0.x 演进阶段；发布范围与下一次迁移发布见[发布计划](requirements/release-plan.md)。
+> **命名说明：** `@aiao/rxdb` 是临时的 npm 包名。过渡期间会继续使用这个名称，之后会更换。正式名称尚未确定。
+>
+> **致谢：** 感谢 Daniel Meyer 创建了 [RxDB](https://rxdb.info)（在 npm 上以 `rxdb` 发布）。这是一个很棒的项目，本项目的许多想法都受到了它的启发。本项目独立开发，与 RxDB 没有隶属关系，也不是它的 fork 或插件。
 
-> 本项目发布在 `@aiao/*` 作用域下，与 npm 上的 [`rxdb`](https://rxdb.info)（NoSQL 文档数据库）**无关**：这里是装饰器实体 + SQL 引擎（SQLite / PGlite）+ 三框架绑定，不是它的 fork 或插件。
+本项目是面向 Local-first 应用的 TypeScript 全栈数据层，提供 SQL 存储、响应式查询、实体管理 UI 与 Angular / React / Vue 三端集成。当前登记的已发布基线为 `v0.0.28`，仍处于 0.x 演进阶段；发布范围与下一次迁移发布见[发布计划](requirements/release-plan.md)。
 
 - 使用装饰器定义的实体模型，自动生成类型安全的 Repository 和查询 API
 - 一份模型声明同时驱动数据库 schema、TypeScript 类型和响应式数据流
