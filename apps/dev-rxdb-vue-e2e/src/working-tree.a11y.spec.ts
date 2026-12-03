@@ -89,10 +89,40 @@ const SETTLED = /^(success|empty|error)$/;
  * 步数上限只是防跑飞：导航壳里的链接数量三端不同，写死步数会让这条用例
  * 一改导航就红，而那与工作树面板无关。
  */
+/**
+ * 锚住当前焦点后按一下 Tab，等焦点真正离开锚点再返回。
+ *
+ * keydown 的默认动作（焦点前移）由渲染进程异步落地：全量并行跑时事件循环被拖慢，
+ * 按完「立刻」读 activeElement 可能还停在按之前的元素上——walkPanelWithTab 一步白走、
+ * 80 步预算烧完也走不到后面的控件，这就是间歇性漏控件的来源。锚点用每一步唯一的
+ * `data-walk-anchor` 标记，等它从 activeElement 上消失才确认这一停走完，一步一停。
+ */
+const pressTabAndWaitForFocusToMove = async (page: Page, step: number): Promise<void> => {
+  const anchor = `walk-anchor-${step}`;
+  await page.evaluate(token => {
+    const active = document.activeElement;
+    if (active instanceof Element) active.setAttribute('data-walk-anchor', token);
+  }, anchor);
+  await page.keyboard.press('Tab');
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          token => {
+            const active = document.activeElement;
+            return !(active instanceof Element && active.getAttribute('data-walk-anchor') === token);
+          },
+          anchor
+        ),
+      { timeout: 5000, message: `第 ${step + 1} 次 Tab 后焦点没有移动` }
+    )
+    .toBe(true);
+};
+
 const walkPanelWithTab = async (page: Page, wanted: readonly string[]): Promise<Map<string, FocusIndicator>> => {
   const reached = new Map<string, FocusIndicator>();
   for (let step = 0; step < 80 && wanted.some(testId => !reached.has(testId)); step += 1) {
-    await page.keyboard.press('Tab');
+    await pressTabAndWaitForFocusToMove(page, step);
     const focused = await page.evaluate(() => {
       const element = document.activeElement;
       if (!(element instanceof HTMLElement)) return null;
