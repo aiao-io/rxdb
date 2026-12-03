@@ -13,6 +13,8 @@
 
 方向见 [D-14～D-24](decisions.md#d-14单一数据通道)（「先定的方向」八项已于 2026-11-30 按推荐确认），方案比较、信息架构、旧故事处置、平台缺口与待产品负责人确认的决策见[实施计划](plans/sync-workbench-redesign-tasks.md)，归属 [ADMIN-EPIC-006](epics/ADMIN-EPIC-006.md)～[ADMIN-EPIC-010](epics/ADMIN-EPIC-010.md)。全产品只走提交交换加服务端权威合并一条通道；向 dev-rxdb-supabase 对齐的是顶栏「拉取 ↓N / 推送 ↑N / 同步中心」的交互形态，不是数据通道。共用规则见[共享契约的下一版规则](collaboration-contract.md#下一版规则)。50 条故事（含 2026-12-01 新增的 ADMIN-US-275，其中 ADMIN-US-244、261、266、271 按 D-25 不交付）按下面的阶段顺序交付（进度见[状态总览](status-overview.md)）；同一阶段内的先后以[实施计划「分阶段交付」](plans/sync-workbench-redesign-tasks.md#分阶段交付)的依赖序为准，下列各阶段的排列不表示开工顺序。阶段 1～6 不依赖平台新能力，工作树按 D-22 的三项前置决定去留；阶段 0 的技术验证决定各故事按原设计交付、改做法还是改 Blocked，开工以验证为前提的故事在结论出来之前保持 Backlog（D-23）。2026-12-01 的 D-25、D-26 改了这一批的方向：取消空间、个人空间与直接推送，改为压缩合并，外壳减负。受影响故事的处置与新的实施顺序见[统一工作台改动清单](plans/unified-workbench-tasks.md)，下列阶段在故事改写之后再调整。
 
+2026-12-03 确认按线上同步交付共享工作台。实体页减负与撤下本机数据导入排在阶段 1，在线人数进 Header 在阶段 6 评估。相关故事随交付更新。[D-28](decisions.md#d-28线上同步与实体页减负)
+
 ### 阶段 0：定案、验收基座与技术验证
 
 - [ADMIN-US-225](stories/collaboration/ADMIN-US-225-fullstack-acceptance-base-evidence-continuity.md) 三端全栈验收基座、角色预置账号与冲突基线用例
@@ -24,11 +26,13 @@
 - [ADMIN-US-227](stories/collaboration/ADMIN-US-227-sync-workbench-kernel-bindings-header.md) 同步工作台内核、三端同名绑定与顶栏同步组
 - [ADMIN-US-228](stories/collaboration/ADMIN-US-228-terminology-switch-e2e-migration.md) 术语一次切换与协作用例迁移
 - [ADMIN-US-237](stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md) 进入共享工作台、路由与上下文恢复
-- [ADMIN-US-238](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) 工作台的实体页
+- [ADMIN-US-238](stories/collaboration/ADMIN-US-238-team-space-entity-pages.md) 工作台的实体页，移除旧「工作台」面板与本机数据导入
 - [ADMIN-US-249](stories/collaboration/ADMIN-US-249-working-branch-and-branch-chip.md) 工作分支：保存即有分支与顶栏分支芯片
-- [ADMIN-US-250](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 本机一致性保护：多标签页、切换与导入期间不写错分支、撤销边界
+- [ADMIN-US-250](stories/collaboration/ADMIN-US-250-local-consistency-multi-tab-undo-boundary.md) 本机一致性保护：多标签页、切换与拉取期间不写错分支、撤销边界
 - [ADMIN-US-229](stories/collaboration/ADMIN-US-229-explicit-push.md) 顶栏显式推送
 - [ADMIN-US-230](stories/collaboration/ADMIN-US-230-explicit-pull-visible.md) 顶栏显式拉取：主干落地并立即可见
+
+ADMIN-US-238 同批验收三端的 `/entities/assets/Asset` 及同类实体页。移除旧「工作台」面板、两处导入入口及预览和批量写入。用仍有本机数据的账号验证工作台首次载入取服务端版本，覆盖列表读写、权限与未保存拦截，并跑通编辑、推送、合并、另一账号拉取可见的闭环。[改动清单](plans/unified-workbench-tasks.md#d-28-的影响面)
 
 ### 阶段 2：同步中心与出错路径
 
@@ -39,7 +43,7 @@
 - [ADMIN-US-234](stories/collaboration/ADMIN-US-234-device-only-content-protection.md) 只在此设备的内容：退出拦截、导出与移除
 - [ADMIN-US-235](stories/collaboration/ADMIN-US-235-after-merge-local-landing.md) 合并之后的本机落地
 - [ADMIN-US-236](stories/collaboration/ADMIN-US-236-local-copy-self-check-repair.md) 本机副本自检与修复
-- [ADMIN-US-239](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md) 首次载入、离线浏览与从本机数据导入
+- [ADMIN-US-239](stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md) 首次载入、重试与离线浏览，按 D-28 收敛验收
 - [ADMIN-US-252](stories/collaboration/ADMIN-US-252-offline-start.md) 离线开工
 
 阶段 2 之后设一个试用验证点：请真实用户试用阶段 0～2 的成果，按反馈确认阶段 3～8 的范围与顺序。ADMIN-US-264 标价值待证，解锁条件写在故事里，出现信号之前不排期；ADMIN-US-247、ADMIN-US-267、ADMIN-US-268 随 D-25 成为本机工作台库下线的前提，不再标价值待证，ADMIN-US-266 不交付。[ADMIN-US-274](stories/collaboration/ADMIN-US-274-upgrade-convert-local-ledger-pending.md)（升级不丢本机工作：旧记录转换与待确认请求）同样价值待证，出现需要保留未推送修改的真实用户时解锁，不属于任何阶段。
@@ -80,7 +84,7 @@ ADMIN-US-260 按 D-22 的三项前置（ADMIN-US-226 的 V10）决定去留，�
 
 - [ADMIN-US-262](stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md) 一步送审与请求合并
 - [ADMIN-US-263](stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md) 审核一屏完成：合并条件清单、批准并合并与自动合并
-- [ADMIN-US-265](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) 变更请求收件箱、通知与在线成员进入外壳
+- [ADMIN-US-265](stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) 变更请求收件箱与通知进入外壳，评估把「N 人在线」放到 Header
 - [ADMIN-US-264](stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md) 主干无冲突前进时保留已有批准（空间开关）
 - [ADMIN-US-275](stories/collaboration/ADMIN-US-275-squash-merge-single-parent-main.md) 压缩合并：每次合并在主干上只留一个单父版本（开工前先核实服务端现状）
 
@@ -93,7 +97,7 @@ ADMIN-US-247 以 ADMIN-US-226 的 V8 通过为开工前提，不通过时改 Blo
 
 ### 阶段 8：本机工作台库下线
 
-ADMIN-US-267 改为本机工作台库下线：以 ADMIN-US-246、ADMIN-US-247、ADMIN-US-268 交付为开工条件，不迁移旧数据，下线后三端应用用例改跑全栈基座。ADMIN-US-266 随 D-25 不交付；ADMIN-US-268 的前提 V9 已通过。
+ADMIN-US-267 在 ADMIN-US-246、ADMIN-US-247 和 ADMIN-US-268 确认的恢复能力交付后下线本机工作台库，下线后三端应用用例改跑全栈基座。旧本机数据依 D-25 留在原处。ADMIN-US-266 随 D-25 不交付。ADMIN-US-268 的前提 V9 已通过，应用端备份文件恢复在该故事内按线上同步方向评估。
 
 - [ADMIN-US-266](stories/collaboration/ADMIN-US-266-personal-space.md) 个人空间：每个账号自带、推送即上云（D-25 不交付，Blocked）
 - [ADMIN-US-267](stories/collaboration/ADMIN-US-267-migrate-local-data-into-personal-space.md) 本机工作台库下线

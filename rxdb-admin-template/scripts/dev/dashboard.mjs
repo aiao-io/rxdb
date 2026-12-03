@@ -1,5 +1,5 @@
 /**
- * 开发导航（`127.0.0.1:4209`）：只监听本机回环地址的小服务，提供导航页、各服务的运行状态与测试账号的最新验证码。
+ * 开发导航（`127.0.0.1:4209`）：只监听本机回环地址，提供导航页、运行状态、测试验证码和后台数据重置。
  * 页面里有本地数据库口令（`.env.local` 随机生成，只在本机），所以只接受指向回环地址的 Host（挡住 DNS 重绑定），不缓存、不带来源、
  * 不允许被嵌入；service role key、JWT 密钥、协作专用角色口令与初始化密钥一概不放进页面。只在本地开发时运行，不进任何构建产物。
  */
@@ -11,7 +11,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { databaseUrl, loadEnv } from '../../deploy/scripts/lib/env.mjs';
-import { deployedWorkspace, workspaceRoot } from '../../deploy/scripts/lib/paths.mjs';
+import { deployedWorkspace, productRoot, workspaceRoot } from '../../deploy/scripts/lib/paths.mjs';
+import { run } from '../../deploy/scripts/lib/process.mjs';
 import { developmentAccounts } from './accounts.mjs';
 import { untilStopped } from './lifecycle.mjs';
 import { latestCode } from './mail.mjs';
@@ -195,13 +196,37 @@ function respond(request, response, status, type, body, headers = {}) {
 const json = (request, response, status, value) =>
   respond(request, response, status, 'application/json; charset=utf-8', JSON.stringify(value));
 
+/** 重置请求限制为本页发起的 POST，并在初始化结束后返回结果。 */
+function resetRoute(reset) {
+  let resetting = false;
+  return async (request, response) => {
+    if (request.method !== 'POST')
+      return respond(request, response, 405, 'text/plain; charset=utf-8', 'Method Not Allowed', { Allow: 'POST' });
+    if (request.headers.origin !== `http://${request.headers.host}`)
+      return json(request, response, 403, { error: '请从开发导航发起重置。' });
+    if (resetting) return json(request, response, 409, { error: '后台数据正在重置，请等待当前操作完成。' });
+
+    resetting = true;
+    try {
+      await reset();
+      json(request, response, 200, { ok: true });
+    } catch (error) {
+      console.error(`后台数据重置失败：${error.message}`);
+      json(request, response, 500, { error: '后台数据重置失败，请查看开发终端日志后重试。' });
+    } finally {
+      resetting = false;
+    }
+  };
+}
+
 /**
  * 导航服务：`/` 返回导航页（每次请求重新渲染），`/status.json` 返回各服务的状态，`/codes.json` 返回测试账号的最新验证码。
- * 只接受指向本机回环地址的 Host，只接受 GET 与 HEAD。渲染或读取出错时写明原因，不吞掉。
+ * 所有请求都校验回环 Host。读取使用 GET 或 HEAD，`/reset-data` 仅接受同源 POST。
  *
- * @param {{ render: () => Promise<string>, status: () => Promise<unknown>, codes: () => Promise<unknown> }} options
+ * @param {{ render: () => Promise<string>, status: () => Promise<unknown>, codes: () => Promise<unknown>, reset: () => Promise<unknown> }} options
  */
-export function createDashboardServer({ render, status, codes }) {
+export function createDashboardServer({ render, status, codes, reset }) {
+  const resetData = resetRoute(reset);
   const routes = {
     '/': async (request, response) => respond(request, response, 200, 'text/html; charset=utf-8', await render()),
     '/status.json': async (request, response) => json(request, response, 200, await status()),
@@ -215,11 +240,13 @@ export function createDashboardServer({ render, status, codes }) {
     const { port } = server.address();
     if (request.headers.host !== `127.0.0.1:${port}` && request.headers.host !== `localhost:${port}`)
       return respond(request, response, 403, 'text/plain; charset=utf-8', 'Forbidden');
+    const pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
+    if (pathname === '/reset-data') return resetData(request, response);
     if (request.method !== 'GET' && request.method !== 'HEAD')
       return respond(request, response, 405, 'text/plain; charset=utf-8', 'Method Not Allowed', {
         Allow: 'GET, HEAD'
       });
-    const route = routes[new URL(request.url ?? '/', 'http://localhost').pathname];
+    const route = routes[pathname];
     if (!route) return respond(request, response, 404, 'text/plain; charset=utf-8', 'Not Found');
     try {
       await route(request, response);
@@ -241,7 +268,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     render: async () =>
       renderDashboard(dashboardValues({ secrets: await loadEnv(), workspaceRoot, branch: await currentBranch() })),
     status: async () => serviceStatus({ anonKey: (await loadEnv()).ANON_KEY }),
-    codes: () => accountCodes()
+    codes: () => accountCodes(),
+    reset: () => run(process.execPath, ['scripts/dev/prepare.mjs', '--reset-data'], { cwd: productRoot })
   });
   untilStopped(() => {
     server.closeAllConnections();

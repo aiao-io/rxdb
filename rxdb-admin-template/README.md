@@ -63,6 +63,8 @@ pnpm nx dev rxdb-admin-template
 | 本地收件服务           | <http://127.0.0.1:4502>                                                   |
 | PostgreSQL / PgBouncer | `127.0.0.1:4501` / `127.0.0.1:4504`                                       |
 
+在开发导航点击「重置数据」并确认，会清空本地数据库、认证账号和测试邮件。导航会重新执行迁移，初始化默认工作台和测试账号。完成后请重新登录工作台。
+
 端口固定，被占用时直接报错、不换号，登记在 [scripts/dev/services.mjs](scripts/dev/services.mjs)，测试账号定义在 [scripts/dev/accounts.mjs](scripts/dev/accounts.mjs)。Ctrl-C 停止三端、协作命令服务与开发导航，Docker 容器继续运行并保留数据；停栈用 `pnpm nx run rxdb-admin-template:local-down`，加 `-- --volumes` 连数据一起清空。`AIAO_DEV_OPEN=false` 不自动打开浏览器，`--tui=false` 输出普通日志。改了协作包的服务端代码（`packages/collaboration/src/server`）要重启。
 
 ## 启动与验证

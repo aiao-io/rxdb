@@ -1,5 +1,5 @@
 /**
- * 本地预演栈的起停（ADMIN-US-217）：`node deploy/scripts/local-stack.mjs <up|down|status> [--volumes] [--studio]`，
+ * 本地预演栈的起停（ADMIN-US-217）：`node deploy/scripts/local-stack.mjs <up|down|status> [--volumes] [--studio] [--reset-data]`，
  * Nx 目标 `rxdb-admin-template:local-up` / `local-down` / `local-status` 调用它。
  *
  * up：
@@ -8,6 +8,7 @@
  * 3. 检查 4500～4515 没有被别的进程占用（本栈自己发布的端口除外）；
  * 4. 先起数据库与收件服务，按 `.env.local` 同步 Supabase 内置角色的口令（数据卷来自上一次时也对得上），再起其余服务并等待健康；
  * 5. 在 Auth 里建好初始管理员（已验证邮箱），ID 记进 `.state/stack.json`，供发布流水线的初始化步骤使用。
+ * `up --reset-data` 在启动前删除本栈的数据卷并重建收件容器。
  * down：`docker compose down`，保留数据卷与 `.state/`；`--volumes` 连数据卷与 `.state/` 一起删除（`.env.local` 保留）。
  */
 import { chmod, cp, lstat, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
@@ -117,12 +118,17 @@ async function ensureOwner(secrets) {
   return (await created.json()).id;
 }
 
-async function up(studio) {
+function stopStack(secrets, release, volumes) {
+  return compose(['--profile', 'studio', 'down', ...(volumes ? ['--volumes'] : [])], { secrets, release });
+}
+
+async function up(studio, resetData) {
   if (await ensureEnvFile()) console.info('已生成 deploy/local/.env.local（随机密钥，权限 600）');
   const secrets = await loadEnv();
   const kongChanged = await prepareState(secrets);
   const release = (await linkedRelease(siteRoot, 'functions')) ?? 'none';
   await checkPorts();
+  if (resetData) await stopStack(secrets, release, true);
   const profile = studio ? ['--profile', 'studio'] : [];
   await compose([...profile, 'up', '-d', '--wait', '--wait-timeout', '180', 'db', 'mail'], { secrets, release });
   await syncRolePasswords(secrets, release);
@@ -153,7 +159,7 @@ async function up(studio) {
 async function down(volumes) {
   const secrets = await loadEnv();
   const release = (await linkedRelease(siteRoot, 'functions')) ?? 'none';
-  await compose(['--profile', 'studio', 'down', ...(volumes ? ['--volumes'] : [])], { secrets, release });
+  await stopStack(secrets, release, volumes);
   if (volumes) {
     await rm(stateRoot, { recursive: true, force: true });
     console.info('已停止本地预演栈，并删除数据卷与 .state/（.env.local 保留）');
@@ -170,7 +176,7 @@ async function status() {
 }
 
 const [action, ...flags] = process.argv.slice(2);
-if (action === 'up') await up(flags.includes('--studio'));
+if (action === 'up') await up(flags.includes('--studio'), flags.includes('--reset-data'));
 else if (action === 'down') await down(flags.includes('--volumes'));
 else if (action === 'status') await status();
-else throw new Error('用法：local-stack.mjs <up|down|status> [--volumes] [--studio]');
+else throw new Error('用法：local-stack.mjs <up|down|status> [--volumes] [--studio] [--reset-data]');

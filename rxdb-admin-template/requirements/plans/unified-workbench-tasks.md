@@ -81,9 +81,9 @@ D-25、D-26 里下面几项按评审推荐写成，故事已按它们改写；�
 | 故事                                                                                             | 处置   | 要改的内容                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [ADMIN-US-237](../stories/collaboration/ADMIN-US-237-space-switcher-routes-restore.md)           | 改写   | 改为「进入共享工作台、路由与上下文恢复」：切换器、空间列表与 `/s/:空间` 路由下线并重定向；进入即开库、刷新回原页、离线进入保留；本机库移到单独的子树，入口进账号菜单；开发种子、开发导航与产品 README 改为一个工作台 |
-| [ADMIN-US-238](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)                 | 改写   | 实体页、只读说明、未保存拦截、筛选与记录清单保留，路由改到站点根；「从本机数据导入」保留到本机库下线                                                                                                                 |
-| [ADMIN-US-239](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)         | 改写   | 首次载入与离线浏览保留；从本机数据导入在本机库下线时删去                                                                                                                                                             |
-| [ADMIN-US-240](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)         | 改写   | 「没有空间」的引导改为「还不是成员」页（从邀请链接加入）与工作台为空时的引导                                                                                                                                         |
+| [ADMIN-US-238](../stories/collaboration/ADMIN-US-238-team-space-entity-pages.md)                 | 改写   | 实体页路由改到站点根。随 D-28 移除旧「工作台」面板与本机数据导入，验收只读说明、未保存拦截、筛选与记录清单                                                                                                                 |
+| [ADMIN-US-239](../stories/collaboration/ADMIN-US-239-first-load-offline-import-local.md)         | 改写   | 按 D-28 验收首次载入、重试与离线浏览，导入路径随 ADMIN-US-238 移除                                                                                                                                                             |
+| [ADMIN-US-240](../stories/collaboration/ADMIN-US-240-first-use-guidance-empty-states.md)         | 改写   | 「没有空间」的引导改为「还不是成员」页（从邀请链接加入）与工作台为空时的引导，实体空态按编辑权限说明如何新增                                                                                                                                         |
 | [ADMIN-US-241](../stories/collaboration/ADMIN-US-241-role-presets-member-management.md)          | 改写   | 入口为「成员与权限」；我的角色改在账号菜单显示                                                                                                                                                                       |
 | [ADMIN-US-242](../stories/collaboration/ADMIN-US-242-role-based-visibility.md)                   | 改写   | 功能权限表去掉「适用空间」一列；登记设置组的四个入口                                                                                                                                                                 |
 | [ADMIN-US-243](../stories/collaboration/ADMIN-US-243-space-settings-protection-stages.md)        | 改写   | 改为「主干保护」入口；三档改为无需审核、需要审核、多级审批；默认档由可信初始化给出；删去直接推送相关的 AC                                                                                                            |
@@ -114,7 +114,7 @@ D-25、D-26 里下面几项按评审推荐写成，故事已按它们改写；�
 | [ADMIN-US-262](../stories/collaboration/ADMIN-US-262-one-step-submit-request-merge.md)                | 改写   | 加入无需审核档的一键「合并到主干」（自 ADMIN-US-261 并入）；入口在「我的修改」页与分支菜单                          |
 | [ADMIN-US-263](../stories/collaboration/ADMIN-US-263-single-screen-review-merge-checklist.md)         | 保留   | 缺人时的出路「改用直接推送」改为「改为无需审核」                                                                    |
 | [ADMIN-US-264](../stories/collaboration/ADMIN-US-264-keep-approvals-on-clean-advance.md)              | 保留   | 「改为直接推送时随之关闭」读作无需审核                                                                              |
-| [ADMIN-US-265](../stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) | 改写   | 通知铃铛进顶栏；在线成员留在变更请求页的页眉；删去空间相关的条目                                                    |
+| [ADMIN-US-265](../stories/collaboration/ADMIN-US-265-review-inbox-notifications-presence-in-shell.md) | 改写   | 通知铃铛进顶栏，变更请求页眉展示当前查看位置。「N 人在线」进 Header 是 D-28 候选，删去空间相关条目                                                    |
 | ADMIN-US-275 压缩合并                                                                                 | 新增   | 先核实服务端现行合并版本的父与依赖它的读面，再改合并命令、历史与审计；改写 ADMIN-US-212、213 的相关 AC 时按约定旁注 |
 
 ### ADMIN-EPIC-010 个人空间合一 → 改名「本机工作台库下线」
@@ -147,15 +147,24 @@ D-25、D-26 里下面几项按评审推荐写成，故事已按它们改写；�
 - 产品 README 的「本地整套开发环境」与「团队空间」两节随 ADMIN-US-237 改写。
 - 本机库下线之后，三端应用用例（`apps/*-e2e`）改跑全栈基座，D-10 第 5 条的模拟认证服务随之退役。
 
+## D-28 的影响面
+
+- ADMIN-US-238 从实体路由撤下 `mount.ts` 和 `chrome.ts` 渲染的旧「工作台」面板。同步组、分支菜单和「我的修改」承接面板中的状态、分支动作与待处理提示，对应 ADMIN-US-227、ADMIN-US-249 和 ADMIN-US-231。三端用工作台会话读取成员权限、实体数据与首次载入进度。验收覆盖窄屏、只读角色、有未保存输入和有未推送修改的分支。
+- 三端的 `space-page` 通过 `importAnonymous` 读本机库，面板与空态共用 `local-import-entry.ts`。随 ADMIN-US-238 删除两处入口和读取回调，清理 `workspace-view.ts` 的预览、`import-plan.ts` 的比对及 `controller.ts` 和 `team-tasks.ts` 的专用写入。一起清理 `import-local` 权限项、导入专用的锁动作、词条和注入点。按 ADMIN-US-250 验收拉取落地、切换分支和推送的并发保护。
+- 调整 ADMIN-US-238 AC#6、ADMIN-US-239 的导入验收和 ADMIN-US-240 AC#2，并按 D-23 登记 ADMIN-US-204 对应旧 AC 的去向。把 `import-local.spec.ts` 和实体空态里的导入断言换成三端共用的移除回归，覆盖已有本机数据的设备、编辑者与只读成员。测试数据由可信初始化或实体编辑后推送产生。用全栈基座复验首次载入和重试、缓存离线浏览、云端历史可拉取以及多标签页分支保护。
+- ADMIN-US-265 评估复用 `chrome.ts` 中按成员去重的 Presence 视图，并在 Header 放一个紧凑的人数入口。若纳入，验证同一成员开多页只计一次、离开或失去权限后人数更新、键盘与窄屏可访问。变更请求的查看位置从请求页眉查看。
+- ADMIN-US-267 处理 `/local/*` 和账号菜单的本机库入口，接着切换三端应用用例到全栈基座。ADMIN-US-268 单独评估文件恢复与从云端重建副本的范围，结论用于确认 ADMIN-US-267 依赖哪些恢复能力。退出时的未推送修改保护按 ADMIN-US-234 验收。
+
 ## 实施顺序
 
 1. 立即可做：账号只显示头像、收起六个平台部件（ADMIN-US-227 改写后的第一步）。
-2. ADMIN-US-237、238 改写：进入共享工作台与站点根路由、种子改为一个工作台、本机库移到子树与账号菜单。
+2. ADMIN-US-237、238 交付共享工作台与站点根路由，种子改为一个工作台，本机库移到子树与账号菜单。随 ADMIN-US-238 移除旧面板与导入链路，ADMIN-US-239 接着验收首次载入和离线浏览。
 3. 设置与主干保护：ADMIN-US-241、242、243、245 改写；ADMIN-US-262 加一键合并，ADMIN-US-261 标 Blocked。
 4. 单按钮与「我的修改」页：ADMIN-US-227、229、230、231 改写，ADMIN-US-232 的容器迁过来。
 5. 平台状态栏插槽交付之后：ADMIN-US-249 的分支芯片移到状态栏。
 6. ADMIN-US-275 压缩合并：先核实，再改合并命令与读面。
-7. ADMIN-US-246、247、268 交付之后：ADMIN-US-267 下线本机工作台库。
+7. ADMIN-US-265 评估在线人数在 Header 的位置，与通知入口一起验收顶栏布局。
+8. ADMIN-US-246、247 和 ADMIN-US-268 确认的能力交付后，ADMIN-US-267 下线本机工作台库。
 
 ## 待核实
 
