@@ -56,13 +56,19 @@ export function myChangesHistory(source: MyChangesHistorySource, options: MyChan
   const task = source.task;
   if (task && task.nameSource !== 'unnamed') node.append(branchGroup(source, options, disclosures));
   node.append(mainGroup(source, options, disclosures));
-  // 记下展开与收起：首次展开的通知在同一个事件里稍后重绘，重绘时按这里记下的状态生成
-  for (const details of node.querySelectorAll<HTMLDetailsElement>('details[data-disclosure-key]'))
-    details.addEventListener('toggle', () => {
-      const key = details.dataset['disclosureKey']!;
+  // 记下展开与收起，在捕获阶段记：行自己的「首次展开」通知是目标上的监听，浏览器在每个监听返回后都跑一次微任务，那次重绘会在
+  // 目标之后的监听之前就跑完；先在这里记下，重绘按记下的状态生成（toggle 不冒泡，但捕获阶段照样经过这一组）
+  node.addEventListener(
+    'toggle',
+    event => {
+      const details = event.target as HTMLDetailsElement | null;
+      const key = details?.dataset['disclosureKey'];
+      if (!key) return;
       if (details.open) opened.add(key);
       else opened.delete(key);
-    });
+    },
+    true
+  );
   return node;
 }
 

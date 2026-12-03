@@ -66,6 +66,9 @@ mocks.access = canEdit => {
 };
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
+// 预取只 import()、不渲染：实体壳与列表页换成空模块，单测不拉进实体页的依赖
+vi.mock('./entity-shell', () => ({ default: () => null }));
+vi.mock('./entity-list-page', () => ({ default: () => null }));
 
 /** 实体页出口里的探针：读出最近的 RxDBProvider 交给它的库名。 */
 function EntityProbe() {
@@ -223,6 +226,17 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
   });
 
+  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库与本机库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）', async () => {
+    page();
+    const { prefetch } = lastMount().options;
+    if (!prefetch) throw new Error('缺少预取接线');
+    const modules = await prefetch();
+    expect(modules).toContain(await import('./entity-shell'));
+    expect(modules).toContain(await import('./entity-list-page'));
+    expect(modules).toContain(await import('../rxdb/team-database'));
+    expect(modules).toContain(await import('../rxdb/setup_rxdb'));
+  });
+
   it('实体页的出口包在工作台库的 RxDBProvider 里；有编辑权但还没打开分支时出口停用并提示先新建或打开分支（ADMIN-US-238）', async () => {
     const database = new RxDB({
       dbName: 'space-page-spec-team',
@@ -280,5 +294,17 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(route.current().section).toBe('entities');
     await act(async () => route.navigate('/audit'));
     expect(route.current().section).toBe('entities');
+  });
+
+  it('同一分区里只换了查询（历史页的位置写在查询里，ADMIN-US-258）也通知协作界面按新地址重绘；地址不变不再通知', async () => {
+    page('/history');
+    const { route } = lastMount().options;
+    const listener = vi.fn();
+    route.subscribe(listener);
+    await act(async () => route.navigate('/history?branch=x'));
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    await act(async () => route.navigate('/history?branch=x'));
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 });

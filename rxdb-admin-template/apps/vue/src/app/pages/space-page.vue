@@ -22,16 +22,17 @@ import SpaceDatabase from './space-database.vue';
 const host = useTemplateRef<HTMLDivElement>('host');
 const route = useRoute();
 const router = useRouter();
+// 路由桥收到的地址带上查询：历史页的位置写在查询里（ADMIN-US-258），只换查询也要重绘
 const bridge = new SpaceRouteBridge(
-  route.path,
+  route.fullPath,
   (path, replace) => {
     void (replace ? router.replace(path) : router.push(path));
   },
   SPACE_PAGES
 );
 watch(
-  () => route.path,
-  path => bridge.follow(path),
+  () => route.fullPath,
+  address => bridge.follow(address),
   { immediate: true }
 );
 const workbench = defaultSyncWorkbench();
@@ -72,12 +73,16 @@ onMounted(() => {
       route: bridge,
       // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
       mobile: workbenchShell.isMobile,
-      // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）
+      // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；
+      // 账号菜单「此设备上的数据」按需加载的工作台库与本机库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
+      // （ADMIN-US-234 AC#6）
       prefetch: () =>
         Promise.all([
           import('./entity-shell.vue'),
           import('./entity-list-page.vue'),
-          ...SPACE_PAGES.map(page => page.load())
+          ...SPACE_PAGES.map(page => page.load()),
+          import('../rxdb/team-database'),
+          import('../rxdb/setup_rxdb')
         ])
     });
   follow();

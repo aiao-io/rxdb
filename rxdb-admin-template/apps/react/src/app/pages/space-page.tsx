@@ -37,9 +37,14 @@ export default function SpacePage() {
   const host = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
-  // 路由桥只用绝对地址导航，挂载时取一次 navigate 即可
+  // 路由桥只用绝对地址导航，挂载时取一次 navigate 即可；地址带上查询：历史页的位置写在查询里（ADMIN-US-258），只换查询也要重绘
   const [bridge] = useState(
-    () => new SpaceRouteBridge(location.pathname, (path, replace) => void navigate(path, { replace }), SPACE_PAGES)
+    () =>
+      new SpaceRouteBridge(
+        location.pathname + location.search,
+        (path, replace) => void navigate(path, { replace }),
+        SPACE_PAGES
+      )
   );
   const [workbench] = useState(() => defaultSyncWorkbench());
   const subscribe = (listener: () => void) => workbench.subscribe(listener);
@@ -49,7 +54,7 @@ export default function SpacePage() {
     subscribe,
     () => workbench.access.feature('write').state === 'available' && !workbench.branchOpen
   );
-  useEffect(() => bridge.follow(location.pathname), [bridge, location.pathname]);
+  useEffect(() => bridge.follow(location.pathname + location.search), [bridge, location.pathname, location.search]);
   // 离开工作台之前（去本机数据、后退）与工作台里换页：编辑界面还有未保存的输入就拦下，留在原地（ADMIN-US-237 AC#8）
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -73,9 +78,17 @@ export default function SpacePage() {
       route: bridge,
       // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
       mobile: workbenchShell.isMobile,
-      // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）
+      // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；
+      // 账号菜单「此设备上的数据」按需加载的工作台库与本机库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
+      // （ADMIN-US-234 AC#6）
       prefetch: () =>
-        Promise.all([import('./entity-shell'), import('./entity-list-page'), ...SPACE_PAGES.map(page => page.load())])
+        Promise.all([
+          import('./entity-shell'),
+          import('./entity-list-page'),
+          ...SPACE_PAGES.map(page => page.load()),
+          import('../rxdb/team-database'),
+          import('../rxdb/setup_rxdb')
+        ])
     });
   }, [bridge]);
   // 实体页与登记进工作台的自定义页面（ADMIN-US-242 AC#6）都渲染在工作台库的出口里

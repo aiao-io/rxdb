@@ -406,6 +406,8 @@ describe('与重绘循环的配合', () => {
     const host = document.createElement('div');
     document.body.append(host);
     const drafts = new FormDrafts(host);
+    host.addEventListener('input', drafts.remember);
+    host.addEventListener('change', drafts.remember);
     let renders = 0;
     const render = (): void => {
       renders++;
@@ -459,6 +461,29 @@ describe('与重绘循环的配合', () => {
     const redrawn = item(host, 'shared-commit:b').querySelector('summary');
     expect(redrawn).not.toBe(summary);
     expect(document.activeElement).toBe(redrawn);
+    host.remove();
+  });
+  it('位置选择器的取值只来自地址（ADMIN-US-258 AC#2）：选过一个位置之后点到另一条分支或回到主干，重绘后选择器跟着地址，不按上次选的恢复', () => {
+    // 表单草稿按控件类型认输入框、多行文本框与下拉选择
+    vi.stubGlobal('HTMLInputElement', window.HTMLInputElement);
+    vi.stubGlobal('HTMLTextAreaElement', window.HTMLTextAreaElement);
+    vi.stubGlobal('HTMLSelectElement', window.HTMLSelectElement);
+    const { host, render, navigated } = mounted();
+    const picker = () => host.querySelector<HTMLSelectElement>('[data-testid="history-position"]')!;
+    picker().value = 'p';
+    picker().dispatchEvent(new Event('change', { bubbles: true }));
+    expect(navigated).toEqual(['/history?branch=p']);
+    window.history.replaceState(null, '', '/history?branch=p');
+    render();
+    expect(picker().value).toBe('p');
+    // 「查看分支」点到另一条分支：地址换成 x
+    window.history.replaceState(null, '', '/history?branch=x');
+    render();
+    expect(picker().value).toBe('x');
+    // 回到主干
+    window.history.replaceState(null, '', '/history');
+    render();
+    expect(picker().value).toBe('');
     host.remove();
   });
 });

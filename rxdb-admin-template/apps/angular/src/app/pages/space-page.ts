@@ -71,8 +71,9 @@ export default class SpacePage {
   });
   constructor() {
     const destroy = inject(DestroyRef);
+    // 路由桥收到的地址带上查询：历史页的位置写在查询里（ADMIN-US-258），只换查询也要重绘
     const bridge = new SpaceRouteBridge(
-      this.path(),
+      this.router.url,
       (path, replace) => {
         void this.router.navigateByUrl(path, { replaceUrl: replace });
       },
@@ -80,10 +81,10 @@ export default class SpacePage {
     );
     const sub = this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
       this.path.set(pathOf(event.urlAfterRedirects));
-      bridge.follow(this.path());
+      bridge.follow(event.urlAfterRedirects);
     });
     destroy.onDestroy(() => sub.unsubscribe());
-    bridge.follow(this.path());
+    bridge.follow(this.router.url);
     const follow = () => {
       this.database.set(this.workbench.spaceDatabase);
       // 写数据查功能权限表（ADMIN-US-242）：有写权限但还没打开分支时出口停用
@@ -104,9 +105,17 @@ export default class SpacePage {
         route: bridge,
         // 「我的修改」页按外壳的移动端判定把左列表右详情改为上下切换（ADMIN-US-231）
         mobile: workbenchShell.isMobile,
-        // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）
+        // 首次载入完成后预取工作台路由的懒加载页面（与路由表的工作台子树同一组导入），联网时没打开过的页面离线也打得开（ADMIN-US-239）；
+        // 账号菜单「此设备上的数据」按需加载的工作台库与本机库模块（与 account-menu 同一组导入）一并预取，离线时照样能移除副本
+        // （ADMIN-US-234 AC#6）。Angular 的构建为每个 import() 的目标单独产出入口分包，模块已随别的分包载入也要再取这一个
         prefetch: () =>
-          Promise.all([import('./entity-shell'), import('./entity-list-page'), ...SPACE_PAGES.map(page => page.load())])
+          Promise.all([
+            import('./entity-shell'),
+            import('./entity-list-page'),
+            ...SPACE_PAGES.map(page => page.load()),
+            import('../rxdb/team-database'),
+            import('../rxdb/setup_rxdb')
+          ])
       });
       follow();
       destroy.onDestroy(dispose);

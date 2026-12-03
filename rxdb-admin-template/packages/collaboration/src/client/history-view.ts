@@ -155,6 +155,8 @@ function versionHistory(
   });
   const picker = select('位置', positionChoices(controller, location.branch), location.branch ?? '');
   picker.control.dataset['testid'] = 'history-position';
+  // 取值只来自地址：不进表单草稿，否则点到另一条分支或回到主干之后重绘会按上次选的恢复，选择器与列表对不上
+  delete picker.control.dataset['formKey'];
   picker.control.addEventListener('change', () => options.navigate(historyPath({ branch: picker.control.value })));
   picker.wrapper.classList.add('max-w-sm');
   commits.append(picker.wrapper);

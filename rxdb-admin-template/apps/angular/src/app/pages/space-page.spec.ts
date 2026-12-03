@@ -35,7 +35,11 @@ vi.mock('@rxdb-admin-template/collaboration', async importOriginal => {
 });
 vi.mock('@aiao/rxdb-angular', () => ({ useRxDB: () => mocks.database }));
 vi.mock('../rxdb/team-database', () => ({ createTeamDatabase: mocks.createTeamDatabase }));
+vi.mock('../rxdb/setup_rxdb', () => ({ dropWorkbenchDatabase: vi.fn() }));
 vi.mock('../shell/workbench-shell', () => ({ workbenchShell: mocks.shell }));
+// 预取只 import()、不渲染：实体壳与列表页换成空模块，单测不拉进实体页的依赖
+vi.mock('./entity-shell', () => ({ default: class {} }));
+vi.mock('./entity-list-page', () => ({ default: class {} }));
 
 /** 取最近一次挂载收到的宿主元素与接线选项。 */
 function lastMount(): { host: HTMLElement; options: CollaborationOptions } {
@@ -180,6 +184,17 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     expect(lastMount().options.createTeamDatabase).toBe(mocks.createTeamDatabase);
   });
 
+  it('预取（ADMIN-US-239）也取账号菜单按需加载的工作台库与本机库模块：离线时「此设备上的数据」照样能移除副本（ADMIN-US-234 AC#6）', async () => {
+    await renderPage();
+    const { prefetch } = lastMount().options;
+    if (!prefetch) throw new Error('缺少预取接线');
+    const modules = await prefetch();
+    expect(modules).toContain(await import('./entity-shell'));
+    expect(modules).toContain(await import('./entity-list-page'));
+    expect(modules).toContain(await import('../rxdb/team-database'));
+    expect(modules).toContain(await import('../rxdb/setup_rxdb'));
+  });
+
   it('销毁时释放协作界面，且只释放一次', async () => {
     const fixture = await renderPage();
     expect(mocks.dispose).not.toHaveBeenCalled();
@@ -238,5 +253,20 @@ describe('工作台布局接线（ADMIN-US-237）', () => {
     route.navigate('/audit');
     await vi.waitFor(() => expect(router.url).toBe('/entities'));
     expect(route.current().section).toBe('entities');
+  });
+
+  it('同一分区里只换了查询（历史页的位置写在查询里，ADMIN-US-258）也通知协作界面按新地址重绘；地址不变不再通知', async () => {
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/history');
+    await renderPage();
+    const { route } = lastMount().options;
+    const listener = vi.fn();
+    route.subscribe(listener);
+    route.navigate('/history?branch=x');
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
+    expect(router.url).toBe('/history?branch=x');
+    expect(route.current()).toEqual({ section: 'history', changeId: null });
+    await router.navigateByUrl('/history?branch=x', { onSameUrlNavigation: 'reload' });
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 });

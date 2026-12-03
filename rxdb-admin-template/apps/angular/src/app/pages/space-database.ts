@@ -1,8 +1,41 @@
 import { RxDB } from '@aiao/rxdb';
 import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { DEFAULT_DIALOG_CONFIG, Dialog, DialogConfig } from '@angular/cdk/dialog';
-import { Component, forwardRef, inject, input } from '@angular/core';
+import { DEFAULT_DIALOG_CONFIG, Dialog, DialogConfig, DialogRef } from '@angular/cdk/dialog';
+import type { ComponentType } from '@angular/cdk/portal';
+import { Component, forwardRef, inject, Injectable, input, type TemplateRef } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+
+/**
+ * 出口自己的对话框服务：记下经它打开的对话框，出口销毁时（换库、锁定、被移出工作台）关掉它们。
+ *
+ * @remarks
+ * CDK 的下级 `Dialog` 把打开的对话框记在最上级的服务上（`openDialogs` 交给上级），自己的 `ngOnDestroy` 一个也关不到：
+ * 实体页随出口卸载了，详情与新建对话框还留在页面上、挡住无权访问页与遮罩之后的界面，表单里未保存的输入也还在。
+ * React 与 Vue 的对话框是实体页的子树，随页面一起卸载；这里补上同样的行为（ADMIN-US-250 AC#2、ADMIN-US-233 AC#4）。
+ * 出口之外（根注入器）打开的对话框不受影响。
+ */
+@Injectable()
+export class SpaceDialog extends Dialog {
+  /** 经本出口打开、还没关掉的对话框，各存一个关闭函数（按打开顺序）。 */
+  readonly #opened = new Set<() => void>();
+
+  override open<R = unknown, D = unknown, C = unknown>(
+    component: ComponentType<C> | TemplateRef<C>,
+    config?: DialogConfig<D, DialogRef<R, C>>
+  ): DialogRef<R, C> {
+    const ref = super.open<R, D, C>(component, config);
+    const close = () => ref.close();
+    this.#opened.add(close);
+    ref.closed.subscribe(() => this.#opened.delete(close));
+    return ref;
+  }
+
+  override ngOnDestroy(): void {
+    // 后打开的先关（与 CDK 关闭同层对话框的顺序一致）
+    for (const close of [...this.#opened].reverse()) close();
+    super.ngOnDestroy();
+  }
+}
 
 /**
  * 工作台里实体页的出口（ADMIN-US-238）：在自己的元素注入器里重新提供 `RxDB`（工作台库）与 `Dialog`，
@@ -16,7 +49,8 @@ import { RouterOutlet } from '@angular/router';
   imports: [RouterOutlet],
   providers: [
     { provide: RxDB, useFactory: () => inject(forwardRef(() => SpaceDatabase)).database() },
-    Dialog,
+    // 出口销毁时关掉经它打开的对话框（见 SpaceDialog）
+    { provide: Dialog, useClass: SpaceDialog },
     // 浏览器后退时不自动关掉实体页的表单对话框：由工作台的离开拦截（ADMIN-US-237 AC#8、ADMIN-US-238 AC#4）决定放不放行，
     // 否则对话框先关、未保存的输入随之作废，拦截看到的已经是「没有未保存的输入」
     // 提供的默认配置整个替换 CDK 的默认值（不合并）：从 DialogConfig 的默认值出发只改这一项，role、焦点与背景都保持原样

@@ -1,12 +1,16 @@
 import { RxDB, SyncType } from '@aiao/rxdb';
 import { DEFAULT_DIALOG_CONFIG, Dialog } from '@angular/cdk/dialog';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpaceDatabase } from './space-database';
 
 vi.mock('@aiao/rxdb-i18n-angular', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+
+/** 对话框内容的替身（实体页的详情与新建对话框）。 */
+@Component({ selector: 'app-dialog-content', template: '' })
+class DialogContent {}
 
 describe('工作台里实体页的出口（ADMIN-US-238）', () => {
   let database: RxDB;
@@ -35,6 +39,35 @@ describe('工作台里实体页的出口（ADMIN-US-238）', () => {
       role: 'dialog',
       hasBackdrop: true
     });
+  });
+
+  it('出口销毁时（换库、锁定、被移出）关掉经它打开的对话框，表单里未保存的输入随实体页作废；出口之外打开的对话框不受影响', async () => {
+    const fixture = TestBed.createComponent(SpaceDatabase);
+    fixture.componentRef.setInput('database', database);
+    await fixture.whenStable();
+    const root = TestBed.inject(Dialog);
+    const inside = fixture.debugElement.injector.get(Dialog).open(DialogContent);
+    const outside = root.open(DialogContent);
+    const closed = vi.fn<() => void>();
+    inside.closed.subscribe(closed);
+    expect(root.openDialogs).toEqual([inside, outside]);
+    fixture.destroy();
+    expect(closed).toHaveBeenCalledOnce();
+    expect(root.openDialogs).toEqual([outside]);
+    outside.close();
+  });
+
+  it('出口里关掉的对话框不再记着：出口销毁时不重复关闭', async () => {
+    const fixture = TestBed.createComponent(SpaceDatabase);
+    fixture.componentRef.setInput('database', database);
+    await fixture.whenStable();
+    const dialog = fixture.debugElement.injector.get(Dialog).open(DialogContent);
+    const closed = vi.fn<() => void>();
+    dialog.closed.subscribe(closed);
+    dialog.close();
+    fixture.destroy();
+    expect(closed).toHaveBeenCalledOnce();
+    expect(TestBed.inject(Dialog).openDialogs).toEqual([]);
   });
 
   it('有编辑权但还没打开分支：出口停用并提示先新建或打开分支；打开分支后放开', async () => {

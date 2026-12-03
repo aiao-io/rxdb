@@ -17,6 +17,27 @@ describe('地址与协作界面之间的桥（ADMIN-US-237）', () => {
     expect(go).toHaveBeenLastCalledWith('/', false);
   });
 
+  it('同一分区里只换了查询也通知（历史页的位置与要定位的版本写在查询里，ADMIN-US-258）；查询不变、只换片段不通知', () => {
+    const bridge = new SpaceRouteBridge('/history', vi.fn());
+    const listener = vi.fn();
+    bridge.subscribe(listener);
+    bridge.follow('/history?branch=x');
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(bridge.current()).toEqual({ section: 'history', changeId: null });
+    bridge.follow('/history?branch=x');
+    bridge.follow('/history?branch=x#row');
+    expect(listener).toHaveBeenCalledTimes(1);
+    bridge.follow('/history');
+    expect(listener).toHaveBeenCalledTimes(2);
+    // 挂载时的地址已带查询（直接打开带分支标识的地址）：同一个地址不重复通知
+    const deep = new SpaceRouteBridge('/history?branch=x', vi.fn());
+    const quiet = vi.fn();
+    deep.subscribe(quiet);
+    deep.follow('/history?branch=x');
+    expect(quiet).not.toHaveBeenCalled();
+    expect(deep.current()).toEqual({ section: 'history', changeId: null });
+  });
+
   it('段不在路由清单里或页面尚未交付时替换成第一段，不通知', () => {
     const go = vi.fn();
     const bridge = new SpaceRouteBridge('/history', go);
