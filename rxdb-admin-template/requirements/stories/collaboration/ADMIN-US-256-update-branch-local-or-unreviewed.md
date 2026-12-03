@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-256
 title: 更新分支：把主干新版本并进仅在此设备或未送审的分支
-status: Backlog
+status: In Progress
 priority: High
 epic: ADMIN-EPIC-008
 created: 2026-11-29

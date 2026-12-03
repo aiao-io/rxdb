@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-263
 title: 审核一屏完成：合并条件清单、批准并合并与自动合并
-status: Backlog
+status: In Progress
 priority: High
 epic: ADMIN-EPIC-009
 created: 2026-11-29

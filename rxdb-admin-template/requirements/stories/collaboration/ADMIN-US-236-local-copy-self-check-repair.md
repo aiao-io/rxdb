@@ -1,7 +1,7 @@
 ---
 id: ADMIN-US-236
 title: 本机副本自检与修复
-status: Backlog
+status: In Progress
 priority: High
 epic: ADMIN-EPIC-006
 created: 2026-11-29
