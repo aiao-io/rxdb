@@ -31,6 +31,8 @@ export interface QueryDragDropState {
   dropMode: QueryDropMode | null;
   isValidTarget: boolean;
   depth?: number;
+  /** 被拖项的高度，供落点占位使用。 */
+  draggedItemHeight?: number | undefined;
 }
 
 const INITIAL_DRAG_STATE: QueryDragDropState = {
@@ -76,8 +78,8 @@ export class QueryDragDropHandler {
   };
 
   /** 记录被拖项。 */
-  start(itemId: string): void {
-    this.#set({ draggedItemId: itemId, targetItemId: null, dropMode: null, isValidTarget: false });
+  start(itemId: string, draggedItemHeight?: number): void {
+    this.#set({ draggedItemId: itemId, targetItemId: null, dropMode: null, isValidTarget: false, draggedItemHeight });
   }
 
   /** 记录目标与放置模式（更深层的 over 优先：浅层事件不覆盖深层目标）。 */
@@ -232,19 +234,22 @@ export function QueryGroup({
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', item.id);
     const row = (event.target as HTMLElement).closest('.rxdb-drag-item') as HTMLElement | null;
-    if (row) {
-      const rect = row.getBoundingClientRect();
-      event.dataTransfer.setDragImage(row, event.clientX - rect.left, event.clientY - rect.top);
-    }
-    dragDropHandler.start(item.id);
+    const rect = row?.getBoundingClientRect();
+    if (row && rect) event.dataTransfer.setDragImage(row, event.clientX - rect.left, event.clientY - rect.top);
+    dragDropHandler.start(item.id, rect?.height);
   };
 
   const onItemDragOver = (event: React.DragEvent, item: UIRule | UIRuleGroup, isGroup: boolean): void => {
     event.preventDefault();
     event.stopPropagation();
     if (!dragDropHandler || !event.dataTransfer) return;
-    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const dropMode = calculateDropMode(event.clientY, rect, isGroup);
+    const row = event.currentTarget as HTMLElement;
+    const placeholder = row.querySelector<HTMLElement>(':scope > [data-rxdb-drop-placeholder]');
+    const content = placeholder ? row.querySelector<HTMLElement>(':scope > [data-rxdb-drag-content]')! : row;
+    const dropMode =
+      placeholder && event.target === placeholder ?
+        (placeholder.dataset['rxdbDropPlaceholder'] as QueryDropMode)
+      : calculateDropMode(event.clientY, content.getBoundingClientRect(), isGroup);
     const draggedId = dragDropHandler.getState().draggedItemId;
     const isValid = !!draggedId && draggedId !== item.id && (dropMode !== 'into' || isGroup);
     event.dataTransfer.dropEffect = isValid ? 'move' : 'none';
@@ -306,6 +311,16 @@ export function QueryGroup({
     if (isDropTarget(item.id, 'after')) classes.push('drop-target-after');
     if (isDropTarget(item.id, 'before')) classes.push('drop-target-before');
     if (isDropTarget(item.id, 'into')) classes.push('drop-target-into');
+    const mode = handlerState.isValidTarget && handlerState.targetItemId === item.id ? handlerState.dropMode : null;
+    const placeholder =
+      mode && handlerState.draggedItemHeight ?
+        <div
+          aria-hidden='true'
+          className='border-primary bg-primary/10 rounded-md border border-dashed'
+          data-rxdb-drop-placeholder={mode}
+          style={{ height: handlerState.draggedItemHeight }}
+        />
+      : null;
 
     const dragHandle = dragDropHandler && (
       <span
@@ -328,7 +343,8 @@ export function QueryGroup({
           onDragOver={event => onItemDragOver(event, item, true)}
           onDrop={event => onItemDrop(event, item, index, true)}
         >
-          <div className='flex items-start gap-1'>
+          {mode === 'before' && placeholder}
+          <div className='flex items-start gap-1' data-rxdb-drag-content>
             {dragHandle}
             <div className='min-w-0 flex-1'>
               <QueryGroup
@@ -347,6 +363,7 @@ export function QueryGroup({
               />
             </div>
           </div>
+          {mode !== 'before' && placeholder}
         </div>
       );
     }
@@ -361,7 +378,8 @@ export function QueryGroup({
         onDragOver={event => onItemDragOver(event, item, false)}
         onDrop={event => onItemDrop(event, item, index, false)}
       >
-        <div className='flex items-center gap-1'>
+        {mode === 'before' && placeholder}
+        <div className='flex items-center gap-1' data-rxdb-drag-content>
           {dragHandle}
           <div className='min-w-0 flex-1'>
             <QueryRule
@@ -373,6 +391,7 @@ export function QueryGroup({
             />
           </div>
         </div>
+        {mode === 'after' && placeholder}
       </div>
     );
   };

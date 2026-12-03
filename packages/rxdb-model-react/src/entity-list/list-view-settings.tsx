@@ -65,7 +65,7 @@ export function ListViewSettings({ fields, value, onChange }: Props) {
           <div data-list-view-fields>
             {fields.map(field => (
               <div
-                className='border-base-300 data-[drop-target=true]:border-primary flex h-10 items-center gap-2 border-b-2 border-transparent data-[dragging]:opacity-40'
+                className='flex h-10 items-center gap-2 data-[dragging]:invisible'
                 data-list-view-field
                 key={field.field}
               >

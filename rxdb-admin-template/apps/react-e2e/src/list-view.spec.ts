@@ -96,7 +96,11 @@ test('字段配置、排序和空值分组在真实表格中可操作，分组�
   await page.mouse.move(source!.x + source!.width / 2, source!.y + source!.height / 2);
   await page.mouse.down();
   await page.mouse.move(target!.x + target!.width / 2, target!.y + target!.height / 2, { steps: 8 });
+  const placeholder = page.locator('[data-list-view-fields] > [data-rxdb-drop-placeholder]');
+  await expect(placeholder).toBeVisible();
+  await expect(placeholder).toHaveCSS('height', '40px');
   await page.mouse.up();
+  await expect(placeholder).toHaveCount(0);
   await expectSnapshot(page, value => expect(value.fields[1]).toBe('name'));
 
   await page.getByText('排序', { exact: true }).click();
