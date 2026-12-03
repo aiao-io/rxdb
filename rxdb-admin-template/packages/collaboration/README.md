@@ -287,18 +287,18 @@ NX_NO_CLOUD=true pnpm nx run admin-collaboration:serve-api
 
 ### testid 契约
 
-| 标识                                                                   | 元素                                                 | 说明                                                                                        |
-| ---------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `workbench-sync-group`                                                 | 按钮组容器，`role="group"`，可访问名称「推送与拉取」 | 带 `data-sync-round`（已结束的轮数）与 `data-collapse`（0 / 1 / 2）                         |
-| `sync-pull`、`sync-push`                                               | 拉取、推送按钮                                       | 停用时 `aria-disabled` 并关联原因                                                           |
-| `sync-pullable-count`、`sync-pushable-count`                           | 两个按钮上的徽标                                     | 为 0 或未知时不渲染                                                                         |
-| `sync-center-toggle`                                                   | 「我的修改」面板开关                                 | 有面板登记时才渲染；`aria-expanded` 反映开合，`aria-controls` 指向面板                      |
-| `sync-status`                                                          | 状态标识                                             | 文字为在线、离线、同步中之一                                                                |
-| `sync-collapsed`                                                       | 折叠级别 2 的合并按钮                                | 展开后内部仍是上面的同名标识                                                                |
-| `sync-result`                                                          | 每轮的结果提示                                       | `data-source="sync-round-<轮次>"`，`data-kind` 区分成功与失败；只在推送、拉取一轮结束时出现 |
-| `sync-reconnect`                                                       | 恢复联网后的联网提示（ADMIN-US-252）                 | 不是一轮、不带轮次；`data-pushable`、`data-pullable`，排在 `sync-result` 之后               |
-| `sync-reconnect-pull`、`sync-reconnect-push`、`sync-reconnect-dismiss` | 提示上的拉取、推送与关闭                             | 拉取只在有待拉取的版本时出现、排在推送之前；停用时 `aria-disabled` 并读出原因               |
-| `branch-menu-offline`                                                  | 离线时芯片下拉里的说明（ADMIN-US-252）               | 写明各分支的状态是上次联网时的值；此设备没有取回的分支项 `aria-disabled` 并写明需要联网     |
+| 标识                                                                   | 元素                                                 | 说明                                                                                                                                                                          |
+| ---------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workbench-sync-group`                                                 | 按钮组容器，`role="group"`，可访问名称「推送与拉取」 | 带 `data-sync-round`（已结束的轮数）与 `data-collapse`（0 / 1 / 2）                                                                                                           |
+| `sync-pull`、`sync-push`                                               | 拉取、推送按钮                                       | 停用时 `aria-disabled` 并关联原因                                                                                                                                             |
+| `sync-pullable-count`、`sync-pushable-count`                           | 两个按钮上的徽标                                     | 为 0 或未知时不渲染                                                                                                                                                           |
+| `sync-center-toggle`                                                   | 「我的修改」面板开关                                 | 有面板登记时才渲染；`aria-expanded` 反映开合，`aria-controls` 指向面板                                                                                                        |
+| `sync-status`                                                          | 状态标识                                             | 文字为在线、离线、同步中之一                                                                                                                                                  |
+| `sync-collapsed`                                                       | 折叠级别 2 的合并按钮                                | 展开后内部仍是上面的同名标识                                                                                                                                                  |
+| `sync-result`                                                          | 每轮的结果提示                                       | `data-source="sync-round-<轮次>"`，`data-kind` 区分成功与失败；只在推送、拉取一轮结束时出现                                                                                   |
+| `sync-reconnect`                                                       | 恢复联网后的联网提示（ADMIN-US-252）                 | 不是一轮、不带轮次；`data-pushable`、`data-pullable`，排在 `sync-result` 之后                                                                                                 |
+| `sync-reconnect-pull`、`sync-reconnect-push`、`sync-reconnect-dismiss` | 提示上的拉取、推送与关闭                             | 拉取只在有待拉取的版本时出现、排在推送之前；停用时 `aria-disabled` 并读出原因                                                                                                 |
+| `branch-menu-offline`                                                  | 离线时芯片下拉里的说明（ADMIN-US-252）               | 写明各分支的状态是上次联网时的值；经菜单的 `aria-describedby` 读出；此设备没有取回的分支、此设备上已锁定（退出账号后还没联网重新验证）的分支项 `aria-disabled` 并写明需要联网 |
 
 之后的故事交付时在这张表里登记各自的标识与属性（登记清单见 ADMIN-US-227 技术笔记「testid 契约」），契约用例随之扩展。
 

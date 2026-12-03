@@ -191,7 +191,7 @@ A、B、C 三个阶段都是阶段 1 的当前承诺，可以分开合入，每�
 | `branch-menu-item`     | 下拉里的一条位置   | `data-branch-id`、`data-branch-state`；当前位置带 `aria-current`；不可切换时保留焦点并关联原因 |
 | `branch-new`           | 「新建分支…」      | 没有编辑权时不渲染                                                                             |
 | `branch-rename`        | 「改名…」          | 只在当前分支仅在此设备时渲染                                                                   |
-| `branch-context`       | 上下文条           | `role="status"`                                                                                |
+| `branch-context`       | 上下文说明         | 在 `branch-menu` 里（D-28），标识在重绘之间不变，菜单打开时经菜单的 `aria-describedby` 读出    |
 | `branch-main-action`   | 下拉里的条件主动作 | 由 ADMIN-US-262 登记与挂入，带 `data-action`（取值见 262）；本故事只留位置                     |
 
 **状态与计数的来源**

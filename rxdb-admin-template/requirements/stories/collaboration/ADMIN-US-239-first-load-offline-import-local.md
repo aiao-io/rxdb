@@ -147,9 +147,9 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 - 读取：沿用 `readAnonymousRecords(工作台库, 实体, 清单)`，只读、不改本机数据。它今天跳过清单里没有的实体而不报告；改为同时返回被跳过的实体与条数，供预览显示。代码标识随界面改名（`importAnonymous`、`import-anonymous.ts` 等改为 local），不留两套说法。ADMIN-US-267 下线本机库时，入口、这个读取函数与预览一并删去，旧本机数据不打开、不迁移、不删除。
 - 比对对象：今天在线读主干全部记录（`controller.loadSharedRecords()`）。改为读工作台本机库的当前分支，即用户正在看的数据，含自己未推送的修改；离线可用，记录多时也不用整表下载。完整性检查沿用 `checks.ts` 的 `checkRecords()`。
 - 同标识记录：今天一律采用本机数据的内容，只在预览里列出。改为由用户选「覆盖」或「跳过」，可以逐条选，也可以一次对全部同标识记录选同一项；默认不选中，有一条没选就不能确认。内容与当前分支完全相同的记录不算同标识记录，不列出、不写入（续做依赖这一点）。完整性冲突只列出、不拦确认：它们进入分支后由服务端检查拦在合并之前（[ADMIN-US-210](ADMIN-US-210-diff-checks.md)），预览写明这一点。
-- 写入：`controller.importRecords()` 今天先新建一条分支再写。改为写进当前分支（`TeamTasks.write()` → `TeamDatabase.writeRecords()`），不新建、不存版本、不上传；↑N 由内核重算。当前位置显示为「主干」时，按 ADMIN-US-249 的规则得到一条仅在此设备的分支：保存第一条修改一律得到分支（C12），导入也一样，没有主干位置上的导入。
+- （D-28 已删去导入，以下两条仅留档）写入：`controller.importRecords()` 原先先新建一条分支再写。改为写进当前分支（`TeamTasks.write()` → `TeamDatabase.writeRecords()`），不新建、不存版本、不上传；↑N 由内核重算。当前位置显示为「主干」时，按 ADMIN-US-249 的规则得到一条仅在此设备的分支：保存第一条修改一律得到分支（C12），导入也一样，没有主干位置上的导入。
 - 独占段：从确认开始，整个导入（逐批写入）在 ADMIN-US-250 的独占段里进行，动作名「从本机数据导入」，登记在 250 的占用表里。共用主工作树的其他标签页按 250 起 `busy` 遮罩（`space-gate`，`data-reason="busy"`），保存与命令都被挡住、不排队，所以它们不能在批次之间拉取或切走位置，导入的写入只落在发起时所在的分支上。另一个标签页同时确认导入时拿不到锁，按 ADMIN-US-227 停用原因表的 `running` 拒绝，写明另一个标签页正在导入。发起导入的标签页被关掉时锁随之释放，已完成的批次保留，按下文「续做」补剩余的部分。预览阶段不持锁，只读本机数据与当前分支。
-- `writeRecords()` 用 `instantiate()` 新建实例后 `saveMany()`。库里已有同标识记录时它是更新还是主键冲突，现有用例只在桩上断言过文案，没有真实库证据。本故事先写这条用例；若报冲突，改为读出已有实体后赋值保存。
+- （留档）`writeRecords()` 用 `instantiate()` 新建实例后 `saveMany()`。库里已有同标识记录时它是更新还是主键冲突，现有用例只在桩上断言过文案，没有真实库证据。本故事先写这条用例；若报冲突，改为读出已有实体后赋值保存。
 - 权限：入口读 `useSpaceAccess()` 的 `edit`。[ADMIN-US-242](ADMIN-US-242-role-based-visibility.md) 交付后，入口改查功能权限表的「从本机数据导入」行（edit，无权时不出现），三端经按功能判定的键取结果，不再直接读 `edit`。写入经 RxDB 写入口，没有 `edit` 时抛 `PermissionDeniedError`（ADMIN-US-224 AC#5）。导入不发云端请求，所以服务端一侧的负例在推送上（ADMIN-US-227 AC#8、ADMIN-US-238 AC#3）。
 
 **超限导入**（平台缺口「超限拆分」由推送一侧承担）
@@ -181,7 +181,7 @@ capabilities: [rxdb:US-319, rxdb:US-306]
 - `rxdb-admin-template/packages/collaboration/src/client/controller.ts` —— 数据模式清单落盘；`importRecords()` 改为按批写进当前分支的工作树、不存版本，从确认到最后一批都在 ADMIN-US-250 的独占段里。
 - `rxdb-admin-template/packages/collaboration/src/client/import-anonymous.ts` —— 改名；返回被跳过的实体；切批。
 - `rxdb-admin-template/packages/collaboration/src/client/workspace-view.ts` —— `importPreview()` 重写：实体范围、覆盖或跳过、分批说明与进度。
-- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— `writeRecords()` 对已有同标识记录的写入。
+- `rxdb-admin-template/packages/collaboration/src/client/team-database.ts` —— `writeRecords()` 对已有同标识记录的写入（随 D-28 与导入一并删去）。
 - `rxdb-admin-template/packages/collaboration/src/client/offline-shell.ts`、`rxdb-admin-template/packages/collaboration/public/collaboration-sw.js` —— 预取之后的缓存、按应用版本记的就绪标记与缓存分代。
 - `rxdb-admin-template/packages/collaboration/src/client/space-loading.ts`（新增）—— 首次载入的进度页。
 - `rxdb-admin-template/packages/collaboration/src/messages.ts` —— 进度、离线说明与导入的中英文词条。
