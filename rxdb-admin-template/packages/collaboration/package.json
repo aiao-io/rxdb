@@ -37,6 +37,7 @@
   "dependencies": {
     "@aiao/rxdb": "workspace:*",
     "@aiao/rxdb-adapter-supabase": "workspace:*",
+    "@aiao/rxdb-model": "workspace:*",
     "@aiao/rxdb-plugin-history": "workspace:*",
     "@aiao/rxdb-plugin-working-tree": "workspace:*",
     "@supabase/supabase-js": "^2.119.0",

@@ -1110,15 +1110,34 @@ describe('预览待刷新、打开即重算与刷新合并预览（ADMIN-US-262 
       '出路：分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式'
     );
     expect(issues[1].textContent).toContain('检查不通过：Final · 分类名：名称不能重复');
-    expect(issues[1].textContent).toContain('出路：分支所有者修改后再推送');
+    expect(issues[1].textContent).toContain('出路：分支所有者到实体页修改、推送后重新生成合并预览');
     const outlets = [...root.querySelectorAll<HTMLElement>('[data-testid="preview-outlet"]')];
     expect(outlets.map(outlet => [outlet.dataset['issue'], outlet.textContent])).toEqual([
       [
         'conflict',
         '合并预览有 1 处冲突：由分支所有者更新分支，或由分支所有者、有合并权的成员在「数据变更」里逐项选择处理方式'
       ],
-      ['check', '合并预览有 1 项检查不通过：由分支所有者修改后再推送']
+      ['check', '合并预览有 1 项检查不通过：由分支所有者到实体页修改、推送后重新生成合并预览']
     ]);
+  });
+
+  it('检查不通过的定位（ADMIN-US-255 AC#7）：点一条检查切到改动，差异表高亮那条记录的那个字段；不出现记录标识与字段的内部名', () => {
+    const value = setup({ candidate: true, permissions: reviewer, author: 'u2' });
+    value.loadAll();
+    value.store.detail!.candidates['cand'] = {
+      ...value.store.detail!.candidates['cand'],
+      checks: [{ recordId: 'c', field: 'name', message: '名称不能重复' }]
+    };
+    value.view.tab = 'checks';
+    let root = value.draw();
+    const locate = root.querySelector<HTMLButtonElement>('[data-testid="diff-check"]')!;
+    expect(locate.dataset).toMatchObject({ recordId: 'c', field: 'name' });
+    expect(root.querySelector('[data-testid="preview-issue"]')!.textContent).not.toMatch(/\bc\b|\bname\b/);
+    locate.click();
+    expect(value.view.tab).toBe('changes');
+    root = value.draw();
+    const row = root.querySelector<HTMLElement>('[data-record-id="c"] [data-testid="diff-field"][data-field="name"]')!;
+    expect(row.dataset['highlighted']).toBe('true');
   });
 
   it('审核者触发的重算沿用 candidate 的登记项：审计的动作写作「刷新合并预览」，操作者一栏写明是谁', () => {

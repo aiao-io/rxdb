@@ -286,13 +286,13 @@ async function compare(
       const status = await space.tree.status();
       expect(status.branchId).toBe(branch);
       expect(status.entryCount).toBe(0);
-      const stored = await readAnonymousRecords(space.rxdb, space.rxdb.config.entities, assetSchema);
+      const stored = (await readAnonymousRecords(space.rxdb, space.rxdb.config.entities, assetSchema)).records;
       expect(canonical(stored)).toBe(canonical(target));
       outcome['replay'] = 'refused-by-checks';
       return outcome;
     }
     await writeDiff(space, target, local.records);
-    const stored = await readAnonymousRecords(space.rxdb, space.rxdb.config.entities, assetSchema);
+    const stored = (await readAnonymousRecords(space.rxdb, space.rxdb.config.entities, assetSchema)).records;
     expect(canonical(stored), `${name}: replayed records`).toBe(canonical(server.records));
     outcome['replay'] = 'written';
     // 推送重放后的分支：存成版本、导出、作为新任务上传并生成合并预览

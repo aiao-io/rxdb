@@ -281,7 +281,7 @@ describe('历史与审计视图', () => {
     expect(calls).toEqual(['earlier-commits:{"branch":"shared"}']);
     expect(button(setup().draw(), '加载更早的版本')).toBeUndefined();
   });
-  it('展开后在记录表之外列出这个提交的字段级变更：变更类型、记录、字段、合并前、合并后', () => {
+  it('展开后在记录表之外列出这个版本的改动（ADMIN-US-255 的差异表）：按实体分组、记录标题与变更类型、字段标签、改前与改后', () => {
     const { draw, details, open, store } = setup();
     open.add('shared-commit:b');
     store.commits['b'] = commit('b', 'a');
@@ -291,10 +291,7 @@ describe('历史与审计视图', () => {
     const rows = [...tables[0].querySelectorAll('tr')].map(tr =>
       [...tr.querySelectorAll('th, td')].map(cell => cell.textContent)
     );
-    expect(rows).toEqual([
-      ['变更类型', '记录', '字段', '合并前', '合并后'],
-      ['修改', 'Name b', '分类名', 'Before', 'Name b']
-    ]);
+    expect(rows).toEqual([['字段', '改前', '改后'], ['修改Name b技术详情'], ['分类名', 'Before', 'Name b']]);
     expect(tables[1].textContent).toContain('Name b');
   });
   it('没有编辑权限的成员看不到恢复按钮；有编辑权时恢复入口带功能权限表登记的标识（ADMIN-US-242）', () => {
