@@ -1,0 +1,689 @@
+# Aiao Desktop 验收台账
+
+## 2026-12-03 US-010 安装版首次启动中断重试
+
+在 `b4e24314a` 和工作区改动生成的 macOS arm64 隔离安装包内，首次启动生成文件体后向候选进程发送 `SIGKILL`。中断时已有 26 条文件行，磁盘初始化标记为零。重开后 Finder 显示初始目录，持久化 184 条文件行且无同级重名，完成标记一行。重试前后 SQLite 副本均通过 `PRAGMA quick_check`。[候选命令、步骤与结果](evidence/2026-12-03/native-first-start-interrupted.json)
+
+## 2026-12-03 US-012 删除工作区后重装
+
+在 `b4e24314a` 和工作区改动生成的 macOS arm64 隔离安装包中，选择「删除工作区并退出」后，原生进程退出，SQLite 与文件体目录消失，外部备份 SHA-256 一致。将临时位置的 `.app` 移出后从只读 DMG 重装，桌面正常打开。新库通过 `PRAGMA quick_check`，旧测试文稿和待恢复登记均为空。另一次 Windows x64 交叉检查构建通过。Windows 的实际删档与重装仍待验收。[删除与重装记录](evidence/2026-12-03/native-installed-erase-reinstall.json)
+
+## 2026-12-03 US-010 / US-012 磁盘映像与手动升级
+
+macOS arm64 隔离包从只读磁盘映像复制到临时安装位置后，在空工作区启动至桌面。磁盘工具显示版本 `0.1.0` 和更新源未配置状态，卸载准备默认聚焦「保留工作区并退出」。应用从原生退出路径关闭，SQLite 副本通过检查。对同一磁盘映像运行版本绑定签名与清单任务，SHA-256 一致。19 项 Rust 测试通过，涵盖实际签名的篡改和版本校验。Chromium 通过备份组回归，确认浏览器版不显示安装版专用入口。官方发布源、正式签名、公证及 Windows 实机继续验收。[候选安装和更新记录](evidence/2026-12-03/native-manual-update.json)
+
+## 2026-12-03 US-012 卸载选项
+
+macOS arm64 隔离候选里的磁盘工具可打开「卸载准备」，显示工作区路径及保留、删除和外部备份的说明，默认聚焦保留。保留选项先触发 TextEdit 的存储协商，取消后仍可以编辑，存储并退出后重开读回文稿。SQLite 完整性检查通过，外部备份 SHA-256 一致。15 项 Rust 单测验证了退出意图和删除范围。签名安装器、Windows 实机、安装版删除流程仍待验证。[实机与单测记录](evidence/2026-12-03/native-uninstall-choice.json)
+
+新一轮 macOS 隔离候选验证了显式恢复入口。临时安装位置移走并装回同一标识的 `.app` 后，启动显示「打开保留的工作区」。先退出再启动，入口仍可用。确认后从聚焦搜索打开原文稿，读回正文。工作区和外部备份在移走、重装期间摘要一致。该轮 16 项原生单测、35 项 Web 定向单测、Web lint 与类型检查通过。[显式恢复与校验记录](evidence/2026-12-03/native-retained-workspace-recovery.json)
+
+## 2026-12-03 US-012 原生工作区迁移
+
+在 `b4e24314a` 加工作区改动生成的 macOS arm64 `0.1.1` 隔离候选上，给 `0.1.0` 的工作区副本设置已知旧 schema，并用 SQLite 触发器注入写入错误。失败界面列出两个 schema 版本和旧库恢复建议，原库 SHA-256 一致。移除触发器后，启动清理模拟中断夹具并切换到通过校验的新库，两次启动均读回原文档。原库和新库的文件体摘要一致。Windows、签名安装器和实际中断安装继续验收。[候选、版本和磁盘校验](evidence/2026-12-03/native-workspace-schema-upgrade.json)
+
+在另一份隔离工作区副本上，探针于临时库出现后实际发出 `SIGKILL`。下次启动清理遗留的临时代际并完成迁移，原库摘要一致，新旧库均通过 `quick_check`。移出并装回同一标识版本的 `.app` 后也读回了原文档。Windows 的安装及卸载退出检查已编译，实机验证待完成。[实际中断与重启](evidence/2026-12-03/native-workspace-upgrade-interrupted.json) · [重装与安装脚本记录](evidence/2026-12-03/native-uninstall-reinstall.json)
+
+## 2026-12-03 US-012 原生退出与文档恢复
+
+以 `b4e24314a` 及工作区改动生成 macOS arm64 隔离候选。在尚未保存的 TextEdit 编辑区按 `⌘Q`，重复按键只弹一次，取消可继续编辑。保存后原生进程退出，重开后自动读回窗口、文件名与正文。原生窗口菜单的关闭命令也通过保存和退出，SQLite 和独立文件体均在进程退出后检查。当前 Web lint、类型检查、2787 项单测及 71 项 Chromium 定向检查通过。签名安装包与 Windows 仍待验收。[候选标识、复验命令与校验和](evidence/2026-12-03/native-exit-recovery.json)
+
+## 2026-12-03 产品整体验证
+
+含 Finder、原生备份与迁移修复的产品构建通过 `verify`，66 个 Chromium 冒烟组全部通过。独立 Aiao Code 文件组、夹具组、网关浏览器和受影响的完整 Web 单测均通过。该轮使用加入卸载入口前的构建。[产品门禁记录](evidence/2026-12-03/product-verify-before-uninstall.txt)
+
+在后一轮产品 `verify` 中，66 组 Chromium 冒烟、Aiao Code 文件交接和网关回归通过。加入归档提示改动后，网页通过 2821 项单测，行覆盖率 95.47%，语句 93.28%，函数 93.38%，分支 86.31%。网页和 E2E 的 lint、类型检查、正式构建、三个 Chromium 定向组与需求门禁通过。内置应用 A06 已归档。[产品与覆盖率结果](evidence/2026-12-03/product-verification-builtin-workflows.json)
+
+对后一份正式网页产物重跑 Finder 侧栏和 Dock 布局回归。Chromium 与 WebKit 均通过 Dock 自动隐藏后的贴底、Dock 常驻后的留位和安装版 CSP 样式检查。[本轮 Finder 回归](evidence/2026-12-03/finder-dock-regression.json)
+
+同一变更通过正式构建的发布 dry-run 和 318 个文本产物的密钥扫描。[发布预检结果](evidence/2026-12-03/production-publication-dry-run.json)
+
+Finder 修复已发布到生产。部署专属地址逐文件对账通过，两个生产域名的入口摘要与上传产物一致。在线上 1440 × 900 视口复跑 Finder 冒烟，Chromium 与 WebKit 在 Dock 自动隐藏时均到达 900 px。切换为常驻底部后，窗口底边为 817 px，Dock 顶边为 822 px。[部署、回滚点和浏览器实测](evidence/2026-12-03/finder-production-release.json)
+
+包含批量 SQLite 探测的同一候选在本机 Chrome 使用 ANGLE Metal，通过游戏标题画面、实际渲染、指针锁定、锁屏、睡眠和后台标签页等 19 项检查。游戏运行时打开计算器耗时 183 ms，实测帧率为 96.8 FPS。[本机游戏复验](evidence/2026-12-03/saltline-native-schema-batch.json)
+
+## 2026-12-03 US-214 局域网验收套件本机验证
+
+[LAN 验收套件](plans/lan-acceptance-kit.md)的三个脚本在本机按生产拓扑冒烟通过：桌面以路由拦截顶替为生产来源 `https://desktop.aiao.io`（工作台握手只信任该来源，TLS 网关也只收 https 桌面来源），网关以 TLS 监听回环、证书按 SPKI 钉扎，工作台走本地构建。整条链实测：插桩网关（stdin EOF 后继续服务，`/pair` 带来源返回 200、无来源 403）→ 桌面登记配对 → 编码窗口仓库配对 → 打开 Aiao Code → 宿主页绑定 → 文件树与编辑器注入（`lan-workbench-echo visible:true`，AC#9）→ 超 512 KiB 拒收且双端提示（`lan-workbench-oversize-rejected reasonShown:true`，AC#10）。期间修掉四个会挡住跨机验收的问题：插桩网关遇 stdin EOF 即退出、Live updates 需要先加载远程仓库身份（Check repository pairing）、桌面必须用受信生产来源（TLS 回环桌面被工作台握手拒收）、Playwright 路由逆序匹配导致本地构建顶替被 catch-all 放行到线上。异机实测仍按套件在真实设备上执行。[冒烟输出](evidence/2026-12-03/lan-echo-smoke.txt)
+
+同一天 `gateway-overlay-host-test` 新增 AC#6 用例并通过：工作台本地缓冲改成「local draft」后远程端再改出「remote draft v2」，状态栏出现「远程冲突 (1)」，裁决对话框同时展示本地与远程双方内容，采纳远程版本后编辑器读出远程内容、冲突清空。AC#6 的桌面接线验收由此完成。[端到端用例](gateway/browser/overlay-host/echo.spec.mjs)
+
+## 2026-12-03 Tauri 三故事自动化门禁
+
+在 `26bb1a0e6` 上重跑 Tauri 自动化门禁：`aiao-desktop-tauri:test-native`（`cargo test --locked --bin aiao-desktop`，27 项全部通过）与 `aiao-desktop-tauri:tauri-candidate`（`node package.mjs candidate`，28 项全部通过）。US-010/011/012 的剩余 AC 仍待 macOS 与 Windows 真实设备上的安装、启动与恢复验收（AC#7 明确浏览器 e2e 与源码单测不能代替实机证据）。[门禁记录](evidence/2026-12-03/native-tauri-gates.json)
+
+## 2026-12-02 产品整体验证
+
+固定正式构建通过产品 `verify`，65 个 Chromium 冒烟组全部通过。网页 2749 项单测通过，语句覆盖率 93.56%，分支覆盖率 86.57%。同一构建的发布 dry-run 通过。整仓 affected 正在串行执行。[门禁记录](evidence/2026-12-02/full-gates-followup.txt)
+
+## 2026-12-03 US-010 安装版 WebView 禁网操作
+
+macOS 隔离探针在允许网络时访问回环对照服务。宿主启用禁网配置后，监听器收到零次连接。Finder、Dock 和 TextEdit 从包内资源启动，TextEdit 读取本地示例，SQLite `quick_check` 为 `ok`。整机断网和 Windows 实机继续验收。[禁网操作实测](evidence/2026-12-03/native-network-denied-ui.json)
+
+## 2026-12-03 US-011 安装版空间不足与重试
+
+隔离 macOS WKWebView 在 HFS+ 临时卷仅余 901120 字节时确认导入。界面提示释放空间，重启读回旧文件且 SHA-256 一致。释放空间并重试后，新进程读取导入正文和深色设置，活动工作区指针切换且待恢复记录清空。各阶段 SQLite `quick_check` 均为 `ok`。[原生失败、重开与复验](evidence/2026-12-03/native-workspace-import-disk-full.json)
+
+同一网页构建在系统 WKWebView 验完 6 类无效备份及取消导入。每项操作后都检查 SQLite 文件记录、95 个物理文件和外观设置，重开后可见旧文件和原外观。[原生拒绝与取消记录](evidence/2026-12-03/native-workspace-import-rejections.json)
+
+磁盘工具按归档错误码显示对应语言。新构建在系统 WKWebView 的简体中文界面通过六类拒绝和取消，重开后读到原文件。Chromium 的备份、存储故障和语言三组通过。[归档错误提示实测](evidence/2026-12-03/native-workspace-import-localized.json)
+
+## 2026-12-02 US-011 安装版原生工作区
+
+隔离 macOS arm64 候选启动后，磁盘工具显示安装版数据范围与真实路径，浏览器持久存储按钮不显示。退出候选后读取应用目录中的原生 SQLite，`quick_check` 为 `ok`，库有 41 张表，独立文件体目录有 94 个文件。活动代际与两种意图日志改存同一应用私有目录下的原生元数据库。此记录不把候选的普通启动、系统文件选择器出现或源码单测等同于迁移通过。[候选及磁盘检查](evidence/2026-12-02/native-workspace-candidate.json)
+
+进一步在仓库生成的 unsigned macOS 隔离 `.app` 中，从系统 Open 面板选择 Chromium OPFS 备份，确认后自动重载。从系统应用菜单退出并重启，读回 Finder 正文、Notes 与深色设置。新旧库均通过 `quick_check`，75 字节物理文件与归档的 SHA-256 匹配。[Open 面板和重启](evidence/2026-12-02/native-workspace-open-panel.json)
+
+独立探针通过系统 Save 面板导出并通过 Chromium 回读，另有取消记录。早期失败运行拦截坏包与权限拒绝，并在暂存库已出现时强制中断；下一进程仍读到原工作区，但该轮后续正常导入超时。成功导入重试属于另一次运行。签名正式安装包、Windows 与完整故障矩阵未验收，US-011 仍进行中。[归档与回读](evidence/2026-12-02/native-workspace-archive-checksums.json) · [浏览器回读](evidence/2026-12-02/native-browser-return.json) · [中断](evidence/2026-12-02/native-workspace-interrupted-probe.json) · [独立重试](evidence/2026-12-02/native-workspace-roundtrip.json)
+
+macOS 隔离候选重打后，菜单恢复横排，Finder 在 Dock 自动隐藏时缩放贴底，TextEdit 保存栏正常并读到已有文件。WebKit 与 Chromium 在同一正式网页产物上通过样式与 Finder 定向回归；不代替签名安装、Windows WebView2 或全产品门禁。[样式策略与布局回归](evidence/2026-12-02/native-csp-regression.json)
+
+## 2026-12-02 登记目标的连接与重连
+
+本机正式桌面在设置中配对登记目标，编码窗口显示登记身份并通过同一连接收发消息。回复途中撤销连接后，用户重新配对，客户端自动打开原会话并显示已送达文字和中断状态。[连接与目标身份](evidence/2026-12-02/remote-target-session.txt) · [中断回归](evidence/2026-12-02/remote-target-catchup.txt)
+
+## 2026-12-02 US-210 目标登记
+
+设置的网络面板支持登记名称、操作系统、网关来源和授权能力。登记成功后显示未连接。正式桌面验证了同意、重复地址拒绝和刷新后的身份保留。[登记与持久化回归](evidence/2026-12-02/remote-target-registration.txt)
+
+## 2026-12-02 US-214 工作树登记与未推送提交
+
+网关在操作者选定的空目录完成实际 Git 克隆后即可读取仓库身份。正式 Chromium 使用真实工作树和裸库确认未推送提交会更新桌面登记的基线，并原样保留待交接变更。显式拉取更新后完成清理。追加的 Claude Agent SDK 浏览器用例用回环模型驱动真实 Git 克隆，验证带未推送提交的仓库登记和分支预填。[实测与产物指纹](evidence/2026-12-02/overlay-pairing.txt)
+
+## 2026-12-02 US-213 本机阶段 A
+
+重新配对后，历史保留原对话、每轮用量、工具结果和失败原因。文件创建和脚本语法检查支持确认、修改参数、拒绝和记住对话规则。阶段 A 的关闭判据通过。US-213 整条故事继续等待阶段 B 的跨机连接和断线追赶验收。[本机回归](evidence/2026-12-02/coding-stage-a.txt) · [本机延迟](evidence/2026-12-02/coding-stage-a-latency.json)
+
+## 2026-12-02 编码工具权限
+
+正式桌面验证经确认的新建文件和 `node --check`。用户可以编辑文件名和内容、说明拒绝原因或记住当前连接中本对话的同名工具操作。47 项网关测试、5 项 Chromium 回归通过，文件权限卡本机 P95 为 20.51 ms。本机 AC#5、#7、#8 已通过。[命令与文件回归](evidence/2026-12-02/coding-script-permission.txt) · [延迟样本](evidence/2026-12-02/coding-permission-latency-script.json)
+
+## 2026-12-02 网关中断后的工具回放
+
+在正式桌面提交新建文件并等待确认时强制终止网关。新进程配对后，历史显示文件名和中断状态，过期的确认已失效。当前构建通过 44 项网关测试、5 项 Chromium 回归、2712 项网页测试、lint 与类型检查。文件权限确认卡的本机 P95 复测为 20.02 ms。[回放回归](evidence/2026-12-02/coding-tool-replay.txt) · [30 个样本](evidence/2026-12-02/coding-permission-latency-replay.json)
+
+## 2026-12-02 网关文件权限
+
+本机网关和正式桌面已验证文件请求的允许、拒绝原因、修改文件名和目录越界拒绝。确认表单在长对话中会滚入视口。30 次文件权限请求的本机 P95 为 25.91 ms。局域网复测与命令操作仍待验收。[网关与浏览器证据](evidence/2026-12-02/coding-file-permission.txt) · [原始样本](evidence/2026-12-02/coding-permission-latency.json)
+
+## 2026-12-02 首屏体积复核
+
+照片应用专用的 64 个键移入按需加载的中英文目录，启动台仍可直接读取应用名称。两份正式构建的静态依赖闭包比较，首屏原始字节由 1,300,728 B 降至 1,297,703 B，逐文件 gzip 由 405,005 B 降至 404,377 B。已通过中文首次打开图库、英文收藏、恢复、删除和失败重试的 Chromium 回归。[构建指纹与结果](evidence/2026-12-02/photos-lazy-budget.txt)
+
+## 2026-12-02 编码客户端思考摘要
+
+模型提供的公开摘要与正文分别显示。浏览器验证键盘展开、收起，以及从历史列表重新打开；独立进程验证两块摘要在中途终止后仍可按顺序回放。SDK 的签名与不透明内容均未发送至桌面。US-213 本机 AC#4 已通过。[网关与浏览器记录](evidence/2026-12-02/coding-thinking.txt)
+
+## 2026-12-02 编码工具卡和提问超时
+
+本机桌面的 `AskUserQuestion` 工具卡显示原问题及模型实际收到的答复。60 秒未作答时，网关发送拒绝原因并撤下表单，用户仍可取消该回合。独立正式构建 Chromium 4 项、网关 32 项、网页 2710 项、类型检查和 lint 通过。[工具卡与真实超时回归](evidence/2026-12-02/coding-tool-outcomes.txt)
+
+限时会话到期时，已认证的真实 WebSocket 自动关闭，旧令牌无法重连或读取会话。US-213 的本机 AC#15 已验收。[租期边界](evidence/2026-12-02/coding-lease-expiry.txt)
+
+## 2026-12-02 网关重启后的回放
+
+本机模型夹具与真实 SDK 子进程：一轮完成后强制终止网关，新进程拒绝旧凭据，重新配对后能回放并继续。另一轮在文本发送途中强制终止，修复前 SDK 转录缺少已送达的两个字；修复后 Chromium 在新网关的历史页显示原文及中断标记。这是普通文本的本机恢复，不是跨机或所有工具事件的恢复验收。[红绿测试与构建](evidence/2026-12-02/coding-gateway-restart.txt)
+
+同一桌面在重启前分别取消请求、收到模型拒绝和经历网关强制退出；重新配对后，三段历史各自只显示对应终态。撤销配对会停止模型并记为中断，不算用户主动取消。旧版 SQLite 日志可以先读后升级，已有文本保留。网关 29 项、正式产物 Chromium 3 项、网页 2709 项通过，网页类型检查和 lint 通过。
+
+## 2026-12-02 编码客户端历史分页和断线清理
+
+产品门禁发现 `coding-session.ts` 的语句覆盖率为 78.04%。补测两页会话列表、两页消息回放、读取失败重试、断线后的迟到消息和续聊选择清理后，语句覆盖达到 192/205（93.65%）。网页 2708 项单测、类型检查及 lint 通过。[门禁摘录](evidence/2026-12-02/coding-history-coverage.txt)
+
+## 2026-12-03 全仓受影响门禁
+
+`pnpm test-all --base=main --parallel=1` 运行 53 分钟。桌面 Chromium 66 组通过。Aiao Code 工作台拖拽用例第一次在重载后移回侧栏的断言超时，退出前 Aiao Code 另 9 个用例通过。该用例单独复跑通过。整仓仍有任务因提前退出等待重跑。[整仓与定向复跑摘录](evidence/2026-12-03/workspace-affected-fixed-serial.txt)
+
+## 2026-12-02 全仓受影响门禁
+
+相对 `main` 的受影响项目共 112 个。`pnpm test-all --parallel=1` 用时 11 分 43 秒，退出码 1。SQLite WASM 的 Worker 加载和备份恢复两项超过 5 秒。Electron 的 PGlite 恢复等测试超过 60 秒。Electron 单独复跑通过 1411 项，跳过 8 项。SQLite WASM 默认并行复跑仍有两项超时，关闭测试文件间并行后 36 个文件全部通过，1099 项通过，26 项跳过。[失败用例与复跑记录](evidence/2026-12-02/affected-first-run.txt)
+
+完整桌面门禁复跑耗时 31 分 14 秒。闹钟加载两个已替换的 JS 文件返回 404，多标签页遇到 OPFS 句柄占用，GitHub 工作台终端读取文件超时。固定构建副本后，三组串行全部通过。全仓门禁中单独超时的 Board 覆盖率和 DevTools 面板分别复跑通过 181 和 215 项。[两轮门禁及复跑摘录](evidence/2026-12-02/full-gates-followup.txt)
+
+上一轮产品 `verify` 在 39 分 40 秒后失败：默认构建目录缺入口和分块，冒烟出现 404；旧版网页覆盖率也未达门槛。持久浏览器夹具在初始化失败后未关闭进程的问题已用红测复现并修复。新一轮冒烟使用固定网页产物副本，单项复验不代替整轮通过。[失败与夹具回归](evidence/2026-12-02/full-gates-followup.txt)
+
+固定产物的产品门禁与全仓门禁分别用时 31 分 13 秒、32 分 54 秒。产品门禁在旧网页上执行了后来新增的网关浏览器断言，存储故障组在活动桌面上写入损坏指针，记录了异步读库错误。全仓门禁中一个 Git 历史断言超时，文件操作组的焦点断言失败。存储夹具现从同源空页写入损坏指针后重新启动桌面，Finder 焦点断言等待实际元素取得焦点。存储故障、无障碍和工作台提交用例分别通过定向复验。[门禁与三个复验摘录](evidence/2026-12-02/full-gates-followup.txt)
+
+Finder 底部空带已在固定构建上复验：程序坞自动隐藏时，Finder 缩放后的窗口、路径栏或状态栏均贴到视口下边缘；关闭自动隐藏会重新给程序坞留出空间。Chromium 四组关联回归和 WebKit 的 Finder 回归通过。113 项目 affected 唯一失败的标题断言已通过定向复跑；随后产品 `verify` 出现网络切换警告和多标签页收敛断言失败，整轮门禁仍未通过。[复验摘录](evidence/2026-12-02/full-gates-followup.txt)
+
+固定旧生产部署 `ea491599` 的资源经原部署清单校验后与本轮产物在同一回环来源交替启动。Finder 导入的真实文本通过升级、旧版降级阻断及重新切回后的逐正文对照，补建 5 张表，Chromium 11 项全部通过。[固定旧版复验](evidence/2026-12-02/upgrade-previous-post-finder.json)
+
+同一正式产物上串行复跑七个相关 Chromium 组全部通过，独立 Aiao Code 文件组也通过。它们是上一轮失败的定向复验，不是新的全量门禁结果。[七组](evidence/2026-12-02/post-upgrade-browser-retry.json) · [Aiao Code 文件组](evidence/2026-12-02/post-upgrade-aiao-code-files.json)
+
+## 2026-12-02 内置应用搜索、筛选与分享
+
+在正式构建上以大写标题和正文片段分别查找笔记，两个查询都命中同一条。无匹配时列表为空，清空查询后恢复全部原有条目。六组回归还验证了提醒事项筛选、字体和联系人搜索、Finder 分享到邮件草稿，以及消息会话搜索和本地范围。[Chromium 六组结果](evidence/2026-12-02/builtin-search-and-share.txt)
+
+Safari 起始页查找已实测从 Edit 菜单进入，查询命中可见标题，查无结果时移除高亮，Escape 关闭。访问独立站点时会显示页内查找的可用范围。[浏览器结果](evidence/2026-12-02/safari-page-find.txt)
+
+## 2026-12-02 冒烟基准复核
+
+历史比较脚本曾加载后来扩充的 927 项清单。现已从归档的六个样本核回当时的 92 项，另存现行默认组的 993 项。脚手架校验历史六轮的键集合、当前默认组清单及组间唯一性。重跑历史性能比较仍需当时两个提交的工作树和相同构建产物。[清单回归](evidence/2026-12-02/smoke-key-contract.txt)
+
+## 2026-12-02 远程编码窗口本机续聊
+
+在同一配对连接内选择「继续这段对话」后发送，网关通过 SDK 的 `resume` 重开该会话。桌面测试从模型实际收到的第二轮请求中核对了第一轮提示词、选择的主题和第二轮问题。用户断开连接后，已显示的回复保留，续聊入口消失。重新配对后打开历史列表，已实测回放两轮内容、问答工具的提问及回答，以及恢复后将历史传给模型。此轮未重启网关；2026-12-02 随后完成的本机重启验证见本页「网关重启后的回放」。[历史索引与回放](evidence/2026-12-02/coding-history.txt) [驱动与浏览器复验](evidence/2026-12-02/coding-resume.txt)
+
+## 2026-12-02 连续回合与本机文本延迟
+
+收到完成帧后立即发送下一条提示词，旧网关返回 `turn_active`。网关现在等 SDK 退出、释放回合再发送终态，文本和问答仍实时传递。21 项网关测试、2 项 Chromium 测试通过。[红测与复验](evidence/2026-12-02/coding-consecutive-turns.txt)
+
+真实 SDK 子进程消费回环模型夹具的 30 个连续单字符增量。接收端在网关取得 SDK 文本时打点，桌面端用 MutationObserver 记录对应字符出现在 DOM 的时间。Chromium 159.0.8154.6，P95 为 1.30 ms，最大值 4.60 ms。该轮只测文本，局域网档待测。[30 个原始样本](evidence/2026-12-02/coding-text-latency.json)
+
+浏览器在模型拒绝请求时显示具体失败原因和 SDK 报告的 token 用量，并允许在同一连接继续提交。真实 SDK 消费 HTTP 400 的模型夹具时报告输入和输出均为 0。随后提交的回合可正常取消。[失败复现和修复结果](evidence/2026-12-02/coding-model-failure.txt)
+
+产品 `verify` 在网关夹具清理后复跑通过，71 项任务中 52 项命中缓存，耗时 26 分 59 秒。64 个 Chromium 默认组、Aiao Code 文件组和夹具组均通过。此次构建早于随后交付的 Safari、Settings 和 SDK 计时改动。[产品门禁摘录](evidence/2026-12-02/product-verify-64.txt)
+
+## 2026-12-02 系统设置保存与重试
+
+系统设置写盘失败后，设置窗口保留用户选择并显示重试按钮。正式 Chromium 测试通过设置面板切换 Wi-Fi 样例网络，SQLite 拒写后用键盘重试，查询库验证网络名已经保存，刷新后面板恢复相同选择。设置存储的 18 项单测还覆盖首次读库、跨页更新和写入途中改回原值。[失败用例与浏览器复验](evidence/2026-12-02/settings-retry.txt)
+
+设置中的外观、Dock、显示、声音、蓝牙、电池和壁纸均从界面修改，数据库快照与七个选择一致。通知开关写入单独的偏好键，拒写会保留原状态并显示错误，用空格键重试可成功开启。硬件相关面板新增设备模拟说明。Settings 与 Safari 四组相关回归均通过。[正式构建回归](evidence/2026-12-02/settings-panels.txt)
+
+## 2026-12-02 Safari 分享链接
+
+浏览器拒绝写剪贴板时，旧版 Safari 仍显示复制成功。现在分享通过窗口的内容操作服务执行，写入完成后才提示成功。空页分享、拒写时保留原剪贴板、用 Enter 重试后读回当前链接均已通过。正式构建上的内容操作与外网导航两组检查通过。[失败复现与回归结果](evidence/2026-12-02/safari-clipboard.txt)
+
+SQLite 拒绝写入 Safari 历史时，旧版会抛出未处理的异常。现在历史和收藏写入失败均会提示重试。收藏在写入事务内检查重复地址。定向浏览器测试验证了两个失败提示，恢复写入后重复收藏会得到已有提示，刷新后两个表各有一条对应记录。[存储回归](evidence/2026-12-02/safari-storage.txt)
+
+## 2026-12-02 WebKit 文件操作与网关回收
+
+Playwright WebKit 使用持久浏览器配置，以本机 HTTP 来源打开正式产物。文档流程 16 项通过。Finder 反向拖拽的旧测试在视口外释放鼠标，命中列表为空。将落点限制在可见区域后，文件管理 56 项通过，包括废纸篓拖回、冲突恢复、文件内容和跨标签页可见性。[WebKit 实测](evidence/2026-12-02/webkit-storage.txt)
+
+在 macOS 27.2.1 上独立运行系统 WKWebView。HTTP 和 `tauri://localhost` 两个来源的测试文件在宿主进程重开后均能读回，同步 OPFS 句柄在 Worker 中也可用。自定义协议上 `crossOriginIsolated` 为真，页面与 Worker 均缺少 `SharedArrayBuffer`，Service Worker 注册失败。安装版的原生适配和安装包验收仍待完成。[完整能力表](evidence/2026-12-02/native-wk-storage.json)
+
+用系统 WKWebView 分别从回环 HTTP 和 `tauri://localhost` 加载同一份正式构建。每个来源都在第一个进程里通过 Finder 新建并改名文件夹，在第二个进程里读回。两种来源均检出 OPFS 数据库 `aiao-desktop@0_1.sqlite` 和文件体目录，页面错误为空。回环 HTTP 提供 `SharedArrayBuffer`，自定义协议缺少这个接口，终端运行依赖该接口。[回环 HTTP 结果](evidence/2026-12-02/native-wk-desktop.json) · [自定义协议结果](evidence/2026-12-02/native-wk-desktop-custom-scheme.json)
+
+同日将上述正式构建打入 Tauri 调试 `.app`，从应用包启动两次。首次启动在 Finder 创建 `Native Tauri Probe`，第二次进程启动后读回，两个进程均以 0 退出。实测 Tauri 2.12.5、CLI 2.12.6、macOS arm64。正式签名、公证和 Windows 实机安装继续验收。[Tauri 应用包实测](evidence/2026-12-02/native-tauri-app-launch.json)
+
+同日的系统 WKWebView 在 `tauri://localhost` 导出了一份备份，清单记录该来源，数据库和每个文件体的校验和均匹配。随后从系统文件选择器导入浏览器归档，确认界面显示浏览器来源。恢复后旧目录被替换，退出并重开宿主仍能读回导入的目录。[系统 WebView 原始证据](evidence/2026-12-02/native-wk-desktop-origin-restore.json)
+
+macOS Tauri 调试包通过测试版原生桥写入 1,269,181 字节的归档。导出后新建第二个目录，再从归档恢复。工作区自动重载并读回原目录，第二个目录消失。退出应用包后重新启动仍能读回。 [Tauri 进程与归档校验结果](evidence/2026-12-02/native-tauri-app-ipc-restore.json)
+
+仓库打包目标成功生成 `io.aiao.desktop` 0.1.0 的 macOS arm64 `.app`。候选包从系统启动到 Finder 和 Dock，创建目录后正常退出并重开，Finder 仍显示该目录。见 [候选产物指纹和界面记录](evidence/2026-12-02/tauri-product-candidate.json)。
+
+在同一系统 WebView 的磁盘工具里执行导出，`WKDownload` 将回环 HTTP 页面的备份保存到本机临时目录。归档为 1,253,616 字节，核对了清单、来源、数据库与全部 95 个条目的校验和。自定义协议在导出时提示备份来源无效。[备份原始记录](evidence/2026-12-02/native-wk-desktop-backup.json)
+
+跨来源恢复用两处不同的回环地址建立工作区，各创建一个唯一 Finder 目录。首次扩展探针在文件选择处超时，接入系统 WebView 的文件选择回调后通过。损坏包在确认前被拒绝，重开验证目标目录仍在。有效包的确认界面显示源地址，恢复后自动重载，源目录替换目标目录。重启宿主后恢复目录仍可读，页面错误为空。复现命令为 `pnpm nx run aiao-desktop:probe-macos-webview --args=--desktop-backup`。[产物摘要和原始记录](evidence/2026-12-02/native-wk-desktop-restore.json)
+
+此前完整 `aiao-desktop:verify` 用时 39 分 17 秒，退出码 1。桌面冒烟失败于 Activity Monitor 和 GitHub 两组。网关测试清理 SDK 临时目录时遇到 `ENOTEMPTY`，测试子进程继续占用回环端口超过 12 分钟，随后被手动终止。修正夹具关闭顺序并为临时目录清理增加有界重试后，独立网关测试 20 项通过。[完整门禁结果与网关复跑](evidence/2026-12-02/gateway-teardown.txt)
+
+## 2026-12-03 远程 Terminal 本机正式构建
+
+Chromium 经回环配对网关连接 Docker Linux。远程和本地标签并存，失效的配对码可重试，窗口缩放会改变实际 PTY 尺寸，Ctrl+C 返回 130，根卷写入被拒绝。按键回显与命令输出各取 30 次，P95 分别为 63.15 ms 和 47.73 ms。WebSocket 断线集成测试验证同一配对的序号追赶及撤销。另一次本机 HTTPS 验证中，向网关进程发送 `SIGKILL` 后，旧容器被回收，桌面可在原地址重新配对。异机连接和局域网时延继续验收。[浏览器和 Docker 原始结果](evidence/2026-12-03/remote-terminal-local-browser.json) · [重启回收实测](evidence/2026-12-03/remote-terminal-gateway-restart.json) · [验收记录](plans/ADESK-US-215-evidence.md)
+
+## 2026-12-02 远程终端隔离探针
+
+2026-12-02 在本机 Docker 的 Linux 环境验证低权限进程。有效 capability 为零，启用了 seccomp 和 `no-new-privileges`。进程只看到回环网卡，可以写入 `/work`，写入只读根卷时收到 `EROFS`。交互 PTY 从 24×80 改为 31×97，经终端输入 Ctrl+C 后，容器进程收到 `SIGINT` 并以 0 退出。网关接线、桌面交互和跨机验收待完成。 [容器配置和 PTY 事件](evidence/2026-12-02/remote-terminal-local-isolation.json)
+
+## 2026-12-02 产品冒烟复跑
+
+含本地媒体应用的正式构建通过了 `storage-faults`。全套冒烟中 `runtime-activity` 在寻找 Close Calculator 的键盘路径上失败，`github-app` 在终端执行 `cat note.txt` 时超时。两个失败组在含壁纸修复的构建上串行复跑通过。网页 2705 项单测、冒烟脚手架 85 项、两项目 lint 和 typecheck 通过。[完整冒烟失败位置与两组复跑](evidence/2026-12-02/media-verify-repeat.txt)
+
+## 2026-12-03 桌面启动耗时
+
+保留的八应用包投影实现按标准口径测量 30 次空工作区冷启动和 30 次计算器热打开，P95 分别为 **5680 ms** 和 **51 ms**。采样在产品 `verify` 完成后、全仓门禁启动前执行。冷启动目标为 3000 ms。[正式产物指纹与 60 次采样](evidence/2026-12-03/launch-latency-retained.json)
+
+另做五轮交替试验，在导航中下载并写入空卷快照，包含 108 个文件，gzip 后 580890 字节。冷启动中位数从 5413 ms 降到 4162 ms。候选为隔离诊断，3000 ms 门槛仍待达成。[采样与快照指纹](evidence/2026-12-03/startup-inline-seed-diagnostic.json)
+
+在同一正式构建的 HTML 中预加载 78 个首屏模块后，五轮交替采样的冷启动中位数从 5530 ms 降至 5519 ms，脚本和样式字节持平。这次差异不足以采用该改动。[预加载试验](evidence/2026-12-03/startup-modulepreload-diagnostic.json)
+
+隔离快照试验中，同一正式产物都启用了 HTTP gzip。五轮交替采样的冷启动中位数在普通启动、导航期间预置空卷、再提前装载 SQLite Worker 和 Wasm 时分别为 4991、3148 和 3032 ms。试验逐次核对 Finder 条目。现行构建保留原启动路径，标准冷启动 P95 门槛仍待验收。[压缩实测和原始样本](evidence/2026-12-03/startup-compressed-snapshot-diagnostic.json)
+
+后续隔离试验用 Brotli、52 个首屏直连模块预加载和导航期间的 OPFS 空卷准备完成了 30 轮冷启动，P95 为 2972 ms。另在五轮交替试验中让应用壳与空卷准备重叠，只在 SQLite 参数就绪前等待，冷启动中位数从 2961 ms 降到 2727 ms。待完成生产构建接线和工作区边界验证。[30 轮及交替原始样本](evidence/2026-12-03/startup-brotli-snapshot-diagnostic.json)
+
+正式网页已接入内容哈希工作区包。首次使用的 SQLite 表检查并行派发，Wasm 与工作区并行下载。采用与线上一致的 Brotli 传输，30 次冷启动 P95 为 **2954 ms**，30 次热打开 P95 为 **58 ms**。Chromium 实测了双标签只安装一次、首次复制日期、写入中断重启、坏包、缺包和已有数据保留。[正式构建指纹、原始样本和回归记录](evidence/2026-12-03/launch-latency-initial-workspace.json)
+
+同日修复 WebKit 写入内置卷时误取底层缓冲区的问题。固定正式候选的两轮 Brotli 采样分别测得冷启动 P95 为 3169 ms 和 3033 ms，计算器热打开 P95 为 56 ms 和 55 ms。当前候选的冷启动仍高于 3000 ms 门槛。[兼容性与两轮原始样本](evidence/2026-12-03/initial-workspace-browser-compatibility.json)
+
+SQLite 启动探测改为一次读取表和列，避免逐表往返 Worker。六轮交替样本的冷启动中位数从 2989.5 ms 降至 2920 ms。产品回归同机运行时，另测 30 轮冷启动 P95 为 3425 ms。定向单测、存储故障、双标签和中断恢复通过。Chromium 与 WebKit 的 Finder 和原生安全策略也通过。冷启动门槛待独立复测。[构建摘要及原始样本](evidence/2026-12-03/sqlite-startup-schema-batch.json)
+
+## 2026-12-03 OPFS 打开回归
+
+全仓串行校验在 React 的 US-221 用例稳定复现数据库打开失败。SQLite VFS 的等待超时后，共用重试逻辑会在剩余退避时间内检查同步句柄，确认释放后重开一次。占用持续时保留库名和 SQLite 原始错误。共有逻辑 18 项、Wasm 22 项及 React、Vue 各两项端到端用例通过。两个适配器包的 lint 与类型检查通过。[定向复现和复验](evidence/2026-12-03/opfs-open-contention-regression.json)
+
+## 2026-12-02 桌面启动耗时
+
+同一正式产物交替用原始响应和 gzip 响应各采样 55 次。Finder 内容和 Dock 首见前的脚本与样式传输量由 1,581,098 B 降至 507,001 B。冷启动中位数由 7434 ms 降至 6282 ms，P95 由 8217 ms 降至 7030 ms。采样与产品门禁和全仓验证同机运行。冷启动仍高于 3000 ms 门槛。[原始样本](evidence/2026-12-02/startup-gzip-comparison.json)
+
+以相同的 gzip 正式构建交替测五轮空工作区和已预置 OPFS 的工作区。两组均核对 Finder 首屏条目。空卷启动中位数为 5360 ms，预置卷为 2549 ms。实验副本包含 107 个文件、1,614,139 B，计时始于复制完成后。见 [预置卷原始样本](evidence/2026-12-02/startup-preseeded-opfs-diagnostic.json)。
+
+固定 `dist/adesk-folder-zip/browser` 的 30 轮冷启动 P95 为 **7014 ms**，高于 3000 ms 门槛。30 轮计算器热打开 P95 为 **52 ms**。测量时桌面全仓门禁已经结束，沿用 10 Mbit/s、30 ms、禁用 HTTP 缓存和 Service Worker 的采样口径。[环境、产物指纹与 60 个样本](evidence/2026-12-02/launch-latency-directory-transaction-lazy-zip.json)
+
+改为八个应用包一批后，在含 Dock 修复的正式产物上与 `unpushed-head` 交替测量五轮，中位数从 6074 ms 降到 5678 ms。首屏原始字节与连库体积持平，首屏 gzip 增加 16 B。另取 30 次冷启动和 30 次热打开，P95 分别为 **7140 ms** 和 **54 ms**。冷启动仍高于 3000 ms。[五轮对照](evidence/2026-12-02/eight-package-comparison.json) · [60 个原始样本](evidence/2026-12-02/launch-latency-eight-packages.json)
+
+存储上传复用一次回滚快照后，五轮交替采样的冷启动中位数从 6980 ms 降至 6761 ms。首屏 gzip 增加 20 B，连库链 gzip 增加 1 B。另一轮 30 次采样的冷启动 P95 为 **8179 ms**，热打开 P95 为 **52 ms**。恢复故障、批准目录、备份和并发启动四个 Chromium 组通过。[存储回归](evidence/2026-12-02/storage-single-snapshot.txt) · [五轮对照](evidence/2026-12-02/storage-single-snapshot-comparison.json) · [60 个原始样本](evidence/2026-12-02/launch-latency-storage-single-snapshot.json)
+
+首次建卷的目录成批写入 SQLite，提交后发布内存索引。初始应用包按四个一组建目录，完成标记仍等全部内容落盘。目录事务的首轮对照中位数从 6423 ms 降至 5847 ms，静态闭包增加 634 B。后续将 ZIP 模块移到 Finder 首次执行压缩时，同时测量五轮冷启动，固定产物的中位数从 6586 ms 降至 6338 ms。最终首屏静态闭包减少 1859 B，gzip 减少 365 B，连库体积持平。A07 的冷启动 P95 目标为 3000 ms。[首次对照](evidence/2026-12-02/directory-transaction-comparison.json) · [最终对照](evidence/2026-12-02/directory-transaction-lazy-zip-comparison.json)
+
+两项隔离实验均未达到采用条件。仓库查询直进连接队列的交替采样中，五轮冷启动中位数由 5700 ms 升至 5804 ms。预加载壳层依赖和 SQLite 适配器的固定构建与串行全仓门禁同机采样，中位数由 7044 ms 升至 7060 ms，首屏静态闭包增加 193320 B gzip。A07 的冷启动门槛仍待验收。[两项实验的构建指纹、体积与样本](evidence/2026-12-02/startup-scheduling-trials.json)
+
+用固定位点构建采集一次分段诊断。页面在 1396 ms 开始连库，3562 ms 完成。初始文件写入耗时 723 ms，应用包生成耗时 1701 ms，6453 ms 观察到 Finder 和 Dock 可见。[阶段时间戳与构建指纹](evidence/2026-12-02/startup-phase-current.json)
+
+空卷文件体与文件行分批提交的候选版本在五轮交替采样中由 6650 ms 升至 6923 ms，首屏静态闭包增加 1230 B，gzip 增加 460 B。采样与产品 `verify` 同机运行。候选保留在隔离工作树。[构建指纹、体积与原始样本](evidence/2026-12-02/initial-volume-file-transaction-diagnostic.json)
+
+在现行正式构建上采集 30 次冷启动和 30 次计算器热打开。新浏览器上下文禁用缓存与 Service Worker，网络限速 10 Mbit/s 并注入 30 ms 延迟。从导航到 Finder 内容和 Dock 可见的 p95 为 9283 ms。从点击 Dock 到已预热的计算器显示屏可见的 p95 为 55 ms。运行时本机也在执行产品回归。复现命令为 `pnpm nx run aiao-desktop-e2e:measure-launch-latency`。[环境与 60 个原始样本](evidence/2026-12-02/launch-latency.json)
+
+相同限速下的资源跟踪发现菜单栏墨色取样与壁纸显示分别下载了同一张原图。现在两者共享已加载的图像。各一次跟踪中，Finder 就绪前的同源页面资源从 108 条、4,405,332 B 降至 107 条、3,321,538 B，默认壁纸从两次传输降至一次。此处计量范围为页面 Resource Timing。[修复前](evidence/2026-12-02/startup-resources.json) · [修复后](evidence/2026-12-02/startup-resources-shared-image.json)
+
+修复后按同一流程再采集 30 次冷启动与 30 次热打开，p95 分别为 8381 ms 和 51 ms。两轮均在同机执行其他回归时采样。[复测原始数据](evidence/2026-12-02/launch-latency-shared-image.json)
+
+默认壁纸现按视口与设备像素密度选择资源。1440×900 的 Chromium 使用 327,826 B 的版本，DPR 2 使用 3200 像素原图，PWA 离线重载通过。五轮交替实验的冷启动中位数由 7325 ms 降至 6837 ms。正式构建另测 30 轮，冷启动 P95 从 8381 ms 降至 7407 ms，目标 3000 ms，热打开 P95 为 53 ms。一次独立诊断中，复制初始卷耗时 1008 ms，生成应用包耗时 1807 ms。[尺寸与启动阶段实验](evidence/2026-12-02/startup-wallpaper-comparison.json) · [正式构建 30 轮样本](evidence/2026-12-02/launch-latency-responsive-wallpaper.json)
+
+2026-12-02 复测。初始卷示例按需加载，空应用目录每批生成四个独立应用包。相对本次调整前的固定构建，五轮交替采样的冷启动中位数由 7845 ms 降到 7050 ms。30 轮冷启动 P95 为 8092 ms，热打开 P95 为 55 ms，冷启动目标为 3000 ms。本机同时运行产品回归。[交替样本与产物指纹](evidence/2026-12-02/initial-volume-comparison.json) · [30 轮原始样本](evidence/2026-12-02/launch-latency-projection-drained.json)
+
+2026-12-02 后续复测。首次挂载预先建好父目录，每批写入四个文件。遇到写入失败后，当前批次的写入全部结束才释放卷锁。种子数据和图片编码由同一入口按需加载。与调整前的固定产物交替采样五轮，中位数从 7409 ms 降至 7175 ms。首屏静态闭包减少 91 字节，gzip 减少 62 字节。全仓校验运行期间，另取 30 轮样本，冷启动 P95 为 12073 ms，热打开 P95 为 53 ms。A07 的 3000 ms 目标仍待完成。[交替对照](evidence/2026-12-02/initial-volume-batch-comparison.json) · [30 轮原始样本](evidence/2026-12-02/launch-latency-seed-batch.json)
+
+同一构建上同时打开 20 个 Finder 窗口，分别执行 34 次拖动、缩放和前台切换。首次由自动化脚本在输入后观察，得到 153 ms。复测在输入前注册页面内的逐帧探针，从输入事件计至首帧可见变化，102 次采样的 p95 为 147 ms。复现命令为 `pnpm nx run aiao-desktop-e2e:measure-window-input`。[首次采样](evidence/2026-12-02/window-input.json) · [页面内逐帧复测](evidence/2026-12-02/window-input-frames.json)
+
+再次使用相同产物运行 Chromium 默认图形配置，102 次输入的 p95 为 150 ms。CDP 返回 SwiftShader 渲染器，合成与光栅化均使用软件。此轮使用软件渲染。[浏览器图形配置和原始样本](evidence/2026-12-02/window-input-default-graphics.json)
+
+使用本机安装的 Chrome 158.0.8127.89 复测，CDP 确认 Apple M1 Max Metal，合成和光栅化均已启用。最初的探针在上一轮拖动仍在滑行时按下了缩放手柄，视窗横移而宽度未变，本轮失败未计入采样。修复探针后，每次输入前先核对手柄稳定可命中，计时仍从输入事件开始。20 个 Finder、102 次实际输入的 P95 为 **51 ms**，通过固定情景 100 ms 门槛。分类 P95 为移动 17 ms、缩放 13 ms、切换 56 ms。复现命令为 `pnpm nx run aiao-desktop-e2e:measure-window-input --channel=chrome`。[硬件配置和 102 个原始样本](evidence/2026-12-02/window-input-metal.json)
+
+## 2026-12-02 照片收藏、恢复与永久删除
+
+在正式构建中，SQLite 拒绝收藏写入后出现可重试错误。恢复写入后，可从收藏筛选找到同一张照片。照片可以在图库和最近删除之间往返。永久删除时令废纸篓偏好更新失败，直接查询确认原照片仍在库中。确认框保留，重试后原行清除，刷新后列表正确。关联检查验证了真实图片地址的复制。网页 2704 项、冒烟脚手架 85 项，以及 lint 和 typecheck 均通过。[四组浏览器回归](evidence/2026-12-02/photo-workflows.txt) · [门禁摘录](evidence/2026-12-02/world-photo-gates.txt)
+
+照片导入补验使用受控的 Wikimedia Commons 响应。搜索失败后保留查询并可重试，键盘可选中和导入结果。SQLite 拒写时未留下照片，重试后导入目录在刷新后仍有且只有一条对应记录。[导入结果](evidence/2026-12-02/photo-import.txt)
+
+## 2026-12-02 世界时钟、秒表与计时器
+
+Chromium 将设备时区固定为檀香山。伦敦在 UTC 中午的冬季读数为正午，夏季读数为下午 1 点，两次同时检查表针坐标。加尔各答显示半小时时差。纽约夏季显示上午 8 点，数据库拒绝城市添加或删除时保留原列表并可重试。秒表完成启动、停止、归零，计时器拒绝非法时长并可取消有效倒计时。[浏览器结果](evidence/2026-12-02/world-clock.txt)
+
+## 2026-12-02 闹钟保存与失败重试
+
+Clock 的闹钟增删和启停通过跨标签页偏好写锁更新，界面读取已保存的列表。Chromium 实测 SQLite 拒写时保留输入，恢复写入后只有一份闹钟。刷新后仍可读取，禁用操作写入失败时保留原状态，随后成功禁用并删除。网页与冒烟脚手架的 lint、typecheck 和 test 通过。[浏览器结果](evidence/2026-12-02/clock-alarms.txt)
+
+## 2026-12-02 窗口回收与文档站消费测试
+
+在当前桌面正式构建中预热一次计算器，再从启动台连续打开并关闭 30 轮。每轮等待计算器窗口离开 DOM，主动执行 GC，再从 Chromium 页面的 CDP 会话采样。第 30 轮与基线同为 1,449 个 DOM 节点、676 个事件监听器和 42 个文档。JS 堆从 13,080,728 B 升至 14,773,740 B，增加 1,693,012 B。此次采样覆盖页面 isolate，增长来源仍待保留引用分析。复现用 `pnpm nx run aiao-desktop-e2e:measure-window-recovery`。[全部 30 轮与构建指纹](evidence/2026-12-02/window-recovery.json)
+
+另一次 30 轮采样在预热后与最后一轮各取一份堆快照。净增浅大小最高的是 V8 指令流（766,208 B）。快照还显示新建 `Date` 对象由实体的 `createdAt`、`updatedAt` 与补丁引用，抽样强引用路径经实体代理和 Map 到达 MessagePort 监听器。113 条新变更记录的 `entity` 均为 `SystemPreference`。按补丁值的字段区分，其中 55 条记录标签页窗口布局，55 条记录浏览器恢复布局，3 条记录标签页活跃状态。339 个新 Set 由对应的实体状态保留。复现时设置 `AIAO_DESKTOP_HEAP_DIR` 指向本机私有目录即可保留原始快照。窗口历史长期保留多少条仍需验证。[构建指纹、逐轮计数与引用路径](evidence/2026-12-02/window-recovery-retainers.json)
+
+120 轮复测中，系统偏好表始终有 8 行。每 30 轮读取一次 SQLite，偏好变更历史从基线的 12 行依次增至 125、237、349、466 行，补丁总字符数由 3744 增至 173626。第 120 轮 GC 后 DOM 节点仍为 1451 个，页面事件监听器仍为 678 个，页面 JS 堆从 13054668 B 增至 16730220 B。复现参数为 `measure-window-recovery --args=--history-growth`。[120 轮逐轮记录与数据库计数](evidence/2026-12-02/window-history-growth.json)
+
+`pnpm nx run website:test` 通过 101 项测试，覆盖主题切换、宿主与子应用的路由传递，以及站点配置。正式站点在本地预览中通过三框架浏览器验证。分别从宿主 `/todo` 深链打开子应用，从子应用切到 `/todo-cursor` 后宿主地址同步更新。宿主按钮从深色切到浅色，子应用按钮切回深色，两侧主题均跟随。[三端浏览器记录](evidence/2026-12-02/website-orbit-browser.json) [文档站测试摘录](evidence/2026-12-02/website-consumer-tests.txt)
+
+## 2026-12-02 本地媒体与三框架绑定回归
+
+B04 本地媒体核查已完成。Podcasts、TV 和 Books 可按标题和说明筛选样例，打开用户选择的本机文件。三端都用损坏文件触发可见错误，再读入有效文件，分别播放 WAV、播放 MP4 和阅读含中文与 HTML 字面量的 UTF-8 文本。关闭文件后播放器或文本退出。Music 的设备初始化失败可重试，重试后观察到真实振荡器完成发声调度、播放时间推进，暂停、最小化与关闭后音频上下文均已关闭。音频验证使用受控浏览器，实际扬声器和麦克风体验待人工复验。[四组 Chromium 回归](evidence/2026-12-02/media-workflows.txt)
+
+A07 增量通过 Orbit 的 lint、typecheck、build 与 262 项测试，包括浏览器中的三个框架绑定。桌面网页通过 2704 项单测，冒烟脚手架 85 项，两个项目的 lint 和 typecheck 通过。消费者站点回归、性能与堆测量另列。[门禁摘录](evidence/2026-12-02/media-and-orbit-gates.txt)
+
+## 2026-12-02 语音备忘录与完整门禁复跑记录
+
+在正式 Chromium 构建中，用 Web Audio 生成可控音源，实际录制编码、保存、刷新并解码播放。浏览器验证了拒绝授权、取消后迟到的音轨释放、最小化后停止、丢弃、旧样例提示，以及 SQLite 写入失败后保留草稿并成功重试。真机麦克风体验待验。网页 2704 项单测通过，录音控制器分支覆盖率 80.76%，两个项目的 lint、typecheck、test 均通过。[浏览器结果](evidence/2026-12-02/voice-recording.txt) · [门禁摘录](evidence/2026-12-02/voice-gates.txt)
+
+前一版本完整 `aiao-desktop:verify` 耗时 27 分 2 秒，唯一失败目标为桌面 E2E。`storage-faults` 中恢复写入被导航中断后，等待 pending 标记清除超过 20 秒。随后在含录音功能的正式产物上单独复跑，12 项通过。完整门禁仍待复验。[失败位置与复跑结果](evidence/2026-12-02/storage-verify-retry.txt)
+
+## 2026-12-02 A06：桌面帮助、本地通信边界、Preview 视频
+
+- B07：从 Finder 的帮助菜单搜索剪贴板权限，支持即时筛选、无结果与清空恢复。从应用菜单仅用键盘打开快捷键说明并关闭，焦点回到窗口；面板 axe 无违规。五类说明涵盖备份、抹掉/重置差异、远程服务与权限。[帮助、语言及相关应用回归](evidence/2026-12-02/help-and-local-apps.txt)。
+- B05：在 Chromium 中实际保存本地 FaceTime 练习记录；分别令 SQLite 拒绝创建和更新，重试后只有一条记录且保存实际计时。观察这一流程未请求麦克风、摄像头或 WebRTC 连接，也未把测试联系人标记发送到网络。[FaceTime 原始结果](evidence/2026-12-02/facetime-local.txt)。Mail、Messages、Stocks 的原有流程一起复跑；不声称接通任何远程通信或行情服务。
+- B04 部分完成：由 Finder 导入生成的 80×48、4 秒 MP4，Preview 从卷读取字节，Chromium 实际解码、播放、暂停，关窗撤销对象 URL；损坏的 MOV 报错，不再显示预设的 1920×1080 / H.264。[视频及原内容操作回归](evidence/2026-12-02/preview-video.txt)。不承诺所有编解码器，也不是录音或硬件验收。
+
+最终复验：含上述全部改动的[八组 Chromium 回归](evidence/2026-12-02/a06-chromium.txt)验证了中文查询帮助和远程编码的费用说明。帮助与远程编码专用目录随懒加载界面注册，正式构建未调高 1.30 MB 首屏预算，只有原有 xterm 样式预算告警。网页 2698 项、冒烟脚手架 85 项、两项目 lint 与 typecheck、网关浏览器回归、需求门禁通过（[结果摘录](evidence/2026-12-02/a06-gates.txt)）。这些定向结果不代表整个产品 `verify` 或已发布。
+
+## 2026-12-02 US-213：桌面窗口接通本机网关
+
+[Chromium 实测记录](evidence/2026-12-02/coding-browser-test.txt)：在正式 Angular 构建从启动台打开 Remote Coding，提交错误码被拒绝，重新配对后发起提问、用键盘回答，核对下一次 SDK 请求带上所选答案。窗口显示最终文本与输入/输出 token，第二轮流式输出可取消，操作者撤销令连接断开。真实浏览器、HTTP/WebSocket 与 SDK 子进程，合成模型响应，无实际账户调用。不是发布或跨机验收。复现方法见[本机网关说明](../gateway/README.md)。
+
+增量复验：[网关 20 项与覆盖率](evidence/2026-12-02/gateway-channel-test.txt)、[网页 2697 项单测](evidence/2026-12-02/coding-web-unit.txt)、[操作者终端](evidence/2026-12-02/operator-terminal.txt)。浏览器还核对工具由执行中变为完成、关闭重开保留本页用量但不自动连接。先前产品全量 `verify` 的 `apps` 组关闭窗口超时；[新产物单组复跑](evidence/2026-12-02/coding-apps-smoke.txt)通过，不能代替整组门禁。
+
+## 2026-12-02 US-213：本机 Claude 驱动验证
+
+固定 Agent SDK `0.3.333`，使用随包提供的 Claude Code 进程、临时工作目录与独立配置。模型端用本机 HTTP 夹具返回固定的流和错误，不使用账户、真实仓库或付费模型。`pnpm nx run aiao-desktop:gateway-test` 的 [14 项检查及覆盖率](evidence/2026-12-02/claude-driver-test.txt)包含：接收两段中文增量并取最终用量；服务拒绝时不报成功；半途取消和预取消；允许或拒绝一次 `AskUserQuestion` 后，核对下一次模型请求确实携带同一调用 ID 的结果。另验超时、断开与迟到回答不会继续授权。
+
+实测发现：精简模式下提问工具不进入模型的工具清单，不能用它证明权限回调可用；普通模式配显式工具清单并关闭工具搜索，夹具才收到仅含 `AskUserQuestion` 的声明。这不是通用命令权限验收。尚无浏览器客户端、付费模型、子代理组合或真实远程目标的验证。
+
+## 2026-12-02 远程编码客户端阶段 A：本机配对边界
+
+`b434af9bc` 加工作区改动。Node 26.12.0；`pnpm nx run aiao-desktop:gateway-test`，先因缺少实现失败，再通过 4 项凭据生命周期单测与 1 项真实回环 HTTP 集成测试（[原始结果与覆盖率](evidence/2026-12-02/gateway-test.txt)）。覆盖精确 Host / Origin、一次性配对、限时会话、撤销与重放拒绝。未调用 Claude，未执行远程命令，不是桌面浏览器或远程机器端到端验收。US-213 保持进行中。
+
+## 2026-12-01 界面多语言收口与文件简介关闭（ADESK-US-132、ADESK-US-212）
+
+在 `33e1b164` 加本次工作区改动的正式构建上验收，三份冒烟报告的 `source.changes` 记录了改动文件清单；这批改动随后整体提交为 `c59767e0`，代码与验收时一致，尚未发布。环境：Apple M1 Max，macOS 27.2.1（Darwin 27.2.0 arm64），Node 26.12.0，无头 Chromium 159.0.8154.6；冒烟拦截外部请求，下文注明的升级起点除外。
+
+- **完整门禁（US-132 AC16）**：`pnpm nx run aiao-desktop:verify --skip-nx-cache --parallel=1` 通过（2026-12-01 16:07～16:35）。web 单测 200 个文件、2,680 项通过，覆盖率 statements 93.97%、branches 86.95%、functions 94.15%、lines 95.97%，逐文件门槛通过；主冒烟 54 组、`e2e-fixtures` 与 `e2e-aiao-code-files` 全部通过；需求门禁认可 51/56。本机直连 vivari.run 会超时，门禁带 `HTTPS_PROXY`、`NO_PROXY=localhost,127.0.0.1,::1` 与 `NODE_USE_ENV_PROXY=1` 运行（`aiao-vscode:runtime-hosts` 要下载运行时文件）。
+- **门禁里修掉的两处既有用例问题**：`calendar-drafts` 把事件写死在 2026-11-17、18，日历打开时显示当月，12 月起找不到事件而超时——改为当月 17、18 日；`aiao-code-files` 用 `fill()` 改 Aiao Code（Monaco）里的文件，只替换了输入区承载的当前行，原文件 `before\n` 的结尾换行被留下、断言不等——改为按用户做法全选再输入。两处都与本次功能改动无关，修后单跑通过。[aiao-code-files 报告](evidence/2026-12-01/aiao-code-files.json)
+- **旧库升级（US-132 AC14）**：起点是 i18n 之前的固定生产部署 `ea491599`（主包 `main-S7IAT7SU.js`，index.html SHA-256 `592e8383d1b9…`，构建里最大的 schema 字面量 `2026112301`），浏览器经系统代理访问该部署，同一来源再拦截为当前产物。在 `aiao-desktop/apps/e2e` 下运行 `AIAO_DESKTOP_PREVIOUS_URL=https://ea491599.aiao-desktop.pages.dev node src/smoke.mjs --group=upgrade-previous --parallel=1 --report=…`，11 项全为 `true`：升级补建 `i18n$messages`、`i18n$missing_messages`、`i18n$remote_messages`、`i18n$settings` 与 `rxdb$rxdb_grant_state`，原有的表全部保留；用户数据与文件正文保留，版本记录写为 `2026112601`；再开一次不报缺表；切回起点产物显示 “Aiao Desktop needs to be updated”，版本记录不变；换回当前产物数据完整。[报告](evidence/2026-12-01/upgrade-previous.json)
+- **首屏体积（US-132 AC15）**：口径是 Angular `initial` 预算，即 index.html 脚本的静态 import 闭包加全局样式的原始字节，告警线 1,300,000 B。基线 `33e1b164` 的正式构建为 1,485,580 B（Angular 报超出 185.58 kB）；本次 1,297,801 B，逐文件 gzip（level 9）403,731 B，构建不再告警，余量约 2.2 KB。做法：sqlite 适配器边界改为第一次连库时下载（2 个 chunk，仍在开机画面期间下载，归壳层），Quick Look 与「显示简介」面板改为打开时下载。体积只证明打包边界，本次没有做冷启动耗时对比，不据此声称启动更快。lazy-loading 组的 `startupLoadsOnlyShellScripts` 核对适配器 chunk 不在首屏静态闭包、开机时按需下载，Quick Look 与「显示简介」面板首屏不下载。[报告](evidence/2026-12-01/smoke-us132-us212.json)
+- **文件简介与打开方式（US-212）**：file-management 组通过。本次补的断言：简介面板的图标、大小与修改时间三行，点面板外面关闭；键盘打开时焦点进入面板、Tab/Shift+Tab 不漏出、Esc 后焦点回到原条目；Always Open With 设定的默认应用在聚焦搜索与终端 `open` 中同样生效。同一份报告含 language（中英切换、区域格式）与 calendar-drafts。[报告](evidence/2026-12-01/smoke-us132-us212.json)
+- AC13 的中文年月日快速添加输入补了单测（`calendar-input.spec.ts`）。
+- 线上生产已是含 i18n 的构建（主包 `main-NKWJS4ND.js`，schema `2026112601`，2026-12-01 核对）；本次改动尚未发布。
+
+## 2026-11-23 终端、GitHub Desktop 与 Aiao Code 共用仓库（ADESK-US-211）
+
+在 `c106a8c93` 加本次工作区改动的正式构建上，桌面 Chromium 验证了终端建仓、两类目录拖入、GitHub API 远端读回、跨源编辑和冲突草稿。远端使用受控 API 夹具。验收范围为本地正式产物。[逐项结果、环境与复验命令](evidence/2026-11-23/git-workspace.md)
+
+## 2026-11-22 桌面冷启动与首次使用时加载（ADESK-US-130）
+
+在 `da37458be` 基线上构建了对照产物与包含本次改动的工作区产物。两份构建均使用 `pnpm nx run aiao-desktop-web:build --configuration=production`。静态脚本闭包与 CSS 从 1,422,344 B 降至 1,274,337 B，逐文件 gzip（level 9）从 440,729 B 降至 398,798 B。现有 initial 告警线为 1.30 MB。 限速 Chromium 的冷启动中位数从 14.837 s 降至 13.379 s，缩短 1.458 s（9.8%）。产物标识、逐文件字节与 SHA-256 见[构建与冷启动比较](evidence/2026-11-22/startup-comparison.json)。
+
+- 无头 Chromium 159.0.8154.6，Darwin 24.6.0 x64，Intel Core i9-9900K，Node 26.13.0。网络检查从空库进入 `?boot=0` 开始，拦截外网，独立查看首次打开与重复打开的请求。生产构建通过了应用、浮层、通知小组件、窗口关闭期间返回的请求和加载失败检查。[懒加载报告](evidence/2026-11-22/lazy-loading.json)
+- 开机与锁屏、保存亮度后的首屏、状态面板键盘焦点和真实 Service Worker 的离线重开均有浏览器检查。[外壳报告](evidence/2026-11-22/shell-interaction.json)、[PWA 报告](evidence/2026-11-22/pwa.json)
+- 浏览器检查使用 `pnpm nx run aiao-desktop-e2e:e2e --args='--group=lazy-loading --parallel=1'`。将组名换为 `shell-interaction`、`pwa` 可复验外壳与离线路径。
+- 同一产物在 `disk-terminal` 与 `local-mail` 组通过。`file-management` 首轮等待导入文件超时，独立复跑通过。Web 和 E2E 的 lint、Web 类型检查及产品需求门禁均通过。Web 串行单测通过 1,903 项，全项目逐文件覆盖率门禁在并行开发的 Git 工作区、Git 邮箱等模块报告缺口。 SQLite 适配器串行运行时有 5 项 OPFS 恢复中断测试超时，独立复跑同一文件通过 59 项，跳过 13 项。
+- 对照命令为 `pnpm nx run aiao-desktop-e2e:compare-initial --args='--baseline-dist=<基线 browser 目录> --baseline-sha=da37458be --current-sha=<被测产物标识> --measure-startup'`。耗时取两个版本交替先后的五次新上下文采样中位数，起点为导航开始，终点为跳过开机后首次显示 Finder 内容和 Dock 图标。使用本地静态服务，CDP 模拟 30 ms 网络延迟与上下行 10 Mbps，关闭 GPU、HTTP 缓存和 Service Worker。体积按文件直接计算。
+
+## 2026-11-21：浏览器会话恢复与 GitHub 工作台收尾
+
+本次收尾完成 ADESK-US-128 和 ADESK-US-209。故事 YAML 现为 46 条 `Done`、1 条 `In Review`、0 条 `In Progress`、0 条 `Backlog`。唯一保留的人工验收是 ADESK-US-108 的 VoiceOver 播报，按用户要求延期。
+
+### ADESK-US-128 浏览器关闭后恢复工作区
+
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --output-style=static` 通过，浏览器会话租约、快照写入、损坏数据和关闭释放由单测覆盖。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --args="--group=browser-session-restore --parallel=1 --report=../../requirements/evidence/2026-11-21/browser-session-restore-green.json" --output-style=static` 通过。
+- [browser-session-restore-green.json](evidence/2026-11-21/browser-session-restore-green.json) 为持久 Chromium 上下文的正式证据。浏览器进程重启恢复、持久配置、损坏快照从新桌面启动、最近活跃标签页胜出、活跃标签页不重复恢复、显式关闭不恢复、单窗口失败不阻塞均为 `true`。
+
+### ADESK-US-209 GitHub 应用与 OPFS Git 工作区
+
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --output-style=static`、`typecheck` 和 `lint` 通过。web 覆盖率为 statements 94.94%、branches 88.98%、functions 95.95%、lines 96.88%。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --args="--group=github-app --parallel=1 --report=../../requirements/evidence/2026-11-21/github-app-green.json" --output-style=static` 通过。
+- [github-app-green.json](evidence/2026-11-21/github-app-green.json) 的 28 项检查全部为 `true`，没有页面错误。
+- 详细范围、环境和证据边界见 [US-209-evidence.md](stories/application/ADESK-US-209-evidence.md)。
+
+生产构建通过，同时保留两个既有预算提示。Initial bundle 约 1.39 MB，高于 1.30 MB 预算约 85.77 KB；`github.scss` 约 7.28 KB，高于 4 KB 组件样式预算。它们没有阻断构建，本次没有扩大范围处理。
+
+## 2026-11-20：废纸篓重设计回归（ADESK-US-110 增量）
+
+废纸篓生命周期已按 macOS 风格收口。桌面和 Finder 的删除动作进入 `~/.Trash`，Dock 使用真实目录状态显示空满，Finder 提供 Empty Trash 和数量，永久清倒经过确认框，取消会保留条目，Put Back 与 Restore to Folder 继续保留原位置和冲突处理。
+
+- `pnpm nx run aiao-desktop-web:test --skipNxCache --output-style=static -- --run src/app/services/file-system.spec.ts src/app/services/desktop-items.spec.ts src/app/apps/finder/finder-keys.spec.ts --coverage.enabled=false`：3 个测试文件、95 条用例通过。
+- `pnpm nx run aiao-desktop-web:lint --output-style=static`、`pnpm nx run aiao-desktop-e2e:lint --output-style=static`、`pnpm nx run aiao-desktop-web:typecheck --output-style=static`：全部通过。
+- `pnpm nx run aiao-desktop-web:build --output-style=static`：正式构建通过。Angular 仅提示初始 bundle 超出既有预算 45.78 kB。
+- `pnpm nx run aiao-desktop-e2e:e2e --output-style=static -- --group=file-management`：文件管理组通过，包含 `trashShortcutMovesItem` 和 `emptyTrashRequiresConfirmation`。
+- `pnpm nx run aiao-desktop-e2e:e2e --output-style=static -- --group=applications-protection`：预装应用保护组通过，包含 `emptyTrashCannotRemovePackage` 和 `trashArtworkReflectsContents`。
+
+完整 web 单测首次并发运行受测试环境缺少 Web Locks 影响，`DesktopData` 相关用例失败；按仓库约定串行复跑废纸篓相关测试通过。该环境失败不涉及废纸篓业务断言。
+
+## 2026-11-18：Settings 分区搜索（ADESK-US-127）
+
+ADESK-US-127 自动验收完成：Settings 本地分区支持按名称搜索，空结果和清空恢复可用，点击结果后右侧标题与面板跟随选择。各面板完整系统 API、远程账号、权限中心和跨设备同步仍未接入。
+
+- `pnpm nx run aiao-desktop-web:test -- --coverage.enabled=false --run src/app/apps/settings/settings-data.spec.ts`：Settings 搜索模型 3 条用例通过。
+- `pnpm nx run aiao-desktop-web:typecheck` 和 `pnpm nx run aiao-desktop-e2e:lint`：通过。
+- `pnpm nx run aiao-desktop-e2e:e2e --args='--group=settings-workflow --parallel=1 --report=../../requirements/evidence/2026-11-17/aiao-settings-workflow-green.json'`：5 项全绿，`initialSections`、`searchesBySection`、`emptySearch`、`clearsSearch` 和 `sectionFollowsSelection` 均为 `true`，无页面错误；报告见[证据](evidence/2026-11-17/aiao-settings-workflow-green.json)。
+
+本次 E2E target 依赖任务已完成生产构建；本轮未发布。
+
+- 最终无警告生产构建上的三组搜索回归：`pnpm nx run aiao-desktop-e2e:e2e --args='--group=stocks-workflow --group=fontbook-workflow --group=settings-workflow --parallel=1 --report=../../requirements/evidence/2026-11-17/aiao-search-workflows-final.json'`，17 项全部通过，报告见[证据](evidence/2026-11-17/aiao-search-workflows-final.json)。
+
+## 2026-11-18：Font Book 字体族搜索（ADESK-US-126）
+
+ADESK-US-126 自动验收完成：Font Book 本地字体族支持按名称搜索，空结果和清空恢复可用，筛选后详情标题与示例文字跟随当前字体。系统字体安装、删除和冲突管理仍未接入。
+
+- `pnpm nx run aiao-desktop-web:test -- --coverage.enabled=false --run src/app/apps/font-book/font-book-data.spec.ts`：Font Book 搜索模型 3 条用例通过。
+- `pnpm nx run aiao-desktop-web:typecheck` 和 `pnpm nx run aiao-desktop-e2e:lint`：通过。
+- `pnpm nx run aiao-desktop-e2e:e2e --args='--group=fontbook-workflow --parallel=1 --report=../../requirements/evidence/2026-11-17/aiao-fontbook-workflow-green.json'`：5 项全绿，`initialFamilies`、`searchesByFamily`、`emptySearch`、`clearsSearch` 和 `detailFollowsSelection` 均为 `true`，无页面错误；报告见[证据](evidence/2026-11-17/aiao-fontbook-workflow-green.json)。
+
+本次 E2E target 依赖任务已完成生产构建；本轮未发布。
+
+## 2026-11-18：Stocks 本地搜索与演示数据声明（ADESK-US-125）
+
+ADESK-US-125 自动验收完成：Stocks 本地自选股支持按代码或公司名搜索，空结果和清空恢复可用，筛选后详情跟随当前股票；页面明确显示 `Demo data · No live market feed`，推算的 Open、High、Low 标为 demo。实时行情、交易和远程同步仍未接入。
+
+- `pnpm nx run aiao-desktop-web:test -- --coverage.enabled=false --run src/app/apps/stocks/stocks-data.spec.ts`：Stocks 搜索模型 3 条用例通过。
+- `pnpm nx run aiao-desktop-web:typecheck`、`pnpm nx run aiao-desktop-web:lint` 和 `pnpm nx run aiao-desktop-e2e:lint`：全部通过。
+- `pnpm nx run aiao-desktop-e2e:e2e --args='--group=stocks-workflow --parallel=1 --report=../../requirements/evidence/2026-11-17/aiao-stocks-workflow-green.json'`：7 项全绿，`initialWatchlist`、`searchesBySymbol`、`searchesByCompany`、`emptySearch`、`clearsSearch`、`detailFollowsSelection` 和 `declaresDemoData` 均为 `true`，无页面错误；报告见[证据](evidence/2026-11-17/aiao-stocks-workflow-green.json)。
+
+本次 E2E target 依赖任务已完成生产构建；本轮未发布。
+
+## 2026-11-18：Freeform 笔迹保存与失败保护（ADESK-US-124）
+
+ADESK-US-124 自动验收完成：Freeform 画笔输入真实写入 SQLite；INSERT 失败时错误可见且失败笔迹保留，Retry 可恢复写入；DELETE 失败时原画板保留，Retry 可恢复清空；刷新后已保存笔迹继续存在。
+
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --coverage.enabled=false src/app/apps/freeform/freeform-ink.spec.ts --output-style=static`：Freeform 笔迹状态单测通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:typecheck --output-style=static`、`NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:lint --output-style=static` 和 `NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:lint --output-style=static`：全部通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:build --configuration=production --output-style=static`：正式构建通过。
+- `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=freeform-workflow --parallel=1 --report=/tmp/aiao-freeform-workflow-green.json --output-style=static`：6 项全绿，`strokePersists`、`failedInsertKeepsStroke`、`retryPersistsStroke`、`failedClearKeepsStrokes`、`retryClearsStrokes` 和 `survivesReload` 均为 `true`，无页面错误；归档报告见 [aiao-freeform-workflow-green.json](evidence/2026-11-17/aiao-freeform-workflow-green.json)。
+
+本地 Freeform 单画板范围已关闭；橡皮擦、选区、撤销/重做、图层、协作、导出、云端同步和远程账号仍未接入。
+
+## 2026-11-18：备忘录新建文件夹（ADESK-US-123）
+
+ADESK-US-123 自动验收完成：Notes 支持通过侧栏按钮或 File 菜单新建用户文件夹，目录真实写入 SQLite；选中自定义目录后新建笔记归属正确，重复名称被拒绝，刷新后目录和笔记继续存在；schema 升至 `2026111802`，旧库由 RxDB 补建 `desktop$note_folder`。
+
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --coverage.enabled=false src/app/apps/notes/notes-model.spec.ts src/app/data/schema-version.spec.ts src/app/data/schema-fingerprint.spec.ts --output-style=static`：模型、schema 和指纹检查通过；随后使用 `UPDATE_SCHEMA_SNAPSHOT=1` 更新实体指纹快照。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:typecheck --output-style=static`、`NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:lint --output-style=static`、`NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:lint --output-style=static` 和生产构建通过。
+- `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=notes-folders --parallel=1 --report=/tmp/aiao-notes-folders-green.json --output-style=static`：4 项全绿，`folderPersists`、`noteUsesFolder`、`duplicateNameIsRejected` 和 `folderSurvivesReload` 均为 `true`，无页面错误；归档报告见 [证据](evidence/2026-11-17/aiao-notes-folders-green.json)。
+
+## 2026-11-18：提醒事项列表筛选与动态统计（ADESK-US-122）
+
+ADESK-US-122 自动验收完成：Reminders 五个侧栏列表已按本地记录筛选，统计随 SQLite 数据变化，Flag/Unflag 真实持久化，旧库通过 `2026111801` 补齐 `flagged` 字段；远程提醒服务、自定义列表和自然语言日期解析未接入。
+
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --coverage.enabled=false src/app/apps/reminders/reminders-model.spec.ts src/app/data/schema-version.spec.ts --output-style=static`：34 条用例通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:typecheck --output-style=static`、`NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:lint --output-style=static` 与 `NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:lint --output-style=static`：通过。
+- `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=reminder-filters --parallel=1 --report=/tmp/aiao-reminder-filters-green.json --output-style=static`：1 组全绿，Today/Scheduled/All/Flagged/Completed 统计与筛选、Flag/Unflag 均通过；归档报告见 [aiao-reminder-filters-green.json](evidence/2026-11-17/aiao-reminder-filters-green.json)。
+- 既有 `reminder-drafts` 回归组重新通过，失败草稿、关闭等待、重试、完成状态和键盘持久化仍有证据；本轮未发布。
+
+## 2026-11-18：备忘录置顶与取消置顶（ADESK-US-121）
+
+ADESK-US-121 自动验收完成：Notes 工具栏、File 菜单和右键菜单可切换 Pin/Unpin，状态通过真实 SQLite 持久化，置顶优先排序和 US-116 的冲突保护继续生效；New Folder 已由 US-123 补齐。
+
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --coverage.enabled=false src/app/apps/notes/*.spec.ts --output-style=static`：23 条用例通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:typecheck --output-style=static`：通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:lint --output-style=static`：通过。
+- `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=notes-actions --parallel=1 --report=/tmp/aiao-notes-actions-green.json --output-style=static`：1 组全绿，`pinPersists = true`、`unpinPersists = true`，无页面错误；归档报告见 [aiao-notes-actions-green.json](evidence/2026-11-17/aiao-notes-actions-green.json)。
+
+## 2026-11-18：Contacts 搜索与本地编辑流程（ADESK-US-120）
+
+ADESK-US-120 自动验收完成：Contacts 搜索、非法草稿保留、真实 SQLite 创建/更新/删除和编辑冲突保护全部通过；远程联系人账号、电话、消息和邮件发送未接入。
+
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --coverage.enabled=false src/app/apps/contacts/contacts-model.spec.ts src/app/apps/contacts/contacts-data.spec.ts --output-style=static`：2 个文件、9 条用例通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:typecheck --output-style=static`：通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:lint --output-style=static`：通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:build --configuration=production --output-style=static`：正式构建通过。
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:lint --output-style=static`：通过。
+- `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=contacts --report=/tmp/aiao-contacts-green.json --output-style=static`：5 项全绿、无页面错误；归档报告见 [aiao-contacts-green.json](evidence/2026-11-17/aiao-contacts-green.json)。
+
+本地 Contacts 核心编辑范围已关闭；远程通讯录、头像上传、电话、消息、邮件和跨设备同步仍未接入。
+
+## 2026-11-18：Calendar 事件草稿与失败保护（ADESK-US-119）
+
+ADESK-US-119 自动验收完成：严格日期/时间输入、失败创建与更新、关闭等待、重试、并发冲突、Save a Copy、删除失败保护、键盘路径和刷新持久化全部通过；远程日历账号、邀请与同步未接入。
+
+- `NX_NO_CLOUD=true pnpm nx run aiao-desktop-web:test --coverage.enabled=false src/app/apps/calendar/calendar-draft.spec.ts src/app/apps/calendar/calendar-input.spec.ts src/app/services/calendar-records.spec.ts src/app/services/calendar-store.spec.ts --output-style=static`：4 个文件、73 条用例通过，见 [单测日志](evidence/2026-11-17/calendar-unit-green.txt)。
+- `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=calendar-drafts --report=/tmp/aiao-calendar-drafts-green.json --output-style=static`：11 项全绿，无页面错误，`noViolations = []`；归档报告见 [aiao-calendar-drafts-green.json](evidence/2026-11-17/aiao-calendar-drafts-green.json)。
+- `E2E_TRACE=1 NX_NO_CLOUD=true pnpm nx run aiao-desktop-e2e:e2e --group=calendar-drafts,persistence,apps,a11y,shell-interaction,document-workflow --report=/tmp/aiao-calendar-final.json --output-style=static`：6 组全绿，无页面错误；归档报告见 [aiao-calendar-final.json](evidence/2026-11-17/aiao-calendar-final.json)。
+- 失败状态截图 [aiao-calendar-failure.png](evidence/2026-11-17/aiao-calendar-failure.png) 已目视检查；本轮未发布。
+
+US-118 本地邮件草稿自动验收完成：真实 Drafts 保存、失败保留、跨页冲突与副本、搜索和分享内容，十五项正式构建检查及关联回归通过；真实邮件收发未接入。见[证据](evidence/2026-11-17/README.md#a06-本地邮件草稿us-118)。
+
+US-117 本地会话草稿保护自动验收完成：逐会话输入、稳定 ID、真实写入失败和关闭等待，十四项浏览器检查与相关回归通过；真实通讯仍未接入。见[证据](evidence/2026-11-17/README.md#a06-本地会话草稿与范围us-117)。
+
+US-116 备忘录编辑保护完成本地自动验收：单测、原覆盖率门槛、lint/typecheck，六组正式构建回归通过，含真实跨页冲突、SQLite 失败与保存副本。详见[原始证据](evidence/2026-11-17/README.md#a06-备忘录保存与编辑保护us-116)。
+
+US-115 提醒事项草稿保护完成本地自动验收：1544 条单测与覆盖率门槛、lint/typecheck，五组正式构建回归通过。真实 INSERT/UPDATE 失败、写锁等待、重试及刷新重开均有[原始证据](evidence/2026-11-17/README.md#a06-提醒事项草稿保护us-115)。未发布，A06 其余应用继续。
+
+## 2026-11-17：完整备份、恢复与中断保障
+
+ADESK-US-111 自动验收完成，schema `2026111702`。备份、故障、旧库与旧构建升级共 58 项通过；相关文档、宿主、无障碍、多页和窗口回归通过，Finder 一次超时单独复验 15 项通过。web 1441 条与原覆盖率门槛、lint/typecheck/需求检查通过；公共 sqlite-wasm 的 1086 条在关闭浏览器文件并发后完整通过。范围、命令、失败和复验原始日志见[证据 A03](evidence/2026-11-17/README.md#a03-完整备份恢复与存储健康adesk-us-111)。本次未部署；下文早期范围限制保留为当时结论。
+
+## 2026-11-17：Finder 文件管理与废纸篓恢复
+
+ADESK-US-110 自动验收完成：15 项文件管理检查、对话框键盘与 axe、六组关联回归、真实旧构建升级，以及 1390 条单测和全部原覆盖率门槛通过。schema 从 `2026111301` 升到 `2026111701`，记录废纸篓原位置；导入每批上限 256 MiB。命令、源状态、真实产物和失败过程见[本轮证据](evidence/2026-11-17/README.md#a02-finder-文件管理adesk-us-110)。尚未发布，完整备份恢复继续按 A03 推进。
+
+## 2026-11-17：文档保存与未保存内容保护
+
+ADESK-US-109 自动验收完成：15 项文档浏览器检查、30 项跨页检查（五轮并发）、1375 条单测和覆盖率门槛、lint/typecheck 通过。新建保存、另存后刷新恢复、冲突保留草稿、整批关闭和重启取消均有证据；命令、提交基线、环境与原始结果见[本轮证据](evidence/2026-11-17/README.md)。尚未发布，自动完成计划的其他任务仍在继续。
+
+## 2026-11-16：Bun 与 Python 终端交互补齐
+
+修复 Python REPL 未恢复项目目录与 pip 包、`input()` 只读到首字符，以及 Bun `-e` 无法 `require()` 已安装依赖的问题。REPL 复用脚本会话并回写文件，Bun eval 从项目目录解析模块；worker 缓存参数更新到 4。
+
+正式构建上 `terminal-runtimes`、`terminal-packages` 与 `disk-terminal` 三组共 58 项检查通过，无页面错误；运行时脚本 20 条测试与产品 / e2e 的 lint、脚本门禁通过。范围、修复前失败与最终报告见[本轮证据](evidence/2026-11-16/README.md)。本轮未发布线上。
+
+## 2026-11-15：Python 与终端运行时补齐
+
+已接入 Python 3.14 / pip、72 个固定 Python wheel、Ruff、TypeScript 7 和 SQLite 的同源资源。`terminal-runtimes` 在全新浏览器上下文、外网阻断的正式构建上通过全部 22 项：脚本与桌面文件、pip 安装与跨进程导入、科学计算与常用库、质量工具、退出码、顶层 await、TypeScript 编译、Bun 和两个 SQLite 模块。结果见[运行时报告](evidence/2026-11-15/terminal-runtimes.json)。
+
+固定版本 SDK 补丁修复宿主资源路由、Ruff 模块导入、Pyodide 异步执行的 SystemExit 和 pip 的假成功；普通 VM 端口路由与 pip 失败路径有回归测试。资源脚本 16 条测试通过，行/函数覆盖率 100%、分支 96.39%；发布检查逐文件验证全部运行时资源。范围与边界见[终端资源说明](../scripts/vivari/README.md)，失败过程与最终门禁见[本轮证据](evidence/2026-11-15/README.md)。本轮没有发布线上。
+
+完整产品 `verify` 退出码为 0，58 个任务成功（24 个本地缓存命中），总耗时 7 分 48 秒；完整 Chromium 冒烟 26 组全部通过（412.2 秒），另有 1 组夹具自检通过。前端 92 个测试文件、1,348 条用例、类型检查、lint、构建与密钥扫描全部通过。见[最终校验日志](evidence/2026-11-15/verify-runtimes-green.txt)。
+
+## 2026-11-15：终端包管理器资源补齐
+
+修复 Node 能启动、npm 因 `/vendor/npm-pack.bin` 漏部署而无法首次加载的问题。资源按 Vivari 1.3.0 上游固定版本与源包 SHA-512 生成，构建和开发共用前置任务；发布检查拒绝资源缺失、HTML、损坏包和错误版本。
+
+`aiao-desktop:runtime-test:coverage` 通过，脚本行覆盖率 92.71%、分支 91.43%、函数 90%；`aiao-desktop:deploy-test` 通过。Chromium 全新上下文中，npm/npx、pnpm、Yarn、Corepack 的加载与版本查询、npm 安装固定 registry 依赖、Node 执行安装后模块均通过。Yarn 使用 `yarn versions --json`；`yarn --version` 的上游退出日志问题保留。测试 registry 由夹具拦截，不证明任意真实 registry 或第三方依赖都兼容。
+
+前端单测 92 个文件、1,348 条用例与完整浏览器冒烟 25 组通过。首轮 `verify` 唯一失败是旧开发配置断言未包含新增的 vendor 前置任务；同步断言后单独复跑 `dev-test` 通过，未重复运行已通过的完整浏览器套件。
+
+命令和正式构建浏览器报告见[本轮证据](evidence/2026-11-15/README.md)。本轮没有发布线上。
+
+## 2026-11-15 当前结论
+
+本轮只验收桌面Chrome（[D-19](decisions.md#d-19只验收桌面-chrome)）。当前21条Done、1条In Review；两项回溯基线例外已按[D-20](decisions.md#d-20接受两项回溯基线例外并批准本次正式发布)接受，正式发布及线上复验已完成，真实物理键盘已完成逐项记录，当前只剩 VoiceOver 一项 AC，用户于 2026-11-15 指示延期至后续验收，见[延期记录](evidence/2026-11-15/voiceover-deferral.json)。
+
+本轮覆盖全部22个已立项故事，不包含尚未立项的后续方向。故事YAML是状态真相源：21条Done、1条In Review。实现、AC验收、依赖关闭和生产发布分别记录；不能把已有源码写成尚未实现，也不能因本地通过就声称已经发布。
+
+每份证据保留实际执行时的SHA与工作区状态，后续源码变更及试验撤回也按对应报告追溯；环境为Apple M1 Max、Darwin 27.2.0 arm64、Node 26.12.0、pnpm 12.16.1。逐项检查、浏览器版本、产物摘要和命令见[证据索引](evidence/2026-11-14/README.md)。全部自动化完成后的最终汇总保留在同目录，不修改历史记录中的测量口径。
+
+最终执行 `NX_NO_CLOUD=true pnpm nx run aiao-desktop:verify --skip-nx-cache --parallel=2 --output-style=static`，含根目标在内56个任务全部通过，退出码0，命令包装器实测347.906秒。web 92个测试文件/1348个用例与e2e脚本53个用例通过；默认Chromium 24组、479项检查全部通过，301.4秒。原始输出见[本轮聚合日志](evidence/2026-11-14/verify-browser-support-3.txt)和[元数据](evidence/2026-11-14/verify-browser-support-3-metadata.json)，[Chromium检查对象](evidence/2026-11-14/chromium-browser-support-verify.json)从该日志原样提取，不伪造日志未输出的逐组outcomes。首次聚合的懒加载夹具异常和修复见[完整记录](evidence/2026-11-14/browser-support.md)，失败日志保留。
+
+[本轮覆盖率](evidence/2026-11-14/coverage-summary-browser-support.json)：语句98.61%、行99.31%、函数98.82%、分支95.35%，统计范围内逐文件行/语句均超过80%。本地验证不代替远端CI、历史流程评审、人工验收或本次正式发布。故事与剩余AC的机器视图见[收尾汇总](evidence/2026-11-14/closeout-summary.json)。
+
+| 需求   | 已取得的证据                                                                                                                         | 剩余关闭条件                                      |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| US-006 | 逐文件行/语句80%门槛、正常覆盖率和负向失败；verify与CI test接线                                                                      | 本地聚合门禁已通过；未触发远端流水线或合并        |
+| US-007 | 外网清单、说明页、Safari发送提示、源码主机扫描正反例；external-content正式构建检查                                                   | 无独立人工验收项                                  |
+| US-008 | 检查组和夹具自检；原七组键集合对照；独占调度中位数0.77004倍；GPU三轮                                                                 | D-20已接受流程例外；首次拆分1.10543倍失败报告保留 |
+| US-106 | 真实旧生产部署建库→同Origin切换当前产物，用户文件正文等数据完整；缺表、连续升级、中断、降级和旧页拒写                                | 依赖已关闭；B0之前旧部署不可作为新库的回滚目标    |
+| US-205 | Applications、投影升级/下线、Finder与终端保护、Dock固定/运行态/排序/拖放及键盘等效操作                                               | 依赖已关闭，故事Done                              |
+| US-206 | 运行时与种子懒加载、统一能力、生命周期、权限、文件面板及凭证版本检查；initial体积回溯对照通过                                        | D-20已接受流程例外，全部硬依赖已关闭              |
+| US-104 | 布局、层叠、路径、最小化、按需内容、视口和多页隔离                                                                                   | 依赖已关闭，故事Done                              |
+| US-105 | 并发写安全、三页收敛、文件/设置/备忘录、终端独立、目标消失后的失败                                                                   | 依赖已关闭，故事Done                              |
+| US-107 | shell-interaction、正式构建检查及[九组真实键盘与界面入口人工记录](evidence/2026-11-14/manual-chrome-acceptance.md)；原始事件单独保留 | 已关闭；目标组合未送达的边界已同步能力矩阵        |
+| US-108 | ARIA 树、纯键盘流程、焦点交接；动画中还原的确定性红绿回归                                                                            | VoiceOver V01～V14 按用户要求延期，AC#6 未验收    |
+| US-005 | Chrome/Chromium两轮24组、479项全过，窄屏与触屏仿真通过；浏览器范围按D-19收敛                                                         | AC与全部硬依赖已关闭，故事Done                    |
+| US-004 | 域名绑定及两入口只读核对；实际Chrome中同站项目与已有GitHub登录对照；真实Aiao Code两种组合验收                                        | 本次上传、两个入口及后续95文件复验完成，故事Done  |
+
+### 本轮发现并修复的回归
+
+关闭和最小化开始时立即交接焦点，动画收尾不抢走后来打开的窗口焦点；已保留窗口管理单测红绿记录。随后固定最小化动画在中途，证明Dock还原请求被busy吞掉，再允许还原中断最小化并清理旧onfinish。`a11y`、`window-layout`、`host-filesystem`三组并发的[绿报告](evidence/2026-11-14/animation-restore-green.json)全部通过。
+
+文件面板在输入前等待可见及初始焦点，覆盖确认退出后等待保存输入框重新取得焦点。完整运行曾把目录列表活查询滞后时的安全拒写误当成Esc失败；[确定性红报告](evidence/2026-11-14/file-panel-list-red.json)显示存储层正确返回FILE_CHANGED且磁盘保留原文。现单独检查滞后列表绝不覆盖，再等文件行可见后验证覆盖确认；[三组并发绿报告](evidence/2026-11-14/file-panel-list-green.json)与两个非默认引擎的定向复验通过，原有键盘断言未放宽。
+
+启动台Enter误用尚未刷新的旧网格，已用当前筛选数据修复；FaceTime的[确定性红](evidence/2026-11-14/app-search-enter-red.json)与[三组并发绿](evidence/2026-11-14/app-search-enter-green.json)保留。随后补齐Dock点击Maps后的开窗前置条件、Spotlight读取AX树前的结果与选中状态等待；[定向报告](evidence/2026-11-14/dock-a11y-state-green.json)全部通过。完整运行中的失败报告在证据索引独立保留。
+
+冒烟与线上Aiao Code报告曾从e2e子目录用相对路径采集git status，导致changes为空；本轮修为仓库顶层路径。早期报告的空changes字段不证明工作区干净，其SHA、实际产物摘要和本台账的workspace标记一起使用，不回写伪造历史字段。
+
+### 真实线上边界
+
+发布前的真实旧生产部署为 `d650c06f-2ad5-4c8c-9345-a5b8a30be1e9`，Cloudflare记录Source `bcfaa45`不保证当时无工作区修改。升级验收只在独立浏览器上下文里用网络加载旧部署，再在同一HTTPS Origin路由到当前本地产物；该历史升级测量没有发布或修改线上资源。
+
+同站项目与已有登录已在用户实际Chrome配置中核对，使用唯一验收项目并恢复原项目；记录已脱敏，未执行登录/OAuth。该结论不表示两个桌面Origin的数据共享。
+
+双域名隔离验收通过真实终端复制创建用户文件并读回正文：新Origin没有旧Origin的用户文件、文件夹或备忘录；返回旧Origin后用户文件正文、文件夹、备忘录与设置完整。抽取共享文件操作后再次执行，9项全部通过，见[最终双域名报告](evidence/2026-11-14/domain-storage-final.json)。此前旧部署覆盖种子文件及终端写入产生的 `Storage file meta not found` 两份失败报告保留；复制路径通过不表示旧部署缺陷已修，该历史报告不作为本次发布证据；本次发布后的新结果见下方。
+
+### 本次正式发布与线上复验
+
+[D-20](decisions.md#d-20接受两项回溯基线例外并批准本次正式发布)授权后，已上传生产部署 `b093f8b2-9bc7-492c-9a8b-1928f8397ada`，源提交 `b6827b105`，产品源码未在本轮改变。入口SHA256为 `2f142ced7f1617a3463d1c008c5e0f8b5836934b8d4bf16b5df2248fa6ec873c`。
+
+[原始发布日志](evidence/2026-11-14/release-production.txt)与[元数据](evidence/2026-11-14/release-production-metadata.json)保留退出码1：上传成功，两个生产入口核对通过，独有部署地址的5个文件下载超时。随后对同一部署进行[只读逐文件复验](evidence/2026-11-14/release-curl-reconciliation.json)，95个公开文件的长度、SHA256与跨源隔离响应头全部通过，没有重复上传；97个产物中的`_headers`和`_redirects`由托管消费，不作为公开文件下载。原失败没有改写成命令通过。
+
+[两个生产入口](evidence/2026-11-14/release-entrypoints.json)均为200、无重定向、入口字节与候选产物一致。[双域名存储隔离](evidence/2026-11-14/release-domain-storage.json)9项及[真实线上Aiao Code](evidence/2026-11-14/release-aiao-code.json)9项通过，页面错误集合为空。
+
+[本机Google Chrome入口核对](evidence/2026-11-14/release-chrome-entry-provenance.json)使用Chrome 157.0.8103.52、全新临时配置，确认Finder可见与跨源隔离成立。自定义域名对浏览器响应额外插入367字符、指向`static.cloudflareinsights.com`的模块脚本，原构建字符未删除、主模块未变；因此浏览器入口摘要为`a23d249747af4e6cfc0cdb8604d570324c1f27dbeaca8134bf34bfd029fc85fc`。该差异有原始响应的前后公共片段长度、额外脚本地址与摘要，不凭“运行正常”推断二者逐字节相同。本次产物、部署与剩余人工项见[发布收尾记录](evidence/2026-11-14/release-closeout.json)。
+
+### 尚未证明
+
+- US-008 #10与US-206 #7的实现前流程缺失已按[D-20](decisions.md#d-20接受两项回溯基线例外并批准本次正式发布)接受一次例外；回溯测量仍只描述实际2026-11-14的测量，不改写历史。
+- US-107 #8 已由用户物理按键并逐项记录完成，未收到目标组合的情况与人工确认的替代入口分别保留；US-108 #6 仍需 VoiceOver V01～V14 的真实逐步播报。先前检查时 VoiceOver 未运行，启动超时没有产生验收结果，当前开启状态仍待用户确认；操作清单不是实测记录。
+- 用户明确要求“只验收 chrome 就够了”，已在[D-19](decisions.md#d-19只验收桌面-chrome)记录并同步US-005、能力矩阵与README。Chrome/Chromium两轮完整报告各479项通过；Safari、Firefox、WebKit的[历史复验](evidence/2026-11-14/browser-support.md)与未完成观察保留，不再构成本轮必验阻塞。US-005的AC与全部硬依赖已关闭。
+- 本次生产部署已上传并完成后续线上复验。当前版本写入schema 2026111301；B0之前旧部署不具备降级保护，升级后不能回滚到它。原命令打印的旧部署回滚提示不能据此当作可用的数据回滚点。
+- 配额耗尽、OPFS完全不可用、抹掉中断、数据导出导入、完整离线、真实移动端仍不在本轮已立项交付的证明范围。已验收的目标删除/改名/抹掉后保存失败，不代表这些其他失败路径也已验证。
+
+[Safari 再次游戏检查](evidence/2026-11-14/safari-game-probe.json)是范围收敛前的历史观察：未确认的输入、锁定、错误集合或根因没有改写为通过。浏览器范围以[范围调整记录](evidence/2026-11-14/chrome-only-scope.json)为准；D-20之后的当前待关闭AC以[需求汇总](evidence/2026-11-14/closeout-summary.json)为准。
+
+## 2026-11-12～13 历史证据
+
+以下记录保留原始日期、命令与数字，用于追溯既有Done故事；当前实现与验收以2026-11-14记录为准。早期行没有完整提交信息的，不追补假定SHA。
+
+## 结构门禁与构建
+
+| 故事与 AC       | 验证层级    | 入口                                                                                                                                       | 当前结论                                                                                                                            |
+| --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| ADESK-US-001 #1 | 文档 / 夹具 | `aiao-desktop:requirements-test`、`aiao-desktop:requirements-check`；[check-requirements.spec.mjs](../scripts/check-requirements.spec.mjs) | 通过：当前目录通过门禁；夹具覆盖 ADESK 前缀、仓库根的平台引用、拒绝 `DESKTOP` 与其他产品前缀、Done 故事的 AC、失效链接              |
+| ADESK-US-001 #2 | Nx 项目发现 | `pnpm nx show project aiao-desktop`、`aiao-desktop-web`、`aiao-desktop-e2e`                                                                | 通过：root 分别为 `aiao-desktop`、`aiao-desktop/apps/web`、`aiao-desktop/apps/e2e`，tags 与 targets 可读                            |
+| ADESK-US-001 #3 | 检索 / 构建 | `git grep` 旧目录与旧项目名；`aiao-desktop-web:build`                                                                                      | 通过：无残留引用；产物在 `dist/aiao-desktop/apps/web`，初始包 1.09 MB（传输约 256 kB）                                              |
+| ADESK-US-001 #4 | 依赖图      | `pnpm nx graph --file=<json>`；检索 e2e 源码的导入                                                                                         | 通过：产品内只有产品根 → web、产品根 → e2e、e2e → web 三条隐式依赖；web 没有产品内依赖；e2e 只导入 Node 内置模块与 `playwright`     |
+| ADESK-US-001 #5 | affected    | `pnpm nx show projects --affected --files=<file>`                                                                                          | 通过：改 `aiao-desktop/apps/web/src/main.ts` 列出 web、e2e 与产品根；改 `aiao-desktop/requirements/roadmap.md` 只列产品根           |
+| ADESK-US-001 #6 | 安全门禁    | [check-web-secrets.spec.mjs](../scripts/check-web-secrets.spec.mjs)；`aiao-desktop:audit-secrets`                                          | 通过：夹具覆盖五类密钥形状、不回显取值、跳过二进制文件、产物目录缺失时失败；真实产物 10 个文本文件无命中                            |
+| ADESK-US-001 #7 | 聚合门禁    | `pnpm nx run aiao-desktop:verify --skip-nx-cache`                                                                                          | 通过：2026-11-13 连同依赖共 51 个任务（web 引入平台包后多了上游的类型检查与构建），约 74 s                                          |
+| ADESK-US-001 #8 | CI 接入     | `pnpm nx show projects --withTarget=e2e`（以及 `test`、`audit-secrets`、`lint`、`typecheck`、`build`）；按 CI 测试 lane 的步骤本地复跑     | 通过：e2e 在 `e2e`；产品根在 `test` 与 `audit-secrets`；web 在 `lint`、`typecheck`、`build`；带覆盖率参数跑产品根的 `test` 照常通过 |
+
+## 本地开发入口
+
+| 故事与 AC               | 验证层级                            | 入口                                                                                                                 | 当前结论                                                                                                                                                              |
+| ----------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ADESK-US-002 #1、#2、#9 | 本机实跑                            | `AIAO_DEV_OPEN=false pnpm nx dev aiao-desktop --output-style=stream`；运行中再跑 `dev-ports`；停止后用 `lsof` 查端口 | 通过：四个任务按序就绪，4410 返回 200，导航页可用；端口检查报出 Web 开发服务器与开发导航两处占用后失败；停止后三个端口全部释放                                        |
+| ADESK-US-002 #3～#8     | 浏览器（Chromium 驱动导航页）/ HTTP | 导航页、`/status.json` 与 `serve-static`                                                                             | 通过：两种状态（预览未启动 / 已启动）的徽标正确；复制按钮写入剪贴板；开发服务器上 `crossOriginIsolated` 为 true；403 / 405 / 404 与响应头符合预期；390 宽没有横向滚动 |
+| ADESK-US-002 #10        | Node 测试                           | `aiao-desktop:dev-test`（[services.spec.mjs](../scripts/dev/services.spec.mjs) 等 4 个文件）                         | 通过                                                                                                                                                                  |
+
+## 单元测试
+
+| 故事与 AC    | 验证层级  | 入口                                                                                              | 当前结论                                                                                                                                                                                                                                                                            |
+| ------------ | --------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ADESK-US-102 | Node 单测 | `aiao-desktop-web:test`（`vitest.config.mts`，Node 环境）                                         | 通过：覆盖路径与种类、目录树组装、内置磁盘与文件格式（PDF 读回、WAV、占位文件头、Info.plist）、卷的首次复制 / 保留 / 抹掉、终端同步的差异与双向同步（内存磁盘加假虚拟机）、对已安装 `@vivari/core` 的 sh 打补丁后在宿主 Node 上实跑、补充命令在临时目录里实跑，以及各应用的数据转换 |
+| ADESK-US-103 | Node 单测 | [saltline.spec.ts](../apps/web/src/app/apps/saltline/saltline.spec.ts)（`aiao-desktop-web:test`） | 通过（2026-11-13）：登记为单窗口内置应用且在启动台里；入口是相对地址，与桌面同源；入口文件随构建发布，`<title>` 就是登记名；游戏不引用外部脚本、样式与媒体。登记表的内置应用数由 `desktop-apps.spec.ts` 断言                                                                        |
+
+## 浏览器冒烟
+
+| 故事与 AC           | 验证层级                                                                                          | 入口                                                             | 当前结论                                                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ADESK-US-101 #1～11 | 浏览器：Chromium 无头、正式构建、视口 1440×900、外网请求全部拦截                                  | `aiao-desktop-e2e:e2e`（[smoke.mjs](../apps/e2e/src/smoke.mjs)） | 通过：输出 JSON 的全部检查项为 true，`unopened` 为空，没有页面错误；冒烟约 26 s                                                                                                            |
+| ADESK-US-102 #1～14 | 浏览器：同上，全新浏览器配置（OPFS 为空，首次打开写入内置内容），中途刷新一次                     | `aiao-desktop-e2e:e2e`（同一个脚本，接在 US-101 的检查之后）     | 通过（2026-11-13）：`diskState` 13 项与 `persistence` 6 项全部为 true，没有页面错误；整份冒烟约 43 s                                                                                       |
+| ADESK-US-103 #1～#8 | 浏览器：同上；#1～#7 用替身页顶替 `/saltline.html`，#8 换回真游戏（无头 Chromium 只有软件 WebGL） | `aiao-desktop-e2e:e2e` 的 `game` 检查组                          | 通过（2026-11-13）：`game` 13 项全部为 true，`unopened` 为空，没有页面错误；真游戏约 40 s 启动到标题画面，整份冒烟约 115 s。首轮暴露启动台的延时聚焦会抢走新窗口的焦点，修复后连跑两轮通过 |
+| ADESK-US-103 #9     | 浏览器：本机 Chrome 157（Apple M1 Max，ANGLE Metal）、正式构建，脚本驱动                          | 从启动台打开游戏 → 开始行动 → 点击画面 → Esc → 最小化            | 通过（2026-11-13）：15.7 s 到标题画面（画质 high）；指针锁定生效、约 60 帧每秒，Esc 后暂停；游戏开着时从 Dock 打开计算器 65 ms；最小化后游戏循环仍每秒 60 帧（已知限制，见 D-15）          |
+
+## 应用体系与集成应用
+
+| 故事与 AC                                 | 验证层级                                                                                  | 入口                                                                                                                                                                     | 当前结论                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ADESK-US-201 #1～#3                       | Node 单测                                                                                 | `aiao-desktop-web:test`（[desktop-apps.spec.ts](../apps/web/src/app/services/desktop-apps.spec.ts)）                                                                     | 通过：真实登记表合规（系统入口、内置应用与集成应用各就各位，数量由单测断言）；14 种不合规登记逐项报出应用与字段；允许来源只有 `https://vscode.aiao.io`                                                                                                                                                                                                                                                                                                                                                                   |
+| ADESK-US-202 #9（其余失败原因）           | Node 单测                                                                                 | [web-app-failure.spec.ts](../apps/web/src/app/apps/web-app/web-app-failure.spec.ts)                                                                                      | 通过：加载失败、超时、应用自报、整页导航与其他错误的文案；只有运行中的失败交给窗口显示                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Orbit 的 `focus()` 与加载后未握手即失败   | 浏览器单测（Chromium）                                                                    | `orbit:test`（[runtime.browser.spec.ts](../../packages/orbit/src/__tests__/runtime.browser.spec.ts)）                                                                    | 通过：5 个文件、46 个用例；入口 404 时 3 秒宽限后以 `LOAD_ERROR` 失败，不等 60 秒就绪时限                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ADESK-US-201 #4～#7、ADESK-US-202 #1～#10 | 浏览器冒烟：Chromium 无头、正式构建、外网全部拦截，替身应用顶替 `https://vscode.aiao.io/` | `aiao-desktop-e2e:e2e`（[smoke.mjs](../apps/e2e/src/smoke.mjs) 的 `integratedApp` 检查组）                                                                               | 通过：`integratedApp` 25 项全部为 true，`everyAppOpens` 的 `unopened` 为空，没有页面错误；整份冒烟约 60 s。缩放检查做过反证：不给 iframe 设 `pointer-events: none`，指针一进 iframe 就丢了跟踪                                                                                                                                                                                                                                                                                                                           |
+| ADESK-US-203 #1～#6                       | 浏览器（Chromium 无头）、桌面正式构建、真实网络                                           | `aiao-desktop-e2e:verify-aiao-code`（[verify-aiao-code.mjs](../apps/e2e/src/verify-aiao-code.mjs)）                                                                      | 通过：发布前用 `--vscode-dist` 指向带握手与 CORP 的本地产物，6 项全过；当时的线上版本缺 CORP，窗口按预期显示「vscode.aiao.io didn’t connect」。Aiao Code 发布（Pages 部署 `408194ed`，源 `4e9de996`）后对线上重跑，6 项全过：就绪 3.3 s，WebContainer 终端 5.4 s 运行，重开 1.4 s，桌面与应用都没有错误。线上入口带恰好一个 `Cross-Origin-Resource-Policy: cross-origin`，`/ngsw.json` 与本地产物逐项一致；发布前访问过的浏览器目录里旧 Service Worker 先降级放行到网络（页面已跑新版），约 40 s 后装好新版本恢复 NORMAL |
+| ADESK-US-203 Dock 图标                    | 2026-11-20，基于 `a458373de` 的工作区，macOS 15.7.9，Chromium 158.0.8127.18 无头          | `pnpm nx run aiao-desktop-e2e:e2e --args='--group=shell --group=applications'`                                                                                           | `shell.fileBackedIcons` 通过。正式产物 `dist/aiao-desktop/apps/web/browser` 的 Dock 从独立 PNG 加载并解码出 256 × 256 的 Aiao Code 图标。                                                                                                                                                                                                                                                                                                                                                                                |
+| ADESK-US-204 #1～#6                       | 浏览器冒烟：同上，替身分标准与透明两种                                                    | `aiao-desktop-e2e:e2e` 的 `transparentWindow` 检查组与 `integratedApp.standardKeepsChrome`                                                                               | 通过：`transparentWindow` 10 项全部为 true；拖动层盖住替身标题栏空白、挖掉按钮；双击与绿色按钮切换缩放；前台状态推到应用                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ADESK-US-204 #7、#8                       | Node 单测与浏览器单测（Chromium）                                                         | `orbit:test`（[window.spec.ts](../../packages/orbit/src/__tests__/window.spec.ts)、[window.browser.spec.ts](../../packages/orbit/src/__tests__/window.browser.spec.ts)） | 通过：7 个文件、57 个用例；标准窗口隐藏装饰被拒、参数校验；真实 iframe 里拖动区挖掉按钮，布局变化重报，停止时清空                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ADESK-US-204 #9、#10                      | 浏览器（Chromium 无头）、桌面正式构建、本地产物与线上 vscode.aiao.io                      | `aiao-desktop-e2e:verify-aiao-code --vscode-dist=…`                                                                                                                      | 通过：发布前对本地产物 9 项全过（就绪 0.5 s、终端 3.6 s、重开 1.1 s）；Aiao Code 发布（Pages 部署 `22477575`）后对线上 9 项全过（就绪 2.9 s、终端 4.5 s、重开 1.9 s），桌面标题栏收起，Aiao Code 自绘红黄绿                                                                                                                                                                                                                                                                                                              |
+
+## 发布
+
+| 故事与 AC               | 验证层级                                                     | 入口                                                                                                                                                                                                                                                                   | 当前结论                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ADESK-US-003 #1         | Node 单测 + 本地 Pages 模拟                                  | `aiao-desktop:deploy-test`（[config.spec.mjs](../scripts/deploy/config.spec.mjs)、[dist-check.spec.mjs](../scripts/deploy/dist-check.spec.mjs)）；`wrangler pages dev` 托管正式构建（与线上同一份资源服务代码）                                                        | 通过：随构建发布的 `_headers` 与发布配置一致；模拟下 `/` 与 `.wasm` 带 COOP / COEP，`.wasm` 是 `application/wasm`；`/saltline.html` 加 `_redirects` 后直接 200（不加是 308 到 `/saltline`）；不存在的路径回 `index.html` 且 200，所以线上对账比字节                                                                                                                                                                        |
+| ADESK-US-003 #2、#3、#9 | Node 单测 + 本机实跑                                         | `aiao-desktop:deploy-test`（[dist-check.spec.mjs](../scripts/deploy/dist-check.spec.mjs)、[deploy.spec.mjs](../scripts/deploy/deploy.spec.mjs)）；`pnpm nx run aiao-desktop:deploy --dry-run`                                                                          | 通过：deploy-test 41 个用例，随产品根的 `test` 与 `verify` 运行；dry-run 经 Nx 转发参数，20 个文件 13.0 MB，只打印将执行的命令                                                                                                                                                                                                                                                                                             |
+| ADESK-US-003 #4、#6、#7 | 真实 Cloudflare 账号：本机 wrangler OAuth 登录（账号 Jimmy） | `pnpm nx run aiao-desktop:deploy`（2026-11-13 首次）                                                                                                                                                                                                                   | 通过：新建项目 `aiao-desktop`（先用一次性的 scratch 项目实测 `--force` 与结构化输出，用完删除），上传 18 个文件，部署 `b79247e9`；生产地址入口页一致，但部署地址当时 TLS 握手失败（子域名证书未签发，用 curl 对照老项目的同类地址确认不是本机网络问题），由此加了「先等地址连得上」；之后重跑，部署 `467bbfe5` 的 18 个文件逐字节一致且均带 COOP / COEP                                                                    |
+| ADESK-US-003 #5         | 同上                                                         | 第二次 `deploy`                                                                                                                                                                                                                                                        | 通过：识别出已存在的项目，打印上一版生产部署 `b79247e9`（源 `bcfaa45`）；没有文件重新上传（18 个已存在）；整条命令约 25 s（构建与密钥扫描命中缓存）                                                                                                                                                                                                                                                                        |
+| ADESK-US-003 #8         | 同上                                                         | `deploy --preview`                                                                                                                                                                                                                                                     | 通过：Preview 部署 `18c9bffa`，别名 `preview.aiao-desktop.pages.dev` 入口页一致；生产部署列表的最新一条仍是 `467bbfe5`                                                                                                                                                                                                                                                                                                     |
+| ADESK-US-003 #10        | 浏览器（Chromium 无头）、线上桌面加线上 vscode.aiao.io       | `aiao-desktop-e2e:verify-aiao-code --desktop-url=https://aiao-desktop.pages.dev`                                                                                                                                                                                       | 通过：9 项全过，就绪 1.9 s、终端 2.9 s、关闭后重开 1.3 s，桌面与应用都没有错误                                                                                                                                                                                                                                                                                                                                             |
+| ADESK-US-003 #11、#12   | Node 单测（含真实子进程）、本机 `pnpm exec` 实测             | `aiao-desktop:deploy-test`（[run-process.spec.mjs](../scripts/deploy/run-process.spec.mjs)、[live-check.spec.mjs](../scripts/deploy/live-check.spec.mjs)、[deploy.spec.mjs](../scripts/deploy/deploy.spec.mjs)、[config.spec.mjs](../scripts/deploy/config.spec.mjs)） | 通过：deploy-test 75 个用例。超时终止整个进程组（含孙进程）、忽略 SIGTERM 时升级 SIGKILL、转发 SIGINT；经真实 `pnpm exec` 实测，超时后它之下的 node 进程已结束；别名在传播窗口内轮询到一致即通过，超时才失败并带已等待时间，404 与网络错误不等；X-Frame-Options 由 config.spec 校验与 `_headers`、开发服务器、`serve-static`、冒烟静态服务器一致。没有对真实 Cloudflare 账号发布，真实上传超时与传播窗口留到下次发布时观察 |
+
+## 2026-11-16：PWA 增量验收
+
+| 日期 / 源码                                     | 环境                                                                             | 命令与证据                                                                                                                                        | 结论                                                                                                                                                                                                                        |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-16；`1111da18b6` 加本次未提交工作区改动 | Apple M1 Max / darwin 27.2.0 arm64 / Node v26.12.0 / 无头 Chromium 158.0.8127.18 | `aiao-desktop-e2e:e2e --group=pwa,terminal-runtimes`；[报告](evidence/2026-11-16/pwa-terminal.json)、[命令与复跑记录](evidence/2026-11-16/pwa.md) | PWA 14 项、终端 30 项全部通过，页面错误为空。正式构建、类型、lint、1,353 个 web 单测与覆盖率门槛通过。首次 verify 的终端启动超时经隔离复跑和联跑通过；路线图漏记已补齐并复验需求门禁。首次 verify 退出码 1 的原始记录保留。 |
+
+本轮只交付 US-009 的本地代码与自动验收；没有生产发布、原生安装对话框或物理键盘实测。现有线上发布结果与 US-108 的 VoiceOver 保留不变。
+
+2026-11-17 A04 增量：[US-207](stories/application/ADESK-US-207-approved-app-catalog.md) 已完成。批准目录与版本管理 15 项生命周期检查、9 组关联回归、1481 条单测、原覆盖率门槛和 lint/typecheck/需求检查通过，见[当日证据](evidence/2026-11-17/README.md#a04-批准应用目录与版本管理adesk-us-207)。正式目录为空，实际发布版本由运营提供；schema 已升至 2026111703，本次未发布。
+
+## US-108 本机读屏验收记录
+
+### 2026-11-14 自动验收
+
+纯键盘导航、Finder菜单路径、窗口切换/最小化/还原、role/name与ARIA树更新由 `a11y` 验收。本轮先固定最小化动画中途的红测试，再修复 busy 吞掉还原和旧完成回调隐藏窗口的问题；三组并发回归通过。
+
+原始记录：[animation-restore-red.json](evidence/2026-11-14/animation-restore-red.json)、[animation-restore-green.json](evidence/2026-11-14/animation-restore-green.json)、[focus-red.txt](evidence/2026-11-14/focus-red.txt)、[focus-green.txt](evidence/2026-11-14/focus-green.txt)、[Chromium最终聚合检查](evidence/2026-11-14/chromium-verify.json)；执行环境、命令和证据边界见[证据索引](evidence/2026-11-14/README.md)与[验收台账](#us-108-本机读屏验收记录)。
+
+AC#6 仍缺真实VoiceOver逐条播报记录。已提供14步操作清单；2026-11-14检查时VoiceOver未运行，启动尝试没有形成实际播报证据。
+
+### 2026-11-15 人工验收延期
+
+用户明确要求「VoiceOver 跳过 未来再说」，本轮停止 AC#6 的真实读屏验收，V01～V14 未执行。故事保持 In Review，AC#6 保持未验收；该决定不豁免验收标准，也不构成读屏通过的证据。后续按 [VOICEOVER.md](../apps/e2e/VOICEOVER.md) 重新记录环境、初始设置与逐条实际播报，见[延期记录](evidence/2026-11-15/voiceover-deferral.json)。

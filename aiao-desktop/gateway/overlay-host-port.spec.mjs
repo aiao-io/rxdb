@@ -1,0 +1,269 @@
+import assert from 'node:assert/strict';
+import { mock, test } from 'node:test';
+import { serveOverlayHostPort } from './overlay-host-port.mjs';
+import { OVERLAY_MAX_BYTES } from './overlay-limits.mjs';
+
+const REPO = { origin: 'https://github.com/fixture/demo', branch: 'main', baseCommit: 'a'.repeat(40) };
+
+function fixture({ ticketOrigin = 'https://vscode.aiao.io', parentOrigin = ticketOrigin } = {}) {
+  const requests = [];
+  const wire = {
+    ready: { workbenchOrigin: ticketOrigin, repository: REPO },
+    request(frame) {
+      requests.push(frame);
+      if (frame.kind === 'overlay_pull')
+        return Promise.resolve({
+          kind: 'overlay_changes',
+          identity: REPO,
+          rows,
+          removed: [],
+          cursor: `cursor-${++version}`,
+          full: false
+        });
+      return Promise.resolve({
+        kind: 'overlay_content',
+        path: frame.path,
+        version: frame.version,
+        offset: frame.offset,
+        data: contentBytes(frame.path, frame.offset, frame.length).toString('base64')
+      });
+    },
+    close() {
+      wire.closed = true;
+    },
+    closed: false
+  };
+  const contentBytes = (path, offset, length) => {
+    const source = Buffer.from(path);
+    return Buffer.from(Array.from({ length }, (_, i) => source[(offset + i) % source.length]));
+  };
+  let version = 1;
+  let rows = [
+    {
+      path: 'a.txt',
+      version: 'v1',
+      change: 'modified',
+      oid: 'b'.repeat(40),
+      size: 5,
+      capturedAt: 1,
+      baseCommit: REPO.baseCommit
+    }
+  ];
+  const sent = [];
+  let waiter;
+  const port = {
+    postMessage(message) {
+      sent.push(message);
+      waiter?.resolve();
+      waiter = undefined;
+    },
+    onmessage: null
+  };
+  const next = () => {
+    if (sent.length) return Promise.resolve(sent.shift());
+    const pending = Promise.withResolvers();
+    waiter = pending;
+    return pending.promise.then(() => sent.shift());
+  };
+  const host = serveOverlayHostPort({
+    port,
+    parentOrigin,
+    connect: async () => wire,
+    now: Date.now
+  });
+  return {
+    host,
+    wire,
+    requests,
+    setRows(next) {
+      rows = next;
+    },
+    async auth() {
+      port.onmessage({ data: { type: 'auth', ticket: 'ticket' } });
+      return next();
+    },
+    async call(method, extra = {}) {
+      port.onmessage({ data: { type: 'call', id: 1, method, ...extra } });
+      return next();
+    },
+    deliver: data => port.onmessage({ data }),
+    async next() {
+      return next();
+    },
+    pendingCount() {
+      return sent.length;
+    }
+  };
+}
+
+test('认证成功后回送仓库身份与稳定 sourceId，来源不符被拒', async () => {
+  const f = fixture();
+  const ready = await f.auth();
+  assert.equal(ready.type, 'ready');
+  assert.deepEqual(ready.repository, REPO);
+  assert.equal(ready.sourceId, `overlay:${REPO.origin}:${REPO.branch}`);
+  assert.equal(f.wire.closed, false);
+
+  const other = fixture({ parentOrigin: 'https://evil.example.invalid' });
+  const fault = await other.auth();
+  assert.equal(fault.type, 'fault');
+  assert.equal(other.wire.closed, true);
+});
+
+test('snapshot 拉全量并组装字节，超限行拒收并注明原因，删除行进 removedPaths', async () => {
+  const f = fixture();
+  await f.auth();
+  f.setRows([
+    {
+      path: 'a.txt',
+      version: 'v1',
+      change: 'modified',
+      oid: 'b'.repeat(40),
+      size: 5,
+      capturedAt: 1,
+      baseCommit: REPO.baseCommit
+    },
+    {
+      path: 'big.bin',
+      version: 'v3',
+      change: 'added',
+      oid: 'd'.repeat(40),
+      size: OVERLAY_MAX_BYTES + 1,
+      capturedAt: 1,
+      baseCommit: REPO.baseCommit
+    },
+    {
+      path: 'gone.txt',
+      version: 'v4',
+      change: 'deleted',
+      oid: null,
+      size: 0,
+      capturedAt: 1,
+      baseCommit: REPO.baseCommit
+    }
+  ]);
+  const result = await f.call('snapshot');
+  assert.equal(result.type, 'result');
+  assert.match(result.batch.cursor, /^cursor-/);
+  assert.deepEqual([...result.batch.files['a.txt']], [...Buffer.from('a.txt')]);
+  assert.deepEqual(result.batch.removedPaths, ['gone.txt']);
+  assert.deepEqual(result.batch.rejected, [{ path: 'big.bin', reason: 'too_large' }]);
+  const reads = f.requests.filter(frame => frame.kind === 'overlay_read');
+  assert.equal(reads.length, 1);
+  assert.deepEqual(
+    { path: reads[0].path, version: reads[0].version, offset: reads[0].offset, length: reads[0].length },
+    { path: 'a.txt', version: 'v1', offset: 0, length: 5 }
+  );
+});
+
+test('认证等到连接就绪的 promise 兑现，再校验来源与回送身份', async () => {
+  /* 真实宿主页的 connect 返回 { ready: Promise }，这里锁定「先 await 再比对」的时序。 */
+  const sent = [];
+  let waiter;
+  const port = {
+    postMessage(message) {
+      sent.push(message);
+      waiter?.resolve();
+      waiter = undefined;
+    },
+    onmessage: null
+  };
+  const next = () => {
+    if (sent.length) return Promise.resolve(sent.shift());
+    const pending = Promise.withResolvers();
+    waiter = pending;
+    return pending.promise.then(() => sent.shift());
+  };
+  let resolveReady;
+  const wire = {
+    ready: new Promise(resolve => {
+      resolveReady = resolve;
+    }),
+    close() {
+      wire.closed = true;
+    },
+    closed: false,
+    request() {
+      throw new Error('unused');
+    }
+  };
+  const host = serveOverlayHostPort({
+    port,
+    parentOrigin: 'https://vscode.aiao.io',
+    connect: async () => wire,
+    now: Date.now
+  });
+  port.onmessage({ data: { type: 'auth', ticket: 'ticket' } });
+  await Promise.resolve();
+  assert.equal(sent.length, 0, 'ready 未兑现前不得回送 auth 结果');
+  resolveReady({ workbenchOrigin: 'https://vscode.aiao.io', repository: REPO });
+  const ready = await next();
+  assert.equal(ready.type, 'ready');
+  assert.deepEqual(ready.repository, REPO);
+  host.dispose();
+});
+
+test('pull 只读变更路径的字节，逐路径分块还原', async () => {
+  const f = fixture();
+  await f.auth();
+  f.setRows([
+    {
+      path: 'a.txt',
+      version: 'v1',
+      change: 'modified',
+      oid: 'b'.repeat(40),
+      size: 5,
+      capturedAt: 1,
+      baseCommit: REPO.baseCommit
+    },
+    {
+      path: 'nested/c.txt',
+      version: 'v2',
+      change: 'added',
+      oid: 'c'.repeat(40),
+      size: 10,
+      capturedAt: 1,
+      baseCommit: REPO.baseCommit
+    }
+  ]);
+  const result = await f.call('pull', { cursor: 'cursor-0' });
+  assert.equal(result.type, 'result');
+  assert.deepEqual([...result.batch.files['nested/c.txt']], [...Buffer.from('nested/c.txt').subarray(0, 10)]);
+  assert.deepEqual(result.batch.rejected, []);
+  const reads = f.requests.filter(frame => frame.kind === 'overlay_read');
+  assert.equal(reads.length, 2);
+});
+
+test('watch 轮询到变化时交付批次并推进游标，连接失败转为 fault', async () => {
+  mock.timers.enable({ apis: ['setInterval'] });
+  try {
+    const f = fixture();
+    await f.auth();
+    f.deliver({ type: 'watch', id: 7, cursor: 'cursor-1' });
+    mock.timers.tick(250);
+    await Promise.resolve();
+    await Promise.resolve();
+    const change = await f.next();
+    assert.equal(change.type, 'change');
+    assert.equal(change.id, 7);
+    assert.deepEqual([...change.batch.files['a.txt']], [...Buffer.from('a.txt')]);
+    const pulls = f.requests.filter(frame => frame.kind === 'overlay_pull');
+    assert.equal(pulls.at(-1).cursor, 'cursor-1');
+    f.setRows([]);
+    mock.timers.tick(250);
+    await Promise.resolve();
+    assert.equal(f.pendingCount(), 0);
+  } finally {
+    mock.timers.reset();
+  }
+});
+
+test('teardown 关闭底层连接，未经认证的调用被拒', async () => {
+  const f = fixture();
+  const rejected = await f.call('snapshot');
+  assert.equal(rejected.type, 'error');
+  assert.equal(rejected.message, 'Not authenticated');
+  await f.auth();
+  f.deliver({ type: 'teardown' });
+  assert.equal(f.wire.closed, true);
+});
