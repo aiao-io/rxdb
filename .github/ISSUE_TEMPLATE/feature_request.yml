@@ -39,7 +39,7 @@ body:
       description: Which layer does this request primarily affect?
       multiple: true
       options:
-        - Core (rxdb)
+        - Core (rx)
         - Adapter (adapter-*)
         - Framework integration (angular / react / vue)
         - Plugin (plugin-*)

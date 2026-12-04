@@ -136,7 +136,7 @@ await new Todo({ title: '读完 README' }).save();
 - [框架集成](https://rxdb.aiao.io/docs/frameworks/)
 - [实体模型 UI](website/docs/entity-model/README.md)与[Headless 实体能力](website/docs/entity-model/headless.md)
 - [后台外壳](website/docs/admin-shell/README.md)与[客户端国际化](website/docs/i18n/README.md)
-- [任务看板](website/docs/plugins/rxdb-plugin-board/README.md)与[P2P 会话及文件共享](website/docs/plugins/rxdb-plugin-p2p/README.md)
+- [任务看板](website/docs/plugins/rx-plugin-board/README.md)与[P2P 会话及文件共享](website/docs/plugins/rx-plugin-p2p/README.md)
 - [数据库适配器](https://rxdb.aiao.io/docs/adapters/)
 - [code-editor](https://rxdb.aiao.io/docs/code-editor/)
 - [迁移指南](https://rxdb.aiao.io/docs/migration/)
@@ -163,15 +163,15 @@ rxdb/
 | -------------------------- | ---------------------------------------------------------------------- |
 | Web 应用隔离运行           | [`@aiao/orbit`](packages/orbit/README.md)，含 Angular、React、Vue 适配 |
 | 核心与框架绑定             | `rxdb`、`rxdb-{angular,react,vue}`                                     |
-| 存储与加密                 | `rxdb-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)  |
-| 实体 UI 与 Headless        | `rxdb-model`、`rxdb-model-{angular,react,vue}`                         |
-| 后台外壳                   | `rxdb-admin`、`rxdb-admin-{angular,react,vue}`                         |
-| 客户端国际化               | `rxdb-i18n`、`rxdb-i18n-{angular,react,vue}`                           |
-| 任务看板                   | `rxdb-plugin-board`、`rxdb-plugin-board-{angular,react,vue}`           |
-| P2P 会话与文件共享         | `rxdb-plugin-p2p`                                                      |
-| 历史、同步、搜索与其他插件 | `rxdb-plugin-*`，入口见[插件文档](website/docs/plugins/README.md)      |
+| 存储与加密                 | `rx-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)    |
+| 实体 UI 与 Headless        | `rx-model`、`rx-model-{angular,react,vue}`                             |
+| 后台外壳                   | `rxdb-admin`、`rx-admin-{angular,react,vue}`                           |
+| 客户端国际化               | `rx-i18n`、`rx-i18n-{angular,react,vue}`                               |
+| 任务看板                   | `rx-plugin-board`、`rx-plugin-board-{angular,react,vue}`               |
+| P2P 会话与文件共享         | `rx-plugin-p2p`                                                        |
+| 历史、同步、搜索与其他插件 | `rx-plugin-*`，入口见[插件文档](website/docs/plugins/README.md)        |
 | 编辑器                     | `code-editor`、`code-editor-{angular,react,vue}`                       |
-| 开发与测试工具             | `rxdb-client-generator`、`rxdb-devtools`、`rxdb-test`                  |
+| 开发与测试工具             | `rx-client-generator`、`rx-devtools`、`rx-test`                        |
 
 完整包清单见 [packages/](packages/)，发布组合见[包关系登记](requirements/package-graph.json)。
 
@@ -232,25 +232,25 @@ rxdb/
 pnpm install
 
 # 按框架选一个综合演示
-pnpm nx serve dev-rxdb-angular
-pnpm nx serve dev-rxdb-react
-pnpm nx serve dev-rxdb-vue
+pnpm nx serve dev-rx-angular
+pnpm nx serve dev-rx-react
+pnpm nx serve dev-rx-vue
 ```
 
 其他工作区示例：
 
-| 示例               | 启动方式                                                                                      |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| 单人任务看板       | `pnpm nx serve dev-rxdb-board`                                                                |
-| Angular 后台模板   | `pnpm nx serve rxdb-admin-template-angular`                                                   |
-| React 后台模板     | `pnpm nx serve rxdb-admin-template-react`                                                     |
-| Vue 后台模板       | `pnpm nx serve rxdb-admin-template-vue`                                                       |
-| P2P 会话与文件共享 | `pnpm nx serve dev-rxdb-p2p`，认证与本地服务配置见[应用说明](apps/dev-rxdb-p2p/README.md)     |
-| HTTP 同步          | 分别运行 `pnpm nx serve dev-rxdb-http-server` 与 `pnpm nx serve dev-rxdb-http`                |
-| Supabase 同步      | `pnpm nx serve dev-rxdb-supabase`，服务配置见[应用说明](apps/dev-rxdb-supabase/README.md)     |
-| Electron / Tauri   | `pnpm nx serve dev-rxdb-electron` / `pnpm nx serve dev-rxdb-tauri`，宿主要求见对应应用 README |
-| 浏览器调试扩展     | `pnpm nx serve rxdb-devtools-extension`                                                       |
-| 文档站             | `pnpm nx serve website`                                                                       |
+| 示例               | 启动方式                                                                                  |
+| ------------------ | ----------------------------------------------------------------------------------------- |
+| 单人任务看板       | `pnpm nx serve dev-rx-board`                                                              |
+| Angular 后台模板   | `pnpm nx serve rxdb-admin-template-angular`                                               |
+| React 后台模板     | `pnpm nx serve rxdb-admin-template-react`                                                 |
+| Vue 后台模板       | `pnpm nx serve rxdb-admin-template-vue`                                                   |
+| P2P 会话与文件共享 | `pnpm nx serve dev-rx-p2p`，认证与本地服务配置见[应用说明](apps/dev-rx-p2p/README.md)     |
+| HTTP 同步          | 分别运行 `pnpm nx serve dev-rx-http-server` 与 `pnpm nx serve dev-rx-http`                |
+| Supabase 同步      | `pnpm nx serve dev-rx-supabase`，服务配置见[应用说明](apps/dev-rx-supabase/README.md)     |
+| Electron / Tauri   | `pnpm nx serve dev-rx-electron` / `pnpm nx serve dev-rx-tauri`，宿主要求见对应应用 README |
+| 浏览器调试扩展     | `pnpm nx serve rxdb-devtools-extension`                                                   |
+| 文档站             | `pnpm nx serve website`                                                                   |
 
 ### 提交前检查
 

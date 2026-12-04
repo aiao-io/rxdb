@@ -52,7 +52,7 @@ const trustedCallsite = (options = {}) =>
     ''
   ].join('\n');
 
-const audit = (source, { relPath = `rxdb-plugin-history/src/${SAMPLE.file}`, rows = [SAMPLE] } = {}) =>
+const audit = (source, { relPath = `rx-plugin-history/src/${SAMPLE.file}`, rows = [SAMPLE] } = {}) =>
   auditSource({
     relPath,
     source,
@@ -353,7 +353,7 @@ test('事务体末尾自报意图的物化屏障照样逐条核对：键、符�
       '};',
       ''
     ].join('\n');
-  const relPath = 'rxdb-plugin-working-tree/src/working-tree/materialize-branch.ts';
+  const relPath = 'rx-plugin-working-tree/src/working-tree/materialize-branch.ts';
   assert.deepEqual(audit(barrier(), { relPath, rows: [row] }), []);
   assert.match(audit(barrier({ symbol: 'commitBarrier' }), { relPath, rows: [row] }).join('\n'), /最内层具名函数/);
   assert.match(audit(barrier({ scope: 'context' }), { relPath, rows: [row] }).join('\n'), /作用域实参/);
@@ -573,7 +573,7 @@ test('登记键不在表里就报出来', () => {
 });
 
 test('自报的文件名与真实文件不符会被指出来', () => {
-  const offenders = audit(trustedCallsite(), { relPath: 'rxdb-plugin-history/src/other-file.ts' });
+  const offenders = audit(trustedCallsite(), { relPath: 'rx-plugin-history/src/other-file.ts' });
   assert.ok(
     offenders.some(offender => offender.includes("自报 file 为 'merge-branch.ts'，实际在 other-file.ts")),
     offenders.join('\n')
@@ -668,7 +668,7 @@ test('业务实体上的两个批量写方法都拒绝', () => {
 test('登记在案的门面与远端重载放行', () => {
   for (const receiver of Object.keys(KNOWN_NON_PRIMITIVE_RECEIVERS)) {
     const source = `export function run() {\n  return ${receiver}.switchBranch(branchId);\n}\n`;
-    assert.deepEqual(audit(source, { relPath: 'rxdb-devtools/src/connector.ts' }), [], receiver);
+    assert.deepEqual(audit(source, { relPath: 'rx-devtools/src/connector.ts' }), [], receiver);
   }
 });
 
@@ -676,7 +676,7 @@ test('没登记过的接收者按未知入口拒绝，而不是静默跳过', ()
   // 有人把 `const { adapter } = …` 改名成 `const { localAdapter } = …`，那处受信写就会从第 1 类
   // 掉进「不认识」。静默跳过的话，门禁安静地少管一个地方——而那正是它存在的理由。
   const source = 'export function run() {\n  return someHandle.mergeChanges(actions);\n}\n';
-  const offenders = audit(source, { relPath: 'rxdb-plugin-history/src/other.ts' });
+  const offenders = audit(source, { relPath: 'rx-plugin-history/src/other.ts' });
   assert.equal(offenders.length, 1);
   assert.match(offenders[0], /按未知入口拒绝/);
   assert.ok(
@@ -703,12 +703,12 @@ test('isScannedSourcePath 排除 dist / out-tsc / __tests__ / suite / spec', () 
     'rx/src/__tests__/working-tree/entry-fold.spec.ts',
     'rx/src/__tests__/working-tree/fixtures/probe.ts',
     'rx/src/working-tree/testing/commit.suite.ts',
-    'rxdb-plugin-history/src/merge-branch.spec.ts',
+    'rx-plugin-history/src/merge-branch.spec.ts',
     'rx/src/index.d.ts',
     'rxdb/node_modules/dep/index.ts'
   ];
   assert.deepEqual(excluded.filter(isScannedSourcePath), []);
-  assert.ok(isScannedSourcePath('rxdb-plugin-history/src/merge-branch.ts'));
+  assert.ok(isScannedSourcePath('rx-plugin-history/src/merge-branch.ts'));
   assert.ok(isScannedSourcePath('rx/src/distributed/plan.ts'), '排除的是路径段，不是子串');
 });
 

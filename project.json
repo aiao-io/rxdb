@@ -46,7 +46,7 @@
       "inputs": [
         "{workspaceRoot}/scripts/audit/ai-*.mjs",
         "{workspaceRoot}/scripts/examples/ai-local/**/*",
-        "{workspaceRoot}/packages/rxdb-adapter-*/src/**/*",
+        "{workspaceRoot}/packages/rx-adapter-*/src/**/*",
         "^production"
       ],
       "dependsOn": [

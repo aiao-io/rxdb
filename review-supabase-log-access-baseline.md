@@ -70,15 +70,15 @@ US-228 引入的中间表派生 id 复用逻辑的回归。跨侧「先解绑再
 
 ### demo app
 
-- [demo-session.ts:49](apps/dev-rxdb-supabase/src/app/demo-session.ts#L49)：切换身份在「注册成功但加入租户失败」时，会话已换但「会话已换」提示被抑制窗口吞掉，页面停在旧身份库且无恢复提示条。
-- [history-actions.ts:84](apps/dev-rxdb-supabase/src/app/history-actions.ts#L84)：重做被分支继承拦住时，原因错误报成「没有可重做的修改」（undo 侧同样场景会如实报）。
-- [app-header.ts:176](apps/dev-rxdb-supabase/src/app/app-header.ts#L176)（nit）：同步中心开关缺 `aria-controls`，与商品/订单页面板开关不对称。
+- [demo-session.ts:49](apps/dev-rx-supabase/src/app/demo-session.ts#L49)：切换身份在「注册成功但加入租户失败」时，会话已换但「会话已换」提示被抑制窗口吞掉，页面停在旧身份库且无恢复提示条。
+- [history-actions.ts:84](apps/dev-rx-supabase/src/app/history-actions.ts#L84)：重做被分支继承拦住时，原因错误报成「没有可重做的修改」（undo 侧同样场景会如实报）。
+- [app-header.ts:176](apps/dev-rx-supabase/src/app/app-header.ts#L176)（nit）：同步中心开关缺 `aria-controls`，与商品/订单页面板开关不对称。
 
 ### dev 脚本与 e2e
 
-- [dashboard.mjs:43](apps/dev-rxdb-supabase/scripts/dev/dashboard.mjs#L43)：起始页给出的远端 e2e 命令缺 `BASE_URL` 和 `--excludeTaskDependencies`，恰在它唯一可见的上下文（dev 链运行中）会挂起；README 里的正确变体没同步过来。
-- [remote-sync.spec.ts:301](apps/dev-rxdb-supabase-e2e/src/remote-sync.spec.ts#L301)：身份守卫用例监听 `/rest/v1/rpc/rxdb_mutations`，而拉取走的是 `rxdb_change` 端点，「一个请求都不发」是恒真断言，抓不住守卫回归。
-- [check-ports.mjs:22](apps/dev-rxdb-supabase/scripts/dev/check-ports.mjs#L22)：端口探测没有连接超时（防火墙丢 SYN 时挂 ~75 秒），白名单外的错误码直接报误导性失败。
+- [dashboard.mjs:43](apps/dev-rx-supabase/scripts/dev/dashboard.mjs#L43)：起始页给出的远端 e2e 命令缺 `BASE_URL` 和 `--excludeTaskDependencies`，恰在它唯一可见的上下文（dev 链运行中）会挂起；README 里的正确变体没同步过来。
+- [remote-sync.spec.ts:301](apps/dev-rx-supabase-e2e/src/remote-sync.spec.ts#L301)：身份守卫用例监听 `/rest/v1/rpc/rxdb_mutations`，而拉取走的是 `rxdb_change` 端点，「一个请求都不发」是恒真断言，抓不住守卫回归。
+- [check-ports.mjs:22](apps/dev-rx-supabase/scripts/dev/check-ports.mjs#L22)：端口探测没有连接超时（防火墙丢 SYN 时挂 ~75 秒），白名单外的错误码直接报误导性失败。
 
 ### CI / docker
 

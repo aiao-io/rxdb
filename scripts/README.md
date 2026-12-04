@@ -33,7 +33,7 @@ CI 的 `setup` job 每轮都会执行。表格里各 spec 那一行写的 `node 
 | [coverage-serve.mjs](#coverage-servemjs)                                    | 本地查覆盖率                                 | 起一个静态 HTTP 服务，把 Istanbul HTML 报告渲染出来                                                           | `pnpm coverage:serve`                                                         |
 | [e2e-static-server.mjs](#e2e-static-servermjs)                              | Playwright webServer                         | 直接 `node` 起 SPA 静态服务，避免 nx file-server 残留孤儿进程占端口                                           | `node scripts/e2e-static-server.mjs --root <dir> --port <n>`                  |
 | `e2e-static-server.spec.mjs`                                                | 改静态服务后                                 | Node test runner，覆盖缺 root / 端口占用 / SPA fallback / 路径穿越                                            | `node --test scripts/e2e-static-server.spec.mjs`                              |
-| [merge-vitest-reports.mjs](#merge-vitest-reportsmjs)                        | browser 覆盖跑完                             | 把 Node 与 browser 的 Istanbul JSON + JUnit testsuite 合并到唯一门禁目录                                      | `rxdb-plugin-search:test-browser`                                             |
+| [merge-vitest-reports.mjs](#merge-vitest-reportsmjs)                        | browser 覆盖跑完                             | 把 Node 与 browser 的 Istanbul JSON + JUnit testsuite 合并到唯一门禁目录                                      | `rx-plugin-search:test-browser`                                               |
 | [merge-vitest-reports.spec.mjs](#merge-vitest-reports-specmjs)              | 改 merger 后                                 | Node test runner，覆盖 coverage union + JUnit 计数累加                                                        | `node --test scripts/merge-vitest-reports.spec.mjs`                           |
 | [test-all-log.mjs](#test-all-logmjs)                                        | 跑 `test-all` 想留档                         | 包一层 Nx affected，跑后写结构化报告（耗时/缓存/失败/跳过）到日志                                             | `pnpm test-all:log`                                                           |
 | [test-all-log.spec.mjs](#test-all-log-specmjs)                              | 改 test-all-log 后                           | Node test runner，覆盖 `formatNxLog` / `parseNxLog` / `renderReport`                                          | `node --test scripts/test-all-log.spec.mjs`                                   |
@@ -81,7 +81,7 @@ CI 的 `setup` job 每轮都会执行。表格里各 spec 那一行写的 `node 
 ```text
 audit/wa-sqlite-integrity.mjs    →  锁文件 + 多仓库 manifest 的供应链一致性（硬失败）
 preinstall.mjs                   →  包管理器 / 运行时版本 + Angular 子包清理
-check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（postinstall 钩子）
+check-workspace.mjs              →  .env 初始化 + rx-test 预构建（postinstall 钩子）
 ```
 
 ### `audit/wa-sqlite-integrity.mjs`
@@ -108,7 +108,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 - **触发**：`postinstall`，CI 模式下跳过。
 - **做什么**：
   1. 如果 `.env` 不存在但 `.env.example` 存在，自动复制一份；`docker/.env` 同理；
-  2. 调用 `nx run-many --target=build --projects=rxdb-test --no-cloud` 预构建 `workspace.mjs#NEED_BUILDS` 列出的库（默认只有 `rxdb-test`）。
+  2. 调用 `nx run-many --target=build --projects=rx-test --no-cloud` 预构建 `workspace.mjs#NEED_BUILDS` 列出的库（默认只有 `rx-test`）。
      子进程强制 `NX_DAEMON=false` / `NX_NO_CLOUD=true`。图损坏（陈旧 daemon / 隔离 worker 提前退出）时先 `nx reset` 再试一次。
 - **何时手动跑**：clone 完仓库第一次 `pnpm install` 后；或 `.env` 文件被误删想恢复默认模板。
 
@@ -254,7 +254,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   - 可叠加 `--projects=a,b,c`（Nx affected 模式，只评估指定包）。
 - **做什么**：
   1. 探测各包候选路径下的 `coverage-summary.json`；
-  2. 应用硬门槛：`rxdb` / `rxdb-angular` / `rxdb-react` / `rxdb-vue` 四个核心包 ≥ 90%，其余公开包 ≥ 80%（statements / branches / functions / lines 四指标），不达标直接 `process.exit(1)`；
+  2. 应用硬门槛：`rxdb` / `rx-angular` / `rx-react` / `rx-vue` 四个核心包 ≥ 90%，其余公开包 ≥ 80%（statements / branches / functions / lines 四指标），不达标直接 `process.exit(1)`；
   3. 达标的包若低于 `scripts/audit/coverage-baseline.json` 历史值，发 WARN（不阻塞），用于趋势告警；
   4. `--update` 模式：现值覆写 baseline（含下降），无 summary 或不在 `--projects` 内的包**保留旧记录**。
 - **何时手动跑**：提 PR 前想确认没有新拖低覆盖率；每个 sprint 末更新 baseline 留档。
@@ -317,7 +317,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   需要本地 Supabase 栈的项目（`SUPABASE_PROJECTS`）钉在独立 lane —— 起一次 Supabase 约 60s，
   散在多条 lane 上就要交多次这笔税。
 - **`lane` 与 `label` 是两个字段，别合并**：`lane`（`t1`…/`supabase`）是机器用的稳定 id，
-  进 artifact 名 `coverage-lane-<lane>`，必须文件名安全；`label`（`rxdb-adapter-pglite +8`）
+  进 artifact 名 `coverage-lane-<lane>`，必须文件名安全；`label`（`rx-adapter-pglite +8`）
   只进 job 名 `test (<label>)`，报出这条 lane 最重的项目 + 还有几个 —— `test (t1)` 在 PR 的
   checks 列表里等于没说，红了得点进去才知道是哪个包。两者的映射打进 `setup` 的 job summary。
 - **为什么不在 workflow 里写死项目名**：写死的清单会在新增包时静默漏测。这里从
@@ -376,7 +376,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   - `pnpm audit:api-surface`（默认 `--check`，PR 必跑）；
   - `pnpm audit:api-surface:update`（更新 `requirements/api-baseline/*.json`）。
 - **做什么**：
-  1. 遍历 `packages/`，跳过 `private === true` 或没有 `src/index.ts` 的包（默认排除 `rxdb-test`）；
+  1. 遍历 `packages/`，跳过 `private === true` 或没有 `src/index.ts` 的包（默认排除 `rx-test`）；
   2. 对每个包展开**入口清单**：主入口固定取 `src/index.ts`，每个 `exports` 子路径从
      `package.json` › `exports` › `@aiao/source` 读源入口（见下方「子路径入口」）；
   3. 用 TypeScript 编译器解析每个入口的真实可见导出（展开 `export *` / re-export），得到 `{ name, kind: 'type' | 'value' | 'both' }[]`；
@@ -394,7 +394,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
     而 `--update` 带着解析不了的入口写基线，等于把一个公开入口从快照里悄悄抹掉。
   - 唯一豁免是 `ASSET_SUBPATHS`：二进制 / CJS 文件没有导出表面可扫，内容交由供应链审计守护。
     白名单**双向核对**——登记了包里已不存在的入口、或登记的包已退出扫描范围，同样红。
-    **当前为空**：原先唯一的使用者 `rxdb-adapter-miniprogram` 的两个 `./assets/*` 已随 glue + wasm
+    **当前为空**：原先唯一的使用者 `rx-adapter-miniprogram` 的两个 `./assets/*` 已随 glue + wasm
     改用 `@subframe7536/sqlite-wasm` 而撤销，机制保留给将来真需要发二进制子路径的包。
   - 入口清单的解析逻辑在 `audit/subpath-inventory.mjs`，由 `subpath-inventory.spec.mjs` 固定。
 - **何时手动跑**：新增/删除/重命名一个公开导出、调整类型/值性质（type-only ↔ value）、
@@ -402,7 +402,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 
 ### `audit/package-api-docs.mjs`
 
-- **触发**：被 `rxdb-plugin-storage` / `rxdb-adapter-electron` / `rxdb-adapter-tauri` / `rxdb-adapter-encrypted` / `rxdb-adapter-sqlite` / `rxdb-adapter-sqliteai` 的 `build` target 串在 `vite build` 之后（共 6 个包；electron 与 tauri 是 US-207 E2/E3 从原 `rxdb-adapter-desktop` 拆出来的，各自独立跑一遍）。adapter 侧保持根导出检查；storage 使用 `node ../../scripts/audit/package-api-docs.mjs . --members` 开启成员门禁。
+- **触发**：被 `rx-plugin-storage` / `rx-adapter-electron` / `rx-adapter-tauri` / `rx-adapter-encrypted` / `rx-adapter-sqlite` / `rx-adapter-sqliteai` 的 `build` target 串在 `vite build` 之后（共 6 个包；electron 与 tauri 是 US-207 E2/E3 从原 `rxdb-adapter-desktop` 拆出来的，各自独立跑一遍）。adapter 侧保持根导出检查；storage 使用 `node ../../scripts/audit/package-api-docs.mjs . --members` 开启成员门禁。
 - **做什么**：
   1. 取目标包根目录作为 CLI 第一个参数（默认 `.`），从 `src/index.ts` 起 TypeScript program；
   2. 用 `checker.getExportsOfModule()` 拿到入口的全部可见 symbol，过滤出**声明就在本包源码里**的那些（避免将 `Type` 节点归到 `@types/*`/`node_modules/*` 而误判）；
@@ -474,7 +474,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 
 - **做什么**：导出 3 个共享常量：
   - `NPM_SCOPE = 'aiao'`；
-  - `NEED_BUILDS = ['rxdb-test']`（`check-workspace` 在 install 后预构建哪些库）；
+  - `NEED_BUILDS = ['rx-test']`（`check-workspace` 在 install 后预构建哪些库）；
   - `NEED_CHECK_COMMIT_BRANCH_NAMES = []`（`commit-lint` 本地钩子在哪些分支强制校验，按分支名精确匹配、不支持通配符；当前为空）。
 - **调用方**：`check-workspace.mjs`、`commit-lint.mjs` 等需要跨文件共享配置的脚本。
 

@@ -55,22 +55,22 @@ pnpm i
 
 ### 集成测试
 
-端到端集成示例已迁入三个独立仓库 [rxdb-todo-react](https://github.com/aiao-io/rxdb-todo-react) / [rxdb-todo-vue](https://github.com/aiao-io/rxdb-todo-vue) / [rxdb-todo-angular](https://github.com/aiao-io/rxdb-todo-angular)，均可在 StackBlitz 一键打开；Taro 微信小程序示例已迁入 [apps/dev-rxdb-miniprogram](./apps/dev-rxdb-miniprogram)
+端到端集成示例已迁入三个独立仓库 [rxdb-todo-react](https://github.com/aiao-io/rxdb-todo-react) / [rxdb-todo-vue](https://github.com/aiao-io/rxdb-todo-vue) / [rxdb-todo-angular](https://github.com/aiao-io/rxdb-todo-angular)，均可在 StackBlitz 一键打开；Taro 微信小程序示例已迁入 [apps/dev-rx-miniprogram](./apps/dev-rx-miniprogram)
 
 ### 单元测试
 
 ```sh
-# 测试 rxdb 项目
-pnpm nx test rxdb --watch --tui=false
+# 测试 rx 项目
+pnpm nx test rx --watch --tui=false
 
-# 测试 rxdb 项目并生成代码覆盖率报告（含 HTML）
-pnpm nx test rxdb --coverage --tui=false
+# 测试 rx 项目并生成代码覆盖率报告（含 HTML）
+pnpm nx test rx --coverage --tui=false
 
 # 本地查看 HTML 报告（必须用 HTTP，不要直接用 file:// 打开 index.html）
 # Istanbul 多页报告在 file:// / VS Code Simple Browser 下点进子目录会失败
 pnpm coverage:serve
 # 浏览器打开 http://127.0.0.1:8765/  （列出 packages/* / modules/* 全部报告）
-# 也可直接定位某个包：pnpm coverage:serve rxdb
+# 也可直接定位某个包：pnpm coverage:serve rx
 ```
 
 ### e2e 测试

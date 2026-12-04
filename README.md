@@ -118,9 +118,9 @@ This repository uses Nx and pnpm. Install Node.js 26 or newer and the pnpm versi
 ```sh
 pnpm install
 
-pnpm nx serve dev-rxdb-angular
-pnpm nx serve dev-rxdb-react
-pnpm nx serve dev-rxdb-vue
+pnpm nx serve dev-rx-angular
+pnpm nx serve dev-rx-react
+pnpm nx serve dev-rx-vue
 ```
 
 Other useful examples include the Admin templates, the Board demo, the P2P demo, the HTTP and Supabase demos, the Electron and Tauri hosts, and the DevTools extension.
@@ -135,9 +135,9 @@ pnpm nx serve website
 Run a focused test while developing and the full repository gate before opening a pull request.
 
 ```sh
-pnpm nx test rxdb --watch
-pnpm nx run rxdb:typecheck
-pnpm nx run rxdb:lint
+pnpm nx test rx --watch
+pnpm nx run rx:typecheck
+pnpm nx run rx:lint
 pnpm test-all
 ```
 
@@ -150,11 +150,11 @@ The [contribution guide](CONTRIBUTING.md) explains TDD, framework symmetry, Nx t
 | `packages/rx`                       | Core entities, repositories, queries, storage contracts, and synchronization primitives |
 | `packages/rx-model`                 | Model metadata, generated labels, and model-driven UI contracts                         |
 | `packages/rxdb-{angular,react,vue}` | Framework bindings                                                                      |
-| `packages/rxdb-adapter-*`           | Storage and synchronization adapters                                                    |
-| `packages/rxdb-plugin-*`            | Optional plugins for search, history, tree, board, sync, and other capabilities         |
+| `packages/rx-adapter-*`             | Storage and synchronization adapters                                                    |
+| `packages/rx-plugin-*`              | Optional plugins for search, history, tree, board, sync, and other capabilities         |
 | `packages/rx-admin*`                | Framework-agnostic Admin shell and framework bindings                                   |
 | `packages/rx-i18n*`                 | Runtime internationalization and framework bindings                                     |
-| `apps/dev-rxdb-*`                   | Framework and host demonstrations                                                       |
+| `apps/dev-rx-*`                     | Framework and host demonstrations                                                       |
 | `website`                           | Docusaurus documentation site                                                           |
 | `requirements`                      | Stories, epics, plans, acceptance records, and delivery governance                      |
 

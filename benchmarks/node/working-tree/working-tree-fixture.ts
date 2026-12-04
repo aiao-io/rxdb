@@ -354,7 +354,7 @@ export const buildWorkingTreeFixturePlan = (): WorkingTreeFixturePlan => {
  * 实体清单、远端占位适配器名与 `context.userId` 全部复用 `@aiao/rx-plugin-working-tree/testing` 那一份：
  * benchmark 自己再声明一套实体的话，测的就不是一致性套件跑过的那条路径了。
  *
- * **四个 `use()` 与捕获侧调用点逐条对齐**（`rxdb-adapter-pglite/src/__tests__/working-tree-capture-conformance.spec.ts`），
+ * **四个 `use()` 与捕获侧调用点逐条对齐**（`rx-adapter-pglite/src/__tests__/working-tree-capture-conformance.spec.ts`），
  * 顺序也一样。它们不是「顺手多装几个」：`WORKING_TREE_CONFORMANCE_ENTITIES` 里的
  * `ConformanceCache` 声明了 `SyncType.QueryCache`，核心的护栏查的是**注册清单**而不是
  * 运行期有没有真的走到，缺 querycache 引擎时 `connect()` 当场抛 `RxDBMissingPluginError`；

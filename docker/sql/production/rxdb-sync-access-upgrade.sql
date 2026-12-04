@@ -12,7 +12,7 @@
 --   而生产权限脚本只收回 RxDB 自己的对象。
 -- 执行: 与 02、04、生产权限脚本按顺序放进同一个事务（psql --single-transaction），任一步失败整批回滚；
 --   完整命令见 website/docs/migration/supabase-sync-access.md。幂等，可重复执行。
--- 回归: rxdb-adapter-supabase 的 SQL 回归 sync-access-upgrade 与 sync-access-upgrade-atomic。
+-- 回归: rx-adapter-supabase 的 SQL 回归 sync-access-upgrade 与 sync-access-upgrade-atomic。
 -- ============================================
 
 ALTER TABLE public.rxdb_change ADD COLUMN IF NOT EXISTS "bucket" varchar;

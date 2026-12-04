@@ -200,7 +200,7 @@ const parseArg = (args, name, fallback) => {
 // import.meta.url 是解析后的真实路径
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const nodeDir = parseArg(process.argv.slice(2), '--node', 'coverage/packages/rx-plugin-search');
-  const browserDir = parseArg(process.argv.slice(2), '--browser', 'coverage/packages/rxdb-plugin-search-browser');
+  const browserDir = parseArg(process.argv.slice(2), '--browser', 'coverage/packages/rx-plugin-search-browser');
   const outputDir = parseArg(process.argv.slice(2), '--output', nodeDir);
   await mergeCoverageDirectories(nodeDir, browserDir, outputDir);
   await mergeJunitFiles(join(nodeDir, 'junit.xml'), join(browserDir, 'junit.xml'), join(outputDir, 'junit.xml'));

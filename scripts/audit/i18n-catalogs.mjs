@@ -35,7 +35,7 @@ const checks = [
     ]
   },
   {
-    name: 'rxdb-plugin-board',
+    name: 'rx-plugin-board',
     entries: [
       ['packages/rx-plugin-board/src/i18n/messages.ts', 'boardZhMessages'],
       ['packages/rx-plugin-board/src/i18n/messages.ts', 'boardEnMessages']

@@ -211,7 +211,7 @@ test('发布标签树标过的 optional peer 被删即失败，保留则通过�
   assert.ok(
     errors.some(
       error =>
-        error.includes('rxdb-adapter-electron/package.json') && error.includes('optional peer @aiao/rx-adapter-pglite')
+        error.includes('rx-adapter-electron/package.json') && error.includes('optional peer @aiao/rx-adapter-pglite')
     ),
     errors.join('\n')
   );

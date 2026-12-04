@@ -44,9 +44,9 @@ The recommended editor extensions are listed in [.vscode/extensions.json](.vscod
 Choose an example application when you need a browser entry point.
 
 ```sh
-pnpm nx serve dev-rxdb-angular
-pnpm nx serve dev-rxdb-react
-pnpm nx serve dev-rxdb-vue
+pnpm nx serve dev-rx-angular
+pnpm nx serve dev-rx-react
+pnpm nx serve dev-rx-vue
 ```
 
 Other useful targets include the Admin templates, the Board and P2P demos, the HTTP and Supabase examples, the Electron and Tauri hosts, and the documentation site.
@@ -70,15 +70,15 @@ pnpm nx show project <project-name>
 Run the smallest affected target during development.
 
 ```sh
-pnpm nx test rxdb --watch
-pnpm nx run rxdb:lint
-pnpm nx run rxdb:typecheck
+pnpm nx test rx --watch
+pnpm nx run rx:lint
+pnpm nx run rx:typecheck
 ```
 
 Run coverage for a package when the change affects its public behavior.
 
 ```sh
-pnpm nx test rxdb --coverage
+pnpm nx test rx --coverage
 ```
 
 Install the Playwright browser dependencies before running browser or E2E targets.

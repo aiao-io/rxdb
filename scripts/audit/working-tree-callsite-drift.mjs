@@ -27,7 +27,7 @@
  * 那份跑在 chromium 里，够得着 `TRUSTED_CALLSITE_REGISTRY` 这个 TS 值，能断言它与
  * epic-006「受信调用点登记表」的表格逐格一致；但它只看得见 `packages/rx/src`，而且 vitest 的
  * `import.meta.glob` 本来就进不了 `dist/` 与别的包。这一份跑在 node 里，看得见整个
- * `packages/`（含 rxdb-devtools 那两处门面调用），但读不到 TS 导出，只能把登记表从源码里**词法解析**
+ * `packages/`（含 rx-devtools 那两处门面调用），但读不到 TS 导出，只能把登记表从源码里**词法解析**
  * 出来。两者互不覆盖，**不要合并**。
  *
  * **US-025 抽包之后，「登记表每一行在真实代码里找不找得到」整半边只剩这一份在守。** #1~#9 的声明

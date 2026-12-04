@@ -47,7 +47,6 @@ on:
       - 'apps/dev-rx-electron-e2e/**'
       - 'apps/rxdb-devtools-extension/**'
       - 'apps/rxdb-devtools-extension-e2e/**'
-      - 'packages/rxdb-adapter-desktop/**'
       - 'packages/rx-adapter-tauri/**'
       - 'packages/rx-adapter-electron/**'
       - 'packages/rx-adapter-sqlite-core/**'

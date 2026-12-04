@@ -170,7 +170,7 @@ test('每条 lane 都带 target：常规 lane 与 Supabase lane 跑 test', () =>
 
 test('内存用例单独成一条 lane：跑 test-memory、不采集覆盖率、不占常规装箱', () => {
   // 按子进程 RSS 判「不随库线性增长」的用例要独占机器、串行跑；和别的项目同 lane 时它排在最后，
-  // 整条 lane 被它拖成长尾（PR #101：rxdb-adapter-electron 的两份内存用例串行 469s）。
+  // 整条 lane 被它拖成长尾（PR #101：rx-adapter-electron 的两份内存用例串行 469s）。
   // v8 覆盖率插桩本身也会抬高 RSS，测量 lane 不该带它。
   const result = plan(['heavy', 'light'], { memoryProjects: ['heavy'] });
   const memoryLanes = result.include.filter(lane => lane.target === MEMORY_TARGET);

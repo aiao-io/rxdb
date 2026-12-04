@@ -4,7 +4,7 @@ name: CI Template (Reusable)
 #
 # 为什么是矩阵而不是一个大 job：
 #   旧的 test-template.yml 把 build+lint+test+coverage 塞进**同一个 step** 串行跑，
-#   冷跑 28 分钟，其中最后 8 分钟只有 `rxdb-adapter-pglite:test` 一个任务在跑，
+#   冷跑 28 分钟，其中最后 8 分钟只有 `rx-adapter-pglite:test` 一个任务在跑，
 #   4 个核里闲着 3 个。公开仓库的 Actions 分钟数不要钱，稀缺的是墙钟时间和
 #   免费额度里的 20 个并发 job —— 横向铺开是唯一免费的加速手段。
 #
@@ -351,7 +351,7 @@ jobs:
             'apps/dev-rx-tauri/' 'apps/dev-rx-tauri-e2e/'
             'apps/dev-rx-electron/' 'apps/dev-rx-electron-e2e/'
             'apps/rxdb-devtools-extension/' 'apps/rxdb-devtools-extension-e2e/'
-            'packages/rxdb-adapter-desktop/' 'packages/rx-adapter-tauri/'
+            'packages/rx-adapter-tauri/'
             'packages/rx-adapter-electron/' 'packages/rx-adapter-sqlite-core/'
             'packages/rx-adapter-encrypted/' 'packages/rx-devtools/'
             'packages/rx-plugin-storage/' 'modules/rxdb-devtools-panel/'
@@ -488,7 +488,7 @@ jobs:
             echo
             echo "desktop_chain_changed: \`$DESKTOP_CHANGED\`（false 时 e2e (electron) / rust / audit-lazy-backend 不参与过滤）"
 
-            # job 名里只有 label（`test (rxdb-adapter-pglite +8)`），lane 序号只在
+            # job 名里只有 label（`test (rx-adapter-pglite +8)`），lane 序号只在
             # artifact 名里（`coverage-lane-t1`）。这张表是两者唯一的映射，
             # 少了它就没法从一个红 job 找到它的覆盖率产物。
             echo "test lane 划分："
@@ -571,7 +571,7 @@ jobs:
 
       # `exports` 声明了 `./dist/xxx.js`、构建却不产出它 = 装到用户项目里的死链。
       # 必须紧跟 build：判据是**真实产物**，不是照着 vite config 推算——产物来源不止
-      # `build.lib.entry`（`rolldownOptions.input` 会整体覆盖它，`rxdb-test` 的
+      # `build.lib.entry`（`rolldownOptions.input` 会整体覆盖它，`rx-test` 的
       # `dist/entities/` 更是 vite 跑完之后由客户端生成器写进去的）。
       # 没构建的包跳过（`nx affected` 下本来就该跳），但一个都没扫到时脚本自己会硬失败。
       - name: Subpath build entries gate
@@ -589,7 +589,7 @@ jobs:
   # ---------------------------------------------------------------------------
   # test lane：一条 lane = 一个 job，项目划分由 scripts/ci/plan-test-lanes.mjs
   # 按实测耗时做 LPT 装箱。lane 内 `--parallel=1` —— 各 vitest 任务自己已经
-  # 多 worker 并行（coverage 下见 rxdb-adapter-pglite 的 maxWorkers=2），再叠一层 Nx 并行
+  # 多 worker 并行（coverage 下见 rx-adapter-pglite 的 maxWorkers=2），再叠一层 Nx 并行
   # 只会在 4 vCPU 上互相抢核。测试依赖的构建不受这条限制，见 Build test prerequisites。
   # 每条 lane 的 `matrix.target` 是 test，内存 lane 是 test-memory（plan-test-lanes.mjs 的 MEMORY_TARGET）。
   test:
@@ -704,7 +704,7 @@ jobs:
   # test-browser：真实 chromium 里跑的那一档 vitest project（VITEST_BROWSER=true）。
   #
   # 它在 `pnpm test-all` 的 target 列表里，却从来没进过 GitHub CI ——
-  # 也就是说 rxdb-plugin-search / -storage / -workspace / rxdb-react 里所有
+  # 也就是说 rx-plugin-search / -storage / -workspace / rx-react 里所有
   # 只在真实浏览器下才成立的断言（OPFS、SharedWorker、真 IndexedDB），
   # 本地跑不跑全凭自觉，PR 上一次都没被拦过。
   #
@@ -741,7 +741,7 @@ jobs:
         run: pnpm exec nx run-many -t test-browser -p "$PROJECTS" --output-style=stream --parallel=1
 
       # if-no-files-found 用 ignore 而不是 error：四个项目里只有 search 和 storage
-      # 的 test-browser 产出覆盖率，workspace / rxdb-react 那两个是裸 `vitest run`。
+      # 的 test-browser 产出覆盖率，workspace / rx-react 那两个是裸 `vitest run`。
       # affected 模式下只命中后两个时，这里本来就该是空的 —— 那不是故障。
       # 对应地，coverage job 用 `pattern:` 而非 `name:` 下载，缺 artifact 不报错。
       #
@@ -767,7 +767,7 @@ jobs:
   # ---------------------------------------------------------------------------
   # coverage-acceptance 必须独立于 test 跑：它自己驱动多段 vitest 并合并 blob，
   # 不能接收 test 那行的 `--coverage.*` 参数（RXT-031）。
-  # 每个项目独占 runner，避免 rxdb-test 阻塞 sqlite-core 起跑；产物按项目命名。
+  # 每个项目独占 runner，避免 rx-test 阻塞 sqlite-core 起跑；产物按项目命名。
   acceptance:
     name: coverage-acceptance (${{ matrix.project }})
     needs: setup
@@ -991,7 +991,7 @@ jobs:
   # 让每条 test lane 都背上这份安装成本是纯亏。
   #
   # if 里的 desktop_chain_changed 是路径过滤：tauri crate 与 JS core 没有编译期耦合，
-  # 改 packages/rx/src 之类时 affected 会经 rxdb-adapter-tauri 的 test-conformance
+  # 改 packages/rx/src 之类时 affected 会经 rx-adapter-tauri 的 test-conformance
   # （dependsOn ^build）连坐到这里，白付一遍 cargo 编译。run-many（main）恒为 true，
   # 判定逻辑与路径清单见 setup 的 plan step。
   rust:
@@ -1247,11 +1247,11 @@ jobs:
           merge-multiple: true
           path: coverage
 
-      # rxdb-plugin-search / rxdb-plugin-storage 的 test-browser 会把 node + browser
+      # rx-plugin-search / rx-plugin-storage 的 test-browser 会把 node + browser
       # 两段覆盖率合并后写进 **同一个** coverage/packages/<pkg>/，即 lane 刚写过的位置，
       # 且合并结果是两者的并集 —— 所以必须晚于 lane。
       #
-      # 用 pattern 而不是 name：rxdb-plugin-workspace / rxdb-react 的 test-browser 是
+      # 用 pattern 而不是 name：rx-plugin-workspace / rx-react 的 test-browser 是
       # 裸 `vitest run`（不产覆盖率），若全仓只剩这类项目，上传步骤的
       # if-no-files-found: ignore 会让 artifact 根本不存在。`name:` 找不到会直接抛
       # `Artifact 'coverage-browser' not found`；`pattern:` 命中 0 个则正常返回
@@ -1268,7 +1268,7 @@ jobs:
           merge-multiple: true
           path: coverage
 
-      # 必须最后下载：`rxdb-test` / `rxdb-adapter-sqlite-core` 既有 test 也有
+      # 必须最后下载：`rx-test` / `rx-adapter-sqlite-core` 既有 test 也有
       # coverage-acceptance，两边都会写同一个 coverage/packages/<pkg>/。
       # acceptance 自己驱动多段 vitest 并合并 blob，它的值才是权威的 —— 旧的单 job
       # 流程里靠「acceptance 跑在 test 之后」天然覆盖，这里靠下载顺序显式复现。

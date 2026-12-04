@@ -40,7 +40,7 @@ cp .env.example .env
 
 ```bash
 cd ..
-pnpm nx test rxdb-adapter-supabase
+pnpm nx test rx-adapter-supabase
 ```
 
 ## 常用命令
@@ -164,7 +164,7 @@ rm -rf volumes/db/data
 
 ## 本地开发：隔离栈 + Studio
 
-`pnpm nx dev dev-rxdb-supabase` 复用 `rxdb-adapter-supabase:test-env` 起的隔离 CI 栈（RV-036），再叠加 `docker-compose.ci-studio.yml` 里的 Studio，详见 [dev-rxdb-supabase](../apps/dev-rxdb-supabase/README.md#一键本地开发)。
+`pnpm nx dev dev-rx-supabase` 复用 `rx-adapter-supabase:test-env` 起的隔离 CI 栈（RV-036），再叠加 `docker-compose.ci-studio.yml` 里的 Studio，详见 [dev-rx-supabase](../apps/dev-rx-supabase/README.md#一键本地开发)。
 
 对这套栈执行 compose 子命令一律经 `supabase-ci-compose.sh`，它按 checkout 派生项目名与容器名，并把 test-env 落盘的 Kong 端口交给 Studio：
 
@@ -261,4 +261,4 @@ docker/
 
 - [Supabase Self-Hosting 文档](https://supabase.com/docs/guides/self-hosting)
 - [Supabase Docker 官方仓库](https://github.com/supabase/supabase/tree/master/docker)
-- [rxdb-adapter-supabase 包](../packages/rx-adapter-supabase/)
+- [rx-adapter-supabase 包](../packages/rx-adapter-supabase/)
