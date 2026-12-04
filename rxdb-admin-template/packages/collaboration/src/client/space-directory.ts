@@ -241,7 +241,10 @@ export function isLocalDataPath(pathname: string): boolean {
  */
 export function opensLocalLibraryOnEntry(pathname: string): boolean {
   if (!isLocalDataPath(pathname)) return false;
-  const path = pathname.replace(/\/+$/, '');
+  // 末尾的斜杠不改变页面：不用正则去除，免得长串斜杠触发回溯（js/polynomial-redos）
+  let end = pathname.length;
+  while (end > 0 && pathname[end - 1] === '/') end -= 1;
+  const path = pathname.slice(0, end);
   return path !== localDataRoot && path !== `${localDataRoot}/backup`;
 }
 
