@@ -59,7 +59,7 @@ apps/（nx 项目名与目录）：
 2. **替换边界**：只替换包名 / 导入路径 / nx 项目名 / 文档链接中的 `rxdb` 字面量；`RxDatabase` 等 API 标识符不替换（它们本来就是 Rx 开头）。**持久化标识符一律不改**：`rxdb_migration` 系统表名、数据库名、storage 命名空间等写入磁盘的常量保持原值，否则存量库数据不可达、迁移记录被隐藏；它们列入验收 grep 的豁免清单（§7）。**全大写常量已拍板随品牌改**：`RXDB_*` → `RX_*`（词边界替换；env 契约名如 `RXDB_BACKUP_EXPORT_DIR` / `RXDB_BACKUP_IMPORT_DIR` 与 workflow↔spec 双侧同提交，见 §8-29a/32）；改前 grep 确认目标名无冲突。
 3. **package.json 注意双 name 字段**：实测 `packages/rxdb-adapter-electron/package.json` 顶层是 `"name": "@aiao/…"`，第 66 行还有一个嵌套的 `"name": "rxdb-adapter-electron"`。替换脚本对 package.json 按"文件内所有 rxdb 字面量统一替换"处理，不要只改顶层。
 4. **其余需覆盖的字段**：`homepage`（rxdb.aiao.io）、`bugs.url` / `repository.url`（aiao-io/rxdb → aiao-io/rx，已拍板）、`keywords`、`peerDependencies`、tsconfig `paths`、nx `project.json` 的 name 与 targets、根 `nx.json`（插件 exclude 的 `apps/dev-rxdb-*/**` 路径）、`.github/dependabot.yml` 目录、`scripts/commit-lint.mjs` / `scripts/commitizen.mjs` 的允许 scope 白名单、Electron appId（`com.aiao.dev-rxdb-electron`，electron-builder.json 与 .dir.json 两处）与 productName、Tauri identifier（`io.aiao.dev-rxdb-tauri`）与 productName、CI workflow 名、README 徽章。
-5. **每步小提交 + 验证门禁**（见 §4），不做一次大提交。一个功能一个 PR。
+5. **每步小提交 + 验证门禁**（见 §4），不做一次大提交。**改名全程单 PR（#255，用户拍 2026-12-04）**：族内小提交 + 门禁，不按分期拆 PR。
 
 ## 4. 分阶段执行
 
@@ -79,7 +79,7 @@ apps/（nx 项目名与目录）：
 | ---------------------------------- | ------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `rx-rename-plan`                   | 0\|4          | 本方案 PR #254                                          | 改名开工前先合入 main                                                                                                                   |
 | `012-web-desktop-product`          | 1\|325        | 产品线 PR #202（本机 worktree 另有 overlay 未提交工作） | 窗口期冻结；改名合 main 后 `git merge main` 一次解决冲突（aiao-desktop 自身不改名，冲突集中在共享 manifest / pnpm-lock / requirements） |
-| `admin-template`                   | 1\|243        | 统一工作台实现（另一会话推进中）                        | 优先在改名开工前合入 main；否则冻结到改名完成再 merge（admin-template 目录整体改名，后合冲突面最大）                                    |
+| `admin-template`                   | 1\|243        | 统一工作台实现（另一会话推进中）                        | 改名完成后 merge main（用户拍：先完成 main 的工作；admin-template 目录整体改名，后合冲突面最大）                                        |
 | `claude/bom-related-work-77235b`   | 1\|200        | BOM 相关（疑似 PR #129 合并后遗留）                     | 先核实是否已被 PR #129 取代；是则归档删除，否则按 admin 同窗口处置                                                                      |
 | `codex/aiao-media-incubation`      | 1\|339        | aiao-media 孵化                                         | 窗口期冻结；改名后 merge main（aiao-media 自身不改名，冲突集中在共享 manifest 与 pnpm-lock）                                            |
 | `peng/003-media-capability-editor` | 3\|355        | media 能力编辑器                                        | 随 incubation 同窗口收敛；需与分支作者协调                                                                                              |
@@ -157,7 +157,7 @@ apps/（nx 项目名与目录）：
 6. **品牌写法**：对外统一全小写 `rx`；API 类名 Rx* 不动
 7. **上游同步**：冻结 merge、正式分线；最后一次大同步在阶段 0 完成
 8. **改名分支基线（已拍，2026-12-04）**：在 **main 线推进**——`rx-rename` 分支基于 origin/main 21fb4dff4；改名合 main 后，产品分支（012-web-desktop-product）一次性 `git merge main` 解决改名冲突。
-9. **未合并分支处置（已拍，2026-12-04）**：**按处置表执行**——`rx-rename-plan` 与 `admin-template` 优先在改名开工前合入 main；`peng/*` 两支与作者协调执行窗口；其余（012-web-desktop-product、claude/bom-related-work-77235b、codex/aiao-media-incubation）冻结到改名完成后逐一 `git merge main` 收敛。
+9. **未合并分支处置（已拍，2026-12-04）**：**按处置表执行**——`rx-rename-plan` 先合入 main；`admin-template` 改名完成后再 merge main（用户拍：先完成 main 的工作）；`peng/*` 两支与作者协调执行窗口；其余（012-web-desktop-product、claude/bom-related-work-77235b、codex/aiao-media-incubation）冻结到改名完成后逐一 `git merge main` 收敛。
 
 ## 7. 验收标准
 
