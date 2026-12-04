@@ -14,7 +14,7 @@ System table schema version
 4: the ten working-tree / commit-graph tables of epic-006 (then living in the core).
 5: nullable unique column `rxdb_branch.activeKey` (the "at most one active" half of FR-048).
 6: `activeKey` is in place, and the ten tables from v4 are **no longer managed by the core** — they follow
-`@aiao/rxdb-plugin-working-tree`, and whether they are claimed is now decided by the capability watermark (see
+`@aiao/rx-plugin-working-tree`, and whether they are claimed is now decided by the capability watermark (see
 `system/capability-watermark.ts`).
 
 5 is a **retroactive record** rather than a new capability: the column entered `system/branch.ts` after the v4

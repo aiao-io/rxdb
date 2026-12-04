@@ -37,8 +37,8 @@ tags: [plugin, graph]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-graph/` — 图数据插件
+- `packages/rx-plugin-graph/` — 图数据插件
 
 ## 参考
 
-- [文档: 图数据插件 API](../../../website/docs/plugins/rxdb-plugin-graph/README.md)
+- [文档: 图数据插件 API](../../../website/docs/plugins/rx-plugin-graph/README.md)

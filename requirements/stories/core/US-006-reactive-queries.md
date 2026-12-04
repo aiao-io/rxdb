@@ -39,7 +39,7 @@ tags: [core, reactive, rxjs]
 
 - `packages/rx/src/repository/QueryTask.ts` — 查询任务封装
 - `packages/rx/src/repository/QueryManager.ts` — 查询缓存管理
-- `packages/rxdb-plugin-querycache/src/QueryCacheEngine.ts` — SWR 同步策略
+- `packages/rx-plugin-querycache/src/QueryCacheEngine.ts` — SWR 同步策略
 
 ## 参考
 

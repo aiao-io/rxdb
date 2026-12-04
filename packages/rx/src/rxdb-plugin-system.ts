@@ -70,7 +70,7 @@ export interface RxDBBranchCreationContext {
    *
    * @remarks
    * 与 {@link RxDBBranchSwitchPreconditions} 同一个分工：字段的形状在核心，含义在能力插件。核心不读它，
-   * 原样交给每个贡献方——`@aiao/rxdb-plugin-working-tree` 据此让新分支的 HEAD 就是这个提交、工作树为空，
+   * 原样交给每个贡献方——`@aiao/rx-plugin-working-tree` 据此让新分支的 HEAD 就是这个提交、工作树为空，
    * 而不是按分叉点复制工作树或另写一个分支基线。分支行上的 `parentId` / `fromChangeId` 仍由调用方写，
    * 必须正是这个提交记下的分叉点，贡献方会核对。
    */
@@ -105,7 +105,7 @@ export interface RxDBBranchRemovalContext {
  * **字段的形状在核心，字段的含义在能力插件。** 核心一个字段都不读，原样转交
  * {@link RxDBSystemContribution.prepareBranchSwitch}——`requireClean` 的判据是
  * `WorkingTreeState.entryCount`、`expectedActivationRevision` 的判据是工作树的激活行，
- * 两张表都由 `@aiao/rxdb-plugin-working-tree` 贡献，核心不认识它们。这与
+ * 两张表都由 `@aiao/rx-plugin-working-tree` 贡献，核心不认识它们。这与
  * {@link RxDBSystemContribution.version} 是同一个分工：核心搬运，插件解释。
  *
  * 那为什么不让插件自己声明类型？因为 `switchBranch()` 是**核心表面**的方法，它的入参得在
@@ -253,7 +253,7 @@ export interface RxDBSystemContribution {
    */
   readonly version: number;
 
-  /** 包说明符，如 `@aiao/rxdb-plugin-working-tree`；未认领时原样报给用户 */
+  /** 包说明符，如 `@aiao/rx-plugin-working-tree`；未认领时原样报给用户 */
   readonly packageSpecifier: string;
 
   /** 贡献的系统实体，顺序即建表顺序 */

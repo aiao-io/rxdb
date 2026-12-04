@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { CommitLogEntry, CommitLogPage, WorkingTreeQueryState } from '@aiao/rxdb-plugin-working-tree';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import type { CommitLogEntry, CommitLogPage, WorkingTreeQueryState } from '@aiao/rx-plugin-working-tree';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { History, MoreVertical } from '@lucide/vue';
 import type { WorkingTreeContextMenuRequest } from '../utils/context-menu';
 import { gdAvatarColor, gdAvatarInitial, gdRelativeTime } from '../utils/gd';

@@ -1,5 +1,5 @@
+import { useI18n } from '@aiao/rx-i18n-react';
 import { useRxDB } from '@aiao/rx-react';
-import { useI18n } from '@aiao/rxdb-i18n-react';
 import { useEffect, useState } from 'react';
 import { describeSnapshot, grantPreset, seedScopedRows, type GrantDemoTarget, type GrantPreset } from './grant-demo';
 

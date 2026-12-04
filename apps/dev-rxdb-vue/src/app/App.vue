@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { provideI18n } from '@aiao/rxdb-i18n-vue';
+import { provideI18n } from '@aiao/rx-i18n-vue';
 import { provideRxDB } from '@aiao/rx-vue';
 import { onBeforeUnmount, ref, watchEffect } from 'vue';
 import { RouterView, useRouter } from 'vue-router';

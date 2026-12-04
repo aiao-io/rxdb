@@ -58,26 +58,26 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 
 ## 技术笔记
 
-- [`deriveLayout`](../../../packages/rxdb-admin/src/layout/layout-state.ts) 把偏好、视口、最大化与是否有菜单推导成 `LayoutState`；侧栏被关闭时导航自动回退到顶栏水平菜单，不会让用户失去入口。
-- 菜单模型 [`MenuNode`](../../../packages/rxdb-admin/src/layout/menu.ts) 描述分组与叶子，图标类型由绑定决定（React 的 `ReactNode`、Vue 的 `Component`、Angular 的 lucide 图标数据）；
+- [`deriveLayout`](../../../packages/rx-admin/src/layout/layout-state.ts) 把偏好、视口、最大化与是否有菜单推导成 `LayoutState`；侧栏被关闭时导航自动回退到顶栏水平菜单，不会让用户失去入口。
+- 菜单模型 [`MenuNode`](../../../packages/rx-admin/src/layout/menu.ts) 描述分组与叶子，图标类型由绑定决定（React 的 `ReactNode`、Vue 的 `Component`、Angular 的 lucide 图标数据）；
   `findMenuPath` / `activeGroupIds` / `toggleGroup` 供三端共享，保证高亮、展开与手风琴语义一致。
-- 页签状态在 [`TabsStore`](../../../packages/rxdb-admin/src/tabs/tabs-store.ts)，纯函数操作在 `tabs-ops.ts`；外壳在路由同步时打开页签，页签标题取自菜单。
+- 页签状态在 [`TabsStore`](../../../packages/rx-admin/src/tabs/tabs-store.ts)，纯函数操作在 `tabs-ops.ts`；外壳在路由同步时打开页签，页签标题取自菜单。
 - 「刷新」重新挂载页面内容：React / Vue 用 `key`，Angular 的 `<ng-content>` 无法重建，需要把路由出口放进 `*adminPage` 模板由布局重建实例。
 - 页面进入动画会在短时间内位移内容区；对画布内元素按页面坐标换算点击位置的测试必须先等动画结束。
 
 ## 实现文件
 
-- `packages/rxdb-admin/src/layout/`、`src/tabs/`、`src/shell/` — 布局推导、菜单、瞬时界面状态、页签。
-- `packages/rxdb-admin/admin.css` — 布局、侧栏图标轨、移动抽屉、页签栏、页脚与动画。
+- `packages/rx-admin/src/layout/`、`src/tabs/`、`src/shell/` — 布局推导、菜单、瞬时界面状态、页签。
+- `packages/rx-admin/admin.css` — 布局、侧栏图标轨、移动抽屉、页签栏、页脚与动画。
 - `packages/rxdb-admin-{react,vue,angular}/src/layout/`、`src/tabbar/` — 三端布局、侧栏、顶栏、菜单树、页签栏与右键菜单。
 - `apps/rxdb-admin-template-react/src/app/app.tsx`、`src/app/shell/workbench-menu.tsx` — 工作台的菜单与外壳接入。
 - `apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts`、`workbench.spec.ts`、`admin-shell.a11y.spec.ts` — 布局、移动端抽屉、页签与 a11y 验收。
 
 ## 验收证据
 
-- 核心单测：[布局推导](../../../packages/rxdb-admin/src/__tests__/layout/layout-state.spec.ts)、[页签](../../../packages/rxdb-admin/src/__tests__/tabs/tabs-store.spec.ts)。
-- 三端组件单测：[React 布局](../../../packages/rxdb-admin-react/src/__tests__/layout.spec.tsx)与[页签栏](../../../packages/rxdb-admin-react/src/__tests__/tabbar.spec.tsx)，
-  [Vue](../../../packages/rxdb-admin-vue/src/__tests__/layout.spec.ts)，[Angular](../../../packages/rxdb-admin-angular/src/__tests__/layout.spec.ts)，用例标题一一对应。
+- 核心单测：[布局推导](../../../packages/rx-admin/src/__tests__/layout/layout-state.spec.ts)、[页签](../../../packages/rx-admin/src/__tests__/tabs/tabs-store.spec.ts)。
+- 三端组件单测：[React 布局](../../../packages/rx-admin-react/src/__tests__/layout.spec.tsx)与[页签栏](../../../packages/rx-admin-react/src/__tests__/tabbar.spec.tsx)，
+  [Vue](../../../packages/rx-admin-vue/src/__tests__/layout.spec.ts)，[Angular](../../../packages/rx-admin-angular/src/__tests__/layout.spec.ts)，用例标题一一对应。
 - 真实工作台：[外壳验收](../../../apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts)（布局切换、图标轨、页签）、[移动端抽屉](../../../apps/rxdb-admin-template-react-e2e/src/workbench.spec.ts)与 [a11y 走查](../../../apps/rxdb-admin-template-react-e2e/src/admin-shell.a11y.spec.ts)。
 
 ## References

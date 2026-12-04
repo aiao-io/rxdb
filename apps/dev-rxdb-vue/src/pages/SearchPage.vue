@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import type { EntityType } from '@aiao/rx';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
-import type { SearchResult } from '@aiao/rxdb-plugin-search';
-import { useSearch } from '@aiao/rxdb-plugin-search-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
+import type { SearchResult } from '@aiao/rx-plugin-search';
+import { useSearch } from '@aiao/rx-plugin-search-vue';
 import { SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS, withSeedLock } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
 import { injectRxDB } from '@aiao/rx-vue';
@@ -77,7 +77,7 @@ const scopeSummary = computed(() => {
   return cols.map(collectionLabel).join(' + ');
 });
 
-// ----- Search（由 @aiao/rxdb-plugin-search-vue 提供） -----
+// ----- Search（由 @aiao/rx-plugin-search-vue 提供） -----
 // scope 变化时重建 handle、并保留用户当前 query，是绑定包的契约（SRCHV-004 收口后落地），
 // 页面不再手写四路订阅、handle 生命周期与 onUnmounted 清理。
 // options 传 getter：hook 按语义（collections/debounce/pageSize/snippetLength）比较，

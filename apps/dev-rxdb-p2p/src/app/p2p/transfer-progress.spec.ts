@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { createP2PFileManifest, type P2PChunkSource, type P2PFileManifest } from '@aiao/rxdb-plugin-p2p';
+import { createP2PFileManifest, type P2PChunkSource, type P2PFileManifest } from '@aiao/rx-plugin-p2p';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { SERVER_SOURCE, TransferProgress } from './transfer-progress';
 

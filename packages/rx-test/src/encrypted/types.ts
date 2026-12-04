@@ -28,7 +28,7 @@ export interface EncryptedAdapterEncryption {
  *
  * @remarks
  * 这是**结构类型**，不是核心 `RxDB` 上的成员：历史 / 撤销重做 / 分支自 US-025 阶段 C
- * 起住在 `@aiao/rxdb-plugin-history` 里。本包因此不 `import` 那个插件 —— 它只把套件
+ * 起住在 `@aiao/rx-plugin-history` 里。本包因此不 `import` 那个插件 —— 它只把套件
  * 需要的形状写下来，装插件是 factory 的活（见 {@link EncryptedAdapterFactory}）。
  */
 export interface EncryptedAdapterVersionManager {
@@ -85,7 +85,7 @@ export interface EncryptedTestAdapter {
  * 加密契约套件的 adapter 工厂契约。
  *
  * @remarks
- * `createAdapter()` 交出的实例**必须已装 `@aiao/rxdb-plugin-history`**：
+ * `createAdapter()` 交出的实例**必须已装 `@aiao/rx-plugin-history`**：
  * `bigint-binary` / `change-log` / `lifecycle` 三份套件直接读
  * `adapter.rxdb.versionManager`（见 {@link EncryptedTestAdapter}）。
  * 历史 / 撤销重做 / 分支自 US-025 阶段 C 起不在核心里，工厂不 `use()` 就是没有 ——

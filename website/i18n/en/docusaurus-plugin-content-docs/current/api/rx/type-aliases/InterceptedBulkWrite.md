@@ -11,6 +11,6 @@ The bulk-write methods that get intercepted.
 ## Remarks
 
 This set changes together with the core's write primitives, so it belongs to the core — the
-`BulkWriteOperation` of `@aiao/rxdb-plugin-working-tree` is an **alias** of this type, not a second parallel
+`BulkWriteOperation` of `@aiao/rx-plugin-working-tree` is an **alias** of this type, not a second parallel
 declaration. When a fourth bulk-write primitive is added, changing this one place turns the plugin-side lookup table
 keyed by operation red as well, thanks to the exhaustiveness check.

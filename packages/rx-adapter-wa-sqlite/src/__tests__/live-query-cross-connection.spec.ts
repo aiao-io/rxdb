@@ -7,7 +7,7 @@ import {
   type RxDBEntityLocalUpdatedEventData,
   type TransactionExecutor
 } from '@aiao/rx';
-import { ConformanceNote } from '@aiao/rxdb-plugin-working-tree/testing';
+import { ConformanceNote } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';

@@ -18,7 +18,7 @@
 import type { Repository, RuleGroup, SyncOptions } from '@aiao/rx';
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { RemoteMessageEntry } from '@aiao/rxdb-i18n';
+import { RemoteMessageEntry } from '@aiao/rx-i18n';
 import { Recipe } from '@modules/recipes-domain';
 import { mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';

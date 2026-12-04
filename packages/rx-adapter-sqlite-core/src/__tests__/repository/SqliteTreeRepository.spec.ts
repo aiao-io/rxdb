@@ -1,6 +1,6 @@
 import { getEntityStatus, RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { describe, expect, it } from 'vitest';
 import { SqliteTreeRepository } from '../../repository/SqliteTreeRepository.js';
 import { RxDBAdapterSqliteBase, type SqliteClientLike } from '../../RxDBAdapterSqliteBase.js';

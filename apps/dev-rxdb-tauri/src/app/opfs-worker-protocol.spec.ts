@@ -1,4 +1,4 @@
-import type { StorageFileWriter } from '@aiao/rxdb-plugin-storage';
+import type { StorageFileWriter } from '@aiao/rx-plugin-storage';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createWorkerOpenWrite,

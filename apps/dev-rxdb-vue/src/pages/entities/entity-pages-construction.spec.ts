@@ -37,7 +37,7 @@ vi.mock('@aiao/rx-vue', () => ({
 }));
 
 // 本 spec 只关心壳页的目录分组与重定向契约，不关心文案；恒等 t 避免挂载需要 I18n provider。
-vi.mock('@aiao/rxdb-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock('@aiao/rx-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
 vi.mock('vue-router', async () => {
   const { defineComponent } = await import('vue');

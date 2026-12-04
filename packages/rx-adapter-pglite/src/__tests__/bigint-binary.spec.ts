@@ -12,7 +12,7 @@ import {
   WorktreeTableSet,
   type FindOptions
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

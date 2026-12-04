@@ -1,6 +1,6 @@
 import { type EntityMetadataOptions, PropertyType } from '@aiao/rx';
 import { RxDBClientGenerator, type SourceFile } from '@aiao/rx-client-generator';
-import { TreeRepositoryGenerator } from '@aiao/rxdb-plugin-tree/generator';
+import { TreeRepositoryGenerator } from '@aiao/rx-plugin-tree/generator';
 
 export interface GeneratorSourceState {
   sources: SourceFile[];

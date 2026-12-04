@@ -1,4 +1,4 @@
-import { normalizeDirectoryPath, type StorageBrowserEntry, type StorageFileMeta } from '@aiao/rxdb-plugin-storage';
+import { normalizeDirectoryPath, type StorageBrowserEntry, type StorageFileMeta } from '@aiao/rx-plugin-storage';
 import type { StorageBrowserItem } from './utils/storage-utils';
 
 export type ViewMode = 'list' | 'grid';

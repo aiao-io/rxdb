@@ -27,7 +27,7 @@ For Tauri, use [`@aiao/rx-adapter-tauri`](https://www.npmjs.com/package/@aiao/rx
 
 Choosing between the two families: default to `sqlite-electron` — a single file, easy for external tools, and its only dependency is built into Node. Pick `pglite-electron` only when you need PostgreSQL's types and SQL dialect (JSONB, relational constraints) or cross-window change events (`LISTEN`/`NOTIFY`, see [Multi-window and transactions](#multi-window-and-transactions) below), at the cost of tens of megabytes of WASM and one worker thread.
 
-> **Full-text search is not available in either family yet**: the allowlist in `@aiao/rxdb-plugin-search` only contains in-browser engines (`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`). Neither desktop adapter name is in that list, so `createRxDatabase` throws `SearchUnsupportedAdapterError` — no fallback, no `.search` attached.
+> **Full-text search is not available in either family yet**: the allowlist in `@aiao/rx-plugin-search` only contains in-browser engines (`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`). Neither desktop adapter name is in that list, so `createRxDatabase` throws `SearchUnsupportedAdapterError` — no fallback, no `.search` attached.
 
 For running inside a browser, use [`@aiao/rx-adapter-wa-sqlite`](https://www.npmjs.com/package/@aiao/rx-adapter-wa-sqlite) or [`@aiao/rx-adapter-sqlite-wasm`](https://www.npmjs.com/package/@aiao/rx-adapter-sqlite-wasm) instead.
 
@@ -247,7 +247,7 @@ Program branches should read `error.code`, not match message text (messages star
 | `cleanup_pending`            | The cleanup after a failed restore itself failed; the target stays in a discernible unfinished state                                                      |
 | `unsupported_operation`      | The host does not have the operation enabled, e.g. `backup` was not passed when creating the PGlite host                                                  |
 
-`file_not_found` / `invalid_file_path` / `disk_full` / `write_aborted` come from the file host (`createElectronFileHost`, used by `@aiao/rxdb-plugin-storage/desktop`); the SQLite side does not use them.
+`file_not_found` / `invalid_file_path` / `disk_full` / `write_aborted` come from the file host (`createElectronFileHost`, used by `@aiao/rx-plugin-storage/desktop`); the SQLite side does not use them.
 
 `transaction_not_found` / `transaction_unavailable` appear only on the PGlite path: PGlite transactions chain multiple IPC round-trips via explicit transaction IDs; the SQLite side has no such concept. The timeout budget for `transaction_unavailable` comes from `DESKTOP_PGLITE_DEFAULT_BEGIN_TIMEOUT_MS`, capped at `DESKTOP_PGLITE_MAX_BEGIN_TIMEOUT_MS`.
 
@@ -299,7 +299,7 @@ And the move must take the **whole host** with it, not just PGlite: `ElectronPgl
 
 Both families can write an entire database as a `.rxdb-backup` archive stream and restore it into an **empty, unconnected** target. Both ends stream block by block and never read the whole database into memory; compatibility is decided before the first byte is written to the target; failures always throw a discernible `RxDBBackupError` (branch on `error.code`; `isRxDBBackupError()` narrows the type) and never report success.
 
-> **External files are out of backup scope.** The archive contains only the database itself; the result and the manifest's `scope` are always `{ database: 'included', externalFiles: 'excluded' }`. Files placed by `@aiao/rxdb-plugin-storage/desktop` in the file host's root directory must be backed up and restored separately.
+> **External files are out of backup scope.** The archive contains only the database itself; the result and the manifest's `scope` are always `{ database: 'included', externalFiles: 'excluded' }`. Files placed by `@aiao/rx-plugin-storage/desktop` in the file host's root directory must be backed up and restored separately.
 
 Input and output streams are provided by the caller (`ReadableStream<Uint8Array>` / `WritableStream<Uint8Array>`): this package does not pop a file picker, nor does it authorize arbitrary paths for the renderer. Where to write and where to read from is decided by the host app — e.g. expose a channel in preload that can only read and write the app's backup directory.
 

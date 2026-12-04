@@ -84,9 +84,9 @@ tags: [core, reactive-query, cross-tab, bug]
 - `packages/rx/src/query/query-relation.utils.ts` — where 遍历与字段落到实体属性。
 - `packages/rx/src/query/query-matching.utils.ts` — `= null` 的 `IS NULL` 语义；认不出的条件报带原文的错误。
 - `packages/rx/src/query/merge_update.ts` — 增量合并与 `get` 只收本类型事件。
-- `packages/rxdb-plugin-tree/src/query/merge_update.ts` — 树查询声明父列。
+- `packages/rx-plugin-tree/src/query/merge_update.ts` — 树查询声明父列。
 - `packages/rx/src/__tests__/query/merge_update.spec.ts` — 核心条件与缺失值回归。
-- `packages/rxdb-plugin-tree/src/__tests__/query/merge_tree_update.browser.spec.ts` — 树查询稀疏补丁回归。
+- `packages/rx-plugin-tree/src/__tests__/query/merge_tree_update.browser.spec.ts` — 树查询稀疏补丁回归。
 - `packages/rx-adapter-wa-sqlite/src/__tests__/live-query-cross-connection.spec.ts` — 独立连接活查询验证。
 
 ## 验证

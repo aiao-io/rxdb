@@ -56,9 +56,9 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@aiao/rxdb-plugin-history": "workspace:*",
-    "@aiao/rxdb-plugin-querycache": "workspace:*",
-    "@aiao/rxdb-plugin-sync": "workspace:*",
+    "@aiao/rx-plugin-history": "workspace:*",
+    "@aiao/rx-plugin-querycache": "workspace:*",
+    "@aiao/rx-plugin-sync": "workspace:*",
     "@aiao/rx-test": "workspace:*"
   }
 }

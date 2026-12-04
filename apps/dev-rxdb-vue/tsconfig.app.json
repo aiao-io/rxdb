@@ -35,10 +35,10 @@
       "path": "../../packages/rx-adapter-sqlite-core/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-board-vue/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-board-vue/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-board/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-board/tsconfig.lib.json"
     },
     {
       "path": "../../modules/orbit/tsconfig.lib.json"
@@ -56,31 +56,31 @@
       "path": "../../packages/rx-test/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-workspace/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-workspace/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-working-tree-vue/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-working-tree-vue/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-working-tree/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-working-tree/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-tree/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-tree/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-storage/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-storage/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-search-vue/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-search-vue/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-search/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-search/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-graph/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-graph/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-model-vue/tsconfig.lib.json"
@@ -89,13 +89,13 @@
       "path": "../../packages/rx-model/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-i18n-vue/tsconfig.lib.json"
+      "path": "../../packages/rx-i18n-vue/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-i18n/tsconfig.lib.json"
+      "path": "../../packages/rx-i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-client-generator/tsconfig.lib.json"

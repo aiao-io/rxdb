@@ -1,6 +1,6 @@
+import { useI18n } from '@aiao/rx-i18n-react';
 import { useRxDB } from '@aiao/rx-react';
 import { SortableFileLarge } from '@aiao/rx-test/entities';
-import { useI18n } from '@aiao/rxdb-i18n-react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import {
   ChevronDown,

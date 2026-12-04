@@ -35,7 +35,7 @@ local-first 应用里一次修改的完整生命周期——在本机写下、�
 | `git log`                   | 本页的操作历史                      | `history(scope).histories$`                                                                                                          |
 | `git log -- <file>`（远端） | 一件商品的远端变更历史              | US-229                                                                                                                               |
 
-不搬的：暂存区、提交框、丢弃单个文件、合并、检出位。日志同步里每次保存就相当于一次提交，没有「未提交的修改」这一层；working-tree 页的这些能力属于 `@aiao/rxdb-plugin-working-tree`，supabase 演示没有装这个插件。
+不搬的：暂存区、提交框、丢弃单个文件、合并、检出位。日志同步里每次保存就相当于一次提交，没有「未提交的修改」这一层；working-tree 页的这些能力属于 `@aiao/rx-plugin-working-tree`，supabase 演示没有装这个插件。
 
 ### 页面登记，顶栏渲染
 

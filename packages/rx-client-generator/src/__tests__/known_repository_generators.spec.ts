@@ -9,11 +9,11 @@ import { GeoRepositoryGenerator } from './helpers/fixture-repository-generator.j
 
 describe('known repository generator hints', () => {
   it('names the config entry for a known plugin package', () => {
-    expect(describeMissingGeneratorForPackage('@aiao/rxdb-plugin-tree')).toContain(
-      '@aiao/rxdb-plugin-tree/generator#TreeRepositoryGenerator'
+    expect(describeMissingGeneratorForPackage('@aiao/rx-plugin-tree')).toContain(
+      '@aiao/rx-plugin-tree/generator#TreeRepositoryGenerator'
     );
-    expect(describeMissingGeneratorForPackage('@aiao/rxdb-plugin-graph')).toContain(
-      '@aiao/rxdb-plugin-graph/generator#GraphRepositoryGenerator'
+    expect(describeMissingGeneratorForPackage('@aiao/rx-plugin-graph')).toContain(
+      '@aiao/rx-plugin-graph/generator#GraphRepositoryGenerator'
     );
   });
 
@@ -32,7 +32,7 @@ describe('known repository generator hints', () => {
       repository: 'TreeRepository'
     });
 
-    expect(() => generator.exec()).toThrow(/@aiao\/rxdb-plugin-tree\/generator#TreeRepositoryGenerator/);
+    expect(() => generator.exec()).toThrow(/@aiao\/rx-plugin-tree\/generator#TreeRepositoryGenerator/);
   });
 });
 

@@ -79,8 +79,8 @@ This is a breaking change relative to earlier versions; migration steps are in
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from './entities/Todo';
 
 const rxdb = new RxDB({
@@ -94,7 +94,7 @@ const rxdb = new RxDB({
   }
 });
 
-// Push/pull sync lives in `@aiao/rxdb-plugin-sync`, which has `inject: ['plugin:history']` — install both;
+// Push/pull sync lives in `@aiao/rx-plugin-sync`, which has `inject: ['plugin:history']` — install both;
 // without them the `rxdb.syncManager` slot does not exist at all (the core does no fallback).
 // Must come before `connect()` — plugins are installed at that moment.
 rxdb.use(rxDBPluginHistory);

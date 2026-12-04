@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import ts from 'typescript';
 
-const plugin = '@aiao/rxdb-plugin-tree';
+const plugin = '@aiao/rx-plugin-tree';
 const adapters = ['pglite', 'sqlite-core', 'supabase', 'sqlite-wasm'];
 const packages = new URL('../../packages/', import.meta.url);
 

@@ -1,10 +1,10 @@
 import type { EntityType } from '@aiao/rx';
+import { useI18n } from '@aiao/rx-i18n-react';
+import type { SearchResult } from '@aiao/rx-plugin-search';
+import { useSearch } from '@aiao/rx-plugin-search-react';
 import { useRxDB } from '@aiao/rx-react';
 import { createLockedSeeder } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
-import { useI18n } from '@aiao/rxdb-i18n-react';
-import type { SearchResult } from '@aiao/rxdb-plugin-search';
-import { useSearch } from '@aiao/rxdb-plugin-search-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { firstValueFrom } from 'rxjs';
 import { seedSearchParityData } from '../../rxdb/search-parity-seed.js';
@@ -78,7 +78,7 @@ export default function SearchPage(): React.JSX.Element {
     return activeCollections.map(collectionLabel).join(' + ');
   }, [activeCollections, collectionLabel, t]);
 
-  // ----- Search（由 @aiao/rxdb-plugin-search-react 提供） -----
+  // ----- Search（由 @aiao/rx-plugin-search-react 提供） -----
   // scope 变化时重建 handle、并保留用户当前 query，是绑定包的契约（SRCHR-001 收口后落地），
   // 页面不再手写四路订阅与 handle 生命周期。options 每次渲染新建字面量即可：
   // hook 内部按语义（collections/debounce/pageSize/snippetLength）比较，不看引用。

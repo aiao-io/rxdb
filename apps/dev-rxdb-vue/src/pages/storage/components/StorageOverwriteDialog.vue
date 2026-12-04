@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { formatFileSize } from '@modules/demo-i18n/files';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { AlertTriangle } from '@lucide/vue';
 import type { StorageBrowserItem } from '../utils/storage-utils';
 

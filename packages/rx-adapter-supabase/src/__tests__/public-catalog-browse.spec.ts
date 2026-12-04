@@ -7,10 +7,10 @@
  */
 import { PermissionDeniedError, RxDB, SyncType, type RuleGroup } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { CatalogItem, PublicCatalogItem } from '@aiao/rx-test/entities';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';

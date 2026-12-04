@@ -1,6 +1,6 @@
 # Query-cache read engine split
 
-The read engine of `SyncType.QueryCache` moved from `@aiao/rx` into `@aiao/rxdb-plugin-querycache`, and the offline-write **outbound queue** moved at the same time into `@aiao/rxdb-plugin-sync`. **This is a breaking change**: applications using this sync strategy must install and register all three plugin packages, or `connect()` throws.
+The read engine of `SyncType.QueryCache` moved from `@aiao/rx` into `@aiao/rx-plugin-querycache`, and the offline-write **outbound queue** moved at the same time into `@aiao/rx-plugin-sync`. **This is a breaking change**: applications using this sync strategy must install and register all three plugin packages, or `connect()` throws.
 
 Applications without `SyncType.QueryCache` entities are unaffected and can upgrade as-is — core sheds roughly 1,500 lines of read path that only a few applications used.
 
@@ -10,21 +10,21 @@ Applications without `SyncType.QueryCache` entities are unaffected and can upgra
 
 One complete QueryCache read/write path spans three packages; all are required:
 
-| Capability                   | Provider                       | Notes                                                                                          |
-| ---------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| QueryCache read engine       | `@aiao/rxdb-plugin-querycache` | Fetches from the remote, compares `updatedAt`, writes the local cache                          |
-| Offline write outbound queue | `@aiao/rxdb-plugin-sync`       | The read engine uses it to tell "the remote returned nothing" from "a local offline write"     |
-| Sync-history bridge          | `@aiao/rxdb-plugin-history`    | The sync plugin declares `inject: ['plugin:history']`, a hard prerequisite for becoming active |
+| Capability                   | Provider                     | Notes                                                                                          |
+| ---------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| QueryCache read engine       | `@aiao/rx-plugin-querycache` | Fetches from the remote, compares `updatedAt`, writes the local cache                          |
+| Offline write outbound queue | `@aiao/rx-plugin-sync`       | The read engine uses it to tell "the remote returned nothing" from "a local offline write"     |
+| Sync-history bridge          | `@aiao/rx-plugin-history`    | The sync plugin declares `inject: ['plugin:history']`, a hard prerequisite for becoming active |
 
 ```bash
-pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
+pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 ```
 
 ```diff
  import { RxDB, SyncType } from '@aiao/rx';
-+import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-+import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-+import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
++import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
++import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
++import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
 
  const db = new RxDB({ dbName: 'shop', entities: [CachedProduct] });
  db.adapter('sqlite', /* … */).adapter('supabase', /* … */);
@@ -48,7 +48,7 @@ At the end of `connect()`, two slots are checked: the read engine and the outbou
 
 ```text
 Entity 'CachedProduct' declares SyncType.QueryCache but no engine is installed.
-Install '@aiao/rxdb-plugin-querycache' and register it via rxdb.use(rxDBPluginQueryCache).
+Install '@aiao/rx-plugin-querycache' and register it via rxdb.use(rxDBPluginQueryCache).
 ```
 
 With only querycache installed and sync missing, the first guard passes and the second one stops you — so install all three packages together. With history missing, the sync plugin is not installed at all (dependency unsatisfied, one console warning), and the outbound slot is empty for the same reason.
@@ -61,7 +61,7 @@ The error is thrown at startup, not on the first `find()`, and it does **not deg
 
 ```diff
 -import { QueryCacheRepository } from '@aiao/rx';
-+import { QueryCacheEngine } from '@aiao/rxdb-plugin-querycache';
++import { QueryCacheEngine } from '@aiao/rx-plugin-querycache';
 
 -const repo = new QueryCacheRepository('Product', remoteAdapter, localAdapter);
 +const repo = new QueryCacheEngine('Product', remoteAdapter, localAdapter);
@@ -81,7 +81,7 @@ What moved out is the **consumer**, not the contract. The following symbols are 
 | `QueryCachePendingWriteIds`                                | Outbound queue occupancy query         |
 | `RxDBQueryCacheCapabilityError`                            | Error when an adapter lacks capability |
 
-Note that `QueryCachePendingWriteIds` is a **contract** — what stays in core is only the interface; the implementation that fills it (the outbound path replaying local changes from the offline period back to the remote) lives in `@aiao/rxdb-plugin-sync`, and the `rxdb.queryCacheOutbox()` slot in core is registered by that plugin inside the connection epoch.
+Note that `QueryCachePendingWriteIds` is a **contract** — what stays in core is only the interface; the implementation that fills it (the outbound path replaying local changes from the offline period back to the remote) lives in `@aiao/rx-plugin-sync`, and the `rxdb.queryCacheOutbox()` slot in core is registered by that plugin inside the connection epoch.
 
 ## Plugin / adapter authors
 

@@ -144,7 +144,7 @@ The unbind function: disconnects the subscription and zeroes this path's reading
 
 #### Remarks
 
-**Not a constructor parameter**: the changelog path lives entirely inside `@aiao/rxdb-plugin-history` (US-025 phase C),
+**Not a constructor parameter**: the changelog path lives entirely inside `@aiao/rx-plugin-history` (US-025 phase C),
 its lifecycle is the **connection epoch** (`scoped` plugins are installed at `connect()` and released in reverse order with the scope on disconnect),
 while this aggregator follows the instance and survives across disconnections — the panel must keep showing the last reading during disconnection.
 The two have different lifetimes, so it can only be wired up by the plugin at install time and unwired at release time.
@@ -304,7 +304,7 @@ Reports one push round's rejection list
 
 #### Remarks
 
-Called by `@aiao/rxdb-plugin-sync`'s push repository after the local commit succeeds; not reported when the commit fails.
+Called by `@aiao/rx-plugin-sync`'s push repository after the local commit succeeds; not reported when the commit fails.
 An empty array means "nothing rejected this round", not "cleared": a rejection is a historical fact and, like [reportConflict](#reportconflict), is kept until the next round's rejection.
 
 ---
@@ -346,6 +346,6 @@ during the outage the local side heard none of the changes accumulated remotely,
 "audible from now on" without backfilling history, so it must go back and recount by each repository's watermark.
 
 **It is only a request, not an execution.** The logic that actually recounts reads each repository's sync memory and lives entirely inside
-`@aiao/rxdb-plugin-history` (US-025 phase C); the adapter must not know it — and vice versa.
+`@aiao/rx-plugin-history` (US-025 phase C); the adapter must not know it — and vice versa.
 Without the history plugin installed this is a **no-op**: the pending pull count is unmaintained anyway, and requesting a recomputation
 with no home should not blow up the realtime subscription's recovery path.

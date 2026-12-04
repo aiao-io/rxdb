@@ -1,8 +1,7 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { ELECTRON_ADAPTER_NAME, RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
-import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
-import type { DevToolsCapability, DevToolsMutationPolicy } from '@aiao/rxdb-devtools';
+import type { DevToolsCapability, DevToolsMutationPolicy } from '@aiao/rx-devtools';
 import {
   createDevToolsDesktopSettingsProvider,
   createDevToolsNativeSnapshotSource,
@@ -10,17 +9,18 @@ import {
   DEVTOOLS_MAX_TRANSFER_BYTES_LIMIT,
   getDevToolsConnector,
   type DevToolsSnapshotSource
-} from '@aiao/rxdb-devtools';
-import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
-import { createDevToolsDesktopFilesystem } from '@aiao/rxdb-plugin-storage/devtools-desktop';
+} from '@aiao/rx-devtools';
+import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
+import { createDevToolsDesktopFilesystem } from '@aiao/rx-plugin-storage/devtools-desktop';
 import {
   createDevToolsStorageSnapshotPorts,
   type DevToolsStorageSnapshotPorts
-} from '@aiao/rxdb-plugin-storage/devtools-desktop-snapshot';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
+} from '@aiao/rx-plugin-storage/devtools-desktop-snapshot';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import type { BackupProbeArchiveOps } from './backup-probe';
 import { DESKTOP_DEMO_DB_NAME } from './db-names';
 import { DesktopLaunch } from './desktop-launch.entity';
@@ -211,7 +211,7 @@ export default () => {
   const devtools = getDevToolsConnector({
     // 本次运行的授权配置由主进程经启动参数带进来（见 `ipc-contract.ts` 的
     // `DevToolsRuntimeConfig`）。**不给默认值兜底**：没有这份配置就整段展开为空，
-    // 由 `@aiao/rxdb-devtools` 的库默认档接管。编一份「看起来是配置的默认值」出来，
+    // 由 `@aiao/rx-devtools` 的库默认档接管。编一份「看起来是配置的默认值」出来，
     // 意味着漏配的那次运行拿到的是某个人当初觉得合理的权限，而不是本次运行想要的权限。
     ...devToolsRuntimeConfig(),
     // US-904 阶段 D：把页内 connector 接到原生后端。`files` 走桌面 host（native-files），

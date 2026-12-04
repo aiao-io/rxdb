@@ -9,7 +9,7 @@ import {
   type MiniProgramHost,
   type MiniProgramRuntimeGlobal
 } from '@aiao/rx-adapter-miniprogram/runtime';
-import { taroMiniProgramRuntime } from '@aiao/rxdb-taro/runtime';
+import { taroMiniProgramRuntime } from '@aiao/rx-taro/runtime';
 
 /** demo 预检项：adapter 的能力项，外加「缺失但运行时可补齐」标记。 */
 export interface RuntimeCapability extends MiniProgramRuntimeCapability {
@@ -27,14 +27,14 @@ export interface MiniProgramDemoRuntime {
   readonly repairedGlobals: readonly string[];
 }
 
-/** 随机数 Worker 脚本在代码包里的路径；与 `@aiao/rxdb-taro/vite` 的 `ALIPAY_WORKER_PATH`、`app.config.ts` 的 `workers` 一致。 */
+/** 随机数 Worker 脚本在代码包里的路径；与 `@aiao/rx-taro/vite` 的 `ALIPAY_WORKER_PATH`、`app.config.ts` 的 `workers` 一致。 */
 const ALIPAY_WORKER_PATH = 'workers/index.js';
 
 /** 同一时刻只能有一个 Worker，页面重进时复用它，不重复 `createWorker`。 */
 let alipayRandomWorker: AlipayRandomWorker | undefined;
 
 /**
- * 支付宝：不传 `runtimeGlobal`。`@aiao/rxdb-taro/vite` 的 realm 插件在模拟器里经 `Object.prototype` getter 登记真实全局对象，
+ * 支付宝：不传 `runtimeGlobal`。`@aiao/rx-taro/vite` 的 realm 插件在模拟器里经 `Object.prototype` getter 登记真实全局对象，
  * 产物里自由的 `globalThis` 构建期已改指它，adapter 读到的就是它。
  *
  * - wasm：逻辑层的标准 `WebAssembly`（无文档能力，缺失时宿主 `prepareRuntime` 报错）；代码包里有 wasm 原文件与 base64 副本，
@@ -56,7 +56,7 @@ export function alipayDemoRuntime(): MiniProgramDemoRuntime {
 
 /**
  * 按构建平台选宿主；`TARO_ENV` 构建期替换成常量，其余平台的分支连同它们的全局一起摇掉。
- * 微信、抖音由 `@aiao/rxdb-taro/runtime` 取；它不接支付宝，支付宝的宿主在本文件组装。
+ * 微信、抖音由 `@aiao/rx-taro/runtime` 取；它不接支付宝，支付宝的宿主在本文件组装。
  */
 export function currentDemoRuntime(): MiniProgramDemoRuntime {
   if (process.env.TARO_ENV === 'alipay') return alipayDemoRuntime();

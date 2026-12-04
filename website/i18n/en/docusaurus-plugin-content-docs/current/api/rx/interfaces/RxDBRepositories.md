@@ -9,7 +9,7 @@ Type registry of registered facade repositories.
 The name table of the facade axis (`@Entity({ repository: 'X' })` → what `getRepository(E)` returns).
 The core only ships one entry, `Repository` (registered at runtime by the `EntityManager`'s constructor);
 plugin packages merge their own facades in via `declare module '@aiao/rx'`, first-class citizens alongside
-the core's entry (`TreeRepository` comes from `@aiao/rxdb-plugin-tree`).
+the core's entry (`TreeRepository` comes from `@aiao/rx-plugin-tree`).
 
 Same template as [RxDBAdapters](RxDBAdapters.md), same taboo: **never add an index signature**.
 Once added, `keyof RxDBRepositories` collapses to `string`, and every `declare module` silently stops working.

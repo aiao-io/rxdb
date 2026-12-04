@@ -1,6 +1,6 @@
 # 三端用法
 
-三个绑定包只做渲染：外壳由应用用 `@aiao/rxdb-admin` 的 `createAdminShell` 创建，三端的 DOM 结构、CSS 类名、`aria-*` 与 `data-testid` 一致，样式共用同一份 `admin.css`，所以同一套端到端用例可以对三端复用。差异只在框架惯用法上。
+三个绑定包只做渲染：外壳由应用用 `@aiao/rx-admin` 的 `createAdminShell` 创建，三端的 DOM 结构、CSS 类名、`aria-*` 与 `data-testid` 一致，样式共用同一份 `admin.css`，所以同一套端到端用例可以对三端复用。差异只在框架惯用法上。
 
 ## 样式接入
 
@@ -8,8 +8,8 @@
 
 ```css
 @import 'tailwindcss';
-@import '@aiao/rxdb-admin-react/tailwind.css'; /* 或 -vue / -angular */
-@import '@aiao/rxdb-admin/admin.css';
+@import '@aiao/rx-admin-react/tailwind.css'; /* 或 -vue / -angular */
+@import '@aiao/rx-admin/admin.css';
 
 @plugin 'daisyui' {
   themes:
@@ -24,8 +24,8 @@
 ## React
 
 ```tsx
-import { createAdminShell } from '@aiao/rxdb-admin';
-import { AdminLayout, AdminShellProvider } from '@aiao/rxdb-admin-react';
+import { createAdminShell } from '@aiao/rx-admin';
+import { AdminLayout, AdminShellProvider } from '@aiao/rx-admin-react';
 import { Database } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Outlet, useLocation, useNavigation } from 'react-router-dom';
@@ -133,4 +133,4 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
 
 ## 测试
 
-`@aiao/rxdb-admin/testing` 提供不依赖浏览器的假窗口、假文档与 `createTestShell`，三端的组件单测都基于它。Vue 里用 `@vue/test-utils` 挂载时不要把外壳经 `props` 传入（VTU 会深层代理 props，私有字段读不到），改用渲染函数闭包提供。
+`@aiao/rx-admin/testing` 提供不依赖浏览器的假窗口、假文档与 `createTestShell`，三端的组件单测都基于它。Vue 里用 `@vue/test-utils` 挂载时不要把外壳经 `props` 传入（VTU 会深层代理 props，私有字段读不到），改用渲染函数闭包提供。

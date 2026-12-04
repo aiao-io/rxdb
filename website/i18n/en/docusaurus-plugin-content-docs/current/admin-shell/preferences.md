@@ -5,7 +5,7 @@ Every configurable option in the shell is a typed preference tree `AdminPreferen
 ## Creating the shell
 
 ```typescript
-import { createAdminShell, pickThemes } from '@aiao/rxdb-admin';
+import { createAdminShell, pickThemes } from '@aiao/rx-admin';
 
 export const shell = createAdminShell({
   brand: { title: 'Workbench' },
@@ -56,7 +56,7 @@ createAdminShell({
 Theme and layout variables must be in place before the framework renders. The core package generates an inline script sourced from the same logic as the shell — put it in the `<head>` of `index.html`, and call `shell.attach()` in the entry before rendering:
 
 ```typescript
-import { createBootstrapScript } from '@aiao/rxdb-admin';
+import { createBootstrapScript } from '@aiao/rx-admin';
 
 // Returns the script text to inline into <head>
 createBootstrapScript({ storageKey: 'aiao.workbench.preferences' });
@@ -126,7 +126,7 @@ shell.shortcuts.register({ id: 'sync', combo: 'Mod+Shift+S', label: 'Sync now', 
 
 - `Mod` is ⌘ on macOS and Ctrl elsewhere; combos containing Alt match on the physical key (`event.code`).
 - A source can declare `minQueryLength`; when a new input supersedes the query, it receives cancellation via `signal`.
-- If a source uses handles from `@aiao/rxdb-plugin-search`, wait for `state$` to settle before reading `results$`, and do not combine the two with `combineLatest` — they derive from the same snapshot, so the state arrives first while the results are still the old values.
+- If a source uses handles from `@aiao/rx-plugin-search`, wait for `state$` to settle before reading `results$`, and do not combine the two with `combineLatest` — they derive from the same snapshot, so the state arrives first while the results are still the old values.
 
 ## Lock screen boundaries
 
@@ -134,8 +134,8 @@ The lock screen is "privacy from prying eyes", not a security boundary: the pass
 
 ## Internationalization
 
-Shell texts live in the `rxdb-admin` namespace; the package ships `zh-Hans` and `en`. The default is a static runtime containing only the shell catalog. If your app already has an `@aiao/rxdb-i18n` runtime, add the core package's exported `adminMessages` to its `catalogs` and pass the runtime through the `i18n` option — language switches then take effect site-wide.
+Shell texts live in the `rxdb-admin` namespace; the package ships `zh-Hans` and `en`. The default is a static runtime containing only the shell catalog. If your app already has an `@aiao/rx-i18n` runtime, add the core package's exported `adminMessages` to its `catalogs` and pass the runtime through the `i18n` option — language switches then take effect site-wide.
 
 ## Style contract
 
-`@aiao/rxdb-admin/admin.css` is the style contract shared by the three frameworks: almost everything lives in `@layer components` and uses only daisyUI theme variables, so apps can override it in higher layers. The few overrides that must beat daisyUI (unselected tab foreground in the preferences drawer, sidebar menu width / radius / icon track) live in `@layer utilities` at the end of the file: daisyUI's rules sit in sublayers of `utilities`, so any specificity written in the `components` layer loses. The same applies when the app overrides daisyUI's subcomponent styles itself: write them in the `utilities` layer proper.
+`@aiao/rx-admin/admin.css` is the style contract shared by the three frameworks: almost everything lives in `@layer components` and uses only daisyUI theme variables, so apps can override it in higher layers. The few overrides that must beat daisyUI (unselected tab foreground in the preferences drawer, sidebar menu width / radius / icon track) live in `@layer utilities` at the end of the file: daisyUI's rules sit in sublayers of `utilities`, so any specificity written in the `components` layer loses. The same applies when the app overrides daisyUI's subcomponent styles itself: write them in the `utilities` layer proper.

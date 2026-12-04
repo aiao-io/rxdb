@@ -2,7 +2,7 @@
  * @fileoverview PGlite 后端的只读检出位一致性调用点（US-313）。
  *
  * @remarks
- * 套件本体在 `@aiao/rxdb-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件，断言一律不写在这里。
+ * 套件本体在 `@aiao/rx-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件，断言一律不写在这里。
  * 这里只造库：注册套件的实体，装历史插件与带快照库工厂的工作树插件，`enable()` 之后交回。
  * 主库用内存。快照库平时也用内存；「持久归属的检出位放开之后原样再打开」那条用例要真存储，经
  * `createDatabaseWithPersistentSnapshots` 换成 IndexedDB（与 sqlite / sqliteai 的调用点同一个做法）。
@@ -10,13 +10,13 @@
  */
 
 import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   WORKING_TREE_CONFORMANCE_USER_ID,
   WORKTREE_CONFORMANCE_ENTITIES,
   worktreeConformanceSuite
-} from '@aiao/rxdb-plugin-working-tree/testing';
+} from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

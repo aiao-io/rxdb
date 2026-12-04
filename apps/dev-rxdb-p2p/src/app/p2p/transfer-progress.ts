@@ -8,7 +8,7 @@
  * 同一块落盘两次只计一次字节；切到服务器之后落盘的块都记在服务器名下——P2P 失败时还在路上的请求
  * 会在这之后才送达，送达记录不再说明落盘的是谁的字节。
  */
-import { describeChunk, verifyChunk, type P2PChunkSource, type P2PFileManifest } from '@aiao/rxdb-plugin-p2p';
+import { describeChunk, verifyChunk, type P2PChunkSource, type P2PFileManifest } from '@aiao/rx-plugin-p2p';
 
 /** 服务器回退送达的块在块图里的来源名。 */
 export const SERVER_SOURCE = 'server';

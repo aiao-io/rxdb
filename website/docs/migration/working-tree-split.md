@@ -1,6 +1,6 @@
-# 工作树拆包：核心 → `@aiao/rxdb-plugin-working-tree`
+# 工作树拆包：核心 → `@aiao/rx-plugin-working-tree`
 
-工作树与提交历史（epic-006）从 `@aiao/rx` 核心抽成了独立插件包，**下一个发布版本起**生效：十张系统表、写捕获、提交图编解码、`0004-working-tree-commits` 迁移全部随 `@aiao/rxdb-plugin-working-tree` 走，核心侧只留下装卸口与「未认领能力守卫」。
+工作树与提交历史（epic-006）从 `@aiao/rx` 核心抽成了独立插件包，**下一个发布版本起**生效：十张系统表、写捕获、提交图编解码、`0004-working-tree-commits` 迁移全部随 `@aiao/rx-plugin-working-tree` 走，核心侧只留下装卸口与「未认领能力守卫」。
 
 **不涉及数据迁移。** 磁盘上的库文件、表结构、`rxdb_change` 链、已经写进 `rxdb_migration` 的迁移名——一样都没动。要改的只有依赖清单、一行 `use()`、以及（对用过工作树的库）一次 `enable()` 收敛。按[版本与 API 稳定性策略](/versioning.md)，0.x 期间次版本即可包含破坏性变更。
 
@@ -13,11 +13,11 @@
 ## 1. 安装
 
 ```bash
-pnpm add @aiao/rxdb-plugin-working-tree
+pnpm add @aiao/rx-plugin-working-tree
 # 框架绑定（按需选其一）
-pnpm add @aiao/rxdb-plugin-working-tree-angular
-pnpm add @aiao/rxdb-plugin-working-tree-react
-pnpm add @aiao/rxdb-plugin-working-tree-vue
+pnpm add @aiao/rx-plugin-working-tree-angular
+pnpm add @aiao/rx-plugin-working-tree-react
+pnpm add @aiao/rx-plugin-working-tree-vue
 ```
 
 不打算用工作树的应用**不需要装**，也不会有任何行为差异。
@@ -28,7 +28,7 @@ pnpm add @aiao/rxdb-plugin-working-tree-vue
 
 ```typescript
 import { RxDB } from '@aiao/rx';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
 const db = new RxDB(config);
 db.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
@@ -53,11 +53,11 @@ await db.workingTree.enable();
 
 ## 4. 未认领能力守卫取代版本号锁
 
-升级并 `enable()` 之后，库里多出一行能力水位（`__rxdb_capability__:workingTree:1:@aiao/rxdb-plugin-working-tree`）。**此后没装本包的客户端再打开这个库，核心拒绝连接**，并把该装的包名原样报出来：
+升级并 `enable()` 之后，库里多出一行能力水位（`__rxdb_capability__:workingTree:1:@aiao/rx-plugin-working-tree`）。**此后没装本包的客户端再打开这个库，核心拒绝连接**，并把该装的包名原样报出来：
 
 ```
 这个数据库启用了当前进程未认领的 RxDB 能力，缺少对应插件时写入不受该能力管辖，因此拒绝连接：
-  - workingTree v1 —— 安装 @aiao/rxdb-plugin-working-tree
+  - workingTree v1 —— 安装 @aiao/rx-plugin-working-tree
 ```
 
 行为对比（旧 → 新）：
@@ -75,11 +75,11 @@ await db.workingTree.enable();
 
 三端 `useWorkingTree()` **同名、同字段、同方法签名**，只有状态容器形态不同（`Signal` / 渲染快照 / `ComputedRef`）：
 
-| 框架    | 包                                       | 入口               |
-| :------ | :--------------------------------------- | :----------------- |
-| Angular | `@aiao/rxdb-plugin-working-tree-angular` | `useWorkingTree()` |
-| React   | `@aiao/rxdb-plugin-working-tree-react`   | `useWorkingTree()` |
-| Vue     | `@aiao/rxdb-plugin-working-tree-vue`     | `useWorkingTree()` |
+| 框架    | 包                                     | 入口               |
+| :------ | :------------------------------------- | :----------------- |
+| Angular | `@aiao/rx-plugin-working-tree-angular` | `useWorkingTree()` |
+| React   | `@aiao/rx-plugin-working-tree-react`   | `useWorkingTree()` |
+| Vue     | `@aiao/rx-plugin-working-tree-vue`     | `useWorkingTree()` |
 
 装插件仍在库侧完成（`db.use(rxDBPluginWorkingTree)`），绑定包只负责读写。十个状态字段的初值全是 `idle`（创建入口一次 IO 都不发），类型与错误类一律从插件包直接 import。
 
@@ -97,10 +97,10 @@ await db.workingTree.enable();
 
 ```typescript
 // 旧
-import { CAPTURE_MOUNT_POINTS, isCaptureMountPoint } from '@aiao/rxdb-plugin-working-tree';
+import { CAPTURE_MOUNT_POINTS, isCaptureMountPoint } from '@aiao/rx-plugin-working-tree';
 
 // 新：路径照旧，改名字即可；从 `@aiao/rx` 直接取也等价（是同一个对象）
-import { WORKING_TREE_CAPTURE_MOUNT_POINTS, isWorkingTreeCaptureMountPoint } from '@aiao/rxdb-plugin-working-tree';
+import { WORKING_TREE_CAPTURE_MOUNT_POINTS, isWorkingTreeCaptureMountPoint } from '@aiao/rx-plugin-working-tree';
 ```
 
 改名是为了让核心扁平的导出清单说清这些名字属于哪个特性——`CaptureMountPoint` 在核心里读不出「捕获什么」，而它的同族 `WorkingTreeCaptureHook` / `WorkingTreeCaptureMountTarget` 早就带着前缀（门禁：`scripts/audit/api-surface.mjs` 的 `NAMING`，规则见 `contracts/core-api.md` §0）。
@@ -111,12 +111,12 @@ import { WORKING_TREE_CAPTURE_MOUNT_POINTS, isWorkingTreeCaptureMountPoint } fro
 
 `metadata_only` 分支（`syncBranches()` 拉下来、本地还没有数据的分支）第一次 `switchBranch()` 要从远端物化快照。此前这份来源要调用方自己实现 `BranchMaterializationSource` 并调 `db.workingTree.registerMaterializationSource()` 登记，而生产代码里没有任何人登记它——结果是 `syncBranches()` 之后的第一次切换恒抛 `BranchNotMaterializedError`（`source_unavailable`）。
 
-现在 `@aiao/rxdb-plugin-sync` 在每个连接纪元的 `install()` 里自动登记来源、断开时撤销，**同时 `use()` 了同步插件与本插件就够了**，不需要任何手动接线：
+现在 `@aiao/rx-plugin-sync` 在每个连接纪元的 `install()` 里自动登记来源、断开时撤销，**同时 `use()` 了同步插件与本插件就够了**，不需要任何手动接线：
 
 ```typescript
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
 db.use(rxDBPluginHistory);
 db.use(rxDBPluginSync);
@@ -129,7 +129,7 @@ await db.versionManager.switchBranch('feature'); // 首次切换即物化
 
 随之变化的公开面：
 
-| 旧（`@aiao/rxdb-plugin-working-tree`）                                  | 新                                                                                                   |
+| 旧（`@aiao/rx-plugin-working-tree`）                                    | 新                                                                                                   |
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `db.workingTree.registerMaterializationSource(source)`                  | 删除；自定义来源改用 `db.branchMaterializationSource(source, scope?)`                                |
 | `db.workingTree.materializationSource`                                  | 删除；读取用 `db.getBranchMaterializationSource()`                                                   |
@@ -143,7 +143,7 @@ await db.versionManager.switchBranch('feature'); // 首次切换即物化
 
 ## 参考
 
-- [工作树与提交历史插件](/plugins/rxdb-plugin-working-tree/README.md)：完整用法与 API
+- [工作树与提交历史插件](/plugins/rx-plugin-working-tree/README.md)：完整用法与 API
 - [插件作用域契约迁移](/migration/plugin-scope.md)：`install(scope)` 新契约与本插件 `lifecycle: 'scoped'` 的含义
 - [版本与 API 稳定性策略](/versioning.md)：废弃周期与公开 API 范围
 - [兼容矩阵](/compatibility.md)：框架版本与 RxJS 版本对应关系

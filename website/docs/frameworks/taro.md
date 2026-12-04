@@ -1,6 +1,6 @@
 # Taro（小程序）
 
-`@aiao/rxdb-taro`（**实验性**）是给 Taro 4.3（vite 编译器）项目**一行接入**小程序适配器构建前提的构建配置插件，不是 RxDB 运行时插件。目前支持微信（`weapp`）与抖音（`tt`）；支付宝经 `./vite` 子路径（见下文）。
+`@aiao/rx-taro`（**实验性**）是给 Taro 4.3（vite 编译器）项目**一行接入**小程序适配器构建前提的构建配置插件，不是 RxDB 运行时插件。目前支持微信（`weapp`）与抖音（`tt`）；支付宝经 `./vite` 子路径（见下文）。
 
 平台口径以[小程序适配器](/adapters/miniprogram.md)为准：抖音为实验性、Android 未验证，单连接，不保证崩溃恢复。本包不扩大支持面。
 
@@ -8,7 +8,7 @@
 
 ```bash npm2yarn
 npm install @aiao/rx @aiao/rx-adapter-miniprogram
-npm install -D @aiao/rxdb-taro
+npm install -D @aiao/rx-taro
 ```
 
 - `@tarojs/cli` `~4.3.0`，编译器必须是 vite
@@ -22,7 +22,7 @@ import { defineConfig } from '@tarojs/cli';
 
 export default defineConfig<'vite'>({
   compiler: 'vite',
-  plugins: ['@aiao/rxdb-taro']
+  plugins: ['@aiao/rx-taro']
 });
 ```
 
@@ -56,7 +56,7 @@ wasm 走 vite 的 `emitFile`，落点相对 `outputRoot`，不依赖 `copy.patte
 
 ```ts
 import { prepareMiniProgramHostRuntime } from '@aiao/rx-adapter-miniprogram/runtime';
-import { taroMiniProgramRuntime } from '@aiao/rxdb-taro/runtime';
+import { taroMiniProgramRuntime } from '@aiao/rx-taro/runtime';
 
 const { host, wasmRuntime } = taroMiniProgramRuntime();
 await prepareMiniProgramHostRuntime(host);
@@ -70,11 +70,11 @@ await prepareMiniProgramHostRuntime(host);
 
 ## 支付宝（实验性）
 
-Taro 插件不开支付宝：支付宝还要懒加载分包、标签 `var` 提升，以及插件管不到的 `app.config.ts` 的 `workers` 与 `project.alipay.json` 的 `compileOptions.transpile`（见[小程序适配器的「支付宝」](/adapters/miniprogram.md#支付宝)）。其中 wasm、base64 副本、随机数 Worker、真实全局对象登记与构建目标（Taro 的 `es6` 抬到实测过的 `es2018`）由 `@aiao/rxdb-taro/vite` 组装：
+Taro 插件不开支付宝：支付宝还要懒加载分包、标签 `var` 提升，以及插件管不到的 `app.config.ts` 的 `workers` 与 `project.alipay.json` 的 `compileOptions.transpile`（见[小程序适配器的「支付宝」](/adapters/miniprogram.md#支付宝)）。其中 wasm、base64 副本、随机数 Worker、真实全局对象登记与构建目标（Taro 的 `es6` 抬到实测过的 `es2018`）由 `@aiao/rx-taro/vite` 组装：
 
 ```ts
 // config/index.ts
-import { miniProgramVitePlugins } from '@aiao/rxdb-taro/vite';
+import { miniProgramVitePlugins } from '@aiao/rx-taro/vite';
 
 export default defineConfig<'vite'>({
   compiler: {

@@ -1,5 +1,5 @@
 import { SortOrderError, type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
-import type { ISortableTreeEntity } from '@aiao/rxdb-plugin-tree';
+import type { ISortableTreeEntity } from '@aiao/rx-plugin-tree';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const zhT = vi.hoisted(() => {
@@ -18,7 +18,7 @@ const zhT = vi.hoisted(() => {
     return names[key] ?? key;
   };
 });
-vi.mock('@aiao/rxdb-i18n-vue', () => ({
+vi.mock('@aiao/rx-i18n-vue', () => ({
   useI18n: () => ({ t: zhT, locale: { value: 'zh-Hans' } }),
   useI18nOptional: () => ({ t: zhT, locale: { value: 'zh-Hans' } })
 }));

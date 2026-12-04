@@ -5,7 +5,7 @@
  * 会话 hello 里把票据当凭据交给对端，对端用信令服务公布的 Ed25519 公钥验签（US-704 认证合同）。
  * 私钥只在 Worker；验签不依赖服务器在线。格式是 `base64url(声明 JSON).base64url(签名)`，签名覆盖第一段的字节。
  */
-import type { P2PPrincipal } from '@aiao/rxdb-plugin-p2p';
+import type { P2PPrincipal } from '@aiao/rx-plugin-p2p';
 
 /** 票据声明。 */
 export interface ConnectionTicketClaims {

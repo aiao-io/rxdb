@@ -7,8 +7,8 @@
  * 额外拒绝负数结果作为防线。覆盖：存在叶子、不存在锚点、已删除锚点、级联删除后旧活查询。
  */
 import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';
@@ -25,7 +25,7 @@ describe('PGlite 树计数契约：锚点不存在/已删除时非负（RV-079�
       entities: [MenuLarge],
       sync: { local: { adapter: 'pglite' }, type: SyncType.None }
     });
-    // 树实体的 `TreeRepository` 由 `@aiao/rxdb-plugin-tree` 注册，不装插件 `init()` 直接抛。
+    // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
     rxdb.use(rxDBPluginTree);
     rxdb.adapter('pglite', db => {
       return new RxDBAdapterPGlite(db, { store: 'memory' });

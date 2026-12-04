@@ -1,4 +1,4 @@
-import type { ReplayManager, ReplaySessionInfo } from '@aiao/rxdb-plugin-replay';
+import type { ReplayManager, ReplaySessionInfo } from '@aiao/rx-plugin-replay';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import ReplayPage from './replay.page';

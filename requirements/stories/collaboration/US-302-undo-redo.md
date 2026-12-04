@@ -59,13 +59,13 @@ tags: [collaboration, undo]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-history/src/HistoryManager.ts` — undo/redo 主流程（`#apply_undo_redo_histories`、按 transactionId 分组、redo 失效）
-- `packages/rxdb-plugin-history/src/redo-stack.ts` — 会话级 redo 栈（内存 `BehaviorSubject`，上限 `MAX_REDO_STACK_SIZE`）
+- `packages/rx-plugin-history/src/HistoryManager.ts` — undo/redo 主流程（`#apply_undo_redo_histories`、按 transactionId 分组、redo 失效）
+- `packages/rx-plugin-history/src/redo-stack.ts` — 会话级 redo 栈（内存 `BehaviorSubject`，上限 `MAX_REDO_STACK_SIZE`）
 - `packages/rx/src/sync-contract/VersionManager.interface.ts` — `undo(step?)` / `redo(step?)` 接口定义
 - `packages/rx/src/system/change.ts` — 变更记录（包含 inversePatch）
 
 ## References
 
-- 测试：`packages/rxdb-plugin-history/src/__tests__/sync-undo.spec.ts` — Undo/Redo 测试
-- 测试：`packages/rxdb-plugin-history/src/__tests__/HistoryManager.spec.ts` — HistoryManager 主流程测试
+- 测试：`packages/rx-plugin-history/src/__tests__/sync-undo.spec.ts` — Undo/Redo 测试
+- 测试：`packages/rx-plugin-history/src/__tests__/HistoryManager.spec.ts` — HistoryManager 主流程测试
 - [文档: 撤销/重做](../../../website/docs/collaboration/undo-redo.md)

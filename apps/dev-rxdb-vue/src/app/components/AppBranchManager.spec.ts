@@ -23,7 +23,7 @@ vi.mock('@aiao/rx-vue', () => ({
   useRxDB: () => ({ versionManager: { switchBranch: mocks.switchBranch, createBranch: vi.fn() } })
 }));
 
-vi.mock('@aiao/rxdb-plugin-working-tree-vue', () => ({
+vi.mock('@aiao/rx-plugin-working-tree-vue', () => ({
   useWorktrees: () => ({ mounted: mocks.mounted })
 }));
 

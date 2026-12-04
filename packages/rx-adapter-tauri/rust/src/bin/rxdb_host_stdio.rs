@@ -5,7 +5,7 @@
 //! US-210 真正要证明的是「Rust 引擎与 Electron / wasm 后端行为一致」，US-505 要证明的是
 //! 「Rust 文件宿主与 OPFS / Electron 后端行为一致」，而这两份证明都只能由 TypeScript 的
 //! 共享套件给出（`@aiao/rx-adapter-sqlite-core/testing` 与
-//! `@aiao/rxdb-plugin-storage/testing`）。让 Vitest 直接驱动一个 Rust 进程，比在 Rust 里
+//! `@aiao/rx-plugin-storage/testing`）。让 Vitest 直接驱动一个 Rust 进程，比在 Rust 里
 //! 重写这些套件便宜得多，也不会因为重写而悄悄放松断言。
 //!
 //! 托的是 [`DesktopRouter`] 而不是单个 `Host`：套件驱动不到的宿主等于没被证明过。

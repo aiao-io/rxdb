@@ -1,7 +1,7 @@
 import type { RuleGroup } from '@aiao/rx';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { useEntityDialog, useEntityList } from '@aiao/rx-model-react/headless';
 import { useRxDB } from '@aiao/rx-react';
-import { useI18n } from '@aiao/rxdb-i18n-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ArticleForm } from './article-form';
 import { ArticleList } from './article-list';

@@ -25,9 +25,9 @@
  */
 
 import { ENTITY_LOCAL_UPDATE_EVENT, RxDB, SyncType, getEntityMetadata, uuid, type TransactionExecutor } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
-import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rxdb-plugin-working-tree/testing';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';

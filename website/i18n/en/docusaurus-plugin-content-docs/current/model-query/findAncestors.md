@@ -2,7 +2,7 @@
 
 `findAncestors` queries the ancestors of a tree entity. It returns a reactive `Observable`.
 
-> The four tree queries come from the plugin package `@aiao/rxdb-plugin-tree`; the library must call `rxdb.use(rxDBPluginTree)` first. See [Tree plugin split](../migration/tree-split.md).
+> The four tree queries come from the plugin package `@aiao/rx-plugin-tree`; the library must call `rxdb.use(rxDBPluginTree)` first. See [Tree plugin split](../migration/tree-split.md).
 
 ## Tree diagram
 

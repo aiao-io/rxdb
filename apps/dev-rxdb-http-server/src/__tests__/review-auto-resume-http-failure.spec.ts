@@ -1,4 +1,4 @@
-import { countQueryCacheOutbox } from '@aiao/rxdb-plugin-sync';
+import { countQueryCacheOutbox } from '@aiao/rx-plugin-sync';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createReviewHttpSqlite, META, ORIGINAL } from './fixtures/review-http-sqlite-harness.ts';

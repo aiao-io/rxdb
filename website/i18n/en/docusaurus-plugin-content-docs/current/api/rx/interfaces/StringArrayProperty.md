@@ -254,7 +254,7 @@ false;
 
 #### See
 
-@aiao/rxdb-plugin-search
+@aiao/rx-plugin-search
 
 ---
 

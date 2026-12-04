@@ -1,5 +1,5 @@
 import { getEntityMutations, getEntityStatus, type RxDB } from '@aiao/rx';
-import type { ITreeEntity } from '@aiao/rxdb-plugin-tree';
+import type { ITreeEntity } from '@aiao/rx-plugin-tree';
 
 /**
  * 「删除并提升子节点」的一次提交：子节点改挂到被删节点的父节点，被删节点同事务移除。

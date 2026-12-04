@@ -1,5 +1,5 @@
 import { type RxDBEntityId, SortOrderError, type UUID } from '@aiao/rx';
-import type { ITreeEntity } from '@aiao/rxdb-plugin-tree';
+import type { ITreeEntity } from '@aiao/rx-plugin-tree';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,7 +22,7 @@ const zhT = vi.hoisted(() => {
     return names[key] ?? key;
   };
 });
-vi.mock('@aiao/rxdb-i18n-react', () => ({
+vi.mock('@aiao/rx-i18n-react', () => ({
   useI18n: () => ({ t: zhT, locale: 'zh-Hans' }),
   useI18nOptional: () => ({ t: zhT, locale: 'zh-Hans' })
 }));

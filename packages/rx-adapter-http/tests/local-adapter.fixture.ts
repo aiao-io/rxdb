@@ -4,7 +4,7 @@
  *
  * @remarks
  * **只有 AC#8 需要它。** 其余 AC 都直驱适配器，快且断言直接；但 `idChunkSize` 分块只在读引擎
- * （`@aiao/rxdb-plugin-querycache` 的 `QueryCacheEngine`）把**整份** id 列表交给 `findByIds`
+ * （`@aiao/rx-plugin-querycache` 的 `QueryCacheEngine`）把**整份** id 列表交给 `findByIds`
  * 时才显形——直驱构造不出那个场景，必须让真的 `RxDB` 跑一次完整的
  * `fetchMetadata → diffMetadata → findByIds → upsertMany`。
  *

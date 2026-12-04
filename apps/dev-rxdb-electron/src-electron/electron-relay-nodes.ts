@@ -1,4 +1,4 @@
-import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aiao/rxdb-devtools/testing';
+import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aiao/rx-devtools/testing';
 
 /**
  * US-904 AC#53：把 Electron transport 装进 conformance driver 的中间两段。

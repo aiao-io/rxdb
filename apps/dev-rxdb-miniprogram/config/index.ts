@@ -1,4 +1,4 @@
-import { miniProgramVitePlugins, type MiniProgramBuildPlatform } from '@aiao/rxdb-taro/vite';
+import { miniProgramVitePlugins, type MiniProgramBuildPlatform } from '@aiao/rx-taro/vite';
 import { defineConfig, type UserConfigExport } from '@tarojs/cli';
 
 import devConfig from './dev';
@@ -24,11 +24,11 @@ function demoPlatform(): MiniProgramBuildPlatform {
 }
 
 /**
- * adapter 的构建前提（glue 去 `import.meta.url`、构建目标、代码包资源、抖音与支付宝绑定真实全局对象）来自 `@aiao/rxdb-taro`：
- * 微信、抖音经 `plugins` 里的 Taro 插件一行接入；Taro 插件不开支付宝，支付宝经 `@aiao/rxdb-taro/vite` 组装。
+ * adapter 的构建前提（glue 去 `import.meta.url`、构建目标、代码包资源、抖音与支付宝绑定真实全局对象）来自 `@aiao/rx-taro`：
+ * 微信、抖音经 `plugins` 里的 Taro 插件一行接入；Taro 插件不开支付宝，支付宝经 `@aiao/rx-taro/vite` 组装。
  */
 function rxdbTaroPlugins(platform: MiniProgramBuildPlatform): string[] {
-  return platform === 'alipay' ? [] : ['@aiao/rxdb-taro'];
+  return platform === 'alipay' ? [] : ['@aiao/rx-taro'];
 }
 
 /**
@@ -64,7 +64,7 @@ export default defineConfig<'vite'>(async merge => {
     outputRoot,
     plugins: ['@tarojs/plugin-generator', ...rxdbTaroPlugins(demoPlatform())],
     defineConstants: {},
-    // 代码包资源由 `@aiao/rxdb-taro` 发出，不走 copy 规则
+    // 代码包资源由 `@aiao/rx-taro` 发出，不走 copy 规则
     copy: {
       patterns: [],
       options: {}

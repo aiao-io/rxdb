@@ -18,7 +18,7 @@ the repositories, transactions, migrations, and change events of `@aiao/rx-adapt
 | data volume      | the VFS buffers the whole database file in memory; currently only suitable for compatibility verification within about 10 MB, not for large data                                                                                                                                                                                                                                               |
 | quota            | counted separately from the memory buffer. The Douyin user directory totals about 10 MB (measured at most 9 MiB in a single write on iOS), shared by the database file, the `-journal`, and a 128 KiB rollback allowance per database; when full, transactions fail with `SQLITE_FULL` and the platform's original text is on the `cause` chain; committed data is still there after reopening |
 | random source    | a 64 KiB random pool prefetched from `wx.getRandomValues` / `tt.getRandomValues` / the Alipay Worker's `crypto.getRandomValues`, replenished in the background as it runs low; when replenishment fails and the pool is exhausted it throws, **never degrading** to `Math.random` under any circumstances                                                                                      |
-| full-text search | the wasm is built with FTS5 and you can write SQL virtual tables directly; but `@aiao/rxdb-plugin-search` has not allowlisted this adapter                                                                                                                                                                                                                                                     |
+| full-text search | the wasm is built with FTS5 and you can write SQL virtual tables directly; but `@aiao/rx-plugin-search` has not allowlisted this adapter                                                                                                                                                                                                                                                       |
 
 :::
 
@@ -57,7 +57,7 @@ The host app only needs to copy the wasm into the mini-program bundle; the glue 
 
 - The source subpath is exported as `SUBFRAME_WASM_SUBPATH`; the target path inside the bundle is exported as `DEFAULT_WASM_PATH`.
 - The glue and the wasm are a pair; mixing across builds gives `LinkError`.
-- Taro (Vite) projects do not hand-copy build config — install `@aiao/rxdb-taro`; see [Taro (mini-program)](/frameworks/taro.md).
+- Taro (Vite) projects do not hand-copy build config — install `@aiao/rx-taro`; see [Taro (mini-program)](/frameworks/taro.md).
 
 ## Runtime bootstrap and database creation
 
@@ -161,7 +161,7 @@ no degradation.
 
 :::
 
-Three things must go into the bundle. Taro (Vite) projects prefer `miniProgramVitePlugins('alipay', appRoot)` from `@aiao/rxdb-taro/vite`
+Three things must go into the bundle. Taro (Vite) projects prefer `miniProgramVitePlugins('alipay', appRoot)` from `@aiao/rx-taro/vite`
 (see [Taro (mini-program)](/frameworks/taro.md#alipay-experimental)), which also handles real-global-object registration in the simulator; other bundlers copy by hand:
 
 ```text
@@ -211,16 +211,16 @@ mini-program runtimes have no `import.meta`, and the latter is recognized by vit
 (the bundle gains about 1 MB for nothing). Both branches are unreachable when `locateFile` + `instantiateWasm` are passed explicitly, so the host build replaces
 `import.meta.url` in the glue with an empty string.
 
-Taro (Vite) projects add one line `'@aiao/rxdb-taro'` to `plugins` in `config/index.ts` (WeChat, Douyin): this step, shipping the wasm into
+Taro (Vite) projects add one line `'@aiao/rx-taro'` to `plugins` in `config/index.ts` (WeChat, Douyin): this step, shipping the wasm into
 the bundle, binding Douyin's real global object, and raising Taro's hardcoded `es6` build target to es2020 are all handled by it; other vite projects assemble their own with
-`miniProgramVitePlugins()` from `@aiao/rxdb-taro/vite`. See [Taro (mini-program)](/frameworks/taro.md) for details.
+`miniProgramVitePlugins()` from `@aiao/rx-taro/vite`. See [Taro (mini-program)](/frameworks/taro.md) for details.
 
 ## Full-text search and FTS5
 
 - `@subframe7536/sqlite-wasm`'s build enables `ENABLE_FTS5`, so the mini-program side can create FTS5 virtual tables, and `rxdb_fts_bigram` is registered with the base class
   (Chinese needs it for bigram tokenization; otherwise a whole passage becomes a single token).
-- But `@aiao/rxdb-plugin-search`'s backend registry still marks `wa-sqlite-miniprogram` as `unverified`: registering the search plugin on this adapter throws
-  `SearchUnsupportedAdapterError` fail-fast. See the [plugin docs](/plugins/rxdb-plugin-search/README.md) for the allowlist and status.
+- But `@aiao/rx-plugin-search`'s backend registry still marks `wa-sqlite-miniprogram` as `unverified`: registering the search plugin on this adapter throws
+  `SearchUnsupportedAdapterError` fail-fast. See the [plugin docs](/plugins/rx-plugin-search/README.md) for the allowlist and status.
 - FTS5 behavior on real devices (WeChat base library) has no measurements yet.
 - Column names must not equal the table name in CREATE TABLE — FTS5 adds an extra column with the same name as the table when declaring the vtab; a collision is a duplicate column and only surfaces as the opaque
   `vtable constructor failed: <table>`.

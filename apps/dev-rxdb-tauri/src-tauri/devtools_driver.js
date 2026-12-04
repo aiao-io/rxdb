@@ -57,7 +57,7 @@
   const SCENARIO_CLOCK_ADVANCE_EVENT = 'devtools:scenario-clock-advance';
   /** 主窗口执行完推进之后的回执事件名，与 `setup_rxdb_desktop.ts` 的同名常量一致。 */
   const SCENARIO_CLOCK_ADVANCED_EVENT = 'devtools:scenario-clock-advanced';
-  const SOURCE = '@aiao/rxdb-devtools';
+  const SOURCE = '@aiao/rx-devtools';
   const PROTOCOL_V2 = 2;
   /**
    * 从 connector 的**第一帧**到等出 session 的预算；超时也要汇报，空着回去会让 e2e 只看到一个超时。

@@ -1,6 +1,6 @@
 import { EntityStaticType, EntityType } from '@aiao/rx';
-import type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rxdb-plugin-graph';
-import { GraphEntityType } from '@aiao/rxdb-plugin-graph';
+import type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rx-plugin-graph';
+import { GraphEntityType } from '@aiao/rx-plugin-graph';
 import { getRepositoryMethod, isFunction } from '@aiao/utils';
 import { computed, effect, Signal, signal } from '@angular/core';
 import { toLazySignal } from 'ngxtension/to-lazy-signal';

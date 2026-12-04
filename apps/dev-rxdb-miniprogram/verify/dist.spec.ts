@@ -4,7 +4,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-/** US-219 AC#1～3、AC#5：`@aiao/rxdb-taro` 接入后微信、抖音产物的构建前提。 */
+/** US-219 AC#1～3、AC#5：`@aiao/rx-taro` 接入后微信、抖音产物的构建前提。 */
 
 /** 默认断言本 demo；`VERIFY_DIST_APP_ROOT` 指向别的 Taro 项目时断言它的产物（US-219 AC#10 的 npm 安装路径）。 */
 const APP_ROOT = process.env['VERIFY_DIST_APP_ROOT'] ?? fileURLToPath(new URL('..', import.meta.url));

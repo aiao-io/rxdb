@@ -72,7 +72,7 @@ SELECT `USING (true)`、INSERT `WITH CHECK (owner = uid)`、UPDATE `USING (true)
 没有冲突，直接走 INSERT 分支，插入 `{"id":"c9","owner":null,"title":"ghost"}`：未下发的列全是 NULL。带 NOT NULL 列的表上则落回症状 1。
 
 **客户端后果（推断，读代码得出，未实跑）。** 症状 1～3 都让整个 `rxdb_mutations` 事务回滚，客户端走
-[`throwPushFailure()`](../../../packages/rxdb-plugin-sync/src/push-repository.ts)，水位线不推进，下一轮原样重发同一批。
+[`throwPushFailure()`](../../../packages/rx-plugin-sync/src/push-repository.ts)，水位线不推进，下一轮原样重发同一批。
 参考 demo [`apps/dev-rxdb-supabase`](../../../apps/dev-rxdb-supabase/src/app/todo-interactions.ts) 的 `persistCompleted()` 只改 `completed`，
 该应用的 Todo 按 Full 同步推送，所以「勾选一条 todo 之后该仓库的推送一直失败」在参考 demo 上就能触发。
 

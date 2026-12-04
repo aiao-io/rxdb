@@ -57,7 +57,7 @@ describe('isDevToolsMessage —— 严格协议校验（P0-1）', () => {
 
   /**
    * P0-1：扩展自建了一个**同名**的 `isDevToolsMessage`，只校验 envelope，
-   * 把核心库 `@aiao/rxdb-devtools` 的严校验整个遮住了 ——
+   * 把核心库 `@aiao/rx-devtools` 的严校验整个遮住了 ——
    * 而下游全部 `as` 盲转（`message.payload as { message: string }` 之类）。
    * 结果是页面里任意脚本都能用畸形 payload 打崩面板。
    *

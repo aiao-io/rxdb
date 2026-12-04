@@ -1,6 +1,6 @@
 import type { RuleGroup } from '@aiao/rx';
+import { useI18nRuntime } from '@aiao/rx-i18n-angular';
 import { injectQueryBuilder } from '@aiao/rx-model-angular/headless';
-import { useI18nRuntime } from '@aiao/rxdb-i18n-angular';
 import { ChangeDetectionStrategy, Component, computed, output } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';
 import { queryFields } from './article-model';

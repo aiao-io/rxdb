@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { CommitChangeSetPage, CommitLogEntry, WorkingTreeQueryState } from '@aiao/rxdb-plugin-working-tree';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import type { CommitChangeSetPage, CommitLogEntry, WorkingTreeQueryState } from '@aiao/rx-plugin-working-tree';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { ChevronDown, ChevronUp, Copy, GitCommitHorizontal } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { startDragResize } from '../utils/drag';

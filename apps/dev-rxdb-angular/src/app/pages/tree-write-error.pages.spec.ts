@@ -1,7 +1,7 @@
 import { RxDB } from '@aiao/rx';
+import { I18n } from '@aiao/rx-i18n';
+import { provideI18n } from '@aiao/rx-i18n-angular';
 import { SortableFileNode, SortableMenuSimple } from '@aiao/rx-test/entities';
-import { I18n } from '@aiao/rxdb-i18n';
-import { provideI18n } from '@aiao/rxdb-i18n-angular';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { treeMenuCatalogs } from '@modules/demo-i18n/tree-menu';

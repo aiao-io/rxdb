@@ -1,12 +1,12 @@
 /**
  * 声明了 `SyncType.QueryCache` 却缺插件时的运行期护栏（US-025 阶段 B：B3 / 阶段 D：D3）。
  *
- * 阶段 B 把 QueryCache 读引擎搬进 `@aiao/rxdb-plugin-querycache`，`SyncType.QueryCache`
+ * 阶段 B 把 QueryCache 读引擎搬进 `@aiao/rx-plugin-querycache`，`SyncType.QueryCache`
  * 这个枚举成员却必须留在核心 —— 策略轴闭合，`Repository` 构造里那处分支无从判定。
  * 于是核心多出一个指向「可能没装的插件」的取值，本文件盯的就是那个缺口。
  *
- * 阶段 D 之后缺口是**两个**：读引擎在 `@aiao/rxdb-plugin-querycache`，待提交写的查询
- * （出站队列）在 `@aiao/rxdb-plugin-sync`。所以一个 `SyncType.QueryCache` 实体要两个插件
+ * 阶段 D 之后缺口是**两个**：读引擎在 `@aiao/rx-plugin-querycache`，待提交写的查询
+ * （出站队列）在 `@aiao/rx-plugin-sync`。所以一个 `SyncType.QueryCache` 实体要两个插件
  * 才跑得起来 —— 出站队列这一半尤其不能缺席也不能兜底成空集：读引擎对账
  * （`planReconcile`）拿它把「远端没返回」和「本地离线写过」分开，空集会让每一条离线写
  * 都被当成孤儿删掉。两个缺口各有各的护栏，下面两个 describe 分别盯一个。
@@ -67,7 +67,7 @@ class PlainProduct extends EntityBase {
  *
  * @remarks
  * 核心包不能 devDepend 插件包（Nx 项目图会出环），所以核心侧一律用桩验接缝，
- * 真引擎的行为断言在 `@aiao/rxdb-plugin-querycache` 里。
+ * 真引擎的行为断言在 `@aiao/rx-plugin-querycache` 里。
  */
 const createEngineFactoryStub = (): QueryCacheEngineFactory => ({
   createSession: <T extends EntityType>(): QueryCacheSession<T> => ({
@@ -80,7 +80,7 @@ const createEngineFactoryStub = (): QueryCacheEngineFactory => ({
  * 最小出站队列桩：答「没有离线写占着」，同样不产生任何读行为。
  *
  * @remarks
- * 真队列在 `@aiao/rxdb-plugin-sync` 里读 `rxdb_change` / `rxdb_sync` 两张系统表，核心包
+ * 真队列在 `@aiao/rx-plugin-sync` 里读 `rxdb_change` / `rxdb_sync` 两张系统表，核心包
  * 同样不能 devDepend 它 —— 核心这一侧只证明槽位填上了护栏就放行。
  */
 const createOutboxStub = (): QueryCacheOutboxProvider => ({
@@ -147,7 +147,7 @@ describe('US-025 B3：没装 QueryCache 引擎时的启动护栏', () => {
 
     await expect(rxdb.connect('sqlite')).rejects.toThrow(RxDBMissingPluginError);
     await expect(rxdb.connect('sqlite')).rejects.toThrow(/CachedProduct/);
-    await expect(rxdb.connect('sqlite')).rejects.toThrow(/@aiao\/rxdb-plugin-querycache/);
+    await expect(rxdb.connect('sqlite')).rejects.toThrow(/@aiao\/rx-plugin-querycache/);
   });
 
   it('不静默降级为本地读：护栏拦下之后本地读的 duck 一次都不亮', async () => {
@@ -203,7 +203,7 @@ describe('US-025 D3：装了引擎却没装同步插件（查询出站队列）�
 
     await expect(rxdb.connect('sqlite')).rejects.toThrow(RxDBMissingPluginError);
     await expect(rxdb.connect('sqlite')).rejects.toThrow(/CachedProduct/);
-    await expect(rxdb.connect('sqlite')).rejects.toThrow(/@aiao\/rxdb-plugin-sync/);
+    await expect(rxdb.connect('sqlite')).rejects.toThrow(/@aiao\/rx-plugin-sync/);
     // 这一条是重点：引擎**已经装了**，还报「no engine is installed」会把人指向装好的那一半，
     // 于是照着错误提示做的每一步都不可能修好它。
     await expect(rxdb.connect('sqlite')).rejects.toThrow(/no outbox queue is installed/);

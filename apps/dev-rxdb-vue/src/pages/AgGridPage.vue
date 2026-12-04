@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { getEntityStatus } from '@aiao/rx';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { Todo } from '@aiao/rx-test/entities';
 import { injectRxDB } from '@aiao/rx-vue';
 import { formatErrorMessage, useToast } from '../app/composables/useToast';

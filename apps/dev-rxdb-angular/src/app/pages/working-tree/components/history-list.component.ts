@@ -1,4 +1,4 @@
-import type { CommitLogEntry, CommitLogPage, WorkingTreeQueryState } from '@aiao/rxdb-plugin-working-tree';
+import type { CommitLogEntry, CommitLogPage, WorkingTreeQueryState } from '@aiao/rx-plugin-working-tree';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { LucideHistory as History, LucideDynamicIcon, LucideMoreVertical as MoreVertical } from '@lucide/angular';

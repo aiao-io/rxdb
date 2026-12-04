@@ -19,8 +19,8 @@
 import { RxDB, SyncType, type EntityType, type Plugin } from '@aiao/rx';
 import type { TransactionFun } from '@aiao/rx-adapter-sqlite-core';
 import type { AdapterFactory } from '@aiao/rx-adapter-sqlite-core/testing';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { queryCountOf, registerQueryCount, type EncryptedAdapterFactory } from '@aiao/rx-test/encrypted';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

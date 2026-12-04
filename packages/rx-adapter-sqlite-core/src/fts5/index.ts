@@ -2,7 +2,7 @@
  * SQLite FTS5 DDL 工具集
  *
  * 提供为 RxDB collection 自动生成 FTS5 虚拟表与同步 trigger 的纯函数，被
- * `@aiao/rxdb-plugin-search` 在挂载阶段调用。
+ * `@aiao/rx-plugin-search` 在挂载阶段调用。
  *
  * @packageDocumentation
  */

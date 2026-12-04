@@ -1,4 +1,4 @@
-import { createDevToolsV2Message, isDevToolsMessage as isStrictDevToolsMessage } from '@aiao/rxdb-devtools';
+import { createDevToolsV2Message, isDevToolsMessage as isStrictDevToolsMessage } from '@aiao/rx-devtools';
 import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -77,7 +77,7 @@ describe('forwardPageMessage', () => {
 
 describe('createBridgePing', () => {
   it('passes the connector 的严格校验，才能唤醒页面重新握手', () => {
-    // connector 用的是 @aiao/rxdb-devtools 的严格守卫（envelope 必须精确匹配），
+    // connector 用的是 @aiao/rx-devtools 的严格守卫（envelope 必须精确匹配），
     // 比扩展内部的宽松守卫更挑剔；bridge 自造的 PING 必须过这一关。
     expect(isStrictDevToolsMessage(createBridgePing())).toBe(true);
   });

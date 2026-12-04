@@ -190,15 +190,15 @@ SQLite-side transactions use `BEGIN IMMEDIATE` rather than bare `BEGIN`: the wri
 
 Combinations outside the matrix are rejected by `assertDesktopSqliteStorage` with `unsupported_runtime_engine` — no silent degradation. The host side needs a Node runtime (built-in `node:sqlite` on the SQLite side; the ability to load `@electric-sql/pglite` on the PGlite side); the package is verified on Node 26 and Electron 43, earlier versions are unverified.
 
-**Full-text search is still unavailable for both families**: `@aiao/rxdb-plugin-search`'s allowlist only contains in-browser engines (`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`); neither desktop adapter name is in the list, so `createRxDatabase` throws `SearchUnsupportedAdapterError` — no degradation, no `.search`.
+**Full-text search is still unavailable for both families**: `@aiao/rx-plugin-search`'s allowlist only contains in-browser engines (`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`); neither desktop adapter name is in the list, so `createRxDatabase` throws `SearchUnsupportedAdapterError` — no degradation, no `.search`.
 
 ## The `./desktop` entry of rxdb-plugin-storage
 
-Desktop file storage and the desktop database belong to one backup domain and use **the same host channel**: the file host is `createElectronFileHost`, exported from the `/host` entry, with no new preload method. Usage is documented in [rxdb-plugin-storage docs](/plugins/rxdb-plugin-storage/README.md):
+Desktop file storage and the desktop database belong to one backup domain and use **the same host channel**: the file host is `createElectronFileHost`, exported from the `/host` entry, with no new preload method. Usage is documented in [rxdb-plugin-storage docs](/plugins/rx-plugin-storage/README.md):
 
 ```typescript
-import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
+import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 
 rxdb.use(rxDBPluginStorage, {
   rootDir: 'files',

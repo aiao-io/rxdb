@@ -56,8 +56,8 @@ export interface RxDBClientCLIentGeneratorOptions extends RxDBClientGeneratorOpt
    * ```jsonc
    * {
    *   "repositoryGenerators": [
-   *     "@aiao/rxdb-plugin-tree/generator#TreeRepositoryGenerator",
-   *     "@aiao/rxdb-plugin-graph/generator#GraphRepositoryGenerator"
+   *     "@aiao/rx-plugin-tree/generator#TreeRepositoryGenerator",
+   *     "@aiao/rx-plugin-graph/generator#GraphRepositoryGenerator"
    *   ]
    * }
    * ```

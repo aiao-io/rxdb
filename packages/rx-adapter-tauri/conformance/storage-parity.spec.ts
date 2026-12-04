@@ -4,7 +4,7 @@
  * @remarks
  * 与 OPFS、Electron 两个后端跑的是同一份套件、同一份断言，只换了后端装配方式——这是
  * 「Tauri 路径下 storage 的对外行为与其它后端一致」这句话的全部证据。套件本身在
- * `@aiao/rxdb-plugin-storage/testing`，本文件只负责「怎么把 Rust 宿主装成一个后端」。
+ * `@aiao/rx-plugin-storage/testing`，本文件只负责「怎么把 Rust 宿主装成一个后端」。
  *
  * 被测对象是**真的 Rust 进程 + 真实临时目录**：请求经 `createTauriHostTransport` 编码后
  * 走 stdin 进程边界，与生产路径上除了最外层那根管子之外完全同源。
@@ -15,12 +15,8 @@
  * @vitest-environment happy-dom
  */
 
-import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
-import {
-  isTemporaryStorageName,
-  storageBackendParitySuite,
-  type ParityBackend
-} from '@aiao/rxdb-plugin-storage/testing';
+import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
+import { isTemporaryStorageName, storageBackendParitySuite, type ParityBackend } from '@aiao/rx-plugin-storage/testing';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

@@ -35,7 +35,7 @@ pnpm add @aiao/rx @aiao/rx-adapter-http
 # 行缓存用的本地适配器（按需二选一）
 pnpm add @aiao/rx-adapter-wa-sqlite
 # QueryCache 读写整条路径横跨三个插件包，缺一个 connect() 就抛
-pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
+pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 ```
 
 > peerDependencies：`@aiao/rx`、`rxjs` ^7.8。无运行时依赖，请求走全局 `fetch`。
@@ -72,7 +72,7 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 | `local`  | 任一 SQLite 适配器（**你注册**） | 行缓存：`getMetadataByIds` / `upsertMany` / `deleteByIds`         |
 
 读引擎本身是第三样东西，也要你装，而且不止一个包：`SyncType.QueryCache` 的读路径住在
-`@aiao/rxdb-plugin-querycache`，离线写出站住在 `@aiao/rxdb-plugin-sync`，后者又
+`@aiao/rx-plugin-querycache`，离线写出站住在 `@aiao/rx-plugin-sync`，后者又
 `inject: ['plugin:history']`——三个包缺一个，`connect()` 就以 `RxDBMissingPluginError`
 拒绝，不会静默退化成本地查询。对照表见
 [历史与同步拆包](../../website/docs/migration/history-sync-plugins.md)。
@@ -84,9 +84,9 @@ QueryCache 需要两个适配器，本包只占 **remote** 那一个：
 import { RxDB, SyncType } from '@aiao/rx';
 import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
 const rxdb = new RxDB({
   dbName: 'catalog',

@@ -9,7 +9,7 @@
  * 公共实体自身有没有声明同一条索引，由 `src/entity-model-contract.spec.ts` 的元数据断言负责。
  */
 import { PropertyType } from '@aiao/rx';
-import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
+import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 
 /** 夹具实体的 namespace，避免与 demo 实体撞表。 */
 const NAMESPACE = 'tree-unique-fixtures';

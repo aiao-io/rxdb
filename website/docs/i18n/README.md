@@ -1,13 +1,13 @@
 # 客户端国际化
 
-`@aiao/rxdb-i18n` 提供框架无关的 ICU MessageFormat 消息运行时，以及数字、日期和相对时间格式化。静态目录无需数据库；语言偏好、应用覆盖与缺失文案诊断可按需存入 RxDB。
+`@aiao/rx-i18n` 提供框架无关的 ICU MessageFormat 消息运行时，以及数字、日期和相对时间格式化。静态目录无需数据库；语言偏好、应用覆盖与缺失文案诊断可按需存入 RxDB。
 
 ## 静态目录与接入状态
 
 当前包族尚未进入 npm 发布集合，先从仓库工作区验证。包名与代码示例描述当前 main 的接入方式，不能把工作区的 `0.0.28` 当作这些包已经发布的证明。本地运行入口见[能力与示例](../getting-started/capabilities.md)。
 
 ```ts
-import { I18n } from '@aiao/rxdb-i18n';
+import { I18n } from '@aiao/rx-i18n';
 
 const runtime = new I18n({
   defaultLocale: 'zh-Hans',
@@ -37,7 +37,7 @@ await runtime.setLocale('zh-Hans');
 | Vue     | 祖先组件 setup 中调用 `provideI18n(runtime)`         | 只读 Ref，脚本读取 `locale.value` |
 
 ```tsx
-import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
+import { I18nProvider, useI18n } from '@aiao/rx-i18n-react';
 
 function Greeting() {
   const { t, setLocale } = useI18n();
@@ -60,7 +60,7 @@ function App() {
 在第一次 `init()` / `connect()` 之前，把 `i18nEntities()` 加入 RxDB 的 `entities`。将数据库传给运行时，先 `await runtime.init()` 再展示依赖语言的首屏：
 
 ```ts
-import { I18n, i18nEntities } from '@aiao/rxdb-i18n';
+import { I18n, i18nEntities } from '@aiao/rx-i18n';
 
 // 创建数据库时：entities: [...applicationEntities, ...i18nEntities()]
 const runtime = new I18n({ rxdb, defaultLocale: 'zh-Hans', catalogs });

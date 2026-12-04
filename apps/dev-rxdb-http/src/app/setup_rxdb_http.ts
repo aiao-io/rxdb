@@ -1,10 +1,10 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { i18nEntities, RemoteMessageEntry } from '@aiao/rxdb-i18n';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { i18nEntities, RemoteMessageEntry } from '@aiao/rx-i18n';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { checkOPFSAvailable } from '@aiao/utils';
 import {
   recordChangeFeedNotification,
@@ -160,7 +160,7 @@ export default (): RxDB => {
     // 而不是静默退化成本地查询。
     .use(rxDBPluginQueryCache)
     // 读引擎只是一半。对账要拿「哪些 id 还被离线写占着」把「远端没返回」和「本地写过」
-    // 分开，那个出站队列自 US-025 阶段 D 起归 `@aiao/rxdb-plugin-sync`；本 demo 的
+    // 分开，那个出站队列自 US-025 阶段 D 起归 `@aiao/rx-plugin-sync`；本 demo 的
     // 本地优先写（D5）也靠它在回网时重放。核心对这一槽同样不做兜底——当空集等于
     // 把每条离线写当孤儿删掉，所以缺席时 `connect()` 直接抛。
     //
@@ -216,7 +216,7 @@ const clientIdHeader = (enabled: boolean, instance: RxDB): Record<string, string
  * 真正要读 `entityManager` 的命令得等面板接上，那已经在首屏之后很久。
  */
 const connectDevTools = (instance: RxDB): void => {
-  void import('@aiao/rxdb-devtools').then(({ getDevToolsConnector }) => {
+  void import('@aiao/rx-devtools').then(({ getDevToolsConnector }) => {
     getDevToolsConnector().init(instance, getEntityMetadata);
   });
 };

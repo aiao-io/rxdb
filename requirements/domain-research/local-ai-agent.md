@@ -57,7 +57,7 @@
 给智能体提供虚拟环境（git worktree / 文件系统隔离）的**真实价值场景**：
 
 - agent 写代码 / 改文件需要隔离工作区，做错丢弃、做好合并——git worktree 是标准做法
-- agent 多方案尝试（A/B 分支各试一遍）、回滚、比较——[working-tree 插件](../../packages/rxdb-plugin-working-tree)
+- agent 多方案尝试（A/B 分支各试一遍）、回滚、比较——[working-tree 插件](../../packages/rx-plugin-working-tree)
   的分支 / 切换 / 冲突检测已交付（epic-006），正是「数据层虚拟环境」的内核
 - agent 的实验性写入不污染主库——分支隔离的数据库状态
 

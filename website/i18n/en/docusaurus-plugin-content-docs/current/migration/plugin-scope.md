@@ -151,7 +151,7 @@ When two storage plugin instances are installed on the same RxDB instance, the l
 
 ### The search plugin no longer calls `connect()` itself
 
-`@aiao/rxdb-plugin-search` used to call `db.connect(localAdapterName)` inside `install()` to bring the connection up. Now it declares `inject: ['adapter:local']`, and the dispatcher installs it after the local adapter is ready — the plugin no longer connects for you.
+`@aiao/rx-plugin-search` used to call `db.connect(localAdapterName)` inside `install()` to bring the connection up. Now it declares `inject: ['adapter:local']`, and the dispatcher installs it after the local adapter is ready — the plugin no longer connects for you.
 
 ```diff
  db.use(rxDBPluginSearch);

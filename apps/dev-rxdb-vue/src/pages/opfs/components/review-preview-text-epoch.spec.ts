@@ -1,5 +1,5 @@
-import { I18n } from '@aiao/rxdb-i18n';
-import { I18N } from '@aiao/rxdb-i18n-vue';
+import { I18n } from '@aiao/rx-i18n';
+import { I18N } from '@aiao/rx-i18n-vue';
 import { fileCatalogs } from '@modules/demo-i18n/files';
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';

@@ -14,7 +14,7 @@ export interface CheckConstraintSuiteDatabaseOptions {
   /** 参与建表的实体。 */
   readonly entities: readonly EntityType[];
   /**
-   * 是否在 `connect()` 之前安装历史插件（`@aiao/rxdb-plugin-history`）。
+   * 是否在 `connect()` 之前安装历史插件（`@aiao/rx-plugin-history`）。
    *
    * @remarks
    * 区间排他的 AC#14 要走 undo / redo 与切分支重放。`@aiao/rx-test` 不依赖插件包，由 runner 安装。
@@ -26,7 +26,7 @@ export interface CheckConstraintSuiteDatabaseOptions {
  * 套件用到的 `versionManager` 子集。
  *
  * @remarks
- * 这是**结构类型**，不是核心 `RxDB` 上的成员：历史 / 撤销重做 / 分支住在 `@aiao/rxdb-plugin-history`
+ * 这是**结构类型**，不是核心 `RxDB` 上的成员：历史 / 撤销重做 / 分支住在 `@aiao/rx-plugin-history`
  * 里。本包因此不 `import` 那个插件，只写下套件需要的形状；装插件并交回 `rxdb.versionManager`
  * 是 runner 的活（`history: true` 时）。
  */

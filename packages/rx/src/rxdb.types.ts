@@ -70,7 +70,7 @@ export interface IRepositoryConfig<RT extends RepositoryInstance = RepositoryIns
    * @example
    * ```typescript
    * rxdb.repository('TreeRepository', {
-   *   class: TreeRepository, // 来自 @aiao/rxdb-plugin-tree
+   *   class: TreeRepository, // 来自 @aiao/rx-plugin-tree
    *   unsupportedSyncTypes: {
    *     [SyncType.QueryCache]: '树查询依赖本地完整的祖先链，而缓存只覆盖查过的 where 命中的行。'
    *   }
@@ -90,7 +90,7 @@ export interface IRepositoryConfig<RT extends RepositoryInstance = RepositoryIns
    * @example
    * ```typescript
    * rxdb.repository('GraphRepository', {
-   *   class: GraphRepository, // 来自 @aiao/rxdb-plugin-graph
+   *   class: GraphRepository, // 来自 @aiao/rx-plugin-graph
    *   unsupportedPermissionRules: 'addEdge() 直写边表、不经门面写入口，规则判定管不到这些写。'
    * });
    * ```

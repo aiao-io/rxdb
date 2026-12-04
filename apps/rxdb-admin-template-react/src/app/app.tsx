@@ -1,8 +1,8 @@
 import type { EntityType } from '@aiao/rx';
+import type { MenuNode } from '@aiao/rx-admin';
+import { AdminLayout, AdminShellProvider } from '@aiao/rx-admin-react';
+import { I18nProvider, useI18n } from '@aiao/rx-i18n-react';
 import { RxDBProvider, useCount, useRxDB } from '@aiao/rx-react';
-import type { MenuNode } from '@aiao/rxdb-admin';
-import { AdminLayout, AdminShellProvider } from '@aiao/rxdb-admin-react';
-import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
 import { Database } from 'lucide-react';
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';

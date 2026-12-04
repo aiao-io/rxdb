@@ -4,7 +4,7 @@ import {
   normalizeDirectoryPath,
   type StorageBrowserEntry,
   type StorageFileMeta
-} from '@aiao/rxdb-plugin-storage';
+} from '@aiao/rx-plugin-storage';
 import { fileError } from '@modules/demo-i18n/files';
 import { ref } from 'vue';
 import { useToast } from '../../../app/composables/useToast';

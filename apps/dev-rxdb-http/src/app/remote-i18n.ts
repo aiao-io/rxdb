@@ -1,5 +1,5 @@
 import { getEntityMetadata, type RxDB } from '@aiao/rx';
-import { I18n } from '@aiao/rxdb-i18n';
+import { I18n } from '@aiao/rx-i18n';
 
 export const REMOTE_I18N_NAMESPACE = 'http-demo';
 export const REMOTE_I18N_KEYS = ['greeting', 'status'] as const;
@@ -18,7 +18,7 @@ export const createHttpI18n = (rxdb: RxDB): I18n => {
       }
     ]
   });
-  void import('@aiao/rxdb-devtools').then(({ getDevToolsConnector }) => {
+  void import('@aiao/rx-devtools').then(({ getDevToolsConnector }) => {
     getDevToolsConnector().init(rxdb, getEntityMetadata, { i18n, mutationPolicy: 'allow' });
   });
   return i18n;

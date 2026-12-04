@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { CodeEditor } from '@aiao/code-editor-vue';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { zipSync } from 'fflate';
 import { computed, ref, watch } from 'vue';
 import { useTheme } from '../app/composables/useTheme';

@@ -71,8 +71,8 @@ pnpm add @aiao/rx-adapter-wa-sqlite
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { Todo } from './entities/Todo';
 
 const rxdb = new RxDB({
@@ -86,7 +86,7 @@ const rxdb = new RxDB({
   }
 });
 
-// 推拉同步住在 `@aiao/rxdb-plugin-sync`，它 `inject: ['plugin:history']`，两个都要装；
+// 推拉同步住在 `@aiao/rx-plugin-sync`，它 `inject: ['plugin:history']`，两个都要装；
 // 不装的话 `rxdb.syncManager` 这个槽位根本不存在（core 不做 fallback 兜底）。
 // 必须早于 `connect()`——插件是在那一刻装上的。
 rxdb.use(rxDBPluginHistory);
@@ -371,13 +371,13 @@ class SupabaseTreeRepository<T> extends SupabaseRepository<T> {
 
 ```bash
 # 一键：自动起容器 + 初始化 + 跑测试（test 目标 dependsOn: test-env）
-pnpm nx test rxdb-adapter-supabase
+pnpm  nx test rx-adapter-supabase
 
 # 覆盖率
-pnpm nx test rxdb-adapter-supabase --coverage
+pnpm  nx test rx-adapter-supabase --coverage
 
 # 用完手动清理（只清理本 checkout 自己起的容器/project，不影响其他 checkout）
-pnpm nx run rxdb-adapter-supabase:test-env-down
+pnpm  nx run rx-adapter-supabase:test-env-down
 ```
 
 `test-env` 按本 checkout 的绝对路径派生专属的 compose project 名和五个容器名（`docker/supabase-ci-identity.sh`），Kong 端口交给 docker 动态分配后落盘；`test` 目标据此拼 `VITE_SUPABASE_URL`，`VITE_SUPABASE_KEY` 仍取自 `docker/docker-compose.ci.yml`。这样多个 checkout 在同一台机器上并行跑 `test-env` 不会互相撞容器名/端口（RV-036）。容器与初始化脚本见 [docker/](https://github.com/aiao-io/rxdb/tree/main/docker)。
@@ -390,8 +390,8 @@ pnpm nx run rxdb-adapter-supabase:test-env-down
 ## 开发
 
 ```bash
-pnpm nx build rxdb-adapter-supabase
-pnpm nx lint rxdb-adapter-supabase
+pnpm  nx build rx-adapter-supabase
+pnpm  nx lint rx-adapter-supabase
 ```
 
 ## License

@@ -39,10 +39,10 @@ const query = queryBuilder.toRxDBQuery();
 
 ## Internationalization
 
-Register the bundled catalogs with `@aiao/rxdb-i18n` when the model UI should follow the application locale.
+Register the bundled catalogs with `@aiao/rx-i18n` when the model UI should follow the application locale.
 
 ```ts
-import { I18n } from '@aiao/rxdb-i18n';
+import { I18n } from '@aiao/rx-i18n';
 import { modelEnMessages, modelMessages } from '@aiao/rx-model';
 
 const i18n = new I18n({

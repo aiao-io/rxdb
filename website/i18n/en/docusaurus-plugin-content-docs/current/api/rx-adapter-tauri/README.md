@@ -175,7 +175,7 @@ Program logic should read `error.code`, not match message text (messages are pre
 | `transaction_not_found`      | The transaction ID does not exist, has ended, or does not belong to this session; no statement was executed      |
 | `transaction_unavailable`    | Timed out waiting to open a transaction; another transaction occupies the connection; no data loss, retry works  |
 
-The last six only occur on the file-storage path (the desktop backend of `@aiao/rxdb-plugin-storage`) and the transaction path.
+The last six only occur on the file-storage path (the desktop backend of `@aiao/rx-plugin-storage`) and the transaction path.
 
 `RxDBAdapterDesktopErrorCode` has five more codes — `restore_in_progress` / `restore_incomplete` / `target_not_empty` / `cleanup_pending` / `unsupported_operation` — that belong only to Electron's PGlite host (US-217); the Rust host never emits them. Backup and restore failures on the Tauri side are always `RxDBBackupError`; see "Backup and restore".
 
@@ -195,7 +195,7 @@ The current version is 2: US-217 added the `mute` request for restore and raised
 
 `sqlite-tauri` can write an entire database as a `.rxdb-backup` archive stream and restore it into an **empty, unconnected** target. The implementation is shared with the browser-side SQLite adapters and Electron's `sqlite-electron`; for archive format, compatibility checks, and interruption/cleanup semantics see ["Backup and restore" in `@aiao/rx-adapter-sqlite-core`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-sqlite-core#备份与恢复). Both ends stream chunk by chunk, and failures always throw a distinguishable `RxDBBackupError` (branch on `error.code`), never report success.
 
-> **External files are outside the backup scope.** The archive contains only the database itself; the result and the manifest's `scope` are always `{ database: 'included', externalFiles: 'excluded' }`. Files placed by the `@aiao/rxdb-plugin-storage` desktop backend in the file host root must be backed up and restored separately.
+> **External files are outside the backup scope.** The archive contains only the database itself; the result and the manifest's `scope` are always `{ database: 'included', externalFiles: 'excluded' }`. Files placed by the `@aiao/rx-plugin-storage` desktop backend in the file host root must be backed up and restored separately.
 
 Input and output streams are provided by the caller (`ReadableStream<Uint8Array>` / `WritableStream<Uint8Array>`): this package opens no file pickers and grants the WebView no arbitrary paths; where to write and where to read from is up to the host application.
 

@@ -39,7 +39,7 @@ INVEST 检查清单:
 
     条件放宽后，进度之前、刚变得匹配的行永远拉不到。
 
-  - 离开条件的行不会自动从本地删除，要手动调 [`syncManager.cleanupExpired()`](../../../packages/rxdb-plugin-sync/src/cleanup-expired.ts)，遇到不能取反的操作符会报错（`Cannot invert operator`）。
+  - 离开条件的行不会自动从本地删除，要手动调 [`syncManager.cleanupExpired()`](../../../packages/rx-plugin-sync/src/cleanup-expired.ts)，遇到不能取反的操作符会报错（`Cannot invert operator`）。
 - **换账号不隔离。** 同一个本地库换了身份，上一个账号同步下来的行仍在本地。
 
 ## 交付阶段
@@ -117,7 +117,7 @@ INVEST 检查清单:
 ## 实现文件
 
 - `docker/sql/` — 日志的分区列与索引、触发器写分区与行换区、`rxdb_caller_buckets()`、按区快照与按区拉取的函数、分区 RLS、测试夹具
-- `packages/rxdb-plugin-sync/` — 按区进度、加入与退出区、条件指纹、自动清理、身份绑定守卫、按身份算库名的工具
+- `packages/rx-plugin-sync/` — 按区进度、加入与退出区、条件指纹、自动清理、身份绑定守卫、按身份算库名的工具
 - `packages/rx-adapter-supabase/` — 按区拉取与快照；真栈契约测试
 - `website/docs/` — 按授权分区同步
 

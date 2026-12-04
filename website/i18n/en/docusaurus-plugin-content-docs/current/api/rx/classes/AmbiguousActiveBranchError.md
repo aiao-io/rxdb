@@ -81,7 +81,7 @@ Stable error code, always `'ambiguous_active_branch'`
 #### Remarks
 
 A literal rather than `CommitErrorCode.ambiguous_active_branch`: that code table ships with the commit capability into
-`@aiao/rxdb-plugin-working-tree`, while this guard is a branch topology invariant that stays in the core. The core depending
+`@aiao/rx-plugin-working-tree`, while this guard is a branch topology invariant that stays in the core. The core depending
 on a plugin for a single string would make "not installing the plugin" impossible again.
 
 The two sides cannot drift: the code table is a const object, not an `enum` (see the rationale stated by the plugin-side

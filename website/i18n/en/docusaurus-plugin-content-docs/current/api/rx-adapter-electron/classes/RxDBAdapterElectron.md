@@ -1399,7 +1399,7 @@ The logical names (the base class's copy) plus the name this family actually cre
 
 #### Remarks
 
-The whole point of the override is **to keep the rule in one place**: names come from get\_table\_name\_by\_metadata, the same function used by table creation, queries, and triggers. Before this, `@aiao/rxdb-plugin-working-tree`'s versioned domain assembled its own copy by `'$'`; change the assembly, and that copy does not error — it just starts failing to recognize this table, and the raw-write gate silently lets it through.
+The whole point of the override is **to keep the rule in one place**: names come from get\_table\_name\_by\_metadata, the same function used by table creation, queries, and triggers. Before this, `@aiao/rx-plugin-working-tree`'s versioned domain assembled its own copy by `'$'`; change the assembly, and that copy does not error — it just starts failing to recognize this table, and the raw-write gate silently lets it through.
 
 The base class's logical names are kept rather than returning only the folded name: raw judgment prefers to **recognize one name too many** — an extra recognition only blocks a statement that would not run on this backend anyway; the one missed is exactly the name a capture-bypassing write would use.
 

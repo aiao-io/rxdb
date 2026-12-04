@@ -581,7 +581,7 @@ function fun_regexp(sqlite3: SQLiteAPI, db: number): void {
  * 注册 `rxdb_fts_bigram(text)`：FTS5 写入侧的 CJK bigram 变换。
  *
  * @remarks
- * 由 `@aiao/rxdb-plugin-search` 生成的 FTS trigger 与 backfill SQL 调用。
+ * 由 `@aiao/rx-plugin-search` 生成的 FTS trigger 与 backfill SQL 调用。
  * 与查询侧 `compileCjkToken` 共用 `@aiao/rx-adapter-sqlite-core` 里的同一份实现——
  * 两侧切分方式只要不一致，索引就整体失配。
  * `NULL` 原样返回（FTS5 视作空内容），非 CJK 文本零改动。

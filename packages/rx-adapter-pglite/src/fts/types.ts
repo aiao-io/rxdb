@@ -2,7 +2,7 @@
  * FTS 字段描述符。
  *
  * 与 `@aiao/rx-adapter-sqlite-core/fts5` 的 `FtsField` 形状完全一致，
- * 便于上层（如 `@aiao/rxdb-plugin-search`）以同一份 schema 元数据驱动两套后端。
+ * 便于上层（如 `@aiao/rx-plugin-search`）以同一份 schema 元数据驱动两套后端。
  *
  * @public
  */

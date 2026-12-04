@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import {
   LucideDatabase as Database,

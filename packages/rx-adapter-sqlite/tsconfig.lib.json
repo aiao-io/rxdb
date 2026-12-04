@@ -37,19 +37,19 @@
       "path": "../rx/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-working-tree/tsconfig.lib.json"
+      "path": "../rx-plugin-working-tree/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-tree/tsconfig.lib.json"
+      "path": "../rx-plugin-tree/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-sync/tsconfig.lib.json"
+      "path": "../rx-plugin-sync/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-querycache/tsconfig.lib.json"
+      "path": "../rx-plugin-querycache/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../rx-plugin-history/tsconfig.lib.json"
     }
   ]
 }

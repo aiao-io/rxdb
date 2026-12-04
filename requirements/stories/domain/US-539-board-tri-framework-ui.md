@@ -228,14 +228,14 @@ RxDB 实例，它的历史不包含宿主其他页面的写入。
 | 路径                                                                               | 阶段 | 职责                                                                                                                                     |
 | ---------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/rxdb-plugin-board-{angular,react,vue}/`                                  | A    | 已建；三端看板视图、指针事件采集、本列排序、详情面板 / 标签 / 历史 / 备份接线与恢复中门禁；外壳 `BoardShell`（启动选择 / 工具栏 / 确认） |
-| `packages/rxdb-plugin-board/src/board-shell.ts`                                    | A    | 外壳编排 `BoardShellController`：活动位置、恢复到新库名后整页重载读回、跨页恢复中与切库重载（驱动 `restoreStateMachine`）                |
+| `packages/rx-plugin-board/src/board-shell.ts`                                      | A    | 外壳编排 `BoardShellController`：活动位置、恢复到新库名后整页重载读回、跨页恢复中与切库重载（驱动 `restoreStateMachine`）                |
 | `apps/dev-rxdb-{angular,react,vue}/` 及对应 `-e2e`                                 | A    | 看板页（外壳 + sqlite-wasm idb 实例工厂）；三端 Playwright（真实拖拽、axe、截止日、`board-restore.spec.ts` 恢复与跨页门禁）              |
 | `modules/e2e-parity/`                                                              | A    | 看板专用归一化与 golden，与 entity-model 对拍同目录、各自一份                                                                            |
-| `packages/rxdb-plugin-board/src/testing/release-board-dataset.ts`                  | A    | 已建；三端与 US-540 共用确定性种子                                                                                                       |
+| `packages/rx-plugin-board/src/testing/release-board-dataset.ts`                    | A    | 已建；三端与 US-540 共用确定性种子                                                                                                       |
 | `packages/rxdb-plugin-board-{angular,react,vue}/`                                  | B    | 板内搜索领域源的三端接线、分页、切板失效与结果定位                                                                                       |
-| `packages/rxdb-plugin-board/src/{filter,keyboard,popover,palette,due-status}.ts`   | C    | 三端共用纯函数：筛选语法 / 匹配 / 补全 / 点击即筛选、网格焦点与键盘移动目标、弹层定位、标签预设色、截止日状态                            |
-| `packages/rxdb-plugin-board/board.css`                                             | C    | 三端共用样式（`rxb-` 前缀、宿主主题 token 回落 GitHub 配色、暗色）；`./board.css` 子路径，三个绑定包以同名 `./board-view.css` 子路径交付 |
-| `packages/rxdb-plugin-board/src/detail-service.ts`                                 | C    | `saveTaskFields`：即改即存，字段级冲突检测，一次调用一个事务                                                                             |
+| `packages/rx-plugin-board/src/{filter,keyboard,popover,palette,due-status}.ts`     | C    | 三端共用纯函数：筛选语法 / 匹配 / 补全 / 点击即筛选、网格焦点与键盘移动目标、弹层定位、标签预设色、截止日状态                            |
+| `packages/rx-plugin-board/board.css`                                               | C    | 三端共用样式（`rxb-` 前缀、宿主主题 token 回落 GitHub 配色、暗色）；`./board.css` 子路径，三个绑定包以同名 `./board-view.css` 子路径交付 |
+| `packages/rx-plugin-board/src/detail-service.ts`                                   | C    | `saveTaskFields`：即改即存，字段级冲突检测，一次调用一个事务                                                                             |
 | `packages/rxdb-plugin-board-{angular,react,vue}/`                                  | C    | 看板 v2 视图：根层弹层、选择器、对话框、叠加侧栏、筛选条、键盘体系、带撤销的提示                                                         |
 | `apps/dev-rxdb-board/`、`apps/dev-rxdb-{angular,react,vue}-e2e/src/board*.spec.ts` | C    | demo 外壳（启动页卡片、顶部应用栏、应用内确认）；三端共用 e2e 契约（同内容三副本）                                                       |
 

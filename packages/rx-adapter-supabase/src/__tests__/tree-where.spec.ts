@@ -15,8 +15,8 @@
  */
 
 import { RxDB, SyncType, type UUID } from '@aiao/rx';
+import { rxDBPluginTree, type FindTreeOptions } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
-import { rxDBPluginTree, type FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import type { SupabaseTreeRepository } from '../SupabaseTreeRepository.js';
@@ -59,7 +59,7 @@ describe('SUPA-003 — 树查询应用 FindTreeOptions.where', () => {
       entities: [MenuLarge],
       sync: { remote: { adapter: 'supabase' }, type: SyncType.None }
     });
-    // 树实体的 `TreeRepository` 由 `@aiao/rxdb-plugin-tree` 注册，不装插件 `init()` 直接抛。
+    // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
     rxdb.use(rxDBPluginTree);
 
     rxdb.adapter('supabase', async db => new RxDBAdapterSupabase(db, { client: createAuthenticatedTestClient() }));

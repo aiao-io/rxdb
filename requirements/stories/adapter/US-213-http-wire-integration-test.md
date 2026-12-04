@@ -51,7 +51,7 @@ INVEST 检查清单:
 - 改 `src/` 生产代码（`transport.ts` / `RxDBAdapterHttp.ts` 等）。本故事是纯测试资产；若参考后端暴露「协议文档无法实现」，那是协议缺陷，另开 bug 处理，不在本故事内修
 - **动 `src/__tests__/` 下任何文件**，包括「把 `createLocalAdapter` 抽成共享 fixture」。理由见[「本地适配器 fixture 自带一份」](#本地适配器-fixture-自带一份)
 - 为 transport 增加可注入的 `fetch` / 客户端覆盖点（US-212 阶段 A 明确「不提供 transport 覆盖点」）
-- 真实 sqlite 本地适配器。本地行缓存用 `tests/` 自带的内存替身——wire 层是本故事重点，本地落盘已有 `@aiao/rxdb-plugin-querycache` 的套件覆盖
+- 真实 sqlite 本地适配器。本地行缓存用 `tests/` 自带的内存替身——wire 层是本故事重点，本地落盘已有 `@aiao/rx-plugin-querycache` 的套件覆盖
 - 多语言后端的对照实现（Go / Python / Java 各写一个 server）。参考后端只写 node 一版，多语言是协议文档的阅读验收，不在此落地
 - 非 QueryCache 的 Full / Filter 变更流同步测试
 - 把参考后端作为公开 API / 发布产物（它只活在测试目录，不进 `dist`）
@@ -73,7 +73,7 @@ INVEST 检查清单:
 
 **`offlineFallback` 的降级行为不在本故事的验收面内**，AC#13 / #15 因此落在方式 ①。
 [`FindOptions.offlineFallback`](../../../packages/rx/src/repository/query-options.interface.ts) 是公开字段，
-[`QueryCachePrimaryRepository.find()`](../../../packages/rxdb-plugin-querycache/src/query-cache-primary.ts)
+[`QueryCachePrimaryRepository.find()`](../../../packages/rx-plugin-querycache/src/query-cache-primary.ts)
 把它透传给引擎；但降级发生在引擎的 `QueryCacheEngine#wrapWithOfflineFallback()`，而本故事的断言主体是
 wire 层与适配器 transport。于是本故事只断言**降级判据本身**（`HttpResponseError` 带数字 `status`、
 `isNetworkError` 判 `false` / `true`），「吞不吞成缓存命中」由 core 侧的
@@ -236,7 +236,7 @@ AC#3 存在的理由：`http-protocol.md` 里翻译风险最高的一节就是 R
 余行、各自演进，重复的代价低于跨目录耦合。
 
 不上真 sqlite 的理由：本故事证明「**远端到本地**这一段是真实网线」，本地落盘是 core 的账、已由
-`@aiao/rxdb-plugin-querycache` 的套件覆盖；再拉一份真 sqlite 只会让 `beforeAll` 变慢并引入无关的 IDB/OPFS 环境依赖。
+`@aiao/rx-plugin-querycache` 的套件覆盖；再拉一份真 sqlite 只会让 `beforeAll` 变慢并引入无关的 IDB/OPFS 环境依赖。
 
 ### 端口分配与 CI 稳定性
 

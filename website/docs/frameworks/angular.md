@@ -382,7 +382,7 @@ export class TodoListComponent {
 
 用于查询树形结构的实体（使用 `@TreeEntity` 定义）。
 
-> 这四个来自独立包 `@aiao/rxdb-plugin-tree-angular`，不在 `@aiao/rx-angular` 里。库侧还需 `rxdb.use(rxDBPluginTree)`，见[树结构拆包](../migration/tree-split.md)。
+> 这四个来自独立包 `@aiao/rx-plugin-tree-angular`，不在 `@aiao/rx-angular` 里。库侧还需 `rxdb.use(rxDBPluginTree)`，见[树结构拆包](../migration/tree-split.md)。
 
 #### useFindDescendants
 
@@ -390,7 +390,7 @@ export class TodoListComponent {
 
 ```typescript
 import { Component, input } from '@angular/core';
-import { useFindDescendants } from '@aiao/rxdb-plugin-tree-angular';
+import { useFindDescendants } from '@aiao/rx-plugin-tree-angular';
 import { Menu } from './entities/Menu';
 
 @Component({
@@ -426,7 +426,7 @@ export class MenuTreeComponent {
 
 ```typescript
 import { Component, input } from '@angular/core';
-import { useCountDescendants } from '@aiao/rxdb-plugin-tree-angular';
+import { useCountDescendants } from '@aiao/rx-plugin-tree-angular';
 import { Menu } from './entities/Menu';
 
 @Component({
@@ -446,7 +446,7 @@ export class MenuItemCountComponent {
 
 ```typescript
 import { Component, input } from '@angular/core';
-import { useFindAncestors } from '@aiao/rxdb-plugin-tree-angular';
+import { useFindAncestors } from '@aiao/rx-plugin-tree-angular';
 import { Menu } from './entities/Menu';
 
 @Component({
@@ -477,7 +477,7 @@ export class BreadcrumbComponent {
 
 ```typescript
 import { Component, input } from '@angular/core';
-import { useCountAncestors } from '@aiao/rxdb-plugin-tree-angular';
+import { useCountAncestors } from '@aiao/rx-plugin-tree-angular';
 import { Menu } from './entities/Menu';
 
 @Component({

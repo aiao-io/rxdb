@@ -2,8 +2,8 @@
  * 简化的 undo 测试
  */
 import { RxDB, RxDBChange, SyncType } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { generateDbName } from '../test-utils.js';

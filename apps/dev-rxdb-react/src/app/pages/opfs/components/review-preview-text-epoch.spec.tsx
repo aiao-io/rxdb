@@ -1,5 +1,5 @@
-import { I18n } from '@aiao/rxdb-i18n';
-import { I18nProvider } from '@aiao/rxdb-i18n-react';
+import { I18n } from '@aiao/rx-i18n';
+import { I18nProvider } from '@aiao/rx-i18n-react';
 import { fileCatalogs } from '@modules/demo-i18n/files';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

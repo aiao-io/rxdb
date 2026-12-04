@@ -18,8 +18,8 @@ found_range: project
 created: 2026-11-08
 updated: 2026-11-09
 anchors:
-  - 'packages/rxdb-plugin-working-tree-react/src/use-working-tree.ts#useWorkingTree'
-  - 'packages/rxdb-plugin-working-tree-react/src/use-worktrees.ts#useWorktrees'
+  - 'packages/rx-plugin-working-tree-react/src/use-working-tree.ts#useWorkingTree'
+  - 'packages/rx-plugin-working-tree-react/src/use-worktrees.ts#useWorktrees'
 affected_projects: []
 related_findings: []
 pr: null
@@ -35,11 +35,11 @@ pr: null
 
 冻结 SHA：`0ffa3c419fcc59dc3e13d695ca4658116134bfa0`。
 
-`packages/rxdb-plugin-working-tree-react/src/use-working-tree.ts:96` 在 database 不同时重置 slot，但 `:104` 的 updater 只比 `current.database === database`，没有区分两次 A 入口。`packages/rxdb-plugin-working-tree-react/src/use-worktrees.ts:90` 起也有同一模式。
+`packages/rx-plugin-working-tree-react/src/use-working-tree.ts:96` 在 database 不同时重置 slot，但 `:104` 的 updater 只比 `current.database === database`，没有区分两次 A 入口。`packages/rx-plugin-working-tree-react/src/use-worktrees.ts:90` 起也有同一模式。
 
-命令层每次 `useMemo` 重建时拥有一份新的请求代次 Map：`packages/rxdb-plugin-working-tree/src/working-tree/working-tree-commands.ts:136`、`packages/rxdb-plugin-working-tree/src/checkout/worktree-commands.ts:101`。因此新 A 的查询只会淘汰新 A 的旧请求，首次 A 闭包中的代次仍有效。数据库对象身份在 A→B→A 后重新相等，旧 updater 绕过归属检查。
+命令层每次 `useMemo` 重建时拥有一份新的请求代次 Map：`packages/rx-plugin-working-tree/src/working-tree/working-tree-commands.ts:136`、`packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts:101`。因此新 A 的查询只会淘汰新 A 的旧请求，首次 A 闭包中的代次仍有效。数据库对象身份在 A→B→A 后重新相等，旧 updater 绕过归属检查。
 
-现有 `packages/rxdb-plugin-working-tree-react/src/__tests__/provider-switch.spec.ts` 和 `packages/rxdb-plugin-working-tree-react/src/__tests__/use-worktrees.spec.tsx:126` 覆盖 A→B 丢弃迟到结果，没有覆盖重新进入同一个 A。
+现有 `packages/rx-plugin-working-tree-react/src/__tests__/provider-switch.spec.ts` 和 `packages/rx-plugin-working-tree-react/src/__tests__/use-worktrees.spec.tsx:126` 覆盖 A→B 丢弃迟到结果，没有覆盖重新进入同一个 A。
 
 复现 `repro-working-tree-react-provider-aba.cjs` 使用实际 React 19.3.1、ReactDOM 和 HappyDOM，加载源 hook 与已构建的真实共享命令实现；仅把 `useRxDB` 注入接缝替换为随 render 指定的 A/B 对象。先在 A 发出未完成的 isEnabled/list；依次 render B、A；新 A 查询已完成为 `false` 与空列表后，释放首次 A 的 `true` 与旧列表。实际输出：
 
@@ -87,7 +87,7 @@ pr: null
 - 输出快照：工作区树 `d60ea42302e76908ddc1302dd6c243e290ce9e26`（`ai-review snapshot --worktree`，基于 `bad25587`（外部自动提交，含各组 WIP））
 - 状态：Open → Fixed
 - 结论：成立，P2 维持。`useWorkingTree` 与 `useWorktrees` 的 slot 以库对象作归属，A→B→A 回到同一个库对象后身份重新相等，首次 A 入口的命令闭包写回能通过 `current.database === database`，覆盖第二次 A 入口已完成的查询；命令层每次重建各有一份请求代次，挡不住跨入口的旧闭包。Angular / Vue 的入口绑定创建时的库、换库重建组件，不受影响（与原记录一致）。修法：slot 增加只在建 slot 时新建一次的 `entry` 对象作入口身份，`patch` 按 `entry` 比对归属；仍用渲染期调整状态复位，不在渲染期写 ref。
-- 改动：`packages/rxdb-plugin-working-tree-react/src/use-working-tree.ts`、`packages/rxdb-plugin-working-tree-react/src/use-worktrees.ts`（`openSlot()`、`entry`、`patch` 依赖 `[entry]`）；回归 `packages/rxdb-plugin-working-tree-react/src/__tests__/provider-switch.spec.ts` 新增两条（A→B→A 后首次 A 入口迟到的 `isEnabled` 成功与 `status` 失败都不覆盖第二次入口；StrictMode 下同样丢弃），`packages/rxdb-plugin-working-tree-react/src/__tests__/use-worktrees.spec.tsx` 新增一条（迟到的 `list()` 结果不覆盖第二次入口的空列表）。
+- 改动：`packages/rx-plugin-working-tree-react/src/use-working-tree.ts`、`packages/rx-plugin-working-tree-react/src/use-worktrees.ts`（`openSlot()`、`entry`、`patch` 依赖 `[entry]`）；回归 `packages/rx-plugin-working-tree-react/src/__tests__/provider-switch.spec.ts` 新增两条（A→B→A 后首次 A 入口迟到的 `isEnabled` 成功与 `status` 失败都不覆盖第二次入口；StrictMode 下同样丢弃），`packages/rx-plugin-working-tree-react/src/__tests__/use-worktrees.spec.tsx` 新增一条（迟到的 `list()` 结果不覆盖第二次入口的空列表）。
 - 验证：修复前红：`npx vitest run --coverage.enabled=false src/__tests__/provider-switch.spec.ts src/__tests__/use-worktrees.spec.tsx` 3 条失败——`isEnabledState` 被改回 `{ phase: 'success', value: true }`、`listState.phase` 被改回 `success`。修复后绿：该包 4 个文件 70 条全部通过（含原有「一次命令都没发起过就换库，不触发多余的状态写入」与 StrictMode 用例）；`npx tsc -p tsconfig.lib.json --noEmit` / `tsconfig.spec.json --noEmit` 无错误，改动文件 eslint（max-warnings 0）通过。
 - 剩余事项：无；收尾复核。
 

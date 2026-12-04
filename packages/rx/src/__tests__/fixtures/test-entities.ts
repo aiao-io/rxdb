@@ -60,7 +60,7 @@ export class Post extends EntityBase {
  * 分类实体 - 普通实体，用于查询规则构建测试
  *
  * @remarks
- * US-025 阶段 E 起树能力在 `@aiao/rxdb-plugin-tree`，核心测试 fixture 不再声明树实体：
+ * US-025 阶段 E 起树能力在 `@aiao/rx-plugin-tree`，核心测试 fixture 不再声明树实体：
  * 唯一的消费方 `query-rules-builder.spec.ts` 用的是 `order` / `slug` 两个普通字段，
  * 树性对它不承载任何语义。
  */

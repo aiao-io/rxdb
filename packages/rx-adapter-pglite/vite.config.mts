@@ -31,7 +31,7 @@ export default defineConfig(() => {
         '@aiao/rx-adapter-encrypted': path.resolve(workspaceRoot, 'packages/rx-adapter-encrypted/src/index.ts'),
         // `./testing` 必须排在裸 `@aiao/rx` 之前：alias 按 `/` 边界前缀匹配，
         // 反过来 `@aiao/rx/testing` 会被改写成 `.../src/index.ts/testing`（`Not a directory`）。
-        // 同下方 `@aiao/rxdb-plugin-working-tree` 与 `@aiao/rx-test` 两处的排序理由。
+        // 同下方 `@aiao/rx-plugin-working-tree` 与 `@aiao/rx-test` 两处的排序理由。
         '@aiao/rx/testing': path.resolve(workspaceRoot, 'packages/rx/src/testing.ts'),
         '@aiao/rx': path.resolve(workspaceRoot, 'packages/rx/src/index.ts'),
         // 插件包的两条都必须显式指向源码，缺一条就是**同一份代码被装载两次**。
@@ -44,11 +44,11 @@ export default defineConfig(() => {
         // 以及实体类两份导致 `instantiate()` 抛 `need init rxdb`。
         // 子路径必须排在裸说明符之前：alias 按 `/` 边界前缀匹配，反过来会被改写成
         // `.../src/index.ts/testing`（同下方 `@aiao/rx-test` 那条兜底注释）。
-        '@aiao/rxdb-plugin-working-tree/testing': path.resolve(
+        '@aiao/rx-plugin-working-tree/testing': path.resolve(
           workspaceRoot,
-          'packages/rxdb-plugin-working-tree/src/working-tree/testing/index.ts'
+          'packages/rx-plugin-working-tree/src/working-tree/testing/index.ts'
         ),
-        '@aiao/rxdb-plugin-working-tree': path.resolve(workspaceRoot, 'packages/rxdb-plugin-working-tree/src/index.ts'),
+        '@aiao/rx-plugin-working-tree': path.resolve(workspaceRoot, 'packages/rx-plugin-working-tree/src/index.ts'),
         '@aiao/utils': path.resolve(workspaceRoot, 'packages/utils/src/index.ts'),
         '@aiao/rx-test/encrypted': path.resolve(workspaceRoot, 'packages/rx-test/src/encrypted/index.ts'),
         '@aiao/rx-test/check-constraint': path.resolve(workspaceRoot, 'packages/rx-test/src/check-constraint/index.ts'),
@@ -147,7 +147,7 @@ export default defineConfig(() => {
       lib: {
         // 多入口：`./fts` 是独立子路径导出，必须单独成产物。
         // 它只依赖 `sql_dialect` 与 `pglite.utils`，不引 `@electric-sql/pglite`，
-        // 这样 `@aiao/rxdb-plugin-search` 引它构造 PG 侧 DDL 时，
+        // 这样 `@aiao/rx-plugin-search` 引它构造 PG 侧 DDL 时，
         // 不会把整个 PGlite WASM 运行时拖进搜索插件的依赖图。
         // `testing` 同理：package.json 的 `./testing` 指向 dist/testing.js，漏了就是死链。
         entry: { index: 'src/index.ts', 'fts/index': 'src/fts/index.ts', testing: 'src/testing.ts' },
@@ -167,7 +167,7 @@ export default defineConfig(() => {
           // 实现**复制进** `dist/testing.js`——单一实现当场变回两份，`.d.ts` 却仍写着转出口。
           '@aiao/rx/testing',
           '@aiao/rx-adapter-encrypted',
-          '@aiao/rxdb-plugin-tree',
+          '@aiao/rx-plugin-tree',
           '@aiao/utils',
           '@electric-sql/pglite',
           // 区间排他按需装载的扩展（US-030）。不外置的话，它的 `new URL('../btree_gist.tar.gz', import.meta.url)`

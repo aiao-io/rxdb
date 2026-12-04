@@ -16,7 +16,7 @@ export * from './backup/backup.interface.js';
 export { computeRxDBSchemaFingerprint } from './backup/schema-fingerprint.js';
 // 写捕获接缝（adapter-contract.md §1/§2）。**整条留在核心**：装卸口就在 `RxDBAdapterLocalBase`
 // 上，搬走等于核心反向依赖插件。这里只有机制与两道转交门，一个捕获语义都不认识——
-// 判定实现随 `@aiao/rxdb-plugin-working-tree` 走。`gateRawWrite` 必须出现在公开面上：
+// 判定实现随 `@aiao/rx-plugin-working-tree` 走。`gateRawWrite` 必须出现在公开面上：
 // 适配器包在**包外**，它们的 `rawQuery?()` 是可选方法，核心拦不住，只能由各自实现调这一句。
 export * from './capture/index.js';
 export { cloneEntityClasses, type CloneEntityClassesOptions } from './entity/clone-entity-classes.js';
@@ -41,7 +41,7 @@ export {
   type PermissionViolation
 } from './entity/entity-permissions.js';
 // 只转类型不转类：`RxDB.entityManager` 是公开成员，用户接得到就得能具名；
-// `@aiao/rxdb-plugin-working-tree` 的捕获运行时与提交命令也都把它当形参收。
+// `@aiao/rx-plugin-working-tree` 的捕获运行时与提交命令也都把它当形参收。
 // 不转类本身是因为构造器要的是整个 RxDB 实例、`init()` / `destroy()` 由宿主按生命周期调——
 // 那套装配是宿主的事，转出类只会让人以为可以自己 new 一个。
 export type { EntityManager } from './entity/entity-manager.js';
@@ -126,7 +126,7 @@ export * from './system/constraint-drift.js';
 // 批量写入解析主适配器时抛给调用方的结构化错误。
 // 选择器本身（selectPrimaryAdapterKind 等）是 Repository / EntityManager 的共享内部实现。
 // `getEntitySync` 是例外：实体级 `sync` 覆盖库级配置这条规则决定了一个实体归哪个适配器管，
-// 而 `@aiao/rxdb-plugin-working-tree` 的捕获要按同一条规则判「这张表是不是查询缓存」。
+// 而 `@aiao/rx-plugin-working-tree` 的捕获要按同一条规则判「这张表是不是查询缓存」。
 // 包外另算一遍不会有编译错误，只会让核心与插件对同一个实体给出两种归属。
 // 实例级同步覆盖的条目形状与配置期错误（US-026）。
 export {
@@ -192,7 +192,7 @@ export type {
   QueryCacheSessionContext
 } from './repository/query-cache-engine.interface.js';
 export * from './repository/query-cache.interface.js';
-// 出站队列本身随 `@aiao/rxdb-plugin-sync` 走（US-025 阶段 D）：它是 changelog 的第二个
+// 出站队列本身随 `@aiao/rx-plugin-sync` 走（US-025 阶段 D）：它是 changelog 的第二个
 // 消费者，与 push / pull 共用 `RxDBSync.lastPushedChangeId` 这一条水位线。核心留下的
 // 只有插件往里填的这个接口 —— `Repository` 建 QueryCache 会话时要问一次「谁还占着 id」。
 export type { QueryCacheOutboxProvider } from './repository/query-cache-outbox.interface.js';
@@ -273,7 +273,7 @@ export {
   type RxDBIdentity
 } from './system/identity-binding.js';
 export * from './system/migration.js';
-// 内容寻址摘要。必须出现在公开面上：`@aiao/rxdb-plugin-working-tree` 在包外，它的变更单元
+// 内容寻址摘要。必须出现在公开面上：`@aiao/rx-plugin-working-tree` 在包外，它的变更单元
 // 指纹与提交幂等键都按它算，而这两个 hex 是**落库**的。插件自带一份实现不产生编译错误，
 // 只会让同一份数据在两处得出两个 id，症状要到下一次幂等本该命中却没命中时才显形。
 export { createSha256, sha256Hex, type Sha256Hasher } from './system/sha256.js';
@@ -299,7 +299,7 @@ export * from './trusted-write/index.js';
 export { RxDBDependencyFailedError, repositoryKey } from './sync-contract/cascade-contract.js';
 // 两条 where 规则构造。推送资格给 push 与待推计数用，离线写资格给 QueryCache 出站队列用；
 // 判据 `push` 与 `offlineWrite && !push` 恰好互补，两侧计数相加不会重复计一行。
-// 两个消费者自 US-025 阶段 D 起都在 `@aiao/rxdb-plugin-sync` 里，而规则本身是**契约** ——
+// 两个消费者自 US-025 阶段 D 起都在 `@aiao/rx-plugin-sync` 里，而规则本身是**契约** ——
 // 「哪些变更该推」由核心的实体元数据决定，各写一份的那一刻就是漂移的那一刻。
 export {
   buildOfflineWriteRepositoryRules,
@@ -336,6 +336,6 @@ export {
   type JunctionEndpointsLookup
 } from './sync-contract/entity-sync-resolver.js';
 // 同步子系统的公开契约形状：推拉选项、结果与历史项。
-// 实现在 `@aiao/rxdb-plugin-history`，契约留在核心供适配器与 QueryCache 共用。
+// 实现在 `@aiao/rx-plugin-history`，契约留在核心供适配器与 QueryCache 共用。
 export * from './sync-contract/VersionManager.interface.js';
 export * from './sync-contract/VersionManager.utils.js';

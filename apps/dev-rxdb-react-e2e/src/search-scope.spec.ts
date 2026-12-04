@@ -7,7 +7,7 @@ import { gotoSearchPage } from './search-test-api.js';
  * @remarks
  * `APP-dev-rxdb-react-p0-2`：四个 search e2e spec 里**没有一处 scope 断言** ——
  * 三个 demo 页面各自手写的「重建 handle 但保留当前 query」是页面最难的一段逻辑，
- * 却完全没有回归保护。把它迁到 `@aiao/rxdb-plugin-search-react` 之前先补上，
+ * 却完全没有回归保护。把它迁到 `@aiao/rx-plugin-search-react` 之前先补上，
  * 否则迁移的回归证据是空的。
  *
  * 断言两件事，缺一不可：

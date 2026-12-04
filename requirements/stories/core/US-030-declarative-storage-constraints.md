@@ -185,7 +185,7 @@ indexes: [
 索引名为 `uq_` + 表名 + 索引 `name` + 规范化定义哈希，定义含 namespace——SQLite 的索引名是库级的，跨 namespace 的同名表不撞名。
 
 `ON CONFLICT` 推断子句要命中带 `where` 的唯一索引，须带同一 `WHERE`，否则两后端都拒绝该语句。今天的实体保存路径全以主键为冲突目标，不受影响；
-插件里已有非主键目标（[`SqliteGraphRepository`](../../../packages/rxdb-plugin-graph/src/sqlite/SqliteGraphRepository.ts) 的 `("sourceId", "targetId")`），
+插件里已有非主键目标（[`SqliteGraphRepository`](../../../packages/rx-plugin-graph/src/sqlite/SqliteGraphRepository.ts) 的 `("sourceId", "targetId")`），
 在同一列集上加条件唯一时要一并核对。
 
 **区间排他的声明与语义（阶段 C）。** 形状是「相等列 + 区间维」，全部维**同时**相交才算冲突：
@@ -264,7 +264,7 @@ PG 虽能 `ADD CONSTRAINT`，但老数据违约时，启动就成了一次无界
 本故事声明的约束类索引（带 `where` 的唯一索引）与区间排他同样只走漂移检查，`reconcileEntityIndexes` 补建时跳过它们。
 
 **与既有写入路径的交互。** 同步拉取把整批应用与水位推进放在一个事务里
-（[`pull-batch.ts`](../../../packages/rxdb-plugin-sync/src/pull-batch.ts) / [`pull-repository.ts`](../../../packages/rxdb-plugin-sync/src/pull-repository.ts)）。
+（[`pull-batch.ts`](../../../packages/rx-plugin-sync/src/pull-batch.ts) / [`pull-repository.ts`](../../../packages/rx-plugin-sync/src/pull-repository.ts)）。
 远端行违反本地约束时事务回滚、水位不动，下次拉取重取同一行、再失败，直到有人修远端数据或改本地约束。今天的唯一冲突已经是这个行为，
 本故事只是让能触发它的约束变多。不新增隔离或跳过（Out of Scope）；要求违约以归一后的错误类原样抛出、不被吞，
 消息点名实体与约束名，运维才看得见是哪一行卡住。

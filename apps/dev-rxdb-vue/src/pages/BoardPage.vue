@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rxdb-plugin-board';
-import { seedReleaseBoardDataset } from '@aiao/rxdb-plugin-board/testing';
-import { BoardShell } from '@aiao/rxdb-plugin-board-vue';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
+import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rx-plugin-board';
+import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
+import { BoardShell } from '@aiao/rx-plugin-board-vue';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 
 /**
  * 看板页（US-539 宿主半边）：`BoardShell` 负责启动选择、备份恢复与跨页恢复门禁（US-537）。

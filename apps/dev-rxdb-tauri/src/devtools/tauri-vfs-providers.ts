@@ -3,12 +3,12 @@ import type {
   DevToolsProviderDescriptor,
   DevToolsProviderRuntime,
   DevToolsUnavailableReason
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 import {
   createDevToolsReadOnlySettingsProvider,
   DEVTOOLS_BROWSER_OPFS_MAX_TRANSFER_BYTES,
   DEVTOOLS_PROVIDER_OPERATIONS
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 import type { WaSqliteBackend } from '../app/wa-sqlite-backend';
 
 /**

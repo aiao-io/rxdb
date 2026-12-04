@@ -112,12 +112,12 @@ See the documentation site for the complete usage of entity definitions, queries
 
 ## Optional capability: local working tree and commit history
 
-`@aiao/rxdb-plugin-working-tree` adds two first-class concepts to a database: "uncommitted changes" and "commit history". User edits land in the working tree instead of directly modifying main data, `commit()` commits them as a snapshot in one go, and `restore()` moves the content of a historical version back into the working tree.
+`@aiao/rx-plugin-working-tree` adds two first-class concepts to a database: "uncommitted changes" and "commit history". User edits land in the working tree instead of directly modifying main data, `commit()` commits them as a snapshot in one go, and `restore()` moves the content of a historical version back into the working tree.
 
 **Databases without this plugin installed cost nothing** — the ten system tables, write capture, and commit graph codec all ship with the package; the core only keeps the install/uninstall ports and two hand-off gates.
 
 ```typescript
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
 rxdb.use(rxDBPluginWorkingTree); // ← must be before connect()
 await rxdb.connect('sqlite');
@@ -129,7 +129,7 @@ After enabling, the core leaves a capability watermark row in `rxdb_migration`; 
 Six things to know before enabling (see the [plugin page](https://rxdb.aiao.io/docs/plugins/rxdb-plugin-working-tree) on the documentation site for the full version):
 
 1. **Commit capability is an explicit database-level switch** — after a single `enable()`, all entities and all branches of the database run under working-tree semantics; from then on every client that accesses this database must have the plugin installed, including old versions and the ones you do not control. v1 has no `disable()`.
-2. **The working tree is not a draft cache.** The working tree holds changes that have "already been written to the database but not yet committed as a snapshot", which participate in transactions and are visible to queries; the draft cache of `@aiao/rxdb-plugin-workspace` holds "not yet saved" editor buffers that have never entered the main database. The two layers each manage their own thing and cannot be merged.
+2. **The working tree is not a draft cache.** The working tree holds changes that have "already been written to the database but not yet committed as a snapshot", which participate in transactions and are visible to queries; the draft cache of `@aiao/rx-plugin-workspace` holds "not yet saved" editor buffers that have never entered the main database. The two layers each manage their own thing and cannot be merged.
 3. **Restore is not checkout.** `restore()` writes the content of a historical commit back into the working tree as **new uncommitted changes**: HEAD does not move, history is not deleted, the working tree becomes dirty, and the next step is `commit()` or `discard()`. There is no detached HEAD, and no `checkout()`.
 4. **History preserves sensitive old values as-is.** A field that was written into a commit stays in that commit forever; later changes, clearing, or row deletion do not touch it; v1 has no public API that can remove it from history. **Do not write things that should leave no trace into a database with commit capability enabled** — fields that need right-to-erasure are not suitable to be stored here directly.
 5. **The encryption boundary.** On backends that support field encryption, encrypted fields in commits, the working tree and restore sessions are still persisted as versioned envelopes; the persistence path never decrypts before writing plaintext, and errors and digests carry no plaintext either. But encryption protects the **bytes on disk** — legitimate reads after unlocking still get the old values, so it does not dissolve point 4, nor can point 4 replace it.
@@ -147,7 +147,7 @@ Therefore a database with commit capability enabled has one hard constraint: **b
 
 - Repository home and roadmap: [https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
 - See the project documentation site for the API reference, getting started guide and framework integration guides
-- Working tree and commit history: [the `@aiao/rxdb-plugin-working-tree` plugin page](https://rxdb.aiao.io/docs/plugins/rxdb-plugin-working-tree)
+- Working tree and commit history: [the `@aiao/rx-plugin-working-tree` plugin page](https://rxdb.aiao.io/docs/plugins/rxdb-plugin-working-tree)
 
 ## License
 

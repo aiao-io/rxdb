@@ -5,10 +5,10 @@ import {
   RxDBAdapterElectronPGlite,
   type ElectronPGliteOptions
 } from '@aiao/rx-adapter-electron/pglite';
+import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import type { BackupProbeArchiveOps } from './backup-probe';
 import { DESKTOP_PGLITE_DB_NAME } from './db-names';
 import { DesktopLaunch } from './desktop-launch.entity';

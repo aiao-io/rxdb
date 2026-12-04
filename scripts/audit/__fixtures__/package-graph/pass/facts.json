@@ -49,7 +49,7 @@
       "framework": null
     },
     {
-      "name": "@aiao/rxdb-plugin-history",
+      "name": "@aiao/rx-plugin-history",
       "description": "rxdb-plugin-history fixture",
       "role": "plugin",
       "hosts": ["node"],
@@ -62,7 +62,7 @@
       }
     },
     {
-      "name": "@aiao/rxdb-plugin-sync",
+      "name": "@aiao/rx-plugin-sync",
       "description": "rxdb-plugin-sync fixture",
       "role": "plugin",
       "hosts": ["node"],
@@ -75,7 +75,7 @@
       }
     },
     {
-      "name": "@aiao/rxdb-plugin-querycache",
+      "name": "@aiao/rx-plugin-querycache",
       "description": "rxdb-plugin-querycache fixture",
       "role": "plugin",
       "hosts": ["node"],
@@ -88,7 +88,7 @@
       }
     },
     {
-      "name": "@aiao/rxdb-plugin-graph",
+      "name": "@aiao/rx-plugin-graph",
       "description": "rxdb-plugin-graph fixture",
       "role": "plugin",
       "hosts": ["node"],
@@ -101,7 +101,7 @@
       }
     },
     {
-      "name": "@aiao/rxdb-plugin-tree",
+      "name": "@aiao/rx-plugin-tree",
       "description": "rxdb-plugin-tree fixture",
       "role": "plugin",
       "hosts": ["node"],
@@ -194,7 +194,7 @@
       "id": "supabase",
       "description": "双向同步",
       "packages": ["@aiao/rx", "@aiao/rx-adapter-pglite", "@aiao/rx-adapter-supabase"],
-      "plugins": ["@aiao/rxdb-plugin-sync"],
+      "plugins": ["@aiao/rx-plugin-sync"],
       "slots": {
         "local": "@aiao/rx-adapter-pglite",
         "remote": "@aiao/rx-adapter-supabase"
@@ -205,7 +205,7 @@
       "id": "http-querycache",
       "description": "HTTP QueryCache",
       "packages": ["@aiao/rx", "@aiao/rx-adapter-pglite", "@aiao/rx-adapter-http"],
-      "plugins": ["@aiao/rxdb-plugin-querycache", "@aiao/rxdb-plugin-sync"],
+      "plugins": ["@aiao/rx-plugin-querycache", "@aiao/rx-plugin-sync"],
       "slots": {
         "local": "@aiao/rx-adapter-pglite",
         "remote": "@aiao/rx-adapter-http"
@@ -216,7 +216,7 @@
       "id": "graph",
       "description": "图插件",
       "packages": ["@aiao/rx", "@aiao/rx-adapter-pglite"],
-      "plugins": ["@aiao/rxdb-plugin-graph"],
+      "plugins": ["@aiao/rx-plugin-graph"],
       "slots": {
         "local": "@aiao/rx-adapter-pglite"
       },
@@ -226,7 +226,7 @@
       "id": "tree",
       "description": "树插件",
       "packages": ["@aiao/rx", "@aiao/rx-adapter-pglite"],
-      "plugins": ["@aiao/rxdb-plugin-tree"],
+      "plugins": ["@aiao/rx-plugin-tree"],
       "slots": {
         "local": "@aiao/rx-adapter-pglite"
       },
@@ -285,7 +285,7 @@
       "id": "sqlite-http-querycache",
       "description": "SQLite 与 HTTP QueryCache",
       "packages": ["@aiao/rx", "@aiao/rx-adapter-wa-sqlite", "@aiao/rx-adapter-http"],
-      "plugins": ["@aiao/rxdb-plugin-querycache", "@aiao/rxdb-plugin-sync"],
+      "plugins": ["@aiao/rx-plugin-querycache", "@aiao/rx-plugin-sync"],
       "slots": {
         "local": "@aiao/rx-adapter-wa-sqlite",
         "remote": "@aiao/rx-adapter-http"

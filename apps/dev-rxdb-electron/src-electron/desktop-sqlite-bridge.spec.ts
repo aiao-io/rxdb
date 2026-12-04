@@ -382,7 +382,7 @@ describe('ELEC-23 桌面 host 依赖必须打进主进程产物', () => {
     expect(read('src-electron/main.ts')).toContain("'desktop-pglite-worker.bundle.js'");
   });
 
-  // US-904 阶段 D：devtools 扩展加载闸门同样 import 了 `@aiao/rxdb-devtools`，必须打进出产
+  // US-904 阶段 D：devtools 扩展加载闸门同样 import 了 `@aiao/rx-devtools`，必须打进出产
   // （ELEC-23）。生产包要把它连同 tsc 逐文件产物一起排除（AC#45「production 无扩展源码」），
   // 而 main 只能动态 import——静态 import 会让被排除的文件变成启动即 `Cannot find module`。
   it('devtools 扩展加载打进产物、生产包排除、main 动态加载', async () => {

@@ -4,7 +4,7 @@ import { useModelI18n } from '../i18n.js';
  *
  * 语义与 Angular 侧一致：以 namespace + name 定位实体元数据，提供无限滚动表格
  * （`useInfiniteScroll` 等价 Angular 的 `InfiniteScrollingList`）、行内编辑批量合并落库
- * （`entityManager.mutations`）、撤销/重做（`@aiao/rxdb-plugin-history`）、
+ * （`entityManager.mutations`）、撤销/重做（`@aiao/rx-plugin-history`）、
  * 筛选弹层（内嵌 QueryBuilder）、级联新增与多对多选择模式、列头排序驱动 cursor orderBy 重查、
  * 手动排序实体的行拖放落库（US-028）。
  *
@@ -350,7 +350,7 @@ export function EntityList({
     [entityCls, capabilityContext]
   );
 
-  // ── 历史 / 撤销重做（@aiao/rxdb-plugin-history 装配的 versionManager）──
+  // ── 历史 / 撤销重做（@aiao/rx-plugin-history 装配的 versionManager）──
   const vHistory = useMemo<HistoryScopeAPI>(() => {
     const vm = (rxdb as unknown as { versionManager?: { history(): HistoryScopeAPI } }).versionManager;
     return vm?.history() ?? DEFAULT_HISTORY_FALLBACK;

@@ -64,7 +64,7 @@ Which ids the query outbox currently occupies.
 
 #### Remarks
 
-The production implementation is `@aiao/rxdb-plugin-sync`'s `pendingQueryCacheWriteIds`, which reads the
+The production implementation is `@aiao/rx-plugin-sync`'s `pendingQueryCacheWriteIds`, which reads the
 `rxdb_change` / `rxdb_sync` system tables on the local adapter via `localAdapter$` (since US-025 phase C no
 longer via `versionManager`; since phase D it leaves the core together with the outbox). **Being injected by
 the core** instead of letting the plugin ask by itself is the entire content of B5: the read-path plugin keeps

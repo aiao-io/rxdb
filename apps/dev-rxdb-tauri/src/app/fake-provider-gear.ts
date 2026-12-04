@@ -33,8 +33,8 @@ import {
   type DevToolsSnapshotCaptureResult,
   type DevToolsSnapshotRecord,
   type DevToolsSnapshotSource
-} from '@aiao/rxdb-devtools';
-import { createFakeProviders, type DevToolsFakeProviderSet } from '@aiao/rxdb-devtools/testing-providers';
+} from '@aiao/rx-devtools';
+import { createFakeProviders, type DevToolsFakeProviderSet } from '@aiao/rx-devtools/testing-providers';
 import type { DevToolsSnapshotScenario } from './devtools-runtime-config';
 
 /** ok / expired 场景共用的合成快照：120 条，默认页大小（100）下恰好两页。 */

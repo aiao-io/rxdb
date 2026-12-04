@@ -23,9 +23,9 @@ import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
  * 它只会在 `tsc -p tsconfig.spec.json --noEmit` 这道单独的门禁里转红。
  *
  * 原本还有第三条 —— `CheckRepositoryUpdatesResult` 在仓库里存在两份漂移的形状。
- * 那份类型随 `VersionManager` 搬去了 `@aiao/rxdb-plugin-history`（US-025 阶段 C），
+ * 那份类型随 `VersionManager` 搬去了 `@aiao/rx-plugin-history`（US-025 阶段 C），
  * 核心侧漂移的那份同时删除，于是同一条判据改由
- * `packages/rxdb-plugin-history/src/__tests__/contracts/entry-type-honesty.spec.ts` 守。
+ * `packages/rx-plugin-history/src/__tests__/contracts/entry-type-honesty.spec.ts` 守。
  */
 const { trackSharedRxDB } = registerRxDBTeardown();
 

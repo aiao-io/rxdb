@@ -58,7 +58,7 @@ pub const CONFIG_GLOBAL_KEY: &str = "__aiaoRxdbDevToolsConfig__";
 /// 读的键逐字相同。
 pub const DRIVER_CONFIG_GLOBAL_KEY: &str = "__aiaoRxdbDevToolsDriverConfig__";
 
-/// 合法能力档；与 `@aiao/rxdb-devtools` 的 `DEVTOOLS_CAPABILITIES` 同集。
+/// 合法能力档；与 `@aiao/rx-devtools` 的 `DEVTOOLS_CAPABILITIES` 同集。
 const CAPABILITIES: [&str; 3] = ["none", "readonly", "full"];
 
 /// 合法 provider 源档位。

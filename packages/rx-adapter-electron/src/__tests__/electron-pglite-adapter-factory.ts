@@ -17,13 +17,13 @@
 import { RxDB, SyncType, type EntityType, type TransactionFun } from '@aiao/rx';
 import { dumpPGliteUserTables, wrapEncryptedQueryShape } from '@aiao/rx-adapter-pglite/testing';
 import type { DesktopHostTransport } from '@aiao/rx-adapter-sqlite-core/desktop-host';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import {
   queryCountOf,
   registerQueryCount,
   type EncryptedAdapterFactory,
   type EncryptedTestAdapter
 } from '@aiao/rx-test/encrypted';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { PGlite } from '@electric-sql/pglite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

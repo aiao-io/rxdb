@@ -27,7 +27,7 @@ vi.mock('@aiao/rx-react', () => ({
 }));
 
 // 本 spec 只关心壳页的目录分组与重定向契约，不关心文案；恒等 t 避免挂载需要 I18n provider。
-vi.mock('@aiao/rxdb-i18n-react', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock('@aiao/rx-i18n-react', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
 vi.mock('@aiao/rx-model-react', async () => {
   const React = await import('react');

@@ -6,7 +6,7 @@ license: MIT
 
 # Aiao RxDB 组合指南
 
-事实摘要：`ad47ce5ade507d5b299b28812e28a448cecc390db25d6a1a66d0d434f36c0d84`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
+事实摘要：`3118fb316ca9f95159c53046a0d5b6b3f607f8be73625a2479461ea2a769a6fe`。由事实源、manifest、插件源码与已验证样例生成，仅列 v0.0.28 已发布包。
 
 ## 何时使用
 
@@ -43,37 +43,37 @@ license: MIT
 |rx-adapter-wa-sqlite|backend|local|browser||
 |rx-angular|binding||browser|angular|
 |rx-client-generator|tool||node||
+|rx-devtools|tool||browser||
 |rx-model|model||browser,node||
 |rx-model-angular|binding||browser|angular|
 |rx-model-react|binding||browser|react|
 |rx-model-vue|binding||browser|vue|
+|rx-plugin-graph|plugin||browser,node||
+|rx-plugin-history|plugin||browser,node||
+|rx-plugin-querycache|plugin||browser,node||
+|rx-plugin-replay|plugin||browser,node||
+|rx-plugin-replay-angular|binding||browser|angular|
+|rx-plugin-replay-react|binding||browser|react|
+|rx-plugin-replay-vue|binding||browser|vue|
+|rx-plugin-search|plugin||browser,node||
+|rx-plugin-search-angular|binding||browser|angular|
+|rx-plugin-search-react|binding||browser|react|
+|rx-plugin-search-vue|binding||browser|vue|
+|rx-plugin-storage|plugin||browser,node||
+|rx-plugin-sync|plugin||browser,node||
+|rx-plugin-tree|plugin||browser,node||
+|rx-plugin-tree-angular|binding||browser|angular|
+|rx-plugin-tree-react|binding||browser|react|
+|rx-plugin-tree-vue|binding||browser|vue|
+|rx-plugin-working-tree|plugin||browser,node||
+|rx-plugin-working-tree-angular|binding||browser|angular|
+|rx-plugin-working-tree-react|binding||browser|react|
+|rx-plugin-working-tree-vue|binding||browser|vue|
+|rx-plugin-workspace|plugin||browser||
 |rx-react|binding||browser|react|
+|rx-taro|tool||node,miniprogram||
 |rx-test|tool||browser,node||
 |rx-vue|binding||browser|vue|
-|rxdb-devtools|tool||browser||
-|rxdb-plugin-graph|plugin||browser,node||
-|rxdb-plugin-history|plugin||browser,node||
-|rxdb-plugin-querycache|plugin||browser,node||
-|rxdb-plugin-replay|plugin||browser,node||
-|rxdb-plugin-replay-angular|binding||browser|angular|
-|rxdb-plugin-replay-react|binding||browser|react|
-|rxdb-plugin-replay-vue|binding||browser|vue|
-|rxdb-plugin-search|plugin||browser,node||
-|rxdb-plugin-search-angular|binding||browser|angular|
-|rxdb-plugin-search-react|binding||browser|react|
-|rxdb-plugin-search-vue|binding||browser|vue|
-|rxdb-plugin-storage|plugin||browser,node||
-|rxdb-plugin-sync|plugin||browser,node||
-|rxdb-plugin-tree|plugin||browser,node||
-|rxdb-plugin-tree-angular|binding||browser|angular|
-|rxdb-plugin-tree-react|binding||browser|react|
-|rxdb-plugin-tree-vue|binding||browser|vue|
-|rxdb-plugin-working-tree|plugin||browser,node||
-|rxdb-plugin-working-tree-angular|binding||browser|angular|
-|rxdb-plugin-working-tree-react|binding||browser|react|
-|rxdb-plugin-working-tree-vue|binding||browser|vue|
-|rxdb-plugin-workspace|plugin||browser||
-|rxdb-taro|tool||node,miniprogram||
 |utils|standalone||browser,node,electron,tauri,miniprogram||
 
 ## 组合情景
@@ -103,13 +103,13 @@ license: MIT
 时序：无
 
 ### 图插件
-必需包：rx、rx-adapter-wa-sqlite、rxdb-plugin-graph
+必需包：rx、rx-adapter-wa-sqlite、rx-plugin-graph
 插件（注册工厂，顺序不限）：rxDBPluginGraph
 槽位：local=rx-adapter-wa-sqlite
 时序：init() 之前 use
 
 ### HTTP QueryCache
-必需包：rx、rx-adapter-http、rx-adapter-wa-sqlite、rxdb-plugin-history、rxdb-plugin-querycache、rxdb-plugin-sync
+必需包：rx、rx-adapter-http、rx-adapter-wa-sqlite、rx-plugin-history、rx-plugin-querycache、rx-plugin-sync
 插件（注册工厂，顺序不限）：rxDBPluginHistory、rxDBPluginQueryCache、rxDBPluginSync
 槽位：local=rx-adapter-wa-sqlite、remote=rx-adapter-http
 时序：首次 connect() 之前 use
@@ -121,13 +121,13 @@ license: MIT
 时序：首次 connect() 之前 use
 
 ### 双向同步
-必需包：rx、rx-adapter-supabase、rx-adapter-wa-sqlite、rxdb-plugin-history、rxdb-plugin-sync
+必需包：rx、rx-adapter-supabase、rx-adapter-wa-sqlite、rx-plugin-history、rx-plugin-sync
 插件（注册工厂，顺序不限）：rxDBPluginHistory、rxDBPluginSync
 槽位：local=rx-adapter-wa-sqlite、remote=rx-adapter-supabase
 时序：首次 connect() 之前 use
 
 ### 树插件
-必需包：rx、rx-adapter-wa-sqlite、rxdb-plugin-tree
+必需包：rx、rx-adapter-wa-sqlite、rx-plugin-tree
 插件（注册工厂，顺序不限）：rxDBPluginTree
 槽位：local=rx-adapter-wa-sqlite
 时序：init() 之前 use
@@ -140,7 +140,7 @@ license: MIT
 ## Node 离线样例
 
 ```sh
-pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28
+pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rx-plugin-history@^0.0.28
 pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```
 
@@ -162,7 +162,7 @@ pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```ts
 import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import assert from 'node:assert/strict';
 
 @Entity({

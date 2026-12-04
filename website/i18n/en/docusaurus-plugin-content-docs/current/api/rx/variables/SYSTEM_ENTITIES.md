@@ -14,7 +14,7 @@ This is a list for **judgment**, not for injection: it answers "is this class on
 tables should be created for which database". The latter is per-instance; see [CORE\_SYSTEM\_ENTITIES](CORE_SYSTEM_ENTITIES.md).
 
 **The core only ships four.** The ten tables of epic-006 "local working tree and commit history" follow
-`@aiao/rxdb-plugin-working-tree` and are appended via [registerSystemEntities](../functions/registerSystemEntities.md) only when
+`@aiao/rx-plugin-working-tree` and are appended via [registerSystemEntities](../functions/registerSystemEntities.md) only when
 that package is installed.
 
 There is only this one judgment list. Previously every place that needed to "exclude system tables" copied the class

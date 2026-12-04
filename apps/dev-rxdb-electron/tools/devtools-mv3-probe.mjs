@@ -117,7 +117,7 @@ const record = (step, ok, detail) => findings.push({ step, ok, detail });
  */
 const FIXTURE_HTML = `<!doctype html><meta charset="utf-8"><title>us904 fixture</title>
 <body><h1>fixture</h1><script>
-const SRC = '@aiao/rxdb-devtools';
+const SRC = '@aiao/rx-devtools';
 window.__probe = { seen: [], ports: 0 };
 function handshake() {
   return { source: SRC, direction: 'page-to-devtools', type: 'HANDSHAKE', payload: null, timestamp: Date.now(), sequence: 0 };
@@ -312,7 +312,7 @@ const relayScript = tabId => `(() => {
     const port = chrome.runtime.connect({ name: 'rxdb-devtools-panel' });
     window.__relayPort = port;
     port.onMessage.addListener(message => window.__relay.msgs.push({ type: message && message.type }));
-    port.postMessage({ source: '@aiao/rxdb-devtools', direction: 'devtools-to-page', type: 'INIT',
+    port.postMessage({ source: '@aiao/rx-devtools', direction: 'devtools-to-page', type: 'INIT',
       payload: null, timestamp: Date.now(), sequence: 0, tabId: ${tabId} });
     return 'sent';
   } catch (error) { window.__relay.error = String(error); return String(error); }

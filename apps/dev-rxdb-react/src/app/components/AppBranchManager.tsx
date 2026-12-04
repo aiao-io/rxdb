@@ -1,6 +1,6 @@
 import { RxDBBranch } from '@aiao/rx';
+import { useWorktrees } from '@aiao/rx-plugin-working-tree-react';
 import { useFindAll, useRxDB } from '@aiao/rx-react';
-import { useWorktrees } from '@aiao/rxdb-plugin-working-tree-react';
 import { GitBranch, Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useResettableTimeout } from '../hooks/useResettableTimeout';

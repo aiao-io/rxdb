@@ -8,7 +8,7 @@ import { gotoSearchPage } from './search-test-api.js';
  * `APP-dev-rxdb-react-p0-2` / `APP-dev-rxdb-vue-fresh-03`：四个 search e2e spec 里
  * **没有一处 scope 断言** —— 三个 demo 页面各自手写的「重建 handle 但保留当前 query」
  * 是页面最难的一段逻辑，却完全没有回归保护。把它迁到
- * `@aiao/rxdb-plugin-search-angular` 之前先补上，否则迁移的回归证据是空的。
+ * `@aiao/rx-plugin-search-angular` 之前先补上，否则迁移的回归证据是空的。
  *
  * Angular demo 此前没有独立立项（它没有 `package.json`，所以「声明依赖却零 import」
  * 的 lint 信号在这一端根本不会亮），但页面缺陷与另两端逐字相同，按三框架对称一并处理。

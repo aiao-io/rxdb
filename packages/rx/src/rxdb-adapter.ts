@@ -558,7 +558,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    *
    * @remarks
    * **命名规则归写表的那一方所有。** 在这条能力之前，
-   * `@aiao/rxdb-plugin-working-tree` 的版本化域自己按 `'$'` 把 sqlite 家族的折叠规则重拼了
+   * `@aiao/rx-plugin-working-tree` 的版本化域自己按 `'$'` 把 sqlite 家族的折叠规则重拼了
    * 一遍。抄来的规则不会因为原件改了而报错，它只是开始算错——而算错的后果是单向的：
    * raw 写门禁认不出某张受版本控制的表，于是**静默放行**一条绕过捕获的写。
    *
@@ -668,7 +668,7 @@ export abstract class RxDBAdapterLocalBase extends RxDBAdapterBase {
    *
    * 调用方限于两类：`RxDB.connect()` 自身的引导链路（水位线、建表、迁移），以及
    * **在 `connect()` 内部被安装的插件**（它们的 `install()` 同样跑在那条 promise 里，
-   * 见 `@aiao/rxdb-plugin-search` 的 FTS 安装）。业务代码一律用 {@link transaction}。
+   * 见 `@aiao/rx-plugin-search` 的 FTS 安装）。业务代码一律用 {@link transaction}。
    *
    * `transactionLog` 必须在这里就能传：引导期的 DDL 不属于任何用户变更，写日志会白白触发
    * 一次分支号读取与全量触发器重建。默认实现直接委托 {@link transaction}，
@@ -1258,7 +1258,7 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
  * 门面轴（`@Entity({ repository: 'X' })` → `getRepository(E)` 拿到什么）的名字表。
  * 核心只自带 `Repository` 一项（由 `EntityManager` 的构造函数登记到运行期），
  * 插件包用 `declare module '@aiao/rx'` 把自己的门面合并进来，与核心那项同为一等公民
- * （`TreeRepository` 就来自 `@aiao/rxdb-plugin-tree`）。
+ * （`TreeRepository` 就来自 `@aiao/rx-plugin-tree`）。
  *
  * 与 {@link RxDBAdapters} 同一套模板，同一个禁忌：**绝不能加索引签名**。
  * 一旦加上，`keyof RxDBRepositories` 就塌成 `string`，所有 `declare module` 静默失效。

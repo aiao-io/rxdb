@@ -57,8 +57,8 @@ export const bundleOptions = {
   entryPoints: {
     'desktop-host-bridge.bundle': resolve(appRoot, 'src-electron/desktop-host-bridge.ts'),
     'desktop-pglite-worker.bundle': resolve(appRoot, 'src-electron/desktop-pglite-worker.ts'),
-    // US-904 阶段 D：`devtools-extension.ts` import 了 `@aiao/rxdb-devtools`，同样必须打进
-    // 产物（ELEC-23），否则生产包里 `require("@aiao/rxdb-devtools")` 落空。
+    // US-904 阶段 D：`devtools-extension.ts` import 了 `@aiao/rx-devtools`，同样必须打进
+    // 产物（ELEC-23），否则生产包里 `require("@aiao/rx-devtools")` 落空。
     'devtools-extension.bundle': resolve(appRoot, 'src-electron/devtools-extension.ts')
   },
   outdir: resolve(workspaceRoot, 'dist/apps/dev-rxdb-electron/src-electron'),

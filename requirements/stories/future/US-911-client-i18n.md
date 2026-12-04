@@ -103,13 +103,13 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 | A4  | 两个同源 tab；数据库启用历史、工作树和分支                                                               | 分别验证 PersistedState 与非版本化实体方案：首次初始化、tab A 切语言、tab B 订阅、刷新与销毁                          | tab B 即时收到 locale；刷新保持；并发初始化收敛；切语言不进入 undo/diff/commit，切分支/restore/discard 不回退；记录不满足项与最小前置                                    | ✅   |
 | A5  | A4 对照结果、US-910 的纯函数消费场景                                                                     | 冻结偏好存储、共享接口与包依赖方向                                                                                    | 保留满足合同且改动最小的方案；新增引擎能力有明确前置；无 UI、无数据库的调用方可复用同一 fallback 纯函数                                                                  | ✅   |
 
-### 阶段 B — `@aiao/rxdb-i18n` 核心与三端绑定
+### 阶段 B — `@aiao/rx-i18n` 核心与三端绑定
 
-| #   | 前置条件       | 操作                                                                                                                         | 预期结果                                                                                                                                                                                                                                                                                                                         | 状态 |
-| --- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| B1  | 阶段 A 完成    | 初始化 `@aiao/rxdb-i18n`：注册目录、使用 A 冻结的偏好存储、调用 `t()` / `formatNumber` / `formatDate` / `formatRelativeTime` | 目录合并、fallback、ICU 格式化全绿；构造期校验（非法 locale、重复 `(locale,namespace,key)`、非法 ICU 语法）fail-fast；i18n 实体经包导出的 `i18nEntities()` 在 `RxDB.init()` 前加入 `config.entities`（init 后缺失 fail-fast）；`t(key, params, namespace?)` 支持命名空间选择；不初始化数据库也能用纯静态目录的 `t()`（无库模式） | ✅   |
-| B2  | 三端绑定包就位 | 调用 `useI18n()`：`{ t, locale, availableLocales, setLocale, formatNumber, formatDate, formatRelativeTime }`                 | 三端同签名同语义、`locale` / `availableLocales` 按**框架原生响应式类型**暴露（Angular `Signal` / React 状态 / Vue `Ref`），`setLocale()` 后所有订阅组件自动重渲染；组件销毁不泄漏订阅；`tri-framework-check` 通过                                                                                                                | ✅   |
-| B3  | 阶段 B 交付前  | 执行 lint / typecheck / test / build / coverage、补齐 API baseline                                                           | 新包覆盖率 ≥ 80%；TSDoc 齐备；零 ESLint 警告；`api-surface.mjs --check` 收录新导出                                                                                                                                                                                                                                               | ✅   |
+| #   | 前置条件       | 操作                                                                                                                       | 预期结果                                                                                                                                                                                                                                                                                                                         | 状态 |
+| --- | -------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| B1  | 阶段 A 完成    | 初始化 `@aiao/rx-i18n`：注册目录、使用 A 冻结的偏好存储、调用 `t()` / `formatNumber` / `formatDate` / `formatRelativeTime` | 目录合并、fallback、ICU 格式化全绿；构造期校验（非法 locale、重复 `(locale,namespace,key)`、非法 ICU 语法）fail-fast；i18n 实体经包导出的 `i18nEntities()` 在 `RxDB.init()` 前加入 `config.entities`（init 后缺失 fail-fast）；`t(key, params, namespace?)` 支持命名空间选择；不初始化数据库也能用纯静态目录的 `t()`（无库模式） | ✅   |
+| B2  | 三端绑定包就位 | 调用 `useI18n()`：`{ t, locale, availableLocales, setLocale, formatNumber, formatDate, formatRelativeTime }`               | 三端同签名同语义、`locale` / `availableLocales` 按**框架原生响应式类型**暴露（Angular `Signal` / React 状态 / Vue `Ref`），`setLocale()` 后所有订阅组件自动重渲染；组件销毁不泄漏订阅；`tri-framework-check` 通过                                                                                                                | ✅   |
+| B3  | 阶段 B 交付前  | 执行 lint / typecheck / test / build / coverage、补齐 API baseline                                                         | 新包覆盖率 ≥ 80%；TSDoc 齐备；零 ESLint 警告；`api-surface.mjs --check` 收录新导出                                                                                                                                                                                                                                               | ✅   |
 
 ### 阶段 C — rxdb-model 去硬编码与三端 demo
 
@@ -194,11 +194,11 @@ useI18n(): {
 
 ## 实现与验收记录
 
-- A～D 均已实现，偏好载体按最新 A4/A5 合同完成对照与隔离验证。UI 包使用 `@aiao/rxdb-i18n`，locale 规范化与 fallback 链由该包单一实现，供 US-910 复用。
+- A～D 均已实现，偏好载体按最新 A4/A5 合同完成对照与隔离验证。UI 包使用 `@aiao/rx-i18n`，locale 规范化与 fallback 链由该包单一实现，供 US-910 复用。
 - A4 对照：`PersistedStateRegistry` 同 key 的两个已初始化注册表不跨实例通知，显式 StorageEvent 也不更新旧快照；新注册表可恢复盘上值。对照单文件 31 条、utils 整包 983 条及 lint/typecheck 通过。现有方案需补跨 Tab 监听与非浏览器持久后端，因此本次复用已有非版本化实体和网关，未实现第二套存储。
-- A4 实体隔离：[专项测试](../../../packages/rxdb-i18n/src/preference-history-isolation.spec.ts) 3 条通过。启用 history、working-tree 与分支后，切语言不增加 undo 数、`i18n` changelog、status、diff；业务 undo/redo 仍实际生效且偏好不变，commit 只含 Note 业务行；往返分支、restore 旧 commit 和 discard 均保留新偏好。原有同库双实例、并发初始化与三端真实跨 Tab 验收继续覆盖通知边界。
+- A4 实体隔离：[专项测试](../../../packages/rx-i18n/src/preference-history-isolation.spec.ts) 3 条通过。启用 history、working-tree 与分支后，切语言不增加 undo 数、`i18n` changelog、status、diff；业务 undo/redo 仍实际生效且偏好不变，commit 只含 Note 业务行；往返分支、restore 旧 commit 和 discard 均保留新偏好。原有同库双实例、并发初始化与三端真实跨 Tab 验收继续覆盖通知边界。
 - A5 接口：读取 `firstValueFrom(rxdb.entityManager.getRepository(I18nSettings).get('singleton'))` 的设备偏好字段，数据侧显式传自己的实体默认内容语言给 `buildLocaleChain()`。同一纯函数的 UI 默认 `zh-Hans` 与内容默认 `de` 解析已验证，不需要 UI、数据库初始化或另建偏好实体；依赖方向不包含框架绑定。
-- 四运行时共用 `@aiao/rxdb-i18n/testing` 的 ICU 断言，Node、真实 Chromium、Electron `.app` 渲染器、Tauri release WebView 均已通过；原生验证平台为 macOS / arm64，详见[运行时证据](../../client-i18n-research.md#a2-实际运行验证)。
+- 四运行时共用 `@aiao/rx-i18n/testing` 的 ICU 断言，Node、真实 Chromium、Electron `.app` 渲染器、Tauri release WebView 均已通过；原生验证平台为 macOS / arm64，详见[运行时证据](../../client-i18n-research.md#a2-实际运行验证)。
 - 模型四包 2031 条测试通过。未配置 provider 保持原日期时间与数字输出；显式配置后日期列按 locale 格式化并保留时分秒。三端 e2e 精确验证列值、即时切换、刷新持久化与跨 Tab 跟随。
 - HTTP e2e 验证单条更新、空字符串、本地覆盖优先、远端删除后物理行隔离、空远端缓存离线首屏，以及同页恢复联网和重置后继续收敛。
 - DevTools 面板覆盖全部目录层、来源与缺失 key；清空只作用于诊断，并沿用既有权限和 mutationPolicy。旧 settings clear 的声明边界保持不变。
@@ -211,13 +211,13 @@ NX_DAEMON=false pnpm nx affected -t lint typecheck test test-memory test-browser
 
 ## 实现文件
 
-- `packages/rxdb-i18n/` — 框架无关核心：目录注册与合并、ICU 消息引擎接入、偏好存储适配与 `MessageEntry`
+- `packages/rx-i18n/` — 框架无关核心：目录注册与合并、ICU 消息引擎接入、偏好存储适配与 `MessageEntry`
   schema/repository、唯一的 fallback/canonicalization 纯函数与偏好读接口、命令式 `t()`（含无库模式）
-- `packages/rxdb-i18n-angular/` / `packages/rxdb-i18n-react/` / `packages/rxdb-i18n-vue/` — `useI18n()` 三端绑定
+- `packages/rx-i18n-angular/` / `packages/rx-i18n-react/` / `packages/rx-i18n-vue/` — `useI18n()` 三端绑定
 - `packages/rx-model/` — 内置 zh-Hans 默认目录、文案 key 迁移、翻译函数注入点与既有 options 优先级
 - `packages/rxdb-model-{angular,react,vue}/` — 组件文案改用核心目录
 - `apps/dev-rxdb-{angular,react,vue}/` + 对应 e2e — 语言切换器与验收
-- 阶段 D：`apps/dev-rxdb-http*`（目录分发演示）、`packages/rxdb-devtools/`（检视协议与结构端口）、
+- 阶段 D：`apps/dev-rxdb-http*`（目录分发演示）、`packages/rx-devtools/`（检视协议与结构端口）、
   `modules/rxdb-devtools-panel/`（i18n 面板）、
   `packages/rx/` 的 `RxDBTabsGateway` 仅消费不修改
 

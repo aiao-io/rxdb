@@ -15,58 +15,55 @@ test('importing the module does not run the flatten', () => {
 });
 
 test('包目录被 typedoc 当作 media 复制的链接重写为兄弟包页', () => {
-  // 源 README 里 `../rxdb-plugin-history` 指向兄弟包目录；typedoc 把它复制进
-  // docs/api/_media/ 并把 href 改成 `../_media/rxdb-plugin-history`。扁平化后该 href
+  // 源 README 里 `../rx-plugin-history` 指向兄弟包目录；typedoc 把它复制进
+  // docs/api/_media/ 并把 href 改成 `../_media/rx-plugin-history`。扁平化后该 href
   // 从包 README 页解析会落到 /docs/_media/，Docusaurus 判为坏链。应重写为指向
   // docs/api/<pkg> 的兄弟页链接。目标必须保留 /README.md 后缀：包 README 页的
   // 路由是文件夹索引形态，无后缀链接会被按路由解析再丢一层。
-  const content = '见 [`@aiao/rxdb-plugin-history`](../_media/rxdb-plugin-history) 文档。';
+  const content = '见 [`@aiao/rx-plugin-history`](../_media/rx-plugin-history) 文档。';
 
   assert.equal(
-    rewriteMediaPackageLinks(content, ['rxdb-plugin-history']),
-    '见 [`@aiao/rxdb-plugin-history`](../rxdb-plugin-history/README.md) 文档。'
+    rewriteMediaPackageLinks(content, ['rx-plugin-history']),
+    '见 [`@aiao/rx-plugin-history`](../rx-plugin-history/README.md) 文档。'
   );
 });
 
 test('带 README.md 后缀的 media 链接同样重写', () => {
-  const content = '见 [历史](../_media/rxdb-plugin-history/README.md)。';
+  const content = '见 [历史](../_media/rx-plugin-history/README.md)。';
 
-  assert.equal(
-    rewriteMediaPackageLinks(content, ['rxdb-plugin-history']),
-    '见 [历史](../rxdb-plugin-history/README.md)。'
-  );
+  assert.equal(rewriteMediaPackageLinks(content, ['rx-plugin-history']), '见 [历史](../rx-plugin-history/README.md)。');
 });
 
 test('非包 media（图片等）链接原样保留', () => {
   const content = '![结构图](../_media/working-tree-architecture.png)';
 
-  assert.equal(rewriteMediaPackageLinks(content, ['rxdb-plugin-history']), content);
+  assert.equal(rewriteMediaPackageLinks(content, ['rx-plugin-history']), content);
 });
 
 test('不在包名列表里的 media 链接原样保留', () => {
   const content = '见 [未知](../_media/not-a-package)。';
 
-  assert.equal(rewriteMediaPackageLinks(content, ['rxdb-plugin-history']), content);
+  assert.equal(rewriteMediaPackageLinks(content, ['rx-plugin-history']), content);
 });
 
 test('media 里有包 README 但站点没有对应文档页时降级为纯文本', () => {
-  // typedoc 入口没有 rxdb-plugin-history，docs/api/ 下没有它的页面可指；media 副本
+  // typedoc 入口没有 rx-plugin-history，docs/api/ 下没有它的页面可指；media 副本
   // 在 docusaurus 里不可路由，保留链接就是坏链。参照 docker/sql 先例降级为纯文本。
-  const content = '见 [`@aiao/rxdb-plugin-history`](../_media/rxdb-plugin-history) 文档。';
+  const content = '见 [`@aiao/rx-plugin-history`](../_media/rx-plugin-history) 文档。';
 
-  assert.equal(plainTextMediaPackageLinks(content, ['rxdb-plugin-history']), '见 `@aiao/rxdb-plugin-history` 文档。');
+  assert.equal(plainTextMediaPackageLinks(content, ['rx-plugin-history']), '见 `@aiao/rx-plugin-history` 文档。');
 });
 
 test('带 README.md 后缀的无页面 media 链接同样降级', () => {
-  const content = '见 [历史](../_media/rxdb-plugin-history/README.md)。';
+  const content = '见 [历史](../_media/rx-plugin-history/README.md)。';
 
-  assert.equal(plainTextMediaPackageLinks(content, ['rxdb-plugin-history']), '见 历史。');
+  assert.equal(plainTextMediaPackageLinks(content, ['rx-plugin-history']), '见 历史。');
 });
 
 test('非包 media（图片等）不降级为纯文本', () => {
   const content = '![结构图](../_media/working-tree-architecture.png)';
 
-  assert.equal(plainTextMediaPackageLinks(content, ['rxdb-plugin-history']), content);
+  assert.equal(plainTextMediaPackageLinks(content, ['rx-plugin-history']), content);
 });
 
 test('有站点页的文件 media 链接重写为真实站点页', () => {
@@ -104,12 +101,11 @@ test('包内相对链接绝对化为 /api/<pkg>/…', () => {
 });
 
 test('跨包 ../../ 相对链接绝对化', () => {
-  const content =
-    '返回 [I18n](../../rxdb-i18n/classes/I18n.md) 与 [EntityType](../../rxdb/type-aliases/EntityType.md)。';
+  const content = '返回 [I18n](../../rx-i18n/classes/I18n.md) 与 [EntityType](../../rx/type-aliases/EntityType.md)。';
 
   assert.equal(
-    rewriteRelativeApiLinks(content, 'rxdb-plugin-board/functions/createBoardI18n.md'),
-    '返回 [I18n](/api/rxdb-i18n/classes/I18n.md) 与 [EntityType](/api/rxdb/type-aliases/EntityType.md)。'
+    rewriteRelativeApiLinks(content, 'rx-plugin-board/functions/createBoardI18n.md'),
+    '返回 [I18n](/api/rx-i18n/classes/I18n.md) 与 [EntityType](/api/rx/type-aliases/EntityType.md)。'
   );
 });
 
@@ -124,16 +120,16 @@ test('深层页面同包 ../ 相对链接绝对化', () => {
 
 test('绝对化包内和跨包链接并保留标题锚点', () => {
   const content =
-    '见 [构造函数](RxDBError.md#constructor) 与 [合并变更](../../rxdb-plugin-sync/functions/push.md#returns)。';
+    '见 [构造函数](RxDBError.md#constructor) 与 [合并变更](../../rx-plugin-sync/functions/push.md#returns)。';
 
   assert.equal(
-    rewriteRelativeApiLinks(content, 'rxdb/classes/RxDBIdentityMismatchError.md'),
-    '见 [构造函数](/api/rxdb/classes/RxDBError.md#constructor) 与 [合并变更](/api/rxdb-plugin-sync/functions/push.md#returns)。'
+    rewriteRelativeApiLinks(content, 'rx/classes/RxDBIdentityMismatchError.md'),
+    '见 [构造函数](/api/rx/classes/RxDBError.md#constructor) 与 [合并变更](/api/rx-plugin-sync/functions/push.md#returns)。'
   );
 });
 
 test('已是绝对路径或外链的链接原样保留', () => {
-  const content = '见 [绝对链接](/api/rxdb/classes/RxDB.md)、[外部链接](https://example.com/a.md) 与 [锚点](#x.md)。';
+  const content = '见 [绝对链接](/api/rx/classes/RxDB.md)、[外部链接](https://example.com/a.md) 与 [锚点](#x.md)。';
 
-  assert.equal(rewriteRelativeApiLinks(content, 'rxdb/functions/foo.md'), content);
+  assert.equal(rewriteRelativeApiLinks(content, 'rx/functions/foo.md'), content);
 });

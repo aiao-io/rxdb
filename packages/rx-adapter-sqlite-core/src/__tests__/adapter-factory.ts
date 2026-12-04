@@ -10,7 +10,7 @@ export interface AdapterCleanupTarget {
  *
  * @remarks
  * 与 `testing.ts` 里的同名契约一致：`createAdapter()` 交出的实例必须已装
- * `@aiao/rxdb-plugin-history`，共享套件会直接读 `adapter.rxdb.versionManager`。
+ * `@aiao/rx-plugin-history`，共享套件会直接读 `adapter.rxdb.versionManager`。
  */
 export interface AdapterFactory {
   /** 工厂显示名称（例如 'wa-sqlite'、'sqliteai'）。 */

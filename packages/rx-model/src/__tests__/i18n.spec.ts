@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { Entity, EntityBase, getEntityMetadata } from '@aiao/rx';
-import { I18n } from '@aiao/rxdb-i18n';
+import { I18n } from '@aiao/rx-i18n';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildDetailTabs } from '../entity-detail/detail-tabs.js';
 import { buildEditableColumns } from '../entity-table/columns/build-editable-columns.js';

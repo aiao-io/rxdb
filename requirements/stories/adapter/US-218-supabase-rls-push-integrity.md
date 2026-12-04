@@ -31,7 +31,7 @@ INVEST 检查清单:
 
 适配器的 RLS 自检（`rxdb_check_rls`，见 [website/docs/adapters/supabase.md](../../../website/docs/adapters/supabase.md) 「RLS 自检」）
 会提示部署方给业务表开 RLS，所以「业务表开 RLS」是推荐配置，不是边缘场景。推送经
-[`mergePushBatch()`](../../../packages/rxdb-plugin-sync/src/push-repository.ts) →
+[`mergePushBatch()`](../../../packages/rx-plugin-sync/src/push-repository.ts) →
 [`RxDBAdapterSupabase.mergeChanges()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) →
 `rxdb_mutations(p_upserts, p_deletes, p_changes, p_skip_sync => true)`（现为 6 参，另含 `p_updates`、`p_receipts`）。该函数为 `SECURITY INVOKER`，业务表的 RLS 对它生效。
 
@@ -53,7 +53,7 @@ INVEST 检查清单:
 `rxdb_change` 的拉取不经业务表的 SELECT 策略过滤，用户能拉到自己按 RLS 读不到的行，再对它发起删除。
 
 **症状 2：毒批次（推断，读代码得出，未实跑）。** upsert 被 `WITH CHECK` 或 `INSERT … ON CONFLICT DO UPDATE` 的策略拒绝时抛 42501，
-整个 `rxdb_mutations` 事务回滚，这一路是安全的；但客户端走 [`throwPushFailure()`](../../../packages/rxdb-plugin-sync/src/push-repository.ts)，
+整个 `rxdb_mutations` 事务回滚，这一路是安全的；但客户端走 [`throwPushFailure()`](../../../packages/rx-plugin-sync/src/push-repository.ts)，
 水位线不推进，下一轮推送原样重发同一批，同批里本可成功的变更也一起卡住，直到用户手工清掉那条本地变更。
 
 **症状 3：`rxdb_change` 可被任意登录用户直接写（已实验确认）。** [`01-rxdb-system-tables.sql`](../../../docker/sql/01-rxdb-system-tables.sql)
@@ -163,7 +163,7 @@ INVEST 检查清单:
 - **日志与业务写配对（AC#6）**：`p_changes` 每条都带 `schema` / `table` / `entityId`（`rxdb_mutations` 写日志前用 `op - 'schema' - 'table'` 剥掉前两者），
   配对键直接取自载荷。唯一的 TypeScript 调用方 `RxDBAdapterSupabase.mergeChanges()` 总是传 `p_skip_sync: true`，
   但 RPC 对 `anon` / `authenticated` 开放，`false` 的分支同样要覆盖。客户端发出的载荷天然按实体键配对。
-  [`buildCompactedPushEntries()`](../../../packages/rxdb-plugin-sync/src/push-repository.ts) 只为压缩后仍有效的实体收集源变更；
+  [`buildCompactedPushEntries()`](../../../packages/rx-plugin-sync/src/push-repository.ts) 只为压缩后仍有效的实体收集源变更；
   被 INSERT → DELETE 抵消的实体不进 `p_changes`。所以配对校验只拦伪造或残缺的调用，不影响正常推送。
   非 main 分支的变更本就没有业务写，不参与配对。
 - **非 main 分支**：[`build_merge_changes_payload()`](../../../packages/rx-adapter-supabase/src/supabase.merge-changes.ts)
@@ -175,7 +175,7 @@ INVEST 检查清单:
   沿用按 `localId` 的 `change_id_mapping` 无法表达「一条实体操作被拒、它的三条源变更都不拿远端 ID」。
 - **阶段 B 的本地对齐**：rejected 只阻止重推还不够。推送方本地已经写下了被拒的值，不对齐的话这个设备会一直显示一份远端没有的数据（AC#11）。
   对齐是「把该实体覆盖为远端当前值」，不是撤销：不生成反向变更、不进撤销栈、不产生新的待推变更。
-  对齐由 [`push-repository.ts`](../../../packages/rxdb-plugin-sync/src/push-repository.ts) 在推送后执行，登记为受信写入意图 `alignRejectedEntities`（`remote_sync`）。
+  对齐由 [`push-repository.ts`](../../../packages/rx-plugin-sync/src/push-repository.ts) 在推送后执行，登记为受信写入意图 `alignRejectedEntities`（`remote_sync`）。
 - **阶段 B 的依赖级联**：被拒的父实体 INSERT 不存在于远端，同批引用它的子实体 INSERT 会以 23503 失败（AC#12）。
   如果把 23503 当普通失败处理，就又回到毒批次。`PUSH_PHASES` 是先 DELETE 再 INSERT / UPDATE，依赖顺序由它决定；
   级联由远端以 23503 回执（`dependency`）报出，客户端按 `dependsOn` 反查父实体。参考 schema 只有 `shop.*` 与 `menu_large` 带外键，`todos` 没有，
@@ -184,7 +184,7 @@ INVEST 检查清单:
   只保留了 `error.message` 与 `status`，SQLSTATE 在这里丢掉。AC#13 要求把 SQLSTATE 带到客户端，并给出 rejected 与可重试错误的明确划分。
 - **阶段 B 的契约变更**：阶段 B 之前 [`RemoteMergeResult`](../../../packages/rx/src/rxdb-adapter.ts) 两个字段都是可选，
   推送仓库的 `getChangeIdMapping()` 对缺映射 `return []`（阶段 B 已删除，改由
-  [`assertMergeResultCoversBatch()`](../../../packages/rxdb-plugin-sync/src/push-repository.ts) 做覆盖检查）。
+  [`assertMergeResultCoversBatch()`](../../../packages/rx-plugin-sync/src/push-repository.ts) 做覆盖检查）。
   逐实体回执要求把它升级为强制的逐条结果（applied / rejected），影响所有 `RxDBAdapterRemoteBase` 实现。实际波及面很小：
   - 真正实现推送的只有 `RxDBAdapterSupabase`；
   - [`RxDBAdapterHttp.mergeChanges()`](../../../packages/rx-adapter-http/src/RxDBAdapterHttp.ts) 直接抛 `HttpChangelogUnsupportedError`，不受影响；
@@ -214,8 +214,8 @@ INVEST 检查清单:
 | B    | `packages/rx/src/system/change.ts`、`system/types.ts`、`system/migration.ts`                                                  | `RxDBChange.rejectedAt` / `rejection` 列与系统模式迁移                                                                                                                                               |
 | B    | `packages/rx/src/trusted-write/trusted-write-intent.ts`                                                                       | 可信写入登记 #12 `alignRejectedEntities`（`remote_sync`）                                                                                                                                            |
 | B    | `packages/rxdb-adapter-{pglite,sqlite-core}/src/…`                                                                            | 系统模式迁移补列                                                                                                                                                                                     |
-| B    | `packages/rxdb-plugin-sync/src/push-repository.ts`                                                                            | 回执扇出到源变更、被拒标记、`rejected` 计数、被拒实体本地对齐、一次推送汇总上报一次                                                                                                                  |
-| B    | `packages/rxdb-plugin-sync/src/{pull-round,cleanup-expired,query-cache-outbox,get-repository-sync-status,…}.ts`               | 待推查询排除 `rejectedAt` 非空的变更                                                                                                                                                                 |
+| B    | `packages/rx-plugin-sync/src/push-repository.ts`                                                                              | 回执扇出到源变更、被拒标记、`rejected` 计数、被拒实体本地对齐、一次推送汇总上报一次                                                                                                                  |
+| B    | `packages/rx-plugin-sync/src/{pull-round,cleanup-expired,query-cache-outbox,get-repository-sync-status,…}.ts`                 | 待推查询排除 `rejectedAt` 非空的变更                                                                                                                                                                 |
 | B    | `packages/rx-adapter-supabase/src/{RxDBAdapterSupabase,supabase.helpers,errors,postgrest-error}.ts`                           | `p_receipts: true`、回执校验与 `dependsOn` 反查、`SupabaseDataError.code` 保留 SQLSTATE / `PGRST202`                                                                                                 |
 | B    | `packages/rxdb-{angular,react,vue}/src/use-sync-state.ts`                                                                     | 三端 `lastRejections`                                                                                                                                                                                |
 | B    | `packages/rx-test/src/cross-framework-fixtures/sync-rejections.ts`                                                            | 三框架共享被拒夹具                                                                                                                                                                                   |

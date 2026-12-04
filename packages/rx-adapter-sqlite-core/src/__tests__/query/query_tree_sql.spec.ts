@@ -1,6 +1,6 @@
 import { Entity, EntityBase, getEntityMetadata, PropertyType, RelationKind, RxDB, RxDBError, SyncType } from '@aiao/rx';
+import { TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rx-plugin-tree';
 import { MenuLarge, MenuSimple } from '@aiao/rx-test/entities';
-import { TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import { describe, expect, it } from 'vitest';
 import {
   generate_entity_count_ancestors_sql,

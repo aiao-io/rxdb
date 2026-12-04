@@ -21,7 +21,7 @@ vi.mock('@aiao/rx-angular', () => ({
   useFindAll: () => ({ value: mocks.branches })
 }));
 
-vi.mock('@aiao/rxdb-plugin-working-tree-angular', () => ({
+vi.mock('@aiao/rx-plugin-working-tree-angular', () => ({
   useWorktrees: () => ({ mounted: mocks.mounted })
 }));
 

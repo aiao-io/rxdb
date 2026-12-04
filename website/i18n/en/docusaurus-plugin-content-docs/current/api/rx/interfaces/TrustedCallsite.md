@@ -47,8 +47,8 @@ File **basename**, without directory and without package name.
 
 #### Remarks
 
-Deliberately stores only the basename: #1~#6 live in `@aiao/rxdb-plugin-history/src/` and #7~#9 in
-`@aiao/rxdb-plugin-sync/src/`, and US-025's package extraction is exactly the move that took them out of the
+Deliberately stores only the basename: #1~#6 live in `@aiao/rx-plugin-history/src/` and #7~#9 in
+`@aiao/rx-plugin-sync/src/`, and US-025's package extraction is exactly the move that took them out of the
 core `version/` — had the directory been stored, this table would have gone fully out of match at that move,
 and of the nine mismatched rows not one had really drifted. The basename together with the symbol name uniquely
 locates one call site; name collisions are caught by T066's whole-repo scan (a same-key declaration appearing

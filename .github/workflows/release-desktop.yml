@@ -52,8 +52,8 @@ on:
       - 'packages/rx-adapter-electron/**'
       - 'packages/rx-adapter-sqlite-core/**'
       - 'packages/rx-adapter-encrypted/**'
-      - 'packages/rxdb-devtools/**'
-      - 'packages/rxdb-plugin-storage/**'
+      - 'packages/rx-devtools/**'
+      - 'packages/rx-plugin-storage/**'
       - 'modules/rxdb-devtools-panel/**'
       - 'scripts/audit/desktop-adapter-consumer.mjs'
 

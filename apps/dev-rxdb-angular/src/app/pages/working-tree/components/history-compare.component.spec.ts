@@ -1,4 +1,4 @@
-import type { BranchComparison } from '@aiao/rxdb-plugin-history';
+import type { BranchComparison } from '@aiao/rx-plugin-history';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WorkingTreeHistoryCompareComponent, type HistoryCompareState } from './history-compare.component';

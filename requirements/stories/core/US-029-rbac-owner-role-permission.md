@@ -93,7 +93,7 @@ INVEST 检查清单:
 - `access.scope.property` 指向实体（含继承）上已声明、`string` 或 `uuid` 类型、不可空的普通属性；行的作用域键 = `prefix` + 属性值。不满足就在配置期报错，引擎不自动补列。
 - `EntityOperationPermission` 扩展为 `'both' | 'system' | { requires: string }`。规则形式要求实体声明了 `access.scope`；`requires` 是非空字符串；未知键报错。权限名只校验结构，不建注册表，语义归应用（Supabase 参考实现用 epic-015 的六项）。
 - 按操作就近继承，与 US-027 一致；`access` 随继承。
-- `@GraphEntity` 上不支持规则形式：[`GraphRepository.addEdge()`](../../../packages/rxdb-plugin-graph/src/GraphRepository.ts) 不经门面写入口，metadata-validate 拒绝这个组合。核心不认识图插件：由仓储注册时声明 `IRepositoryConfig.unsupportedPermissionRules`（理由原样进违规消息），与 `unsupportedSyncTypes` 同一种做法。
+- `@GraphEntity` 上不支持规则形式：[`GraphRepository.addEdge()`](../../../packages/rx-plugin-graph/src/GraphRepository.ts) 不经门面写入口，metadata-validate 拒绝这个组合。核心不认识图插件：由仓储注册时声明 `IRepositoryConfig.unsupportedPermissionRules`（理由原样进违规消息），与 `unsupportedSyncTypes` 同一种做法。
 - 规则形式只支持本地主端：生效配置是 remote-only 或 `SyncType.QueryCache` 时注册期报错（前像要在本地主适配器的事务里读，这两种主端的写不经那个事务）。
 - 没声明 `access` 与规则的实体零变化。
 
@@ -178,10 +178,10 @@ INVEST 检查清单:
 
 验收入口：
 
-- AC#1～3：`packages/rx/src/__tests__/entity/entity-access-declaration.spec.ts`；`@GraphEntity` 那一条在 `packages/rxdb-plugin-graph/src/__tests__/permission-rules-ban.spec.ts`
+- AC#1～3：`packages/rx/src/__tests__/entity/entity-access-declaration.spec.ts`；`@GraphEntity` 那一条在 `packages/rx-plugin-graph/src/__tests__/permission-rules-ban.spec.ts`
 - AC#4～12：`packages/rx/src/__tests__/entity/entity-access-enforcement.spec.ts`（判定矩阵）与 `packages/rx/src/__tests__/grants/grant-snapshot.spec.ts`（快照状态、设入、事件、读回）
 - AC#13：`packages/rx-adapter-pglite/src/__tests__/entity-access-rules.spec.ts`（含 AC#1 的真实 `IdCard` / `Order`、AC#10 同名库重开）与 SQLite 系共享套件 `entityAccessRulesSuite`（`packages/rx-adapter-sqlite-core/src/__tests__/shared-entity-access-rules.suite.ts`，六个 SQLite 系后端都接入）
-- AC#14～16：真栈用例 `packages/rx-adapter-supabase/src/__tests__/caller-grants-source.spec.ts`，以普通 authenticated 测试用户运行；降权经 US-234 的 `demo_set_member_permissions` 由另一个管理员发起。AC#16 不改共享栈：客户端外套一层，把 `rxdb_caller_grants` 换成不存在的函数名，拿真栈对缺函数的真实应答（PGRST202），适配器的映射与核心的连接处置照常走一遍；对照用例证明没有实体声明作用域时不问这个函数。应答映射另有桩客户端用例 `caller-grants.spec.ts`，核心的来源规则、刷新时机与离线处置在 `packages/rx/src/__tests__/grants/grant-remote-source.spec.ts`，同步入口刷新在 `packages/rxdb-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`
+- AC#14～16：真栈用例 `packages/rx-adapter-supabase/src/__tests__/caller-grants-source.spec.ts`，以普通 authenticated 测试用户运行；降权经 US-234 的 `demo_set_member_permissions` 由另一个管理员发起。AC#16 不改共享栈：客户端外套一层，把 `rxdb_caller_grants` 换成不存在的函数名，拿真栈对缺函数的真实应答（PGRST202），适配器的映射与核心的连接处置照常走一遍；对照用例证明没有实体声明作用域时不问这个函数。应答映射另有桩客户端用例 `caller-grants.spec.ts`，核心的来源规则、刷新时机与离线处置在 `packages/rx/src/__tests__/grants/grant-remote-source.spec.ts`，同步入口刷新在 `packages/rx-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`
 - AC#17：`website/docs/model-definition/permissions.md`「按作用域的成员权限」（英文同名页）、`website/docs/adapters/supabase.md`「本机按成员权限判定」、`website/docs/migration/supabase-member-permissions.md` 第 3 步
 - AC#18～20：框架无关的派生在 `packages/rx-model/src/__tests__/entity-capabilities.rules.spec.ts` 与 `entity-table/columns/build-editable-columns.spec.ts`；三端组件在各自的 `entity-list.real.spec`（「US-029 规则形式的入口按行与授权快照派生」）；三端 e2e 是同一份 `apps/dev-rxdb-{angular,react,vue}-e2e/src/entity-access.spec.ts`（登记在 `scripts/audit/e2e-spec-copies.mjs`），在 demo 的 TenantNote 列表页经授权快照演示面板跑完 AC#18～20 并刷新核对落库。
 
@@ -232,13 +232,13 @@ INVEST 检查清单:
 | A    | `packages/rx/src/entity/entity-options.interface.ts`                                                                           | `access` 声明、规则形式的类型与 TSDoc                       |
 | A    | `packages/rx/src/entity/metadata-transition.ts`、`entity-permissions.ts`                                                       | `access` 就近继承；读取作用域与规则的函数                   |
 | A    | `packages/rx/src/entity/metadata-validate.ts`、`rxdb.types.ts`、`entity-manager.ts`                                            | `invalidAccess`、规则校验、主端限制、仓储限制               |
-| A    | `packages/rxdb-plugin-graph/src/plugin.ts`                                                                                     | `GraphRepository` 声明不支持规则形式                        |
+| A    | `packages/rx-plugin-graph/src/plugin.ts`                                                                                       | `GraphRepository` 声明不支持规则形式                        |
 | B    | `packages/rx/src/entity/permission-rules.ts`、`entity-permissions.ts`                                                          | 按行判定、前像、违规清单                                    |
 | B    | `packages/rx/src/repository/Repository.ts`、`packages/rx/src/entity/entity-manager.ts`、`sortable/sortable.utils.ts`           | 公开写入口接入规则判定                                      |
 | B    | `packages/rx/src/grants/`、`packages/rx/src/RxDB.ts`、`system/system-entities.ts`                                              | 授权快照的状态、设入、事件、落库与读回                      |
 | B    | `packages/rx-adapter-pglite/src/__tests__/`、`packages/rx-adapter-sqlite-core/src/__tests__/`（六个后端的 setup 接入）         | 本地后端用例                                                |
 | C    | `packages/rx/src/rxdb-adapter.ts`、`packages/rx/src/grants/grants.ts`、`packages/rx/src/RxDB.ts`                               | `callerGrants()` 契约、远端来源、刷新、连接时刷新           |
-| C    | `packages/rxdb-plugin-sync/src/SyncManager.ts`                                                                                 | 同步入口刷新授权快照                                        |
+| C    | `packages/rx-plugin-sync/src/SyncManager.ts`                                                                                   | 同步入口刷新授权快照                                        |
 | C    | `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`                                                                      | 读 `rxdb_caller_grants()`、缺函数时报错                     |
 | C    | `packages/rx-adapter-supabase/src/__tests__/`                                                                                  | 真栈普通身份用例与应答映射用例                              |
 | C    | `website/docs/`                                                                                                                | 声明方式、快照来源与刷新、离线与降权窗口、与 RLS 对口径     |

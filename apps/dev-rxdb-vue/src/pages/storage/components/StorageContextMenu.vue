@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { Download, Edit3, Eye, FolderOpen, Trash2 } from '@lucide/vue';
 import type { StorageBrowserItem } from '../utils/storage-utils';

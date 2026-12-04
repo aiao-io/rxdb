@@ -69,7 +69,7 @@ export default defineConfig(({ command, mode }) => ({
   build: {
     ...(mode === DESKTOP_DEV_MODE ? { outDir: DESKTOP_DEV_OUT_DIR } : {}),
     emptyOutDir: true,
-    // Panel entry intentionally bundles Angular runtime + @aiao/rxdb-devtools +
+    // Panel entry intentionally bundles Angular runtime + @aiao/rx-devtools +
     // shell UI in a single chunk because Chrome MV3 enforces sandbox isolation
     // across the four contexts (background / content / devtools / panel) and
     // forbids cross-context chunk sharing. With `manualChunks: undefined`

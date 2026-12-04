@@ -1,8 +1,8 @@
 import { RxDB } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
+import { resolveUiLocale } from '@aiao/rx-i18n';
+import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { SortableFileNode } from '@aiao/rx-test/entities';
-import { resolveUiLocale } from '@aiao/rxdb-i18n';
-import { useI18nOptional } from '@aiao/rxdb-i18n-angular';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';

@@ -1,5 +1,5 @@
 import { CodeEditor } from '@aiao/code-editor-react';
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { zipSync } from 'fflate';
 import { Download } from 'lucide-react';
 import { useMemo, useState } from 'react';

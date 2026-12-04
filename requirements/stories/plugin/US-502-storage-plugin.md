@@ -63,7 +63,7 @@ tags: [plugin, storage, opfs, remote-cache]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-storage/` — Storage 插件
+- `packages/rx-plugin-storage/` — Storage 插件
   - `plugin.ts` — `RxDBPluginStorage` / `rxdbStorage` factory / `rxdb.storage` 类型扩展
   - `storage.service.ts` — `RxdbFileStorage`（核心文件操作服务），AC #11-15 新增 `fetch(opfsPath, options)` 方法
   - `file-meta.entity.ts` — `StorageFileMeta` 实体
@@ -76,4 +76,4 @@ tags: [plugin, storage, opfs, remote-cache]
 
 ## 文档
 
-- [网站文档](../../../website/docs/plugins/rxdb-plugin-storage/README.md)
+- [网站文档](../../../website/docs/plugins/rx-plugin-storage/README.md)

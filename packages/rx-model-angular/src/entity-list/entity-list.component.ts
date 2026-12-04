@@ -34,7 +34,7 @@ import {
   type RowMoveEvent,
   type ValidationResult
 } from '@aiao/rx-model';
-import type { VersionManager } from '@aiao/rxdb-plugin-history';
+import type { VersionManager } from '@aiao/rx-plugin-history';
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { CdkConnectedOverlay, CdkOverlayOrigin } from '@angular/cdk/overlay';
 import { isPlatformBrowser } from '@angular/common';
@@ -179,7 +179,7 @@ function parseInitialFilter(raw: string | undefined): FilterQuery | undefined {
 })
 /**
  * 实体列表组件：以 namespace + name 定位实体元数据，提供无限滚动表格、行内编辑、
- * 撤销/重做（依赖 @aiao/rxdb-plugin-history）、筛选弹层（内嵌查询构建器）、
+ * 撤销/重做（依赖 @aiao/rx-plugin-history）、筛选弹层（内嵌查询构建器）、
  * 级联新增与多对多选择模式。
  */
 export class EntityListComponent {

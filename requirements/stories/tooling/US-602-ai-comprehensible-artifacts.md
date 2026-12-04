@@ -44,7 +44,7 @@ INVEST 检查清单:
      且 QueryCache 路径必须 `use` history + sync + querycache 三个插件，缺一个 `connect()` 就抛 `RxDBMissingPluginError`——
      而 `rxdb-adapter-http` 的 `peerDependencies` 只有核心与 RxJS，**沿 npm 依赖边推不出这组运行时前置**。
 
-   单个包的 tarball 里没有任何一处描述它与兄弟包的关系，AI 读完 `@aiao/rxdb-plugin-graph@0.0.26`
+   单个包的 tarball 里没有任何一处描述它与兄弟包的关系，AI 读完 `@aiao/rx-plugin-graph@0.0.26`
    也答不出「还要装哪个 adapter、配到哪个槽位」。反过来，仓库 `main` 上有 17 个包不在 `v0.0.26` tag 树里（`git ls-tree v0.0.26 packages/` 与 `packages/` 求差集）：
    tree / working-tree / replay 系 12 个与 `rxdb-taro` 共 13 个在 npm 上 404，`rxdb-model` 系 4 个停在 0.0.19——只看仓库的 AI 会推荐装不到或装到旧 API 的包。
 
@@ -52,7 +52,7 @@ INVEST 检查清单:
 
    ```jsonc
    // packages/rx-angular/package.json
-   "peerDependencies": { "@aiao/rx": "^0.0.26", "@aiao/rxdb-plugin-graph": "^0.0.26", "@aiao/utils": "^0.0.26" }
+   "peerDependencies": { "@aiao/rx": "^0.0.26", "@aiao/rx-plugin-graph": "^0.0.26", "@aiao/utils": "^0.0.26" }
    // packages/rx-adapter-http/package.json
    "peerDependencies": { "@aiao/rx": "workspace:*" }
    // packages/rx-adapter-wa-sqlite/package.json
@@ -69,8 +69,8 @@ INVEST 检查清单:
    **复验方式**：`node -e` 遍历 `packages/*/package.json`，按 `@aiao/rx` 出现在哪个字段分组计数；产物侧 `npm view <pkg>@latest dependencies peerDependencies`。
 
 3. **致命约束不在高频入口的声明旁**。
-   - **插件早装**：贡献仓储的插件必须在 `init()` 之前 `use()`。已发布的例子是 `@aiao/rxdb-plugin-graph`：
-     [`RxDBPluginGraph.install`](../../../packages/rxdb-plugin-graph/src/plugin.ts) 调 `this.rxdb.repository('GraphRepository', …)`，
+   - **插件早装**：贡献仓储的插件必须在 `init()` 之前 `use()`。已发布的例子是 `@aiao/rx-plugin-graph`：
+     [`RxDBPluginGraph.install`](../../../packages/rx-plugin-graph/src/plugin.ts) 调 `this.rxdb.repository('GraphRepository', …)`，
      而 [`RxDB.init`](../../../packages/rx/src/RxDB.ts) 先 `#install_plugin()`、后 `entityManager.init()`——晚装时实体已按旧注册表初始化。
      `RxDB.connect()` 在异步启动前调 `init()`，所以实际就是第一次 `connect()` 之前。
      带系统贡献的插件晚装由 `#register_system_contribution()` 直接抛错（例如未发布的 `rxdb-plugin-working-tree`；
@@ -354,8 +354,8 @@ backend 之间的单向依赖边真实存在且合法（`rxdb-adapter-miniprogra
   已交付时的撤销判据：自 C 首个发布版本起满 6 个月，由 epic-007 owner 复核锁定的 exporter 及至少一个主流助手是否仍支持该约定；
   否则删掉 `skills/` 目录与对应字段，成本是一个目录。
 
-**体积预算**（均按 UTF-8 字节计）：当前 `@aiao/rxdb-plugin-graph@0.0.26` 为 76 文件 / 46,288 B tarball（解包 186,600 B，
-`npm view @aiao/rxdb-plugin-graph@0.0.26 dist.fileCount dist.unpackedSize` 可复验；测试与 `*.tsbuildinfo` 已由 `files` 负向模式正确排除）。C 只动主包，单份 `SKILL.md` ≤ 8192 字节。
+**体积预算**（均按 UTF-8 字节计）：当前 `@aiao/rx-plugin-graph@0.0.26` 为 76 文件 / 46,288 B tarball（解包 186,600 B，
+`npm view @aiao/rx-plugin-graph@0.0.26 dist.fileCount dist.unpackedSize` 可复验；测试与 `*.tsbuildinfo` 已由 `files` 负向模式正确排除）。C 只动主包，单份 `SKILL.md` ≤ 8192 字节。
 `llms.txt` / `llms-full.txt` 的上限在 B plan 定案；若另用 token 上限须固定估算方式。超限按模块分片 + 索引链接，不静默截断。
 
 **语料覆盖**：[typedoc.config.cjs](../../../website/typedoc.config.cjs) 的 `entryPoints` 有 50 个包（含未发布的 tree / working-tree / replay 系、`rxdb-taro` 与 `rxdb-model` 系），

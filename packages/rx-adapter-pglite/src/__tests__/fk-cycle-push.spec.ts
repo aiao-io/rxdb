@@ -20,9 +20,9 @@ import {
   RxDBSync,
   SyncType
 } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { ENTITIES as ShopEntities, IdCard as ShopIdCard, User as ShopUser } from '@aiao/rx-test/shop';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { afterEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import {

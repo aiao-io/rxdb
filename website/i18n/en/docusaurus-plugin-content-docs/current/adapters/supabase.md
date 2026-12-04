@@ -47,7 +47,7 @@ The cost is that log-writing transactions queue from the first log write to comm
 The cursor is only valid within one database: after the database is torn down and rebuilt, or after `rxdb_change` is `TRUNCATE`d, `id` counts from the start again and an old cursor skips past every `id` of the new database.
 So the remote also carries an identity value: the `id` of the single-row table `rxdb_backend`, read through `rxdb_backend_id()` (the adapter's `backendId()`).
 Rebuilding the database rebuilds this table and generates a new value; `TRUNCATE rxdb_change` rotates it via the trigger `rxdb_change_rotate_backend_id`.
-The sync plugin `@aiao/rxdb-plugin-sync` stores it together with the cursor, and on mismatch stops syncing and reports `RemoteBackendMismatchError`; see [Sync strategy](../collaboration/sync.md#remote-reset).
+The sync plugin `@aiao/rx-plugin-sync` stores it together with the cursor, and on mismatch stops syncing and reports `RemoteBackendMismatchError`; see [Sync strategy](../collaboration/sync.md#remote-reset).
 
 ### QueryCache mode
 
@@ -448,10 +448,10 @@ Why separate:
 
 What happens when a push is rejected by policy depends on the database and client versions:
 
-| version                                                  | behavior                                                                                                                                                                                                                                                                                       |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| client does not send `p_receipts` (before push receipts) | whole batch rolls back: throws `SupabaseDataError` with `code` `42501` (rejected) or `RX001` (row no longer exists); the watermark does not advance and the whole batch stays pending                                                                                                          |
-| both client and database support push receipts           | per-entity handling: rejected entities get `rejectedAt` and `rejection` written and are not pushed again; other entities in the batch land as usual; the rejected list is exposed via `syncState.lastRejections`, see [Rejected pushes](../plugins/rxdb-plugin-sync/README.md#rejected-pushes) |
+| version                                                  | behavior                                                                                                                                                                                                                                                                                     |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| client does not send `p_receipts` (before push receipts) | whole batch rolls back: throws `SupabaseDataError` with `code` `42501` (rejected) or `RX001` (row no longer exists); the watermark does not advance and the whole batch stays pending                                                                                                        |
+| both client and database support push receipts           | per-entity handling: rejected entities get `rejectedAt` and `rejection` written and are not pushed again; other entities in the batch land as usual; the rejected list is exposed via `syncState.lastRejections`, see [Rejected pushes](../plugins/rx-plugin-sync/README.md#rejected-pushes) |
 
 See [Supabase push receipts migration](../migration/supabase-push-receipts.md) for the two version combinations and the upgrade order.
 

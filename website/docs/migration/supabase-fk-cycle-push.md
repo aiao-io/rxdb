@@ -80,7 +80,7 @@ export class User extends EntityBase {}
 
 ### 5. 升级客户端
 
-升级 `@aiao/rx`、`@aiao/rxdb-plugin-sync` 与 `@aiao/rx-adapter-supabase`。Supabase 适配器声明了 `supportsDeferredForeignKeys`，推送需要先写空、再补写的那一批时，才带上 `p_deferred_columns`。
+升级 `@aiao/rx`、`@aiao/rx-plugin-sync` 与 `@aiao/rx-adapter-supabase`。Supabase 适配器声明了 `supportsDeferredForeignKeys`，推送需要先写空、再补写的那一批时，才带上 `p_deferred_columns`。
 
 ## 验证
 

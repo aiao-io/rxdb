@@ -18,7 +18,7 @@ pnpm add -D @aiao/rx-client-generator
 ## CLI
 
 ```bash
-rxdb-client-generator ./rxdb.config.ts
+rx-client-generator ./rxdb.config.ts
 ```
 
 配置文件由 `jiti` 执行，可以导出一个配置或配置数组：

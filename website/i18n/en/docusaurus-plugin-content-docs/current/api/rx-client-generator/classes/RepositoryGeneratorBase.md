@@ -205,7 +205,7 @@ Registers a type import, routed by this generator's [entityBaseModuleSpecifier](
 #### Remarks
 
 The base class of tree entities and its companion option types (`TreeAdjacencyListEntityBase` / `FindTreeOptions`) live in
-`@aiao/rxdb-plugin-tree`; generators without a declared specifier always fall back to `@aiao/rx`.
+`@aiao/rx-plugin-tree`; generators without a declared specifier always fall back to `@aiao/rx`.
 
 ---
 

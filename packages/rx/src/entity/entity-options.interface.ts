@@ -25,8 +25,8 @@ import type { SyncOptions } from './sync-options.interface.js';
  * EntityMetadata 扩展特性
  *
  * @remarks
- * 核心不内置任何具体特性——`tree` 由 `@aiao/rxdb-plugin-tree`、`graph` 由
- * `@aiao/rxdb-plugin-graph` 各自经 `declare module '@aiao/rx'` 挂上来。
+ * 核心不内置任何具体特性——`tree` 由 `@aiao/rx-plugin-tree`、`graph` 由
+ * `@aiao/rx-plugin-graph` 各自经 `declare module '@aiao/rx'` 挂上来。
  * 索引签名是这条扩展路径的落点：没装对应插件的应用，元数据上连字段名都不该出现。
  */
 export interface EntityMetadataFeatures {

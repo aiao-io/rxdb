@@ -5,7 +5,7 @@
  */
 
 import { RxDBBackupError, type RxDB } from '@aiao/rx';
-import { assertI18nRuntimeSmoke } from '@aiao/rxdb-i18n/testing';
+import { assertI18nRuntimeSmoke } from '@aiao/rx-i18n/testing';
 import { computed, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { backupProbeMode, installBackupProbe, type BackupProbeArchiveOps } from '../backup-probe';

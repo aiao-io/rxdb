@@ -188,10 +188,7 @@ const createEnvironmentConfig = (suiteName: SuiteName) =>
 
 const createMergeProject = (suiteName: SuiteName): ViteUserConfig => ({
   root: suiteRoots[suiteName],
-  cacheDir: path.join(
-    workspaceRoot,
-    `node_modules/.vite/packages/rxdb-adapter-sqlite-core-coverage-${suiteName}-merge`
-  ),
+  cacheDir: path.join(workspaceRoot, `node_modules/.vite/packages/rx-adapter-sqlite-core-coverage-${suiteName}-merge`),
   resolve: createResolveConfig(),
   server: {
     fs: {
@@ -240,7 +237,7 @@ const createRunConfig = (suiteName: SuiteName): ViteUserConfig => {
       root: suiteRoot,
       cacheDir: path.join(
         workspaceRoot,
-        `node_modules/.vite/packages/rxdb-adapter-sqlite-core-coverage-${suiteName}-runner`
+        `node_modules/.vite/packages/rx-adapter-sqlite-core-coverage-${suiteName}-runner`
       ),
       define: {
         'import.meta.env.SQLITE_CORE_COVERAGE_SUITE': JSON.stringify(suiteName)
@@ -273,7 +270,7 @@ const createRunConfig = (suiteName: SuiteName): ViteUserConfig => {
       root: packageRoot,
       cacheDir: path.join(
         workspaceRoot,
-        `node_modules/.vite/packages/rxdb-adapter-sqlite-core-coverage-${suiteName}-root`
+        `node_modules/.vite/packages/rx-adapter-sqlite-core-coverage-${suiteName}-root`
       ),
       resolve: createResolveConfig(),
       server: {
@@ -294,7 +291,7 @@ const createRunConfig = (suiteName: SuiteName): ViteUserConfig => {
 
   return {
     root: suiteRoot,
-    cacheDir: path.join(workspaceRoot, `node_modules/.vite/packages/rxdb-adapter-sqlite-core-coverage-${suiteName}`),
+    cacheDir: path.join(workspaceRoot, `node_modules/.vite/packages/rx-adapter-sqlite-core-coverage-${suiteName}`),
     resolve: createResolveConfig(),
     server: createServerConfig(),
     test: {
@@ -332,7 +329,7 @@ export default defineConfig(() => {
 
   return {
     root: packageRoot,
-    cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rxdb-adapter-sqlite-core-coverage-merge'),
+    cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-adapter-sqlite-core-coverage-merge'),
     resolve: createResolveConfig(),
     server: {
       fs: {

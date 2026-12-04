@@ -120,4 +120,4 @@ AC#10 的三个预算值是测试输入，让「返回路径数」先于另两�
 - [US-507 BOM 图骨架](US-507-bom-graph-skeleton.md) — 前置；行发生项与两层行身份
 - [US-509 DAG 约束与环路检测](US-509-bom-dag-cycle-detection.md) — 可达性表同时服务环检测
 - [US-508 BOM 视图解析](US-508-bom-view-resolution.md) — 前置；`ResolutionContext` 与 AC#7 的生效期语义来源
-- [`GRAPH_MAX_PATH_EXPANSIONS`](../../../packages/rxdb-plugin-graph/src/constants.ts) — 路径扩展预算的仓库先例
+- [`GRAPH_MAX_PATH_EXPANSIONS`](../../../packages/rx-plugin-graph/src/constants.ts) — 路径扩展预算的仓库先例

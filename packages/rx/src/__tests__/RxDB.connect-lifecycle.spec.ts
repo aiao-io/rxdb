@@ -58,7 +58,7 @@ afterEach(async () => {
  * 一个只为「让系统迁移链非空」而存在的假贡献方。
  *
  * @remarks
- * 核心今天**自带零条系统迁移**——十张表随 `@aiao/rxdb-plugin-working-tree` 走了，
+ * 核心今天**自带零条系统迁移**——十张表随 `@aiao/rx-plugin-working-tree` 走了，
  * `createSystemMigrations()` 对一个没装插件的库返回空数组。而 `runMigrations()` 开头
  * 就是 `if (!migrations || migrations.length === 0) return;`：空链**一次读都不发**。
  *
@@ -360,7 +360,7 @@ describe('RxDB 连接、迁移与插件生命周期', () => {
 
   // `reachability` 在字段初始化里 new，但**不**碰宿主：自 US-025 D2 起 online / offline
   // 改成按需挂，只有 `watch()` 才注册，引用计数归零才摘。核心自己一个 `watch()` 都不开，
-  // 唯一的持有者是 `@aiao/rxdb-plugin-sync` 的作用域。
+  // 唯一的持有者是 `@aiao/rx-plugin-sync` 的作用域。
   //
   // 它仍跟随**实例**而不是连接纪元（见 RxDB.ts 该字段的 @remarks），所以 disconnectAll()
   // 故意不摘；那就必须另有一个终态出口来摘，否则一个漏了 unwatch 的宿主每 new 一次
@@ -388,7 +388,7 @@ describe('RxDB 连接、迁移与插件生命周期', () => {
       const removeSpy = vi.spyOn(globalThis, 'removeEventListener');
 
       const database = createDatabase();
-      // 手工顶一个 `watch()` 替插件的位：本包不依赖 `@aiao/rxdb-plugin-sync`，
+      // 手工顶一个 `watch()` 替插件的位：本包不依赖 `@aiao/rx-plugin-sync`，
       // 但终态出口该摘的是**任何**持有者留下的监听，与谁开的无关。
       database.reachability.watch();
       await database.connect('local');

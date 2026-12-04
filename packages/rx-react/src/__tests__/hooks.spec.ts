@@ -4,7 +4,7 @@ import {
   type GraphPath,
   type GraphQueryResult,
   type NeighborResult
-} from '@aiao/rxdb-plugin-graph';
+} from '@aiao/rx-plugin-graph';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { EMPTY, Observable, Subject, of, throwError } from 'rxjs';

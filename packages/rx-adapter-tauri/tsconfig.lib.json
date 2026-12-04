@@ -25,10 +25,10 @@
   },
   "references": [
     {
-      "path": "../rxdb-plugin-storage/tsconfig.lib.json"
+      "path": "../rx-plugin-storage/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../rx-plugin-history/tsconfig.lib.json"
     },
     {
       "path": "../rx-adapter-sqlite-core/tsconfig.lib.json"

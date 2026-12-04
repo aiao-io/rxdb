@@ -11,7 +11,7 @@
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rx-react @aiao/rx-model @aiao/rx-model-react @aiao/rxdb-plugin-history react rxjs @visactor/vtable lucide-react
+pnpm add @aiao/rx @aiao/rx-react @aiao/rx-model @aiao/rx-model-react @aiao/rx-plugin-history react rxjs @visactor/vtable lucide-react
 ```
 
 ## 用法

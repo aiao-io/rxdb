@@ -42,7 +42,7 @@ Tauri WebView 不支持安装 Chrome Manifest V3 扩展，因此本故事不承�
 创建标签固定的 `rxdb-devtools` 调试窗口：
 
 ```text
-Tauri main WebView (@aiao/rxdb-devtools connector)
+Tauri main WebView (@aiao/rx-devtools connector)
         | 版本化、双向、严格校验的定向 Tauri transport
         v
 rxdb-devtools WebView (共享 DevTools panel)
@@ -177,7 +177,7 @@ AC 表的「状态」列是唯一口径：17 条 AC 全部 ✅。
   `tauri-vfs-providers.ts` 钉住。
 - **AC#7**（真实链路复跑 conformance 判据）：`devtools-window-transport.spec.ts` 在**真实** `invoke` / `listen`
   跨窗口投递上复跑 safe-integer guard、decoded-byte 限额、非法 base64、snapshot 分页 / 越界 / expired 双开、
-  事件订阅与 EVENT 帧计数、transfer 乱序/取消/资源释放。判据、fixture、错误码表沿用 `packages/rxdb-devtools`
+  事件订阅与 EVENT 帧计数、transfer 乱序/取消/资源释放。判据、fixture、错误码表沿用 `packages/rx-devtools`
   的共享 suite，不新增平台错误码、编码或 fallback。
 
 阶段 2 的真实 host 证据全部经真实 wire（面板 → IPC → Rust 中继 → native host）：
@@ -252,9 +252,9 @@ release 产物静态不含；`devtools-release-isolation.spec.ts` 已钉住三�
 
 - `apps/dev-rxdb-tauri/src/` — 共享 panel bootstrap、Tauri transport adapter、provider 注册与开发入口
 - `apps/dev-rxdb-tauri/src-tauri/` — label/sender 绑定的窗口、消息桥、受限 Rust host 接线与 dev-only capability
-- `packages/rxdb-devtools/src/rxdb/` — 数据库域 provider：`devtools.init(rxdb, getEntityMetadata)` 直连应用 RxDB 实例
+- `packages/rx-devtools/src/rxdb/` — 数据库域 provider：`devtools.init(rxdb, getEntityMetadata)` 直连应用 RxDB 实例
   （调试窗口不打开数据库；`rxdb-adapter-tauri` 刻意零 DevTools 导出，SQLite 只由 Rust host 打开）
-- `packages/rxdb-plugin-storage/src/` — Tauri native files 调试 provider（含 snapshot 走查链）
+- `packages/rx-plugin-storage/src/` — Tauri native files 调试 provider（含 snapshot 走查链）
 - `apps/dev-rxdb-tauri-e2e/` — 共享 project，由 US-210 / US-905 先开工者创建一次；本故事拥有窗口、
   transport、release 隔离、native provider、重启、安全边界与三平台 specs
 - `requirements/api-baseline/` — 只有新增公开入口时同步

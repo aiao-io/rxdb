@@ -9,7 +9,7 @@
   "include": ["server/**/*.ts", "shared/**/*.ts"],
   "references": [
     {
-      "path": "../../packages/rxdb-plugin-p2p/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-p2p/tsconfig.lib.json"
     }
   ]
 }

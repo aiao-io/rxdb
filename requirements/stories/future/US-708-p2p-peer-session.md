@@ -78,23 +78,23 @@ tags: [p2p, session, multiplexing, protocol, webrtc, tcp]
 
 ## 技术笔记
 
-- **在 PR #172 内完成**：owner 决定（2026-11-03）。`@aiao/rxdb-plugin-p2p` 没有进入 main，也没有发布（npm 上不存在），调整公开 API 没有迁移负担。
-- **包划分**：owner 决定（2026-11-04）单包 `@aiao/rxdb-plugin-p2p`。会话层在 `src/session/`，不认识文件与清单；files 协议只经它的公开接口使用会话。epic-012 里带重依赖的能力（三框架绑定、DevTools、枢纽）另立包并依赖它。新导出不进核心包（核心包公开导出的命名门禁只放行 `Commit*` / `WorkingTree*` / `Worktree*` 前缀，见 `scripts/audit/api-surface.mjs`）。
+- **在 PR #172 内完成**：owner 决定（2026-11-03）。`@aiao/rx-plugin-p2p` 没有进入 main，也没有发布（npm 上不存在），调整公开 API 没有迁移负担。
+- **包划分**：owner 决定（2026-11-04）单包 `@aiao/rx-plugin-p2p`。会话层在 `src/session/`，不认识文件与清单；files 协议只经它的公开接口使用会话。epic-012 里带重依赖的能力（三框架绑定、DevTools、枢纽）另立包并依赖它。新导出不进核心包（核心包公开导出的命名门禁只放行 `Commit*` / `WorkingTree*` / `Worktree*` 前缀，见 `scripts/audit/api-surface.mjs`）。
 - **与 US-704 的分工**：持有断言发生在请求时而不是握手时，[US-704](US-704-p2p-manifest-discovery.md) AC#5 按此验收。未认证方仍在 hello 阶段只得到通用拒绝，US-706 AC#2 不变。
-- **帧格式 v2**：[`P2PFrame`](../../../packages/rxdb-plugin-p2p/src/session/frame.ts) 的帧类型为 `hello` / `request` / `response` / `error` / `cancel` / `ping` / `pong` / `bye`，只有请求与应答带负载。`decodeP2PFrame` 遇到未知帧类型返回 `null`，会话忽略它；已知类型字段不合法即判对端违反协议。
+- **帧格式 v2**：[`P2PFrame`](../../../packages/rx-plugin-p2p/src/session/frame.ts) 的帧类型为 `hello` / `request` / `response` / `error` / `cancel` / `ping` / `pong` / `bye`，只有请求与应答带负载。`decodeP2PFrame` 遇到未知帧类型返回 `null`，会话忽略它；已知类型字段不合法即判对端违反协议。
 - **多路复用放在会话内**：一条 `P2PByteTransport` 对应一条会话，WebRTC 与 TCP 走同一套逻辑。**推断**：WebRTC 开多条 DataChannel 能消除 SCTP 有序流上的队头阻塞，但只有一种传输能用；先以帧级优先级出队解决，实测不够再评估。
-- **鉴权接缝**：会话级是 [`P2PSessionOptions.authenticate`](../../../packages/rxdb-plugin-p2p/src/session/session.ts)，拿到对端凭据与本连接的 `connectionId`，返回认证宿主验证过的 `P2PPrincipal`；来源可以是信令绑定的身份，也可以是 US-704 AC#8 的可离线验证凭据。请求级由各协议在处理函数里做，处理函数拿到已认证的对端身份；files 协议是 [`P2PFilesProtocolOptions.authorize`](../../../packages/rxdb-plugin-p2p/src/files-protocol.ts)，先授权再查内容表。
+- **鉴权接缝**：会话级是 [`P2PSessionOptions.authenticate`](../../../packages/rx-plugin-p2p/src/session/session.ts)，拿到对端凭据与本连接的 `connectionId`，返回认证宿主验证过的 `P2PPrincipal`；来源可以是信令绑定的身份，也可以是 US-704 AC#8 的可离线验证凭据。请求级由各协议在处理函数里做，处理函数拿到已认证的对端身份；files 协议是 [`P2PFilesProtocolOptions.authorize`](../../../packages/rx-plugin-p2p/src/files-protocol.ts)，先授权再查内容表。
 - **握手时限与心跳**：握手（收到对端 hello 并验完凭据）限时 `helloTimeoutMs`，没收到 hello 以 `peer_lost` 结束，`authenticate` 没在时限内兑现以 `unauthorized` 结束并告知对端；握手期间同样按心跳间隔发 ping，一端验凭据慢时已就绪的另一端不会误判它失联。失联按就绪之后的完整周期计数：`heartbeatTimeoutMs` 按心跳间隔向上取整成 N 个周期，连续 N 个周期收不到对端任何帧即判定，对端停发后在 N 到 N + 1 个间隔之间结束会话。ping / pong 各至多排一帧；协议未协商的请求与已收下的请求共用 32 个未完成请求名额，错误应答交给传输前一直占着；控制车道不另设总数上限——本端自己的请求、取消与 ping 在慢链路上也会排队，算进上限会把健康会话判成违反协议。
-- **去重规则**：[`P2PSessionRegistry`](../../../packages/rxdb-plugin-p2p/src/session/registry.ts) 按「用户 + 设备 + 实例」登记。同一方向的重复连接保留先登记的（不让后到的连接顶掉正在传输的会话），两端登记先后相反时会各自关掉对方留下的那条、都不剩会话，所以拨号方不同时向同一对端拨两次（demo 的 `PeerLinks.connect` 复用进行中的拨号）；双方同时拨号时，身份键较小的一方发起的那条胜出，落选的以 `duplicate` 关闭并告知对端。
+- **去重规则**：[`P2PSessionRegistry`](../../../packages/rx-plugin-p2p/src/session/registry.ts) 按「用户 + 设备 + 实例」登记。同一方向的重复连接保留先登记的（不让后到的连接顶掉正在传输的会话），两端登记先后相反时会各自关掉对方留下的那条、都不剩会话，所以拨号方不同时向同一对端拨两次（demo 的 `PeerLinks.connect` 复用进行中的拨号）；双方同时拨号时，身份键较小的一方发起的那条胜出，落选的以 `duplicate` 关闭并告知对端。
 - **下游复用**：epic-012 的克隆、信号、DevTools、枢纽都以本故事的会话与协议注册为前置。
 
 ## 实现文件
 
-- `packages/rxdb-plugin-p2p/src/session/frame.ts` — 帧格式 v2 与编解码
-- `packages/rxdb-plugin-p2p/src/session/session.ts` — 会话：hello 与认证、请求复用、取消、心跳、按优先级发送
-- `packages/rxdb-plugin-p2p/src/session/registry.ts` — 按对端身份登记与去重、会话列表的可观察流
-- `packages/rxdb-plugin-p2p/src/session/webrtc-transport.ts` / `tcp-transport.ts` — 两种字节传输
-- `packages/rxdb-plugin-p2p/src/files-protocol.ts` — files 协议：逐请求授权、按内容表供块、会话到块来源的适配
+- `packages/rx-plugin-p2p/src/session/frame.ts` — 帧格式 v2 与编解码
+- `packages/rx-plugin-p2p/src/session/session.ts` — 会话：hello 与认证、请求复用、取消、心跳、按优先级发送
+- `packages/rx-plugin-p2p/src/session/registry.ts` — 按对端身份登记与去重、会话列表的可观察流
+- `packages/rx-plugin-p2p/src/session/webrtc-transport.ts` / `tcp-transport.ts` — 两种字节传输
+- `packages/rx-plugin-p2p/src/files-protocol.ts` — files 协议：逐请求授权、按内容表供块、会话到块来源的适配
 - `apps/dev-rxdb-p2p-e2e/` — 验收夹具：`src/browser/`（夹具页与它的服务）、`src/desktop/`（对端进程与用例侧句柄）、`src/shared/`（两端共用的身份、凭据与确定性文件内容）
 
 ## References

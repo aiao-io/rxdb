@@ -1,7 +1,7 @@
 import type { EntityType } from '@aiao/rx';
-import type { MenuNode } from '@aiao/rxdb-admin';
-import type { AdminIcon } from '@aiao/rxdb-admin-angular';
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { MenuNode } from '@aiao/rx-admin';
+import type { AdminIcon } from '@aiao/rx-admin-angular';
+import type { I18n } from '@aiao/rx-i18n';
 import {
   LucideArchiveRestore as ArchiveRestore,
   LucideBoxes as Boxes,

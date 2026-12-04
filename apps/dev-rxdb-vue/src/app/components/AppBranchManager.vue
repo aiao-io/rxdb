@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { RxDBBranch } from '@aiao/rx';
-import { useWorktrees } from '@aiao/rxdb-plugin-working-tree-vue';
+import { useWorktrees } from '@aiao/rx-plugin-working-tree-vue';
 import { useFindAll, useRxDB } from '@aiao/rx-vue';
 import { GitBranch, Plus } from '@lucide/vue';
 import { computed, nextTick, ref } from 'vue';

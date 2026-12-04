@@ -1,4 +1,4 @@
-import { encodeP2PFrame, type P2PByteTransport } from '@aiao/rxdb-plugin-p2p';
+import { encodeP2PFrame, type P2PByteTransport } from '@aiao/rx-plugin-p2p';
 import { describe, expect, it, vi } from 'vitest';
 import { FrameTrace, summarizeFrame } from './frame-trace';
 

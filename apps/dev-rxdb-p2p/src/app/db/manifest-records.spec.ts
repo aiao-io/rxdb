@@ -1,4 +1,4 @@
-import { manifestId } from '@aiao/rxdb-plugin-p2p';
+import { manifestId } from '@aiao/rx-plugin-p2p';
 import { describe, expect, it } from 'vitest';
 import { groupSharedFiles, recordOf, type ManifestRow } from './manifest-records';
 

@@ -296,7 +296,7 @@ owner 决定不等 US-029 立项，三个阶段一次交付。下游 [US-029](US
 | A    | `packages/rx/src/entity/metadata-transition.ts`                                                                                                            | `transitionMetadata()` 经 `mergeEntityPermissions()` 按操作就近继承                                                                             |
 | A    | `packages/rx/src/entity/metadata-validate.ts`                                                                                                              | `validatePermissions()`：非法值与未知键进 `invalidPermissions` 违规                                                                             |
 | A    | `packages/rx/src/system/{change,migration,branch,sync}.ts`                                                                                                 | 核心 4 张系统表的声明                                                                                                                           |
-| A    | `packages/rxdb-plugin-working-tree/src/commit/*.entity.ts`、`packages/rxdb-plugin-working-tree/src/working-tree/*.entity.ts`                               | working-tree 贡献的 10 张系统表的声明                                                                                                           |
+| A    | `packages/rx-plugin-working-tree/src/commit/*.entity.ts`、`packages/rx-plugin-working-tree/src/working-tree/*.entity.ts`                                   | working-tree 贡献的 10 张系统表的声明                                                                                                           |
 | A    | `packages/rx/src/RxDB.ts`                                                                                                                                  | `init()` 调 `assertSystemEntityPermissions(this.systemEntities)`，与 `assertNoSystemEntityOverride()` 相邻                                      |
 | B    | `packages/rx/src/entity/entity-permissions.ts`                                                                                                             | `PermissionDeniedError`、`PermissionViolation`、`assertEntityOperationAllowed()`、`assertMutationsAllowed()`                                    |
 | B    | `packages/rx/src/repository/Repository.ts`                                                                                                                 | 门面 `create()` / `update()` / `remove()` 调 `assertEntityOperationAllowed()`，以 rejected Promise 给出；`reorder()` 开事务前同样调用（US-028） |
@@ -312,7 +312,7 @@ owner 决定不等 US-029 立项，三个阶段一次交付。下游 [US-029](US
 
 - [vision.md](../../vision.md) — 阶段 4「字段级权限、只读规则、条件显示和统一校验」
 - [受信写作用域](../../../packages/rx/src/trusted-write/trusted-write-scope.ts) — 「不是防御边界，是一致性契约」：本故事判定的同一定位
-- [受信写并发用例](../../../packages/rxdb-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts) — 挂在适配器上的作用域在并发下互相顶掉，不适合拿来归类执行者
+- [受信写并发用例](../../../packages/rx-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts) — 挂在适配器上的作用域在并发下互相顶掉，不适合拿来归类执行者
 - [受信调用点登记表](../../../packages/rx/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts) — 登记的全部调用点都守在 `switchBranch()` / `mergeChanges()` 上
 - [实体管理器](../../../packages/rx/src/entity/entity-manager.ts) — `mutations()` 与「本批不是原子的」`#mutations_query_cache()`
 - [系统表清单](../../../packages/rx/src/system/system-entities.ts) — `CORE_SYSTEM_ENTITIES` 与 `isSystemEntity()`

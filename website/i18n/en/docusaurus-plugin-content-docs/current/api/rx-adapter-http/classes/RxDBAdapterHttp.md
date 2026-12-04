@@ -16,7 +16,7 @@ const rxdb = new RxDB({
   entities: [Recipe],
   sync: `{ type: SyncType.QueryCache, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }`
 });
-// the read engine comes with the plugin (`@aiao/rxdb-plugin-querycache`); if it's missing, `connect()` rejects outright
+// the read engine comes with the plugin (`@aiao/rx-plugin-querycache`); if it's missing, `connect()` rejects outright
 rxdb.use(rxDBPluginQueryCache);
 rxdb.adapter(
   'http',

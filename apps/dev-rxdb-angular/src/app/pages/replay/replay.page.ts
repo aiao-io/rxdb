@@ -1,5 +1,5 @@
-import type { ReplayManager, ReplaySessionInfo, ReplayState, ReplayUsage } from '@aiao/rxdb-plugin-replay';
-import { ReplayerComponent } from '@aiao/rxdb-plugin-replay-angular';
+import type { ReplayManager, ReplaySessionInfo, ReplayState, ReplayUsage } from '@aiao/rx-plugin-replay';
+import { ReplayerComponent } from '@aiao/rx-plugin-replay-angular';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';

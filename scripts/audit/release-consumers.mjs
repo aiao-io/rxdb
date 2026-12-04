@@ -113,7 +113,12 @@ function resolveReleaseProjects() {
         ?.packageRoot;
       if (configured) packageRoot = configured.replaceAll('{projectRoot}', directory);
     }
-    return { directory, name: manifest.name, version: manifest.version, packageRoot };
+    return {
+      directory,
+      name: manifest.name,
+      version: manifest.version,
+      packageRoot
+    };
   });
 }
 
@@ -131,9 +136,9 @@ const COMBOS = [
       'rx-adapter-sqlite-core',
       'rx-adapter-encrypted',
       'rx-adapter-http',
-      'rxdb-plugin-history',
-      'rxdb-plugin-querycache',
-      'rxdb-plugin-sync'
+      'rx-plugin-history',
+      'rx-plugin-querycache',
+      'rx-plugin-sync'
     ],
     registryDependencies: { rxjs: '^7.8.2' }
   },
@@ -143,8 +148,9 @@ const COMBOS = [
       'utils',
       'rx',
       'rx-adapter-sqlite-core',
+      'rx-adapter-encrypted',
       'rx-client-generator',
-      'rxdb-plugin-graph',
+      'rx-plugin-graph',
       'rx-angular',
       'rx-react',
       'rx-vue'
@@ -166,16 +172,16 @@ const COMBOS = [
     directories: [
       'utils',
       'rx',
-      'rxdb-i18n',
+      'rx-i18n',
       'rx-adapter-encrypted',
       'rx-adapter-sqlite-core',
       'rx-adapter-pglite',
-      'rxdb-plugin-history',
-      'rxdb-plugin-search',
-      'rxdb-plugin-board',
-      'rxdb-plugin-board-angular',
-      'rxdb-plugin-board-react',
-      'rxdb-plugin-board-vue'
+      'rx-plugin-history',
+      'rx-plugin-search',
+      'rx-plugin-board',
+      'rx-plugin-board-angular',
+      'rx-plugin-board-react',
+      'rx-plugin-board-vue'
     ],
     registryDependencies: {
       rxjs: '^7.8.2',
@@ -191,7 +197,7 @@ const COMBOS = [
   },
   {
     id: 'admin-shell',
-    directories: ['utils', 'rx', 'rxdb-i18n', 'rxdb-admin', 'rxdb-admin-angular', 'rxdb-admin-react', 'rxdb-admin-vue'],
+    directories: ['utils', 'rx', 'rx-i18n', 'rx-admin', 'rx-admin-angular', 'rx-admin-react', 'rx-admin-vue'],
     registryDependencies: {
       rxjs: '^7.8.2',
       react: '^19.3.0',
@@ -215,16 +221,24 @@ const COMBOS = [
       'rx-adapter-encrypted',
       'rx-adapter-pglite',
       'rx-adapter-sqlite-wasm',
-      'rxdb-plugin-history',
-      'rxdb-plugin-sync',
-      'rxdb-plugin-replay',
-      'rxdb-plugin-search'
+      'rx-plugin-history',
+      'rx-plugin-sync',
+      'rx-plugin-replay',
+      'rx-plugin-search'
     ],
     registryDependencies: { rxjs: '^7.8.2' }
   },
   {
     id: 'ai-sample',
-    directories: ['utils', 'rx', 'rx-adapter-pglite', 'rxdb-plugin-history', 'rx-client-generator', 'rxdb-plugin-tree'],
+    directories: [
+      'utils',
+      'rx',
+      'rx-adapter-pglite',
+      'rx-adapter-encrypted',
+      'rx-plugin-history',
+      'rx-client-generator',
+      'rx-plugin-tree'
+    ],
     registryDependencies: { rxjs: '^7.8.2' },
     devDependencies: {
       typescript: workspacePackageJson.devDependencies.typescript,
@@ -258,7 +272,10 @@ const install = async (manager, root) => {
       return { failed: false, output: '' };
     } catch (error) {
       if (index < attempts.length - 1) continue;
-      return { failed: true, output: error.output ?? `${error.stdout ?? ''}\n${error.stderr ?? ''}` };
+      return {
+        failed: true,
+        output: error.output ?? `${error.stdout ?? ''}\n${error.stderr ?? ''}`
+      };
     }
   }
 };
@@ -319,7 +336,7 @@ const auditPackedManifest = async (tgzPath, versions, destination) => {
     assert.ok(!serialized.includes('workspace:'), `${label}: 发布产物残留 workspace: 协议`);
 
     // 依赖写法：核心只在 peer；每个 @aiao/* 安装边必须是 ^<该包版本>。
-    // 未发布的可选 peer（如 rxdb-plugin-tree）允许不在本批打包集里。
+    // 未发布的可选 peer（如 rx-plugin-tree）允许不在本批打包集里。
     assert.equal(manifest.dependencies?.['@aiao/rx'], undefined, `${label}: @aiao/rx 必须在 peerDependencies`);
     const optionalPeers = new Set(
       Object.entries(manifest.peerDependenciesMeta ?? {})
@@ -448,7 +465,7 @@ const writeTsconfig = async (root, files, resolution = 'NodeNext') => {
       target: 'ES2022',
       strict: true,
       noEmit: true,
-      // 消费者标准姿势：optional peer（如 rxdb-plugin-tree）的 d.ts 闭包缺口是包历史事实，
+      // 消费者标准姿势：optional peer（如 rx-plugin-tree）的 d.ts 闭包缺口是包历史事实，
       // 不装可选 peer 的合法组合在 skipLibCheck:false 下会报 TS2307；严格 d.ts 检查由
       // A1 样例组合承担（样例自带 skipLibCheck:false 并装全其闭包）。
       skipLibCheck: true,
@@ -462,10 +479,10 @@ const writeTsconfig = async (root, files, resolution = 'NodeNext') => {
 /**
  * 三框架绑定：各自一个入口，能导入、能过 tsc、能被 esbuild 最小构建。
  * 看板组合三端都从同名 `./board-view.css` 子路径取样式（构建产物随后断言内容），入口同时导出 `useBoard`
- * （掉出包入口或改名时 tsc 报 TS2305）；`board-testing` 入口导入 `@aiao/rxdb-plugin-board/testing`：
+ * （掉出包入口或改名时 tsc 报 TS2305）；`board-testing` 入口导入 `@aiao/rx-plugin-board/testing`：
  * 子路径声明没进 tgz 或 `types` 指错时严格模式下是 TS7016，运行时目标缺失时 esbuild 构建失败。
  * 后台外壳组合三端都导入核心包的 `admin.css`（三端共享的样式契约，同样断言构建产物内容），
- * 并导出各自的布局组件与外壳提供入口；`admin-testing` 入口导入 `@aiao/rxdb-admin/testing`，守护方式同 `board-testing`。
+ * 并导出各自的布局组件与外壳提供入口；`admin-testing` 入口导入 `@aiao/rx-admin/testing`，守护方式同 `board-testing`。
  * @param {string} root 消费者根目录
  * @param {'core' | 'board' | 'admin'} kind 组合种类
  */
@@ -479,32 +496,32 @@ const writeBindingEntries = async (root, kind) => {
     board: [
       [
         'angular',
-        "import '@angular/compiler';\nimport '@aiao/rxdb-plugin-board-angular/board-view.css';\nexport { BoardViewComponent, useBoard } from '@aiao/rxdb-plugin-board-angular';\n"
+        "import '@angular/compiler';\nimport '@aiao/rx-plugin-board-angular/board-view.css';\nexport { BoardViewComponent, useBoard } from '@aiao/rx-plugin-board-angular';\n"
       ],
       [
         'react',
-        "import '@aiao/rxdb-plugin-board-react/board-view.css';\nexport { BoardView, useBoard } from '@aiao/rxdb-plugin-board-react';\n"
+        "import '@aiao/rx-plugin-board-react/board-view.css';\nexport { BoardView, useBoard } from '@aiao/rx-plugin-board-react';\n"
       ],
       [
         'vue',
-        "import '@aiao/rxdb-plugin-board-vue/board-view.css';\nexport { BoardView, useBoard } from '@aiao/rxdb-plugin-board-vue';\n"
+        "import '@aiao/rx-plugin-board-vue/board-view.css';\nexport { BoardView, useBoard } from '@aiao/rx-plugin-board-vue';\n"
       ],
-      ['board-testing', "export { seedReleaseBoardDataset } from '@aiao/rxdb-plugin-board/testing';\n"]
+      ['board-testing', "export { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';\n"]
     ],
     admin: [
       [
         'angular',
-        "import '@angular/compiler';\nimport '@aiao/rxdb-admin/admin.css';\nexport { AdminLayoutComponent, injectAdminStore, provideAdminShell } from '@aiao/rxdb-admin-angular';\n"
+        "import '@angular/compiler';\nimport '@aiao/rx-admin/admin.css';\nexport { AdminLayoutComponent, injectAdminStore, provideAdminShell } from '@aiao/rx-admin-angular';\n"
       ],
       [
         'react',
-        "import '@aiao/rxdb-admin/admin.css';\nexport { AdminLayout, AdminShellProvider, useAdminStore } from '@aiao/rxdb-admin-react';\n"
+        "import '@aiao/rx-admin/admin.css';\nexport { AdminLayout, AdminShellProvider, useAdminStore } from '@aiao/rx-admin-react';\n"
       ],
       [
         'vue',
-        "import '@aiao/rxdb-admin/admin.css';\nexport { AdminLayout, AdminShellProvider, useAdminStore } from '@aiao/rxdb-admin-vue';\n"
+        "import '@aiao/rx-admin/admin.css';\nexport { AdminLayout, AdminShellProvider, useAdminStore } from '@aiao/rx-admin-vue';\n"
       ],
-      ['admin-testing', "export { createTestShell } from '@aiao/rxdb-admin/testing';\n"]
+      ['admin-testing', "export { createTestShell } from '@aiao/rx-admin/testing';\n"]
     ]
   };
   const entries = entriesByKind[kind];
@@ -538,7 +555,10 @@ const auditConsumer = async (combo, manager, packed, bumped) => {
       name: `release-consumer-${combo.id}-${manager}`,
       private: true,
       type: 'module',
-      dependencies: { ...dependencyEntries, ...(combo.registryDependencies ?? {}) },
+      dependencies: {
+        ...dependencyEntries,
+        ...(combo.registryDependencies ?? {})
+      },
       devDependencies: {
         '@types/node': workspacePackageJson.devDependencies['@types/node'],
         ...(combo.devDependencies ?? {})
@@ -578,7 +598,11 @@ const auditConsumer = async (combo, manager, packed, bumped) => {
 
     const tscPath = path.join(workspaceRoot, 'node_modules/typescript/bin/tsc');
     if (combo.id === 'bindings' || combo.id === 'board-bindings' || combo.id === 'admin-shell') {
-      const kind = { bindings: 'core', 'board-bindings': 'board', 'admin-shell': 'admin' }[combo.id];
+      const kind = {
+        bindings: 'core',
+        'board-bindings': 'board',
+        'admin-shell': 'admin'
+      }[combo.id];
       const files = await writeBindingEntries(root, kind);
       // UI 绑定走 Bundler 解析（应用消费者标准姿势）；NodeNext 下 rx-vue 的
       // 无扩展名 `export *` d.ts 链不可见（已发布 0.0.26 同样如此，预存在缺陷，见 PR 遗留）。

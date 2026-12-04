@@ -59,14 +59,14 @@ tags: [collaboration, versioning]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-history/src/VersionManager.ts` — 版本管理器核心
-- `packages/rxdb-plugin-history/src/HistoryManager.ts` — 历史记录管理
+- `packages/rx-plugin-history/src/VersionManager.ts` — 版本管理器核心
+- `packages/rx-plugin-history/src/HistoryManager.ts` — 历史记录管理
 - `packages/rx/src/sync-contract/compact-changes.ts` — 变更压缩
 - `packages/rx/src/sync-contract/conflict.ts` — 冲突契约（`ConflictResolver` 接口）
 - `packages/rx/src/sync-contract/LWWConflictResolver.ts` — 默认 Last-Write-Wins 实现（`LWWConflictResolver`）
 
 ## References
 
-- 测试：`packages/rxdb-plugin-history/src/__tests__/HistoryManager.spec.ts` — 历史管理测试
-- 测试：`packages/rxdb-plugin-history/src/__tests__/sync-undo.spec.ts` — 同步与撤销测试
+- 测试：`packages/rx-plugin-history/src/__tests__/HistoryManager.spec.ts` — 历史管理测试
+- 测试：`packages/rx-plugin-history/src/__tests__/sync-undo.spec.ts` — 同步与撤销测试
 - [文档: 版本控制](../../../website/docs/collaboration/branch.md)

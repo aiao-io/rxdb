@@ -50,7 +50,7 @@ const mkOptions = (overrides: Partial<EntityMetadataOptions> = {}): EntityMetada
  * 一对自指关系、一个 `features` 分支、一个 `repository`。
  *
  * @remarks
- * 不从 `@aiao/rxdb-plugin-tree` 取那份真的：US-025 阶段 E 起树在插件里，核心测试
+ * 不从 `@aiao/rx-plugin-tree` 取那份真的：US-025 阶段 E 起树在插件里，核心测试
  * 为一份样本数据反向依赖插件就是把刚拆开的边又接回去。被测的是 `transitionMetadata`
  * 的合并规则 —— 「自有属性排在基类之后」「features 逐特性深合并」「repository 回退到
  * 最近有值的祖先」—— 这些规则跟基类叫什么、特性叫什么毫无关系，换成任何同构的基类

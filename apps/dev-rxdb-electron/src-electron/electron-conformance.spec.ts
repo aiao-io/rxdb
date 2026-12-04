@@ -2,7 +2,7 @@
  * @fileoverview Electron thin driver 的 conformance：同一份 suite，中继换成 Electron 的透明定向中继。
  *
  * @remarks
- * 与 `packages/rxdb-devtools/src/__tests__/testing/conformance.spec.ts` 的差别**只有一个
+ * 与 `packages/rx-devtools/src/__tests__/testing/conformance.spec.ts` 的差别**只有一个
  * `createNodes`**。判据、fixture、状态机断言、错误码表一行都没有复制过来——这正是 US-904
  * AC#44 / AC#53 要的结构：Electron 只适配 transport，不复制 panel、provider 类型、fixture、
  * 错误码或状态机。
@@ -18,7 +18,7 @@ import {
   createJsonConformanceDriver,
   runDevToolsControlPlaneSuite,
   runDevToolsDataPlaneSuite
-} from '@aiao/rxdb-devtools/testing';
+} from '@aiao/rx-devtools/testing';
 import { createElectronRelayNodes } from './electron-relay-nodes';
 
 const driver = createJsonConformanceDriver(createFakeEndpointFactory(), {

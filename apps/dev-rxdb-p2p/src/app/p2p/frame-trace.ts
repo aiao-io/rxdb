@@ -2,7 +2,7 @@
  * 会话帧日志：包在字节传输外层，记下每一帧的方向、类型与大小，供页面上的「会话帧」面板显示。
  * 只观察，不改变收发；解不出的帧记为 `malformed`，交给会话自己按协议处理。
  */
-import { decodeP2PFrame, type P2PByteTransport, type P2PFrame } from '@aiao/rxdb-plugin-p2p';
+import { decodeP2PFrame, type P2PByteTransport, type P2PFrame } from '@aiao/rx-plugin-p2p';
 
 /** 一帧的摘要。 */
 export interface FrameSummary {

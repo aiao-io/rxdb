@@ -47,7 +47,7 @@ npm install @aiao/rx @aiao/rx-adapter-supabase @supabase/supabase-js
 游标只在同一个库里有效：库被推倒重建、或 `rxdb_change` 被 `TRUNCATE` 之后 `id` 从头计数，旧游标会越过新库的全部 `id`。
 所以远端还有一个身份值：单行表 `rxdb_backend` 的 `id`，经 `rxdb_backend_id()` 读出（适配器的 `backendId()`）。
 库重建时这张表跟着重建、生成新值，`TRUNCATE rxdb_change` 时触发器 `rxdb_change_rotate_backend_id` 换新值。
-同步插件 `@aiao/rxdb-plugin-sync` 把它和游标存在一起，对不上就停止同步并报 `RemoteBackendMismatchError`，见[同步策略](../collaboration/sync.md#远端重置)。
+同步插件 `@aiao/rx-plugin-sync` 把它和游标存在一起，对不上就停止同步并报 `RemoteBackendMismatchError`，见[同步策略](../collaboration/sync.md#远端重置)。
 
 ### QueryCache 模式
 
@@ -194,7 +194,7 @@ export class Document extends EntityBase {}
 
 - 区由服务端按写后的行算：载荷里的 `rxdb_bucket` 一律不认（它是生成列，推送不写它），分区日志也不带正文。每次修改的完整前后快照记在[远端变更历史](#远端变更历史)里，只对能编辑这一行的成员开放。
 - 一行换区（例如公开改成租户内部）时，旧区记一条不带内容的移除、新区记一条写入；只读得到旧区的客户端下次同步时把这一行删掉。
-- 能不能写由业务表 RLS 裁决。被拒的修改在本地对齐成远端的样子，被拒清单在 `rxdb.syncState` 的 `lastRejections` 里（见[被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送)）；被移出某个区时，本地清理会跳过未推送的行，这些行随后推送被拒，同样对齐。
+- 能不能写由业务表 RLS 裁决。被拒的修改在本地对齐成远端的样子，被拒清单在 `rxdb.syncState` 的 `lastRejections` 里（见[被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)）；被移出某个区时，本地清理会跳过未推送的行，这些行随后推送被拒，同样对齐。
 - 推送成功之后撤销历史清空，已推送的修改不能再撤销；拉取到远端改写了本地数据之后同样清空。没推送的修改照样待推。
 - 与远端的修改冲突时沿用拉取的冲突解决（默认按编辑时刻 LWW）。
 
@@ -280,7 +280,7 @@ $$;
 - **防自我提权**：客户端不能写权限列。演示那样允许自助加入的，成员表的 `INSERT` 只按列授予作用域列（`GRANT INSERT (tenant_id) ON … TO authenticated`），不授予 `UPDATE`：PostgreSQL 的 INSERT 列权限只检查语句里写到的列，自助加入只写作用域列，权限取缺省的 `read`。改权限只经 `SECURITY DEFINER` 的 RPC，函数里校验调用者在该作用域有 `manage`，并拒绝撤掉最后一个有 `manage` 的成员；参考实现是 `apps/dev-rxdb-supabase/supabase/catalog-demo.sql` 的 `demo_set_member_permissions`（先锁租户行，两个管理员同时互相降权也不会一个都不剩）。允许成员自己退出的，退出同样只经 `SECURITY DEFINER` 的 RPC、守同一个不变量（演示的 `demo_leave_tenant`），成员表不授 `DELETE`：唯一的管理员直接删掉自己的成员行，作用域就没人能再管成员了。
 - **权限放在成员表，不放 JWT**：权限按作用域算，塞进令牌的 `app_metadata` 不自然；令牌里的角色要等刷新才生效，成员表改了下一次请求就生效。
 - **员工的列可见范围**：列权限按数据库角色授予，员工与管理员都是 `authenticated`，分不出人。员工读得到本租户行的全部列（演示里的成本价也一样）；按人隐藏列要改走视图或 RPC。
-- **降权后推送被拒**：降权之前在本机改下、还没推送的修改，推送时 UPDATE 改到零行而行还在，报 `42501`，回执为被拒，本机按远端对齐，见[被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送)。客户端在连接时、每次拉取与改了成员关系之后读一次 `rpc('rxdb_caller_grants')`，两次读之间界面上可能还是旧权限，以推送时服务端的裁决为准。撤销、重做不按权限禁用：员工本来写不出修改，撤掉降权之前的修改正好让本机回到远端的样子。
+- **降权后推送被拒**：降权之前在本机改下、还没推送的修改，推送时 UPDATE 改到零行而行还在，报 `42501`，回执为被拒，本机按远端对齐，见[被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)。客户端在连接时、每次拉取与改了成员关系之后读一次 `rpc('rxdb_caller_grants')`，两次读之间界面上可能还是旧权限，以推送时服务端的裁决为准。撤销、重做不按权限禁用：员工本来写不出修改，撤掉降权之前的修改正好让本机回到远端的样子。
 - **升级之后重新加载覆盖**：重新执行 `04-rxdb-utils-functions.sql` 会把 `rxdb_caller_grants()` 与 `rxdb_caller_can_edit` 都恢复成平台默认。覆盖装回之前，按 `rxdb_caller_scopes('edit')` 写的策略只认调用者自己的 user 区，租户里的写入全部被拒（不会放宽）。把覆盖放进升级的同一个事务、生产权限脚本之前，见[装上成员权限](#装上成员权限)。
 
 #### 本机按成员权限判定
@@ -336,9 +336,9 @@ GRANT SELECT ON public.catalog_items_public TO anon, authenticated;
 浏览实体与同步实体分开声明，同步类型用 `syncOverrides` 给出：
 
 ```ts
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
 @Entity({
   name: 'PublicCatalogItem',
@@ -388,7 +388,7 @@ rxdb.use(rxDBPluginQueryCache);
 
 ```ts
 import { RXDB_ANONYMOUS_SUBJECT, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
-import { scopedDatabaseName } from '@aiao/rxdb-plugin-sync';
+import { scopedDatabaseName } from '@aiao/rx-plugin-sync';
 
 const supabaseUrl = 'https://your-project.supabase.co';
 const identity: RxDBIdentity = {
@@ -1031,10 +1031,10 @@ CREATE POLICY todos_delete ON public.todos
 
 推送被策略拒绝时的表现取决于数据库与客户端的版本：
 
-| 版本                                    | 表现                                                                                                                                                                                                      |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 客户端不传 `p_receipts`（推送回执之前） | 整批回滚：抛 `SupabaseDataError`，`code` 为 `42501`（被拒）或 `RX001`（行已不存在），水位线不推进，整批变更仍待推送                                                                                       |
-| 客户端与数据库都支持推送回执            | 逐实体处理：被拒的实体写上 `rejectedAt` 与 `rejection`，不再重推；同一批里其它实体照常落库；被拒列表经 `syncState.lastRejections` 暴露，见 [被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送) |
+| 版本                                    | 表现                                                                                                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 客户端不传 `p_receipts`（推送回执之前） | 整批回滚：抛 `SupabaseDataError`，`code` 为 `42501`（被拒）或 `RX001`（行已不存在），水位线不推进，整批变更仍待推送                                                                                     |
+| 客户端与数据库都支持推送回执            | 逐实体处理：被拒的实体写上 `rejectedAt` 与 `rejection`，不再重推；同一批里其它实体照常落库；被拒列表经 `syncState.lastRejections` 暴露，见 [被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送) |
 
 两种版本的组合与升级顺序见 [Supabase 推送回执迁移](../migration/supabase-push-receipts.md)。
 

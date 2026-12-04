@@ -7,7 +7,7 @@
  */
 
 /** 实体、图和查询的响应式组合式函数。 */
-export type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rxdb-plugin-graph';
+export type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rx-plugin-graph';
 export * from './hooks';
 
 /** Vue 数据库注入与集成组件。 */

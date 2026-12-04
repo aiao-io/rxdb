@@ -87,7 +87,7 @@ export default defineConfig(() => ({
       '@aiao/rx-test/shop',
       '@aiao/rx',
       '@aiao/rx-adapter-sqlite-core',
-      '@aiao/rxdb-plugin-querycache',
+      '@aiao/rx-plugin-querycache',
       '@aiao/utils',
       'comlink',
       'rxjs',

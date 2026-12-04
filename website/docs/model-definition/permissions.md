@@ -95,7 +95,7 @@ export class ExchangeRate extends EntityBase {}
 | `RxDBSync`       | 同步水位表                                     |
 | `RxDBGrantState` | 授权快照（单行，见下文「按作用域的成员权限」） |
 
-working-tree 贡献 10 张（`@aiao/rxdb-plugin-working-tree`）：
+working-tree 贡献 10 张（`@aiao/rx-plugin-working-tree`）：
 
 | 实体                              |
 | --------------------------------- |
@@ -346,7 +346,7 @@ const tenants = allTenants.filter(t => deriveCreateCapability(metadata, { tenant
 本机判定用的是**上一次取到的快照**：
 
 - **离线**：远端连接时连不上远端，沿用上次的快照，连接照常完成；远端没部署授权函数这类配置错误则让连接失败（Supabase 报 `SupabaseConfigError`，点名函数与部署文档）。
-- **降权窗口**：远端刚把某人从管理员降为员工，本机在下一次刷新（下一轮同步、或应用调 `refresh()`）之前还按旧快照放行。这期间写下的修改推送时由服务端拒绝，按逐实体回执对齐本机（见[被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送)）；同步刷新快照之后，本机写当场被拒。
+- **降权窗口**：远端刚把某人从管理员降为员工，本机在下一次刷新（下一轮同步、或应用调 `refresh()`）之前还按旧快照放行。这期间写下的修改推送时由服务端拒绝，按逐实体回执对齐本机（见[被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)）；同步刷新快照之后，本机写当场被拒。
 
 :::warning 快速失败，不是安全边界
 本机判定只是让越权的写当场失败、不留一条注定被拒的待推修改。它挡不住直接改本地库、走适配器 / 执行器层的写；真正的边界只在服务端的 RLS。

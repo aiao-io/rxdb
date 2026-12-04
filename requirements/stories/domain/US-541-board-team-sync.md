@@ -109,7 +109,7 @@ tags: [domain, board, supabase, sync, collaboration]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-board/` — 待建；领域冲突协议与共用应用写门禁契约
+- `packages/rx-plugin-board/` — 待建；领域冲突协议与共用应用写门禁契约
 - `apps/dev-rxdb-supabase/` — 登录 / 退出、离线会话、队列身份绑定与看板团队演示（立项后评估，不随首轮）
 - 远端部署脚本 — 团队成员配置、业务 RLS 与日志写入权限（具体路径在立项计划中确定）
 

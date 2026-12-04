@@ -1,13 +1,13 @@
 # 开发者工具
 
-`@aiao/rxdb-devtools` 是 RxDB 与浏览器 DevTools 扩展之间的开发期连接器：它在被检查页面与扩展面板之间转发事件、数据库摘要、实体查询结果与分支操作结果，帮助开发者实时查看实体数据、事件流与存储状态。
+`@aiao/rx-devtools` 是 RxDB 与浏览器 DevTools 扩展之间的开发期连接器：它在被检查页面与扩展面板之间转发事件、数据库摘要、实体查询结果与分支操作结果，帮助开发者实时查看实体数据、事件流与存储状态。
 
 > 本包暴露了数据库检查、查询与分支变更能力，**只在开发环境启用**，禁止在生产构建中初始化。
 
 ## 安装
 
 ```bash npm2yarn
-npm install @aiao/rxdb-devtools
+npm install @aiao/rx-devtools
 ```
 
 ## 接入
@@ -16,7 +16,7 @@ npm install @aiao/rxdb-devtools
 
 ```typescript
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { getDevToolsConnector } from '@aiao/rxdb-devtools';
+import { getDevToolsConnector } from '@aiao/rx-devtools';
 
 const rxdb = new RxDB({
   dbName: 'my-app',
@@ -132,4 +132,4 @@ QUERY_ENTITY、事件、历史/分支与冲突载荷统一走版本化 DevTools 
 
 - [快速开始](/getting-started/README.md)
 - [模型定义](/model-definition/README.md)
-- [会话录制回放](/plugins/rxdb-plugin-replay/README.md)
+- [会话录制回放](/plugins/rx-plugin-replay/README.md)

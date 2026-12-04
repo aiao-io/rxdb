@@ -1,5 +1,5 @@
-import { useI18n } from '@aiao/rxdb-i18n-react';
-import type { SearchResult, SearchState } from '@aiao/rxdb-plugin-search';
+import { useI18n } from '@aiao/rx-i18n-react';
+import type { SearchResult, SearchState } from '@aiao/rx-plugin-search';
 import clsx from 'clsx';
 import { collectionBadgeClass, localizeCollection, localizeField } from '../types';
 

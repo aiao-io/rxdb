@@ -1,10 +1,10 @@
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterWaSqlite, WaSqliteOptions } from '@aiao/rx-adapter-wa-sqlite';
+import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { connectWithOpfsFallback } from './connect-wa-sqlite-adapter';
 import { WEB_PREVIEW_DB_NAME } from './db-names';

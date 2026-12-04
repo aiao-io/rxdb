@@ -4,7 +4,7 @@ import type {
   WorkingTreeDiffEntry,
   WorkingTreeQueryState,
   WorkingTreeStatus
-} from '@aiao/rxdb-plugin-working-tree';
+} from '@aiao/rx-plugin-working-tree';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { shallowRef, type ShallowRef } from 'vue';
@@ -82,12 +82,12 @@ const harness = vi.hoisted(() => {
   };
 });
 
-vi.mock('@aiao/rxdb-plugin-working-tree', () => ({
+vi.mock('@aiao/rx-plugin-working-tree', () => ({
   CommitValidationError: class extends Error {},
   WorkingTreeDirtyError: class extends Error {}
 }));
-vi.mock('@aiao/rxdb-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
-vi.mock('@aiao/rxdb-plugin-working-tree-vue', () => ({
+vi.mock('@aiao/rx-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock('@aiao/rx-plugin-working-tree-vue', () => ({
   useWorkingTree: () => harness.tree,
   useWorktrees: () => ({
     mounted: { value: WorktreeTableSet.MAIN },

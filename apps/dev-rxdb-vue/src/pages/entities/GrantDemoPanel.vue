@@ -4,7 +4,7 @@
  *
  * 状态文字随 `rxdb.grants.snapshot$` 变化；三个按钮见 `grant-demo.ts`。
  */
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { useRxDB } from '@aiao/rx-vue';
 import { computed, shallowRef, watchEffect } from 'vue';
 import { describeSnapshot, grantPreset, seedScopedRows, type GrantDemoTarget, type GrantPreset } from './grant-demo';

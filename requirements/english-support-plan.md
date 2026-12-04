@@ -77,7 +77,7 @@ pnpm test-all
 
 ✅ 值得做。
 
-项目已经具备 `@aiao/rxdb-i18n` 以及 Angular、React、Vue 三端绑定，Admin 模板、模型文案和备份页面也已经有中英文目录。当前英文支持的主要缺口集中在公共入口、默认语言探测、日期和数字格式化、官网文档、公共 API 使用说明与运行时错误信息。
+项目已经具备 `@aiao/rx-i18n` 以及 Angular、React、Vue 三端绑定，Admin 模板、模型文案和备份页面也已经有中英文目录。当前英文支持的主要缺口集中在公共入口、默认语言探测、日期和数字格式化、官网文档、公共 API 使用说明与运行时错误信息。
 
 本计划先建立一条完整的英文成功路径，再逐步扩大翻译覆盖。英文贡献者应能完成以下动作：
 
@@ -92,9 +92,9 @@ pnpm test-all
 
 ### 2.1 已有基础
 
-- `packages/rxdb-i18n` 已提供消息目录、locale 规范化、locale chain 和运行时能力。
-- `packages/rxdb-i18n-angular`、`packages/rxdb-i18n-react`、`packages/rxdb-i18n-vue` 已有对称的公开 API。
-- `packages/rxdb-admin` 已包含 `zh-Hans` 和 `en` 外壳文案目录。
+- `packages/rx-i18n` 已提供消息目录、locale 规范化、locale chain 和运行时能力。
+- `packages/rx-i18n-angular`、`packages/rx-i18n-react`、`packages/rx-i18n-vue` 已有对称的公开 API。
+- `packages/rx-admin` 已包含 `zh-Hans` 和 `en` 外壳文案目录。
 - `packages/rx-model/src/messages.ts` 已包含中文和英文模型文案目录。
 - Admin 模板三端已经有应用页面、领域模型和备份功能的中英文目录。
 - 既有测试已覆盖语言切换、持久化、跨 Tab、页面标题和模型文案。
@@ -105,7 +105,7 @@ pnpm test-all
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | Admin 模板默认语言固定中文   | `apps/rxdb-admin-template-{react,angular,vue}/src/app/i18n/workbench-i18n.ts` 中 `defaultLocale`、`deviceLocale` 和 `locale` 均固定为 `zh-Hans` | 英文浏览器首次打开仍可能看到中文            |
 | 工作台跟随系统时固定回退中文 | `apps/rxdb-admin-template-{react,angular,vue}/src/app/shell/workbench-shell.ts`                                                                 | 系统语言无法影响工作台                      |
-| Admin 公共 runtime 固定中文  | `packages/rxdb-admin/src/i18n/index.ts` 的 `createAdminI18n()` 固定使用 `zh-Hans`                                                               | 下游应用复用 Admin 包时无法自然跟随英文环境 |
+| Admin 公共 runtime 固定中文  | `packages/rx-admin/src/i18n/index.ts` 的 `createAdminI18n()` 固定使用 `zh-Hans`                                                                 | 下游应用复用 Admin 包时无法自然跟随英文环境 |
 | GitHub 公共入口主要使用中文  | `README.md`、`CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/`、`.github/PULL_REQUEST_TEMPLATE.md`                                                   | 英文作者在进入项目和贡献前遇到语言门槛      |
 | 官网只配置 `zh-Hans`         | `website/docusaurus.config.ts` 的 `i18n.locales` 只有 `zh-Hans`                                                                                 | 英文作者无法获得完整的官方文档入口          |
 
@@ -145,7 +145,7 @@ pnpm test-all
 - 页面标题、meta description、导航、空状态、错误提示和模型文案使用同一 runtime。
 - 日期、时间、数字、相对时间和排序使用当前 locale，除非数据协议明确要求固定格式。
 - 数据库字段、实体名、SQL 标识符、迁移名和稳定 API 名称保持原值。
-- 翻译缺失时沿用现有 `@aiao/rxdb-i18n` 的 fallback 规则，并在测试中阻止 key 泄漏到最终用户界面。
+- 翻译缺失时沿用现有 `@aiao/rx-i18n` 的 fallback 规则，并在测试中阻止 key 泄漏到最终用户界面。
 - 英文公共入口使用英文作为默认阅读语言，中文内容保留可访问的镜像或 locale 路径。
 
 ### 3.3 公共文档语言规则
@@ -160,7 +160,7 @@ pnpm test-all
 
 #### 工作项
 
-- 在 `@aiao/rxdb-i18n` 现有 `canonicalizeLocale`、`buildLocaleChain` 和 runtime 能力上定义统一的 locale 解析入口。
+- 在 `@aiao/rx-i18n` 现有 `canonicalizeLocale`、`buildLocaleChain` 和 runtime 能力上定义统一的 locale 解析入口。
 - 明确浏览器语言、显式偏好、默认语言和未知语言的测试矩阵。
 - 盘点 Admin、Model、Application 三套目录的 key 集合，生成可重复执行的完整性检查。
 - 盘点 `toLocaleString('zh-CN')`、固定 `Intl.*` locale、固定 `localeCompare('zh-CN')` 和组件 locale。
@@ -234,7 +234,7 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 - `apps/rxdb-admin-template-angular/src/app/shell/workbench-shell.ts`
 - `apps/rxdb-admin-template-vue/src/app/i18n/workbench-i18n.ts`
 - `apps/rxdb-admin-template-vue/src/app/shell/workbench-shell.ts`
-- `packages/rxdb-admin/src/i18n/index.ts`
+- `packages/rx-admin/src/i18n/index.ts`
 - 三端 Admin 模板对应的 i18n、页面标题、meta 和语言偏好测试
 
 #### 实施内容
@@ -332,8 +332,8 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 
 1. `@aiao/rx`
 2. `@aiao/rx-model`
-3. `@aiao/rxdb-i18n`
-4. `@aiao/rxdb-admin`
+3. `@aiao/rx-i18n`
+4. `@aiao/rx-admin`
 5. `@aiao/rx-angular`、`@aiao/rx-react`、`@aiao/rx-vue`
 6. 适配器包
 7. 核心插件和三端绑定包
@@ -488,7 +488,7 @@ Admin 模板、开发演示和公共绑定包均按 Angular、React、Vue 同步
 - 公共包的英文说明写入 Markdown，源码注释遵循 `AGENTS.md`。
 - Admin、演示实体页、AG Grid、Workspace、Storage、OPFS 和 History 已完成三框架英文浏览器验收。DevTools 面板已引入 `panel` 文案目录（105 键，随浏览器语言解析），覆盖头部、连接守卫、分支选择器、Events、Database、Settings、Storage、OPFS、I18n 检视页与实体表格操作列；`audit-i18n` 已纳入 `devtools-panel` 键对齐检查，面板 215 项单测、lint 与 typecheck 通过。三端加密演示页（Encrypted，21 键）、远程缓存演示页（RemoteCache，16 键）与生成器演示页（Generator，1 键）文案已迁入共享 `modules/demo-i18n/` 目录并接入 Angular/React/Vue；Todo 演示页（18 键）接入 React/Vue（Angular 无此页）。上述四组页面三端 typecheck 与 lint 零警告，受影响项目单测全部通过（面板 215、Angular 396、React 336、Vue 540）。
 - 其余演示页（Search 59 键、WorkingTree 19 键、树菜单 39 键、文件管理器 40 键、实体浏览器 2 键、Headless 46 键、共用 common 38 键）已全部迁入共享 `modules/demo-i18n/` 目录并接入 Angular/React/Vue，Angular 应用内联目录中与共享目录重叠的 117 个键已移除改由共享目录提供。树页面写入失败文案（`<操作>失败：<消息>`）在 `formatTreeWriteError` 中改为按当前语言解析操作名，三端同键同格式；React 共享组件 `PathConflictWarning`、Vue 扩展名选项与懒加载页残留的 `(Visible)` 字面量同步迁移；Search 页 React/Vue 的硬编码英文播报文案改为与 Angular 同键，对应 e2e 断言同步更新为中文。`audit-i18n` 新增 demo/common、search、working-tree、tree-menu、file-manager、entities、headless 七组键对齐检查（全部 PASS）。受影响项目单测全部通过（面板 215、Angular 541、React 397、Vue 337），三端 typecheck 与 lint 零警告，`test-scripts` 通过。
-- 看板 UI 文案已迁入随包目录：`packages/rxdb-plugin-board/src/i18n/`（200 键 en/zh-Hans，`audit-i18n` 已纳入 `rxdb-plugin-board` 检查，API 基线已同步）。三端 BoardShell/BoardView 组件改经各自绑定包的 `board-i18n` 适配器取文案；核心产出的确认框、错误说明（BoardShellController）与截止日文字（dueStatusText）也改为经核心运行时按宿主语言解析。测试环境以 setup 文件固定 zh 宿主语言保证既有 zh 断言成立。四包单测全绿（core 181、Angular 70、React 85、Vue 83），lint 与 typecheck 零警告。核心领域层的 Error message（label-service 等）与实体 displayName 保持中文，属 Phase 6 错误码工作的范围。React/Vue Search 输入框 aria-label 已本地化（e2e 改为 `search-input` testid 定位）。
+- 看板 UI 文案已迁入随包目录：`packages/rx-plugin-board/src/i18n/`（200 键 en/zh-Hans，`audit-i18n` 已纳入 `rxdb-plugin-board` 检查，API 基线已同步）。三端 BoardShell/BoardView 组件改经各自绑定包的 `board-i18n` 适配器取文案；核心产出的确认框、错误说明（BoardShellController）与截止日文字（dueStatusText）也改为经核心运行时按宿主语言解析。测试环境以 setup 文件固定 zh 宿主语言保证既有 zh 断言成立。四包单测全绿（core 181、Angular 70、React 85、Vue 83），lint 与 typecheck 零警告。核心领域层的 Error message（label-service 等）与实体 displayName 保持中文，属 Phase 6 错误码工作的范围。React/Vue Search 输入框 aria-label 已本地化（e2e 改为 `search-input` testid 定位）。
 - 核心 README 已记录 12 个错误码。涉及既有异常消息的改动按错误类型单独评审。
 - 本地和 CI 都通过 `pnpm nx run @aiao/source:audit-i18n` 检查文案键。
 

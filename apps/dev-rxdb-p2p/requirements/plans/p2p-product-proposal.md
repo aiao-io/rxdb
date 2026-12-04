@@ -83,7 +83,7 @@
 
 ## 6. 技术路线与复用家底
 
-- **协议层**：`@aiao/rxdb-plugin-p2p`（会话层、分块校验、续传接口、多协议复用）已随 PR #172 合并——v2 桌面端直接复用同一会话层
+- **协议层**：`@aiao/rx-plugin-p2p`（会话层、分块校验、续传接口、多协议复用）已随 PR #172 合并——v2 桌面端直接复用同一会话层
 - **服务端**：Cloudflare Worker + DO 信令 + R2 回退，已上线运行（版本 aa0962b2，8/8 验收）
 - **账号/清单**：Supabase Auth + rxdb-plugin-sync + wa-sqlite 本地库，已上线
 - **桌面端**：仓库已有 `rxdb-adapter-electron` / `rxdb-adapter-tauri` 与 dev-rxdb-electron / dev-rxdb-tauri 双进程经验

@@ -58,7 +58,7 @@ export async function resetE2eState(page: Page): Promise<void> {
 }
 
 /**
- * 读出草稿缓存（`@aiao/rxdb-plugin-workspace`）落在 IndexedDB 里的全部键。
+ * 读出草稿缓存（`@aiao/rx-plugin-workspace`）落在 IndexedDB 里的全部键。
  *
  * @remarks
  * 直接读 IndexedDB 的 `workspace` 对象仓库，不走页面：要断言的是「到底落了什么盘」，

@@ -19,7 +19,7 @@ const fixture = new URL('./__fixtures__/package-graph/pass/', import.meta.url);
 const facts = JSON.parse(await readFile(new URL('facts.json', fixture), 'utf8'));
 const copy = () => structuredClone(facts);
 const records = scanPackages(new URL('packages/', fixture));
-const release = { tag: 'v1.2.3', version: '1.2.3', packages: records.filter(p => p.name !== '@aiao/rxdb-plugin-tree') };
+const release = { tag: 'v1.2.3', version: '1.2.3', packages: records.filter(p => p.name !== '@aiao/rx-plugin-tree') };
 const input = {
   compilerDependencies: { typescript: '~6.0.3', '@types/node': '^26.0.0', '@types/emscripten': '^1.41.6' },
   template: await readFile(new URL('template.md', fixture), 'utf8'),
@@ -45,7 +45,7 @@ test('QueryCache 从源码 inject 闭合 history，而本地不带插件', () =>
     qc.plugins.map(p => p.factory),
     ['rxDBPluginHistory', 'rxDBPluginQueryCache', 'rxDBPluginSync']
   );
-  assert.ok(qc.packages.includes('@aiao/rxdb-plugin-history'));
+  assert.ok(qc.packages.includes('@aiao/rx-plugin-history'));
   assert.deepEqual(knowledge.development.scenarios.find(s => s.id === 'local').plugins, []);
   assert.deepEqual(knowledge.development.scenarios.find(s => s.id === 'code-editor').slots, {});
   assert.deepEqual(knowledge.development.scenarios.find(s => s.id === 'code-editor').packages, ['@aiao/code-editor']);
@@ -93,9 +93,9 @@ test('SQLite 双槽位与加密能力合法，实现依赖和 optional peer 不�
     '@aiao/rx',
     '@aiao/rx-adapter-http',
     '@aiao/rx-adapter-wa-sqlite',
-    '@aiao/rxdb-plugin-history',
-    '@aiao/rxdb-plugin-querycache',
-    '@aiao/rxdb-plugin-sync'
+    '@aiao/rx-plugin-history',
+    '@aiao/rx-plugin-querycache',
+    '@aiao/rx-plugin-sync'
   ]);
   assert.ok(scenarios.get('local-encrypted').packages.includes('@aiao/rx-adapter-encrypted'));
   assert.deepEqual(scenarios.get('local-encrypted').plugins, []);
@@ -134,8 +134,8 @@ for (const role of ['shared-impl', 'capability']) {
 
 test('QueryCache 的 inject 指向已删除的 history 提供者时定位情景和缺少的插件', () => {
   const changed = copy();
-  changed.packages = changed.packages.filter(pkg => pkg.name !== '@aiao/rxdb-plugin-history');
-  const withoutHistory = records.filter(record => record.name !== '@aiao/rxdb-plugin-history');
+  changed.packages = changed.packages.filter(pkg => pkg.name !== '@aiao/rx-plugin-history');
+  const withoutHistory = records.filter(record => record.name !== '@aiao/rx-plugin-history');
   const errors = auditPackageGraph(changed, withoutHistory);
   assert.ok(errors.some(error => error.includes('http-querycache') && error.includes('plugin:history')));
 });
@@ -162,7 +162,7 @@ test('manifest 安装边循环与未知兄弟包均被拒绝', () => {
 
 test('@aiao/rx 放 dependencies / optionalDependencies 均被拒绝', () => {
   const changed = structuredClone(records);
-  const target = changed.find(p => p.name === '@aiao/rxdb-plugin-history');
+  const target = changed.find(p => p.name === '@aiao/rx-plugin-history');
   target.manifest.dependencies = { '@aiao/rx': 'workspace:^' };
   const inDeps = auditPackageGraph(copy(), changed);
   assert.ok(
@@ -221,7 +221,7 @@ test('发布标签树标过的 optional peer 被删即失败，保留则通过�
 
 test('inject 的前置提供者缺位时门禁失败', () => {
   const changed = copy();
-  changed.packages.find(p => p.name === '@aiao/rxdb-plugin-history').plugin.class = 'WrongClass';
+  changed.packages.find(p => p.name === '@aiao/rx-plugin-history').plugin.class = 'WrongClass';
   assert.ok(auditPackageGraph(changed, records).some(error => error.includes('WrongClass')));
 });
 
@@ -229,7 +229,7 @@ test('发布版本来自快照，未发布树插件不进入投递，生成两�
   const a = build();
   const b = build();
   assert.equal(a.version, 'v1.2.3');
-  assert.ok(!a.delivery.packages.some(p => p.name === '@aiao/rxdb-plugin-tree'));
+  assert.ok(!a.delivery.packages.some(p => p.name === '@aiao/rx-plugin-tree'));
   assert.ok(!a.delivery.scenarios.some(s => s.id === 'tree'));
   assert.deepEqual(renderKnowledge(a, input.template), renderKnowledge(b, input.template));
 });
@@ -355,8 +355,8 @@ test('退役包仍在 packages/、被情景引用或 retired 非 true 都失败'
 });
 
 test('样例 import 的包必须都在安装清单里', () => {
-  const sample = "import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';\nimport assert from 'node:assert/strict';\n";
-  assert.throws(() => build(copy(), records, { ...input, sample }), /install\.json：@aiao\/rxdb-plugin-sync$/);
+  const sample = "import { rxDBPluginSync } from '@aiao/rx-plugin-sync';\nimport assert from 'node:assert/strict';\n";
+  assert.throws(() => build(copy(), records, { ...input, sample }), /install\.json：@aiao\/rx-plugin-sync$/);
   const covered = "import { RxDB } from '@aiao/rx/testing';\nimport { local } from './local.js';\n";
   assert.doesNotThrow(() => build(copy(), records, { ...input, sample: covered }));
 });
@@ -364,7 +364,7 @@ test('样例 import 的包必须都在安装清单里', () => {
 test('plugin.source 指向包目录本身或目录之外都明确失败', () => {
   for (const source of ['.', '../rx/src/plugin.ts']) {
     const changed = copy();
-    changed.packages.find(pkg => pkg.name === '@aiao/rxdb-plugin-history').plugin.source = source;
+    changed.packages.find(pkg => pkg.name === '@aiao/rx-plugin-history').plugin.source = source;
     assert.ok(auditPackageGraph(changed, records).some(error => error.includes('必须是包目录内的文件')));
   }
 });

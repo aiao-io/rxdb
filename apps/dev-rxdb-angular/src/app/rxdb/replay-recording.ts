@@ -1,6 +1,6 @@
 import { EntityType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginReplay, type ReplayManager } from '@aiao/rxdb-plugin-replay';
+import { rxDBPluginReplay, type ReplayManager } from '@aiao/rx-plugin-replay';
 import { DEMO_ADAPTER_NAME, mainThreadIdbOptions } from './demo-rxdb-config';
 
 // 录制回放 demo（US-909 阶段 C，research D11）：只在录制开关打开时经 `import()` 加载，见 ./replay-toggle。

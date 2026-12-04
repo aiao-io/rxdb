@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rx';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { normalizeDirectoryPath } from '@aiao/rxdb-plugin-storage';
+import { useI18n } from '@aiao/rx-i18n-angular';
+import { normalizeDirectoryPath } from '@aiao/rx-plugin-storage';
 import { checkOPFSAvailable, STORAGE_TESTID } from '@aiao/utils';
 import { CommonModule } from '@angular/common';
 import {

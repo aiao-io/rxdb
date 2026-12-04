@@ -223,7 +223,7 @@ function rejectedEntityResult(overrides: Record<string, unknown> = {}) {
  * 那时未知条目已被丢掉、重复条目已被「最后一个赢」悄悄合并，覆盖检查无从发现。
  *
  * 抛错即整批失败：推送仓库拿不到 results，回执事务一条都不跑，本地水位线原地不动
- * （见 `rxdb-plugin-sync` 的 `pushPlanEntries` → `commitRepositoryPush`）。
+ * （见 `rx-plugin-sync` 的 `pushPlanEntries` → `commitRepositoryPush`）。
  */
 describe('mergeChanges: 原始回执的成员资格与唯一性（R5）', () => {
   it.each([

@@ -46,8 +46,8 @@ The **basename** of the file containing the call site
 #### Remarks
 
 No package name and no directory, isomorphic with the `file` column of [TRUSTED\_CALLSITE\_REGISTRY](../variables/TRUSTED_CALLSITE_REGISTRY.md). US-025 moved 9
-call sites from `packages/rx/src/version/` into `@aiao/rxdb-plugin-history` and
-`@aiao/rxdb-plugin-sync`; the basename key exists exactly for this — the move only changed directories, and the keys did not move by one cell.
+call sites from `packages/rx/src/version/` into `@aiao/rx-plugin-history` and
+`@aiao/rx-plugin-sync`; the basename key exists exactly for this — the move only changed directories, and the keys did not move by one cell.
 
 #### Inherited from
 

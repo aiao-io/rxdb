@@ -43,26 +43,26 @@ const apiPackageDescriptions = {
   'rx-adapter-sqlite-wasm': 'sqlite-wasm 适配器（支持 FTS5 搜索）',
   'rx-adapter-sqliteai': 'sqliteai 运行时适配器',
   'rx-adapter-encrypted': '透明加密适配器封装',
-  'rxdb-plugin-graph': '图结构实体与查询插件',
-  'rxdb-plugin-workspace': '工作区与协作相关插件能力',
-  'rxdb-plugin-storage': '存储管理与配额插件',
-  'rxdb-plugin-replay': '基于 rrweb 的会话录制与回放插件（commit 标记、恢复到提交）',
-  'rxdb-plugin-replay-angular': '回放插件 Angular 组件（ao-replayer）',
-  'rxdb-plugin-replay-react': '回放插件 React 组件（Replayer）',
-  'rxdb-plugin-replay-vue': '回放插件 Vue 组件（Replayer）',
-  'rxdb-plugin-search': '基于 FTS5 的响应式全文检索插件',
-  'rxdb-plugin-search-angular': '搜索插件 Angular 集成（injectSearch）',
-  'rxdb-plugin-search-react': '搜索插件 React 集成（useSearch）',
-  'rxdb-plugin-search-vue': '搜索插件 Vue 集成（useSearch）',
-  'rxdb-plugin-tree': '树形结构实体、仓储与增量 merge 插件',
-  'rxdb-plugin-tree-angular': '树插件 Angular 集成（四个树查询函数）',
-  'rxdb-plugin-tree-react': '树插件 React 集成（四个树查询 hook）',
-  'rxdb-plugin-tree-vue': '树插件 Vue 集成（四个树查询 composable）',
+  'rx-plugin-graph': '图结构实体与查询插件',
+  'rx-plugin-workspace': '工作区与协作相关插件能力',
+  'rx-plugin-storage': '存储管理与配额插件',
+  'rx-plugin-replay': '基于 rrweb 的会话录制与回放插件（commit 标记、恢复到提交）',
+  'rx-plugin-replay-angular': '回放插件 Angular 组件（ao-replayer）',
+  'rx-plugin-replay-react': '回放插件 React 组件（Replayer）',
+  'rx-plugin-replay-vue': '回放插件 Vue 组件（Replayer）',
+  'rx-plugin-search': '基于 FTS5 的响应式全文检索插件',
+  'rx-plugin-search-angular': '搜索插件 Angular 集成（injectSearch）',
+  'rx-plugin-search-react': '搜索插件 React 集成（useSearch）',
+  'rx-plugin-search-vue': '搜索插件 Vue 集成（useSearch）',
+  'rx-plugin-tree': '树形结构实体、仓储与增量 merge 插件',
+  'rx-plugin-tree-angular': '树插件 Angular 集成（四个树查询函数）',
+  'rx-plugin-tree-react': '树插件 React 集成（四个树查询 hook）',
+  'rx-plugin-tree-vue': '树插件 Vue 集成（四个树查询 composable）',
   'code-editor': '框架无关的代码编辑器核心',
   'code-editor-angular': '代码编辑器 Angular 集成',
   'code-editor-react': '代码编辑器 React 集成',
   'code-editor-vue': '代码编辑器 Vue 集成',
-  'rxdb-devtools': '开发者调试工具',
+  'rx-devtools': '开发者调试工具',
   utils: '浏览器能力检测与通用工具'
 };
 
@@ -74,7 +74,7 @@ function escapeRegExp(value) {
  * 把「typedoc 当 media 复制的包目录链接」重写为扁平化后的兄弟包页链接。
  *
  * @remarks
- * 源 README 里指向兄弟包目录的相对链接（如 `../rxdb-plugin-history`）会被
+ * 源 README 里指向兄弟包目录的相对链接（如 `../rx-plugin-history`）会被
  * typedoc-plugin-markdown 当作 media 处理：把目标目录整包复制进 `docs/api/_media/`，
  * href 改成 `../_media/<name>`。扁平化后从包 README 页解析这个 href 会落到
  * `/docs/_media/`（少一层），Docusaurus 判为坏链。而兄弟包在 `docs/api/<name>`

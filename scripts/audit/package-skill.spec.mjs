@@ -21,7 +21,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const fixture = new URL('./__fixtures__/package-graph/pass/', import.meta.url);
 const facts = JSON.parse(await readFile(new URL('facts.json', fixture), 'utf8'));
 const records = scanPackages(new URL('packages/', fixture));
-const release = { tag: 'v1.2.3', version: '1.2.3', packages: records.filter(p => p.name !== '@aiao/rxdb-plugin-tree') };
+const release = { tag: 'v1.2.3', version: '1.2.3', packages: records.filter(p => p.name !== '@aiao/rx-plugin-tree') };
 const input = {
   compilerDependencies: { typescript: '~6.0.3', '@types/node': '^26.0.0', '@types/emscripten': '^1.41.6' },
   template: await readFile(new URL('template.md', fixture), 'utf8'),
@@ -42,8 +42,8 @@ function releaseScaleKnowledge() {
     { names: ['code-editor'], role: 'standalone', hosts: ['browser'], slots: [] },
     { names: ['rx-model'], role: 'model', hosts: ['browser', 'node'], slots: [] },
     { names: ['rx-client-generator'], role: 'tool', hosts: ['node'], slots: [] },
-    { names: ['rxdb-devtools'], role: 'tool', hosts: ['browser'], slots: [] },
-    { names: ['rxdb-taro'], role: 'tool', hosts: ['node', 'miniprogram'], slots: [] },
+    { names: ['rx-devtools'], role: 'tool', hosts: ['browser'], slots: [] },
+    { names: ['rx-taro'], role: 'tool', hosts: ['node', 'miniprogram'], slots: [] },
     { names: ['rx-test'], role: 'tool', hosts: ['browser', 'node'], slots: [] },
     { names: ['rx-adapter-sqlite-core'], role: 'shared-impl', hosts: allHosts, slots: [] },
     {
@@ -78,21 +78,21 @@ function releaseScaleKnowledge() {
     },
     {
       names: [
-        'rxdb-plugin-graph',
-        'rxdb-plugin-history',
-        'rxdb-plugin-querycache',
-        'rxdb-plugin-replay',
-        'rxdb-plugin-search',
-        'rxdb-plugin-storage',
-        'rxdb-plugin-sync',
-        'rxdb-plugin-tree',
-        'rxdb-plugin-working-tree'
+        'rx-plugin-graph',
+        'rx-plugin-history',
+        'rx-plugin-querycache',
+        'rx-plugin-replay',
+        'rx-plugin-search',
+        'rx-plugin-storage',
+        'rx-plugin-sync',
+        'rx-plugin-tree',
+        'rx-plugin-working-tree'
       ],
       role: 'plugin',
       hosts: ['browser', 'node'],
       slots: []
     },
-    { names: ['rxdb-plugin-workspace'], role: 'plugin', hosts: ['browser'], slots: [] }
+    { names: ['rx-plugin-workspace'], role: 'plugin', hosts: ['browser'], slots: [] }
   ];
   const packages = groups.flatMap(({ names, ...metadata }) =>
     names.map(name => ({ name: `@aiao/${name}`, framework: null, ...metadata }))
@@ -101,10 +101,10 @@ function releaseScaleKnowledge() {
     'code-editor',
     'rx',
     'rx-model',
-    'rxdb-plugin-replay',
-    'rxdb-plugin-search',
-    'rxdb-plugin-tree',
-    'rxdb-plugin-working-tree'
+    'rx-plugin-replay',
+    'rx-plugin-search',
+    'rx-plugin-tree',
+    'rx-plugin-working-tree'
   ];
   for (const family of bindingFamilies) {
     packages.push(
@@ -134,7 +134,7 @@ function releaseScaleKnowledge() {
     ].includes(scenario.id)
   );
   value.sample = {
-    install: 'pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28',
+    install: 'pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rx-plugin-history@^0.0.28',
     devInstall: 'pnpm add -D typescript@~6.0.3 @types/node@^26.0.0 @types/emscripten@^1.41.6',
     compilerOptions: {
       target: 'ES2022',
@@ -147,7 +147,7 @@ function releaseScaleKnowledge() {
     },
     source: `import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import assert from 'node:assert/strict';
 
 @Entity({
@@ -218,7 +218,7 @@ async function materializeRoot(withSnapshot) {
     const snapshotRelease = {
       tag: 'v1.2.3',
       version: '1.2.3',
-      packages: recordsInRoot.filter(record => record.name !== '@aiao/rxdb-plugin-tree')
+      packages: recordsInRoot.filter(record => record.name !== '@aiao/rx-plugin-tree')
     };
     const snapshotKnowledge = buildKnowledge(
       analyzePackageGraph(factsInRoot, recordsInRoot, join(root, 'requirements/package-graph.json')),
@@ -245,7 +245,7 @@ test('SKILL.md 渲染带 frontmatter name/description、版本与事实摘要', 
 
 test('正文只覆盖投递范围：未发布树插件与情景不出现，发布包与样例在列', () => {
   const skill = render();
-  assert.ok(!skill.includes('rxdb-plugin-tree'));
+  assert.ok(!skill.includes('rx-plugin-tree'));
   assert.ok(!skill.includes('树插件'));
   const packageTable = skill.match(/## 投递范围安装清单\n\n([\s\S]*?)\n\n## 组合情景/)?.[1];
   assert.ok(packageTable?.includes('包名省略 `@aiao/`，安装时补全'));
@@ -280,7 +280,7 @@ test('固定 51 包压力夹具保留框架族、宿主、槽位、情景与完�
     'node',
     'tauri'
   ]);
-  for (const family of ['rx', 'rx-model', 'rxdb-plugin-working-tree', 'code-editor']) {
+  for (const family of ['rx', 'rx-model', 'rx-plugin-working-tree', 'code-editor']) {
     for (const framework of ['angular', 'react', 'vue']) {
       assert.ok(value.delivery.packages.some(pkg => pkg.name === `@aiao/${family}-${framework}`));
     }
@@ -382,7 +382,7 @@ test('投递快照提取发布标签与已发布版本', () => {
   const snapshot = snapshotFromKnowledgeJson(JSON.parse(renderKnowledge(knowledge(), input.template).json));
   assert.equal(snapshot.tag, 'v1.2.3');
   assert.ok(snapshot.packages.some(pkg => pkg.name === '@aiao/rx' && pkg.version === '1.2.3'));
-  assert.ok(!snapshot.packages.some(pkg => pkg.name === '@aiao/rxdb-plugin-tree'));
+  assert.ok(!snapshot.packages.some(pkg => pkg.name === '@aiao/rx-plugin-tree'));
 });
 
 test('快照构造的发布对象：manifest 版本取快照、tag 不一致或包不存在时报错', () => {

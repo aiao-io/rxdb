@@ -51,7 +51,7 @@ const WEB_STORAGE_DIRS = ['File System', 'IndexedDB'];
 const PROBE_BRANCH = 'ac46-branch';
 
 /**
- * `RXDB_EVENT_TYPES` 全集，与 `packages/rxdb-devtools/src/connector-events.ts` 的
+ * `RXDB_EVENT_TYPES` 全集，与 `packages/rx-devtools/src/connector-events.ts` 的
  * `RXDB_EVENT_SUBSCRIPTIONS` 一致（值为 `true` 的键）。
  *
  * @remarks

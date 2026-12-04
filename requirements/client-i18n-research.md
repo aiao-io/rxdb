@@ -2,7 +2,7 @@
 
 本文保留消息引擎选型与状态存储的比较依据。当前范围、共享 locale 算法、前置与 AC
 统一由 [US-911](stories/future/US-911-client-i18n.md) 定义；数据翻译由 [US-910](stories/future/US-910-data-i18n.md) 消费其接口。
-实现使用框架无关 `@aiao/rxdb-i18n` 与三端绑定；偏好载体已按 A4/A5 的方案对照、历史隔离和通知证据冻结，实际证据由故事验收记录和测试维护。
+实现使用框架无关 `@aiao/rx-i18n` 与三端绑定；偏好载体已按 A4/A5 的方案对照、历史隔离和通知证据冻结，实际证据由故事验收记录和测试维护。
 
 ## 1. 范围与术语
 
@@ -93,7 +93,7 @@ UI 默认语言与实体默认内容语言可以不同。共享算法不要求�
 
 ### 共享读取与依赖边界
 
-纯函数固定由 `@aiao/rxdb-i18n` 提供，`locale.ts` 不导入框架、数据库、宿主探测或存储。设备偏好读取使用已公开的 `I18nSettings` 与 `firstValueFrom(rxdb.entityManager.getRepository(I18nSettings).get('singleton'))`；数据侧仅消费 `devicePreferredLocale` / `deviceLocale`，调用 `buildLocaleChain()` 时显式提供实体的 `defaultLocale`，不继承 UI 存储的应用默认语言。无 UI、无数据库的调用方直接传入相同逻辑字段复用纯函数，不需要初始化运行时。
+纯函数固定由 `@aiao/rx-i18n` 提供，`locale.ts` 不导入框架、数据库、宿主探测或存储。设备偏好读取使用已公开的 `I18nSettings` 与 `firstValueFrom(rxdb.entityManager.getRepository(I18nSettings).get('singleton'))`；数据侧仅消费 `devicePreferredLocale` / `deviceLocale`，调用 `buildLocaleChain()` 时显式提供实体的 `defaultLocale`，不继承 UI 存储的应用默认语言。无 UI、无数据库的调用方直接传入相同逻辑字段复用纯函数，不需要初始化运行时。
 
 依赖方向为数据翻译核心 → 框架无关 locale/偏好接口；不依赖 `rxdb-i18n-{angular,react,vue}` 或 `rxdb-model`，也不另建一份偏好实体或 fallback 算法。
 
@@ -111,13 +111,13 @@ UI 默认语言与实体默认内容语言可以不同。共享算法不要求�
 [US-911 显示偏好数据合同](stories/future/US-911-client-i18n.md#显示偏好数据合同)。
 实体使用 `SyncType.None` + `log: false`，避免继承实例同步策略和进入版本域；CREATE / UPDATE 通知由提交后的已有实体事件提供，沿原 RxDBTabsGateway 传播。单行初始化采用同一事务的 create-if-absent；真实双实例、`multiInstance: false` 边界和三端跨 Tab 已验证。
 
-[历史隔离专项](../packages/rxdb-i18n/src/preference-history-isolation.spec.ts) 3 条通过：切语言不进入 undo、changelog、status、diff 或业务 commit；业务 undo/redo 仍实际回退/重放 Note，往返两分支、restore 旧 commit 与 discard 均不回退语言。该结果验证了现有 `log:false` 版本边界和显式实体通知组合，无新增引擎能力。
+[历史隔离专项](../packages/rx-i18n/src/preference-history-isolation.spec.ts) 3 条通过：切语言不进入 undo、changelog、status、diff 或业务 commit；业务 undo/redo 仍实际回退/重放 Note，往返两分支、restore 旧 commit 与 discard 均不回退语言。该结果验证了现有 `log:false` 版本边界和显式实体通知组合，无新增引擎能力。
 
 ### 5.3 fallback 链（与 US-910 同一契约）
 
 算法的唯一需求源是 [US-911 fallback 链](stories/future/US-911-client-i18n.md#fallback-链共享唯一契约)。
 规范化与候选链纯函数不读宿主或存储，默认语言由调用方提供；US-910 只消费同一算法与偏好读接口。
-UI 缺失文案如何呈现、数据翻译如何返回缺失值，分别由两条故事定义。实现落点为 `@aiao/rxdb-i18n` 的 `canonicalizeLocale`、`buildLocaleChain` 和 `resolveMessage`，不导入框架绑定、不自行探测宿主或访问数据库。
+UI 缺失文案如何呈现、数据翻译如何返回缺失值，分别由两条故事定义。实现落点为 `@aiao/rx-i18n` 的 `canonicalizeLocale`、`buildLocaleChain` 和 `resolveMessage`，不导入框架绑定、不自行探测宿主或访问数据库。
 
 ## 6. 运行时矩阵
 
@@ -131,7 +131,7 @@ UI 缺失文案如何呈现、数据翻译如何返回缺失值，分别由两�
 
 ### A2 实际运行验证
 
-2026-10-28 在 macOS / arm64 验证。四类运行时使用同一 `@aiao/rxdb-i18n/testing` 的 `assertI18nRuntimeSmoke()`。该入口不依赖 Vitest；验证参数插值、单复数、select 指定与默认分支、`fr-CA → fr` 父语言回退和默认中文回退，返回实际消息输出。
+2026-10-28 在 macOS / arm64 验证。四类运行时使用同一 `@aiao/rx-i18n/testing` 的 `assertI18nRuntimeSmoke()`。该入口不依赖 Vitest；验证参数插值、单复数、select 指定与默认分支、`fr-CA → fr` 父语言回退和默认中文回退，返回实际消息输出。
 
 | 运行时          | 验证入口                                                                                                                                             | 本机结果                                                                                    |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -150,7 +150,7 @@ UI 缺失文案如何呈现、数据翻译如何返回缺失值，分别由两�
 ## 8. 决策记录
 
 当前选型是 ICU MessageFormat 1 与框架无关格式化；目录来源、共享接口及可选分发范围以 US-911 为准。
-实现包为 `@aiao/rxdb-i18n` 与 `rxdb-i18n-{angular,react,vue}`；共享纯函数和偏好读取停留在框架无关核心，US-910 不依赖 UI 绑定。A4/A5 已验证当前实体方案的通知与历史边界。现有 PersistedState 缺跨 Tab 通知和非浏览器持久适配，本次不扩建第二套偏好存储；选用实体方案未增加引擎前置。本研究保留比较理由，演进过程由 Git 历史记录。
+实现包为 `@aiao/rx-i18n` 与 `rxdb-i18n-{angular,react,vue}`；共享纯函数和偏好读取停留在框架无关核心，US-910 不依赖 UI 绑定。A4/A5 已验证当前实体方案的通知与历史边界。现有 PersistedState 缺跨 Tab 通知和非浏览器持久适配，本次不扩建第二套偏好存储；选用实体方案未增加引擎前置。本研究保留比较理由，演进过程由 Git 历史记录。
 
 ## 参考
 

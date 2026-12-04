@@ -1,6 +1,6 @@
 import { getEntityMetadata, PropertyType, RxDB, RxDBError, SyncType } from '@aiao/rx';
+import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 import { MenuLarge, MenuSimple } from '@aiao/rx-test/entities';
-import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
 import { describe, expect, it } from 'vitest';
 import {
   generate_entity_count_ancestors_sql,
@@ -23,7 +23,7 @@ const rxdb = new RxDB({
   entities: [MenuSimple, MenuLarge, PglEncryptedTree],
   sync: { local: { adapter: 'pglite' }, type: SyncType.None }
 });
-// 树实体的 `TreeRepository` 由 `@aiao/rxdb-plugin-tree` 注册，不装插件 `init()` 直接抛。
+// 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
 rxdb.use(rxDBPluginTree);
 rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' })).init();
 const adapter = new RxDBAdapterPGlite(rxdb, { store: 'memory' });

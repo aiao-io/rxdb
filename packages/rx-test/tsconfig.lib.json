@@ -28,7 +28,7 @@
       "path": "../rx-client-generator/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-tree/tsconfig.lib.json"
+      "path": "../rx-plugin-tree/tsconfig.lib.json"
     },
     {
       "path": "../rx/tsconfig.lib.json"

@@ -36,8 +36,8 @@ dev 栈实测（Alice）：订单页新建一位客户、商品页新建一件�
    按 `clientId` 认），所以推送之后、不刷新，待拉数不变。
 2. 刷新之后订阅恢复，按水位线重算（[`getChangeCount`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)）。推送不推进本地的拉取游标，
    自己推上去的变更在游标之后，被当成待拉。按 `clientId` 排除也不行：它是每个 RxDB 实例启动时新生成的，刷新之后上一次会话推的修改带着另一个
-   `clientId`。真拉下来时 [`pull-round.ts`](../../../packages/rxdb-plugin-sync/src/pull-round.ts) 同样按 `clientId` 分，把它们当成别人的、幂等地再应用一遍，数据不动。
-3. 按区同步的实体曾按变更号差计数（[`checkRepositoryUpdates`](../../../packages/rxdb-plugin-sync/src/check-repository-updates.ts)）：快照点与游标都是全库共用的
+   `clientId`。真拉下来时 [`pull-round.ts`](../../../packages/rx-plugin-sync/src/pull-round.ts) 同样按 `clientId` 分，把它们当成别人的、幂等地再应用一遍，数据不动。
+3. 按区同步的实体曾按变更号差计数（[`checkRepositoryUpdates`](../../../packages/rx-plugin-sync/src/check-repository-updates.ts)）：快照点与游标都是全库共用的
    `rxdb_change.id`，两者之差把这期间所有实体、所有区的变更都算了进来。75 里 74 是商品按变更号差算的（实际只有 1 条，就是刚推的那件），1 是刚推的客户。
 
 另有一处并发：登录后立刻点拉取，启动时的重算还在逐个仓库数，拉取先结算成 0；重算按拉取之前的游标数出的数再盖上去，徽标又冒出几条。
@@ -77,30 +77,30 @@ dev 栈实测（Alice）：订单页新建一位客户、商品页新建一件�
 
 - AC#1、#2、#4：`apps/dev-rxdb-supabase-e2e/src/sync-counts.spec.ts` 的「AC#14、#15」用例——同一个用例里本库推上去两条（商品、客户）、「模拟服务端变更」直写一条，刷新后 ↓ 正好是直写的那一条，同步中心里客户一行不出现，拉取后归零、改动落进本机。
 - AC#3：`sync-counts.spec.ts` 的「AC#16」用例（两个浏览器上下文，刷新前后各看一次）。
-- AC#1～#4 的计数口径：`packages/rxdb-plugin-sync/src/__tests__/check-repository-updates.spec.ts`（「本库自己推上去的变更」、按区的用例）；重算与拉取并发：`packages/rxdb-plugin-history/src/__tests__/HistoryManager.scopes-and-undo.spec.ts`、`packages/rxdb-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`。
+- AC#1～#4 的计数口径：`packages/rx-plugin-sync/src/__tests__/check-repository-updates.spec.ts`（「本库自己推上去的变更」、按区的用例）；重算与拉取并发：`packages/rx-plugin-history/src/__tests__/HistoryManager.scopes-and-undo.spec.ts`、`packages/rx-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`。
 - AC#5：`pnpm nx test rxdb-plugin-sync`、`pnpm nx test rxdb-plugin-history`；适配器只跑 mock 单测 `pnpm nx test rxdb-adapter-supabase --excludeTaskDependencies -- src/__tests__/review-regressions.spec.ts`（整个 `rxdb-adapter-supabase:test` 会清掉 demo 数据）；远端 e2e 按 README 起栈后 `pnpm nx run dev-rxdb-supabase-e2e:e2e-remote`（计数用例在第二轮单独串行跑）。
 
 ## 技术笔记
 
-- 认「本库推的」：推送回执给每条推上去的本地变更写 `RxDBChange.remoteId`。[`checkRepositoryUpdates`](../../../packages/rxdb-plugin-sync/src/check-repository-updates.ts)
+- 认「本库推的」：推送回执给每条推上去的本地变更写 `RxDBChange.remoteId`。[`checkRepositoryUpdates`](../../../packages/rx-plugin-sync/src/check-repository-updates.ts)
   先读本地游标之后的这些远端 id（按实体、分支过滤，去重：压缩推送会把几条本地变更记成同一个远端 id），再问远端；先读本地再问远端，
   之后才落库的那几条只会让这一次多数，不会数成负的。只拉的远端实体本地没有推上去的变更，不去扫变更表。
 - 未分区的仓库：游标之后的远端条数减去本库的远端 id 个数（远端日志删掉了本库推上去的行才会减成负数，那几条也不再待拉，按 0 算）。
-- 分区的仓库：[`ScopedSyncAdapter`](../../../packages/rxdb-plugin-sync/src/scoped-sync.ts) 的 `getBucketChangeCount` 多一个可选的 `ids`，
+- 分区的仓库：[`ScopedSyncAdapter`](../../../packages/rx-plugin-sync/src/scoped-sync.ts) 的 `getBucketChangeCount` 多一个可选的 `ids`，
   先数这个区游标之后的条数，再按本库的远端 id 分批（每批不超过 100 个，id 写在请求地址里）数落在这个区的有几条，两次相减。
   Supabase 适配器直接数 `rxdb_change`：表上的 `rxdb_change_read_by_bucket` 策略只放行调用者可读分区的行，不另开 RPC，没有 SQL 改动。
 - 计数查询不再按 `clientId` 排除：本实例推的变更也有本地 `remoteId`，再按 `clientId` 排除会减两次。实时通知仍按 `clientId` 跳过本实例推的，那是同一次会话里的事。
-- 重算作废：[`HistoryManager`](../../../packages/rxdb-plugin-history/src/HistoryManager.ts) 的拉取结算与会话重置也换代，并记下最近一次结算的代次；
-  `reconcilePullableCount` 发现令牌早于它就不用这次的结果、返回 `false`，[`SyncManager.refreshPullableCount`](../../../packages/rxdb-plugin-sync/src/SyncManager.ts) 据此再数一遍，
+- 重算作废：[`HistoryManager`](../../../packages/rx-plugin-history/src/HistoryManager.ts) 的拉取结算与会话重置也换代，并记下最近一次结算的代次；
+  `reconcilePullableCount` 发现令牌早于它就不用这次的结果、返回 `false`，[`SyncManager.refreshPullableCount`](../../../packages/rx-plugin-sync/src/SyncManager.ts) 据此再数一遍，
   连着三次都被拉取抢先就不再数（那几次拉取已经把计数结算到位）。只到了实时事件时照旧取两者较大值，不吞掉事件。
 - 快照没拉完（`snapshotComplete` 为假）时仍按 1 计，表示「这个区要补快照」。
 
 ## 实现文件
 
-- `packages/rxdb-plugin-sync/src/check-repository-updates.ts` — 减掉本库推上去的；分区按真实条数
-- `packages/rxdb-plugin-sync/src/scoped-sync.ts` — `getBucketChangeCount` 的 `ids`
-- `packages/rxdb-plugin-sync/src/SyncManager.ts` — 重算被拉取抢先时再数
-- `packages/rxdb-plugin-history/src/HistoryManager.ts`、`sync-history-bridge.ts` — 结算换代，`reconcilePullableCount` 报告这次重算是否作废
+- `packages/rx-plugin-sync/src/check-repository-updates.ts` — 减掉本库推上去的；分区按真实条数
+- `packages/rx-plugin-sync/src/scoped-sync.ts` — `getBucketChangeCount` 的 `ids`
+- `packages/rx-plugin-sync/src/SyncManager.ts` — 重算被拉取抢先时再数
+- `packages/rx-plugin-history/src/HistoryManager.ts`、`sync-history-bridge.ts` — 结算换代，`reconcilePullableCount` 报告这次重算是否作废
 - `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts` — 计数不按 `clientId` 排除；`getBucketChangeCount` 支持 `ids`
 - `apps/dev-rxdb-supabase-e2e/src/sync-counts.spec.ts`、`project.json` — 真栈用例与单独串行的第二轮
 

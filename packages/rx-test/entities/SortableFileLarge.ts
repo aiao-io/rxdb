@@ -1,5 +1,5 @@
 import { PropertyType } from '@aiao/rx';
-import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
+import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 
 /**
  * SortableFileLarge —— FileLarge 的可排序版本，供三端 demo 的文件管理器 lazy 页使用（US-031）。

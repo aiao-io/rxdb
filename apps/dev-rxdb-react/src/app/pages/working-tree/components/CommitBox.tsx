@@ -1,4 +1,4 @@
-import type { CommitResult, WorkingTreeCommandState } from '@aiao/rxdb-plugin-working-tree';
+import type { CommitResult, WorkingTreeCommandState } from '@aiao/rx-plugin-working-tree';
 import { RefreshCw } from 'lucide-react';
 import { gdAvatarColor, gdAvatarInitial } from '../utils/gd';
 

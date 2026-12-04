@@ -47,7 +47,7 @@ function copyWebRoot() {
   mkdirSync(target, { recursive: true });
   // 页内 connector 用真实构建产物，而不是测试里 new 一个源码类：
   // e2e 要验的是「发布出去的那份 connector 能不能和扩展对上」。
-  cpSync(join(workspaceRoot, 'packages/rxdb-devtools/dist'), join(target, 'vendor'), { recursive: true });
+  cpSync(join(workspaceRoot, 'packages/rx-devtools/dist'), join(target, 'vendor'), { recursive: true });
   cpSync(join(here, '../fixture'), target, { recursive: true });
 }
 

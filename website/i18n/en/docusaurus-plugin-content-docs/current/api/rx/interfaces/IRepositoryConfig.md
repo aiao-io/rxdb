@@ -80,7 +80,7 @@ hard-coded in core; plugin-registered repositories and core's built-in repositor
 
 ```typescript
 rxdb.repository('TreeRepository', {
-  class: TreeRepository, // from @aiao/rxdb-plugin-tree
+  class: TreeRepository, // from @aiao/rx-plugin-tree
   unsupportedSyncTypes: {
     [SyncType.QueryCache]:
       'Tree queries depend on the complete local ancestor chain, while the cache only covers rows hit by queried where clauses.'

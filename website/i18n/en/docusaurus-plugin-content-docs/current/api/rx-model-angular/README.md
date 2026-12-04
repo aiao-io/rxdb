@@ -17,15 +17,15 @@ The Angular component set for RxDB Model: entity-metadata-driven list, detail, f
 
 ## Component overview
 
-| Component               | selector             | Responsibility                                                                                                                                                                                                     |
-| ----------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `EntityListComponent`   | `rxdb-entity-list`   | Infinite-scroll entity list: inline editing (microtask-batched writes), undo/redo (requires `@aiao/rxdb-plugin-history`), filter popover (embedded query builder), cascading creation, many-to-many selection mode |
-| `EntityDetailComponent` | `rxdb-entity-detail` | Tabbed entity detail: base form + relation tables; create mode builds an in-memory draft entity first, which is persisted only on save; optional CDK Dialog context                                                |
-| `EntityFormComponent`   | `rxdb-entity-form`   | Metadata-driven form: renders 12 kinds of input controls by field type, with create/edit/view modes                                                                                                                |
-| `EntityDialogComponent` | `rxdb-entity-dialog` | CDK Dialog shell: dragging, 8-way resizing, fullscreen toggle                                                                                                                                                      |
-| `EntityTableComponent`  | `rxdb-entity-table`  | VTable host: event binding, dark theme, clipboard/keyboard/tooltip bridge                                                                                                                                          |
-| `QueryTableComponent`   | `rxdb-query-table`   | Query table with a filter status bar and `filterBar`/`emptyState` slots                                                                                                                                            |
-| `QueryBuilderComponent` | `rxdb-query-builder` | Visual query builder root component (AND/OR groups, drag-and-drop reordering, subqueries, theme injection)                                                                                                         |
+| Component               | selector             | Responsibility                                                                                                                                                                                                   |
+| ----------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EntityListComponent`   | `rxdb-entity-list`   | Infinite-scroll entity list: inline editing (microtask-batched writes), undo/redo (requires `@aiao/rx-plugin-history`), filter popover (embedded query builder), cascading creation, many-to-many selection mode |
+| `EntityDetailComponent` | `rxdb-entity-detail` | Tabbed entity detail: base form + relation tables; create mode builds an in-memory draft entity first, which is persisted only on save; optional CDK Dialog context                                              |
+| `EntityFormComponent`   | `rxdb-entity-form`   | Metadata-driven form: renders 12 kinds of input controls by field type, with create/edit/view modes                                                                                                              |
+| `EntityDialogComponent` | `rxdb-entity-dialog` | CDK Dialog shell: dragging, 8-way resizing, fullscreen toggle                                                                                                                                                    |
+| `EntityTableComponent`  | `rxdb-entity-table`  | VTable host: event binding, dark theme, clipboard/keyboard/tooltip bridge                                                                                                                                        |
+| `QueryTableComponent`   | `rxdb-query-table`   | Query table with a filter status bar and `filterBar`/`emptyState` slots                                                                                                                                          |
+| `QueryBuilderComponent` | `rxdb-query-builder` | Visual query builder root component (AND/OR groups, drag-and-drop reordering, subqueries, theme injection)                                                                                                       |
 
 Also provides the `ENTITY_TABLE_CONFIG`, `QUERY_BUILDER_THEME` injection tokens and `provideQueryBuilderTheme()`.
 
@@ -68,7 +68,7 @@ import { EntityListComponent } from '@aiao/rx-model-angular';
 export class TodoPage {}
 ```
 
-Undo/redo requires `@aiao/rxdb-plugin-history`: once the host installs that plugin, `EntityListComponent` automatically gains undo/redo capability (without the plugin the buttons stay disabled and no error is raised).
+Undo/redo requires `@aiao/rx-plugin-history`: once the host installs that plugin, `EntityListComponent` automatically gains undo/redo capability (without the plugin the buttons stay disabled and no error is raised).
 
 ## Development
 

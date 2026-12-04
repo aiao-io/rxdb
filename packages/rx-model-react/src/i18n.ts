@@ -1,5 +1,5 @@
+import { useI18n, useI18nRuntime } from '@aiao/rx-i18n-react';
 import { defaultModelI18n, type ModelI18n } from '@aiao/rx-model';
-import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-react';
 import { useCallback, useMemo } from 'react';
 
 /** 订阅宿主翻译运行时；缺省使用中文文案并保留原有值格式。 */

@@ -5,7 +5,7 @@
  * 最后一条不能省：本端的票据会在 hello 里交给对端，只验签名与 connectionId 的话，
  * 对端把本端的票据原样回送就能冒充本端。
  */
-import type { P2PPrincipal } from '@aiao/rxdb-plugin-p2p';
+import type { P2PPrincipal } from '@aiao/rx-plugin-p2p';
 import { ticketPrincipal, verifyConnectionTicket } from '../../../shared/connection-ticket';
 import type { SignalingPeer } from '../../../shared/signaling-protocol';
 

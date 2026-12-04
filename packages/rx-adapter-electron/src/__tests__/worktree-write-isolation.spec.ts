@@ -1,8 +1,8 @@
 import { cloneEntityClasses, getEntityMetadata, RxDB, WorktreeTableSet } from '@aiao/rx';
 import { get_table_name_by_metadata } from '@aiao/rx-adapter-sqlite-core';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import { Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { ADAPTER_NAME } from '../electron-adapter.interface.js';
 import type { RxDBAdapterElectron } from '../RxDBAdapterElectron.js';

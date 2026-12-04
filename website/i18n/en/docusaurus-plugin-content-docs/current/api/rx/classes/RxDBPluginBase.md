@@ -6,16 +6,16 @@ RxDB plugin base class
 
 ## Extended by
 
-- [`RxDBPluginP2PFiles`](../../rxdb-plugin-p2p/classes/RxDBPluginP2PFiles.md)
-- [`RxDBPluginGraph`](../../rxdb-plugin-graph/classes/RxDBPluginGraph.md)
-- [`RxDBPluginStorage`](../../rxdb-plugin-storage/classes/RxDBPluginStorage.md)
-- [`RxDBPluginReplay`](../../rxdb-plugin-replay/classes/RxDBPluginReplay.md)
-- [`RxDBPluginSearch`](../../rxdb-plugin-search/classes/RxDBPluginSearch.md)
-- [`RxDBPluginWorkingTree`](../../rxdb-plugin-working-tree/classes/RxDBPluginWorkingTree.md)
-- [`RxDBPluginTree`](../../rxdb-plugin-tree/classes/RxDBPluginTree.md)
-- [`RxDBPluginHistory`](../../rxdb-plugin-history/classes/RxDBPluginHistory.md)
-- [`RxDBPluginSync`](../../rxdb-plugin-sync/classes/RxDBPluginSync.md)
-- [`RxDBPluginQueryCache`](../../rxdb-plugin-querycache/classes/RxDBPluginQueryCache.md)
+- [`RxDBPluginP2PFiles`](../../rx-plugin-p2p/classes/RxDBPluginP2PFiles.md)
+- [`RxDBPluginGraph`](../../rx-plugin-graph/classes/RxDBPluginGraph.md)
+- [`RxDBPluginStorage`](../../rx-plugin-storage/classes/RxDBPluginStorage.md)
+- [`RxDBPluginReplay`](../../rx-plugin-replay/classes/RxDBPluginReplay.md)
+- [`RxDBPluginSearch`](../../rx-plugin-search/classes/RxDBPluginSearch.md)
+- [`RxDBPluginWorkingTree`](../../rx-plugin-working-tree/classes/RxDBPluginWorkingTree.md)
+- [`RxDBPluginTree`](../../rx-plugin-tree/classes/RxDBPluginTree.md)
+- [`RxDBPluginHistory`](../../rx-plugin-history/classes/RxDBPluginHistory.md)
+- [`RxDBPluginSync`](../../rx-plugin-sync/classes/RxDBPluginSync.md)
+- [`RxDBPluginQueryCache`](../../rx-plugin-querycache/classes/RxDBPluginQueryCache.md)
 
 ## Constructors
 

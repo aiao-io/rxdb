@@ -274,7 +274,7 @@ AC#12 与 AC#12b 合起来就是这条契约的可执行形式：前者固定「
 | `RxDBPluginWorkspace` | `createWorkspaceStore()`（[workspace-store.ts:47] 是同步函数） | 否           |
 | `RxDBPluginSearch`    | `subscribe()` / `addEventListener`                             | 否           |
 
-[workspace-store.ts:47]: ../../../packages/rxdb-plugin-workspace/src/workspace-store.ts#L47
+[workspace-store.ts:47]: ../../../packages/rx-plugin-workspace/src/workspace-store.ts#L47
 
 **结论**：`acquireAsync()` + `AbortSignal` 在本 Epic 全链条内**零调用方**。它是纯可加性 API——
 将来任何一个调用方出现时补上，对已发布的 `acquire()` / `child()` / `dispose()` 零影响。

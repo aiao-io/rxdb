@@ -27,7 +27,7 @@ Tauri 请改用 [`@aiao/rx-adapter-tauri`](https://www.npmjs.com/package/@aiao/r
 
 两族之间怎么选：默认选 `sqlite-electron`——单文件、外部工具好接、依赖只有 Node 内建。需要 PostgreSQL 的类型与 SQL 方言（JSONB、关系约束），或需要变更事件跨窗口（`LISTEN`/`NOTIFY`，见下方[多窗口与事务](#多窗口与事务)）时才选 `pglite-electron`，代价是几十兆 WASM 和一条 worker 线程。
 
-> **全文搜索两族都还用不了**：`@aiao/rxdb-plugin-search` 的放行名单里只有浏览器内的引擎（`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`），两个桌面适配器名都不在表内，`createRxDatabase` 阶段会抛 `SearchUnsupportedAdapterError`——不降级、不挂 `.search`。
+> **全文搜索两族都还用不了**：`@aiao/rx-plugin-search` 的放行名单里只有浏览器内的引擎（`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`），两个桌面适配器名都不在表内，`createRxDatabase` 阶段会抛 `SearchUnsupportedAdapterError`——不降级、不挂 `.search`。
 
 浏览器内运行请改用 [`@aiao/rx-adapter-wa-sqlite`](https://www.npmjs.com/package/@aiao/rx-adapter-wa-sqlite) 或 [`@aiao/rx-adapter-sqlite-wasm`](https://www.npmjs.com/package/@aiao/rx-adapter-sqlite-wasm)。
 
@@ -242,7 +242,7 @@ SQLite 那支是**兜底分支**（「不是 handshake/open/version/close/mute �
 | `cleanup_pending`            | 恢复失败后的清理本身也失败，目标保持可判别的未完成状态                                   |
 | `unsupported_operation`      | host 没有启用该操作，例如创建 PGlite host 时没有传 `backup`                              |
 
-`file_not_found` / `invalid_file_path` / `disk_full` / `write_aborted` 来自文件宿主（`createElectronFileHost`，供 `@aiao/rxdb-plugin-storage/desktop` 使用），SQLite 侧用不到。
+`file_not_found` / `invalid_file_path` / `disk_full` / `write_aborted` 来自文件宿主（`createElectronFileHost`，供 `@aiao/rx-plugin-storage/desktop` 使用），SQLite 侧用不到。
 
 `transaction_not_found` / `transaction_unavailable` 只出现在 PGlite 路径上：PGlite 的事务靠显式事务 ID 串联多次 IPC，SQLite 侧没有这个概念。`transaction_unavailable` 的超时预算由 `DESKTOP_PGLITE_DEFAULT_BEGIN_TIMEOUT_MS` 给出，上限是 `DESKTOP_PGLITE_MAX_BEGIN_TIMEOUT_MS`。
 
@@ -294,7 +294,7 @@ PGlite 的 WASM 在**调用线程上同步**跑完整条查询：实测一条 2 
 
 两族都能把整个库写成一份 `.rxdb-backup` 归档流，再恢复进一个**空的、未连接的**目标。两端都逐块流式处理，不会把整个库读进内存；兼容性在写入目标的第一个字节之前判定；失败一律抛可判别的 `RxDBBackupError`（按 `error.code` 分支，`isRxDBBackupError()` 可做类型收窄），不会报告成功。
 
-> **外部文件不在备份范围内。** 归档只含数据库本身，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。`@aiao/rxdb-plugin-storage/desktop` 放在文件宿主根目录里的文件须另行备份与恢复。
+> **外部文件不在备份范围内。** 归档只含数据库本身，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。`@aiao/rx-plugin-storage/desktop` 放在文件宿主根目录里的文件须另行备份与恢复。
 
 输入流与输出流由调用方提供（`ReadableStream<Uint8Array>` / `WritableStream<Uint8Array>`）：本包不弹文件选择器，也不替 renderer 授权任意路径。写到哪里、从哪里读由宿主应用决定，例如在 preload 里暴露一条只能读写应用备份目录的通道。
 

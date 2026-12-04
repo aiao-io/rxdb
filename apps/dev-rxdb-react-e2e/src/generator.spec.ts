@@ -28,7 +28,7 @@ test.describe('Generator Page', () => {
   test('Menu 示例生成树实体代码并可下载', async ({ page }) => {
     await page.getByRole('tab', { name: 'Menu' }).click();
 
-    await expect(page.getByTestId('generator-output-editor')).toContainText('@aiao/rxdb-plugin-tree');
+    await expect(page.getByTestId('generator-output-editor')).toContainText('@aiao/rx-plugin-tree');
     const download = page.getByTestId('generator-download');
     await expect(download).toBeEnabled();
     const downloading = page.waitForEvent('download');

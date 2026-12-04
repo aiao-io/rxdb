@@ -80,9 +80,9 @@ type DevToolsBinaryValue = { $rxdb: 1; type: 'binary'; encoding: 'base64url'; va
 
 ## 实现文件
 
-- `packages/rxdb-devtools/src/serializer.ts` — 版本化 DevTools 值表示
-- `packages/rxdb-devtools/src/connector.ts` — 文档、事件与冲突统一入口
-- `packages/rxdb-devtools/src/__tests__/` — wire、脱敏与回归测试
+- `packages/rx-devtools/src/serializer.ts` — 版本化 DevTools 值表示
+- `packages/rx-devtools/src/connector.ts` — 文档、事件与冲突统一入口
+- `packages/rx-devtools/src/__tests__/` — wire、脱敏与回归测试
 - `apps/rxdb-devtools-extension/` — 类型标签和 unsupported 状态展示
 
 ## References

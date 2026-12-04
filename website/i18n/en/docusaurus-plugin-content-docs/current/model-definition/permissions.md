@@ -95,7 +95,7 @@ The 5 core tables (`packages/rx/src/system/`, `packages/rx/src/grants/`):
 | `RxDBSync`       | Sync watermark table                                           |
 | `RxDBGrantState` | Grant snapshot (a single row, see "Scoped member permissions") |
 
-The 10 tables contributed by working-tree (`@aiao/rxdb-plugin-working-tree`):
+The 10 tables contributed by working-tree (`@aiao/rx-plugin-working-tree`):
 
 | Entity                            |
 | --------------------------------- |
@@ -346,7 +346,7 @@ const tenants = allTenants.filter(t => deriveCreateCapability(metadata, { tenant
 Local checks use **the last snapshot obtained**:
 
 - **Offline**: if the remote cannot be reached when it connects, the last snapshot is kept and the connection completes; a configuration error such as a server without the grant function fails the connection instead (Supabase reports `SupabaseConfigError`, naming the function and the deployment docs).
-- **The downgrade window**: right after the server demotes someone from admin to staff, the local instance still allows writes by the old snapshot until the next refresh (the next sync round, or `refresh()` from the app). Changes written in that window are rejected by the server when pushed and the local data is realigned from the per-entity receipts (see the [sync plugin](/plugins/rxdb-plugin-sync/README.md)); once a sync refreshes the snapshot, local writes are rejected on the spot.
+- **The downgrade window**: right after the server demotes someone from admin to staff, the local instance still allows writes by the old snapshot until the next refresh (the next sync round, or `refresh()` from the app). Changes written in that window are rejected by the server when pushed and the local data is realigned from the per-entity receipts (see the [sync plugin](/plugins/rx-plugin-sync/README.md)); once a sync refreshes the snapshot, local writes are rejected on the spot.
 
 :::warning Fast failure, not a security boundary
 Local checks only make an unauthorized write fail on the spot, without leaving a pending change that is bound to be rejected. They do not stop direct edits to the local database or writes through the adapter / executor layer; the real boundary is the server's RLS.

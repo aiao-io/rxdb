@@ -72,7 +72,7 @@ All query hooks return `{ value, error, isLoading, isEmpty, hasValue }`. Query p
 - `useCountNeighbors`
 - `useGraphPaths`
 
-Tree query hooks (`useFindDescendants`, `useCountDescendants`, `useFindAncestors`, `useCountAncestors`) are not in this package; they are provided by [`@aiao/rxdb-plugin-tree-react`](../rxdb-plugin-tree-react/README.md).
+Tree query hooks (`useFindDescendants`, `useCountDescendants`, `useFindAncestors`, `useCountAncestors`) are not in this package; they are provided by [`@aiao/rx-plugin-tree-react`](../rx-plugin-tree-react/README.md).
 
 Query failures use stale-while-error semantics: `value` keeps the last successful value, `error` holds the original `Error`, `hasValue` becomes `false`, and `isEmpty` becomes `undefined`.
 

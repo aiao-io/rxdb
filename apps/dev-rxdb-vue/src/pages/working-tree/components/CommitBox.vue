@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CommitResult, WorkingTreeCommandState } from '@aiao/rxdb-plugin-working-tree';
+import type { CommitResult, WorkingTreeCommandState } from '@aiao/rx-plugin-working-tree';
 import { RefreshCw } from '@lucide/vue';
 import { computed } from 'vue';
 import { gdAvatarColor, gdAvatarInitial } from '../utils/gd';

@@ -4,11 +4,11 @@ import { defineConfig } from 'vitest/config';
 
 const packageRoot = import.meta.dirname;
 const workspaceRoot = path.resolve(packageRoot, '../..');
-const pgliteRoot = path.resolve(packageRoot, '../rxdb-adapter-pglite');
+const pgliteRoot = path.resolve(packageRoot, '../rx-adapter-pglite');
 
 export default defineConfig({
   root: packageRoot,
-  cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rxdb-test-coverage-acceptance-merge'),
+  cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-test-coverage-acceptance-merge'),
   resolve: {
     conditions: ['@aiao/source'],
     tsconfigPaths: true
@@ -22,13 +22,13 @@ export default defineConfig({
     projects: [
       {
         root: packageRoot,
-        cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rxdb-test-coverage-unit-merge'),
+        cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-test-coverage-unit-merge'),
         resolve: {
           conditions: ['@aiao/source'],
           tsconfigPaths: true
         },
         test: {
-          name: 'rxdb-test-coverage-unit',
+          name: 'rx-test-coverage-unit',
           globals: true,
           environment: 'happy-dom',
           browser: {
@@ -38,7 +38,7 @@ export default defineConfig({
       },
       {
         root: pgliteRoot,
-        cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rxdb-test-coverage-pglite-merge'),
+        cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-test-coverage-pglite-merge'),
         resolve: {
           alias: [
             {
@@ -87,7 +87,7 @@ export default defineConfig({
           }
         },
         test: {
-          name: 'rxdb-test-coverage-pglite',
+          name: 'rx-test-coverage-pglite',
           globals: true,
           environment: 'node',
           browser: {

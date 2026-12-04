@@ -5,7 +5,6 @@ import {
   TAURI_ADAPTER_NAME,
   type DesktopHostTransport
 } from '@aiao/rx-adapter-tauri';
-import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import {
   createDevToolsDesktopSettingsProvider,
   createDevToolsNativeSnapshotSource,
@@ -15,17 +14,18 @@ import {
   type DevToolsCapability,
   type DevToolsMutationPolicy,
   type DevToolsSnapshotSource
-} from '@aiao/rxdb-devtools';
-import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginStorage, type RxDBStoragePluginOptions } from '@aiao/rxdb-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
-import { createDevToolsDesktopFilesystem } from '@aiao/rxdb-plugin-storage/devtools-desktop';
+} from '@aiao/rx-devtools';
+import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginStorage, type RxDBStoragePluginOptions } from '@aiao/rx-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
+import { createDevToolsDesktopFilesystem } from '@aiao/rx-plugin-storage/devtools-desktop';
 import {
   createDevToolsStorageSnapshotPorts,
   type DevToolsStorageSnapshotPorts
-} from '@aiao/rxdb-plugin-storage/devtools-desktop-snapshot';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
+} from '@aiao/rx-plugin-storage/devtools-desktop-snapshot';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { FileLarge, FileNode, MenuLarge, MenuSimple, Task, Todo } from '@aiao/rx-test/entities';
 import { invoke } from '@tauri-apps/api/core';
 import { emitTo, listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
@@ -46,7 +46,7 @@ export const DESKTOP_STORAGE_ROOT_DIR = 'files';
 
 // 挂载键定义在零依赖的 devtools-runtime-config.ts：主 chunk 的 setup_rxdb.ts 也要读它，
 // 定义在这里会把 devtools 装配拽进 main.js。本模块 import 后用 re-export 保持既有 import 面不变。
-import type { DevToolsFakeProviderSet } from '@aiao/rxdb-devtools/testing-providers';
+import type { DevToolsFakeProviderSet } from '@aiao/rx-devtools/testing-providers';
 import {
   DEVTOOLS_RUNTIME_CONFIG_KEY,
   type DevToolsForcedVfs,

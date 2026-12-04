@@ -1,4 +1,4 @@
-import type { BranchComparison } from '@aiao/rxdb-plugin-history';
+import type { BranchComparison } from '@aiao/rx-plugin-history';
 import { mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import HistoryCompare, { type HistoryCompareState } from './HistoryCompare.vue';

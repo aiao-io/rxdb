@@ -11,7 +11,7 @@
  * `handle_rxdb_change` → `QueryManager`）就断。
  *
  * 因此 US-025 阶段 C 把**消费者**（历史 / 撤销重做 / 分支操作）搬进
- * `@aiao/rxdb-plugin-history`，把这三张表与本文件的解析函数留在核心。
+ * `@aiao/rx-plugin-history`，把这三张表与本文件的解析函数留在核心。
  */
 import { firstValueFrom, takeUntil, type Observable } from 'rxjs';
 import type { RxDB } from '../RxDB.js';

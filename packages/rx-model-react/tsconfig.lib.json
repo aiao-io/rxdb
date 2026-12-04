@@ -28,10 +28,10 @@
   "include": ["src/**/*.ts", "src/**/*.tsx"],
   "references": [
     {
-      "path": "../rxdb-i18n/tsconfig.lib.json"
+      "path": "../rx-i18n/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-i18n-react/tsconfig.lib.json"
+      "path": "../rx-i18n-react/tsconfig.lib.json"
     },
     {
       "path": "../rx-test/tsconfig.lib.json"
@@ -40,7 +40,7 @@
       "path": "../rx-react/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../rx-plugin-history/tsconfig.lib.json"
     },
     {
       "path": "../rx-model/tsconfig.lib.json"

@@ -23,7 +23,7 @@ import {
   type P2PPeerSession,
   type P2PProtocol,
   type P2PSessionRole
-} from '@aiao/rxdb-plugin-p2p';
+} from '@aiao/rx-plugin-p2p';
 import { createHash } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { connect, createServer, type Server, type TLSSocket } from 'node:tls';

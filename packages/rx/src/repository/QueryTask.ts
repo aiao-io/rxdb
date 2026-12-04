@@ -171,7 +171,7 @@ export class QueryTask<T extends EntityType, RT = unknown> {
    * 把一条本地实体事件的载荷还原成实体实例
    *
    * @remarks
-   * 公开是因为自带合并管线的插件要用：`@aiao/rxdb-plugin-tree` 的 `merge_create` 直接调它
+   * 公开是因为自带合并管线的插件要用：`@aiao/rx-plugin-tree` 的 `merge_create` 直接调它
    * 把命中的事件数据转成实体（`query/merge_create.ts`）。各插件自己写一份的代价不是重复，
    * 是**两套还原语义**——本函数走的是 `createEntityRef`，认实体缓存，同一 id 还是同一个对象；
    * 手搓一份 `Object.assign` 出来的实例绕过缓存，于是同一行在不同查询里成了两个对象。

@@ -28,8 +28,8 @@
  * 每次只存一条，而 `mergeChanges` 的取用发生在排队拿到事务之后，绑适配器实例就留下一个并发覆盖
  * 窗口（见 {@link declareTrustedWrite} 所在文件的头注）。这一列因此也是一条不变量，不只是说明。
  *
- * **调用点全部住在插件里**：#1~#6 自 US-025 起在 `@aiao/rxdb-plugin-history/src/`，
- * #7~#9 与 #12 在 `@aiao/rxdb-plugin-sync/src/`，#10 / #11 在 `@aiao/rxdb-plugin-working-tree/src/`。
+ * **调用点全部住在插件里**：#1~#6 自 US-025 起在 `@aiao/rx-plugin-history/src/`，
+ * #7~#9 与 #12 在 `@aiao/rx-plugin-sync/src/`，#10 / #11 在 `@aiao/rx-plugin-working-tree/src/`。
  * 登记的是**文件基名**，不带包名也不带目录——键要跨 US-025 那次搬迁存活，而它确实跨过来了：
  * 搬迁只换了目录，没换文件名、符号名与意图。
  *
@@ -105,7 +105,7 @@ export interface TrustedCallsite {
    * 文件**基名**，不带目录也不带包名
    *
    * @remarks
-   * 刻意只存基名：#1~#6 在 `@aiao/rxdb-plugin-history/src/`、#7~#9 在 `@aiao/rxdb-plugin-sync/src/`，
+   * 刻意只存基名：#1~#6 在 `@aiao/rx-plugin-history/src/`、#7~#9 在 `@aiao/rx-plugin-sync/src/`，
    * 而 US-025 的抽包正是把它们从核心 `version/` 挪过去的那一次——存了目录，这张表就会在那一次
    * 全面失配，而失配的九行里没有一行是真的漂了。基名与符号名一起唯一定位一处调用点，
    * 重名由 T066 在全仓扫描时兜住（同名文件里出现同键声明会被报成重复登记）。

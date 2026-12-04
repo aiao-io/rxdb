@@ -8,8 +8,8 @@ import {
   SyncType,
   type UUID
 } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
@@ -19,7 +19,7 @@ import { generateDbName } from '../test-utils.js';
  * @fileoverview US-316：几个实体合起来的撤销作用域 —— 真实 PGlite 本地库。
  *
  * @remarks
- * 作用域怎么判定、怎么缓存由 `rxdb-plugin-history` 的单测守（`scope-selection`、`HistoryManager`）；
+ * 作用域怎么判定、怎么缓存由 `rx-plugin-history` 的单测守（`scope-selection`、`HistoryManager`）；
  * 这里在真实的本地库上验三件事：跨作用域里两个实体的一次写入整条撤销、整条重做；作用域外实体的写入不进计数、
  * 不被撤；作用域里最近一步被子分支继承时，与单仓库作用域一样停在分叉点（US-315）。
  *

@@ -225,7 +225,7 @@ export interface StringProperty extends IEntityObject, ISortable {
    * 是否纳入全局搜索（FTS5 外部内容表）
    * 仅对 `StringProperty` / `EnumProperty` / `StringArrayProperty` 有效
    * @default false
-   * @see @aiao/rxdb-plugin-search
+   * @see @aiao/rx-plugin-search
    */
   searchable?: boolean;
   /**
@@ -271,7 +271,7 @@ export interface EnumProperty extends IEntityObject, ISortable {
   /**
    * 是否纳入全局搜索（按原始字符串索引）
    * @default false
-   * @see @aiao/rxdb-plugin-search
+   * @see @aiao/rx-plugin-search
    */
   searchable?: boolean;
   /**
@@ -390,7 +390,7 @@ export interface StringArrayProperty extends IEntityObject, ISortable {
   /**
    * 是否纳入全局搜索（数组元素按 `\n` join 后索引）
    * @default false
-   * @see @aiao/rxdb-plugin-search
+   * @see @aiao/rx-plugin-search
    */
   searchable?: boolean;
   /**

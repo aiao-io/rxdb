@@ -8,7 +8,7 @@
  * 头像颜色就是作者的身份锚点。
  */
 
-import type { WorkingTreeDiffEntry } from '@aiao/rxdb-plugin-working-tree';
+import type { WorkingTreeDiffEntry } from '@aiao/rx-plugin-working-tree';
 import {
   LucideCircleDot as CircleDot,
   LucideMinusCircle as MinusCircle,

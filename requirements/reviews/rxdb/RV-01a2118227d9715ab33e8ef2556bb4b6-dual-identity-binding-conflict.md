@@ -7,8 +7,8 @@ severity: 'P2'
 anchors:
   [
     'packages/rx/src/RxDB.ts#recordIdentityBinding',
-    'packages/rxdb-plugin-sync/src/remote-backend.ts#bindScopedIdentity',
-    'packages/rxdb-plugin-sync/src/scoped-sync.entity.ts#RxDBSyncIdentityBinding'
+    'packages/rx-plugin-sync/src/remote-backend.ts#bindScopedIdentity',
+    'packages/rx-plugin-sync/src/scoped-sync.entity.ts#RxDBSyncIdentityBinding'
   ]
 affected_projects: ['rxdb-plugin-sync', 'rxdb-adapter-supabase']
 related_findings: []
@@ -45,11 +45,11 @@ Y 尚未推送的变更困在库里，没有改绑入口。
 
 快照 `45114a4aa36d2649ce281855e4beac56c6d7000c`（与发现快照 `b739b164` 相同）：
 
-- 同一身份不冲突：插件指纹 `packages/rxdb-plugin-sync/src/scoped-sync.ts:158-161` 与核心身份键 `packages/rx/src/system/identity-binding.ts:113-116` 同一编码；
+- 同一身份不冲突：插件指纹 `packages/rx-plugin-sync/src/scoped-sync.ts:158-161` 与核心身份键 `packages/rx/src/system/identity-binding.ts:113-116` 同一编码；
   插件取的是 `syncIdentity()`，Supabase 实现即 `callerIdentity()`（`packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:634-635`）。
 - 核心就地补绑只读 `rxdb_migration`：`packages/rx/src/RxDB.ts:1285` 在既有库、声明了身份、库里没有核心绑定时调 `#recordIdentityBinding`，
   事务体 `#writeIdentityBinding`（`:2417`）只看迁移表的行名，看不到插件的 `RxDBSyncIdentityBinding`。
-- 插件只写自己那一行：`packages/rxdb-plugin-sync/src/remote-backend.ts:135-160` 的 `bindScopedIdentity` 在首次绑定事务里只建插件绑定行（`:159`）。
+- 插件只写自己那一行：`packages/rx-plugin-sync/src/remote-backend.ts:135-160` 的 `bindScopedIdentity` 在首次绑定事务里只建插件绑定行（`:159`）。
 - 触发链：固定库名、未声明，会话 Y 首次同步（只有插件绑 Y）→ 应用改为声明身份，首次以 X 打开 → 核心看不到绑定、就地补绑 X →
   X 读到 Y 的本地数据，同步被插件拒绝 → Y 回来以自己的身份打开，核心拒绝连接。
 
@@ -84,7 +84,7 @@ Y 尚未推送的变更困在库里，没有改绑入口。
 - 输出快照：同输入（只改评审记录）
 - 状态：Open（不变）；定级 P1 → P2
 - 结论：原触发链不成立，残留是一条更窄的路径；已改写标题、「问题与影响」「证据与根因」「修复方向」：
-  - 插件指纹与核心身份键同一编码（`packages/rxdb-plugin-sync/src/scoped-sync.ts:158-161`、`packages/rx/src/system/identity-binding.ts:113-116`），取的都是适配器报告的会话身份；声明了身份时 `bindScopedIdentity` 先过核心的会话核对（`packages/rxdb-plugin-sync/src/remote-backend.ts:135-140`），写下的插件指纹就是声明身份的键。同一个用户从不声明升级到声明，两边的键相等。US-035 AC#3 的证据测的正是这条路径（`requirements/stories/core/US-035-evidence.md:9`，真栈 `packages/rx-adapter-supabase/src/__tests__/identity-guard.spec.ts:205-228`：插件绑定 A 一条、以 A 的键结尾的水位行一条）；
+  - 插件指纹与核心身份键同一编码（`packages/rx-plugin-sync/src/scoped-sync.ts:158-161`、`packages/rx/src/system/identity-binding.ts:113-116`），取的都是适配器报告的会话身份；声明了身份时 `bindScopedIdentity` 先过核心的会话核对（`packages/rx-plugin-sync/src/remote-backend.ts:135-140`），写下的插件指纹就是声明身份的键。同一个用户从不声明升级到声明，两边的键相等。US-035 AC#3 的证据测的正是这条路径（`requirements/stories/core/US-035-evidence.md:9`，真栈 `packages/rx-adapter-supabase/src/__tests__/identity-guard.spec.ts:205-228`：插件绑定 A 一条、以 A 的键结尾的水位行一条）；
   - 只有 X ≠ Y（真换了人）时才停，拒绝同步是守卫的本职。原修复方向「把插件绑定行重建为 X / 显式改绑」等于把 Y 的数据交给 X，与 `identity-binding.ts:13-14`「不提供自动改绑」相悖，不采用；
   - 真实残留：核心就地补绑（`packages/rx/src/RxDB.ts:1285`，事务体 `:2417`）只读 `rxdb_migration`，看不到插件已有的绑定行。固定库名、未声明期以 Y 同步过、首次声明打开时是 X（换号或会话过期成 anon）时，核心把装着 Y 数据的库补绑给 X：X 读得到 Y 的本地数据，之后 Y 打开被核心拒绝，Y 的待推变更困在库里。US-035 AC#8「本功能之前建的库首次带身份打开就地绑定」覆盖的是没有任何绑定证据的旧库，不覆盖这条已有插件绑定的路径。
 - 验证：静态阅读上述行号，核对 US-035 AC#3 / AC#8 的证据；复现见下一个修复事件的红灯用例。
@@ -101,11 +101,11 @@ Y 尚未推送的变更困在库里，没有改绑入口。
 - 结论：插件第一次按会话绑定时，在同一个事务里先写核心的身份水位，再写插件绑定行；之后带声明打开由核心的打开守卫按这个会话的身份核对。绑定的事实落在核心的 `rxdb_migration` 上，核心不感知插件实体。
 - 改动：
   - `packages/rx/src/RxDB.ts:745` 新增 `@internal` 的 `bindIdentity(executor, identity)`：校验身份形状之后复用 `#writeIdentityBinding`，与打开既有库时的就地绑定同一份写法：库已绑定本身份不写，否则写竞争行与绑定行；库已绑定别的身份抛 `RxDBIdentityMismatchError('database')`，一行不写；
-  - `packages/rxdb-plugin-sync/src/remote-backend.ts:165`：`bindScopedIdentity` 的首次绑定事务先调 `sm.rxdb.bindIdentity(executor, identity)`，再写插件绑定行；身份不匹配写进 `SyncState.lastError` 再抛，两行都不写。「只有身份不匹配才写进面板」提为 `reportingIdentityMismatch`（`:100`），会话核对与这里共用一份；
+  - `packages/rx-plugin-sync/src/remote-backend.ts:165`：`bindScopedIdentity` 的首次绑定事务先调 `sm.rxdb.bindIdentity(executor, identity)`，再写插件绑定行；身份不匹配写进 `SyncState.lastError` 再抛，两行都不写。「只有身份不匹配才写进面板」提为 `reportingIdentityMismatch`（`:100`），会话核对与这里共用一份；
   - 行为变化：曾以身份 A 声明打开过的库，之后不声明身份、以会话 B 第一次同步，改为拒绝（此前插件会写下 B 的绑定，B 照常同步，把 A 留下的待推变更推出去）。声明了身份的库首次同步时核心水位已在，`bindIdentity` 不写，以该身份键结尾的水位行仍只有一条（AC#3 不变）；
   - TSDoc：`RxDBSyncIdentityBinding`、`IdentityMismatchError`、`bindScopedIdentity` 写明这次绑定；文档 `website/docs/adapters/supabase.md:294` 补「这份绑定同时记进库的身份绑定，之后改为声明身份打开时按它核对」。
 - 验证（Node 26，均 `--skip-nx-cache`）：
-  - 修复前红：核心 `packages/rx/src/__tests__/system/identity-binding.connect.spec.ts`「没声明身份时按会话写下的绑定（bindIdentity）」4 条失败（入口不存在）；插件 `packages/rxdb-plugin-sync/src/__tests__/scoped-sync.spec.ts` 3 条失败：「第一次按会话绑定：核心的身份水位与插件绑定行写在同一个事务里，核心那一行先写」（核心入口一次都没被调用）、「库已绑定别的身份（曾以别的身份声明打开）：拒绝并写入同步错误，插件绑定一行不写」（插件照写了 B 的绑定）、「核心写水位时的其他错误原样抛出，不写进同步面板」；
+  - 修复前红：核心 `packages/rx/src/__tests__/system/identity-binding.connect.spec.ts`「没声明身份时按会话写下的绑定（bindIdentity）」4 条失败（入口不存在）；插件 `packages/rx-plugin-sync/src/__tests__/scoped-sync.spec.ts` 3 条失败：「第一次按会话绑定：核心的身份水位与插件绑定行写在同一个事务里，核心那一行先写」（核心入口一次都没被调用）、「库已绑定别的身份（曾以别的身份声明打开）：拒绝并写入同步错误，插件绑定一行不写」（插件照写了 B 的绑定）、「核心写水位时的其他错误原样抛出，不写进同步面板」；
   - 修复后：核心两个 identity-binding spec 58 条通过，其中端到端用例「之后以别的身份声明打开被拒，以这个身份声明打开照常连接」：不声明打开、按 A 写下绑定 → 以 B 声明打开被拒 → 以 A 声明打开照常连接；插件 `scoped-sync` / `remote-identity` / `remote-backend` 三个 spec 34 条通过；全量与检查同 `RV-01a21194e6b6742e98c9d90c0a3e6270` 的修复事件（rxdb 2923 条、rxdb-plugin-sync 619 条通过，lint / typecheck / api-surface 通过）；
   - 未跑：真栈 `identity-guard.spec.ts`。它的用例全部声明了身份，`bindIdentity` 对它们是空写；AC#3 的「以 A 的键结尾的水位行只有一条」由幂等写保证。
 - 剩余事项：

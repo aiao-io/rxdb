@@ -1,4 +1,4 @@
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BranchDiffLoad } from '../working-tree.branch-diff';

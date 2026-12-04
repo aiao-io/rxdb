@@ -20,7 +20,7 @@ vi.mock('@aiao/rx-react', () => ({
   useFindAll: mocks.useFindAll
 }));
 
-vi.mock('@aiao/rxdb-plugin-working-tree-react', () => ({
+vi.mock('@aiao/rx-plugin-working-tree-react', () => ({
   useWorktrees: () => ({ mounted: mocks.mounted })
 }));
 

@@ -1,4 +1,4 @@
-import type { BranchDiffEntry, MergePreview, MergePreviewEntry } from '@aiao/rxdb-plugin-history';
+import type { BranchDiffEntry, MergePreview, MergePreviewEntry } from '@aiao/rx-plugin-history';
 import { describe, expect, it } from 'vitest';
 import {
   branchDiffRow,

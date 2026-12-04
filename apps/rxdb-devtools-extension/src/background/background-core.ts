@@ -1,4 +1,4 @@
-import { createDevToolsV2Message } from '@aiao/rxdb-devtools';
+import { createDevToolsV2Message } from '@aiao/rx-devtools';
 import {
   isDevToolsMessage,
   isRelayFrameTowards,

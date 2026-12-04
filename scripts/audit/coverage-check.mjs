@@ -126,7 +126,7 @@ function findSummary(pkg) {
  * @param {string} pkg
  */
 function readTotals(summaryPath, pkg) {
-  return readVerifiedCoverageTotals(summaryPath, { requireFinal: pkg === 'rxdb-adapter-pglite' });
+  return readVerifiedCoverageTotals(summaryPath, { requireFinal: pkg === 'rx-adapter-pglite' });
 }
 
 /**

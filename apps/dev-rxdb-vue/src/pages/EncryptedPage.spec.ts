@@ -16,7 +16,7 @@ vi.mock('@aiao/rx-vue', () => ({
 vi.mock('@aiao/rx-adapter-sqlite-core', () => ({ AdapterEncryptionFacade: class {} }));
 vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({ RxDBAdapterSqlite: class {} }));
 // 本 spec 只关心初始化生命周期，不关心文案；提供一个恒等 t 避免挂载需要 I18n provider。
-vi.mock('@aiao/rxdb-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock('@aiao/rx-i18n-vue', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 
 import EncryptedPage from './EncryptedPage.vue';
 

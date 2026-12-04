@@ -1,4 +1,4 @@
-import type { DevToolsEntityErrorCode } from '@aiao/rxdb-devtools';
+import type { DevToolsEntityErrorCode } from '@aiao/rx-devtools';
 import { inject, Injectable, OnDestroy, signal } from '@angular/core';
 import { ToastService } from '../components/toast.component';
 import { DEVTOOLS_TRANSPORT } from '../transport';

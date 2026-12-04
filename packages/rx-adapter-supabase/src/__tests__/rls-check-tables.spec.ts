@@ -6,8 +6,8 @@
  * `failureMode: 'throw'` 时连接直接失败（US-036 AC#4 暴露）。
  */
 import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { describe, expect, it } from 'vitest';
 import { resolveRlsCheckTables } from '../supabase.rls.js';
 

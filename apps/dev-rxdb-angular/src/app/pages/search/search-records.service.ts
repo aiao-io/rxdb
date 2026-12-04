@@ -1,6 +1,6 @@
 import { type EntityType, RxDB } from '@aiao/rx';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Article, Comment } from '@aiao/rx-test/entities';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 

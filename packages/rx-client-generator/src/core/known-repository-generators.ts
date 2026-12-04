@@ -14,14 +14,14 @@
  * 第三方生成器的提示由它自己的文档负责。
  */
 const KNOWN_GENERATOR_SPECS: ReadonlyMap<string, string> = new Map([
-  ['@aiao/rxdb-plugin-graph', '@aiao/rxdb-plugin-graph/generator#GraphRepositoryGenerator'],
-  ['@aiao/rxdb-plugin-tree', '@aiao/rxdb-plugin-tree/generator#TreeRepositoryGenerator']
+  ['@aiao/rx-plugin-graph', '@aiao/rx-plugin-graph/generator#GraphRepositoryGenerator'],
+  ['@aiao/rx-plugin-tree', '@aiao/rx-plugin-tree/generator#TreeRepositoryGenerator']
 ]);
 
 /** Repository 注册名 → 提供它的插件包。 */
 const REPOSITORY_TYPE_PACKAGES: ReadonlyMap<string, string> = new Map([
-  ['GraphRepository', '@aiao/rxdb-plugin-graph'],
-  ['TreeRepository', '@aiao/rxdb-plugin-tree']
+  ['GraphRepository', '@aiao/rx-plugin-graph'],
+  ['TreeRepository', '@aiao/rx-plugin-tree']
 ]);
 
 const describeSpec = (packageName: string | undefined): string => {

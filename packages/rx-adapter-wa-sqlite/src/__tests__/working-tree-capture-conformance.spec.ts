@@ -2,7 +2,7 @@
  * @fileoverview wa-sqlite 后端的捕获侧一致性调用点（T068）。
  *
  * @remarks
- * 套件本体在 `@aiao/rxdb-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件。**断言一律不写在这里**：
+ * 套件本体在 `@aiao/rx-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件。**断言一律不写在这里**：
  * 一旦某个后端在本地加一条「它自己的」断言，六份就开始各测各的，而这套套件存在的理由
  * 恰恰是「六个后端对同一组语义给出同一个答案」。
  *
@@ -41,20 +41,20 @@
 
 import type { RxDB } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
 import {
   RxDBSyncBucketProgress,
   RxDBSyncBucketRow,
   RxDBSyncIdentityBinding,
   rxDBPluginSync
-} from '@aiao/rxdb-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+} from '@aiao/rx-plugin-sync';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   WORKING_TREE_CONFORMANCE_ENTITIES,
   WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER,
   workingTreeCaptureConformanceSuite
-} from '@aiao/rxdb-plugin-working-tree/testing';
+} from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
 import { waSqliteFactory } from './wa-sqlite-factory.js';

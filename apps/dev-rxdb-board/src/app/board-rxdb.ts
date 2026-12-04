@@ -1,9 +1,9 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { getDevToolsConnector } from '@aiao/rxdb-devtools';
-import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rxdb-plugin-board';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
+import { getDevToolsConnector } from '@aiao/rx-devtools';
+import { Board, BoardLabel, Column, Task, TaskLabel } from '@aiao/rx-plugin-board';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 
 let connectedDevToolsDb: RxDB | null = null;
 

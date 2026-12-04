@@ -162,7 +162,7 @@ export async function clearDatabase() {
           payload?: { requestId?: string; success?: boolean; error?: string | null };
         };
 
-        if (data.source !== '@aiao/rxdb-devtools') return;
+        if (data.source !== '@aiao/rx-devtools') return;
         if (data.direction !== 'page-to-devtools' || data.type !== 'DISCONNECT_RXDB_RESULT') return;
         if (data.payload?.requestId !== requestId) return;
 
@@ -181,7 +181,7 @@ export async function clearDatabase() {
       window.addEventListener('message', onMessage);
       window.postMessage(
         {
-          source: '@aiao/rxdb-devtools',
+          source: '@aiao/rx-devtools',
           direction: 'devtools-to-page',
           type: 'DISCONNECT_RXDB',
           payload: { requestId },

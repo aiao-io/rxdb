@@ -30,7 +30,7 @@
       "path": "../../packages/rx"
     },
     {
-      "path": "../../packages/rxdb-taro"
+      "path": "../../packages/rx-taro"
     },
     {
       "path": "../../packages/rx-adapter-miniprogram"

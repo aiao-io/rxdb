@@ -1,7 +1,7 @@
 import type { RxDB } from '@aiao/rx';
-import type { PaletteItem, PaletteSource } from '@aiao/rxdb-admin';
-import { I18n } from '@aiao/rxdb-i18n';
-import type { SearchResult } from '@aiao/rxdb-plugin-search';
+import type { PaletteItem, PaletteSource } from '@aiao/rx-admin';
+import { I18n } from '@aiao/rx-i18n';
+import type { SearchResult } from '@aiao/rx-plugin-search';
 import { BehaviorSubject, distinctUntilChanged, map, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { ENTITIES } from '../entities/asset-entities';

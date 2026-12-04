@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { FileDeleteTarget } from '@modules/demo-i18n/files';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { AlertTriangle, Trash2 } from '@lucide/vue';
 import type { StorageBrowserItem } from '../utils/storage-utils';

@@ -179,7 +179,7 @@ Electron 那侧的 IPC 是结构化克隆，搬得动非有限数，因此同样
 | `transaction_not_found`      | 事务 ID 不存在、已结束，或不属于本会话；一条语句都没执行        |
 | `transaction_unavailable`    | 等待开启事务超时，另一个事务正占着连接；库无损，重试即可        |
 
-后六个只出现在文件存储（`@aiao/rxdb-plugin-storage` 的桌面后端）与事务这两条路径上。
+后六个只出现在文件存储（`@aiao/rx-plugin-storage` 的桌面后端）与事务这两条路径上。
 
 `RxDBAdapterDesktopErrorCode` 里另有五个码——`restore_in_progress` / `restore_incomplete` / `target_not_empty` / `cleanup_pending` / `unsupported_operation`——只属于 Electron 的 PGlite host（US-217），Rust 宿主从不发出。Tauri 这边备份与恢复的失败一律是 `RxDBBackupError`，见「备份与恢复」。
 
@@ -199,7 +199,7 @@ renderer 在 `open` 之前先发一次无副作用的 `handshake` 协商版本�
 
 `sqlite-tauri` 能把整个库写成一份 `.rxdb-backup` 归档流，再恢复进一个**空的、未连接的**目标。实现与浏览器端的 SQLite 适配器、Electron 的 `sqlite-electron` 共用，归档格式、兼容性判定、中断与清理语义见 [`@aiao/rx-adapter-sqlite-core` 的「备份与恢复」](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-sqlite-core#备份与恢复)。两端都逐块流式处理，失败一律抛可判别的 `RxDBBackupError`（按 `error.code` 分支），不会报告成功。
 
-> **外部文件不在备份范围内。** 归档只含数据库本身，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。`@aiao/rxdb-plugin-storage` 桌面后端放在文件宿主根目录里的文件须另行备份与恢复。
+> **外部文件不在备份范围内。** 归档只含数据库本身，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。`@aiao/rx-plugin-storage` 桌面后端放在文件宿主根目录里的文件须另行备份与恢复。
 
 输入流与输出流由调用方提供（`ReadableStream<Uint8Array>` / `WritableStream<Uint8Array>`）：本包不弹文件选择器，也不替 WebView 授权任意路径，写到哪里、从哪里读由宿主应用决定。
 

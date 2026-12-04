@@ -1,6 +1,6 @@
 import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { TypeDemo } from '@aiao/rx-test/entities';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';
 import { cleanup_db, generateDbName } from '../test-utils.js';

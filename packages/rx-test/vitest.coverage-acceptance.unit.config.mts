@@ -9,13 +9,13 @@ const acceptanceRoot = resolveAcceptanceRoot();
 
 export default defineConfig({
   root: packageRoot,
-  cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rxdb-test-coverage-acceptance-unit'),
+  cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-test-coverage-acceptance-unit'),
   resolve: {
     conditions: ['@aiao/source'],
     tsconfigPaths: true
   },
   test: {
-    name: 'rxdb-test-coverage-unit',
+    name: 'rx-test-coverage-unit',
     watch: false,
     globals: true,
     environment: 'happy-dom',

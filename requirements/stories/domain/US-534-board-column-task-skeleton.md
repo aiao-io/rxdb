@@ -66,7 +66,7 @@ tags: [domain, board, schema]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-> **验收注记（2026-10-29）**：AC#8 由 `packages/rxdb-plugin-board/src/__tests__/board-upgrade.{node,browser}.spec.ts` 在
+> **验收注记（2026-10-29）**：AC#8 由 `packages/rx-plugin-board/src/__tests__/board-upgrade.{node,browser}.spec.ts` 在
 > PGlite 磁盘库与 sqlite-wasm 主线程 `vfs: 'idb'` 上各验一遍：只有旧实体的库写入、断开，装看板实体与插件重开后旧数据原样、
 > 种子可装载、再断开重开不丢（sqlite-wasm 半边原因「干净关闭后重连丢行」挂起，当前适配器上已不复现，去掉 skip 后连跑全绿）。
 > 其余 AC 由服务层单测与三端 e2e 覆盖；demo 层的既有库组合验收归 US-540 AC#7。
@@ -108,7 +108,7 @@ AC#13），是因为改归属会悄悄改变判环图；看板没有图的完整
 **为什么列序也是一个排序域。** Trello 支持拖列。列序以 `boardId` 为分组字段声明排序域即可，
 与 task 的按列排序域同一条引擎路径，不新增任何原语。
 
-**落点：新建 `packages/rxdb-plugin-board`**（新建包而非扩现有插件，先例是 BOM 的 `packages/rxdb-plugin-bom`，
+**落点：新建 `packages/rx-plugin-board`**（新建包而非扩现有插件，先例是 BOM 的 `packages/rxdb-plugin-bom`，
 owner 2026-10-02 决定）。核心包零框架依赖，承载实体、仓储、领域服务、落点换算、搜索源、恢复状态机与
 `./testing` 种子；三框架绑定是 `rxdb-plugin-board-{angular,react,vue}` 三个独立包，与 search / tree / replay
 同构（[US-539](US-539-board-tri-framework-ui.md)）。看板实体放在独立命名空间 `board`。**不复用 `rxdb-test`
@@ -124,7 +124,7 @@ Board / Column / 跨列移动产品，看板需要自己的三个实体；同一
 所有实体变更走 executor 仓储并保留 `RxDBChange`，权限在进入受信 executor 前用公开
 `assertEntityOperationAllowed` 检查各实体的删除操作；中途失败回滚整个删除动作。子先父后的删除顺序
 既满足非空外键的 `RESTRICT`，也让撤销能按原 ID 插回：撤销按变更 id 降序生成插入
-（[`get_switch_version_actions`](../../../packages/rxdb-plugin-history/src/switch-branch-actions.ts)），
+（[`get_switch_version_actions`](../../../packages/rx-plugin-history/src/switch-branch-actions.ts)），
 于是先插父、后插子，不撞外键（AC#11）。US-536 引入标签实体时必须扩展这一份删除服务及验收，
 不能另开一条漏清关联的删除入口。
 
@@ -141,7 +141,7 @@ Board / Column / 跨列移动产品，看板需要自己的三个实体；同一
 
 ## 实现文件
 
-- `packages/rxdb-plugin-board/` — 已建；`board` / `column` / `task` 实体、装饰器与仓储
+- `packages/rx-plugin-board/` — 已建；`board` / `column` / `task` 实体、装饰器与仓储
 
 ## References
 

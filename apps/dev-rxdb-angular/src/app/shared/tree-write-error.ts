@@ -1,4 +1,4 @@
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { I18n } from '@aiao/rx-i18n';
 
 /** 树页面页内提示承接的写入操作名；固定八个（含拖放与删除全部），三端同名。 */
 export type TreeWriteOperation =

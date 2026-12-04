@@ -475,7 +475,7 @@ export abstract class Oo1ClientBase<TLoadOptions extends Oo1ClientLoadOptions = 
     );
 
     // `rxdb_fts_bigram(text)`：FTS5 写入侧的 CJK bigram 变换，由
-    // `@aiao/rxdb-plugin-search` 生成的 trigger 与 backfill SQL 调用。
+    // `@aiao/rx-plugin-search` 生成的 trigger 与 backfill SQL 调用。
     // 与查询侧 `compileCjkToken` 共用同一份实现——两侧切分方式只要不一致，索引就整体失配。
     // NULL 原样返回（FTS5 视作空内容），非 CJK 文本零改动。
     this.db.createFunction(

@@ -1,7 +1,7 @@
 /**
  * @fileoverview 策略轴的查询出站队列接缝
  *
- * 核心与 `@aiao/rxdb-plugin-sync` 之间关于「待提交写」的唯一约定面（US-025 阶段 D）。
+ * 核心与 `@aiao/rx-plugin-sync` 之间关于「待提交写」的唯一约定面（US-025 阶段 D）。
  *
  * 出站队列（`flushQueryCacheOutbox` / `countQueryCacheOutbox` /
  * `pendingQueryCacheWriteIds`）本身是 **changelog 的第二个消费者**：它读 `rxdb_change`
@@ -40,7 +40,7 @@ export interface QueryCacheOutboxProvider {
 }
 
 /** 缺查询出站队列时要装的包 */
-const SYNC_PLUGIN_PACKAGE = '@aiao/rxdb-plugin-sync';
+const SYNC_PLUGIN_PACKAGE = '@aiao/rx-plugin-sync';
 
 /**
  * 造一条「声明了 QueryCache 却没装出站队列」的错误。

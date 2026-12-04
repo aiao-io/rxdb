@@ -1,4 +1,4 @@
-import { useI18nOptional } from '@aiao/rxdb-i18n-angular';
+import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { formatFileSize } from '@modules/demo-i18n/files';
 /**
  * OPFS 文件网格组件

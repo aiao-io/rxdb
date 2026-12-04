@@ -18,7 +18,7 @@
 | 数据量   | VFS 会把整个数据库文件缓冲在内存中，当前只适合约 10 MB 内的兼容性验证，不适用于大数据量场景                                                                                                                                  |
 | 配额     | 与内存缓冲分开算。抖音用户目录总共约 10 MB（iOS 实测一次最多写入 9 MiB），库文件、`-journal` 与每库 128 KiB 的回滚余量共用；写满时事务以 `SQLITE_FULL` 失败，平台原文在 `cause` 链上，已提交的数据重开仍在                   |
 | 随机源   | 由 `wx.getRandomValues` / `tt.getRandomValues` / 支付宝 Worker 里的 `crypto.getRandomValues` 预取 64 KiB 随机池并在见底前后台补给；补给失败且余量耗尽时抛错，**任何情况下都不降级**到 `Math.random`                          |
-| 全文搜索 | wasm 已编入 FTS5，可直接写 SQL 虚拟表；但 `@aiao/rxdb-plugin-search` 尚未放行本适配器                                                                                                                                        |
+| 全文搜索 | wasm 已编入 FTS5，可直接写 SQL 虚拟表；但 `@aiao/rx-plugin-search` 尚未放行本适配器                                                                                                                                          |
 
 :::
 
@@ -57,7 +57,7 @@ wa-sqlite 的 Emscripten glue 与 wasm 二进制都取自
 
 - 源子路径导出为 `SUBFRAME_WASM_SUBPATH`，代码包内的目标路径导出为 `DEFAULT_WASM_PATH`。
 - glue 与 wasm 是一对，跨构建混用会 `LinkError`。
-- Taro（Vite）项目不用手抄构建配置，装 `@aiao/rxdb-taro` 即可，见 [Taro（小程序）](/frameworks/taro.md)。
+- Taro（Vite）项目不用手抄构建配置，装 `@aiao/rx-taro` 即可，见 [Taro（小程序）](/frameworks/taro.md)。
 
 ## 运行时引导与建库
 
@@ -162,7 +162,7 @@ i64 返回值的构造器取回）、Worker 里的 `crypto.getRandomValues`、�
 
 :::
 
-代码包要放三样东西。Taro（Vite）项目首选 `@aiao/rxdb-taro/vite` 的 `miniProgramVitePlugins('alipay', appRoot)` 发出
+代码包要放三样东西。Taro（Vite）项目首选 `@aiao/rx-taro/vite` 的 `miniProgramVitePlugins('alipay', appRoot)` 发出
 （见 [Taro（小程序）](/frameworks/taro.md#支付宝实验性)），它同时负责模拟器里的真实全局对象登记；其他打包器自行拷贝：
 
 ```text
@@ -213,16 +213,16 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和 `new URL('wa-sq
 （代码包凭空多出约 1 MB）。这两处分支在显式传 `locateFile` + `instantiateWasm` 时永远走不到，所以宿主构建把 glue 里的
 `import.meta.url` 替换成空串即可。
 
-Taro（Vite）项目在 `config/index.ts` 的 `plugins` 里加一行 `'@aiao/rxdb-taro'`（微信、抖音）即可：这一步、wasm 发进
+Taro（Vite）项目在 `config/index.ts` 的 `plugins` 里加一行 `'@aiao/rx-taro'`（微信、抖音）即可：这一步、wasm 发进
 代码包、抖音的真实全局对象绑定，以及把 Taro 写死的 `es6` 构建目标抬到 es2020 都由它完成；其他 vite 项目用
-`@aiao/rxdb-taro/vite` 的 `miniProgramVitePlugins()` 自行组装。详见 [Taro（小程序）](/frameworks/taro.md)。
+`@aiao/rx-taro/vite` 的 `miniProgramVitePlugins()` 自行组装。详见 [Taro（小程序）](/frameworks/taro.md)。
 
 ## 全文搜索与 FTS5
 
 - `@subframe7536/sqlite-wasm` 的构建开启了 `ENABLE_FTS5`，所以小程序侧可以建 FTS5 虚拟表，`rxdb_fts_bigram` 也随基类一起
   注册（中文需要它切 bigram，否则整段只成一个 token）。
-- 但 `@aiao/rxdb-plugin-search` 的后端注册表仍把 `wa-sqlite-miniprogram` 标为 `unverified`：在本适配器上注册搜索插件时抛
-  `SearchUnsupportedAdapterError` fail-fast。放行名单与状态见[插件文档](/plugins/rxdb-plugin-search/README.md)。
+- 但 `@aiao/rx-plugin-search` 的后端注册表仍把 `wa-sqlite-miniprogram` 标为 `unverified`：在本适配器上注册搜索插件时抛
+  `SearchUnsupportedAdapterError` fail-fast。放行名单与状态见[插件文档](/plugins/rx-plugin-search/README.md)。
 - 真机（微信基础库）上的 FTS5 表现尚无实测。
 - 建表时列名不能与表名相同——FTS5 声明 vtab 时会额外加一列与表同名，撞名即重复列，只会报不透明的
   `vtable constructor failed: <table>`。

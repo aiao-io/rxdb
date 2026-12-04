@@ -1,6 +1,6 @@
+import type { DevToolsEntityField, DevToolsEntityFieldType, DevToolsEntityModel } from '@aiao/rx-devtools';
 import { actionsColumn, buildPropertyColumn, type EntityTableRecord, type PropertyColumnConfig } from '@aiao/rx-model';
 import { EntityTableComponent } from '@aiao/rx-model-angular';
-import type { DevToolsEntityField, DevToolsEntityFieldType, DevToolsEntityModel } from '@aiao/rxdb-devtools';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import type { ColumnDefine, ListTableConstructorOptions } from '@visactor/vtable/es/ts-types/index.js';
 import { PanelI18nService } from '../../services/panel-i18n.service';

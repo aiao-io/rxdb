@@ -34,7 +34,7 @@ export function getConfiguredEntityScopes(rxdb: RxDB): EntityScope[] {
  *
  * @remarks
  * `namespace:entity` 按所写命名空间定位，**裸实体名一律按 `public` 定位**，不去别的命名空间里找唯一匹配——
- * 与 sqlite-core、PGlite 的 QueryCache 解析以及 `@aiao/rxdb-plugin-sync` 的 `queryCacheEntityIdentifier`
+ * 与 sqlite-core、PGlite 的 QueryCache 解析以及 `@aiao/rx-plugin-sync` 的 `queryCacheEntityIdentifier`
  * （public 写裸名）同一契约。旧实现在全部命名空间里找裸名、重名即抛：public 与别的命名空间同名时，
  * QueryCache 的读、计数与离线重放的远端探测全部报歧义（RV-01a1bb299b62）。
  * 同步插件发来的 `repositoryFilter` 与 `PullBatchRequest` 都带命名空间；`PullBatchRequest` 省略

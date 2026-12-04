@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useI18n, useI18nRuntime } from '@aiao/rxdb-i18n-vue';
+import { useI18n, useI18nRuntime } from '@aiao/rx-i18n-vue';
 import { useEntityForm } from '@aiao/rx-model-vue/headless';
 import { injectRxDB } from '@aiao/rx-vue';
 import { ref } from 'vue';

@@ -1,4 +1,4 @@
-import type { WorkingTreeDiff, WorkingTreeDiffEntry, WorkingTreeQueryState } from '@aiao/rxdb-plugin-working-tree';
+import type { WorkingTreeDiff, WorkingTreeDiffEntry, WorkingTreeQueryState } from '@aiao/rx-plugin-working-tree';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,

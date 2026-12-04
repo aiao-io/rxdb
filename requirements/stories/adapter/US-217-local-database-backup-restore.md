@@ -37,7 +37,7 @@ Electron SQLite、Electron PGlite 与 Tauri SQLite 的故事均将数据库导�
 
 浏览器侧连这条路都没有。仓库里唯一的数据库导出入口曾是 DevTools Settings 的数据库下载：它在 OPFS 里搜索 SQLite 文件直接热拷贝。
 [US-904](../future/US-904-devtools-native-storage-contract.md)（`Done`）把它作为不安全入口停用，browser / Electron / Tauri 的
-`settings` provider 对 `export` 恒回 `export_unsupported`（[`read-only-settings.ts`](../../../packages/rxdb-devtools/src/provider/read-only-settings.ts)），
+`settings` provider 对 `export` 恒回 `export_unsupported`（[`read-only-settings.ts`](../../../packages/rx-devtools/src/provider/read-only-settings.ts)），
 并在 Out of Scope 写明「可靠导出需要 adapter 参与阻止重连并生成一致快照，必须另立故事」——本故事就是那条故事。
 PGlite 自带的 `dumpDataDir()` / `loadDataDir` 在仓内也没有调用方，复验：
 `grep -rlE 'dumpDataDir|loadDataDir' packages/*/src apps/*/src --include='*.ts'` 无结果。
@@ -232,7 +232,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   不到库增量的一半。SQLite 两个 host 共用 `shared-backup-memory.suite.ts`；PGlite 见 `electron-pglite-backup-memory.spec.ts`。
   内存用例在 vitest 的独立 project 里文件串行、排在其余用例之后（`packages/rx-adapter-electron/vite.config.mts`）：
   与别的文件并行时系统内存压力会改变 RSS 的回收时机，读数不可复现。
-- AC#14：`packages/rxdb-plugin-storage/src/__tests__/database-backup-scope.spec.ts` 在真实的桌面组合上跑（`RxDBAdapterElectron` →
+- AC#14：`packages/rx-plugin-storage/src/__tests__/database-backup-scope.spec.ts` 在真实的桌面组合上跑（`RxDBAdapterElectron` →
   `node:sqlite` host，文件经桌面文件 host 落在同一工作区的 `rxdb-files/`）：备份结果与 manifest 的 `scope` 声明外置文件未包含，
   归档条目里没有文件内容，恢复到新位置后库里的引用还在、文件本体不在。三个 adapter 的 README 写明文件须另行备份。
 - AC#16：两个 SQLite host 都以 WAL 打开库文件，共享套件的「关掉自动 checkpoint、提交、备份、确认日志里仍有帧」在桌面上实跑，

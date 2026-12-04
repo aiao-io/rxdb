@@ -1,5 +1,5 @@
 import { MAIN_BRANCH_ID } from '@aiao/rx';
-import type { WorkingTreeBranchFromCommitRejection } from '@aiao/rxdb-plugin-working-tree';
+import type { WorkingTreeBranchFromCommitRejection } from '@aiao/rx-plugin-working-tree';
 import { GitBranch } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { isImeComposing } from '../utils/ime';

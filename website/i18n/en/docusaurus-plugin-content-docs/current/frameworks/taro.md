@@ -1,6 +1,6 @@
 # Taro (miniprograms)
 
-`@aiao/rxdb-taro` (**experimental**) is a build configuration plugin that gives Taro 4.3 (vite compiler) projects a **one-line** hookup of the miniprogram adapter's build prerequisites. It is not an RxDB runtime plugin. WeChat (`weapp`) and Douyin (`tt`) are currently supported; Alipay goes through the `./vite` subpath (see below).
+`@aiao/rx-taro` (**experimental**) is a build configuration plugin that gives Taro 4.3 (vite compiler) projects a **one-line** hookup of the miniprogram adapter's build prerequisites. It is not an RxDB runtime plugin. WeChat (`weapp`) and Douyin (`tt`) are currently supported; Alipay goes through the `./vite` subpath (see below).
 
 Platform guarantees follow the [miniprogram adapter](/adapters/miniprogram.md): Douyin is experimental, Android is unverified, single connection, no crash-recovery guarantee. This package does not widen that support.
 
@@ -8,7 +8,7 @@ Platform guarantees follow the [miniprogram adapter](/adapters/miniprogram.md): 
 
 ```bash npm2yarn
 npm install @aiao/rx @aiao/rx-adapter-miniprogram
-npm install -D @aiao/rxdb-taro
+npm install -D @aiao/rx-taro
 ```
 
 - `@tarojs/cli` `~4.3.0`; the compiler must be vite
@@ -22,7 +22,7 @@ import { defineConfig } from '@tarojs/cli';
 
 export default defineConfig<'vite'>({
   compiler: 'vite',
-  plugins: ['@aiao/rxdb-taro']
+  plugins: ['@aiao/rx-taro']
 });
 ```
 
@@ -56,7 +56,7 @@ In the miniprogram logic layer, pick the adapter host and platform WASM runtime 
 
 ```ts
 import { prepareMiniProgramHostRuntime } from '@aiao/rx-adapter-miniprogram/runtime';
-import { taroMiniProgramRuntime } from '@aiao/rxdb-taro/runtime';
+import { taroMiniProgramRuntime } from '@aiao/rx-taro/runtime';
 
 const { host, wasmRuntime } = taroMiniProgramRuntime();
 await prepareMiniProgramHostRuntime(host);
@@ -70,11 +70,11 @@ await prepareMiniProgramHostRuntime(host);
 
 ## Alipay (experimental)
 
-The Taro plugin does not enable Alipay: Alipay still needs lazy-loaded subpackages, tagged `var` hoisting, and the plugin-untouchable `workers` in `app.config.ts` and `compileOptions.transpile` in `project.alipay.json` (see the [miniprogram adapter's Alipay section](/adapters/miniprogram.md#alipay)). Of these, the wasm, the base64 copy, the random-number Worker, the real-global-object registration, and the build target (Taro's `es6` raised to the tested `es2018`) are assembled by `@aiao/rxdb-taro/vite`:
+The Taro plugin does not enable Alipay: Alipay still needs lazy-loaded subpackages, tagged `var` hoisting, and the plugin-untouchable `workers` in `app.config.ts` and `compileOptions.transpile` in `project.alipay.json` (see the [miniprogram adapter's Alipay section](/adapters/miniprogram.md#alipay)). Of these, the wasm, the base64 copy, the random-number Worker, the real-global-object registration, and the build target (Taro's `es6` raised to the tested `es2018`) are assembled by `@aiao/rx-taro/vite`:
 
 ```ts
 // config/index.ts
-import { miniProgramVitePlugins } from '@aiao/rxdb-taro/vite';
+import { miniProgramVitePlugins } from '@aiao/rx-taro/vite';
 
 export default defineConfig<'vite'>({
   compiler: {

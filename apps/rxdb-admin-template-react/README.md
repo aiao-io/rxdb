@@ -42,7 +42,7 @@ pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
 
 ## 国际化
 
-应用通过一个 `@aiao/rxdb-i18n` 运行时与 `@aiao/rxdb-i18n-react` provider 共享中英文状态。目录包含 `rxdb-admin` 外壳、`rxdb-model` 模型组件及应用的 `workbench` 命名空间；自有目录集中在 `src/app/i18n/`。顶栏语言按钮更新外壳 `app.locale`，既有偏好存储负责刷新恢复与同源跨 Tab 通知。
+应用通过一个 `@aiao/rx-i18n` 运行时与 `@aiao/rx-i18n-react` provider 共享中英文状态。目录包含 `rxdb-admin` 外壳、`rxdb-model` 模型组件及应用的 `workbench` 命名空间；自有目录集中在 `src/app/i18n/`。顶栏语言按钮更新外壳 `app.locale`，既有偏好存储负责刷新恢复与同源跨 Tab 通知。
 
 标题、描述、品牌、导航、已打开页签、搜索、备份恢复、无障碍文案和实体显示名随语言更新。模型组件默认中文目录来自 `modelMessages`，英文显式注册 `modelEnMessages`；扩展实体时，应同步补齐实体、属性及关系的中英文显示名。用户输入与已存记录保持原值，包括资产默认状态「在用」。
 

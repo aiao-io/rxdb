@@ -11,7 +11,7 @@
  *
  * **为什么这条用例必须用两个真实适配器实例、且共享同一个持久库。** 另外两处断言分别在
  * `@aiao/rx` 的 `__tests__/gateway/capability-propagation.spec.ts`（网关把消息发出去、
- * 收进来、不回声）与 `@aiao/rxdb-plugin-working-tree` 的
+ * 收进来、不回声）与 `@aiao/rx-plugin-working-tree` 的
  * `__tests__/system/capability-enabled-listener.spec.ts`（收到之后同步装钩子），两边都用替身。
  * 它们证得了通道的两端各自成立，证不了**接起来之后真的能捕获**：从「钩子对象挂上了」到
  * 「B 的下一次 INSERT 在共享库里留下一条单元」之间还隔着能力位、分支身份、系统表与
@@ -33,9 +33,9 @@
  */
 
 import { RxDB, SyncType, uuid, type TransactionExecutor } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
-import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rxdb-plugin-working-tree/testing';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';

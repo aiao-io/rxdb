@@ -10,11 +10,11 @@ Queries the number of descendant nodes
 
 ## Parameters
 
-| Parameter  | Type                                                                      |
-| ---------- | ------------------------------------------------------------------------- |
-| `adapter`  | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md)            |
-| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)               |
-| `options`  | [`FindTreeOptions`](../../rxdb-plugin-tree/interfaces/FindTreeOptions.md) |
+| Parameter  | Type                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
+| `adapter`  | [`RxDBAdapterSqliteBase`](../classes/RxDBAdapterSqliteBase.md)          |
+| `metadata` | [`EntityMetadata`](../../rx/type-aliases/EntityMetadata.md)             |
+| `options`  | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md) |
 
 ## Returns
 

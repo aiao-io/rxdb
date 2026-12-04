@@ -3,7 +3,7 @@
  *
  * @remarks
  * **为什么这是真实路径，不是后门。** connector 在浏览器/Electron 宿主下的传输就是 window 总线
- * （`packages/rxdb-devtools/src/connector-transport.ts` 的 `createWindowConnectorTransport`）：
+ * （`packages/rx-devtools/src/connector-transport.ts` 的 `createWindowConnectorTransport`）：
  * 出站 v2 帧走 `window.postMessage`，入站只认 `event.source === window` 且同源的帧。content bridge
  * 把 background 转来的面板帧投到的正是同一条总线。所以本文件做的两件事——监听 `message`、
  * 往同一条总线投一帧——与真实链路用的是同一个入口，没有另开通道，也没有改产品代码。
@@ -25,7 +25,7 @@
 import { expect, Page } from '@playwright/test';
 
 /**
- * v2 帧的 `source` 标记，与 `packages/rxdb-devtools/src/types.ts` 的 `RXDB_DEVTOOLS_MESSAGE` 一致。
+ * v2 帧的 `source` 标记，与 `packages/rx-devtools/src/types.ts` 的 `RXDB_DEVTOOLS_MESSAGE` 一致。
  *
  * @remarks
  * 写死而不 import——与 `packaged-app.ts` / `devtools-restart-persistence.spec.ts` 里那些常量同一个
@@ -33,9 +33,9 @@ import { expect, Page } from '@playwright/test';
  * 漂了不会静默放行：connector 的入站守卫会直接丢掉认不出的帧，于是
  * {@link awaitAnswer} 报「没有拿到任何应答」——一次带现场的红。
  */
-const WIRE_SOURCE = '@aiao/rxdb-devtools';
+const WIRE_SOURCE = '@aiao/rx-devtools';
 
-/** v2 协议号，与 `packages/rxdb-devtools/src/v2/constants.ts` 的 `DEVTOOLS_PROTOCOL_VERSION_V2` 一致。 */
+/** v2 协议号，与 `packages/rx-devtools/src/v2/constants.ts` 的 `DEVTOOLS_PROTOCOL_VERSION_V2` 一致。 */
 const WIRE_PROTOCOL_V2 = 2;
 
 /** provider 领域，与 `provider/descriptor.ts` 的 `DEVTOOLS_PROVIDER_DOMAINS` 一致。 */

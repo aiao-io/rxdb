@@ -12,7 +12,7 @@ export default defineConfig({
       '@aiao/rx-adapter-miniprogram/runtime': fileURLToPath(
         new URL('../../packages/rx-adapter-miniprogram/src/runtime.ts', import.meta.url)
       ),
-      '@aiao/rxdb-taro/runtime': fileURLToPath(new URL('../../packages/rxdb-taro/src/runtime.ts', import.meta.url))
+      '@aiao/rx-taro/runtime': fileURLToPath(new URL('../../packages/rx-taro/src/runtime.ts', import.meta.url))
     }
   },
   test: {

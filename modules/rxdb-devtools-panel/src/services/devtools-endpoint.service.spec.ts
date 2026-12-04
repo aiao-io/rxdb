@@ -1,4 +1,4 @@
-import { createDevToolsV2Message, createSessionId } from '@aiao/rxdb-devtools';
+import { createDevToolsV2Message, createSessionId } from '@aiao/rx-devtools';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';

@@ -65,7 +65,7 @@ INVEST 检查清单:
 
 以下为本故事**开工时**的基线（历史），用于理解各阶段的动机；当前状态见各阶段与 AC。
 
-开工时扩展的 Database / Events / Storage 页通过 `@aiao/rxdb-devtools` 查询逻辑数据，理论上不依赖具体
+开工时扩展的 Database / Events / Storage 页通过 `@aiao/rx-devtools` 查询逻辑数据，理论上不依赖具体
 adapter；但没有真实桌面 adapter 的集成证据。物理存储相关能力则明确绑定浏览器：
 
 - OPFS 页直接通过 content script 调用 `navigator.storage.getDirectory()`；
@@ -736,7 +736,7 @@ C2 的第一、二个增量已合入，两者都不触碰组件搬迁（C1 的�
 
 1. **panel 侧 v2 数据面客户端。** 阶段 B 只交付了 connector 侧的 `endpoint.ts`，
    panel 侧除协商状态机外没有任何请求 / 事件 / 上传的对端实现，面板服务无从改接。
-   `packages/rxdb-devtools/src/v2/panel-endpoint.ts` 补上这一半：协商接线、请求额度、
+   `packages/rx-devtools/src/v2/panel-endpoint.ts` 补上这一半：协商接线、请求额度、
    事件订阅与上传驱动共用一个组合根。三处与 connector 侧**有意不对称**的地方写在模块头里，
    其中一条是协议缺口的诚实映射——冻结的 wire 上 `TRANSFER_COMPLETE` 成功时**不产生任何帧**，
    于是上传只能报 `'sent'` 而不是 `'ok'`（不在阶段 C 私自补消息类型）。
@@ -779,7 +779,7 @@ AC#43 的保留半边是 connector 侧：v2 `settings.export` 需要真实 setti
 
 1. **`apps/rxdb-devtools-extension-e2e` 立项。** Playwright 以持久化上下文加载 unpacked 扩展，
    跑通 panel → background → content script → 页面的**真实**四段中继，承接 AC#36 / #41。
-   页面侧用的是 `packages/rxdb-devtools/dist` 的**发布产物**，不是测试里 new 的源码类。
+   页面侧用的是 `packages/rx-devtools/dist` 的**发布产物**，不是测试里 new 的源码类。
 2. **它立刻抓到一个两侧单测都看不见的缺陷：v2 帧被私有端口吞掉。** `bridge-core` 的
    `forwardExtensionMessage` 在握手之后把**所有**下行帧塞进私有 `MessagePort`，而端口是
    **v1 命令面**的传输层——connector 的 `#port.onmessage` 只解 v1 消息，v2 帧收发两个方向都
@@ -799,7 +799,7 @@ AC#43 的保留半边是 connector 侧：v2 `settings.export` 需要真实 setti
 
 #### C2 冻结的三条决策
 
-1. **v1 兼容形态取「完整 facade」，维护到 `@aiao/rxdb-devtools` 1.x 结束**（共享不变量与
+1. **v1 兼容形态取「完整 facade」，维护到 `@aiao/rx-devtools` 1.x 结束**（共享不变量与
    AC#28 要求在 plan 阶段二选一并写明理由）。取 facade 而不是版本闸门，是因为 connector 随
    **页面**发布、面板随**扩展**发布，两者的升级时机由不同的人决定；版本闸门会让一个没能力
    立刻升级页面的用户直接失去 DevTools，而这正是他最需要它的时候。代价是两套语义映射要
@@ -914,10 +914,10 @@ AC#45～#53 全部关闭，判据落在以下 spec：
      （`HANDSHAKE` 本就经过它），port 一死就用那个身份补发 `DISCONNECT`。这是 background 能自造的第二条、也是最后
      一条消息；它与「`HANDSHAKE_ACK` 归面板独有」不冲突：ACK 是协议决定（哪一版赢），`DISCONNECT` 是传输事实
      （port 没了，且只有 background 观察得到），`direction: 'both'` 也说明协议本就允许两侧发它。
-  2. 端点对协商帧不重复回错（`packages/rxdb-devtools/src/v2/endpoint.ts`）：`#route` 跳过
+  2. 端点对协商帧不重复回错（`packages/rx-devtools/src/v2/endpoint.ts`）：`#route` 跳过
      `NEGOTIATION_OWNED_TYPES`——新面板 `PROTOCOL_HELLO` 的 `sessionId` 必为 `null`，不该撞在 `session.accepts`
      上被回 `session_invalid`，它本该由协商机自己处置。
-  3. 协商机 session 由开转关时**整个换一个端点**（`packages/rxdb-devtools/src/connector.ts`）：原地复位状态会让
+  3. 协商机 session 由开转关时**整个换一个端点**（`packages/rx-devtools/src/connector.ts`）：原地复位状态会让
      下一个面板拿到同一个 session。这与面板侧 `DevToolsEndpointService` 按 `connectionEpoch` 换端点的做法对称——
      两端都把「传输断了」当作一条连接的终点。另含负对照：没协商过 v2 的 tab 断开时不发讣告。
 
@@ -963,21 +963,21 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 
 ## 实现所有权
 
-| 路径                                   | 阶段       | 边界                                                                                                                           |
-| -------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `packages/rxdb-devtools/src/`          | B          | v2 envelope、协商、session、授权、ID 预算、错误和生命周期                                                                      |
-| `packages/rxdb-devtools/src/provider/` | B          | descriptor、授权、transfer、snapshot、错误和规范化 helper                                                                      |
-| `packages/rxdb-devtools/src/testing/`  | B          | fake 四段 relay、fake providers、JSON driver 与完整 conformance suite                                                          |
-| `modules/rxdb-devtools-panel/`         | C          | 源码嵌入式 Angular library、共享面板、状态服务与 transport token（不在 `packages/*`，故不触碰 release/audit 配置）             |
-| `apps/rxdb-devtools-extension/`        | A / C      | A ✅ 只用现有构建产物，源码零改动；C 拥有 Chrome adapter、四段 relay、v2 迁移与禁用不安全下载                                  |
-| `apps/dev-rxdb-electron/`              | A / D      | A ✅ `tools/devtools-mv3-probe.mjs`；D 做开发态加载、preload/main 接线与生产隔离                                               |
-| `apps/dev-rxdb-electron-e2e/`          | A / D      | A ✅ `src/devtools-mv3-feasibility.spec.ts`；D 提供持久化、重启与安全边界 E2E                                                  |
-| `apps/dev-rxdb-tauri/`                 | US-905     | DevTools bootstrap、Tauri transport adapter、受限窗口与 dev-only capability                                                    |
-| `packages/rxdb-devtools/src/rxdb/`     | D          | `database` provider（实例检视、查询、事件、分支；不增加任意 SQL），Electron / Tauri 共用，`runtime` 只作显示                   |
-| `packages/rxdb-devtools/src/native/`   | D / US-905 | `native-files` / `settings` provider 与 snapshot 来源，桌面 host 经端口接入                                                    |
-| `packages/rxdb-plugin-storage/`        | D / US-905 | Electron / Tauri 原生文件调试接缝（`devtools-desktop-filesystem.ts` / `devtools-desktop-snapshot.ts`），复用业务路径与流式语义 |
-| `apps/dev-rxdb-tauri-e2e/`             | 共享       | US-210 / US-905 先开工者用 generator 创建一次；各故事只拥有自己的 specs                                                        |
-| `requirements/api-baseline/`           | 改动方     | 只有新增公开 API 时同步                                                                                                        |
+| 路径                                 | 阶段       | 边界                                                                                                                           |
+| ------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/rx-devtools/src/`          | B          | v2 envelope、协商、session、授权、ID 预算、错误和生命周期                                                                      |
+| `packages/rx-devtools/src/provider/` | B          | descriptor、授权、transfer、snapshot、错误和规范化 helper                                                                      |
+| `packages/rx-devtools/src/testing/`  | B          | fake 四段 relay、fake providers、JSON driver 与完整 conformance suite                                                          |
+| `modules/rxdb-devtools-panel/`       | C          | 源码嵌入式 Angular library、共享面板、状态服务与 transport token（不在 `packages/*`，故不触碰 release/audit 配置）             |
+| `apps/rxdb-devtools-extension/`      | A / C      | A ✅ 只用现有构建产物，源码零改动；C 拥有 Chrome adapter、四段 relay、v2 迁移与禁用不安全下载                                  |
+| `apps/dev-rxdb-electron/`            | A / D      | A ✅ `tools/devtools-mv3-probe.mjs`；D 做开发态加载、preload/main 接线与生产隔离                                               |
+| `apps/dev-rxdb-electron-e2e/`        | A / D      | A ✅ `src/devtools-mv3-feasibility.spec.ts`；D 提供持久化、重启与安全边界 E2E                                                  |
+| `apps/dev-rxdb-tauri/`               | US-905     | DevTools bootstrap、Tauri transport adapter、受限窗口与 dev-only capability                                                    |
+| `packages/rx-devtools/src/rxdb/`     | D          | `database` provider（实例检视、查询、事件、分支；不增加任意 SQL），Electron / Tauri 共用，`runtime` 只作显示                   |
+| `packages/rx-devtools/src/native/`   | D / US-905 | `native-files` / `settings` provider 与 snapshot 来源，桌面 host 经端口接入                                                    |
+| `packages/rx-plugin-storage/`        | D / US-905 | Electron / Tauri 原生文件调试接缝（`devtools-desktop-filesystem.ts` / `devtools-desktop-snapshot.ts`），复用业务路径与流式语义 |
+| `apps/dev-rxdb-tauri-e2e/`           | 共享       | US-210 / US-905 先开工者用 generator 创建一次；各故事只拥有自己的 specs                                                        |
+| `requirements/api-baseline/`         | 改动方     | 只有新增公开 API 时同步                                                                                                        |
 
 ## 依赖与排期
 

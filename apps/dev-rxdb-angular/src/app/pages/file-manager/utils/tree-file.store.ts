@@ -1,6 +1,6 @@
 import type { HistoryScopeAPI } from '@aiao/rx';
 import { RxDB, type RxDBEntityId } from '@aiao/rx';
-import { resolveUiLocale } from '@aiao/rxdb-i18n';
+import { resolveUiLocale } from '@aiao/rx-i18n';
 import { computed, signal, Signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { reorderTreeNode, treeDropPosition } from '../../../shared/tree-drop';

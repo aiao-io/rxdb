@@ -86,16 +86,16 @@ const EXCLUDED = new Set(['rx-test']);
  */
 const ASSET_SUBPATHS = new Map([
   ['rx-adapter-miniprogram', ['./alipay-random-worker.js']],
-  ['rxdb-admin', ['./admin.css']],
-  ['rxdb-admin-angular', ['./tailwind.css']],
-  ['rxdb-admin-react', ['./tailwind.css']],
-  ['rxdb-admin-vue', ['./tailwind.css']],
+  ['rx-admin', ['./admin.css']],
+  ['rx-admin-angular', ['./tailwind.css']],
+  ['rx-admin-react', ['./tailwind.css']],
+  ['rx-admin-vue', ['./tailwind.css']],
   ['rx-model-angular', ['./tailwind.css']],
   ['rx-model-react', ['./index.css', './tailwind.css']],
-  ['rxdb-plugin-board', ['./board.css']],
-  ['rxdb-plugin-board-angular', ['./board-view.css']],
-  ['rxdb-plugin-board-react', ['./board-view.css']],
-  ['rxdb-plugin-board-vue', ['./board-view.css']],
+  ['rx-plugin-board', ['./board.css']],
+  ['rx-plugin-board-angular', ['./board-view.css']],
+  ['rx-plugin-board-react', ['./board-view.css']],
+  ['rx-plugin-board-vue', ['./board-view.css']],
   ['rx-model-vue', ['./index.css', './tailwind.css']]
 ]);
 
@@ -343,7 +343,7 @@ const NAMING = {
     'SKIP_BRANCH_SWITCH_PREPARE',
     // US-025 阶段 E 的增量合并原语。正向前缀规则的适用范围写的是「核心共享契约」，
     // 实现上却读整个 diff —— 于是任何与工作树无关的核心新增导出都会撞上它。
-    // 这十二个是树查询外移到 `@aiao/rxdb-plugin-tree` 所需的 merge 引擎入口，
+    // 这十二个是树查询外移到 `@aiao/rx-plugin-tree` 所需的 merge 引擎入口，
     // 叫 `Commit*` / `WorkingTree*` 只会让核心看起来把合并判定当成提交能力的一部分。
     // 按本表自己的规矩逐名登记，不放宽成前缀。
     'applyExternalEntityUpdate',
@@ -629,12 +629,7 @@ const NAMING = {
    */
   grandfathered: {
     rx: ['SwitchBranchOptions'],
-    'rxdb-plugin-workspace': [
-      'WorkspaceCacheEntry',
-      'WorkspaceCacheId',
-      'WorkspaceCorruptedEntry',
-      'WorkspaceFlushError'
-    ]
+    'rx-plugin-workspace': ['WorkspaceCacheEntry', 'WorkspaceCacheId', 'WorkspaceCorruptedEntry', 'WorkspaceFlushError']
   }
 };
 

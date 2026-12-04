@@ -1,4 +1,4 @@
-import { useI18nOptional } from '@aiao/rxdb-i18n-angular';
+import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { Pipe, type PipeTransform } from '@angular/core';
 import { appMessages } from '../rxdb/i18n';
 

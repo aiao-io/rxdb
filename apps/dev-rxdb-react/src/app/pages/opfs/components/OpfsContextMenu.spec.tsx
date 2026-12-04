@@ -1,5 +1,5 @@
-import { I18n } from '@aiao/rxdb-i18n';
-import { I18nProvider } from '@aiao/rxdb-i18n-react';
+import { I18n } from '@aiao/rx-i18n';
+import { I18nProvider } from '@aiao/rx-i18n-react';
 import { fileCatalogs } from '@modules/demo-i18n/files';
 import { fireEvent, render as renderComponent, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';

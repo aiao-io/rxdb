@@ -53,7 +53,7 @@ export const REMOTE_CHANGES_PENDING_EVENT = 'REMOTE_CHANGES_PENDING' as const;
 The public API surface is guarded by **API baseline snapshots**, with **main entries and subpath entries treated equally**:
 
 1. Each public package records its exported symbol surface in `requirements/api-baseline/<pkg>.json`, one record for the main entry
-   (`@aiao/rxdb-plugin-graph`) and one per subpath entry (`@aiao/rxdb-plugin-graph/sqlite`).
+   (`@aiao/rx-plugin-graph`) and one per subpath entry (`@aiao/rx-plugin-graph/sqlite`).
 2. CI compares against the baseline on every change with `scripts/audit/api-surface.mjs --check`.
 3. An undeclared surface change → **check fails**. A missing export on a subpath, or an entire subpath entry disappearing, counts as breaking, under the same grading as the main entry.
 4. For a genuinely intended change: update the baseline snapshot, mark whether the PR is breaking, and add migration notes where needed.
@@ -85,10 +85,10 @@ Versions that touch the system schema or the change codec must also pass the mig
 The following capabilities are outside the 1.0 compatibility commitment; breaking changes only need a changelog and migration-guide note:
 
 - `@aiao/rx-adapter-miniprogram` as a whole (WeChat / Douyin / Alipay logic layers; Douyin and Alipay Android not verified on real devices; no crash-recovery guarantee)
-- `@aiao/rxdb-taro` as a whole (Taro 4.3 vite build plugin; only Taro 4.3.x is committed to; the `./vite` Alipay assembly covers only part of the build prerequisites)
+- `@aiao/rx-taro` as a whole (Taro 4.3 vite build plugin; only Taro 4.3.x is committed to; the `./vite` Alipay assembly covers only part of the build prerequisites)
 - `@aiao/rx-adapter-http`'s `changeFeed` SSE change notifications (off by default)
-- `@aiao/rxdb-plugin-search` full-text search on `wa-sqlite` and miniprograms (`unverified`; currently throws `SearchUnsupportedAdapterError` directly)
-- `@aiao/rxdb-plugin-querycache`'s `QueryCacheEngine` direct instantiation (`@experimental`)
+- `@aiao/rx-plugin-search` full-text search on `wa-sqlite` and miniprograms (`unverified`; currently throws `SearchUnsupportedAdapterError` directly)
+- `@aiao/rx-plugin-querycache`'s `QueryCacheEngine` direct instantiation (`@experimental`)
 
 Everything else public enters the 1.0 freeze scope. See `requirements/versioning-policy.md` in the repository for the maintainer-viewed full list.
 

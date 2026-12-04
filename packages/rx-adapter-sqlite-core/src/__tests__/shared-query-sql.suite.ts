@@ -10,9 +10,9 @@ import {
   type RuleGroupBase,
   type StringRules
 } from '@aiao/rx';
+import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rx-plugin-tree';
 import { TypeDemo, type TypeDemoRuleGroup } from '@aiao/rx-test/entities';
 import { Category, ENTITIES, Order, OrderItem, Product, User, UserRuleGroup } from '@aiao/rx-test/shop';
-import { rxDBPluginTree, TreeAdjacencyListEntityBase, TreeEntity, type FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import { firstValueFrom, type Observable } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../index.js';

@@ -5,7 +5,7 @@
  * 改造前这个字段写死成 `'Repository' | 'TreeRepository' | string`：核心硬编码的两个成员是
  * 一等公民，插件注册的门面（`GraphRepository`）只能落到那条 `| string` 上，补全里一个字都没有。
  * US-025 阶段 E 之后核心只剩 `Repository` 一个成员，`TreeRepository` 也改由
- * `@aiao/rxdb-plugin-tree` 经 `declare module` 合并进来 —— 更说明这条路径必须通。
+ * `@aiao/rx-plugin-tree` 经 `declare module` 合并进来 —— 更说明这条路径必须通。
  *
  * 这里守两件事：
  * 1. 注册表可经 `declare module` 合并，且**没有索引签名** —— 带索引签名时 `keyof` 恒为
@@ -48,7 +48,7 @@ describe('RxDBRepositories 门面轴注册表', () => {
     expectTypeOf<'Repository'>().toExtend<keyof RxDBRepositories>();
     expectTypeOf<'SpecRepository'>().toExtend<keyof RxDBRepositories>();
     // 反向也要钉住：核心自己**不再**登记 `TreeRepository`。它由
-    // `@aiao/rxdb-plugin-tree` 的 `declare module` 挂上来，核心里写死一条就是阶段 E 的残留。
+    // `@aiao/rx-plugin-tree` 的 `declare module` 挂上来，核心里写死一条就是阶段 E 的残留。
     expectTypeOf<'TreeRepository'>().not.toExtend<keyof RxDBRepositories>();
   });
 

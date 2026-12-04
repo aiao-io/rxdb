@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import type { Article, Comment } from '@aiao/rx-test/entities';
 import type { SearchDemoCollection } from '../types';
 

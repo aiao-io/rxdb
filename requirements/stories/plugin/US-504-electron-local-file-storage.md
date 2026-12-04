@@ -67,7 +67,7 @@ INVEST 检查清单:
 - `RxdbFileStorage` 现有**全部**公开 API 在桌面后端可用，清单以 `RxdbFileStorage` 类的
   公开方法面（TS 类型层）为准，**不手抄**（手抄极易漏掉 `createDirectory` /
   `getMeta` / `init` / `revokeObjectUrl` / `destroy`，其中前两个是功能性方法；
-  `requirements/api-baseline/rxdb-plugin-storage.json` 只记录**模块级导出**、不追踪类
+  `requirements/api-baseline/rx-plugin-storage.json` 只记录**模块级导出**、不追踪类
   实例方法，不能拿它当这份清单）；AC#2「复跑现有全部行为用例、无跳过项」兜底
 - storage 插件没有三框架绑定包（对照 search 插件的 `rxdb-plugin-search-{angular,react,vue}`），
   三框架侧是 demo 页面直连 service —— 桌面后端在 service 层一次实现即对全部调用方透明，
@@ -124,15 +124,15 @@ INVEST 检查清单:
 
 9 条 AC 全部通过。证据落点：
 
-| AC       | 证据                                                                                                                                                                           |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| #1 #3 #5 | `apps/dev-rxdb-electron-e2e/src/storage-persistence.spec.ts` —— 打包产物真实重启 / 整目录拷贝 / SIGKILL 三段；与既有 9 条 smoke + SQLite 持久化用例合计 11/11 绿               |
-| #2       | `packages/rxdb-plugin-storage/src/__tests__/backend-parity.spec.ts` —— 15 组行为 × 2 后端 = 30 用例，测试体不知道自己跑在哪个后端上，无跳过项                                  |
-| #4       | `packages/rx-adapter-electron/src/__tests__/electron-file-host.spec.ts` 的恶意路径矩阵 + 存储根外零写入断言                                                                    |
-| #6       | `packages/rxdb-plugin-storage/src/__tests__/desktop-failure.spec.ts` —— 故障注入在**传输层**，host 与磁盘都是真的，补偿路径发出的 `writeAbort` / `remove` 走真实实现           |
-| #7       | 同 `electron-file-host.spec.ts` 的锁仲裁段：两个独立 session（等价于两个窗口）在同一路径上串行、共享锁并发、无关锁名不互相阻塞、session 关闭释放持有与排队中的锁               |
-| #8       | `public-api.spec.ts` 的 import 图断言（以每个 renderer 入口为图根，含 `desktop.ts`）+ `requirements/api-baseline/rxdb-plugin-storage.json` 的子路径入口快照 + 浏览器套件 20/20 |
-| #9       | `desktop-filesystem.spec.ts` 的 `adapter_mismatch` 两例                                                                                                                        |
+| AC       | 证据                                                                                                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #1 #3 #5 | `apps/dev-rxdb-electron-e2e/src/storage-persistence.spec.ts` —— 打包产物真实重启 / 整目录拷贝 / SIGKILL 三段；与既有 9 条 smoke + SQLite 持久化用例合计 11/11 绿             |
+| #2       | `packages/rx-plugin-storage/src/__tests__/backend-parity.spec.ts` —— 15 组行为 × 2 后端 = 30 用例，测试体不知道自己跑在哪个后端上，无跳过项                                  |
+| #4       | `packages/rx-adapter-electron/src/__tests__/electron-file-host.spec.ts` 的恶意路径矩阵 + 存储根外零写入断言                                                                  |
+| #6       | `packages/rx-plugin-storage/src/__tests__/desktop-failure.spec.ts` —— 故障注入在**传输层**，host 与磁盘都是真的，补偿路径发出的 `writeAbort` / `remove` 走真实实现           |
+| #7       | 同 `electron-file-host.spec.ts` 的锁仲裁段：两个独立 session（等价于两个窗口）在同一路径上串行、共享锁并发、无关锁名不互相阻塞、session 关闭释放持有与排队中的锁             |
+| #8       | `public-api.spec.ts` 的 import 图断言（以每个 renderer 入口为图根，含 `desktop.ts`）+ `requirements/api-baseline/rx-plugin-storage.json` 的子路径入口快照 + 浏览器套件 20/20 |
+| #9       | `desktop-filesystem.spec.ts` 的 `adapter_mismatch` 两例                                                                                                                      |
 
 包级门禁：`rxdb-plugin-storage` node 侧 200/200 绿、语句覆盖率 92.3%（门槛 90%），browser 侧 20/20 绿，两包 lint 零警告。
 
@@ -222,7 +222,7 @@ OPFS 目录句柄缺 `entries()` 时抛 `StorageUnavailableError`。US-505 的�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-storage/src/` — 文件系统接缝、OPFS 默认后端、桌面后端 renderer 客户端
+- `packages/rx-plugin-storage/src/` — 文件系统接缝、OPFS 默认后端、桌面后端 renderer 客户端
 - `packages/rx-adapter-sqlite-core/src/desktop/` — host 协议新增文件消息类型（US-207 E1 后协议层在此）
 - `packages/rx-adapter-electron/src/` — Electron 文件宿主（renderer 入口零 node 依赖不变式保持）
 - `apps/dev-rxdb-electron/src-electron/` — 文件 host：存储根解析、路径校验、流式落盘

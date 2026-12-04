@@ -46,7 +46,7 @@ describe('search parity seed', () => {
   });
 
   // RXT-009：本包声称 seed 固定，却没有任何快照/parity 测试。
-  // 与 `packages/rxdb-plugin-search/src/__tests__/fixtures/seed.ts` 的复制实现漂移时，
+  // 与 `packages/rx-plugin-search/src/__tests__/fixtures/seed.ts` 的复制实现漂移时，
   // 三端 e2e 会静默换掉输入语料而全绿。逐字段锁住确定性算法的输出。
   it('locks the deterministic article corpus', () => {
     expect(makeSearchParityArticles(3)).toEqual([

@@ -1,5 +1,5 @@
 import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
-import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
+import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import WorktreeMenu from './WorktreeMenu.vue';

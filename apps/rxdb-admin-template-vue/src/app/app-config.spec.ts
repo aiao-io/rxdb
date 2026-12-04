@@ -1,4 +1,4 @@
-import { createBootstrapScript, createMemoryStorage } from '@aiao/rxdb-admin';
+import { createBootstrapScript, createMemoryStorage } from '@aiao/rx-admin';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';

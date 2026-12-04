@@ -1184,7 +1184,7 @@ Unnormalized physical table names without schema qualification; at least one
 
 #### Remarks
 
-**The naming rule belongs to whoever writes the tables.** Before this capability, `@aiao/rxdb-plugin-working-tree`'s versioned domain re-assembled the sqlite family's folding rule itself by `'$'`. A copied rule never errors when the original changes — it just starts computing wrong — and the consequence of computing wrong is one-directional: the raw-write gate fails to recognize a version-controlled table and **silently lets through** a write that bypasses capture.
+**The naming rule belongs to whoever writes the tables.** Before this capability, `@aiao/rx-plugin-working-tree`'s versioned domain re-assembled the sqlite family's folding rule itself by `'$'`. A copied rule never errors when the original changes — it just starts computing wrong — and the consequence of computing wrong is one-directional: the raw-write gate fails to recognize a version-controlled table and **silently lets through** a write that bypasses capture.
 
 The default implementation returns the logical name and guesses nothing. Guessing a "common" shape for a backend (such as making the sqlite family's `namespace$table` the default) only moves the rule-copying from the plugin to the core, and from then on no backend that forgets to override would ever be discovered — it would keep computing its own table names with someone else's rule.
 

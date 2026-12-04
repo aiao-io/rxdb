@@ -51,7 +51,7 @@ Query resources expose a current `value`, `isLoading`, `error`, `hasValue`, and 
 Run package tests with:
 
 ```bash
-pnpm nx test rxdb-react --run
+pnpm  nx test rx-react --run
 ```
 
 Read the [English React guide](https://rxdb.aiao.io/en/docs/frameworks/react) and the [Chinese mirror](https://github.com/aiao-io/rxdb/blob/main/packages/rx-react/README.zh-CN.md) for the complete API.

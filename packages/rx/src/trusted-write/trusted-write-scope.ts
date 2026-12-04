@@ -41,8 +41,8 @@ export interface TrustedWriteDeclaration {
    *
    * @remarks
    * 不带包名也不带目录，与 {@link TRUSTED_CALLSITE_REGISTRY} 的 `file` 列同构。US-025 把 9 个
-   * 调用点从 `packages/rx/src/version/` 搬进了 `@aiao/rxdb-plugin-history` 与
-   * `@aiao/rxdb-plugin-sync`，基名键正是为此：搬迁只换了目录，键一格都没动。
+   * 调用点从 `packages/rx/src/version/` 搬进了 `@aiao/rx-plugin-history` 与
+   * `@aiao/rx-plugin-sync`，基名键正是为此：搬迁只换了目录，键一格都没动。
    */
   readonly file: string;
 

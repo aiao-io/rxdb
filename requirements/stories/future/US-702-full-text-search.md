@@ -31,8 +31,8 @@ tags: [search, plugin]
 
 ## 技术笔记
 
-- 核心包：`@aiao/rxdb-plugin-search` — FTS5 安装器、查询编译器、状态机、scope resolver、adapter guard
-- 三端绑定：`@aiao/rxdb-plugin-search-angular | -react | -vue` — 统一导出 `useSearch()`
+- 核心包：`@aiao/rx-plugin-search` — FTS5 安装器、查询编译器、状态机、scope resolver、adapter guard
+- 三端绑定：`@aiao/rx-plugin-search-angular | -react | -vue` — 统一导出 `useSearch()`
 - Schema mismatch 自动检测；adapter 缺失 FTS5 能力时构造期 fail-fast 抛 `SearchUnsupportedAdapterError`（带可判别 reason），不挂载 `.search`、不返回降级 handle
 - 反应式管线：debounced query (300 ms) + `switchMap` 取消 + retry/clear/分页/scope filter
 - 跨框架 parity 测试：`packages/rx-test/src/cross-framework-fixtures/search-parity.ts` 提供共享种子数据
@@ -41,10 +41,10 @@ tags: [search, plugin]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-search/` — 插件核心（单测见该包 `src/__tests__/`）
-- `packages/rxdb-plugin-search-angular/` — Angular 集成
-- `packages/rxdb-plugin-search-react/` — React 集成
-- `packages/rxdb-plugin-search-vue/` — Vue 集成
+- `packages/rx-plugin-search/` — 插件核心（单测见该包 `src/__tests__/`）
+- `packages/rx-plugin-search-angular/` — Angular 集成
+- `packages/rx-plugin-search-react/` — React 集成
+- `packages/rx-plugin-search-vue/` — Vue 集成
 - `apps/dev-rxdb-{angular,react,vue}/.../search.*` — 三端 demo 页面
 
 ## 后续工作

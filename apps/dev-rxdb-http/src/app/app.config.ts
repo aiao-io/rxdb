@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rx';
 import { provideRxDB } from '@aiao/rx-angular';
-import { I18N, provideI18n } from '@aiao/rxdb-i18n-angular';
+import { I18N, provideI18n } from '@aiao/rx-i18n-angular';
 import { DOCUMENT } from '@angular/common';
 import {
   ApplicationConfig,

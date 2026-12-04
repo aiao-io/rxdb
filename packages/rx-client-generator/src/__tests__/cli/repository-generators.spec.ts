@@ -13,8 +13,8 @@ const GEO_GENERATOR_SPEC = `${FIXTURE_MODULE}#GeoRepositoryGenerator`;
 
 describe('parseRepositoryGeneratorSpec', () => {
   it('按 `<模块>#<导出名>` 拆分', () => {
-    expect(parseRepositoryGeneratorSpec('@aiao/rxdb-plugin-graph/generator#GraphRepositoryGenerator')).toEqual({
-      moduleSpecifier: '@aiao/rxdb-plugin-graph/generator',
+    expect(parseRepositoryGeneratorSpec('@aiao/rx-plugin-graph/generator#GraphRepositoryGenerator')).toEqual({
+      moduleSpecifier: '@aiao/rx-plugin-graph/generator',
       exportName: 'GraphRepositoryGenerator'
     });
   });
@@ -27,8 +27,8 @@ describe('parseRepositoryGeneratorSpec', () => {
   });
 
   it.each([
-    ['@aiao/rxdb-plugin-graph/generator', '缺导出名'],
-    ['@aiao/rxdb-plugin-graph/generator#', '导出名为空'],
+    ['@aiao/rx-plugin-graph/generator', '缺导出名'],
+    ['@aiao/rx-plugin-graph/generator#', '导出名为空'],
     ['#GraphRepositoryGenerator', '模块为空']
   ])('拒绝畸形规格 %s（%s）', spec => {
     expect(() => parseRepositoryGeneratorSpec(spec)).toThrow(/repositoryGenerators/);
@@ -204,7 +204,7 @@ describe('loadConfig 归一化 repositoryGenerators', () => {
         "  outDir: './generated',",
         '  repositoryGenerators: [',
         "    './plugins/geo.js#GeoRepositoryGenerator',",
-        "    '@aiao/rxdb-plugin-graph/generator#GraphRepositoryGenerator'",
+        "    '@aiao/rx-plugin-graph/generator#GraphRepositoryGenerator'",
         '  ]',
         '};'
       ].join('\n'),
@@ -215,7 +215,7 @@ describe('loadConfig 归一化 repositoryGenerators', () => {
 
     expect(config!.repositoryGenerators).toEqual([
       `${path.join(tempDir, 'plugins', 'geo.js')}#GeoRepositoryGenerator`,
-      '@aiao/rxdb-plugin-graph/generator#GraphRepositoryGenerator'
+      '@aiao/rx-plugin-graph/generator#GraphRepositoryGenerator'
     ]);
   });
 

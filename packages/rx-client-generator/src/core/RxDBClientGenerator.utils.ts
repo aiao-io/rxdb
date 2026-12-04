@@ -21,7 +21,7 @@ import type { OptionalKind, PropertyDeclarationStructure } from './ts-morph-brow
  * @remarks
  * 生成的代码不再只从 `@aiao/rx` 取类型：实体基类与它配套的接口随
  * {@link IRepositoryGenerator.entityBaseModuleSpecifier} 走（树实体在
- * `@aiao/rxdb-plugin-tree`），所以收集导入时必须按模块分桶。
+ * `@aiao/rx-plugin-tree`），所以收集导入时必须按模块分桶。
  *
  * @param imports - 模块到命名导入集合的映射，原地修改
  * @param moduleSpecifier - 模块说明符
@@ -48,7 +48,7 @@ export const DEFAULT_ENTITY_BASE_MODULE = '@aiao/rx';
  *
  * @remarks
  * 实体基类与它配套的接口同属一个模块：核心实体在 `@aiao/rx`，树实体在
- * `@aiao/rxdb-plugin-tree`。由 Repository 生成器用
+ * `@aiao/rx-plugin-tree`。由 Repository 生成器用
  * {@link IRepositoryGenerator.entityBaseModuleSpecifier} 声明，核心生成器不写死包名。
  *
  * 没声明时走 `rxdbNamedImports`（它最终被整桶写成一条 `@aiao/rx` import），

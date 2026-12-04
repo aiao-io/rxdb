@@ -1,4 +1,4 @@
-import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aiao/rxdb-devtools/testing';
+import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aiao/rx-devtools/testing';
 
 /**
  * US-905 AC#2 / AC#7：把 Tauri transport 装进 conformance driver 的中间两段。

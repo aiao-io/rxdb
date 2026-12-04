@@ -268,7 +268,7 @@ const toEntryKind = (isDirectory: boolean): DesktopHostFileEntry['kind'] => (isD
  * `rm` 撞上目录、`read` 撞上目录则按平台给出不同 errno（Linux EISDIR / Windows EPERM、EACCES），
  * 同一份代码在三个平台上是三种结果。调用方在协议这一层已经知道类型（服务层的 `clear()`
  * 按 `entry.kind` 分派），撞上类型不符只说明它的模型与盘上真实情况漂移了 —— 那要出声，
- * 且不能顺手动掉另一种条目。跨后端判据见 `rxdb-plugin-storage` 的 `storage-backend-parity.suite.ts`。
+ * 且不能顺手动掉另一种条目。跨后端判据见 `rx-plugin-storage` 的 `storage-backend-parity.suite.ts`。
  *
  * 目标不存在时静默返回，把定性权交回调用点：删除据此保持幂等，读则照常走到 `open` 报
  * `file_not_found`。

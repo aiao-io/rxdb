@@ -1,6 +1,6 @@
 import { RxDB, RxDBBranch, type MergeStrategy } from '@aiao/rx';
 import { useFindAll } from '@aiao/rx-angular';
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import type {
   CommitLogEntry,
   CommitResult,
@@ -10,14 +10,14 @@ import type {
   WorkingTreeRestoreFailureReason,
   WorkingTreeRestoreSessionInfo,
   Worktree
-} from '@aiao/rxdb-plugin-working-tree';
-import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rxdb-plugin-working-tree';
+} from '@aiao/rx-plugin-working-tree';
+import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rx-plugin-working-tree';
 import {
   useWorkingTree,
   useWorktrees,
   type WorkingTreeResource,
   type WorktreesResource
-} from '@aiao/rxdb-plugin-working-tree-angular';
+} from '@aiao/rx-plugin-working-tree-angular';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,

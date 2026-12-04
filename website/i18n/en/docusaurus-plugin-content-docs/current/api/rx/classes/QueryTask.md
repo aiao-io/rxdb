@@ -278,7 +278,7 @@ Restores the payload of a local entity event into an entity instance
 
 #### Remarks
 
-It is public because plugins with their own merge pipelines use it: `@aiao/rxdb-plugin-tree`'s `merge_create` calls it directly
+It is public because plugins with their own merge pipelines use it: `@aiao/rx-plugin-tree`'s `merge_create` calls it directly
 to turn matched event data into entities (`query/merge_create.ts`). The cost of each plugin writing its own is not duplication,
 but **two sets of restore semantics** — this function goes through `createEntityRef`, respects the entity cache, and the same id is still the same object;
 a hand-rolled instance from `Object.assign` bypasses the cache, so the same row becomes two objects in different queries.

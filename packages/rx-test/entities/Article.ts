@@ -1,7 +1,7 @@
 import { Entity, EntityBase, PropertyType } from '@aiao/rx';
 
 /**
- * Article — demo 页面 `/search` 所用实体（与 `@aiao/rxdb-plugin-search`
+ * Article — demo 页面 `/search` 所用实体（与 `@aiao/rx-plugin-search`
  * `__tests__/fixtures/article.entity.ts` 字段结构完全一致，用于三端 parity
  * 与 benchmark 共享 seed）。
  *

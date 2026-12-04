@@ -1,11 +1,11 @@
 import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import {
   runCheckConstraintWriteBehaviorSuite,
   runConditionalUniqueWriteBehaviorSuite,
   runExclusionWriteBehaviorSuite,
   type CheckConstraintSuiteFactory
 } from '@aiao/rx-test/check-constraint';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { RxDBAdapterWaSqlite } from '../RxDBAdapterSqlite.js';
 import { asyncWasmPath } from './wa-sqlite-wasm.js';
 

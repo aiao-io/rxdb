@@ -1,6 +1,6 @@
 import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuSimple, Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../index.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
@@ -21,7 +21,7 @@ describe('RxDB Supabase 适配器', () => {
         type: SyncType.None
       }
     });
-    // 树实体的 `TreeRepository` 由 `@aiao/rxdb-plugin-tree` 注册，不装插件 `init()` 直接抛。
+    // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
     rxdb.use(rxDBPluginTree);
 
     rxdb.adapter(

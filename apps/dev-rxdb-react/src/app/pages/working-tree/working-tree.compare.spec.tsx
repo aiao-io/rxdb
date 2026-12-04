@@ -57,12 +57,12 @@ const harness = vi.hoisted(() => {
   return { tree, database, comparison, compareBranches, mountWorktree: vi.fn(async () => undefined) };
 });
 
-vi.mock('@aiao/rxdb-plugin-working-tree', () => ({
+vi.mock('@aiao/rx-plugin-working-tree', () => ({
   CommitValidationError: class extends Error {},
   WorkingTreeDirtyError: class extends Error {}
 }));
-vi.mock('@aiao/rxdb-i18n-react', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
-vi.mock('@aiao/rxdb-plugin-working-tree-react', () => ({
+vi.mock('@aiao/rx-i18n-react', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+vi.mock('@aiao/rx-plugin-working-tree-react', () => ({
   useWorkingTree: () => harness.tree,
   useWorktrees: () => ({
     list: vi.fn().mockResolvedValue([]),

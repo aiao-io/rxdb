@@ -1,8 +1,8 @@
 import { getEntityMetadata } from '@aiao/rx';
+import { I18n } from '@aiao/rx-i18n';
+import { I18nProvider } from '@aiao/rx-i18n-react';
 import { buildPropertyColumn, defaultModelI18n, formatDateValue, localizeEntityMetadata } from '@aiao/rx-model';
 import { Todo } from '@aiao/rx-test/entities';
-import { I18n } from '@aiao/rxdb-i18n';
-import { I18nProvider } from '@aiao/rxdb-i18n-react';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';

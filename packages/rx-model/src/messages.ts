@@ -1,4 +1,4 @@
-import type { MessageCatalog } from '@aiao/rxdb-i18n';
+import type { MessageCatalog } from '@aiao/rx-i18n';
 
 /** 组件内置中文目录，保持已有默认文案。 */
 export const modelZhHansMessages = {

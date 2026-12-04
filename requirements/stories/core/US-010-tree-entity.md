@@ -32,7 +32,7 @@ tags: [core, tree, entity]
 
 ## 技术笔记
 
-- 装饰器：`@TreeEntity()`（`@aiao/rxdb-plugin-tree`）包装 `@Entity()`，补全 `features.tree` 并默认 `repository: 'TreeRepository'`；`parentId` 外键与 `children` 来自 `TreeAdjacencyListEntityBase` 的 parent / children 关系
+- 装饰器：`@TreeEntity()`（`@aiao/rx-plugin-tree`）包装 `@Entity()`，补全 `features.tree` 并默认 `repository: 'TreeRepository'`；`parentId` 外键与 `children` 来自 `TreeAdjacencyListEntityBase` 的 parent / children 关系
 - 仓库：`TreeRepository`（同一插件，需 `rxdb.use(rxDBPluginTree)` 注册）继承 `Repository`，提供 `findDescendants` / `countDescendants` / `findAncestors` / `countAncestors`
 - 适配器支持：SQLite / PGlite / Supabase 各有 `ITreeRepository` 实现；Supabase 按层 `in('parentId')` 逐级展开，不用递归 CTE
 - 三端 hooks：`@aiao/rxdb-plugin-tree-{angular,react,vue}` 导出 `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`
@@ -40,8 +40,8 @@ tags: [core, tree, entity]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-tree/src/entity/tree-entity.decorator.ts` — 树形实体装饰器
-- `packages/rxdb-plugin-tree/src/repository/TreeRepository.ts` — 树形仓库
+- `packages/rx-plugin-tree/src/entity/tree-entity.decorator.ts` — 树形实体装饰器
+- `packages/rx-plugin-tree/src/repository/TreeRepository.ts` — 树形仓库
 - `packages/rxdb-adapter-*/src/**/*TreeRepository.ts` — 各适配器实现
 - `packages/rxdb-plugin-tree-{angular,react,vue}/src/use-tree.ts` — 三端 hooks
 

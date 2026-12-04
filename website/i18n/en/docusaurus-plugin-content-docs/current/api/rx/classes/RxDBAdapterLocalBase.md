@@ -234,7 +234,7 @@ and hang forever. Tables may not exist yet at this point; the caller is responsi
 
 Callers are limited to two kinds: `RxDB.connect()`'s own bootstrap pipeline (watermarks, table creation, migrations), and
 **plugins installed inside `connect()`** (their `install()` runs in the same promise,
-see the FTS installation of `@aiao/rxdb-plugin-search`). Business code always uses [transaction](#transaction).
+see the FTS installation of `@aiao/rx-plugin-search`). Business code always uses [transaction](#transaction).
 
 `transactionLog` must be passable here: bootstrap-phase DDL belongs to no user change, and writing the log would needlessly trigger
 a branch-number read and a full trigger rebuild. The default implementation delegates directly to [transaction](#transaction),
@@ -736,7 +736,7 @@ Unnormalized physical table names without schema qualification; at least one
 #### Remarks
 
 **The naming rule belongs to the side that writes the table.** Before this capability,
-`@aiao/rxdb-plugin-working-tree`'s versioned domain re-assembled the sqlite family's folding rule by `'$'` itself.
+`@aiao/rx-plugin-working-tree`'s versioned domain re-assembled the sqlite family's folding rule by `'$'` itself.
 A copied rule does not error when the original changes, it just starts computing wrong — and the consequence of computing wrong is one-directional:
 the raw write gate fails to recognize a version-controlled table and **silently lets through** a write that bypasses capture.
 

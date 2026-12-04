@@ -4,8 +4,8 @@ import {
   StorageFileMeta,
   StorageMimeTypeMissingError,
   StorageOfflineError
-} from '@aiao/rxdb-plugin-storage';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+} from '@aiao/rx-plugin-storage';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { useRxDB } from '@aiao/rx-vue';
 import { formatFileSize } from '@aiao/utils';
 import { Cloud, CloudDownload, Download, FileText, RefreshCw, Trash2, Wifi, WifiOff } from '@lucide/vue';

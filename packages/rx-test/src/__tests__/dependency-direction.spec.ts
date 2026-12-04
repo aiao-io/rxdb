@@ -49,6 +49,6 @@ describe('@aiao/rx-test dependency direction', () => {
     // 白名单而不是「只要不在黑名单就行」：新增一个工作区依赖必须在这里露面，
     // 连同「本包测的是它的契约」这个理由一起过一次 review。
     const workspaceDependencies = runtimeDependencies.filter(name => name.startsWith('@aiao/'));
-    expect(workspaceDependencies.toSorted()).toEqual(['@aiao/rx', '@aiao/rxdb-plugin-tree']);
+    expect(workspaceDependencies.toSorted()).toEqual(['@aiao/rx', '@aiao/rx-plugin-tree']);
   });
 });

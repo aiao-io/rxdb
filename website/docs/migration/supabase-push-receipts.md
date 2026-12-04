@@ -72,7 +72,7 @@ abstract mergeChanges(
 
 ### 推送仓库现在会校验 `results`
 
-`@aiao/rxdb-plugin-sync` 的推送仓库不再信任远端「什么都不说」：它对 `results` 做覆盖检查，三种情况都会让整轮推送失败、水位线不推进：
+`@aiao/rx-plugin-sync` 的推送仓库不再信任远端「什么都不说」：它对 `results` 做覆盖检查，三种情况都会让整轮推送失败、水位线不推进：
 
 - **缺失**：`changes` 里某条源变更的 `localId` 没出现在 `results` 里；
 - **重复**：同一个 `localId` 出现了不止一次；
@@ -93,7 +93,7 @@ abstract mergeChanges(
 - 推送提交时，被拒**实体**（不是单条变更，是该实体本批全部被拒的源变更一起）会被对齐为远端当前值：远端还有这行就整行覆盖为远端值，远端已经没有就把本地那行删掉；对齐不产生新的本地变更、不进撤销栈。
 - 被拒不是永久的：下一次有新的本地修改经过正常推送流程重新判定，远端权限或数据变化后完全可能变为 `applied`。
 
-框架侧经 `SyncState.lastRejections` 读取最近一轮的被拒列表（三框架 `useSyncState()` 对称暴露），完整字段、语义与跨重启查询示例见 [`@aiao/rxdb-plugin-sync` 的「被拒的推送」](../plugins/rxdb-plugin-sync/README.md#被拒的推送)，这里不重复。
+框架侧经 `SyncState.lastRejections` 读取最近一轮的被拒列表（三框架 `useSyncState()` 对称暴露），完整字段、语义与跨重启查询示例见 [`@aiao/rx-plugin-sync` 的「被拒的推送」](../plugins/rx-plugin-sync/README.md#被拒的推送)，这里不重复。
 
 ## 系统模式 6 → 7
 
@@ -104,7 +104,7 @@ abstract mergeChanges(
 这次改动同时动了参考 SQL 与客户端，**必须先执行新版 SQL，再升级客户端依赖**：
 
 1. 在 Supabase 数据库执行新版 `docker/sql/04-rxdb-utils-functions.sql`。`rxdb_mutations` 从 5 参签名换成 6 参签名，新增的第 6 个参数 `p_receipts boolean DEFAULT false` 带默认值，旧客户端按名匹配到前 5 个参数，行为不变。
-2. 升级客户端依赖 `@aiao/rx-adapter-supabase`（连带 `@aiao/rx`、`@aiao/rxdb-plugin-sync`，若要读 `lastRejections` 还要升级对应框架绑定包）。
+2. 升级客户端依赖 `@aiao/rx-adapter-supabase`（连带 `@aiao/rx`、`@aiao/rx-plugin-sync`，若要读 `lastRejections` 还要升级对应框架绑定包）。
 
 反过来做（先升级客户端）会在推送时直接报错，见下节。
 
@@ -132,5 +132,5 @@ Failed to merge changes: Could not find the function public.rxdb_mutations(p_cha
 ## 参考
 
 - [Supabase 适配器](../adapters/supabase.md)
-- [`@aiao/rxdb-plugin-sync` · 被拒的推送](../plugins/rxdb-plugin-sync/README.md#被拒的推送)
+- [`@aiao/rx-plugin-sync` · 被拒的推送](../plugins/rx-plugin-sync/README.md#被拒的推送)
 - [Supabase 修改推送语义迁移](./supabase-update-push.md)：上一次改动 `rxdb_mutations` 签名时走的同一套「先 SQL 后客户端」升级顺序

@@ -1,5 +1,5 @@
 import type { RxDB } from '@aiao/rx';
-import { joinDirectoryAndFileName, type StorageFileMeta } from '@aiao/rxdb-plugin-storage';
+import { joinDirectoryAndFileName, type StorageFileMeta } from '@aiao/rx-plugin-storage';
 import { signal, type WritableSignal } from '@angular/core';
 import { fileError, type FileMessage } from '@modules/demo-i18n/files';
 import { mapStorageEntry, pruneSelectedPaths, sortAllFiles, sortMappedEntries } from './storage-page.helpers';

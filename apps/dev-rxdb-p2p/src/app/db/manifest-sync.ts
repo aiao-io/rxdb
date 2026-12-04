@@ -5,7 +5,7 @@
  * @remarks
  * 失败不吞：写进 `status$` 显示在界面上，下一次成功才清掉。
  */
-import { P2P_FILE_MANIFEST_ENTITY } from '@aiao/rxdb-plugin-p2p';
+import { P2P_FILE_MANIFEST_ENTITY } from '@aiao/rx-plugin-p2p';
 import { BehaviorSubject } from 'rxjs';
 
 /** 触发拉取的远端事件（`@aiao/rx` 的 `ENTITY_REMOTE_*`）。 */

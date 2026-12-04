@@ -1316,7 +1316,7 @@ The logical names (the base class's list) plus the name this family actually cre
 #### Remarks
 
 The entire point of the override is to **keep the rules in one place**: names come from get\_table\_name\_by\_metadata,
-the same function used by table creation, queries and triggers. Before it, `@aiao/rxdb-plugin-working-tree`'s
+the same function used by table creation, queries and triggers. Before it, `@aiao/rx-plugin-working-tree`'s
 versioned domains assembled their own copy by splitting on `'$'`; when the assembly changed, that copy did not error — it just stopped recognizing the table, so the
 raw-write gate silently let it through.
 

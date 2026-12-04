@@ -35,18 +35,18 @@ The current app batch does not implement independent replication, nor does it su
 
 The direct dependencies are as listed in the template [package.json](https://github.com/aiao-io/rxdb/blob/main/apps/rxdb-admin-template-react/package.json):
 
-| Package                                                       | Role in the template                                          |
-| ------------------------------------------------------------- | ------------------------------------------------------------- |
-| `@aiao/rx`                                                    | Entities, metadata, and database                              |
-| `@aiao/rx-adapter-sqlite-wasm`                                | Adapter used by current local persistence, search, and backup |
-| `@aiao/rx-react`                                              | Provider and reactive queries                                 |
-| `@aiao/rx-model-react`                                        | Model-driven entity UI                                        |
-| `@aiao/rxdb-admin` / `@aiao/rxdb-admin-react`                 | Admin shell, layout, and preferences                          |
-| `@aiao/rxdb-plugin-history`                                   | Form history and undo / redo                                  |
-| `@aiao/rxdb-plugin-search` / `@aiao/rxdb-plugin-search-react` | Full-text search                                              |
-| `@aiao/rxdb-devtools`                                         | Debug entry for development mode                              |
-| `@aiao/rx-test`                                               | E2E database isolation naming helper for the current repo     |
-| `lucide-react` / `rxjs`                                       | Icons and the reactive runtime                                |
+| Package                                                   | Role in the template                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------- |
+| `@aiao/rx`                                                | Entities, metadata, and database                              |
+| `@aiao/rx-adapter-sqlite-wasm`                            | Adapter used by current local persistence, search, and backup |
+| `@aiao/rx-react`                                          | Provider and reactive queries                                 |
+| `@aiao/rx-model-react`                                    | Model-driven entity UI                                        |
+| `@aiao/rx-admin` / `@aiao/rx-admin-react`                 | Admin shell, layout, and preferences                          |
+| `@aiao/rx-plugin-history`                                 | Form history and undo / redo                                  |
+| `@aiao/rx-plugin-search` / `@aiao/rx-plugin-search-react` | Full-text search                                              |
+| `@aiao/rx-devtools`                                       | Debug entry for development mode                              |
+| `@aiao/rx-test`                                           | E2E database isolation naming helper for the current repo     |
+| `lucide-react` / `rxjs`                                   | Icons and the reactive runtime                                |
 
 Style development dependencies are Tailwind, daisyUI, and `@tailwindcss/vite`. React, React DOM, React Router, Vite, TypeScript,
 and the related types and tooling come from the current workspace configuration. This list records the in-repo wiring, not a complete standalone project dependency table validated by an out-of-repo install.
@@ -106,8 +106,8 @@ uses the following entries and then declares the available themes through the da
 ```css
 @import 'tailwindcss';
 @import '@aiao/rx-model-react/tailwind.css';
-@import '@aiao/rxdb-admin-react/tailwind.css';
-@import '@aiao/rxdb-admin/admin.css';
+@import '@aiao/rx-admin-react/tailwind.css';
+@import '@aiao/rx-admin/admin.css';
 ```
 
 Tailwind must scan the utility classes used inside the package components. For the model components' published build style requirements see the

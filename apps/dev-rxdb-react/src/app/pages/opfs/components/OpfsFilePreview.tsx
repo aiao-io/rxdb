@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 /**
  * OPFS 文件预览组件
  */

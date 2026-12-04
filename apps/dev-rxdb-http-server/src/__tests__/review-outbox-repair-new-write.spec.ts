@@ -1,4 +1,4 @@
-import { countQueryCacheOutbox, flushQueryCacheOutbox, pendingQueryCacheWriteIds } from '@aiao/rxdb-plugin-sync';
+import { countQueryCacheOutbox, flushQueryCacheOutbox, pendingQueryCacheWriteIds } from '@aiao/rx-plugin-sync';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { createReviewHttpSqlite, META, ONE, ORIGINAL, TARGET_ID } from './fixtures/review-http-sqlite-harness.ts';

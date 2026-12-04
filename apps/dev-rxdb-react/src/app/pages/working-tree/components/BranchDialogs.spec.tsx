@@ -1,4 +1,4 @@
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { createPortal } from 'react-dom';
 import { describe, expect, it, vi } from 'vitest';

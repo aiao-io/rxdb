@@ -97,7 +97,7 @@ The package exports entity metadata, repositories, queries, transactions, migrat
 Use `@aiao/rx/testing` for test helpers. Run the core package tests with:
 
 ```bash
-pnpm nx test rxdb --run
+pnpm nx test rx --run
 ```
 
 Read the [English entity model and adapter documentation](https://rxdb.aiao.io/en/docs/getting-started/) for the complete setup path. Chinese readers can use [README.zh-CN.md](https://github.com/aiao-io/rxdb/blob/main/packages/rx/README.zh-CN.md).

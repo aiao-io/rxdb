@@ -21,8 +21,8 @@ and `Repository` ([Repository](../classes/Repository.md)) layers "sync + transac
 ## Extended by
 
 - [`QueryCachePrimary`](QueryCachePrimary.md)
-- [`IGraphRepository`](../../rxdb-plugin-graph/interfaces/IGraphRepository.md)
-- [`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md)
+- [`IGraphRepository`](../../rx-plugin-graph/interfaces/IGraphRepository.md)
+- [`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md)
 
 ## Type Parameters
 

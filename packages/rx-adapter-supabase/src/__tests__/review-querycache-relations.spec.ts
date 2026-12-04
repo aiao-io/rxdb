@@ -7,10 +7,10 @@ import {
   type RuleGroup
 } from '@aiao/rx';
 import { RxDBAdapterWaSqlite, sqliteGetTableNameByMetadata } from '@aiao/rx-adapter-wa-sqlite';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { ENTITIES, User, type UserStaticTypes } from '@aiao/rx-test/shop';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterSupabase } from '../RxDBAdapterSupabase.js';

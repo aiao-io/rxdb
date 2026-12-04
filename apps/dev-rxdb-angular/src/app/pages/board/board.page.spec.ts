@@ -1,5 +1,5 @@
-import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rxdb-plugin-board';
-import { seedReleaseBoardDataset } from '@aiao/rxdb-plugin-board/testing';
+import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rx-plugin-board';
+import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
 import { APP_BASE_HREF } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

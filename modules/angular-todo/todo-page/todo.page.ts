@@ -3,8 +3,8 @@ import { getEntityStatus, reorderTargetForMove, RxDB, type UUID } from '@aiao/rx
 // 本模块**不**装插件 —— 它拿的是宿主注入的 `RxDB`，装插件是宿主 `setup_rxdb_*.ts` 的活；
 // 这里只借 `declare module '@aiao/rx'` 的类型声明，`import type` 在 emit 时整句擦除。
 import { useAction, useFindAll } from '@aiao/rx-angular';
+import type {} from '@aiao/rx-plugin-history';
 import { Task, TaskStaticTypes } from '@aiao/rx-test/entities';
-import type {} from '@aiao/rxdb-plugin-history';
 import { FixedRowDrag, type FixedRowDragState, type FixedRowDrop, nextMacroTask } from '@aiao/utils';
 import { ScrollDispatcher, ScrollingModule } from '@angular/cdk/scrolling';
 import { AsyncPipe, isPlatformBrowser } from '@angular/common';

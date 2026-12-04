@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { useRxDB } from '@aiao/rx-vue';
 import { onScopeDispose, shallowRef } from 'vue';
 import { RouterLink } from 'vue-router';

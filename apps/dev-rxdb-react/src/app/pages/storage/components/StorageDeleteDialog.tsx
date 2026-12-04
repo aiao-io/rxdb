@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { STORAGE_TESTID } from '@aiao/utils';
 import type { FileDeleteTarget } from '@modules/demo-i18n/files';
 import { AlertTriangle, Trash2 } from 'lucide-react';

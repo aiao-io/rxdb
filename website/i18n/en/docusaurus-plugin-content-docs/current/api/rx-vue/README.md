@@ -128,7 +128,7 @@ Basic query APIs:
 
 Graph APIs: `useGraphNeighbors`, `useCountNeighbors`, `useGraphPaths`. Entities still need the corresponding RxDB graph capability installed and configured.
 
-Tree queries (`useFindDescendants`, `useCountDescendants`, `useFindAncestors`, `useCountAncestors`) are not in this package; they are provided by [`@aiao/rxdb-plugin-tree-vue`](../rxdb-plugin-tree-vue/README.md).
+Tree queries (`useFindDescendants`, `useCountDescendants`, `useFindAncestors`, `useCountAncestors`) are not in this package; they are provided by [`@aiao/rx-plugin-tree-vue`](../rx-plugin-tree-vue/README.md).
 
 ## Infinite scroll
 

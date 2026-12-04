@@ -18,8 +18,8 @@ found_range: project
 created: 2026-11-08
 updated: 2026-11-09
 anchors:
-  - 'packages/rxdb-taro/src/realm-plugin.ts#USE_STRICT_DIRECTIVE'
-  - 'packages/rxdb-taro/src/realm-plugin.ts#afterDirective'
+  - 'packages/rx-taro/src/realm-plugin.ts#USE_STRICT_DIRECTIVE'
+  - 'packages/rx-taro/src/realm-plugin.ts#afterDirective'
 affected_projects: []
 related_findings: []
 pr: null
@@ -35,10 +35,10 @@ pr: null
 
 证据快照：`0ffa3c419fcc59dc3e13d695ca4658116134bfa0`。
 
-- `packages/rxdb-taro/src/realm-plugin.ts:55` 的 USE_STRICT_DIRECTIVE 只跳过空白，要求 use strict 是最前面的字符串，既不跳过注释，也不遍历完整指令序言。
+- `packages/rx-taro/src/realm-plugin.ts:55` 的 USE_STRICT_DIRECTIVE 只跳过空白，要求 use strict 是最前面的字符串，既不跳过注释，也不遍历完整指令序言。
 - 第 58–62 行 afterDirective 未匹配就直接 statements + code；第 92 行将此操作用于所有需要 realm 的非入口 chunk。前置语句把原严格指令变成普通表达式。
 - 第 87 行的抖音入口检测复用同一正则，因此带 banner 的严格入口未按公开契约拒绝，随后注入还会静默破坏其严格模式。
-- `packages/rxdb-taro/src/__tests__/realm-plugin.spec.ts` 验证了直接开头的 use strict、普通字符串和函数内指令，但没有注释/banner 或其他前置指令的用例。
+- `packages/rx-taro/src/__tests__/realm-plugin.spec.ts` 验证了直接开头的 use strict、普通字符串和函数内指令，但没有注释/banner 或其他前置指令的用例。
 
 本组 `repro-taro-realm-strict-banner.mjs` 直接导入冻结源码（Node 原生剥离 TS 类型），调用真实 generateBundle，再在独立 Node vm realm 中执行改写后的 CJS chunk。普通函数 this 是否为 undefined 的对照输出：
 
@@ -80,9 +80,9 @@ pr: null
 - 输出快照：工作区树 `1bf4ea446ccf17e5d72ffca4b5b7cba1dc23baa7`（`ai-review snapshot --worktree`，基于 `bad25587`（外部自动提交，含各组 WIP））
 - 状态：Open → Fixed
 - 结论：成立，P2 维持。`USE_STRICT_DIRECTIVE` 只锚定开头空白后的 `use strict`：前面有版权 banner、行注释或别的指令时插入点落到指令之前，chunk 静默变成非严格；抖音入口的严格模式拒绝同样被绕过。复核另发现记录未列的一处：末条指令没写分号、靠换行结束时，旧实现把语句紧贴在字符串后面插入，得到 `"use strict"var …` 的语法错误。修法：新增内部模块 `directive-prologue.ts`，按 ECMAScript 词法跳过空白、行终结符（含 U+2028 / U+2029）、行 / 块注释与开头 hashbang，逐条读字符串指令，显式分号、文件末尾或「换行后接一条新语句」才算指令结束；拿不准（换行后接运算符、括号、`in` / `instanceof` 等可能续成表达式的记号）一律判不是指令，避免改掉表达式语义。插入点放在整段序言之后，末条指令无分号时先补分号；抖音入口改按序言里是否有逐字的 `use strict` 判定，转义写法不算。没有引入解析器依赖。
-- 改动：新增 `packages/rxdb-taro/src/directive-prologue.ts`（`scanDirectivePrologue`，不从包入口导出）；`packages/rxdb-taro/src/realm-plugin.ts`（`afterDirective` 与抖音入口判定改用扫描结果）；回归 `packages/rxdb-taro/src/__tests__/realm-plugin.spec.ts` 新增「指令序言」一组 8 条（块注释 banner、行注释、前置 `use client`、指令间夹注释、无分号换行，均在 Node vm 里按 CommonJS 函数体执行断言仍是严格模式；非严格 chunk 与续成表达式的字符串插在最前；转义写法不是严格指令；抖音入口 banner / 前置指令后的 `use strict` 照样拒绝），新增 `packages/rxdb-taro/src/__tests__/directive-prologue.spec.ts` 16 条覆盖扫描器各分支。原有「函数体内 use strict 不影响顶层」等用例保留不变。
+- 改动：新增 `packages/rx-taro/src/directive-prologue.ts`（`scanDirectivePrologue`，不从包入口导出）；`packages/rx-taro/src/realm-plugin.ts`（`afterDirective` 与抖音入口判定改用扫描结果）；回归 `packages/rx-taro/src/__tests__/realm-plugin.spec.ts` 新增「指令序言」一组 8 条（块注释 banner、行注释、前置 `use client`、指令间夹注释、无分号换行，均在 Node vm 里按 CommonJS 函数体执行断言仍是严格模式；非严格 chunk 与续成表达式的字符串插在最前；转义写法不是严格指令；抖音入口 banner / 前置指令后的 `use strict` 照样拒绝），新增 `packages/rx-taro/src/__tests__/directive-prologue.spec.ts` 16 条覆盖扫描器各分支。原有「函数体内 use strict 不影响顶层」等用例保留不变。
 - 验证：修复前红：`npx vitest run --coverage.enabled=false src/__tests__/realm-plugin.spec.ts` 新增 8 条全部失败（4 条 chunk 变非严格，无分号用例得到 `"use strict"var __rxdbRealm=…`，转义用例插入点错误，抖音入口未拒绝）。修复后绿：rxdb-taro 全部 9 个文件 96 条通过；`npx tsc -p tsconfig.lib.json --noEmit` 无错误，改动文件 eslint（max-warnings 0）通过。`tsconfig.spec.json --noEmit` 对新文件报 TS6305（项目引用要求 `dist/directive-prologue.d.ts`，本轮禁止重建 dist）；改用仓库被忽略的 `tmp/` 下不带项目引用的临时配置对两个 spec 与两个源文件做类型检查，无错误，临时配置已删除。未跑真实 Taro / 真机构建。
-- 剩余事项：主会话重建 rxdb-taro dist 后复跑 `tsc -p packages/rxdb-taro/tsconfig.spec.json --noEmit`（预期 TS6305 消失）。
+- 剩余事项：主会话重建 rxdb-taro dist 后复跑 `tsc -p packages/rx-taro/tsconfig.spec.json --noEmit`（预期 TS6305 消失）。
 
 ### EV-01a1c08283d27b8f83f0721601fbc8a7：复核
 

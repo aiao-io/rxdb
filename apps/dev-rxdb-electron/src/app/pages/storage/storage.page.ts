@@ -1,5 +1,5 @@
 import { RxDB } from '@aiao/rx';
-import { StorageBackendError, type StorageBrowserEntry } from '@aiao/rxdb-plugin-storage';
+import { StorageBackendError, type StorageBrowserEntry } from '@aiao/rx-plugin-storage';
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 
 /**

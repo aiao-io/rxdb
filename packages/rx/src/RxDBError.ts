@@ -140,12 +140,12 @@ export class RxDBLocalAdapterCapabilityError extends RxDBError {
  * 声明了某个策略、却没装提供它的插件。
  *
  * @remarks
- * US-025 阶段 B 把 QueryCache 读引擎搬进 `@aiao/rxdb-plugin-querycache`，但
+ * US-025 阶段 B 把 QueryCache 读引擎搬进 `@aiao/rx-plugin-querycache`，但
  * `SyncType.QueryCache` 这个取值留在核心（策略轴闭合，`Repository` 的分支要靠它判定）。
  * 缺口因此是结构性的：配置写得出来，实现可能不在。
  *
  * 阶段 D 之后同一个实体有**两个**这样的缺口：读引擎在 querycache 插件，出站队列在
- * `@aiao/rxdb-plugin-sync`。两处各抛各的，靠 {@link RxDBMissingPluginError.subject} 区分 ——
+ * `@aiao/rx-plugin-sync`。两处各抛各的，靠 {@link RxDBMissingPluginError.subject} 区分 ——
  * 装了一个没装另一个的人，读到的必须是还缺哪一半，而不是一句对他已经不成立的
  * 「引擎没装」。
  *
@@ -155,7 +155,7 @@ export class RxDBLocalAdapterCapabilityError extends RxDBError {
  *
  * @example
  * ```typescript
- * import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
+ * import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
  *
  * rxdb.use(rxDBPluginQueryCache);
  * await rxdb.connect('sqlite');
@@ -197,7 +197,7 @@ export class RxDBMissingPluginError extends RxDBError {
  * 同批执行只会得到「一半进了变更历史、一半没有」，因此在入口拒绝，由调用方分批。
  *
  * `code` 而非 `name` 是本类的判别位：该字符串由 `US-306 FR-046` 指定，跨故事复用，
- * 不得改名。它也是 `@aiao/rxdb-plugin-working-tree` 那张 `CommitErrorCode` 码表里的一条——
+ * 不得改名。它也是 `@aiao/rx-plugin-working-tree` 那张 `CommitErrorCode` 码表里的一条——
  * 但**本类先于那张表存在**，而且本类属于核心：核心为了一个字符串反向依赖插件，等于把
  * 「不装插件」这件事变成不可能。所以这里写字面量，不从码表取。
  *

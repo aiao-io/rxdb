@@ -10,7 +10,7 @@ import { I18nPipe } from '../../../pipes/i18n.pipe';
  * - 支持单击选择、双击打开、右键菜单
  */
 
-import { useI18nOptional } from '@aiao/rxdb-i18n-angular';
+import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output } from '@angular/core';
 import {

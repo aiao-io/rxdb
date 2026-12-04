@@ -1,6 +1,6 @@
 # Aiao 包组合知识（v0.0.28）
 
-事实摘要：`557a0c699e04aca585fe567a1d0ca3d981bdd560098c5b2b4385553d8ac8bf58`。本文件由事实源、manifest、插件源码与已验证样例生成。
+事实摘要：`9d30658d9a8e560ea78063e43290f9fa59acce8711721adf67dc4bd8ce2d054a`。本文件由事实源、manifest、插件源码与已验证样例生成。
 安装清单只包含此发布标签树里的包；工作区新增能力见同目录 JSON 的 development 部分。
 情景的插件组合与下方样例取自工作区源码（样例在 CI 中执行过），可能新于此发布标签。
 
@@ -30,37 +30,37 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 | @aiao/rx-adapter-wa-sqlite | backend | local | browser |  |
 | @aiao/rx-angular | binding |  | browser | angular |
 | @aiao/rx-client-generator | tool |  | node |  |
+| @aiao/rx-devtools | tool |  | browser |  |
 | @aiao/rx-model | model |  | browser, node |  |
 | @aiao/rx-model-angular | binding |  | browser | angular |
 | @aiao/rx-model-react | binding |  | browser | react |
 | @aiao/rx-model-vue | binding |  | browser | vue |
+| @aiao/rx-plugin-graph | plugin |  | browser, node |  |
+| @aiao/rx-plugin-history | plugin |  | browser, node |  |
+| @aiao/rx-plugin-querycache | plugin |  | browser, node |  |
+| @aiao/rx-plugin-replay | plugin |  | browser, node |  |
+| @aiao/rx-plugin-replay-angular | binding |  | browser | angular |
+| @aiao/rx-plugin-replay-react | binding |  | browser | react |
+| @aiao/rx-plugin-replay-vue | binding |  | browser | vue |
+| @aiao/rx-plugin-search | plugin |  | browser, node |  |
+| @aiao/rx-plugin-search-angular | binding |  | browser | angular |
+| @aiao/rx-plugin-search-react | binding |  | browser | react |
+| @aiao/rx-plugin-search-vue | binding |  | browser | vue |
+| @aiao/rx-plugin-storage | plugin |  | browser, node |  |
+| @aiao/rx-plugin-sync | plugin |  | browser, node |  |
+| @aiao/rx-plugin-tree | plugin |  | browser, node |  |
+| @aiao/rx-plugin-tree-angular | binding |  | browser | angular |
+| @aiao/rx-plugin-tree-react | binding |  | browser | react |
+| @aiao/rx-plugin-tree-vue | binding |  | browser | vue |
+| @aiao/rx-plugin-working-tree | plugin |  | browser, node |  |
+| @aiao/rx-plugin-working-tree-angular | binding |  | browser | angular |
+| @aiao/rx-plugin-working-tree-react | binding |  | browser | react |
+| @aiao/rx-plugin-working-tree-vue | binding |  | browser | vue |
+| @aiao/rx-plugin-workspace | plugin |  | browser |  |
 | @aiao/rx-react | binding |  | browser | react |
+| @aiao/rx-taro | tool |  | node, miniprogram |  |
 | @aiao/rx-test | tool |  | browser, node |  |
 | @aiao/rx-vue | binding |  | browser | vue |
-| @aiao/rxdb-devtools | tool |  | browser |  |
-| @aiao/rxdb-plugin-graph | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-history | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-querycache | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-replay | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-replay-angular | binding |  | browser | angular |
-| @aiao/rxdb-plugin-replay-react | binding |  | browser | react |
-| @aiao/rxdb-plugin-replay-vue | binding |  | browser | vue |
-| @aiao/rxdb-plugin-search | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-search-angular | binding |  | browser | angular |
-| @aiao/rxdb-plugin-search-react | binding |  | browser | react |
-| @aiao/rxdb-plugin-search-vue | binding |  | browser | vue |
-| @aiao/rxdb-plugin-storage | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-sync | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-tree | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-tree-angular | binding |  | browser | angular |
-| @aiao/rxdb-plugin-tree-react | binding |  | browser | react |
-| @aiao/rxdb-plugin-tree-vue | binding |  | browser | vue |
-| @aiao/rxdb-plugin-working-tree | plugin |  | browser, node |  |
-| @aiao/rxdb-plugin-working-tree-angular | binding |  | browser | angular |
-| @aiao/rxdb-plugin-working-tree-react | binding |  | browser | react |
-| @aiao/rxdb-plugin-working-tree-vue | binding |  | browser | vue |
-| @aiao/rxdb-plugin-workspace | plugin |  | browser |  |
-| @aiao/rxdb-taro | tool |  | node, miniprogram |  |
 | @aiao/utils | standalone |  | browser, node, electron, tauri, miniprogram |  |
 
 ## 组合情景
@@ -113,7 +113,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 
 ### 图插件
 
-必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rxdb-plugin-graph
+必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-graph
 
 插件（顺序不限）：rxDBPluginGraph
 
@@ -125,7 +125,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 
 ### HTTP QueryCache
 
-必需包：@aiao/rx、@aiao/rx-adapter-http、@aiao/rx-adapter-wa-sqlite、@aiao/rxdb-plugin-history、@aiao/rxdb-plugin-querycache、@aiao/rxdb-plugin-sync
+必需包：@aiao/rx、@aiao/rx-adapter-http、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-history、@aiao/rx-plugin-querycache、@aiao/rx-plugin-sync
 
 插件（顺序不限）：rxDBPluginHistory、rxDBPluginQueryCache、rxDBPluginSync
 
@@ -150,7 +150,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 
 ### 双向同步
 
-必需包：@aiao/rx、@aiao/rx-adapter-supabase、@aiao/rx-adapter-wa-sqlite、@aiao/rxdb-plugin-history、@aiao/rxdb-plugin-sync
+必需包：@aiao/rx、@aiao/rx-adapter-supabase、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-history、@aiao/rx-plugin-sync
 
 插件（顺序不限）：rxDBPluginHistory、rxDBPluginSync
 
@@ -163,7 +163,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 
 ### 树插件
 
-必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rxdb-plugin-tree
+必需包：@aiao/rx、@aiao/rx-adapter-wa-sqlite、@aiao/rx-plugin-tree
 
 插件（顺序不限）：rxDBPluginTree
 
@@ -179,7 +179,7 @@ shared-impl 与 capability 不占后端槽位，tool 与 standalone 不要求 Rx
 下方开发依赖包含 TypeScript、Node 与 PGlite 公共声明所需的 Emscripten 类型。执行 `tsc` 后用 `node` 运行输出文件。
 
 ```sh
-pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rxdb-plugin-history@^0.0.28
+pnpm add @aiao/rx@^0.0.28 @aiao/rx-adapter-pglite@^0.0.28 @aiao/rx-plugin-history@^0.0.28
 pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```
 
@@ -201,7 +201,7 @@ pnpm add -D typescript@~6.0.3 @types/node@^26.6.11 @types/emscripten@^1.41.6
 ```ts
 import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import assert from 'node:assert/strict';
 
 @Entity({

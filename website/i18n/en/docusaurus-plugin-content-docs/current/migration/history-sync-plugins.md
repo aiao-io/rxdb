@@ -1,30 +1,30 @@
 # History and sync package split
 
-History / undo-redo / branches moved from `@aiao/rx` into `@aiao/rxdb-plugin-history`, and push/pull sync moved into `@aiao/rxdb-plugin-sync`. **This is a breaking change**: core no longer auto-creates `versionManager`, and the sync methods moved to a new mount point.
+History / undo-redo / branches moved from `@aiao/rx` into `@aiao/rx-plugin-history`, and push/pull sync moved into `@aiao/rx-plugin-sync`. **This is a breaking change**: core no longer auto-creates `versionManager`, and the sync methods moved to a new mount point.
 
 Applications that only use local storage and never touch history or sync are unaffected and can upgrade as-is.
 
 ## First decide which packages you need
 
-| Capability in use                                              | Packages needed                                                  |
-| -------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Local reads and writes only                                    | No plugin                                                        |
-| Undo/redo / history queries / branches (`rxdb.versionManager`) | `@aiao/rxdb-plugin-history`                                      |
-| Push/pull sync (`syncRepository` / `push` / `pull`, etc.)      | `+ @aiao/rxdb-plugin-sync`                                       |
-| `SyncType.QueryCache` entities                                 | `+ @aiao/rxdb-plugin-querycache` (all three together, see below) |
+| Capability in use                                              | Packages needed                                                |
+| -------------------------------------------------------------- | -------------------------------------------------------------- |
+| Local reads and writes only                                    | No plugin                                                      |
+| Undo/redo / history queries / branches (`rxdb.versionManager`) | `@aiao/rx-plugin-history`                                      |
+| Push/pull sync (`syncRepository` / `push` / `pull`, etc.)      | `+ @aiao/rx-plugin-sync`                                       |
+| `SyncType.QueryCache` entities                                 | `+ @aiao/rx-plugin-querycache` (all three together, see below) |
 
 The sync plugin declares `inject: ['plugin:history']`: the history plugin is a hard prerequisite before it can become active. **Installing sync requires installing history too.** With only sync installed, the host does not install it and warns once; the `rxdb.syncManager` slot therefore does not exist.
 
 ## 1. Install and register
 
 ```bash
-pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
+pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync
 ```
 
 ```diff
  import { RxDB, SyncType } from '@aiao/rx';
-+import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-+import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
++import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
++import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
  const rxdb = new RxDB({ dbName: 'my-app', entities: [Todo] , sync: { … } });
  rxdb.adapter('wa-sqlite', /* … */).adapter('supabase', /* … */);
@@ -103,7 +103,7 @@ Without the plugins installed, reading either slot yields `undefined`, **not** a
 
 | Symptom                                                                         | Cause                                                                                |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Type does not exist at the import (`Property 'versionManager' …`)               | `@aiao/rxdb-plugin-history` is not installed                                         |
+| Type does not exist at the import (`Property 'versionManager' …`)               | `@aiao/rx-plugin-history` is not installed                                           |
 | Type exists, runtime `undefined`                                                | The package is installed but not `use()`d, or `await connect()` has not happened yet |
 | `rxdb.syncManager` is always `undefined`, one dependency warning in the console | Sync is installed but history is not                                                 |
 | `versionManager.syncRepository is not a function`                               | Sync methods moved to `syncManager` (see the table above)                            |

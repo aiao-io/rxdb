@@ -99,7 +99,7 @@
         "prepare-html",
         {
           "target": "build",
-          "projects": ["rxdb-admin-angular", "rx-model-angular", "rx-angular", "rxdb-i18n-angular"]
+          "projects": ["rx-admin-angular", "rx-model-angular", "rx-angular", "rx-i18n-angular"]
         }
       ]
     },
@@ -142,7 +142,7 @@
       "dependsOn": [
         {
           "target": "build",
-          "projects": ["rxdb-admin"]
+          "projects": ["rx-admin"]
         }
       ]
     },

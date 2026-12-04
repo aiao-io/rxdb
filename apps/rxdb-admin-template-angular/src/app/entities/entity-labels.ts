@@ -1,4 +1,4 @@
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { I18n } from '@aiao/rx-i18n';
 import { domainModelZhMessages } from '../i18n/domain-messages';
 import type { WorkbenchEntityEntry } from './entity-registry';
 

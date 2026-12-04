@@ -1,4 +1,4 @@
-import type { CommitChangeSetPage, CommitLogEntry, WorkingTreeQueryState } from '@aiao/rxdb-plugin-working-tree';
+import type { CommitChangeSetPage, CommitLogEntry, WorkingTreeQueryState } from '@aiao/rx-plugin-working-tree';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import {

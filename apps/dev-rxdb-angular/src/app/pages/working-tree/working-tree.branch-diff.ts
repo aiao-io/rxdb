@@ -5,8 +5,8 @@ import type {
   MergePreview,
   MergePreviewConflict,
   MergePreviewEntry
-} from '@aiao/rxdb-plugin-history';
-import type { WorkingTreeDiffEntry } from '@aiao/rxdb-plugin-working-tree';
+} from '@aiao/rx-plugin-history';
+import type { WorkingTreeDiffEntry } from '@aiao/rx-plugin-working-tree';
 import { formatFieldValue } from './working-tree.diff-format';
 import { gdEntryPath } from './working-tree.gd';
 

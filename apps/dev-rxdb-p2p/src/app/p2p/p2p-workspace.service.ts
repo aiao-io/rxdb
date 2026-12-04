@@ -21,7 +21,7 @@ import {
   type P2PPrincipal,
   type P2PProtocol,
   type P2PServerFallback
-} from '@aiao/rxdb-plugin-p2p';
+} from '@aiao/rx-plugin-p2p';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { fallbackSource } from '../../../shared/fallback-source';
 import type { ReportCategory } from '../../../shared/reporting-protocol';

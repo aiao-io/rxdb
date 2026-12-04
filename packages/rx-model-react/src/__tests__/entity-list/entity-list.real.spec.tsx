@@ -3,7 +3,7 @@
  *
  * 覆盖 namespace/name → useInfiniteScroll 无限滚动加载、行内编辑批量合并
  * （真实 VTable 事件 → onCellChanged → enqueue → entityManager.mutations）、
- * 撤销/重做（真实 @aiao/rxdb-plugin-history）、筛选弹层（QueryBuilder）、
+ * 撤销/重做（真实 @aiao/rx-plugin-history）、筛选弹层（QueryBuilder）、
  * 选择模式 onSelectionConfirmed 输出与行删除。数据源为 `@aiao/rx-test/entities`
  * 的 Todo 实体 + 内存本地适配器，查询语义全部来自 @aiao/rx 核心。
  *

@@ -14,7 +14,7 @@
   `TRUNCATE rxdb_change` 时，触发器 `rxdb_change_rotate_backend_id` 也会换一个新值。
 - 本地 `RxDBSync` 新增可空列 `remoteBackendId`（系统表结构 9，连接时自动补列）。第一次与远端交换数据时，
   已有的同步记录绑到远端当前的身份上，之后新建的记录在创建时就带上它。
-- `@aiao/rxdb-plugin-sync` 每次与远端交换数据之前先比对。只要有记录绑在别的身份上，同步就停下，本地数据一行不动：
+- `@aiao/rx-plugin-sync` 每次与远端交换数据之前先比对。只要有记录绑在别的身份上，同步就停下，本地数据一行不动：
   拉取、推送、待拉计数等入口抛 `RemoteBackendMismatchError`，错误同时写进 `rxdb.syncState` 的 `lastError`，
   三端的 `useSyncState()` 都能读到。
 - 同步途中被重建同样停下：拉回的每一轮、推送的回执在落库之前再比对一次，游标与推送水位都不推进。
@@ -29,7 +29,7 @@
 
 ```ts
 import { RxDBPartialSyncError } from '@aiao/rx';
-import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
+import { RemoteBackendMismatchError } from '@aiao/rx-plugin-sync';
 
 try {
   await rxdb.syncManager.sync();

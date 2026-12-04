@@ -37,7 +37,7 @@ INVEST 检查清单:
 订单页不能照抄前两页，dev 栈实测有两处挡着：
 
 - 写入跨实体。新建客户带证件时 [`#saveCustomerWithIdCard`](../../../apps/dev-rxdb-supabase/src/app/orders/orders.page.ts) 的 `saveMany`
-  记成一个含客户与证件的事务，单仓库作用域撤到它时 [`selectScopedHistories`](../../../packages/rxdb-plugin-history/src/scope-selection.ts)
+  记成一个含客户与证件的事务，单仓库作用域撤到它时 [`selectScopedHistories`](../../../packages/rx-plugin-history/src/scope-selection.ts)
   把它归进 `crossScope`；给订单项挂分类只记关联表一条，不在任何手写实体的作用域里。「几个仓库合起来」的作用域由
   [US-316](../collaboration/US-316-multi-repository-history-scope.md) 提供。
 - 删除带证件的客户，级联删掉的行各自是独立的历史项，撤销第一步就以 `FOREIGN KEY constraint failed` 失败。级联与源删除同一个事务由

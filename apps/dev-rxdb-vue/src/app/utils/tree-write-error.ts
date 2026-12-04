@@ -1,4 +1,4 @@
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { I18n } from '@aiao/rx-i18n';
 
 /**
  * 树页面（菜单 / 文件管理器）上的八类写入操作名（含拖放），只作内部身份。

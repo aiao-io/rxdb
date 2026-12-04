@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { STORAGE_TESTID } from '@aiao/utils';
 import {
   ChevronRight,
@@ -15,7 +15,7 @@ import {
   X
 } from '@lucide/vue';
 import { computed } from 'vue';
-import { normalizeDirectoryPath } from '@aiao/rxdb-plugin-storage';
+import { normalizeDirectoryPath } from '@aiao/rx-plugin-storage';
 
 const { t } = useI18n();
 

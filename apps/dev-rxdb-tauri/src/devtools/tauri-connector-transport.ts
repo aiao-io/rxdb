@@ -3,7 +3,7 @@ import {
   isDevToolsMessage,
   RXDB_DEVTOOLS_MESSAGE,
   type DevToolsConnectorTransport
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 import { invoke } from '@tauri-apps/api/core';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';

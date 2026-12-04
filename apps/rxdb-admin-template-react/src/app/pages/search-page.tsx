@@ -1,7 +1,7 @@
+import { useAdminStore } from '@aiao/rx-admin-react';
+import { useI18n } from '@aiao/rx-i18n-react';
+import { useSearch } from '@aiao/rx-plugin-search-react';
 import { useRxDB } from '@aiao/rx-react';
-import { useAdminStore } from '@aiao/rxdb-admin-react';
-import { useI18n } from '@aiao/rxdb-i18n-react';
-import { useSearch } from '@aiao/rxdb-plugin-search-react';
 import { useMemo } from 'react';
 import { entityDisplayName, fieldDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries } from '../entities/entity-registry';

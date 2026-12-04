@@ -136,7 +136,7 @@ export abstract class RepositoryGeneratorBase implements IRepositoryGenerator {
    *
    * @remarks
    * 树实体的基类与配套选项类型（`TreeAdjacencyListEntityBase` / `FindTreeOptions`）在
-   * `@aiao/rxdb-plugin-tree`；没有声明 specifier 的生成器一律落回 `@aiao/rx`。
+   * `@aiao/rx-plugin-tree`；没有声明 specifier 的生成器一律落回 `@aiao/rx`。
    */
   protected addTypeImport(context: GeneratorContext, name: string): void {
     addEntityBaseNamedImport(

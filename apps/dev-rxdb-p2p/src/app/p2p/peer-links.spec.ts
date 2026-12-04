@@ -5,7 +5,7 @@ import {
   type P2PPeerSession,
   type P2PSessionOptions,
   type P2PSessionState
-} from '@aiao/rxdb-plugin-p2p';
+} from '@aiao/rx-plugin-p2p';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SignalingPeer, SignalKind } from '../../../shared/signaling-protocol';
@@ -18,8 +18,8 @@ import {
 } from './signaling-client';
 
 const mocked = vi.hoisted(() => ({ open: vi.fn(), transport: vi.fn(), verifyKey: vi.fn(), authenticate: vi.fn() }));
-vi.mock('@aiao/rxdb-plugin-p2p', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb-plugin-p2p')>()),
+vi.mock('@aiao/rx-plugin-p2p', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx-plugin-p2p')>()),
   openP2PSession: mocked.open,
   createWebRTCTransport: mocked.transport
 }));

@@ -105,7 +105,7 @@ export const accountExists = async (request: APIRequestContext, userId: string):
   return response.status() === 200;
 };
 
-/** `holderId` 的派生：与 `p2p.holder_id` 及 `@aiao/rxdb-plugin-p2p` 的 `deriveHolderId` 相同。 */
+/** `holderId` 的派生：与 `p2p.holder_id` 及 `@aiao/rx-plugin-p2p` 的 `deriveHolderId` 相同。 */
 export const holderIdOf = async (principal: string, deviceId: string): Promise<string> => {
   const digest = new Uint8Array(
     await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([principal, deviceId])))

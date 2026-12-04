@@ -1,6 +1,6 @@
 # dev-rxdb-p2p
 
-`@aiao/rxdb-plugin-p2p` 的独立 demo（[US-707](../../requirements/stories/future/US-707-p2p-cross-runtime-e2e.md)）：
+`@aiao/rx-plugin-p2p` 的独立 demo（[US-707](../../requirements/stories/future/US-707-p2p-cross-runtime-e2e.md)）：
 同一个账号在两台设备（或两个浏览器）上登录，文件在设备之间经 WebRTC DataChannel 直传；
 「哪台设备有哪个文件」的持有声明经 `rxdb-plugin-sync` 与 Supabase 同步；没有在线持有者时回退服务器下载。
 

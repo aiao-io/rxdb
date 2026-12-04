@@ -1,7 +1,6 @@
 import { RxDBBranch, WorktreeTableSet, type MergeStrategy } from '@aiao/rx';
-import { useFindAll, useRxDB } from '@aiao/rx-react';
-import { useI18n } from '@aiao/rxdb-i18n-react';
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import { useI18n } from '@aiao/rx-i18n-react';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import type {
   CommitLogEntry,
   CommitResult,
@@ -11,9 +10,10 @@ import type {
   WorkingTreeRestoreFailureReason,
   WorkingTreeRestoreSessionInfo,
   Worktree
-} from '@aiao/rxdb-plugin-working-tree';
-import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rxdb-plugin-working-tree';
-import { useWorkingTree, useWorktrees } from '@aiao/rxdb-plugin-working-tree-react';
+} from '@aiao/rx-plugin-working-tree';
+import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rx-plugin-working-tree';
+import { useWorkingTree, useWorktrees } from '@aiao/rx-plugin-working-tree-react';
+import { useFindAll, useRxDB } from '@aiao/rx-react';
 import clsx from 'clsx';
 import { Check, ChevronDown, FolderGit2, GitBranch, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';

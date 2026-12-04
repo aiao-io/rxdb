@@ -17,7 +17,7 @@ const zhT = vi.hoisted(() => {
   };
 });
 
-vi.mock('@aiao/rxdb-i18n-vue', () => ({
+vi.mock('@aiao/rx-i18n-vue', () => ({
   useI18n: () => ({ t: zhT, locale: { value: 'zh-Hans' } }),
   useI18nOptional: () => ({ t: zhT, locale: { value: 'zh-Hans' } })
 }));

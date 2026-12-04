@@ -32,9 +32,9 @@
   "peerDependencies": {
     "@aiao/rx": "workspace:^",
     "@aiao/rx-angular": "workspace:^",
-    "@aiao/rxdb-i18n-angular": "workspace:^",
+    "@aiao/rx-i18n-angular": "workspace:^",
     "@aiao/rx-model": "workspace:^",
-    "@aiao/rxdb-plugin-history": "workspace:^",
+    "@aiao/rx-plugin-history": "workspace:^",
     "@angular/cdk": "22.2.6",
     "@angular/common": "22.2.4",
     "@angular/core": "22.2.4",
@@ -52,9 +52,9 @@
   "devDependencies": {
     "@aiao/rx": "workspace:*",
     "@aiao/rx-angular": "workspace:*",
-    "@aiao/rxdb-i18n-angular": "workspace:*",
+    "@aiao/rx-i18n-angular": "workspace:*",
     "@aiao/rx-model": "workspace:*",
-    "@aiao/rxdb-plugin-history": "workspace:*",
+    "@aiao/rx-plugin-history": "workspace:*",
     "@aiao/rx-test": "workspace:*",
     "@angular/compiler": "22.2.4",
     "vitest": "4.1.11"

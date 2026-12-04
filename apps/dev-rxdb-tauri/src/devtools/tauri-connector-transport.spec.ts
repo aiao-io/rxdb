@@ -1,4 +1,4 @@
-import { RXDB_DEVTOOLS_MESSAGE, type DevToolsConnectorNegotiationMessage } from '@aiao/rxdb-devtools';
+import { RXDB_DEVTOOLS_MESSAGE, type DevToolsConnectorNegotiationMessage } from '@aiao/rx-devtools';
 import { invoke } from '@tauri-apps/api/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTauriConnectorTransport } from './tauri-connector-transport';

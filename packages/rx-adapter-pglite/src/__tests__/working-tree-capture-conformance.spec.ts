@@ -2,7 +2,7 @@
  * @fileoverview PGlite 后端的捕获侧一致性调用点（T068）。
  *
  * @remarks
- * 套件本体在 `@aiao/rxdb-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件，理由与提交侧调用点
+ * 套件本体在 `@aiao/rx-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件，理由与提交侧调用点
  * （`working-tree-commit-conformance.spec.ts`）完全相同：**断言一律不写在这里**，本文件
  * 只造一个已启用的库并在用例之间把它关掉。
  *
@@ -30,21 +30,21 @@
  */
 
 import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
 import {
   RxDBSyncBucketProgress,
   RxDBSyncBucketRow,
   RxDBSyncIdentityBinding,
   rxDBPluginSync
-} from '@aiao/rxdb-plugin-sync';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+} from '@aiao/rx-plugin-sync';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   WORKING_TREE_CONFORMANCE_ENTITIES,
   WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER,
   WORKING_TREE_CONFORMANCE_USER_ID,
   workingTreeCaptureConformanceSuite
-} from '@aiao/rxdb-plugin-working-tree/testing';
+} from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

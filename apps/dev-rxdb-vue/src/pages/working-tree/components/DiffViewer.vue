@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { WorkingTreeDiffEntry } from '@aiao/rxdb-plugin-working-tree';
+import type { WorkingTreeDiffEntry } from '@aiao/rx-plugin-working-tree';
 import { ChevronDown, FileDiff, Settings } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {

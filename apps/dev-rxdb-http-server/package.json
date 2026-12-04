@@ -7,7 +7,7 @@
   "dependencies": {
     "@aiao/rx": "workspace:*",
     "@aiao/rx-adapter-pglite": "workspace:*",
-    "@aiao/rxdb-i18n": "workspace:*",
+    "@aiao/rx-i18n": "workspace:*",
     "@modules/recipes-domain": "workspace:*"
   },
   "nx": {
@@ -16,8 +16,8 @@
   "devDependencies": {
     "@aiao/rx-adapter-electron": "workspace:*",
     "@aiao/rx-adapter-http": "workspace:*",
-    "@aiao/rxdb-plugin-history": "workspace:*",
-    "@aiao/rxdb-plugin-querycache": "workspace:*",
-    "@aiao/rxdb-plugin-sync": "workspace:*"
+    "@aiao/rx-plugin-history": "workspace:*",
+    "@aiao/rx-plugin-querycache": "workspace:*",
+    "@aiao/rx-plugin-sync": "workspace:*"
   }
 }

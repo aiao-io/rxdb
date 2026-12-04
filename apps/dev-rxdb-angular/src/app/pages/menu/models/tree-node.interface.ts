@@ -1,5 +1,5 @@
 import type { RxDBEntityId } from '@aiao/rx';
-import type { ITreeEntity } from '@aiao/rxdb-plugin-tree';
+import type { ITreeEntity } from '@aiao/rx-plugin-tree';
 import type { Observable } from 'rxjs';
 
 /** 菜单树操作需要的实体能力。 */

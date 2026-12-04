@@ -1,4 +1,4 @@
-import type { BranchComparison } from '@aiao/rxdb-plugin-history';
+import type { BranchComparison } from '@aiao/rx-plugin-history';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import {
   LucideAlertCircle as AlertCircle,

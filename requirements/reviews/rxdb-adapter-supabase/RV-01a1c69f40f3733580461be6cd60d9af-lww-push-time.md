@@ -38,9 +38,9 @@ A、B 两端改同一个实体：A 离线编辑，B 随后编辑且未推送，A
 快照 `6e03381dea405b988f09cf5ca2769e016b196707`：
 
 - `packages/rx-adapter-supabase/src/supabase.merge-changes.ts:70`：`const now = new Date().toISOString();`，`:95` 把每条待推变更的 `createdAt` 写成 `now`；
-  调用方 `packages/rxdb-plugin-sync/src/push-repository.ts` 传进来的源变更带着原始的 `createdAt`，被这里丢掉。
+  调用方 `packages/rx-plugin-sync/src/push-repository.ts` 传进来的源变更带着原始的 `createdAt`，被这里丢掉。
 - `docker/sql/04-rxdb-utils-functions.sql:785`：`rxdb_insert_changes` 原样落库，拉取时原样读回。
-- `packages/rxdb-plugin-sync/src/pull-conflict-utils.ts:222`：冲突的本地一侧取该实体最后一条未推送变更，`createdAt` 是本机写入时刻。
+- `packages/rx-plugin-sync/src/pull-conflict-utils.ts:222`：冲突的本地一侧取该实体最后一条未推送变更，`createdAt` 是本机写入时刻。
 - `packages/rx/src/sync-contract/LWWConflictResolver.ts:39`：比较两侧 `createdAt`，两种时间混在一起比。
 - `website/docs/collaboration/sync.md:113`、`:114`：文档描述与代码不符。
 

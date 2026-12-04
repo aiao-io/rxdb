@@ -80,14 +80,14 @@ epic-011 已由 owner 解锁（见[解锁记录](../../epics/epic-011-p2p-file-s
 
 ## 技术笔记
 
-- 复用面：清单同步挂在 [SyncManager](../../../packages/rxdb-plugin-sync/src/SyncManager.ts) 管理的仓储上；信令走服务器专用中转路由（见 In Scope），不占用实体失效通知通道——`parseNotification()` 只接受带 `entity` 的消息（`packages/rx-adapter-http/src/change-feed.ts` 已核实）
+- 复用面：清单同步挂在 [SyncManager](../../../packages/rx-plugin-sync/src/SyncManager.ts) 管理的仓储上；信令走服务器专用中转路由（见 In Scope），不占用实体失效通知通道——`parseNotification()` 只接受带 `entity` 的消息（`packages/rx-adapter-http/src/change-feed.ts` 已核实）
 - 可达性：全局 [reachability](../../../packages/rx/src/network/reachability.ts) 只回答「服务器是否可达」（`isNetworkError` 口径）；peer 级可用性由独立 presence、局域网发现与连接超时判定，回退服务器的触发条件是「无可用 peer」而非全局离线信号
 - 内容清单确定块划分，持有声明按设备独立更新；字节正确性仍以 `contentHash` 校验（US-705 AC#2）。离线期间可保留失效声明，实际连接时探测；不把服务端失联推断为局域网 peer 离线
 - **推断**（未读源码核实）：桌面 mDNS 需要运行时能力——Electron 主进程可用 `bonjour` 类包，Tauri 需要 Rust 侧实现；浏览器没有 mDNS 能力，所以浏览器对等方必须经服务器信令。这一不对称在 US-707 的用例里收口
 
 ## 实现文件
 
-- `packages/rxdb-plugin-p2p/src/manifest.ts` — 持有声明、由认证主体与设备派生 `holderId`、撤回与单调墓碑
-- `packages/rxdb-plugin-p2p/src/p2p-file-manifest.entity.ts` / `src/plugin.ts` — 经同步复制的清单实体与插件登记
-- `packages/rxdb-plugin-p2p/src/discovery.ts` — 本地清单发现与信令接口（宿主接入待做）
-- `packages/rxdb-plugin-p2p/src/files-protocol.ts` — 请求时的持有断言（`not_holder`），会话层见 [US-708](US-708-p2p-peer-session.md)
+- `packages/rx-plugin-p2p/src/manifest.ts` — 持有声明、由认证主体与设备派生 `holderId`、撤回与单调墓碑
+- `packages/rx-plugin-p2p/src/p2p-file-manifest.entity.ts` / `src/plugin.ts` — 经同步复制的清单实体与插件登记
+- `packages/rx-plugin-p2p/src/discovery.ts` — 本地清单发现与信令接口（宿主接入待做）
+- `packages/rx-plugin-p2p/src/files-protocol.ts` — 请求时的持有断言（`not_holder`），会话层见 [US-708](US-708-p2p-peer-session.md)

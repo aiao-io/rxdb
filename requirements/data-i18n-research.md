@@ -142,7 +142,7 @@ retain 与 purge 的当前目标及关闭条件见 US-910 S1、A6/A7、B3。
 显式删除翻译行再删除主行可以记录客户端已持有的数据，但不足以证明未启用语言和迟到更新都能收敛。
 FK 级联也不代替跨设备的删除日志。
 
-[pullBatchOnce](../packages/rxdb-plugin-sync/src/pull-batch.ts) 合入远端变更时不生成本地 changelog。
+[pullBatchOnce](../packages/rx-plugin-sync/src/pull-batch.ts) 合入远端变更时不生成本地 changelog。
 因此父行查不到或本地没有父行日志，都不能区分“已经删除”与“尚未拉到”。
 US-910 S2/S3 必须先冻结可持久复验的删除证据、保留与恢复行为，以及子行合并前的扩展点和服务端职责。
 在此之前不宣称客户端孤儿丢弃已有可靠实现，也不承诺远端零配合或 sync 零改动。
@@ -177,8 +177,8 @@ fallback 列表不重复、缺失翻译不丢主行，以及排序分页稳定�
 
 - [US-910](stories/future/US-910-data-i18n.md)、[US-911](stories/future/US-911-client-i18n.md)、[客户端国际化研究](client-i18n-research.md)
 - [RxDB](../packages/rx/src/RxDB.ts)、[SchemaManager](../packages/rx/src/schema/SchemaManager.ts)
-- [pull-batch](../packages/rxdb-plugin-sync/src/pull-batch.ts)、[cleanup-expired](../packages/rxdb-plugin-sync/src/cleanup-expired.ts)
-- [搜索插件](../packages/rxdb-plugin-search/src/plugin.ts)
+- [pull-batch](../packages/rx-plugin-sync/src/pull-batch.ts)、[cleanup-expired](../packages/rx-plugin-sync/src/cleanup-expired.ts)
+- [搜索插件](../packages/rx-plugin-search/src/plugin.ts)
 - [RxDB schema](https://rxdb.info/rx-schema.html)
 - [localize_translate](https://hex.pm/packages/localize_translate/0.1.0/files/guides/translatable_database_systems.md)
 - [emdash i18n PR](https://github.com/emdash-cms/emdash/pull/916)

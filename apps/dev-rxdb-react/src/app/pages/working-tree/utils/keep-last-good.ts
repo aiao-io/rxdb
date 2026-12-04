@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 /**
- * 查询状态的渲染保底：`loading` 相位不携带旧值（`@aiao/rxdb-plugin-working-tree` 的
+ * 查询状态的渲染保底：`loading` 相位不携带旧值（`@aiao/rx-plugin-working-tree` 的
  * async-state 契约），把 `diffState` / `statusState` 直接绑进渲染，每次重读都会闪一帧空白。
  *
  * 这里把上一份非 loading 状态留作替身：loading 期间界面停在旧内容，

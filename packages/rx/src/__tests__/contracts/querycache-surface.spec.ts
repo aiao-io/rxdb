@@ -27,7 +27,7 @@ import type {
 } from '../../index.js';
 import * as api from '../../index.js';
 
-/** 搬去 `@aiao/rxdb-plugin-querycache` 的那批值导出 */
+/** 搬去 `@aiao/rx-plugin-querycache` 的那批值导出 */
 const MOVED_VALUE_EXPORTS = [
   'QueryCacheRepository',
   'QueryCacheEngine',

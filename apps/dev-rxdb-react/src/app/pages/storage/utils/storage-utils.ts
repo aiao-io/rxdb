@@ -1,4 +1,4 @@
-import { StorageFileMeta } from '@aiao/rxdb-plugin-storage';
+import { StorageFileMeta } from '@aiao/rx-plugin-storage';
 import { File, FileArchive, FileAudio, FileCode, FileImage, FileText, FileVideo, Folder } from 'lucide-react';
 
 export interface StorageBrowserItem {

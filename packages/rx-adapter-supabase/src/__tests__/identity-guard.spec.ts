@@ -16,9 +16,9 @@ import {
   SyncType
 } from '@aiao/rx';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { identityFingerprint, rxDBPluginSync, RxDBSyncIdentityBinding } from '@aiao/rx-plugin-sync';
 import { Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { identityFingerprint, rxDBPluginSync, RxDBSyncIdentityBinding } from '@aiao/rxdb-plugin-sync';
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js';
 import { firstValueFrom } from 'rxjs';
 import { afterAll, describe, expect, it, vi } from 'vitest';

@@ -47,37 +47,37 @@
       "path": "../../packages/rx-client-generator/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-model-react/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-board-react/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-board-react/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-board/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-board/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-graph/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-graph/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-search-react/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-search-react/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-search/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-search/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-storage/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-storage/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-working-tree-react/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-working-tree-react/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-working-tree/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-working-tree/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-workspace/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-workspace/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-react/tsconfig.lib.json"

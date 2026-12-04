@@ -5,7 +5,7 @@
  * 同步来的行可能来自旧版本或被篡改，先过 `isP2PManifestRecord` 再用于选源；
  * 实体的 `updatedAt` 是 Date，记录里是 epoch 毫秒，`sourceUrl` 在库里是 null、在记录里是缺省。
  */
-import { findP2PFileHolders, isP2PManifestRecord, type P2PManifestRecord } from '@aiao/rxdb-plugin-p2p';
+import { findP2PFileHolders, isP2PManifestRecord, type P2PManifestRecord } from '@aiao/rx-plugin-p2p';
 import { fallbackSource } from '../../../shared/fallback-source';
 
 /** 清单实体行里用到的字段。 */

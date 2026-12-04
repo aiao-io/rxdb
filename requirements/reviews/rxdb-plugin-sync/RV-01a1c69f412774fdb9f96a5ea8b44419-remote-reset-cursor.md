@@ -6,10 +6,10 @@ status: Fixed
 severity: 'P1'
 anchors:
   [
-    'packages/rxdb-plugin-sync/src/pull-repository.ts#pullSingleRepository',
-    'packages/rxdb-plugin-sync/src/pull-batch.ts#pullBatchOnce',
-    'packages/rxdb-plugin-sync/src/push-repository.ts#persistPushReceipts',
-    'packages/rxdb-plugin-sync/src/branch-materialization-source.ts#createSyncBranchMaterializationSource',
+    'packages/rx-plugin-sync/src/pull-repository.ts#pullSingleRepository',
+    'packages/rx-plugin-sync/src/pull-batch.ts#pullBatchOnce',
+    'packages/rx-plugin-sync/src/push-repository.ts#persistPushReceipts',
+    'packages/rx-plugin-sync/src/branch-materialization-source.ts#createSyncBranchMaterializationSource',
     'packages/rx/src/system/sync.ts#RxDBSync',
     'docker/sql/01-rxdb-system-tables.sql#rxdb_change'
   ]
@@ -42,8 +42,8 @@ pr: null
 快照 `6e03381dea405b988f09cf5ca2769e016b196707`：
 
 - `docker/sql/01-rxdb-system-tables.sql:13`：`id serial PRIMARY KEY`，库重建后从 1 开始。
-- `packages/rxdb-plugin-sync/src/pull-repository.ts:543`：`let sinceId = lastPullRemoteChangeId ?? 0;`，
-  `packages/rxdb-plugin-sync/src/pull-batch.ts:204` 与 `packages/rxdb-plugin-sync/src/check-repository-updates.ts:121` 同口径；
+- `packages/rx-plugin-sync/src/pull-repository.ts:543`：`let sinceId = lastPullRemoteChangeId ?? 0;`，
+  `packages/rx-plugin-sync/src/pull-batch.ts:204` 与 `packages/rx-plugin-sync/src/check-repository-updates.ts:121` 同口径；
   `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:354`：`.gt('id', sinceId)`。
 - `packages/rx/src/system/sync.ts:174`：同步记录只有游标，没有记下游标属于哪个远端，客户端无从判断游标是否还有效。
 
@@ -116,9 +116,9 @@ pr: null
 - 状态：Fixed → Open
 - 结论：远端身份只在同步入口核对一次，两处窗口仍成立，都定 P1：
   - 复合同步与多轮拉取：`sync()`、`syncRepository()`、`bulkSync()` 与 `fetchAll` 拉取只在入口调 `verifyRemoteBackend()`，
-    途中远端被重建，后续拉取与推送打在新库上，游标与 `lastPushedChangeId` 照样推进（`packages/rxdb-plugin-sync/src/sync-repository.ts:270`、`:291`）；
+    途中远端被重建，后续拉取与推送打在新库上，游标与 `lastPushedChangeId` 照样推进（`packages/rx-plugin-sync/src/sync-repository.ts:270`、`:291`）；
   - 分支物化：`freezeIntent()` 冻结的截止 id 没有记下远端身份，`pages()` 的核对只靠已有的 `RxDBSync` 记录，首次物化本地一条记录都没有时，
-    冻结之后的重建认不出来，续拉拿旧库的截止 id 与游标去新库上拉（`packages/rxdb-plugin-sync/src/branch-materialization-source.ts:384`、`:394`）。
+    冻结之后的重建认不出来，续拉拿旧库的截止 id 与游标去新库上拉（`packages/rx-plugin-sync/src/branch-materialization-source.ts:384`、`:394`）。
 - 验证：静态阅读；typecheck、lint、受影响包的测试与构建通过；`website:build` 在 `api-docs` 处挂起，未计入。
 - 剩余事项：入口之外的核对点与冻结意图的身份绑定；补远端在分页拉取、pull→push 边界、首次物化期间被重建的回归。
 
@@ -180,6 +180,6 @@ pr: null
 - 输入快照：`45114a4aa36d2649ce281855e4beac56c6d7000c`
 - 输出快照：同输入（只写评审记录）
 - 状态：Fixed（不变）
-- 结论：上一事件的核验属实。推送入口 `packages/rxdb-plugin-sync/src/SyncManager.ts:433` 的 `verifyRemoteBackend()` 与回执落库前 `packages/rxdb-plugin-sync/src/push-repository.ts:1176` 的再核对都在。服务端 `rxdb_mutations` 内原子比对远端身份仍未实现，保留为已知后续是合理的：窗口只在运维重建与推送 RPC 之间的竞态里；「远端地址配错到别的项目」由入口核对挡住；被写进新库的那一批本地不记账，改绑后幂等重推。本会话对同步插件的改动（`RV-01a21194e6b6742e98c9d90c0a3e6270`、`RV-01a2118227d9715ab33e8ef2556bb4b6` 的修复）不碰这两处核对。
+- 结论：上一事件的核验属实。推送入口 `packages/rx-plugin-sync/src/SyncManager.ts:433` 的 `verifyRemoteBackend()` 与回执落库前 `packages/rx-plugin-sync/src/push-repository.ts:1176` 的再核对都在。服务端 `rxdb_mutations` 内原子比对远端身份仍未实现，保留为已知后续是合理的：窗口只在运维重建与推送 RPC 之间的竞态里；「远端地址配错到别的项目」由入口核对挡住；被写进新库的那一批本地不记账，改绑后幂等重推。本会话对同步插件的改动（`RV-01a21194e6b6742e98c9d90c0a3e6270`、`RV-01a2118227d9715ab33e8ef2556bb4b6` 的修复）不碰这两处核对。
 - 验证：静态阅读上述行号；`pnpm nx run-many -t test --projects=rxdb,rxdb-plugin-sync --skip-nx-cache --parallel=1` 通过（rxdb-plugin-sync 39 个文件 619 条，含 `remote-backend.spec.ts`、`push-pull-protocol.integration.spec.ts` 的远端重建用例）。未跑 `rxdb-adapter-supabase` 真栈 `remote-reset.spec.ts` 与 `pnpm test-all`，所以不转 Resolved。
 - 剩余事项：不变：需要 Resolved 时按全量门禁复核；服务端原子比对需要时另立故事。

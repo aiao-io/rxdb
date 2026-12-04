@@ -75,7 +75,7 @@ const UNSUPPORTED_WIRE_TYPES = new Set<string>([PropertyType.bigint, PropertyTyp
  *   entities: [Recipe],
  *   sync: { type: SyncType.QueryCache, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }
  * });
- * // 读引擎随插件走（`@aiao/rxdb-plugin-querycache`），漏装时 `connect()` 直接拒绝
+ * // 读引擎随插件走（`@aiao/rx-plugin-querycache`），漏装时 `connect()` 直接拒绝
  * rxdb.use(rxDBPluginQueryCache);
  * rxdb.adapter('http', db => new RxDBAdapterHttp(db, {
  *   baseUrl: 'https://api.example.com',

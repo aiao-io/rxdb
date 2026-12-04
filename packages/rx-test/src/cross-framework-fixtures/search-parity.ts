@@ -4,7 +4,7 @@
  * 由三端 e2e app（`dev-rxdb-angular-e2e` / `dev-rxdb-react-e2e` / `dev-rxdb-vue-e2e`）
  * 通过 `@aiao/rx-test` 包依赖引入，保证 `/search` parity E2E 输入完全一致。
  *
- * 与 `packages/rxdb-plugin-search/src/__tests__/fixtures/seed.ts` 等价的纯函数实现；
+ * 与 `packages/rx-plugin-search/src/__tests__/fixtures/seed.ts` 等价的纯函数实现；
  * 因 rxdb-test 不反向依赖 rxdb-plugin-search，这里独立维护同一套确定性算法，
  * 由本包的 search-parity 快照测试固定行为。
  */
@@ -15,7 +15,7 @@ const TRAVEL_TERMS = ['kyoto', 'paris', 'iceland', 'patagonia'];
 
 const CATEGORIES = ['tech', 'life', 'travel'] as const;
 
-/** 一致性 Article 行结构（与 `packages/rxdb-plugin-search/src/__tests__/fixtures/article.entity.ts` 对齐）。 */
+/** 一致性 Article 行结构（与 `packages/rx-plugin-search/src/__tests__/fixtures/article.entity.ts` 对齐）。 */
 export interface SearchParityArticle {
   /** 稳定 ID，供跨框架 E2E 比较 DOM `data-id`；由 {@link makeSearchParityArticles} 生成。 */
   readonly id: string;

@@ -1,5 +1,5 @@
-import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rxdb-plugin-board';
-import { seedReleaseBoardDataset } from '@aiao/rxdb-plugin-board/testing';
+import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rx-plugin-board';
+import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import BoardPage from './board.page';
@@ -25,7 +25,7 @@ vi.mock('@aiao/rx-adapter-sqlite-wasm', () => ({
     return { options };
   })
 }));
-vi.mock('@aiao/rxdb-plugin-board-react', () => ({
+vi.mock('@aiao/rx-plugin-board-react', () => ({
   BoardShell: ({ options }: { options: BoardShellOptions }) => {
     state.shellOptions.push(options);
     return null;

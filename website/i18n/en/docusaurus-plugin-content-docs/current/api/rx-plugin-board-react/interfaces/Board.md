@@ -1,0 +1,178 @@
+# Board
+
+Defined in: packages/rx-plugin-board/dist/entities/board.entity.d.ts:5
+
+`Board` — a board: title required, description optional; columns and board-level labels are all attached to the board (US-534 / US-536).
+
+## Extends
+
+- [`EntityBase`](../../rx/classes/EntityBase.md)
+
+## Properties
+
+### createdAt \{#createdat\}
+
+```ts
+readonly createdAt: Date;
+```
+
+Defined in: packages/rx/dist/entity/entity-base.d.ts:36
+
+Creation time.
+Automatically set to the current time when the entity is created.
+
+#### Inherited from
+
+[`EntityBase`](../../rx/classes/EntityBase.md).[`createdAt`](../../rx/classes/EntityBase.md#createdat)
+
+---
+
+### createdBy? \{#createdby\}
+
+```ts
+readonly createdBy?: `${string}-${string}-${string}-${string}-${string}` | null;
+```
+
+Defined in: packages/rx/dist/entity/entity-base.d.ts:46
+
+Creator ID.
+Records the ID of the user who created this entity.
+
+#### Inherited from
+
+[`EntityBase`](../../rx/classes/EntityBase.md).[`createdBy`](../../rx/classes/EntityBase.md#createdby)
+
+---
+
+### description \{#description\}
+
+```ts
+description: string | null;
+```
+
+Defined in: packages/rx-plugin-board/dist/entities/board.entity.d.ts:7
+
+---
+
+### id \{#id\}
+
+```ts
+readonly id: `${string}-${string}-${string}-${string}-${string}`;
+```
+
+Defined in: packages/rx/dist/entity/entity-base.d.ts:31
+
+Unique entity identifier.
+An automatically generated UUID used as the primary key.
+
+#### Inherited from
+
+[`EntityBase`](../../rx/classes/EntityBase.md).[`id`](../../rx/classes/EntityBase.md#id)
+
+---
+
+### remove \{#remove\}
+
+```ts
+remove: () => Promise<Board>;
+```
+
+Defined in: packages/rx/dist/entity/entity-base.d.ts:97
+
+Deletes the entity.
+
+#### Returns
+
+`Promise`&lt;`Board`&gt;
+
+#### Inherited from
+
+[`EntityBase`](../../rx/classes/EntityBase.md).[`remove`](../../rx/classes/EntityBase.md#remove)
+
+---
+
+### reset \{#reset\}
+
+```ts
+reset: () => void;
+```
+
+Defined in: packages/rx/dist/entity/entity-base.d.ts:101
+
+Resets the data.
+
+#### Returns
+
+`void`
+
+#### Inherited from
+
+[`EntityBase`](../../rx/classes/EntityBase.md).[`reset`](../../rx/classes/EntityBase.md#reset)
+
+---
+
+### save \{#save\}
+
+```ts
+save: () => Promise<Board>;
+```
+
+Defined in: packages/rx/dist/entity/entity-base.d.ts:110
+
+Saves the entity.
+
+#### Returns
+
+`Promise`&lt;`Board`&gt;
+
+#### Remarks
+
+This entry point does not hold a transaction executor and re-enters the adapter queue. Awaiting this method inside a transaction callback waits for the current transaction to finish; use [TransactionExecutor.getRepository](../../rx/interfaces/TransactionExecutor.md#getrepository) instead. See [RxDBAdapterLocalBase.transaction](../../rx/classes/RxDBAdapterLocalBase.md#transaction) for complete positive and negative examples.
+
+#### Inherited from
+
+[`EntityBase`](../../rx/classes/EntityBase.md).[`save`](../../rx/classes/EntityBase.md#save)
+
+---
+
+### title \{#title\}
+
+```ts
+title: string;
+```
+
+Defined in: packages/rx-plugin-board/dist/entities/board.entity.d.ts:6
+
+---
+
+### updatedAt \{#updatedat\}
+
+```ts
+readonly updatedAt: Date;
+```
+
+Defined in: packages/rx/dist/entity/entity-base.d.ts:41
+
+Update time.
+Automatically set to the current time when the entity is created or updated.
+
+#### Inherited from
+
+[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedAt`](../../rx/classes/EntityBase.md#updatedat)
+
+---
+
+### updatedBy? \{#updatedby\}
+
+```ts
+readonly updatedBy?: `${string}-${string}-${string}-${string}-${string}` | null;
+```
+
+Defined in: packages/rx/dist/entity/entity-base.d.ts:51
+
+Updater ID.
+Records the ID of the user who last updated this entity.
+
+#### Inherited from
+
+[`EntityBase`](../../rx/classes/EntityBase.md).[`updatedBy`](../../rx/classes/EntityBase.md#updatedby)

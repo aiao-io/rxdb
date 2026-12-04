@@ -1,4 +1,4 @@
-import { createDevToolsError, type DevToolsErrorCode } from '@aiao/rxdb-devtools';
+import { createDevToolsError, type DevToolsErrorCode } from '@aiao/rx-devtools';
 import type { DevToolsFileChannel, DevToolsFileEntry, DevToolsFileResult } from '../transport';
 
 /** 记录下来的一次文件信道调用。 */

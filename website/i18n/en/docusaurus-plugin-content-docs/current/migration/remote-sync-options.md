@@ -25,7 +25,7 @@ In 0.0.25 **no API accepted this type** — it was an orphaned configuration dra
 +await rxdb.syncManager.pull(options);
 ```
 
-`PullOptions` is still exported from `@aiao/rx`; the push/pull methods themselves moved from `rxdb.versionManager` (now provided by `@aiao/rxdb-plugin-history`) to the `rxdb.syncManager` mounted by `@aiao/rxdb-plugin-sync`; installation and registration are in [History and sync package split](./history-sync-plugins.md).
+`PullOptions` is still exported from `@aiao/rx`; the push/pull methods themselves moved from `rxdb.versionManager` (now provided by `@aiao/rx-plugin-history`) to the `rxdb.syncManager` mounted by `@aiao/rx-plugin-sync`; installation and registration are in [History and sync package split](./history-sync-plugins.md).
 
 The batch path (`pull()`) and the per-repository path (`pullRepository()`) both pass through the same resolver and produce the same result for the same conflict. The only resolution results the runtime can apply automatically are `KEEP_LOCAL` and `KEEP_REMOTE`.
 

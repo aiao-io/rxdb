@@ -1,5 +1,5 @@
 import type { RxDBBranch } from '@aiao/rx';
-import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
+import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { SquareStack, Trash2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { isImeComposing } from '../utils/ime';

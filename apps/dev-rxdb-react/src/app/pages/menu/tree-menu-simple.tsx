@@ -1,6 +1,6 @@
+import { useI18n } from '@aiao/rx-i18n-react';
 import { useFindAll, useRxDB } from '@aiao/rx-react';
 import { SortableMenuSimple } from '@aiao/rx-test/entities';
-import { useI18n } from '@aiao/rxdb-i18n-react';
 import {
   ChevronDown,
   ChevronRight,

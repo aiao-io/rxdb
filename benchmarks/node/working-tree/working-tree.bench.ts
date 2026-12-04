@@ -62,7 +62,7 @@ import { dirname } from 'node:path';
 import type { IRxDBAdapter, RxDBAdapterLocalBase, UUID } from '@aiao/rx';
 import { Entity, EntityBase, PropertyType, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rxdb-plugin-working-tree/testing';
+import { WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rx-plugin-working-tree/testing';
 import { firstValueFrom } from 'rxjs';
 
 import { summarise } from '../bench-stats.ts';

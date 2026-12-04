@@ -96,7 +96,7 @@ sqlite-wasm 而非 wa-sqlite 是第二个硬约束：全文搜索需要 FTS5，�
 
 ## 实现文件
 
-- `apps/rxdb-admin-template-react/` — 工作台应用（壳、预置 schema、导航、CRUD 接线、持久化；`@aiao/rxdb-devtools` 经 `getDevToolsConnector` 接线）
+- `apps/rxdb-admin-template-react/` — 工作台应用（壳、预置 schema、导航、CRUD 接线、持久化；`@aiao/rx-devtools` 经 `getDevToolsConnector` 接线）
 - `apps/rxdb-admin-template-react-e2e/` — 已交付；端到端组合验收（domain/ 目录硬约束的领域测试应用）
 
 ## References

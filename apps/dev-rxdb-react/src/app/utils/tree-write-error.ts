@@ -1,4 +1,4 @@
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { I18n } from '@aiao/rx-i18n';
 import { getErrorMessage } from './error';
 
 /** 树页面的写操作名（含拖放），只作内部身份；页内错误文案的固定前缀。 */

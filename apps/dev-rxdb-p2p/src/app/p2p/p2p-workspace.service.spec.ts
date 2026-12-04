@@ -7,7 +7,7 @@ import {
   type P2PManifestRecord,
   type P2PPeerSession,
   type P2PPrincipal
-} from '@aiao/rxdb-plugin-p2p';
+} from '@aiao/rx-plugin-p2p';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -57,8 +57,8 @@ const deviceKeys = vi.hoisted(() => ({
 const teamKeys = vi.hoisted(() => ({
   teamDeviceKeys: vi.fn<() => Promise<readonly { deviceId: string; publicKeyBase64: string | null }[]>>()
 }));
-vi.mock('@aiao/rxdb-plugin-p2p', async importOriginal => ({
-  ...(await importOriginal<typeof import('@aiao/rxdb-plugin-p2p')>()),
+vi.mock('@aiao/rx-plugin-p2p', async importOriginal => ({
+  ...(await importOriginal<typeof import('@aiao/rx-plugin-p2p')>()),
   P2PFileManifestEntity: class {
     static findAll = persistence.findAll;
     save(): Promise<void> {

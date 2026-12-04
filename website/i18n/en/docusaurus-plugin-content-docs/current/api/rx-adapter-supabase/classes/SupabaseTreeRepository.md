@@ -32,7 +32,7 @@ which did not match the implementation (SUPA-023).
 
 ## Implements
 
-- [`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md)&lt;`T`&gt;
+- [`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md)&lt;`T`&gt;
 
 ## Constructors
 
@@ -263,7 +263,7 @@ On remote refusal (RLS / constraints / syntax etc.)
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`count`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#count)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`count`](../../rx-plugin-tree/interfaces/ITreeRepository.md#count)
 
 #### Inherited from
 
@@ -283,9 +283,9 @@ Queries the number of ancestor nodes
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
-| `options` | [`FindTreeOptions`](../../rxdb-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `options` | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -298,7 +298,7 @@ Queries the number of ancestor nodes
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`countAncestors`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#countancestors)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`countAncestors`](../../rx-plugin-tree/interfaces/ITreeRepository.md#countancestors)
 
 ---
 
@@ -314,9 +314,9 @@ Queries the number of descendant nodes
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
-| `options` | [`FindTreeOptions`](../../rxdb-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `options` | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -329,7 +329,7 @@ Queries the number of descendant nodes
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`countDescendants`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#countdescendants)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`countDescendants`](../../rx-plugin-tree/interfaces/ITreeRepository.md#countdescendants)
 
 ---
 
@@ -368,7 +368,7 @@ On remote refusal to insert (primary key conflict / RLS / constraints etc.)
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`create`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#create)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`create`](../../rx-plugin-tree/interfaces/ITreeRepository.md#create)
 
 #### Inherited from
 
@@ -449,7 +449,7 @@ On remote refusal (RLS / constraints / syntax etc.)
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`find`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#find)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`find`](../../rx-plugin-tree/interfaces/ITreeRepository.md#find)
 
 #### Inherited from
 
@@ -469,9 +469,9 @@ Queries ancestor nodes
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
-| `options` | [`FindTreeOptions`](../../rxdb-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `options` | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -484,7 +484,7 @@ Queries ancestor nodes
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`findAncestors`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#findancestors)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`findAncestors`](../../rx-plugin-tree/interfaces/ITreeRepository.md#findancestors)
 
 ---
 
@@ -500,9 +500,9 @@ Queries descendant nodes
 
 #### Parameters
 
-| Parameter | Type                                                                                 |
-| --------- | ------------------------------------------------------------------------------------ |
-| `options` | [`FindTreeOptions`](../../rxdb-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
+| Parameter | Type                                                                               |
+| --------- | ---------------------------------------------------------------------------------- |
+| `options` | [`FindTreeOptions`](../../rx-plugin-tree/interfaces/FindTreeOptions.md)&lt;`T`&gt; |
 
 #### Returns
 
@@ -515,7 +515,7 @@ Queries descendant nodes
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`findDescendants`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#finddescendants)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`findDescendants`](../../rx-plugin-tree/interfaces/ITreeRepository.md#finddescendants)
 
 ---
 
@@ -638,7 +638,7 @@ On RLS refusal, or when the deleted row does not match the target id
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`remove`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#remove)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`remove`](../../rx-plugin-tree/interfaces/ITreeRepository.md#remove)
 
 #### Inherited from
 
@@ -686,7 +686,7 @@ On row not existing / RLS refusal
 
 #### Implementation of
 
-[`ITreeRepository`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md).[`update`](../../rxdb-plugin-tree/interfaces/ITreeRepository.md#update)
+[`ITreeRepository`](../../rx-plugin-tree/interfaces/ITreeRepository.md).[`update`](../../rx-plugin-tree/interfaces/ITreeRepository.md#update)
 
 #### Inherited from
 

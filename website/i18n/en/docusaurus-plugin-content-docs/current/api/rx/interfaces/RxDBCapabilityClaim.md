@@ -26,7 +26,7 @@ readonly packageSpecifier: string;
 
 Defined in: [packages/rx/src/system/capability-watermark.ts:39](https://github.com/aiao-io/rxdb/blob/b5232040240cf1ccfbab0ebf9ba882a4af8268a0/packages/rx/src/system/capability-watermark.ts#L39)
 
-The package specifier, e.g. `@aiao/rxdb-plugin-working-tree`; reported to the user as-is when unclaimed
+The package specifier, e.g. `@aiao/rx-plugin-working-tree`; reported to the user as-is when unclaimed
 
 ---
 

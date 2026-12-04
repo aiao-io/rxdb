@@ -12,7 +12,7 @@
  * 修改 • / 删除 －）。
  */
 
-import type { WorkingTreeDiffEntry } from '@aiao/rxdb-plugin-working-tree';
+import type { WorkingTreeDiffEntry } from '@aiao/rx-plugin-working-tree';
 import { CircleDot, MinusCircle, PlusCircle, type LucideIcon } from 'lucide-react';
 
 /** GitHub 的八色头像盘：白字对比度均 ≥4.5:1。 */

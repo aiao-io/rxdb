@@ -1,7 +1,7 @@
 import type { HistoryScopeAPI } from '@aiao/rx';
 import { RxDB } from '@aiao/rx';
-import { resolveUiLocale } from '@aiao/rxdb-i18n';
-import { useI18nOptional } from '@aiao/rxdb-i18n-angular';
+import { resolveUiLocale } from '@aiao/rx-i18n';
+import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { computed, inject, Injectable, InjectionToken, OnDestroy, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { FileTreeEntityConstructor, FileTreeInstance, TreeNode } from '../models/file-node.interface';

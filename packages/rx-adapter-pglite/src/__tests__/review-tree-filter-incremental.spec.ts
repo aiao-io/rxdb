@@ -1,6 +1,6 @@
 import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginTree, type FindTreeOptions, type ITreeRepository } from '@aiao/rx-plugin-tree';
 import { MenuSimple } from '@aiao/rx-test/entities';
-import { rxDBPluginTree, type FindTreeOptions, type ITreeRepository } from '@aiao/rxdb-plugin-tree';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 

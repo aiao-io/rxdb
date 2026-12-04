@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 现状
 
-本地一侧已经按记录计。[`countRxDBChangeRecords`](../../../packages/rx/src/sync-contract/change-records.ts) 把待推变更分成「不在事务里的」与「按 `transactionId` 分组」两次数，历史插件的 [`updatePushableCount`](../../../packages/rxdb-plugin-history/src/undo-redo-apply.ts) 与同步插件的 `calculatePushableCount`（[`get-repository-sync-status.ts`](../../../packages/rxdb-plugin-sync/src/get-repository-sync-status.ts)）都用它；`count({ groupBy })` 由 [`count_sql`](../../../packages/rx-adapter-sqlite-core/src/query/count_sql.ts) 与 PGlite 的 [`generate_count_sql`](../../../packages/rx-adapter-pglite/src/query/query_sql.ts) 执行。dev-rxdb-supabase 的 Todo 页批量添加 10 条，Push 显示 1。
+本地一侧已经按记录计。[`countRxDBChangeRecords`](../../../packages/rx/src/sync-contract/change-records.ts) 把待推变更分成「不在事务里的」与「按 `transactionId` 分组」两次数，历史插件的 [`updatePushableCount`](../../../packages/rx-plugin-history/src/undo-redo-apply.ts) 与同步插件的 `calculatePushableCount`（[`get-repository-sync-status.ts`](../../../packages/rx-plugin-sync/src/get-repository-sync-status.ts)）都用它；`count({ groupBy })` 由 [`count_sql`](../../../packages/rx-adapter-sqlite-core/src/query/count_sql.ts) 与 PGlite 的 [`generate_count_sql`](../../../packages/rx-adapter-pglite/src/query/query_sql.ts) 执行。dev-rxdb-supabase 的 Todo 页批量添加 10 条，Push 显示 1。
 
 远端一侧按行计，三处都拿不到事务：
 
@@ -43,7 +43,7 @@ INVEST 检查清单:
 
    推送载荷也不带：[`build_merge_changes_payload`](../../../packages/rx-adapter-supabase/src/supabase.merge-changes.ts) 给 `p_changes` 的每条只有 `namespace`、`entity`、`entityId`、`type`、`branchId`、`patch`、`inversePatch`、`clientId`、`localId`、`createdAt`、`updatedAt`。
 
-2. **实时通知不带事务。** [`rxdb_change_broadcast`](../../../docker/sql/02-rxdb-sync-functions.sql) 的载荷只有 `namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId`、`createdAt`、`bucket`；同步插件收到通知按条累加（[`sync-listeners.ts`](../../../packages/rxdb-plugin-sync/src/sync-listeners.ts) 的 `sm.history.incrementPullableCount(count)`）。
+2. **实时通知不带事务。** [`rxdb_change_broadcast`](../../../docker/sql/02-rxdb-sync-functions.sql) 的载荷只有 `namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId`、`createdAt`、`bucket`；同步插件收到通知按条累加（[`sync-listeners.ts`](../../../packages/rx-plugin-sync/src/sync-listeners.ts) 的 `sm.history.incrementPullableCount(count)`）。
 
 3. **重算按行数。** 订阅恢复后按水位线重算，走适配器的 [`getChangeCount`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)，是 PostgREST 的行计数：
 
@@ -103,8 +103,8 @@ INVEST 检查清单:
 - `docker/sql/04-rxdb-utils-functions.sql` — `rxdb_insert_changes` 落库 `transactionId`
 - `docker/sql/production/` — 升级脚本
 - `packages/rx-adapter-supabase/` — 推送载荷、通知解析、记录计数
-- `packages/rxdb-plugin-sync/` — 实时累加去重、拉取结算
-- `packages/rxdb-plugin-history/` — `pullableCount$` 的结算口径
+- `packages/rx-plugin-sync/` — 实时累加去重、拉取结算
+- `packages/rx-plugin-history/` — `pullableCount$` 的结算口径
 - `apps/dev-rxdb-supabase/`、`apps/dev-rxdb-supabase-e2e/` — demo 与端到端验收
 
 ## References

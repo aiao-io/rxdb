@@ -1,0 +1,40 @@
+{
+  "name": "@aiao/rx-plugin-replay-angular",
+  "version": "0.0.28",
+  "description": "Angular replayer component for the Aiao RxDB session replay plugin.",
+  "homepage": "https://rxdb.aiao.io/docs/plugins",
+  "bugs": {
+    "url": "https://github.com/aiao-io/rxdb/issues"
+  },
+  "keywords": [
+    "aiao",
+    "rx",
+    "angular",
+    "rrweb",
+    "session-replay",
+    "component"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aiao-io/rxdb.git",
+    "directory": "packages/rx-plugin-replay-angular"
+  },
+  "type": "module",
+  "peerDependencies": {
+    "@aiao/rx-plugin-replay": "workspace:^",
+    "@angular/core": "22.2.4"
+  },
+  "devDependencies": {
+    "@aiao/rx-plugin-replay": "workspace:*",
+    "@angular/common": "22.2.4",
+    "@angular/compiler": "22.2.4",
+    "@angular/core": "22.2.4",
+    "@angular/platform-browser": "22.2.4",
+    "vitest": "4.1.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": false
+}

@@ -267,7 +267,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 
 ### `merge-vitest-reports.mjs`
 
-- **触发**：`packages/rxdb-plugin-search:test-browser` target（`dependsOn: ['coverage']`），跑完浏览器 Chromium 套件之后调用。**也可作为 CLI**：`node scripts/merge-vitest-reports.mjs --node=path --browser=path --output=path`。
+- **触发**：`packages/rx-plugin-search:test-browser` target（`dependsOn: ['coverage']`），跑完浏览器 Chromium 套件之后调用。**也可作为 CLI**：`node scripts/merge-vitest-reports.mjs --node=path --browser=path --output=path`。
 - **做什么**：
   1. `mergeCoverageDirectories(nodeDir, browserDir, outputDir)`：
      - 读两份 `coverage-final.json`（Istanbul v6 raw 形式），按文件路径取**并集** —— 同一文件两边都覆盖时 `s/f/b` 计数器累加；
@@ -410,7 +410,7 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
   4. 成员必须有自己的 TSDoc，不能借用容器注释；输出使用 `Root.member.nestedMember` 完整路径；
   5. 只读声明 AST，不展开 `extends`，并跳过 `private` / `protected` / `#private`，因此不会把外部依赖的继承成员算进本包；
   6. 任一缺失都以非零状态退出。`package-api-docs.spec.mjs` 的故意缺成员 fixture 固定验证失败路径，pass fixture 固定验证私有成员和外部基类不会误报。
-- **何时手动跑**：新增 / 重命名 export 后忘了写 TSDoc；storage 新增公开 option / method / field 后运行 `node scripts/audit/package-api-docs.mjs packages/rxdb-plugin-storage --members`；改扫描规则后运行 `node --test scripts/audit/package-api-docs.spec.mjs`。
+- **何时手动跑**：新增 / 重命名 export 后忘了写 TSDoc；storage 新增公开 option / method / field 后运行 `node scripts/audit/package-api-docs.mjs packages/rx-plugin-storage --members`；改扫描规则后运行 `node --test scripts/audit/package-api-docs.spec.mjs`。
 
 ### `audit/package-runtime-conditions.mjs`
 

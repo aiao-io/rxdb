@@ -2,7 +2,7 @@
  * @fileoverview sqlite-wasm 后端的提交侧一致性调用点（T043）。
  *
  * @remarks
- * 套件本体在 `@aiao/rxdb-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件。**断言一律不写在这里**：
+ * 套件本体在 `@aiao/rx-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件。**断言一律不写在这里**：
  * 一旦某个后端在本地加一条「它自己的」断言，六份就开始各测各的，而这套套件存在的理由
  * 恰恰是「六个后端对同一组语义给出同一个答案」。这里只负责两件事：造一个已启用的库，
  * 以及在用例之间把它关掉。
@@ -18,7 +18,7 @@
  * worker 泄漏到文件结束。
  *
  * **{@link rxDBPluginHistory} 与被测插件一起装。** 套件的 §2.2 用 `database.versionManager`
- * 建分支——US-025 把 `VersionManager` 从核心搬进了 `@aiao/rxdb-plugin-history`，核心上不再有
+ * 建分支——US-025 把 `VersionManager` 从核心搬进了 `@aiao/rx-plugin-history`，核心上不再有
  * 这个成员。它不是被测对象，只是「新建一条分支」这个动作在今天唯一的入口；工作树的
  * `writeBranchRows` 贡献正是挂在那个动作上，缺了它 §2.2 两条用例拿到的是 `undefined`。
  *
@@ -32,9 +32,9 @@
 
 import type { RxDB } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
-import { ConformanceNote, workingTreeCommitConformanceSuite } from '@aiao/rxdb-plugin-working-tree/testing';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { ConformanceNote, workingTreeCommitConformanceSuite } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
 import { sqliteWasmFactory } from './sqlite-wasm-factory.js';

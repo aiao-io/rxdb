@@ -1,4 +1,4 @@
-import type { BranchComparison } from '@aiao/rxdb-plugin-history';
+import type { BranchComparison } from '@aiao/rx-plugin-history';
 import { AlertCircle, GitCompare, GitMerge, X } from 'lucide-react';
 import { comparisonSummary, type BranchDiffLoad } from '../utils/branch-diff';
 import { WorkingTreeBranchDiffList } from './BranchDiffList';

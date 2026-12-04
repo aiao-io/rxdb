@@ -1,4 +1,4 @@
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import MergeDialog, { type MergeDialogState } from './MergeDialog.vue';

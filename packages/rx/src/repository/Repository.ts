@@ -94,7 +94,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    * 「刚同步过」的记忆归它持有。存成字段而不是构造期的内联临时值，是因为远端失效上报要
    * **同步**清掉那份记忆（US-023 D2）。
    *
-   * 引擎实现在 `@aiao/rxdb-plugin-querycache` 里（US-025 B1），这里只认
+   * 引擎实现在 `@aiao/rx-plugin-querycache` 里（US-025 B1），这里只认
    * {@link QueryCacheSession} 这个接口 —— 核心不再进读路径那 1,541 行的依赖图。
    *
    * **首次订阅 `primary$` 时才建**，构造期不建：`VersionManager` 在 `new RxDB()` 里就会把
@@ -672,7 +672,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
    * 适配器流后续每次发射都复用同一份记忆（记忆活不过一次 `find` 就没有意义）。
    *
    * `pendingWriteIds` 由**本层**转交（US-025 B5）：读引擎不认识出站队列，出站队列也不
-   * 认识读引擎，两边只在这一行相遇。队列实现自 US-025 阶段 D 起随 `@aiao/rxdb-plugin-sync`
+   * 认识读引擎，两边只在这一行相遇。队列实现自 US-025 阶段 D 起随 `@aiao/rx-plugin-sync`
    * 走，因此这里取的是注册槽而不是值导入 —— 一个只读不写的应用不该因为声明了
    * QueryCache 就把整条推送链拖进依赖图。每轮同步现问一次、不缓存 —— 缓存一份快照就
    * 等于给「问完之后排进来的写」开了个删除口子。

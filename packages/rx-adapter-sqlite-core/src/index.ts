@@ -191,7 +191,7 @@ export type { ChangeRecordEvent } from './sqlite-client.utils.js';
 export { isOpfsAccessHandleBusy, openOpfsWithRetry, releaseOpfsCoopSyncHandles } from './opfs-open-retry.js';
 export type { OpfsOpenRetryOptions } from './opfs-open-retry.js';
 
-// FTS5 DDL 工具（被 @aiao/rxdb-plugin-search 消费）
+// FTS5 DDL 工具（被 @aiao/rx-plugin-search 消费）
 export {
   FTS_BIGRAM_SQL_FUNCTION,
   buildCreateFtsTableSql,

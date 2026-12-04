@@ -1,5 +1,5 @@
 import { type ReorderTarget, type RxDBEntityId } from '@aiao/rx';
-import { ISortableTreeEntity } from '@aiao/rxdb-plugin-tree';
+import { ISortableTreeEntity } from '@aiao/rx-plugin-tree';
 import { computed, ref, unref, type MaybeRef } from 'vue';
 import { SortMode } from '../utils/file-sorters';
 import type { TreeWriteOperation } from '../utils/tree-write-error';

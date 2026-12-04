@@ -72,7 +72,7 @@ Migration essentials:
 
 ### The push repository now validates `results`
 
-The push repository of `@aiao/rxdb-plugin-sync` no longer trusts a remote that "says nothing": it checks `results` for coverage, and all three of the following fail the whole push round and hold the watermark:
+The push repository of `@aiao/rx-plugin-sync` no longer trusts a remote that "says nothing": it checks `results` for coverage, and all three of the following fail the whole push round and hold the watermark:
 
 - **Missing**: some source change's `localId` in `changes` does not appear in `results`;
 - **Duplicate**: the same `localId` appears more than once;
@@ -93,7 +93,7 @@ After a source change is rejected by the remote, the local handling **persistent
 - When a push commits, the rejected **entities** (not single changes — all source changes of that entity rejected in this batch, together) are aligned to the remote's current value: if the remote still has the row, the whole row is overwritten with the remote value; if the remote no longer has it, the local row is deleted. The alignment creates no new local changes and does not enter the undo stack.
 - Rejection is not permanent: the next local modification goes through the normal push flow and gets judged again; after remote permissions or data change, it can perfectly well become `applied`.
 
-The framework side reads the latest round's rejection list through `SyncState.lastRejections` (exposed symmetrically by `useSyncState()` in all three frameworks); the full fields, semantics, and a cross-restart query example are in [Rejected pushes](../plugins/rxdb-plugin-sync/README.md#rejected-pushes) in the `@aiao/rxdb-plugin-sync` docs, not repeated here.
+The framework side reads the latest round's rejection list through `SyncState.lastRejections` (exposed symmetrically by `useSyncState()` in all three frameworks); the full fields, semantics, and a cross-restart query example are in [Rejected pushes](../plugins/rx-plugin-sync/README.md#rejected-pushes) in the `@aiao/rx-plugin-sync` docs, not repeated here.
 
 ## System schema 6 → 7
 
@@ -104,7 +104,7 @@ The framework side reads the latest round's rejection list through `SyncState.la
 This change touches both the reference SQL and the client; **you must run the new SQL before upgrading the client dependency**:
 
 1. Run the new `docker/sql/04-rxdb-utils-functions.sql` on the Supabase database. `rxdb_mutations` goes from a 5-parameter signature to a 6-parameter signature; the new sixth parameter `p_receipts boolean DEFAULT false` has a default, so old clients match the first 5 parameters by name and behave unchanged.
-2. Upgrade the client dependency `@aiao/rx-adapter-supabase` (along with `@aiao/rx`, `@aiao/rxdb-plugin-sync`, and the matching framework binding package if you want to read `lastRejections`).
+2. Upgrade the client dependency `@aiao/rx-adapter-supabase` (along with `@aiao/rx`, `@aiao/rx-plugin-sync`, and the matching framework binding package if you want to read `lastRejections`).
 
 Doing it the other way around (client first) errors at push time, see the next section.
 
@@ -132,5 +132,5 @@ The corresponding HTTP response is 404. The push watermark does not advance and 
 ## See also
 
 - [Supabase adapter](../adapters/supabase.md)
-- [`@aiao/rxdb-plugin-sync` · Rejected pushes](../plugins/rxdb-plugin-sync/README.md#rejected-pushes)
+- [`@aiao/rx-plugin-sync` · Rejected pushes](../plugins/rx-plugin-sync/README.md#rejected-pushes)
 - [Supabase update push migration](./supabase-update-push.md): the previous `rxdb_mutations` signature change followed the same "SQL first, then client" upgrade order

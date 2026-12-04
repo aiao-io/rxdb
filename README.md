@@ -152,8 +152,8 @@ The [contribution guide](CONTRIBUTING.md) explains TDD, framework symmetry, Nx t
 | `packages/rxdb-{angular,react,vue}` | Framework bindings                                                                      |
 | `packages/rxdb-adapter-*`           | Storage and synchronization adapters                                                    |
 | `packages/rxdb-plugin-*`            | Optional plugins for search, history, tree, board, sync, and other capabilities         |
-| `packages/rxdb-admin*`              | Framework-agnostic Admin shell and framework bindings                                   |
-| `packages/rxdb-i18n*`               | Runtime internationalization and framework bindings                                     |
+| `packages/rx-admin*`                | Framework-agnostic Admin shell and framework bindings                                   |
+| `packages/rx-i18n*`                 | Runtime internationalization and framework bindings                                     |
 | `apps/dev-rxdb-*`                   | Framework and host demonstrations                                                       |
 | `website`                           | Docusaurus documentation site                                                           |
 | `requirements`                      | Stories, epics, plans, acceptance records, and delivery governance                      |

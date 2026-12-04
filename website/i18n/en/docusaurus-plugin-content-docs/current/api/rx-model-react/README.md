@@ -11,7 +11,7 @@ React component layer for [`@aiao/rx-model`](../rx-model/README.md): metadata-dr
 ## Installation
 
 ```bash
-pnpm add @aiao/rx @aiao/rx-react @aiao/rx-model @aiao/rx-model-react @aiao/rxdb-plugin-history react rxjs @visactor/vtable lucide-react
+pnpm add @aiao/rx @aiao/rx-react @aiao/rx-model @aiao/rx-model-react @aiao/rx-plugin-history react rxjs @visactor/vtable lucide-react
 ```
 
 ## Usage

@@ -165,7 +165,7 @@ test('未构建工作区包时仍能加载应用 Vite 配置并生成首屏主�
     'apps/rxdb-admin-template-react/app-html-plugin.ts',
     'apps/rxdb-admin-template-react/src/app/app-config.ts',
     'apps/rxdb-admin-template-react/app.config.json',
-    'packages/rxdb-admin/src/bootstrap.ts'
+    'packages/rx-admin/src/bootstrap.ts'
   ];
 
   try {
@@ -176,7 +176,7 @@ test('未构建工作区包时仍能加载应用 Vite 配置并生成首屏主�
     }
     symlinkSync(join(workspaceRoot, 'node_modules'), join(rootDir, 'node_modules'), 'junction');
     mkdirSync(adminDir, { recursive: true });
-    copyFileSync(join(workspaceRoot, 'packages/rxdb-admin/package.json'), join(adminDir, 'package.json'));
+    copyFileSync(join(workspaceRoot, 'packages/rx-admin/package.json'), join(adminDir, 'package.json'));
 
     assert.equal(existsSync(join(adminDir, 'dist')), false);
     const loaded = await loadConfigFromFile(

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { WorktreeTableSet } from '@aiao/rx';
 import type { RxDBBranch } from '@aiao/rx';
-import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
+import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { ChevronDown, GitBranch, Pencil, Plus, Trash2 } from '@lucide/vue';
 import DialogShell from './DialogShell.vue';
 import { isImeComposing } from '../utils/ime';

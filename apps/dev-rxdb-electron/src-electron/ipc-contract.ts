@@ -63,7 +63,7 @@ export interface ElectronAPI {
  *
  * @remarks
  * 只在显式开启开发态 DevTools 的那次运行里存在。production 下 preload **不挂**这个键，
- * 页内因此拿到 `undefined` 并沿用 `@aiao/rxdb-devtools` 的库默认档
+ * 页内因此拿到 `undefined` 并沿用 `@aiao/rx-devtools` 的库默认档
  * —— 而不是拿到一份「看起来是配置、其实是默认值」的对象。
  */
 export const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxdbDevToolsConfig__';

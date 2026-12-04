@@ -20,7 +20,7 @@ controller.setField('title', value);
 ## 安装
 
 ```bash
-pnpm add @aiao/rx @aiao/rx-vue @aiao/rx-model @aiao/rx-model-vue @aiao/rxdb-plugin-history vue rxjs @visactor/vtable @lucide/vue
+pnpm add @aiao/rx @aiao/rx-vue @aiao/rx-model @aiao/rx-model-vue @aiao/rx-plugin-history vue rxjs @visactor/vtable @lucide/vue
 ```
 
 ## 用法

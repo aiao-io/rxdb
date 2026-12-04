@@ -1,4 +1,4 @@
-import { useI18nOptional } from '@aiao/rxdb-i18n-angular';
+import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { STORAGE_TESTID } from '@aiao/utils';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output } from '@angular/core';

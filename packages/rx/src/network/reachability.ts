@@ -92,7 +92,7 @@ function resolveGlobalNavigatorOnLine(): (() => boolean) | undefined {
  *
  * **宿主监听是按需挂的**：构造本身对宿主零副作用，要收 `online` / `offline` 事件得先
  * {@link ReachabilityMonitor.watch}。这两个事件唯一的消费者是同步链路，而同步随
- * `@aiao/rxdb-plugin-sync` 走（US-025 D2）—— 一个只配本地适配器、根本不同步的库不该因为
+ * `@aiao/rx-plugin-sync` 走（US-025 D2）—— 一个只配本地适配器、根本不同步的库不该因为
  * `new RxDB()` 就在 `globalThis` 上留下一对活过实例的监听器。`report()` 这条主判据不依赖它；
  * 退避节拍只排给它的订阅方（见 {@link ReachabilityMonitor.watch}）—— 没人 watch() 时离线只是一个状态，
  * 不会在宿主上留一个每轮自续期的定时器。

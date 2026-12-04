@@ -10,7 +10,7 @@ The write semantics of the two are irreconcilable: versioned entities write loca
 Executing them in one batch only yields "half entered the change history, half did not", so it is rejected at the entrance and the caller splits the batch.
 
 `code` rather than `name` is this class's discriminant: the string is specified by `US-306 FR-046`, reused across stories,
-and must not be renamed. It is also an entry in `@aiao/rxdb-plugin-working-tree`'s `CommitErrorCode` table — but
+and must not be renamed. It is also an entry in `@aiao/rx-plugin-working-tree`'s `CommitErrorCode` table — but
 **this class predates that table**, and this class belongs to the core: the core depending on a plugin for a single string means making
 "not installing the plugin" impossible. So the literal is written here, not taken from the table.
 
@@ -30,7 +30,7 @@ New errors in the other packages still discriminate primarily by class name; do 
 
 ## Extended by
 
-- [`MixedVersionedCacheTransactionError`](../../rxdb-plugin-working-tree/classes/MixedVersionedCacheTransactionError.md)
+- [`MixedVersionedCacheTransactionError`](../../rx-plugin-working-tree/classes/MixedVersionedCacheTransactionError.md)
 
 ## Constructors
 

@@ -25,7 +25,7 @@ import {
   type P2PPeerSession,
   type P2PProtocol,
   type P2PSessionRole
-} from '@aiao/rxdb-plugin-p2p';
+} from '@aiao/rx-plugin-p2p';
 import { credentialFor, patterned, PEERS, verifyCredential, type FileSpec } from '../shared/fixtures.ts';
 import {
   PROBE_PROTOCOL,

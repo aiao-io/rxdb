@@ -1,4 +1,4 @@
-import { resolveUiLocale } from '@aiao/rxdb-i18n';
+import { resolveUiLocale } from '@aiao/rx-i18n';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ConnectionGuardComponent } from '../components/connection-guard.component';
 import { DatabaseStateService } from '../services/database-state.service';
@@ -262,7 +262,7 @@ export class StoragePage implements OnInit {
   readonly rows = computed(() => this.parsedRows().rows);
 
   /**
-   * 被检查页面没有安装 `@aiao/rxdb-plugin-storage`。
+   * 被检查页面没有安装 `@aiao/rx-plugin-storage`。
    *
    * @remarks
    * 判定走连接器给的结构化错误码，不看 `dbInfo()` —— 后者在页面挂载的窗口里恰好是 `null`

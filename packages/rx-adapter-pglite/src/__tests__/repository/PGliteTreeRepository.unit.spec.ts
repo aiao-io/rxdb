@@ -1,6 +1,6 @@
 import { RxDB, SyncType, WorktreeTableSet } from '@aiao/rx';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { describe, expect, it, vi } from 'vitest';
 import { RxdbAdapterPGliteError } from '../../pglite.utils.js';
 import { PGliteTreeRepository } from '../../repository/PGliteTreeRepository.js';
@@ -12,7 +12,7 @@ const makeRepo = () => {
     entities: [MenuLarge],
     sync: { local: { adapter: 'pglite' }, type: SyncType.None }
   });
-  // 树实体的 `TreeRepository` 由 `@aiao/rxdb-plugin-tree` 注册，不装插件 `init()` 直接抛。
+  // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
   rxdb.use(rxDBPluginTree);
   rxdb.adapter('pglite', db => new RxDBAdapterPGlite(db, { store: 'memory' })).init();
   const query = vi.fn();

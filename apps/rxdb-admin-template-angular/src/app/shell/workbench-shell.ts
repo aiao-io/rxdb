@@ -7,9 +7,9 @@ import {
   type DeepPartial,
   type PreferenceExtension,
   type StorageLike
-} from '@aiao/rxdb-admin';
-import type { AdminIcon } from '@aiao/rxdb-admin-angular';
-import { resolveUiLocale } from '@aiao/rxdb-i18n';
+} from '@aiao/rx-admin';
+import type { AdminIcon } from '@aiao/rx-admin-angular';
+import { resolveUiLocale } from '@aiao/rx-i18n';
 import { appConfig, type AppConfig } from '../app-config';
 import { createWorkbenchI18n } from '../i18n/workbench-i18n';
 

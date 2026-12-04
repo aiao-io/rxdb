@@ -93,7 +93,7 @@ export default defineConfig(() => ({
       reporter: ['text', 'json', 'json-summary', 'clover', 'lcovonly', 'html'],
       include: ['src/**/*'],
       // `src/testing/**` 与 `src/__tests__/**` 同类：都是测试代码，不是被测面。
-      // 区别只在它经 `./testing` 子路径发布出去，给 `@aiao/rxdb-plugin-tree` 这类
+      // 区别只在它经 `./testing` 子路径发布出去，给 `@aiao/rx-plugin-tree` 这类
       // 自带 merge 的插件包复用。计进来量的不是核心覆盖率，而是「测试台的每个分支
       // 在本包内被走到没有」——本包用不到的分支（插件的计数任务）永远为否。
       exclude: ['src/__tests__/**', 'src/testing.ts', 'src/testing/**'],

@@ -1,8 +1,8 @@
 import { RxDB } from '@aiao/rx';
 import { useCount, useFind } from '@aiao/rx-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
+import { type WorkspaceCacheEntry } from '@aiao/rx-plugin-workspace';
 import { Todo, type TodoStaticTypes } from '@aiao/rx-test/entities';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { type WorkspaceCacheEntry } from '@aiao/rxdb-plugin-workspace';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {

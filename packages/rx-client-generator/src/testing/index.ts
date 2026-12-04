@@ -9,7 +9,7 @@
  * @example
  * ```ts
  * const diagnostics = await compileGeneratedConsumer(generator.getSourceFiles(), consumer, {
- *   pluginStubs: [{ moduleSpecifier: '@aiao/rxdb-plugin-tree', declarations, reexportsFromCore: ['EntityBase'] }]
+ *   pluginStubs: [{ moduleSpecifier: '@aiao/rx-plugin-tree', declarations, reexportsFromCore: ['EntityBase'] }]
  * });
  * expect(diagnostics).toEqual([]);
  * ```

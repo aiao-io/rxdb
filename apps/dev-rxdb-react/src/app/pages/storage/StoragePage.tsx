@@ -1,6 +1,6 @@
+import { useI18n } from '@aiao/rx-i18n-react';
+import { normalizeDirectoryPath } from '@aiao/rx-plugin-storage';
 import { useRxDB } from '@aiao/rx-react';
-import { useI18n } from '@aiao/rxdb-i18n-react';
-import { normalizeDirectoryPath } from '@aiao/rxdb-plugin-storage';
 import { checkOPFSAvailable, STORAGE_TESTID } from '@aiao/utils';
 import {
   fileError,

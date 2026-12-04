@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { BranchDiffEntry, MergePreviewEntry } from '@aiao/rxdb-plugin-history';
+import type { BranchDiffEntry, MergePreviewEntry } from '@aiao/rx-plugin-history';
 import { AlertTriangle } from '@lucide/vue';
 import { computed } from 'vue';
 import { branchDiffRow } from '../utils/branch-diff';

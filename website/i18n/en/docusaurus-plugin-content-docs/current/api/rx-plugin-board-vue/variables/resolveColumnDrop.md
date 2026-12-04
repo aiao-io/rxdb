@@ -1,0 +1,34 @@
+# resolveColumnDrop
+
+```ts
+const resolveColumnDrop: (
+  columns,
+  columnIds,
+  movedId,
+  x
+) => {
+  nextId: UUID | null;
+  prevId: UUID | null;
+} | null;
+```
+
+Defined in: packages/rx-plugin-board/dist/drop-resolution.d.ts:86
+
+Column header dragged horizontally → the two neighbors before/after; returns `null` for an in-place drop. Column order is computed from the complete sequence within the board.
+
+## Parameters
+
+| Parameter   | Type                                                                              |
+| ----------- | --------------------------------------------------------------------------------- |
+| `columns`   | readonly [`ColumnDropView`](../../rx-plugin-board/interfaces/ColumnDropView.md)[] |
+| `columnIds` | readonly [`UUID`](../../rx/type-aliases/UUID.md)[]                                |
+| `movedId`   | [`UUID`](../../rx/type-aliases/UUID.md)                                           |
+| `x`         | `number`                                                                          |
+
+## Returns
+
+\| \{
+`nextId`: [`UUID`](../../rx/type-aliases/UUID.md) \| `null`;
+`prevId`: [`UUID`](../../rx/type-aliases/UUID.md) \| `null`;
+\}
+\| `null`

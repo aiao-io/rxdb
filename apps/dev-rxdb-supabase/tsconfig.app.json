@@ -23,7 +23,7 @@
   "include": ["src/**/*.ts"],
   "references": [
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-adapter-supabase/tsconfig.lib.json"
@@ -35,16 +35,16 @@
       "path": "../../packages/rx-model/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-history/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-sync/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-sync/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-querycache/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-querycache/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-graph/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-graph/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-adapter-wa-sqlite/tsconfig.lib.json"

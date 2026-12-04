@@ -65,7 +65,7 @@ const { value: todo } = useEntityChange(() => props.todo, { debounceTime: 200 })
 Run package tests with:
 
 ```bash
-pnpm nx test rxdb-vue --run
+pnpm  nx test rx-vue --run
 ```
 
 Read the [English Vue guide](https://rxdb.aiao.io/en/docs/frameworks/vue) and the [Chinese mirror](https://github.com/aiao-io/rxdb/blob/main/packages/rx-vue/README.zh-CN.md) for the complete API.

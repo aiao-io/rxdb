@@ -1,6 +1,6 @@
-import type { BoardShellOptions } from '@aiao/rxdb-plugin-board';
-import { BoardShellComponent } from '@aiao/rxdb-plugin-board-angular';
-import { seedReleaseBoardDataset } from '@aiao/rxdb-plugin-board/testing';
+import type { BoardShellOptions } from '@aiao/rx-plugin-board';
+import { BoardShellComponent } from '@aiao/rx-plugin-board-angular';
+import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
 import { Component } from '@angular/core';
 
 import { connectBoardDevTools, createBoardRxdb } from './board-rxdb';

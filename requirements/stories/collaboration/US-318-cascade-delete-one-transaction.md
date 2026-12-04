@@ -97,7 +97,7 @@ INVEST 检查清单:
 - `packages/rx/src/entity/` — 删除入口的事务包装（`remove` / `removeMany`）
 - `packages/rx-adapter-sqlite-core/src/` — 如需在适配器侧补事务号
 - `packages/rx-adapter-sqlite-core/src/__tests__/shared-cascade-mutation.suite.ts` — 一致性用例
-- `packages/rxdb-plugin-history/src/__tests__/` — 撤销用例
+- `packages/rx-plugin-history/src/__tests__/` — 撤销用例
 
 ## References
 

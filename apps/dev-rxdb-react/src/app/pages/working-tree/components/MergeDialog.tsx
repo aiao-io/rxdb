@@ -1,5 +1,5 @@
 import type { MergeStrategy } from '@aiao/rx';
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import clsx from 'clsx';
 import { AlertCircle, ChevronRight, GitBranch, GitMerge } from 'lucide-react';
 import { useState } from 'react';

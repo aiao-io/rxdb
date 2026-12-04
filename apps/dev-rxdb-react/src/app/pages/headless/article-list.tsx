@@ -1,6 +1,6 @@
 import type { OrderBy } from '@aiao/rx';
+import { useI18n } from '@aiao/rx-i18n-react';
 import type { EntityListController, EntityListSnapshot } from '@aiao/rx-model/headless';
-import { useI18n } from '@aiao/rxdb-i18n-react';
 import { errorMessage, type ArticleRecord } from './article-model';
 
 /** 可排序列：表头按钮循环 无序 → 升序 → 降序；label 存目录键，渲染时经 t() 翻译。 */

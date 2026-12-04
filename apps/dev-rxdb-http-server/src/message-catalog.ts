@@ -1,5 +1,5 @@
 import type { RuleGroup } from '@aiao/rx';
-import { catalogMessages, messageId, RemoteMessageEntry } from '@aiao/rxdb-i18n';
+import { catalogMessages, messageId, RemoteMessageEntry } from '@aiao/rx-i18n';
 import { HttpError } from './http-utils.ts';
 import { mapEngineError, normalizeWhere, readObject } from './recipes-repository.ts';
 import type { RxdbRecipeStore } from './rxdb-store.ts';

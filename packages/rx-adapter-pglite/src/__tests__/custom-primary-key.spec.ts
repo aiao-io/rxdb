@@ -18,7 +18,7 @@ import {
   type RxDBEntityId,
   SyncType
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { PGliteRepository } from '../repository/PGliteRepository.js';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';

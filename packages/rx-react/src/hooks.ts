@@ -1,6 +1,6 @@
 import { EntityStaticType, EntityType } from '@aiao/rx';
-import type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rxdb-plugin-graph';
-import { GraphEntityType } from '@aiao/rxdb-plugin-graph';
+import type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rx-plugin-graph';
+import { GraphEntityType } from '@aiao/rx-plugin-graph';
 import { getRepositoryMethod } from '@aiao/utils';
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { type Subscription } from 'rxjs';

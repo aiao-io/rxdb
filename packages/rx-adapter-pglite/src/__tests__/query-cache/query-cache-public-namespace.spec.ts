@@ -4,17 +4,17 @@
  *
  * @remarks
  * 三个批量方法在 `query-cache-metadata.spec.ts` 里逐条钉住；本文件把同一场景放回生产链路：
- * 核心 `Repository` → `@aiao/rxdb-plugin-querycache` 的主仓储 → `queryCacheEntityIdentifier`
- * （public 写裸名）→ 本适配器；离线写由 `@aiao/rxdb-plugin-sync` 的出站队列重放，LWW 判远端赢之后的
+ * 核心 `Repository` → `@aiao/rx-plugin-querycache` 的主仓储 → `queryCacheEntityIdentifier`
+ * （public 写裸名）→ 本适配器；离线写由 `@aiao/rx-plugin-sync` 的出站队列重放，LWW 判远端赢之后的
  * 本地回填同样经本适配器的 `upsertMany`。
  *
  * 远端是内存桩，行按 id 存放并记下每次收到的实体标识：要验的是本地缓存怎么解析这个标识，
  * 远端怎么存不是这里的命题。
  */
 import { Entity, EntityBase, NetworkOfflineError, PropertyType, RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { countQueryCacheOutbox, flushQueryCacheOutbox, rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { countQueryCacheOutbox, flushQueryCacheOutbox, rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { firstValueFrom, of, type Observable } from 'rxjs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../../RxDBAdapterPGlite.js';

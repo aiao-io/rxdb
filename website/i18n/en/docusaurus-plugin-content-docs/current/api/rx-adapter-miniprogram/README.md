@@ -34,7 +34,7 @@ The host app only needs to copy the wasm into the mini program code package; the
 
 The source subpath is exported as `SUBFRAME_WASM_SUBPATH`, and the target path inside the code package as `DEFAULT_WASM_PATH`.
 The glue and the wasm are a pair; mixing them across builds results in a `LinkError`. Taro (Vite) projects do not need to hand-write build configuration — install
-[`@aiao/rxdb-taro`](../rxdb-taro/README.md) (see [Bundler notes](#bundler-notes)).
+[`@aiao/rx-taro`](../rx-taro/README.md) (see [Bundler notes](#bundler-notes)).
 
 ```typescript
 async function createDatabase() {
@@ -82,7 +82,7 @@ if the remaining amount runs out before a refill succeeds, the thrown error carr
 ## Douyin
 
 Douyin has no convenience shape like `wechat`; the host is always injected via `createDouyinMiniProgramHost(tt, options)`. Taro projects can use
-`taroMiniProgramRuntime()` from [`@aiao/rxdb-taro/runtime`](../rxdb-taro/README.md) directly to pick the WeChat or Douyin host and
+`taroMiniProgramRuntime()` from [`@aiao/rx-taro/runtime`](../rx-taro/README.md) directly to pick the WeChat or Douyin host and
 WASM runtime according to the build platform; without Taro, write it like this:
 
 ```typescript
@@ -121,7 +121,7 @@ The Douyin host declares three fixed facts, all measured on the developer tools 
 `runtimeGlobal` only covers the adapter. Other code bundled into the same output still reads the free `globalThis`: the comlink that sqlite-core depends on
 executes `'FinalizationRegistry' in globalThis` at module top level, so the chunk it lives in throws a TypeError as soon as it loads; RxDB core's leader election and
 `BroadcastChannel` also read it. So the whole bundle must redirect `globalThis` to the real global object obtained at the entry during build time; once that is done the adapter
-reads the real one through `globalThis`, and there is no need to pass `runtimeGlobal`. Taro (Vite) projects install [`@aiao/rxdb-taro`](../rxdb-taro/README.md),
+reads the real one through `globalThis`, and there is no need to pass `runtimeGlobal`. Taro (Vite) projects install [`@aiao/rx-taro`](../rx-taro/README.md),
 which does this in Douyin builds (registers the real global object in `rxdb-realm.js` at the entry, and other chunks read it from there); other bundlers implement the same approach.
 When neither can obtain the real global object, the bootstrap fails directly with "please inject via host.runtimeGlobal" instead of guessing.
 
@@ -139,7 +139,7 @@ Verified on the developer tools and iOS real devices (US-211 Alipay probe v7); *
 If the platform changes any undocumented behavior, the bootstrap throws `AlipayUndocumentedCapabilityError` directly, without degrading.
 
 The code package must contain three things. Taro (Vite) projects should emit them with
-`miniProgramVitePlugins('alipay', appRoot)` from [`@aiao/rxdb-taro/vite`](../rxdb-taro/README.md),
+`miniProgramVitePlugins('alipay', appRoot)` from [`@aiao/rx-taro/vite`](../rx-taro/README.md),
 which also registers the real global object in the simulator. Other bundlers copy them manually per the table below;
 the esbuild approach in the repo at `apps/dev-rxdb-miniprogram-alipay-probe/scripts/build.mjs`
 is only a reference implementation and is not published with any package:
@@ -249,9 +249,9 @@ and the latter is recognized by vite as an asset reference, inlining the ~0.7 MB
 
 Both branches are unreachable when `locateFile` + `instantiateWasm` are passed explicitly, so the host build only needs to replace
 `import.meta.url` in the glue with an empty string. In Taro (Vite) projects, add one line to `plugins` in `config/index.ts`:
-[`'@aiao/rxdb-taro'`](../rxdb-taro/README.md) (WeChat, Douyin) — it does this step, ships the wasm into the code package, binds Douyin's real global object, and raises Taro's hard-coded `es6` build target to es2020
+[`'@aiao/rx-taro'`](../rx-taro/README.md) (WeChat, Douyin) — it does this step, ships the wasm into the code package, binds Douyin's real global object, and raises Taro's hard-coded `es6` build target to es2020
 (vite 4 bundled with the Taro 4.3 template cannot rewrite RxDB's BigInt literals under es6);
-other vite projects assemble their own setup with `miniProgramVitePlugins()` from `@aiao/rxdb-taro/vite`.
+other vite projects assemble their own setup with `miniProgramVitePlugins()` from `@aiao/rx-taro/vite`.
 
 This package's own build keeps `@subframe7536/sqlite-wasm` external and does not bundle it into `dist` — for the same reason:
 once bundled, the wasm would be inlined.
@@ -263,7 +263,7 @@ and `rxdb_fts_bigram` is registered together with the base class (Chinese needs 
 The integration test `src/__tests__/fts5.integration.spec.ts` covers Chinese and English MATCH with the real wasm + WeChat file VFS,
 and verifies that the index survives disconnect and reconnect.
 
-Two things are still not cleared: there is no measurement on real devices (WeChat base library), and `@aiao/rxdb-plugin-search`'s backend registry
+Two things are still not cleared: there is no measurement on real devices (WeChat base library), and `@aiao/rx-plugin-search`'s backend registry
 still marks `wa-sqlite-miniprogram` as `unverified`.
 
 When creating tables, a column name must not equal the table name — FTS5 declares the vtab with one extra column named after the table, so a collision duplicates the column, and it does not write

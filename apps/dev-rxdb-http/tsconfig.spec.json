@@ -25,16 +25,16 @@
       "path": "../../packages/rx-angular/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     },
     {
       "path": "../../modules/recipes-domain/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-i18n/tsconfig.lib.json"
+      "path": "../../packages/rx-i18n/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-i18n-angular/tsconfig.lib.json"
+      "path": "../../packages/rx-i18n-angular/tsconfig.lib.json"
     }
   ]
 }

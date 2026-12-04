@@ -10,9 +10,9 @@ Finds the neighbor entities in a graph structure
 
 ## Type Parameters
 
-| Type Parameter                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rxdb-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
@@ -23,7 +23,7 @@ Finds the neighbor entities in a graph structure
 
 ## Returns
 
-[`RxDBResource`](../interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](../type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](../interfaces/NeighborResult.md)&lt;`T`, [`EdgeInfo`](../../rxdb-plugin-graph/interfaces/EdgeInfo.md)&gt;&gt;&gt;
+[`RxDBResource`](../interfaces/RxDBResource.md)&lt;[`GraphQueryResult`](../type-aliases/GraphQueryResult.md)&lt;[`NeighborResult`](../interfaces/NeighborResult.md)&lt;`T`, [`EdgeInfo`](../../rx-plugin-graph/interfaces/EdgeInfo.md)&gt;&gt;&gt;
 
 A reactive resource object containing the neighbor entities
 

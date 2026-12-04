@@ -68,7 +68,7 @@ const occurrence = (init: Partial<ExclusionOccurrence>): ExclusionOccurrence =>
 /** AC#14 的用例按 `history: true` 建库，runner 必须交回 versionManager。 */
 const versionManagerOf = (database: CheckConstraintSuiteDatabase): CheckConstraintSuiteVersionManager => {
   if (!database.versionManager) {
-    throw new Error('runner 没有按 history: true 交回 versionManager（须先装 @aiao/rxdb-plugin-history）');
+    throw new Error('runner 没有按 history: true 交回 versionManager（须先装 @aiao/rx-plugin-history）');
   }
   return database.versionManager;
 };

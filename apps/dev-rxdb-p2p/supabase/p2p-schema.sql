@@ -36,7 +36,7 @@ CREATE POLICY devices_delete ON p2p.devices
 GRANT SELECT, INSERT, DELETE ON p2p.devices TO authenticated;
 
 -- ============================================
--- 2. holderId 派生：与 @aiao/rxdb-plugin-p2p 的 deriveHolderId 相同，
+-- 2. holderId 派生：与 @aiao/rx-plugin-p2p 的 deriveHolderId 相同，
 --    即 'holder_' || sha256(JSON.stringify([principal, deviceId]))。
 --    两个参数都是 uuid 的规范文本（小写、带连字符），不含需要 JSON 转义的字符。
 -- ============================================

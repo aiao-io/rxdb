@@ -16,8 +16,8 @@
  * 还原内容。
  */
 
-import type { StorageFilesystem, StorageFilesystemFactory } from '@aiao/rxdb-plugin-storage';
-import { createOpfsStorageFilesystem } from '@aiao/rxdb-plugin-storage';
+import type { StorageFilesystem, StorageFilesystemFactory } from '@aiao/rx-plugin-storage';
+import { createOpfsStorageFilesystem } from '@aiao/rx-plugin-storage';
 import type { OpfsWorkerPort } from './opfs-worker-protocol';
 import { createWorkerOpenWrite } from './opfs-worker-protocol';
 

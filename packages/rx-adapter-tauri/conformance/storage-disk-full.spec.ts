@@ -26,8 +26,8 @@
  */
 
 import { DESKTOP_HOST_MAX_FILE_CHUNK_BYTES } from '@aiao/rx-adapter-sqlite-core/desktop-host';
-import { StorageBackendError, type StorageFilesystem } from '@aiao/rxdb-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
+import { StorageBackendError, type StorageFilesystem } from '@aiao/rx-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

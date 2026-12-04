@@ -1,7 +1,7 @@
 /**
  * @fileoverview 策略轴的 QueryCache 引擎接缝
  *
- * 核心与 `@aiao/rxdb-plugin-querycache` 之间唯一的约定面（US-025 阶段 B）。
+ * 核心与 `@aiao/rx-plugin-querycache` 之间唯一的约定面（US-025 阶段 B）。
  *
  * 改造前 {@link Repository} 的构造里直接 `new QueryCacheSyncMemo()` +
  * `createQueryCachePrimary()`，读引擎的 1,541 行因此无条件进依赖图 —— 只配
@@ -105,7 +105,7 @@ export interface QueryCacheSessionContext<T extends EntityType> {
    * 查询出站队列此刻占着哪些 id。
    *
    * @remarks
-   * 生产实现是 `@aiao/rxdb-plugin-sync` 的 `pendingQueryCacheWriteIds`，它经 `localAdapter$`
+   * 生产实现是 `@aiao/rx-plugin-sync` 的 `pendingQueryCacheWriteIds`，它经 `localAdapter$`
    * 读本地适配器上的 `rxdb_change` / `rxdb_sync` 系统表（自 US-025 阶段 C 起不再经
    * `versionManager`，阶段 D 起随出站队列一起出核心）。**由核心注入**而不是让插件自己去问，
    * 是 B5 的全部内容：读路径插件对写回出站的实现保持零依赖 —— 两个插件谁都不认识谁，
@@ -132,7 +132,7 @@ export interface QueryCacheEngineFactory {
 }
 
 /** 缺 QueryCache 引擎时要装的包 */
-const QUERY_CACHE_PLUGIN_PACKAGE = '@aiao/rxdb-plugin-querycache';
+const QUERY_CACHE_PLUGIN_PACKAGE = '@aiao/rx-plugin-querycache';
 
 /**
  * 造一条「声明了 QueryCache 却没装引擎」的错误。

@@ -1,5 +1,5 @@
 import { WorktreeTableSet } from '@aiao/rx';
-import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
+import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { CommonModule } from '@angular/common';
 import {
   afterRenderEffect,

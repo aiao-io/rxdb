@@ -18,7 +18,7 @@ import {
   type P2PSessionCloseCode,
   type P2PSessionRole,
   type P2PSessionState
-} from '@aiao/rxdb-plugin-p2p';
+} from '@aiao/rx-plugin-p2p';
 import { BehaviorSubject, type Subscription } from 'rxjs';
 import { importTicketVerifyKey } from '../../../shared/connection-ticket';
 import type { SignalingPeer, SignalKind } from '../../../shared/signaling-protocol';

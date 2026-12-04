@@ -1,13 +1,13 @@
 # Devtools
 
-`@aiao/rxdb-devtools` is the development-time connector between RxDB and the browser DevTools extension: it relays events, database summaries, entity query results, and branch operation results between the inspected page and the extension panel, letting developers watch entity data, the event stream, and storage state in real time.
+`@aiao/rx-devtools` is the development-time connector between RxDB and the browser DevTools extension: it relays events, database summaries, entity query results, and branch operation results between the inspected page and the extension panel, letting developers watch entity data, the event stream, and storage state in real time.
 
 > This package exposes database inspection, querying, and branch mutation capabilities. **Enable it only in development** — never initialize it in a production build.
 
 ## Install
 
 ```bash npm2yarn
-npm install @aiao/rxdb-devtools
+npm install @aiao/rx-devtools
 ```
 
 ## Wiring it up
@@ -16,7 +16,7 @@ The public entry is `getDevToolsConnector()` — it returns the **page-level con
 
 ```typescript
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
-import { getDevToolsConnector } from '@aiao/rxdb-devtools';
+import { getDevToolsConnector } from '@aiao/rx-devtools';
 
 const rxdb = new RxDB({
   dbName: 'my-app',
@@ -132,4 +132,4 @@ QUERY_ENTITY, events, history/branches, and conflict payloads all go through the
 
 - [Getting Started](/getting-started/README.md)
 - [Model definition](/model-definition/README.md)
-- [Session recording and replay](/plugins/rxdb-plugin-replay/README.md)
+- [Session recording and replay](/plugins/rx-plugin-replay/README.md)

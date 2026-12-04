@@ -112,7 +112,7 @@ Cocos Creator 的微信小游戏发布目标是 `wechatgame`，生成 `game.json
 本仓库 [`rxdb-adapter-miniprogram`](../../packages/rx-adapter-miniprogram/README.md) 当前明确限定为
 小程序逻辑层、同步 wa-sqlite、单 realm / 单连接，不支持 Worker、WAL 或并发连接。它整库缓冲到内存，
 只适合约 10 MB 内的兼容性验证，且不承诺崩溃恢复安全。
-[`rxdb-taro`](../../packages/rxdb-taro/README.md) 是 Taro 4.3.x + Vite 构建接线，无法直接作为 Cocos 插件。
+[`rxdb-taro`](../../packages/rx-taro/README.md) 是 Taro 4.3.x + Vite 构建接线，无法直接作为 Cocos 插件。
 不要用「放进 Worker」解决帧时间问题，现有适配器没有该支持。
 
 先做 Cocos 小游戏最小存档探针，验收：

@@ -1,5 +1,5 @@
 import { PropertyType } from '@aiao/rx';
-import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
+import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 
 /**
  * FileLarge - 大规模文件/文件夹树结构实体（适用于懒加载场景）

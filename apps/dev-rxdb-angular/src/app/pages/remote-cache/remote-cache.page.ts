@@ -4,7 +4,7 @@ import {
   StorageFileMeta,
   StorageMimeTypeMissingError,
   StorageOfflineError
-} from '@aiao/rxdb-plugin-storage';
+} from '@aiao/rx-plugin-storage';
 import { formatFileSize } from '@aiao/utils';
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';

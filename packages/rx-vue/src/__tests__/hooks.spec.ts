@@ -4,7 +4,7 @@ import {
   type GraphPath,
   type GraphQueryResult,
   type NeighborResult
-} from '@aiao/rxdb-plugin-graph';
+} from '@aiao/rx-plugin-graph';
 import { mount } from '@vue/test-utils';
 import { EMPTY, Observable, Subject, of, throwError, type Observer, type Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

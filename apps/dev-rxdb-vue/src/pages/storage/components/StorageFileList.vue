@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { formatFileSize, formatFileDate } from '@modules/demo-i18n/files';
 import { STORAGE_TESTID } from '@aiao/utils';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { Download, Eye, FolderOpen, Pen, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import { canPreviewFile, getFileIcon, getFileIconColor, type StorageBrowserItem } from '../utils/storage-utils';

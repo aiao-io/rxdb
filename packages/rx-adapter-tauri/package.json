@@ -41,7 +41,7 @@
     "@aiao/rx-adapter-sqlite-core": "workspace:^"
   },
   "devDependencies": {
-    "@aiao/rxdb-plugin-history": "workspace:*",
+    "@aiao/rx-plugin-history": "workspace:*",
     "@aiao/rx-test": "workspace:*"
   },
   "peerDependencies": {

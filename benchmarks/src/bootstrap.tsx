@@ -1,5 +1,5 @@
 import type { OrbitClient } from '@aiao/orbit/client';
-import { I18nProvider } from '@aiao/rxdb-i18n-react';
+import { I18nProvider } from '@aiao/rx-i18n-react';
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app/app';

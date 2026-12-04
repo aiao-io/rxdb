@@ -15,7 +15,7 @@
  * 其输入是服务层已规范化的路径 —— 见 `storage-filesystem.ts` 的边界约定。
  */
 
-import type { StorageFileWriter } from '@aiao/rxdb-plugin-storage';
+import type { StorageFileWriter } from '@aiao/rx-plugin-storage';
 
 /**
  * `FileSystemDirectoryHandle` 的结构化子集。

@@ -130,23 +130,23 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 词：宿主（统一）、挂入管道、占位值、`shallowRef`、`markRaw`、销毁钩子
 - 🟢 全部保留（标准前端术语）
 
-### `packages/rxdb-plugin-search`
+### `packages/rx-plugin-search`
 
 - 词：**钉死**（`fts5-runtime.spec.ts` 注释）、短路、漂移检测放行
 - 🔴 “钉死”按语境改“约束 / 卡死”；表示两值关联时改“绑定”或“保持一致”。
 - 🟢 短路、放行 保留
 
-### `packages/rxdb-plugin-storage`
+### `packages/rx-plugin-storage`
 
 - 词：宿主、三处宿主改动
 - 🟢 全部保留
 
-### `packages/rxdb-plugin-workspace`
+### `packages/rx-plugin-workspace`
 
 - 词：其他 tab、占用旧版本连接
 - 🟢 “其他 tab 占用旧版本连接”已按本规约改写，跨 tab、阻塞保留
 
-### `packages/rxdb-plugin-graph`
+### `packages/rx-plugin-graph`
 
 - 词：已拆掉的纪元、**挂在 rxdb 上**
 - 🔴 “挂在 RxDB 上”按语境改“注册到 RxDB”或“由 RxDB 持有”。
@@ -157,7 +157,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 词：**吃掉**（`RxDBAdapterHttp.ts`、`transport.ts`）
 - 🔴 “吃掉”按语境改“丢掉”（用户选择被重连清掉）或“覆盖 / 截断”（URL 拼接丢掉 `/v1`）。
 
-### `packages/rxdb-plugin-working-tree` / `rxdb-plugin-querycache` / `rxdb-plugin-sync` / `rxdb-model*`
+### `packages/rx-plugin-working-tree` / `rxdb-plugin-querycache` / `rxdb-plugin-sync` / `rxdb-model*`
 
 - 这些包晚于本表建立，🔴 候选词命中较多；先按上文语义表逐处对线，命中位置用「检索命令」复核，不在此登记静态清单。
 
@@ -166,7 +166,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 词：桩（stub）、半成品、死循环、孤儿节点
 - 🟢 全部保留
 
-### `packages/rxdb-devtools`
+### `packages/rx-devtools`
 
 - 词：**占着** host 的 fd / 并发名额 / 存储配额
 - 🔴 资源语境的“占着”改“占用”（`opfs-files-provider.ts`、`native-files-provider.ts`、`v2/endpoint.ts`）。

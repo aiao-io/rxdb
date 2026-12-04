@@ -1,10 +1,10 @@
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rxdb-plugin-board';
-import { BoardShell } from '@aiao/rxdb-plugin-board-react';
-import { seedReleaseBoardDataset } from '@aiao/rxdb-plugin-board/testing';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
+import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rx-plugin-board';
+import { BoardShell } from '@aiao/rx-plugin-board-react';
+import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 
 /** 看板实例工厂：sqlite-wasm 主线程 `vfs: 'idb'`（US-537 首轮支持组合），库名由外壳分配。 */
 const createBoardRxdb = (dbName: string): RxDB => {

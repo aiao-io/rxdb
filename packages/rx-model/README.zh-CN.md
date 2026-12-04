@@ -49,7 +49,7 @@ const rxdbQuery = qb.toRxDBQuery();
 `modelMessages` 随包提供默认 `zh-Hans` 目录。未提供 i18n provider 时，组件继续使用原中文文案，日期保留原 `toLocaleString()` 的时分秒，数字保留原文本格式。显式接入 provider 后，日期按 locale 格式化且保留到秒，普通数字按 locale 分组。英文示例目录 `modelEnMessages` 由应用显式注册：
 
 ```ts
-import { I18n } from '@aiao/rxdb-i18n';
+import { I18n } from '@aiao/rx-i18n';
 import { modelMessages, modelEnMessages, buildEditableColumns, buildDetailTabs } from '@aiao/rx-model';
 
 const i18n = new I18n({

@@ -1,4 +1,4 @@
-import { createDevToolsV2Message } from '@aiao/rxdb-devtools';
+import { createDevToolsV2Message } from '@aiao/rx-devtools';
 import { RXDB_DEVTOOLS_MESSAGE } from '@modules/rxdb-devtools-panel/wire';
 import { describe, expect, it, vi } from 'vitest';
 import { createBackgroundController, type BackgroundPort } from './background-core';

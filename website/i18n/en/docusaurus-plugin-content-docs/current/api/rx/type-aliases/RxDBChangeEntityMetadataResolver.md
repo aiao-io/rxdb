@@ -28,7 +28,7 @@ Used in only one case: a key in the patch is a foreign-key column, but this enti
 column's real type is written on the **remote** side's `id`, and without the lookup a `bigint` foreign key would be
 written straight into JSON as a plain value.
 
-The named export exists so that the working-tree patch codec of `@aiao/rxdb-plugin-working-tree` and each adapter's
+The named export exists so that the working-tree patch codec of `@aiao/rx-plugin-working-tree` and each adapter's
 `encryptionContext.resolveEntityMetadata` reference **the same** type, instead of each declaring its own structurally
 identical anonymous signature — structurally identical types never error against each other when changed, and nobody
 finds out when they drift apart.

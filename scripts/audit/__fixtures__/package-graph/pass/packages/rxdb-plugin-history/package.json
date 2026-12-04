@@ -1,5 +1,5 @@
 {
-  "name": "@aiao/rxdb-plugin-history",
+  "name": "@aiao/rx-plugin-history",
   "version": "1.2.3",
   "type": "module",
   "peerDependencies": {

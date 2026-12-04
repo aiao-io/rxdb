@@ -16,8 +16,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { RxDBAdapterSupabase } from '../index.js';
 import type { SupabaseTreeRepository } from '../SupabaseTreeRepository.js';
 import { createAuthenticatedTestClient } from './test-utils.js';
@@ -65,7 +65,7 @@ describe('SupabaseTreeRepository - MenuLarge 树形查询', () => {
         type: SyncType.None
       }
     });
-    // 树实体的 `TreeRepository` 由 `@aiao/rxdb-plugin-tree` 注册，不装插件 `init()` 直接抛。
+    // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
     rxdb.use(rxDBPluginTree);
 
     rxdb.adapter(

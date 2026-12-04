@@ -4,7 +4,7 @@ title: '分桶快照循环不受 fetchAll 与中断约束，limit=0 会死循环
 project: 'rxdb-plugin-sync'
 status: Fixed
 severity: 'P2'
-anchors: ['packages/rxdb-plugin-sync/src/bucketed-pull.ts#pullBucketScope']
+anchors: ['packages/rx-plugin-sync/src/bucketed-pull.ts#pullBucketScope']
 affected_projects: []
 related_findings: []
 found_on_branch: 'refs/heads/supabase-log-access-baseline'
@@ -32,8 +32,8 @@ pr: null
 
 快照 `b739b164a7dec9093c2e27c124563fd99a250400`：
 
-- `packages/rxdb-plugin-sync/src/bucketed-pull.ts:278-294`：`while (!progress.snapshotComplete)`；`:290` `const snapshotComplete = rows.length < (options.limit ?? 1000);`——唯一正常退出条件。
-- `packages/rxdb-plugin-sync/src/bucketed-pull.ts:349`：增量循环 `while (hasMore && options.fetchAll)` 的对照。
+- `packages/rx-plugin-sync/src/bucketed-pull.ts:278-294`：`while (!progress.snapshotComplete)`；`:290` `const snapshotComplete = rows.length < (options.limit ?? 1000);`——唯一正常退出条件。
+- `packages/rx-plugin-sync/src/bucketed-pull.ts:349`：增量循环 `while (hasMore && options.fetchAll)` 的对照。
 - `packages/rx/src/sync-contract/VersionManager.interface.ts:155-186`：`PullOptions` / `PullRepositoryOptions` 无 signal/abort 字段。
 - 触发：`fetchAll=false` + 2 万行分区首拉 → 仍翻完 20 页；`limit=0` → 死循环。
 
@@ -64,10 +64,10 @@ pr: null
 - 输入快照：`45114a4aa36d2649ce281855e4beac56c6d7000c`（提交视图；相关代码与发现快照 `b739b164` 相同）
 - 输出快照：工作区树 `00a3a6eab9aa449d8b213f7ee822858bc8048fab`（`ai-review snapshot --worktree`，基于 `b1fcba9b`：会话中途外部以「123123」提交了大部分改动）；本记录不在该树内。
 - 状态：Open → Fixed
-- 结论：两处都成立，第一处比原描述更普遍：非分区路径的 `fetchAll` 默认就是 `false`（`packages/rxdb-plugin-sync/src/pull-repository.ts:116`，`pull-batch.ts:71`「默认只拉一轮并用 `hasMore` 告知还有剩余」，核心契约 `PullOptions.fetchAll` 同样 `@default false`），所以按默认参数调 `pull()` / `pullRepository()` 首拉大分区就会一次翻完整个快照，不只是显式传 `false` 时。`limit ≤ 0` 的死循环只在快照循环：非分区单仓遇空页 `break`，批量路径有 `pulled === 0` 收手与轮数上限；但批量路径在 `limit = 0` 时一条不拉就报 `hasMore: false`（「已全部同步」），同样不对，所以校验放在两个公开入口。没有加取消通道：快照按 `fetchAll` 一页一停之后单次调用已有上界，与增量、非分区路径同口径。
+- 结论：两处都成立，第一处比原描述更普遍：非分区路径的 `fetchAll` 默认就是 `false`（`packages/rx-plugin-sync/src/pull-repository.ts:116`，`pull-batch.ts:71`「默认只拉一轮并用 `hasMore` 告知还有剩余」，核心契约 `PullOptions.fetchAll` 同样 `@default false`），所以按默认参数调 `pull()` / `pullRepository()` 首拉大分区就会一次翻完整个快照，不只是显式传 `false` 时。`limit ≤ 0` 的死循环只在快照循环：非分区单仓遇空页 `break`，批量路径有 `pulled === 0` 收手与轮数上限；但批量路径在 `limit = 0` 时一条不拉就报 `hasMore: false`（「已全部同步」），同样不对，所以校验放在两个公开入口。没有加取消通道：快照按 `fetchAll` 一页一停之后单次调用已有上界，与增量、非分区路径同口径。
 - 改动：
-  - `packages/rxdb-plugin-sync/src/bucketed-pull.ts:308`：快照页落库之后，没拉完且没要 `fetchAll` 就带 `hasMore: true` 返回；进度（`snapshotAfterId`）随这一页落库，下一次从这页最后一个 id 接着拉，快照拉完才进增量。没有用「空页即完成」兜底：那会把快照判完整、触发清理删掉本地行；
-  - `packages/rxdb-plugin-sync/src/sync-manager.utils.ts:87` 新增 `assertPullLimit()`，`pull.ts:43`、`pull-repository.ts:150` 在派发开始事件之前调用：`limit` 不是正整数（0、负数、小数、NaN、Infinity）抛 `RxDBError`，一个请求都不发；不传或显式 `undefined` 用默认值；
+  - `packages/rx-plugin-sync/src/bucketed-pull.ts:308`：快照页落库之后，没拉完且没要 `fetchAll` 就带 `hasMore: true` 返回；进度（`snapshotAfterId`）随这一页落库，下一次从这页最后一个 id 接着拉，快照拉完才进增量。没有用「空页即完成」兜底：那会把快照判完整、触发清理删掉本地行；
+  - `packages/rx-plugin-sync/src/sync-manager.utils.ts:87` 新增 `assertPullLimit()`，`pull.ts:43`、`pull-repository.ts:150` 在派发开始事件之前调用：`limit` 不是正整数（0、负数、小数、NaN、Infinity）抛 `RxDBError`，一个请求都不发；不传或显式 `undefined` 用默认值；
   - 核心契约 `packages/rx/src/sync-contract/VersionManager.interface.ts` 的 `PullOptions` / `PullRepositoryOptions`：`limit` 写明必须是正整数，`fetchAll` 写明分区实体每个分区各拉一页、按区快照同样一页一停。
 - 验证（Node 26，均 `--skip-nx-cache`）：
   - 修复前红：`pnpm nx test rxdb-plugin-sync -- src/__tests__/bucketed-pull.spec.ts src/__tests__/pull-repository.spec.ts src/__tests__/pull.spec.ts --coverage.enabled=false`，新增 10 条全部失败：`bucketed-pull.spec.ts`「没要 fetchAll 时快照一页一停…」第一次调用拉了 4 条、报 `hasMore: false`；`pull-repository.spec.ts`「limit = 0 / -1 / 1.5 / NaN / Infinity」5 条与 `pull.spec.ts`「limit = 0 / -1 / 1.5 / NaN」4 条都 resolve 而非 reject；守卫用例「不传 limit（含显式 undefined）：按默认值拉取」为绿；

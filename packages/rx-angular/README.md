@@ -52,7 +52,7 @@ The Angular query APIs mirror the React hooks and Vue composables. `useAction`, 
 Run package tests with:
 
 ```bash
-pnpm nx test rxdb-angular --run
+pnpm  nx test rx-angular --run
 ```
 
 Read the [English Angular guide](https://rxdb.aiao.io/en/docs/frameworks/angular) and the [Chinese mirror](https://github.com/aiao-io/rxdb/blob/main/packages/rx-angular/README.zh-CN.md) for the full API.

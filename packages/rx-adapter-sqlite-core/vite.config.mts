@@ -65,7 +65,7 @@ export default defineConfig(() => {
           '@aiao/rx/testing',
           '@aiao/rx-adapter-encrypted',
           '@aiao/rx-adapter-sqlite-core',
-          '@aiao/rxdb-plugin-tree',
+          '@aiao/rx-plugin-tree',
           '@aiao/rx-test',
           '@aiao/rx-test/entities',
           '@aiao/rx-test/shop',

@@ -1,6 +1,6 @@
 import { encodeRxDBChangeEntityId, RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { ENTITIES, User } from '@aiao/rx-test/shop';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import rxdb_adapter_switch_transaction_id from '../version/switch_transaction_id.js';

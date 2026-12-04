@@ -1,4 +1,4 @@
-import type { BranchDiffEntry, MergePreviewEntry } from '@aiao/rxdb-plugin-history';
+import type { BranchDiffEntry, MergePreviewEntry } from '@aiao/rx-plugin-history';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { LucideAlertTriangle as AlertTriangle, LucideDynamicIcon } from '@lucide/angular';
 import { branchDiffRow } from '../working-tree.branch-diff';

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { SortableMenuLarge } from '@aiao/rx-test/entities';
 import { useRxDB } from '@aiao/rx-vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';

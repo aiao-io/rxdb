@@ -1,8 +1,8 @@
 import { getEntityMetadata } from '@aiao/rx';
+import { I18n } from '@aiao/rx-i18n';
+import { provideI18n } from '@aiao/rx-i18n-vue';
 import { buildPropertyColumn, defaultModelI18n, formatDateValue, localizeEntityMetadata } from '@aiao/rx-model';
 import { Todo } from '@aiao/rx-test/entities';
-import { I18n } from '@aiao/rxdb-i18n';
-import { provideI18n } from '@aiao/rxdb-i18n-vue';
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { computed, defineComponent, h, nextTick } from 'vue';

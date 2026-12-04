@@ -214,7 +214,7 @@ Executes a transaction in the **bootstrap phase** (table structure not yet ready
 
 The only difference from [transaction](../classes/RxDBAdapterLocalBase.md#transaction) is that it **skips the "bootstrap complete" readiness gate**. The adapter's readiness gate is waiting on exactly `RxDB.connect()`, and the bootstrap-phase caller is inside that promise — going through [transaction](../classes/RxDBAdapterLocalBase.md#transaction) would wait on itself and hang forever. Tables may not exist yet at this point; callers are responsible for ordering.
 
-Callers are limited to two kinds: the bootstrap chain of `RxDB.connect()` itself (watermarks, table creation, migration), and **plugins installed inside `connect()`** (their `install()` runs on that same promise; see the FTS installation in `@aiao/rxdb-plugin-search`). Business code always uses [transaction](../classes/RxDBAdapterLocalBase.md#transaction).
+Callers are limited to two kinds: the bootstrap chain of `RxDB.connect()` itself (watermarks, table creation, migration), and **plugins installed inside `connect()`** (their `install()` runs on that same promise; see the FTS installation in `@aiao/rx-plugin-search`). Business code always uses [transaction](../classes/RxDBAdapterLocalBase.md#transaction).
 
 `transactionLog` must be passable here: bootstrap-phase DDL is not a user change, and writing the log would needlessly trigger a branch-number read and a full trigger rebuild. The default implementation delegates directly to [transaction](../classes/RxDBAdapterLocalBase.md#transaction); only adapters with their own readiness gate need to override.
 
@@ -922,7 +922,7 @@ Physical table names, unnormalized and without schema qualification; at least on
 
 #### Remarks
 
-**Naming rules belong to the side that writes the table.** Before this capability, `@aiao/rxdb-plugin-working-tree`'s versioned domain re-assembled the SQLite family's folding rules around `'$'` on its own. A copied rule does not error out when the original changes — it just starts computing wrong — and the consequence of computing wrong is one-directional: the raw-write gate fails to recognize a version-controlled table and **silently lets through** a write that bypasses capture.
+**Naming rules belong to the side that writes the table.** Before this capability, `@aiao/rx-plugin-working-tree`'s versioned domain re-assembled the SQLite family's folding rules around `'$'` on its own. A copied rule does not error out when the original changes — it just starts computing wrong — and the consequence of computing wrong is one-directional: the raw-write gate fails to recognize a version-controlled table and **silently lets through** a write that bypasses capture.
 
 The default implementation hands out the logical name and guesses nothing. Guessing a "common" shape on behalf of a backend (e.g. hardcoding the SQLite family's `namespace$table` as the default) merely moves the rule-copying from the plugin into core — and from then on, no backend would ever be caught for forgetting to override: it would keep computing its own table names with someone else's rules.
 

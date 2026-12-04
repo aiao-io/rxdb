@@ -353,8 +353,8 @@ jobs:
             'apps/rxdb-devtools-extension/' 'apps/rxdb-devtools-extension-e2e/'
             'packages/rxdb-adapter-desktop/' 'packages/rx-adapter-tauri/'
             'packages/rx-adapter-electron/' 'packages/rx-adapter-sqlite-core/'
-            'packages/rx-adapter-encrypted/' 'packages/rxdb-devtools/'
-            'packages/rxdb-plugin-storage/' 'modules/rxdb-devtools-panel/'
+            'packages/rx-adapter-encrypted/' 'packages/rx-devtools/'
+            'packages/rx-plugin-storage/' 'modules/rxdb-devtools-panel/'
           )
           DESKTOP_CHANGED=false
           if [ "${{ inputs.run_mode }}" = "run-many" ]; then
@@ -1207,7 +1207,7 @@ jobs:
           name: benchmark-reports
           path: |
             benchmarks/reports/working-tree-latest.json
-            benchmarks/reports/rxdb-plugin-search-latest.json
+            benchmarks/reports/rx-plugin-search-latest.json
           retention-days: 7
 
   # ---------------------------------------------------------------------------

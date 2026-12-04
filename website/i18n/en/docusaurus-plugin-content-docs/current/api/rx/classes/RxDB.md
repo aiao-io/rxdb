@@ -614,7 +614,7 @@ duplicate `use()` is deduplicated by the plugin and never reaches a second regis
 #### Example
 
 ```typescript
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
 rxdb.use(rxDBPluginSync); // registered automatically during assembly
 ```
@@ -755,7 +755,7 @@ goes through `#shutdown()`, resetting the instance to "can `init()` again"; whil
 and the panel must keep showing "offline, N items pending push" during disconnection. So they can only be released here:
 `reachability` holds the backoff timer and two long-lived subjects itself; the host-side pair of
 `online` / `offline` listeners has been mounted on demand since US-025 D2 (`watch()` reference counting,
-currently the only holder is the scope of `@aiao/rxdb-plugin-sync`). Without a terminal exit,
+currently the only holder is the scope of `@aiao/rx-plugin-sync`). Without a terminal exit,
 a backing-off instance would keep its timer alive along with itself, accumulating linearly with the number of instances in multi-instance / HMR / tests.
 
 Idempotent; no need to call `disconnectAll()` first, it disconnects everything itself. After destruction `init()` throws and
@@ -1240,7 +1240,7 @@ this one only fills the read implementation of `SyncType.QueryCache`, changing n
 #### Example
 
 ```typescript
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
 
 rxdb.use(rxDBPluginQueryCache);
 ```
@@ -1278,7 +1278,7 @@ the read engine ships with the querycache plugin; each package registers its own
 #### Example
 
 ```typescript
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
 rxdb.use(rxDBPluginSync);
 ```

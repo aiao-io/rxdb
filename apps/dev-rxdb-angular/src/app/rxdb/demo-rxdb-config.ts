@@ -1,18 +1,18 @@
 import { EntityType, RxDB, RxDBOptions, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
+import { i18nEntities } from '@aiao/rx-i18n';
+import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { SqliteGraphRepository } from '@aiao/rx-plugin-graph/sqlite';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
 import { cloneEntityClasses } from '@aiao/rx/testing';
-import { i18nEntities } from '@aiao/rxdb-i18n';
-import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
-import { SqliteGraphRepository } from '@aiao/rxdb-plugin-graph/sqlite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
-import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
-import { rxDBPluginWorkspace } from '@aiao/rxdb-plugin-workspace';
 import { GRAPH_REPOSITORY_NAME, withSqliteWasmRepository } from './sqlite-wasm-repositories';
 
 // dev 应用与失败现场的第二连接、导入入口共用这一份配置：归档的结构指纹由实体列表算出，

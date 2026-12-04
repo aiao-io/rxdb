@@ -36,8 +36,8 @@ describe('analyzeFile edge branches', () => {
 
   it('supports TreeEntity and GraphEntity repository assignment', async () => {
     const filePath = await createEntityFile(`
-      import { GraphEntity } from '@aiao/rxdb-plugin-graph';
-      import { TreeEntity } from '@aiao/rxdb-plugin-tree';
+      import { GraphEntity } from '@aiao/rx-plugin-graph';
+      import { TreeEntity } from '@aiao/rx-plugin-tree';
 
       @TreeEntity({ name: 'TreeNode', properties: [] })
       class TreeNode {}
@@ -58,7 +58,7 @@ describe('analyzeFile edge branches', () => {
   it('rejects multiple entity decorators on one class', async () => {
     const filePath = await createEntityFile(`
       import { Entity } from '@aiao/rx';
-      import { TreeEntity } from '@aiao/rxdb-plugin-tree';
+      import { TreeEntity } from '@aiao/rx-plugin-tree';
 
       @Entity({ name: 'A', properties: [] })
       @TreeEntity({ name: 'A', properties: [] })

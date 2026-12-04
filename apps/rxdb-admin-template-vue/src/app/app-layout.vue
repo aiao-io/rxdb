@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { AdminLayout } from '@aiao/rxdb-admin-vue';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { AdminLayout } from '@aiao/rx-admin-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { useRxDB } from '@aiao/rx-vue';
 import { Database } from '@lucide/vue';
 import { computed, watchEffect } from 'vue';

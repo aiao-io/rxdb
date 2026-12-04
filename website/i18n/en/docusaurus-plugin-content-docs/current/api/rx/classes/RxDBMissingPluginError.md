@@ -6,12 +6,12 @@ A strategy was declared, but the plugin that provides it is not installed.
 
 ## Remarks
 
-US-025 phase B moved the QueryCache read engine into `@aiao/rxdb-plugin-querycache`, but
+US-025 phase B moved the QueryCache read engine into `@aiao/rx-plugin-querycache`, but
 the `SyncType.QueryCache` value stays in the core (the strategy axis is closed, and `Repository`'s branching relies on judging by it).
 The gap is therefore structural: the configuration can be written even when the implementation is absent.
 
 After phase D the same entity has **two** such gaps: the read engine in the querycache plugin, and the outbox in
-`@aiao/rxdb-plugin-sync`. Each site throws its own, distinguished by [RxDBMissingPluginError.subject](#subject) —
+`@aiao/rx-plugin-sync`. Each site throws its own, distinguished by [RxDBMissingPluginError.subject](#subject) —
 someone who installed one but not the other must read which half is still missing, rather than a
 "the engine is not installed" that is already false for them.
 
@@ -22,7 +22,7 @@ refusing to degrade.
 ## Example
 
 ```typescript
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
 
 rxdb.use(rxDBPluginQueryCache);
 await rxdb.connect('sqlite');

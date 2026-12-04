@@ -6,8 +6,8 @@ EntityMetadata extension features.
 
 ## Remarks
 
-The core does not build in any concrete feature — `tree` is attached by `@aiao/rxdb-plugin-tree` and `graph` by
-`@aiao/rxdb-plugin-graph`, each via `declare module '@aiao/rx'`. The index signature is the landing point of
+The core does not build in any concrete feature — `tree` is attached by `@aiao/rx-plugin-tree` and `graph` by
+`@aiao/rx-plugin-graph`, each via `declare module '@aiao/rx'`. The index signature is the landing point of
 this extension path: in an application that has not installed the corresponding plugin, not even the field names
 should appear on the metadata.
 

@@ -98,10 +98,10 @@
   },
   "peerDependencies": {
     "@aiao/rx": "workspace:^",
-    "@aiao/rxdb-plugin-tree": "workspace:^"
+    "@aiao/rx-plugin-tree": "workspace:^"
   },
   "peerDependenciesMeta": {
-    "@aiao/rxdb-plugin-tree": {
+    "@aiao/rx-plugin-tree": {
       "optional": true
     }
   }

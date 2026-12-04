@@ -18,8 +18,8 @@
  */
 
 import { DESKTOP_HOST_MAX_FILE_CHUNK_BYTES } from '@aiao/rx-adapter-sqlite-core/desktop-host';
-import type { StorageFilesystem } from '@aiao/rxdb-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
+import type { StorageFilesystem } from '@aiao/rx-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 import { createHash } from 'node:crypto';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

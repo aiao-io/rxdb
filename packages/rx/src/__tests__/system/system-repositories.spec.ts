@@ -2,7 +2,7 @@
  * @fileoverview system/system-repositories.ts —— 系统表仓库解析与「当前分支」解析
  *
  * @remarks
- * US-025 阶段 C 把历史 / 撤销重做 / 分支的**消费者**搬进 `@aiao/rxdb-plugin-history`，
+ * US-025 阶段 C 把历史 / 撤销重做 / 分支的**消费者**搬进 `@aiao/rx-plugin-history`，
  * 把这三张表与本模块的解析函数留在核心。留下来的理由是它们不属于历史子系统：
  * 变更日志触发器直接写 `branchId`，核心自己的 QueryCache 出站路径也要问「当前分支是谁」。
  *

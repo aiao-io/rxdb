@@ -42,17 +42,17 @@ import { createHash } from 'node:crypto';
 import type { UUID } from '@aiao/rx';
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import type { CommitOptions, WorkingTreeCredentials } from '@aiao/rxdb-plugin-working-tree';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import type { CommitOptions, WorkingTreeCredentials } from '@aiao/rx-plugin-working-tree';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import {
   ConformanceNote,
   WORKING_TREE_CONFORMANCE_ENTITIES,
   WORKING_TREE_CONFORMANCE_REMOTE_ADAPTER,
   WORKING_TREE_CONFORMANCE_USER_ID
-} from '@aiao/rxdb-plugin-working-tree/testing';
+} from '@aiao/rx-plugin-working-tree/testing';
 import { firstValueFrom } from 'rxjs';
 
 // ---------------------------------------------------------------------------
@@ -351,7 +351,7 @@ export const buildWorkingTreeFixturePlan = (): WorkingTreeFixturePlan => {
  * @returns 已 `connect()` 且 `workingTree.enable()` 过的实例
  *
  * @remarks
- * 实体清单、远端占位适配器名与 `context.userId` 全部复用 `@aiao/rxdb-plugin-working-tree/testing` 那一份：
+ * 实体清单、远端占位适配器名与 `context.userId` 全部复用 `@aiao/rx-plugin-working-tree/testing` 那一份：
  * benchmark 自己再声明一套实体的话，测的就不是一致性套件跑过的那条路径了。
  *
  * **四个 `use()` 与捕获侧调用点逐条对齐**（`rxdb-adapter-pglite/src/__tests__/working-tree-capture-conformance.spec.ts`），

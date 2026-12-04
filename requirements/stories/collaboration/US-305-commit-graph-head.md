@@ -72,7 +72,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 - 上述前置**已满足**：重生成的规格集（`git show f9528e8f:specs/001-working-tree-commits/<文件>` 取回）里，
   `data-model.md` 与 `quickstart.md` 对 `RxDBIndexState` / `RxDBIndexEntry` 零命中，`index_dependency_cycle`
   只剩 `data-model.md` 一行「已裁撤」，v1 的无暂存区模型已就位。两个阶段随后由其 `tasks.md` 的 T022～T045 落地，实现全部落在
-  `packages/rxdb-plugin-working-tree/`，6 个本地后端各有 `workingTreeCommitConformanceSuite` 的实际调用点。
+  `packages/rx-plugin-working-tree/`，6 个本地后端各有 `workingTreeCommitConformanceSuite` 的实际调用点。
   两阶段 ✅：代码已完成，收尾三道（T130 全矩阵回归 / T131 quickstart 十场景 / T132 性能门禁）已全部关闭——
   T130 那 6 条同形红判定为套件断言与 FR-017 相反（`createBranch(branchId)` 按规格就该共享当前 HEAD），
   按规格收紧断言后 6 后端 5031 条零失败；T132 已随 reference 重新冻结复跑 ✓ PASS（四项 ratio 均 ≤110%）。
@@ -220,7 +220,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 - **FR-048**：commit 能力启用后 MUST 保证 `RxDBBranch.activated` 恰好一行是 true。首次迁移零 active 时沿用既有 main 恢复语义；多 active 时返回 `ambiguous_active_branch` 并全量回滚。系统 schema MUST 约束至多一个 active，每次连接 MUST 验证至少一个。
 - **FR-049**：首次迁移 MUST 区分本地可完整物化分支与 metadata-only 远端分支。后者在没有完整本地状态时不得创建 baseline 或 `CommitBranchRef`；其首次 baseline/ref 创建由 US-308 与完整物化放在同一事务。除该明确例外外，任一本地分支无法物化都 MUST 使迁移整体失败并返回 `branch_not_materializable`。
   「可完整物化」的判定 MUST 复用既有分支物化路径（`switch_branch_actions()` / `find_switch_branch_step()`，见
-  [`switch-branch-actions.ts`](../../../packages/rxdb-plugin-history/src/switch-branch-actions.ts)）：能从当前主库状态沿
+  [`switch-branch-actions.ts`](../../../packages/rx-plugin-history/src/switch-branch-actions.ts)）：能从当前主库状态沿
   `RxDBChange` 链无缺口地走到该分支 tip 即可物化；`cleanupExpired()` 已删除的 change、压缩掉的区间或无法配平的
   `revertChangeId` 都构成断链。MUST NOT 为迁移另写第二套重放引擎。
 - **FR-051**：commit 图校验 MUST 从每个 branch ref 遍历完整可达父链并区分孤立损坏与可达损坏。可达损坏的分支只允许读取不依赖重放的当前投影、导出诊断和切离；commit、restore、switch-to 及任何历史重放 MUST 返回稳定的 `commit_graph_corrupted`。
@@ -241,7 +241,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 - **WorkingTreeActivationState**：数据库级单行 `activationRevision`（本故事只建表并初始化为 0）。当前分支 ID 仍由 `RxDBBranch.activated` 表示，不在此复制第二份；递增语义见 US-308，写路径校验见 US-306 阶段 A。
 
 > 命名遵守 [epic-006](../../epics/epic-006-working-tree-commits.md) 的术语表：新导出一律 `Commit*` 前缀，
-> **不得**使用 `Workspace*`——该前缀已被 `@aiao/rxdb-plugin-workspace` 的草稿缓存占用。
+> **不得**使用 `Workspace*`——该前缀已被 `@aiao/rx-plugin-workspace` 的草稿缓存占用。
 > 另注意现有 `TransactionCommitEvent` / `SwitchBranchCommitEvent` / `MergeBranchCommitEvent`
 > （[`rxdb-events.ts`](../../../packages/rx/src/rxdb-events.ts)）里的 "Commit" 指**事务提交**，与本故事的 git commit 无关：
 > 新导出只用 `Commit*` **前缀**形式，MUST NOT 新增 `*CommitEvent` 形状的名字，避免两种语义在同一命名空间里混淆。
@@ -323,15 +323,15 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 
 ## 实现文件
 
-| 路径                                                      | 阶段 | 用途                                                                                                                                                                |
-| --------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/rxdb-plugin-working-tree/src/commit/`           | A    | commit 图、HEAD 与分支引用（`write-commit.ts`、`commit-log.ts`、`commit-graph-guard.ts`）                                                                           |
-| `packages/rxdb-plugin-working-tree/src/commit/`           | A    | commit 元数据表（`commit.entity.ts`、`commit-branch-ref.entity.ts`、`commit-change-set.entity.ts`）                                                                 |
-| `packages/rxdb-plugin-working-tree/src/`                  | B    | 首次启用迁移、baseline、`WorkingTreeActivationState`（`commit/enable-migration.ts`、`migrations/0004-working-tree-commits.ts`、`working-tree/activation-state.ts`） |
-| `packages/rx/src/system/migration.ts`                     | B    | `RXDB_SYSTEM_SCHEMA_VERSION` 抬升与迁移登记（常量在核心，本故事只抬号登记）                                                                                         |
-| `requirements/migration-release.json`                     | B    | `kind=migration`、bridge 锚点与 `oldBundlePolicy` 回填                                                                                                              |
-| `packages/rxdb-plugin-working-tree/src/__tests__/`        | A/B  | 核心回归套件                                                                                                                                                        |
-| `requirements/api-baseline/rxdb-plugin-working-tree.json` | A/B  | 新增公开类型登记                                                                                                                                                    |
+| 路径                                                    | 阶段 | 用途                                                                                                                                                                |
+| ------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/rx-plugin-working-tree/src/commit/`           | A    | commit 图、HEAD 与分支引用（`write-commit.ts`、`commit-log.ts`、`commit-graph-guard.ts`）                                                                           |
+| `packages/rx-plugin-working-tree/src/commit/`           | A    | commit 元数据表（`commit.entity.ts`、`commit-branch-ref.entity.ts`、`commit-change-set.entity.ts`）                                                                 |
+| `packages/rx-plugin-working-tree/src/`                  | B    | 首次启用迁移、baseline、`WorkingTreeActivationState`（`commit/enable-migration.ts`、`migrations/0004-working-tree-commits.ts`、`working-tree/activation-state.ts`） |
+| `packages/rx/src/system/migration.ts`                   | B    | `RXDB_SYSTEM_SCHEMA_VERSION` 抬升与迁移登记（常量在核心，本故事只抬号登记）                                                                                         |
+| `requirements/migration-release.json`                   | B    | `kind=migration`、bridge 锚点与 `oldBundlePolicy` 回填                                                                                                              |
+| `packages/rx-plugin-working-tree/src/__tests__/`        | A/B  | 核心回归套件                                                                                                                                                        |
+| `requirements/api-baseline/rx-plugin-working-tree.json` | A/B  | 新增公开类型登记                                                                                                                                                    |
 
 ## 依赖与参考
 

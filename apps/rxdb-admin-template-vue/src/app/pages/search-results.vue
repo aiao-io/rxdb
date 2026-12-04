@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useAdminStore } from '@aiao/rxdb-admin-vue';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { useSearch } from '@aiao/rxdb-plugin-search-vue';
+import { useAdminStore } from '@aiao/rx-admin-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
+import { useSearch } from '@aiao/rx-plugin-search-vue';
 import { useRxDB } from '@aiao/rx-vue';
 import { computed } from 'vue';
 import { entityDisplayName, fieldDisplayName } from '../entities/entity-labels';

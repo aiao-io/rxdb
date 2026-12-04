@@ -35,7 +35,7 @@ pnpm add @aiao/rx @aiao/rx-adapter-http
 # Local adapter for the row cache (pick one of the two as needed)
 pnpm add @aiao/rx-adapter-wa-sqlite
 # The full QueryCache read/write path spans three plugin packages — miss one and connect() throws
-pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync @aiao/rxdb-plugin-querycache
+pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync @aiao/rx-plugin-querycache
 ```
 
 > peerDependencies: `@aiao/rx`, `rxjs` ^7.8. No runtime dependencies; requests go through the global `fetch`.
@@ -72,7 +72,7 @@ QueryCache needs two adapters; this package only occupies the **remote** one:
 | `local`  | any SQLite adapter (**you register**) | Row cache: `getMetadataByIds` / `upsertMany` / `deleteByIds`        |
 
 The read engine itself is a third thing, which you also install — and it's more than one package: the read path for `SyncType.QueryCache` lives in
-`@aiao/rxdb-plugin-querycache`, the offline-write outbox lives in `@aiao/rxdb-plugin-sync`, which in turn
+`@aiao/rx-plugin-querycache`, the offline-write outbox lives in `@aiao/rx-plugin-sync`, which in turn
 `inject: ['plugin:history']` — if any of the three packages is missing, `connect()` rejects with `RxDBMissingPluginError`
 instead of silently degrading to local queries. See the table in
 [History and sync split](/migration/history-sync-plugins.md).
@@ -84,9 +84,9 @@ Plugins with `inject: ['adapter:local']` (search, graph queries, etc.) therefore
 import { RxDB, SyncType } from '@aiao/rx';
 import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 
 const rxdb = new RxDB({
   dbName: 'catalog',

@@ -1,4 +1,4 @@
-import type { StorageFilesystem, StorageFilesystemFactory } from '@aiao/rxdb-plugin-storage';
+import type { StorageFilesystem, StorageFilesystemFactory } from '@aiao/rx-plugin-storage';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';

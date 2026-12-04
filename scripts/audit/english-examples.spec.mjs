@@ -34,9 +34,9 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
     `
     declare const database: import('@aiao/rx').RxDB;
     declare const rxdb: typeof database;
-    declare const runtime: import('@aiao/rxdb-i18n').I18n;
+    declare const runtime: import('@aiao/rx-i18n').I18n;
     declare const metadata: import('@aiao/rx').EntityMetadata;
-    declare const catalogs: import('@aiao/rxdb-i18n').MessageCatalog[];
+    declare const catalogs: import('@aiao/rx-i18n').MessageCatalog[];
     declare const Todo: typeof import('./getting-started').Todo;
     type Todo = InstanceType<typeof Todo>;
     declare const defineProps: typeof import('vue').defineProps;
@@ -61,11 +61,7 @@ test('英文入门文档和核心与首批适配器包 README 的示例符合工
       'adapter-pglite',
       ...frameworks,
       ...frameworks.map(name => `i18n-${name}`)
-    ].map(name =>
-      name === 'model' || frameworks.includes(name) || name.startsWith('adapter-') ?
-        `packages/rx-${name}/README.md`
-      : `packages/rxdb-${name}/README.md`
-    ),
+    ].map(name => `packages/rx-${name}/README.md`),
     `${guides}/getting-started/install.md`,
     `${guides}/i18n/README.md`,
     `${guides}/plugins/authoring.md`,

@@ -1,8 +1,8 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 import { getE2eDbName } from '@aiao/rx-test';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
 import { appConfig, type AppConfig } from '../app-config';
 
 import { ENTITIES } from '../entities/asset-entities';
@@ -48,7 +48,7 @@ export default (): RxDB => {
   if (import.meta.env.DEV) {
     // 在同步作用域保存实例，供异步开发工具回调使用。
     const instance = rxdb;
-    void import('@aiao/rxdb-devtools').then(({ getDevToolsConnector }) => {
+    void import('@aiao/rx-devtools').then(({ getDevToolsConnector }) => {
       const devtools = getDevToolsConnector();
       devtools.init(instance, getEntityMetadata, { i18n: workbenchShell.i18n });
     });

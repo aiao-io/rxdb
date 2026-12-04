@@ -3,7 +3,7 @@ import { formatFileDate, formatFileSize } from '@modules/demo-i18n/files';
  * OPFS 文件列表组件
  */
 
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { Download, Eye, Pen, Trash2 } from 'lucide-react';
 import { useCallback } from 'react';
 import { useResettableTimeout } from '../../../hooks/useResettableTimeout';

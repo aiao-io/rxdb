@@ -12,7 +12,7 @@
 
 import { ENTITY_LOCAL_CREATE_EVENT, RxDB, SyncType, getEntityMetadata, uuid, type TransactionExecutor } from '@aiao/rx';
 import { SQLiteChangeType } from '@aiao/rx-adapter-sqlite-core';
-import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rxdb-plugin-working-tree/testing';
+import { ConformanceNote, WORKING_TREE_CONFORMANCE_USER_ID } from '@aiao/rx-plugin-working-tree/testing';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { wrap } from 'comlink';
 import { afterEach, describe, expect, it } from 'vitest';

@@ -1,5 +1,5 @@
 import type { RxDB } from '@aiao/rx';
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { clearDB } from '../clear-db';
 import type { BenchmarkResult, ScenarioRunOptions } from '../constants';

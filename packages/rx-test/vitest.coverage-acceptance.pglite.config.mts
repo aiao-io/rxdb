@@ -11,7 +11,7 @@
  * `navigator.locks`，在 Node 里必炸；PGlite 的同名 spec 逐条对应同一批套件入口。
  *
  * 本配置是双 project 结构：
- * - runner（root = `rxdb-adapter-pglite`）：真正执行测试的 project，`src/__tests__/*.spec.ts`
+ * - runner（root = `rx-adapter-pglite`）：真正执行测试的 project，`src/__tests__/*.spec.ts`
  *   是 PGlite 包自己的 consumer spec，所以 root 必须留在那里；
  * - coverage-root helper（root = `rxdb-test`）：不跑任何测试（`include: []`），存在的唯一
  *   理由是 vitest 给「本段没加载、但进了 coverage.include 的文件」补 0 覆盖时，只会挑
@@ -36,7 +36,7 @@ import { resolveAcceptanceRoot } from './vitest.acceptance-root.mjs';
 
 const packageRoot = import.meta.dirname;
 const workspaceRoot = path.resolve(packageRoot, '../..');
-const adapterRoot = path.resolve(packageRoot, '../rxdb-adapter-pglite');
+const adapterRoot = path.resolve(packageRoot, '../rx-adapter-pglite');
 const acceptanceRoot = resolveAcceptanceRoot();
 
 /** runner 与 helper 共用的 resolve；每次调用返回新对象，两个 project 的 config 不得共享引用。 */
@@ -87,12 +87,12 @@ const createResolveConfig = () => ({
 
 export default defineConfig({
   root: adapterRoot,
-  cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rxdb-test-coverage-acceptance-pglite'),
+  cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-test-coverage-acceptance-pglite'),
   test: {
     projects: [
       {
         root: adapterRoot,
-        cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rxdb-test-coverage-acceptance-pglite-runner'),
+        cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-test-coverage-acceptance-pglite-runner'),
         resolve: createResolveConfig(),
         server: {
           fs: {
@@ -109,7 +109,7 @@ export default defineConfig({
           ]
         },
         test: {
-          name: 'rxdb-test-coverage-pglite',
+          name: 'rx-test-coverage-pglite',
           globals: true,
           restoreMocks: true,
           fileParallelism: false,
@@ -138,7 +138,7 @@ export default defineConfig({
         // coverage-root helper：见文件头注释。root = rxdb-test 才能接住本段
         // coverage.include 里那些本段测试没加载的文件（entities/、shop/ 等）。
         root: packageRoot,
-        cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rxdb-test-coverage-acceptance-pglite-root'),
+        cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-test-coverage-acceptance-pglite-root'),
         resolve: createResolveConfig(),
         server: {
           fs: {
@@ -146,7 +146,7 @@ export default defineConfig({
           }
         },
         test: {
-          name: 'rxdb-test-coverage-pglite-root',
+          name: 'rx-test-coverage-pglite-root',
           include: [],
           environment: 'node',
           browser: {

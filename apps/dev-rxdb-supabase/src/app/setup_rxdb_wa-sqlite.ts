@@ -1,11 +1,11 @@
 import { getEntityMetadata, getRxDBIdentityDatabaseName, RxDB, SyncType, type RxDBIdentity } from '@aiao/rx';
 import type { SupabaseAdapterOptions } from '@aiao/rx-adapter-supabase';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
+import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { CatalogItem, PublicCatalogItem, Todo } from '@aiao/rx-test/entities';
-import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
 import { checkOPFSAvailable } from '@aiao/utils';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { FollowedCategories } from './catalog/catalog-sync-rule';
@@ -132,7 +132,7 @@ export default () => {
     // 先在同步作用域里定住实例：模块级 `rxdb` 是 `RxDB | undefined`，
     // 到了下面的 async 回调里收窄会失效。
     const instance = rxdb;
-    void import('@aiao/rxdb-devtools').then(({ getDevToolsConnector }) => {
+    void import('@aiao/rx-devtools').then(({ getDevToolsConnector }) => {
       const devtools = getDevToolsConnector();
       devtools.init(instance, getEntityMetadata);
     });

@@ -32,7 +32,7 @@ tags: [i18n, plugin, sync, search]
 5. **共享 locale 算法与显示偏好接口由 US-911 定义。** 本故事只消费规范化结果、显示偏好与 fallback 候选链，
    不另建设备探测、偏好实体或同名算法；语言同步集合是本故事独立的设备级配置，不从显示 locale 推导。
 6. **翻译实体必须在 `RxDB.init()` / `SchemaManager.init()` 之前显式加入 `config.entities`。** `@Translatable` 只登记声明，`createTranslatableEntities()` 负责生成实体类；插件不得在普通 `install()` 阶段追加已错过建表时机的实体。
-7. **删除与迟到子行的规则须先有可复验的删除证据和扩展点。** [`pullBatchOnce`](../../../packages/rxdb-plugin-sync/src/pull-batch.ts)
+7. **删除与迟到子行的规则须先有可复验的删除证据和扩展点。** [`pullBatchOnce`](../../../packages/rx-plugin-sync/src/pull-batch.ts)
    用 `mergeChanges(applyActions, undefined, true)` 合入远端变更，不为远端 DELETE 生成本地 changelog；
    不能用“查不到父行”或“本地日志没有父行”区分父行已删与父行尚未拉到。阶段 0 先确定删除证据的存储、保留期与恢复行为，
    以及应用子行前的可用扩展点。目标是已确认删除时丢弃迟到翻译，父行尚未到达时允许后续补齐；
@@ -164,7 +164,7 @@ updatedAt   date
 - `packages/rxdb-plugin-i18n/` — `@Translatable` metadata、`createTranslatableEntities()`、i18n repository、fallback 与搜索映射、合并期孤儿规则
 - `packages/rxdb-plugin-i18n-{angular,react,vue}/` — 三端响应式绑定，导出同一核心契约
 - `packages/rx-model/` — 翻译编辑列/表单能力；框架包只做渲染适配
-- `packages/rxdb-plugin-sync/` — 阶段 0 验证公开控制入口、删除证据与合并扩展点；必要改动须先明确归属和评审，不承诺零改动
+- `packages/rx-plugin-sync/` — 阶段 0 验证公开控制入口、删除证据与合并扩展点；必要改动须先明确归属和评审，不承诺零改动
 - 现有 Supabase Full-sync 夹具 — 优先复用；新增参考服务须独立登记，不修改 `dev-rxdb-http-server` 的 QueryCache 合同
 - `apps/dev-rxdb-{angular,react,vue}/` + 对应 e2e — 三端翻译编辑、fallback、启停和补拉演示
 

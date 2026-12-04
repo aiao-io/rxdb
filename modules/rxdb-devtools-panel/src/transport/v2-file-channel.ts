@@ -3,7 +3,7 @@ import {
   type DevToolsChunkSink,
   type DevToolsPanelEndpoint,
   type DevToolsPanelRequestResult
-} from '@aiao/rxdb-devtools';
+} from '@aiao/rx-devtools';
 import type {
   DevToolsFileChannel,
   DevToolsFileEntry,

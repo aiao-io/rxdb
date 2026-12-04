@@ -1,6 +1,6 @@
 import { RxDB, SyncType } from '@aiao/rx';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
 import { MenuLarge } from '@aiao/rx-test/entities';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RxDBAdapterPGlite } from '../index.js';
 import { cleanup_db, generateDbName } from './test-utils.js';
@@ -19,7 +19,7 @@ describe('树结构增量算法测试 - REMOVE 事件', () => {
         type: SyncType.None
       }
     });
-    // 树实体的 `TreeRepository` 由 `@aiao/rxdb-plugin-tree` 注册，不装插件 `init()` 直接抛。
+    // 树实体的 `TreeRepository` 由 `@aiao/rx-plugin-tree` 注册，不装插件 `init()` 直接抛。
     rxdb.use(rxDBPluginTree);
 
     rxdb.adapter('pglite', db => {

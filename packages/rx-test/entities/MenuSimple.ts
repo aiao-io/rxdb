@@ -1,5 +1,5 @@
 import { PropertyType } from '@aiao/rx';
-import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
+import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 
 /**
  * MenuSimple - 简单树结构菜单（适用于 Scenario 1）

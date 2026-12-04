@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { EntityStaticType, reorderTargetForMove, type HistoryItem, type UUID } from '@aiao/rx';
 import { Task } from '@aiao/rx-test/entities';
 import { injectRxDB, useFindAll } from '@aiao/rx-vue';

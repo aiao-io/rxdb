@@ -24,7 +24,7 @@
   "include": ["**/*.ts", "playwright.config.ts"],
   "references": [
     {
-      "path": "../../packages/rxdb-plugin-p2p"
+      "path": "../../packages/rx-plugin-p2p"
     },
     {
       "path": "../../packages/rx"

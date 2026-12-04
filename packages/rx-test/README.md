@@ -18,7 +18,7 @@ import { runCrudSuite, runLifecycleSuite, runTamperSuite } from '@aiao/rx-test/e
 
 ## 依赖方向
 
-本包**只向下依赖** `@aiao/rx` 与它所测契约归属的插件包（当前是 `@aiao/rxdb-plugin-tree`，`tree-unique` 套件测的就是它）。
+本包**只向下依赖** `@aiao/rx` 与它所测契约归属的插件包（当前是 `@aiao/rx-plugin-tree`，`tree-unique` 套件测的就是它）。
 
 本包**不得依赖**任何 `@aiao/rxdb-adapter-*` 或框架绑定包（`rxdb-angular` / `rxdb-react` / `rxdb-vue` / 三个 `rxdb-model-*`）。理由是方向性的，不是风格偏好：那十六个包的 `devDependencies` 里都写着 `@aiao/rx-test`，本包依赖回去即是 back-edge，Nx 图上直接成环、`run-many` 排不出拓扑序。
 

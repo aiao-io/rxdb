@@ -1,5 +1,5 @@
 import { RxDB, WorktreeTableSet } from '@aiao/rx';
-import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
+import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WorkingTreePage from './working-tree.page';
@@ -60,7 +60,7 @@ vi.mock('@aiao/rx-angular', () => ({
     ]
   })
 }));
-vi.mock('@aiao/rxdb-plugin-working-tree-angular', () => ({
+vi.mock('@aiao/rx-plugin-working-tree-angular', () => ({
   useWorkingTree: () => harness.tree,
   useWorktrees: () => ({
     mounted: () => WorktreeTableSet.MAIN,

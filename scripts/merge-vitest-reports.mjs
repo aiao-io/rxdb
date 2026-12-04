@@ -199,7 +199,7 @@ const parseArg = (args, name, fallback) => {
 // 入口判定按真实路径转 file URL：路径里的空格要编码，经符号链接（如 macOS 的 /var → /private/var）启动时
 // import.meta.url 是解析后的真实路径
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  const nodeDir = parseArg(process.argv.slice(2), '--node', 'coverage/packages/rxdb-plugin-search');
+  const nodeDir = parseArg(process.argv.slice(2), '--node', 'coverage/packages/rx-plugin-search');
   const browserDir = parseArg(process.argv.slice(2), '--browser', 'coverage/packages/rxdb-plugin-search-browser');
   const outputDir = parseArg(process.argv.slice(2), '--output', nodeDir);
   await mergeCoverageDirectories(nodeDir, browserDir, outputDir);

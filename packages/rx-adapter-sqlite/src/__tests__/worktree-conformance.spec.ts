@@ -2,7 +2,7 @@
  * @fileoverview sqlite 后端的只读检出位一致性调用点（US-313）。
  *
  * @remarks
- * 套件本体在 `@aiao/rxdb-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件，断言一律不写在这里。
+ * 套件本体在 `@aiao/rx-plugin-working-tree/testing`，六个 v1 后端各有一个这样的文件，断言一律不写在这里。
  * 主库由本包的 {@link sqliteOfficialFactory} 建（内存档，历史插件由它装）。快照库平时用内存档
  * （{@link createSqliteOfficialWorktreeAdapter}）；「持久归属的检出位放开之后原样再打开」那条用例要真存储，
  * 经 `createDatabaseWithPersistentSnapshots` 换成持久档（{@link createSqliteOfficialPersistentWorktreeAdapter}：Worker 里的 OPFS）。
@@ -12,8 +12,8 @@
 
 import type { RxDB } from '@aiao/rx';
 import type { AdapterCleanupTarget } from '@aiao/rx-adapter-sqlite-core/testing';
-import { rxDBPluginWorkingTree, type WorktreeAdapterFactory } from '@aiao/rxdb-plugin-working-tree';
-import { WORKTREE_CONFORMANCE_ENTITIES, worktreeConformanceSuite } from '@aiao/rxdb-plugin-working-tree/testing';
+import { rxDBPluginWorkingTree, type WorktreeAdapterFactory } from '@aiao/rx-plugin-working-tree';
+import { WORKTREE_CONFORMANCE_ENTITIES, worktreeConformanceSuite } from '@aiao/rx-plugin-working-tree/testing';
 import { afterEach } from 'vitest';
 
 import {

@@ -1,4 +1,4 @@
-import { StorageFileMeta } from '@aiao/rxdb-plugin-storage';
+import { StorageFileMeta } from '@aiao/rx-plugin-storage';
 import {
   LucideFileArchive as FileArchive,
   LucideFileAudio as FileAudio,

@@ -1,11 +1,11 @@
 import { RxDB } from '@aiao/rx';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import {
   useSearch,
   type SearchOptions,
   type SearchResult,
   type SearchSourceLike
-} from '@aiao/rxdb-plugin-search-angular';
+} from '@aiao/rx-plugin-search-angular';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -120,7 +120,7 @@ export default class SearchPage implements OnInit, AfterViewInit {
     return collections.map(collection => this.scopeCollectionLabel(collection)).join(' + ');
   });
 
-  // ----- 搜索（由 @aiao/rxdb-plugin-search-angular 提供） -----
+  // ----- 搜索（由 @aiao/rx-plugin-search-angular 提供） -----
   // scope 变化时重建 handle、并保留用户当前 query，是绑定包的契约（SRA-008 收口后落地），
   // 组件不再手写四路订阅、handle 生命周期与 query 同步 effect。
   // options 传 computed：绑定层按语义（collections/debounce/pageSize/snippetLength）比较，

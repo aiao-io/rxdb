@@ -151,65 +151,65 @@ component_management:
       paths:
         - packages/rx-client-generator
 
-    - component_id: rxdb-devtools
-      name: '@aiao/rxdb-devtools'
+    - component_id: rx-devtools
+      name: '@aiao/rx-devtools'
       paths:
-        - packages/rxdb-devtools
+        - packages/rx-devtools
 
-    - component_id: rxdb-plugin-graph
-      name: '@aiao/rxdb-plugin-graph'
+    - component_id: rx-plugin-graph
+      name: '@aiao/rx-plugin-graph'
       paths:
-        - packages/rxdb-plugin-graph
+        - packages/rx-plugin-graph
 
-    - component_id: rxdb-plugin-replay
-      name: '@aiao/rxdb-plugin-replay'
+    - component_id: rx-plugin-replay
+      name: '@aiao/rx-plugin-replay'
       paths:
-        - packages/rxdb-plugin-replay
+        - packages/rx-plugin-replay
 
-    - component_id: rxdb-plugin-replay-angular
-      name: '@aiao/rxdb-plugin-replay-angular'
+    - component_id: rx-plugin-replay-angular
+      name: '@aiao/rx-plugin-replay-angular'
       paths:
-        - packages/rxdb-plugin-replay-angular
+        - packages/rx-plugin-replay-angular
 
-    - component_id: rxdb-plugin-replay-react
-      name: '@aiao/rxdb-plugin-replay-react'
+    - component_id: rx-plugin-replay-react
+      name: '@aiao/rx-plugin-replay-react'
       paths:
-        - packages/rxdb-plugin-replay-react
+        - packages/rx-plugin-replay-react
 
-    - component_id: rxdb-plugin-replay-vue
-      name: '@aiao/rxdb-plugin-replay-vue'
+    - component_id: rx-plugin-replay-vue
+      name: '@aiao/rx-plugin-replay-vue'
       paths:
-        - packages/rxdb-plugin-replay-vue
+        - packages/rx-plugin-replay-vue
 
-    - component_id: rxdb-plugin-search
-      name: '@aiao/rxdb-plugin-search'
+    - component_id: rx-plugin-search
+      name: '@aiao/rx-plugin-search'
       paths:
-        - packages/rxdb-plugin-search
+        - packages/rx-plugin-search
 
-    - component_id: rxdb-plugin-search-angular
-      name: '@aiao/rxdb-plugin-search-angular'
+    - component_id: rx-plugin-search-angular
+      name: '@aiao/rx-plugin-search-angular'
       paths:
-        - packages/rxdb-plugin-search-angular
+        - packages/rx-plugin-search-angular
 
-    - component_id: rxdb-plugin-search-react
-      name: '@aiao/rxdb-plugin-search-react'
+    - component_id: rx-plugin-search-react
+      name: '@aiao/rx-plugin-search-react'
       paths:
-        - packages/rxdb-plugin-search-react
+        - packages/rx-plugin-search-react
 
-    - component_id: rxdb-plugin-search-vue
-      name: '@aiao/rxdb-plugin-search-vue'
+    - component_id: rx-plugin-search-vue
+      name: '@aiao/rx-plugin-search-vue'
       paths:
-        - packages/rxdb-plugin-search-vue
+        - packages/rx-plugin-search-vue
 
-    - component_id: rxdb-plugin-storage
-      name: '@aiao/rxdb-plugin-storage'
+    - component_id: rx-plugin-storage
+      name: '@aiao/rx-plugin-storage'
       paths:
-        - packages/rxdb-plugin-storage
+        - packages/rx-plugin-storage
 
-    - component_id: rxdb-plugin-workspace
-      name: '@aiao/rxdb-plugin-workspace'
+    - component_id: rx-plugin-workspace
+      name: '@aiao/rx-plugin-workspace'
       paths:
-        - packages/rxdb-plugin-workspace
+        - packages/rx-plugin-workspace
 
     - component_id: rx-react
       name: '@aiao/rx-react'

@@ -49,6 +49,6 @@ The source commit named by the caller; provided only on the "create branch from 
 #### Remarks
 
 Same division of labor as [RxDBBranchSwitchPreconditions](../type-aliases/RxDBBranchSwitchPreconditions.md): the field's shape lives in core, its meaning in the capability plugin. Core does not read it
-and hands it to each contributor as-is — `@aiao/rxdb-plugin-working-tree` uses it to make the new branch's HEAD this commit and the working tree empty,
+and hands it to each contributor as-is — `@aiao/rx-plugin-working-tree` uses it to make the new branch's HEAD this commit and the working tree empty,
 instead of copying the working tree by fork point or writing a separate branch baseline. The `parentId` / `fromChangeId` on the branch row are still written by the caller,
 and must be exactly the fork point recorded by this commit; contributors verify.

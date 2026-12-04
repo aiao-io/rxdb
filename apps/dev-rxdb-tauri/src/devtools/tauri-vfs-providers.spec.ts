@@ -1,5 +1,5 @@
-import type { DevToolsProviderRuntime } from '@aiao/rxdb-devtools';
-import { isDevToolsProviderDescriptor } from '@aiao/rxdb-devtools';
+import type { DevToolsProviderRuntime } from '@aiao/rx-devtools';
+import { isDevToolsProviderDescriptor } from '@aiao/rx-devtools';
 import { describe, expect, it } from 'vitest';
 import { createWaSqliteDevToolsPorts, mapWaSqliteBackendToProviders } from './tauri-vfs-providers';
 

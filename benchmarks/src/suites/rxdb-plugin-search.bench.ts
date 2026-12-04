@@ -1,8 +1,8 @@
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
+import { RxDBPluginSearch, rxDBPluginSearch, type SearchHandle, type SearchState } from '@aiao/rx-plugin-search';
 import { makeSearchParityArticles, makeSearchParityComments } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
-import { RxDBPluginSearch, rxDBPluginSearch, type SearchHandle, type SearchState } from '@aiao/rxdb-plugin-search';
 import { Subscription } from 'rxjs';
 import { measureWithSamples } from '../utils/performance';
 

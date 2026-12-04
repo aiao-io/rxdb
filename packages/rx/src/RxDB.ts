@@ -153,7 +153,7 @@ export class RxDB {
   #repository_config_map = new Map<string, IRepositoryConfig>();
 
   /**
-   * QueryCache 读引擎工厂 —— 由 `@aiao/rxdb-plugin-querycache` 经 {@link RxDB.queryCacheEngine} 填入。
+   * QueryCache 读引擎工厂 —— 由 `@aiao/rx-plugin-querycache` 经 {@link RxDB.queryCacheEngine} 填入。
    *
    * @remarks
    * 与 {@link RxDB.#repository_config_map} 同为插件注册槽，但**不做成表**：策略轴的
@@ -163,7 +163,7 @@ export class RxDB {
   #query_cache_engine: QueryCacheEngineFactory | undefined;
 
   /**
-   * 查询出站队列提供者 —— 由 `@aiao/rxdb-plugin-sync` 经 {@link RxDB.queryCacheOutbox} 填入。
+   * 查询出站队列提供者 —— 由 `@aiao/rx-plugin-sync` 经 {@link RxDB.queryCacheOutbox} 填入。
    *
    * @remarks
    * 与 {@link RxDB.#query_cache_engine} 是同一条策略轴上的两半，不合并成一个槽：
@@ -173,7 +173,7 @@ export class RxDB {
   #query_cache_outbox: QueryCacheOutboxProvider | undefined;
 
   /**
-   * metadata-only 分支的首次物化来源 —— 由 `@aiao/rxdb-plugin-sync` 经
+   * metadata-only 分支的首次物化来源 —— 由 `@aiao/rx-plugin-sync` 经
    * {@link RxDB.branchMaterializationSource} 填入。
    *
    * @remarks
@@ -715,7 +715,7 @@ export class RxDB {
     );
     this.schemaManager = new SchemaManager(this);
     this.entityManager = new EntityManager(this);
-    // changelog 路径的待推数由 `@aiao/rxdb-plugin-history` 在安装时经
+    // changelog 路径的待推数由 `@aiao/rx-plugin-history` 在安装时经
     // `syncState.bindPushableCount()` 接上（US-025 阶段 C）：那条流的主人随连接纪元来去，
     // 而本汇聚器跟随实例，构造期没有也不该有它。
     this.syncState = new SyncStateHub({ online$: this.reachability.online$ });
@@ -834,7 +834,7 @@ export class RxDB {
       // 这个管理器的资源释放与 {@link RxDB.#shutdown} 逐条对称——它不在连接作用域里，
       // 漏掉就没有第二个人会拆。
       //
-      // 网关与 `versionManager`（现由 `@aiao/rxdb-plugin-history` 提供）**都不在这里点名**：
+      // 网关与 `versionManager`（现由 `@aiao/rx-plugin-history` 提供）**都不在这里点名**：
       // 前者已登记进上面刚释放的连接作用域，且作为最晚登记的一条由 `dispose()` 在第一个
       // await 让路之前同步拆掉——正是 `init()` 这条同步路径需要的时序；后者随插件作用域
       // 一并释放，上面 `#release_connection_scope()` 已经覆盖。
@@ -895,7 +895,7 @@ export class RxDB {
    *
    * @example
    * ```typescript
-   * import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
+   * import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
    *
    * rxdb.use(rxDBPluginQueryCache);
    * ```
@@ -926,7 +926,7 @@ export class RxDB {
    *
    * @example
    * ```typescript
-   * import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+   * import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
    *
    * rxdb.use(rxDBPluginSync);
    * ```
@@ -960,7 +960,7 @@ export class RxDB {
    *
    * @example
    * ```typescript
-   * import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+   * import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
    *
    * rxdb.use(rxDBPluginSync); // 装配时自动登记
    * ```
@@ -1548,7 +1548,7 @@ export class RxDB {
    * 面板也要在断连期间继续显示「离线、待推 N 条」。于是它们只能在这里释放：
    * `reachability` 自己攥着退避定时器和两条长活的 subject；宿主上那对
    * `online` / `offline` 监听自 US-025 D2 起改成按需挂（`watch()` 引用计数，
-   * 目前唯一的持有者是 `@aiao/rxdb-plugin-sync` 的作用域）。没有终态出口的话，
+   * 目前唯一的持有者是 `@aiao/rx-plugin-sync` 的作用域）。没有终态出口的话，
    * 一个退避中的实例会把定时器连同自己一起吊住，多实例 / HMR / 测试按实例数线性累积。
    *
    * 幂等；不必先调 `disconnectAll()`，它自己会断干净。销毁后 `init()` 抛错、

@@ -73,12 +73,12 @@ tags: [domain, bom, graph, integrity]
 
 ## 技术笔记
 
-**本故事没有脱离 BOM 场景的独立病灶**：无环是 BOM 的领域约束，不是 `@aiao/rxdb-plugin-graph` 的缺陷。
+**本故事没有脱离 BOM 场景的独立病灶**：无环是 BOM 的领域约束，不是 `@aiao/rx-plugin-graph` 的缺陷。
 图插件的 `type: 'directed-graph'` 声明的是有向，不是无环；`addEdge` 按 `(sourceId, targetId)` upsert，
 成环与自环都能写入，这是**既定语义**——`directed-weighted.spec.ts`「查找循环交易」、
 `directed-unweighted.spec.ts` / `undirected-unweighted.spec.ts`「自环边场景（当前实现允许）」与
 `graph-semantics.spec.ts`「自环边」等用例把它钉住。读侧由
-[`query_graph_sql.ts`](../../../packages/rxdb-plugin-graph/src/sqlite/query_graph_sql.ts) 的 `cycle` 判定与
+[`query_graph_sql.ts`](../../../packages/rx-plugin-graph/src/sqlite/query_graph_sql.ts) 的 `cycle` 判定与
 `GRAPH_MAX_PATH_EXPANSIONS` 保证终止，`findPaths` 只返回节点不重复的路径（`fromId === toId` 时返回真实环路，如 `A→B→A`）。BOM 需要的是在这之上**再加**一条写入期约束。
 
 **「存储层」不是一个普适的位置，它到哪一层取决于适配器。** 适配器见 `packages/rxdb-adapter-*`
@@ -96,7 +96,7 @@ tags: [domain, bom, graph, integrity]
 [`fts5/build-fts-triggers.ts`](../../../packages/rx-adapter-sqlite-core/src/fts5/build-fts-triggers.ts)。可复用的是机制，不是那份 SQL。
 
 **降级必须是显式的，这是本仓已经付过一次学费的地方。**
-[`@aiao/rxdb-plugin-working-tree` 的 README](../../../packages/rxdb-plugin-working-tree/README.md)
+[`@aiao/rx-plugin-working-tree` 的 README](../../../packages/rx-plugin-working-tree/README.md)
 在「能力边界」一节里写的是：
 
 > 不假装拦得住比拦不住更重要：一道号称拦得住却拦不住的门禁，会让人把「没报错」当成「没被绕过」。
@@ -170,7 +170,7 @@ AC#8 等 US-510 阶段 B 的可达性表，AC#13 等真实 PostgreSQL 环境，A
 ## 实现文件
 
 - `packages/rxdb-plugin-bom/` — 待建；可达性校验
-- `packages/rxdb-plugin-graph/` — 可选：给图插件加 opt-in 的写入期无环约束，默认行为不变
+- `packages/rx-plugin-graph/` — 可选：给图插件加 opt-in 的写入期无环约束，默认行为不变
 
 ## References
 

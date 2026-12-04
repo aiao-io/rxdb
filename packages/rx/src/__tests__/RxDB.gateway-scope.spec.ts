@@ -65,7 +65,7 @@ describe('网关随连接纪元作用域释放', () => {
     //
     // 参照物原本是 `versionManager.destroy()` —— 点名写法下它排在网关前面，用来证明网关
     // 已经从点名代码挪进了作用域。US-025 阶段 C 把版本子系统搬进
-    // `@aiao/rxdb-plugin-history` 之后核心不再构造它，参照物换成一个作用域化插件探针：
+    // `@aiao/rx-plugin-history` 之后核心不再构造它，参照物换成一个作用域化插件探针：
     // 它走的正是 `versionManager` 现在走的那条路（插件作用域），判据因此逐字等价。
     expect(order).toEqual(['plugin', 'gateway']);
   });

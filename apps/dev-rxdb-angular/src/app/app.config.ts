@@ -1,5 +1,5 @@
 import { provideRxDB } from '@aiao/rx-angular';
-import { I18N, provideI18n, useI18n } from '@aiao/rxdb-i18n-angular';
+import { I18N, provideI18n, useI18n } from '@aiao/rx-i18n-angular';
 import { APP_BASE_HREF, PlatformLocation, registerLocaleData } from '@angular/common';
 import { provideHttpClient, withFetch, withInterceptorsFromDi } from '@angular/common/http';
 import {

@@ -299,7 +299,7 @@ describe('US-504 本地文件存储在渲染进程一侧的接线', () => {
   // 只有「拷走 userData 再恢复」时才暴露：meta 还在，文件没了。
   it('桌面分支接入桌面文件后端并显式指定 rootDir', () => {
     const factory = read('src/app/setup_rxdb_desktop.ts');
-    expect(factory).toContain("from '@aiao/rxdb-plugin-storage/desktop'");
+    expect(factory).toContain("from '@aiao/rx-plugin-storage/desktop'");
     expect(factory).toContain('createDesktopStorageFilesystem()');
     expect(factory).toMatch(/rootDir:\s*DESKTOP_STORAGE_ROOT_DIR/);
   });
@@ -308,7 +308,7 @@ describe('US-504 本地文件存储在渲染进程一侧的接线', () => {
   // 一旦也接上桌面文件系统，插件的 `adapter_mismatch` 会在启用时直接拒绝 ——
   // 症状离「选错后端」很远，先在源码形态上拦住。
   it('浏览器预览分支不接桌面文件后端', () => {
-    expect(read('src/app/setup_rxdb_wa-sqlite.ts')).not.toContain('@aiao/rxdb-plugin-storage/desktop');
+    expect(read('src/app/setup_rxdb_wa-sqlite.ts')).not.toContain('@aiao/rx-plugin-storage/desktop');
   });
 
   // 与 US-207 同型：`/host` 会把 node:sqlite 拖进 renderer bundle。

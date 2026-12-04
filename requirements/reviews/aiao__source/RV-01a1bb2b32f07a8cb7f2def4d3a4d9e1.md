@@ -38,7 +38,7 @@ pr: null
 
 将冻结版本的 merge-vitest-reports.mjs 与其 coverage-artifacts.mjs 依赖复制到本组 `repro-merge-cli space/`，以 Node 执行，参数明确指向不存在的两个输入目录。空格路径命令退出码为 0、stdout/stderr 均为空；直接执行原路径的同一份源码和参数则退出 1、报 ENOENT。这证明 CLI 在前一种情况下根本没有运行合并。
 
-`packages/rxdb-plugin-search/project.json:28`、`packages/rxdb-plugin-storage/project.json:43` 通过 `node ../../scripts/merge-vitest-reports.mjs` 调用它，受仓库绝对路径影响。既有 spec 只 import 函数，没有启动 CLI 的回归。
+`packages/rx-plugin-search/project.json:28`、`packages/rx-plugin-storage/project.json:43` 通过 `node ../../scripts/merge-vitest-reports.mjs` 调用它，受仓库绝对路径影响。既有 spec 只 import 函数，没有启动 CLI 的回归。
 
 ## 修复方向
 

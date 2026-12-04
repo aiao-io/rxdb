@@ -1,6 +1,6 @@
 # Manual ordering (manualOrder and reorder)
 
-Manual ordering is an explicit opt-in at entity level. When you declare `manualOrder`, the engine takes over the entity's `sortOrder` key: queries without an `orderBy` return rows in manual order by default, a created row missing the key is appended to the end of its group, and `Repository.reorder()` moves a row to a target position. Ordering lives in the core package `@aiao/rx`, independent of the tree plugin — it works without installing `@aiao/rxdb-plugin-tree`.
+Manual ordering is an explicit opt-in at entity level. When you declare `manualOrder`, the engine takes over the entity's `sortOrder` key: queries without an `orderBy` return rows in manual order by default, a created row missing the key is appended to the end of its group, and `Repository.reorder()` moves a row to a target position. Ordering lives in the core package `@aiao/rx`, independent of the tree plugin — it works without installing `@aiao/rx-plugin-tree`.
 
 ## Declaring it
 

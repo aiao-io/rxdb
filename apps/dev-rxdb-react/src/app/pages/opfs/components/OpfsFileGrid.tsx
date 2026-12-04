@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { formatFileSize } from '@modules/demo-i18n/files';
 /**
  * OPFS 文件网格组件

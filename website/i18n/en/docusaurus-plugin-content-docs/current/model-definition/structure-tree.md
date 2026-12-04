@@ -1,9 +1,9 @@
 # Tree structure
 
-Tree structure is provided by the `@aiao/rxdb-plugin-tree` plugin package and follows the adjacency list model: each node has a single nullable `parentId`, and the parent-child relation is maintained through self-references.
+Tree structure is provided by the `@aiao/rx-plugin-tree` plugin package and follows the adjacency list model: each node has a single nullable `parentId`, and the parent-child relation is maintained through self-references.
 
 ```bash npm2yarn
-npm install @aiao/rxdb-plugin-tree
+npm install @aiao/rx-plugin-tree
 ```
 
 Register `rxdb.use(rxDBPluginTree)` before `init()` / `connect()`. Otherwise, entities declared with `@TreeEntity` fail during initialization because `TreeRepository` cannot be found. For migration from the core package, see [Tree split](/migration/tree-split.md) (in Chinese).
@@ -17,7 +17,7 @@ The most common and safest form:
 
 ```ts
 import { PropertyType } from '@aiao/rx';
-import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
+import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 
 @TreeEntity({
   name: 'Menu',
@@ -152,7 +152,7 @@ The sibling domain of a tree is structurally a sorting domain grouped by `parent
 
 ```ts
 import { ISortableEntity, PropertyType, SortOrderKey } from '@aiao/rx';
-import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rxdb-plugin-tree';
+import { TreeAdjacencyListEntityBase, TreeEntity } from '@aiao/rx-plugin-tree';
 
 @TreeEntity({
   name: 'SortableMenu',

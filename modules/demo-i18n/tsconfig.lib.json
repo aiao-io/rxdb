@@ -11,7 +11,7 @@
       "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-i18n/tsconfig.lib.json"
+      "path": "../../packages/rx-i18n/tsconfig.lib.json"
     }
   ]
 }

@@ -63,11 +63,11 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@aiao/rxdb-plugin-history": "workspace:*",
-    "@aiao/rxdb-plugin-querycache": "workspace:*",
-    "@aiao/rxdb-plugin-sync": "workspace:*",
-    "@aiao/rxdb-plugin-tree": "workspace:*",
-    "@aiao/rxdb-plugin-working-tree": "workspace:*",
+    "@aiao/rx-plugin-history": "workspace:*",
+    "@aiao/rx-plugin-querycache": "workspace:*",
+    "@aiao/rx-plugin-sync": "workspace:*",
+    "@aiao/rx-plugin-tree": "workspace:*",
+    "@aiao/rx-plugin-working-tree": "workspace:*",
     "@aiao/rx-test": "workspace:*",
     "ms": "^2.1.3"
   },

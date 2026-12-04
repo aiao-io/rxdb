@@ -4,7 +4,7 @@ title: '状态查询的分区分支没有逐分区的错误处理，撤销分区
 project: 'rxdb-plugin-sync'
 status: Fixed
 severity: 'P3'
-anchors: ['packages/rxdb-plugin-sync/src/check-repository-updates.ts#checkRepositoryUpdates']
+anchors: ['packages/rx-plugin-sync/src/check-repository-updates.ts#checkRepositoryUpdates']
 affected_projects: ['rxdb-adapter-supabase']
 related_findings: []
 found_on_branch: 'refs/heads/supabase-log-access-baseline'
@@ -34,9 +34,9 @@ pr: null
 
 快照 `45114a4aa36d2649ce281855e4beac56c6d7000c`（与发现快照 `b739b164` 相同）：
 
-- `packages/rxdb-plugin-sync/src/check-repository-updates.ts:145-158`：`getCallerBuckets()` 之后逐个 `getBucketSnapshotPoint()`，循环里没有错误处理。
+- `packages/rx-plugin-sync/src/check-repository-updates.ts:145-158`：`getCallerBuckets()` 之后逐个 `getBucketSnapshotPoint()`，循环里没有错误处理。
 - `docker/sql/02-rxdb-sync-functions.sql:408-411`：`rxdb_bucket_snapshot_point` 在分区不属于调用者时 `RAISE ... insufficient_privilege`（42501）。
-- 对照 `packages/rxdb-plugin-sync/src/bucketed-pull.ts:146-174`：拉取对每个分区 try/catch，失败记进 `failures`、`hasMore = true`，其他分区照常推进。
+- 对照 `packages/rx-plugin-sync/src/bucketed-pull.ts:146-174`：拉取对每个分区 try/catch，失败记进 `failures`、`hasMore = true`，其他分区照常推进。
 - 触发：状态查询 `getCallerBuckets()` 返回 `[p, q]` → 此时 q 被撤销 → `getBucketSnapshotPoint(q)` 抛 42501 → 整个 `checkRepositoryUpdates` reject。
 
 ## 修复方向
@@ -88,7 +88,7 @@ pr: null
 - 结论：主体不成立，子项成立；已改写标题、锚点与正文：
   - 「新客户端对旧服务端 `pull()` 整轮抛错」是迁移文档写明的升级顺序：`website/docs/migration/supabase-sync-access.md:27`「先让应用以已登录身份同步，再更新服务端 SQL，最后升级客户端」，`:99` 原文「新客户端要用新版 SQL 的按区函数，必须在第 2 步之后升级：先升级客户端，拉取会报 `Could not find the function public.rxdb_entity_sync_info`」。与 `rxdb_backend_id` 那次同一个约定：新客户端在旧服务端上响亮报错。触发前提不成立；
   - 原修复方向不采用：PGRST202 也出现在 PostgREST schema cache 没刷新时，那时服务端已有分区实体，按非分区拉只读 `bucket IS NULL` 的日志（`docker/sql/02-rxdb-sync-functions.sql:733`），会静默拉空并被缓存，正是「不加 fallback 兜底」要防的；
-  - 子项成立：`checkRepositoryUpdates` 的分区分支逐分区没有错误处理，撤销分区的竞态下整体 reject，与拉取的逐分区降级（`packages/rxdb-plugin-sync/src/bucketed-pull.ts:146-174`）不对称。它是一次性 Promise、下一次查询即恢复，定 P3；
+  - 子项成立：`checkRepositoryUpdates` 的分区分支逐分区没有错误处理，撤销分区的竞态下整体 reject，与拉取的逐分区降级（`packages/rx-plugin-sync/src/bucketed-pull.ts:146-174`）不对称。它是一次性 Promise、下一次查询即恢复，定 P3；
   - 上一事件提到的 US-229 新 RPC 门控：比照 US-038 的「能力标志 + PGRST202 → `SupabaseConfigError`」是合理建议，属 US-229 的设计范围，不并入本记录。
 - 验证：静态阅读上述行号；对照 `git show main:docker/sql/02-rxdb-sync-functions.sql` 与 `04`：`rxdb_pull_changes`、`rxdb_mutations` 在 main 上签名相同，旧服务端只缺分区那批函数；`rxdb_server_version()`（`docker/sql/04-rxdb-utils-functions.sql:1413-1421`）返回的是 PostgreSQL 版本，不是 RxDB SQL 版本。
 - 剩余事项：按「修复方向」处理逐分区的 42501（P3，排期）；PGRST202 → 配置错误的映射可选。
@@ -103,8 +103,8 @@ pr: null
 - 状态：Open → Fixed
 - 结论：按收窄后的「修复方向」修。不按错误码猜是不是撤销：插件对适配器无关，`42501` 是参考 SQL 的错误码；改为问快照点失败之后重读一次可读分区，确实不在了才跳过，与拉取逐分区记失败的口径一致。还在列表里或重读本身也失败，原样抛出原来的错误，网络与配置错误不被当成撤销吞掉。可选的 PGRST202 → `SupabaseConfigError` 映射没有做：迁移文档 `website/docs/migration/supabase-sync-access.md:99` 已写明先升级客户端时的报错原文，改报错类型要连文档一起改，留给需要时。
 - 改动：
-  - `packages/rxdb-plugin-sync/src/check-repository-updates.ts:220` 新增 `snapshotPointUnlessRevoked()`；分区循环（`:160-165`）改用它，返回 `undefined` 的分区跳过、不计入待拉数与本地游标；
-  - `packages/rxdb-plugin-sync/src/scoped-sync.ts` 的 `ScopedSyncAdapter.getBucketSnapshotPoint` 补 `@throws`：分区此刻已不属于调用者时抛错，状态查询据重读可读分区判定撤销。
+  - `packages/rx-plugin-sync/src/check-repository-updates.ts:220` 新增 `snapshotPointUnlessRevoked()`；分区循环（`:160-165`）改用它，返回 `undefined` 的分区跳过、不计入待拉数与本地游标；
+  - `packages/rx-plugin-sync/src/scoped-sync.ts` 的 `ScopedSyncAdapter.getBucketSnapshotPoint` 补 `@throws`：分区此刻已不属于调用者时抛错，状态查询据重读可读分区判定撤销。
 - 验证（Node 26，均 `--skip-nx-cache`）：
   - 修复前红：`pnpm nx test rxdb-plugin-sync -- src/__tests__/check-repository-updates.spec.ts --coverage.enabled=false`，新增「问快照点时分区已被撤销」下的「重读可读分区确认它已不在：跳过它，其他分区照常计数」失败（整个查询 reject）；两条守卫「分区仍在可读列表里却失败：原样抛出，不当作撤销吞掉」「重读可读分区也失败：确认不了撤销，抛原来那个错误」为绿；
   - 修复后：同文件 18 条通过；`pnpm nx test rxdb-plugin-sync` 39 个文件 622 条通过（覆盖率 93.9 / 86.9 / 94.57 / 95.21）；`pnpm nx run-many -t lint typecheck --projects=rxdb-plugin-sync,rxdb-adapter-supabase --parallel=1` 通过；改动文件 prettier 通过。

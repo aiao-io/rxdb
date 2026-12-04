@@ -38,15 +38,15 @@ For apps that need offline access, use `SyncType.Full` for two-way data sync.
 Push/pull sync is not in core; install two plugins:
 
 ```bash
-pnpm add @aiao/rxdb-plugin-history @aiao/rxdb-plugin-sync
+pnpm add @aiao/rx-plugin-history @aiao/rx-plugin-sync
 ```
 
-`@aiao/rxdb-plugin-sync` declares `inject: ['plugin:history']` — the history plugin is a hard prerequisite for it to become active: finishing a round trip must invalidate undo boundaries and settle pending-pull counts, and those states live on the history side. Without the history plugin the sync plugin does not install, so the `rxdb.syncManager` slot does not exist.
+`@aiao/rx-plugin-sync` declares `inject: ['plugin:history']` — the history plugin is a hard prerequisite for it to become active: finishing a round trip must invalidate undo boundaries and settle pending-pull counts, and those states live on the history side. Without the history plugin the sync plugin does not install, so the `rxdb.syncManager` slot does not exist.
 
 ```ts
 import { RxDB, SyncType } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
 import { RxDBAdapterSupabase } from '@aiao/rx-adapter-supabase';
 
@@ -152,7 +152,7 @@ The pull cursor is an auto-increment id into the remote change log, only valid w
 
 ```ts
 import { RxDBPartialSyncError } from '@aiao/rx';
-import { RemoteBackendMismatchError } from '@aiao/rxdb-plugin-sync';
+import { RemoteBackendMismatchError } from '@aiao/rx-plugin-sync';
 
 try {
   await rxdb.syncManager.sync();
@@ -332,7 +332,7 @@ const rows = await repo.find({
 | :---------------------- | :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Source of truth         | Local (offline writes allowed)                       | Remote (writes allowed locally while offline, replayed when back online)                                                                                                                                                                                    |
 | Write path              | Write locally, push with sync                        | Write remote first, update the local cache only after success; on a remote business error (401, validation, ...) the local side is untouched; when the network is unreachable, the write lands locally and queues, then replays over REST verbs once online |
-| Local changelog         | Recorded (enables undo/redo and conflict resolution) | **Not recorded** while the remote is reachable; offline queuing uses a separate outbound queue (reusing `rxdb_change`, replayed by `@aiao/rxdb-plugin-sync`)                                                                                                |
+| Local changelog         | Recorded (enables undo/redo and conflict resolution) | **Not recorded** while the remote is reachable; offline queuing uses a separate outbound queue (reusing `rxdb_change`, replayed by `@aiao/rx-plugin-sync`)                                                                                                  |
 | Remote deletions        | Delivered through the change stream                  | Cleared locally as orphans during sync                                                                                                                                                                                                                      |
 | Local data completeness | Complete dataset / subset                            | Only the union of the `where`s queried so far                                                                                                                                                                                                               |
 

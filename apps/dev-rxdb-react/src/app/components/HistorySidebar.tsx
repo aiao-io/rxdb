@@ -1,5 +1,5 @@
 import { HistoryItem, HistoryScopeType } from '@aiao/rx';
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { describeHistory, historyTimeOptions } from '@modules/demo-i18n/history';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { X } from 'lucide-react';

@@ -57,7 +57,7 @@ owner 批准的列表字段配置、排序和分组切片见
 
 owner 批准的后台外壳（偏好中心、布局与页签栏、快捷键 / 命令面板 / 扩展、顶栏部件 / 锁屏 / 通用设置）见
 [US-530](../stories/domain/US-530-admin-shell-preferences-appearance.md)～
-[US-533](../stories/domain/US-533-admin-shell-widgets-lock-general.md)。它落在新包族 `@aiao/rxdb-admin`（无头核心）与
+[US-533](../stories/domain/US-533-admin-shell-widgets-lock-general.md)。它落在新包族 `@aiao/rx-admin`（无头核心）与
 `-react` / `-vue` / `-angular` 三端壳，`apps/rxdb-admin-template-react` 是它的领域测试应用。外壳与路由库无关，
 首版 US-526～529 的范围保持各自 story 定义。
 

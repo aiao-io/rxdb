@@ -32,7 +32,7 @@ INVEST 检查清单:
 epic-006 多检出位的[场景二](../../epics/epic-006-working-tree-commits.md#场景二不切换就预览或对比)，由读源码确认：
 
 1. **没有任何 API 能不切换就读到另一条线。** 最近的积木 `compute_switch_branch_actions` 只算「当前 active 分支 → 目标分支」，
-   起点写死为 active 分支，且作为内部符号从 `@aiao/rxdb-plugin-history` 导出。
+   起点写死为 active 分支，且作为内部符号从 `@aiao/rx-plugin-history` 导出。
 2. **合并没有预览。** 三端 demo 的合并对话框只有源 / 目标分支名、合并策略与「合并后删除源分支」，确认即落库，结果混进当前工作树。
 3. **合并是单向覆盖，覆盖不可见。** `merge_branch` 把源分支分叉以来的变更写进目标分支：UPDATE 只写补丁里的字段、
    INSERT 走 `INSERT OR REPLACE`、DELETE 按主键删。目标分支分叉以来改过的同名字段会被源分支的值盖掉；
@@ -119,10 +119,10 @@ epic-006 多检出位的[场景二](../../epics/epic-006-working-tree-commits.md
 
 ## 实现文件
 
-- `packages/rxdb-plugin-history/src/branch-compare.ts` — `compare_branches` / `preview_merge` 与公开类型
-- `packages/rxdb-plugin-history/src/switch-branch-actions.ts` — 任意两点之间的增量计算（切换与对比共用）
-- `packages/rxdb-plugin-history/src/merge-branch.ts` — 压缩逻辑抽出（合并与预览共用）
-- `packages/rxdb-plugin-history/src/VersionManager.ts` — `compareBranches()` / `previewMerge()`
+- `packages/rx-plugin-history/src/branch-compare.ts` — `compare_branches` / `preview_merge` 与公开类型
+- `packages/rx-plugin-history/src/switch-branch-actions.ts` — 任意两点之间的增量计算（切换与对比共用）
+- `packages/rx-plugin-history/src/merge-branch.ts` — 压缩逻辑抽出（合并与预览共用）
+- `packages/rx-plugin-history/src/VersionManager.ts` — `compareBranches()` / `previewMerge()`
 - `packages/rx/src/entity/entity-bookkeeping.ts` — `ENTITY_BOOKKEEPING_FIELDS`
 - `packages/rx-adapter-pglite/src/__tests__/version/branch_compare.spec.ts` — 真后端上预览与合并逐条比对
 - `apps/dev-rxdb-{angular,react,vue}` 与对应 `-e2e` — 合并预览、History 顶部的分支对比与用例

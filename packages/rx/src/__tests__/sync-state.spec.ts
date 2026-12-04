@@ -16,7 +16,7 @@ const createHub = (
     pushableCount$: new BehaviorSubject(overrides.pushable ?? 0)
   };
   const hub = new SyncStateHub({ online$: sources.online$ });
-  // 待推数不再是构造参数：changelog 路径整个住在 `@aiao/rxdb-plugin-history` 里（US-025 阶段 C），
+  // 待推数不再是构造参数：changelog 路径整个住在 `@aiao/rx-plugin-history` 里（US-025 阶段 C），
   // 由插件在安装时 `bindPushableCount()` 接上。这里照插件的做法接。
   hub.bindPushableCount(sources.pushableCount$);
   if (overrides.outbox !== undefined) {
@@ -191,7 +191,7 @@ describe('SyncStateHub', () => {
   });
 
   // 「重算待拉数」这条信号的两端在 US-025 阶段 C 之后各归各家：发信号的是远端适配器
-  // （`@aiao/rx-adapter-supabase` 的实时订阅恢复），干活的是 `@aiao/rxdb-plugin-history`。
+  // （`@aiao/rx-adapter-supabase` 的实时订阅恢复），干活的是 `@aiao/rx-plugin-history`。
   // 两边都不许直接认识对方，所以中间这一跳必须由 hub 兜住，且未接线时是无操作而不是抛错。
   describe('重算待拉数的请求跳板', () => {
     it('没有插件接线时请求是无操作', () => {

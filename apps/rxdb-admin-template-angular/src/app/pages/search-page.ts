@@ -1,7 +1,7 @@
+import { injectAdminStore } from '@aiao/rx-admin-angular';
 import { useRxDB } from '@aiao/rx-angular';
-import { injectAdminStore } from '@aiao/rxdb-admin-angular';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
-import { useSearch } from '@aiao/rxdb-plugin-search-angular';
+import { useI18n } from '@aiao/rx-i18n-angular';
+import { useSearch } from '@aiao/rx-plugin-search-angular';
 import { Component, computed, signal } from '@angular/core';
 import { entityDisplayName, fieldDisplayName } from '../entities/entity-labels';
 import { visibleEntityEntries } from '../entities/entity-registry';

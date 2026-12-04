@@ -1,6 +1,6 @@
 import { getEntityStatus, RxDB } from '@aiao/rx';
+import { useI18n } from '@aiao/rx-i18n-angular';
 import { Todo } from '@aiao/rx-test/entities';
-import { useI18n } from '@aiao/rxdb-i18n-angular';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ThemeService } from '@modules/angular';

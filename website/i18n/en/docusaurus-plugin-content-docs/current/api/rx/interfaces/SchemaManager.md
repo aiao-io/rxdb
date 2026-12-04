@@ -221,7 +221,7 @@ happens both to give it relations and to register it separately in devtools), no
 system tables would be added.
 
 Before epic-006 this consequence stayed hidden: people who write `RxDBBranch` usually write all four together,
-and the missing part happened to be the empty set. Now a database with `@aiao/rxdb-plugin-working-tree`
+and the missing part happened to be the empty set. Now a database with `@aiao/rx-plugin-working-tree`
 installed has 14 tables, 10 of which are **not publicly exported**, so there is no way for the integrating side
 to list them all — missing tables are inevitable. The symptom: on the first `commit()`,
 `entityManager.instantiate(CommitBranchRef)` throws `need init rxdb`, an error from which the subject cannot be

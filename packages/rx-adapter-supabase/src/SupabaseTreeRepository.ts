@@ -4,7 +4,7 @@
  */
 
 import { assertOptionalNonNegativeSafeInteger, type EntityType, type RuleGroup, type RxDBEntityId } from '@aiao/rx';
-import type { FindTreeOptions, ITreeRepository } from '@aiao/rxdb-plugin-tree';
+import type { FindTreeOptions, ITreeRepository } from '@aiao/rx-plugin-tree';
 import { chunk_values, select_all_pages, SUPABASE_PAGE_SIZE } from './pagination.js';
 import { assert_postgrest_ok } from './postgrest-error.js';
 import { apply_rule_group } from './rule_group_builder.js';

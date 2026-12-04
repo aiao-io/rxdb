@@ -1,6 +1,6 @@
 # @aiao/rx-adapter-miniprogram
 
-实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，
+实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rx-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，
 用平台的 WASM 入口（`WXWebAssembly` / `TTWebAssembly` / 支付宝逻辑层的 `WebAssembly`）加载同步版 wa-sqlite，并把数据库文件写入平台用户目录
 （`wx.env.USER_DATA_PATH` / `tt.getEnvInfoSync().common.USER_DATA_PATH` / `my.env.USER_DATA_PATH`）。
 
@@ -34,7 +34,7 @@ wa-sqlite 的 Emscripten glue 与 wasm 二进制都取自
 
 源子路径导出为 `SUBFRAME_WASM_SUBPATH`，代码包内的目标路径导出为 `DEFAULT_WASM_PATH`。
 glue 与 wasm 是一对，跨构建混用会 `LinkError`。Taro（Vite）项目不用手抄构建配置，装
-[`@aiao/rxdb-taro`](../rxdb-taro/README.md) 即可（见[打包器注意事项](#打包器注意事项)）。
+[`@aiao/rx-taro`](../rx-taro/README.md) 即可（见[打包器注意事项](#打包器注意事项)）。
 
 ```typescript
 async function createDatabase() {
@@ -82,7 +82,7 @@ wa-sqlite glue。它会通过 `wx.getRandomValues` 预取同步安全随机池�
 ## 抖音
 
 抖音没有 `wechat` 那样的便利形状，一律经 `createDouyinMiniProgramHost(tt, options)` 注入 host。Taro 项目可以直接用
-[`@aiao/rxdb-taro/runtime`](../rxdb-taro/README.md#运行时入口) 的 `taroMiniProgramRuntime()` 按构建平台取微信或抖音的 host 与
+[`@aiao/rx-taro/runtime`](../rx-taro/README.md#运行时入口) 的 `taroMiniProgramRuntime()` 按构建平台取微信或抖音的 host 与
 WASM 运行时；不用 Taro 时这样写：
 
 ```typescript
@@ -121,15 +121,15 @@ async function createDatabase() {
 `runtimeGlobal` 只管得到 adapter。打进同一份产物的其他代码照样读自由的 `globalThis`：sqlite-core 依赖的 comlink
 在模块顶层执行 `'FinalizationRegistry' in globalThis`，所在 chunk 一加载就抛 TypeError；RxDB 核心的选主与
 `BroadcastChannel` 也读它。所以整份产物要在构建期把 `globalThis` 改指入口取到的真实全局对象，做到这一步后 adapter
-读到的 `globalThis` 就是它，不必再传 `runtimeGlobal`。Taro（Vite）项目装 [`@aiao/rxdb-taro`](../rxdb-taro/README.md)，
+读到的 `globalThis` 就是它，不必再传 `runtimeGlobal`。Taro（Vite）项目装 [`@aiao/rx-taro`](../rx-taro/README.md)，
 它在抖音构建里做这一步（入口登记真实全局对象到 `rxdb-realm.js`，其余 chunk 从那里取）；其他打包器照它的做法实现。
 两者都拿不到真实全局对象时引导直接报「请经 host.runtimeGlobal 注入」，不会猜。
 
 iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要到 `prepareMiniProgramHostRuntime` 才装。
 所以打进产物的代码**不能在模块顶层构造编码器**，要等第一次用到再建：iOS 真机实测，模块顶层的 `new TextEncoder()`
 让页面加载即报 `ReferenceError: Can't find variable: TextEncoder`，真机 `require` 吞掉错误后还会冒出次生的
-`... is not a function`。`@aiao/rx`、`rxdb-adapter-sqlite-core`、`rxdb-adapter-encrypted`、`rxdb-plugin-storage`、
-`rxdb-plugin-working-tree` 已经全部改成首次使用时创建，各包的 `module-load-without-encoding.spec.ts` 把住每个发布入口；
+`... is not a function`。`@aiao/rx`、`rx-adapter-sqlite-core`、`rx-adapter-encrypted`、`rx-plugin-storage`、
+`rx-plugin-working-tree` 已经全部改成首次使用时创建，各包的 `module-load-without-encoding.spec.ts` 把住每个发布入口；
 业务代码打进同一份产物时守同一条规矩。
 
 ## 支付宝（实验性）
@@ -138,7 +138,7 @@ iOS 抖音没有原生 `TextEncoder` / `TextDecoder`，adapter 的 polyfill 要�
 开发者工具与 iOS 真机验证过（US-211 支付宝探针 v7），**Android 真机未验证**，配额也没撞到过（`quota-unobserved`），
 平台改掉任一项未文档化行为时引导直接报 `AlipayUndocumentedCapabilityError`，不降级。
 
-代码包要放三样东西。Taro（Vite）项目首选 [`@aiao/rxdb-taro/vite`](../rxdb-taro/README.md#支付宝实验性) 的
+代码包要放三样东西。Taro（Vite）项目首选 [`@aiao/rx-taro/vite`](../rx-taro/README.md#支付宝实验性) 的
 `miniProgramVitePlugins('alipay', appRoot)` 发出，它同时负责模拟器里的真实全局对象登记。其他打包器按下表自行拷贝；
 仓库里的 esbuild 写法 [`apps/dev-rxdb-miniprogram-alipay-probe/scripts/build.mjs`](../../apps/dev-rxdb-miniprogram-alipay-probe/scripts/build.mjs)
 只是参考实现，不随任何包发布：
@@ -249,9 +249,9 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 
 这两处分支在显式传 `locateFile` + `instantiateWasm` 时永远走不到，所以宿主构建把 glue 里的
 `import.meta.url` 替换成空串即可。Taro（Vite）项目在 `config/index.ts` 的 `plugins` 里加一行
-[`'@aiao/rxdb-taro'`](../rxdb-taro/README.md)（微信、抖音），这一步、wasm 发进代码包、抖音的真实全局对象绑定，以及把 Taro 写死的 `es6` 构建目标抬到 es2020
+[`'@aiao/rx-taro'`](../rx-taro/README.md)（微信、抖音），这一步、wasm 发进代码包、抖音的真实全局对象绑定，以及把 Taro 写死的 `es6` 构建目标抬到 es2020
 （Taro 4.3 模板带的 vite 4 在 es6 下改写不了 RxDB 的 BigInt 字面量）都由它完成；
-其他 vite 项目用 `@aiao/rxdb-taro/vite` 的 `miniProgramVitePlugins()` 自行组装。
+其他 vite 项目用 `@aiao/rx-taro/vite` 的 `miniProgramVitePlugins()` 自行组装。
 
 本包自身的构建把 `@subframe7536/sqlite-wasm` 保持在 external，不打进 `dist`——同理，
 一旦打进来 wasm 就会被内联。
@@ -263,7 +263,7 @@ glue 是 ESM，内部有 `var _scriptName = import.meta.url` 和
 集成测试 `src/__tests__/fts5.integration.spec.ts` 用真实 wasm + 微信文件 VFS 覆盖了中英文 MATCH
 与断开重连后索引仍在。
 
-两点仍未放行：真机（微信基础库）上的表现尚无实测，`@aiao/rxdb-plugin-search` 的后端注册表也
+两点仍未放行：真机（微信基础库）上的表现尚无实测，`@aiao/rx-plugin-search` 的后端注册表也
 仍把 `wa-sqlite-miniprogram` 标为 `unverified`。
 
 建表时列名不能与表名相同——FTS5 声明 vtab 时会额外加一列与表同名，撞名即重复列，而它不写

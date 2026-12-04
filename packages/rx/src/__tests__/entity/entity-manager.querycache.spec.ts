@@ -56,7 +56,7 @@ class VersionedTodo extends EntityBase {
  * 声明自己撑不住 QueryCache 的替身仓储。
  *
  * @remarks
- * 这里不用 `TreeRepository`：US-025 阶段 E 起树在 `@aiao/rxdb-plugin-tree`，核心测试
+ * 这里不用 `TreeRepository`：US-025 阶段 E 起树在 `@aiao/rx-plugin-tree`，核心测试
  * 不该为了造一条违规去装一个插件。被测的本来就不是「树」，而是**核心**把
  * {@link IRepositoryConfig.unsupportedSyncTypes} 的声明在 `init()` 期翻成违规这条链路——
  * 谁声明的限制对这条链路没有区别，随便哪个注册过的仓储都能把它跑满。
@@ -286,7 +286,7 @@ class CachedLabeledItem extends EntityBase {
  * QueryCache 引擎替身：主仓库只记下交给它的实体。
  *
  * @remarks
- * 真引擎在 `@aiao/rxdb-plugin-querycache`，核心包不能 devDepend 它；这里只要证明写落到了主仓库、且只落一次。
+ * 真引擎在 `@aiao/rx-plugin-querycache`，核心包不能 devDepend 它；这里只要证明写落到了主仓库、且只落一次。
  */
 const createRecordingEngine = (created: unknown[]): QueryCacheEngineFactory => ({
   createSession: <T extends EntityType>(): QueryCacheSession<T> => ({

@@ -11,7 +11,7 @@
  * `0` 会被 `??` 之外的任何真值判断吃掉，是数值主键最容易出错的地方。
  *
  * 树查询（`findAncestors` / `findDescendants`）上同一批边界由
- * `@aiao/rxdb-plugin-tree` 的 `numeric-id-tree-merge.spec.ts` 覆盖：US-025 阶段 E
+ * `@aiao/rx-plugin-tree` 的 `numeric-id-tree-merge.spec.ts` 覆盖：US-025 阶段 E
  * 之后那四个任务类型不再由核心的 merge 处理。
  */
 

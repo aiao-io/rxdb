@@ -3,7 +3,7 @@
  *
  * 组件真实 spec（entity-list / entity-detail）需要一条**真实可写**的本地链路：
  * entityManager → Repository → adapter.getRepository().find / mutations，以及
- * `@aiao/rxdb-plugin-history` 的撤销重做（RxDBChange 变更行 + EntityLocal* 事件 → 活查询）。
+ * `@aiao/rx-plugin-history` 的撤销重做（RxDBChange 变更行 + EntityLocal* 事件 → 活查询）。
  * 真实适配器（wa-sqlite / PGlite）依赖浏览器或 WASM 运行时，不适合 happy-dom 单测；
  * 本模块以内存 Map 实现同一份适配器契约：
  *
@@ -48,8 +48,8 @@ import {
   type TransactionExecutor,
   type TransactionFun
 } from '@aiao/rx';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { generateTestDbName } from '@aiao/rx-test';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
 import { of, type Observable } from 'rxjs';
 
 /** 变更行的物理存储键（namespace:entity:主键）。 */

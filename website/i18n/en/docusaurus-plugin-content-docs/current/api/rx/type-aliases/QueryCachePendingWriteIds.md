@@ -16,6 +16,6 @@ The entity ids that have not been pushed back to the remote yet
 
 ## Remarks
 
-The production implementation is `pendingQueryCacheWriteIds` of `@aiao/rxdb-plugin-sync`; it reads `rxdb_change`,
+The production implementation is `pendingQueryCacheWriteIds` of `@aiao/rx-plugin-sync`; it reads `rxdb_change`,
 from the same source as the outbox-queue replay row condition. This type only recognizes that function, not the sync
 plugin — the cache repository should not depend on the sync subsystem in reverse.

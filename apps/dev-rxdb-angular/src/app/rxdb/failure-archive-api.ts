@@ -1,5 +1,5 @@
 import { IRxDBAdapter, RxDB } from '@aiao/rx';
-import { WorkingTreeCapabilityDisabledError } from '@aiao/rxdb-plugin-working-tree';
+import { WorkingTreeCapabilityDisabledError } from '@aiao/rx-plugin-working-tree';
 import { createMainThreadIdbRxDB, DEMO_ADAPTER_NAME, DEMO_ENTITIES } from './demo-rxdb-config';
 import {
   businessTableNames,

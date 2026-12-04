@@ -32,9 +32,9 @@ import {
   SyncType,
   uuid
 } from '@aiao/rx';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { RemoteBackendMismatchError, rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
-import { BranchNotMaterializedError, rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { RemoteBackendMismatchError, rxDBPluginSync } from '@aiao/rx-plugin-sync';
+import { BranchNotMaterializedError, rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 import sqliteWasmAsyncUrl from '@subframe7536/sqlite-wasm/wasm-async?url&inline';
 import sqliteWasmUrl from '@subframe7536/sqlite-wasm/wasm?url&inline';
 import { firstValueFrom, Observable, of } from 'rxjs';

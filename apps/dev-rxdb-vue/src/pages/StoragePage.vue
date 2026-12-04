@@ -7,8 +7,8 @@ import {
   renderFileMessage,
   fileError
 } from '@modules/demo-i18n/files';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
-import { normalizeDirectoryPath } from '@aiao/rxdb-plugin-storage';
+import { useI18n } from '@aiao/rx-i18n-vue';
+import { normalizeDirectoryPath } from '@aiao/rx-plugin-storage';
 import { injectRxDB } from '@aiao/rx-vue';
 import { checkOPFSAvailable, STORAGE_TESTID } from '@aiao/utils';
 import { Database, TriangleAlert, Upload } from '@lucide/vue';

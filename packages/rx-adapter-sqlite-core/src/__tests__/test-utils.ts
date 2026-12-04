@@ -11,8 +11,8 @@ import {
 // 写成 `import type {}` 而不是裸的副作用导入：本文件会被 `testing.ts` 的
 // `import.meta.glob` 连同各 suite 一起打进 `dist/testing.js`，裸导入就成了该入口
 // 的**运行时**依赖。这里要的只有类型声明，`import type` 在 emit 时整句擦除。
+import type {} from '@aiao/rx-plugin-history';
 import { cleanupSqliteTestAdapter, expectObservableSequence } from '@aiao/rx-test';
-import type {} from '@aiao/rxdb-plugin-history';
 import { expect, vi } from 'vitest';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { remove_all_triggers_sql } from '../table/remove_trigger_sql.js';
@@ -110,7 +110,7 @@ export const cleanup_db = async (adapter: RxDBAdapterSqliteBase) => {
     // 「新库形态」不是本文件定义的，是 `RxDB.createTables()` 定义的：main 分支行**加上**每个
     // 系统能力贡献的初始行。上面那条 INSERT 补的是前半截，这个钩子补后半截——回头调**同一个**
     // `createInitialRows`，于是行的内容始终只有贡献方一个定义处，本文件不必知道有哪些行，
-    // 也就不必 import 任何插件包（sqlite-core 连 `@aiao/rxdb-plugin-working-tree` 的
+    // 也就不必 import 任何插件包（sqlite-core 连 `@aiao/rx-plugin-working-tree` 的
     // devDependency 都没有）。没装插件的库贡献列表为空，一行不写、一次 `saveMany` 都不发。
     //
     // 必须走钩子而不是等 `cleanupSqliteTestAdapter` 返回后再补：那时 `resetToMainBranchSql`
@@ -127,7 +127,7 @@ export const cleanup_db = async (adapter: RxDBAdapterSqliteBase) => {
     }
   });
 
-  // 会话态归 `@aiao/rxdb-plugin-history` 管。这里不做存在性判断：`AdapterFactory` 的契约
+  // 会话态归 `@aiao/rx-plugin-history` 管。这里不做存在性判断：`AdapterFactory` 的契约
   // 要求交出的实例已装该插件，没装就该在这一行炸掉，而不是把一批脏会话态悄悄带进下一条用例。
   adapter.rxdb.versionManager.resetSessionState();
   // 清空之后，下一条用例的第一次写入要靠变更行的记录时间（毫秒）**严格晚于**清空时刻，才能把

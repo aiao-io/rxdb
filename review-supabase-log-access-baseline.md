@@ -18,11 +18,11 @@ US-228 引入的中间表派生 id 复用逻辑的回归。跨侧「先解绑再
 
 **修复方向**：复用前确认活实例不在任何涉及端点的待删集合中。
 
-### 2. 同步失败时丢弃部分进度，undo 可与已落库数据分叉 — [pull-repository.ts:420](packages/rxdb-plugin-sync/src/pull-repository.ts#L420)（correctness）
+### 2. 同步失败时丢弃部分进度，undo 可与已落库数据分叉 — [pull-repository.ts:420](packages/rx-plugin-sync/src/pull-repository.ts#L420)（correctness）
 
 `pullCycleUnit` 的 catch 把 `RxDBPartialSyncError` 解包后给每个环成员铺**空进度**，丢掉错误里携带的已提交进度。`fetchAll: true` 多轮拉取时后一轮失败：水位线已推进，但上报空进度 → `SyncManager` 判定 history 未失效 → undo 边界不推进，用户能 undo 回「合并前」内容，与已落库的远端数据分叉。同文件 `pullCascadeNode`（518-529 行）是正确的参照写法，应照它保留 `partialRepositoryProgressOf`。
 
-### 3. 环闭合判定错误导致永久拉取失败 — [pull-cycle.ts:104](packages/rxdb-plugin-sync/src/pull-cycle.ts#L104)（correctness）
+### 3. 环闭合判定错误导致永久拉取失败 — [pull-cycle.ts:104](packages/rx-plugin-sync/src/pull-cycle.ts#L104)（correctness）
 
 `closeCycleReferences` 只看内存里的续拉 `round` 就判定环闭合，但落库事务只写「有 pull 能力且同步开启」的仓库。当可拉成员引用着 `none`（无 pull 能力）或 `RxDBSync.enabled=false` 的环成员时：续拉把它的行并进 round → 判定闭合 → 事务只写可拉成员 → 延迟外键检查失败 → 整批回滚，下次 pull 重演同一序列，**永久失败**，且报的是裸外键错误而非结构化的 `pull-unsupported-member`。
 
@@ -34,11 +34,11 @@ US-228 引入的中间表派生 id 复用逻辑的回归。跨侧「先解绑再
 
 **修复方向**：让 RPC 上报视图的 `security_invoker` 状态（`pg_class.reloptions`），只放行 security_invoker 视图。
 
-### 5. 待推历史清单被 100 行上限截断 — [HistoryManager.ts:960](packages/rxdb-plugin-history/src/HistoryManager.ts#L960)（correctness）
+### 5. 待推历史清单被 100 行上限截断 — [HistoryManager.ts:960](packages/rx-plugin-history/src/HistoryManager.ts#L960)（correctness）
 
 `#fetchPushableHistories` 的 `find()` 没传 `limit`，核心仓储默认归一化为 100。待推变更超过 100 行时清单静默只返回最新 100 行，**清单长度 ≠ 待推计数**，直接违反 `pushableHistories$` 自己 TSDoc 的契约「每次稳定之后长度等于待推数」。同文件其他查询都显式用 `findAll` 或 `MAX_SAFE_INTEGER` 绕开。分支上所有测试（mock 掉了 find，或最多 3 项）都测不到这个规模。
 
-### 6. 分区待拉数与 pull 实际口径不一致 — [check-repository-updates.ts:190](packages/rxdb-plugin-sync/src/check-repository-updates.ts#L190)（correctness）
+### 6. 分区待拉数与 pull 实际口径不一致 — [check-repository-updates.ts:190](packages/rx-plugin-sync/src/check-repository-updates.ts#L190)（correctness）
 
 状态查询的分区路径读进度行时**没有 `remoteBackendId` 过滤**，把旧远端的遗留进度行（`rebindRemoteBackend` 被 `RxDBBucketCleanupBlockedError` 挡住时故意留下的）也算进来。换到新远端后，旧 cursor 通常 ≥ 新 snapshotPoint → UI 报「已全部同步」，而 pull 实际会从头重拉（`bucketed-pull.ts:285` 会检出旧进度重清）；旧 cursor 小时又报幻影待拉数。
 
@@ -57,10 +57,10 @@ US-228 引入的中间表派生 id 复用逻辑的回归。跨侧「先解绑再
 
 ### 同步引擎
 
-- [pull-cycle.ts:115](packages/rxdb-plugin-sync/src/pull-cycle.ts#L115)：闭合续拉没有轮数/总量上限，补不齐时会把整段远端历史拉进内存（O(n²)），最后照样撞外键。
-- [pull-cycle.ts:114](packages/rxdb-plugin-sync/src/pull-cycle.ts#L114)（nit）：`Math.max(...fetchedIds)` 在超大数组上有栈溢出风险，同包 `pull-batch.ts:418` 已专门规避过。
-- [scoped-sync.ts:225](packages/rxdb-plugin-sync/src/scoped-sync.ts#L225)：指纹规范化用 `localeCompare` 排序键，跨 locale/ICU 版本不稳定，指纹变了会触发整区快照重拉；应改为按码元比较。
-- [push-cycle.ts:96](packages/rxdb-plugin-sync/src/push-cycle.ts#L96)：只有复合外键构成的环不并组，互相引用的行可能拆进两批，这类环永远推不上去。
+- [pull-cycle.ts:115](packages/rx-plugin-sync/src/pull-cycle.ts#L115)：闭合续拉没有轮数/总量上限，补不齐时会把整段远端历史拉进内存（O(n²)），最后照样撞外键。
+- [pull-cycle.ts:114](packages/rx-plugin-sync/src/pull-cycle.ts#L114)（nit）：`Math.max(...fetchedIds)` 在超大数组上有栈溢出风险，同包 `pull-batch.ts:418` 已专门规避过。
+- [scoped-sync.ts:225](packages/rx-plugin-sync/src/scoped-sync.ts#L225)：指纹规范化用 `localeCompare` 排序键，跨 locale/ICU 版本不稳定，指纹变了会触发整区快照重拉；应改为按码元比较。
+- [push-cycle.ts:96](packages/rx-plugin-sync/src/push-cycle.ts#L96)：只有复合外键构成的环不并组，互相引用的行可能拆进两批，这类环永远推不上去。
 - [entity-manager.ts:591](packages/rx/src/entity/entity-manager.ts#L591)：中间表解析为 QueryCache 时 `create() → mutations() → #mutations_query_cache → create()` 无限递归直到栈溢出（库级 QueryCache 配置下触发，报 RangeError 而非可读配置错误）。
 
 ### supabase 适配器

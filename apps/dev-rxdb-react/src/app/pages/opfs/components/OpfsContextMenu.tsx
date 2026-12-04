@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-react';
+import { useI18n } from '@aiao/rx-i18n-react';
 import { Edit3, Eye, FolderOpen, Trash2 } from 'lucide-react';
 import { useGlobalDismiss } from '../../../hooks/useGlobalDismiss';
 import type { OPFSFileEntry } from '../utils/opfs-utils';

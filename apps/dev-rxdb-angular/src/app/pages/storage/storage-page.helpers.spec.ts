@@ -1,4 +1,4 @@
-import { StorageFileMeta } from '@aiao/rxdb-plugin-storage';
+import { StorageFileMeta } from '@aiao/rx-plugin-storage';
 import { describe, expect, it } from 'vitest';
 import {
   buildUrlFromPath,

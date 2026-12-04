@@ -16,8 +16,8 @@ const checks = [
   {
     name: 'rxdb-admin',
     entries: [
-      ['packages/rxdb-admin/src/i18n/zh-hans.ts', 'adminZhHansMessages'],
-      ['packages/rxdb-admin/src/i18n/en.ts', 'adminEnMessages']
+      ['packages/rx-admin/src/i18n/zh-hans.ts', 'adminZhHansMessages'],
+      ['packages/rx-admin/src/i18n/en.ts', 'adminEnMessages']
     ]
   },
   {
@@ -37,8 +37,8 @@ const checks = [
   {
     name: 'rxdb-plugin-board',
     entries: [
-      ['packages/rxdb-plugin-board/src/i18n/messages.ts', 'boardZhMessages'],
-      ['packages/rxdb-plugin-board/src/i18n/messages.ts', 'boardEnMessages']
+      ['packages/rx-plugin-board/src/i18n/messages.ts', 'boardZhMessages'],
+      ['packages/rx-plugin-board/src/i18n/messages.ts', 'boardEnMessages']
     ]
   },
   {

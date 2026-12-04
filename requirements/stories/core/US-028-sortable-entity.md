@@ -15,7 +15,7 @@ tags: [core, sortable, grouping, model, rxdb-model, tree, demo]
 
 **作为** 模型开发者
 **我想要** 让普通（非树）实体显式声明可排序——整表一条序列，或按分组字段各成一条序列——并在 rxdb-model 实体列表里拖拽手动排序
-**以便** 分类、菜单、清单等扁平列表也能获得与树形节点一致的排序能力，且排序能力不依赖 `@aiao/rxdb-plugin-tree`
+**以便** 分类、菜单、清单等扁平列表也能获得与树形节点一致的排序能力，且排序能力不依赖 `@aiao/rx-plugin-tree`
 
 ## 背景与动机
 
@@ -28,13 +28,13 @@ tags: [core, sortable, grouping, model, rxdb-model, tree, demo]
   `deriveEntityCapabilities()` 给 `canEdit=false` 的已加载行（含系统表）挂 `_readonly`
   （[US-027](US-027-entity-permission-model.md) 阶段 C），草稿行不挂。
 - **排序模块在核心，树实体尚未迁移。** 排序模块在 `packages/rx/src/sortable/`；`ISortableTreeEntity`
-  （`@aiao/rxdb-plugin-tree` 的 `tree-entity.interface.ts`）的键类型取自核心 `SortOrderKey`，`sortOrder` 仍可空。
+  （`@aiao/rx-plugin-tree` 的 `tree-entity.interface.ts`）的键类型取自核心 `SortOrderKey`，`sortOrder` 仍可空。
   三个 demo 应用的树菜单与文件管理页仍各自调 `@aiao/utils` 的 `generateKeyBetween` 算排序键
   （Angular `MenuDragDropService`、React / Vue `useDragDropService` 及各页 store，文件清单见 US-031），
   「新建追加到末尾」「拖放插到两邻之间」三端各写一遍，这部分迁移归 [US-031](US-031-tree-sortable-migration.md)；
   `rxdb-test` 的 `MenuSimple` / `MenuLarge` / `FileNode` / `FileLarge` 声明可空的 `sortOrder`，
   后三者建 `(parentId, sortOrder)` 索引。
-- **排序独立于树。** 树实体在 `@aiao/rxdb-plugin-tree`，`RxDBBranch` 是普通实体；排序放在核心，
+- **排序独立于树。** 树实体在 `@aiao/rx-plugin-tree`，`RxDBBranch` 是普通实体；排序放在核心，
   依赖方向是树插件 → 排序模块（见技术笔记「排序模块归属与依赖方向」），扁平列表排序不需要装树插件。
 - 普通实体同样需要手动排序：商品分类的展示优先级、菜单顺序、清单拖拽。按某列分组排序（某分类下的商品、看板列内的卡片）
   与整表排序是同一能力的两种排序域。US-010 的 AC#2/#3 只覆盖树形节点排序，扁平列表由本故事覆盖。
@@ -159,7 +159,7 @@ tags: [core, sortable, grouping, model, rxdb-model, tree, demo]
   `assertEntityOperationAllowed(EntityType, 'update')`：`update: 'system'` 的实体当场抛 `PermissionDeniedError`、零写。
 - 只提交上述字段的 update，写日志、同步与普通 update 一致，不得借 `saveMany`
   把该实例其他未提交字段或关系一并保存。单行写入天然原子；失败时抛出错误，不吞。
-- 启用 `@aiao/rxdb-plugin-history` 的实体，一次拖拽在 history 里是一项（改走带日志的事务后该项 `type` 为 `'TRANSACTION'`
+- 启用 `@aiao/rx-plugin-history` 的实体，一次拖拽在 history 里是一项（改走带日志的事务后该项 `type` 为 `'TRANSACTION'`
   而非 `'UPDATE'`，单条 change 仍是更新），撤销粒度沿用现有 history，本故事不新建撤销边界。撤销 / 重做经 `switchBranch` 原样回放，
   不经补键与锚点校验：仓库 / 数据库作用域的撤销后进先出，回到的是曾经存在的一致状态；单记录作用域（`history(record)`）
   越过其他记录的较新追加去撤一次排序写，可能还原出与较新追加相同的键（推断：`generateKeyBetween` 是确定性的），
@@ -222,7 +222,7 @@ AC#10（未声明可排序的实体行为不变）每个阶段都要守住。B�
 
 - 共享 `Todo` 实体（`rxdb-test`）的 schema 与行为；`dev-rxdb-supabase` 与 `examples/angular-todo` 的 todo 页、远端 `todos` 表；三端 todo-cursor 页；Todo「全部」tab 内拖拽
 - 三个 demo 应用的树改用可排序树实体、新建与拖放改用排序模块（→ [US-031](US-031-tree-sortable-migration.md)）；`rxdb-test` 现有四个树实体不声明可排序
-- `@aiao/rxdb-plugin-tree` 自身的树能力与树实体运行期行为（环检测、深度、懒加载）；本故事只改 `ISortableTreeEntity` 的类型来源
+- `@aiao/rx-plugin-tree` 自身的树能力与树实体运行期行为（环检测、深度、懒加载）；本故事只改 `ISortableTreeEntity` 的类型来源
 - 关系路径、JSON / 数组列、加密列作分组字段；string / enum 分组列在两端的同序未进契约套件验收（PGlite 侧已显式 `COLLATE "C"`，见「分组字段的比较规则」）
 - UI 跨组拖拽（看板跨列拖拽）；跨组移动只提供 core API
 - 筛选 / 未恰好钉住单组的 `fixedQuery` / 关联选择 / 部分加载列表内的重排，及跨页排序
@@ -245,7 +245,7 @@ AC#10（未声明可排序的实体行为不变）每个阶段都要守住。B�
 | 6   | 三框架实体列表，UI 启用谓词不成立                                                                                                                              | 打开列表；程序化触发移动事件                                                                                                                                                                                    | 不可排序实体、非字符串主键、列头排序、有筛选 / 未恰好钉住单组的 `fixedQuery` / 关联选择、未完整加载、含草稿或待提交编辑，均不显示手柄；强制事件零写入，草稿与原编辑状态保留                                                                                                                                                                                                                                  | ✅   |
 | 7   | 可排序实体声明 `update: 'system'`（`EntityList` 整表挂 `_readonly`）                                                                                           | 打开列表；程序化触发移动事件                                                                                                                                                                                    | 整表不开拖拽手柄；强制事件零写入；只读行 `sortOrder` 逐字不变                                                                                                                                                                                                                                                                                                                                                | ✅   |
 | 8   | 树形实体（含 `ISortableTreeEntity` 引用）                                                                                                                      | 类型检查；跑现有树测试与三端 demo 树拖放                                                                                                                                                                        | 旧引用编译通过；树查询、创建与 demo 拖放行为不变；树实体不因类型继承自动获得可排序声明；两个父节点下各自从 `a0` 开始的数据不受影响                                                                                                                                                                                                                                                                           | ✅   |
-| 9   | `@aiao/rxdb-plugin-tree` 与排序模块                                                                                                                            | 类型检查 + 依赖分析                                                                                                                                                                                             | 排序键类型只在排序模块声明一处，`ISortableTreeEntity` 由它组合而成且 `sortOrder` 保持 `?: … \| null`；排序模块不 import 树插件（依赖方向：tree → sortable）                                                                                                                                                                                                                                                  | ✅   |
+| 9   | `@aiao/rx-plugin-tree` 与排序模块                                                                                                                              | 类型检查 + 依赖分析                                                                                                                                                                                             | 排序键类型只在排序模块声明一处，`ISortableTreeEntity` 由它组合而成且 `sortOrder` 保持 `?: … \| null`；排序模块不 import 树插件（依赖方向：tree → sortable）                                                                                                                                                                                                                                                  | ✅   |
 | 10  | 未声明可排序的现有实体（含恰好有 `sortOrder` 字段的）                                                                                                          | 原有查询、写入与 UI 操作                                                                                                                                                                                        | schema、查询顺序、写入、列头排序、`rowReordered` 签名均不变（拖拽手柄已按 AC#6 关闭）                                                                                                                                                                                                                                                                                                                        | ✅   |
 | 11  | 可排序序列含空串 / 非法 / 重复 / 异字母表键；另有带 NULL 键的同步拉取                                                                                          | 查询与游标翻页；以这些行为锚点创建追加或重排；把空串键行拖进两个合法邻居之间；同步写入 NULL 键                                                                                                                  | 查询不写库；锚点违反不变量时明确报错、零写；空串键行移入合法邻居之间成功；NULL 键写入被 `NOT NULL` 拒绝；同一数据在 SQLite 与 PGlite 的初查、增量合并、游标翻页、刷新结果一致（码点序）                                                                                                                                                                                                                      | ✅   |
 | 12  | 可排序实体的主适配器为 remote-only 或 QueryCache                                                                                                               | 缺键创建；调用重排 API                                                                                                                                                                                          | 明确报错，不读本地缓存子集算键                                                                                                                                                                                                                                                                                                                                                                               | ✅   |
@@ -302,7 +302,7 @@ AC#10 的关闭：阶段 A 一侧已验——未声明 `manualOrder` 的实体�
 | 7   | 三端 real spec「AC#7 update: system 的可排序实体整表不开手柄，强制拖放零写入、sortOrder 不变」                                                                                                                                                                                                                                |
 | 17  | 三端 `entity-list-sort.spec.ts`（`Task` 钉住 `completed = false` 一组，拖动、刷新、未钉住时零写入）；`manual-order-list.spec.ts`「分组排序：缺字段、多余规则、重复字段、非等值、嵌套组或 or 组合都不算」；三端 demo 实体列表页的 `fixedQuery` 透传构造测试                                                                    |
 
-阶段 C 的证据：`packages/rxdb-plugin-tree/src/__tests__/contracts/sortable-type-source.spec.ts`（AC#9 类型由核心
+阶段 C 的证据：`packages/rx-plugin-tree/src/__tests__/contracts/sortable-type-source.spec.ts`（AC#9 类型由核心
 `SortOrderKey` 组合、核心不 import 树插件；AC#8 树实体不因实现 `ISortableTreeEntity` 获得手动排序声明），以及树插件现有单测与
 三端 demo 树拖放 e2e（`menu-drag-sort` / `tree-menu-drag-drop`）照常通过。
 
@@ -364,7 +364,7 @@ AC#10 的关闭：阶段 A 一侧已验——未声明 `manualOrder` 的实体�
   `tableOptions`、`patchDragIconForReadonlyRows` 与 `collectReorderedIds` 均已有单测，接线时不动其 API。
   `buildTableOptions()` 对 `rowSeriesNumber` 是整体覆盖，关 `dragOrder` 时 `title` / `width` 要一并带上。
 - **排序模块归属与依赖方向**：本故事定为 core——查询默认排序与 create 追加键都在引擎写路径上。
-  `@aiao/rxdb-plugin-tree` 依赖 `@aiao/rx`，core 反向 import 树插件会被 nx 项目图判成环，AC#9 的依赖方向因此有现成门禁。
+  `@aiao/rx-plugin-tree` 依赖 `@aiao/rx`，core 反向 import 树插件会被 nx 项目图判成环，AC#9 的依赖方向因此有现成门禁。
 - **Todo 接入不改共享 `Todo`**：`rxdb-test` 的 `Todo` 被大量项目引用（六个 dev 应用、`modules/angular-todo`、
   `examples/angular-todo`、benchmarks、pglite / sqlite-core / sqlite-wasm / supabase 适配器测试、三端 rxdb-model）；`dev-rxdb-supabase`
   以 `SyncType.Full` 同步它，`docker/sql/03-business-tables.sql` 的远端 `todos` 表没有 `sortOrder` 列。直接给它声明可排序会让
@@ -424,7 +424,7 @@ owner 确认三端 Todo 列表需要手动排序：进行中与已完成各自�
 | B    | 三框架 `entity-table` / `query-table`                                                                                                                                                             | 新增移动上下文输出，`rowReordered` 不变                                                                               |
 | B    | `packages/rx-model-angular/src/entity-list/entity-list.component.ts`、`packages/rx-model-react/src/entity-list/entity-list.tsx`、`packages/rx-model-vue/src/entity-list/EntityList.vue`           | `normal` 排序接线、拖拽持久化、挂起 / 失败状态，三端同交                                                              |
 | B    | `apps/dev-rxdb-angular-e2e/`、`apps/dev-rxdb-react-e2e/`、`apps/dev-rxdb-vue-e2e/`                                                                                                                | 拖拽排序 e2e（含钉住单组的分组列表）                                                                                  |
-| C    | `packages/rxdb-plugin-tree/src/entity/tree-entity.interface.ts`                                                                                                                                   | `ISortableTreeEntity` 改由排序模块的类型组合                                                                          |
+| C    | `packages/rx-plugin-tree/src/entity/tree-entity.interface.ts`                                                                                                                                     | `ISortableTreeEntity` 改由排序模块的类型组合                                                                          |
 | D    | `packages/rx/src/sortable/sortable.interface.ts`、`sortable.utils.ts`、`sortable-mutations.ts`                                                                                                    | `ManualOrderOptions`、`manualOrderGroupFields`；按组读尾键 / 邻居（NULL 走 `IS NULL`）、跨组移动、改组检测与按组追加  |
 | D    | `packages/rx/src/entity/entity-options.interface.ts`、`metadata-validate.ts`                                                                                                                      | `manualOrder: { groupBy }` 声明与 TSDoc；分组字段校验；`sortOrder` 与分组字段拒绝 `encrypted`                         |
 | D    | `packages/rx/src/repository/Repository.ts`、`packages/rx/src/entity/entity-manager.ts`                                                                                                            | 默认排序带分组字段、按组创建追加、改分组字段的写入追加到新组末尾、remote-only / QueryCache 主端改组缺键拒绝           |
@@ -443,11 +443,11 @@ owner 确认三端 Todo 列表需要手动排序：进行中与已完成各自�
 ## References
 
 - [US-010 树形实体](US-010-tree-entity.md) — 树节点排序的原始验收（AC#2/#3）
-- [US-025 核心包子系统按插件边界外移](US-025-core-plugin-extraction.md) — 树实体已外移到 `@aiao/rxdb-plugin-tree`；排序模块由本故事定为 core
+- [US-025 核心包子系统按插件边界外移](US-025-core-plugin-extraction.md) — 树实体已外移到 `@aiao/rx-plugin-tree`；排序模块由本故事定为 core
 - [US-027 实体操作权限模型](US-027-entity-permission-model.md) — 无 update 权限的行经其阶段 C 挂 `_readonly`，列表因此不开手柄
 - [US-031 树形实体迁移到排序模块](US-031-tree-sortable-migration.md) — 以 `parentId` 为分组字段复用本故事 A + D
 - [todo.page.ts](../../../modules/angular-todo/todo-page/todo.page.ts) — Todo 页：三 tab、`[completed, sortOrder asc, id asc]`、单组 tab 内拖拽
-- [tree-entity.interface.ts](../../../packages/rxdb-plugin-tree/src/entity/tree-entity.interface.ts) — `ISortableTreeEntity` 现状
+- [tree-entity.interface.ts](../../../packages/rx-plugin-tree/src/entity/tree-entity.interface.ts) — `ISortableTreeEntity` 现状
 - [fractional-indexing.ts](../../../packages/utils/src/indexing/fractional-indexing.ts) — `generateKeyBetween` / `generateKeysBetween`
 - [table-operations.ts](../../../packages/rx-model/src/entity-table/vtable/table-operations.ts) — `collectReorderedIds`
 - [table-factory.ts](../../../packages/rx-model/src/entity-table/vtable/table-factory.ts) — `buildTableOptions()` 默认开 `dragOrder`

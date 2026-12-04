@@ -1,5 +1,5 @@
+import { I18nProvider, useI18n } from '@aiao/rx-i18n-react';
 import { RxDBProvider } from '@aiao/rx-react';
-import { I18nProvider, useI18n } from '@aiao/rxdb-i18n-react';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useNavigation } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';

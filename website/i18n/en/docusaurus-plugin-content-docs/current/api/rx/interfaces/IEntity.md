@@ -8,7 +8,7 @@ All entity classes should implement this interface
 
 ## Extended by
 
-- [`ITreeEntity`](../../rxdb-plugin-tree/interfaces/ITreeEntity.md)
+- [`ITreeEntity`](../../rx-plugin-tree/interfaces/ITreeEntity.md)
 
 ## Properties
 

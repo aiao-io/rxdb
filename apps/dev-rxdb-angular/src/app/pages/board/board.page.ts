@@ -1,10 +1,10 @@
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rxdb-plugin-board';
-import { BoardShellComponent } from '@aiao/rxdb-plugin-board-angular';
-import { seedReleaseBoardDataset } from '@aiao/rxdb-plugin-board/testing';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
+import { Board, BoardLabel, Column, Task, TaskLabel, type BoardShellOptions } from '@aiao/rx-plugin-board';
+import { BoardShellComponent } from '@aiao/rx-plugin-board-angular';
+import { seedReleaseBoardDataset } from '@aiao/rx-plugin-board/testing';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 import { APP_BASE_HREF } from '@angular/common';
 import { Component, inject } from '@angular/core';
 

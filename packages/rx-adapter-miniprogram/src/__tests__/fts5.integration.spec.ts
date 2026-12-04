@@ -40,7 +40,7 @@ function createOptions() {
   return { databaseRoot: join(userDataPath, 'database'), moduleFactory, wasmRuntime, wechat };
 }
 
-/** 与 `@aiao/rxdb-plugin-search` 的 `buildCreateFtsTableSql` 同形的外部内容虚拟表。 */
+/** 与 `@aiao/rx-plugin-search` 的 `buildCreateFtsTableSql` 同形的外部内容虚拟表。 */
 const CREATE_SOURCE_SQL = 'CREATE TABLE notes (id INTEGER PRIMARY KEY, title TEXT NOT NULL);';
 const CREATE_FTS_SQL = `
   CREATE VIRTUAL TABLE _fts_notes USING fts5(

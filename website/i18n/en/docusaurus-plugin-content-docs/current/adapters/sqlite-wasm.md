@@ -2,7 +2,7 @@
 
 `@aiao/rx-adapter-sqlite-wasm` provides cross-platform SQLite support based on [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm), with built-in FTS5 / UPDATE DELETE LIMIT extensions and type-safe VFS presets.
 
-It shares the `@aiao/rx-adapter-sqlite-core` core with `@aiao/rx-adapter-wa-sqlite`; the difference is that the underlying WASM comes from the subframe package, with richer VFS presets — it is **one of the FTS5-backend adapters** for `@aiao/rxdb-plugin-search` (sqlite / sqliteai are also compatible; PGlite uses the pg-tsvector backend).
+It shares the `@aiao/rx-adapter-sqlite-core` core with `@aiao/rx-adapter-wa-sqlite`; the difference is that the underlying WASM comes from the subframe package, with richer VFS presets — it is **one of the FTS5-backend adapters** for `@aiao/rx-plugin-search` (sqlite / sqliteai are also compatible; PGlite uses the pg-tsvector backend).
 
 ## Installation
 
@@ -120,12 +120,12 @@ rxdb.adapter(
 
 ## Using the full-text search plugin
 
-`@aiao/rxdb-plugin-search` supports two backends, FTS5 and pg-tsvector: the SQLite family allowlists sqlite-wasm / sqlite / sqliteai, PGlite uses pg-tsvector; wa-sqlite and the mini-program adapter are not yet allowlisted. This adapter (FTS5 backend) is used like this:
+`@aiao/rx-plugin-search` supports two backends, FTS5 and pg-tsvector: the SQLite family allowlists sqlite-wasm / sqlite / sqliteai, PGlite uses pg-tsvector; wa-sqlite and the mini-program adapter are not yet allowlisted. This adapter (FTS5 backend) is used like this:
 
 ```typescript
 import { RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite } from '@aiao/rx-adapter-sqlite-wasm';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 
 const rxdb = new RxDB({
   dbName: 'demo',
@@ -177,5 +177,5 @@ export default defineConfig({
 ## Reference
 
 - [@subframe7536/sqlite-wasm](https://github.com/subframe7536/sqlite-wasm)
-- [Full-text search plugin](../plugins/rxdb-plugin-search/README.md)
+- [Full-text search plugin](../plugins/rx-plugin-search/README.md)
 - [SQLite adapter (wa-sqlite)](./sqlite.md)

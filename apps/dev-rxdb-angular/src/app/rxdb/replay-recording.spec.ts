@@ -1,5 +1,5 @@
 import { type IRxDBAdapter, RxDB, SyncType } from '@aiao/rx';
-import { REPLAY_ENTITIES, RxDBPluginReplay } from '@aiao/rxdb-plugin-replay';
+import { REPLAY_ENTITIES, RxDBPluginReplay } from '@aiao/rx-plugin-replay';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createReplayRecordingDb, installReplay, replayRecordingDbName } from './replay-recording';
 import { isReplayEnabled, REPLAY_ENABLED_KEY, setReplayEnabled, whenReplayEnabled } from './replay-toggle';

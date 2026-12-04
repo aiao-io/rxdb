@@ -50,7 +50,7 @@ INVEST 检查清单:
   首轮闭环用 sqlite-wasm 主线程 `vfs: 'idb'` 持久化连接，刷新后重连同一库，不用内存库冒充重开恢复
 - **一份确定性种子数据集**：主板「rxdb 1.0 发布计划」4 列**共 12 条任务**，分布为 5 / 4 / 3 / 0，
   含标签与截止日；同一数据集另含隔离板及文本同词任务，供切板、删除隔离与搜索分页验证。落
-  `packages/rxdb-plugin-board/src/testing/release-board-dataset.ts`，**demo 与 vitest 用例共用
+  `packages/rx-plugin-board/src/testing/release-board-dataset.ts`，**demo 与 vitest 用例共用
   同一份**；`id` 与审计时间戳由种子固定给出，**零随机、零 `Date.now()`**（否则 e2e 只能断言「大概有几条」）。
   种子只装进新库（启动页「装载演示数据」或工具菜单「重置为演示数据」，见 [US-537](US-537-board-backup-restore.md)）
 - **种子使用约定**：A、B 及三端对拍共用这一数据集，隔离板在 A 已装载，B 只开搜索入口，不更换
@@ -151,12 +151,12 @@ AC#6 验两条成功路径，AC#8 验失败后保留源库并继续写入；清�
 
 ## 实现文件
 
-| 路径                                                              | 阶段                       | 职责                                                                                                         |
-| ----------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `apps/dev-rxdb-board/`                                            | A                          | 已建；Angular 看板页、sqlite-wasm 主线程持久化实例工厂；启动页与恢复入口来自绑定包 `<board-shell>`（US-539） |
-| `apps/dev-rxdb-board/`                                            | B                          | 同页板内搜索、结果分页与定位                                                                                 |
-| `apps/dev-rxdb-board-e2e/`                                        | A / B                      | 已建；AC#2～8 基础闭环与恢复分支，`board-search.spec.ts` 为 AC#9～11、#13 搜索与重开组合验收                 |
-| `packages/rxdb-plugin-board/src/testing/release-board-dataset.ts` | A（随 US-539 阶段 A 准备） | 已建；本 demo 与三端对拍共用确定性种子，B 沿用；AC#1 的 vitest 确定性用例与它同包                            |
+| 路径                                                            | 阶段                       | 职责                                                                                                         |
+| --------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `apps/dev-rxdb-board/`                                          | A                          | 已建；Angular 看板页、sqlite-wasm 主线程持久化实例工厂；启动页与恢复入口来自绑定包 `<board-shell>`（US-539） |
+| `apps/dev-rxdb-board/`                                          | B                          | 同页板内搜索、结果分页与定位                                                                                 |
+| `apps/dev-rxdb-board-e2e/`                                      | A / B                      | 已建；AC#2～8 基础闭环与恢复分支，`board-search.spec.ts` 为 AC#9～11、#13 搜索与重开组合验收                 |
+| `packages/rx-plugin-board/src/testing/release-board-dataset.ts` | A（随 US-539 阶段 A 准备） | 已建；本 demo 与三端对拍共用确定性种子，B 沿用；AC#1 的 vitest 确定性用例与它同包                            |
 
 ## References
 

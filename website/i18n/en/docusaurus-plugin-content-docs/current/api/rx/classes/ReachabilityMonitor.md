@@ -16,7 +16,7 @@ the pending push count flashing back to 0.
 
 **Host listeners are mounted on demand**: construction has zero side effects on the host; receiving `online` / `offline` events requires
 [ReachabilityMonitor.watch](#watch) first. The only consumer of these two events is the sync pipeline, and sync ships with
-`@aiao/rxdb-plugin-sync` (US-025 D2) — a database that only configures a local adapter and never syncs should not leave
+`@aiao/rx-plugin-sync` (US-025 D2) — a database that only configures a local adapter and never syncs should not leave
 a pair of listeners outliving the instance on `globalThis` just because of `new RxDB()`. The `report()` main criterion does not depend on it;
 the backoff beat is only scheduled for its subscribers (see [ReachabilityMonitor.watch](#watch)) — when nobody has called watch(), being offline is just a state,
 and no self-renewing timer is left on the host.

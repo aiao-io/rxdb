@@ -14,7 +14,7 @@ Preconditions a caller can state when switching branches
 does not read a single field and passes them through unchanged to
 [RxDBSystemContribution.prepareBranchSwitch](../interfaces/RxDBSystemContribution.md#preparebranchswitch) — the criterion for
 `requireClean` is `WorkingTreeState.entryCount` and the criterion for `expectedActivationRevision` is the activation
-row of the working tree; both tables are contributed by `@aiao/rxdb-plugin-working-tree`, and the core does not know
+row of the working tree; both tables are contributed by `@aiao/rx-plugin-working-tree`, and the core does not know
 them. This is the same division of labor as [RxDBSystemContribution.version](../interfaces/RxDBSystemContribution.md#version):
 the core transports, the plugin interprets.
 

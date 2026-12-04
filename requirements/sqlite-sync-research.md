@@ -97,7 +97,7 @@ RxDB 的拉取结果需要带上「扫描到了哪」，与上一条一起做。
 ### P2：文本字段按行三方合并
 
 Block-level LWW 把文本按行切块合并，不同行的并发编辑都保留。按 git 式方向，对应的是 diff3 行级三方合并：两端改同一文本字段的不同行自动合并，改到同一行停在合并状态。
-不引入 CRDT，与[历史插件](../website/docs/plugins/rxdb-plugin-history/README.md)的分支合并预览共用基线。入场信号：长文本字段在合并预览里频繁报 `overwrite` 冲突。
+不引入 CRDT，与[历史插件](../website/docs/plugins/rx-plugin-history/README.md)的分支合并预览共用基线。入场信号：长文本字段在合并预览里频繁报 `overwrite` 冲突。
 
 ### P2：schema 哈希握手
 

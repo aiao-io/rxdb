@@ -1,5 +1,5 @@
-import type { DevToolsProviderDescriptor } from '@aiao/rxdb-devtools';
-import { DEVTOOLS_MAX_TRANSFER_BYTES_LIMIT } from '@aiao/rxdb-devtools';
+import type { DevToolsProviderDescriptor } from '@aiao/rx-devtools';
+import { DEVTOOLS_MAX_TRANSFER_BYTES_LIMIT } from '@aiao/rx-devtools';
 import { createFakeProviderGear } from './fake-provider-gear';
 
 /** 把 descriptors 翻成按领域索引的表，断言不必依赖集合内的顺序。 */

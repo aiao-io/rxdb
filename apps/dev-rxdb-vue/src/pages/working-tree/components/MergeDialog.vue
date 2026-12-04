@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { MergeStrategy } from '@aiao/rx';
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import { AlertCircle, ChevronRight, GitBranch, GitMerge } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import { mergePreviewSummary, type BranchDiffLoad } from '../utils/branch-diff';

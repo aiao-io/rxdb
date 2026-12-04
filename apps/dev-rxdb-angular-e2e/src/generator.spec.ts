@@ -21,7 +21,7 @@ test.describe('Generator Page', () => {
     // Angular 的示例标签带 aria-hidden，按角色找要连隐藏元素一起找
     await page.getByRole('tab', { name: 'Menu', includeHidden: true }).click();
 
-    await expect(page.getByTestId('generator-output-editor')).toContainText('@aiao/rxdb-plugin-tree');
+    await expect(page.getByTestId('generator-output-editor')).toContainText('@aiao/rx-plugin-tree');
     const download = page.getByTestId('generator-download');
     await expect(download).toBeEnabled();
     const downloading = page.waitForEvent('download');

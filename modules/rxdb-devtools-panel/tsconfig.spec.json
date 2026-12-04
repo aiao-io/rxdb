@@ -14,7 +14,7 @@
   "include": ["src/**/*.ts", "src/**/*.d.ts", "wire/**/*.ts"],
   "references": [
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     }
   ]
 }

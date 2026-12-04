@@ -1,5 +1,5 @@
 import { ENTITY_STATIC_TYPES, type UUID } from '@aiao/rx';
-import { createGraphQueryResult } from '@aiao/rxdb-plugin-graph';
+import { createGraphQueryResult } from '@aiao/rx-plugin-graph';
 import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, EMPTY, Subject, throwError } from 'rxjs';

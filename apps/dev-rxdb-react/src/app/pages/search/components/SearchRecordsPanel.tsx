@@ -1,5 +1,5 @@
+import { useI18n } from '@aiao/rx-i18n-react';
 import type { Article, Comment } from '@aiao/rx-test/entities';
-import { useI18n } from '@aiao/rxdb-i18n-react';
 import clsx from 'clsx';
 import type { SearchDemoCollection } from '../types';
 

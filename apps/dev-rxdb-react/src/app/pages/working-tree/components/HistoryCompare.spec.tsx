@@ -1,4 +1,4 @@
-import type { BranchComparison } from '@aiao/rxdb-plugin-history';
+import type { BranchComparison } from '@aiao/rx-plugin-history';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { WorkingTreeHistoryCompare, type HistoryCompareState } from './HistoryCompare';

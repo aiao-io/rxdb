@@ -1,4 +1,4 @@
-import type { WorkingTreeDiffEntry } from '@aiao/rxdb-plugin-working-tree';
+import type { WorkingTreeDiffEntry } from '@aiao/rx-plugin-working-tree';
 
 /**
  * @fileoverview working-tree 面板的补丁排版纯函数（Angular 参考实现的原样移植）。

@@ -102,7 +102,7 @@ owner 于 2026-10-12 决定解锁，**驱动者 = 需要一个完整功能的 BO
 开工顺序见[首轮可开工切片](#首轮可开工切片)：第 0 步（决策复核 + 演示范围确认）先行，第 0 步不成立后面都不开工。
 
 本 Epic 没有一条带脱离 BOM 场景的独立病灶。[US-509](../stories/domain/US-509-bom-dag-cycle-detection.md)
-的「写入期拒绝成环」不是在补 `@aiao/rxdb-plugin-graph` 的缺口：图插件允许成环与自环是**既定语义**，
+的「写入期拒绝成环」不是在补 `@aiao/rx-plugin-graph` 的缺口：图插件允许成环与自环是**既定语义**，
 `directed-weighted.spec.ts`「查找循环交易」与 `graph-semantics.spec.ts`「自环边」等用例把它钉住，
 读侧由路径查询的 `cycle` 判定与 `GRAPH_MAX_PATH_EXPANSIONS` 保证终止。无环是 BOM 的领域约束。
 

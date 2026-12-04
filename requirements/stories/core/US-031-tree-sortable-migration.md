@@ -83,7 +83,7 @@ US-028 阶段 A + D 已提供所需的全部原语：按组创建追加、`Repos
 - `MenuSimple` / `MenuLarge` / `FileNode` / `FileLarge` 的 schema、默认查询顺序与写入行为；`docker/sql` 的远端 `menu_large` 表；electron / tauri 的实体注册
 - 既有 demo 库里旧实体的树数据搬到新实体
 - US-028 的排序语义本身（本故事只消费阶段 A + D）；引擎为既有表补 `NOT NULL` 的改列能力
-- `@aiao/rxdb-plugin-tree` 的写入期环检测、深度限制、懒加载语义；环检测沿用 demo 的 `isDescendantOf`
+- `@aiao/rx-plugin-tree` 的写入期环检测、深度限制、懒加载语义；环检测沿用 demo 的 `isDescendantOf`
 - 树查询（`findDescendants` 等适配器递归 CTE）的排序
 - `ISortableTreeEntity` 收窄为非空：新实体的 `sortOrder!: string` 已满足 `sortOrder?: SortOrderKey | null`，收窄会让不声明 `manualOrder` 的树实体编译失败（US-028 AC#8 / AC#9），没有病灶支撑
 - 文件管理器名称 / 类型 / 扩展名 / 大小等非手动排序模式的比较器（这些模式下的拖放写入在范围内，见 AC#6）
@@ -205,6 +205,6 @@ AC#2～#8 的三端验收是 Playwright 操作后刷新页面读回顺序（同 
 
 - [US-028 可排序实体](US-028-sortable-entity.md) — 排序模块、分组排序域与跨组移动（阶段 A / D）；不改共享实体、另建可排序实体的先例（阶段 E 的 `Task`）
 - [US-010 树形实体](US-010-tree-entity.md) — 树节点排序的原始验收（AC#2/#3）
-- [tree-entity.interface.ts](../../../packages/rxdb-plugin-tree/src/entity/tree-entity.interface.ts) — `ISortableTreeEntity`
+- [tree-entity.interface.ts](../../../packages/rx-plugin-tree/src/entity/tree-entity.interface.ts) — `ISortableTreeEntity`
 - [menu-drag-drop.service.ts](../../../apps/dev-rxdb-angular/src/app/pages/menu/services/menu-drag-drop.service.ts) — Angular 菜单的算键、`rebalanceSortOrder` 与 `isDescendantOf`
 - [useDragDrop.ts](../../../apps/dev-rxdb-react/src/app/hooks/useDragDrop.ts) — React 的 `resolveSiblings` 与祖先链论证

@@ -14,7 +14,7 @@ const RXDB_PACKAGE = '@aiao/rx';
  * 所以由调用方把桩声明递进来。
  */
 export interface GeneratedConsumerPluginStub {
-  /** 桩包的模块名，如 `@aiao/rxdb-plugin-tree`。 */
+  /** 桩包的模块名，如 `@aiao/rx-plugin-tree`。 */
   readonly moduleSpecifier: string;
   /** 具名导出 → 声明文本；没列到的名字按通用泛型接口兜底。 */
   readonly declarations?: Readonly<Record<string, string>>;

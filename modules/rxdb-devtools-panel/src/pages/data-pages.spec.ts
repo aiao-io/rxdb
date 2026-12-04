@@ -204,7 +204,7 @@ describe('StoragePage', () => {
     expect(page.error()).toBe('StorageFileMeta returned invalid or duplicate entity data');
   });
 
-  // 「对端没装 @aiao/rxdb-plugin-storage」是可解释的正常状态，不是查询失败：
+  // 「对端没装 @aiao/rx-plugin-storage」是可解释的正常状态，不是查询失败：
   // 页面用告知性 banner 说明，而不是把它渲染成红色错误。
   it('reports a missing plugin instead of an error when the entity is not registered', () => {
     state.setEntityData({

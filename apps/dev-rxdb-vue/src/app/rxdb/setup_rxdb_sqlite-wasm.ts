@@ -1,18 +1,18 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import { RxDBAdapterSqlite, SqliteOptions } from '@aiao/rx-adapter-sqlite-wasm';
+import { getDevToolsConnector } from '@aiao/rx-devtools';
+import { i18nEntities } from '@aiao/rx-i18n';
+import { rxDBPluginGraph } from '@aiao/rx-plugin-graph';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
+import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { rxDBPluginTree } from '@aiao/rx-plugin-tree';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
+import { rxDBPluginWorkspace } from '@aiao/rx-plugin-workspace';
 import { getE2eDbName, installSearchDemoTestApi, SEARCH_PARITY_ARTICLES, SEARCH_PARITY_COMMENTS } from '@aiao/rx-test';
 import { EncryptedUser } from '@aiao/rx-test/encrypted';
 import { Article, Comment, ENTITIES } from '@aiao/rx-test/entities';
 import { ENTITIES as shop_entities } from '@aiao/rx-test/shop';
-import { getDevToolsConnector } from '@aiao/rxdb-devtools';
-import { i18nEntities } from '@aiao/rxdb-i18n';
-import { rxDBPluginGraph } from '@aiao/rxdb-plugin-graph';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginSearch } from '@aiao/rxdb-plugin-search';
-import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
-import { rxDBPluginTree } from '@aiao/rxdb-plugin-tree';
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
-import { rxDBPluginWorkspace } from '@aiao/rxdb-plugin-workspace';
 import { checkOPFSAvailable } from '@aiao/utils';
 import { connectLocalAdapter } from './db-connection';
 

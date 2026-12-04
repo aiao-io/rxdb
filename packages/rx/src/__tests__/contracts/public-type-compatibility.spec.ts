@@ -207,12 +207,12 @@ describe('public type compatibility', () => {
     expectTypeOf<QueryManager<typeof ProxiedEntity>>().not.toBeNever();
     expectTypeOf<PublicEntityStatus<typeof ProxiedEntity>>().not.toBeNever();
     // `VersionManager` 一族（`BulkSyncOptions` / `BulkSyncResult` / `RepositorySyncStatus` /
-    // `DependencyGraph` / `VersionManager` 自身）随实现搬去了 `@aiao/rxdb-plugin-history`
+    // `DependencyGraph` / `VersionManager` 自身）随实现搬去了 `@aiao/rx-plugin-history`
     // （US-025 阶段 C），同一条可具名性由那边的
     // `__tests__/contracts/public-type-compatibility.spec.ts` 接着守。
     //
     // `ITreeRepository` / `FindTreeOptions` / `TreeRepository` 同理随实现搬去了
-    // `@aiao/rxdb-plugin-tree`（US-025 阶段 E），由那边的同名文件接着守。
+    // `@aiao/rx-plugin-tree`（US-025 阶段 E），由那边的同名文件接着守。
   });
 
   it('accepts named options and legacy local adapter overrides', () => {

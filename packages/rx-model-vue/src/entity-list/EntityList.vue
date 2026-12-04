@@ -8,7 +8,7 @@ import { useModelI18n } from '../i18n';
  *
  * 封装了实体列表的完整 UI：工具栏（显示名称、筛选、撤销/重做、新增）+ 数据表格。
  * 通过 `namespace` 和 `name` props 定位 RxDB 实体，实现无限滚动加载和 CRUD 操作；
- * 行内编辑批量合并落库、撤销/重做（依赖 `@aiao/rxdb-plugin-history` 的 versionManager）、
+ * 行内编辑批量合并落库、撤销/重做（依赖 `@aiao/rx-plugin-history` 的 versionManager）、
  * 筛选弹层（内嵌查询构建器）、级联新增与多对多选择模式。
  *
  * Angular 侧的 `InfiniteScrollingList` 由 `@aiao/rx-vue` 的 `useInfiniteScroll` 替代，
@@ -56,7 +56,7 @@ import {
   type RowMoveEvent,
   type ValidationResult
 } from '@aiao/rx-model';
-import type { VersionManager } from '@aiao/rxdb-plugin-history';
+import type { VersionManager } from '@aiao/rx-plugin-history';
 import { useInfiniteScroll, useRxDB, type InfiniteScrollResource } from '@aiao/rx-vue';
 import { Funnel as FunnelIcon, Redo2 as Redo2Icon, Undo2 as Undo2Icon, X as XIcon } from '@lucide/vue';
 import type { ColumnsDefine, ListTableConstructorOptions } from '@visactor/vtable';

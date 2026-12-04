@@ -208,7 +208,7 @@ describe('ReachabilityMonitor', () => {
     };
 
     // US-025 D2：没有订阅者的时候，构造一个 `RxDB` 不该在宿主上留下任何东西。
-    // 核心自己不消费这两个事件 —— 消费者是 `@aiao/rxdb-plugin-sync` 的同步监听器。
+    // 核心自己不消费这两个事件 —— 消费者是 `@aiao/rx-plugin-sync` 的同步监听器。
     it('不 watch() 就不挂监听：构造本身对宿主零副作用', () => {
       const { listeners, add } = withListeners();
 

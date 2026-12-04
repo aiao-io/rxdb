@@ -13,9 +13,9 @@ import {
 import { RxDBAdapterElectron } from '@aiao/rx-adapter-electron';
 import { createElectronSqliteHost } from '@aiao/rx-adapter-electron/host';
 import { createRestHandlers, RxDBAdapterHttp } from '@aiao/rx-adapter-http';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginQueryCache } from '@aiao/rxdb-plugin-querycache';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginQueryCache } from '@aiao/rx-plugin-querycache';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { RECIPE_SCHEMA } from '@modules/recipes-domain';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';

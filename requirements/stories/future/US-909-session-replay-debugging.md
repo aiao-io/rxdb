@@ -72,13 +72,13 @@ INVEST 检查清单:
 
 5. **数据版本控制基建已存在**：working-tree 写捕获与提交（US-305 / US-306 `Done`）；`restore({ commitId }, credentials)`
    （[US-307](../collaboration/US-307-restore-session.md) `Done`）把当前分支 HEAD 可达的历史 commit 内容作为未提交变更写回
-   工作树，HEAD 不动。门面 [`WorkingTreeManager`](../../../packages/rxdb-plugin-working-tree/src/working-tree/working-tree-facade.ts)
+   工作树，HEAD 不动。门面 [`WorkingTreeManager`](../../../packages/rx-plugin-working-tree/src/working-tree/working-tree-facade.ts)
    的方法都是 Promise；commit 生命周期事件经阶段 C 新增的只读 `commits$` 发出（见技术笔记「commit 关联挂点」）。工作树状态全在库内的表里（working-tree 贡献的十二张系统表），全库备份连同
    未提交条目一起带走。Angular demo 在空库启动时 `enableIfEmpty()`，e2e 每个用例都是新库名；除了设
    `rxdb-e2e-skip-working-tree-auto-enable` 的两个 working-tree spec，其余 spec 都不提交，失败时刻写下的数据都是未提交条目
    （按 spec 源码判断）。`dev-rxdb-angular` 的 working-tree 页已有 `listCommits` + `restore`、提交与整棵工作树 `discard()` 的界面
    （`working-tree.page.ts`，e2e `working-tree.spec.ts` 覆盖），导入归档后查看未提交条目、在 commit 之间来回不需要新界面。
-6. **同一个库里的新实体默认进版本化域**：[`versioned-domain.ts`](../../../packages/rxdb-plugin-working-tree/src/working-tree/versioned-domain.ts)
+6. **同一个库里的新实体默认进版本化域**：[`versioned-domain.ts`](../../../packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts)
    默认 tracked，untracked 只有 [epic-006](../../epics/epic-006-working-tree-commits.md)「版本化域」列出的几类，新增一类须先改该节
    （硬规则）。录制事件若作为普通实体写进启用了 working-tree 的库，每条事件都是一条未提交条目。插件可在 `connect()`
    之前经 `registerSystemEntities()`（[`system-entities.ts`](../../../packages/rx/src/system/system-entities.ts)）追加系统表，
@@ -255,11 +255,11 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 | B    | `apps/dev-rxdb-angular/src/app/rxdb/demo-rxdb-config.ts`                                                                                       | 主实例与第二实例共用的实体、插件与主线程 IDB 配置                                                  |
 | B    | `apps/dev-rxdb-angular/src/app/rxdb/failure-archive.ts`、`failure-archive-api.ts`                                                              | 纯函数（原因映射、限额 sink、base64、manifest → 库名）；页内测试 API `window.__rxdbFailureArchive` |
 | B    | `apps/dev-rxdb-angular/src/app/rxdb/failure-archive-import.ts`、`imported-db.ts`、`pages/failure-archive/`、`components/imported-db-banner.ts` | 导入页（读 manifest、主线程 IDB 恢复）；覆盖键与外壳提示条                                         |
-| C    | `packages/rxdb-plugin-replay/`                                                                                                                 | 录制 / 存储 / 关联 / 脱敏插件包                                                                    |
-| C    | `packages/rxdb-plugin-replay-angular/`、`-react/`、`-vue/`                                                                                     | 三框架 Replayer 组件（parity）                                                                     |
+| C    | `packages/rx-plugin-replay/`                                                                                                                   | 录制 / 存储 / 关联 / 脱敏插件包                                                                    |
+| C    | `packages/rx-plugin-replay-angular/`、`-react/`、`-vue/`                                                                                       | 三框架 Replayer 组件（parity）                                                                     |
 | C    | `apps/dev-rxdb-angular/`                                                                                                                       | opt-in 录制与回放演示                                                                              |
 | C    | `requirements/api-baseline/`                                                                                                                   | 新增公开 API 基线                                                                                  |
-| C    | `packages/rxdb-plugin-working-tree/`                                                                                                           | 门面加提交后只读事件流 `commits$`（`{ commitId, branchId }`），录制插件据此写 commit 标记          |
+| C    | `packages/rx-plugin-working-tree/`                                                                                                             | 门面加提交后只读事件流 `commits$`（`{ commitId, branchId }`），录制插件据此写 commit 标记          |
 | C    | `apps/dev-rxdb-angular/src/app/rxdb/replay-recording.ts`、`replay-toggle.ts`、`pages/replay/`                                                  | demo 的录制库工厂（`<dbName>-replay` 主线程 IDB）、opt-in 开关与懒加载、录制 / 回放页              |
 | C    | `apps/dev-rxdb-angular-e2e/src/replay.spec.ts`                                                                                                 | AC#10～14、16 的 demo 闭环                                                                         |
 | C    | `website/`                                                                                                                                     | 插件指南                                                                                           |

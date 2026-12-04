@@ -1,5 +1,5 @@
 import { RxDB } from '@aiao/rx';
-import { StorageFileMeta } from '@aiao/rxdb-plugin-storage';
+import { StorageFileMeta } from '@aiao/rx-plugin-storage';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StorageBrowserItem } from '../utils/storage-utils';

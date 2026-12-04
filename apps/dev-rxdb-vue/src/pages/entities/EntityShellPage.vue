@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { getEntityMetadata, type EntityType } from '@aiao/rx';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { injectRxDB, useCount } from '@aiao/rx-vue';
 import { computed, watch } from 'vue';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';

@@ -122,7 +122,7 @@ const settings = await firstValueFrom(
 
 ### 3. Full-text search
 
-PGlite natively supports PostgreSQL's `tsvector` / GIN indexes; the current rxdb metadata API does not directly expose these extension fields yet, so create the indexes yourself through raw SQL. For full-text search on structured fields, prefer [`@aiao/rxdb-plugin-search`](/plugins/rxdb-plugin-search/README.md): this adapter supports it (pg-tsvector backend); in the SQLite family, sqlite-wasm / sqlite / sqliteai are compatible (FTS5 backend), while wa-sqlite and the mini-program adapter are not yet allowlisted.
+PGlite natively supports PostgreSQL's `tsvector` / GIN indexes; the current rxdb metadata API does not directly expose these extension fields yet, so create the indexes yourself through raw SQL. For full-text search on structured fields, prefer [`@aiao/rx-plugin-search`](/plugins/rx-plugin-search/README.md): this adapter supports it (pg-tsvector backend); in the SQLite family, sqlite-wasm / sqlite / sqliteai are compatible (FTS5 backend), while wa-sqlite and the mini-program adapter are not yet allowlisted.
 
 ### 4. Array types
 

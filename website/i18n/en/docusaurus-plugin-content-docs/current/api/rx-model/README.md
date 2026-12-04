@@ -49,7 +49,7 @@ const rxdbQuery = qb.toRxDBQuery();
 `modelMessages` ships with a default `zh-Hans` catalog. When no i18n provider is supplied, components keep the original Chinese text, dates keep the hours/minutes/seconds from the original `toLocaleString()`, and numbers keep their original text format. Once a provider is explicitly connected, dates are formatted per locale with second precision, and plain numbers are grouped per locale. The English example catalog `modelEnMessages` is registered explicitly by the application:
 
 ```ts
-import { I18n } from '@aiao/rxdb-i18n';
+import { I18n } from '@aiao/rx-i18n';
 import { modelMessages, modelEnMessages, buildEditableColumns, buildDetailTabs } from '@aiao/rx-model';
 
 const i18n = new I18n({

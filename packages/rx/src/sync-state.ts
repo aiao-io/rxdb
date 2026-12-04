@@ -6,8 +6,8 @@
  *
  * 本模块只做汇聚，不做查询：数据源由 {@link SyncStateSources} 注入，
  * 真正的 DB 读取留在各自的归属模块里（可达性在 `network/reachability.ts`，
- * changelog 待推数在 `@aiao/rxdb-plugin-history` 的 `HistoryManager`，QueryCache 出站数在
- * `@aiao/rxdb-plugin-sync` 的 `query-cache-outbox.ts`）。
+ * changelog 待推数在 `@aiao/rx-plugin-history` 的 `HistoryManager`，QueryCache 出站数在
+ * `@aiao/rx-plugin-sync` 的 `query-cache-outbox.ts`）。
  * 这样这一层可以用普通 Subject 完整测出来，不必搭一整个 RxDB。
  */
 
@@ -216,7 +216,7 @@ export class SyncStateHub {
    * @returns 解绑函数：断订阅并把这一路的读数清零
    *
    * @remarks
-   * **不是构造参数**：changelog 路径整个住在 `@aiao/rxdb-plugin-history` 里（US-025 阶段 C），
+   * **不是构造参数**：changelog 路径整个住在 `@aiao/rx-plugin-history` 里（US-025 阶段 C），
    * 它的生命周期是**连接纪元**（`scoped` 插件在 `connect()` 时安装、断连时随作用域逆序释放），
    * 而本汇聚器跟随实例、跨断连存活 —— 面板要在断连期间继续显示上一份读数。
    * 两者寿命不同，只能由插件在安装时接上、在释放时解开。
@@ -249,7 +249,7 @@ export class SyncStateHub {
    * 「从现在起听得见」，不补历史，所以必须回头按各仓库的水位线重数一遍。
    *
    * **只是个请求，不是执行**。真正重数的那段逻辑要读各仓库的同步记忆，整个住在
-   * `@aiao/rxdb-plugin-history` 里（US-025 阶段 C），适配器不许认识它 —— 反过来也一样。
+   * `@aiao/rx-plugin-history` 里（US-025 阶段 C），适配器不许认识它 —— 反过来也一样。
    * 没装历史插件时这里是**无操作**：待拉数本来就无人维护，请求一个没有归宿的重算
    * 不该让实时订阅的恢复路径炸掉。
    */
@@ -338,7 +338,7 @@ export class SyncStateHub {
    * @param rejections - 本轮被拒的实体；原样存入快照，不复制
    *
    * @remarks
-   * 由 `@aiao/rxdb-plugin-sync` 的推送仓库在本地提交成功之后调用；提交失败不上报。
+   * 由 `@aiao/rx-plugin-sync` 的推送仓库在本地提交成功之后调用；提交失败不上报。
    * 空数组是「这一轮没有被拒」，不是「清空」：被拒是历史事实，与 {@link reportConflict} 同理保留到下一轮被拒。
    */
   reportRejections(rejections: readonly SyncRejection[]): void {

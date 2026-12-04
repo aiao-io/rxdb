@@ -47,10 +47,10 @@ aiao-rxdb-tauri = { path = "../../../packages/rx-adapter-tauri/rust" }
 ## 门禁
 
 ```bash
-pnpm nx run rxdb-adapter-tauri:cargo-check        # cargo check --locked --all-targets
-pnpm nx run rxdb-adapter-tauri:cargo-clippy       # clippy -D warnings，零警告
-pnpm nx run rxdb-adapter-tauri:cargo-test         # cargo test --locked
-pnpm nx run rxdb-adapter-tauri:test-conformance   # 跨进程一致性套件（Vitest 驱动 stdio 宿主）
+pnpm  nx run rx-adapter-tauri:cargo-check        # cargo check --locked --all-targets
+pnpm  nx run rx-adapter-tauri:cargo-clippy       # clippy -D warnings，零警告
+pnpm  nx run rx-adapter-tauri:cargo-test         # cargo test --locked
+pnpm  nx run rx-adapter-tauri:test-conformance   # 跨进程一致性套件（Vitest 驱动 stdio 宿主）
 ```
 
 `test-conformance` 的 `dependsOn` 会先编出 `build-test-host`，也就是 `src/bin/rxdb_host_stdio.rs`——
@@ -58,7 +58,7 @@ pnpm nx run rxdb-adapter-tauri:test-conformance   # 跨进程一致性套件（V
 
 ### 手工驱动 stdio 宿主
 
-排查宿主侧问题时不必起 Tauri：`pnpm nx run rxdb-adapter-tauri:build-test-host` 编出
+排查宿主侧问题时不必起 Tauri：`pnpm  nx run rx-adapter-tauri:build-test-host` 编出
 `rust/target/debug/rxdb_host_stdio <临时根目录>`，按行喂 `{"id":N,"payload":<协议请求>}`、
 按 `id` 对应答即可。
 

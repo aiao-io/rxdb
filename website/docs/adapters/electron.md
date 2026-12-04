@@ -190,15 +190,15 @@ SQLite 侧的事务用 `BEGIN IMMEDIATE` 而非裸 `BEGIN`：写锁在事务起�
 
 不在矩阵内的组合会被 `assertDesktopSqliteStorage` 以 `unsupported_runtime_engine` 拒绝——不静默退化。host 侧需要一个 Node 运行时（SQLite 侧要内置 `node:sqlite`，PGlite 侧要能加载 `@electric-sql/pglite`）；本包在 Node 26 与 Electron 43 上验证，更早的版本未验证。
 
-**全文搜索两族都还用不了**：`@aiao/rxdb-plugin-search` 的放行名单里只有浏览器内的引擎（`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`），两个桌面适配器名都不在表内，`createRxDatabase` 阶段会抛 `SearchUnsupportedAdapterError`——不降级、不挂 `.search`。
+**全文搜索两族都还用不了**：`@aiao/rx-plugin-search` 的放行名单里只有浏览器内的引擎（`sqlite-wasm` / `sqlite` / `sqliteai` / `pglite`），两个桌面适配器名都不在表内，`createRxDatabase` 阶段会抛 `SearchUnsupportedAdapterError`——不降级、不挂 `.search`。
 
 ## 配合 rxdb-plugin-storage 的 `./desktop` 入口
 
-桌面文件存储与桌面库同属一个备份域，走的是**同一条 host 通道**：文件宿主是 `/host` 入口导出的 `createElectronFileHost`，不新增 preload 方法。使用方式见 [rxdb-plugin-storage 文档](/plugins/rxdb-plugin-storage/README.md)：
+桌面文件存储与桌面库同属一个备份域，走的是**同一条 host 通道**：文件宿主是 `/host` 入口导出的 `createElectronFileHost`，不新增 preload 方法。使用方式见 [rxdb-plugin-storage 文档](/plugins/rx-plugin-storage/README.md)：
 
 ```typescript
-import { rxDBPluginStorage } from '@aiao/rxdb-plugin-storage';
-import { createDesktopStorageFilesystem } from '@aiao/rxdb-plugin-storage/desktop';
+import { rxDBPluginStorage } from '@aiao/rx-plugin-storage';
+import { createDesktopStorageFilesystem } from '@aiao/rx-plugin-storage/desktop';
 
 rxdb.use(rxDBPluginStorage, {
   rootDir: 'files',

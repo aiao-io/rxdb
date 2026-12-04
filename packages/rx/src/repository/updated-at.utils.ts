@@ -2,7 +2,7 @@
  * @fileoverview QueryCache 新鲜度判定的时间戳比较
  *
  * 本模块经 barrel 导出两条函数：留在核心的 {@link diffMetadata} 与搬进
- * `@aiao/rxdb-plugin-querycache` 的 `QueryCacheEngine` 都在用它，插件够得着才不必复制一份
+ * `@aiao/rx-plugin-querycache` 的 `QueryCacheEngine` 都在用它，插件够得着才不必复制一份
  * 时间戳比较（US-025 阶段 B）。
  */
 

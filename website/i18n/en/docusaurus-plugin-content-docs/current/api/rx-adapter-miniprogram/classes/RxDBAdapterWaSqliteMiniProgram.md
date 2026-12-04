@@ -1410,7 +1410,7 @@ The logical name (the base class's one) plus the name this family actually creat
 #### Remarks
 
 The entire point of the override is **to keep the rule in one place**: the name is given by get\_table\_name\_by\_metadata,
-the same function used by table creation, queries and triggers. Before this, `@aiao/rxdb-plugin-working-tree`'s
+the same function used by table creation, queries and triggers. Before this, `@aiao/rx-plugin-working-tree`'s
 versioned domain assembled its own copy by splitting on `'$'`; when the naming changed, that copy did not error — it just stopped recognizing the table, and so
 the raw-write gate silently let it through.
 

@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "peerDependencies": {
-    "@aiao/rxdb-devtools": "workspace:*",
+    "@aiao/rx-devtools": "workspace:*",
     "@aiao/rx-model": "workspace:*",
     "@aiao/rx-model-angular": "workspace:*",
     "@angular/cdk": ">=22.0.0",

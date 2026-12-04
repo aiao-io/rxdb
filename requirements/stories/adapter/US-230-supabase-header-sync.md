@@ -33,7 +33,7 @@ INVEST 检查清单:
 订单页单独一张同步卡片，「待拉 N」「待推 N」常显在按钮外面。推送与拉取都作用于整个本地库，范围只靠文案解释——dev 栈上在订单页、
 商品页各新建一条，到 Todo 页点「推送」，两条一起推上去。被拒清单三页各挂一份，结果反馈三种写法，待推数只有数字、没有清单。
 
-推上去至少一条时，[`HistoryManager`](../../../packages/rxdb-plugin-history/src/HistoryManager.ts) 的 `captureUndoHistory(branchId)`
+推上去至少一条时，[`HistoryManager`](../../../packages/rx-plugin-history/src/HistoryManager.ts) 的 `captureUndoHistory(branchId)`
 把**整条分支**的撤销会话置为 `cleared`，不是只清推了的实体，所以推拉不按页拆，统一放进顶栏。待拉数不准（推完一刷新，徽标冒出一个
 拉了也没变化的大数）的根因与修法见 [US-233](US-233-supabase-pullable-count-accuracy.md)；待推送清单的口径见
 [US-317](../collaboration/US-317-pushable-histories.md)。
@@ -43,7 +43,7 @@ INVEST 检查清单:
 - 一个根级服务（暂名 `PageWorkbench`）：页面进入时登记自己要哪几个按钮、每个按钮的命令与状态，离开时自动注销；顶栏只按当前登记渲染，没登记的按钮不显示（首页什么都不登记）。
 - 一个命令的形状：执行（`run()`）、计数、进行中、不可用原因，后三者是 signal，由页面按自己的状态更新（如商品页对访客给出「访客只读」）。顶栏里没有任何按页面判断的分支。
 - 撤销、重做由页面登记本页作用域的命令（[US-231](US-231-supabase-unified-undo-history.md)）；推送、拉取三页都登记同一组整机命令（根级 `SyncCommands`），不各写一份。
-- 推拉不做成按页的原因（实测）：推上去至少一条时，[`HistoryManager`](../../../packages/rxdb-plugin-history/src/HistoryManager.ts) 的 `captureUndoHistory(branchId)` 把**整条分支**的撤销会话置为 `cleared`，不是只清推了的实体。只推本页，别的页还没推的修改也会一起失去撤销；按页的待拉数要逐仓库向远端查，US-233 修好之前也不准。
+- 推拉不做成按页的原因（实测）：推上去至少一条时，[`HistoryManager`](../../../packages/rx-plugin-history/src/HistoryManager.ts) 的 `captureUndoHistory(branchId)` 把**整条分支**的撤销会话置为 `cleared`，不是只清推了的实体。只推本页，别的页还没推的修改也会一起失去撤销；按页的待拉数要逐仓库向远端查，US-233 修好之前也不准。
 
 ## 交付阶段
 
@@ -142,10 +142,10 @@ INVEST 检查清单:
 
 - 页面登记：`PageWorkbench.register(registration)` 在页面的注入上下文里调用，用 `DestroyRef` 注销；顶栏读当前登记的 signal，四个按钮按固定顺序排，缺哪个就不渲染哪个。快捷键（US-231）也只调登记的撤销、重做。
 - 推拉命令、进行中、最近一次结果与轮次放根级 `SyncCommands`，页面登记的是它的命令，顶栏与同步中心读它的状态；页面不再持有 `$syncing`、`$syncCount`。在线状态与被拒读 [`useSyncState`](../../../packages/rx-angular/src/use-sync-state.ts)。
-- 拉取带 `fetchAll: true`：全局 [`pull()`](../../../packages/rxdb-plugin-sync/src/pull.ts) 本来就覆盖按条件与按区同步的仓库（`pullFilterRepositories`、`pullBucketedRepositories`），带上 `fetchAll` 才与原商品「同步」的一次拉到底等价。Todo 与订单原先不带，改了之后一次拉完所有页，用户不用连点。
+- 拉取带 `fetchAll: true`：全局 [`pull()`](../../../packages/rx-plugin-sync/src/pull.ts) 本来就覆盖按条件与按区同步的仓库（`pullFilterRepositories`、`pullBucketedRepositories`），带上 `fetchAll` 才与原商品「同步」的一次拉到底等价。Todo 与订单原先不带，改了之后一次拉完所有页，用户不用连点。
 - 访客的全局拉取（dev 栈实测）：访客的 Todo 与订单解析为 `local`，不推不拉；批量日志拉取对 anon 发出的 `rxdb_change` 查询只涉及在线浏览实体与系统实体，返回 200；随后按区拉商品。取消关注「家居」后整块移除，重新关注后拉到它的公开商品、成本显示「无权读取」，没有失败仓库，待拉归 0。复验：以访客打开商品页，经 Angular 调试接口（`ng.ɵgetInjectorProviders`）取到 `RxDB` 实例，调 `syncManager.pull({ fetchAll: true })`，对照网络请求与本机商品；AC#3、#4 的真栈用例是正式入口。
 - 「推送」对访客天然不可点：访客的 Todo 与订单只存本地、商品写入口关闭，`pushableCount$` 为 0，不需要单独的身份判断。
-- 推上去至少一条时 [`SyncManager.push()`](../../../packages/rxdb-plugin-sync/src/SyncManager.ts) 调 `clearSyncedHistory()`，清的是整条分支的撤销栈，消息据此写「推送前的修改不能再撤销」。
+- 推上去至少一条时 [`SyncManager.push()`](../../../packages/rx-plugin-sync/src/SyncManager.ts) 调 `clearSyncedHistory()`，清的是整条分支的撤销栈，消息据此写「推送前的修改不能再撤销」。
 - 按实体分列用 `syncManager.getAllRepositorySyncStatus({ hasPendingChanges: true })`，在 ↑ / ↓ 变化与每轮推拉结束时重算。它按仓库各数各的：跨实体的事务（如带证件新建客户）在每个实体下各算一条，合计可能大于 ↑N——同步中心写明这一点，阶段 C 的清单才是按事务的准数。
 - 页面写入不再因推送而禁用：`CatalogLocalWrites.$busy` 原先把推送也算进去；推送在飞时的撤销由在飞认领（`buildLastPushedMap`）兜住，不需要锁写入口。
 - 阶段 C 的清单只消费 US-317 的流。字段级改前改后的取值规则与 working-tree 页的 [`buildFieldDiff`](../../../apps/dev-rxdb-angular/src/app/pages/working-tree/working-tree.diff-format.ts) 同口径：新建只有新值、删除只有旧值、修改取两侧字段的并集。应用之间不能互相 import，在 supabase 应用里按同一规则写一份纯函数并单测，US-231 的操作历史面板共用它。

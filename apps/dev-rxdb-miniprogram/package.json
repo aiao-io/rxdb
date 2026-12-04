@@ -59,7 +59,7 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@aiao/rxdb-taro": "workspace:*",
+    "@aiao/rx-taro": "workspace:*",
     "@tarojs/cli": "4.3.3",
     "@tarojs/plugin-generator": "4.3.3",
     "@tarojs/vite-runner": "4.3.3",

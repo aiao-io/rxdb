@@ -52,7 +52,7 @@ export const REMOTE_CHANGES_PENDING_EVENT = 'REMOTE_CHANGES_PENDING' as const;
 公开 API 表面由 **API 基线快照**守护，**主入口与子路径入口同等对待**：
 
 1. 每个公开包在 `requirements/api-baseline/<pkg>.json` 记录导出符号表面，主入口
-   （`@aiao/rxdb-plugin-graph`）与每个子路径入口（`@aiao/rxdb-plugin-graph/sqlite`）各占一条。
+   （`@aiao/rx-plugin-graph`）与每个子路径入口（`@aiao/rx-plugin-graph/sqlite`）各占一条。
 2. CI 在每次变更时用 `scripts/audit/api-surface.mjs --check` 对比基线。
 3. 出现未声明的表面变化 → **检查失败**。子路径上少一个导出、或整个子路径入口消失，
    都按破坏性处理，与主入口用同一套分级。
@@ -65,7 +65,7 @@ export const REMOTE_CHANGES_PENDING_EVENT = 'REMOTE_CHANGES_PENDING' as const;
 `api-surface.mjs` 另有一份资产入口白名单（`ASSET_SUBPATHS`）：这类入口（wasm / CSS / worker 脚本）没有导出表面可扫，
 只能显式跳过、内容交由供应链审计守护。白名单当前登记 4 个包的 6 个入口——
 `@aiao/rx-adapter-miniprogram` 的 `./alipay-random-worker.js`，`@aiao/rx-model-angular` 的 `./tailwind.css`，
-`@aiao/rxdb-model-{react,vue}` 的 `./index.css` 与 `./tailwind.css`——且双向核对：
+`@aiao/rx-model-{react,vue}` 的 `./index.css` 与 `./tailwind.css`——且双向核对：
 登记了包里已不存在的入口，或登记的包已退出扫描范围，同样门禁红。
 
 :::
@@ -86,10 +86,10 @@ export const REMOTE_CHANGES_PENDING_EVENT = 'REMOTE_CHANGES_PENDING' as const;
 下列能力不在 1.0 的兼容承诺内，破坏性变更只需在 changelog 与迁移指南注明：
 
 - `@aiao/rx-adapter-miniprogram` 整包（微信 / 抖音 / 支付宝逻辑层，抖音与支付宝 Android 真机未验证，不保证崩溃恢复）
-- `@aiao/rxdb-taro` 整包（Taro 4.3 vite 构建插件，只承诺 Taro 4.3.x；`./vite` 的支付宝组装只覆盖一部分构建前提）
+- `@aiao/rx-taro` 整包（Taro 4.3 vite 构建插件，只承诺 Taro 4.3.x；`./vite` 的支付宝组装只覆盖一部分构建前提）
 - `@aiao/rx-adapter-http` 的 `changeFeed` SSE 变更通知（缺省关闭）
-- `@aiao/rxdb-plugin-search` 在 `wa-sqlite` 与小程序上的全文搜索（`unverified`，当前直接抛 `SearchUnsupportedAdapterError`）
-- `@aiao/rxdb-plugin-querycache` 的 `QueryCacheEngine` 直接实例化（`@experimental`）
+- `@aiao/rx-plugin-search` 在 `wa-sqlite` 与小程序上的全文搜索（`unverified`，当前直接抛 `SearchUnsupportedAdapterError`）
+- `@aiao/rx-plugin-querycache` 的 `QueryCacheEngine` 直接实例化（`@experimental`）
 
 其余公开入口进入 1.0 冻结范围。维护者视角的完整清单见仓库 `requirements/versioning-policy.md`。
 

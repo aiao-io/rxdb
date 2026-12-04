@@ -106,7 +106,7 @@ US-534 的恢复中写门禁，然后取本地主端调用一次 `adapter.transa
 [`generateKeysBetween`](../../../packages/utils/src/indexing/fractional-indexing.ts) 均已公开，无须补引擎
 API。几十条卡片的整列读写可直接验收，不引入后台重试或存储临时排序键。
 
-**落点：`packages/rxdb-plugin-board`** 的移动服务（落点换算表、本列排序事务、失败恢复状态机），三端绑定只消费它。
+**落点：`packages/rx-plugin-board`** 的移动服务（落点换算表、本列排序事务、失败恢复状态机），三端绑定只消费它。
 
 **关闭条件**：列首 / 两邻之间 / 列尾 / 空列 + 同列改序 + 本列排序的语义与回滚全部在存储层可复验；
 原位拖拽与已排好的本列排序零写；落点换算表只有一份、三端共用；失败恢复不静默；undo 按事务
@@ -120,7 +120,7 @@ API。几十条卡片的整列读写可直接验收，不引入后台重试或�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-board/` — 已建；跨列移动与本列排序服务、落点换算表、失败恢复状态机
+- `packages/rx-plugin-board/` — 已建；跨列移动与本列排序服务、落点换算表、失败恢复状态机
 
 ## References
 

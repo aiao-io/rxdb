@@ -125,12 +125,12 @@ tags: [domain, board, detail, label]
 与关联，三次显式保存才对应三次 undo。任务与 `task_label` 同属一个事务，只能用数据库级 history
 （`rxdb.versionManager.history()`）；仓储级范围会因拆开事务抛 `RxDBCrossScopeTransactionError`。
 
-撤销范围是本次会话：候选只取 `createdAt` 不早于会话起点的变更（[`undo-redo-apply.ts`](../../../packages/rxdb-plugin-history/src/undo-redo-apply.ts)
+撤销范围是本次会话：候选只取 `createdAt` 不早于会话起点的变更（[`undo-redo-apply.ts`](../../../packages/rx-plugin-history/src/undo-redo-apply.ts)
 的 `getFirstConnectedAt()` 过滤，起点是仍打开的各标签页中最早的首次连接时刻），用例「不应撤销当前 session
 连接前的历史」钉住这一点。所以只剩一个页面时刷新或重开，此前的保存不再可撤销；redo 刷新即清空，
 新成功写入清空 redo 栈。本列排序按同一规则整体撤销，见 [US-535](US-535-cross-column-move-ordering.md)。
 
-**落点：`packages/rxdb-plugin-board`** 的标签仓储与详情编辑服务；三端交互见 US-539。
+**落点：`packages/rx-plugin-board`** 的标签仓储与详情编辑服务；三端交互见 US-539。
 
 **关闭条件**：任务全部字段（含标签与截止日）编辑持久化且重开不丢；删标签无悬空引用；
 标签只可同板引用；详情取消零写、一次保存原子；编辑按保存事务在本次会话内 undo，redo 语义
@@ -144,7 +144,7 @@ tags: [domain, board, detail, label]
 
 ## 实现文件
 
-- `packages/rxdb-plugin-board/` — 已建；`board_label` / `task_label` 实体与标签仓储、详情编辑服务（草稿差集与一次保存）、task 可搜索字段声明
+- `packages/rx-plugin-board/` — 已建；`board_label` / `task_label` 实体与标签仓储、详情编辑服务（草稿差集与一次保存）、task 可搜索字段声明
 
 ## References
 

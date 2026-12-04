@@ -26,7 +26,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * - `files/` —— demo 传给插件的 `DESKTOP_STORAGE_ROOT_DIR`（`setup_rxdb_desktop.ts`）
  *
  * 写死而不 import：本文件跑在打包产物之外的纯 Node 进程里，import 这两个常量要把
- * Electron 主进程与 `@aiao/rxdb-plugin-storage` 一起拖进 e2e 的依赖里。写死也不会悄悄放行 ——
+ * Electron 主进程与 `@aiao/rx-plugin-storage` 一起拖进 e2e 的依赖里。写死也不会悄悄放行 ——
  * 值一旦对不上，下面「物理文件在不在」的断言直接红。
  */
 const STORAGE_DIR = join('rxdb-files', 'files');

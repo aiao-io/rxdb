@@ -11,7 +11,7 @@ import { DetailDialog } from './detail-dialog';
 
 vi.mock('@aiao/rx-react', () => ({ useRxDB: () => ({ entityManager: { instantiate: () => ({}) } }) }));
 // 本 spec 只关心保存会话的生命周期，不关心文案；恒等 t 免去挂载时的 I18n provider。
-vi.mock('@aiao/rxdb-i18n-react', () => ({
+vi.mock('@aiao/rx-i18n-react', () => ({
   useI18n: () => ({ t: (key: string) => key }),
   useI18nRuntime: () => undefined
 }));

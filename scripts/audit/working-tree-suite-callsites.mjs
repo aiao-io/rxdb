@@ -30,7 +30,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 /** 三套套件的公共入口；调用点必须从这里导入，不得深路径直连套件文件。 */
-export const SUITE_ENTRY = '@aiao/rxdb-plugin-working-tree/testing';
+export const SUITE_ENTRY = '@aiao/rx-plugin-working-tree/testing';
 
 /**
  * conformance-suites.md §0 的两套套件，加上只读检出位的一套（US-313）。
@@ -54,7 +54,7 @@ export const V1_ADAPTER_PACKAGES = Object.freeze([
 ]);
 
 /** 三套套件的导出处，供 {@link findMissingSuiteExports} 核对改名。 */
-export const TESTING_ENTRY_FILE = 'rxdb-plugin-working-tree/src/working-tree/testing/index.ts';
+export const TESTING_ENTRY_FILE = 'rx-plugin-working-tree/src/working-tree/testing/index.ts';
 
 /** `/` 出现在这些字符之后时是正则开头，不是除号。 */
 const REGEX_AFTER_PUNCTUATION = new Set([

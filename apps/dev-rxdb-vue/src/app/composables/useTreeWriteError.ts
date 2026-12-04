@@ -1,4 +1,4 @@
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { ref } from 'vue';
 import { formatTreeWriteError, type TreeWriteOperation } from '../utils/tree-write-error';
 

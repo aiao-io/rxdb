@@ -1,5 +1,5 @@
 /** 用例进程与对端进程之间的 IPC 消息。 */
-import type { P2PFileManifest } from '@aiao/rxdb-plugin-p2p';
+import type { P2PFileManifest } from '@aiao/rx-plugin-p2p';
 import type { FileSpec } from '../shared/fixtures.ts';
 
 /** 用例发给对端进程的指令。 */

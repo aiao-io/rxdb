@@ -1,5 +1,5 @@
 import { isRxDBBackupError } from '@aiao/rx';
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { I18n } from '@aiao/rx-i18n';
 import { pageZhMessages } from '../i18n/page-messages';
 
 /**

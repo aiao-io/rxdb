@@ -7,9 +7,9 @@
 import { getEntityMetadata, RxDB, SyncType } from '@aiao/rx';
 import type { SupabaseAdapterOptions } from '@aiao/rx-adapter-supabase';
 import { RxDBAdapterWaSqlite } from '@aiao/rx-adapter-wa-sqlite';
-import { rxDBPluginHistory } from '@aiao/rxdb-plugin-history';
-import { rxDBPluginP2PFiles } from '@aiao/rxdb-plugin-p2p';
-import { rxDBPluginSync } from '@aiao/rxdb-plugin-sync';
+import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
+import { rxDBPluginP2PFiles } from '@aiao/rx-plugin-p2p';
+import { rxDBPluginSync } from '@aiao/rx-plugin-sync';
 import { checkOPFSAvailable } from '@aiao/utils';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildWaSqliteOptions, isSharedWorkerSupported } from './wa-sqlite-options';
@@ -61,7 +61,7 @@ export const createP2PDatabase = (userId: string, client: SupabaseClient): RxDB 
   if (import.meta.env.DEV) {
     // 连接器只读构造期状态（entityManager / config.entities 活数组），不依赖 connect() 完成；
     // 生产构建的 define 把守卫折叠成 false，整个动态导入随之被摇树（见 vite-env.d.ts）。
-    void import('@aiao/rxdb-devtools').then(({ getDevToolsConnector }) => {
+    void import('@aiao/rx-devtools').then(({ getDevToolsConnector }) => {
       getDevToolsConnector().init(rxdb, getEntityMetadata);
     });
   }

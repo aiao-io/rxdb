@@ -21,8 +21,8 @@
  * @module devtools-extension
  */
 
-import type { DevToolsCapability } from '@aiao/rxdb-devtools';
-import { isDevToolsCapability, type DevToolsMutationPolicy } from '@aiao/rxdb-devtools';
+import type { DevToolsCapability } from '@aiao/rx-devtools';
+import { isDevToolsCapability, type DevToolsMutationPolicy } from '@aiao/rx-devtools';
 
 /** 总开关；值必须逐字为 `'1'`。 */
 export const DEVTOOLS_ENABLE_ENV = 'DEV_RXDB_DEVTOOLS';

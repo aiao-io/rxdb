@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { RxDBBranch, type MergeStrategy } from '@aiao/rx';
-import type { MergePreview } from '@aiao/rxdb-plugin-history';
+import type { MergePreview } from '@aiao/rx-plugin-history';
 import type {
   CommitLogEntry,
   CommitResult,
@@ -10,10 +10,10 @@ import type {
   WorkingTreeDiffEntry,
   WorkingTreeRestoreFailureReason,
   WorkingTreeRestoreSessionInfo
-} from '@aiao/rxdb-plugin-working-tree';
-import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rxdb-plugin-working-tree';
-import { useWorkingTree, useWorktrees } from '@aiao/rxdb-plugin-working-tree-vue';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+} from '@aiao/rx-plugin-working-tree';
+import { CommitValidationError, WorkingTreeDirtyError } from '@aiao/rx-plugin-working-tree';
+import { useWorkingTree, useWorktrees } from '@aiao/rx-plugin-working-tree-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { useFindAll, useRxDB } from '@aiao/rx-vue';
 import { Check, ChevronDown, FolderGit2, GitBranch, RefreshCw } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';

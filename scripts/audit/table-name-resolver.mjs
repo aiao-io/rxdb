@@ -44,8 +44,8 @@ import { stripComments } from './working-tree-suite-callsites.mjs';
 export const SCAN_ROOTS = Object.freeze([
   'packages/rx-adapter-sqlite-core/src',
   'packages/rx-adapter-pglite/src',
-  'packages/rxdb-plugin-graph/src',
-  'packages/rxdb-plugin-search/src'
+  'packages/rx-plugin-graph/src',
+  'packages/rx-plugin-search/src'
 ]);
 
 /** 解析器模块：唯一允许推物理名的地方，相对仓库根。 */

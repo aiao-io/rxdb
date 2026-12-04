@@ -31,7 +31,7 @@ export interface QueryCacheTarget {
  * 把 QueryCache 的实体标识解析为唯一的物理定位。
  *
  * @remarks
- * 标识契约与 `@aiao/rxdb-plugin-sync` 的 `queryCacheEntityIdentifier`、sqlite-core 的同名解析一致：
+ * 标识契约与 `@aiao/rx-plugin-sync` 的 `queryCacheEntityIdentifier`、sqlite-core 的同名解析一致：
  * `namespace:entity` 按所写命名空间查，**裸实体名一律按 `public` 查**，不去别的命名空间里找唯一匹配。
  * 旧实现在全部命名空间里找裸名、重名即抛：public 与别的命名空间同名时，QueryCache 给 public 实体
  * 传的裸名（在线读写与离线重放共用这一个标识）全部报歧义（RV-01a1bb299b62）。

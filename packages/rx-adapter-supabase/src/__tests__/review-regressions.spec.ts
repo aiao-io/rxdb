@@ -16,9 +16,9 @@ import {
   type RxDB,
   type RxDBMutationsMap
 } from '@aiao/rx';
+import type { FindTreeOptions } from '@aiao/rx-plugin-tree';
 import { Todo, TypeDemo } from '@aiao/rx-test/entities';
 import { Order, OrderItem, User } from '@aiao/rx-test/shop';
-import type { FindTreeOptions } from '@aiao/rxdb-plugin-tree';
 import { firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SupabaseConfigError, SupabaseDataError } from '../errors.js';
@@ -101,7 +101,7 @@ function createRxdb(entities: EntityType[] = []): RxDB {
     // 适配器每次往返都往这儿报结局；本套件不判可达性，用桩避免真 monitor 的退避定时器漏进下个用例
     reachability: { report: () => undefined },
     // 用**真**的 hub 而不是桩：`#refreshPullableCount()` 经 `requestPullableRefresh()`
-    // 发请求，重数逻辑自 US-025 阶段 C 起住在 `@aiao/rxdb-plugin-history` 的执行者里，
+    // 发请求，重数逻辑自 US-025 阶段 C 起住在 `@aiao/rx-plugin-history` 的执行者里，
     // 而「请求到底有没有送到已绑定的执行者」正是那两条用例要验的 —— 桩会把它验没。
     // 这里不 `use()` 插件：用例自己 `bindPullableRefresh()` 一个 spy 当执行者。
     syncState: new SyncStateHub({ online$: of(true) })
@@ -2233,7 +2233,7 @@ describe('supabase review regressions', () => {
   });
 
   // 观察点自 US-025 阶段 C 起换成 `syncState` 的跳板：重数那段逻辑搬进了
-  // `@aiao/rxdb-plugin-history`，适配器只负责发信号，不认识执行者。
+  // `@aiao/rx-plugin-history`，适配器只负责发信号，不认识执行者。
   it('refreshes pullable count from persistent repository watermarks after subscribing', async () => {
     const handlers: Array<(status: string) => void> = [];
     const channelFactory = vi.fn(() => {

@@ -4,7 +4,7 @@ import {
   normalizeDirectoryPath,
   type StorageBrowserEntry,
   type StorageFileMeta
-} from '@aiao/rxdb-plugin-storage';
+} from '@aiao/rx-plugin-storage';
 import { fileError, type FileMessage } from '@modules/demo-i18n/files';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ToastState } from '../types';

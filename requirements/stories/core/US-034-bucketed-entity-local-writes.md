@@ -120,7 +120,7 @@ INVEST 检查清单:
 - `apps/dev-rxdb-supabase/src/app/catalog/` — 商品面板的写入、撤销/重做、推送与待推数
 - `apps/dev-rxdb-supabase/supabase/catalog-demo.sql`、`docker/sql/03-business-tables.sql` — 列权限核对
 - `packages/rx-adapter-supabase/src/__tests__/` — 分区实体推送真栈用例
-- `packages/rx-adapter-pglite/src/__tests__/`、`packages/rxdb-plugin-history/src/__tests__/` — 撤销/重做与推送后锁定
+- `packages/rx-adapter-pglite/src/__tests__/`、`packages/rx-plugin-history/src/__tests__/` — 撤销/重做与推送后锁定
 - `apps/dev-rxdb-supabase/README.md` — 试用步骤
 
 ## References

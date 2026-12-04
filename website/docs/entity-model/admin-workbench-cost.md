@@ -35,18 +35,18 @@ pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
 
 直接依赖以模板 [package.json](https://github.com/aiao-io/rxdb/blob/main/apps/rxdb-admin-template-react/package.json) 为准：
 
-| 包                                                            | 模板中的用途                           |
-| ------------------------------------------------------------- | -------------------------------------- |
-| `@aiao/rx`                                                    | 实体、元数据与数据库                   |
-| `@aiao/rx-adapter-sqlite-wasm`                                | 当前本地持久化、搜索和备份使用的适配器 |
-| `@aiao/rx-react`                                              | Provider 与响应式查询                  |
-| `@aiao/rx-model-react`                                        | 模型驱动实体 UI                        |
-| `@aiao/rxdb-admin` / `@aiao/rxdb-admin-react`                 | 后台外壳、布局与偏好                   |
-| `@aiao/rxdb-plugin-history`                                   | 表单历史与撤销 / 重做                  |
-| `@aiao/rxdb-plugin-search` / `@aiao/rxdb-plugin-search-react` | 全文搜索                               |
-| `@aiao/rxdb-devtools`                                         | 开发模式的调试入口                     |
-| `@aiao/rx-test`                                               | 当前仓库的 E2E 数据库隔离命名辅助      |
-| `lucide-react` / `rxjs`                                       | 图标与响应式运行时                     |
+| 包                                                        | 模板中的用途                           |
+| --------------------------------------------------------- | -------------------------------------- |
+| `@aiao/rx`                                                | 实体、元数据与数据库                   |
+| `@aiao/rx-adapter-sqlite-wasm`                            | 当前本地持久化、搜索和备份使用的适配器 |
+| `@aiao/rx-react`                                          | Provider 与响应式查询                  |
+| `@aiao/rx-model-react`                                    | 模型驱动实体 UI                        |
+| `@aiao/rx-admin` / `@aiao/rx-admin-react`                 | 后台外壳、布局与偏好                   |
+| `@aiao/rx-plugin-history`                                 | 表单历史与撤销 / 重做                  |
+| `@aiao/rx-plugin-search` / `@aiao/rx-plugin-search-react` | 全文搜索                               |
+| `@aiao/rx-devtools`                                       | 开发模式的调试入口                     |
+| `@aiao/rx-test`                                           | 当前仓库的 E2E 数据库隔离命名辅助      |
+| `lucide-react` / `rxjs`                                   | 图标与响应式运行时                     |
 
 样式开发依赖为 Tailwind、daisyUI 与 `@tailwindcss/vite`。React、React DOM、React Router、Vite、TypeScript
 以及相关类型与工具由当前工作区配置提供。此清单记录仓内接线，不是经过仓外安装验证的完整独立工程依赖表。
@@ -106,8 +106,8 @@ PY
 ```css
 @import 'tailwindcss';
 @import '@aiao/rx-model-react/tailwind.css';
-@import '@aiao/rxdb-admin-react/tailwind.css';
-@import '@aiao/rxdb-admin/admin.css';
+@import '@aiao/rx-admin-react/tailwind.css';
+@import '@aiao/rx-admin/admin.css';
 ```
 
 Tailwind 必须扫描包内组件使用的工具类。模型组件的发布构建样式要求见

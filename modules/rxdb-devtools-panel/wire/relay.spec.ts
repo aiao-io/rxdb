@@ -1,4 +1,4 @@
-import { createDevToolsV2Message, createMessage, RXDB_DEVTOOLS_MESSAGE } from '@aiao/rxdb-devtools';
+import { createDevToolsV2Message, createMessage, RXDB_DEVTOOLS_MESSAGE } from '@aiao/rx-devtools';
 import { describe, expect, it } from 'vitest';
 import { isRelayFrameTowards, isRelayHandshake, relayDirectionOf } from './relay';
 

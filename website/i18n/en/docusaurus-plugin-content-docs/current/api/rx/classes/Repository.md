@@ -15,8 +15,8 @@ Decides the concrete operations of an entity based on configuration
 
 ## Extended by
 
-- [`GraphRepository`](../../rxdb-plugin-graph/classes/GraphRepository.md)
-- [`TreeRepository`](../../rxdb-plugin-tree/classes/TreeRepository.md)
+- [`GraphRepository`](../../rx-plugin-graph/classes/GraphRepository.md)
+- [`TreeRepository`](../../rx-plugin-tree/classes/TreeRepository.md)
 
 ## Type Parameters
 

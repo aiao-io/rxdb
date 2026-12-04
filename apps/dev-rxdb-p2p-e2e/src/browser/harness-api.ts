@@ -1,5 +1,5 @@
 /** 浏览器夹具页暴露给用例的 API；用例经 `page.evaluate` 调用 `window.p2pHarness`。 */
-import type { P2PFileManifest } from '@aiao/rxdb-plugin-p2p';
+import type { P2PFileManifest } from '@aiao/rx-plugin-p2p';
 import type { FileSpec, PeerName } from '../shared/fixtures.ts';
 
 /** 夹具页的端口。 */

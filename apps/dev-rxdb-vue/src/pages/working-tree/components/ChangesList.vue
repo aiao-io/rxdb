@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import type { WorkingTreeDiff, WorkingTreeDiffEntry, WorkingTreeQueryState } from '@aiao/rxdb-plugin-working-tree';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import type { WorkingTreeDiff, WorkingTreeDiffEntry, WorkingTreeQueryState } from '@aiao/rx-plugin-working-tree';
+import { useI18n } from '@aiao/rx-i18n-vue';
 import { Check, ChevronDown, FileDiff, ListFilter, MoreVertical, Search } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { diffEntryKey, formatPatchSummary } from '../utils/diff-format';

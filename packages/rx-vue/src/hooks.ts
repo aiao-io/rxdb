@@ -1,6 +1,6 @@
 import { EntityStaticType, EntityType } from '@aiao/rx';
-import type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rxdb-plugin-graph';
-import { GraphEntityType } from '@aiao/rxdb-plugin-graph';
+import type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rx-plugin-graph';
+import { GraphEntityType } from '@aiao/rx-plugin-graph';
 import { createQueryOptionsKey, getRepositoryMethod, isFunction } from '@aiao/utils';
 import { Subscription } from 'rxjs';
 import { ComputedRef, isRef, markRaw, onScopeDispose, reactive, ref, Ref, type UnwrapRef, watch } from 'vue';

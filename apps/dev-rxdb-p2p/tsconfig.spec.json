@@ -10,19 +10,19 @@
   "include": ["vite.config.mts", "src/**/*.ts", "server/**/*.ts", "shared/**/*.ts"],
   "references": [
     {
-      "path": "../../packages/rxdb-plugin-p2p/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-p2p/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-devtools/tsconfig.lib.json"
+      "path": "../../packages/rx-devtools/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-sync/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-sync/tsconfig.lib.json"
     },
     {
-      "path": "../../packages/rxdb-plugin-history/tsconfig.lib.json"
+      "path": "../../packages/rx-plugin-history/tsconfig.lib.json"
     },
     {
       "path": "../../packages/rx-adapter-supabase/tsconfig.lib.json"

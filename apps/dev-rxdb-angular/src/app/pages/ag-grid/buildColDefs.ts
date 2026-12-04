@@ -1,5 +1,5 @@
 import { EntityType, getEntityMetadata, PropertyType } from '@aiao/rx';
-import type { I18n } from '@aiao/rxdb-i18n';
+import type { I18n } from '@aiao/rx-i18n';
 import type { ColDef, ValueFormatterParams } from 'ag-grid-enterprise';
 
 interface GenerateAgGridContext {

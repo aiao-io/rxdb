@@ -10,10 +10,10 @@ Graph neighbor query result (basic)
 
 ## Type Parameters
 
-| Type Parameter                                                                                  | Default type                                                 |
-| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) | -                                                            |
-| <a id="type-parameter-edgeinfotype"></a> `EdgeInfoType`                                         | [`EdgeInfo`](../../rxdb-plugin-graph/interfaces/EdgeInfo.md) |
+| Type Parameter                                                                                  | Default type                                               |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`EntityType`](../../rx/type-aliases/EntityType.md) | -                                                          |
+| <a id="type-parameter-edgeinfotype"></a> `EdgeInfoType`                                         | [`EdgeInfo`](../../rx-plugin-graph/interfaces/EdgeInfo.md) |
 
 ## Properties
 

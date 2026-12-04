@@ -25,10 +25,10 @@
       "path": "./packages/rx-client-generator"
     },
     {
-      "path": "./packages/rxdb-plugin-workspace"
+      "path": "./packages/rx-plugin-workspace"
     },
     {
-      "path": "./packages/rxdb-plugin-graph"
+      "path": "./packages/rx-plugin-graph"
     },
     {
       "path": "./packages/rx-test"
@@ -37,7 +37,7 @@
       "path": "./packages/rx-react"
     },
     {
-      "path": "./packages/rxdb-devtools"
+      "path": "./packages/rx-devtools"
     },
     {
       "path": "./packages/rx-vue"
@@ -97,7 +97,7 @@
       "path": "./benchmarks"
     },
     {
-      "path": "./packages/rxdb-plugin-storage"
+      "path": "./packages/rx-plugin-storage"
     },
     {
       "path": "./apps/rxdb-devtools-extension"
@@ -112,28 +112,28 @@
       "path": "./packages/rx-adapter-sqlite"
     },
     {
-      "path": "./packages/rxdb-plugin-replay"
+      "path": "./packages/rx-plugin-replay"
     },
     {
-      "path": "./packages/rxdb-plugin-replay-angular"
+      "path": "./packages/rx-plugin-replay-angular"
     },
     {
-      "path": "./packages/rxdb-plugin-replay-react"
+      "path": "./packages/rx-plugin-replay-react"
     },
     {
-      "path": "./packages/rxdb-plugin-replay-vue"
+      "path": "./packages/rx-plugin-replay-vue"
     },
     {
-      "path": "./packages/rxdb-plugin-search-angular"
+      "path": "./packages/rx-plugin-search-angular"
     },
     {
-      "path": "./packages/rxdb-plugin-search-react"
+      "path": "./packages/rx-plugin-search-react"
     },
     {
-      "path": "./packages/rxdb-plugin-search-vue"
+      "path": "./packages/rx-plugin-search-vue"
     },
     {
-      "path": "./packages/rxdb-plugin-search"
+      "path": "./packages/rx-plugin-search"
     },
     {
       "path": "./apps/dev-rxdb-react-e2e"
@@ -157,7 +157,7 @@
       "path": "./packages/rx-adapter-miniprogram"
     },
     {
-      "path": "./packages/rxdb-taro"
+      "path": "./packages/rx-taro"
     },
     {
       "path": "./packages/rx-adapter-electron"
@@ -196,28 +196,28 @@
       "path": "./apps/dev-rxdb-miniprogram-alipay-probe-e2e"
     },
     {
-      "path": "./packages/rxdb-plugin-working-tree"
+      "path": "./packages/rx-plugin-working-tree"
     },
     {
-      "path": "./packages/rxdb-plugin-working-tree-angular"
+      "path": "./packages/rx-plugin-working-tree-angular"
     },
     {
-      "path": "./packages/rxdb-plugin-working-tree-react"
+      "path": "./packages/rx-plugin-working-tree-react"
     },
     {
-      "path": "./packages/rxdb-plugin-working-tree-vue"
+      "path": "./packages/rx-plugin-working-tree-vue"
     },
     {
-      "path": "./packages/rxdb-plugin-querycache"
+      "path": "./packages/rx-plugin-querycache"
     },
     {
-      "path": "./packages/rxdb-plugin-history"
+      "path": "./packages/rx-plugin-history"
     },
     {
-      "path": "./packages/rxdb-plugin-p2p"
+      "path": "./packages/rx-plugin-p2p"
     },
     {
-      "path": "./packages/rxdb-plugin-sync"
+      "path": "./packages/rx-plugin-sync"
     },
     {
       "path": "./packages/rx-model-angular"
@@ -232,28 +232,28 @@
       "path": "./packages/rx-model-vue"
     },
     {
-      "path": "./packages/rxdb-plugin-tree"
+      "path": "./packages/rx-plugin-tree"
     },
     {
-      "path": "./packages/rxdb-plugin-tree-angular"
+      "path": "./packages/rx-plugin-tree-angular"
     },
     {
-      "path": "./packages/rxdb-plugin-tree-react"
+      "path": "./packages/rx-plugin-tree-react"
     },
     {
-      "path": "./packages/rxdb-plugin-tree-vue"
+      "path": "./packages/rx-plugin-tree-vue"
     },
     {
-      "path": "./packages/rxdb-plugin-board"
+      "path": "./packages/rx-plugin-board"
     },
     {
-      "path": "./packages/rxdb-plugin-board-angular"
+      "path": "./packages/rx-plugin-board-angular"
     },
     {
-      "path": "./packages/rxdb-plugin-board-react"
+      "path": "./packages/rx-plugin-board-react"
     },
     {
-      "path": "./packages/rxdb-plugin-board-vue"
+      "path": "./packages/rx-plugin-board-vue"
     },
     {
       "path": "./apps/dev-rxdb-board"
@@ -265,31 +265,31 @@
       "path": "./apps/rxdb-admin-template-react"
     },
     {
-      "path": "./packages/rxdb-i18n"
+      "path": "./packages/rx-i18n"
     },
     {
-      "path": "./packages/rxdb-i18n-angular"
+      "path": "./packages/rx-i18n-angular"
     },
     {
-      "path": "./packages/rxdb-i18n-react"
+      "path": "./packages/rx-i18n-react"
     },
     {
-      "path": "./packages/rxdb-i18n-vue"
+      "path": "./packages/rx-i18n-vue"
     },
     {
       "path": "./packages/orbit"
     },
     {
-      "path": "./packages/rxdb-admin"
+      "path": "./packages/rx-admin"
     },
     {
-      "path": "./packages/rxdb-admin-angular"
+      "path": "./packages/rx-admin-angular"
     },
     {
-      "path": "./packages/rxdb-admin-react"
+      "path": "./packages/rx-admin-react"
     },
     {
-      "path": "./packages/rxdb-admin-vue"
+      "path": "./packages/rx-admin-vue"
     },
     {
       "path": "./apps/dev-rxdb-p2p-e2e"

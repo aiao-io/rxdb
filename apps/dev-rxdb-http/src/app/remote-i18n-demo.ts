@@ -1,6 +1,6 @@
 import { RxDB } from '@aiao/rx';
-import { MessageEntry, messageId, RemoteMessageEntry } from '@aiao/rxdb-i18n';
-import { I18N, useI18n } from '@aiao/rxdb-i18n-angular';
+import { MessageEntry, messageId, RemoteMessageEntry } from '@aiao/rx-i18n';
+import { I18N, useI18n } from '@aiao/rx-i18n-angular';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { resolveApiBaseUrl } from './demo-config';

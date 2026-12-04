@@ -63,8 +63,8 @@ type StaticValue = boolean | number | string | null | StaticObject | StaticValue
 
 const ENTITY_DECORATOR_PACKAGES = new Map([
   ['Entity', '@aiao/rx'],
-  ['GraphEntity', '@aiao/rxdb-plugin-graph'],
-  ['TreeEntity', '@aiao/rxdb-plugin-tree']
+  ['GraphEntity', '@aiao/rx-plugin-graph'],
+  ['TreeEntity', '@aiao/rx-plugin-tree']
 ]);
 const ENTITY_DECORATOR_NAMES = new Set(ENTITY_DECORATOR_PACKAGES.keys());
 const ENTITY_DECORATOR_MODULES = new Set(ENTITY_DECORATOR_PACKAGES.values());

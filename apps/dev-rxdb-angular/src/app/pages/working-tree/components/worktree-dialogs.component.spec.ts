@@ -1,5 +1,5 @@
 import { WorktreeTableSet, type RxDBBranch } from '@aiao/rx';
-import type { Worktree } from '@aiao/rxdb-plugin-working-tree';
+import type { Worktree } from '@aiao/rx-plugin-working-tree';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { WorkingTreeWorktreeDialogsComponent } from './worktree-dialogs.component';

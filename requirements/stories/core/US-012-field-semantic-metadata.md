@@ -199,7 +199,7 @@ AC 按交付阶段分段，编号连续。阶段内可任意顺序验收，阶�
   - 注意 `name` / `displayName` / `columnName` 三个键**同时**存在于 `IEntityObject` 和 `EntityRelationMetadataBase`（[relation-types.interface.ts:228-239](../../../packages/rx/src/entity/relation-types.interface.ts#L228-L239)），所以四种关系都能直接访问；`IEntityObject` 相对 base 真正多出来的只有 `unique` / `readonly` / `nullable` / `required` / `encrypted` 五个。DTO 的关系键取舍就是按这条边界划的。
   - 两处改动都不得改变既有输出（D5 / AC#25）。
 - 系统字段的 `valueType` 直接取 `propertyMap` 里的声明，**不要照抄 `extractSystemFields()` 的硬编码**：那里 `createdBy` / `updatedBy` 写死 `PropertyType.string`（[entity-field.utils.ts:164-167](../../../packages/rx/src/entity/entity-field.utils.ts#L164-L167)），恰好与 `ENTITY_BASE_METADATA_OPTIONS` 一致；但 `id` 同样写死 `PropertyType.uuid`（[同文件 L155](../../../packages/rx/src/entity/entity-field.utils.ts#L155)），而实体可以用 `integer` / `bigint` 主键覆盖——照抄就会输出错的 `valueType`。新 DTO 一律读元数据。
-- 附件与用户引用推迟的原因见 D4。后续 story 开工时的既有落点：附件可复用 `@aiao/rxdb-plugin-storage` 的 `file-meta.entity.ts`；用户引用需要先给 `createdBy` / `updatedBy` 定义关系或解析层。届时要一并回答的问题是「引用的远程 URL / 展示名从哪来、算不算实体值契约的一部分」——本故事不预设答案，也不预留字段。
+- 附件与用户引用推迟的原因见 D4。后续 story 开工时的既有落点：附件可复用 `@aiao/rx-plugin-storage` 的 `file-meta.entity.ts`；用户引用需要先给 `createdBy` / `updatedBy` 定义关系或解析层。届时要一并回答的问题是「引用的远程 URL / 展示名从哪来、算不算实体值契约的一部分」——本故事不预设答案，也不预留字段。
 - 百分比值域、step 基准与浮点容差按“注册期校验规则”后的算法执行；duration 必须明确单位；currency 只校验 `/^[A-Z]{3}$/` 代码形状，不依赖运行环境的货币表。
 - 富文本 HTML 进入渲染器前必须经过净化；净化策略与编辑器实现属于后续 UI/安全 story，本故事只保证 `contentType` 无损传递。
 - 新增公开类型、DTO 和 generator 输出必须更新 `requirements/api-baseline/`，并遵守兼容性与版本发布门禁。

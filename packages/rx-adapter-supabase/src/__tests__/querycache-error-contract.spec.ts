@@ -27,7 +27,7 @@ import {
   type RuleGroup,
   type RxDB
 } from '@aiao/rx';
-import { QueryCacheEngine } from '@aiao/rxdb-plugin-querycache';
+import { QueryCacheEngine } from '@aiao/rx-plugin-querycache';
 import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { SupabaseDataError } from '../errors.js';

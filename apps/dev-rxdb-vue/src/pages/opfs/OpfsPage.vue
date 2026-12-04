@@ -7,7 +7,7 @@ import {
   fileMessage,
   renderFileMessage
 } from '@modules/demo-i18n/files';
-import { useI18n } from '@aiao/rxdb-i18n-vue';
+import { useI18n } from '@aiao/rx-i18n-vue';
 /**
  * OPFS 文件管理页面 - Vue
  */

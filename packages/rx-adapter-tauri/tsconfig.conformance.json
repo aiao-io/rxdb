@@ -29,7 +29,7 @@
       "path": "../rx-adapter-encrypted/tsconfig.lib.json"
     },
     {
-      "path": "../rxdb-plugin-storage/tsconfig.lib.json"
+      "path": "../rx-plugin-storage/tsconfig.lib.json"
     },
     {
       "path": "../utils/tsconfig.lib.json"

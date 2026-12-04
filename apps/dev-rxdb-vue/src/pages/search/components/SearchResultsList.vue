@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import { useI18n } from '@aiao/rxdb-i18n-vue';
-import type { SearchResult, SearchState } from '@aiao/rxdb-plugin-search';
+import { useI18n } from '@aiao/rx-i18n-vue';
+import type { SearchResult, SearchState } from '@aiao/rx-plugin-search';
 import { collectionBadgeClass, localizeCollection, localizeField } from '../types';
 
 const { t } = useI18n();

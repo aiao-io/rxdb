@@ -112,12 +112,12 @@ const todos = await firstValueFrom(repository.find({ where: { combinator: 'and',
 
 ## 可选能力：本地工作树与提交历史
 
-`@aiao/rxdb-plugin-working-tree` 给库加上「未提交的改动」与「提交历史」两个一等概念：用户的编辑先落进工作树而不是直接改主数据，`commit()` 一次性提交成快照，`restore()` 把历史版本的内容搬回工作树。
+`@aiao/rx-plugin-working-tree` 给库加上「未提交的改动」与「提交历史」两个一等概念：用户的编辑先落进工作树而不是直接改主数据，`commit()` 一次性提交成快照，`restore()` 把历史版本的内容搬回工作树。
 
 **未装这个插件的库零成本**——十张系统表、写捕获、提交图编解码全部随包走，核心侧只留装卸口与两道转交门。
 
 ```typescript
-import { rxDBPluginWorkingTree } from '@aiao/rxdb-plugin-working-tree';
+import { rxDBPluginWorkingTree } from '@aiao/rx-plugin-working-tree';
 
 rxdb.use(rxDBPluginWorkingTree); // ← 必须在 connect() 之前
 await rxdb.connect('sqlite');
@@ -129,7 +129,7 @@ await rxdb.workingTree.enable();
 启用前要知道的六件事（完整版见文档站的[插件页](https://rxdb.aiao.io/docs/plugins/rxdb-plugin-working-tree)）：
 
 1. **提交能力是数据库级的显式开关**——一次 `enable()` 之后整个库的所有实体、所有分支都按工作树语义运行；从此所有访问这个库的客户端都必须装上插件，包括旧版本的、你控制不到的那些。v1 没有 `disable()`。
-2. **工作树不是草稿缓存。** 工作树装的是「已经写进数据库、还没提交成快照」的变更，参与事务、被查询读到；`@aiao/rxdb-plugin-workspace` 的草稿缓存装的是「还没保存」的编辑器 buffer，根本没进主库。两层各管一件事，不能合并。
+2. **工作树不是草稿缓存。** 工作树装的是「已经写进数据库、还没提交成快照」的变更，参与事务、被查询读到；`@aiao/rx-plugin-workspace` 的草稿缓存装的是「还没保存」的编辑器 buffer，根本没进主库。两层各管一件事，不能合并。
 3. **恢复不是 checkout。** `restore()` 把历史提交的内容作为**新的未提交变更**写回工作树：HEAD 不动、历史不删、工作树变脏，下一步是 `commit()` 或 `discard()`。没有 detached HEAD，也没有 `checkout()`。
 4. **历史会原样保留敏感旧值。** 写进过某次提交的字段永久留在那次提交里，之后改掉、清空、删行都不会动到它；v1 没有任何公开 API 能把它从历史里抠掉。**不要把不该留痕的东西写进启用了提交能力的库**——需要 right-to-erasure 的字段不适合直接存在这里。
 5. **加密边界。** 支持字段加密的后端上，提交、工作树与恢复会话里的加密字段仍以 versioned envelope 落盘，持久化路径不会先解密再写明文，错误与摘要也不带明文。但加密保护的是**落盘的字节**——解锁后的合法读取照常拿到旧值，所以它不消解第 4 条，第 4 条也不能替代它。
@@ -147,7 +147,7 @@ await rxdb.workingTree.enable();
 
 - 仓库主页与路线图：[https://github.com/aiao-io/rxdb](https://github.com/aiao-io/rxdb)
 - API 参考、快速上手与框架集成指南见项目文档站
-- 工作树与提交历史：[`@aiao/rxdb-plugin-working-tree` 插件页](https://rxdb.aiao.io/docs/plugins/rxdb-plugin-working-tree)
+- 工作树与提交历史：[`@aiao/rx-plugin-working-tree` 插件页](https://rxdb.aiao.io/docs/plugins/rxdb-plugin-working-tree)
 
 ## License
 

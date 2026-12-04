@@ -1,4 +1,4 @@
-import type { BranchDiffEntry, MergePreviewEntry } from '@aiao/rxdb-plugin-history';
+import type { BranchDiffEntry, MergePreviewEntry } from '@aiao/rx-plugin-history';
 import { AlertTriangle } from 'lucide-react';
 import { createElement } from 'react';
 import { branchDiffRow } from '../utils/branch-diff';

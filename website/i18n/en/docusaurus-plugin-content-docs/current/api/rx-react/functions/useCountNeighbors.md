@@ -10,9 +10,9 @@ Counts the neighbors of a graph entity.
 
 ## Type Parameters
 
-| Type Parameter                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------ |
-| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rxdb-plugin-graph/type-aliases/GraphEntityType.md) |
+| Type Parameter                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------- |
+| <a id="type-parameter-t"></a> `T` _extends_ [`GraphEntityType`](../../rx-plugin-graph/type-aliases/GraphEntityType.md) |
 
 ## Parameters
 
