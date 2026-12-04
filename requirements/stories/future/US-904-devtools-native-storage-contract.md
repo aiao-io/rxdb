@@ -86,7 +86,7 @@ adapter；但没有真实桌面 adapter 的集成证据。物理存储相关能�
 ```text
 Chrome:   shared panel → chrome.runtime.Port → MV3 service worker → content script → inspected page connector
 Electron: shared panel（unpacked MV3 扩展）→ 同上四段 → renderer connector → preload → main/host（US-207 / US-504）
-Tauri:    shared panel（rxdb-devtools WebView window）→ 定向 Tauri transport → main WebView connector → Rust host（US-210 / US-505）
+Tauri:    shared panel（rx-devtools WebView window）→ 定向 Tauri transport → main WebView connector → Rust host（US-210 / US-505）
 ```
 
 - Tauri WebView 不支持安装 Chrome Manifest V3 扩展，因此 **不承诺「把 CRX 装进 Tauri」**；它复用面板与
@@ -661,7 +661,7 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 
 #### 保留项：fake 关不掉的 5 条
 
-阶段 B 的 24 条 AC 全部关闭，全部有对应断言且在 `pnpm nx test rxdb-devtools` 中绿。其中 5 条的
+阶段 B 的 24 条 AC 全部关闭，全部有对应断言且在 `pnpm nx test rx-devtools` 中绿。其中 5 条的
 真实链路半边在本包结构上不可测，由后续阶段与 US-905 关闭：
 
 | AC  | fake 验收到的程度                                                                                                                                                          | 谁最终关闭                                                                                             |
@@ -768,7 +768,7 @@ AC#43 的保留半边是 connector 侧：v2 `settings.export` 需要真实 setti
 5. **没接上的领域不宣告**（而不是宣告 `kind: 'unavailable'`）。领域缺席 = 「本处未实现」→
    `provider_unsupported`；`unavailable` = 「本运行时有但此刻用不了」→ `provider_unavailable`。
    两者在面板上的提示语与重试入口不同，不能混。`database` 领域由 connector 在拿到
-   `getEntityMetadata` 时宣告（`rxdb/database-provider.ts`，阶段 D AC#46）；没给元数据则整个不接。
+   `getEntityMetadata` 时宣告（`rx/database-provider.ts`，阶段 D AC#46）；没给元数据则整个不接。
 6. **写路径默认关闭。** `CONNECTOR_MUTATION_POLICY = 'omit'`：`files` 的三个写操作都是 `full` 档，
    「接上 provider」不应顺带打开写入，owner 要写必须显式表态。此后 `mutationPolicy` 升为
    `DevToolsOptions` 的公开可选项：档位说的是「面板被允许下达多重的命令」，写策略说的是

@@ -3870,7 +3870,7 @@
       }
     ]
   },
-  "digest": "9d30658d9a8e560ea78063e43290f9fa59acce8711721adf67dc4bd8ce2d054a",
+  "digest": "b738b68c4b7d0c8d7f30f4cc558212db49496a2c09e2b06e092a77206b6d8598",
   "sample": {
     "compilerOptions": {
       "experimentalDecorators": true,

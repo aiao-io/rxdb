@@ -116,7 +116,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 
 1. **快照库**：与主库同类后端、独立库名。大库不吃内存，关闭即删，持久归属刷新后还在。
 2. **API 落点**：工作树插件，`rxdb.workingTree.checkouts`。检出位登记是它的第 11 张系统表，三端绑定沿用
-   `rxdb-plugin-working-tree-{angular,react,vue}`。
+   `rx-plugin-working-tree-{angular,react,vue}`。
 3. **第二实例的实体类**：同一个实体类不能注册到两个实例（[`entity-manager.ts`](../../../packages/rx/src/entity/entity-manager.ts)：
    `is registered with multiple RxDB instances`）。用 `cloneEntityClasses()`，已从 `@aiao/rx/testing` 提为主入口公开 API，
    不放宽注册限制。
@@ -137,7 +137,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 - **快照实例的适配器显式配置**：主实例的适配器工厂没有取用口（`RxDB.#adapters` 私有），而且照搬不安全——demo 的 SharedWorker
   按外层库名或常量命名，Worker 里的 `SqliteClient.init()` 已初始化就直接返回，第二个实例会悄悄连到主库上。
   插件选项 `worktrees: { adapter: db => …, plugins?: [...] }` 提供工厂，工厂按 `db.config.dbName` 定存储位置（先例：
-  `rxdb-plugin-replay` 的 `createRecordingDb`）；`open()` 校验快照适配器与主适配器同名。快照库的逻辑库名为
+  `rx-plugin-replay` 的 `createRecordingDb`）；`open()` 校验快照适配器与主适配器同名。快照库的逻辑库名为
   `wt-` 加 24 位十六进制（主库库名与检出位 id 的 SHA-256 前缀）：wa-sqlite 的 VFS 把库名限在 49 字节以内（含版本后缀），
   Electron 宿主只认 `[A-Za-z0-9._@-]`，主库库名原样拼进去两边都会被拒。登记行记着库名，回收按登记行找库。
 - **快照实例**：克隆实体类（`log: false`，快照库不建变更日志触发器），`syncOverrides` 全部本地、`SyncType.None`，
@@ -209,7 +209,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
   后台回收失败只打到控制台：没有调用方接得住，留下的快照库下一个连接纪元再试。
 - **三端绑定**：插件核心出 `createWorktreeCommands` 与异步状态（后发请求胜出，与 `working-tree-commands.ts` 同形），
   三端各一个 `useWorktrees()`；打开的视图把 `view.rxdb` 交给各端现成的 Provider（React `RxDBProvider`、Vue `provideRxDB`、
-  Angular 组件级 `{ provide: RxDB }`），现有查询 hook 与 rxdb-model 的实体列表照用；`deriveEntityCapabilities` 认 `rxdb.readOnly`，
+  Angular 组件级 `{ provide: RxDB }`），现有查询 hook 与 rx-model 的实体列表照用；`deriveEntityCapabilities` 认 `rxdb.readOnly`，
   只读时不出写控件。demo 的快照适配器走主线程 IDB VFS（先例：`replay-recording.ts`）。
 - **阶段 D 的发现**（做 demo 时揪出、一并修掉）：
   - 核心系统实体每个实例都登记，只读检出位一开，主实例上 `RxDBBranch.find()` 这类静态调用就报多实例，三端查询 hook 走的都是它。
@@ -241,11 +241,11 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 - `packages/rx-plugin-working-tree/src/working-tree/testing/` — 检出位一致性套件 `worktreeConformanceSuite`，接六个后端
   （各后端 `src/__tests__/worktree-conformance.spec.ts`；快照库的适配器由各自测试工厂的 `create*WorktreeAdapter` 造）
 - `scripts/audit/working-tree-suite-callsites.mjs` — 调用点门禁从 6 × 2 扩到 6 × 3
-- `packages/rxdb-plugin-working-tree-{angular,react,vue}` — `useWorktrees()`
+- `packages/rx-plugin-working-tree-{angular,react,vue}` — `useWorktrees()`
 - `packages/rx/src/entity/entity-manager.ts` — 只读实例不跟可写实例抢共用类的静态解析
 - `packages/rx-model/src/entity-capabilities.ts`、`entity-table/` — 只读能力推导；建表后给 VTable 的焦点输入框补可读名
 - 三端 demo 不提供只读入口（见设计决定 8），worktree 界面随 [US-314](US-314-writable-worktrees.md)
-- `website/docs/plugins/rxdb-plugin-working-tree/README.md`、`website/docs/collaboration/branch.md` — 只读检出位文档
+- `website/docs/plugins/rx-plugin-working-tree/README.md`、`website/docs/collaboration/branch.md` — 只读检出位文档
 
 ## 价值待证
 

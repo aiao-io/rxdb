@@ -24,7 +24,7 @@ INVEST 检查清单:
 ## 作为/我想要/以便
 
 **作为** 使用 Aiao 构建 Electron 桌面应用的开发者
-**我想要** `rxdb-plugin-storage` 把文件内容写进应用数据目录里的原生文件，而不是 WebView 的 OPFS
+**我想要** `rx-plugin-storage` 把文件内容写进应用数据目录里的原生文件，而不是 WebView 的 OPFS
 **以便** 文件与桌面 SQLite 数据库（[US-207](../adapter/US-207-desktop-local-database.md)）落在同一个可备份、可迁移的目录里，拷贝应用数据目录即可完整带走 metadata 与文件本体
 
 ## 可行性结论
@@ -49,7 +49,7 @@ INVEST 检查清单:
 
 ### In Scope
 
-- 在 `rxdb-plugin-storage` 内抽出文件系统接缝：服务的文件访问经由可注入的后端，OPFS 是
+- 在 `rx-plugin-storage` 内抽出文件系统接缝：服务的文件访问经由可注入的后端，OPFS 是
   默认实现，桌面原生是第二个实现；采用窄接口，见技术笔记
 - Electron 主进程 host 把文件内容写进应用数据目录内的专用存储根，与 US-207 的
   `rxdb-data` 同级；目录名纳入既有「不与 Chromium 在 userData 下自用的目录重名」名单断言
@@ -69,7 +69,7 @@ INVEST 检查清单:
   `getMeta` / `init` / `revokeObjectUrl` / `destroy`，其中前两个是功能性方法；
   `requirements/api-baseline/rx-plugin-storage.json` 只记录**模块级导出**、不追踪类
   实例方法，不能拿它当这份清单）；AC#2「复跑现有全部行为用例、无跳过项」兜底
-- storage 插件没有三框架绑定包（对照 search 插件的 `rxdb-plugin-search-{angular,react,vue}`），
+- storage 插件没有三框架绑定包（对照 search 插件的 `rx-plugin-search-{angular,react,vue}`），
   三框架侧是 demo 页面直连 service —— 桌面后端在 service 层一次实现即对全部调用方透明，
   不存在「绑定层改动」这一项
 - 桌面文件后端要求 meta adapter 同为桌面 SQLite（US-207）：文件落原生目录而 meta 落
@@ -134,7 +134,7 @@ INVEST 检查清单:
 | #8       | `public-api.spec.ts` 的 import 图断言（以每个 renderer 入口为图根，含 `desktop.ts`）+ `requirements/api-baseline/rx-plugin-storage.json` 的子路径入口快照 + 浏览器套件 20/20 |
 | #9       | `desktop-filesystem.spec.ts` 的 `adapter_mismatch` 两例                                                                                                                      |
 
-包级门禁：`rxdb-plugin-storage` node 侧 200/200 绿、语句覆盖率 92.3%（门槛 90%），browser 侧 20/20 绿，两包 lint 零警告。
+包级门禁：`rx-plugin-storage` node 侧 200/200 绿、语句覆盖率 92.3%（门槛 90%），browser 侧 20/20 绿，两包 lint 零警告。
 
 实现过程中发现并修掉的两处真问题（均非计划内条目）：
 
@@ -232,7 +232,7 @@ OPFS 目录句柄缺 `entries()` 时抛 `StorageUnavailableError`。US-505 的�
 > 包边界见 [US-207「包边界重整」](../adapter/US-207-desktop-local-database.md#包边界重整)：
 > Electron 半边在 `@aiao/rx-adapter-electron`（文件宿主 `electron-file-host.ts`，
 > 其 spec 与 `public-api.spec.ts` 同包），共享协议在 `@aiao/rx-adapter-sqlite-core/desktop-host`；
-> `desktop-filesystem.spec.ts` / `desktop-failure.spec.ts` 在 `rxdb-plugin-storage`。
+> `desktop-filesystem.spec.ts` / `desktop-failure.spec.ts` 在 `rx-plugin-storage`。
 > 「renderer 入口零 node 依赖」由双入口 import 图断言守着。
 
 ## References

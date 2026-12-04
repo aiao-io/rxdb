@@ -1,7 +1,7 @@
 ---
 id: RV-01a21194e6b6742e98c9d90c0a3e6270
 title: '分桶快照循环不受 fetchAll 与中断约束，limit=0 会死循环'
-project: 'rxdb-plugin-sync'
+project: 'rx-plugin-sync'
 status: Fixed
 severity: 'P2'
 anchors: ['packages/rx-plugin-sync/src/bucketed-pull.ts#pullBucketScope']
@@ -70,7 +70,7 @@ pr: null
   - `packages/rx-plugin-sync/src/sync-manager.utils.ts:87` 新增 `assertPullLimit()`，`pull.ts:43`、`pull-repository.ts:150` 在派发开始事件之前调用：`limit` 不是正整数（0、负数、小数、NaN、Infinity）抛 `RxDBError`，一个请求都不发；不传或显式 `undefined` 用默认值；
   - 核心契约 `packages/rx/src/sync-contract/VersionManager.interface.ts` 的 `PullOptions` / `PullRepositoryOptions`：`limit` 写明必须是正整数，`fetchAll` 写明分区实体每个分区各拉一页、按区快照同样一页一停。
 - 验证（Node 26，均 `--skip-nx-cache`）：
-  - 修复前红：`pnpm nx test rxdb-plugin-sync -- src/__tests__/bucketed-pull.spec.ts src/__tests__/pull-repository.spec.ts src/__tests__/pull.spec.ts --coverage.enabled=false`，新增 10 条全部失败：`bucketed-pull.spec.ts`「没要 fetchAll 时快照一页一停…」第一次调用拉了 4 条、报 `hasMore: false`；`pull-repository.spec.ts`「limit = 0 / -1 / 1.5 / NaN / Infinity」5 条与 `pull.spec.ts`「limit = 0 / -1 / 1.5 / NaN」4 条都 resolve 而非 reject；守卫用例「不传 limit（含显式 undefined）：按默认值拉取」为绿；
-  - 修复后：同命令 3 个文件 62 条通过；`pnpm nx run-many -t test --projects=rxdb,rxdb-plugin-sync --parallel=1`：rxdb 180 个文件 2923 条通过、1 条跳过（覆盖率 95.88 / 92.68 / 96.14 / 96.55），rxdb-plugin-sync 39 个文件 619 条通过（覆盖率 93.87 / 86.85 / 94.52 / 95.19）；`pnpm nx run-many -t lint typecheck --projects=rxdb,rxdb-plugin-sync,rxdb-adapter-supabase --parallel=1` 通过（lint `--max-warnings=0`）；`node scripts/audit/api-surface.mjs --check` 63 个包表面无变化、命名合规；改动文件 prettier 通过；
-  - 未跑：`rxdb-adapter-supabase` 真栈测试（共享栈会清空 dev demo 数据）与 `pnpm test-all`。静态排查：真栈用例里没有以小于数据量的 `limit` 且不带 `fetchAll` 拉分区实体的调用，demo 的分区面板本就传 `fetchAll: true`（`apps/dev-rx-supabase/src/app/catalog/catalog-synced-panel.ts:131`）。
+  - 修复前红：`pnpm nx test rx-plugin-sync -- src/__tests__/bucketed-pull.spec.ts src/__tests__/pull-repository.spec.ts src/__tests__/pull.spec.ts --coverage.enabled=false`，新增 10 条全部失败：`bucketed-pull.spec.ts`「没要 fetchAll 时快照一页一停…」第一次调用拉了 4 条、报 `hasMore: false`；`pull-repository.spec.ts`「limit = 0 / -1 / 1.5 / NaN / Infinity」5 条与 `pull.spec.ts`「limit = 0 / -1 / 1.5 / NaN」4 条都 resolve 而非 reject；守卫用例「不传 limit（含显式 undefined）：按默认值拉取」为绿；
+  - 修复后：同命令 3 个文件 62 条通过；`pnpm nx run-many -t test --projects=rxdb,rx-plugin-sync --parallel=1`：rxdb 180 个文件 2923 条通过、1 条跳过（覆盖率 95.88 / 92.68 / 96.14 / 96.55），rx-plugin-sync 39 个文件 619 条通过（覆盖率 93.87 / 86.85 / 94.52 / 95.19）；`pnpm nx run-many -t lint typecheck --projects=rxdb,rx-plugin-sync,rx-adapter-supabase --parallel=1` 通过（lint `--max-warnings=0`）；`node scripts/audit/api-surface.mjs --check` 63 个包表面无变化、命名合规；改动文件 prettier 通过；
+  - 未跑：`rx-adapter-supabase` 真栈测试（共享栈会清空 dev demo 数据）与 `pnpm test-all`。静态排查：真栈用例里没有以小于数据量的 `limit` 且不带 `fetchAll` 拉分区实体的调用，demo 的分区面板本就传 `fetchAll: true`（`apps/dev-rx-supabase/src/app/catalog/catalog-synced-panel.ts:131`）。
 - 剩余事项：复核（verify）。

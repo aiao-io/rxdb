@@ -18,7 +18,7 @@ owner: jimmy
 ## 为什么单列一个 Epic
 
 epic-001~006 按产品能力分组，[epic-009](epic-009-bom-domain-model.md) 是 BOM 业务领域模型。本 Epic 是
-**开发者工具向的领域解决方案**：一层建立在 rxdb-model 四包与三端 demo 实体页面之上的产品化组装
+**开发者工具向的领域解决方案**：一层建立在 rx-model 四包与三端 demo 实体页面之上的产品化组装
 （布局 / 导航 / 权限接线 / 备份接线 / 接入示例）。与 BOM 不同，首版**不新增引擎抽象**——它复用已交付
 组件，验证的是「定义实体之后少写了多少 CRUD」这一接入成本主张
 （候选分析见 [admin-framework.md](../domain-research/admin-framework.md)）。
@@ -74,7 +74,7 @@ owner 批准的后台外壳（偏好中心、布局与页签栏、快捷键 / �
 这一接入成本主张，正是 domain-research 优先级评审确定的第一顺位。
 
 [CONVENTIONS 的价值待证准入](../CONVENTIONS.md#价值待证)按 **owner 决定豁免**：首版三条故事
-不新增引擎抽象，复用 rxdb-model 四包与 US-217，驱动者是产品交付与接入成本验证。
+不新增引擎抽象，复用 rx-model 四包与 US-217，驱动者是产品交付与接入成本验证。
 这份授权继续生效；真实数据任务与独立接入收益由 US-526 / US-528 验收，不重新以缺少具名团队阻止已批准范围。
 
 首版故事 `priority` 保持 `Low`，US-529 与 US-530～533 为 `Medium`。US-528 的公开包消费与接入成本由 React Admin 模板承接，

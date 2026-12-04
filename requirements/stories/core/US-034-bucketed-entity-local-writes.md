@@ -103,7 +103,7 @@ INVEST 检查清单:
 
 演示的「推送」推整机（`syncManager.push()`），待推数取整机的 `versionManager.pushableCount$`，不是技术笔记里的 `pushRepository('public', 'CatalogItem')` 加按仓库的待推数：按仓库的同步状态（`getRepositorySyncStatus`）要向远端查待拉数，离线时查不出来，改一次就发一轮请求；本机只有整机这一份待推数，推送的范围跟它对齐。撤销/重做仍只作用于商品。
 
-复验命令：`pnpm nx test rxdb-adapter-pglite -- src/__tests__/catalog-local-writes.spec.ts`、`pnpm nx test dev-rx-supabase -- src/app/catalog/`；真栈先 `pnpm nx run rxdb-adapter-supabase:test-env`，再 `pnpm nx test rxdb-adapter-supabase -- src/__tests__/catalog-local-writes.spec.ts`（只写、只删本轮自建的租户、成员与商品）；e2e 用 `VITE_SUPABASE_URL=… VITE_SUPABASE_KEY=… pnpm nx run dev-rx-supabase-e2e:e2e-remote --grep="Catalog local writes"`（成员用例写共用栈上的演示租户星河零售，只建、只删本轮自己的商品）。
+复验命令：`pnpm nx test rx-adapter-pglite -- src/__tests__/catalog-local-writes.spec.ts`、`pnpm nx test dev-rx-supabase -- src/app/catalog/`；真栈先 `pnpm nx run rx-adapter-supabase:test-env`，再 `pnpm nx test rx-adapter-supabase -- src/__tests__/catalog-local-writes.spec.ts`（只写、只删本轮自建的租户、成员与商品）；e2e 用 `VITE_SUPABASE_URL=… VITE_SUPABASE_KEY=… pnpm nx run dev-rx-supabase-e2e:e2e-remote --grep="Catalog local writes"`（成员用例写共用栈上的演示租户星河零售，只建、只删本轮自己的商品）。
 
 ## 技术笔记
 

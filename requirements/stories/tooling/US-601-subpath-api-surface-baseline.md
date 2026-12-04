@@ -90,11 +90,11 @@ US-209 AC#8 问的是「`@aiao/rx-adapter-miniprogram/runtime` 的 11 个导出�
 （每轮后 `git diff --stat` 复核干净），不只靠 fixture 单测。落地口径与规划的差异如下：
 
 - **入口数从 12 修正为 16**（10 个公开包）。规划时的 12 是 US-209 AC#8 当时的计数，
-  之后 US-207 E1 加了 `rxdb-adapter-sqlite-core/desktop-host`、US-504/US-505 加了
-  `rxdb-plugin-storage/{desktop,testing}` 等。**缺声明的实为 3 个**而非 4：
+  之后 US-207 E1 加了 `rx-adapter-sqlite-core/desktop-host`、US-504/US-505 加了
+  `rx-plugin-storage/{desktop,testing}` 等。**缺声明的实为 3 个**而非 4：
   规划表里的 `rxdb-adapter-desktop/host` 在 US-207 E2/E3 拆包后已不存在，
-  `rxdb-adapter-electron/host` 继承的是 paths 映射一侧。实际补声明的是
-  `rxdb-client-generator/{cli,vite}` 与 `rxdb-plugin-graph/generator`。
+  `rx-adapter-electron/host` 继承的是 paths 映射一侧。实际补声明的是
+  `rx-client-generator/{cli,vite}` 与 `rx-plugin-graph/generator`。
 - **真相源选了 `@aiao/source` 条件**（技术笔记的推荐方案）。12 个 `package.json` 共补了 14 条，
   其中 2 条本就存在。**没有**顺手加「paths 与 `@aiao/source` 必须一致」的交叉核对：
   paths 写错 typecheck 已经会红，再加一条只是扩大 CI 能失败的面，且超出本故事 In Scope。
@@ -107,7 +107,7 @@ US-209 AC#8 问的是「`@aiao/rx-adapter-miniprogram/runtime` 的 11 个导出�
 - **CI 的独立步骤 "Subpath inventory gate" 已删除**。清单核对成了表面扫描的前置条件，
   留着那一步反而危险：`subpath-inventory.mjs` 现在只有导出、没有 CLI 入口，
   单独 `node` 它会静默退 0 —— 一个看着在跑、其实什么都不查的门禁比没有更糟。
-- 顺带修了两条 `rxdb-adapter-sqlite-core` 的入口契约测试：它们 `toEqual` 断言整个条件对象，
+- 顺带修了两条 `rx-adapter-sqlite-core` 的入口契约测试：它们 `toEqual` 断言整个条件对象，
   多出 `@aiao/source` 键即红。断言里补了键与注释，它们真正守的性质（运行时条件仍落在
   可执行 dist 产物上）原样保留。
 - **当前口径以 `api-surface.mjs --check` 的输出为准**：公开包数、入口数与跳过的资产入口数不在此写死。
@@ -130,7 +130,7 @@ US-209 AC#8 问的是「`@aiao/rx-adapter-miniprogram/runtime` 的 11 个导出�
 | 方案                             | 做法                                                   | 主要风险                                                                                         |
 | -------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `exports` 的 `@aiao/source` 条件 | 给 4 个缺失入口补上该条件，扫描器直接读 `package.json` | 需要确认补的条件不改变运行时解析（该条件已在 `tsconfig.base.json` 的 `customConditions` 中启用） |
-| `tsconfig.base.json` › `paths`   | 给 4 个缺失入口补上 path 映射，扫描器读 paths          | paths 与 `exports` 是两份清单，仍可能各自漂移；且 paths 已被 `rxdb-test` 用来指向 `dist`         |
+| `tsconfig.base.json` › `paths`   | 给 4 个缺失入口补上 path 映射，扫描器读 paths          | paths 与 `exports` 是两份清单，仍可能各自漂移；且 paths 已被 `rx-test` 用来指向 `dist`           |
 
 推荐前者：`subpath-inventory.mjs` 已经在读 `package.json` 的 `exports`，声明与入口同处一地不会分家；
 且 `--check` 天然能断言「有导出表面的入口必须有 `@aiao/source`」，把漂移拦在源头。

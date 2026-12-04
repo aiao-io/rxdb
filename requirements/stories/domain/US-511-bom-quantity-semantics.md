@@ -226,7 +226,7 @@ text → numeric → text 复核过，前者丢末位、后者保留）。现有
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；数量展开计算
+- `packages/rx-plugin-bom/` — 待建；数量展开计算
 
 ## References
 

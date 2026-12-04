@@ -43,7 +43,7 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 
 ## 作为/我想要/以便
 
-**作为** rxdb 插件的作者
+**作为** rx 插件的作者
 **我想要** 声明「我需要什么才能工作」，由宿主决定何时安装我、何时释放我
 **以便** 我不必自己写一套「等依赖 → 判断有没有被中途拆掉 → 记录失败态以便重试」的状态机
 
@@ -343,7 +343,7 @@ adapter.connect()
 - **拆卸错误在 `RxDB` 边界的出口**——与 [US-014 D5](./US-014-plugin-scope-contract.md) 保持一致，仍为 `console.error`
 - **workspace 的 `#installPromise` / `#installFailed`**：它等的是 IndexedDB 恢复
   （[RxDBPluginWorkspace.ts](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 的 `#installPromise` / `#installFailed`），
-  **不是 rxdb 侧的依赖**，`inject` 帮不上忙。两个阶段都不动它
+  **不是 rx 侧的依赖**，`inject` 帮不上忙。两个阶段都不动它
 - **三框架绑定接入**——原归 `US-017`，已移出 epic-008 承诺范围（三端各自的原生作用域
   `DestroyRef` / `useEffect` cleanup / `onScopeDispose` 已在用），解锁条件见 Epic
 
@@ -414,14 +414,14 @@ async install(scope: LifecycleScope) {
 > **AC#18 已在阶段 A 交付**：`RxDBPluginDependency` 的封闭取值是阶段 A 的契约前提，`plugin:*` 分支
 > 在类型层同期落地（解析仍属阶段 B），编译期契约因此当时就可测——见
 > [plugin-inject-contract.spec.ts](../../../packages/rx/src/__tests__/contracts/plugin-inject-contract.spec.ts)，
-> 门禁是 `pnpm nx typecheck rxdb`。阶段 B 落的是余下的 AC#13～17。
+> 门禁是 `pnpm nx typecheck rx`。阶段 B 落的是余下的 AC#13～17。
 
 ### 横切（AC#19～20）
 
-| #   | 前置条件     | 操作                                                                   | 预期结果                                                                                                                                                      | 状态 |
-| --- | ------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 19  | 全部改动完成 | `pnpm nx run-many -t lint test build --projects=tag:js-lib` 与门禁脚本 | 零 ESLint 警告；`@aiao/rx` 四项覆盖率 ≥ **90%**，`rxdb-plugin-search` ≥ **80%**；[rxdb.json](../../api-baseline/rx.json) 已同步新增导出；`pnpm test-all` 通过 | ✅   |
-| 20  | 文档         | 检查插件作者文档                                                       | `inject` 的取值、未满足时的行为、纪元变化导致的重装，以及「不要在 `install()` 里再自己等依赖」的指引已写入 `website/docs/plugins/`                            | ✅   |
+| #   | 前置条件     | 操作                                                                   | 预期结果                                                                                                                                                    | 状态 |
+| --- | ------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 19  | 全部改动完成 | `pnpm nx run-many -t lint test build --projects=tag:js-lib` 与门禁脚本 | 零 ESLint 警告；`@aiao/rx` 四项覆盖率 ≥ **90%**，`rx-plugin-search` ≥ **80%**；[rxdb.json](../../api-baseline/rx.json) 已同步新增导出；`pnpm test-all` 通过 | ✅   |
+| 20  | 文档         | 检查插件作者文档                                                       | `inject` 的取值、未满足时的行为、纪元变化导致的重装，以及「不要在 `install()` 里再自己等依赖」的指引已写入 `website/docs/plugins/`                          | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 

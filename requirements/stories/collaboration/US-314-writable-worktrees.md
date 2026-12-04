@@ -140,10 +140,10 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
   — 分叉点表、提交时记下与读回核对
 - `packages/rx-plugin-working-tree/src/working-tree/branch-from-commit.ts`、`working-tree/working-tree-facade.ts`、
   `commit/branch-commit-rows.ts` — 判定、门面方法与「HEAD 指向点名提交」那一支
-- `packages/rx-plugin-history/src/create-branch.ts` — 在调用方事务里写分支行、远端查重；`packages/rx/src/rxdb-plugin-system.ts`
+- `packages/rx-plugin-history/src/create-branch.ts` — 在调用方事务里写分支行、远端查重；`packages/rx/src/rx-plugin-system.ts`
   — 建分支上下文的 `fromCommitId`
 - `packages/rx-plugin-working-tree/src/working-tree/testing/worktree.suite.ts` — 六个后端的从提交建分支用例
-- `packages/rxdb-plugin-working-tree-{angular,react,vue}/` — 三端绑定（`checkBranchFromCommit` / `createBranchFromCommit`）
+- `packages/rx-plugin-working-tree-{angular,react,vue}/` — 三端绑定（`checkBranchFromCommit` / `createBranchFromCommit`）
 - `apps/dev-rx-{angular,react,vue}` 与对应 `-e2e` — 「Create a branch」对话框、History 右键；三端 Worktree 下拉、New/Rename/Delete 对话框、键盘与 a11y 交互（阶段 C）
 - `apps/dev-rx-angular/src/app/pages/working-tree/working-tree.worktrees.ts`、`apps/dev-rx-react/src/app/pages/working-tree/utils/worktrees.ts`、
   `apps/dev-rx-vue/src/pages/working-tree/utils/worktrees.ts`（`currentBranchOf` / `heldElsewhere`），三端工作树页、分支下拉与侧栏分支选择器
@@ -200,7 +200,7 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
   （`findOrphanTableSets`）、`worktree-writable.ts`（`isCheckoutTableSetSuffix`）、`worktree-errors.ts`（`schema_rebuild_failed`）、`plugin.ts`；
   `packages/rx-plugin-search/src/plugin.ts`（`fingerprint`） — 按指纹重建与孤儿回收（阶段 B）
 - `packages/rx-plugin-working-tree/src/checkout/worktree-commands.ts`（六个命令、`readMountedWorktreeTableSet`）、
-  `working-tree/testing/use-worktrees-fixtures.ts`（`createWorktreeHookStubs`）；`packages/rxdb-plugin-working-tree-{angular,react,vue}/src/use-worktrees.ts`
+  `working-tree/testing/use-worktrees-fixtures.ts`（`createWorktreeHookStubs`）；`packages/rx-plugin-working-tree-{angular,react,vue}/src/use-worktrees.ts`
   — 三端绑定（阶段 C）
 - `packages/rx/src/system/active-branch-guard.ts`（`WorktreeBranchHeldError`）、`system/system-repositories.ts`、
   两个适配器的 `version/switch_branch.ts` 与系统迁移（sqlite-core `RxDBAdapterSqliteBase.ts`、PGlite `system/migrate_system_schema.ts`）

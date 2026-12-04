@@ -296,7 +296,7 @@ LiveStore 的做法相当于每次都自动 rebase、从不停下来。它的 [c
 第一步只给事务附加可选的领域意图：版本化事件名与参数（如 `v1.TaskMovedToColumn`），与 [`RxDBChange`](../packages/rx/src/system/change.ts) 的 `transactionId` 关联。
 它让「把任务移到下一列」与「更新 `columnId`」在日志里可以区分，可用于审计、活动流和 AI agent 的工具调用记录，事实源不变。
 
-出现具名的审计、可重放或协作场景后，再评估候选包 `@aiao/rxdb-plugin-eventlog`，暂不替换实体模型。最小 API 可以围绕以下概念设计：
+出现具名的审计、可重放或协作场景后，再评估候选包 `@aiao/rx-plugin-eventlog`，暂不替换实体模型。最小 API 可以围绕以下概念设计：
 
 ```ts
 const events = {

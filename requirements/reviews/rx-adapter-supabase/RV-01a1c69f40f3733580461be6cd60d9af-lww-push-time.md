@@ -1,7 +1,7 @@
 ---
 id: RV-01a1c69f40f3733580461be6cd60d9af
 title: '推送把日志 createdAt 改写成推送时刻，LWW 拿它比本机编辑时刻，离线晚推送的一方压过别人更晚的编辑'
-project: 'rxdb-adapter-supabase'
+project: 'rx-adapter-supabase'
 status: Fixed
 severity: 'P1'
 anchors:
@@ -10,7 +10,7 @@ anchors:
     'packages/rx/src/sync-contract/LWWConflictResolver.ts#LWWConflictResolver',
     'website/docs/collaboration/sync.md'
   ]
-affected_projects: ['rxdb', 'rxdb-plugin-sync']
+affected_projects: ['rxdb', 'rx-plugin-sync']
 related_findings: []
 found_on_branch: 'refs/heads/live-store'
 found_view: commit
@@ -65,7 +65,7 @@ A 编辑 `14:21:53.544Z`、B 编辑 `53.597Z`、A 推送 `53.648Z`，远端日�
 - 输出快照：同输入（只加了用例）
 - 状态：未登记 → Open
 - 结论：成立。远端日志的 `createdAt` 是推送方的推送时刻，LWW 拿它比本机的编辑时刻。
-- 验证：`pnpm nx test rxdb-adapter-supabase -- src/__tests__/conflict-time-semantics.spec.ts --coverage.enabled=false`，
+- 验证：`pnpm nx test rx-adapter-supabase -- src/__tests__/conflict-time-semantics.spec.ts --coverage.enabled=false`，
   按文档语义断言 B 胜出，失败：`Expected: "…-edited-by-b-later"`、`Received: "…-edited-by-a-offline"`。
 - 剩余事项：owner 在调研文档的三个选项里拍板。
 
@@ -87,7 +87,7 @@ A 编辑 `14:21:53.544Z`、B 编辑 `53.597Z`、A 推送 `53.648Z`，远端日�
     `website/docs/adapters/supabase.md` 变更追踪一节；`CHANGELOG.md`。
 - 验证：
   - 修复前红：见发现事件；
-  - 修复后：上述两个用例通过；`pnpm nx test rxdb-adapter-supabase --skip-nx-cache` 全量 46 个文件 664 条通过（其中一条载荷夹具缺 `createdAt`，补上后单跑通过）；
+  - 修复后：上述两个用例通过；`pnpm nx test rx-adapter-supabase --skip-nx-cache` 全量 46 个文件 664 条通过（其中一条载荷夹具缺 `createdAt`，补上后单跑通过）；
     `pnpm nx run-many -t lint typecheck` 覆盖本次改动的包，全部通过。
 - 剩余事项：
   - 复核（verify）；

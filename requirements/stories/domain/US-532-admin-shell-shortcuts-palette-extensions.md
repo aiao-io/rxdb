@@ -67,7 +67,7 @@ owner 于 2026-11-06 批准，是 [US-530](US-530-admin-shell-preferences-appear
 
 - `packages/rx-admin/src/shortcuts/`、`src/palette/` — 快捷键与命令面板。
 - `packages/rx-admin/src/preferences/schema/extension.ts` — 扩展偏好项。
-- `packages/rxdb-admin-{react,vue,angular}/src/palette/`、`src/preferences/shortcut-list.*` — 三端命令面板与快捷键列表。
+- `packages/rx-admin-{react,vue,angular}/src/palette/`、`src/preferences/shortcut-list.*` — 三端命令面板与快捷键列表。
 - `apps/rxdb-admin-template-react/src/app/shell/record-search.ts`、`workbench-shell.ts` — 全文搜索来源与「每页条数」扩展。
 - `apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts`、`admin-shell.a11y.spec.ts` — 快捷键、面板、扩展的组合验收。
 

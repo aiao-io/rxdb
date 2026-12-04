@@ -94,7 +94,7 @@ INVEST 检查清单:
 | ---- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------- |
 | A    | ✅   | 六个 Playwright 配置（五个 web demo e2e + devtools 扩展 e2e）的 `trace` 改为 `retain-on-failure`；CI 注释同步                                                                 | AC#1～3         | 无前置；plan 冻结开销上限与量法，实测即 AC#3                                                                   |
 | B    | ✅   | Angular e2e 失败现场数据归档（同库名的主线程 IDB 第二连接 `backup()`，原样导出，作为 test 附件）+ `dev-rx-angular` 导入入口（主线程 IDB 连接在 `connect()` 前恢复到新的空库） | AC#1～3、4～9   | 价值证据门禁已豁免（排期决定）；plan 前 spike 第二连接（技术笔记两项）2026-10-02 通过，见技术笔记的 spike 结论 |
-| C    | ✅   | `rxdb-plugin-replay` 应用内 rrweb 录制插件 + commit 关联 + 三框架 Replayer 组件 + demo opt-in                                                                                 | AC#1～3、10～17 | 价值待证门禁（CONVENTIONS 病灶数 ≥ 抽象数）已豁免（排期决定）；三框架 parity 铁律                              |
+| C    | ✅   | `rx-plugin-replay` 应用内 rrweb 录制插件 + commit 关联 + 三框架 Replayer 组件 + demo opt-in                                                                                   | AC#1～3、10～17 | 价值待证门禁（CONVENTIONS 病灶数 ≥ 抽象数）已豁免（排期决定）；三框架 parity 铁律                              |
 
 **排期决定（owner，2026-10-01）**：A / B / C 全做，按 A → B → C 顺序交付，每个阶段单独 plan。B / C 的价值门禁豁免；B 的第二连接
 spike 是可行性门禁，不豁免；三框架 parity 照旧。
@@ -112,7 +112,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
   起同库名的主线程 IDB 第二连接并 `backup()`，原样导出，归档与摘要作为 test 附件；`dev-rx-angular` 导入入口：主线程 IDB 连接
   在 `connect()` 前恢复到新的空库，dev 应用按 IDB 分支打开它，之后用既有 working-tree 页查看未提交条目、在 HEAD 可达的 commit
   之间恢复。
-- 阶段 C：`rxdb-plugin-replay` 的录制 / 停止 / 导出 API 与生命周期；事件流每事件一文档；commit 自定义事件与 `restore()` 联动；
+- 阶段 C：`rx-plugin-replay` 的录制 / 停止 / 导出 API 与生命周期；事件流每事件一文档；commit 自定义事件与 `restore()` 联动；
   脱敏选项透传（`maskAllInputs` / `blockSelector` 等）；三框架 Replayer 组件（parity）；`dev-rx-angular` 的 opt-in 录制演示。
 
 ### Out of Scope
@@ -226,7 +226,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 - **依赖**：`rrweb@2.1.7` + `@rrweb/types@2.1.7`（MIT），钉精确版本（2.x 补丁版本发得密），不 fork 上游；新依赖过审计门禁，
   不得新增 high 漏洞。不用 `@rrweb/record` / `@rrweb/replay`：它们以 `^` 范围再导出 `rrweb`，会让精确钉版失效，故直接依赖
   `rrweb`。
-- **阶段 C 的体积与开销实测（2026-10-02）**：`rxdb-plugin-replay` 的 `dist/index.js` 经 esbuild 打包压缩（外置 `rrweb` /
+- **阶段 C 的体积与开销实测（2026-10-02）**：`rx-plugin-replay` 的 `dist/index.js` 经 esbuild 打包压缩（外置 `rrweb` /
   `@rrweb/*` / `@aiao/*` / `rxjs`）后 gzip 8,151 B，预算 50 KB；demo 里录制核心与 rrweb 是两个懒加载 chunk（8.1 KB / 81.3 KB gz），
   录制关闭时初始脚本里没有它们。批量落库 benchmark 中位数 13.4 ms（SC-007）。
 - **阶段 C 的三框架封装**：沿用 `code-editor` + `code-editor-angular/react/vue` 的既有分包先例。

@@ -98,8 +98,8 @@ INVEST 检查清单:
 
 复验命令：
 
-- 单测：`pnpm nx test rxdb`、`pnpm nx test rxdb-plugin-sync`、`pnpm nx test rxdb-plugin-querycache`、`pnpm nx test dev-rx-supabase`。
-- 真栈：`pnpm nx test rxdb-adapter-supabase`，先经 `test-env` 起本检出位的隔离栈。
+- 单测：`pnpm nx test rx`、`pnpm nx test rx-plugin-sync`、`pnpm nx test rx-plugin-querycache`、`pnpm nx test dev-rx-supabase`。
+- 真栈：`pnpm nx test rx-adapter-supabase`，先经 `test-env` 起本检出位的隔离栈。
 - e2e：隔离栈起好之后，`VITE_SUPABASE_URL=$(docker/supabase-ci-url.sh) VITE_SUPABASE_KEY=<docker/docker-compose.ci.yml 里的 SUPABASE_ANON_KEY> pnpm nx run dev-rx-supabase-e2e:e2e-remote`。
 
 验收时的环境与结果见[验证记录](US-035-evidence.md)。

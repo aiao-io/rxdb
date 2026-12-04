@@ -6,7 +6,7 @@ priority: High
 epic: epic-015-identity-scoped-sync
 created: 2026-09-20
 updated: 2026-11-28
-tags: [core, permission, rbac, rxdb-model, identity]
+tags: [core, permission, rbac, rx-model, identity]
 ---
 
 <!--
@@ -135,7 +135,7 @@ INVEST 检查清单:
 - 授权快照：状态、两种来源、刷新时机、按身份落库、离线沿用
 - 全部公开写入口的规则判定：前像、换作用域、批量原子、fail-closed、违规清单
 - Supabase 授权来源：适配器读 `rxdb_caller_grants()`，连接时与每轮同步刷新；实体声明了作用域而远端没有这个函数时，连接即报错
-- rxdb-model 行级能力派生，Angular / React / Vue 三端列表与详情；三端 demo 跑同一组 e2e
+- rx-model 行级能力派生，Angular / React / Vue 三端列表与详情；三端 demo 跑同一组 e2e
 - 文档：声明方式、快照的来源与刷新、离线与降权窗口、快速失败的定位、与 RLS 对口径的写法
 
 ### Out of Scope
@@ -192,7 +192,7 @@ INVEST 检查清单:
 | A    | 声明与校验：`access.scope`、规则形式与 TSDoc、metadata-validate、就近继承                        | 未声明零回归；配置错误可定位       | US-027 阶段 A（Done）                    | 1～3   | ✅   |
 | B    | 授权快照与本地判定：快照状态与应用设入、按身份落库、全部公开写入口判定、前像、批量原子、违规清单 | 判定矩阵与写入口全绿；本地后端一致 | A；US-027 阶段 B（Done）；US-035（Done） | 4～13  | ✅   |
 | C    | Supabase 授权来源：适配器读 `rxdb_caller_grants()`、刷新、缺函数时连接报错；文档                 | 真实 Supabase + 普通身份全绿       | B；US-234 阶段 A                         | 14～17 | ✅   |
-| D    | 三端按行派生：rxdb-model 行级能力，三端列表与详情，三端 demo 的演示实体、快照开关与 e2e          | 三端同一组用例全绿                 | B；US-027 阶段 C（Done）                 | 18～20 | ✅   |
+| D    | 三端按行派生：rx-model 行级能力，三端列表与详情，三端 demo 的演示实体、快照开关与 e2e            | 三端同一组用例全绿                 | B；US-027 阶段 C（Done）                 | 18～20 | ✅   |
 
 一阶段一 PR，每阶段独立更新 AC 状态与 API 基线；C、D 可并行。负向用例先红后绿；核心判定代码覆盖率 ≥ 90%，其余包 ≥ 80%。阶段 C 禁止用 mock 的 `SupabaseDataError` 代替真实 RLS。
 
@@ -218,7 +218,7 @@ INVEST 检查清单:
 - **本地库还没连上**：刷新只发布、不落库，不等本地连接（并行连接、先连远端都不卡住）；下一次刷新落库。相应地，本地 `connect()` 读回改成「库里的那一行不比内存里的旧才发布」，先连远端拿到的新快照不被旧行盖掉。
 - **违规清单的兼容**：`'system'` 的违规仍是三个字段、消息首行不变；规则形式的违规是扩展接口 `PermissionRuleViolation`（`id` / `scope` / `requires` / `reason`），用 `isPermissionRuleViolation()` 区分。一行一个作用域一条，按 create / update / delete 排序。
 - **前像的读法与事务落点**：经事务执行器的仓储 `find({ id in [...] , limit })`，读仓储交回的实例的 `origin`（与手动排序读「落库值快照」同口径）；显式给 `limit`，批量超过 100 行也不漏。create 不读库（新行就在实例上），在碰适配器之前同步判；单条 update / delete 与批量写改走「本地主适配器事务：表集断言 → 读前像 → 判定 → 写」，与适配器自己的 `mutations()` 同一个事务体；重排在 `reorderRow()` 算出落点之后、写入之前判；批里没有规则写时写路径与现状逐字一致。读不到前像的行（库里已经没有）不判，存储层对它是空写。快照在全部前像读完之后取一次。
-- **`deriveEntityCapabilities`**：阶段 B 不动 `rxdb-model`。它按 `=== 'both'` 派生，规则形式在阶段 D 之前一律得到「入口关闭」，与「授权未知即拒绝」同口径；按行派生与四个调用方归阶段 D。
+- **`deriveEntityCapabilities`**：阶段 B 不动 `rx-model`。它按 `=== 'both'` 派生，规则形式在阶段 D 之前一律得到「入口关闭」，与「授权未知即拒绝」同口径；按行派生与四个调用方归阶段 D。
 - **界面派生**（阶段 D 落定）：`EntityCapabilityContext` 多一个 `grants`，没传与快照未取到一样，规则形式一律关闭（fail-closed）。实体级只认带该前缀的作用域；按行的 `deriveRowCapabilities()` 取这一行作用域属性此刻的值，不能时给出原因（`'read-only-instance'` / `'system'` / `'grants-unknown'` / `'missing-permission'`，只读实例排在最前）。写入口全关时的提示走单独的 `deriveWriteBlockedReason()`，`EntityCapabilities` 的形状不变。`buildEditableColumns()` 收 `grants`，操作列的删除谓词按行求值，不在记录上加删除标记：快照变化时三端重建列。三端 `EntityList` 订阅 `snapshot$`（Angular `toSignal`、React `useState` + `useEffect`、Vue `shallowRef` + `watchEffect`），行的 `_readonly`、新增门、手动排序的「有只读行」随快照重算；详情沿用 `_readonly` 走 view 模式，保存被拒经 US-104 的错误面板显示违规清单。
 - **AC#18 改写**（2026-11-28 owner 决定阶段 D 只做按行入口）：三端 `EntityList` 没有批量删除入口，原文「选中 a、b 的行批量删除，整批拒绝」改为表单新增到 b 被拒、改到 a 落库；批量写的整批拒绝已由 AC#8 在引擎层验收。
 - **demo 与 e2e**（阶段 D 落定）：`@aiao/rx-test` 新增 `TenantNote`（`tenant:` + `tenantId`，三个写操作都要 `edit`）。三端 demo 的 TenantNote 列表页上方有授权快照演示面板：状态文字、「生成示例数据」（本地适配器 `mutations()` 系统写 a、b 各一行，快照未取到也落得下）、「a 可编辑、b 只读」与「收回 a 的 edit」（`rxdb.grants.set()`）。

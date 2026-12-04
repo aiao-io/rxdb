@@ -1,7 +1,7 @@
 ---
 id: RV-01a21194e6687a51ad13aabb42f40a66
 title: 'callerIdentity 契约「只读本地会话状态」与 Supabase 实现的令牌刷新行为冲突'
-project: 'rxdb-adapter-supabase'
+project: 'rx-adapter-supabase'
 status: Dismissed
 severity: 'P2'
 anchors:
@@ -74,5 +74,5 @@ accessToken 模式则每次都调用应用提供的 accessToken 回调，成本�
   - 令牌临期时的刷新由 auth-js 单飞去重（`auth-js/dist/main/GoTrueClient.js:4260` 的 `refreshingDeferred`），刷新只是提前到身份核对这一步，紧接着的数据请求读到的是刷新后的会话，不多一次往返；`accessToken` 模式下每个请求本来就调一次回调，核对多一次回调，其成本应用本来就必须控制住。核心契约（`packages/rx/src/rxdb-adapter.ts:970-971`）要求的是「不要为它单独发网络请求」，实现没有单独发；
   - 原修复方向「缓存到令牌过期」直接违背 `packages/rx/src/system/identity-binding.ts:11`「问的是此刻的调用者而不是缓存值：令牌可能在两次请求之间换了主人」，不采用；
   - 唯一不准的是适配器注释「只读本地已有的会话状态，不发网络请求」（`packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:244`）：已改为「取令牌与每个 PostgREST 请求走同一条路径（`accessToken` 回调或 `auth.getSession()`），不为身份另发请求：令牌临期时的刷新由 auth-js 去重，本来就会发生在紧接着的那个请求上」，无行为变化。
-- 验证：静态阅读上述源码（node_modules 为诊断性引用）；注释改动后 `pnpm nx run-many -t lint typecheck --projects=rxdb,rxdb-plugin-sync,rxdb-adapter-supabase --skip-nx-cache --parallel=1` 通过。
+- 验证：静态阅读上述源码（node_modules 为诊断性引用）；注释改动后 `pnpm nx run-many -t lint typecheck --projects=rxdb,rx-plugin-sync,rx-adapter-supabase --skip-nx-cache --parallel=1` 通过。
 - 剩余事项：无。

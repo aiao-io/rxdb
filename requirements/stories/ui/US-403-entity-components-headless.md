@@ -6,7 +6,7 @@ priority: Medium
 epic: epic-003-ui-developer-tools
 created: 2026-10-26
 updated: 2026-11-02
-tags: [ui, headless, rxdb-model, cross-framework, customization]
+tags: [ui, headless, rx-model, cross-framework, customization]
 ---
 
 # 用户故事：实体组件 Headless API 与可定制展示层
@@ -24,7 +24,7 @@ tags: [ui, headless, rxdb-model, cross-framework, customization]
 - [Angular 样式约定](../../../packages/rx-model-angular/README.md#样式约定重要)明确要求消费方提供 Tailwind CSS + daisyUI 管线；组件模板中的类名参与布局和控件外观。
 - [`EntityForm`](../../../packages/rx-model-react/src/entity-form/entity-form.tsx)在同一组件内维护表单数据、解析输入、校验和提交，同时固定渲染网格、fieldset、输入控件与操作按钮；公开的 `EntityFormProps` 没有字段渲染器或布局插槽。消费方要换成自己的表单控件，需要重新编排这部分状态和行为。
 - [`QueryBuilderTheme`](../../../packages/rx-model-react/src/query-builder/theme/query-builder-theme.tsx)只提供 `fieldSelector`、`operatorSelector`、`valueInput` 三个替换点；根布局、分组和规则行的展示不在该主题接口内。
-- [`createListTable`](../../../packages/rx-model/src/entity-table/vtable/table-factory.ts)和 [`createTheme`](../../../packages/rx-model/src/entity-table/vtable/table-theme.ts)分别绑定 VTable 渲染与 daisyUI CSS 变量；[`rxdb-model` 根入口](../../../packages/rx-model/src/index.ts)同时值导出展示设施与逻辑入口，包 manifest 把 VTable 和编辑器列为必装 peer。只消费表单纯函数也无法从安装合同中排除表格依赖。
+- [`createListTable`](../../../packages/rx-model/src/entity-table/vtable/table-factory.ts)和 [`createTheme`](../../../packages/rx-model/src/entity-table/vtable/table-theme.ts)分别绑定 VTable 渲染与 daisyUI CSS 变量；[`rx-model` 根入口](../../../packages/rx-model/src/index.ts)同时值导出展示设施与逻辑入口，包 manifest 把 VTable 和编辑器列为必装 peer。只消费表单纯函数也无法从安装合同中排除表格依赖。
 - [`list-view.ts`](../../../packages/rx-model/src/entity-list/list-view.ts)与 [`list-view-settings.ts`](../../../packages/rx-model/src/entity-list/list-view-settings.ts)已经由根入口导出。列表视图、列设置及其持久化是当前兼容基线，阶段 C 须复用并隔离其中的展示依赖，不能以 headless 改造重新定义已发布的视图语义。
 
 复验方式：检查上述符号及其公开接口，沿表单输入到提交的调用链、查询构建器主题接口和表格创建链路核对。这里描述源码边界，不声称已有具名消费方的接入故障。

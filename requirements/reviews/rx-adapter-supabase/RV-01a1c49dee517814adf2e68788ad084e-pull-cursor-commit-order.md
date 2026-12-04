@@ -1,7 +1,7 @@
 ---
 id: RV-01a1c49dee517814adf2e68788ad084e
 title: '拉取以 serial id 为游标，晚提交的日志行被已越过它的拉取方永久漏掉'
-project: 'rxdb-adapter-supabase'
+project: 'rx-adapter-supabase'
 status: Fixed
 severity: 'P1'
 anchors:
@@ -10,7 +10,7 @@ anchors:
     'docker/sql/02-rxdb-sync-functions.sql#rxdb_pull_changes',
     'packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts#pullChanges'
   ]
-affected_projects: ['rxdb-plugin-sync']
+affected_projects: ['rx-plugin-sync']
 related_findings: []
 found_on_branch: 'refs/heads/live-store'
 found_view: commit
@@ -58,7 +58,7 @@ pr: null
 在 `rxdb_change` 上加语句级 BEFORE INSERT 触发器，取一把全库共用的事务级咨询锁、持有到提交，让日志 `id` 顺序等于提交顺序。语句级触发器先于 serial 默认值求值，已实测。
 不改游标协议，客户端不用升级。副作用是直写的多语句事务与推送改到同一行时可能互锁（`40P01`），适配器的写入重试要认它。
 
-一起核对：`rxdb-plugin-sync` 只消费游标，不用改；已有部署需要按迁移说明重跑 02。对照来源见 [sqlite-sync 调研](../../sqlite-sync-research.md)。
+一起核对：`rx-plugin-sync` 只消费游标，不用改；已有部署需要按迁移说明重跑 02。对照来源见 [sqlite-sync 调研](../../sqlite-sync-research.md)。
 
 ## 处理记录
 
@@ -93,8 +93,8 @@ pr: null
 - 验证：
   - 修复前红：真实链路回归报 `expected [ Array(1) ] to include …`；`40P01` 用例单独失败，同文件其余用例通过；
   - 锁的时机：在隔离栈的临时 schema 上实测，语句级 BEFORE INSERT 触发器里取锁后，并发插入的 `id` 依次是 a1=1、a2=2、b1=3，后到的事务没有提前占号；
-  - 修复后：`pnpm nx run rxdb-adapter-supabase:test-env-down` 推倒本检出的隔离栈，重建后在全新库上触发器经 02 装上；
-    `pnpm nx run-many -t lint typecheck test --projects=rxdb-adapter-supabase --skip-nx-cache` 全部通过，`pnpm nx run rxdb-adapter-supabase:sql-security-regressions --skip-nx-cache` 逐用例与全量一轮全部 PASS。
+  - 修复后：`pnpm nx run rx-adapter-supabase:test-env-down` 推倒本检出的隔离栈，重建后在全新库上触发器经 02 装上；
+    `pnpm nx run-many -t lint typecheck test --projects=rx-adapter-supabase --skip-nx-cache` 全部通过，`pnpm nx run rx-adapter-supabase:sql-security-regressions --skip-nx-cache` 逐用例与全量一轮全部 PASS。
 - 剩余事项：
   - 复核（verify）；
   - 已有部署按迁移说明重跑 02，升级前已漏掉的变更不会自动补回；

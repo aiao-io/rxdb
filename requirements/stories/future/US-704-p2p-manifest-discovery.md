@@ -40,7 +40,7 @@ epic-011 已由 owner 解锁（见[解锁记录](../../epics/epic-011-p2p-file-s
 
 ### In Scope
 
-- 内容清单按 `contentHash` 唯一登记 `fileName` / `size` / `chunkSize` / `chunkHashes` / `sourceUrl`（服务器地址）；持有声明单独以 `(contentHash, holderId)` 记录获得/撤回，经 `rxdb-plugin-sync` 同步。`holderId` 必须关联认证宿主验证过的用户与设备，不能只用同一用户在多设备共用的 userId，也不能由客户端任意自报。与 `rxdb-plugin-storage` 的 `StorageFileMeta` 走 `SyncType.None`（本地专属、不上行）的路线**相反**，见 [US-502](../plugin/US-502-storage-plugin.md)
+- 内容清单按 `contentHash` 唯一登记 `fileName` / `size` / `chunkSize` / `chunkHashes` / `sourceUrl`（服务器地址）；持有声明单独以 `(contentHash, holderId)` 记录获得/撤回，经 `rx-plugin-sync` 同步。`holderId` 必须关联认证宿主验证过的用户与设备，不能只用同一用户在多设备共用的 userId，也不能由客户端任意自报。与 `rx-plugin-storage` 的 `StorageFileMeta` 走 `SyncType.None`（本地专属、不上行）的路线**相反**，见 [US-502](../plugin/US-502-storage-plugin.md)
 - 清单可见范围与所在同步集合的读范围一致；跨租户隔离依赖部署级分离（US-029 只管写权限，不管读），不在本故事内实现读边界
 - 「谁曾声明持有 `contentHash=X`」的本地活查询来自持久清单，离线可答；是否当前可连接另由 presence/探测回答，不把缓存声明等同在线保证
 - 浏览器对等方信令：SDP / ICE candidate 经服务器**专用信令中转路由**转发（新端点；不复用实体失效通知通道）
@@ -65,7 +65,7 @@ epic-011 已由 owner 解锁（见[解锁记录](../../epics/epic-011-p2p-file-s
 | 3   | 两个浏览器对等方在同一内网                                                  | 发起连接                      | 经服务器信令完成 WebRTC 握手                                                                 | ✅   |
 | 4   | 两个桌面对等方在同一内网                                                    | 发起连接                      | 经 mDNS 发现完成 TCP 握手                                                                    | ⬜   |
 | 5   | 对端宣称持有 `contentHash=X` 但对端本地无此文件                             | 在已建立的会话上请求 X        | 该请求被拒，给出可诊断错误；会话保留，可继续请求对端确实持有的内容                           | ⬜   |
-| 6   | 清单行写入                                                                  | 观察同步                      | 走 `rxdb-plugin-sync` 上行，不新开通道                                                       | ✅   |
+| 6   | 清单行写入                                                                  | 观察同步                      | 走 `rx-plugin-sync` 上行，不新开通道                                                         | ✅   |
 | 7   | 持有者显式删除文件；另有 presence TTL 到期                                  | 查询持有者列表                | 显式删除撤回声明；TTL 到期仅使在线信息未知，持有声明保留，可经局域网探测重新确认             | ⬜   |
 | 8   | 同步服务器不可达已超过 presence TTL，两个桌面 peer 持有效离线凭据且文件仍在 | 查询并通过局域网发现/探测连接 | 持有声明保留、局域网可用 peer 仍能连接；不依赖服务端心跳续期，不触发同步心跳写入             | ⬜   |
 | 9   | 选定的认证宿主、合法用户的两台设备与伪造 token/设备标识                     | 写持有声明、请求信令与握手    | 两设备可分别撤回自己的持有声明；未认证及冒用设备均被服务端拒绝；记录认证入口与服务端交付归属 | ✅   |
@@ -74,7 +74,7 @@ epic-011 已由 owner 解锁（见[解锁记录](../../epics/epic-011-p2p-file-s
 
 浏览器半边在参考宿主 `apps/dev-rx-p2p` 上验收，运行方式与环境见 [US-707 验收证据](US-707-p2p-cross-runtime-e2e.md#验收证据)。
 
-- **AC#1 / AC#3 / AC#6**：[transfer.spec.ts](../../../apps/dev-rx-p2p-e2e/src/demo/transfer.spec.ts)「AC#1」。清单行写进本地库后经 `rxdb-plugin-sync` 与 Supabase 适配器上行，对端经 Realtime 通知拉取；两台设备经信令 Durable Object 完成 WebRTC 握手；下载方登记为持有者后两端互见。
+- **AC#1 / AC#3 / AC#6**：[transfer.spec.ts](../../../apps/dev-rx-p2p-e2e/src/demo/transfer.spec.ts)「AC#1」。清单行写进本地库后经 `rx-plugin-sync` 与 Supabase 适配器上行，对端经 Realtime 通知拉取；两台设备经信令 Durable Object 完成 WebRTC 握手；下载方登记为持有者后两端互见。
 - **AC#9**：[server-contract.spec.ts](../../../apps/dev-rx-p2p-e2e/src/demo/server-contract.spec.ts)。伪造 token 与冒用他人设备在信令 hello 阶段得到通用的 `unauthorized`；只能撤回自己设备的持有声明。认证入口与服务端交付归属见「开工前置」。
 - AC#4、#7、#8（桌面 mDNS、presence TTL、离线凭据）归 US-707 阶段 B；AC#2、#5 尚无宿主级用例。
 

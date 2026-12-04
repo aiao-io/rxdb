@@ -82,7 +82,7 @@ AC#3 遵守「无 fallback 兜底」：配置不完整时返回部分结构，�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；配置模型实体与选择条件解析
+- `packages/rx-plugin-bom/` — 待建；配置模型实体与选择条件解析
 
 ## References
 

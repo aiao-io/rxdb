@@ -112,7 +112,7 @@ AC#10 的三个预算值是测试输入，让「返回路径数」先于另两�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；展开与反查查询、可达性维护
+- `packages/rx-plugin-bom/` — 待建；展开与反查查询、可达性维护
 
 ## References
 

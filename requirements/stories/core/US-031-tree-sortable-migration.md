@@ -6,7 +6,7 @@ priority: Medium
 epic: epic-004-future-features
 created: 2026-10-03
 updated: 2026-10-09
-tags: [core, sortable, tree, rxdb-test, demo]
+tags: [core, sortable, tree, rx-test, demo]
 ---
 
 # 用户故事：树形实体迁移到排序模块
@@ -60,7 +60,7 @@ US-028 阶段 A + D 已提供所需的全部原语：按组创建追加、`Repos
 
 ### 新建可排序树实体，不改现有四个
 
-`rxdb-test` 的 `MenuSimple` / `MenuLarge` / `FileNode` / `FileLarge` 声明可空的 `sortOrder`，不满足 US-028 的非空校验；它们也不只是 demo 实体：
+`rx-test` 的 `MenuSimple` / `MenuLarge` / `FileNode` / `FileLarge` 声明可空的 `sortOrder`，不满足 US-028 的非空校验；它们也不只是 demo 实体：
 
 - **引擎改不了既有表的列。** 连接既有库时只经 [`RxDB.#ensureEntityTables`](../../../packages/rx/src/RxDB.ts) 补建缺失的表，没有实体改列的路径；SQLite 加 `NOT NULL` 要重建表（连带适配器维护的触发器与索引），`MigrationType.up(executor)` 做不了。原地改声明只会让新库建成 `NOT NULL`、旧库仍可空。
 - **适配器测试会整批失败。** [`menuIntegrationSuite`](../../../packages/rx-adapter-sqlite-core/src/__tests__/shared-menu.suite.ts)（electron、tauri conformance、sqlite、sqlite-wasm、sqliteai、wa-sqlite 六个 runner 共用）与 PGlite 的树测试经 `save()` 写入 `'a'`、`'1'`、`'special'` 这类非法键，声明 `manualOrder` 后门面的 [`assertMutationSortOrders`](../../../packages/rx/src/sortable/sortable-mutations.ts) 整批抛 `invalidKey`；不带 `orderBy` 的查询也改按 `[parentId, sortOrder, id]` 排序。
@@ -72,7 +72,7 @@ US-028 阶段 A + D 已提供所需的全部原语：按组创建追加、`Repos
 
 ### In Scope
 
-- `rxdb-test` 新增四个可排序树实体，列形状与索引 1:1 复刻 `MenuSimple` / `MenuLarge` / `FileNode` / `FileLarge`（含同级唯一索引、`(parentId, sortOrder)` 索引与 `FileNode` / `FileLarge` 的计算属性），另声明 `manualOrder: { groupBy: ['parentId'] }`、`sortOrder` 非空；注册进 `ENTITIES`
+- `rx-test` 新增四个可排序树实体，列形状与索引 1:1 复刻 `MenuSimple` / `MenuLarge` / `FileNode` / `FileLarge`（含同级唯一索引、`(parentId, sortOrder)` 索引与 `FileNode` / `FileLarge` 的计算属性），另声明 `manualOrder: { groupBy: ['parentId'] }`、`sortOrder` 非空；注册进 `ENTITIES`
 - 三端 demo 的树菜单（simple / virtual / lazy）与文件管理器（simple / virtual / lazy）改用新实体
 - 新建、批量添加、删除并提升子节点、同父与跨父拖放、拖进节点内部，排序键一律由 core 给出；手动顺序取自查询默认排序
 - 删除 demo 内算树排序键的代码、`sortOrder` 比较器副本、`rebalanceSortOrder` / `REORDER_NEEDED` 路径与 `catch → a0` 兜底
@@ -87,7 +87,7 @@ US-028 阶段 A + D 已提供所需的全部原语：按组创建追加、`Repos
 - 树查询（`findDescendants` 等适配器递归 CTE）的排序
 - `ISortableTreeEntity` 收窄为非空：新实体的 `sortOrder!: string` 已满足 `sortOrder?: SortOrderKey | null`，收窄会让不声明 `manualOrder` 的树实体编译失败（US-028 AC#8 / AC#9），没有病灶支撑
 - 文件管理器名称 / 类型 / 扩展名 / 大小等非手动排序模式的比较器（这些模式下的拖放写入在范围内，见 AC#6）
-- rxdb-model 实体模型页对新实体的手动排序：`children` 关联表钉住 `parentId`，手柄由 US-028 阶段 B 的 UI 启用谓词自动打开，本故事不另加验收
+- rx-model 实体模型页对新实体的手动排序：`children` 关联表钉住 `parentId`，手柄由 US-028 阶段 B 的 UI 启用谓词自动打开，本故事不另加验收
 
 ## 交付阶段
 
@@ -102,7 +102,7 @@ US-028 阶段 A + D 已提供所需的全部原语：按组创建追加、`Repos
 
 | #   | 前置条件                                                             | 操作                                                                                                                                                   | 预期结果                                                                                                                                                                                                                                | 状态 |
 | --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | `rxdb-test` 四个可排序树实体                                         | 元数据初始化；新库建表；不带 `orderBy` 查询；跑旧实体的现有测试                                                                                        | 校验通过，`sort_order` 建成 `NOT NULL`；不带 `orderBy` 按 `[parentId asc, sortOrder asc, id asc]`，根节点所在的 NULL 组在前；旧实体的 schema、默认查询顺序与写入行为不变，`menuIntegrationSuite`、PGlite 与 supabase 的树测试不改即通过 | ✅   |
+| 1   | `rx-test` 四个可排序树实体                                           | 元数据初始化；新库建表；不带 `orderBy` 查询；跑旧实体的现有测试                                                                                        | 校验通过，`sort_order` 建成 `NOT NULL`；不带 `orderBy` 按 `[parentId asc, sortOrder asc, id asc]`，根节点所在的 NULL 组在前；旧实体的 schema、默认查询顺序与写入行为不变，`menuIntegrationSuite`、PGlite 与 supabase 的树测试不改即通过 | ✅   |
 | 2   | 三端菜单与文件管理器 simple / virtual / lazy 六页改用新实体          | 新建根节点与子节点；文件管理器根级依次新建文件夹、文件、文件夹；在未展开、子节点未加载的父节点下新建；刷新页面                                         | 页面不传 `sortOrder`，新节点追加到同父末尾，文件与文件夹同属一组；刷新后顺序不变；三端一致                                                                                                                                              | ✅   |
 | 3   | 同上，同父下已有节点（文件管理器根级有排在最后一个文件之后的文件夹） | 批量添加菜单与文件；刷新页面                                                                                                                           | 同组按批内顺序排在同父原有节点之后，与原有节点不重序；批量生成不再写空串键；三端一致                                                                                                                                                    | ✅   |
 | 4   | 祖父 G 下有 P、Q，P 下有若干子节点                                   | 删除 P 并选择提升子节点；刷新页面                                                                                                                      | 子节点改挂 G 与删除 P 在一次提交内完成，子节点按原顺序追加到 G 组末尾（排在 Q 之后）；三端一致                                                                                                                                          | ✅   |
@@ -136,7 +136,7 @@ AC#2～#8 的三端验收是 Playwright 操作后刷新页面读回顺序（同 
 优化后 0.95 / 0.97 倍；测法与数字见 `specs/008-us031-sortable-tree-entities/research.md` R3。
 全量门禁 `pnpm test-all`（74 个项目的 lint / typecheck / test / test-browser / build / e2e）通过；三端 `tree-write-order.spec.ts` 以 `mode: 'serial'` 运行，并发分散到多个 worker 时会抢占本机 CPU、拖慢同批的 `search-refresh`（实测与对照见 `specs/008-us031-sortable-tree-entities/tasks.md` 基线备注）。
 既有库升级：用 `main` 构建的 Angular demo 建库后，再用本故事的代码打开同一个库。新树为空，新建可用，旧表行数不变，四张新表已补建。
-首轮走查暴露的引擎缺陷（技术笔记「既有库打开」）已修，门禁用例为 `rxdb-adapter-sqlite-wasm/src/__tests__/existing-db-new-entity.spec.ts`；
+首轮走查暴露的引擎缺陷（技术笔记「既有库打开」）已修，门禁用例为 `rx-adapter-sqlite-wasm/src/__tests__/existing-db-new-entity.spec.ts`；
 该修复在引擎层，三端共用；React / Vue 未另做浏览器走查。
 
 阶段 B 的证据（三端单测与 e2e 用例同名，`specs/009-us031-tree-drag-reorder/contracts/demo-drag-drop.md` §4、§5）：
@@ -164,7 +164,7 @@ AC#2～#8 的三端验收是 Playwright 操作后刷新页面读回顺序（同 
 - **分组字段经关系设置**：demo 有几处用 `parent$.set()` 改父节点；多对一关系的 `set()` 同步写外键（`relation-helper.ts`），core 读到的分组取值就是新父节点，与直接写 `parentId` 等价。
 - **失败处理**：`reorder()` 失败时抛 `SortOrderError` 且零写。树页面由活查询驱动，零写时界面本就停在库里的顺序（不同于 VTable，不会停在拖后的顺序），只需展示错误、清忙碌态。`staleTarget` / `notFound` 提示后重试即可；`corruptAnchor` 说明数据已脏，新实体只经 core 写入，正常不会出现。三端共用同一组提示与状态。
 - **撤销**：拖放改走主适配器事务后，history 里这一项的类型是 `TRANSACTION`（US-028「重排写入」），一次撤销仍恢复一次拖放；三端树页面的 e2e 不断言 history 项类型。
-- **新实体**：复刻还是继承旧实体由 plan 定，前提是不改旧实体的 schema；命名不得与 `rxdb-test/src/sortable/` 的契约夹具重名，注册约束同 US-028 技术笔记「新实体的注册与连带改动」（三端 `entity-model.spec.ts` 断言首个实体是 `Account`）。electron / tauri 不注册新实体（不渲染树页面）。
+- **新实体**：复刻还是继承旧实体由 plan 定，前提是不改旧实体的 schema；命名不得与 `rx-test/src/sortable/` 的契约夹具重名，注册约束同 US-028 技术笔记「新实体的注册与连带改动」（三端 `entity-model.spec.ts` 断言首个实体是 `Account`）。electron / tauri 不注册新实体（不渲染树页面）。
 - **连带变化**：
   - `DEMO_ENTITIES` 变了，备份与失败现场归档的结构指纹由实体清单算出（[`schemaFingerprintInput`](../../../packages/rx/src/backup/schema-fingerprint.ts)），本故事合入前导出的归档会按 `incompatible_archive` 拒绝恢复。
   - 实体模型页里新实体的默认列表顺序是 `[parentId, sortOrder, id]`；`children` 关联表钉住 `parentId`，自动出现拖拽手柄（见 Out of Scope）。

@@ -39,13 +39,13 @@ storage metadata 与应用作用域内的原生文件
 
 Tauri WebView 不支持安装 Chrome Manifest V3 扩展，因此本故事不承诺「把 CRX 装进 Tauri」。正确模型是复用
 [US-904](./US-904-devtools-native-storage-contract.md) 阶段 C 交付的面板与状态服务，在显式开发配置下
-创建标签固定的 `rxdb-devtools` 调试窗口：
+创建标签固定的 `rx-devtools` 调试窗口：
 
 ```text
 Tauri main WebView (@aiao/rx-devtools connector)
         | 版本化、双向、严格校验的定向 Tauri transport
         v
-rxdb-devtools WebView (共享 DevTools panel)
+rx-devtools WebView (共享 DevTools panel)
         | provider request
         v
 US-210 SQLite host / US-505 native file host
@@ -72,7 +72,7 @@ US-210 SQLite host / US-505 native file host
 
 **阶段 1 — 窗口与 transport**
 
-- `dev-rx-tauri` 在显式开发配置下创建唯一 `rxdb-devtools` WebView window，并加载共享 panel；关闭配置时
+- `dev-rx-tauri` 在显式开发配置下创建唯一 `rx-devtools` WebView window，并加载共享 panel；关闭配置时
   不注册窗口、快捷入口或调试权限
 - 在主 WebView connector 与调试 WebView 之间实现定向 v2 transport，绑定 session、sender identity、
   主窗口 label、调试窗口 label 和 provider owner；承载现有握手、实体查询、全部 `RX_EVENT_TYPES`、
@@ -80,7 +80,7 @@ US-210 SQLite host / US-505 native file host
 - 使用 US-904 阶段 B 的共享 fake `database` / `files` / `settings` providers 和 fixtures，验证所有消息、限额、
   capability/descriptor/mutation policy、transfer、snapshot、错误与生命周期，不复制 Tauri 私有 wire
 - dev/release 使用不同 capability 输入；release 产物不含调试窗口 bootstrap、专用 command 或只服务
-  `rxdb-devtools` label 的 capability
+  `rx-devtools` label 的 capability
 - wa-sqlite demo 按运行时**真实选中**的 `OPFSCoopSyncVFS`、`IDBBatchAtomicVFS` 或 `unavailable` 映射
   `opfs`、`idb`、`unavailable` 语义 provider，`runtime: tauri` 只用于显示，不能根据 adapter 名、URL 或
   平台猜测行为
@@ -124,7 +124,7 @@ US-210 SQLite host / US-505 native file host
 
 | #   | 前置条件                                                                  | 操作                                                             | 预期结果                                                                                                                                     | 状态 |
 | --- | ------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1   | 分别构建显式 dev 与 release 配置                                          | 检查产物并启动                                                   | dev 只创建一个 `rxdb-devtools` 窗口并握手；release 无入口、bootstrap、专用 command 和只服务该 label 的 capability                            | ✅   |
+| 1   | 分别构建显式 dev 与 release 配置                                          | 检查产物并启动                                                   | dev 只创建一个 `rx-devtools` 窗口并握手；release 无入口、bootstrap、专用 command 和只服务该 label 的 capability                              | ✅   |
 | 2   | 真实主窗口与调试窗口已打开                                                | 用共享 fake providers 执行查询、事件、授权、transfer 和 snapshot | US-904 阶段 B conformance 全部通过；Tauri 只适配 transport，不复制 panel、provider 类型、fixture、错误码或状态机                             | ✅   |
 | 3   | 非调试窗口、错误 sender/label，或合法 sender 伪造越权操作                 | 通过 transport 发送                                              | 错误身份在 WebView/transport/Rust 均拒绝；合法 sender 仍受 capability/descriptor/mutation policy 限制，session/label 不能充当授权            | ✅   |
 | 4   | session A 有订阅、请求和未完成传输                                        | 关闭窗口，以同 label 重开 B 并投递 A 消息                        | A 的资源释放，B 获得新 UUID v4 session 并拒绝全部旧身份、事件、响应与 chunk                                                                  | ✅   |
@@ -217,8 +217,8 @@ release 产物静态不含；`devtools-release-isolation.spec.ts` 已钉住三�
   决策；不得暴露通用 `invoke(command, payload)` 或广播未脱敏业务数据。
 - 每次创建窗口都由主 WebView connector/provider owner 在 HANDSHAKE 生成新 `sessionId`，panel 只回显，
   transport 将其绑定主窗口 label、调试窗口 label 和 provider owner；session 不是授权 secret，Rust 侧
-  不能仅凭可复用的 `rxdb-devtools` label 接受消息。
-- 调试窗口 capability 按 `rxdb-devtools` label 最小授权，不继承主窗口的 SQL / filesystem 权限；dev/release
+  不能仅凭可复用的 `rx-devtools` label 接受消息。
+- 调试窗口 capability 按 `rx-devtools` label 最小授权，不继承主窗口的 SQL / filesystem 权限；dev/release
   使用不同的 capability 输入，release 产物静态检查不得包含只服务调试窗口的授权、command 名或 bootstrap 入口。
   调试窗口 capability 只限制 Rust/WebView 权限，不能替代业务操作授权。
 - 主 WebView 是唯一 RxDB connector 与 provider owner；调试窗口不持有数据库连接与文件根句柄
@@ -253,7 +253,7 @@ release 产物静态不含；`devtools-release-isolation.spec.ts` 已钉住三�
 - `apps/dev-rx-tauri/src/` — 共享 panel bootstrap、Tauri transport adapter、provider 注册与开发入口
 - `apps/dev-rx-tauri/src-tauri/` — label/sender 绑定的窗口、消息桥、受限 Rust host 接线与 dev-only capability
 - `packages/rx-devtools/src/rxdb/` — 数据库域 provider：`devtools.init(rxdb, getEntityMetadata)` 直连应用 RxDB 实例
-  （调试窗口不打开数据库；`rxdb-adapter-tauri` 刻意零 DevTools 导出，SQLite 只由 Rust host 打开）
+  （调试窗口不打开数据库；`rx-adapter-tauri` 刻意零 DevTools 导出，SQLite 只由 Rust host 打开）
 - `packages/rx-plugin-storage/src/` — Tauri native files 调试 provider（含 snapshot 走查链）
 - `apps/dev-rx-tauri-e2e/` — 共享 project，由 US-210 / US-905 先开工者创建一次；本故事拥有窗口、
   transport、release 隔离、native provider、重启、安全边界与三平台 specs

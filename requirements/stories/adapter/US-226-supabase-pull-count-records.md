@@ -88,7 +88,7 @@ INVEST 检查清单:
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：待实现。AC#1、#8 由 SQL 回归套件（`rxdb-adapter-supabase:sql-security-regressions`）断言；AC#2～#7 由适配器真栈测试覆盖；AC#9 由 dev-rx-supabase-e2e 覆盖。
+验收证据：待实现。AC#1、#8 由 SQL 回归套件（`rx-adapter-supabase:sql-security-regressions`）断言；AC#2～#7 由适配器真栈测试覆盖；AC#9 由 dev-rx-supabase-e2e 覆盖。
 
 ## 技术笔记
 

@@ -6,7 +6,7 @@ priority: Low
 epic: epic-004-future-features
 created: 2026-09-20
 updated: 2026-10-06
-tags: [core, permission, model, rxdb-model]
+tags: [core, permission, model, rx-model]
 ---
 
 # 用户故事：实体操作权限模型
@@ -15,7 +15,7 @@ tags: [core, permission, model, rxdb-model]
 
 **作为** 模型开发者
 **我想要** 在实体定义上逐个操作（创建 / 更新 / 删除）声明它是否对用户开放
-**以便** 用户经公开写入口误写系统维护的实体（14 张系统表，或业务里只由同步 / 迁移写入的实体）时当场抛错并指名实体与操作，rxdb-model 的 Angular / React / Vue 绑定按同一份声明隐藏入口、呈现只读，而不是靠逐字段 readonly 与 `isSystemEntity()` 特判维系
+**以便** 用户经公开写入口误写系统维护的实体（14 张系统表，或业务里只由同步 / 迁移写入的实体）时当场抛错并指名实体与操作，rx-model 的 Angular / React / Vue 绑定按同一份声明隐藏入口、呈现只读，而不是靠逐字段 readonly 与 `isSystemEntity()` 特判维系
 
 定位是公开写入口上的**快速失败**，不是防御边界：适配器 / 执行器层的写不判定（见范围边界）。
 这与受信写门禁的定位一致，`trusted-write-scope.ts` 自述「这道门禁不是防御边界，是一致性契约」。
@@ -25,7 +25,7 @@ tags: [core, permission, model, rxdb-model]
 1. **系统表进了 demo 的实体目录。** `SchemaManager.init()` 把 `rxdb.systemEntities` 并进
    `config.entities`：核心 4 张（`CORE_SYSTEM_ENTITIES`）加 working-tree 插件经 `createSystemContribution()` 贡献的 10 张，
    都在 `rxdb` 命名空间。三个 demo 的实体目录都从 `config.entities` 构建，于是目录里多出一个 `rxdb` 分组、14 张表。
-   rxdb-model 现成的只读守卫都认行上的 `_readonly`：单元格编辑器与行删除在 `column-utils.ts`（`isReadonly()` 分支、
+   rx-model 现成的只读守卫都认行上的 `_readonly`：单元格编辑器与行删除在 `column-utils.ts`（`isReadonly()` 分支、
    `disabledEditorForReadonly`、`switchDisabledForReadonly`），
    拖拽在 `table-operations.ts`（`patchDragIconForReadonlyRows()`、`collectReorderedIds()`），
    粘贴与 Delete 键清空单元格在 `table-clipboard.ts`（`applyClipboard()`、`applySystemText()`、`collectDeleteWrites()`），
@@ -172,7 +172,7 @@ AC#1（未配置 `permissions` 的实体零变化）每个阶段都守住；阶�
 - 公开写入口判定：门面 `Repository` 的 `create()` / `update()` / `remove()` 与 `EntityManager.mutations()`（整批预检）；
   `PermissionDeniedError`
 - `permissions` 的 TSDoc：定位（快速失败，不是防御边界）、判定的入口、不判定的路径（Out of Scope 前四条）
-- rxdb-model 与 Angular / React / Vue 三个绑定的 UI 能力派生（按钮显隐、单元格 / 表单只读、详情模式、关系 Tab）
+- rx-model 与 Angular / React / Vue 三个绑定的 UI 能力派生（按钮显隐、单元格 / 表单只读、详情模式、关系 Tab）
 
 ### Out of Scope
 
@@ -211,19 +211,19 @@ AC#1（未配置 `permissions` 的实体零变化）每个阶段都守住；阶�
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-各条 AC 的证据（用例名可直接 grep；`rxdb` 指 `packages/rx/src/__tests__/entity/`）：
+各条 AC 的证据（用例名可直接 grep；`rx` 指 `packages/rx/src/__tests__/entity/`）：
 
 | AC     | 证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1      | `rxdb` 的 `entity-permissions-enforcement.spec.ts`「US-027 AC#1 未配置 permissions 的实体零变化」；`rxdb-model` 的 `entity-capabilities.spec.ts`「未声明 permissions：三个能力全开（AC#1）」；三端 `entity-list.real.spec`「未声明 permissions 的实体照常提供新增」；各包既有测试与三端 e2e 不回归                                                                                                                                                                                                           |
-| 2      | `rxdb` 的 `entity-permissions.spec.ts`「US-027 AC#2 非法值与未知键」，含「RxDB.init() 汇总后抛错，消息带实体名、键与非法值」                                                                                                                                                                                                                                                                                                                                                                                 |
+| 1      | `rx` 的 `entity-permissions-enforcement.spec.ts`「US-027 AC#1 未配置 permissions 的实体零变化」；`rx-model` 的 `entity-capabilities.spec.ts`「未声明 permissions：三个能力全开（AC#1）」；三端 `entity-list.real.spec`「未声明 permissions 的实体照常提供新增」；各包既有测试与三端 e2e 不回归                                                                                                                                                                                                               |
+| 2      | `rx` 的 `entity-permissions.spec.ts`「US-027 AC#2 非法值与未知键」，含「RxDB.init() 汇总后抛错，消息带实体名、键与非法值」                                                                                                                                                                                                                                                                                                                                                                                   |
 | 3      | 同文件「US-027 AC#3 按操作就近继承」                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | 4      | 同文件「US-027 AC#4 核心系统表声明」；working-tree 的 `system-entity-registration.spec.ts`「10 个类一律 namespace=rxdb、log=false，且表名与 data-model.md §1 一致」断言 `permissions` 等于 `SYSTEM_ENTITY_PERMISSIONS`                                                                                                                                                                                                                                                                                       |
 | 5      | 同文件「US-027 AC#5 插件贡献的系统表必须声明完整」，含「经 use() 贡献漏声明的系统表，init() 抛错」                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 6      | `rxdb` 的 `entity-permissions-enforcement.spec.ts`「US-027 AC#6 单条入口逐个拒绝」（门面、`EntityManager`、实体实例三类入口按操作参数化）；pglite 的 `entity-permissions.spec.ts`「AC#6 单条入口被拒后库里原样」                                                                                                                                                                                                                                                                                             |
+| 6      | `rx` 的 `entity-permissions-enforcement.spec.ts`「US-027 AC#6 单条入口逐个拒绝」（门面、`EntityManager`、实体实例三类入口按操作参数化）；pglite 的 `entity-permissions.spec.ts`「AC#6 单条入口被拒后库里原样」                                                                                                                                                                                                                                                                                               |
 | 7      | 同文件「US-027 AC#7 批量入口整批预检」；pglite 的「AC#7 批量与带出关联实体的单条 save() 整批被拒」                                                                                                                                                                                                                                                                                                                                                                                                           |
 | 8      | 同文件「US-027 AC#8 QueryCache 批次在任何写发出之前被拒」                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| 9      | pglite 的「AC#9 适配器 / 执行器层不判定」（`adapter.mutations()` 与 `transaction()` 执行器）；14 张系统表声明后 rxdb-plugin-sync / history / working-tree 全量测试不回归                                                                                                                                                                                                                                                                                                                                     |
+| 9      | pglite 的「AC#9 适配器 / 执行器层不判定」（`adapter.mutations()` 与 `transaction()` 执行器）；14 张系统表声明后 rx-plugin-sync / history / working-tree 全量测试不回归                                                                                                                                                                                                                                                                                                                                       |
 | 10～12 | 三端 `entity-list.real.spec`「US-027 新增 / 编辑 / 删除入口按实体 permissions 派生」（AC#10～12 各一条，删除与编辑都落库断言）；`column-utils.spec.ts`「readonly rows still show delete when the record can be deleted (update: system, US-027 AC#11)」与「editable rows hide delete …（delete: system, US-027 AC#12）」；三端 e2e「US-027 create / update / delete: system」三条（`AuditLog` / `Invoice` / `Contract`）。AC#11 的粘贴、拖拽、键盘切换走背景第 1 条的现成 `_readonly` 守卫，由其既有用例覆盖 |
 | 13、16 | `column-utils.spec.ts`「keeps only the view icon when the record cannot be deleted (delete hidden)」；三端 `entity-list.real.spec`「只读行（系统表）view-action 以 view 模式打开详情：字段只读、无保存入口」与「系统表整表只读：不提供新增，每一行都标 _readonly」；三端 e2e「系统表只读：无新增 / 删除入口，「查看」以 view 模式打开详情」（`RxDBBranch`）                                                                                                                                                  |
 | 14     | `build-editable-columns.spec.ts` 与 `form.spec.ts` 的「实体级权限不覆盖字段级只读 …（US-027 AC#14）」                                                                                                                                                                                                                                                                                                                                                                                                        |

@@ -186,7 +186,7 @@ AC#4 的「不留半生效状态」需要同一事务边界：一次 ECN 取消�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；ECN 实体与派生生效期
+- `packages/rx-plugin-bom/` — 待建；ECN 实体与派生生效期
 
 ## References
 

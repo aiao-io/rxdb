@@ -80,7 +80,7 @@
 先起隔离栈，再把文末「脚本」一节的 SQL 存成文件，从标准输入传给 db 容器（`docker ps` 里名字以 `rxdb-supabase-db-` 开头的那个）：
 
 ```bash
-pnpm nx run rxdb-adapter-supabase:test-env
+pnpm nx run rx-adapter-supabase:test-env
 docker exec -i <db 容器名> psql -U postgres -d postgres -At < <存下来的 SQL 文件>
 ```
 
@@ -98,7 +98,7 @@ docker exec -i <db 容器名> psql -U postgres -d postgres -At < <存下来的 S
 --   方案 B：分区日志带正文、按区由 RLS 裁决，行换区时把旧区的历史正文置空（改写前的首版写法）。
 -- 两套日志挂在同一张业务表上，由同一批写入驱动，逐个场景对比。
 --
--- 运行：先起隔离栈（pnpm nx run rxdb-adapter-supabase:test-env），再
+-- 运行：先起隔离栈（pnpm nx run rx-adapter-supabase:test-env），再
 --   docker exec -i <db 容器名> psql -U postgres -d postgres -At < <存下来的 SQL 文件>
 -- 全部对象建在事务里的 rxdb_spike schema，结尾 ROLLBACK，不留任何对象。
 -- 这是试验脚本，不是参考 SQL：函数名、表名与签名都不是定稿。

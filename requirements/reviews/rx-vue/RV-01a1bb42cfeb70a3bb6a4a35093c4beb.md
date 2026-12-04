@@ -1,12 +1,12 @@
 ---
 id: RV-01a1bb42cfeb70a3bb6a4a35093c4beb
 title: '无限滚动在途尾页被重锚后丢失加载编号，三端永久停在 loading'
-project: rxdb-vue
+project: rx-vue
 branch: refs/heads/codex/full-review-main-20261108
 range: project
 base_ref: null
 review_scopes: []
-scope_id: 'project:rxdb-vue'
+scope_id: 'project:rx-vue'
 status: Resolved
 severity: P2
 source_view: commit
@@ -22,8 +22,8 @@ anchors:
   - 'packages/rx-angular/src/InfiniteScrollingList.ts#commitPage'
   - 'packages/rx-react/src/useInfiniteScroll.ts#openPage'
 affected_projects:
-  - rxdb-angular
-  - rxdb-react
+  - rx-angular
+  - rx-react
 related_findings: []
 pr: null
 ---
@@ -86,7 +86,7 @@ pr: null
 - 状态：Open → Fixed
 - 结论：成立，P2 维持，三端都复现（不只是 Vue）。重锚统一传 `undefined` 编号，而原页已被退订，用户加载的结算责任就此丢失；复核中发现同一根因的第二条路径：上一页清空时丢弃尾页（`dropTrailing` / `#truncatePages`），若被丢的是在途的最新页，同样永远停在 `isLoading: true`。修法：页句柄记下「这页负责结算的用户加载编号」，重锚的替代页沿用被替换那页的编号；丢弃尾页时其中在途的最新加载由当前页代为结算。旧页正常重发（编号不是最新）仍不结束最新页 loading，原有用例不变。
 - 改动：React `packages/rx-react/src/useInfiniteScroll.ts`（`PageHandle.loadId`、`isLatestLoad`、重锚传 `next.loadId`、丢弃尾页时 `settles`）；Vue `packages/rx-vue/src/useInfiniteScroll.ts`（`PageHandle.loadId`、`finishLatestLoad` 收 `undefined`、重锚与丢弃同上）；Angular `packages/rx-angular/src/InfiniteScrollingList.ts`（`PageHandle.request`、`#settleRequest`、重锚传 `next.request`、`#truncatePages` 结算被丢的最新请求）。三端各新增同一组四条回归「在途页被重锚或丢弃时的加载结算」：替代页返回后结束加载且还能继续翻页、替代页失败时结束加载并报错、替代页无首值 complete 时结束加载并收敛 `hasMore`、上一页清空丢弃在途下一页时结束加载。
-- 验证：修复前红：rxdb-react `useInfiniteScroll.spec.ts` 4 条、rxdb-vue `useInfiniteScroll.spec.ts`（`--coverage.enabled=false`）4 条、rxdb-angular `InfiniteScrollingList.spec.ts` 4 条全部失败，均为 `isLoading` 停在 `true`。修复后绿：React 26 条、Vue 48 条、Angular 59 条通过；React 全部 node 单测 243 条通过；三端 `npx tsc -p tsconfig.lib.json --noEmit` / `tsconfig.spec.json --noEmit` 无错误，改动文件 eslint（max-warnings 0）通过。三端整包测试留到本组收尾统一跑。
+- 验证：修复前红：rx-react `useInfiniteScroll.spec.ts` 4 条、rx-vue `useInfiniteScroll.spec.ts`（`--coverage.enabled=false`）4 条、rx-angular `InfiniteScrollingList.spec.ts` 4 条全部失败，均为 `isLoading` 停在 `true`。修复后绿：React 26 条、Vue 48 条、Angular 59 条通过；React 全部 node 单测 243 条通过；三端 `npx tsc -p tsconfig.lib.json --noEmit` / `tsconfig.spec.json --noEmit` 无错误，改动文件 eslint（max-warnings 0）通过。三端整包测试留到本组收尾统一跑。
 - 剩余事项：无（三端已同时修复）；收尾复核。
 
 ### EV-01a1c0861ebe768c8b602973bdbb9de1：复核（部分，待主会话）
@@ -97,9 +97,9 @@ pr: null
 - 输入快照：工作区树 `d5fd4fd913ad3d439bb538504e32a6599ef5e0b8`（修复事件的输出快照）
 - 输出快照：工作区树 `bc1f2a85f04d66d2fe1d923c2cba3c8237b435c5`（`ai-review snapshot --worktree`，基于 `74da4983`（外部自动提交，含各组 WIP））
 - 状态：Fixed（不变）
-- 结论：三端绑定本身复核通过；经源码使用绑定的 React / Angular 消费者也已验证。Vue 侧消费者（`rxdb-model-vue` 的实体列表、`dev-rx-vue` 的 `TodoCursorPage`）经 `@aiao/rx-vue` 的 dist 导入，本轮禁止重建 dist，跑出来的是旧实现，因此暂不关闭。
-- 验证：`pnpm nx run rxdb-react:test`（17 个文件 245 条）、`rxdb-vue:test`（15 个文件 243 条）、`rxdb-angular:test`（13 个文件 271 条）均 `--exclude-task-dependencies --skip-nx-cache` 通过，`rxdb-react:test-browser` 18 条通过，三包整包 eslint 通过；`rxdb-model-react` 实体列表真实库用例 57 条、`rxdb-model-angular` 实体列表真实库用例 61 条通过（两次进程退出码 1 都来自 `rxdb-plugin-history/src/history-item-builder.ts:50` 的未处理异常，属别组范围）。
-- 剩余事项：主会话重建 `rxdb-vue` dist 后跑 `pnpm nx run rxdb-model-vue:test` 与 `pnpm nx run dev-rx-vue:test`（或 `pnpm test-all`），通过即可转 Resolved。
+- 结论：三端绑定本身复核通过；经源码使用绑定的 React / Angular 消费者也已验证。Vue 侧消费者（`rx-model-vue` 的实体列表、`dev-rx-vue` 的 `TodoCursorPage`）经 `@aiao/rx-vue` 的 dist 导入，本轮禁止重建 dist，跑出来的是旧实现，因此暂不关闭。
+- 验证：`pnpm nx run rx-react:test`（17 个文件 245 条）、`rx-vue:test`（15 个文件 243 条）、`rx-angular:test`（13 个文件 271 条）均 `--exclude-task-dependencies --skip-nx-cache` 通过，`rx-react:test-browser` 18 条通过，三包整包 eslint 通过；`rx-model-react` 实体列表真实库用例 57 条、`rx-model-angular` 实体列表真实库用例 61 条通过（两次进程退出码 1 都来自 `rx-plugin-history/src/history-item-builder.ts:50` 的未处理异常，属别组范围）。
+- 剩余事项：主会话重建 `rx-vue` dist 后跑 `pnpm nx run rx-model-vue:test` 与 `pnpm nx run dev-rx-vue:test`（或 `pnpm test-all`），通过即可转 Resolved。
 
 ### EV-01a1c25ec14f7d1f9583424602b39a3b：复核
 
@@ -110,5 +110,5 @@ pr: null
 - 输出快照：工作区树 `044e8370001ccbd4355dfbc5ef673d4ac730e326`（复核未改代码）
 - 状态：Fixed → Resolved
 - 结论：三端无限滚动在途页被重锚后正确结算加载编号。
-- 验证：`pnpm test-all`（`lint`、`typecheck`、`test`、`test-memory`、`test-browser`、`build`、`audit-lazy-backend`、`e2e` 共 101 个项目与 27 个依赖任务）最终一轮全部成功，退出码 0；`rxdb-react`、`rxdb-vue`、`rxdb-angular`、`rxdb-model-react`、`rxdb-model-vue`、`rxdb-model-angular` 的 `test` 与 `dev-rx-vue:test` 通过。
+- 验证：`pnpm test-all`（`lint`、`typecheck`、`test`、`test-memory`、`test-browser`、`build`、`audit-lazy-backend`、`e2e` 共 101 个项目与 27 个依赖任务）最终一轮全部成功，退出码 0；`rx-react`、`rx-vue`、`rx-angular`、`rx-model-react`、`rx-model-vue`、`rx-model-angular` 的 `test` 与 `dev-rx-vue:test` 通过。
 - 剩余事项：无。

@@ -78,7 +78,7 @@ AC#5 验证浏览实体与分区同步的实体同时工作，以 [US-033](US-03
 | #6     | [`website/docs/adapters/supabase.md`](../../../website/docs/adapters/supabase.md#规则之外的公开数据在线浏览) 的「规则之外的公开数据：在线浏览」与「RLS 自检」                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | 演示   | `dev-rx-supabase` 的 `/catalog`：访客在线浏览规则之外的公开商品、按名称筛选、一键把分类加进同步规则；远端 e2e [catalog-sync.spec.ts](../../../apps/dev-rx-supabase-e2e/src/catalog-sync.spec.ts)                                                                                                                                                                                                                                                                                                                                                                                                  |
 
-复验命令：先 `pnpm nx run rxdb-adapter-supabase:test-env`，再 `pnpm nx test rxdb-adapter-supabase -- --run public-catalog-browse rls-check-tables`；SQL 回归 `pnpm nx run rxdb-adapter-supabase:sql-security-regressions`。
+复验命令：先 `pnpm nx run rx-adapter-supabase:test-env`，再 `pnpm nx test rx-adapter-supabase -- --run public-catalog-browse rls-check-tables`；SQL 回归 `pnpm nx run rx-adapter-supabase:sql-security-regressions`。
 
 ## 技术笔记
 

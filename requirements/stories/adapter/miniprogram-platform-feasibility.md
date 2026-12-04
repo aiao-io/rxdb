@@ -204,7 +204,7 @@ Taro demo 走查跑在 Taro 4.2.1 上，Taro 4.3.0 + demo 去 babel 的构建在
 | 随机源   | `wx.getRandomValues`，异步回调，基础库 2.15.0 起，单次上限 1 MB。[文档](https://developers.weixin.qq.com/miniprogram/dev/api/device/crypto/wx.getRandomValues.html)。`/runtime` 用它预取同步随机池                                                                                                 |
 | 用户目录 | `wx.env.USER_DATA_PATH`                                                                                                                                                                                                                                                                            |
 | 持久化   | 有 `renameSync`（[文档](https://developers.weixin.qq.com/miniprogram/dev/api/file/FileSystemManager.renameSync.html)）；没有 `fsync`，没有文件锁。**崩溃恢复：无**                                                                                                                                 |
-| 实验     | `pnpm nx test rxdb-adapter-miniprogram`（真实 wasm + 微信文件 VFS fixture，CI 覆盖）；`pnpm nx run dev-rx-miniprogram-e2e:e2e-devtools`（微信开发者工具，不进 CI）。基础库下限取随机源的 2.15.0                                                                                                    |
+| 实验     | `pnpm nx test rx-adapter-miniprogram`（真实 wasm + 微信文件 VFS fixture，CI 覆盖）；`pnpm nx run dev-rx-miniprogram-e2e:e2e-devtools`（微信开发者工具，不进 CI）。基础库下限取随机源的 2.15.0                                                                                                      |
 
 ### 支付宝 `my` — supported（阶段 C 交付，依赖未文档化能力，Android 未验证）
 

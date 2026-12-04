@@ -1,19 +1,19 @@
 ---
 id: US-104
-title: rxdb-model 表单校验反馈与保存失败的展示（三端对称）
+title: rx-model 表单校验反馈与保存失败的展示（三端对称）
 status: Done
 priority: Medium
 epic: epic-004-future-features
 created: 2026-10-21
 updated: 2026-10-28
-tags: [framework, rxdb-model, tri-framework, validation]
+tags: [framework, rx-model, tri-framework, validation]
 ---
 
-# 用户故事：rxdb-model 表单校验反馈与保存失败的展示（三端对称）
+# 用户故事：rx-model 表单校验反馈与保存失败的展示（三端对称）
 
 ## 作为/我想要/以便
 
-**作为** 使用 rxdb-model 组件的工作台使用者
+**作为** 使用 rx-model 组件的工作台使用者
 **我想要** 提交非法表单或保存失败时在对话框内看到可读的反馈
 **以便** 知道哪条字段没通过、保存为什么失败，而不是点击保存后什么都没有发生
 

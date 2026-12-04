@@ -29,7 +29,7 @@ tags: [framework, angular]
 | 6   | `useFindByCursor` hook                                   | 游标分页                                | 返回正确的分页数据             | ✅   |
 | 7   | `InfiniteScrollingList` class / `useInfiniteScroll`      | 滚动到底部                              | 自动加载下一页                 | ✅   |
 | 8   | `useAction` / `useState` / `usePersistedState`           | 使用                                    | 支持 localStorage 状态管理     | ✅   |
-| 9   | Graph hooks；Tree hooks 在 `rxdb-plugin-tree-angular`    | 使用树形/图数据实体                     | 提供对应 API                   | ✅   |
+| 9   | Graph hooks；Tree hooks 在 `rx-plugin-tree-angular`      | 使用树形/图数据实体                     | 提供对应 API                   | ✅   |
 | 10  | `ChangeDetector` directive                               | 绑定到组件                              | 优化变更检测性能               | ✅   |
 | 11  | `provideRxDB` 收 `RxDBSource`                            | 传实例 / Promise / 工厂                 | 三端接受同一联合类型           | ✅   |
 | 12  | 数据库尚未就绪                                           | `useRxDB()` / `useRxDBOptional()`       | 前者抛错、后者返回 `undefined` | ✅   |

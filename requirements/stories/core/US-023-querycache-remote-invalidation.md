@@ -226,14 +226,14 @@ X 是否落在我的 `where` 里、以及**有没有别的行因为这次变更�
    一个与 QueryCache 毫无关系的 changelog 角标就会凭空 +1。
 
 `REMOTE_CHANGES_PENDING_EVENT` 这个常量确实躺在 [rxdb-events.ts](../../../packages/rx/src/rxdb-events.ts) 里、
-且不在 `RxDBEventMap` 中（[rxdb-devtools 的注释](../../../packages/rx-devtools/src/connector-events.ts)专门记过这件事），
+且不在 `RxDBEventMap` 中（[rx-devtools 的注释](../../../packages/rx-devtools/src/connector-events.ts)专门记过这件事），
 看起来正好可以认领——**不认领**。它的名字承诺的是「远端有变更**待拉取**」，那是 changelog 语义；
 QueryCache 没有 changelog，拉取的是 metadata 不是 changes。顺手填进 map 会把两条同步路径的状态搅在一起。
 
-**进 `RxDBEventMap` 会连带打断 `rxdb-devtools` 的编译，这是设计意图不是意外。**
+**进 `RxDBEventMap` 会连带打断 `rx-devtools` 的编译，这是设计意图不是意外。**
 [connector-events.ts](../../../packages/rx-devtools/src/connector-events.ts) 的订阅清单以
 `satisfies Record<keyof RxDBEventMap, boolean>` 收尾，注释写明这条编译期契约就是为了让上游新增事件时
-「直接编译失败，而不是静默漏掉」。所以本故事**必须**同改 `rxdb-devtools`，且取值为 `true`——
+「直接编译失败，而不是静默漏掉」。所以本故事**必须**同改 `rx-devtools`，且取值为 `true`——
 AC#24 要的面板计数本来就是这份可观测性，把新事件排除在 DevTools 之外与它自相矛盾。
 这一条进「实现文件」表（阶段 A），不是留给实现者撞上编译错误时现场决定。
 

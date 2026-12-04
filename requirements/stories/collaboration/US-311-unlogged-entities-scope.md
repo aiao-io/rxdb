@@ -81,7 +81,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 - 让 `log: false` 的写派发 CREATE / UPDATE / REMOVE 事件：各适配器的实体事件都只从变更日志派生，storage 自带 `watch()`。
   其中 REMOVE 后来由 [US-222](../adapter/US-222-unlogged-entity-delete-live-query.md) 补上
-- storage 文件转内容寻址：触发条件见 [epic-006 多检出位](../../epics/epic-006-working-tree-commits.md#rxdb-plugin-storage文件不进版本控制)
+- storage 文件转内容寻址：触发条件见 [epic-006 多检出位](../../epics/epic-006-working-tree-commits.md#rx-plugin-storage文件不进版本控制)
 - 多检出位的任何阶段
 
 ## 验收标准
@@ -103,8 +103,8 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-复验方式：AC 1～5 见 `pnpm nx test rxdb-plugin-workspace`（`describe('不收的实体：插件系统表与关闭变更日志的实体')`）与
-`pnpm nx run rxdb-plugin-workspace:test-browser`（「关闭变更日志的实体不进草稿缓存」）；AC 6～9 见 `pnpm nx test rxdb-plugin-working-tree`
+复验方式：AC 1～5 见 `pnpm nx test rx-plugin-workspace`（`describe('不收的实体：插件系统表与关闭变更日志的实体')`）与
+`pnpm nx run rx-plugin-workspace:test-browser`（「关闭变更日志的实体不进草稿缓存」）；AC 6～9 见 `pnpm nx test rx-plugin-working-tree`
 的 `untracked-domain.spec.ts`、`capture-runtime-mount-points.spec.ts` 与 `write-entry-matrix.spec.ts`；AC 10 见
 `pnpm nx e2e dev-rx-angular-e2e -- src/storage.spec.ts src/working-tree.spec.ts --grep 草稿缓存`，把 `RxDBPluginWorkspace.ts`
 换回改动前的版本时这两条各自报出泄漏的键（`storage:StorageFileMeta:*`；`rxdb:Commit:*` 等四条）；AC 12 见 `pnpm audit:*` 各项。

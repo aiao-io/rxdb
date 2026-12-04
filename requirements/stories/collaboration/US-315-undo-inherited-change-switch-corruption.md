@@ -109,7 +109,7 @@ owner 2026-10-20 定。撤销与重做的候选去掉「当前分支上、不晚
 - **不用分支表的活查询**：`RxDBBranch` 不写变更日志，适配器派不出它的事件——删分支看不见；来回切分支、再清库之后，`current_branch$`
   这类查询会停在旧分支上；常驻一条「全部分支」的查询还会被别人同条件的查询共用，把旧缓存发给它们。三样都在 PR #140 的 CI 上撞过
   （SQLite 系与 Tauri 的共享套件、sqlite / sqliteai 上的检出位一致性套件）。
-- **判定基准**：`MemoryBranchHistory.stateOf()`（`rxdb-plugin-history` 的测试夹具）按「撤销过的变更不算」正向重放出各分支的真实数据，
+- **判定基准**：`MemoryBranchHistory.stateOf()`（`rx-plugin-history` 的测试夹具）按「撤销过的变更不算」正向重放出各分支的真实数据，
   可以直接当对比、预览、切换增量三者的判定基准；今天三者在这个场景下都与它不符。
 - **与 US-314 的关系**：从提交建分支已经用提交时记下的回滚状态挡住「提交之后撤销过」的情形
   （`history_rewritten`，[`commit-fork-point.ts`](../../../packages/rx-plugin-working-tree/src/commit/commit-fork-point.ts)）；

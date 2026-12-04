@@ -26,7 +26,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** rxdb 插件的作者（含仓库内四个插件包与仓库外的第三方插件）
+**作为** rx 插件的作者（含仓库内四个插件包与仓库外的第三方插件）
 **我想要** 在 `install()` 里拿到一个作用域，把每个副作用和它的撤销方式写在一起
 **以便** 我不必再自建一套安装状态机与手工副作用清单，也不会因为契约里没有位置可写而漏掉撤销
 
@@ -79,7 +79,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 - **作用域层级**（D3）：连接纪元作用域 + 每次安装一个插件激活作用域
 - 安装**半途失败**时的资源回收语义（AC#12～#15）
 - `RxDB.repository()` 增加可选的 `scope` 形参，注册与撤销一次写完（D2）
-- 四个插件包迁移：`rxdb-plugin-storage` / `rxdb-plugin-search` / `rxdb-plugin-graph` / `rxdb-plugin-workspace`
+- 四个插件包迁移：`rx-plugin-storage` / `rx-plugin-search` / `rx-plugin-graph` / `rx-plugin-workspace`
 - 类型契约测试：锁住 `IRxDBPlugin` 的成员形状（因为 API 基线看不见成员签名变化，见 D4）
 - 插件作者文档与迁移说明
 

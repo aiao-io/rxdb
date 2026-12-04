@@ -102,7 +102,7 @@ AC#10 是它在路径维度上的同一要求：同一子装配经两条路径�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；三框架绑定
+- `packages/rx-plugin-bom/` — 待建；三框架绑定
 
 ## References
 

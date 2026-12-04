@@ -32,7 +32,7 @@ tags: [plugin, graph]
 
 - 装饰器：`@GraphEntity()` 扩展实体定义
 - 仓库：`GraphRepository` 提供图操作方法
-- 插件：`rxdb-plugin-graph` 遵循 `IRxDBPlugin` + `RxDBPluginBase` 模式
+- 插件：`rx-plugin-graph` 遵循 `IRxDBPlugin` + `RxDBPluginBase` 模式
 - Demo 覆盖：Angular/React/Vue 三端均有图数据演示
 
 ## 实现文件

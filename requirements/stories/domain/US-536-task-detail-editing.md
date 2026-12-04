@@ -36,7 +36,7 @@ tags: [domain, board, detail, label]
   `null`；清空存 `null`，不经 `Date` / UTC 时间戳转换。逾期由 UI 按本机日历日派生，早于今天
   才逾期、今天不逾期（[US-539](US-539-board-tri-framework-ui.md)），本故事只存值
 - **看板详情面板（自建）**：详情编辑服务在核心包，面板由三端看板绑定自建（[US-539](US-539-board-tri-framework-ui.md)），
-  不使用 rxdb-model 的 `EntityDetail`——它满足不了本故事的事务、草稿与纯日期要求，理由见技术笔记
+  不使用 rx-model 的 `EntityDetail`——它满足不了本故事的事务、草稿与纯日期要求，理由见技术笔记
 - **详情保存边界**：打开后只编辑内存草稿，选择已有标签也不立即写库；一次显式保存将标题、
   描述、截止日与标签关联差集放入同一个事务。取消、Esc、关闭或未改变内容的保存均零写，
   不新增历史；标签定义管理使用单独入口，不隐式夹在任务草稿中保存
@@ -87,7 +87,7 @@ tags: [domain, board, detail, label]
 
 ## 技术笔记
 
-**详情面板为什么自建。** 三端 rxdb-model 的 `EntityDetail` 是通用实体表单，和本故事的保存边界冲突，三端一致：
+**详情面板为什么自建。** 三端 rx-model 的 `EntityDetail` 是通用实体表单，和本故事的保存边界冲突，三端一致：
 
 - 编辑态在组件内部直接调用实体 `save()`（[`EntityDetailComponent`](../../../packages/rx-model-angular/src/entity-detail/entity-detail.ts)），
   `delegateSave` 只作用于新建态，没有保存回调可接领域服务；US-534 要求编辑不得绕过领域服务。
@@ -98,7 +98,7 @@ tags: [domain, board, detail, label]
   也没有自定义字段渲染入口。
 
 所以草稿、差集与一次保存的逻辑放在核心包的详情编辑服务，三端面板由看板绑定自建，只消费这份服务。
-不为单个 demo 给 rxdb-model 加编辑态委托保存、多对多草稿选择器与纯日期格式这类通用扩展点。
+不为单个 demo 给 rx-model 加编辑态委托保存、多对多草稿选择器与纯日期格式这类通用扩展点。
 
 **标签为什么是 board 级定义 + 多对多引用。** Trello 的标签是板级调色板，任务从板级标签里选。
 两级建模（`board_label` 1:N 属 board，`task_label` N:M 关联）与「task 直接存标签数组」的差别在
@@ -152,4 +152,4 @@ tags: [domain, board, detail, label]
 - [US-534 看板领域模型骨架](US-534-board-column-task-skeleton.md) — 前置：task 实体
 - [US-302 撤销/重做](../collaboration/US-302-undo-redo.md) — `undo()` / `redo()` 已交付语义（撤销范围是本次会话）
 - [US-027 实体操作权限模型](../core/US-027-entity-permission-model.md) — 公开写入口判定（编辑都走普通变更路径的底座）
-- [rxdb-model 实体模型库](../../../packages/rx-model/src/index.ts) — `EntityDetail` 不复用的依据见技术笔记
+- [rx-model 实体模型库](../../../packages/rx-model/src/index.ts) — `EntityDetail` 不复用的依据见技术笔记

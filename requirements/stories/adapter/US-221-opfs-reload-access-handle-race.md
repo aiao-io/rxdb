@@ -141,7 +141,7 @@ Web Lock 先释放、同步访问句柄后关闭，于是新页面落进上面�
 - `packages/rx-adapter-wa-sqlite/src/sqlite-load.utils.ts` — `openWaSqliteDatabase()`：逐个 VFS 表态是否重试（只有 `OPFSCoopSyncVFS`）；
   给 `OPFSCoopSyncVFS` 补上交出句柄的 `close()`
 - `packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts` — 运行时打开钩子 `WaSqliteClientRuntime.open()`：浏览器接重试，小程序只打开一次
-- `packages/rxdb-adapter-{sqlite-wasm,wa-sqlite}/src/__tests__/opfs-reload-race.spec.ts`、`opfs-handle-holder.worker.ts` — 真实 Worker 的确定性复现
+- `packages/rx-adapter-{sqlite-wasm,wa-sqlite}/src/__tests__/opfs-reload-race.spec.ts`、`opfs-handle-holder.worker.ts` — 真实 Worker 的确定性复现
 - `packages/rx-adapter-wa-sqlite/src/__tests__/sqlite-client-open-retry.spec.ts` — 哪些 VFS 重试、每次重试是一次完整打开的注入式用例
 - `apps/dev-rx-{angular,react,vue}/src/app/rxdb/db-connection.ts` — 启动时与路由守卫共用的连接，失败登记
 - `apps/dev-rx-{angular,react,vue}` 应用壳的 `DbConnectionAlert`；React 受守卫路由的 `RouteLoadError`

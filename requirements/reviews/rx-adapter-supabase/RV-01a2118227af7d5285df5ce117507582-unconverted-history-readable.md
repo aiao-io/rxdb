@@ -1,7 +1,7 @@
 ---
 id: RV-01a2118227af7d5285df5ce117507582
 title: '升级后未转分区的实体，历史日志正文对任意登录用户持续可读'
-project: 'rxdb-adapter-supabase'
+project: 'rx-adapter-supabase'
 status: Dismissed
 severity: 'P1'
 anchors:

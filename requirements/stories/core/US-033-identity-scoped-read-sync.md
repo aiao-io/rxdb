@@ -95,10 +95,10 @@ INVEST 检查清单:
 
 验收证据：
 
-- SQL 安全回归通过 `pnpm nx run rxdb-adapter-supabase:sql-security-regressions --output-style=static`，覆盖分区列、行换区、调用者分区、快照、增量拉取与 RLS。
-- `rxdb-plugin-sync` 测试通过 38 个文件、573 个测试，覆盖分区快照与增量、加入与退出分区、条件指纹、条件放宽与收窄、行换区、失败分区续拉、未推送本地变更保护、身份绑定与库名指纹。
-- `rxdb-adapter-supabase` 测试通过 47 个文件、679 个测试，review regression 通过 103 个测试，覆盖身份读取、按分区拉取、filter 约束与旧协议兼容。
-- 覆盖率门禁 `pnpm audit:coverage --check --projects=rxdb-plugin-sync,rxdb-adapter-supabase` 通过。`rxdb-plugin-sync` 的 statements / branches / functions / lines 为 94.97% / 87.73% / 95.40% / 96.24%，`rxdb-adapter-supabase` 为 93.98% / 85.98% / 95.71% / 95.54%。
+- SQL 安全回归通过 `pnpm nx run rx-adapter-supabase:sql-security-regressions --output-style=static`，覆盖分区列、行换区、调用者分区、快照、增量拉取与 RLS。
+- `rx-plugin-sync` 测试通过 38 个文件、573 个测试，覆盖分区快照与增量、加入与退出分区、条件指纹、条件放宽与收窄、行换区、失败分区续拉、未推送本地变更保护、身份绑定与库名指纹。
+- `rx-adapter-supabase` 测试通过 47 个文件、679 个测试，review regression 通过 103 个测试，覆盖身份读取、按分区拉取、filter 约束与旧协议兼容。
+- 覆盖率门禁 `pnpm audit:coverage --check --projects=rx-plugin-sync,rx-adapter-supabase` 通过。`rx-plugin-sync` 的 statements / branches / functions / lines 为 94.97% / 87.73% / 95.40% / 96.24%，`rx-adapter-supabase` 为 93.98% / 85.98% / 95.71% / 95.54%。
 - 基于 `64555bbc2` 的 affected 校验通过 98 个项目、83 个任务，命令为 `pnpm nx affected -t lint test typecheck --base=64555bbc2 --parallel=4 --nxBail --output-style=static`。
 - 文档验收对应 `website/docs/adapters/supabase.md` 与 `packages/rx-adapter-supabase/README.md`。
 

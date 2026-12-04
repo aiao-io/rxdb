@@ -6,7 +6,7 @@ priority: Low
 epic: epic-010-model-driven-admin-framework
 created: 2026-10-19
 updated: 2026-10-28
-tags: [domain, admin-framework, workbench, rxdb-model, e2e]
+tags: [domain, admin-framework, workbench, rx-model, e2e]
 ---
 
 # 用户故事：模型驱动数据工作台：预置 schema 的录入 / 编辑 / 筛选闭环
@@ -35,7 +35,7 @@ tags: [domain, admin-framework, workbench, rxdb-model, e2e]
 - 预置 2~3 个**有关联**的实体 schema（关联字段出现在筛选与详情里），只对声明可见的实体给出导航入口
 - 预置数据对应一个使用者会持续维护的轻量数据场景（如个人轻量事项 / 样例资产清单），录入 / 编辑闭环
   在该数据上验证——纯粹播放预置数据不能证明重复 CRUD 劳动已减少（优先级评审的反方结论）
-- 列表 / 详情 / 表单 / 筛选一律复用 rxdb-model 三框架组件与三端 demo 实体页已验证的用法，
+- 列表 / 详情 / 表单 / 筛选一律复用 rx-model 三框架组件与三端 demo 实体页已验证的用法，
   **不新增公共框架 API**——首版只做产品化组装；若组装中发现必须新增公共 API，需三端对称并另立 story
 - 实体操作入口按 `deriveEntityCapabilities` 派生（`both / system` 声明即权限真相源），工作台不引入
   角色 / owner / 行级隔离

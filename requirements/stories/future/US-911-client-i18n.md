@@ -6,7 +6,7 @@ priority: Medium
 epic: epic-004-future-features
 created: 2026-10-12
 updated: 2026-11-08
-tags: [i18n, rxdb-model, tri-framework, plugin]
+tags: [i18n, rx-model, tri-framework, plugin]
 ---
 
 # 用户故事：客户端国际化 / 本地化（UI 文案与 locale 状态）
@@ -14,7 +14,7 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 ## 作为/我想要/以便
 
 **作为** 使用 `@aiao/rx` 与 `@aiao/rx-model` 组件构建应用的开发者
-**我想要** 一套客户端国际化运行时——rxdb-model 组件的文案不再硬编码中文，语言偏好持久保存并驱动三框架重渲染、同源多 Tab 即时跟随，应用可注册自己的目录覆盖任意 key
+**我想要** 一套客户端国际化运行时——rx-model 组件的文案不再硬编码中文，语言偏好持久保存并驱动三框架重渲染、同源多 Tab 即时跟随，应用可注册自己的目录覆盖任意 key
 **以便** 把应用交付给非中文用户：离线首屏即正确语言、切换语言无需刷新、目录可远端分发，且数据语言（US-910）与 UI 语言共享同一份偏好与 fallback 链
 
 当前实现进入代码评审；A～D 已交付，偏好载体已按 A4/A5 的方案对照、历史隔离与通知证据冻结。实现与验收事实见下文。
@@ -36,7 +36,7 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 3. **目录三层合并：db 覆盖 > remote 远端 > bundle 默认。** 合并键 `(locale, namespace, key)`；
    远端目录与本地覆盖**分实体存储**，QueryCache orphan 清理只作用于远端实体，本地覆盖永不被远端
    覆盖或删除；空字符串是合法值、不触发 fallback。目录注册与远端合入时校验 ICU MessageFormat 语法，
-   非法条目拒绝（fail-fast）。rxdb-model 内置 zh-Hans 默认目录随包发布，不注册覆盖时默认渲染与现在
+   非法条目拒绝（fail-fast）。rx-model 内置 zh-Hans 默认目录随包发布，不注册覆盖时默认渲染与现在
    逐字一致（Never break userspace）；既有 options 参数（如 `buildEditableColumns` 的 `actionsTitle`）
    优先级高于目录。
 4. **本故事是 locale 规范化、fallback 算法与显示偏好接口的唯一需求源。** 数据翻译（US-910）消费同一份纯函数与偏好读接口，
@@ -45,7 +45,7 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 5. **小程序运行时明确排除，不写 fallback。** iOS JSCore 的 Intl 系列 API 缺失、仓库无真机探针；
    处理方式与搜索的 `unverified` 一致：明确声明不支持。真机 Intl 探针是**独立解锁条件**，不进入
    本故事任何阶段的 AC。
-6. **rxdb-model 框架无关核心走命令式 `t()`，三框架绑定走响应式 `useI18n()`。** 核心的 DOM 编辑器
+6. **rx-model 框架无关核心走命令式 `t()`，三框架绑定走响应式 `useI18n()`。** 核心的 DOM 编辑器
    （`TagsEditor` 等）没有框架生命周期，读注入的翻译函数，并**订阅 locale 变化刷新已打开编辑器的
    placeholder / hint / 错误文案**；绑定包只负责响应式生命周期与销毁清理，三端同签名
    （`tri-framework-check`）。
@@ -59,8 +59,8 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 - 设备偏好存储与通知适配（方案由阶段 A 冻结）、`MessageEntry` per-message 目录实体
 - 响应式 `locale$`、fallback 链与 BCP 47 canonicalization 纯函数
 - 三端 `useI18n()` 绑定（Angular signal 函数 / React hook / Vue composable），同签名同语义
-- rxdb-model 四包全部用户可见文案改 key（含编辑器提示、列头、详情 tab、空态），默认 zh-Hans 目录随包发布
-- 应用对 rxdb-model key 注册自有目录的覆盖能力
+- rx-model 四包全部用户可见文案改 key（含编辑器提示、列头、详情 tab、空态），默认 zh-Hans 目录随包发布
+- 应用对 rx-model key 注册自有目录的覆盖能力
 - 三端 demo 语言切换器（zh-Hans / en 至少两门）与对应 e2e
 - 阶段 D：目录经 QueryCache 远端分发、缺失 key 诊断实体、DevTools i18n 面板
 
@@ -71,7 +71,7 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 - 小程序运行时（解锁条件见设计决策 5）
 - 自研日期/数字格式化引擎（用平台 `Intl.*`）
 - Angular `$localize` 编译期方案（三框架不共享，违反对称铁律）
-- 已发布应用存量文案的自动迁移（rxdb-model 的 key 化随 1.0 前的发布窗口交付）
+- 已发布应用存量文案的自动迁移（rx-model 的 key 化随 1.0 前的发布窗口交付）
 - 语言列表的运行时动态注册（目录 locale 是数据可增删，但内置默认目录编译期固定）
 
 ## 交付阶段
@@ -80,7 +80,7 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 | ---- | -------------------------------------------------- | --------------------- | ----------------------------------------- | ---- |
 | A    | 文案盘点、共享 locale 算法、偏好存储与通知方案验证 | 立项授权              | A1～A5；选定方案满足历史隔离与跨 Tab 通知 | ✅   |
 | B    | i18n 核心与三端绑定                                | A；必要引擎前置已交付 | B1～B3                                    | ✅   |
-| C    | 当前 rxdb-model 文案接线与三端 demo                | B                     | C1～C4，包含当前列表视图设置及编辑器文案  | ✅   |
+| C    | 当前 rx-model 文案接线与三端 demo                  | B                     | C1～C4，包含当前列表视图设置及编辑器文案  | ✅   |
 | D    | 远端目录分发与诊断                                 | C；独立排期           | D1～D3                                    | ✅   |
 
 ## 前置依赖
@@ -95,13 +95,13 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 
 ### 阶段 A — 盘点与可行性验证（不改引擎、不改已发布组件）
 
-| #   | 前置条件                                                                                                 | 操作                                                                                                                  | 预期结果                                                                                                                                                                 | 状态 |
-| --- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
-| A1  | 盘点脚本/表覆盖 rxdb-model 四包与三端 demo 的全部用户可见字符串（**含 `.tsx` / `.html` / `.vue` 模板**） | 按表逐行复核：每行含 key、默认中文值、所在符号（`buildEditableColumns` / `buildDetailTabs` / 各 editor / 各模板文件） | 盘点表是后续改 key 的唯一清单；抽查任意 10 行，key 与符号一一对应，无遗漏的编辑器 hint / placeholder / 列头 / 空态 / 模板文案                                            | ✅   |
-| A2  | `intl-messageformat` 接入冒烟                                                                            | 在 web / electron / tauri / node 四类运行时跑插值、复数、select 用例                                                  | 四类运行时全绿；小程序排除结论在研究文档运行时矩阵中可复验（真机探针是独立解锁条件，不在本故事 AC 内）                                                                   | ✅   |
-| A3  | 目录合并与 fallback 纯函数单测                                                                           | db 覆盖 bundle、空字符串合法值、全链缺失、链去重、BCP 47 canonicalization 拒绝非法 locale                             | 合并优先级 db > bundle；共享查找函数全链缺失返回 `value: undefined`，UI `t()` 显示 key；空字符串不降级，父语言展开与链去重一致；canonicalization 后重复 locale fail-fast | ✅   |
-| A4  | 两个同源 tab；数据库启用历史、工作树和分支                                                               | 分别验证 PersistedState 与非版本化实体方案：首次初始化、tab A 切语言、tab B 订阅、刷新与销毁                          | tab B 即时收到 locale；刷新保持；并发初始化收敛；切语言不进入 undo/diff/commit，切分支/restore/discard 不回退；记录不满足项与最小前置                                    | ✅   |
-| A5  | A4 对照结果、US-910 的纯函数消费场景                                                                     | 冻结偏好存储、共享接口与包依赖方向                                                                                    | 保留满足合同且改动最小的方案；新增引擎能力有明确前置；无 UI、无数据库的调用方可复用同一 fallback 纯函数                                                                  | ✅   |
+| #   | 前置条件                                                                                               | 操作                                                                                                                  | 预期结果                                                                                                                                                                 | 状态 |
+| --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- |
+| A1  | 盘点脚本/表覆盖 rx-model 四包与三端 demo 的全部用户可见字符串（**含 `.tsx` / `.html` / `.vue` 模板**） | 按表逐行复核：每行含 key、默认中文值、所在符号（`buildEditableColumns` / `buildDetailTabs` / 各 editor / 各模板文件） | 盘点表是后续改 key 的唯一清单；抽查任意 10 行，key 与符号一一对应，无遗漏的编辑器 hint / placeholder / 列头 / 空态 / 模板文案                                            | ✅   |
+| A2  | `intl-messageformat` 接入冒烟                                                                          | 在 web / electron / tauri / node 四类运行时跑插值、复数、select 用例                                                  | 四类运行时全绿；小程序排除结论在研究文档运行时矩阵中可复验（真机探针是独立解锁条件，不在本故事 AC 内）                                                                   | ✅   |
+| A3  | 目录合并与 fallback 纯函数单测                                                                         | db 覆盖 bundle、空字符串合法值、全链缺失、链去重、BCP 47 canonicalization 拒绝非法 locale                             | 合并优先级 db > bundle；共享查找函数全链缺失返回 `value: undefined`，UI `t()` 显示 key；空字符串不降级，父语言展开与链去重一致；canonicalization 后重复 locale fail-fast | ✅   |
+| A4  | 两个同源 tab；数据库启用历史、工作树和分支                                                             | 分别验证 PersistedState 与非版本化实体方案：首次初始化、tab A 切语言、tab B 订阅、刷新与销毁                          | tab B 即时收到 locale；刷新保持；并发初始化收敛；切语言不进入 undo/diff/commit，切分支/restore/discard 不回退；记录不满足项与最小前置                                    | ✅   |
+| A5  | A4 对照结果、US-910 的纯函数消费场景                                                                   | 冻结偏好存储、共享接口与包依赖方向                                                                                    | 保留满足合同且改动最小的方案；新增引擎能力有明确前置；无 UI、无数据库的调用方可复用同一 fallback 纯函数                                                                  | ✅   |
 
 ### 阶段 B — `@aiao/rx-i18n` 核心与三端绑定
 
@@ -111,14 +111,14 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 | B2  | 三端绑定包就位 | 调用 `useI18n()`：`{ t, locale, availableLocales, setLocale, formatNumber, formatDate, formatRelativeTime }`               | 三端同签名同语义、`locale` / `availableLocales` 按**框架原生响应式类型**暴露（Angular `Signal` / React 状态 / Vue `Ref`），`setLocale()` 后所有订阅组件自动重渲染；组件销毁不泄漏订阅；`tri-framework-check` 通过                                                                                                                | ✅   |
 | B3  | 阶段 B 交付前  | 执行 lint / typecheck / test / build / coverage、补齐 API baseline                                                         | 新包覆盖率 ≥ 80%；TSDoc 齐备；零 ESLint 警告；`api-surface.mjs --check` 收录新导出                                                                                                                                                                                                                                               | ✅   |
 
-### 阶段 C — rxdb-model 去硬编码与三端 demo
+### 阶段 C — rx-model 去硬编码与三端 demo
 
 | #   | 前置条件                      | 操作                                                                                          | 预期结果                                                                                                                                                                                                  | 状态 |
 | --- | ----------------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| C1  | 阶段 B 完成，盘点表（A1）就绪 | rxdb-model 四包按盘点表替换为 key；内置 zh-Hans 目录随包发布                                  | 未注册任何覆盖时，三端组件默认渲染与改前**逐字一致**（快照测试）；既有 options 参数（`actionsTitle` 等）优先级高于目录；**已打开的 DOM 编辑器在语言切换后刷新 placeholder / hint / 错误文案**（无需重开） | ✅   |
-| C2  | C1 完成                       | 应用注册自有 en 目录覆盖 `rxdb-model.*` key                                                   | 覆盖生效且只影响被覆盖 key；未覆盖 key 回退 zh-Hans；重启后覆盖仍在（db 持久）                                                                                                                            | ✅   |
+| C1  | 阶段 B 完成，盘点表（A1）就绪 | rx-model 四包按盘点表替换为 key；内置 zh-Hans 目录随包发布                                    | 未注册任何覆盖时，三端组件默认渲染与改前**逐字一致**（快照测试）；既有 options 参数（`actionsTitle` 等）优先级高于目录；**已打开的 DOM 编辑器在语言切换后刷新 placeholder / hint / 错误文案**（无需重开） | ✅   |
+| C2  | C1 完成                       | 应用注册自有 en 目录覆盖 `rx-model.*` key                                                     | 覆盖生效且只影响被覆盖 key；未覆盖 key 回退 zh-Hans；重启后覆盖仍在（db 持久）                                                                                                                            | ✅   |
 | C3  | 三端 demo 接入                | 加语言切换器（zh-Hans / en）；e2e：切换 → 表头/按钮/提示即时变化 → 刷新后保持 → 第二 tab 跟随 | 三端 e2e 全绿；切换全程不刷新页面；数字/日期列按 locale 格式化可见（`formatDate` 至少一处落地）                                                                                                           | ✅   |
-| C4  | C1～C3 完成                   | 执行三端 parity 与全量门禁                                                                    | `tri-framework-check` 通过；rxdb-model 四包与 demo 的 affected lint / test / build / e2e 全绿                                                                                                             | ✅   |
+| C4  | C1～C3 完成                   | 执行三端 parity 与全量门禁                                                                    | `tri-framework-check` 通过；rx-model 四包与 demo 的 affected lint / test / build / e2e 全绿                                                                                                               | ✅   |
 
 ### 阶段 D — 目录远端分发与可观测（可选后置，独立关闭）
 
@@ -135,7 +135,7 @@ tags: [i18n, rxdb-model, tri-framework, plugin]
 ```text
 id         string primary key   // (locale|namespace|key) 确定性编码，禁止裸拼接
 locale     string               // BCP 47 canonical
-namespace  string               // 'rxdb-model' | 应用自定义
+namespace  string               // 'rx-model' | 应用自定义
 key        string
 value      string               // ICU MessageFormat 源文本；空字符串是合法值
 source     'bundle' | 'db' | 'remote'   // 诊断用，不参与合并

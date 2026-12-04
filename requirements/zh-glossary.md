@@ -58,7 +58,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 | ------------------ | -------------------- | -------------------------------------------------------------- |
 | 纪元               | rxdb / utils         | 一次 `init() → #shutdown()` 的连接生命周期                     |
 | 宿主               | 多个项目             | `host` 的上下文译法；需说明是 RxDB、应用、DOM 元素还是桌面进程 |
-| 活查询             | rxdb / rxdb-test     | 项目内既有术语（live query）                                   |
+| 活查询             | rxdb / rx-test       | 项目内既有术语（live query）                                   |
 | 同步水位线         | rxdb / supabase      | 每个实体的 `sinceId` 游标                                      |
 | 迁移执行标记       | rxdb                 | `rxdb_migration.name` 中已执行的迁移集合                       |
 | 系统版本标记       | rxdb                 | schema / change codec 的固定版本标记                           |
@@ -157,7 +157,7 @@ README、Rust、测试标题、API 标识符和用户可见文案不自动套用
 - 词：**吃掉**（`RxDBAdapterHttp.ts`、`transport.ts`）
 - 🔴 “吃掉”按语境改“丢掉”（用户选择被重连清掉）或“覆盖 / 截断”（URL 拼接丢掉 `/v1`）。
 
-### `packages/rx-plugin-working-tree` / `rxdb-plugin-querycache` / `rxdb-plugin-sync` / `rxdb-model*`
+### `packages/rx-plugin-working-tree` / `rx-plugin-querycache` / `rx-plugin-sync` / `rx-model*`
 
 - 这些包晚于本表建立，🔴 候选词命中较多；先按上文语义表逐处对线，命中位置用「检索命令」复核，不在此登记静态清单。
 

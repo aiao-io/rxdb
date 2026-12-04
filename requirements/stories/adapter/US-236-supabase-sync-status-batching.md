@@ -87,8 +87,8 @@ INVEST 检查清单:
 - AC#3、#6：`packages/rx-plugin-sync/src/__tests__/pending-counts.spec.ts`（同一张内存日志上比对批量、逐个与 `checkRepositoryUpdates`，含并发上限与分区撤销）。
 - AC#4：`packages/rx-plugin-sync/src/__tests__/get-all-repository-sync-status.spec.ts`、`pull-batch.spec.ts`；状态里列出系统表的公开契约见 `src/__tests__/contracts/sync-manager-api.spec.ts`。
 - AC#5：`packages/rx-plugin-sync/src/__tests__/pull-sync-infos.spec.ts`、`bucketed-pull.spec.ts`。
-- AC#7：`packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` 的 `bucketed-read-sync` 与 `sync-access-upgrade` 用例（`pnpm nx run rxdb-adapter-supabase:sql-security-regressions`）；适配器侧 `review-regressions.spec.ts` 的「批量登记信息与批量待拉数（US-236）」。
-- AC#8：`pnpm nx test rxdb-plugin-sync`；适配器只跑 mock 单测（整个 `rxdb-adapter-supabase:test` 会清掉 demo 数据）。
+- AC#7：`packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` 的 `bucketed-read-sync` 与 `sync-access-upgrade` 用例（`pnpm nx run rx-adapter-supabase:sql-security-regressions`）；适配器侧 `review-regressions.spec.ts` 的「批量登记信息与批量待拉数（US-236）」。
+- AC#8：`pnpm nx test rx-plugin-sync`；适配器只跑 mock 单测（整个 `rx-adapter-supabase:test` 会清掉 demo 数据）。
 
 ## 技术笔记
 

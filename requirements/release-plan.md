@@ -31,7 +31,7 @@
 
 ### ② 三个框架绑定包的破坏性变更
 
-`useWorkingTree` / `WorkingTreeResource` 从 `@aiao/rxdb-plugin-working-tree-{angular,react,vue}` 导入。它们在旧框架根包中从未正式发布，仍需为跟随 main 的消费者提供 import 迁移说明。
+`useWorkingTree` / `WorkingTreeResource` 从 `@aiao/rx-plugin-working-tree-{angular,react,vue}` 导入。它们在旧框架根包中从未正式发布，仍需为跟随 main 的消费者提供 import 迁移说明。
 
 ### ③ 已知影响：系统 schema 号抬升之后，旧客户端打不开升级过的库
 

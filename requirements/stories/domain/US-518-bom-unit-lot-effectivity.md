@@ -90,7 +90,7 @@ PG GiST 对数组没有默认运算符类，NULL 在 `EXCLUDE` 里又永不冲�
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；多维有效性解析
+- `packages/rx-plugin-bom/` — 待建；多维有效性解析
 
 ## References
 

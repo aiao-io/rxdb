@@ -95,7 +95,7 @@ UI 默认语言与实体默认内容语言可以不同。共享算法不要求�
 
 纯函数固定由 `@aiao/rx-i18n` 提供，`locale.ts` 不导入框架、数据库、宿主探测或存储。设备偏好读取使用已公开的 `I18nSettings` 与 `firstValueFrom(rxdb.entityManager.getRepository(I18nSettings).get('singleton'))`；数据侧仅消费 `devicePreferredLocale` / `deviceLocale`，调用 `buildLocaleChain()` 时显式提供实体的 `defaultLocale`，不继承 UI 存储的应用默认语言。无 UI、无数据库的调用方直接传入相同逻辑字段复用纯函数，不需要初始化运行时。
 
-依赖方向为数据翻译核心 → 框架无关 locale/偏好接口；不依赖 `rxdb-i18n-{angular,react,vue}` 或 `rxdb-model`，也不另建一份偏好实体或 fallback 算法。
+依赖方向为数据翻译核心 → 框架无关 locale/偏好接口；不依赖 `rx-i18n-{angular,react,vue}` 或 `rx-model`，也不另建一份偏好实体或 fallback 算法。
 
 ## 5. 数据模型
 
@@ -135,8 +135,8 @@ UI 缺失文案如何呈现、数据翻译如何返回缺失值，分别由两�
 
 | 运行时          | 验证入口                                                                                                                                         | 本机结果                                                                                    |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Node            | `pnpm nx test rxdb-i18n`，`src/runtime-smoke.spec.ts`                                                                                            | 通过共享断言                                                                                |
-| Web             | `pnpm nx run rxdb-i18n:test-browser`，真实 Chromium                                                                                              | 1 条通过                                                                                    |
+| Node            | `pnpm nx test rx-i18n`，`src/runtime-smoke.spec.ts`                                                                                              | 通过共享断言                                                                                |
+| Web             | `pnpm nx run rx-i18n:test-browser`，真实 Chromium                                                                                                | 1 条通过                                                                                    |
 | Electron 44.9.3 | `dev-rx-electron:electron-package-dir` 后运行 `dev-rx-electron-e2e:e2e --args='src/electron-smoke.spec.ts --grep=ICU' --excludeTaskDependencies` | 真实 `.app` 渲染页 1 条通过；冷打包 1 分 03 秒，运行 3.8 秒                                 |
 | Tauri 2.12.5    | `dev-rx-tauri:tauri-package-release` 后运行 `dev-rx-tauri-e2e:desktop-smoke --args='src/desktop-persistence.spec.ts' --excludeTaskDependencies`  | 真实 release WebView、Rust 自检 JSON 2 条通过；冷打包 4 分 41 秒，其中 Rust 编译 3 分 17 秒 |
 
@@ -150,7 +150,7 @@ UI 缺失文案如何呈现、数据翻译如何返回缺失值，分别由两�
 ## 8. 决策记录
 
 当前选型是 ICU MessageFormat 1 与框架无关格式化；目录来源、共享接口及可选分发范围以 US-911 为准。
-实现包为 `@aiao/rx-i18n` 与 `rxdb-i18n-{angular,react,vue}`；共享纯函数和偏好读取停留在框架无关核心，US-910 不依赖 UI 绑定。A4/A5 已验证当前实体方案的通知与历史边界。现有 PersistedState 缺跨 Tab 通知和非浏览器持久适配，本次不扩建第二套偏好存储；选用实体方案未增加引擎前置。本研究保留比较理由，演进过程由 Git 历史记录。
+实现包为 `@aiao/rx-i18n` 与 `rx-i18n-{angular,react,vue}`；共享纯函数和偏好读取停留在框架无关核心，US-910 不依赖 UI 绑定。A4/A5 已验证当前实体方案的通知与历史边界。现有 PersistedState 缺跨 Tab 通知和非浏览器持久适配，本次不扩建第二套偏好存储；选用实体方案未增加引擎前置。本研究保留比较理由，演进过程由 Git 历史记录。
 
 ## 参考
 

@@ -100,7 +100,7 @@ AC#4 拒绝而不归一化，与 [US-512](US-512-bom-substitute-group.md) AC#5 �
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；工序挂接与分摊
+- `packages/rx-plugin-bom/` — 待建；工序挂接与分摊
 
 ## References
 

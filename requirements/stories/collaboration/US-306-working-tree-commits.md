@@ -467,11 +467,11 @@ empty/loading/success/error 判定和恢复建议必须对称。不得让某一�
 | `packages/rx-plugin-working-tree/src/__tests__/`            | B    | CAS、幂等与 commit 后工作树清空                                                                           |
 | `packages/rx-plugin-working-tree/src/working-tree/testing/` | A/B  | `workingTreeCaptureConformanceSuite` / `workingTreeCommitConformanceSuite`                                |
 | 各 v1 本地 adapter                                          | A    | 事务内 trigger/capability 接入                                                                            |
-| `packages/rxdb-plugin-working-tree-{angular,react,vue}/`    | C    | `useWorkingTree()` 与 `WorkingTreeResource`                                                               |
+| `packages/rx-plugin-working-tree-{angular,react,vue}/`      | C    | `useWorkingTree()` 与 `WorkingTreeResource`                                                               |
 | `apps/dev-rx-{angular,react,vue}/`                          | C    | 对称演示与 E2E                                                                                            |
 | `benchmarks/node/working-tree/working-tree.bench.ts`        | C    | FR-026 的判定依据                                                                                         |
 | `benchmarks/reports/`                                       | C    | 冻结 reference 报告                                                                                       |
-| `website/docs/plugins/rxdb-plugin-working-tree/README.md`   | C    | 发布门禁 9 的公开文档（US5-AC8）；`website/docs/collaboration/README.md` 只放链接                         |
+| `website/docs/plugins/rx-plugin-working-tree/README.md`     | C    | 发布门禁 9 的公开文档（US5-AC8）；`website/docs/collaboration/README.md` 只放链接                         |
 | `requirements/api-baseline/rx-plugin-working-tree.json`     | A/B  | 新增公开类型登记                                                                                          |
 
 ## 依赖与参考

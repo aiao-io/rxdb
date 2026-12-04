@@ -1,12 +1,12 @@
 ---
 id: 'RV-01a1bbb2409b7bbea8e1ecf5bbc2ffd8'
 title: 'CLI 配置文档仍称 TreeRepository 内置，误导用户省略必需生成器'
-project: 'rxdb-client-generator'
+project: 'rx-client-generator'
 branch: 'refs/heads/codex/full-review-main-20261108'
 range: 'project'
 base_ref: null
 review_scopes: []
-scope_id: 'project:rxdb-client-generator'
+scope_id: 'project:rx-client-generator'
 status: 'Resolved'
 severity: 'P3'
 source_view: 'commit'
@@ -75,5 +75,5 @@ pr: null
 - 输出快照：工作区树 `f578406797ca9db6abb8c41c4fa50686c3cf9238`（`ai-review snapshot --worktree`，基于 `62cc9a51`（外部自动提交，含各组 WIP））
 - 状态：Fixed → Resolved
 - 结论：TSDoc 与构造器（只注册 `RepositoryMethodsGenerator`）、提示表（树 / 图规格）一致，示例同时给出 tree 与 graph 两条规格；包内 README 与网站 `client-generator.md` 不涉及该字段，无冲突表述。
-- 验证：整包 42 个文件 423 条全绿（含 `api-docs.spec.ts` 与 `known_repository_generators.spec.ts`）；`pnpm nx lint rxdb-client-generator --exclude-task-dependencies --skip-nx-cache` 通过。
+- 验证：整包 42 个文件 423 条全绿（含 `api-docs.spec.ts` 与 `known_repository_generators.spec.ts`）；`pnpm nx lint rx-client-generator --exclude-task-dependencies --skip-nx-cache` 通过。
 - 剩余事项：无。

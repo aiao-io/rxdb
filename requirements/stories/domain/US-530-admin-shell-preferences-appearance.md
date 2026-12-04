@@ -67,7 +67,7 @@ owner 于 2026-11-06 批准把 aiao-enterprise 偏好中心的外观、布局、
   [`buildDrawerModel`](../../../packages/rx-admin/src/preferences/drawer-model.ts) 把 schema 与当前值装配成抽屉视图模型，三端只渲染它。
 - 主题：[`computeThemeStyle`](../../../packages/rx-admin/src/theme/style.ts) 与 `computeRootAttributes` 把偏好换算成根节点属性与 CSS 变量，
   [`createBootstrapScript`](../../../packages/rx-admin/src/bootstrap.ts) 生成同逻辑的内联首屏脚本，应用在单测里断言 `index.html` 含该脚本以防漂移。
-- 表格主题：`rxdb-model` 的 `isDocumentDarkMode()` 读根节点计算后的 `color-scheme`（daisyUI 的每个主题都设置它），`observeDocumentTheme()`
+- 表格主题：`rx-model` 的 `isDocumentDarkMode()` 读根节点计算后的 `color-scheme`（daisyUI 的每个主题都设置它），`observeDocumentTheme()`
   在 `data-theme` / `style` / 系统明暗变化时通知三端表格重绘。
 - 原生 `<dialog>` 的关闭：Esc 同步触发 `cancel`，`close` 事件晚十余毫秒才到。三端都在 `cancel` 上立即回写、`close` 只在对话框确实关闭时回写，
   否则这段时间里的再次打开请求（如快捷键）会被迟到的 `close` 吞掉。
@@ -81,7 +81,7 @@ owner 于 2026-11-06 批准把 aiao-enterprise 偏好中心的外观、布局、
 - `packages/rx-admin/src/theme/`、`src/bootstrap.ts`、`src/store.ts`、`src/storage.ts`、`src/media.ts` — 主题目录与换算、首屏脚本、响应式存储与宿主抽象。
 - `packages/rx-admin/src/shell/` — `createAdminShell` 装配、根节点绑定、内置命令。
 - `packages/rx-admin/admin.css` — 三端共享的样式契约。
-- `packages/rxdb-admin-{react,vue,angular}/src/preferences/` — 三端偏好抽屉与控件。
+- `packages/rx-admin-{react,vue,angular}/src/preferences/` — 三端偏好抽屉与控件。
 - `packages/rx-model/src/entity-table/vtable/table-theme.ts` 与 `packages/rxdb-model-{angular,react,vue}/src/entity-table/` — 表格随主题重绘。
 - `apps/rxdb-admin-template-react/` — 外壳接入、首屏脚本与旧键迁移；`apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts`、`admin-shell.a11y.spec.ts` — 组合验收。
 

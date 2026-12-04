@@ -19,7 +19,7 @@ created: 2026-11-08
 updated: 2026-11-10
 anchors:
   - 'scripts/merge-vitest-reports.mjs'
-affected_projects: [rxdb-plugin-search, rxdb-plugin-storage]
+affected_projects: [rx-plugin-search, rx-plugin-storage]
 related_findings: []
 pr: null
 ---
@@ -81,7 +81,7 @@ pr: null
 - 结论：复核属实。`scripts/merge-vitest-reports.mjs:144`（`1b5fb4e4`）拿编码后的 `import.meta.url` 与手拼的 `file://${process.argv[1]}` 比，路径含空格（`%20`）时整个 CLI 分支被跳过、退出 0、不写任何产物。复核还发现第二种同样静默的情形：经符号链接启动时（macOS 的 `/var`、`/tmp` 都是链接），`import.meta.url` 是解析后的真实路径，与 `process.argv[1]` 也对不上。五个 test-browser 目标（search、storage、board、tree、replay）都经它合并报告，P2 维持，值得修。
 - 改动：`scripts/merge-vitest-reports.mjs:196` 入口判定改为 `pathToFileURL(realpathSync(process.argv[1])).href`，同时处理空格编码与符号链接；合并或读取失败照常以非零码退出（顶层 await 抛出）。仓库其余 CLI 用 `pathToFileURL(process.argv[1])`，空格没问题，只在经符号链接启动时有同样的局限，不在本记录范围。
 - 验证：修复前新用例「CLI 在带空格的路径下照常合并…」红：拷到 `repo dir/scripts/` 下启动后没有生成 `coverage-summary.json`（ENOENT）；只改成 `pathToFileURL(process.argv[1])` 时在 macOS 临时目录下仍红（符号链接），改用 `realpathSync` 后通过：成功时产出合并后的 summary 与 JUnit（`tests="2"`），输入目录不存在时非零退出、stderr 含 ENOENT。全文件 6/6 通过，`npx eslint --max-warnings=0` 通过。Windows 未验证（本机没有环境；`pathToFileURL` 本身处理盘符与反斜线）。
-- 剩余事项：收尾用 heavy.sh 跑一个 test-browser 消费者（`rxdb-plugin-replay`）端到端核对，并跑根项目 `test-scripts` / `lint` 后复核。
+- 剩余事项：收尾用 heavy.sh 跑一个 test-browser 消费者（`rx-plugin-replay`）端到端核对，并跑根项目 `test-scripts` / `lint` 后复核。
 
 ### EV-01a1c173110379b6b17b4edb27034562：复核
 

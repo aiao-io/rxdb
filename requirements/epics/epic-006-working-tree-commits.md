@@ -21,7 +21,7 @@ owner: jimmy
 
 ## 为什么是 Epic 而不是一个 Story
 
-这项能力横跨 `packages/rx-plugin-history/`、`packages/rx-plugin-working-tree/`、`packages/rx/src/system/`、`rxdb-plugin-workspace`、三个框架包和三个 demo，且没有任何一条 FR 可以在不落地存储布局的前提下单独验收——即"要么全做要么全不做"，单个 story 的 INVEST「Small」不成立。因此按可独立验收的闭环组织故事（范围见下方故事清单）；其中 [US-306](../stories/collaboration/US-306-working-tree-commits.md) 仍同时覆盖全部写入口、提交状态机、三框架和 benchmark，在文件内再切成「交付阶段 A/B/C」，每个阶段都能独立跑通「写入 → 刷新 → 读回」这条最小闭环。
+这项能力横跨 `packages/rx-plugin-history/`、`packages/rx-plugin-working-tree/`、`packages/rx/src/system/`、`rx-plugin-workspace`、三个框架包和三个 demo，且没有任何一条 FR 可以在不落地存储布局的前提下单独验收——即"要么全做要么全不做"，单个 story 的 INVEST「Small」不成立。因此按可独立验收的闭环组织故事（范围见下方故事清单）；其中 [US-306](../stories/collaboration/US-306-working-tree-commits.md) 仍同时覆盖全部写入口、提交状态机、三框架和 benchmark，在文件内再切成「交付阶段 A/B/C」，每个阶段都能独立跑通「写入 → 刷新 → 读回」这条最小闭环。
 
 ## 目标
 
@@ -50,7 +50,7 @@ owner: jimmy
 
 ## 术语（与既有 Workspace 插件的命名冲突处置）
 
-`Workspace` 前缀**已经被占用**：`@aiao/rx-plugin-workspace` 的 NEW 草稿缓存在 api-baseline 中导出了 `WorkspaceCacheEntry`、`WorkspaceCacheId`、`WorkspaceCorruptedEntry`、`WorkspaceFlushError`（见 [rxdb-plugin-workspace.json](../api-baseline/rx-plugin-workspace.json)）。若 Git working tree 也叫 workspace 并导出 `WorkspaceState` / `WorkspaceConflict`，同一个前缀就承载两个毫不相干的概念。因此禁止范围不止「与已删除导出同名同签名」，还包括「同前缀不同义」——后者才是真正会让读者读错代码的部分。
+`Workspace` 前缀**已经被占用**：`@aiao/rx-plugin-workspace` 的 NEW 草稿缓存在 api-baseline 中导出了 `WorkspaceCacheEntry`、`WorkspaceCacheId`、`WorkspaceCorruptedEntry`、`WorkspaceFlushError`（见 [rx-plugin-workspace.json](../api-baseline/rx-plugin-workspace.json)）。若 Git working tree 也叫 workspace 并导出 `WorkspaceState` / `WorkspaceConflict`，同一个前缀就承载两个毫不相干的概念。因此禁止范围不止「与已删除导出同名同签名」，还包括「同前缀不同义」——后者才是真正会让读者读错代码的部分。
 
 本 Epic 定死：
 
@@ -267,12 +267,12 @@ durable domain session 派生，v1 唯一来源是 `WorkingTreeRestoreSession` �
 
 **untracked（未版本化）**：只允许以下四类，**新增一类必须先改本节**，不得直接在写入口矩阵里加行：
 
-| untracked 对象                                                                                                             | 为什么不进版本控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| QueryCache 同步类型的实体                                                                                                  | 可从远端重建的缓存，不是用户编辑的结果；混进 commit 会让一次缓存刷新把工作树永久标成 dirty                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| 实体行上的 `remoteId`、同步水位、审计时间                                                                                  | 同步机制自身的簿记字段，不表达用户意图；回填它们是对实体行的 UPDATE，但不构成业务净变化                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| 插件在业务表上加装的**派生索引列**（PG FTS 的 `_fts`）                                                                     | 由数据库 trigger 从 tracked 字段实时算出的冗余投影，不是用户输入；源字段已经 tracked，再记一遍等于同一份内容进两次版本控制。列名 MUST 由插件静态声明并登记，不得由调用方任意指定                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 关闭变更日志（`@Entity({ log: false })`）的实体；目前只有 storage 插件的文件元数据 `StorageFileMeta`，连同它指向的文件内容 | 写不产生 `rxdb_change`：捕获、分支投影、历史与撤销、同步推送都建在变更日志上，一个也看不见它，「净变化能由 HEAD + `WorkingTreeEntry` 重放」对它不成立；判成 tracked 只会让批量写与 raw 写被拦、事务写静默放行，违反下面第二条不变量。storage 的文件内容另落在 OPFS 或本地文件系统、不在主库事务之内，只版本化元数据会让恢复与切分支把元数据带回旧状态，内容却是按路径覆盖后的最新字节或已删除，比不版本化更糟。需要随版本回溯的附件由应用层按不可变方式使用（新内容写新路径、不覆盖不删除）；转为内容寻址的触发条件见[多检出位对 storage 的影响](#rxdb-plugin-storage文件不进版本控制) |
+| untracked 对象                                                                                                             | 为什么不进版本控制                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| QueryCache 同步类型的实体                                                                                                  | 可从远端重建的缓存，不是用户编辑的结果；混进 commit 会让一次缓存刷新把工作树永久标成 dirty                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 实体行上的 `remoteId`、同步水位、审计时间                                                                                  | 同步机制自身的簿记字段，不表达用户意图；回填它们是对实体行的 UPDATE，但不构成业务净变化                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 插件在业务表上加装的**派生索引列**（PG FTS 的 `_fts`）                                                                     | 由数据库 trigger 从 tracked 字段实时算出的冗余投影，不是用户输入；源字段已经 tracked，再记一遍等于同一份内容进两次版本控制。列名 MUST 由插件静态声明并登记，不得由调用方任意指定                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 关闭变更日志（`@Entity({ log: false })`）的实体；目前只有 storage 插件的文件元数据 `StorageFileMeta`，连同它指向的文件内容 | 写不产生 `rxdb_change`：捕获、分支投影、历史与撤销、同步推送都建在变更日志上，一个也看不见它，「净变化能由 HEAD + `WorkingTreeEntry` 重放」对它不成立；判成 tracked 只会让批量写与 raw 写被拦、事务写静默放行，违反下面第二条不变量。storage 的文件内容另落在 OPFS 或本地文件系统、不在主库事务之内，只版本化元数据会让恢复与切分支把元数据带回旧状态，内容却是按路径覆盖后的最新字节或已删除，比不版本化更糟。需要随版本回溯的附件由应用层按不可变方式使用（新内容写新路径、不覆盖不删除）；转为内容寻址的触发条件见[多检出位对 storage 的影响](#rx-plugin-storage文件不进版本控制) |
 
 草稿缓存不在本表内——它**根本没进主库**，属于上一节四层对照里的 buffer 层，不需要 untracked 豁免。
 
@@ -414,8 +414,8 @@ Repository 拿不到同事务的原子边界，也覆盖不了同步与撤销路
 与本表的「行」一起刷新。40 行够一次重构在函数内挪位置，不够它挪出一个函数。
 
 **静态扫描跑在 `pnpm audit:callsite-drift`（[working-tree-callsite-drift.mjs](../../scripts/audit/working-tree-callsite-drift.mjs)）里**，
-扫的是整个 `packages/`——12 处声明与 8 处 QueryCache 批量写分散在 rxdb / rxdb-plugin-history / rxdb-plugin-sync /
-rxdb-plugin-working-tree / rxdb-plugin-querycache 五个包里，只扫单个包的门禁会全绿地什么都看不见。本表前 6 列由
+扫的是整个 `packages/`——12 处声明与 8 处 QueryCache 批量写分散在 rx / rx-plugin-history / rx-plugin-sync /
+rx-plugin-working-tree / rx-plugin-querycache 五个包里，只扫单个包的门禁会全绿地什么都看不见。本表前 6 列由
 [trusted-callsite-registry.spec.ts](../../packages/rx/src/__tests__/trusted-write/trusted-callsite-registry.spec.ts) 与登记表逐格比对
 （它另外断言核心自身零受信写、零批量写），第 7 列由 [trusted-callsite-capture.spec.ts](../../packages/rx-plugin-working-tree/src/__tests__/working-tree/trusted-callsite-capture.spec.ts)
 与捕获矩阵算出的结论比对；两份测试都当场解析本节原文，改措辞会让它们变红。
@@ -801,9 +801,9 @@ review 不接受冻结的中位数时，改这条例外或改设计，不得在�
    - `@aiao/rx` 的 [api-baseline](../api-baseline/rx.json) 新增导出（共享类型、选项、错误码）全部使用
      `Commit*` / `WorkingTree*` 前缀（`Index*` 已随暂存区一同裁掉，**不得新增该前缀的导出**）
    - `@aiao/rx-plugin-working-tree` 的 api-baseline 同样适用该正向前缀（它承载 `Commit*` / `WorkingTree*` 的主体导出）
-   - 框架包（`rxdb-angular` / `rxdb-react` / `rxdb-vue`，以及 `rxdb-plugin-working-tree-{angular,react,vue}`）的 api-baseline 只适用**负向**规则：
+   - 框架包（`rx-angular` / `rx-react` / `rx-vue`，以及 `rx-plugin-working-tree-{angular,react,vue}`）的 api-baseline 只适用**负向**规则：
      无 `Workspace*` 新导出、不复用既有 `SwitchBranchOptions`。框架侧运行时入口沿用仓库既有的 `use*` 约定
-     （`useRxDB` / `useFind` / …），因此 `rxdb-plugin-working-tree-{angular,react,vue}` 里的 `useWorkingTree()` 合规——**不得**用正向前缀规则去拦它，
+     （`useRxDB` / `useFind` / …），因此 `rx-plugin-working-tree-{angular,react,vue}` 里的 `useWorkingTree()` 合规——**不得**用正向前缀规则去拦它，
      那会拦下本 Epic 自己的核心交付物
    - 两层都适用横切约束 4（不复活旧导出）
 9. 公开文档说明**这 6 项**：数据库级显式启用、工作树与草稿缓存的区别、恢复语义、历史保留敏感旧值的风险、
@@ -948,7 +948,7 @@ US-312 提供分支对比与合并覆盖预览，US-313 提供完整只读数据
 
 两个插件都只有核心包、没有三端绑定，demo 直接调用；Vue demo 同时装了 history、storage、workspace 与工作树插件。
 
-#### rxdb-plugin-storage：文件不进版本控制
+#### rx-plugin-storage：文件不进版本控制
 
 **结论（owner 2026-10-14 确认）：storage 的文件现在不进版本控制**，归入[版本化域](#版本化域tracked--untracked)的第四类 untracked。
 这一类的判据是实体声明的 `log: false`，`StorageFileMeta` 是目前唯一的实例，理由写在那一节的表里。内容寻址等触发条件出现再做，见本节末。
@@ -984,7 +984,7 @@ US-312 提供分支对比与合并覆盖预览，US-313 提供完整只读数据
 **不能只把 `log: false` 改成 `true`**：那样只有元数据进版本控制，恢复与切分支会把元数据带回旧状态，
 内容却是按路径覆盖后的最新字节或已删除，比不版本化更糟。
 
-#### rxdb-plugin-workspace：受影响，改动小
+#### rx-plugin-workspace：受影响，改动小
 
 现状（读源码确认）：
 

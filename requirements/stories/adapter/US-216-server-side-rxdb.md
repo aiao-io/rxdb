@@ -33,10 +33,10 @@ INVEST 检查清单:
 
 本故事开工前，后端把 RuleGroup 手写翻译成 SQL（`compileRuleGroup` 在 `rule-group-to-sql.ts`，
 七个端点的 SQL 在 `recipes-store.ts`，如 `ORDER BY updatedAt, id`），而同一份 RuleGroup 语义在
-引擎里另有实现（`rxdb-adapter-sqlite-core` 的 `buildRuleGroup`）。两份实现的拉齐方式写在
+引擎里另有实现（`rx-adapter-sqlite-core` 的 `buildRuleGroup`）。两份实现的拉齐方式写在
 [参考后端 README](../../../apps/dev-rx-http-server/README.md) 的语义对齐声明里：
 
-> `contains` 用大小写敏感比较，与 `rxdb-adapter-sqlite-core` 的本地实现逐字一致。
+> `contains` 用大小写敏感比较，与 `rx-adapter-sqlite-core` 的本地实现逐字一致。
 
 任何一次引擎语义演进都要再手工复刻一遍；任何一次漏改都是「远端给了、本地滤掉」的空列表。
 
@@ -75,7 +75,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 - 病灶二：读 [recipe-schema.ts](../../../modules/recipes-domain/src/recipe-schema.ts) 与
   [recipe-entity.ts](../../../modules/recipes-domain/src/recipe-entity.ts) 源码实证。
 - 病灶三前半（引擎环境无关）：读核心包 `package.json` 依赖清单与 `Repository.ts` 方法签名；
-  pglite 的 Node 可用性由 `rxdb-adapter-pglite` 自身测试套件在 Node 环境全绿实证。
+  pglite 的 Node 可用性由 `rx-adapter-pglite` 自身测试套件在 Node 环境全绿实证。
 - 病灶三后半（sync 优先级）：源码实证 `getSyncConfig` 经 `EntitySyncResolver` 解析实例覆盖；「缺 remote 会被 US-021 拒绝」
   是 US-021 的验收行为，属既有结论引用。
 - wire 不变的总判据：本故事落地前后各跑一次 `dev-rx-http-server` 的 `server.spec.ts`（端点级契约，断言内容不变）
@@ -106,7 +106,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
   每请求审计身份）。「每请求审计身份」若需要 core 的按操作/事务级 context 覆盖，另立 core story
 - 水平扩展：两种模式的结论见 D9（共享真库 + 失效广播 / 主从复制）；本故事只交付单进程参考后端
 - CORS / 安全边界语义的任何变化（后端仍只监听 `127.0.0.1`）
-- 新的纯 Node `node:sqlite` **适配器包**：`NodeSqliteEngine` 已在 `rxdb-adapter-electron` 落地
+- 新的纯 Node `node:sqlite` **适配器包**：`NodeSqliteEngine` 已在 `rx-adapter-electron` 落地
   （`RxDBAdapterElectron extends RxDBAdapterSqliteBase`，Electron 专有的只是 host/IPC 分发，
   SQL 引擎与 sqlite-core 的仓储/查询层都不依赖 Electron），抽包是薄层提取——另立故事，本故事不阻塞于它
 - **Drizzle ORM 适配器**（真实多数据库连接）：暂不立项。不可替代的增量只有 MySQL；真实 PG 服务有更近的路
@@ -303,7 +303,7 @@ demo 的变更通知开关就是留给这类实验的。
   替换点收口后旧实例 `destroy`（释放 pglite 句柄）。
 - **`GET meta/version` 不迁移**：后端版本串与存储无关，端点原样保留。
 - **serve 的构建顺序**：`dev-rx-http-server` 走 Node 26 类型剥离直跑（无 build target），吃 `node_modules`
-  里已构建的 `@aiao/rx` 与 `rxdb-adapter-pglite` 的 dist，`serve` 本身不触发构建；e2e 经
+  里已构建的 `@aiao/rx` 与 `rx-adapter-pglite` 的 dist，`serve` 本身不触发构建；e2e 经
   `dev-rx-http-server:build-deps` 先把依赖树建好。
 - **共享模块的 project 配置**：`modules/recipes-domain` 按 `modules/` 既有先例注册为 Nx TS lib，
   依赖 `@aiao/rx`（类型 + 装饰器），不进 npm 发布范围。

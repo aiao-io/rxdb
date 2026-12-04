@@ -124,7 +124,7 @@ await db.destroy();
 - 状态：Fixed（不变）
 - 结论：核心侧修复有效：`pnpm nx run rxdb:test --exclude-task-dependencies --skip-nx-cache`（21:08:25 – 21:09:13，晚于本组全部代码改动）173 个文件，2815 通过 / 1 跳过，覆盖率 statements 95.86% / branches 92.76% / functions 96.14% / lines 96.52%；`rxdb:lint` 与 `tsc -p packages/rx/tsconfig.lib.json --noEmit` 通过。但「拆卸窗口内同名 `connect()` 等拆卸结束再引导」是公开生命周期语义的变化，三端绑定（Provider 卸载后立即重挂）、适配器与应用的测试经核心 **dist** 解析，本轮未重建 dist（并行规约禁止），必要的消费者验证尚未完成，暂不改为 Resolved。
 - 验证：见结论；消费者未跑。
-- 剩余事项：主会话重建核心 dist（`pnpm nx run-many -t build --projects='packages/*'`）后跑 `pnpm nx run-many -t test --projects=rxdb-react,rxdb-vue,rxdb-angular,rxdb-adapter-sqlite-core,rxdb-adapter-pglite,rxdb-adapter-wa-sqlite,rxdb-adapter-sqlite-wasm,rxdb-plugin-working-tree,rxdb-plugin-sync --parallel=1`，以及最终的 `pnpm test-all`；全绿后补 verify 事件改为 Resolved。
+- 剩余事项：主会话重建核心 dist（`pnpm nx run-many -t build --projects='packages/*'`）后跑 `pnpm nx run-many -t test --projects=rx-react,rx-vue,rx-angular,rx-adapter-sqlite-core,rx-adapter-pglite,rx-adapter-wa-sqlite,rx-adapter-sqlite-wasm,rx-plugin-working-tree,rx-plugin-sync --parallel=1`，以及最终的 `pnpm test-all`；全绿后补 verify 事件改为 Resolved。
 
 ### EV-01a1c25ebdc87789b83f1b688d40f345：复核
 
@@ -135,5 +135,5 @@ await db.destroy();
 - 输出快照：工作区树 `044e8370001ccbd4355dfbc5ef673d4ac730e326`（复核未改代码）
 - 状态：Fixed → Resolved
 - 结论：断连尚未完成时 connect() 等拆卸结束再重新引导，不再返回正在关闭的旧适配器。
-- 验证：`pnpm test-all`（`lint`、`typecheck`、`test`、`test-memory`、`test-browser`、`build`、`audit-lazy-backend`、`e2e` 共 101 个项目与 27 个依赖任务）最终一轮全部成功，退出码 0；核心 `rxdb:test` 178 个文件 / 2838 条通过（含新回归）；消费者 `rxdb-react`、`rxdb-vue`、`rxdb-angular`、`rxdb-adapter-sqlite-core`、`-pglite`、`-wa-sqlite`、`-sqlite-wasm`、`rxdb-plugin-working-tree`、`-sync` 的 `test` 在门禁中全部通过。
+- 验证：`pnpm test-all`（`lint`、`typecheck`、`test`、`test-memory`、`test-browser`、`build`、`audit-lazy-backend`、`e2e` 共 101 个项目与 27 个依赖任务）最终一轮全部成功，退出码 0；核心 `rxdb:test` 178 个文件 / 2838 条通过（含新回归）；消费者 `rx-react`、`rx-vue`、`rx-angular`、`rx-adapter-sqlite-core`、`-pglite`、`-wa-sqlite`、`-sqlite-wasm`、`rx-plugin-working-tree`、`-sync` 的 `test` 在门禁中全部通过。
 - 剩余事项：无。

@@ -137,7 +137,7 @@ priority 组 A/B/C 为 1/2/3，E1 于 11-01 把 B 改为 4、E2 于 12-01 把 C 
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；替代组实体与分摊计算
+- `packages/rx-plugin-bom/` — 待建；替代组实体与分摊计算
 
 ## References
 

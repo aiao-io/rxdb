@@ -61,8 +61,8 @@
 > [api-surface.mjs](../scripts/audit/api-surface.mjs) 的 `ASSET_SUBPATHS` 白名单里显式跳过，
 > 内容交由供应链审计守护。白名单双向核对：登记了包里已不存在的入口、或登记的包已退出扫描范围，同样门禁红。
 >
-> **该白名单当前登记 4 个包的 6 个入口**（见 `ASSET_SUBPATHS`）：`rxdb-adapter-miniprogram` 的
-> `./alipay-random-worker.js`、`rxdb-model-angular` 的 `./tailwind.css`、`rxdb-model-{react,vue}` 的
+> **该白名单当前登记 4 个包的 6 个入口**（见 `ASSET_SUBPATHS`）：`rx-adapter-miniprogram` 的
+> `./alipay-random-worker.js`、`rx-model-angular` 的 `./tailwind.css`、`rxdb-model-{react,vue}` 的
 > `./index.css` 与 `./tailwind.css`。均为无导出表面的资产入口，内容由供应链审计守护
 > （小程序 wasm 另见 [wa-sqlite-integrity.mjs](../scripts/audit/wa-sqlite-integrity.mjs)）。
 >
@@ -86,7 +86,7 @@
 
 ## 6. 实验性层级（1.0 冻结范围之外）
 
-全部公开包同号（清单见 `packages/`，除 `rxdb-test` 外都受 API 基线保护），但**不是每个入口都进 1.0 的兼容承诺**。下列能力标为实验性：破坏性变更不受第 3 节废弃周期约束，
+全部公开包同号（清单见 `packages/`，除 `rx-test` 外都受 API 基线保护），但**不是每个入口都进 1.0 的兼容承诺**。下列能力标为实验性：破坏性变更不受第 3 节废弃周期约束，
 只需在 changelog 与迁移指南注明。1.0 发布前必须把这份清单与 TSDoc `@experimental` 标注、各包 README 对齐。
 
 | 能力                                                          | 为什么是实验性                                                                                                           |

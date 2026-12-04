@@ -49,7 +49,7 @@ QueryCache 接线独立有价值：supabase 声明了 QueryCache ducks（[US-203
 
 以下是接线前的病灶清单，处置见 D1～D14 与验收标准。
 
-这不是「类还没写」。`QueryCacheEngine`（原名 `QueryCacheRepository`，现位于 `rxdb-plugin-querycache`）接线前只被单测直接 `new`（[QueryCacheEngine.spec.ts](../../../packages/rx-plugin-querycache/src/__tests__/QueryCacheEngine.spec.ts)）。**生产路径从不实例化它。**
+这不是「类还没写」。`QueryCacheEngine`（原名 `QueryCacheRepository`，现位于 `rx-plugin-querycache`）接线前只被单测直接 `new`（[QueryCacheEngine.spec.ts](../../../packages/rx-plugin-querycache/src/__tests__/QueryCacheEngine.spec.ts)）。**生产路径从不实例化它。**
 
 ### 病灶 1：配置了也不会生效
 
@@ -202,7 +202,7 @@ QueryCache 的 `find` 是 `fetchMetadata → diff → findByIds → upsertMany`�
 
 - **换 `config.class` 为 `QueryCacheEngine`**：静态入口从 8 个塌到 2 个，`await Entity.create()` 拿到 Observable。**否决**——直接破坏 AC#3 的比较基准与 `EntityManager.create/update/remove` 的 `await repository.create(...)` 契约。
 - **`QueryCacheEngine extends Repository`**：要同时满足两套 `find` 形参与两套返回类型，只能靠重载 + 运行时分支，把断层从调用方挪进类里。**否决**——违反「单一职责」，且 `_STATIC_METHODS` 的继承语义（每个子类自己写一份、不沿链累加）会让这层重载极易漏项。
-- **委托**：`meta.repository` 仍是 `'Repository'`，`config.class` 不变；统一 `Repository` 在构造期发现 `sync.type === QueryCache` 时把 `primary$` 接到引擎会话（`rxdb.getQueryCacheEngine().createSession()`，首次订阅时才建；未装 `rxdb-plugin-querycache` 则 `connect()` 抛 `RxDBMissingPluginError`），`find` 与写路径改道过去，返回值按 `IRepository` 的形状（Promise + 实体实例）适配。**采纳**。
+- **委托**：`meta.repository` 仍是 `'Repository'`，`config.class` 不变；统一 `Repository` 在构造期发现 `sync.type === QueryCache` 时把 `primary$` 接到引擎会话（`rxdb.getQueryCacheEngine().createSession()`，首次订阅时才建；未装 `rx-plugin-querycache` 则 `connect()` 抛 `RxDBMissingPluginError`），`find` 与写路径改道过去，返回值按 `IRepository` 的形状（Promise + 实体实例）适配。**采纳**。
 
 由此确定 QueryCache 实体的入口矩阵（AC#23）。**8 个入口全部支持**，不做 fail-fast：
 

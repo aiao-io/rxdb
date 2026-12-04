@@ -135,7 +135,7 @@ Object.keys(data[0] as object).filter(column => columnNames.has(column));
 AC#1/#2/#4/#5 由 [RxDBAdapterSqliteBase.spec.ts](../../../packages/rx-adapter-sqlite-core/src/__tests__/RxDBAdapterSqliteBase.spec.ts)
 里走真 `upsertMany` 的三条用例证实（AC#2 断言客户端一条 `INSERT INTO` 与一条 `BEGIN` 都没收到）；
 判据本身另有纯函数用例。AC#8 跑的是
-`rxdb-adapter-{wa-sqlite,sqlite-wasm,sqliteai,electron,tauri,supabase,pglite}` 与 `dev-rx-supabase`
+`rx-adapter-{wa-sqlite,sqlite-wasm,sqliteai,electron,tauri,supabase,pglite}` 与 `dev-rx-supabase`
 共 8 个项目，全绿（`Tests 685 / 767 / 35 / 659 / 568 / 47 / 1011 / 6` 全过）。
 AC#9 的门禁：`lint typecheck test build` 全绿，`Tests 1067 passed (47 files)`，
 覆盖率 96.3% stmts / 91.49% branches / 96.09% funcs / 97.22% lines。
@@ -147,13 +147,13 @@ AC#9 的门禁：`lint typecheck test build` 全绿，`Tests 1067 passed (47 fil
 - AC#4 的异构行集若不拦，会**绑 `undefined`** 而不是报错——`data[0]` 定了列清单，
   后续行按同一批键取值，取不到就是 `undefined`。落到 SQLite 上是 NULL，可空列因此被静默清空。
   这是同一处代码的相邻风险，一并收口（AC#4 已由 `RxDBAdapterSqliteBase.spec.ts` 的真 `upsertMany` 用例证实）。
-- 判定放核心包还是 `rxdb-adapter-sqlite-core`：契约是 QueryCache 的（核心概念），
+- 判定放核心包还是 `rx-adapter-sqlite-core`：契约是 QueryCache 的（核心概念），
   但可执行的判据（本地表的非空列集）在 sqlite-core 手里——已定案后者，见「设计结论」。
 - 别把这条校验塞进 `metadata-validate`：远端行的形状是运行期才知道的，不是元数据（对照 US-021 D1）。
 
 ### 设计结论
 
-- **判定落在 `rxdb-adapter-sqlite-core`**（D1 遗留的取舍，此处定案）。契约本身是 QueryCache 的
+- **判定落在 `rx-adapter-sqlite-core`**（D1 遗留的取舍，此处定案）。契约本身是 QueryCache 的
   概念，但可执行的判据是「`create_table_sql.ts` 会把哪些列建成 NOT NULL 且不给 DEFAULT」——
   那是各后端各自的规则（PGlite 的 DDL 就不同）。判据逐条对齐
   `create_table_column_sql`，模块 TSDoc 里写明两处必须同改。

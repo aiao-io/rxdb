@@ -12,7 +12,7 @@ owner: jimmy
 
 让「一段代码活多久」成为**可声明、可组合、可验证**的东西。
 
-改造前 rxdb 里每一个会产生副作用的构件——插件、网关、事件监听器、订阅、实例级属性注入——都各自维护
+改造前 rx 里每一个会产生副作用的构件——插件、网关、事件监听器、订阅、实例级属性注入——都各自维护
 一份「安装时做了什么 → 拆卸时逐一撤销」的手工账本。账本是自由格式的，编译器不检查，测试也很难覆盖，
 唯一的保证是作者当时记得写对称的那一半。本 Epic 把这份账本收敛成**一个原语**：登记副作用时就同时
 登记它的撤销方式，作用域结束时逆序自动释放。
@@ -127,9 +127,9 @@ epic-001~006 按**产品能力**分组（核心引擎、同步、UI、未来能�
 **已否决，不再评估**：
 
 - Cordis `Context` / `provide()` / Proxy trace、全局 Registry、thenable Fiber、HMR、长异步栈追踪；
-- `packages/timer` 的 `ctx.timeout()` / `interval()` / `throttle()` / `debounce()`：rxdb 核心里只有
+- `packages/timer` 的 `ctx.timeout()` / `interval()` / `throttle()` / `debounce()`：rx 核心里只有
   `reachability.ts` 与 `backup-queue.ts` 两处 `setTimeout`，都配对 `clearTimeout`，适配器的计时器由适配器自己的 `destroy()` 负责——不满足「病灶数 ≥ 抽象数」；
-- **`addEventListener()` 返回幂等 disposer**：Cordis 用它保证注册与撤销同处一点，rxdb 用
+- **`addEventListener()` 返回幂等 disposer**：Cordis 用它保证注册与撤销同处一点，rx 用
   `scope.acquire(() => { add; return () => remove; })` 拿到了同一个保证。`RxDB.addEventListener()` 保持返回
   `void`，改签名只是人体工学收益，背后没有症状。
 
@@ -139,7 +139,7 @@ epic-001~006 按**产品能力**分组（核心引擎、同步、UI、未来能�
   `plugin:${已安装插件名}`——而不是任意字符串键。（它在类型上是模板字面量类型，不是 TS `enum`；
   「封闭」指的是类别封闭，不是取值可枚举。）不提供 `ctx.provide()` 式的动态服务注册表。
   要扩大类别必须另起故事并说明理由。
-- **不引入 Proxy 追踪**。rxdb 已经有 `EntityProxy` 一层代理，再叠一层「谁在调用我」的 traceable 代理
+- **不引入 Proxy 追踪**。rx 已经有 `EntityProxy` 一层代理，再叠一层「谁在调用我」的 traceable 代理
   会让栈和调试同时变糟。作用域的归属靠**显式传参**（`install(scope)`），不靠调用方推断。
 - **不做长异步栈追踪**。「effect 出错时指回 `scope.effect()` 的调用点」是可独立交付的诊断增强，
   与本 Epic 的正确性目标正交。

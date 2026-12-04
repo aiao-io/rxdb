@@ -11,7 +11,7 @@
 仍需额外实现，首版边界与验收见文末。
 
 **一句话结论**：后台管理 = 看数据 + 提交数据的重复劳动；把 `EntityMetadata` 作为唯一真相源，
-从同一份 schema 派生表单、表格、查询构建器、校验、权限与审计——`rxdb-model` 四包与 demo 的
+从同一份 schema 派生表单、表格、查询构建器、校验、权限与审计——`rx-model` 四包与 demo 的
 实体页面已是半成品，本候选是全场立项门槛最低的候选。与
 [ai-native-builder](ai-native-builder.md) 是兄弟：一个确定性生成、一个 AI 生成。
 首版只承诺 Web；桌面可复用数据层，小程序 UI 与运行时均需独立验证，适配器存在不代表工作台可直接运行。
@@ -26,9 +26,9 @@ vben admin / ng-alain / Ant Design Pro（框架模板系）；Airtable（数据�
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 列表 / 分页 / 筛选 / 统计 | useFind / useFindByCursor / useCount + InfiniteScroll，响应式即时刷新                                                      | [capability-matrix](../capability-matrix.md) 跨框架矩阵                                                                                                                                                                                                                 |
 | 中文搜索                  | FTS5 + CJK bigram（`useSearch`）——列表搜索零成本                                                                           | [US-702](../stories/future/US-702-full-text-search.md)                                                                                                                                                                                                                  |
-| 表单三模式 + 校验         | `rxdb-model` entity-form（create / edit / view）+ 字段校验                                                                 | `@aiao/rx-model` 包                                                                                                                                                                                                                                                     |
-| 可编辑表格                | `rxdb-model` entity-table（VTable 15 种编辑器、剪贴板 / 键盘 / 拖拽重排）                                                  | `@aiao/rx-model` 包                                                                                                                                                                                                                                                     |
-| 可视化查询构建器          | `rxdb-model` query-builder（操作符注册表、即时校验、`toRxDBQuery`）                                                        | `@aiao/rx-model` 包                                                                                                                                                                                                                                                     |
+| 表单三模式 + 校验         | `rx-model` entity-form（create / edit / view）+ 字段校验                                                                   | `@aiao/rx-model` 包                                                                                                                                                                                                                                                     |
+| 可编辑表格                | `rx-model` entity-table（VTable 15 种编辑器、剪贴板 / 键盘 / 拖拽重排）                                                    | `@aiao/rx-model` 包                                                                                                                                                                                                                                                     |
+| 可视化查询构建器          | `rx-model` query-builder（操作符注册表、即时校验、`toRxDBQuery`）                                                          | `@aiao/rx-model` 包                                                                                                                                                                                                                                                     |
 | 数据库层校验              | 声明式约束 CHECK / 条件唯一 / 区间排他——同一份 schema，前后端校验不写两遍                                                  | [US-030](../stories/core/US-030-declarative-storage-constraints.md)                                                                                                                                                                                                     |
 | 权限                      | 实体操作入口约束（`both / system`）；按作用域的成员写权限已排期（US-029），读取按分区隔离（epic-015，Supabase）            | [US-027](../stories/core/US-027-entity-permission-model.md) · [US-029](../stories/core/US-029-rbac-owner-role-permission.md)                                                                                                                                            |
 | 审计（谁改了什么）        | working-tree commit graph——提交即 commit，带作者（调用方提供）/ 时间 / 消息、可 diff、可回滚；身份、授权与远程提交协议另做 | [epic-006](../epics/epic-006-working-tree-commits.md)                                                                                                                                                                                                                   |
@@ -58,13 +58,13 @@ vben admin / ng-alain / Ant Design Pro（框架模板系）；Airtable（数据�
 
 ## 引擎外成本
 
-- VTable（`@visactor/vtable`）组件库——已是 `rxdb-model` 的 peer 依赖，不算新增
+- VTable（`@visactor/vtable`）组件库——已是 `rx-model` 的 peer 依赖，不算新增
 - **无 LLM、无编译器沙箱**——全场引擎外成本最低的候选
 
 ## 与兄弟候选的关系
 
 - **[ai-native-builder](ai-native-builder.md)**：本候选是其「低代码数据应用」形态的确定性
-  版本——AI 生成器走的是同一个 `rxdb-model` 生成路径；本候选不需要 LLM
+  版本——AI 生成器走的是同一个 `rx-model` 生成路径；本候选不需要 LLM
 - 其余候选不重叠：本候选是开发者工具向，不是终端产品领域
 
 ## 首版边界与验收
@@ -86,7 +86,7 @@ vben admin / ng-alain / Ant Design Pro（框架模板系）；Airtable（数据�
 
 ## 立项前置
 
-无硬前置：`rxdb-model` 四包已交付、demo 实体列表 / 详情页已跑通（含 TDD spec）。唯一工作是
+无硬前置：`rx-model` 四包已交付、demo 实体列表 / 详情页已跑通（含 TDD spec）。唯一工作是
 产品化组装——布局 / 导航 / 权限接线 / 生成器模板打磨。
 
 ## 入场条件（什么信号才值得立项）

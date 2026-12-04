@@ -11,7 +11,7 @@
 sqlite-sync 是照搬 cr-sqlite 的 CRDT 扩展：冲突全部自动裁决、不留给用户，服务端绑定 SQLite Cloud 托管的 CloudSync，合并写入绕开 RxDB 引擎直接落表。
 这三点分别与 RxDB 的同步冲突方向（git 式、由用户裁决，见 [LiveStore 调研](livestore-research.md)的结论表）、服务端自主可控、引擎持有写入路径相冲突。
 
-对照中发现的拉取游标漏行问题，修复见下文 P0，状态以 [RV-01a1c49dee517814adf2e68788ad084e](reviews/rxdb-adapter-supabase/RV-01a1c49dee517814adf2e68788ad084e-pull-cursor-commit-order.md) 为准。
+对照中发现的拉取游标漏行问题，修复见下文 P0，状态以 [RV-01a1c49dee517814adf2e68788ad084e](reviews/rx-adapter-supabase/RV-01a1c49dee517814adf2e68788ad084e-pull-cursor-commit-order.md) 为准。
 
 | 日期       | 事项                            | 结论性质 | 记录                                                                                |
 | ---------- | ------------------------------- | -------- | ----------------------------------------------------------------------------------- |
@@ -22,7 +22,7 @@ sqlite-sync 是照搬 cr-sqlite 的 CRDT 扩展：冲突全部自动裁决、不
 ## 两个仓库是什么
 
 - **sqliteai/sqlite-wasm** 只是打包仓库：用 Emscripten 把官方 SQLite WASM 与 sync / vector / memory 三个扩展静态编进同一个 wasm，每条连接经 `sqlite3_auto_extension` 自动注册（源码实证，`wasm.c`）。
-  [rxdb-adapter-sqliteai](../packages/rx-adapter-sqliteai/README.md) 依赖它，sync 扩展一直在包里，代码里从未调用。扩展注册时只登记函数与虚拟表，库里没有 `cloudsync_init` 留下的配置就不建表、不读写（源码实证，`dbsync_register_functions`）。
+  [rx-adapter-sqliteai](../packages/rx-adapter-sqliteai/README.md) 依赖它，sync 扩展一直在包里，代码里从未调用。扩展注册时只登记函数与虚拟表，库里没有 `cloudsync_init` 留下的配置就不建表、不读写（源码实证，`dbsync_register_functions`）。
 - **sqliteai/sqlite-sync** 是同步本体：客户端扩展（SQLite）、服务端扩展（PostgreSQL，beta）与托管的 CloudSync 服务三件套，网络层编在客户端扩展里，以 SQL 函数暴露（`cloudsync_network_sync()` 等）。
 
 ## 现有能力对照
@@ -70,8 +70,8 @@ RxDB 的 Supabase 拉取以 `rxdb_change` 的自增 `id` 为游标，每次取 `
 复验（需本检出的隔离测试栈）：
 
 ```bash
-pnpm nx run rxdb-adapter-supabase:test-env
-pnpm nx test rxdb-adapter-supabase -- src/__tests__/pull-commit-order.spec.ts --coverage.enabled=false
+pnpm nx run rx-adapter-supabase:test-env
+pnpm nx test rx-adapter-supabase -- src/__tests__/pull-commit-order.spec.ts --coverage.enabled=false
 ```
 
 ## 可借鉴方向

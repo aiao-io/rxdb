@@ -139,7 +139,7 @@ manifest 记录结构依据（头、修订、发生项 ID），[US-511](US-511-b
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；视图解析查询与有效期约束
+- `packages/rx-plugin-bom/` — 待建；视图解析查询与有效期约束
 
 ## References
 

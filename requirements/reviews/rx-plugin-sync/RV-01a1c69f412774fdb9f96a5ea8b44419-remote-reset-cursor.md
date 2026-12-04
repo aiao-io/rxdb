@@ -1,7 +1,7 @@
 ---
 id: RV-01a1c69f412774fdb9f96a5ea8b44419
 title: '远端重建后拉取游标越过新库的全部 id，旧客户端静默拉空、推送照常'
-project: 'rxdb-plugin-sync'
+project: 'rx-plugin-sync'
 status: Fixed
 severity: 'P1'
 anchors:
@@ -13,8 +13,7 @@ anchors:
     'packages/rx/src/system/sync.ts#RxDBSync',
     'docker/sql/01-rxdb-system-tables.sql#rxdb_change'
   ]
-affected_projects:
-  ['rxdb', 'rxdb-adapter-supabase', 'rxdb-adapter-sqlite-core', 'rxdb-adapter-pglite', 'rxdb-adapter-http']
+affected_projects: ['rxdb', 'rx-adapter-supabase', 'rx-adapter-sqlite-core', 'rx-adapter-pglite', 'rx-adapter-http']
 related_findings: ['RV-01a1c49dee517814adf2e68788ad084e']
 found_on_branch: 'refs/heads/live-store'
 found_view: commit
@@ -69,7 +68,7 @@ pr: null
 - 输出快照：同输入（只加了用例）
 - 状态：未登记 → Open
 - 结论：成立。游标越过远端全部 `id` 之后，拉取静默拉空，推送照常，没有任何错误。
-- 验证：`pnpm nx test rxdb-adapter-supabase -- src/__tests__/remote-reset.spec.ts --coverage.enabled=false`，
+- 验证：`pnpm nx test rx-adapter-supabase -- src/__tests__/remote-reset.spec.ts --coverage.enabled=false`，
   断言拉取与推送应当报错，两条都失败：`promise resolved "{ repository: { …(2) }, …(11) }" instead of rejecting`。
 - 剩余事项：owner 拍板处理策略与身份的存放位置。
 
@@ -95,10 +94,10 @@ pr: null
   - 文档：新增 `website/docs/migration/supabase-remote-backend.md`（含索引与侧边栏），`sync.md` 新增远端重置一节，`adapters/supabase.md`、包 README、`CHANGELOG.md`。
 - 验证：
   - 修复前红：见发现事件；
-  - 修复后：`pnpm nx run rxdb-adapter-supabase:sql-security-regressions` 40 个用例逐个通过、全量单事务一轮通过；
-    `pnpm nx test rxdb-adapter-supabase --skip-nx-cache` 全量通过；`--skip-nx-cache` 跑过的单测：rxdb、rxdb-plugin-sync、rxdb-adapter-sqlite-core、
-    rxdb-adapter-pglite、rxdb-adapter-sqlite-wasm、rxdb-adapter-http、rxdb-adapter-wa-sqlite、rxdb-plugin-working-tree、rxdb-plugin-querycache、rxdb-plugin-history、
-    rxdb-devtools、rxdb-test，全部通过；改动涉及的包 lint 与 typecheck 通过。
+  - 修复后：`pnpm nx run rx-adapter-supabase:sql-security-regressions` 40 个用例逐个通过、全量单事务一轮通过；
+    `pnpm nx test rx-adapter-supabase --skip-nx-cache` 全量通过；`--skip-nx-cache` 跑过的单测：rxdb、rx-plugin-sync、rx-adapter-sqlite-core、
+    rx-adapter-pglite、rx-adapter-sqlite-wasm、rx-adapter-http、rx-adapter-wa-sqlite、rx-plugin-working-tree、rx-plugin-querycache、rx-plugin-history、
+    rx-devtools、rx-test，全部通过；改动涉及的包 lint 与 typecheck 通过。
 - 剩余事项：
   - 复核（verify）；
   - 已有部署按迁移说明先建表、重跑 02 与生产权限脚本，再升级客户端；
@@ -147,9 +146,9 @@ pr: null
   - 修复前红：新增 20 条用例，其中 15 条在旧实现上失败：同步插件 12 条（物化 6、拉取 2、批量拉取 2、推送 2）在 `e0fea72e` 的实现上失败；
     仓库同步 pull→push 边界那条把 `push-repository.ts` 换回 `e0fea72e` 的版本后失败；sqlite-wasm 两条端到端用例在旧 dist 上切换直接成功，物化出两个库拼起来的数据。
     其余 5 条是守卫（空轮与无待推不核对、未核实时不判漂移）与 `assertRemoteBackendIs()` 的直接用例；
-  - 修复后（Node 26，均 `--skip-nx-cache`）：`pnpm nx test rxdb-plugin-sync` 558 条通过，覆盖率 95.28 / 88.34 / 97.58 / 96.54；
-    `rxdb-adapter-sqlite-wasm` 1025 条通过、13 条跳过（前两轮全量各有一条 Worker 时序用例超时，`worker-lifecycle` 与 `shared-client`，不涉及同步，单跑通过）；
-    `rxdb-adapter-pglite` 1674 条通过；`rxdb-adapter-supabase` 真栈 664 条通过；两个改动包的 lint 与 typecheck、prettier、
+  - 修复后（Node 26，均 `--skip-nx-cache`）：`pnpm nx test rx-plugin-sync` 558 条通过，覆盖率 95.28 / 88.34 / 97.58 / 96.54；
+    `rx-adapter-sqlite-wasm` 1025 条通过、13 条跳过（前两轮全量各有一条 Worker 时序用例超时，`worker-lifecycle` 与 `shared-client`，不涉及同步，单跑通过）；
+    `rx-adapter-pglite` 1674 条通过；`rx-adapter-supabase` 真栈 664 条通过；两个改动包的 lint 与 typecheck、prettier、
     `package-graph --check`、`api-surface --check`、`requirements-consistency --check`、`check-doc-code` 通过。
 - 剩余事项：
   - 复核（verify）；
@@ -181,5 +180,5 @@ pr: null
 - 输出快照：同输入（只写评审记录）
 - 状态：Fixed（不变）
 - 结论：上一事件的核验属实。推送入口 `packages/rx-plugin-sync/src/SyncManager.ts:433` 的 `verifyRemoteBackend()` 与回执落库前 `packages/rx-plugin-sync/src/push-repository.ts:1176` 的再核对都在。服务端 `rxdb_mutations` 内原子比对远端身份仍未实现，保留为已知后续是合理的：窗口只在运维重建与推送 RPC 之间的竞态里；「远端地址配错到别的项目」由入口核对挡住；被写进新库的那一批本地不记账，改绑后幂等重推。本会话对同步插件的改动（`RV-01a21194e6b6742e98c9d90c0a3e6270`、`RV-01a2118227d9715ab33e8ef2556bb4b6` 的修复）不碰这两处核对。
-- 验证：静态阅读上述行号；`pnpm nx run-many -t test --projects=rxdb,rxdb-plugin-sync --skip-nx-cache --parallel=1` 通过（rxdb-plugin-sync 39 个文件 619 条，含 `remote-backend.spec.ts`、`push-pull-protocol.integration.spec.ts` 的远端重建用例）。未跑 `rxdb-adapter-supabase` 真栈 `remote-reset.spec.ts` 与 `pnpm test-all`，所以不转 Resolved。
+- 验证：静态阅读上述行号；`pnpm nx run-many -t test --projects=rxdb,rx-plugin-sync --skip-nx-cache --parallel=1` 通过（rx-plugin-sync 39 个文件 619 条，含 `remote-backend.spec.ts`、`push-pull-protocol.integration.spec.ts` 的远端重建用例）。未跑 `rx-adapter-supabase` 真栈 `remote-reset.spec.ts` 与 `pnpm test-all`，所以不转 Resolved。
 - 剩余事项：不变：需要 Resolved 时按全量门禁复核；服务端原子比对需要时另立故事。

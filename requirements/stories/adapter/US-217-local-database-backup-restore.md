@@ -42,7 +42,7 @@ Electron SQLite、Electron PGlite 与 Tauri SQLite 的故事均将数据库导�
 PGlite 自带的 `dumpDataDir()` / `loadDataDir` 在仓内也没有调用方，复验：
 `grep -rlE 'dumpDataDir|loadDataDir' packages/*/src apps/*/src --include='*.ts'` 无结果。
 
-本故事只认领数据库快照与恢复。`rxdb-plugin-storage` 管理的外置文件内容不属于数据库归档；
+本故事只认领数据库快照与恢复。`rx-plugin-storage` 管理的外置文件内容不属于数据库归档；
 调用方必须能识别该限制，不能在外置文件未备份时报告“完整应用备份成功”。
 
 加密库的认证域由 [`RxDBAdapterPGlite.#initEncryption()`](../../../packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts)
@@ -78,7 +78,7 @@ AC#1～14 是公共契约，从阶段 A 起执行，后续每个新增支持组�
 - 覆盖或合并非空数据库、选择性恢复实体、JSON / CSV 导入导出。
 - 加密认证域更名、密钥轮换、恢复时解密再加密；密钥生命周期仍由 [US-803](../future/US-803-local-encryption.md) 管理。
 - 远端权威适配器（HTTP / Supabase）及实验性微信小程序适配器。
-- `rxdb-plugin-storage` 的外置文件本体、任意应用文件、整机 / 应用设置备份。
+- `rx-plugin-storage` 的外置文件本体、任意应用文件、整机 / 应用设置备份。
 - 损坏数据库的自动修复；损坏或不完整归档只允许拒绝，不得猜测性恢复。
 - 桌面任意路径授权、系统文件选择器和备份 UI；调用方提供受控的输入 / 输出流及目标位置。
 
@@ -143,7 +143,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 |  11 | 公共 | 有效归档正在恢复到持久化目标                                              | 在数据写入、验证、持久化及对外可见的边界前后强制结束进程或 Worker，再用新实例打开目标                  | 只能得到完整且已验证的数据库，或可判别的未完成状态；未完成状态能安全清理并重新恢复；半恢复库不会被连接或自动初始化掩盖       |  ✅  |
 |  12 | 公共 | 同一目标存在竞争访问                                                      | 测试两次恢复并发，以及取得独占权前、恢复期间其他实例 / 标签页 / 窗口 / 进程发起连接                    | 同时最多一个操作拥有目标；竞争请求明确拒绝；独占覆盖空状态检查到完成或失败处理，不存在检查后被连接的窗口                     |  ✅  |
 |  13 | 公共 | 加密归档含原认证域及 keyring 非秘密元数据                                 | 分别恢复到同认证域的新位置，以及认证域不同的目标                                                       | 前者恢复后保持锁定并可用原密钥解锁，salt / kid / verifier 等完整保留；后者在写入目标库前拒绝，不尝试重新加密                 |  ✅  |
-|  14 | 公共 | 数据库启用 rxdb-plugin-storage 且引用外置文件                             | 请求备份，读取结果及归档元数据，再恢复数据库                                                           | API 结果和归档以可判别字段声明范围仅为数据库、外置文件未包含；文档说明文件须另行备份恢复；不报告完整应用备份成功             |  ✅  |
+|  14 | 公共 | 数据库启用 rx-plugin-storage 且引用外置文件                               | 请求备份，读取结果及归档元数据，再恢复数据库                                                           | API 结果和归档以可判别字段声明范围仅为数据库、外置文件未包含；文档说明文件须另行备份恢复；不报告完整应用备份成功             |  ✅  |
 |  15 |  A   | PGlite 的 memory / IndexedDB / OPFS-AHP 后端能力已逐项声明                | 对阶段承诺的源 / 目标组合运行公共契约；快照后关闭源实例，再从归档恢复                                  | 已支持组合全部通过，不依赖源实例、Worker 或原存储仍存在；未支持组合明确拒绝                                                  |  ✅  |
 |  16 |  B   | SQLite 使用 WAL，存在已提交但尚未 checkpoint 的数据及在途写入             | 创建并恢复快照，同时执行公共事务一致性契约                                                             | 保留快照边界前 WAL 中已提交的数据；不直接复制活动主文件而遗漏 WAL，不包含未提交数据                                          |  ✅  |
 |  17 |  B   | wa-sqlite、sqlite-wasm、sqlite、sqliteai 的能力矩阵已冻结                 | 四个 adapter 对承诺的组合运行公共契约及 SQLite 契约                                                    | 共享语义全部通过；差异由能力矩阵明确表达；跳过测试或返回不支持不能计为该组合通过                                             |  ✅  |
@@ -179,7 +179,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 - AC#12：竞争实例以同页面的第二个 RxDB 实例代表。独占依赖 Web Locks 与 IndexedDB 标记，两者都按 origin 生效，与请求来自哪个
   标签页无关；浏览器里没有跨进程访问同一 IndexedDB 的路径。
 - AC#14（保留已由阶段 C 关闭）：`scope: { database: 'included', externalFiles: 'excluded' }` 是库级常量，写入结果与 manifest 并在往返测试中断言；
-  README 与 `RxDBBackupResult` 的 TSDoc 说明外置文件须另行备份。没有在启用 `rxdb-plugin-storage` 的库上实跑一遍。
+  README 与 `RxDBBackupResult` 的 TSDoc 说明外置文件须另行备份。没有在启用 `rx-plugin-storage` 的库上实跑一遍。
 
 阶段 B 的验收记录（公共契约写成 `packages/rx-adapter-sqlite-core/src/__tests__/shared-backup-*.suite.ts` 五个共享套件，
 四个 adapter 各自的 `src/__tests__/backup/*-backup.spec.ts` 与 sqlite-core 自己的 memdb 后端逐一接入，Chromium 真浏览器）：
@@ -357,7 +357,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 | C    | `packages/rx-adapter-electron/`、`packages/rx-adapter-tauri/`                                                                        | host 快照、恢复、流传输及中断清理                          |
 | C    | `packages/rx-adapter-sqlite-core/src/desktop/`、`apps/dev-rx-electron-e2e/`、`apps/dev-rx-tauri-e2e/`                                | 桌面协议与 packaged smoke                                  |
 | C    | `.github/workflows/release-desktop.yml`                                                                                              | 三 OS packaged smoke 与跨 OS 恢复（`backup-cross-os`）     |
-| 横切 | `requirements/api-baseline/`、`packages/rxdb-adapter-*/src/__tests__/`                                                               | API 基线、公共契约与兼容矩阵验证；契约实现位置在 plan 冻结 |
+| 横切 | `requirements/api-baseline/`、`packages/rx-adapter-*/src/__tests__/`                                                                 | API 基线、公共契约与兼容矩阵验证；契约实现位置在 plan 冻结 |
 
 ## References
 

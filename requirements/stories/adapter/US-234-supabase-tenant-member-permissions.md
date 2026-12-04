@@ -138,7 +138,7 @@ INVEST 检查清单:
 
 验收入口：
 
-- AC#1～9：`packages/rx-adapter-supabase/src/__tests__/` 下的真栈用例，以普通 authenticated 测试用户运行，单独跑这个 spec（不跑整个 `rxdb-adapter-supabase:test`）
+- AC#1～9：`packages/rx-adapter-supabase/src/__tests__/` 下的真栈用例，以普通 authenticated 测试用户运行，单独跑这个 spec（不跑整个 `rx-adapter-supabase:test`）
 - AC#11～16：`apps/dev-rx-supabase-e2e/src/catalog-member-permissions.spec.ts` 与改过锚点的 `catalog-sync.spec.ts`、`catalog-local-writes.spec.ts`；商品页组件单测
 - AC#17：Supabase 适配器真栈 `tenant-member-permissions`、`caller-grants-source`、`catalog-local-writes`、`change-history`、`public-catalog-browse`、`change-log-pagination` 各自单独跑，外加只用 mock 的一组；PGlite 的 `catalog-local-writes.spec.ts`；演示单测；`e2e-remote` 两轮
 - AC#18：`packages/rx-adapter-supabase/src/__tests__/tenant-member-permissions.spec.ts` 的 AC#18（员工经公开写入口新建、修改、删除当场被拒，变更日志不多一条）；商品页的写入口出自引擎由演示的 `catalog-local-writes.spec.ts`、`catalog-remote-state.spec.ts` 验收

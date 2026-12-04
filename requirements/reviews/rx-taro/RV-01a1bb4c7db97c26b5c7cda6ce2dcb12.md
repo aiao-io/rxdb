@@ -1,12 +1,12 @@
 ---
 id: RV-01a1bb4c7db97c26b5c7cda6ce2dcb12
 title: 'Taro realm 注入遇到注释或前置指令会使 use strict 失效'
-project: rxdb-taro
+project: rx-taro
 branch: refs/heads/codex/full-review-main-20261108
 range: project
 base_ref: null
 review_scopes: []
-scope_id: 'project:rxdb-taro'
+scope_id: 'project:rx-taro'
 status: Resolved
 severity: P2
 source_view: commit
@@ -81,8 +81,8 @@ pr: null
 - 状态：Open → Fixed
 - 结论：成立，P2 维持。`USE_STRICT_DIRECTIVE` 只锚定开头空白后的 `use strict`：前面有版权 banner、行注释或别的指令时插入点落到指令之前，chunk 静默变成非严格；抖音入口的严格模式拒绝同样被绕过。复核另发现记录未列的一处：末条指令没写分号、靠换行结束时，旧实现把语句紧贴在字符串后面插入，得到 `"use strict"var …` 的语法错误。修法：新增内部模块 `directive-prologue.ts`，按 ECMAScript 词法跳过空白、行终结符（含 U+2028 / U+2029）、行 / 块注释与开头 hashbang，逐条读字符串指令，显式分号、文件末尾或「换行后接一条新语句」才算指令结束；拿不准（换行后接运算符、括号、`in` / `instanceof` 等可能续成表达式的记号）一律判不是指令，避免改掉表达式语义。插入点放在整段序言之后，末条指令无分号时先补分号；抖音入口改按序言里是否有逐字的 `use strict` 判定，转义写法不算。没有引入解析器依赖。
 - 改动：新增 `packages/rx-taro/src/directive-prologue.ts`（`scanDirectivePrologue`，不从包入口导出）；`packages/rx-taro/src/realm-plugin.ts`（`afterDirective` 与抖音入口判定改用扫描结果）；回归 `packages/rx-taro/src/__tests__/realm-plugin.spec.ts` 新增「指令序言」一组 8 条（块注释 banner、行注释、前置 `use client`、指令间夹注释、无分号换行，均在 Node vm 里按 CommonJS 函数体执行断言仍是严格模式；非严格 chunk 与续成表达式的字符串插在最前；转义写法不是严格指令；抖音入口 banner / 前置指令后的 `use strict` 照样拒绝），新增 `packages/rx-taro/src/__tests__/directive-prologue.spec.ts` 16 条覆盖扫描器各分支。原有「函数体内 use strict 不影响顶层」等用例保留不变。
-- 验证：修复前红：`npx vitest run --coverage.enabled=false src/__tests__/realm-plugin.spec.ts` 新增 8 条全部失败（4 条 chunk 变非严格，无分号用例得到 `"use strict"var __rxdbRealm=…`，转义用例插入点错误，抖音入口未拒绝）。修复后绿：rxdb-taro 全部 9 个文件 96 条通过；`npx tsc -p tsconfig.lib.json --noEmit` 无错误，改动文件 eslint（max-warnings 0）通过。`tsconfig.spec.json --noEmit` 对新文件报 TS6305（项目引用要求 `dist/directive-prologue.d.ts`，本轮禁止重建 dist）；改用仓库被忽略的 `tmp/` 下不带项目引用的临时配置对两个 spec 与两个源文件做类型检查，无错误，临时配置已删除。未跑真实 Taro / 真机构建。
-- 剩余事项：主会话重建 rxdb-taro dist 后复跑 `tsc -p packages/rx-taro/tsconfig.spec.json --noEmit`（预期 TS6305 消失）。
+- 验证：修复前红：`npx vitest run --coverage.enabled=false src/__tests__/realm-plugin.spec.ts` 新增 8 条全部失败（4 条 chunk 变非严格，无分号用例得到 `"use strict"var __rxdbRealm=…`，转义用例插入点错误，抖音入口未拒绝）。修复后绿：rx-taro 全部 9 个文件 96 条通过；`npx tsc -p tsconfig.lib.json --noEmit` 无错误，改动文件 eslint（max-warnings 0）通过。`tsconfig.spec.json --noEmit` 对新文件报 TS6305（项目引用要求 `dist/directive-prologue.d.ts`，本轮禁止重建 dist）；改用仓库被忽略的 `tmp/` 下不带项目引用的临时配置对两个 spec 与两个源文件做类型检查，无错误，临时配置已删除。未跑真实 Taro / 真机构建。
+- 剩余事项：主会话重建 rx-taro dist 后复跑 `tsc -p packages/rx-taro/tsconfig.spec.json --noEmit`（预期 TS6305 消失）。
 
 ### EV-01a1c08283d27b8f83f0721601fbc8a7：复核
 
@@ -93,5 +93,5 @@ pr: null
 - 输出快照：工作区树 `bc1f2a85f04d66d2fe1d923c2cba3c8237b435c5`（`ai-review snapshot --worktree`，基于 `74da4983`（外部自动提交，含各组 WIP））
 - 状态：Fixed → Resolved
 - 结论：修复有效。非入口 chunk 与抖音入口判定都改用同一份序言扫描；原报告的四种触发（块注释 banner、行注释、前置指令、抖音入口 banner）以及补上的无分号换行都在 Node vm 里按 CommonJS 函数体执行验证仍为严格模式，函数体内 `use strict` 不算顶层指令的旧用例保留通过。扫描器拿不准一律判「不是指令」，退化行为与修复前一致，不会改写表达式语义。类型检查已用不带项目引用的配置覆盖新文件与 spec，剩下的 TS6305 只是项目引用要求先有 dist 声明，构建后的 typecheck 由主会话 `pnpm test-all` 复跑。
-- 验证：`pnpm nx run rxdb-taro:test --exclude-task-dependencies --skip-nx-cache`：9 个文件 96 条通过；整包 `eslint . --max-warnings=0` 通过；`npx tsc -p tsconfig.lib.json --noEmit` 无错误。
-- 剩余事项：无（主会话全量门禁会带上 rxdb-taro 的 build 与 typecheck）。
+- 验证：`pnpm nx run rx-taro:test --exclude-task-dependencies --skip-nx-cache`：9 个文件 96 条通过；整包 `eslint . --max-warnings=0` 通过；`npx tsc -p tsconfig.lib.json --noEmit` 无错误。
+- 剩余事项：无（主会话全量门禁会带上 rx-taro 的 build 与 typecheck）。

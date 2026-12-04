@@ -10,7 +10,7 @@ anchors:
     'packages/rx-plugin-sync/src/remote-backend.ts#bindScopedIdentity',
     'packages/rx-plugin-sync/src/scoped-sync.entity.ts#RxDBSyncIdentityBinding'
   ]
-affected_projects: ['rxdb-plugin-sync', 'rxdb-adapter-supabase']
+affected_projects: ['rx-plugin-sync', 'rx-adapter-supabase']
 related_findings: []
 found_on_branch: 'refs/heads/supabase-log-access-baseline'
 found_view: commit
@@ -106,7 +106,7 @@ Y 尚未推送的变更困在库里，没有改绑入口。
   - TSDoc：`RxDBSyncIdentityBinding`、`IdentityMismatchError`、`bindScopedIdentity` 写明这次绑定；文档 `website/docs/adapters/supabase.md:294` 补「这份绑定同时记进库的身份绑定，之后改为声明身份打开时按它核对」。
 - 验证（Node 26，均 `--skip-nx-cache`）：
   - 修复前红：核心 `packages/rx/src/__tests__/system/identity-binding.connect.spec.ts`「没声明身份时按会话写下的绑定（bindIdentity）」4 条失败（入口不存在）；插件 `packages/rx-plugin-sync/src/__tests__/scoped-sync.spec.ts` 3 条失败：「第一次按会话绑定：核心的身份水位与插件绑定行写在同一个事务里，核心那一行先写」（核心入口一次都没被调用）、「库已绑定别的身份（曾以别的身份声明打开）：拒绝并写入同步错误，插件绑定一行不写」（插件照写了 B 的绑定）、「核心写水位时的其他错误原样抛出，不写进同步面板」；
-  - 修复后：核心两个 identity-binding spec 58 条通过，其中端到端用例「之后以别的身份声明打开被拒，以这个身份声明打开照常连接」：不声明打开、按 A 写下绑定 → 以 B 声明打开被拒 → 以 A 声明打开照常连接；插件 `scoped-sync` / `remote-identity` / `remote-backend` 三个 spec 34 条通过；全量与检查同 `RV-01a21194e6b6742e98c9d90c0a3e6270` 的修复事件（rxdb 2923 条、rxdb-plugin-sync 619 条通过，lint / typecheck / api-surface 通过）；
+  - 修复后：核心两个 identity-binding spec 58 条通过，其中端到端用例「之后以别的身份声明打开被拒，以这个身份声明打开照常连接」：不声明打开、按 A 写下绑定 → 以 B 声明打开被拒 → 以 A 声明打开照常连接；插件 `scoped-sync` / `remote-identity` / `remote-backend` 三个 spec 34 条通过；全量与检查同 `RV-01a21194e6b6742e98c9d90c0a3e6270` 的修复事件（rxdb 2923 条、rx-plugin-sync 619 条通过，lint / typecheck / api-surface 通过）；
   - 未跑：真栈 `identity-guard.spec.ts`。它的用例全部声明了身份，`bindIdentity` 对它们是空写；AC#3 的「以 A 的键结尾的水位行只有一条」由幂等写保证。
 - 剩余事项：
   - 复核（verify）；
@@ -123,5 +123,5 @@ Y 尚未推送的变更困在库里，没有改绑入口。
 - 状态：Fixed（不变）
 - 结论：上一修复事件的单测都用替身，没有覆盖「连接之后在普通事务里写 `rxdb_migration`」在真实本地适配器上的表现。补一条真栈端到端回归，真实 wa-sqlite（`IDBBatchAtomicVFS` 持久化）加真实 Supabase，照原记录的触发链走一遍，通过。
 - 改动：`packages/rx-adapter-supabase/src/__tests__/identity-guard.spec.ts:268` 新增「没声明身份时以 A 同步过的库：之后以 B 声明打开被拒，以 A 声明打开照常同步」：不声明身份，以 A 推一条、再留一条待推，销毁实例 → 以 B 声明打开同一个库名，`connect()` 抛 `RxDBIdentityMismatchError`、仓储读不到行 → 以 A 声明打开照常连接，未声明期留下的待推变更推得出去，远端两条都在。`openDatabase` / `createClient` 的 `declared` 改为可传 `null`（不声明身份），其余用例不变。
-- 验证：`pnpm nx test rxdb-adapter-supabase --skip-nx-cache -- src/__tests__/identity-guard.spec.ts src/__tests__/caller-identity.spec.ts --coverage.enabled=false`，2 个文件 27 条通过（新用例 855ms）。只跑这两个 spec：它们只删自己建的 todo 与日志行（`identity-guard.spec.ts` 的 `afterAll` 按 `todoIds` 删），不碰 dev demo 共用的数据；`test-env` 重跑的初始化 SQL 幂等。修复前的红灯没有在真栈上实跑：那要临时回退已提交的 `remote-backend.ts`，按代码推演修复前 B 的声明打开会被就地补绑、`connect()` 成功，这条必红；缺陷本身已由上一事件的核心与插件单测红过。
+- 验证：`pnpm nx test rx-adapter-supabase --skip-nx-cache -- src/__tests__/identity-guard.spec.ts src/__tests__/caller-identity.spec.ts --coverage.enabled=false`，2 个文件 27 条通过（新用例 855ms）。只跑这两个 spec：它们只删自己建的 todo 与日志行（`identity-guard.spec.ts` 的 `afterAll` 按 `todoIds` 删），不碰 dev demo 共用的数据；`test-env` 重跑的初始化 SQL 幂等。修复前的红灯没有在真栈上实跑：那要临时回退已提交的 `remote-backend.ts`，按代码推演修复前 B 的声明打开会被就地补绑、`connect()` 成功，这条必红；缺陷本身已由上一事件的核心与插件单测红过。
 - 剩余事项：复核（verify）。

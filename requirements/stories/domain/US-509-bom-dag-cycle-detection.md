@@ -81,7 +81,7 @@ tags: [domain, bom, graph, integrity]
 [`query_graph_sql.ts`](../../../packages/rx-plugin-graph/src/sqlite/query_graph_sql.ts) 的 `cycle` 判定与
 `GRAPH_MAX_PATH_EXPANSIONS` 保证终止，`findPaths` 只返回节点不重复的路径（`fromId === toId` 时返回真实环路，如 `A→B→A`）。BOM 需要的是在这之上**再加**一条写入期约束。
 
-**「存储层」不是一个普适的位置，它到哪一层取决于适配器。** 适配器见 `packages/rxdb-adapter-*`
+**「存储层」不是一个普适的位置，它到哪一层取决于适配器。** 适配器见 `packages/rx-adapter-*`
 （其中 `sqlite-core` 是 SQLite 家族的共享层、`encrypted` 是内建加密库，都没有 `IRxDBAdapter` 实现；
 `electron` 有 SQLite 与 PGlite 两个入口），按 DDL 归谁掌控分三档：
 
@@ -169,7 +169,7 @@ AC#8 等 US-510 阶段 B 的可达性表，AC#13 等真实 PostgreSQL 环境，A
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；可达性校验
+- `packages/rx-plugin-bom/` — 待建；可达性校验
 - `packages/rx-plugin-graph/` — 可选：给图插件加 opt-in 的写入期无环约束，默认行为不变
 
 ## References

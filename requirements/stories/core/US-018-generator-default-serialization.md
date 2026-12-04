@@ -21,7 +21,7 @@ inherited_acs:
 
 <!--
 INVEST 检查清单:
-- [x] Independent: 只动 `rxdb-client-generator` 的序列化管线，不依赖 US-012 的 format / DTO
+- [x] Independent: 只动 `rx-client-generator` 的序列化管线，不依赖 US-012 的 format / DTO
 - [x] Negotiable: G2 的值→字面量映射按本文冻结；遍历实现与文件拆分可在 plan 阶段调整
 - [x] Valuable: 改造前声明的 bigint / Uint8Array / Date / 函数 default 在生成客户端里会**静默丢失或改写**，是数据缺陷
 - [x] Estimable: 改动集中在一个文件的一个函数及其渲染链
@@ -207,7 +207,7 @@ G4.2 把 `undefined` 列进了"改写后守卫的实际落点"，这里是对该
 | 7   | 实体继承 `EntityBase`（`id` / `createdAt` / `updatedAt` 均为函数 default），并用 `registerAbstractMetadata()` 登记抽象基类 | 运行生成器           | 生成成功，**不**触发 `unsupportedDefaultFactory`；断言序列化源只含实体自身声明的成员（G1），抽象元数据未被序列化输出                                                                    | ✅   |
 | 8   | 1:1 / m:1 关系分别声明常量 `default` 与函数 `default`                                                                      | 运行生成器           | 常量按 G2 渲染；函数抛 `unsupportedDefaultFactory` 且 message 用关系名（G3）                                                                                                            | ✅   |
 | 9   | 元数据带 `enumerable: false` 的内部键（7 个 `setSafeObjectKey` + 5 个惰性 getter）                                         | 运行生成器           | 生成结果不含这 12 个内部键（逐键断言，含函数值 `isForeignKey`）；并断言五个惰性 getter **未被求值**（spy 或计数器），证明遍历没有改用 `Reflect.ownKeys` / `getOwnPropertyNames`（G4.3） | ✅   |
-| 10  | 既有 `rxdb-client-generator` 测试、三框架与 api-baseline                                                                   | 通过 Nx 执行回归     | 既有生成输出无回归；PR 标注 `BREAKING CHANGE` 并附 G5 迁移表；`packages/rx-client-generator` 覆盖率不低于实施前                                                                         | ⚠️   |
+| 10  | 既有 `rx-client-generator` 测试、三框架与 api-baseline                                                                     | 通过 Nx 执行回归     | 既有生成输出无回归；PR 标注 `BREAKING CHANGE` 并附 G5 迁移表；`packages/rx-client-generator` 覆盖率不低于实施前                                                                         | ⚠️   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -220,7 +220,7 @@ AC#10 记 ⚠️：回归与 G5 迁移表（[generator-default.md](../../../webs
 
 - **仓库里有两个同名的 `transitionMetadata`，本故事只动后者**：`@aiao/rx` 的
   [entity/metadata-transition.ts](../../../packages/rx/src/entity/metadata-transition.ts) 把 `EntityMetadataOptions`
-  合并成 `EntityMetadata`（装饰器求值时跑）；`rxdb-client-generator` 的
+  合并成 `EntityMetadata`（装饰器求值时跑）；`rx-client-generator` 的
   [core/RxDBClientGenerator.utils.ts](../../../packages/rx-client-generator/src/core/RxDBClientGenerator.utils.ts)
   把 `EntityMetadata` 序列化成**字符串**回填 `Entity(...)`。两者已经在同一个文件里碰面：
   `RxDBClientGenerator.ts` 同时导入两个，靠 `transitionMetadata as transitionMetadataUtil`

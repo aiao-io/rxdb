@@ -71,7 +71,7 @@ guard 从"硬编码 adapter 名单"改成"按 backend 能力查表"正是 backen
 - `tsquery` 编译、相关性排序、snippet、scope、分页和反应式刷新
 - Angular / React / Vue 保持现有 `useSearch` API 不变
 - 将 `adapter-guard.ts` 的硬编码 adapter 名单换成 backend 能力查表，覆盖全部 `sqlite-core` 家族 adapter（AC#8）
-- 明确 backend 抽象对 `rxdb-plugin-search` api-baseline 的影响并完成处置（AC#9）
+- 明确 backend 抽象对 `rx-plugin-search` api-baseline 的影响并完成处置（AC#9）
 
 ### Out of Scope
 
@@ -136,7 +136,7 @@ guard 从"硬编码 adapter 名单"改成"按 backend 能力查表"正是 backen
 - `packages/rx-plugin-search/src/` — backend 抽象、安装和查询管线
 - `packages/rx-adapter-pglite/src/fts/` — PostgreSQL FTS DDL 与 trigger（已存在且已进基线）
 - `packages/rx-adapter-sqlite-core/src/fts5/` — SQLite backend 复用的共享 DDL 构造器
-- `packages/rxdb-plugin-search-*/` — 三框架 parity 回归
+- `packages/rx-plugin-search-*/` — 三框架 parity 回归
 - `requirements/api-baseline/rx-plugin-search.json` — AC#9 的判定依据
 
 ## 已冻结的决策
@@ -147,7 +147,7 @@ guard 从"硬编码 adapter 名单"改成"按 backend 能力查表"正是 backen
 不是重命名一批导出；versioning-policy 下不值得为内部整洁打破下游编译。
 `SearchBackend` / `SearchBackendCapabilities` / `resolveSearchBackend` 等是**新增**导出，走正常基线新增流程。
 
-判定依据：`node scripts/audit/api-surface.mjs` 对 `rxdb-plugin-search.json` 的 diff **只有新增行，零删除零改名**
+判定依据：`node scripts/audit/api-surface.mjs` 对 `rx-plugin-search.json` 的 diff **只有新增行，零删除零改名**
 （`git diff` 中该文件 `-` 行数为 0），新增 13 项。
 
 ### 决策 2（AC#8）：`wa-sqlite-miniprogram` 不纳入放行名单
@@ -188,9 +188,9 @@ FTS5 侧沿用同一模型的另一半：两条 migration 记录**只在全部�
 - `plugin.ts` 构造期解析后端（fail-fast，不返回降级 handle），能力探测折进**第一个实体的**
   `bootstrapTransaction`——不另开事务，也不可能被绕过。
 - 迁移记录命名空间按后端隔离（`fts5__` vs `pgfts__`），同一张表换过后端时不会互认历史签名。
-- 验证：`rxdb-plugin-search` 单测全绿（含真 PGlite 集成用例，见 `src/__tests__/backend/pg-backend-integration.spec.ts`）；
-  `lint typecheck test build` 覆盖 `rxdb-plugin-search` / `rxdb-adapter-pglite` / `rxdb-adapter-sqlite-core` /
-  `rxdb-adapter-wa-sqlite` 全绿、零 ESLint 警告；三框架绑定包 test 全绿且公开面零变化。
+- 验证：`rx-plugin-search` 单测全绿（含真 PGlite 集成用例，见 `src/__tests__/backend/pg-backend-integration.spec.ts`）；
+  `lint typecheck test build` 覆盖 `rx-plugin-search` / `rx-adapter-pglite` / `rx-adapter-sqlite-core` /
+  `rx-adapter-wa-sqlite` 全绿、零 ESLint 警告；三框架绑定包 test 全绿且公开面零变化。
 
 ## 后续
 

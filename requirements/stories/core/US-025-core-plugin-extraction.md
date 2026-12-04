@@ -241,7 +241,7 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 
 | #   | 前置条件               | 操作                                     | 预期结果                                                                                          | 状态 |
 | --- | ---------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------- | ---- |
-| A1  | 装 `rxdb-plugin-graph` | 在 `@Entity({ repository: … })` 处取补全 | 候选含插件经 `declare module` 注册的 `'GraphRepository'`；核心 `repository?` 不再硬编码字面量联合 | ✅   |
+| A1  | 装 `rx-plugin-graph`   | 在 `@Entity({ repository: … })` 处取补全 | 候选含插件经 `declare module` 注册的 `'GraphRepository'`；核心 `repository?` 不再硬编码字面量联合 | ✅   |
 | A2  | 声明一个未注册的仓储名 | `init()`                                 | 仍按 `Repository '<name>' not found for entity '<entity>'` 抛错——类型放宽不得削弱运行期护栏       | ✅   |
 | A3  | `multiInstance` 未关闭 | `disconnectAll()`                        | 网关经连接作用域逆序释放；`RxDB.#shutdown()` 里不再有点名 `#gateway` 的销毁代码                   | ✅   |
 | A4  | 阶段 A 完成            | 核对 `requirements/api-baseline/rx.json` | 零运行时代码迁出核心；基线只新增 `RxDBRepositories` / `RxDBRepositoryName`，无删除项（非破坏性）  | ✅   |
@@ -251,13 +251,13 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 | #   | 前置条件                         | 操作                                        | 预期结果                                                                                                         | 状态 |
 | --- | -------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---- |
 | B1  | 应用只配 `SyncType.None` + local | 构建产物并核对依赖图                        | `QueryCacheEngine` / `query-cache-primary` / `query-cache-sync-memo` 均不在图内                                  | ✅   |
-| B2  | 装 `rxdb-plugin-querycache`      | 实体声明 `SyncType.QueryCache`、`connect()` | 读路径行为与外移前逐条一致（复用 US-020～024 测试，仅改 import）                                                 | ✅   |
+| B2  | 装 `rx-plugin-querycache`        | 实体声明 `SyncType.QueryCache`、`connect()` | 读路径行为与外移前逐条一致（复用 US-020～024 测试，仅改 import）                                                 | ✅   |
 | B3  | 未装 querycache 插件             | 实体声明 `SyncType.QueryCache`、`connect()` | 在 `connect()` 阶段抛出点名缺失插件的错误，不静默降级为本地读                                                    | ✅   |
 | B4  | 装 querycache 插件               | 离线写入后重新联网                          | 出站仍由核心的 `query-cache-outbox.ts` 提交（阶段 B 不动写回路径；阶段 D 后改由 sync 插件驱动，见 D5），行为不变 | ✅   |
 | B5  | 阶段 B 完成                      | 核对插件包依赖                              | 插件包对 `version/` 零依赖（读路径 13 条出边无一进 `version/`）；`SyncType.QueryCache` 仍留核心                  | ✅   |
 
-**测试数**：`rxdb` 140 文件 / 2,585 条，`rxdb-plugin-querycache` 12 文件 / 193 条，
-合计 2,778 ≥ 搬迁前 `rxdb` 的 2,764（B2 判据）。
+**测试数**：`rx` 140 文件 / 2,585 条，`rx-plugin-querycache` 12 文件 / 193 条，
+合计 2,778 ≥ 搬迁前 `rx` 的 2,764（B2 判据）。
 
 ### 阶段 C
 
@@ -270,8 +270,8 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 | C5  | 未装 history 插件                  | 访问 `rxdb.versionManager` | 运行期读到 `undefined` 而非半截对象；类型上该槽位由插件 `declare module` 合并而来——注意 TS 的模块增强是**程序级**的，编译单元里任何一处导入插件，整个程序都看得见它                               | ✅   |
 | C6  | 三框架 demo                        | 撤销重做 UI 操作           | Angular / React / Vue 三端 API 与行为对称                                                                                                                                                         | ✅   |
 
-**测试数**：`rxdb` 98 文件 / 1,952 条，`rxdb-plugin-history` 47 文件 / 683 条，
-合计 2,635 ≥ 搬迁前 `rxdb` 的 2,585（C3 / C4 判据）。
+**测试数**：`rx` 98 文件 / 1,952 条，`rx-plugin-history` 47 文件 / 683 条，
+合计 2,635 ≥ 搬迁前 `rx` 的 2,585（C3 / C4 判据）。
 
 ### 阶段 D
 
@@ -284,21 +284,21 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 | D5  | 装 sync + querycache 插件                       | QueryCache 实体离线写、恢复联网 | `flushQueryCacheOutbox` 由 sync 插件驱动，水位线仍是 `RxDBSync.lastPushedChangeId`，与 push 共用                             | ✅   |
 | D6  | 装 sync、未装 querycache，无 QueryCache 实体    | `connect()`                     | 正常运行——两包间连类型边都没有（`QueryCacheRemoteAdapter` 由核心导出，各自从 `@aiao/rx` 取），不产生 `inject` 运行期依赖     | ✅   |
 
-**`SyncType.QueryCache` 实体需要三个插件**：`rxdb-plugin-querycache`（读引擎）+
-`rxdb-plugin-sync`（出站队列）。`QueryCacheOutboxProvider` 槽位不能缺席退化成空集（空集的含义是
+**`SyncType.QueryCache` 实体需要三个插件**：`rx-plugin-querycache`（读引擎）+
+`rx-plugin-sync`（出站队列）。`QueryCacheOutboxProvider` 槽位不能缺席退化成空集（空集的含义是
 「没有任何 id 被离线写占着」，对账会把每条离线写当孤儿删掉），核心因此在 `connect()` 直接抛
 `RxDBMissingPluginError`；而 sync 插件 `inject` 历史插件，实到是三个。
 
-**测试数**：`rxdb` 97 文件 / 1,930 条，`rxdb-plugin-history` 22 文件 / 316 条，
-`rxdb-plugin-sync` 32 文件 / 423 条，合计 2,669 ≥ 阶段 C 收尾时的 2,635。
+**测试数**：`rx` 97 文件 / 1,930 条，`rx-plugin-history` 22 文件 / 316 条，
+`rx-plugin-sync` 32 文件 / 423 条，合计 2,669 ≥ 阶段 C 收尾时的 2,635。
 其中 history + sync = 739 ≥ 拆分前历史插件的 683；核心少掉的 1 文件 / 22 条正是
 `query-cache-outbox.spec.ts` 整份搬进新包——它的 75 条断言与搬迁前**逐字相同**（D5 判据），
 `sync-listeners.spec.ts` 的 74 条只动两处（一条随 `isIgnorableDetachedVersionEventError`
 回到历史侧，一条是第 11 项的 console 前缀），三框架 `use-sync-state` 规格一字未改（D4 判据）。
 
-**覆盖率**：`rxdb` 93.64 / 91.22 / 94.45 / 94.57（四项 ≥ 90 核心门禁），
-`rxdb-plugin-history` 97.93 / 93.24 / 98.23 / 98.50，
-`rxdb-plugin-sync` 93.92 / 86.45 / 96.07 / 94.76（四项 ≥ 80 公共包门禁）。
+**覆盖率**：`rx` 93.64 / 91.22 / 94.45 / 94.57（四项 ≥ 90 核心门禁），
+`rx-plugin-history` 97.93 / 93.24 / 98.23 / 98.50，
+`rx-plugin-sync` 93.92 / 86.45 / 96.07 / 94.76（四项 ≥ 80 公共包门禁）。
 
 ### 阶段 E
 
@@ -310,14 +310,14 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 | E4  | 未装 tree 插件               | `connect()` 并建系统表 | `RxDBBranch` 建表成功——它已不是树实体；`EntityMetadataFeatures.tree?` 已随插件走 | ✅   |
 
 **E3 的判据是零 diff**：`pnpm audit:api-surface:update` 后，六个适配器的基线文件
-（`rxdb-adapter-{pglite,sqlite-core,sqlite,sqliteai,supabase,wa-sqlite}.json`）
+（`rx-adapter-{pglite,sqlite-core,sqlite,sqliteai,supabase,wa-sqlite}.json`）
 一个字节未变——适配器只换了 `ITreeRepository` / `FindTreeOptions` / `assertTreeLevel`
 的 import 来源，类名与签名原样。`case 'TreeRepository'` 的字符串分发也一行未动：
 插件注册的仓储名仍是 `'TreeRepository'`。
 
 **破坏性变更落在三框架绑定包**（AC E3 只护适配器）：`@aiao/rxdb-{angular,react,vue}`
 各删 4 个导出（`useFindDescendants` / `useCountDescendants` / `useFindAncestors` /
-`useCountAncestors`），迁往 `@aiao/rxdb-plugin-tree-{angular,react,vue}`，
+`useCountAncestors`），迁往 `@aiao/rx-plugin-tree-{angular,react,vue}`，
 三端同名同形。换线步骤见[树结构拆包](../../../website/docs/migration/tree-split.md)。
 
 **核心瘦身实测**：`packages/rx/src` 非测试代码净减 1,731 行（删 1,983 / 加 252），
@@ -352,9 +352,9 @@ export type RxDBAdapterName = keyof RxDBAdapters | (string & {});
 下一步 `rxdb.use(...)`），且**不点名任何插件包**。合计 15 文件 / 231 条。
 三框架插件包各 4 个 hook、三端同名同形。
 
-**覆盖率**：`rxdb` 92.57 / 90.08 / 92.58 / 93.59（四项 ≥ 90 核心门禁），
-`rxdb-plugin-tree` 93.16 / 90.88 / 97.33 / 94.14，
-`rxdb-plugin-tree-{angular,react,vue}` 三端均 100 / 100 / 100 / 100（四项 ≥ 80 公共包门禁）。
+**覆盖率**：`rx` 92.57 / 90.08 / 92.58 / 93.59（四项 ≥ 90 核心门禁），
+`rx-plugin-tree` 93.16 / 90.88 / 97.33 / 94.14，
+`rx-plugin-tree-{angular,react,vue}` 三端均 100 / 100 / 100 / 100（四项 ≥ 80 公共包门禁）。
 
 ## 前置与阻塞
 
@@ -397,7 +397,7 @@ sync 插件必须排在 history 插件之后——两者共用 changelog 水位�
 - **changelog 原语与三张系统表**：写入是适配器责任而非上层责任——`IRxDBAdapter.transaction()`
   的 `localChanges` / `disableTriggers` 形参、`getRxDBChangeSequence()`、以及 sqlite-core 的
   `WATCH_TABLES` 都已把 `RxDBChange` 写进适配器契约；changelog 触发器无条件写 `branchId`，
-  `RxDBChange.branch` 是真实外键（`rxdb-adapter-sqlite-core` 的 `trigger_sql.ts` /
+  `RxDBChange.branch` 是真实外键（`rx-adapter-sqlite-core` 的 `trigger_sql.ts` /
   `create_table_sql.ts`），没有分支表就建不出变更表。本故事搬的是**消费者**（历史、撤销、
   分支、推拉、冲突解决、QueryCache 出站），原语与表结构留在 `@aiao/rx` + 适配器：
   `RxDBBranch` / `RxDBChange` / `RxDBSync` 三张系统表照建，
@@ -440,12 +440,12 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 
 **两处都不动**：
 
-- `rxdb-adapter-http` 留在适配器序列。它实现的是 `RxDBAdapterRemoteBase` 的 `fetchMetadata` /
+- `rx-adapter-http` 留在适配器序列。它实现的是 `RxDBAdapterRemoteBase` 的 `fetchMetadata` /
   `findByIds` 两个 abstract 原语，按本故事「搬走的是消费者，不是原语」的规则属适配器契约；
   它对 `QueryCacheRepository` / `query-cache-primary` / `query-cache-sync-memo` 零 import
   （只有上面那句文案提到 `SyncType.QueryCache`），搬走不减任何一条边。
-- `packages/rx-test/src/query-cache-contract/` 留在 `rxdb-test`。它是 `runQueryCacheRowContractSuite`
-  ——适配器**行契约**（upsert 行形状），消费者是 `rxdb-adapter-pglite` 与 `rxdb-adapter-sqlite-core`，
+- `packages/rx-test/src/query-cache-contract/` 留在 `rx-test`。它是 `runQueryCacheRowContractSuite`
+  ——适配器**行契约**（upsert 行形状），消费者是 `rx-adapter-pglite` 与 `rx-adapter-sqlite-core`，
   与读路径无关；挪进插件包等于让这两个适配器包依赖 querycache 插件。
 
 **连带成本**（排期时不要漏）：
@@ -453,9 +453,9 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 - `requirements/api-baseline/rx.json` 单入口 `.` 原有 440 条导出（阶段 B 后 452、阶段 C 后 460、
   阶段 D 后 457），阶段 B 起每个阶段都会动基线，
   且按 [versioning-policy.md](../../versioning-policy.md) 属破坏性变更（阶段 A 例外，只增不删）；
-- 三框架绑定**不直接**引用 `versionManager`（`rxdb-angular` / `rxdb-react` / `rxdb-vue`
+- 三框架绑定**不直接**引用 `versionManager`（`rx-angular` / `rx-react` / `rx-vue`
   的源码里零命中）——`useSyncState` 绑的 `rxdb.syncState` 没动：Hub 留核心、插件只回填数字；
-- `rxdb-devtools` 的 `connector.ts` 与 `rxdb/database-provider.ts` 读 `versionManager`，
+- `rx-devtools` 的 `connector.ts` 与 `rx/database-provider.ts` 读 `versionManager`，
   经 `DevToolsRxDB.versionManager` 可选成员 + 手写的 `DevToolsVersionManager` 接口
   （见 `requirements/api-baseline/rx-devtools.json`）；DevTools 读的三个分支操作全在历史半区，
   不依赖同步半区；
@@ -472,13 +472,13 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 
 ## 实现文件
 
-| 阶段 | 新增包                                                                        | 迁出自 / 就地改动                                                                                                                                                                                                                                                                                                                                             |
-| ---- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A    | 无                                                                            | 就地：`entity/entity-options.interface.ts`、`rxdb-adapter.ts`（注册表模板）、`RxDB.ts`（网关作用域化）                                                                                                                                                                                                                                                        |
-| B    | `packages/rx-plugin-querycache/`                                              | `packages/rx-plugin-querycache/src/QueryCacheEngine.ts` `query-cache-primary.ts` `query-cache-sync-memo.ts`                                                                                                                                                                                                                                                   |
-| C    | `packages/rx-plugin-history/`                                                 | `packages/rx/src/version/`（**整棵**，含推拉半区）；核心留下 `system/system-repositories.ts` 与 `sync-contract/`                                                                                                                                                                                                                                              |
-| D    | `packages/rx-plugin-sync/`                                                    | `packages/rx-plugin-history/src/`（`push*.ts` `pull*.ts` `sync*.ts`）+ `packages/rx/src/repository/query-cache-outbox.ts`；`network/` 与 `sync-state.ts` **留核心**                                                                                                                                                                                           |
-| E    | `packages/rx-plugin-tree/` + `packages/rxdb-plugin-tree-{angular,react,vue}/` | `packages/rx/src/entity/tree-entity*.ts` + `repository/TreeRepository.ts` + `repository/tree-level.utils.ts` + `query/{merge-update-tree,tree-helper,query-tree.utils}.ts`；三框架的四个树 hook 从 `packages/rxdb-{angular,react,vue}/src/hooks.ts` 迁出；`website/project.json` 的 `api-docs` 预构建列表补 `rxdb-plugin-tree-angular`（净树上不补会 TS6305） |
+| 阶段 | 新增包                                                                      | 迁出自 / 就地改动                                                                                                                                                                                                                                                                                                                                           |
+| ---- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A    | 无                                                                          | 就地：`entity/entity-options.interface.ts`、`rxdb-adapter.ts`（注册表模板）、`RxDB.ts`（网关作用域化）                                                                                                                                                                                                                                                      |
+| B    | `packages/rx-plugin-querycache/`                                            | `packages/rx-plugin-querycache/src/QueryCacheEngine.ts` `query-cache-primary.ts` `query-cache-sync-memo.ts`                                                                                                                                                                                                                                                 |
+| C    | `packages/rx-plugin-history/`                                               | `packages/rx/src/version/`（**整棵**，含推拉半区）；核心留下 `system/system-repositories.ts` 与 `sync-contract/`                                                                                                                                                                                                                                            |
+| D    | `packages/rx-plugin-sync/`                                                  | `packages/rx-plugin-history/src/`（`push*.ts` `pull*.ts` `sync*.ts`）+ `packages/rx/src/repository/query-cache-outbox.ts`；`network/` 与 `sync-state.ts` **留核心**                                                                                                                                                                                         |
+| E    | `packages/rx-plugin-tree/` + `packages/rx-plugin-tree-{angular,react,vue}/` | `packages/rx/src/entity/tree-entity*.ts` + `repository/TreeRepository.ts` + `repository/tree-level.utils.ts` + `query/{merge-update-tree,tree-helper,query-tree.utils}.ts`；三框架的四个树 hook 从 `packages/rxdb-{angular,react,vue}/src/hooks.ts` 迁出；`website/project.json` 的 `api-docs` 预构建列表补 `rx-plugin-tree-angular`（净树上不补会 TS6305） |
 
 受影响但不迁移：`packages/rx/src/RxDB.ts`、`packages/rx/src/gateway/`、`packages/rx-devtools/`、
 三框架绑定包、`packages/rx-test/`、`apps/dev-rx-*`。

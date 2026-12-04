@@ -9,7 +9,7 @@ anchors:
     'packages/rx/src/system/identity-binding.ts#assertCallerIdentity',
     'apps/dev-rx-supabase/src/app/runtime-config.ts#originOf'
   ]
-affected_projects: ['rxdb-plugin-sync', 'rxdb-adapter-supabase']
+affected_projects: ['rx-plugin-sync', 'rx-adapter-supabase']
 related_findings: []
 found_on_branch: 'refs/heads/supabase-log-access-baseline'
 found_view: commit
@@ -91,5 +91,5 @@ URL 带尾斜杠、路径段、显式端口或大小写差异时，同一个后�
 - 输出快照：同输入（只写评审记录）
 - 状态：Fixed（不变）
 - 结论：上一修复事件写着「未跑真栈 `identity-guard.spec.ts`」，现已跑过：声明的 scope 与适配器报告值相同的各条照常通过，scope 相同、只有 subject 不同的远端拒绝走的是不变的分支；`caller-identity.spec.ts`「身份的 scope」两条（客户端报得出项目 URL 时以它为准、按 origin 归一；配置的 `supabaseUrl` 与客户端项目不一致时构造即拒绝）通过，适配器报告 origin 的口径没变。
-- 验证：`pnpm nx test rxdb-adapter-supabase --skip-nx-cache -- src/__tests__/identity-guard.spec.ts src/__tests__/caller-identity.spec.ts --coverage.enabled=false`，2 个文件 27 条通过。
+- 验证：`pnpm nx test rx-adapter-supabase --skip-nx-cache -- src/__tests__/identity-guard.spec.ts src/__tests__/caller-identity.spec.ts --coverage.enabled=false`，2 个文件 27 条通过。
 - 剩余事项：复核（verify）。

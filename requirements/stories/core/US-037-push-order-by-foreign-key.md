@@ -76,7 +76,7 @@ INVEST 检查清单:
 
 7. 系统表也被当成推送目标。库级配置为 `SyncType.Full` 时，`getRepositoriesToSync` 不排除系统实体；下面 US-038 的复现里，`push()` 的 `failures` 列出了 `RxDBBranch`、`RxDBChange`、`RxDBSync` 等系统表。
 
-复验方式（实测，用例未入库）：在本 checkout 的 Supabase 测试栈（`rxdb-adapter-supabase:test-env`）上声明两个映射到 shop 表的实体：`User`（`shop.user`）与 `Order`（`shop."order"`，`owner` 为 MANY_TO_ONE → `User`，远端有 `order_ownerId_fkey`）。本地先存一个 User，再存一条引用它的 Order，调 `syncManager.push()`：
+复验方式（实测，用例未入库）：在本 checkout 的 Supabase 测试栈（`rx-adapter-supabase:test-env`）上声明两个映射到 shop 表的实体：`User`（`shop.user`）与 `Order`（`shop."order"`，`owner` 为 MANY_TO_ONE → `User`，远端有 `order_ownerId_fkey`）。本地先存一个 User，再存一条引用它的 Order，调 `syncManager.push()`：
 
 - 声明为 `[Order, User]`：返回 `pushed: 1, rejected: 1`；远端只有 user 行；本地 Order 被删除，它的源变更 `rejectedAt` 非空；`syncState.snapshot.lastRejections` 里是这条 Order 的 INSERT，`code: '23503'`、`reason: 'dependency'`，`dependsOn` 指向同一次 `push()` 随后送达的那个 User。
 - 声明为 `[User, Order]`：两行都到了远端，本地 Order 保留并拿到 `remoteId`，无被拒；返回的 `pushed` 却是 1（第 5 点）。
@@ -128,7 +128,7 @@ INVEST 检查清单:
 | #1、#3、#5、#7          | Supabase 真栈 [push-fk-order.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/push-fk-order.spec.ts)：`shop."order"` → `shop."user"` 的 `order_ownerId_fkey`，实体按 `[Order, User]` 声明；改动前同一用例得到 `pushed: 1, rejected: 1`、本地订单被删                                                                                                                                                        |
 | #8、#9                  | 依赖图单测 [dependency-graph.spec.ts](../../../packages/rx-plugin-sync/src/__tests__/dependency-graph.spec.ts) 用真实装饰器元数据断言父类上的关系与实体级 `foreignKeys` 都成边；推送顺序由 push-repository.spec.ts 的同名用例断言。AC#8 没进 PGlite 用例：在 PGlite 本地保存「关系声明在父类上」的实体本身就抛 `DataCloneError`（`EntityStatus.replace` 的 `structuredClone`），与推送无关，另行处理                    |
 
-复验命令：`pnpm nx test rxdb-plugin-sync`、`pnpm nx test rxdb-adapter-pglite -- src/__tests__/sync-push-integrity.spec.ts`；真栈先 `pnpm nx run rxdb-adapter-supabase:test-env`，再 `pnpm nx test rxdb-adapter-supabase -- src/__tests__/push-fk-order.spec.ts`（只写、只删本文件自己的 shop 行与日志行）。
+复验命令：`pnpm nx test rx-plugin-sync`、`pnpm nx test rx-adapter-pglite -- src/__tests__/sync-push-integrity.spec.ts`；真栈先 `pnpm nx run rx-adapter-supabase:test-env`，再 `pnpm nx test rx-adapter-supabase -- src/__tests__/push-fk-order.spec.ts`（只写、只删本文件自己的 shop 行与日志行）。
 
 ## 技术笔记
 

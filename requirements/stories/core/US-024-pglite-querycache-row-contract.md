@@ -169,7 +169,7 @@ join 落空时 `select('*')` 返回的就是这个形状，不是边角情况。
 - **复验方式**：用例——`query-cache-row-contract.spec.ts`（跨后端套件 + PG 专属两条分歧 + `default: null`）、
   `query-cache-metadata.spec.ts` 的「远端行的列契约（US-024）」describe（AC#1/#2 真机）、
   `upsert-many-sql.spec.ts`（F3 回归闸：异构分组保持绿）；验证——
-  `pnpm nx run-many -t lint typecheck test build --projects=rxdb-test,rxdb-adapter-pglite,rxdb-adapter-sqlite-core,rxdb-adapter-electron,rxdb-adapter-supabase`
+  `pnpm nx run-many -t lint typecheck test build --projects=rx-test,rx-adapter-pglite,rx-adapter-sqlite-core,rx-adapter-electron,rx-adapter-supabase`
 
 ## 实现文件
 

@@ -1,12 +1,12 @@
 ---
 id: RV-01a1bb3cfe4d78d6a427d6c7ecc1b48d
 title: 'React 工作树换库再切回时旧请求覆盖新入口状态'
-project: rxdb-plugin-working-tree-react
+project: rx-plugin-working-tree-react
 branch: refs/heads/codex/full-review-main-20261108
 range: project
 base_ref: null
 review_scopes: []
-scope_id: 'project:rxdb-plugin-working-tree-react'
+scope_id: 'project:rx-plugin-working-tree-react'
 status: Resolved
 severity: P2
 source_view: commit
@@ -100,5 +100,5 @@ pr: null
 - 输出快照：工作区树 `bc1f2a85f04d66d2fe1d923c2cba3c8237b435c5`（`ai-review snapshot --worktree`，基于 `74da4983`（外部自动提交，含各组 WIP））
 - 状态：Fixed → Resolved
 - 结论：修复有效。两个 hook 的写回只认建 slot 时生成的 `entry`，A→B→A 每次进入都是新入口；渲染期调整状态的复位方式与「不在渲染期写 ref」的约束保持不变，普通换库、StrictMode、从未发命令就换库的既有用例照绿。Angular / Vue 入口绑定创建时的库，无对应路径。消费者 `dev-rx-react` 经源码使用两个 hook，相关单测通过。
-- 验证：`pnpm nx run rxdb-plugin-working-tree-react:test --exclude-task-dependencies --skip-nx-cache`：5 个文件 71 条通过；整包 eslint（max-warnings 0）通过；`apps/dev-rx-react` 下 `npx vitest run src/app/components/AppBranchManager.spec.tsx src/app/pages/working-tree/working-tree.compare.spec.tsx --coverage.enabled=false`：9 条通过。
+- 验证：`pnpm nx run rx-plugin-working-tree-react:test --exclude-task-dependencies --skip-nx-cache`：5 个文件 71 条通过；整包 eslint（max-warnings 0）通过；`apps/dev-rx-react` 下 `npx vitest run src/app/components/AppBranchManager.spec.tsx src/app/pages/working-tree/working-tree.compare.spec.tsx --coverage.enabled=false`：9 条通过。
 - 剩余事项：无。

@@ -110,7 +110,7 @@ INVEST 检查清单:
 | #9、#10 | SQL 回归 `realtime-notifications`（发布成员、通知载荷的键集合、不含行内容、按 bucket 分频道、450 条聚合成 200 + 200 + 50）；真栈 `realtime-notifications.spec.ts`「已登录的订阅者收到只带元数据的通知」                                                                                                                          |
 | #11     | 同一真栈用例：anon 订阅状态不是 `SUBSCRIBED`、收不到通知；SQL 层 `visible_change_notifications()` 对 anon 为 0                                                                                                                                                                                                                   |
 | #12     | 真栈 `realtime-notifications.spec.ts`「另一台设备推送后可拉取计数增加，拉取后本地数据一致」。通知处理器用例见 [handle-supabase-change.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/handle-supabase-change.spec.ts)                                                                                               |
-| #13     | `pnpm nx test rxdb-adapter-supabase` 在隔离栈上以 authenticated 身份运行适配器测试                                                                                                                                                                                                                                               |
+| #13     | `pnpm nx test rx-adapter-supabase` 在隔离栈上以 authenticated 身份运行适配器测试                                                                                                                                                                                                                                                 |
 | #14     | 无会话时的匿名登录见 [supabase-session.spec.ts](../../../apps/dev-rx-supabase/src/app/supabase-session.spec.ts)。两个浏览器上下文之间的同步见 [remote-sync.spec.ts](../../../apps/dev-rx-supabase-e2e/src/remote-sync.spec.ts)。epic-015 起 demo 首次打开是访客（公开数据给 anon），Todo 页点「匿名登录」后同步，同一组 e2e 覆盖 |
 | #15     | `website/docs/adapters/supabase.md` 的「日志同步只对已登录身份开放」「适用边界」「非 main 分支按所有者写入」「从旧版本升级」「实时同步」与两处已知限制                                                                                                                                                                           |
 | #16     | SQL 回归的生产段落连续执行两次生产权限脚本，`production-grants-idempotent` 断言策略、触发器各一份且权限符合生产模型                                                                                                                                                                                                              |
@@ -121,7 +121,7 @@ INVEST 检查清单:
 
 ## 验证记录
 
-先用 `pnpm nx run rxdb-adapter-supabase:test-env` 启动隔离栈，再用 `pnpm nx run rxdb-adapter-supabase:sql-security-regressions` 复验 SQL 权限。验收时的环境与结果见[隔离栈验证记录](US-225-evidence.md)。
+先用 `pnpm nx run rx-adapter-supabase:test-env` 启动隔离栈，再用 `pnpm nx run rx-adapter-supabase:sql-security-regressions` 复验 SQL 权限。验收时的环境与结果见[隔离栈验证记录](US-225-evidence.md)。
 
 ## 技术笔记
 

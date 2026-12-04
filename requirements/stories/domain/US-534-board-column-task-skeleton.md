@@ -108,10 +108,10 @@ AC#13），是因为改归属会悄悄改变判环图；看板没有图的完整
 **为什么列序也是一个排序域。** Trello 支持拖列。列序以 `boardId` 为分组字段声明排序域即可，
 与 task 的按列排序域同一条引擎路径，不新增任何原语。
 
-**落点：新建 `packages/rx-plugin-board`**（新建包而非扩现有插件，先例是 BOM 的 `packages/rxdb-plugin-bom`，
+**落点：新建 `packages/rx-plugin-board`**（新建包而非扩现有插件，先例是 BOM 的 `packages/rx-plugin-bom`，
 owner 2026-10-02 决定）。核心包零框架依赖，承载实体、仓储、领域服务、落点换算、搜索源、恢复状态机与
-`./testing` 种子；三框架绑定是 `rxdb-plugin-board-{angular,react,vue}` 三个独立包，与 search / tree / replay
-同构（[US-539](US-539-board-tri-framework-ui.md)）。看板实体放在独立命名空间 `board`。**不复用 `rxdb-test`
+`./testing` 种子；三框架绑定是 `rx-plugin-board-{angular,react,vue}` 三个独立包，与 search / tree / replay
+同构（[US-539](US-539-board-tri-framework-ui.md)）。看板实体放在独立命名空间 `board`。**不复用 `rx-test`
 的 `Task` 实体**——现有 [`Task`](../../../packages/rx-test/entities/Task.ts) 是带排序的 Todo 数据，不包含
 Board / Column / 跨列移动产品，看板需要自己的三个实体；同一 RxDB 实例里同名同命名空间的实体会在建表时报
 「实体命名冲突」，独立命名空间避免这一点。

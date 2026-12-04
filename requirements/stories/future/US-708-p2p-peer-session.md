@@ -19,7 +19,7 @@ tags: [p2p, session, multiplexing, protocol, webrtc, tcp]
 
 ## 解决的问题
 
-会话层之前的协议层把一条连接绑死在一个文件上，旧实现可用 `git show 402bebaf:packages/rxdb-plugin-p2p-files/src/transport.ts` 取回。它有四处缺陷：
+会话层之前的协议层把一条连接绑死在一个文件上，旧实现可用 `git show 402bebaf:packages/rx-plugin-p2p-files/src/transport.ts` 取回。它有四处缺陷：
 
 1. **一条连接只服务一个文件。** `createP2PTransportPeer` 用单个 `manifest` 构造会话，块处理器拒绝其它内容（`'contentHash is not served by this peer'`），会话又独占传输的接收循环。从同一台设备拉 N 个文件，需要 N 次信令和 N 次连接握手。
 2. **握手按内容授权。** `validateHandshake` 把 token 绑到 `connectionId` 与 `contentHash`，并在握手时断言对端持有该内容。「对端是谁」与「这次能拿什么」混在连接这一级。
@@ -74,7 +74,7 @@ tags: [p2p, session, multiplexing, protocol, webrtc, tcp]
   - AC#9 在供块端发送口加闸，让 1 个批量帧停在闸口、7 个留在会话的发送队列里，再发小请求，按交给 DataChannel 的先后核对帧序。两端心跳间隔设为 10 分钟：心跳的 ping / pong 也是控制帧，恰在关闸后、首个批量应答之前发出时，停在闸口的就是它，帧序断言会与被测的优先级无关地变红。
 - **AC#10**：`src/desktop-tls.spec.ts`。用例派生两个 Node 进程，经 TLS 1.2 PSK 套件（不需要证书文件）建立 socket，执行 AC#1～#4。
 - **反证**：在构建产物里去掉取消检查，两端的 AC#4 都变红；把发送队列改成批量帧优先，AC#9 变红。
-- **协议层单测**：`pnpm nx test rxdb-plugin-p2p`（`src/session/*.spec.ts`、`src/files-protocol.spec.ts`）只证明实现，不计入上述证据。
+- **协议层单测**：`pnpm nx test rx-plugin-p2p`（`src/session/*.spec.ts`、`src/files-protocol.spec.ts`）只证明实现，不计入上述证据。
 
 ## 技术笔记
 

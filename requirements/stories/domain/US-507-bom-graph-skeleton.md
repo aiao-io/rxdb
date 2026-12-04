@@ -102,7 +102,7 @@ BOM 是多重图（multigraph），不是简单图。
 `@aiao/rx-plugin-tree` 的 `TreeAdjacencyListEntityBase` 是**单父**邻接表（`parentId`），
 BOM 是多父 DAG，同样不可复用。
 
-**落点：新建 `packages/rxdb-plugin-bom`**（owner 2026-10-02 决定）。另一条路——扩 graph 插件支持
+**落点：新建 `packages/rx-plugin-bom`**（owner 2026-10-02 决定）。另一条路——扩 graph 插件支持
 multigraph + 富边属性——是破坏性变更、要过 api-baseline，不取。graph 插件允许成环的既有语义保持不变。
 
 **BOM 头挂修订而不是挂物料，因此没有独立的 `version` 轴。** 「这张 BOM 长什么样」这个问题的答案
@@ -161,7 +161,7 @@ SQLite 也没有事务提交期触发器。所以落点是**状态转移**：
 
 ## 实现文件
 
-- `packages/rxdb-plugin-bom/` — 待建；BOM 实体、装饰器与仓储
+- `packages/rx-plugin-bom/` — 待建；BOM 实体、装饰器与仓储
 
 ## References
 

@@ -129,17 +129,17 @@ US-214 AC#10 那条用例的语义已从**「已知症状」**改为**「未配�
 
 ## 验收标准
 
-| #   | 前置条件                                                                | 操作                 | 预期结果                                                                                                                 | 状态 |
-| --- | ----------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | `conditionalRequests: true`，配了诊断回调，远端 200 但响应读不到 `ETag` | 一次 `fetchMetadata` | 回调被调用一次，载荷含实体名、请求 URL、`Response.type`                                                                  | ✅   |
-| 2   | 同 AC#1，载荷文案                                                       | 读文案               | **不**断言成因；同时点出「远端未发」与「跨源未暴露」两种可能，并指向 `Access-Control-Expose-Headers`                     | ✅   |
-| 3   | `conditionalRequests: true`，**未配**回调，远端读不到 `ETag`            | 一次 `fetchMetadata` | 行为与本故事之前逐字相同：缓存条目被删、正常返回值、不抛、控制台零输出                                                   | ✅   |
-| 4   | `conditionalRequests: false`，配了回调                                  | 一次 `fetchMetadata` | 回调不触发——关着的开关不该产生噪音                                                                                       | ✅   |
-| 5   | 同一缓存 key 连续 N 次都读不到 `ETag`                                   | 连续拉取             | 回调只触发一次；不同 key 各自触发一次                                                                                    | ✅   |
-| 6   | 远端正常发 `ETag`                                                       | 两次 `fetchMetadata` | 回调一次都不触发；304 命中行为不变                                                                                       | ✅   |
-| 7   | 回调自身抛错                                                            | 一次 `fetchMetadata` | 不影响本次请求的结果——诊断通道不得成为新的故障源                                                                         | ✅   |
-| 8   | [dev-rx-http-e2e](../../../apps/dev-rx-http-e2e/) 的 AC#10 用例         | 跑 e2e               | 按 D3 更新判词后通过；新增的「配了回调有信号」对照用例通过                                                               | ✅   |
-| 9   | 实现完成                                                                | 跑门禁               | `@aiao/rx-adapter-http` 覆盖率不回退（见 `pnpm nx test rxdb-adapter-http --coverage`）；新导出补 TSDoc 并进 api-baseline | ✅   |
+| #   | 前置条件                                                                | 操作                 | 预期结果                                                                                                               | 状态 |
+| --- | ----------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1   | `conditionalRequests: true`，配了诊断回调，远端 200 但响应读不到 `ETag` | 一次 `fetchMetadata` | 回调被调用一次，载荷含实体名、请求 URL、`Response.type`                                                                | ✅   |
+| 2   | 同 AC#1，载荷文案                                                       | 读文案               | **不**断言成因；同时点出「远端未发」与「跨源未暴露」两种可能，并指向 `Access-Control-Expose-Headers`                   | ✅   |
+| 3   | `conditionalRequests: true`，**未配**回调，远端读不到 `ETag`            | 一次 `fetchMetadata` | 行为与本故事之前逐字相同：缓存条目被删、正常返回值、不抛、控制台零输出                                                 | ✅   |
+| 4   | `conditionalRequests: false`，配了回调                                  | 一次 `fetchMetadata` | 回调不触发——关着的开关不该产生噪音                                                                                     | ✅   |
+| 5   | 同一缓存 key 连续 N 次都读不到 `ETag`                                   | 连续拉取             | 回调只触发一次；不同 key 各自触发一次                                                                                  | ✅   |
+| 6   | 远端正常发 `ETag`                                                       | 两次 `fetchMetadata` | 回调一次都不触发；304 命中行为不变                                                                                     | ✅   |
+| 7   | 回调自身抛错                                                            | 一次 `fetchMetadata` | 不影响本次请求的结果——诊断通道不得成为新的故障源                                                                       | ✅   |
+| 8   | [dev-rx-http-e2e](../../../apps/dev-rx-http-e2e/) 的 AC#10 用例         | 跑 e2e               | 按 D3 更新判词后通过；新增的「配了回调有信号」对照用例通过                                                             | ✅   |
+| 9   | 实现完成                                                                | 跑门禁               | `@aiao/rx-adapter-http` 覆盖率不回退（见 `pnpm nx test rx-adapter-http --coverage`）；新导出补 TSDoc 并进 api-baseline | ✅   |
 
 AC#1–#7 由 `packages/rx-adapter-http` 的单元用例证实（`Tests 350 passed (10 files)`，
 其中 `transport.spec.ts` 66 条、`RxDBAdapterHttp.spec.ts` 74 条、`conditional-cache.spec.ts` 20 条）。

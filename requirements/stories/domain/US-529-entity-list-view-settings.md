@@ -6,7 +6,7 @@ priority: Medium
 epic: epic-010-model-driven-admin-framework
 created: 2026-10-25
 updated: 2026-10-28
-tags: [domain, admin-framework, rxdb-model, table, cross-framework]
+tags: [domain, admin-framework, rx-model, table, cross-framework]
 ---
 
 # 用户故事：实体列表视图配置：字段显隐、多字段排序与分组
@@ -20,7 +20,7 @@ tags: [domain, admin-framework, rxdb-model, table, cross-framework]
 ## 范围依据
 
 owner 批准字段配置、排序和分组三项，依据为 [Teable 调研](../../teable-research.md)。
-该切片扩展通用模型 UI：公共逻辑集中于 `rxdb-model`，三端同时交付，复用列头排序、关系编辑、筛选与 CRUD。
+该切片扩展通用模型 UI：公共逻辑集中于 `rx-model`，三端同时交付，复用列头排序、关系编辑、筛选与 CRUD。
 字段顺序使用拖拽，显隐使用开关，配置弹层须完整显示在视口内。
 
 ## 范围边界

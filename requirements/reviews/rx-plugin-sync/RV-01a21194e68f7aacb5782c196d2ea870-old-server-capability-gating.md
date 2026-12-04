@@ -1,11 +1,11 @@
 ---
 id: RV-01a21194e68f7aacb5782c196d2ea870
 title: '状态查询的分区分支没有逐分区的错误处理，撤销分区的竞态下 checkRepositoryUpdates 整体抛错'
-project: 'rxdb-plugin-sync'
+project: 'rx-plugin-sync'
 status: Fixed
 severity: 'P3'
 anchors: ['packages/rx-plugin-sync/src/check-repository-updates.ts#checkRepositoryUpdates']
-affected_projects: ['rxdb-adapter-supabase']
+affected_projects: ['rx-adapter-supabase']
 related_findings: []
 found_on_branch: 'refs/heads/supabase-log-access-baseline'
 found_view: commit
@@ -106,6 +106,6 @@ pr: null
   - `packages/rx-plugin-sync/src/check-repository-updates.ts:220` 新增 `snapshotPointUnlessRevoked()`；分区循环（`:160-165`）改用它，返回 `undefined` 的分区跳过、不计入待拉数与本地游标；
   - `packages/rx-plugin-sync/src/scoped-sync.ts` 的 `ScopedSyncAdapter.getBucketSnapshotPoint` 补 `@throws`：分区此刻已不属于调用者时抛错，状态查询据重读可读分区判定撤销。
 - 验证（Node 26，均 `--skip-nx-cache`）：
-  - 修复前红：`pnpm nx test rxdb-plugin-sync -- src/__tests__/check-repository-updates.spec.ts --coverage.enabled=false`，新增「问快照点时分区已被撤销」下的「重读可读分区确认它已不在：跳过它，其他分区照常计数」失败（整个查询 reject）；两条守卫「分区仍在可读列表里却失败：原样抛出，不当作撤销吞掉」「重读可读分区也失败：确认不了撤销，抛原来那个错误」为绿；
-  - 修复后：同文件 18 条通过；`pnpm nx test rxdb-plugin-sync` 39 个文件 622 条通过（覆盖率 93.9 / 86.9 / 94.57 / 95.21）；`pnpm nx run-many -t lint typecheck --projects=rxdb-plugin-sync,rxdb-adapter-supabase --parallel=1` 通过；改动文件 prettier 通过。
+  - 修复前红：`pnpm nx test rx-plugin-sync -- src/__tests__/check-repository-updates.spec.ts --coverage.enabled=false`，新增「问快照点时分区已被撤销」下的「重读可读分区确认它已不在：跳过它，其他分区照常计数」失败（整个查询 reject）；两条守卫「分区仍在可读列表里却失败：原样抛出，不当作撤销吞掉」「重读可读分区也失败：确认不了撤销，抛原来那个错误」为绿；
+  - 修复后：同文件 18 条通过；`pnpm nx test rx-plugin-sync` 39 个文件 622 条通过（覆盖率 93.9 / 86.9 / 94.57 / 95.21）；`pnpm nx run-many -t lint typecheck --projects=rx-plugin-sync,rx-adapter-supabase --parallel=1` 通过；改动文件 prettier 通过。
 - 剩余事项：复核（verify）。
