@@ -410,3 +410,149 @@ it('只在已登记并授权回显的连接查询仓库身份，断开时清空�
   session.disconnect();
   expect(session.canInspect()).toBe(false);
 });
+
+it('未就绪不发宿主票据，就绪后一次只换发一张并校验票据字段', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  await session.connect('1234', 'code');
+  await expect(session.hostTicket('https://vscode.aiao.io')).rejects.toThrow('Gateway unavailable');
+  const { socket } = await reconnectReady(session);
+  const ticket = session.hostTicket('https://vscode.aiao.io');
+  await expect(session.hostTicket('https://vscode.aiao.io')).rejects.toThrow('Ticket pending');
+  expect(socket.send).toHaveBeenLastCalledWith(
+    JSON.stringify({ kind: 'host_ticket', origin: 'https://vscode.aiao.io' })
+  );
+  socket.frame({ kind: 'host_ticket', token: 'x'.repeat(43), expiresAt: 100 });
+  await expect(ticket).resolves.toEqual({ token: 'x'.repeat(43), expiresAt: 100 });
+  const invalid = session.hostTicket('https://vscode.aiao.io');
+  socket.frame({ kind: 'host_ticket', token: 'short', expiresAt: 1 });
+  await expect(invalid).rejects.toThrow('Ticket rejected');
+  session.disconnect();
+});
+
+it('回显拉取与读取按当前仓库发请求，在途只允许一个并拒绝超时前的重复', async () => {
+  const { session } = await pairedSession();
+  await expect(session.pullOverlay()).rejects.toThrow('Overlay unavailable');
+  const target = {
+    id: 'overlay',
+    address: 'https://test.invalid',
+    system: 'Linux',
+    name: 'Build',
+    capabilities: ['coding', 'overlay'] as const
+  };
+  await session.connectTarget({ entries: () => [target] }, target.id, 'code');
+  const ws = Socket.latest;
+  ws.frame({ kind: 'ready', overlaySync: true, repositoryInspection: true });
+  session.inspectRepository();
+  const identity = { origin: 'https://github.com/example/notebook', branch: 'main', baseCommit: 'a'.repeat(40) };
+  ws.frame({ kind: 'repository', identity });
+  const pull = session.pullOverlay('cursor-1');
+  expect(ws.send).toHaveBeenLastCalledWith(
+    JSON.stringify({ kind: 'overlay_pull', repository: identity, cursor: 'cursor-1' })
+  );
+  await expect(session.pullOverlay()).rejects.toThrow('Overlay unavailable');
+  ws.frame({ kind: 'overlay_changes', cursor: 'next' });
+  await expect(pull).resolves.toEqual({ kind: 'overlay_changes', cursor: 'next' });
+  const read = session.readOverlay('edit.txt', 'version-1', 0, 8);
+  expect(ws.send).toHaveBeenLastCalledWith(
+    JSON.stringify({ kind: 'overlay_read', path: 'edit.txt', version: 'version-1', offset: 0, length: 8 })
+  );
+  ws.frame({ kind: 'overlay_content' });
+  await expect(read).resolves.toEqual({ kind: 'overlay_content' });
+  const rejected = session.readOverlay('edit.txt', 'version-1', 0, 8);
+  ws.frame({ kind: 'overlay_error' });
+  await expect(rejected).rejects.toThrow('Overlay unavailable');
+  session.disconnect();
+});
+
+it('延续会话的提交带 resume；没有会话与提问时取消和答复不发消息', async () => {
+  const { session, socket } = await pairedSession();
+  const sent = socket.send.mock.calls.length;
+  session.cancel();
+  session.answer({ choice: true });
+  expect(socket.send).toHaveBeenCalledTimes(sent);
+  session.continuation.set('saved');
+  session.submit('continue this');
+  expect(socket.send).toHaveBeenLastCalledWith(
+    JSON.stringify({ kind: 'prompt', text: 'continue this', resume: 'saved' })
+  );
+  expect(session.continuation()).toBeNull();
+  session.disconnect();
+});
+
+it('登记目标缺编码能力时拒绝，不发起配对', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(tokenReply()));
+  vi.stubGlobal('WebSocket', Socket);
+  const session = new CodingSession();
+  const target = {
+    id: 'finder-only',
+    address: 'https://test.invalid',
+    system: 'Linux',
+    name: 'Build',
+    capabilities: ['files'] as const
+  };
+  await session.connectTarget({ entries: () => [target] }, target.id, 'code');
+  expect(session.status()).toBe('targetDenied');
+  session.disconnect();
+});
+
+it('历史行按只读形态还原用量、原因、思考与工具', async () => {
+  const { session, socket } = await pairedSession();
+  session.readSession('saved');
+  socket.frame({
+    kind: 'messages',
+    id: 'saved',
+    rows: [
+      {
+        role: 'assistant',
+        text: 'done',
+        interrupted: false,
+        outcome: 'complete',
+        usage: { input: 10, output: 20 },
+        reason: 'error_max_turns',
+        thinking: ['step'],
+        tools: [{ id: 't', name: 'create_file', input: 'a.txt', summary: 'ok', status: 'toolDone' }]
+      }
+    ]
+  });
+  expect(session.playback()[0]).toEqual({
+    role: 'assistant',
+    text: 'done',
+    interrupted: false,
+    outcome: 'complete',
+    usage: { input: 10, output: 20 },
+    reason: 'error_max_turns',
+    thinking: ['step'],
+    tools: [{ id: 't', name: 'create_file', input: 'a.txt', summary: 'ok', status: 'toolDone' }]
+  });
+  session.disconnect();
+});
+
+it('多选题与文件提问分别还原选项与受白名单约束的字段', async () => {
+  const { session, socket } = await pairedSession();
+  session.submit('ask');
+  socket.frame({ kind: 'started', turnId: 'one' });
+  socket.frame({
+    kind: 'question',
+    turnId: 'one',
+    questionId: 'multi',
+    questions: [{ question: 'Pick?', multiSelect: true, options: [{ label: 'A', description: 'first' }] }]
+  });
+  expect(session.pending()?.questions).toEqual([
+    { question: 'Pick?', multiSelect: true, options: [{ label: 'A', description: 'first' }] }
+  ]);
+  socket.frame({ kind: 'question', turnId: 'one', questionId: 'check', questions: [], file: { name: 'draft.txt', operation: 'check' } });
+  expect(session.pending()).toEqual({
+    id: 'check',
+    questions: [],
+    file: { name: 'draft.txt', operation: 'check', content: '' }
+  });
+  session.disconnect();
+});
+
+async function reconnectReady(session: CodingSession): Promise<{ socket: Socket }> {
+  const socket = Socket.latest;
+  socket.frame({ kind: 'ready' });
+  return { socket };
+}
