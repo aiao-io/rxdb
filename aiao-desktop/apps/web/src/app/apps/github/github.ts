@@ -1912,7 +1912,8 @@ export class GithubApp {
   private async loadStoredRepository(record: GithubRepositoryRecord): Promise<void> {
     const snapshot = await this.backend.open(record.projectId);
     this.activeRecord.set(record);
-    this.showCleanFiles.set(false);
+    /* 「始终显示工作树列表」偏好也作用于文件列表：干净仓库也要能看到文件（Locate 重绑定后立即可用）。 */
+    this.showCleanFiles.set(this.savedAppearance().alwaysShowWorktree);
     this.repoValue.set(record.owner && record.repo ? `${record.owner}/${record.repo}` : '');
     this.branchValue.set(record.owner ? record.branch : '');
     this.applySnapshot(snapshot.files);

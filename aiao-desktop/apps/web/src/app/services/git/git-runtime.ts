@@ -261,9 +261,10 @@ export class GitWorkbenchRuntime {
     assertProjectId(projectId);
     await navigator.locks.request(`aiao-browser-workbench:${projectId}`, async () => {
       const root = await navigator.storage.getDirectory();
-      let parent: FileSystemDirectoryHandle;
+      let parent: FileSystemDirectoryHandle = root;
       try {
-        parent = await root.getDirectoryHandle(GIT_WORKBENCH_ROOT);
+        /* 真实 OPFS 的 getDirectoryHandle 只收单段名，含 / 的整路径会抛 Name is not allowed；逐段走。 */
+        for (const part of GIT_WORKBENCH_ROOT.split('/')) parent = await parent.getDirectoryHandle(part);
       } catch (cause) {
         if (cause instanceof DOMException && cause.name === 'NotFoundError') return;
         throw cause;

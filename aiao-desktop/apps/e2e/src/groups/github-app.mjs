@@ -94,7 +94,11 @@ async function verifyAppearance(page, view) {
   await expect(zhSettings).toBeVisible();
   await zhSettings.getByRole('tab', { name: '外观', exact: true }).click();
   await zhSettings.getByRole('radio', { name: '跟随桌面' }).check();
-  await zhSettings.getByRole('button', { name: '存储', exact: true }).click();
+  /* 语言草稿即时预览：勾选「跟随桌面」后对话框立即以桌面语言（本组为英文）重渲染，保存按钮变回 Save。 */
+  await view
+    .getByRole('dialog', { name: 'Settings', exact: true })
+    .getByRole('button', { name: 'Save', exact: true })
+    .click();
   await expect(page.getByRole('menuitem', { name: 'Repository', exact: true })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: '仓库', exact: true })).toHaveCount(0);
 }
@@ -260,7 +264,12 @@ async function showRepositoryFiles(view) {
     const windowLayer = view.locator('xpath=..');
     const externalWindow = windowLayer.locator('.win[data-app="vscode"]:not(.closing)').last();
     const closeButton = externalWindow.locator('.tl .c');
-    if ((await closeButton.count()) > 0) await closeButton.click();
+    /* vscode 集成窗口就绪后透明外框隐藏、没有关闭按钮；加载期外框在但被 webapp-status 盖住。
+       能点就穿透点掉（清理），点不掉或没有按钮就退回前台切换：点 github 的 dock 图标拿回前台，
+       后续步骤不受背景窗口的命中遮蔽与惰性影响。 */
+    if ((await closeButton.count()) > 0)
+      await closeButton.click({ force: true, timeout: 15_000 }).catch(() => undefined);
+    await view.page().locator('#dock .di[data-app="github"]').click();
   }
 }
 

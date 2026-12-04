@@ -901,7 +901,7 @@
 
       <main class="gh-main" aria-live="polite">
         @if (tab() === 'changes') {
-          @if (cleanRepository()) {
+          @if (!hasChanges()) {
             <section
               class="gh-no-changes"
               [attr.aria-label]="i18n.t('apps.github.noLocalChanges')"
@@ -972,7 +972,8 @@
                 </div>
               </div>
             </section>
-          } @else {
+          }
+          @if (hasChanges() || showCleanFiles()) {
             <section class="gh-editor" [attr.aria-label]="i18n.t('apps.github.fileChanges')">
               @if (diff(); as currentDiff) {
                 <section
