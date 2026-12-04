@@ -3,7 +3,7 @@
  * 不能在锚点缺失或已删除时把裸 `count(*) - 1` 的 -1 交给调用方。
  *
  * 判据：`generate_tree_sql` 非根计数分支改成 `GREATEST(count(*) - 1, 0)`（与
- * `rxdb-adapter-sqlite-core` 的 `max(count(*)-1, 0)` 同契约）；`PGliteTreeRepository.parseCountResult`
+ * `rx-adapter-sqlite-core` 的 `max(count(*)-1, 0)` 同契约）；`PGliteTreeRepository.parseCountResult`
  * 额外拒绝负数结果作为防线。覆盖：存在叶子、不存在锚点、已删除锚点、级联删除后旧活查询。
  */
 import { RxDB, SyncType } from '@aiao/rx';

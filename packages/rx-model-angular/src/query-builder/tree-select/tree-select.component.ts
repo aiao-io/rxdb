@@ -445,5 +445,5 @@ function hasMatchingDescendant(nodes: FieldTreeNode[], filter: string): boolean 
   );
 }
 
-/** 从树中找到节点（同 rxdb-model 的 findNodeByValue，此处作为 tree-select 内部别名） */
+/** 从树中找到节点（同 rx-model 的 findNodeByValue，此处作为 tree-select 内部别名） */
 export { findNodeByValue };

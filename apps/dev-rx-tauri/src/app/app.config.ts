@@ -19,8 +19,8 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { appRoutes } from './app.routes';
 import { backupToArchive, restoreFromArchive, type BackupArchiveChannel } from './backup-probe';
 import { mergeDevToolsProbeRounds, watchDevToolsHandshake, type DevToolsProbeResult } from './devtools-probe';
-import { RxDBConnectionState } from './rxdb-connection-state';
-import { startLocalDatabase } from './rxdb-initializer';
+import { RxDBConnectionState } from './rx-connection-state';
+import { startLocalDatabase } from './rx-initializer';
 import { DesktopLaunchService } from './services/desktop-launch.service';
 import {
   appendBackupArchiveChunk,
@@ -97,7 +97,7 @@ const devToolsWatcher =
  * 判据横跨一次刷新。`sessionStorage` 随源存活、随刷新保留、随进程退出消失，正好是这段证据
  * 该有的寿命——用 `localStorage` 会把上一次运行的残留带进下一次。
  */
-const PROBE_CARRY_KEY = 'rxdb-devtools-probe-carry';
+const PROBE_CARRY_KEY = 'rx-devtools-probe-carry';
 
 /**
  * 等 DevTools 握手结果：先问 Rust 侧开没开，再决定要不要等（US-905 阶段 1 AC#2/#4/#5）。

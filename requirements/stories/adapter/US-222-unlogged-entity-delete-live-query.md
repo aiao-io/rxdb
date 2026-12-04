@@ -46,7 +46,7 @@ INVEST 检查清单:
 - `RxDBBranch` 声明 `log: false`（`packages/rx/src/system/branch.ts`），没有变更日志触发器。
 - 写变更日志的实体，本地事件（`EntityLocalCreatedEvent` / `EntityLocalUpdatedEvent` / `EntityLocalRemovedEvent`）由变更日志行推导，
   删除带着 `inversePatch`。不写变更日志的表里，只有分支表与迁移表走另一条路：SQLite 系的 `update_hook`、PGlite 的 `NOTIFY`
-  只盯变更日志、分支、迁移三张表，拿到被改的行号，`handle_rxdb_change.ts` 再按行号回查行、据此派事件
+  只盯变更日志、分支、迁移三张表，拿到被改的行号，`handle_rx_change.ts` 再按行号回查行、据此派事件
   （sqlite-core 的 `handle_system_table`，PGlite 的 `dispatchEntityTableEvent`）。其余 `log: false` 的表连行号都没有，一个事件也派不出。
 - 插入、更新时回查得到行，事件里有实体；**删除时行已经没了，回查为空**：sqlite-core 派出一个不含实体的删除事件，PGlite 直接不派。
   活查询无从删起。建分支能被看到、删分支看不到，就是这个差别。
@@ -70,7 +70,7 @@ INVEST 检查清单:
 
 ## 修法 A：删行时手上有实体就直接派删除事件
 
-owner 2026-10-20 定，随 PR #122 交付（原 #140，2026-10-21 并入 #122）。删行的两条路——批量写入（`rxdb_adapter_mutations`，`removeMany()` / `mutations()` 走这里）
+owner 2026-10-20 定，随 PR #122 交付（原 #140，2026-10-21 并入 #122）。删行的两条路——批量写入（`rx_adapter_mutations`，`removeMany()` / `mutations()` 走这里）
 与仓库的单删（`entity.remove()` 走这里）——删的时候手上都有被删的实体：对关掉变更日志的实体，删完就按这些实体派
 `EntityLocalRemovedEvent`。行号回查那条路改为跳过这些表的删除，见下。
 
@@ -121,8 +121,8 @@ owner 2026-10-20 定，随 PR #122 交付（原 #140，2026-10-21 并入 #122）
 ## 实现文件
 
 - `packages/rx-adapter-sqlite-core/src/unlogged-removal-events.ts`、`packages/rx-adapter-pglite/src/unlogged-removal-events.ts` — 派发
-- 两个适配器的 `rxdb_adapter_mutations.ts`（批量写入）与 `repository/*Repository.ts` 的 `remove()`（单删）— 挂载点
-- 两个适配器的 `handle_rxdb_change.ts` — 行号回查跳过关掉变更日志的表的删除
+- 两个适配器的 `rx_adapter_mutations.ts`（批量写入）与 `repository/*Repository.ts` 的 `remove()`（单删）— 挂载点
+- 两个适配器的 `handle_rx_change.ts` — 行号回查跳过关掉变更日志的表的删除
 - 用例：SQLite 共享分支套件「分支表的活查询跟得上建分支、删分支（US-222）」（五个 SQLite 后端与 Tauri）、
   PGlite `version/branch_live_query.spec.ts`、两个适配器的 `handle_rxdb_change.spec.ts`（行号回查不派删除）、
   三端 e2e `working-tree.spec.ts`「删分支（US-222）」

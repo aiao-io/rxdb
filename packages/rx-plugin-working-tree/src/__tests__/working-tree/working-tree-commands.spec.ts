@@ -3,7 +3,7 @@
  * contracts/tri-framework-api.md §1/§4 里「不是形态、是语义」的那一半。
  *
  * @remarks
- * 这份实现归本包所有，从前却只被 `@aiao/rxdb-{angular,react,vue}` 的三个
+ * 这份实现归本包所有，从前却只被 `@aiao/rx-{angular,react,vue}` 的三个
  * `use-working-tree.spec` 覆盖到。那个格局有两个毛病：拥有它的包自己一行都没测；
  * 而三端那三份 spec 各自还要过一层框架容器（`Signal` / 渲染快照 / `ComputedRef`），
  * 于是「哪一步发 loading」「谁之后要重读 status」这些**与框架无关**的判定，

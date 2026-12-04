@@ -13,8 +13,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { QueryTask, QueryTaskOptions } from '../../repository/QueryTask.js';
+import { METADATA } from '../../rx.private.js';
 import type { RxDB } from '../../RxDB.js';
-import { METADATA } from '../../rxdb.private.js';
 
 class TestEntity {
   static entityName = 'TestEntity';

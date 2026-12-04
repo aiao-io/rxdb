@@ -10,12 +10,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-@Component({ selector: 'rxdb-admin-empty', changeDetection: ChangeDetectionStrategy.OnPush, template: '<span></span>' })
+@Component({ selector: 'rx-admin-empty', changeDetection: ChangeDetectionStrategy.OnPush, template: '<span></span>' })
 class EmptyComponent {}
 
 /** 同时读取一个 signal 化的存储和翻译函数，用来证明 OnPush + zoneless 下模板会随之重渲染。 */
 @Component({
-  selector: 'rxdb-admin-probe',
+  selector: 'rx-admin-probe',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<p data-testid="probe">{{ prefs().app.compact }}|{{ t("prefs.title") }}</p>'
 })
@@ -26,7 +26,7 @@ class ProbeComponent {
 
 /** 带参数的翻译：参数必须原样交给外壳。 */
 @Component({
-  selector: 'rxdb-admin-params-probe',
+  selector: 'rx-admin-params-probe',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<p data-testid="params">{{ t("layout.copyright", { year: 2026, company: "某某公司" }) }}</p>'
 })
@@ -36,7 +36,7 @@ class ParamsProbeComponent {
 
 /** 读取一个应用自己追加的文案键：目录登记后模板必须随之更新。 */
 @Component({
-  selector: 'rxdb-admin-catalog-probe',
+  selector: 'rx-admin-catalog-probe',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<p data-testid="catalog">{{ t("custom.greeting") }}</p>'
 })
@@ -232,7 +232,7 @@ describe('provideAdminShell / injectAdmin* 的 Angular 行为', () => {
       changes$: of(7),
       subscribe: () => unsubscribe
     };
-    @Component({ selector: 'rxdb-admin-store-probe', template: '{{ count() }}' })
+    @Component({ selector: 'rx-admin-store-probe', template: '{{ count() }}' })
     class StoreProbe {
       readonly count = injectAdminStore(store);
     }
@@ -249,7 +249,7 @@ describe('provideAdminShell / injectAdmin* 的 Angular 行为', () => {
     await act(() =>
       shell.i18n.registerCatalog({
         locale: 'zh-Hans',
-        namespace: 'rxdb-admin',
+        namespace: 'rx-admin',
         messages: { 'custom.greeting': '你好' }
       })
     );

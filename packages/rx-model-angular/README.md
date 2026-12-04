@@ -19,13 +19,13 @@ RxDB Model 的 Angular 组件集：以实体元数据驱动的列表、详情、
 
 | 组件                    | selector             | 职责                                                                                                                                                |
 | ----------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EntityListComponent`   | `rxdb-entity-list`   | 无限滚动实体列表：行内编辑（微任务批量合并写入）、撤销/重做（依赖 `@aiao/rx-plugin-history`）、筛选弹层（内嵌查询构建器）、级联新增、多对多选择模式 |
+| `EntityListComponent`   | `rx-entity-list`     | 无限滚动实体列表：行内编辑（微任务批量合并写入）、撤销/重做（依赖 `@aiao/rx-plugin-history`）、筛选弹层（内嵌查询构建器）、级联新增、多对多选择模式 |
 | `EntityDetailComponent` | `rxdb-entity-detail` | Tab 式实体详情：基础表单 + 关系表格；create 模式先建内存草稿实体，保存才落库；可选 CDK Dialog 语境                                                  |
 | `EntityFormComponent`   | `rxdb-entity-form`   | 元数据驱动表单：按字段类型渲染 12 类输入控件，create/edit/view 三模式                                                                               |
-| `EntityDialogComponent` | `rxdb-entity-dialog` | CDK Dialog 外壳：拖拽、8 向缩放、全屏切换                                                                                                           |
-| `EntityTableComponent`  | `rxdb-entity-table`  | VTable 宿主：事件绑定、暗色主题、剪贴板/键盘/tooltip 桥接                                                                                           |
-| `QueryTableComponent`   | `rxdb-query-table`   | 带筛选状态栏与 `filterBar`/`emptyState` 插槽的查询表格                                                                                              |
-| `QueryBuilderComponent` | `rxdb-query-builder` | 可视化查询构建器根组件（AND/OR 分组、拖拽重排、子查询、主题注入）                                                                                   |
+| `EntityDialogComponent` | `rx-entity-dialog`   | CDK Dialog 外壳：拖拽、8 向缩放、全屏切换                                                                                                           |
+| `EntityTableComponent`  | `rx-entity-table`    | VTable 宿主：事件绑定、暗色主题、剪贴板/键盘/tooltip 桥接                                                                                           |
+| `QueryTableComponent`   | `rx-query-table`     | 带筛选状态栏与 `filterBar`/`emptyState` 插槽的查询表格                                                                                              |
+| `QueryBuilderComponent` | `rx-query-builder`   | 可视化查询构建器根组件（AND/OR 分组、拖拽重排、子查询、主题注入）                                                                                   |
 
 另有 `ENTITY_TABLE_CONFIG`、`QUERY_BUILDER_THEME` 注入 token 与 `provideQueryBuilderTheme()`。
 
@@ -63,7 +63,7 @@ import { EntityListComponent } from '@aiao/rx-model-angular';
 
 @Component({
   imports: [EntityListComponent],
-  template: `<rxdb-entity-list name="Todo" namespace="public" />`
+  template: `<rx-entity-list name="Todo" namespace="public" />`
 })
 export class TodoPage {}
 ```

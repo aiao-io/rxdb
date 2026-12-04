@@ -16,13 +16,13 @@ import {
       @for (item of menus; track $index) {
         @if (item.type === 'divider') {
           <li class="menu-title">
-            <span class="rxdb-menu-item">{{ item.title }}</span>
+            <span class="rx-menu-item">{{ item.title }}</span>
           </li>
         } @else {
           <li>
             <a [routerLink]="item.path" routerLinkActive="menu-active">
               <svg [lucideIcon]="item.icon!" size="16"></svg>
-              <span class="rxdb-menu-item">{{ item.title }}</span>
+              <span class="rx-menu-item">{{ item.title }}</span>
             </a>
           </li>
         }
@@ -40,7 +40,7 @@ import {
           overflow: hidden;
         }
       }
-      .rxdb-menu-item {
+      .rx-menu-item {
         opacity: 0;
         overflow: hidden;
         white-space: nowrap;
@@ -51,7 +51,7 @@ import {
         .menu-title {
           grid-template-rows: 1fr;
         }
-        .rxdb-menu-item {
+        .rx-menu-item {
           opacity: 1;
         }
       }

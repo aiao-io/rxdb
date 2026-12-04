@@ -6,7 +6,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { EMPTY, firstValueFrom, Subject, throwError, type Observable } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntityDetailComponent } from '../../entity-detail/entity-detail';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 
 // 模板经 EntityListComponent 引入实体表格 → VTable，引擎打桩与其余表格 spec 同口径
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));

@@ -15,7 +15,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-admin-angular',
+          bundleName: 'rx-admin-angular',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -27,7 +27,7 @@ export default defineConfig(() => ({
     conditions: ['@aiao/source']
   },
   test: {
-    name: 'rxdb-admin-angular',
+    name: 'rx-admin-angular',
     watch: false,
     globals: true,
     environment: 'happy-dom',

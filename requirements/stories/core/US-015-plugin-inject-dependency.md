@@ -77,7 +77,7 @@ INV-1～INV-7 与 D1～D5 对两个阶段同时生效，是本故事的唯一真
 `#plugin_map` 是 `Map<Plugin, IRxDBPlugin>`（[`RxDB`](../../../packages/rx/src/RxDB.ts)），键是**工厂函数**。
 `plugin.name` 全文只出现在 `console.error` 的模板串里——`#install_one_plugin`、
 `#track_plugin_install`、`#destroy_plugin` 三条路径的报错处
-（实现在 [rxdb.plugin-lifecycle.ts](../../../packages/rx/src/rxdb.plugin-lifecycle.ts) 的
+（实现在 [rx.plugin-lifecycle.ts](../../../packages/rx/src/rx.plugin-lifecycle.ts) 的
 `trackPluginInstall` / `discardPluginScope` / `destroyPlugin`，RxDB.ts 里只剩薄委托）——阶段 A 之前**从来没有被当作索引用过**。
 后果是 search 的工厂只能自己探测宿主实例上的自有属性来判断「我是不是已经装过了」。
 按名字声明依赖要的正是这个索引：
@@ -453,11 +453,11 @@ async install(scope: LifecycleScope) {
 
 | 路径                                                                 | 阶段  | 用途                                                                    |
 | -------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------- |
-| `packages/rx/src/rxdb-plugin.ts`                                     | A     | `inject` 与 `RxDBPluginDependency`                                      |
+| `packages/rx/src/rx-plugin.ts`                                       | A     | `inject` 与 `RxDBPluginDependency`                                      |
 | `packages/rx/src/plugin/dependency-scheduler.ts`                     | A / B | A 落调度骨架、纪元比较与装卸；B 加 `active` 边界唤醒与逆拓扑释放        |
 | `packages/rx/src/plugin/dependency-graph.ts`                         | B     | 纯函数图算法：唯一提供方解析、拓扑序、环检测                            |
 | `packages/rx/src/RxDBError.ts`                                       | B     | `RxDBPluginDependencyCycleError` / `RxDBPluginAmbiguousDependencyError` |
-| `packages/rx/src/rxdb.plugin-lifecycle.ts`                           | B     | `destroyPlugin` 改逆拓扑序                                              |
+| `packages/rx/src/rx.plugin-lifecycle.ts`                             | B     | `destroyPlugin` 改逆拓扑序                                              |
 | `packages/rx/src/RxDB.ts`                                            | A / B | A 接入调度器、收窄 `#await_plugin_installs`；B 加名字索引               |
 | `packages/rx/src/__tests__/contracts/plugin-inject-contract.spec.ts` | A / B | `inject` 取值的编译期约束                                               |
 | `packages/rx/src/plugin/__tests__/dependency-scheduler.spec.ts`      | A / B | 假宿主单测：AC#6 引用身份、强制测试 5 的单趟 reconcile                  |

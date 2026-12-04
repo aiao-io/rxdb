@@ -44,12 +44,12 @@ async function remoteEnv() {
 }
 
 /**
- * 本 checkout 的隔离 Supabase 栈（`rxdb-adapter-supabase:test-env` 起的那套）：
+ * 本 checkout 的隔离 Supabase 栈（`rx-adapter-supabase:test-env` 起的那套）：
  * 地址与 anon key 按运行中的栈现取，Kong 端口是 docker 动态分配的，不能写死。
  */
 async function stackEnv() {
   const { url, anonKey } = await readLocalStack();
-  await assertReachable(url, 'Start it with: pnpm nx run rxdb-adapter-supabase:test-env');
+  await assertReachable(url, 'Start it with: pnpm nx run rx-adapter-supabase:test-env');
   return { VITE_SUPABASE_KEY: anonKey, VITE_SUPABASE_URL: url };
 }
 

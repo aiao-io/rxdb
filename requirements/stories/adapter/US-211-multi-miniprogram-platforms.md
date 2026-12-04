@@ -164,7 +164,7 @@ INVEST 检查清单:
   （缺文件、目录已存在、配额满）进 VFS 的判定正则与测试 fixture；`isAlreadyExistsError` 先排除缺失类文案，
   `does not exist` 不会被当成「目录已存在」。
 - demo 的微信耦合已在阶段 B 拆掉：`src/runtime-preflight.ts` 的 `currentDemoRuntime()` 按构建期 `TARO_ENV`
-  选微信 / 抖音 / 支付宝宿主，其余平台直接报错；`src/rxdb-demo.ts` 调 `prepareMiniProgramHostRuntime(runtime.host)` 后建库。
+  选微信 / 抖音 / 支付宝宿主，其余平台直接报错；`src/rx-demo.ts` 调 `prepareMiniProgramHostRuntime(runtime.host)` 后建库。
   新平台进 demo 要补：`currentDemoRuntime` 的分支；`config/index.ts` 的 `demoPlatform()` 与 `vitePlugins()`、单列的产物目录
   （`dist-<平台>/`，`dist/` 归微信，Taro 开跑先清空产物目录）；运行时文件（US-219 起由 `@aiao/rx-taro` 发出，原 `config/assets-vite-plugin.ts`）；
   开发者工具读的 `project.<平台>.json`；Nx 的 `build-<平台>` / `serve-<平台>` target，并挂进聚合的 `build`。

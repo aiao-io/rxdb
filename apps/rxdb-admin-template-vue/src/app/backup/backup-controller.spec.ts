@@ -22,7 +22,7 @@ function fixture() {
   };
   const i18n = createWorkbenchI18n(undefined, 'zh-CN');
   const controller = new BackupController(database, i18n);
-  const file = new File(['archive'], 'test.rxdb-backup');
+  const file = new File(['archive'], 'test.rx-backup');
   Object.defineProperty(file, 'stream', { value: () => new ReadableStream<Uint8Array>() });
   return { adapter, database, i18n, controller, file };
 }

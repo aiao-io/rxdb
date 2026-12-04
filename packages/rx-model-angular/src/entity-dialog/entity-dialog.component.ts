@@ -17,7 +17,7 @@ import { useModelI18n } from '../i18n';
  * 对话框外壳组件（CDK Dialog 内使用）：支持拖拽（CdkDrag）、8 向缩放与全屏切换。
  */
 @Component({
-  selector: 'rxdb-entity-dialog',
+  selector: 'rx-entity-dialog',
   imports: [CdkDragHandle],
   hostDirectives: [{ directive: CdkDrag, inputs: ['cdkDragBoundary'] }],
   templateUrl: './entity-dialog.component.html',

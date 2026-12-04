@@ -14,7 +14,7 @@ export * from './hooks.js';
 export type { UseOptions } from './query-options.js';
 
 /** React 数据库注入与集成组件。 */
-export * from './rxdb-react.js';
+export * from './rx-react.js';
 
 /** 基于游标的无限滚动。 */
 export * from './useInfiniteScroll.js';

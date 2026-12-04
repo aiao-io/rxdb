@@ -49,7 +49,7 @@ function buildMutationToken(prefix: string, query: string): string {
 }
 
 /**
- * `/search` — rxdb-plugin-search 三端 parity demo（Vue 版）。
+ * `/search` — rx-plugin-search 三端 parity demo（Vue 版）。
  *
  * 与 Angular (`apps/dev-rx-angular/src/app/pages/search`) 与
  * React (`apps/dev-rx-react/src/app/pages/search.tsx`) 共享 seed

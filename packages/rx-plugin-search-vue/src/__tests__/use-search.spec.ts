@@ -204,7 +204,7 @@ describe('useSearch (Vue binding, T039)', () => {
   // SRCHV-003：results/state/error/hasMore 只应由 handle 驱动，
   // 却被原样返回成可写 `Ref` —— 调用方能把 idle 伪造成 error，
   // 在下一次 emission 之前 UI 与真实句柄永久分叉。
-  // Angular 用只读 Signal、React 只返回值，同仓 rxdb-vue 的 provider 也用 Readonly<Ref>。
+  // Angular 用只读 Signal、React 只返回值，同仓 rx-vue 的 provider 也用 Readonly<Ref>。
   it('handle 驱动的输出必须是只读的', () => {
     const { handle, state$ } = makeHandle();
     const { source } = makeSource(handle);

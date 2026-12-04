@@ -4,11 +4,11 @@ import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, type SyncOptions, SyncType } from '../../entity/metadata-options.interface.js';
 import { resolveBatchPrimaryAdapter, RxDBMissingPrimaryAdapterError } from '../../entity/primary-adapter.js';
-import type { IRxDBAdapter, RxDBMutationsMap } from '../../rxdb-adapter.js';
-import { getEntityMetadata, getEntityStatus } from '../../rxdb-utils.js';
+import type { IRxDBAdapter, RxDBMutationsMap } from '../../rx-adapter.js';
+import { getEntityMetadata, getEntityStatus } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { createEntitySyncResolver } from '../../sync-contract/entity-sync-resolver.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 const { trackRxDB } = registerRxDBTeardown();
 

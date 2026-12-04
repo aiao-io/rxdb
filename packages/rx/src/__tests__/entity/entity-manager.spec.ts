@@ -5,19 +5,19 @@ import { ENTITY_STATIC_TYPES, type EntityType, UUID } from '../../entity/entity.
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { RxDBMissingPrimaryAdapterError, RxDBMixedPrimaryAdapterError } from '../../entity/primary-adapter.js';
 import { Repository } from '../../repository/Repository.js';
-import type { IRxDBAdapter, RxDBMutationsMap } from '../../rxdb-adapter.js';
+import type { IRxDBAdapter, RxDBMutationsMap } from '../../rx-adapter.js';
 import {
   ENTITY_LOCAL_NEW_EVENT,
   type EntityLocalNewEvent,
   TransactionBeginEvent,
   TransactionCommitEvent,
   TransactionRollbackEvent
-} from '../../rxdb-events.js';
-import { getEntityStatus, uuid } from '../../rxdb-utils.js';
+} from '../../rx-events.js';
+import { getEntityStatus, uuid } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
 import { collectGarbageUntil } from '../fixtures/gc.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 // 用于测试的模拟适配器。
 type ManagedEntity = InstanceType<EntityType>;

@@ -71,7 +71,7 @@ import QueryTable from '../entity-table/QueryTable.vue';
 import QueryBuilder from '../query-builder/query-builder/QueryBuilder.vue';
 import type { RxDBQueryOutput } from '../query-builder/query-builder/query-builder-types';
 
-// 历史 / 撤销重做子系统在开源核心中被拆为 rxdb-plugin-history 插件（US-025）：
+// 历史 / 撤销重做子系统在开源核心中被拆为 rx-plugin-history 插件（US-025）：
 // 其装配期在 RxDB 实例上挂载 `versionManager` 槽位，此处声明合并恢复该类型的可见性。
 declare module '@aiao/rx' {
   interface RxDB {
@@ -1110,7 +1110,7 @@ defineExpose({
 
 <template>
   <div
-    class="rxdb-entity-list"
+    class="rx-entity-list"
     style="display: flex; flex-direction: column; height: 100%; overflow: hidden"
     @keydown="onKeydown"
   >

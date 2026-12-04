@@ -8,7 +8,7 @@
  * - 跨标签页同步（BroadcastChannel）
  * - 变更监听（`changes$`）与自动保存（`autoSave` / `flush()`）
  *
- * @module rxdb-plugin-workspace
+ * @module rx-plugin-workspace
  */
 
 export {

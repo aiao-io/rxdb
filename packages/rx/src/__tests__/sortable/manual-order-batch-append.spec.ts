@@ -14,7 +14,7 @@ import { PropertyType } from '../../entity/metadata-options.interface.js';
 import { RelationKind } from '../../entity/relation-types.interface.js';
 import type { FindOptions } from '../../repository/query-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import { uuid } from '../../rxdb-utils.js';
+import { uuid } from '../../rx-utils.js';
 import type { RxDB } from '../../RxDB.js';
 import { appendToGroupTails, type AppendRow } from '../../sortable/sortable.utils.js';
 import { createTestDB, stubAdapterRepository, type MockLocalAdapter } from '../fixtures/test-db-setup.js';

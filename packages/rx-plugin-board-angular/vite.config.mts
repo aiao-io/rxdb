@@ -13,14 +13,14 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-board-angular',
+          bundleName: 'rx-plugin-board-angular',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
     : [])
   ],
   test: {
-    name: 'rxdb-plugin-board-angular',
+    name: 'rx-plugin-board-angular',
     watch: false,
     globals: true,
     environment: 'happy-dom',

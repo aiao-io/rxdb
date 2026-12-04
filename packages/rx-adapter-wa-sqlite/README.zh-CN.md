@@ -112,7 +112,7 @@ npm registry 没有本包所需的 wa-sqlite，因此依赖固定到上游不可
 
 ## 备份与恢复
 
-`backup()` / `restore()` / `cleanupIncompleteRestore()` 由 [`@aiao/rx-adapter-sqlite-core`](../rxdb-adapter-sqlite-core#备份与恢复) 提供，语义与错误码见那里。
+`backup()` / `restore()` / `cleanupIncompleteRestore()` 由 [`@aiao/rx-adapter-sqlite-core`](../rx-adapter-sqlite-core#备份与恢复) 提供，语义与错误码见那里。
 
 | VFS                            | 备份 / 恢复                                     |
 | ------------------------------ | ----------------------------------------------- |

@@ -42,7 +42,7 @@ import {
 import { getCurrentScope, onScopeDispose, readonly, ref, type Ref } from 'vue';
 
 /**
- * Vue 集成 - rxdb-plugin-board
+ * Vue 集成 - rx-plugin-board
  *
  * 提供 `useBoard()`：看板领域数据桥接为 Vue ref，动作走核心包领域服务。
  * 命名与 Angular / React 绑定层一致（`useBoard`）。
@@ -163,7 +163,7 @@ const shareLatest = <T>(source: Observable<T>): Observable<T> =>
 export function useBoard(rxdb: RxDB, options?: UseBoardOptions): UseBoardReturn {
   if (!getCurrentScope()) {
     throw new Error(
-      '[rxdb-plugin-board-vue] useBoard() 必须在 setup() 或活动的 effectScope() 里调用——否则订阅与写入通知器永远不会释放'
+      '[rx-plugin-board-vue] useBoard() 必须在 setup() 或活动的 effectScope() 里调用——否则订阅与写入通知器永远不会释放'
     );
   }
   const storage: UseBoardStorage = options?.storage ?? defaultStorage();

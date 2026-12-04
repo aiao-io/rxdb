@@ -37,7 +37,7 @@ import {
   type InputSignal
 } from '@angular/core';
 import { EntityDialogComponent } from '../entity-dialog/entity-dialog.component';
-import { EntityFormComponent } from '../entity-form/rxdb-entity-form-angular';
+import { EntityFormComponent } from '../entity-form/rx-entity-form-angular';
 import { EntityListComponent } from '../entity-list/entity-list.component';
 import { useModelI18n } from '../i18n';
 

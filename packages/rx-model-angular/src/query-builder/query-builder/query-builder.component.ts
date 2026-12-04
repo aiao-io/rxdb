@@ -44,19 +44,19 @@ export interface RxDBQueryOutput<T> {
  *
  * @example
  * ```html
- * <rxdb-query-builder
+ * <rx-query-builder
  *   [schema]="schema"
  *   (queryChange)="onQueryChange($event)"
  * />
  * ```
  */
 @Component({
-  selector: 'rxdb-query-builder',
+  selector: 'rx-query-builder',
   standalone: true,
   imports: [CommonModule, QueryGroupComponent],
   template: `
     <div
-      class="rxdb-query-builder bg-base-100"
+      class="rx-query-builder bg-base-100"
       [attr.aria-label]="t('text.56a9f5c541')"
       (keydown)="onKeyDown($event)"
       role="search"
@@ -107,7 +107,7 @@ export interface RxDBQueryOutput<T> {
           </div>
         } @else {
           <!-- 根规则组 -->
-          <rxdb-query-group
+          <rx-query-group
             [allowCollapse]="enableCollapse()"
             [depth]="0"
             [dragDropHandler]="enableDrag() ? dragDropHandler : undefined"

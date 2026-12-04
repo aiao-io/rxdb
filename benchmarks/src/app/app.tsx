@@ -14,7 +14,7 @@ import {
   DEFAULT_BENCHMARK_SQLITE_ADAPTER,
   getBenchmarkSqliteMeta,
   type BenchmarkSqliteAdapter
-} from '../utils/rxdb-factory';
+} from '../utils/rx-factory';
 
 const BROWSER_GIT_OPFS_DEMO_URL = `${import.meta.env.BASE_URL}browser-git-opfs-demo.html`;
 

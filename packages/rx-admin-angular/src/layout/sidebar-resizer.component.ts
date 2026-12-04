@@ -9,7 +9,7 @@ const RESIZE_STEP = 16;
  * 指针拖拽期间只预览宽度，偏好在松手时才一次性提交，外壳不会随指针移动重新渲染。
  */
 @Component({
-  selector: 'rxdb-admin-sidebar-resizer',
+  selector: 'rx-admin-sidebar-resizer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   template: `

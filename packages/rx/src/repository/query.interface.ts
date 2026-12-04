@@ -1,5 +1,5 @@
 import type { EntityData } from '../entity/entity.interface.js';
-import { RxDBContext } from '../rxdb.interface.js';
+import { RxDBContext } from '../rx.interface.js';
 
 /**
  * 字符串类型的键

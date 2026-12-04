@@ -53,7 +53,7 @@ describe('US-028 阶段 C 树的排序类型来源', () => {
     const files = readdirSync(CORE_SORTABLE_DIR).filter(file => file.endsWith('.ts'));
     expect(files.length).toBeGreaterThan(0);
     for (const file of files) {
-      expect(readFileSync(join(CORE_SORTABLE_DIR, file), 'utf8'), file).not.toMatch(/rxdb-plugin-tree|plugin-tree/);
+      expect(readFileSync(join(CORE_SORTABLE_DIR, file), 'utf8'), file).not.toMatch(/rx-plugin-tree|plugin-tree/);
     }
   });
 

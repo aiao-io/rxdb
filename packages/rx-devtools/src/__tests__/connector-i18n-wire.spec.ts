@@ -4,7 +4,7 @@ import type { DevToolsConnectorTransport } from '../connector-transport.js';
 import { DevToolsConnector } from '../connector.js';
 import type { DevToolsI18nPort } from '../i18n-port.js';
 import { createDevToolsV2Message, isDevToolsV2Message } from '../v2/wire.js';
-import { createMockRxDB } from './fixtures/mock-rxdb.js';
+import { createMockRxDB } from './fixtures/mock-rx.js';
 
 function connect(capability: 'readonly' | 'full', mutationPolicy: 'allow' | 'omit') {
   const posted: unknown[] = [];

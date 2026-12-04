@@ -10,9 +10,9 @@ import LoadingBar from './components/LoadingBar.vue';
 import { useAppService } from './composables/useAppService';
 import { useTheme } from './composables/useTheme';
 import DbConnectionAlert from './components/DbConnectionAlert.vue';
-import { dbConnectionError } from './rxdb/db-connection';
-import { createDemoI18n } from './rxdb/i18n';
-import setup_rx from './rxdb/setup_rx_sqlite-wasm';
+import { dbConnectionError } from './rx/db-connection';
+import { createDemoI18n } from './rx/i18n';
+import setup_rx from './rx/setup_rx_sqlite-wasm';
 
 const db = setup_rx();
 provideRxDB(db);

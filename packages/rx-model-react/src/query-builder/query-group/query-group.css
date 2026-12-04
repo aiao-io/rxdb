@@ -2,15 +2,15 @@
  * 查询规则组样式（Angular 侧内联 styles 的移植）。
  */
 
-.rxdb-drag-item {
+.rx-drag-item {
   position: relative;
 }
 
-.rxdb-drag-item.dragging {
+.rx-drag-item.dragging {
   opacity: 0.4;
 }
 
-.rxdb-drag-item.drop-target-before::before {
+.rx-drag-item.drop-target-before::before {
   content: '';
   position: absolute;
   top: -2px;
@@ -22,7 +22,7 @@
   z-index: 1;
 }
 
-.rxdb-drag-item.drop-target-after::after {
+.rx-drag-item.drop-target-after::after {
   content: '';
   position: absolute;
   bottom: -2px;
@@ -34,14 +34,14 @@
   z-index: 1;
 }
 
-.rxdb-drag-item.drop-target-into {
+.rx-drag-item.drop-target-into {
   outline: 2px dashed oklch(0.6 0.2 250);
   outline-offset: -2px;
   border-radius: 0.5rem;
   background: oklch(0.6 0.2 250 / 10%);
 }
 
-.rxdb-drag-item.drop-invalid {
+.rx-drag-item.drop-invalid {
   outline: 2px dashed oklch(0.6 0.2 30);
   outline-offset: -2px;
   border-radius: 0.5rem;

@@ -167,10 +167,10 @@ export {
 } from './transaction_sqlite_result.js';
 
 // RxDB 适配器批量变更
-export { rxdb_adapter_mutations } from './rxdb_adapter_mutations.js';
+export { rx_adapter_mutations } from './rx_adapter_mutations.js';
 
 // 变更事件处理
-export { handle_rxdb_change } from './handle_rxdb_change.js';
+export { handle_rxdb_change } from './handle_rx_change.js';
 
 // 共享客户端工具
 export {

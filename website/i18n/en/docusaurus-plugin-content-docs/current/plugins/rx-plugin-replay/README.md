@@ -10,7 +10,7 @@ Its purpose is issue reproduction: when a user hits an error, bring back that re
 - **Separate recording database**: events go to another RxDB you provide through a factory; the recorded application database gains not a single row, and the working tree and sync never see the recordings.
 - **Survives reloads**: after a page reload the session continues with the same id, and unflushed events are not lost.
 - **Size limits**: per-session and total limits, both configurable; the plugin never deletes recordings on its own.
-- **Masking by default**: inputs are recorded only as `*` of the same length; blocks marked `data-rxdb-replay-block` are recorded only as a placeholder.
+- **Masking by default**: inputs are recorded only as `*` of the same length; blocks marked `data-rx-replay-block` are recorded only as a placeholder.
 - **Commit markers**: when `@aiao/rx-plugin-working-tree` is installed, every commit made while recording writes one marker, and replay can restore to it in one click.
 - **Replay components for all three frameworks**: Angular `ao-replayer` / React `Replayer` / Vue `Replayer`, with matching inputs, events, and commands.
 
@@ -99,19 +99,19 @@ The plugin **never deletes** old recordings on its own. To free space, call `del
 ## Masking
 
 - `maskAllInputs` defaults to `true`: input values are recorded only as `*` of the same length.
-- Add the `data-rxdb-replay-block` attribute (the `REPLAY_BLOCK_SELECTOR` constant) to an element, and the recording keeps only a same-size placeholder block; the text inside never enters the recording. This selector is always merged into the `record.blockSelector` you pass.
+- Add the `data-rx-replay-block` attribute (the `REPLAY_BLOCK_SELECTOR` constant) to an element, and the recording keeps only a same-size placeholder block; the text inside never enters the recording. This selector is always merged into the `record.blockSelector` you pass.
 - `record` also passes through rrweb's `maskInputOptions`, `maskTextSelector`, `maskTextClass`, `blockSelector`, `blockClass`, and `ignoreSelector`; their meanings follow the rrweb documentation.
 
 ```html
 <input type="password" />
 <!-- recorded as ******** -->
-<div data-rxdb-replay-block>ID number: …</div>
+<div data-rx-replay-block>ID number: …</div>
 <!-- recorded as a same-size placeholder -->
 ```
 
 ## Commit markers and restore
 
-When the recorded database has [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md) installed, the plugin subscribes to the working tree facade's `commits$`. Every commit made while recording writes one commit marker (an rrweb Custom event with `tag` `rxdb-replay:commit`).
+When the recorded database has [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md) installed, the plugin subscribes to the working tree facade's `commits$`. Every commit made while recording writes one commit marker (an rrweb Custom event with `tag` `rx-replay:commit`).
 
 ```typescript
 import { replayRestoreHint } from '@aiao/rx-plugin-replay';

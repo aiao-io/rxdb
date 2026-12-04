@@ -25,7 +25,7 @@ import type {
   FindOneOrFailOptions,
   FindOptions
 } from '../repository/query-options.interface.js';
-import { uuid } from '../rxdb-utils.js';
+import { uuid } from '../rx-utils.js';
 import { Entity } from './entity.decorator.js';
 import { IEntity, RxDBEntityId, UUID } from './entity.interface.js';
 import { entityDefaultNow } from './entity.utils.js';

@@ -169,7 +169,7 @@ export function EntityDialog({ title, children, onCloseRequested }: EntityDialog
   };
 
   return (
-    <div className='rxdb-entity-dialog'>
+    <div className='rx-entity-dialog'>
       {isInDialog && (
         <>
           <div className='resize-handle resize-n' onMouseDown={event => startResize(event, 'n')} />

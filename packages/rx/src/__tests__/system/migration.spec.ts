@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { RX_CHANGE_CODEC_VERSION } from '../../system/change-codec.js';
 import {
   assertSupportedRxDBSystemVersions,

@@ -19,7 +19,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { EntityListComponent } from '../../entity-list/entity-list.component';
 import { QueryTableComponent } from '../../entity-table/query-table/query-table.component';
 import { FakeListTable } from '../testing/fake-vtable';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 
 // VTable 引擎打桩（列表经 query-table → entity-table 渲染真实组件链，只替换渲染引擎）
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));

@@ -324,7 +324,7 @@ const createDatabase = async (localRows: Row[] = []) => {
   const local = createLocalAdapter(localRows);
   const supabase = createFullRemoteAdapter();
   const rxdb = new RxDB({
-    dbName: `rxdb-adapter-http-integration-${databaseSequence}`,
+    dbName: `rx-adapter-http-integration-${databaseSequence}`,
     entities: [HttpIntegrationRecipe, HttpIntegrationNote],
     sync: DATABASE_SYNC
   });

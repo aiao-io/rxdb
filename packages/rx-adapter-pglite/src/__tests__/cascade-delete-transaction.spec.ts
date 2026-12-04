@@ -3,7 +3,7 @@
  *
  * @remarks
  * 删除被引用的实体时，本地外键级联删除或置空引用它的行；源删除与级联写入要记在同一个事务里，
- * 撤销一次整组恢复、重做一次整组删掉。SQLite 一族的同一组断言在 `rxdb-adapter-sqlite-core` 的级联一致性套件里。
+ * 撤销一次整组恢复、重做一次整组删掉。SQLite 一族的同一组断言在 `rx-adapter-sqlite-core` 的级联一致性套件里。
  */
 import {
   ENTITY_STATIC_TYPES,

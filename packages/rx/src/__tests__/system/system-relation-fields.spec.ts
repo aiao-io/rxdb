@@ -11,7 +11,7 @@
  * 所以关系属性一律写 `declare`，与 `remove` / `save` 等原型方法同一写法。
  */
 import { describe, expect, it } from 'vitest';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { CORE_SYSTEM_ENTITIES } from '../../system/system-entities.js';
 
 describe('系统实体的关系属性', () => {

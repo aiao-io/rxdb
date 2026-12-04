@@ -125,7 +125,7 @@ test.describe('工作台完整国际化', () => {
 
     await page.getByRole('button', { name: 'Filter', exact: true }).click();
     await page.getByRole('button', { name: 'Add the first condition', exact: true }).click();
-    await page.locator('.rxdb-query-rule').first().locator('button[popovertarget]').first().click();
+    await page.locator('.rx-query-rule').first().locator('button[popovertarget]').first().click();
     await expect(page.locator('[role="treeitem"][id$="-item-name"]')).toContainText('Category name');
     await page.locator('[role="treeitem"][id$="-item-name"]').click();
     await page.keyboard.press('Escape');
@@ -210,7 +210,7 @@ test.describe('工作台完整国际化', () => {
     await page.goto('/backup');
     await setLocale(page, 'en');
     await page.getByTestId('restore-input').setInputFiles({
-      name: 'corrupt.rxdb-backup',
+      name: 'corrupt.rx-backup',
       mimeType: 'application/octet-stream',
       buffer: Buffer.from('not a workbench backup')
     });

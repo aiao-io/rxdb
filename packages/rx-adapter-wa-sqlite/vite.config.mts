@@ -36,7 +36,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-wa-sqlite',
+          bundleName: 'rx-adapter-wa-sqlite',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -114,7 +114,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-adapter-wa-sqlite',
+    name: 'rx-adapter-wa-sqlite',
     alias: [
       {
         find: '@aiao/rx-adapter-sqlite-core/testing',
@@ -124,7 +124,7 @@ export default defineConfig(() => ({
         find: '@aiao/rx-adapter-sqlite-core',
         replacement: path.resolve(import.meta.dirname, '../rx-adapter-sqlite-core/src/index.ts')
       },
-      // 与 sqlite-core 同一理由：rxdb-test 的 dist 按 node 解析会装出第二份 rxdb，
+      // 与 sqlite-core 同一理由：rx-test 的 dist 按 node 解析会装出第二份 rxdb，
       // 套件与适配器两边的 RxDB 错误类身份对不上（`instanceof` 为假）。
       {
         find: '@aiao/rx-test/check-constraint',

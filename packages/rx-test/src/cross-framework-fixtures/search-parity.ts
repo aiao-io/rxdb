@@ -5,7 +5,7 @@
  * 通过 `@aiao/rx-test` 包依赖引入，保证 `/search` parity E2E 输入完全一致。
  *
  * 与 `packages/rx-plugin-search/src/__tests__/fixtures/seed.ts` 等价的纯函数实现；
- * 因 rxdb-test 不反向依赖 rxdb-plugin-search，这里独立维护同一套确定性算法，
+ * 因 rx-test 不反向依赖 rx-plugin-search，这里独立维护同一套确定性算法，
  * 由本包的 search-parity 快照测试固定行为。
  */
 

@@ -80,7 +80,7 @@ const isStrictCode = (code: string): boolean => scanDirectivePrologue(code).dire
  */
 export function realmVitePlugin(platform: RealmPlatform): Plugin {
   return {
-    name: 'aiao-rxdb-taro:realm',
+    name: 'aiao-rx-taro:realm',
     apply: 'build',
     config() {
       return { define: { globalThis: REALM_BINDING } };

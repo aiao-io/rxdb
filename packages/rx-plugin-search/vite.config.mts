@@ -48,7 +48,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-search',
+          bundleName: 'rx-plugin-search',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -138,7 +138,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-plugin-search',
+    name: 'rx-plugin-search',
     watch: false,
     globals: true,
     testTimeout: process.env.CI ? 30000 : 10000,
@@ -164,15 +164,13 @@ export default defineConfig(() => ({
     outputFile: {
       junit:
         isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-search-browser/junit.xml'
+          '../../coverage/packages/rx-plugin-search-browser/junit.xml'
         : '../../coverage/packages/rx-plugin-search/junit.xml'
     },
     coverage: {
       enabled: false,
       reportsDirectory:
-        isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-search-browser'
-        : '../../coverage/packages/rx-plugin-search',
+        isBrowserTest ? '../../coverage/packages/rx-plugin-search-browser' : '../../coverage/packages/rx-plugin-search',
       provider: 'v8' as const,
       reporter: ['text', 'json-summary', 'json', 'clover', 'lcovonly', 'html'],
       include: ['src/**/*'],

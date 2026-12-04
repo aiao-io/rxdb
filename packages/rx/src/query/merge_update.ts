@@ -1,7 +1,7 @@
 import { EntityType } from '../entity/entity.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalUpdatedEventData } from '../rxdb-events.js';
+import { RxDBEntityLocalUpdatedEventData } from '../rx-events.js';
 import { handleFindAllUpdate, handleFindOneUpdate } from './merge-update-basic.js';
 import { applyExternalEntityUpdate, foldUpdate, prepareIncrementalUpdate } from './merge-update.utils.js';
 import { query_need_refresh_update } from './need_refresh_update.js';

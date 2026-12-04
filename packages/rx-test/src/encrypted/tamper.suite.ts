@@ -4,11 +4,11 @@
  * 跨 adapter 验证 AAD 绑定 `namespace + tableName + columnName + primaryKey`，
  * 使跨命名空间 / 跨表 / 跨列 / 跨行信封互换在解密时抛 `EncryptedDecryptError`。
  * 当前单 kid keyring 会先以 `unknown_kid` 拒绝不匹配的 kid；kid 改变 AAD 字节的契约
- * 由 `rxdb-adapter-encrypted/src/envelope.spec.ts` 直接证明，不为测试引入多 kid 轮转能力。
+ * 由 `rx-adapter-encrypted/src/envelope.spec.ts` 直接证明，不为测试引入多 kid 轮转能力。
  * 还验证批量读取在某个信封非法时会拒绝返回部分行。
  *
  * runner 位于
- * `packages/rxdb-adapter-{wa-sqlite,pglite}/src/__tests__/encrypted-tamper.spec.ts`，
+ * `packages/rx-adapter-{wa-sqlite,pglite}/src/__tests__/encrypted-tamper.spec.ts`，
  * 用各自的 adapter factory 与 `resolveTableName` 辅助函数调用 `runTamperSuite`。
  * 套件仅触及用于原始信封篡改的 `adapter.query(...)` 与面向开发的 Repository 读路径。
  */

@@ -866,7 +866,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 
 - **AC#47 的写路径** — `apps/dev-rx-electron-e2e/src/devtools-native-files-mutation.spec.ts`（2 例）。判据取
   **盘上的字节**而不是面板的提示：面板说「成功」只证明它收到了一条成功响应，只有独立地对
-  `userData/rxdb-files/files/` 里的真实文件算一遍 SHA-256，才排除得掉「中途换了字节」「只写了元数据」
+  `userData/rx-files/files/` 里的真实文件算一遍 SHA-256，才排除得掉「中途换了字节」「只写了元数据」
   「写进了别的目录」三种情况。已覆盖：浏览、新建目录、正常大小上传（64 KiB，逐字节摘要一致）、**零字节**上传、
   删除，且全部落在插件专用根内。`readonly` 负对照是整组的判别力来源：省略写入开关后跑同一套操作，用与 `allow`
   档同样的落盘预算再判「没有」——没有这一条，「写入开关恒为 allow」的实现同样能让前几条全绿。
@@ -973,7 +973,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 | `apps/dev-rx-electron/`              | A / D      | A ✅ `tools/devtools-mv3-probe.mjs`；D 做开发态加载、preload/main 接线与生产隔离                                               |
 | `apps/dev-rx-electron-e2e/`          | A / D      | A ✅ `src/devtools-mv3-feasibility.spec.ts`；D 提供持久化、重启与安全边界 E2E                                                  |
 | `apps/dev-rx-tauri/`                 | US-905     | DevTools bootstrap、Tauri transport adapter、受限窗口与 dev-only capability                                                    |
-| `packages/rx-devtools/src/rxdb/`     | D          | `database` provider（实例检视、查询、事件、分支；不增加任意 SQL），Electron / Tauri 共用，`runtime` 只作显示                   |
+| `packages/rx-devtools/src/rx/`       | D          | `database` provider（实例检视、查询、事件、分支；不增加任意 SQL），Electron / Tauri 共用，`runtime` 只作显示                   |
 | `packages/rx-devtools/src/native/`   | D / US-905 | `native-files` / `settings` provider 与 snapshot 来源，桌面 host 经端口接入                                                    |
 | `packages/rx-plugin-storage/`        | D / US-905 | Electron / Tauri 原生文件调试接缝（`devtools-desktop-filesystem.ts` / `devtools-desktop-snapshot.ts`），复用业务路径与流式语义 |
 | `apps/dev-rx-tauri-e2e/`             | 共享       | US-210 / US-905 先开工者用 generator 创建一次；各故事只拥有自己的 specs                                                        |

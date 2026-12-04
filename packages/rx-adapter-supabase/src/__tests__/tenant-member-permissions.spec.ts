@@ -203,7 +203,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('租户内成员权限（US-234�
       { id: tenant, name: `US-234 ${runId}` },
       { id: otherTenant, name: `US-234 ${runId} B` }
     ]);
-    expect(tenantError, 'demo_tenants 缺失：先用 nx run rxdb-adapter-supabase:test-env 初始化测试栈').toBeNull();
+    expect(tenantError, 'demo_tenants 缺失：先用 nx run rx-adapter-supabase:test-env 初始化测试栈').toBeNull();
     const { error: adminError } = await service
       .from('demo_tenant_members')
       .insert({ user_id: admin, tenant_id: tenant, permissions: ADMIN });

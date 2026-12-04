@@ -121,10 +121,10 @@ test.describe('打包产物 smoke', () => {
   // US-207 E8/E9：合并成一张卡之后，打包窗口里选中的是桌面后端 —— 后端名一并断言，
   // 否则运行时探测坏掉时会静默退回 wa-sqlite，而这条用例照样绿。
   test('本地数据库完成连接，且跑在桌面后端上', async () => {
-    const status = page.getByTestId('rxdb-status');
+    const status = page.getByTestId('rx-status');
     await expect(status).toHaveText(/已连接/, { timeout: 60000 });
-    await expect(page.getByTestId('rxdb-error')).toBeHidden();
-    await expect(page.getByTestId('rxdb-backend')).toHaveText('sqlite-electron');
+    await expect(page.getByTestId('rx-error')).toBeHidden();
+    await expect(page.getByTestId('rx-backend')).toHaveText('sqlite-electron');
   });
 
   // ELEC-10 三个「待实测」里的最后一个：WASM 能否在自定义协议下取到并编译。
@@ -149,7 +149,7 @@ test.describe('打包产物 smoke', () => {
   });
 
   test('渲染进程通过 ICU 插值、复数、select 与 fallback 共享冒烟', async () => {
-    await expect(page.getByTestId('rxdb-status')).toHaveText(/已连接/, { timeout: 60000 });
+    await expect(page.getByTestId('rx-status')).toHaveText(/已连接/, { timeout: 60000 });
     const result = await page.evaluate(() => {
       const raw = document.documentElement.dataset['i18nRuntimeSmoke'];
       if (!raw) throw new Error('Electron renderer did not run the ICU smoke');

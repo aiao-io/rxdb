@@ -2,7 +2,7 @@
  * @fileoverview RxDB Client 生成器工具函数
  * 提供属性类型转换、元数据处理、代码生成辅助函数
  *
- * @module rxdb-client-generator/core/utils
+ * @module rx-client-generator/core/utils
  */
 
 import {

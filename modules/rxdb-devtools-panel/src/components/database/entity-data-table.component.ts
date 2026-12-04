@@ -110,7 +110,7 @@ export function buildEntityDataColumns(
   imports: [EntityTableComponent, DevToolsValueComponent],
   template: `
     <div class="relative h-full min-h-0">
-      <rxdb-entity-table
+      <rx-entity-table
         [columns]="columns()"
         [loading]="loading()"
         [records]="records()"

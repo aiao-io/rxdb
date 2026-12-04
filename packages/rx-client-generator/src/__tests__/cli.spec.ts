@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isCliEntry, loadConfig, main, sameCliFileUrl } from '../cli/cli.js';
 
-describe('rxdb-client-generator cli', () => {
+describe('rx-client-generator cli', () => {
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -15,11 +15,11 @@ describe('rxdb-client-generator cli', () => {
   });
 
   it('loads ts config files and resolves paths relative to the config file', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
 
     await mkdir(path.join(tempDir, 'entities'));
-    const configPath = path.join(tempDir, 'rxdb.config.ts');
+    const configPath = path.join(tempDir, 'rx.config.ts');
 
     await writeFile(
       configPath,
@@ -42,11 +42,11 @@ describe('rxdb-client-generator cli', () => {
   });
 
   it('throws when config file is missing', async () => {
-    await expect(loadConfig('/tmp/does-not-exist-rxdb.config.ts')).rejects.toThrow(/Config file not found/);
+    await expect(loadConfig('/tmp/does-not-exist-rx.config.ts')).rejects.toThrow(/Config file not found/);
   });
 
   it('accepts single-object configs and named config exports', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
 
     const singlePath = path.join(tempDir, 'single.config.ts');
@@ -75,7 +75,7 @@ describe('rxdb-client-generator cli', () => {
   });
 
   it('rejects empty arrays and invalid config shapes', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
 
     const emptyPath = path.join(tempDir, 'empty.config.ts');
@@ -96,7 +96,7 @@ describe('rxdb-client-generator cli', () => {
   });
 
   it('rejects configs that resolve to the same outDir', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
     const configPath = path.join(tempDir, 'duplicate.config.ts');
     await writeFile(
@@ -113,7 +113,7 @@ describe('rxdb-client-generator cli', () => {
   });
 
   it('rejects normalized and symlinked aliases of an output directory', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
     const generatedDir = path.join(tempDir, 'generated');
     await mkdir(generatedDir);
@@ -150,7 +150,7 @@ describe('rxdb-client-generator cli', () => {
   it.each([false, true])(
     'rejects parent-symlink aliases of an output directory before any write (outDir exists: %s)',
     async existing => {
-      const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+      const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
       tempDirs.push(tempDir);
       const physicalDir = path.join(tempDir, 'physical');
       await mkdir(physicalDir);
@@ -174,7 +174,7 @@ describe('rxdb-client-generator cli', () => {
 
   // 配置文件来自用户磁盘，是系统边界：`as` 强转会把 '3' / 0.5 / 'yes' 原样放进生成流程。
   it('rejects malformed relationQueryDeep and splitFiles in config files', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
 
     const stringDeep = path.join(tempDir, 'string-deep.config.ts');
@@ -198,10 +198,10 @@ describe('rxdb-client-generator cli', () => {
     await expect(loadConfig(badAllowEmpty)).rejects.toThrow(/allowEmpty/);
   });
 
-  // npm 安装后 node_modules/.bin/rxdb-client-generator 是软链；不解链就永远判不出入口，
+  // npm 安装后 node_modules/.bin/rx-client-generator 是软链；不解链就永远判不出入口，
   // CLI 跑完不报错也不生成任何文件。
   it('recognizes the CLI entry when invoked through a symlink', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
 
     const realPath = path.join(tempDir, 'cli.js');
@@ -222,25 +222,23 @@ describe('rxdb-client-generator cli', () => {
   // pathToFileURL(realpathSync(argv[1])) 则保留 argv 的大写盘符 file:///D:/...。
   // 字符串全等会让 CLI 以 0 退出、不生成任何文件（windows-latest smoke 即此）。
   it('recognizes the CLI entry when import.meta.url only differs by drive-letter case', () => {
-    const lower = 'file:///d:/a/rxdb/rxdb/packages/rx-client-generator/dist/cli.js';
-    const upper = 'file:///D:/a/rxdb/rxdb/packages/rx-client-generator/dist/cli.js';
-    const other = 'file:///D:/a/rxdb/rxdb/packages/rx-client-generator/dist/other.js';
+    const lower = 'file:///d:/a/rx/rxdb/packages/rx-client-generator/dist/cli.js';
+    const upper = 'file:///D:/a/rx/rxdb/packages/rx-client-generator/dist/cli.js';
+    const other = 'file:///D:/a/rx/rxdb/packages/rx-client-generator/dist/other.js';
 
     expect(sameCliFileUrl(lower, upper)).toBe(true);
     expect(sameCliFileUrl(upper, lower)).toBe(true);
     expect(sameCliFileUrl(lower, other)).toBe(false);
-    expect(sameCliFileUrl('file:///D%3A/a/rxdb/rxdb/packages/rx-client-generator/dist/cli.js', lower)).toBe(true);
-    expect(sameCliFileUrl('file://localhost/D:/a/rxdb/rxdb/packages/rx-client-generator/dist/cli.js', upper)).toBe(
-      true
-    );
-    expect(sameCliFileUrl('file:///d:/a/rxdb/rxdb/packages/rx-client-generator/dist/cli.js', upper)).toBe(true);
+    expect(sameCliFileUrl('file:///D%3A/a/rx/rxdb/packages/rx-client-generator/dist/cli.js', lower)).toBe(true);
+    expect(sameCliFileUrl('file://localhost/D:/a/rx/rxdb/packages/rx-client-generator/dist/cli.js', upper)).toBe(true);
+    expect(sameCliFileUrl('file:///d:/a/rx/rxdb/packages/rx-client-generator/dist/cli.js', upper)).toBe(true);
   });
 
   // Windows CI 上 `node D:\...\dist\cli.js` 的 import.meta.url 与
   // pathToFileURL(realpathSync(argv[1])).href 会因盘符大小写 / localhost 前缀而字符串不相等，
-  // CLI 静默以 0 退出，rxdb-test closeBundle 等于没生成。
+  // CLI 静默以 0 退出，rx-test closeBundle 等于没生成。
   it('recognizes the CLI entry when the file URL form differs from argv', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
 
     const realPath = path.join(tempDir, 'cli.js');
@@ -265,10 +263,10 @@ describe('rxdb-client-generator cli', () => {
       throw new Error(`exit:${code}`);
     }) as never);
     const originalArgv = process.argv;
-    process.argv = ['node', 'rxdb-client-generator'];
+    process.argv = ['node', 'rx-client-generator'];
 
     await expect(main()).rejects.toThrow('exit:1');
-    expect(errorSpy).toHaveBeenCalledWith('Usage: rxdb-client-generator <config-file>');
+    expect(errorSpy).toHaveBeenCalledWith('Usage: rx-client-generator <config-file>');
     expect(exitSpy).toHaveBeenCalledWith(1);
 
     process.argv = originalArgv;
@@ -279,7 +277,7 @@ describe('rxdb-client-generator cli', () => {
     const buildMock = vi.fn(async () => undefined);
     vi.doMock('../cli/build-client-lib.js', () => ({ default: buildMock }));
 
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
     const configPath = path.join(tempDir, 'ok.config.ts');
     await writeFile(configPath, `export default { entities: ['./a.ts'], outDir: './out' };`);
@@ -290,7 +288,7 @@ describe('rxdb-client-generator cli', () => {
 
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const originalArgv = process.argv;
-    process.argv = ['node', 'rxdb-client-generator', configPath];
+    process.argv = ['node', 'rx-client-generator', configPath];
 
     await mainReloaded();
     expect(buildMock).toHaveBeenCalledTimes(1);

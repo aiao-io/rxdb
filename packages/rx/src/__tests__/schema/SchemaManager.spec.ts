@@ -4,10 +4,10 @@ import { Entity } from '../../entity/entity.decorator.js';
 import { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import { IRepository } from '../../repository/repository.interface.js';
-import { IRxDBAdapter } from '../../rxdb-adapter.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { IRxDBAdapter } from '../../rx-adapter.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 const createRepository = <T extends EntityType>(): IRepository<T> => ({
   find: async () => [],

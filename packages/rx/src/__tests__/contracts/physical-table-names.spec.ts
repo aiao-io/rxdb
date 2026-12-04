@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 import { Post } from '../fixtures/test-entities.js';
 

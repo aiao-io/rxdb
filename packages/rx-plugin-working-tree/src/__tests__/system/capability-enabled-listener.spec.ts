@@ -75,7 +75,7 @@ interface Scene {
 const createScene = async (): Promise<Scene> => {
   databaseSequence += 1;
   const database = new RxDB({
-    dbName: `rxdb-plugin-capability-listener-${databaseSequence}`,
+    dbName: `rx-plugin-capability-listener-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });
@@ -133,7 +133,7 @@ describe('另一条连接启用能力后，本连接在下一次写之前接通�
   it('尚未连接的实例上收到通知既不抛也不装', () => {
     databaseSequence += 1;
     const database = new RxDB({
-      dbName: `rxdb-plugin-capability-listener-${databaseSequence}`,
+      dbName: `rx-plugin-capability-listener-${databaseSequence}`,
       entities: [],
       sync: { local: { adapter: 'local' }, type: SyncType.None }
     });

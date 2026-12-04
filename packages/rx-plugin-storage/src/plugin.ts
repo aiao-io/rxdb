@@ -2,7 +2,7 @@
  * @fileoverview RxDB Storage 插件
  * 存储插件入口，注册 StorageFileMeta 实体和 rxdb.storage 实例
  *
- * @module rxdb-plugin-storage
+ * @module rx-plugin-storage
  */
 
 import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';

@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { Entity, EntityBase, PropertyType, SyncType, type EntityType, type RxDBMutationsMap } from '../../index.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
 import {
   isExclusionNarrowingUpdate,

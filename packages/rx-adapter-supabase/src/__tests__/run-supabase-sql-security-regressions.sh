@@ -92,7 +92,7 @@ if ! docker inspect "$DB_CONTAINER" >/dev/null 2>&1; then
   exit 1
 fi
 
-if [ ! -f "$REFERENCE_SQL_DIR/production/rxdb-change-grants.sql" ]; then
+if [ ! -f "$REFERENCE_SQL_DIR/production/rx-change-grants.sql" ]; then
   echo "🔴 Reference SQL not found: $REFERENCE_SQL_DIR" >&2
   exit 1
 fi
@@ -135,11 +135,11 @@ upgrade_rolls_back_on_failure() {
   psql_in_db -qc "DROP TABLE IF EXISTS $sentinel" || return 1
   if output="$(psql_in_db --single-transaction \
     -c "CREATE TABLE $sentinel ()" \
-    -f "$CONTAINER_SQL_DIR/production/rxdb-sync-access-upgrade.sql" \
-    -f "$CONTAINER_SQL_DIR/02-rxdb-sync-functions.sql" \
-    -f "$CONTAINER_SQL_DIR/04-rxdb-utils-functions.sql" \
+    -f "$CONTAINER_SQL_DIR/production/rx-sync-access-upgrade.sql" \
+    -f "$CONTAINER_SQL_DIR/02-rx-sync-functions.sql" \
+    -f "$CONTAINER_SQL_DIR/04-rx-utils-functions.sql" \
     -c "DO \$\$ BEGIN RAISE EXCEPTION 'injected upgrade failure'; END \$\$" \
-    -f "$CONTAINER_SQL_DIR/production/rxdb-change-grants.sql" 2>&1)"; then
+    -f "$CONTAINER_SQL_DIR/production/rx-change-grants.sql" 2>&1)"; then
     echo "sync-access-upgrade-atomic: the upgrade must fail at the injected step" >&2
     return 1
   fi

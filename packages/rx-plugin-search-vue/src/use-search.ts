@@ -26,7 +26,7 @@ import type {
 } from '@aiao/rx-plugin-search';
 
 /**
- * Vue 集成 - rxdb-plugin-search
+ * Vue 集成 - rx-plugin-search
  *
  * 提供 `useSearch()` composable，将 `SearchHandle` 的 Observable 桥接到 Vue `ref`，
  * 并在当前 scope 销毁时自动释放 handle（通过 `onScopeDispose`）。
@@ -118,7 +118,7 @@ export function useSearch(
 ): UseSearchReturn {
   if (!getCurrentScope()) {
     throw new Error(
-      '[rxdb-plugin-search-vue] useSearch() must be called inside setup() or an active effectScope() — ' +
+      '[rx-plugin-search-vue] useSearch() must be called inside setup() or an active effectScope() — ' +
         'otherwise the underlying subscriptions and SearchHandle would never be released.'
     );
   }

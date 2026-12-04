@@ -15,7 +15,7 @@
  *
  * 因此两个入口统一走本模块：**先验证、再触碰实体缓存**。
  *
- * @module rxdb-plugin-workspace/workspace-entry
+ * @module rx-plugin-workspace/workspace-entry
  */
 
 import { WorktreeTableSet, type UUID } from '@aiao/rx';

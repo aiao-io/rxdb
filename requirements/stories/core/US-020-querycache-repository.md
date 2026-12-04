@@ -87,13 +87,13 @@ export function selectPrimaryAdapterKind(sync: SyncOptions | undefined): Primary
 
 **4a. 编译期已保证、不需要运行时 fail-fast 的**：
 
-| duck                | 声明位置                                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `fetchMetadata`     | `RxDBAdapterRemoteBase` 的 `abstract`（[rxdb-adapter.ts](../../../packages/rx/src/rxdb-adapter.ts)） |
-| `findByIds`（远程） | `RxDBAdapterRemoteBase` 的 `abstract`                                                                |
-| `getMetadataByIds`  | `RxDBAdapterLocalBase` 的 `abstract`                                                                 |
-| `upsertMany`        | `RxDBAdapterLocalBase` 的 `abstract`                                                                 |
-| `deleteByIds`       | `RxDBAdapterLocalBase` 的 `abstract`                                                                 |
+| duck                | 声明位置                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| `fetchMetadata`     | `RxDBAdapterRemoteBase` 的 `abstract`（[rx-adapter.ts](../../../packages/rx/src/rx-adapter.ts)） |
+| `findByIds`（远程） | `RxDBAdapterRemoteBase` 的 `abstract`                                                            |
+| `getMetadataByIds`  | `RxDBAdapterLocalBase` 的 `abstract`                                                             |
+| `upsertMany`        | `RxDBAdapterLocalBase` 的 `abstract`                                                             |
+| `deleteByIds`       | `RxDBAdapterLocalBase` 的 `abstract`                                                             |
 
 继承 base 的适配器**不可能缺**这五个。真正需要 fail-fast 的只有一种情况：不继承 base 的自定义适配器对象（见 AC#7）。
 
@@ -352,7 +352,7 @@ QueryCache 的拉取落地走 `local.upsertMany`，那是**绕开仓储的裸 SQ
 
 - `SyncType` 本体在 [sync-options.interface.ts](../../../packages/rx/src/entity/sync-options.interface.ts)，不要到 `metadata-options.interface.ts` 里找。后者只 re-export。
 - `selectPrimaryAdapterKind` 的文件头写明它是「这个实体的写入该落到哪一侧」的**唯一**判定点。QueryCache 的「写」不是选 local 或 remote 一侧 `mutations()`，是 `QueryCacheEngine` 的 remote-then-local。不要为了省事在 kind 枚举上加第三种 `'cache'`——适配器模型仍是两个独立注册适配器 + `SyncType`。
-- 五个必需 duck 已是 `RxDBAdapterLocalBase` / `RxDBAdapterRemoteBase` 的 `abstract`（[rxdb-adapter.ts](../../../packages/rx/src/rxdb-adapter.ts)）。**先确认这一点再写能力检查**，否则会为编译期已保证的分支写永不执行的兜底，并把覆盖率拖下去。
+- 五个必需 duck 已是 `RxDBAdapterLocalBase` / `RxDBAdapterRemoteBase` 的 `abstract`（[rx-adapter.ts](../../../packages/rx/src/rx-adapter.ts)）。**先确认这一点再写能力检查**，否则会为编译期已保证的分支写永不执行的兜底，并把覆盖率拖下去。
 - 本地 `findByIds` / `findAll` 不在任何 base 上，只是 `QueryCacheLocalAdapter` 的 optional duck —— 这正是病灶 4b 的两条根因，按 D8 用 `IRepository` 替掉。
 - 401 vs 网络的分类在 Repository 层做，但必须落成 D11 表里的稳定类型，供 US-212 的 HTTP 适配器对齐。不要在 QueryCache 里 `catch (e)` 后猜。
 - 空远程 metadata 清孤儿时，删除范围是**本次查询匹配到的本地投影**，不是整张表 drop。where 下推之后，本地多出来、远端 metadata 没有的 id 才是 orphan。

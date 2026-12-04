@@ -1,1 +1,1 @@
-export { EntityFormComponent } from './rxdb-entity-form-angular';
+export { EntityFormComponent } from './rx-entity-form-angular';

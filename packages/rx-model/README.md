@@ -48,7 +48,7 @@ import { modelEnMessages, modelMessages } from '@aiao/rx-model';
 const i18n = new I18n({
   defaultLocale: 'zh-Hans',
   deviceLocale: navigator.language,
-  catalogs: [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }]
+  catalogs: [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }]
 });
 ```
 

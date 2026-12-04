@@ -81,7 +81,7 @@ export function resolveRlsCheckTables(
 export function formatRlsRpcError(rpcName: string, message?: string | null): string {
   const detail = message?.trim() || 'unknown error';
   if (/does not exist/i.test(detail)) {
-    return `[RxDB Supabase] RLS self-check skipped because RPC "${rpcName}" is not installed. Apply docker/sql/04-rxdb-utils-functions.sql or set rlsCheck=false if you intentionally manage RLS verification elsewhere.`;
+    return `[RxDB Supabase] RLS self-check skipped because RPC "${rpcName}" is not installed. Apply docker/sql/04-rx-utils-functions.sql or set rlsCheck=false if you intentionally manage RLS verification elsewhere.`;
   }
   return `[RxDB Supabase] Failed to verify RLS via RPC "${rpcName}": ${detail}`;
 }

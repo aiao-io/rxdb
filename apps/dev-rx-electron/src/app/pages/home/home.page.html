@@ -19,12 +19,12 @@
     只是宿主」。合并之后后端身份由 `selectLocalBackend` 的判定结果直接读出，
     不是模板里另写一遍的字面量。
   -->
-  <div class="card bg-base-200" data-testid="rxdb-status-card">
+  <div class="card bg-base-200" data-testid="rx-status-card">
     <div class="card-body">
       <h2 class="card-title">🗄️ 本地数据库</h2>
       <dl class="grid grid-cols-[auto_1fr] gap-x-4 text-sm opacity-70">
         <dt class="font-medium">当前后端</dt>
-        <dd class="font-mono" data-testid="rxdb-backend">{{ backend }}</dd>
+        <dd class="font-mono" data-testid="rx-backend">{{ backend }}</dd>
         <dt class="font-medium">库名</dt>
         <dd class="font-mono" data-testid="rxdb-db-name">{{ dbName }}</dd>
         <dt class="font-medium">当前分支</dt>
@@ -32,7 +32,7 @@
       </dl>
       @switch (rxdbStatus()) {
         @case ('connected') {
-          <div class="badge badge-success gap-2" data-testid="rxdb-status">✅ 已连接</div>
+          <div class="badge badge-success gap-2" data-testid="rx-status">✅ 已连接</div>
           <p class="text-sm opacity-70">
             累计启动次数：
             <span class="font-mono font-bold" data-testid="rxdb-launch-count">{{ rxdbLaunchCount() }}</span>
@@ -55,11 +55,11 @@
           </div>
         }
         @case ('failed') {
-          <div class="badge badge-error gap-2" data-testid="rxdb-status">❌ 连接失败</div>
-          <p class="text-error mt-2 text-sm" data-testid="rxdb-error">{{ rxdbErrorMessage() }}</p>
+          <div class="badge badge-error gap-2" data-testid="rx-status">❌ 连接失败</div>
+          <p class="text-error mt-2 text-sm" data-testid="rx-error">{{ rxdbErrorMessage() }}</p>
         }
         @default {
-          <div class="badge badge-ghost gap-2" data-testid="rxdb-status">
+          <div class="badge badge-ghost gap-2" data-testid="rx-status">
             <span class="loading loading-spinner loading-xs"></span>
             连接中...
           </div>

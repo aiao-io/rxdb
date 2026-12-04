@@ -14,7 +14,7 @@
  * expect(diagnostics).toEqual([]);
  * ```
  *
- * @module rxdb-client-generator/testing
+ * @module rx-client-generator/testing
  */
 
 export {

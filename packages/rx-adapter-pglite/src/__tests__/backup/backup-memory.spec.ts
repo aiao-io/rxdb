@@ -28,7 +28,7 @@ const DIR_MODE = 0o040000;
 const FILE_MODE = 0o100000;
 
 const MANIFEST: RxDBBackupManifest = {
-  format: 'rxdb-backup',
+  format: 'rx-backup',
   formatVersion: 1,
   createdAt: '2026-09-27T00:00:00.000Z',
   scope: { database: 'included', externalFiles: 'excluded' },

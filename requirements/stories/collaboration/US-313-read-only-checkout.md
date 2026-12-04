@@ -225,11 +225,11 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 ## 实现文件
 
 - `packages/rx/src/entity/clone-entity-classes.ts` — 公开的实体类克隆（关系表单独一份）
-- `packages/rx/src/RxDB.ts`、`rxdb.interface.ts`、`RxDBError.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — `readOnly` 与 `RxDBReadOnlyError`
+- `packages/rx/src/RxDB.ts`、`rx.interface.ts`、`RxDBError.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — `readOnly` 与 `RxDBReadOnlyError`
 - `packages/rx/src/schema/SchemaManager.ts` — 生成类清单
 - `packages/rx/src/entity/many-to-many-entity.ts` — 两端都不记日志时中间表也不记
 - `packages/rx/src/entity/relation-cache.ts`、`entity-status.ts`、`entity-manager.ts` — 保存删掉的中间行不再待删
-- `packages/rx/src/rxdb-adapter.ts`、`worktree-snapshot.interface.ts` — 快照原语声明（`Worktree*` 类型）、`dropStorage` / `canDropStorage`
+- `packages/rx/src/rx-adapter.ts`、`worktree-snapshot.interface.ts` — 快照原语声明（`Worktree*` 类型）、`dropStorage` / `canDropStorage`
 - `packages/rx-adapter-sqlite-core/src/worktree/`、`packages/rx-adapter-pglite/src/worktree/` 与两个适配器类 — 快照原语、
   引擎封印；两边的 `convertSwitchResultToSql` 与写入值转换加信封直通开关；`dropStorage` / `canDropStorage`（阶段 C）
 - `packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts` — SQLite 系共用的删 IndexedDB 库与删 OPFS 文件（占用时退避重试）

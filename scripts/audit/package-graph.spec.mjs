@@ -290,9 +290,9 @@ test('提交生成物检查能检出手改，不会静默覆盖', async () => {
     await writeFile(join(root, 'requirements/generated/package-knowledge.md'), 'tampered');
     assert.equal(checkGenerated(root, rendered).length, 1);
     await writeFile(join(root, 'requirements/generated/package-knowledge.md'), rendered.markdown);
-    await writeFile(join(root, 'packages/rx/skills/aiao-rxdb/SKILL.md'), 'tampered');
+    await writeFile(join(root, 'packages/rx/skills/aiao-rx/SKILL.md'), 'tampered');
     assert.equal(checkGenerated(root, rendered).length, 1);
-    assert.match(checkGenerated(root, rendered)[0], /skills\/aiao-rxdb\/SKILL\.md/);
+    assert.match(checkGenerated(root, rendered)[0], /skills\/aiao-rx\/SKILL\.md/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

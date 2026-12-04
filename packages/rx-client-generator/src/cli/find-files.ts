@@ -2,7 +2,7 @@
  * @fileoverview 文件查找工具
  * 支持 glob 模式匹配和路径规范化
  *
- * @module rxdb-client-generator/cli/find-files
+ * @module rx-client-generator/cli/find-files
  */
 
 import { Glob, glob, hasMagic } from 'glob';

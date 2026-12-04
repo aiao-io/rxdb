@@ -263,7 +263,7 @@ describe('EntityTable（真实组件）', () => {
     table.emit('selected_cell', { col: 1, row: 1 });
     table.selectedCellInfos = [[{ col: 1, row: 1, field: 'name' }]];
 
-    const tableContainer = container.querySelector('.rxdb-entity-table > div') as HTMLDivElement;
+    const tableContainer = container.querySelector('.rx-entity-table > div') as HTMLDivElement;
     const event = new KeyboardEvent('keydown', { key: 'Delete', cancelable: true });
     tableContainer.dispatchEvent(event);
 
@@ -286,7 +286,7 @@ describe('EntityTable（真实组件）', () => {
     table.emit('selected_cell', { col: 1, row: 1 });
     table.selectedCellInfos = [[{ col: 1, row: 1, field: 'name' }]];
 
-    const tableContainer = utils.container.querySelector('.rxdb-entity-table > div') as HTMLDivElement;
+    const tableContainer = utils.container.querySelector('.rx-entity-table > div') as HTMLDivElement;
     tableContainer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', cancelable: true }));
 
     expect(cleared).toEqual([]);
@@ -309,7 +309,7 @@ describe('EntityTable（真实组件）', () => {
       configurable: true
     });
 
-    const tableContainer = container.querySelector('.rxdb-entity-table > div') as HTMLDivElement;
+    const tableContainer = container.querySelector('.rx-entity-table > div') as HTMLDivElement;
     tableContainer.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', ctrlKey: true, cancelable: true }));
     await flushAsync();
 

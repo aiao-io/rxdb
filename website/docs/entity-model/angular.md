@@ -12,7 +12,7 @@ npm install @aiao/rx @aiao/rx-model @aiao/rx-model-angular
 
 ## 实体列表
 
-`EntityListComponent`（selector `rxdb-entity-list`）：无限滚动可编辑表格、行内编辑、撤销/重做、筛选弹层、级联新增、多对多选择模式、列头排序与手动排序实体的行拖放。
+`EntityListComponent`（selector `rx-entity-list`）：无限滚动可编辑表格、行内编辑、撤销/重做、筛选弹层、级联新增、多对多选择模式、列头排序与手动排序实体的行拖放。
 
 ```typescript
 import { EntityListComponent } from '@aiao/rx-model-angular';
@@ -22,7 +22,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   selector: 'app-entity-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EntityListComponent],
-  template: ` <rxdb-entity-list
+  template: ` <rx-entity-list
     class="block h-full"
     [fixedQuery]="fixedQuery()"
     [name]="name()"
@@ -118,10 +118,10 @@ export default class EntityDetailPage {
 
 ## 查询构建器
 
-`QueryBuilderComponent`（selector `rxdb-query-builder`）：AND/OR 分组、规则增删、拖拽重排、字段/操作符/值选择器、子查询、嵌套深度限制。`EntityList` 的筛选弹层已内嵌查询构建器，直接使用列表即可；独立使用时：
+`QueryBuilderComponent`（selector `rx-query-builder`）：AND/OR 分组、规则增删、拖拽重排、字段/操作符/值选择器、子查询、嵌套深度限制。`EntityList` 的筛选弹层已内嵌查询构建器，直接使用列表即可；独立使用时：
 
 ```html
-<rxdb-query-builder
+<rx-query-builder
   (queryChange)="onQueryChange($event)"
   (validationChange)="onValidationChange($event)"
   [fields]="fields()"

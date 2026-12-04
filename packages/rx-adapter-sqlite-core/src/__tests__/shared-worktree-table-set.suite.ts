@@ -19,7 +19,7 @@ import {
 } from '@aiao/rx';
 import { filter, firstValueFrom, skip } from 'rxjs';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { handle_rxdb_change } from '../handle_rxdb_change.js';
+import { handle_rxdb_change } from '../handle_rx_change.js';
 import type { RxDBAdapterSqliteBase } from '../RxDBAdapterSqliteBase.js';
 import { SQLiteChangeType } from '../sqlite-backend.interface.js';
 import type { SQLiteCompatibleType } from '../sqlite-core.interface.js';

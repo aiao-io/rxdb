@@ -15,7 +15,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * 后端选择经 `DEV_RX_PGLITE=1` 传入：main 读到后把 `?pglite=1` 追加到入口 URL，
  * renderer 的 `setup_rx.ts` 据此把桌面候选换成 PGlite 身份（adapter `pglite-electron`、
  * 库名 `desktop_demo_pg`）。SQLite 候选与 PGlite 候选共用同一条桌面宿主探针，因此这里
- * 还要断言 `rxdb-backend` 确实是 `pglite-electron`——否则「计数从 1 涨到 2」可能在 SQLite
+ * 还要断言 `rx-backend` 确实是 `pglite-electron`——否则「计数从 1 涨到 2」可能在 SQLite
  * 库上照样成立，只是数据落错了引擎。
  *
  * 三平台（macOS / Windows / Linux）的 CI 判定不在这里：本文件是那条 dispatch 要跑的 spec，
@@ -79,16 +79,16 @@ async function withPackagedApp<T>(userDataDir: string, use: (page: Page) => Prom
  * @throws 连接失败、或选中的后端不是 PGlite 时抛出
  */
 async function readLaunchCount(page: Page): Promise<string> {
-  const status = page.getByTestId('rxdb-status');
+  const status = page.getByTestId('rx-status');
   await expect(status).not.toHaveText(/连接中/, { timeout: 60000 });
 
-  const failure = page.getByTestId('rxdb-error');
+  const failure = page.getByTestId('rx-error');
   if (await failure.count()) throw new Error(`本地适配器连接失败：${await failure.textContent()}`);
 
   await expect(status).toHaveText(/已连接/);
   // 后端名要先于计数断言：选择机制一旦失效，计数照样从 1 涨到 2，只是涨在 SQLite 库上。
   // 这条先拦住它，报出来的是「后端不是 PGlite」而不是「数据不见了」。
-  await expect(page.getByTestId('rxdb-backend')).toHaveText(PGLITE_ADAPTER_NAME);
+  await expect(page.getByTestId('rx-backend')).toHaveText(PGLITE_ADAPTER_NAME);
   return (await page.getByTestId('rxdb-launch-count').textContent()) ?? '';
 }
 

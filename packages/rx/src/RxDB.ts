@@ -29,7 +29,7 @@ import {
   RxDBAdapterLocalBase,
   RxDBAdapterName,
   RxDBAdapters
-} from './rxdb-adapter.js';
+} from './rx-adapter.js';
 import {
   RemoteEntityInvalidatedEvent,
   RxDBEvent,
@@ -37,11 +37,11 @@ import {
   TRANSACTION_BEGIN,
   TRANSACTION_COMMIT,
   TRANSACTION_ROLLBACK
-} from './rxdb-events.js';
-import { assertValidSystemContribution, type RxDBSystemContribution } from './rxdb-plugin-system.js';
-import { IRxDBPlugin, Plugin, RxDBPluginDependency } from './rxdb-plugin.js';
-import { getEntityMetadata, uuid } from './rxdb-utils.js';
-import { MigrationType, RxDBContext, RxDBOptions } from './rxdb.interface.js';
+} from './rx-events.js';
+import { assertValidSystemContribution, type RxDBSystemContribution } from './rx-plugin-system.js';
+import { IRxDBPlugin, Plugin, RxDBPluginDependency } from './rx-plugin.js';
+import { getEntityMetadata, uuid } from './rx-utils.js';
+import { MigrationType, RxDBContext, RxDBOptions } from './rx.interface.js';
 import {
   awaitPluginInstalls,
   createPluginScope,
@@ -55,16 +55,16 @@ import {
   trackPluginInstall,
   unregisterRepository,
   type PluginLifecycleHost
-} from './rxdb.plugin-lifecycle.js';
-import { assertLocalAdapterCapabilities, isLocalAdapter, isTransactionEvent } from './rxdb.private.js';
+} from './rx.plugin-lifecycle.js';
+import { assertLocalAdapterCapabilities, isLocalAdapter, isTransactionEvent } from './rx.private.js';
 import {
   emitEvent,
   handleTransactionBegin,
   handleTransactionCommit,
   handleTransactionRollback,
   runIsolated
-} from './rxdb.transaction.js';
-import type { EventListener, IRepositoryConfig, RxDBConfig, TransactionContext } from './rxdb.types.js';
+} from './rx.transaction.js';
+import type { EventListener, IRepositoryConfig, RxDBConfig, TransactionContext } from './rx.types.js';
 import { RxDBError, RxDBLocalAdapterCapabilityError } from './RxDBError.js';
 import { SchemaManager } from './schema/SchemaManager.js';
 import type { BranchMaterializationSource } from './sync-contract/branch-materialization-source.js';
@@ -97,7 +97,7 @@ import { CORE_SYSTEM_ENTITIES, isSystemEntity, registerSystemEntities } from './
 import { WorktreeTableSet } from './system/worktree-table-set.js';
 import type { TransactionExecutor } from './transaction/transaction-executor.interface.js';
 import { RX_DB_NAME_SUFFIX, RX_VERSION } from './version.js';
-export type { IRepositoryConfig } from './rxdb.types.js';
+export type { IRepositoryConfig } from './rx.types.js';
 
 /**
  * RxDB 是个单例对象，负责管理插件、适配器、事件以及上下文等全局功能
@@ -786,7 +786,7 @@ export class RxDB {
       throw new Error('[RxDB] init() rejected: instance is destroyed');
     }
     if (this.#rxdb_initialized) return;
-    // `sync` 在 RxDBOptions 上是必填，且 `rxdb.private.ts` 的 isLocalAdapter 直接
+    // `sync` 在 RxDBOptions 上是必填，且 `rx.private.ts` 的 isLocalAdapter 直接
     // 解引用 `options.sync.local`。从前这里写 `|| {}`，同一个字段两套契约：JS 调用方
     // 或反序列化出来的旧配置漏了 sync 时，这里静默当成空对象放行，随后要么在
     // isLocalAdapter 里炸一个看不懂的 TypeError，要么造出一个没有任何适配器的空实例。

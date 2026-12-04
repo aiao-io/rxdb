@@ -45,7 +45,7 @@ export interface TauriBackupHost {
  * 同一个工作区上起第二个 host，就是「另一个进程」打开同一批库文件：两者不共享任何连接，
  * 彼此之间只剩 SQLite 自己的文件锁。
  *
- * @param workspace - 数据库根目录，库文件在其下的 `rxdb-data/`
+ * @param workspace - 数据库根目录，库文件在其下的 `rx-data/`
  * @returns host 进程与传输层
  */
 export const startTauriBackupHost = (workspace: string): TauriBackupHost => ({

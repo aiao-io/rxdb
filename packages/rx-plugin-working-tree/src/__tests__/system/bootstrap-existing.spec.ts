@@ -110,7 +110,7 @@ const stubRepositories = (adapter: MockLocalAdapter, rows: ReadonlyMap<EntityTyp
 const createDatabaseWith = (rows: ReadonlyMap<EntityType, object[]>): RxDB => {
   databaseSequence += 1;
   const database = new RxDB({
-    dbName: `rxdb-plugin-bootstrap-existing-${databaseSequence}`,
+    dbName: `rx-plugin-bootstrap-existing-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'local' }, type: SyncType.None }
   });

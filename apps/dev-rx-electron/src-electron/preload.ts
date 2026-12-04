@@ -143,8 +143,8 @@ contextBridge.exposeInMainWorld(DESKTOP_HOST_BRIDGE_KEY, desktopHostBridge);
  * 三处字面量由 `devtools-extension.spec.ts` 的一条用例钉住。
  */
 const DEVTOOLS_RUNTIME_CONFIG_KEY = '__aiaoRxdbDevToolsConfig__';
-const DEVTOOLS_CAPABILITY_ARG = '--rxdb-devtools-capability=';
-const DEVTOOLS_MUTATION_ARG = '--rxdb-devtools-mutation=';
+const DEVTOOLS_CAPABILITY_ARG = '--rx-devtools-capability=';
+const DEVTOOLS_MUTATION_ARG = '--rx-devtools-mutation=';
 
 /** 从启动参数里取一项的值；没有该参数时返回 `undefined`。 */
 const launchArgument = (prefix: string): string | undefined =>

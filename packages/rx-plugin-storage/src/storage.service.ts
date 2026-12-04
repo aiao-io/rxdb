@@ -9,7 +9,7 @@
  * - 文件操作（rename、delete、list、listEntries）
  * - 变化监听（watch）和存储清理（clear）
  *
- * @module rxdb-plugin-storage/storage-service
+ * @module rx-plugin-storage/storage-service
  */
 
 import type { IRepository, RxDB } from '@aiao/rx';
@@ -173,7 +173,7 @@ export class RxdbFileStorage {
       return this.#locks;
     }
 
-    const scope = `rxdb-storage:${this.rootDir}`;
+    const scope = `rx-storage:${this.rootDir}`;
     const lockBackend = this.filesystem.lockBackend;
     this.#locks = lockBackend ? new PathLockManager(scope, lockBackend) : new PathLockManager(scope);
     return this.#locks;
@@ -745,7 +745,7 @@ export class RxdbFileStorage {
    */
   private createTemporaryFilePath(purpose: string): string {
     this.#temporaryFileSequence += 1;
-    return `.rxdb-storage-${purpose}-${Date.now()}-${this.#temporaryFileSequence}-${randomToken()}`;
+    return `.rx-storage-${purpose}-${Date.now()}-${this.#temporaryFileSequence}-${randomToken()}`;
   }
 
   private async ensureLocalReady(): Promise<void> {

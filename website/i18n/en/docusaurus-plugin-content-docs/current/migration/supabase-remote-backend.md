@@ -50,7 +50,7 @@ Update the server-side SQL first, then upgrade the client. A new client against 
 
 Run the following three steps in order; each is safe to repeat:
 
-1. Create the identity table. This fragment comes from `docker/sql/01-rxdb-system-tables.sql`; there is no need to rerun the whole 01:
+1. Create the identity table. This fragment comes from `docker/sql/01-rx-system-tables.sql`; there is no need to rerun the whole 01:
 
    ```sql
    CREATE TABLE IF NOT EXISTS public.rxdb_backend (
@@ -63,16 +63,16 @@ Run the following three steps in order; each is safe to repeat:
    ON CONFLICT (singleton) DO NOTHING;
    ```
 
-2. Rerun the new `docker/sql/02-rxdb-sync-functions.sql`, which installs `rxdb_backend_id()` and the rotation trigger. The functions in 02 reference this table, so complete step 1 first:
+2. Rerun the new `docker/sql/02-rx-sync-functions.sql`, which installs `rxdb_backend_id()` and the rotation trigger. The functions in 02 reference this table, so complete step 1 first:
 
    ```bash
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/02-rxdb-sync-functions.sql
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/02-rx-sync-functions.sql
    ```
 
-3. Rerun `docker/sql/production/rxdb-change-grants.sql` to revoke `anon` / `authenticated` write access to `rxdb_backend`. If a client could modify this row, it could make every client believe the remote was reset and stop syncing:
+3. Rerun `docker/sql/production/rx-change-grants.sql` to revoke `anon` / `authenticated` write access to `rxdb_backend`. If a client could modify this row, it could make every client believe the remote was reset and stop syncing:
 
    ```bash
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rxdb-change-grants.sql
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rx-change-grants.sql
    ```
 
 Afterwards, confirm with the following query — one uuid is enough:

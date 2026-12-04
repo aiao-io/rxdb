@@ -24,7 +24,7 @@ describe('EntityDialog（真实组件）', () => {
         </EntityDialog>
       </Dialog>
     );
-    const pane = document.querySelector('.rxdb-dialog-pane') as HTMLDivElement;
+    const pane = document.querySelector('.rx-dialog-pane') as HTMLDivElement;
     return { ...utils, pane, closed, onDialogClose };
   }
 
@@ -122,7 +122,7 @@ describe('EntityDialog（真实组件）', () => {
       </Dialog>
     );
     await FLUSH();
-    expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.querySelector('.rx-dialog-pane')).toBeNull();
   });
 
   it('遮罩点击与 Escape 关闭对话框（不触发 onCloseRequested，与 CDK 一致）', () => {

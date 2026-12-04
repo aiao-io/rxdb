@@ -19,7 +19,7 @@ describe('analyzeFile 保留的 getter 只能引用自身可携带的绑定', ()
   });
 
   const analyzeEntity = async (prelude: string, getter: string) => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-getter-binding-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-getter-binding-'));
     tempDirs.push(tempDir);
     await writeFile(path.join(tempDir, 'scale.ts'), 'export const scale = (value: number): number => value * 10;\n');
     const filePath = path.join(tempDir, 'measure.ts');

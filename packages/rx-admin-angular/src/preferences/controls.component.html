@@ -67,10 +67,10 @@
     </div>
   }
   @case ('number') {
-    <rxdb-admin-number-control [control]="spec" [row]="row()" />
+    <rx-admin-number-control [control]="spec" [row]="row()" />
   }
   @case ('text') {
-    <rxdb-admin-text-control [placeholder]="spec.placeholder" [row]="row()" />
+    <rx-admin-text-control [placeholder]="spec.placeholder" [row]="row()" />
   }
   @case ('color') {
     <span class="flex flex-wrap items-center gap-2" [attr.aria-label]="row().label" role="group">
@@ -105,12 +105,12 @@
     </span>
   }
   @case ('themes') {
-    <rxdb-admin-theme-grid [row]="row()" />
+    <rx-admin-theme-grid [row]="row()" />
   }
   @case ('widgets') {
-    <rxdb-admin-widget-list />
+    <rx-admin-widget-list />
   }
   @case ('shortcuts') {
-    <rxdb-admin-shortcut-list />
+    <rx-admin-shortcut-list />
   }
 }

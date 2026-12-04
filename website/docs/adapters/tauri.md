@@ -10,14 +10,14 @@
 
 :::warning Rust 宿主：同一个项目，但不经 npm 分发
 
-宿主 crate 就在本包目录下的 [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri/rust)（crate 名 `aiao-rxdb-tauri`）——线协议的两端住在同一个项目里，改一端必然看见另一端。
+宿主 crate 就在本包目录下的 [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri/rust)（crate 名 `aiao-rx-tauri`）——线协议的两端住在同一个项目里，改一端必然看见另一端。
 
 **该 crate 尚未发布到 crates.io**，因此今天只能按 git 依赖引用：
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-aiao-rxdb-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
+aiao-rx-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
 ```
 
 限制说明与后续计划见 [`rust/README.md`](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-tauri/rust/README.md)。
@@ -32,7 +32,7 @@ npm install @aiao/rx-adapter-tauri
 
 ## Rust 侧：注册命令、托管宿主、接上两处回收
 
-`aiao-rxdb-tauri` 是**普通 crate，不是 Tauri 插件**，命令因此由应用自己 `generate_handler!` 注册：
+`aiao-rx-tauri` 是**普通 crate，不是 Tauri 插件**，命令因此由应用自己 `generate_handler!` 注册：
 
 ```rust
 use aiao_rxdb_tauri::commands::{rxdb_desktop_request, DesktopHost};

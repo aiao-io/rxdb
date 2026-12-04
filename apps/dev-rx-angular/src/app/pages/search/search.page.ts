@@ -62,7 +62,7 @@ const createCommentDraft = (articleId: string, token: string): CommentCreateDraf
 });
 
 /**
- * `/search` — rxdb-plugin-search 三端 parity demo（Angular 版）。
+ * `/search` — rx-plugin-search 三端 parity demo（Angular 版）。
  *
  * 与 React (`apps/dev-rx-react/src/app/pages/search.tsx`) 与
  * Vue (`apps/dev-rx-vue/src/pages/SearchPage.vue`) 共享 seed

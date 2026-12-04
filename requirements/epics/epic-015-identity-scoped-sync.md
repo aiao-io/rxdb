@@ -97,7 +97,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据是关键�
 
 | 论断                             | 证据                                                                                                                                                                      |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 日志拉取不经业务表 RLS           | [`rxdb_pull_changes`](../../docker/sql/02-rxdb-sync-functions.sql) 读的是 `rxdb_change` 本身，业务表的策略管不到日志里的 `beforeData` / `afterData`                       |
+| 日志拉取不经业务表 RLS           | [`rxdb_pull_changes`](../../docker/sql/02-rx-sync-functions.sql) 读的是 `rxdb_change` 本身，业务表的策略管不到日志里的 `beforeData` / `afterData`                         |
 | filter 只缩小范围，不是授权      | 同一函数的 `p_filter` 由客户端传、可以不传；`OR NOT change."snapshotComplete"` 让快照不完整的日志直接放行                                                                 |
 | 失去读权限的行留在本机           | 增量拉取只写入新变更，没有「此行对你已不可见」的移除信号                                                                                                                  |
 | 游标不分身份                     | [`sync-record-utils.ts`](../../packages/rx/src/sync-contract/sync-record-utils.ts) 的 ``const syncId = `${namespace}:${entity}:${branchId}`;``                            |

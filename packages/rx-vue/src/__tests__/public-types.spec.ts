@@ -3,7 +3,7 @@
  *
  * @remarks
  * 这是一个**真实的 TypeScript consumer**：只从包入口 `../index` 导入，
- * 断言全部在编译期成立，由 `nx typecheck rxdb-vue` 校验。
+ * 断言全部在编译期成立，由 `nx typecheck rx-vue` 校验。
  *
  * 此前 `UseOptions` / `RxDBInput` / `RxDBRef` / `RxDBDependencyInjection` 都是模块内私有别名 ——
  * 它们出现在公开声明的签名里，却不在导出清单中：调用方写不出具名的包装函数签名，

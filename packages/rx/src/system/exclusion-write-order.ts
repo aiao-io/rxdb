@@ -21,8 +21,8 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import { compileExclusionConstraint, type CompiledExclusionConstraint } from '../entity/exclusion-constraint.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import type { RxDBMutationsMap } from '../rxdb-adapter.js';
-import { getEntityMetadata, getEntityStatus } from '../rxdb-utils.js';
+import type { RxDBMutationsMap } from '../rx-adapter.js';
+import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 
 /**
  * 实体的写入是否按「删除 → 更新 → 插入」排（声明了区间排他即是）。

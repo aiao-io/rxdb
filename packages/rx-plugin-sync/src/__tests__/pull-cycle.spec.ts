@@ -4,7 +4,7 @@
  * @remarks
  * 与 shop 的 `User.idCard` ↔ `IdCard.owner` 同形：`PullCycleUser.cardId` 可空、`PullCycleCard.ownerId` 非空。
  * 远端与本地都是替身：`fetchAfter` 按剧本交出续拉的一页，`existingIds` 回答本地已有哪些行。
- * 真实 PGlite 上的端到端在 `rxdb-adapter-pglite` 的 `fk-cycle-push.spec.ts`，真栈在 `rxdb-adapter-supabase` 的 `fk-cycle-sync.spec.ts`。
+ * 真实 PGlite 上的端到端在 `rx-adapter-pglite` 的 `fk-cycle-push.spec.ts`，真栈在 `rx-adapter-supabase` 的 `fk-cycle-sync.spec.ts`。
  */
 import {
   Entity,

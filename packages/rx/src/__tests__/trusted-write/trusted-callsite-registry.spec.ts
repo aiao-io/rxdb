@@ -44,7 +44,7 @@
  *   这类运行期值，没有一处是字面量——想从实参读出「这是不是 QueryCache」的扫描，在真实仓库上恒等于
  *   「什么都报不出来」，而它会以全绿的形态存在下去。允许集因此是 `文件 · 接收者` 的登记，
  *   如今那份登记在 T066 的 `QUERY_CACHE_BULK_WRITE_CALLSITES` 里（核心侧的允许集是空的：核心一处都没有）。
- * - **扫描前必须把注释与字符串涂白。** `rxdb-adapter.ts` 的 `@example` 里逐字写着
+ * - **扫描前必须把注释与字符串涂白。** `rx-adapter.ts` 的 `@example` 里逐字写着
  *   `adapter.upsertMany('Product', [product1, product2])`——一条**正是**门禁要拦的形状的文档示例。
  *   纯文本匹配会把它永远报成违规，而一条永远红的门禁的下场是被删掉。
  * - **涂白器必须在每个文件上收敛回 `code` 态，这条单独断言。** 一个没收敛的文件（比如正则字面量里
@@ -513,7 +513,7 @@ describe('登记表与 epic-006「受信调用点登记表」的表格逐行一�
   it('登记表只用两个写原语：switchBranch 绑适配器，mergeChanges 一律绑执行器', () => {
     // `adapter.mergeChanges` 一行都不该剩。声明存在一个 WeakMap 里，每个作用域只存一条，
     // 而 `interceptMergeChanges()` 是排队拿到事务之后才取声明的——绑适配器实例时两个并发的
-    // `mergeChanges` 会互相覆盖（`rxdb-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts`）。
+    // `mergeChanges` 会互相覆盖（`rx-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts`）。
     // `switchBranch` 不在此列：它在调用钩子时同步消费声明，没有排队窗口。
     expect([...new Set(TRUSTED_CALLSITE_REGISTRY.map(row => row.writePrimitive))].sort()).toEqual([
       'adapter.switchBranch',
@@ -541,7 +541,7 @@ describe('核心自身既不受信写，也不批量写', () => {
 
   it('核心源码里一处批量写调用点都没有', () => {
     // QueryCache 那 8 处跟着 `@aiao/rx-plugin-querycache` / `@aiao/rx-plugin-sync` 走了。
-    // 核心里的 `upsertMany` / `deleteByIds` 只剩 `rxdb-adapter.ts` 的 abstract 声明与
+    // 核心里的 `upsertMany` / `deleteByIds` 只剩 `rx-adapter.ts` 的 abstract 声明与
     // `capture/capture-interceptor.ts` 的包装——两者都没有「接收者.方法(」这个形状。
     expect(bulkWriteCallsites(SCANNED_FILES).map(locate)).toEqual([]);
   });
@@ -641,7 +641,7 @@ describe('批量写扫描器：认得出，也不误报', () => {
       'export abstract class RxDBAdapter {}',
       ''
     ].join('\n');
-    expect(bulkWriteCallsites([{ path: 'rxdb-adapter.ts', source: docExample }])).toEqual([]);
+    expect(bulkWriteCallsites([{ path: 'rx-adapter.ts', source: docExample }])).toEqual([]);
   });
 
   it('字符串里的写法不算调用点', () => {
@@ -658,7 +658,7 @@ describe('批量写扫描器：认得出，也不误报', () => {
       'abstract deleteByIds(entityName: string, ids: string[]): Observable<void>;',
       ''
     ].join('\n');
-    expect(bulkWriteCallsites([{ path: 'rxdb-adapter.ts', source: declarations }])).toEqual([]);
+    expect(bulkWriteCallsites([{ path: 'rx-adapter.ts', source: declarations }])).toEqual([]);
   });
 
   it('同一行里的 URL 字符串不会把它后面的调用吃掉', () => {

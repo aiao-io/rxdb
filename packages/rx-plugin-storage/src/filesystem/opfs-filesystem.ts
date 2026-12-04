@@ -6,7 +6,7 @@
  * `createWritable` / `getFile` / `move` / `entries` / `removeEntry`），
  * 服务层不再直接接触句柄。浏览器行为以此模块为准，桌面后端只需实现同一组语义。
  *
- * @module rxdb-plugin-storage/filesystem/opfs-filesystem
+ * @module rx-plugin-storage/filesystem/opfs-filesystem
  */
 
 import { StorageInvalidPathError, StorageUnavailableError } from '../errors.js';

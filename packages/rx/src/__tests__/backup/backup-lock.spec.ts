@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasRxDBBackupWebLocks, tryAcquireRxDBBackupLock } from '../../backup/backup-lock.js';
 
-const lockName = (): string => `rxdb-backup-lock-spec:${crypto.randomUUID()}`;
+const lockName = (): string => `rx-backup-lock-spec:${crypto.randomUUID()}`;
 
 describe('tryAcquireRxDBBackupLock', () => {
   it('浏览器环境提供 Web Locks', () => {

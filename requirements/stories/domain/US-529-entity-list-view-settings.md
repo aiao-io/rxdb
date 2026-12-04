@@ -65,12 +65,12 @@ owner 批准字段配置、排序和分组三项，依据为 [Teable 调研](../
 
 - `packages/rx-model/src/entity-list/list-view.ts` — 共享视图状态与派生逻辑。
 - `packages/rx-model/src/entity-list/list-view-settings.ts` — 共享 Popover 定位、拖拽及键盘交互。
-- `packages/rxdb-model-{angular,react,vue}/src/entity-list/` — 三端工具栏与列表接线。
+- `packages/rx-model-{angular,react,vue}/src/entity-list/` — 三端工具栏与列表接线。
 - `packages/rx-model/src/entity-table/` — 分组标题只读保护。
-- `packages/rxdb-model-{angular,react,vue}/src/entity-table/` — 单元格事件只读保护。
+- `packages/rx-model-{angular,react,vue}/src/entity-table/` — 单元格事件只读保护。
 - `packages/rx-model/src/__tests__/entity-list/list-view.spec.ts` — 核心配置与边界测试。
 - `packages/rx-model/src/__tests__/entity-list/list-view-settings.spec.ts` — 弹层边界、拖拽与取消、销毁清理测试。
-- `packages/rxdb-model-{angular,react,vue}/src/__tests__/entity-list/` — 三端真实组件交互回归。
+- `packages/rx-model-{angular,react,vue}/src/__tests__/entity-list/` — 三端真实组件交互回归。
 - `apps/rxdb-admin-template-react-e2e/src/list-view.spec.ts` — 真实表格、空值分组、分组后编辑与窄屏验收。
 
 ## 验收证据

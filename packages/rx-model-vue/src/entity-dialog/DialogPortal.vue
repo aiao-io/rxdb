@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
       @click.self="close()"
     >
       <div
-        class="rxdb-dialog-pane"
+        class="rx-dialog-pane"
         :class="panelClass"
         :style="paneStyle"
         aria-modal="true"
@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
   background: rgb(0 0 0 / 32%);
 }
 
-.rxdb-dialog-pane {
+.rx-dialog-pane {
   display: flex;
   flex-direction: column;
 }

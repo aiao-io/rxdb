@@ -2,7 +2,7 @@
  * @fileoverview 实体文件分析器
  * 使用 ts-morph 解析实体类文件，提取装饰器元数据
  *
- * @module rxdb-client-generator/cli/analyze-file
+ * @module rx-client-generator/cli/analyze-file
  */
 
 import type { EntityMetadataOptions } from '@aiao/rx';

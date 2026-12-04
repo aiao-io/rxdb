@@ -15,9 +15,9 @@
 
 ## P1：Realtime 全局频道向任意已登录用户泄露跨租户变更元数据
 
-`docker/sql/02-rxdb-sync-functions.sql:202-231` 将 `namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId` 和 `createdAt` 广播到统一频道 `rxdb:changes`。
+`docker/sql/02-rx-sync-functions.sql:202-231` 将 `namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId` 和 `createdAt` 广播到统一频道 `rxdb:changes`。
 
-`docker/sql/production/rxdb-change-grants.sql:95-102` 的 policy 只限制 `authenticated`、topic 和 extension，没有按租户、bucket、实体或用户授权。`packages/rx-adapter-supabase/src/handle_supabase_change.ts:64-84` 只过滤本端 `clientId` 和本地配置实体。`packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:952-963` 让所有已登录客户端订阅同一个频道。
+`docker/sql/production/rx-change-grants.sql:95-102` 的 policy 只限制 `authenticated`、topic 和 extension，没有按租户、bucket、实体或用户授权。`packages/rx-adapter-supabase/src/handle_supabase_change.ts:64-84` 只过滤本端 `clientId` 和本地配置实体。`packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:952-963` 让所有已登录客户端订阅同一个频道。
 
 因此，任意已登录用户都可能收到其它租户或其它授权范围的变更元数据。即使事件不包含完整文档内容，实体名称、实体 ID、分支 ID、变更类型和时间仍构成跨租户信息泄露。
 
@@ -29,7 +29,7 @@
 
 ## 验证
 
-- `pnpm nx run rxdb-adapter-supabase:typecheck --skip-nx-cache --output-style=static` 最终通过。
+- `pnpm nx run rx-adapter-supabase:typecheck --skip-nx-cache --output-style=static` 最终通过。
 - 执行期间曾打印 Node 22 不满足仓库 Node 26 要求的 preinstall 警告，但类型检查任务完成。
 
 ## 处置记录（2026-11-27）
@@ -38,7 +38,7 @@
 
 分支 tip 上的现状：
 
-- 分区实体（业务表带 `rxdb_bucket`）的通知只发到 `rxdb:changes:bucket:<bucket>`。`realtime.messages` 上的接收策略 `rxdb_changes_receive`（`docker/sql/production/rxdb-change-grants.sql`）要求频道里的 bucket 属于 `rxdb_caller_buckets()`。SQL 回归 `rxdb_sql_regression.test_realtime_notifications` 断言登录用户只收到 `public` 区与自己分区的通知。
+- 分区实体（业务表带 `rxdb_bucket`）的通知只发到 `rxdb:changes:bucket:<bucket>`。`realtime.messages` 上的接收策略 `rxdb_changes_receive`（`docker/sql/production/rx-change-grants.sql`）要求频道里的 bucket 属于 `rxdb_caller_buckets()`。SQL 回归 `rxdb_sql_regression.test_realtime_notifications` 断言登录用户只收到 `public` 区与自己分区的通知。
 - 统一频道 `rxdb:changes` 仍对全部 `authenticated` 开放，承载未分区旧日志的元数据。这些日志的整行正文本来就经 `rxdb_change` 的 RLS 对全部 `authenticated` 可读（适配器文档「适用边界」），频道没有扩大读取面；但 P1 要的是服务端按租户、实体或用户隔离，这一条还没有做。
 
 ## 结论

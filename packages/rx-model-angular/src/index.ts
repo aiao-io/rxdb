@@ -16,7 +16,7 @@ export * from './entity-detail/entity-detail';
 export * from './entity-dialog/index';
 
 // Entity Form Angular
-export * from './entity-form/rxdb-entity-form-angular';
+export * from './entity-form/rx-entity-form-angular';
 
 // Entity List Angular
 export { EntityListComponent } from './entity-list/entity-list.component';

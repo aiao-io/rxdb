@@ -30,8 +30,8 @@ import {
   type RxDBMutationsMap,
   type SwitchBranchOptions,
   type TransactionFun
-} from '../../rxdb-adapter.js';
-import type { RxDBOptions } from '../../rxdb.interface.js';
+} from '../../rx-adapter.js';
+import type { RxDBOptions } from '../../rx.interface.js';
 import { RxDB } from '../../RxDB.js';
 import type { SwitchVersionActions } from '../../sync-contract/VersionManager.interface.js';
 import type { RxDBChange } from '../../system/change.js';

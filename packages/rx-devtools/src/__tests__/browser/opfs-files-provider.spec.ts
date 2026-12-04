@@ -20,7 +20,7 @@ function codeOf(result: { outcome: string; error?: { code: string } }): string {
 async function temporaryNames(provider: ReturnType<typeof setup>['provider']): Promise<string[]> {
   const listed = await provider.invoke('list', { path: '' });
   const entries = (listed as { result: { entries: readonly { name: string }[] } }).result.entries;
-  return entries.map(entry => entry.name).filter(name => name.startsWith('.rxdb-devtools-upload-'));
+  return entries.map(entry => entry.name).filter(name => name.startsWith('.rx-devtools-upload-'));
 }
 
 describe('OPFS files provider — descriptor', () => {

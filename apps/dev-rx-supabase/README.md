@@ -11,7 +11,7 @@ pnpm nx dev dev-rx-supabase
 一条命令依次完成：
 
 1. 检查固定端口 4203（应用）与 4204（测试起始页）没有被占用；
-2. 起本 checkout 专属的隔离 Supabase 栈并初始化数据库（即 `rxdb-adapter-supabase:test-env`，与适配器测试、远端 e2e 共用），再叠加 Supabase Studio；
+2. 起本 checkout 专属的隔离 Supabase 栈并初始化数据库（即 `rx-adapter-supabase:test-env`，与适配器测试、远端 e2e 共用），再叠加 Supabase Studio；
 3. 应用以远端同步模式热更新运行，连上这套栈；首次打开是不登录的访客，右上角可切换身份；
 4. 应用与起始页都就绪后，浏览器打开测试起始页：测试入口、Studio、连接参数和常用测试命令都在页上，支持一键复制。
 
@@ -31,7 +31,7 @@ Studio 无需登录即可读写整个库，只发布在 127.0.0.1。
   `scripts/dev/supervise.mjs` 在数秒内自行退出，不会留下孤儿进程占住固定端口。
 - Supabase 日志不混进这个终端（工作区关了 Nx TUI，init-db 的 DDL 日志会刷屏），需要时另开终端：
   `docker/supabase-ci-compose.sh logs -f --tail 50`。
-- 停止容器并保留数据：`docker/supabase-ci-compose.sh stop`；删除容器与数据：`pnpm nx run rxdb-adapter-supabase:test-env-down`。
+- 停止容器并保留数据：`docker/supabase-ci-compose.sh stop`；删除容器与数据：`pnpm nx run rx-adapter-supabase:test-env-down`。
 
 开发链脚本的测试：`pnpm nx run dev-rx-supabase:dev-test`（`test` 依赖它，CI 一并执行）。
 
@@ -127,7 +127,7 @@ Alice、Bob 在各自登记的租户补成管理员，其余成员是员工）�
 ```bash
 docker/supabase-ci-compose.sh exec -T db psql -U postgres -v ON_ERROR_STOP=1 --single-transaction \
   -f - < apps/dev-rx-supabase/supabase/catalog-demo.sql
-docker/supabase-ci-compose.sh exec -T db psql -U postgres -v ON_ERROR_STOP=1 -f - < docker/sql/production/rxdb-change-grants.sql
+docker/supabase-ci-compose.sh exec -T db psql -U postgres -v ON_ERROR_STOP=1 -f - < docker/sql/production/rx-change-grants.sql
 docker/supabase-ci-compose.sh exec -T db psql -U postgres -c "NOTIFY pgrst, 'reload schema'"
 ```
 

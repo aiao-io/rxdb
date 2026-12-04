@@ -127,15 +127,15 @@ class ConnectorNegotiation implements DevToolsConnectorNegotiation {
   constructor(ports: DevToolsConnectorNegotiationPorts) {
     const versions = ports.supportedVersions ?? DEFAULT_SUPPORTED_VERSIONS;
     if (!isSupportedVersionList(versions)) {
-      throw new TypeError('rxdb-devtools: supportedVersions must be a non-empty descending list of 1–255');
+      throw new TypeError('rx-devtools: supportedVersions must be a non-empty descending list of 1–255');
     }
     this.#ports = ports;
     this.#supportedVersions = versions;
   }
 
   start(): void {
-    if (this.#disposed) throw new TypeError('rxdb-devtools: connector negotiation is disposed');
-    if (this.#started) throw new TypeError('rxdb-devtools: connector negotiation is already started');
+    if (this.#disposed) throw new TypeError('rx-devtools: connector negotiation is disposed');
+    if (this.#started) throw new TypeError('rx-devtools: connector negotiation is already started');
     this.#started = true;
     this.#state = 'announced';
     this.#ports.send(this.#ports.legacyHandshake);

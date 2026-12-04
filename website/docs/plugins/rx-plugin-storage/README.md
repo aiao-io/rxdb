@@ -68,7 +68,7 @@ rxdb.use(rxdbStorage, {
 - Electron 侧**不传** `transport`：与桌面适配器共用 preload 暴露的同一条 host 通道（`__aiaoRxdbDesktopHost__` 的 `request` / `subscribe`），不新增 preload 方法；Tauri 侧传入应用自己的 transport（`createDesktopStorageFilesystem({ transport })`）。
 - `./desktop` 只经子路径导出，**不从主入口再导出**：主入口要能安全打进浏览器 bundle，而桌面后端依赖 host 传输层。
 - 工厂被调用时立刻校验本地适配器：`sync.local.adapter` 不是桌面适配器（`sqlite-electron` / `sqlite-tauri`）时抛 `StorageBackendError('adapter_mismatch', …)` 拒绝启用，**不降级回 OPFS**——「文件在原生目录、meta 在 webview 存储」的备份域撕裂组合被禁止。
-- 物理文件位于应用数据目录内的专用存储根（Tauri 侧为 `<appDataDir>/rxdb-files/`，与 SQLite 的 `rxdb-data/` 同级）。
+- 物理文件位于应用数据目录内的专用存储根（Tauri 侧为 `<appDataDir>/rx-files/`，与 SQLite 的 `rx-data/` 同级）。
 
 ### 与浏览器 OPFS 档的差异
 

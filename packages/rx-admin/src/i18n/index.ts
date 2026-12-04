@@ -5,7 +5,7 @@ import { adminZhHansMessages, type AdminMessageKey } from './zh-hans.js';
 export { adminEnMessages, adminZhHansMessages, type AdminMessageKey };
 
 /** 外壳文案目录的命名空间。 */
-export const ADMIN_I18N_NAMESPACE = 'rxdb-admin';
+export const ADMIN_I18N_NAMESPACE = 'rx-admin';
 
 /** 外壳随包发布的文案目录（中文、英文）。应用自带 `I18n` 运行时时需把它加入 `catalogs`。 */
 export const adminMessages: MessageCatalog[] = [

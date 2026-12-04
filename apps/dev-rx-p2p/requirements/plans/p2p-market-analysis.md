@@ -6,9 +6,9 @@
 
 **愿景（epic-011）**：公司内网里，大文件在已持有副本的机器之间点对点直传——元数据（谁有什么）走同步、字节流不经服务器；断外网时局域网照传；没有 peer 在线时回退服务器直下。
 
-**已落地**（浏览器半边，线上 8/8 验收全绿，live 于 aiao-rxdb-p2p.aiao.workers.dev）：
+**已落地**（浏览器半边，线上 8/8 验收全绿，live 于 aiao-rx-p2p.aiao.workers.dev）：
 
-- 同账号多设备登录（Supabase Auth），设备登记 + 文件持有清单经 rxdb-plugin-sync 同步——**持久化的「谁有什么」视图**
+- 同账号多设备登录（Supabase Auth），设备登记 + 文件持有清单经 rx-plugin-sync 同步——**持久化的「谁有什么」视图**
 - WebRTC DataChannel 局域网直传；**多源分块下载**（块图区分 A/B 来源）、逐块 SHA-256 校验、**坏 peer 隔离**
 - 心跳失联检测（6 秒超时）、Ed25519 连接票据、OPFS 本地存储
 - 服务器回退：Cloudflare Worker `/api/files/:hash` + R2（单次上传 ≤100 MB）

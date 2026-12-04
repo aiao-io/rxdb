@@ -41,7 +41,7 @@ INVEST 检查清单:
    `SyncType.QueryCache`，使用 `wa-sqlite` 与 `http`；后端经 `syncOverrides` 覆盖为 `None + pglite`
    （AC#13）。第二个类 `ServerRecipe` 已删除。
 
-3. [US-216 的单实体类收敛边界](../adapter/US-216-server-side-rxdb.md#范围边界) 明确将实例级
+3. [US-216 的单实体类收敛边界](../adapter/US-216-server-side-rx.md#范围边界) 明确将实例级
    sync 覆盖留给独立 core 故事。本故事承接该能力缺口，不转移 US-216 已验收的 AC，
    不改变其 `Done` 状态。
 
@@ -135,7 +135,7 @@ INVEST 检查清单:
 - AC#10：`rx-plugin-sync` 的 `sync-status-and-cleanup.spec.ts` / `query-cache-outbox.spec.ts` 与 `rx-plugin-querycache` 的 `querycache-production-path.spec.ts` 覆盖出站重放、失效刷新与状态统计；纯本地覆盖不进管道
 - AC#11：核心「AC#11」替身仓储 + `rx-plugin-tree` 的 `querycache-ban.browser.spec.ts` 经真实插件验证：覆盖成 QueryCache 被拒、QueryCache 覆盖成 Full 放行
 - AC#12：三端 `tri-framework-sync-override.spec.ts` 共用 `@aiao/rx-test` 的 `cross-framework-fixtures/sync-override.ts`，各 4/4
-- AC#13：删除 `ServerRecipe`；后端 `rxdb-store.ts` 以 `syncOverrides` 覆盖为 `None + pglite`，由 `rxdb-store.spec.ts` 钉死
+- AC#13：删除 `ServerRecipe`；后端 `rx-store.ts` 以 `syncOverrides` 覆盖为 `None + pglite`，由 `rx-store.spec.ts` 钉死
 - AC#14：`dev-rx-http-server` 端点契约与 SSE、wire 集成 16/16、HTTP 浏览器 e2e 23/23，协议断言未改
 - AC#15：`api-surface` 增量基线 + 8 个命名豁免；`website/docs/collaboration/sync.md` 新增「实例级覆盖」；覆盖率门禁 0 个低于阈值；受影响包 lint/typecheck/test 全绿
 
@@ -156,7 +156,7 @@ INVEST 检查清单:
 
 | 路径                                                                                                                                                                                                                      | 职责                                        |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `packages/rx/src/rxdb.interface.ts`、`packages/rx/src/RxDB.ts`                                                                                                                                                            | 可选实例配置与配置生命周期                  |
+| `packages/rx/src/rx.interface.ts`、`packages/rx/src/RxDB.ts`                                                                                                                                                              | 可选实例配置与配置生命周期                  |
 | `packages/rx/src/sync-contract/`（含 `pushable-repository-rules.ts`）、`packages/rx/src/entity/`（含 `metadata-transition.ts`）、`packages/rx/src/repository/`、`packages/rx-plugin-sync/`、`packages/rx-plugin-history/` | 生效配置解析、校验与全部读写/同步消费者接入 |
 | `packages/rx-plugin-working-tree/`、`packages/rx-plugin-search/`、`packages/rx-plugin-storage/`、`packages/rx-devtools/`、`packages/rx-adapter-supabase/`                                                                 | 其余读取同步配置的消费者改走生效配置        |
 | `packages/rx-plugin-tree/`                                                                                                                                                                                                | AC#11 不支持组合的回归夹具                  |
@@ -168,7 +168,7 @@ INVEST 检查清单:
 
 ## References
 
-- [US-216 参考后端以 RxDB 引擎实现](../adapter/US-216-server-side-rxdb.md) — 单类收敛的使用场景
+- [US-216 参考后端以 RxDB 引擎实现](../adapter/US-216-server-side-rx.md) — 单类收敛的使用场景
 - [US-020 将 QueryCache 接入统一 Repository](./US-020-querycache-repository.md) — 读写路由边界
 - [US-021 QueryCache 远端适配器缺席时配置期 fail-fast](./US-021-querycache-adapter-fail-fast.md) — 生效策略的配置校验
 - [US-023 QueryCache 远端失效上报与实时同步](./US-023-querycache-remote-invalidation.md) — 失效通知行为回归

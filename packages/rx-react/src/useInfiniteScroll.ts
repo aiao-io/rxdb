@@ -3,7 +3,7 @@ import { cloneDeep } from '@aiao/utils';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { type Observable, Subscription } from 'rxjs';
 import { resolveOptionsWithKey, toError, type UseOptions } from './query-options.js';
-import { useRxDB } from './rxdb-react.js';
+import { useRxDB } from './rx-react.js';
 
 const DEFAULT_LIMIT = 100;
 

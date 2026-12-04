@@ -17,9 +17,9 @@ import { mount } from '@vue/test-utils';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { shallowRef } from 'vue';
-import { type RxDBInput } from '../rxdb-vue';
+import { type RxDBInput } from '../rx-vue';
 import { useSyncState, type SyncStateResource } from '../use-sync-state';
-import { createRxDBProviderHarness } from './rxdb-provider-harness';
+import { createRxDBProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 const createFixture = () => {

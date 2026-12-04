@@ -44,7 +44,7 @@ describe('CLI 装载配置声明的 Repository 生成器', () => {
 
   /** 造一个「第三方插件包 + 用户实体」的最小工程：基类在插件包里，实体在用户目录里 */
   const setup = async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-plugin-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-plugin-'));
     tempDirs.push(tempDir);
 
     const packageDir = path.join(tempDir, 'geo-pkg');
@@ -193,9 +193,9 @@ describe('loadConfig 归一化 repositoryGenerators', () => {
   });
 
   it('相对模块按配置文件目录解析，包名规格原样保留', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-config-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-config-'));
     tempDirs.push(tempDir);
-    const configPath = path.join(tempDir, 'rxdb.config.ts');
+    const configPath = path.join(tempDir, 'rx.config.ts');
     await writeFile(
       configPath,
       [
@@ -220,9 +220,9 @@ describe('loadConfig 归一化 repositoryGenerators', () => {
   });
 
   it('repositoryGenerators 必须是字符串数组', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-config-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-config-'));
     tempDirs.push(tempDir);
-    const configPath = path.join(tempDir, 'rxdb.config.ts');
+    const configPath = path.join(tempDir, 'rx.config.ts');
     await writeFile(
       configPath,
       `export default { entities: ['./a.ts'], outDir: './out', repositoryGenerators: 'geo#Geo' };`,
@@ -246,7 +246,7 @@ describe('CLI 在配置目录之外的 cwd 装载 repositoryGenerators（跨 cwd
    * `process.chdir()` 就能复现评审报告的场景（从 monorepo 根目录跑子项目配置 / CI 传绝对配置路径）。
    */
   const setupOutsideCwdProject = async (): Promise<{ tempDir: string; pkgName: string; outDir: string }> => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-outside-cwd-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-outside-cwd-'));
     tempDirs.push(tempDir);
     // 包名带随机后缀：避免和仓库真正 node_modules 里任何已装包撞名，
     // 撞名会让「只能从配置目录解析」这个前提失去意义。
@@ -299,7 +299,7 @@ describe('CLI 在配置目录之外的 cwd 装载 repositoryGenerators（跨 cwd
 
   /** 把 `repositoryGenerators` 写进一份最小可用配置，其余字段固定。 */
   const writeConfig = async (tempDir: string, repositoryGenerators: string[]): Promise<string> => {
-    const configPath = path.join(tempDir, 'rxdb.config.ts');
+    const configPath = path.join(tempDir, 'rx.config.ts');
     await writeFile(
       configPath,
       [
@@ -317,7 +317,7 @@ describe('CLI 在配置目录之外的 cwd 装载 repositoryGenerators（跨 cwd
   /** 像真正的 bin 脚本一样，通过 `process.argv` 驱动 CLI 的可编程入口 `main()`。 */
   const runCli = async (configPath: string): Promise<void> => {
     const originalArgv = process.argv;
-    process.argv = ['node', 'rxdb-client-generator', configPath];
+    process.argv = ['node', 'rx-client-generator', configPath];
     try {
       await main();
     } finally {

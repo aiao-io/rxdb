@@ -100,7 +100,7 @@ import { executeSwitchStatements } from './version/execute_switch_statements.js'
 import { readBranchIdForNewTables } from './version/read_current_branch_id.js';
 import { convertSwitchResultToSql } from './version/switch-result.utils.js';
 import { generateBranchTriggerSqlFor, switch_branch } from './version/switch_branch.js';
-import rxdb_adapter_switch_transaction_id from './version/switch_transaction_id.js';
+import rx_adapter_switch_transaction_id from './version/switch_transaction_id.js';
 import { withTriggersDisabled } from './version/with_triggers_disabled.js';
 import { importSnapshotTable, readSnapshotPage } from './worktree/worktree-snapshot.js';
 import { createSeededTableSet, dropTableSet, listTableSetSuffixes } from './worktree/worktree-table-set.js';
@@ -940,7 +940,7 @@ export class RxDBAdapterPGlite extends RxDBAdapterLocalBase implements IRxDBAdap
    *
    * @example
    * ```typescript
-   * const handle = await showSaveFilePicker({ suggestedName: 'notes.rxdb-backup' });
+   * const handle = await showSaveFilePicker({ suggestedName: 'notes.rx-backup' });
    * const result = await adapter.backup(await handle.createWritable());
    * console.log(result.sha256);
    * ```
@@ -1092,7 +1092,7 @@ export class RxDBAdapterPGlite extends RxDBAdapterLocalBase implements IRxDBAdap
         await tx.query('SET CONSTRAINTS ALL DEFERRED');
 
         if (transactionLog && transactionId) {
-          const statement = rxdb_adapter_switch_transaction_id(transactionId);
+          const statement = rx_adapter_switch_transaction_id(transactionId);
           await tx.query(statement.sql, statement.params);
         }
 
@@ -1135,7 +1135,7 @@ export class RxDBAdapterPGlite extends RxDBAdapterLocalBase implements IRxDBAdap
       try {
         this.rxdb.dispatchEvent(event);
       } catch (listenerError) {
-        console.error('[rxdb-adapter-pglite] listener threw while dispatching a committed event:', listenerError);
+        console.error('[rx-adapter-pglite] listener threw while dispatching a committed event:', listenerError);
       }
     }
   }

@@ -66,7 +66,7 @@ const collect = (directoryPath: string): Promise<string[]> => collectFrom(filesy
 
 beforeEach(async () => {
   workspace = await mkdtemp(join(tmpdir(), 'rxdb-desktop-fs-'));
-  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
+  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
   transport = createDirectTransport(host);
   filesystem = createDesktopStorageFilesystem({ transport })('files', CONTEXT);
 });
@@ -100,14 +100,14 @@ describe('createDesktopStorageFilesystem', () => {
   describe('目录与文件', () => {
     it('ensureRoot 在存储根下建出根目录', async () => {
       await filesystem.ensureRoot();
-      await expect(readdir(join(workspace, 'rxdb-files'))).resolves.toEqual(['files']);
+      await expect(readdir(join(workspace, 'rx-files'))).resolves.toEqual(['files']);
     });
 
     it('写入的内容以原生文件落在存储根下', async () => {
       await filesystem.ensureRoot();
       await writeFileThrough('docs/note.txt', 'hello');
 
-      await expect(readFile(join(workspace, 'rxdb-files', 'files', 'docs', 'note.txt'), 'utf8')).resolves.toBe('hello');
+      await expect(readFile(join(workspace, 'rx-files', 'files', 'docs', 'note.txt'), 'utf8')).resolves.toBe('hello');
     });
 
     it('读回的字节与写入一致', async () => {
@@ -127,7 +127,7 @@ describe('createDesktopStorageFilesystem', () => {
       await writer.write(payload);
       await writer.close();
 
-      const stored = await readFile(join(workspace, 'rxdb-files', 'files', 'big.bin'));
+      const stored = await readFile(join(workspace, 'rx-files', 'files', 'big.bin'));
       expect(stored.byteLength).toBe(payload.byteLength);
       expect(stored.every(byte => byte === 7)).toBe(true);
     });
@@ -315,7 +315,7 @@ describe('createDesktopStorageFilesystem', () => {
 
       await writeFileThrough(logicalName, 'x');
 
-      const physical = await readdir(join(workspace, 'rxdb-files', 'files'));
+      const physical = await readdir(join(workspace, 'rx-files', 'files'));
       expect(physical).toEqual(['a%3Ab%3Fc%2Ad.txt']);
       await expect(collect('/')).resolves.toEqual([`file:${logicalName}`]);
       await expect((await filesystem.readBlob(logicalName)).text()).resolves.toBe('x');
@@ -326,7 +326,7 @@ describe('createDesktopStorageFilesystem', () => {
 
       await writeFileThrough('CON.txt', 'x');
 
-      await expect(readdir(join(workspace, 'rxdb-files', 'files'))).resolves.toEqual(['%43ON.txt']);
+      await expect(readdir(join(workspace, 'rx-files', 'files'))).resolves.toEqual(['%43ON.txt']);
       await expect(collect('/')).resolves.toEqual(['file:CON.txt']);
     });
 

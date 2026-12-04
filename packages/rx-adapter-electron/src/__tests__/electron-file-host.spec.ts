@@ -44,7 +44,7 @@ describe('createElectronFileHost', () => {
 
   beforeEach(async () => {
     workspace = await mkdtemp(join(tmpdir(), 'rxdb-file-host-'));
-    storageRoot = join(workspace, 'rxdb-files');
+    storageRoot = join(workspace, 'rx-files');
     host = createElectronFileHost({ resolveStorageRoot: () => storageRoot });
     sessionId = await openSession();
     await host.handle({ kind: 'file.mkdir', sessionId, path: '' });
@@ -250,7 +250,7 @@ describe('createElectronFileHost', () => {
     const response = await host.handle({ kind: 'file.writeBegin', sessionId, path });
 
     expect(response).toMatchObject({ kind: 'error' });
-    await expect(readdir(workspace)).resolves.toEqual(['rxdb-files']);
+    await expect(readdir(workspace)).resolves.toEqual(['rx-files']);
     await expect(readdir(storageRoot)).resolves.toEqual([]);
   });
 

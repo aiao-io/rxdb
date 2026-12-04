@@ -77,7 +77,7 @@ import { useModelI18n } from '../i18n';
 import { QueryBuilderComponent } from '../query-builder/query-builder/query-builder.component';
 import { ListViewSettingsComponent } from './list-view-settings.component';
 
-// 历史 / 撤销重做子系统在开源核心中被拆为 rxdb-plugin-history 插件（US-025）：
+// 历史 / 撤销重做子系统在开源核心中被拆为 rx-plugin-history 插件（US-025）：
 // 其装配期在 RxDB 实例上挂载 `versionManager` 槽位，此处声明合并恢复该类型的可见性。
 declare module '@aiao/rx' {
   interface RxDB {
@@ -156,11 +156,11 @@ function parseInitialFilter(raw: string | undefined): FilterQuery | undefined {
  *
  * @example
  * ```html
- * <rxdb-entity-list [namespace]="namespace()" [name]="name()" />
+ * <rx-entity-list [namespace]="namespace()" [name]="name()" />
  * ```
  */
 @Component({
-  selector: 'rxdb-entity-list',
+  selector: 'rx-entity-list',
   templateUrl: './entity-list.component.html',
   host: {
     style: 'display:flex;flex-direction:column;height:100%;overflow:hidden'

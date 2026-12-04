@@ -1,4 +1,4 @@
-# aiao-rxdb-tauri
+# aiao-rx-tauri
 
 `@aiao/rx-adapter-tauri` 的 Rust 宿主：应用作用域内的 SQLite 与本地文件存储，跑在桌面 host 线协议的特权一侧。
 
@@ -20,11 +20,11 @@ WebView 那一半是同目录的 npm 包（`../src/`）。两半住在同一个�
 ```toml
 # git 依赖：仓库外的应用用这个
 [dependencies]
-aiao-rxdb-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
+aiao-rx-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
 
 # path 依赖：本仓库内的 demo 用这个
 [dependencies]
-aiao-rxdb-tauri = { path = "../../../packages/rx-adapter-tauri/rust" }
+aiao-rx-tauri = { path = "../../../packages/rx-adapter-tauri/rust" }
 ```
 
 **要为此付的代价，一条都不隐瞒：**

@@ -2,7 +2,7 @@ import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { createConnectorProviders } from '../connector-providers.js';
 import type { DevToolsI18nPort } from '../i18n-port.js';
-import { createMockRxDB } from './fixtures/mock-rxdb.js';
+import { createMockRxDB } from './fixtures/mock-rx.js';
 
 const snapshot = { locale: 'en', availableLocales: ['en'], messages: [], missingMessages: [] };
 const setup = (canClearI18nMissing = true) => {

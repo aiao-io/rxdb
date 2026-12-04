@@ -81,7 +81,7 @@ export const CONFIG_EXIT_CODE = 3;
  *
  * @remarks
  * 由三段拼成，少一段就指到一个不存在的路径上：
- * - `rxdb-data/` —— Rust 宿主 `session.rs` 建库用的子目录名
+ * - `rx-data/` —— Rust 宿主 `session.rs` 建库用的子目录名
  * - `desktop_demo` —— demo 传给 `RxDB` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）；
  *   浏览器预览那份另叫 `test_6`，两个后端不同名是 US-207 E9 的要求
  * - `@0_1` —— `RxDB` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
@@ -90,7 +90,7 @@ export const CONFIG_EXIT_CODE = 3;
  * 物理文件名刻意**不进报告**：那会绕开 AC#4 划下的边界（物理路径不出协议）。拼错了是本文件
  * 自己的问题，且会直接变红，不会静默通过。
  */
-export const DATABASE_FILE = join('rxdb-data', 'desktop_demo@0_1.sqlite3');
+export const DATABASE_FILE = join('rx-data', 'desktop_demo@0_1.sqlite3');
 
 /**
  * 文件内容在应用数据根目录下的子目录名（US-505）。
@@ -101,7 +101,7 @@ export const DATABASE_FILE = join('rxdb-data', 'desktop_demo@0_1.sqlite3');
  * 用例的做法是从这里往下**递归收集普通文件**，再拿 sha256 与报告里的
  * {@link StorageProbe.digest} 对 —— 那才是「内容真的落在原生文件上」这条 AC 的判据。
  */
-export const FILE_STORAGE_DIR = 'rxdb-files';
+export const FILE_STORAGE_DIR = 'rx-files';
 
 /**
  * 单次自检的硬超时。
@@ -383,7 +383,7 @@ export interface SelfCheckReport {
    * 结算时刻实际存在的窗口 label，已排序。
    *
    * @remarks
-   * 由 Rust 侧枚举而不是 renderer 上报：AC#1 要的是「dev 只创建一个 `rxdb-devtools` 窗口」
+   * 由 Rust 侧枚举而不是 renderer 上报：AC#1 要的是「dev 只创建一个 `rx-devtools` 窗口」
    * 「release 没有这个入口」，窗口建没建起来只有主进程说了算。
    */
   readonly windowLabels: string[];

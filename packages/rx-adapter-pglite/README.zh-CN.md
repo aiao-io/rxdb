@@ -60,7 +60,7 @@ await rxdb.disconnect('pglite');
 
 ## 事务 API（C2 已落地第二步）
 
-PGlite 适配器同 `rxdb-adapter-sqlite-core` 一致 —— `transaction()` / `runInTransaction()` 的回调收到 `PGliteTransactionExecutor`：
+PGlite 适配器同 `rx-adapter-sqlite-core` 一致 —— `transaction()` / `runInTransaction()` 的回调收到 `PGliteTransactionExecutor`：
 
 ```typescript
 await adapter.transaction(async executor => {
@@ -74,15 +74,15 @@ await adapter.transaction(async executor => {
 
 ## 备份与恢复
 
-`backup()` 把整个数据库写成一个 `.rxdb-backup` 归档流；`restorePGliteDatabase()` 把归档恢复到一个**空的、未连接的**目标。两端都逐块流式处理，不会先把整个库读进内存。
+`backup()` 把整个数据库写成一个 `.rx-backup` 归档流；`restorePGliteDatabase()` 把归档恢复到一个**空的、未连接的**目标。两端都逐块流式处理，不会先把整个库读进内存。
 
-> **外部文件不在备份范围内。** 归档只包含数据库本身（`scope: { database: 'included', externalFiles: 'excluded' }`）。`rxdb-plugin-storage` 等插件存放在数据库之外的文件需要另行备份。
+> **外部文件不在备份范围内。** 归档只包含数据库本身（`scope: { database: 'included', externalFiles: 'excluded' }`）。`rx-plugin-storage` 等插件存放在数据库之外的文件需要另行备份。
 
 ```typescript
 import { restorePGliteDatabase, cleanupIncompletePGliteRestore } from '@aiao/rx-adapter-pglite';
 
 // 备份：写入任意 WritableStream（例如 File System Access 的文件句柄）
-const handle = await showSaveFilePicker({ suggestedName: 'demo.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'demo.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 console.log(result.sha256, result.bytes);
 

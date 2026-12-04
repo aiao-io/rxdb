@@ -117,7 +117,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="rxdb-query-table flex h-full w-full flex-col overflow-hidden">
+  <div class="rx-query-table flex h-full w-full flex-col overflow-hidden">
     <!-- 筛选栏插槽 -->
     <slot name="filterBar" />
 
@@ -163,7 +163,7 @@ defineExpose({
 </template>
 
 <style scoped>
-.rxdb-query-table {
+.rx-query-table {
   display: block;
   width: 100%;
   height: 100%;

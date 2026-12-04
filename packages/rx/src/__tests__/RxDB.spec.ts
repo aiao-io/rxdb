@@ -4,7 +4,7 @@ import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import { EntityType, RelationEntitiesObservable } from '../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../entity/metadata-options.interface.js';
-import { AdapterFactory, IRxDBAdapter } from '../rxdb-adapter.js';
+import { AdapterFactory, IRxDBAdapter } from '../rx-adapter.js';
 import {
   ENTITY_LOCAL_CREATE_EVENT,
   EntityLocalCreatedEvent,
@@ -13,12 +13,12 @@ import {
   TransactionBeginEvent,
   TransactionCommitEvent,
   TransactionRollbackEvent
-} from '../rxdb-events.js';
-import { RxDBOptions } from '../rxdb.interface.js';
+} from '../rx-events.js';
+import { RxDBOptions } from '../rx.interface.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBMigration } from '../system/migration.js';
 import { RX_DB_NAME_SUFFIX } from '../version.js';
-import { registerRxDBTeardown } from './fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
 const REBIND_USER_ID = '00000000-0000-0000-0000-000000000101';

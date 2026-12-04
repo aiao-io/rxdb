@@ -21,7 +21,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-miniprogram',
+          bundleName: 'rx-adapter-miniprogram',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -59,7 +59,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-adapter-miniprogram',
+    name: 'rx-adapter-miniprogram',
     watch: false,
     globals: true,
     environment: 'node',

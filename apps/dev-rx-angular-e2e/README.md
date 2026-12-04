@@ -44,7 +44,7 @@ spawn 成脱离进程组的孙子进程，Playwright teardown 只杀得掉 nx/pn
 下次 e2e 就会报 “port 8200 already used”。产物由 `e2e` target 的
 `dependsOn: ["dev-rx-angular:build"]` 保证；webServer 里再建一次只会多起
 一个 `NX_DAEMON=false`、与外层 nx 互不协调的 nx 进程，和并行跑的其它 e2e 抢同一份
-`packages/*/dist`（vite `emptyOutDir` 撞上另一进程的写入 → `ENOTEMPTY`，即 `rxdb-test:build`
+`packages/*/dist`（vite `emptyOutDir` 撞上另一进程的写入 → `ENOTEMPTY`，即 `rx-test:build`
 被标记 flaky 的根因）。端口必须保持 8200：应用用它强制 IDB + e2e DB 隔离。
 
 ## 配置要点（以 `playwright.config.ts` 为准，不在这里复述数值）

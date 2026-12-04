@@ -3,7 +3,7 @@ import { useRxDB } from '@aiao/rx-react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 /**
- * rxdb-model 实体详情演示页：`/entities/:namespace/:name/:entityId` 路由进入编辑模式，
+ * rx-model 实体详情演示页：`/entities/:namespace/:name/:entityId` 路由进入编辑模式，
  * 按 id 从 Repository 加载实体；保存由 EntityDetail 内部完成（edit 模式实例路径），
  * 本页只负责保存/取消后返回实体列表（`..` 相对导航：详情路由是扁平的四段 URL，
  * 上一段即 `/entities/:namespace/:name` 列表页，dashboard 嵌套结构的 `../..` 不适用）。

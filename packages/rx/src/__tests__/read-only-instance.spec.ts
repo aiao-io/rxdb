@@ -14,7 +14,7 @@ import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../entity/entit
 import { PropertyType } from '../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../entity/property-types.interface.js';
 import type { IRepository } from '../repository/repository.interface.js';
-import { uuid } from '../rxdb-utils.js';
+import { uuid } from '../rx-utils.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { createTestDB, type MockLocalAdapter } from './fixtures/test-db-setup.js';

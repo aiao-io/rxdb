@@ -16,7 +16,7 @@ import { SYNC_REJECTIONS_FIXTURE, SYNC_REJECTIONS_NEXT_ROUND_FIXTURE } from '@ai
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RxDBProvider } from '../rxdb-react.js';
+import { RxDBProvider } from '../rx-react.js';
 import { useSyncState } from '../use-sync-state.js';
 
 afterEach(cleanup);

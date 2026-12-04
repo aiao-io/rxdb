@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENTITY_STATIC_TYPES } from '../../entity/entity.interface.js';
 import { classifyUpdates, getEntityId, UpdateDataCache } from '../../query/merge-update.utils.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rxdb-events.js';
+import type { RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
 
 class TestEntity {
   static [ENTITY_STATIC_TYPES] = { idType: '' as string };

@@ -5,7 +5,7 @@ import { injectAdminShell, injectAdminStore, injectAdminText } from '../context'
  * 页脚：版权信息与备案号。布局不显示页脚时不渲染。
  */
 @Component({
-  selector: 'rxdb-admin-footer',
+  selector: 'rx-admin-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   templateUrl: './footer.component.html'

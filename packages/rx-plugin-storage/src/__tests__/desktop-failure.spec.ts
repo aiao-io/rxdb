@@ -10,7 +10,7 @@
  * 故障是注入在传输层上的（按请求 kind 拦截），host 与磁盘都是真的 —— 这样补偿路径上
  * 真正发出去的那些请求（writeAbort / remove）走的仍是真实实现，不会被替身放水。
  *
- * @module rxdb-plugin-storage/__tests__/desktop-failure
+ * @module rx-plugin-storage/__tests__/desktop-failure
  */
 
 import {
@@ -57,7 +57,7 @@ const collectDiskNames = async (directory: string): Promise<string[]> => {
 /** 存储根下残留的临时条目；补偿走完后应当为空。 */
 const temporaryNames = async (): Promise<string[]> =>
   (await collectDiskNames(workspace))
-    .filter(name => name.includes('.rxdb-storage-') || name.endsWith('.rxdb-tmp'))
+    .filter(name => name.includes('.rx-storage-') || name.endsWith('.rxdb-tmp'))
     .sort();
 
 /** 捕获 rejected 的错误对象本身；`rejects.toThrow` 只比对消息，断言不到 `code`。 */
@@ -76,7 +76,7 @@ beforeEach(async () => {
   FakeStorageFileMeta.reset();
   faults = [];
   workspace = await mkdtemp(join(tmpdir(), 'rxdb-desktop-fail-'));
-  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
+  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
   const transport: DesktopHostTransport = {
     request: async payload => {
       const fault = faults.find(candidate => candidate.kind === payload.kind);

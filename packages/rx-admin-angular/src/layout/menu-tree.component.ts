@@ -37,7 +37,7 @@ function railEntries(nodes: readonly Node[]): Array<Node | null> {
  * 菜单项右侧的附加内容通过 `extra` 模板输入提供，模板上下文是菜单节点。
  */
 @Component({
-  selector: 'rxdb-admin-menu-tree',
+  selector: 'rx-admin-menu-tree',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon, NgTemplateOutlet],
   host: { style: 'display: contents' },

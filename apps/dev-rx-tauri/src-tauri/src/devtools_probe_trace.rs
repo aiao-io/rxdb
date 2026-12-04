@@ -19,7 +19,7 @@ pub fn emit(app: &tauri::AppHandle, event: Event<'_>) {
         .try_state::<ProbeTrace>()
         .map(|trace| trace.0.elapsed().as_millis());
     if let Some(line) = format_event(elapsed, event) {
-        let _ = writeln!(std::io::stderr(), "[rxdb-devtools-probe] {line}");
+        let _ = writeln!(std::io::stderr(), "[rx-devtools-probe] {line}");
     }
 }
 
@@ -48,7 +48,7 @@ fn format_event(elapsed: Option<u128>, event: Event<'_>) -> Option<String> {
 fn window_label(label: &str) -> &str {
     match label {
         "main" => "main",
-        "rxdb-devtools" => "rxdb-devtools",
+        "rx-devtools" => "rx-devtools",
         _ => "other",
     }
 }
@@ -99,7 +99,7 @@ mod tests {
             Some(15),
             Event {
                 stage: "relay-received",
-                sender: Some("rxdb-devtools"),
+                sender: Some("rx-devtools"),
                 target: Some("main"),
                 frame: Some(frame),
                 ..Event::default()
@@ -110,7 +110,7 @@ mod tests {
         assert_eq!(value["elapsedMs"], 15);
         assert_eq!(value["type"], "PROTOCOL_HELLO");
         assert_eq!(value["protocol"], 2);
-        assert_eq!(value["sender"], "rxdb-devtools");
+        assert_eq!(value["sender"], "rx-devtools");
         assert_eq!(value["target"], "main");
         assert!(!line.contains("private"));
         assert!(!line.contains("payload"));

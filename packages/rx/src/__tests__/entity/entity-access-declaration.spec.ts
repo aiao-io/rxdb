@@ -27,9 +27,9 @@ import {
 } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
 import { validateEntityMetadata } from '../../entity/metadata-validate.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
 const { trackRxDB } = registerRxDBTeardown();

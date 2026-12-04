@@ -27,8 +27,8 @@ import { assertReorderRule } from '../../entity/permission-rules.js';
 import { RxDBGrantSnapshot } from '../../grants/grant-snapshot.js';
 import { RxDBGrantState } from '../../grants/grant-state.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { RxDBMutationsMap } from '../../rxdb-adapter.js';
-import { getEntityStatus, uuid } from '../../rxdb-utils.js';
+import type { RxDBMutationsMap } from '../../rx-adapter.js';
+import { getEntityStatus, uuid } from '../../rx-utils.js';
 import type { RxDB } from '../../RxDB.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 

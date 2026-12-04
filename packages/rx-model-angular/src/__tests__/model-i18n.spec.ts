@@ -50,8 +50,8 @@ describe('显示目录的 Angular 响应式绑定', () => {
     const binding = TestBed.runInInjectionContext(useModelI18n);
     const label = computed(() => localizeEntityMetadata(metadata, binding.runtime).displayName);
     expect(label()).toBe(metadata.displayName);
-    runtime.registerCatalog({ locale: 'en', namespace: 'rxdb-model', messages: { [key]: 'Tasks' } });
-    runtime.registerCatalog({ locale: 'zh-Hans', namespace: 'rxdb-model', messages: { [key]: '任务' } });
+    runtime.registerCatalog({ locale: 'en', namespace: 'rx-model', messages: { [key]: 'Tasks' } });
+    runtime.registerCatalog({ locale: 'zh-Hans', namespace: 'rx-model', messages: { [key]: '任务' } });
     expect(label()).toBe('Tasks');
     await runtime.setLocale('zh-Hans');
     expect(label()).toBe('任务');

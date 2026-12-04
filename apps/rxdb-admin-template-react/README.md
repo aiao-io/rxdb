@@ -36,17 +36,17 @@ pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
 | 自定义页面与路由                                       | [router.tsx](src/app/router.tsx) 的 `routes`                                                                | 页面置于 `src/app/pages/`，沿用懒加载入口                                |
 | 菜单及样例图标                                         | [workbench-menu.tsx](src/app/shell/workbench-menu.tsx) 的 `buildWorkbenchMenu`                              | 实体列表仍从注册表派生                                                   |
 | 偏好扩展、主题与旧键迁移                               | [workbench-shell.ts](src/app/shell/workbench-shell.ts) 的 `workbenchShell` / `readLegacyPreferences`        | 主题列表与 [styles.css](src/styles.css) 中 daisyUI 主题保持一致          |
-| 本地数据库与插件                                       | [setup_rx.ts](src/app/rxdb/setup_rx.ts)                                                                     | 当前使用 sqlite-wasm 主线程 + IndexedDB，搜索和备份依赖此组合            |
+| 本地数据库与插件                                       | [setup_rx.ts](src/app/rx/setup_rx.ts)                                                                       | 当前使用 sqlite-wasm 主线程 + IndexedDB，搜索和备份依赖此组合            |
 
 实体替换与页面扩展尚待完整的新业务验收，分别见 [ADMIN-US-101](requirements/stories/domain/ADMIN-US-101-replace-sample-domain.md) 和 [ADMIN-US-102](requirements/stories/domain/ADMIN-US-102-custom-pages-navigation.md)。不能仅替换 `ENTITIES` 就宣称整个应用已经摆脱资产样例。
 
 ## 国际化
 
-应用通过一个 `@aiao/rx-i18n` 运行时与 `@aiao/rx-i18n-react` provider 共享中英文状态。目录包含 `rxdb-admin` 外壳、`rxdb-model` 模型组件及应用的 `workbench` 命名空间；自有目录集中在 `src/app/i18n/`。顶栏语言按钮更新外壳 `app.locale`，既有偏好存储负责刷新恢复与同源跨 Tab 通知。
+应用通过一个 `@aiao/rx-i18n` 运行时与 `@aiao/rx-i18n-react` provider 共享中英文状态。目录包含 `rx-admin` 外壳、`rx-model` 模型组件及应用的 `workbench` 命名空间；自有目录集中在 `src/app/i18n/`。顶栏语言按钮更新外壳 `app.locale`，既有偏好存储负责刷新恢复与同源跨 Tab 通知。
 
 标题、描述、品牌、导航、已打开页签、搜索、备份恢复、无障碍文案和实体显示名随语言更新。模型组件默认中文目录来自 `modelMessages`，英文显式注册 `modelEnMessages`；扩展实体时，应同步补齐实体、属性及关系的中英文显示名。用户输入与已存记录保持原值，包括资产默认状态「在用」。
 
-应用标识的英文版本配置在 `app.config.json` 的 `locales.en`。实体显示目录位于 `domain-messages.ts`，使用 `rxdb-model` 命名空间：实体名为 `entity.<namespace>.<entity>.displayName`，字段为 `entity.<namespace>.<entity>.property.<field>`，关系为 `entity.<namespace>.<entity>.relation.<relation>`。这些 key 只控制显示，原始 schema 仍声明默认显示名。
+应用标识的英文版本配置在 `app.config.json` 的 `locales.en`。实体显示目录位于 `domain-messages.ts`，使用 `rx-model` 命名空间：实体名为 `entity.<namespace>.<entity>.displayName`，字段为 `entity.<namespace>.<entity>.property.<field>`，关系为 `entity.<namespace>.<entity>.relation.<relation>`。这些 key 只控制显示，原始 schema 仍声明默认显示名。
 
 这里使用静态目录运行时，语言偏好不写入业务数据库，也不调用持久化 i18n 的 `init()`。因此在首页或「从备份恢复」页切换语言、刷新、跨 Tab 更新，均不会提前初始化空工作台，备份恢复仍遵守先恢复再连接的约束。远端目录与业务内容多语言翻译不属于当前接入范围。
 

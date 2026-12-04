@@ -21,7 +21,7 @@
  * **本文件不 import `@aiao/rx-plugin-sync`。** `syncBranches()` 长在那个包里，而本包不依赖它；
  * 为一个测试加一条包依赖会在 nx 图上多出一条真实的边（图插件把静态 import 映射成依赖边），
  * 而这里要验的本来就是**本包这一侧**：远端分支行落库之后，本包的读路径怎么理解它。那一行的
- * 形状逐字照抄 `rxdb-plugin-sync/src/sync-branches.ts` 的 `branchRepository.create(...)`
+ * 形状逐字照抄 `rx-plugin-sync/src/sync-branches.ts` 的 `branchRepository.create(...)`
  * （`activated:false / activeKey:null / local:false / remote:true`），`syncBranches` 自己的行为由
  * 它那个包的 `sync-branches.spec.ts` 守着。
  *
@@ -141,7 +141,7 @@ interface BranchSpec {
  * 造一条 `rxdb_branch` 行。
  *
  * @remarks
- * 远端分支那一支的字段取值逐字照抄 `rxdb-plugin-sync/src/sync-branches.ts` 里
+ * 远端分支那一支的字段取值逐字照抄 `rx-plugin-sync/src/sync-branches.ts` 里
  * `branchRepository.create(...)` 的那七个键——本文件不 import 那个包，理由见 fileoverview。
  */
 function createBranchRow(entityManager: EntityManager, spec: BranchSpec): RxDBBranch {

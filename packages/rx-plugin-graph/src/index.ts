@@ -8,7 +8,7 @@
  * - 路径查询（findPaths）
  * - 边管理（addEdge/removeEdge）
  *
- * @module rxdb-plugin-graph
+ * @module rx-plugin-graph
  */
 
 export * from './@GraphEntity.js';

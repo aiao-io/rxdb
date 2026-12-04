@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "emitDeclarationOnly": false,
-    "outDir": "../../dist/out-tsc/rxdb-plugin-replay-angular/spec",
+    "outDir": "../../dist/out-tsc/rx-plugin-replay-angular/spec",
     "target": "es2022",
     "types": ["vitest/globals", "node"],
     "rootDir": "."

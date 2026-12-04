@@ -9,7 +9,7 @@ import { findWorkbenchEntity } from '../entities/entity-registry';
   selector: 'app-entity-list-page',
   imports: [EntityListComponent],
   template: ` @if (found()) {
-      <div class="page-host"><rxdb-entity-list [name]="name()" [namespace]="namespace()" /></div>
+      <div class="page-host"><rx-entity-list [name]="name()" [namespace]="namespace()" /></div>
     } @else {
       <div class="page-host items-center justify-center gap-2 p-8" data-testid="entity-load-failed" role="alert">
         <span class="text-error font-semibold">{{ t('entity.loadFailed') }}</span>

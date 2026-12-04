@@ -86,7 +86,7 @@ const rrwebOffset = (view: ReadyView, time: number): number => Math.max(time, vi
 
 class ReplayerView implements ReplayerHandle {
   readonly #host: HTMLElement;
-  readonly #root = element('div', { className: 'rxdb-replayer' });
+  readonly #root = element('div', { className: 'rx-replayer' });
   readonly #style = element('style', { textContent: REPLAYER_STYLE });
   #options: ReplayerOptions;
   /** 每次加载 / 销毁加一：晚到的旧加载与旧恢复结果对不上就丢弃。 */
@@ -179,10 +179,7 @@ class ReplayerView implements ReplayerHandle {
         if (generation !== this.#generation) return;
         const snapshot = firstSnapshot(events);
         if (snapshot === undefined) {
-          this.#render(
-            'empty',
-            element('p', { className: 'rxdb-replayer__empty', textContent: 'No events to replay' })
-          );
+          this.#render('empty', element('p', { className: 'rx-replayer__empty', textContent: 'No events to replay' }));
           return;
         }
         this.#mount(events, snapshot, markers, rrweb.Replayer);
@@ -200,12 +197,12 @@ class ReplayerView implements ReplayerHandle {
     markers: readonly ReplayCommitMarker[],
     ReplayerClass: typeof Replayer
   ): void {
-    const stage = element('div', { className: 'rxdb-replayer__stage' });
-    const toggle = element('button', { type: 'button', className: 'rxdb-replayer__toggle' });
-    const timeline = element('input', { type: 'range', className: 'rxdb-replayer__timeline', min: '0' });
+    const stage = element('div', { className: 'rx-replayer__stage' });
+    const toggle = element('button', { type: 'button', className: 'rx-replayer__toggle' });
+    const timeline = element('input', { type: 'range', className: 'rx-replayer__timeline', min: '0' });
     timeline.setAttribute('aria-label', 'Timeline');
-    const status = element('div', { className: 'rxdb-replayer__status' }, { role: 'status', 'aria-live': 'polite' });
-    const controls = element('div', { className: 'rxdb-replayer__controls' });
+    const status = element('div', { className: 'rx-replayer__status' }, { role: 'status', 'aria-live': 'polite' });
+    const controls = element('div', { className: 'rx-replayer__controls' });
     controls.append(toggle, timeline);
     this.#render('ready', stage, controls, status);
 
@@ -230,7 +227,7 @@ class ReplayerView implements ReplayerHandle {
   }
 
   #renderMarkers(view: ReadyView, markers: readonly ReplayCommitMarker[]): HTMLUListElement {
-    const list = element('ul', { className: 'rxdb-replayer__commits' }, { 'aria-label': 'Commits' });
+    const list = element('ul', { className: 'rx-replayer__commits' }, { 'aria-label': 'Commits' });
     for (const marker of markers) {
       const offset = marker.timestamp - view.startTime;
       const button = element('button', {
@@ -303,7 +300,7 @@ class ReplayerView implements ReplayerHandle {
     this.#teardown();
     this.#render(
       'error',
-      element('div', { className: 'rxdb-replayer__error', textContent: error.message }, { role: 'alert' })
+      element('div', { className: 'rx-replayer__error', textContent: error.message }, { role: 'alert' })
     );
   }
 

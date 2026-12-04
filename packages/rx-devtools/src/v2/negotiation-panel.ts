@@ -137,15 +137,15 @@ class PanelNegotiation implements DevToolsPanelNegotiation {
   constructor(ports: DevToolsPanelNegotiationPorts) {
     const versions = ports.supportedVersions ?? DEFAULT_SUPPORTED_VERSIONS;
     if (!isSupportedVersionList(versions)) {
-      throw new TypeError('rxdb-devtools: supportedVersions must be a non-empty descending list of 1–255');
+      throw new TypeError('rx-devtools: supportedVersions must be a non-empty descending list of 1–255');
     }
     this.#ports = ports;
     this.#supportedVersions = versions;
   }
 
   start(): void {
-    if (this.#disposed) throw new TypeError('rxdb-devtools: panel negotiation is disposed');
-    if (this.#started) throw new TypeError('rxdb-devtools: panel negotiation is already started');
+    if (this.#disposed) throw new TypeError('rx-devtools: panel negotiation is disposed');
+    if (this.#started) throw new TypeError('rx-devtools: panel negotiation is already started');
     this.#started = true;
     this.#sendHello();
   }

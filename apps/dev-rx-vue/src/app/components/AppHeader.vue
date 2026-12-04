@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { useI18n } from '@aiao/rx-i18n-vue';
 import { Menu } from '@lucide/vue';
-import { DEMO_DATE_OPTIONS, DEMO_FORMAT_DATE, DEMO_FORMAT_NUMBER } from '../rxdb/i18n';
+import { DEMO_DATE_OPTIONS, DEMO_FORMAT_DATE, DEMO_FORMAT_NUMBER } from '../rx/i18n';
 import { useAppService } from '../composables/useAppService';
 
 const { toggleSidebar } = useAppService();

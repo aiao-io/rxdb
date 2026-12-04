@@ -9,10 +9,10 @@
 \else
 DO $$ BEGIN RAISE EXCEPTION 'missing -v sql_dir (run via run-supabase-sql-security-regressions.sh)'; END $$;
 \endif
-\set sync_access_upgrade_file :sql_dir '/production/rxdb-sync-access-upgrade.sql'
-\set sync_functions_file :sql_dir '/02-rxdb-sync-functions.sql'
-\set utils_functions_file :sql_dir '/04-rxdb-utils-functions.sql'
-\set production_grants_file :sql_dir '/production/rxdb-change-grants.sql'
+\set sync_access_upgrade_file :sql_dir '/production/rx-sync-access-upgrade.sql'
+\set sync_functions_file :sql_dir '/02-rx-sync-functions.sql'
+\set utils_functions_file :sql_dir '/04-rx-utils-functions.sql'
+\set production_grants_file :sql_dir '/production/rx-change-grants.sql'
 
 BEGIN;
 
@@ -755,7 +755,7 @@ END;
 $$;
 
 -- 以属主身份清理 rxdb_change（零散收尾项第 13 条）：
--- 开发/CI 默认已收紧日志表写权限（docker/sql/production/rxdb-change-grants.sql），
+-- 开发/CI 默认已收紧日志表写权限（docker/sql/production/rx-change-grants.sql），
 -- anon / authenticated 对 rxdb_change 只剩 SELECT，anon 由 RLS 只看到 public 区。回归用例的准备步骤（按 clientId
 -- 清场）改走本 SECURITY DEFINER helper；「客户端直插被拒」的断言（production-change-grants
 -- 用例里的 42501）保留，那正是被测行为。

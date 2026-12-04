@@ -1,5 +1,5 @@
 import { RxDBPluginAmbiguousDependencyError, RxDBPluginDependencyCycleError } from '../RxDBError.js';
-import type { IRxDBPlugin, RxDBPluginDependency } from '../rxdb-plugin.js';
+import type { IRxDBPlugin, RxDBPluginDependency } from '../rx-plugin.js';
 
 /** `plugin:*` 这一支依赖键，与 {@link RxDBPluginDependency} 的适配器两支互补。 */
 export type RxDBPluginNameDependency = `plugin:${Uncapitalize<string>}`;

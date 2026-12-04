@@ -1,5 +1,5 @@
 import { EntityInstanceType, EntityStaticType, EntityType, EntityUpdateData } from '../entity/entity.interface.js';
-import { getEntityStatus } from '../rxdb-utils.js';
+import { getEntityStatus } from '../rx-utils.js';
 import type { RxDB } from '../RxDB.js';
 
 /**

@@ -84,7 +84,7 @@ export const createTransactionStub = (host: RepositoryHost) =>
  *
  * @remarks
  * 真适配器必须在解析出目标分支之后、动第一行之前 await `options.prepare`
- * （见 `rxdb-adapter.ts` › `SwitchBranchOptions.prepare`）。假适配器不调的话，每一条切换用例
+ * （见 `rx-adapter.ts` › `SwitchBranchOptions.prepare`）。假适配器不调的话，每一条切换用例
  * 都会在一个「前置校验被悄悄跳过」的世界里通过——而 `VersionManager.switchBranch` 现在会当场
  * 拒绝这种适配器，于是那些用例只会以一条与被测行为无关的错误挂掉。
  *

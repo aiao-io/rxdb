@@ -38,7 +38,7 @@ import { DesktopLaunch } from './desktop-launch.entity';
  * 文件内容在存储根下的子目录名（US-505）。
  *
  * @remarks
- * 物理位置是 `<AppData>/io.aiao.dev-rx-tauri/rxdb-files/<此值>/`：外层由 Rust 侧的
+ * 物理位置是 `<AppData>/io.aiao.dev-rx-tauri/rx-files/<此值>/`：外层由 Rust 侧的
  * `storage_root()` 写死，内层由 storage 插件的 `rootDir` 决定。与 Electron demo 取同一个
  * 名字 —— 两个 demo 的磁盘布局一致，才谈得上「换掉的只是宿主」。
  */
@@ -144,7 +144,7 @@ export const SCENARIO_CLOCK_ADVANCE_EVENT = 'devtools:scenario-clock-advance';
 export const SCENARIO_CLOCK_ADVANCED_EVENT = 'devtools:scenario-clock-advanced';
 
 /** 调试窗口的 webview label，与 Rust 侧 `devtools_routing` 和驱动脚本的 `DEVTOOLS_LABEL` 一致。 */
-const DEVTOOLS_WINDOW_LABEL = 'rxdb-devtools';
+const DEVTOOLS_WINDOW_LABEL = 'rx-devtools';
 
 /** 推进接线用到的两个事件原语（`@tauri-apps/api/event` 的 `listen` / `emitTo`），注入以便测试。 */
 export interface ScenarioClockEvents {
@@ -282,7 +282,7 @@ export const archiveOps: BackupProbeArchiveOps = {
  *
  * @remarks
  * US-210：与 `setup_rx_wa-sqlite.ts` 同构 —— 相同实体集、同样纯本地。数据落在
- * `<AppData>/io.aiao.dev-rx-tauri/rxdb-data/desktop_demo@0_1.sqlite3`，
+ * `<AppData>/io.aiao.dev-rx-tauri/rx-data/desktop_demo@0_1.sqlite3`，
  * 一个可备份、可迁移的真实文件（AC#1）；wa-sqlite 那份落在 WebView 的 OPFS/IDB 里。
  *
  * `dbName` **刻意与浏览器预览那份不同**（US-207 E9）：两个后端对着两份永不互通的数据，

@@ -33,7 +33,7 @@
  *
  * `Uint8Array` 走独立分支（按字节入摘要，而不是 `JSON.stringify` 出来的 `{"0":222,…}`），
  * 但**在 v1 的 commit 管线里它一个都不该出现**：加密列的落库形态是字符串信封
- * （`v|alg|kid|iv|ct|tag`；`rxdb-adapter-sqlite-core/src/sqlite-core.utils.ts` 的读端对
+ * （`v|alg|kid|iv|ct|tag`；`rx-adapter-sqlite-core/src/sqlite-core.utils.ts` 的读端对
  * 非字符串直接抛 `malformed_envelope`），未加密的 `binary` / `bigint` 列则被
  * `system/change-codec.ts` 包成 `{$rxdbChangeValue:{…, value: <hex>}}`——两者都与 JSON
  * 往返同形。该分支因此只是**防御**：真有裸字节混进来时给出一个与 JSON 形态不同的指纹，

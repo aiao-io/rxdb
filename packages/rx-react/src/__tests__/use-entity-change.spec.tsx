@@ -2,7 +2,7 @@
  * `useEntityChange` —— React 侧（RVU-010）。
  *
  * @remarks
- * 与 `packages/rx-angular/src/__tests__/rxdb-change-detector.directive.spec.ts`、
+ * 与 `packages/rx-angular/src/__tests__/rx-change-detector.directive.spec.ts`、
  * `packages/rx-vue/src/__tests__/use-entity-change.spec.ts` 逐条对齐：Angular 断言
  * `markForCheck` 被调用，Vue 断言模板重渲染，React 断言组件函数被重新执行 ——
  * 三者是同一件事在各自框架里的可观测形式。

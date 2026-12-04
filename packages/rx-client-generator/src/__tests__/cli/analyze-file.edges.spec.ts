@@ -18,7 +18,7 @@ describe('analyzeFile edge branches', () => {
   });
 
   const createEntityFile = async (source: string, name = 'entity.ts'): Promise<string> => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-analyze-edge-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-analyze-edge-'));
     tempDirs.push(tempDir);
     await mkdir(tempDir, { recursive: true });
     const filePath = path.join(tempDir, name);
@@ -175,7 +175,7 @@ describe('analyzeFile edge branches', () => {
   });
 
   it('collects a three-level decorated inheritance chain across files regardless of input order', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-inheritance-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-inheritance-'));
     tempDirs.push(tempDir);
     const basePath = path.join(tempDir, 'base.ts');
     const middlePath = path.join(tempDir, 'middle.ts');
@@ -223,7 +223,7 @@ describe('analyzeFile edge branches', () => {
   });
 
   it('resolves named, namespace, and re-export aliases to the original entity decorator symbol', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-alias-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-alias-'));
     tempDirs.push(tempDir);
     const reExportPath = path.join(tempDir, 'decorators.ts');
     const entityPath = path.join(tempDir, 'entities.ts');
@@ -267,7 +267,7 @@ describe('analyzeFile edge branches', () => {
   });
 
   it('fails closed when an entity decorator behind a re-export cannot resolve its source package', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-unresolved-re-export-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-unresolved-re-export-'));
     tempDirs.push(tempDir);
     const reExportPath = path.join(tempDir, 'decorators.ts');
     const entityPath = path.join(tempDir, 'entity.ts');
@@ -317,7 +317,7 @@ describe('analyzeFile edge branches', () => {
   });
 
   it('clears cached decorator package ownership together with the global project', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-package-cache-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-package-cache-'));
     tempDirs.push(tempDir);
     const packageDir = path.join(tempDir, 'decorator-package');
     const packageJsonPath = path.join(packageDir, 'package.json');

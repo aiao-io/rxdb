@@ -31,7 +31,7 @@ const PAIRS: ReadonlyArray<readonly [string, EntityType, EntityType]> = [
   ['SortableFileLarge', SortableFileLarge, FileLarge]
 ];
 
-/** `rxdb-test/src/sortable/` 的契约夹具：新实体不得与它们重名 */
+/** `rx-test/src/sortable/` 的契约夹具：新实体不得与它们重名 */
 const CONTRACT_FIXTURE_NAMES = ['SortableItem', 'SortableList', 'SortableListItem', 'SortableTodo', 'SortableNode'];
 
 const metadataOf = (entity: EntityType): EntityMetadata => getEntityMetadata(entity);

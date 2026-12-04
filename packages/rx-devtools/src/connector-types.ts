@@ -43,7 +43,7 @@ export type DevToolsRxDB = Pick<
  * `VersionManager` 住在 `@aiao/rx-plugin-history` 里，而本包对它连 peerDependency
  * 都不该有 —— 装不装历史插件是宿主的自由，devtools 不能替宿主决定安装拓扑。
  *
- * 手写带来的漂移风险由 `__tests__/rxdb-contract.spec.ts` 的编译期断言守住：
+ * 手写带来的漂移风险由 `__tests__/rx-contract.spec.ts` 的编译期断言守住：
  * 那里把真实 `VersionManager` 赋给本类型，上游改签名即编译失败。
  *
  * 返回值一律收成 `Promise<unknown>`：三个方法的真实返回类型并不一致
@@ -66,7 +66,7 @@ export interface DevToolsVersionManager {
  * 有意比上游 `EntityMetadata` 宽（`ReadonlyMap<string, unknown>` 而非
  * `Map<string, EntityPropertyMetadata>`）：连接器只取 `keys()` 当作加密字段名单，
  * 不碰值。真实 `EntityMetadata` 可赋值给本类型，该方向由
- * `rxdb-contract.spec.ts` 的编译契约守住。
+ * `rx-contract.spec.ts` 的编译契约守住。
  */
 export interface DevToolsEntityMetadata {
   /** 实体名称。 */

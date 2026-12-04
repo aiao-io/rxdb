@@ -16,7 +16,7 @@ import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/entity.interface.js';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import { uuid } from '../../rxdb-utils.js';
+import { uuid } from '../../rx-utils.js';
 import type { RxDB } from '../../RxDB.js';
 import { WorktreeTableSet, WorktreeTableSetMismatchError } from '../../system/worktree-table-set.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';

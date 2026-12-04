@@ -221,7 +221,7 @@ defineExpose({
 </template>
 
 <style scoped>
-/* 等价 Angular 侧 `rxdb-query-group ::ng-deep > .rxdb-query-group { border: 0; padding: 0 }`：
+/* 等价 Angular 侧 `rx-query-group ::ng-deep > .rx-query-group { border: 0; padding: 0 }`：
    只去掉子查询根组的边框与内边距，不波及其内部嵌套组。 */
 .subquery-builder :deep(.rxdb-subquery-root-group) {
   border: 0;

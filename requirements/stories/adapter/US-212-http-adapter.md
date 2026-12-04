@@ -42,7 +42,7 @@ Full-sync changelog 传输（`pullChanges` / `mergeChanges` 真实现）是另�
 
 产品选择：**远端权威 HTTP + 独立注册 sqlite 行缓存**。仓库的同步配置只有 `sync.local` 与 `sync.remote` 两个槽位（插件侧对应 `adapter:local` / `adapter:remote` 两个依赖 token），没有第三种 cache adapter。HTTP **不得内部拥有 sqlite**。search / graph / encryption 绑独立 local adapter——HTTP 若自己 new 一份 sqlite，插件会绑错库。
 
-**写缓存的是 QueryCache 读引擎（`@aiao/rx-plugin-querycache`），不是本包。** 行缓存最终经 [`QueryCacheEngine`](../../../packages/rx-plugin-querycache/src/QueryCacheEngine.ts) 落到 `localAdapter.upsertMany()` / `deleteByIds()`——那两个方法是 [`RxDBAdapterLocalBase`](../../../packages/rx/src/rxdb-adapter.ts) 的 abstract 成员，本包（RemoteBase）身上**没有也不该有**。本包在 QueryCache 里的全部职责是 `fetchMetadata` / `findByIds` 两个 remote duck（见 [`query-cache-primary.ts`](../../../packages/rx-plugin-querycache/src/query-cache-primary.ts) 的 `REMOTE_DUCKS`）加可选写入口。这条边界决定了 AC#19 的形状：本包能担保的是**结构隔离**，不是「调用时挑实体」。
+**写缓存的是 QueryCache 读引擎（`@aiao/rx-plugin-querycache`），不是本包。** 行缓存最终经 [`QueryCacheEngine`](../../../packages/rx-plugin-querycache/src/QueryCacheEngine.ts) 落到 `localAdapter.upsertMany()` / `deleteByIds()`——那两个方法是 [`RxDBAdapterLocalBase`](../../../packages/rx/src/rx-adapter.ts) 的 abstract 成员，本包（RemoteBase）身上**没有也不该有**。本包在 QueryCache 里的全部职责是 `fetchMetadata` / `findByIds` 两个 remote duck（见 [`query-cache-primary.ts`](../../../packages/rx-plugin-querycache/src/query-cache-primary.ts) 的 `REMOTE_DUCKS`）加可选写入口。这条边界决定了 AC#19 的形状：本包能担保的是**结构隔离**，不是「调用时挑实体」。
 
 现有唯一远程适配器是 [US-203](./US-203-supabase-adapter.md)（Done）。本故事不改 US-203，不 inherit 其 AC#6。HTTP 复制 supabase 在 QueryCache 上已经付过学费的契约：翻页与分块。PostgREST `max-rows` 静默截断时，被截掉的 metadata id 会被当成「远端已删除」，变成假孤儿。HTTP 一样。
 
@@ -164,14 +164,14 @@ forkJoin({
 });
 ```
 
-`forkJoin` 的两条语义直接决定正确性，而 [`RxDBAdapterRemoteBase.fetchMetadata`](../../../packages/rx/src/rxdb-adapter.ts) 的**类型签名** `Observable<QueryCacheEntityMetadata[]>` 对它们完全沉默（约束写在该方法的 TSDoc 里，类型检查拦不住违约）：
+`forkJoin` 的两条语义直接决定正确性，而 [`RxDBAdapterRemoteBase.fetchMetadata`](../../../packages/rx/src/rx-adapter.ts) 的**类型签名** `Observable<QueryCacheEntityMetadata[]>` 对它们完全沉默（约束写在该方法的 TSDoc 里，类型检查拦不住违约）：
 
 1. **只保留最后一次发射。** 翻页若实现成「每翻一页 `emit` 一次」——在 Observable 里是最自然的写法，判别式游标分页更是明着诱导——core 只看得到最后一页，前面所有页的 id 全部缺席，被判成远端已删除，即**大规模假孤儿**。这与 PostgREST `max-rows` 静默截断是同一症状、不同成因；本故事其余条款只防了后者。
 2. **要求上游 `complete`。** 不 complete 的 Observable 会让 `forkJoin` 永久挂起：查询既不返回也不报错，比返回错数据更难排查。阶段 B 的可选 SSE / invalidation（AC#29）最容易踩这条——**SSE 只能用于通知失效并触发下一次查询，不得让 `fetchMetadata` 变成长连接流**。
 
 **另一个调用点的语义正好相反，同样承重。** [`query-cache-primary.ts`](../../../packages/rx-plugin-querycache/src/query-cache-primary.ts) 的 `#fetchMetadata` 用 `firstValueFrom`——**只取第一次发射**。逐页发射在 `forkJoin` 侧丢掉除末页外的全部元数据，在 `firstValueFrom` 侧则只看得到首页。两条理由不同，指向同一条结论，所以「单次发射」不是可以在某一侧优化掉的实现细节。
 
-因此本包的 `fetchMetadata` **MUST 把所有页拼成一次发射后 complete**（AC#23）。这条契约已冻结在 [`RxDBAdapterRemoteBase.fetchMetadata` 的 TSDoc](../../../packages/rx/src/rxdb-adapter.ts) 里（两个调用点都写明），supabase 侧已有回归测试；本包是照约实现，不是自行发明。顺带记一笔：supabase 满足这条属于结构巧合——`RxDBAdapterSupabase.fetchMetadata` 用 `from(promise)` 包 `select_all_pages`，`from(Promise)` 天然单发射 + complete——本包的翻页循环没有这层天然保护，必须显式拼接。
+因此本包的 `fetchMetadata` **MUST 把所有页拼成一次发射后 complete**（AC#23）。这条契约已冻结在 [`RxDBAdapterRemoteBase.fetchMetadata` 的 TSDoc](../../../packages/rx/src/rx-adapter.ts) 里（两个调用点都写明），supabase 侧已有回归测试；本包是照约实现，不是自行发明。顺带记一笔：supabase 满足这条属于结构巧合——`RxDBAdapterSupabase.fetchMetadata` 用 `from(promise)` 包 `select_all_pages`，`from(Promise)` 天然单发射 + complete——本包的翻页循环没有这层天然保护，必须显式拼接。
 
 ### `fetchMetadata`：判别式返回
 
@@ -275,7 +275,7 @@ type FindByIdsHandler = {
 };
 ```
 
-> `ids` 是 `string[]` 而非 `RxDBEntityId[]`，这是**遵守 core 契约**不是遗漏：QueryCache 通道在 core 侧端到端就是 string——[`QueryCacheEntityMetadata.id: string`](../../../packages/rx/src/entity/sync-options.interface.ts)、[`RxDBAdapterRemoteBase.findByIds(entityName, ids: string[])`](../../../packages/rx/src/rxdb-adapter.ts)、`getMetadataByIds(entityName, ids: string[])` 三处一致。数字主键实体在 QueryCache 下如何工作是 core 的既有问题，不由本故事关闭。
+> `ids` 是 `string[]` 而非 `RxDBEntityId[]`，这是**遵守 core 契约**不是遗漏：QueryCache 通道在 core 侧端到端就是 string——[`QueryCacheEntityMetadata.id: string`](../../../packages/rx/src/entity/sync-options.interface.ts)、[`RxDBAdapterRemoteBase.findByIds(entityName, ids: string[])`](../../../packages/rx/src/rx-adapter.ts)、`getMetadataByIds(entityName, ids: string[])` 三处一致。数字主键实体在 QueryCache 下如何工作是 core 的既有问题，不由本故事关闭。
 
 - 分块尺寸取 `idChunkSize`（默认与调整口径见上方[可配置项](#可配置项与默认值)）。
 - 任一块 reject → 整个 `findByIds` reject。**不得**把失败块当成空块继续合并——那会让该块的 id 在下一轮被判成远端已删。
@@ -284,13 +284,13 @@ type FindByIdsHandler = {
 
 #### `findByIds` 的发射契约不是 `fetchMetadata` 那条的附属
 
-它在 [`RxDBAdapterRemoteBase.findByIds` 的 TSDoc](../../../packages/rx/src/rxdb-adapter.ts) 里是独立写明的一条（「`ids` 分块查询要合并后再发，调用方同样用 `forkJoin`」），必须有自己的用例。逐块发射的后果比 `fetchMetadata` 侧更直接：`forkJoin` 只留最后一块，前面所有块拉回来的**完整行**当场丢失，而这些行正是要写进本地缓存的数据。
+它在 [`RxDBAdapterRemoteBase.findByIds` 的 TSDoc](../../../packages/rx/src/rx-adapter.ts) 里是独立写明的一条（「`ids` 分块查询要合并后再发，调用方同样用 `forkJoin`」），必须有自己的用例。逐块发射的后果比 `fetchMetadata` 侧更直接：`forkJoin` 只留最后一块，前面所有块拉回来的**完整行**当场丢失，而这些行正是要写进本地缓存的数据。
 
 supabase 满足这条同样属于结构巧合——`findByIds` 是 `from(this.#findByIdsInChunks(...))`，`from(Promise)` 天然单发射（[RxDBAdapterSupabase.ts](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)）。**本包的分块循环没有这层天然保护**，与翻页循环是同一个理由，所以 AC#23 与 AC#33 是两条 AC，不能合并成一条。
 
 ### 生命周期成员的 HTTP 语义
 
-[`IRxDBAdapter`](../../../packages/rx/src/rxdb-adapter.ts) 共 9 个必选成员，本包全部要有答案：下表前四个是「HTTP 没有天然概念、必须定义」的（AC#24），后四个是「答案是 throw，但空着同样没法验收」的（AC#32）。不定义就会各实现自定，`isTableExisted` 尤其容易退化成恒 `true`。
+[`IRxDBAdapter`](../../../packages/rx/src/rx-adapter.ts) 共 9 个必选成员，本包全部要有答案：下表前四个是「HTTP 没有天然概念、必须定义」的（AC#24），后四个是「答案是 throw，但空着同样没法验收」的（AC#32）。不定义就会各实现自定，`isTableExisted` 尤其容易退化成恒 `true`。
 
 | 成员                     | HTTP 语义                                                                                                                                                                                                                                                                                                                                     |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -393,7 +393,7 @@ rxdb.adapter('http', db => new RxDBAdapterHttp(db, { baseUrl, handlers, auth }))
 
 **没有 `createRxDatabase()` 这个函数**——仓库的适配器注册入口只有 `RxDB.prototype.adapter()`。
 
-同样，**适配器身上没有 `inject`**。`inject` 是 [`IRxDBPlugin`](../../../packages/rx/src/rxdb-plugin.ts) 的字段，`'adapter:remote'` 是**插件**声明依赖用的 token，由 `RxDB` 从 `config.sync.remote.adapter` 反解成实例。本包要写的是 `declare module` 扩 `RxDBAdapters`，不是 `inject`。
+同样，**适配器身上没有 `inject`**。`inject` 是 [`IRxDBPlugin`](../../../packages/rx/src/rx-plugin.ts) 的字段，`'adapter:remote'` 是**插件**声明依赖用的 token，由 `RxDB` 从 `config.sync.remote.adapter` 反解成实例。本包要写的是 `declare module` 扩 `RxDBAdapters`，不是 `inject`。
 
 AC#19 是这条的可执行形式。注意它**不是**「调用这两个方法前先判 `sync.type`」——本包身上根本没有这两个方法，写一条「挑实体调用」的测试只能靠临时造一条现实中不存在的调用路径，得到的是一条永远绿、什么也没证明的用例。能担保的是结构隔离：不实现、不调用、不持有。
 

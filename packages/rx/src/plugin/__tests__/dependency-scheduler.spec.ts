@@ -10,7 +10,7 @@
  */
 import { LifecycleScope } from '@aiao/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IRxDBPlugin, RxDBPluginDependency } from '../../rxdb-plugin.js';
+import type { IRxDBPlugin, RxDBPluginDependency } from '../../rx-plugin.js';
 import { PluginDependencyScheduler, type PluginSchedulerHost } from '../dependency-scheduler.js';
 
 /** 一个可外部结算的 Promise，用来把「安装挂起」这一刻钉住。 */

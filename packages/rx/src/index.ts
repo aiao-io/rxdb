@@ -83,7 +83,7 @@ export {
   type EntityMutationsOptions
 } from './entity/entity.utils.js';
 export * from './entity/metadata-options.interface.js';
-// 不经装饰器直接产出 `EntityMetadata` 的入口。跨包的元数据夹具（rxdb-adapter-encrypted 的
+// 不经装饰器直接产出 `EntityMetadata` 的入口。跨包的元数据夹具（rx-adapter-encrypted 的
 // 查询校验与 patch 加密测试）靠它拿到一份与装饰器产物同构的元数据——不转出去，包外只能手搓
 // 字面量，而那个形状一旦与转换结果分叉，测出来的就不是被测代码的行为。
 export { transitionMetadata } from './entity/metadata-transition.js';
@@ -213,17 +213,17 @@ export * from './repository/repository.interface.js';
 export * from './repository/Repository.js';
 export * from './repository/RepositoryBase.js';
 export { isRemoteNewer, parseUpdatedAt } from './repository/updated-at.utils.js';
-export * from './rxdb-adapter.js';
-export * from './rxdb-events.js';
-export * from './rxdb-plugin-system.js';
-export * from './rxdb-plugin.js';
-export * from './rxdb-utils.js';
+export * from './rx-adapter.js';
+export * from './rx-events.js';
+export * from './rx-plugin-system.js';
+export * from './rx-plugin.js';
+export * from './rx-utils.js';
 export * from './worktree-snapshot.interface.js';
 // `addEventListener` 的形参与 `RxDBOptions` 的公开别名 —— 两者都出现在用户拿得到的
 // 签名上。整文件不转桶，其余成员仍是内部约定。
-export * from './rxdb.interface.js';
+export * from './rx.interface.js';
+export type { EventListener, RxDBConfig } from './rx.types.js';
 export * from './RxDB.js';
-export type { EventListener, RxDBConfig } from './rxdb.types.js';
 export * from './RxDBError.js';
 export type { SchemaManager } from './schema/SchemaManager.js';
 export * from './sync-state.js';

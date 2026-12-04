@@ -2,7 +2,7 @@
  * @fileoverview 树形结构 Repository 生成器
  * 继承基础 Repository 方法生成器，为树形结构实体生成特有的查询方法
  *
- * @module rxdb-plugin-tree/generator
+ * @module rx-plugin-tree/generator
  */
 
 import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadata, type EntityMetadataOptions } from '@aiao/rx';

@@ -23,7 +23,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-vue',
+          bundleName: 'rx-vue',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -63,7 +63,7 @@ export default defineConfig(() => ({
     exclude: ['@aiao/rx', '@aiao/utils', 'rxjs']
   },
   test: {
-    name: 'rxdb-vue',
+    name: 'rx-vue',
     watch: false,
     globals: true,
     environment: 'happy-dom',

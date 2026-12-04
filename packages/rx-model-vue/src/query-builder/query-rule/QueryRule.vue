@@ -225,7 +225,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="rxdb-query-rule group flex flex-col rounded p-1">
+  <div class="rx-query-rule group flex flex-col rounded p-1">
     <div class="flex flex-wrap items-center gap-2">
       <component
         v-bind="fieldSelectorInputs"

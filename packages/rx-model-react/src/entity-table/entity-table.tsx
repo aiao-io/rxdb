@@ -477,7 +477,7 @@ export const EntityTable = forwardRef<EntityTableHandle, EntityTableProps>(funct
   }, []);
 
   return (
-    <div className='rxdb-entity-table relative h-full w-full overflow-hidden'>
+    <div className='rx-entity-table relative h-full w-full overflow-hidden'>
       <div className='absolute inset-0' ref={containerRef} />
       {records.length === 0 && !loading && (
         <div

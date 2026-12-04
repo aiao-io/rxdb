@@ -36,7 +36,7 @@ describe('本地化元数据的查询合同', () => {
       catalogs: [
         {
           locale: 'en',
-          namespace: 'rxdb-model',
+          namespace: 'rx-model',
           messages: {
             'entity.i18n-query.LocalizedQueryAsset.property.name': 'Name',
             'entity.i18n-query.LocalizedQueryAsset.relation.parent': 'Parent'

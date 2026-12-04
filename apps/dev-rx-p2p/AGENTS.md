@@ -7,4 +7,4 @@
 - 运行任务用 pnpm nx run dev-rx-p2p:<target>；真实账号套件与常规浏览器套件顺序运行。
 - 三框架对称约束适用于共享能力；本应用保持 Angular 实现。
 - 不提交 API Key、账号会话、本地 .env、Supabase 管理凭据或生成的 Kong 配置。
-- 线上正式环境为 aiao-rxdb-p2p.aiao.workers.dev（v1 交付时切 pool.aiao.io）；发布配方、回滚点与线上验收证据见 requirements/verification-report.md。
+- 线上正式环境为 aiao-rx-p2p.aiao.workers.dev（v1 交付时切 pool.aiao.io）；发布配方、回滚点与线上验收证据见 requirements/verification-report.md。

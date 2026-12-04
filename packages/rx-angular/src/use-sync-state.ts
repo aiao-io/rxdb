@@ -7,7 +7,7 @@
 import type { SyncConflict, SyncRejection } from '@aiao/rx';
 import { computed, Signal } from '@angular/core';
 import { toLazySignal } from 'ngxtension/to-lazy-signal';
-import { useRxDB } from './rxdb.provider';
+import { useRxDB } from './rx.provider';
 
 /**
  * {@link useSyncState} 的返回值。

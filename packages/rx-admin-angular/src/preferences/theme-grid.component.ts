@@ -7,7 +7,7 @@ import { injectAdminShell } from '../context';
  * 主题网格：每张卡片在自己的 `data-theme` 作用域里预览该主题的配色。
  */
 @Component({
-  selector: 'rxdb-admin-theme-grid',
+  selector: 'rx-admin-theme-grid',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon],
   host: { style: 'display: contents' },

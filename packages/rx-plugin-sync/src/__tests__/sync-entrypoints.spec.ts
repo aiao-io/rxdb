@@ -66,7 +66,7 @@ function createSyncResult(
 /**
  * @param adapter - 远端适配器名，省略即"未配置远端"
  * @param entities - 注册的实体类。`entities` 在 `RxDBConfig` 里是必填项
- * （`rxdb.interface.ts`：dbName + entities 是初始化前置条件），`pull()` 会遍历它
+ * （`rx.interface.ts`：dbName + entities 是初始化前置条件），`pull()` 会遍历它
  * 去找 `syncType === 'filter'` 的仓库补拉，所以桩里不能缺。
  */
 function createHarness(adapter?: string, entities: unknown[] = []) {

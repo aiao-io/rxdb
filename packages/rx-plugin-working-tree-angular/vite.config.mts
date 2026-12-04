@@ -15,7 +15,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-working-tree-angular',
+          bundleName: 'rx-plugin-working-tree-angular',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -23,9 +23,9 @@ export default defineConfig(() => ({
   ],
   // `@aiao/rx-angular` 是 ng-packagr 包：它的源 package.json **没有任何入口字段**
   // （无 main / module / exports），于是 pnpm 软链虽然在，vite 却解析不到它。
-  // 搬迁前这个 spec 在 `rxdb-angular` 包内、走的是相对路径 `../rxdb.provider`，
+  // 搬迁前这个 spec 在 `rx-angular` 包内、走的是相对路径 `../rx.provider`，
   // 所以从来没碰到这一条；搬出来之后只能按包说明符导入。
-  // 与 `rxdb-plugin-search-*` 的配置有意不同：那三个包只导入 `@aiao/rx-plugin-search`
+  // 与 `rx-plugin-search-*` 的配置有意不同：那三个包只导入 `@aiao/rx-plugin-search`
   // （vite 构建产物，exports 齐全），够不到这个坑。
   // 取 `tsconfig.base.json` 的 paths → **源码**，与 `packages/rx-angular/vite.config.mts`
   // 同一套解析，也与 ng-packagr 构建时的解析一致。
@@ -33,7 +33,7 @@ export default defineConfig(() => ({
     tsconfigPaths: true
   },
   test: {
-    name: 'rxdb-plugin-working-tree-angular',
+    name: 'rx-plugin-working-tree-angular',
     watch: false,
     globals: true,
     environment: 'happy-dom',

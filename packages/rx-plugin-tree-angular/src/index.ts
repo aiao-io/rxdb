@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-tree-angular - Angular 集成层
+ * rx-plugin-tree-angular - Angular 集成层
  *
  * 提供 `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`
  * 四个函数，把 `@aiao/rx-plugin-tree` 注册的树查询接到 Angular signal。

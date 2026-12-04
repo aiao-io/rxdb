@@ -13,7 +13,7 @@ import type {
 import { getEntityMetadata, getEntityMutations } from '@aiao/rx';
 import type { Results, Transaction } from '@electric-sql/pglite';
 import { RxdbAdapterPGliteError } from '../pglite.utils.js';
-import rxdb_adapter_mutations from '../rxdb_adapter_mutations.js';
+import rx_adapter_mutations from '../rx_adapter_mutations.js';
 import type { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { getTableNameByMetadata } from '../table-name-resolver.js';
 
@@ -146,7 +146,7 @@ export class PGliteTransactionExecutor implements TransactionExecutor {
 
   async mutations<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]> {
     this.#assertActive('mutations');
-    return rxdb_adapter_mutations(this.#facade, options);
+    return rx_adapter_mutations(this.#facade, options);
   }
 
   getRepository<T extends EntityType>(EntityType: T): IRepository<T> {

@@ -2,14 +2,14 @@
  * @fileoverview 已知插件生成器的提示表
  * 把「树/图的 Repository 生成器不再内置」这件事，翻译成用户能直接抄进配置的一行。
  *
- * @module rxdb-client-generator/core/known-repository-generators
+ * @module rx-client-generator/core/known-repository-generators
  */
 
 /**
  * 官方插件包 → `repositoryGenerators` 里该写的规格。
  *
  * @remarks
- * 这是一张**纯字符串**表：本包不 import 任何 `@aiao/rxdb-plugin-*`，
+ * 这是一张**纯字符串**表：本包不 import 任何 `@aiao/rx-plugin-*`，
  * 否则依赖图会反向成环（插件包依赖本包）。表外的包一律沉默，
  * 第三方生成器的提示由它自己的文档负责。
  */

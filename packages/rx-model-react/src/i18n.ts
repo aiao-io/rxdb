@@ -22,7 +22,7 @@ export function useModelI18n() {
   const t = useCallback(
     (key: string, params?: Record<string, unknown>): string => {
       void revision;
-      return translate(key, params, 'rxdb-model');
+      return translate(key, params, 'rx-model');
     },
     [translate, revision]
   );

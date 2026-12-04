@@ -7,7 +7,7 @@
  * 根节点 `parentId IS NULL` 让整条唯一索引失效。
  *
  * ```ts
- * // packages/rxdb-adapter-<x>/src/__tests__/tree-unique-contract.spec.ts
+ * // packages/rx-adapter-<x>/src/__tests__/tree-unique-contract.spec.ts
  * import { runTreeSiblingUniqueSuite } from '@aiao/rx-test/tree-unique';
  * import { treeUniqueFactory } from './tree-unique-fixture.js';
  *

@@ -18,7 +18,7 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
  * 与 Chrome 的 `PortService` 同构——宿主细节（`invoke`/`listen`、window label）全部止于本类，
  * 面板只经 token 认识那三个方法。两处有意的不同：
  *
- * 1. **没有 tabId。** Tauri 没有 inspected tab 概念；身份由 Rust 侧的窗口 label（`rxdb-devtools` ↔
+ * 1. **没有 tabId。** Tauri 没有 inspected tab 概念；身份由 Rust 侧的窗口 label（`rx-devtools` ↔
  *    `main`）决定，transport 只做路由，不补一个假 tabId。
  * 2. **没有重连退避。** `listen` 是常驻订阅，事件信道随窗口存在而存在；窗口销毁时 Angular 会调
  *    {@link ngOnDestroy} 摘掉监听。Chrome 的 service worker 会空闲自停，才需要退避重连。

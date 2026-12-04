@@ -11,7 +11,7 @@ import type { EntityType } from '@aiao/rx';
 import { describe, expect, it, vi } from 'vitest';
 import { createEntityRegistry } from '../connector-entity-info.js';
 import type { GetEntityMetadataFn } from '../connector-types.js';
-import { createMockRxDB } from './fixtures/mock-rxdb.js';
+import { createMockRxDB } from './fixtures/mock-rx.js';
 
 class Alpha {}
 class Beta {}

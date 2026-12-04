@@ -345,7 +345,7 @@ mod tests {
     fn a_window_outside_the_allow_list_never_touches_the_host() {
         let (host, root) = test_host_for(&["main"]);
 
-        for label in ["rxdb-devtools", "rxdb-devtools-impostor", ""] {
+        for label in ["rx-devtools", "rx-devtools-impostor", ""] {
             let response = host.0.handle_from_window(&json!({ "kind": "file.open" }), label);
 
             assert_eq!(response["kind"], "error", "{label}");
@@ -359,7 +359,7 @@ mod tests {
         // SQL 侧走同一道闸——两套协议共用一个入口，不该只有文件那半边被守住。
         let response = host.0.handle_from_window(
             &json!({ "kind": "open", "storage": { "engine": "sqlite", "databaseName": "app.sqlite3" } }),
-            "rxdb-devtools",
+            "rx-devtools",
         );
         assert_eq!(response["code"], "permission_denied");
         assert_eq!(host.0.router.sqlite().open_session_count(), 0);

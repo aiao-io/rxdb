@@ -33,11 +33,11 @@ export type UIRuleWithWhere = UIRule & {
  * - 删除按钮
  */
 @Component({
-  selector: 'rxdb-query-rule',
+  selector: 'rx-query-rule',
   standalone: true,
   imports: [CommonModule, NgComponentOutlet],
   template: `
-    <div class="rxdb-query-rule group flex flex-col rounded p-1">
+    <div class="rx-query-rule group flex flex-col rounded p-1">
       <div class="flex flex-wrap items-center gap-2">
         <ng-container [ngComponentOutlet]="theme.fieldSelector" [ngComponentOutletInputs]="fieldSelectorInputs()" />
         <ng-container

@@ -3,7 +3,7 @@ import packageJson from '../../package.json' with { type: 'json' };
 import { SyncType } from '../entity/metadata-options.interface.js';
 import { RxDB } from '../RxDB.js';
 import { RX_DB_NAME_SUFFIX, RX_VERSION } from '../version.js';
-import { registerRxDBTeardown } from './fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
 
 /**
  * 版本常量的两条漂移防线。

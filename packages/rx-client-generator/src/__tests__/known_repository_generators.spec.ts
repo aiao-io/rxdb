@@ -18,7 +18,7 @@ describe('known repository generator hints', () => {
   });
 
   it('stays silent for packages it does not know', () => {
-    expect(describeMissingGeneratorForPackage('@acme/rxdb-plugin-geo')).toBe('');
+    expect(describeMissingGeneratorForPackage('@acme/rx-plugin-geo')).toBe('');
     expect(describeMissingGeneratorForRepository('GeoRepository')).toBe('');
   });
 

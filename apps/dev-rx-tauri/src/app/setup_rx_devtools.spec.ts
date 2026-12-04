@@ -192,7 +192,7 @@ describe('connectScenarioClockAdvance（fake 档 expired 场景的显式时钟�
 
     await onAdvance?.();
     // 两个事件经不同的 IPC 路径投递，到达主窗口的先后没有保证：回执必须在推进执行完之后才发
-    expect(order).toEqual(['advance', `ack → rxdb-devtools ${SCENARIO_CLOCK_ADVANCED_EVENT}`]);
+    expect(order).toEqual(['advance', `ack → rx-devtools ${SCENARIO_CLOCK_ADVANCED_EVENT}`]);
   });
 
   it('驱动与主窗口的推进 / 回执事件名逐字一致', () => {

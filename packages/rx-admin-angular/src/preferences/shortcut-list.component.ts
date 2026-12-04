@@ -5,7 +5,7 @@ import { injectAdminShell, injectAdminStore, injectAdminText } from '../context'
  * 已注册快捷键列表：键帽 + 单独启停（总开关关闭时整体禁用）。
  */
 @Component({
-  selector: 'rxdb-admin-shortcut-list',
+  selector: 'rx-admin-shortcut-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   templateUrl: './shortcut-list.component.html'

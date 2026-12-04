@@ -2,7 +2,7 @@
  * @fileoverview 图查询工具函数
  * 提供邻居查询和路径查询选项的规范化处理
  *
- * @module rxdb-plugin-graph/utils
+ * @module rx-plugin-graph/utils
  */
 
 import { EntityType } from '@aiao/rx';

@@ -7,7 +7,7 @@ import { createGateLockName, createPathLockName } from '../path-lock.js';
 import { rxDBPluginStorage } from '../plugin.js';
 import { RxdbFileStorage } from '../storage.service.js';
 
-const STORAGE_LOCK_SCOPE = 'rxdb-storage:files';
+const STORAGE_LOCK_SCOPE = 'rx-storage:files';
 
 /** 在真实 Chromium 的独立 worker 中持有 Web Lock，模拟另一个 tab 的临界区。 */
 const holdBrowserLock = async (name: string): Promise<() => Promise<void>> => {
@@ -101,7 +101,7 @@ describe('storage browser integration', () => {
     for await (const [name] of filesRoot.entries()) {
       names.push(name);
     }
-    expect(names.filter(name => name.startsWith('.rxdb-storage-'))).toEqual([]);
+    expect(names.filter(name => name.startsWith('.rx-storage-'))).toEqual([]);
   };
 
   describe('init -> upload -> read smoke', () => {

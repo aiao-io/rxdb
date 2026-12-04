@@ -20,7 +20,7 @@ describe('cli loadConfig empty module export', () => {
   });
 
   it('throws when jiti returns a module with no usable export', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-'));
     tempDirs.push(tempDir);
     const configPath = path.join(tempDir, 'empty.config.ts');
     await writeFile(configPath, 'export default null;');

@@ -17,7 +17,7 @@ function isSubframeGlue(id: string): boolean {
  */
 export function subframeGlueVitePlugin(): Plugin {
   return {
-    name: 'aiao-rxdb-taro:subframe-glue',
+    name: 'aiao-rx-taro:subframe-glue',
     enforce: 'pre',
     transform(code, id) {
       if (!isSubframeGlue(id) || !code.includes('import.meta.url')) return null;

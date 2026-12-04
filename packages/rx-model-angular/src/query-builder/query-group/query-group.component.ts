@@ -88,11 +88,11 @@ export function calculateDropMode(clientY: number, rect: DOMRect, isGroup: boole
  * - 递归嵌套显示
  */
 @Component({
-  selector: 'rxdb-query-group',
+  selector: 'rx-query-group',
   standalone: true,
   imports: [CommonModule, QueryRuleComponent],
   template: `
-    <div class="rxdb-query-group border-base-300 my-1 rounded-lg border p-2" [class.bg-base-200]="depth() % 2 === 1">
+    <div class="rx-query-group border-base-300 my-1 rounded-lg border p-2" [class.bg-base-200]="depth() % 2 === 1">
       <!-- 组合器 + 操作按钮（同一行） -->
       <div class="flex items-center gap-2" [class.mb-2]="!collapsed()">
         <div class="join">
@@ -182,7 +182,7 @@ export function calculateDropMode(clientY: number, rect: DOMRect, isGroup: boole
           @for (item of group().rules; track trackByItem(item); let idx = $index) {
             @if (isRuleGroup(item)) {
               <div
-                class="rxdb-drag-item"
+                class="rx-drag-item"
                 [class.dragging]="isDragging(item.id)"
                 [class.drop-invalid]="isDropInvalid(item.id)"
                 [class.drop-target-after]="isDropTarget(item.id, 'after')"
@@ -203,7 +203,7 @@ export function calculateDropMode(clientY: number, rect: DOMRect, isGroup: boole
                     >
                   }
                   <div class="min-w-0 flex-1">
-                    <rxdb-query-group
+                    <rx-query-group
                       [allowCollapse]="allowCollapse()"
                       [depth]="depth() + 1"
                       [dragDropHandler]="dragDropHandler()"
@@ -222,7 +222,7 @@ export function calculateDropMode(clientY: number, rect: DOMRect, isGroup: boole
               </div>
             } @else {
               <div
-                class="rxdb-drag-item"
+                class="rx-drag-item"
                 [class.dragging]="isDragging(item.id)"
                 [class.drop-invalid]="isDropInvalid(item.id)"
                 [class.drop-target-after]="isDropTarget(item.id, 'after')"
@@ -242,7 +242,7 @@ export function calculateDropMode(clientY: number, rect: DOMRect, isGroup: boole
                     >
                   }
                   <div class="min-w-0 flex-1">
-                    <rxdb-query-rule
+                    <rx-query-rule
                       [errors]="errors()"
                       [fields]="fields()"
                       [rule]="asRule(item)"
@@ -266,13 +266,13 @@ export function calculateDropMode(clientY: number, rect: DOMRect, isGroup: boole
 
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
-    .rxdb-drag-item {
+    .rx-drag-item {
       position: relative;
     }
-    .rxdb-drag-item.dragging {
+    .rx-drag-item.dragging {
       opacity: 0.4;
     }
-    .rxdb-drag-item.drop-target-before::before {
+    .rx-drag-item.drop-target-before::before {
       content: '';
       position: absolute;
       top: -2px;
@@ -283,7 +283,7 @@ export function calculateDropMode(clientY: number, rect: DOMRect, isGroup: boole
       border-radius: 2px;
       z-index: 1;
     }
-    .rxdb-drag-item.drop-target-after::after {
+    .rx-drag-item.drop-target-after::after {
       content: '';
       position: absolute;
       bottom: -2px;
@@ -294,13 +294,13 @@ export function calculateDropMode(clientY: number, rect: DOMRect, isGroup: boole
       border-radius: 2px;
       z-index: 1;
     }
-    .rxdb-drag-item.drop-target-into {
+    .rx-drag-item.drop-target-into {
       outline: 2px dashed oklch(0.6 0.2 250);
       outline-offset: -2px;
       border-radius: 0.5rem;
       background: oklch(0.6 0.2 250 / 10%);
     }
-    .rxdb-drag-item.drop-invalid {
+    .rx-drag-item.drop-invalid {
       outline: 2px dashed oklch(0.6 0.2 30);
       outline-offset: -2px;
       border-radius: 0.5rem;
@@ -433,7 +433,7 @@ export class QueryGroupComponent {
     event.stopPropagation();
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', item.id);
-    const row = (event.target as HTMLElement).closest('.rxdb-drag-item') as HTMLElement | null;
+    const row = (event.target as HTMLElement).closest('.rx-drag-item') as HTMLElement | null;
     if (row) {
       const rect = row.getBoundingClientRect();
       event.dataTransfer.setDragImage(row, event.clientX - rect.left, event.clientY - rect.top);

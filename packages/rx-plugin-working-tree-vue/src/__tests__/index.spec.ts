@@ -13,7 +13,7 @@ describe('包入口公开面', () => {
 
   // `index.ts` 明写「只转出入口本身，不把插件包的类型与错误类在这里再导一遍」。
   // 这条把那个决定钉成断言：往桶里多加一个运行时符号立刻红。
-  // 与 `rxdb-plugin-search-*` 的 SRCHR-006 正相反——那边把 `SearchExecutionError`
+  // 与 `rx-plugin-search-*` 的 SRCHR-006 正相反——那边把 `SearchExecutionError`
   // 和纯类型一起 `export type`、消费者拿不到 class 是已知债；这边是**有意不转**，
   // 调用方一律从 `@aiao/rx-plugin-working-tree` 直接 import。
   it('运行时导出只有 useWorkingTree 与 useWorktrees 两个', () => {

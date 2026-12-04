@@ -29,7 +29,7 @@ export const stripCliShebang = (code: string): string | null => {
  *（Windows CI 实测约 0.02 kB），`node dist/cli.js` 以 0 退出、不生成任何文件。
  */
 export const rxdbClientGeneratorCliShebangPlugin = (): Plugin => ({
-  name: 'rxdb-client-generator-cli-shebang',
+  name: 'rx-client-generator-cli-shebang',
   enforce: 'pre',
   transform(code, id) {
     if (!isCliEntryModuleId(id)) {

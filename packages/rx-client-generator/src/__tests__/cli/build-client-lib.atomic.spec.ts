@@ -29,7 +29,7 @@ describe('RCG-005 输出写入必须是全有或全无', () => {
   });
 
   const setup = async (source: string) => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-atomic-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-atomic-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -141,9 +141,9 @@ describe('RCG-005 输出写入必须是全有或全无', () => {
     await buildClientLibrary({ entities: [entityFile], outDir, splitFiles: true });
 
     const generatedFiles = ['Widget.d.ts', 'Widget.js', 'index.d.ts', 'index.js'];
-    expect((await readdir(outDir)).sort()).toEqual(['.rxdb-client-generator-manifest.json', ...generatedFiles].sort());
+    expect((await readdir(outDir)).sort()).toEqual(['.rx-client-generator-manifest.json', ...generatedFiles].sort());
 
-    const manifest = JSON.parse(await readFile(path.join(outDir, '.rxdb-client-generator-manifest.json'), 'utf8'));
+    const manifest = JSON.parse(await readFile(path.join(outDir, '.rx-client-generator-manifest.json'), 'utf8'));
     expect(manifest.files).toEqual(generatedFiles);
   });
 });

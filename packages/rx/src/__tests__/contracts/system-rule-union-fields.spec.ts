@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { getEntityColumnName } from '../../entity/entity-field.utils.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { RxDBBranch } from '../../system/branch.js';
 import { RxDBChange } from '../../system/change.js';
 import { RxDBSync } from '../../system/sync.js';

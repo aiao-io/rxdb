@@ -2,7 +2,7 @@
  * @fileoverview 图边实体工厂
  * 根据图实体元数据动态生成边表实体类
  *
- * @module rxdb-plugin-graph/graph-edge-entity-factory
+ * @module rx-plugin-graph/graph-edge-entity-factory
  */
 
 import { Entity, EntityBase, EntityMetadata } from '@aiao/rx';

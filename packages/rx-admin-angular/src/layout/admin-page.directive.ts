@@ -12,9 +12,9 @@ import { Directive, inject, TemplateRef } from '@angular/core';
  *
  * @example
  * ```html
- * <rxdb-admin-layout [menu]="menu" [url]="url()">
+ * <rx-admin-layout [menu]="menu" [url]="url()">
  *   <router-outlet *rxdbAdminPage />
- * </rxdb-admin-layout>
+ * </rx-admin-layout>
  * ```
  */
 @Directive({ selector: 'ng-template[rxdbAdminPage]' })

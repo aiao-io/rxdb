@@ -12,7 +12,7 @@
 import type { Subscription } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../../entity/metadata-options.interface.js';
-import { EntityLocalCreatedEvent } from '../../rxdb-events.js';
+import { EntityLocalCreatedEvent } from '../../rx-events.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBChange } from '../../system/change.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';

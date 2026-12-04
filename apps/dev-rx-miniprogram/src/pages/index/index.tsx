@@ -12,7 +12,7 @@ import {
   type MiniProgramDemoRuntime,
   type RuntimeCapability
 } from '../../runtime-preflight';
-import { openMiniProgramRxdbDemo, type DemoCheck, type MiniProgramRxdbDemo, type TodoItem } from '../../rxdb-demo';
+import { openMiniProgramRxdbDemo, type DemoCheck, type MiniProgramRxdbDemo, type TodoItem } from '../../rx-demo';
 import './index.scss';
 
 type DemoPhase = 'checking' | 'ready' | 'blocked' | 'error';

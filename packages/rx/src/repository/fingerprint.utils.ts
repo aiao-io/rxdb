@@ -4,7 +4,7 @@
  */
 
 import { EntityType } from '../entity/entity.interface.js';
-import { getEntityStatus } from '../rxdb-utils.js';
+import { getEntityStatus } from '../rx-utils.js';
 
 /**
  * 指纹类型

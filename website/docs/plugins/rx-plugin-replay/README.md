@@ -10,7 +10,7 @@
 - **独立录制库**：事件写进你通过工厂提供的另一个 RxDB，被录的应用库里不多一行；工作树、同步看不见录像
 - **刷新续录**：页面刷新后续上同一个会话，未冲刷的事件不丢
 - **体积上限**：单会话与总量各有上限，可配置；插件从不自动删除录像
-- **默认脱敏**：输入框只录成同长度的 `*`，标了 `data-rxdb-replay-block` 的区块只录占位
+- **默认脱敏**：输入框只录成同长度的 `*`，标了 `data-rx-replay-block` 的区块只录占位
 - **commit 标记**：装了 `@aiao/rx-plugin-working-tree` 时，录制中的每次提交都会落一条标记，回放时可一键恢复
 - **三框架回放组件**：Angular `ao-replayer` / React `Replayer` / Vue `Replayer`，输入、事件、命令一一对应
 
@@ -99,19 +99,19 @@ await db.replay.deleteSession(sessionId); // 释放空间的唯一途径
 ## 脱敏
 
 - `maskAllInputs` 默认为 `true`：输入框的值只录成同样长度的 `*`。
-- 给元素加上 `data-rxdb-replay-block` 属性（常量 `REPLAY_BLOCK_SELECTOR`），它在录像里只剩一个同尺寸的占位块，内部文字不进录像。这个选择器总会并入你传的 `record.blockSelector`。
+- 给元素加上 `data-rx-replay-block` 属性（常量 `REPLAY_BLOCK_SELECTOR`），它在录像里只剩一个同尺寸的占位块，内部文字不进录像。这个选择器总会并入你传的 `record.blockSelector`。
 - `record` 还透传 rrweb 的 `maskInputOptions`、`maskTextSelector`、`maskTextClass`、`blockSelector`、`blockClass`、`ignoreSelector`，含义以 rrweb 文档为准。
 
 ```html
 <input type="password" />
 <!-- 录成 ******** -->
-<div data-rxdb-replay-block>身份证号：…</div>
+<div data-rx-replay-block>身份证号：…</div>
 <!-- 录成同尺寸占位 -->
 ```
 
 ## commit 标记与恢复
 
-被录的库装了 [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md) 时，插件订阅工作树门面的 `commits$`。录制中每次提交都会写一条 commit 标记（rrweb Custom 事件，`tag` 为 `rxdb-replay:commit`）。
+被录的库装了 [`@aiao/rx-plugin-working-tree`](../rx-plugin-working-tree/README.md) 时，插件订阅工作树门面的 `commits$`。录制中每次提交都会写一条 commit 标记（rrweb Custom 事件，`tag` 为 `rx-replay:commit`）。
 
 ```typescript
 import { replayRestoreHint } from '@aiao/rx-plugin-replay';

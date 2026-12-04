@@ -393,7 +393,7 @@ test('带返回类型标注的箭头常量能读出名字', () => {
 test('单参数无括号箭头是匿名的，外层具名函数仍然可见', () => {
   const source = [
     'export const merge_branch = async (version) => {',
-    '  await version.rxdb.transaction(async executor => {',
+    '  await version.rx.transaction(async executor => {',
     '    await executor.mergeChanges(actions, undefined, false);',
     '  });',
     '};',

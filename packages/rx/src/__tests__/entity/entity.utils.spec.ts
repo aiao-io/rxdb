@@ -16,9 +16,9 @@ import {
 } from '../../entity/entity.utils.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { EntityMetadata } from '../../entity/metadata.interface.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import { getEntityMetadata } from '../../rx-utils.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 const { trackSharedRxDB } = registerRxDBTeardown();
 

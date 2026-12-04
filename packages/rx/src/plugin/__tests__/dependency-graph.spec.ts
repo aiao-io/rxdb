@@ -8,7 +8,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RxDBPluginAmbiguousDependencyError, RxDBPluginDependencyCycleError } from '../../RxDBError.js';
-import type { IRxDBPlugin, RxDBPluginDependency } from '../../rxdb-plugin.js';
+import type { IRxDBPlugin, RxDBPluginDependency } from '../../rx-plugin.js';
 import {
   assertPluginDependencyGraph,
   resolveUniqueProvider,

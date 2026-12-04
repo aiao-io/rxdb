@@ -13,7 +13,7 @@
  */
 
 /**
- * 桌面后端的逻辑库名（落盘为 `rxdb-data/desktop_demo@<schema>.sqlite3`）。
+ * 桌面后端的逻辑库名（落盘为 `rx-data/desktop_demo@<schema>.sqlite3`）。
  *
  * @remarks
  * 与浏览器预览的 {@link WEB_PREVIEW_DB_NAME} **必须不同名**，这条已由 `selectLocalBackend`

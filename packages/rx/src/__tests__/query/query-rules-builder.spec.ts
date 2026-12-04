@@ -5,7 +5,7 @@ import { QueryRulesBuilder } from '../../query/query-rules-builder.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import { uuid } from '../../rxdb-utils.js';
+import { uuid } from '../../rx-utils.js';
 import type { RxDB } from '../../RxDB.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 import { Category, User } from '../fixtures/test-entities.js';

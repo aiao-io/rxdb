@@ -37,7 +37,7 @@ interface ReplayCommitMarker {
   readonly commitId: string;
 }
 
-/** demo 挂的页内测试 API（`apps/dev-rx-angular/src/app/rxdb/replay-recording.ts`）里用例用到的部分。 */
+/** demo 挂的页内测试 API（`apps/dev-rx-angular/src/app/rx/replay-recording.ts`）里用例用到的部分。 */
 interface ReplayDemoApi {
   readonly dbName: string;
   readonly replay: {
@@ -156,7 +156,7 @@ const gotoReplayPage = async (page: Page): Promise<void> => {
 
 const selectSession = async (page: Page, sessionId: string): Promise<void> => {
   await page.locator(`tr[data-session-id="${sessionId}"]`).getByTestId('replay-select').click();
-  await expect(page.locator('.rxdb-replayer__stage iframe')).toBeAttached({ timeout: 20000 });
+  await expect(page.locator('.rx-replayer__stage iframe')).toBeAttached({ timeout: 20000 });
 };
 
 const readText = async (page: Page, testId: string): Promise<string> => {
@@ -165,7 +165,7 @@ const readText = async (page: Page, testId: string): Promise<string> => {
   return text;
 };
 
-const replayFrame = (page: Page) => page.frameLocator('.rxdb-replayer__stage iframe');
+const replayFrame = (page: Page) => page.frameLocator('.rx-replayer__stage iframe');
 
 test.describe('会话录制回放', () => {
   test('刷新后续录同一会话，事件数与会话一致、时间不倒退（AC#10 / AC#11）', async ({ page }) => {
@@ -242,7 +242,7 @@ test.describe('会话录制回放', () => {
     // 第一个 commit 的时刻 B 还没写：回放画面里只有 A 的待提交改动
     await expect(replayFrame(page).locator('body')).toContainText('标记 A', { timeout: 20000 });
     await expect(replayFrame(page).locator('body')).not.toContainText('标记 B');
-    await expect(page.locator('.rxdb-replayer [role=status]')).toContainText('Restored', { timeout: 20000 });
+    await expect(page.locator('.rx-replayer [role=status]')).toContainText('Restored', { timeout: 20000 });
   });
 
   test('输入框遮蔽、block 区块只录占位（AC#16）', async ({ page }) => {
@@ -266,7 +266,7 @@ test.describe('会话录制回放', () => {
 
     await selectSession(page, session.id);
     // 跳到末尾：此时输入框里已是完整的遮蔽值
-    const timeline = page.locator('.rxdb-replayer input[aria-label=Timeline]');
+    const timeline = page.locator('.rx-replayer input[aria-label=Timeline]');
     await timeline.fill(await readRequiredAttribute(timeline, 'max', '回放时间轴'));
     await expect(replayFrame(page).locator('#replay-mask-input')).toHaveValue('*'.repeat(secret.length), {
       timeout: 20000

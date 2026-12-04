@@ -3,7 +3,7 @@ import { cloneDeep, createQueryOptionsKey } from '@aiao/utils';
 import { type Observable, type Subscription } from 'rxjs';
 import { type ComputedRef, computed, isRef, markRaw, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { type UseOptions } from './hooks';
-import { injectRxDBRef } from './rxdb-vue';
+import { injectRxDBRef } from './rx-vue';
 import { toError } from './to-error';
 
 const DEFAULT_INFINITE_SCROLL_LIMIT = 100;

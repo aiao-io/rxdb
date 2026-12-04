@@ -12,7 +12,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, shallowRef, watch } from 'vue';
 import { useWorkingTree, type WorkingTreeResource } from '../index.js';
-import { createRxDBProviderHarness } from './rxdb-provider-harness';
+import { createRxDBProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 const mounted = new Set<{ unmount(): void }>();

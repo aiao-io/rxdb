@@ -126,7 +126,7 @@ const plain = (text: string): TextSegment[] => [{ text, match: false }];
  * 命令面板控制器：多来源聚合、同步模糊过滤、异步源防抖与迟到结果保护、最近使用。
  *
  * @remarks
- * 外壳内置「菜单」与「命令」两个同步源；应用可追加自己的来源，例如对接 `rxdb-plugin-search` 的全文搜索。
+ * 外壳内置「菜单」与「命令」两个同步源；应用可追加自己的来源，例如对接 `rx-plugin-search` 的全文搜索。
  */
 export class PaletteController implements ReadableStore<PaletteState> {
   readonly #state = new Store<PaletteState>(CLOSED);

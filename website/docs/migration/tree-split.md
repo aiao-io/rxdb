@@ -66,7 +66,7 @@ Repository 'TreeRepository' not found for entity 'Menu'. 已注册的仓储：Re
 
 ### 框架包 → 框架插件包
 
-三框架的四个树 hook 不再由 `@aiao/rxdb-{framework}` 导出：
+三框架的四个树 hook 不再由 `@aiao/rx-{framework}` 导出：
 
 | 原来                             | 现在                           |
 | :------------------------------- | :----------------------------- |
@@ -106,7 +106,7 @@ Repository 'TreeRepository' not found for entity 'Menu'. 已注册的仓储：Re
 必须在配置里声明树的仓储生成器：
 
 ```diff
-  // rxdb.config.ts
+  // rx.config.ts
   export default [
     {
       entities: [path.join(__dirname, 'entities', '*.ts')],

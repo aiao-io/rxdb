@@ -8,10 +8,10 @@ import {
   type RelationEntityObservable
 } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
-import type { IRxDBAdapter, RxDBMutationsMap } from '../../rxdb-adapter.js';
-import { getEntityStatus } from '../../rxdb-utils.js';
+import type { IRxDBAdapter, RxDBMutationsMap } from '../../rx-adapter.js';
+import { getEntityStatus } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 const { trackRxDB } = registerRxDBTeardown();
 

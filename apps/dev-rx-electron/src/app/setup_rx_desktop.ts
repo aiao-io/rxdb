@@ -53,7 +53,7 @@ function devToolsRuntimeConfig(): { capabilities?: DevToolsCapability; mutationP
  * 文件内容在存储根下的子目录名（US-504）。
  *
  * @remarks
- * 物理位置是 `userData/rxdb-files/<此值>/`：外层由主进程的 `DESKTOP_STORAGE_DIRECTORY`
+ * 物理位置是 `userData/rx-files/<此值>/`：外层由主进程的 `DESKTOP_STORAGE_DIRECTORY`
  * 决定，内层由 storage 插件的 `rootDir` 决定。显式写出而不吃插件默认值 ——
  * e2e 要按这个路径去磁盘上核对字节，默认值一旦变动，那边只会看到「文件不见了」。
  *
@@ -155,7 +155,7 @@ export const archiveOps: BackupProbeArchiveOps = {
  *
  * @remarks
  * US-207：与 `setup_rx_wa-sqlite.ts` 同构 —— 相同实体集、同样纯本地。数据落在
- * `userData/rxdb-data/desktop_demo@0_1.sqlite3`，一个可备份、可迁移的真实文件（AC#1）；
+ * `userData/rx-data/desktop_demo@0_1.sqlite3`，一个可备份、可迁移的真实文件（AC#1）；
  * wa-sqlite 那份落在渲染进程的 OPFS/IDB 里。
  *
  * 选路由 `setup_rx.ts` 的候选表 + `local-backend.ts` 的 `selectLocalBackend` 负责，

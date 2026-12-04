@@ -26,7 +26,7 @@ export default defineConfig(() => {
           codecovVitePlugin({
             enableBundleAnalysis: true,
             telemetry: false,
-            bundleName: 'rxdb-adapter-sqlite-core',
+            bundleName: 'rx-adapter-sqlite-core',
             uploadToken: process.env.CODECOV_TOKEN
           })
         ]
@@ -43,7 +43,7 @@ export default defineConfig(() => {
       },
       lib: {
         // `testing` 入口把 `src/__tests__/*.suite.ts` 的共享套件整个打进 `dist/testing.js`，
-        // 供 rxdb-adapter-sqlite / -sqliteai 直接消费（wa-sqlite / sqlite-wasm 在自己的
+        // 供 rx-adapter-sqlite / -sqliteai 直接消费（wa-sqlite / sqlite-wasm 在自己的
         // vite alias 里指向 src，不吃 dist）。也就是说：**这些套件是本包的产品面，不是测试文件**。
         // 所以 project.json 里覆盖了本包的 `production` 命名输入，只排除 `*.spec.ts`，
         // 保留 `__tests__/*.suite.ts` 与 `test-utils.ts`。工作区默认的 `production` 排除
@@ -100,7 +100,7 @@ export default defineConfig(() => {
       ]
     },
     test: {
-      name: 'rxdb-adapter-sqlite-core',
+      name: 'rx-adapter-sqlite-core',
       watch: false,
       globals: true,
       // 本包是 browser-mode，用例里的 `await import('../index.js')` 要在浏览器里现走一遍

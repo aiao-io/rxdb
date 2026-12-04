@@ -2,7 +2,7 @@ import { EntityType } from '../entity/entity.interface.js';
 import { PropertyType, RelationKind } from '../entity/metadata-options.interface.js';
 import { EntityMetadata } from '../entity/metadata.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
-import { tryGetEntityMetadata } from '../rxdb-utils.js';
+import { tryGetEntityMetadata } from '../rx-utils.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBError } from '../RxDBError.js';
 

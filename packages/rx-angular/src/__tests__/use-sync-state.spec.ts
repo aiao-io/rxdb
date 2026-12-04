@@ -17,7 +17,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { provideRxDB } from '../rxdb.provider';
+import { provideRxDB } from '../rx.provider';
 import { useSyncState } from '../use-sync-state';
 
 const createFixture = () => {

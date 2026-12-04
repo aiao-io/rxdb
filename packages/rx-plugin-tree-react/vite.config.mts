@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-tree-react',
+          bundleName: 'rx-plugin-tree-react',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -35,7 +35,7 @@ export default defineConfig(() => ({
     },
     lib: {
       entry: 'src/index.ts',
-      name: 'rxdb-plugin-tree-react',
+      name: 'rx-plugin-tree-react',
       fileName: 'index',
       formats: ['es' as const]
     },
@@ -46,7 +46,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-plugin-tree-react',
+    name: 'rx-plugin-tree-react',
     watch: false,
     globals: true,
     environment: 'happy-dom',

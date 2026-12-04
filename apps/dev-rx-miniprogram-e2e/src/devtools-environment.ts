@@ -50,7 +50,7 @@ function resolveCliPath(): string {
         `微信开发者工具没有 ${process.platform} 版本，本套件在这个平台上不可能通过。`,
         '它依赖 GUI 版开发者工具，只有 macOS 与 Windows 有——这也是它的 target 叫',
         '`e2e-devtools` 而不是 `e2e` 的原因：Linux CI 矩阵不会碰它。',
-        '要在 Linux 上验证适配器逻辑，跑 `nx test rxdb-adapter-miniprogram`。'
+        '要在 Linux 上验证适配器逻辑，跑 `nx test rx-adapter-miniprogram`。'
       ].join('\n  ')
     );
   }

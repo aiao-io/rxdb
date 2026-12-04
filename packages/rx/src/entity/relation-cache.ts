@@ -1,6 +1,6 @@
 import { RxDBError } from '../RxDBError.js';
-import { getEntityMetadata, getEntityStatus } from '../rxdb-utils.js';
-import { ENTITY_MANAGER } from '../rxdb.private.js';
+import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
+import { ENTITY_MANAGER } from '../rx.private.js';
 import { EntityData, EntityType, RxDBEntityId } from './entity.interface.js';
 import { junctionEntityId } from './many-to-many-entity.js';
 import { EntityRelationMetadata, PropertyType, RelationKind } from './metadata-options.interface.js';

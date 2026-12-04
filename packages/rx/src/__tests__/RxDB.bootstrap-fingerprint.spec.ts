@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../entity/metadata-options.interface.js';
-import type { RxDBOptions } from '../rxdb.interface.js';
+import type { RxDBOptions } from '../rx.interface.js';
 import { RxDB } from '../RxDB.js';
 import { computeBootstrapFingerprint, readBootstrapFingerprints } from '../system/bootstrap-fingerprint.js';
 import { RxDBMigration } from '../system/migration.js';

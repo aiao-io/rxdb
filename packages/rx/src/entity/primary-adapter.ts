@@ -13,8 +13,8 @@
  *
  * 判定逻辑只在这里写一次，`Repository` 与 `EntityManager` 都从这里取。
  */
-import type { RxDBMutationsMap } from '../rxdb-adapter.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import type { RxDBMutationsMap } from '../rx-adapter.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import { RxDBError, RxDBMixedVersionedCacheTransactionError } from '../RxDBError.js';
 import { toEntitySyncResolver, type EntitySyncResolver } from '../sync-contract/entity-sync-resolver.js';
 import type { EntityType } from './entity.interface.js';

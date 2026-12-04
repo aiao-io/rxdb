@@ -66,7 +66,7 @@ import { app, ipcMain, type WebContents } from 'electron';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = join(app.getPath('userData'), 'rxdb-data');
+const root = join(app.getPath('userData'), 'rx-data');
 
 // sessionId → 该会话归属的窗口。open 应答里带 sessionId，变更事件按它回送。
 const targets = new Map<string, WebContents>();
@@ -206,7 +206,7 @@ rxdb.use(rxDBPluginStorage, {
 });
 ```
 
-要点：文件内容落在应用数据目录下（示例应用为 `userData/rxdb-files`），不经过 OPFS；启用前校验 `sync.local.adapter` 必须是桌面 SQLite 适配器，不匹配即抛 `adapter_mismatch`，不降级、不静默接受——否则 metadata 与文件又回到两个备份域。
+要点：文件内容落在应用数据目录下（示例应用为 `userData/rx-files`），不经过 OPFS；启用前校验 `sync.local.adapter` 必须是桌面 SQLite 适配器，不匹配即抛 `adapter_mismatch`，不降级、不静默接受——否则 metadata 与文件又回到两个备份域。
 
 ## 何时使用
 

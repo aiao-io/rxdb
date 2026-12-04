@@ -1,7 +1,7 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import { SyncType, type SyncOptions } from '../entity/metadata-options.interface.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import type { RepositorySyncType } from './sync-type-utils.js';
 
 /**

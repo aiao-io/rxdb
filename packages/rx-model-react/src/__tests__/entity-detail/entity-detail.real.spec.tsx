@@ -20,7 +20,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../../dialog/dialog';
 import { EntityDetail, type EntityDetailDialogData } from '../../entity-detail/entity-detail';
 import { getListTablesIn } from '../testing/fake-vtable';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 
 // entity-detail 模板按 tab 类型渲染 EntityList（其模块图里有实体表格 → VTable），
 // 引擎打桩与其余表格 spec 同口径（真实组件代码照常执行）。
@@ -98,10 +98,10 @@ describe('EntityDetail（真实组件）', () => {
       locale: 'zh-Hans',
       catalogs: [
         ...modelMessages,
-        { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages },
+        { locale: 'en', namespace: 'rx-model', messages: modelEnMessages },
         {
           locale: 'zh-Hans',
-          namespace: 'rxdb-model',
+          namespace: 'rx-model',
           messages: {
             'entity.test.DetailGroup.displayName': '分组',
             'entity.test.DetailGroup.property.title': '标题'
@@ -109,7 +109,7 @@ describe('EntityDetail（真实组件）', () => {
         },
         {
           locale: 'en',
-          namespace: 'rxdb-model',
+          namespace: 'rx-model',
           messages: {
             'entity.test.DetailGroup.displayName': 'Groups',
             'entity.test.DetailGroup.property.title': 'Title'
@@ -190,7 +190,7 @@ describe('EntityDetail（真实组件）', () => {
       </Dialog>
     );
     // Dialog 经 portal 渲染进 document.body；面板即测试容器
-    const pane = document.querySelector('.rxdb-dialog-pane') as HTMLDivElement;
+    const pane = document.querySelector('.rx-dialog-pane') as HTMLDivElement;
     return { ...utils, container: pane, submitted, cancelled, validationErrors };
   }
 
@@ -275,7 +275,7 @@ describe('EntityDetail（真实组件）', () => {
   it('保存失败后切语言更新界面前缀，保留引擎错误原文', async () => {
     const runtime = new I18n({
       locale: 'zh-Hans',
-      catalogs: [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }]
+      catalogs: [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }]
     });
     const view = render(
       <I18nProvider value={runtime}>
@@ -344,7 +344,7 @@ describe('EntityDetail（真实组件）', () => {
         });
         await act(FLUSH);
 
-        const pane = document.querySelector('.rxdb-dialog-pane') as HTMLDivElement;
+        const pane = document.querySelector('.rx-dialog-pane') as HTMLDivElement;
         fireEvent.change(pane.querySelector('[data-field="title"] input') as HTMLInputElement, {
           target: { value: '异步就绪' }
         });
@@ -382,7 +382,7 @@ describe('EntityDetail（真实组件）', () => {
       </Dialog>
     );
     const utils = render(element({}));
-    const pane = (): HTMLDivElement => document.querySelector('.rxdb-dialog-pane') as HTMLDivElement;
+    const pane = (): HTMLDivElement => document.querySelector('.rx-dialog-pane') as HTMLDivElement;
     const fill = (field: string, value: string): void => {
       fireEvent.change(pane().querySelector(`[data-field="${field}"] input`) as HTMLInputElement, {
         target: { value }
@@ -605,7 +605,7 @@ describe('EntityDetail（真实组件）', () => {
     expect(tabs.map(t => t.getAttribute('aria-label'))).toContain('子项');
 
     // 关系 tab 内容存在（hidden 但渲染在 DOM 中）
-    expect(container.querySelector('.rxdb-entity-list')).toBeTruthy();
+    expect(container.querySelector('.rx-entity-list')).toBeTruthy();
   });
 
   it('US-027 AC#15 关系 tab 内嵌列表与独立列表同一派生：发票行只读可删，合同行可编辑不可删', async () => {

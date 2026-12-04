@@ -94,7 +94,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
   [`RxDBPluginWorkspace` 构造器](../../../packages/rx-plugin-workspace/src/RxDBPluginWorkspace.ts) 里 `Object.defineProperty(rxdb, 'workspace', …)` 挂的 `rxdb.workspace`
   都是 `configurable: false`。要覆盖它们需要先有 `unuse()`（`RxDB.destroy()` 是终态销毁，不撤销注册期属性）——本故事不提供，
   也**不宣称**注册期属性已纳入自动释放（D3）
-- **拆卸错误在 `RxDB` 边界的出口**：`#destroy_plugin()`（实现见 [rxdb.plugin-lifecycle.ts](../../../packages/rx/src/rxdb.plugin-lifecycle.ts) 的 `destroyPlugin()`）把插件拆卸异常 `console.error` 后吞掉，
+- **拆卸错误在 `RxDB` 边界的出口**：`#destroy_plugin()`（实现见 [rx.plugin-lifecycle.ts](../../../packages/rx/src/rx.plugin-lifecycle.ts) 的 `destroyPlugin()`）把插件拆卸异常 `console.error` 后吞掉，
   改成传播会改变 `disconnect()` / `disconnectAll()` 的可见行为，属独立的破坏性变更（D5）
 - **删除 `destroy()`**：本故事只让它变可选 + `@deprecated`；实际移除排在废弃周期结束后
 - **三框架绑定接入作用域**——归 `US-017`（无故事文件，
@@ -161,7 +161,7 @@ graph 的 `install(scope)` 把注册挂进作用域（[plugin.ts:22-38](../../..
 
 ### 改造前的契约（对照用）
 
-[`IRxDBPlugin`](../../../packages/rx/src/rxdb-plugin.ts)：
+[`IRxDBPlugin`](../../../packages/rx/src/rx-plugin.ts)：
 
 ```ts
 export interface IRxDBPlugin {
@@ -175,7 +175,7 @@ export interface IRxDBPlugin {
 
 1. `destroy` 由必选变可选，对**实现者**无破坏（AC#6 成立），但对**调用者**有——
    拆卸路径写成 `await plugin.destroy?.()`、**带可选链保护**
-   （见 [`destroyPlugin()`](../../../packages/rx/src/rxdb.plugin-lifecycle.ts)）。**没有它**，
+   （见 [`destroyPlugin()`](../../../packages/rx/src/rx.plugin-lifecycle.ts)）。**没有它**，
    第一个只写 `install(scope)` 的插件会在拆卸路径上抛 `TypeError`（AC#21）。
 2. 这正是 D4 那个门禁盲区的一次真实实例：`destroy` 从必选变可选，
    基线里的 `{"name": "IRxDBPlugin", "kind": "type"}` 一个字都不变。
@@ -196,7 +196,7 @@ export interface IRxDBPlugin {
 }
 ```
 
-当前 `IRxDBPlugin` 另有可选成员 `inject`（US-015）与 `system`，见 [`rxdb-plugin.ts`](../../../packages/rx/src/rxdb-plugin.ts)。
+当前 `IRxDBPlugin` 另有可选成员 `inject`（US-015）与 `system`，见 [`rx-plugin.ts`](../../../packages/rx/src/rx-plugin.ts)。
 
 迁移前后对照（以 storage 为例，[plugin.ts:19-64](../../../packages/rx-plugin-storage/src/plugin.ts#L19-L64)）：
 
@@ -276,7 +276,7 @@ public repository<RT extends RepositoryInstance>(
 
 身份守卫（AC#8）是必需的：只有存储的那份就是调用方传入的那份时才删除，否则
 「A 注册 → B 覆盖注册同名 → A 拆卸」会把 B 的注册误删。同一守卫思路已经在
-[`closeTransactionContext`](../../../packages/rx/src/rxdb.transaction.ts)（按身份从栈中摘除，
+[`closeTransactionContext`](../../../packages/rx/src/rx.transaction.ts)（按身份从栈中摘除，
 而非假定在栈顶）用过，口径一致。撤销本身用私有方法实现，不进公开表面。
 
 #### D3 — 作用域层级与重连语义
@@ -323,7 +323,7 @@ RxDB 注册期            use() 起；没有释放点（无 unuse()；RxDB.destr
 
 #### D5 — 拆卸错误在 `RxDB` 边界的出口（本故事不改）
 
-拆卸与安装的不对称：`#destroy_plugin()`（实现见 [rxdb.plugin-lifecycle.ts](../../../packages/rx/src/rxdb.plugin-lifecycle.ts) 的 `destroyPlugin()`）对每个插件
+拆卸与安装的不对称：`#destroy_plugin()`（实现见 [rx.plugin-lifecycle.ts](../../../packages/rx/src/rx.plugin-lifecycle.ts) 的 `destroyPlugin()`）对每个插件
 try/catch 后 `console.error` 吞掉；而 [`#track_plugin_install()`](../../../packages/rx/src/RxDB.ts) 会把安装错误经
 [`#await_plugin_installs()`](../../../packages/rx/src/RxDB.ts) 抛给 `connect()`。
 
@@ -491,7 +491,7 @@ D7 第 4 条要求「终态销毁的服务每纪元新建」，但 workspace 的
 
 ## 实现文件
 
-- `packages/rx/src/rxdb-plugin.ts` — `IRxDBPlugin` 契约变更、`lifecycle` 标记与 TSDoc 废弃标注
+- `packages/rx/src/rx-plugin.ts` — `IRxDBPlugin` 契约变更、`lifecycle` 标记与 TSDoc 废弃标注
 - `packages/rx/src/RxDB.ts` — `#connection`、`#plugin_scopes`、`#install_one_plugin` / `#destroy_plugin` 改造、`repository()` 的 `scope` 形参与私有撤销
 - `packages/rx/src/__tests__/contracts/plugin-scope-contract.spec.ts` — 成员形状的编译期契约（D4）
 - `packages/rx-plugin-storage/src/plugin.ts` — 两对配对收进 `install(scope)`，删 `#ownsStorage` / `#registeredEntity`

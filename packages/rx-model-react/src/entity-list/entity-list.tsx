@@ -1032,7 +1032,7 @@ export function EntityList({
 
   return (
     <div
-      className='rxdb-entity-list'
+      className='rx-entity-list'
       style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}
       onKeyDown={onKeydown}
     >

@@ -1,6 +1,6 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import {
   expectedCheckConstraintNames,
   expectedConditionalUniqueIndexNames,

@@ -25,7 +25,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-board',
+          bundleName: 'rx-plugin-board',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -92,7 +92,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-plugin-board',
+    name: 'rx-plugin-board',
     watch: false,
     globals: true,
     fileParallelism: false,
@@ -121,13 +121,13 @@ export default defineConfig(() => ({
     outputFile: {
       junit:
         isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-board-browser/junit.xml'
+          '../../coverage/packages/rx-plugin-board-browser/junit.xml'
         : '../../coverage/packages/rx-plugin-board/junit.xml'
     },
     coverage: {
       enabled: false,
       reportsDirectory:
-        isBrowserTest ? '../../coverage/packages/rxdb-plugin-board-browser' : '../../coverage/packages/rx-plugin-board',
+        isBrowserTest ? '../../coverage/packages/rx-plugin-board-browser' : '../../coverage/packages/rx-plugin-board',
       provider: 'v8' as const,
       reporter: ['text', 'json', 'json-summary', 'clover', 'lcovonly', 'html'],
       include: ['src/**/*'],
@@ -141,7 +141,7 @@ export default defineConfig(() => ({
       ],
       // 公开包门槛 80（核心四包是 90），见 scripts/audit/coverage-check.mjs。
       // node 趟覆盖领域服务主体；浏览器趟补 FTS 搜索源与持久化用例，只做补跑、不单独挂闸，
-      // 合并后的总数由 `pnpm audit:coverage` 把关（与 rxdb-plugin-search 同款口径）。
+      // 合并后的总数由 `pnpm audit:coverage` 把关（与 rx-plugin-search 同款口径）。
       thresholds:
         isBrowserTest ? undefined : (
           {

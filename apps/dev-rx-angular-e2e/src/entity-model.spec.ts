@@ -158,7 +158,7 @@ test.describe('Entity Model Pages', () => {
 
       // 组一条 title 包含 filter-hit 的规则（Todo 首字段是布尔 completed，需先切字段）
       await page.getByRole('button', { name: '添加第一个条件' }).click();
-      const rule = page.locator('.rxdb-query-rule').first();
+      const rule = page.locator('.rx-query-rule').first();
       await rule.locator('button[popovertarget]').first().click();
       await page.locator('[role="treeitem"][id$="-item-title"]').click();
       await rule.locator('button[popovertarget]').nth(1).click();

@@ -13,7 +13,7 @@
 
 import { BehaviorSubject, combineLatest, type Observable, Subject, Subscription } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
-import type { RemoteEntityRef } from './rxdb-adapter.js';
+import type { RemoteEntityRef } from './rx-adapter.js';
 
 /**
  * 一次冲突判定的结果，冲突发生处上报用

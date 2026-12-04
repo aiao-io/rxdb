@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import { EntityLocalCreatedEvent, EntityLocalUpdatedEvent } from '../../rxdb-events.js';
+import { EntityLocalCreatedEvent, EntityLocalUpdatedEvent } from '../../rx-events.js';
 import { RxDB } from '../../RxDB.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import { Post, Tag, TEST_ENTITIES, User } from '../fixtures/test-entities.js';

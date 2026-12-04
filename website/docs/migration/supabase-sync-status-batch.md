@@ -24,9 +24,9 @@ US-236 给同步状态统计加了两个只读函数，把「每个仓库各问�
 
 ```bash
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
-  -f docker/sql/02-rxdb-sync-functions.sql \
+  -f docker/sql/02-rx-sync-functions.sql \
   -f path/to/your-caller-buckets.sql \
-  -f docker/sql/production/rxdb-change-grants.sql
+  -f docker/sql/production/rx-change-grants.sql
 ```
 
 02 每次执行都会把 `rxdb_caller_buckets()` 恢复成平台默认，覆盖过它的部署把自己的覆盖放在生产权限脚本之前，见<a href="/docs/adapters/supabase#配置-caller-buckets">配置 caller buckets</a>。使用 Supabase SQL Editor 时，把 `BEGIN;`、几份文件的完整内容和 `COMMIT;` 放在**同一次执行**中。

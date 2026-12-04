@@ -29,7 +29,7 @@ import { of } from 'rxjs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntityList, type EntityListProps } from '../../entity-list/entity-list';
 import { FakeListTable, getLastListTable, getListTablesIn } from '../testing/fake-vtable';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 
 // VTable 引擎打桩（列表经 query-table → entity-table 渲染真实组件链，只替换渲染引擎）
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));
@@ -360,7 +360,7 @@ describe('EntityList（真实组件）', () => {
       (p as HTMLElement).hidePopover = vi.fn();
     }
     // 字段选择器树：选 title 叶子（触发按钮带 popovertarget）
-    const rule = container.querySelector('.rxdb-query-rule') as HTMLElement;
+    const rule = container.querySelector('.rx-query-rule') as HTMLElement;
     fireEvent.click(rule.querySelector('button[popovertarget]') as HTMLElement);
     const treePopover = rule.querySelectorAll('[popover]')[0] as HTMLElement;
     fireEvent.click(
@@ -402,10 +402,10 @@ describe('EntityList（真实组件）', () => {
     const { container } = await renderList({ name: 'Contract' });
     fireEvent.click([...container.querySelectorAll('button')].find(button => button.textContent?.includes('+ 新增'))!);
     await waitFor(() => {
-      expect(document.querySelector('.rxdb-dialog-pane [data-testid="relation-empty-hint"]')).not.toBeNull();
+      expect(document.querySelector('.rx-dialog-pane [data-testid="relation-empty-hint"]')).not.toBeNull();
     });
     const optionTexts = (): Array<string | null> =>
-      [...document.querySelectorAll('.rxdb-dialog-pane select option')].map(option => option.textContent);
+      [...document.querySelectorAll('.rx-dialog-pane select option')].map(option => option.textContent);
 
     const account = new Account({ name: '后到账户' });
     await account.save();
@@ -634,7 +634,7 @@ describe('EntityList（真实组件）', () => {
 
     await waitFor(() => {
       expect(viewed).toHaveLength(1);
-      const dialog = document.querySelector('.rxdb-dialog-pane');
+      const dialog = document.querySelector('.rx-dialog-pane');
       expect(dialog).toBeTruthy();
       // edit 模式：表单自带动作为「取消 / 保存」
       expect(dialog?.textContent).toContain('取消');
@@ -642,17 +642,15 @@ describe('EntityList（真实组件）', () => {
     });
     // 编辑模式：表单已按记录 id 从仓库加载数据
     await waitFor(() => {
-      const inputs = [...document.querySelectorAll('.rxdb-dialog-pane input')];
+      const inputs = [...document.querySelectorAll('.rx-dialog-pane input')];
       expect(inputs.some(i => (i as HTMLInputElement).value === 'view-me')).toBe(true);
     });
 
     // 清理：点「取消」关闭对话框
-    const cancel = [...document.querySelectorAll('.rxdb-dialog-pane button')].find(b =>
-      b.textContent?.includes('取消')
-    );
+    const cancel = [...document.querySelectorAll('.rx-dialog-pane button')].find(b => b.textContent?.includes('取消'));
     fireEvent.click(cancel!);
     await FLUSH();
-    expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.querySelector('.rx-dialog-pane')).toBeNull();
     void container;
   });
 
@@ -800,7 +798,7 @@ describe('EntityList（真实组件）', () => {
       expect(undoBtn().disabled).toBe(false);
     });
 
-    const root = container.querySelector('.rxdb-entity-list') as HTMLElement;
+    const root = container.querySelector('.rx-entity-list') as HTMLElement;
     expect(fireEvent.keyDown(root, { key: 'z', ctrlKey: true })).toBe(false);
     await waitFor(() => {
       expect(tableOf().records.map(r => r['title'])).toContain('shortcut-me');
@@ -829,7 +827,7 @@ describe('EntityList（真实组件）', () => {
     });
 
     expect(container.textContent).not.toContain('+ 新增');
-    expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.querySelector('.rx-dialog-pane')).toBeNull();
   });
 
   it('普通实体不显示行拖动手柄（建表开 dragOrder，手柄按可排序判定开关），业务表的行不标只读', async () => {
@@ -1148,7 +1146,7 @@ describe('EntityList（真实组件）', () => {
     // 无实体类时按钮照常渲染，但点击为 no-op（createFormFieldConfigs 为空 → openCreateDialog 守卫）
     fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.includes('+ 新增'))!);
     await FLUSH();
-    expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.querySelector('.rx-dialog-pane')).toBeNull();
 
     // 无实体类时 flushPending 直接返回，不产生任何变更
     const table = tableOf();
@@ -1186,7 +1184,7 @@ describe('EntityList（真实组件）', () => {
       });
       await FLUSH();
 
-      const root = utils.container.querySelector('.rxdb-entity-list') as HTMLElement;
+      const root = utils.container.querySelector('.rx-entity-list') as HTMLElement;
       expect(fireEvent.keyDown(root, { key: 'z', ctrlKey: true })).toBe(true);
       expect(fireEvent.keyDown(root, { key: 'z', ctrlKey: true, shiftKey: true })).toBe(true);
       utils.unmount();
@@ -1211,7 +1209,7 @@ describe('EntityList（真实组件）', () => {
       expect(undoBtn().disabled).toBe(false);
     });
 
-    const root = container.querySelector('.rxdb-entity-list') as HTMLElement;
+    const root = container.querySelector('.rx-entity-list') as HTMLElement;
     expect(fireEvent.keyDown(root, { key: 'z', metaKey: true })).toBe(false);
     await waitFor(() => {
       expect(tableOf().records.map(r => r['title'])).toContain('kb-guard');
@@ -1315,7 +1313,7 @@ describe('EntityList（真实组件）', () => {
     // 打开 M2M 选择对话框 → 勾选可选项 → 确认
     fireEvent.click([...document.querySelectorAll('button')].find(b => b.textContent?.includes('+ 添加'))!);
     await waitFor(() => {
-      expect(document.querySelector('.rxdb-dialog-pane')).toBeTruthy();
+      expect(document.querySelector('.rx-dialog-pane')).toBeTruthy();
     });
 
     // 内嵌列表的表格是最后创建的实例
@@ -1328,7 +1326,7 @@ describe('EntityList（真实组件）', () => {
       inner.emit('checkbox_state_change', { col: 1, row: 1, checked: true });
     });
     fireEvent.click(
-      [...document.querySelectorAll('.rxdb-dialog-pane button')].find(b => b.textContent?.trim() === '确认添加')!
+      [...document.querySelectorAll('.rx-dialog-pane button')].find(b => b.textContent?.trim() === '确认添加')!
     );
 
     await waitFor(() => {
@@ -1346,11 +1344,11 @@ describe('EntityList（真实组件）', () => {
     });
     fireEvent.click([...document.querySelectorAll('button')].find(b => b.textContent?.includes('+ 添加'))!);
     await waitFor(() => {
-      expect(document.querySelectorAll('.rxdb-dialog-pane').length).toBe(1);
+      expect(document.querySelectorAll('.rx-dialog-pane').length).toBe(1);
     });
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => {
-      expect(document.querySelectorAll('.rxdb-dialog-pane').length).toBe(0);
+      expect(document.querySelectorAll('.rx-dialog-pane').length).toBe(0);
     });
     lone.unmount();
   });
@@ -1382,7 +1380,7 @@ describe('EntityList（真实组件）', () => {
       inner.emit('checkbox_state_change', { col: 1, row: 1, checked: true });
     });
     fireEvent.click(
-      [...document.querySelectorAll('.rxdb-dialog-pane button')].find(b => b.textContent?.trim() === '确认添加')!
+      [...document.querySelectorAll('.rx-dialog-pane button')].find(b => b.textContent?.trim() === '确认添加')!
     );
 
     await waitFor(() => {
@@ -1403,29 +1401,29 @@ describe('EntityList（真实组件）', () => {
     // 打开真实对话框
     fireEvent.click(addBtn());
     await waitFor(() => {
-      expect(document.querySelectorAll('.rxdb-dialog-pane').length).toBe(1);
+      expect(document.querySelectorAll('.rx-dialog-pane').length).toBe(1);
     });
-    expect(document.querySelector('.rxdb-dialog-pane')?.textContent).toContain('添加Todo');
+    expect(document.querySelector('.rx-dialog-pane')?.textContent).toContain('添加Todo');
 
     // 已打开 → 重入被挡
     fireEvent.click(addBtn());
-    expect(document.querySelectorAll('.rxdb-dialog-pane').length).toBe(1);
+    expect(document.querySelectorAll('.rx-dialog-pane').length).toBe(1);
 
     // 取消关闭对话框后允许再次打开
     fireEvent.click(
-      [...document.querySelectorAll('.rxdb-dialog-pane button')].find(b => b.textContent?.trim() === '取消')!
+      [...document.querySelectorAll('.rx-dialog-pane button')].find(b => b.textContent?.trim() === '取消')!
     );
     await waitFor(() => {
-      expect(document.querySelectorAll('.rxdb-dialog-pane').length).toBe(0);
+      expect(document.querySelectorAll('.rx-dialog-pane').length).toBe(0);
     });
 
     fireEvent.click(addBtn());
     await waitFor(() => {
-      expect(document.querySelectorAll('.rxdb-dialog-pane').length).toBe(1);
+      expect(document.querySelectorAll('.rx-dialog-pane').length).toBe(1);
     });
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => {
-      expect(document.querySelectorAll('.rxdb-dialog-pane').length).toBe(0);
+      expect(document.querySelectorAll('.rx-dialog-pane').length).toBe(0);
     });
   });
 
@@ -1442,19 +1440,19 @@ describe('EntityList（真实组件）', () => {
     });
 
     await waitFor(() => {
-      const dialog = document.querySelector('.rxdb-dialog-pane');
+      const dialog = document.querySelector('.rx-dialog-pane');
       expect(dialog).toBeTruthy();
       expect(dialog?.textContent).toContain('保存');
     });
     await waitFor(() => {
-      const inputs = [...document.querySelectorAll('.rxdb-dialog-pane input')];
+      const inputs = [...document.querySelectorAll('.rx-dialog-pane input')];
       expect(inputs.some(i => (i as HTMLInputElement).value === 'dialog-me')).toBe(true);
     });
 
     // 清理：Escape 关闭
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => {
-      expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+      expect(document.querySelector('.rx-dialog-pane')).toBeNull();
     });
     void viewed;
   });
@@ -1473,15 +1471,15 @@ describe('EntityList（真实组件）', () => {
     });
 
     await waitFor(() => {
-      const form = document.querySelector('.rxdb-dialog-pane form');
+      const form = document.querySelector('.rx-dialog-pane form');
       expect(form?.textContent).toContain(record['id'] as string);
       expect(form?.querySelectorAll('input, select, textarea')).toHaveLength(0);
       expect(form?.textContent).not.toContain('保存');
     });
 
-    fireEvent.click(document.querySelector('.rxdb-dialog-pane button[aria-label="关闭"]')!);
+    fireEvent.click(document.querySelector('.rx-dialog-pane button[aria-label="关闭"]')!);
     await waitFor(() => {
-      expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+      expect(document.querySelector('.rx-dialog-pane')).toBeNull();
     });
   });
 
@@ -1499,7 +1497,7 @@ describe('EntityList（真实组件）', () => {
     await FLUSH();
 
     expect(viewed).toHaveLength(1);
-    expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.querySelector('.rx-dialog-pane')).toBeNull();
   });
 
   it('草稿行 view-action 只 emit 不打开编辑对话框', async () => {
@@ -1529,7 +1527,7 @@ describe('EntityList（真实组件）', () => {
       inner.emit('checkbox_state_change', { col: 1, row: 1, checked: true });
     });
     fireEvent.click(
-      [...document.querySelectorAll('.rxdb-dialog-pane button')].find(b => b.textContent?.trim() === '确认添加')!
+      [...document.querySelectorAll('.rx-dialog-pane button')].find(b => b.textContent?.trim() === '确认添加')!
     );
     await waitFor(() => {
       expect(outer.records.length).toBe(2);
@@ -1542,7 +1540,7 @@ describe('EntityList（真实组件）', () => {
     await FLUSH();
 
     expect(viewed).toHaveLength(1);
-    expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.querySelector('.rx-dialog-pane')).toBeNull();
   });
 
   it('新增对话框：+ 新增 打开 create 详情对话框，保存后列表刷新', async () => {
@@ -1553,24 +1551,24 @@ describe('EntityList（真实组件）', () => {
 
     fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.includes('+ 新增'))!);
     await waitFor(() => {
-      const dialog = document.querySelector('.rxdb-dialog-pane');
+      const dialog = document.querySelector('.rx-dialog-pane');
       expect(dialog?.textContent).toContain('新建Todo');
       expect(dialog?.querySelector('[role="tab"]')).toBeTruthy();
     });
 
     // create 模式：填必填字段（Todo.title 非必填）→ 保存 → 关闭并落库
-    const titleInput = [...document.querySelectorAll('.rxdb-dialog-pane [data-field="title"] input')][0] as
+    const titleInput = [...document.querySelectorAll('.rx-dialog-pane [data-field="title"] input')][0] as
       HTMLInputElement | undefined;
     fireEvent.change(titleInput!, { target: { value: 'created-via-dialog' } });
     fireEvent.click(
-      [...document.querySelectorAll('.rxdb-dialog-pane button')].find(b => b.textContent?.trim() === '保存')!
+      [...document.querySelectorAll('.rx-dialog-pane button')].find(b => b.textContent?.trim() === '保存')!
     );
 
     await waitFor(async () => {
       expect(await findTitles()).toContain('created-via-dialog');
     });
     await waitFor(() => {
-      expect(document.querySelector('.rxdb-dialog-pane')).toBeNull();
+      expect(document.querySelector('.rx-dialog-pane')).toBeNull();
     });
   });
 
@@ -1587,15 +1585,15 @@ describe('EntityList（真实组件）', () => {
 
     fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.includes('+ 新增'))!);
     await waitFor(() => {
-      expect(document.querySelector('.rxdb-dialog-pane')).toBeTruthy();
+      expect(document.querySelector('.rx-dialog-pane')).toBeTruthy();
     });
 
     fireEvent.change(
-      [...document.querySelectorAll('.rxdb-dialog-pane [data-field="title"] input')][0] as HTMLInputElement,
+      [...document.querySelectorAll('.rx-dialog-pane [data-field="title"] input')][0] as HTMLInputElement,
       { target: { value: 'draft-child' } }
     );
     fireEvent.click(
-      [...document.querySelectorAll('.rxdb-dialog-pane button')].find(b => b.textContent?.trim() === '保存')!
+      [...document.querySelectorAll('.rx-dialog-pane button')].find(b => b.textContent?.trim() === '保存')!
     );
 
     // 级联新增：父关系 add + 本地草稿并入列表（不写 DB）
@@ -1803,15 +1801,15 @@ describe('EntityList（真实组件）', () => {
 
       fireEvent.click([...container.querySelectorAll('button')].find(b => b.textContent?.includes('+ 新增'))!);
       await waitFor(() => {
-        expect(document.querySelector('.rxdb-dialog-pane')).toBeTruthy();
+        expect(document.querySelector('.rx-dialog-pane')).toBeTruthy();
       });
 
       fireEvent.change(
-        [...document.querySelectorAll('.rxdb-dialog-pane [data-field="title"] input')][0] as HTMLInputElement,
+        [...document.querySelectorAll('.rx-dialog-pane [data-field="title"] input')][0] as HTMLInputElement,
         { target: { value: 'should-not-save' } }
       );
       fireEvent.click(
-        [...document.querySelectorAll('.rxdb-dialog-pane button')].find(b => b.textContent?.trim() === '保存')!
+        [...document.querySelectorAll('.rx-dialog-pane button')].find(b => b.textContent?.trim() === '保存')!
       );
 
       await FLUSH();

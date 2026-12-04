@@ -16,8 +16,8 @@
  */
 
 import { isEqual, isSymbol } from '@aiao/utils';
-import { getEntityMetadata, getEntityStatus } from '../rxdb-utils.js';
-import { ENTITY_MANAGER } from '../rxdb.private.js';
+import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
+import { ENTITY_MANAGER } from '../rx.private.js';
 import { EntityInstanceType, EntityType, RxDBEntityId } from './entity.interface.js';
 import { PropertyType, RelationKind } from './metadata-options.interface.js';
 

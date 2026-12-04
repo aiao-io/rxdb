@@ -1,6 +1,6 @@
 import type { SyncState } from '@aiao/rx';
 import { useCallback, useSyncExternalStore } from 'react';
-import { useRxDB } from './rxdb-react.js';
+import { useRxDB } from './rx-react.js';
 
 /**
  * {@link useSyncState} 在当前 render 返回的同步状态快照。

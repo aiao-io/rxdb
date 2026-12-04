@@ -4,7 +4,7 @@ import { EntityStaticType, EntityType } from '../entity/entity.interface.js';
  * 数据仓库管理接口
  *
  * 一个 {@link IRepository} 对应**一个**实体的所有 CRUD + 查询能力。
- * 适配器（`rxdb-adapter-sqlite` / `-pglite` / `-supabase` / `-sqliteai`）
+ * 适配器（`rx-adapter-sqlite` / `-pglite` / `-supabase` / `-sqliteai`）
  * 通过 {@link AdapterRepositoryConstructor} 提供本接口的实现，
  * `Repository`（{@link Repository}）则把"同步 + 事务 + 缓存"叠加上去。
  *

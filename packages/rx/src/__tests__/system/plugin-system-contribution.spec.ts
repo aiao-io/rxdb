@@ -23,10 +23,10 @@ import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
-import type { RxDBSystemContribution } from '../../rxdb-plugin-system.js';
-import type { Plugin } from '../../rxdb-plugin.js';
-import type { MigrationType } from '../../rxdb.interface.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { RxDBSystemContribution } from '../../rx-plugin-system.js';
+import type { Plugin } from '../../rx-plugin.js';
+import type { MigrationType } from '../../rx.interface.js';
 import { RxDB } from '../../RxDB.js';
 import { capabilityWatermarkName, UnclaimedRxDBCapabilityError } from '../../system/capability-watermark.js';
 import { RxDBMigration } from '../../system/migration.js';
@@ -66,7 +66,7 @@ class UserOwnedProbeState extends EntityBase {
 }
 
 const PROBE_MIGRATION_NAME = '0001-probe-capability';
-const PROBE_PACKAGE = '@aiao/rxdb-plugin-probe';
+const PROBE_PACKAGE = '@aiao/rx-plugin-probe';
 
 const probeMigration: MigrationType = {
   name: PROBE_MIGRATION_NAME,
@@ -112,7 +112,7 @@ const PROBE_CLAIM_ROW = capabilityWatermarkName({
 const GHOST_CLAIM_ROW = capabilityWatermarkName({
   capability: 'ghost',
   version: 2,
-  packageSpecifier: '@example/rxdb-plugin-ghost'
+  packageSpecifier: '@example/rx-plugin-ghost'
 });
 
 const createRepository = <T extends EntityType>(rows: InstanceType<T>[] = []): IRepository<T> => ({
@@ -383,7 +383,7 @@ describe('未认领能力守卫', () => {
     const database = createDatabase(adapter);
 
     await expect(database.connect(adapter.name)).rejects.toBeInstanceOf(UnclaimedRxDBCapabilityError);
-    await expect(database.connect(adapter.name)).rejects.toThrow('@example/rxdb-plugin-ghost');
+    await expect(database.connect(adapter.name)).rejects.toThrow('@example/rx-plugin-ghost');
     expect(adapter.createTablesCalls).toHaveLength(0);
   });
 

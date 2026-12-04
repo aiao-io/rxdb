@@ -21,7 +21,7 @@ export default defineConfig(({ command }) => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-admin-react',
+          bundleName: 'rx-admin-react',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -36,7 +36,7 @@ export default defineConfig(({ command }) => ({
     },
     lib: {
       entry: 'src/index.ts',
-      name: 'rxdb-admin-react',
+      name: 'rx-admin-react',
       fileName: 'index',
       formats: ['es' as const]
     },
@@ -51,7 +51,7 @@ export default defineConfig(({ command }) => ({
     conditions: ['@aiao/source']
   },
   test: {
-    name: 'rxdb-admin-react',
+    name: 'rx-admin-react',
     watch: false,
     globals: true,
     environment: 'happy-dom',

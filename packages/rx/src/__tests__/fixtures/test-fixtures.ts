@@ -4,7 +4,7 @@
  * 提供创建测试数据的工厂函数，确保测试数据一致性
  */
 
-import { uuid } from '../../rxdb-utils.js';
+import { uuid } from '../../rx-utils.js';
 import type { Post, Tag, User } from './test-entities.js';
 
 /**

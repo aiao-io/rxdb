@@ -487,7 +487,7 @@ async function closeConnection(connection: SQLiteConnection): Promise<void> {
       firstError = error;
       failed = true;
     } else {
-      console.error('[rxdb-adapter-wa-sqlite] VFS 关闭失败：', error);
+      console.error('[rx-adapter-wa-sqlite] VFS 关闭失败：', error);
     }
   }
   if (failed) throw firstError;

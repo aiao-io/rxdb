@@ -1,7 +1,7 @@
 /**
  * @fileoverview `@aiao/rx-adapter-sqlite-wasm` 包入口。
  *
- * 浏览器侧 @subframe7536/sqlite-wasm 适配器。结构与 `rxdb-adapter-wa-sqlite` 一一对应，
+ * 浏览器侧 @subframe7536/sqlite-wasm 适配器。结构与 `rx-adapter-wa-sqlite` 一一对应，
  * 只是底层 SQLite 实现换成 sqlite-wasm + 派生 VFS 加载逻辑。
  *
  * 入口分层：

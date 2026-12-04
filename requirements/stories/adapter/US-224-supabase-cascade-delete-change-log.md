@@ -88,9 +88,9 @@ INVEST 检查清单:
   一起回滚，不能污染后续调用。
 - 外键动作可删除调用方按 RLS 看不到的行。完整 `OLD` 进入日志沿用现有触发器模式的可读边界，
   不只暴露 id；业务表 RLS 不等于日志的逐行授权隔离。需要隔离日志读取的应用必须另行限制日志访问。
-- 部署先在同一数据库事务中按 02 → 04 更新 `docker/sql/02-rxdb-sync-functions.sql` 与 `04-rxdb-utils-functions.sql`
+- 部署先在同一数据库事务中按 02 → 04 更新 `docker/sql/02-rx-sync-functions.sql` 与 `04-rx-utils-functions.sql`
   并一起提交，再升级客户端；不能原子执行时须在维护窗口禁止写入，避免新触发器与旧 RPC 混用。
-  `01-rxdb-system-tables.sql` 无变化。升级与边界见[迁移说明](../../../website/docs/migration/supabase-update-push.md)。
+  `01-rx-system-tables.sql` 无变化。升级与边界见[迁移说明](../../../website/docs/migration/supabase-update-push.md)。
 
 ## 验证记录
 
@@ -106,8 +106,8 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `docker/sql/02-rxdb-sync-functions.sql` — 实际 DELETE 与完整 `OLD` 捕获
-- `docker/sql/04-rxdb-utils-functions.sql` — 删除上下文、回执与快照收口、源日志与隐式日志顺序、事务设置恢复
+- `docker/sql/02-rx-sync-functions.sql` — 实际 DELETE 与完整 `OLD` 捕获
+- `docker/sql/04-rx-utils-functions.sql` — 删除上下文、回执与快照收口、源日志与隐式日志顺序、事务设置恢复
 - `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql` — 复现段翻成正向断言
 - `packages/rx-adapter-supabase/src/__tests__/cascade-delete-sync.spec.ts` — 两客户端拉取与混合批次不复活回归
 - `packages/rx-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` — 39 个独立用例与 `all` 单事务组合执行入口

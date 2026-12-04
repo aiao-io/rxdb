@@ -15,19 +15,15 @@ type ConfigHook = (config: object, env: object) => unknown;
 
 describe('miniProgramVitePlugins', () => {
   it('微信：glue 改写、构建目标与代码包资源，不绑 realm（模块里有 globalThis）', () => {
-    expect(names('weapp')).toEqual([
-      'aiao-rxdb-taro:subframe-glue',
-      'aiao-rxdb-taro:build-target',
-      'aiao-rxdb-taro:assets'
-    ]);
+    expect(names('weapp')).toEqual(['aiao-rx-taro:subframe-glue', 'aiao-rx-taro:build-target', 'aiao-rx-taro:assets']);
   });
 
   it.each(['tt', 'alipay'] as const)('%s：另把产物里的 globalThis 绑到真实全局对象', platform => {
     expect(names(platform)).toEqual([
-      'aiao-rxdb-taro:subframe-glue',
-      'aiao-rxdb-taro:build-target',
-      'aiao-rxdb-taro:realm',
-      'aiao-rxdb-taro:assets'
+      'aiao-rx-taro:subframe-glue',
+      'aiao-rx-taro:build-target',
+      'aiao-rx-taro:realm',
+      'aiao-rx-taro:assets'
     ]);
   });
 

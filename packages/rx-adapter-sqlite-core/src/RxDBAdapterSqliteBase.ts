@@ -76,7 +76,7 @@ import {
 import { writeSqliteBackup } from './backup/sqlite-backup.js';
 import { releaseComlinkProxy } from './create_sqlite_client.js';
 import { generate_upsert_clause } from './entity/insert_sql.js';
-import { handle_rxdb_change } from './handle_rxdb_change.js';
+import { handle_rxdb_change } from './handle_rx_change.js';
 import { SqliteCoreKeyringStorage } from './keyring/sqlite-core-keyring-storage.js';
 import {
   dispatchQueryCacheRemoveEvents,
@@ -723,7 +723,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
         event.phase === 'query' ?
           `Failed to query ${event.tableName} change (rowIds: ${event.rowIds})`
         : `Error processing ${event.tableName} change event`;
-      console.error(`[rxdb-adapter-sqlite-core] ${reason}:`, event.error);
+      console.error(`[rx-adapter-sqlite-core] ${reason}:`, event.error);
       return;
     }
     // 快照迭代：监听器里增删监听器不影响本次派发
@@ -731,7 +731,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
       try {
         listener(event);
       } catch (listenerError) {
-        console.error('[rxdb-adapter-sqlite-core] change-error listener threw:', listenerError);
+        console.error('[rx-adapter-sqlite-core] change-error listener threw:', listenerError);
       }
     }
   }
@@ -863,7 +863,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
    *
    * @example
    * ```typescript
-   * const handle = await showSaveFilePicker({ suggestedName: 'notes.rxdb-backup' });
+   * const handle = await showSaveFilePicker({ suggestedName: 'notes.rx-backup' });
    * const result = await adapter.backup(await handle.createWritable());
    * console.log(result.sha256);
    * ```
@@ -1163,9 +1163,9 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
           try {
             await client.execute('ROLLBACK;');
           } catch (rollbackError) {
-            console.error('[rxdb-adapter-sqlite-core] system migration ROLLBACK failed:', rollbackError);
+            console.error('[rx-adapter-sqlite-core] system migration ROLLBACK failed:', rollbackError);
             await this.#invalidateClient(client).catch(disconnectError => {
-              console.error('[rxdb-adapter-sqlite-core] failed to discard system migration client:', disconnectError);
+              console.error('[rx-adapter-sqlite-core] failed to discard system migration client:', disconnectError);
             });
           }
         }
@@ -1924,7 +1924,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
       const client = await this.#client();
       if (await client.rollbackOrphanTransaction?.()) {
         console.warn(
-          `[rxdb-adapter-sqlite-core] ${this.name}: rolled back a transaction left open on the shared connection`
+          `[rx-adapter-sqlite-core] ${this.name}: rolled back a transaction left open on the shared connection`
         );
       }
       return task();
@@ -2074,7 +2074,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
         // `branchRepository.find()` → `adapter.query()`，而本函数已经跑在 `#queue.addTask`
         // 的事务任务里（并发度 1）—— 翻转后 `query()` 一律重新入队，会排在自己身后永久挂起。
         // 而 `transactionLog` 默认 true，于是**每一个默认事务**都会挂，不是边缘场景。
-        // 绊线门禁：`rxdb-adapter-sqlite-wasm/src/__tests__/transaction-log-prelude.spec.ts`。
+        // 绊线门禁：`rx-adapter-sqlite-wasm/src/__tests__/transaction-log-prelude.spec.ts`。
         // 读失败走下面的回滚：事务此刻已开。
         const currentBranchId = await read_current_branch_id(executor, this.tableSet);
         log_begin = generate_table_set_trigger_sql(this, this.tableSet, currentBranchId, transactionId);
@@ -2093,7 +2093,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
       try {
         this.rxdb.dispatchEvent(new TransactionCommitEvent(transactionEventId));
       } catch (listenerError) {
-        console.error('[rxdb-adapter-sqlite-core] TRANSACTION_COMMIT listener threw:', listenerError);
+        console.error('[rx-adapter-sqlite-core] TRANSACTION_COMMIT listener threw:', listenerError);
       }
       return result as Awaited<ReturnType<T>>;
     } catch (error: unknown) {
@@ -2102,14 +2102,11 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
         try {
           await client.execute('ROLLBACK');
         } catch (rollbackError) {
-          console.error('[rxdb-adapter-sqlite-core] ROLLBACK failed after transaction error:', rollbackError);
+          console.error('[rx-adapter-sqlite-core] ROLLBACK failed after transaction error:', rollbackError);
           try {
             await this.#invalidateClient(client);
           } catch (disconnectError) {
-            console.error(
-              '[rxdb-adapter-sqlite-core] Failed to discard client after ROLLBACK failure:',
-              disconnectError
-            );
+            console.error('[rx-adapter-sqlite-core] Failed to discard client after ROLLBACK failure:', disconnectError);
           }
         }
       }
@@ -2117,7 +2114,7 @@ export abstract class RxDBAdapterSqliteBase extends RxDBAdapterLocalBase impleme
         try {
           this.rxdb.dispatchEvent(new TransactionRollbackEvent(transactionEventId));
         } catch (listenerError) {
-          console.error('[rxdb-adapter-sqlite-core] TRANSACTION_ROLLBACK listener threw:', listenerError);
+          console.error('[rx-adapter-sqlite-core] TRANSACTION_ROLLBACK listener threw:', listenerError);
         }
       }
       // 事务体的错误**原样**冒泡。包装成 RxDBAdapterSqliteError 只保下文案，原型、`code`

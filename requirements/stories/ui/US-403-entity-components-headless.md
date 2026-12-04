@@ -56,7 +56,7 @@ tags: [ui, headless, rx-model, cross-framework, customization]
 
 ### In Scope
 
-- `packages/rx-model` 与 `packages/rxdb-model-{angular,react,vue}` 的实体组件能力。
+- `packages/rx-model` 与 `packages/rx-model-{angular,react,vue}` 的实体组件能力。
 - EntityForm 的字段状态、模式、输入解析、校验、提交、取消及输入数据重置。
 - QueryBuilder 的查询状态、分组与规则操作、字段和操作符选择、值变更、校验及查询输出。
 - EntityList 的查询、排序、分页、选择和已有增删改动作；已有能力约束、撤销/重做及手动排序行为随逻辑一起保留。

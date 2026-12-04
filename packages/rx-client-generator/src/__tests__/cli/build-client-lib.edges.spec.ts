@@ -21,7 +21,7 @@ describe('buildClientLibrary edge guards', () => {
   });
 
   const setupEntity = async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-build-edge-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-build-edge-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -42,7 +42,7 @@ describe('buildClientLibrary edge guards', () => {
   it('rejects invalid JSON manifest', async () => {
     const { entityFile, outDir } = await setupEntity();
     await mkdir(outDir, { recursive: true });
-    await writeFile(path.join(outDir, '.rxdb-client-generator-manifest.json'), '{not-json', 'utf8');
+    await writeFile(path.join(outDir, '.rx-client-generator-manifest.json'), '{not-json', 'utf8');
     await expect(buildClientLibrary({ entities: [entityFile], outDir, splitFiles: false })).rejects.toThrow(
       /Invalid generator manifest/
     );
@@ -52,7 +52,7 @@ describe('buildClientLibrary edge guards', () => {
     const { entityFile, outDir } = await setupEntity();
     await mkdir(outDir, { recursive: true });
     await writeFile(
-      path.join(outDir, '.rxdb-client-generator-manifest.json'),
+      path.join(outDir, '.rx-client-generator-manifest.json'),
       JSON.stringify({ version: 2, files: ['a.js'] }),
       'utf8'
     );
@@ -61,7 +61,7 @@ describe('buildClientLibrary edge guards', () => {
     );
 
     await writeFile(
-      path.join(outDir, '.rxdb-client-generator-manifest.json'),
+      path.join(outDir, '.rx-client-generator-manifest.json'),
       JSON.stringify({ version: 1, files: ['a.js', 'a.js'] }),
       'utf8'
     );
@@ -74,7 +74,7 @@ describe('buildClientLibrary edge guards', () => {
     const { entityFile, outDir } = await setupEntity();
     await mkdir(outDir, { recursive: true });
     await writeFile(
-      path.join(outDir, '.rxdb-client-generator-manifest.json'),
+      path.join(outDir, '.rx-client-generator-manifest.json'),
       JSON.stringify({ version: 1, files: ['../escape.js'] }),
       'utf8'
     );
@@ -84,7 +84,7 @@ describe('buildClientLibrary edge guards', () => {
   });
 
   const setupNamedEntity = async (entityName: string) => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-build-edge-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-build-edge-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -122,7 +122,7 @@ describe('buildClientLibrary edge guards', () => {
 
   // 两个仅大小写不同的实体在大小写不敏感的 FS 上写同一个文件；精确大小写的去重放行了它。
   it('rejects two entities whose output files differ only by case', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-build-edge-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-build-edge-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -152,7 +152,7 @@ describe('buildClientLibrary edge guards', () => {
       buildClientLibrary({ entities: [entityFile], outDir, splitFiles: false })
     ]);
     expect(await pathExists(path.join(outDir, 'index.js'))).toBe(true);
-    const manifest = JSON.parse(await readFile(path.join(outDir, '.rxdb-client-generator-manifest.json'), 'utf8'));
+    const manifest = JSON.parse(await readFile(path.join(outDir, '.rx-client-generator-manifest.json'), 'utf8'));
     expect(manifest.version).toBe(1);
     expect(manifest.files).toEqual(expect.arrayContaining(['index.js', 'index.d.ts']));
   });

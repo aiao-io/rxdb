@@ -5,7 +5,7 @@ import { UpdateDataCache, type UpdateClassification } from '../../query/merge-up
 import type { RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rxdb-events.js';
+import type { RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
 import type { RxDB } from '../../RxDB.js';
 
 class Item {

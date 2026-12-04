@@ -109,7 +109,7 @@ tags: [core, sortable, grouping, model, rx-model, tree, demo]
 - core 没有统一的创建 / 更新边界，可挂的共同点与 US-027 的判定点相同：门面 `Repository.create` / `Repository.update`
   （`EntityManager.create` / `update`、单实体 `save()` 经它们）与 `EntityManager.mutations`（多实体 / 级联 `save()`、`saveMany` 经它）。
   挂在门面层，同步拉取（`mergeChanges`）与 history 回放（`switchBranch`）天然绕过，正合「非用户来源原样写入」；不挂各适配器的
-  `rxdb_adapter_mutations`（每个适配器一份，且会拦到插件经执行器发起的写）。`mutations` 路径的补键要写到实体上，让
+  `rx_adapter_mutations`（每个适配器一份，且会拦到插件经执行器发起的写）。`mutations` 路径的补键要写到实体上，让
   `getEntityStatus(entity).patch` 带上它；`Repository.update` 是显式 patch，两条路径实现不同。plan 给出覆盖证明。
 - core 写路径上没有 JS 侧非空 / `required` 校验（`validateEntityFieldValue` 只在 rx-model 表单里调用），非空只由 DDL 保证，
   补键先于 SQL 生成即先于非空校验。

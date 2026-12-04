@@ -6,8 +6,8 @@ import { getFingerprintByEntities, getFingerprintPrimitive } from '../../reposit
 import type { FindByCursorOptions } from '../../repository/query-options.interface.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
 import { QueryManager } from '../../repository/QueryManager.js';
-import { EntityLocalUpdatedEvent } from '../../rxdb-events.js';
-import { getEntityStatus } from '../../rxdb-utils.js';
+import { EntityLocalUpdatedEvent } from '../../rx-events.js';
+import { getEntityStatus } from '../../rx-utils.js';
 import { createTestDB, flushMicrotasks } from '../fixtures/test-db-setup.js';
 import { User } from '../fixtures/test-entities.js';
 

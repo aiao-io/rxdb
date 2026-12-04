@@ -131,7 +131,7 @@ function everyEvent(): readonly RxDBEvent[] {
  * ## 顺序为什么是承重的
  *
  * `RxDB.dispatchEvent()` 在**事务打开期间**会把非事务事件压进队列，等 COMMIT 才排空
- * （`rxdb.transaction.ts` 的 `handleTransactionCommit`），ROLLBACK 则直接丢弃。
+ * （`rx.transaction.ts` 的 `handleTransactionCommit`），ROLLBACK 则直接丢弃。
  * 所以事务三类排在最后，并且 BEGIN 与 COMMIT / ROLLBACK **成对闭合**：
  *
  * - 先发完全部非事务事件——此时事务栈是空的，它们立即抵达监听器；

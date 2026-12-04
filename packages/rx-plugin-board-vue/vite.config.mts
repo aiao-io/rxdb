@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-board-vue',
+          bundleName: 'rx-plugin-board-vue',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -35,7 +35,7 @@ export default defineConfig(() => ({
     },
     lib: {
       entry: 'src/index.ts',
-      name: 'rxdb-plugin-board-vue',
+      name: 'rx-plugin-board-vue',
       fileName: 'index',
       // 样式资产入口是 `./board-view.css` 子路径（与 React / Angular 绑定同名），lib 默认会命名为 index.css
       cssFileName: 'board-view',
@@ -47,7 +47,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-plugin-board-vue',
+    name: 'rx-plugin-board-vue',
     watch: false,
     globals: true,
     testTimeout: 15000,

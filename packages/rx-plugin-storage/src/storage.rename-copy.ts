@@ -215,7 +215,7 @@ async function renameDirectoryWithCopy(host: StorageFileOpsHost, plan: Directory
   const { sourcePath, targetPath, targetExists, moves, targetMetas } = plan;
   const backupJournal: DirectoryCopyJournal = { files: [], createdDirectories: [] };
   const progress: DirectoryCopyRenameProgress = {
-    backupPath: targetExists ? `/.rxdb-storage-journal-${Date.now()}-${randomToken()}` : null,
+    backupPath: targetExists ? `/.rx-storage-journal-${Date.now()}-${randomToken()}` : null,
     copyJournal: { files: [], createdDirectories: [] },
     removedTargetMetas: [],
     attemptedMoves: []

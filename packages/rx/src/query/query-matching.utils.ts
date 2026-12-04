@@ -2,7 +2,7 @@ import { get, isEqual } from '@aiao/utils';
 import { OrderBy } from '../repository/query-options.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
-import { deterministicStringify } from '../rxdb-utils.js';
+import { deterministicStringify } from '../rx-utils.js';
 import { RxDBError } from '../RxDBError.js';
 
 /**

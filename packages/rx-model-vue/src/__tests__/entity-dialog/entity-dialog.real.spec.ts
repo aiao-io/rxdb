@@ -8,21 +8,21 @@ import { ENTITY_DIALOG_CONTEXT } from '../../entity-dialog/dialog-context';
  * EntityDialog —— **真实组件源码**（对齐 Angular 侧，覆盖率补充）。
  *
  * EntityDetail 的模板宿主组件：覆盖对话框模式（注入对话框上下文）下的
- * 标题栏渲染、全屏切换（真实 `.rxdb-dialog-pane` 样式写入）、边缘拖拽缩放、
+ * 标题栏渲染、全屏切换（真实 `.rx-dialog-pane` 样式写入）、边缘拖拽缩放、
  * 关闭（closeRequested + 上下文 close）与非对话框模式的裸投影渲染。
  * 拖拽/缩放走真实 mousedown/mousemove/mouseup 事件链。
  */
 
 const FLUSH = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0));
 
-/** 对话框上下文宿主：provide 上下文 + 渲染在 .rxdb-dialog-pane 里（等价 CDK overlay pane）。 */
+/** 对话框上下文宿主：provide 上下文 + 渲染在 .rx-dialog-pane 里（等价 CDK overlay pane）。 */
 const DialogContextHost = defineComponent({
   props: {
     close: { type: Function as PropType<(result?: unknown) => unknown>, required: false, default: undefined }
   },
   setup(props, { slots }) {
     provide(ENTITY_DIALOG_CONTEXT, { close: props.close ?? (() => undefined) });
-    return () => h('div', { class: 'rxdb-dialog-pane' }, slots.default?.());
+    return () => h('div', { class: 'rx-dialog-pane' }, slots.default?.());
   }
 });
 
@@ -47,7 +47,7 @@ describe('EntityDialog（真实组件）', () => {
     });
     await FLUSH();
     const dialog = wrapper.findComponent(EntityDialog);
-    const pane = wrapper.find('.rxdb-dialog-pane').element as HTMLElement;
+    const pane = wrapper.find('.rx-dialog-pane').element as HTMLElement;
     return { wrapper, dialog, pane };
   }
 
@@ -169,7 +169,7 @@ describe('EntityDialog（分支收尾）', () => {
     });
     await FLUSH();
     const dialog = wrapper.findComponent(EntityDialog);
-    const pane = wrapper.find('.rxdb-dialog-pane').element as HTMLElement;
+    const pane = wrapper.find('.rx-dialog-pane').element as HTMLElement;
     return { wrapper, dialog, pane };
   }
 
@@ -236,7 +236,7 @@ describe('EntityDialog（分支收尾）', () => {
       attachTo: document.body
     });
     const dialog = wrapper.findComponent(EntityDialog);
-    const pane = wrapper.find('.rxdb-dialog-pane').element as HTMLElement;
+    const pane = wrapper.find('.rx-dialog-pane').element as HTMLElement;
     const vm = dialog.vm as unknown as { toggleFullscreen(): void; isFullscreen: boolean };
 
     // pane 初始化前切全屏：#savedPaneState 不会被写入

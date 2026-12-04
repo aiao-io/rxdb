@@ -80,7 +80,7 @@ const withArchiveFile = async <T>(run: (path: string) => Promise<T>): Promise<T>
   const node = nodeProcess();
   const { join } = node.getBuiltinModule('node:path');
   const { mkdtempSync, rmSync } = node.getBuiltinModule('node:fs');
-  const directory = mkdtempSync(join(node.getBuiltinModule('node:os').tmpdir(), 'rxdb-backup-memory-'));
+  const directory = mkdtempSync(join(node.getBuiltinModule('node:os').tmpdir(), 'rx-backup-memory-'));
   try {
     return await run(join(directory, 'archive.rxdb'));
   } finally {

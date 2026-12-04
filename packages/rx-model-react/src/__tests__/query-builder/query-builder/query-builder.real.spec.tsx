@@ -74,7 +74,7 @@ describe('QueryBuilder（真实组件）', () => {
     addFirstRule(host);
 
     expect(host.container.textContent).not.toContain('还没有任何查询条件');
-    expect(host.container.querySelector('.rxdb-query-group')).toBeTruthy();
+    expect(host.container.querySelector('.rx-query-group')).toBeTruthy();
   });
 
   it('规则变化时 emit RxDB 查询结构', () => {
@@ -118,7 +118,7 @@ describe('QueryBuilder（真实组件）', () => {
 
   it('Escape 键在有规则时清空，无规则时不拦截', () => {
     addFirstRule(host);
-    const builder = host.container.querySelector('.rxdb-query-builder') as HTMLElement;
+    const builder = host.container.querySelector('.rx-query-builder') as HTMLElement;
 
     // fireEvent 返回 false 表示事件被 preventDefault 拦截
     const withRules = fireEvent.keyDown(builder, { key: 'Escape' });
@@ -136,10 +136,10 @@ describe('QueryBuilder（真实组件）', () => {
       [...host.container.querySelectorAll('button')].find(b => b.textContent?.includes('+ 分组')) as HTMLElement
     );
     // 嵌套子组渲染（2 个组容器）
-    expect(host.container.querySelectorAll('.rxdb-query-group').length).toBe(2);
+    expect(host.container.querySelectorAll('.rx-query-group').length).toBe(2);
 
     fireEvent.click([...host.container.querySelectorAll('button')].find(b => b.title === '删除组') as HTMLElement);
-    expect(host.container.querySelectorAll('.rxdb-query-group').length).toBe(1);
+    expect(host.container.querySelectorAll('.rx-query-group').length).toBe(1);
   });
 
   it('值输入变更反映到 emit 的查询里', () => {
@@ -168,7 +168,7 @@ describe('QueryBuilder（真实组件）', () => {
       } as RxDBQueryOutput<object>
     });
 
-    expect(container.querySelector('.rxdb-query-group')).toBeTruthy();
+    expect(container.querySelector('.rx-query-group')).toBeTruthy();
     expect((container.querySelector('input[placeholder="输入值"]') as HTMLInputElement).value).toBe('hello');
   });
 

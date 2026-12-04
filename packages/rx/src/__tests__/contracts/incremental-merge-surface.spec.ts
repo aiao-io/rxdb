@@ -20,7 +20,7 @@ import { ENTITY_STATIC_TYPES, type RxDBEntityId } from '../../entity/entity.inte
 import type { UpdateClassification, UpdateDataCache } from '../../index.js';
 import * as api from '../../index.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rxdb-events.js';
+import type { RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
 import { createHarnessQueryTask } from '../../testing/query-task-harness.js';
 
 /** 插件实现增量 merge 必须够得着的那批符号。 */

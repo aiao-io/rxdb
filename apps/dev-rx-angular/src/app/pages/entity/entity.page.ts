@@ -22,7 +22,7 @@ export interface EntityGroup {
 }
 
 /**
- * rxdb-model 实体浏览壳页（/entities，dashboard 同款两栏布局）：
+ * rx-model 实体浏览壳页（/entities，dashboard 同款两栏布局）：
  * 左侧为按 namespace 分组的实体目录（含计数），点击切换右侧列表；
  * 无子路由时自动重定向到首个实体。右侧由 `:namespace/:name` 子路由渲染实体列表。
  */

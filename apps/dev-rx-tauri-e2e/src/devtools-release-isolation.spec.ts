@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
  *
  * @remarks
  * 这里锁的是**源码结构**：`#[cfg(dev)]` 在 command 与窗口两侧一起消失、capability 只授
- * `rxdb-devtools` 且不继承 `main` 的 `core:default`。为什么是结构证据而不是去翻 release 二进制：
+ * `rx-devtools` 且不继承 `main` 的 `core:default`。为什么是结构证据而不是去翻 release 二进制：
  *
  * - release 二进制会把前端产物编进去，而主 app 的 JS bundle 里就有 `devtools_message` 这个
  *   `invoke` 命令名字符串（connector 侧传输适配器用）——拿 `strings` 去搜它必然命中，
@@ -50,15 +50,15 @@ const readCapability = (name: string): { windows: readonly string[]; permissions
 const libRs = (): string => readFileSync(join(SRC_TAURI, 'src', 'lib.rs'), 'utf8');
 
 describe('US-905 devtools 的 release 隔离（结构证据）', () => {
-  it('default capability 只授 main 窗口，不授 rxdb-devtools', () => {
+  it('default capability 只授 main 窗口，不授 rx-devtools', () => {
     const capability = readCapability('default.json');
     expect(capability.windows).toEqual(['main']);
-    expect(capability.windows).not.toContain('rxdb-devtools');
+    expect(capability.windows).not.toContain('rx-devtools');
   });
 
-  it('devtools capability 只授 rxdb-devtools，且不继承 main 的 core:default', () => {
+  it('devtools capability 只授 rx-devtools，且不继承 main 的 core:default', () => {
     const capability = readCapability('devtools.json');
-    expect(capability.windows).toEqual(['rxdb-devtools']);
+    expect(capability.windows).toEqual(['rx-devtools']);
     // 最小授权：只有 event 通道，没有 core:default —— 调试窗口拿不到 window 控制、SQL、filesystem。
     expect(capability.permissions).toEqual(['core:event:default']);
     expect(capability.permissions).not.toContain('core:default');

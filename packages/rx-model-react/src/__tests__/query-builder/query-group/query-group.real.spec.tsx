@@ -269,7 +269,7 @@ describe('QueryGroup（真实组件）', () => {
 
   it('规则列表与空态按内容切换', () => {
     const withRules = renderGroup({ rules: [rule('r1')] as never });
-    expect(withRules.container.querySelector('.rxdb-query-rule')).toBeTruthy();
+    expect(withRules.container.querySelector('.rx-query-rule')).toBeTruthy();
     expect(withRules.container.textContent).not.toContain('暂无条件');
 
     const empty = renderGroup({ rules: [] });
@@ -292,7 +292,7 @@ describe('QueryGroup（真实组件）', () => {
 
     fireEvent.click(buttonByTitle(withRules.container, '收起')!);
 
-    expect(withRules.container.querySelector('.rxdb-query-rule')).toBeNull();
+    expect(withRules.container.querySelector('.rx-query-rule')).toBeNull();
     expect(buttonByText(withRules.container, '+ 条件')).toBeUndefined();
     expect(buttonByText(withRules.container, '+ 分组')).toBeUndefined();
     expect(buttonByTitle(withRules.container, '删除组')).toBeUndefined();
@@ -300,7 +300,7 @@ describe('QueryGroup（真实组件）', () => {
 
     fireEvent.click(buttonByTitle(withRules.container, '展开')!);
     expect(buttonByTitle(withRules.container, '收起')).toBeTruthy();
-    expect(withRules.container.querySelector('.rxdb-query-rule')).toBeTruthy();
+    expect(withRules.container.querySelector('.rx-query-rule')).toBeTruthy();
   });
 
   it('模板按钮点击：OR 切换组合器、+ 条件 / + 分组 / ✕ 透传事件', () => {
@@ -327,7 +327,7 @@ describe('QueryGroup（真实组件）', () => {
     const h = renderGroup({ rules: [rule('r1'), sub] as never });
 
     // 外层 + 内层共 2 个组容器
-    expect(h.container.querySelectorAll('.rxdb-query-group').length).toBe(2);
+    expect(h.container.querySelectorAll('.rx-query-group').length).toBe(2);
   });
 
   it('onAddRule 首个字段为 keyValue 时默认 null 操作符', () => {
@@ -355,7 +355,7 @@ describe('QueryGroup（真实组件）', () => {
         handler.start('r1');
         handler.over('r2', 'before', true, 0);
       });
-      const rows = [...h.container.querySelectorAll<HTMLElement>('.rxdb-drag-item')];
+      const rows = [...h.container.querySelectorAll<HTMLElement>('.rx-drag-item')];
       expect(rows[0].classList.contains('dragging')).toBe(true);
       expect(rows[1].classList.contains('drop-target-before')).toBe(true);
       expect(rows[1].classList.contains('drop-target-after')).toBe(false);
@@ -363,7 +363,7 @@ describe('QueryGroup（真实组件）', () => {
       act(() => {
         handler.over('r2', 'after', true, 0);
       });
-      const after = [...h.container.querySelectorAll<HTMLElement>('.rxdb-drag-item')];
+      const after = [...h.container.querySelectorAll<HTMLElement>('.rx-drag-item')];
       expect(after[1].classList.contains('drop-target-after')).toBe(true);
       expect(after[1].classList.contains('drop-target-before')).toBe(false);
     });
@@ -378,13 +378,13 @@ describe('QueryGroup（真实组件）', () => {
         handler.start('r1');
         handler.over('r1', 'before', false, 0);
       });
-      let rows = [...h.container.querySelectorAll<HTMLElement>('.rxdb-drag-item')];
+      let rows = [...h.container.querySelectorAll<HTMLElement>('.rx-drag-item')];
       expect(rows[0].classList.contains('drop-invalid')).toBe(true);
 
       act(() => {
         handler.over('sub', 'into', true, 0);
       });
-      rows = [...h.container.querySelectorAll<HTMLElement>('.rxdb-drag-item')];
+      rows = [...h.container.querySelectorAll<HTMLElement>('.rx-drag-item')];
       expect(rows[1].classList.contains('drop-target-into')).toBe(true);
     });
   });
@@ -393,7 +393,7 @@ describe('QueryGroup（真实组件）', () => {
     it('onItemDragStart：有 dataTransfer 时设置数据与拖拽图像并 start', () => {
       const handler = new QueryDragDropHandler(() => undefined);
       const h = renderGroup({ rules: [rule('r1')] as never }, { handler });
-      const handle = h.container.querySelector('.rxdb-drag-item span[draggable="true"]') as HTMLElement;
+      const handle = h.container.querySelector('.rx-drag-item span[draggable="true"]') as HTMLElement;
       const dt = { effectAllowed: '', dropEffect: '', setData: vi.fn(), setDragImage: vi.fn() };
 
       act(() => {
@@ -410,7 +410,7 @@ describe('QueryGroup（真实组件）', () => {
       const props = { rules: [rule('r1'), rule('r2')] as never };
       const h = renderGroup(props, { handler });
       act(() => handler.start('r1'));
-      const row = h.container.querySelectorAll('.rxdb-drag-item')[1] as HTMLElement;
+      const row = h.container.querySelectorAll('.rx-drag-item')[1] as HTMLElement;
 
       row.getBoundingClientRect = () =>
         ({ top: 0, bottom: 100, height: 100, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
@@ -433,7 +433,7 @@ describe('QueryGroup（真实组件）', () => {
       const props = { rules: [rule('r1')] as never };
       const h = renderGroup(props, { handler });
       act(() => handler.start('r1'));
-      const row = h.container.querySelector('.rxdb-drag-item') as HTMLElement;
+      const row = h.container.querySelector('.rx-drag-item') as HTMLElement;
       row.getBoundingClientRect = () =>
         ({ top: 0, bottom: 100, height: 100, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
 
@@ -449,7 +449,7 @@ describe('QueryGroup（真实组件）', () => {
     it('onItemDragLeave：relatedTarget 在内不清空，在外或为空清空', () => {
       const handler = new QueryDragDropHandler(() => undefined);
       const h = renderGroup({ rules: [rule('r1')] as never }, { handler });
-      const row = h.container.querySelector('.rxdb-drag-item') as HTMLElement;
+      const row = h.container.querySelector('.rx-drag-item') as HTMLElement;
       act(() => {
         handler.start('r1');
         handler.over('r1', 'before', false, 0);
@@ -479,7 +479,7 @@ describe('QueryGroup（真实组件）', () => {
         handler.start('r1');
         handler.over('r3', 'before', true, 0);
       });
-      const row3 = h.container.querySelectorAll('.rxdb-drag-item')[2] as HTMLElement;
+      const row3 = h.container.querySelectorAll('.rx-drag-item')[2] as HTMLElement;
       act(() => {
         dispatchDrag(row3, makeDragEvent('drop'));
       });
@@ -490,7 +490,7 @@ describe('QueryGroup（真实组件）', () => {
         handler.start('r3');
         handler.over('r1', 'after', true, 0);
       });
-      const row1 = h.container.querySelectorAll('.rxdb-drag-item')[0] as HTMLElement;
+      const row1 = h.container.querySelectorAll('.rx-drag-item')[0] as HTMLElement;
       act(() => {
         dispatchDrag(row1, makeDragEvent('drop'));
       });
@@ -509,7 +509,7 @@ describe('QueryGroup（真实组件）', () => {
         handler.start('r1');
         handler.over('sub', 'into', true, 0);
       });
-      const subRow = h.container.querySelectorAll('.rxdb-drag-item')[1] as HTMLElement;
+      const subRow = h.container.querySelectorAll('.rx-drag-item')[1] as HTMLElement;
       act(() => {
         dispatchDrag(subRow, makeDragEvent('drop'));
       });
@@ -523,7 +523,7 @@ describe('QueryGroup（真实组件）', () => {
       const handler = new QueryDragDropHandler(moveItemFn);
       const props = { rules: [rule('r1')] as never };
       const h = renderGroup(props, { handler });
-      const row = h.container.querySelector('.rxdb-drag-item') as HTMLElement;
+      const row = h.container.querySelector('.rx-drag-item') as HTMLElement;
 
       act(() => {
         dispatchDrag(row, makeDragEvent('drop'));
@@ -539,7 +539,7 @@ describe('QueryGroup（真实组件）', () => {
       // 此处覆盖同一条守卫的另一半。
       const handler = new QueryDragDropHandler(() => undefined);
       const h = renderGroup({ rules: [rule('r1')] as never }, { handler });
-      const handle = h.container.querySelector('.rxdb-drag-item span[draggable="true"]') as HTMLElement;
+      const handle = h.container.querySelector('.rx-drag-item span[draggable="true"]') as HTMLElement;
 
       act(() => {
         dispatchDrag(handle, makeDragEvent('dragstart', { dataTransfer: null }));

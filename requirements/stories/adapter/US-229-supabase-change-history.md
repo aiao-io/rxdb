@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 现状
 
-1. 分区实体在远端没有修改过程的正文记录。[`rxdb_log_change_trigger`](../../../docker/sql/02-rxdb-sync-functions.sql) 写分区日志时四个正文字段都置空：
+1. 分区实体在远端没有修改过程的正文记录。[`rxdb_log_change_trigger`](../../../docker/sql/02-rx-sync-functions.sql) 写分区日志时四个正文字段都置空：
 
    ```sql
    CASE WHEN v_is_bucketed THEN NULL ELSE v_patch END,
@@ -39,7 +39,7 @@ INVEST 检查清单:
 
 2. 未分区实体的日志带正文，但那是同步通道，不是受控的历史：`rxdb_change` 的未分区日志对全部已登录身份可读（[US-225](./US-225-supabase-sync-protocol-access-baseline.md)），不按行的编辑权限收窄。
 
-3. 日志不记操作者。`rxdb_change` 的列只有客户端自报的 `clientId` / `localId`，没有 `auth.uid()`（[`01-rxdb-system-tables.sql`](../../../docker/sql/01-rxdb-system-tables.sql)）。
+3. 日志不记操作者。`rxdb_change` 的列只有客户端自报的 `clientId` / `localId`，没有 `auth.uid()`（[`01-rx-system-tables.sql`](../../../docker/sql/01-rx-system-tables.sql)）。
 
 复验方式：第 1、3 点 grep 对应符号与建表语句；在 dev-rx-supabase 以 Alice 身份用「模拟服务端变更」编辑一件商品，Studio 里新的 `rxdb_change` 行只有区、实体与行 id。
 
@@ -52,7 +52,7 @@ INVEST 检查清单:
 - 覆盖所有登记同步的表：分区表与未分区表走同一套机制。
 - 读取：`SECURITY DEFINER` 的读取 RPC，只返回调用者**当前**有编辑权限的行的历史，并按列权限逐列脱敏。可见性按每条历史记录时的行（删除取前像）判定。
 - 编辑权限的判定交给部署方覆盖的函数，与 `rxdb_caller_buckets()` 同一模式。平台默认：未分区表按表级写权限，分区表按区；demo 按租户成员资格实现，与 `catalog_items_member_*` 策略同口径。
-- 生产升级：GRANT 写进参考 SQL，签名同步到 `production/rxdb-change-grants.sql`；迁移说明写在 `website/docs/migration/`。
+- 生产升级：GRANT 写进参考 SQL，签名同步到 `production/rx-change-grants.sql`；迁移说明写在 `website/docs/migration/`。
 - 适配器：`RxDBAdapterSupabase` 增加读历史的方法（补 TSDoc）。
 - demo：商品详情加「变更历史」，只对有编辑权限的成员显示。
 
@@ -124,10 +124,10 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `docker/sql/01-rxdb-system-tables.sql`、`docker/sql/production/rxdb-sync-access-upgrade.sql` — `rxdb_change_history`（全新安装与增量升级）
-- `docker/sql/02-rxdb-sync-functions.sql` — 直写的历史写入 `rxdb_record_change_history`
-- `docker/sql/04-rxdb-utils-functions.sql` — 推送与级联的历史写入、读取 RPC `rxdb_entity_history`、判定函数、`rxdb_batch_upsert` 生成列修正、GRANT
-- `docker/sql/production/rxdb-change-grants.sql` — 历史表与序列收权、读取 RPC 的签名与授权、内部函数收权
+- `docker/sql/01-rx-system-tables.sql`、`docker/sql/production/rx-sync-access-upgrade.sql` — `rxdb_change_history`（全新安装与增量升级）
+- `docker/sql/02-rx-sync-functions.sql` — 直写的历史写入 `rxdb_record_change_history`
+- `docker/sql/04-rx-utils-functions.sql` — 推送与级联的历史写入、读取 RPC `rxdb_entity_history`、判定函数、`rxdb_batch_upsert` 生成列修正、GRANT
+- `docker/sql/production/rx-change-grants.sql` — 历史表与序列收权、读取 RPC 的签名与授权、内部函数收权
 - `apps/dev-rx-supabase/supabase/catalog-demo.sql` — demo 的判定函数
 - `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`、`supabase.interface.ts` — `getEntityHistory`、`SupabaseEntityHistoryItem`、`SupabaseEntityHistoryOptions`
 - `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`、`run-supabase-sql-security-regressions.sh` — 回归用例 `change-history`

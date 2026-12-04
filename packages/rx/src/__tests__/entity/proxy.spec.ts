@@ -4,10 +4,10 @@ import { Entity } from '../../entity/entity.decorator.js';
 import type { RelationEntityObservable } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import { createEntityProxy as createProxy } from '../../entity/proxy.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
-import { getEntityMetadata, getEntityStatus } from '../../rxdb-utils.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import { getEntityMetadata, getEntityStatus } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 const { trackSharedRxDB } = registerRxDBTeardown();
 

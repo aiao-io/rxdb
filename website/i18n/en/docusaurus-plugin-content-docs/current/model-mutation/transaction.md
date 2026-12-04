@@ -1,6 +1,6 @@
 # Transaction events
 
-This page describes the transaction event mechanism in the current implementation. It is not an invitation to depend on a public `rxdb.transaction(...)` API from business code.
+This page describes the transaction event mechanism in the current implementation. It is not an invitation to depend on a public `rx.transaction(...)` API from business code.
 
 ## Summary
 

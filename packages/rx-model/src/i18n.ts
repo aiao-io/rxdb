@@ -25,7 +25,7 @@ export const defaultModelI18n = new I18n({
 
 /** 读取组件目录，应用配置的目录优先。 */
 export function modelText(key: string, params?: Record<string, unknown>, i18n: ModelI18n = defaultModelI18n): string {
-  return i18n.t(key, params, 'rxdb-model');
+  return i18n.t(key, params, 'rx-model');
 }
 
 const tableRuntimes = new WeakMap<object, ModelI18n>();

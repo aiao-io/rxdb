@@ -2,7 +2,7 @@
  * @fileoverview RxDB Client Generator CLI 接口定义
  * 命令行工具配置选项
  *
- * @module rxdb-client-generator/cli/interface
+ * @module rx-client-generator/cli/interface
  */
 
 import { RxDBClientGeneratorOptions } from '../core/RxDBClientGenerator.js';
@@ -33,7 +33,7 @@ export interface RxDBClientCLIentGeneratorOptions extends RxDBClientGeneratorOpt
    *
    * **裸包/子路径/`#imports` 与相对路径解析到同一个基准目录**，取决于**入口**，这份配置类型
    * 本身在 CLI 与 Vite 插件间共用，两边的基准目录并不相同：
-   * - CLI（`rxdb-client-generator.config.*` 配置文件）下，`build-client-lib.ts` 的
+   * - CLI（`rx-client-generator.config.*` 配置文件）下，`build-client-lib.ts` 的
    *   `loadRepositoryGenerators` 按**配置文件所在目录**建一个专用的 `jiti` 实例装载模块——
    *   `cli.ts` 的 `normalizeConfig` 只把相对路径改写成绝对路径（基准同样是配置文件目录），
    *   裸包/子路径/`#imports` 则原样保留字符串，实际解析被推迟到装载那一步，两者用的是

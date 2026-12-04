@@ -7,7 +7,7 @@
  */
 
 import type { EntityType } from '../entity/entity.interface.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import { RxDBError } from '../RxDBError.js';
 import { sha256Hex } from '../system/sha256.js';
 

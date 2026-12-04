@@ -3,7 +3,7 @@
  *
  * 真实 VTable 依赖 canvas 测量与浏览器渲染，happy-dom 里无法运行；
  * 组件真实 spec 只关心「表格引擎事件 → 组件 output」的桥接与列表渲染本身，
- * 因此打桩整个引擎：`FakeListTable` 只保留组件与 rxdb-model 表格助手调用到的
+ * 因此打桩整个引擎：`FakeListTable` 只保留组件与 rx-model 表格助手调用到的
  * 方法面（on / setRecords / getRecordByCell / updateTheme / release …），
  * 事件由测试经 {@link FakeListTable.emit} 按真实事件名驱动。
  *
@@ -214,7 +214,7 @@ export class FakeListTable {
 /**
  * `@visactor/vtable` 的替身模块面。
  *
- * @remarks `register.editor` 与 `themes.DEFAULT.extends` 是 rxdb-model
+ * @remarks `register.editor` 与 `themes.DEFAULT.extends` 是 rx-model
  * `createListTable` / `createTheme` 运行时用到的两个静态入口。
  */
 export const register: { editor: (name: string, editor: unknown) => void } = { editor: vi.fn() };

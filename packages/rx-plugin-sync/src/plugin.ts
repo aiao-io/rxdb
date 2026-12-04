@@ -2,7 +2,7 @@
  * @fileoverview RxDB 推拉同步插件
  * 把 {@link SyncManager} 装进宿主的连接纪元，并接住核心同步状态枢纽的「重算待拉数」请求。
  *
- * @module rxdb-plugin-sync
+ * @module rx-plugin-sync
  */
 
 import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase, type EntityType, type RxDBSystemContribution } from '@aiao/rx';

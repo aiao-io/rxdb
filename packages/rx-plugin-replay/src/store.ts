@@ -134,7 +134,7 @@ export class ReplayStore {
     return this.#transaction(async (executor, db) => {
       const session = await requireSessionRow(executor, sessionId);
       if (session.status !== 'recording') {
-        throw new Error(`[rxdb-plugin-replay] session "${sessionId}" is ${session.status}, not recording`);
+        throw new Error(`[rx-plugin-replay] session "${sessionId}" is ${session.status}, not recording`);
       }
       const [first] = entries;
       if (first === undefined) return { kind: 'written', nextSeq: session.nextSeq };

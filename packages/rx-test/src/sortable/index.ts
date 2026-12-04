@@ -7,7 +7,7 @@
  * 两个 runner 对同一份数据断言同一个由 JS `<` 算出的期望顺序，两端同序因此由「各自等于期望」传递得到。
  *
  * ```ts
- * // packages/rxdb-adapter-<x>/src/__tests__/manual-order-contract.spec.ts
+ * // packages/rx-adapter-<x>/src/__tests__/manual-order-contract.spec.ts
  * import { runManualOrderSuite } from '@aiao/rx-test/sortable';
  *
  * runManualOrderSuite({ factory });

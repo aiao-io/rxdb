@@ -397,7 +397,7 @@ defineExpose({
 </script>
 
 <template>
-  <div class="rxdb-entity-table relative h-full w-full overflow-hidden">
+  <div class="rx-entity-table relative h-full w-full overflow-hidden">
     <div
       ref="tableContainer"
       class="absolute inset-0"
@@ -465,7 +465,7 @@ defineExpose({
 </template>
 
 <style scoped>
-.rxdb-entity-table {
+.rx-entity-table {
   display: block;
   width: 100%;
   height: 100%;

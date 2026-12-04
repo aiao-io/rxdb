@@ -4,7 +4,7 @@
  * @fileoverview RxDB Client Generator CLI
  * 命令行工具入口，读取配置文件并执行代码生成
  *
- * @module rxdb-client-generator/cli
+ * @module rx-client-generator/cli
  */
 
 import { createJiti } from 'jiti';
@@ -97,7 +97,7 @@ export async function loadConfig(configPath: string): Promise<RxDBClientCLIentGe
 export async function main(): Promise<void> {
   const args = process.argv.slice(2);
   if (args.length === 0) {
-    console.error('Usage: rxdb-client-generator <config-file>');
+    console.error('Usage: rx-client-generator <config-file>');
     process.exit(1);
   }
 

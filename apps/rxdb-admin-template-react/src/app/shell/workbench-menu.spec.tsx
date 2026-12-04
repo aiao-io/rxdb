@@ -16,8 +16,8 @@ describe('工作台导航国际化', () => {
       catalogs: [
         { locale: 'en', namespace: 'workbench', messages: domainEnMessages },
         { locale: 'zh-Hans', namespace: 'workbench', messages: domainZhMessages },
-        { locale: 'en', namespace: 'rxdb-model', messages: domainModelEnMessages },
-        { locale: 'zh-Hans', namespace: 'rxdb-model', messages: domainModelZhMessages }
+        { locale: 'en', namespace: 'rx-model', messages: domainModelEnMessages },
+        { locale: 'zh-Hans', namespace: 'rx-model', messages: domainModelZhMessages }
       ],
       namespace: 'workbench'
     });

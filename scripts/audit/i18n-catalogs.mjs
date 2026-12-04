@@ -14,7 +14,7 @@ const checks = [
     ]
   },
   {
-    name: 'rxdb-admin',
+    name: 'rx-admin',
     entries: [
       ['packages/rx-admin/src/i18n/zh-hans.ts', 'adminZhHansMessages'],
       ['packages/rx-admin/src/i18n/en.ts', 'adminEnMessages']
@@ -28,7 +28,7 @@ const checks = [
     ]
   },
   {
-    name: 'rxdb-model',
+    name: 'rx-model',
     entries: [
       ['packages/rx-model/src/messages.ts', 'modelZhHansMessages'],
       ['packages/rx-model/src/messages.ts', 'modelEnMessages']

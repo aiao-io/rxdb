@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "emitDeclarationOnly": false,
-    "outDir": "../../dist/out-tsc/rxdb-plugin-tree-angular/lib",
+    "outDir": "../../dist/out-tsc/rx-plugin-tree-angular/lib",
     "declaration": true,
     "declarationMap": true,
     "types": [],

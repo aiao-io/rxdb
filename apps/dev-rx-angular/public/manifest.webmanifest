@@ -50,8 +50,8 @@
       "purpose": "maskable any"
     }
   ],
-  "name": "dev-rxdb-angular",
+  "name": "dev-rx-angular",
   "scope": "./",
-  "short_name": "dev-rxdb-angular",
+  "short_name": "dev-rx-angular",
   "start_url": "./"
 }

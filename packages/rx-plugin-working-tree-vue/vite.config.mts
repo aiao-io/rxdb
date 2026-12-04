@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-working-tree-vue',
+          bundleName: 'rx-plugin-working-tree-vue',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -35,7 +35,7 @@ export default defineConfig(() => ({
     },
     lib: {
       entry: 'src/index.ts',
-      name: 'rxdb-plugin-working-tree-vue',
+      name: 'rx-plugin-working-tree-vue',
       fileName: 'index',
       formats: ['es' as const]
     },
@@ -46,7 +46,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-plugin-working-tree-vue',
+    name: 'rx-plugin-working-tree-vue',
     watch: false,
     globals: true,
     environment: 'happy-dom',

@@ -123,7 +123,7 @@ export default defineConfig(() => {
           codecovVitePlugin({
             enableBundleAnalysis: true,
             telemetry: false,
-            bundleName: 'rxdb-adapter-pglite',
+            bundleName: 'rx-adapter-pglite',
             uploadToken: process.env.CODECOV_TOKEN
           })
         ]
@@ -181,7 +181,7 @@ export default defineConfig(() => {
       }
     },
     test: {
-      name: 'rxdb-adapter-pglite',
+      name: 'rx-adapter-pglite',
       watch: false,
       globals: true,
       // 147 个文件曾经串行跑（fileParallelism: false + maxWorkers: 1），单任务 7m36s，

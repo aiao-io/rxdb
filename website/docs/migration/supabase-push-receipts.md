@@ -103,7 +103,7 @@ abstract mergeChanges(
 
 这次改动同时动了参考 SQL 与客户端，**必须先执行新版 SQL，再升级客户端依赖**：
 
-1. 在 Supabase 数据库执行新版 `docker/sql/04-rxdb-utils-functions.sql`。`rxdb_mutations` 从 5 参签名换成 6 参签名，新增的第 6 个参数 `p_receipts boolean DEFAULT false` 带默认值，旧客户端按名匹配到前 5 个参数，行为不变。
+1. 在 Supabase 数据库执行新版 `docker/sql/04-rx-utils-functions.sql`。`rxdb_mutations` 从 5 参签名换成 6 参签名，新增的第 6 个参数 `p_receipts boolean DEFAULT false` 带默认值，旧客户端按名匹配到前 5 个参数，行为不变。
 2. 升级客户端依赖 `@aiao/rx-adapter-supabase`（连带 `@aiao/rx`、`@aiao/rx-plugin-sync`，若要读 `lastRejections` 还要升级对应框架绑定包）。
 
 反过来做（先升级客户端）会在推送时直接报错，见下节。

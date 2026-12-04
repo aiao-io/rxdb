@@ -36,7 +36,7 @@ interface MenuChild {
       @for (item of menus; track $index) {
         @if (item.type === 'divider') {
           <li class="menu-title">
-            <span class="rxdb-menu-item">{{ item.title | i18n }}</span>
+            <span class="rx-menu-item">{{ item.title | i18n }}</span>
           </li>
         } @else if (item.type === 'group') {
           <!-- 分组（details 原生折叠）：Tree Menu / File Manager 等重复命名收进折叠组 -->
@@ -44,13 +44,13 @@ interface MenuChild {
             <details open>
               <summary>
                 <svg [lucideIcon]="item.icon!" size="16"></svg>
-                <span class="rxdb-menu-item">{{ item.title | i18n }}</span>
+                <span class="rx-menu-item">{{ item.title | i18n }}</span>
               </summary>
               <ul>
                 @for (child of item.children; track child.path) {
                   <li>
                     <a [routerLink]="child.path" routerLinkActive="menu-active">
-                      <span class="rxdb-menu-item">{{ child.title | i18n }}</span>
+                      <span class="rx-menu-item">{{ child.title | i18n }}</span>
                     </a>
                   </li>
                 }
@@ -61,7 +61,7 @@ interface MenuChild {
           <li>
             <a [routerLink]="item.path" routerLinkActive="menu-active">
               <svg [lucideIcon]="item.icon!" size="16"></svg>
-              <span class="rxdb-menu-item">{{ item.title | i18n }}</span>
+              <span class="rx-menu-item">{{ item.title | i18n }}</span>
             </a>
           </li>
         }
@@ -79,7 +79,7 @@ interface MenuChild {
           overflow: hidden;
         }
       }
-      .rxdb-menu-item {
+      .rx-menu-item {
         opacity: 0;
         overflow: hidden;
         white-space: nowrap;
@@ -94,7 +94,7 @@ interface MenuChild {
         .menu-title {
           grid-template-rows: 1fr;
         }
-        .rxdb-menu-item {
+        .rx-menu-item {
           opacity: 1;
         }
       }

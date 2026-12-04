@@ -50,14 +50,14 @@ import {
   readObject,
   updateRecipe
 } from './recipes-repository.ts';
-import type { RxdbRecipeStore } from './rxdb-store.ts';
+import type { RxdbRecipeStore } from './rx-store.ts';
 import {
   clearRxdbStore,
   createRxdbRecipeStore,
   deleteRxdbDataDir,
   isEmptyRxdbStore,
   seedRxdbStore
-} from './rxdb-store.ts';
+} from './rx-store.ts';
 import { seedRows } from './seed.ts';
 
 /** 建服务器需要的一切。全部显式传入——没有隐式读 `process.env` 的角落，e2e 才好摆布。 */

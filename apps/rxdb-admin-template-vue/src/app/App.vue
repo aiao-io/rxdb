@@ -3,7 +3,7 @@ import { AdminShellProvider } from '@aiao/rx-admin-vue';
 import { provideI18n } from '@aiao/rx-i18n-vue';
 import { provideRxDB } from '@aiao/rx-vue';
 import AppLayout from './app-layout.vue';
-import setupRxdb from './rxdb/setup_rx';
+import setupRxdb from './rx/setup_rx';
 import { workbenchShell } from './shell/workbench-shell';
 provideRxDB(setupRxdb());
 provideI18n(workbenchShell.i18n);

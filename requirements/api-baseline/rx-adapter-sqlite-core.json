@@ -506,7 +506,7 @@
         "kind": "type"
       },
       {
-        "name": "rxdb_adapter_mutations",
+        "name": "rx_adapter_mutations",
         "kind": "value"
       },
       {

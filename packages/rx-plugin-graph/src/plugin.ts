@@ -2,7 +2,7 @@
  * @fileoverview RxDB Graph 插件
  * 图数据库插件入口，提供 GraphRepository 注册和能力扩展
  *
- * @module rxdb-plugin-graph
+ * @module rx-plugin-graph
  */
 
 import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';
@@ -55,7 +55,7 @@ declare module '@aiao/rx' {
   interface EntityMetadataFeatures {
     /**
      * Graph 特性配置
-     * 由 rxdb-plugin-graph 插件提供
+     * 由 rx-plugin-graph 插件提供
      */
     graph?: EntityMetadataGraphFeatures;
   }

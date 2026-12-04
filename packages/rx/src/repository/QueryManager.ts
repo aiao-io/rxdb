@@ -16,8 +16,8 @@ import {
   RxDBEntityLocalEventData,
   RxDBEntityLocalRemovedEventData,
   RxDBEntityLocalUpdatedEventData
-} from '../rxdb-events.js';
-import { deterministicStringify, getEntityStatus, tryGetEntityMetadata } from '../rxdb-utils.js';
+} from '../rx-events.js';
+import { deterministicStringify, getEntityStatus, tryGetEntityMetadata } from '../rx-utils.js';
 import type { RxDB } from '../RxDB.js';
 import type { WorktreeTableSet } from '../system/worktree-table-set.js';
 import { restoreEventDates } from './event-date-payload.utils.js';

@@ -5,7 +5,7 @@
  */
 
 import type { RxDBEntityId } from '../../entity/entity.interface.js';
-import { uuid } from '../../rxdb-utils.js';
+import { uuid } from '../../rx-utils.js';
 import type { RxDBChange } from '../../system/change.js';
 import type { RemoteChange } from '../../system/system.interface.js';
 

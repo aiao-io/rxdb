@@ -160,7 +160,7 @@ describe('ELEC-10 file: 协议下的生产外壳', () => {
   });
 
   // ELEC-11：`provideRxDB` 现在自带 app initializer，bootstrap 阶段必然跑到工厂 ——
-  // 「初始化器确实实例化了数据库」由 packages/rx-angular 的 rxdb.provider.spec.ts 锁定。
+  // 「初始化器确实实例化了数据库」由 packages/rx-angular 的 rx.provider.spec.ts 锁定。
   // 这里只钉两件 demo 侧的事：source 确实交给了 provideRxDB（漏掉的话状态卡会永久停在
   // 「连接中…」且零诊断信号：无 worker、无请求、无报错），以及别再手写那一刀补偿式注入。
   it('RxDB 由 provideRxDB 在 bootstrap 阶段接管', () => {
@@ -255,10 +255,10 @@ describe('US-207 桌面 SQLite 在渲染进程一侧的接线', () => {
     );
   });
 
-  // AC#8 的打包 e2e 靠这几个 testid 断言「重启后计数 +1」，E9 还靠 `rxdb-backend` 断言
+  // AC#8 的打包 e2e 靠这几个 testid 断言「重启后计数 +1」，E9 还靠 `rx-backend` 断言
   // 选中的确实是桌面后端。改名不会让 e2e 变红，只会让它在等待选择器时超时 ——
   // 排查成本远高于这条断言。（合并成一张卡之前它们叫 `desktop-*`。）
-  it.each(['rxdb-status', 'rxdb-error', 'rxdb-launch-count', 'rxdb-backend', 'rxdb-db-name'])('首页暴露 %s', testId => {
+  it.each(['rx-status', 'rx-error', 'rxdb-launch-count', 'rx-backend', 'rxdb-db-name'])('首页暴露 %s', testId => {
     expect(read('src/app/pages/home/home.page.html')).toContain(`data-testid="${testId}"`);
   });
 
@@ -267,7 +267,7 @@ describe('US-207 桌面 SQLite 在渲染进程一侧的接线', () => {
   it('首页显示的后端名来自选中的候选而非硬编码', () => {
     // 剥注释：模板顶上那段说明合并缘由的注释里就写着两个后端名。
     const template = stripHtmlComments(read('src/app/pages/home/home.page.html'));
-    expect(template).toMatch(/data-testid="rxdb-backend">\{\{ backend \}\}/);
+    expect(template).toMatch(/data-testid="rx-backend">\{\{ backend \}\}/);
     expect(template).not.toContain('sqlite-electron');
     expect(template).not.toContain('wa-sqlite');
   });
@@ -375,11 +375,11 @@ describe('ELEC-21 worker 共享 chunk 不能被 chunk optimizer 删掉', () => {
   // 这层包装会 fork 出**第二个 nx 进程**。默认情况下那个进程会把 ng-build 的
   // `dependsOn: ["^build"]` 再展开一遍，于是同一场构建里两个 nx 同时管理
   // `packages/*/dist`：外层 run-many 正在跑 dev-rx-supabase:build 读
-  // `packages/rx-test/dist/entities/index.d.ts`，内层 nx 同时把 rxdb-test:build
+  // `packages/rx-test/dist/entities/index.d.ts`，内层 nx 同时把 rx-test:build
   // 从本地缓存重新落盘（落盘 = 先删目标目录再拷贝），读到一半文件就没了。
   //
   // 实测：run 32102602589（main）—— 05:27:11 内层打出
-  // `> nx run rxdb-test:build [local cache]`，05:27:22 外层
+  // `> nx run rx-test:build [local cache]`，05:27:22 外层
   // dev-rx-supabase 报 `TS2307: Cannot find module '@aiao/rx-test/entities'`。
   // 本机跑同一条命令是绿的，因为内层命中的是「existing outputs match the cache,
   // left as is」这条不落盘的分支 —— 这个 bug 只在缓存状态刚好不同时现形。

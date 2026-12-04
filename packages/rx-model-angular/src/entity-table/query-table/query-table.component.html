@@ -11,7 +11,7 @@
 
   <!-- 表格主体 -->
   <div class="min-h-0 flex-1">
-    <rxdb-entity-table
+    <rx-entity-table
       [cellClearable]="cellClearable()"
       [cellErrorDetector]="cellErrorDetector()"
       [columns]="columns()"
@@ -34,6 +34,6 @@
       (sortClicked)="sortClicked.emit($event)"
     >
       <ng-content ngProjectAs="[emptyState]" select="[emptyState]"></ng-content>
-    </rxdb-entity-table>
+    </rx-entity-table>
   </div>
 </div>

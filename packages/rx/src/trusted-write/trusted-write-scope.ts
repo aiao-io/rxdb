@@ -17,7 +17,7 @@
  * `adapter.mergeChanges()` 里，先执行的取到后声明者的意图（按错误的入口判定），后执行的取不到
  * 声明被当作未知入口拒绝。登记表里 6 行 `mergeChanges` 因此**一律**绑执行器；调用方手上没有
  * 执行器时，自己开一个事务（`merge-branch.ts` 的压缩出口与 `restore-entity.ts` 就是这么做的，
- * 并发用例在 `rxdb-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts`）。
+ * 并发用例在 `rx-plugin-history/src/__tests__/trusted-write-concurrency.spec.ts`）。
  *
  * **取用即清除**（{@link takeDeclaredWrite}）：声明只对紧随其后的那一次写有效。留着不清的话，
  * 下一次没声明的写会悄悄继承上一次的身份，而那正是 fail-closed 要拒绝的情形。
@@ -64,7 +64,7 @@ export interface ResolvedTrustedWrite extends TrustedWriteDeclaration {
  *
  * @remarks
  * 故意宽到 `object`：核心包不该为了一个 WeakMap 的键去 import 适配器类型，那会把
- * `rxdb-adapter.ts → working-tree → rxdb-adapter.ts` 的环从「类型擦除后消失」变成真环。
+ * `rx-adapter.ts → working-tree → rx-adapter.ts` 的环从「类型擦除后消失」变成真环。
  */
 export type TrustedWriteScope = object;
 

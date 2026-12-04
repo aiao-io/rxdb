@@ -11,7 +11,7 @@ import type {
 } from '@aiao/rx';
 import { getEntityMetadata, getEntityMutations } from '@aiao/rx';
 import type { RxDBAdapterSqliteBase, SqliteClientLike } from '../RxDBAdapterSqliteBase.js';
-import { rxdb_adapter_mutations } from '../rxdb_adapter_mutations.js';
+import { rx_adapter_mutations } from '../rx_adapter_mutations.js';
 import type { SQLiteCompatibleType, SqliteResult } from '../sqlite-core.interface.js';
 import { quote_sql_identifier, RxDBAdapterSqliteError } from '../sqlite-core.utils.js';
 import { get_table_name_by_metadata } from '../table-name-resolver.js';
@@ -20,7 +20,7 @@ import { get_table_name_by_metadata } from '../table-name-resolver.js';
  * 把一个适配器包装成「所有 `query()` 都落在指定事务里」的门面。
  *
  * @remarks
- * 这是 C2 的关键简化：仓库与内部 helper（`rxdb_adapter_mutations` / `execute_switch_actions` …）
+ * 这是 C2 的关键简化：仓库与内部 helper（`rx_adapter_mutations` / `execute_switch_actions` …）
  * 一律通过 `adapter.query()` 访问数据库。给它们一个 `query` 被改写过的门面，就等于把整段调用链
  * 拉进事务，**不需要给每个 helper 逐个加 executor 形参**。
  *
@@ -148,7 +148,7 @@ export class SqliteTransactionExecutor implements TransactionExecutor {
 
   async mutations<T extends EntityType>(options: RxDBMutationsMap<T>): Promise<InstanceType<T>[]> {
     this.#assertActive('mutations');
-    return rxdb_adapter_mutations(this.#facade, options);
+    return rx_adapter_mutations(this.#facade, options);
   }
 
   getRepository<T extends EntityType>(EntityType: T): IRepository<T> {

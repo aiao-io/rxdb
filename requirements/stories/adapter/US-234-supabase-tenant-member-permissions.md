@@ -56,7 +56,7 @@ INVEST 检查清单:
 
 4. **前端只判成员资格。** 立项时 [`CatalogLocalWrites.canEdit()`](../../../apps/dev-rx-supabase/src/app/catalog/catalog-local-writes.ts) 是 `this.$canWrite() && this.#remote.$myTenantIds().includes(item.tenantId)`，所在的租户直接读 `demo_tenant_members` 的 `tenant_id`；「历史」按钮也挂在 `canEdit` 上。
 5. **引擎分不出身份。** 实体的 [`EntityOperationPermission`](../../../packages/rx/src/entity/entity-options.interface.ts) 只有 `'both' | 'system'`（US-027），是静态元数据，[US-034](../core/US-034-bucketed-entity-local-writes.md) 的技术笔记写明了这一点。
-6. **被拒的处理已经有了。** 推送路径上 UPDATE 改到零行而行还在时报 42501，`04-rxdb-utils-functions.sql` 里 `rxdb_batch_update` 的注释写明「行仍存在 → 42501（reason=denied）」；DELETE 少删时用 [`rxdb_existing_ids`](../../../docker/sql/04-rxdb-utils-functions.sql) 探针区分被拒与已不存在。回执经 [US-218](US-218-supabase-rls-push-integrity.md) 落到本机对齐与「被拒的推送」，README 里「退出星河零售后再推送」走的就是这条路径。
+6. **被拒的处理已经有了。** 推送路径上 UPDATE 改到零行而行还在时报 42501，`04-rx-utils-functions.sql` 里 `rxdb_batch_update` 的注释写明「行仍存在 → 42501（reason=denied）」；DELETE 少删时用 [`rxdb_existing_ids`](../../../docker/sql/04-rx-utils-functions.sql) 探针区分被拒与已不存在。回执经 [US-218](US-218-supabase-rls-push-integrity.md) 落到本机对齐与「被拒的推送」，README 里「退出星河零售后再推送」走的就是这条路径。
 7. **成员权限的取值有先例。** epic-015 说的「六项权限」定义在 admin-template 分支的协作模型里（`git show origin/admin-template:rxdb-admin-template/packages/collaboration/src/model.ts`）：
 
    ```ts
@@ -70,7 +70,7 @@ INVEST 检查清单:
 ### 服务端：唯一的安全边界
 
 - **成员权限存在成员表。** `demo_tenant_members` 加权限集合列，缺省 `read`；取值限于上面六项，且必须含 `read`。
-- **一个函数说清调用者在各作用域上的权限。** 平台在 `04-rxdb-utils-functions.sql` 增加 `rxdb_caller_grants()`：每个作用域一行，作用域键加权限数组。平台默认：anon 为空；登录用户只有自己的 `user:<auth.uid()>`，权限 `read + edit`，与 `rxdb_caller_can_edit_default`「分区实体只认调用者自己的 user 区」同口径。覆盖方式与 `rxdb_caller_buckets()` 相同，部署方 `CREATE OR REPLACE`；演示覆盖它，按成员关系补上 `tenant:<租户 id>`。
+- **一个函数说清调用者在各作用域上的权限。** 平台在 `04-rx-utils-functions.sql` 增加 `rxdb_caller_grants()`：每个作用域一行，作用域键加权限数组。平台默认：anon 为空；登录用户只有自己的 `user:<auth.uid()>`，权限 `read + edit`，与 `rxdb_caller_can_edit_default`「分区实体只认调用者自己的 user 区」同口径。覆盖方式与 `rxdb_caller_buckets()` 相同，部署方 `CREATE OR REPLACE`；演示覆盖它，按成员关系补上 `tenant:<租户 id>`。
 - **写策略、历史可见性与 `rxdb_caller_grants()` 出自同一个成员权限函数。** 三条商品写策略从「是成员」收紧为「在该租户有 `edit`」，`rxdb_caller_can_edit` 的商品分支同样改判 `edit`。写法沿用文档「配置 caller buckets」的语句级求值（`= ANY((SELECT …)::text[])`），不按行重复查成员表。
 - **读不变。** 员工仍是成员，`rxdb_caller_buckets()` 照样返回 `tenant:<租户 id>`，本租户的内部商品照常同步。
 - **防自我提权。** 成员表收回整表 INSERT，只按列授予 `tenant_id`，不授予 UPDATE，自助加入永远只拿到 `read`。改权限只走 `SECURITY DEFINER` 的 RPC：函数里校验调用者在该租户有 `manage`，拒绝撤掉最后一个管理员的 `manage`。管理员另经 RPC 列出本租户成员（含邮箱，匿名用户显示为匿名）。
@@ -170,8 +170,8 @@ INVEST 检查清单:
 
 | 阶段 | 文件                                                                                                                                                                                                                     | 改动                                                                                                                                   |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| A    | `docker/sql/04-rxdb-utils-functions.sql`                                                                                                                                                                                 | `rxdb_caller_grants()` 平台默认；`rxdb_caller_scopes(p_permission)` 列出带某项权限的作用域，写策略与历史判定经它读同一份授权           |
-| A    | `docker/sql/production/rxdb-change-grants.sql`                                                                                                                                                                           | 两个函数的执行权（`anon`、`authenticated`）                                                                                            |
+| A    | `docker/sql/04-rx-utils-functions.sql`                                                                                                                                                                                   | `rxdb_caller_grants()` 平台默认；`rxdb_caller_scopes(p_permission)` 列出带某项权限的作用域，写策略与历史判定经它读同一份授权           |
+| A    | `docker/sql/production/rx-change-grants.sql`                                                                                                                                                                             | 两个函数的执行权（`anon`、`authenticated`）                                                                                            |
 | A    | `apps/dev-rx-supabase/supabase/catalog-demo.sql`                                                                                                                                                                         | 成员权限列与 CHECK、初始管理员登记与触发器、`rxdb_caller_grants()` 覆盖、写策略与历史可见性判 `edit`、列权限、成员列表与改权限两个 RPC |
 | A    | `packages/rx-adapter-supabase/src/__tests__/tenant-member-permissions.spec.ts`                                                                                                                                           | 真栈用例（AC#2～9）；`catalog-local-writes.spec.ts`、`change-history.spec.ts` 的成员补上 `edit`                                        |
 | A    | `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`                                                                                                                                       | SQL 回归 `caller-grants`（AC#1：保存点里重新执行 04 与生产权限脚本，验平台默认与执行权）                                               |

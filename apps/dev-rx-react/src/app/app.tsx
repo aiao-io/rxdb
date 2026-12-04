@@ -8,9 +8,9 @@ import { DbConnectionAlert } from './components/DbConnectionAlert';
 import LoadingBar, { LoadingBarRef } from './components/LoadingBar';
 import { AppServiceProvider, useAppService } from './hooks/useAppService';
 import { useTheme } from './hooks/useTheme';
-import { isReportedDbConnectionError } from './rxdb/db-connection';
-import { createDemoI18n } from './rxdb/i18n';
-import setup_rx from './rxdb/setup_rx_sqlite-wasm';
+import { isReportedDbConnectionError } from './rx/db-connection';
+import { createDemoI18n } from './rx/i18n';
+import setup_rx from './rx/setup_rx_sqlite-wasm';
 
 const db = setup_rx();
 const i18n = createDemoI18n(db);

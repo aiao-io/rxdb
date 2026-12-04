@@ -13,9 +13,9 @@ export interface PGliteTransactionIdStatement {
  * @param transactionId - 当前日志事务 ID
  * @returns 参数化 SQL 与绑定值
  */
-export default function rxdb_adapter_switch_transaction_id(transactionId: UUID): PGliteTransactionIdStatement {
+export default function rx_adapter_switch_transaction_id(transactionId: UUID): PGliteTransactionIdStatement {
   return {
-    sql: "SELECT set_config('rxdb.transaction_id', $1::text, true)",
+    sql: "SELECT set_config('rx.transaction_id', $1::text, true)",
     params: [transactionId]
   };
 }

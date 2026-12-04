@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import buildClientLibrary from '../../cli/build-client-lib.js';
 
-const MANIFEST = '.rxdb-client-generator-manifest.json';
+const MANIFEST = '.rx-client-generator-manifest.json';
 
 const pathExists = async (filePath: string): Promise<boolean> => {
   try {
@@ -23,7 +23,7 @@ describe('RCG-004 输出目录里的软链不得被跟随', () => {
   });
 
   const setup = async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-symlink-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-symlink-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');

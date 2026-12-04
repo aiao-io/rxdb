@@ -10,14 +10,14 @@ The protocol, renderer client, storage union, and error types **share one implem
 
 :::warning Rust host: the same project, but not distributed via npm
 
-The host crate lives in [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri/rust) under this package's directory (crate name `aiao-rxdb-tauri`) — the two ends of the wire protocol live in the same project; changing one always sees the other.
+The host crate lives in [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri/rust) under this package's directory (crate name `aiao-rx-tauri`) — the two ends of the wire protocol live in the same project; changing one always sees the other.
 
 **The crate is not yet published to crates.io**, so today it can only be referenced as a git dependency:
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-aiao-rxdb-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
+aiao-rx-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
 ```
 
 See [`rust/README.md`](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-tauri/rust/README.md) for the limitations and plans.
@@ -32,7 +32,7 @@ npm install @aiao/rx-adapter-tauri
 
 ## Rust side: register the command, manage the host, hook the two cleanups
 
-`aiao-rxdb-tauri` is an **ordinary crate, not a Tauri plugin**, so commands are registered by the app itself with `generate_handler!`:
+`aiao-rx-tauri` is an **ordinary crate, not a Tauri plugin**, so commands are registered by the app itself with `generate_handler!`:
 
 ```rust
 use aiao_rxdb_tauri::commands::{rxdb_desktop_request, DesktopHost};

@@ -85,8 +85,8 @@
 
 - **协议层**：`@aiao/rx-plugin-p2p`（会话层、分块校验、续传接口、多协议复用）已随 PR #172 合并——v2 桌面端直接复用同一会话层
 - **服务端**：Cloudflare Worker + DO 信令 + R2 回退，已上线运行（版本 aa0962b2，8/8 验收）
-- **账号/清单**：Supabase Auth + rxdb-plugin-sync + wa-sqlite 本地库，已上线
-- **桌面端**：仓库已有 `rxdb-adapter-electron` / `rxdb-adapter-tauri` 与 dev-rx-electron / dev-rx-tauri 双进程经验
+- **账号/清单**：Supabase Auth + rx-plugin-sync + wa-sqlite 本地库，已上线
+- **桌面端**：仓库已有 `rx-adapter-electron` / `rx-adapter-tauri` 与 dev-rx-electron / dev-rx-tauri 双进程经验
 - **工程**：monorepo CI / e2e / 发布配方齐全；增量投入集中在产品故事，不在基建
 - **成本结构（护城河）**：P2P 直传边际成本≈0（信令 DO + Supabase 免费档）；成本只发生在回退（R2 存储，Cloudflare egress 免费）。云中转竞品（WeTransfer 式）的成本随用量线性涨，我们的不涨——这是「零存储」模式的结构性优势
 
@@ -101,7 +101,7 @@
 | Tauri 桌面端    | 托盘常驻、真后台 | Win/mac/Linux               | epic 三运行时承诺；轻量常驻的长期形态                    |
 | Chrome 扩展     | 浏览器开着才在线 | Chrome/Edge，企业可强制安装 | 轻量伴侣 / B2B 分发渠道                                  |
 
-**Tauri 可行**：仓库已有 `rxdb-adapter-tauri` 与 `dev-rx-tauri`（macOS WebView 验证过），wa-sqlite 是 WASM 照跑；协议层不用改——桌面传输走 TLS TCP，US-708 双进程夹具已验收，Tauri 侧只需把 TCP 服务放进 Rust 进程（plugin/command）。加分：二进制与内存比 Electron 小一个量级（常驻托盘成本低），原生文件系统绕开 OPFS 配额与逐出（1 GiB 目标的正确归宿）。代价：Rust 工具链、WKWebView/WebView2 双 WebView 差异、独立 CI lane。结论：Electron 先行、Tauri 随后补齐；长期只保一个常驻形态时 Tauri 更合适。
+**Tauri 可行**：仓库已有 `rx-adapter-tauri` 与 `dev-rx-tauri`（macOS WebView 验证过），wa-sqlite 是 WASM 照跑；协议层不用改——桌面传输走 TLS TCP，US-708 双进程夹具已验收，Tauri 侧只需把 TCP 服务放进 Rust 进程（plugin/command）。加分：二进制与内存比 Electron 小一个量级（常驻托盘成本低），原生文件系统绕开 OPFS 配额与逐出（1 GiB 目标的正确归宿）。代价：Rust 工具链、WKWebView/WebView2 双 WebView 差异、独立 CI lane。结论：Electron 先行、Tauri 随后补齐；长期只保一个常驻形态时 Tauri 更合适。
 
 **Chrome 扩展可行但天花板明确**（关键事实已查证）：MV3 service worker 不能直接建 `RTCPeerConnection`（[W3C webrtc-pc #230](https://github.com/w3c/webrtc-pc/issues/230)、[ServiceWorker #1522](https://github.com/w3c/ServiceWorker/issues/1522) 长期未决）；官方正解是 [Offscreen Document](https://developer.chrome.com/blog/Offscreen-Documents-in-Manifest-v3)（Chrome 109+，`WEB_RTC` reason），且官方确认离屏页允许嵌跨源 iframe（CSP 放行 `frame-src` 即可）——**嵌自己域名的 iframe 跑现有前端核心**：文件与页面同源 OPFS，现有已共享文件零迁移、代码零改动。保活：SW 挂信令 WebSocket，心跳重置 MV3 的 30 秒空闲计时；离屏页被浏览器回收时用 SW 心跳 + `getContexts()` + `chrome.alarms`（≥30 秒）自愈重建，偶尔出现秒级~30 秒级离线窗口，断点续传可接续。能做到：**不开 p2p 页面也能对「页面里共享过的现有文件」持续做种与接收**；企业 Chrome 策略强制安装是现成的 B2B 分发渠道。做不到：Chrome 关掉即离线；无原生局域网发现（mDNS/UDP）；任意本地目录文件不可读；Firefox 另构建、Safari 需配宿主 App。
 

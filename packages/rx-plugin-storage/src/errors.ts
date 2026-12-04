@@ -1,7 +1,7 @@
 /**
  * @fileoverview Storage 插件错误类型
  *
- * @module rxdb-plugin-storage/errors
+ * @module rx-plugin-storage/errors
  */
 
 /**

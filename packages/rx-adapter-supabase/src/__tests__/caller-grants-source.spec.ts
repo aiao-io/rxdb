@@ -166,7 +166,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('授权快照的 Supabase 来源
 
   beforeAll(async () => {
     const { error: tenantError } = await service.from('demo_tenants').insert({ id: tenant, name: `US-029 ${runId}` });
-    expect(tenantError, 'demo_tenants 缺失：先用 nx run rxdb-adapter-supabase:test-env 初始化测试栈').toBeNull();
+    expect(tenantError, 'demo_tenants 缺失：先用 nx run rx-adapter-supabase:test-env 初始化测试栈').toBeNull();
     const { error: adminError } = await service.from('demo_tenant_members').insert([
       { user_id: owner, tenant_id: tenant, permissions: ADMIN },
       { user_id: manager, tenant_id: tenant, permissions: ADMIN }

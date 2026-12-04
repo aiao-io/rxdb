@@ -5,7 +5,7 @@ import { BehaviorSubject, Observable, Subject, map, of, throwError, type Observe
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isReactive, nextTick, ref, shallowRef, type ComputedRef, type Ref } from 'vue';
 import { useInfiniteScroll, type InfiniteScrollResource } from '../useInfiniteScroll';
-import { createRxDBProviderHarness } from './rxdb-provider-harness';
+import { createRxDBProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 interface CursorOptions {

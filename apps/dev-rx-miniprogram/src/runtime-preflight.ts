@@ -1,5 +1,5 @@
 import type { MiniProgramRuntimeCapability } from '@aiao/rx-adapter-miniprogram';
-// 懒加载的是重的主入口（rxdb-demo.ts）；预检要在引导前同步跑，只用轻量的 /runtime 入口，nx 规则按包判定分不出入口
+// 懒加载的是重的主入口（rx-demo.ts）；预检要在引导前同步跑，只用轻量的 /runtime 入口，nx 规则按包判定分不出入口
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import {
   createAlipayMiniProgramHost,

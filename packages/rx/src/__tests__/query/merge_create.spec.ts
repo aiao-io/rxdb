@@ -5,8 +5,8 @@ import { ENTITY_STATIC_TYPES, type EntityType } from '../../entity/entity.interf
 import query_merge_create_cache_impl from '../../query/merge_create.js';
 import type { CountOptions } from '../../repository/query-options.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import type { RxDBEntityLocalCreatedEventData } from '../../rxdb-events.js';
-import { METADATA } from '../../rxdb.private.js';
+import type { RxDBEntityLocalCreatedEventData } from '../../rx-events.js';
+import { METADATA } from '../../rx.private.js';
 import {
   collectEmissions,
   createHarnessQueryTask,

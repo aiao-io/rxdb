@@ -8,7 +8,7 @@
  * SQLite 与 PGlite 是两处真实事务实现，分别通过 runner 接入全部三组契约：
  *
  * ```ts
- * // packages/rxdb-adapter-<x>/src/__tests__/transaction-contract.spec.ts
+ * // packages/rx-adapter-<x>/src/__tests__/transaction-contract.spec.ts
  * import { runBootstrapAtomicitySuite, runReadinessSuite, runTransactionIsolationSuite } from '@aiao/rx-test/transaction';
  * import { transactionFactory } from './transaction-contract-fixture.js';
  *

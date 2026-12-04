@@ -67,9 +67,9 @@ corepack pnpm nx run dev-rx-tauri:cargo-test      # cargo test --locked
 [packages/rx-adapter-tauri/rust/](../../packages/rx-adapter-tauri/rust/)，门禁与一致性套件在那个项目里：
 
 ```bash
-corepack pnpm nx run rxdb-adapter-tauri:cargo-clippy
-corepack pnpm nx run rxdb-adapter-tauri:cargo-test
-corepack pnpm nx run rxdb-adapter-tauri:test-conformance
+corepack pnpm nx run rx-adapter-tauri:cargo-clippy
+corepack pnpm nx run rx-adapter-tauri:cargo-test
+corepack pnpm nx run rx-adapter-tauri:test-conformance
 ```
 
 `cargo` 只把 path 依赖当普通依赖编译，clippy 一条 lint 都不会落在它上面——所以两边都要各点一次名，
@@ -96,19 +96,19 @@ _逻辑名_，拿到物理路径等于拿到额外的文件系统情报，而它
   [lib.rs](src-tauri/src/lib.rs) 传进来的 `app.path().app_data_dir()`，
   即 `<平台 data 目录>/<identifier>`，`identifier` 是 `tauri.conf.json` 里的 `io.aiao.dev-rx-tauri`；
 - [paths.rs](../../packages/rx-adapter-tauri/rust/src/paths.rs) 的 `resolve_database_path` 在其下再开一层
-  `rxdb-data/`（常量 `DATABASE_DIRECTORY`）。
+  `rx-data/`（常量 `DATABASE_DIRECTORY`）。
 
 demo 的完整路径：
 
 ```text
-<AppData>/io.aiao.dev-rx-tauri/rxdb-data/desktop_demo@0_1.sqlite3
+<AppData>/io.aiao.dev-rx-tauri/rx-data/desktop_demo@0_1.sqlite3
 ```
 
-| 平台    | 目录                                                                        |
-| ------- | --------------------------------------------------------------------------- |
-| macOS   | `~/Library/Application Support/io.aiao.dev-rx-tauri/rxdb-data/`             |
-| Windows | `%APPDATA%\io.aiao.dev-rx-tauri\rxdb-data\`                                 |
-| Linux   | `$XDG_DATA_HOME/io.aiao.dev-rx-tauri/rxdb-data/`（默认 `~/.local/share/…`） |
+| 平台    | 目录                                                                      |
+| ------- | ------------------------------------------------------------------------- |
+| macOS   | `~/Library/Application Support/io.aiao.dev-rx-tauri/rx-data/`             |
+| Windows | `%APPDATA%\io.aiao.dev-rx-tauri\rx-data\`                                 |
+| Linux   | `$XDG_DATA_HOME/io.aiao.dev-rx-tauri/rx-data/`（默认 `~/.local/share/…`） |
 
 `identifier` 不随构建模式变化，**`tauri dev` 与打包产物共用同一个目录**——开发期写进去的数据，装出来的应用照样能读到。
 
@@ -158,25 +158,25 @@ desktop-sqlite://app-scope/desktop_demo@0_1.sqlite3
 先关闭应用（否则删的是被占用的文件），再删目录：
 
 ```bash
-rm -rf ~/Library/Application\ Support/io.aiao.dev-rx-tauri/rxdb-data
+rm -rf ~/Library/Application\ Support/io.aiao.dev-rx-tauri/rx-data
 ```
 
 直接查看内容（需要 `sqlite3`）：
 
 ```bash
-sqlite3 ~/Library/Application\ Support/io.aiao.dev-rx-tauri/rxdb-data/desktop_demo@0_1.sqlite3 '.tables'
+sqlite3 ~/Library/Application\ Support/io.aiao.dev-rx-tauri/rx-data/desktop_demo@0_1.sqlite3 '.tables'
 ```
 
 ### 浏览器预览（`nx serve`）
 
 不经过 Rust 宿主，走 wa-sqlite 的 OPFS VFS（`OPFSCoopSyncVFS`；OPFS 不可用时降级到 SharedWorker + `IDBBatchAtomicVFS`，
-两者都没有则显式抛错，不静默伪造可用存储）。数据落在浏览器 profile 里，**与上面的 `rxdb-data/` 无关，两条路径不共享数据**。
+两者都没有则显式抛错，不静默伪造可用存储）。数据落在浏览器 profile 里，**与上面的 `rx-data/` 无关，两条路径不共享数据**。
 
 ### 一致性测试用的库
 
 套件在宿主包里（[packages/rx-adapter-tauri/conformance/](../../packages/rx-adapter-tauri/conformance/)），
 库文件全部落在临时工作区：工厂 `mkdtempSync(tmpdir(), 'rxdb-tauri-suite-')` 建目录，宿主在其下同样开
-`rxdb-data/`，`afterAll` 里整个删掉。stdio 宿主的根目录由 `argv[1]` 强制给出，**缺参数直接 `exit(2)`**——
+`rx-data/`，`afterAll` 里整个删掉。stdio 宿主的根目录由 `argv[1]` 强制给出，**缺参数直接 `exit(2)`**——
 默认到某个「合理」位置只会让测试悄悄写进真实的用户数据目录。
 
 ## IPC 契约
@@ -197,7 +197,7 @@ renderer 与宿主之间只有两个名字，跨语言且编译器帮不上忙�
 - **transport 由应用注入**：Tauri 没有 preload 层，`invoke` / `listen` 是 renderer 直接 import 的模块，
   所以在 [setup_rx_desktop.ts](src/app/setup_rx_desktop.ts) 里显式注入，`@aiao/rx-adapter-tauri` 本身保持运行时无关。
 - **不需要任何 `fs` 插件权限**：库文件在应用作用域内，`capabilities/default.json` 只声明了 `core:default` 与四个窗口权限。
-- **连接失败不中止 bootstrap**：`connectRxDB` 把失败降级成应用内状态（[rxdb-initializer.ts](src/app/rxdb-initializer.ts)），
+- **连接失败不中止 bootstrap**：`connectRxDB` 把失败降级成应用内状态（[rx-initializer.ts](src/app/rx-initializer.ts)），
   否则窗口全白，而首页那块 `@case ('error')` 诊断面板恰恰会被失败本身挡在门外。
 
 ## 项目结构
@@ -210,7 +210,7 @@ apps/dev-rx-tauri/
 │       ├── setup_rx.ts             # 按运行时选本地后端
 │       ├── setup_rx_desktop.ts     # Tauri 窗口：桌面适配器 + Tauri transport
 │       ├── setup_rx_wa-sqlite.ts   # 浏览器预览：wa-sqlite
-│       └── rxdb-initializer.ts       # 连接失败 → 应用内状态
+│       └── rx-initializer.ts       # 连接失败 → 应用内状态
 ├── src-tauri/                 # Tauri 宿主应用（只剩接线）
 │   ├── src/lib.rs             # 命令注册、setup、窗口/进程两处回收钩子
 │   ├── src/selfcheck.rs       # 打包产物的自检模式（e2e 用，非产品路径）

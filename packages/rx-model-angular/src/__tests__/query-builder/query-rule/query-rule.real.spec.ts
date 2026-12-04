@@ -439,7 +439,7 @@ describe('QueryRuleComponent（真实组件）', () => {
           }
         }
       ],
-      template: `<rxdb-query-rule [fields]="fields" [rule]="ruleInput" />`
+      template: `<rx-query-rule [fields]="fields" [rule]="ruleInput" />`
     })
     class CustomThemeHost {
       readonly fields: FieldMetadata[] = FIELDS;

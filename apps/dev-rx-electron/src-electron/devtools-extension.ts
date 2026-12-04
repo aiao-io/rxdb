@@ -45,10 +45,10 @@ export const DEVTOOLS_MUTATION_ENV = 'DEV_RX_DEVTOOLS_MUTATION';
  * 会退化成「先按默认档建好、再想办法改」——那等于让授权有一段可用的空窗。
  * 启动参数在 preload 执行前就已在 `process.argv` 里，读它是同步的。
  */
-export const DEVTOOLS_CAPABILITY_ARG = '--rxdb-devtools-capability=';
+export const DEVTOOLS_CAPABILITY_ARG = '--rx-devtools-capability=';
 
 /** 把写入开关带进渲染进程的启动参数前缀；语义同 {@link DEVTOOLS_CAPABILITY_ARG}。 */
-export const DEVTOOLS_MUTATION_ARG = '--rxdb-devtools-mutation=';
+export const DEVTOOLS_MUTATION_ARG = '--rx-devtools-mutation=';
 
 /**
  * 把已校验的开发态配置编码成渲染进程启动参数。

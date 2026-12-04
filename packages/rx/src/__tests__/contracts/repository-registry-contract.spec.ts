@@ -18,13 +18,13 @@ import type { EntityMetadataOptions } from '../../entity/entity-options.interfac
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { RxDBRepositories, RxDBRepositoryName } from '../../rxdb-adapter.js';
+import type { RxDBRepositories, RxDBRepositoryName } from '../../rx-adapter.js';
 import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
-/** 假装自己是个插件包：这正是 `rxdb-plugin-graph` 对 `GraphRepository` 做的事。 */
-declare module '../../rxdb-adapter.js' {
+/** 假装自己是个插件包：这正是 `rx-plugin-graph` 对 `GraphRepository` 做的事。 */
+declare module '../../rx-adapter.js' {
   interface RxDBRepositories {
     SpecRepository: typeof Object;
   }

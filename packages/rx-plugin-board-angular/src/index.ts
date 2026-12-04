@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-board-angular - Angular 集成层
+ * rx-plugin-board-angular - Angular 集成层
  *
  * 提供 `useBoard()`：看板领域数据 signal + 领域动作集合，
  * 全部写入口经核心包服务（校验、恢复中写门禁、事务原子性）；

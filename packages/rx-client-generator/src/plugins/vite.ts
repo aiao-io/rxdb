@@ -23,7 +23,7 @@ const toViteError = (error: unknown) => {
   return {
     message: normalized.message,
     stack: normalized.stack ?? normalized.message,
-    plugin: 'rxdb-client-generator-vite-plugin'
+    plugin: 'rx-client-generator-vite-plugin'
   };
 };
 
@@ -52,14 +52,14 @@ export function rxdbClientGeneratorVitePlugin(options: RxDBClientGeneratorVitePl
   // TSDoc 记录的既有语义一致。这里只是把原先埋在 repository-generators.ts 模块级
   // 单例 jiti 里的锚点，显式搬到这个插件自己的调用点：在插件创建时算一次并复用，
   // 不再是模块加载时就已冻结、和 CLI 共享的那一份。
-  const repositoryGeneratorAnchor = resolve(process.cwd(), 'rxdb-client-generator.js');
+  const repositoryGeneratorAnchor = resolve(process.cwd(), 'rx-client-generator.js');
   let command: 'build' | 'serve' = 'build';
   const buildAll = async (): Promise<void> => {
     for (const config of configs) await buildClientLibrary(config, repositoryGeneratorAnchor);
   };
 
   return {
-    name: 'rxdb-client-generator-vite-plugin',
+    name: 'rx-client-generator-vite-plugin',
     configResolved(config) {
       command = config.command;
     },
@@ -96,7 +96,7 @@ export function rxdbClientGeneratorVitePlugin(options: RxDBClientGeneratorVitePl
           .then(runPendingBuilds)
           .catch(error => {
             const viteError = toViteError(error);
-            server.config.logger.error(`[rxdb-client-generator] ${viteError.message}`);
+            server.config.logger.error(`[rx-client-generator] ${viteError.message}`);
             server.ws.send({ type: 'error', err: viteError });
           })
           .finally(() => {

@@ -18,7 +18,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-encrypted',
+          bundleName: 'rx-adapter-encrypted',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -48,7 +48,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-adapter-encrypted',
+    name: 'rx-adapter-encrypted',
     watch: false,
     globals: true,
     environment: 'node',

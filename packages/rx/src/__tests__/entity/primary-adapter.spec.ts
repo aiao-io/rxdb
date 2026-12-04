@@ -11,7 +11,7 @@ import {
   selectPrimaryAdapter,
   selectPrimaryAdapterKind
 } from '../../entity/primary-adapter.js';
-import type { RxDBMutationsMap } from '../../rxdb-adapter.js';
+import type { RxDBMutationsMap } from '../../rx-adapter.js';
 
 @Entity({
   name: 'LocalOnlyDoc',

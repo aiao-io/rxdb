@@ -26,7 +26,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-tree',
+          bundleName: 'rx-plugin-tree',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -104,7 +104,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-plugin-tree',
+    name: 'rx-plugin-tree',
     watch: false,
     globals: true,
     fileParallelism: false,
@@ -140,13 +140,13 @@ export default defineConfig(() => ({
     outputFile: {
       junit:
         isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-tree-browser/junit.xml'
+          '../../coverage/packages/rx-plugin-tree-browser/junit.xml'
         : '../../coverage/packages/rx-plugin-tree/junit.xml'
     },
     coverage: {
       enabled: false,
       reportsDirectory:
-        isBrowserTest ? '../../coverage/packages/rxdb-plugin-tree-browser' : '../../coverage/packages/rx-plugin-tree',
+        isBrowserTest ? '../../coverage/packages/rx-plugin-tree-browser' : '../../coverage/packages/rx-plugin-tree',
       provider: 'v8' as const,
       reporter: ['text', 'json', 'json-summary', 'clover', 'lcovonly', 'html'],
       // 两趟的 include 互斥：构建期生成器只有 node 趟碰得到，运行时只有浏览器趟碰得到。
@@ -161,7 +161,7 @@ export default defineConfig(() => ({
         ...(isBrowserTest ? ['src/generator/**'] : [])
       ],
       // 公开包门槛 80（核心四包是 90），见 scripts/audit/coverage-check.mjs。
-      // 与 rxdb-plugin-search 不同，这里**两趟都挂**：那边 browser 趟只是补跑几个用例、
+      // 与 rx-plugin-search 不同，这里**两趟都挂**：那边 browser 趟只是补跑几个用例、
       // 够不着门槛，本包两趟的 include 互斥，各自都是自己那块的全量覆盖率。
       // 合并后的总数由 `pnpm audit:coverage` 把关，这两份是 RXD-043 要的
       // 「让 Nx target 自己变红」的本地闸。

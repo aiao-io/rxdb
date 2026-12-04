@@ -13,13 +13,13 @@
  * 本配置是双 project 结构：
  * - runner（root = `rx-adapter-pglite`）：真正执行测试的 project，`src/__tests__/*.spec.ts`
  *   是 PGlite 包自己的 consumer spec，所以 root 必须留在那里；
- * - coverage-root helper（root = `rxdb-test`）：不跑任何测试（`include: []`），存在的唯一
+ * - coverage-root helper（root = `rx-test`）：不跑任何测试（`include: []`），存在的唯一
  *   理由是 vitest 给「本段没加载、但进了 coverage.include 的文件」补 0 覆盖时，只会挑
  *   `root` 是该文件路径前缀的 project 转译（@vitest/coverage-v8 的
  *   `createUncoveredFileTransformer`）。runner 的 root 是 pglite 包，`entities/`、`shop/`
  *   这些文件谁都匹配不上，就会退回把 TS 原文当 JS 解析，每次刷 24 条
  *   `Failed to parse … Excluding it from coverage` 噪音（roadmap 零散收尾项第 16 条）。
- *   补上这个 project 后，它们走与 unit 段同口径的 rxdb-test 管线正常转译。
+ *   补上这个 project 后，它们走与 unit 段同口径的 rx-test 管线正常转译。
  *
  *   helper 转译出的 0 覆盖条目随本段 coverage 写进 blob（blob 由全局 reporter 统一落一份），
  *   merge 段（`vitest.coverage-acceptance.merge.config.mts`）合并各段 blob 的 coverage 出最终报告，
@@ -135,7 +135,7 @@ export default defineConfig({
         }
       },
       {
-        // coverage-root helper：见文件头注释。root = rxdb-test 才能接住本段
+        // coverage-root helper：见文件头注释。root = rx-test 才能接住本段
         // coverage.include 里那些本段测试没加载的文件（entities/、shop/ 等）。
         root: packageRoot,
         cacheDir: path.join(workspaceRoot, 'node_modules/.vite/packages/rx-test-coverage-acceptance-pglite-root'),

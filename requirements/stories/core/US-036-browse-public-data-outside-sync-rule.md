@@ -33,7 +33,7 @@ INVEST 检查清单:
 - **两条路径写同一张本地表会互相删行。** [US-033](US-033-identity-scoped-read-sync.md) 在规则被改写时删掉「本地不在快照里的行」，浏览时缓存下来的行正好不在快照里。
 - **实体只有一个表名。** 本地表与远端表同名，两个实体不能映射同一张远端表而各用各的本地表。
 - **在线浏览的能力已经有了。** `SyncType.QueryCache` 以调用者身份直接读远端，授权与 RLS 照常生效；anon 也能用，[US-225](../adapter/US-225-supabase-sync-protocol-access-baseline.md) 只收回了日志协议，没有收回业务表的读取。它的约束写在[同步文档](../../../website/docs/collaboration/sync.md)里：同步粒度是整个 `where`，要靠 `where` 收窄，靠 `limit` 收窄会造成拉取放大。
-- **连接自检不认视图。** [`rxdb_check_rls`](../../../docker/sql/04-rxdb-utils-functions.sql) 只查 `relkind IN ('r', 'p')`，映射到视图的实体会被报成表不存在；自检设成 `failureMode: 'throw'` 时连接失败。
+- **连接自检不认视图。** [`rxdb_check_rls`](../../../docker/sql/04-rx-utils-functions.sql) 只查 `relkind IN ('r', 'p')`，映射到视图的实体会被报成表不存在；自检设成 `failureMode: 'throw'` 时连接失败。
 
 ## 范围边界
 
@@ -98,8 +98,8 @@ AC#5 验证浏览实体与分区同步的实体同时工作，以 [US-033](US-03
 ## 实现文件
 
 - `docker/sql/03-business-tables.sql` — 测试夹具：分区商品表 `catalog_items`（按区 RLS、anon 不可读成本列）与公开视图 `catalog_items_public`（`security_invoker`）
-- `docker/sql/04-rxdb-utils-functions.sql` — `rxdb_check_rls` 认视图
-- `docker/sql/production/rxdb-change-grants.sql` — 分支表与远端身份表开 RLS、只建读取策略（`throw` 模式的自检能通过）
+- `docker/sql/04-rx-utils-functions.sql` — `rxdb_check_rls` 认视图
+- `docker/sql/production/rx-change-grants.sql` — 分支表与远端身份表开 RLS、只建读取策略（`throw` 模式的自检能通过）
 - `packages/rx-test/entities/` — `CatalogItem`（分区同步）与 `PublicCatalogItem`（只读浏览）
 - `packages/rx-adapter-supabase/` — 连接自检只查经远端同步的表、认视图；真栈契约测试
 - `apps/dev-rx-supabase/` — 商品目录演示（`/catalog`）与演示 SQL `supabase/catalog-demo.sql`

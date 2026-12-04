@@ -20,7 +20,7 @@ import type { EntityMetadata } from '../entity/metadata.interface.js';
 import type { FindOptions, OrderBy } from '../repository/query-options.interface.js';
 import type { Rule } from '../repository/query.interface.js';
 import type { IRepository } from '../repository/repository.interface.js';
-import { getEntityStatus } from '../rxdb-utils.js';
+import { getEntityStatus } from '../rx-utils.js';
 import { SortOrderError } from './sortable-error.js';
 import { SORT_ORDER_FIELD, type ReorderBetween, type ReorderTarget, type SortOrderKey } from './sortable.interface.js';
 

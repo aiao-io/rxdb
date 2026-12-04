@@ -216,7 +216,7 @@ const assertWorkingTreeEntry = (database: RxDB): WorkingTreeManager => {
 export const createWorkingTreeCommands = (database: RxDB, patch: WorkingTreeStatePatch): WorkingTreeCommands => {
   const workingTree = assertWorkingTreeEntry(database);
   // 现取而不是构造时存一份：`versionManager` 由历史插件在**连接纪元内**用
-  // `defineProperty` 装上、释放时删掉（见 `rxdb-plugin-history/src/plugin.ts`），
+  // `defineProperty` 装上、释放时删掉（见 `rx-plugin-history/src/plugin.ts`），
   // 构造那一刻取一次等于把入口钉死在第一个纪元上。
   const versionManager = (): VersionManager => database.versionManager;
   const sinkFor = createLatestOnlyPatch(patch);

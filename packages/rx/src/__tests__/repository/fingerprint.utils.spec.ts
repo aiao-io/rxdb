@@ -8,11 +8,11 @@ import {
   getFingerprintByEntity,
   getFingerprintPrimitive
 } from '../../repository/fingerprint.utils.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
-import { getEntityStatus, uuid } from '../../rxdb-utils.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import { getEntityStatus, uuid } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { getRxDBEntityIdentityKey } from '../../system/change-codec.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 const { trackSharedRxDB } = registerRxDBTeardown();
 

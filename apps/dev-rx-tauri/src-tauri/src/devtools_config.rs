@@ -249,7 +249,7 @@ fn guarded_script<T: serde::Serialize>(config: &T, target_label: &str, global_ke
 /// 与 Electron「未开启时 `additionalArguments` 是空数组」同构。页内那侧据此返回空对象，
 /// 交回库默认档，而不是自己编一个默认值。
 pub fn plugin(config: DevToolsRuntimeConfig, main_window_label: &str) -> TauriPlugin<Wry> {
-    Builder::new("rxdb-devtools-config")
+    Builder::new("rx-devtools-config")
         .js_init_script(init_script(&config, main_window_label))
         .build()
 }
@@ -395,9 +395,9 @@ mod tests {
         let mut plan = config("readonly".to_string(), "allow");
         plan.provider_source = "fake".to_string();
         plan.snapshot_scenario = "busy".to_string();
-        let script = driver_init_script(&plan, "rxdb-devtools");
+        let script = driver_init_script(&plan, "rx-devtools");
 
-        assert!(script.contains(r#"currentWebview?.label !== "rxdb-devtools""#), "{script}");
+        assert!(script.contains(r#"currentWebview?.label !== "rx-devtools""#), "{script}");
         assert!(script.contains(r#""providerSource":"fake","snapshotScenario":"busy""#), "{script}");
         // 页面授权（capability / mutation policy）没有理由出现在调试窗口里：
         // 驱动只拿档位字段，授权字段连字节都不该进这扇窗。

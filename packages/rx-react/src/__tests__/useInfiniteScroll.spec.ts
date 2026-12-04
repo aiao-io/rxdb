@@ -4,7 +4,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode, createElement, useLayoutEffect, type PropsWithChildren, type ReactElement } from 'react';
 import { BehaviorSubject, EMPTY, NEVER, Observable, Subject, map, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBProvider } from '../rxdb-react';
+import { RxDBProvider } from '../rx-react';
 import { useInfiniteScroll, type InfiniteScrollResource } from '../useInfiniteScroll';
 
 interface CursorOptions {

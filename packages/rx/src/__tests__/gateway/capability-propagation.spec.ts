@@ -70,7 +70,7 @@ vi.mock('@aiao/utils', () => ({
 
 import { GATEWAY_MESSAGE_CAPABILITY_ENABLED, type GatewayMessage } from '../../gateway/gateway.interface.js';
 import { RxDBTabsGateway } from '../../gateway/RxDBTabsGateway.js';
-import { CAPABILITY_ENABLED_EVENT, type CapabilityEnabledEvent } from '../../rxdb-events.js';
+import { CAPABILITY_ENABLED_EVENT, type CapabilityEnabledEvent } from '../../rx-events.js';
 
 /** 直接往某个频道里灌一条消息，模拟「另一个 tab 发来的」。 */
 const deliver = (dbName: string, message: unknown): void => {

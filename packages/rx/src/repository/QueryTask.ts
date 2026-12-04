@@ -13,7 +13,7 @@ import {
 import type { EntityStaticType, EntityType } from '../entity/entity.interface.js';
 import query_entity_type_dependencies from '../query/entity_type_dependencies.js';
 import { isRule, isRuleGroup } from '../query/query-matching.utils.js';
-import type { RxDBEntityLocalEventData } from '../rxdb-events.js';
+import type { RxDBEntityLocalEventData } from '../rx-events.js';
 import { RxDB } from '../RxDB.js';
 import { Fingerprint } from './fingerprint.utils.js';
 import type { RuleGroup } from './query.interface.js';

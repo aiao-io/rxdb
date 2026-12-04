@@ -37,7 +37,7 @@ INVEST 检查清单:
   - `test-shop.spec.ts` 的 `afterAll` 会清空全部 shop 数据，演示数据随时会丢。
 - `@aiao/rx-test/entities` 一组的 `ENTITIES` 会被三个 demo 应用与 `published-model-invariants.spec.ts` 一起消费，往里加演示实体会与 shop 组撞名、改动固定计数。
 
-复验方式：grep 上述符号；`packages/rx-test/rxdb.config.ts` 是生成器的分组配置。
+复验方式：grep 上述符号；`packages/rx-test/rx.config.ts` 是生成器的分组配置。
 
 ## 交付阶段
 

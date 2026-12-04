@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { PropertyType, RelationKind } from '../../entity/metadata-options.interface.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { RxDBBranch } from '../../system/branch.js';
 
 describe('RxDBBranch', () => {

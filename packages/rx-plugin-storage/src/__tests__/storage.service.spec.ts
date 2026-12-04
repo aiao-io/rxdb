@@ -32,7 +32,7 @@ describe('RxdbFileStorage', () => {
     const storageRoot = rootHandle.directories.get('files');
     if (!storageRoot) return;
     const entryNames = [...storageRoot.files.keys(), ...storageRoot.directories.keys()];
-    expect(entryNames.filter(name => name.startsWith('.rxdb-storage-'))).toEqual([]);
+    expect(entryNames.filter(name => name.startsWith('.rx-storage-'))).toEqual([]);
   };
 
   beforeEach(() => {
@@ -1042,7 +1042,7 @@ describe('RxdbFileStorage', () => {
         .catch((reason: unknown) => reason);
 
       const storageRoot = rootHandle.directories.get('files');
-      const backupName = [...(storageRoot?.directories.keys() ?? [])].find(name => name.startsWith('.rxdb-storage-'));
+      const backupName = [...(storageRoot?.directories.keys() ?? [])].find(name => name.startsWith('.rx-storage-'));
       expect(backupName).toBeDefined();
       expect((thrown as AggregateError).message).toContain(`/${backupName}`);
       const backupFile = await storageRoot?.directories.get(backupName!)?.files.get('a.txt')?.getFile();
@@ -1340,7 +1340,7 @@ describe('RxdbFileStorage.fetch (remote cache)', () => {
     const storageRoot = rootHandle.directories.get('files');
     if (!storageRoot) return;
     const entryNames = [...storageRoot.files.keys(), ...storageRoot.directories.keys()];
-    expect(entryNames.filter(name => name.startsWith('.rxdb-storage-'))).toEqual([]);
+    expect(entryNames.filter(name => name.startsWith('.rx-storage-'))).toEqual([]);
   };
 
   const setupGlobals = (onLine = true): void => {

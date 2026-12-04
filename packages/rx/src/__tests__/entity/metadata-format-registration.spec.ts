@@ -13,11 +13,11 @@ import {
   SyncType
 } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import { ENTITY_MANAGER } from '../../rx.private.js';
 import { RxDB } from '../../RxDB.js';
-import { ENTITY_MANAGER } from '../../rxdb.private.js';
 import { RxDBError } from '../../RxDBError.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 const stringProp = (name: string, extra: Partial<StringProperty> = {}): StringProperty =>
   ({ name, type: PropertyType.string, ...extra }) as StringProperty;

@@ -61,7 +61,7 @@ test('移动端：entities 新增对话框不横向溢出视口', async ({ page 
   await expect(page.getByTestId('entity-shell')).toBeVisible();
   await page.getByRole('button', { name: '+ 新增' }).click();
 
-  const pane = page.locator('.rxdb-dialog-pane').first();
+  const pane = page.locator('.rx-dialog-pane').first();
   await expectFitsHorizontally(pane);
 
   await page.keyboard.press('Escape');

@@ -62,7 +62,7 @@ function createRecordingContribution(
   return {
     capability,
     version: 1,
-    packageSpecifier: `@aiao/rxdb-plugin-${capability}`,
+    packageSpecifier: `@aiao/rx-plugin-${capability}`,
     entities: [],
     createInitialRows: () => [],
     createMigrations: () => [],

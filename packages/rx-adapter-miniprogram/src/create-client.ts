@@ -46,7 +46,7 @@ function resolveClientOptions(
 }
 
 const MINI_PROGRAM_RUNTIME: WaSqliteClientRuntime<WaSqliteMiniProgramAdapterOptions> = {
-  clientName: 'rxdb-adapter-miniprogram',
+  clientName: 'rx-adapter-miniprogram',
   resolve: resolveClientOptions,
   // 库文件在宿主文件系统里，没有浏览器 OPFS 那种刷新时句柄还被上一个页面占着的竞态：只打开一次
   open: attempt => attempt(),
@@ -79,7 +79,7 @@ const MINI_PROGRAM_RUNTIME: WaSqliteClientRuntime<WaSqliteMiniProgramAdapterOpti
       try {
         await vfsHandle.vfs.close();
       } catch (cleanupError) {
-        console.error('[rxdb-adapter-miniprogram] VFS 注册失败后的清理步骤出错：', cleanupError);
+        console.error('[rx-adapter-miniprogram] VFS 注册失败后的清理步骤出错：', cleanupError);
       }
       throw error;
     }

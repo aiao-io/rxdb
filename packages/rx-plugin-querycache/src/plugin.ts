@@ -2,7 +2,7 @@
  * @fileoverview RxDB QueryCache 插件
  * `SyncType.QueryCache` 的读引擎入口：把引擎工厂注册进核心开的运行期槽。
  *
- * @module rxdb-plugin-querycache
+ * @module rx-plugin-querycache
  */
 
 import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';

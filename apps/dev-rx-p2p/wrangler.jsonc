@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   // 一个 Worker 承载整套服务端：静态资源（Angular 构建产物）、信令 Durable Object、R2 服务器回退。
-  "name": "aiao-rxdb-p2p",
+  "name": "aiao-rx-p2p",
   "main": "server/index.ts",
   // 不早于 2026-04-07：休眠 WebSocket 由运行时自动应答关闭帧（web_socket_auto_reply_to_close）。
   "compatibility_date": "2026-10-23",
@@ -18,7 +18,7 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SignalingRoom", "PoolLimiter"] }],
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "aiao-rxdb-p2p-files" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "aiao-rx-p2p-files" }],
   // SUPABASE_URL / SUPABASE_ANON_KEY / TICKET_PRIVATE_JWK 都是 Worker secret，不进这个文件，重新部署也不会清掉：
   // 线上用 scripts/deploy-secrets.mjs | wrangler secret bulk 写入，本地开发由 scripts/dev-vars.mjs 生成 .dev.vars。
   // 管理后台再多两个：SUPABASE_SERVICE_ROLE_KEY / ADMIN_USER_IDS，线上用 scripts/admin-secrets.mjs | wrangler secret bulk 写入；

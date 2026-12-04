@@ -29,7 +29,7 @@ describe('RCG-003 空结果必须 fail-closed', () => {
   });
 
   const setup = async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-fail-closed-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-fail-closed-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');

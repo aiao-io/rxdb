@@ -234,7 +234,7 @@ export function QueryBuilder<T extends object = Record<string, unknown>>({
 
   return (
     <div
-      className='rxdb-query-builder bg-base-100'
+      className='rx-query-builder bg-base-100'
       onKeyDown={onKeyDown}
       aria-label={t('text.56a9f5c541')}
       role='search'

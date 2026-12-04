@@ -4969,7 +4969,7 @@
   },
   {
     "key": "demo.angular.668ce515a6",
-    "value": "带 data-rxdb-replay-block 的区块：回放里只是同尺寸的占位块，这段文字不进录像。",
+    "value": "带 data-rx-replay-block 的区块：回放里只是同尺寸的占位块，这段文字不进录像。",
     "symbol": "template.text",
     "file": "apps/dev-rx-angular/src/app/pages/replay/replay.page.html",
     "line": 123,
@@ -7878,7 +7878,7 @@
     "key": "demo.angular.9f6fee1aba",
     "value": "语言",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-angular/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-angular/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -7887,7 +7887,7 @@
     "key": "demo.angular.276103cef1",
     "value": "本地化预览",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-angular/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-angular/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -7896,7 +7896,7 @@
     "key": "demo.angular.70d0c1b336",
     "value": "日期",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-angular/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-angular/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -7905,7 +7905,7 @@
     "key": "demo.angular.c16ec9274e",
     "value": "数字",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-angular/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-angular/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -16572,7 +16572,7 @@
     "key": "demo.react.9f6fee1aba",
     "value": "语言",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-react/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-react/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -16581,7 +16581,7 @@
     "key": "demo.react.276103cef1",
     "value": "本地化预览",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-react/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-react/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -16590,7 +16590,7 @@
     "key": "demo.react.70d0c1b336",
     "value": "日期",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-react/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-react/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -16599,7 +16599,7 @@
     "key": "demo.react.c16ec9274e",
     "value": "数字",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-react/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-react/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -17715,7 +17715,7 @@
     "key": "demo.vue.9f6fee1aba",
     "value": "语言",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-vue/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-vue/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -17724,7 +17724,7 @@
     "key": "demo.vue.276103cef1",
     "value": "本地化预览",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-vue/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-vue/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -17733,7 +17733,7 @@
     "key": "demo.vue.70d0c1b336",
     "value": "日期",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-vue/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-vue/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"
@@ -17742,7 +17742,7 @@
     "key": "demo.vue.c16ec9274e",
     "value": "数字",
     "symbol": "demoMessages",
-    "file": "apps/dev-rx-vue/src/app/rxdb/i18n.ts",
+    "file": "apps/dev-rx-vue/src/app/rx/i18n.ts",
     "line": 9,
     "kind": "script message",
     "status": "应用业务文案，保留原文"

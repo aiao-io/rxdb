@@ -379,7 +379,7 @@ const gitPreviousReleaseTag = version =>
 const gitTagSupportsProtocol = tag => {
   const requiredFiles = [
     'packages/rx/src/RxDB.ts',
-    'packages/rx/src/rxdb-adapter.ts',
+    'packages/rx/src/rx-adapter.ts',
     'packages/rx-adapter-pglite/src/RxDBAdapterPGlite.ts',
     'packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts'
   ];

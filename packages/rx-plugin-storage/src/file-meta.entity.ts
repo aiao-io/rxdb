@@ -2,7 +2,7 @@
  * @fileoverview 存储文件元数据实体
  * 定义文件存储的元数据结构，包括文件名、MIME类型、大小、路径等
  *
- * @module rxdb-plugin-storage/file-meta-entity
+ * @module rx-plugin-storage/file-meta-entity
  */
 
 import { Entity, EntityBase, PropertyType, SyncType } from '@aiao/rx';

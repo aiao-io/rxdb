@@ -34,7 +34,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('订单演示的表权限（US-2
       p_tables: ORDER_TABLES.map(table => ({ schema: 'public', table }))
     });
 
-    expect(error, 'orders-demo.sql 缺失：先用 nx run rxdb-adapter-supabase:test-env 初始化测试栈').toBeNull();
+    expect(error, 'orders-demo.sql 缺失：先用 nx run rx-adapter-supabase:test-env 初始化测试栈').toBeNull();
     expect(data).toEqual(
       ORDER_TABLES.map(table =>
         expect.objectContaining({ table, exists: true, rlsEnabled: true, relationKind: 'table' })

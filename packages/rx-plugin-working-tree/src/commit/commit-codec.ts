@@ -24,10 +24,10 @@
  *
  * 这是全文件的判定方向，按适配器的实际行为定案，不按注释：
  *
- * - `rxdb-adapter-sqlite-core/src/sqlite-core.utils.ts` 把 `keyring.encrypt()` 的返回值
+ * - `rx-adapter-sqlite-core/src/sqlite-core.utils.ts` 把 `keyring.encrypt()` 的返回值
  *   直接写进列；同一文件的读端对非字符串的值抛
  *   `EncryptedDecryptError({ code: 'malformed_envelope' })`，措辞是「is not a string envelope」。
- * - `rxdb-adapter-pglite/src/table/trigger_sql.ts` 的捕获触发器取 `to_jsonb(NEW."col")`，
+ * - `rx-adapter-pglite/src/table/trigger_sql.ts` 的捕获触发器取 `to_jsonb(NEW."col")`，
  *   即**已加密的那一列**，拿到的同样是那个字符串。
  *
  * 于是一段裸 `Uint8Array` 出现在加密列上一定是错的，而且是不会报错的那种错：

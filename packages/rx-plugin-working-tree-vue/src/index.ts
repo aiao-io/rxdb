@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-working-tree-vue - Vue 集成层
+ * rx-plugin-working-tree-vue - Vue 集成层
  *
  * 提供 `useWorkingTree()` composable，把 `@aiao/rx-plugin-working-tree` 的 `WorkingTreeManager`
  * 适配成 Vue `ComputedRef` 消费接口。命名与 Angular / React 绑定层一致（tri-framework-api.md §3）。
@@ -8,7 +8,7 @@
  */
 
 // **只转出入口本身**，不把插件包的类型与错误类在这里再导一遍。
-// 与 `rxdb-plugin-search-*` 的 SRCHR-006 有意不同：那边转出 `SearchExecutionError`
+// 与 `rx-plugin-search-*` 的 SRCHR-006 有意不同：那边转出 `SearchExecutionError`
 // 是因为 `SearchState` 的 `error` 就是那一个类；这里 `WorkingTreeErrorState.error`
 // 的静态类型是 `Error`，真正要 `instanceof` 的类有十来个，全转等于在一个纯适配包上
 // 复制插件包的公开面。调用方本来就得装 `@aiao/rx-plugin-working-tree`（peer），

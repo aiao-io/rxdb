@@ -1,7 +1,7 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import type { SyncOptions } from '../entity/metadata-options.interface.js';
 import type { RuleGroup } from '../repository/query.interface.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import type { RxDBChange } from '../system/change.js';
 import type { RxDBSync } from '../system/sync.js';
 import { toEntitySyncResolver, type EntitySyncResolver } from './entity-sync-resolver.js';

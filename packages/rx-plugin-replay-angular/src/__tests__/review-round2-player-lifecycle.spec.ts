@@ -112,7 +112,7 @@ const element = <T extends HTMLElement>(host: HTMLElement, selector: string): T 
   return node;
 };
 const state = (fixture: ComponentFixture<ReplayerInstance>) =>
-  element(hostOf(fixture), '.rxdb-replayer').dataset['state'];
+  element(hostOf(fixture), '.rx-replayer').dataset['state'];
 const settle = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 const mount = async (replay: ReplayManager, sessionId = 'session-one') => {
   const fixture = TestBed.createComponent(ReplayerComponent);
@@ -181,7 +181,7 @@ describe('R2-10 Angular + 真实核心：加载与生命周期', () => {
     await ready(fixture);
     expect(boundary.instances).toHaveLength(1);
     expect(boundary.instances[0]?.config).toEqual({
-      root: element(hostOf(fixture), '.rxdb-replayer__stage'),
+      root: element(hostOf(fixture), '.rx-replayer__stage'),
       mouseTail: false,
       showWarning: false
     });
@@ -191,7 +191,7 @@ describe('R2-10 Angular + 真实核心：加载与生命周期', () => {
     const replay = createReplay({ readEvents: vi.fn(() => pending.promise) });
     const fixture = await mount(replay);
     expect(state(fixture)).toBe('loading');
-    expect(element(hostOf(fixture), '.rxdb-replayer').getAttribute('aria-busy')).toBe('true');
+    expect(element(hostOf(fixture), '.rx-replayer').getAttribute('aria-busy')).toBe('true');
     pending.resolve([]);
     await vi.waitFor(() => expect(state(fixture)).toBe('empty'));
     expect(hostOf(fixture).textContent).toContain('No events to replay');
@@ -250,7 +250,7 @@ describe('R2-10 Angular + 真实核心：加载与生命周期', () => {
     await fixture.whenStable();
     expect(timeline.value).toBe('300');
     expect(time).toHaveBeenLastCalledWith(300);
-    const toggle = element<HTMLButtonElement>(hostOf(fixture), '.rxdb-replayer__toggle');
+    const toggle = element<HTMLButtonElement>(hostOf(fixture), '.rx-replayer__toggle');
     expect(toggle.type).toBe('button');
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     toggle.click();
@@ -277,7 +277,7 @@ describe('R2-10 Angular + 真实核心：加载与生命周期', () => {
     await vi.waitFor(() => expect(boundary.instances).toHaveLength(2));
     expect(parent.readEvents).toHaveBeenCalledWith('parent-session');
     expect(childSource.readEvents).toHaveBeenCalledWith('child-session');
-    expect(hostOf(fixture).querySelectorAll('ao-replayer .rxdb-replayer')).toHaveLength(2);
+    expect(hostOf(fixture).querySelectorAll('ao-replayer .rx-replayer')).toHaveLength(2);
     expect(parent.start).not.toHaveBeenCalled();
     expect(childSource.start).not.toHaveBeenCalled();
     fixture.destroy();
@@ -293,7 +293,7 @@ describe('R2-10 Angular + 真实核心：加载与生命周期', () => {
     fixture.destroy();
     pending.resolve(events);
     await settle();
-    expect(host.querySelector('.rxdb-replayer')).toBeNull();
+    expect(host.querySelector('.rx-replayer')).toBeNull();
     expect(boundary.instances).toHaveLength(0);
     expect(time).not.toHaveBeenCalled();
     fixture.componentInstance.play();
@@ -384,7 +384,7 @@ describe('R2-10 Angular + 真实核心：marker、恢复状态与取消', () => 
     pending.resolve(restored);
     await settle();
     expect(output).not.toHaveBeenCalled();
-    expect(host.querySelector('.rxdb-replayer')).toBeNull();
+    expect(host.querySelector('.rx-replayer')).toBeNull();
     expect(boundary.instances).toHaveLength(1);
     expect(boundary.instances[0]?.destroy).toHaveBeenCalledTimes(1);
   });
@@ -458,7 +458,7 @@ describe('R3-03 真实核心：控制契约与代际取消', () => {
     const player = playerAt(0);
     const time = vi.fn<(value: number) => void>();
     fixture.componentInstance.aoTimeChange.subscribe(time);
-    const toggle = element<HTMLButtonElement>(hostOf(fixture), '.rxdb-replayer__toggle');
+    const toggle = element<HTMLButtonElement>(hostOf(fixture), '.rx-replayer__toggle');
     fixture.componentInstance.play();
     expect(player.play).toHaveBeenLastCalledWith(1);
     expect(time).toHaveBeenLastCalledWith(1);
@@ -500,7 +500,7 @@ describe('R3-03 真实核心：控制契约与代际取消', () => {
     expect(time).toHaveBeenCalledTimes(count);
     expect(player.destroy).toHaveBeenCalledTimes(1);
     expect(frames.size).toBe(0);
-    expect(hostOf(fixture).querySelector('.rxdb-replayer')).toBeNull();
+    expect(hostOf(fixture).querySelector('.rx-replayer')).toBeNull();
   });
 
   it('restore 在途换 replay 后，旧拒绝结果不更新新 DOM 或回调', async () => {

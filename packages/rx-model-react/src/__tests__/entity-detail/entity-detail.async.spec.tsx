@@ -18,7 +18,7 @@ import { BehaviorSubject, EMPTY, firstValueFrom, Subject, throwError, type Obser
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../../dialog/dialog';
 import { EntityDetail, type EntityDetailProps } from '../../entity-detail/entity-detail';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 
 // 详情模板按 tab 类型渲染 EntityList（其模块图里有实体表格 → VTable），引擎打桩与其余表格 spec 同口径
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));
@@ -203,7 +203,7 @@ describe('EntityDetail 编辑目标切换（真实组件）', () => {
     return { closed, cancelled, submitted, rerender, unmount: utils.unmount };
   }
 
-  const pane = (): HTMLElement => document.querySelector('.rxdb-dialog-pane') as HTMLElement;
+  const pane = (): HTMLElement => document.querySelector('.rx-dialog-pane') as HTMLElement;
 
   const titleInput = (): HTMLInputElement | null => pane().querySelector('[data-field="title"] input');
 
@@ -248,7 +248,7 @@ describe('EntityDetail 编辑目标切换（真实组件）', () => {
     [...pane().querySelectorAll('[role="tab"]')].map(tab => tab.getAttribute('aria-label'));
 
   /** 关系 tab 内嵌的实体列表（只有一个关系 tab）。 */
-  const relationList = (): Element | null => pane().querySelector('.rxdb-entity-list');
+  const relationList = (): Element | null => pane().querySelector('.rx-entity-list');
 
   function typeTitle(title: string): void {
     fireEvent.change(titleInput()!, { target: { value: title } });

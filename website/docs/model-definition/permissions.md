@@ -201,7 +201,7 @@ const { canCreate, canEdit, canDelete } = deriveEntityCapabilities(getEntityMeta
 
 三框架的 `EntityList` 走同一条派生路径：
 
-- Angular：`@aiao/rx-model-angular` 的 `rxdb-entity-list` 组件
+- Angular：`@aiao/rx-model-angular` 的 `rx-entity-list` 组件
 - React：`@aiao/rx-model-react` 的 `EntityList` 组件
 - Vue：`@aiao/rx-model-vue` 的 `EntityList` 组件
 

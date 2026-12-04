@@ -16,7 +16,7 @@
  * - 幂等要求：{@link StorageFilesystem.removeFile} 与 {@link StorageFilesystem.removeDirectory}
  *   删除不存在的目标必须静默成功，其余方法一律抛错。
  *
- * @module rxdb-plugin-storage/filesystem/storage-filesystem
+ * @module rx-plugin-storage/filesystem/storage-filesystem
  */
 
 /** 目录条目：只暴露服务层用得到的名称与类型，不泄漏底层句柄。 */

@@ -1,7 +1,7 @@
 /**
  * @fileoverview `@visactor/vtable-editors` 的测试替身模块（vi.mock 工厂目标）。
  *
- * rxdb-model 的 `createListTable` 会构造 `InputEditor` / `ListEditor` 注册编辑器；
+ * rx-model 的 `createListTable` 会构造 `InputEditor` / `ListEditor` 注册编辑器；
  * 真实编辑器依赖 canvas 事件与布局，happy-dom 里只构造不调用即可，替身只保留类形。
  *
  * @internal 仅测试使用，不随库发布。

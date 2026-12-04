@@ -19,7 +19,7 @@ import { AdminLanguageWidgetComponent, AdminTimezoneWidgetComponent } from './me
  * 顶栏部件区：按偏好的顺序与显隐渲染搜索、主题、语言、时区、全屏、刷新、锁屏与设置入口。
  */
 @Component({
-  selector: 'rxdb-admin-header-widgets',
+  selector: 'rx-admin-header-widgets',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminLanguageWidgetComponent, AdminTimezoneWidgetComponent, LucideDynamicIcon],
   host: { style: 'display: contents' },

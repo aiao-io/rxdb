@@ -45,8 +45,8 @@ const isOptionsFactory = <O>(options: O | (() => O)): options is () => O => type
  * @remarks
  * RAN-014：`entityManager.getRepository()` 返回的 `findByCursor` 形参写死成通用的
  * `FindByCursorOptions<T>`，而本类的公开选项已改由实体声明派生，两者在类型层无法
- * 直接对接。与 React（`rxdb-react/src/useInfiniteScroll.ts`）、Vue
- * （`rxdb-vue/src/useInfiniteScroll.ts`）侧同款处理。
+ * 直接对接。与 React（`rx-react/src/useInfiniteScroll.ts`）、Vue
+ * （`rx-vue/src/useInfiniteScroll.ts`）侧同款处理。
  */
 interface CursorRepository<T extends EntityType> {
   findByCursor: (options: EntityStaticType<T, 'findByCursorOptions'>) => Observable<InstanceType<T>[]>;
@@ -195,7 +195,7 @@ export class InfiniteScrollingList<T extends EntityType> {
    * RAN-012：`destroyed` 守卫必须在 `#resetState()` **之前** —— 守卫只写在
    * `loadMore` 里时，销毁后的 refresh 会先把 `#values` 清空、再由 loadMore 空转，
    * 用户看到的是一个永远回不来的空列表。对齐 React 侧
-   * （`rxdb-react/src/useInfiniteScroll.ts` 的 `if (!mountedRef.current) return;`）。
+   * （`rx-react/src/useInfiniteScroll.ts` 的 `if (!mountedRef.current) return;`）。
    */
   refresh(): void {
     untracked(() => {

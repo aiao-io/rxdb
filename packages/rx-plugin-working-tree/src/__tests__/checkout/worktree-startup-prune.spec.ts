@@ -72,7 +72,7 @@ interface Scene {
 const connectScene = async (options: SceneOptions): Promise<Scene> => {
   databaseSequence += 1;
   const database = new RxDB({
-    dbName: `rxdb-plugin-working-tree-startup-prune-${databaseSequence}`,
+    dbName: `rx-plugin-working-tree-startup-prune-${databaseSequence}`,
     entities: [],
     sync:
       options.withRemote ?

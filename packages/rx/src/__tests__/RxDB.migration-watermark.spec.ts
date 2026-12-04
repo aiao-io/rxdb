@@ -18,9 +18,9 @@ import { EntityBase } from '../entity/entity-base.js';
 import { SYSTEM_ENTITY_PERMISSIONS } from '../entity/entity-permissions.js';
 import { Entity } from '../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../entity/metadata-options.interface.js';
-import type { RxDBSystemContribution } from '../rxdb-plugin-system.js';
-import type { Plugin } from '../rxdb-plugin.js';
-import type { RxDBOptions } from '../rxdb.interface.js';
+import type { RxDBSystemContribution } from '../rx-plugin-system.js';
+import type { Plugin } from '../rx-plugin.js';
+import type { RxDBOptions } from '../rx.interface.js';
 import { RxDB } from '../RxDB.js';
 import { ACTIVE_BRANCH_KEY } from '../system/active-branch-guard.js';
 import { RxDBBranch } from '../system/branch.js';
@@ -41,7 +41,7 @@ class WatermarkProbeState extends EntityBase {
   branchId!: string;
 }
 
-const PROBE_PACKAGE = '@example/rxdb-plugin-watermark-probe';
+const PROBE_PACKAGE = '@example/rx-plugin-watermark-probe';
 const PROBE_MIGRATION_NAME = '0001-watermark-probe';
 
 /**

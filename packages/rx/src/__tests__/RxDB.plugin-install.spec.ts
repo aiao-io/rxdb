@@ -9,7 +9,7 @@
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../entity/metadata-options.interface.js';
-import type { IRxDBPlugin } from '../rxdb-plugin.js';
+import type { IRxDBPlugin } from '../rx-plugin.js';
 import { RxDB } from '../RxDB.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
@@ -20,7 +20,7 @@ let databaseSequence = 0;
 function createDatabase(): RxDB {
   databaseSequence += 1;
   const database = new RxDB({
-    dbName: `rxdb-plugin-install-${databaseSequence}`,
+    dbName: `rx-plugin-install-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'sqlite' }, remote: { adapter: 'remote' }, type: SyncType.Full }
   });

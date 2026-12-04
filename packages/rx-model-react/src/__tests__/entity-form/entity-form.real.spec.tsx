@@ -1,5 +1,5 @@
 /**
- * EntityForm —— **真实组件源码**（Angular `rxdb-entity-form-angular.real.spec.ts` 的 React 移植）。
+ * EntityForm —— **真实组件源码**（Angular `rx-entity-form-angular.real.spec.ts` 的 React 移植）。
  *
  * 覆盖 12 类字段渲染、view 模式只读展示、fieldChanged / formSubmitted /
  * formCancelled / validationErrors 四条回调链路；解析与校验全部走

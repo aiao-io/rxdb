@@ -5,7 +5,7 @@
  */
 
 import { isArray, isFunction } from '@aiao/utils';
-import { tryGetEntityMetadata } from '../rxdb-utils.js';
+import { tryGetEntityMetadata } from '../rx-utils.js';
 import { EntityCheckMetadata } from './check-constraint.js';
 import { mergeEntityPermissions } from './entity-permissions.js';
 import { AbstractEntityType, EntityType } from './entity.interface.js';

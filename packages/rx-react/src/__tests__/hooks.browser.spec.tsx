@@ -10,7 +10,7 @@
  * - StrictMode 的双次挂载对真实订阅的影响。
  *
  * 这里用真实 `RxDB` + 真实 `@Entity` + 真实 wa-sqlite（纯内存 VFS）建立集成层，
- * 只跑在 `nx test-browser rxdb-react`（`VITEST_BROWSER=true`）里。
+ * 只跑在 `nx test-browser rx-react`（`VITEST_BROWSER=true`）里。
  *
  * **关于时序探针为什么还留着可控源**：真实 repository 的 emit 是异步 I/O，
  * 落不进「commit 之后、passive effect 之前」这一帧内的窗口 —— 而 RRE-004 要断言的正是那个窗口。
@@ -41,7 +41,7 @@ import { createRoot } from 'react-dom/client';
 import { Observable, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { useCount, useFind, useFindByCursor, useGet } from '../hooks.js';
-import { RxDBProvider } from '../rxdb-react.js';
+import { RxDBProvider } from '../rx-react.js';
 import { useInfiniteScroll } from '../useInfiniteScroll.js';
 
 interface NoteLike {

@@ -145,18 +145,18 @@ The [contribution guide](CONTRIBUTING.md) explains TDD, framework symmetry, Nx t
 
 ## Repository layout
 
-| Path                                | Purpose                                                                                 |
-| ----------------------------------- | --------------------------------------------------------------------------------------- |
-| `packages/rx`                       | Core entities, repositories, queries, storage contracts, and synchronization primitives |
-| `packages/rx-model`                 | Model metadata, generated labels, and model-driven UI contracts                         |
-| `packages/rxdb-{angular,react,vue}` | Framework bindings                                                                      |
-| `packages/rx-adapter-*`             | Storage and synchronization adapters                                                    |
-| `packages/rx-plugin-*`              | Optional plugins for search, history, tree, board, sync, and other capabilities         |
-| `packages/rx-admin*`                | Framework-agnostic Admin shell and framework bindings                                   |
-| `packages/rx-i18n*`                 | Runtime internationalization and framework bindings                                     |
-| `apps/dev-rx-*`                     | Framework and host demonstrations                                                       |
-| `website`                           | Docusaurus documentation site                                                           |
-| `requirements`                      | Stories, epics, plans, acceptance records, and delivery governance                      |
+| Path                              | Purpose                                                                                 |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| `packages/rx`                     | Core entities, repositories, queries, storage contracts, and synchronization primitives |
+| `packages/rx-model`               | Model metadata, generated labels, and model-driven UI contracts                         |
+| `packages/rx-{angular,react,vue}` | Framework bindings                                                                      |
+| `packages/rx-adapter-*`           | Storage and synchronization adapters                                                    |
+| `packages/rx-plugin-*`            | Optional plugins for search, history, tree, board, sync, and other capabilities         |
+| `packages/rx-admin*`              | Framework-agnostic Admin shell and framework bindings                                   |
+| `packages/rx-i18n*`               | Runtime internationalization and framework bindings                                     |
+| `apps/dev-rx-*`                   | Framework and host demonstrations                                                       |
+| `website`                         | Docusaurus documentation site                                                           |
+| `requirements`                    | Stories, epics, plans, acceptance records, and delivery governance                      |
 
 ## Project status and roadmap
 

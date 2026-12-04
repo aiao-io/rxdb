@@ -190,7 +190,7 @@ function createHarness(): Harness {
     .fn<(entity: unknown) => unknown>()
     .mockImplementation(entity => (entity === RxDBBranch ? remoteBranchRepository : remoteChangeRepository));
   // 假适配器也得守契约：真适配器在动第一行之前必须 await `options.prepare`
-  // （见 rxdb-adapter.ts › SwitchBranchOptions.prepare），不调的话 switchBranch 会当场拒绝这次切换。
+  // （见 rx-adapter.ts › SwitchBranchOptions.prepare），不调的话 switchBranch 会当场拒绝这次切换。
   const localAdapter = {
     getRepository: localGetRepository,
     switchBranch: vi.fn(createSwitchBranchStub({ getRepository: localGetRepository }))

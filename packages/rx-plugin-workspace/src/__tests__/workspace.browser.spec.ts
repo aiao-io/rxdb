@@ -8,7 +8,7 @@
  * `RxDB.init()` 自己建的内建实体会不会被当成用户草稿。
  *
  * 这里用真实 `RxDB` + 真实 `@Entity` + 真浏览器 IndexedDB 建立集成层。
- * 只跑在 `nx test-browser rxdb-plugin-workspace`（`VITEST_BROWSER=true`）里。
+ * 只跑在 `nx test-browser rx-plugin-workspace`（`VITEST_BROWSER=true`）里。
  *
  * 实体定义**故意写在 spec 内**：`package.json` 的 `files` 会发布 `src`，
  * 只排除 `*.spec.*`，独立的夹具文件会被打进发布产物。

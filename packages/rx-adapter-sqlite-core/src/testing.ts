@@ -470,7 +470,7 @@ export const systemSchemaMigrationSuite = getSharedSuite(
   './__tests__/shared-system-schema-migration.suite.ts',
   'systemSchemaMigrationSuite'
 );
-export const rxdbAdapterSuite = getSharedSuite('./__tests__/shared-rxdb-adapter.suite.ts', 'rxdbAdapterSuite');
+export const rxdbAdapterSuite = getSharedSuite('./__tests__/shared-rx-adapter.suite.ts', 'rxdbAdapterSuite');
 export const sqliteClientBatchTimeoutSuite = getSharedSuite(
   './__tests__/shared-sqlite-client-batch-timeout.suite.ts',
   'sqliteClientBatchTimeoutSuite'

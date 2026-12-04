@@ -1,7 +1,7 @@
 import { useI18n } from '@aiao/rx-i18n-react';
 import { useRouteError, type LazyRouteFunction, type RouteObject } from 'react-router-dom';
 import AppLayout from './app';
-import setup_rx from './rxdb/setup_rx';
+import setup_rx from './rx/setup_rx';
 
 interface RouteModule {
   default: React.ComponentType;

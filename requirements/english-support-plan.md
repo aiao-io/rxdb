@@ -427,7 +427,7 @@ Admin 模板、开发演示和公共绑定包均按 Angular、React、Vue 同步
 实际项目名和 target 以工作区配置为准，所有任务通过 `pnpm nx` 执行。
 
 - `pnpm nx test rx-i18n --run`
-- 运行 `rxdb-admin`、三个 Admin 模板、三个开发演示和官网对应的 test、build、lint target。
+- 运行 `rx-admin`、三个 Admin 模板、三个开发演示和官网对应的 test、build、lint target。
 - 对浏览器行为运行已有 browser 或 E2E target，覆盖真实 `navigator.language` 和页面 metadata。
 - 运行英文文案目录 key 检查和文档链接检查。
 - 完成所有切片后运行 `pnpm test-all`。

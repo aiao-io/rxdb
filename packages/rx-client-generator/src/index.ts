@@ -8,7 +8,7 @@
  * - 支持分文件（splitFiles）和单文件两种生成模式
  * - 通过 `repositoryGenerators` 装载插件包提供的扩展 Repository 生成器
  *
- * @module rxdb-client-generator
+ * @module rx-client-generator
  */
 
 export * from './core/RxDBClientGenerator.js';

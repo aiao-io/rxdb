@@ -41,7 +41,7 @@ export function resolveSearchScope({
     const unknown = [...allow].filter(name => !known.has(name));
     if (unknown.length > 0) {
       throw new Error(
-        `[rxdb-plugin-search] unknown collection(s) in \`options.collections\`: ${unknown.join(', ')} — no searchable entity is registered under these names`
+        `[rx-plugin-search] unknown collection(s) in \`options.collections\`: ${unknown.join(', ')} — no searchable entity is registered under these names`
       );
     }
   }
@@ -56,7 +56,7 @@ export function resolveSearchScope({
   }
   if (allow && out.length === 0) {
     throw new Error(
-      `[rxdb-plugin-search] \`options.collections\` resolves to an empty scope: all requested collections are excluded via excludedCollections`
+      `[rx-plugin-search] \`options.collections\` resolves to an empty scope: all requested collections are excluded via excludedCollections`
     );
   }
   return out;

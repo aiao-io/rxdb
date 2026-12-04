@@ -19,11 +19,11 @@ import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/en
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../../entity/property-types.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
-import { getEntityStatus, uuid } from '../../rxdb-utils.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import { getEntityStatus, uuid } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 import { createTestDB, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
 const TITLE: EntityPropertyMetadataOptions[] = [{ name: 'title', type: PropertyType.string }];

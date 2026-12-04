@@ -34,7 +34,7 @@ export default defineConfig({
     rolldownOptions: { external: ['@aiao/rx', 'rxjs', 'intl-messageformat'], checks: { pluginTimings: false } }
   },
   test: {
-    name: 'rxdb-i18n',
+    name: 'rx-i18n',
     ...(isBrowserTest ?
       {
         include: ['src/runtime-smoke.browser.spec.ts'],

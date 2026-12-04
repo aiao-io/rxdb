@@ -227,7 +227,7 @@ const { sidebarPinned, toggleSidebar } = useAppService();
             class="menu-title"
             v-if="item.type === 'divider'"
           >
-            <span class="rxdb-menu-item">{{ item.title }}</span>
+            <span class="rx-menu-item">{{ item.title }}</span>
           </li>
           <!-- 分组（details 原生折叠）：Tree Menu / File Manager 等重复命名收进折叠组 -->
           <li
@@ -241,7 +241,7 @@ const { sidebarPinned, toggleSidebar } = useAppService();
                   :is="item.icon"
                   :size="16"
                 />
-                <span class="rxdb-menu-item">{{ item.title }}</span>
+                <span class="rx-menu-item">{{ item.title }}</span>
               </summary>
               <ul>
                 <li
@@ -252,7 +252,7 @@ const { sidebarPinned, toggleSidebar } = useAppService();
                     :to="child.path"
                     active-class="menu-active"
                   >
-                    <span class="rxdb-menu-item">{{ child.title }}</span>
+                    <span class="rx-menu-item">{{ child.title }}</span>
                   </RouterLink>
                 </li>
               </ul>
@@ -268,7 +268,7 @@ const { sidebarPinned, toggleSidebar } = useAppService();
                 :is="item.icon"
                 :size="16"
               />
-              <span class="rxdb-menu-item">{{ item.title }}</span>
+              <span class="rx-menu-item">{{ item.title }}</span>
             </RouterLink>
           </li>
         </template>

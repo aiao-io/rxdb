@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { dbConnectionError } from '../rxdb/db-connection';
+import { dbConnectionError } from '../rx/db-connection';
 import { DbConnectionAlert } from './db-connection-alert';
 
 /**

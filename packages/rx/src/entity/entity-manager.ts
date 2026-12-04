@@ -2,11 +2,11 @@ import { nextMicroTask } from '@aiao/utils';
 import { firstValueFrom, Observable } from 'rxjs';
 import { Repository } from '../repository/Repository.js';
 import { RepositoryBase } from '../repository/RepositoryBase.js';
-import { IRxDBAdapter, RxDBMutationsMap } from '../rxdb-adapter.js';
-import { EntityLocalNewEvent, EntityLocalUpdatedEvent } from '../rxdb-events.js';
-import { getEntityMetadata, getEntityStatus } from '../rxdb-utils.js';
+import { IRxDBAdapter, RxDBMutationsMap } from '../rx-adapter.js';
+import { EntityLocalNewEvent, EntityLocalUpdatedEvent } from '../rx-events.js';
+import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
+import { ENTITY_MANAGER, ENTITY_TYPE, PROXY, STATUS } from '../rx.private.js';
 import { RxDB } from '../RxDB.js';
-import { ENTITY_MANAGER, ENTITY_TYPE, PROXY, STATUS } from '../rxdb.private.js';
 import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { SortOrderError } from '../sortable/sortable-error.js';
 import {

@@ -48,7 +48,7 @@ import {
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useWorkingTree, type WorkingTreeResource } from '../use-working-tree';
-import { createRxDBProviderHarness } from './rxdb-provider-harness';
+import { createRxDBProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 /**

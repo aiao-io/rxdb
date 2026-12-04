@@ -9,7 +9,7 @@ import EntityDetail from '../../entity-detail/EntityDetail.vue';
 import type { EntityDetailDialogData } from '../../entity-detail/entity-detail-types';
 import { ENTITY_DIALOG_CONTEXT } from '../../entity-dialog/dialog-context';
 import EntityList from '../../entity-list/EntityList.vue';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 
 vi.mock('@visactor/vtable', () => import('../testing/fake-vtable'));
 vi.mock('@visactor/vtable-editors', () => import('../testing/fake-vtable-editors'));

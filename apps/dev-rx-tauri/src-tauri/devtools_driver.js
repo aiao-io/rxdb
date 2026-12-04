@@ -5,7 +5,7 @@
  * # 它是什么
  *
  * 一段**只存在于 dev 二进制里**的脚本（`include_str!` + `#[cfg(dev)]`），由
- * `open_devtools_window` 在自检探针开启时经 `initialization_script` 装进 `rxdb-devtools` 窗口。
+ * `open_devtools_window` 在自检探针开启时经 `initialization_script` 装进 `rx-devtools` 窗口。
  * release 产物里连这些字节都没有——这比 Electron 侧「产物在、只是没人加载」的隔离更强。
  *
  * # 为什么必须在这个窗口里
@@ -49,7 +49,7 @@
 (function () {
   'use strict';
 
-  const DEVTOOLS_LABEL = 'rxdb-devtools';
+  const DEVTOOLS_LABEL = 'rx-devtools';
   const MAIN_LABEL = 'main';
   const MESSAGE_EVENT = 'devtools:message';
   const RESULT_EVENT = 'devtools:drive-result';

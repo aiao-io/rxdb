@@ -51,7 +51,7 @@ export const useRepositoryQuery = <T extends EntityType, TOptions, RT>(
   let observer: Subscriber<RT> | undefined;
   const hasSubscriber = signal(false);
   const error = signal<Error | undefined>(undefined);
-  // 初值 true，与 React (rxdb-react/src/hooks.ts) 和 Vue (rxdb-vue/src/hooks.ts) 对齐
+  // 初值 true，与 React (rx-react/src/hooks.ts) 和 Vue (rx-vue/src/hooks.ts) 对齐
   const isLoading = signal(true);
   const hasValue = signal(false);
   const isEmpty = signal<boolean | undefined>(undefined);

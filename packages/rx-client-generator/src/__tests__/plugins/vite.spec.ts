@@ -10,7 +10,7 @@ import { rxdbClientGeneratorVitePlugin } from '../../plugins/vite.js';
 // Vite 没有配置文件概念，repositoryGenerators 的裸包/子路径/相对路径统一按宿主 cwd 解析
 // （见 plugins/vite.ts 里的 repositoryGeneratorAnchor）——插件现在把这个锚点显式传给
 // buildClientLibrary，不再指望 build-client-lib.ts 内部悄悄猜一个全局单例。
-const EXPECTED_REPOSITORY_GENERATOR_ANCHOR = resolve(process.cwd(), 'rxdb-client-generator.js');
+const EXPECTED_REPOSITORY_GENERATOR_ANCHOR = resolve(process.cwd(), 'rx-client-generator.js');
 
 vi.mock('../../cli/build-client-lib.js', () => ({
   default: vi.fn()
@@ -72,7 +72,7 @@ describe('rxdbClientGeneratorVitePlugin', () => {
   it.each([false, true])(
     'rejects parent-symlink aliases of an output directory at creation (outDir exists: %s)',
     async existing => {
-      const tempDir = await mkdtemp(join(tmpdir(), 'rxdb-client-generator-vite-alias-'));
+      const tempDir = await mkdtemp(join(tmpdir(), 'rx-client-generator-vite-alias-'));
       tempDirs.push(tempDir);
       const physicalDir = join(tempDir, 'physical');
       const aliasDir = join(tempDir, 'alias');

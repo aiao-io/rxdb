@@ -7,7 +7,7 @@ import { Database } from 'lucide-react';
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
-import setup_rx from './rxdb/setup_rx';
+import setup_rx from './rx/setup_rx';
 import { createRecordSearchSource } from './shell/record-search';
 import { buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
 import { workbenchShell } from './shell/workbench-shell';

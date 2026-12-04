@@ -145,7 +145,7 @@ impl SelfCheckStatus {
 /// 「同一份内容还在、字节没变」的证据。
 ///
 /// 物理路径**不进**报告（AC#4：物理路径不出协议），沿用库文件名的做法 ——
-/// 读报告的一方自己去 `rxdb-files/` 下找，找错了是它自己的问题。
+/// 读报告的一方自己去 `rx-files/` 下找，找错了是它自己的问题。
 #[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StorageProbe {
@@ -482,7 +482,7 @@ pub struct SelfCheckOutcome {
 /// 「读到了变量但根本没接到 host 上」这种接线错误会静默通过，而那正是这套断言要抓的东西。
 ///
 /// 物理库文件名**不进**报告：那会绕开 AC#4 划下的边界（物理路径不出协议）。读报告的一方
-/// 自己按 `rxdb-data/<dbName>@<suffix>` 拼，拼错了是它自己的问题。
+/// 自己按 `rx-data/<dbName>@<suffix>` 拼，拼错了是它自己的问题。
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SelfCheckReport {
@@ -496,7 +496,7 @@ struct SelfCheckReport {
     backup: Option<BackupProbe>,
     /// 结算时刻**实际存在**的窗口 label，已排序（US-905 AC#1）。
     ///
-    /// 由 Rust 侧直接枚举，不听 renderer 的：AC#1 要的是「dev 只创建一个 `rxdb-devtools`
+    /// 由 Rust 侧直接枚举，不听 renderer 的：AC#1 要的是「dev 只创建一个 `rx-devtools`
     /// 窗口」「release 没有这个入口」，而窗口是不是真的建起来了，只有主进程说了算。
     /// 让 renderer 上报的话，`#[cfg(dev)]` 那道编译期隔离就退化成了一句自述。
     window_labels: Vec<String>,
@@ -812,7 +812,7 @@ fn finish(app: &AppHandle, outcome: SelfCheckOutcome) {
     let host = app.state::<DesktopHost>();
     let exit_code = outcome.status.exit_code();
     // 排序后再写：`webview_windows()` 是个 HashMap，迭代顺序每次都可能不同，
-    // 而下游要拿它做**等值**断言（恰为 `["main", "rxdb-devtools"]`）。
+    // 而下游要拿它做**等值**断言（恰为 `["main", "rx-devtools"]`）。
     let mut window_labels: Vec<String> = app.webview_windows().into_keys().collect();
     window_labels.sort();
     let report = SelfCheckReport {
@@ -1398,7 +1398,7 @@ mod tests {
                     scope: database_only(),
                     manifest_scope: database_only(),
                 }),
-                window_labels: vec!["main".to_string(), "rxdb-devtools".to_string()],
+                window_labels: vec!["main".to_string(), "rx-devtools".to_string()],
                 app_data_dir: "/tmp/root".to_string(),
                 identifier: "io.aiao.dev-rx-tauri".to_string(),
             },
@@ -1472,7 +1472,7 @@ mod tests {
                     "scope": { "database": "included", "externalFiles": "excluded" },
                     "manifestScope": { "database": "included", "externalFiles": "excluded" }
                 },
-                "windowLabels": ["main", "rxdb-devtools"],
+                "windowLabels": ["main", "rx-devtools"],
                 "appDataDir": "/tmp/root",
                 "identifier": "io.aiao.dev-rx-tauri"
             })
@@ -1516,7 +1516,7 @@ mod tests {
     /// 两个备份变量随自检那一对出现；模式按字面解析，归档路径原样带进计划。
     #[test]
     fn the_backup_probe_rides_along_with_the_self_check_pair() {
-        let archive = absolute_path("desktop.rxdb-backup");
+        let archive = absolute_path("desktop.rx-backup");
         for (raw, mode) in [
             ("backup", BackupProbeMode::Backup),
             ("restore", BackupProbeMode::Restore),
@@ -1553,7 +1553,7 @@ mod tests {
         let only_archive = plan_from_env(reader(&[
             (REPORT_PATH_ENV, &absolute_path("report.json")),
             (APP_DATA_DIR_ENV, &absolute_path("root")),
-            (BACKUP_ARCHIVE_ENV, &absolute_path("a.rxdb-backup")),
+            (BACKUP_ARCHIVE_ENV, &absolute_path("a.rx-backup")),
         ]))
         .unwrap_err();
         assert!(only_archive.contains(BACKUP_PROBE_ENV), "{only_archive}");
@@ -1562,14 +1562,14 @@ mod tests {
     /// 拼错的模式不能当成「不跑」：e2e 会等一份永远不会出现的 `backup` 字段。
     #[test]
     fn an_unknown_backup_mode_is_rejected() {
-        let error = backup_plan("restroe", &absolute_path("a.rxdb-backup")).unwrap_err();
+        let error = backup_plan("restroe", &absolute_path("a.rx-backup")).unwrap_err();
         assert!(error.contains(BACKUP_PROBE_ENV), "{error}");
         assert!(error.contains("restroe"), "{error}");
     }
 
     #[test]
     fn a_relative_backup_archive_is_rejected() {
-        let error = backup_plan("backup", "archives/a.rxdb-backup").unwrap_err();
+        let error = backup_plan("backup", "archives/a.rx-backup").unwrap_err();
         assert!(error.contains(BACKUP_ARCHIVE_ENV), "{error}");
         assert!(error.contains("absolute"), "{error}");
     }
@@ -1583,7 +1583,7 @@ mod tests {
 
         let error = plan_from_env(reader(&[(
             BACKUP_ARCHIVE_ENV,
-            &absolute_path("a.rxdb-backup"),
+            &absolute_path("a.rx-backup"),
         )]))
         .unwrap_err();
         assert!(error.contains(BACKUP_ARCHIVE_ENV), "{error}");
@@ -1594,7 +1594,7 @@ mod tests {
     #[test]
     fn the_archive_must_match_the_mode_before_the_window_opens() {
         let root = temp_directory("archive");
-        let archive = root.join("desktop.rxdb-backup");
+        let archive = root.join("desktop.rx-backup");
         let plan_for = |mode| SelfCheckPlan {
             report_path: root.join("report.json"),
             report_temp_path: root.join("report.json.tmp"),
@@ -1627,7 +1627,7 @@ mod tests {
         let orphan = SelfCheckPlan {
             backup: Some(BackupProbePlan {
                 mode: BackupProbeMode::Backup,
-                archive_path: root.join("no-such-dir").join("a.rxdb-backup"),
+                archive_path: root.join("no-such-dir").join("a.rx-backup"),
             }),
             ..plan_for(BackupProbeMode::Backup)
         };
@@ -1641,7 +1641,7 @@ mod tests {
     /// 命令只在自己的模式下开门：备份那一跑读不到归档，恢复那一跑写不进归档。
     #[test]
     fn archive_access_is_gated_by_the_mode() {
-        let archive = PathBuf::from(absolute_path("gate.rxdb-backup"));
+        let archive = PathBuf::from(absolute_path("gate.rx-backup"));
         let plan = |backup| SelfCheckPlan {
             report_path: PathBuf::from(absolute_path("report.json")),
             report_temp_path: PathBuf::from(absolute_path("report.json.tmp")),
@@ -1670,7 +1670,7 @@ mod tests {
     #[test]
     fn the_archive_round_trips_in_chunks() {
         let root = temp_directory("chunks");
-        let archive = root.join("desktop.rxdb-backup");
+        let archive = root.join("desktop.rx-backup");
         let bytes: Vec<u8> = (0..200_000u32)
             .map(|index| (index * 31 % 256) as u8)
             .collect();
@@ -1694,7 +1694,7 @@ mod tests {
     #[test]
     fn an_archive_read_is_bounded() {
         let root = temp_directory("bounded");
-        let archive = root.join("desktop.rxdb-backup");
+        let archive = root.join("desktop.rx-backup");
         std::fs::write(&archive, b"archive").unwrap();
         assert!(read_archive_chunk(&archive, 0, 0).is_err());
         assert!(read_archive_chunk(&archive, 0, ARCHIVE_READ_LIMIT + 1).is_err());

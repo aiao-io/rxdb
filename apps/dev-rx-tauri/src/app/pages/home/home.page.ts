@@ -12,7 +12,7 @@ import {
   LucidePlugZap as PlugZap,
   LucideRefreshCw as RefreshCw
 } from '@lucide/angular';
-import { RxDBConnectionState } from '../../rxdb-connection-state';
+import { RxDBConnectionState } from '../../rx-connection-state';
 import { DesktopLaunchService } from '../../services/desktop-launch.service';
 import type { AppVersions } from '../../services/tauri-contracts';
 import { TauriService } from '../../services/tauri.service';

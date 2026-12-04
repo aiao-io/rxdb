@@ -70,7 +70,7 @@ export default () => {
         () => {
           opfsWorker = new Worker(new URL('./wa-sqlite.worker', import.meta.url), {
             type: 'module',
-            name: 'rxdb-wa-sqlite-worker'
+            name: 'rx-wa-sqlite-worker'
           });
           const options: WaSqliteOptions = {
             vfs: 'OPFSCoopSyncVFS',
@@ -90,7 +90,7 @@ export default () => {
             sharedWorker: true,
             sharedWorkerInstance: new SharedWorker(new URL('./wa-sqlite-shared.worker', import.meta.url), {
               type: 'module',
-              name: 'rxdb-wa-sqlite-shared-worker'
+              name: 'rx-wa-sqlite-shared-worker'
             }),
             workerOwnership: 'client',
             wasmPath: `${wasmBase}wa-sqlite-async.wasm`

@@ -87,7 +87,7 @@ import { app, ipcMain, type WebContents } from 'electron';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = join(app.getPath('userData'), 'rxdb-data');
+const root = join(app.getPath('userData'), 'rx-data');
 
 // sessionId → 该会话归属的窗口。open 应答里带 sessionId，变更事件按它回送。
 const targets = new Map<string, WebContents>();
@@ -211,7 +211,7 @@ SQLite 那支是**兜底分支**（「不是 handshake/open/version/close/mute �
 
 在 Electron 的 `userData` 下选子目录名时，**避开 `databases`**：那是 Chromium 自己的 WebSQL 目录，它的存储层启动时会把目录里没有登记过的文件全部删掉——你的库文件正是「没登记过的」。
 
-实测（打包产物，macOS，同一个 `--user-data-dir` 连开两次）：第一次启动写入的数据在第二次启动时被整体清空，全程**没有任何报错**，应用照常显示已连接、照常写入，只是上一次的数据没了。同一层级另建的 `rxdb-data/` 毫发无损。
+实测（打包产物，macOS，同一个 `--user-data-dir` 连开两次）：第一次启动写入的数据在第二次启动时被整体清空，全程**没有任何报错**，应用照常显示已连接、照常写入，只是上一次的数据没了。同一层级另建的 `rx-data/` 毫发无损。
 
 ## 错误码
 
@@ -292,7 +292,7 @@ PGlite 的 WASM 在**调用线程上同步**跑完整条查询：实测一条 2 
 
 ## 备份与恢复
 
-两族都能把整个库写成一份 `.rxdb-backup` 归档流，再恢复进一个**空的、未连接的**目标。两端都逐块流式处理，不会把整个库读进内存；兼容性在写入目标的第一个字节之前判定；失败一律抛可判别的 `RxDBBackupError`（按 `error.code` 分支，`isRxDBBackupError()` 可做类型收窄），不会报告成功。
+两族都能把整个库写成一份 `.rx-backup` 归档流，再恢复进一个**空的、未连接的**目标。两端都逐块流式处理，不会把整个库读进内存；兼容性在写入目标的第一个字节之前判定；失败一律抛可判别的 `RxDBBackupError`（按 `error.code` 分支，`isRxDBBackupError()` 可做类型收窄），不会报告成功。
 
 > **外部文件不在备份范围内。** 归档只含数据库本身，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。`@aiao/rx-plugin-storage/desktop` 放在文件宿主根目录里的文件须另行备份与恢复。
 

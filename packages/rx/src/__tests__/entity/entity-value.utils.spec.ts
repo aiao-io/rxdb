@@ -9,7 +9,7 @@ import {
 import { Entity } from '../../entity/entity.decorator.js';
 import { ENTITY_STATIC_TYPES } from '../../entity/entity.interface.js';
 import { PropertyType } from '../../entity/metadata-options.interface.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 
 describe('parseEntityFieldValue', () => {
   it('should return null for null/empty', () => {

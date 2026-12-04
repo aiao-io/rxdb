@@ -18,7 +18,7 @@ pnpm add -D @aiao/rx-client-generator
 ## CLI
 
 ```bash
-rx-client-generator ./rxdb.config.ts
+rx-client-generator ./rx.config.ts
 ```
 
 配置文件由 `jiti` 执行，可以导出一个配置或配置数组：
@@ -95,4 +95,4 @@ declaration 的字段会 fail-fast，不会静默丢弃。
 
 ## 输出所有权
 
-每个 `outDir` 会写入 `.rxdb-client-generator-manifest.json`。后续生成只删除旧 manifest 中存在、但本次不再生成的文件；手写文件和其他工具输出不会被清理。损坏或越界的 manifest 会直接报错，不会静默忽略。
+每个 `outDir` 会写入 `.rx-client-generator-manifest.json`。后续生成只删除旧 manifest 中存在、但本次不再生成的文件；手写文件和其他工具输出不会被清理。损坏或越界的 manifest 会直接报错，不会静默忽略。

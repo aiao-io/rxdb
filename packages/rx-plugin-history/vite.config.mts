@@ -21,7 +21,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-history',
+          bundleName: 'rx-plugin-history',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -73,7 +73,7 @@ export default defineConfig(() => ({
     exclude: ['@aiao/rx', '@aiao/utils', 'comlink', 'rxjs']
   },
   test: {
-    name: 'rxdb-plugin-history',
+    name: 'rx-plugin-history',
     watch: false,
     globals: true,
     fileParallelism: false,

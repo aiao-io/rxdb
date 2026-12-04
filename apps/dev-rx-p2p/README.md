@@ -2,7 +2,7 @@
 
 `@aiao/rx-plugin-p2p` 的独立 demo（[US-707](../../requirements/stories/future/US-707-p2p-cross-runtime-e2e.md)）：
 同一个账号在两台设备（或两个浏览器）上登录，文件在设备之间经 WebRTC DataChannel 直传；
-「哪台设备有哪个文件」的持有声明经 `rxdb-plugin-sync` 与 Supabase 同步；没有在线持有者时回退服务器下载。
+「哪台设备有哪个文件」的持有声明经 `rx-plugin-sync` 与 Supabase 同步；没有在线持有者时回退服务器下载。
 
 本 demo 已上升为产品 **aiao-pool（文件池）**（v1 交付时更名）；产品需求、决策与里程碑见 [requirements/](./requirements/README.md)（`POOL-US-*` 编号）。
 
@@ -101,7 +101,7 @@ Worker 启动前，`scripts/e2e-admin-user.mjs` 先在栈里建好管理员账�
    - SQL Editor 里整段执行 `node scripts/supabase-setup-sql.mjs` 打印的 SQL（rxdb 系统表、同步函数、p2p 表结构、生产权限，包在一个事务里）；
    - Project Settings → Data API → Exposed schemas 加上 `p2p`；
    - 测试期可在 Authentication → Sign In / Providers → Email 关掉 Confirm email，否则注册后要先点邮件里的验证链接。
-2. **R2 bucket**：`wrangler r2 bucket create aiao-rxdb-p2p-files`。
+2. **R2 bucket**：`wrangler r2 bucket create aiao-rx-p2p-files`。
 3. **发布**：`pnpm nx run dev-rx-p2p:deploy`（先构建再 `wrangler deploy`）。
 4. **Worker secrets**（不进仓库，重新部署不会清掉；签票私钥只在带 `--new-ticket-key` 时新生成，只经管道传给 wrangler）：
 

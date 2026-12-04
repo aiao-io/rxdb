@@ -2,7 +2,7 @@ import type { RuleGroup } from '@aiao/rx';
 import { catalogMessages, messageId, RemoteMessageEntry } from '@aiao/rx-i18n';
 import { HttpError } from './http-utils.ts';
 import { mapEngineError, normalizeWhere, readObject } from './recipes-repository.ts';
-import type { RxdbRecipeStore } from './rxdb-store.ts';
+import type { RxdbRecipeStore } from './rx-store.ts';
 
 export const MESSAGES_RESOURCE = 'messages';
 export const REMOTE_MESSAGE_ENTITY = 'RemoteMessageEntry';

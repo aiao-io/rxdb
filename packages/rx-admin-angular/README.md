@@ -1,6 +1,6 @@
 # @aiao/rx-admin-angular
 
-`@aiao/rx-admin` 的 Angular 绑定：`rxdb-admin-layout`（侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚）、偏好抽屉、命令面板、锁屏与水印。全部是独立组件，`OnPush` + signals，零 zone 依赖；DOM 结构、类名与 `data-testid` 与 React / Vue 绑定一致。
+`@aiao/rx-admin` 的 Angular 绑定：`rx-admin-layout`（侧栏 / 顶栏 / 页签栏 / 内容区 / 页脚）、偏好抽屉、命令面板、锁屏与水印。全部是独立组件，`OnPush` + signals，零 zone 依赖；DOM 结构、类名与 `data-testid` 与 React / Vue 绑定一致。
 
 ## 样式
 
@@ -42,10 +42,10 @@ bootstrapApplication(App, { providers: [provideZonelessChangeDetection(), provid
   selector: 'app-root',
   imports: [AdminLayoutComponent, AdminPageDirective, LucideDynamicIcon, RouterOutlet],
   template: `
-    <rxdb-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
+    <rx-admin-layout [menu]="menu" [menuExtra]="extra" [navigating]="navigating()" [url]="url()">
       <svg [lucideIcon]="Database" [size]="16" brandIcon></svg>
       <router-outlet *rxdbAdminPage />
-    </rxdb-admin-layout>
+    </rx-admin-layout>
     <ng-template #extra let-node><span class="badge badge-ghost badge-xs">0</span></ng-template>
   `
 })
@@ -57,7 +57,7 @@ export class App {
 }
 ```
 
-## `rxdb-admin-layout`
+## `rx-admin-layout`
 
 | 输入 / 投影                   | 说明                                                      |
 | ----------------------------- | --------------------------------------------------------- |

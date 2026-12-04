@@ -68,7 +68,7 @@ const setup = (nextSeq = 0) => {
     sessionId: 's1',
     nextSeq,
     flush: FLUSH,
-    recordOptions: { maskAllInputs: true, blockSelector: '[data-rxdb-replay-block]' },
+    recordOptions: { maskAllInputs: true, blockSelector: '[data-rx-replay-block]' },
     onEnd: end => ends.push(end)
   });
   recorder.start();
@@ -92,7 +92,7 @@ describe('ReplayRecorder：启动', () => {
 
     expect(record).toHaveBeenCalledWith({
       maskAllInputs: true,
-      blockSelector: '[data-rxdb-replay-block]',
+      blockSelector: '[data-rx-replay-block]',
       emit: expect.any(Function)
     });
   });

@@ -12,7 +12,7 @@ import { mount } from '@vue/test-utils';
 import { Subject } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useWorktrees, type WorktreesResource } from '../use-worktrees';
-import { createRxDBProviderHarness } from './rxdb-provider-harness';
+import { createRxDBProviderHarness } from './rx-provider-harness';
 import { createSetupHarness } from './setup-harness';
 
 const mountedHarnesses: { unmount(): void }[] = [];

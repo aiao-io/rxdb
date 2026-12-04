@@ -109,7 +109,7 @@ export default async (forced?: DevToolsForcedVfs) => {
           worker: true,
           workerInstance: new Worker(new URL('./wa-sqlite.worker', import.meta.url), {
             type: 'module',
-            name: 'rxdb-wa-sqlite-worker'
+            name: 'rx-wa-sqlite-worker'
           }),
           workerOwnership: 'client',
           wasmPath: `${wasmBase}wa-sqlite.wasm`
@@ -136,7 +136,7 @@ export default async (forced?: DevToolsForcedVfs) => {
               sharedWorker: true,
               sharedWorkerInstance: new SharedWorker(new URL('./wa-sqlite.worker', import.meta.url), {
                 type: 'module',
-                name: 'rxdb-wa-sqlite-shared-worker'
+                name: 'rx-wa-sqlite-shared-worker'
               }),
               workerOwnership: 'client',
               wasmPath: `${wasmBase}wa-sqlite-async.wasm`
@@ -146,7 +146,7 @@ export default async (forced?: DevToolsForcedVfs) => {
               worker: true,
               workerInstance: new Worker(new URL('./wa-sqlite.worker', import.meta.url), {
                 type: 'module',
-                name: 'rxdb-wa-sqlite-idb-worker'
+                name: 'rx-wa-sqlite-idb-worker'
               }),
               workerOwnership: 'client',
               wasmPath: `${wasmBase}wa-sqlite-async.wasm`

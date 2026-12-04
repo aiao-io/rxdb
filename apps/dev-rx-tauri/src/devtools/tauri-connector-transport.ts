@@ -14,7 +14,7 @@ import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
  * @remarks
  * 与面板侧的 `TauriTransportService` 走同一条 Rust 中继（`devtools_message` 命令 +
  * `devtools:message` 事件），只是这里在**被检查页**（`main` 窗口）这一端：connector 发帧 →
- * Rust 按窗口 label 转发给 `rxdb-devtools` 窗口；面板发帧 → Rust 转发回这里。
+ * Rust 按窗口 label 转发给 `rx-devtools` 窗口；面板发帧 → Rust 转发回这里。
  *
  * 无私有端口：Tauri 没有 `MessageChannel`，握手不随附端口（`createSessionPort` 恒返
  * `undefined`）。隔离由 Rust 中继按窗口 label 路由提供——只有白名单里的调试窗口发得进来，

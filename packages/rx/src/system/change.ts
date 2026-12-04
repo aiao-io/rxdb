@@ -11,7 +11,7 @@ import {
   FindOneOrFailOptions,
   FindOptions
 } from '../repository/query-options.interface.js';
-import type { RemoteChangeRejection } from '../rxdb-adapter.js';
+import type { RemoteChangeRejection } from '../rx-adapter.js';
 import { RxDBBranch } from './branch.js';
 import { IRxDBChange } from './system.interface.js';
 import { RxDBChangeOrderByField, RxDBChangeRuleGroup, RxDBChangeStaticTypes } from './types.js';

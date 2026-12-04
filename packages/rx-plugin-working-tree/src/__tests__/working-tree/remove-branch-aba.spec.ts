@@ -6,7 +6,7 @@
  * attempt，但保留不可变 commit**；同名重建 MUST 使用新 branch generation。
  *
  * **入口是贡献方的 `removeBranchRows`，与 `writeBranchRows` 对称**（T111 已按后者钉死建分支那一半）。
- * 落在这里而不是 `remove-branch.ts` 里，理由与 T120 那条注记同一条：`rxdb-plugin-history` 不认识
+ * 落在这里而不是 `remove-branch.ts` 里，理由与 T120 那条注记同一条：`rx-plugin-history` 不认识
  * `WorkingTreeEntry`，把六张表的删除写在那边要么反向 import 成环（nx 图插件把静态 import 映射成
  * 依赖边，`run-many` 当场拒跑），要么把本插件那些表的知识泄进核心分支逻辑。`remove_branch` 那一侧
  * 只多一句「在自己那个事务里调一遍贡献」，形参与它调 `writeBranchRows` 时逐字同形。

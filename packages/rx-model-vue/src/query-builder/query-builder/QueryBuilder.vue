@@ -226,7 +226,7 @@ defineExpose({
 
 <template>
   <div
-    class="rxdb-query-builder bg-base-100"
+    class="rx-query-builder bg-base-100"
     :aria-label="t('text.56a9f5c541')"
     role="search"
     tabindex="0"

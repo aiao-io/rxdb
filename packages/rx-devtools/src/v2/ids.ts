@@ -35,7 +35,7 @@ const HEX_BYTES: readonly string[] = Array.from({ length: 256 }, (_, byte) => by
 export function createSessionId(): string {
   const source = globalThis.crypto;
   if (typeof source?.getRandomValues !== 'function') {
-    throw new TypeError('rxdb-devtools: crypto.getRandomValues is required to mint a session id');
+    throw new TypeError('rx-devtools: crypto.getRandomValues is required to mint a session id');
   }
 
   const bytes = source.getRandomValues(new Uint8Array(UUID_BYTE_LENGTH));

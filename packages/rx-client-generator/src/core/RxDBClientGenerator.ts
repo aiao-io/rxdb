@@ -2,7 +2,7 @@
  * @fileoverview RxDB Client 生成器核心实现
  * 负责实体元数据的管理、代码生成流程控制、Repository 生成器注册
  *
- * @module rxdb-client-generator/core
+ * @module rx-client-generator/core
  */
 import {
   ENTITY_BASE_METADATA_OPTIONS,

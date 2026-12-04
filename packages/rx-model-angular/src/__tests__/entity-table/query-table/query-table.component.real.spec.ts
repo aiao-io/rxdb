@@ -21,7 +21,7 @@ import { FakeListTable } from '../../testing/fake-vtable';
   standalone: true,
   imports: [QueryTableComponent],
   template: `
-    <rxdb-query-table
+    <rx-query-table
       [columns]="columns"
       [filteredCount]="filteredCount"
       [loading]="loading"
@@ -33,7 +33,7 @@ import { FakeListTable } from '../../testing/fake-vtable';
     >
       <div filterBar>筛选区：<button type="button">应用</button></div>
       <div emptyState>自定义空态</div>
-    </rxdb-query-table>
+    </rx-query-table>
   `
 })
 class QueryTableHost {

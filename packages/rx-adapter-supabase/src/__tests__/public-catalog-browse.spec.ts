@@ -165,7 +165,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('规则之外的公开数据在�
 
   beforeAll(async () => {
     const { error } = await service.from('catalog_items').select('id').limit(1);
-    expect(error, 'catalog_items 夹具缺失：先用 nx run rxdb-adapter-supabase:test-env 初始化测试栈').toBeNull();
+    expect(error, 'catalog_items 夹具缺失：先用 nx run rx-adapter-supabase:test-env 初始化测试栈').toBeNull();
   });
 
   afterAll(async () => {

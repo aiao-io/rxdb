@@ -15,7 +15,7 @@
  * node 内置模块上解析失败 —— 这条依赖已在 `vite.config.mts` 的 `test.server.deps.external` 里
  * 外置，两个条件才同时成立。换回 `node` 环境等于把这 34 条用例全判死。
  *
- * @module rxdb-plugin-storage/__tests__/backend-parity
+ * @module rx-plugin-storage/__tests__/backend-parity
  */
 
 import { ELECTRON_ADAPTER_NAME, type DesktopHostTransport } from '@aiao/rx-adapter-electron';
@@ -88,7 +88,7 @@ const createDesktopBackend = (): ParityBackend => {
     localAdapterName: ELECTRON_ADAPTER_NAME,
     async setup() {
       workspace = await mkdtemp(join(tmpdir(), 'rxdb-parity-'));
-      const created = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
+      const created = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
       host = created;
       // 直连 host：renderer 侧后端接的是真实文件系统，不是断言 mock。
       transport = { request: payload => created.handle(payload), subscribe: () => () => undefined };

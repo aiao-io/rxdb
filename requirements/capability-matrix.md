@@ -51,7 +51,7 @@
 
 `useI18n()` 在三端都返回 `t` / `locale` / `availableLocales` / `setLocale` / `formatNumber` / `formatDate` / `formatRelativeTime`；语言和目录在 Angular 暴露为 `Signal`、React 暴露为状态、Vue 暴露为只读 `Ref` / `ComputedRef`。三端都提供 `useI18nRuntime()` 与 `useI18nOptional()` 支持可选接入。provider 按框架惯例分别为 Angular `provideI18n()`、React `I18nProvider` 与 Vue `provideI18n()`。核心 ICU 引擎与平台 `Intl.*` 面向 Web / Node / Electron / Tauri，小程序运行时明确不支持。
 
-三端绑定不止上表的 hook：插件各有 `-angular` / `-react` / `-vue` 绑定包，包含 `rx-plugin-tree-*`（树 hook）、`rx-plugin-search-*`（`useSearch`）、`rx-plugin-working-tree-*`（`useWorkingTree` 等）、`rx-plugin-replay-*`（`Replayer` 组件与恢复提示）、`rx-plugin-board-*`（看板视图）、`rx-i18n-*`（客户端国际化）与 `rxdb-model-*`（实体模型 UI）；包清单与导出以 [api-baseline/](api-baseline/) 为准，对称性用 `tri-framework-check` 复核。
+三端绑定不止上表的 hook：插件各有 `-angular` / `-react` / `-vue` 绑定包，包含 `rx-plugin-tree-*`（树 hook）、`rx-plugin-search-*`（`useSearch`）、`rx-plugin-working-tree-*`（`useWorkingTree` 等）、`rx-plugin-replay-*`（`Replayer` 组件与恢复提示）、`rx-plugin-board-*`（看板视图）、`rx-i18n-*`（客户端国际化）与 `rx-model-*`（实体模型 UI）；包清单与导出以 [api-baseline/](api-baseline/) 为准，对称性用 `tri-framework-check` 复核。
 
 ## 适配器能力对比
 

@@ -55,18 +55,18 @@ import { modelMessages, modelEnMessages, buildEditableColumns, buildDetailTabs }
 const i18n = new I18n({
   defaultLocale: 'zh-Hans',
   deviceLocale: 'zh-Hans',
-  catalogs: [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }]
+  catalogs: [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }]
 });
 const columns = buildEditableColumns(metadata, { i18n });
 const tabs = buildDetailTabs(metadata, i18n);
 await i18n.setLocale('en');
 ```
 
-Angular / React / Vue 组件消费对应 `@aiao/rxdb-i18n-{angular,react,vue}` 的 provider，无需逐层传入翻译函数。命令式表格通过 `createListTable` 的第六个参数接收同一运行时；已打开的编辑器会更新 placeholder、提示与当前错误，结束编辑时解除订阅。
+Angular / React / Vue 组件消费对应 `@aiao/rx-i18n-{angular,react,vue}` 的 provider，无需逐层传入翻译函数。命令式表格通过 `createListTable` 的第六个参数接收同一运行时；已打开的编辑器会更新 placeholder、提示与当前错误，结束编辑时解除订阅。
 
-应用目录使用 namespace=`rxdb-model` 和 [文案盘点](../../requirements/client-i18n-inventory.md) 中的 key。数据库模式下通过 `i18n.setMessages({ locale: 'en', namespace: 'rxdb-model', messages: { 'common.save': 'Submit' } })` 持久化逐条覆盖，重启后仍生效；未覆盖 key 沿 fallback 链回退中文。`actionsTitle` 等已有 options 始终优先于目录。
+应用目录使用 namespace=`rx-model` 和 [文案盘点](../../requirements/client-i18n-inventory.md) 中的 key。数据库模式下通过 `i18n.setMessages({ locale: 'en', namespace: 'rx-model', messages: { 'common.save': 'Submit' } })` 持久化逐条覆盖，重启后仍生效；未覆盖 key 沿 fallback 链回退中文。`actionsTitle` 等已有 options 始终优先于目录。
 
-实体、字段与关系显示名可在同一 `rxdb-model` 命名空间声明稳定键：`entity.assets.Asset.displayName`、`entity.assets.Asset.property.name`、`entity.assets.Asset.relation.category`。三端列表、筛选、详情及已打开表单随目录和语言更新标签，保留未保存数据。缺少声明的键继续使用实体原有显示名，不记录缺失诊断。`localizeEntityMetadata(metadata, runtime)` 只克隆显示元数据，保持原实体声明、字段名、默认值和记录内容不变；`localizeEntityFormFields(metadata, fields, runtime)` 可更新已构造的表单字段标签。自定义 `ModelI18n` 可实现可选的 `resolve()` 以启用这一能力。
+实体、字段与关系显示名可在同一 `rx-model` 命名空间声明稳定键：`entity.assets.Asset.displayName`、`entity.assets.Asset.property.name`、`entity.assets.Asset.relation.category`。三端列表、筛选、详情及已打开表单随目录和语言更新标签，保留未保存数据。缺少声明的键继续使用实体原有显示名，不记录缺失诊断。`localizeEntityMetadata(metadata, runtime)` 只克隆显示元数据，保持原实体声明、字段名、默认值和记录内容不变；`localizeEntityFormFields(metadata, fields, runtime)` 可更新已构造的表单字段标签。自定义 `ModelI18n` 可实现可选的 `resolve()` 以启用这一能力。
 
 `FormFieldValidationError.reason` 保存已知约束校验或输入解析的来源值。详情页切换语言时通过 `refreshFormValidationResult(result, fields, runtime)` 重新生成错误文案，保留未保存数据和受控输入最近一次合法值；没有来源的外部错误保持原文。
 

@@ -31,7 +31,7 @@ import { EntityBase } from '../../entity/entity-base.js';
 import { EntityManager } from '../../entity/entity-manager.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { RxDBEvent } from '../../rxdb-events.js';
+import type { RxDBEvent } from '../../rx-events.js';
 import type { RxDB } from '../../RxDB.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 

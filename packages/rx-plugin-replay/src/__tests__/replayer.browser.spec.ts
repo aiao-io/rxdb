@@ -86,12 +86,12 @@ const mount = (options: Partial<ReplayerOptions> = {}) => {
   return handle;
 };
 
-const root = () => host.querySelector<HTMLElement>('.rxdb-replayer');
-const toggle = () => host.querySelector<HTMLButtonElement>('button.rxdb-replayer__toggle');
+const root = () => host.querySelector<HTMLElement>('.rx-replayer');
+const toggle = () => host.querySelector<HTMLButtonElement>('button.rx-replayer__toggle');
 const timeline = () => host.querySelector<HTMLInputElement>('input[type=range][aria-label=Timeline]');
 const statusRegion = () => host.querySelector<HTMLElement>('[role=status][aria-live=polite]');
 const probeText = () =>
-  host.querySelector<HTMLIFrameElement>('.rxdb-replayer__stage iframe')?.contentDocument?.querySelector('#probe')
+  host.querySelector<HTMLIFrameElement>('.rx-replayer__stage iframe')?.contentDocument?.querySelector('#probe')
     ?.textContent;
 const ready = () => vi.waitFor(() => expect(root()?.dataset['state']).toBe('ready'));
 
@@ -122,7 +122,7 @@ describe('四态', () => {
     mount({ replay: fakeReplay({ readEvents: async () => withoutSnapshot }) });
 
     await vi.waitFor(() => expect(root()?.dataset['state']).toBe('empty'));
-    expect(host.querySelector('.rxdb-replayer__empty')?.textContent).toBe('No events to replay');
+    expect(host.querySelector('.rx-replayer__empty')?.textContent).toBe('No events to replay');
   });
 
   it('就绪：播放键、时间轴（max = 总时长）、回放根', async () => {
@@ -134,7 +134,7 @@ describe('四态', () => {
     expect(toggle()?.getAttribute('aria-pressed')).toBe('false');
     expect(Number(timeline()?.max)).toBe(total);
     expect(timeline()?.getAttribute('aria-valuetext')).toBe('00:00');
-    expect(host.querySelector('.rxdb-replayer__stage .replayer-wrapper iframe')).not.toBeNull();
+    expect(host.querySelector('.rx-replayer__stage .replayer-wrapper iframe')).not.toBeNull();
     expect(statusRegion()).not.toBeNull();
   });
 });
@@ -266,7 +266,7 @@ describe('update / destroy', () => {
     expect(root()?.dataset['state']).toBe('loading');
     await ready();
     expect(replay.readEvents).toHaveBeenLastCalledWith('s2');
-    expect(host.querySelectorAll('.rxdb-replayer__stage iframe')).toHaveLength(1);
+    expect(host.querySelectorAll('.rx-replayer__stage iframe')).toHaveLength(1);
   });
 
   it('换会话时旧会话的加载晚到，不覆盖新会话', async () => {

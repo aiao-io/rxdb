@@ -12,8 +12,8 @@
  */
 
 import type { EntityManager } from '../../entity/entity-manager.js';
-import type { RxDBSystemContribution } from '../../rxdb-plugin-system.js';
-import type { MigrationType } from '../../rxdb.interface.js';
+import type { RxDBSystemContribution } from '../../rx-plugin-system.js';
+import type { MigrationType } from '../../rx.interface.js';
 import { capabilityWatermarkName } from '../capability-watermark.js';
 
 /**

@@ -19,7 +19,7 @@
  * 这里就是一次编译错误，而不是又一次安静的降级。
  */
 
-import { METADATA } from '../rxdb.private.js';
+import { METADATA } from '../rx.private.js';
 import type { EntityType } from './entity.interface.js';
 
 /** 不随类复制的三个内建静态名：复制它们会把克隆体的身份也一起盖掉。 */

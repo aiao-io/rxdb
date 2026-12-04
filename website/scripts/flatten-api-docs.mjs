@@ -154,7 +154,7 @@ export function rewriteMediaFileLinks(content) {
  * @remarks
  * Docusaurus 对相对链接只按源文件所在目录解析（markdownLinks 的 `resolveMarkdownLinkPathname`），
  * 不做跨语言树回退；en 构建把 zh 的 api 文档当回退内容编译时，回退文件里的相对链接
- * （包内 `type-aliases/X.md`、跨包 `../../rxdb/…`）在 en 树里解析不到目标页，被判为坏链。
+ * （包内 `type-aliases/X.md`、跨包 `../../rx/…`）在 en 树里解析不到目标页，被判为坏链。
  * 绝对路径从 contentPaths（en 树 → zh 树）逐树查找，两种语言的构建都能命中——
  * 与 `MEDIA_FILE_LINK_MAP` 把 history-sync-plugins 改成绝对路径是同一个机制。
  *

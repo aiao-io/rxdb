@@ -49,7 +49,7 @@ const createFixture = async (): Promise<{
   entityFile: string;
   generatedDeclaration: string;
 }> => {
-  const root = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-vite-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-vite-'));
   const entityDir = path.join(root, 'entities');
   const sourceDir = path.join(root, 'src');
   const generatedDir = path.join(sourceDir, 'generated');

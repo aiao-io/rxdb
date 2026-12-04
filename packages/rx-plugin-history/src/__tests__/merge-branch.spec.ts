@@ -581,8 +581,8 @@ describe('merge_branch', () => {
     // `'TRANSACTION'` HistoryItem，undo 粒度从「按实体」变成「整次合并一起撤销」——这是容器化
     // 引入的意外副作用，不是 squash 本身该有的语义（main 分支上的 squash 从不经过这层
     // adapter.transaction，天然不会盖 transactionId）。这条用例锁的是调用契约本身：
-    // 真实 transactionId 是否落空由 rxdb-adapter-pglite 的集成用例验证
-    // （该包才有真实适配器；本包没有 `@aiao/rxdb-adapter-*` 依赖，见 package.json）。
+    // 真实 transactionId 是否落空由 rx-adapter-pglite 的集成用例验证
+    // （该包才有真实适配器；本包没有 `@aiao/rx-adapter-*` 依赖，见 package.json）。
     mockBranchRepository.find.mockResolvedValue([{ id: 'feature', fromChangeId: 5, parentId: 'main' }]);
     mockChangeRepository.find.mockResolvedValue([
       {

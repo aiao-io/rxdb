@@ -105,7 +105,7 @@ export const rxDBPluginReplay: Plugin<RxDBReplayOptions> = (db, options) => {
   const [installed] = db.getPlugins('replay');
   if (installed !== undefined) {
     if (installed instanceof RxDBPluginReplay) return installed;
-    throw new Error('[rxdb-plugin-replay] a different plugin is already installed under the name "replay"');
+    throw new Error('[rx-plugin-replay] a different plugin is already installed under the name "replay"');
   }
   const plugin = new RxDBPluginReplay(db, options);
   Object.defineProperty(db, 'replay', {

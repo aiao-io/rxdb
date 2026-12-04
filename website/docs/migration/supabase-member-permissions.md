@@ -20,9 +20,9 @@ US-234 在远端加了两个函数，说明调用者在各作用域上有哪些�
 
 ```bash
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
-  -f docker/sql/04-rxdb-utils-functions.sql \
+  -f docker/sql/04-rx-utils-functions.sql \
   -f path/to/your-caller-can-edit.sql \
-  -f docker/sql/production/rxdb-change-grants.sql
+  -f docker/sql/production/rx-change-grants.sql
 ```
 
 只做这一步就够了：平台默认的授权与现有的写策略、历史判定都对得上，没有人多出或少了权限。使用 Supabase SQL Editor 时，把 `BEGIN;`、几份文件的完整内容和 `COMMIT;` 放在**同一次执行**中。

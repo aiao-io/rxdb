@@ -14,7 +14,7 @@ US-038 让互相持有外键的实体能推拉，例如 shop 的 `User.idCard` �
 | `rxdb_mutations_deferred_columns`（04） | 新的内部函数：在写任何东西之前校验延迟列，不合格以 `RX003` 拒绝整次调用                                                                                                |
 | `rxdb_mutations_apply_groups`（04）     | 新的内部函数：`rxdb_mutations` 第 3 步按载荷顺序执行业务写的那一段抽了出来，写 INSERT / UPDATE 时拿掉延迟列                                                            |
 | `rxdb_mutations_fill_deferred`（04）    | 新的内部函数：在执行 DELETE 之前补写延迟列。补写失败的实体按补写的错误记为被拒，整轮回滚后不带它重来                                                                   |
-| `production/rxdb-change-grants.sql`     | 授权清单换成七参数签名，并收进三个新的内部函数：对 `PUBLIC`、`anon` 收回，只授给 `authenticated`、`service_role`                                                       |
+| `production/rx-change-grants.sql`       | 授权清单换成七参数签名，并收进三个新的内部函数：对 `PUBLIC`、`anon` 收回，只授给 `authenticated`、`service_role`                                                       |
 
 三个内部函数都是 `SECURITY INVOKER`，以调用者身份执行，直接调用拿不到额外的权限。
 
@@ -26,11 +26,11 @@ US-038 让互相持有外键的实体能推拉，例如 shop 的 `User.idCard` �
 
 ```bash
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
-  -f docker/sql/04-rxdb-utils-functions.sql \
-  -f docker/sql/production/rxdb-change-grants.sql
+  -f docker/sql/04-rx-utils-functions.sql \
+  -f docker/sql/production/rx-change-grants.sql
 ```
 
-使用 Supabase SQL Editor 时，把 `BEGIN;`、两份文件的完整内容和 `COMMIT;` 放在**同一次执行**中。不要为此重跑整份 `01-rxdb-system-tables.sql`：它的整库授权会放宽业务表的权限，见[日志同步只对已登录身份开放](/migration/supabase-sync-access.md#2-更新服务端-sql)。
+使用 Supabase SQL Editor 时，把 `BEGIN;`、两份文件的完整内容和 `COMMIT;` 放在**同一次执行**中。不要为此重跑整份 `01-rx-system-tables.sql`：它的整库授权会放宽业务表的权限，见[日志同步只对已登录身份开放](/migration/supabase-sync-access.md#2-更新服务端-sql)。
 
 执行完让 PostgREST 重新加载 schema，否则它还按旧签名找函数：
 
@@ -45,7 +45,7 @@ NOTIFY pgrst, 'reload schema';
 ```bash
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
   -f path/to/your-caller-can-edit.sql \
-  -f docker/sql/production/rxdb-change-grants.sql
+  -f docker/sql/production/rx-change-grants.sql
 ```
 
 ### 3. 给环上的表开 UPDATE 策略

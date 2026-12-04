@@ -18,18 +18,18 @@ export default defineConfig(({ command }) => ({
           pathsToAliases: false
         }),
         {
-          name: 'rxdb-client-generator-vite-plugin',
+          name: 'rx-client-generator-vite-plugin',
           closeBundle: () => {
             // emptyOutDir 会清掉 buildStart 产物，生成必须放 closeBundle。
             // 必须走真实 CLI：Windows 上空壳 cli.js / isCliEntry 失败都要在这里打红。
-            execFileSync(process.execPath, ['../rx-client-generator/dist/cli.js', './rxdb.config.ts'], {
+            execFileSync(process.execPath, ['../rx-client-generator/dist/cli.js', './rx.config.ts'], {
               stdio: 'inherit',
               cwd: import.meta.dirname
             });
             for (const entry of ['entities', 'shop']) {
               const generated = path.join(import.meta.dirname, 'dist', entry, 'index.js');
               if (!existsSync(generated)) {
-                throw new Error(`rxdb-client-generator 未写出 ${generated}`);
+                throw new Error(`rx-client-generator 未写出 ${generated}`);
               }
             }
           }
@@ -39,7 +39,7 @@ export default defineConfig(({ command }) => ({
             codecovVitePlugin({
               enableBundleAnalysis: true,
               telemetry: false,
-              bundleName: 'rxdb-test',
+              bundleName: 'rx-test',
               uploadToken: process.env.CODECOV_TOKEN
             })
           ]
@@ -88,7 +88,7 @@ export default defineConfig(({ command }) => ({
     }
   },
   test: {
-    name: 'rxdb-test',
+    name: 'rx-test',
     watch: false,
     globals: true,
     environment: 'happy-dom',

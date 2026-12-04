@@ -26,8 +26,8 @@
 
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import type { SwitchBranchOptions, SwitchBranchPrepareContext } from '../../rxdb-adapter.js';
-import { SKIP_BRANCH_SWITCH_PREPARE } from '../../rxdb-adapter.js';
+import type { SwitchBranchOptions, SwitchBranchPrepareContext } from '../../rx-adapter.js';
+import { SKIP_BRANCH_SWITCH_PREPARE } from '../../rx-adapter.js';
 import type { TransactionExecutor } from '../../transaction/transaction-executor.interface.js';
 
 describe('SwitchBranchOptions.prepare 的形状', () => {

@@ -1,5 +1,5 @@
 import { useRouteError } from 'react-router-dom';
-import { isReportedDbConnectionError } from '../rxdb/db-connection';
+import { isReportedDbConnectionError } from '../rx/db-connection';
 
 /**
  * 受守卫路由的错误元素：守卫（loader）失败时留在布局里，不让根路由的默认错误页换掉整个应用壳（US-221）。

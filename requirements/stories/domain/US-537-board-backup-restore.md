@@ -99,7 +99,7 @@ US-909 实测的 OPFS 专用 Worker / IDB SharedWorker 仍明确拒绝；不可�
 
 **切换用整页重载，不做页内热切换。** 页内换库三端做不到对称：Angular 的 `provideRxDB` 启动时解析一次，
 React / Vue 虽能换实例，三端数据 hooks 在库关闭后都不重新订阅；实体类全局绑定一个 RxDB 实例，连接中恢复
-还得克隆实体类。仓库已有同型先例 [`imported-db.ts`](../../../apps/dev-rx-angular/src/app/rxdb/imported-db.ts)：
+还得克隆实体类。仓库已有同型先例 [`imported-db.ts`](../../../apps/dev-rx-angular/src/app/rx/imported-db.ts)：
 「写覆盖键后整页重载」。恢复编排因此是两阶段，状态机放在核心包、三端共用：
 
 | 状态              | 允许操作与转换                                                                                                       | 失败 / 取消后去向                                              |

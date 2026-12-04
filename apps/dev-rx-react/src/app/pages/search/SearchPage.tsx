@@ -7,7 +7,7 @@ import { createLockedSeeder } from '@aiao/rx-test';
 import { Article, Comment } from '@aiao/rx-test/entities';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { firstValueFrom } from 'rxjs';
-import { seedSearchParityData } from '../../rxdb/search-parity-seed.js';
+import { seedSearchParityData } from '../../rx/search-parity-seed.js';
 import { CancellationCheck, initializeSearchRecords, runExclusive } from '../search-lifecycle';
 import { SearchCreateModal } from './components/SearchCreateModal';
 import { SearchRecordsPanel } from './components/SearchRecordsPanel';
@@ -43,7 +43,7 @@ function buildMutationToken(prefix: string, query: string): string {
 }
 
 /**
- * `/search` — rxdb-plugin-search 三端 parity demo（React 版）。
+ * `/search` — rx-plugin-search 三端 parity demo（React 版）。
  *
  * 与 Angular (`apps/dev-rx-angular/src/app/pages/search`) 与
  * Vue (`apps/dev-rx-vue/src/pages/SearchPage.vue`) 共享 seed

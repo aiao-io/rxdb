@@ -381,7 +381,7 @@ describe('QueryGroup（模板与拖拽事件链补充）', () => {
     it('规则列表与空态按内容切换', () => {
       const withRules = render({ rules: [rule('r1')] as never });
       const el = withRules.wrapper.element as HTMLElement;
-      expect(el.querySelector('.rxdb-query-rule')).toBeTruthy();
+      expect(el.querySelector('.rx-query-rule')).toBeTruthy();
       expect(el.textContent).not.toContain('暂无条件');
 
       const empty = render({ rules: [] });
@@ -407,7 +407,7 @@ describe('QueryGroup（模板与拖拽事件链补充）', () => {
       withRules.vm.toggleCollapse();
       await withRules.wrapper.vm.$nextTick();
 
-      expect(el.querySelector('.rxdb-query-rule')).toBeNull();
+      expect(el.querySelector('.rx-query-rule')).toBeNull();
       expect(buttonByText(el, '+ 条件')).toBeUndefined();
       expect(buttonByText(el, '+ 分组')).toBeUndefined();
       expect(buttonByTitle(el, '删除组')).toBeUndefined();
@@ -416,7 +416,7 @@ describe('QueryGroup（模板与拖拽事件链补充）', () => {
       withRules.vm.toggleCollapse();
       await withRules.wrapper.vm.$nextTick();
       expect(buttonByTitle(el, '收起')).toBeTruthy();
-      expect(el.querySelector('.rxdb-query-rule')).toBeTruthy();
+      expect(el.querySelector('.rx-query-rule')).toBeTruthy();
     });
 
     it('模板按钮点击：OR 切换组合器、+ 条件 / + 分组 / ✕ 透传事件', () => {
@@ -444,10 +444,10 @@ describe('QueryGroup（模板与拖拽事件链补充）', () => {
       const h = render({ rules: [rule('r1'), sub] as never });
       const el = h.wrapper.element as HTMLElement;
 
-      // Vue 的根元素自身就带 rxdb-query-group class（Angular 的自定义宿主不带），
+      // Vue 的根元素自身就带 rx-query-group class（Angular 的自定义宿主不带），
       // 加上嵌套子组共 2 个
-      const nested = el.querySelectorAll('.rxdb-query-group').length;
-      expect(el.classList.contains('rxdb-query-group') ? nested + 1 : nested).toBe(2);
+      const nested = el.querySelectorAll('.rx-query-group').length;
+      expect(el.classList.contains('rx-query-group') ? nested + 1 : nested).toBe(2);
     });
 
     it('onAddRule 首个字段为 keyValue 时默认 null 操作符', async () => {
@@ -464,7 +464,7 @@ describe('QueryGroup（模板与拖拽事件链补充）', () => {
       const handler = new QueryDragDropHandler(() => undefined);
       const h = render({ rules: [rule('r1'), rule('r2')] as never }, { handler });
       const el = h.wrapper.element as HTMLElement;
-      const rows = [...el.querySelectorAll<HTMLElement>('.rxdb-drag-item')];
+      const rows = [...el.querySelectorAll<HTMLElement>('.rx-drag-item')];
 
       handler.start('r1');
       handler.over('r2', 'before', true, 0);
@@ -484,7 +484,7 @@ describe('QueryGroup（模板与拖拽事件链补充）', () => {
       const sub = group({ id: 'sub', rules: [] as never });
       const h = render({ rules: [rule('r1'), sub] as never }, { handler });
       const el = h.wrapper.element as HTMLElement;
-      const rows = [...el.querySelectorAll<HTMLElement>('.rxdb-drag-item')];
+      const rows = [...el.querySelectorAll<HTMLElement>('.rx-drag-item')];
 
       handler.start('r1');
       handler.over('r1', 'before', false, 0);
@@ -502,7 +502,7 @@ describe('QueryGroup（模板与拖拽事件链补充）', () => {
       const handler = new QueryDragDropHandler(() => undefined);
       const h = render({ rules: [rule('r1')] as never }, { handler });
       const el = h.wrapper.element as HTMLElement;
-      const handle = el.querySelector('.rxdb-drag-item span[draggable="true"]') as HTMLElement;
+      const handle = el.querySelector('.rx-drag-item span[draggable="true"]') as HTMLElement;
       const dt = { effectAllowed: '', dropEffect: '', setData: vi.fn(), setDragImage: vi.fn() };
 
       const evt = dragEvent({ dataTransfer: dt, clientX: 10, clientY: 20, target: handle });
@@ -692,7 +692,7 @@ describe('QueryGroup（拖拽分支收尾）', () => {
     expect(handler.state.value.dropMode).toBe('after');
   });
 
-  it('dragStart 目标不在 .rxdb-drag-item 内时跳过拖拽图像，仍 start', () => {
+  it('dragStart 目标不在 .rx-drag-item 内时跳过拖拽图像，仍 start', () => {
     const handler = new QueryDragDropHandler(() => undefined);
     const h = render({ rules: [rule('r1')] as never }, { handler });
     const dt = { effectAllowed: '', dropEffect: '', setData: vi.fn(), setDragImage: vi.fn() };

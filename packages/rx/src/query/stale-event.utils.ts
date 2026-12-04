@@ -7,7 +7,7 @@
  * 拿它去改写缓存或做增量计算都只会得出错误结论。
  */
 import type { EntityType } from '../entity/entity.interface.js';
-import type { RxDBEntityLocalEventData, RxDBEntityLocalRemovedEventData } from '../rxdb-events.js';
+import type { RxDBEntityLocalEventData, RxDBEntityLocalRemovedEventData } from '../rx-events.js';
 import type { RxDB } from '../RxDB.js';
 
 /**

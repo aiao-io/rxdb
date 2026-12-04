@@ -349,7 +349,7 @@ export class RxDBPluginWorkingTree extends RxDBPluginBase implements IRxDBPlugin
     try {
       await this.rxdb.workingTree.checkouts.prune();
     } catch (error) {
-      console.error('[rxdb-plugin-working-tree] 回收检出位失败', error);
+      console.error('[rx-plugin-working-tree] 回收检出位失败', error);
     }
   }
 }

@@ -150,7 +150,7 @@ export class SearchSchemaMismatchError extends SearchError {
     public readonly actual: string
   ) {
     super(
-      `[rxdb-plugin-search] FTS5 schema mismatch on table "${table}": expected="${expected}", actual="${actual}"`,
+      `[rx-plugin-search] FTS5 schema mismatch on table "${table}": expected="${expected}", actual="${actual}"`,
       'SearchSchemaMismatchError'
     );
   }
@@ -168,7 +168,7 @@ export class SearchExecutionError extends SearchError {
     public override readonly cause?: unknown,
     name = 'SearchExecutionError'
   ) {
-    super(`[rxdb-plugin-search] ${message}`, name);
+    super(`[rx-plugin-search] ${message}`, name);
   }
 }
 
@@ -208,7 +208,7 @@ export class SearchUnsupportedAdapterError extends SearchError {
      */
     public readonly reason: string = 'no search backend is registered for this adapter'
   ) {
-    super(`[rxdb-plugin-search] Unsupported adapter "${adapter}": ${reason}`, 'SearchUnsupportedAdapterError');
+    super(`[rx-plugin-search] Unsupported adapter "${adapter}": ${reason}`, 'SearchUnsupportedAdapterError');
   }
 }
 
@@ -233,7 +233,7 @@ export class SearchBackendCapabilityError extends SearchError {
     public override readonly cause?: unknown
   ) {
     super(
-      `[rxdb-plugin-search] Adapter "${adapter}" resolves to the "${backend}" search backend, but the live connection is missing a required capability: ${reason}`,
+      `[rx-plugin-search] Adapter "${adapter}" resolves to the "${backend}" search backend, but the live connection is missing a required capability: ${reason}`,
       'SearchBackendCapabilityError'
     );
   }
@@ -255,7 +255,7 @@ export class SearchEncryptedFieldError extends SearchError {
     public readonly column: string
   ) {
     super(
-      `[rxdb-plugin-search] FTS cannot index encrypted column "${column}" on table "${table}". Remove either \`encrypted: true\` or \`searchable: true\` from this property.`,
+      `[rx-plugin-search] FTS cannot index encrypted column "${column}" on table "${table}". Remove either \`encrypted: true\` or \`searchable: true\` from this property.`,
       'SearchEncryptedFieldError'
     );
   }

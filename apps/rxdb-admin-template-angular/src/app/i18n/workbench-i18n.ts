@@ -31,7 +31,7 @@ const applicationMessages = [
 const extensionMessages: MessageCatalog[] = [
   {
     locale: 'zh-Hans',
-    namespace: 'rxdb-admin',
+    namespace: 'rx-admin',
     messages: {
       'workbench.search.label': '全文搜索每页条数',
       'workbench.search.hint': '搜索页每次加载的结果数，修改后立即生效',
@@ -40,7 +40,7 @@ const extensionMessages: MessageCatalog[] = [
   },
   {
     locale: 'en',
-    namespace: 'rxdb-admin',
+    namespace: 'rx-admin',
     messages: {
       'workbench.search.label': 'Results per page',
       'workbench.search.hint': 'Number of results loaded at a time. Changes apply immediately.',
@@ -75,9 +75,9 @@ export function createWorkbenchI18n(
       ...adminMessages,
       ...extensionMessages,
       ...modelMessages,
-      { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages },
-      { locale: 'zh-Hans', namespace: 'rxdb-model', messages: domainModelZhMessages },
-      { locale: 'en', namespace: 'rxdb-model', messages: domainModelEnMessages },
+      { locale: 'en', namespace: 'rx-model', messages: modelEnMessages },
+      { locale: 'zh-Hans', namespace: 'rx-model', messages: domainModelZhMessages },
+      { locale: 'en', namespace: 'rx-model', messages: domainModelEnMessages },
       ...catalogs
     ]
   });

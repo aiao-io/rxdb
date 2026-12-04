@@ -147,7 +147,7 @@ export function createDevToolsError(code: DevToolsErrorCode, options: DevToolsEr
   const retryable = options.retryable ?? false;
   if (options.message === undefined) return { code, retryable };
   if (!isRedactedErrorMessage(options.message)) {
-    throw new TypeError(`rxdb-devtools: error message for "${code}" failed redaction checks`);
+    throw new TypeError(`rx-devtools: error message for "${code}" failed redaction checks`);
   }
   return { code, retryable, message: options.message };
 }

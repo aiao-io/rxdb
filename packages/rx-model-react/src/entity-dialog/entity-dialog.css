@@ -2,7 +2,7 @@
  * 对话框外壳样式（Angular `entity-dialog.component.scss` 的移植）。
  */
 
-.rxdb-entity-dialog {
+.rx-entity-dialog {
   display: flex;
   flex-direction: column;
   height: 100%;

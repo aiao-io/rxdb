@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "outDir": "../../dist/out-tsc/rxdb-plugin-tree-angular/spec",
+    "outDir": "../../dist/out-tsc/rx-plugin-tree-angular/spec",
     "target": "es2022",
     "types": ["vitest/globals", "node"],
     "rootDir": "."

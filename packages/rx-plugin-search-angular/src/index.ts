@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-search-angular - Angular 集成层
+ * rx-plugin-search-angular - Angular 集成层
  *
  * 提供 `useSearch()`，将 `@aiao/rx-plugin-search` 的 `SearchHandle` 适配为 Angular signal
  * 消费接口。命名与 React / Vue 绑定层一致。

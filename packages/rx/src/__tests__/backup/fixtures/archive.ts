@@ -61,7 +61,7 @@ export const buildArchive = (
 };
 
 export const sampleManifest = (overrides: Partial<RxDBBackupManifest> = {}): RxDBBackupManifest => ({
-  format: 'rxdb-backup',
+  format: 'rx-backup',
   formatVersion: 1,
   createdAt: '2026-09-27T00:00:00.000Z',
   scope: { database: 'included', externalFiles: 'excluded' },

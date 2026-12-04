@@ -61,7 +61,7 @@ The archive begins with a manifest (`RxDBBackupManifest`); compatibility is vali
 
 | field                                                  | content                                                                                     | on restore                                      |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| `format` / `formatVersion`                             | `rxdb-backup` / `1`                                                                         | must match verbatim                             |
+| `format` / `formatVersion`                             | `rx-backup` / `1`                                                                           | must match verbatim                             |
 | `scope`                                                | declaration of database and external file coverage                                          | validated                                       |
 | `adapter.name`                                         | adapter id, e.g. `pglite`                                                                   | equal                                           |
 | `adapter.engine` / `adapter.engineCompatibility`       | engine and data compatibility keys (`sqlite` / `sqlite-3`, `postgres` / `postgres-<major>`) | equal                                           |
@@ -134,7 +134,7 @@ rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'IDBBatchAtom
 await rxdb.connect('wa-sqlite');
 
 const adapter = await rxdb.getAdapter('wa-sqlite');
-const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 
 console.log(result.entries); // entry count (files + directories)
@@ -154,7 +154,7 @@ The call shape is identical:
 import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
 const adapter = await rxdb.getAdapter('pglite');
-const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 ```
 
@@ -335,7 +335,7 @@ From `@aiao/rx` (archive container and error classification, shared by both ends
 | `RX_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                                           |
 | `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest validation and compatibility decision                                                        |
 | `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                                         |
-| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rxdb-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`                         |
+| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rx-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`                           |
 
 ## Boundaries and guarantees
 

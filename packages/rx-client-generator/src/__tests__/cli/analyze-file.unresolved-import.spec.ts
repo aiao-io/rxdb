@@ -18,7 +18,7 @@ describe('analyzeFile 报错点明 import 解析失败的成因', () => {
   });
 
   const createDir = async (): Promise<string> => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-unresolved-import-'));
+    const dir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-unresolved-import-'));
     tempDirs.push(dir);
     await mkdir(dir, { recursive: true });
     return dir;

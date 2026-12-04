@@ -21,7 +21,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-querycache',
+          bundleName: 'rx-plugin-querycache',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -73,7 +73,7 @@ export default defineConfig(() => ({
     exclude: ['@aiao/rx', '@aiao/rx-plugin-history', '@aiao/rx-plugin-sync', '@aiao/utils', 'comlink', 'rxjs']
   },
   test: {
-    name: 'rxdb-plugin-querycache',
+    name: 'rx-plugin-querycache',
     watch: false,
     globals: true,
     fileParallelism: false,

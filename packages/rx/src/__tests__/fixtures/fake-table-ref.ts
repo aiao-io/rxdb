@@ -12,7 +12,7 @@
  */
 
 import type { EntityType } from '../../entity/entity.interface.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { quoteSqlIdentifier } from '../../system/sql-literal.js';
 
 /** 把实体的逻辑表名加引号返回，见本文件 `@fileoverview`。 */

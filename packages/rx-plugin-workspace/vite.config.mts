@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
 // RWS-009：真实 IndexedDB / BroadcastChannel / Entity Proxy 只在真浏览器里存在，
-// 由 `nx test-browser rxdb-plugin-workspace` 通过该环境变量驱动（见 project.json）。
+// 由 `nx test-browser rx-plugin-workspace` 通过该环境变量驱动（见 project.json）。
 const isBrowserTest = process.env.VITEST_BROWSER === 'true';
 
 export default defineConfig(() => ({
@@ -24,7 +24,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-workspace',
+          bundleName: 'rx-plugin-workspace',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -93,7 +93,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-plugin-workspace',
+    name: 'rx-plugin-workspace',
     watch: false,
     globals: true,
     testTimeout: isBrowserTest ? 30000 : 5000,
@@ -119,14 +119,14 @@ export default defineConfig(() => ({
     outputFile: {
       junit:
         isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-workspace-browser/junit.xml'
+          '../../coverage/packages/rx-plugin-workspace-browser/junit.xml'
         : '../../coverage/packages/rx-plugin-workspace/junit.xml'
     },
     coverage: {
       enabled: true,
       reportsDirectory:
         isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-workspace-browser'
+          '../../coverage/packages/rx-plugin-workspace-browser'
         : '../../coverage/packages/rx-plugin-workspace',
       provider: 'v8' as const,
       reporter: ['text', 'json', 'json-summary', 'clover', 'lcovonly', 'html'],

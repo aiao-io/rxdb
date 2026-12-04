@@ -10,7 +10,7 @@ import { I18n, I18nSettings, i18nEntities } from './index.js';
 const ALL = { combinator: 'and' as const, rules: [] };
 
 async function openSharedDatabase(multiInstance: boolean) {
-  const directory = mkdtempSync(join(tmpdir(), 'rxdb-i18n-shared-'));
+  const directory = mkdtempSync(join(tmpdir(), 'rx-i18n-shared-'));
   const listeners = new Set<(message: unknown) => void>();
   const host = createElectronSqliteHost({
     resolveDatabasePath: databaseName => join(directory, databaseName),

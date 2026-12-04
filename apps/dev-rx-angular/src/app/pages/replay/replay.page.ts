@@ -3,7 +3,7 @@ import { ReplayerComponent } from '@aiao/rx-plugin-replay-angular';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';
-import { isReplayEnabled, setReplayEnabled } from '../../rxdb/replay-toggle';
+import { isReplayEnabled, setReplayEnabled } from '../../rx/replay-toggle';
 
 type PagePhase = 'disabled' | 'loading' | 'ready' | 'error';
 
@@ -83,7 +83,7 @@ export default class ReplayPage {
 
   async #load(): Promise<void> {
     try {
-      const { replayDemoReady } = await import('../../rxdb/replay-recording');
+      const { replayDemoReady } = await import('../../rx/replay-recording');
       const api = await replayDemoReady;
       const subscription = api.replay.state$.subscribe(state => this.$state.set(state));
       this.#destroyRef.onDestroy(() => subscription.unsubscribe());

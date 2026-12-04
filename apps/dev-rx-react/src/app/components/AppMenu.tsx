@@ -188,7 +188,7 @@ export function AppMenu() {
       {menus.map((item, index) =>
         item.type === 'divider' ?
           <li key={index} className='menu-title'>
-            <span className='rxdb-menu-item'>{item.title}</span>
+            <span className='rx-menu-item'>{item.title}</span>
           </li>
         : isGroupMenuItem(item) ?
           /* 分组（details 原生折叠）：Tree Menu / File Manager 等重复命名收进折叠组 */
@@ -196,13 +196,13 @@ export function AppMenu() {
             <details open>
               <summary>
                 {item.icon && <item.icon size={16} />}
-                <span className='rxdb-menu-item'>{item.title}</span>
+                <span className='rx-menu-item'>{item.title}</span>
               </summary>
               <ul>
                 {item.children.map(child => (
                   <li key={child.path}>
                     <NavLink to={child.path} className={({ isActive }) => (isActive ? 'menu-active' : '')}>
-                      <span className='rxdb-menu-item'>{child.title}</span>
+                      <span className='rx-menu-item'>{child.title}</span>
                     </NavLink>
                   </li>
                 ))}
@@ -212,7 +212,7 @@ export function AppMenu() {
         : <li key={index}>
             <NavLink to={item.path} className={({ isActive }) => (isActive ? 'menu-active' : '')}>
               {item.icon && <item.icon size={16} />}
-              <span className='rxdb-menu-item'>{item.title}</span>
+              <span className='rx-menu-item'>{item.title}</span>
             </NavLink>
           </li>
       )}

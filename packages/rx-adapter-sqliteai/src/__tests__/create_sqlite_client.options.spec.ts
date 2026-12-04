@@ -17,7 +17,7 @@ vi.mock('../SqliteaiClient.js', () => ({
  * 起一条真实的 MessageChannel 当 Comlink 传输层，并记录远端收到的 init 参数与代理释放。
  *
  * @remarks
- * 与 `rxdb-adapter-sqlite` 的同名 spec 一致，不桩掉 `wrapWithComlinkEndpoint` / `releaseComlinkProxy`：
+ * 与 `rx-adapter-sqlite` 的同名 spec 一致，不桩掉 `wrapWithComlinkEndpoint` / `releaseComlinkProxy`：
  * 要守的是「每次连接租一条子端口、释放后归还、同一个 Worker 能再连」，只有真实传输层能区分它和
  * 「释放根代理后 Worker 永久失联」这两种语义，断言假函数被调用区分不了。
  */

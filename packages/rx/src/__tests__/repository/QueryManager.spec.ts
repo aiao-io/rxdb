@@ -2,10 +2,10 @@ import { firstValueFrom, of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../../entity/metadata-options.interface.js';
 import { QueryManager, type MergeQueryTaskCreateFn } from '../../repository/QueryManager.js';
-import { ENTITY_LOCAL_CREATE_EVENT, ENTITY_LOCAL_REMOVE_EVENT, ENTITY_LOCAL_UPDATE_EVENT } from '../../rxdb-events.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { ENTITY_LOCAL_CREATE_EVENT, ENTITY_LOCAL_REMOVE_EVENT, ENTITY_LOCAL_UPDATE_EVENT } from '../../rx-events.js';
+import { getEntityMetadata } from '../../rx-utils.js';
+import { METADATA } from '../../rx.private.js';
 import type { RxDB } from '../../RxDB.js';
-import { METADATA } from '../../rxdb.private.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
 
 class TestEntity {

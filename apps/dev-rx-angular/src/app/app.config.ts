@@ -25,12 +25,12 @@ import { describeHistory, historyTimeOptions } from '@modules/demo-i18n/history'
 import { provideLoadingBarInterceptor } from '@ngx-loading-bar/http-client';
 import { provideLoadingBarRouter } from '@ngx-loading-bar/router';
 import { appRoutes } from './app.routes';
-import { dbConnectionError } from './rxdb/db-connection';
-import { createDemoI18n, resolveDemoInitialLocale } from './rxdb/i18n';
-import setup_rx from './rxdb/setup_rx_sqlite-wasm';
+import { dbConnectionError } from './rx/db-connection';
+import { createDemoI18n, resolveDemoInitialLocale } from './rx/i18n';
+import setup_rx from './rx/setup_rx_sqlite-wasm';
 
 /**
- * Angular LOCALE_ID：嵌入文档站时跟随宿主语言，与 rxdb-i18n 的启动语言保持一致；
+ * Angular LOCALE_ID：嵌入文档站时跟随宿主语言，与 rx-i18n 的启动语言保持一致；
  * 独立运行时保留原有设备解析（含 zh 的语言回退 zh，其余回退 en-US）。
  * 同步且防御式读取，可安全地在 LOCALE_ID 注入期调用。
  */

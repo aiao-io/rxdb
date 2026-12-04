@@ -1,13 +1,13 @@
 import { RxDB } from '@aiao/rx';
 import { inject } from '@angular/core';
 import { CanActivateFn, Route, UrlMatcher, UrlSegment } from '@angular/router';
-import { connectLocalAdapter } from './rxdb/db-connection';
+import { connectLocalAdapter } from './rx/db-connection';
 
 /**
  * 进入 `/search` 之前先把本地适配器连上。
  *
  * @remarks
- * rxdb-plugin-search 声明 `inject: ['adapter:local']`（US-015）：宿主要等本地适配器的引导链
+ * rx-plugin-search 声明 `inject: ['adapter:local']`（US-015）：宿主要等本地适配器的引导链
  * （迁移、建表、索引）跑完才调 `install()`。搜索页在字段初始化里**同步**调用 `db.search()`，
  * 深链直接进来时连接尚未建立，组件构造就会抛「plugin is not installed」。
  *

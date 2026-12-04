@@ -1,7 +1,7 @@
 /**
  * SqliteBackend —— SQLite WASM 后端实现的抽象接口。
  *
- * 定义共享适配器逻辑（rxdb-adapter-sqlite-core）与具体 SQLite 后端实现
+ * 定义共享适配器逻辑（rx-adapter-sqlite-core）与具体 SQLite 后端实现
  * （wa-sqlite、@sqliteai/sqlite-wasm 等）之间的契约。
  *
  * @module sqlite-backend.interface

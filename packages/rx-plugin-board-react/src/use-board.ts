@@ -45,7 +45,7 @@ import {
 } from 'rxjs';
 
 /**
- * React 集成 - rxdb-plugin-board
+ * React 集成 - rx-plugin-board
  *
  * 提供 `useBoard()`：看板领域数据（板 / 列 / 任务 / 标签 / 撤销计数）桥接为
  * React state，动作走核心包领域服务。命名与 Angular / Vue 绑定层一致（`useBoard`）。

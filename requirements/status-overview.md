@@ -129,7 +129,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - ✅ [US-213 HTTP 适配器 wire 级端到端集成测试（真实 node 后端）](stories/adapter/US-213-http-wire-integration-test.md)
 - ✅ [US-214 HTTP 适配器浏览器端到端 demo（Angular 前端 + RxDB/PGlite 参考后端）](stories/adapter/US-214-http-browser-demo.md)
 - ✅ [US-215 条件请求被静默停用时给出可观测信号](stories/adapter/US-215-conditional-request-silence.md)
-- ✅ [US-216 参考后端以 RxDB 引擎实现：后端可初始化 RxDB、前后端共享 schema 与查询逻辑](stories/adapter/US-216-server-side-rxdb.md)
+- ✅ [US-216 参考后端以 RxDB 引擎实现：后端可初始化 RxDB、前后端共享 schema 与查询逻辑](stories/adapter/US-216-server-side-rx.md)
 - ✅ [US-217 本地数据库一致性备份与恢复](stories/adapter/US-217-local-database-backup-restore.md)
 - ✅ [US-218 Supabase 远端启用 RLS 时的推送完整性](stories/adapter/US-218-supabase-rls-push-integrity.md)
 - 👀 [US-219 Taro 插件一行接入小程序 adapter 的构建配置](stories/adapter/US-219-taro-plugin.md)

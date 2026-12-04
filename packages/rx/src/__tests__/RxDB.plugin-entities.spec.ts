@@ -11,9 +11,9 @@ import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import type { EntityType } from '../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../entity/metadata-options.interface.js';
-import type { IRxDBPlugin } from '../rxdb-plugin.js';
+import type { IRxDBPlugin } from '../rx-plugin.js';
 import { RxDB } from '../RxDB.js';
-import { registerRxDBTeardown } from './fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
 
 @Entity({
   name: 'PluginContributedNote',
@@ -30,7 +30,7 @@ const createDatabase = (entities: EntityType[] = []): RxDB => {
   sequence += 1;
   return trackRxDB(
     new RxDB({
-      dbName: `rxdb-plugin-entities-${sequence}`,
+      dbName: `rx-plugin-entities-${sequence}`,
       entities,
       multiInstance: false,
       sync: { local: { adapter: 'sqlite' }, type: SyncType.None }
@@ -74,7 +74,7 @@ describe('RxDB.initialized', () => {
   // 没绑实体的空壳（RV-01a2019db2be7bd490322f8c0126f27f）。`sync` 在类型上必填，故显式绕过。
   it('库级 sync 缺席被拒之后为 false，再次 init() 照样拒绝', () => {
     const db = trackRxDB(
-      new RxDB({ dbName: 'rxdb-plugin-entities-missing-sync', entities: [], sync: undefined as never })
+      new RxDB({ dbName: 'rx-plugin-entities-missing-sync', entities: [], sync: undefined as never })
     );
     expect(() => db.init()).toThrow(/配置缺少库级 sync/);
     expect(db.initialized).toBe(false);

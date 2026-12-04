@@ -145,7 +145,7 @@ owner 明确了目标：不同用户同步到自己有权限的数据，没登�
 | 3    | US-228 + US-227 阶段 B | 关联行 id 确定性派生、中间表同步类型跟随两端、DDL 契约；并发关联同一对只落一行                  |
 | 4    | US-038 + US-227 阶段 C | 依赖图按可空外键断环、`rxdb_mutations` 延迟列、拉取补齐；shop 夹具全量注册后推拉正常            |
 
-US-038 改 `rxdb_mutations` 的签名，随 PR 附迁移文档与 `production/rxdb-change-grants.sql` 的签名清单；US-229 若先合入，US-038 的重构要保留它加的历史写入。
+US-038 改 `rxdb_mutations` 的签名，随 PR 附迁移文档与 `production/rx-change-grants.sql` 的签名清单；US-229 若先合入，US-038 的重构要保留它加的历史写入。
 
 ### 批次 10：本机修改工作台（epic-016）
 

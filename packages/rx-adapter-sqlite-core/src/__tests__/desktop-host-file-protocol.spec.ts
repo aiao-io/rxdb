@@ -29,7 +29,7 @@ describe('parseDesktopHostFileRequest', () => {
     ['file.writeBegin', { kind: 'file.writeBegin', sessionId, path: 'a.txt' }],
     ['file.writeCommit', { kind: 'file.writeCommit', sessionId, writeId }],
     ['file.writeAbort', { kind: 'file.writeAbort', sessionId, writeId }],
-    ['file.lockAcquire', { kind: 'file.lockAcquire', sessionId, name: 'rxdb-storage:files', mode: 'exclusive' }],
+    ['file.lockAcquire', { kind: 'file.lockAcquire', sessionId, name: 'rx-storage:files', mode: 'exclusive' }],
     ['file.lockRelease', { kind: 'file.lockRelease', sessionId, lockId }]
   ])('accepts a well formed %s request', (_label, request) => {
     expect(parseDesktopHostFileRequest(request)).toEqual(request);

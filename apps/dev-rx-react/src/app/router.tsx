@@ -3,8 +3,8 @@ import AppLayout from './app';
 import { RouteLoadError } from './components/RouteLoadError';
 import HomePage from './pages/home';
 import TodoPage from './pages/todo';
-import { connectLocalAdapter } from './rxdb/db-connection';
-import setup_rx from './rxdb/setup_rx_sqlite-wasm';
+import { connectLocalAdapter } from './rx/db-connection';
+import setup_rx from './rx/setup_rx_sqlite-wasm';
 
 interface RouteModule {
   default: React.ComponentType;
@@ -20,7 +20,7 @@ const lazyRoute =
 /**
  * 进入 `/search` 之前先把本地适配器连上。
  *
- * rxdb-plugin-search 声明 `inject: ['adapter:local']`（US-015）：宿主要等本地适配器的引导链
+ * rx-plugin-search 声明 `inject: ['adapter:local']`（US-015）：宿主要等本地适配器的引导链
  * （迁移、建表、索引）跑完才调 `install()`。搜索页在渲染期**同步**调用 `db.search()`，
  * 深链直接进来时连接尚未建立，首次渲染就会抛「plugin is not installed」。
  *

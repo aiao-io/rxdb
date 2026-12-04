@@ -52,7 +52,7 @@ INVEST 检查清单:
 - 在 `rx-plugin-storage` 内抽出文件系统接缝：服务的文件访问经由可注入的后端，OPFS 是
   默认实现，桌面原生是第二个实现；采用窄接口，见技术笔记
 - Electron 主进程 host 把文件内容写进应用数据目录内的专用存储根，与 US-207 的
-  `rxdb-data` 同级；目录名纳入既有「不与 Chromium 在 userData 下自用的目录重名」名单断言
+  `rx-data` 同级；目录名纳入既有「不与 Chromium 在 userData 下自用的目录重名」名单断言
   （`desktop-sqlite-bridge.spec.ts`）
 - 文件消息作为桌面 host 协议内的新消息类型走既有 `request` / `subscribe` 通道，**不新增
   preload 方法** —— US-207 的「`__aiaoRxdbDesktopHost__` 暴露面恰为 request / subscribe」
@@ -238,7 +238,7 @@ OPFS 目录句柄缺 `entries()` 时抛 `StorageUnavailableError`。US-505 的�
 ## References
 
 - [US-502 Storage 插件](./US-502-storage-plugin.md) — 现有 OPFS 实现与 API 承诺
-- [US-207 Electron 连接本地 SQLite 文件](../adapter/US-207-desktop-local-database.md) — 桌面本地 SQLite 的 Electron 半边；host 契约、安全基线、`rxdb-data` 目录命名教训
+- [US-207 Electron 连接本地 SQLite 文件](../adapter/US-207-desktop-local-database.md) — 桌面本地 SQLite 的 Electron 半边；host 契约、安全基线、`rx-data` 目录命名教训
 - [US-210 Tauri 连接应用作用域 SQLite 文件](../adapter/US-210-tauri-sqlite-local-database.md) — 桌面本地 SQLite 的 Tauri 半边；本故事不覆盖
 - [US-505 Tauri 本地文件存储](./US-505-tauri-local-file-storage.md) — 复用本故事接缝的 Tauri 半边
 - [US-601 子路径入口纳入 API 表面基线](../tooling/US-601-subpath-api-surface-baseline.md) — AC#8 的登记流程

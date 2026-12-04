@@ -440,7 +440,7 @@ const readStagePages = async (
  * @remarks
  * 与 {@link writeNewBranchCommitRows} 严格对称：一条分支在本能力里占了哪几张表，只有这一个
  * 模块知道。再加一张归分支所有的表时，要改的也只有这里与建行那一半——分散到 `remove-branch.ts` 去写的话，
- * `rxdb-plugin-history` 就得认识 `WorkingTreeEntry`，而那个方向的 import 是条依赖环
+ * `rx-plugin-history` 就得认识 `WorkingTreeEntry`，而那个方向的 import 是条依赖环
  * （nx 的图插件把静态 import 直接映射成依赖边）。
  *
  * **十二张表里删六张，另外六张逐张都有不删的理由：**

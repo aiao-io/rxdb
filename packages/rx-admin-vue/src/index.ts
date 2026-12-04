@@ -1,5 +1,5 @@
 /**
- * rxdb-admin-vue - 后台外壳的 Vue 绑定
+ * rx-admin-vue - 后台外壳的 Vue 绑定
  *
  * 把无头核心 `@aiao/rx-admin` 的 `AdminShell` 绑定为 Vue 组件：布局（侧栏 / 顶栏 / 页签栏 / 页脚）、偏好抽屉、
  * 命令面板、锁屏与水印。命名、DOM 结构、CSS 类名与 `data-testid` 与 React / Angular 绑定一致，样式共用

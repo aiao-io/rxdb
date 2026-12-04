@@ -163,7 +163,7 @@ export function Dialog({
       <div className='rxdb-dialog-backdrop' onClick={() => onCloseRef.current()}>
         <div
           ref={paneRef}
-          className={['rxdb-dialog-pane', className].filter(Boolean).join(' ')}
+          className={['rx-dialog-pane', className].filter(Boolean).join(' ')}
           role='dialog'
           aria-modal='true'
           tabIndex={-1}

@@ -160,7 +160,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('分区实体的本地写入（U
 
   beforeAll(async () => {
     const { error: tenantError } = await service.from('demo_tenants').insert({ id: tenant, name: `US-034 ${runId}` });
-    expect(tenantError, 'demo_tenants 缺失：先用 nx run rxdb-adapter-supabase:test-env 初始化测试栈').toBeNull();
+    expect(tenantError, 'demo_tenants 缺失：先用 nx run rx-adapter-supabase:test-env 初始化测试栈').toBeNull();
     const { error: memberError } = await service
       .from('demo_tenant_members')
       .insert({ user_id: alice, tenant_id: tenant, permissions: EDITOR });

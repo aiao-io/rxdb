@@ -2,7 +2,7 @@
  * @fileoverview 实体查询规则生成器
  * 负责生成实体查询规则（RuleGroup）的 TypeScript 类型定义
  *
- * @module rxdb-client-generator/generators/entity-rules
+ * @module rx-client-generator/generators/entity-rules
  */
 
 import {

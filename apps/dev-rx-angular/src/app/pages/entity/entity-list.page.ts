@@ -18,7 +18,7 @@ export function parseFixedQuery(raw: string | undefined): FixedQuery | undefined
 }
 
 /**
- * rxdb-model 实体列表页（`/entities/:namespace/:name` 子路由）：按 namespace + name 定位实体元数据，
+ * rx-model 实体列表页（`/entities/:namespace/:name` 子路由）：按 namespace + name 定位实体元数据，
  * 提供无限滚动、行内编辑、撤销/重做与筛选。
  *
  * 「查看」行 → 组件内置打开 edit 详情对话框（关系 Tab 内同理可无限下钻，editChain 防环）；
@@ -36,7 +36,7 @@ export function parseFixedQuery(raw: string | undefined): FixedQuery | undefined
   template: `@if (grantDemo(); as target) {
       <app-grant-demo-panel [target]="target" />
     }
-    <rxdb-entity-list class="min-h-0 flex-1" [fixedQuery]="fixedQuery()" [name]="name()" [namespace]="namespace()" />`,
+    <rx-entity-list class="min-h-0 flex-1" [fixedQuery]="fixedQuery()" [name]="name()" [namespace]="namespace()" />`,
   host: { class: 'page-host flex h-full flex-col bg-base-100' }
 })
 export default class EntityListPage {

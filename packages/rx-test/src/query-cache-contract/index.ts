@@ -7,7 +7,7 @@
  * 本套件锁的是两侧必须一致的部分：哪些列可以省略、错误的 `name` 与消息骨架、整批拒绝。
  *
  * ```ts
- * // packages/rxdb-adapter-<x>/src/__tests__/query-cache-row-contract.spec.ts
+ * // packages/rx-adapter-<x>/src/__tests__/query-cache-row-contract.spec.ts
  * import { runQueryCacheRowContractSuite } from '@aiao/rx-test/query-cache-contract';
  *
  * runQueryCacheRowContractSuite({

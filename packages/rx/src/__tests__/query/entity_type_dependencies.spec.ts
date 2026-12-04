@@ -3,9 +3,9 @@ import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import entityTypeDependencies from '../../query/entity_type_dependencies.js';
 import type { RuleGroup } from '../../repository/query.interface.js';
-import { getEntityMetadata, tryGetEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata, tryGetEntityMetadata } from '../../rx-utils.js';
+import { METADATA } from '../../rx.private.js';
 import type { RxDB } from '../../RxDB.js';
-import { METADATA } from '../../rxdb.private.js';
 import { RxDBError } from '../../RxDBError.js';
 
 interface DependencyRule {

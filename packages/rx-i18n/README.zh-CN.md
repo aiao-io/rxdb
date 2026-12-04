@@ -52,8 +52,8 @@ await i18n.setLocale('en');
 目录按同一 `(locale, namespace, key)` 合并，优先级为本地 `db` 覆盖、远端缓存、随包 `bundle`。本地与远端分表保存，删除远端缓存不会删除应用覆盖。
 
 ```ts
-await i18n.setMessages({ locale: 'en', namespace: 'rxdb-model', messages: { 'common.save': 'Publish' } });
-await i18n.removeMessages('en', 'rxdb-model', ['common.save']);
+await i18n.setMessages({ locale: 'en', namespace: 'rx-model', messages: { 'common.save': 'Publish' } });
+await i18n.removeMessages('en', 'rx-model', ['common.save']);
 ```
 
 `registerCatalog()` 注册随包目录，同一身份重复注册立即报错；`setMessages()` 创建或更新本地覆盖；`setRemoteMessages()` / `removeRemoteMessages()` 管理独立的远端缓存。目录写入前校验 BCP 47 语言与 ICU 语法。
@@ -79,7 +79,7 @@ syncOverrides: [
 
 远端查询使用既有本地优先与离线缓存选项。网络不可达且远端缓存为空时，空目录让随包目录继续生效；恢复查询由宿主 `reachability` 监视器驱动，不新增定时器或跨 Tab 通道。业务错误遵循 QueryCache 既有语义；销毁运行时会释放查询和监视资源。完整接入与远端修改 / 删除示例见 `apps/dev-rx-http` 的 `?i18n=1` 页面。
 
-## rxdb-model 与诊断
+## rx-model 与诊断
 
 把 `@aiao/rx-model` 的 `modelMessages` 加入构造目录，组件即可通过绑定包的 provider 使用同一个运行时。`modelMessages` 只注册默认中文；英文目录通过导出的 `modelEnMessages` 显式注册。应用只覆盖部分英文 key 时，其余 key 回退中文；既有组件 options 文案仍优先。未配置 provider 时，模型组件保留原有数字与日期时间输出；显式提供运行时后，日期列按 locale 格式化并保留时分秒。
 

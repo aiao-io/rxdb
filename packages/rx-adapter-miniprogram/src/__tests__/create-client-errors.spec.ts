@@ -131,7 +131,7 @@ describe('VFS 注册失败', () => {
       'wa-sqlite 微信 VFS 注册失败: 1'
     );
     expect(error).toHaveBeenCalledWith(
-      '[rxdb-adapter-miniprogram] VFS 注册失败后的清理步骤出错：',
+      '[rx-adapter-miniprogram] VFS 注册失败后的清理步骤出错：',
       expect.objectContaining({ message: 'flush failed' })
     );
   });

@@ -13,8 +13,8 @@ import {
   SyncType
 } from '../../entity/metadata-options.interface.js';
 import { EntityRelationCache } from '../../entity/relation-cache.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
-import { getEntityMetadata, getEntityStatus } from '../../rxdb-utils.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import { getEntityMetadata, getEntityStatus } from '../../rx-utils.js';
 
 describe('EntityRelationCache', () => {
   @Entity({

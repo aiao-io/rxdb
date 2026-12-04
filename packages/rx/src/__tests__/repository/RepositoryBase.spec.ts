@@ -3,8 +3,8 @@ import { EntityStatus } from '../../entity/entity-status.js';
 import { ENTITY_STATIC_TYPES, type UUID } from '../../entity/entity.interface.js';
 import { setSafeObjectKey } from '../../entity/entity.utils.js';
 import { RepositoryBase } from '../../repository/RepositoryBase.js';
+import { STATUS } from '../../rx.private.js';
 import { RxDB } from '../../RxDB.js';
-import { STATUS } from '../../rxdb.private.js';
 
 class TestEntity {
   static [ENTITY_STATIC_TYPES] = { idType: '' as string };

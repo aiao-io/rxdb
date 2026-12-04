@@ -127,7 +127,7 @@ const assertSameIdentity = async (current: ClientIdentity, requested: ClientIden
   const conflicts: string[] = IDENTITY_FIELDS.filter(field => current[field] !== requested[field]);
   if (!(await sameFsRoot(current.fsRoot, requested.fsRoot))) conflicts.push('fsRoot');
   if (conflicts.length === 0) return;
-  throw new RxDBAdapterSqliteError(`rxdb-adapter-sqlite-wasm conflicting initialization: ${conflicts.join(', ')}`);
+  throw new RxDBAdapterSqliteError(`rx-adapter-sqlite-wasm conflicting initialization: ${conflicts.join(', ')}`);
 };
 
 /**

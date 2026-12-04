@@ -14,7 +14,7 @@ import type {
   RepositoryGeneratorSymbols
 } from '../../generators/RepositoryGenerator.interface.js';
 
-/** 夹具插件的包名，等价于真实插件的 `@aiao/rxdb-plugin-*`。 */
+/** 夹具插件的包名，等价于真实插件的 `@aiao/rx-plugin-*`。 */
 export const GEO_MODULE = '@fixture/geo';
 
 /** 夹具插件的 Repository 注册名。 */

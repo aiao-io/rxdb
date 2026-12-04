@@ -17,9 +17,9 @@ import {
   type EntitySyncOverride
 } from '../../entity/sync-override.js';
 import { Repository } from '../../repository/Repository.js';
-import type { IRxDBAdapter, RepositoryConstructor } from '../../rxdb-adapter.js';
-import { getEntityMetadata, uuid } from '../../rxdb-utils.js';
-import type { RxDBOptions } from '../../rxdb.interface.js';
+import type { IRxDBAdapter, RepositoryConstructor } from '../../rx-adapter.js';
+import { getEntityMetadata, uuid } from '../../rx-utils.js';
+import type { RxDBOptions } from '../../rx.interface.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError, RxDBMissingPluginError } from '../../RxDBError.js';
 import {
@@ -29,7 +29,7 @@ import {
 } from '../../sync-contract/entity-sync-resolver.js';
 import { getSyncConfig, getSyncType } from '../../sync-contract/sync-type-utils.js';
 import { RxDBChange } from '../../system/change.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
 const QUERY_CACHE_SYNC: SyncOptions = {

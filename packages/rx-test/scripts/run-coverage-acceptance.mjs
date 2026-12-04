@@ -11,7 +11,7 @@ const workspaceRoot = path.resolve(packageRoot, '../..');
 // blob 中转目录放 os.tmpdir()，不放包内（SQLC-039）：下面两处 rmSync 会整个删掉它，
 // 落在包内就会把同路径下任何被跟踪文件标成已删除，中断的运行还会留下半截 blob。
 // realpath 归一：macOS 的 /var → /private/var，否则 --mergeReports 的路径与 blob 内记录对不上。
-const acceptanceRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'aiao-rxdb-test-acceptance-')));
+const acceptanceRoot = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'aiao-rx-test-acceptance-')));
 // 三段 run 共用这一个 blobsRoot：前两段各写一份 blob，最后一段靠 --mergeReports 读回来。
 const blobsRoot = path.join(acceptanceRoot, 'blobs');
 const outputRoot = path.join(workspaceRoot, 'coverage/packages/rx-test');

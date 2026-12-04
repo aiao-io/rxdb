@@ -9,7 +9,7 @@ import type {
   RxDBEntityLocalCreatedEventData,
   RxDBEntityLocalRemovedEventData,
   RxDBEntityLocalUpdatedEventData
-} from '../../rxdb-events.js';
+} from '../../rx-events.js';
 import { compactChanges } from '../../sync-contract/compact-changes.js';
 import type { IRxDBChange } from '../../system/system.interface.js';
 import { createHarnessQueryTask, type HarnessTaskOptions } from '../../testing/query-task-harness.js';

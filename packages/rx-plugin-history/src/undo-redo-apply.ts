@@ -146,7 +146,7 @@ export async function fetchLatestHistories(
  * 之后的 push 也不会再把这个差异送出去（见 `push-inflight.ts`）。选候选时读的认领快照到这里可能已经过期：
  * 中间隔着 change sequence 读取、适配器解析与写队列等待。
  *
- * 反方向由推送一侧守：push 先认领、再按同一口径复查待推变更（`rxdb-plugin-sync` 的 `planRepositoryPush`），
+ * 反方向由推送一侧守：push 先认领、再按同一口径复查待推变更（`rx-plugin-sync` 的 `planRepositoryPush`），
  * 那次复查排在本事务之后，读得到这里写下的撤销标记。认领早于本复核则这里中止，晚于则 push 那边剔除。
  */
 const pushedSinceSelected = async (

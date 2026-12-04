@@ -17,7 +17,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import EntityList from '../../entity-list/EntityList.vue';
 import QueryTable from '../../entity-table/QueryTable.vue';
 import { FakeListTable } from '../testing/fake-vtable';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 import { mountWithRxDB } from '../testing/mount-utils';
 
 // VTable 引擎打桩（列表经 query-table → entity-table 渲染真实组件链，只替换渲染引擎）
@@ -659,7 +659,7 @@ describe('EntityList（真实组件）', () => {
     await FLUSH();
 
     expect(viewedSnapshot).toEqual([record]);
-    expect(document.body.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.body.querySelector('.rx-dialog-pane')).toBeNull();
     void child;
   });
 
@@ -827,7 +827,7 @@ describe('EntityList（真实组件）', () => {
 
     expect(() => component.openCreateDialog()).not.toThrow();
     await wrapper.vm.$nextTick();
-    expect(document.body.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.body.querySelector('.rx-dialog-pane')).toBeNull();
   });
 
   it('普通实体不显示行拖动手柄（建表开 dragOrder，运行时收起），业务表的行不标只读', async () => {
@@ -1697,24 +1697,24 @@ describe('EntityList（真实组件）', () => {
     // 打开真实对话框（DialogPortal 渲染 EntityDialog + 嵌套 EntityList）
     component.openM2mSelectDialog();
     await wrapper.vm.$nextTick();
-    const dialogs = document.body.querySelectorAll('.rxdb-dialog-pane');
+    const dialogs = document.body.querySelectorAll('.rx-dialog-pane');
     expect(dialogs.length).toBe(1);
     expect(dialogs[0].textContent).toContain('添加Todo');
 
     // m2mDialogOpen 已持有 → 重入被挡
     component.openM2mSelectDialog();
     await wrapper.vm.$nextTick();
-    expect(document.body.querySelectorAll('.rxdb-dialog-pane').length).toBe(1);
+    expect(document.body.querySelectorAll('.rx-dialog-pane').length).toBe(1);
 
     // 取消关闭对话框后允许再次打开
     component.m2mCancelSelection();
     await wrapper.vm.$nextTick();
     await FLUSH();
-    expect(document.body.querySelectorAll('.rxdb-dialog-pane').length).toBe(0);
+    expect(document.body.querySelectorAll('.rx-dialog-pane').length).toBe(0);
 
     component.openM2mSelectDialog();
     await wrapper.vm.$nextTick();
-    expect(document.body.querySelectorAll('.rxdb-dialog-pane').length).toBe(1);
+    expect(document.body.querySelectorAll('.rx-dialog-pane').length).toBe(1);
     component.m2mCancelSelection();
     await wrapper.vm.$nextTick();
     await FLUSH();
@@ -1744,7 +1744,7 @@ describe('EntityList（真实组件）', () => {
 
     await component.onIconClicked({ name: 'view-action', record });
     await vi.waitFor(() => {
-      const dialog = document.body.querySelector('.rxdb-dialog-pane');
+      const dialog = document.body.querySelector('.rx-dialog-pane');
       expect(dialog).toBeTruthy();
       // edit 模式：表单自带动作为「取消 / 保存」
       expect(dialog?.textContent).toContain('取消');
@@ -1752,18 +1752,18 @@ describe('EntityList（真实组件）', () => {
     });
     // 编辑模式：表单已按记录 id 从仓库加载数据
     await vi.waitFor(() => {
-      const inputs = [...document.body.querySelectorAll<HTMLInputElement>('.rxdb-dialog-pane input')];
+      const inputs = [...document.body.querySelectorAll<HTMLInputElement>('.rx-dialog-pane input')];
       expect(inputs.some(i => i.value === 'dialog-me')).toBe(true);
     });
 
     // 清理：点「取消」关闭对话框，避免污染后续用例的 overlay 断言
-    const cancel = [...document.body.querySelectorAll<HTMLButtonElement>('.rxdb-dialog-pane button')].find(b =>
+    const cancel = [...document.body.querySelectorAll<HTMLButtonElement>('.rx-dialog-pane button')].find(b =>
       b.textContent?.includes('取消')
     );
     cancel?.click();
     await wrapper.vm.$nextTick();
     await FLUSH();
-    expect(document.body.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.body.querySelector('.rx-dialog-pane')).toBeNull();
   });
 
   it('只读行（系统表）view-action 以 view 模式打开详情：字段只读、无保存入口', async () => {
@@ -1774,16 +1774,16 @@ describe('EntityList（真实组件）', () => {
 
     await component.onIconClicked({ name: 'view-action', record });
     await vi.waitFor(() => {
-      const form = document.body.querySelector('.rxdb-dialog-pane form');
+      const form = document.body.querySelector('.rx-dialog-pane form');
       expect(form?.textContent).toContain(record['id'] as string);
       expect(form?.querySelectorAll('input, select, textarea')).toHaveLength(0);
       expect(form?.textContent).not.toContain('保存');
     });
 
-    document.body.querySelector<HTMLButtonElement>('.rxdb-dialog-pane button[aria-label="关闭"]')?.click();
+    document.body.querySelector<HTMLButtonElement>('.rx-dialog-pane button[aria-label="关闭"]')?.click();
     await wrapper.vm.$nextTick();
     await FLUSH();
-    expect(document.body.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.body.querySelector('.rx-dialog-pane')).toBeNull();
   });
 
   it('editChain 含记录 id 时 view-action 只 emit 不打开编辑对话框（防环）', async () => {
@@ -1800,7 +1800,7 @@ describe('EntityList（真实组件）', () => {
     await FLUSH();
 
     expect(((child.emitted('viewEntity') as unknown as unknown[][]) ?? []).map(e => e[0])).toEqual([record]);
-    expect(document.body.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.body.querySelector('.rx-dialog-pane')).toBeNull();
   });
 
   it('草稿行 view-action 只 emit 不打开编辑对话框', async () => {
@@ -1827,6 +1827,6 @@ describe('EntityList（真实组件）', () => {
     await FLUSH();
 
     expect(((child.emitted('viewEntity') as unknown as unknown[][]) ?? []).map(e => e[0])).toEqual([record]);
-    expect(document.body.querySelector('.rxdb-dialog-pane')).toBeNull();
+    expect(document.body.querySelector('.rx-dialog-pane')).toBeNull();
   });
 });

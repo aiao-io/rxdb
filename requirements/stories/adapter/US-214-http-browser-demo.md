@@ -35,7 +35,7 @@ INVEST 检查清单:
 ### In Scope
 
 - **`apps/dev-rx-http-server`**：node 后端，`node:http` 路由，按 `http-protocol.md` 实现七个端点，
-  数据**真落盘**。当前由 RxDB 引擎 + pglite 实现（见 [US-216](./US-216-server-side-rxdb.md)）：`where` 由引擎翻译成
+  数据**真落盘**。当前由 RxDB 引擎 + pglite 实现（见 [US-216](./US-216-server-side-rx.md)）：`where` 由引擎翻译成
   参数化 SQL，不再有手写的翻译模块；原 `node:sqlite` 方案的 AC#1 / #3 / #6 与 AC#17 的模块断言按下文「当前验收归属」解释
 - **`apps/dev-rx-http`**：Angular 前端，`SyncType.QueryCache` + `remote: {adapter:'http'}` +
   `local: {adapter:'wa-sqlite'}`，handlers 走 `createRestHandlers()`
@@ -81,12 +81,12 @@ INVEST 检查清单:
 本故事的浏览器协议、CORS、缓存与界面行为仍是当前契约。下表明确被 US-216 接替的实现约束，
 原 AC 编号和历史验收结果保留用于追溯，**不能按旧方案复验当前后端**：
 
-| 本故事原 AC                                       | 当前契约与验收归属                                                                                                                    |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| #1 的零依赖、`node:sqlite` 与 `.data/demo.sqlite` | [US-216](./US-216-server-side-rxdb.md) A1 / B3 / B6：RxDB + PGlite 初始化、dataDir 重启持久化，README 如实声明依赖；服务端口仍为 4301 |
-| #3 的手写 `RuleGroup` 翻译与 `?` 绑定             | US-216 A2 / B5：经 Repository 查询，既有协议断言继续通过；手写 `rule-group-to-sql.ts` 已删除                                          |
-| #6 的 reset / seed 落点                           | US-216 B2：控制入口适配当前存储层，两次 reset 读出的 250 行逐字节相同                                                                 |
-| #17 的 `rule-group-to-sql.ts` 单测                | US-216 B5：移除翻译模块，保留后端协议回归、浏览器 e2e 与受影响项目门禁                                                                |
+| 本故事原 AC                                       | 当前契约与验收归属                                                                                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| #1 的零依赖、`node:sqlite` 与 `.data/demo.sqlite` | [US-216](./US-216-server-side-rx.md) A1 / B3 / B6：RxDB + PGlite 初始化、dataDir 重启持久化，README 如实声明依赖；服务端口仍为 4301 |
+| #3 的手写 `RuleGroup` 翻译与 `?` 绑定             | US-216 A2 / B5：经 Repository 查询，既有协议断言继续通过；手写 `rule-group-to-sql.ts` 已删除                                        |
+| #6 的 reset / seed 落点                           | US-216 B2：控制入口适配当前存储层，两次 reset 读出的 250 行逐字节相同                                                               |
+| #17 的 `rule-group-to-sql.ts` 单测                | US-216 B5：移除翻译模块，保留后端协议回归、浏览器 e2e 与受影响项目门禁                                                              |
 
 前置条件里的「两端已起」统一指：后端在 `127.0.0.1:4301` 且已跑过 `seed`，前端在 `127.0.0.1:4300`，
 前端的 `baseUrl` 指向 `http://127.0.0.1:4301/v1`。
@@ -167,7 +167,7 @@ demo 后端两处落地定形：`?pageMode=token` 走不了 `createRestHandlers(
 
 ### 后端选型：`node:http` + RxDB 引擎（pglite），不引入服务端框架
 
-后端路由用 `node:http`，存储与查询由 RxDB 引擎承担（[US-216](./US-216-server-side-rxdb.md)）：
+后端路由用 `node:http`，存储与查询由 RxDB 引擎承担（[US-216](./US-216-server-side-rx.md)）：
 `@aiao/rx` + `@aiao/rx-adapter-pglite` + 共享模块 `@modules/recipes-domain`，三者都是 workspace 包，
 不是外部第三方库。不引入 express / fastify / knex 中的任何一个：
 
@@ -293,7 +293,7 @@ COEP `require-corp` 会给跨源响应再叠一层策略判定——**推断**�
 | A    | `apps/dev-rx-http-server/project.json`                            | 新增：`serve` / `seed` / `reset` / `lint` / `test` / `typecheck` targets       |
 | A    | `apps/dev-rx-http-server/package.json`                            | 新增；现声明 3 个 workspace 依赖（US-216），AC#1 的「依赖为空」是阶段 A 口径   |
 | A    | `apps/dev-rx-http-server/src/server.ts`                           | 新增：`node:http` 路由，七端点 + `__control`                                   |
-| A    | `apps/dev-rx-http-server/src/db.ts`                               | 已由 US-216 删除；现为 `rxdb-store.ts`（RxDB + pglite 装配）                   |
+| A    | `apps/dev-rx-http-server/src/db.ts`                               | 已由 US-216 删除；现为 `rx-store.ts`（RxDB + pglite 装配）                     |
 | A    | `apps/dev-rx-http-server/src/rule-group-to-sql.ts`                | 已由 US-216 删除；翻译职责回到引擎                                             |
 | A    | `apps/dev-rx-http-server/src/__tests__/rule-group-to-sql.spec.ts` | 已由 US-216 删除                                                               |
 | A    | `apps/dev-rx-http-server/src/seed.ts`                             | 新增：确定性 250 行种子；`reset` 删文件重建                                    |
@@ -317,4 +317,4 @@ COEP `require-corp` 会给跨源响应再叠一层策略判定——**推断**�
 - ETag 读取点：[transport.ts](../../../packages/rx-adapter-http/src/transport.ts) 的 `HttpTransport.#cacheAndReturn`
 - 默认数值配置：[config.ts](../../../packages/rx-adapter-http/src/config.ts) 的 `DEFAULT_HTTP_CONFIG`
 - 接线范例：[apps/dev-rx-supabase/src/app/setup_rx_wa-sqlite.ts](../../../apps/dev-rx-supabase/src/app/setup_rx_wa-sqlite.ts)
-- 后端的存储层：[packages/rx-adapter-pglite](../../../packages/rx-adapter-pglite/)（见 [US-216](./US-216-server-side-rxdb.md)）
+- 后端的存储层：[packages/rx-adapter-pglite](../../../packages/rx-adapter-pglite/)（见 [US-216](./US-216-server-side-rx.md)）

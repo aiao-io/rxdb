@@ -2,7 +2,7 @@ import { EntityType } from '../entity/entity.interface.js';
 import { FindAllOptions } from '../repository/query-options.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalRemovedEventData } from '../rxdb-events.js';
+import { RxDBEntityLocalRemovedEventData } from '../rx-events.js';
 import { query_need_refresh_remove } from './need_refresh_remove.js';
 import { calculateOrderBy } from './query-matching.utils.js';
 import { isStaleEntityRemoveEvent } from './stale-event.utils.js';

@@ -85,8 +85,8 @@ describe('显示目录的 Vue 响应式绑定', () => {
     });
     const wrapper = mount(Provider);
     expect(wrapper.text()).toBe(metadata.displayName);
-    runtime.registerCatalog({ locale: 'en', namespace: 'rxdb-model', messages: { [key]: 'Tasks' } });
-    runtime.registerCatalog({ locale: 'zh-Hans', namespace: 'rxdb-model', messages: { [key]: '任务' } });
+    runtime.registerCatalog({ locale: 'en', namespace: 'rx-model', messages: { [key]: 'Tasks' } });
+    runtime.registerCatalog({ locale: 'zh-Hans', namespace: 'rx-model', messages: { [key]: '任务' } });
     await nextTick();
     expect(wrapper.text()).toBe('Tasks');
     await runtime.setLocale('zh-Hans');

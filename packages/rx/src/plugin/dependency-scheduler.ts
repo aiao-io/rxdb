@@ -1,6 +1,6 @@
 import type { LifecycleScope } from '@aiao/utils';
 
-import type { IRxDBPlugin, RxDBPluginDependency } from '../rxdb-plugin.js';
+import type { IRxDBPlugin, RxDBPluginDependency } from '../rx-plugin.js';
 
 /**
  * 插件的激活状态。

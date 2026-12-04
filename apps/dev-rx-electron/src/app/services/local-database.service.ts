@@ -10,7 +10,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { backupProbeMode, installBackupProbe, type BackupProbeArchiveOps } from '../backup-probe';
 import { DesktopLaunch } from '../desktop-launch.entity';
-import { connectLocalAdapter, type RxDBConnectionStatus } from '../rxdb-connection';
+import { connectLocalAdapter, type RxDBConnectionStatus } from '../rx-connection';
 import { ELECTRON_ADAPTER_NAME, ELECTRON_PGLITE_ADAPTER_NAME, localDatabase, resolveLocalBackend } from '../setup_rx';
 
 /**

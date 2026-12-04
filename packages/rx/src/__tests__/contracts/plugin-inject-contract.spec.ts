@@ -11,7 +11,7 @@
  */
 import type { LifecycleScope } from '@aiao/utils';
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import type { IRxDBPlugin, RxDBPluginDependency } from '../../rxdb-plugin.js';
+import type { IRxDBPlugin, RxDBPluginDependency } from '../../rx-plugin.js';
 
 /** 声明了依赖的插件：`as const` 推出的只读元组必须能赋给 `inject`。 */
 class InjectingPlugin implements IRxDBPlugin {

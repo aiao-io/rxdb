@@ -18,7 +18,7 @@ import {
 } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
 import { OnDeleteAction, RelationKind } from '../../entity/relation-types.interface.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 
 const stringProp = (name: string, extra: Partial<StringProperty> = {}): StringProperty =>
   ({
@@ -177,7 +177,7 @@ describe('transitionMetadata — 实体级配置沿原型链继承', () => {
     const meta = transitionMetadata(child(), [ADJACENCY_LIST_BASE_OPTIONS, ENTITY_BASE_METADATA_OPTIONS]);
 
     // 适配器靠 features.tree 决定是否生成 hasChildren 子查询与树 SQL
-    //（`rxdb-adapter-sqlite-core/src/query/query_sql.ts:96`）：继承断链 =
+    //（`rx-adapter-sqlite-core/src/query/query_sql.ts:96`）：继承断链 =
     // 子类的树能力静默消失，而 computedPropertyMap 里的 hasChildren 还在，谁也不会报错
     expect(meta.features?.tree).toEqual({ type: 'adjacency-list', hasChildren: true });
   });

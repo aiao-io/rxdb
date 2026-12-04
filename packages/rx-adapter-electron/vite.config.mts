@@ -30,7 +30,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-electron',
+          bundleName: 'rx-adapter-electron',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -77,7 +77,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-adapter-electron',
+    name: 'rx-adapter-electron',
     watch: false,
     globals: true,
     environment: 'node',
@@ -94,7 +94,7 @@ export default defineConfig(() => ({
       {
         extends: true,
         test: {
-          name: 'rxdb-adapter-electron',
+          name: 'rx-adapter-electron',
           include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
           exclude: [MEMORY_SPECS]
         }
@@ -102,7 +102,7 @@ export default defineConfig(() => ({
       {
         extends: true,
         test: {
-          name: 'rxdb-adapter-electron:memory',
+          name: 'rx-adapter-electron:memory',
           include: [MEMORY_SPECS],
           fileParallelism: false,
           sequence: { groupOrder: 1 }

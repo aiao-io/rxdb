@@ -13,20 +13,20 @@ import { EntityTableComponent } from '../entity-table/entity-table.component';
  * 集成查询构建器的实体表格组件
  *
  * 在实体表格上方提供筛选区域位置（通过内容投影），
- * 将 rxdb-query-builder 的查询结果传递给底层 EntityTableComponent。
+ * 将 rx-query-builder 的查询结果传递给底层 EntityTableComponent。
  *
  * 使用方式：
  * ```html
- * <rxdb-query-table [records]="filteredRecords()" [columns]="columns">
+ * <rx-query-table [records]="filteredRecords()" [columns]="columns">
  *   <div filterBar>
- *     <rxdb-query-builder [fields]="fields" (queryChange)="onQueryChange($event)" />
+ *     <rx-query-builder [fields]="fields" (queryChange)="onQueryChange($event)" />
  *   </div>
  *   <div emptyState>暂无数据</div>
- * </rxdb-query-table>
+ * </rx-query-table>
  * ```
  */
 @Component({
-  selector: 'rxdb-query-table',
+  selector: 'rx-query-table',
   imports: [EntityTableComponent],
   templateUrl: './query-table.component.html',
   styleUrl: './query-table.component.scss',

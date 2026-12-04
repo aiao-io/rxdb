@@ -12,8 +12,8 @@ import type {
 import { fillDefaultValue, getNeedRemoveEntities } from '../../entity/entity.utils.js';
 import { PropertyType, RelationKind, SyncType } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
-import type { IRxDBAdapter, RxDBMutationsMap } from '../../rxdb-adapter.js';
-import { getEntityMetadata, getEntityStatus, uuid } from '../../rxdb-utils.js';
+import type { IRxDBAdapter, RxDBMutationsMap } from '../../rx-adapter.js';
+import { getEntityMetadata, getEntityStatus, uuid } from '../../rx-utils.js';
 
 @Entity({
   name: 'ReviewEntityParent',

@@ -2,7 +2,7 @@
  * @fileoverview CLI 的 Repository 生成器装载
  * 把配置里的 `<模块>#<导出名>` 规格解析、动态装载并注册到生成器实例上
  *
- * @module rxdb-client-generator/cli/repository-generators
+ * @module rx-client-generator/cli/repository-generators
  */
 
 import { createJiti } from 'jiti';

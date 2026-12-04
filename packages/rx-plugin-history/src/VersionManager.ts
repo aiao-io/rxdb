@@ -213,7 +213,7 @@ export class VersionManager {
     //
     // 契约：本处**有意不过滤** `data.origin === 'cross-tab'`。
     // 网关会给跨 tab 转发的实体打 `origin: 'cross-tab'`（见 `gateway/RxDBTabsGateway.ts`），
-    // `rxdb-plugin-workspace` 在 NEW 事件上读它来防广播成环；但 version 子系统**不读**。
+    // `rx-plugin-workspace` 在 NEW 事件上读它来防广播成环；但 version 子系统**不读**。
     // 理由：多 tab 共享同一份本地存储（同 dbName / OPFS），他 tab 的新写入对本 tab 而言
     // 同样让 redo 栈失效、同样可能恢复 undo 边界——按本地写入处理才是正确语义。
     //
@@ -409,7 +409,7 @@ export class VersionManager {
         throw new RxDBError(
           `适配器 ${adapter.constructor.name} 的 switchBranch 没有调用 options.prepare：` +
             `分支已经切到 ${branchId}，但这次切换一条前置条件都没校验过。` +
-            '适配器必须在解析出目标分支之后、动第一行之前 await 它（见 rxdb-adapter.ts › SwitchBranchOptions.prepare）。'
+            '适配器必须在解析出目标分支之后、动第一行之前 await 它（见 rx-adapter.ts › SwitchBranchOptions.prepare）。'
         );
       }
       return result;

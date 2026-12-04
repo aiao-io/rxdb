@@ -10,7 +10,7 @@ const entitySource = (name: string): string => `import { Entity, EntityBase } fr
 
 describe('评审：首次输出目录的父软链别名必须共用构建队列', () => {
   it.each([false, true])('输出目录已存在=%s 时，最后调用的构建必须最后发布', async existing => {
-    const temp = await mkdtemp(join(tmpdir(), 'rxdb-review-generator-alias-'));
+    const temp = await mkdtemp(join(tmpdir(), 'rx-review-generator-alias-'));
     const parent = join(temp, 'physical');
     const alias = join(temp, 'alias');
     const aFile = join(temp, 'alpha.ts');

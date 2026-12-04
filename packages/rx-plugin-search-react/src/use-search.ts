@@ -13,7 +13,7 @@ import type {
 } from '@aiao/rx-plugin-search';
 
 /**
- * React 集成 - rxdb-plugin-search
+ * React 集成 - rx-plugin-search
  *
  * 提供 `useSearch()`，将 `SearchHandle` 的 Observable 适配为 React state；
  * 通过同构 layout effect 的清理函数在组件卸载时自动释放 handle。

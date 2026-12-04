@@ -6,9 +6,9 @@ import type { FindByCursorOptions, FindOneOptions, FindOptions } from '../../rep
 import type { Rule, RuleGroup } from '../../repository/query.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { Repository } from '../../repository/Repository.js';
-import { deterministicStringify, getEntityStatus } from '../../rxdb-utils.js';
+import { deterministicStringify, getEntityStatus } from '../../rx-utils.js';
+import { METADATA, STATUS } from '../../rx.private.js';
 import type { RxDB } from '../../RxDB.js';
-import { METADATA, STATUS } from '../../rxdb.private.js';
 import { RxDBError } from '../../RxDBError.js';
 import { createEntitySyncResolver } from '../../sync-contract/entity-sync-resolver.js';
 import { WorktreeTableSet } from '../../system/worktree-table-set.js';
@@ -165,7 +165,7 @@ describe('Repository', () => {
     const calledOptions = localRepo.find.mock.calls[0][0];
     // 归一化只能作用于本地副本。原实现是 `options.limit = options.limit || 100`，把默认值
     // 写回调用方对象 —— 调用方随后靠 `result.length >= (options.limit ?? DEFAULT)` 判断
-    // 「是否还有下一页」（`rxdb-react/src/useInfiniteScroll.ts:120`），读到的却是自己从未
+    // 「是否还有下一页」（`rx-react/src/useInfiniteScroll.ts:120`），读到的却是自己从未
     // 设置过的值。这里原来断言 `options.limit === 100`，等于把「篡改入参」写成了预期行为。
     expect(options.limit).toBeUndefined();
     expect(calledOptions.limit).toBe(100);

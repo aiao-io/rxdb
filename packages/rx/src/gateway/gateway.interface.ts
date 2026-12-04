@@ -9,7 +9,7 @@
  * 在某些浏览器里对同一 tab 内的消息也会再投递一次，去重靠它。
  */
 
-import { RxDBEvent } from '../rxdb-events.js';
+import { RxDBEvent } from '../rx-events.js';
 
 /** 跨 tab 转发的实体事件载荷 */
 export const GATEWAY_MESSAGE_ENTITY_EVENT = 'entity_event' as const;

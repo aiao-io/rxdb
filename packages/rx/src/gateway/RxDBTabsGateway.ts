@@ -7,8 +7,8 @@ import {
   ENTITY_LOCAL_UPDATE_EVENT,
   isCrossTabEvent,
   RxDBEvent
-} from '../rxdb-events.js';
-import { tryGetEntityStatus } from '../rxdb-utils.js';
+} from '../rx-events.js';
+import { tryGetEntityStatus } from '../rx-utils.js';
 import {
   GATEWAY_MESSAGE_CAPABILITY_ENABLED,
   GATEWAY_MESSAGE_ENTITY_EVENT,

@@ -7,7 +7,7 @@ import { injectAdminShell, injectAdminStore, injectAdminText } from '../context'
  * 顶栏部件的顺序与显隐：拖拽或上下方向键调整顺序，眼睛按钮切换显隐（设置入口不可隐藏）。
  */
 @Component({
-  selector: 'rxdb-admin-widget-list',
+  selector: 'rx-admin-widget-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon],
   host: { style: 'display: contents' },

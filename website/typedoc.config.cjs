@@ -75,7 +75,7 @@ module.exports = {
     '../packages/rx-devtools',
     '../packages/rx-taro',
     '../packages/utils'
-    // 说明：rxdb-test 为测试夹具/套件包（供消费者编写测试），非产品公开 API，
+    // 说明：rx-test 为测试夹具/套件包（供消费者编写测试），非产品公开 API，
     // 故不纳入 API 参考以避免噪音。
   ],
   entryPointStrategy: 'packages',

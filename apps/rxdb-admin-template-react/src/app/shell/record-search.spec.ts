@@ -73,8 +73,8 @@ describe('record-search', () => {
     const runtime = new I18n({
       locale: 'en',
       catalogs: [
-        { locale: 'en', namespace: 'rxdb-model', messages: domainModelEnMessages },
-        { locale: 'zh-Hans', namespace: 'rxdb-model', messages: domainModelZhMessages }
+        { locale: 'en', namespace: 'rx-model', messages: domainModelEnMessages },
+        { locale: 'zh-Hans', namespace: 'rx-model', messages: domainModelZhMessages }
       ]
     });
     const source = createRecordSearchSource(createRxdb(true, handle).rxdb, () => undefined, runtime.t);

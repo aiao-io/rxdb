@@ -16,7 +16,7 @@ describe('resolvePhysicalPath', () => {
   });
 
   const setup = async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-out-dir-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-out-dir-'));
     tempDirs.push(tempDir);
     const physicalDir = path.join(tempDir, 'physical');
     const aliasDir = path.join(tempDir, 'alias');

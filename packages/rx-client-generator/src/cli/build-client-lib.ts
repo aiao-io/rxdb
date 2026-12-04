@@ -2,7 +2,7 @@
  * @fileoverview RxDB Client 生成库构建器
  * 核心构建逻辑：分析实体文件、生成代码、写入输出目录
  *
- * @module rxdb-client-generator/cli/build-client-lib
+ * @module rx-client-generator/cli/build-client-lib
  */
 
 import {
@@ -23,9 +23,9 @@ import findFiles from './find-files.js';
 import { resolvePhysicalPath } from './out-dir.js';
 import { loadRepositoryGenerators, registerRepositoryGenerators } from './repository-generators.js';
 
-const MANIFEST_FILE_NAME = '.rxdb-client-generator-manifest.json';
+const MANIFEST_FILE_NAME = '.rx-client-generator-manifest.json';
 /** 写入阶段在 outDir 内建的 staging 目录名前缀；测试按它断言构建结束后没有残留。 */
-export const STAGING_DIR_PREFIX = '.rxdb-client-generator-staging-';
+export const STAGING_DIR_PREFIX = '.rx-client-generator-staging-';
 
 interface OutputManifest {
   version: 1;
@@ -191,7 +191,7 @@ const buildOnce = async (
   // 默认值在调用时才求值，不是模块加载时冻结的单例——没有配置文件概念的调用方
   // （这里默认走 Vite 插件既有语义）仍按宿主 cwd 解析，但每次调用各自现算，
   // 不再是一处全局单例同时服务两种不同语义的调用方。
-  repositoryGeneratorAnchor: string = resolve(process.cwd(), 'rxdb-client-generator.js')
+  repositoryGeneratorAnchor: string = resolve(process.cwd(), 'rx-client-generator.js')
 ): Promise<void> => {
   const {
     entities,
@@ -252,7 +252,7 @@ const buildOnce = async (
  */
 const buildClientLibrary = (
   options: RxDBClientCLIentGeneratorOptions,
-  repositoryGeneratorAnchor: string = resolve(process.cwd(), 'rxdb-client-generator.js')
+  repositoryGeneratorAnchor: string = resolve(process.cwd(), 'rx-client-generator.js')
 ): Promise<void> => {
   // 队列键必须是**物理**目录：词法路径下，指向同一物理目录的两个软链别名（含输出目录尚不存在、
   // 经父目录软链的别名）各占一个队列，串行化随之失效，两条构建互相删除对方的产物。

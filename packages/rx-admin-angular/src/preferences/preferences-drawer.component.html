@@ -63,7 +63,7 @@
                   <p class="admin-row-hint" [textContent]="row.hint"></p>
                 }
               </div>
-              <rxdb-admin-row-control [row]="row" />
+              <rx-admin-row-control [row]="row" />
             </div>
           }
         </section>
@@ -71,7 +71,7 @@
     </div>
     <footer class="admin-drawer-footer">
       @if (importing()) {
-        <rxdb-admin-import-panel (done)="importing.set(false)" />
+        <rx-admin-import-panel (done)="importing.set(false)" />
       } @else {
         <button class="btn btn-ghost btn-sm" (click)="shell.preferences.reset()" data-testid="pref-reset" type="button">
           {{ t('prefs.reset') }}

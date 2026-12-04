@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
       reportsDirectory: '../../coverage/packages/rx-model-angular',
       provider: 'v8' as const,
       reporter: ['text', 'json', 'json-summary', 'clover', 'lcovonly', 'html'],
-      // 测试基础设施（fake-vtable / in-memory-rxdb 等夹具）不是产品面，
+      // 测试基础设施（fake-vtable / in-memory-rx 等夹具）不是产品面，
       // 与其他包排除 __tests__ 的惯例一致，不计入门禁覆盖率
       exclude: ['src/__tests__/testing/**']
     }

@@ -20,11 +20,11 @@ import { ENTITY_STATIC_TYPES, type EntityType, type UUID } from '../../entity/en
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import { applyExternalEntityUpdate } from '../../query/merge-update.utils.js';
 import { QueryManager } from '../../repository/QueryManager.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
-import type { RxDBEntityLocalEventData } from '../../rxdb-events.js';
-import { getEntityStatus } from '../../rxdb-utils.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { RxDBEntityLocalEventData } from '../../rx-events.js';
+import { getEntityStatus } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 @Entity({
   name: 'Node',

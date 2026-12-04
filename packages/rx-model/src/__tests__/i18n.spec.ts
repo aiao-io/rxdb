@@ -12,7 +12,7 @@ import { labelTableFocusControl } from '../entity-table/vtable/focus-control-lab
 import { modelText, setTableI18n } from '../i18n.js';
 import { modelEnMessages, modelMessages } from '../messages.js';
 
-const catalogs = [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }];
+const catalogs = [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }];
 
 @Entity({
   name: 'I18nCatalogBook',
@@ -66,7 +66,7 @@ describe('model message catalogs', () => {
       'Custom actions'
     );
     const partial = new I18n({ catalogs: modelMessages, deviceLocale: 'en' });
-    partial.registerCatalog({ locale: 'en', namespace: 'rxdb-model', messages: { 'common.save': 'Submit' } });
+    partial.registerCatalog({ locale: 'en', namespace: 'rx-model', messages: { 'common.save': 'Submit' } });
     await partial.setLocale('en');
     expect(modelText('common.save', undefined, partial)).toBe('Submit');
     expect(modelText('common.cancel', undefined, partial)).toBe('取消');

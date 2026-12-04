@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-board-react - React 集成层
+ * rx-plugin-board-react - React 集成层
  *
  * 提供 `useBoard()`：看板领域数据 state + 领域动作集合；
  * `BoardView` 是看板视图，`BoardShell` 是带启动选择与备份恢复的外壳。

@@ -186,7 +186,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
+        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rx-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters",
         "hosts": [
@@ -1950,7 +1950,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
+        "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rx-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
         "framework": null,
         "homepage": "https://rxdb.aiao.io/docs/adapters",
         "hosts": [
@@ -2708,7 +2708,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "看板插件（rxdb-plugin-board）的 Angular 绑定：useBoard() 领域数据 signal 桥接与领域动作集合（epic-011 / US-539）。",
+        "description": "看板插件（rx-plugin-board）的 Angular 绑定：useBoard() 领域数据 signal 桥接与领域动作集合（epic-011 / US-539）。",
         "framework": "angular",
         "homepage": "https://rxdb.aiao.io/docs/plugins",
         "hosts": [
@@ -2735,7 +2735,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "看板插件（rxdb-plugin-board）的 React 绑定：useBoard() 领域数据 state 桥接与领域动作集合（epic-011 / US-539）。",
+        "description": "看板插件（rx-plugin-board）的 React 绑定：useBoard() 领域数据 state 桥接与领域动作集合（epic-011 / US-539）。",
         "framework": "react",
         "homepage": "https://rxdb.aiao.io/docs/plugins",
         "hosts": [
@@ -2762,7 +2762,7 @@
         "version": "0.0.28"
       },
       {
-        "description": "看板插件（rxdb-plugin-board）的 Vue 绑定：useBoard() 领域数据 ref 桥接与领域动作集合（epic-011 / US-539）。",
+        "description": "看板插件（rx-plugin-board）的 Vue 绑定：useBoard() 领域数据 ref 桥接与领域动作集合（epic-011 / US-539）。",
         "framework": "vue",
         "homepage": "https://rxdb.aiao.io/docs/plugins",
         "hosts": [
@@ -3870,7 +3870,7 @@
       }
     ]
   },
-  "digest": "b738b68c4b7d0c8d7f30f4cc558212db49496a2c09e2b06e092a77206b6d8598",
+  "digest": "9eadb71bd009cf5a9b7bf006ccb9ca9c53ae4f8962ea1545631a7174f87541c7",
   "sample": {
     "compilerOptions": {
       "experimentalDecorators": true,

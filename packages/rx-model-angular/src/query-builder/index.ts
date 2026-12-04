@@ -18,7 +18,7 @@
  * @Component({
  *   imports: [QueryBuilderComponent],
  *   template: `
- *     <rxdb-query-builder
+ *     <rx-query-builder
  *       [entity]="userEntity"
  *       (queryChange)="onQueryChange($event)"
  *     />

@@ -11,7 +11,7 @@
  * 因此所有变更必须共用同一套协议，且 rename 这类涉及两个路径的操作要**一次性**
  * 持有全部相关路径的锁。
  *
- * @module rxdb-plugin-storage/path-lock
+ * @module rx-plugin-storage/path-lock
  */
 
 const RESOLVED: Promise<void> = Promise.resolve();

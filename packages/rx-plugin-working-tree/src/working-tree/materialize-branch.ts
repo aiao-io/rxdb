@@ -340,7 +340,7 @@ const switchWithMaterialization = async (
     throw new RxDBError(
       `适配器 ${adapter.constructor.name} 的 switchBranch 没有调用 options.prepare：` +
         `分支已经切到 ${targetBranchId}，但这次物化一页都没落。` +
-        '适配器必须在解析出目标分支之后、动第一行之前 await 它（见 rxdb-adapter.ts › SwitchBranchOptions.prepare）。'
+        '适配器必须在解析出目标分支之后、动第一行之前 await 它（见 rx-adapter.ts › SwitchBranchOptions.prepare）。'
     );
   }
 };

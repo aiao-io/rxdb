@@ -9,7 +9,7 @@
  *   声明一个没人 emit 的类 —— 本文件未进 index.ts 的桶，够不着才没出事
  */
 import { CountOptions, FindOptions } from '../repository/query-options.interface.js';
-import type { IRxDBAdapter, RxDBAdapterLocalBase } from '../rxdb-adapter.js';
+import type { IRxDBAdapter, RxDBAdapterLocalBase } from '../rx-adapter.js';
 import type { RxDBBranch } from './branch.js';
 import type { RxDBChange } from './change.js';
 import type {

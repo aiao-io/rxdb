@@ -3,7 +3,7 @@
  * system 目录下有一些内部表结构，这里主要为了让他们的 Repository 能够有静态类型支持
  *
  * 目前手写维护，与各 system 实体（RxDBChange/RxDBBranch/RxDBSync/RxDBMigration）保持同步。
- * 后续可考虑接入 rxdb-client-generator 自动生成，但当前文件量小、变更频率低，
+ * 后续可考虑接入 rx-client-generator 自动生成，但当前文件量小、变更频率低，
  * 手写比维护 codegen 工具链更划算。
  */
 

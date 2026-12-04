@@ -53,13 +53,13 @@ import {
 } from '../../index';
 
 /**
- * rxdb-model-angular 公开 API 面对称守卫（对齐 React / Vue 侧同名 spec）。
+ * rx-model-angular 公开 API 面对称守卫（对齐 React / Vue 侧同名 spec）。
  *
  * 三框架对称铁律的可执行形式：包根 `src/index.ts` 的运行时导出
  * （组件 / 指令 / 注入令牌 / 工具函数）与共享类型必须三端齐备。
  * 类型导出是编译期契约，这里用类型位置引用锚定（tsc 校验）。
  */
-describe('rxdb-model-angular 公开 API 面对称', () => {
+describe('rx-model-angular 公开 API 面对称', () => {
   it('五类实体组件全部导出', () => {
     expect(EntityDetailComponent).toBeTypeOf('function');
     expect(EntityDialogComponent).toBeTypeOf('function');

@@ -201,7 +201,7 @@ Delete capability and row read-only are **decoupled**: an entity with `update: '
 
 The `EntityList` of all three frameworks follows the same derivation path:
 
-- Angular: the `rxdb-entity-list` component in `@aiao/rx-model-angular`
+- Angular: the `rx-entity-list` component in `@aiao/rx-model-angular`
 - React: the `EntityList` component in `@aiao/rx-model-react`
 - Vue: the `EntityList` component in `@aiao/rx-model-vue`
 

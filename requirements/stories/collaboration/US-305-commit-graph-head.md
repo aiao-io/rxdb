@@ -243,7 +243,7 @@ Commit 记录 `originBranchId` 表示创建位置，不表示节点只属于该�
 > 命名遵守 [epic-006](../../epics/epic-006-working-tree-commits.md) 的术语表：新导出一律 `Commit*` 前缀，
 > **不得**使用 `Workspace*`——该前缀已被 `@aiao/rx-plugin-workspace` 的草稿缓存占用。
 > 另注意现有 `TransactionCommitEvent` / `SwitchBranchCommitEvent` / `MergeBranchCommitEvent`
-> （[`rxdb-events.ts`](../../../packages/rx/src/rxdb-events.ts)）里的 "Commit" 指**事务提交**，与本故事的 git commit 无关：
+> （[`rx-events.ts`](../../../packages/rx/src/rx-events.ts)）里的 "Commit" 指**事务提交**，与本故事的 git commit 无关：
 > 新导出只用 `Commit*` **前缀**形式，MUST NOT 新增 `*CommitEvent` 形状的名字，避免两种语义在同一命名空间里混淆。
 
 ## 设计展开

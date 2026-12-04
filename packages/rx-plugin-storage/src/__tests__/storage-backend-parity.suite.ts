@@ -10,7 +10,7 @@
  * 供 `apps/dev-rx-tauri` 的一致性套件把同一组断言压到真实 Rust 宿主上（US-505 AC#2）。
  * 因此文件名是 `.suite.ts` 而不是 `.spec.ts`——后者会被 `tsconfig.lib.json` 排除在构建之外。
  *
- * @module rxdb-plugin-storage/__tests__/storage-backend-parity.suite
+ * @module rx-plugin-storage/__tests__/storage-backend-parity.suite
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -42,7 +42,7 @@ export interface ParityBackend {
 }
 
 /**
- * 临时条目的判据：service 层的 `.rxdb-storage-*` 与 host 层的 `*.rxdb-tmp`。
+ * 临时条目的判据：service 层的 `.rx-storage-*` 与 host 层的 `*.rxdb-tmp`。
  *
  * @remarks
  * 判据共享而遍历不共享，是刻意的：遍历方式各后端天差地别（内存句柄树 / 真实目录），
@@ -53,7 +53,7 @@ export interface ParityBackend {
  * @returns 该名字是否属于某种临时条目
  */
 export const isTemporaryStorageName = (name: string): boolean =>
-  name.includes('.rxdb-storage-') || name.endsWith('.rxdb-tmp');
+  name.includes('.rx-storage-') || name.endsWith('.rxdb-tmp');
 
 const textFile = (name: string, content: string): File => new File([content], name, { type: 'text/plain' });
 

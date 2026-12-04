@@ -12,7 +12,7 @@
  *
  * 阶段 B 起本文件只保留**纯数据函数**（`seedIdAt` / `seedRowAt` / `seedRows`）与
  * 行形状 `RecipeRow`；node:sqlite 时代的 `seedDatabase` / `resetDatabase` 已随
- * `db.ts` 退役，写入走 `rxdb-store.ts` 的 {@link seedRxdbStore}（经引擎）。
+ * `db.ts` 退役，写入走 `rx-store.ts` 的 {@link seedRxdbStore}（经引擎）。
  */
 
 import { SEED_ROW_COUNT } from './config.ts';

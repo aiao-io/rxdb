@@ -111,7 +111,7 @@ const coreAliases = [
   {
     // 指向 src 而不是 dist（SQLC-038）：dist 是压缩产物，类名被 mangle 成单字母，
     // 于是 `error.name`（取自 `constructor.name`）变成 `o` / `r`，
-    // rxdb-test 的 `expectEncryptedError` 名称契约全线报错。
+    // rx-test 的 `expectEncryptedError` 名称契约全线报错。
     // 各适配器包自己的 vite.config 靠 `tsconfigPaths: true` 走的也是 src，这里对齐它们。
     find: /^@aiao\/rx-adapter-encrypted$/,
     replacement: path.join(workspaceRoot, 'packages/rx-adapter-encrypted/src/index.ts')

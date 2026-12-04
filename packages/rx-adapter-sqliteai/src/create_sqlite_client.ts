@@ -43,7 +43,7 @@ export async function createSqliteClient(dbName: string, options: SqliteaiOption
     await client.init(dbName, loadOptions);
     return client;
   } catch (error) {
-    // 同 rxdb-adapter-sqlite / rxdb-adapter-sqlite-wasm：init 失败要释放 Comlink 代理，
+    // 同 rx-adapter-sqlite / rx-adapter-sqlite-wasm：init 失败要释放 Comlink 代理，
     // 否则 worker 模式下每次失败的重连都会多留一个 MessagePort 和一个 worker 侧客户端。
     releaseComlinkProxy(client);
     throw error;

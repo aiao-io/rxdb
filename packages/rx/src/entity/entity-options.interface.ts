@@ -9,7 +9,7 @@
  * 这是「实体本身」的元数据；具体「字段」/「关系」/「同步」分别见对应子文件。
  */
 
-import type { RxDBRepositoryName } from '../rxdb-adapter.js';
+import type { RxDBRepositoryName } from '../rx-adapter.js';
 import type { ManualOrderOptions } from '../sortable/sortable.interface.js';
 import type { EntityCheckMetadataOptions } from './check-constraint.js';
 import type { EntityExclusionMetadataOptions } from './exclusion-constraint.js';

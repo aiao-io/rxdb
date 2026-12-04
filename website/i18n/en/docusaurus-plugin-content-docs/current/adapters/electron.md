@@ -66,7 +66,7 @@ import { app, ipcMain, type WebContents } from 'electron';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = join(app.getPath('userData'), 'rxdb-data');
+const root = join(app.getPath('userData'), 'rx-data');
 
 // sessionId → the window that owns the session. Open responses carry the sessionId; change events are routed by it.
 const targets = new Map<string, WebContents>();
@@ -206,7 +206,7 @@ rxdb.use(rxDBPluginStorage, {
 });
 ```
 
-Key points: file content lands under the app data directory (`userData/rxdb-files` in the example app), not through OPFS; before enabling, it validates that `sync.local.adapter` is a desktop SQLite adapter, throwing `adapter_mismatch` on mismatch — no degradation, no silent acceptance — otherwise metadata and files would fall back into two backup domains.
+Key points: file content lands under the app data directory (`userData/rx-files` in the example app), not through OPFS; before enabling, it validates that `sync.local.adapter` is a desktop SQLite adapter, throwing `adapter_mismatch` on mismatch — no degradation, no silent acceptance — otherwise metadata and files would fall back into two backup domains.
 
 ## When to use
 

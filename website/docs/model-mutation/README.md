@@ -59,7 +59,7 @@ console.log(status.modified);
 
 ## 关于事务
 
-业务写入的稳定公开入口仍是 `save()` / `remove()` / `saveMany()` / `removeMany()`。不要把某个公开的 `rxdb.transaction(...)` 当主入口。
+业务写入的稳定公开入口仍是 `save()` / `remove()` / `saveMany()` / `removeMany()`。不要把某个公开的 `rx.transaction(...)` 当主入口。
 
 需要更底层的事务边界时就已经进到 adapter 层——见 [事务机制](./transaction.md)。
 

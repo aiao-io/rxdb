@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RxDB } from '../RxDB.js';
 import { SyncType } from '../entity/metadata-options.interface.js';
-import type { IRxDBPlugin } from '../rxdb-plugin.js';
+import type { IRxDBPlugin } from '../rx-plugin.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
 const databases: RxDB[] = [];

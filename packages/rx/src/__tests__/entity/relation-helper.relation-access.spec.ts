@@ -18,7 +18,7 @@ import {
 } from '../../entity/metadata-options.interface.js';
 import type { RelationObservableEntry } from '../../entity/relation-cache.js';
 import relationHelper from '../../entity/relation-helper.js';
-import { METADATA, STATUS } from '../../rxdb.private.js';
+import { METADATA, STATUS } from '../../rx.private.js';
 
 const SOURCE_ID = '10000000-0000-0000-0000-000000000001' as UUID;
 const FIRST_TARGET_ID = '10000000-0000-0000-0000-000000000002' as UUID;

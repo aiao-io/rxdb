@@ -12,7 +12,7 @@ import { ADAPTER_NAME, type SqliteaiOptions } from './sqliteai.interface.js';
 /**
  * 基于 `@sqliteai/sqlite-wasm` 的 RxDB 本地存储适配器。
  *
- * 与 `rxdb-adapter-sqlite`（官方 sqlite-wasm 绑定）API 对齐，差异：
+ * 与 `rx-adapter-sqlite`（官方 sqlite-wasm 绑定）API 对齐，差异：
  * - WASM 二进制来自 SqliteAI 的发行版（OPFS / Worker 配置一致）
  * - 客户端实现继承 `Oo1ClientBase`，复用 sqlite-core 的队列与事件批处理
  */

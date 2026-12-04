@@ -67,7 +67,7 @@
     },
     {
       "name": "@aiao/rx-adapter-miniprogram",
-      "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rxdb-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
+      "description": "实验性的微信 / 抖音 / 支付宝小程序单连接 RxDB adapter。它复用 `rx-adapter-sqlite-core` 的仓库、事务、迁移和变更事件，",
       "role": "backend",
       "hosts": ["miniprogram"],
       "slots": ["local"],
@@ -269,7 +269,7 @@
     },
     {
       "name": "@aiao/rx-plugin-board-angular",
-      "description": "看板插件（rxdb-plugin-board）的 Angular 绑定：useBoard() 领域数据 signal 桥接与领域动作集合（epic-011 / US-539）。",
+      "description": "看板插件（rx-plugin-board）的 Angular 绑定：useBoard() 领域数据 signal 桥接与领域动作集合（epic-011 / US-539）。",
       "role": "binding",
       "hosts": ["browser", "node"],
       "slots": [],
@@ -277,7 +277,7 @@
     },
     {
       "name": "@aiao/rx-plugin-board-react",
-      "description": "看板插件（rxdb-plugin-board）的 React 绑定：useBoard() 领域数据 state 桥接与领域动作集合（epic-011 / US-539）。",
+      "description": "看板插件（rx-plugin-board）的 React 绑定：useBoard() 领域数据 state 桥接与领域动作集合（epic-011 / US-539）。",
       "role": "binding",
       "hosts": ["browser", "node"],
       "slots": [],
@@ -285,7 +285,7 @@
     },
     {
       "name": "@aiao/rx-plugin-board-vue",
-      "description": "看板插件（rxdb-plugin-board）的 Vue 绑定：useBoard() 领域数据 ref 桥接与领域动作集合（epic-011 / US-539）。",
+      "description": "看板插件（rx-plugin-board）的 Vue 绑定：useBoard() 领域数据 ref 桥接与领域动作集合（epic-011 / US-539）。",
       "role": "binding",
       "hosts": ["browser", "node"],
       "slots": [],

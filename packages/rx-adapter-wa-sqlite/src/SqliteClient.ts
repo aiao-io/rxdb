@@ -130,7 +130,7 @@ function resolveBrowserOptions(dbName: string, options: LoadModuleOptions): Reso
 }
 
 const BROWSER_RUNTIME: WaSqliteClientRuntime<LoadModuleOptions> = {
-  clientName: 'rxdb-adapter-wa-sqlite',
+  clientName: 'rx-adapter-wa-sqlite',
   load: (_dbName, options) => waSqliteLoad(options),
   resolve: resolveBrowserOptions,
   releaseListener: releaseComlinkProxy,

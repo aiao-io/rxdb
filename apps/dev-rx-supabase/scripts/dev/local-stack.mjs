@@ -9,7 +9,7 @@ const composeScript = resolve(import.meta.dirname, '../../../../docker/supabase-
  * 对本 checkout 的隔离 Supabase 栈执行 docker compose 子命令，返回 stdout。
  *
  * @remarks
- * 经 `docker/supabase-ci-compose.sh`：项目名与容器名和 `rxdb-adapter-supabase:test-env` 起栈时逐字一致。
+ * 经 `docker/supabase-ci-compose.sh`：项目名与容器名和 `rx-adapter-supabase:test-env` 起栈时逐字一致。
  */
 export async function compose(args) {
   const { stdout } = await execute(composeScript, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -32,7 +32,7 @@ async function publishedPort(run, service, containerPort) {
     return parsePublishedPort(await run(['port', service, String(containerPort)]));
   } catch (error) {
     throw new Error(
-      `本 checkout 的 Supabase 栈里 ${service} 没有运行：用 pnpm nx dev dev-rx-supabase 一键启动，或先运行 pnpm nx run rxdb-adapter-supabase:test-env。`,
+      `本 checkout 的 Supabase 栈里 ${service} 没有运行：用 pnpm nx dev dev-rx-supabase 一键启动，或先运行 pnpm nx run rx-adapter-supabase:test-env。`,
       { cause: error }
     );
   }

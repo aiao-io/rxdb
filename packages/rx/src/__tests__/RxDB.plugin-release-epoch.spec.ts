@@ -10,7 +10,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { SyncType } from '../entity/metadata-options.interface.js';
-import type { IRxDBPlugin } from '../rxdb-plugin.js';
+import type { IRxDBPlugin } from '../rx-plugin.js';
 import { RxDB } from '../RxDB.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
@@ -28,7 +28,7 @@ const tick = (): Promise<void> => new Promise<void>(resolve => setTimeout(resolv
 describe('插件释放任务不跨停机纪元', () => {
   it('disconnect 的释放等待期间 disconnectAll 并重连，旧安装迟到结算后不再拆装新纪元的插件', async () => {
     const database = new RxDB({
-      dbName: `rxdb-plugin-release-epoch-${Date.now()}`,
+      dbName: `rx-plugin-release-epoch-${Date.now()}`,
       entities: [],
       sync: { local: { adapter: 'local' }, remote: { adapter: 'remote' }, type: SyncType.None }
     });

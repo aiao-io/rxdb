@@ -9,8 +9,8 @@ import { EntityMetadata } from '../entity/metadata.interface.js';
 import { CountOptions, FindOptions, OrderBy } from '../repository/query-options.interface.js';
 import { RefreshMatchRules } from '../repository/QueryManager.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalUpdatedEventData } from '../rxdb-events.js';
-import { tryGetEntityMetadata } from '../rxdb-utils.js';
+import { RxDBEntityLocalUpdatedEventData } from '../rx-events.js';
+import { tryGetEntityMetadata } from '../rx-utils.js';
 // 门控按库里的值判定：与增量合并、SQL 活查询同一口径（见 persistedState）
 import { persistedState, UpdateDataCache } from './merge-update.utils.js';
 import { isEntityMatchWhere, runMatches } from './query-matching.utils.js';

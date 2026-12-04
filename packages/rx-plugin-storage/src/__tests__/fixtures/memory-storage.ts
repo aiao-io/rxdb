@@ -6,7 +6,7 @@
  * `backend-parity.spec.ts` 能用同一批替身把同一组行为在桌面后端上再跑一遍（US-504 AC#2）。
  * 两份各自维护的替身迟早会漂移，届时「两个后端行为一致」就成了两套替身各自的行为一致。
  *
- * @module rxdb-plugin-storage/__tests__/fixtures/memory-storage
+ * @module rx-plugin-storage/__tests__/fixtures/memory-storage
  */
 
 import type { RxDB } from '@aiao/rx';

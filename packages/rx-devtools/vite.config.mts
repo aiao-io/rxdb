@@ -22,7 +22,7 @@ export default defineConfig(() => ({
       [
         codecovVitePlugin({
           enableBundleAnalysis: true,
-          bundleName: 'rxdb-devtools',
+          bundleName: 'rx-devtools',
           telemetry: false,
           uploadToken: process.env.CODECOV_TOKEN
         })
@@ -65,7 +65,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-devtools',
+    name: 'rx-devtools',
     watch: false,
     globals: true,
     environment: 'happy-dom',

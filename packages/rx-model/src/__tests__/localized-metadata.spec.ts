@@ -33,7 +33,7 @@ const messages = {
 
 describe('显示元数据本地化', () => {
   it('表单与表格构建器直接消费显示目录', () => {
-    const runtime = new I18n({ locale: 'en', catalogs: [{ locale: 'en', namespace: 'rxdb-model', messages }] });
+    const runtime = new I18n({ locale: 'en', catalogs: [{ locale: 'en', namespace: 'rx-model', messages }] });
     const metadata = getEntityMetadata(LocalizedAsset);
     expect(buildFormFields(metadata, 'create', runtime).map(field => field.displayName)).toEqual(['Name', 'Parent']);
     expect(buildEditableColumns(metadata, { i18n: runtime }).find(column => column.field === 'name')?.title).toBe(
@@ -42,7 +42,7 @@ describe('显示元数据本地化', () => {
     runtime.destroy();
   });
   it('翻译实体、属性与关系的显示名，保留原 schema、默认值与映射的一致性', () => {
-    const runtime = new I18n({ locale: 'en', catalogs: [{ locale: 'en', namespace: 'rxdb-model', messages }] });
+    const runtime = new I18n({ locale: 'en', catalogs: [{ locale: 'en', namespace: 'rx-model', messages }] });
     const metadata = getEntityMetadata(LocalizedAsset);
     const originalFields = buildFormFields(metadata, 'create');
     const translated = localizeEntityMetadata(metadata, runtime);
@@ -79,7 +79,7 @@ describe('显示元数据本地化', () => {
       catalogs: [
         {
           locale: 'en',
-          namespace: 'rxdb-model',
+          namespace: 'rx-model',
           messages: { 'entity.localization-test.LocalizedAsset.property.name': '' }
         }
       ]
@@ -98,10 +98,10 @@ describe('显示元数据本地化', () => {
       locale: 'en',
       defaultLocale: 'zh-Hans',
       catalogs: [
-        { locale: 'en', namespace: 'rxdb-model', messages },
+        { locale: 'en', namespace: 'rx-model', messages },
         {
           locale: 'zh-Hans',
-          namespace: 'rxdb-model',
+          namespace: 'rx-model',
           messages: { 'entity.localization-test.LocalizedAsset.property.name': '名称' }
         }
       ]

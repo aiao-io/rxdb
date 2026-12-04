@@ -51,7 +51,7 @@ pnpm exec playwright test src/home.spec.ts     # 已 build 过时直接跑
 `serve-e2e` 与 `serve-static` 的唯一区别是**不带 `buildTarget`**：产物由 `e2e` target 的
 `dependsOn: ["dev-rx-supabase:build"]` 保证，webServer 里再建一次只会多起一个
 `NX_DAEMON=false`、与外层 nx 互不协调的 nx 进程，和并行跑的其它 e2e 抢同一份 `packages/*/dist`
-（vite `emptyOutDir` 撞上另一进程的写入 → `ENOTEMPTY`，即 `rxdb-test:build` 被标记 flaky 的根因）。
+（vite `emptyOutDir` 撞上另一进程的写入 → `ENOTEMPTY`，即 `rx-test:build` 被标记 flaky 的根因）。
 `reuseExistingServer: false` —— @nx/web 的 file-server 在端口被占时会静默换端口，
 复用又会让残留进程（serve 的是旧产物）被当成本次的服务器，两者叠加就是「测试跑在说不清是哪份产物的服务上」。
 

@@ -41,6 +41,6 @@ export class RxDBReplayError extends Error {
     message: string,
     options?: ErrorOptions
   ) {
-    super(`[rxdb-plugin-replay] ${message}`, options);
+    super(`[rx-plugin-replay] ${message}`, options);
   }
 }

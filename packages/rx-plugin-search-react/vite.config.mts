@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-search-react',
+          bundleName: 'rx-plugin-search-react',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -35,7 +35,7 @@ export default defineConfig(() => ({
     },
     lib: {
       entry: 'src/index.ts',
-      name: 'rxdb-plugin-search-react',
+      name: 'rx-plugin-search-react',
       fileName: 'index',
       formats: ['es' as const]
     },
@@ -46,7 +46,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-plugin-search-react',
+    name: 'rx-plugin-search-react',
     watch: false,
     globals: true,
     environment: 'happy-dom',

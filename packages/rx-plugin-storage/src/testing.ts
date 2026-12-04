@@ -8,7 +8,7 @@
  *
  * 本入口依赖 `vitest`，**只在测试环境使用**：它不从主入口再导出，也不会进产品 bundle。
  *
- * @module rxdb-plugin-storage/testing
+ * @module rx-plugin-storage/testing
  */
 
 export {

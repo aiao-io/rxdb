@@ -9,8 +9,8 @@
  * 不写第二份编解码器」——这里的存在理由正是给「同一份」一个物理落点。
  *
  * 它替调用方做的只有三件事，都是既有两处调用点
- * （`rxdb-adapter-pglite/src/system/change-row.ts`、
- * `rxdb-adapter-sqlite-core/src/transaction_sqlite_result.ts`）各抄了一遍的：
+ * （`rx-adapter-pglite/src/system/change-row.ts`、
+ * `rx-adapter-sqlite-core/src/transaction_sqlite_result.ts`）各抄了一遍的：
  *
  * 1. 从行上的 `namespace` / `entity` 两列解析**目标实体**元数据（codec 需要它才知道哪几列是特殊类型）；
  * 2. 目标元数据缺失时的策略（见下）；

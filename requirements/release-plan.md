@@ -66,7 +66,7 @@ CHANGELOG 从 `v0.0.28` 起量。自动生成结果须人工复核：规范提�
 2. 推 tag、完成 npm 发布并核对产物后，再把 `release` 切到新 tag、重新生成，单独评审该登记变更。生成检查不自动判断是否选了最新发布。
 3. 删除仍在登记发布中的包时，先标 `retired: true` 保留投递边界；新登记已不含该包时，再删事实源条目。
 
-生成物包括 `requirements/generated/package-knowledge.*` 与 `packages/rx/skills/aiao-rxdb/SKILL.md`；站点只读取提交的生成物。
+生成物包括 `requirements/generated/package-knowledge.*` 与 `packages/rx/skills/aiao-rx/SKILL.md`；站点只读取提交的生成物。
 
 ## 桥接锚点定案
 

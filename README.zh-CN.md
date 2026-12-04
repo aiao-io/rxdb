@@ -162,10 +162,10 @@ rxdb/
 | 能力                       | 包族 / 目录                                                            |
 | -------------------------- | ---------------------------------------------------------------------- |
 | Web 应用隔离运行           | [`@aiao/orbit`](packages/orbit/README.md)，含 Angular、React、Vue 适配 |
-| 核心与框架绑定             | `rxdb`、`rxdb-{angular,react,vue}`                                     |
+| 核心与框架绑定             | `rxdb`、`rx-{angular,react,vue}`                                       |
 | 存储与加密                 | `rx-adapter-*`，选择见[适配器文档](website/docs/adapters/README.md)    |
 | 实体 UI 与 Headless        | `rx-model`、`rx-model-{angular,react,vue}`                             |
-| 后台外壳                   | `rxdb-admin`、`rx-admin-{angular,react,vue}`                           |
+| 后台外壳                   | `rx-admin`、`rx-admin-{angular,react,vue}`                             |
 | 客户端国际化               | `rx-i18n`、`rx-i18n-{angular,react,vue}`                               |
 | 任务看板                   | `rx-plugin-board`、`rx-plugin-board-{angular,react,vue}`               |
 | P2P 会话与文件共享         | `rx-plugin-p2p`                                                        |

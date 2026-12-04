@@ -144,12 +144,12 @@ export default (): RxDB => {
           createWorker: () =>
             new Worker(new URL('./wa-sqlite.worker', import.meta.url), {
               type: 'module',
-              name: `rxdb-wa-sqlite-worker-${DB_NAME}`
+              name: `rx-wa-sqlite-worker-${DB_NAME}`
             }),
           createSharedWorker: () =>
             new SharedWorker(new URL('./wa-sqlite-shared.worker', import.meta.url), {
               type: 'module',
-              name: `rxdb-wa-sqlite-shared-worker-${DB_NAME}`
+              name: `rx-wa-sqlite-shared-worker-${DB_NAME}`
             })
         }
       );

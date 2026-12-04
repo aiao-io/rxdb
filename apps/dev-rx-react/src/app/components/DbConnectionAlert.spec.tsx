@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { setDbConnectionError } from '../rxdb/db-connection';
+import { setDbConnectionError } from '../rx/db-connection';
 import { DbConnectionAlert } from './DbConnectionAlert';
 
 /**

@@ -305,7 +305,7 @@ owner 确认的约束仍有效：同步拉取遇本地约束拒绝不做隔离�
   `exclusion-write-order.ts`（AC#14 的执行顺序）
 - `packages/rx/src/RxDB.ts` — AC#6 的能力判定与 `init()` 漂移检查的调用点（与 `reconcileEntityIndexes` 同一时机）
 - `packages/rx-adapter-sqlite-core/` — SQLite family 的 DDL（`table/create_table_sql.ts`、`table/exclusion_trigger_sql.ts`）、漂移检查、
-  写入路径归一化；`version/execute_switch_actions.ts` 与 `rxdb_adapter_mutations.ts` 的执行顺序（AC#14）
+  写入路径归一化；`version/execute_switch_actions.ts` 与 `rx_adapter_mutations.ts` 的执行顺序（AC#14）
 - `packages/rx-adapter-pglite/` — PG 侧 DDL、`btree_gist` 装载（`pglite-server-extensions.ts`）、漂移检查、写入路径归一化；执行顺序同上
 - `packages/rx-test/src/check-constraint/` — 两后端共用的契约套件（CHECK / 条件唯一 / 区间排他）
 - `requirements/api-baseline/rx.json` — 三个新错误类是 `packages/rx` 的新导出，跑 `pnpm audit:api-surface:update` 同步基线并补 TSDoc

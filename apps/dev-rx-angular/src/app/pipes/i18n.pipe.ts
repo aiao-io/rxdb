@@ -1,6 +1,6 @@
 import { useI18nOptional } from '@aiao/rx-i18n-angular';
 import { Pipe, type PipeTransform } from '@angular/core';
-import { appMessages } from '../rxdb/i18n';
+import { appMessages } from '../rx/i18n';
 
 const fallbackMessages = appMessages[0]?.messages ?? {};
 

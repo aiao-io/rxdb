@@ -373,7 +373,7 @@ describe('QueryGroupComponent（模板与拖拽事件链补充）', () => {
     it('规则列表与空态按内容切换', () => {
       const withRules = render({ rules: [rule('r1')] as never });
       const el = withRules.fixture.nativeElement as HTMLElement;
-      expect(el.querySelector('rxdb-query-rule')).toBeTruthy();
+      expect(el.querySelector('rx-query-rule')).toBeTruthy();
       expect(el.textContent).not.toContain('暂无条件');
 
       const empty = render({ rules: [] });
@@ -400,7 +400,7 @@ describe('QueryGroupComponent（模板与拖拽事件链补充）', () => {
       withRules.component.toggleCollapse();
       withRules.fixture.detectChanges();
 
-      expect(el.querySelector('rxdb-query-rule')).toBeNull();
+      expect(el.querySelector('rx-query-rule')).toBeNull();
       expect(buttonByText(el, '+ 条件')).toBeUndefined();
       expect(buttonByText(el, '+ 分组')).toBeUndefined();
       expect(buttonByTitle(el, '删除组')).toBeUndefined();
@@ -409,7 +409,7 @@ describe('QueryGroupComponent（模板与拖拽事件链补充）', () => {
       withRules.component.toggleCollapse();
       withRules.fixture.detectChanges();
       expect(buttonByTitle(el, '收起')).toBeTruthy();
-      expect(el.querySelector('rxdb-query-rule')).toBeTruthy();
+      expect(el.querySelector('rx-query-rule')).toBeTruthy();
     });
 
     it('模板按钮点击：OR 切换组合器、+ 条件 / + 分组 / ✕ 透传事件', () => {
@@ -438,9 +438,9 @@ describe('QueryGroupComponent（模板与拖拽事件链补充）', () => {
       const el = h.fixture.nativeElement as HTMLElement;
 
       // 根组宿主不在自身后代中：tag 选择器命中嵌套子组 1 个；
-      // 模板内层 div 各带 rxdb-query-group class，共 2 个
-      expect(el.querySelectorAll('rxdb-query-group').length).toBe(1);
-      expect(el.querySelectorAll('.rxdb-query-group').length).toBe(2);
+      // 模板内层 div 各带 rx-query-group class，共 2 个
+      expect(el.querySelectorAll('rx-query-group').length).toBe(1);
+      expect(el.querySelectorAll('.rx-query-group').length).toBe(2);
     });
 
     it('onAddRule 首个字段为 keyValue 时默认 null 操作符', () => {
@@ -458,7 +458,7 @@ describe('QueryGroupComponent（模板与拖拽事件链补充）', () => {
       const handler = new QueryDragDropHandler(() => undefined);
       const h = render({ rules: [rule('r1'), rule('r2')] as never }, { handler });
       const el = h.fixture.nativeElement as HTMLElement;
-      const rows = [...el.querySelectorAll<HTMLElement>('.rxdb-drag-item')];
+      const rows = [...el.querySelectorAll<HTMLElement>('.rx-drag-item')];
 
       handler.start('r1');
       handler.over('r2', 'before', true, 0);
@@ -478,7 +478,7 @@ describe('QueryGroupComponent（模板与拖拽事件链补充）', () => {
       const sub = group({ id: 'sub', rules: [] as never });
       const h = render({ rules: [rule('r1'), sub] as never }, { handler });
       const el = h.fixture.nativeElement as HTMLElement;
-      const rows = [...el.querySelectorAll<HTMLElement>('.rxdb-drag-item')];
+      const rows = [...el.querySelectorAll<HTMLElement>('.rx-drag-item')];
 
       handler.start('r1');
       handler.over('r1', 'before', false, 0);
@@ -496,7 +496,7 @@ describe('QueryGroupComponent（模板与拖拽事件链补充）', () => {
       const handler = new QueryDragDropHandler(() => undefined);
       const h = render({ rules: [rule('r1')] as never }, { handler });
       const el = h.fixture.nativeElement as HTMLElement;
-      const handle = el.querySelector('.rxdb-drag-item span[draggable="true"]') as HTMLElement;
+      const handle = el.querySelector('.rx-drag-item span[draggable="true"]') as HTMLElement;
       const dt = { effectAllowed: '', dropEffect: '', setData: vi.fn(), setDragImage: vi.fn() };
 
       const evt = dragEvent({ dataTransfer: dt, clientX: 10, clientY: 20, target: handle });
@@ -690,7 +690,7 @@ describe('QueryGroupComponent（拖拽分支收尾）', () => {
     expect(handler.state().dropMode).toBe('after');
   });
 
-  it('dragStart 目标不在 .rxdb-drag-item 内时跳过拖拽图像，仍 start', () => {
+  it('dragStart 目标不在 .rx-drag-item 内时跳过拖拽图像，仍 start', () => {
     const handler = new QueryDragDropHandler(() => undefined);
     const h = render({ rules: [rule('r1')] as never }, { handler });
     const dt = { effectAllowed: '', dropEffect: '', setData: vi.fn(), setDragImage: vi.fn() };

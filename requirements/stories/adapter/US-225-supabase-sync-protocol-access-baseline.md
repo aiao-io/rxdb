@@ -29,13 +29,13 @@ INVEST 检查清单:
 
 ## 修复前症状（`258856694`）
 
-1. **anon 可读全部日志。** [`rxdb-change-grants.sql`](../../../docker/sql/production/rxdb-change-grants.sql) 保留读权限，表本身也没开 RLS：
+1. **anon 可读全部日志。** [`rx-change-grants.sql`](../../../docker/sql/production/rx-change-grants.sql) 保留读权限，表本身也没开 RLS：
 
    ```sql
    GRANT SELECT ON public.rxdb_change TO anon, authenticated;
    ```
 
-   [`rxdb_pull_changes`](../../../docker/sql/02-rxdb-sync-functions.sql) 是 `SECURITY INVOKER`，`p_filter` 由客户端传、可以不传，快照不完整的日志直接放行（`OR NOT change."snapshotComplete"`）。anon key 本来就打在前端包里，等于日志全文（含 `beforeData` / `afterData`）对外公开。
+   [`rxdb_pull_changes`](../../../docker/sql/02-rx-sync-functions.sql) 是 `SECURITY INVOKER`，`p_filter` 由客户端传、可以不传，快照不完整的日志直接放行（`OR NOT change."snapshotComplete"`）。anon key 本来就打在前端包里，等于日志全文（含 `beforeData` / `afterData`）对外公开。
 
 2. **实时通知带完整行。** [`RxDBAdapterSupabase.#createRealtimeChannel()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts) 订阅的是日志表本身：
 
@@ -45,7 +45,7 @@ INVEST 检查清单:
 
    `rxdb_change` 在 `supabase_realtime` 发布里、没有 RLS，每条变更连同 `patch` 推给所有订阅者。
 
-3. **分支无主。** [`rxdb_enable_sync_for_branch`](../../../docker/sql/02-rxdb-sync-functions.sql) 是 `SECURITY DEFINER`，授给了 anon / authenticated，任何客户端都能登记或改写任意分支 ID；生产授权脚本也没有收回 `rxdb_branch` 的直写（`01-rxdb-system-tables.sql` 对两个角色 `GRANT ALL`）。[`rxdb_mutations`](../../../docker/sql/04-rxdb-utils-functions.sql) 对非 main 日志不做业务写：
+3. **分支无主。** [`rxdb_enable_sync_for_branch`](../../../docker/sql/02-rx-sync-functions.sql) 是 `SECURITY DEFINER`，授给了 anon / authenticated，任何客户端都能登记或改写任意分支 ID；生产授权脚本也没有收回 `rxdb_branch` 的直写（`01-rx-system-tables.sql` 对两个角色 `GRANT ALL`）。[`rxdb_mutations`](../../../docker/sql/04-rx-utils-functions.sql) 对非 main 日志不做业务写：
 
    ```text
    4. 经 rxdb_insert_changes（SECURITY DEFINER）写 rxdb_change：按 p_changes 原顺序，只写 applied 实体的 main 日志与全部非 main 日志
@@ -53,7 +53,7 @@ INVEST 检查清单:
 
    因此非 main 推送不过任何业务表 RLS：任何人都能往别人的分支写入任意 `afterData`，分支主人拉取后照单物化。
 
-4. **anon 可直接调用存在性探针。** [`rxdb_existing_ids`](../../../docker/sql/04-rxdb-utils-functions.sql) 带 `SET row_security = off`，授给了 anon / authenticated，可以跨租户判断某个主键是否存在。
+4. **anon 可直接调用存在性探针。** [`rxdb_existing_ids`](../../../docker/sql/04-rx-utils-functions.sql) 带 `SET row_security = off`，授给了 anon / authenticated，可以跨租户判断某个主键是否存在。
 
 ## 范围边界
 
@@ -63,7 +63,7 @@ INVEST 检查清单:
 - **非 main 分支按所有者写入**：新表 `rxdb_branch_owner` 记录每个非 main 分支的所有者（`auth.uid()`）。第一个登记或推送该分支的已登录用户认领它，之后只有所有者能登记、改写或往它推送日志；收回客户端对 `rxdb_branch` 的直写。已有日志或登记、却没有所有者的旧分支拒绝写入，文档给出补登所有者的 SQL。
 - **实时通知不带行内容**：`rxdb_change` 移出 `supabase_realtime` 发布，改由日志插入触发器经 `realtime.send` 按 bucket 向私有频道发元数据（`namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId`、`createdAt`、`bucket`），不含 `patch` / `inversePatch` / `beforeData` / `afterData`；未分区旧日志使用统一频道，分区日志使用带 bucket 的频道，旧日志只对 authenticated 开放，分区频道按 caller buckets 开放。适配器订阅当前身份有权加入的频道，派发的远端事件只带 `id`。
 - **测试与 demo 改用已登录身份**：适配器真栈测试以测试栈的 JWT 密钥签发 authenticated 令牌；`dev-rx-supabase` 没有会话时匿名登录（Supabase 匿名用户的数据库角色是 authenticated）。
-- **生产库升级**：增量脚本 `production/rxdb-sync-access-upgrade.sql` 只补 01 本次新增的系统对象，与 02、04、生产权限脚本在同一个事务里执行，不重跑 01，业务表的权限保持原样。旧分支补登覆盖只有日志、从未登记的祖先分支。
+- **生产库升级**：增量脚本 `production/rx-sync-access-upgrade.sql` 只补 01 本次新增的系统对象，与 02、04、生产权限脚本在同一个事务里执行，不重跑 01，业务表的权限保持原样。旧分支补登覆盖只有日志、从未登记的祖先分支。
 - **文档**：`website/docs/adapters/supabase.md` 写明生产权限模型与适用边界；`website/docs/migration/supabase-sync-access.md` 给出升级命令与旧分支补登。
 
 ### Out of Scope
@@ -137,9 +137,9 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `docker/sql/01-rxdb-system-tables.sql`、`docker/sql/02-rxdb-sync-functions.sql`、`docker/sql/04-rxdb-utils-functions.sql` — 分支所有者列与校验、实时广播触发器
-- `docker/sql/production/rxdb-change-grants.sql` — anon 退出日志协议、收回分支表直写、私有频道授权、移出实时发布
-- `docker/sql/production/rxdb-sync-access-upgrade.sql` — 生产库升级的增量脚本
+- `docker/sql/01-rx-system-tables.sql`、`docker/sql/02-rx-sync-functions.sql`、`docker/sql/04-rx-utils-functions.sql` — 分支所有者列与校验、实时广播触发器
+- `docker/sql/production/rx-change-grants.sql` — anon 退出日志协议、收回分支表直写、私有频道授权、移出实时发布
+- `docker/sql/production/rx-sync-access-upgrade.sql` — 生产库升级的增量脚本
 - `packages/rx-adapter-supabase/src/` — 订阅私有频道、处理不带内容的通知
 - `packages/rx-adapter-supabase/src/__tests__/` — SQL 回归用例（含升级与旧分支补登）、升级原子性检查、以 authenticated 身份运行的真栈测试
 - `apps/dev-rx-supabase/` — 无会话时匿名登录

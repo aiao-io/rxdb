@@ -38,7 +38,7 @@ const buildAdapter = (
   restOptions: RestHandlersOptions = {},
   adapterOptions: Partial<HttpAdapterOptions> = {}
 ): RxDBAdapterHttp =>
-  new RxDBAdapterHttp(new RxDB({ dbName: 'rxdb-adapter-http-rest-spec', entities: [], sync: LOCAL_ONLY }), {
+  new RxDBAdapterHttp(new RxDB({ dbName: 'rx-adapter-http-rest-spec', entities: [], sync: LOCAL_ONLY }), {
     baseUrl: BASE_URL,
     handlers: createRestHandlers(restOptions),
     ...adapterOptions

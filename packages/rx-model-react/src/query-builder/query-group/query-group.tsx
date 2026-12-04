@@ -231,7 +231,7 @@ export function QueryGroup({
     event.stopPropagation();
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', item.id);
-    const row = (event.target as HTMLElement).closest('.rxdb-drag-item') as HTMLElement | null;
+    const row = (event.target as HTMLElement).closest('.rx-drag-item') as HTMLElement | null;
     if (row) {
       const rect = row.getBoundingClientRect();
       event.dataTransfer.setDragImage(row, event.clientX - rect.left, event.clientY - rect.top);
@@ -300,7 +300,7 @@ export function QueryGroup({
 
   const renderItem = (item: UIRule | UIRuleGroup, index: number): JSX.Element => {
     const itemIsGroup = isRuleGroup(item);
-    const classes = ['rxdb-drag-item'];
+    const classes = ['rx-drag-item'];
     if (isDragging(item.id)) classes.push('dragging');
     if (isDropInvalid(item.id)) classes.push('drop-invalid');
     if (isDropTarget(item.id, 'after')) classes.push('drop-target-after');
@@ -378,9 +378,7 @@ export function QueryGroup({
   };
 
   return (
-    <div
-      className={cn('rxdb-query-group border-base-300 my-1 rounded-lg border p-2', depth % 2 === 1 && 'bg-base-200')}
-    >
+    <div className={cn('rx-query-group border-base-300 my-1 rounded-lg border p-2', depth % 2 === 1 && 'bg-base-200')}>
       <div className={cn('flex items-center gap-2', !collapsed && 'mb-2')}>
         <div className='join'>
           <button

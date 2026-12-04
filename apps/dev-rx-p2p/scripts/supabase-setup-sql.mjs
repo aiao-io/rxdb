@@ -9,11 +9,11 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 const files = [
-  'docker/sql/01-rxdb-system-tables.sql',
-  'docker/sql/02-rxdb-sync-functions.sql',
-  'docker/sql/04-rxdb-utils-functions.sql',
+  'docker/sql/01-rx-system-tables.sql',
+  'docker/sql/02-rx-sync-functions.sql',
+  'docker/sql/04-rx-utils-functions.sql',
   'apps/dev-rx-p2p/supabase/p2p-schema.sql',
-  'docker/sql/production/rxdb-change-grants.sql'
+  'docker/sql/production/rx-change-grants.sql'
 ];
 
 const sections = files.map(file => `-- ==== ${file} ====\n${readFileSync(`${root}${file}`, 'utf8')}`);

@@ -86,7 +86,7 @@ async addAndMount(): Promise<void> {
 ```
 
 打开只读检出位得到的视图经子组件的注入器交出去：`{ provide: RxDB, useValue: view.rxdb }`，里面 `inject(RxDB)` 的查询与
-rxdb-model 的实体列表照用。动态的视图用 `NgComponentOutlet` 的 `injector` 最直接：
+rx-model 的实体列表照用。动态的视图用 `NgComponentOutlet` 的 `injector` 最直接：
 
 ```typescript
 readonly worktrees = useWorktrees();

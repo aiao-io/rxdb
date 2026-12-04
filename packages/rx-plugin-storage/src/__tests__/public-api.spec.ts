@@ -61,7 +61,7 @@ describe('主入口', () => {
   // `pglite-electron` 这样的第三个——逐个点名的写法漏掉新包时是静默通过的。
   it('依赖图不触及桌面适配器', () => {
     const specifiers = [...collectSpecifiers(resolve(SOURCE_ROOT, 'index.ts'))];
-    expect(specifiers.filter(specifier => /rxdb-adapter-(electron|tauri)/.test(specifier))).toEqual([]);
+    expect(specifiers.filter(specifier => /rx-adapter-(electron|tauri)/.test(specifier))).toEqual([]);
     expect(specifiers.filter(specifier => specifier.startsWith('node:'))).toEqual([]);
   });
 
@@ -88,6 +88,6 @@ describe('./desktop 子入口', () => {
   it('只依赖共享协议层', () => {
     const specifiers = [...collectSpecifiers(resolve(SOURCE_ROOT, 'desktop.ts'))];
     expect(specifiers).toContain('@aiao/rx-adapter-sqlite-core/desktop-host');
-    expect(specifiers.filter(specifier => /rxdb-adapter-(electron|tauri)/.test(specifier))).toEqual([]);
+    expect(specifiers.filter(specifier => /rx-adapter-(electron|tauri)/.test(specifier))).toEqual([]);
   });
 });

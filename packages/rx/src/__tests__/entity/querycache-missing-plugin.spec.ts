@@ -36,7 +36,7 @@ import { RxDB } from '../../RxDB.js';
 import { RxDBMissingPluginError } from '../../RxDBError.js';
 import { createEntitySyncResolver } from '../../sync-contract/entity-sync-resolver.js';
 import { detachedReachability } from '../fixtures/reachability.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 
 @Entity({

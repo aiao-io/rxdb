@@ -46,8 +46,8 @@ async function write(
 }
 
 beforeEach(async () => {
-  workspace = await mkdtemp(join(tmpdir(), 'rxdb-devtools-snap-'));
-  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rxdb-files') });
+  workspace = await mkdtemp(join(tmpdir(), 'rx-devtools-snap-'));
+  host = createElectronFileHost({ resolveStorageRoot: () => join(workspace, 'rx-files') });
   filesystem = createDevToolsDesktopFilesystem({ rootDir: 'files', transport: createDirectTransport(host) });
 });
 

@@ -55,7 +55,7 @@ refetch(): void {
 
 | 层         | 现状                                                                                                                                                                                                              | 证据                                                                                            |
 | :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
-| 适配器契约 | `RxDBAdapterRemoteBase` 的抽象成员是 `pullChanges` / `getChangeCount` / `mergeChanges` / `fetchMetadata` / `findByIds`——**清一色由客户端发起的拉取**                                                              | [rxdb-adapter.ts](../../../packages/rx/src/rxdb-adapter.ts)                                     |
+| 适配器契约 | `RxDBAdapterRemoteBase` 的抽象成员是 `pullChanges` / `getChangeCount` / `mergeChanges` / `fetchMetadata` / `findByIds`——**清一色由客户端发起的拉取**                                                              | [rx-adapter.ts](../../../packages/rx/src/rx-adapter.ts)                                         |
 | 失效状态   | `QueryCacheSyncMemo` 的失效路径有窗口到期 / 本仓储写 / 换适配器实例 / 远端失效上报四条；前三条由 core 内部触发，第四条经 `RxDB.invalidateRemoteEntity()` 对外开放，记忆由 `Repository` 的 QueryCache 会话私有持有 | [query-cache-sync-memo.ts](../../../packages/rx-plugin-querycache/src/query-cache-sync-memo.ts) |
 | 查询重跑   | `QueryManager` 只 `addEventListener` 了 `ENTITY_LOCAL_CREATE / UPDATE / REMOVE` 三个**本地**事件；远端失效由 `Repository` 的单一监听器接，不在 `QueryManager`（D2）                                               | [QueryManager.ts](../../../packages/rx/src/repository/QueryManager.ts) `#init_db_changes`       |
 
@@ -225,7 +225,7 @@ X 是否落在我的 `where` 里、以及**有没有别的行因为这次变更�
 2. 它今天的唯一消费者会把它记成 `pullableCount`，于是每来一条远端通知，
    一个与 QueryCache 毫无关系的 changelog 角标就会凭空 +1。
 
-`REMOTE_CHANGES_PENDING_EVENT` 这个常量确实躺在 [rxdb-events.ts](../../../packages/rx/src/rxdb-events.ts) 里、
+`REMOTE_CHANGES_PENDING_EVENT` 这个常量确实躺在 [rx-events.ts](../../../packages/rx/src/rx-events.ts) 里、
 且不在 `RxDBEventMap` 中（[rx-devtools 的注释](../../../packages/rx-devtools/src/connector-events.ts)专门记过这件事），
 看起来正好可以认领——**不认领**。它的名字承诺的是「远端有变更**待拉取**」，那是 changelog 语义；
 QueryCache 没有 changelog，拉取的是 metadata 不是 changes。顺手填进 map 会把两条同步路径的状态搅在一起。
@@ -265,7 +265,7 @@ WebSocket 是双向通道，用在单向信号上是 overkill，还要另一套�
 
 服务端广播给所有订阅者，包含刚写完的那个客户端。写入方的 remote-then-local 已经在本地清过 memo，
 回声只会白搭一次 metadata 往返。`RxDB.init()` 生成的 `clientId` 自述就是
-「供 pull/push/realtime 自消息过滤动态读取的托管字段」（[rxdb.interface.ts](../../../packages/rx/src/rxdb.interface.ts)），
+「供 pull/push/realtime 自消息过滤动态读取的托管字段」（[rx.interface.ts](../../../packages/rx/src/rx.interface.ts)），
 supabase 侧已经在这么用。复用现成字段，不新增概念。
 
 ### D7 — 重连之后必须立刻全量失效
@@ -455,7 +455,7 @@ AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%�
 
 | 文件 / 动作                                                                                                                       | 阶段  | 说明                                                                                                    |
 | :-------------------------------------------------------------------------------------------------------------------------------- | :---- | :------------------------------------------------------------------------------------------------------ |
-| [packages/rx/src/rxdb-events.ts](../../../packages/rx/src/rxdb-events.ts)                                                         | A     | 新事件常量 + 事件类 + 进 `RxDBEventMap`（D3）                                                           |
+| [packages/rx/src/rx-events.ts](../../../packages/rx/src/rx-events.ts)                                                             | A     | 新事件常量 + 事件类 + 进 `RxDBEventMap`（D3）                                                           |
 | [packages/rx/src/RxDB.ts](../../../packages/rx/src/RxDB.ts)                                                                       | A     | 公开失效上报口（名字可议，语义不可议）                                                                  |
 | [packages/rx/src/repository/Repository.ts](../../../packages/rx/src/repository/Repository.ts)                                     | A     | QueryCache 会话持有记忆 + 单一监听器/注销 + 「同步清、合流跑」（D2 / D14）                              |
 | [packages/rx/src/repository/QueryManager.ts](../../../packages/rx/src/repository/QueryManager.ts)                                 | A     | 新增两个内部公开方法：查 `depEntityTypeMap` 是否含该实体；按依赖选中受影响任务并 `refresh()`（D1 / D2） |

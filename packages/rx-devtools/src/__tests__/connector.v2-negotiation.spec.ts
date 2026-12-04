@@ -12,7 +12,7 @@ import type { DevToolsV2Envelope, DevToolsV2MessageType } from '../v2/wire.js';
 import { createDevToolsV2Message, isDevToolsV2Message } from '../v2/wire.js';
 import type { FakeOpfsRoot } from './browser/fake-opfs.js';
 import { createFakeOpfsRoot } from './browser/fake-opfs.js';
-import { createMockRxDB, listenerCount, type MockRxDB } from './fixtures/mock-rxdb.js';
+import { createMockRxDB, listenerCount, type MockRxDB } from './fixtures/mock-rx.js';
 import { createFakeNativeFilesystem } from './native/fake-native-filesystem.js';
 
 const TIMESTAMP = 1_700_000_000_000;

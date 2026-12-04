@@ -188,7 +188,7 @@ const buildBranchGenerationAdvance = (tableRef: string): string => {
  * 所以写在哪条通道上，就从哪条通道读回来：加法在库里做，号也从库里取。
  *
  * 也不用 `UPDATE ... RETURNING` 合成一条：那条语法在本仓支持的六个后端上并不齐平
- * （`rxdb-adapter-electron/src/sqlite-script.ts` 记着多语句脚本会把 `RETURNING` 的结果集整个吞掉），
+ * （`rx-adapter-electron/src/sqlite-script.ts` 记着多语句脚本会把 `RETURNING` 的结果集整个吞掉），
  * 而这两条语句本来就同属调用方那个写事务，中间插不进别人的发放。
  */
 const buildBranchGenerationRead = (tableRef: string): string => {

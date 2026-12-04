@@ -23,7 +23,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-tauri',
+          bundleName: 'rx-adapter-tauri',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -54,7 +54,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-adapter-tauri',
+    name: 'rx-adapter-tauri',
     watch: false,
     globals: true,
     environment: 'node',

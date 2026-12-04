@@ -33,7 +33,7 @@ INVEST 检查清单:
 
 远端一侧按行计，三处都拿不到事务：
 
-1. **日志不记事务。** `rxdb_change` 有 `"transactionId" uuid` 列（[`01-rxdb-system-tables.sql`](../../../docker/sql/01-rxdb-system-tables.sql)），但写日志的唯一入口 [`rxdb_insert_changes`](../../../docker/sql/04-rxdb-utils-functions.sql) 的列清单里没有它：
+1. **日志不记事务。** `rxdb_change` 有 `"transactionId" uuid` 列（[`01-rx-system-tables.sql`](../../../docker/sql/01-rx-system-tables.sql)），但写日志的唯一入口 [`rxdb_insert_changes`](../../../docker/sql/04-rx-utils-functions.sql) 的列清单里没有它：
 
    ```sql
    INSERT INTO public.rxdb_change (
@@ -43,7 +43,7 @@ INVEST 检查清单:
 
    推送载荷也不带：[`build_merge_changes_payload`](../../../packages/rx-adapter-supabase/src/supabase.merge-changes.ts) 给 `p_changes` 的每条只有 `namespace`、`entity`、`entityId`、`type`、`branchId`、`patch`、`inversePatch`、`clientId`、`localId`、`createdAt`、`updatedAt`。
 
-2. **实时通知不带事务。** [`rxdb_change_broadcast`](../../../docker/sql/02-rxdb-sync-functions.sql) 的载荷只有 `namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId`、`createdAt`、`bucket`；同步插件收到通知按条累加（[`sync-listeners.ts`](../../../packages/rx-plugin-sync/src/sync-listeners.ts) 的 `sm.history.incrementPullableCount(count)`）。
+2. **实时通知不带事务。** [`rxdb_change_broadcast`](../../../docker/sql/02-rx-sync-functions.sql) 的载荷只有 `namespace`、`entity`、`entityId`、`type`、`branchId`、`clientId`、`createdAt`、`bucket`；同步插件收到通知按条累加（[`sync-listeners.ts`](../../../packages/rx-plugin-sync/src/sync-listeners.ts) 的 `sm.history.incrementPullableCount(count)`）。
 
 3. **重算按行数。** 订阅恢复后按水位线重算，走适配器的 [`getChangeCount`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)，是 PostgREST 的行计数：
 
@@ -99,8 +99,8 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `docker/sql/02-rxdb-sync-functions.sql` — 广播载荷、计数入口
-- `docker/sql/04-rxdb-utils-functions.sql` — `rxdb_insert_changes` 落库 `transactionId`
+- `docker/sql/02-rx-sync-functions.sql` — 广播载荷、计数入口
+- `docker/sql/04-rx-utils-functions.sql` — `rxdb_insert_changes` 落库 `transactionId`
 - `docker/sql/production/` — 升级脚本
 - `packages/rx-adapter-supabase/` — 推送载荷、通知解析、记录计数
 - `packages/rx-plugin-sync/` — 实时累加去重、拉取结算

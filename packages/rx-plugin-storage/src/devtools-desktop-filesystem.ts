@@ -13,7 +13,7 @@
  * （段序列、目录项带大小与时间、offset 按需读）。两者共用同一套物理名编码与同一条 host 传输，
  * 因此看到的是同一批文件。
  *
- * @module rxdb-plugin-storage/devtools-desktop
+ * @module rx-plugin-storage/devtools-desktop
  */
 
 import {

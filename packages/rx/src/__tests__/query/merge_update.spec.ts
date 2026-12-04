@@ -6,9 +6,9 @@ import query_merge_update_cache_impl from '../../query/merge_update.js';
 import type { CountOptions, FindAllOptions } from '../../repository/query-options.interface.js';
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import type { RxDBEntityLocalUpdatedEventData } from '../../rxdb-events.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
-import { STATUS } from '../../rxdb.private.js';
+import type { RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
+import { getEntityMetadata } from '../../rx-utils.js';
+import { STATUS } from '../../rx.private.js';
 import { RxDBError } from '../../RxDBError.js';
 import {
   collectEmissions,

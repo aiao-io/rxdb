@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-replay-vue',
+          bundleName: 'rx-plugin-replay-vue',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -63,7 +63,7 @@ export default defineConfig(({ mode }) => ({
     }
   },
   test: {
-    name: 'rxdb-plugin-replay-vue',
+    name: 'rx-plugin-replay-vue',
     watch: false,
     globals: true,
     environment: 'happy-dom',

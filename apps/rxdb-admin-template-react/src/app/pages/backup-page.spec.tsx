@@ -24,7 +24,7 @@ vi.mock('../backup/backup-ops', async importOriginal => ({
 }));
 
 function archive(): File {
-  const file = new File(['archive'], 'workbench.rxdb-backup');
+  const file = new File(['archive'], 'workbench.rx-backup');
   Object.defineProperty(file, 'stream', { value: () => new ReadableStream() });
   return file;
 }

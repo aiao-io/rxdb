@@ -11,7 +11,7 @@ type Node = MenuNode<AdminIcon>;
  * 顶部导航的水平菜单：分组悬停展开子项，当前页高亮。
  */
 @Component({
-  selector: 'rxdb-admin-header-menu',
+  selector: 'rx-admin-header-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon, NgTemplateOutlet],
   host: { style: 'display: contents' },

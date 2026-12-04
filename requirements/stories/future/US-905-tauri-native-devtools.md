@@ -252,7 +252,7 @@ release 产物静态不含；`devtools-release-isolation.spec.ts` 已钉住三�
 
 - `apps/dev-rx-tauri/src/` — 共享 panel bootstrap、Tauri transport adapter、provider 注册与开发入口
 - `apps/dev-rx-tauri/src-tauri/` — label/sender 绑定的窗口、消息桥、受限 Rust host 接线与 dev-only capability
-- `packages/rx-devtools/src/rxdb/` — 数据库域 provider：`devtools.init(rxdb, getEntityMetadata)` 直连应用 RxDB 实例
+- `packages/rx-devtools/src/rx/` — 数据库域 provider：`devtools.init(rxdb, getEntityMetadata)` 直连应用 RxDB 实例
   （调试窗口不打开数据库；`rx-adapter-tauri` 刻意零 DevTools 导出，SQLite 只由 Rust host 打开）
 - `packages/rx-plugin-storage/src/` — Tauri native files 调试 provider（含 snapshot 走查链）
 - `apps/dev-rx-tauri-e2e/` — 共享 project，由 US-210 / US-905 先开工者创建一次；本故事拥有窗口、

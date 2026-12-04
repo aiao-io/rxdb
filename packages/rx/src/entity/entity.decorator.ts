@@ -18,7 +18,7 @@
  */
 
 import { RxDBError } from '../RxDBError.js';
-import { ENTITY_MANAGER, EntityManagerPrivate, METADATA, PROXY } from '../rxdb.private.js';
+import { ENTITY_MANAGER, EntityManagerPrivate, METADATA, PROXY } from '../rx.private.js';
 import { AbstractEntityType, EntityType } from './entity.interface.js';
 import { fillDefaultValue, fillInitValue, setSafeObjectKey } from './entity.utils.js';
 import { EntityMetadataOptions } from './metadata-options.interface.js';

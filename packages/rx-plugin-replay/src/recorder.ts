@@ -84,7 +84,7 @@ export class ReplayRecorder {
     const stop = this.#options.record({ ...this.#options.recordOptions, emit: event => this.#push(event) });
     if (stop === undefined) {
       this.#accepting = false;
-      throw new Error('[rxdb-plugin-replay] rrweb record() did not start');
+      throw new Error('[rx-plugin-replay] rrweb record() did not start');
     }
     this.#stopRecording = stop;
   }

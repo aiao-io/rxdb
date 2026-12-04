@@ -3,14 +3,14 @@ import { EntityBase } from '../entity/entity-base.js';
 import { Entity } from '../entity/entity.decorator.js';
 import { EntityType } from '../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../entity/metadata-options.interface.js';
-import { IRxDBAdapter } from '../rxdb-adapter.js';
-import { RxDBOptions } from '../rxdb.interface.js';
+import { IRxDBAdapter } from '../rx-adapter.js';
+import { RxDBOptions } from '../rx.interface.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBBranch } from '../system/branch.js';
 import { RxDBChange } from '../system/change.js';
 import { RxDBMigration } from '../system/migration.js';
 import { RxDBSync } from '../system/sync.js';
-import { registerRxDBTeardown } from './fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
 
 const createMockAdapter = (): IRxDBAdapter =>
   ({

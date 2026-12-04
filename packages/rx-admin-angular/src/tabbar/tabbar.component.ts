@@ -19,7 +19,7 @@ import { AdminTabContextMenuComponent, type TabMenuAnchor } from './tab-context-
  * 页签栏：多页签、固定、拖拽 / 键盘排序、右键菜单、中键关闭、滚轮横向滚动。偏好关闭或还没有页签时不渲染。
  */
 @Component({
-  selector: 'rxdb-admin-tabbar',
+  selector: 'rx-admin-tabbar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminTabContextMenuComponent, LucideDynamicIcon],
   host: { style: 'display: contents' },

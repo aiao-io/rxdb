@@ -27,7 +27,7 @@ import { firstValueFrom } from 'rxjs';
 import { HttpError } from './http-utils.ts';
 import type { RowCursor } from './page-token.ts';
 import { decodePageToken, encodePageToken, reachedWatermark } from './page-token.ts';
-import type { RxdbRecipeStore } from './rxdb-store.ts';
+import type { RxdbRecipeStore } from './rx-store.ts';
 
 /** token 形态的一页。offset 形态直接返回数组，不走这个类型。 */
 export interface TokenPage {
@@ -35,7 +35,7 @@ export interface TokenPage {
   nextPageToken?: string;
 }
 
-/** 后端 Recipe 的仓储类型（生效策略由 `rxdb-store.ts` 的实例覆盖决定）。 */
+/** 后端 Recipe 的仓储类型（生效策略由 `rx-store.ts` 的实例覆盖决定）。 */
 type RecipeRepository = Repository<typeof Recipe>;
 
 /** 引擎 `find` 吃的是类型化 RuleGroup；wire 的 `where` 在边界收窄进来。 */

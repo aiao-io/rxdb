@@ -11,7 +11,7 @@ anchors:
     'packages/rx-plugin-sync/src/push-repository.ts#persistPushReceipts',
     'packages/rx-plugin-sync/src/branch-materialization-source.ts#createSyncBranchMaterializationSource',
     'packages/rx/src/system/sync.ts#RxDBSync',
-    'docker/sql/01-rxdb-system-tables.sql#rxdb_change'
+    'docker/sql/01-rx-system-tables.sql#rxdb_change'
   ]
 affected_projects: ['rxdb', 'rx-adapter-supabase', 'rx-adapter-sqlite-core', 'rx-adapter-pglite', 'rx-adapter-http']
 related_findings: ['RV-01a1c49dee517814adf2e68788ad084e']
@@ -40,7 +40,7 @@ pr: null
 
 快照 `6e03381dea405b988f09cf5ca2769e016b196707`：
 
-- `docker/sql/01-rxdb-system-tables.sql:13`：`id serial PRIMARY KEY`，库重建后从 1 开始。
+- `docker/sql/01-rx-system-tables.sql:13`：`id serial PRIMARY KEY`，库重建后从 1 开始。
 - `packages/rx-plugin-sync/src/pull-repository.ts:543`：`let sinceId = lastPullRemoteChangeId ?? 0;`，
   `packages/rx-plugin-sync/src/pull-batch.ts:204` 与 `packages/rx-plugin-sync/src/check-repository-updates.ts:121` 同口径；
   `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:354`：`.gt('id', sinceId)`。
@@ -82,9 +82,9 @@ pr: null
 - 状态：Open → Fixed
 - 结论：owner 选「停止同步并报错，提供显式重绑定」，身份存进 `RxDBSync` 新列，系统 schema 8 → 9。
 - 改动：
-  - 远端契约：`packages/rx/src/rxdb-adapter.ts` 的 `RxDBAdapterRemoteBase` 新增抽象方法 `backendId()`；`RxDBAdapterHttp` 抛 `HttpChangelogUnsupportedError`；
-  - Supabase：`docker/sql/01-rxdb-system-tables.sql` 新增单行表 `rxdb_backend`；`02-rxdb-sync-functions.sql` 新增 `rxdb_backend_id()` 与 `TRUNCATE rxdb_change` 时换身份的触发器
-    `rxdb_change_rotate_backend_id`；`production/rxdb-change-grants.sql` 收回客户端对 `rxdb_backend` 的写权限；适配器实现 `backendId()`，不缓存；
+  - 远端契约：`packages/rx/src/rx-adapter.ts` 的 `RxDBAdapterRemoteBase` 新增抽象方法 `backendId()`；`RxDBAdapterHttp` 抛 `HttpChangelogUnsupportedError`；
+  - Supabase：`docker/sql/01-rx-system-tables.sql` 新增单行表 `rxdb_backend`；`02-rx-sync-functions.sql` 新增 `rxdb_backend_id()` 与 `TRUNCATE rxdb_change` 时换身份的触发器
+    `rxdb_change_rotate_backend_id`；`production/rx-change-grants.sql` 收回客户端对 `rxdb_backend` 的写权限；适配器实现 `backendId()`，不缓存；
   - 本地：`RxDBSync.remoteBackendId`（可空），`RX_SYSTEM_SCHEMA_VERSION` 8 → 9；sqlite-core 与 PGlite 的 `migrateSystemSchema()` 把补列逻辑泛化成按实体补可空列，给 `rxdb_sync` 补上新列；
   - 同步插件：新增 `remote-backend.ts`（`RemoteBackendMismatchError`、只读比对、比对加绑定、改绑、新记录盖章）；`SyncManager` 八个交换数据的入口先比对再绑定旧记录，
     新增 `rebindRemoteBackend()`；`checkRepositoryUpdates` 碰远端之前只读比对；分支物化来源的 `freezeIntent` / `pages` 碰远端之前比对；四处新建同步记录盖上已核实的身份；
@@ -166,7 +166,7 @@ pr: null
 - 结论：客户端双重核对在 HEAD 上仍生效——推送入口 `SyncManager.ts:433` 的 `verifyRemoteBackend`（含会话绑定）与
   回执落库前 `push-repository.ts:1173-1176` 的核对都在，且有集成测试钉住（`push-pull-protocol.integration.spec.ts:445-479`：
   远端重建后回执与水位不落、按原水位幂等重推、不产生重复记录）。上一事件剩余事项中的「服务端在推送 RPC 内原子比对身份」
-  仍未实现：`docker/sql/04-rxdb-utils-functions.sql` 的 `rxdb_mutations`（992-1054 行）无 `auth.*` / `current_user` / `session_user` 引用，
+  仍未实现：`docker/sql/04-rx-utils-functions.sql` 的 `rxdb_mutations`（992-1054 行）无 `auth.*` / `current_user` / `session_user` 引用，
   「批先落进新库」的瞬态被代码注释明确接受。该剩余事项保留为已知后续工作，不在本记录修复范围内。
 - 验证：4 个独立验证 agent 在 HEAD 上对抗性核对（工作流 wf_fbd47c66-d14），主会话对上述行号做行级复核；未运行测试与真栈回归。
 - 剩余事项：服务端 `rxdb_mutations` 原子身份比对（需要时另立故事）；如需 Resolved，请按全量门禁（`pnpm test-all`）复核。

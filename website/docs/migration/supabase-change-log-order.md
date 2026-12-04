@@ -19,12 +19,12 @@ A 和 B 可以是两个客户端的推送，也可以是推送与直写业务表
 
 ## 升级
 
-只需更新服务端 SQL，客户端不用升级，`01-rxdb-system-tables.sql` 也不用重跑：
+只需更新服务端 SQL，客户端不用升级，`01-rx-system-tables.sql` 也不用重跑：
 
-- 部署里的 `02-rxdb-sync-functions.sql` 与 `04-rxdb-utils-functions.sql` 已经和仓库一致时（已完成 [Supabase 修改推送语义迁移](./supabase-update-push.md)），重新执行一次新版 `02`：
+- 部署里的 `02-rx-sync-functions.sql` 与 `04-rx-utils-functions.sql` 已经和仓库一致时（已完成 [Supabase 修改推送语义迁移](./supabase-update-push.md)），重新执行一次新版 `02`：
 
   ```bash
-  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/02-rxdb-sync-functions.sql
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/02-rx-sync-functions.sql
   ```
 
 - 还停在更早的版本时，按 [Supabase 修改推送语义迁移](./supabase-update-push.md)在同一事务里一起升级 02 和 04，触发器随新版 02 一并装上。不要只重跑 02。

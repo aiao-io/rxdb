@@ -1,7 +1,7 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import { assertMountedTableSet } from '../entity/worktree-table-set-guard.js';
-import type { RxDBAdapterLocalBase } from '../rxdb-adapter.js';
-import { getEntityStatus } from '../rxdb-utils.js';
+import type { RxDBAdapterLocalBase } from '../rx-adapter.js';
+import { getEntityStatus } from '../rx-utils.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 
 const OPERATIONS = [

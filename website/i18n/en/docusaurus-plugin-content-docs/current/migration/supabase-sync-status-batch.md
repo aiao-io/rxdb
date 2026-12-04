@@ -24,9 +24,9 @@ Both functions live in 02. The upgrade command of the [sync access migration](/m
 
 ```bash
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
-  -f docker/sql/02-rxdb-sync-functions.sql \
+  -f docker/sql/02-rx-sync-functions.sql \
   -f path/to/your-caller-buckets.sql \
-  -f docker/sql/production/rxdb-change-grants.sql
+  -f docker/sql/production/rx-change-grants.sql
 ```
 
 Each run of 02 resets `rxdb_caller_buckets()` to the platform default; deployments that override it put the override before the permission script. In the Supabase SQL Editor, put `BEGIN;`, the full contents of the files and `COMMIT;` in **one execution**.

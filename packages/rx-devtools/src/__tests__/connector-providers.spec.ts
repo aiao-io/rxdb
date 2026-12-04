@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { createConnectorProviders } from '../connector-providers.js';
 import type { DevToolsEntityMetadata, GetEntityMetadataFn } from '../connector-types.js';
 import { createDevToolsDesktopSettingsProvider } from '../native/settings-provider.js';
-import { createMockRxDB, listenerCount, type MockRxDB } from './fixtures/mock-rxdb.js';
+import { createMockRxDB, listenerCount, type MockRxDB } from './fixtures/mock-rx.js';
 import { createFakeNativeFilesystem } from './native/fake-native-filesystem.js';
 
 class Article {}

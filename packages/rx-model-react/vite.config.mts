@@ -29,7 +29,7 @@ export default defineConfig(() => ({
     : [])
   ],
   resolve: {
-    // workspace 内 @aiao/* 一律走源码（与 rxdb-model-angular 同配置），
+    // workspace 内 @aiao/* 一律走源码（与 rx-model-angular 同配置），
     // 避免解析到 pnpm store 里的过期 dist 副本
     tsconfigPaths: true
   },
@@ -78,8 +78,8 @@ export default defineConfig(() => ({
       provider: 'v8' as const,
       reporter: ['text', 'json', 'json-summary', 'clover', 'lcovonly', 'html'],
       include: ['src/**/*'],
-      // 测试基础设施（fake-vtable / in-memory-rxdb 等夹具）不是产品面，
-      // 与 rxdb-model-angular 及全仓「排除 __tests__」的惯例一致，不计入门禁覆盖率
+      // 测试基础设施（fake-vtable / in-memory-rx 等夹具）不是产品面，
+      // 与 rx-model-angular 及全仓「排除 __tests__」的惯例一致，不计入门禁覆盖率
       exclude: ['src/__tests__/testing/**']
     }
   }

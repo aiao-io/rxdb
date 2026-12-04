@@ -13,7 +13,7 @@ const COPIED_MS = 1500;
  * 以原生模态 `<dialog>` 呈现，焦点陷阱、Esc 与背景惰性由浏览器负责。
  */
 @Component({
-  selector: 'rxdb-admin-preferences-drawer',
+  selector: 'rx-admin-preferences-drawer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminImportPanelComponent, AdminModalDirective, AdminRowControlComponent, LucideDynamicIcon],
   host: { style: 'display: contents' },

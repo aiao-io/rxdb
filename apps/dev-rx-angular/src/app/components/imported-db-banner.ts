@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { I18nPipe } from '../pipes/i18n.pipe';
-import { getImportedDbName, leaveImportedDb } from '../rxdb/imported-db';
+import { getImportedDbName, leaveImportedDb } from '../rx/imported-db';
 
 /**
  * 外壳提示条：当前打开的是导入的失败现场库（US-909 阶段 B，AC#7）。

@@ -22,7 +22,7 @@ const bilingual = (): I18n => {
   const runtime = new I18n({
     defaultLocale: 'zh-Hans',
     deviceLocale: 'zh-Hans',
-    catalogs: [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }]
+    catalogs: [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }]
   });
   runtimes.push(runtime);
   return runtime;

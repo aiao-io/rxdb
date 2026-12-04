@@ -62,7 +62,7 @@ pub const MAIN_WINDOW_LABEL: &str = "main";
 #[cfg(dev)]
 mod devtools_routing {
     /// 调试窗口的 label。
-    pub const DEVTOOLS_LABEL: &str = "rxdb-devtools";
+    pub const DEVTOOLS_LABEL: &str = "rx-devtools";
     /// 主窗口（被检查页）的 label；与 `DesktopHost` 白名单同源。
     pub const MAIN_LABEL: &str = super::MAIN_WINDOW_LABEL;
 
@@ -101,10 +101,10 @@ mod devtools_routing {
     }
 }
 
-/// US-905 阶段 1：dev 模式创建 `rxdb-devtools` 调试窗口。
+/// US-905 阶段 1：dev 模式创建 `rx-devtools` 调试窗口。
 ///
 /// `#[cfg(dev)]` 是 tauri-build 在 `tauri dev` / 非 release 的 `cargo build` 下设置的：
-/// release 构建里这段代码根本不进产物，`rxdb-devtools` label 的窗口、入口与 command 随之消失，
+/// release 构建里这段代码根本不进产物，`rx-devtools` label 的窗口、入口与 command 随之消失，
 /// 满足「release 无入口、bootstrap、专用 command」。
 #[cfg(dev)]
 fn open_devtools_window(
@@ -148,7 +148,7 @@ const DEVTOOLS_DRIVER_SCRIPT: &str = include_str!("../devtools_driver.js");
 
 /// US-905 阶段 1：面板 ↔ connector 之间的定向消息中继。
 ///
-/// 只做**路由**、不做授权：按发起窗口的 label 决定转发到哪一边（`rxdb-devtools` ↔ `main`），
+/// 只做**路由**、不做授权：按发起窗口的 label 决定转发到哪一边（`rx-devtools` ↔ `main`），
 /// payload 原样透传、不做解释。授权（session / capability / mutation policy）是 connector 与
 /// provider 的职责，transport 不代劳——「session 不是授权 secret」。
 ///
@@ -166,7 +166,7 @@ const DEVTOOLS_DRIVER_SCRIPT: &str = include_str!("../devtools_driver.js");
 /// 一条只可能由主窗口自己发出的 v1 `HANDSHAKE`——广播把它送回了发送方。
 ///
 /// `#[cfg(dev)]`（US-905 AC#1 硬阻塞 B）：命令与 `generate_handler!` 里的对应臂一起在 release
-/// 构建中消失——release 产物不含只服务 `rxdb-devtools` 的专用 command。这是**编译期隔离**，
+/// 构建中消失——release 产物不含只服务 `rx-devtools` 的专用 command。这是**编译期隔离**，
 /// 不是「release 无窗口所以恒 not found」的运行时兜底。
 #[cfg(dev)]
 #[tauri::command]
@@ -245,7 +245,7 @@ fn devtools_message(
 /// # 为什么要等 label 被释放，而且必须 `async` + `spawn_blocking`
 ///
 /// `destroy()` **先返回、后拆窗**：紧接着建同名窗口会撞上
-/// 「a webview with label `rxdb-devtools` already exists」（实测）。所以要等注册表里那一项真的消失。
+/// 「a webview with label `rx-devtools` already exists」（实测）。所以要等注册表里那一项真的消失。
 ///
 /// 而这个等待不能在主线程上做：同步 `#[tauri::command]` 跑在主线程，窗口销毁事件也要主线程
 /// 处理——在那里 sleep 会把自己等的那件事一起堵死。改成 `async` 并把轮询丢进
@@ -302,7 +302,7 @@ static RELAY_REJECTED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU
 
 /// 冒名窗口的 label；刻意**不是**两个已知 label 之一。
 #[cfg(dev)]
-const IMPOSTOR_LABEL: &str = "rxdb-devtools-impostor";
+const IMPOSTOR_LABEL: &str = "rx-devtools-impostor";
 
 /// US-905 阶段 1 AC#3：开一个 label 不在白名单里的真实窗口，让它去敲中继。
 ///

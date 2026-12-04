@@ -56,7 +56,7 @@ React 示例，`options` 在组件外保持稳定引用：
 import type { BoardShellOptions } from '@aiao/rx-plugin-board';
 import { BoardShell } from '@aiao/rx-plugin-board-react';
 import '@aiao/rx-plugin-board-react/board-view.css';
-import { createRxdb } from './board-rxdb';
+import { createRxdb } from './board-rx';
 
 const options: BoardShellOptions = { createRxdb, adapterName: 'sqlite-wasm' };
 

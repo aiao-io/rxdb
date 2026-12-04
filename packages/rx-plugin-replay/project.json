@@ -25,7 +25,7 @@
       "dependsOn": ["^build", "coverage"],
       "options": {
         "cwd": "packages/rx-plugin-replay",
-        "command": "vitest run --coverage && node ../../scripts/merge-vitest-reports.mjs --node=../../coverage/packages/rx-plugin-replay --browser=../../coverage/packages/rxdb-plugin-replay-browser --output=../../coverage/packages/rx-plugin-replay",
+        "command": "vitest run --coverage && node ../../scripts/merge-vitest-reports.mjs --node=../../coverage/packages/rx-plugin-replay --browser=../../coverage/packages/rx-plugin-replay-browser --output=../../coverage/packages/rx-plugin-replay",
         "env": {
           "VITEST_BROWSER": "true"
         }

@@ -2,7 +2,7 @@
  * @fileoverview RxDB 历史 / 撤销重做 / 分支插件
  * 把 {@link VersionManager} 装进宿主的连接纪元，并把「可推送变更数」接回核心的同步状态枢纽。
  *
- * @module rxdb-plugin-history
+ * @module rx-plugin-history
  */
 
 import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase } from '@aiao/rx';

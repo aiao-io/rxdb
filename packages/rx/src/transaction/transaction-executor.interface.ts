@@ -1,6 +1,6 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import type { IRepository } from '../repository/repository.interface.js';
-import type { RawQueryResult, RxDBMutationsMap } from '../rxdb-adapter.js';
+import type { RawQueryResult, RxDBMutationsMap } from '../rx-adapter.js';
 import type { SwitchVersionActions } from '../sync-contract/VersionManager.interface.js';
 import type { RxDBChange } from '../system/change.js';
 import type { WorktreeTableSet } from '../system/worktree-table-set.js';

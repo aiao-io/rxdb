@@ -20,8 +20,8 @@ import { getFingerprintPrimitive, type Fingerprint } from '../repository/fingerp
 import type { QueryOptions } from '../repository/QueryManager.interface.js';
 import { QueryManager } from '../repository/QueryManager.js';
 import type { QueryTask } from '../repository/QueryTask.js';
+import { STATUS } from '../rx.private.js';
 import type { RxDB } from '../RxDB.js';
-import { STATUS } from '../rxdb.private.js';
 
 /**
  * 按**结果形状**选取指纹算法。

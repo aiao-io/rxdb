@@ -1,7 +1,7 @@
 import { useI18n } from '@aiao/rx-i18n-react';
 import { Menu } from 'lucide-react';
 import { useAppService } from '../hooks/useAppService';
-import { DEMO_DATE_OPTIONS, DEMO_FORMAT_DATE, DEMO_FORMAT_NUMBER } from '../rxdb/i18n';
+import { DEMO_DATE_OPTIONS, DEMO_FORMAT_DATE, DEMO_FORMAT_NUMBER } from '../rx/i18n';
 
 export function AppHeader() {
   const { toggleSidebar } = useAppService();

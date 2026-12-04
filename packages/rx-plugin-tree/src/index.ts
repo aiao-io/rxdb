@@ -8,7 +8,7 @@
  * - 四个树查询（`findDescendants` / `countDescendants` / `findAncestors` / `countAncestors`）
  * - 树查询的真增量 merge（不像图查询一律回 SQL 刷新）
  *
- * @module rxdb-plugin-tree
+ * @module rx-plugin-tree
  */
 
 export * from './constants.js';

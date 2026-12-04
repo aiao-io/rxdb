@@ -93,7 +93,7 @@
 | CS-006 | `js/polynomial-redos`                         | `packages/utils/src/date/isMSTime.ts:25`                                | Fixed     |                                                                                  |
 | CS-005 | `js/polynomial-redos`                         | `packages/rx-adapter-sqlite-core/src/sqlite-oo1-load.utils.ts:106`      | Fixed     |                                                                                  |
 | CS-004 | `js/polynomial-redos`                         | `packages/rx-adapter-sqlite-core/src/execute-sql.utils.ts:11`           | Fixed     |                                                                                  |
-| CS-003 | `js/polynomial-redos`                         | `packages/rx/src/rxdb-utils.ts:169`                                     | Fixed     |                                                                                  |
+| CS-003 | `js/polynomial-redos`                         | `packages/rx/src/rx-utils.ts:169`                                       | Fixed     |                                                                                  |
 
 ### 第一批处置要点（工程笔记，供后续批次参考）
 

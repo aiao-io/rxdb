@@ -232,7 +232,7 @@ AC 按交付阶段分段，编号连续。阶段内可任意顺序验收，阶�
 | `packages/rx-client-generator/src/core/RxDBClientGenerator.ts` | A     | 私有 `validateEntityMetadata` 改名为 [`assertGeneratedEntityBindings`](../../../packages/rx-client-generator/src/core/RxDBClientGenerator.ts)（连同两处调用点），避让 core 同名公开导出 |
 | `packages/rx-client-generator/src/`                            | C     | 透传 `format` / `enum` / `options`（AC#34）。**不改** `transitionMetadata()` 的管线结构——那属于 [US-018](./US-018-generator-default-serialization.md)                                   |
 | `packages/rx-test/src/cross-framework-fixtures/`               | C     | 新增 `entity-fields-descriptor.ts` 并从既有 `index.ts` 导出，由 `@aiao/rx-test` 根入口共享                                                                                              |
-| `packages/rxdb-{angular,react,vue}/`                           | C     | 用 pnpm workspace 命令添加 `@aiao/rx-test` devDependency，复用同一组 DTO fixture 做契约回归                                                                                             |
+| `packages/rx-{angular,react,vue}/`                             | C     | 用 pnpm workspace 命令添加 `@aiao/rx-test` devDependency，复用同一组 DTO fixture 做契约回归                                                                                             |
 | `pnpm-lock.yaml`                                               | C     | 记录三框架测试依赖的 workspace 链接，不手改依赖图                                                                                                                                       |
 | `requirements/api-baseline/rx.json`                            | A/B/C | 每个阶段各自追加，不集中一次改完                                                                                                                                                        |
 

@@ -11,7 +11,7 @@ import {
   RelationKind
 } from '../entity/metadata-options.interface.js';
 import { EntityMetadata } from '../entity/metadata.interface.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBError } from '../RxDBError.js';
 
@@ -427,8 +427,8 @@ export class SchemaManager {
    *
    * @remarks
    * 实例上已有的**对象**不算成员，照旧当容器复用：本实例早先建的命名空间容器、接入方事先挂好的容器，
-   * 以及插件安装时挂上的同名服务——`rxdb-plugin-storage` 的 `rxdb.storage` 与 `storage` 命名空间、
-   * `rxdb-plugin-replay` 的 `rxdb.replay` 与 `replay` 命名空间都是这个约定，实体挂在服务对象上
+   * 以及插件安装时挂上的同名服务——`rx-plugin-storage` 的 `rxdb.storage` 与 `storage` 命名空间、
+   * `rx-plugin-replay` 的 `rxdb.replay` 与 `replay` 命名空间都是这个约定，实体挂在服务对象上
    * （`rxdb.storage.StorageFileMeta`）。函数与原始值当不了容器，要挂实体只能把它们换掉。
    */
   #is_instance_member(key: string): boolean {

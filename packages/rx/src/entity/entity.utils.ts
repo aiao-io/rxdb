@@ -4,8 +4,8 @@
  */
 
 import { isFunction } from '@aiao/utils';
-import { RxDBMutationsMap } from '../rxdb-adapter.js';
-import { getEntityStatus } from '../rxdb-utils.js';
+import { RxDBMutationsMap } from '../rx-adapter.js';
+import { getEntityStatus } from '../rx-utils.js';
 import { RxDBError } from '../RxDBError.js';
 import { EntityData, EntityInstanceType, EntityType } from './entity.interface.js';
 import { PropertyType } from './metadata-options.interface.js';

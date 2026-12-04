@@ -113,7 +113,7 @@ const writeHandlers: Pick<HttpHandlers, 'onCreate' | 'onUpdate' | 'onDelete'> = 
 };
 
 const createRxdb = (entities: EntityType[] = [], sync: SyncOptions = LOCAL_ONLY): RxDB =>
-  new RxDB({ dbName: 'rxdb-adapter-http-spec', entities, sync });
+  new RxDB({ dbName: 'rx-adapter-http-spec', entities, sync });
 
 /** 只构造、不连接。验构造期行为、`connect()` 本身、以及「从未连接」语义的用例用它 */
 const buildAdapter = (

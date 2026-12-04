@@ -2,7 +2,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { RxDB } from '../RxDB.js';
 import { SyncType } from '../entity/metadata-options.interface.js';
-import { registerRxDBTeardown } from './fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from './fixtures/rx-lifecycle.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
 
 function createDatabase() {

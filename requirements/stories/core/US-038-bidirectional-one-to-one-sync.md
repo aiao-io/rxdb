@@ -63,11 +63,11 @@ INVEST 检查清单:
 
 ## 交付阶段
 
-| 阶段 | 状态 | 交付                                                                                                     | 必过 AC   | 门禁                                                               |
-| ---- | ---- | -------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------ |
-| A    | ✅   | 依赖图按强连通分量断环；推送把环内成员合进一次 `mergeChanges` 并带上延迟列；无法断开的环只拖垮自己和下游 | AC#1～5   | 与适配器无关，用假远端与 PGlite `ScriptedRemote` 验收；不改服务端  |
-| B    | ✅   | `rxdb_mutations` 支持延迟列（三遍执行、按实体原子）；Supabase 适配器发送延迟列；夹具对齐                 | AC#6～12  | SQL 回归全绿；`rxdb-change-grants.sql` 签名清单同步；迁移文档随 PR |
-| C    | ✅   | 拉取：翻页补齐环内引用、单仓拉取把环放进一个本地事务；删除与级联两端一致；文档                           | AC#13～17 | 真栈 AC#13～16 通过；分支物化不再因环失败                          |
+| 阶段 | 状态 | 交付                                                                                                     | 必过 AC   | 门禁                                                              |
+| ---- | ---- | -------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
+| A    | ✅   | 依赖图按强连通分量断环；推送把环内成员合进一次 `mergeChanges` 并带上延迟列；无法断开的环只拖垮自己和下游 | AC#1～5   | 与适配器无关，用假远端与 PGlite `ScriptedRemote` 验收；不改服务端 |
+| B    | ✅   | `rxdb_mutations` 支持延迟列（三遍执行、按实体原子）；Supabase 适配器发送延迟列；夹具对齐                 | AC#6～12  | SQL 回归全绿；`rx-change-grants.sql` 签名清单同步；迁移文档随 PR  |
+| C    | ✅   | 拉取：翻页补齐环内引用、单仓拉取把环放进一个本地事务；删除与级联两端一致；文档                           | AC#13～17 | 真栈 AC#13～16 通过；分支物化不再因环失败                         |
 
 阶段 A 可以先合入：服务端还不支持时，Supabase 适配器的能力标志保持 `false`，环内需要延迟列的批次以 `remote-unsupported` 失败，不会推上去撞外键。阶段 B 拆成两个 PR：先 SQL 与回归（参数可选，单独合入安全），再适配器、夹具与真栈用例。
 
@@ -158,7 +158,7 @@ INVEST 检查清单:
   2. 在 DELETE 之前补写；23503 照常给出 `dependency` 与 `dependsOn`；
   3. 执行 DELETE。
      补写失败时整轮回滚、把该实体标为被拒后重试；排除集只增不减，循环必然收敛。配对校验、幂等跳过与日志都不变，`afterData` 本来就是最终值。
-- **签名**：新增第七个参数 `p_deferred_columns jsonb DEFAULT '[]'`，`DROP` 旧的 6 参数签名，否则 PostgREST 无法在两个签名之间选择。授权清单 `production/rxdb-change-grants.sql` 手写了签名，要同步改。升级方式与 US-218 / US-220 相同：`psql --single-transaction -f 04 -f production/rxdb-change-grants.sql`；迁移文档写在 `website/docs/migration/supabase-fk-cycle-push.md`。
+- **签名**：新增第七个参数 `p_deferred_columns jsonb DEFAULT '[]'`，`DROP` 旧的 6 参数签名，否则 PostgREST 无法在两个签名之间选择。授权清单 `production/rx-change-grants.sql` 手写了签名，要同步改。升级方式与 US-218 / US-220 相同：`psql --single-transaction -f 04 -f production/rx-change-grants.sql`；迁移文档写在 `website/docs/migration/supabase-fk-cycle-push.md`。
 - **补写的权限**：补写是以调用者身份执行的 UPDATE，环上的表必须给行的创建者开 UPDATE 策略。
 - **拉取补齐**：`closeCycleReferences` 收集本页环内成员的外键值，去掉本页最终存在的与本地已有的，还缺就续拉下一页；远端拉空了就让提交如实失败。远端加事务 id 列的做法要迁移系统表、只对 Supabase 有效，不采用。
 - **与 US-229 的关系**：本故事重构 `rxdb_mutations` 第 3 步时，必须保留 US-229 加的变更历史写入。
@@ -185,9 +185,9 @@ INVEST 检查清单:
 | A    | `packages/rx-plugin-sync/src/dependency-graph.ts`、`topological-sort.ts`                      | 强连通分量、断环边、按环为单元的拓扑排序               |
 | A    | `packages/rx-plugin-sync/src/push-cycle.ts`、`push-repository.ts`                             | 环内切批；环的相位调度与回执分发                       |
 | A    | `packages/rx-plugin-sync/src/foreign-key-cycle-error.ts`                                      | `RxDBForeignKeyCycleError`                             |
-| A    | `packages/rx/src/rxdb-adapter.ts`                                                             | `mergeChanges` 的 `options` 与能力标志                 |
-| B    | `docker/sql/04-rxdb-utils-functions.sql`                                                      | `p_deferred_columns`、校验函数、三遍执行               |
-| B    | `docker/sql/production/rxdb-change-grants.sql`                                                | 签名清单                                               |
+| A    | `packages/rx/src/rx-adapter.ts`                                                               | `mergeChanges` 的 `options` 与能力标志                 |
+| B    | `docker/sql/04-rx-utils-functions.sql`                                                        | `p_deferred_columns`、校验函数、三遍执行               |
+| B    | `docker/sql/production/rx-change-grants.sql`                                                  | 签名清单                                               |
 | B    | `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`                                     | 发送延迟列、`PGRST202` 识别、能力标志                  |
 | B    | `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`            | `deferred-cycle` 与 `deferred-columns-validation` 用例 |
 | B    | `packages/rx-test/shop/User.ts`                                                               | `idCard` 声明 `onDelete: SET_NULL`                     |

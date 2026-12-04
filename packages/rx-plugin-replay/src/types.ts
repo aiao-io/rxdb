@@ -63,7 +63,7 @@ export interface ReplayUsage {
 
 /** `exportSession()` 的结果：会话概要 + 按 `seq` 排好的全部事件。 */
 export interface ReplaySessionExport {
-  readonly format: 'aiao-rxdb-replay-session';
+  readonly format: 'aiao-rx-replay-session';
   readonly version: 1;
   readonly session: ReplaySessionInfo;
   readonly events: readonly eventWithTime[];

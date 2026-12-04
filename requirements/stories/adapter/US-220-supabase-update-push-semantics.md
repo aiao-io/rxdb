@@ -39,7 +39,7 @@ INVEST 检查清单:
 - [`compactChanges()`](../../../packages/rx/src/sync-contract/compact-changes.ts) 把同一实体的多条 UPDATE 用 `Object.assign` 合并，结果仍是部分列。
 
 推送时 [`build_merge_changes_payload()`](../../../packages/rx-adapter-supabase/src/supabase.merge-changes.ts) 原先把它组装成
-`{ id, ...patch, updatedBy }` 交给 [`rxdb_batch_upsert`](../../../docker/sql/04-rxdb-utils-functions.sql)；现在 UPDATE 单独分组为 `p_updates`，交给 `rxdb_batch_update`。
+`{ id, ...patch, updatedBy }` 交给 [`rxdb_batch_upsert`](../../../docker/sql/04-rx-utils-functions.sql)；现在 UPDATE 单独分组为 `p_updates`，交给 `rxdb_batch_update`。
 [`applyAuditFields()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.utils.ts) 的注释说明更新路径**刻意不下发** `createdBy`，
 所以 UPDATE 载荷里永远没有归属列。`rxdb_batch_upsert` 对每一行执行：
 
@@ -153,7 +153,7 @@ AC#7 由 `remote-sync.spec.ts`「pushes a completion toggle as an UPDATE …」�
 
 | 路径                                                                                  | 说明                                                                                                                                                 |
 | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docker/sql/04-rxdb-utils-functions.sql`                                              | `rxdb_mutations` 新增 `p_updates`（#99 合入后共 6 参，DROP 旧签名）；新增 `rxdb_batch_update`、探针 `rxdb_existing_ids`、helper `rxdb_id_array_type` |
+| `docker/sql/04-rx-utils-functions.sql`                                                | `rxdb_mutations` 新增 `p_updates`（#99 合入后共 6 参，DROP 旧签名）；新增 `rxdb_batch_update`、探针 `rxdb_existing_ids`、helper `rxdb_id_array_type` |
 | `packages/rx-adapter-supabase/src/supabase.merge-changes.ts`                          | UPDATE 单独分组为 `p_updates`，只带 `id` 与修改的列                                                                                                  |
 | `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`                             | `mergeChanges()` 下发 `p_updates`                                                                                                                    |
 | `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`    | AC#1～5 与探针的 SQL 用例                                                                                                                            |

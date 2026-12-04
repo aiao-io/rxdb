@@ -11,7 +11,7 @@ export type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rx-plugi
 export * from './hooks';
 
 /** Vue 数据库注入与集成组件。 */
-export * from './rxdb-vue';
+export * from './rx-vue';
 
 /** 基于游标的无限滚动。 */
 export * from './useInfiniteScroll';

@@ -141,7 +141,7 @@ let sequence = 0;
 
 /** 原参考服务/PGlite + 原 HTTP 适配器 + 原 SQLite host/client/adapter + 三插件。IPC 管道为进程内直连。 */
 export const createReviewHttpSqlite = async () => {
-  const workdir = mkdtempSync(join(tmpdir(), 'rxdb-review-http-sqlite-'));
+  const workdir = mkdtempSync(join(tmpdir(), 'rx-review-http-sqlite-'));
   const releases: Array<() => void | Promise<void>> = [() => rmSync(workdir, { recursive: true, force: true })];
   let releaseRequests: () => void = () => undefined;
   const close = async () => {

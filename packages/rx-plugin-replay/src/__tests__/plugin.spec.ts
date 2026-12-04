@@ -17,7 +17,7 @@ import { createAppDb, createRecordingDbFactory } from './fixtures/dbs.js';
 const notInstalled = expect.objectContaining({
   name: 'RxDBReplayError',
   code: 'not_installed',
-  message: expect.stringMatching(/^\[rxdb-plugin-replay\] (?!\[rxdb-plugin-replay\])/)
+  message: expect.stringMatching(/^\[rx-plugin-replay\] (?!\[rx-plugin-replay\])/)
 });
 
 let app: RxDB | undefined;

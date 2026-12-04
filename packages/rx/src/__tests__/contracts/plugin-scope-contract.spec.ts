@@ -10,7 +10,7 @@
  */
 import type { LifecycleScope } from '@aiao/utils';
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import type { IRxDBPlugin } from '../../rxdb-plugin.js';
+import type { IRxDBPlugin } from '../../rx-plugin.js';
 
 /** 新契约插件：声明 `lifecycle`、完全不写 `destroy`。`destroy` 变回必选时本类编译不过。 */
 class ScopedPlugin implements IRxDBPlugin {

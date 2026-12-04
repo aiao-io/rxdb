@@ -9,7 +9,7 @@ import { GrantDemoPanel } from './grant-demo-panel';
 type FixedQuery = { combinator: 'and' | 'or'; rules: unknown[] };
 
 /**
- * rxdb-model 实体列表页（`/entities/:namespace/:name` 子路由）：按 namespace + name 定位实体元数据，
+ * rx-model 实体列表页（`/entities/:namespace/:name` 子路由）：按 namespace + name 定位实体元数据，
  * 提供无限滚动、行内编辑、撤销/重做与筛选。
  *
  * 「查看」行 → 组件内置打开 edit 详情对话框（关系 Tab 内同理可无限下钻，editChain 防环）；

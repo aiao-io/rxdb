@@ -661,7 +661,7 @@ export class RxDBAdapterSupabase extends RxDBAdapterRemoteBase implements IRxDBA
    * 同步状态统计与拉取每一轮问一次，不再逐个实体打 `rxdb_entity_sync_info`。按下标交回答案，所以逐项核对实体：
    * 错位会把别的实体的分区标记安到这个实体头上，分区实体被当成不分区，拉取只读未分区日志、静默拉空。
    *
-   * 服务端要部署了 `rxdb_entity_sync_infos`（参考 SQL 的 `02-rxdb-sync-functions.sql`），旧服务端报 PostgREST 的 `PGRST202`：
+   * 服务端要部署了 `rxdb_entity_sync_infos`（参考 SQL 的 `02-rx-sync-functions.sql`），旧服务端报 PostgREST 的 `PGRST202`：
    * 与按区函数同一个升级顺序，先升级 SQL，再升级客户端。
    */
   async getEntitySyncInfos(

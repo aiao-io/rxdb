@@ -13,7 +13,7 @@
     "src/**/*.ts",
     "entities/**/*.ts",
     "shop/**/*.ts",
-    "rxdb.config.ts",
+    "rx.config.ts",
     "vite.config.mts",
     "vitest.coverage-acceptance.*.config.mts"
   ]

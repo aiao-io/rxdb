@@ -1,7 +1,7 @@
 /**
  * 归档格式标识。
  */
-export const RX_BACKUP_FORMAT = 'rxdb-backup' as const;
+export const RX_BACKUP_FORMAT = 'rx-backup' as const;
 
 /**
  * 当前归档格式版本。读到其他值一律拒绝，不做猜测性兼容。
@@ -12,7 +12,7 @@ export const RX_BACKUP_FORMAT_VERSION = 1 as const;
  * 备份范围声明（AC#14）。
  *
  * @remarks
- * 归档只含数据库；`rxdb-plugin-storage` 管理的外置文件本体**不在**其中，
+ * 归档只含数据库；`rx-plugin-storage` 管理的外置文件本体**不在**其中，
  * 调用方必须另行备份，不能据此报告「完整应用备份成功」。
  */
 export interface RxDBBackupScope {

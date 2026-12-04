@@ -5,7 +5,7 @@
  * 环上有按条件（`SyncType.Filter`）或按授权分区同步的成员时，这些仓库逐仓、逐区拉取，凑不进同一个本地事务。
  * `pull()` 把整个环与依赖它的下游排除出这一轮的批量、分区与条件拉取，环上每个成员记一条 `pull-unsupported-member`，
  * 下游记依赖失败；环外的仓库照常拉。批量拉取与单仓拉取都是替身，这里只看 `pull()` 交给它们的范围与汇总的失败。
- * 真实 PGlite 上的端到端在 `rxdb-adapter-pglite` 的 `fk-cycle-push.spec.ts`（AC#17）。
+ * 真实 PGlite 上的端到端在 `rx-adapter-pglite` 的 `fk-cycle-push.spec.ts`（AC#17）。
  */
 import {
   createEntitySyncResolver,

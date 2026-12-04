@@ -16,7 +16,7 @@
  * 两条路径的 `logicalPath` 约定一致（`/`-分隔、无前导 `/` 的相对路径）：`opfsPath` 与
  * 文件侧 `child.join('/')` 产出的是同一个形状，否则「两类缺失」的比较会在第一条路径上就错位。
  *
- * @module rxdb-plugin-storage/devtools-desktop-snapshot
+ * @module rx-plugin-storage/devtools-desktop-snapshot
  */
 
 import { isDesktopHostTemporaryName } from '@aiao/rx-adapter-sqlite-core/desktop-host';

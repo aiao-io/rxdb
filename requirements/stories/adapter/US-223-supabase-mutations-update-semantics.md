@@ -99,9 +99,9 @@ const upserts = [
   `mutations()` 由这份返回值组装结果，供直接调用方读取；不向 `save()` 的原实体自动合并这些字段。
   推送（`p_skip_sync = true`）沿用计数入口，不额外返回修改行；
   `updated` 在两条路径都提供计数。直写不启用逐实体回执，任一写入失败整批回滚。
-- 部署先在同一数据库事务中按 02 → 04 更新 `docker/sql/02-rxdb-sync-functions.sql` 与 `04-rxdb-utils-functions.sql`
+- 部署先在同一数据库事务中按 02 → 04 更新 `docker/sql/02-rx-sync-functions.sql` 与 `04-rx-utils-functions.sql`
   并一起提交，再升级客户端；不能原子执行时须在维护窗口禁止写入，避免新触发器与旧 RPC 混用。
-  `01-rxdb-system-tables.sql` 无变化，无需为本故事重建系统表。升级步骤见[迁移说明](../../../website/docs/migration/supabase-update-push.md)。
+  `01-rx-system-tables.sql` 无变化，无需为本故事重建系统表。升级步骤见[迁移说明](../../../website/docs/migration/supabase-update-push.md)。
 
 ## 验证记录
 
@@ -118,7 +118,7 @@ const upserts = [
 
 - `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts` — `mutations()` 的修改半边
 - `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.utils.ts` — 修改载荷不论有无身份都不下发 `createdBy`
-- `docker/sql/04-rxdb-utils-functions.sql` — UPDATE 返回行、兼容计数入口与事务结果汇总
+- `docker/sql/04-rx-utils-functions.sql` — UPDATE 返回行、兼容计数入口与事务结果汇总
 - `packages/rx-adapter-supabase/src/__tests__/mutations-update-rls-repro.spec.ts` — 复现用例翻成正向断言
 - `packages/rx-adapter-supabase/src/__tests__/mutations-update-payload.spec.ts` — INSERT / UPDATE 载荷拆分、完整结果与审计字段回归
 - `packages/rx-adapter-supabase/src/__tests__/review-regressions.spec.ts` — 旧直写断言对齐普通 UPDATE 与服务器返回行

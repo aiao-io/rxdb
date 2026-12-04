@@ -310,7 +310,7 @@ durable domain session 派生，v1 唯一来源是 `WorkingTreeRestoreSession` �
 **`upsertMany` / `deleteByIds` 不经 `rawQuery`，门禁显式挂在这两个方法上**（挂载点 4，实现见
 [bulk-write-gate.ts](../../packages/rx-plugin-working-tree/src/working-tree/bulk-write-gate.ts)）。
 下文「raw SQL / adapter 直写的 bypass 门禁判定」的四步判定只覆盖 `rawQuery`，而
-[`upsertMany`](../../packages/rx/src/rxdb-adapter.ts) 是 `RxDBAdapterLocalBase` 上的**公开抽象写方法**，
+[`upsertMany`](../../packages/rx/src/rx-adapter.ts) 是 `RxDBAdapterLocalBase` 上的**公开抽象写方法**，
 方法签名 `upsertMany(entityName, data)` 不带意图：不显式挂载，任何调用方传一个 Full/Filter 实体名
 就能写版本化业务表且不产生工作树单元，直接违反发布门禁 10 的「任何业务表净变化都能由 HEAD + WorkingTreeEntry 重放」。
 判定按 `entityName` 解析出的 `sync.type` 走**同一份**版本化实体表清单（不另建第二份）：生产调用方
@@ -349,7 +349,7 @@ QueryCache 另测其排除边界，避免一次缓存刷新把工作树永久标
 `executor.mergeChanges(..., disableTriggers)` 都是被多个语义不同的调用方复用的批量重写传输层；
 把「受信」挂在这两个函数上，等于让写入口语义矩阵的不同行共用同一个判定，必然出错。
 
-捕获挂在 [rxdb-adapter.ts](../../packages/rx/src/rxdb-adapter.ts) 的**适配器写原语**上，不挂在 Repository 层——
+捕获挂在 [rx-adapter.ts](../../packages/rx/src/rx-adapter.ts) 的**适配器写原语**上，不挂在 Repository 层——
 Repository 拿不到同事务的原子边界，也覆盖不了同步与撤销路径。挂载点共 4 个，下文按编号引用：
 
 1. `transaction(fun, transactionLog?)`：普通 CRUD 与显式事务的共同入口，提供原子边界
@@ -422,10 +422,10 @@ rx-plugin-working-tree / rx-plugin-querycache 五个包里，只扫单个包的�
 
 **`mergeChanges` 是被重载的名字，扫描必须按签名区分**，否则本表会收进与本地业务表无关的调用：
 
-| 重载                                                                                                   | 语义                                       | 是否属本表 |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------ | :--------: |
-| 本地 [`mergeChanges(actions, localChanges?, disableTriggers?)`](../../packages/rx/src/rxdb-adapter.ts) | 重写本地业务投影                           |     是     |
-| 远端 [`mergeChanges(actions, branchId?, changes?)`](../../packages/rx/src/rxdb-adapter.ts)             | 推送到远端（`push-repository` / Supabase） |     否     |
+| 重载                                                                                                 | 语义                                       | 是否属本表 |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------ | :--------: |
+| 本地 [`mergeChanges(actions, localChanges?, disableTriggers?)`](../../packages/rx/src/rx-adapter.ts) | 重写本地业务投影                           |     是     |
+| 远端 [`mergeChanges(actions, branchId?, changes?)`](../../packages/rx/src/rx-adapter.ts)             | 推送到远端（`push-repository` / Supabase） |     否     |
 
 远端重载的第三个参数是 `changes` 而不是 `disableTriggers`，它不写本地业务表，MUST NOT 计入本表；
 静态扫描 MUST 同时排除 `dist/` 与 `out-tsc/`（构建产物虽已 gitignore，但在本地工作副本中常驻，按文本 grep 会命中 `.d.ts` 声明）
@@ -467,7 +467,7 @@ patch / inverse patch 换成新的完整快照、`type` 按 baseline 与新值�
 
 ### raw SQL / adapter 直写的 bypass 门禁判定
 
-上表的登记只能约束 RxDB **自己的内部路径**。[`rawQuery?()`](../../packages/rx/src/rxdb-adapter.ts) 是 `IRxDBAdapter`
+上表的登记只能约束 RxDB **自己的内部路径**。[`rawQuery?()`](../../packages/rx/src/rx-adapter.ts) 是 `IRxDBAdapter`
 的**公开可选原语**，用途明确包含绕过 ORM 的条件 UPDATE，6 个 v1 后端全部实现（SQLite 五家共用
 `RxDBAdapterSqliteBase`，PGlite 单独实现）。**「启用后 rawQuery 整体只读」不可行**：
 [`@aiao/rx-plugin-search`](../../packages/rx-plugin-search/src/core/fts5-runtime.ts) 的 FTS5 建表与回填本身就走

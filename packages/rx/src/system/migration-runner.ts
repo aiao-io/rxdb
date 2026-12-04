@@ -1,6 +1,6 @@
 import { EntityManager } from '../entity/entity-manager.js';
-import { RxDBAdapterLocalBase } from '../rxdb-adapter.js';
-import { MigrationType } from '../rxdb.interface.js';
+import { RxDBAdapterLocalBase } from '../rx-adapter.js';
+import { MigrationType } from '../rx.interface.js';
 import { isUniqueConstraintViolation, RxDBMigration, RxDBMigrationClaimConflictError } from './migration.js';
 
 /**

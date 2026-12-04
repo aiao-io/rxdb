@@ -3,7 +3,7 @@
  *
  * @remarks
  * 这里的东西**不进生产包的主入口**：它们依赖 `vitest`（可选 peer），并且会碰
- * `rxdb.private.js` 里的内部符号与 `QueryManager` 的构造函数——两者都不是公开契约。
+ * `rx.private.js` 里的内部符号与 `QueryManager` 的构造函数——两者都不是公开契约。
  *
  * 存在的理由是「同一个测试台不要抄两份」：`merge_*` 的用例在核心与插件（树、图）两边都有，
  * 而测试台的价值恰恰在于**经真正的 `QueryManager.createTask()`** 拿任务。各包自己伪造一个
@@ -15,7 +15,7 @@
  * 实体元数据槽位 Symbol。
  *
  * @remarks
- * 这是 `rxdb.private.ts` 里的内部槽位，**不在主入口上**，也不该在：业务实体的元数据
+ * 这是 `rx.private.ts` 里的内部槽位，**不在主入口上**，也不该在：业务实体的元数据
  * 只能经 `@Entity` / `@TreeEntity` 装饰器产出，公开这个键等于允许绕过校验直接写。
  *
  * 但自带 Repository 的插件做单元测试时必须造「一个带元数据的实体类型」而不引入
@@ -24,7 +24,7 @@
  * （`Symbol.for` 是全局注册表），但那份字面量与核心的定义没有任何编译期联系，
  * 核心改名它不会红。从这里转出去，改名就是一次编译错误。
  */
-export { METADATA } from './rxdb.private.js';
+export { METADATA } from './rx.private.js';
 
 /** 已提为主入口的公开 API（US-313）；这里保留同名导出，既有的测试夹具不必改导入。 */
 export { cloneEntityClasses } from './entity/clone-entity-classes.js';

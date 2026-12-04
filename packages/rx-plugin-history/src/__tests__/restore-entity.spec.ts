@@ -89,8 +89,8 @@ describe('restore_entity', () => {
     // 就会把这条恢复显示成 `'TRANSACTION'`，而不是它自己的类型（INSERT）——与本函数 TSDoc
     // 承诺的「恢复操作本身会生成新的 RxDBChange 记录」矛盾（那份承诺说的是一条**普通**的
     // change 记录）。这条用例锁的是调用契约本身：真实 transactionId 是否落空、HistoryItem
-    // 是否被折叠，由 `rxdb-adapter-pglite` 的集成用例验证（该包才有真实适配器；本包没有
-    // `@aiao/rxdb-adapter-*` devDependency，见 package.json）。
+    // 是否被折叠，由 `rx-adapter-pglite` 的集成用例验证（该包才有真实适配器；本包没有
+    // `@aiao/rx-adapter-*` devDependency，见 package.json）。
     mockChangeRepository.find.mockResolvedValue([deleteChange]);
     mockEntityRepository.find.mockResolvedValue([{ id: 'user-1', name: 'Restored' }]);
 

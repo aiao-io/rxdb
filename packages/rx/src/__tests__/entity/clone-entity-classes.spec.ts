@@ -16,7 +16,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { cloneEntityClasses } from '../../index.js';
-import { METADATA } from '../../rxdb.private.js';
+import { METADATA } from '../../rx.private.js';
 import { cloneEntityClasses as cloneEntityClassesFromTesting } from '../../testing.js';
 
 /** 造一个带元数据槽位的实体类替身。 */

@@ -68,7 +68,7 @@ describe('restoreToCommit', () => {
         name: 'RxDBReplayError',
         code: 'working_tree_unavailable',
         // 前缀由 RxDBReplayError 自己加，不能叠两层
-        message: expect.stringMatching(/^\[rxdb-plugin-replay\] (?!\[rxdb-plugin-replay\])/)
+        message: expect.stringMatching(/^\[rx-plugin-replay\] (?!\[rx-plugin-replay\])/)
       })
     );
     expect(status).not.toHaveBeenCalled();

@@ -18,7 +18,7 @@ import { AdminModalDirective, closeOnBackdrop } from '../use-dialog';
  * 以原生模态 `<dialog>` 呈现；输入框是 combobox，结果是 listbox。
  */
 @Component({
-  selector: 'rxdb-admin-command-palette',
+  selector: 'rx-admin-command-palette',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminModalDirective, LucideDynamicIcon],
   host: { style: 'display: contents' },

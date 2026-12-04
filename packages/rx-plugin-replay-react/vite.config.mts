@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-replay-react',
+          bundleName: 'rx-plugin-replay-react',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -35,7 +35,7 @@ export default defineConfig(() => ({
     },
     lib: {
       entry: 'src/index.ts',
-      name: 'rxdb-plugin-replay-react',
+      name: 'rx-plugin-replay-react',
       fileName: 'index',
       formats: ['es' as const]
     },
@@ -46,7 +46,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-plugin-replay-react',
+    name: 'rx-plugin-replay-react',
     watch: false,
     globals: true,
     environment: 'happy-dom',

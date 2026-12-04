@@ -65,10 +65,10 @@ pnpm nx run dev-rx-http-server:reset     # 删数据目录 → 重建空库 → 
 ### 过滤
 
 `where` 收 `RuleGroup`，支持 `=` / `in` / `between` / `contains` / `null` 五类。翻译职责回引擎
-（`rxdb-adapter-pglite` 生成的参数化 SQL）：字段白名单与非法算子由引擎查询校验拒绝、映射回 `400`；
+（`rx-adapter-pglite` 生成的参数化 SQL）：字段白名单与非法算子由引擎查询校验拒绝、映射回 `400`；
 `value` 全程参数化，不进 SQL 文本。
 
-`contains` 用大小写敏感比较，与 `rxdb-adapter-sqlite-core` 的本地实现逐字一致。QueryCache 下客户端会用同一份 `where` 再过滤一遍本地缓存，两边语义必须逐字对齐，否则会出现「远端给了、本地滤掉」的空列表。
+`contains` 用大小写敏感比较，与 `rx-adapter-sqlite-core` 的本地实现逐字一致。QueryCache 下客户端会用同一份 `where` 再过滤一遍本地缓存，两边语义必须逐字对齐，否则会出现「远端给了、本地滤掉」的空列表。
 
 ### 认证
 
@@ -132,7 +132,7 @@ pnpm nx run-many -t lint typecheck test --projects=dev-rx-http-server
 ## 不做什么
 
 - 不是可发布产物，不进 `dist`、不发 npm。
-- 不为「以后换 PostgreSQL」预留抽象层。SQL 方言由 `rxdb-adapter-pglite` 生成，换库时换适配器。
+- 不为「以后换 PostgreSQL」预留抽象层。SQL 方言由 `rx-adapter-pglite` 生成，换库时换适配器。
 - 没有真实身份认证、没有 Full / Filter 同步、没有离线写队列与冲突解决。
 - 与 `packages/rx-adapter-http/tests/reference-server.ts`（US-213）**不共享代码**。那份服务的是包内测试，这份服务的是浏览器 demo，各自演进。
 

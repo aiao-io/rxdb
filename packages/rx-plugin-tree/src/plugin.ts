@@ -2,7 +2,7 @@
  * @fileoverview RxDB Tree 插件
  * 树形结构插件入口，提供 TreeRepository 注册与树能力扩展
  *
- * @module rxdb-plugin-tree
+ * @module rx-plugin-tree
  */
 
 import { IRxDBPlugin, Plugin, RxDB, RxDBPluginBase, SyncType } from '@aiao/rx';
@@ -86,7 +86,7 @@ declare module '@aiao/rx' {
   interface EntityMetadataFeatures {
     /**
      * 树形特性配置
-     * 由 rxdb-plugin-tree 插件提供
+     * 由 rx-plugin-tree 插件提供
      */
     tree?: EntityMetadataTreeFeatures;
   }

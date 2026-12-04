@@ -1,6 +1,6 @@
 import type { EntityType } from '../entity/entity.interface.js';
 import { RxDBGrantState } from '../grants/grant-state.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import { RxDBBranch } from './branch.js';
 import { RxDBChange } from './change.js';
 import { RxDBMigration } from './migration.js';

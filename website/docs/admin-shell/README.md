@@ -1,4 +1,4 @@
-# 后台外壳（rxdb-admin）
+# 后台外壳（rx-admin）
 
 `@aiao/rx-admin` 系列是**后台管理的外壳层**：布局（侧栏 / 顶栏 / 页签栏 / 页脚）、偏好抽屉、主题、快捷键、命令面板、锁屏、水印、时区与语言切换，一次实现，Angular / React / Vue 三端 DOM 契约一致。它和 [实体模型（rx-model）](../entity-model/README.md) 配合：外壳管"壳"，模型管"页面里的实体列表 / 详情 / 表单"。
 

@@ -8,7 +8,7 @@
  * - 文件和目录管理（list/createDirectory/rename/delete）
  * - 文件元数据管理（StorageFileMeta 实体）
  *
- * @module rxdb-plugin-storage
+ * @module rx-plugin-storage
  */
 
 export * from './errors.js';
@@ -17,5 +17,5 @@ export * from './filesystem/opfs-filesystem.js';
 export * from './filesystem/storage-filesystem.js';
 export * from './object-url.js';
 export * from './plugin.js';
-export * from './rxdb-storage.js';
+export * from './rx-storage.js';
 export * from './storage.service.js';

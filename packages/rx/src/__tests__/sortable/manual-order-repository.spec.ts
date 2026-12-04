@@ -1,7 +1,7 @@
 /**
  * @fileoverview US-028 阶段 A — 门面与批量入口的手动排序行为（AC#1 后半、AC#2、AC#3、AC#10）。
  *
- * unit 层用内存仓库替身（见 `fixtures/sortable-test-utils.ts`）；「两端 SQL 同序」与并发由 rxdb-test 契约套件验证。
+ * unit 层用内存仓库替身（见 `fixtures/sortable-test-utils.ts`）；「两端 SQL 同序」与并发由 rx-test 契约套件验证。
  *
  * 1. 读归一化：四个查询入口未给 `orderBy` 时补 `[sortOrder asc, id asc]`，显式的原样透传；
  * 2. 缺键创建在事务内追加到末尾，同批 n 条互不碰撞；显式键先校验，非法整批拒绝、一条不写；
@@ -19,7 +19,7 @@ import { PropertyType } from '../../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../../entity/property-types.interface.js';
 import { calculateOrderBy } from '../../query/query-matching.utils.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import { uuid } from '../../rxdb-utils.js';
+import { uuid } from '../../rx-utils.js';
 import type { RxDB } from '../../RxDB.js';
 import { createTestDB, stubAdapterRepository, type MockLocalAdapter } from '../fixtures/test-db-setup.js';
 import {

@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "emitDeclarationOnly": false,
-    "outDir": "../../dist/out-tsc/rxdb-plugin-board-angular/spec",
+    "outDir": "../../dist/out-tsc/rx-plugin-board-angular/spec",
     "target": "es2022",
     "types": ["vitest/globals", "node"],
     "rootDir": "."

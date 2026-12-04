@@ -595,7 +595,7 @@ export class DevToolsConnector {
    *
    * @remarks
    * `IRxDBAdapter` 接口本身没有 `options` —— worker 句柄是各 SQLite 适配器
-   * 私有配置里的可选字段（`rxdb-adapter-sqlite` / `-sqlite-wasm` 的
+   * 私有配置里的可选字段（`rx-adapter-sqlite` / `-sqlite-wasm` 的
    * `workerInstance` / `sharedWorkerInstance`）。因此这里只能在运行时结构性探测，
    * 探不到就如实回 `{ success: false }`，由调用方合成 `status: 'failed'`。
    * 不做任何"假装成功"的兜底：DevTools 报了断开成功而 worker 还活着，

@@ -14,14 +14,14 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-search-angular',
+          bundleName: 'rx-plugin-search-angular',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
     : [])
   ],
   test: {
-    name: 'rxdb-plugin-search-angular',
+    name: 'rx-plugin-search-angular',
     watch: false,
     globals: true,
     environment: 'happy-dom',

@@ -7,7 +7,7 @@ import { appConfig } from './app/app.config';
  *
  * Tauri 窗口默认不带开发者工具，`console.error` 等于把错误丢进虚空 ——
  * 用户拿到的是一个**没有任何信息的空白窗口**，连"是不是卡住了"都判断不了。
- * 数据库连接失败已经改成应用内状态（见 `rxdb-initializer.ts`），
+ * 数据库连接失败已经改成应用内状态（见 `rx-initializer.ts`），
  * 这里兜住的是其余任何让 bootstrap 起不来的原因。
  */
 bootstrapApplication(AppComponent, appConfig).catch((error: unknown) => {

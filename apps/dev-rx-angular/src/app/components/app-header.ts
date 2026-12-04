@@ -2,7 +2,7 @@ import { useI18n } from '@aiao/rx-i18n-angular';
 import { ChangeDetectionStrategy, Component, DOCUMENT, effect, inject } from '@angular/core';
 import { LucideDynamicIcon, LucideMenu as Menu, LucideSettings2 as Settings2 } from '@lucide/angular';
 import { AppService } from '../app.service';
-import { DEMO_DATE_OPTIONS, DEMO_FORMAT_DATE, DEMO_FORMAT_NUMBER } from '../rxdb/i18n';
+import { DEMO_DATE_OPTIONS, DEMO_FORMAT_DATE, DEMO_FORMAT_NUMBER } from '../rx/i18n';
 
 @Component({
   imports: [LucideDynamicIcon],

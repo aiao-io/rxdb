@@ -27,11 +27,11 @@ import {
 } from '../../entity/metadata-options.interface.js';
 import type { EntityMetadata } from '../../entity/metadata.interface.js';
 import type { IRepository } from '../../repository/repository.interface.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
-import type { RxDBSystemContribution } from '../../rxdb-plugin-system.js';
-import type { Plugin } from '../../rxdb-plugin.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
-import type { MigrationType } from '../../rxdb.interface.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
+import type { RxDBSystemContribution } from '../../rx-plugin-system.js';
+import type { Plugin } from '../../rx-plugin.js';
+import { getEntityMetadata } from '../../rx-utils.js';
+import type { MigrationType } from '../../rx.interface.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBBranch } from '../../system/branch.js';
 import { capabilityWatermarkName } from '../../system/capability-watermark.js';
@@ -69,7 +69,7 @@ class SchemaRegistrationProbeState extends EntityBase {
   branchId!: string;
 }
 
-const PROBE_PACKAGE = '@example/rxdb-plugin-schema-registration-probe';
+const PROBE_PACKAGE = '@example/rx-plugin-schema-registration-probe';
 const PROBE_MIGRATION_NAME = '0001-schema-registration-probe';
 
 const probeContribution: RxDBSystemContribution = {

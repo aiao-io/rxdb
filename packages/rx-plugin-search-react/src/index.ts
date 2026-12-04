@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * rxdb-plugin-search-react - React 集成层
+ * rx-plugin-search-react - React 集成层
  *
  * 提供 `useSearch()` hook，将 `@aiao/rx-plugin-search` 的 `SearchHandle` 适配为 React 状态消费接口。
  *

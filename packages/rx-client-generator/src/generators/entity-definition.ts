@@ -2,7 +2,7 @@
  * @fileoverview 实体定义生成器
  * 负责生成实体的 TypeScript 类型定义（.d.ts 文件）
  *
- * @module rxdb-client-generator/generators/entity-definition
+ * @module rx-client-generator/generators/entity-definition
  */
 
 import { EntityMetadata, RelationKind } from '@aiao/rx';

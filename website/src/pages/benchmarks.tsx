@@ -7,7 +7,7 @@ export default function BenchmarksPage() {
   return (
     <Layout title={copy('基准测试')} description={copy('在独立运行的基准测试应用中查看 RxDB 的实时测试结果')}>
       <DemoMicroApp
-        name='rxdb-benchmarks'
+        name='rx-benchmarks'
         url='/benchmarks-app/'
         title={copy('RxDB 基准测试')}
         allow='cross-origin-isolated'

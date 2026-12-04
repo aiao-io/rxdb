@@ -83,13 +83,13 @@ export default defineConfig({
    *
    * 1. 用 `serve-e2e` 而不是 `serve-static`：**webServer 里绝不能带 buildTarget**。
    *    `serve-static` 的 `buildTarget` 会在 playwright 进程内再起一个 `NX_DAEMON=false` 的
-   *    nx 进程，把 utils → rxdb → rxdb-client-generator → rxdb-test 整条链重建一遍。
+   *    nx 进程，把 utils → rxdb → rx-client-generator → rx-test 整条链重建一遍。
    *    而 `e2e` target 自己已经 `dependsOn: ["dev-rx-supabase:build"]`，产物在 playwright
    *    启动前就已存在 —— 这次重建纯属多余，且因为关掉了 daemon 而**无法与任何人协调**：
    *    它会和外层 nx、以及并行跑的 dev-rx-angular-e2e 的同名嵌套进程同时写
    *    各个包的 dist。vite 的 `emptyOutDir` 正在 rmSync 时另一进程往里写，
    *    就是 `ENOTEMPTY: packages/rx/dist/entity`。
-   *    Nx 把 `rxdb-test:build` / `rxdb:build` 标成 flaky（同 hash 既有 success 又有 failure）
+   *    Nx 把 `rx-test:build` / `rxdb:build` 标成 flaky（同 hash 既有 success 又有 failure）
    *    根因就在这里。`serve-e2e` 不带 buildTarget，只 serve 产物，不碰 dist。
    *    产物缺失不会静默：`spa: true` 会 `copyFileSync(index.html → 404.html)`，直接 ENOENT 报出路径。
    * 2. `reuseExistingServer: false`：file-server 在端口被占时会 `detectPort` **静默换端口**，

@@ -8,7 +8,7 @@ import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 
 // RRE-009：真实 RxDB / Repository 与 React 的 layout-passive 提交时序只在真浏览器里成立，
-// 由 `nx test-browser rxdb-react` 通过该环境变量驱动（见 project.json）。
+// 由 `nx test-browser rx-react` 通过该环境变量驱动（见 project.json）。
 const isBrowserTest = process.env.VITEST_BROWSER === 'true';
 
 export default defineConfig(() => ({
@@ -29,7 +29,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-react',
+          bundleName: 'rx-react',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -92,7 +92,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-react',
+    name: 'rx-react',
     watch: false,
     globals: true,
     testTimeout: isBrowserTest ? 30000 : 2000,
@@ -116,8 +116,7 @@ export default defineConfig(() => ({
     reporters: ['default'],
     coverage: {
       // Node / browser 两个 project 并行时不能共用 coverage 产物（Vitest 的 .tmp 会互相删除）
-      reportsDirectory:
-        isBrowserTest ? '../../coverage/packages/rxdb-react-browser' : '../../coverage/packages/rx-react',
+      reportsDirectory: isBrowserTest ? '../../coverage/packages/rx-react-browser' : '../../coverage/packages/rx-react',
       provider: 'v8' as const,
       reporter: ['text', 'json-summary', 'json', 'lcovonly', 'html']
     }

@@ -43,14 +43,14 @@ const fun: TransactionFun = async executor => {
 
 ## 备份与恢复
 
-六个 SQLite 适配器（四个浏览器端，加上桌面的 `sqlite-electron` 与 `sqlite-tauri`）共用这里的实现：`adapter.backup(sink)` 把整个数据库写成一个 `.rxdb-backup` 归档流，
+六个 SQLite 适配器（四个浏览器端，加上桌面的 `sqlite-electron` 与 `sqlite-tauri`）共用这里的实现：`adapter.backup(sink)` 把整个数据库写成一个 `.rx-backup` 归档流，
 `adapter.restore(source)` 把归档恢复进该 adapter 配置的**空**存储。两端都逐块流式处理，不会把整个库读进内存。
 
-> **外部文件不在备份范围内。** 归档只包含数据库本身（`scope: { database: 'included', externalFiles: 'excluded' }`）。`rxdb-plugin-storage` 等插件存放在数据库之外的文件需要另行备份。
+> **外部文件不在备份范围内。** 归档只包含数据库本身（`scope: { database: 'included', externalFiles: 'excluded' }`）。`rx-plugin-storage` 等插件存放在数据库之外的文件需要另行备份。
 
 ```typescript
 // 备份：写入任意 WritableStream（例如 File System Access 的文件句柄）
-const handle = await showSaveFilePicker({ suggestedName: 'notes.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'notes.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 
 // 恢复：目标 RxDB 实例已注册 adapter，但尚未 connect

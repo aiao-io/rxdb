@@ -63,7 +63,7 @@
 1. **增量要从变更的行 id 出发，逐行按主键取当前行。** 第一版把「行 id 在这一页里」写成半连接，规划器选了对业务表的全表扫描，并且先对区里每一行求筛选：2 万行的区改 1000 行，增量要 192 ms，而且随区的大小增长。改成 `LEFT JOIN LATERAL` 按主键取行之后是 10 ms。
 2. **列清单要按调用者的列权限生成。** 对只授了部分列的角色，整行 `to_jsonb(t)` 会报权限错误。试验用 `has_column_privilege` 取出调用者能读的列再拼查询。
 3. **拉取与快照函数声明为 `STABLE`。** 这样函数里的查询共用调用语句的快照，返回的行内容与版本号（该行在这个区里最大的日志 id）是同一时刻的。
-4. **anon 需要筛选求值函数的执行权。** [生产权限脚本](../../../docker/sql/production/rxdb-change-grants.sql)把 `rxdb_jsonb_matches_filter` 与 `rxdb_jsonb_matches_rule` 从 anon 收回了；anon 要带规则拉公开区，就得还给它，或者按区拉取另用一套求值。US-033 定为把规则编译成 SQL 条件之后，不再需要这项授权。
+4. **anon 需要筛选求值函数的执行权。** [生产权限脚本](../../../docker/sql/production/rx-change-grants.sql)把 `rxdb_jsonb_matches_filter` 与 `rxdb_jsonb_matches_rule` 从 anon 收回了；anon 要带规则拉公开区，就得还给它，或者按区拉取另用一套求值。US-033 定为把规则编译成 SQL 条件之后，不再需要这项授权。
 5. **新表可以 `FORCE ROW LEVEL SECURITY`。** 隔离栈上日志表与触发器函数的属主是 `postgres`，它有 `BYPASSRLS`，`SECURITY DEFINER` 的触发器照常写入。别的部署要先确认属主角色。
 6. **复用日志求值器不是好选择。** 试验在当前行上复用日志求值器：快照与增量自然一致，但 NULL 的结论与 SQL 比较不同（场景 8），逐行求值也比 SQL 比较慢两个数量级。US-033 因此定为把规则编译成 SQL 条件，口径与仓储查询一致。
 

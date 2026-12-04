@@ -48,10 +48,10 @@ rxdb.adapter('supabase', db => new RxDBAdapterSupabase(db, { client: supabase })
 
 ```bash
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
-  -f docker/sql/production/rxdb-sync-access-upgrade.sql \
-  -f docker/sql/02-rxdb-sync-functions.sql \
-  -f docker/sql/04-rxdb-utils-functions.sql \
-  -f docker/sql/production/rxdb-change-grants.sql
+  -f docker/sql/production/rx-sync-access-upgrade.sql \
+  -f docker/sql/02-rx-sync-functions.sql \
+  -f docker/sql/04-rx-utils-functions.sql \
+  -f docker/sql/production/rx-change-grants.sql
 ```
 
 - 增量脚本补上分区同步所需的 `rxdb_change.bucket`、游标索引、`rxdb_sync_entity` 与分支所有者表 `rxdb_branch_owner`，并把 `rxdb_change` 移出 `supabase_realtime` 发布。它不清理日志：升级时还没有实体登记为分区实体，已有日志都是未分区旧日志；
@@ -63,15 +63,15 @@ psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
 
 ```bash
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction \
-  -f docker/sql/production/rxdb-sync-access-upgrade.sql \
-  -f docker/sql/02-rxdb-sync-functions.sql \
-  -f docker/sql/04-rxdb-utils-functions.sql \
+  -f docker/sql/production/rx-sync-access-upgrade.sql \
+  -f docker/sql/02-rx-sync-functions.sql \
+  -f docker/sql/04-rx-utils-functions.sql \
   -f path/to/your-caller-buckets.sql \
   -f path/to/your-caller-can-edit.sql \
-  -f docker/sql/production/rxdb-change-grants.sql
+  -f docker/sql/production/rx-change-grants.sql
 ```
 
-四份文件只改 RxDB 自己的表、函数、触发器与通知策略，业务表的权限保持原样。不要重跑整份 `01-rxdb-system-tables.sql`：它末尾给开发与测试库用的 `GRANT ALL ON ALL TABLES IN SCHEMA public` 会把 public 下业务表的权限一并放宽给 `anon` / `authenticated`，生产权限脚本只收回 RxDB 自己的对象，放宽的业务表权限不会被收回。
+四份文件只改 RxDB 自己的表、函数、触发器与通知策略，业务表的权限保持原样。不要重跑整份 `01-rx-system-tables.sql`：它末尾给开发与测试库用的 `GRANT ALL ON ALL TABLES IN SCHEMA public` 会把 public 下业务表的权限一并放宽给 `anon` / `authenticated`，生产权限脚本只收回 RxDB 自己的对象，放宽的业务表权限不会被收回。
 
 `ON_ERROR_STOP` 只让 psql 遇错停下，不会撤销此前已经提交的语句，所以要加 `--single-transaction`。使用 Supabase SQL Editor 时，把 `BEGIN;`、四份文件的完整内容和 `COMMIT;` 放在**同一次执行**中，不要分开提交。
 

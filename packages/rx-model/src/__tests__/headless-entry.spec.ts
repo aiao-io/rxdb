@@ -38,7 +38,7 @@ describe('@aiao/rx-model/headless entry', () => {
     expect(headless.modelText(builtIn!.labelKey!)).toBe(builtIn!.label);
     expect(headless.getInputType('number', '>=')).toBe('number');
     expect(headless.getDefaultValueForType('number')).toBeNull();
-    expect(headless.modelMessages.map(catalog => catalog.namespace)).toContain('rxdb-model');
+    expect(headless.modelMessages.map(catalog => catalog.namespace)).toContain('rx-model');
     expect(headless.modelEnMessages['text.127ad2bc86']).toBe('{p0} is required');
     expect(headless.deriveEntityCapabilities(metadata)).toEqual({ canCreate: true, canEdit: true, canDelete: true });
 

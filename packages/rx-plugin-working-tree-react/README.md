@@ -74,7 +74,7 @@ const row = await worktrees.add('feature');
 await worktrees.mount(row.id);
 ```
 
-打开只读检出位得到的视图把 `view.rxdb` 交给嵌套的 `RxDBProvider`，里面的查询 hook 与 rxdb-model 的实体列表照用：
+打开只读检出位得到的视图把 `view.rxdb` 交给嵌套的 `RxDBProvider`，里面的查询 hook 与 rx-model 的实体列表照用：
 
 ```tsx
 const worktrees = useWorktrees();

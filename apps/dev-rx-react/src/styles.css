@@ -166,7 +166,7 @@ app-header,
   overflow: hidden;
 }
 
-.rxdb-menu-item {
+.rx-menu-item {
   opacity: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -178,7 +178,7 @@ app-header,
   grid-template-rows: 1fr;
 }
 
-.left-menu-pinned .rxdb-menu-item {
+.left-menu-pinned .rx-menu-item {
   opacity: 1;
 }
 

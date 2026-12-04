@@ -26,7 +26,7 @@ import type {
   RxDBEntityLocalCreatedEventData,
   RxDBEntityLocalRemovedEventData,
   RxDBEntityLocalUpdatedEventData
-} from '../../rxdb-events.js';
+} from '../../rx-events.js';
 import { createHarnessQueryTask, type HarnessTaskOptions } from '../../testing/query-task-harness.js';
 
 describe('数值主键实体的查询缓存合并（RXD-069）', () => {

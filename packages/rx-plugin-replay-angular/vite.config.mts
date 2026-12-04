@@ -14,14 +14,14 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-replay-angular',
+          bundleName: 'rx-plugin-replay-angular',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
     : [])
   ],
   test: {
-    name: 'rxdb-plugin-replay-angular',
+    name: 'rx-plugin-replay-angular',
     watch: false,
     globals: true,
     environment: 'happy-dom',

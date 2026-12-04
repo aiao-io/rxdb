@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-replay-angular - Angular 会话回放组件
+ * rx-plugin-replay-angular - Angular 会话回放组件
  *
  * 提供 `ao-replayer`（{@link ReplayerComponent}），把 `@aiao/rx-plugin-replay` 的 `mountReplayer` 包成 signal 输入 / `output` 的组件。
  * 与 React / Vue 的 `Replayer` 同一组输入 / 输出 / 命令（contracts/replayer-component.md §3）。

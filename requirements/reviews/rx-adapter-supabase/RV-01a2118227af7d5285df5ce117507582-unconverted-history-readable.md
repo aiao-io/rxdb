@@ -6,8 +6,8 @@ status: Dismissed
 severity: 'P1'
 anchors:
   [
-    'docker/sql/production/rxdb-change-grants.sql#rxdb_change_read_by_bucket',
-    'docker/sql/02-rxdb-sync-functions.sql#rxdb_enable_sync_for_table'
+    'docker/sql/production/rx-change-grants.sql#rxdb_change_read_by_bucket',
+    'docker/sql/02-rx-sync-functions.sql#rxdb_enable_sync_for_table'
   ]
 affected_projects: []
 related_findings: []
@@ -37,9 +37,9 @@ pr: null
 
 快照 `b739b164a7dec9093c2e27c124563fd99a250400`：
 
-- `docker/sql/production/rxdb-change-grants.sql:48-62`：`USING ((auth.role() = 'authenticated' AND bucket IS NULL) OR (bucket IS NOT NULL AND bucket = ANY(rxdb_caller_buckets())))`——第一分支即暴露面。
-- `docker/sql/production/rxdb-sync-access-upgrade.sql:43-46`：原「清理历史正文」的 DELETE 已整体移除，仅剩注释说明升级时无实体登记为分区实体、旧日志仍按旧口径可读。
-- `docker/sql/02-rxdb-sync-functions.sql:1004-1018`：`rxdb_enable_sync_for_table` 在实体转分区时 DELETE 未分区历史日志并把正文四列置 NULL——真正的清理只在这里发生，而迁移文档未要求对每个实体重登记。
+- `docker/sql/production/rx-change-grants.sql:48-62`：`USING ((auth.role() = 'authenticated' AND bucket IS NULL) OR (bucket IS NOT NULL AND bucket = ANY(rxdb_caller_buckets())))`——第一分支即暴露面。
+- `docker/sql/production/rx-sync-access-upgrade.sql:43-46`：原「清理历史正文」的 DELETE 已整体移除，仅剩注释说明升级时无实体登记为分区实体、旧日志仍按旧口径可读。
+- `docker/sql/02-rx-sync-functions.sql:1004-1018`：`rxdb_enable_sync_for_table` 在实体转分区时 DELETE 未分区历史日志并把正文四列置 NULL——真正的清理只在这里发生，而迁移文档未要求对每个实体重登记。
 
 触发：旧版生产库按迁移指南升级 → 未重新登记实体 → 历史敏感正文对任意 authenticated 可读，直到（若有）该实体转分区。
 
@@ -60,7 +60,7 @@ pr: null
 - 状态：未登记 → Open
 - 结论：部分修复。源头是 2026-11-23 深度评审（随 WIP 提交删除）的第 5 条「清理是空操作」——空操作代码已删除、清理挪进 `rxdb_enable_sync_for_table` 且真正生效；
   残留为未转分区实体的历史正文持续可读，属有意保留但暴露面无时间上限。
-- 验证：4 个独立验证 agent 在 HEAD 上对抗性核对（工作流 wf_fbd47c66-d14），主会话对 `rxdb-change-grants.sql:48-62` 策略文本做行级复核；未运行测试与真栈回归，结论基于静态证据。
+- 验证：4 个独立验证 agent 在 HEAD 上对抗性核对（工作流 wf_fbd47c66-d14），主会话对 `rx-change-grants.sql:48-62` 策略文本做行级复核；未运行测试与真栈回归，结论基于静态证据。
 - 剩余事项：owner 裁决修复或 Accepted；若保留，迁移文档补正文残留与清理时机的说明。
 
 ### EV-01a211cfe22c78e5a4238ac877b3a4a0：复核（方案层，2026-11-25 批次 8/9 授权后）
@@ -86,11 +86,11 @@ pr: null
 - 输出快照：工作区树 `00a3a6eab9aa449d8b213f7ee822858bc8048fab`（顺带补了两处文档措辞，见下；`ai-review snapshot --worktree`，基于 `b1fcba9b`）；本记录不在该树内。
 - 状态：Open → Dismissed
 - 结论：不构成所述的数据暴露面：
-  - 未分区实体升级之后的新写入同样带完整正文进日志：`docker/sql/02-rxdb-sync-functions.sql:99`（INSERT）、`:152`（UPDATE）、`:171`（DELETE）在业务表没有 `rxdb_bucket` 列时照写 `patch` / `beforeData` / `afterData`，`bucket` 为 NULL，读策略第一分支对 authenticated 放行。历史正文与新写入的读者范围相同，删掉历史不减少任何暴露；
-  - 升级脚本不删有它的理由：删了会让还没拉到最新变更的旧客户端永久漏掉它们（`docker/sql/production/rxdb-sync-access-upgrade.sql:43-46`）；真正要收紧时就把实体改成分区实体，登记函数会删掉它全部未分区历史（`docker/sql/02-rxdb-sync-functions.sql:1004-1018`）；
+  - 未分区实体升级之后的新写入同样带完整正文进日志：`docker/sql/02-rx-sync-functions.sql:99`（INSERT）、`:152`（UPDATE）、`:171`（DELETE）在业务表没有 `rxdb_bucket` 列时照写 `patch` / `beforeData` / `afterData`，`bucket` 为 NULL，读策略第一分支对 authenticated 放行。历史正文与新写入的读者范围相同，删掉历史不减少任何暴露；
+  - 升级脚本不删有它的理由：删了会让还没拉到最新变更的旧客户端永久漏掉它们（`docker/sql/production/rx-sync-access-upgrade.sql:43-46`）；真正要收紧时就把实体改成分区实体，登记函数会删掉它全部未分区历史（`docker/sql/02-rx-sync-functions.sql:1004-1018`）；
   - 评审称迁移文档「只说旧日志对 authenticated 可见，未写明正文残留与清理时机」与事实不符：`website/docs/migration/supabase-sync-access.md:108` 原文「登记会删掉这个实体全部的未分区历史日志。这些旧日志带完整正文，登记之前仍按旧口径对 authenticated 可读」；`:23` 与适配器文档「适用边界」（`website/docs/adapters/supabase.md:674`）写明未分区日志对全部登录者可读、需要租户隔离的实体应改用按区日志同步；
   - epic-015「正文由业务表裁决」说的是分区日志（`requirements/epics/epic-015-identity-scoped-sync.md:31`「分区日志只记哪个区的哪一行变了，不存行内容」），不约束未分区日志；
-  - 与 main 比，本分支是收紧：main 上 `rxdb_change` 对 anon 与 authenticated 都可读（`git show main:docker/sql/production/rxdb-change-grants.sql` 第 17 行 `GRANT SELECT ON public.rxdb_change TO anon, authenticated`），现在 anon 只能读授权的分区；
+  - 与 main 比，本分支是收紧：main 上 `rxdb_change` 对 anon 与 authenticated 都可读（`git show main:docker/sql/production/rx-change-grants.sql` 第 17 行 `GRANT SELECT ON public.rxdb_change TO anon, authenticated`），现在 anon 只能读授权的分区；
   - 顺带：两处文档的「未分区旧日志」容易被读成「只剩升级前的存量」，已在迁移文档 `:23` 与适配器文档 `:674` 补明「带完整正文，没有改成分区实体的实体之后的新写入同样记成这种日志」。术语本身沿用，SQL 注释不动。
 - 验证：静态阅读上述 SQL 与文档；`node scripts/check-doc-code.mjs` 0 个错误，两份文档 prettier 通过。
 - 剩余事项：无。若 owner 想让未分区实体的日志也不带正文，那是改未分区协议本身（US-229 范围以外），另立故事。

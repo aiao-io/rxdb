@@ -14,10 +14,10 @@
       data-testid="admin-sidebar"
     >
       @if (!layout().brandInHeader) {
-        <rxdb-admin-brand [icon]="brandIcon()" />
+        <rx-admin-brand [icon]="brandIcon()" />
       }
       <div class="admin-sidebar-body">
-        <rxdb-admin-menu-tree [extra]="menuExtra()" [nodes]="menu()" [rail]="rail()" />
+        <rx-admin-menu-tree [extra]="menuExtra()" [nodes]="menu()" [rail]="rail()" />
       </div>
       @if (!mobile()) {
         <div class="admin-sidebar-footer">
@@ -39,7 +39,7 @@
         </div>
       }
       @if (prefs().sidebar.draggable && !collapsed() && !mobile()) {
-        <rxdb-admin-sidebar-resizer />
+        <rx-admin-sidebar-resizer />
       }
     </aside>
   </div>

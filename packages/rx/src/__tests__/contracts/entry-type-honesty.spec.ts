@@ -3,9 +3,9 @@ import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
 import type { RxDBAdapters } from '../../index.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
 import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 /**
  * RXD-039 残留项：**包入口导出的类型名，指向的不是运行时真正的东西**。

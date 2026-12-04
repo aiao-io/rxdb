@@ -68,7 +68,7 @@ const events = await db.replay.readEvents(sessionId);
 ## 脱敏
 
 - `maskAllInputs` 默认为 `true`，输入框里的值只录成同样长度的 `*`。
-- 给元素加上 `data-rxdb-replay-block` 属性（`REPLAY_BLOCK_SELECTOR`），它在录像里就只剩一个同尺寸的占位块。这个选择器总会并入你传的 `record.blockSelector`。
+- 给元素加上 `data-rx-replay-block` 属性（`REPLAY_BLOCK_SELECTOR`），它在录像里就只剩一个同尺寸的占位块。这个选择器总会并入你传的 `record.blockSelector`。
 - `record` 透传 rrweb 的 `maskInputOptions` / `maskTextSelector` / `maskTextClass` / `blockSelector` / `blockClass` / `ignoreSelector`，含义以 rrweb 文档为准。
 
 ## commit 标记与恢复
@@ -133,8 +133,8 @@ REPLAY_BENCH=1 pnpm  nx test rx-plugin-replay -- store.bench   # 写入基准，
 2. 在 `/todo` 建两条 Todo，各提交一次，回到 `/replay` 停止录制。
 3. 在会话列表里点「回放」：时间轴可以拖动，两个 commit 标记按提交顺序排列。
 4. 点第一个标记：回放跳到第一次提交那一刻，状态区显示 `Restored …`，`/working-tree` 上工作树变脏。
-5. 在「脱敏演示」的输入框里打字再回放：输入只剩同样长度的 `*`，`data-rxdb-replay-block` 区块只剩占位块。
-6. 关掉开关后重新加载：DevTools Network 里不出现 `rrweb` 与 `rxdb-plugin-replay` 的 chunk，IndexedDB 里不新建 `*-replay` 库。
+5. 在「脱敏演示」的输入框里打字再回放：输入只剩同样长度的 `*`，`data-rx-replay-block` 区块只剩占位块。
+6. 关掉开关后重新加载：DevTools Network 里不出现 `rrweb` 与 `rx-plugin-replay` 的 chunk，IndexedDB 里不新建 `*-replay` 库。
 
 ### demo e2e
 

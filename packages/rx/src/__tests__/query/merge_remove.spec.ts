@@ -5,8 +5,8 @@ import query_merge_remove_cache_impl from '../../query/merge_remove.js';
 import type { CountOptions } from '../../repository/query-options.interface.js';
 import { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { QueryTask } from '../../repository/QueryTask.js';
-import { RxDBEntityLocalRemovedEventData } from '../../rxdb-events.js';
-import { METADATA } from '../../rxdb.private.js';
+import { RxDBEntityLocalRemovedEventData } from '../../rx-events.js';
+import { METADATA } from '../../rx.private.js';
 import {
   collectEmissions,
   createHarnessQueryTask,

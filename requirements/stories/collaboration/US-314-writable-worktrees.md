@@ -160,7 +160,7 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
 - `packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts`（`add` / `mount` / `mountMain` / `release` / `remove` / `prune`）、
   `checkout/worktree-writable.ts`、`checkout/worktree.entity.ts`、`checkout/worktree-startup-reclaim.ts`、`plugin.ts`；
   `packages/rx-adapter-sqlite-core/src/worktree/worktree-table-set.ts`、`packages/rx-adapter-pglite/src/worktree/worktree-table-set.ts`、
-  两个适配器的 `version/switch-result.utils.ts` 与 `table-name-resolver.ts`；`packages/rx/src/rxdb-adapter.ts`（可选槽位）、
+  两个适配器的 `version/switch-result.utils.ts` 与 `table-name-resolver.ts`；`packages/rx/src/rx-adapter.ts`（可选槽位）、
   `system/worktree-table-set.ts`（`WorktreeTableSetSeed`） — 可写检出位的生命周期；六个后端的用例在 `working-tree/testing/worktree.suite.ts`
 - `packages/rx/src/transaction/transaction-executor.interface.ts`（`tableSet`）与两个适配器的事务执行器、
   `packages/rx/src/system/system-repositories.ts`（`resolve_current_branch`）、
@@ -176,26 +176,26 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
   `switch-branch-actions.ts`、`packages/rx-plugin-working-tree/src/working-tree/activation-state.ts`（`activationStateIdOf`）/
   `activation-cas.ts` / `materialize-branch.ts`、`checkout/worktree-writable.ts`（登记行跟随、激活态行、名字）/
   `worktree-manager.ts`（`rename`）/ `worktree.entity.ts`、`plugin.ts` — 检出位里切分支、激活版本号按表集、改名（阶段 B）
-- `packages/rx/src/rxdb-events.ts`（`tableSetSuffix`）、`system/worktree-table-set.ts`（`accepts` / `ownerSuffixOf` / `eventTagOf`）、
+- `packages/rx/src/rx-events.ts`（`tableSetSuffix`）、`system/worktree-table-set.ts`（`accepts` / `ownerSuffixOf` / `eventTagOf`）、
   `RxDB.ts`（挂载信号）、`entity/entity-manager.ts`、`repository/QueryManager.ts`、`system/change.ts`（`tableSetSuffix` 列）、
-  `system/migration.ts`（系统 schema 8）；两个适配器的 `handle_rxdb_change.ts`、`version/execute_switch_actions.ts`；`packages/rx-plugin-search/src/plugin.ts`；
+  `system/migration.ts`（系统 schema 8）；两个适配器的 `handle_rx_change.ts`、`version/execute_switch_actions.ts`；`packages/rx-plugin-search/src/plugin.ts`；
   `packages/rx-adapter-wa-sqlite/src/__tests__/worktree-cross-connection.spec.ts` — 事件按表集路由（阶段 B）
 - `packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts`（`sharedClientLockName` / `clientOwner`）、`sqlite-core.types.ts`
-  （`release` / `rollbackOrphanTransaction`）、`handle_rxdb_change.ts`；`packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts`、
+  （`release` / `rollbackOrphanTransaction`）、`handle_rx_change.ts`；`packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts`、
   `packages/rx-adapter-sqlite-wasm/src/SqliteClient.ts` 与两个包的 `create_sqlite_client.ts` / `RxDBAdapterSqlite.ts`；
   两个包的 `__tests__/shared-client.spec.ts` 与 SharedWorker 夹具 — SharedWorker 共用连接（阶段 B）
 - `packages/rx-plugin-workspace/src/workspace-entry.ts`（`workspaceStorageKeyOf` / `splitWorkspaceStorageKey`）、`RxDBPluginWorkspace.ts`；
   `packages/rx/src/system/worktree-table-set.ts`（`WorktreeTableSetMismatchError`）、`entity/entity-status.ts`（`tableSet`）、
   `entity/worktree-table-set-guard.ts`、`repository/Repository.ts`、`entity/entity-manager.ts` — 草稿缓存按检出位与保存守卫（阶段 B）
-- `packages/rx/src/rxdb-plugin.ts`（`WorktreeTableSetHooks`）、`RxDB.ts`（`notifyWorktreeTableSetCreated`）；
+- `packages/rx/src/rx-plugin.ts`（`WorktreeTableSetHooks`）、`RxDB.ts`（`notifyWorktreeTableSetCreated`）；
   `packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts`；`packages/rx-plugin-search/src/plugin.ts`、
   `backend/search-backend.ts`（`bindPlan` / `installForTableSet`）、`backend/fts5-backend.ts`、`core/fts5-runtime.ts`
   （`installFtsForTableSet`）、`core/fts5-installer.ts`、`backend/pg/pg-backend.ts`、`pg-runtime.ts`（`installPgFtsForTableSet`）、
   `pg-fts-contract.ts`；`packages/rx-adapter-pglite/src/fts/index.ts`（`getSchemaName`）；`scripts/audit/table-name-resolver.mjs`（R4）；
   `packages/rx-plugin-search/src/__tests__/worktree-search.suite.ts` — 全文检索按表集（阶段 B）
 - `packages/rx/src/backup/schema-fingerprint-encoding.ts`、`backup/schema-fingerprint.ts`、`system/worktree-table-set.ts`
-  （`isSuffix` / `schemaFingerprintOf`）、`rxdb-plugin.ts`（`WorktreeTableSetHooks.fingerprint`）、`RxDB.ts`（`worktreeTableSetFingerprint`）、
-  `rxdb-adapter.ts`（`listWorktreeTableSetSuffixes`）；两个适配器的 `table-name-resolver.ts` 与 `worktree/worktree-table-set.ts`（`listTableSetSuffixes`）；
+  （`isSuffix` / `schemaFingerprintOf`）、`rx-plugin.ts`（`WorktreeTableSetHooks.fingerprint`）、`RxDB.ts`（`worktreeTableSetFingerprint`）、
+  `rx-adapter.ts`（`listWorktreeTableSetSuffixes`）；两个适配器的 `table-name-resolver.ts` 与 `worktree/worktree-table-set.ts`（`listTableSetSuffixes`）；
   `packages/rx-plugin-working-tree/src/checkout/worktree-manager.ts`（`mount` 重建、`prune` 收孤儿）、`worktree-startup-reclaim.ts`
   （`findOrphanTableSets`）、`worktree-writable.ts`（`isCheckoutTableSetSuffix`）、`worktree-errors.ts`（`schema_rebuild_failed`）、`plugin.ts`；
   `packages/rx-plugin-search/src/plugin.ts`（`fingerprint`） — 按指纹重建与孤儿回收（阶段 B）

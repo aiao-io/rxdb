@@ -48,7 +48,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-replay',
+          bundleName: 'rx-plugin-replay',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -114,11 +114,11 @@ export default defineConfig(() => ({
     exclude: ['@aiao/rx', '@aiao/rx-adapter-pglite', '@aiao/rx-plugin-working-tree', '@aiao/utils', 'rxjs']
   },
   test: {
-    name: 'rxdb-plugin-replay',
+    name: 'rx-plugin-replay',
     watch: false,
     globals: true,
     // 每条用例都新起 PGlite（应用库 + 录制库），文件首条还背着 WASM 冷启动：单跑约 4 s，`pnpm test-all` 四路并发下
-    // 稳定越过 10 s。与 rxdb-adapter-pglite 同档。
+    // 稳定越过 10 s。与 rx-adapter-pglite 同档。
     testTimeout: process.env.CI ? 120000 : 30000,
     hookTimeout: process.env.CI ? 120000 : 30000,
     ...(isBrowserTest ?
@@ -142,20 +142,18 @@ export default defineConfig(() => ({
     outputFile: {
       junit:
         isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-replay-browser/junit.xml'
+          '../../coverage/packages/rx-plugin-replay-browser/junit.xml'
         : '../../coverage/packages/rx-plugin-replay/junit.xml'
     },
     coverage: {
       enabled: false,
       reportsDirectory:
-        isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-replay-browser'
-        : '../../coverage/packages/rx-plugin-replay',
+        isBrowserTest ? '../../coverage/packages/rx-plugin-replay-browser' : '../../coverage/packages/rx-plugin-replay',
       provider: 'v8' as const,
       reporter: ['text', 'json-summary', 'json', 'clover', 'lcovonly', 'html'],
       include: ['src/**/*'],
       // 回放组件（`src/replayer/`）要真 DOM + rrweb Replayer，只有浏览器趟测得到；node 趟不切掉它就把它算成 0 覆盖，
-      // 门槛必然挂（同 rxdb-plugin-tree 的切法）。浏览器趟仍收全量，合并后的总数由 `pnpm audit:coverage` 把关。
+      // 门槛必然挂（同 rx-plugin-tree 的切法）。浏览器趟仍收全量，合并后的总数由 `pnpm audit:coverage` 把关。
       exclude: [
         'src/__tests__/**',
         'src/**/*.spec.*',
@@ -164,7 +162,7 @@ export default defineConfig(() => ({
         '**/dist/**',
         ...(isBrowserTest ? [] : ['src/replayer/**'])
       ],
-      // 公开包门槛 80，见 scripts/audit/coverage-check.mjs。只挂在 node 这一趟（理由同 rxdb-plugin-search）。
+      // 公开包门槛 80，见 scripts/audit/coverage-check.mjs。只挂在 node 这一趟（理由同 rx-plugin-search）。
       ...(isBrowserTest ?
         {}
       : {

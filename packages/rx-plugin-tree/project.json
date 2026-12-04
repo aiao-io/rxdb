@@ -25,7 +25,7 @@
       "dependsOn": ["^build", "coverage"],
       "options": {
         "cwd": "packages/rx-plugin-tree",
-        "command": "vitest run --coverage && node ../../scripts/merge-vitest-reports.mjs --node=../../coverage/packages/rx-plugin-tree --browser=../../coverage/packages/rxdb-plugin-tree-browser --output=../../coverage/packages/rx-plugin-tree",
+        "command": "vitest run --coverage && node ../../scripts/merge-vitest-reports.mjs --node=../../coverage/packages/rx-plugin-tree --browser=../../coverage/packages/rx-plugin-tree-browser --output=../../coverage/packages/rx-plugin-tree",
         "env": {
           "VITEST_BROWSER": "true"
         }

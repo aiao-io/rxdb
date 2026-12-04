@@ -16,7 +16,7 @@ import { AdminModalDirective } from '../use-dialog';
  * 锁屏的时钟：按所选时区与语言格式化，每秒刷新。
  */
 @Component({
-  selector: 'rxdb-admin-lock-clock',
+  selector: 'rx-admin-lock-clock',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   template: `<p class="admin-lock-clock" [textContent]="text()"></p>`
@@ -41,7 +41,7 @@ export class AdminLockClockComponent {
  * 锁屏表单：未设置密码时先要求设置，已设置则输入密码解锁；忘记密码可二次确认后重置（数据不受影响）。
  */
 @Component({
-  selector: 'rxdb-admin-lock-form',
+  selector: 'rx-admin-lock-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminLockClockComponent],
   host: { style: 'display: contents' },
@@ -100,7 +100,7 @@ export class AdminLockFormComponent {
  * 未锁定时 `<dialog>` 保持关闭。
  */
 @Component({
-  selector: 'rxdb-admin-lock-screen',
+  selector: 'rx-admin-lock-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminLockFormComponent, AdminModalDirective],
   host: { style: 'display: contents' },
@@ -113,7 +113,7 @@ export class AdminLockFormComponent {
       data-testid="admin-lock"
     >
       @if (locked()) {
-        <rxdb-admin-lock-form />
+        <rx-admin-lock-form />
       }
     </dialog>
   `

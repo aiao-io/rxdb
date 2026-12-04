@@ -1,5 +1,5 @@
 import type { RxDB } from '../RxDB.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import { computeRxDBConstraintFingerprint, computeRxDBSchemaFingerprint } from './schema-fingerprint.js';
 
 /**

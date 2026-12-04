@@ -2,7 +2,7 @@
  * @fileoverview 实体属性生成器
  * 负责生成实体属性的 TypeScript 类型定义和初始化数据结构
  *
- * @module rxdb-client-generator/generators/entity-properties
+ * @module rx-client-generator/generators/entity-properties
  */
 
 import { EntityMetadata, EntityPropertyMetadata, PropertyType } from '@aiao/rx';

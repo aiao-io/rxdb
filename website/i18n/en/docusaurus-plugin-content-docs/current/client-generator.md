@@ -18,7 +18,7 @@ npm i -D @aiao/rx-client-generator
 
 ## Usage 1: CLI
 
-1. Create a config file `rxdb.config.ts`
+1. Create a config file `rx.config.ts`
 
 ```ts
 import path from 'node:path';
@@ -39,13 +39,13 @@ export default [
 
 ```bash
 # node / bun / pnpm scripts all work
-node node_modules/@aiao/rx-client-generator/dist/cli.js ./rxdb.config.ts
+node node_modules/@aiao/rx-client-generator/dist/cli.js ./rx.config.ts
 
 # or use the package CLI directly (shebang exposed)
-npx @aiao/rx-client-generator ./rxdb.config.ts
+npx @aiao/rx-client-generator ./rx.config.ts
 ```
 
-Reference example: `packages/rx-test/rxdb.config.ts`.
+Reference example: `packages/rx-test/rx.config.ts`.
 
 ## Usage 2: Vite plugin
 
@@ -115,4 +115,4 @@ Todo.find({
 ## References
 
 - Package source: `packages/rx-client-generator`
-- Example config: `packages/rx-test/rxdb.config.ts`
+- Example config: `packages/rx-test/rx.config.ts`

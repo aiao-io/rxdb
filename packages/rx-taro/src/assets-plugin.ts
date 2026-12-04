@@ -34,7 +34,7 @@ export function miniProgramAssetsVitePlugin(platform: AssetsPlatform, appRoot: s
   const appRequire = createRequire(join(appRoot, 'package.json'));
   const adapterRequire = createRequire(appRequire.resolve(`${ADAPTER_PACKAGE}/package.json`));
   return {
-    name: 'aiao-rxdb-taro:assets',
+    name: 'aiao-rx-taro:assets',
     apply: 'build',
     generateBundle() {
       const wasm = readFileSync(adapterRequire.resolve(WASM_SOURCE_SUBPATH));

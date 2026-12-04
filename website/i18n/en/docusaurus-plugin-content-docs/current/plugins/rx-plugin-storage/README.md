@@ -68,7 +68,7 @@ rxdb.use(rxdbStorage, {
 - On Electron, do **not** pass `transport`: it shares the same host channel the desktop adapter exposes through preload (`request` / `subscribe` of `__aiaoRxdbDesktopHost__`) and adds no new preload methods. On Tauri, pass your application's own transport (`createDesktopStorageFilesystem({ transport })`).
 - `./desktop` is exported only through the subpath, **never re-exported from the main entry**: the main entry must be safe to bundle into a browser, while the desktop backend depends on the host transport layer.
 - The factory validates the local adapter the moment it is called: when `sync.local.adapter` is not a desktop adapter (`sqlite-electron` / `sqlite-tauri`), it throws `StorageBackendError('adapter_mismatch', …)` and refuses to enable — **no fallback to OPFS**. The torn-backup-domain combination "files in a native directory, metadata in webview storage" is forbidden.
-- Physical files live under a dedicated storage root inside the application data directory (on Tauri: `<appDataDir>/rxdb-files/`, sibling to SQLite's `rxdb-data/`).
+- Physical files live under a dedicated storage root inside the application data directory (on Tauri: `<appDataDir>/rx-files/`, sibling to SQLite's `rx-data/`).
 
 ### Differences from the browser OPFS tier
 

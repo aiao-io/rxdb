@@ -9,7 +9,7 @@ import { resetE2eState } from './e2e-utils.js';
 import { expect, test } from './fixtures.js';
 
 /**
- * rxdb-model 跨框架对拍（T049）：同一份 Todo 种子数据下，断言本端
+ * rx-model 跨框架对拍（T049）：同一份 Todo 种子数据下，断言本端
  * 列表 / 详情 / 表单 / 查询构建器输出的**语义快照**与三端共享的 golden 一致。
  *
  * 三端（Angular / React / Vue）各有一份本 spec 的副本，跑同一场景；
@@ -192,12 +192,12 @@ async function readFormRaw(page: Page) {
  * input 属于已收起的选择器弹层，不能按位置取）。
  */
 async function readFilterRaw(page: Page): Promise<ParityFilterRaw> {
-  const group = page.locator('.rxdb-query-group').first();
+  const group = page.locator('.rx-query-group').first();
   // join 按钮只有 AND / OR 两种文本；语义契约由 normalizeParitySnapshot 下游校验。
   const combinator = (await group.locator('.join button.btn-primary').innerText())
     .trim()
     .toLowerCase() as ParityFilterRaw['combinator'];
-  const rules = await group.locator('.rxdb-query-rule').evaluateAll(ruleEls =>
+  const rules = await group.locator('.rx-query-rule').evaluateAll(ruleEls =>
     ruleEls.map(rule => {
       const buttons = rule.querySelectorAll('button[popovertarget]');
       const field = (buttons[0]?.textContent ?? '').trim();
@@ -273,7 +273,7 @@ test.describe('Entity Model Cross-Framework Parity', () => {
     // 5) 查询构建器：title 包含 parity-bravo 的条件树
     await page.getByRole('button', { name: /^筛选/ }).click();
     await page.getByRole('button', { name: '添加第一个条件' }).click();
-    const rule = page.locator('.rxdb-query-rule').first();
+    const rule = page.locator('.rx-query-rule').first();
     await rule.locator('button[popovertarget]').first().click();
     await page.locator('[role="treeitem"][id$="-item-title"]').click();
     await rule.locator('button[popovertarget]').nth(1).click();

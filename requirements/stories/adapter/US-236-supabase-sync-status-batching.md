@@ -100,7 +100,7 @@ INVEST 检查清单:
 
 ## 实现文件
 
-- `docker/sql/02-rxdb-sync-functions.sql`、`docker/sql/production/rxdb-change-grants.sql` — 两个批量函数与授权
+- `docker/sql/02-rx-sync-functions.sql`、`docker/sql/production/rx-change-grants.sql` — 两个批量函数与授权
 - `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`、`supabase.helpers.ts`、`supabase.interface.ts` — 批量方法、频道批次
 - `packages/rx-plugin-sync/src/pending-counts.ts` — 一轮统计
 - `packages/rx-plugin-sync/src/get-all-repository-sync-status.ts`、`get-repository-sync-status.ts` — 状态统计接一轮统计

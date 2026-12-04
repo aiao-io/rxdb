@@ -2,7 +2,7 @@
  * 三端 provider 契约 —— Angular 侧。
  *
  * @remarks
- * 断言全部在**编译期**成立：`@ts-expect-error` 由 `nx typecheck rxdb-angular`
+ * 断言全部在**编译期**成立：`@ts-expect-error` 由 `nx typecheck rx-angular`
  * （`tsc -p tsconfig.spec.json --noEmit`）校验 —— 指令下的那行若不再报错，
  * tsc 会以 TS2578「Unused '@ts-expect-error' directive」失败。运行时的 `expect`
  * 只是让用例非空，不承担类型校验。

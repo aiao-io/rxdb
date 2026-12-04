@@ -19,8 +19,8 @@
 import type { RxDBGrantSnapshot } from '../grants/grant-snapshot.js';
 import type { FindOptions } from '../repository/query-options.interface.js';
 import type { IRepository } from '../repository/repository.interface.js';
-import type { RxDBMutationsMap } from '../rxdb-adapter.js';
-import { getEntityMetadata, getEntityStatus } from '../rxdb-utils.js';
+import type { RxDBMutationsMap } from '../rx-adapter.js';
+import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 import { getRxDBEntityIdentityKey } from '../system/change-codec.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 import type { EntityOperation, EntityOperationRule } from './entity-options.interface.js';

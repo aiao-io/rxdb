@@ -12,7 +12,7 @@ import { AdminHeaderMenuComponent } from './header-menu.component';
  * 顶栏：菜单开关、品牌（顶栏布局时）、水平菜单、面包屑与部件。内容最大化时不渲染。
  */
 @Component({
-  selector: 'rxdb-admin-header',
+  selector: 'rx-admin-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdminBrandComponent,

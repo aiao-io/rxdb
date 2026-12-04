@@ -4,7 +4,7 @@
  * `SKUAttributes` 只有三条互不关联的 FK（skuId / attributeId / valueId），
  * 「一个 SKU 上同一个属性出现两次」在库里完全合法。约束必须由数据库承担 ——
  * 应用层去重挡不住并发双写和批量导入。
- * SQLite 侧的同一命题在 `rxdb-adapter-sqlite-core` 的 `shared-crud.suite.ts` 里。
+ * SQLite 侧的同一命题在 `rx-adapter-sqlite-core` 的 `shared-crud.suite.ts` 里。
  */
 import { RxDB, SyncType } from '@aiao/rx';
 import { Attribute, AttributeValue, ENTITIES, IdCard, Product, SKU, SKUAttributes, User } from '@aiao/rx-test/shop';

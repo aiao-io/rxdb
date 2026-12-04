@@ -10,7 +10,7 @@ const systemLabels: Readonly<Record<string, string>> = {
 };
 
 const translatedLabel = (key: string, i18n: ModelI18n): string | undefined =>
-  i18n.resolve?.(key, 'rxdb-model').value === undefined ? undefined : i18n.t(key, undefined, 'rxdb-model');
+  i18n.resolve?.(key, 'rx-model').value === undefined ? undefined : i18n.t(key, undefined, 'rx-model');
 
 const propertyLabel = (metadata: EntityMetadata, name: string, i18n: ModelI18n): string | undefined =>
   translatedLabel(`entity.${metadata.namespace}.${metadata.name}.property.${name}`, i18n) ??

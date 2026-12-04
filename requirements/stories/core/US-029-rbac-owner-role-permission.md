@@ -231,19 +231,19 @@ INVEST 检查清单:
 | ---- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
 | A    | `packages/rx/src/entity/entity-options.interface.ts`                                                                           | `access` 声明、规则形式的类型与 TSDoc                       |
 | A    | `packages/rx/src/entity/metadata-transition.ts`、`entity-permissions.ts`                                                       | `access` 就近继承；读取作用域与规则的函数                   |
-| A    | `packages/rx/src/entity/metadata-validate.ts`、`rxdb.types.ts`、`entity-manager.ts`                                            | `invalidAccess`、规则校验、主端限制、仓储限制               |
+| A    | `packages/rx/src/entity/metadata-validate.ts`、`rx.types.ts`、`entity-manager.ts`                                              | `invalidAccess`、规则校验、主端限制、仓储限制               |
 | A    | `packages/rx-plugin-graph/src/plugin.ts`                                                                                       | `GraphRepository` 声明不支持规则形式                        |
 | B    | `packages/rx/src/entity/permission-rules.ts`、`entity-permissions.ts`                                                          | 按行判定、前像、违规清单                                    |
 | B    | `packages/rx/src/repository/Repository.ts`、`packages/rx/src/entity/entity-manager.ts`、`sortable/sortable.utils.ts`           | 公开写入口接入规则判定                                      |
 | B    | `packages/rx/src/grants/`、`packages/rx/src/RxDB.ts`、`system/system-entities.ts`                                              | 授权快照的状态、设入、事件、落库与读回                      |
 | B    | `packages/rx-adapter-pglite/src/__tests__/`、`packages/rx-adapter-sqlite-core/src/__tests__/`（六个后端的 setup 接入）         | 本地后端用例                                                |
-| C    | `packages/rx/src/rxdb-adapter.ts`、`packages/rx/src/grants/grants.ts`、`packages/rx/src/RxDB.ts`                               | `callerGrants()` 契约、远端来源、刷新、连接时刷新           |
+| C    | `packages/rx/src/rx-adapter.ts`、`packages/rx/src/grants/grants.ts`、`packages/rx/src/RxDB.ts`                                 | `callerGrants()` 契约、远端来源、刷新、连接时刷新           |
 | C    | `packages/rx-plugin-sync/src/SyncManager.ts`                                                                                   | 同步入口刷新授权快照                                        |
 | C    | `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts`                                                                      | 读 `rxdb_caller_grants()`、缺函数时报错                     |
 | C    | `packages/rx-adapter-supabase/src/__tests__/`                                                                                  | 真栈普通身份用例与应答映射用例                              |
 | C    | `website/docs/`                                                                                                                | 声明方式、快照来源与刷新、离线与降权窗口、与 RLS 对口径     |
 | D    | `packages/rx-model/src/entity-capabilities.ts`、`entity-table/columns/build-editable-columns.ts`、`messages.ts`、`headless.ts` | 实体级 / 按行能力、写入口全关的原因、按行删除谓词、提示文案 |
-| D    | `packages/rxdb-model-{angular,react,vue}/src/entity-list/`                                                                     | 订阅授权快照，按行 `_readonly`、删除与新增门，原因提示      |
+| D    | `packages/rx-model-{angular,react,vue}/src/entity-list/`                                                                       | 订阅授权快照，按行 `_readonly`、删除与新增门，原因提示      |
 | D    | `packages/rx-test/entities/TenantNote.ts`、`modules/demo-i18n/entities.ts`                                                     | 演示实体、演示面板文案                                      |
 | D    | `apps/dev-rx-{angular,react,vue}` 的 `grant-demo` 面板与列表页；`apps/dev-rx-*-e2e/src/entity-access.spec.ts`                  | 授权快照演示面板、同一组 e2e                                |
 

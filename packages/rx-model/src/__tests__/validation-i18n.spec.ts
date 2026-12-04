@@ -8,7 +8,7 @@ import { modelEnMessages, modelMessages } from '../messages.js';
 const createRuntime = () =>
   new I18n({
     locale: 'zh-Hans',
-    catalogs: [...modelMessages, { locale: 'en', namespace: 'rxdb-model', messages: modelEnMessages }]
+    catalogs: [...modelMessages, { locale: 'en', namespace: 'rx-model', messages: modelEnMessages }]
   });
 
 describe('已显示的校验错误本地化', () => {

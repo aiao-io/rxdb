@@ -2,7 +2,7 @@
  * `useEntityChange` —— Vue 侧（RVU-010）。
  *
  * @remarks
- * 与 `packages/rx-angular/src/__tests__/rxdb-change-detector.directive.spec.ts` 逐条对齐：
+ * 与 `packages/rx-angular/src/__tests__/rx-change-detector.directive.spec.ts` 逐条对齐：
  * Angular 那边断言的是 `markForCheck` 被调用，Vue 这边断言的是**模板真的重渲染** ——
  * 两者是同一件事在各自框架里的可观测形式。时间窗的判定（`0` / 负值 / `NaN` / `Infinity`
  * 一律禁用，两者串联顺序为 debounce → audit）由 `@aiao/utils` 的 `withTimeWindows` 保证。

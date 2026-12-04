@@ -10,9 +10,9 @@ import { EntityBase } from '../../entity/entity-base.js';
 import { Entity } from '../../entity/entity.decorator.js';
 import type { EntityType } from '../../entity/entity.interface.js';
 import { PropertyType, SyncType } from '../../entity/metadata-options.interface.js';
-import type { IRxDBAdapter } from '../../rxdb-adapter.js';
+import type { IRxDBAdapter } from '../../rx-adapter.js';
 import { RxDB } from '../../RxDB.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 const { trackRxDB } = registerRxDBTeardown();
 
@@ -106,7 +106,7 @@ describe('合法命名空间照常挂载', () => {
     expect(catalog).toMatchObject({ retained: true, CatalogScopedRow: Row });
   });
 
-  // 插件约定（`rxdb-plugin-storage` 的 `rxdb.storage` + `storage` 命名空间、`rxdb-plugin-replay` 同理）：
+  // 插件约定（`rx-plugin-storage` 的 `rxdb.storage` + `storage` 命名空间、`rx-plugin-replay` 同理）：
   // 安装时把服务对象挂到实例上，同名命名空间的实体就挂在这个服务对象上，`rxdb.storage.StorageFileMeta` 可用
   it('插件安装时挂在实例上的同名服务对象照旧当命名空间容器', () => {
     class ProbeStorageService {

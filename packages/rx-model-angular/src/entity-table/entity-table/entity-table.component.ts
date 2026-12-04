@@ -63,7 +63,7 @@ import { ENTITY_TABLE_CONFIG } from '../config';
  * - 校验错误 tooltip
  */
 @Component({
-  selector: 'rxdb-entity-table',
+  selector: 'rx-entity-table',
   imports: [],
   templateUrl: './entity-table.component.html',
   styleUrl: './entity-table.component.scss',

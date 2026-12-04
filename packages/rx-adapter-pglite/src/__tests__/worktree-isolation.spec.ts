@@ -14,7 +14,7 @@ import { rxDBPluginHistory } from '@aiao/rx-plugin-history';
 import { Todo } from '@aiao/rx-test/entities';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { handle_rxdb_change } from '../handle_rxdb_change.js';
+import { handle_rxdb_change } from '../handle_rx_change.js';
 import { PGliteChangeType } from '../pglite.interface.js';
 import { RxDBAdapterPGlite } from '../RxDBAdapterPGlite.js';
 import { generateDbName } from './test-utils.js';

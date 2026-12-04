@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-board-vue - Vue 集成层
+ * rx-plugin-board-vue - Vue 集成层
  *
  * 提供 `useBoard()`：看板领域数据 ref + 领域动作集合；
  * `BoardView` 是看板视图，`BoardShell` 是带启动选择与备份恢复的外壳。

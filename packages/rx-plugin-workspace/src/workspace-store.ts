@@ -11,7 +11,7 @@
  * 都会 fire `blocked` 并无限期挂在 origin 的 connection queue 上。
  * DevTools 扩展「清理所有数据」的误报与二次点击死寂就是这么来的。
  *
- * @module rxdb-plugin-workspace/workspace-store
+ * @module rx-plugin-workspace/workspace-store
  */
 
 import type { UseStore } from 'idb-keyval';

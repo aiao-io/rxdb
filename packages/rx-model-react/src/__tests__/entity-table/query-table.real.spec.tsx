@@ -167,7 +167,7 @@ describe('QueryTable（真实组件）', () => {
     table.dragRow(2, 1);
     table.selectedCellInfos = [[{ col: 1, row: 1, field: 'name' }]];
     table.emit('selected_cell', { col: 1, row: 1 });
-    (utils.container.querySelector('.rxdb-entity-table > div') as HTMLDivElement).dispatchEvent(
+    (utils.container.querySelector('.rx-entity-table > div') as HTMLDivElement).dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Delete', cancelable: true })
     );
 

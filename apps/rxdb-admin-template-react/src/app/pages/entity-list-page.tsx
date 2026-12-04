@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom';
 import { findWorkbenchEntity } from '../entities/entity-registry';
 
 /**
- * 实体列表页：路由参数命名的实体经 rxdb-model 的 `EntityList` 渲染，
+ * 实体列表页：路由参数命名的实体经 rx-model 的 `EntityList` 渲染，
  * 未注册或不可见的实体给出失败态（US-526 AC 的「失败态」落点）。
  */
 export default function EntityListPage() {

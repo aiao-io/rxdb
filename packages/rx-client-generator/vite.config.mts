@@ -14,7 +14,7 @@ export default defineConfig(() => ({
   plugins: [
     rxdbClientGeneratorCliShebangPlugin(),
     {
-      name: 'rxdb-client-generator-cli-size-guard',
+      name: 'rx-client-generator-cli-size-guard',
       closeBundle() {
         const cliPath = path.join(import.meta.dirname, 'dist/cli.js');
         const bytes = existsSync(cliPath) ? statSync(cliPath).size : 0;
@@ -34,7 +34,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-client-generator',
+          bundleName: 'rx-client-generator',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -82,7 +82,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-client-generator',
+    name: 'rx-client-generator',
     watch: false,
     globals: true,
     environment: 'node',

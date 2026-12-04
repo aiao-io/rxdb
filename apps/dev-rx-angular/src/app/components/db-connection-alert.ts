@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { I18nPipe } from '../pipes/i18n.pipe';
-import { dbConnectionError } from '../rxdb/db-connection';
+import { dbConnectionError } from '../rx/db-connection';
 
 /**
  * 应用壳的数据库连接失败提示（US-221）。

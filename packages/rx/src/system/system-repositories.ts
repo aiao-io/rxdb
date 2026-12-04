@@ -4,7 +4,7 @@
  *
  * 三张系统表（{@link RxDBBranch} / {@link RxDBChange} / {@link RxDBSync}）的仓库解析与
  * 「当前分支」解析都在这里。它们是**核心原语**而不是历史子系统的行为：
- * 变更日志触发器直接写 `branchId`（`rxdb-adapter-sqlite-core` 的 `table/trigger_sql.ts`），
+ * 变更日志触发器直接写 `branchId`（`rx-adapter-sqlite-core` 的 `table/trigger_sql.ts`），
  * 而 `RxDBChange.branch` 这条 `MANY_TO_ONE` 关系会生成真实的
  * `REFERENCES rxdb$rxdb_branch(id)` 外键（`table/create_table_sql.ts`）——
  * 没有分支表就建不出变更表，没有变更表整条响应式增量链路（触发器 →

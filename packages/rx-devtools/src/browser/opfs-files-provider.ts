@@ -85,7 +85,7 @@ export interface DevToolsOpfsFilesProvider extends DevToolsProvider {
 }
 
 /** 临时文件名前缀；commit 时改名到目标名。 */
-const TEMPORARY_PREFIX = '.rxdb-devtools-upload-';
+const TEMPORARY_PREFIX = '.rx-devtools-upload-';
 
 interface PendingUpload {
   /**

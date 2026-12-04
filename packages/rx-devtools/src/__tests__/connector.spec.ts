@@ -9,8 +9,8 @@ import {
   restoreChannelStub,
   sendToConnector
 } from './fixtures/devtools-channel.js';
-import type { MockRxDBShape } from './fixtures/mock-rxdb.js';
-import { createMockRxDB, listenerCount, MOCK_DB_NAME, MOCK_VERSION } from './fixtures/mock-rxdb.js';
+import type { MockRxDBShape } from './fixtures/mock-rx.js';
+import { createMockRxDB, listenerCount, MOCK_DB_NAME, MOCK_VERSION } from './fixtures/mock-rx.js';
 
 type GetEntityMetadata = NonNullable<Parameters<DevToolsConnector['init']>[1]>;
 

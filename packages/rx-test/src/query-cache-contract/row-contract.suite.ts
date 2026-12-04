@@ -13,7 +13,7 @@
  *
  * @example
  * ```ts
- * // packages/rxdb-adapter-<x>/src/__tests__/query-cache-row-contract.spec.ts
+ * // packages/rx-adapter-<x>/src/__tests__/query-cache-row-contract.spec.ts
  * import { runQueryCacheRowContractSuite } from '@aiao/rx-test/query-cache-contract';
  *
  * runQueryCacheRowContractSuite({

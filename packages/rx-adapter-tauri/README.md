@@ -17,14 +17,14 @@ Electron 请改用 [`@aiao/rx-adapter-electron`](https://www.npmjs.com/package/@
 
 本 npm 包**只有 WebView 这一侧**：`createTauriHostTransport` 是一根把 `invoke` / `listen` 接上协议的管子。管子那头真正开库的 `rusqlite` 宿主（`rxdb_desktop_request` 命令、引擎、会话表）是一个 Rust crate，随应用二进制走，npm 装不来。
 
-它就在本包目录下的 [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri/rust)（crate 名 `aiao-rxdb-tauri`）——线协议的两端住在同一个项目里，改一端必然看见另一端。
+它就在本包目录下的 [`rust/`](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri/rust)（crate 名 `aiao-rx-tauri`）——线协议的两端住在同一个项目里，改一端必然看见另一端。
 
 **该 crate 尚未发布到 crates.io**，因此今天只能按 git 依赖引用：
 
 ```toml
 # src-tauri/Cargo.toml
 [dependencies]
-aiao-rxdb-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
+aiao-rx-tauri = { git = "https://github.com/aiao-io/rxdb", tag = "v0.0.28" }
 ```
 
 限制说明与后续计划见 [`rust/README.md`](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-tauri/rust/README.md)。
@@ -50,7 +50,7 @@ pnpm add @aiao/rx-adapter-tauri
 
 ### 1. Rust 侧：注册命令、托管宿主、接上两处回收
 
-`aiao-rxdb-tauri` 是**普通 crate，不是 Tauri 插件**，命令因此由应用自己 `generate_handler!` 注册：
+`aiao-rx-tauri` 是**普通 crate，不是 Tauri 插件**，命令因此由应用自己 `generate_handler!` 注册：
 
 ```rust
 use aiao_rxdb_tauri::commands::{rxdb_desktop_request, DesktopHost};
@@ -193,11 +193,11 @@ Electron 那侧的 IPC 是结构化克隆，搬得动非有限数，因此同样
 
 renderer 在 `open` 之前先发一次无副作用的 `handshake` 协商版本，握手不过就不建库——版本不匹配时磁盘上不该多出一个空文件。
 
-当前版本是 2：US-217 为恢复加了 `mute` 请求，并把单条语句的长度上限放宽到 64 Mi。这两样 v1 宿主都要到恢复中途才会拒绝，那时目标库已经被写过了，所以版本必须抬，让恢复在写入目标之前就发现宿主太旧。`aiao-rxdb-tauri` 与本包要取同一个版本。
+当前版本是 2：US-217 为恢复加了 `mute` 请求，并把单条语句的长度上限放宽到 64 Mi。这两样 v1 宿主都要到恢复中途才会拒绝，那时目标库已经被写过了，所以版本必须抬，让恢复在写入目标之前就发现宿主太旧。`aiao-rx-tauri` 与本包要取同一个版本。
 
 ## 备份与恢复
 
-`sqlite-tauri` 能把整个库写成一份 `.rxdb-backup` 归档流，再恢复进一个**空的、未连接的**目标。实现与浏览器端的 SQLite 适配器、Electron 的 `sqlite-electron` 共用，归档格式、兼容性判定、中断与清理语义见 [`@aiao/rx-adapter-sqlite-core` 的「备份与恢复」](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-sqlite-core#备份与恢复)。两端都逐块流式处理，失败一律抛可判别的 `RxDBBackupError`（按 `error.code` 分支），不会报告成功。
+`sqlite-tauri` 能把整个库写成一份 `.rx-backup` 归档流，再恢复进一个**空的、未连接的**目标。实现与浏览器端的 SQLite 适配器、Electron 的 `sqlite-electron` 共用，归档格式、兼容性判定、中断与清理语义见 [`@aiao/rx-adapter-sqlite-core` 的「备份与恢复」](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-sqlite-core#备份与恢复)。两端都逐块流式处理，失败一律抛可判别的 `RxDBBackupError`（按 `error.code` 分支），不会报告成功。
 
 > **外部文件不在备份范围内。** 归档只含数据库本身，结果与 manifest 的 `scope` 恒为 `{ database: 'included', externalFiles: 'excluded' }`。`@aiao/rx-plugin-storage` 桌面后端放在文件宿主根目录里的文件须另行备份与恢复。
 

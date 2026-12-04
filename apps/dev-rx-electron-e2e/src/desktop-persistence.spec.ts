@@ -24,7 +24,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  *
  * @remarks
  * 由四段拼成，少一段就指到一个不存在的路径上：
- * - `rxdb-data/` —— `desktop-sqlite-bridge.ts` 的 `DESKTOP_DATABASE_DIRECTORY`，
+ * - `rx-data/` —— `desktop-sqlite-bridge.ts` 的 `DESKTOP_DATABASE_DIRECTORY`，
  *   **不叫 `databases`**：那个名字归 Chromium，里面的文件每次启动都会被它清掉（详见该常量的注释）
  * - `desktop_demo` —— demo 传给 `RxDB` 的 `dbName`（`src/app/db-names.ts` 的 `DESKTOP_DEMO_DB_NAME`）
  * - `@0_1` —— `RxDB` 给物理库名加的 `RX_DB_NAME_SUFFIX`，**已永久冻结**（`packages/rx/src/version.ts`）
@@ -33,7 +33,7 @@ import { launchEnv, resolveExecutable } from './packaged-app';
  * 写死而不 import：本文件跑在打包产物之外的纯 Node 进程里，import 这几个常量要把
  * `@aiao/rx` 拖进 e2e 的依赖里。写死也不会悄悄放行 —— 值一旦对不上，这条用例直接红。
  */
-const DATABASE_FILE = join('rxdb-data', 'desktop_demo@0_1.sqlite3');
+const DATABASE_FILE = join('rx-data', 'desktop_demo@0_1.sqlite3');
 
 /**
  * preload 暴露传输层用的全局键，与 `preload.ts` 的 `DESKTOP_HOST_BRIDGE_KEY` 一致。
@@ -85,23 +85,23 @@ async function withPackagedApp<T>(userDataDir: string, use: (page: Page) => Prom
  *
  * @remarks
  * US-207 E8/E9：首页此前是两张卡（wa-sqlite 一张、桌面一张），testid 也因此带 `desktop-` 前缀。
- * 合并成一张之后统一叫 `rxdb-*`，后端身份则由 `rxdb-backend` 单独读出。
+ * 合并成一张之后统一叫 `rx-*`，后端身份则由 `rx-backend` 单独读出。
  *
  * 后端名要**先于**计数断言：合并后走哪条路径由运行时探测决定（E11），探测一旦坏掉就会
  * 静默落到 wa-sqlite —— 计数照样从 1 涨到 2，只是涨在 OPFS 里。下面那条「库文件在不在」
  * 最终能拦住它，但报出来的是「文件不见了」，离真正的原因隔着整条选路逻辑。
  */
 async function readLaunchCount(page: Page): Promise<string> {
-  const status = page.getByTestId('rxdb-status');
+  const status = page.getByTestId('rx-status');
   // 先等它离开「连接中」，而不是直接等 rxdb-launch-count：
   // 后者在失败态下压根不渲染，超时只会报一句「找不到元素」，把真正的原因盖掉。
   await expect(status).not.toHaveText(/连接中/, { timeout: 60000 });
 
-  const failure = page.getByTestId('rxdb-error');
+  const failure = page.getByTestId('rx-error');
   if (await failure.count()) throw new Error(`本地适配器连接失败：${await failure.textContent()}`);
 
   await expect(status).toHaveText(/已连接/);
-  await expect(page.getByTestId('rxdb-backend')).toHaveText(DESKTOP_ADAPTER_NAME);
+  await expect(page.getByTestId('rx-backend')).toHaveText(DESKTOP_ADAPTER_NAME);
   return (await page.getByTestId('rxdb-launch-count').textContent()) ?? '';
 }
 

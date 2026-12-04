@@ -160,7 +160,7 @@ const handlers: HttpHandlers = {
 };
 
 const createRxdb = (entities: EntityType[] = [FeedRecipe, FeedTag, FeedLocalNote]): RxDB =>
-  new RxDB({ dbName: 'rxdb-adapter-http-change-feed-spec', entities, sync: HTTP_REMOTE });
+  new RxDB({ dbName: 'rx-adapter-http-change-feed-spec', entities, sync: HTTP_REMOTE });
 
 const createAdapter = (
   options: Partial<HttpAdapterOptions> = {},
@@ -758,7 +758,7 @@ describe('连接成功即全量失效（AC#16 / D7）', () => {
   // 而本适配器压根不实现 changelog 那条路——被它服务的只有 QueryCache 实体。
   it('库级 type 为 None 时，跟随全局的实体判成 full，同样不在内', async () => {
     const rxdb = new RxDB({
-      dbName: 'rxdb-adapter-http-change-feed-spec-none',
+      dbName: 'rx-adapter-http-change-feed-spec-none',
       entities: [InheritedFull, EntityLevelCache, ...SYSTEM_ENTITIES],
       sync: { type: SyncType.None, local: { adapter: 'sqlite' }, remote: { adapter: 'http' } }
     });

@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-angular',
+          bundleName: 'rx-angular',
           uploadToken: process.env['CODECOV_TOKEN']
         })
       ]
@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => ({
     tsconfigPaths: true
   },
   test: {
-    name: 'rxdb-angular',
+    name: 'rx-angular',
     watch: false,
     globals: true,
     environment: 'happy-dom',

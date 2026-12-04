@@ -140,7 +140,7 @@ export const transaction_sqlite_result = async <T extends EntityType>(
           adapter.encryptionContext
         );
         const data = isRxDBChange ? decodeChangeResult(adapter, rawData) : rawData;
-        // 同 `rxdb_adapter_mutations`：`EntityInstanceType<T>` 与本文件通用的 `InstanceType<T>`
+        // 同 `rx_adapter_mutations`：`EntityInstanceType<T>` 与本文件通用的 `InstanceType<T>`
         // 对具体 `T` 同解，泛型体内是两个延迟条件类型，这里桥接一次。
         entity = em.createEntityRef(EntityType, data) as InstanceType<T>;
       } else {

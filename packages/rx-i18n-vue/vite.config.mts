@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-i18n-vue',
+          bundleName: 'rx-i18n-vue',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -35,7 +35,7 @@ export default defineConfig(() => ({
     },
     lib: {
       entry: 'src/index.ts',
-      name: 'rxdb-i18n-vue',
+      name: 'rx-i18n-vue',
       fileName: 'index',
       formats: ['es' as const]
     },
@@ -46,7 +46,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-i18n-vue',
+    name: 'rx-i18n-vue',
     watch: false,
     globals: true,
     environment: 'happy-dom',

@@ -2,7 +2,7 @@
  * @fileoverview 同步插件分支物化来源：分页、截止水位与续拉游标
  *
  * 端到端的切换（真实 sqlite、真实屏障、重启续传）在
- * `rxdb-adapter-sqlite-wasm/src/__tests__/branch-materialization-sync.spec.ts`。那边的远端每张表
+ * `rx-adapter-sqlite-wasm/src/__tests__/branch-materialization-sync.spec.ts`。那边的远端每张表
  * 只有一两条变更，一页就拉完；本文件专测它碰不到的那一半——跨页、截到 cutoff、从半张表接着拉。
  * 这些都只依赖远端与冻结意图，不需要本地库。
  */

@@ -24,7 +24,7 @@ vi.mock('../SqliteOfficialClient.js', () => ({
  * 兄弟包目录 `packages/rx-adapter-sqlite-core` 的字符串前缀，于是 core 的路径被切成
  * `-core/dist/index.js` 这种废 key，注册的 mock 永远匹配不上浏览器实际加载的 URL。
  * 失败形态是**静默的**：mock 工厂不报错，测试照跑，只是拿到真实实现
- * （`rxdb-adapter-sqliteai` 因为目录名不构成前缀，同样的写法却生效）。
+ * （`rx-adapter-sqliteai` 因为目录名不构成前缀，同样的写法却生效）。
  *
  * 所以改成走真实 Comlink：断言远端观察到的 RELEASE 报文，比断言一个假函数被调用更接近
  * 真正要守的东西 —— 端口有没有被还回去。

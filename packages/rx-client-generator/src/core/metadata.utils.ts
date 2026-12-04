@@ -2,7 +2,7 @@
  * @fileoverview 实体元数据工具函数
  * 提供内置基础实体的元数据选项获取
  *
- * @module rxdb-client-generator/core/metadata-utils
+ * @module rx-client-generator/core/metadata-utils
  */
 
 import { ENTITY_BASE_METADATA_OPTIONS, EntityMetadataOptions } from '@aiao/rx';

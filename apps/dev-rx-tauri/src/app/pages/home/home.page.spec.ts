@@ -3,7 +3,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RxDBConnectionState } from '../../rxdb-connection-state';
+import { RxDBConnectionState } from '../../rx-connection-state';
 import { TauriService } from '../../services/tauri.service';
 import { resolveLocalBackend } from '../../setup_rx';
 import HomePage from './home.page';
@@ -77,7 +77,7 @@ describe('HomePage', () => {
     const fixture = await render(throwError(() => new Error('worker 已退出')));
 
     expect(textOf(fixture)).toContain('worker 已退出');
-    expect(testId(fixture, 'rxdb-error')).toBe('worker 已退出');
+    expect(testId(fixture, 'rx-error')).toBe('worker 已退出');
   });
 
   /**
@@ -90,7 +90,7 @@ describe('HomePage', () => {
     const fixture = await render();
     const selected = resolveLocalBackend(globalThis);
 
-    expect(testId(fixture, 'rxdb-backend')).toBe(selected.adapter);
+    expect(testId(fixture, 'rx-backend')).toBe(selected.adapter);
     expect(testId(fixture, 'rxdb-db-name')).toBe(selected.dbName);
   });
 

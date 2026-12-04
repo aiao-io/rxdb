@@ -57,7 +57,7 @@ try {
 
 依次执行下面三步，每一步都可以重复执行：
 
-1. 建身份表。这一段取自 `docker/sql/01-rxdb-system-tables.sql`，不必重跑整份 01：
+1. 建身份表。这一段取自 `docker/sql/01-rx-system-tables.sql`，不必重跑整份 01：
 
    ```sql
    CREATE TABLE IF NOT EXISTS public.rxdb_backend (
@@ -70,18 +70,18 @@ try {
    ON CONFLICT (singleton) DO NOTHING;
    ```
 
-2. 重新执行新版 `docker/sql/02-rxdb-sync-functions.sql`，装上 `rxdb_backend_id()` 与轮换触发器。
+2. 重新执行新版 `docker/sql/02-rx-sync-functions.sql`，装上 `rxdb_backend_id()` 与轮换触发器。
    02 里的函数引用了这张表，所以要先完成第 1 步：
 
    ```bash
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/02-rxdb-sync-functions.sql
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/02-rx-sync-functions.sql
    ```
 
-3. 重新执行 `docker/sql/production/rxdb-change-grants.sql`，收回 `anon` / `authenticated` 对 `rxdb_backend` 的写权限。
+3. 重新执行 `docker/sql/production/rx-change-grants.sql`，收回 `anon` / `authenticated` 对 `rxdb_backend` 的写权限。
    客户端要是能改这一行，就能让所有客户端误以为远端已重置而停止同步：
 
    ```bash
-   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rxdb-change-grants.sql
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f docker/sql/production/rx-change-grants.sql
    ```
 
 执行完后用下面的查询确认，返回一个 uuid 即可：

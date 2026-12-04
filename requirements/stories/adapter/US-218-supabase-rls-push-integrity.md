@@ -38,7 +38,7 @@ INVEST 检查清单:
 以下症状与证据是**修复前**的状态（#99 之前）；修复后的行为以验收标准和技术笔记为准。
 以下「已实验确认」的结论均在本地 Supabase（PostgreSQL 17.6）容器内以 `anon` 角色、`BEGIN … ROLLBACK` 包裹实跑得出。
 
-**症状 1：幽灵 DELETE（已实验确认）。** [`rxdb_mutations`](../../../docker/sql/04-rxdb-utils-functions.sql) 先 `INSERT INTO public.rxdb_change`，
+**症状 1：幽灵 DELETE（已实验确认）。** [`rxdb_mutations`](../../../docker/sql/04-rx-utils-functions.sql) 先 `INSERT INTO public.rxdb_change`，
 再调 `rxdb_batch_delete`。当 DELETE 的 `USING` 策略把目标行过滤掉时，PostgreSQL 不报错，只是零行生效；
 `rxdb_batch_delete` 用 `GET DIAGNOSTICS affected = ROW_COUNT` 拿到了 0，但 `rxdb_mutations` 只把它累加进 `delete_count`，不回收已写的日志。结果：
 
@@ -56,8 +56,8 @@ INVEST 检查清单:
 整个 `rxdb_mutations` 事务回滚，这一路是安全的；但客户端走 [`throwPushFailure()`](../../../packages/rx-plugin-sync/src/push-repository.ts)，
 水位线不推进，下一轮推送原样重发同一批，同批里本可成功的变更也一起卡住，直到用户手工清掉那条本地变更。
 
-**症状 3：`rxdb_change` 可被任意登录用户直接写（已实验确认）。** [`01-rxdb-system-tables.sql`](../../../docker/sql/01-rxdb-system-tables.sql)
-对 `rxdb_change` 关闭 RLS 并 `GRANT ALL ... TO anon / authenticated`，注释写明「仅测试环境」，当时仓库没有给出生产部署该怎么收紧；现由 [`docker/sql/production/rxdb-change-grants.sql`](../../../docker/sql/production/rxdb-change-grants.sql) 收紧（阶段 C）。
+**症状 3：`rxdb_change` 可被任意登录用户直接写（已实验确认）。** [`01-rx-system-tables.sql`](../../../docker/sql/01-rx-system-tables.sql)
+对 `rxdb_change` 关闭 RLS 并 `GRANT ALL ... TO anon / authenticated`，注释写明「仅测试环境」，当时仓库没有给出生产部署该怎么收紧；现由 [`docker/sql/production/rx-change-grants.sql`](../../../docker/sql/production/rx-change-grants.sql) 收紧（阶段 C）。
 `anon` 直接 `INSERT` 一条伪造的 DELETE 被接受，效果同症状 1。
 
 **症状 4：`rxdb_mutations` 不校验日志与业务写是否配对。**
@@ -147,7 +147,7 @@ INVEST 检查清单:
 
 ## 技术笔记
 
-- **阶段 A 的落点**：[`rxdb_mutations`](../../../docker/sql/04-rxdb-utils-functions.sql) 先取快照、做配对校验，业务写在前，
+- **阶段 A 的落点**：[`rxdb_mutations`](../../../docker/sql/04-rx-utils-functions.sql) 先取快照、做配对校验，业务写在前，
   零行生效时按探针判定被拒（42501）或已不存在，日志在业务写之后经 `rxdb_insert_changes` 只写已生效实体的 main 日志。
 - **「被拒」与「已不存在」的区分**：USING 过滤和行已删除都表现为 ROW_COUNT = 0，而且在调用方权限下无法区分。
   症状 1 已证实，连 SELECT 都看不到的行在推送方本地真实存在，所以「调用方查不到即已不存在」不成立（AC#2）。
@@ -182,7 +182,7 @@ INVEST 检查清单:
   AC#12 的用例须落在这两组表上。
 - **阶段 B 的错误分类**：[`RxDBAdapterSupabase.executeRetryableWrite()`](../../../packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts)
   只保留了 `error.message` 与 `status`，SQLSTATE 在这里丢掉。AC#13 要求把 SQLSTATE 带到客户端，并给出 rejected 与可重试错误的明确划分。
-- **阶段 B 的契约变更**：阶段 B 之前 [`RemoteMergeResult`](../../../packages/rx/src/rxdb-adapter.ts) 两个字段都是可选，
+- **阶段 B 的契约变更**：阶段 B 之前 [`RemoteMergeResult`](../../../packages/rx/src/rx-adapter.ts) 两个字段都是可选，
   推送仓库的 `getChangeIdMapping()` 对缺映射 `return []`（阶段 B 已删除，改由
   [`assertMergeResultCoversBatch()`](../../../packages/rx-plugin-sync/src/push-repository.ts) 做覆盖检查）。
   逐实体回执要求把它升级为强制的逐条结果（applied / rejected），影响所有 `RxDBAdapterRemoteBase` 实现。实际波及面很小：
@@ -202,14 +202,14 @@ INVEST 检查清单:
 
 | 阶段 | 路径                                                                                                                          | 说明                                                                                                                                                                                                 |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A    | `docker/sql/04-rxdb-utils-functions.sql`                                                                                      | `rxdb_mutations`：DELETE 零行判定（探针 `rxdb_existing_ids`，42501 `denied`）；配对校验 `rxdb_assert_push_integrity`（`RX002`）                                                                      |
+| A    | `docker/sql/04-rx-utils-functions.sql`                                                                                        | `rxdb_mutations`：DELETE 零行判定（探针 `rxdb_existing_ids`，42501 `denied`）；配对校验 `rxdb_assert_push_integrity`（`RX002`）                                                                      |
 | A    | `packages/rx-adapter-supabase/src/__tests__/supabase-sql-security-regressions.sql`                                            | 改写 `rls-filtered-delete`；新增 `delete-hidden-row` / `delete-gone` / `mixed-batch-rollback` / `push-integrity`；`update-denied` 补 AC#3 日志断言                                                   |
 | A    | `packages/rx/src/__tests__/sync-contract/compact-changes.spec.ts`                                                             | 配对规则依赖的压缩不变量：每键恰一个动作，DELETE ⇔ 最后一条为 DELETE                                                                                                                                 |
 | A    | `packages/rx-adapter-supabase/src/__tests__/review-regressions.spec.ts`                                                       | `mergeChanges` 载荷里每个 main 日志键恰对应一次业务写                                                                                                                                                |
 | A    | `packages/rx-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh`                                         | 新用例登记进 `CASES`                                                                                                                                                                                 |
-| B    | `docker/sql/04-rxdb-utils-functions.sql`                                                                                      | `rxdb_mutations(p_receipts)`：逐实体组在 `BEGIN … EXCEPTION` 子事务里落库（`rxdb_mutations_apply_group`）、`entity_results` 回执（42501 `denied` / RX001 `gone` / 23503 `dependency`）、同批重放幂等 |
+| B    | `docker/sql/04-rx-utils-functions.sql`                                                                                        | `rxdb_mutations(p_receipts)`：逐实体组在 `BEGIN … EXCEPTION` 子事务里落库（`rxdb_mutations_apply_group`）、`entity_results` 回执（42501 `denied` / RX001 `gone` / 23503 `dependency`）、同批重放幂等 |
 | B    | `docker/sql/03-business-tables.sql`                                                                                           | 回归夹具 `rls_unique_probe` 等 RLS 演示表                                                                                                                                                            |
-| B    | `packages/rx/src/rxdb-adapter.ts`                                                                                             | `RemoteMergeResult.results`：`RemoteChangeResult` / `RemoteChangeRejection` / `RemoteEntityRef`                                                                                                      |
+| B    | `packages/rx/src/rx-adapter.ts`                                                                                               | `RemoteMergeResult.results`：`RemoteChangeResult` / `RemoteChangeRejection` / `RemoteEntityRef`                                                                                                      |
 | B    | `packages/rx/src/sync-state.ts`、`sync-contract/VersionManager.interface.ts`                                                  | `SyncState.lastRejections`、`SyncStateHub.reportRejections`、`SyncRejection` / `SyncRejectionReport`                                                                                                 |
 | B    | `packages/rx/src/system/change.ts`、`system/types.ts`、`system/migration.ts`                                                  | `RxDBChange.rejectedAt` / `rejection` 列与系统模式迁移                                                                                                                                               |
 | B    | `packages/rx/src/trusted-write/trusted-write-intent.ts`                                                                       | 可信写入登记 #12 `alignRejectedEntities`（`remote_sync`）                                                                                                                                            |
@@ -217,14 +217,14 @@ INVEST 检查清单:
 | B    | `packages/rx-plugin-sync/src/push-repository.ts`                                                                              | 回执扇出到源变更、被拒标记、`rejected` 计数、被拒实体本地对齐、一次推送汇总上报一次                                                                                                                  |
 | B    | `packages/rx-plugin-sync/src/{pull-round,cleanup-expired,query-cache-outbox,get-repository-sync-status,…}.ts`                 | 待推查询排除 `rejectedAt` 非空的变更                                                                                                                                                                 |
 | B    | `packages/rx-adapter-supabase/src/{RxDBAdapterSupabase,supabase.helpers,errors,postgrest-error}.ts`                           | `p_receipts: true`、回执校验与 `dependsOn` 反查、`SupabaseDataError.code` 保留 SQLSTATE / `PGRST202`                                                                                                 |
-| B    | `packages/rxdb-{angular,react,vue}/src/use-sync-state.ts`                                                                     | 三端 `lastRejections`                                                                                                                                                                                |
+| B    | `packages/rx-{angular,react,vue}/src/use-sync-state.ts`                                                                       | 三端 `lastRejections`                                                                                                                                                                                |
 | B    | `packages/rx-test/src/cross-framework-fixtures/sync-rejections.ts`                                                            | 三框架共享被拒夹具                                                                                                                                                                                   |
 | B    | `apps/dev-rx-{supabase,react,vue}`                                                                                            | 被拒列表面板（`data-testid="sync-rejections-panel"`）与 e2e / a11y                                                                                                                                   |
 | B    | `benchmarks/node/push-receipts.bench.ts`                                                                                      | 推送提交基准：全部 applied vs 含 10% 被拒                                                                                                                                                            |
 | B    | `website/docs/migration/supabase-push-receipts.md`                                                                            | 契约变更迁移说明                                                                                                                                                                                     |
-| C    | `docker/sql/02-rxdb-sync-functions.sql`                                                                                       | `rxdb_log_change_trigger()` 改为 `SECURITY DEFINER`，收紧后直写业务表仍能经触发器写日志                                                                                                              |
-| C    | `docker/sql/04-rxdb-utils-functions.sql`                                                                                      | 内部函数 `rxdb_insert_changes(jsonb)`（`SECURITY DEFINER`，入口守卫 `rxdb.insert_changes`，直调 42501）；`rxdb_mutations` 写日志段改调它                                                             |
-| C    | `docker/sql/production/rxdb-change-grants.sql`                                                                                | 生产权限脚本：收回 `anon` / `authenticated` 对 `rxdb_change` 的写权限与序列权限，保留 `SELECT`；`init-db.sh` 与 CI 的 supabase action 在 01～04 之后加载                                             |
+| C    | `docker/sql/02-rx-sync-functions.sql`                                                                                         | `rxdb_log_change_trigger()` 改为 `SECURITY DEFINER`，收紧后直写业务表仍能经触发器写日志                                                                                                              |
+| C    | `docker/sql/04-rx-utils-functions.sql`                                                                                        | 内部函数 `rxdb_insert_changes(jsonb)`（`SECURITY DEFINER`，入口守卫 `rxdb.insert_changes`，直调 42501）；`rxdb_mutations` 写日志段改调它                                                             |
+| C    | `docker/sql/production/rx-change-grants.sql`                                                                                  | 生产权限脚本：收回 `anon` / `authenticated` 对 `rxdb_change` 的写权限与序列权限，保留 `SELECT`；`init-db.sh` 与 CI 的 supabase action 在 01～04 之后加载                                             |
 | C    | `packages/rx-adapter-supabase/src/__tests__/{supabase-sql-security-regressions.sql,run-supabase-sql-security-regressions.sh}` | 用例 `production-change-grants`（事务内套生产脚本后以 `authenticated` 断言 AC#17、18）                                                                                                               |
 | C    | `website/docs/adapters/supabase.md`                                                                                           | 「生产部署」节：权限脚本、业务表 RLS 推荐策略、被拒表现、已知限制                                                                                                                                    |
 

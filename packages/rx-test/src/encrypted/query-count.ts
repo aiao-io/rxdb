@@ -65,7 +65,7 @@ export const queryCountOf = (adapter: object): number => {
   const read = queryCountReaders.get(adapter);
   if (read === undefined) {
     throw new Error(
-      '[rxdb-test] 该 adapter 没有登记查询计数：EncryptedAdapterFactory.createAdapter() ' +
+      '[rx-test] 该 adapter 没有登记查询计数：EncryptedAdapterFactory.createAdapter() ' +
         '必须用 registerQueryCount() 登记它交还的**那一个**对象（代理包装过的工厂，登记键是代理，' +
         '不是内层实例）'
     );

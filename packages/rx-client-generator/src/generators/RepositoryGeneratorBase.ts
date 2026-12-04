@@ -2,7 +2,7 @@
  * @fileoverview 基础 Repository 方法生成器
  * 提供通用的 Repository 属性和方法生成逻辑，子类可扩展自定义方法
  *
- * @module rxdb-client-generator/generators/repository-generator-base
+ * @module rx-client-generator/generators/repository-generator-base
  */
 
 import { type EntityMetadata, type EntityMetadataOptions, PropertyType } from '@aiao/rx';

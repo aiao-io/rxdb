@@ -64,8 +64,8 @@ describe('显示目录的 React 响应式绑定', () => {
     );
     expect(hook.result.current).toBe(metadata.displayName);
     await act(async () => {
-      runtime.registerCatalog({ locale: 'en', namespace: 'rxdb-model', messages: { [key]: 'Tasks' } });
-      runtime.registerCatalog({ locale: 'zh-Hans', namespace: 'rxdb-model', messages: { [key]: '任务' } });
+      runtime.registerCatalog({ locale: 'en', namespace: 'rx-model', messages: { [key]: 'Tasks' } });
+      runtime.registerCatalog({ locale: 'zh-Hans', namespace: 'rx-model', messages: { [key]: '任务' } });
     });
     expect(hook.result.current).toBe('Tasks');
     await act(() => runtime.setLocale('zh-Hans'));

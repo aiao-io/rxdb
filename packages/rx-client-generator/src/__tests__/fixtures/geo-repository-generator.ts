@@ -2,7 +2,7 @@
  * @fileoverview CLI 生成器插件加载的测试夹具
  * 模拟第三方插件包提供的 Repository 生成器：自带基类元数据与自带方法
  *
- * @module rxdb-client-generator/__tests__/fixtures/geo-repository-generator
+ * @module rx-client-generator/__tests__/fixtures/geo-repository-generator
  */
 
 import { ENTITY_BASE_METADATA_OPTIONS, type EntityMetadataOptions } from '@aiao/rx';

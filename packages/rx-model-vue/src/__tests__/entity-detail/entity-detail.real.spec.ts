@@ -8,7 +8,7 @@ import type { EntityDetailDialogData } from '../../entity-detail/entity-detail-t
 import EntityDetail from '../../entity-detail/EntityDetail.vue';
 import EntityList from '../../entity-list/EntityList.vue';
 import QueryTable from '../../entity-table/QueryTable.vue';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 import { createRxDBDialogHost } from '../testing/mount-utils';
 
 // entity-detail 模板按 tab 类型导入 EntityList（其模块图里有实体表格 → VTable），

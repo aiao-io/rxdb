@@ -30,7 +30,7 @@ const PLATFORM_TARGETS: Readonly<Record<BuildTargetPlatform, string>> = {
  */
 export function buildTargetVitePlugin(platform: BuildTargetPlatform): Plugin {
   return {
-    name: 'aiao-rxdb-taro:build-target',
+    name: 'aiao-rx-taro:build-target',
     enforce: 'post',
     config(config) {
       if (config.build?.target !== TARO_DEFAULT_TARGET) return;

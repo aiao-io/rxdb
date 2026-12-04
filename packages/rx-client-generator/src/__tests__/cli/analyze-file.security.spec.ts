@@ -17,7 +17,7 @@ describe('analyzeFile metadata safety', () => {
   });
 
   const createEntityFile = async (source: string): Promise<string> => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-analyze-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-analyze-'));
     tempDirs.push(tempDir);
     await mkdir(tempDir, { recursive: true });
     const filePath = path.join(tempDir, 'entity.ts');

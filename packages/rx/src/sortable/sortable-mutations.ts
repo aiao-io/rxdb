@@ -8,8 +8,8 @@
 
 import type { EntityType } from '../entity/entity.interface.js';
 import type { EntityMetadata } from '../entity/metadata.interface.js';
-import type { RxDBMutationsMap } from '../rxdb-adapter.js';
-import { getEntityMetadata, getEntityStatus } from '../rxdb-utils.js';
+import type { RxDBMutationsMap } from '../rx-adapter.js';
+import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
 import type { TransactionExecutor } from '../transaction/transaction-executor.interface.js';
 import { SORT_ORDER_FIELD } from './sortable.interface.js';
 import {
@@ -120,7 +120,7 @@ const createdIdsByEntity = (options: RxDBMutationsMap): ReadonlyMap<string, Read
  * （SQLite 系建连即 `PRAGMA foreign_keys = ON`，事务内 `defer_foreign_keys` 只推迟到提交时校验；PGlite 建表带约束）。
  * 追加读的是已提交的库状态、且先于本批一切写入，事务内的写序影响不到这里的判断。
  * 前提不成立的库（不强制外键的新后端）会把非空组当空组、从首键起算，与既有键相撞——新增本地后端时须让
- * `rxdb-test` 的 `manual-order-tree.suite.ts`（「外键约束拒绝指向不存在父行的子行」一条）在它的 runner 上通过。
+ * `rx-test` 的 `manual-order-tree.suite.ts`（「外键约束拒绝指向不存在父行的子行」一条）在它的 runner 上通过。
  *
  * 外键所指的实体用关系的 `mappedNamespace` + `mappedEntity` 与 create 桶的实体元数据比对；自引用关系的
  * `mappedEntity` 在 `transitionMetadata` 里已改写成本实体的 `name`。匹配不到就不触发，回到逐组读尾键——只会慢，不会错。

@@ -16,10 +16,10 @@
     (click)="skipToContent($event)"
     href="#layout-content"
   ></a>
-  <rxdb-admin-sidebar [brandIcon]="brandIconSlot" [menu]="menu()" [menuExtra]="menuExtra()" />
+  <rx-admin-sidebar [brandIcon]="brandIconSlot" [menu]="menu()" [menuExtra]="menuExtra()" />
   <div class="admin-main" id="layout-container">
-    <rxdb-admin-header [brandIcon]="brandIconSlot" [end]="headerEndSlot" [menu]="menu()" [start]="headerStartSlot" />
-    <rxdb-admin-tabbar />
+    <rx-admin-header [brandIcon]="brandIconSlot" [end]="headerEndSlot" [menu]="menu()" [start]="headerStartSlot" />
+    <rx-admin-tabbar />
     <main class="admin-content" id="layout-content" #content tabindex="-1">
       <h1 class="admin-sr-only" [textContent]="pageTitle()" data-testid="admin-page-title"></h1>
       @if (prefs().transition.progress && ui().navigating) {
@@ -37,10 +37,10 @@
         }
       </div>
     </main>
-    <rxdb-admin-footer />
+    <rx-admin-footer />
   </div>
-  <rxdb-admin-watermark />
-  <rxdb-admin-preferences-drawer />
-  <rxdb-admin-command-palette />
-  <rxdb-admin-lock-screen />
+  <rx-admin-watermark />
+  <rx-admin-preferences-drawer />
+  <rx-admin-command-palette />
+  <rx-admin-lock-screen />
 </div>

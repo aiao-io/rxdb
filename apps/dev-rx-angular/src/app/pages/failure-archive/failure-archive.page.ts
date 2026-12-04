@@ -1,9 +1,9 @@
 import { APP_BASE_HREF, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { I18nPipe } from '../../pipes/i18n.pipe';
-import { canOpenExisting, FailureArchiveImportFailure, toImportFailure } from '../../rxdb/failure-archive';
-import { FailureArchiveInfo, importFailureArchive, readFailureArchiveInfo } from '../../rxdb/failure-archive-import';
-import { openImportedDb } from '../../rxdb/imported-db';
+import { canOpenExisting, FailureArchiveImportFailure, toImportFailure } from '../../rx/failure-archive';
+import { FailureArchiveInfo, importFailureArchive, readFailureArchiveInfo } from '../../rx/failure-archive-import';
+import { openImportedDb } from '../../rx/imported-db';
 
 type ImportState =
   | { readonly phase: 'idle' }

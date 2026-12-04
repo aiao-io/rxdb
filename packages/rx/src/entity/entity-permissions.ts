@@ -6,8 +6,8 @@
  */
 
 import { RxDBError } from '../RxDBError.js';
-import type { RxDBMutationsMap } from '../rxdb-adapter.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import type { RxDBMutationsMap } from '../rx-adapter.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import type {
   EntityAccessScopeOptions,
   EntityOperation,

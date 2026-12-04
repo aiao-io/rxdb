@@ -8,7 +8,7 @@ import { interceptNavigation } from './intercept-navigation';
  * 没有 Logo 图片时显示 `icon` 模板（`AdminLayoutComponent` 把 `[brandIcon]` 插槽转交到这里）。
  */
 @Component({
-  selector: 'rxdb-admin-brand',
+  selector: 'rx-admin-brand',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet],
   host: { style: 'display: contents' },

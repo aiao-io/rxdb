@@ -31,7 +31,7 @@ export async function openMiniProgram(): Promise<OpenedMiniProgram> {
  *
  * `reLaunch` 卸载旧页面时 `useUnload` 只能 fire-and-forget 地 `void demo.dispose()`，
  * 旧连接不一定在新页面建 VFS 之前关完——这条竞态确实红过一次
- * （「微信文件 VFS 不支持同一数据库的并发连接」）。现在由 `rxdb-demo.ts` 的
+ * （「微信文件 VFS 不支持同一数据库的并发连接」）。现在由 `rx-demo.ts` 的
  * `releaseActiveDemo()` 在应用侧串起来：每次引导先等上一个实例彻底放开数据库。
  * 所以这里不需要重试或补等待；再看到那条报错就是真的回归了。
  */

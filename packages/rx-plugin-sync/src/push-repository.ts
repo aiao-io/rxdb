@@ -1219,7 +1219,7 @@ async function planRepositoryPush(
   // 先认领、再按同一口径复查，往远端发的只是复查的结果。认领之前选出、随后被撤销的变更由这次复查剔除：
   // 本地适配器的查询与事务走同一条串行通道，认领之前已经过了认领复核的 undo 写事务排在复查前面，
   // 复查读得到它的撤销标记；认领之后才开始的 undo 在写事务里看得到认领，自己中止
-  //（`rxdb-plugin-history` 的 `undo-redo-apply.ts`）。认领晚于复查，这一拍就重新暴露给 undo。
+  //（`rx-plugin-history` 的 `undo-redo-apply.ts`）。认领晚于复查，这一拍就重新暴露给 undo。
   const claimedChangeId = maxChangeIdOf(selected);
   inFlight.claim(`${namespace}:${entity}`, claimedChangeId);
   const localChanges = await queryUnpushedChanges(

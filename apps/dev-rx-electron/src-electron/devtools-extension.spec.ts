@@ -116,7 +116,7 @@ describe('devtools-extension 开发态加载闸门（US-904 阶段 D AC#45）', 
 describe('devToolsLaunchArguments（US-904 阶段 D：把授权配置带进渲染进程）', () => {
   it('把档位与写入开关编码成两条启动参数', () => {
     expect(devToolsLaunchArguments({ extensionPath: '/abs/ext', capability: 'full', mutationPolicy: 'allow' })).toEqual(
-      ['--rxdb-devtools-capability=full', '--rxdb-devtools-mutation=allow']
+      ['--rx-devtools-capability=full', '--rx-devtools-mutation=allow']
     );
   });
 
@@ -125,7 +125,7 @@ describe('devToolsLaunchArguments（US-904 阶段 D：把授权配置带进渲�
     // 少带一条会让 preload 整体不挂，档位随之失效——那才是静默降级。
     expect(
       devToolsLaunchArguments({ extensionPath: '/abs/ext', capability: 'readonly', mutationPolicy: 'omit' })
-    ).toEqual(['--rxdb-devtools-capability=readonly', '--rxdb-devtools-mutation=omit']);
+    ).toEqual(['--rx-devtools-capability=readonly', '--rx-devtools-mutation=omit']);
   });
 
   it('没开开发态 DevTools 时一条参数都不带', () => {

@@ -19,13 +19,13 @@ import type { EntityType } from '../../entity/entity.interface.js';
 import { SyncType, type EntityMetadataOptions } from '../../entity/metadata-options.interface.js';
 import { transitionMetadata } from '../../entity/metadata-transition.js';
 import { validateEntityMetadata } from '../../entity/metadata-validate.js';
-import type { RxDBSystemContribution } from '../../rxdb-plugin-system.js';
-import type { Plugin } from '../../rxdb-plugin.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import type { RxDBSystemContribution } from '../../rx-plugin-system.js';
+import type { Plugin } from '../../rx-plugin.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBError } from '../../RxDBError.js';
 import { CORE_SYSTEM_ENTITIES } from '../../system/system-entities.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 import { createMockAdapter } from '../fixtures/test-db-setup.js';
 
 const { trackRxDB } = registerRxDBTeardown();
@@ -186,7 +186,7 @@ describe('US-027 AC#5 插件贡献的系统表必须声明完整', () => {
     const contribution = {
       capability: 'undeclared',
       version: 1,
-      packageSpecifier: '@example/rxdb-plugin-undeclared',
+      packageSpecifier: '@example/rx-plugin-undeclared',
       entities: [UndeclaredProbe] as readonly EntityType[]
     } as unknown as RxDBSystemContribution;
     const plugin: Plugin = () => ({ name: 'undeclared', system: contribution, install: () => undefined });

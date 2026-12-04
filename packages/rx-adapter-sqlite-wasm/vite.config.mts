@@ -28,7 +28,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-sqlite-wasm',
+          bundleName: 'rx-adapter-sqlite-wasm',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -99,7 +99,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-adapter-sqlite-wasm',
+    name: 'rx-adapter-sqlite-wasm',
     watch: false,
     globals: true,
     testTimeout: process.env.CI ? 30000 : 5000,

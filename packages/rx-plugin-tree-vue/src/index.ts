@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-tree-vue - Vue 集成层
+ * rx-plugin-tree-vue - Vue 集成层
  *
  * 提供 `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`
  * 四个 composable，把 `@aiao/rx-plugin-tree` 注册的树查询接到 Vue 响应式系统。

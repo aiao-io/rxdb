@@ -78,12 +78,12 @@ describe('脱敏默认（AC#16）', () => {
     expect(json).toContain('*'.repeat(SECRET.length));
   });
 
-  it('[data-rxdb-replay-block] 与 record.blockSelector 合并生效：两处内容都不进事件', async () => {
+  it('[data-rx-replay-block] 与 record.blockSelector 合并生效：两处内容都不进事件', async () => {
     const recordOptions = { blockSelector: '.app-private' };
 
     const json = await recordWith(recordOptions, async () => {
       mountFixture(
-        `<div data-rxdb-replay-block>block-by-attr ${SECRET}</div><div class="app-private">block-by-app ${SECRET}</div>`
+        `<div data-rx-replay-block>block-by-attr ${SECRET}</div><div class="app-private">block-by-app ${SECRET}</div>`
       );
       // 让 rrweb 的 MutationObserver 收到这批新增节点
       await new Promise(resolve => setTimeout(resolve, 20));

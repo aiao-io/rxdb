@@ -11,9 +11,9 @@ import {
 } from '../entity/permission-rules.js';
 import { selectPrimaryAdapterKind } from '../entity/primary-adapter.js';
 import { assertMountedTableSet } from '../entity/worktree-table-set-guard.js';
-import type { RawQueryResult } from '../rxdb-adapter.js';
-import { REMOTE_ENTITY_INVALIDATED_EVENT, RemoteEntityInvalidatedEvent } from '../rxdb-events.js';
-import { getEntityMetadata, getEntityStatus, tryGetEntityStatus } from '../rxdb-utils.js';
+import type { RawQueryResult } from '../rx-adapter.js';
+import { REMOTE_ENTITY_INVALIDATED_EVENT, RemoteEntityInvalidatedEvent } from '../rx-events.js';
+import { getEntityMetadata, getEntityStatus, tryGetEntityStatus } from '../rx-utils.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import { SortOrderError } from '../sortable/sortable-error.js';
@@ -74,7 +74,7 @@ type QueryCacheSyncOptions = Extract<SyncOptions, { type: SyncType.QueryCache }>
  * 于是「只读一页」被静默翻译成全表读取，自动触底的无限滚动会一次拉完整张表；
  * 小数 / `NaN` / `Infinity` 在各适配器间行为不一致。
  *
- * 三个框架绑定层（`rxdb-angular` / `rxdb-react` / `rxdb-vue`）都只做 `?? 100`，
+ * 三个框架绑定层（`rx-angular` / `rx-react` / `rx-vue`）都只做 `?? 100`，
  * 各自补校验必然漂移，因此收在核心公开入口一次做完：非法值 fail-fast，
  * 而不是让它继续往适配器走。
  */
@@ -338,7 +338,7 @@ export class Repository<T extends EntityType, RT extends IRepository<T> = IRepos
     //
     // `?? 100` 而非 `|| 100`：`limit: 0` 的语义是「返回空集」，是合法值不是「没传」。
     // 适配器层已支持（sqlite-core 生成 `LIMIT 0`），框架绑定层也保留 0
-    // （`rxdb-react` 的 useInfiniteScroll），核心层不能在中间把它改写成 100
+    // （`rx-react` 的 useInfiniteScroll），核心层不能在中间把它改写成 100
     // 手动排序实体未给 orderBy 时补默认排序（US-028），同样只作用于本地副本
     const normalized: FindOptions<T> = normalizeManualOrderBy(getEntityMetadata(this.EntityType), {
       ...options,

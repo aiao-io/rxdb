@@ -35,7 +35,7 @@ pr: null
 快照 `45114a4aa36d2649ce281855e4beac56c6d7000c`（与发现快照 `b739b164` 相同）：
 
 - `packages/rx-plugin-sync/src/check-repository-updates.ts:145-158`：`getCallerBuckets()` 之后逐个 `getBucketSnapshotPoint()`，循环里没有错误处理。
-- `docker/sql/02-rxdb-sync-functions.sql:408-411`：`rxdb_bucket_snapshot_point` 在分区不属于调用者时 `RAISE ... insufficient_privilege`（42501）。
+- `docker/sql/02-rx-sync-functions.sql:408-411`：`rxdb_bucket_snapshot_point` 在分区不属于调用者时 `RAISE ... insufficient_privilege`（42501）。
 - 对照 `packages/rx-plugin-sync/src/bucketed-pull.ts:146-174`：拉取对每个分区 try/catch，失败记进 `failures`、`hasMore = true`，其他分区照常推进。
 - 触发：状态查询 `getCallerBuckets()` 返回 `[p, q]` → 此时 q 被撤销 → `getBucketSnapshotPoint(q)` 抛 42501 → 整个 `checkRepositoryUpdates` reject。
 
@@ -45,7 +45,7 @@ pr: null
 可选：把 PGRST202 映射成带升级提示的 `SupabaseConfigError`（比照 US-038 的能力门控），让「先升级了客户端」的报错直接指向迁移文档。
 
 不采用原方向「第一次 404 就把实体标记为非分区并缓存」：PGRST202 不只出现在旧服务端，PostgREST 的 schema cache 没刷新时同样返回；
-那时服务端已有分区实体，按非分区去拉只读 `bucket IS NULL` 的日志（`docker/sql/02-rxdb-sync-functions.sql:733`），会静默拉空并被缓存，违反「不加 fallback 兜底」。
+那时服务端已有分区实体，按非分区去拉只读 `bucket IS NULL` 的日志（`docker/sql/02-rx-sync-functions.sql:733`），会静默拉空并被缓存，违反「不加 fallback 兜底」。
 
 ## 处理记录
 
@@ -87,10 +87,10 @@ pr: null
 - 状态：Open（不变）；定级 P1 → P3
 - 结论：主体不成立，子项成立；已改写标题、锚点与正文：
   - 「新客户端对旧服务端 `pull()` 整轮抛错」是迁移文档写明的升级顺序：`website/docs/migration/supabase-sync-access.md:27`「先让应用以已登录身份同步，再更新服务端 SQL，最后升级客户端」，`:99` 原文「新客户端要用新版 SQL 的按区函数，必须在第 2 步之后升级：先升级客户端，拉取会报 `Could not find the function public.rxdb_entity_sync_info`」。与 `rxdb_backend_id` 那次同一个约定：新客户端在旧服务端上响亮报错。触发前提不成立；
-  - 原修复方向不采用：PGRST202 也出现在 PostgREST schema cache 没刷新时，那时服务端已有分区实体，按非分区拉只读 `bucket IS NULL` 的日志（`docker/sql/02-rxdb-sync-functions.sql:733`），会静默拉空并被缓存，正是「不加 fallback 兜底」要防的；
+  - 原修复方向不采用：PGRST202 也出现在 PostgREST schema cache 没刷新时，那时服务端已有分区实体，按非分区拉只读 `bucket IS NULL` 的日志（`docker/sql/02-rx-sync-functions.sql:733`），会静默拉空并被缓存，正是「不加 fallback 兜底」要防的；
   - 子项成立：`checkRepositoryUpdates` 的分区分支逐分区没有错误处理，撤销分区的竞态下整体 reject，与拉取的逐分区降级（`packages/rx-plugin-sync/src/bucketed-pull.ts:146-174`）不对称。它是一次性 Promise、下一次查询即恢复，定 P3；
   - 上一事件提到的 US-229 新 RPC 门控：比照 US-038 的「能力标志 + PGRST202 → `SupabaseConfigError`」是合理建议，属 US-229 的设计范围，不并入本记录。
-- 验证：静态阅读上述行号；对照 `git show main:docker/sql/02-rxdb-sync-functions.sql` 与 `04`：`rxdb_pull_changes`、`rxdb_mutations` 在 main 上签名相同，旧服务端只缺分区那批函数；`rxdb_server_version()`（`docker/sql/04-rxdb-utils-functions.sql:1413-1421`）返回的是 PostgreSQL 版本，不是 RxDB SQL 版本。
+- 验证：静态阅读上述行号；对照 `git show main:docker/sql/02-rx-sync-functions.sql` 与 `04`：`rxdb_pull_changes`、`rxdb_mutations` 在 main 上签名相同，旧服务端只缺分区那批函数；`rxdb_server_version()`（`docker/sql/04-rx-utils-functions.sql:1413-1421`）返回的是 PostgreSQL 版本，不是 RxDB SQL 版本。
 - 剩余事项：按「修复方向」处理逐分区的 42501（P3，排期）；PGRST202 → 配置错误的映射可选。
 
 ### EV-01a212fb69747a2f942db42d9e1b116a：修复

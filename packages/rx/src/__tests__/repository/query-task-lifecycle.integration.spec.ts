@@ -4,7 +4,7 @@ import { getFingerprintByEntities, getFingerprintPrimitive } from '../../reposit
 import type { QueryOptions } from '../../repository/QueryManager.interface.js';
 import { type MergeQueryTaskUpdateFn, type QueryManager } from '../../repository/QueryManager.js';
 import { Repository } from '../../repository/Repository.js';
-import { EntityLocalUpdatedEvent, type RxDBEntityLocalUpdatedEventData } from '../../rxdb-events.js';
+import { EntityLocalUpdatedEvent, type RxDBEntityLocalUpdatedEventData } from '../../rx-events.js';
 import { createTestDB } from '../fixtures/test-db-setup.js';
 import { Post, User } from '../fixtures/test-entities.js';
 

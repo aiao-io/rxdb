@@ -406,11 +406,11 @@ function resolveDirection(
   const allowed = DEVTOOLS_V2_MESSAGE_DIRECTIONS[type];
   if (allowed !== 'both') {
     if (requested !== undefined && requested !== allowed) {
-      throw new TypeError(`rxdb-devtools: ${type} may only travel ${allowed}`);
+      throw new TypeError(`rx-devtools: ${type} may only travel ${allowed}`);
     }
     return allowed;
   }
-  if (requested === undefined) throw new TypeError(`rxdb-devtools: ${type} requires an explicit direction`);
+  if (requested === undefined) throw new TypeError(`rx-devtools: ${type} requires an explicit direction`);
   return requested;
 }
 

@@ -484,5 +484,5 @@ export const modelEnMessages = {
 
 /** 随包分发的组件目录，应用可逐条覆盖。 */
 export const modelMessages: MessageCatalog[] = [
-  { locale: 'zh-Hans', namespace: 'rxdb-model', messages: modelZhHansMessages }
+  { locale: 'zh-Hans', namespace: 'rx-model', messages: modelZhHansMessages }
 ];

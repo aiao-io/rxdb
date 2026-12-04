@@ -18,7 +18,7 @@
     },
     "test": {
       "options": {
-        "command": "vitest --project=rxdb-adapter-electron"
+        "command": "vitest --project=rx-adapter-electron"
       }
     },
     "test-memory": {
@@ -28,7 +28,7 @@
       "executor": "nx:run-commands",
       "inputs": ["default", "^production"],
       "options": {
-        "command": "vitest --project=rxdb-adapter-electron:memory --coverage.enabled=false",
+        "command": "vitest --project=rx-adapter-electron:memory --coverage.enabled=false",
         "cwd": "packages/rx-adapter-electron"
       }
     }

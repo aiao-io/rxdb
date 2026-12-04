@@ -16,7 +16,7 @@ export default defineConfig(() => ({
     rolldownOptions: { external: ['@aiao/rx', 'rxjs'] }
   },
   test: {
-    name: 'rxdb-plugin-p2p',
+    name: 'rx-plugin-p2p',
     globals: true,
     environment: 'node',
     include: ['src/**/*.spec.ts'],

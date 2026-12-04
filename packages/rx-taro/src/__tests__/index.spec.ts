@@ -58,9 +58,9 @@ describe('rxdbTaroPlugin：weapp / tt + vite', () => {
 
     expect(opts.compiler).toEqual({ type: 'vite', vitePlugins: expect.any(Array) });
     expect(pluginNames(opts)).toEqual([
-      'aiao-rxdb-taro:subframe-glue',
-      'aiao-rxdb-taro:build-target',
-      'aiao-rxdb-taro:assets'
+      'aiao-rx-taro:subframe-glue',
+      'aiao-rx-taro:build-target',
+      'aiao-rx-taro:assets'
     ]);
   });
 
@@ -71,10 +71,10 @@ describe('rxdbTaroPlugin：weapp / tt + vite', () => {
     expect(opts.compiler).toMatchObject({ type: 'vite', extra: true });
     expect(pluginNames(opts)).toEqual([
       'user:plugin',
-      'aiao-rxdb-taro:subframe-glue',
-      'aiao-rxdb-taro:build-target',
-      'aiao-rxdb-taro:realm',
-      'aiao-rxdb-taro:assets'
+      'aiao-rx-taro:subframe-glue',
+      'aiao-rx-taro:build-target',
+      'aiao-rx-taro:realm',
+      'aiao-rx-taro:assets'
     ]);
   });
 
@@ -91,7 +91,7 @@ describe('rxdbTaroPlugin：weapp / tt + vite', () => {
   it('wasm 从 ctx.paths.appPath 解析 adapter', () => {
     const opts = build('weapp', { compiler: 'vite' }, createFakeApp());
     const compiler = opts.compiler as unknown as { vitePlugins: { name: string; generateBundle?: unknown }[] };
-    const assets = compiler.vitePlugins.find(plugin => plugin.name === 'aiao-rxdb-taro:assets');
+    const assets = compiler.vitePlugins.find(plugin => plugin.name === 'aiao-rx-taro:assets');
     const emitted: { source: unknown }[] = [];
 
     (assets?.generateBundle as (this: unknown) => void).call({

@@ -8,7 +8,7 @@ import { rxDBPluginSearch } from '@aiao/rx-plugin-search';
 import { APP_BASE_HREF } from '@angular/common';
 import { Component, inject } from '@angular/core';
 
-import { getSqliteWasmUrl } from '../../rxdb/demo-rxdb-config';
+import { getSqliteWasmUrl } from '../../rx/demo-rx-config';
 
 /**
  * 看板页（US-539 宿主半边）：`<board-shell>` 负责启动选择、备份恢复与跨页恢复门禁（US-537）。

@@ -81,6 +81,6 @@ export const assertSearchableSchemaValid = (metadatas: readonly EntityMetadata[]
   if (invalid.length === 0) return;
   const details = invalid.map(v => `  - ${v.entity}.${v.field} (type="${v.type}")`).join('\n');
   throw new Error(
-    `[rxdb-plugin-search] Invalid "searchable" declarations — only string/enum/stringArray allowed:\n${details}`
+    `[rx-plugin-search] Invalid "searchable" declarations — only string/enum/stringArray allowed:\n${details}`
   );
 };

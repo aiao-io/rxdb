@@ -441,7 +441,7 @@ describe('AdminLayout', () => {
 let constructed = 0;
 
 /** 构造次数探针：用来证明某个子树被重新创建。 */
-@Component({ selector: 'rxdb-admin-probe', changeDetection: ChangeDetectionStrategy.OnPush, template: '<i></i>' })
+@Component({ selector: 'rx-admin-probe', changeDetection: ChangeDetectionStrategy.OnPush, template: '<i></i>' })
 class ProbeComponent {
   constructor() {
     constructed += 1;
@@ -452,9 +452,9 @@ class ProbeComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminLayoutComponent, AdminPageDirective, ProbeComponent],
   template: `
-    <rxdb-admin-layout [menu]="menu" url="/entities/assets/Asset">
-      <rxdb-admin-probe *rxdbAdminPage data-testid="probe" />
-    </rxdb-admin-layout>
+    <rx-admin-layout [menu]="menu" url="/entities/assets/Asset">
+      <rx-admin-probe *rxdbAdminPage data-testid="probe" />
+    </rx-admin-layout>
   `
 })
 class StructuralPageHost {
@@ -465,9 +465,9 @@ class StructuralPageHost {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminLayoutComponent, ProbeComponent],
   template: `
-    <rxdb-admin-layout [menu]="menu" url="/entities/assets/Asset">
-      <rxdb-admin-probe data-testid="probe" />
-    </rxdb-admin-layout>
+    <rx-admin-layout [menu]="menu" url="/entities/assets/Asset">
+      <rx-admin-probe data-testid="probe" />
+    </rx-admin-layout>
   `
 })
 class ProjectedPageHost {
@@ -478,12 +478,12 @@ class ProjectedPageHost {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminLayoutComponent],
   template: `
-    <rxdb-admin-layout [menu]="menu" url="/entities/assets/Asset">
+    <rx-admin-layout [menu]="menu" url="/entities/assets/Asset">
       <i brandIcon data-testid="slot-brand"></i>
       <b data-testid="slot-start" headerStart>开始</b>
       <b data-testid="slot-end" headerEnd>结束</b>
       <p data-testid="page">页面内容</p>
-    </rxdb-admin-layout>
+    </rx-admin-layout>
   `
 })
 class SlotsHost {

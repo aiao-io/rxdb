@@ -18,11 +18,11 @@ import type {
   QueryCacheSession
 } from '../../repository/query-cache-engine.interface.js';
 import { Repository } from '../../repository/Repository.js';
-import type { IRxDBAdapter, RepositoryConstructor } from '../../rxdb-adapter.js';
-import { getEntityMetadata, uuid } from '../../rxdb-utils.js';
+import type { IRxDBAdapter, RepositoryConstructor } from '../../rx-adapter.js';
+import { getEntityMetadata, uuid } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
 import { RxDBMixedVersionedCacheTransactionError } from '../../RxDBError.js';
-import { registerRxDBTeardown } from '../fixtures/rxdb-lifecycle.js';
+import { registerRxDBTeardown } from '../fixtures/rx-lifecycle.js';
 
 @Entity({
   name: 'CachedProduct',

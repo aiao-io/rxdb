@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * rxdb-plugin-tree-react - React 集成层
+ * rx-plugin-tree-react - React 集成层
  *
  * 提供 `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`
  * 四个 hook，把 `@aiao/rx-plugin-tree` 注册的树查询接到 React 状态。

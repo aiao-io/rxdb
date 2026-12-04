@@ -6,8 +6,8 @@
 export type { GraphPath, GraphQueryResult, NeighborResult } from '@aiao/rx-plugin-graph';
 export * from './hooks';
 export * from './InfiniteScrollingList';
-export { RxDBEntityChangeDirective } from './rxdb-change-detector.directive';
-export { provideRxDB, useRxDB, useRxDBOptional, type RxDBSource } from './rxdb.provider';
+export { RxDBEntityChangeDirective } from './rx-change-detector.directive';
+export { provideRxDB, useRxDB, useRxDBOptional, type RxDBSource } from './rx.provider';
 export * from './use-action';
 export * from './use-infinite-scroll';
 export * from './use-persisted-state';

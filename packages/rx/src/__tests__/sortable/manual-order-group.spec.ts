@@ -2,7 +2,7 @@
  * @fileoverview US-028 阶段 D — 分组排序域的门面与批量行为（AC#13 后半、AC#14、AC#15、AC#16）。
  *
  * 用可空 string 列 `shelf` 作分组字段（内存仓库按 JS 比较器排序，NULL 最小）；
- * 外键分组列与两端 SQL 同序由 rxdb-test 契约套件验证。
+ * 外键分组列与两端 SQL 同序由 rx-test 契约套件验证。
  *
  * 1. 读归一化：未给 `orderBy` 时补 `[shelf asc, sortOrder asc, id asc]`；
  * 2. 缺键创建只读本组尾键：空组得 `a0`，NULL 组按 `IS NULL` 取尾，同批按组拆分、组内按批内顺序；
@@ -20,7 +20,7 @@ import { PropertyType } from '../../entity/metadata-options.interface.js';
 import type { EntityPropertyMetadataOptions } from '../../entity/property-types.interface.js';
 import { calculateOrderBy } from '../../query/query-matching.utils.js';
 import type { FindOptions } from '../../repository/query-options.interface.js';
-import { uuid } from '../../rxdb-utils.js';
+import { uuid } from '../../rx-utils.js';
 import type { RxDB } from '../../RxDB.js';
 import type { ReorderTarget } from '../../sortable/sortable.interface.js';
 import { createTestDB, stubAdapterRepository, type MockLocalAdapter } from '../fixtures/test-db-setup.js';

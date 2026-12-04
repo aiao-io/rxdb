@@ -127,7 +127,7 @@ export default defineConfig(() => ({
       provider: 'v8' as const,
       reporter: ['text', 'json', 'lcovonly'],
       include: ['src/analysis/**', 'src/utils/**', 'src/clear-db.ts'],
-      exclude: ['**/index.ts', '**/dist/**', 'src/utils/rxdb-factory.ts', 'src/utils/memory-tracker.ts']
+      exclude: ['**/index.ts', '**/dist/**', 'src/utils/rx-factory.ts', 'src/utils/memory-tracker.ts']
     }
   }
 }));

@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-search - RxDB 全局搜索插件
+ * rx-plugin-search - RxDB 全局搜索插件
  *
  * 为标注 `searchable: true` 字段的 collection 提供响应式全文检索。
  *

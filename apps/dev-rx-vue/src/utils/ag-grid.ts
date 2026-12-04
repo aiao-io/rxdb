@@ -54,7 +54,7 @@ interface GenerateAgGridContext {
 export const buildColDefs = <T extends EntityType>(EntityType: T, context: GenerateAgGridContext): ColDef<T>[] => {
   const meta = getEntityMetadata(EntityType);
   const dateFormat = new Intl.DateTimeFormat(context.locale, { dateStyle: 'medium', timeStyle: 'medium' });
-  const label = (field: string) => context.t(`common.${field}`, undefined, 'rxdb-model');
+  const label = (field: string) => context.t(`common.${field}`, undefined, 'rx-model');
   const yes = label('yes');
   const no = label('no');
   const columnDefs: ColDef<T>[] = [];

@@ -34,7 +34,7 @@ const IMPORT_DIR_ENV = 'RX_BACKUP_IMPORT_DIR';
 const CROSS_OS_PLATFORMS: readonly NodeJS.Platform[] = ['linux', 'darwin', 'win32'];
 
 /** 跨平台交换时的归档文件名：产出平台加后端。 */
-const archiveName = (platform: NodeJS.Platform, adapter: string): string => `${platform}-${adapter}.rxdb-backup`;
+const archiveName = (platform: NodeJS.Platform, adapter: string): string => `${platform}-${adapter}.rx-backup`;
 
 /** 探针键，与 `backup-probe.ts` 的 `BACKUP_PROBE_KEY` 一致；写死的理由同 `packaged-app.ts` 的 `HIDE_WINDOW_ENV`。 */
 const PROBE_KEY = '__aiaoRxdbBackupProbe__';
@@ -54,7 +54,7 @@ interface Backend {
 
 /** 两个桌面后端；落盘位置的出处见 `desktop-persistence.spec.ts` 与 `desktop-persistence-pglite.spec.ts`。 */
 const BACKENDS: readonly Backend[] = [
-  { adapter: 'sqlite-electron', env: {}, dataPath: join('rxdb-data', 'desktop_demo@0_1.sqlite3') },
+  { adapter: 'sqlite-electron', env: {}, dataPath: join('rx-data', 'desktop_demo@0_1.sqlite3') },
   { adapter: 'pglite-electron', env: { DEV_RX_PGLITE: '1' }, dataPath: join('rxdb-pglite', 'desktop_demo_pg') }
 ];
 
@@ -96,12 +96,12 @@ async function withPackagedApp<T>(
  * @throws 连接失败时带上卡片上的错误文案
  */
 async function readLaunchCount(page: Page, adapter: string): Promise<string> {
-  const status = page.getByTestId('rxdb-status');
+  const status = page.getByTestId('rx-status');
   await expect(status).not.toHaveText(/连接中/, { timeout: 60000 });
-  const failure = page.getByTestId('rxdb-error');
+  const failure = page.getByTestId('rx-error');
   if (await failure.count()) throw new Error(`本地适配器连接失败：${await failure.textContent()}`);
   await expect(status).toHaveText(/已连接/);
-  await expect(page.getByTestId('rxdb-backend')).toHaveText(adapter);
+  await expect(page.getByTestId('rx-backend')).toHaveText(adapter);
   return (await page.getByTestId('rxdb-launch-count').textContent()) ?? '';
 }
 
@@ -163,7 +163,7 @@ test.describe('打包产物的数据库备份与恢复（US-217 AC#18）', () =>
       const source = mkdtempSync(join(tmpdir(), 'dev-rx-electron-backup-src-'));
       const target = mkdtempSync(join(tmpdir(), 'dev-rx-electron-backup-dst-'));
       const archives = mkdtempSync(join(tmpdir(), 'dev-rx-electron-backup-archive-'));
-      const archivePath = join(archives, `${backend.adapter}.rxdb-backup`);
+      const archivePath = join(archives, `${backend.adapter}.rx-backup`);
 
       try {
         // 1. 源位置：照常连接（启动计数 1），再备份。归档落在 userData 之外。

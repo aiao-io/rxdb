@@ -232,7 +232,7 @@ const MAIN_TABS = `(() => {
 })()`;
 
 /** 扩展面板的 tab？看 id 前缀而非标题，避开 locale。 */
-const isRxdbTab = tab => tab.id.startsWith('tab-chrome-extension://') && /rxdb/i.test(tab.id);
+const isRxdbTab = tab => tab.id.startsWith('tab-chrome-extension://') && /rx/i.test(tab.id);
 
 const readMainTabs = async devTools => JSON.parse(await devTools.executeJavaScript(MAIN_TABS));
 

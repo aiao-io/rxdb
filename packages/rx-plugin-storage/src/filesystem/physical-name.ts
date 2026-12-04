@@ -15,7 +15,7 @@
  *
  * 长度超限时**以错误拒绝，不做哈希截断** —— 截断不可逆，会直接打破上面第一条。
  *
- * @module rxdb-plugin-storage/filesystem/physical-name
+ * @module rx-plugin-storage/filesystem/physical-name
  */
 
 import { StorageBackendError } from '../errors.js';

@@ -4,7 +4,7 @@ import { EntityMetadata } from '../entity/metadata.interface.js';
 import { FindAllOptions } from '../repository/query-options.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { tryGetEntityMetadata } from '../rxdb-utils.js';
+import { tryGetEntityMetadata } from '../rx-utils.js';
 import extractEntityTypeDependencies from './entity_type_dependencies.js';
 import { isRule, isRuleGroup } from './query-matching.utils.js';
 

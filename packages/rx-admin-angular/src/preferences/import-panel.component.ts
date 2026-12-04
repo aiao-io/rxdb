@@ -5,7 +5,7 @@ import { injectAdminShell, injectAdminText } from '../context';
  * 导入配置面板：粘贴 JSON 后应用；JSON 非法时提示并保持当前设置。
  */
 @Component({
-  selector: 'rxdb-admin-import-panel',
+  selector: 'rx-admin-import-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   template: `

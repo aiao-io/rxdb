@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import { describe, expect, it, vi } from 'vitest';
 import { appHtmlPlugin } from '../../app-html-plugin';
 import { appConfig, type AppConfig } from './app-config';
-import { createWorkbenchDatabase } from './rxdb/setup_rx';
+import { createWorkbenchDatabase } from './rx/setup_rx';
 import { createWorkbenchShell } from './shell/workbench-shell';
 
 const customConfig: AppConfig = {

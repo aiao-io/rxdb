@@ -64,7 +64,7 @@ import {
   EntityLocalCreatedEvent,
   REMOTE_ENTITY_INVALIDATED_EVENT,
   RxDBEvent
-} from '../../rxdb-events.js';
+} from '../../rx-events.js';
 
 describe('RxDBTabsGateway', () => {
   beforeEach(() => {

@@ -299,7 +299,7 @@ fn entry_kind(is_directory: bool) -> &'static str {
 /// （`PermissionDenied` / `IsADirectory` / `NotADirectory`），而 macOS 上开一个目录甚至
 /// 会先成功。调用方在协议这一层已经知道类型（服务层的 `clear()` 按 `entry.kind` 分派），
 /// 撞上类型不符只说明它的模型与盘上真实情况漂移了——那要出声，且不能顺手动掉另一种条目。
-/// 跨后端判据见 `rxdb-plugin-storage` 的 `storage-backend-parity.suite.ts`。
+/// 跨后端判据见 `rx-plugin-storage` 的 `storage-backend-parity.suite.ts`。
 ///
 /// 目标不存在时静默放行，把定性权交回调用点：删除据此保持幂等，读则照常走到 `File::open`
 /// 报 `file_not_found`。

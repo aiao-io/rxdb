@@ -333,7 +333,7 @@ mod tests {
     /// 用线程去撞这个窗口是撞不稳的，而这条缝本来就窄。
     #[test]
     fn closes_a_session_whose_window_died_while_the_open_was_in_flight() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let request = json!({ "kind": "file.open" });
 
@@ -355,7 +355,7 @@ mod tests {
     /// 分流错了不会「报个错」，而是把一条文件请求送进 SQLite——所以两个方向都要断言。
     #[test]
     fn routes_each_protocol_to_its_own_host() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
 
         let file_session = router.handle(&json!({ "kind": "file.open" }));
@@ -381,7 +381,7 @@ mod tests {
     /// 而 SQLite 的 WAL / journal 文件恰好是靠文件名约定被识别的。
     #[test]
     fn keeps_the_two_storage_roots_apart() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let session = router.handle(&json!({ "kind": "file.open" }))["result"]["sessionId"]
             .as_str()
@@ -406,7 +406,7 @@ mod tests {
     /// 「`lockAcquire` 再也不返回」——与死锁不可区分，且没有任何超时会把它解开。
     #[test]
     fn reclaims_a_dead_window_sessions_and_frees_its_locks() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let dead = open_file_session(&router, "main");
         let alive = open_file_session(&router, "second");
@@ -434,7 +434,7 @@ mod tests {
     /// 回收只能针对那一个窗口：连坐会把还活着的窗口的连接一起关掉。
     #[test]
     fn leaves_the_sql_sessions_of_other_windows_alone() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         open_sql_session(&router, "main", "main.sqlite3");
         open_sql_session(&router, "second", "second.sqlite3");
@@ -452,7 +452,7 @@ mod tests {
     /// 那张表就成了另一处只增不减的泄漏，窗口销毁时还要拿着一堆早已作废的 id 各关一遍。
     #[test]
     fn forgets_a_session_the_renderer_closed_itself() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let session = open_file_session(&router, "main");
         assert_eq!(router.owned_session_count("main"), 1);
@@ -469,7 +469,7 @@ mod tests {
     /// 另一个窗口拿到它之后必须什么都做不了——尤其是不能关掉别人正在用的连接。
     #[test]
     fn refuses_a_sql_session_owned_by_another_window() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let session = open_sql_session(&router, "main", "main.sqlite3");
 
@@ -496,7 +496,7 @@ mod tests {
     /// 文件侧同理，而且更危险：一把跨窗口 `lockRelease` 能放掉别人正持有的独占锁。
     #[test]
     fn refuses_a_file_session_owned_by_another_window() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let session = open_file_session(&router, "main");
 
@@ -521,7 +521,7 @@ mod tests {
     /// renderer 侧按 `session_closed` 重连，按 `permission_denied` 则是放弃。
     #[test]
     fn still_answers_an_unknown_session_with_session_closed() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let response = router.handle_owned(
             &json!({ "kind": "version", "sessionId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301" }),
@@ -535,7 +535,7 @@ mod tests {
     /// 变更事件按 owner 定向投递，所以路由器必须能反查一个会话属于哪个窗口。
     #[test]
     fn reports_which_window_owns_a_session() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let session = open_sql_session(&router, "main", "main.sqlite3");
 
@@ -555,7 +555,7 @@ mod tests {
     /// 未知 kind 落到 SQL 侧后必须报协议违规，而不是被当成一条 `execute`。
     #[test]
     fn refuses_a_kind_that_belongs_to_neither_protocol() {
-        let root = std::env::temp_dir().join(format!("rxdb-router-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("rx-router-{}", uuid::Uuid::new_v4()));
         let router = router(&root);
         let response = router.handle(&json!({ "kind": "file.explode", "sessionId": "x" }));
         assert_eq!(response["kind"], "error");

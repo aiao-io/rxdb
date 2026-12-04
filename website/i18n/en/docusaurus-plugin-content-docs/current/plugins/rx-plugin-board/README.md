@@ -56,7 +56,7 @@ React example. Keep `options` as a stable reference outside the component:
 import type { BoardShellOptions } from '@aiao/rx-plugin-board';
 import { BoardShell } from '@aiao/rx-plugin-board-react';
 import '@aiao/rx-plugin-board-react/board-view.css';
-import { createRxdb } from './board-rxdb';
+import { createRxdb } from './board-rx';
 
 const options: BoardShellOptions = { createRxdb, adapterName: 'sqlite-wasm' };
 

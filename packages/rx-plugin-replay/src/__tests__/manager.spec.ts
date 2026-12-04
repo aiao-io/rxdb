@@ -34,7 +34,7 @@ const replayError = (code: RxDBReplayErrorCode) =>
   expect.objectContaining({
     name: 'RxDBReplayError',
     code,
-    message: expect.stringMatching(/^\[rxdb-plugin-replay\] (?!\[rxdb-plugin-replay\])/)
+    message: expect.stringMatching(/^\[rx-plugin-replay\] (?!\[rx-plugin-replay\])/)
   });
 
 let app: RxDB | undefined;
@@ -90,7 +90,7 @@ describe('start()', () => {
     expect(await firstValueFrom(db.replay.state$)).toEqual({ kind: 'recording', sessionId });
     expect(await db.replay.listSessions()).toEqual([expect.objectContaining({ id: sessionId, status: 'recording' })]);
     expect(rrweb.current?.record).toHaveBeenCalledWith(
-      expect.objectContaining({ maskAllInputs: true, blockSelector: '.secret, [data-rxdb-replay-block]' })
+      expect.objectContaining({ maskAllInputs: true, blockSelector: '.secret, [data-rx-replay-block]' })
     );
   });
 
@@ -249,7 +249,7 @@ describe('读取与管理', () => {
     const exported = await db.replay.exportSession(sessionId);
 
     expect(exported).toEqual({
-      format: 'aiao-rxdb-replay-session',
+      format: 'aiao-rx-replay-session',
       version: 1,
       session: expect.objectContaining({ id: sessionId, status: 'stopped', eventCount: 1 }),
       events: [domEvent(0, 1_000)]

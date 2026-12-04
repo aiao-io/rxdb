@@ -281,8 +281,8 @@ const englishCopy: Readonly<Record<string, string>> = {
   '4. 复用同一套查询语义': '4. Reuse one set of query semantics',
   '三个框架共享模型与查询语义，差异集中在各自的 UI 绑定 API。':
     'All three frameworks share model and query semantics; the differences stay in their UI binding APIs.',
-  '# rxdb.config.ts 声明实体文件（entities）与输出目录（outDir），见「客户端生成」文档':
-    '# rxdb.config.ts declares the entity files (entities) and the output directory (outDir)',
+  '# rx.config.ts 声明实体文件（entities）与输出目录（outDir），见「客户端生成」文档':
+    '# rx.config.ts declares the entity files (entities) and the output directory (outDir)',
   '# 输出内容包括：': '# Generated output includes:',
   '# - 实体类型与静态类型映射': '# - Entity types and static type mappings',
   '# - Repository 查询方法签名': '# - Repository query method signatures',

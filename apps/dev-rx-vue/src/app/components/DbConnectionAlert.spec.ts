@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
-import { dbConnectionError } from '../rxdb/db-connection';
+import { dbConnectionError } from '../rx/db-connection';
 import DbConnectionAlert from './DbConnectionAlert.vue';
 
 /**

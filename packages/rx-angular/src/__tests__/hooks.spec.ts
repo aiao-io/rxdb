@@ -141,7 +141,7 @@ describe('hooks', () => {
       }
     );
 
-    // React (rxdb-react/src/hooks.ts) 与 Vue (rxdb-vue/src/hooks.ts) 的 isLoading 初值都是 true
+    // React (rx-react/src/hooks.ts) 与 Vue (rx-vue/src/hooks.ts) 的 isLoading 初值都是 true
     it('reports isLoading as true before the first emission, matching React and Vue', () => {
       MockEntity.get.mockReturnValue(new Subject().asObservable());
 

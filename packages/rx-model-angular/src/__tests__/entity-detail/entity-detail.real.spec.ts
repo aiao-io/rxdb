@@ -9,7 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { EntityDetailComponent, type EntityDetailDialogData } from '../../entity-detail/entity-detail';
 import { EntityListComponent } from '../../entity-list/entity-list.component';
 import { QueryTableComponent } from '../../entity-table/query-table/query-table.component';
-import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rxdb';
+import { createInMemoryRxdb, IN_MEMORY_ADAPTER_NAME, InMemoryRxDBAdapter } from '../testing/in-memory-rx';
 
 // entity-detail 模板按 tab 类型导入 EntityListComponent（其模块图里有实体表格 → VTable），
 // 引擎打桩与其余表格 spec 同口径（真实组件代码照常执行）。

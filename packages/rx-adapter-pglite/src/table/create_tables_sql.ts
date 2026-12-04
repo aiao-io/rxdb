@@ -115,7 +115,7 @@ export async function create_tables_statements<T extends EntityType>(
       //
       // 库停在非根分支时（`RxDB.#ensureEntityTables` 补建缺失实体表），由调用方
       // `RxDBAdapterPGlite.createTables` 在这批语句跑完之后、同一个事务里按当前分支重挂一次
-      // ——PG 侧**没有** sqlite 那样的每事务自愈（事务只设 `rxdb.transaction_id`，不碰分支），
+      // ——PG 侧**没有** sqlite 那样的每事务自愈（事务只设 `rx.transaction_id`，不碰分支），
       // 这一步漏掉就会让新实体的变更一直记在 `main` 名下，直到下次切分支。
       const triggerSQL = generate_trigger_sql(metadata, {
         branchId: MAIN_BRANCH_ID,

@@ -18,7 +18,7 @@ npm i -D @aiao/rx-client-generator
 
 ## 用法一：命令行
 
-1. 新建配置文件 `rxdb.config.ts`
+1. 新建配置文件 `rx.config.ts`
 
 ```ts
 import path from 'node:path';
@@ -39,13 +39,13 @@ export default [
 
 ```bash
 # node / bun / pnpm script 均可
-node node_modules/@aiao/rx-client-generator/dist/cli.js ./rxdb.config.ts
+node node_modules/@aiao/rx-client-generator/dist/cli.js ./rx.config.ts
 
 # 或直接使用包内 CLI（已暴露 shebang）
-npx @aiao/rx-client-generator ./rxdb.config.ts
+npx @aiao/rx-client-generator ./rx.config.ts
 ```
 
-参考示例：`packages/rx-test/rxdb.config.ts`。
+参考示例：`packages/rx-test/rx.config.ts`。
 
 ## 用法二：Vite 插件
 
@@ -115,4 +115,4 @@ Todo.find({
 ## 参考
 
 - 包源码：`packages/rx-client-generator`
-- 示例配置：`packages/rx-test/rxdb.config.ts`
+- 示例配置：`packages/rx-test/rx.config.ts`

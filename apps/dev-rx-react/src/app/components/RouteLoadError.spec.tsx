@@ -2,7 +2,7 @@ import type { RxDB } from '@aiao/rx';
 import { render, screen } from '@testing-library/react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { connectLocalAdapter, setDbConnectionError } from '../rxdb/db-connection';
+import { connectLocalAdapter, setDbConnectionError } from '../rx/db-connection';
 import { RouteLoadError } from './RouteLoadError';
 
 /**

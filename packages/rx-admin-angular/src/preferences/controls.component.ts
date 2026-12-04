@@ -20,7 +20,7 @@ export const STACKED_KINDS: ReadonlySet<ResolvedControl['kind']> = new Set([
  * 数字控件：输入过程只改草稿，失焦或回车才提交（并夹取）；清空可空数字写 `null`，非法输入还原。
  */
 @Component({
-  selector: 'rxdb-admin-number-control',
+  selector: 'rx-admin-number-control',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   template: `
@@ -91,7 +91,7 @@ export class AdminNumberControlComponent {
  * 文本控件：输入过程只改草稿，失焦（值有变化时）或回车提交。
  */
 @Component({
-  selector: 'rxdb-admin-text-control',
+  selector: 'rx-admin-text-control',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   template: `
@@ -136,7 +136,7 @@ export class AdminTextControlComponent {
  * 按控件种类渲染一行设置的输入部分。
  */
 @Component({
-  selector: 'rxdb-admin-row-control',
+  selector: 'rx-admin-row-control',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdminNumberControlComponent,

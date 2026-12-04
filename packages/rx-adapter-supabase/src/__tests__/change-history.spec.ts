@@ -95,7 +95,7 @@ describe.skipIf(!SUPABASE_URL || !SUPABASE_KEY)('远端变更历史（US-229）'
       { id: tenantA, name: `US-229 ${runId} A` },
       { id: tenantB, name: `US-229 ${runId} B` }
     ]);
-    expect(tenantError, 'demo_tenants 缺失：先用 nx run rxdb-adapter-supabase:test-env 初始化测试栈').toBeNull();
+    expect(tenantError, 'demo_tenants 缺失：先用 nx run rx-adapter-supabase:test-env 初始化测试栈').toBeNull();
     const { error: memberError } = await service.from('demo_tenant_members').insert([
       { user_id: alice, tenant_id: tenantA, permissions: EDITOR },
       { user_id: bob, tenant_id: tenantB, permissions: EDITOR },

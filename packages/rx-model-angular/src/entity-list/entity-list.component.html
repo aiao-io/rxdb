@@ -85,7 +85,7 @@
           <div
             class="border-base-300 bg-base-100 max-h-[70dvh] max-w-[calc(100vw-1rem)] overflow-auto rounded-lg border p-3 shadow-lg"
           >
-            <rxdb-query-builder
+            <rx-query-builder
               [fields]="queryBuilderFields()"
               [initialQuery]="$any(filterQuery())"
               (queryChange)="onQueryChange($event)"
@@ -157,7 +157,7 @@
 <div class="min-h-0 flex-1">
   @if (isBrowser) {
     @for (key of [namespace() + ':' + name() + ':' + viewState().groupBy]; track key) {
-      <rxdb-query-table
+      <rx-query-table
         [columns]="tableColumns()"
         [filteredCount]="filteredCount()"
         [loading]="isInitialLoading()"
@@ -180,7 +180,7 @@
             <span class="text-base-content/40 text-sm">{{ t('text.0d4d0cde26', { p0: displayName() }) }}</span>
           }
         </div>
-      </rxdb-query-table>
+      </rx-query-table>
     }
   }
 </div>
@@ -209,7 +209,7 @@
 
 <!-- M2M Selection Dialog Template -->
 <ng-template #deleteConfirmTpl>
-  <rxdb-entity-dialog [title]="t('text.fe43bc43c2')" (closeRequested)="cancelDelete()">
+  <rx-entity-dialog [title]="t('text.fe43bc43c2')" (closeRequested)="cancelDelete()">
     <p class="text-sm">{{ t('text.2ec52fff03', { p0: displayName() }) }}</p>
     <div class="flex justify-end gap-2 pt-3">
       <button class="btn btn-sm" (click)="cancelDelete()" type="button">{{ t('common.cancel') }}</button>
@@ -217,12 +217,12 @@
         {{ t('common.delete') }}
       </button>
     </div>
-  </rxdb-entity-dialog>
+  </rx-entity-dialog>
 </ng-template>
 
 <ng-template #m2mSelectTpl>
-  <rxdb-entity-dialog [title]="t('text.7a8a11ead5') + displayName()" (closeRequested)="m2mCancelSelection()">
-    <rxdb-entity-list
+  <rx-entity-dialog [title]="t('text.7a8a11ead5') + displayName()" (closeRequested)="m2mCancelSelection()">
+    <rx-entity-list
       [alreadyLinkedIds]="m2mAlreadyLinkedIds()"
       [mode]="'select'"
       [name]="name()"
@@ -230,5 +230,5 @@
       (selectionCancelled)="m2mCancelSelection()"
       (selectionConfirmed)="onM2mSelectionConfirmed($event)"
     />
-  </rxdb-entity-dialog>
+  </rx-entity-dialog>
 </ng-template>

@@ -23,7 +23,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-supabase',
+          bundleName: 'rx-adapter-supabase',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -88,7 +88,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-adapter-supabase',
+    name: 'rx-adapter-supabase',
     watch: false,
     globals: true,
     testTimeout: 10000,

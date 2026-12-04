@@ -2,8 +2,8 @@ import { EntityType, RxDBEntityId } from '../entity/entity.interface.js';
 import { FindAllOptions, OrderBy } from '../repository/query-options.interface.js';
 import { RuleGroup } from '../repository/query.interface.js';
 import { QueryTask } from '../repository/QueryTask.js';
-import { RxDBEntityLocalUpdatedEventData } from '../rxdb-events.js';
-import { tryGetEntityStatus } from '../rxdb-utils.js';
+import { RxDBEntityLocalUpdatedEventData } from '../rx-events.js';
+import { tryGetEntityStatus } from '../rx-utils.js';
 import { calculateOrderBy, isEntityMatchWhere } from './query-matching.utils.js';
 import { isStaleEventPayload } from './stale-event.utils.js';
 

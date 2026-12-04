@@ -56,7 +56,7 @@ const IMPORT_DIR_ENV = 'RX_BACKUP_IMPORT_DIR';
 const CROSS_OS_PLATFORMS: readonly NodeJS.Platform[] = ['linux', 'darwin', 'win32'];
 
 /** 跨平台交换时的归档文件名：产出平台加后端，与 Electron 的两份归档放进同一个目录也不冲突。 */
-const archiveName = (platform: NodeJS.Platform): string => `${platform}-sqlite-tauri.rxdb-backup`;
+const archiveName = (platform: NodeJS.Platform): string => `${platform}-sqlite-tauri.rx-backup`;
 
 /** 把失败报告里的原因带进断言消息。 */
 const because = (run: SelfCheckRun): string => run.report.message ?? '(报告里没有原因)';
@@ -106,7 +106,7 @@ describe('打包产物的数据库备份与恢复（US-217 AC#18）', () => {
     const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-backup-'));
     const source = join(workspace, 'source-data');
     const target = join(workspace, 'target-data');
-    const archivePath = join(workspace, 'desktop_demo.rxdb-backup');
+    const archivePath = join(workspace, 'desktop_demo.rx-backup');
     mkdirSync(source);
     mkdirSync(target);
 
@@ -148,7 +148,7 @@ describe('打包产物的数据库备份与恢复（US-217 AC#18）', () => {
     const workspace = mkdtempSync(join(realpathSync(tmpdir()), 'rxdb-tauri-backup-misconfig-'));
     const dataDir = join(workspace, 'app-data');
     const reportPath = join(workspace, 'never-written.json');
-    const archivePath = join(workspace, 'existing.rxdb-backup');
+    const archivePath = join(workspace, 'existing.rx-backup');
     mkdirSync(dataDir);
     writeFileSync(archivePath, 'stale');
 

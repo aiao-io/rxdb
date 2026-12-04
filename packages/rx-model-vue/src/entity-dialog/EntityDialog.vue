@@ -9,7 +9,7 @@ import { useModelI18n } from '../i18n';
  * 对齐 Angular 侧 `EntityDialogComponent`（CDK Dialog 语境）的行为：
  * - 对话框语境（注入了 {@link ENTITY_DIALOG_CONTEXT}）渲染标题栏（标题拖拽 + 全屏切换 + 关闭）
  *   与 8 向缩放把手；裸用（无对话框语境）只投影内容；
- * - 全屏切换写入面板（`.rxdb-dialog-pane`）内联样式，可还原；
+ * - 全屏切换写入面板（`.rx-dialog-pane`）内联样式，可还原；
  * - 边缘拖拽缩放与标题拖拽走真实 mousedown / mousemove / mouseup 事件链，最小宽高 400 / 300。
  */
 import { inject, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -39,7 +39,7 @@ let savedPaneState: { left: string; top: string; width: string; height: string }
 /** 拖拽（标题栏把手）活动句柄，卸载时收尾。 */
 let dragCleanup: (() => void) | null = null;
 
-const findPane = (): HTMLElement | null => rootEl.value?.closest<HTMLElement>('.rxdb-dialog-pane') ?? null;
+const findPane = (): HTMLElement | null => rootEl.value?.closest<HTMLElement>('.rx-dialog-pane') ?? null;
 
 /** 关闭：先请求宿主（closeRequested），再关对话框语境。 */
 const close = (): void => {
@@ -182,7 +182,7 @@ defineExpose({
 <template>
   <div
     ref="rootEl"
-    class="rxdb-entity-dialog"
+    class="rx-entity-dialog"
   >
     <!-- Resize handles -->
     <template v-if="isInDialog">
@@ -286,7 +286,7 @@ defineExpose({
 </template>
 
 <style scoped>
-.rxdb-entity-dialog {
+.rx-entity-dialog {
   display: flex;
   flex-direction: column;
   height: 100%;

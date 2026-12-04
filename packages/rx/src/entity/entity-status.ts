@@ -1,7 +1,7 @@
 import { isEqual, pick } from '@aiao/utils';
 import { shareReplay, Subject } from 'rxjs';
 import { RxDB } from '../RxDB.js';
-import { getEntityStatus } from '../rxdb-utils.js';
+import { getEntityStatus } from '../rx-utils.js';
 import { getRxDBEntityIdentityKey } from '../system/change-codec.js';
 import type { WorktreeTableSet } from '../system/worktree-table-set.js';
 import { EntityPatch, IEntityStatus } from './entity-status.interface.js';

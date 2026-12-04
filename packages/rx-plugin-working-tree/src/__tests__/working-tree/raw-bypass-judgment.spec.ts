@@ -504,7 +504,7 @@ describe('物理表名 — SQLite 家族把 schema 折进名字里（适配器�
   });
 
   it('别名不会把 `$` 变成一把钝刀：FTS 影子表与同前缀表都不受影响', () => {
-    // `_fts_<物理表名>`（rxdb-plugin-search）按 `$` 切一刀正好得到 `conformance_notes`。
+    // `_fts_<物理表名>`（rx-plugin-search）按 `$` 切一刀正好得到 `conformance_notes`。
     // 登记别名而不是切分隔符，正是为了让这条继续落 `out_of_domain`。
     expect(allowanceFor(`INSERT INTO "_fts_public$conformance_notes" (rowid) VALUES (1)`, physicalContext())).toEqual({
       kind: 'allow',

@@ -15,6 +15,6 @@ export function useModelI18n() {
   };
   return {
     runtime: modelRuntime,
-    t: (key: string, params?: Record<string, unknown>): string => binding.t(key, params, 'rxdb-model')
+    t: (key: string, params?: Record<string, unknown>): string => binding.t(key, params, 'rx-model')
   };
 }

@@ -23,7 +23,7 @@ import type {
 } from '@aiao/rx-plugin-search';
 
 /**
- * Angular 集成 - rxdb-plugin-search
+ * Angular 集成 - rx-plugin-search
  *
  * 提供 `useSearch()`，将 `SearchHandle` 的 Observable 流桥接到 Angular signal，
  * 并在宿主组件销毁时自动释放 handle（通过 `DestroyRef`）。

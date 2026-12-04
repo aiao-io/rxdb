@@ -6,8 +6,8 @@ import { BehaviorSubject, distinctUntilChanged, firstValueFrom, type Observable 
 import { getEntityAccessScope } from '../entity/entity-permissions.js';
 import { isNetworkError } from '../repository/network-error.js';
 import type { FindOptions } from '../repository/query-options.interface.js';
-import type { RxDBAdapterLocalBase } from '../rxdb-adapter.js';
-import { getEntityMetadata } from '../rxdb-utils.js';
+import type { RxDBAdapterLocalBase } from '../rx-adapter.js';
+import { getEntityMetadata } from '../rx-utils.js';
 import type { RxDB } from '../RxDB.js';
 import { RxDBError, RxDBReadOnlyError } from '../RxDBError.js';
 import type { CallerIdentityReporter } from '../system/identity-binding.js';

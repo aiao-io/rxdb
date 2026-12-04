@@ -214,7 +214,7 @@ test.describe('模型驱动数据工作台', () => {
 
     await page.getByRole('button', { name: '筛选' }).click();
     await page.getByRole('button', { name: '添加第一个条件' }).click();
-    const rule = page.locator('.rxdb-query-rule').first();
+    const rule = page.locator('.rx-query-rule').first();
     await rule.locator('button[popovertarget]').first().click();
     await page.locator('[role="treeitem"][id$="-item-name"]').click();
     await rule.locator('button[popovertarget]').nth(1).click();
@@ -239,7 +239,7 @@ test.describe('模型驱动数据工作台', () => {
 
     await page.getByRole('button', { name: '筛选' }).click();
     await page.getByRole('button', { name: '添加第一个条件' }).click();
-    const rule = page.locator('.rxdb-query-rule').first();
+    const rule = page.locator('.rx-query-rule').first();
     await rule.locator('button[popovertarget]').first().click();
     await page.locator('[role="treeitem"][id$="-item-category"]').click();
     await page.locator('[role="treeitem"][id$="-item-category.name"]').click();

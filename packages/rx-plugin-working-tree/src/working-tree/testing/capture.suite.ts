@@ -605,7 +605,7 @@ const injectMetadataOnlyBranch = async (database: RxDB): Promise<string> => {
  *
  * 页 payload 不参与投影：本节只问屏障里的写会不会被当成用户编辑，不问来源怎么把 payload
  * 翻成行——那是官方同步来源（`@aiao/rx-plugin-sync`）自己的事，真实后端的端到端回归在
- * `rxdb-adapter-sqlite-wasm` 的 `branch-materialization-sync.spec.ts`。
+ * `rx-adapter-sqlite-wasm` 的 `branch-materialization-sync.spec.ts`。
  */
 const singleNoteMaterializationSource = (title: string): BranchMaterializationSource => {
   const entity = getEntityMetadata(ConformanceNote).name;

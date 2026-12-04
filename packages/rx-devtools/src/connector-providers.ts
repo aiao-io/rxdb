@@ -33,8 +33,8 @@ import type {
   DevToolsProviderRuntime
 } from './provider/descriptor.js';
 import type { DevToolsProvider } from './provider/types.js';
-import type { DevToolsRxdbDatabaseProvider } from './rxdb/database-provider.js';
-import { createDevToolsRxdbDatabaseProvider } from './rxdb/database-provider.js';
+import type { DevToolsRxdbDatabaseProvider } from './rx/database-provider.js';
+import { createDevToolsRxdbDatabaseProvider } from './rx/database-provider.js';
 import type { DevToolsMutationPolicy } from './v2/authorization.js';
 import { DEVTOOLS_BROWSER_OPFS_MAX_TRANSFER_BYTES } from './v2/constants.js';
 import type { DevToolsProviderRegistry } from './v2/endpoint.js';

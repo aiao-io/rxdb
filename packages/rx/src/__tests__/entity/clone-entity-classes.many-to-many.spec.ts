@@ -18,7 +18,7 @@ import {
   SyncType,
   type EntityRelationManyToManyMetadata
 } from '../../entity/metadata-options.interface.js';
-import { getEntityMetadata } from '../../rxdb-utils.js';
+import { getEntityMetadata } from '../../rx-utils.js';
 import { RxDB } from '../../RxDB.js';
 
 @Entity({

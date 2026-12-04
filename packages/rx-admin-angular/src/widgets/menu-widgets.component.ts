@@ -26,7 +26,7 @@ function localeLabel(locale: string): string {
  * 语言切换：列出运行时的可用语言，选择后写入偏好。只有一种语言时不渲染。
  */
 @Component({
-  selector: 'rxdb-admin-language-widget',
+  selector: 'rx-admin-language-widget',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon],
   host: { style: 'display: contents' },
@@ -83,7 +83,7 @@ export class AdminLanguageWidgetComponent {
  * 时区切换：按地理分组列出常用时区、各自当前时间与 UTC 偏移，每 30 秒刷新一次时间。
  */
 @Component({
-  selector: 'rxdb-admin-timezone-widget',
+  selector: 'rx-admin-timezone-widget',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon],
   host: { style: 'display: contents' },

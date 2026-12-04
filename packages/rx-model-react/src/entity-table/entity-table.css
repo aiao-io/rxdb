@@ -2,7 +2,7 @@
  * 实体表格样式（Angular `entity-table.component.scss` 的移植）。
  */
 
-.rxdb-entity-table {
+.rx-entity-table {
   display: block;
   width: 100%;
   height: 100%;

@@ -92,14 +92,14 @@ const requireBinary = (): string => {
   if (existsSync(HOST_BINARY)) return HOST_BINARY;
   throw new Error(
     `the conformance host binary is missing at ${HOST_BINARY}; ` +
-      `run \`pnpm nx run rxdb-adapter-tauri:build-test-host\` (the test-conformance target does this for you)`
+      `run \`pnpm nx run rx-adapter-tauri:build-test-host\` (the test-conformance target does this for you)`
   );
 };
 
 /**
  * 启动 stdio 宿主进程。
  *
- * @param root - 数据库根目录，宿主会在其下建 `rxdb-data/`
+ * @param root - 数据库根目录，宿主会在其下建 `rx-data/`
  * @param env - 追加到宿主进程的环境变量，用于打开宿主自己的测试开关
  *   （目前只有 `RX_HOST_STDIO_PROTOCOL_VERSION`，见 `rust/src/bin/rxdb_host_stdio.rs`）。
  *   省略即完全继承当前进程的环境。
@@ -276,5 +276,5 @@ export function createRustHostTransport(
  * @returns 物理文件路径
  */
 export function rustDatabasePath(root: string, databaseName: string): string {
-  return join(root, 'rxdb-data', databaseName);
+  return join(root, 'rx-data', databaseName);
 }

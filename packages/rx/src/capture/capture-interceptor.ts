@@ -5,7 +5,7 @@
  * @remarks
  * **为什么是包装而不是「基类里写一个具体方法调 protected abstract 原语」。**
  * 那个模板方法形态需要把抽象原语改名（`transaction` → `runTransaction` 之类），而
- * `capture-mount-points.spec.ts` 的漂移比对读的是 `rxdb-adapter.ts` 的**真实源码文本**：
+ * `capture-mount-points.spec.ts` 的漂移比对读的是 `rx-adapter.ts` 的**真实源码文本**：
  * 它要求 `RxDBAdapterLocalBase` 上仍然存在形参名逐字为 `(fun, transactionLog)` 的两条
  * `abstract transaction` 声明。改名之后那条比对查不到声明，而它恰恰是「挂载点没被悄悄摘掉」
  * 的唯一机器化证据。所以抽象声明**一个字都不动**，拦截发生在实例上。
@@ -27,7 +27,7 @@
  */
 
 import type { Observable } from 'rxjs';
-import type { SwitchBranchOptions, TransactionFun } from '../rxdb-adapter.js';
+import type { SwitchBranchOptions, TransactionFun } from '../rx-adapter.js';
 import type { SwitchVersionActions } from '../sync-contract/VersionManager.interface.js';
 import type { RxDBChange } from '../system/change.js';
 import { WORKING_TREE_CAPTURE_MOUNT_POINT_METHODS } from './capture-mount-points.js';

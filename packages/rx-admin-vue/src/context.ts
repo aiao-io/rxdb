@@ -2,7 +2,7 @@ import type { AdminShell, ReadableStore } from '@aiao/rx-admin';
 import { inject, onScopeDispose, shallowRef, type Component, type InjectionKey, type Ref, type ShallowRef } from 'vue';
 
 /** 外壳的注入键，只在包内使用：Provider 提供、各组件经 {@link useAdminShell} 读取。 */
-export const ADMIN_SHELL_KEY: InjectionKey<AdminShell<Component>> = Symbol('rxdb-admin-shell');
+export const ADMIN_SHELL_KEY: InjectionKey<AdminShell<Component>> = Symbol('rx-admin-shell');
 
 /**
  * 读取最近的外壳。

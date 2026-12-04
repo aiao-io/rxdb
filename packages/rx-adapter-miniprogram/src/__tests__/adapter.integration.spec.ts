@@ -94,7 +94,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
 
     const databaseFiles = readdirSync(databaseRoot);
     expect(databaseFiles).toHaveLength(1);
-    expect(databaseFiles[0]).toMatch(/^rxdb-adapter-integration.*\.sqlite$/);
+    expect(databaseFiles[0]).toMatch(/^rx-adapter-integration.*\.sqlite$/);
 
     const second = await connectAdapter('adapter-integration', options);
     const rows = await second.adapter.query('SELECT title FROM probe ORDER BY id;');
@@ -125,7 +125,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
     await first.rxdb.disconnectAll();
 
     expect(readdirSync(join(userDataPath, 'rxdb-wa-sqlite'))).toEqual([
-      expect.stringMatching(/^rxdb-adapter-host.*\.sqlite$/)
+      expect.stringMatching(/^rx-adapter-host.*\.sqlite$/)
     ]);
 
     const second = await connectAdapter('adapter-host', options);
@@ -159,7 +159,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
     ).resolves.toBeUndefined();
     await expect(
       client.init('client-identity', { host: createHost(`${userDataPath}/other`), moduleFactory, wasmRuntime })
-    ).rejects.toThrow('rxdb-adapter-miniprogram conflicting initialization: userDataPath');
+    ).rejects.toThrow('rx-adapter-miniprogram conflicting initialization: userDataPath');
     // 布局按值比较：显式 single 等同缺省，换成分块则指向不兼容的文件
     await expect(
       client.init('client-identity', {
@@ -174,7 +174,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
         moduleFactory,
         wasmRuntime
       })
-    ).rejects.toThrow('rxdb-adapter-miniprogram conflicting initialization: fileLayout');
+    ).rejects.toThrow('rx-adapter-miniprogram conflicting initialization: fileLayout');
     // wasm 路径按解析后的值比较：宿主默认路径与显式传入的同一路径等价
     await expect(
       client.init('client-identity', {
@@ -189,7 +189,7 @@ describe('RxDBAdapterWaSqliteMiniProgram', () => {
         moduleFactory,
         wasmRuntime
       })
-    ).rejects.toThrow('rxdb-adapter-miniprogram conflicting initialization: wasmPath');
+    ).rejects.toThrow('rx-adapter-miniprogram conflicting initialization: wasmPath');
     await client.disconnect();
   });
 });

@@ -2,7 +2,7 @@
  * @fileoverview 手动排序单测共用的内存仓库与断言（US-028）
  *
  * 内存仓库的 `find` 照核心同源的 `isEntityMatchWhere` / `calculateOrderBy` 过滤排序，
- * 读尾键、读邻居、复核相邻因此都真实走过一遍；「两端 SQL 同序」与并发由 rxdb-test 契约套件验证。
+ * 读尾键、读邻居、复核相邻因此都真实走过一遍；「两端 SQL 同序」与并发由 rx-test 契约套件验证。
  * 行与实体共享实例；与真实适配器一样，写成功后把写入的字段前移进实体状态的 `origin`——
  * 排序计算只认 `origin`（落库值），直接改实例而不经仓库写入等同于未保存的编辑。
  */
@@ -11,7 +11,7 @@ import { expect, vi } from 'vitest';
 import type { EntityBase } from '../../../entity/entity-base.js';
 import { calculateOrderBy, isEntityMatchWhere } from '../../../query/query-matching.utils.js';
 import type { FindOptions } from '../../../repository/query-options.interface.js';
-import { getEntityStatus } from '../../../rxdb-utils.js';
+import { getEntityStatus } from '../../../rx-utils.js';
 import { SortOrderError, type SortOrderErrorReason } from '../../../sortable/sortable-error.js';
 
 export type Sortable = EntityBase & { title: string; sortOrder?: string | null };

@@ -65,7 +65,7 @@ export const claimReplayStash = (storage: Storage, key: string): ReplayStashClai
   return {
     kind: 'invalid',
     sessionId,
-    error: new Error(`[rxdb-plugin-replay] discarded a malformed resume stash under "${key}"`)
+    error: new Error(`[rx-plugin-replay] discarded a malformed resume stash under "${key}"`)
   };
 };
 

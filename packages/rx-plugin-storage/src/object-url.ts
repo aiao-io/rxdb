@@ -2,7 +2,7 @@
  * @fileoverview 对象 URL 管理模块
  * 管理 Blob 到 Object URL 的转换，支持预览功能
  *
- * @module rxdb-plugin-storage/object-url
+ * @module rx-plugin-storage/object-url
  */
 
 /** 可显式释放的文件预览结果。 */

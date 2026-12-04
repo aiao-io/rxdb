@@ -111,12 +111,12 @@ async function expectDesktopBackend(page: Page): Promise<void> {
   await page.evaluate(() => {
     window.location.hash = '#/home';
   });
-  const status = page.getByTestId('rxdb-status');
+  const status = page.getByTestId('rx-status');
   await expect(status).not.toHaveText(/连接中/, { timeout: 60000 });
-  const failure = page.getByTestId('rxdb-error');
+  const failure = page.getByTestId('rx-error');
   if (await failure.count()) throw new Error(`本地适配器连接失败：${await failure.textContent()}`);
   await expect(status).toHaveText(/已连接/);
-  await expect(page.getByTestId('rxdb-backend')).toHaveText(DESKTOP_ADAPTER_NAME);
+  await expect(page.getByTestId('rx-backend')).toHaveText(DESKTOP_ADAPTER_NAME);
 }
 
 /** WebView 自有存储里的文件清单；桌面后端下应当恒为空。 */

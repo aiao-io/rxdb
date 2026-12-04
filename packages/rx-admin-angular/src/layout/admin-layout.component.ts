@@ -46,14 +46,14 @@ function restartEnterAnimation(element: HTMLElement): void {
  *
  * @example
  * ```html
- * <rxdb-admin-layout [menu]="menu" [url]="url()" [navigating]="navigating()">
+ * <rx-admin-layout [menu]="menu" [url]="url()" [navigating]="navigating()">
  *   <svg brandIcon [lucideIcon]="Database"></svg>
  *   <router-outlet *rxdbAdminPage />
- * </rxdb-admin-layout>
+ * </rx-admin-layout>
  * ```
  */
 @Component({
-  selector: 'rxdb-admin-layout',
+  selector: 'rx-admin-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AdminCommandPaletteComponent,

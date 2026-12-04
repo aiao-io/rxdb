@@ -36,7 +36,7 @@ import { QueryGroupComponent, type UIRuleGroup } from '../query-group/query-grou
           <span class="text-xs opacity-50">{{ t('text.3d5c3c3dba') }}</span>
         </div>
       } @else {
-        <rxdb-query-group
+        <rx-query-group
           [depth]="0"
           [fields]="fields()"
           [group]="rootGroup()!"
@@ -58,7 +58,7 @@ import { QueryGroupComponent, type UIRuleGroup } from '../query-group/query-grou
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [
     `
-      rxdb-query-group ::ng-deep > .rxdb-query-group {
+      rx-query-group ::ng-deep > .rx-query-group {
         border: 0;
         padding: 0;
       }

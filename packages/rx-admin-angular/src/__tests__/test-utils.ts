@@ -30,21 +30,21 @@ export const menu: MenuNode<AdminIcon>[] = [
 
 /** {@link mount} 默认挂载的宿主：`AdminLayout` + `*rxdbAdminPage` 页面内容（刷新时重建）。 */
 @Component({
-  selector: 'rxdb-admin-test-host',
+  selector: 'rx-admin-test-host',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminLayoutComponent, AdminPageDirective],
   template: `
     <ng-template #extra let-node>
       <b [attr.data-testid]="'badge-' + node.id">3</b>
     </ng-template>
-    <rxdb-admin-layout
+    <rx-admin-layout
       [menu]="menu()"
       [menuExtra]="withMenuExtra() ? extra : undefined"
       [navigating]="navigating()"
       [url]="url()"
     >
       <p *rxdbAdminPage data-testid="page">页面内容</p>
-    </rxdb-admin-layout>
+    </rx-admin-layout>
   `
 })
 export class TestHostComponent {

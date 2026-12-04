@@ -33,7 +33,7 @@ pnpm nx run rxdb-admin-template-react:test \
   --excludeTaskDependencies \
   --skipNxCache \
   --output-style=static \
-  --args='--coverage --coverage.include=app-html-plugin.ts --coverage.include=src/app/app-config.ts --coverage.include=src/app/entities/entity-registry.ts --coverage.include=src/app/rxdb/setup_rx.ts --coverage.include=src/app/shell/workbench-shell.ts --coverage.reporter=text --coverage.reporter=json-summary --coverage.reporter=json --coverage.reportsDirectory=../../coverage/apps/rxdb-admin-template-react-changes --coverage.thresholds.lines=80 --coverage.thresholds.branches=80 --coverage.thresholds.functions=80 --coverage.thresholds.statements=80'
+  --args='--coverage --coverage.include=app-html-plugin.ts --coverage.include=src/app/app-config.ts --coverage.include=src/app/entities/entity-registry.ts --coverage.include=src/app/rx/setup_rx.ts --coverage.include=src/app/shell/workbench-shell.ts --coverage.reporter=text --coverage.reporter=json-summary --coverage.reporter=json --coverage.reportsDirectory=../../coverage/apps/rxdb-admin-template-react-changes --coverage.thresholds.lines=80 --coverage.thresholds.branches=80 --coverage.thresholds.functions=80 --coverage.thresholds.statements=80'
 ```
 
 报告输出到 `coverage/apps/rxdb-admin-template-react-changes/coverage-summary.json` 与 `coverage-final.json`，由命令重新生成，不作为仓库内必须存在的链接目标。

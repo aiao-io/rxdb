@@ -10,7 +10,7 @@ import { AdminSidebarResizerComponent } from './sidebar-resizer.component';
  * 侧栏：品牌、菜单树、折叠按钮、宽度拖拽；折叠时可悬停展开，移动端是抽屉。布局不需要侧栏时不渲染。
  */
 @Component({
-  selector: 'rxdb-admin-sidebar',
+  selector: 'rx-admin-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminBrandComponent, AdminMenuTreeComponent, AdminSidebarResizerComponent, LucideDynamicIcon],
   host: { style: 'display: contents' },

@@ -14,8 +14,8 @@ import type {
   RepositoryConstructor,
   RepositoryInstance,
   TransactionFun
-} from '../../rxdb-adapter.js';
-import { RxDBAdapterBase, RxDBAdapterLocalBase } from '../../rxdb-adapter.js';
+} from '../../rx-adapter.js';
+import { RxDBAdapterBase, RxDBAdapterLocalBase } from '../../rx-adapter.js';
 import type { RxDB } from '../../RxDB.js';
 
 class FirstEntity {}

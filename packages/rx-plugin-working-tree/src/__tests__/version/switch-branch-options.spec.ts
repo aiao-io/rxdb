@@ -9,8 +9,8 @@
  * 实现目标是 `src/working-tree/switch-branch-options.ts`：选项类型与那道守卫。
  * `VersionManager.switchBranch` 那一侧的接线归 T118，本文件不碰它。
  *
- * **为什么守卫在本包而不在 `rxdb-plugin-history`**：判据是 `WorkingTreeState.entryCount`，
- * 那张表由本插件贡献。`rxdb-plugin-history` 反过来依赖本包会成环（nx 的图插件把静态 import
+ * **为什么守卫在本包而不在 `rx-plugin-history`**：判据是 `WorkingTreeState.entryCount`，
+ * 那张表由本插件贡献。`rx-plugin-history` 反过来依赖本包会成环（nx 的图插件把静态 import
  * 直接映射成依赖边，`run-many` 当场拒跑），所以 T118 的接线只能走已有的系统贡献口子。
  *
  * 六组断言各自防一种不会编译报错、也不会立刻出错的退化：
@@ -32,7 +32,7 @@
  * 5. **拒绝之后留下了痕迹。** 守卫排在任何持久写入之前；写完再撤在事务边界之外
  *    （或者进程崩在中间）留下的是半棵切过去的工作树，而用户以为自己的操作被拒绝了。
  * 6. **新选项复用适配器的 `SwitchBranchOptions`。** 后者是 `{ branchId?, actions }`
- *    （`packages/rx/src/rxdb-adapter.ts:60`），是**另一层**的入参：把它漏进公开 API
+ *    （`packages/rx/src/rx-adapter.ts:60`），是**另一层**的入参：把它漏进公开 API
  *    等于让用户看见适配器内部形状，还得自己造一份 `SwitchVersionActions` 才能调。
  *    SC-014 把这条列成命名门禁的一行，本文件是它的类型层对应物。
  */

@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
  *
  * 为什么不并进 `vite.config.mts`：那份配置既是包的构建配置也是它的单测配置，跑的是纯
  * renderer 侧的代码；而这里要 `spawn` 一个 Rust 二进制、读写临时目录 —— 需要 Rust 工具链。
- * 合在一起会让 `rxdb-adapter-tauri:test` 平白多出一条工具链依赖，本来只想跑单测的人
+ * 合在一起会让 `rx-adapter-tauri:test` 平白多出一条工具链依赖，本来只想跑单测的人
  * 得先装 cargo。
  *
  * 套件与被测的 Rust 宿主同住 `packages/rx-adapter-tauri/`：线协议的两端一起改、一起发，
@@ -14,10 +14,10 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   root: import.meta.dirname,
-  cacheDir: '../../node_modules/.vite/packages/rxdb-adapter-tauri-conformance',
+  cacheDir: '../../node_modules/.vite/packages/rx-adapter-tauri-conformance',
   resolve: { tsconfigPaths: true },
   test: {
-    name: 'rxdb-adapter-tauri-conformance',
+    name: 'rx-adapter-tauri-conformance',
     watch: false,
     globals: true,
     environment: 'node',

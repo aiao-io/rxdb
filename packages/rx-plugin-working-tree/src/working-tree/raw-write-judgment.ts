@@ -6,7 +6,7 @@
  * 核心的 `gateRawWrite`，核心再转交到这里；方言差异只落在词法归一化层。每个后端写一份的话，
  * 六份里只要有一份把归一化写松，整条防线就有洞——而那个洞不会在任何一个后端自己的测试里现形。
  *
- * **`rawQuery?()` 是可选方法**（`rxdb-adapter.ts`）。判定因此是**导出的纯函数**而不是基类钩子：
+ * **`rawQuery?()` 是可选方法**（`rx-adapter.ts`）。判定因此是**导出的纯函数**而不是基类钩子：
  * 没实现 `rawQuery` 的适配器不因此获得豁免，它的 `upsertMany` / `deleteByIds` 走另一条挂载。
  *
  * **核心那一侧只有分派，判定整段在这里。** `@aiao/rx` 的 `gateRawWrite(sql, ctx, execute)`

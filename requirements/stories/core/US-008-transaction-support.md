@@ -43,10 +43,10 @@ tags: [core, transaction, acid]
 ## 实现文件
 
 - `packages/rx/src/transaction/transaction-executor.interface.ts` — `TransactionExecutor` 接口 + `mergeChanges` / `run` 契约
-- `packages/rx/src/rxdb-adapter.ts` — `TransactionFun` 类型 + 适配器 `transaction()` 接口
-- `packages/rx/src/rxdb.interface.ts` — `MigrationType.up(executor)` 签名
+- `packages/rx/src/rx-adapter.ts` — `TransactionFun` 类型 + 适配器 `transaction()` 接口
+- `packages/rx/src/rx.interface.ts` — `MigrationType.up(executor)` 签名
 - `packages/rx/src/RxDB.ts` — migrations 经 executor 仓库执行，外部 migration 也收 executor
-- `packages/rx/src/rxdb-events.ts` — 事务事件类定义
+- `packages/rx/src/rx-events.ts` — 事务事件类定义
 - `packages/rx-adapter-sqlite-core/src/transaction/SqliteTransactionExecutor.ts` — SQLite executor 实现（门面 Proxy 模式）
 - `packages/rx-adapter-sqlite-core/src/RxDBAdapterSqliteBase.ts` — `#run_transaction` 接入 executor；`createUncachedRepository` 避免污染 `repository_cache`；适配器上的 `runInTransaction` 一律新开事务，事务内复用由 executor 门面完成
 - `packages/rx-adapter-sqlite-core/src/version/execute-sql-statements.ts` — `SqlStatementSink` 形参放宽，使 executor 与 client 都能传

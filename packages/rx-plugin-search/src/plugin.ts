@@ -161,7 +161,7 @@ const createReadyDeferred = (): ReadyDeferred => {
 /** 纪元被释放时给未结算的 `ready` 的终局错误。 */
 const destroyedError = (): SearchError =>
   new SearchError(
-    '[rxdb-plugin-search] plugin is destroyed — the connection epoch that installed it was released; await db.connect() again'
+    '[rx-plugin-search] plugin is destroyed — the connection epoch that installed it was released; await db.connect() again'
   );
 
 /**
@@ -381,11 +381,11 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
     const table = this.#entityNameToTable.get(collection) ?? collection;
     const excl = this.options.excludedCollections;
     if (excl?.length && (excl.includes(table) || excl.includes(collection))) {
-      throw new Error(`[rxdb-plugin-search] collection "${collection}" is excluded via excludedCollections option`);
+      throw new Error(`[rx-plugin-search] collection "${collection}" is excluded via excludedCollections option`);
     }
     if (!this.#searchPlans.has(table)) {
       throw new Error(
-        `[rxdb-plugin-search] collection "${collection}" is not searchable — no entity registered with this name, or none of its properties declare \`searchable: true\``
+        `[rx-plugin-search] collection "${collection}" is not searchable — no entity registered with this name, or none of its properties declare \`searchable: true\``
       );
     }
     return this.#createAggregateHandle([table], query, options);
@@ -460,7 +460,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
       const engine = this.#engine;
       if (!engine) {
         throw new Error(
-          '[rxdb-plugin-search] search engine is not ready. await `(db.plugins.get("search") as RxDBPluginSearch).ready` before issuing queries.'
+          '[rx-plugin-search] search engine is not ready. await `(db.plugins.get("search") as RxDBPluginSearch).ready` before issuing queries.'
         );
       }
       // 每次查询都按本实例此刻挂着的那套表解析表名（US-314 B2.5）：换挂之后，同一个 handle 查的就是新那套表
@@ -538,7 +538,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
     const adapter = this.rxdb.localAdapterSync;
     if (!adapter.rawQuery) {
       throw new Error(
-        '[rxdb-plugin-search] active adapter does not implement rawQuery; search requires a SQLite-compatible adapter'
+        '[rx-plugin-search] active adapter does not implement rawQuery; search requires a SQLite-compatible adapter'
       );
     }
     const rawQuery = adapter.rawQuery.bind(adapter);
@@ -780,7 +780,7 @@ export class RxDBPluginSearch extends RxDBPluginBase implements IRxDBPlugin {
   #assertInstalled(): void {
     if (this.#scope?.state === 'active') return;
     throw new Error(
-      '[rxdb-plugin-search] plugin is not installed — await `db.connect()` before `db.search()` / `db.searchCollection()`, and do not search after the connection epoch is released'
+      '[rx-plugin-search] plugin is not installed — await `db.connect()` before `db.search()` / `db.searchCollection()`, and do not search after the connection epoch is released'
     );
   }
 

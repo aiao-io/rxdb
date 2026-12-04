@@ -236,7 +236,7 @@ async function materializeRoot(withSnapshot) {
 
 test('SKILL.md 渲染带 frontmatter name/description、版本与事实摘要', () => {
   const skill = render();
-  assert.match(skill, /^---\nname: aiao-rxdb\n/);
+  assert.match(skill, /^---\nname: aiao-rx\n/);
   assert.match(skill, /^description: .+$/m);
   const value = knowledge();
   assert.ok(skill.includes(value.version));
@@ -271,7 +271,7 @@ test('同一输入渲染两次逐字节一致', () => {
 
 test('固定 51 包压力夹具保留框架族、宿主、槽位、情景与完整样例，且不超过体积预算', async t => {
   const value = releaseScaleKnowledge();
-  const template = await readFile(new URL('./templates/skill-aiao-rxdb.md', import.meta.url), 'utf8');
+  const template = await readFile(new URL('./templates/skill-aiao-rx.md', import.meta.url), 'utf8');
   assert.equal(value.delivery.packages.length, 51);
   assert.deepEqual([...new Set(value.delivery.packages.flatMap(pkg => pkg.hosts))].sort(), [
     'browser',
@@ -356,12 +356,12 @@ test('模板引用未知字段报错', () => {
 });
 
 test('超出 8192 字节上限时报错而非截断', () => {
-  const oversize = `---\nname: aiao-rxdb\ndescription: oversize fixture\n---\n${'x'.repeat(SKILL_MAX_BYTES + 1)}`;
+  const oversize = `---\nname: aiao-rx\ndescription: oversize fixture\n---\n${'x'.repeat(SKILL_MAX_BYTES + 1)}`;
   assert.throws(() => renderSkill(knowledge(), oversize), /8192/);
 });
 
 test('8192 字节上限包含自动追加的结尾换行', () => {
-  const prefix = '---\nname: aiao-rxdb\ndescription: exact fixture\n---\n';
+  const prefix = '---\nname: aiao-rx\ndescription: exact fixture\n---\n';
   const withoutNewline = `${prefix}${'x'.repeat(SKILL_MAX_BYTES - Buffer.byteLength(prefix))}`;
   assert.throws(() => renderSkill(knowledge(), withoutNewline), /8192/);
   const exact = `${prefix}${'x'.repeat(SKILL_MAX_BYTES - Buffer.byteLength(prefix) - 1)}\n`;
@@ -371,8 +371,8 @@ test('8192 字节上限包含自动追加的结尾换行', () => {
 test('frontmatter 缺 name 或 description 时报错', () => {
   for (const template of [
     `---\ndescription: missing name\n---\nbody`,
-    `---\nname: aiao-rxdb\n---\nbody`,
-    `name: aiao-rxdb\ndescription: no fence\n`
+    `---\nname: aiao-rx\n---\nbody`,
+    `name: aiao-rx\ndescription: no fence\n`
   ]) {
     assert.throws(() => renderSkill(knowledge(), template), /frontmatter|name|description/);
   }
@@ -423,7 +423,7 @@ test('生成入口把 SKILL.md 写进主包 skills 目录，内容与渲染一�
       encoding: 'utf8'
     });
     assert.match(output, /SKILL\.md/);
-    const written = readFileSync(join(root, 'packages/rx/skills/aiao-rxdb/SKILL.md'), 'utf8');
+    const written = readFileSync(join(root, 'packages/rx/skills/aiao-rx/SKILL.md'), 'utf8');
     const factsInRoot = JSON.parse(readFileSync(join(root, 'requirements/package-graph.json'), 'utf8'));
     const recordsInRoot = scanPackages(join(root, 'packages'));
     const snapshot = snapshotFromKnowledgeJson(

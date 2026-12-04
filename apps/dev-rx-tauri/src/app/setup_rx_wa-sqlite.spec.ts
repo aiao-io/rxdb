@@ -77,6 +77,6 @@ describe('US-905 强制 VFS 档的 wa-sqlite 接线', () => {
     expect(source).toContain('resolveWaSqliteIdbTransport(forced)');
     expect(source).toMatch(/transport === 'shared' && typeof SharedWorker !== 'function'/);
     expect(source).toMatch(/throw new Error\('wa-sqlite requires OPFS or SharedWorker support'\)/);
-    expect(source).toContain("name: 'rxdb-wa-sqlite-idb-worker'");
+    expect(source).toContain("name: 'rx-wa-sqlite-idb-worker'");
   });
 });

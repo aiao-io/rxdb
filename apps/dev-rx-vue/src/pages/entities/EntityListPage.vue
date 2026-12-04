@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 /**
- * rxdb-model 实体列表页（`/entities/:namespace/:name` 子路由）。
+ * rx-model 实体列表页（`/entities/:namespace/:name` 子路由）。
  *
  * 可选查询参数 `fixedQuery`（`FixedQuery` 的 JSON）作为列表的固定查询，例如钉住分组排序实体的一组后
  * 才能拖拽排序（US-028 阶段 B，三端 e2e 经它进入）。

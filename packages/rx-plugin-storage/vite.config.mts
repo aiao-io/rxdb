@@ -9,7 +9,7 @@ const isBrowserTest = process.env.VITEST_BROWSER === 'true';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
-  cacheDir: '../../node_modules/.vite/apps/rxdb-plugin-storage',
+  cacheDir: '../../node_modules/.vite/apps/rx-plugin-storage',
   plugins: [
     dts({
       entryRoot: 'src',
@@ -21,7 +21,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-plugin-storage',
+          bundleName: 'rx-plugin-storage',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -104,7 +104,7 @@ export default defineConfig(() => ({
     include: ['fastest-levenshtein', 'ms', 'uuid']
   },
   test: {
-    name: 'rxdb-plugin-storage',
+    name: 'rx-plugin-storage',
     watch: false,
     globals: true,
     ...(isBrowserTest ?
@@ -126,7 +126,7 @@ export default defineConfig(() => ({
         // `@aiao/rx-adapter-electron/host` 加载起来（它 import `node:sqlite`）。happy-dom 走的是
         // client 环境，Vite 会尝试把这条依赖内联进 bundle 并在 node 内置模块上炸掉；externalize
         // 之后由 Node 原生 ESM 直接加载，两个要求才同时成立。
-        server: { deps: { external: [/rxdb-adapter-electron/] } }
+        server: { deps: { external: [/rx-adapter-electron/] } }
       }),
     reporters: ['default', 'junit'],
     // Node / browser 并行时不能共用 coverage 与 junit 产物（Vitest .tmp 会互相删除）。
@@ -134,18 +134,18 @@ export default defineConfig(() => ({
     outputFile: {
       junit:
         isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-storage-browser/junit.xml'
+          '../../coverage/packages/rx-plugin-storage-browser/junit.xml'
         : '../../coverage/packages/rx-plugin-storage/junit.xml'
     },
     coverage: {
       // 只由显式带 `--coverage` 的 `coverage` / `test-browser` 两个 target 采集（对齐
-      // `rxdb-plugin-search`）。若在这里默认打开，不带 flag 的 `test` target 也会采集，
+      // `rx-plugin-search`）。若在这里默认打开，不带 flag 的 `test` target 也会采集，
       // 而它与 `coverage` 写同一个目录、启动时先清空 —— 一旦与 `test-browser` 的合并步骤
       // 撞上，就会读到刚被清掉的 `coverage-final.json`（ENOENT），`test-all` 随之变红。
       enabled: false,
       reportsDirectory:
         isBrowserTest ?
-          '../../coverage/packages/rxdb-plugin-storage-browser'
+          '../../coverage/packages/rx-plugin-storage-browser'
         : '../../coverage/packages/rx-plugin-storage',
       provider: 'v8' as const,
       reporter: ['text', 'json', 'json-summary', 'clover', 'lcovonly', 'html'],

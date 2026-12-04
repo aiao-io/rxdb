@@ -9,7 +9,7 @@
  *    `EncryptedConfigurationError('no_encrypted_columns')` 拒绝
  *
  * 各 runner 位于
- * `packages/rxdb-adapter-{wa-sqlite,pglite}/src/__tests__/encrypted-lifecycle.spec.ts`，
+ * `packages/rx-adapter-{wa-sqlite,pglite}/src/__tests__/encrypted-lifecycle.spec.ts`，
  * 用各自的 adapter factory 调用 `runLifecycleSuite`。
  */
 import { Entity, EntityBase, getEntityMetadata, PropertyType } from '@aiao/rx';

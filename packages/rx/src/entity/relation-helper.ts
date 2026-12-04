@@ -5,8 +5,8 @@
 
 import { BehaviorSubject, defer, distinctUntilChanged, of, shareReplay, switchMap } from 'rxjs';
 import { RxDBError } from '../RxDBError.js';
-import { getEntityMetadata, getEntityStatus } from '../rxdb-utils.js';
-import { ENTITY_MANAGER } from '../rxdb.private.js';
+import { getEntityMetadata, getEntityStatus } from '../rx-utils.js';
+import { ENTITY_MANAGER } from '../rx.private.js';
 import type { EntityManager } from './entity-manager.js';
 import { EntityType, RelationEntitiesObservable, RelationEntityObservable, RxDBEntityId } from './entity.interface.js';
 import { setSafeObjectKey } from './entity.utils.js';

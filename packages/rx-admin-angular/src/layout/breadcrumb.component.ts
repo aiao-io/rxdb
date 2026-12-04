@@ -8,7 +8,7 @@ import { interceptNavigation } from './intercept-navigation';
  * 面包屑：当前页在菜单中的路径。偏好关闭、只有一级且要求隐藏、或没有匹配时不渲染。
  */
 @Component({
-  selector: 'rxdb-admin-breadcrumb',
+  selector: 'rx-admin-breadcrumb',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon],
   host: { style: 'display: contents' },

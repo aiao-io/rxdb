@@ -82,7 +82,7 @@ owner 于 2026-11-06 批准把 aiao-enterprise 偏好中心的外观、布局、
 - `packages/rx-admin/src/shell/` — `createAdminShell` 装配、根节点绑定、内置命令。
 - `packages/rx-admin/admin.css` — 三端共享的样式契约。
 - `packages/rx-admin-{react,vue,angular}/src/preferences/` — 三端偏好抽屉与控件。
-- `packages/rx-model/src/entity-table/vtable/table-theme.ts` 与 `packages/rxdb-model-{angular,react,vue}/src/entity-table/` — 表格随主题重绘。
+- `packages/rx-model/src/entity-table/vtable/table-theme.ts` 与 `packages/rx-model-{angular,react,vue}/src/entity-table/` — 表格随主题重绘。
 - `apps/rxdb-admin-template-react/` — 外壳接入、首屏脚本与旧键迁移；`apps/rxdb-admin-template-react-e2e/src/admin-shell.spec.ts`、`admin-shell.a11y.spec.ts` — 组合验收。
 
 ## 验收证据

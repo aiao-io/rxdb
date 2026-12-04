@@ -233,7 +233,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   内存用例在 vitest 的独立 project 里文件串行、排在其余用例之后（`packages/rx-adapter-electron/vite.config.mts`）：
   与别的文件并行时系统内存压力会改变 RSS 的回收时机，读数不可复现。
 - AC#14：`packages/rx-plugin-storage/src/__tests__/database-backup-scope.spec.ts` 在真实的桌面组合上跑（`RxDBAdapterElectron` →
-  `node:sqlite` host，文件经桌面文件 host 落在同一工作区的 `rxdb-files/`）：备份结果与 manifest 的 `scope` 声明外置文件未包含，
+  `node:sqlite` host，文件经桌面文件 host 落在同一工作区的 `rx-files/`）：备份结果与 manifest 的 `scope` 声明外置文件未包含，
   归档条目里没有文件内容，恢复到新位置后库里的引用还在、文件本体不在。三个 adapter 的 README 写明文件须另行备份。
 - AC#16：两个 SQLite host 都以 WAL 打开库文件，共享套件的「关掉自动 checkpoint、提交、备份、确认日志里仍有帧」在桌面上实跑，
   另有跨进程用例：别的进程在 WAL 里提交的数据进归档，它开着的事务不进（`shared-backup-concurrency.suite.ts`）。PGlite host 在
@@ -248,7 +248,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
   `electron-pglite-host-backup.spec.ts`（读取中途文件消失报 `file_not_found` 且快照自动结束；中止时删不掉半个目录报 `cleanup_pending`）
   与 `electron-pglite-transport.spec.ts`。
 - AC#20：两个 e2e spec 各带一组「跨 OS 恢复其他平台的归档」用例，由 `RX_BACKUP_IMPORT_DIR` 打开。`release-desktop.yml` 里
-  electron-smoke / tauri-smoke 设 `RX_BACKUP_EXPORT_DIR`，把本平台的归档（`<平台>-<adapter>.rxdb-backup`）与打包产物上传；
+  electron-smoke / tauri-smoke 设 `RX_BACKUP_EXPORT_DIR`，把本平台的归档（`<平台>-<adapter>.rx-backup`）与打包产物上传；
   `backup-cross-os` 在三个平台上取回本平台产物与全部归档，恢复其余两个平台产出的每一份（Electron 2 后端 × 2 + Tauri × 2），缺一份即红，
   并挂进 `desktop-gate`。三个平台各恢复另外两个平台的 6 份归档（Electron 两个后端各 2 份、Tauri 2 份），共 18 条全部通过，
   恢复后启动计数接上 2、3；本平台的备份 → 删源目录 → 恢复 → 重启（AC#18）在三个平台的 smoke 里同样通过。

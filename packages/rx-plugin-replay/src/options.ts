@@ -3,10 +3,10 @@ import type { eventWithTime } from '@rrweb/types';
 import type { recordOptions } from 'rrweb';
 
 /**
- * 永远并入 `record.blockSelector` 的选择器：给元素加上 `data-rxdb-replay-block` 属性，
+ * 永远并入 `record.blockSelector` 的选择器：给元素加上 `data-rx-replay-block` 属性，
  * 它在录像里就只剩一个同尺寸的占位块。应用不需要懂 rrweb 也能标出敏感区块。
  */
-export const REPLAY_BLOCK_SELECTOR = '[data-rxdb-replay-block]';
+export const REPLAY_BLOCK_SELECTOR = '[data-rx-replay-block]';
 
 /** 透传给 rrweb `record()` 的脱敏 / 屏蔽选项子集；含义照 rrweb 文档。 */
 export type RxDBReplayRecordOptions = Pick<
@@ -73,7 +73,7 @@ const RECORD_KEYS = [
 
 const positiveSafeInteger = (field: string, value: number): number => {
   if (Number.isSafeInteger(value) && value > 0) return value;
-  throw new RangeError(`[rxdb-plugin-replay] ${field} must be a positive safe integer, got ${String(value)}`);
+  throw new RangeError(`[rx-plugin-replay] ${field} must be a positive safe integer, got ${String(value)}`);
 };
 
 const resolveRecordOptions = (record: RxDBReplayRecordOptions = {}): RxDBReplayRecordOptions => {
@@ -96,13 +96,13 @@ const resolveRecordOptions = (record: RxDBReplayRecordOptions = {}): RxDBReplayR
  */
 export const resolveReplayOptions = (options: RxDBReplayOptions | undefined): ResolvedReplayOptions => {
   if (typeof options?.createRecordingDb !== 'function') {
-    throw new TypeError('[rxdb-plugin-replay] options.createRecordingDb must be a function');
+    throw new TypeError('[rx-plugin-replay] options.createRecordingDb must be a function');
   }
   const sessionBytes = positiveSafeInteger('limits.sessionBytes', options.limits?.sessionBytes ?? 16 * MIB);
   const storeBytes = positiveSafeInteger('limits.storeBytes', options.limits?.storeBytes ?? 128 * MIB);
   if (sessionBytes > storeBytes) {
     throw new RangeError(
-      `[rxdb-plugin-replay] limits.sessionBytes (${sessionBytes}) must not exceed limits.storeBytes (${storeBytes})`
+      `[rx-plugin-replay] limits.sessionBytes (${sessionBytes}) must not exceed limits.storeBytes (${storeBytes})`
     );
   }
   return {

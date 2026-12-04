@@ -39,4 +39,4 @@ tags: [core, sync, broadcast]
 
 ## 参考
 
-- 源码：[`isCrossTabEvent`](../../../packages/rx/src/rxdb-events.ts)
+- 源码：[`isCrossTabEvent`](../../../packages/rx/src/rx-events.ts)

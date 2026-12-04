@@ -1,5 +1,5 @@
 import { RxDBError } from '../RxDBError.js';
-import { getEntityMetadata, tryGetEntityMetadata } from '../rxdb-utils.js';
+import { getEntityMetadata, tryGetEntityMetadata } from '../rx-utils.js';
 import type { EntityType } from './entity.interface.js';
 import { SyncType, type SyncAdapterOptions, type SyncOptions } from './metadata-options.interface.js';
 import type { EntityMetadata } from './metadata.interface.js';

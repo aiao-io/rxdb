@@ -202,7 +202,7 @@ describe('generateSwitchBranchSql', () => {
  *
  * @remarks
  * 契约要求适配器在解析出目标分支之后、动第一行之前 `await options.prepare(...)`
- * （见 `rxdb-adapter.ts` › `SwitchBranchOptions.prepare`）。这里**不**用
+ * （见 `rx-adapter.ts` › `SwitchBranchOptions.prepare`）。这里**不**用
  * `SKIP_BRANCH_SWITCH_PREPARE`：那个常量留给「分支不换、确实没有前置条件可校验」的调用点，
  * 本组每条用例都在真的换分支。
  */

@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-sqliteai',
+          bundleName: 'rx-adapter-sqliteai',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -75,7 +75,7 @@ export default defineConfig(() => ({
     ]
   },
   test: {
-    name: 'rxdb-adapter-sqliteai',
+    name: 'rx-adapter-sqliteai',
     watch: false,
     globals: true,
     fileParallelism: false,

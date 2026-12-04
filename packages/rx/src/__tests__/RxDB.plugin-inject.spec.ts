@@ -15,8 +15,8 @@
 import type { LifecycleScope } from '@aiao/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../entity/metadata-options.interface.js';
-import type { IRxDBAdapter, RxDBAdapterLocalBase } from '../rxdb-adapter.js';
-import type { IRxDBPlugin } from '../rxdb-plugin.js';
+import type { IRxDBAdapter, RxDBAdapterLocalBase } from '../rx-adapter.js';
+import type { IRxDBPlugin } from '../rx-plugin.js';
 import { RxDB } from '../RxDB.js';
 import { RxDBPluginAmbiguousDependencyError, RxDBPluginDependencyCycleError } from '../RxDBError.js';
 import { createMockAdapter } from './fixtures/test-db-setup.js';
@@ -40,7 +40,7 @@ function createDatabase(options: { slowRemote?: boolean } = {}): {
 } {
   databaseSequence += 1;
   const database = new RxDB({
-    dbName: `rxdb-plugin-inject-${databaseSequence}`,
+    dbName: `rx-plugin-inject-${databaseSequence}`,
     entities: [],
     sync: { local: { adapter: 'sqlite' }, remote: { adapter: 'remote' }, type: SyncType.Full }
   });
@@ -449,7 +449,7 @@ describe('localAdapterSync', () => {
 
   it('未配置 sync.local 时抛的是「未配置」', () => {
     const database = new RxDB({
-      dbName: 'rxdb-plugin-inject-remote-only',
+      dbName: 'rx-plugin-inject-remote-only',
       entities: [],
       // 只配远程（`SyncType.None` 下 `local` 可省）：`adapter:local` 解析不出任何名字
       sync: { remote: { adapter: 'remote' }, type: SyncType.None }

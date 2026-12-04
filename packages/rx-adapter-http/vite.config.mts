@@ -21,7 +21,7 @@ export default defineConfig(() => ({
         codecovVitePlugin({
           enableBundleAnalysis: true,
           telemetry: false,
-          bundleName: 'rxdb-adapter-http',
+          bundleName: 'rx-adapter-http',
           uploadToken: process.env.CODECOV_TOKEN
         })
       ]
@@ -51,7 +51,7 @@ export default defineConfig(() => ({
     }
   },
   test: {
-    name: 'rxdb-adapter-http',
+    name: 'rx-adapter-http',
     watch: false,
     globals: true,
     // 本包**必须**跑在 node 环境（US-212 AC#13）：

@@ -66,7 +66,7 @@ This repository is registered by a plugin; make sure you called rxdb.use(...) fo
 
 ### Framework packages → framework plugin packages
 
-The three frameworks' four tree hooks are no longer exported by `@aiao/rxdb-{framework}`:
+The three frameworks' four tree hooks are no longer exported by `@aiao/rx-{framework}`:
 
 | Before                               | Now                            |
 | :----------------------------------- | :----------------------------- |
@@ -102,7 +102,7 @@ Third-party plugins that implement their own incremental merge use this same set
 Projects that generate client code with the CLI (`rx-client-generator`) or the Vite plugin, and have entities with `@TreeEntity`, must declare the tree repository generator in the configuration:
 
 ```diff
-  // rxdb.config.ts
+  // rx.config.ts
   export default [
     {
       entities: [path.join(__dirname, 'entities', '*.ts')],

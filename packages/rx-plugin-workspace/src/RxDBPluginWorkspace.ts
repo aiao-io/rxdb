@@ -8,7 +8,7 @@
  * - 通过 BroadcastChannel 在同源标签页之间同步草稿增删
  * - 支持 autoSave 自动刷盘与 `flush()` 显式写入屏障
  *
- * @module rxdb-plugin-workspace
+ * @module rx-plugin-workspace
  */
 
 import type { EntityUpdateData, RxDB, UUID } from '@aiao/rx';

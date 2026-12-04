@@ -12,7 +12,7 @@ Components read `RxDB` through dependency injection; the app must provide the in
 
 ## Entity list
 
-`EntityListComponent` (selector `rxdb-entity-list`): infinite-scroll editable table, inline editing, undo/redo, filter popover, cascading creation, many-to-many selection mode, column-header sorting, and row drag-and-drop for manual-order entities.
+`EntityListComponent` (selector `rx-entity-list`): infinite-scroll editable table, inline editing, undo/redo, filter popover, cascading creation, many-to-many selection mode, column-header sorting, and row drag-and-drop for manual-order entities.
 
 ```typescript
 import { EntityListComponent } from '@aiao/rx-model-angular';
@@ -22,7 +22,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   selector: 'app-entity-list-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EntityListComponent],
-  template: ` <rxdb-entity-list
+  template: ` <rx-entity-list
     class="block h-full"
     [fixedQuery]="fixedQuery()"
     [name]="name()"
@@ -118,10 +118,10 @@ Inputs: `fields` (`FormFieldConfig[]`, usually produced by `buildFormFields(meta
 
 ## Query builder
 
-`QueryBuilderComponent` (selector `rxdb-query-builder`): AND/OR groups, rule add/remove, drag reorder, field/operator/value pickers, sub-queries, nesting depth limit. The `EntityList` filter popover embeds the query builder already — just use the list; standalone usage:
+`QueryBuilderComponent` (selector `rx-query-builder`): AND/OR groups, rule add/remove, drag reorder, field/operator/value pickers, sub-queries, nesting depth limit. The `EntityList` filter popover embeds the query builder already — just use the list; standalone usage:
 
 ```html
-<rxdb-query-builder
+<rx-query-builder
   (queryChange)="onQueryChange($event)"
   (validationChange)="onValidationChange($event)"
   [fields]="fields()"

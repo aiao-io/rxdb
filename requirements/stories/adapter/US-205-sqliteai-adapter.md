@@ -37,7 +37,7 @@ tags: [adapter, sqlite, ai, vector]
 
 - `packages/rx-adapter-sqliteai/src/RxDBAdapterSqliteai.ts`
 - `packages/rx-adapter-sqliteai/src/SqliteaiClient.ts`
-- `benchmarks/src/utils/rxdb-factory.ts` — benchmarks 应用的 sqliteai 接入
+- `benchmarks/src/utils/rx-factory.ts` — benchmarks 应用的 sqliteai 接入
 
 ## 范围外
 

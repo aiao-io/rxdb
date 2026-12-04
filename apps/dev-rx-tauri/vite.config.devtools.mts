@@ -7,7 +7,7 @@ import { defineConfig } from 'vite';
  * Tauri 面板的独立 vite build（US-905 阶段 1）。
  *
  * @remarks
- * 主 app 走 `@angular/build:application`（单入口），而 `rxdb-devtools` 窗口要加载第二份
+ * 主 app 走 `@angular/build:application`（单入口），而 `rx-devtools` 窗口要加载第二份
  * Angular 入口（共享 panel）。这份配置用 `@analogjs/vite-plugin-angular` 单独把 `devtools.html`
  * 打成一份产物，与 `apps/rxdb-devtools-extension` 的 vite build 同构——只是没有 crx，
  * 也没有 Chrome 的 `chrome.devtools.panels.create`（Tauri 没有这个 API，`devtools.html` 直接
@@ -30,7 +30,7 @@ export default defineConfig({
   publicDir: false,
   build: {
     emptyOutDir: true,
-    // 打在主 app 产物**之外**，再由 `build` 的 assets 拷进 `browser/devtools/`——`rxdb-devtools`
+    // 打在主 app 产物**之外**，再由 `build` 的 assets 拷进 `browser/devtools/`——`rx-devtools`
     // 窗口据此用 `WebviewUrl::App("devtools/devtools.html")` 加载，且不跟主 app 的 `assets/` 抢目录。
     //
     // 为什么不直接写进 `dist/apps/dev-rx-tauri/browser/devtools`（原先的做法）：那让本产物成为

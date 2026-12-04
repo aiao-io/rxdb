@@ -20,7 +20,7 @@ import { runCrudSuite, runLifecycleSuite, runTamperSuite } from '@aiao/rx-test/e
 
 本包**只向下依赖** `@aiao/rx` 与它所测契约归属的插件包（当前是 `@aiao/rx-plugin-tree`，`tree-unique` 套件测的就是它）。
 
-本包**不得依赖**任何 `@aiao/rxdb-adapter-*` 或框架绑定包（`rxdb-angular` / `rxdb-react` / `rxdb-vue` / 三个 `rxdb-model-*`）。理由是方向性的，不是风格偏好：那十六个包的 `devDependencies` 里都写着 `@aiao/rx-test`，本包依赖回去即是 back-edge，Nx 图上直接成环、`run-many` 排不出拓扑序。
+本包**不得依赖**任何 `@aiao/rx-adapter-*` 或框架绑定包（`rx-angular` / `rx-react` / `rx-vue` / 三个 `rx-model-*`）。理由是方向性的，不是风格偏好：那十六个包的 `devDependencies` 里都写着 `@aiao/rx-test`，本包依赖回去即是 back-edge，Nx 图上直接成环、`run-many` 排不出拓扑序。
 
 需要认识某个适配器时，用**结构化最小类型**而不是 import 它——`SqliteTestAdapterLike` 就是这么做的：它只声明 `cleanupSqliteTestAdapter` 真正会碰的那几个成员，于是工具能认适配器而无须知道有哪些适配器存在。
 
@@ -52,7 +52,7 @@ import { runCrudSuite, runLifecycleSuite, runTamperSuite } from '@aiao/rx-test/e
 
 ## 什么不搬进来（插件包里那些逐字相同的测试夹具）
 
-US-025 把核心拆成 `@aiao/rxdb-plugin-*` 之后，几份小夹具在多个插件包里逐字重复：
+US-025 把核心拆成 `@aiao/rx-plugin-*` 之后，几份小夹具在多个插件包里逐字重复：
 `private-symbols.ts`（querycache / sync）、`reachability.ts`（querycache / sync）、
 `fake-table-ref.ts`（history / sync / working-tree）、`test-entities.ts`（history / sync）。
 它们**有意**留在各自包里，不往本包搬：

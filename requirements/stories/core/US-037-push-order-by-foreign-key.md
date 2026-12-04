@@ -45,7 +45,7 @@ INVEST 检查清单:
 
    子实体声明在父实体前面时，轮到子仓那一次级联里只有它自己，父行这时还没到远端。级联内部的两个相位（`PUSH_PHASES`：DELETE 子先父后、INSERT/UPDATE 父先子后）只排同一次级联里的仓库，排不到声明在后面的父仓。
 
-3. 远端按外键违例拒绝这一条：Supabase 的 [`rxdb_mutations_replay_group`](../../../docker/sql/04-rxdb-utils-functions.sql) 把 23503 记成 `'reason', 'dependency'` 并附上 `dependsOn`。
+3. 远端按外键违例拒绝这一条：Supabase 的 [`rxdb_mutations_replay_group`](../../../docker/sql/04-rx-utils-functions.sql) 把 23503 记成 `'reason', 'dependency'` 并附上 `dependsOn`。
 
 4. 客户端把被拒当成终态。被拒的源变更写上 `rejectedAt`，[`queryUnpushedChanges`](../../../packages/rx-plugin-sync/src/push-repository.ts) 不再把它当待推变更（`{ field: 'rejectedAt', operator: '=', value: null }`）；远端没有这一行时，[`addAlignmentAction`](../../../packages/rx-plugin-sync/src/push-repository.ts) 删掉本地行：
 

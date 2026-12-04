@@ -34,7 +34,7 @@ interface Item {
  * 打开后聚焦第一个可用项；Esc、点击菜单外、滚动与窗口失焦都会关闭；上下方向键在可用项之间循环。
  */
 @Component({
-  selector: 'rxdb-admin-tab-context-menu',
+  selector: 'rx-admin-tab-context-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   templateUrl: './tab-context-menu.component.html'

@@ -7,7 +7,7 @@
  *
  * 为兼容既有导入路径，{@link RxdbFileStorage} 所在模块会原样再导出这里的公开函数。
  *
- * @module rxdb-plugin-storage/paths
+ * @module rx-plugin-storage/paths
  */
 
 import { StorageInvalidPathError } from './errors.js';

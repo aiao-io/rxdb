@@ -1,5 +1,5 @@
 /**
- * rxdb-plugin-search-vue - Vue 集成层
+ * rx-plugin-search-vue - Vue 集成层
  *
  * 提供 `useSearch()` composable，将 `@aiao/rx-plugin-search` 的 `SearchHandle` 适配为 Vue
  * `ref` / reactive 消费接口。

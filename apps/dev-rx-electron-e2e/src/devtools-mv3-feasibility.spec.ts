@@ -213,7 +213,7 @@ test.describe('Electron 43 MV3 扩展可行性（US-904 阶段 A）', () => {
         `devtools.html 状态：${JSON.stringify(detail.devtoolsPageState)}`,
         `DevTools console：${detail.devToolsConsole.map(entry => `[${entry.level}] ${entry.message}`).join(' / ') || '（空）'}`
       ].join('\n')
-    ).toMatch(/rxdb/i);
+    ).toMatch(/rx/i);
     // 选中后它必然回到可见 tab 条 —— 守住「面板真挂上了 tab 条」，而不是只在内存里注册过。
     expect(detail.tabs, `DevTools tab 条：${detail.tabs.join(' | ')}`).toContain('RxDB');
     expect(detail.panelHtmlFrameLoaded).toBe(true);

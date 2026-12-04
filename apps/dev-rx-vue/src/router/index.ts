@@ -1,11 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { connectLocalAdapter } from '../app/rxdb/db-connection';
-import setup_rx from '../app/rxdb/setup_rx_sqlite-wasm';
+import { connectLocalAdapter } from '../app/rx/db-connection';
+import setup_rx from '../app/rx/setup_rx_sqlite-wasm';
 
 /**
  * 进入 `/search` 之前先把本地适配器连上。
  *
- * rxdb-plugin-search 声明 `inject: ['adapter:local']`（US-015）：宿主要等本地适配器的引导链
+ * rx-plugin-search 声明 `inject: ['adapter:local']`（US-015）：宿主要等本地适配器的引导链
  * （迁移、建表、索引）跑完才调 `install()`。搜索页在 `setup()` 里**同步**调用 `db.search()`，
  * 深链直接进来时连接尚未建立，组件初始化就会抛「plugin is not installed」。
  *

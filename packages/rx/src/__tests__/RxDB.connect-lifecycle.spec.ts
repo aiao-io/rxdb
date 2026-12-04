@@ -2,10 +2,10 @@ import { firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SyncType } from '../entity/metadata-options.interface.js';
 import { RxDBTabsGateway } from '../gateway/RxDBTabsGateway.js';
-import { ENTITY_LOCAL_CREATE_EVENT, EntityLocalCreatedEvent, type RxDBEvent } from '../rxdb-events.js';
-import type { RxDBSystemContribution } from '../rxdb-plugin-system.js';
-import type { Plugin } from '../rxdb-plugin.js';
-import type { RxDBOptions } from '../rxdb.interface.js';
+import { ENTITY_LOCAL_CREATE_EVENT, EntityLocalCreatedEvent, type RxDBEvent } from '../rx-events.js';
+import type { RxDBSystemContribution } from '../rx-plugin-system.js';
+import type { Plugin } from '../rx-plugin.js';
+import type { RxDBOptions } from '../rx.interface.js';
 import { RxDB } from '../RxDB.js';
 import { SyncStateHub } from '../sync-state.js';
 import { capabilityWatermarkName } from '../system/capability-watermark.js';
@@ -72,7 +72,7 @@ afterEach(async () => {
  * 一个只属于本文件的身份——那张表是进程全局的、追加式的，污染它会让同一次 vitest 里
  * 别的用例对 `isSystemEntity()` 得到不同答案。
  */
-const RETRY_PROBE_PACKAGE = '@example/rxdb-plugin-retry-probe';
+const RETRY_PROBE_PACKAGE = '@example/rx-plugin-retry-probe';
 const RETRY_PROBE_MIGRATION_NAME = '0001-retry-probe';
 
 const retryProbeContribution: RxDBSystemContribution = {

@@ -61,7 +61,7 @@ SQLite 系的备份用 `octet_length()` 做分页探测，要求 SQLite ≥ 3.43
 
 | 字段                                                   | 内容                                                                        | 恢复时                            |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- | --------------------------------- |
-| `format` / `formatVersion`                             | `rxdb-backup` / `1`                                                         | 必须逐字相等                      |
+| `format` / `formatVersion`                             | `rx-backup` / `1`                                                           | 必须逐字相等                      |
 | `scope`                                                | 数据库与外置文件的包含声明                                                  | 校验                              |
 | `adapter.name`                                         | adapter 标识，如 `pglite`                                                   | 相等                              |
 | `adapter.engine` / `adapter.engineCompatibility`       | 引擎与数据兼容键（`sqlite` / `sqlite-3`，`postgres` / `postgres-<大版本>`） | 相等                              |
@@ -134,7 +134,7 @@ rxdb.adapter('wa-sqlite', db => new RxDBAdapterWaSqlite(db, { vfs: 'IDBBatchAtom
 await rxdb.connect('wa-sqlite');
 
 const adapter = await rxdb.getAdapter('wa-sqlite');
-const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 
 console.log(result.entries); // 条目数（文件 + 目录）
@@ -154,7 +154,7 @@ SQLite 的备份是**逻辑转储**：在 adapter 串行队列里开一个读事
 import { RxDBAdapterPGlite } from '@aiao/rx-adapter-pglite';
 
 const adapter = await rxdb.getAdapter('pglite');
-const handle = await showSaveFilePicker({ suggestedName: 'myapp.rxdb-backup' });
+const handle = await showSaveFilePicker({ suggestedName: 'myapp.rx-backup' });
 const result = await adapter.backup(await handle.createWritable());
 ```
 
@@ -335,7 +335,7 @@ await adapter.restore(archiveStream, {
 | `RX_BACKUP_CHUNK_SIZE`                                                        | `64 * 1024`                                                                             |
 | `parseRxDBBackupManifest` / `assertRxDBBackupCompatible`                      | manifest 校验与兼容性判定                                                               |
 | `computeRxDBSchemaFingerprint`                                                | `(entities: readonly EntityType[]) => string`                                           |
-| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rxdb-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`           |
+| `RX_BACKUP_FORMAT` / `RX_BACKUP_FORMAT_VERSION` / `RX_BACKUP_SCOPE`           | `'rx-backup'` / `1` / `{ database: 'included', externalFiles: 'excluded' }`             |
 
 ## 边界与承诺
 

@@ -100,7 +100,7 @@ describe('workbench-shell', () => {
       await shell.i18n.setLocale('en');
       expect(shell.i18n.t('start.title')).toBe('Get started with your workbench');
       expect(shell.brandTitle).toBe('Workbench');
-      expect(shell.i18n.t('common.save', undefined, 'rxdb-model')).toBe('Save');
+      expect(shell.i18n.t('common.save', undefined, 'rx-model')).toBe('Save');
       expect(shell.t('widget.language')).toBe('Switch language');
       const section = shell.drawer.value.find(tab => tab.id === 'extension')?.sections[0];
       expect(section?.title).toBe('Full-text search');

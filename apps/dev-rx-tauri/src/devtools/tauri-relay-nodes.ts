@@ -6,7 +6,7 @@ import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aia
  * @remarks
  * 与 Chrome 的 `chrome-relay-nodes` 同构，差别**只有一个 createNodes**——判据、fixture、状态机
  * 断言一份都不复制。Tauri transport 的中继是 `src-tauri` 里那条 `devtools_message` 命令：
- * 按发起窗口 label 定向路由（`rxdb-devtools` ↔ `main`），payload 是 `String` 进、`String` 出，
+ * 按发起窗口 label 定向路由（`rx-devtools` ↔ `main`），payload 是 `String` 进、`String` 出，
  * **不解析**。因此这里没有 Chrome bridge 那种「解析再重序列化」会改写字节的风险——逐字节
  * 保真对 Tauri 是结构性的，不需要 Chrome 那套 WeakMap 原文台账。
  *
@@ -19,7 +19,7 @@ import type { FakeRelayNode, JsonDriverNodeFactory, JsonDriverNodes } from '@aia
  */
 
 /** 面板所在窗口（调试窗口）的 label，与 Rust 侧 `devtools_routing::DEVTOOLS_LABEL` 一致。 */
-export const DEVTOOLS_WINDOW_LABEL = 'rxdb-devtools';
+export const DEVTOOLS_WINDOW_LABEL = 'rx-devtools';
 
 /** 被检查页所在窗口（主窗口）的 label，与 Rust 侧 `devtools_routing::MAIN_LABEL` 一致。 */
 export const MAIN_WINDOW_LABEL = 'main';

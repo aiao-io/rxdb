@@ -21,7 +21,7 @@ describe('buildClientLibrary output lifecycle', () => {
   });
 
   it('removes only stale manifest-owned files when output shape changes', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-build-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-build-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -50,14 +50,14 @@ describe('buildClientLibrary output lifecycle', () => {
     expect(await pathExists(path.join(outDir, 'User.js'))).toBe(false);
     expect(await pathExists(path.join(outDir, 'User.d.ts'))).toBe(false);
     expect(await readFile(sentinelFile, 'utf8')).toBe('keep');
-    expect(JSON.parse(await readFile(path.join(outDir, '.rxdb-client-generator-manifest.json'), 'utf8'))).toEqual({
+    expect(JSON.parse(await readFile(path.join(outDir, '.rx-client-generator-manifest.json'), 'utf8'))).toEqual({
       version: 1,
       files: ['index.d.ts', 'index.js']
     });
   });
 
   it('preserves handwritten getters in runtime and declaration outputs', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-getter-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-getter-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -90,7 +90,7 @@ describe('buildClientLibrary output lifecycle', () => {
   });
 
   it('rejects handwritten getters that collide with generated entity members', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-getter-collision-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-getter-collision-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -120,7 +120,7 @@ describe('buildClientLibrary output lifecycle', () => {
   });
 
   it('rejects handwritten getters that depend on module bindings instead of emitting a getter that throws', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-getter-binding-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-getter-binding-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -152,7 +152,7 @@ describe('buildClientLibrary output lifecycle', () => {
   });
 
   it('preserves cross-file inheritance metadata regardless of entity input order', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-inheritance-build-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-inheritance-build-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');
@@ -202,7 +202,7 @@ describe('buildClientLibrary output lifecycle', () => {
   });
 
   it('keeps every generated entity when only part of the source switches to an import alias', async () => {
-    const tempDir = await mkdtemp(path.join(tmpdir(), 'rxdb-client-generator-alias-build-'));
+    const tempDir = await mkdtemp(path.join(tmpdir(), 'rx-client-generator-alias-build-'));
     tempDirs.push(tempDir);
     const entityDir = path.join(tempDir, 'entities');
     const outDir = path.join(tempDir, 'generated');

@@ -8,7 +8,7 @@
  * 本模块只经 `@aiao/rx-plugin-storage/desktop` 子路径导出，**不从主入口再导出**：
  * 主入口要能安全打进浏览器 bundle，而这里依赖桌面 host 的传输层。
  *
- * @module rxdb-plugin-storage/desktop
+ * @module rx-plugin-storage/desktop
  */
 
 import {

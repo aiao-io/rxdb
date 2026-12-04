@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import { __decorateClass } from '../../rxdb-utils.js';
+import { __decorateClass } from '../../rx-utils.js';
 
 /**
  * `__decorateClass` 的返回类型按 `kind` 分支，与运行时一致：

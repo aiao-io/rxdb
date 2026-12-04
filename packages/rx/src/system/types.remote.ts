@@ -7,7 +7,7 @@
  * - 清理了相关的 RxDBMigration 导入，以减少不必要的依赖
  */
 import type { CountOptions, FindOptions } from '../repository/query-options.interface.js';
-import type { IRxDBAdapter, RxDBAdapterRemoteBase } from '../rxdb-adapter.js';
+import type { IRxDBAdapter, RxDBAdapterRemoteBase } from '../rx-adapter.js';
 import type { RxDBBranch } from './branch.js';
 import type { RxDBChange } from './change.js';
 import type {

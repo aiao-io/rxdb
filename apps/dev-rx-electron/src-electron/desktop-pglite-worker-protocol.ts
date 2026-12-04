@@ -24,7 +24,7 @@ import type { DesktopPgliteNotifyMessage } from '@aiao/rx-adapter-electron/pglit
  * 只判 `parentPort !== null` 是不够的：vitest 默认就把测试跑在 worker 线程里，
  * 那样一 import 这个模块就会去劫持 vitest 自己的 `parentPort`。
  */
-export const DESKTOP_PGLITE_WORKER_ROLE = 'aiao-rxdb-pglite-host';
+export const DESKTOP_PGLITE_WORKER_ROLE = 'aiao-rx-pglite-host';
 
 /** worker 的启动数据。 */
 export interface DesktopPgliteWorkerData {

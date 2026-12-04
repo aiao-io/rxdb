@@ -24,7 +24,7 @@ import {
  * 「显式允许写入」在桌面端表达不出来，写操作一律被 connector 拒掉。接线补齐后才谈得上验它。
  *
  * 判据取**盘上的字节**，不是面板上的提示。面板说「上传成功」只能证明它收到了一条成功响应；
- * 只有独立地对 `userData/rxdb-files/files/` 里的真实文件算一遍 SHA-256，才排除得掉
+ * 只有独立地对 `userData/rx-files/files/` 里的真实文件算一遍 SHA-256，才排除得掉
  * 「中途换了字节」「只写了元数据」「写进了别的目录」三种情况。这与 AC#52 用的是同一手法。
  *
  * 覆盖 AC#47 点名的边界：正常大小、**零字节**、新建目录、删除。
@@ -44,11 +44,11 @@ const INSPECTED = 'http://localhost' as const;
  *
  * @remarks
  * 与 `devtools-restart-persistence.spec.ts` / `storage-persistence.spec.ts` 同源：
- * `rxdb-files/` 来自主进程 `desktop-file-bridge.ts` 的 `DESKTOP_STORAGE_DIRECTORY`，
+ * `rx-files/` 来自主进程 `desktop-file-bridge.ts` 的 `DESKTOP_STORAGE_DIRECTORY`，
  * `files/` 来自 demo 的 `DESKTOP_STORAGE_ROOT_DIR`——**面板的 `files` 领域与应用的 storage
  * 插件共用这同一个 `rootDir`**（见 `setup_rx_desktop.ts`），看到的才是同一批文件。
  */
-const STORAGE_DIR = join('rxdb-files', 'files');
+const STORAGE_DIR = join('rx-files', 'files');
 
 /** 本用例种下的三个名字；带 AC 号，排查时一眼知道是谁写的。 */
 const DIR_NAME = 'ac47-dir';

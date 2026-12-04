@@ -170,7 +170,7 @@ export class ReplayRuntime {
       throw new RxDBReplayError('session_not_found', `session "${sessionId}" does not exist`);
     }
     const events = await this.#store.readEvents(sessionId);
-    return { format: 'aiao-rxdb-replay-session', version: 1, session: toInfo(session), events };
+    return { format: 'aiao-rx-replay-session', version: 1, session: toInfo(session), events };
   }
 
   async deleteSession(sessionId: string): Promise<void> {

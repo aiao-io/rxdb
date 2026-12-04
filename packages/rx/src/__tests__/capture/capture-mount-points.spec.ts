@@ -35,7 +35,7 @@ import {
 } from '../../capture/index.js';
 // 比对的是**真实源码文本**而不是「我记得它长这样」：`?raw` 在构建期把文件内容内联成字符串。
 // 同包相对路径——清单归核心之后，这条 import 不再越过任何包边界。
-import ADAPTER_SOURCE from '../../rxdb-adapter.ts?raw';
+import ADAPTER_SOURCE from '../../rx-adapter.ts?raw';
 
 /** 真实源码里一条抽象方法声明的形状。 */
 interface DeclaredMethod {
@@ -63,7 +63,7 @@ function splitTopLevel(parameterList: string): string[] {
   return parts.map(part => part.trim()).filter(part => part.length > 0);
 }
 
-/** 从 `rxdb-adapter.ts` 里读出全部 `abstract` 方法声明（含重载），按声明顺序返回。 */
+/** 从 `rx-adapter.ts` 里读出全部 `abstract` 方法声明（含重载），按声明顺序返回。 */
 function readDeclaredMethods(source: string): DeclaredMethod[] {
   const classPattern = /export abstract class (\w+)/g;
   const bounds: { host: string; start: number }[] = [];

@@ -133,7 +133,7 @@ export const QueryTable = forwardRef<QueryTableHandle, QueryTableProps>(function
   );
 
   return (
-    <div className='rxdb-query-table flex h-full w-full flex-col overflow-hidden'>
+    <div className='rx-query-table flex h-full w-full flex-col overflow-hidden'>
       {filterBar}
       {queryActive && statusText && (
         <div className='text-base-content/60 flex items-center gap-2 border-b px-3 py-1 text-xs'>

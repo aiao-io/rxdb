@@ -637,10 +637,10 @@ export type {
 export {
   /** 建 RxDB 的 `database` provider（查询、事件、分支）。 */
   createDevToolsRxdbDatabaseProvider
-} from './rxdb/database-provider.js';
+} from './rx/database-provider.js';
 export type {
   /** RxDB `database` provider。 */
   DevToolsRxdbDatabaseProvider,
   /** RxDB `database` provider 的构造端口。 */
   DevToolsRxdbDatabaseProviderPorts
-} from './rxdb/database-provider.js';
+} from './rx/database-provider.js';

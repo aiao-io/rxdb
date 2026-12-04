@@ -43,9 +43,9 @@ INVEST 检查清单:
    permissions: { create: 'system', update: 'system', delete: 'system' },
    ```
 
-3. 远端分区日志不带正文，这是有意的：[`rxdb_log_change_trigger`](../../../docker/sql/02-rxdb-sync-functions.sql) 对分区实体写 `CASE WHEN v_is_bucketed THEN NULL ELSE v_patch END`，`rxdb_strip_bucket_change_payload` 再兜底剥掉正文。依据见 [US-033 的试验记录](./US-033-bucket-log-spike.md)。本故事不改这条规则，远端的完整变更历史归 [US-229](../adapter/US-229-supabase-change-history.md)。
+3. 远端分区日志不带正文，这是有意的：[`rxdb_log_change_trigger`](../../../docker/sql/02-rx-sync-functions.sql) 对分区实体写 `CASE WHEN v_is_bucketed THEN NULL ELSE v_patch END`，`rxdb_strip_bucket_change_payload` 再兜底剥掉正文。依据见 [US-033 的试验记录](./US-033-bucket-log-spike.md)。本故事不改这条规则，远端的完整变更历史归 [US-229](../adapter/US-229-supabase-change-history.md)。
 
-4. 推送分区实体的服务端一侧已经具备：[`rxdb_insert_changes`](../../../docker/sql/04-rxdb-utils-functions.sql) 按写后的行算区——「分区日志的 bucket 只认服务端状态，载荷里的 bucket 字段一律不认」；成员的写权限由 `catalog-demo.sql` 的 `catalog_items_member_insert` / `_update` / `_delete` 策略按 `tenantId` 判定。
+4. 推送分区实体的服务端一侧已经具备：[`rxdb_insert_changes`](../../../docker/sql/04-rx-utils-functions.sql) 按写后的行算区——「分区日志的 bucket 只认服务端状态，载荷里的 bucket 字段一律不认」；成员的写权限由 `catalog-demo.sql` 的 `catalog_items_member_insert` / `_update` / `_delete` 策略按 `tenantId` 判定。
 
 5. 「推送后不能再撤销」已经成立：`SyncManager.push` 在 `pushed > 0` 时清空撤销历史；拉取到远端变更后，撤销历史同样失效（`historyInvalidated`）。
 

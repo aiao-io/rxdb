@@ -134,7 +134,7 @@ The lock screen is "privacy from prying eyes", not a security boundary: the pass
 
 ## Internationalization
 
-Shell texts live in the `rxdb-admin` namespace; the package ships `zh-Hans` and `en`. The default is a static runtime containing only the shell catalog. If your app already has an `@aiao/rx-i18n` runtime, add the core package's exported `adminMessages` to its `catalogs` and pass the runtime through the `i18n` option — language switches then take effect site-wide.
+Shell texts live in the `rx-admin` namespace; the package ships `zh-Hans` and `en`. The default is a static runtime containing only the shell catalog. If your app already has an `@aiao/rx-i18n` runtime, add the core package's exported `adminMessages` to its `catalogs` and pass the runtime through the `i18n` option — language switches then take effect site-wide.
 
 ## Style contract
 
