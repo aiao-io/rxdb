@@ -71,6 +71,8 @@ LAN_CERT=/tmp/adesk-cert.pem \
 
 脚本会打印每段的 P95 与原始样本；把输出整段贴回 [ADESK-US-2xx-evidence.md](./) 对应位置。网络中断样本（脚本中标记 `net`）单列，不计入 P95。
 
+2026-12-04 本机冒烟：overlay 段按生产拓扑（桌面顶替 desktop.aiao.io、TLS 网关回环、SPKI 钉扎）跑通，30 次样本 P95 74.48 ms（阈值 1 s）。期间修掉两个脚本缺陷：`--skip` 只认等号形式导致跳过失效（现同时支持空格形式）；时间戳 SSE 订阅流从不关闭导致脚本无论成败都不退出（现于 finally 销毁流）。text/permission/terminal 三段的模型替身与 Docker PTY 依赖留待异机实测。
+
 ## 第 5 步：US-214 AC#9 / AC#10 跨机回显
 
 跨机回显要求工作台（https 公共页）嵌入网关宿主页，浏览器有两道拦截（均已实测复现）：

@@ -58,7 +58,7 @@ export const p95 = values => {
 /** 订阅 B 机时间戳端点，按 kind 分桶缓存（起算点= B 机时间戳）。 */
 export function subscribeEvents(tsUrl, kinds) {
   const events = Object.fromEntries(kinds.map(kind => [kind, []]));
-  httpGet(`${tsUrl}/events`, response => {
+  const stream = httpGet(`${tsUrl}/events`, response => {
     let buffer = '';
     response.on('data', chunk => {
       buffer += chunk;
@@ -75,7 +75,9 @@ export function subscribeEvents(tsUrl, kinds) {
         }
       }
     });
-  }).on('error', () => undefined);
+  });
+  stream.on('error', () => undefined);
+  events.close = () => stream.destroy();
   return events;
 }
 

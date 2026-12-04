@@ -48,6 +48,8 @@ Finder 修复已发布到生产。部署专属地址逐文件对账通过，两�
 
 同一天 `gateway-overlay-host-test` 新增 AC#6 用例并通过：工作台本地缓冲改成「local draft」后远程端再改出「remote draft v2」，状态栏出现「远程冲突 (1)」，裁决对话框同时展示本地与远程双方内容，采纳远程版本后编辑器读出远程内容、冲突清空。AC#6 的桌面接线验收由此完成。[端到端用例](gateway/browser/overlay-host/echo.spec.mjs)
 
+2026-12-04 延迟采样脚本（`gateway/browser/lan-latency.mjs`）的 overlay 段按同一生产拓扑通过本机冒烟：30 次样本 P95 74.48 ms，低于 1 s 阈值。[冒烟输出](evidence/2026-12-04/lan-latency-smoke.txt) 冒烟前修掉两个会挡住异机实测的脚本缺陷：`--skip` 参数只认等号形式导致跳过失效（现同时支持空格形式）；时间戳 SSE 订阅流从不关闭导致脚本无论成败都不退出（现于 finally 销毁流）。text/permission/terminal 三段的模型替身与 Docker PTY 依赖仍留待异机按套件实测。
+
 ## 2026-12-03 Tauri 三故事自动化门禁
 
 在 `26bb1a0e6` 上重跑 Tauri 自动化门禁：`aiao-desktop-tauri:test-native`（`cargo test --locked --bin aiao-desktop`，27 项全部通过）与 `aiao-desktop-tauri:tauri-candidate`（`node package.mjs candidate`，28 项全部通过）。US-010/011/012 的剩余 AC 仍待 macOS 与 Windows 真实设备上的安装、启动与恢复验收（AC#7 明确浏览器 e2e 与源码单测不能代替实机证据）。[门禁记录](evidence/2026-12-03/native-tauri-gates.json)

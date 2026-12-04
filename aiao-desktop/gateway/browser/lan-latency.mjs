@@ -30,7 +30,12 @@ const env = name => {
 
 const DESKTOP = 'https://desktop.aiao.io';
 const modelPort = Number(process.env.LAN_MODEL_PORT ?? 4599);
-const skip = new Set((process.argv.find(arg => arg.startsWith('--skip')) ?? '').split('=')[1]?.split(',') ?? []);
+const skipArg = process.argv.findIndex(arg => arg.startsWith('--skip'));
+const skip = new Set(
+  (skipArg < 0 ? '' : (process.argv[skipArg].split('=')[1] ?? process.argv[skipArg + 1] ?? ''))
+    .split(',')
+    .filter(Boolean)
+);
 const alphabet = 'abcdefghijklmnopqrstuvwxyz0123';
 
 /** 桌面正式构建顶替 desktop.aiao.io；响应头与 artifact server / 生产 _headers 一致。 */
@@ -54,6 +59,7 @@ function serveDesktopDist(route) {
 function main() {
   let browser;
   let terminal;
+  let events;
   const netFails = [];
   const consoleErrors = [];
   return Promise.resolve()
@@ -62,7 +68,7 @@ function main() {
       const tsUrl = env('LAN_TS_URL');
       const certPath = env('LAN_CERT');
       const kinds = ['text-delta', 'file-permission', 'pty-input', 'pty-output', 'overlay-captured'];
-      const events = subscribeEvents(tsUrl, kinds);
+      events = subscribeEvents(tsUrl, kinds);
       /* 桌面以生产来源顶替（见文件头注释）。 */
       const gatewayHash = pinHash(certPath);
       browser = await chromium.launch({
@@ -365,6 +371,7 @@ function main() {
     .finally(async () => {
       await browser?.close().catch(() => undefined);
       terminal?.close();
+      events?.close();
     });
 }
 
