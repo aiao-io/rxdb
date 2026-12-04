@@ -417,7 +417,7 @@ it('未就绪不发宿主票据，就绪后一次只换发一张并校验票据�
   const session = new CodingSession();
   await session.connect('1234', 'code');
   await expect(session.hostTicket('https://vscode.aiao.io')).rejects.toThrow('Gateway unavailable');
-  const { socket } = await reconnectReady(session);
+  const { socket } = await reconnectReady();
   const ticket = session.hostTicket('https://vscode.aiao.io');
   await expect(session.hostTicket('https://vscode.aiao.io')).rejects.toThrow('Ticket pending');
   expect(socket.send).toHaveBeenLastCalledWith(
@@ -490,7 +490,7 @@ it('登记目标缺编码能力时拒绝，不发起配对', async () => {
     address: 'https://test.invalid',
     system: 'Linux',
     name: 'Build',
-    capabilities: ['files'] as const
+    capabilities: ['terminal'] as const
   };
   await session.connectTarget({ entries: () => [target] }, target.id, 'code');
   expect(session.status()).toBe('targetDenied');
@@ -551,7 +551,7 @@ it('多选题与文件提问分别还原选项与受白名单约束的字段', a
   session.disconnect();
 });
 
-async function reconnectReady(session: CodingSession): Promise<{ socket: Socket }> {
+async function reconnectReady(): Promise<{ socket: Socket }> {
   const socket = Socket.latest;
   socket.frame({ kind: 'ready' });
   return { socket };
