@@ -125,7 +125,7 @@ epic-006 多检出位的[场景二](../../epics/epic-006-working-tree-commits.md
 - `packages/rx-plugin-history/src/VersionManager.ts` — `compareBranches()` / `previewMerge()`
 - `packages/rx/src/entity/entity-bookkeeping.ts` — `ENTITY_BOOKKEEPING_FIELDS`
 - `packages/rx-adapter-pglite/src/__tests__/version/branch_compare.spec.ts` — 真后端上预览与合并逐条比对
-- `apps/dev-rxdb-{angular,react,vue}` 与对应 `-e2e` — 合并预览、History 顶部的分支对比与用例
+- `apps/dev-rx-{angular,react,vue}` 与对应 `-e2e` — 合并预览、History 顶部的分支对比与用例
 
 ## References
 

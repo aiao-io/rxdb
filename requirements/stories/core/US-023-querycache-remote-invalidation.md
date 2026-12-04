@@ -35,7 +35,7 @@ INVEST 检查清单:
 
 ### 病灶：两个窗口，一份数据，谁也看不见谁
 
-不开 `changeFeed`（demo 带 `?changefeed=0`）时，打开两个 [dev-rxdb-http](../../../apps/dev-rxdb-http/) 窗口 A 与 B，在 A 里改一条 recipe。
+不开 `changeFeed`（demo 带 `?changefeed=0`）时，打开两个 [dev-rx-http](../../../apps/dev-rx-http/) 窗口 A 与 B，在 A 里改一条 recipe。
 B 的列表**永远**停在旧值——不是延迟几秒，是没有任何机制会让它动。
 用户能拿到新值的唯一办法是自己去戳一下：刷新页面、翻页、改筛选条件。
 
@@ -470,10 +470,10 @@ AC#25 的门禁在阶段 C 收尾时复跑通过：`@aiao/rx` 四指标 ≥ 90%�
 | [requirements/api-baseline/rx-adapter-http.json](../../api-baseline/rx-adapter-http.json)                                         | B / C | AC#25                                                                                                   |
 | [website/docs/adapters/http-protocol.md](../../../website/docs/adapters/http-protocol.md)                                         | B     | AC#19：「变更通知（可选）」一节                                                                         |
 | [website/docs/adapters/http.md](../../../website/docs/adapters/http.md)                                                           | B / C | 客户端侧开关/诊断/重连参数；订正「`connect()` 不建长连接」；C 补 `onNotification`                       |
-| [apps/dev-rxdb-http-server/src/](../../../apps/dev-rxdb-http-server/src/)                                                         | C     | 广播端点（协议）+ 订阅者登记（demo 设施），两者分文件                                                   |
-| [apps/dev-rxdb-http/src/app/](../../../apps/dev-rxdb-http/src/app/)                                                               | C     | 运行时开关（`?changefeed=0` 定初值）+ 面板计数（D11 / AC#24）                                           |
-| [apps/dev-rxdb-http-e2e/src/](../../../apps/dev-rxdb-http-e2e/src/)                                                               | C     | 双 context 收敛用例 + 关掉开关的对照用例                                                                |
-| [apps/dev-rxdb-http/project.json](../../../apps/dev-rxdb-http/project.json)                                                       | C     | `anyComponentStyle` 警告预算 4kb → 5kb：面板样式把 `app.scss` 顶到 4.24kB（错误线仍是 8kb）             |
+| [apps/dev-rx-http-server/src/](../../../apps/dev-rx-http-server/src/)                                                             | C     | 广播端点（协议）+ 订阅者登记（demo 设施），两者分文件                                                   |
+| [apps/dev-rx-http/src/app/](../../../apps/dev-rx-http/src/app/)                                                                   | C     | 运行时开关（`?changefeed=0` 定初值）+ 面板计数（D11 / AC#24）                                           |
+| [apps/dev-rx-http-e2e/src/](../../../apps/dev-rx-http-e2e/src/)                                                                   | C     | 双 context 收敛用例 + 关掉开关的对照用例                                                                |
+| [apps/dev-rx-http/project.json](../../../apps/dev-rx-http/project.json)                                                           | C     | `anyComponentStyle` 警告预算 4kb → 5kb：面板样式把 `app.scss` 顶到 4.24kB（错误线仍是 8kb）             |
 
 <!-- 不列 requirements/api-baseline/rx-devtools.json：`RX_EVENT_SUBSCRIPTIONS` / `RX_EVENT_TYPES` 未经 connector.ts 再导出，公共 API 面不变 -->
 

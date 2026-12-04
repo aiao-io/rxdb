@@ -16,9 +16,9 @@
 ## 运行结果
 
 - 全量门禁 `pnpm test-all`（`nx affected`，基线 `main`）：98 个项目与其依赖的 35 个任务全过。第一次运行在 `rxdb-adapter-electron:test` 停下：PGlite 恢复的三个用例在 `--parallel=4` 下超过 60 s、一个 `beforeAll` 超过 10 s；单独 `pnpm nx run rxdb-adapter-electron:test` 全过（这几个用例各 25～27 s），按并发假失败处理后重跑门禁转绿。
-- 门禁里与本故事相关的项目：`rxdb` 179 个文件、2904 个用例通过、1 个跳过；`rxdb-plugin-sync` 39 个文件、604 个用例；`rxdb-plugin-querycache` 15 个文件、226 个用例；`rxdb-adapter-supabase`（隔离栈）49 个文件、708 个用例；`dev-rxdb-supabase` 12 个文件、58 个用例；`dev-rxdb-supabase-e2e:e2e` 4 个用例。
+- 门禁里与本故事相关的项目：`rxdb` 179 个文件、2904 个用例通过、1 个跳过；`rxdb-plugin-sync` 39 个文件、604 个用例；`rxdb-plugin-querycache` 15 个文件、226 个用例；`rxdb-adapter-supabase`（隔离栈）49 个文件、708 个用例；`dev-rx-supabase` 12 个文件、58 个用例；`dev-rx-supabase-e2e:e2e` 4 个用例。
 - `pnpm nx test rxdb-adapter-supabase --skip-nx-cache -- src/__tests__/identity-guard.spec.ts`：9 个用例全过。
-- `VITE_SUPABASE_URL=http://127.0.0.1:55001 VITE_SUPABASE_KEY=<anon key> pnpm nx run dev-rxdb-supabase-e2e:e2e-remote`：`remote-sync.spec.ts` 5 个用例全过。
+- `VITE_SUPABASE_URL=http://127.0.0.1:55001 VITE_SUPABASE_KEY=<anon key> pnpm nx run dev-rx-supabase-e2e:e2e-remote`：`remote-sync.spec.ts` 5 个用例全过。
 - `pnpm nx run rxdb-adapter-supabase:sql-security-regressions`：48 个用例、单事务汇总与升级原子性检查全过。
 
 ## 环境

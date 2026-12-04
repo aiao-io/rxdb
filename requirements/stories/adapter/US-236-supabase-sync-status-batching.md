@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 打开 dev-rxdb-supabase 页面、在弱网下使用的登录用户
+**作为** 打开 dev-rx-supabase 页面、在弱网下使用的登录用户
 **我想要** 待拉数的统计一轮只问几次远端，不随仓库数增加；Realtime 频道订阅上之后只重算一次
 **以便** 页面打开之后待拉数很快就准，重连时也不会把每个仓库再问一遍、给服务端造成请求风暴
 
@@ -82,7 +82,7 @@ INVEST 检查清单:
 
 验收证据：
 
-- AC#1、#3（真栈）：`pnpm nx dev dev-rxdb-supabase` 起栈后在浏览器网络面板过滤 `rest/v1` 看商品页的请求；口径对照在页面控制台按 `syncManager.getAllRepositorySyncStatus()` 与逐仓 `syncManager.checkRepositoryUpdates()` 比较（取实例的方法见 dev-rxdb-supabase 的 Playwright 调试约定）。
+- AC#1、#3（真栈）：`pnpm nx dev dev-rx-supabase` 起栈后在浏览器网络面板过滤 `rest/v1` 看商品页的请求；口径对照在页面控制台按 `syncManager.getAllRepositorySyncStatus()` 与逐仓 `syncManager.checkRepositoryUpdates()` 比较（取实例的方法见 dev-rx-supabase 的 Playwright 调试约定）。
 - AC#2：`packages/rx-adapter-supabase/src/__tests__/review-regressions.spec.ts` 的「一批频道只请求一次待拉数重算（US-236）」与「重建后订阅恢复触发的待拉数重算再问 getCallerBuckets」。
 - AC#3、#6：`packages/rx-plugin-sync/src/__tests__/pending-counts.spec.ts`（同一张内存日志上比对批量、逐个与 `checkRepositoryUpdates`，含并发上限与分区撤销）。
 - AC#4：`packages/rx-plugin-sync/src/__tests__/get-all-repository-sync-status.spec.ts`、`pull-batch.spec.ts`；状态里列出系统表的公开契约见 `src/__tests__/contracts/sync-manager-api.spec.ts`。

@@ -1,5 +1,5 @@
 //! 把 [`DesktopRouter`] 接到 Tauri 的 IPC 上，对应 Electron 侧的
-//! `apps/dev-rxdb-electron/src-electron/desktop-sqlite-bridge.ts`。
+//! `apps/dev-rx-electron/src-electron/desktop-sqlite-bridge.ts`。
 //!
 //! 这是 `rxdb` 模块里唯一依赖 `tauri` 的文件——一致性测试用的 stdio 二进制复用其余全部模块，
 //! 只把这一层换成 stdin/stdout。
@@ -254,7 +254,7 @@ mod tests {
 
     /// 自检报告里的 `appDataDir` 就取自这里，所以它必须报的是**构造时收到的那个目录**。
     /// 这一条一旦退化（比如有人把它改回去自己读 `app.path()`），
-    /// `apps/dev-rxdb-tauri-e2e` 的目录断言会变成一句同义反复而照旧全绿。
+    /// `apps/dev-rx-tauri-e2e` 的目录断言会变成一句同义反复而照旧全绿。
     #[test]
     fn reports_the_app_data_dir_it_was_built_on() {
         let (host, root) = test_host();

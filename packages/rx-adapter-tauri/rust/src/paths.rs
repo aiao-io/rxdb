@@ -184,7 +184,7 @@ mod tests {
 
     /// 目录名是**跨宿主契约**：Electron 与 Tauri 写出的应用数据目录布局必须一致，
     /// 否则同一份备份换个宿主恢复就找不到文件。另一半在
-    /// `apps/dev-rxdb-electron/src-electron/desktop-file-bridge.ts`。
+    /// `apps/dev-rx-electron/src-electron/desktop-file-bridge.ts`。
     #[test]
     fn storage_directory_matches_the_electron_layout() {
         assert_eq!(STORAGE_DIRECTORY, "rxdb-files");

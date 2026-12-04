@@ -73,9 +73,9 @@ tags: [domain, admin-framework, workbench, rxdb-model, e2e]
 从实体元数据的 `permissions` 派生 `canCreate / canEdit / canDelete`（US-027 交付）；三端列表组件均已消费
 （[`EntityList`](../../../packages/rx-model-vue/src/index.ts) / [`EntityList`](../../../packages/rx-model-react/src/index.ts) /
 [`EntityListComponent`](../../../packages/rx-model-angular/src/index.ts)）。三端 demo 的实体页是现成的装配先例：
-[React 实体列表页](../../../apps/dev-rxdb-react/src/app/pages/entities/entity-list-page.tsx)、
-[Angular 实体页](../../../apps/dev-rxdb-angular/src/app/pages/entity/entity.page.ts)、
-[Vue GeneratorPage](../../../apps/dev-rxdb-vue/src/pages/GeneratorPage.vue)。
+[React 实体列表页](../../../apps/dev-rx-react/src/app/pages/entities/entity-list-page.tsx)、
+[Angular 实体页](../../../apps/dev-rx-angular/src/app/pages/entity/entity.page.ts)、
+[Vue GeneratorPage](../../../apps/dev-rx-vue/src/pages/GeneratorPage.vue)。
 
 **框架与适配器选取（已定案）**：React + sqlite-wasm 主线程 `idb`（IndexedDB 持久化，满足 AC#7）。
 选主线程 IndexedDB 而不是 OPFS 是硬约束：US-217 的备份 / 恢复矩阵里浏览器可备份的组合只有主线程 memory/idb，
@@ -108,4 +108,4 @@ sqlite-wasm 而非 wa-sqlite 是第二个硬约束：全文搜索需要 FTS5，�
 - [US-527 工作台备份恢复闭环](US-527-admin-backup-restore.md) · [US-528 独立消费接入示例](US-528-admin-consumer-example.md)
 - [US-027 实体操作权限模型](../core/US-027-entity-permission-model.md) — `both / system` 声明与能力派生
 - [`deriveEntityCapabilities`](../../../packages/rx-model/src/entity-capabilities.ts) — 操作入口派生的证据锚点
-- 现有消费页面先例：[React](../../../apps/dev-rxdb-react/src/app/pages/entities/entity-list-page.tsx) · [Vue GeneratorPage](../../../apps/dev-rxdb-vue/src/pages/GeneratorPage.vue) · [Angular](../../../apps/dev-rxdb-angular/src/app/pages/entity/entity.page.ts)
+- 现有消费页面先例：[React](../../../apps/dev-rx-react/src/app/pages/entities/entity-list-page.tsx) · [Vue GeneratorPage](../../../apps/dev-rx-vue/src/pages/GeneratorPage.vue) · [Angular](../../../apps/dev-rx-angular/src/app/pages/entity/entity.page.ts)

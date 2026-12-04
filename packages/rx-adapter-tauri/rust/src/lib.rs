@@ -12,17 +12,17 @@
 //!
 //! ```ignore
 //! tauri::Builder::default()
-//!     .invoke_handler(tauri::generate_handler![aiao_rxdb_tauri::commands::rxdb_desktop_request])
+//!     .invoke_handler(tauri::generate_handler![aiao_rx_tauri::commands::rxdb_desktop_request])
 //!     .setup(|app| {
 //!         let dir = app.path().app_data_dir()?;
 //!         // 第三个参数是允许敲这个 host 的窗口 label：应用自有命令不过 capability
 //!         // 门禁，所以「谁有资格开库」只能在这里点名，且没有「不配置即全放行」。
-//!         app.manage(aiao_rxdb_tauri::commands::DesktopHost::new(app.handle(), dir, &["main"]));
+//!         app.manage(aiao_rx_tauri::commands::DesktopHost::new(app.handle(), dir, &["main"]));
 //!         Ok(())
 //!     })
 //! ```
 //!
-//! 完整接线（含窗口销毁与进程退出两处回收）见 `apps/dev-rxdb-tauri/src-tauri/src/lib.rs`，
+//! 完整接线（含窗口销毁与进程退出两处回收）见 `apps/dev-rx-tauri/src-tauri/src/lib.rs`，
 //! 那份 demo 的接入代码就是文档里给用户看的那段。
 //!
 //! 做成普通 crate 而不是 `tauri::plugin::Builder` 是 2026-08-18 的决策，理由在权限面一节。

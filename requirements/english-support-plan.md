@@ -40,7 +40,7 @@ GitHub 英文 README 直达的安装、兼容矩阵和迁移入口均有英文�
 
 三端 Admin、实体页和 AG Grid 的 9 项 Chromium 场景全部通过。三端 Admin 布局测试显式从中文开始，再验证品牌标题切到英文。Angular、React 和 Vue 的 Admin 单测分别通过 132、120 和 144 项。加入 AG Grid 后，全量检查覆盖 100 个项目。看板种子用例把两个 PGlite 连接移到每项测试的准备阶段，仍在测试体内写入种子并比较快照。看板 Node 套件通过 167 项，浏览器通过 6 项，合并后的行覆盖率为 97.90%。SQLite 加载器单独通过 13 项检查，完整 `rxdb-adapter-sqlite:test` 按默认配置通过 842 项，跳过 13 项。
 
-加入 Workspace 前，`pnpm test-all --nxBail=false` 检查了 100 个受影响项目。Angular 开发演示通过 232 项 E2E，含此前超时的 History 建分支；Vue 通过 210 项，三个 Admin 模板各通过 92 项。全量运行只剩两个失败目标：`dev-rxdb-react-e2e:e2e` 在本机默认 8 个 worker 下有 6 项超时；`rxdb-adapter-supabase:test-env` 因 PostgreSQL 容器不健康而退出，依赖它的 `rxdb-adapter-supabase:test` 未运行。
+加入 Workspace 前，`pnpm test-all --nxBail=false` 检查了 100 个受影响项目。Angular 开发演示通过 232 项 E2E，含此前超时的 History 建分支；Vue 通过 210 项，三个 Admin 模板各通过 92 项。全量运行只剩两个失败目标：`dev-rx-react-e2e:e2e` 在本机默认 8 个 worker 下有 6 项超时；`rxdb-adapter-supabase:test-env` 因 PostgreSQL 容器不健康而退出，依赖它的 `rxdb-adapter-supabase:test` 未运行。
 
 React 的 6 个失败用例按原超时用单 worker 复跑全部通过，随后整套以 2 个 worker 通过 227 项，未更改默认并发或超时。Supabase 的数据库后来报告已接受连接，但 Docker API 和容器健康探针仍有间歇性超时。全量门禁不能据此记为通过。
 
@@ -50,7 +50,7 @@ Workspace 改动通过三端类型检查、8 个相关项目及仓库脚本的�
 
 Storage、OPFS 和 History 共用文件与历史文案目录。文件列表在展示层按当前语言排序，文件操作以原始路径为准。文案审计通过 14 组目录，包括文件的 88 个键和历史的 16 个键。Angular、React 和 Vue 分别验证 14、14 和 15 项 Chromium 用例，包含 History 入口和移动端重命名的单独复跑。Storage 和 OPFS 单测分别通过 106、21 和 8 项。三个演示应用和对应 E2E 项目的类型检查通过，11 个相关项目的 lint 零警告。
 
-本轮 `pnpm test-all` 以 `main` 为基线检查 107 个受影响项目，用时 17 分 40 秒。`dev-rxdb-angular-e2e:e2e` 通过 231 项，移动端重命名测试因仍查找旧按钮文案而失败，同一序列的 5 项未执行。三端都已更新断言并通过重命名复跑。Angular 移动端整组 10 项复跑通过，覆盖之前未执行的 5 项。
+本轮 `pnpm test-all` 以 `main` 为基线检查 107 个受影响项目，用时 17 分 40 秒。`dev-rx-angular-e2e:e2e` 通过 231 项，移动端重命名测试因仍查找旧按钮文案而失败，同一序列的 5 项未执行。三端都已更新断言并通过重命名复跑。Angular 移动端整组 10 项复跑通过，覆盖之前未执行的 5 项。
 
 全量门禁待通过。独立复跑 `rxdb-adapter-supabase:test-env` 时，PostgreSQL 容器未通过健康检查，Realtime 未能启动。Docker API 健康探测也超时。修正移动端断言后的全量结果仍待验证。
 
@@ -58,10 +58,10 @@ Storage、OPFS 和 History 共用文件与历史文案目录。文件列表在�
 
 ```bash
 pnpm nx run-many -t e2e -p rxdb-admin-template-angular-e2e,rxdb-admin-template-react-e2e,rxdb-admin-template-vue-e2e --parallel=1 -- --grep=英文浏览器 --workers=1
-pnpm nx run-many -t e2e -p dev-rxdb-angular-e2e,dev-rxdb-react-e2e,dev-rxdb-vue-e2e --parallel=1 -- --grep=英文浏览器 --workers=1
-pnpm nx run-many -t e2e -p dev-rxdb-angular-e2e,dev-rxdb-react-e2e,dev-rxdb-vue-e2e --parallel=1 --grep='Workspace 草稿恢复|/workspace 能打开' --workers=1
-pnpm nx run-many -t e2e -p dev-rxdb-angular-e2e,dev-rxdb-react-e2e,dev-rxdb-vue-e2e --parallel=1 --grep='英文浏览器|Storage Page|OPFS Page|/workspace 能打开|storage 行内重命名' --workers=1
-VITEST_MAX_WORKERS=1 pnpm nx run-many -t test -p dev-rxdb-angular,dev-rxdb-react,dev-rxdb-vue --parallel=1 --run -- storage opfs
+pnpm nx run-many -t e2e -p dev-rx-angular-e2e,dev-rx-react-e2e,dev-rx-vue-e2e --parallel=1 -- --grep=英文浏览器 --workers=1
+pnpm nx run-many -t e2e -p dev-rx-angular-e2e,dev-rx-react-e2e,dev-rx-vue-e2e --parallel=1 --grep='Workspace 草稿恢复|/workspace 能打开' --workers=1
+pnpm nx run-many -t e2e -p dev-rx-angular-e2e,dev-rx-react-e2e,dev-rx-vue-e2e --parallel=1 --grep='英文浏览器|Storage Page|OPFS Page|/workspace 能打开|storage 行内重命名' --workers=1
+VITEST_MAX_WORKERS=1 pnpm nx run-many -t test -p dev-rx-angular,dev-rx-react,dev-rx-vue --parallel=1 --run -- storage opfs
 pnpm nx run @aiao/source:test-scripts
 pnpm nx run @aiao/source:audit-i18n
 pnpm audit:api-surface
@@ -113,7 +113,7 @@ pnpm test-all
 
 | 缺口                                   | 重点范围                                                                                                                             | 影响                                   |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| 日期时间格式固定 `zh-CN`               | `packages/utils/src/file/index.ts`、`apps/dev-rxdb-{react,vue,angular}`、`modules/rxdb-devtools-panel`                               | 英文文案与中文日期混排                 |
+| 日期时间格式固定 `zh-CN`               | `packages/utils/src/file/index.ts`、`apps/dev-rx-{react,vue,angular}`、`modules/rxdb-devtools-panel`                                 | 英文文案与中文日期混排                 |
 | 数字、排序和组件 locale 仍有中文固定值 | 开发演示中的 file sorter、AG Grid 和相关页面                                                                                         | 英文环境下排序和格式化不一致           |
 | 公共 TSDoc 大量中文                    | `packages/*` 公共导出和 API 注释                                                                                                     | 自动生成的 API 文档无法服务英文作者    |
 | 核心错误信息大量中文                   | `packages/rx/src/RxDB.ts`、`packages/rx/src/entity/entity-value.utils.ts`、`packages/rx/src/repository/QueryManager.ts` 及部分适配器 | 英文作者排查问题时缺少稳定英文诊断信息 |
@@ -263,16 +263,16 @@ Issue 和 PR 模板改为英文，表单字段保持现有信息密度。模板�
 #### 文件范围
 
 - `packages/utils/src/file/index.ts`
-- `apps/dev-rxdb-react/src/app/pages/workspace.tsx`
-- `apps/dev-rxdb-react/src/app/components/HistorySidebar.tsx`
-- `apps/dev-rxdb-react/src/app/pages/storage/components/StorageFileList.tsx`
-- `apps/dev-rxdb-react/src/app/pages/opfs/utils/opfs-utils.ts`
-- `apps/dev-rxdb-vue/src/pages/WorkspacePage.vue`
-- `apps/dev-rxdb-vue/src/pages/opfs/utils/opfs-utils.ts`
-- `apps/dev-rxdb-vue/src/pages/storage/utils/storage-utils.ts`
-- `apps/dev-rxdb-angular/src/app/pages/storage/components/storage-file-list.component.ts`
-- `apps/dev-rxdb-angular/src/app/pages/workspace/workspace.page.ts`
-- `apps/dev-rxdb-angular/src/app/pages/opfs/components/opfs-file-list.component.ts`
+- `apps/dev-rx-react/src/app/pages/workspace.tsx`
+- `apps/dev-rx-react/src/app/components/HistorySidebar.tsx`
+- `apps/dev-rx-react/src/app/pages/storage/components/StorageFileList.tsx`
+- `apps/dev-rx-react/src/app/pages/opfs/utils/opfs-utils.ts`
+- `apps/dev-rx-vue/src/pages/WorkspacePage.vue`
+- `apps/dev-rx-vue/src/pages/opfs/utils/opfs-utils.ts`
+- `apps/dev-rx-vue/src/pages/storage/utils/storage-utils.ts`
+- `apps/dev-rx-angular/src/app/pages/storage/components/storage-file-list.component.ts`
+- `apps/dev-rx-angular/src/app/pages/workspace/workspace.page.ts`
+- `apps/dev-rx-angular/src/app/pages/opfs/components/opfs-file-list.component.ts`
 - `modules/rxdb-devtools-panel/src/pages/opfs-page.utils.ts`
 - 三端开发应用中的 file sorter、AG Grid 和其他固定组件 locale
 

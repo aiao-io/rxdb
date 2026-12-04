@@ -98,8 +98,8 @@ Playwright + 打包产物的代价。为此把 provider 装配从 `default` 里�
 - `packages/rx-devtools/src/v2/transfer.ts` — `cancel()` 排空在途写入（AC#1）
 - `packages/rx-devtools/src/__tests__/v2/transfer.spec.ts` — 在途写入未兑现时不得结算（AC#1，状态机层）
 - `packages/rx-devtools/src/__tests__/native/native-files-provider.spec.ts` — 句柄仍在打开时取消不留临时产物（AC#1，provider 层）
-- `apps/dev-rxdb-electron/src/app/setup_rxdb_desktop.ts` — `createDesktopDevToolsProviders` 接 `pagehide → dispose()`（AC#2）
-- `apps/dev-rxdb-electron/src/app/setup_rxdb_devtools.spec.ts` — 对真 host 桥读 `openSessionCount`，刷新后不增（AC#2）
+- `apps/dev-rx-electron/src/app/setup_rx_desktop.ts` — `createDesktopDevToolsProviders` 接 `pagehide → dispose()`（AC#2）
+- `apps/dev-rx-electron/src/app/setup_rx_devtools.spec.ts` — 对真 host 桥读 `openSessionCount`，刷新后不增（AC#2）
 
 ## References
 

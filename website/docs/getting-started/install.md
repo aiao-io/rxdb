@@ -220,9 +220,9 @@ Cross-Origin-Embedder-Policy: require-corp
 
 完整配置可参考仓库内的三个演示：
 
-- `apps/dev-rxdb-angular`
-- `apps/dev-rxdb-react`
-- `apps/dev-rxdb-vue`
+- `apps/dev-rx-angular`
+- `apps/dev-rx-react`
+- `apps/dev-rx-vue`
 
 ## 下一步
 

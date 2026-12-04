@@ -138,4 +138,4 @@ When you need the PostgreSQL dialect or cross-window change events, Electron + P
 
 - [Package README](https://github.com/aiao-io/rxdb/tree/main/packages/rx-adapter-tauri)
 - [rust/README.md](https://github.com/aiao-io/rxdb/blob/main/packages/rx-adapter-tauri/rust/README.md) (crate reference style and limitations)
-- [dev-rxdb-tauri complete example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-tauri): `src-tauri/src/lib.rs` (Rust-side wiring), `src/app/setup_rxdb_desktop.ts` (WebView-side wiring)
+- [dev-rx-tauri complete example](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-tauri): `src-tauri/src/lib.rs` (Rust-side wiring), `src/app/setup_rx_desktop.ts` (WebView-side wiring)

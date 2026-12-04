@@ -62,7 +62,7 @@ await downloadP2PFile({ manifest, sources: [createP2PFilesSource(session, holder
 ## 本地验证
 
 ```bash
-pnpm nx serve dev-rxdb-p2p
+pnpm nx serve dev-rx-p2p
 ```
 
 该应用验证会话与文件传输。生产接入仍需配置实际的发现、信令和认证宿主。数据库的分支与 push / pull 接入见[数据协作](/collaboration/README.md)。

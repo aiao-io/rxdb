@@ -1,7 +1,7 @@
 /**
  * 搜索一致性种子夹具 —— T055 [US2]。
  *
- * 由三端 e2e app（`dev-rxdb-angular-e2e` / `dev-rxdb-react-e2e` / `dev-rxdb-vue-e2e`）
+ * 由三端 e2e app（`dev-rx-angular-e2e` / `dev-rx-react-e2e` / `dev-rx-vue-e2e`）
  * 通过 `@aiao/rx-test` 包依赖引入，保证 `/search` parity E2E 输入完全一致。
  *
  * 与 `packages/rx-plugin-search/src/__tests__/fixtures/seed.ts` 等价的纯函数实现；

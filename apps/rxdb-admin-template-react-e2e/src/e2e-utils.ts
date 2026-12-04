@@ -6,7 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
  * @remarks `resetE2eState` 与三端 demo 同款语义：init script 只在首次文档加载时
  * 移除数据库名，同一测试内的 reload 保留已生成的名字——既隔离跨测试数据，
  * 也验证刷新后的持久化。VTable 表格画在 canvas 上，行不可 DOM 定位，
- * 操作列图标按场景树换算坐标后点击（findActionIcon 与 dev-rxdb-react-e2e 同款）。
+ * 操作列图标按场景树换算坐标后点击（findActionIcon 与 dev-rx-react-e2e 同款）。
  */
 
 const E2E_DB_NAME_STORAGE_KEY = '__aiao_e2e_db_name__';

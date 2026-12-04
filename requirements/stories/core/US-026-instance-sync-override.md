@@ -136,7 +136,7 @@ INVEST 检查清单:
 - AC#11：核心「AC#11」替身仓储 + `rxdb-plugin-tree` 的 `querycache-ban.browser.spec.ts` 经真实插件验证：覆盖成 QueryCache 被拒、QueryCache 覆盖成 Full 放行
 - AC#12：三端 `tri-framework-sync-override.spec.ts` 共用 `@aiao/rx-test` 的 `cross-framework-fixtures/sync-override.ts`，各 4/4
 - AC#13：删除 `ServerRecipe`；后端 `rxdb-store.ts` 以 `syncOverrides` 覆盖为 `None + pglite`，由 `rxdb-store.spec.ts` 钉死
-- AC#14：`dev-rxdb-http-server` 端点契约与 SSE、wire 集成 16/16、HTTP 浏览器 e2e 23/23，协议断言未改
+- AC#14：`dev-rx-http-server` 端点契约与 SSE、wire 集成 16/16、HTTP 浏览器 e2e 23/23，协议断言未改
 - AC#15：`api-surface` 增量基线 + 8 个命名豁免；`website/docs/collaboration/sync.md` 新增「实例级覆盖」；覆盖率门禁 0 个低于阈值；受影响包 lint/typecheck/test 全绿
 
 ## 技术笔记
@@ -162,8 +162,8 @@ INVEST 检查清单:
 | `packages/rx-plugin-tree/`                                                                                                                                                                                                | AC#11 不支持组合的回归夹具                  |
 | `packages/rx-plugin-querycache/`                                                                                                                                                                                          | QueryCache 插件按实例生效配置消费依赖       |
 | `packages/rx-angular/`、`packages/rx-react/`、`packages/rx-vue/`、`packages/rx-test/`                                                                                                                                     | 三框架配置类型与共享行为夹具                |
-| `modules/recipes-domain/`、`apps/dev-rxdb-http/`、`apps/dev-rxdb-http-server/`                                                                                                                                            | 单实体类与前后端配置收敛                    |
-| `packages/rx-adapter-http/`、`apps/dev-rxdb-http-e2e/`                                                                                                                                                                    | 协议与真实浏览器回归                        |
+| `modules/recipes-domain/`、`apps/dev-rx-http/`、`apps/dev-rx-http-server/`                                                                                                                                                | 单实体类与前后端配置收敛                    |
+| `packages/rx-adapter-http/`、`apps/dev-rx-http-e2e/`                                                                                                                                                                      | 协议与真实浏览器回归                        |
 | `requirements/api-baseline/`、`website/docs/`                                                                                                                                                                             | 增量 API 基线与接入文档                     |
 
 ## References

@@ -86,7 +86,7 @@ Vue 的同名 `use*` composable 返回 `{ controller, snapshot }`，`snapshot` �
 
 ## 接入真实应用
 
-三个演示应用各有一个只经 headless 入口驱动的示例页 `/headless`（`apps/dev-rxdb-{angular,react,vue}/` 的 `pages/headless/`）：表单、筛选、列表、详情与弹窗的 DOM、控件和样式都是页面自己的，不渲染默认组件。`apps/dev-rxdb-*-e2e/src/headless-entity.spec.ts` 是三端同一份用例，在生产构建上跑。下面是接入时需要留意的点。
+三个演示应用各有一个只经 headless 入口驱动的示例页 `/headless`（`apps/dev-rx-{angular,react,vue}/` 的 `pages/headless/`）：表单、筛选、列表、详情与弹窗的 DOM、控件和样式都是页面自己的，不渲染默认组件。`apps/dev-rx-*-e2e/src/headless-entity.spec.ts` 是三端同一份用例，在生产构建上跑。下面是接入时需要留意的点。
 
 ### 查询构建器的字段、操作符与输入类型
 

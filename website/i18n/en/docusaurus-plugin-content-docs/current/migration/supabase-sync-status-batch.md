@@ -2,7 +2,7 @@
 
 US-236 adds two read-only functions so that sync status is computed in one round instead of one repository at a time: `rxdb_entity_sync_infos(p_entities)` answers the registration of several entities at once, and `rxdb_pending_change_counts(p_probes, p_branch_ids)` counts the pending changes of several repositories at once.
 
-Before, opening a page that shows sync status, or resubscribing to Realtime, sent three requests per repository: check the remote identity, ask for the registration, count the log. The shared channel and each bucket channel each reported "subscribed", so the whole round ran twice. Opening the dev-rxdb-supabase catalog page took 113 requests; after the upgrade it takes 11. One pull with nothing pending went from 26 requests to 8 plus one per readable bucket.
+Before, opening a page that shows sync status, or resubscribing to Realtime, sent three requests per repository: check the remote identity, ask for the registration, count the log. The shared channel and each bucket channel each reported "subscribed", so the whole round ran twice. Opening the dev-rx-supabase catalog page took 113 requests; after the upgrade it takes 11. One pull with nothing pending went from 26 requests to 8 plus one per readable bucket.
 
 ## Changes
 

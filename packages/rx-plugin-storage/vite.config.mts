@@ -43,7 +43,7 @@ export default defineConfig(() => ({
     },
     lib: {
       // `testing` 入口把 `src/__tests__/storage-backend-parity.suite.ts` 打进 `dist/testing.js`，
-      // 供 `apps/dev-rxdb-tauri` 的一致性套件直接消费。也就是说：**这份套件是本包的产品面，
+      // 供 `apps/dev-rx-tauri` 的一致性套件直接消费。也就是说：**这份套件是本包的产品面，
       // 不是测试文件**。project.json 因此覆盖了本包的 `production` 命名输入（只排除 `*.spec.ts`），
       // 否则「只改共享套件」既不使本包 build 失效、也不使 Tauri 侧 test-conformance 失效——两边一起假绿。
       entry: {

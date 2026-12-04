@@ -83,7 +83,7 @@ INVEST 检查清单:
 
 - AC#1、#2、#7：`packages/rx-adapter-pglite/src/__tests__/version/repositories-history-scope.spec.ts`（真实 PGlite：一次写入整条撤销与重做、作用域外的写入不进计数也不被撤、被子分支继承时停在分叉点）；`pnpm nx test rxdb-adapter-pglite`。
 - AC#1、#4：`packages/rx-plugin-history/src/__tests__/HistoryManager.scopes-and-undo.spec.ts`「reverts the whole transaction from a scope listing both repositories」；`scope-selection.spec.ts` 的「repositories scope」（越界时报错写明越界的仓库）。
-- AC#3：`scope-selection.spec.ts` 的「repositoriesScopeOf」（两端都在作用域里的关联表进作用域）；真栈上 `apps/dev-rxdb-supabase-e2e/src/orders-sync.spec.ts` 的「US-231 AC#12～#14」用例给订单项挂分类后撤销、重做。
+- AC#3：`scope-selection.spec.ts` 的「repositoriesScopeOf」（两端都在作用域里的关联表进作用域）；真栈上 `apps/dev-rx-supabase-e2e/src/orders-sync.spec.ts` 的「US-231 AC#12～#14」用例给订单项挂分类后撤销、重做。
 - AC#5、#6：`HistoryManager.scopes-and-undo.spec.ts`「creates a repositories scope from an entity array, cached regardless of order」；`scope-selection.spec.ts`「rejects an empty list instead of widening to the database scope」。
 - AC#8：`pnpm nx test rxdb-plugin-history`；`pnpm audit:api-surface`。
 

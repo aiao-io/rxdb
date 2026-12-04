@@ -58,28 +58,28 @@
       "path": "./packages/code-editor-angular"
     },
     {
-      "path": "./apps/dev-rxdb-http-server"
+      "path": "./apps/dev-rx-http-server"
     },
     {
-      "path": "./apps/dev-rxdb-http"
+      "path": "./apps/dev-rx-http"
     },
     {
-      "path": "./apps/dev-rxdb-http-e2e"
+      "path": "./apps/dev-rx-http-e2e"
     },
     {
-      "path": "./apps/dev-rxdb-supabase-e2e"
+      "path": "./apps/dev-rx-supabase-e2e"
     },
     {
-      "path": "./apps/dev-rxdb-angular-e2e"
+      "path": "./apps/dev-rx-angular-e2e"
     },
     {
-      "path": "./apps/dev-rxdb-electron"
+      "path": "./apps/dev-rx-electron"
     },
     {
-      "path": "./apps/dev-rxdb-supabase"
+      "path": "./apps/dev-rx-supabase"
     },
     {
-      "path": "./apps/dev-rxdb-angular"
+      "path": "./apps/dev-rx-angular"
     },
     {
       "path": "./packages/rx-angular"
@@ -88,7 +88,7 @@
       "path": "./modules/angular-todo"
     },
     {
-      "path": "./apps/dev-rxdb-tauri"
+      "path": "./apps/dev-rx-tauri"
     },
     {
       "path": "./modules/angular"
@@ -136,22 +136,22 @@
       "path": "./packages/rx-plugin-search"
     },
     {
-      "path": "./apps/dev-rxdb-react-e2e"
+      "path": "./apps/dev-rx-react-e2e"
     },
     {
-      "path": "./apps/dev-rxdb-vue-e2e"
+      "path": "./apps/dev-rx-vue-e2e"
     },
     {
-      "path": "./apps/dev-rxdb-react"
+      "path": "./apps/dev-rx-react"
     },
     {
-      "path": "./apps/dev-rxdb-vue"
+      "path": "./apps/dev-rx-vue"
     },
     {
       "path": "./packages/rx-adapter-encrypted"
     },
     {
-      "path": "./apps/dev-rxdb-electron-e2e"
+      "path": "./apps/dev-rx-electron-e2e"
     },
     {
       "path": "./packages/rx-adapter-miniprogram"
@@ -163,7 +163,7 @@
       "path": "./packages/rx-adapter-electron"
     },
     {
-      "path": "./apps/dev-rxdb-tauri-e2e"
+      "path": "./apps/dev-rx-tauri-e2e"
     },
     {
       "path": "./packages/rx-adapter-tauri"
@@ -184,16 +184,16 @@
       "path": "./modules/recipes-domain"
     },
     {
-      "path": "./apps/dev-rxdb-miniprogram-e2e"
+      "path": "./apps/dev-rx-miniprogram-e2e"
     },
     {
-      "path": "./apps/dev-rxdb-miniprogram-douyin-spike"
+      "path": "./apps/dev-rx-miniprogram-douyin-spike"
     },
     {
-      "path": "./apps/dev-rxdb-miniprogram-alipay-probe"
+      "path": "./apps/dev-rx-miniprogram-alipay-probe"
     },
     {
-      "path": "./apps/dev-rxdb-miniprogram-alipay-probe-e2e"
+      "path": "./apps/dev-rx-miniprogram-alipay-probe-e2e"
     },
     {
       "path": "./packages/rx-plugin-working-tree"
@@ -256,7 +256,7 @@
       "path": "./packages/rx-plugin-board-vue"
     },
     {
-      "path": "./apps/dev-rxdb-board"
+      "path": "./apps/dev-rx-board"
     },
     {
       "path": "./apps/rxdb-admin-template-react-e2e"
@@ -292,10 +292,10 @@
       "path": "./packages/rx-admin-vue"
     },
     {
-      "path": "./apps/dev-rxdb-p2p-e2e"
+      "path": "./apps/dev-rx-p2p-e2e"
     },
     {
-      "path": "./apps/dev-rxdb-p2p"
+      "path": "./apps/dev-rx-p2p"
     },
     {
       "path": "./apps/rxdb-admin-template-vue"

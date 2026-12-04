@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 立项
 
-2026-11-26 owner 授权。症状出自 `dev-rxdb-supabase` 的极光百货：同一租户的管理员与员工分不开。服务端收口与演示由 [US-234](../adapter/US-234-supabase-tenant-member-permissions.md) 交付，它的阶段 A 只能在应用里手写判定（读 `rxdb_caller_grants()`、按租户比对），引擎与三端组件都不知道「员工」这回事。
+2026-11-26 owner 授权。症状出自 `dev-rx-supabase` 的极光百货：同一租户的管理员与员工分不开。服务端收口与演示由 [US-234](../adapter/US-234-supabase-tenant-member-permissions.md) 交付，它的阶段 A 只能在应用里手写判定（读 `rxdb_caller_grants()`、按租户比对），引擎与三端组件都不知道「员工」这回事。
 
 权限模型按 [epic-015](../../epics/epic-015-identity-scoped-sync.md) 已拍板的成员权限来：一行属于一个作用域，调用者在每个作用域上有一组权限，增删改各要求其中一项。不做全局角色列表，也不单设「仅所有者」谓词：
 
@@ -183,7 +183,7 @@ INVEST 检查清单:
 - AC#13：`packages/rx-adapter-pglite/src/__tests__/entity-access-rules.spec.ts`（含 AC#1 的真实 `IdCard` / `Order`、AC#10 同名库重开）与 SQLite 系共享套件 `entityAccessRulesSuite`（`packages/rx-adapter-sqlite-core/src/__tests__/shared-entity-access-rules.suite.ts`，六个 SQLite 系后端都接入）
 - AC#14～16：真栈用例 `packages/rx-adapter-supabase/src/__tests__/caller-grants-source.spec.ts`，以普通 authenticated 测试用户运行；降权经 US-234 的 `demo_set_member_permissions` 由另一个管理员发起。AC#16 不改共享栈：客户端外套一层，把 `rxdb_caller_grants` 换成不存在的函数名，拿真栈对缺函数的真实应答（PGRST202），适配器的映射与核心的连接处置照常走一遍；对照用例证明没有实体声明作用域时不问这个函数。应答映射另有桩客户端用例 `caller-grants.spec.ts`，核心的来源规则、刷新时机与离线处置在 `packages/rx/src/__tests__/grants/grant-remote-source.spec.ts`，同步入口刷新在 `packages/rx-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`
 - AC#17：`website/docs/model-definition/permissions.md`「按作用域的成员权限」（英文同名页）、`website/docs/adapters/supabase.md`「本机按成员权限判定」、`website/docs/migration/supabase-member-permissions.md` 第 3 步
-- AC#18～20：框架无关的派生在 `packages/rx-model/src/__tests__/entity-capabilities.rules.spec.ts` 与 `entity-table/columns/build-editable-columns.spec.ts`；三端组件在各自的 `entity-list.real.spec`（「US-029 规则形式的入口按行与授权快照派生」）；三端 e2e 是同一份 `apps/dev-rxdb-{angular,react,vue}-e2e/src/entity-access.spec.ts`（登记在 `scripts/audit/e2e-spec-copies.mjs`），在 demo 的 TenantNote 列表页经授权快照演示面板跑完 AC#18～20 并刷新核对落库。
+- AC#18～20：框架无关的派生在 `packages/rx-model/src/__tests__/entity-capabilities.rules.spec.ts` 与 `entity-table/columns/build-editable-columns.spec.ts`；三端组件在各自的 `entity-list.real.spec`（「US-029 规则形式的入口按行与授权快照派生」）；三端 e2e 是同一份 `apps/dev-rx-{angular,react,vue}-e2e/src/entity-access.spec.ts`（登记在 `scripts/audit/e2e-spec-copies.mjs`），在 demo 的 TenantNote 列表页经授权快照演示面板跑完 AC#18～20 并刷新核对落库。
 
 ## 交付阶段
 
@@ -245,7 +245,7 @@ INVEST 检查清单:
 | D    | `packages/rx-model/src/entity-capabilities.ts`、`entity-table/columns/build-editable-columns.ts`、`messages.ts`、`headless.ts` | 实体级 / 按行能力、写入口全关的原因、按行删除谓词、提示文案 |
 | D    | `packages/rxdb-model-{angular,react,vue}/src/entity-list/`                                                                     | 订阅授权快照，按行 `_readonly`、删除与新增门，原因提示      |
 | D    | `packages/rx-test/entities/TenantNote.ts`、`modules/demo-i18n/entities.ts`                                                     | 演示实体、演示面板文案                                      |
-| D    | `apps/dev-rxdb-{angular,react,vue}` 的 `grant-demo` 面板与列表页；`apps/dev-rxdb-*-e2e/src/entity-access.spec.ts`              | 授权快照演示面板、同一组 e2e                                |
+| D    | `apps/dev-rx-{angular,react,vue}` 的 `grant-demo` 面板与列表页；`apps/dev-rx-*-e2e/src/entity-access.spec.ts`                  | 授权快照演示面板、同一组 e2e                                |
 
 ## References
 

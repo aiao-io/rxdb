@@ -21,4 +21,4 @@
 
 - **AC#12** 真栈 `realtime-notifications.spec.ts`「另一台设备推送后可拉取计数增加，拉取后本地数据一致」；`handle-supabase-change.spec.ts` 24 个处理器用例
 - **AC#13** `pnpm nx test rxdb-adapter-supabase`：47 个文件、677 个用例全过，语句 96.77% / 分支 89.82% / 函数 98.36% / 行 97.79%
-- **AC#14** `dev-rxdb-supabase` 单测 54 个（含 `supabase-session.spec.ts`）；对隔离栈直跑 `remote-sync.spec.ts` 4 个用例全过（两个浏览器上下文是两个匿名用户）
+- **AC#14** `dev-rx-supabase` 单测 54 个（含 `supabase-session.spec.ts`）；对隔离栈直跑 `remote-sync.spec.ts` 4 个用例全过（两个浏览器上下文是两个匿名用户）

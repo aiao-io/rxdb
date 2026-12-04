@@ -72,7 +72,7 @@ tags: [plugin, storage, opfs, remote-cache]
 
 ### 演示用例
 
-- `apps/dev-rxdb-angular/` — 在 storage 演示页加入"远程图片缓存"分块：调用 `rxdb.storage.fetch('images/1.jpg', { url: 'http://static.aiao.io/images/1.jpg' })`，首次联网、二次离线命中
+- `apps/dev-rx-angular/` — 在 storage 演示页加入"远程图片缓存"分块：调用 `rxdb.storage.fetch('images/1.jpg', { url: 'http://static.aiao.io/images/1.jpg' })`，首次联网、二次离线命中
 
 ## 文档
 

@@ -7,7 +7,7 @@
  * 用例体只写一遍，由调用方决定在哪些后端上执行，**无跳过项**。
  *
  * 本文件是本包的**产品面**而非测试文件：它经 `@aiao/rx-plugin-storage/testing` 导出，
- * 供 `apps/dev-rxdb-tauri` 的一致性套件把同一组断言压到真实 Rust 宿主上（US-505 AC#2）。
+ * 供 `apps/dev-rx-tauri` 的一致性套件把同一组断言压到真实 Rust 宿主上（US-505 AC#2）。
  * 因此文件名是 `.suite.ts` 而不是 `.spec.ts`——后者会被 `tsconfig.lib.json` 排除在构建之外。
  *
  * @module rxdb-plugin-storage/__tests__/storage-backend-parity.suite

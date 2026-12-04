@@ -235,7 +235,7 @@ owner 2026-10-16 确认，与 US-312 同在 PR #122 交付：
 - `packages/rx-adapter-sqlite-core/src/worktree/drop-storage.ts` — SQLite 系共用的删 IndexedDB 库与删 OPFS 文件（占用时退避重试）
 - `packages/rx-adapter-sqlite-core/src/desktop/desktop-host-protocol.ts`、`desktop-sqlite-client.ts`、
   `packages/rx-adapter-electron/src/electron-sqlite-host.ts` — 桌面线协议的 `drop` 请求与宿主的删库
-- `apps/dev-rxdb-electron/src-electron/desktop-host-request-guard.ts`、`preload.ts` — 请求种类闭集加 `drop`
+- `apps/dev-rx-electron/src-electron/desktop-host-request-guard.ts`、`preload.ts` — 请求种类闭集加 `drop`
 - `packages/rx-plugin-history/src/switch-branch-actions.ts` — 任意两点之间的增量计算（复用）
 - `packages/rx-plugin-working-tree/src/checkout/` — 登记表、建快照、只读钩子、提交视图、生命周期、`WorktreeManager`
 - `packages/rx-plugin-working-tree/src/working-tree/testing/` — 检出位一致性套件 `worktreeConformanceSuite`，接六个后端

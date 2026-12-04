@@ -64,9 +64,9 @@ tags: [plugin, workspace, draft-recovery]
 
 ### 演示用例
 
-- `apps/dev-rxdb-angular/src/app/pages/workspace/workspace.page.ts`
-- `apps/dev-rxdb-react/src/app/pages/workspace.tsx`
-- `apps/dev-rxdb-vue/src/pages/WorkspacePage.vue`
+- `apps/dev-rx-angular/src/app/pages/workspace/workspace.page.ts`
+- `apps/dev-rx-react/src/app/pages/workspace.tsx`
+- `apps/dev-rx-vue/src/pages/WorkspacePage.vue`
 
 ## 测试文件
 

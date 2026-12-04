@@ -100,7 +100,7 @@ US-528 保留 Backlog；待明确发布产物、具体业务任务与试用者�
 
 owner 已批准以完整单人演示应用驱动 US-534～US-540，范围与默认决策见
 [epic-011](epics/epic-011-task-board-domain-model.md#首轮可开工切片)。
-当前收尾按 US-537、US-540 的保留 AC 推进，组合验收由 `apps/dev-rxdb-board` 承接。
+当前收尾按 US-537、US-540 的保留 AC 推进，组合验收由 `apps/dev-rx-board` 承接。
 US-541 团队版没有随首轮解锁，仍按具名团队症状和身份/冲突合同准入。
 
 | 范围   | 关闭条件                                                                                           |
@@ -123,7 +123,7 @@ owner 已决定推进 US-704～US-707，US-713 管理后台随独立 demo 交付
 ### 批次 8：按授权分区同步（epic-015 已立项）
 
 owner 明确了目标：不同用户同步到自己有权限的数据，没登录的用户能看到全部公开数据。本批的 US-033、US-035、US-036 已全部完成，
-`dev-rxdb-supabase` 的 `/catalog` 在同一个后端上完整演示（见 [epic-015](epics/epic-015-identity-scoped-sync.md#演示)）；写入与实时刷新随后。
+`dev-rx-supabase` 的 `/catalog` 在同一个后端上完整演示（见 [epic-015](epics/epic-015-identity-scoped-sync.md#演示)）；写入与实时刷新随后。
 
 2026-11-25 owner 授权写入与变更历史两条后续（不分先后，可并行开 PR）：
 
@@ -149,7 +149,7 @@ US-038 改 `rxdb_mutations` 的签名，随 PR 附迁移文档与 `production/rx
 
 ### 批次 10：本机修改工作台（epic-016）
 
-2026-11-26 owner 授权实现全部 7 条故事，在 `supabase-log-access-baseline` 上推进：先修核心缺口，再统一 `dev-rxdb-supabase` 三页的界面。
+2026-11-26 owner 授权实现全部 7 条故事，在 `supabase-log-access-baseline` 上推进：先修核心缺口，再统一 `dev-rx-supabase` 三页的界面。
 故事间的依赖见 [epic-016 交付顺序](epics/epic-016-local-change-workbench.md#交付顺序)，执行顺序如下：
 
 | 顺序 | 范围                                                                 | 现状         | 关闭条件                                                                                                                            |
@@ -171,7 +171,7 @@ e2e 锚点与界面改动在同一步迁移，场景一条不删。
 
 ### 批次 11：租户内成员权限（epic-015 续）
 
-2026-11-26 owner 授权：按 epic-015 的成员权限区分管理员与员工，不做全局角色；服务端、本地判定与三端界面都做，`dev-rxdb-supabase` 完整演示。
+2026-11-26 owner 授权：按 epic-015 的成员权限区分管理员与员工，不做全局角色；服务端、本地判定与三端界面都做，`dev-rx-supabase` 完整演示。
 员工看不到远端变更历史，能看成本价（列权限按数据库角色授予，分不出人）。
 
 | 顺序 | 范围                   | 现状         | 前置                                                                          | 关闭条件                                                                                                                                                                                             |

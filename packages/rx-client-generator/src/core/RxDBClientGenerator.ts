@@ -359,7 +359,7 @@ export class RxDBClientGenerator {
    *
    * 重名一律拒绝，不会静默顶替。检查必须放在这里，不能只放在 CLI 装载路径
    * （`cli/repository-generators.ts` 的 `registerRepositoryGenerators`）：直接
-   * `new RxDBClientGenerator()` 后手动注册的编程调用方（例如 `apps/dev-rxdb-angular` 的
+   * `new RxDBClientGenerator()` 后手动注册的编程调用方（例如 `apps/dev-rx-angular` 的
    * generator.page.ts）走不到 CLI 那一层，一个与已注册生成器同名的插件（比如也叫
    * `Repository`）会静默顶掉它，用到这个名字的实体随之换掉方法集且不报错。
    *

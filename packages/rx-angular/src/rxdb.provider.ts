@@ -119,10 +119,10 @@ const createHolder = (source: RxDBSource, destroyRef: DestroyRef): RxDBHolder =>
  * @example
  * ```typescript
  * // 同步工厂（最常见）
- * provideRxDB(setup_rxdb)
+ * provideRxDB(setup_rx)
  *
  * // 动态 import：桌面分支不进 web bundle
- * provideRxDB(async () => (await import('./setup_rxdb_desktop')).default())
+ * provideRxDB(async () => (await import('./setup_rx_desktop')).default())
  * ```
  */
 export const provideRxDB = (source: RxDBSource): EnvironmentProviders =>

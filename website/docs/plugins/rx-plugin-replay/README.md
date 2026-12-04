@@ -216,4 +216,4 @@ const player = useTemplateRef<ReplayerRef>('player');
 
 ## 示例
 
-`apps/dev-rxdb-angular` 带一个默认关闭的演示：在 `/replay` 页打开录制开关后重新加载，录制模块与 rrweb 才会加载。录制库是主线程 IDB 上的 `<dbName>-replay`。
+`apps/dev-rx-angular` 带一个默认关闭的演示：在 `/replay` 页打开录制开关后重新加载，录制模块与 rrweb 才会加载。录制库是主线程 IDB 上的 `<dbName>-replay`。

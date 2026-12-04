@@ -66,7 +66,7 @@ class InheritedFull extends EntityBase {
   declare title: string;
 }
 
-/** 库级为 `None` 时，QueryCache 挂在实体上——这是 dev-rxdb-http demo 的形状 */
+/** 库级为 `None` 时，QueryCache 挂在实体上——这是 dev-rx-http demo 的形状 */
 @Entity({ name: 'EntityLevelCache', sync: HTTP_REMOTE, properties: [{ name: 'title', type: PropertyType.string }] })
 class EntityLevelCache extends EntityBase {
   declare title: string;
@@ -754,7 +754,7 @@ describe('连接成功即全量失效（AC#16 / D7）', () => {
   });
 
   // 另一种同样常见的库级写法：`type: None` + 两端俱全，QueryCache 挂在实体上
-  // （dev-rxdb-http demo 就是这个形状）。此时系统表继承出来的是 `full`，
+  // （dev-rx-http demo 就是这个形状）。此时系统表继承出来的是 `full`，
   // 而本适配器压根不实现 changelog 那条路——被它服务的只有 QueryCache 实体。
   it('库级 type 为 None 时，跟随全局的实体判成 full，同样不在内', async () => {
     const rxdb = new RxDB({

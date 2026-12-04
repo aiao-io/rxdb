@@ -1,5 +1,5 @@
 [package]
-name = "aiao-rxdb-tauri"
+name = "aiao-rx-tauri"
 version = "0.0.25"
 description = "Rust host for @aiao/rx-adapter-tauri: app-scoped SQLite and local file storage over the desktop host protocol"
 edition = "2021"
@@ -15,9 +15,9 @@ publish = false
 # Nx 的 fixed release group 管不到 cargo，这条对齐今天没有机械保证。
 
 [lib]
-name = "aiao_rxdb_tauri"
+name = "aiao_rx_tauri"
 
-# `src/bin/rxdb_host_stdio.rs` 由 cargo 自动发现为二进制：一致性测试专用，
+# `src/bin/rx_host_stdio.rs` 由 cargo 自动发现为二进制：一致性测试专用，
 # 在 stdin/stdout 上跑同一套宿主而不启动 `tauri::App`，见 `../conformance/`。
 
 [dependencies]
@@ -38,7 +38,7 @@ rusqlite = { version = "0.33", features = ["bundled", "functions", "blob", "hook
 # sessionId 由 host 生成，形状必须匹配协议里的 UUID 正则。
 uuid = { version = "1", features = ["v4"] }
 
-# 只有 `src/bin/rxdb_host_stdio.rs` 用：`getrusage` 读宿主进程的峰值常驻内存，供 US-217 AC#9 的内存测量。
+# 只有 `src/bin/rx_host_stdio.rs` 用：`getrusage` 读宿主进程的峰值常驻内存，供 US-217 AC#9 的内存测量。
 # 标准库没有这个调用；libc 本来就在依赖树里（rusqlite），这里只是把它提成直接依赖。
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

@@ -238,10 +238,10 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 - AC#16：两个 SQLite host 都以 WAL 打开库文件，共享套件的「关掉自动 checkpoint、提交、备份、确认日志里仍有帧」在桌面上实跑，
   另有跨进程用例：别的进程在 WAL 里提交的数据进归档，它开着的事务不进（`shared-backup-concurrency.suite.ts`）。PGlite host 在
   读快照期间于本会话唯一的连接上挂一个空事务并先 `CHECKPOINT`，边界前已提交的 WAL 都已落进数据文件（`electron-pglite-host-backup.spec.ts`）。
-- AC#18：`apps/dev-rxdb-electron-e2e/src/backup-restore.spec.ts`（SQLite 与 PGlite 各一轮）与
-  `apps/dev-rxdb-tauri-e2e/src/desktop-backup-restore.spec.ts` 驱动打包产物：源位置连接（启动计数 1）并经公共契约流式备份 → 进程正常退出 →
+- AC#18：`apps/dev-rx-electron-e2e/src/backup-restore.spec.ts`（SQLite 与 PGlite 各一轮）与
+  `apps/dev-rx-tauri-e2e/src/desktop-backup-restore.spec.ts` 驱动打包产物：源位置连接（启动计数 1）并经公共契约流式备份 → 进程正常退出 →
   删掉整个源数据目录 → 在新建的空目录以 restore 模式启动、恢复、连接（计数 2）→ 普通模式再启动一次（计数 3）。计数只可能从归档里接上。
-  两个示例应用的探针只在对应环境变量打开时挂出（`apps/dev-rxdb-electron/src/app/backup-probe.ts`、`apps/dev-rxdb-tauri/src/app/backup-probe.ts`）；
+  两个示例应用的探针只在对应环境变量打开时挂出（`apps/dev-rx-electron/src/app/backup-probe.ts`、`apps/dev-rx-tauri/src/app/backup-probe.ts`）；
   Tauri 的归档由 Rust 自检命令逐块追加到应用数据目录之外的文件，已存在时在建窗之前以配置错误码退出。macOS arm64 本机通过。
 - AC#19：成功、失败与取消都断言源库照常读写、host 上不留快照 / 事务 / 目录锁：SQLite 走共享套件的失败与跨进程用例；PGlite 见
   `desktop-pglite-client-backup.spec.ts`（消费方提前结束时 host 侧快照也结束；读完却结束不了快照时不返回成功）、
@@ -355,7 +355,7 @@ schema 指纹的规范化规则与必需元数据在 plan 阶段冻结；未知�
 | B    | `packages/rx-adapter-sqlite-core/`                                                                                                   | SQLite 共享快照契约与测试套件                              |
 | B    | `packages/rx-adapter-wa-sqlite/`、`packages/rx-adapter-sqlite-wasm/`、`packages/rx-adapter-sqlite/`、`packages/rx-adapter-sqliteai/` | 后端接入、能力声明及独占 / 原子恢复实现                    |
 | C    | `packages/rx-adapter-electron/`、`packages/rx-adapter-tauri/`                                                                        | host 快照、恢复、流传输及中断清理                          |
-| C    | `packages/rx-adapter-sqlite-core/src/desktop/`、`apps/dev-rxdb-electron-e2e/`、`apps/dev-rxdb-tauri-e2e/`                            | 桌面协议与 packaged smoke                                  |
+| C    | `packages/rx-adapter-sqlite-core/src/desktop/`、`apps/dev-rx-electron-e2e/`、`apps/dev-rx-tauri-e2e/`                                | 桌面协议与 packaged smoke                                  |
 | C    | `.github/workflows/release-desktop.yml`                                                                                              | 三 OS packaged smoke 与跨 OS 恢复（`backup-cross-os`）     |
 | 横切 | `requirements/api-baseline/`、`packages/rxdb-adapter-*/src/__tests__/`                                                               | API 基线、公共契约与兼容矩阵验证；契约实现位置在 plan 冻结 |
 

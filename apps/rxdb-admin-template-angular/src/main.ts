@@ -6,7 +6,7 @@ import { provideRouter, withEnabledBlockingInitialNavigation } from '@angular/ro
 import { App } from './app/app';
 import { routes } from './app/app.routes';
 import { bindWorkbenchDescription } from './app/i18n/workbench-i18n';
-import setupRxdb from './app/rxdb/setup_rxdb';
+import setupRxdb from './app/rxdb/setup_rx';
 import { workbenchShell } from './app/shell/workbench-shell';
 
 const stopDescription = bindWorkbenchDescription(workbenchShell.i18n, document);

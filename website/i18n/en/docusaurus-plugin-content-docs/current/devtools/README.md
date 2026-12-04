@@ -71,7 +71,7 @@ The extension source lives at [apps/rxdb-devtools-extension](https://github.com/
 
 ### Tauri: debug window and directed transport (US-905)
 
-Tauri WebViews cannot install Chrome extensions, so the Tauri side does not promise "installing the CRX into Tauri" — instead, a **debug window** model: under an explicit development configuration, `dev-rxdb-tauri` creates a label-pinned `rxdb-devtools` WebView window that loads the same panel as the Chrome extension; in release artifacts this window bootstrap, its dedicated commands, and the capability serving only that label do not exist (`#[cfg(dev)]` compile isolation).
+Tauri WebViews cannot install Chrome extensions, so the Tauri side does not promise "installing the CRX into Tauri" — instead, a **debug window** model: under an explicit development configuration, `dev-rx-tauri` creates a label-pinned `rxdb-devtools` WebView window that loads the same panel as the Chrome extension; in release artifacts this window bootstrap, its dedicated commands, and the capability serving only that label do not exist (`#[cfg(dev)]` compile isolation).
 
 Between the main WebView and the debug window runs a **versioned, bidirectional, strictly validated directed transport**: messages bind session, sender identity, main window label, debug window label, and provider owner, carrying the handshake, entity queries, all `RX_EVENT_TYPES`, branch operations, Storage metadata, and versioned provider messages. The debug window is not a second RxDB writer — it does not open SQLite directly and has no raw Tauri SQL / filesystem permissions; every capability is relayed through the connector in the main WebView, constrained by three layers: capability / descriptor / mutation policy.
 
@@ -95,20 +95,20 @@ Developer flow (two terminals):
 
 ```bash npm2yarn
 # Terminal 1: http renderer (default port 4120)
-nx serve dev-rxdb-electron
+nx serve dev-rx-electron
 
 # Terminal 2: start Electron in --serve mode
-electron dist/apps/dev-rxdb-electron --serve
+electron dist/apps/dev-rx-electron --serve
 ```
 
 Then open the RxDB panel in DevTools: the state reaches `granted`, the four-stage relay handshake completes, and the Database page reads real entity rows.
 
-:::warning `nx dev dev-rxdb-electron` does not work by itself
+:::warning `nx dev dev-rx-electron` does not work by itself
 `dev` depends on the non-continuous `prepare-electron-package`; once `wait-on tcp:4120` succeeds, Nx tears the dev server down — which shows up as `ERR_CONNECTION_REFUSED`. The working shape is the two terminals above: `serve` holds 4120, and the other terminal runs the `electron` command directly.
 :::
 
 :::tip Troubleshooting: `registerSchemesAsPrivileged` is undefined
-The VS Code integrated terminal launches electron as plain Node (any Electron host sets `ELECTRON_RUN_AS_NODE=1` on child processes). Fix with `env -u ELECTRON_RUN_AS_NODE electron dist/apps/dev-rxdb-electron --serve`.
+The VS Code integrated terminal launches electron as plain Node (any Electron host sets `ELECTRON_RUN_AS_NODE=1` on child processes). Fix with `env -u ELECTRON_RUN_AS_NODE electron dist/apps/dev-rx-electron --serve`.
 :::
 
 The packaged artifact (without `--serve`), even with the dev-variant extension loaded, **explains why** the panel cannot run (the current page's protocol is not in the injectable scheme set) and the state stays `unsupported` — the reason text holds for all hosts and does not hardcode Electron.

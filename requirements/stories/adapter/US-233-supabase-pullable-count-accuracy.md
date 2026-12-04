@@ -23,7 +23,7 @@ INVEST 检查清单:
 
 ## 作为/我想要/以便
 
-**作为** 在 dev-rxdb-supabase 里推送、拉取的登录用户
+**作为** 在 dev-rx-supabase 里推送、拉取的登录用户
 **我想要** 拉取上的数字只数「远端有、我还没拉、而且不是我自己推上去」的变更，按区同步的实体按真实条数数
 **以便** 看到数字就知道拉取会带来什么，不会推完一刷新，徽标就冒出一个拉了也没变化的大数
 
@@ -75,10 +75,10 @@ dev 栈实测（Alice）：订单页新建一位客户、商品页新建一件�
 
 验收证据：
 
-- AC#1、#2、#4：`apps/dev-rxdb-supabase-e2e/src/sync-counts.spec.ts` 的「AC#14、#15」用例——同一个用例里本库推上去两条（商品、客户）、「模拟服务端变更」直写一条，刷新后 ↓ 正好是直写的那一条，同步中心里客户一行不出现，拉取后归零、改动落进本机。
+- AC#1、#2、#4：`apps/dev-rx-supabase-e2e/src/sync-counts.spec.ts` 的「AC#14、#15」用例——同一个用例里本库推上去两条（商品、客户）、「模拟服务端变更」直写一条，刷新后 ↓ 正好是直写的那一条，同步中心里客户一行不出现，拉取后归零、改动落进本机。
 - AC#3：`sync-counts.spec.ts` 的「AC#16」用例（两个浏览器上下文，刷新前后各看一次）。
 - AC#1～#4 的计数口径：`packages/rx-plugin-sync/src/__tests__/check-repository-updates.spec.ts`（「本库自己推上去的变更」、按区的用例）；重算与拉取并发：`packages/rx-plugin-history/src/__tests__/HistoryManager.scopes-and-undo.spec.ts`、`packages/rx-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts`。
-- AC#5：`pnpm nx test rxdb-plugin-sync`、`pnpm nx test rxdb-plugin-history`；适配器只跑 mock 单测 `pnpm nx test rxdb-adapter-supabase --excludeTaskDependencies -- src/__tests__/review-regressions.spec.ts`（整个 `rxdb-adapter-supabase:test` 会清掉 demo 数据）；远端 e2e 按 README 起栈后 `pnpm nx run dev-rxdb-supabase-e2e:e2e-remote`（计数用例在第二轮单独串行跑）。
+- AC#5：`pnpm nx test rxdb-plugin-sync`、`pnpm nx test rxdb-plugin-history`；适配器只跑 mock 单测 `pnpm nx test rxdb-adapter-supabase --excludeTaskDependencies -- src/__tests__/review-regressions.spec.ts`（整个 `rxdb-adapter-supabase:test` 会清掉 demo 数据）；远端 e2e 按 README 起栈后 `pnpm nx run dev-rx-supabase-e2e:e2e-remote`（计数用例在第二轮单独串行跑）。
 
 ## 技术笔记
 
@@ -102,7 +102,7 @@ dev 栈实测（Alice）：订单页新建一位客户、商品页新建一件�
 - `packages/rx-plugin-sync/src/SyncManager.ts` — 重算被拉取抢先时再数
 - `packages/rx-plugin-history/src/HistoryManager.ts`、`sync-history-bridge.ts` — 结算换代，`reconcilePullableCount` 报告这次重算是否作废
 - `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts` — 计数不按 `clientId` 排除；`getBucketChangeCount` 支持 `ids`
-- `apps/dev-rxdb-supabase-e2e/src/sync-counts.spec.ts`、`project.json` — 真栈用例与单独串行的第二轮
+- `apps/dev-rx-supabase-e2e/src/sync-counts.spec.ts`、`project.json` — 真栈用例与单独串行的第二轮
 
 ## References
 

@@ -25,7 +25,7 @@ tags: [p2p, devtools, debugging]
 
 ### In Scope
 
-- **传输**：DevTools 连接器的传输层改由 P2P 会话承载。连接器的传输层本来就可以注入（[`DevToolsOptions.transport`](../../../packages/rx-devtools/src/connector-types.ts)），且已有 Tauri 宿主的实现（`apps/dev-rxdb-tauri/src/devtools/tauri-connector-transport.ts`）。
+- **传输**：DevTools 连接器的传输层改由 P2P 会话承载。连接器的传输层本来就可以注入（[`DevToolsOptions.transport`](../../../packages/rx-devtools/src/connector-types.ts)），且已有 Tauri 宿主的实现（`apps/dev-rx-tauri/src/devtools/tauri-connector-transport.ts`）。
 - **授权**：只限同一认证主体。被检查端每次建立会话都要本地确认，并且可以随时断开。
 - **只读缺省**：缺省只读，因为 DevTools 能读写、导出整个库。写操作需要被检查端额外确认。
 - **导出文件**：沿用 DevTools 的传输会话语义；取消或断开后清理临时文件，同 [US-908](US-908-devtools-transfer-session-defects.md)。

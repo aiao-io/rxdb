@@ -38,7 +38,7 @@ export const LANE_COUNT = 4;
  * 需要本地 Supabase Docker 栈的项目。
  * 钉死在同一条 lane：起一次 Supabase 约 60s，散在多条 lane 上就要交多次这笔税。
  */
-export const SUPABASE_PROJECTS = ['rx-adapter-supabase', 'dev-rxdb-supabase'];
+export const SUPABASE_PROJECTS = ['rx-adapter-supabase', 'dev-rx-supabase'];
 
 /**
  * 内存用例的 target 名。有这个 target 的项目（`--memory-projects`）另开一条 lane 跑它。
@@ -69,13 +69,13 @@ export const NO_COVERAGE_PROJECTS = ['website', 'e2e-parity'];
  * 来源：main 成功运行 40493402982、40453820388（2026-10-27），取可用冷测均值向上取整。
  * 只量 Test step 内相邻串行任务的起始时间差；最后一个量到 Nx 完成行。
  * 排除缓存回放与 build/typecheck，项目内 test-node/test-env 的实测时间合并进 test 权重。
- * dev-rxdb-angular 已从 188s 增至 350s，alipay-probe 从 185s 降至 21s；旧权重会让四条
+ * dev-rx-angular 已从 188s 增至 350s，alipay-probe 从 185s 降至 21s；旧权重会让四条
  * lane 的实测负载落在 534–887s，更新后约 760–761s。不要拿缓存命中或本地机器耗时回填。
  */
 export const WEIGHTS = {
   'rx-adapter-pglite': 709,
   'rx-adapter-electron': 393,
-  'dev-rxdb-angular': 350,
+  'dev-rx-angular': 350,
   'rx-adapter-sqliteai': 125,
   'rx-model-angular': 111,
   'rx-adapter-sqlite': 107,
@@ -83,23 +83,23 @@ export const WEIGHTS = {
   'rx-client-generator': 98,
   'rx-adapter-wa-sqlite': 86,
   'rxdb-devtools-panel': 83,
-  'dev-rxdb-http-server': 75,
+  'dev-rx-http-server': 75,
   'rx-adapter-sqlite-wasm': 71,
-  'dev-rxdb-tauri': 59,
+  'dev-rx-tauri': 59,
   rx: 55,
   'angular-todo': 54,
   'rx-adapter-sqlite-core': 47,
   'rx-adapter-supabase': 37,
-  'dev-rxdb-supabase': 35,
+  'dev-rx-supabase': 35,
   'rxdb-devtools-extension': 34,
   'rx-plugin-search': 27,
   'rx-plugin-graph': 24,
   'rx-plugin-working-tree': 24,
   utils: 24,
-  'dev-rxdb-vue': 22,
-  'dev-rxdb-miniprogram-alipay-probe': 21,
-  'dev-rxdb-react': 21,
-  'dev-rxdb-electron': 18,
+  'dev-rx-vue': 22,
+  'dev-rx-miniprogram-alipay-probe': 21,
+  'dev-rx-react': 21,
+  'dev-rx-electron': 18,
   'rx-model-react': 18,
   'rx-devtools': 16,
   'rx-plugin-sync': 16,
@@ -110,7 +110,7 @@ export const WEIGHTS = {
   'rx-plugin-replay-angular': 12,
   'rx-plugin-working-tree-angular': 12,
   'rx-plugin-search-angular': 11,
-  'dev-rxdb-http': 10,
+  'dev-rx-http': 10,
   'rx-plugin-tree-angular': 10,
   'rx-adapter-miniprogram': 9,
   'rx-plugin-querycache': 8,
@@ -120,7 +120,7 @@ export const WEIGHTS = {
   'rx-test': 7,
   benchmarks: 6,
   'code-editor-angular': 6,
-  'dev-rxdb-miniprogram-douyin-spike': 6,
+  'dev-rx-miniprogram-douyin-spike': 6,
   'rx-plugin-storage': 6,
   'rx-adapter-encrypted': 5,
   'rx-adapter-http': 5,
@@ -139,7 +139,7 @@ export const WEIGHTS = {
   'rx-plugin-working-tree-vue': 3,
   'rx-taro': 3,
   'code-editor': 2,
-  'dev-rxdb-miniprogram': 2,
+  'dev-rx-miniprogram': 2,
   'rx-plugin-replay-react': 2,
   'rx-plugin-replay-vue': 2,
   'orbit-protocol': 2,

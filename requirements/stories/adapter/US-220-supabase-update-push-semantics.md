@@ -73,7 +73,7 @@ SELECT `USING (true)`、INSERT `WITH CHECK (owner = uid)`、UPDATE `USING (true)
 
 **客户端后果（推断，读代码得出，未实跑）。** 症状 1～3 都让整个 `rxdb_mutations` 事务回滚，客户端走
 [`throwPushFailure()`](../../../packages/rx-plugin-sync/src/push-repository.ts)，水位线不推进，下一轮原样重发同一批。
-参考 demo [`apps/dev-rxdb-supabase`](../../../apps/dev-rxdb-supabase/src/app/todo-interactions.ts) 的 `persistCompleted()` 只改 `completed`，
+参考 demo [`apps/dev-rx-supabase`](../../../apps/dev-rx-supabase/src/app/todo-interactions.ts) 的 `persistCompleted()` 只改 `completed`，
 该应用的 Todo 按 Full 同步推送，所以「勾选一条 todo 之后该仓库的推送一直失败」在参考 demo 上就能触发。
 
 **为什么现有测试没拦住。** 连真实数据库、经推送路径的 spec 在 UPDATE 时都恰好带上了 NOT NULL 列，且都没开 RLS：
@@ -84,7 +84,7 @@ SELECT `USING (true)`、INSERT `WITH CHECK (owner = uid)`、UPDATE `USING (true)
 - [`filter-sync-snapshots.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/filter-sync-snapshots.spec.ts) 手工补了 `title`。
 
 [`test-todo.spec.ts`](../../../packages/rx-adapter-supabase/src/__tests__/test-todo.spec.ts) 的更新走 `SupabaseRepository.update`
-的 PostgREST `.update()`，不经 `rxdb_mutations`，不受影响。demo 的 e2e [`remote-sync.spec.ts`](../../../apps/dev-rxdb-supabase-e2e/src/remote-sync.spec.ts)
+的 PostgREST `.update()`，不经 `rxdb_mutations`，不受影响。demo 的 e2e [`remote-sync.spec.ts`](../../../apps/dev-rx-supabase-e2e/src/remote-sync.spec.ts)
 原先只覆盖新建 Todo 的推送，不覆盖勾选；AC#7 已补勾选用例。
 
 ## 范围边界
@@ -160,7 +160,7 @@ AC#7 由 `remote-sync.spec.ts`「pushes a completion toggle as an UPDATE …」�
 | `packages/rx-adapter-supabase/src/__tests__/run-supabase-sql-security-regressions.sh` | 新用例登记进 `CASES`                                                                                                                                 |
 | `packages/rx-adapter-supabase/src/__tests__/update-push-semantics.spec.ts`            | AC#6 连真实数据库的推送 spec                                                                                                                         |
 | `packages/rx-adapter-supabase/src/__tests__/review-regressions.spec.ts`               | 载荷形状断言随 `p_updates` 更新                                                                                                                      |
-| `apps/dev-rxdb-supabase-e2e/src/remote-sync.spec.ts`                                  | AC#7 勾选推送用例                                                                                                                                    |
+| `apps/dev-rx-supabase-e2e/src/remote-sync.spec.ts`                                    | AC#7 勾选推送用例                                                                                                                                    |
 | `packages/rx-adapter-supabase/README.md`、`website/docs/adapters/supabase.md`         | `rxdb_mutations` 参数、UPDATE 语义、错误码与探针已知限制                                                                                             |
 | `website/docs/migration/supabase-update-push.md`                                      | 先升级远端 SQL 再升级客户端；新旧组合与报错特征                                                                                                      |
 

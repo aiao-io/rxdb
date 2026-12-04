@@ -65,7 +65,7 @@ tags: [p2p, session, multiplexing, protocol, webrtc, tcp]
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-验收证据：e2e 项目 `apps/dev-rxdb-p2p-e2e`，`pnpm nx e2e dev-rxdb-p2p-e2e` 运行，两端都运行 P2P 包的构建产物；`nx e2e` 有用例失败时也可能返回 0，以 `test-output/playwright/output/.last-run.json` 为准。
+验收证据：e2e 项目 `apps/dev-rx-p2p-e2e`，`pnpm nx e2e dev-rx-p2p-e2e` 运行，两端都运行 P2P 包的构建产物；`nx e2e` 有用例失败时也可能返回 0，以 `test-output/playwright/output/.last-run.json` 为准。
 
 - **AC#1～#9**：`src/browser-webrtc.spec.ts`。同一个 Chromium 里的两个浏览器上下文，各加载一份夹具页，用真实的 `RTCPeerConnection` 与 DataChannel；SDP 由用例在两个上下文之间搬运，不走 trickle ICE。
   - AC#4 让供块端的授权停在闸门上，请求方取消后，等供块端确认收到取消（处理函数的中止信号已触发）才开闸，再核对读盘次数。
@@ -95,7 +95,7 @@ tags: [p2p, session, multiplexing, protocol, webrtc, tcp]
 - `packages/rx-plugin-p2p/src/session/registry.ts` — 按对端身份登记与去重、会话列表的可观察流
 - `packages/rx-plugin-p2p/src/session/webrtc-transport.ts` / `tcp-transport.ts` — 两种字节传输
 - `packages/rx-plugin-p2p/src/files-protocol.ts` — files 协议：逐请求授权、按内容表供块、会话到块来源的适配
-- `apps/dev-rxdb-p2p-e2e/` — 验收夹具：`src/browser/`（夹具页与它的服务）、`src/desktop/`（对端进程与用例侧句柄）、`src/shared/`（两端共用的身份、凭据与确定性文件内容）
+- `apps/dev-rx-p2p-e2e/` — 验收夹具：`src/browser/`（夹具页与它的服务）、`src/desktop/`（对端进程与用例侧句柄）、`src/shared/`（两端共用的身份、凭据与确定性文件内容）
 
 ## References
 

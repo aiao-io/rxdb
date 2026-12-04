@@ -60,7 +60,7 @@ tags: [domain, admin-framework, docs, consumer-example]
 
 应用载体是 [React Admin 模板](../../../apps/rxdb-admin-template-react/README.md)，当前在本仓库孵化，
 应用配置与业务扩展由 [ADMIN 应用故事](../../../apps/rxdb-admin-template-react/requirements/README.md) 管理。
-[`createWorkbenchDatabase`](../../../apps/rxdb-admin-template-react/src/app/rxdb/setup_rxdb.ts) 使用 sqlite-wasm
+[`createWorkbenchDatabase`](../../../apps/rxdb-admin-template-react/src/app/rxdb/setup_rx.ts) 使用 sqlite-wasm
 主线程 IndexedDB，固定该组合以支持全文搜索与备份恢复。
 
 仓库内构建与 e2e 只证明 workspace 接线及默认资产闭环。[成本记录](../../../website/docs/entity-model/admin-workbench-cost.md)

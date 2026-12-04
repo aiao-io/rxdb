@@ -42,15 +42,15 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - [US-037 全量推送按外键依赖排序：子实体声明在前时不再被拒并删掉本地行](stories/core/US-037-push-order-by-foreign-key.md)：AC 已全部通过
 - [US-038 双向一对一的实体能开同步：同步层按可空外键断环](stories/core/US-038-bidirectional-one-to-one-sync.md)：AC 已全部通过
 - [US-219 Taro 插件一行接入小程序 adapter 的构建配置](stories/adapter/US-219-taro-plugin.md)：未通过 AC#9、#10、#17（3/17）
-- [US-227 dev-rxdb-supabase 关系数据的推拉同步演示与端到端验收](stories/adapter/US-227-supabase-relational-sync-demo.md)：AC 已全部通过
+- [US-227 dev-rx-supabase 关系数据的推拉同步演示与端到端验收](stories/adapter/US-227-supabase-relational-sync-demo.md)：AC 已全部通过
 - [US-228 多对多关联在 Supabase 上可同步：中间表按实体形状建表，关联行 id 由两端确定](stories/adapter/US-228-supabase-many-to-many-sync.md)：AC 已全部通过
 - [US-229 Supabase 远端变更历史：每次业务写入记完整前后快照，只对能编辑的成员开放](stories/adapter/US-229-supabase-change-history.md)：AC 已全部通过
-- [US-230 dev-rxdb-supabase 顶栏统一推送与拉取：页面登记要哪些按钮，待拉数准确，推之前看得见会推什么](stories/adapter/US-230-supabase-header-sync.md)：AC 已全部通过
-- [US-231 dev-rxdb-supabase 三页交互统一：撤销、重做与操作历史同一位置、作用域写在控件上](stories/adapter/US-231-supabase-unified-undo-history.md)：AC 已全部通过
-- [US-232 dev-rxdb-supabase 商品「模拟服务端变更」收进右侧抽屉：主界面先看本机数据，需要时再打开](stories/adapter/US-232-supabase-catalog-server-drawer.md)：AC 已全部通过
+- [US-230 dev-rx-supabase 顶栏统一推送与拉取：页面登记要哪些按钮，待拉数准确，推之前看得见会推什么](stories/adapter/US-230-supabase-header-sync.md)：AC 已全部通过
+- [US-231 dev-rx-supabase 三页交互统一：撤销、重做与操作历史同一位置、作用域写在控件上](stories/adapter/US-231-supabase-unified-undo-history.md)：AC 已全部通过
+- [US-232 dev-rx-supabase 商品「模拟服务端变更」收进右侧抽屉：主界面先看本机数据，需要时再打开](stories/adapter/US-232-supabase-catalog-server-drawer.md)：AC 已全部通过
 - [US-233 Supabase 待拉数与能拉的对不上：刷新后把自己推的算进去，分区按变更号差计](stories/adapter/US-233-supabase-pullable-count-accuracy.md)：AC 已全部通过
-- [US-234 Supabase 租户内成员权限：管理员能改、员工只能看，dev-rxdb-supabase 完整演示](stories/adapter/US-234-supabase-tenant-member-permissions.md)：AC 已全部通过
-- [US-235 dev-rxdb-supabase 订单页一个窗口就能测：页面上写明怎么测，远端数据看得见，没推的行标出来](stories/adapter/US-235-supabase-orders-testability.md)：AC 已全部通过
+- [US-234 Supabase 租户内成员权限：管理员能改、员工只能看，dev-rx-supabase 完整演示](stories/adapter/US-234-supabase-tenant-member-permissions.md)：AC 已全部通过
+- [US-235 dev-rx-supabase 订单页一个窗口就能测：页面上写明怎么测，远端数据看得见，没推的行标出来](stories/adapter/US-235-supabase-orders-testability.md)：AC 已全部通过
 - [US-236 Supabase 同步状态一轮问完：打开页面不再为每个仓库各发三个请求，频道订阅上只重算一次](stories/adapter/US-236-supabase-sync-status-batching.md)：AC 已全部通过
 - [US-316 撤销/重做的多仓库作用域：几个实体合起来撤，跨它们的事务整条撤](stories/collaboration/US-316-multi-repository-history-scope.md)：AC 已全部通过
 - [US-317 待推送清单：与待推数同一口径的历史项流](stories/collaboration/US-317-pushable-histories.md)：AC 已全部通过
@@ -139,7 +139,7 @@ Backlog 包含已授权和价值待证范围；候选阶段不因当前范围关
 - ✅ [US-224 Supabase 推送路径上级联删除的子行不写变更日志](stories/adapter/US-224-supabase-cascade-delete-change-log.md)
 - ✅ [US-225 Supabase 日志同步只对已登录身份开放，非 main 分支按所有者写入](stories/adapter/US-225-supabase-sync-protocol-access-baseline.md)
 - ⬜ [US-226 Supabase 待拉数按记录计：一个事务一条](stories/adapter/US-226-supabase-pull-count-records.md)
-- 👀 [US-227 dev-rxdb-supabase 关系数据的推拉同步演示与端到端验收](stories/adapter/US-227-supabase-relational-sync-demo.md)
+- 👀 [US-227 dev-rx-supabase 关系数据的推拉同步演示与端到端验收](stories/adapter/US-227-supabase-relational-sync-demo.md)
 - 👀 [US-228 多对多关联在 Supabase 上可同步：中间表按实体形状建表，关联行 id 由两端确定](stories/adapter/US-228-supabase-many-to-many-sync.md)
 - ✅ [US-504 Electron 本地文件存储](stories/plugin/US-504-electron-local-file-storage.md)
 - ✅ [US-505 Tauri 本地文件存储](stories/plugin/US-505-tauri-local-file-storage.md)
@@ -262,15 +262,15 @@ US-704～US-707 已获 owner 授权，US-708 会话层由 owner 决定在 PR #17
 - ✅ [US-035 每个身份一个本地库：打开时核对身份，换账号不混数据](stories/core/US-035-identity-bound-local-database.md)
 - ✅ [US-036 规则之外的公开数据：在线浏览走只读浏览实体，不进同步子集](stories/core/US-036-browse-public-data-outside-sync-rule.md)
 - 👀 [US-229 Supabase 远端变更历史：每次业务写入记完整前后快照，只对能编辑的成员开放](stories/adapter/US-229-supabase-change-history.md)
-- 👀 [US-234 Supabase 租户内成员权限：管理员能改、员工只能看，dev-rxdb-supabase 完整演示](stories/adapter/US-234-supabase-tenant-member-permissions.md)
+- 👀 [US-234 Supabase 租户内成员权限：管理员能改、员工只能看，dev-rx-supabase 完整演示](stories/adapter/US-234-supabase-tenant-member-permissions.md)
 
 ### [本机修改工作台：推送、拉取、撤销与历史的统一交互](epics/epic-016-local-change-workbench.md)
 
-- 👀 [US-230 dev-rxdb-supabase 顶栏统一推送与拉取：页面登记要哪些按钮，待拉数准确，推之前看得见会推什么](stories/adapter/US-230-supabase-header-sync.md)
-- 👀 [US-231 dev-rxdb-supabase 三页交互统一：撤销、重做与操作历史同一位置、作用域写在控件上](stories/adapter/US-231-supabase-unified-undo-history.md)
-- 👀 [US-232 dev-rxdb-supabase 商品「模拟服务端变更」收进右侧抽屉：主界面先看本机数据，需要时再打开](stories/adapter/US-232-supabase-catalog-server-drawer.md)
+- 👀 [US-230 dev-rx-supabase 顶栏统一推送与拉取：页面登记要哪些按钮，待拉数准确，推之前看得见会推什么](stories/adapter/US-230-supabase-header-sync.md)
+- 👀 [US-231 dev-rx-supabase 三页交互统一：撤销、重做与操作历史同一位置、作用域写在控件上](stories/adapter/US-231-supabase-unified-undo-history.md)
+- 👀 [US-232 dev-rx-supabase 商品「模拟服务端变更」收进右侧抽屉：主界面先看本机数据，需要时再打开](stories/adapter/US-232-supabase-catalog-server-drawer.md)
 - 👀 [US-233 Supabase 待拉数与能拉的对不上：刷新后把自己推的算进去，分区按变更号差计](stories/adapter/US-233-supabase-pullable-count-accuracy.md)
-- 👀 [US-235 dev-rxdb-supabase 订单页一个窗口就能测：页面上写明怎么测，远端数据看得见，没推的行标出来](stories/adapter/US-235-supabase-orders-testability.md)
+- 👀 [US-235 dev-rx-supabase 订单页一个窗口就能测：页面上写明怎么测，远端数据看得见，没推的行标出来](stories/adapter/US-235-supabase-orders-testability.md)
 - 👀 [US-236 Supabase 同步状态一轮问完：打开页面不再为每个仓库各发三个请求，频道订阅上只重算一次](stories/adapter/US-236-supabase-sync-status-batching.md)
 - 👀 [US-316 撤销/重做的多仓库作用域：几个实体合起来撤，跨它们的事务整条撤](stories/collaboration/US-316-multi-repository-history-scope.md)
 - 👀 [US-317 待推送清单：与待推数同一口径的历史项流](stories/collaboration/US-317-pushable-histories.md)

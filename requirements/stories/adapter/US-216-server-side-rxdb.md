@@ -12,11 +12,11 @@ tags: [adapter, http, server, node, pglite, shared-domain]
 <!--
 INVEST 检查清单:
 - [x] Independent: 前置 US-212 / US-213 / US-214 / US-215 / US-023 全部 Done。本故事只动 `apps/` 下两个 demo 项目 + 新建共享模块，不改 `packages/` 生产代码
-- [x] Negotiable: 共享模块位置与命名、阶段 B 的 SSE 接线细节、pglite 落盘路径可协商；「wire 协议逐字不变（server.spec.ts + dev-rxdb-http-e2e 全绿）」「前端行为零变化」不可协商
+- [x] Negotiable: 共享模块位置与命名、阶段 B 的 SSE 接线细节、pglite 落盘路径可协商；「wire 协议逐字不变（server.spec.ts + dev-rx-http-e2e 全绿）」「前端行为零变化」不可协商
 - [x] Valuable: 协议语义只有一份实现（引擎的 RuleGroup 编译）；后端直接用 RxDB 的类型安全仓储与 rxjs 查询能力，照抄 http-protocol.md 实现后端的开发者不必复制 SQL
 - [x] Estimable: 阶段 A / B 各自可估（A ≈ 共享模块 + 全端点迁移，B ≈ SSE 事件驱动 + 控制端点 + 落盘）
 - [x] Small: 体量偏大，按「大故事分阶段」拆 A / B（同一文件、同一条状态）
-- [x] Testable: server.spec.ts 端点级契约 + dev-rxdb-http-e2e 套件是验收主体（US-213 套件测的是适配器 vs 其自有 reference-server，本故事不触碰，只作回归）；每条 AC 都有可执行的用例
+- [x] Testable: server.spec.ts 端点级契约 + dev-rx-http-e2e 套件是验收主体（US-213 套件测的是适配器 vs 其自有 reference-server，本故事不触碰，只作回归）；每条 AC 都有可执行的用例
 -->
 
 # 用户故事：参考后端以 RxDB 引擎实现
@@ -34,21 +34,21 @@ INVEST 检查清单:
 本故事开工前，后端把 RuleGroup 手写翻译成 SQL（`compileRuleGroup` 在 `rule-group-to-sql.ts`，
 七个端点的 SQL 在 `recipes-store.ts`，如 `ORDER BY updatedAt, id`），而同一份 RuleGroup 语义在
 引擎里另有实现（`rxdb-adapter-sqlite-core` 的 `buildRuleGroup`）。两份实现的拉齐方式写在
-[参考后端 README](../../../apps/dev-rxdb-http-server/README.md) 的语义对齐声明里：
+[参考后端 README](../../../apps/dev-rx-http-server/README.md) 的语义对齐声明里：
 
 > `contains` 用大小写敏感比较，与 `rxdb-adapter-sqlite-core` 的本地实现逐字一致。
 
 任何一次引擎语义演进都要再手工复刻一遍；任何一次漏改都是「远端给了、本地滤掉」的空列表。
 
 阶段 B 已消除这份重复：`rule-group-to-sql.ts` 与 `recipes-store.ts` 已删除，七个端点全部改由
-`Repository` / `EntityManager` 求值（实现见 [recipes-repository.ts](../../../apps/dev-rxdb-http-server/src/recipes-repository.ts)，装配见 [rxdb-store.ts](../../../apps/dev-rxdb-http-server/src/rxdb-store.ts)），
+`Repository` / `EntityManager` 求值（实现见 [recipes-repository.ts](../../../apps/dev-rx-http-server/src/recipes-repository.ts)，装配见 [rxdb-store.ts](../../../apps/dev-rx-http-server/src/rxdb-store.ts)），
 开工前的两份实现形态见 git 历史。
 
 ### 病灶二：schema 也存了两份
 
 Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modules/recipes-domain/src/recipe-schema.ts)
 的 `RECIPE_SCHEMA` 一份，前后端共用 [recipe-entity.ts](../../../modules/recipes-domain/src/recipe-entity.ts) 里的同一个 `Recipe` 类
-（前端的 [recipe.ts](../../../apps/dev-rxdb-http/src/app/recipe.ts) 只是 re-export）。字段名被协议文档的示例 curl 钉死，
+（前端的 [recipe.ts](../../../apps/dev-rx-http/src/app/recipe.ts) 只是 re-export）。字段名被协议文档的示例 curl 钉死，
 单一来源让文档里的示例不会因漏改一处而成为跑不通的伪代码。实体级同步策略的处理见 D1。
 
 ### 病灶三：「后端不能初始化 RxDB」这个前提并不存在
@@ -70,7 +70,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 ### 复验方式
 
 - 病灶一（已消除）：`rule-group-to-sql.ts` 与 `recipes-store.ts` 已随阶段 B 删除（git 历史可见），
-  现行实现见 [recipes-repository.ts](../../../apps/dev-rxdb-http-server/src/recipes-repository.ts)；
+  现行实现见 [recipes-repository.ts](../../../apps/dev-rx-http-server/src/recipes-repository.ts)；
   语义对齐声明仍是参考后端 README 的自述。
 - 病灶二：读 [recipe-schema.ts](../../../modules/recipes-domain/src/recipe-schema.ts) 与
   [recipe-entity.ts](../../../modules/recipes-domain/src/recipe-entity.ts) 源码实证。
@@ -78,8 +78,8 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
   pglite 的 Node 可用性由 `rxdb-adapter-pglite` 自身测试套件在 Node 环境全绿实证。
 - 病灶三后半（sync 优先级）：源码实证 `getSyncConfig` 经 `EntitySyncResolver` 解析实例覆盖；「缺 remote 会被 US-021 拒绝」
   是 US-021 的验收行为，属既有结论引用。
-- wire 不变的总判据：本故事落地前后各跑一次 `dev-rxdb-http-server` 的 `server.spec.ts`（端点级契约，断言内容不变）
-  与 `dev-rxdb-http-e2e`，差异必须为零。US-213 套件测的是适配器 vs 它自己的
+- wire 不变的总判据：本故事落地前后各跑一次 `dev-rx-http-server` 的 `server.spec.ts`（端点级契约，断言内容不变）
+  与 `dev-rx-http-e2e`，差异必须为零。US-213 套件测的是适配器 vs 它自己的
   `tests/reference-server.ts`（[`startReferenceServer`](../../../packages/rx-adapter-http/tests/wire-integration.spec.ts)
   的导入证实），本故事不触碰两者，只要求保持绿——它**不作**本后端的一致性证据。
 
@@ -89,7 +89,7 @@ Recipe 的字段定义现在只有共享模块 [recipe-schema.ts](../../../modul
 
 - 新建共享领域模块 `modules/recipes-domain`：Recipe schema 常量单一来源 +
   共享的 `Recipe` 类（装饰器声明前端 QueryCache 策略，后端用实例级覆盖，见 D1）+ 共享的查询函数与 rxjs 组合（被两端 demo 实际调用，A9）
-- 后端 [dev-rxdb-http-server](../../../apps/dev-rxdb-http-server/) 初始化 RxDB（pglite 适配器，Node 26），
+- 后端 [dev-rx-http-server](../../../apps/dev-rx-http-server/) 初始化 RxDB（pglite 适配器，Node 26），
   七个协议端点改为 Repository / EntityManager 实现
 - SSE 变更通知由 RxDB 实体事件（`ENTITY_LOCAL_CREATE` / `ENTITY_LOCAL_UPDATE` / `ENTITY_LOCAL_REMOVE`）驱动
 - `__control/*` 全部适配新存储层；确定性种子经新路径写入；pglite 文件落盘（B3）
@@ -137,7 +137,7 @@ Worker（[`shouldUsePGliteWorker()`](../../../packages/rx-adapter-pglite/src/PGl
 
 一条**必须接受的取舍**：pglite 的 RuleGroup 编译是独立实现
 （`packages/rx-adapter-pglite/src/query/query_sql.ts`），与前端行缓存（sqlite-core 家族）不是同一份代码，
-语义对齐靠测试背书而不是结构保证——`server.spec.ts`（端点级契约）与 dev-rxdb-http-e2e 套件正是这道背书，
+语义对齐靠测试背书而不是结构保证——`server.spec.ts`（端点级契约）与 dev-rx-http-e2e 套件正是这道背书，
 本故事把它们当验收主体（D3）的原因也在这里。
 
 阶段 A 用 `store: 'memory'` 打通全部七个端点；文件落盘（PGlite 的 Node `dataDir` 路径）由阶段 B 验证（B3），
@@ -146,14 +146,14 @@ Worker（[`shouldUsePGliteWorker()`](../../../packages/rx-adapter-pglite/src/PGl
 ### D3 — wire 不变是硬约束，不是回归兜底
 
 `server.spec.ts` 的端点级契约断言（短页、稳定排序、token 逐页推进、五算子求值）与
-dev-rxdb-http-e2e 的既有用例是**验收主体**，断言内容逐字不变；US-213 套件测的是适配器 vs 它自己的
+dev-rx-http-e2e 的既有用例是**验收主体**，断言内容逐字不变；US-213 套件测的是适配器 vs 它自己的
 reference-server，本故事不触碰，只作不改包的回归。前端只换实体导入来源，其余代码不动。
 任何「为了迁就新实现而改协议或改测试判词」的做法都是范围违约，参照 US-213 对
 「协议本身不自洽」的处置惯例（标 `it.fails` 或单列协议缺陷故事）。
 
 ### D4 — 服务端定型与冲突映射只冻结 wire 行为，机制实现阶段确认
 
-协议要求 `createdAt` / `updatedAt` 由服务端定型、不看入参（由 [recipes-repository.ts](../../../apps/dev-rxdb-http-server/src/recipes-repository.ts) 的引擎写路径盖章）。
+协议要求 `createdAt` / `updatedAt` 由服务端定型、不看入参（由 [recipes-repository.ts](../../../apps/dev-rx-http-server/src/recipes-repository.ts) 的引擎写路径盖章）。
 引擎侧时间戳的盖章机制（引擎在服务端写路径自动盖章，还是 server 层落库前覆写）**未核实**，
 属**推断**范围：`EntityBase` 把 `createdAt` / `updatedAt` 声明为 `readonly Date`
 （[entity-base.ts:109-117](../../../packages/rx/src/entity/entity-base.ts#L109-L117)），
@@ -166,7 +166,7 @@ AC 只冻结线行为：回执的 `updatedAt` 来自服务端时钟、`create` �
 
 ### D5 — token 翻页保留水位线语义，查询改走引擎
 
-`POST recipes/metadata?pageMode=token` 的 keyset 游标 + 读取水位线（[page-token.ts](../../../apps/dev-rxdb-http-server/src/page-token.ts)）
+`POST recipes/metadata?pageMode=token` 的 keyset 游标 + 读取水位线（[page-token.ts](../../../apps/dev-rx-http-server/src/page-token.ts)）
 是协议语义，必须原样保留。实现候选：`repo.findByCursor()`（核心已有该 API）或
 `orderBy` + keyset 规则；选型以「短页/水位线/快照上界」三条断言能在 `server.spec.ts` 下原样通过为准（A3）。
 token 编解码逻辑保留为薄层，不重写。
@@ -269,18 +269,18 @@ demo 的变更通知开关就是留给这类实验的。
 | A7  | A1 就绪                   | `PATCH recipes/:id`                                                                            | `findOneOrFail` + `repo.update` 实现；不存在回 404（映射机制见 D4）；`updatedAt` 服务端定型且非入参（D4 冻结的 wire 行为）                    | ✅   |
 | A8  | A1 就绪                   | `POST recipes/delete`                                                                          | 批量删除；响应条数；空列表幂等返回 0                                                                                                          | ✅   |
 | A9  | 共享模块建成              | 两端各至少一条真实查询路径调用**同一个**共享查询函数（如分页元数据查询）；两个装饰类元数据一致 | 行为与类型层面同一份代码；一致性测试冻结 name / tableName / 字段名 / 类型 / nullable                                                          | ✅   |
-| A10 | A9 就绪，前端切到共享实体 | 跑 `server.spec.ts` + dev-rxdb-http-e2e                                                        | 既有 e2e 全绿；协议流量面板、条件请求、离线降级行为与切换前零差异                                                                             | ✅   |
+| A10 | A9 就绪，前端切到共享实体 | 跑 `server.spec.ts` + dev-rx-http-e2e                                                          | 既有 e2e 全绿；协议流量面板、条件请求、离线降级行为与切换前零差异                                                                             | ✅   |
 
 ### 阶段 B
 
-| #   | 前置条件        | 操作                                                                 | 预期结果                                                                                                                                                                                                                                     | 状态 |
-| --- | --------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| B1  | 阶段 A 完成     | 开两个客户端，一端写入                                               | SSE 广播由 `rxdb.addEventListener(ENTITY_LOCAL_*)` 驱动；载荷 `{ entity, clientId }`；`x-client-id` 回显抑制不变；广播发生在写入事务提交之后（core 事务事件缓冲保证，D8）；`__control/reset`、`clear` 同样广播（判据仍是「库里的行变没变」） | ✅   |
-| B2  | 阶段 B 就绪     | `__control/reset` 跑两遍 + 其余 `__control/*` 开关                   | 全部适配新存储层；两次 reset 读出的 250 行逐字节相同（D7）；种子不逐行广播、reset 只在结尾广播一次（D7）；前三行 id 与协议文档示例一致（文档 curl 不 404）；offline / fault / cors / page-mode 行为与现行一致                                | ✅   |
-| B3  | 阶段 B 就绪     | 文件落盘（pglite `dataDir`）+ 重启进程                               | 重启后数据仍在；`__control/reset` 删库重建语义与现行一致（`.data` 目录行为）                                                                                                                                                                 | ✅   |
-| B4  | 阶段 B 就绪     | 跑 dev-rxdb-http-e2e 变更通知相关用例                                | 双页收敛、抑制回声、断开重连（US-023 D7 的全量失效）行为与切换前零差异                                                                                                                                                                       | ✅   |
-| B5  | 阶段 B 实现完成 | 跑门禁                                                               | 全绿；`rule-group-to-sql.ts` 与 `recipes-store.ts` 已删除；注入载荷测试按 D6 退役；覆盖率不回退                                                                                                                                              | ✅   |
-| B6  | 阶段 B 实现完成 | 修订 [参考后端 README](../../../apps/dev-rxdb-http-server/README.md) | 「零依赖」一节改为如实声明新增依赖；确定性种子表述按 D7 改判（「读出的 250 行逐字节相同」）；协议示例 curl 仍逐字可跑                                                                                                                        | ✅   |
+| #   | 前置条件        | 操作                                                               | 预期结果                                                                                                                                                                                                                                     | 状态 |
+| --- | --------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| B1  | 阶段 A 完成     | 开两个客户端，一端写入                                             | SSE 广播由 `rxdb.addEventListener(ENTITY_LOCAL_*)` 驱动；载荷 `{ entity, clientId }`；`x-client-id` 回显抑制不变；广播发生在写入事务提交之后（core 事务事件缓冲保证，D8）；`__control/reset`、`clear` 同样广播（判据仍是「库里的行变没变」） | ✅   |
+| B2  | 阶段 B 就绪     | `__control/reset` 跑两遍 + 其余 `__control/*` 开关                 | 全部适配新存储层；两次 reset 读出的 250 行逐字节相同（D7）；种子不逐行广播、reset 只在结尾广播一次（D7）；前三行 id 与协议文档示例一致（文档 curl 不 404）；offline / fault / cors / page-mode 行为与现行一致                                | ✅   |
+| B3  | 阶段 B 就绪     | 文件落盘（pglite `dataDir`）+ 重启进程                             | 重启后数据仍在；`__control/reset` 删库重建语义与现行一致（`.data` 目录行为）                                                                                                                                                                 | ✅   |
+| B4  | 阶段 B 就绪     | 跑 dev-rx-http-e2e 变更通知相关用例                                | 双页收敛、抑制回声、断开重连（US-023 D7 的全量失效）行为与切换前零差异                                                                                                                                                                       | ✅   |
+| B5  | 阶段 B 实现完成 | 跑门禁                                                             | 全绿；`rule-group-to-sql.ts` 与 `recipes-store.ts` 已删除；注入载荷测试按 D6 退役；覆盖率不回退                                                                                                                                              | ✅   |
+| B6  | 阶段 B 实现完成 | 修订 [参考后端 README](../../../apps/dev-rx-http-server/README.md) | 「零依赖」一节改为如实声明新增依赖；确定性种子表述按 D7 改判（「读出的 250 行逐字节相同」）；协议示例 curl 仍逐字可跑                                                                                                                        | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -302,9 +302,9 @@ demo 的变更通知开关就是留给这类实验的。
   实例热替换的并发语义：在途请求与 SSE 连接要么看见旧实例、要么看见新实例，不存在半替换态；
   替换点收口后旧实例 `destroy`（释放 pglite 句柄）。
 - **`GET meta/version` 不迁移**：后端版本串与存储无关，端点原样保留。
-- **serve 的构建顺序**：`dev-rxdb-http-server` 走 Node 26 类型剥离直跑（无 build target），吃 `node_modules`
+- **serve 的构建顺序**：`dev-rx-http-server` 走 Node 26 类型剥离直跑（无 build target），吃 `node_modules`
   里已构建的 `@aiao/rx` 与 `rxdb-adapter-pglite` 的 dist，`serve` 本身不触发构建；e2e 经
-  `dev-rxdb-http-server:build-deps` 先把依赖树建好。
+  `dev-rx-http-server:build-deps` 先把依赖树建好。
 - **共享模块的 project 配置**：`modules/recipes-domain` 按 `modules/` 既有先例注册为 Nx TS lib，
   依赖 `@aiao/rx`（类型 + 装饰器），不进 npm 发布范围。
 - **删除注入载荷测试的处置**：随 `rule-group-to-sql.ts` 退役。安全边界的表述从「这个文件做了参数化」
@@ -314,18 +314,18 @@ demo 的变更通知开关就是留给这类实验的。
 
 ## 实现文件
 
-| 文件                                                                                                                          | 阶段 | 说明                                                                    |
-| ----------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------- |
-| `modules/recipes-domain/`（新建）                                                                                             | A    | schema 常量 + `Recipe` 类 + 共享查询函数 / rxjs 组合（A9 两端实际调用） |
-| [apps/dev-rxdb-http-server/src/](../../../apps/dev-rxdb-http-server/src/) 新增 RxDB 装配模块                                  | A    | 后端 `RxDB` + pglite 初始化，替代 `db.ts` 的直接 `DatabaseSync` 路径    |
-| `apps/dev-rxdb-http-server/src/recipes-store.ts`                                                                              | B    | 删除；读+写路径已在 A 全迁到 Repository / EntityManager                 |
-| `apps/dev-rxdb-http-server/src/rule-group-to-sql.ts`                                                                          | B    | 删除；翻译职责回引擎（D6）                                              |
-| [apps/dev-rxdb-http-server/src/change-feed.ts](../../../apps/dev-rxdb-http-server/src/change-feed.ts) / change-subscribers.ts | B    | 广播改由 `rxdb.addEventListener` 驱动，SSE 传输层不动                   |
-| [apps/dev-rxdb-http-server/src/control.ts](../../../apps/dev-rxdb-http-server/src/control.ts) / seed.ts                       | B    | 适配新存储层；seed 按 D7（确定性 + 不逐行广播）                         |
-| [apps/dev-rxdb-http-server/README.md](../../../apps/dev-rxdb-http-server/README.md)                                           | B    | 「零依赖」节与确定性种子表述修订（B6）                                  |
-| [apps/dev-rxdb-http/src/app/recipe.ts](../../../apps/dev-rxdb-http/src/app/recipe.ts)                                         | A    | 改为从共享模块导入；demo 特有注释与 `syncStaleTime: 0` 保留             |
-| 两个 server spec 文件（`rule-group-to-sql.spec.ts` / `server.spec.ts`）                                                       | A/B  | 前者退役；后者改为「引擎化后端」的端点级契约，断言内容不变              |
-| [packages/rx-adapter-http/tests/reference-server.ts](../../../packages/rx-adapter-http/tests/reference-server.ts)             | —    | 不动——协议第二份独立实现，保留独立性（Out of Scope）                    |
+| 文件                                                                                                                      | 阶段 | 说明                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------- |
+| `modules/recipes-domain/`（新建）                                                                                         | A    | schema 常量 + `Recipe` 类 + 共享查询函数 / rxjs 组合（A9 两端实际调用） |
+| [apps/dev-rx-http-server/src/](../../../apps/dev-rx-http-server/src/) 新增 RxDB 装配模块                                  | A    | 后端 `RxDB` + pglite 初始化，替代 `db.ts` 的直接 `DatabaseSync` 路径    |
+| `apps/dev-rx-http-server/src/recipes-store.ts`                                                                            | B    | 删除；读+写路径已在 A 全迁到 Repository / EntityManager                 |
+| `apps/dev-rx-http-server/src/rule-group-to-sql.ts`                                                                        | B    | 删除；翻译职责回引擎（D6）                                              |
+| [apps/dev-rx-http-server/src/change-feed.ts](../../../apps/dev-rx-http-server/src/change-feed.ts) / change-subscribers.ts | B    | 广播改由 `rxdb.addEventListener` 驱动，SSE 传输层不动                   |
+| [apps/dev-rx-http-server/src/control.ts](../../../apps/dev-rx-http-server/src/control.ts) / seed.ts                       | B    | 适配新存储层；seed 按 D7（确定性 + 不逐行广播）                         |
+| [apps/dev-rx-http-server/README.md](../../../apps/dev-rx-http-server/README.md)                                           | B    | 「零依赖」节与确定性种子表述修订（B6）                                  |
+| [apps/dev-rx-http/src/app/recipe.ts](../../../apps/dev-rx-http/src/app/recipe.ts)                                         | A    | 改为从共享模块导入；demo 特有注释与 `syncStaleTime: 0` 保留             |
+| 两个 server spec 文件（`rule-group-to-sql.spec.ts` / `server.spec.ts`）                                                   | A/B  | 前者退役；后者改为「引擎化后端」的端点级契约，断言内容不变              |
+| [packages/rx-adapter-http/tests/reference-server.ts](../../../packages/rx-adapter-http/tests/reference-server.ts)         | —    | 不动——协议第二份独立实现，保留独立性（Out of Scope）                    |
 
 ## References
 

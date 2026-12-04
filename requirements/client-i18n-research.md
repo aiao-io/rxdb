@@ -133,12 +133,12 @@ UI 缺失文案如何呈现、数据翻译如何返回缺失值，分别由两�
 
 2026-10-28 在 macOS / arm64 验证。四类运行时使用同一 `@aiao/rx-i18n/testing` 的 `assertI18nRuntimeSmoke()`。该入口不依赖 Vitest；验证参数插值、单复数、select 指定与默认分支、`fr-CA → fr` 父语言回退和默认中文回退，返回实际消息输出。
 
-| 运行时          | 验证入口                                                                                                                                             | 本机结果                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Node            | `pnpm nx test rxdb-i18n`，`src/runtime-smoke.spec.ts`                                                                                                | 通过共享断言                                                                                |
-| Web             | `pnpm nx run rxdb-i18n:test-browser`，真实 Chromium                                                                                                  | 1 条通过                                                                                    |
-| Electron 44.9.3 | `dev-rxdb-electron:electron-package-dir` 后运行 `dev-rxdb-electron-e2e:e2e --args='src/electron-smoke.spec.ts --grep=ICU' --excludeTaskDependencies` | 真实 `.app` 渲染页 1 条通过；冷打包 1 分 03 秒，运行 3.8 秒                                 |
-| Tauri 2.12.5    | `dev-rxdb-tauri:tauri-package-release` 后运行 `dev-rxdb-tauri-e2e:desktop-smoke --args='src/desktop-persistence.spec.ts' --excludeTaskDependencies`  | 真实 release WebView、Rust 自检 JSON 2 条通过；冷打包 4 分 41 秒，其中 Rust 编译 3 分 17 秒 |
+| 运行时          | 验证入口                                                                                                                                         | 本机结果                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Node            | `pnpm nx test rxdb-i18n`，`src/runtime-smoke.spec.ts`                                                                                            | 通过共享断言                                                                                |
+| Web             | `pnpm nx run rxdb-i18n:test-browser`，真实 Chromium                                                                                              | 1 条通过                                                                                    |
+| Electron 44.9.3 | `dev-rx-electron:electron-package-dir` 后运行 `dev-rx-electron-e2e:e2e --args='src/electron-smoke.spec.ts --grep=ICU' --excludeTaskDependencies` | 真实 `.app` 渲染页 1 条通过；冷打包 1 分 03 秒，运行 3.8 秒                                 |
+| Tauri 2.12.5    | `dev-rx-tauri:tauri-package-release` 后运行 `dev-rx-tauri-e2e:desktop-smoke --args='src/desktop-persistence.spec.ts' --excludeTaskDependencies`  | 真实 release WebView、Rust 自检 JSON 2 条通过；冷打包 4 分 41 秒，其中 Rust 编译 3 分 17 秒 |
 
 原生验证平台为 macOS / arm64。Electron 用 Playwright 从真实渲染页读取共享断言的输出；Tauri 通过已有启动探针在原生 WebView 执行，结果以 JSON 字符串写入 Rust 报告的 `message` 字段，其中 `i18nRuntimeSmoke` 保存实际输出。ICU 失败沿现有 `status: 'failed'` 通道上报，单测已验证该失败分支。Node 适配器测试没有计作原生运行时证据。
 

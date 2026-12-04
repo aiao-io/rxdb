@@ -86,7 +86,7 @@ Detail `save(onSave)` only hands a valid draft to the persistence callback; inst
 
 ## Integrating into a real app
 
-Each of the three demo apps has a sample page `/headless` driven only through the headless entry points (`pages/headless/` under `apps/dev-rxdb-{angular,react,vue}/`): the DOM, controls, and styles of the form, filter, list, detail, and dialogs all belong to the page; no default components render. `apps/dev-rxdb-*-e2e/src/headless-entity.spec.ts` is the same test suite on all three sides, run against the production builds. Points to watch when integrating:
+Each of the three demo apps has a sample page `/headless` driven only through the headless entry points (`pages/headless/` under `apps/dev-rx-{angular,react,vue}/`): the DOM, controls, and styles of the form, filter, list, detail, and dialogs all belong to the page; no default components render. `apps/dev-rx-*-e2e/src/headless-entity.spec.ts` is the same test suite on all three sides, run against the production builds. Points to watch when integrating:
 
 ### Query builder fields, operators, and input types
 

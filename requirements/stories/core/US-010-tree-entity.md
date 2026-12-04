@@ -36,7 +36,7 @@ tags: [core, tree, entity]
 - 仓库：`TreeRepository`（同一插件，需 `rxdb.use(rxDBPluginTree)` 注册）继承 `Repository`，提供 `findDescendants` / `countDescendants` / `findAncestors` / `countAncestors`
 - 适配器支持：SQLite / PGlite / Supabase 各有 `ITreeRepository` 实现；Supabase 按层 `in('parentId')` 逐级展开，不用递归 CTE
 - 三端 hooks：`@aiao/rxdb-plugin-tree-{angular,react,vue}` 导出 `useFindDescendants` / `useCountDescendants` / `useFindAncestors` / `useCountAncestors`
-- Demo 覆盖：`apps/dev-rxdb-{angular,react,vue}` 均有 Tree Menu 与 File Manager 演示
+- Demo 覆盖：`apps/dev-rx-{angular,react,vue}` 均有 Tree Menu 与 File Manager 演示
 
 ## 实现文件
 

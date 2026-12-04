@@ -73,7 +73,7 @@ tags: [domain, board, ordering, drag]
 
 - **落点换算**：拖放是坐标事件，重排是邻居引用。仓库里没有可复用的看板落点实现：US-031 的
   `resolveTreeDrop` / `treeDropPosition` 是三个 demo 应用各一份的同名拷贝（如
-  [`tree-drop.ts`](../../../apps/dev-rxdb-angular/src/app/shared/tree-drop.ts)），按树的前 / 内 / 后三等分，卡片没有「拖进」；
+  [`tree-drop.ts`](../../../apps/dev-rx-angular/src/app/shared/tree-drop.ts)），按树的前 / 内 / 后三等分，卡片没有「拖进」；
   US-028 也把「看板跨列拖拽 UI」列在范围外，只给 core API。本故事在核心包新建一份纯函数换算表，三端只负责
   Pointer Events 采集（与树页面相同的手写指针事件做法）；邻居换算复用
   [`reorderTargetForDrop`](../../../packages/rx/src/sortable/sortable.utils.ts)，它要求组的完整序列，

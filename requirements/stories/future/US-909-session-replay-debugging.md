@@ -33,7 +33,7 @@ INVEST 检查清单:
    失败**从不产生 trace**；CI 上只录第一次重试——flaky 用例在第一次重试就通过时，留下的是那次**通过**的 trace，首次失败没有任何记录。
    `rxdb-devtools-extension-e2e` 不设 `trace`（默认 `off`）时，CI 重试也不录。六个配置（五个 web demo e2e 与
    [`rxdb-devtools-extension-e2e`](../../../apps/rxdb-devtools-extension-e2e/playwright.config.ts)）现在都是 `retain-on-failure`。
-   [angular 的配置](../../../apps/dev-rxdb-angular-e2e/playwright.config.ts)在 `retries` 上方的注释把本地复现的正确动作
+   [angular 的配置](../../../apps/dev-rx-angular-e2e/playwright.config.ts)在 `retries` 上方的注释把本地复现的正确动作
    定为 `--retries=0 --repeat-each=N`，这条路径上失败的那次尝试同样留下 trace。
 2. **界面现场不缺工具，缺配置**：Playwright 1.63 的 trace 含每个动作前后可检查的 DOM 快照、screencast、console、network
    与源码位置。`TraceMode` 的 `'retain-on-failure'` 每次尝试都录、只留失败的那次，且「A failed run's trace is kept even
@@ -54,7 +54,7 @@ INVEST 检查清单:
    （wa-sqlite 的同名方法同构）在设了 `worker` / `workerInstance` 或 `sharedWorker` / `sharedWorkerInstance` 时返回
    `{ kind: 'unsupported', field: 'transport' }`，`backup()` / `restore()` / `cleanupIncompleteRestore()` 报
    `unsupported_combination`，由两个适配器各自的 `*-backup-transport.spec.ts` 断言；它的 TSDoc 给的理由是这两种传输「还没有实测」。
-   三个 demo 的 `setup_rxdb_sqlite-wasm.ts` 只有两条分支：OPFS + dedicated Worker、IDB + SharedWorker，正是
+   三个 demo 的 `setup_rx_sqlite-wasm.ts` 只有两条分支：OPFS + dedicated Worker、IDB + SharedWorker，正是
    [US-201](../adapter/US-201-sqlite-adapter.md) 的「OPFS VFS (优先) → IDB VFS + SharedWorker (降级)」；Angular e2e 走 8200 端口强制 IDB，
    即 SharedWorker 分支，demo 自己的 adapter 实例在导出、导入两端都被拒。被拒的是传输，不是库：
    - [`buildStorageOptions()`](../../../packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts) 的 idb 档恒为
@@ -76,7 +76,7 @@ INVEST 检查清单:
    的方法都是 Promise；commit 生命周期事件经阶段 C 新增的只读 `commits$` 发出（见技术笔记「commit 关联挂点」）。工作树状态全在库内的表里（working-tree 贡献的十二张系统表），全库备份连同
    未提交条目一起带走。Angular demo 在空库启动时 `enableIfEmpty()`，e2e 每个用例都是新库名；除了设
    `rxdb-e2e-skip-working-tree-auto-enable` 的两个 working-tree spec，其余 spec 都不提交，失败时刻写下的数据都是未提交条目
-   （按 spec 源码判断）。`dev-rxdb-angular` 的 working-tree 页已有 `listCommits` + `restore`、提交与整棵工作树 `discard()` 的界面
+   （按 spec 源码判断）。`dev-rx-angular` 的 working-tree 页已有 `listCommits` + `restore`、提交与整棵工作树 `discard()` 的界面
    （`working-tree.page.ts`，e2e `working-tree.spec.ts` 覆盖），导入归档后查看未提交条目、在 commit 之间来回不需要新界面。
 6. **同一个库里的新实体默认进版本化域**：[`versioned-domain.ts`](../../../packages/rx-plugin-working-tree/src/working-tree/versioned-domain.ts)
    默认 tracked，untracked 只有 [epic-006](../../epics/epic-006-working-tree-commits.md)「版本化域」列出的几类，新增一类须先改该节
@@ -90,11 +90,11 @@ INVEST 检查清单:
 
 ## 交付阶段
 
-| 阶段 | 状态 | 交付                                                                                                                                                                            | 必过 AC         | 门禁                                                                                                           |
-| ---- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------- |
-| A    | ✅   | 六个 Playwright 配置（五个 web demo e2e + devtools 扩展 e2e）的 `trace` 改为 `retain-on-failure`；CI 注释同步                                                                   | AC#1～3         | 无前置；plan 冻结开销上限与量法，实测即 AC#3                                                                   |
-| B    | ✅   | Angular e2e 失败现场数据归档（同库名的主线程 IDB 第二连接 `backup()`，原样导出，作为 test 附件）+ `dev-rxdb-angular` 导入入口（主线程 IDB 连接在 `connect()` 前恢复到新的空库） | AC#1～3、4～9   | 价值证据门禁已豁免（排期决定）；plan 前 spike 第二连接（技术笔记两项）2026-10-02 通过，见技术笔记的 spike 结论 |
-| C    | ✅   | `rxdb-plugin-replay` 应用内 rrweb 录制插件 + commit 关联 + 三框架 Replayer 组件 + demo opt-in                                                                                   | AC#1～3、10～17 | 价值待证门禁（CONVENTIONS 病灶数 ≥ 抽象数）已豁免（排期决定）；三框架 parity 铁律                              |
+| 阶段 | 状态 | 交付                                                                                                                                                                          | 必过 AC         | 门禁                                                                                                           |
+| ---- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------- |
+| A    | ✅   | 六个 Playwright 配置（五个 web demo e2e + devtools 扩展 e2e）的 `trace` 改为 `retain-on-failure`；CI 注释同步                                                                 | AC#1～3         | 无前置；plan 冻结开销上限与量法，实测即 AC#3                                                                   |
+| B    | ✅   | Angular e2e 失败现场数据归档（同库名的主线程 IDB 第二连接 `backup()`，原样导出，作为 test 附件）+ `dev-rx-angular` 导入入口（主线程 IDB 连接在 `connect()` 前恢复到新的空库） | AC#1～3、4～9   | 价值证据门禁已豁免（排期决定）；plan 前 spike 第二连接（技术笔记两项）2026-10-02 通过，见技术笔记的 spike 结论 |
+| C    | ✅   | `rxdb-plugin-replay` 应用内 rrweb 录制插件 + commit 关联 + 三框架 Replayer 组件 + demo opt-in                                                                                 | AC#1～3、10～17 | 价值待证门禁（CONVENTIONS 病灶数 ≥ 抽象数）已豁免（排期决定）；三框架 parity 铁律                              |
 
 **排期决定（owner，2026-10-01）**：A / B / C 全做，按 A → B → C 顺序交付，每个阶段单独 plan。B / C 的价值门禁豁免；B 的第二连接
 spike 是可行性门禁，不豁免；三框架 parity 照旧。
@@ -109,19 +109,19 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 - 阶段 A：六个 Playwright 配置（五个 web demo e2e + `rxdb-devtools-extension-e2e`）切到 `retain-on-failure`；`ci-template.yml`
   里描述 trace 模式的注释同步；录制开销实测与上限冻结。
 - 阶段 B：Angular e2e 共享 fixture（全部 spec 从它取 `test`，lint 禁止从 `@playwright/test` 直接取 `test`）；失败时经页内测试 API
-  起同库名的主线程 IDB 第二连接并 `backup()`，原样导出，归档与摘要作为 test 附件；`dev-rxdb-angular` 导入入口：主线程 IDB 连接
+  起同库名的主线程 IDB 第二连接并 `backup()`，原样导出，归档与摘要作为 test 附件；`dev-rx-angular` 导入入口：主线程 IDB 连接
   在 `connect()` 前恢复到新的空库，dev 应用按 IDB 分支打开它，之后用既有 working-tree 页查看未提交条目、在 HEAD 可达的 commit
   之间恢复。
 - 阶段 C：`rxdb-plugin-replay` 的录制 / 停止 / 导出 API 与生命周期；事件流每事件一文档；commit 自定义事件与 `restore()` 联动；
-  脱敏选项透传（`maskAllInputs` / `blockSelector` 等）；三框架 Replayer 组件（parity）；`dev-rxdb-angular` 的 opt-in 录制演示。
+  脱敏选项透传（`maskAllInputs` / `blockSelector` 等）；三框架 Replayer 组件（parity）；`dev-rx-angular` 的 opt-in 录制演示。
 
 ### Out of Scope
 
-- `dev-rxdb-electron-e2e`：它的用例经 `_electron.launch()` 拉起应用，这条路不触发 `runAfterCreateBrowserContext`
+- `dev-rx-electron-e2e`：它的用例经 `_electron.launch()` 拉起应用，这条路不触发 `runAfterCreateBrowserContext`
   （`playwright-core` 1.63 里只有 `browser.newContext()`、`launchPersistentContext()` 与带默认上下文的 connect 三处调用，读源码确认），
   配置里的 `trace: 'on-first-retry'` 实际不生效，要录得手动开 `context.tracing`。
-- `dev-rxdb-miniprogram-e2e`（`trace: 'off'`）：Playwright 只当测试运行器，miniprogram-automator 驱动微信开发者工具，没有浏览器
-  上下文可录。`dev-rxdb-tauri-e2e` 跑的是 vitest，不经 Playwright。
+- `dev-rx-miniprogram-e2e`（`trace: 'off'`）：Playwright 只当测试运行器，miniprogram-automator 驱动微信开发者工具，没有浏览器
+  上下文可录。`dev-rx-tauri-e2e` 跑的是 vitest，不经 Playwright。
 - 阶段 B 的 React / Vue e2e 数据归档：e2e 基础设施不属于三框架绑定 API，先在 Angular 一端证实价值再对称扩展；两者的 e2e 走
   OPFS + Worker 分支，没有主线程绕行，扩展时依赖 🚧 传输故事。
 - 阶段 B 归档用例自建上下文（`browser.newContext()`）里的库：只归档用例主 `page` 所在上下文的库。
@@ -144,7 +144,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 |   4 |  B   | 用例失败                                                                                                      | fixture 的失败处理执行完                                               | 经同库名的主线程 IDB 第二连接 `backup()`，导出前后逻辑内容不变：结构文本（`sqlite_schema.sql`）、各业务表行数与 `status()` 相等，不补提交、不丢弃（`PRAGMA schema_version` / `data_version` 不在内，见技术笔记的 spike 结论）；归档与摘要作为 test 附件出现在报告里；摘要记各业务表行数与 `status()` 的 `clean` / `entryCount` / HEAD，working-tree 未启用时记「未启用」。结论：`failure-archive.spec.ts` 写两条 Todo 后归档，`snapshot()` 前后的结构文本、业务表行数、工作树完全相等；附件 `rxdb-failure-archive`（`application/octet-stream`）字节数 = 摘要 `archive.bytes`，摘要（`application/json`）的 `tables` / `workingTree` 与 `snapshot()` 一致。自动触发由临时探针核过：失败原因仍是原断言，附件含归档、摘要与 trace，`trace.zip` 在用例目录             |  ✅  |
 |   5 |  B   | 用例失败时主 `page` 已关闭或已崩溃                                                                            | 同上                                                                   | 在同一上下文新开页面导出同一库名（Angular 的隔离库名存在 `localStorage`，同上下文共享）；上下文已不可用时摘要写明原因，不导出。结论：主页面 `close()` 后与 `chrome://crash` 后摘要 `page: 'reopened'`、导出成功、`dbName` 不变；`context.close()` 后 `page: 'unavailable'`、`reason.code: 'context_unavailable'`，没有归档附件                                                                                                                                                                                                                                                                                                                                                                                                                                      |  ✅  |
 |   6 |  B   | 用例通过                                                                                                      | 同上                                                                   | 不导出、不留附件；Angular e2e 全部 spec 从共享 fixture 模块取 `test`，lint `no-restricted-imports` 禁止从 `@playwright/test` 直接取 `test`。结论：失败判定为 `status !== expectedStatus` 且为 `failed` / `timedOut`；`eslint.config.mjs` 的 `no-restricted-imports` 只禁 `@playwright/test` 的 `test`（类型与 `expect` 照常）。阶段 B 全量 Angular e2e 139/139 通过（墙钟 122 s），JSON 报告里 `failure-archive*.spec.ts` 以外零 `rxdb-failure-*` 附件                                                                                                                                                                                                                                                                                                              |  ✅  |
-|   7 |  B   | 一份失败归档                                                                                                  | 在 `dev-rxdb-angular` 的导入入口导入                                   | 主线程 IDB 连接在 `connect()` 前恢复到新的空库，dev 应用随后打开该库；各业务表行数、工作树的 HEAD 与未提交条目数与摘要一致；归档含 HEAD 可达的历史 commit 时，先在 working-tree 页提交或丢弃未提交条目，再恢复该 commit 返回 `ok: true`。结论：`failure-archive-import.spec.ts` 两次提交加一条未提交改动后归档，在新上下文的 `/failure-archive` 导入：显示的库名 = 摘要 `dbName`，打开后业务表与工作树（HEAD、`entryCount`）= 摘要；在导入的库上丢弃未提交条目、右键 c1 恢复，进入「恢复中」且有未提交改动。同一归档再导入报 `target_not_empty`，「打开该库」打开的是同一个库。导入恢复到归档原库名（`authDomain` 约束），不是新起的名字                                                                                                                            |  ✅  |
+|   7 |  B   | 一份失败归档                                                                                                  | 在 `dev-rx-angular` 的导入入口导入                                     | 主线程 IDB 连接在 `connect()` 前恢复到新的空库，dev 应用随后打开该库；各业务表行数、工作树的 HEAD 与未提交条目数与摘要一致；归档含 HEAD 可达的历史 commit 时，先在 working-tree 页提交或丢弃未提交条目，再恢复该 commit 返回 `ok: true`。结论：`failure-archive-import.spec.ts` 两次提交加一条未提交改动后归档，在新上下文的 `/failure-archive` 导入：显示的库名 = 摘要 `dbName`，打开后业务表与工作树（HEAD、`entryCount`）= 摘要；在导入的库上丢弃未提交条目、右键 c1 恢复，进入「恢复中」且有未提交改动。同一归档再导入报 `target_not_empty`，「打开该库」打开的是同一个库。导入恢复到归档原库名（`authDomain` 约束），不是新起的名字                                                                                                                            |  ✅  |
 |   8 |  B   | 导出超时 / 第二连接 `connect()` 失败 / `backup()` 报 `RxDBBackupError`（`lock_timeout` / `io_error` 等）      | 触发失败处理                                                           | 按原因写进摘要，不挂死 run、不吞掉原始失败与 trace；超时值由 plan 冻结。结论：冻结值为页内截止 20 s、备份锁等待 10 s、Node 护栏 25 s、失败处理期间用例超时 +60 s。`nodeGuardMs: 1` → `transfer/timeout`，`deadlineMs: 1` → `connect/timeout`，`maxBytes: 1` → `backup/io_error`，都只留摘要附件，之后主实例仍能写入                                                                                                                                                                                                                                                                                                                                                                                                                                                 |  ✅  |
 |   9 |  B   | 8200 端口的 e2e 隔离（`getE2eDbName` 独立库名、强制 IDB）                                                     | 跑带归档的全量 Angular e2e                                             | 归档只含被测用例自己的库；既有 e2e DB 隔离语义不破坏。结论：摘要 `dbName` = 8200 端口 `localStorage` 的 e2e 库名键，归档 manifest `authDomain` 去掉 `@` 后缀即该库名；第二实例按同一原始库名主线程开 IDB，不碰别的库。全量 Angular e2e 139/139 通过，既有隔离语义未破坏                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |  ✅  |
 |  10 |  C   | 插件挂载（`rxdb.use(...)` 后 connect）                                                                        | 调用录制 / 停止 / 导出 API                                             | scoped lifecycle 正确（inject 依赖声明）；停止时缓冲区排空，已录事件全部落库。结论：插件按连接纪元装配，`connect()` 前成员抛 `not_installed`、录制库懒建、断连销毁并在重连后重建、作用域释放时 `state$` complete（`plugin.spec`）；`stop()` 与断连都先冲刷缓冲再收尾，会话 `stopped`、事件全部落库（`manager.spec` / `recorder.spec`）；e2e 停录后事件数等于会话 `eventCount`                                                                                                                                                                                                                                                                                                                                                                                       |  ✅  |
@@ -154,7 +154,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 |  14 |  C   | 录制期间 working-tree 产生多次 commit                                                                         | 检查事件流，再在时间轴选某个 commit 恢复                               | 每次 commit 留一条携带 `commitId` 的 `EventType.Custom` 事件，顺序与 commit 一致；选中后经 `restore({ commitId }, credentials)` 返回 `ok: true`、数据与该 commit 一致；四种拒绝（`conflict` / `dirty_working_tree` / `incompatible_schema` / `unreachable_target`）各给可操作提示。结论：两次提交两条 `rxdb-replay:commit` Custom 标记，`commitId` 与 `listCommits()` 一致、按提交先后排列，录制前后的提交不进会话（`commit-markers.spec`）；e2e 标记与历史页顺序一致，点标记后状态区显示 Restored（`ok: true`）。凭据每次现取 `status()`，结果原样透传（`restore.spec`）；恢复后的数据一致性由 `workingTree.restore()` 自身契约保证（US-307），本插件不另做断言。四种拒绝的提示文案由 `replayRestoreHint` 逐字冻结，`replayer.browser.spec` 验证被拒时状态区写提示 |  ✅  |
 |  15 |  C   | plan 冻结的体积上限（具体数值）                                                                               | 注入超限事件量                                                         | 按冻结策略截断并显式报告，不静默丢弃、不无限增长。结论：冻结值单会话 16 MiB、总量 128 MiB（按事件 `JSON.stringify` 后 UTF-8 字节，均可配置）。单会话超限整批不写，写一条 `truncated` 标记，会话 `truncated` / `session_limit`，`state$` 同步报告；总量达上限 `start()` 抛 `store_limit`；从不自动删除，`deleteSession` 腾出空间后可再开（`limits.spec` / `manager.spec`）                                                                                                                                                                                                                                                                                                                                                                                           |  ✅  |
 |  16 |  C   | 配置脱敏选项                                                                                                  | 录制含敏感输入的表单                                                   | 敏感值不进事件流（`maskAllInputs` / `blockSelector` 生效）。结论：浏览器真 rrweb 下默认 `maskAllInputs` 只落遮蔽字符、`[data-rxdb-replay-block]` 与 `record.blockSelector` 合并生效、`maskTextSelector` 透传，并有显式关闭时原文出现的反证（`masking.browser.spec`）；e2e 序列化后的事件流不含输入原文与 block 区块文本，回放里输入框是同长度 `*`                                                                                                                                                                                                                                                                                                                                                                                                                   |  ✅  |
-|  17 |  C   | 三框架宿主各自集成 Replayer 组件；`dev-rxdb-angular` 集成录制                                                 | 组件测试、parity e2e、手动录制一段会话                                 | Angular / React / Vue 同 API 同功能、无单端缺失；demo 录制 → 入库 → 回放闭环，录制默认关闭（opt-in）。结论：Angular / React / Vue 三个封装跑同一组 `replayerParityCases`（7 条：挂载、改 `sessionId`、改 `initialTime`、时刻输出、恢复输出、play / pause / seek、卸载）；`dev-rxdb-angular` 的录制默认关闭，经 `rxdb-demo-replay-enabled` 开关开启，e2e 4 例覆盖录制 → 入库 → 回放闭环；关闭时初始脚本不含 rrweb 与插件代码（FR-022 实测）。React / Vue demo 不接录制，按范围边界只要求组件 parity                                                                                                                                                                                                                                                                  |  ✅  |
+|  17 |  C   | 三框架宿主各自集成 Replayer 组件；`dev-rx-angular` 集成录制                                                   | 组件测试、parity e2e、手动录制一段会话                                 | Angular / React / Vue 同 API 同功能、无单端缺失；demo 录制 → 入库 → 回放闭环，录制默认关闭（opt-in）。结论：Angular / React / Vue 三个封装跑同一组 `replayerParityCases`（7 条：挂载、改 `sessionId`、改 `initialTime`、时刻输出、恢复输出、play / pause / seek、卸载）；`dev-rx-angular` 的录制默认关闭，经 `rxdb-demo-replay-enabled` 开关开启，e2e 4 例覆盖录制 → 入库 → 回放闭环；关闭时初始脚本不含 rrweb 与插件代码（FR-022 实测）。React / Vue demo 不接录制，按范围边界只要求组件 parity                                                                                                                                                                                                                                                                    |  ✅  |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
@@ -170,7 +170,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
   IDB 里的库连同提交历史一起丢弃，只能在上下文关闭前导出。demo 自己的 adapter 实例走 SharedWorker，`backup()` 被拒（现状与
   证据第 4 条）；失败处理经页内测试 API（仿 [`search-demo-api.ts`](../../../packages/rx-test/src/testing/search-demo-api.ts) 的
   `installSearchDemoTestApi`）在同一页面起第二个 RxDB 实例：同库名、`vfs: 'idb'`、不设 worker，`connect()` 后调
-  `getAdapter(name).backup(sink)`。这个 API 放在 `dev-rxdb-angular` 里：只有 Angular 一端用，不给公开包 `@aiao/rx-test`
+  `getAdapter(name).backup(sink)`。这个 API 放在 `dev-rx-angular` 里：只有 Angular 一端用，不给公开包 `@aiao/rx-test`
   加导出与 adapter 依赖，React / Vue 扩展时再上提。第二个实例必须与 dev 应用同配置——同一份实体、迁移与插件：归档的结构指纹由
   `rxdb.config.entities` 算出，同一份列表才得出同一个指纹；`connect()` 在既有库上先过
   [`RxDB`](../../../packages/rx/src/RxDB.ts) 的 `#assertClaimedCapabilities`，库里记过迁移的系统能力（working-tree 等）
@@ -204,7 +204,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
   `authDomain = <库名>@0_1`，恢复到别的库名报 `auth_domain_mismatch`；e2e 库名带随机后缀，不会与 dev 应用的库撞。
   manifest 不带库名字段，从 `authDomain` 取。dev 应用平时走 OPFS 分支，打开导入的库走 IDB 分支（与 8200 的强制 IDB 同一条路）。
   中断的导入由 `cleanupIncompleteRestore()` 清理。
-- **共享 fixture 的改动面**：`apps/dev-rxdb-angular-e2e/src` 下全部 spec 从 `fixtures.ts` 取 `test`；
+- **共享 fixture 的改动面**：`apps/dev-rx-angular-e2e/src` 下全部 spec 从 `fixtures.ts` 取 `test`；
   `e2e-utils.ts` / `search-test-api.ts` 只取类型与 `expect`，lint 规则只禁 `test` 这个具名导入，不影响它们。
 - **调用约束**：`restore({ commitId })` 的目标必须在当前分支 HEAD 的可达父链上（US-307 FR-033），其他分支上的 commit 先
   `switchBranch`；三个 CAS 凭据（`WorkingTreeCredentials`）取自一次新鲜的 `status()`；被拒走返回值（`conflict` /
@@ -246,23 +246,23 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 
 ## 实现文件
 
-| 阶段 | 路径                                                                                                                                           | 职责                                                                                               |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| A    | `apps/dev-rxdb-{angular,react,vue,supabase,http}-e2e/playwright.config.ts`、`apps/rxdb-devtools-extension-e2e/playwright.config.ts`            | `use.trace` 切到 `retain-on-failure`                                                               |
-| A    | `.github/workflows/ci-template.yml`                                                                                                            | 「Upload Playwright artifacts」上方的 trace 模式注释                                               |
-| B    | `apps/dev-rxdb-angular-e2e/src/fixtures.ts`、`eslint.config.mjs`                                                                               | 共享 fixture（auto 失败归档 + `archiveFailure()`）；lint 禁止从 `@playwright/test` 取 `test`       |
-| B    | `apps/dev-rxdb-angular-e2e/src/failure-archive.spec.ts`、`failure-archive-import.spec.ts`、`working-tree-utils.ts`                             | AC#4、5、8、9 的归档行为；AC#7 的导入往返；working-tree 页共用步骤                                 |
-| B    | `apps/dev-rxdb-angular/src/app/rxdb/demo-rxdb-config.ts`                                                                                       | 主实例与第二实例共用的实体、插件与主线程 IDB 配置                                                  |
-| B    | `apps/dev-rxdb-angular/src/app/rxdb/failure-archive.ts`、`failure-archive-api.ts`                                                              | 纯函数（原因映射、限额 sink、base64、manifest → 库名）；页内测试 API `window.__rxdbFailureArchive` |
-| B    | `apps/dev-rxdb-angular/src/app/rxdb/failure-archive-import.ts`、`imported-db.ts`、`pages/failure-archive/`、`components/imported-db-banner.ts` | 导入页（读 manifest、主线程 IDB 恢复）；覆盖键与外壳提示条                                         |
-| C    | `packages/rx-plugin-replay/`                                                                                                                   | 录制 / 存储 / 关联 / 脱敏插件包                                                                    |
-| C    | `packages/rx-plugin-replay-angular/`、`-react/`、`-vue/`                                                                                       | 三框架 Replayer 组件（parity）                                                                     |
-| C    | `apps/dev-rxdb-angular/`                                                                                                                       | opt-in 录制与回放演示                                                                              |
-| C    | `requirements/api-baseline/`                                                                                                                   | 新增公开 API 基线                                                                                  |
-| C    | `packages/rx-plugin-working-tree/`                                                                                                             | 门面加提交后只读事件流 `commits$`（`{ commitId, branchId }`），录制插件据此写 commit 标记          |
-| C    | `apps/dev-rxdb-angular/src/app/rxdb/replay-recording.ts`、`replay-toggle.ts`、`pages/replay/`                                                  | demo 的录制库工厂（`<dbName>-replay` 主线程 IDB）、opt-in 开关与懒加载、录制 / 回放页              |
-| C    | `apps/dev-rxdb-angular-e2e/src/replay.spec.ts`                                                                                                 | AC#10～14、16 的 demo 闭环                                                                         |
-| C    | `website/`                                                                                                                                     | 插件指南                                                                                           |
+| 阶段 | 路径                                                                                                                                         | 职责                                                                                               |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| A    | `apps/dev-rx-{angular,react,vue,supabase,http}-e2e/playwright.config.ts`、`apps/rxdb-devtools-extension-e2e/playwright.config.ts`            | `use.trace` 切到 `retain-on-failure`                                                               |
+| A    | `.github/workflows/ci-template.yml`                                                                                                          | 「Upload Playwright artifacts」上方的 trace 模式注释                                               |
+| B    | `apps/dev-rx-angular-e2e/src/fixtures.ts`、`eslint.config.mjs`                                                                               | 共享 fixture（auto 失败归档 + `archiveFailure()`）；lint 禁止从 `@playwright/test` 取 `test`       |
+| B    | `apps/dev-rx-angular-e2e/src/failure-archive.spec.ts`、`failure-archive-import.spec.ts`、`working-tree-utils.ts`                             | AC#4、5、8、9 的归档行为；AC#7 的导入往返；working-tree 页共用步骤                                 |
+| B    | `apps/dev-rx-angular/src/app/rxdb/demo-rxdb-config.ts`                                                                                       | 主实例与第二实例共用的实体、插件与主线程 IDB 配置                                                  |
+| B    | `apps/dev-rx-angular/src/app/rxdb/failure-archive.ts`、`failure-archive-api.ts`                                                              | 纯函数（原因映射、限额 sink、base64、manifest → 库名）；页内测试 API `window.__rxdbFailureArchive` |
+| B    | `apps/dev-rx-angular/src/app/rxdb/failure-archive-import.ts`、`imported-db.ts`、`pages/failure-archive/`、`components/imported-db-banner.ts` | 导入页（读 manifest、主线程 IDB 恢复）；覆盖键与外壳提示条                                         |
+| C    | `packages/rx-plugin-replay/`                                                                                                                 | 录制 / 存储 / 关联 / 脱敏插件包                                                                    |
+| C    | `packages/rx-plugin-replay-angular/`、`-react/`、`-vue/`                                                                                     | 三框架 Replayer 组件（parity）                                                                     |
+| C    | `apps/dev-rx-angular/`                                                                                                                       | opt-in 录制与回放演示                                                                              |
+| C    | `requirements/api-baseline/`                                                                                                                 | 新增公开 API 基线                                                                                  |
+| C    | `packages/rx-plugin-working-tree/`                                                                                                           | 门面加提交后只读事件流 `commits$`（`{ commitId, branchId }`），录制插件据此写 commit 标记          |
+| C    | `apps/dev-rx-angular/src/app/rxdb/replay-recording.ts`、`replay-toggle.ts`、`pages/replay/`                                                  | demo 的录制库工厂（`<dbName>-replay` 主线程 IDB）、opt-in 开关与懒加载、录制 / 回放页              |
+| C    | `apps/dev-rx-angular-e2e/src/replay.spec.ts`                                                                                                 | AC#10～14、16 的 demo 闭环                                                                         |
+| C    | `website/`                                                                                                                                   | 插件指南                                                                                           |
 
 ## References
 
@@ -272,7 +272,7 @@ AC#1～3 从阶段 A 起执行，后续每个阶段都必须继续通过：阶�
 - [US-306 工作树与提交操作](../collaboration/US-306-working-tree-commits.md)
 - [US-307 历史恢复会话](../collaboration/US-307-restore-session.md)
 - [epic-006 本地工作树与提交历史](../../epics/epic-006-working-tree-commits.md) — 「版本化域」
-- [dev-rxdb-angular-e2e 的 playwright.config.ts](../../../apps/dev-rxdb-angular-e2e/playwright.config.ts)
+- [dev-rx-angular-e2e 的 playwright.config.ts](../../../apps/dev-rx-angular-e2e/playwright.config.ts)
 - [Playwright trace modes](https://playwright.dev/docs/test-use-options#trace-modes)
 - [rrweb](https://github.com/rrweb-io/rrweb)
 - [vision.md 阶段 2 生产可靠性 / 阶段 6 搜索与本地 AI](../../vision.md)

@@ -74,7 +74,7 @@ The shell first shows a create-or-recover entry and does not connect the databas
 The board maintains ownership, manual ordering, and operation permissions through entity repositories and domain services. Search uses the [search plugin](/plugins/rx-plugin-search/README.md) and history uses the [history plugin](/plugins/rx-plugin-history/README.md); do not infer from this that every database adapter supports the full board shell.
 
 ```bash
-pnpm nx serve dev-rxdb-board
+pnpm nx serve dev-rx-board
 ```
 
-The standalone example lives in `apps/dev-rxdb-board`. The combined three-framework demos also include a board page, making it easy to compare binding implementations. Multi-player real-time collaboration and P2P file sharing are outside the default scope of the single-player board.
+The standalone example lives in `apps/dev-rx-board`. The combined three-framework demos also include a board page, making it easy to compare binding implementations. Multi-player real-time collaboration and P2P file sharing are outside the default scope of the single-player board.

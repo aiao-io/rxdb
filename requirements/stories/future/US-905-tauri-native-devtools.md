@@ -72,7 +72,7 @@ US-210 SQLite host / US-505 native file host
 
 **阶段 1 — 窗口与 transport**
 
-- `dev-rxdb-tauri` 在显式开发配置下创建唯一 `rxdb-devtools` WebView window，并加载共享 panel；关闭配置时
+- `dev-rx-tauri` 在显式开发配置下创建唯一 `rxdb-devtools` WebView window，并加载共享 panel；关闭配置时
   不注册窗口、快捷入口或调试权限
 - 在主 WebView connector 与调试 WebView 之间实现定向 v2 transport，绑定 session、sender identity、
   主窗口 label、调试窗口 label 和 provider owner；承载现有握手、实体查询、全部 `RX_EVENT_TYPES`、
@@ -85,7 +85,7 @@ US-210 SQLite host / US-505 native file host
   `opfs`、`idb`、`unavailable` 语义 provider，`runtime: tauri` 只用于显示，不能根据 adapter 名、URL 或
   平台猜测行为
 - 真实 Tauri 窗口打开、关闭、主窗口刷新、应用退出和同 label 重开证据
-- 创建或复用 `apps/dev-rxdb-tauri-e2e`：US-210 与本故事中先开工者用 generator 创建一次，双方只维护
+- 创建或复用 `apps/dev-rx-tauri-e2e`：US-210 与本故事中先开工者用 generator 创建一次，双方只维护
   自己拥有的 spec
 
 **阶段 2 — 真实原生 provider**
@@ -131,7 +131,7 @@ US-210 SQLite host / US-505 native file host
 | 5   | 主窗口刷新、transport 断开或应用退出                                      | 观察 connector/provider 生命周期                                 | 订阅、计时器、snapshot、请求、传输和临时文件均取消；provider owner 释放，不留下可复用 host session                                           | ✅   |
 | 6   | wa-sqlite 分别实际选择 OPFS、IDB、unavailable                             | 打开调试窗口查看 provider                                        | 分别声明 `files: opfs`、`settings: idb` 或结构化 unavailable；均带 `runtime: tauri`，但行为只由 kind/operations 决定                         | ✅   |
 | 7   | 版本、权限、非法数值/base64、传输乱序/取消、snapshot busy/expired fixture | 通过 Tauri transport 执行                                        | safe-integer guard、decoded-byte 限额、穷举错误和资源释放与 US-904 阶段 B 一致，不增加平台错误码、编码或 fallback                            | ✅   |
-| 8   | `apps/dev-rxdb-tauri-e2e` 已由 US-210 或本故事创建                        | 检查项目与 specs                                                 | workspace 中只有一个 generator 创建的 E2E project；本故事只拥有 DevTools window/transport/release-isolation specs，不接管 US-210 数据库 spec | ✅   |
+| 8   | `apps/dev-rx-tauri-e2e` 已由 US-210 或本故事创建                          | 检查项目与 specs                                                 | workspace 中只有一个 generator 创建的 E2E project；本故事只拥有 DevTools window/transport/release-isolation specs，不接管 US-210 数据库 spec | ✅   |
 
 ### 阶段 2：真实原生 provider（AC#9～#17）
 
@@ -165,7 +165,7 @@ AC 表的「状态」列是唯一口径：17 条 AC 全部 ✅。
 
 阶段 1 三条 AC 的证据全部落在打包产物上的真实双窗口走查：
 
-- **AC#2**（fake providers 五类操作走真实双窗口）：`apps/dev-rxdb-tauri-e2e/src/devtools-provider-gear.spec.ts`，
+- **AC#2**（fake providers 五类操作走真实双窗口）：`apps/dev-rx-tauri-e2e/src/devtools-provider-gear.spec.ts`，
   由 dev-only 档位 `DEV_RX_DEVTOOLS_PROVIDER_SOURCE=fake` 把共享 `DevToolsFakeProviderSet` 装配进主窗口
   connector，经真实 `invoke` / `emit_to` 中继到调试窗口，由 `devtools_driver.js` 的 `runFake()` 分叉走查查询、
   事件、授权、transfer、snapshot 五类。五类里换掉的只是 connector 背后的 provider，中继、wire 校验、面板协商
@@ -173,7 +173,7 @@ AC 表的「状态」列是唯一口径：17 条 AC 全部 ✅。
 - **AC#6**（VFS 三态映射）：同文件新增三档 `DEV_RX_DEVTOOLS_FORCE_VFS=opfs|idb|unavailable` 的 process-level
   走查。`opfs` 档面板 descriptors 报 `files: opfs` + `settings: opfs`；`idb` 档报 `settings: idb` 且 `files` 不宣告
   （无文件根，是现状行为）；`unavailable` 档应用库诚实失败——打开即抛、报 failed + 退出码 1、devtools 探针根本没跑。
-  强制档只改 `setup_rxdb_wa-sqlite.ts` 的后端选择与 runtime 传递，映射语义仍由 `selectWaSqliteBackend` 纯函数与
+  强制档只改 `setup_rx_wa-sqlite.ts` 的后端选择与 runtime 传递，映射语义仍由 `selectWaSqliteBackend` 纯函数与
   `tauri-vfs-providers.ts` 钉住。
 - **AC#7**（真实链路复跑 conformance 判据）：`devtools-window-transport.spec.ts` 在**真实** `invoke` / `listen`
   跨窗口投递上复跑 safe-integer guard、decoded-byte 限额、非法 base64、snapshot 分页 / 越界 / expired 双开、
@@ -241,21 +241,21 @@ release 产物静态不含；`devtools-release-isolation.spec.ts` 已钉住三�
 - **两个桌面宿主共用同一个 settings provider**（`createDevToolsDesktopSettingsProvider(runtime)`），
   不各写一份：两端 settings 语义完全相同，分成两份就给了 `kind` / `operations` / `limits` 三处分叉的
   机会，而 AC#12 要的正是「两端读到同一个答案」。
-- **面板产物不落进 `build` 的产物树**：`build-devtools` 输出 `dist/devtools/dev-rxdb-tauri`，经 `build` 的
+- **面板产物不落进 `build` 的产物树**：`build-devtools` 输出 `dist/devtools/dev-rx-tauri`，经 `build` 的
   `assets` 拷进 `browser/devtools/`；`build` 与 `serve` 各自 `dependsOn: ['build-devtools']`（dev-server
   executor 在进程内跑 buildTarget，不会执行 `build` 的 `dependsOn`）。两个 target 共写一棵产物树会被 nx
   的缓存恢复整目录抹掉，而 dev server 只服务 build target 的产物与 assets、不服务另一个 target 的
   `outputPath`——面板缺席时的失败形态是 SPA 回退**静默返回主应用**（窗口开着、有内容、不报错），不是 404。
-  接线由 `apps/dev-rxdb-tauri/src/app/build-config.spec.ts` 守住。
+  接线由 `apps/dev-rx-tauri/src/app/build-config.spec.ts` 守住。
 
 ## 实现文件
 
-- `apps/dev-rxdb-tauri/src/` — 共享 panel bootstrap、Tauri transport adapter、provider 注册与开发入口
-- `apps/dev-rxdb-tauri/src-tauri/` — label/sender 绑定的窗口、消息桥、受限 Rust host 接线与 dev-only capability
+- `apps/dev-rx-tauri/src/` — 共享 panel bootstrap、Tauri transport adapter、provider 注册与开发入口
+- `apps/dev-rx-tauri/src-tauri/` — label/sender 绑定的窗口、消息桥、受限 Rust host 接线与 dev-only capability
 - `packages/rx-devtools/src/rxdb/` — 数据库域 provider：`devtools.init(rxdb, getEntityMetadata)` 直连应用 RxDB 实例
   （调试窗口不打开数据库；`rxdb-adapter-tauri` 刻意零 DevTools 导出，SQLite 只由 Rust host 打开）
 - `packages/rx-plugin-storage/src/` — Tauri native files 调试 provider（含 snapshot 走查链）
-- `apps/dev-rxdb-tauri-e2e/` — 共享 project，由 US-210 / US-905 先开工者创建一次；本故事拥有窗口、
+- `apps/dev-rx-tauri-e2e/` — 共享 project，由 US-210 / US-905 先开工者创建一次；本故事拥有窗口、
   transport、release 隔离、native provider、重启、安全边界与三平台 specs
 - `requirements/api-baseline/` — 只有新增公开入口时同步
 

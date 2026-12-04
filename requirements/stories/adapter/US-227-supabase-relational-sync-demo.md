@@ -1,6 +1,6 @@
 ---
 id: US-227
-title: dev-rxdb-supabase 关系数据的推拉同步演示与端到端验收
+title: dev-rx-supabase 关系数据的推拉同步演示与端到端验收
 status: In Review
 priority: Medium
 epic: epic-004-future-features
@@ -11,7 +11,7 @@ tags: [adapter, supabase, sync, relationship, demo, e2e]
 
 <!--
 INVEST 检查清单:
-- [x] Independent (独立): 只动 dev-rxdb-supabase、它的 e2e 与 demo 自有的 SQL；三个阶段分别以 US-037、US-228、US-038 为前置
+- [x] Independent (独立): 只动 dev-rx-supabase、它的 e2e 与 demo 自有的 SQL；三个阶段分别以 US-037、US-228、US-038 为前置
 - [x] Negotiable (可协商): 页面布局与交互细节留待实现时定；数据表与实体放置已定
 - [x] Valuable (有价值): demo 里今天没有任何关系数据，关系同步只在适配器用例里验过，接入方看不到，e2e 也守不住
 - [x] Estimable (可估算): demo 自有 SQL + demo 内实体 + 订单页 + 两身份远端 e2e；三个阶段各一个 PR
@@ -19,17 +19,17 @@ INVEST 检查清单:
 - [x] Testable (可测试): 两个登录身份的远端 e2e
 -->
 
-# 用户故事：dev-rxdb-supabase 关系数据的推拉同步演示
+# 用户故事：dev-rx-supabase 关系数据的推拉同步演示
 
 ## 作为/我想要/以便
 
 **作为** 评估或接入 RxDB + Supabase 的开发者
-**我想要** 在 dev-rxdb-supabase 里操作一组有外键关系的数据——客户与订单（一对多）、订单与订单项（一对多、级联删除）、订单项与分类（多对多）、客户与证件（双向一对一）——在两个浏览器之间推拉，看到级联删除与外键被拒的结果
+**我想要** 在 dev-rx-supabase 里操作一组有外键关系的数据——客户与订单（一对多）、订单与订单项（一对多、级联删除）、订单项与分类（多对多）、客户与证件（双向一对一）——在两个浏览器之间推拉，看到级联删除与外键被拒的结果
 **以便** 在真实 Supabase 栈上确认关系同步可用，并有一条端到端门禁守住 US-037、US-228 与 US-038
 
 ## 现状
 
-- demo 注册的实体都没有关系。[`setup_rxdb_wa-sqlite.ts`](../../../apps/dev-rxdb-supabase/src/app/setup_rxdb_wa-sqlite.ts) 里是 `entities: [Todo, CatalogItem, PublicCatalogItem]`，三个 `@Entity` 都没有 `relations`。demo 演示的是按权限分区同步（US-033 / US-036），不是外键关系。
+- demo 注册的实体都没有关系。[`setup_rx_wa-sqlite.ts`](../../../apps/dev-rx-supabase/src/app/setup_rx_wa-sqlite.ts) 里是 `entities: [Todo, CatalogItem, PublicCatalogItem]`，三个 `@Entity` 都没有 `relations`。demo 演示的是按权限分区同步（US-033 / US-036），不是外键关系。
 - 关系相关的验证只在适配器用例里：`cascade-delete-sync.spec.ts` 验 `menu_large` 自引用的级联删除日志（US-224）；`test-shop.spec.ts`、`test-many-to-many.spec.ts` 是 `SyncType.None`，直接读写远端。
 - shop 夹具不适合直接拿来演示：
   - 生成器要求关系的两端在同一组里，用其中一个实体就会带进整张关系图，包括 User ↔ IdCard 的环（US-038）；
@@ -51,23 +51,23 @@ INVEST 检查清单:
 
 ### In Scope
 
-- **demo 自有表**：新建 `apps/dev-rxdb-supabase/supabase/orders-demo.sql`，表在 `public` schema，按阶段增补：
+- **demo 自有表**：新建 `apps/dev-rx-supabase/supabase/orders-demo.sql`，表在 `public` schema，按阶段增补：
   - `demo_customers`、`demo_orders`、`demo_order_items`（阶段 A）；
   - `demo_categories` 与中间表 `"DemoCategory_DemoOrderItem"`（阶段 B，按 US-228 的契约建表）；
   - `demo_id_cards`（阶段 C）。
     开 RLS，策略为 `FOR ALL TO authenticated USING (true) WITH CHECK (true)`（Alice 与 Bob 共享数据）；照 `catalog-demo.sql` 先 `REVOKE ALL ... FROM anon, authenticated` 再授权给 authenticated；每张表登记同步。
 - **SQL 加载**：在 `docker/init-db.sh`、`.github/actions/supabase/action.yml`、`scripts/docker-supabase-scripts.spec.mjs` 三处加载这个文件。
-- **实体**：放在 demo 内（`apps/dev-rxdb-supabase/src/app/orders/order-entities.ts`），不走代码生成；名字带 `Demo` 前缀（`DemoCustomer`、`DemoOrder`……），表名避开保留字 `order`。服务端级联删除的关系在本地显式声明 `onDelete: CASCADE`。在 `setup_rxdb_wa-sqlite.ts` 里**按子在前**声明，让 demo 顺带守住 US-037。
+- **实体**：放在 demo 内（`apps/dev-rx-supabase/src/app/orders/order-entities.ts`），不走代码生成；名字带 `Demo` 前缀（`DemoCustomer`、`DemoOrder`……），表名避开保留字 `order`。服务端级联删除的关系在本地显式声明 `onDelete: CASCADE`。在 `setup_rx_wa-sqlite.ts` 里**按子在前**声明，让 demo 顺带守住 US-037。
 - **访客**：抽出 `demo-sync-overrides.ts`（带 spec），访客身份下这些实体设为 `SyncType.None` + local（与 Todo 同口径，US-225）。阶段 A 不声明多对多：在 US-228 之前，自动生成的中间表不会跟随两端，会对访客开同步。
 - **页面**：订单页（`/orders`，路由走 `supabaseSyncResolver`），侧栏菜单项；新建客户、订单与订单项，删除订单，推送、拉取与待推、待拉计数；被拒清单复用 `SyncRejectionsPanel`。
 - **RLS 自检**：`DEMO_RLS_CHECK` 加入新表，同步改 `supabase-rls-check.spec.ts` 的精确断言。
-- **e2e**：`apps/dev-rxdb-supabase-e2e/src/orders-sync.spec.ts`，Alice 与 Bob 各开一个浏览器上下文；把这个文件加进 `project.json` 里 `e2e-remote` 的文件清单。
+- **e2e**：`apps/dev-rx-supabase-e2e/src/orders-sync.spec.ts`，Alice 与 Bob 各开一个浏览器上下文；把这个文件加进 `project.json` 里 `e2e-remote` 的文件清单。
 - README 新开「关系数据」一节。
 
 ### Out of Scope
 
 - 租户分区与按成员授权：商品目录已经演示过（epic-015）。
-- React / Vue demo：dev-rxdb-supabase 只有 Angular 端，本故事不新增绑定包 API。
+- React / Vue demo：dev-rx-supabase 只有 Angular 端，本故事不新增绑定包 API。
 - 冲突解决界面。
 - 适配器层面的关系同步能力本身：分别归 US-037、US-228、US-038。
 
@@ -103,16 +103,16 @@ INVEST 检查清单:
 
 验收证据：
 
-| AC       | 证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #1～#4   | 远端 e2e [orders-sync.spec.ts](../../../apps/dev-rxdb-supabase-e2e/src/orders-sync.spec.ts)「AC#1～#4」，Alice 与 Bob 各一个浏览器上下文：Alice 新建客户、订单与两条订单项并推送，推上去 4 条、被拒清单为空、待推归零；Bob 拉取后看到同一位客户、挂在他卡片里的订单与两条订单项，金额一致（US-235 起订单页按关系嵌套展示）；Alice 删订单并推送，Bob 拉取后订单与订单项都消失、客户还在；Bob 删客户并推送，Alice 不拉取就给这位客户新建订单并推送：被拒 1 条，被拒清单里是 DemoOrder「依赖未满足（23503）」，页面指出是哪位客户，Alice 本机的这张订单撤掉，拉取之后客户也消失。实体按子在前注册，由 [order-entities.spec.ts](../../../apps/dev-rxdb-supabase/src/app/orders/order-entities.spec.ts) 断言 `ORDER_ENTITIES` 的顺序 |
-| #5       | 同一文件「AC#5」：访客新建客户、订单与订单项，推送与拉取不可用，重新打开页面后数据还在，全程没有 `rxdb_mutations` 请求；[demo-sync-overrides.spec.ts](../../../apps/dev-rxdb-supabase/src/app/demo-sync-overrides.spec.ts) 断言访客的 Todo 与订单演示的五个实体（含分类、证件）是 `None` + local，登录身份不覆盖                                                                                                                                                                                                                                                                                                                                                                                                                |
-| #6       | [supabase-rls-check.spec.ts](../../../apps/dev-rxdb-supabase/src/app/supabase-rls-check.spec.ts)：demo 的 RLS 自检含订单演示的全部表；真栈 [orders-demo-access.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/orders-demo-access.spec.ts)：`rxdb_check_rls`（自检同一个 RPC）报六张表（含分类、中间表与证件）都开了 RLS，anon 直接读得到 `42501`，已登录身份可读。临时给 anon 授 `SELECT` 时这条用例变红                                                                                                                                                                                                                                                                                                          |
-| #7～#9   | 同一 e2e 文件「AC#7～#9」：Alice 新建三个分类，给订单项挂两个并推送，Bob 拉取后这条订单项显示两个分类；Alice 摘掉一个并推送，Bob 只剩一个；两人都不拉取、给同一条订单项挂同一个分类并各自推送，Bob 的推送是「推上去 1 条」、被拒清单为空，拉取之后两边都只有这一个关联。远端只落一行由 US-228 的真栈用例 `many-to-many-sync.spec.ts` 断言                                                                                                                                                                                                                                                                                                                                                                                       |
-| #10～#11 | 同一 e2e 文件「AC#10～#11」：Alice 新建客户时填上证件号码，客户与证件同一批新建、互相引用，推送是「推上去 2 条」、被拒清单为空、待推归零；Bob 拉取后这位客户一行显示同一个证件号（页面只在客户指向的证件也指回这位客户时显示，见 `idCardOf`）。Alice 删掉证件并推送，被拒清单为空；Bob 拉取后两边的客户都还在、都是「无证件」。远端行与延迟列补写由 US-038 的真栈用例 `fk-cycle-sync.spec.ts` 断言                                                                                                                                                                                                                                                                                                                              |
-| 页面     | [orders.page.spec.ts](../../../apps/dev-rxdb-supabase/src/app/orders/orders.page.spec.ts)（列表、本机新建与外键、校验、删除、推拉轮次、依赖被拒的提示、访客、纯本地模式、分类，以及阶段 C 的证件显示、同批新建与删除证件）与 [orders-interactions.spec.ts](../../../apps/dev-rxdb-supabase/src/app/orders/orders-interactions.spec.ts)                                                                                                                                                                                                                                                                                                                                                                                          |
+| AC       | 证据                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #1～#4   | 远端 e2e [orders-sync.spec.ts](../../../apps/dev-rx-supabase-e2e/src/orders-sync.spec.ts)「AC#1～#4」，Alice 与 Bob 各一个浏览器上下文：Alice 新建客户、订单与两条订单项并推送，推上去 4 条、被拒清单为空、待推归零；Bob 拉取后看到同一位客户、挂在他卡片里的订单与两条订单项，金额一致（US-235 起订单页按关系嵌套展示）；Alice 删订单并推送，Bob 拉取后订单与订单项都消失、客户还在；Bob 删客户并推送，Alice 不拉取就给这位客户新建订单并推送：被拒 1 条，被拒清单里是 DemoOrder「依赖未满足（23503）」，页面指出是哪位客户，Alice 本机的这张订单撤掉，拉取之后客户也消失。实体按子在前注册，由 [order-entities.spec.ts](../../../apps/dev-rx-supabase/src/app/orders/order-entities.spec.ts) 断言 `ORDER_ENTITIES` 的顺序 |
+| #5       | 同一文件「AC#5」：访客新建客户、订单与订单项，推送与拉取不可用，重新打开页面后数据还在，全程没有 `rxdb_mutations` 请求；[demo-sync-overrides.spec.ts](../../../apps/dev-rx-supabase/src/app/demo-sync-overrides.spec.ts) 断言访客的 Todo 与订单演示的五个实体（含分类、证件）是 `None` + local，登录身份不覆盖                                                                                                                                                                                                                                                                                                                                                                                                              |
+| #6       | [supabase-rls-check.spec.ts](../../../apps/dev-rx-supabase/src/app/supabase-rls-check.spec.ts)：demo 的 RLS 自检含订单演示的全部表；真栈 [orders-demo-access.spec.ts](../../../packages/rx-adapter-supabase/src/__tests__/orders-demo-access.spec.ts)：`rxdb_check_rls`（自检同一个 RPC）报六张表（含分类、中间表与证件）都开了 RLS，anon 直接读得到 `42501`，已登录身份可读。临时给 anon 授 `SELECT` 时这条用例变红                                                                                                                                                                                                                                                                                                        |
+| #7～#9   | 同一 e2e 文件「AC#7～#9」：Alice 新建三个分类，给订单项挂两个并推送，Bob 拉取后这条订单项显示两个分类；Alice 摘掉一个并推送，Bob 只剩一个；两人都不拉取、给同一条订单项挂同一个分类并各自推送，Bob 的推送是「推上去 1 条」、被拒清单为空，拉取之后两边都只有这一个关联。远端只落一行由 US-228 的真栈用例 `many-to-many-sync.spec.ts` 断言                                                                                                                                                                                                                                                                                                                                                                                   |
+| #10～#11 | 同一 e2e 文件「AC#10～#11」：Alice 新建客户时填上证件号码，客户与证件同一批新建、互相引用，推送是「推上去 2 条」、被拒清单为空、待推归零；Bob 拉取后这位客户一行显示同一个证件号（页面只在客户指向的证件也指回这位客户时显示，见 `idCardOf`）。Alice 删掉证件并推送，被拒清单为空；Bob 拉取后两边的客户都还在、都是「无证件」。远端行与延迟列补写由 US-038 的真栈用例 `fk-cycle-sync.spec.ts` 断言                                                                                                                                                                                                                                                                                                                          |
+| 页面     | [orders.page.spec.ts](../../../apps/dev-rx-supabase/src/app/orders/orders.page.spec.ts)（列表、本机新建与外键、校验、删除、推拉轮次、依赖被拒的提示、访客、纯本地模式、分类，以及阶段 C 的证件显示、同批新建与删除证件）与 [orders-interactions.spec.ts](../../../apps/dev-rx-supabase/src/app/orders/orders-interactions.spec.ts)                                                                                                                                                                                                                                                                                                                                                                                          |
 
-复验命令：`pnpm nx test dev-rxdb-supabase -- src/app/orders src/app/demo-sync-overrides.spec.ts src/app/supabase-rls-check.spec.ts`；真栈先 `pnpm nx run rxdb-adapter-supabase:test-env`，再 `pnpm nx test rxdb-adapter-supabase -- src/__tests__/orders-demo-access.spec.ts`（只读）；e2e 用 `VITE_SUPABASE_URL=… VITE_SUPABASE_KEY=… pnpm nx run dev-rxdb-supabase-e2e:e2e-remote --grep="Orders relational sync"`（只建、只删本轮自己的客户）。
+复验命令：`pnpm nx test dev-rx-supabase -- src/app/orders src/app/demo-sync-overrides.spec.ts src/app/supabase-rls-check.spec.ts`；真栈先 `pnpm nx run rxdb-adapter-supabase:test-env`，再 `pnpm nx test rxdb-adapter-supabase -- src/__tests__/orders-demo-access.spec.ts`（只读）；e2e 用 `VITE_SUPABASE_URL=… VITE_SUPABASE_KEY=… pnpm nx run dev-rx-supabase-e2e:e2e-remote --grep="Orders relational sync"`（只建、只删本轮自己的客户）。
 
 ## 技术笔记
 
@@ -151,15 +151,15 @@ INVEST 检查清单:
 
 ## 实现文件
 
-| 阶段 | 路径                                                                                                               | 说明                             |
-| ---- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| A～C | `apps/dev-rxdb-supabase/supabase/orders-demo.sql`                                                                  | demo 自有表、RLS、授权、登记同步 |
-| A    | `docker/init-db.sh`、`.github/actions/supabase/action.yml`、`scripts/docker-supabase-scripts.spec.mjs`             | 加载链                           |
-| A～C | `apps/dev-rxdb-supabase/src/app/orders/`                                                                           | 实体、订单页与交互逻辑           |
-| A    | `apps/dev-rxdb-supabase/src/app/demo-sync-overrides.ts`、`setup_rxdb_wa-sqlite.ts`、`app.routes.ts`、`app-menu.ts` | 同步覆盖、注册实体、路由与菜单   |
-| A～C | `apps/dev-rxdb-supabase/src/app/supabase-rls-check.ts`                                                             | RLS 自检                         |
-| A～C | `apps/dev-rxdb-supabase-e2e/src/orders-sync.spec.ts`、`project.json`                                               | 两身份远端用例                   |
-| A～C | `apps/dev-rxdb-supabase/README.md`                                                                                 | 「关系数据」一节                 |
+| 阶段 | 路径                                                                                                           | 说明                             |
+| ---- | -------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| A～C | `apps/dev-rx-supabase/supabase/orders-demo.sql`                                                                | demo 自有表、RLS、授权、登记同步 |
+| A    | `docker/init-db.sh`、`.github/actions/supabase/action.yml`、`scripts/docker-supabase-scripts.spec.mjs`         | 加载链                           |
+| A～C | `apps/dev-rx-supabase/src/app/orders/`                                                                         | 实体、订单页与交互逻辑           |
+| A    | `apps/dev-rx-supabase/src/app/demo-sync-overrides.ts`、`setup_rx_wa-sqlite.ts`、`app.routes.ts`、`app-menu.ts` | 同步覆盖、注册实体、路由与菜单   |
+| A～C | `apps/dev-rx-supabase/src/app/supabase-rls-check.ts`                                                           | RLS 自检                         |
+| A～C | `apps/dev-rx-supabase-e2e/src/orders-sync.spec.ts`、`project.json`                                             | 两身份远端用例                   |
+| A～C | `apps/dev-rx-supabase/README.md`                                                                               | 「关系数据」一节                 |
 
 ## References
 

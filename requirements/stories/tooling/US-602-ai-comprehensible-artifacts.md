@@ -303,7 +303,7 @@ A1 的 TSDoc（AC#12）与事实源、门禁、样例零耦合，可先单独提
   tag 外的包是 `packages/` 与 tag 树的差集（现 17 个）；[release-plan](../../release-plan.md) 的「只在 `main` 上存在的 12 个包」是桥接锚点（`de70a1a9`）当时的口径，`rxdb-taro` 建于其后。
 - `listPublicPackages()` 排除 `rxdb-test` 是 **API 基线范围**的裁剪（[versioning-policy](../../versioning-policy.md) 把它定为非产品 API），
   不是「是否公开」的判定，保持不变。
-- 边界是 `packages/` 目录，不是 `private` 标记：`apps/dev-rxdb-react`、`apps/dev-rxdb-vue` 的
+- 边界是 `packages/` 目录，不是 `private` 标记：`apps/dev-rx-react`、`apps/dev-rx-vue` 的
   `package.json` 同样叫 `@aiao/*` 且未标 `private`，只是不在门禁范围内。`packages/` 下没有 `package.json` 的目录不算包。
 
 **槽位规则**：互斥的作用域是「同一情景（同一实体同步配置）的同一 local / remote 槽位」，不是「同一项目只能装一个 adapter」——

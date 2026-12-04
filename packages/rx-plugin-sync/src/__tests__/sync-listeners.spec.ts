@@ -402,7 +402,7 @@ describe('setupSyncListeners 联网回推', () => {
 
   // `push` 是用户的决定，和 git 的 push 一样。自动替他按下去，界面上的 Push 按钮与
   // `pushableCount` 就成了摆设，「写在本地、还没推」这个状态从此不存在 ——
-  // `dev-rxdb-supabase` 的 e2e「未 push 的本地写不该出现在另一端」正是守这条。
+  // `dev-rx-supabase` 的 e2e「未 push 的本地写不该出现在另一端」正是守这条。
   it('changelog 那半边一步都不自动跑', async () => {
     const harness = createHarness({ connected: false });
     goOffline(harness.reachability);
@@ -487,7 +487,7 @@ describe('setupSyncListeners 联网回推', () => {
     expect(flushedEntities()).not.toContain('LocalDraft');
   });
 
-  // 一个 QueryCache 仓库都没有（`dev-rxdb-supabase` 这种纯 Full 的库就是）时整轮不进：
+  // 一个 QueryCache 仓库都没有（`dev-rx-supabase` 这种纯 Full 的库就是）时整轮不进：
   // 既省掉必然为空的一次 COUNT，也不让面板为一轮什么都不做的回推闪一下 syncing
   it('没有 QueryCache 仓库时整轮不进', async () => {
     const harness = createHarness({ connected: true, entities: [VersionedTodo, LocalDraft] });

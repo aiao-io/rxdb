@@ -386,7 +386,7 @@ await target.connect(ELECTRON_PGLITE_ADAPTER_NAME);
 
 ## 完整示例
 
-参考 [dev-rxdb-electron](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-electron)：
+参考 [dev-rx-electron](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-electron)：
 
 - **SQLite**：`src-electron/desktop-sqlite-bridge.ts`（主进程接线与窗口归属）
 - **PGlite**：`src-electron/desktop-pglite-bridge.ts` + `src-electron/desktop-pglite-worker.ts`——**整个 host 连同 WASM 跑在 worker 线程里**，桥接只做归属记账与转发

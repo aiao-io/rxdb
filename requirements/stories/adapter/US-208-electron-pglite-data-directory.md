@@ -54,7 +54,7 @@ renderer 不直接接触 `fs` / `ipcRenderer` 的运行时边界。本故事复�
 - 关系、JSONB、bigint/binary 的跨进程类型保真
 - 系统 schema 迁移与 change codec 水位线在 IPC 之上保持有效
 - `disconnect()` 等待在途事务与持久化刷新完成后释放目录句柄，同一目录可安全断开重连
-- `dev-rxdb-electron` 的最小接入示例与真实临时目录的重启恢复验证
+- `dev-rx-electron` 的最小接入示例与真实临时目录的重启恢复验证
 
 ### Out of Scope
 
@@ -121,7 +121,7 @@ AC#4 的落地过程中查出并修掉了一个**产品缺陷**：`transaction_p
 这个错误在本机 dev、Linux / macOS 打包下都碰巧不发作——只有 Windows 那条路径会退化到
 `findWorkspaceRoot` 的回退遍历，于是包根本没被搬进产物。已在 `76e2bf4` 修掉：
 external 依赖改声明进 `dependencies`，并补两条单测把
-`apps/dev-rxdb-electron/tools/stage-external-dependencies.mjs` 的搬运清单同时钉在 `package.json` 的 `dependencies`
+`apps/dev-rx-electron/tools/stage-external-dependencies.mjs` 的搬运清单同时钉在 `package.json` 的 `dependencies`
 与 esbuild 的 `external` 上（`src-electron/desktop-sqlite-bridge.spec.ts`），三者任一处漂移即红。
 
 **那次修完之后本条曾保持 ⬜**：AC#10 要的是「通过」，不是「修过」。**2026-09-01 补上了这一跑**——
@@ -158,8 +158,8 @@ AC#2 是本故事最大的未知量，两种候选：
 （`contextIsolation: true` + `sandbox: true`，与生产 preload 同一条边界），共用**同一个** PGlite 实例与
 真实 `dataDir`，没有任何 mock IPC：
 
-- 原型与探针：[`apps/dev-rxdb-electron/tools/pglite-tx-experiment/`](../../../apps/dev-rxdb-electron/tools/pglite-tx-experiment/)
-- 对照断言：[`apps/dev-rxdb-electron-e2e/src/pglite-tx-experiment.spec.ts`](../../../apps/dev-rxdb-electron-e2e/src/pglite-tx-experiment.spec.ts)
+- 原型与探针：[`apps/dev-rx-electron/tools/pglite-tx-experiment/`](../../../apps/dev-rx-electron/tools/pglite-tx-experiment/)
+- 对照断言：[`apps/dev-rx-electron-e2e/src/pglite-tx-experiment.spec.ts`](../../../apps/dev-rx-electron-e2e/src/pglite-tx-experiment.spec.ts)
 
 关键实验条件是**两案的事务体来自同一份源码**（`scenarios.mjs`）：方案 A 把它注入渲染进程、按语句拆成
 多次 invoke，方案 B 直接 `import` 后整体在主进程执行。SQL 逐字相同，所有差异都只能归因于
@@ -236,9 +236,9 @@ bigint、binary 与 JSONB 跨 `structuredClone` / IPC 序列化的行为必须�
 - `packages/rx-adapter-pglite/src/` — 可代理的事务与事件契约（`change-pipeline.ts` 等）
 - `packages/rx-adapter-electron/` — Electron PGlite renderer client（`./pglite` 子路径）与主进程 host（`./pglite-host` 子路径）
 - `packages/rx-adapter-sqlite-core/src/desktop/desktop-pglite-protocol.ts` — PGlite 单独一套线协议，与 SQLite 的 host protocol 并列，两套解析器互不接受对方的 `kind`
-- `apps/dev-rxdb-electron/src-electron/` — PGlite 主进程 host、目录解析与 IPC 校验
-- `apps/dev-rxdb-electron/src/app/` — renderer 接入示例与连接状态
-- `apps/dev-rxdb-electron-e2e/` — 打包应用的真实目录持久化测试
+- `apps/dev-rx-electron/src-electron/` — PGlite 主进程 host、目录解析与 IPC 校验
+- `apps/dev-rx-electron/src/app/` — renderer 接入示例与连接状态
+- `apps/dev-rx-electron-e2e/` — 打包应用的真实目录持久化测试
 - `requirements/api-baseline/` — 新增公开桌面 PGlite API 基线
 
 ## References

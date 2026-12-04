@@ -67,7 +67,7 @@ pnpm  nx run rx-adapter-tauri:test-conformance   # 跨进程一致性套件（Vi
 
 ## 不建 cargo workspace
 
-本 crate 与 `apps/dev-rxdb-tauri/src-tauri` 是两个独立的 cargo 包，靠 path 依赖相连，**刻意不并成一个
+本 crate 与 `apps/dev-rx-tauri/src-tauri` 是两个独立的 cargo 包，靠 path 依赖相连，**刻意不并成一个
 workspace**：workspace 会把 `target/` 挪到仓库根，连带一致性套件的 `HOST_BINARY`、e2e 的二进制路径、
 `.gitignore`、CI 的缓存 key 与 `release-desktop.yml` 全要跟着改一遍。
 

@@ -45,7 +45,7 @@ tags: [search, plugin]
 - `packages/rx-plugin-search-angular/` — Angular 集成
 - `packages/rx-plugin-search-react/` — React 集成
 - `packages/rx-plugin-search-vue/` — Vue 集成
-- `apps/dev-rxdb-{angular,react,vue}/.../search.*` — 三端 demo 页面
+- `apps/dev-rx-{angular,react,vue}/.../search.*` — 三端 demo 页面
 
 ## 后续工作
 

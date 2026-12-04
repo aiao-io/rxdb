@@ -480,7 +480,7 @@ the next request naturally carries no `If-None-Match`, so the backend always ret
 conditional requests just never hit. It shows up as wasted bandwidth rather than a fault — which is why it is nearly impossible to catch during
 integration testing. Same-origin deployments can omit this header; cross-origin it is the single switch deciding whether conditional requests work at all.
 
-The full browser reproduction is in `apps/dev-rxdb-http` (frontend 4300 / backend 4301, deliberately cross-origin).
+The full browser reproduction is in `apps/dev-rx-http` (frontend 4300 / backend 4301, deliberately cross-origin).
 
 ---
 

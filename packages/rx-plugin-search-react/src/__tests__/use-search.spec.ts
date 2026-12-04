@@ -238,7 +238,7 @@ describe('useSearch (React binding, T039)', () => {
    * 契约：**重建 handle 时保留用户当前 query，并以它播种新 handle。**
    * 切换搜索范围是与输入框无关的操作，不该把用户打了一半的词清掉。
    * 三个 demo 页（React/Angular/Vue）独立手写的都是这个行为，三端同一答案。
-   * 见 SRA-008 / SRCHV-004 / APP-dev-rxdb-react-p0-2。
+   * 见 SRA-008 / SRCHV-004 / APP-dev-rx-react-p0-2。
    */
   it('切换 collections 保留用户当前 query，并以它播种新 handle', () => {
     vi.useFakeTimers();

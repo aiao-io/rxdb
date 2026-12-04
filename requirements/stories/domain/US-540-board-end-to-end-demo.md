@@ -45,7 +45,7 @@ INVEST 检查清单:
 
 ### In Scope
 
-- **`apps/dev-rxdb-board`**：Angular demo，看板页（列 + 卡片 + 拖拽 + 详情面板 + 备份入口），
+- **`apps/dev-rx-board`**：Angular demo，看板页（列 + 卡片 + 拖拽 + 详情面板 + 备份入口），
   阶段 B 在同页接入板内搜索与结果区；端口 `127.0.0.1:4312`（4310 / 4311 留给 BOM demo）。
   首轮闭环用 sqlite-wasm 主线程 `vfs: 'idb'` 持久化连接，刷新后重连同一库，不用内存库冒充重开恢复
 - **一份确定性种子数据集**：主板「rxdb 1.0 发布计划」4 列**共 12 条任务**，分布为 5 / 4 / 3 / 0，
@@ -66,7 +66,7 @@ INVEST 检查清单:
   既有库上正常创建，既有数据不受影响（[US-534](US-534-board-column-task-skeleton.md) AC#8）
 - **阶段 A → B 升级重开**：阶段 A 版本建的库在阶段 B 版本里重开，数据完整、旧任务可被搜到
   （schema 自阶段 A 定稿，见 epic 首轮切片）
-- **`apps/dev-rxdb-board-e2e`**：playwright，AC#2～13 各至少一条用例；拖拽用真实拖拽
+- **`apps/dev-rx-board-e2e`**：playwright，AC#2～13 各至少一条用例；拖拽用真实拖拽
 
 ### Out of Scope
 
@@ -81,7 +81,7 @@ INVEST 检查清单:
 
 ## 验收标准
 
-前置条件里的「demo 已起」统一指：`pnpm nx serve dev-rxdb-board` 起在 `127.0.0.1:4312`，
+前置条件里的「demo 已起」统一指：`pnpm nx serve dev-rx-board` 起在 `127.0.0.1:4312`，
 用全新浏览器上下文进入启动页，经「装载演示数据」装好种子；AC#2 的空库与 AC#7 的既有库初态以该行前置为准。
 
 ### 阶段 A：首轮切片闭环
@@ -109,7 +109,7 @@ INVEST 检查清单:
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
-> **验收注记（2026-10-29）**：demo 侧阶段 B 用例落在 `apps/dev-rxdb-board-e2e/src/board-search.spec.ts`（4 条）：AC#9 主板
+> **验收注记（2026-10-29）**：demo 侧阶段 B 用例落在 `apps/dev-rx-board-e2e/src/board-search.spec.ts`（4 条）：AC#9 主板
 > 首屏不被异板挤空、分页 5 + 1 无遗漏无重复、切到隔离板只命中 8 条、点结果定位并突出卡片；AC#10 查询返回后才显示「无匹配」、
 > 查询发出即切板时旧板结果不回填；AC#11 新建命中、改描述后不再命中、删除命中任务及其所在列后无陈旧结果；AC#13 编辑任务标题与
 > 标签名后整页重开，数据原样、改过的标题与旧任务都能搜到。阶段 A / B 是同一份 schema（搜索插件自阶段 A 起维护索引，见技术笔记），
@@ -133,7 +133,7 @@ IndexedDB 里，Node 侧的 Nx target 写不进去，所以不设 `reset` / `see
 不让种子到期状态随执行日期漂移。
 
 **单端即可。** US-214（HTTP demo，Angular，已 Done）是单端交付、三端对称另由绑定故事关闭的先例，
-BOM 的 US-525 同样按单端规划。本故事照此划界：`apps/dev-rxdb-board` 是 Angular 应用，三端对称是 US-539 的事。
+BOM 的 US-525 同样按单端规划。本故事照此划界：`apps/dev-rx-board` 是 Angular 应用，三端对称是 US-539 的事。
 
 **恢复必须有独立启动路径。** 初次进入可在 `connect()` 与装载演示数据前选择新建、装载演示数据或恢复；
 已连接库的恢复先断开，再恢复到新库名并整页重载，读回成功才保存新的活动位置，失败回到旧库，不覆盖源数据。
@@ -153,9 +153,9 @@ AC#6 验两条成功路径，AC#8 验失败后保留源库并继续写入；清�
 
 | 路径                                                            | 阶段                       | 职责                                                                                                         |
 | --------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `apps/dev-rxdb-board/`                                          | A                          | 已建；Angular 看板页、sqlite-wasm 主线程持久化实例工厂；启动页与恢复入口来自绑定包 `<board-shell>`（US-539） |
-| `apps/dev-rxdb-board/`                                          | B                          | 同页板内搜索、结果分页与定位                                                                                 |
-| `apps/dev-rxdb-board-e2e/`                                      | A / B                      | 已建；AC#2～8 基础闭环与恢复分支，`board-search.spec.ts` 为 AC#9～11、#13 搜索与重开组合验收                 |
+| `apps/dev-rx-board/`                                            | A                          | 已建；Angular 看板页、sqlite-wasm 主线程持久化实例工厂；启动页与恢复入口来自绑定包 `<board-shell>`（US-539） |
+| `apps/dev-rx-board/`                                            | B                          | 同页板内搜索、结果分页与定位                                                                                 |
+| `apps/dev-rx-board-e2e/`                                        | A / B                      | 已建；AC#2～8 基础闭环与恢复分支，`board-search.spec.ts` 为 AC#9～11、#13 搜索与重开组合验收                 |
 | `packages/rx-plugin-board/src/testing/release-board-dataset.ts` | A（随 US-539 阶段 A 准备） | 已建；本 demo 与三端对拍共用确定性种子，B 沿用；AC#1 的 vitest 确定性用例与它同包                            |
 
 ## References

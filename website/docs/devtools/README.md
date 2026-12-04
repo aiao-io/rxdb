@@ -71,7 +71,7 @@ I18n 面板显示当前语言、可用语言、消息目录的来源与覆盖优
 
 ### Tauri：调试窗口与定向 transport（US-905）
 
-Tauri WebView 不支持安装 Chrome 扩展，所以 Tauri 侧不承诺「把 CRX 装进 Tauri」，而是**调试窗口**模型：`dev-rxdb-tauri` 在显式开发配置下创建一个标签固定的 `rxdb-devtools` WebView 窗口，加载与 Chrome 扩展同源的面板；release 产物里这段窗口 bootstrap、专用 command 与只服务该 label 的 capability 都不存在（`#[cfg(dev)]` 编译隔离）。
+Tauri WebView 不支持安装 Chrome 扩展，所以 Tauri 侧不承诺「把 CRX 装进 Tauri」，而是**调试窗口**模型：`dev-rx-tauri` 在显式开发配置下创建一个标签固定的 `rxdb-devtools` WebView 窗口，加载与 Chrome 扩展同源的面板；release 产物里这段窗口 bootstrap、专用 command 与只服务该 label 的 capability 都不存在（`#[cfg(dev)]` 编译隔离）。
 
 主 WebView 与调试窗口之间是一条**版本化、双向、严格校验的定向 transport**：消息绑定 session、sender 身份、主窗口 label、调试窗口 label 与 provider owner，承载握手、实体查询、全部 `RX_EVENT_TYPES`、分支操作、Storage 元数据与版本化 provider 消息。调试窗口不是第二个 RxDB writer——它不直接打开 SQLite，也没有 Tauri SQL / filesystem 原始权限；能力全部经主 WebView 里的 connector 转发，由 capability / descriptor / mutation policy 三层约束。
 
@@ -95,20 +95,20 @@ Electron 桌面应用的调试走「http renderer + dev 变体扩展」。两条
 
 ```bash npm2yarn
 # 终端 1：http renderer（默认端口 4120）
-nx serve dev-rxdb-electron
+nx serve dev-rx-electron
 
 # 终端 2：以 --serve 模式启动 Electron
-electron dist/apps/dev-rxdb-electron --serve
+electron dist/apps/dev-rx-electron --serve
 ```
 
 然后打开 DevTools 的 RxDB 面板：状态进入 `granted`、四段 relay 握手完成，Database 页读到真实实体行。
 
-:::warning `nx dev dev-rxdb-electron` 单跑跑不起来
+:::warning `nx dev dev-rx-electron` 单跑跑不起来
 `dev` 依赖非 continuous 的 `prepare-electron-package`，`wait-on tcp:4120` 一满足 dev server 就被 Nx 收掉，表征是 `ERR_CONNECTION_REFUSED`。成立的形态是上面两个终端：`serve` 持住 4120，另一个终端直接跑 `electron` 命令。
 :::
 
 :::tip 排查：`registerSchemesAsPrivileged` 报 undefined
-VS Code 集成终端会以纯 Node 启动 electron（任何 Electron 宿主都会给子进程设 `ELECTRON_RUN_AS_NODE=1`）。用 `env -u ELECTRON_RUN_AS_NODE electron dist/apps/dev-rxdb-electron --serve` 解决。
+VS Code 集成终端会以纯 Node 启动 electron（任何 Electron 宿主都会给子进程设 `ELECTRON_RUN_AS_NODE=1`）。用 `env -u ELECTRON_RUN_AS_NODE electron dist/apps/dev-rx-electron --serve` 解决。
 :::
 
 打包产物（不带 `--serve`）即使加载了 dev 变体扩展，面板也会**说明原因**（当前页面协议不在扩展可注入的 scheme 集内），状态仍为 `unsupported`——原因文案对所有宿主成立，不写死 Electron。

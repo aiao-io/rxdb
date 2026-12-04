@@ -118,24 +118,24 @@ Object.keys(data[0] as object).filter(column => columnNames.has(column));
 
 ## 验收标准
 
-| #   | 前置条件                                                       | 操作                           | 预期结果                                                                                                     | 状态 |
-| --- | -------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---- |
-| 1   | QueryCache 实体，远端返回的行缺 `createdAt`                    | 触发一次拉取                   | 抛出点名实体、缺失列名、以及「该列由 `EntityBase` 声明且非空」的错误；**不是** SQLite 的约束错误             | ✅   |
-| 2   | 同 AC#1                                                        | 检查本地表                     | 这一批一行都没落地，不留半批脏数据                                                                           | ✅   |
-| 3   | 远端行**多带**了本地没有的列                                   | 触发一次拉取                   | 行为与本故事之前一致（多余列按既有逻辑处理），不因新校验而报错                                               | ✅   |
-| 4   | 远端返回**异构行集**：第 1 行带 `tag`，第 2 行不带             | 触发一次拉取                   | 被判定为缺列并报错，不因 `Object.keys(data[0])` 只看首行而漏过                                               | ✅   |
-| 5   | 远端行列集完整                                                 | 触发一次拉取                   | 落地成功；行为与本故事之前逐值一致                                                                           | ✅   |
-| 6   | 文档                                                           | 读 `sync.md` QueryCache 节     | 写明「远端行必须带齐本地表的全部非空列，含 `EntityBase` 的 `createdAt` / `updatedAt`」，并说明为何不补默认值 | ✅   |
-| 7   | 文档                                                           | 读 `http-protocol.md` §2/§3/§4 | 「完整行」的定义不再只说「全部业务字段」；示例 JSON 含 `createdAt`；有一句指回 `sync.md`                     | ✅   |
-| 8   | [dev-rxdb-supabase](../../../apps/dev-rxdb-supabase/) 既有用例 | 跑其测试                       | 不回退——Supabase 远端走同一条落地路径，本校验不得误伤                                                        | ✅   |
-| 9   | 实现完成                                                       | 跑门禁                         | 受影响包覆盖率不回退；新增导出（错误类型）补 TSDoc 并进 api-baseline                                         | ✅   |
+| #   | 前置条件                                                   | 操作                           | 预期结果                                                                                                     | 状态 |
+| --- | ---------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---- |
+| 1   | QueryCache 实体，远端返回的行缺 `createdAt`                | 触发一次拉取                   | 抛出点名实体、缺失列名、以及「该列由 `EntityBase` 声明且非空」的错误；**不是** SQLite 的约束错误             | ✅   |
+| 2   | 同 AC#1                                                    | 检查本地表                     | 这一批一行都没落地，不留半批脏数据                                                                           | ✅   |
+| 3   | 远端行**多带**了本地没有的列                               | 触发一次拉取                   | 行为与本故事之前一致（多余列按既有逻辑处理），不因新校验而报错                                               | ✅   |
+| 4   | 远端返回**异构行集**：第 1 行带 `tag`，第 2 行不带         | 触发一次拉取                   | 被判定为缺列并报错，不因 `Object.keys(data[0])` 只看首行而漏过                                               | ✅   |
+| 5   | 远端行列集完整                                             | 触发一次拉取                   | 落地成功；行为与本故事之前逐值一致                                                                           | ✅   |
+| 6   | 文档                                                       | 读 `sync.md` QueryCache 节     | 写明「远端行必须带齐本地表的全部非空列，含 `EntityBase` 的 `createdAt` / `updatedAt`」，并说明为何不补默认值 | ✅   |
+| 7   | 文档                                                       | 读 `http-protocol.md` §2/§3/§4 | 「完整行」的定义不再只说「全部业务字段」；示例 JSON 含 `createdAt`；有一句指回 `sync.md`                     | ✅   |
+| 8   | [dev-rx-supabase](../../../apps/dev-rx-supabase/) 既有用例 | 跑其测试                       | 不回退——Supabase 远端走同一条落地路径，本校验不得误伤                                                        | ✅   |
+| 9   | 实现完成                                                   | 跑门禁                         | 受影响包覆盖率不回退；新增导出（错误类型）补 TSDoc 并进 api-baseline                                         | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
 
 AC#1/#2/#4/#5 由 [RxDBAdapterSqliteBase.spec.ts](../../../packages/rx-adapter-sqlite-core/src/__tests__/RxDBAdapterSqliteBase.spec.ts)
 里走真 `upsertMany` 的三条用例证实（AC#2 断言客户端一条 `INSERT INTO` 与一条 `BEGIN` 都没收到）；
 判据本身另有纯函数用例。AC#8 跑的是
-`rxdb-adapter-{wa-sqlite,sqlite-wasm,sqliteai,electron,tauri,supabase,pglite}` 与 `dev-rxdb-supabase`
+`rxdb-adapter-{wa-sqlite,sqlite-wasm,sqliteai,electron,tauri,supabase,pglite}` 与 `dev-rx-supabase`
 共 8 个项目，全绿（`Tests 685 / 767 / 35 / 659 / 568 / 47 / 1011 / 6` 全过）。
 AC#9 的门禁：`lint typecheck test build` 全绿，`Tests 1067 passed (47 files)`，
 覆盖率 96.3% stmts / 91.49% branches / 96.09% funcs / 97.22% lines。

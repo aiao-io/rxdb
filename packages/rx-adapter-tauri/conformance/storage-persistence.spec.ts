@@ -25,7 +25,7 @@ import { createRustHostTransport } from './rust-host-transport.js';
 /** 与 `rust/src/paths.rs` 的 `STORAGE_DIRECTORY` 逐字相同。 */
 const STORAGE_DIRECTORY = 'rxdb-files';
 
-/** 与 `src/app/setup_rxdb_desktop.ts` 的 `DESKTOP_STORAGE_ROOT_DIR` 逐字相同。 */
+/** 与 `src/app/setup_rx_desktop.ts` 的 `DESKTOP_STORAGE_ROOT_DIR` 逐字相同。 */
 const ROOT_DIR = 'files';
 
 /** 用得上「重启后还在」的素材：内容按下标推出来，肉眼也能看出错位。 */

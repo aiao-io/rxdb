@@ -21,12 +21,12 @@
 
 ```bash
 # 三框架综合演示
-pnpm nx serve dev-rxdb-angular
-pnpm nx serve dev-rxdb-react
-pnpm nx serve dev-rxdb-vue
+pnpm nx serve dev-rx-angular
+pnpm nx serve dev-rx-react
+pnpm nx serve dev-rx-vue
 
 # 单人任务看板
-pnpm nx serve dev-rxdb-board
+pnpm nx serve dev-rx-board
 
 # 三框架后台模板
 pnpm nx serve rxdb-admin-template-angular
@@ -34,7 +34,7 @@ pnpm nx serve rxdb-admin-template-react
 pnpm nx serve rxdb-admin-template-vue
 
 # P2P 会话与文件共享验证
-pnpm nx serve dev-rxdb-p2p
+pnpm nx serve dev-rx-p2p
 ```
 
 [在线演示](/demos)部署三框架综合应用。上面的独立看板、后台模板与 P2P 验证应用从仓库本地启动，具体运行条件见各能力文档。

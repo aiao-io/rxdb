@@ -5,7 +5,7 @@
  * 从 `success`（或 `empty`）推进到 `loading` 再回到 `success` / `empty`，
  * 并且 `results$` 重新 emit 最新一批结果。
  *
- * 真 sqlite-wasm + rxdb entity 事件的端到端路径由 `apps/dev-rxdb-*-e2e`
+ * 真 sqlite-wasm + rxdb entity 事件的端到端路径由 `apps/dev-rx-*-e2e`
  * 的 `search-refresh` E2E（T062-T064）覆盖；此处仅锁住 handle 内部
  * state 机与 trigger$ 直通契约。
  */

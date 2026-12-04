@@ -225,8 +225,8 @@ check-workspace.mjs              →  .env 初始化 + rxdb-test 预构建（pos
 
 ### `e2e-static-server.mjs`
 
-- **触发**：`apps/dev-rxdb-angular-e2e` 的 Playwright `webServer.command`；也可手动
-  `node scripts/e2e-static-server.mjs --root dist/apps/dev-rxdb-angular/browser --port 8200`。
+- **触发**：`apps/dev-rx-angular-e2e` 的 Playwright `webServer.command`；也可手动
+  `node scripts/e2e-static-server.mjs --root dist/apps/dev-rx-angular/browser --port 8200`。
 - **做什么**：
   1. 用原生 `http` 服务指定目录，缺文件回退 `index.html`（SPA），不往 dist 里 copy `404.html`；
   2. 端口被占立刻 `EADDRINUSE`，**不** `detectPort` 换端口；

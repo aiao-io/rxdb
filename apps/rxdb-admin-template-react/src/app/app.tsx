@@ -7,12 +7,12 @@ import { Database } from 'lucide-react';
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate, useNavigation } from 'react-router-dom';
 import { findWorkbenchEntity, visibleEntityEntries, type WorkbenchEntityEntry } from './entities/entity-registry';
-import setup_rxdb from './rxdb/setup_rxdb';
+import setup_rx from './rxdb/setup_rx';
 import { createRecordSearchSource } from './shell/record-search';
 import { buildWorkbenchMenu, entryOfMenuId } from './shell/workbench-menu';
 import { workbenchShell } from './shell/workbench-shell';
 
-const db = setup_rxdb();
+const db = setup_rx();
 
 /**
  * 实体计数徽标：只在本地适配器已连接后挂载查询——查询会触发自动连接，

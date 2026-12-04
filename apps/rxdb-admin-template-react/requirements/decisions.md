@@ -18,7 +18,7 @@
 
 保留默认数据库名 `admin-workbench`、偏好前缀 `aiao.workbench` 和旧偏好迁移。新业务改名意味着使用另一份本机数据，不自动迁移原库。更换既有数据标识须另设迁移故事。
 
-当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 [setup_rxdb](../src/app/rxdb/setup_rxdb.ts)。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
+当前数据库组合固定为 sqlite-wasm 主线程 + IndexedDB，见 [setup_rx](../src/app/rxdb/setup_rx.ts)。搜索依赖 FTS5，备份恢复有后端组合限制；适配器选择不是本批次模板配置选项。
 
 ## D-04：模板扩展先验证实际路径
 

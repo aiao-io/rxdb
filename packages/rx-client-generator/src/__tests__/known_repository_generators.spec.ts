@@ -38,7 +38,7 @@ describe('known repository generator hints', () => {
 
 // 重名拒绝必须在 RxDBClientGenerator.registerRepositoryGenerator 本身，不能只在 CLI 装载路径
 // （cli/repository-generators.ts 的 registerRepositoryGenerators()）：直接 `new RxDBClientGenerator()`
-// 手动注册的编程调用方（例如 apps/dev-rxdb-angular 的 generator.page.ts）走不到 CLI 那一层，
+// 手动注册的编程调用方（例如 apps/dev-rx-angular 的 generator.page.ts）走不到 CLI 那一层，
 // 同名插件会静默顶掉已注册的生成器。
 describe('registerRepositoryGenerator rejects duplicate names', () => {
   it('同一实例重复注册同名生成器时抛错，而不是静默顶替', () => {

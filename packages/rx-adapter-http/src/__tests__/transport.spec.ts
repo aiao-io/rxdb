@@ -799,7 +799,7 @@ describe('HttpTransport', () => {
       it('AC#1 `Response.type` 原样透出，不替调用方判成因', async () => {
         // D1 把「undici 下 cors / basic 是否可区分」标成未核实。这里给出实证的一半：
         // 手工构造的 `Response` 在 Node 下恒为 `'default'`，所以这个字段是**线索**，
-        // 不是文档承诺的判据。真跨源下的取值由 dev-rxdb-http-e2e 在浏览器里确认
+        // 不是文档承诺的判据。真跨源下的取值由 dev-rx-http-e2e 在浏览器里确认
         stubNoEtag();
         const hook = vi.fn();
         await withHook(hook).sendJson(READ_SPEC, 'fetchMetadata', 'Recipe');

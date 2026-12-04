@@ -34,7 +34,7 @@ Filter 的远端过滤作用于 pull / 清理，不限制 push；按不同语言
 
 ### 2.3 HTTP 与同步测试基础设施
 
-HTTP v1 和 `dev-rxdb-http-server` 提供 QueryCache / REST 示例，可验证行缓存与 outbox，
+HTTP v1 和 `dev-rx-http-server` 提供 QueryCache / REST 示例，可验证行缓存与 outbox，
 不能承担 Full / Filter changelog 与冲突验收。同步试点优先复用现有 Supabase Full-sync 测试栈；
 只有阶段 0 证明缺少必要能力时才另定服务或夹具，不预设必须新建一套远端。
 

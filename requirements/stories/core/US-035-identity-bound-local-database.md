@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 实现前（`26521c24`）
 
-- **库名与登录身份无关。** `RxDBOptions.dbName` 由应用给定。demo [`setup_rxdb_wa-sqlite.ts`](../../../apps/dev-rxdb-supabase/src/app/setup_rxdb_wa-sqlite.ts) 取的是构建时的环境变量，同一个浏览器里换谁登录都是同一个库：
+- **库名与登录身份无关。** `RxDBOptions.dbName` 由应用给定。demo [`setup_rx_wa-sqlite.ts`](../../../apps/dev-rx-supabase/src/app/setup_rx_wa-sqlite.ts) 取的是构建时的环境变量，同一个浏览器里换谁登录都是同一个库：
 
   ```ts
   const dbName = resolveDatabaseName(import.meta.env.VITE_RX_DB_NAME);
@@ -49,7 +49,7 @@ INVEST 检查清单:
 - **与远端交换数据前核对**：远端适配器报告当前调用者的身份（Supabase：会话令牌里的用户 id，没有会话或令牌是 anon key 记为 anon）。由它算出的身份键与库绑定的对不上，就停止同步并报身份不匹配，不发拉取、推送与 QueryCache 的远端读写请求。同一用户刷新令牌不算变化。
 - **不自动改绑**：身份不匹配时停下报错，由应用换到该身份自己的库。把库改绑给另一个身份，等于把上一个身份的数据交给他，所以不替应用做这件事。
 - **换身份时的在途请求**：应用销毁旧实例、以新身份打开新库之后，旧实例在途的响应不落任何库。
-- **demo 与文档**：`dev-rxdb-supabase` 按会话身份算库名；文档写明用法与边界。
+- **demo 与文档**：`dev-rx-supabase` 按会话身份算库名；文档写明用法与边界。
 
 ### Out of Scope
 
@@ -75,7 +75,7 @@ INVEST 检查清单:
 | 7   | A 的拉取在途                                        | 应用销毁该实例，以 B 的身份打开 B 的库，之后旧响应才到        | 旧响应不落库、不推进进度；B 的库里没有 A 的数据                                                                                                                        | ✅   |
 | 8   | 本功能之前建的库，没有绑定                          | 第一次带 A 的身份键打开                                       | 就地绑定 A 并照常工作；之后以 B 的身份键打开被拒                                                                                                                       | ✅   |
 | 9   | 不带身份键                                          | 按现在的方式打开与同步                                        | 行为与现在一致，现有用例全过                                                                                                                                           | ✅   |
-| 10  | `dev-rxdb-supabase`                                 | 两个浏览器上下文各自匿名登录后同步                            | 各自打开按会话身份算出的库；现有 e2e 全过                                                                                                                              | ✅   |
+| 10  | `dev-rx-supabase`                                   | 两个浏览器上下文各自匿名登录后同步                            | 各自打开按会话身份算出的库；现有 e2e 全过                                                                                                                              | ✅   |
 | 11  | `website/docs`                                      | 阅读                                                          | 写明：按身份算库名与带身份键打开的用法；身份不匹配时怎么处理、为什么不自动改绑；它防误混、不是保密边界；本功能之前的库第一次打开时会绑定当时的身份，旧库数据不自动搬迁 | ✅   |
 
 状态符号：⬜ 未开始 / ⚠️ 进行中或有保留 / ✅ 通过
@@ -93,14 +93,14 @@ INVEST 检查清单:
 | #7  | 真栈 identity-guard.spec.ts「A 的拉取在途时销毁实例、换 B 的库：旧响应不落进任何一个库，A 的进度不动」；[SyncManager.orchestration.spec.ts](../../../packages/rx-plugin-sync/src/__tests__/SyncManager.orchestration.spec.ts)「destroy 之后，还在等适配器的在途操作与之后的调用都以 RxDBError 结束」；[pull-repository.spec.ts](../../../packages/rx-plugin-sync/src/__tests__/pull-repository.spec.ts)「会话在途中换了主人：旧响应不落库，游标停在上一轮」；[system-repositories.spec.ts](../../../packages/rx/src/__tests__/system/system-repositories.spec.ts) 的三条 `until` 用例                                                                                                                           |
 | #8  | identity-binding.connect.spec.ts「第一次带身份打开：就地绑定，之后以别的身份打开被拒」，以及「两个身份同时第一次打开本功能之前建的库」下的两条竞争用例                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | #9  | identity-binding.connect.spec.ts「不声明身份：与没有这个功能时一致」；remote-identity.spec.ts「没有声明身份：与没有这个功能时一致」；Repository.querycache.spec.ts「没声明身份：原样用同一个远端适配器，不问 callerIdentity」；其余现有用例由全量门禁 `pnpm test-all` 复验                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| #10 | [remote-sync.spec.ts](../../../apps/dev-rxdb-supabase-e2e/src/remote-sync.spec.ts)「opens a separate local database per anonymous session in each browser context」与同文件其余用例。会话身份见 [supabase-session.spec.ts](../../../apps/dev-rxdb-supabase/src/app/supabase-session.spec.ts)「readSessionIdentity」（epic-015 起没有会话就是访客，Todo 页点「匿名登录」后同步），`scope` 的写法见 [runtime-config.spec.ts](../../../apps/dev-rxdb-supabase/src/app/runtime-config.spec.ts)                                                                                                                                                                                                                      |
+| #10 | [remote-sync.spec.ts](../../../apps/dev-rx-supabase-e2e/src/remote-sync.spec.ts)「opens a separate local database per anonymous session in each browser context」与同文件其余用例。会话身份见 [supabase-session.spec.ts](../../../apps/dev-rx-supabase/src/app/supabase-session.spec.ts)「readSessionIdentity」（epic-015 起没有会话就是访客，Todo 页点「匿名登录」后同步），`scope` 的写法见 [runtime-config.spec.ts](../../../apps/dev-rx-supabase/src/app/runtime-config.spec.ts)                                                                                                                                                                                                                            |
 | #11 | [`website/docs/collaboration/sync.md`](../../../website/docs/collaboration/sync.md#每个身份一个本地库) 的「每个身份一个本地库」；[`website/docs/adapters/supabase.md`](../../../website/docs/adapters/supabase.md#为每个身份创建本地库) 的「为每个身份创建本地库」与「报 RxDBIdentityMismatchError」                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 复验命令：
 
-- 单测：`pnpm nx test rxdb`、`pnpm nx test rxdb-plugin-sync`、`pnpm nx test rxdb-plugin-querycache`、`pnpm nx test dev-rxdb-supabase`。
+- 单测：`pnpm nx test rxdb`、`pnpm nx test rxdb-plugin-sync`、`pnpm nx test rxdb-plugin-querycache`、`pnpm nx test dev-rx-supabase`。
 - 真栈：`pnpm nx test rxdb-adapter-supabase`，先经 `test-env` 起本检出位的隔离栈。
-- e2e：隔离栈起好之后，`VITE_SUPABASE_URL=$(docker/supabase-ci-url.sh) VITE_SUPABASE_KEY=<docker/docker-compose.ci.yml 里的 SUPABASE_ANON_KEY> pnpm nx run dev-rxdb-supabase-e2e:e2e-remote`。
+- e2e：隔离栈起好之后，`VITE_SUPABASE_URL=$(docker/supabase-ci-url.sh) VITE_SUPABASE_KEY=<docker/docker-compose.ci.yml 里的 SUPABASE_ANON_KEY> pnpm nx run dev-rx-supabase-e2e:e2e-remote`。
 
 验收时的环境与结果见[验证记录](US-035-evidence.md)。
 
@@ -124,7 +124,7 @@ INVEST 检查清单:
 - `packages/rx-plugin-sync/` — 交换数据前与落库前的核对、离线写重放前的核对、`destroy()` 结束在途操作
 - `packages/rx-plugin-querycache/` — 读写远端之前核对身份的用例（守卫在核心的仓储里）
 - `packages/rx-adapter-supabase/` — 从会话令牌读调用者身份；真栈测试
-- `apps/dev-rxdb-supabase/`、`apps/dev-rxdb-supabase-e2e/` — 按会话身份算库名
+- `apps/dev-rx-supabase/`、`apps/dev-rx-supabase-e2e/` — 按会话身份算库名
 - `website/docs/` — 按身份分库
 
 ## References

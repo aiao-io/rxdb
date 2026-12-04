@@ -242,4 +242,4 @@ const { value: todo } = useEntityChange(() => props.todo, { debounceTime: 200 })
 
 ## 完整示例
 
-仓库中的 `apps/dev-rxdb-vue` 展示了完整集成。
+仓库中的 `apps/dev-rx-vue` 展示了完整集成。

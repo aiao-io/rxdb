@@ -631,7 +631,7 @@ describe('DevToolsConnector', () => {
       expect(dataMsgs[0][0].payload._meta).toEqual({ errorCode: 'ENTITY_NOT_FOUND' });
     });
 
-    // 「先 devtools.init() 后 rxdb.init()」的应用（dev-rxdb-http / dev-rxdb-supabase）
+    // 「先 devtools.init() 后 rxdb.init()」的应用（dev-rx-http / dev-rx-supabase）
     // 连系统实体都是 init 之后才进 config.entities 的，分支面板因此整个是空的。
     it('GET_BRANCHES 必须能看到 init 之后才注册的 RxDBBranch', () => {
       const rxdb = createMockRxDB({

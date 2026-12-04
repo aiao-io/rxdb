@@ -129,7 +129,7 @@ REPLAY_BENCH=1 pnpm  nx test rx-plugin-replay -- store.bench   # 写入基准，
 
 ### 在 demo 里手动验证
 
-1. `pnpm nx serve dev-rxdb-angular`，打开 `http://localhost:4200/replay`，打开录制开关（页面会重新加载）。
+1. `pnpm nx serve dev-rx-angular`，打开 `http://localhost:4200/replay`，打开录制开关（页面会重新加载）。
 2. 在 `/todo` 建两条 Todo，各提交一次，回到 `/replay` 停止录制。
 3. 在会话列表里点「回放」：时间轴可以拖动，两个 commit 标记按提交顺序排列。
 4. 点第一个标记：回放跳到第一次提交那一刻，状态区显示 `Restored …`，`/working-tree` 上工作树变脏。
@@ -139,10 +139,10 @@ REPLAY_BENCH=1 pnpm  nx test rx-plugin-replay -- store.bench   # 写入基准，
 ### demo e2e
 
 ```bash
-pnpm nx e2e dev-rxdb-angular-e2e -- replay.spec
+pnpm nx e2e dev-rx-angular-e2e -- replay.spec
 ```
 
-`apps/dev-rxdb-angular-e2e/src/replay.spec.ts` 覆盖：刷新后续录同一会话、录制不进应用库、commit 标记与恢复、输入遮蔽与 block 占位。
+`apps/dev-rx-angular-e2e/src/replay.spec.ts` 覆盖：刷新后续录同一会话、录制不进应用库、commit 标记与恢复、输入遮蔽与 block 占位。
 
 ### 与 e2e 失败现场的关系
 
@@ -153,8 +153,8 @@ Angular e2e 默认不打开录制，e2e 失败时留下的现场里**没有** rr
 | Playwright trace（`trace.zip`）         | 用例失败时保留，通过的用例不留                         | `npx playwright show-trace <trace.zip>`，或在 HTML 报告里点 Trace |
 | 数据归档（附件 `rxdb-failure-archive`） | 用例失败时自动导出；`failure-archive.spec.ts` 主动导出 | demo 的 `/failure-archive` 页导入                                 |
 
-两者都在 `apps/dev-rxdb-angular-e2e/test-output/playwright/` 下：trace 在 `output/<用例>/`，附件在 `report/data/*.bin`（以 `RXDBBAK` 开头）。用
-`npx playwright show-report apps/dev-rxdb-angular-e2e/test-output/playwright/report` 打开报告，能看出每个附件属于哪个用例。每次跑 e2e 都会覆盖这个目录。
+两者都在 `apps/dev-rx-angular-e2e/test-output/playwright/` 下：trace 在 `output/<用例>/`，附件在 `report/data/*.bin`（以 `RXDBBAK` 开头）。用
+`npx playwright show-report apps/dev-rx-angular-e2e/test-output/playwright/report` 打开报告，能看出每个附件属于哪个用例。每次跑 e2e 都会覆盖这个目录。
 
 导入页的验证（`http://localhost:4200/failure-archive`，页面根节点的 `data-phase` 反映状态）：
 

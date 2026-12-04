@@ -124,7 +124,7 @@ const englishCopy: Readonly<Record<string, string>> = {
   '框架差异集中在 UI 绑定 API，核心数据语义保持一致。':
     'Framework differences stay in the UI binding APIs while core data semantics remain the same.',
   源码可直接对照: 'Compare the source directly',
-  '每个演示都对应 apps/dev-rxdb-* 下的完整源码。': 'Each demo maps to a complete application under apps/dev-rxdb-*.',
+  '每个演示都对应 apps/dev-rx-* 下的完整源码。': 'Each demo maps to a complete application under apps/dev-rx-*.',
   覆盖完整业务场景: 'Cover complete business scenarios',
   '包含关系详情页、任务看板、语言切换与文件管理，可用于评估实际接入。':
     'The demos include relation details, task boards, language switching, and file management for integration evaluation.',

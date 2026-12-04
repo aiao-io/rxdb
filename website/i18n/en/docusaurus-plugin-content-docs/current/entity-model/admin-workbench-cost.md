@@ -18,7 +18,7 @@ corresponding to AC#1–#3 of [US-528](https://github.com/aiao-io/rxdb/blob/main
 
 [`ENTITIES`](https://github.com/aiao-io/rxdb/blob/main/apps/rxdb-admin-template-react/src/app/entities/asset-entities.ts)
 registers asset categories, assets, and maintenance records. The model UI provides lists, details, forms, validation, and query filters; the app additionally wires navigation, full-text search, and backup/restore.
-[`createWorkbenchDatabase`](https://github.com/aiao-io/rxdb/blob/main/apps/rxdb-admin-template-react/src/app/rxdb/setup_rxdb.ts)
+[`createWorkbenchDatabase`](https://github.com/aiao-io/rxdb/blob/main/apps/rxdb-admin-template-react/src/app/rxdb/setup_rx.ts)
 uses sqlite-wasm on the main thread with IndexedDB to satisfy the current search and backup combination.
 
 The in-repo browser closed loop is covered by `rxdb-admin-template-react-e2e`:
@@ -69,7 +69,7 @@ which is not the amount of new business code, and cannot be directly subtracted 
 | `src/app/pages/search-page.tsx`       | 69    |
 | `src/app/pages/start-page.tsx`        | 22    |
 | `src/app/router.tsx`                  | 54    |
-| `src/app/rxdb/setup_rxdb.ts`          | 55    |
+| `src/app/rxdb/setup_rx.ts`            | 55    |
 | `src/app/shell/record-search.ts`      | 49    |
 | `src/app/shell/workbench-menu.tsx`    | 65    |
 | `src/app/shell/workbench-shell.ts`    | 87    |

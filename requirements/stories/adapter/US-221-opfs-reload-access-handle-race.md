@@ -48,7 +48,7 @@ CI 上实际发生过，复验方式是下载该次运行的 Playwright 工件�
 
 由读源码确认：
 
-1. 三端 demo 在支持 OPFS 时都走这条路径：`setup_rxdb_sqlite-wasm.ts`（`apps/dev-rxdb-{angular,react,vue}`）在
+1. 三端 demo 在支持 OPFS 时都走这条路径：`setup_rx_sqlite-wasm.ts`（`apps/dev-rx-{angular,react,vue}`）在
    `checkOPFSAvailable()` 为真时注册 `{ vfs: 'opfs', worker: true, workerInstance: new Worker(…) }`。
 2. 适配器打开库：[`SqliteClient.#init_sqlite()`](../../../packages/rx-adapter-sqlite-wasm/src/SqliteClient.ts) 调
    [`sqliteLoad()`](../../../packages/rx-adapter-sqlite-wasm/src/sqlite-load.utils.ts)，后者经 `buildStorageOptions()` 取
@@ -143,9 +143,9 @@ Web Lock 先释放、同步访问句柄后关闭，于是新页面落进上面�
 - `packages/rx-adapter-wa-sqlite/src/WaSqliteClientBase.ts` — 运行时打开钩子 `WaSqliteClientRuntime.open()`：浏览器接重试，小程序只打开一次
 - `packages/rxdb-adapter-{sqlite-wasm,wa-sqlite}/src/__tests__/opfs-reload-race.spec.ts`、`opfs-handle-holder.worker.ts` — 真实 Worker 的确定性复现
 - `packages/rx-adapter-wa-sqlite/src/__tests__/sqlite-client-open-retry.spec.ts` — 哪些 VFS 重试、每次重试是一次完整打开的注入式用例
-- `apps/dev-rxdb-{angular,react,vue}/src/app/rxdb/db-connection.ts` — 启动时与路由守卫共用的连接，失败登记
-- `apps/dev-rxdb-{angular,react,vue}` 应用壳的 `DbConnectionAlert`；React 受守卫路由的 `RouteLoadError`
-- `apps/dev-rxdb-{react,vue}-e2e/src/db-open-contention.spec.ts` — 另一个标签页占句柄的 e2e
+- `apps/dev-rx-{angular,react,vue}/src/app/rxdb/db-connection.ts` — 启动时与路由守卫共用的连接，失败登记
+- `apps/dev-rx-{angular,react,vue}` 应用壳的 `DbConnectionAlert`；React 受守卫路由的 `RouteLoadError`
+- `apps/dev-rx-{react,vue}-e2e/src/db-open-contention.spec.ts` — 另一个标签页占句柄的 e2e
 
 ## References
 

@@ -6,7 +6,7 @@
  * 于是「跨线程」这件事本身从来没被执行过——SWM-002 才能在 90%+ 覆盖率下存活。
  *
  * 这里起的是**真的** module Worker（`sqlite-wasm-lifecycle.worker.ts`，形状与 README
- * 和 `apps/dev-rxdb-*` 逐字一致），跑真的 wa-sqlite、真的 OPFS、真的 Comlink 端口。
+ * 和 `apps/dev-rx-*` 逐字一致），跑真的 wa-sqlite、真的 OPFS、真的 Comlink 端口。
  *
  * SWM-002 / SWM-010 的回归断言也保留在本文件，确保生命周期修复落在真实线程上。
  */

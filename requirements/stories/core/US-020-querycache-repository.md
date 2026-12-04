@@ -171,7 +171,7 @@ QueryCache 的 `find` 是 `fetchMetadata → diff → findByIds → upsertMany`�
 - **`push` 能力位不动**。能力矩阵新增第三个字段 `offlineWrite`；`querycache` 是 `{ pull: true, push: false, offlineWrite: true }`。`push` 问的是「能不能走 `remoteAdapter.mergeChanges`」，而 `RxDBAdapterHttp.mergeChanges()` 直接抛——翻成 `true` 等于把它送进一条它的适配器不实现的管道。重放走的是 REST 五件套，不是 changelog。
 - **出站队列复用 `rxdb_change`**，不建新表：`LWWConflictResolver` 两侧都要 `IRxDBChange`，触发器已经免费产出这些行。
 - **拉取回填必须不产生 changelog 行**（`withTriggersDisabled`），否则 pull → log → push → pull 自我供给成环。
-- **远端必须采纳客户端给的 `id`**。行在离线那一刻就已经进了本地缓存、被界面引用、也记在出站队列里；远端重放时另造一个 id，本地那份就成了远端从不认识的孤儿行。协议第 3 节据此改写，`dev-rxdb-http-server` 同步跟进。
+- **远端必须采纳客户端给的 `id`**。行在离线那一刻就已经进了本地缓存、被界面引用、也记在出站队列里；远端重放时另造一个 id，本地那份就成了远端从不认识的孤儿行。协议第 3 节据此改写，`dev-rx-http-server` 同步跟进。
 
 ### D6 — 不 inherit US-203 AC#6 / US-006 AC#6
 

@@ -175,7 +175,7 @@ INVEST 检查清单:
 - **拉取**：补齐在 `pullBatch` 开事务之前做，因为要问远端，不能握着写事务。`pull()` 与 `pullRepository` 的级联把整个环当一个单元，经 `pullBatch` 的 `onlyRepositories` 一次拉进一个本地事务。环上有 `Filter` 或分区成员时，`pull()` 把这个环与它的下游排除出批量、分区与条件拉取，环上每个成员记一条 `pull-unsupported-member`，下游记 `RxDBDependencyFailedError`。
 - **分支物化**：投影本来就在屏障那一笔事务里逐页执行，依赖图不再整体抛错就够了，物化代码没有改。
 - **夹具对齐**：shop 的 `User.idCard` 显式 `onDelete: SET_NULL`。改动之后 PGlite 与 SQLite 全量套件（1697 / 846 条）通过。
-- **已知限制**（本地全并行跑 dev-rxdb-supabase 远端 e2e 时发现）：删证件时，证件的删除走删除相位、客户的置空走新建/修改相位，是两次 `rxdb_mutations`。远端外键在第一次请求里就把 `idCardId` 置空了，但 `rxdb_mutations` 不给外键动作改动的行补日志，置空要等第二次请求才写进日志。两次请求之间，本地还没有这张证件、又在同一轮里拉到它的新建与删除的客户端（从头拉取的新客户端），客户还指着它，本地提交撞外键；这一轮不落库，下一次拉取恢复。这与环无关，任何 `SET NULL` 的外键都有同样的窗口，已写进 sync.md「推送顺序」。彻底修要让服务端像补级联删除的日志（US-224）那样，给外键动作置空的行补一条修改日志，本故事没有做。订单 e2e 改为文件内按顺序跑（与 CI 一致），不再让同文件的用例互相撞上这个窗口。
+- **已知限制**（本地全并行跑 dev-rx-supabase 远端 e2e 时发现）：删证件时，证件的删除走删除相位、客户的置空走新建/修改相位，是两次 `rxdb_mutations`。远端外键在第一次请求里就把 `idCardId` 置空了，但 `rxdb_mutations` 不给外键动作改动的行补日志，置空要等第二次请求才写进日志。两次请求之间，本地还没有这张证件、又在同一轮里拉到它的新建与删除的客户端（从头拉取的新客户端），客户还指着它，本地提交撞外键；这一轮不落库，下一次拉取恢复。这与环无关，任何 `SET NULL` 的外键都有同样的窗口，已写进 sync.md「推送顺序」。彻底修要让服务端像补级联删除的日志（US-224）那样，给外键动作置空的行补一条修改日志，本故事没有做。订单 e2e 改为文件内按顺序跑（与 CI 一致），不再让同文件的用例互相撞上这个窗口。
 - **文档**：[relations.md](../../../website/docs/model-definition/relations.md#双向一对一)、[sync.md](../../../website/docs/collaboration/sync.md#外键成环)、[supabase.md](../../../website/docs/adapters/supabase.md#外键成环的三遍执行) 与迁移说明 [supabase-fk-cycle-push.md](../../../website/docs/migration/supabase-fk-cycle-push.md)。
 
 ## 实现文件
@@ -201,4 +201,4 @@ INVEST 检查清单:
 - [US-037 全量推送按外键依赖排序](./US-037-push-order-by-foreign-key.md) — 前置
 - [US-218 Supabase 远端启用 RLS 时的推送完整性](../adapter/US-218-supabase-rls-push-integrity.md) — 逐实体回执与配对校验
 - [US-229 Supabase 远端变更历史](../adapter/US-229-supabase-change-history.md) — 同样改 `rxdb_mutations`
-- [US-227 dev-rxdb-supabase 关系数据的推拉同步演示](../adapter/US-227-supabase-relational-sync-demo.md) — 阶段 C 依赖本故事
+- [US-227 dev-rx-supabase 关系数据的推拉同步演示](../adapter/US-227-supabase-relational-sync-demo.md) — 阶段 C 依赖本故事

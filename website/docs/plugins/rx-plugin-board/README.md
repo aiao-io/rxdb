@@ -74,7 +74,7 @@ Angular 使用 `<board-shell [options]="options" />` 与 `BoardShellComponent`�
 看板通过实体仓储与领域服务维护归属、手动排序和操作权限。搜索使用 [全文搜索插件](/plugins/rx-plugin-search/README.md)，历史使用 [history 插件](/plugins/rx-plugin-history/README.md)；不能据此推断全部数据库适配器都支持完整看板外壳。
 
 ```bash
-pnpm nx serve dev-rxdb-board
+pnpm nx serve dev-rx-board
 ```
 
-独立示例位于 `apps/dev-rxdb-board`。三框架综合演示中也有看板页面，便于对照绑定实现。多人实时协同与 P2P 文件共享不在单人看板的默认接入范围内。
+独立示例位于 `apps/dev-rx-board`。三框架综合演示中也有看板页面，便于对照绑定实现。多人实时协同与 P2P 文件共享不在单人看板的默认接入范围内。

@@ -18,7 +18,7 @@ description: React Admin 应用模板（US-528）的源码基线、依赖、样�
 
 [`ENTITIES`](https://github.com/aiao-io/rxdb/blob/main/apps/rxdb-admin-template-react/src/app/entities/asset-entities.ts)
 注册资产分类、资产与维护记录。模型 UI 提供列表、详情、表单、校验和查询筛选，应用另外接线导航、全文搜索与备份恢复。
-[`createWorkbenchDatabase`](https://github.com/aiao-io/rxdb/blob/main/apps/rxdb-admin-template-react/src/app/rxdb/setup_rxdb.ts)
+[`createWorkbenchDatabase`](https://github.com/aiao-io/rxdb/blob/main/apps/rxdb-admin-template-react/src/app/rxdb/setup_rx.ts)
 使用 sqlite-wasm 主线程 IndexedDB，以满足当前搜索和备份组合。
 
 仓库内浏览器闭环由 `rxdb-admin-template-react-e2e` 覆盖：
@@ -69,7 +69,7 @@ pnpm nx run rxdb-admin-template-react-e2e:e2e --workers=2
 | `src/app/pages/search-page.tsx`       | 69   |
 | `src/app/pages/start-page.tsx`        | 22   |
 | `src/app/router.tsx`                  | 54   |
-| `src/app/rxdb/setup_rxdb.ts`          | 55   |
+| `src/app/rxdb/setup_rx.ts`            | 55   |
 | `src/app/shell/record-search.ts`      | 49   |
 | `src/app/shell/workbench-menu.tsx`    | 65   |
 | `src/app/shell/workbench-shell.ts`    | 87   |

@@ -172,7 +172,7 @@ US-210 → US-505
 - **私有面板 library。** `modules/rxdb-devtools-panel/` 住在 `modules/` 而非 `packages/`，沿用本仓
   `modules/angular`、`modules/angular-todo` 的既有范式：**不进 pnpm workspace，只经 tsconfig paths
   以源码嵌入被消费**（见 `pnpm-workspace.yaml` 的注释）。依赖关系由 Nx 项目图承担——`nx graph` 会记录
-  `rxdb-devtools-extension → rxdb-devtools-panel` 的 static 边，与 `dev-rxdb-angular → angular` 同理，
+  `rxdb-devtools-extension → rxdb-devtools-panel` 的 static 边，与 `dev-rx-angular → angular` 同理，
   因此「源码别名让依赖不可见」这一风险不成立。它落在 `packages/*` 之外，天然不增加公开 npm 包数量、
   不进 API baseline、不进 fixed release group，无需任何否定匹配或 `private` 豁免；package manifest 仍设
   `private: true` 作为本地 `npm publish` 的兜底闸。
@@ -567,7 +567,7 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 
 ### In Scope（阶段 D）
 
-- `dev-rxdb-electron` 仅在显式开发配置下加载工作区 unpacked 扩展；production 产物不含扩展源码、
+- `dev-rx-electron` 仅在显式开发配置下加载工作区 unpacked 扩展；production 产物不含扩展源码、
   加载路径、bootstrap 或新增权限
 - Electron SQLite provider 通过 connector 的语义 API 查询实体、全部 `RX_EVENT_TYPES`、branch 和
   Storage metadata，不向扩展开放任意 SQL
@@ -616,8 +616,8 @@ shared panel → chrome.runtime.Port → MV3 background service worker → conte
 
 阶段 A 关闭说明（完整证据见 [US-904 阶段 A 可行性记录](./US-904-phase-a-evidence.md)）：
 
-- 判定 `supported`。fixture：`apps/dev-rxdb-electron/tools/devtools-mv3-probe.mjs`（真实 Electron 主进程
-  与真实 DevTools，只记录事实）+ `apps/dev-rxdb-electron-e2e/src/devtools-mv3-feasibility.spec.ts`（逐条断言）。
+- 判定 `supported`。fixture：`apps/dev-rx-electron/tools/devtools-mv3-probe.mjs`（真实 Electron 主进程
+  与真实 DevTools，只记录事实）+ `apps/dev-rx-electron-e2e/src/devtools-mv3-feasibility.spec.ts`（逐条断言）。
   两者不被生产主进程 import，可整体删除而不留运行时 fallback。
 - AC#1 实际调用的是 `session.defaultSession.extensions.loadExtension`；`session.loadExtension` 在
   Electron 43 已弃用，能力等价。
@@ -847,7 +847,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 - **AC#48** — snapshot wire 复用 `files.list` 的 snapshot 参数，协议无独立 snapshot 类型。
 - **AC#50** — `desktop-host-request-guard` 三族 29 kind 闭集 + preload 内联闸 + host 桥分派前显式拒绝。
 - **AC#53** — `electron-relay-nodes` 薄 driver 跑共享 conformance 80 条。
-- **AC#52** — `apps/dev-rxdb-electron-e2e/src/devtools-restart-persistence.spec.ts`。两次启动共用同一个临时
+- **AC#52** — `apps/dev-rx-electron-e2e/src/devtools-restart-persistence.spec.ts`。两次启动共用同一个临时
   userData，链路上没有任何替身：`electron-builder --dir` 产物里的真实 main / preload / host、真实 renderer、
   真实 MV3 扩展构建产物、真实 DevTools 前端与它注册的扩展面板。证据两路各覆盖一段：
   - **实体**：`DesktopLaunch` 每次启动追加一行，第二次启动后面板同时读到两行且第一行的 `startedAt` 逐字符不变
@@ -855,16 +855,16 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   - **文件**：1 MiB 确定性文件走原生文件后端落盘；面板 Storage 页读回 `StorageFileMeta`，应用侧把字节流式读回算
     SHA-256，与直接在磁盘上对同一文件算出的摘要比对，重启前后一致。
 
-- **AC#45** — `apps/dev-rxdb-electron-e2e/src/devtools-capability-wiring.spec.ts`（4 例）。开发态配置经整链送达：
+- **AC#45** — `apps/dev-rx-electron-e2e/src/devtools-capability-wiring.spec.ts`（4 例）。开发态配置经整链送达：
   main 解析 env → `devToolsLaunchArguments()` 编码成 `webPreferences.additionalArguments` → preload 同步读
-  `process.argv` 并 `exposeInMainWorld` → 渲染进程 `setup_rxdb_desktop.ts` 展开进 `getDevToolsConnector()`。
+  `process.argv` 并 `exposeInMainWorld` → 渲染进程 `setup_rx_desktop.ts` 展开进 `getDevToolsConnector()`。
   用启动参数而不是 IPC 是时序决定的：connector 是应用 bootstrap 时建的一次性全局单例，异步 IPC 到不了那么早。
   未开启开发态 DevTools 时 `devToolsLaunchArguments(undefined)` 返回空数组，preload 一个键都不挂，页内拿到
   `undefined` 并沿用库默认档。判别力落在面板上看得见的差别（`capabilities: 'none'` 下 connector 的
   `#subscribeToEvents` 首行就返回，面板永远读不到实体）；三处字面量（挂载键 × 2、参数前缀 × 2）由
   `devtools-extension.spec.ts` 钉住——任何一处漂移的表征都是「配置静默不生效」。
 
-- **AC#47 的写路径** — `apps/dev-rxdb-electron-e2e/src/devtools-native-files-mutation.spec.ts`（2 例）。判据取
+- **AC#47 的写路径** — `apps/dev-rx-electron-e2e/src/devtools-native-files-mutation.spec.ts`（2 例）。判据取
   **盘上的字节**而不是面板的提示：面板说「成功」只证明它收到了一条成功响应，只有独立地对
   `userData/rxdb-files/files/` 里的真实文件算一遍 SHA-256，才排除得掉「中途换了字节」「只写了元数据」
   「写进了别的目录」三种情况。已覆盖：浏览、新建目录、正常大小上传（64 KiB，逐字节摘要一致）、**零字节**上传、
@@ -885,9 +885,9 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   算 SHA-256，与独立地对盘上文件算出的摘要比对——面板显示「下载成功」只证明它收到了一条成功应答。文件删除的 e2e
   操作必须限定 `.modal-action` 范围：行内删除按钮（`title="删除"`）与确认对话框按钮（文本「删除」）匹配同一个 label。
 
-- **AC#46** — `apps/dev-rxdb-electron-e2e/src/devtools-database-events-branch.spec.ts`（1 例）。三路证据各自独立：
+- **AC#46** — `apps/dev-rx-electron-e2e/src/devtools-database-events-branch.spec.ts`（1 例）。三路证据各自独立：
   **数据**全链核对（后端确认为 `sqlite-electron`，面板读到真实 `DesktopLaunch` 行）；**事件全集**由新增的
-  `apps/dev-rxdb-electron/src/app/devtools-event-probe.ts` 在应用自己的 `RxDB.dispatchEvent()`（公开成员，不是测试
+  `apps/dev-rx-electron/src/app/devtools-event-probe.ts` 在应用自己的 `RxDB.dispatchEvent()`（公开成员，不是测试
   后门）上逐类派发 26 类——本 demo 没有远端，`SYNC_*` / `CONFLICT_*` / `REPOSITORY_SYNC_*` / `ENTITY_REMOTE_*` /
   `MERGE_BRANCH_*` 靠真实操作永远不会发生（探针里事务三类排在最后且成对闭合：`dispatchEvent()` 在事务打开期间会把
   非事务事件压进队列等 COMMIT 才排空，顺序写错的表征是「面板少几类事件、但没有任何报错」）；**branch** 在面板里建
@@ -896,7 +896,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   旁路逐条录得到），面板是否真的收下取它自己的事件计数（`eventIndexes().length`，不受虚拟滚动影响）；另加否定判据：
   全程结束后 `File System` / `IndexedDB` 下一个文件都没有。
 
-- **AC#49** — `apps/dev-rxdb-electron-e2e/src/devtools-settings-refusals.spec.ts`（1 例）。面板侧（按钮常量禁用 +
+- **AC#49** — `apps/dev-rx-electron-e2e/src/devtools-settings-refusals.spec.ts`（1 例）。面板侧（按钮常量禁用 +
   停用理由）之外，补的是 wire 侧的**强制调用**：面板上根本没有发出导出命令的出口（`[disabled]` 绑的是常量
   `true`），所以「点不到」证不了「发过去也会被拒」——后者才是判据。注入口 `devtools-wire-tap.ts` 用 connector
   自己的 window 总线（`createWindowConnectorTransport` 的出站 `window.postMessage` + 入站
@@ -906,7 +906,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   低档位下两条都会先撞授权，那样的绿证明不了本条。「不读取 OPFS/SQLite/WAL」取盘上对照：两次强制调用前后，
   库文件/`-wal`/`-shm` 的 mtime 与 WebView 自有存储（`File System` / `IndexedDB`）的文件清单逐项不变。
 
-- **AC#51** — `apps/dev-rxdb-electron-e2e/src/devtools-session-rotation.spec.ts`（2 例，对应 AC 操作栏的
+- **AC#51** — `apps/dev-rx-electron-e2e/src/devtools-session-rotation.spec.ts`（2 例，对应 AC 操作栏的
   「关闭/刷新」两条路径）。「只关闭、不刷新页面」路径要求三处互相关联的实现缺一不可，任一缺失的表征完全相同且
   极具误导性：面板静默退回 v1 车道，连接守卫照样显示「已连接」，但 v2 数据面已经不属于它了。
   1. background 在 port 断开时补发 v2 `DISCONNECT`（`apps/rxdb-devtools-extension/src/background/background-core.ts`）：
@@ -939,7 +939,7 @@ AC#45～#53 全部关闭，判据落在以下 spec：
   `openDevTools({mode:'bottom'})`。另有两个必踩的坑：DevTools `TabbedPane` 会把放不下的 tab **移出 DOM**，读 tab 条
   前必须 `win.setSize(1600, 1000)`；`chrome.scripting` 在**隔离世界**执行，用主世界的
   `window.__AIAO_RX_DEVTOOLS_BRIDGE__` 判断「桥有没有注进去」永远是 false，那个观测口径是错的。
-- `apps/dev-rxdb-electron/tools/devtools-stage-d-probe.mjs` 已删除：其 `loadURL('app://-/index.html')` 驱动形态被
+- `apps/dev-rx-electron/tools/devtools-stage-d-probe.mjs` 已删除：其 `loadURL('app://-/index.html')` 驱动形态被
   上一条证伪，永远接不通面板；阶段 D 的 E2E 一律从 `devtools-restart-persistence.spec.ts` 这套驱动
   （`attachPanel` / `readPanel`）出发。
 - `devtools-mv3-feasibility.spec.ts` 的 AC#4 取样在窗口销毁后**立即**进行：面板的 Port 会一直把 service worker
@@ -970,13 +970,13 @@ AC#45～#53 全部关闭，判据落在以下 spec：
 | `packages/rx-devtools/src/testing/`  | B          | fake 四段 relay、fake providers、JSON driver 与完整 conformance suite                                                          |
 | `modules/rxdb-devtools-panel/`       | C          | 源码嵌入式 Angular library、共享面板、状态服务与 transport token（不在 `packages/*`，故不触碰 release/audit 配置）             |
 | `apps/rxdb-devtools-extension/`      | A / C      | A ✅ 只用现有构建产物，源码零改动；C 拥有 Chrome adapter、四段 relay、v2 迁移与禁用不安全下载                                  |
-| `apps/dev-rxdb-electron/`            | A / D      | A ✅ `tools/devtools-mv3-probe.mjs`；D 做开发态加载、preload/main 接线与生产隔离                                               |
-| `apps/dev-rxdb-electron-e2e/`        | A / D      | A ✅ `src/devtools-mv3-feasibility.spec.ts`；D 提供持久化、重启与安全边界 E2E                                                  |
-| `apps/dev-rxdb-tauri/`               | US-905     | DevTools bootstrap、Tauri transport adapter、受限窗口与 dev-only capability                                                    |
+| `apps/dev-rx-electron/`              | A / D      | A ✅ `tools/devtools-mv3-probe.mjs`；D 做开发态加载、preload/main 接线与生产隔离                                               |
+| `apps/dev-rx-electron-e2e/`          | A / D      | A ✅ `src/devtools-mv3-feasibility.spec.ts`；D 提供持久化、重启与安全边界 E2E                                                  |
+| `apps/dev-rx-tauri/`                 | US-905     | DevTools bootstrap、Tauri transport adapter、受限窗口与 dev-only capability                                                    |
 | `packages/rx-devtools/src/rxdb/`     | D          | `database` provider（实例检视、查询、事件、分支；不增加任意 SQL），Electron / Tauri 共用，`runtime` 只作显示                   |
 | `packages/rx-devtools/src/native/`   | D / US-905 | `native-files` / `settings` provider 与 snapshot 来源，桌面 host 经端口接入                                                    |
 | `packages/rx-plugin-storage/`        | D / US-905 | Electron / Tauri 原生文件调试接缝（`devtools-desktop-filesystem.ts` / `devtools-desktop-snapshot.ts`），复用业务路径与流式语义 |
-| `apps/dev-rxdb-tauri-e2e/`           | 共享       | US-210 / US-905 先开工者用 generator 创建一次；各故事只拥有自己的 specs                                                        |
+| `apps/dev-rx-tauri-e2e/`             | 共享       | US-210 / US-905 先开工者用 generator 创建一次；各故事只拥有自己的 specs                                                        |
 | `requirements/api-baseline/`         | 改动方     | 只有新增公开 API 时同步                                                                                                        |
 
 ## 依赖与排期

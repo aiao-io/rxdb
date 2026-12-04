@@ -216,4 +216,4 @@ Business errors are uniformly thrown as `RxDBReplayError`; branch on `code`, nev
 
 ## Example
 
-`apps/dev-rxdb-angular` includes an off-by-default demo: the recording module and rrweb only load after you enable the recording toggle on the `/replay` page and reload. The recording database is `<dbName>-replay` on main-thread IDB.
+`apps/dev-rx-angular` includes an off-by-default demo: the recording module and rrweb only load after you enable the recording toggle on the `/replay` page and reload. The recording database is `<dbName>-replay` on main-thread IDB.

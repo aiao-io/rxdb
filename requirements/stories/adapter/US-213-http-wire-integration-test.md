@@ -77,7 +77,7 @@ INVEST 检查清单:
 把它透传给引擎；但降级发生在引擎的 `QueryCacheEngine#wrapWithOfflineFallback()`，而本故事的断言主体是
 wire 层与适配器 transport。于是本故事只断言**降级判据本身**（`HttpResponseError` 带数字 `status`、
 `isNetworkError` 判 `false` / `true`），「吞不吞成缓存命中」由 core 侧的
-[US-020 AC#16](../core/US-020-querycache-repository.md) 与 dev-rxdb-http-e2e 的 `offline-fallback.spec.ts`
+[US-020 AC#16](../core/US-020-querycache-repository.md) 与 dev-rx-http-e2e 的 `offline-fallback.spec.ts`
 （[US-214](./US-214-http-browser-demo.md) AC#13）覆盖。
 
 `local-adapter.fixture.ts` 的**最小契约**不止三个写 duck。`createQueryCachePrimary()` 还会调

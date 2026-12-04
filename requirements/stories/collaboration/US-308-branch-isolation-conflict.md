@@ -74,7 +74,7 @@ US-306 阶段 A 用持久层重放断言覆盖数据契约，把「必须真的�
 
 - [VersionManager.ts](../../../packages/rx-plugin-history/src/VersionManager.ts) 的 `switchBranch(branchId, preconditions?)` 默认**无条件**切换，不做 dirty 检查；第二形参 `RxDBBranchSwitchPreconditions`（`requireClean` / `expectedActivationRevision`）是纯扩展，不传即与原行为一致。
 - [website/docs/collaboration/branch.md](../../../website/docs/collaboration/branch.md) 里所有示例都是直接 `await rxdb.versionManager.switchBranch('feature-1')`。
-- [branch-manager.ts](../../../apps/dev-rxdb-supabase/src/app/branch-manager.ts#L203) 的 `switchBranch(branch)` 方法从一个下拉框直接 `await this.#rxdb.versionManager.switchBranch(branch)`，没有任何 dirty 处理路径。
+- [branch-manager.ts](../../../apps/dev-rx-supabase/src/app/branch-manager.ts#L203) 的 `switchBranch(branch)` 方法从一个下拉框直接 `await this.#rxdb.versionManager.switchBranch(branch)`，没有任何 dirty 处理路径。
 - `VersionManager` 类方法签名不受只记录导出名的 api-baseline 完整保护；现有 `SwitchBranchOptions` 还是
   适配器层 `{ branchId, actions }` 契约，不能拿来表示用户侧 `{ requireClean }`。所以本故事必须补
   `public-type-compatibility` 方法签名测试，不能只更新导出名基线。
@@ -130,7 +130,7 @@ commit、discard 或刷新/重新选择建议，不能只检查业务表 diff。
 
 1. **Given** 分支 A 和 B 指向不同 commit 且都没有未提交状态，**When** 用户切换分支，**Then** 工作树物化为目标分支 HEAD，两个分支的未提交状态不会串台。
 2. **Given** 当前工作树 dirty，**When** 用户以 `{ requireClean: true }` 切换分支，**Then** 拒绝切换并保留数据，错误说明可用的处理方式（commit / discard）。
-3. **Given** 当前工作树 dirty，**When** 用户调用不带选项的 `switchBranch(branchId)`，**Then** 行为与本故事实施前**完全一致**（切换成功），现有文档示例与 `dev-rxdb-supabase` demo 无需修改即可通过。
+3. **Given** 当前工作树 dirty，**When** 用户调用不带选项的 `switchBranch(branchId)`，**Then** 行为与本故事实施前**完全一致**（切换成功），现有文档示例与 `dev-rx-supabase` demo 无需修改即可通过。
 4. **Given** 当前分支存在未提交工作树，**When** 调用既有一参 `createBranch(branchId)`，**Then** 新分支保持现有“从当前物化状态创建”的用户可见语义：共享当前 HEAD、复制一份独立的未提交工作树快照；来源与新分支不得共享可变条目。
 5. **Given** A/B 两个分支各自有 dirty 工作树，**When** 执行 A → B → A → B，**Then** 每次都恢复目标分支原有工作树/revision，任何一端都不被 reset 到 HEAD。
 6. **Given** 当前存在未提交工作树、active restore session，或该 session 的 revision 已分叉而状态为 conflicted，**When** 以 `{ requireClean: true }` 切换，**Then** 操作被拒绝且所有状态零变化；错误建议与具体非 clean 原因一致。历史上的一次普通 CAS 失败不构成该状态。

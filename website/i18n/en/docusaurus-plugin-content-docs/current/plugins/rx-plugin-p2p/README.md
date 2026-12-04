@@ -62,7 +62,7 @@ The dialing side must serialize connection attempts to the same peer — never o
 ## Local verification
 
 ```bash
-pnpm nx serve dev-rxdb-p2p
+pnpm nx serve dev-rx-p2p
 ```
 
 This app verifies sessions and file transfer. A production integration still needs to configure the actual discovery, signaling, and authentication host. For database branches and push / pull, see [Data collaboration](/collaboration/README.md).

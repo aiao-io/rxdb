@@ -16,9 +16,9 @@ Start with **model definition → local database → query → write → UI bind
 The repository includes runnable applications for all three frameworks.
 
 ```bash
-pnpm nx serve dev-rxdb-angular
-pnpm nx serve dev-rxdb-react
-pnpm nx serve dev-rxdb-vue
+pnpm nx serve dev-rx-angular
+pnpm nx serve dev-rx-react
+pnpm nx serve dev-rx-vue
 ```
 
 See [capabilities and examples](/getting-started/capabilities.md) for the complete local entry points.

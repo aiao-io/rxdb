@@ -411,7 +411,7 @@ export const startReferenceServer = async (options: { paging?: 'offset' | 'token
    *
    * 换 id 的后端仍然合协议，但**只够用到在线写**：离线新建的行带着本地 id 进出站队列，
    * 联网重放时远端另造一个 id，本地那份就成了孤儿。想支持离线写的后端必须采纳入参 id
-   * （`http-protocol.md` 第 3 节），参考后端 `dev-rxdb-http-server` 即是。
+   * （`http-protocol.md` 第 3 节），参考后端 `dev-rx-http-server` 即是。
    */
   const createRow = (entityName: string, data: Record<string, unknown>): RouteResult => {
     idSequence += 1;

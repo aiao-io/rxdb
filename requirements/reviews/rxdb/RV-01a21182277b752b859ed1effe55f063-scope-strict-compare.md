@@ -7,7 +7,7 @@ severity: 'P3'
 anchors:
   [
     'packages/rx/src/system/identity-binding.ts#assertCallerIdentity',
-    'apps/dev-rxdb-supabase/src/app/runtime-config.ts#originOf'
+    'apps/dev-rx-supabase/src/app/runtime-config.ts#originOf'
   ]
 affected_projects: ['rxdb-plugin-sync', 'rxdb-adapter-supabase']
 related_findings: []
@@ -39,7 +39,7 @@ URL 带尾斜杠、路径段、显式端口或大小写差异时，同一个后�
 - `packages/rx/src/system/identity-binding.ts:252`：`if (reported.scope === identity.scope && reported.subject === identity.subject) return;`——无归一化、无两侧原文提示。
 - `packages/rx-adapter-supabase/src/RxDBAdapterSupabase.ts:1486-1491`：`normalizeSupabaseScope` 返回 `new URL(...).origin`，适配器报告值必然与「带尾斜杠/路径的原始串」不等。
 - `packages/rx/src/system/identity-binding.ts:131`：文档示例 `scope: supabaseUrl` 原文传参，与上一条组合出必然失败的配置。
-- `apps/dev-rxdb-supabase/src/app/runtime-config.ts:73`：demo 已改为 `originOf`；`runtime-config.spec.ts:17-29` 明言「尾斜杠、路径段都会被判成换了身份」——demo 规避了，核心没有。
+- `apps/dev-rx-supabase/src/app/runtime-config.ts:73`：demo 已改为 `originOf`；`runtime-config.spec.ts:17-29` 明言「尾斜杠、路径段都会被判成换了身份」——demo 规避了，核心没有。
 
 触发：第三方应用按文档示例声明 `identity.scope = 'https://project.supabase.co/'` → 每次远端交换前 `callerIdentity()` 报告 `'https://project.supabase.co'` → 严格比较失败 → 同步全挂。
 
@@ -78,7 +78,7 @@ URL 带尾斜杠、路径段、显式端口或大小写差异时，同一个后�
 - 验证（Node 26，均 `--skip-nx-cache`）：
   - 修复前红：`pnpm nx test rxdb -- src/__tests__/system/identity-binding.spec.ts --coverage.enabled=false`，新增「声明的 scope 与远端报告的只差格式（尾斜杠 / 带路径段 / 大写主机名）：仍拒绝，报错写出两边的 scope 原文」3 条失败（没有 `scopes`，文案不含 scope）；守卫「scope 相同、subject 不同：报错不带 scope 字段，文案仍不含用户 id 原文」为绿；
   - 修复后：`identity-binding.spec.ts` 与 `identity-binding.connect.spec.ts` 通过；全量与检查同 `EV-01a21224d400724e88d6d117cb7421a3`（rxdb 2923 条通过，lint / typecheck / api-surface 通过）；
-  - 一起核对：三框架 demo 里只有 `apps/dev-rxdb-supabase` 声明身份，已按 origin 声明（`apps/dev-rxdb-supabase/src/app/runtime-config.ts:73`）；本地适配器不消费 scope；`getRxDBIdentityDatabaseName` 的取摘要口径没变，库名不漂移；
+  - 一起核对：三框架 demo 里只有 `apps/dev-rx-supabase` 声明身份，已按 origin 声明（`apps/dev-rx-supabase/src/app/runtime-config.ts:73`）；本地适配器不消费 scope；`getRxDBIdentityDatabaseName` 的取摘要口径没变，库名不漂移；
   - 未跑真栈 `identity-guard.spec.ts`：它声明的 scope 就是 `SUPABASE_URL`，与适配器报告值相同，走的是不变的分支。
 - 剩余事项：复核（verify）。
 

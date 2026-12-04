@@ -144,9 +144,9 @@ A/B/C 的代码交付事实不作为新场景的准入豁免；唯一留有明�
   — 建分支上下文的 `fromCommitId`
 - `packages/rx-plugin-working-tree/src/working-tree/testing/worktree.suite.ts` — 六个后端的从提交建分支用例
 - `packages/rxdb-plugin-working-tree-{angular,react,vue}/` — 三端绑定（`checkBranchFromCommit` / `createBranchFromCommit`）
-- `apps/dev-rxdb-{angular,react,vue}` 与对应 `-e2e` — 「Create a branch」对话框、History 右键；三端 Worktree 下拉、New/Rename/Delete 对话框、键盘与 a11y 交互（阶段 C）
-- `apps/dev-rxdb-angular/src/app/pages/working-tree/working-tree.worktrees.ts`、`apps/dev-rxdb-react/src/app/pages/working-tree/utils/worktrees.ts`、
-  `apps/dev-rxdb-vue/src/pages/working-tree/utils/worktrees.ts`（`currentBranchOf` / `heldElsewhere`），三端工作树页、分支下拉与侧栏分支选择器
+- `apps/dev-rx-{angular,react,vue}` 与对应 `-e2e` — 「Create a branch」对话框、History 右键；三端 Worktree 下拉、New/Rename/Delete 对话框、键盘与 a11y 交互（阶段 C）
+- `apps/dev-rx-angular/src/app/pages/working-tree/working-tree.worktrees.ts`、`apps/dev-rx-react/src/app/pages/working-tree/utils/worktrees.ts`、
+  `apps/dev-rx-vue/src/pages/working-tree/utils/worktrees.ts`（`currentBranchOf` / `heldElsewhere`），三端工作树页、分支下拉与侧栏分支选择器
   — demo 认当前分支（阶段 C），并把可写检出位绑定到三端工作树页（阶段 C）
 - `packages/rx/src/system/worktree-table-set.ts`、`packages/rx-adapter-sqlite-core/src/table-name-resolver.ts`、
   `packages/rx-adapter-pglite/src/table-name-resolver.ts` — 表集与两个适配器的表名解析器；`scripts/audit/table-name-resolver.mjs` — 门禁

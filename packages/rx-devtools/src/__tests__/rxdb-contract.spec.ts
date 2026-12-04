@@ -195,7 +195,7 @@ describe('rxdb contract', () => {
 
     // `config.entities` 是**活数组**（`LIVE_BEHAVIOUR_CONFIG_KEYS` 把它排除在冻结之外）：
     // `SchemaManager.init()` 往里补系统实体，插件 `install()` 往里 push 自己的实体。
-    // `dev-rxdb-http` / `dev-rxdb-supabase` 都是先 `connector.init()` 再 `rxdb.init()`，
+    // `dev-rx-http` / `dev-rx-supabase` 都是先 `connector.init()` 再 `rxdb.init()`，
     // 于是快照式的注册表连 `RxDBChange` 都看不见 —— 面板报「实体不存在」的那条路。
     it('MUST see entities that RxDB registers after the connector was initialised', () => {
       const rxdb = new RxDB({

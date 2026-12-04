@@ -459,7 +459,7 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
   经 `DevToolsRxDB.versionManager` 可选成员 + 手写的 `DevToolsVersionManager` 接口
   （见 `requirements/api-baseline/rx-devtools.json`）；DevTools 读的三个分支操作全在历史半区，
   不依赖同步半区；
-- demo 应用（`dev-rxdb-angular` / `dev-rxdb-supabase` / `dev-rxdb-electron` 的 branch-manager
+- demo 应用（`dev-rx-angular` / `dev-rx-supabase` / `dev-rx-electron` 的 branch-manager
   与 todo 页）直接调 `versionManager`，是改造的实际验收面。推拉 API 现位于 `rxdb.syncManager`
   （撤销重做 / 分支 / 计数流留 `rxdb.versionManager`）。
 - 适配器包的 `typecheck` 只跑 `tsc --build tsconfig.lib.json --emitDeclarationOnly`，不覆盖
@@ -481,7 +481,7 @@ readonly reason = 'v1 supports SyncType.QueryCache only'
 | E    | `packages/rx-plugin-tree/` + `packages/rxdb-plugin-tree-{angular,react,vue}/` | `packages/rx/src/entity/tree-entity*.ts` + `repository/TreeRepository.ts` + `repository/tree-level.utils.ts` + `query/{merge-update-tree,tree-helper,query-tree.utils}.ts`；三框架的四个树 hook 从 `packages/rxdb-{angular,react,vue}/src/hooks.ts` 迁出；`website/project.json` 的 `api-docs` 预构建列表补 `rxdb-plugin-tree-angular`（净树上不补会 TS6305） |
 
 受影响但不迁移：`packages/rx/src/RxDB.ts`、`packages/rx/src/gateway/`、`packages/rx-devtools/`、
-三框架绑定包、`packages/rx-test/`、`apps/dev-rxdb-*`。
+三框架绑定包、`packages/rx-test/`、`apps/dev-rx-*`。
 
 ## References
 

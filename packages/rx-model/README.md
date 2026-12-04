@@ -10,10 +10,10 @@ The model on this branch uses the workspace i18n package. From the repository ro
 
 ```sh
 pnpm install
-pnpm nx serve dev-rxdb-react
+pnpm nx serve dev-rx-react
 ```
 
-For Angular or Vue, use `dev-rxdb-angular` or `dev-rxdb-vue`. For an application using a published release, follow the dependencies declared by that release of `@aiao/rx-model`.
+For Angular or Vue, use `dev-rx-angular` or `dev-rx-vue`. For an application using a published release, follow the dependencies declared by that release of `@aiao/rx-model`.
 
 The default table entry also uses `@visactor/vtable` and `@visactor/vtable-editors`. Use `@aiao/rx-model/headless` when you only need state and actions without VTable.
 

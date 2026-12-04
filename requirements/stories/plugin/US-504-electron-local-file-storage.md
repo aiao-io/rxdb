@@ -74,7 +74,7 @@ INVEST 检查清单:
   不存在「绑定层改动」这一项
 - 桌面文件后端要求 meta adapter 同为桌面 SQLite（US-207）：文件落原生目录而 meta 落
   webview 存储的「备份域撕裂」组合以稳定错误码拒绝，见 AC#9
-- `dev-rxdb-electron` 演示接入 + e2e 用真实 userData 验证重启后文件读回；演示的单文件
+- `dev-rx-electron` 演示接入 + e2e 用真实 userData 验证重启后文件读回；演示的单文件
   保存一律调用 `service.download()`；ZIP 批量/文件夹下载（`download()` 不覆盖、三个
   web demo 各自手写落盘的场景）不进 Electron demo 范围 —— 不复制第四份手写
   `showSaveFilePicker` + `<a download>` 逻辑（见 Out of Scope 的存量债务说明）
@@ -90,8 +90,8 @@ INVEST 检查清单:
 - 收敛三个 web demo 重复实现的 **ZIP 批量下载**落盘逻辑（存量债务：单文件下载三端**均已**
   调用 `service.download()`，手写
   `showSaveFilePicker` + `<a download>` 只在 ZIP 批量/文件夹下载路径 ——
-  `apps/dev-rxdb-angular/.../storage.page.ts`、`apps/dev-rxdb-react/.../storage.tsx`、
-  `apps/dev-rxdb-vue/.../useStorageTransfer.ts` 三份高度雷同，且 zip 路径三端都绕开
+  `apps/dev-rx-angular/.../storage.page.ts`、`apps/dev-rx-react/.../storage.tsx`、
+  `apps/dev-rx-vue/.../useStorageTransfer.ts` 三份高度雷同，且 zip 路径三端都绕开
   `ObjectUrlRegistry`：React / Vue 为 `createObjectURL` + `setTimeout` 延迟 revoke，
   Angular 为同步 revoke）—— 另立清理项处理；本故事只承诺 Electron demo 不新增第四份
 
@@ -126,7 +126,7 @@ INVEST 检查清单:
 
 | AC       | 证据                                                                                                                                                                         |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| #1 #3 #5 | `apps/dev-rxdb-electron-e2e/src/storage-persistence.spec.ts` —— 打包产物真实重启 / 整目录拷贝 / SIGKILL 三段；与既有 9 条 smoke + SQLite 持久化用例合计 11/11 绿             |
+| #1 #3 #5 | `apps/dev-rx-electron-e2e/src/storage-persistence.spec.ts` —— 打包产物真实重启 / 整目录拷贝 / SIGKILL 三段；与既有 9 条 smoke + SQLite 持久化用例合计 11/11 绿               |
 | #2       | `packages/rx-plugin-storage/src/__tests__/backend-parity.spec.ts` —— 15 组行为 × 2 后端 = 30 用例，测试体不知道自己跑在哪个后端上，无跳过项                                  |
 | #4       | `packages/rx-adapter-electron/src/__tests__/electron-file-host.spec.ts` 的恶意路径矩阵 + 存储根外零写入断言                                                                  |
 | #6       | `packages/rx-plugin-storage/src/__tests__/desktop-failure.spec.ts` —— 故障注入在**传输层**，host 与磁盘都是真的，补偿路径发出的 `writeAbort` / `remove` 走真实实现           |
@@ -225,8 +225,8 @@ OPFS 目录句柄缺 `entries()` 时抛 `StorageUnavailableError`。US-505 的�
 - `packages/rx-plugin-storage/src/` — 文件系统接缝、OPFS 默认后端、桌面后端 renderer 客户端
 - `packages/rx-adapter-sqlite-core/src/desktop/` — host 协议新增文件消息类型（US-207 E1 后协议层在此）
 - `packages/rx-adapter-electron/src/` — Electron 文件宿主（renderer 入口零 node 依赖不变式保持）
-- `apps/dev-rxdb-electron/src-electron/` — 文件 host：存储根解析、路径校验、流式落盘
-- `apps/dev-rxdb-electron-e2e/` — AC#1 / #3 的重启与备份恢复 e2e
+- `apps/dev-rx-electron/src-electron/` — 文件 host：存储根解析、路径校验、流式落盘
+- `apps/dev-rx-electron-e2e/` — AC#1 / #3 的重启与备份恢复 e2e
 - `requirements/api-baseline/` — 新公开 API 基线；新增子路径入口同步多入口快照
 
 > 包边界见 [US-207「包边界重整」](../adapter/US-207-desktop-local-database.md#包边界重整)：

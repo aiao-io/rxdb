@@ -297,7 +297,7 @@ describe('OpfsPage', () => {
    * US-904 阶段 D AC#47 / US-905 AC#6：`runtime` 只用于显示，不参与任何行为判定。
    *
    * @remarks
-   * 与 `apps/dev-rxdb-tauri/src/devtools/tauri-vfs-providers.spec.ts` 那条同口径，只是落在 UI 侧：
+   * 与 `apps/dev-rx-tauri/src/devtools/tauri-vfs-providers.spec.ts` 那条同口径，只是落在 UI 侧：
    * 换掉 `runtime` 之后，页面**除了这一个显示值以外**读出来的东西必须逐项不变。
    * 光断言「显示对了」挡不住有人日后拿 runtime 去分叉逻辑。
    */

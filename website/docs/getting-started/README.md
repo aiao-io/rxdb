@@ -16,9 +16,9 @@
 仓库内提供三套可运行演示，任选一个启动：
 
 ```bash
-pnpm nx serve dev-rxdb-angular
-pnpm nx serve dev-rxdb-react
-pnpm nx serve dev-rxdb-vue
+pnpm nx serve dev-rx-angular
+pnpm nx serve dev-rx-react
+pnpm nx serve dev-rx-vue
 ```
 
 看板、后台外壳、国际化和 P2P 的适用边界与本地运行入口见[能力与示例](./capabilities.md)。如需从最小代码开始，请继续阅读。

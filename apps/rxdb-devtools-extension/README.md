@@ -65,7 +65,7 @@ pnpm nx run rxdb-devtools-extension:test
 pnpm nx run rxdb-devtools-extension:build-desktop-dev
 
 # ② 终端 1：renderer dev server，占住 4120 不退
-pnpm nx serve dev-rxdb-electron
+pnpm nx serve dev-rx-electron
 
 # ③ 终端 2：带四个开关启动 Electron，指向 ① 的产物（在仓库根目录跑）
 env -u ELECTRON_RUN_AS_NODE \
@@ -73,10 +73,10 @@ env -u ELECTRON_RUN_AS_NODE \
   DEV_RX_DEVTOOLS_EXTENSION="$PWD/apps/rxdb-devtools-extension/dist-desktop-dev" \
   DEV_RX_DEVTOOLS_CAPABILITY=full \
   DEV_RX_DEVTOOLS_MUTATION=allow \
-  ./node_modules/.bin/electron dist/apps/dev-rxdb-electron --serve
+  ./node_modules/.bin/electron dist/apps/dev-rx-electron --serve
 ```
 
-③ 里的 `electron dist/apps/dev-rxdb-electron --serve` 就是 `nx dev` 那个 target 的命令本体；这里直接跑它，是为了绕开下面那条依赖链问题。首次跑之前（或改过主进程代码后）需要有 `dist/apps/dev-rxdb-electron/src-electron/`，由 `pnpm nx run dev-rxdb-electron:watch-main` 产出。
+③ 里的 `electron dist/apps/dev-rx-electron --serve` 就是 `nx dev` 那个 target 的命令本体；这里直接跑它，是为了绕开下面那条依赖链问题。首次跑之前（或改过主进程代码后）需要有 `dist/apps/dev-rx-electron/src-electron/`，由 `pnpm nx run dev-rx-electron:watch-main` 产出。
 
 应用窗口起来后打开 DevTools（`Cmd/Ctrl + Option/Shift + I`）→ 切到 **RxDB** 面板。面板应当直接进入已连接状态（Electron 上没有运行时授权模型，静态 host permission 在安装时即生效，不会出现「允许访问当前站点」按钮）。
 
@@ -91,14 +91,14 @@ Electron 真正加载页面之前就被拆了**。实测表征（`nx dev` 单跑
 ➜  Local:   http://127.0.0.1:4120/            ← serve 起来了
 Command was killed with SIGTERM: tsc … --watch  ← 紧接着被拆
 electron: Failed to load URL: http://localhost:4120/ with error: ERR_CONNECTION_REFUSED
-[dev-rxdb-electron] 窗口加载失败： Error: ERR_CONNECTION_REFUSED (-102)
+[dev-rx-electron] 窗口加载失败： Error: ERR_CONNECTION_REFUSED (-102)
 ```
 
 所以 dev server 必须由**另一个不会被收掉的进程**持有，也就是上面的终端 1。
 
 ### 四个 env 开关
 
-由 [`devtools-extension.ts`](../dev-rxdb-electron/src-electron/devtools-extension.ts) 解析，**一律显式给全，缺一即抛**——没有默认扩展目录、没有默认档位。猜一个目录出来意味着路径写错时会去加载另一个碰巧存在的扩展；给档位一个默认值意味着漏配的那次运行拿到的是「某个人当初觉得合理」的权限。
+由 [`devtools-extension.ts`](../dev-rx-electron/src-electron/devtools-extension.ts) 解析，**一律显式给全，缺一即抛**——没有默认扩展目录、没有默认档位。猜一个目录出来意味着路径写错时会去加载另一个碰巧存在的扩展；给档位一个默认值意味着漏配的那次运行拿到的是「某个人当初觉得合理」的权限。
 
 | 变量                         | 取值                         | 含义                                      |
 | ---------------------------- | ---------------------------- | ----------------------------------------- |
@@ -129,10 +129,10 @@ electron: Failed to load URL: http://localhost:4120/ with error: ERR_CONNECTION_
 - **`TypeError: Cannot read properties of undefined (reading 'registerSchemesAsPrivileged')`**：应用以**纯 Node** 启动了，不是 Electron。原因是**任何 Electron 宿主都会给自己派生的子进程设 `ELECTRON_RUN_AS_NODE=1`**——VS Code 的集成终端是最常见的一个。同一条命令在系统终端里正常、在 VS Code 终端里必炸，而报错跟真因毫无关系。解法是把它剥掉：
 
   ```bash
-  env -u ELECTRON_RUN_AS_NODE pnpm nx dev dev-rxdb-electron
+  env -u ELECTRON_RUN_AS_NODE pnpm nx dev dev-rx-electron
   ```
 
-  （e2e 侧早有防护，见 `apps/dev-rxdb-electron-e2e/src/packaged-app.ts` 的 `launchEnv()`。）
+  （e2e 侧早有防护，见 `apps/dev-rx-electron-e2e/src/packaged-app.ts` 的 `launchEnv()`。）
 
 - **面板 tab 根本找不到**：DevTools 的 `TabbedPane` 会把放不下的 tab **移出 DOM**，只挂在「»」下拉里。先把窗口放宽（e2e 里是 `setSize(1600, 1000)`）再找。
 - **注入失败是完全无声的**：service worker 的日志在生产构建里全关，Chromium 的安装警告也不落 stderr。唯一能看见真因的通道是在 `panel.html` 帧里直接调 `chrome.scripting.executeScript`，错误消息当场就有。

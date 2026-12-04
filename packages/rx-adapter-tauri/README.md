@@ -224,4 +224,4 @@ await target.connect(TAURI_ADAPTER_NAME);
 
 ## 完整示例
 
-参考 [dev-rxdb-tauri](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rxdb-tauri)：`src-tauri/src/lib.rs`（Rust 侧接线，就是上面那段）、`src/app/setup_rxdb_desktop.ts`（WebView 侧接线）。宿主实现与跨进程一致性套件在本包的 `rust/` 与 `conformance/`。
+参考 [dev-rx-tauri](https://github.com/aiao-io/rxdb/tree/main/apps/dev-rx-tauri)：`src-tauri/src/lib.rs`（Rust 侧接线，就是上面那段）、`src/app/setup_rx_desktop.ts`（WebView 侧接线）。宿主实现与跨进程一致性套件在本包的 `rust/` 与 `conformance/`。

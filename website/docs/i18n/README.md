@@ -71,7 +71,7 @@ await runtime.setMessages({ locale: 'en', namespace: 'app', messages: { greeting
 
 语言偏好使用设备本地的 `SyncType.None`，同源多 Tab 沿用 RxDB 的既有通知链路；`multiInstance: false` 不接收其他实例写入。目录按本地覆盖、远端缓存、随包目录的优先级合并。回退依次尝试请求语言、用户偏好语言、设备语言与默认语言，每一步都尝试父语言并去重。
 
-远端目录实体 `RemoteMessageEntry` 默认也不启用同步。需要服务器分发时，在数据库初始化前单独配置 QueryCache，并安装相应插件与适配器；完整示例见仓库 `apps/dev-rxdb-http` 的 `?i18n=1` 页面。应用覆盖与远端缓存分表存储，清除远端缓存不会删除本地覆盖。
+远端目录实体 `RemoteMessageEntry` 默认也不启用同步。需要服务器分发时，在数据库初始化前单独配置 QueryCache，并安装相应插件与适配器；完整示例见仓库 `apps/dev-rx-http` 的 `?i18n=1` 页面。应用覆盖与远端缓存分表存储，清除远端缓存不会删除本地覆盖。
 
 ## 实体 UI 与诊断
 

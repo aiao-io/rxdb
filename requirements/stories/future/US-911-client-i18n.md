@@ -216,8 +216,8 @@ NX_DAEMON=false pnpm nx affected -t lint typecheck test test-memory test-browser
 - `packages/rx-i18n-angular/` / `packages/rx-i18n-react/` / `packages/rx-i18n-vue/` — `useI18n()` 三端绑定
 - `packages/rx-model/` — 内置 zh-Hans 默认目录、文案 key 迁移、翻译函数注入点与既有 options 优先级
 - `packages/rxdb-model-{angular,react,vue}/` — 组件文案改用核心目录
-- `apps/dev-rxdb-{angular,react,vue}/` + 对应 e2e — 语言切换器与验收
-- 阶段 D：`apps/dev-rxdb-http*`（目录分发演示）、`packages/rx-devtools/`（检视协议与结构端口）、
+- `apps/dev-rx-{angular,react,vue}/` + 对应 e2e — 语言切换器与验收
+- 阶段 D：`apps/dev-rx-http*`（目录分发演示）、`packages/rx-devtools/`（检视协议与结构端口）、
   `modules/rxdb-devtools-panel/`（i18n 面板）、
   `packages/rx/` 的 `RxDBTabsGateway` 仅消费不修改
 

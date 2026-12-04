@@ -29,7 +29,7 @@ INVEST 检查清单:
 
 ## 症状
 
-用 Playwright 在 `dev-rxdb-angular`（装了 storage、workspace 与工作树插件）上从空库走一遍，每步之后直接读 IndexedDB 里
+用 Playwright 在 `dev-rx-angular`（装了 storage、workspace 与工作树插件）上从空库走一遍，每步之后直接读 IndexedDB 里
 草稿缓存的 `workspace` 对象仓库，按 `namespace:entity` 计数新增的键：
 
 | 步骤                 | 新增的草稿                                  |
@@ -106,7 +106,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 复验方式：AC 1～5 见 `pnpm nx test rxdb-plugin-workspace`（`describe('不收的实体：插件系统表与关闭变更日志的实体')`）与
 `pnpm nx run rxdb-plugin-workspace:test-browser`（「关闭变更日志的实体不进草稿缓存」）；AC 6～9 见 `pnpm nx test rxdb-plugin-working-tree`
 的 `untracked-domain.spec.ts`、`capture-runtime-mount-points.spec.ts` 与 `write-entry-matrix.spec.ts`；AC 10 见
-`pnpm nx e2e dev-rxdb-angular-e2e -- src/storage.spec.ts src/working-tree.spec.ts --grep 草稿缓存`，把 `RxDBPluginWorkspace.ts`
+`pnpm nx e2e dev-rx-angular-e2e -- src/storage.spec.ts src/working-tree.spec.ts --grep 草稿缓存`，把 `RxDBPluginWorkspace.ts`
 换回改动前的版本时这两条各自报出泄漏的键（`storage:StorageFileMeta:*`；`rxdb:Commit:*` 等四条）；AC 12 见 `pnpm audit:*` 各项。
 
 ## 技术笔记
@@ -129,7 +129,7 @@ demo 的草稿页只显示 `entity === 'Todo'` 的条目（`workspace.page.ts` �
 - `packages/rx-plugin-working-tree/src/working-tree/{write-entry-matrix,capture-hook}.ts` — 目标类别改名、建域时传 `log`
 - `packages/rx-plugin-working-tree/src/commit/commit-error-codes.ts` — `mixed_versioned_cache_transaction` 的文档口径限定为 QueryCache
 - `packages/rx/src/entity/entity-options.interface.ts` — `log` 选项的 TSDoc
-- `apps/dev-rxdb-angular-e2e/src/{storage,working-tree}.spec.ts` — AC 10
+- `apps/dev-rx-angular-e2e/src/{storage,working-tree}.spec.ts` — AC 10
 
 ## References
 

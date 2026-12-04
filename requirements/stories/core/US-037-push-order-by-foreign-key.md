@@ -157,4 +157,4 @@ INVEST 检查清单:
 
 - [US-218 Supabase 远端启用 RLS 时的推送完整性](../adapter/US-218-supabase-rls-push-integrity.md) — 逐实体回执、`dependsOn` 与被拒实体本地对齐的来由
 - [US-038 双向一对一的实体能开同步](./US-038-bidirectional-one-to-one-sync.md)
-- [US-227 dev-rxdb-supabase 关系数据的推拉同步演示](../adapter/US-227-supabase-relational-sync-demo.md) — 端到端守住本故事
+- [US-227 dev-rx-supabase 关系数据的推拉同步演示](../adapter/US-227-supabase-relational-sync-demo.md) — 端到端守住本故事
